@@ -83,7 +83,9 @@ theorem IsHermitian.isSelfAdjoint_trace {R n : Type*} [AddCommMonoid R] [StarAdd
 
 variable {R n : Type*} [CommRing R] [Fintype n]
 
-/-- **The trace of `X ↦ A X B` on matrices is `Tr A · Tr B`.** -/
+/-- **The trace of `X ↦ A X B` on matrices is `Tr A · Tr B`.**  The coordinate-free form, for
+`X ↦ P ∘ X ∘ Q` on a space of linear maps `M →ₗ N`, is `LinearMap.trace_llcomp_comp_lcomp`
+(`ForMathlib/LinearAlgebra/TraceHom.lean`). -/
 theorem trace_mulLeft_comp_mulRight (A B : Matrix n n R) :
     LinearMap.trace R (Matrix n n R) (LinearMap.mulLeft R A ∘ₗ LinearMap.mulRight R B) =
       A.trace * B.trace := by

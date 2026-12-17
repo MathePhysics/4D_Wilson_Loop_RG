@@ -12,8 +12,6 @@ cutoff, before the division by the normalisations).
 
 ## Main definitions
 
-* `CoreLean.WilsonLoop.Reflection.posCoord`: the positive bond which carries the value of the
-  field on a bond.
 * `CoreLean.WilsonLoop.Reflection.PathInPositive`: a path all of whose bonds lie in `E₊ ∪ E₀`.
 * `CoreLean.WilsonLoop.Reflection.EnsembleInPositive`: an ensemble whose loops, read on a finer
   lattice, are such paths.
@@ -38,22 +36,17 @@ namespace Reflection
 
 variable {N n : ℕ} [NeZero n] {G : GaugeGroup N} (μ : Fin 4) (a : ZMod n) (m : ℕ)
 
-/-- The positive bond which carries the value of the field on the bond `b`: `b` itself if it is
-positive, and the reversed bond otherwise. -/
-def posCoord (b : Bond n) : Fin 4 × Site n :=
-  (b.dir, if b.pos then b.site else b.site - unit n b.dir)
-
 omit [NeZero n] in
 theorem val_eq_of_posCoord {V W : GField G n} {b : Bond n}
-    (h : V (posCoord b).1 (posCoord b).2 = W (posCoord b).1 (posCoord b).2) :
+    (h : V b.posCoord.1 b.posCoord.2 = W b.posCoord.1 b.posCoord.2) :
     V.val b = W.val b := by
   refine Subtype.ext ?_
   obtain ⟨x, ν, s⟩ := b
-  cases s <;> simp_all [posCoord, GField.val, Config.val, GField.toConfig]
+  cases s <;> simp_all [Bond.posCoord, GField.val, Config.val, GField.toConfig]
 
 /-- All the bonds of the path lie in the closed positive half `E₊ ∪ E₀` of the torus. -/
 def PathInPositive (γ : List (Bond n)) : Prop :=
-  ∀ b ∈ γ, OnPositive μ a m (posCoord b) ∨ OnPlane μ a m (posCoord b)
+  ∀ b ∈ γ, OnPositive μ a m b.posCoord ∨ OnPlane μ a m b.posCoord
 
 variable {μ a m}
 
@@ -81,17 +74,17 @@ def InOpenHalf (μ : Fin 4) (a : ZMod n) (m : ℕ) (x : Site n) : Prop :=
 omit [NeZero n] in
 /-- A bond with both ends in the open positive half belongs to `E₊`. -/
 theorem onPositive_posCoord {b : Bond n} (h₁ : InOpenHalf μ a m b.site)
-    (h₂ : InOpenHalf μ a m b.plus) : OnPositive μ a m (posCoord b) := by
+    (h₂ : InOpenHalf μ a m b.plus) : OnPositive μ a m b.posCoord := by
   obtain ⟨x, ν, s⟩ := b
   unfold InOpenHalf at h₁ h₂
   by_cases hν : ν = μ
   · subst hν
     cases s
-    · simpa [OnPositive, posCoord, Bond.plus] using h₂.2
-    · simpa [OnPositive, posCoord] using h₁.2
+    · simpa [OnPositive, Bond.posCoord, Bond.plus] using h₂.2
+    · simpa [OnPositive, Bond.posCoord] using h₁.2
   · cases s
-    · simpa [OnPositive, posCoord, hν, level_sub_unit_of_ne x hν] using h₁
-    · simpa [OnPositive, posCoord, hν] using h₁
+    · simpa [OnPositive, Bond.posCoord, hν, level_sub_unit_of_ne x hν] using h₁
+    · simpa [OnPositive, Bond.posCoord, hν] using h₁
 
 omit [NeZero n] in
 /-- A path whose bonds have their ends in the open positive half lies in the closed positive

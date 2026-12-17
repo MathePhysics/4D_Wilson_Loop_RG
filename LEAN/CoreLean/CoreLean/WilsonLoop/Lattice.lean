@@ -22,6 +22,8 @@ beyond them.
 
 ## Main definitions
 
+* `CoreLean.Bond.posCoord`: the positive bond `(μ, x)` which carries the value of a field on an
+  oriented bond.
 * `CoreLean.WilsonLoop.GField G n`: the gauge fields with values in `G`, the space on which the
   measure of the lattice theory lives.
 * `CoreLean.WilsonLoop.haar`, `CoreLean.WilsonLoop.haarField`, `CoreLean.WilsonLoop.expect`: the
@@ -67,6 +69,28 @@ local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 /-- The orientation `± e_μ` of a bond: its direction `μ` and whether it is positive
 ([WL] `sec:segments-corners`). -/
 def Bond.orient (b : Bond n) : Fin 4 × Bool := (b.dir, b.pos)
+
+/-- The positive bond `(μ, x) = ⟨x, x + e_μ⟩` which carries the value of a field on the bond `b`:
+`b` itself if it is positive, and its reverse otherwise. -/
+def Bond.posCoord (b : Bond n) : Fin 4 × Site n :=
+  (b.dir, if b.pos then b.site else b.site - unit n b.dir)
+
+@[simp] theorem Bond.posCoord_fst (b : Bond n) : b.posCoord.1 = b.dir := rfl
+
+@[simp]
+theorem Bond.posCoord_mk_true (x : Site n) (μ : Fin 4) : Bond.posCoord ⟨x, μ, true⟩ = (μ, x) :=
+  rfl
+
+@[simp]
+theorem Bond.posCoord_mk_false (x : Site n) (μ : Fin 4) :
+    Bond.posCoord ⟨x, μ, false⟩ = (μ, x - unit n μ) :=
+  rfl
+
+/-- A bond and its reverse are carried by the same positive bond. -/
+@[simp]
+theorem Bond.posCoord_rev (b : Bond n) : b.rev.posCoord = b.posCoord := by
+  obtain ⟨x, μ, s⟩ := b
+  cases s <;> simp [Bond.rev, Bond.plus]
 
 namespace WilsonLoop
 

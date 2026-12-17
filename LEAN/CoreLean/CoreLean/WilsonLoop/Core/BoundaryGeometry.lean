@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.EffectiveTerms
 import CoreLean.WilsonLoop.Core.Label
+import CoreLean.WilsonLoop.Core.SiteNeighbourhood
 import CoreLean.WilsonLoop.Core.StepSetting
 
 /-!
@@ -21,7 +22,6 @@ regions) and the bonds `𝖲_i` on which the boundary fields live (`def:boundary
 
 ## Main definitions
 
-* `CoreLean.WilsonLoop.CubeGrid.meeting`: the cubes of a grid which share a site with a set.
 * `CoreLean.WilsonLoop.CubeGrid.IsLexFirst`: the first cube of a set in the lexicographic order of
   the coordinates of the centres; `CubeSystem.IsMarkedCube`: the marked cube of a relic region.
 * `CoreLean.WilsonLoop.Label.boundaryBonds`: the bonds `𝖲_i` of `def:boundary-field`(ii), the
@@ -51,11 +51,11 @@ regions) and the bonds `𝖲_i` on which the boundary fields live (`def:boundary
   (`Site.lexKey`).  The Core does not fix the representatives; this is a convention, which matters
   only for a region that wraps around `0`.  The marked cube is a predicate, with existence and
   uniqueness, rather than a function, so that no value is chosen for an empty region.
-* "Meets the interior of `X^+`" is "shares a site with `X^+`" (`CubeGrid.meeting`): the sets are
-  unions of the closed cells of the fine sites, which meet in an interior point iff they share a
-  cell.  "Has a point in common" with `X^+` is "is not at a positive distance from it",
-  `¬ DistGE 1`: two closed unions of cells meet iff two of their sites are at an `ℓ^∞`-distance of
-  at most `1`.
+* "Meets the interior of `X^+`" is "shares a site with `X^+`" (`CubeGrid.meeting`, in
+  `Core/SiteNeighbourhood.lean`): the sets are unions of the closed cells of the fine sites, which
+  meet in an interior point iff they share a cell.  "Has a point in common" with `X^+` is "is not
+  at a positive distance from it", `¬ DistGE 1`: two closed unions of cells meet iff two of their
+  sites are at an `ℓ^∞`-distance of at most `1`.
 * The `k` layers of cubes of `π_j` about a union of cubes are its enlargement `·^{∼k}` with the
   operation of `π_j` (`Cubes.enlargeIter`), which contains the union itself.
 * The components of `Y ∩ Ω₁^∼` are formed in the grid `π₁`, of which `Ω₁^∼` is a union of cubes,
@@ -71,32 +71,6 @@ noncomputable section
 namespace CoreLean
 
 namespace WilsonLoop
-
-/-! ### The cubes which meet a set -/
-
-namespace CubeGrid
-
-variable {n : ℕ} [NeZero n] (g : CubeGrid n)
-
-/-- The cubes of the grid which share a site with the set `S`: for a union `S` of fine cells, the
-cubes which meet its interior. -/
-def meeting (S : Finset (Site n)) : Finset g.Idx := univ.filter fun c ↦ ¬ Disjoint (g.sites c) S
-
-variable {g}
-
-@[simp]
-theorem mem_meeting {S : Finset (Site n)} {c : g.Idx} :
-    c ∈ g.meeting S ↔ ¬ Disjoint (g.sites c) S := by
-  simp [meeting]
-
-/-- A set lies in the union of the cubes which meet it. -/
-theorem subset_unionSites_meeting (S : Finset (Site n)) : S ⊆ g.unionSites (g.meeting S) :=
-  fun x hx ↦ mem_unionSites.2 (mem_meeting.2 (not_disjoint_iff.2 ⟨x, mem_sites_cubeOf x, hx⟩))
-
-theorem meeting_mono {S S' : Finset (Site n)} (h : S ⊆ S') : g.meeting S ⊆ g.meeting S' :=
-  fun _ hc ↦ mem_meeting.2 fun hd ↦ mem_meeting.1 hc (hd.mono_right h)
-
-end CubeGrid
 
 /-! ### The first cube in the lexicographic order -/
 
@@ -266,10 +240,13 @@ theorem disjoint_farPart (j : ℕ) (Y : Finset (Site C.size)) : Disjoint (ℓ.fa
 
 /-! ### The bonds `𝖲_i` of the boundary fields -/
 
-/-- The set `S_i^{∼2}`: the union of `S_i` and of the cubes of `𝗌_i` in the two layers about it,
-with the operation of `𝗌_i`. -/
+/-- The set `S_i^{∼2}` (Core, `def:boundary-field`(ii)): `S_i`, a union of cubes of `𝗌_i`,
+enlarged by two layers of cubes of the grid `𝗆_i`, the operation `·^{∼2}` of a union of cubes of
+`𝗌_i` (`def:parameters`(ii)). It is the union of the sets `□^{∼2}` of the cubes `□` of `𝗌_i` in
+`S_i` (`cubeSupport`, `Label.enlargedS_eq_biUnion_cubeSupport`). -/
 def enlargedS (i : ℕ) (hi : i ≤ C.k) : Finset (Site C.size) :=
-  (C.s i hi).unionSites (Cubes.enlargeIter 2 ((C.s i hi).inner (ℓ.S i)))
+  (C.m i hi).unionSites
+    (Cubes.enlargeIter 2 (CubeGrid.refine (C.m i hi) (C.s i hi) ((C.s i hi).inner (ℓ.S i))))
 
 /-- **The bonds `𝖲_i` of the boundary field of the scale `i`** (Core, `def:boundary-field`(ii),
 for the step which formed the regions of the index `i` of the label, `def:other-terms`(ii)): the

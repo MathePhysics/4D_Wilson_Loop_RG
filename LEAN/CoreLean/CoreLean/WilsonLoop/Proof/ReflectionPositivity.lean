@@ -14,7 +14,8 @@ halves of the torus which they bound.  A site `x` is located by its *level*, the
 
 ## Main definitions
 
-* `CoreLean.WilsonLoop.LatticeSymm.reflection μ a`: the reflection `θ_{μ,a}`.
+* `CoreLean.WilsonLoop.LatticeSymm.reflection μ a` (`Proof/LatticeSymmetry.lean`): the reflection
+  `θ_{μ,a}`.
 * `CoreLean.WilsonLoop.Reflection.level`: the level of a site.
 * `CoreLean.WilsonLoop.Reflection.OnPlane`, `CoreLean.WilsonLoop.Reflection.OnPositive`: the
   sets `E₀` and `E₊` of positive bonds ([WL] `sec:lattice-reflection-positivity`).
@@ -47,12 +48,6 @@ namespace CoreLean
 namespace WilsonLoop
 
 variable {N n : ℕ} [NeZero n]
-
-/-- The reflection `θ_{μ,a}`, which replaces `x_μ` by `2a - x_μ` ([WL], before `cor:symmetries`). -/
-def LatticeSymm.reflection (μ : Fin 4) (a : ZMod n) : LatticeSymm n where
-  perm := Equiv.refl _
-  sign := fun ν ↦ decide (ν ≠ μ)
-  shift := Pi.single μ (2 * a)
 
 namespace Reflection
 

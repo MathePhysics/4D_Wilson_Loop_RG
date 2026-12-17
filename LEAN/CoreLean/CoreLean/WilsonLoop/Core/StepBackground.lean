@@ -30,7 +30,10 @@ the unit lattice are the central bonds `Scales.centralBondAt n hn c`.
 
 * `CoreLean.WilsonLoop.measurable_evaluationField`: `V^{(n)}` is a measurable function of the data
   where the minimiser is (`measurable_axialMinimiser`).
+* `CoreLean.WilsonLoop.continuousOn_stepBackgroundField`: `U_{n+1}` is continuous in the data
+  where the minimiser is.
 * `CoreLean.WilsonLoop.isGaugeField_evaluationConfig`: `V^{(n)}` is a gauge field.
+* `CoreLean.WilsonLoop.evaluationField_eq_fieldAverage`: `V^{(n)}` is the average of `U_{n+1}`.
 
 ## Implementation notes
 
@@ -41,6 +44,9 @@ the unit lattice are the central bonds `Scales.centralBondAt n hn c`.
   `Ω_n` the continuation does not matter (the averages are local); the Core calls `V^{(n)}` a
   field on `(Ω_n)^{(n)}_b`.
 * Off regular data the minimiser takes its junk value `1`, and so does `V^{(n)}`.
+* **The group.**  The statements do not assume the group connected; the Core's group is compact and
+  connected (`sec:group`).  Where `thm:minimiser` enters, it is the hypothesis `MinimalOrbit`, which
+  `exists_isMinimalOrbit` proves for a connected group.
 
 ## References
 
@@ -87,6 +93,12 @@ def evaluationConfig (n : ℕ) (hn : n + 1 ≤ S.k) (V : Data G S) :
 
 variable {hr D W hG 𝔱 a₀v a₁v}
 
+/-- `V^{(n)}` is the average of the order `n` of `U_{n+1}`. -/
+theorem evaluationField_eq_fieldAverage (n : ℕ) (hn : n + 1 ≤ S.k) (V : Data G S) :
+    evaluationField hr D W hG 𝔱 a₀v a₁v n hn V =
+      fieldAverage S hr n (by omega) (stepBackgroundField hr D W hG 𝔱 a₀v a₁v V) :=
+  rfl
+
 /-- `V^{(n)}` is a gauge field. -/
 theorem isGaugeField_evaluationConfig (n : ℕ) (hn : n + 1 ≤ S.k) (V : Data G S) :
     (evaluationConfig hr D W hG 𝔱 a₀v a₁v n hn V).IsGaugeField :=
@@ -96,11 +108,39 @@ theorem isGaugeField_evaluationConfig (n : ℕ) (hn : n + 1 ≤ S.k) (V : Data G
 `measurable_axialMinimiser` under the hypotheses of `thm:minimiser`). -/
 theorem measurable_evaluationField (n : ℕ) (hn : n + 1 ≤ S.k)
     (hU : Measurable (axialMinimiser hr D W hG 𝔱 a₀v a₁v)) :
-    Measurable (evaluationField hr D W hG 𝔱 a₀v a₁v n hn) := by
-  have hbg : Measurable fun V : Data G S ↦ V.background :=
-    (GField.continuous_cast _).measurable.comp (measurable_pi_apply 0)
-  exact (measurable_averagePow G hr S.L n).comp ((GField.continuous_cast _).measurable.comp
-    (SupportField.continuous_extend_prod.measurable.comp (hbg.prodMk hU)))
+    Measurable (evaluationField hr D W hG 𝔱 a₀v a₁v n hn) :=
+  (measurable_averagePow G hr S.L n).comp ((GField.continuous_cast _).measurable.comp
+    (Data.continuous_background.measurable.supportFieldExtend hU))
+
+/-- **`U_{n+1}` depends continuously on the data** on a set where the minimiser does
+(`thm:background-field`(iii)). -/
+theorem continuousOn_stepBackgroundField {s : Set (Data G S)}
+    (hU : ContinuousOn (axialMinimiser hr D W hG 𝔱 a₀v a₁v) s) :
+    ContinuousOn (stepBackgroundField hr D W hG 𝔱 a₀v a₁v) s :=
+  Data.continuous_background.continuousOn.supportFieldExtend hU
+
+/-- **`V^{(n)}` at a bond depends continuously on the data** on a set where the minimiser does
+(`thm:background-field`(iii)) and `U_{n+1}` lies in the domain of the averages over the blocks
+of the bond (`fineAvgDomainOn`, on which the average is continuous,
+`continuousOn_fieldAverage_bondCells`). -/
+theorem continuousOn_evaluationField_apply {n : ℕ} (hn : n + 1 ≤ S.k) {s : Set (Data G S)}
+    (hU : ContinuousOn (axialMinimiser hr D W hG 𝔱 a₀v a₁v) s)
+    (b : Fin 4 × Site (S.cellNum n))
+    (hs : ∀ V ∈ s, stepBackgroundField hr D W hG 𝔱 a₀v a₁v V ∈
+      fineAvgDomainOn S hr (S.bondCells (by omega) b) n (by omega)) :
+    ContinuousOn (fun V ↦ evaluationField hr D W hG 𝔱 a₀v a₁v n hn V b.1 b.2) s :=
+  (continuousOn_fieldAverage_bondCells S hr _ b).comp (continuousOn_stepBackgroundField hU) hs
+
+/-- **The background of the trivial data is the trivial field** (Core, `eq:moved-minimiser` at
+`B = 0` and the trivial base, `def:polarisation`): the minimiser of the trivial data is `1`
+(`axialMinimiser_one`), continued by the trivial datum. -/
+theorem stepBackgroundField_one [NeZero N] [NeZero R] (hRM : 2 * S.L ≤ R * S.L ^ e)
+    (hWL : D.ContainsLayerBlocks W) (hW : D.ContainsΩOneBonds W) {B₃ : ℝ}
+    (H : MinimalOrbit hr D W hG a₀v a₁v B₃) (ha₀ : 0 ≤ a₀v) (ha₁ : 0 ≤ a₁v)
+    (h𝔱 : 𝔱.TransportsOne) :
+    stepBackgroundField hr D W hG 𝔱 a₀v a₁v 1 = 1 := by
+  rw [stepBackgroundField, axialMinimiser_one hRM hWL hW H ha₀ ha₁ h𝔱,
+    Data.background_one, SupportField.extend_one_one]
 
 end Evaluation
 

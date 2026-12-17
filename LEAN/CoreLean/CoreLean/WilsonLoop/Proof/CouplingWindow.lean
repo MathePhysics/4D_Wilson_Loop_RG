@@ -1,4 +1,4 @@
-import CoreLean.WilsonLoop.Proof.Reduction
+import CoreLean.WilsonLoop.RGConstruction
 import CoreLean.WilsonLoop.Proof.Tube
 
 /-!

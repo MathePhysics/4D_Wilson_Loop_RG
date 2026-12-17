@@ -31,7 +31,9 @@ of a cube this is the hypothesis `hO` of `CoreLean.WilsonLoop.cubeTest_eq_of_isM
   `α (a₀/a_n)²`, `α ≤ c₂`, `n ≤ j`, then those of `M^n(V)` with corners in `W` are at most
   `α + 2C₀α² ≤ 2α`; `CoreLean.WilsonLoop.plaqDev_fieldAverage_le_two_mul_of_le`: the bound `2α`
   for `M^l(V)` at every order `l ≤ n`.
-* `CoreLean.WilsonLoop.DomainSeq.plaqBoundHS_fieldAverage_blockPair`: (ii) near a bond `c` of
+* `CoreLean.WilsonLoop.Scales.plaqBoundHS_fieldAverage_blockPair_of_cells`: (ii) near a bond `c`
+  of `T^{(n+1)}`, from the bound on the plaquettes in the blocks of order `n + 1` of `c`;
+  `CoreLean.WilsonLoop.DomainSeq.plaqBoundHS_fieldAverage_blockPair`: (ii) near a bond `c` of
   `T^{(n+1)}` with an end in `Ω_{n+1}`, for a sequence with `2L ≤ RM`: if the plaquettes of `V`
   with corners in `Ω_n` are at most `α (a₀/a_n)²`, `α ≤ c₂`, those of `M^n(V)` with corners in the
   two blocks of `c` are at most `2α` (the proof of `prop:unit-linearising`(iv), the step).
@@ -628,6 +630,25 @@ theorem DomainSeq.ContainsLayerBlocks.extend_mem_layerAvgDomain {S : Scales} {e 
     fun x ν ρ hx ↦ plaqDev_extend_le_of_mem_regularFields D hG ha hU B (by omega)
       (Finset.subset_inter (hx.trans hXW) (hx.trans hXΩ))
 
+/-- **The plaquettes of `M^n(V)` in the blocks of a bond of `T^{(n+1)}`** (Core,
+`prop:regular-averages`(ii), read near one bond): if the plaquettes of a fine field `V` with
+corners in the blocks `B^{n+1}(c₋) ∪ B^{n+1}(c₊)` of order `n + 1` of a bond `c` of `T^{(n+1)}`
+(`Scales.bondCells`) are at most `α (a₀/a_n)²`, `0 ≤ α ≤ c₂`, then the plaquettes of `M^n(V)`,
+read on the unit lattice of `T^{(n+1)}`, with corners in the two blocks `B(c₋) ∪ B(c₊)` of `c` are
+at most `2α`.  The form near a bond meeting `Ω_{n+1}`, with the bound on `Ω_n`, is
+`DomainSeq.plaqBoundHS_fieldAverage_blockPair`. -/
+theorem Scales.plaqBoundHS_fieldAverage_blockPair_of_cells (S : Scales) (hr : G.IsLogRadius r)
+    {n : ℕ} (hn : n + 1 ≤ S.k) {V : GField G S.size} {α : ℝ} (hα : 0 ≤ α)
+    (hc : α ≤ regAvgSmallConst G r S.L) {c : Fin 4 × Site (S.cellNum (n + 1))}
+    (hV : ∀ x ν ρ, plaqCorners x ν ρ ⊆ S.bondCells hn c →
+      (plaqDev V (x, ν, ρ) : ℝ) ≤ α * (S.spacing 0 / S.spacing n) ^ 2) :
+    PlaqBoundHS ((fieldAverage S hr n (by omega) V).cast
+        (S.L_mul_cellNum_succ (by omega)).symm).toConfig {z | blockPair S.L c.1 c.2 z} (2 * α) :=
+  have hX := S.isUnion_bondCells hn c
+  S.plaqBoundHS_cast_blockPair_of_plaqDev_le hn hX le_rfl c.1 c.2
+    (S.centre_mem_bondCells_left hn c) (S.centre_mem_bondCells_right hn c)
+    (plaqDev_fieldAverage_le_two_mul_of_cells S hr hn hX n.le_succ hα hc hV)
+
 /-- **The plaquettes of `M^n(V)` in the blocks of a bond meeting `Ω_{n+1}`** (Core,
 `prop:regular-averages`(ii) with `lem:layer-bonds`(i); the bound on the plaquettes of `V^{(n)}`
 near `c` in the proof of `prop:unit-linearising`(iv), the case of a step): let `D` be a sequence
@@ -646,13 +667,10 @@ theorem DomainSeq.plaqBoundHS_fieldAverage_blockPair {S : Scales} {e : ℕ} {he 
     (hc : α ≤ regAvgSmallConst G r S.L) (hV : D.HasSmallPlaquettes n V α)
     {c : Fin 4 × Site (S.cellNum (n + 1))} (hcΩ : c ∈ S.bondsMeeting (n + 1) hn (D.Ω (n + 1))) :
     PlaqBoundHS ((fieldAverage S hr n (by omega) V).cast
-        (S.L_mul_cellNum_succ (by omega)).symm).toConfig {z | blockPair S.L c.1 c.2 z} (2 * α) := by
-  have hX := S.isUnion_bondCells hn c
+        (S.L_mul_cellNum_succ (by omega)).symm).toConfig {z | blockPair S.L c.1 c.2 z} (2 * α) :=
   have hXΩ : S.bondCells hn c ⊆ D.Ω n := D.bondCells_subset_Ω_pred_of_mem_bondsMeeting hRM hn hcΩ
-  exact S.plaqBoundHS_cast_blockPair_of_plaqDev_le hn hX le_rfl c.1 c.2
-    (S.centre_mem_bondCells_left hn c) (S.centre_mem_bondCells_right hn c) fun p hp ↦
-      plaqDev_fieldAverage_le_two_mul_of_cells S hr hn hX n.le_succ hα hc
-        (fun _ _ _ hx ↦ hV.plaqDev_le (hx.trans hXΩ)) p hp
+  S.plaqBoundHS_fieldAverage_blockPair_of_cells hr hn hα hc fun _ _ _ hx ↦
+    hV.plaqDev_le (hx.trans hXΩ)
 
 /-- **The regular fields on a union of cells lie in the domain of the averages read by the
 constraints**: `DomainSeq.ContainsLayerBlocks.extend_mem_layerAvgDomain` for a union `W` of cells

@@ -22,7 +22,8 @@ they form a `CoreLean.WilsonLoop.TransportRule`.
 ## Main statements
 
 * `CoreLean.WilsonLoop.Scales.blockCentre_eq_cast_scaleSite`: the centre of the block of order one
-  of a point is the parent scaled by `L`.
+  of a point is the parent scaled by `L`; `Scales.centreChild_eq_cast_scaleSite`: the centre of
+  the block of a point `y` of `T^{(n+1)}` is `L y`.
 * `CoreLean.WilsonLoop.Scales.cd_sub_blockCentre_le`: a point of `T^{(n)}` is within `(L - 1) / 2`
   of the centre of its block of order one in every coordinate;
   `CoreLean.WilsonLoop.Scales.parent_eq_of_cd_sub_blockCentre_le`: conversely, a point within
@@ -113,6 +114,14 @@ theorem blockCentre_eq_cast_scaleSite (z : Site (S.cellNum n)) :
           ZMod (S.L * S.cellNum (n + 1))) from rfl, Site.cast_natCast]
   funext μ
   exact S.blockCentre_apply hn z μ
+
+/-- **The centre of the block of order one of a point `y` of `T^{(n+1)}` is `L y`**, read in
+`T^{(n)}` through `L · cellNum (n + 1) = cellNum n`. -/
+theorem centreChild_eq_cast_scaleSite (y : (S.cells (n + 1) hn).Idx) :
+    S.centreChild n hn y = (scaleSite S.L (n := S.cellNum (n + 1)) y).cast
+      (S.L_mul_cellNum_succ (by omega)) := by
+  have h := blockCentre_eq_cast_scaleSite hn (S.centreChild n hn y)
+  rwa [blockCentre_eq_centreChild, parent_centreChild] at h
 
 /-- A point of `T^{(n)}` is within `(L - 1) / 2` of the centre of its block of order one in every
 coordinate. -/
@@ -333,6 +342,16 @@ def ax : TransportRule G S where
 theorem ax_transport {n : ℕ} (hn : n + 1 ≤ S.k) (V : GField G (S.cellNum n))
     (z : Site (S.cellNum n)) : (ax G S).transport n hn V z = V.hol (S.axialBlockPath hn z) :=
   rfl
+
+/-- **The axial transports of the trivial field are trivial.** -/
+@[simp]
+theorem ax_transport_one {n : ℕ} (hn : n + 1 ≤ S.k) (z : Site (S.cellNum n)) :
+    (ax G S).transport n hn 1 z = 1 :=
+  Subtype.ext (Config.hol_one _)
+
+/-- **The axial rule transports the trivial field trivially.** -/
+theorem ax_transportsOne : (ax G S).TransportsOne :=
+  fun _ ↦ ax_transport_one
 
 end TransportRule
 

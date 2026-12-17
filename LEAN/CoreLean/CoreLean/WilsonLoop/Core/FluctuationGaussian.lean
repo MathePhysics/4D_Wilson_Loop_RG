@@ -1,6 +1,7 @@
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import CoreLean.WilsonLoop.Core.GaussianFormBridge
 import CoreLean.WilsonLoop.ForMathlib.Algebra.GroupWithZero.Units.Basic
+import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.HilbertSchmidt
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.BilinearForm.Properties
 
 /-!
@@ -39,6 +40,8 @@ finite-dimensional real inner product space `F` (the Core's case is `F = 𝔤`,
   relative to the polar form; `polar_formCovariance`: `Q(C B, B') = ⟨B, B'⟩`.
 * `CoreLean.WilsonLoop.formOperator_map`, `formCovariance_map`: the operator and the covariance
   are equivariant under the isometries of the pairing which carry one form to the other.
+* `CoreLean.WilsonLoop.norm_blockKernel_le_of_inner_le`: a bound `c` on the entries of a kernel in
+  an orthonormal basis of `F` gives `‖𝒦(b, b')‖ ≤ (dim F) c`.
 * `CoreLean.WilsonLoop.IsOrthonormalCoords.toMatrix'_comp_symm`,
   `IsOrthonormalCoords.toMatrix'_formCovariance`: in orthonormal coordinates the matrix of `Q` is
   that of its operator, and the matrix of `C` its inverse; `isOrthonormalCoords_repr`: the
@@ -232,6 +235,19 @@ theorem blockKernel_sum (K : Module.End ℝ (T → F)) (B : T → F) (b : T) :
     K B b = ∑ b', blockKernel K b b' (B b') := by
   conv_lhs => rw [← Finset.univ_sum_single B]
   simp [map_sum]
+
+omit [Fintype T] in
+/-- **A bound on the entries of a kernel bounds its norm** (`thm:unit-lattice`(ii)): if the
+entries `⟨e_i, 𝒦(b, b') e_j⟩` of the kernel in an orthonormal basis `e` of `F` are at most `c` in
+absolute value, then `‖𝒦(b, b')‖ ≤ (dim F) c`
+(`OrthonormalBasis.opNorm_le_of_norm_inner_le`). -/
+theorem norm_blockKernel_le_of_inner_le [FiniteDimensional ℝ F] {ι : Type*} [Fintype ι]
+    (e : OrthonormalBasis ι ℝ F) (K : Module.End ℝ (T → F)) (b b' : T) {c : ℝ}
+    (h : ∀ i j, |⟪e i, blockKernel K b b' (e j)⟫| ≤ c) :
+    ‖(blockKernel K b b').toContinuousLinearMap‖ ≤ Module.finrank ℝ F * c := by
+  have := e.opNorm_le_of_norm_inner_le e (blockKernel K b b').toContinuousLinearMap
+    fun i j ↦ (Real.norm_eq_abs _).trans_le (h i j)
+  rwa [Real.sqrt_mul_self (Nat.cast_nonneg _), ← Module.finrank_eq_card_basis e.toBasis] at this
 
 end Kernel
 

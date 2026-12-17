@@ -20,8 +20,8 @@ This file transports gauge fields along such equalities; `CoreLean.Config.cast`
 * `CoreLean.WilsonLoop.GField.cast_rfl`, `CoreLean.WilsonLoop.GField.cast_cast`: the transport
   along `rfl` is the identity, and transports compose.
 * `CoreLean.WilsonLoop.GField.continuous_cast`: the transport is continuous.
-* `CoreLean.WilsonLoop.GField.cast_apply`: the value of a transported field at a site is its
-  value at the transported site.
+* `CoreLean.WilsonLoop.GField.cast_apply_eq`, `GField.cast_apply`: the value of a transported
+  field at a site is its value at the site transported back.
 * `CoreLean.WilsonLoop.GField.toConfig_cast`: the configuration of a transported field is the
   transported configuration.
 
@@ -64,6 +64,20 @@ theorem cast_cast {n'' : ℕ} (h : n = n') (h' : n' = n'') (V : GField G n) :
 /-- The transport of the trivial gauge field is the trivial gauge field. -/
 @[simp]
 theorem cast_one (h : n = n') : (1 : GField G n).cast h = 1 := by
+  subst h
+  rfl
+
+/-- The transported gauge field at the transported site is the gauge field at the site. -/
+@[simp]
+theorem cast_apply_cast (h : n = n') (V : GField G n) (μ : Fin 4) (x : Site n) :
+    V.cast h μ (x.cast h) = V μ x := by
+  subst h
+  rfl
+
+/-- The value of a transported field at a site is the value of the field at the site transported
+back; unlike `GField.cast_apply` it needs no `NeZero`. -/
+theorem cast_apply_eq (h : n = n') (V : GField G n) (μ : Fin 4) (x : Site n') :
+    V.cast h μ x = V μ (x.cast h.symm) := by
   subst h
   rfl
 

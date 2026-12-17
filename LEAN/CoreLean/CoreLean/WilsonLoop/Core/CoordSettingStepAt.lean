@@ -1,4 +1,5 @@
 import CoreLean.RetainedUnitForm
+import CoreLean.WilsonLoop.GaugeGroup.Logarithm
 
 /-!
 # The setting of the coordinates of a step at a field
@@ -166,7 +167,7 @@ theorem unitForm_eq [NeZero N] (hG : G.LieInput) (ΩD : Set (Tor (ellT S.L S.mT)
 end CoordSetting.IsStepAt
 
 /-- **The setting of the step at a regular field** (Core, `prop:unit-linearising`(iv), the step;
-`def:step-setting`, `def:coordinate-setting`): for a closed gauge group `G`, `h ≥ 1`
+`def:step-setting`, `def:coordinate-setting`): for a compact gauge group `G`, `h ≥ 1`
 (`L = 2h + 1`) and `r_M > 0`, there is `α_ul > 0`, depending on `L`, `G` and `r_M`, with
 `α_ul ≤ r₀²/(224√N L⁴)`, such that for every sequence of domains `S` of a step of the order `n`
 with the scale factor `L` and the block size `M ≥ M_c ≥ L` (`IsStepSequence`), and every field `U`
@@ -176,14 +177,15 @@ values in `G`, there is a setting of the coordinates of the step at `U` of the r
 
 This is upstream's `retained_unit_linearising_step_of_regularField` at the data `V = layerData U`,
 its conclusion bundled. -/
-theorem exists_isStepAt_of_regularField [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats)
+theorem exists_isStepAt_of_regularField [NeZero N] (G : GaugeGroup N) [CompactSpace G.carrier]
     (hG : G.LieInput) (h : ℕ) (hh : 1 ≤ h) (rM : ℝ) (hrM : 0 < rM) :
     ∃ αul : ℝ, 0 < αul ∧ αul ≤ r0 h rM ^ 2 / (224 * Real.sqrt N * Lr h ^ 4) ∧
       ∀ S : SeqDom, hS S = h → ∀ {n Mc : ℕ}, IsStepSequence S n Mc → S.L ≤ Mc →
         ∀ (U : Config N (SequenceAverages.N0 S)) {α₀ : ℝ}, RegularField S hG U α₀ → 0 ≤ α₀ →
         2 * α₀ ≤ αul → (∀ c, layerData S U c ∈ G.carrier) →
         ∃ σ : CoordSetting G (r0 (hS S) rM) (hS S) S.mT S.k n, σ.IsStepAt S U := by
-  obtain ⟨αul, hαul, hle, H⟩ := retained_unit_linearising_step_of_regularField G hGc hG h hh rM hrM
+  obtain ⟨αul, hαul, hle, H⟩ :=
+    retained_unit_linearising_step_of_regularField G G.isClosed_mats hG h hh rM hrM
   refine ⟨αul, hαul, hle, fun S hSh n Mc hstep hLMc U α₀ hU hα₀ h2α hV ↦ ?_⟩
   obtain ⟨σ, hc, hb, hVref, hfixed, hu⟩ := H S hSh hstep hLMc U hU hα₀ h2α _ hV rfl
   exact ⟨σ, hc, hb, hVref, hfixed, hu⟩

@@ -40,6 +40,8 @@ labels and the local form of their measures, are `CoreLean.WilsonLoop.DensityTer
 * `ExpansionTerm.mass`: the integral `Z_ℓ = ∫ F dτ` ([WL] `eq:term-integral`).
 * `ExpansionTerm.expect`: the term expectation `⟨G⟩_ℓ` ([WL] `eq:term-expectation`).
 * `ExpansionTerm.ofWithDensity`: the measure `f μ` on `V` as a term with `π = id`.
+* `ExpansionTerm.withIntegrand`, `ExpansionTerm.mulIntegrand`: the term with its integrand
+  replaced, or multiplied by a measurable function of its fields.
 * `CoreLean.WilsonLoop.TermExpansion V`: a countable family of terms; its measure
   `TermExpansion.toMeasure` (the density `ϱ`), `TermExpansion.totalMass`,
   `TermExpansion.weight` (the weights `w_ℓ`) and `TermExpansion.expect`;
@@ -328,6 +330,81 @@ theorem toMeasure_ofWithDensity (μ : Measure V) [SFinite μ] (f : V → ℝ≥0
   rw [toMeasure, weighted, posPart_ofWithDensity]
   exact Measure.map_id
 
+/-! ### Replacing and multiplying the integrand -/
+
+/-- The term with the integrand replaced by a measurable function `F` of its fields, and its
+fields, measure and map to `V` kept. -/
+def withIntegrand (F : t.Field → ℂ) (hF : Measurable F) : ExpansionTerm.{u} V :=
+  { t with
+    integrand := F
+    measurable_integrand := hF }
+
+@[simp]
+theorem integrand_withIntegrand (F : t.Field → ℂ) (hF : Measurable F) :
+    (t.withIntegrand F hF).integrand = F :=
+  rfl
+
+/-- Replacing the integrand by itself leaves the term as it is. -/
+@[simp]
+theorem withIntegrand_integrand : t.withIntegrand t.integrand t.measurable_integrand = t :=
+  rfl
+
+/-- The term with a replaced integrand depends on the integrand only. -/
+theorem withIntegrand_congr {F F' : t.Field → ℂ} (hF : Measurable F) (hF' : Measurable F')
+    (h : F = F') : t.withIntegrand F hF = t.withIntegrand F' hF' := by
+  subst h
+  rfl
+
+/-- **The term with the integrand multiplied by a measurable function `f` of its fields**: the
+operations of the Core multiply the function under the operation of a term by factors read off its
+fields (Core, `thm:step-density`, the factor `F_{n+1}`; [WL] `eq:history-factor`). -/
+def mulIntegrand (f : t.Field → ℂ) (hf : Measurable f) : ExpansionTerm.{u} V :=
+  t.withIntegrand (fun x ↦ t.integrand x * f x) (t.measurable_integrand.mul hf)
+
+@[simp]
+theorem integrand_mulIntegrand (f : t.Field → ℂ) (hf : Measurable f) (x : t.Field) :
+    (t.mulIntegrand f hf).integrand x = t.integrand x * f x :=
+  rfl
+
+/-- Multiplying by `1` leaves the term as it is. -/
+@[simp]
+theorem mulIntegrand_one : t.mulIntegrand 1 measurable_const = t :=
+  (t.withIntegrand_congr _ t.measurable_integrand (funext fun x ↦ mul_one (t.integrand x))).trans
+    t.withIntegrand_integrand
+
+/-- Multiplying by `f` and then by `g` is multiplying by `f g`. -/
+theorem mulIntegrand_mulIntegrand (f g : t.Field → ℂ) (hf : Measurable f) (hg : Measurable g) :
+    (t.mulIntegrand f hf).mulIntegrand g hg = t.mulIntegrand (f * g) (hf.mul hg) :=
+  t.withIntegrand_congr _ _ (funext fun x : t.Field ↦ mul_assoc (t.integrand x) (f x) (g x))
+
+open scoped ComplexOrder in
+/-- **Multiplying by a nonnegative function preserves positivity.** -/
+theorem isPositive_mulIntegrand {t : ExpansionTerm.{u} V} (ht : t.IsPositive)
+    {f : t.Field → ℂ} (hf : Measurable f) (hf0 : ∀ x, 0 ≤ f x) :
+    (t.mulIntegrand f hf).IsPositive := fun x ↦
+  mul_nonneg (ht x) (hf0 x)
+
+open scoped ComplexOrder in
+/-- **The measure `F f τ` of a positive term multiplied by a nonnegative function `f`** is the
+measure `F τ` with the density `f`. -/
+theorem weighted_mulIntegrand {t : ExpansionTerm.{u} V} (ht : t.IsPositive)
+    {f : t.Field → ℂ} (hf : Measurable f) (hf0 : ∀ x, 0 ≤ f x) :
+    (t.mulIntegrand f hf).weighted =
+      t.weighted.withDensity fun x ↦ ((f x).re.toNNReal : ℝ≥0∞) := by
+  have hA : Measurable fun x ↦ (t.posPart x : ℝ≥0∞) := t.measurable_posPart.coe_nnreal_ennreal
+  have hB : Measurable fun x ↦ ((f x).re.toNNReal : ℝ≥0∞) :=
+    (Complex.measurable_re.comp hf).real_toNNReal.coe_nnreal_ennreal
+  change t.measure.withDensity (fun x ↦ ((t.integrand x * f x).re.toNNReal : ℝ≥0∞)) =
+    (t.measure.withDensity fun x ↦ (t.posPart x : ℝ≥0∞)).withDensity
+      fun x ↦ ((f x).re.toNNReal : ℝ≥0∞)
+  rw [← withDensity_mul _ hA hB]
+  congr 1
+  funext x
+  have hfa : f x = (f x).re := Complex.ext rfl (Complex.nonneg_iff.1 (hf0 x)).2.symm
+  rw [Pi.mul_apply, ← ENNReal.coe_mul, hfa, ← ht.coe_posPart x, Complex.ofReal_re,
+    ← Complex.ofReal_mul, Complex.ofReal_re, Real.toNNReal_mul (NNReal.coe_nonneg _),
+    Real.toNNReal_coe]
+
 end ExpansionTerm
 
 /-- **An expansion of a measure on `V` into countably many terms** (Core, `def:density`; [WL]
@@ -455,12 +532,12 @@ theorem hasSum_weight_smul_expect (h : 𝔈.totalMass ≠ ∞) {f : V → E}
 `‖a ℓ‖ ≤ A ω ℓ` on the terms of positive mass, `ω ℓ₀ = 1`, and
 `∑_{ℓ ≠ ℓ₀} Z_ℓ ω ℓ ≤ δ Z_{ℓ₀}` with a summable family `Z_ℓ ω ℓ`, then
 `‖∑_ℓ w_ℓ a ℓ‖ ≤ A (1 + δ)`.  See `CoreLean.WilsonLoop.norm_tsum_weights_le`. -/
-theorem norm_tsum_weight_smul_le [DecidableEq 𝔈.Index] (h0 : 𝔈.totalMass ≠ 0)
+theorem norm_tsum_weight_smul_le (h0 : 𝔈.totalMass ≠ 0)
     (h : 𝔈.totalMass ≠ ∞) {ℓ₀ : 𝔈.Index} {ω : 𝔈.Index → ℝ} {a : 𝔈.Index → E} {A δ : ℝ}
     (hA : 0 ≤ A) (hδ : 0 ≤ δ) (hω₀ : ω ℓ₀ = 1)
     (ha : ∀ ℓ, 𝔈.mass ℓ ≠ 0 → ‖a ℓ‖ ≤ A * ω ℓ)
     (hZω : Summable fun ℓ ↦ (𝔈.mass ℓ).toReal * ω ℓ)
-    (hweight : ∑' ℓ, (if ℓ = ℓ₀ then 0 else (𝔈.mass ℓ).toReal * ω ℓ) ≤
+    (hweight : ∑' ℓ, ({ℓ₀}ᶜ : Set 𝔈.Index).indicator (fun ℓ ↦ (𝔈.mass ℓ).toReal * ω ℓ) ℓ ≤
       δ * (𝔈.mass ℓ₀).toReal) :
     ‖∑' ℓ, 𝔈.weight ℓ • a ℓ‖ ≤ A * (1 + δ) := by
   have hS := (𝔈.hasSum_mass_toReal h).tsum_eq

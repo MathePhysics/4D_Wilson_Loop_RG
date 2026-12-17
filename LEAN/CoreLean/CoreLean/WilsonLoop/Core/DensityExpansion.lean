@@ -133,16 +133,56 @@ density of the order `0` (Core, `thm:inductive`). -/
 theorem isLocalOn_ofWithDensity_haarField [NeZero m] {f : GField G m → ℝ≥0} (hf : Measurable f)
     (B : Finset (Fin 4 × Site m)) :
     (ofWithDensity (haarField G m) f hf).IsLocalOn B := by
-  refine ⟨_, inferInstance, _, inferInstance, GField.splitEquiv B,
-    fun w ↦ (GField.splitEquiv B).symm (fun _ ↦ 1, w), GField.measurePreserving_splitEquiv G B,
-    (GField.splitEquiv B).symm.measurable.comp (measurable_const.prodMk measurable_id),
-    fun x ↦ ?_⟩
+  refine ⟨_, inferInstance, _, inferInstance, GField.splitEquiv B, GField.extendOne B,
+    GField.measurePreserving_splitEquiv G B, GField.measurable_extendOne B, fun x ↦ ?_⟩
   have key : ∀ V : GField G m,
       V = GField.glue B (GField.restrict B V) (GField.glue B (fun _ ↦ 1) V) := fun V ↦ by
     rw [GField.glue_congr_right _ fun μ y h ↦ GField.glue_of_notMem h, GField.glue_restrict]
   exact key x
 
 end ExpansionTerm
+
+/-! ### The bonds of a label at its order -/
+
+namespace Label
+
+variable {C : CubeSystem} {n : ℕ} (ℓ : Label C n)
+
+/-- The bonds of `T^{(n)}` with an end in the domain `Ω_n` of a label of the order `n` (Core,
+`def:density`(iv)). -/
+abbrev innerBonds : Finset (Fin 4 × Site (C.cellNum n)) :=
+  C.bondsMeeting n ℓ.ord_le (ℓ.Ω n)
+
+/-- The bonds of `T^{(n)}` which meet a relic region of the scale `n` of a label of the order `n`
+(Core, the relic regions after `def:label`). -/
+def relicBonds : Finset (Fin 4 × Site (C.cellNum n)) :=
+  (ℓ.relicsAt n).biUnion fun r ↦ C.bondsMeeting n ℓ.ord_le r.2
+
+/-- **The Haar distributed bonds of a label** (Core, `def:density`(iv), `thm:step-identity`): the
+bonds of `T^{(n)}` with an end in `Ω_n` which meet no relic region of the scale `n`.  The field
+`V_n` on the bonds with an end in a relic region `(Y, n)` is among the fixed fields of a term, and
+on the other bonds with an end in `Ω_n` it is distributed by the Haar measure (ledger #79). -/
+def haarBonds : Finset (Fin 4 × Site (C.cellNum n)) := ℓ.innerBonds \ ℓ.relicBonds
+
+theorem mem_relicBonds {b : Fin 4 × Site (C.cellNum n)} :
+    b ∈ ℓ.relicBonds ↔ ∃ r ∈ ℓ.relics, r.1 = n ∧ b ∈ C.bondsMeeting n ℓ.ord_le r.2 := by
+  simp [relicBonds, and_assoc]
+
+theorem mem_haarBonds {b : Fin 4 × Site (C.cellNum n)} :
+    b ∈ ℓ.haarBonds ↔ b ∈ ℓ.innerBonds ∧ b ∉ ℓ.relicBonds :=
+  Finset.mem_sdiff
+
+/-- The Haar distributed bonds are bonds with an end in `Ω_n`. -/
+theorem haarBonds_subset_innerBonds : ℓ.haarBonds ⊆ ℓ.innerBonds :=
+  Finset.sdiff_subset
+
+/-- Without relic regions of the scale `n` the Haar distributed bonds are all the bonds with an
+end in `Ω_n`, those of Core `def:density`(iv). -/
+theorem haarBonds_eq_innerBonds (h : ℓ.relicsAt n = ∅) : ℓ.haarBonds = ℓ.innerBonds := by
+  rw [haarBonds, Finset.sdiff_eq_self_iff_disjoint, relicBonds, h, Finset.biUnion_empty]
+  exact Finset.disjoint_empty_right _
+
+end Label
 
 /-! ### The terms of a density -/
 
@@ -161,9 +201,10 @@ namespace DensityTerm
 
 variable {C G n} (t : DensityTerm C G n)
 
-/-- The bonds of `T^{(n)}` with an end in the domain `Ω_n` of the label of the term. -/
+/-- The bonds of `T^{(n)}` with an end in the domain `Ω_n` of the label of the term
+(`Label.innerBonds`). -/
 abbrev innerBonds : Finset (Fin 4 × Site (C.cellNum n)) :=
-  C.bondsMeeting n t.label.ord_le (t.label.Ω n)
+  t.label.innerBonds
 
 /-- **The local form of Core `def:density`(iv)**: the field `V_n` on the bonds with an end in
 `Ω_n` is a field of the label, distributed by the Haar measure independently of the other
@@ -174,27 +215,26 @@ a term and not part of `DensityTerm`. -/
 def HasLocalForm [CompactSpace G.carrier] : Prop :=
   t.toExpansionTerm.IsLocalOn t.innerBonds
 
-/-- The bonds of `T^{(n)}` which meet a relic region of the scale `n` of the label (Core, the
-relic regions after `def:label`). -/
-def relicBonds : Finset (Fin 4 × Site (C.cellNum n)) :=
-  (t.label.relics.filter fun r ↦ r.1 = n).biUnion fun r ↦
-    C.bondsMeeting n t.label.ord_le r.2
+/-- The bonds of `T^{(n)}` which meet a relic region of the scale `n` of the label of the term
+(`Label.relicBonds`). -/
+abbrev relicBonds : Finset (Fin 4 × Site (C.cellNum n)) :=
+  t.label.relicBonds
 
-/-- The bonds of `T^{(n)}` with an end in `Ω_n` which meet no relic region of the scale `n`: those
-on which `DensityTerm.HasLocalFormOffRelics` asks the local form (ledger #79). -/
-def haarBonds : Finset (Fin 4 × Site (C.cellNum n)) := t.innerBonds \ t.relicBonds
+/-- The bonds of `T^{(n)}` with an end in `Ω_n` which meet no relic region of the scale `n`
+(`Label.haarBonds`): those on which `DensityTerm.HasLocalFormOffRelics` asks the local form
+(ledger #79). -/
+abbrev haarBonds : Finset (Fin 4 × Site (C.cellNum n)) :=
+  t.label.haarBonds
 
 /-- The bonds off the relic regions are bonds with an end in `Ω_n`. -/
 theorem haarBonds_subset_innerBonds : t.haarBonds ⊆ t.innerBonds :=
-  Finset.sdiff_subset
+  t.label.haarBonds_subset_innerBonds
 
 /-- Without relic regions of the scale `n` the bonds off the relic regions are all the bonds with
 an end in `Ω_n`, those of Core `def:density`(iv). -/
-theorem haarBonds_eq_innerBonds (h : ∀ r ∈ t.label.relics, r.1 ≠ n) :
-    t.haarBonds = t.innerBonds := by
-  rw [haarBonds, Finset.sdiff_eq_self_iff_disjoint, relicBonds, Finset.filter_false_of_mem h,
-    Finset.biUnion_empty]
-  exact Finset.disjoint_empty_right _
+theorem haarBonds_eq_innerBonds (h : t.label.relicsAt n = ∅) :
+    t.haarBonds = t.innerBonds :=
+  t.label.haarBonds_eq_innerBonds h
 
 /-- **The local form of Core `def:density`(iv) off the relic regions of the scale `n`**: the
 field `V_n` on the bonds with an end in `Ω_n` which meet no relic region of the scale `n` is a
@@ -211,10 +251,6 @@ def HasLocalFormOffRelics [CompactSpace G.carrier] : Prop :=
 
 /-- The integral `Z_ℓ` of a term ([WL] `eq:term-integral`). -/
 abbrev mass : ℝ≥0∞ := t.toExpansionTerm.mass
-
-/-- The region of large fields of the term at its order is empty, `Z_n = ∅`: the term `ℓ₀` of
-[WL] `sec:identity`, which by the nesting of the domains has `Ω_j = Λ_j = 𝕋` for `j ≤ n`. -/
-def NoLargeFields : Prop := t.label.Z n = ∅
 
 end DensityTerm
 

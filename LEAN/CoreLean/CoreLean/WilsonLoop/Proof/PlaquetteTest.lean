@@ -307,23 +307,45 @@ variable {α ι : Type*} [MeasurableSpace α] [DecidableEq ι] {κ : ℝ} {t : �
 
 omit [DecidableEq ι] in
 /-- The weights `χ̄(f_□ / t)` of the soft decomposition are measurable when the tests are. -/
-theorem measurable_softChi_div (hκ : 0 < κ) (hf : ∀ i, Measurable (f i)) (i : ι) :
+theorem measurable_softChi_div (hf : ∀ i, Measurable (f i)) (i : ι) :
     Measurable fun a ↦ softChi κ (f i a / t) :=
-  (continuous_softChi hκ).measurable.comp ((hf i).div_const t)
+  (measurable_softChi κ).comp ((hf i).div_const t)
 
 /-- The term `P` of the soft decomposition, as a function of the point, is measurable when the
 tests are. -/
-theorem measurable_softTerm (hκ : 0 < κ) (hf : ∀ i, Measurable (f i)) (s P : Finset ι) :
+theorem measurable_softTerm (hf : ∀ i, Measurable (f i)) (s P : Finset ι) :
     Measurable fun a ↦ softTerm κ t (fun i ↦ f i a) s P := by
   simpa only [softTerm_eq_powersetWeight_union] using
-    (s ∪ P).measurable_powersetWeight (fun i _ ↦ measurable_softChi_div hκ hf i) P
+    (s ∪ P).measurable_powersetWeight (fun i _ ↦ measurable_softChi_div hf i) P
 
 omit [DecidableEq ι] in
 /-- The product of the soft test functions, as a function of the point, is measurable when the
 tests are. -/
-theorem measurable_softProduct (hκ : 0 < κ) (hf : ∀ i, Measurable (f i)) (s : Finset ι) :
+theorem measurable_softProduct (hf : ∀ i, Measurable (f i)) (s : Finset ι) :
     Measurable fun a ↦ softProduct κ t (fun i ↦ f i a) s :=
-  Finset.measurable_prod s fun i _ ↦ measurable_softChi_div hκ hf i
+  Finset.measurable_prod s fun i _ ↦ measurable_softChi_div hf i
+
+omit [DecidableEq ι] in
+/-- The product of the sharp test functions, as a function of the point, is measurable when the
+tests are. -/
+theorem measurable_sharpProduct (hf : ∀ i, Measurable (f i)) (t : ℝ≥0∞) (s : Finset ι) :
+    Measurable fun a ↦ sharpProduct t (fun i ↦ f i a) s :=
+  Finset.measurable_prod s fun i _ ↦
+    Measurable.ite (measurableSet_lt (hf i) measurable_const) measurable_const measurable_const
+
+omit [DecidableEq ι] in
+/-- The product of the complementary sharp test functions, as a function of the point, is
+measurable when the tests are. -/
+theorem measurable_sharpFailProduct (hf : ∀ i, Measurable (f i)) (t : ℝ≥0∞) (s : Finset ι) :
+    Measurable fun a ↦ sharpFailProduct t (fun i ↦ f i a) s :=
+  Finset.measurable_prod s fun i _ ↦
+    Measurable.ite (measurableSet_le measurable_const (hf i)) measurable_const measurable_const
+
+/-- The term `P` of the sharp decomposition, as a function of the point, is measurable when the
+tests are. -/
+theorem measurable_sharpTerm (hf : ∀ i, Measurable (f i)) (t : ℝ≥0∞) (s P : Finset ι) :
+    Measurable fun a ↦ sharpTerm t (fun i ↦ f i a) s P :=
+  (measurable_sharpProduct hf t _).mul (measurable_sharpFailProduct hf t P)
 
 /-- The term `Π_P ϱ` of the soft decomposition of the measure `ϱ` by the tests `f_□`, `□ ∈ s`,
 at the threshold `t`: `ϱ` with the density `χ(s \ P; f, t) χ^c(P; f, t)`
@@ -336,34 +358,33 @@ def softPiece (ϱ : Measure α) (κ : ℝ) (t : ℝ≥0∞) (f : ι → α → �
 
 /-- **The soft decomposition of a measure** (Core, `def:soft-test`; [WL]
 `lem:soft-decomposition`(i)): `ϱ = ∑_{P ⊆ s} Π_P ϱ`. -/
-theorem sum_softPiece (ϱ : Measure α) (hκ : 0 < κ) (hf : ∀ i, Measurable (f i))
+theorem sum_softPiece (ϱ : Measure α) (hf : ∀ i, Measurable (f i))
     (s : Finset ι) : ∑ P ∈ s.powerset, softPiece ϱ κ t f s P = ϱ := by
   refine Eq.trans (Finset.sum_congr rfl fun P hP ↦ ?_) (ϱ.sum_withDensity_powersetWeight
-    (fun i _ ↦ (measurable_softChi_div (t := t) hκ hf i).aemeasurable) fun _ _ _ ↦
+    (fun i _ ↦ (measurable_softChi_div (κ := κ) (t := t) hf i).aemeasurable) fun _ _ _ ↦
       softChi_mem_Icc _ _)
   simp only [softPiece, softTerm_eq_powersetWeight κ t _ (Finset.mem_powerset.1 hP)]
 
 /-- **The soft decomposition as an expansion into terms**: the terms `Π_P ϱ`, `P ⊆ s`, as terms
 whose fields are the points of `α` (`ExpansionTerm.ofWithDensity`), with the integrand
 `χ(s \ P; f, t) χ^c(P; f, t)`; its measure is `ϱ` (`toMeasure_softExpansion`). -/
-def softExpansion (ϱ : Measure α) [SFinite ϱ] (hκ : 0 < κ) (hf : ∀ i, Measurable (f i))
+def softExpansion (ϱ : Measure α) [SFinite ϱ] (κ : ℝ) (t : ℝ≥0∞) (hf : ∀ i, Measurable (f i))
     (s : Finset ι) : TermExpansion α where
   Index := s.powerset
   term P := ExpansionTerm.ofWithDensity ϱ (fun a ↦ (softTerm κ t (fun i ↦ f i a) s P).toNNReal)
-    (measurable_softTerm hκ hf s P).real_toNNReal
+    (measurable_softTerm hf s P).real_toNNReal
 
-theorem toMeasure_softExpansion (ϱ : Measure α) [SFinite ϱ] (hκ : 0 < κ)
-    (hf : ∀ i, Measurable (f i)) (s : Finset ι) :
-    (softExpansion (t := t) ϱ hκ hf s).toMeasure = ϱ := by
-  conv_rhs => rw [← sum_softPiece ϱ hκ hf s (t := t)]
+theorem toMeasure_softExpansion (ϱ : Measure α) [SFinite ϱ] (hf : ∀ i, Measurable (f i))
+    (s : Finset ι) : (softExpansion ϱ κ t hf s).toMeasure = ϱ := by
+  conv_rhs => rw [← sum_softPiece ϱ hf s (κ := κ) (t := t)]
   simp_rw [softExpansion, TermExpansion.toMeasure, ExpansionTerm.toMeasure_ofWithDensity]
   rw [Measure.sum_fintype]
   exact Finset.sum_coe_sort s.powerset fun P ↦ softPiece ϱ κ t f s P
 
 /-- The masses of the terms of the soft decomposition add up to that of the measure. -/
-theorem sum_softPiece_apply (ϱ : Measure α) (hκ : 0 < κ) (hf : ∀ i, Measurable (f i))
-    (s : Finset ι) (S : Set α) : ∑ P ∈ s.powerset, softPiece ϱ κ t f s P S = ϱ S := by
-  conv_rhs => rw [← sum_softPiece ϱ hκ hf s (t := t)]
+theorem sum_softPiece_apply (ϱ : Measure α) (hf : ∀ i, Measurable (f i)) (s : Finset ι)
+    (S : Set α) : ∑ P ∈ s.powerset, softPiece ϱ κ t f s P S = ϱ S := by
+  conv_rhs => rw [← sum_softPiece ϱ hf s (κ := κ) (t := t)]
   rw [FunLike.coe_sum, Finset.sum_apply]
 
 /-- A term of the soft decomposition is bounded by the measure. -/
@@ -379,12 +400,12 @@ instance (ϱ : Measure α) [IsFiniteMeasure ϱ] (κ : ℝ) (t : ℝ≥0∞) (f :
 
 /-- `Π_P ϱ` lives on the points at which the term `P` of the decomposition of unity does not
 vanish. -/
-theorem ae_softPiece_softTerm_ne_zero (ϱ : Measure α) (hκ : 0 < κ)
-    (hf : ∀ i, Measurable (f i)) (s P : Finset ι) :
+theorem ae_softPiece_softTerm_ne_zero (ϱ : Measure α) (hf : ∀ i, Measurable (f i))
+    (s P : Finset ι) :
     ∀ᵐ a ∂softPiece ϱ κ t f s P, softTerm κ t (fun i ↦ f i a) s P ≠ 0 := by
   simpa only [softPiece, softTerm_eq_powersetWeight_union] using
     ae_withDensity_powersetWeight_ne_zero ϱ (s := s ∪ P)
-      (fun i _ ↦ (measurable_softChi_div hκ hf i).aemeasurable) P
+      (fun i _ ↦ (measurable_softChi_div hf i).aemeasurable) P
 
 /-- **The support of a term of the soft decomposition** ([WL] `lem:soft-decomposition`(ii)):
 `Π_P ϱ` lives on the points at which `f_□ < (1 + κ_s) t` for the cubes `□ ∈ s` outside `P`,
@@ -393,28 +414,28 @@ theorem ae_softPiece (ϱ : Measure α) (hκ : 0 < κ) (ht0 : t ≠ 0) (htop : t 
     (hf : ∀ i, Measurable (f i)) (s P : Finset ι) :
     ∀ᵐ a ∂softPiece ϱ κ t f s P,
       (∀ i ∈ s \ P, f i a < (1 + ENNReal.ofReal κ) * t) ∧ ∀ i ∈ P, t < f i a := by
-  filter_upwards [ae_softPiece_softTerm_ne_zero ϱ hκ hf s P] with a ha
+  filter_upwards [ae_softPiece_softTerm_ne_zero ϱ hf s P] with a ha
   exact (softTerm_ne_zero_iff hκ ht0 htop).1 ha
 
 /-- The soft decomposition of an integral: for an integrable function `g`,
 `∫ g dϱ = ∑_{P ⊆ s} ∫ χ(s \ P; f, t) χ^c(P; f, t) g dϱ`. -/
 theorem sum_integral_softTerm_smul {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    {ϱ : Measure α} (hκ : 0 < κ) (hf : ∀ i, Measurable (f i)) (s : Finset ι) {g : α → E}
+    {ϱ : Measure α} (hf : ∀ i, Measurable (f i)) (s : Finset ι) {g : α → E}
     (hg : Integrable g ϱ) :
     ∑ P ∈ s.powerset, ∫ a, softTerm κ t (fun i ↦ f i a) s P • g a ∂ϱ = ∫ a, g a ∂ϱ := by
   refine Eq.trans (Finset.sum_congr rfl fun P hP ↦ ?_) (sum_integral_powersetWeight_smul
-    (fun i _ ↦ (measurable_softChi_div (t := t) hκ hf i).aemeasurable)
+    (fun i _ ↦ (measurable_softChi_div (κ := κ) (t := t) hf i).aemeasurable)
       (fun _ _ _ ↦ softChi_mem_Icc _ _) hg)
   simp only [softTerm_eq_powersetWeight κ t _ (Finset.mem_powerset.1 hP)]
 
 /-- The soft decomposition of a complex measure with a density:
 `g ϱ = ∑_{P ⊆ s} χ(s \ P; f, t) χ^c(P; f, t) g ϱ`. -/
-theorem sum_withDensityᵥ_softTerm {ϱ : Measure α} (hκ : 0 < κ) (hf : ∀ i, Measurable (f i))
+theorem sum_withDensityᵥ_softTerm {ϱ : Measure α} (hf : ∀ i, Measurable (f i))
     (s : Finset ι) {g : α → ℂ} (hg : Integrable g ϱ) :
     ∑ P ∈ s.powerset, ϱ.withDensityᵥ (fun a ↦ (softTerm κ t (fun i ↦ f i a) s P : ℂ) * g a) =
       ϱ.withDensityᵥ g := by
   refine Eq.trans (Finset.sum_congr rfl fun P hP ↦ ?_) (sum_withDensityᵥ_powersetWeight_smul
-    (fun i _ ↦ (measurable_softChi_div (t := t) hκ hf i).aemeasurable)
+    (fun i _ ↦ (measurable_softChi_div (κ := κ) (t := t) hf i).aemeasurable)
       (fun _ _ _ ↦ softChi_mem_Icc _ _) hg)
   simp only [Complex.real_smul, softTerm_eq_powersetWeight κ t _ (Finset.mem_powerset.1 hP)]
 
@@ -442,11 +463,11 @@ theorem renorm_withDensity_comp (ϱ : Measure (GField G (L * n))) {g : GField G 
 decomposition of `ϱ` by the tests composed with the average: `Π_P(Tϱ) = T(Π_P ϱ)` with the
 tests `F_□ ∘ M`.  The first step of the Core decomposes `Tϱ₀` by the tests `f_{□'}(V₁)` of the
 field `V₁ = M(V₀)` (Core, `def:step-regions`(i) at `n = 0`, `thm:step-identity`). -/
-theorem softPiece_renorm (ϱ : Measure (GField G (L * n))) {κ : ℝ} (hκ : 0 < κ) (t : ℝ≥0∞)
+theorem softPiece_renorm (ϱ : Measure (GField G (L * n))) {κ : ℝ} (t : ℝ≥0∞)
     {F : ι → GField G n → ℝ≥0∞} (hF : ∀ i, Measurable (F i)) (s P : Finset ι) :
     softPiece (renorm G hr L ϱ) κ t F s P =
       renorm G hr L (softPiece ϱ κ t (fun i U ↦ F i (blockAverage G hr L U)) s P) :=
-  (renorm_withDensity_comp G hr L ϱ (measurable_softTerm hκ hF s P).ennreal_ofReal).symm
+  (renorm_withDensity_comp G hr L ϱ (measurable_softTerm hF s P).ennreal_ofReal).symm
 
 /-- `T` is additive on finite sums of measures. -/
 theorem renorm_finsetSum {β : Type*} (s : Finset β) (ϱ : β → Measure (GField G (L * n))) :
@@ -478,29 +499,29 @@ def plaquetteTerm (s P : Finset ι) : Measure (GField G n) :=
 instance (s P : Finset ι) : IsFiniteMeasure (plaquetteTerm G n β D κ t s P) := by
   unfold plaquetteTerm; infer_instance
 
+/-- The decomposition of the bare measure `ϱ₀ dU` by the plaquette tests as an expansion into
+the terms `Π_P ϱ₀`, `P ⊆ s` (`CoreLean.WilsonLoop.softExpansion`). -/
+def plaquetteExpansion (s : Finset ι) : TermExpansion (GField G n) :=
+  softExpansion (bareMeasure G n β) κ t (fun i ↦ measurable_plaqTest D i) s
+
 variable {κ}
 
 /-- **The decomposition of the bare measure**: `ϱ₀ dU = ∑_{P ⊆ s} Π_P ϱ₀`. -/
-theorem sum_plaquetteTerm (hκ : 0 < κ) (s : Finset ι) :
+theorem sum_plaquetteTerm (s : Finset ι) :
     ∑ P ∈ s.powerset, plaquetteTerm G n β D κ t s P = bareMeasure G n β :=
-  sum_softPiece _ hκ (fun i ↦ measurable_plaqTest D i) s
-
-/-- The decomposition of the bare measure `ϱ₀ dU` by the plaquette tests as an expansion into
-the terms `Π_P ϱ₀`, `P ⊆ s` (`CoreLean.WilsonLoop.softExpansion`). -/
-def plaquetteExpansion (hκ : 0 < κ) (s : Finset ι) : TermExpansion (GField G n) :=
-  softExpansion (t := t) (bareMeasure G n β) hκ (fun i ↦ measurable_plaqTest D i) s
+  sum_softPiece _ (fun i ↦ measurable_plaqTest D i) s
 
 /-- The measure of the expansion `plaquetteExpansion` is the bare measure. -/
-theorem toMeasure_plaquetteExpansion (hκ : 0 < κ) (s : Finset ι) :
-    (plaquetteExpansion G n β D t hκ s).toMeasure = bareMeasure G n β :=
-  toMeasure_softExpansion _ hκ _ s
+theorem toMeasure_plaquetteExpansion (s : Finset ι) :
+    (plaquetteExpansion G n β D κ t s).toMeasure = bareMeasure G n β :=
+  toMeasure_softExpansion _ _ s
 
 /-- The masses of the terms add up to the partition function: `∑_P (Π_P ϱ₀)(𝕋) = Z_K`. -/
-theorem sum_plaquetteTerm_apply_univ (hκ : 0 < κ) (s : Finset ι) :
+theorem sum_plaquetteTerm_apply_univ (s : Finset ι) :
     ∑ P ∈ s.powerset, plaquetteTerm G n β D κ t s P Set.univ =
       ENNReal.ofReal (partitionFunction G n β) := by
   rw [← bareMeasure_apply_univ]
-  exact sum_softPiece_apply _ hκ (fun i ↦ measurable_plaqTest D i) s _
+  exact sum_softPiece_apply _ (fun i ↦ measurable_plaqTest D i) s _
 
 /-- **The support of a term** ([WL] `lem:soft-decomposition`(ii) for the plaquette tests): on
 the support of `Π_P ϱ₀`, every plaquette `p ⊂ D_□` of a cube `□ ∈ s` outside `P` has
@@ -539,12 +560,12 @@ theorem ae_plaquetteTerm_real (hκ : 0 < κ) {ε : ℝ} (hε : 0 < ε) (s P : Fi
 
 /-- **The decomposition of the numerator** `Z_K(𝒞) = ∫ f ϱ₀ dU` ([WL] `eq:two-integrals`):
 `Z_K(𝒞) = ∑_{P ⊆ s} ∫ χ(s \ P; f_□, t) χ^c(P; f_□, t) f ϱ₀ dU`. -/
-theorem sum_numerator_plaquette (hκ : 0 < κ) (s : Finset ι) {f : GField G n → ℂ}
+theorem sum_numerator_plaquette (s : Finset ι) {f : GField G n → ℂ}
     (hf : Integrable (fun V ↦ (gibbsWeight G β V : ℂ) * f V) (haarField G n)) :
     ∑ P ∈ s.powerset,
         numerator G n β (fun V ↦ (softTerm κ t (fun i ↦ plaqTest D V i) s P : ℂ) * f V) =
       numerator G n β f := by
-  have h := sum_integral_softTerm_smul (t := t) hκ (fun i ↦ measurable_plaqTest D i) s hf
+  have h := sum_integral_softTerm_smul (κ := κ) (t := t) (fun i ↦ measurable_plaqTest D i) s hf
   simp only [Complex.real_smul] at h
   unfold numerator
   rw [← h]
@@ -555,12 +576,12 @@ theorem sum_numerator_plaquette (hκ : 0 < κ) (s : Finset ι) {f : GField G n �
 
 /-- **The decomposition of the complex measure** `N₀ dU = f ϱ₀ dU` ([WL]
 `eq:numerator-integral`) by the plaquette tests. -/
-theorem sum_bareComplexMeasure_plaquette (hκ : 0 < κ) (s : Finset ι) {f : GField G n → ℂ}
+theorem sum_bareComplexMeasure_plaquette (s : Finset ι) {f : GField G n → ℂ}
     (hf : Integrable (fun V ↦ (gibbsWeight G β V : ℂ) * f V) (haarField G n)) :
     ∑ P ∈ s.powerset, bareComplexMeasure G n β
         (fun V ↦ (softTerm κ t (fun i ↦ plaqTest D V i) s P : ℂ) * f V) =
       bareComplexMeasure G n β f := by
-  have h := sum_withDensityᵥ_softTerm (t := t) hκ (fun i ↦ measurable_plaqTest D i) s hf
+  have h := sum_withDensityᵥ_softTerm (κ := κ) (t := t) (fun i ↦ measurable_plaqTest D i) s hf
   unfold bareComplexMeasure
   rw [← h]
   refine Finset.sum_congr rfl fun P _ ↦ congrArg _ (funext fun V ↦ ?_)
@@ -577,22 +598,22 @@ variable (G : GaugeGroup N) [CompactSpace G.carrier] {r : ℝ} (hr : G.IsLogRadi
   {κ : ℝ} (t : ℝ≥0∞)
 
 /-- `T ϱ₀ = ∑_{P ⊆ s} T Π_P ϱ₀`, by the linearity of `T`. -/
-theorem sum_renorm_plaquetteTerm (hκ : 0 < κ) (s : Finset ι) :
+theorem sum_renorm_plaquetteTerm (s : Finset ι) :
     ∑ P ∈ s.powerset, renorm G hr L (plaquetteTerm G (L * n) β D κ t s P) =
       renorm G hr L (bareMeasure G (L * n) β) := by
-  rw [← renorm_finsetSum, sum_plaquetteTerm G (L * n) β D t hκ s]
+  rw [← renorm_finsetSum, sum_plaquetteTerm G (L * n) β D t s]
 
 /-- `Z_K = ∑_{P ⊆ s} (T Π_P ϱ₀)(𝕋)`: the masses of the images of the terms add up to the
 partition function. -/
-theorem sum_renorm_plaquetteTerm_apply_univ (hκ : 0 < κ) (s : Finset ι) :
+theorem sum_renorm_plaquetteTerm_apply_univ (s : Finset ι) :
     ∑ P ∈ s.powerset, renorm G hr L (plaquetteTerm G (L * n) β D κ t s P) Set.univ =
       ENNReal.ofReal (partitionFunction G (L * n) β) := by
   simp only [renorm_apply_univ]
-  exact sum_plaquetteTerm_apply_univ G (L * n) β D t hκ s
+  exact sum_plaquetteTerm_apply_univ G (L * n) β D t s
 
 /-- `Z_K(𝒞) = ∑_{P ⊆ s} (T Π_P N₀)(𝕋)`, with `Π_P N₀` the term `P` of the decomposition of
 `N₀ dU = f ϱ₀ dU`. -/
-theorem sum_renormComplex_plaquette_apply_univ (hκ : 0 < κ) (s : Finset ι)
+theorem sum_renormComplex_plaquette_apply_univ (s : Finset ι)
     {f : GField G (L * n) → ℂ}
     (hf : Integrable (fun V ↦ (gibbsWeight G β V : ℂ) * f V) (haarField G (L * n))) :
     ∑ P ∈ s.powerset, renormComplex G hr L (bareComplexMeasure G (L * n) β
@@ -601,7 +622,7 @@ theorem sum_renormComplex_plaquette_apply_univ (hκ : 0 < κ) (s : Finset ι)
   have h : (∑ P ∈ s.powerset, renormComplex G hr L (bareComplexMeasure G (L * n) β
       (fun V ↦ (softTerm κ t (fun i ↦ plaqTest D V i) s P : ℂ) * f V))) Set.univ =
         numerator G (L * n) β f := by
-    rw [← renormComplex_finsetSum, sum_bareComplexMeasure_plaquette G (L * n) β D t hκ s hf,
+    rw [← renormComplex_finsetSum, sum_bareComplexMeasure_plaquette G (L * n) β D t s hf,
       renormComplex_apply_univ, bareComplexMeasure_apply_univ G _ β hf]
   rwa [FunLike.coe_sum, Finset.sum_apply] at h
 

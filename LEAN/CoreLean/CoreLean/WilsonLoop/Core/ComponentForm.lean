@@ -75,9 +75,9 @@ theorem componentBonds_disjoint_haarBonds (X : Finset (C.pi n t.label.ord_le).Id
 
 /-- At the order `0` every bond is a Haar bond: `Ω₀ = 𝕋` and there are no relic regions. -/
 theorem haarBonds_of_ord_zero (t : DensityTerm C G 0) : t.haarBonds = univ := by
-  rw [haarBonds_eq_innerBonds _ fun r hr ↦ absurd hr (by simp)]
+  rw [haarBonds_eq_innerBonds _ (Label.relicsAt_of_ord_zero ..)]
   ext b
-  simp [innerBonds, t.label.Ω_zero]
+  simp [innerBonds, Label.innerBonds, t.label.Ω_zero]
 
 variable [CompactSpace G.carrier]
 

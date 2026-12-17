@@ -479,6 +479,16 @@ fields by `TermAction.im_eval_eq_zero`, given that the families of terms are rea
 arguments (ledger #80). -/
 def coreIntegrand (χ : ℝ) (A : ℂ) : ℂ := χ * Complex.exp A
 
+/-- `χ exp A` vanishes where the test function `χ` vanishes. -/
+@[simp]
+theorem coreIntegrand_zero_left (A : ℂ) : coreIntegrand 0 A = 0 := by
+  simp [coreIntegrand]
+
+/-- `χ exp A` vanishes exactly where the test function `χ` vanishes. -/
+@[simp]
+theorem coreIntegrand_eq_zero_iff {χ : ℝ} {A : ℂ} : coreIntegrand χ A = 0 ↔ χ = 0 := by
+  simp [coreIntegrand, Complex.exp_ne_zero]
+
 /-- At a nonnegative test function and a real exponent, `χ exp A` is the nonnegative real
 `χ e^{Re A}`. -/
 theorem coreIntegrand_eq_ofReal {χ : ℝ} {A : ℂ} (hA : A.im = 0) :

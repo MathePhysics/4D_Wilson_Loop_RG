@@ -132,8 +132,6 @@ namespace CoreLean
 
 variable {N : ℕ}
 
-local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
-
 namespace WilsonLoop
 
 open RetainedVariational
@@ -201,6 +199,41 @@ theorem R₂_pos : 0 < K.R₂ := by
   have := K.one_lt_L
   omega
 
+/-- `B₃ > 0`, since `B₃ ≥ 1`. -/
+theorem B₃_pos : 0 < K.B₃ := zero_lt_one.trans_le K.one_le_B₃
+
+/-- `B₃ ≥ 0`, since `B₃ ≥ 1`. -/
+theorem B₃_nonneg : 0 ≤ K.B₃ := K.B₃_pos.le
+
+/-- **The numbers of the plaquette tests at the numbers `K` of `thm:minimiser`** (Core,
+`def:cube-minimiser`, `sec:free-data`): the log radius `r`, the Lie input, the exponent `eMc` of the
+block size `M_c` of the minimal sequences, and the numbers `M₁`, `a^v_0`, `a^v_1` of `K`. -/
+@[simps]
+def cubeTestParams (hr : G.IsLogRadius r) (hG : G.LieInput) (C : CubeSystem) (eMc : ℕ)
+    (heMc : eMc ≤ C.mT) : CubeTestParams C G where
+  r := r
+  hr := hr
+  hG := hG
+  eMc := eMc
+  heMc := heMc
+  M₁ := K.M₁
+  a₀v := K.a₀v
+  a₁v := K.a₁v
+
+/-- **Plaquette tests are those of `K` and `M_c = L^{eMc}`** iff their radius `r_G`, the exponent
+of their block size and their numbers `M₁`, `a^v_0`, `a^v_1` are those of `K` and `eMc`: the other
+fields are proofs. -/
+theorem eq_cubeTestParams_iff {hr : G.IsLogRadius r} {hG : G.LieInput} {C : CubeSystem}
+    {eMc : ℕ} {heMc : eMc ≤ C.mT} {P : CubeTestParams C G} :
+    P = K.cubeTestParams hr hG C eMc heMc ↔
+      P.r = r ∧ P.eMc = eMc ∧ P.M₁ = K.M₁ ∧ P.a₀v = K.a₀v ∧ P.a₁v = K.a₁v := by
+  constructor
+  · rintro rfl
+    simp
+  · obtain ⟨r', hr', hG', e', he', M, a, b⟩ := P
+    rintro ⟨rfl, rfl, h₁, h₀, h₁'⟩
+    simp_all [cubeTestParams]
+
 /-- `R₂ M₁ ≥ 2`, the condition under which a support has upstream's collar. -/
 theorem two_le_R₂_mul_M₁ : 2 ≤ K.R₂ * K.M₁ := by
   have := K.twentyOne_mul_le_R₂
@@ -255,6 +288,10 @@ theorem Fits.two_le_R₂_mul (h : K.Fits D) : 2 ≤ K.R₂ * S.L ^ K.eM₁ :=
 because `R ≥ R₂ ≥ R₁`). -/
 theorem Fits.four_mul_L_le (h : K.Fits D) : 4 * S.L ≤ R * S.L ^ e :=
   DomainSeq.FitsBlock.four_mul_L_le h (by have := K.twentyOne_mul_le_R₂; omega)
+
+/-- `RM ≥ 2L` for the sequences of the theorem (`Fits.four_mul_L_le`). -/
+theorem Fits.two_mul_L_le (h : K.Fits D) : 2 * S.L ≤ R * S.L ^ e :=
+  le_trans (by omega) h.four_mul_L_le
 
 /-- `a^v_0 ≤ c₂` in the units of the sequence. -/
 theorem Fits.a₀v_le_regAvgSmallConst (h : K.Fits D) : K.a₀v ≤ regAvgSmallConst G r S.L :=
@@ -427,10 +464,9 @@ of `lem:admissible-explicit`(iii), through `CriticalIsStrictMin`, which gives (i
   `CoreLean.RetainedVariational.retained_supported_orbit_comparison_provider`
   (`exists_supportedOrbitComparison`);
 * `exists_criticalFieldsOrbitClosed` (`Core/CriticalCovariance.lean`): `lem:problem-covariance`
-  for the critical fields and `𝒢_𝐁`, for `4L ≤ RM` and below upstream's threshold
-  `δ = min {ε_b, ε/L²}` of its `lem:critical`, from
-  `CoreLean.RetainedVariational.retained_support_problem_covariance` and
-  `fieldsWithData_gauge_of_mem_detGauges`.
+  for the critical fields and `𝒢_𝐁`, for `2L ≤ RM`, below its threshold `δ = δ_rows / L²`
+  standing for `L⁻² c'₄`, by the Core's proof (`Q(U^u) Ad_u = Ad_u Q(U)`,
+  `J(U^u) = Ad_u J(U)`), and `fieldsWithData_gauge_of_mem_detGauges`.
 The numbers: `M₁` and `R₂` are the largest of the nodes' and the floors (with `M₁ ≥ L³ ≥ 10`,
 `R₂ ≥ 21 L`), `a^v_0 = min {a₀, c_lc, c₂, δ, ā₀(eM₁, R₂)}`, `B₃ = B` of the induction, and
 `a^v_1` is small enough for `B₃ a^v_1 ≤ c`, `2 B₃ a^v_1 ≤ a^v_0`, `B_lc a^v_1 ≤ min {c_lc, c}`,
@@ -444,21 +480,20 @@ ceiling (#93).  `M₁` is one of the chosen numbers rather than the number of `t
 (#94).  The Core's `a^v_0 ≤ L⁻² c'₄` and `B₃ a^v_1 ≤ c_b` appear as `a^v_0 ≤ c₂`, implied by
 `L⁻² c'₄ ≤ c₂`, and `B₃ a^v_1 ≤ criticalMarginConst G L`, the threshold of upstream's
 `lem:critical`, a consequence of the Core's statement for a smaller `a^v_1` (#65; see the
-implementation notes of the file).  The proof uses
-`lem:problem-covariance` for the critical fields in upstream's form, for `4L ≤ RM` and below
-upstream's threshold `δ = min {ε_b, ε/L²}`, the threshold of upstream's `lem:critical` (the part
-of `min {c_b, L⁻² c'₄}`), so that `a^v_0 ≤ δ` is one more upper bound on the chosen number
-`a^v_0` (#143).  The condition `20 M₁ a_k < ℓ_𝕋` of the remark before `thm:walks` is part of
-`MinimiserConstants.Fits` (#95). -/
+implementation notes of the file).  The proof uses `lem:problem-covariance` for the critical
+fields in the Core's form, for `2L ≤ RM` and below its threshold `δ = δ_rows / L²`, which stands
+for the unformalised `L⁻² c'₄` (#162), so that `a^v_0 ≤ δ` is one more upper bound on the chosen
+number `a^v_0` (#164).  The condition `20 M₁ a_k < ℓ_𝕋` of the remark before `thm:walks` is part
+of `MinimiserConstants.Fits` (#95). -/
 theorem exists_isMinimalOrbit (hr : G.IsLogRadius r) (hG : G.LieInput)
-    (hconn : IsConnected (G.carrier : Set GLN)) {L : ℕ} (hL : 3 ≤ L) (e₀ R₀ : ℕ)
+    [ConnectedSpace G.carrier] {L : ℕ} (hL : 3 ≤ L) (e₀ R₀ : ℕ)
     (ā₀ : ℕ → ℕ → ℝ) (hā₀ : ∀ e R, 0 < ā₀ e R) :
     ∃ K : MinimiserConstants G r L, e₀ ≤ K.eM₁ ∧ R₀ ≤ K.R₂ ∧ K.a₀v ≤ ā₀ K.eM₁ K.R₂ ∧
       K.IsMinimalOrbit hr hG := by
-  obtain ⟨eE, RE, a₁E, BE, ha₁E, hBE, hE⟩ := exists_hasCriticalFields hr hG hconn hL
-  obtain ⟨eC, RC, cC, BC, hcC, hBC, hC⟩ := exists_criticalRegularBound hr hG hconn hL
-  obtain ⟨eM, RM, a₀M, cM, ha₀M, hcM, hM⟩ := exists_criticalIsStrictMin hr hG hconn hL
-  obtain ⟨δ, hδ, hcov⟩ := exists_criticalFieldsOrbitClosed_of_four_mul_le hr hconn hG hL
+  obtain ⟨eE, RE, a₁E, BE, ha₁E, hBE, hE⟩ := exists_hasCriticalFields hr hG hL
+  obtain ⟨eC, RC, cC, BC, hcC, hBC, hC⟩ := exists_criticalRegularBound hr hG hL
+  obtain ⟨eM, RM, a₀M, cM, ha₀M, hcM, hM⟩ := exists_criticalIsStrictMin hr hG hL
+  obtain ⟨δ, hδ, hcov⟩ := exists_criticalFieldsOrbitClosed hr hG hL
   generalize heM₁ : max (max eE eC) (max eM (max 3 e₀)) = eM₁
   generalize hR₂ : max (max RE RC) (max RM (max (21 * L) R₀)) = R₂
   have hc₂ := regAvgSmallConst_pos G hr.pos (by omega : 0 < L)
@@ -511,7 +546,8 @@ theorem exists_isMinimalOrbit (hr : G.IsLogRadius r) (hG : G.LieInput)
     (hC D (DomainSeq.FitsBlock.mono hK heC hRC) (heC.trans heK) (W.mono heC hRC))
     ((hM D (DomainSeq.FitsBlock.mono hK heM hRM) (heM.trans heK) (W.mono heM hRM)).mono
       ha₀le.1.1 le_rfl)
-    (hcov D W.sites hK.L_eq (MinimiserConstants.Fits.four_mul_L_le hK) hcol ha₀.le ha₀le.2.1.2)
+    (hcov D W.sites hK.L_eq ((Nat.mul_le_mul_right _ (by norm_num : 2 ≤ 4)).trans
+      (MinimiserConstants.Fits.four_mul_L_le hK)) hcol ha₀.le ha₀le.2.1.2)
     hBE₀.le hcM hBC₀.le h₂ (by nlinarith) ha₀le.1.2 h₄ h₅
 
 /-- **The minimal orbit** (Core, `thm:minimiser`(i), (ii) and its proof, on a support by
@@ -554,11 +590,11 @@ upstream's proofs of those theorems (namespaces `CoreLean.RetainedVariational`,
 Departures from the source: those of `exists_isMinimalOrbit` (ledger #92, #93, #94, #95, #65),
 with `IsCriticalOrbit.mono` in place of `IsMinimalOrbit.mono`. -/
 theorem exists_isCriticalOrbit (hr : G.IsLogRadius r) (hG : G.LieInput)
-    (hconn : IsConnected (G.carrier : Set GLN)) {L : ℕ} (hL : 3 ≤ L) (e₀ R₀ : ℕ)
+    [ConnectedSpace G.carrier] {L : ℕ} (hL : 3 ≤ L) (e₀ R₀ : ℕ)
     (ā₀ : ℕ → ℕ → ℝ) (hā₀ : ∀ e R, 0 < ā₀ e R) :
     ∃ K : MinimiserConstants G r L, e₀ ≤ K.eM₁ ∧ R₀ ≤ K.R₂ ∧ K.a₀v ≤ ā₀ K.eM₁ K.R₂ ∧
       K.IsCriticalOrbit hr hG :=
-  let ⟨K, he, hR, ha, hK⟩ := exists_isMinimalOrbit hr hG hconn hL e₀ R₀ ā₀ hā₀
+  let ⟨K, he, hR, ha, hK⟩ := exists_isMinimalOrbit hr hG hL e₀ R₀ ā₀ hā₀
   ⟨K, he, hR, ha, hK.isCriticalOrbit⟩
 
 /-! ### Consequences on a support -/
@@ -579,14 +615,14 @@ theorem B₃_mul_lt_a₀v {ε₁ : ℝ} (hε₁ : ε₁ ≤ K.a₁v) : K.B₃ * 
 /-- `B₃ ε₁ ≤ criticalMarginConst G L` for `ε₁ ≤ a^v_1`. -/
 theorem B₃_mul_le_criticalMarginConst {ε₁ : ℝ} (hε₁ : ε₁ ≤ K.a₁v) :
     K.B₃ * ε₁ ≤ criticalMarginConst G L :=
-  (mul_le_mul_of_nonneg_left hε₁ (zero_le_one.trans K.one_le_B₃)).trans
+  (mul_le_mul_of_nonneg_left hε₁ K.B₃_nonneg).trans
     K.B₃_mul_a₁v_le_criticalMarginConst
 
 /-- **A minimal field in `𝔘_W(B₃ ε₁)` is critical** (the remark after `thm:minimiser`, with
 `lem:critical`(ii) and its last statement for supports): at the numbers of the theorem, for a
 sequence which fits them and a support `W`, a field `U ∈ 𝔘_W(B₃ ε₁)`, `ε₁ ≤ a^v_1`, which is
 minimal in `𝔘_W(a^v_0) ∩ 𝔙_W(V)` is critical there. -/
-theorem isCritical_of_isMinimal (hconn : IsConnected (G.carrier : Set GLN)) (hK : K.Fits D)
+theorem isCritical_of_isMinimal [ConnectedSpace G.carrier] (hK : K.Fits D)
     (W : D.Support K.eM₁ heM₁ K.R₂) {V : Data G S}
     {ε₁ : ℝ} (hε₁ : ε₁ ≤ K.a₁v) {U : SupportField G W.sites}
     (hmin : IsMinimal hr D W.sites hG K.a₀v V U)
@@ -594,7 +630,7 @@ theorem isCritical_of_isMinimal (hconn : IsConnected (G.carrier : Set GLN)) (hK 
     IsCritical hr D W.sites hG K.a₀v V U := by
   have hL := hK.L_eq
   subst hL
-  exact W.isCritical_of_isMinimal hK.two_le_R₂_mul hmin hconn hK.four_mul_L_le K.a₀v_pos
+  exact W.isCritical_of_isMinimal hK.two_le_R₂_mul hmin hK.four_mul_L_le K.a₀v_pos
     hK.a₀v_le_regAvgSmallConst (K.B₃_mul_lt_a₀v hε₁) (K.B₃_mul_le_criticalMarginConst hε₁) hU
 
 variable {K}
@@ -603,19 +639,19 @@ variable {K}
 `thm:minimiser`): at the numbers of the theorem, on a support, the critical fields in
 `𝔘_W(a^v_0) ∩ 𝔙_W(V)` form the orbit under `𝒢_𝐁` of any minimal field in `𝔘_W(B₃ ε₁)`. -/
 theorem IsCriticalOrbit.isCritical_iff_mem_orbit (h : K.IsCriticalOrbit hr hG)
-    (hconn : IsConnected (G.carrier : Set GLN)) (hK : K.Fits D)
+    [ConnectedSpace G.carrier] (hK : K.Fits D)
     (W : D.Support K.eM₁ heM₁ K.R₂) {V : Data G S}
     {ε₁ : ℝ} (hε₁₀ : 0 ≤ ε₁) (hε₁ : ε₁ ≤ K.a₁v) (hV : IsRegularData hr D W.sites V ε₁)
     {U : SupportField G W.sites} (hmin : IsMinimal hr D W.sites hG K.a₀v V U)
     (hU : U ∈ regularFields D W.sites hG (K.B₃ * ε₁)) (U' : SupportField G W.sites) :
     IsCritical hr D W.sites hG K.a₀v V U' ↔ U' ∈ MulAction.orbit (D.detGauges G) U :=
   (h D hK heM₁ W).isCritical_iff_mem_orbit hε₁₀ hε₁ hV
-    (K.isCritical_of_isMinimal hconn hK W hε₁ hmin hU) U'
+    (K.isCritical_of_isMinimal hK W hε₁ hmin hU) U'
 
 /-- **The minimal fields in `𝔘_W(B₃ ε₁)` form one orbit of `𝒢_𝐁`** (the remark after
 `thm:minimiser`, on a support): the part of (i′) which the Core proves. -/
 theorem IsCriticalOrbit.mem_orbit_of_isMinimal (h : K.IsCriticalOrbit hr hG)
-    (hconn : IsConnected (G.carrier : Set GLN)) (hK : K.Fits D)
+    [ConnectedSpace G.carrier] (hK : K.Fits D)
     (W : D.Support K.eM₁ heM₁ K.R₂) {V : Data G S}
     {ε₁ : ℝ} (hε₁₀ : 0 ≤ ε₁) (hε₁ : ε₁ ≤ K.a₁v) (hV : IsRegularData hr D W.sites V ε₁)
     {U U' : SupportField G W.sites} (hmin : IsMinimal hr D W.sites hG K.a₀v V U)
@@ -623,8 +659,8 @@ theorem IsCriticalOrbit.mem_orbit_of_isMinimal (h : K.IsCriticalOrbit hr hG)
     (hmin' : IsMinimal hr D W.sites hG K.a₀v V U')
     (hU' : U' ∈ regularFields D W.sites hG (K.B₃ * ε₁)) :
     U' ∈ MulAction.orbit (D.detGauges G) U :=
-  (h.isCritical_iff_mem_orbit hconn hK W hε₁₀ hε₁ hV hmin hU U').1
-    (K.isCritical_of_isMinimal hconn hK W hε₁ hmin' hU')
+  (h.isCritical_iff_mem_orbit hK W hε₁₀ hε₁ hV hmin hU U').1
+    (K.isCritical_of_isMinimal hK W hε₁ hmin' hU')
 
 /-- **`thm:minimiser`(ii) with upstream's critical configurations** (`def:support`(iii)): at the
 numbers of the theorem, on a support, the fields whose supported configuration is a critical
@@ -632,16 +668,16 @@ configuration of upstream's supported problem with the constant `a^v_0` (`IsSupp
 `SupportedDataFibre`, `SupportedRegularField`, `SupportedCriticalField`) form the orbit under
 `𝒢_𝐁` of any minimal field in `𝔘_W(B₃ ε₁)`. -/
 theorem IsCriticalOrbit.supported_iff_mem_orbit (h : K.IsCriticalOrbit hr hG)
-    (hconn : IsConnected (G.carrier : Set GLN)) (hK : K.Fits D)
+    [ConnectedSpace G.carrier] (hK : K.Fits D)
     (W : D.Support K.eM₁ heM₁ K.R₂) {V : Data G S}
     {ε₁ : ℝ} (hε₁₀ : 0 ≤ ε₁) (hε₁ : ε₁ ≤ K.a₁v) (hV : IsRegularData hr D W.sites V ε₁)
     {U : SupportField G W.sites} (hmin : IsMinimal hr D W.sites hG K.a₀v V U)
     (hU : U ∈ regularFields D W.sites hG (K.B₃ * ε₁)) (U' : SupportField G W.sites) :
     IsSupportedCritical D W.sites hG K.a₀v V U' ↔ U' ∈ MulAction.orbit (D.detGauges G) U := by
-  have hRM₂ : 2 * S.L ≤ R * S.L ^ e := le_trans (by omega) hK.four_mul_L_le
+  have hRM₂ : 2 * S.L ≤ R * S.L ^ e := hK.two_mul_L_le
   rw [← isCritical_iff_supported hRM₂ (W.supportCollar hK.two_le_R₂_mul) K.a₀v_pos.le
     hK.a₀v_le_regAvgSmallConst]
-  exact h.isCritical_iff_mem_orbit hconn hK W hε₁₀ hε₁ hV hmin hU U'
+  exact h.isCritical_iff_mem_orbit hK W hε₁₀ hε₁ hV hmin hU U'
 
 /-- **`MinimalOrbit` at the numbers of the theorem**: on every support of every sequence which
 fits them. -/
@@ -657,6 +693,13 @@ theorem IsCriticalOrbit.criticalOrbit_univ (h : K.IsCriticalOrbit hr hG) (hK : K
   have he := DomainSeq.FitsBlock.eM₁_le_add hK
   h D hK he (DomainSeq.Support.univ D _ he _)
 
+/-- **`thm:minimiser`(i), (ii), (i′) on the torus**: the case `W = 𝕋` of `IsMinimalOrbit`, the
+minimal orbit of the torus of every sequence which fits the numbers. -/
+theorem IsMinimalOrbit.minimalOrbit_univ (h : K.IsMinimalOrbit hr hG) (hK : K.Fits D) :
+    MinimalOrbit hr D Finset.univ hG K.a₀v K.a₁v K.B₃ :=
+  have he := DomainSeq.FitsBlock.eM₁_le_add hK
+  h D hK he (DomainSeq.Support.univ D _ he _)
+
 end MinimiserConstants
 
 /-! ### The problem of a cube -/
@@ -667,18 +710,27 @@ variable {L : ℕ} {K : MinimiserConstants G r L} {hr : G.IsLogRadius r}
   {hG : G.LieInput} {C : CubeSystem} {eMc : ℕ} {heMc : eMc ≤ C.mT} {j : ℕ} {hj : j ≤ C.k}
   {c : (C.s j hj).Idx}
 
+/-- **The sequences with a block size at least `M_c` fit the numbers** of `thm:minimiser`, for
+`R₂ M₁ ≤ M_c`: in particular the sequences of the labels, whose block size is `M ≥ L² M₂ ≥ M_c`
+(`CubeSystem.eM₂_add_two_le`). -/
+theorem fits_of_le (hL : C.L = L) (heMc : eMc ≤ C.mT)
+    (hMc : K.R₂ * K.M₁ ≤ C.L ^ eMc) {e : ℕ} {he : e ≤ C.mT} {R : ℕ} (hR : 0 < R)
+    (hle : eMc ≤ e) (D : DomainSeq C.toScales e he R) : K.Fits D := by
+  have h₁ : C.L ^ eMc ≤ C.L ^ e := Nat.pow_le_pow_right C.L_pos hle
+  subst hL
+  exact
+    { L_eq := rfl
+      eM₁_le := (K.eM₁_le_of_mul_le hMc).trans hle
+      R₂_mul_le := (hMc.trans h₁).trans (Nat.le_mul_of_pos_left _ hR)
+      ten_mul_lt := K.ten_mul_lt_of_mul_le hMc heMc }
+
 /-- **The minimal sequence of a cube fits the numbers of the theorem** (Core,
 `def:cube-minimiser`(ii) with the distance `M₁`): for `R₂ M₁ ≤ M_c` (the Core has
 `M_c ≥ L R₂ M₁`, `eq:layer-condition`), the minimal sequence of `□^{∼4}` of the order `j`, with
 the block size `M_c` and the separation `27`, fits `K`. -/
 theorem fits_cubeSeq (hL : C.L = L) (hMc : K.R₂ * K.M₁ ≤ C.L ^ eMc) :
-    K.Fits (cubeSeq C eMc K.M₁ heMc j hj c) := by
-  subst hL
-  exact
-    { L_eq := rfl
-      eM₁_le := K.eM₁_le_of_mul_le hMc
-      R₂_mul_le := hMc.trans (Nat.le_mul_of_pos_left _ (by norm_num))
-      ten_mul_lt := K.ten_mul_lt_of_mul_le hMc heMc }
+    K.Fits (cubeSeq C eMc K.M₁ heMc j hj c) :=
+  fits_of_le hL heMc hMc (by norm_num) le_rfl _
 
 /-- **`MinimalOrbit` for the problem of a cube** (Core, `def:cube-minimiser`(ii): the minimal
 configuration on the support `□^{∼4}` by `thm:support`): at the numbers of the theorem, for the

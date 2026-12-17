@@ -28,10 +28,12 @@ of `T^{(n+1)}`, along `cellNum n = L * cellNum (n + 1)`.
   `c = (μ, y)` of the block lattice, a bond of the unit lattice.
 * `CoreLean.WilsonLoop.Scales.centralBondAt n hn c`: the central bond `b_0(c)` of a bond of
   `T^{(n+1)}`, a bond of `T^{(n)}`.
-* `CoreLean.WilsonLoop.Scales.stepStarBonds n hn 𝒪`: the bonds `𝖻^*(𝒪)` of `T^{(n)}`.
+* `CoreLean.WilsonLoop.Scales.starBondsOf n hn 𝖻 𝖼`: the bonds `𝖻 \ {b_0(c) | c ∈ 𝖼}`;
+  `CoreLean.WilsonLoop.Scales.stepStarBonds n hn 𝒪`: the bonds `𝖻^*(𝒪)` of `T^{(n)}`.
 * `CoreLean.WilsonLoop.Scales.unitBond`, `Scales.unitStarBonds`, `Scales.unitStarBondsIn`,
-  `Scales.unitGauge`: the bonds of `T^{(n)}`, of `𝖻^*(𝒪)` and of `𝖻^*(Λ)` as bonds of the unit
-  lattice of `T^{(n+1)}`, and the values of a gauge transformation at the sites of `T^{(n)}`.
+  `Scales.unitStarBondsOut`, `Scales.unitGauge`: the bonds of `T^{(n)}`, of `𝖻^*(𝒪)`, of
+  `𝖻^*(Λ)` and of `𝖻^*(𝒪) \ 𝖻^*(Λ)` as bonds of the unit lattice of `T^{(n+1)}`, and the values
+  of a gauge transformation at the sites of `T^{(n)}`.
 * `CoreLean.WilsonLoop.Scales.fineBond`, `Scales.centralBond`, `Scales.starBonds`: the same objects
   given by their *records* `(μ, x)`, the direction and the fine site of the first end, as the
   fields of the scale `n + 1` (`ScaleForms`) are recorded.
@@ -234,40 +236,66 @@ theorem fineBond_centralBondAt (n : ℕ) (hn : n + 1 ≤ S.k) (c : Fin 4 × Site
     push_cast
     ring
 
+/-- **The bonds `𝖻 \ {b_0(c) | c ∈ 𝖼}`** of a set `𝖻` of positive bonds of `T^{(n)}` and a set
+`𝖼` of positive bonds of `T^{(n+1)}` (Core, `def:step-setting`(ii), the remark after
+`def:coordinate-setting`, `def:preparatory-tests`): the bonds of `𝖻` which are not central bonds of
+bonds of `𝖼`.  The bonds `𝖻^*(𝒪)` of a step (`stepStarBonds`) and the bonds `D*_j` of a stage of
+the operation `𝐑` (`Label.stageStarBonds`) are of this form; on the unit lattice they are the star
+bonds of a setting of the coordinates (`Scales.starBonds_coordinateSetsOf`). -/
+def starBondsOf (n : ℕ) (hn : n + 1 ≤ S.k) (b : Finset (Fin 4 × Site (S.cellNum n)))
+    (c : Finset (Fin 4 × Site (S.cellNum (n + 1)))) : Finset (Fin 4 × Site (S.cellNum n)) :=
+  b \ c.image (S.centralBondAt n hn)
+
 /-- **The bonds `𝖻^*(𝒪)` of a step** (Core, `def:step-setting`(ii)) of the order `n`, with
 `𝒪 = Ω`: the positive bonds of `T^{(n)}` with an end in `Ω` (the set `𝖻(𝒪)`), but the central bonds
 of the positive bonds of `T^{(n+1)}` with an end in `Ω` (the set `𝖼(𝒪)`). -/
 def stepStarBonds (n : ℕ) (hn : n + 1 ≤ S.k) (Ω : Finset (Site S.size)) :
     Finset (Fin 4 × Site (S.cellNum n)) :=
-  S.bondsMeeting n (by omega) Ω \ (S.bondsMeeting (n + 1) hn Ω).image (S.centralBondAt n hn)
+  S.starBondsOf n hn (S.bondsMeeting n (by omega) Ω) (S.bondsMeeting (n + 1) hn Ω)
 
 variable {S}
+
+theorem mem_starBondsOf {n : ℕ} {hn : n + 1 ≤ S.k} {b : Finset (Fin 4 × Site (S.cellNum n))}
+    {c : Finset (Fin 4 × Site (S.cellNum (n + 1)))} {e : Fin 4 × Site (S.cellNum n)} :
+    e ∈ S.starBondsOf n hn b c ↔ e ∈ b ∧ ∀ d ∈ c, S.centralBondAt n hn d ≠ e := by
+  simp [starBondsOf]
+
+theorem starBondsOf_subset (n : ℕ) (hn : n + 1 ≤ S.k) (b : Finset (Fin 4 × Site (S.cellNum n)))
+    (c : Finset (Fin 4 × Site (S.cellNum (n + 1)))) : S.starBondsOf n hn b c ⊆ b :=
+  sdiff_subset
+
+/-- The central bond of a bond of `𝖼` is not a bond of `𝖻 \ {b_0(c) | c ∈ 𝖼}`. -/
+theorem centralBondAt_notMem_starBondsOf {n : ℕ} {hn : n + 1 ≤ S.k}
+    {b : Finset (Fin 4 × Site (S.cellNum n))} {c : Finset (Fin 4 × Site (S.cellNum (n + 1)))}
+    {d : Fin 4 × Site (S.cellNum (n + 1))} (hd : d ∈ c) :
+    S.centralBondAt n hn d ∉ S.starBondsOf n hn b c :=
+  fun h ↦ (mem_starBondsOf.1 h).2 d hd rfl
 
 theorem mem_stepStarBonds {n : ℕ} {hn : n + 1 ≤ S.k} {Ω : Finset (Site S.size)}
     {b : Fin 4 × Site (S.cellNum n)} :
     b ∈ S.stepStarBonds n hn Ω ↔
       b ∈ S.bondsMeeting n (by omega) Ω ∧
-        ∀ c ∈ S.bondsMeeting (n + 1) hn Ω, S.centralBondAt n hn c ≠ b := by
-  simp [stepStarBonds]
+        ∀ c ∈ S.bondsMeeting (n + 1) hn Ω, S.centralBondAt n hn c ≠ b :=
+  mem_starBondsOf
 
 theorem stepStarBonds_subset (n : ℕ) (hn : n + 1 ≤ S.k) (Ω : Finset (Site S.size)) :
     S.stepStarBonds n hn Ω ⊆ S.bondsMeeting n (by omega) Ω :=
-  sdiff_subset
+  starBondsOf_subset ..
 
 /-- The central bond of a bond of `𝖼(𝒪)` is not a bond of `𝖻^*(𝒪)`. -/
 theorem centralBondAt_notMem_stepStarBonds {n : ℕ} {hn : n + 1 ≤ S.k}
     {Ω : Finset (Site S.size)} {c : Fin 4 × Site (S.cellNum (n + 1))}
     (hc : c ∈ S.bondsMeeting (n + 1) hn Ω) : S.centralBondAt n hn c ∉ S.stepStarBonds n hn Ω :=
-  fun h ↦ (mem_stepStarBonds.1 h).2 c hc rfl
+  centralBondAt_notMem_starBondsOf hc
 
 @[simp]
 theorem stepStarBonds_empty (n : ℕ) (hn : n + 1 ≤ S.k) : S.stepStarBonds n hn ∅ = ∅ := by
-  simp [stepStarBonds]
+  simp [stepStarBonds, starBondsOf]
 
 /-- **The records of the bonds `𝖻^*(𝒪)` are `Scales.starBonds`.** -/
 theorem starBonds_succ (n : ℕ) (hn : n + 1 ≤ S.k) (Ω : Finset (Site S.size)) :
     S.starBonds (n + 1) hn Ω = S.fineBond n (by omega) '' ↑(S.stepStarBonds n hn Ω) := by
-  rw [stepStarBonds, coe_sdiff, Set.image_sdiff (S.fineBond_injective n _), coe_image,
+  rw [stepStarBonds, starBondsOf, coe_sdiff, Set.image_sdiff (S.fineBond_injective n _), coe_image,
     Set.image_image]
   simp only [fineBond_centralBondAt]
   rfl
@@ -328,6 +356,31 @@ theorem mem_unitStarBondsIn {n : ℕ} {hn : n + 1 ≤ S.k} {Ω Λ : Finset (Site
 theorem unitStarBondsIn_subset (n : ℕ) (hn : n + 1 ≤ S.k) (Ω Λ : Finset (Site S.size)) :
     S.unitStarBondsIn n hn Ω Λ ⊆ S.unitStarBonds n hn Ω :=
   map_subset_map.2 inter_subset_left
+
+/-- **`𝖻^*(Λ) = 𝖻^*(𝒪)` for `Λ` the whole torus.** -/
+@[simp]
+theorem unitStarBondsIn_univ (n : ℕ) (hn : n + 1 ≤ S.k) (Ω : Finset (Site S.size)) :
+    S.unitStarBondsIn n hn Ω univ = S.unitStarBonds n hn Ω := by
+  rw [unitStarBondsIn, bondsWithin_univ, inter_univ, unitStarBonds]
+
+variable (S) in
+/-- **The outer bonds `𝖡^out = 𝖻^*(Ω_{n+1}) \ 𝖻^*(Λ_{n+1})`** (Core, `def:step-operation`,
+`def:component-weight`), as bonds of the unit lattice of `T^{(n+1)}`; the inner bonds
+`𝖡^in = 𝖻^*(Λ_{n+1})` are `Scales.unitStarBondsIn`. -/
+def unitStarBondsOut (n : ℕ) (hn : n + 1 ≤ S.k) (Ω Λ : Finset (Site S.size)) :
+    Finset (Fin 4 × Site (S.L * S.cellNum (n + 1))) :=
+  S.unitStarBonds n hn Ω \ S.unitStarBondsIn n hn Ω Λ
+
+theorem disjoint_unitStarBondsIn_unitStarBondsOut (n : ℕ) (hn : n + 1 ≤ S.k)
+    (Ω Λ : Finset (Site S.size)) :
+    Disjoint (S.unitStarBondsIn n hn Ω Λ) (S.unitStarBondsOut n hn Ω Λ) :=
+  disjoint_sdiff
+
+/-- **`𝖻^*(Ω_{n+1}) = 𝖡^in ⊔ 𝖡^out`.** -/
+theorem unitStarBondsIn_union_unitStarBondsOut (n : ℕ) (hn : n + 1 ≤ S.k)
+    (Ω Λ : Finset (Site S.size)) :
+    S.unitStarBondsIn n hn Ω Λ ∪ S.unitStarBondsOut n hn Ω Λ = S.unitStarBonds n hn Ω :=
+  union_sdiff_of_subset (S.unitStarBondsIn_subset n hn Ω Λ)
 
 variable (S) in
 /-- **The values of a gauge transformation of `T^{(0)}` at the sites of `T^{(n)}`**, as a function

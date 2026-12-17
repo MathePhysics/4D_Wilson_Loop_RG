@@ -36,7 +36,13 @@ This file proves that they are the same map.
   conjugations by the values of the gauge transformation (`lem:average`(iii)).
 * `CoreLean.MultiscaleAverages.Mcfg_LogM_of_avgLoopsAt`, `Mcfg_LogM_of_avgLoopsIn`: on `𝒪_c`
   the holomorphic `Mcfg` is the block average.
-* `CoreLean.MultiscaleAverages.Mpow_LogM_of_avgLoopsIn`: the same for `Mpow`, level by level.
+* `CoreLean.MultiscaleAverages.Mpow_LogM_of_avgLoopsIn`: the same for `Mpow`, level by level;
+  `Mpow_LogM_of_avgLoopsIn'`, with the hypothesis on the holomorphic levels.
+* `CoreLean.MultiscaleAverages.eventuallyEq_Mpow_LogM_inBall`: near a configuration whose loops of
+  every level lie strictly inside the ball, along a family continuous in the holomorphic averages,
+  the holomorphic `Mpow` is the Core's.
+* `CoreLean.MultiscaleAverages.Mpow_inBall_one`: the Core's averages of the trivial configuration
+  are trivial.
 * `CoreLean.WilsonLoop.toConfig_blockAverage_cast`, `toConfig_blockAverage_eq_Mcfg`:
   `M = Mcfg` on gauge fields.
 * `CoreLean.WilsonLoop.toConfig_averagePow`, `toConfig_averagePow_cast`: `M^j = Mpow` for
@@ -87,6 +93,9 @@ This file proves that they are the same map.
 * Core, `def:average`, `eq:average-exponent`, `eq:average`, `def:block-paths`,
   `def:lattices`.
 -/
+
+open Filter
+open scoped Topology
 
 noncomputable section
 
@@ -207,7 +216,8 @@ theorem Mcfg_LogM_of_avgLoopsIn (hj : j < k) (V : Config N (nn h m k j))
 every level `i < j`, the loops of every bond of `T^{(i+1)}` of the averaged configuration lie in
 the ball of radius `r` (the first branch of `eq:average` at every step), then `Mpow` with the
 domain `True` and the series `LogM` (upstream's `RetainedGauge.averaged`) agrees with `Mpow`
-with the domain and the logarithm of the Core up to the level `j`. -/
+with the domain and the logarithm of the Core up to the level `j`.  `Mpow_LogM_of_avgLoopsIn'`
+takes the hypothesis on the holomorphic levels instead. -/
 theorem Mpow_LogM_of_avgLoopsIn (U : Config N (nn h m k 0)) (hj : j ≤ k)
     (hU : ∀ i (hi : i < j), ((Mpow h m k (Average.InBall r) Average.logU U i).cast
       (nn_succ h m k i (by omega))).AvgLoopsIn r (2 * h + 1)) :
@@ -218,6 +228,64 @@ theorem Mpow_LogM_of_avgLoopsIn (U : Config N (nn h m k 0)) (hj : j ≤ k)
   | succ j ih =>
     rw [Mpow, Mpow, ih (by omega) fun i hi ↦ hU i (by omega), Mcfg_inBall (by omega)]
     exact Mcfg_LogM_of_avgLoopsIn (by omega) _ (hU j (by omega))
+
+/-- **On `⋂_c 𝒪_c` at every level, read on the holomorphic averages, these are the Core's**: if
+at every level `i < j` the loops of every bond of the holomorphic average `Mpow U i` lie in the
+ball of radius `r`, then the holomorphic `Mpow U j` is the Core's `M^j(U)`.  This is
+`Mpow_LogM_of_avgLoopsIn` with the hypothesis on the holomorphic averages instead of the Core's,
+which agree at the lower levels. -/
+theorem Mpow_LogM_of_avgLoopsIn' (U : Config N (nn h m k 0)) (hj : j ≤ k)
+    (hU : ∀ i (hi : i < j), ((Mpow h m k (fun _ ↦ True) (fun W ↦ LogM (W : Mat)) U i).cast
+      (nn_succ h m k i (by omega))).AvgLoopsIn r (2 * h + 1)) :
+    Mpow h m k (fun _ ↦ True) (fun W ↦ LogM (W : Mat)) U j =
+      Mpow h m k (Average.InBall r) Average.logU U j := by
+  induction j using Nat.strong_induction_on with
+  | _ j ih =>
+    refine Mpow_LogM_of_avgLoopsIn U hj fun i hi ↦ ?_
+    rw [← ih i hi (by omega) fun l hl ↦ hU l (by omega)]
+    exact hU i hi
+
+/-- **Near a configuration whose loops of every level lie strictly inside the ball, the Core's
+averages are the holomorphic ones**: along a family whose holomorphic averages of the levels
+`i < j` have values continuous at `p₀`, if at `p₀` the loops of every bond of the Core's `M^i`,
+`i < j`, lie in the open ball of radius `r`, then `Mpow U(p) j` with the domain `True` and the
+series `LogM` is the Core's `M^j(U(p))` for `p` near `p₀` (the strict condition is open,
+`Config.eventually_avgLoopsLtAt`; `Mpow_LogM_of_avgLoopsIn'`). -/
+theorem eventuallyEq_Mpow_LogM_inBall {X : Type*} [TopologicalSpace X]
+    {U : X → Config N (nn h m k 0)} {p₀ : X} (hj : j ≤ k)
+    (hc : ∀ i < j, ∀ σ w, ContinuousAt (fun p ↦
+      ((Mpow h m k (fun _ ↦ True) (fun W ↦ LogM (W : Mat)) (U p) i σ w : GLN) : Mat)) p₀)
+    (h₀ : ∀ i (hi : i < j) μ y, ((Mpow h m k (Average.InBall r) Average.logU (U p₀) i).cast
+      (nn_succ h m k i (by omega))).AvgLoopsLtAt r (2 * h + 1) μ y) :
+    ∀ᶠ p in 𝓝 p₀, Mpow h m k (fun _ ↦ True) (fun W ↦ LogM (W : Mat)) (U p) j =
+      Mpow h m k (Average.InBall r) Average.logU (U p) j := by
+  -- at `p₀` the holomorphic averages of the lower levels are the Core's
+  have e₀ : ∀ i (hi : i < j), Mpow h m k (fun _ ↦ True) (fun W ↦ LogM (W : Mat)) (U p₀) i =
+      Mpow h m k (Average.InBall r) Average.logU (U p₀) i := fun i hi ↦
+    Mpow_LogM_of_avgLoopsIn _ (by omega) fun l hl μ y ↦ (h₀ l (by omega) μ y).avgLoopsAt
+  -- near `p₀` the loops of the holomorphic averages of the lower levels lie in the open ball
+  have hev : ∀ᶠ p in 𝓝 p₀, ∀ (i : Fin j) μ y,
+      ((Mpow h m k (fun _ ↦ True) (fun W ↦ LogM (W : Mat)) (U p) i).cast
+        (nn_succ h m k i (by omega))).AvgLoopsLtAt r (2 * h + 1) μ y := by
+    refine eventually_all.2 fun i ↦ eventually_all.2 fun μ ↦ eventually_all.2 fun y ↦ ?_
+    refine Config.eventually_avgLoopsLtAt (fun σ w ↦ ?_) (by rw [e₀ i i.2]; exact h₀ i i.2 μ y)
+    simp only [Config.cast_apply]
+    exact hc i i.2 σ _
+  filter_upwards [hev] with p hp
+  exact Mpow_LogM_of_avgLoopsIn' _ hj fun i hi μ y ↦
+    (hp ⟨i, hi⟩ μ y).avgLoopsAt
+
+/-- **The Core's averages of the trivial configuration are trivial**, at every level `j ≤ k` and
+for every radius: each level is the block average of the level below (`Mcfg_inBall`), and the
+block average of the trivial configuration is trivial (`Config.blockAverage_one`). -/
+theorem Mpow_inBall_one (hj : j ≤ k) :
+    Mpow h m k (Average.InBall r) Average.logU (1 : Config N (nn h m k 0)) j = 1 := by
+  induction j with
+  | zero => rfl
+  | succ j ih =>
+    have : NeZero ((2 * h + 1) * nn h m k (j + 1)) := ⟨by
+      rw [← nn_succ h m k j (by omega)]; exact NeZero.ne _⟩
+    rw [Mpow, Mcfg_inBall (by omega), ih (by omega), Config.cast_one, Config.blockAverage_one]
 
 /-- Upstream's holomorphic iterated average at the level `j + 1` is `avgM` of the level `j`, in
 the form of the block averages (`Mcfg_LogM_eq_avgM`). -/

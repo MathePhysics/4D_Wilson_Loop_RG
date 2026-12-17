@@ -23,6 +23,9 @@ identification of the average `V^{(n)} = M^n(U_{n+1})` of the data with the fiel
 
 ## Main definitions
 
+* `CoreLean.WilsonLoop.Scales.coordinateSetsOf`: the sets of the coordinates of a pair `𝖻`, `𝖼` of
+  sets of bonds of `T^{(n)}` and `T^{(n+1)}`, whose star bonds are `Scales.starBondsOf`
+  (`Scales.starBonds_coordinateSetsOf`).
 * `CoreLean.WilsonLoop.DomainSeq.stepCoordinateSets D n hn`: the sets of the coordinates of the
   step, `𝖼(𝒪)` and `𝖻(𝒪) ∪ {b_0(c) | c ∈ 𝖼(𝒪)}`, whose star bonds are `𝖻^*(𝒪)`.
 * `CoreLean.WilsonLoop.DomainSeq.stepData D r n hn U J`: the data of the form of the unit lattice
@@ -39,9 +42,11 @@ identification of the average `V^{(n)} = M^n(U_{n+1})` of the data with the fiel
   `RetainedUnit.oldSeq D.toSeqDom n`, is the sequence of `D.truncate n`.
 * `CoreLean.WilsonLoop.DomainSeq.starBonds_stepCoordinateSets`: the star bonds of the coordinate
   sets are `𝖻^*(𝒪)`.
-* `CoreLean.WilsonLoop.DomainSeq.config_stepData_toConfig`: the average `V^{(n)}` of the data at
-  a gauge field `U` is `M^n(U)`; `CoreLean.WilsonLoop.DomainSeq.config_stepData_stepBackground`:
-  at the background it is `evaluationConfig`, `M^n(U_{n+1})`.
+* `CoreLean.WilsonLoop.DomainSeq.config_stepData`: the average `V^{(n)}` of the data at a pair
+  `(U, J)` is `unitConfig` of the old sequence at `U`;
+  `CoreLean.WilsonLoop.DomainSeq.config_stepData_toConfig`: at a gauge field `U` it is `M^n(U)`;
+  `CoreLean.WilsonLoop.DomainSeq.config_stepData_stepBackground`: at the background it is
+  `evaluationConfig`, `M^n(U_{n+1})`.
 * `CoreLean.WilsonLoop.DomainSeq.stepData_pair_of_truncate`: a property of the pairs of the
   sequence of `D.truncate n` holds for the pair of the data of the step.
 
@@ -57,6 +62,9 @@ identification of the average `V^{(n)} = M^n(U_{n+1})` of the data with the fiel
   not used here, and the star bonds are `𝖻^*(𝒪)` without it.
 * **The background** is the minimiser of the torus (the support `W = 𝕋`), as in
   `def:step-setting`(iii): the form reads the operators of the whole torus at it.
+* **The group.**  The statements do not assume the group connected; the Core's group is compact and
+  connected (`sec:group`).  Where `thm:minimiser` enters, it is the hypothesis `MinimalOrbit`, which
+  `exists_isMinimalOrbit` proves for a connected group.
 
 ## References
 
@@ -84,6 +92,51 @@ both `Ω'_j = Ω_j` for `j ≤ n` and `Ω'_j = ∅` for `j > n`, are the same se
 theorem _root_.CoreLean.RetainedUnit.oldSeq_eq_truncate (S : SeqDom) (n : ℕ) :
     RetainedUnit.oldSeq S n = S.truncate n :=
   rfl
+
+/-! ### The sets of the coordinates of a pair of sets of bonds -/
+
+namespace Scales
+
+variable (S : Scales) (n : ℕ) (hn : n + 1 ≤ S.k)
+
+/-- **The sets of the coordinates of a pair of sets of bonds** (Core, `def:coordinate-setting`(i)):
+for a set `𝖻` of positive bonds of `T^{(n)}` and a set `𝖼` of positive bonds of `T^{(n+1)}`, the set
+`𝖼` on the block lattice and the bonds of `𝖻` together with the central bonds of `𝖼`, on the unit
+lattice of `T^{(n+1)}`.  Where `𝖻` contains the central bonds of `𝖼` (as for the bonds of a step or
+of a stage of the operation `𝐑`), the second set is `𝖻`; its star bonds are
+`𝖻 \ {b_0(c) | c ∈ 𝖼}` in any case (`starBonds_coordinateSetsOf`). -/
+def coordinateSetsOf (b : Finset (Fin 4 × Site (S.cellNum n)))
+    (c : Finset (Fin 4 × Site (S.cellNum (n + 1)))) : CoordinateSets S.L (S.cellNum (n + 1)) where
+  coarse := c
+  fine := b.map (S.unitBond n hn).toEmbedding ∪ c.image (unitCentralBond S.L)
+  unitCentralBond_mem _ hc := mem_union_right _ (mem_image_of_mem _ hc)
+
+variable {S n hn}
+
+@[simp]
+theorem coarse_coordinateSetsOf (b : Finset (Fin 4 × Site (S.cellNum n)))
+    (c : Finset (Fin 4 × Site (S.cellNum (n + 1)))) : (S.coordinateSetsOf n hn b c).coarse = c :=
+  rfl
+
+/-- **The star bonds of the sets of the coordinates are `𝖻 \ {b_0(c) | c ∈ 𝖼}`**
+(`Scales.starBondsOf`), as bonds of the unit lattice. -/
+theorem starBonds_coordinateSetsOf (b : Finset (Fin 4 × Site (S.cellNum n)))
+    (c : Finset (Fin 4 × Site (S.cellNum (n + 1)))) :
+    (S.coordinateSetsOf n hn b c).starBonds =
+      (S.starBondsOf n hn b c).map (S.unitBond n hn).toEmbedding := by
+  ext e
+  obtain ⟨e, rfl⟩ := (S.unitBond n hn).surjective e
+  simp only [CoordinateSets.mem_starBonds, mem_map_equiv, Equiv.symm_apply_apply,
+    mem_starBondsOf, coordinateSetsOf, mem_union, mem_image,
+    ← Scales.unitBond_centralBondAt (hn := hn), ne_eq, Equiv.apply_eq_iff_eq]
+  constructor
+  · rintro ⟨h | ⟨d, hd, hde⟩, hne⟩
+    · exact ⟨h, hne⟩
+    · exact absurd hde (hne d hd)
+  · rintro ⟨h, hne⟩
+    exact ⟨Or.inl h, hne⟩
+
+end Scales
 
 namespace DomainSeq
 
@@ -114,11 +167,9 @@ theorem nn_toSeqDom_eq_L_mul_cellNum {n : ℕ} (hn : n + 1 ≤ S.k) :
 `def:step-setting`): the set `𝖼(𝒪)` of the positive bonds of `T^{(n+1)}` with an end in
 `𝒪 = Ω_{n+1}`, and the bonds of `𝖻(𝒪)` together with the central bonds of `𝖼(𝒪)`, on the unit
 lattice of `T^{(n+1)}`. -/
-def stepCoordinateSets (n : ℕ) (hn : n + 1 ≤ S.k) : CoordinateSets S.L (S.cellNum (n + 1)) where
-  coarse := S.bondsMeeting (n + 1) hn (D.Ω (n + 1))
-  fine := (S.bondsMeeting n (by omega) (D.Ω (n + 1))).map (S.unitBond n hn).toEmbedding ∪
-    (S.bondsMeeting (n + 1) hn (D.Ω (n + 1))).image (unitCentralBond S.L)
-  unitCentralBond_mem _ hc := mem_union_right _ (mem_image_of_mem _ hc)
+def stepCoordinateSets (n : ℕ) (hn : n + 1 ≤ S.k) : CoordinateSets S.L (S.cellNum (n + 1)) :=
+  S.coordinateSetsOf n hn (S.bondsMeeting n (by omega) (D.Ω (n + 1)))
+    (S.bondsMeeting (n + 1) hn (D.Ω (n + 1)))
 
 omit [NeZero R] in
 @[simp]
@@ -129,18 +180,8 @@ theorem coarse_stepCoordinateSets (n : ℕ) (hn : n + 1 ≤ S.k) :
 omit [NeZero R] in
 /-- **The star bonds of the sets of the coordinates of a step are `𝖻^*(𝒪)`.** -/
 theorem starBonds_stepCoordinateSets (n : ℕ) (hn : n + 1 ≤ S.k) :
-    (D.stepCoordinateSets n hn).starBonds = S.unitStarBonds n hn (D.Ω (n + 1)) := by
-  ext b
-  obtain ⟨b, rfl⟩ := (S.unitBond n hn).surjective b
-  simp only [CoordinateSets.mem_starBonds, Scales.mem_unitStarBonds, Scales.mem_stepStarBonds,
-    stepCoordinateSets, mem_union, mem_map_equiv, Equiv.symm_apply_apply, mem_image,
-    ← Scales.unitBond_centralBondAt (hn := hn), ne_eq, Equiv.apply_eq_iff_eq]
-  constructor
-  · rintro ⟨h | ⟨c, hc, hcb⟩, hne⟩
-    · exact ⟨h, hne⟩
-    · exact absurd hcb (hne c hc)
-  · rintro ⟨h, hne⟩
-    exact ⟨Or.inl h, hne⟩
+    (D.stepCoordinateSets n hn).starBonds = S.unitStarBonds n hn (D.Ω (n + 1)) :=
+  Scales.starBonds_coordinateSetsOf _ _
 
 end DomainSeq
 
@@ -213,6 +254,14 @@ theorem stepData_sets (U : Config N S.size) (J : Form1 N S.size) :
     (D.stepData r n hn U J).sets = D.stepCoordinateSets n hn :=
   rfl
 
+omit [NeZero N] in
+/-- The average `V^{(n)}` of the data of a step at a pair `(U, J)` is `M^n(U)` of the old
+sequence, read on the unit lattice of `T^{(n+1)}` (`unitConfig`). -/
+theorem config_stepData (U : Config N S.size) (J : Form1 N S.size) :
+    (D.stepData r n hn U J).config = unitConfig (RetainedUnit.oldSeq D.toSeqDom n) r
+      (U.cast (D.size_eq_N0_oldSeq n)) n (D.nn_toSeqDom_eq_L_mul_cellNum hn) :=
+  rfl
+
 end DomainSeq
 
 /-! ### The background of a step -/
@@ -235,6 +284,12 @@ def stepCurrent (V : Data G S) : Form1 N S.size :=
   current (S.spacing 0 : ℂ) hG (D.stepBackground hr hG 𝔱 a₀v a₁v V)
 
 omit [NeZero N] [NeZero R] in
+/-- The background has values in `G`: it is a gauge field read as a configuration. -/
+theorem stepBackground_apply_mem (V : Data G S) (σ : Fin 4) (w : Site S.size) :
+    D.stepBackground hr hG 𝔱 a₀v a₁v V σ w ∈ G.carrier :=
+  (stepBackgroundField hr D univ hG 𝔱 a₀v a₁v V σ w).2
+
+omit [NeZero N] [NeZero R] in
 theorem stepBackground_eq (V : Data G S) :
     D.stepBackground hr hG 𝔱 a₀v a₁v V = (stepBackgroundField hr D univ hG 𝔱 a₀v a₁v V).toConfig :=
   rfl
@@ -244,6 +299,17 @@ theorem stepCurrent_eq (V : Data G S) :
     D.stepCurrent hr hG 𝔱 a₀v a₁v V =
       current (S.spacing 0 : ℂ) hG (D.stepBackground hr hG 𝔱 a₀v a₁v V) :=
   rfl
+
+/-- **The background of the trivial data is the trivial configuration** (Core,
+`eq:moved-minimiser` at `B = 0` and the trivial base `U_0 = 1`, `def:polarisation`), for a rule
+which transports the trivial field trivially, such as the mean rule
+(`TransportRule.mean_transportsOne`): `stepBackgroundField_one` on the torus. -/
+theorem stepBackground_one (hRM : 2 * S.L ≤ R * S.L ^ e) {B₃ : ℝ}
+    (H : MinimalOrbit hr D univ hG a₀v a₁v B₃) (ha₀ : 0 ≤ a₀v) (ha₁ : 0 ≤ a₁v)
+    (h𝔱 : 𝔱.TransportsOne) :
+    D.stepBackground hr hG 𝔱 a₀v a₁v 1 = 1 := by
+  rw [stepBackground, stepBackgroundField_one hRM D.containsLayerBlocks_univ
+    D.containsΩOneBonds_univ H ha₀ ha₁ h𝔱, GField.toConfig_one]
 
 /-- **The data of the form of the unit lattice of a step at the background**
 `(U_{n+1}, J(U_{n+1}))` (Core, `def:unit-form`). -/

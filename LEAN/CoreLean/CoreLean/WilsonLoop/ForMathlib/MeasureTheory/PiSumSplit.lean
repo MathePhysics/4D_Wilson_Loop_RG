@@ -1,6 +1,7 @@
 import Mathlib.LinearAlgebra.Pi
 import Mathlib.MeasureTheory.Constructions.Pi
 import Mathlib.Topology.Algebra.Module.Equiv.Pi
+import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.ExtendByZero
 
 /-!
 # Splitting the functions on `σ ⊕ κ`
@@ -12,8 +13,9 @@ For an equivalence `e : σ ⊕ κ ≃ β`, the functions on `β` are the pairs o
 * `Equiv.piSumSplit e α : (β → α) ≃ (σ → α) × (κ → α)`, with its `simp` lemmas;
 * `Homeomorph.piSumSplit`, `MeasurableEquiv.piSumSplit`, `ContinuousLinearEquiv.piSumSplit`, whose
   coercions are `Equiv.piSumSplit` (`coe_piSumSplit`, `coe_piSumSplit_symm`);
-* `ContinuousLinearMap.piInr e R F`, the extension by zero of the functions on `κ`, which is
-  `Function.ExtendByZero.linearMap R F (e ∘ Sum.inr)` (`ContinuousLinearMap.coe_piInr`).
+* `ContinuousLinearMap.piInr e R F`, the extension by zero of the functions on `κ`,
+  `ContinuousLinearMap.extendByZero R F (e ∘ Sum.inr)` (`ContinuousLinearMap.coe_piInr`), which is
+  the inclusion of the second factor in the splitting (`ContinuousLinearMap.piInr_eq`).
 
 The splitting carries the product of copies of a measure on `β` to the product of the products on
 `σ` and on `κ` (`MeasureTheory.measurePreserving_piSumSplit`,
@@ -156,38 +158,51 @@ theorem ContinuousLinearEquiv.coe_piSumSplit_symm :
     ⇑(ContinuousLinearEquiv.piSumSplit e R F).symm = (Equiv.piSumSplit e F).symm :=
   rfl
 
-/-- **The extension by zero of the functions on `κ`** to `β ≃ σ ⊕ κ`, a continuous linear map
-(`ContinuousLinearMap.coe_piInr`). -/
-def ContinuousLinearMap.piInr : (κ → F) →L[R] (β → F) :=
-  (ContinuousLinearEquiv.piSumSplit e R F).symm.toContinuousLinearMap ∘L
-    ContinuousLinearMap.inr R (σ → F) (κ → F)
+/-- **The extension by zero of the functions on `κ`** to `β ≃ σ ⊕ κ`, a continuous linear map:
+the extension by zero along `e ∘ Sum.inr` (`ContinuousLinearMap.coe_piInr`); in the splitting
+`piSumSplit` it is the inclusion of the second factor (`ContinuousLinearMap.piInr_eq`). -/
+noncomputable def ContinuousLinearMap.piInr : (κ → F) →L[R] (β → F) :=
+  ContinuousLinearMap.extendByZero R F (e ∘ Sum.inr)
 
 variable {e R F}
 
 @[simp]
 theorem ContinuousLinearMap.piInr_apply_inl (f : κ → F) (s : σ) :
     ContinuousLinearMap.piInr e R F f (e (.inl s)) = 0 :=
-  Equiv.piSumSplit_symm_apply_inl (0, f) s
+  ContinuousLinearMap.extendByZero_apply_of_notMem_range f fun ⟨_, hk⟩ ↦
+    Sum.inr_ne_inl (e.injective hk)
 
 @[simp]
 theorem ContinuousLinearMap.piInr_apply_inr (f : κ → F) (k : κ) :
     ContinuousLinearMap.piInr e R F f (e (.inr k)) = f k :=
-  Equiv.piSumSplit_symm_apply_inr (0, f) k
+  ContinuousLinearMap.extendByZero_apply_apply (e.injective.comp Sum.inr_injective) f k
 
 variable (e R F)
 
 /-- The extension by zero `piInr` is `Function.ExtendByZero.linearMap` along `e ∘ Sum.inr`. -/
 theorem ContinuousLinearMap.coe_piInr :
     (ContinuousLinearMap.piInr e R F : (κ → F) →ₗ[R] β → F) =
-      Function.ExtendByZero.linearMap R F (e ∘ Sum.inr) := by
-  refine LinearMap.ext fun f ↦ funext fun b ↦ ?_
+      Function.ExtendByZero.linearMap R F (e ∘ Sum.inr) :=
+  rfl
+
+/-- In the splitting `piSumSplit`, the extension by zero `piInr` is the inclusion of the second
+factor. -/
+theorem ContinuousLinearMap.piInr_eq :
+    ContinuousLinearMap.piInr e R F =
+      (ContinuousLinearEquiv.piSumSplit e R F).symm.toContinuousLinearMap ∘L
+        ContinuousLinearMap.inr R (σ → F) (κ → F) := by
+  ext f b
   obtain ⟨i, rfl⟩ := e.surjective b
   rcases i with s | k
-  · rw [ContinuousLinearMap.coe_coe, piInr_apply_inl, Function.ExtendByZero.linearMap_apply,
-      Function.extend_apply' _ _ _ fun ⟨k, hk⟩ ↦ Sum.inr_ne_inl (e.injective hk)]
-    rfl
-  · rw [ContinuousLinearMap.coe_coe, piInr_apply_inr, Function.ExtendByZero.linearMap_apply,
-      ← (e.injective.comp Sum.inr_injective).extend_apply f 0 k]
-    rfl
+  · simp [Equiv.piSumSplit_symm_apply_inl]
+  · simp [Equiv.piSumSplit_symm_apply_inr]
+
+/-- **The functions with the restriction `0` to `σ`** are the extensions by zero of their
+restrictions to `κ`: `(piSumSplit e).symm (0, f) = piInr e f`. -/
+@[simp]
+theorem ContinuousLinearEquiv.piSumSplit_symm_zero (f : κ → F) :
+    (ContinuousLinearEquiv.piSumSplit e R F).symm (0, f) = ContinuousLinearMap.piInr e R F f := by
+  rw [ContinuousLinearMap.piInr_eq]
+  rfl
 
 end Linear

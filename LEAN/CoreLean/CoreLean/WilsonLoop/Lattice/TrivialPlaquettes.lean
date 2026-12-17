@@ -16,6 +16,8 @@ configuration `U = 1` has trivial plaquettes, curvature and current.
 * `CoreLean.WilsonLoop.actionTerm_eq_half_mul_hs_sq`: `1 - tr Re U(∂p) = ½ |U(∂p) - id|²` for a
   unitary plaquette; `re_actionTerm_eq_half_mul_hs_sq`, `re_actionTerm_nonneg` and
   `re_actionTerm_eq_zero_iff` follow.
+* `CoreLean.WilsonLoop.re_plaquetteAction_eq`, `re_plaquetteAction_nonneg`: the action of a gauge
+  field with a weight `ζ` of the plaquettes is `∑_p ζ(p) · ½ |U(∂p) - id|²`, nonnegative if `ζ` is.
 * `CoreLean.WilsonLoop.curv_apply_eq_zero_of_plaq_eq_one`,
   `CoreLean.WilsonLoop.current_apply_eq_zero_of_six`: the curvature of a trivial plaquette and the
   current of a bond whose six plaquettes are trivial vanish.
@@ -123,6 +125,32 @@ theorem curv_one [NeZero n] (a : ℂ) (hG : G.LieInput) : curv a hG (1 : Config 
 theorem current_one [NeZero n] (a : ℂ) (hG : G.LieInput) : current a hG (1 : Config N n) = 0 := by
   funext μ x
   exact current_apply_eq_zero_of_six a hG fun ν _ ↦ ⟨plaq_one _ _ _, plaq_one _ _ _⟩
+
+/-! ### The plaquette-weighted action of a gauge field -/
+
+/-- **The plaquette-weighted action of a gauge field** is the sum of `ζ(p) · ½ |U(∂p) - id|²`
+over the positive plaquettes (`lem:action`(i)). -/
+theorem re_plaquetteAction_eq [NeZero N] [NeZero n] (ζ : Site n × Fin 4 × Fin 4 → ℝ)
+    {U : Config N n} (hU : U.IsGaugeField) :
+    (plaquetteAction ζ U).re = ∑ x : Site n, ∑ μ : Fin 4, ∑ ν : Fin 4,
+      if μ < ν then ζ (x, μ, ν) * (1 / 2 * hs ((plaq U μ ν x : Mat) - 1) ^ 2) else 0 := by
+  simp only [plaquetteAction, Complex.re_sum]
+  refine Finset.sum_congr rfl fun x _ ↦ Finset.sum_congr rfl fun μ _ ↦
+    Finset.sum_congr rfl fun ν _ ↦ ?_
+  split_ifs
+  · rw [Complex.re_ofReal_mul, re_actionTerm_eq_half_mul_hs_sq (plaq_mem_unitary hU μ ν x)]
+  · rfl
+
+/-- **The plaquette-weighted action of a gauge field with a nonnegative weight is nonnegative**
+(`lem:action`(i)). -/
+theorem re_plaquetteAction_nonneg [NeZero N] [NeZero n] {ζ : Site n × Fin 4 × Fin 4 → ℝ}
+    (hζ : ∀ p, 0 ≤ ζ p) {U : Config N n} (hU : U.IsGaugeField) :
+    0 ≤ (plaquetteAction ζ U).re := by
+  rw [re_plaquetteAction_eq ζ hU]
+  refine Finset.sum_nonneg fun x _ ↦ Finset.sum_nonneg fun μ _ ↦ Finset.sum_nonneg fun ν _ ↦ ?_
+  split_ifs
+  · exact mul_nonneg (hζ _) (by positivity)
+  · exact le_rfl
 
 end WilsonLoop
 

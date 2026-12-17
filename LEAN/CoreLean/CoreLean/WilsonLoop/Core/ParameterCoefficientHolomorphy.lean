@@ -1,0 +1,41 @@
+import CoreLean.WilsonLoop.Core.ParameterCoefficient
+
+/-!
+# The coefficients of the expansion in parameters in an outer holomorphic variable
+
+The Core's coefficient `f_σ` of `lem:parameter-expansion` (`ParamExp.coeff`) of a function
+`f(x; ·)` which depends on a further variable `x` is holomorphic in `x` wherever `f(x; s)` is, at
+every point `s` of the box of `σ`: on the box, `f_σ` is the alternating sum of `f` over the corners
+(`ParamExp.coeff_eq_boxDiff`).  The activities of the fluctuation integral are holomorphic in the
+parameters `λ` for this reason (Core, `lem:activity-sum`).
+
+## Main statements
+
+* `ParamExp.differentiableOn_coeff`: the coefficient is holomorphic in an outer variable, the
+  holomorphic counterpart of `ParamExp.continuous_coeff`.
+
+## References
+
+* Core (`Continuum Limit Drafts/BALABAN_CORE.tex`), `lem:parameter-expansion`, `lem:activity-sum`.
+-/
+
+namespace CoreLean.ParamExp
+
+variable {ι : Type*} [DecidableEq ι] [Fintype ι] {E : Type*} [NormedAddCommGroup E]
+  [NormedSpace ℂ E] [CompleteSpace E] {X : Type*} [NormedAddCommGroup X] [NormedSpace ℂ X]
+
+/-- **The coefficient is holomorphic in an outer variable** (Core, `lem:parameter-expansion`; the
+holomorphy in `λ` of `lem:activity-sum`): the coefficient `f_σ` of `f(x; ·)` is holomorphic in
+`x ∈ U` when `f(x; p)` is holomorphic in `x` at every point `p` of the box and `f(x; ·)` is
+analytic on the box. -/
+theorem differentiableOn_coeff {U : Set X} {σ : Finset ι} {F : X → (ι → ℂ) → E} {s : ι → ℂ}
+    (hF : ∀ x ∈ U, AnalyticOnNhd ℂ (F x) (unitBox σ s))
+    (hd : ∀ p ∈ unitBox σ s, DifferentiableOn ℂ (fun x ↦ F x p) U) :
+    DifferentiableOn ℂ (fun x ↦ coeff σ (F x) s) U := by
+  refine DifferentiableOn.congr (f := fun x ↦ boxDiff σ (F x) s) ?_
+    fun x hx ↦ coeff_eq_boxDiff (hF x hx)
+  simp_rw [boxDiff_eq_sum_smul ℂ]
+  exact DifferentiableOn.fun_sum fun τ hτ ↦
+    (hd _ (piecewise_mem_unitBox (Finset.mem_powerset.1 hτ) s)).const_smul _
+
+end CoreLean.ParamExp

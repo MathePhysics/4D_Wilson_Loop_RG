@@ -40,8 +40,8 @@ formed by a step and to the formation of a label.
 * `CoreLean.WilsonLoop.DomainSeq.boundarySeq`, `DomainSeq.boundaryData`: the localised sequence of
   the order `n + 1` and its mixed data.
 * `CoreLean.WilsonLoop.DomainSeq.localisedMinimiser`: `U_𝖸`, the axial minimiser of the localised
-  sequence on the support `Y` for the mixed data; `DomainSeq.localisedField`:
-  `V^{(n)}_𝖸 = M^n(U_𝖸)`.
+  sequence on the support `Y` for the mixed data, made measurable (`measurableAxialMinimiser`);
+  `DomainSeq.localisedField`: `V^{(n)}_𝖸 = M^n(U_𝖸)`.
 * `CoreLean.WilsonLoop.DomainSeq.stepTransport`: `τ_x(𝐔)`.
 * `CoreLean.WilsonLoop.boundaryValue`: the value `Ad_{τ₋}⁻¹ (1/i) log(τ₋ M τ₊⁻¹ V⁻¹)` at a bond.
 * `CoreLean.WilsonLoop.DomainSeq.boundaryFieldOfFields`: `𝐇^{(n)}` of `eq:boundary-field`, at given
@@ -52,6 +52,14 @@ formed by a step and to the formation of a label.
 
 * `CoreLean.WilsonLoop.boundaryValue_gauge`: the algebra of `lem:boundary-covariance`(i), from
   upstream's `CoreLean.BoundaryCov.boundary_covariance`.
+* `Measurable.boundaryValue`: the value at a bond is a Borel function (with
+  `CoreLean.measurable_LogM` of `GaugeGroup/Logarithm.lean`).
+* `CoreLean.WilsonLoop.DomainSeq.localisedMinimiser_eq_axialMinimiser`: under the hypotheses of
+  `thm:minimiser` on `Y` and `0 ≤ a^v_0 ≤ c₂`, `U_𝖸` is the axial minimiser of the Core.
+* `CoreLean.WilsonLoop.measurable_mixedData`, `DomainSeq.measurable_localisedMinimiser`,
+  `DomainSeq.measurable_localisedField`, `DomainSeq.measurable_stepTransport`,
+  `DomainSeq.measurable_covariantBoundaryField`: `U_𝖸`, `V^{(n)}_𝖸`, `τ_x` and `𝐇^{(n)}(𝐔)` are
+  Borel functions of the fields, with no hypothesis.
 * `CoreLean.WilsonLoop.DomainSeq.stepTransport_gauge`: `τ_x(𝐔^w) = ŵ(x) τ_x(𝐔) w(x)⁻¹`
   (`lem:chain-transport`(i) for the transports of the step).
 * `CoreLean.WilsonLoop.DomainSeq.covariantBoundaryField_eq_boundaryFieldOfFields`:
@@ -70,6 +78,14 @@ formed by a step and to the formation of a label.
   (`axialMinimiser`), the averages theirs off their domains (`fieldAverage`), and the logarithm is
   the series `CoreLean.LogM`, a total function; the definitions are total, and the statements say
   where they are the Core's objects.
+* **Measurability.**  The Core integrates functions of `𝐇^{(n)}(𝐔)` (the boundary terms of a
+  density, `def:other-terms`(ii)) and leaves its measurability implicit.  The localised minimiser
+  is `measurableAxialMinimiser`, the axial minimiser if it is a Borel function of the data and the
+  trivial field otherwise, so that `𝐇^{(n)}(𝐔)` is a Borel function of `𝐔` with no hypothesis
+  (`DomainSeq.measurable_covariantBoundaryField`); under the hypotheses of `thm:minimiser` on `Y`
+  and `0 ≤ a^v_0 ≤ c₂` the axial minimiser is Borel (`measurable_axialMinimiser_of_le`) and the two
+  agree (`DomainSeq.localisedMinimiser_eq_axialMinimiser`), which is where the statements on
+  `U_𝖸` (`lem:boundary-covariance`) read it.
 * **The mixed data.**  A bond of a layer "in `Ω_{n+1}`" is read as a bond with an end in `Ω_{n+1}`
   (`Scales.bondsMeeting`): on the layer `n + 1` these are the bonds `𝖼(Ω_{n+1})` of the data
   `V_{n+1}` of the new label.  For the data of a configuration the two readings agree on this
@@ -87,6 +103,9 @@ formed by a step and to the formation of a label.
   `T^{(n)}`; `Label.stepBoundaryField` records it at the records `(μ, x)`, `x` the fine site of the
   first end (`Scales.fineBond`), of the bonds of `𝖲`, and puts `0` elsewhere (the terms read the
   boundary field on `𝖲` only, `def:other-terms`(ii)).
+* **The group.**  The statements do not assume the group connected; the Core's group is compact and
+  connected (`sec:group`).  Where `thm:minimiser` enters, it is the hypothesis `MinimalOrbit`, which
+  `exists_isMinimalOrbit` proves for a connected group.
 
 ## References
 
@@ -119,6 +138,15 @@ localised minimiser at the bond, `Ad_{τ₋}⁻¹ (1/i) log(τ₋ M τ₊⁻¹ V
 `boundaryValue_one_one`). -/
 def boundaryValue (τm τp M V : GLN) : Mat :=
   Ad τm⁻¹ ((-Complex.I) • logU (τm * M * τp⁻¹ * V⁻¹))
+
+/-- **The boundary field at a bond is a Borel function** of the transports, the average and the
+field of the localised minimiser (`measurable_LogM`; the rest is continuous). -/
+@[fun_prop]
+theorem _root_.Measurable.boundaryValue {α : Type*} [MeasurableSpace α] {τm τp M V : α → GLN}
+    (hτm : Measurable τm) (hτp : Measurable τp) (hM : Measurable M) (hV : Measurable V) :
+    Measurable fun a ↦ boundaryValue (τm a) (τp a) (M a) (V a) := by
+  unfold WilsonLoop.boundaryValue Ad
+  fun_prop
 
 /-- With trivial transports the boundary field at a bond is `(1/i) log(M V⁻¹)`
 (`eq:boundary-field`). -/
@@ -166,14 +194,13 @@ variable {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} (S : Scales)
 `T^{(i)}`, `i ≤ k`, the average `M^i(Q^{s*}_{n+1} V_{n+1})` of the straight extension of the field
 `V_{n+1}` of `T^{(n+1)}` on the bonds with an end in `Ω` (the region `Ω_{n+1}`), and the average
 `M^i(Q^{s*}_n V_n)` of the straight extension of the field `V_n` of `T^{(n)}` on the others; `1`
-beyond `k`.  See the module docstring for the reading of "in `Ω_{n+1}`". -/
+beyond `k`: the averages of the two straight extensions pieced together (`Data.piecewise`).  See
+the module docstring for the reading of "in `Ω_{n+1}`". -/
 def mixedData (Ω : Finset (Site S.size)) (n : ℕ) (hn : n + 1 ≤ S.k)
     (V' : GField G (S.cellNum (n + 1))) (Vn : GField G (S.cellNum n)) : Data G S :=
-  fun i ↦ if hi : i ≤ S.k then fun μ y ↦
-      if (μ, y) ∈ S.bondsMeeting i hi Ω then
-        fieldAverage S hr i hi (straightExt S (n + 1) hn V') μ y
-      else fieldAverage S hr i hi (straightExt S n (Nat.le_of_succ_le hn) Vn) μ y
-    else 1
+  Data.piecewise (fun i hi ↦ S.bondsMeeting i hi Ω)
+    (Data.averages hr (straightExt S (n + 1) hn V'))
+    (Data.averages hr (straightExt S n (Nat.le_of_succ_le hn) Vn))
 
 variable {S hr}
 
@@ -181,14 +208,14 @@ theorem mixedData_of_mem {Ω : Finset (Site S.size)} {n : ℕ} {hn : n + 1 ≤ S
     {V' : GField G (S.cellNum (n + 1))} {Vn : GField G (S.cellNum n)} {i : ℕ} (hi : i ≤ S.k)
     {μ : Fin 4} {y : Site (S.cellNum i)} (h : (μ, y) ∈ S.bondsMeeting i hi Ω) :
     mixedData S hr Ω n hn V' Vn i μ y = fieldAverage S hr i hi (straightExt S (n + 1) hn V') μ y :=
-  by simp [mixedData, hi, h]
+  by rw [mixedData, Data.piecewise_apply_of_mem hi h, Data.averages_apply_of_le]
 
 theorem mixedData_of_notMem {Ω : Finset (Site S.size)} {n : ℕ} {hn : n + 1 ≤ S.k}
     {V' : GField G (S.cellNum (n + 1))} {Vn : GField G (S.cellNum n)} {i : ℕ} (hi : i ≤ S.k)
     {μ : Fin 4} {y : Site (S.cellNum i)} (h : (μ, y) ∉ S.bondsMeeting i hi Ω) :
     mixedData S hr Ω n hn V' Vn i μ y =
       fieldAverage S hr i hi (straightExt S n (Nat.le_of_succ_le hn) Vn) μ y :=
-  by simp [mixedData, hi, h]
+  by rw [mixedData, Data.piecewise_apply_of_notMem hi h, Data.averages_apply_of_le]
 
 /-- With the empty region, the data are those of `V_n` alone on every lattice `T^{(i)}`,
 `i ≤ k`. -/
@@ -198,6 +225,19 @@ theorem mixedData_empty {n : ℕ} {hn : n + 1 ≤ S.k} (V' : GField G (S.cellNum
       fieldAverage S hr i hi (straightExt S n (Nat.le_of_succ_le hn) Vn) := by
   funext μ y
   exact mixedData_of_notMem hi (by simp [Scales.bondsMeeting_empty])
+
+variable (S hr) in
+/-- **The mixed data are a Borel function of the fields `V_{n+1}` and `V_n`**: they are pieced
+together from the averages of the straight extensions (`Measurable.data_piecewise`,
+`Data.measurable_averages`, `continuous_straightExt`). -/
+theorem measurable_mixedData (Ω : Finset (Site S.size)) (n : ℕ) (hn : n + 1 ≤ S.k) :
+    Measurable fun p : GField G (S.cellNum (n + 1)) × GField G (S.cellNum n) ↦
+      mixedData S hr Ω n hn p.1 p.2 :=
+  Measurable.data_piecewise
+    ((Data.measurable_averages hr).comp ((continuous_straightExt S (n + 1) hn).measurable.comp
+      measurable_fst))
+    ((Data.measurable_averages hr).comp ((continuous_straightExt S n _).measurable.comp
+      measurable_snd))
 
 end Localised
 
@@ -253,10 +293,16 @@ def boundaryData (V' : GField G (S.cellNum (n + 1))) (Vn : GField G (S.cellNum n
 /-- **The localised minimiser `U_𝖸`** (Core, `def:boundary-field`(i)): the minimal configuration,
 on the support `Y` and in the axial gauge of the rule `𝔱`, of the sequence localised to `Y` of the
 order `n + 1` (`boundarySeq`), for the mixed data of the fields `V_{n+1}` and `V_n`, with the
-region `Ω_{n+1}` of the sequence (`axialMinimiser`, with its junk value `1` off regular data). -/
+region `Ω_{n+1}` of the sequence.
+
+It is the axial minimiser made measurable (`measurableAxialMinimiser`): a measurable function of the
+fields with no hypothesis (`measurable_localisedMinimiser`), which is the axial minimiser
+`axialMinimiser` (with its junk value `1` off regular data) under the hypotheses of `thm:minimiser`
+on `Y` and `0 ≤ a^v_0 ≤ c₂` (`localisedMinimiser_eq_axialMinimiser`). -/
 def localisedMinimiser (V' : GField G (S.cellNum (n + 1))) (Vn : GField G (S.cellNum n)) :
     SupportField G Y :=
-  axialMinimiser P.hr (D.boundarySeq P Y n hn) Y P.hG P.𝔱 P.a₀v P.a₁v (D.boundaryData P n hn V' Vn)
+  measurableAxialMinimiser P.hr (D.boundarySeq P Y n hn) Y P.hG P.𝔱 P.a₀v P.a₁v
+    (D.boundaryData P n hn V' Vn)
 
 /-- **The field `V^{(n)}_𝖸 = M^n(U_𝖸)`** (Core, `def:boundary-field`(i)): the average of the order
 `n` of the localised minimiser, continued off `Y` by the datum of the layer `0`. -/
@@ -352,6 +398,75 @@ theorem covariantBoundaryField_eq_of_notMem {F : GField G S.size}
         (fieldAverage S P.hr (n + 1) hn F) (fieldAverage S P.hr n (Nat.le_of_succ_le hn) F) b :=
   covariantBoundaryField_eq_boundaryFieldOfFields (stepTransport_of_notMem hm)
     (stepTransport_of_notMem hp)
+
+/-- **The localised minimiser is the axial minimiser** of the localised sequence on `Y` for the
+mixed data (Core, `def:boundary-field`(i)) under the hypotheses of `thm:minimiser` on the support
+`Y` (those of `eq_axialMinimiser`: `2L ≤ 27 M_c`, the blocks of the layer bonds and the bonds about
+`Ω₁` in `Y`, `MinimalOrbit`) and `0 ≤ a^v_0 ≤ c₂`, under which the axial
+minimiser is a Borel function of the data (`measurableAxialMinimiser_eq_of_le`). -/
+theorem localisedMinimiser_eq_axialMinimiser [NeZero N] (hRM : 2 * S.L ≤ 27 * S.L ^ P.eMc)
+    (hWL : (D.boundarySeq P Y n hn).ContainsLayerBlocks Y)
+    (hW : (D.boundarySeq P Y n hn).ContainsΩOneBonds Y) {B₃ : ℝ}
+    (hM : MinimalOrbit P.hr (D.boundarySeq P Y n hn) Y P.hG P.a₀v P.a₁v B₃) (ha₁ : 0 ≤ P.a₁v)
+    (ha₀ : 0 ≤ P.a₀v) (hc : P.a₀v ≤ regAvgSmallConst G P.r S.L)
+    (V' : GField G (S.cellNum (n + 1))) (Vn : GField G (S.cellNum n)) :
+    D.localisedMinimiser P Y n hn V' Vn = axialMinimiser P.hr (D.boundarySeq P Y n hn) Y P.hG P.𝔱
+      P.a₀v P.a₁v (D.boundaryData P n hn V' Vn) := by
+  rw [localisedMinimiser, measurableAxialMinimiser_eq_of_le hRM hWL hW hM ha₁ ha₀ hc]
+
+/-! #### Measurability -/
+
+variable (D P n hn) in
+/-- The data of the localised minimiser are a Borel function of the fields `V_{n+1}` and `V_n`. -/
+theorem measurable_boundaryData :
+    Measurable fun p : GField G (S.cellNum (n + 1)) × GField G (S.cellNum n) ↦
+      D.boundaryData P n hn p.1 p.2 :=
+  measurable_mixedData S P.hr _ n hn
+
+variable (D P Y n hn) in
+/-- **The localised minimiser `U_𝖸` is a Borel function of the fields `V_{n+1}` and `V_n`**, with
+no hypothesis (`measurable_measurableAxialMinimiser`). -/
+theorem measurable_localisedMinimiser :
+    Measurable fun p : GField G (S.cellNum (n + 1)) × GField G (S.cellNum n) ↦
+      D.localisedMinimiser P Y n hn p.1 p.2 :=
+  (measurable_measurableAxialMinimiser ..).comp (measurable_boundaryData D P n hn)
+
+variable (D P Y n hn) in
+/-- **The field `V^{(n)}_𝖸 = M^n(U_𝖸)` is a Borel function of the fields `V_{n+1}` and `V_n`**. -/
+theorem measurable_localisedField :
+    Measurable fun p : GField G (S.cellNum (n + 1)) × GField G (S.cellNum n) ↦
+      D.localisedField P Y n hn p.1 p.2 :=
+  (measurable_fieldAverage S P.hr n _).comp
+    ((Data.continuous_background.measurable.comp
+      (measurable_boundaryData D P n hn)).supportFieldExtend
+        (measurable_localisedMinimiser D P Y n hn))
+
+variable (D P n) in
+/-- The transport `τ_x(𝐔)` is a Borel function of the configuration `𝐔` (`measurable_chainStep`). -/
+theorem measurable_stepTransport (x : Site S.size) :
+    Measurable fun F : GField G S.size ↦ D.stepTransport P n F x := by
+  by_cases hx : x ∈ D.Ω (n + 1)
+  · simpa only [stepTransport, hx, ↓reduceIte] using P.𝔱.measurable_chainStep P.hr n x
+  · simpa only [stepTransport, hx, ↓reduceIte] using measurable_const
+
+variable (D P Y n hn) in
+/-- **The boundary field `𝐇^{(n)}(𝐔)` is a Borel function of the configuration `𝐔`** (Core,
+`eq:covariant-boundary-field`; implicit in the Core, which integrates functions of it): the
+transports, the average `M^n(𝐔)` and the field `V^{(n)}_𝖸(𝐔)` are Borel functions of `𝐔`, and the
+boundary field at a bond is a Borel function of them (`Measurable.boundaryValue`). -/
+@[fun_prop]
+theorem measurable_covariantBoundaryField : Measurable (D.covariantBoundaryField P Y n hn) := by
+  have hc : ∀ {m : ℕ} {f : GField G S.size → GField G m}, Measurable f → ∀ μ y,
+      Measurable fun F ↦ ((f F μ y : G.carrier) : GLN) := fun hf μ y ↦
+    measurable_subtype_coe.comp ((measurable_pi_apply y).comp ((measurable_pi_apply μ).comp hf))
+  have hn' := Nat.le_of_succ_le hn
+  refine measurable_pi_iff.2 fun b ↦ Measurable.boundaryValue
+    (measurable_subtype_coe.comp (measurable_stepTransport D P n _))
+    (measurable_subtype_coe.comp (measurable_stepTransport D P n _))
+    (hc (measurable_fieldAverage S P.hr n hn') b.1 b.2)
+    (hc ((measurable_localisedField D P Y n hn).comp
+      ((measurable_fieldAverage S P.hr (n + 1) hn).prodMk (measurable_fieldAverage S P.hr n hn')))
+      b.1 b.2)
 
 variable (D n hn) in
 /-- The point `c(z)` of the proof of `lem:boundary-covariance`(i), as a fine site: the centre of the

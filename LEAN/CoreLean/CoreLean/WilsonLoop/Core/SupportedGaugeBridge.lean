@@ -5,7 +5,7 @@ import CoreLean.WilsonLoop.Core.SupportedConfigBridge
 # The gauge action on the fields on a support as upstream's `gaugeSupportedConfig`
 
 Upstream transforms its supported configurations by a gauge transformation with
-`CoreLean.RetainedVariational.gaugeSupportedConfig` (`CoreLean/RetainedSupportCovariance.lean`),
+`CoreLean.RetainedVariational.gaugeSupportedConfig` (`CoreLean/RetainedSupportRestriction.lean`),
 the restriction to the support of the gauge transform of the configuration continued by `1`.
 This file identifies it with the gauge action on our fields on a support
 (`CoreLean.WilsonLoop.SupportField.gauge`, Core `def:support`, `lem:problem-covariance`), through

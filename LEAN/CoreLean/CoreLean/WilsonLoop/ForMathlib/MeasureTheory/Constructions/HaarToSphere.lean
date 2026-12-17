@@ -43,6 +43,8 @@ linear isometries and the antipodal map.
   `MeasureTheory.setIntegral_preimage_norm_Ioi_rpow` (`p < -d`),
   `MeasureTheory.setIntegral_ball_norm_rpow` and `MeasureTheory.integrableOn_ball_norm_rpow`
   (`p > -d`).
+* `MeasureTheory.setIntegral_closedBall_norm_rpow`: the integral of `‖x‖^p` over a closed ball;
+  the integrability is Mathlib's `locallyIntegrable_of_norm_le_rpow`.
 * `LinearIsometryEquiv.measurePreserving_toSphere`,
   `MeasureTheory.integral_toSphere_comp_linearIsometryEquiv`: a linear isometry equivalence that
   preserves `μ` (for instance any linear isometry of `E`, `μ` additive Haar) preserves `σ`.
@@ -380,6 +382,15 @@ theorem integrableOn_ball_norm_rpow {p : ℝ} (hp : -(dim E : ℝ) < p) (r : ℝ
     (a := 0) (b := r)
   refine (hint.1.mono_set Ioo_subset_Ioc_self).congr_fun
     (fun s hs ↦ (pow_smul_rpow Module.finrank_pos hs.1 p).symm) measurableSet_Ioo
+
+/-- **Powers of the norm on a closed ball**: for `p > -d` and `r ≥ 0`,
+`∫_{‖x‖ ≤ r} ‖x‖^p dμ = σ(S) r^{p+d} / (p + d)`. -/
+theorem setIntegral_closedBall_norm_rpow [Nontrivial E] {p r : ℝ} (hp : -(dim E : ℝ) < p)
+    (hr : 0 ≤ r) :
+    ∫ x in closedBall (0 : E) r, ‖x‖ ^ p ∂μ =
+      μ.toSphere.real univ * (r ^ (p + dim E) / (p + dim E)) := by
+  rw [setIntegral_congr_set (Measure.addHaar_closedBall_ae_eq_ball μ 0 r),
+    setIntegral_ball_norm_rpow μ hp hr]
 
 omit [MeasurableSpace E] [BorelSpace E] [FiniteDimensional ℝ E] in
 /-- The cone `(0, 1) • A` over a subset `A` of the unit sphere is carried by a linear isometry

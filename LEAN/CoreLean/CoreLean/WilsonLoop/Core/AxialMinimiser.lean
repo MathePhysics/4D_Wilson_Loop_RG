@@ -1,6 +1,7 @@
 import CoreLean.WilsonLoop.Core.AxialGauge
 import CoreLean.WilsonLoop.Core.CriticalCovariance
 import CoreLean.WilsonLoop.Core.CubeTest
+import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.MeasurableOrConst
 import CoreLean.WilsonLoop.GaugeGroup.Polish
 
 /-!
@@ -24,8 +25,12 @@ function of the data.
   continuation by the datum `V₀`.
 * `CoreLean.WilsonLoop.axialMinimiser`: the minimal field in the axial gauge for regular data, and
   `1` for other data.
-* `CoreLean.WilsonLoop.minimiserGraph`: the closed graph `{(V, U) | U ∈ 𝔘_W(α) ∩ 𝔙_W(V) ∩ 𝒪_W}`
-  of the variational problem on `W`, on the space of all data.
+* `CoreLean.WilsonLoop.measurableAxialMinimiser`: the minimiser if it is a measurable function of
+  the data, and `1` otherwise; measurable with no hypothesis, and the minimiser under the
+  hypotheses of the measurability (`measurableAxialMinimiser_eq_of_le`).
+* `CoreLean.WilsonLoop.DomainSeq.MinimiserHyp`: the hypotheses of `thm:minimiser` on a sequence
+  and a support, under which the minimiser is unique and measurable.
+  `CoreLean.WilsonLoop.Scales.two_mul_L_le`: its condition `2L ≤ RM` for `R ≥ 2`, `M ≥ L`.
 
 ## Main statements
 
@@ -39,7 +44,8 @@ function of the data.
   `CoreLean.WilsonLoop.axialMinimiser_mem_regularFields`: the minimiser is minimal, in the axial
   gauge, and in `𝔘_W(B₃ ε₁)` when the data are regular with the constant `ε₁ ≤ a^v_1`.
 * `CoreLean.WilsonLoop.eq_axialMinimiser`: it is the only minimal field in the axial gauge.
-* `CoreLean.WilsonLoop.isClosed_minimiserGraph`: the graph of the variational problem is closed.
+* `CoreLean.WilsonLoop.axialMinimiser_one`: the minimiser of the trivial data is the trivial field,
+  for a rule which transports the trivial field trivially (`TransportRule.TransportsOne`).
 * `CoreLean.WilsonLoop.measurable_axialMinimiser`,
   `CoreLean.WilsonLoop.measurable_axialMinimiser_of_le`: it is a Borel function of the data.
 
@@ -60,14 +66,19 @@ function of the data.
 * **The definition** chooses a minimal field in the axial gauge when there is one; under the
   hypotheses it is unique (`eq_axialMinimiser`), so the choice is no choice.
 * **Measurability.**  The minimisers of the action on the fibres of the closed graph
-  `minimiserGraph` form a Borel set (the marginal infimum is lower semicontinuous,
-  `SetRel.lowerSemicontinuous_fiberInf`), and so do the fields in the axial gauge
-  (`CoreLean.WilsonLoop.DomainSeq.measurableSet_isAxialGauge`); the minimiser picks the only point
-  of their intersection over each regular datum, and its graph is Borel.  The data and the fields
-  form standard Borel spaces (a compact gauge group is Polish,
+  `minimiserGraph` (`Core/MinimiserExistence.lean`) form a Borel set (the marginal infimum is
+  lower semicontinuous, `SetRel.lowerSemicontinuous_fiberInf`), and so do the fields in the
+  axial gauge (`CoreLean.WilsonLoop.DomainSeq.measurableSet_isAxialGauge`); the minimiser picks
+  the only point of their intersection over each regular datum, and its graph is Borel.  The
+  data and the fields form standard Borel spaces (a compact gauge group is Polish,
   `CoreLean.GaugeGroup.instPolishSpaceCarrier`), so the Borel graph theorem applies
   (`measurable_of_unique_mem_measurableSet`).  The Core leaves the measurability of the minimiser
   implicit (it is used in the integrals of the steps).
+* **The group.**  The statements do not assume the group connected; the Core's group is compact and
+  connected (`sec:group`).  Given `MinimalOrbit` (`thm:minimiser`, proved for a connected group in
+  `exists_isMinimalOrbit`), the uniqueness of the minimiser in the axial gauge and its measurability
+  follow with no further use of the connectedness: the covariance of the problem
+  (`CoreLean.WilsonLoop.isMinimal_gauge_iff`) needs none.
 
 ## References
 
@@ -153,8 +164,9 @@ variable [CompactSpace G.carrier] {r : ℝ} (D W) (𝔱 : TransportRule G S)
 
 /-- A field on `W` is **in the axial gauge** (Core, `def:axial-gauge`, on a support by
 `thm:support`) if its continuation by the datum `V₀` is.  The Core's notion is intrinsic to `W`;
-the two agree once the continuation is shown not to matter, which needs the locality of the
-averages `fieldAverage` (not yet proved; the transports are local by `transport_congr`). -/
+the two agree, because on every `W ⊇ Ω₁` the axial gauge of the continuation does not depend on
+the continuation (`DomainSeq.isAxialGaugeOn_congr_of_Ω_one_subset`, `Core/MinimiserLocality.lean`),
+and every support contains `Ω₁` (`DomainSeq.Support.Ω_one_subset`). -/
 def IsAxialGaugeOn (V : Data G S) (U : SupportField G W) : Prop :=
   D.IsAxialGauge 𝔱 hr (U.extend V.background)
 
@@ -191,26 +203,35 @@ variable {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} {S : Scales} {e :
   {he : e ≤ S.mT} {R : ℕ} (hr : G.IsLogRadius r) (D : DomainSeq S e he R)
   (W : Finset (Site S.size)) (hG : G.LieInput) (𝔱 : TransportRule G S) (a₀v a₁v : ℝ)
 
+/-- **The minimiser in the axial gauge is defined** (Core, `thm:minimiser`(i), (ii) with
+`lem:axial-representative`, `def:cube-minimiser`(ii)): the data `V` are regular on `W` with the
+constant `a^v_1`, and there is a field on `W` which is minimal in `𝔘_W(a^v_0) ∩ 𝔙_W(V)` and in
+the axial gauge for the rule `𝔱`. -/
+def IsAxialMinimiserDefined (V : Data G S) : Prop :=
+  IsRegularData hr D W V a₁v ∧ ∃ U, IsMinimal hr D W hG a₀v V U ∧ D.IsAxialGaugeOn W 𝔱 hr V U
+
 open scoped Classical in
 /-- **The minimiser in the axial gauge** (Core, `thm:minimiser`(i), (ii) with
 `lem:axial-representative`, on `W` by `thm:support`; `def:cube-minimiser`(ii), `def:density`(i)):
 for data `V` regular on `W` with the constant `a^v_1`, the field on `W` which is minimal in
 `𝔘_W(a^v_0) ∩ 𝔙_W(V)` and in the axial gauge for the rule `𝔱`.  Under the hypotheses of
 `thm:minimiser` it exists and is unique (`isMinimal_axialMinimiser`, `eq_axialMinimiser`); off
-them the value is the trivial field `1`, a junk value. -/
+them (`IsAxialMinimiserDefined`) the value is the trivial field `1`, a junk value. -/
 def axialMinimiser (V : Data G S) : SupportField G W :=
-  if h : IsRegularData hr D W V a₁v ∧
-      ∃ U, IsMinimal hr D W hG a₀v V U ∧ D.IsAxialGaugeOn W 𝔱 hr V U then h.2.choose
-  else 1
+  if h : IsAxialMinimiserDefined hr D W hG 𝔱 a₀v a₁v V then h.2.choose else 1
 
 variable {hr D W hG 𝔱 a₀v a₁v}
 
+/-- Where it is not defined, the minimiser is the junk value `1`. -/
+theorem axialMinimiser_of_not {V : Data G S}
+    (hV : ¬IsAxialMinimiserDefined hr D W hG 𝔱 a₀v a₁v V) :
+    axialMinimiser hr D W hG 𝔱 a₀v a₁v V = 1 := by
+  simp only [axialMinimiser, hV, ↓reduceDIte]
+
 /-- For data which are not regular with the constant `a^v_1` the minimiser is the junk value `1`. -/
 theorem axialMinimiser_of_not_isRegularData {V : Data G S} (hV : ¬IsRegularData hr D W V a₁v) :
-    axialMinimiser hr D W hG 𝔱 a₀v a₁v V = 1 := by
-  unfold axialMinimiser
-  split_ifs with h
-  exacts [absurd h.1 hV, rfl]
+    axialMinimiser hr D W hG 𝔱 a₀v a₁v V = 1 :=
+  axialMinimiser_of_not fun h ↦ hV h.1
 
 /-- `axialMinimiser` is minimal and in the axial gauge as soon as such a field exists. -/
 theorem axialMinimiser_spec {V : Data G S} (hV : IsRegularData hr D W V a₁v)
@@ -226,12 +247,11 @@ variable [NeZero R]
 omit [NeZero R] in
 /-- `𝒢_𝐁` preserves the minimal fields: `𝔙_W(V^u) = 𝔙_W(V)` for `u ∈ 𝒢_𝐁`
 (`fieldsWithData_gauge_of_mem_detGauges`) and `lem:problem-covariance`. -/
-theorem IsMinimal.gauge_of_mem_detGauges [NeZero N] (hGc : IsClosed G.mats)
-    (hconn : IsConnected (G.carrier : Set GLN)) (hRM : 2 * S.L ≤ R * S.L ^ e)
+theorem IsMinimal.gauge_of_mem_detGauges (hRM : 2 * S.L ≤ R * S.L ^ e)
     (hWL : D.ContainsLayerBlocks W) {α : ℝ} {V : Data G S} {U : SupportField G W}
     (hU : IsMinimal hr D W hG α V U) {u : GaugeTransform G.carrier S.size}
     (hu : u ∈ D.detGauges G) : IsMinimal hr D W hG α V (U.gauge ⇑u) := by
-  have h := (isMinimal_gauge_iff hr D W hGc hconn hG α V U ⇑u).2 hU
+  have h := (isMinimal_gauge_iff hr D W hG α V U ⇑u).2 hU
   have hV : fieldsWithData hr D W (V.gauge ⇑u) = fieldsWithData hr D W V :=
     fieldsWithData_gauge_of_mem_detGauges hr hRM hWL V hu
   rwa [IsMinimal, constraintSet, hV] at h
@@ -241,8 +261,7 @@ variable {B₃ : ℝ}
 /-- **Existence of a minimal field in the axial gauge** (`thm:minimiser`(i) with
 `lem:axial-representative`): for data regular with a constant `0 ≤ ε₁ ≤ a^v_1` there is a minimal
 field in the axial gauge in `𝔘_W(B₃ ε₁)`. -/
-theorem exists_isMinimal_isAxialGaugeOn [NeZero N] (hGc : IsClosed G.mats)
-    (hconn : IsConnected (G.carrier : Set GLN)) (hRM : 2 * S.L ≤ R * S.L ^ e)
+theorem exists_isMinimal_isAxialGaugeOn (hRM : 2 * S.L ≤ R * S.L ^ e)
     (hWL : D.ContainsLayerBlocks W) (hW : D.ContainsΩOneBonds W)
     (H : MinimalOrbit hr D W hG a₀v a₁v B₃) {V : Data G S} {ε₁ : ℝ} (hε₁₀ : 0 ≤ ε₁)
     (hε₁ : ε₁ ≤ a₁v) (hV : IsRegularData hr D W V ε₁) :
@@ -250,48 +269,44 @@ theorem exists_isMinimal_isAxialGaugeOn [NeZero N] (hGc : IsClosed G.mats)
       D.IsAxialGaugeOn W 𝔱 hr V U := by
   obtain ⟨U, hUr, hmin, -⟩ := H.criticalOrbit V ε₁ hε₁₀ hε₁ hV
   obtain ⟨u, hu, hax⟩ := hW.exists_isAxialGaugeOn_gauge (𝔱 := 𝔱) (hr := hr) V U
-  exact ⟨U.gauge ⇑u, gauge_mem_regularFields hGc hconn hUr u,
-    hmin.gauge_of_mem_detGauges hGc hconn hRM hWL hu, hax⟩
+  exact ⟨U.gauge ⇑u, gauge_mem_regularFields hUr u,
+    hmin.gauge_of_mem_detGauges hRM hWL hu, hax⟩
 
 /-- **The minimiser is minimal and in the axial gauge** for data regular with the constant
 `a^v_1 ≥ 0`. -/
-theorem axialMinimiser_isMinimal_isAxialGaugeOn [NeZero N] (hGc : IsClosed G.mats)
-    (hconn : IsConnected (G.carrier : Set GLN)) (hRM : 2 * S.L ≤ R * S.L ^ e)
+theorem axialMinimiser_isMinimal_isAxialGaugeOn (hRM : 2 * S.L ≤ R * S.L ^ e)
     (hWL : D.ContainsLayerBlocks W) (hW : D.ContainsΩOneBonds W)
     (H : MinimalOrbit hr D W hG a₀v a₁v B₃) (ha₁ : 0 ≤ a₁v) {V : Data G S}
     (hV : IsRegularData hr D W V a₁v) :
     IsMinimal hr D W hG a₀v V (axialMinimiser hr D W hG 𝔱 a₀v a₁v V) ∧
       D.IsAxialGaugeOn W 𝔱 hr V (axialMinimiser hr D W hG 𝔱 a₀v a₁v V) :=
-  let ⟨U, _, hU⟩ := exists_isMinimal_isAxialGaugeOn hGc hconn hRM hWL hW H ha₁ le_rfl hV
+  let ⟨U, _, hU⟩ := exists_isMinimal_isAxialGaugeOn hRM hWL hW H ha₁ le_rfl hV
   axialMinimiser_spec hV ⟨U, hU⟩
 
 /-- **The minimiser is minimal** (`thm:minimiser`(i)). -/
-theorem isMinimal_axialMinimiser [NeZero N] (hGc : IsClosed G.mats)
-    (hconn : IsConnected (G.carrier : Set GLN)) (hRM : 2 * S.L ≤ R * S.L ^ e)
+theorem isMinimal_axialMinimiser (hRM : 2 * S.L ≤ R * S.L ^ e)
     (hWL : D.ContainsLayerBlocks W) (hW : D.ContainsΩOneBonds W)
     (H : MinimalOrbit hr D W hG a₀v a₁v B₃) (ha₁ : 0 ≤ a₁v) {V : Data G S}
     (hV : IsRegularData hr D W V a₁v) :
     IsMinimal hr D W hG a₀v V (axialMinimiser hr D W hG 𝔱 a₀v a₁v V) :=
-  (axialMinimiser_isMinimal_isAxialGaugeOn hGc hconn hRM hWL hW H ha₁ hV).1
+  (axialMinimiser_isMinimal_isAxialGaugeOn hRM hWL hW H ha₁ hV).1
 
 /-- **The minimiser is in the axial gauge** (`def:axial-gauge`). -/
-theorem isAxialGaugeOn_axialMinimiser [NeZero N] (hGc : IsClosed G.mats)
-    (hconn : IsConnected (G.carrier : Set GLN)) (hRM : 2 * S.L ≤ R * S.L ^ e)
+theorem isAxialGaugeOn_axialMinimiser (hRM : 2 * S.L ≤ R * S.L ^ e)
     (hWL : D.ContainsLayerBlocks W) (hW : D.ContainsΩOneBonds W)
     (H : MinimalOrbit hr D W hG a₀v a₁v B₃) (ha₁ : 0 ≤ a₁v) {V : Data G S}
     (hV : IsRegularData hr D W V a₁v) :
     D.IsAxialGaugeOn W 𝔱 hr V (axialMinimiser hr D W hG 𝔱 a₀v a₁v V) :=
-  (axialMinimiser_isMinimal_isAxialGaugeOn hGc hconn hRM hWL hW H ha₁ hV).2
+  (axialMinimiser_isMinimal_isAxialGaugeOn hRM hWL hW H ha₁ hV).2
 
 /-- **Uniqueness** (`thm:minimiser`(ii) with (i′) and `lem:axial-representative`): a minimal field
 in the axial gauge for regular data is the minimiser. -/
-theorem eq_axialMinimiser [NeZero N] (hGc : IsClosed G.mats)
-    (hconn : IsConnected (G.carrier : Set GLN)) (hRM : 2 * S.L ≤ R * S.L ^ e)
+theorem eq_axialMinimiser (hRM : 2 * S.L ≤ R * S.L ^ e)
     (hWL : D.ContainsLayerBlocks W) (hW : D.ContainsΩOneBonds W)
     (H : MinimalOrbit hr D W hG a₀v a₁v B₃) (ha₁ : 0 ≤ a₁v) {V : Data G S}
     (hV : IsRegularData hr D W V a₁v) {U : SupportField G W} (hU : IsMinimal hr D W hG a₀v V U)
     (hax : D.IsAxialGaugeOn W 𝔱 hr V U) : U = axialMinimiser hr D W hG 𝔱 a₀v a₁v V := by
-  obtain ⟨hmin, hax'⟩ := axialMinimiser_isMinimal_isAxialGaugeOn (𝔱 := 𝔱) hGc hconn hRM hWL hW H
+  obtain ⟨hmin, hax'⟩ := axialMinimiser_isMinimal_isAxialGaugeOn (𝔱 := 𝔱) hRM hWL hW H
     ha₁ hV
   obtain ⟨u, hu, hUu⟩ := DomainSeq.mem_orbit_detGauges_iff.1
     (H.isMinimal_orbit V a₁v ha₁ le_rfl hV _ U hmin hU)
@@ -301,13 +316,12 @@ theorem eq_axialMinimiser [NeZero N] (hGc : IsClosed G.mats)
 /-- **Uniqueness among the critical fields** (`thm:minimiser`(ii) with
 `lem:axial-representative`): a critical field of `𝔘_W(a^v_0) ∩ 𝔙_W(V)` (`def:minimal`(i)) in the
 axial gauge, for regular data, is the minimiser. -/
-theorem eq_axialMinimiser_of_isCritical [NeZero N] (hGc : IsClosed G.mats)
-    (hconn : IsConnected (G.carrier : Set GLN)) (hRM : 2 * S.L ≤ R * S.L ^ e)
+theorem eq_axialMinimiser_of_isCritical (hRM : 2 * S.L ≤ R * S.L ^ e)
     (hWL : D.ContainsLayerBlocks W) (hW : D.ContainsΩOneBonds W)
     (H : MinimalOrbit hr D W hG a₀v a₁v B₃) (ha₁ : 0 ≤ a₁v) {V : Data G S}
     (hV : IsRegularData hr D W V a₁v) {U : SupportField G W} (hU : IsCritical hr D W hG a₀v V U)
     (hax : D.IsAxialGaugeOn W 𝔱 hr V U) : U = axialMinimiser hr D W hG 𝔱 a₀v a₁v V := by
-  obtain ⟨hmin, hax'⟩ := axialMinimiser_isMinimal_isAxialGaugeOn (𝔱 := 𝔱) hGc hconn hRM hWL hW H
+  obtain ⟨hmin, hax'⟩ := axialMinimiser_isMinimal_isAxialGaugeOn (𝔱 := 𝔱) hRM hWL hW H
     ha₁ hV
   obtain ⟨U₀, -, hmin₀, horb⟩ := H.criticalOrbit V a₁v ha₁ le_rfl hV
   have hU₀ : U ∈ MulAction.orbit (D.detGauges G) U₀ := horb ▸ hU
@@ -318,16 +332,30 @@ theorem eq_axialMinimiser_of_isCritical [NeZero N] (hGc : IsClosed G.mats)
 
 /-- **The minimiser is in `𝔘_W(B₃ ε₁)`** (`thm:minimiser`(i)) for data regular with a constant
 `0 ≤ ε₁ ≤ a^v_1`. -/
-theorem axialMinimiser_mem_regularFields [NeZero N] (hGc : IsClosed G.mats)
-    (hconn : IsConnected (G.carrier : Set GLN)) (hRM : 2 * S.L ≤ R * S.L ^ e)
+theorem axialMinimiser_mem_regularFields (hRM : 2 * S.L ≤ R * S.L ^ e)
     (hWL : D.ContainsLayerBlocks W) (hW : D.ContainsΩOneBonds W)
     (H : MinimalOrbit hr D W hG a₀v a₁v B₃) {V : Data G S} {ε₁ : ℝ} (hε₁₀ : 0 ≤ ε₁)
     (hε₁ : ε₁ ≤ a₁v) (hV : IsRegularData hr D W V ε₁) :
     axialMinimiser hr D W hG 𝔱 a₀v a₁v V ∈ regularFields D W hG (B₃ * ε₁) := by
   obtain ⟨U, hUr, hU, hax⟩ :=
-    exists_isMinimal_isAxialGaugeOn (𝔱 := 𝔱) hGc hconn hRM hWL hW H hε₁₀ hε₁ hV
-  rw [← eq_axialMinimiser hGc hconn hRM hWL hW H (hε₁₀.trans hε₁) (hV.mono hε₁) hU hax]
+    exists_isMinimal_isAxialGaugeOn (𝔱 := 𝔱) hRM hWL hW H hε₁₀ hε₁ hV
+  rw [← eq_axialMinimiser hRM hWL hW H (hε₁₀.trans hε₁) (hV.mono hε₁) hU hax]
   exact hUr
+
+/-- **The minimiser of the trivial data is the trivial field** (Core, `thm:minimiser`(ii) with
+`lem:axial-representative`, at `V = 1`: the base point `U_0 = 1` of `eq:moved-minimiser` at the
+trivial base): `1` is minimal for the trivial data (`isMinimal_one`) and in the axial gauge of
+every rule which transports the trivial field trivially (`DomainSeq.isAxialGauge_one`, the mean
+rule by `TransportRule.mean_transportsOne`), so it is the minimiser (`eq_axialMinimiser`). -/
+theorem axialMinimiser_one [NeZero N]
+    (hRM : 2 * S.L ≤ R * S.L ^ e) (hWL : D.ContainsLayerBlocks W) (hW : D.ContainsΩOneBonds W)
+    (H : MinimalOrbit hr D W hG a₀v a₁v B₃) (ha₀ : 0 ≤ a₀v) (ha₁ : 0 ≤ a₁v)
+    (h𝔱 : 𝔱.TransportsOne) :
+    axialMinimiser hr D W hG 𝔱 a₀v a₁v 1 = 1 := by
+  refine (eq_axialMinimiser hRM hWL hW H ha₁
+    ((isRegularData_one hr D W).mono ha₁) (isMinimal_one hr D W hG ha₀) ?_).symm
+  rw [DomainSeq.IsAxialGaugeOn, Data.background_one, SupportField.extend_one_one]
+  exact D.isAxialGauge_one 𝔱 hr h𝔱
 
 end Minimiser
 
@@ -339,53 +367,7 @@ variable {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} {S : Scales} {e :
   {he : e ≤ S.mT} {R : ℕ} (hr : G.IsLogRadius r) (D : DomainSeq S e he R)
   (W : Finset (Site S.size)) (hG : G.LieInput)
 
-/-- **The graph of the variational problem on `W`**, on the space of all data: the pairs `(V, U)`
-with `U ∈ 𝔘_W(α) ∩ 𝔙_W(V) ∩ 𝒪_W` (Core, `def:minimal`, `def:support`), where `𝒪_W`
-(`CoreLean.WilsonLoop.avgDomainOn`) is the domain on which the averages read by the constraints
-are continuous.  Where `𝔘_W(α) ∩ 𝔙_W(V) ⊆ 𝒪_W` its fibre over `V` is the constraint set of the
-Core (`mk_mem_minimiserGraph_iff`). -/
-def minimiserGraph (α : ℝ) : SetRel (Data G S) (SupportField G W) :=
-  {p | p.2 ∈ constraintSet hr D W hG α p.1 ∩ avgDomainOn hr D W p.1}
-
-/-- **The graph of the variational problem is closed.**  The averages read by the constraints are
-continuous on `𝒪_W` (`CoreLean.WilsonLoop.continuousOn_fieldAverage_layerAvgDomain`), and the
-continuation of a field by the datum `V₀` is continuous in both. -/
-theorem isClosed_minimiserGraph (α : ℝ) : IsClosed (minimiserGraph hr D W hG α) := by
-  set E : Data G S × SupportField G W → GField G S.size := fun p ↦ p.2.extend p.1.background
-    with hE_def
-  have hE : Continuous E := SupportField.continuous_extend_prod.comp
-    ((Data.continuous_background.comp continuous_fst).prodMk continuous_snd)
-  set K := {p : Data G S × SupportField G W | E p ∈ layerAvgDomain hr D W}
-  have hK : IsClosed K := (isClosed_layerAvgDomain hr D W).preimage hE
-  have e : minimiserGraph hr D W hG α = (K ∩ {p | ∀ i (hi : i ≤ S.k),
-      ∀ b ∈ D.layerBonds i hi, (S.cells i hi).centre b.2 ∈ W →
-        (S.cells i hi).centre (b.2 + unit _ b.1) ∈ W →
-          fieldAverage S hr i hi (E p) b.1 b.2 = p.1 i b.1 b.2}) ∩
-      Prod.snd ⁻¹' regularFields D W hG α := by
-    ext p
-    simp only [minimiserGraph, constraintSet, fieldsWithData, avgDomainOn, K, hE_def,
-      Set.mem_ofPred_eq, Set.mem_inter_iff, Set.mem_preimage]
-    tauto
-  rw [e]
-  refine IsClosed.inter ?_ ((isClosed_regularFields D W hG α).preimage continuous_snd)
-  simp only [Set.ofPred_forall]
-  refine isClosed_inter_iInter_of_inter hK fun i ↦ isClosed_inter_iInter_of_inter hK fun hi ↦
-    isClosed_inter_iInter_of_inter hK fun b ↦ isClosed_inter_iInter_of_inter hK fun hb ↦
-    isClosed_inter_iInter_of_inter hK fun hb1 ↦ isClosed_inter_iInter_of_inter hK fun hb2 ↦ ?_
-  refine isClosed_inter_setOf_eq hK ?_ ?_
-  · exact (continuousOn_fieldAverage_layerAvgDomain hi hb hb1 hb2).comp
-      hE.continuousOn fun p hp ↦ hp
-  · exact ((continuous_apply b.2).comp ((continuous_apply b.1).comp
-      ((continuous_apply i).comp continuous_fst))).continuousOn
-
 variable {hr D W hG}
-
-/-- Where the constraint set lies in `𝒪_W`, the fibre of the graph is the constraint set
-`𝔘_W(α) ∩ 𝔙_W(V)` of the Core. -/
-theorem mk_mem_minimiserGraph_iff {α : ℝ} {V : Data G S}
-    (hO : constraintSet hr D W hG α V ⊆ avgDomainOn hr D W V) {U : SupportField G W} :
-    (V, U) ∈ minimiserGraph hr D W hG α ↔ U ∈ constraintSet hr D W hG α V :=
-  ⟨fun h ↦ h.1, fun h ↦ ⟨h, hO h⟩⟩
 
 /-- Where the constraint set lies in `𝒪_W`, the minimisers of the action on the fibre of the graph
 are the minimal fields of `def:minimal`(ii). -/
@@ -410,8 +392,7 @@ theorem measurableSet_isMinimal_isAxialGaugeOn (𝔱 : TransportRule G S) {α : 
     (SetRel.lowerSemicontinuous_fiberInf (isClosed_minimiserGraph hr D W hG α)
       hA.lowerSemicontinuous).measurable
   have hE : Continuous fun p : Data G S × SupportField G W ↦ p.2.extend p.1.background :=
-    SupportField.continuous_extend_prod.comp
-      ((Data.continuous_background.comp continuous_fst).prodMk continuous_snd)
+    (Data.continuous_background.comp continuous_fst).supportFieldExtend continuous_snd
   have e : {p : Data G S × SupportField G W |
       IsMinimal hr D W hG α p.1 p.2 ∧ D.IsAxialGaugeOn W 𝔱 hr p.1 p.2} =
       (minimiserGraph hr D W hG α ∩ {p | (p.2.action : EReal) ≤
@@ -441,29 +422,133 @@ variable {𝔱 : TransportRule G S} {a₀v a₁v B₃ : ℝ} [NeZero R]
 functions of it): under the hypotheses of `eq_axialMinimiser`, and if every constraint set
 `𝔘_W(a^v_0) ∩ 𝔙_W(V)` lies in the domain `𝒪_W` of the averages
 (`constraintSet_subset_avgDomainOn` for `0 ≤ a^v_0 ≤ c₂`). -/
-theorem measurable_axialMinimiser [NeZero N] (hGc : IsClosed G.mats)
-    (hconn : IsConnected (G.carrier : Set GLN)) (hRM : 2 * S.L ≤ R * S.L ^ e)
+theorem measurable_axialMinimiser (hRM : 2 * S.L ≤ R * S.L ^ e)
     (hWL : D.ContainsLayerBlocks W) (hW : D.ContainsΩOneBonds W)
     (H : MinimalOrbit hr D W hG a₀v a₁v B₃) (ha₁ : 0 ≤ a₁v)
     (hO : ∀ V, constraintSet hr D W hG a₀v V ⊆ avgDomainOn hr D W V) :
     Measurable (axialMinimiser hr D W hG 𝔱 a₀v a₁v) :=
   measurable_of_unique_mem_measurableSet (measurableSet_isMinimal_isAxialGaugeOn 𝔱 hO)
     (measurableSet_isRegularData hr D W (d := fun V ↦ V) (fun i ↦ measurable_pi_apply i) a₁v)
-    (fun _ hV ↦ axialMinimiser_isMinimal_isAxialGaugeOn hGc hconn hRM hWL hW H ha₁ hV)
-    (fun _ hV _ hU ↦ eq_axialMinimiser hGc hconn hRM hWL hW H ha₁ hV hU.1 hU.2)
+    (fun _ hV ↦ axialMinimiser_isMinimal_isAxialGaugeOn hRM hWL hW H ha₁ hV)
+    (fun _ hV _ hU ↦ eq_axialMinimiser hRM hWL hW H ha₁ hV hU.1 hU.2)
     (fun _ hV ↦ axialMinimiser_of_not_isRegularData hV)
 
 /-- **The minimiser is a Borel function of the data**, for `0 ≤ a^v_0 ≤ c₂`. -/
-theorem measurable_axialMinimiser_of_le [NeZero N] (hGc : IsClosed G.mats)
-    (hconn : IsConnected (G.carrier : Set GLN)) (hRM : 2 * S.L ≤ R * S.L ^ e)
+theorem measurable_axialMinimiser_of_le [NeZero N] (hRM : 2 * S.L ≤ R * S.L ^ e)
     (hWL : D.ContainsLayerBlocks W) (hW : D.ContainsΩOneBonds W)
     (H : MinimalOrbit hr D W hG a₀v a₁v B₃) (ha₁ : 0 ≤ a₁v) (ha₀ : 0 ≤ a₀v)
     (hc : a₀v ≤ regAvgSmallConst G r S.L) :
     Measurable (axialMinimiser hr D W hG 𝔱 a₀v a₁v) :=
-  measurable_axialMinimiser hGc hconn hRM hWL hW H ha₁
+  measurable_axialMinimiser hRM hWL hW H ha₁
     (constraintSet_subset_avgDomainOn hRM hWL ha₀ hc)
 
+omit [NeZero R] in
+variable (hr D W hG 𝔱 a₀v a₁v) in
+/-- **The axial minimiser as a measurable map of the data**: `axialMinimiser` if it is a measurable
+function of the data, and the trivial field otherwise (`measurableOrConst`).  It is measurable
+with no hypothesis (`measurable_measurableAxialMinimiser`), and it is the axial minimiser under the
+hypotheses of `measurable_axialMinimiser_of_le` (`measurableAxialMinimiser_eq_of_le`).
+
+The constructions of the Core (the step, `def:step-operation`, and the operation `𝐑`,
+`def:r-operation`) will take it as the background of their terms: the measurability of the
+background component of a term's state (`CoreLean.WilsonLoop.CoreTerm.measurable_state`, a field
+of a structure) then rests on no theorem, while the identification with the minimiser of the
+Core, which `MinimalOrbit` gives, is proved where the density predicate is.  The localised
+minimiser of the boundary fields of the state is formed with it in the same way
+(`DomainSeq.localisedMinimiser`), so that the boundary fields are measurable with no hypothesis
+(`Label.Formation.measurable_boundaryFields`). -/
+def measurableAxialMinimiser : Data G S → SupportField G W :=
+  measurableOrConst (axialMinimiser hr D W hG 𝔱 a₀v a₁v) 1
+
+omit [NeZero R] in
+/-- The measurable axial minimiser is measurable. -/
+@[fun_prop]
+theorem measurable_measurableAxialMinimiser :
+    Measurable (measurableAxialMinimiser hr D W hG 𝔱 a₀v a₁v) :=
+  measurable_measurableOrConst _ _
+
+/-- **The measurable axial minimiser is the axial minimiser** under the hypotheses of
+`measurable_axialMinimiser_of_le`. -/
+theorem measurableAxialMinimiser_eq_of_le [NeZero N] (hRM : 2 * S.L ≤ R * S.L ^ e)
+    (hWL : D.ContainsLayerBlocks W) (hW : D.ContainsΩOneBonds W)
+    (H : MinimalOrbit hr D W hG a₀v a₁v B₃) (ha₁ : 0 ≤ a₁v) (ha₀ : 0 ≤ a₀v)
+    (hc : a₀v ≤ regAvgSmallConst G r S.L) :
+    measurableAxialMinimiser hr D W hG 𝔱 a₀v a₁v = axialMinimiser hr D W hG 𝔱 a₀v a₁v :=
+  measurableOrConst_of_measurable
+    (measurable_axialMinimiser_of_le hRM hWL hW H ha₁ ha₀ hc) 1
+
 end Measurability
+
+/-! ### The hypotheses of `thm:minimiser` on a sequence and a support -/
+
+/-- `2L ≤ R L^e` for `R ≥ 2` and `e ≥ 1`: the condition `2L ≤ RM` of `thm:minimiser`
+(`DomainSeq.MinimiserHyp.two_mul_L_le`) for a block size `M = L^e ≥ L`. -/
+theorem Scales.two_mul_L_le (S : Scales) {R e : ℕ} (hR : 2 ≤ R) (he : 1 ≤ e) :
+    2 * S.L ≤ R * S.L ^ e :=
+  Nat.mul_le_mul hR (Nat.le_self_pow (by omega) _)
+
+section Hypotheses
+
+variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} {S : Scales} {e : ℕ}
+  {he : e ≤ S.mT} {R : ℕ} [NeZero R]
+
+variable (hr : G.IsLogRadius r) (D : DomainSeq S e he R) (W : Finset (Site S.size))
+  (hG : G.LieInput) (a₀v a₁v B₃ : ℝ) in
+/-- **The hypotheses of `thm:minimiser` on a sequence of domains and a support** `W`, at the numbers
+`a^v_0`, `a^v_1`, `B₃`, under which the minimiser in the axial gauge is unique
+(`MinimiserHyp.eq_axialMinimiser`), covariant (`MinimiserHyp.axialMinimiser_gauge`) and a Borel
+function of the data (`MinimiserHyp.measurableAxialMinimiser_eq`): the conclusion of
+`thm:minimiser` with (i′), `MinimalOrbit`; the conditions of a support which the uniqueness uses
+(`thm:support`; for a support of `def:support` they are `Support.containsLayerBlocks` and
+`Support.containsΩOneBonds`), with `2L ≤ RM`; and the conditions on the numbers,
+`a^v_1 ≥ 0` and `0 ≤ a^v_0 ≤ c₂`. -/
+structure DomainSeq.MinimiserHyp : Prop where
+  /-- `2L ≤ RM`, for the invariance of `𝔙_W(V)` under `𝒢_𝐁`. -/
+  two_mul_L_le : 2 * S.L ≤ R * S.L ^ e
+  /-- `W` contains the blocks of the bonds of the layers which it reads. -/
+  containsLayerBlocks : D.ContainsLayerBlocks W
+  /-- Every bond with an end in `Ω₁` is a bond of `W`. -/
+  containsΩOneBonds : D.ContainsΩOneBonds W
+  /-- `thm:minimiser` with (i′): the minimal fields form one orbit of `𝒢_𝐁`. -/
+  minimalOrbit : MinimalOrbit hr D W hG a₀v a₁v B₃
+  a₁v_nonneg : 0 ≤ a₁v
+  a₀v_nonneg : 0 ≤ a₀v
+  /-- `a^v_0 ≤ c₂`, so that the constraint sets lie in the domain of the averages
+  (`constraintSet_subset_avgDomainOn`). -/
+  a₀v_le : a₀v ≤ regAvgSmallConst G r S.L
+
+namespace DomainSeq.MinimiserHyp
+
+variable {hr : G.IsLogRadius r} {D : DomainSeq S e he R} {W : Finset (Site S.size)}
+  {hG : G.LieInput} {a₀v a₁v B₃ : ℝ}
+
+/-- **Uniqueness** (`eq_axialMinimiser`): a minimal field in the axial gauge for regular data is the
+minimiser. -/
+theorem eq_axialMinimiser (H : D.MinimiserHyp hr W hG a₀v a₁v B₃)
+    (𝔱 : TransportRule G S) {V : Data G S}
+    (hV : IsRegularData hr D W V a₁v) {U : SupportField G W} (hU : IsMinimal hr D W hG a₀v V U)
+    (hax : D.IsAxialGaugeOn W 𝔱 hr V U) : U = axialMinimiser hr D W hG 𝔱 a₀v a₁v V :=
+  WilsonLoop.eq_axialMinimiser H.two_mul_L_le H.containsLayerBlocks
+    H.containsΩOneBonds H.minimalOrbit H.a₁v_nonneg hV hU hax
+
+/-- **The minimiser is a Borel function of the data** (`measurable_axialMinimiser_of_le`). -/
+theorem measurable_axialMinimiser (H : D.MinimiserHyp hr W hG a₀v a₁v B₃)
+    (𝔱 : TransportRule G S) :
+    Measurable (axialMinimiser hr D W hG 𝔱 a₀v a₁v) :=
+  measurable_axialMinimiser_of_le H.two_mul_L_le H.containsLayerBlocks
+    H.containsΩOneBonds H.minimalOrbit H.a₁v_nonneg H.a₀v_nonneg H.a₀v_le
+
+/-- **The measurable axial minimiser is the axial minimiser**
+(`measurableAxialMinimiser_eq_of_le`). -/
+theorem measurableAxialMinimiser_eq (H : D.MinimiserHyp hr W hG a₀v a₁v B₃)
+    (𝔱 : TransportRule G S) :
+    measurableAxialMinimiser hr D W hG 𝔱 a₀v a₁v = axialMinimiser hr D W hG 𝔱 a₀v a₁v :=
+  measurableAxialMinimiser_eq_of_le H.two_mul_L_le H.containsLayerBlocks
+    H.containsΩOneBonds H.minimalOrbit H.a₁v_nonneg H.a₀v_nonneg H.a₀v_le
+
+end DomainSeq.MinimiserHyp
+
+end Hypotheses
 
 end WilsonLoop
 

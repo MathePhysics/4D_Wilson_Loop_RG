@@ -387,6 +387,23 @@ theorem stepAverage_apply_congr {W : Finset (Site S.size)} {j : ℕ} (hj : j ≤
   simp only [GField.toConfig_apply, GField.cast_apply, hc]
   exact hV (σ, _) (mem_bondsIn.2 ⟨CubeGrid.mem_pointsIn.2 h1, CubeGrid.mem_pointsIn.2 h2⟩)
 
+variable {S} in
+/-- **The average `M` off the bonds which meet a union of cells reads the field off the bonds
+which meet it only** (Core, `lem:average`(ii)): for a union `X` of cells of `T^{(i+1)}`, the
+averages at a bond of `T^{(i+1)}` with no end in `X` of two fields of `T^{(i)}` which agree at the
+bonds with no end in `X` are equal (`stepAverage_apply_congr` on the union `Xᶜ` of cells). -/
+theorem stepAverage_apply_congr_of_notMem_bondsMeeting {X : Finset (Site S.size)} {i : ℕ}
+    (hi : i + 1 ≤ S.k) (hX : (S.cells (i + 1) hi).IsUnion X) {V V' : GField G (S.cellNum i)}
+    (h : ∀ b ∉ S.bondsMeeting i (by omega) X, V b.1 b.2 = V' b.1 b.2) {μ : Fin 4}
+    {y : Site (S.cellNum (i + 1))} (hy : (μ, y) ∉ S.bondsMeeting (i + 1) hi X) :
+    stepAverage S hr i hi V μ y = stepAverage S hr i hi V' μ y := by
+  rw [Scales.mem_bondsMeeting, not_or] at hy
+  refine stepAverage_apply_congr hr hi hX.compl le_rfl (Finset.mem_compl.2 hy.1)
+    (Finset.mem_compl.2 hy.2) fun b hb ↦ ?_
+  rw [mem_bondsIn, CubeGrid.mem_pointsIn, CubeGrid.mem_pointsIn, Finset.mem_compl,
+    Finset.mem_compl] at hb
+  exact congrArg Subtype.val (h b (Scales.mem_bondsMeeting.not.2 (not_or.2 hb)))
+
 /-! ### The constraints of the layers -/
 
 section Layers

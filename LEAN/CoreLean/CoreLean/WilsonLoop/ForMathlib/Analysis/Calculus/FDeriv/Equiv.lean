@@ -15,7 +15,13 @@ Mathlib has the composition on one side for the iterated derivatives
 `ContinuousLinearMap.iteratedFDerivWithin_comp_right`), stated in terms of `iteratedFDeriv`; the
 statements here are about `fderiv` and its iterate `fderiv (fderiv f)` directly.  A Mathlib
 candidate, for `Mathlib/Analysis/Calculus/FDeriv/Equiv.lean`.
+
+The derivative of a covariant map is covariant: if `f ∘ e = e' ∘ f` near a point `x` fixed by
+`e`, then `Df(x) ∘ e = e' ∘ Df(x)` (`fderiv_apply_of_comp_eventuallyEq`), as for the derivatives at
+`0` of the maps of the fields which commute with the constant gauge transformations.
 -/
+
+open scoped Topology
 
 namespace ContinuousLinearEquiv
 
@@ -44,5 +50,15 @@ theorem fderiv_fderiv_comp_comp_symm_apply (e : E ≃L[𝕜] E') (e' : F ≃L[�
       e' (fderiv 𝕜 (fderiv 𝕜 f) (e.symm x) (e.symm X) (e.symm Y)) := by
   rw [fderiv_comp_comp_symm, fderiv_comp_comp_symm]
   rfl
+
+/-- **The derivative of a covariant map is covariant**: if `f ∘ e = e' ∘ f` near a point `x` with
+`e x = x`, then `Df(x)(e X) = e' (Df(x) X)`.  No differentiability of `f` is needed (both sides
+are `0` otherwise). -/
+theorem fderiv_apply_of_comp_eventuallyEq (e : E ≃L[𝕜] E) (e' : F ≃L[𝕜] F) {f : E → F} {x : E}
+    (hx : e x = x) (hf : f ∘ e =ᶠ[𝓝 x] e' ∘ f) (X : E) :
+    fderiv 𝕜 f x (e X) = e' (fderiv 𝕜 f x X) := by
+  have h := hf.fderiv_eq (𝕜 := 𝕜)
+  rw [e.comp_right_fderiv, e'.comp_fderiv, hx] at h
+  exact congrArg (· X) h
 
 end ContinuousLinearEquiv

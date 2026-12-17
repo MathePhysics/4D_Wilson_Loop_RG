@@ -50,6 +50,9 @@ this is the change of variables `x = C x' + h y` of the proof of [WL] `lem:zero-
   normalisation.
 * `LinearMap.ae_fiberMeasure`: the fibre measure lives on `T⁻¹(y)`; hence
   `LinearMap.fiberIntegral_congr`.
+* `LinearMap.fiberMeasure_comp_equiv`, `LinearMap.fiberIntegral_comp_equiv`: the fibre measures
+  are carried, and the fibre integral is invariant, under measure-preserving linear isomorphisms
+  of `E` and `F` which intertwine the maps.
 * Linearity, monotonicity and positivity: `LinearMap.fiberIntegral_add`,
   `LinearMap.fiberIntegral_smul`, `LinearMap.fiberIntegral_neg`, `LinearMap.fiberIntegral_mono`,
   `LinearMap.fiberIntegral_nonneg`.
@@ -415,5 +418,74 @@ theorem integral_fiberIntegral (hT : Surjective T) {f : E → G} (hf : Integrabl
       funext (fiberIntegral_eq_fiberChart μ ν s hs (addHaar : Measure (ker T)) f),
     hE, integral_smul, integral_prod_symm _ ((Φ.integrable_comp_iff (addHaar.prod ν) μ).2 hf)]
   rfl
+
+/-! ### Invariance under linear isomorphisms -/
+
+section Equiv
+
+variable {E₂ F₂ : Type*}
+  [NormedAddCommGroup E₂] [NormedSpace ℝ E₂] [MeasurableSpace E₂] [BorelSpace E₂]
+  [FiniteDimensional ℝ E₂]
+  [NormedAddCommGroup F₂] [NormedSpace ℝ F₂] [MeasurableSpace F₂] [BorelSpace F₂]
+  [FiniteDimensional ℝ F₂]
+  {T₂ : E₂ →ₗ[ℝ] F₂} (μ₂ : Measure E₂) (ν₂ : Measure F₂) [μ₂.IsAddHaarMeasure]
+  [ν₂.IsAddHaarMeasure]
+
+/-- **The fibre measure is carried by measure-preserving isomorphisms which intertwine the maps**:
+if `e : E ≃ E₂` and `f : F ≃ F₂` are linear, preserve the Haar measures, and `T₂ ∘ e = f ∘ T`,
+then the fibre measure of `T₂` over `f y` is the image under `e` of the fibre measure of `T` over
+`y`.  In a chart `Φ` adapted to `T`, the chart `(x', y₂) ↦ e (Φ (x', f⁻¹ y₂))` is adapted to `T₂`
+and has the same Haar factor. -/
+theorem fiberMeasure_comp_equiv (e : E ≃L[ℝ] E₂) (he : MeasurePreserving e μ μ₂)
+    (f : F ≃L[ℝ] F₂) (hf : MeasurePreserving f ν ν₂) (hT : ∀ x, T₂ (e x) = f (T x)) (y : F) :
+    T₂.fiberMeasure (f y) μ₂ ν₂ = (T.fiberMeasure y μ ν).map e := by
+  by_cases hTs : Surjective T
+  · obtain ⟨s, hs⟩ := exists_rightInverse_iff_surjective.2 hTs
+    set Φ := chart s hs
+    set P : (ker T × F₂) ≃ₜ+ (ker T × F) :=
+      (ContinuousAddEquiv.refl (ker T)).prodCongr f.symm.toContinuousAddEquiv
+    set Ψ : (ker T × F₂) ≃ₜ+ E₂ := (P.trans Φ).trans e.toContinuousAddEquiv
+    have hΨ : ∀ p, T₂ (Ψ p) = p.2 := fun p ↦ by
+      change T₂ (e (T.fiberChart s hs (p.1, f.symm p.2))) = p.2
+      rw [hT, T.apply_fiberChart s hs, f.apply_symm_apply]
+    have hP : P.addHaarScalarFactor ((addHaar : Measure (ker T)).prod ν₂) (addHaar.prod ν) = 1 := by
+      rw [ContinuousAddEquiv.addHaarScalarFactor_prodCongr,
+        ContinuousAddEquiv.addHaarScalarFactor_refl, one_mul,
+        show f.symm.toContinuousAddEquiv = f.toContinuousAddEquiv.symm from rfl,
+        ContinuousAddEquiv.addHaarScalarFactor_symm, hf.addHaarScalarFactor_eq_one, inv_one]
+    have he' : e.toContinuousAddEquiv.addHaarScalarFactor μ μ₂ = 1 :=
+      MeasurePreserving.addHaarScalarFactor_eq_one he
+    have hc : Ψ.addHaarScalarFactor ((addHaar : Measure (ker T)).prod ν₂) μ₂ =
+        Φ.addHaarScalarFactor (addHaar.prod ν) μ := by
+      rw [ContinuousAddEquiv.addHaarScalarFactor_trans μ μ₂,
+        ContinuousAddEquiv.addHaarScalarFactor_trans (addHaar.prod ν) μ, hP,
+        he', one_mul, mul_one]
+    have hΦy : Measurable fun x : ker T ↦ Φ (x, y) :=
+      (Φ.continuous.comp (Continuous.prodMk_left y)).measurable
+    rw [fiberMeasure_eq μ₂ ν₂ addHaar Ψ hΨ, fiberMeasure_eq μ ν addHaar Φ
+      (T.apply_fiberChart s hs), hc, Measure.map_smul _ e.continuous.aemeasurable,
+      Measure.map_map e.continuous.measurable hΦy]
+    congr 2
+    funext x
+    change e (Φ (x, f.symm (f y))) = e (Φ (x, y))
+    rw [f.symm_apply_apply]
+  · have hT₂ : ¬Surjective T₂ := fun h ↦ hTs fun y ↦ by
+      obtain ⟨x, hx⟩ := h (f y)
+      exact ⟨e.symm x, f.injective (by rw [← hT, e.apply_symm_apply, hx])⟩
+    rw [fiberMeasure_of_not_surjective μ₂ ν₂ hT₂, fiberMeasure_of_not_surjective μ ν hTs,
+      Measure.map_zero]
+
+/-- **The fibre integral is invariant under measure-preserving isomorphisms which intertwine the
+maps**: if `e : E ≃ E₂` and `f : F ≃ F₂` are linear, preserve the Haar measures, and
+`T₂ ∘ e = f ∘ T`, then `∫ δ(T₂ x − f y) g(x) dx = ∫ δ(T x − y) g(e x) dx`
+(`fiberMeasure_comp_equiv`). -/
+theorem fiberIntegral_comp_equiv (e : E ≃L[ℝ] E₂) (he : MeasurePreserving e μ μ₂)
+    (f : F ≃L[ℝ] F₂) (hf : MeasurePreserving f ν ν₂) (hT : ∀ x, T₂ (e x) = f (T x))
+    (g : E₂ → G) (y : F) :
+    T₂.fiberIntegral g (f y) μ₂ ν₂ = T.fiberIntegral (g ∘ e) y μ ν := by
+  rw [fiberIntegral_def, fiberMeasure_comp_equiv μ ν μ₂ ν₂ e he f hf hT]
+  exact integral_map_equiv e.toHomeomorph.toMeasurableEquiv g
+
+end Equiv
 
 end LinearMap

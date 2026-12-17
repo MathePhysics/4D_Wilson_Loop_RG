@@ -20,6 +20,8 @@ geometry is read on its lift `CoreLean.WilsonLoop.Loop.liftSite` to `ℤ⁴`
 * `CoreLean.WilsonLoop.Loop.dvd_perimeter_of_no_corner`,
   `CoreLean.WilsonLoop.Loop.perimeter_eq_of_no_corner`: a loop without corners is a straight
   line around the torus, and its perimeter is `n` ([WL] `prop:loops-on-torus`(ii)).
+* `CoreLean.WilsonLoop.Loop.cast_mem_sites_of_no_corner`: such a loop visits every site of its
+  line.
 * `CoreLean.WilsonLoop.Loop.le_shortestSegment_of_dvd`: `s(C) ≥ a` for a loop whose corners lie
   in `x_* + a ℤ⁴`, `a` dividing `n`.
 * `CoreLean.WilsonLoop.Loop.IsSegment.point_eq`: the points of a segment, parametrised by arc
@@ -87,6 +89,12 @@ theorem liftSite_cast [NeZero n] (i : ℕ) (μ : Fin 4) :
     rw [C.liftSite_succ, Pi.add_apply, Int.cast_add, ih, C.orientAt_eq_getElem,
       ← Bond.plus_apply, C.plus_getElem _ hlt,
       C.getElem_congr (Nat.mod_lt _ C.perimeter_pos) hidx]
+
+/-- A lifted site translated by a period of the torus lies over a site of the loop. -/
+theorem cast_liftSite_add_mem_sites [NeZero n] (m : ℕ) (k : Fin 4 → ℤ) :
+    (fun μ ↦ ((C.liftSite m μ + n * k μ : ℤ) : ZMod n)) ∈ C.sites := by
+  refine List.mem_map.2 ⟨_, List.getElem_mem (Nat.mod_lt m C.perimeter_pos), funext fun μ ↦ ?_⟩
+  simp [C.liftSite_cast]
 
 /-- Two lifted sites which differ by a period of the torus have the same index modulo the
 perimeter: the loop visits no site twice. -/
@@ -174,40 +182,6 @@ theorem orientAt_add_mul_perimeter (i c : ℕ) :
     C.orientAt (i + c * C.perimeter) = C.orientAt i := by
   simp [orientAt]
 
-/-- A loop without corners is a closed line around the torus: its perimeter is a multiple of the
-number `n` of sites per side. -/
-theorem dvd_perimeter_of_no_corner [NeZero n] (hno : ¬ ∃ i, C.IsCornerAt i) :
-    n ∣ C.perimeter := by
-  have hor : ∀ m, C.orientAt m = C.orientAt 0 := by
-    intro m
-    induction m with
-    | zero => rfl
-    | succ m ih =>
-      by_contra hne
-      exact hno ⟨m + 1, Nat.succ_le_succ (Nat.zero_le m), by
-        simpa [ih] using fun e : C.orientAt 0 = C.orientAt (m + 1) ↦ hne e.symm⟩
-  have hl : ∀ m : ℕ, C.liftSite m = C.liftSite 0 + (m : ℤ) • orientVec (C.orientAt 0) := by
-    intro m
-    induction m with
-    | zero => simp
-    | succ m ih =>
-      rw [C.liftSite_succ, ih, hor m, Nat.cast_succ, add_smul, one_smul, add_assoc]
-  have hP := congrFun (hl C.perimeter) (C.orientAt 0).1
-  simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul] at hP
-  -- the sites `x̃_P` and `x̃_0` lie over the same site of the torus
-  have hcast : ((C.liftSite C.perimeter (C.orientAt 0).1 : ℤ) : ZMod n) =
-      ((C.liftSite 0 (C.orientAt 0).1 : ℤ) : ZMod n) := by
-    rw [C.liftSite_cast, C.liftSite_cast]
-    have e : C.perimeter % C.bonds.length = 0 % C.bonds.length := by
-      simp [perimeter]
-    rw [C.getElem_congr (Nat.mod_lt _ C.perimeter_pos) e]
-  rw [hP, Int.cast_add, add_eq_left, ZMod.intCast_zmod_eq_zero_iff_dvd] at hcast
-  rcases orientVec_apply_self (C.orientAt 0) with hσ | hσ
-  · rw [hσ, mul_one] at hcast
-    exact Int.natCast_dvd_natCast.1 hcast
-  · rw [hσ, mul_neg, mul_one, dvd_neg] at hcast
-    exact Int.natCast_dvd_natCast.1 hcast
-
 /-- The bonds of a loop without corners have one orientation. -/
 theorem orientAt_of_no_corner (hno : ¬ ∃ i, C.IsCornerAt i) (m : ℕ) :
     C.orientAt m = C.orientAt 0 := by
@@ -226,6 +200,21 @@ theorem liftSite_of_no_corner (hno : ¬ ∃ i, C.IsCornerAt i) (m : ℕ) :
   | succ m ih =>
     rw [C.liftSite_succ, ih, C.orientAt_of_no_corner hno m, Nat.cast_succ, add_smul, one_smul,
       add_assoc]
+
+/-- A loop without corners is a closed line around the torus: its perimeter is a multiple of the
+number `n` of sites per side. -/
+theorem dvd_perimeter_of_no_corner [NeZero n] (hno : ¬ ∃ i, C.IsCornerAt i) :
+    n ∣ C.perimeter := by
+  have hP := congrFun (C.liftSite_of_no_corner hno C.perimeter) (C.orientAt 0).1
+  simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul] at hP
+  -- the sites `x̃_P` and `x̃_0` lie over the same site of the torus
+  have h := C.dvd_liftSite_perimeter_sub (C.orientAt 0).1
+  rw [hP, add_sub_cancel_left] at h
+  rcases orientVec_apply_self (C.orientAt 0) with hσ | hσ
+  · rw [hσ, mul_one] at h
+    exact Int.natCast_dvd_natCast.1 h
+  · rw [hσ, mul_neg, mul_one, dvd_neg] at h
+    exact Int.natCast_dvd_natCast.1 h
 
 /-- **[WL] `prop:loops-on-torus`(ii)**, the first case: a loop without corners is a closed line
 along a coordinate axis, and `P(C) = N`. -/
@@ -246,6 +235,31 @@ theorem perimeter_eq_of_no_corner [NeZero n] (hno : ¬ ∃ i, C.IsCornerAt i) :
       ring
   rw [Nat.mod_eq_of_lt hlt', Nat.zero_mod] at h
   exact hn.ne' h
+
+/-- For a loop without corners, every point of `ℤ⁴` on a line of its unfolding lies over a site
+of the loop: the loop is a closed line around the torus, which visits every site of its line
+([WL] `prop:loops-on-torus`(ii)). -/
+theorem cast_mem_sites_of_no_corner [NeZero n] (hno : ¬ ∃ i, C.IsCornerAt i) {y k : Fin 4 → ℤ}
+    (hy : ∀ μ, μ ≠ (C.orientAt 0).1 → y μ = C.liftSite 0 μ + n * k μ) :
+    (fun μ ↦ (y μ : ZMod n)) ∈ C.sites := by
+  set o := C.orientAt 0 with ho
+  set d := orientVec o o.1 * (y o.1 - C.liftSite 0 o.1) with hd
+  have hn : (n : ℤ) ≠ 0 := by exact_mod_cast NeZero.ne n
+  have hm : ((d % n).toNat : ℤ) = d - n * (d / n) := by
+    rw [Int.toNat_of_nonneg (Int.emod_nonneg d hn), Int.emod_def]
+  convert C.cast_liftSite_add_mem_sites (d % n).toNat k using 1
+  funext μ
+  rw [C.liftSite_of_no_corner hno, Pi.add_apply, Pi.smul_apply, smul_eq_mul, hm]
+  by_cases hμ : μ = o.1
+  · subst hμ
+    have hσ : ((orientVec o o.1 : ℤ) : ZMod n) * orientVec o o.1 = 1 := by
+      rcases orientVec_apply_self o with h | h <;> simp [h]
+    push_cast
+    rw [hd]
+    push_cast
+    linear_combination (-((y o.1 : ZMod n) - C.liftSite 0 o.1)) * hσ +
+      (((d / n : ℤ) : ZMod n) * orientVec o o.1 - k o.1) * ZMod.natCast_self n
+  · rw [hy μ hμ, orientVec_apply_ne o hμ, mul_zero, add_zero]
 
 /-- **[WL] `lem:separation`(i)**, `s(C) ≥ a`, on the torus with `n` sites per side: if all
 corners of a loop lie in `x_* + a ℤ⁴` and `a` divides `n`, then its shortest segment has at

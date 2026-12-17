@@ -345,6 +345,13 @@ structure TransportRule (G : GaugeGroup N) (S : Scales) where
 
 namespace TransportRule
 
+/-- **A rule transports the trivial field trivially**: `1_𝔱(y, x) = 1` at every order `n < k` and
+every point.  The Core's two rules do (`TransportRule.ax_transportsOne`,
+`TransportRule.mean_transportsOne`); the transports of the trivial field of any rule are central,
+by `transport_gauge`, but need not be trivial. -/
+def TransportsOne {G : GaugeGroup N} {S : Scales} (𝔱 : TransportRule G S) : Prop :=
+  ∀ n (hn : n + 1 ≤ S.k) z, 𝔱.transport n hn 1 z = 1
+
 variable {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} {S : Scales}
   (𝔱 : TransportRule G S) (hr : G.IsLogRadius r)
 
@@ -470,6 +477,17 @@ def IsAxialGauge (F : GField G S.size) : Prop :=
 theorem isAxialGauge_iff {F : GField G S.size} :
     D.IsAxialGauge 𝔱 hr F ↔ ∀ x : Site S.size, ∀ n < D.toDomSeq.sc x, 𝔱.chainStep hr F n x = 1 :=
   .rfl
+
+/-- **The trivial field is in the axial gauge** of every rule which transports the trivial field
+trivially (`TransportRule.TransportsOne`), such as the mean and the axial rules: its averages are
+trivial (`fieldAverage_one`). -/
+theorem isAxialGauge_one (h𝔱 : 𝔱.TransportsOne) :
+    D.IsAxialGauge 𝔱 hr 1 := fun x n _ ↦ by
+  unfold TransportRule.chainStep
+  split_ifs with h
+  · rw [fieldAverage_one]
+    exact h𝔱 n h _
+  · rfl
 
 /-- The fields with given steps form a Borel set. -/
 theorem measurableSet_hasChainSteps (a : ℕ → Site S.size → G.carrier) :

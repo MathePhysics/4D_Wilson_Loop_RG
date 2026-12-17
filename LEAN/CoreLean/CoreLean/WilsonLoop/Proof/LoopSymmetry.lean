@@ -12,8 +12,8 @@ expectations of the observables of an ensemble and of its image agree at every c
 
 ## Main definitions
 
-* `CoreLean.WilsonLoop.LatticeSymm.scale`: a symmetry of the lattice with `n` sites per side as
-  a symmetry of the lattice with `r * n` sites per side.
+* `CoreLean.WilsonLoop.LatticeSymm.scale` (`Proof/LatticeSymmetry.lean`): a symmetry of the
+  lattice with `n` sites per side as a symmetry of the lattice with `r * n` sites per side.
 * `CoreLean.WilsonLoop.Loop.map`, `CoreLean.WilsonLoop.Ensemble.map`: the images `hC` and `h𝒞`.
 
 ## Main results
@@ -35,33 +35,6 @@ variable {N n : ℕ} [NeZero n]
 namespace LatticeSymm
 
 variable (h : LatticeSymm n) (r : ℕ)
-
-/-- A symmetry of the lattice with `n` sites per side as a symmetry of the lattice with `r * n`
-sites per side, in which the first lattice is included by `scaleSite r`. -/
-def scale : LatticeSymm (r * n) := ⟨h.perm, h.sign, scaleSite r h.shift⟩
-
-omit [NeZero n] in
-/-- `h(x + k e_μ) = h(x) + k ε_μ e_{σ μ}`. -/
-theorem site_add_zsmul_unit (x : Site n) (k : ℤ) (μ : Fin 4) :
-    h.site (x + k • unit n μ) = h.site x + k • h.eps μ • unit n (h.perm μ) := by
-  funext ν
-  obtain ⟨ρ, rfl⟩ := h.perm.surjective ν
-  by_cases hρ : ρ = μ
-  · subst hρ; simp [unit]; ring
-  · have : h.perm ρ ≠ h.perm μ := fun e ↦ hρ (h.perm.injective e)
-    simp [unit, Pi.single_eq_of_ne hρ, Pi.single_eq_of_ne this]
-
-/-- The inclusion of the coarse lattice in the fine one commutes with the symmetry. -/
-theorem scale_site_scaleSite (x : Site n) :
-    (h.scale r).site (scaleSite r x) = scaleSite r (h.site x) := by
-  have hsite : h.site x = (fun ν ↦ h.eps (h.perm.symm ν) * x (h.perm.symm ν)) + h.shift := rfl
-  rw [hsite, scaleSite_add]
-  funext ν
-  simp only [site, scale, Pi.add_apply, add_left_inj, eps]
-  by_cases hs : h.sign (h.perm.symm ν)
-  · simp [hs, scaleSite]
-  · have := congrFun (scaleSite_neg r fun ν ↦ x (h.perm.symm ν)) ν
-    simpa [scaleSite, hs] using this.symm
 
 /-- Reading a bond on a finer lattice commutes with the symmetry. -/
 theorem map_bond_refineBond (b : Bond n) :

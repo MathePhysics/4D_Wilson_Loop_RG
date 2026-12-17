@@ -65,13 +65,13 @@ the scale factor `L` and the rule `p.𝔱 = 𝔱 p.S`, in the setting of a step 
 `M = L^e ≥ max {M₁, M_c}`, the trivial data, and the numbers of `exists_isMinimalOrbit` with
 `a^v_1` reduced to `α/(2B₃)`.  The setting of a step does not involve the rule, which the Core
 fixes to the mean rule (`TransportRule.mean`) in the step. -/
-theorem exists_isStepSetting (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ))
+theorem exists_isStepSetting [ConnectedSpace G.carrier]
     {L : ℕ} (hL : 3 ≤ L) (hodd : Odd L) (𝔱 : ∀ S : Scales, TransportRule G S) (Mc : ℕ) {α : ℝ}
     (hα : 0 < α) :
     ∃ p : StepPoint G, p.S.L = L ∧ p.𝔱 = 𝔱 p.S ∧ p.IsStepSetting hr hG Mc ∧ 1 ≤ p.B₃ ∧
       2 * p.B₃ * p.a₁v ≤ α ∧ p.ε₁ = 0 := by
   obtain ⟨K, -, -, -, hK⟩ :=
-    exists_isMinimalOrbit hr hG hconn hL 0 0 (fun _ _ ↦ 1) fun _ _ ↦ one_pos
+    exists_isMinimalOrbit hr hG hL 0 0 (fun _ _ ↦ 1) fun _ _ ↦ one_pos
   set e := K.eM₁ + Mc
   let S : Scales :=
     { L := L, odd_L := hodd, three_le_L := hL, k := 1, mT := e + 3, one_le_mT := by omega }
@@ -89,7 +89,7 @@ theorem exists_isStepSetting (hconn : IsConnected (G.carrier : Set (Matrix (Fin 
       _ = L ^ (K.eM₁ + 3) := (pow_add _ _ _).symm
       _ ≤ L ^ (e + 3) := Nat.pow_le_pow_right hL0 (by omega)
   have hmo := hK D hfit (by change K.eM₁ ≤ e + 3 + 1; omega) (DomainSeq.Support.univ D _ _ _)
-  have hB₀ : 0 < K.B₃ := zero_lt_one.trans_le K.one_le_B₃
+  have hB₀ : 0 < K.B₃ := K.B₃_pos
   set a₁ := min K.a₁v (α / (2 * K.B₃))
   have ha₁ : 0 < a₁ := lt_min K.a₁v_pos (by positivity)
   let p : StepPoint G :=
@@ -118,19 +118,19 @@ for a connected `G`, an odd `L ≥ 3` and a transport rule `𝔱 S` for each sca
 `𝔱 S = TransportRule.mean S hr hG` of the step, are not vacuous.  It rests on
 `exists_isMinimalOrbit` (`thm:minimiser`), whose minimal orbit the setting of a step asks. -/
 theorem smallSteps_inf_rule_neBot
-    (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) {L : ℕ} (hL : 3 ≤ L)
+    [ConnectedSpace G.carrier] {L : ℕ} (hL : 3 ≤ L)
     (hodd : Odd L) (𝔱 : ∀ S : Scales, TransportRule G S) :
     (smallSteps hr hG L ⊓ 𝓟 {p | p.𝔱 = 𝔱 p.S}).NeBot :=
   ((hasBasis_smallSteps hr hG L).inf_principal _).neBot_iff.2 fun hα ↦
-    let ⟨p, hS, h𝔱, hset, hB, hα', _⟩ := exists_isStepSetting hr hG hconn hL hodd 𝔱 L hα
+    let ⟨p, hS, h𝔱, hset, hB, hα', _⟩ := exists_isStepSetting hr hG hL hodd 𝔱 L hα
     ⟨p, ⟨hS, L, hset, hS.le, hB, hα'⟩, h𝔱⟩
 
 /-- **The steps with small data exist** (Core, `def:step-setting`): for a connected `G` and an
 odd `L ≥ 3` the filter `StepPoint.smallSteps hr hG L` is nontrivial
 (`smallSteps_inf_rule_neBot`). -/
-theorem smallSteps_neBot (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ))
+theorem smallSteps_neBot [ConnectedSpace G.carrier]
     {L : ℕ} (hL : 3 ≤ L) (hodd : Odd L) : (smallSteps hr hG L).NeBot :=
-  haveI := smallSteps_inf_rule_neBot (hr := hr) (hG := hG) hconn hL hodd (TransportRule.ax G)
+  haveI := smallSteps_inf_rule_neBot (hr := hr) (hG := hG) hL hodd (TransportRule.ax G)
   NeBot.mono this inf_le_left
 
 /-- **The steps with small regular data and a given transport rule exist**: for a connected `G`,
@@ -138,18 +138,18 @@ an odd `L ≥ 3` and a transport rule `𝔱 S` for each scales `S`, the points o
 `StepPoint.smallRegularSteps hr hG L` whose rule is `𝔱` form a nontrivial filter
 (`smallSteps_inf_rule_neBot`, `smallSteps_le_smallRegularSteps`). -/
 theorem smallRegularSteps_inf_rule_neBot
-    (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) {L : ℕ} (hL : 3 ≤ L)
+    [ConnectedSpace G.carrier] {L : ℕ} (hL : 3 ≤ L)
     (hodd : Odd L) (𝔱 : ∀ S : Scales, TransportRule G S) :
     (smallRegularSteps hr hG L ⊓ 𝓟 {p | p.𝔱 = 𝔱 p.S}).NeBot :=
-  haveI := smallSteps_inf_rule_neBot (hr := hr) (hG := hG) hconn hL hodd 𝔱
+  haveI := smallSteps_inf_rule_neBot (hr := hr) (hG := hG) hL hodd 𝔱
   NeBot.mono this (inf_le_inf_right _ smallSteps_le_smallRegularSteps)
 
 /-- **The steps with small regular data exist**: for a connected `G` and an odd `L ≥ 3` the
 filter `StepPoint.smallRegularSteps hr hG L` is nontrivial. -/
 theorem smallRegularSteps_neBot
-    (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) {L : ℕ} (hL : 3 ≤ L)
+    [ConnectedSpace G.carrier] {L : ℕ} (hL : 3 ≤ L)
     (hodd : Odd L) : (smallRegularSteps hr hG L).NeBot :=
-  haveI := smallSteps_neBot (hr := hr) (hG := hG) hconn hL hodd
+  haveI := smallSteps_neBot (hr := hr) (hG := hG) hL hodd
   NeBot.mono this smallSteps_le_smallRegularSteps
 
 /-- **The steps with data small on the scale of the blocks and a given transport rule exist**:
@@ -158,20 +158,20 @@ for a connected `G`, an odd `L ≥ 3` and a transport rule `𝔱 S` for each sca
 `a₉ > 0` and `M_c ≥ L` there is a step in the setting of a step for `M_c` with the rule `𝔱` and
 `ε₁ = 0` (`exists_isStepSetting`). -/
 theorem blockSmallSteps_inf_rule_neBot
-    (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) {L : ℕ} (hL : 3 ≤ L)
+    [ConnectedSpace G.carrier] {L : ℕ} (hL : 3 ≤ L)
     (hodd : Odd L) (𝔱 : ∀ S : Scales, TransportRule G S) :
     (blockSmallSteps hr hG L ⊓ 𝓟 {p | p.𝔱 = 𝔱 p.S}).NeBot :=
   ((hasBasis_blockSmallSteps hr hG L).inf_principal _).neBot_iff.2 fun {i} hi ↦
-    let ⟨p, hS, h𝔱, hset, _, _, hε⟩ := exists_isStepSetting hr hG hconn hL hodd 𝔱 i.2 one_pos
+    let ⟨p, hS, h𝔱, hset, _, _, hε⟩ := exists_isStepSetting hr hG hL hodd 𝔱 i.2 one_pos
     ⟨p, ⟨hS, hset, by rw [hε, mul_zero]; exact hi.1.le⟩, h𝔱⟩
 
 /-- **The steps with data small on the scale of the blocks exist**: for a connected `G` and an
 odd `L ≥ 3` the filter `StepPoint.blockSmallSteps hr hG L` is nontrivial
 (`blockSmallSteps_inf_rule_neBot`). -/
 theorem blockSmallSteps_neBot
-    (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) {L : ℕ} (hL : 3 ≤ L)
+    [ConnectedSpace G.carrier] {L : ℕ} (hL : 3 ≤ L)
     (hodd : Odd L) : (blockSmallSteps hr hG L).NeBot :=
-  haveI := blockSmallSteps_inf_rule_neBot (hr := hr) (hG := hG) hconn hL hodd (TransportRule.ax G)
+  haveI := blockSmallSteps_inf_rule_neBot (hr := hr) (hG := hG) hL hodd (TransportRule.ax G)
   NeBot.mono this inf_le_left
 
 end StepPoint

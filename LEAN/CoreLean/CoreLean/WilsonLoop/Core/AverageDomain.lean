@@ -347,6 +347,25 @@ theorem Scales.centre_cells_zero_cast (x : Site S.size) :
     (S.cells 0 (Nat.zero_le _)).centre (x.cast S.cellNum_zero.symm) = x :=
   (S.centre_cells_zero _).trans (funext fun σ ↦ by simp)
 
+/-- The centre of the neighbour `x + e_μ` of the point of `T^{(0)}` with the coordinates of a fine
+site `x` is the fine site `x + e_μ`. -/
+theorem Scales.centre_cells_zero_cast_add_unit (x : Site S.size) (μ : Fin 4) :
+    (S.cells 0 (Nat.zero_le _)).centre (x.cast S.cellNum_zero.symm + unit (S.cellNum 0) μ) =
+      x + unit _ μ := by
+  rw [← Site.cast_add_unit]
+  exact S.centre_cells_zero_cast _
+
+variable {S} in
+/-- **A bond of `T^{(0)}` meets a set of fine sites iff one of its ends, as a fine site, lies in
+it.** -/
+theorem Scales.mem_bondsMeeting_zero_cast_iff {X : Finset (Site S.size)} {μ : Fin 4}
+    {x : Site S.size} :
+    (μ, x.cast S.cellNum_zero.symm) ∈ S.bondsMeeting 0 (Nat.zero_le _) X ↔
+      x ∈ X ∨ x + unit _ μ ∈ X :=
+  Scales.mem_bondsMeeting.trans
+    (or_congr (iff_of_eq (congrArg (· ∈ X) (S.centre_cells_zero_cast x)))
+      (iff_of_eq (congrArg (· ∈ X) (S.centre_cells_zero_cast_add_unit x μ))))
+
 end WilsonLoop
 
 end CoreLean

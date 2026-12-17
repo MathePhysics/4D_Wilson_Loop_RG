@@ -1,5 +1,6 @@
 import CoreLean.Distance
 import CoreLean.WilsonLoop.Core.LinfDist
+import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.Round
 import CoreLean.WilsonLoop.Geometry
 
 /-!
@@ -51,20 +52,6 @@ theorem abs_sub_mul_round_div_le (N : ℕ) (d : ℝ) (z : ℤ) :
       rw [show d - N * z = N * (d / N - z) by field_simp, abs_mul, abs_of_pos hNR]
     rw [key, key]
     exact mul_le_mul_of_nonneg_left (round_le _ _) hNR.le
-
-/-- A number of absolute value at most `N / 2` is a representative of least absolute value of
-its class modulo `N`. -/
-theorem abs_le_abs_sub_mul_of_abs_le_half {N d : ℝ} (hd : |d| ≤ N / 2) (z : ℤ) :
-    |d| ≤ |d - N * z| := by
-  rcases eq_or_ne z 0 with rfl | hz
-  · simp
-  · have h1 : (1 : ℝ) ≤ |(z : ℝ)| := by exact_mod_cast Int.one_le_abs hz
-    have hN : 0 ≤ N := by linarith [abs_nonneg d]
-    have h2 : |N * z| - |d| ≤ |d - N * z| := by
-      have := abs_sub_abs_le_abs_sub (N * z) d
-      rwa [abs_sub_comm (N * z) d] at this
-    rw [abs_mul, abs_of_nonneg hN] at h2
-    nlinarith
 
 /-- The distance of two points of the circle `ℝ / N ℤ` is the distance of the difference of
 representatives to the nearest multiple of `N`. -/

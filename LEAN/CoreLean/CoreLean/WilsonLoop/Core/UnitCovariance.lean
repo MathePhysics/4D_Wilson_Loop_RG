@@ -2,6 +2,7 @@ import CoreLean.WilsonLoop.Core.FluctuationGaussian
 import CoreLean.WilsonLoop.Core.LieForm
 import CoreLean.WilsonLoop.Core.RealUnitAverage
 import CoreLean.WilsonLoop.Core.UnitForm
+import CoreLean.WilsonLoop.Core.UnitFormDataCast
 
 /-!
 # The covariance of the unit lattice: `Γ_S`, `C^{(n)}(Λ)` and `μ_{C^{(n)}(Λ)}`
@@ -36,6 +37,9 @@ form (`Core/FluctuationGaussian.lean`).
 * `CoreLean.WilsonLoop.fluctPairing_unitGamma`: `Σ_b tr B̃(b) (Γ_T B̃')(b) = ⟨C B̃, Δ^{(n)} C B̃'⟩`
   (the defining identity of `def:unit-walks`(iii)), for real pairs (the real part).
 * `CoreLean.WilsonLoop.unitCovariance_eq_ringInverse_unitGamma`: `C^{(n)} = Γ^{-1}`.
+* `CoreLean.WilsonLoop.blockKernel_cast`, `blockKernel_unitGamma_cast`,
+  `blockKernel_unitCovariance_cast`: the kernels of `Γ_T` and `C^{(n)}` (of any operator built
+  from the data) are invariant under the transport of the block lattice (`UnitFormData.cast`).
 * `CoreLean.WilsonLoop.isProbabilityMeasure_unitGaussian`,
   `CoreLean.WilsonLoop.map_unitGaussian_eq_multivariateGaussian`: where the form is positive
   definite, `μ_{C^{(n)}}` is a probability measure, the Gaussian measure with the covariance
@@ -224,6 +228,58 @@ theorem map_unitGaussian_eq_multivariateGaussian {ι : Type*} [Fintype ι] [Deci
   map_gaussianOfForm_eq_multivariateGaussian_formCovariance hQ b
 
 end UnitCovariance
+
+/-! ### Transport along an equality of sizes -/
+
+section Cast
+
+variable [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) {L L' m m' : ℕ} [NeZero (L * m)]
+  [NeZero (L' * m')]
+
+omit [NeZero N] in
+/-- **An operator built from the data of the unit lattice has transported kernels under the
+transport of the block lattice**: for a construction `Φ` of an operator on the functions on a set
+of bonds from the data (such as `Γ_T`, `unitGamma`, and `C^{(n)}`, `unitCovariance`), the data
+`d.cast eL e` on the block lattice with `m' = m` sites per side and the side `L' = L` of the
+blocks, and the transported set of bonds `T'`, the kernel `𝒦(c, c')` of `Φ (d.cast eL e) T'` at
+the transported bonds `c`, `c'` is that of `Φ d T` at `b`, `b'`. -/
+theorem blockKernel_cast
+    (Φ : ∀ (L m : ℕ) [NeZero (L * m)], UnitFormData N L m → (T : Finset (Fin 4 × Site (L * m))) →
+      Module.End ℝ (T → LieSpace hG))
+    (d : UnitFormData N L m) (eL : L = L') (e : m = m') (h : L * m = L' * m')
+    {T : Finset (Fin 4 × Site (L * m))} {T' : Finset (Fin 4 × Site (L' * m'))}
+    (hT : T' = T.map (Site.bondCastEquiv h).toEmbedding) {b b' : T} {c c' : T'}
+    (hc : c.1 = Site.bondCastEquiv h b.1) (hc' : c'.1 = Site.bondCastEquiv h b'.1) :
+    blockKernel (Φ L' m' (d.cast eL e) T') c c' = blockKernel (Φ L m d T) b b' := by
+  subst eL e
+  simp only [Site.bondCastEquiv_rfl, Equiv.refl_toEmbedding, Finset.map_refl] at hT
+  subst hT
+  obtain rfl : c = b := Subtype.ext (by simpa using hc)
+  obtain rfl : c' = b' := Subtype.ext (by simpa using hc')
+  simp
+
+/-- **The kernels of `Γ_T` are invariant under the transport of the block lattice** (Core,
+`def:unit-walks`(iii)): the case `Φ = unitGamma` of `blockKernel_cast`. -/
+theorem blockKernel_unitGamma_cast (d : UnitFormData N L m) (eL : L = L') (e : m = m')
+    (h : L * m = L' * m') {T : Finset (Fin 4 × Site (L * m))}
+    {T' : Finset (Fin 4 × Site (L' * m'))} (hT : T' = T.map (Site.bondCastEquiv h).toEmbedding)
+    {b b' : T} {c c' : T'} (hc : c.1 = Site.bondCastEquiv h b.1)
+    (hc' : c'.1 = Site.bondCastEquiv h b'.1) :
+    blockKernel (unitGamma hG (d.cast eL e) T') c c' = blockKernel (unitGamma hG d T) b b' :=
+  blockKernel_cast hG (fun _ _ _ d T ↦ unitGamma hG d T) d eL e h hT hc hc'
+
+/-- **The kernels of the covariance `C^{(n)}` are invariant under the transport of the block
+lattice** (Core, `def:unit-form`(iii)): the case `Φ = unitCovariance` of `blockKernel_cast`. -/
+theorem blockKernel_unitCovariance_cast (d : UnitFormData N L m) (eL : L = L') (e : m = m')
+    (h : L * m = L' * m') {T : Finset (Fin 4 × Site (L * m))}
+    {T' : Finset (Fin 4 × Site (L' * m'))} (hT : T' = T.map (Site.bondCastEquiv h).toEmbedding)
+    {b b' : T} {c c' : T'} (hc : c.1 = Site.bondCastEquiv h b.1)
+    (hc' : c'.1 = Site.bondCastEquiv h b'.1) :
+    blockKernel (unitCovariance hG (d.cast eL e) T') c c' =
+      blockKernel (unitCovariance hG d T) b b' :=
+  blockKernel_cast hG (fun _ _ _ d T ↦ unitCovariance hG d T) d eL e h hT hc hc'
+
+end Cast
 
 /-! ### Positivity on the kernel of `Q̃` and positivity at `C B̃` -/
 

@@ -54,7 +54,7 @@ private def adjointRightInverse (T : E →ₗ[ℝ] F) : F →ₗ[ℝ] E :=
 
 private theorem comp_ringInverse_apply (hT : Surjective T) (y : F) :
     (T ∘ₗ T.adjoint) (Ring.inverse (T ∘ₗ T.adjoint) y) = y :=
-  congr($(Ring.mul_inverse_cancel _ (isUnit_comp_adjoint hT)) y)
+  congr($(Ring.mul_inverse_cancel _ (isUnit_self_comp_adjoint hT)) y)
 
 private theorem comp_adjointRightInverse (hT : Surjective T) :
     T ∘ₗ adjointRightInverse T = id := by
@@ -80,7 +80,7 @@ private theorem isPositive_ringInverse (hT : Surjective T) :
 private theorem det_ringInverse (hT : Surjective T) :
     LinearMap.det (Ring.inverse (T ∘ₗ T.adjoint)) = (LinearMap.det (T ∘ₗ T.adjoint))⁻¹ :=
   have h : Ring.inverse (T ∘ₗ T.adjoint) ∘ₗ (T ∘ₗ T.adjoint) = id :=
-    Ring.inverse_mul_cancel _ (isUnit_comp_adjoint hT)
+    Ring.inverse_mul_cancel _ (isUnit_self_comp_adjoint hT)
   eq_inv_of_mul_eq_one_left (by rw [← LinearMap.det_comp, h, LinearMap.det_id])
 
 variable [MeasurableSpace E] [BorelSpace E] [MeasurableSpace F] [BorelSpace F]
@@ -104,7 +104,7 @@ private theorem integral_exp_neg_half_mul_norm_adjointRightInverse_sq (hT : Surj
     ring
   simp_rw [h]
   rw [(isPositive_ringInverse hT).integral_exp_neg_inner_div_two
-      (isUnit_ringInverse.2 (isUnit_comp_adjoint hT)),
+      (isUnit_ringInverse.2 (isUnit_self_comp_adjoint hT)),
     det_ringInverse hT, sqrt_inv, div_inv_eq_mul]
 
 /-- **The Haar scalar factor of the chart `(z, y) ↦ z + T^*(T T^*)^{-1} y`** of `E` is

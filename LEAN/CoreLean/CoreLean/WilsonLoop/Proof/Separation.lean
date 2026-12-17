@@ -27,6 +27,8 @@ are equal.
   axis-parallel interval with end points in `x_* + a ℤ⁴`.
 * `CoreLean.WilsonLoop.Loop.segSet_eq_or_exists_cornerLift`: two segments with a common site are
   equal or share the preimage of a corner.
+* `CoreLean.WilsonLoop.Loop.natCast_le_dist_of_mem_lineSet`: two different lines of the
+  unfolding of a loop without corners are at distance at least `n`.
 * `CoreLean.WilsonLoop.Loop.le_separation`: `δ(C) ≥ a`.
 * `CoreLean.WilsonLoop.Loop.min_le_cornerIsolation`: `r(C) ≥ min(a/2, P(C)/8)`.
 * `CoreLean.WilsonLoop.Loop.separation_le`, `CoreLean.WilsonLoop.Loop.one_le_separation`:
@@ -42,11 +44,6 @@ namespace CoreLean
 namespace WilsonLoop
 
 variable {n : ℕ}
-
-/-- The displacement of an orientation vanishes in the other directions. -/
-theorem orientVec_apply_ne (o : Fin 4 × Bool) {μ : Fin 4} (h : μ ≠ o.1) : orientVec o μ = 0 := by
-  unfold orientVec
-  cases o.2 <;> simp [h]
 
 namespace Loop
 
@@ -372,6 +369,25 @@ theorem apply_of_mem_lineSet (C : Loop n) {k : Fin 4 → ℤ} {x : Fin 4 → ℝ
   obtain ⟨s, rfl⟩ := hx
   simp [periodShift, orientVec_apply_ne _ hμ]
 
+/-- Two different lines `C.lineSet k` (the lines of the unfolding when `C` has no corner) are at
+`ℓ^∞`-distance at least `n`: they differ by a period which is perpendicular to them
+([WL] the proof of `prop:loops-on-torus`(iv)). -/
+theorem natCast_le_dist_of_mem_lineSet (C : Loop n) {k k' : Fin 4 → ℤ}
+    (hne : C.lineSet k ≠ C.lineSet k') {x y : Fin 4 → ℝ} (hx : x ∈ C.lineSet k)
+    (hy : y ∈ C.lineSet k') : (n : ℝ) ≤ dist x y := by
+  by_cases hk : ∀ μ, μ ≠ (C.orientAt 0).1 → k μ = k' μ
+  · exact (hne (Set.Subset.antisymm (C.lineSet_subset hk)
+      (C.lineSet_subset fun μ hμ ↦ (hk μ hμ).symm))).elim
+  push Not at hk
+  obtain ⟨μ, hμ, hkμ⟩ := hk
+  have h1 := C.apply_of_mem_lineSet hx hμ
+  have h2 := C.apply_of_mem_lineSet hy hμ
+  rcases lt_or_gt_of_ne hkμ with hlt | hgt
+  · have := le_mul_sub_mul_of_lt (a := n) hlt
+    exact le_dist_of_le_sub μ (Or.inr (by rw [h1, h2]; linarith))
+  · have := le_mul_sub_mul_of_lt (a := n) hgt
+    exact le_dist_of_le_sub μ (Or.inl (by rw [h1, h2]; linarith))
+
 /-- The coordinates of a point of a segment of the unfolding in the directions perpendicular to
 the segment. -/
 theorem IsSegment.apply_of_mem_segSet {i j : ℕ} (h : C.IsSegment i j) {k : Fin 4 → ℤ}
@@ -479,18 +495,7 @@ theorem le_separation [NeZero n] (C : Loop n) {a : ℕ} (ha : 0 < a) (hn : a ∣
     · rcases hS' with ⟨i', j', k', hseg', -⟩ | ⟨-, k', rfl⟩
       · exact (hno ⟨i', hseg'.isCornerAt_left⟩).elim
       · -- two lines of a loop without corners
-        by_cases hk : ∀ μ, μ ≠ (C.orientAt 0).1 → k μ = k' μ
-        · exact (hne (Set.Subset.antisymm (C.lineSet_subset hk)
-            (C.lineSet_subset fun μ hμ ↦ (hk μ hμ).symm))).elim
-        · push Not at hk
-          obtain ⟨μ, hμ, hkμ⟩ := hk
-          have h1 := C.apply_of_mem_lineSet hx hμ
-          have h2 := C.apply_of_mem_lineSet hy hμ
-          rcases lt_or_gt_of_ne hkμ with hlt | hgt
-          · have := le_mul_sub_mul_of_lt (a := n) hlt
-            exact le_dist_of_le_sub μ (Or.inr (by rw [h1, h2]; linarith))
-          · have := le_mul_sub_mul_of_lt (a := n) hgt
-            exact le_dist_of_le_sub μ (Or.inl (by rw [h1, h2]; linarith))
+        exact hna.trans (C.natCast_le_dist_of_mem_lineSet hne hx hy)
 
 /-- The separation is a lower bound for the distance between two distinct non-adjacent segments
 of the unfolding: the definition ([WL] `def:torus-lengths`). -/

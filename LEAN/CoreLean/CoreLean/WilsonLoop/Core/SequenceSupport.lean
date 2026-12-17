@@ -69,6 +69,7 @@ The Core's condition `M₁ ≥ L²` of `def:support` (and `R₂ ≥ 1`) is not a
 need the collar to reach the distance `2 a₁` assume `2 ≤ R₂ * L^{eM₁}` where needed
 (`CoreLean.WilsonLoop.DomainSeq.Support.containsLayerBlocks`,
 `CoreLean.WilsonLoop.DomainSeq.Support.supportCollar`). -/
+@[ext]
 structure Support (D : DomainSeq S e he R) (eM₁ : ℕ) (heM₁ : eM₁ ≤ S.mT + S.k) (R₂ : ℕ) where
   /-- The fine sites of the support. -/
   sites : Finset (Site S.size)
@@ -134,6 +135,28 @@ theorem ofΩOneSubset_sites {e' : ℕ} {he' : e' ≤ S.mT} {R' : ℕ} {D' : Doma
     (W' : D'.Support eM₁ heM₁ R₂) (h : D.Ω 1 ⊆ D'.Ω 1) : (W'.ofΩOneSubset h).sites = W'.sites :=
   rfl
 
+/-- **A support of a sequence is a support of an equal sequence**, with the same sites
+(`ofΩOneSubset`): the transport of a support along an equation of sequences which are not
+definitionally equal, such as the sequences of two choices of a step with the same region
+(`Label.toDomainSeq_step`). -/
+def congr {D' : DomainSeq S e he R} (h : D = D') : D'.Support eM₁ heM₁ R₂ :=
+  W.ofΩOneSubset (by rw [h])
+
+@[simp]
+theorem congr_sites {D' : DomainSeq S e he R} (h : D = D') : (W.congr h).sites = W.sites :=
+  rfl
+
+/-- Transports of supports compose. -/
+@[simp]
+theorem congr_congr {D' D'' : DomainSeq S e he R} (h : D = D') (h' : D' = D'') :
+    (W.congr h).congr h' = W.congr (h.trans h') :=
+  rfl
+
+/-- The transport along `rfl` is the identity. -/
+@[simp]
+theorem congr_rfl : W.congr rfl = W :=
+  rfl
+
 /-- `Ω₁` lies in a support. -/
 theorem Ω_one_subset : D.Ω 1 ⊆ W.sites := fun y hy ↦
   W.mem_of_dinf_le y y hy (by simp)
@@ -150,6 +173,16 @@ the constraints of `𝔙_W(V)` are determined by the field on `W`. -/
 theorem containsLayerBlocks (hRM : 2 * S.L ≤ R * S.L ^ e) (hM : 2 ≤ R₂ * S.L ^ eM₁) :
     D.ContainsLayerBlocks W.sites :=
   containsLayerBlocks_of_mem_of_dinf_le hRM fun _ _ hy hxy ↦ W.mem_of_dinf_le_two_mul hM hy hxy
+
+/-- **A support contains the blocks of the bonds meeting a domain** (Core, the remark after
+`def:support`), for a sequence with `2L ≤ RM` and `R₂ M₁ ≥ 2`: the blocks `B^i(c₋) ∪ B^i(c₊)` of a
+bond `c` of `T^{(i)}` with an end in `Ω_j`, `1 ≤ j`, `i ≤ j`
+(`DomainSeq.bondCells_subset_of_mem_of_dinf_le`). -/
+theorem bondCells_subset_sites (hRM : 2 * S.L ≤ R * S.L ^ e) (hM : 2 ≤ R₂ * S.L ^ eM₁) {i j : ℕ}
+    (hi : i ≤ S.k) (hj : 1 ≤ j) (hij : i ≤ j) {b : Fin 4 × Site (S.cellNum i)}
+    (hb : b ∈ S.bondsMeeting i hi (D.Ω j)) : S.bondCells hi b ⊆ W.sites :=
+  D.bondCells_subset_of_mem_of_dinf_le hRM (fun _ _ hy hxy ↦ W.mem_of_dinf_le_two_mul hM hy hxy)
+    hi hj hij hb
 
 /-- **The complement of a support lies at the distance `R₂ M₁ a₁` from `Ω₁`** (`def:support`):
 `|x - y|_∞ - 1 ≥ R₂ M₁ L` for `x ∉ W` and `y ∈ Ω₁`, in units of `a₀`. -/

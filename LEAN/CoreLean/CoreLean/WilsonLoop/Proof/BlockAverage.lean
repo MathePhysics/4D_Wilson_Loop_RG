@@ -56,6 +56,8 @@ of `lem:logarithm`(ii) (`CoreLean.GaugeGroup.IsLogRadius`); such a number exists
 * `CoreLean.GaugeGroup.avg_logU_mem`, `CoreLean.Config.blockAverage_mem_of_isGField`,
   `CoreLean.WilsonLoop.blockAverage_mem`: the average of a gauge field with values in `G` has
   values in `G` (`lem:average`(i) of the Core).
+* `CoreLean.Average.measurable_logU`: the logarithm of the invertible matrices is a Borel
+  function (`CoreLean.measurable_LogM`).
 * `CoreLean.Average.measurable_avg_inBall`, `CoreLean.WilsonLoop.measurable_blockAverage`: the
   average is measurable: it is continuous on the closed set `⋂_ℓ {‖U(ℓ) - 1‖ ≤ r}` and equal
   to the continuous map `U ↦ U([c])` off it.
@@ -130,6 +132,12 @@ def logU (W : GLN) : Mat := LogM (W : Mat)
 @[simp]
 theorem logU_one : logU (1 : GLN) = 0 := by
   simp [logU, LogM_one]
+
+/-- The logarithm `logU W = log W` of the invertible matrices is a Borel function
+(`measurable_LogM`). -/
+@[fun_prop]
+theorem measurable_logU : Measurable (logU (N := N)) :=
+  measurable_LogM.comp Units.continuous_val.measurable
 
 /-- Two averages agree when their domains contain all the loops and their logarithms agree on
 the loops. -/
@@ -265,6 +273,14 @@ def Config.blockAverage (r : ℝ) (L : ℕ) [NeZero (L * n)] (U : Config N (L * 
     Config N n :=
   fun μ y ↦ AverageHolo.avgG (Average.InBall r) Average.logU U (WilsonLoop.scaleSite L y) μ
     (L / 2) L
+
+/-- The average at a positive bond is upstream's average `AverageHolo.avgG` at the image of its
+first end, with the ball of radius `r` and the logarithm series (`def:average`). -/
+theorem Config.blockAverage_eq_avgG (r : ℝ) (L : ℕ) [NeZero (L * n)] (U : Config N (L * n))
+    (μ : Fin 4) (y : Site n) :
+    U.blockAverage r L μ y =
+      AverageHolo.avgG (Average.InBall r) Average.logU U (WilsonLoop.scaleSite L y) μ (L / 2) L :=
+  rfl
 
 /-- **The average of the trivial configuration is trivial** (Core, `def:average`): its loops are
 `1` and `log 1 = 0` (`Average.avg_of_forall_loop_eq_one`). -/

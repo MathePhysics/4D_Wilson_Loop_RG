@@ -1,4 +1,3 @@
-import CoreLean.AverageHolo
 import CoreLean.Hessian
 import CoreLean.WilsonLoop.Lattice.CurrentLie
 import CoreLean.WilsonLoop.Lattice.GField
@@ -81,12 +80,18 @@ transformations.
 * `CoreLean.WilsonLoop.SupportField.action_gauge`, `CoreLean.WilsonLoop.SupportField.plaqSup_gauge`:
   `A_W` and the plaquette suprema are gauge invariant (`lem:action`(ii)).
 * `CoreLean.WilsonLoop.gauge_mem_regularFields`: `𝔘_W(α)` is invariant under the gauge
-  transformations, for a closed connected group (the remark after `def:regular-fields`).
+  transformations (the remark after `def:regular-fields`).
 * `CoreLean.WilsonLoop.plaqDev_extend_le_of_mem_regularFields`: the plaquettes of a field of
   `𝔘_W(α)` with corners in `W ∩ Ω_j` are at most `α (a₀/a_j)²`, of either orientation;
   `CoreLean.WilsonLoop.DomainSeq.HasSmallPlaquettes.of_mem_regularFields`,
   `CoreLean.WilsonLoop.DomainSeq.HasSmallPlaquettes.of_restrict_mem_regularFields_univ`: hence
   the plaquette bound of `𝔘(α)` at the orders `n ≤ k` with `Ω_n ⊆ W`.
+
+## Implementation notes
+
+* **The group.**  The statements do not assume the group connected; the Core's group is compact
+  and connected (`sec:group`).  `gauge_mem_regularFields` holds for every gauge group, compact or
+  not.
 -/
 
 open Finset
@@ -126,6 +131,13 @@ theorem bondsIn_mono {D D' : Finset (Site n)} (h : D ⊆ D') : bondsIn D ⊆ bon
 theorem bondsIn_univ : bondsIn (univ : Finset (Site n)) = univ := by
   ext b
   simp [mem_bondsIn]
+
+/-- **A set of `k` sites carries at most `4k` bonds**: every bond of `D` has its first end in `D`
+and one of the four directions. -/
+theorem card_bondsIn_le (D : Finset (Site n)) : #(bondsIn D) ≤ 4 * #D := by
+  calc #(bondsIn D) ≤ #((univ : Finset (Fin 4)) ×ˢ D) :=
+        card_le_card fun b hb ↦ mem_product.2 ⟨mem_univ _, (mem_bondsIn.1 hb).1⟩
+    _ = 4 * #D := by rw [card_product, card_univ, Fintype.card_fin]
 
 /-- The bonds `(μ, x)` of `D` all of whose plaquettes `p_{νμ}(x)` and `p_{νμ}(x - e_ν)`,
 `ν ≠ μ`, are plaquettes of `D` (Core, `def:support`(i)). -/
@@ -282,11 +294,15 @@ theorem extend_restrict (V : GField G n) : (restrict D V).extend V = V := by
   · rw [extend_of_mem _ _ h]; rfl
   · rw [extend_of_notMem _ _ h]
 
-/-- The field `1` continued by `1` is the trivial configuration. -/
+/-- The field `1` continued by `1` is the trivial field. -/
 @[simp]
-theorem toConfig_extend_one_one : (extend 1 (1 : SupportField G D)).toConfig = 1 := by
+theorem extend_one_one : extend 1 (1 : SupportField G D) = 1 := by
   funext μ x
-  simp [GField.toConfig, extend]
+  simp [extend]
+
+/-- The field `1` continued by `1` is the trivial configuration. -/
+theorem toConfig_extend_one_one : (extend 1 (1 : SupportField G D)).toConfig = 1 := by
+  rw [extend_one_one, GField.toConfig_one]
 
 /-- Two backgrounds give extensions which agree on the bonds of `D`. -/
 theorem extend_congr (B B' : GField G n) (U : SupportField G D) {μ : Fin 4} {x : Site n}
@@ -351,15 +367,9 @@ theorem gauge_one (U : SupportField G D) : U.gauge 1 = U := by
   funext b
   simp [gauge]
 
-/-- The gauge action of the gauge transformations of the lattice on the fields on `D`:
-`u • U = U^u` (Core, `thm:support`). -/
-instance instMulActionGaugeTransform :
-    MulAction (GaugeTransform G.carrier n) (SupportField G D) where
-  smul u U := U.gauge u
-  one_smul U := gauge_one U
-  mul_smul u v U := (gauge_gauge U v u).symm
-
-/-- The gauge action on the fields on `D` is `SupportField.gauge`. -/
+/-- The gauge action on the fields on `D` (Core, `thm:support`), the action
+`GaugeTransform.instMulActionBonds` on the values on the bonds `bondsIn D`, is
+`SupportField.gauge`. -/
 theorem smul_eq_gauge (u : GaugeTransform G.carrier n) (U : SupportField G D) :
     u • U = U.gauge u := rfl
 
@@ -380,13 +390,6 @@ theorem restrict_smul (u : GaugeTransform G.carrier n) (V : GField G n) :
 theorem extend_smul (u : GaugeTransform G.carrier n) (B : GField G n) (U : SupportField G D) :
     (u • U).extend (u • B) = u • U.extend B :=
   extend_gauge B U u
-
-/-- The gauge action on the fields on `D` is jointly continuous. -/
-instance instContinuousSMulGaugeTransform :
-    ContinuousSMul (GaugeTransform G.carrier n) (SupportField G D) where
-  continuous_smul := continuous_pi fun b ↦ by
-    simp only [smul_apply]
-    fun_prop
 
 /-! ### Plaquettes of `D` -/
 
@@ -495,6 +498,25 @@ theorem action_univ (V : GField G n) :
   rw [Complex.re_sum]
   refine Finset.sum_congr rfl fun ν _ ↦ ?_
   split_ifs <;> simp
+
+/-- **The action of the trivial field vanishes.** -/
+@[simp]
+theorem action_one [NeZero N] : (1 : SupportField G D).action = 0 := by
+  simp [action]
+
+/-- **The action of a field is nonnegative** (Core, the inequality of `lem:action`(i)): the
+plaquettes of a gauge field are unitary, and the action term of a unitary plaquette is
+`½ |U(∂p) - 1|² ≥ 0` (`re_actionTerm_nonneg`).  Upstream's form on a support is
+`RetainedVariational.supportAction_nonneg` (`supportAction_toSupported`). -/
+theorem action_nonneg [NeZero N] (U : SupportField G D) : 0 ≤ U.action :=
+  Finset.sum_nonneg fun p _ ↦
+    re_actionTerm_nonneg (plaq_mem_unitary (GField.isGField_toConfig _).gauge p.2.1 p.2.2 p.1)
+
+/-- **The trivial field has the least action**: `A_D(1) = 0 ≤ A_D(U)` (`action_nonneg`). -/
+theorem action_one_le [NeZero N] (U : SupportField G D) :
+    (1 : SupportField G D).action ≤ U.action := by
+  rw [action_one]
+  exact U.action_nonneg
 
 end SupportField
 
@@ -657,12 +679,12 @@ theorem one_mem_regularFields [NeZero N] (hα : 0 ≤ α) : (1 : SupportField G 
       norm_zero]
     exact div_nonneg hα (pow_pos (S.spacing_pos j) 3).le
 
-/-- `𝔘_W(α)` is invariant under the gauge transformations, for a closed connected group (the
-remark after `def:regular-fields`, from `lem:action`(ii) and `eq:current-covariance`). -/
-theorem gauge_mem_regularFields [NeZero N] (hGc : IsClosed G.mats)
-    (hconn : IsConnected (G.carrier : Set GLN)) {U : SupportField G W}
-    (hU : U ∈ regularFields D W hG α) (u : Site S.size → G.carrier) :
-    U.gauge u ∈ regularFields D W hG α := by
+/-- **`𝔘_W(α)` is invariant under the gauge transformations** (the remark after
+`def:regular-fields`, from `lem:action`(ii), `lem:norms`(ii) and `eq:current-covariance`).  It
+holds for every gauge group: the argument does not use the connectedness of the Core's group
+(`CoreLean.current_gauge_of_mem_carrier`). -/
+theorem gauge_mem_regularFields {U : SupportField G W} (hU : U ∈ regularFields D W hG α)
+    (u : Site S.size → G.carrier) : U.gauge u ∈ regularFields D W hG α := by
   obtain ⟨h1, h2⟩ := hU
   refine ⟨fun j hj p hp ↦ ?_, fun j hj b hb hbj ↦ ?_⟩
   · have hpW : p ∈ plaquettesIn W := plaquettesIn_mono inter_subset_left hp
@@ -670,23 +692,8 @@ theorem gauge_mem_regularFields [NeZero N] (hGc : IsClosed G.mats)
       SupportField.extend_gauge, plaqDev_gauge]
     exact h1 j hj p hp
   · rw [SupportField.current_extend_congr _ hG 1 (GField.gauge 1 u) _ hb,
-      SupportField.extend_gauge, GField.toConfig_gauge]
-    have hc : ∀ x, ((u x : G.carrier) : GLN) ∈ G.complexified := fun x ↦
-      AverageHolo.carrier_le_complexified G hGc hconn (u x).2
-    set V := (U.extend 1).toConfig
-    set w : Site S.size → GLN := fun x ↦ (u x : GLN)
-    have hcurv : curv (S.spacing 0 : ℂ) hG (V.gauge w) = AdF2 w (curv (S.spacing 0 : ℂ) hG V) := by
-      funext μ ν x
-      have e : imW (plaq (V.gauge w) μ ν x) = Ad (w x) (imW (plaq V μ ν x)) := by
-        rw [plaq_gauge, imW_conj, Ad]
-      simp only [curv, AdF2]
-      rw [e, proj_Ad hG (hc x), Ad_smul]
-    have key : current (S.spacing 0 : ℂ) hG (V.gauge w) b.1 b.2 =
-        Ad (w b.2) (current (S.spacing 0 : ℂ) hG V b.1 b.2) := by
-      unfold current
-      rw [hcurv, Ds2_gauge]
-      rfl
-    rw [key, G.opNorm_Ad (u b.2).2]
+      SupportField.extend_gauge, GField.toConfig_gauge,
+      current_gauge_of_mem_carrier _ hG _ fun x ↦ (u x).2, AdF1, G.opNorm_Ad (u b.2).2]
     exact h2 j hj b hb hbj
 
 end Regular

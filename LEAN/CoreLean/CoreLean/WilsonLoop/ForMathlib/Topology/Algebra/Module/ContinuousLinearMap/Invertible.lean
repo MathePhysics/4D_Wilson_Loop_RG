@@ -1,4 +1,5 @@
 import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.Invertible
+import Mathlib.Topology.Algebra.Module.Equiv.Prod
 
 /-!
 # Invertible continuous linear endomorphisms are the units
@@ -15,6 +16,9 @@ complete normed ring (`Units.oneSub`, the series of Neumann).
   `IsUnit.isInvertible`.
 * `ContinuousLinearEquiv.val_toUnit`, `ContinuousLinearEquiv.val_inv_toUnit`: the unit
   `ContinuousLinearEquiv.toUnit e` and its inverse are `e` and `e.symm`.
+* `ContinuousLinearMap.isInvertible_prodMap_iff`: **a product map `f × g` is invertible iff `f`
+  and `g` are**, with `ContinuousLinearMap.IsInvertible.prodMap`,
+  `ContinuousLinearMap.IsInvertible.of_prodMap_left` and `…of_prodMap_right`.
 -/
 
 namespace ContinuousLinearEquiv
@@ -45,5 +49,46 @@ theorem isInvertible_iff_isUnit {f : M →L[R] M} : f.IsInvertible ↔ IsUnit f 
     exact .of_inverse u.mul_inv u.inv_mul
 
 alias ⟨IsInvertible.isUnit, _root_.IsUnit.isInvertible⟩ := isInvertible_iff_isUnit
+
+section Prod
+
+variable {M₂ N₁ N₂ : Type*} [TopologicalSpace M₂] [AddCommMonoid M₂] [Module R M₂]
+  [TopologicalSpace N₁] [AddCommMonoid N₁] [Module R N₁] [TopologicalSpace N₂] [AddCommMonoid N₂]
+  [Module R N₂] {f : M →L[R] N₁} {g : M₂ →L[R] N₂}
+
+/-- **The product of two invertible maps is invertible**: `f × g` is the forward map of
+`ContinuousLinearEquiv.prodCongr`. -/
+theorem IsInvertible.prodMap (hf : f.IsInvertible) (hg : g.IsInvertible) :
+    (f.prodMap g).IsInvertible := by
+  obtain ⟨e, rfl⟩ := hf
+  obtain ⟨e', rfl⟩ := hg
+  exact ⟨e.prodCongr e', rfl⟩
+
+/-- **The first factor of an invertible product map is invertible**: its inverse is
+`fst ∘ (f × g)⁻¹ ∘ inl`. -/
+theorem IsInvertible.of_prodMap_left (h : (f.prodMap g).IsInvertible) : f.IsInvertible := by
+  obtain ⟨e, he⟩ := h
+  have key (p : M × M₂) : e p = (f p.1, g p.2) := DFunLike.congr_fun he p
+  refine ⟨.equivOfInverse f (fst R M M₂ ∘L e.symm.toContinuousLinearMap ∘L inl R N₁ N₂)
+    (fun x ↦ ?_) (fun y ↦ ?_), rfl⟩
+  · simp [e.symm_apply_eq.2 (by simp [key] : (f x, (0 : N₂)) = e (x, 0))]
+  · simpa [key] using congrArg Prod.fst (e.apply_symm_apply (y, 0))
+
+/-- **The second factor of an invertible product map is invertible**: `g × f` is `f × g` up to
+the swaps of the factors. -/
+theorem IsInvertible.of_prodMap_right (h : (f.prodMap g).IsInvertible) : g.IsInvertible := by
+  refine IsInvertible.of_prodMap_left (g := f) ?_
+  obtain ⟨e, he⟩ := h
+  have key (p : M × M₂) : e p = (f p.1, g p.2) := DFunLike.congr_fun he p
+  refine ⟨(ContinuousLinearEquiv.prodComm R M₂ M).trans
+    (e.trans (ContinuousLinearEquiv.prodComm R N₁ N₂)), ?_⟩
+  ext p <;> simp [key]
+
+/-- **A product map `f × g` is invertible if and only if `f` and `g` are.** -/
+@[simp]
+theorem isInvertible_prodMap_iff : (f.prodMap g).IsInvertible ↔ f.IsInvertible ∧ g.IsInvertible :=
+  ⟨fun h ↦ ⟨h.of_prodMap_left, h.of_prodMap_right⟩, fun h ↦ h.1.prodMap h.2⟩
+
+end Prod
 
 end ContinuousLinearMap

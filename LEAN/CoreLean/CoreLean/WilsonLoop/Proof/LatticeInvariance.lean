@@ -11,8 +11,13 @@ function `F` of the gauge field, `𝔼[F ∘ h] = 𝔼[F]`.
 
 * `CoreLean.WilsonLoop.LatticeSymm.measurePreserving_pullback`: the map `U ↦ hU` preserves the
   product `dU` of the Haar measures.
-* `CoreLean.ntr_reW_hol_squarePath`: the real part of the trace of the transport around a
-  plaquette depends neither on the starting corner nor on the orientation.
+* `CoreLean.exists_hol_squarePath_eq_conj`: the transport around a plaquette from any corner, in
+  either orientation, is a conjugate of `U(∂p)` or of its inverse, by an element of the group of
+  the values; `CoreLean.ntr_reW_hol_squarePath`: so the real part of its trace depends neither on
+  the starting corner nor on the orientation; `CoreLean.hol_squarePath_plus`: the transport from
+  the other end of the first bond.
+* `CoreLean.WilsonLoop.LatticeSymm.map_bond_squarePath`: a symmetry maps the closed paths around
+  the plaquettes onto closed paths around plaquettes.
 * `CoreLean.WilsonLoop.LatticeSymm.action_pullback`: the action is invariant.
 * `CoreLean.WilsonLoop.LatticeSymm.expect_comp_pullback`: `𝔼[F ∘ h] = 𝔼[F]`.
 * `CoreLean.WilsonLoop.LatticeSymm.measurePreserving_pullback_gibbsMeasure`: the Gibbs measure
@@ -57,58 +62,97 @@ def squarePath (y : Site n) (α : Fin 4) (a : Bool) (β : Fin 4) (b : Bool) : Li
 def squareBase (y : Site n) (α : Fin 4) (a : Bool) (β : Fin 4) (b : Bool) : Site n :=
   y - ((if a then 0 else unit n α) + (if b then 0 else unit n β))
 
+omit [NeZero n] in
+/-- The boundary of the plaquette `p_{αβ}(y)` is the closed path which starts at `y` in the
+direction `+e_α` and continues in the direction `+e_β`. -/
+theorem plaqPath_eq_squarePath (α β : Fin 4) (y : Site n) :
+    plaqPath α β y = squarePath y α true β true := by
+  simp [squarePath, plaqPath, Bond.plus]
+
+/-- **The transport around a plaquette from any corner, in either orientation, is a conjugate of
+`U(∂p)` or of its inverse**: for a configuration with values in a subgroup `K`, the transport along
+`squarePath y α a β b` is `g U(∂p_{αβ}(z))^{±1} g⁻¹` with `g ∈ K`, `z = squareBase y α a β b` the
+corner with the least coordinates, and the exponent `1` iff the orientations agree, `a = b`. -/
+theorem exists_hol_squarePath_eq_conj {K : Subgroup GLN} {U : Config N n}
+    (hU : ∀ μ x, U μ x ∈ K) (y : Site n) (α β : Fin 4) (a b : Bool) :
+    ∃ g ∈ K, U.hol (squarePath y α a β b) =
+      g * (if a = b then plaq U α β (squareBase y α a β b)
+        else (plaq U α β (squareBase y α a β b))⁻¹) * g⁻¹ := by
+  cases a <;> cases b
+  · -- both negative
+    obtain ⟨z, rfl⟩ : ∃ z, y = z + unit n α + unit n β := ⟨y - unit n α - unit n β, by abel⟩
+    refine ⟨(U α (z + unit n β))⁻¹ * (U β z)⁻¹, K.mul_mem (K.inv_mem (hU _ _))
+      (K.inv_mem (hU _ _)), ?_⟩
+    rw [show squareBase (z + unit n α + unit n β) α false β false = z by
+      simp only [squareBase, Bool.false_eq_true, ite_false]; abel, ite_eq_left rfl, plaq_eq]
+    simp only [squarePath, Config.hol, Config.val, Bond.plus, List.map_cons, List.map_nil,
+      List.prod_cons, List.prod_nil, ite_true, Bool.false_eq_true, ite_false, Bool.not_false]
+    rw [show z + unit n α + unit n β - unit n α = z + unit n β by abel,
+      show z + unit n β - unit n β = z by abel,
+      show z + unit n α + unit n β - unit n β = z + unit n α by abel]
+    group
+  · -- `α` negative, `β` positive
+    obtain ⟨z, rfl⟩ : ∃ z, y = z + unit n α := ⟨y - unit n α, by abel⟩
+    refine ⟨(U α z)⁻¹, K.inv_mem (hU _ _), ?_⟩
+    rw [show squareBase (z + unit n α) α false β true = z by
+      simp only [squareBase, Bool.false_eq_true, ite_false, ite_true]; abel,
+      ite_eq_right (by decide), plaq_eq]
+    simp only [squarePath, Config.hol, Config.val, Bond.plus, List.map_cons, List.map_nil,
+      List.prod_cons, List.prod_nil, ite_true, Bool.false_eq_true, ite_false, Bool.not_false,
+      Bool.not_true, add_sub_cancel_right]
+    group
+  · -- `α` positive, `β` negative
+    obtain ⟨z, rfl⟩ : ∃ z, y = z + unit n β := ⟨y - unit n β, by abel⟩
+    refine ⟨(U β z)⁻¹, K.inv_mem (hU _ _), ?_⟩
+    rw [show squareBase (z + unit n β) α true β false = z by
+      simp only [squareBase, Bool.false_eq_true, ite_false, ite_true]; abel,
+      ite_eq_right (by decide), plaq_eq]
+    simp only [squarePath, Config.hol, Config.val, Bond.plus, List.map_cons, List.map_nil,
+      List.prod_cons, List.prod_nil, ite_true, Bool.false_eq_true, ite_false, Bool.not_false,
+      Bool.not_true, add_sub_cancel_right]
+    rw [show z + unit n β + unit n α - unit n β = z + unit n α by abel,
+      show z + unit n α - unit n α = z by abel]
+    group
+  · -- both positive
+    refine ⟨1, K.one_mem, ?_⟩
+    rw [← plaqPath_eq_squarePath, ite_eq_left rfl, inv_one, mul_one, one_mul]
+    simp [plaq, squareBase]
+
 /-- The real part of the trace of the transport around a plaquette does not depend on the
 corner at which the path starts or on its orientation. -/
 theorem ntr_reW_hol_squarePath (U : Config N n) (y : Site n) (α β : Fin 4) (a b : Bool) :
     ntr (reW (U.hol (squarePath y α a β b))) =
       ntr (reW (plaq U α β (squareBase y α a β b))) := by
-  cases a <;> cases b
-  · -- both negative
-    obtain ⟨z, rfl⟩ : ∃ z, y = z + unit n α + unit n β := ⟨y - unit n α - unit n β, by abel⟩
-    have e : U.hol (squarePath (z + unit n α + unit n β) α false β false) =
-        ((U α (z + unit n β))⁻¹ * (U β z)⁻¹) * plaq U α β z *
-          ((U α (z + unit n β))⁻¹ * (U β z)⁻¹)⁻¹ := by
-      rw [plaq_eq]
-      simp only [squarePath, Config.hol, Config.val, Bond.plus, List.map_cons, List.map_nil,
-        List.prod_cons, List.prod_nil, ite_true, Bool.false_eq_true, ite_false, Bool.not_false]
-      rw [show z + unit n α + unit n β - unit n α = z + unit n β by abel,
-        show z + unit n β - unit n β = z by abel,
-        show z + unit n α + unit n β - unit n β = z + unit n α by abel]
-      group
-    rw [e, ntr_reW_conj, squareBase]
-    congr 3
-    simp only [Bool.false_eq_true, ite_false]; abel
-  · -- `α` negative, `β` positive
-    obtain ⟨z, rfl⟩ : ∃ z, y = z + unit n α := ⟨y - unit n α, by abel⟩
-    have e : U.hol (squarePath (z + unit n α) α false β true) =
-        (U α z)⁻¹ * (plaq U α β z)⁻¹ * ((U α z)⁻¹)⁻¹ := by
-      rw [plaq_eq]
-      simp only [squarePath, Config.hol, Config.val, Bond.plus, List.map_cons, List.map_nil,
-        List.prod_cons, List.prod_nil, ite_true, Bool.false_eq_true, ite_false, Bool.not_false,
-        Bool.not_true, add_sub_cancel_right]
-      group
-    rw [e, ntr_reW_conj, reW_inv, squareBase]
-    congr 3
-    simp only [Bool.false_eq_true, ite_false, ite_true]; abel
-  · -- `α` positive, `β` negative
-    obtain ⟨z, rfl⟩ : ∃ z, y = z + unit n β := ⟨y - unit n β, by abel⟩
-    have e : U.hol (squarePath (z + unit n β) α true β false) =
-        (U β z)⁻¹ * (plaq U α β z)⁻¹ * ((U β z)⁻¹)⁻¹ := by
-      rw [plaq_eq]
-      simp only [squarePath, Config.hol, Config.val, Bond.plus, List.map_cons, List.map_nil,
-        List.prod_cons, List.prod_nil, ite_true, Bool.false_eq_true, ite_false, Bool.not_false,
-        Bool.not_true, add_sub_cancel_right]
-      rw [show z + unit n β + unit n α - unit n β = z + unit n α by abel,
-        show z + unit n α - unit n α = z by abel]
-      group
-    rw [e, ntr_reW_conj, reW_inv, squareBase]
-    congr 3
-    simp only [Bool.false_eq_true, ite_false, ite_true]; abel
-  · -- both positive
-    have e : squarePath y α true β true = plaqPath α β y := by
-      simp [squarePath, plaqPath, Bond.plus]
-    rw [e, squareBase]
-    simp [plaq]
+  obtain ⟨g, -, e⟩ := exists_hol_squarePath_eq_conj (K := ⊤) (fun _ _ ↦ Subgroup.mem_top _)
+    y α β a b
+  rw [e, ntr_reW_conj]
+  split_ifs
+  exacts [rfl, by rw [reW_inv]]
+
+/-- **The transport around a plaquette started at the other end of its first bond**: the closed
+path which starts at the end of `b = ⟨y, ± e_α⟩` along `b⁻¹` and then turns in the direction `± e_β`
+is the reverse of `squarePath y α a β b'`, conjugated by `U(b)`. -/
+theorem hol_squarePath_plus (U : Config N n) (y : Site n) (α β : Fin 4) (a b : Bool) :
+    U.hol (squarePath (⟨y, α, a⟩ : Bond n).plus α (!a) β b) =
+      (U.val ⟨y, α, a⟩)⁻¹ * (U.hol (squarePath y α a β b))⁻¹ * U.val ⟨y, α, a⟩ := by
+  have hp : (⟨(⟨y, α, a⟩ : Bond n).plus, α, !a⟩ : Bond n).plus = y := Bond.rev_plus _
+  have v₁ : U.val ⟨(⟨y, α, a⟩ : Bond n).plus, α, !a⟩ = (U.val ⟨y, α, a⟩)⁻¹ := Config.val_rev _ _
+  have v₂ : U.val ⟨y, β, b⟩ = (U.val ⟨(⟨y, β, b⟩ : Bond n).plus, β, !b⟩)⁻¹ := by
+    rw [← Config.val_rev]
+    congr 1
+    cases b <;> simp [Bond.rev, Bond.plus]
+  have v₃ : U.val ⟨(⟨y, β, b⟩ : Bond n).plus, α, a⟩ =
+      (U.val ⟨(⟨(⟨y, α, a⟩ : Bond n).plus, β, b⟩ : Bond n).plus, α, !a⟩)⁻¹ := by
+    rw [← Config.val_rev]
+    congr 1
+    cases a <;> cases b <;> simp only [Bond.rev, Bond.plus, Bool.not_not, Bond.mk.injEq] <;>
+      simp <;> abel
+  have v₄ : U.val ⟨(⟨(⟨y, α, a⟩ : Bond n).plus, β, b⟩ : Bond n).plus, β, !b⟩ =
+      (U.val ⟨(⟨y, α, a⟩ : Bond n).plus, β, b⟩)⁻¹ := Config.val_rev _ _
+  simp only [squarePath, Config.hol, List.map_cons, List.map_nil, List.prod_cons, List.prod_nil,
+    mul_one, Bool.not_not]
+  rw [hp, v₁, v₂, v₃, v₄]
+  group
 
 /-- The summand of the action does not depend on the order of the two directions. -/
 theorem actionTerm_comm (U : Config N n) (μ ν : Fin 4) (x : Site n) :
@@ -193,17 +237,26 @@ theorem measurePreserving_pullback :
 /-! ### The invariance of the action -/
 
 omit [NeZero n] [CompactSpace G.carrier] in
+/-- **The image of a closed path around a plaquette** is the closed path around the image
+plaquette, from the image of its first corner, with the orientations `a`, `b` changed by the signs
+`ε_α`, `ε_β`. -/
+theorem map_bond_squarePath (y : Site n) (α : Fin 4) (a : Bool) (β : Fin 4) (b : Bool) :
+    (squarePath y α a β b).map h.bond =
+      squarePath (h.site y) (h.perm α) (a == h.sign α) (h.perm β) (b == h.sign β) := by
+  have h1 := h.bond_plus ⟨y, α, a⟩
+  have h2 := h.bond_plus ⟨(⟨y, α, a⟩ : Bond n).plus, β, b⟩
+  have h3 := h.bond_plus ⟨y, β, b⟩
+  simp only [bond] at h1 h2 h3
+  simp only [squarePath, List.map_cons, List.map_nil, bond, h1, h2, h3]
+  cases a <;> cases b <;> cases h.sign α <;> cases h.sign β <;> rfl
+
+omit [NeZero n] [CompactSpace G.carrier] in
 /-- The image of the boundary of a plaquette is the boundary of a plaquette, started at one of
 its corners in one of its two orientations. -/
 theorem map_bond_plaqPath (μ ν : Fin 4) (x : Site n) :
     (plaqPath μ ν x).map h.bond =
       squarePath (h.site x) (h.perm μ) (h.sign μ) (h.perm ν) (h.sign ν) := by
-  have h1 := h.bond_plus ⟨x, μ, true⟩
-  have h2 := h.bond_plus ⟨x + unit n μ, ν, true⟩
-  have h3 := h.bond_plus ⟨x, ν, true⟩
-  simp only [bond, Bond.plus, ite_true, Bool.true_beq] at h1 h2 h3
-  simp only [plaqPath, squarePath, List.map_cons, List.map_nil, bond, Bool.true_beq,
-    Bool.false_beq, Bond.plus, h1, h2, h3]
+  rw [plaqPath_eq_squarePath, map_bond_squarePath, Bool.true_beq, Bool.true_beq]
 
 omit [CompactSpace G.carrier] in
 /-- The summand of the action of `hU` for a plaquette `p` is that of `U` for `hp`

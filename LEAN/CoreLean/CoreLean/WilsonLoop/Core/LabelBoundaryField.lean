@@ -1,6 +1,7 @@
 import CoreLean.WilsonLoop.Core.BoundaryField
 import CoreLean.WilsonLoop.Core.History
 import CoreLean.WilsonLoop.Core.MinimalSequenceDepth
+import CoreLean.WilsonLoop.GaugeGroup.LieSpace
 
 /-!
 # The boundary fields of a label and of a formation — `def:boundary-field`, `def:other-terms`(ii)
@@ -25,13 +26,16 @@ in `Core/LabelBoundaryCovariance.lean`.
 
 * `CoreLean.WilsonLoop.BoundaryParams`: the numbers of the boundary fields of the labels, those of
   the plaquette tests (`CubeTestParams`) with the transport rule `𝔱` and the Core's conditions
-  `M ≥ L² M_c` and `M₁ ≤ M_c`; `BoundaryParams.toBoundaryNumbers`: the numbers of a step for the
-  sequence of a label.
+  `M ≥ L² M_c` and `M₁ ≤ M_c`; `CubeTestParams.toBoundaryNumbers`,
+  `BoundaryParams.toBoundaryNumbers`: the numbers of a step for the sequence of a label.
 * `CoreLean.WilsonLoop.Label.boundaryRegion`: `𝖸 = cl(Λ_n \ Λ_{n+1})` (`def:boundary-field`(i)).
 * `CoreLean.WilsonLoop.Label.boundarySeq`: the sequence of a label localised to `𝖸`, of the order
   `n + 1`; `Label.boundaryData`: the mixed data of a configuration.
 * `CoreLean.WilsonLoop.Label.stepBoundaryField`: `𝐇^{(n)}(𝐔)` of a label of the order `≥ n + 1`,
   recorded on the bonds `𝖲 = Label.boundaryBonds (n + 1)` as a form of the fine lattice.
+* `CoreLean.WilsonLoop.Label.stepBoundaryBonds`, `Label.stepBoundaryFieldLie`: the set `𝖲` and
+  the boundary field `𝐇^{(n)}(𝐔)` as bonds of `T^{(n)}` and as a field with values in `𝔤`, the
+  form which the change of variables `Ψ_{n+1}` (`Core/BoundaryChange.lean`) takes.
 * `CoreLean.WilsonLoop.Label.Formation.boundaryBonds`: the bonds `𝖲_i` of the step which formed
   the regions of the index `i`.
 * `CoreLean.WilsonLoop.Label.Formation.boundaryFields`: the boundary fields `h_i = 𝐇^{(i-1)}(𝐔)` of
@@ -43,6 +47,11 @@ in `Core/LabelBoundaryCovariance.lean`.
   `.boundaryFields_step_of_ne`, `.boundaryFields_operation`: the recursion.
 * `CoreLean.WilsonLoop.Label.Formation.boundaryFields_eq_zero_of_notMem`: the field of the index
   `i` vanishes off `𝖲_i`.
+* `CoreLean.WilsonLoop.Label.measurable_stepBoundaryField`,
+  `CoreLean.WilsonLoop.Label.Formation.measurable_boundaryFields`: the boundary fields are Borel
+  functions of the configuration, with no hypothesis.
+* `CoreLean.WilsonLoop.Label.val_stepBoundaryFieldLie`: the field with values in `𝔤` is
+  `eq:covariant-boundary-field` where that lies in `𝔤`.
 * `CoreLean.WilsonLoop.Label.distGE_step_Ω_sdiff_boundarySeq`: the localised sequence reaches the
   boundary of `Ω_{n+1}` (the remark after `def:minimal-sequence`).
 * `CoreLean.WilsonLoop.Label.mem_step_Ω_iff_of_dinf_le`: near the boundary of `Ω_{n+1}`, two close
@@ -98,6 +107,24 @@ structure BoundaryParams (C : CubeSystem) (G : GaugeGroup N) extends CubeTestPar
   /-- `M₁ ≤ M_c`, from the first condition `M_c ≥ L R₂ M₁` of Core `eq:layer-condition`. -/
   M₁_le : M₁ ≤ C.L ^ eMc
 
+/-- **The numbers of the boundary field** (`BoundaryNumbers`) for the sequences of the labels,
+which have the block size `M = L^{eM}` and the separation `27`: those of the plaquette tests, with a
+transport rule and `M_c ≤ M`. -/
+@[simps]
+def CubeTestParams.toBoundaryNumbers {C : CubeSystem} {G : GaugeGroup N} (P : CubeTestParams C G)
+    (𝔱 : TransportRule G C.toScales) (h : P.eMc ≤ C.eM) : BoundaryNumbers G C.toScales C.eM 27 where
+  r := P.r
+  hr := P.hr
+  hG := P.hG
+  𝔱 := 𝔱
+  eMc := P.eMc
+  heMc := P.heMc
+  eMc_le := h
+  le_R := le_rfl
+  M₁ := P.M₁
+  a₀v := P.a₀v
+  a₁v := P.a₁v
+
 namespace BoundaryParams
 
 variable {C : CubeSystem} {G : GaugeGroup N} (P : BoundaryParams C G)
@@ -108,19 +135,9 @@ theorem eMc_le_eM : P.eMc ≤ C.eM :=
 
 /-- The numbers of the boundary field of a step (`BoundaryNumbers`) for the sequence of a label,
 which has the block size `M` and the separation `27`. -/
-@[simps]
-def toBoundaryNumbers : BoundaryNumbers G C.toScales C.eM 27 where
-  r := P.r
-  hr := P.hr
-  hG := P.hG
-  𝔱 := P.𝔱
-  eMc := P.eMc
-  heMc := P.heMc
-  eMc_le := P.eMc_le_eM
-  le_R := le_rfl
-  M₁ := P.M₁
-  a₀v := P.a₀v
-  a₁v := P.a₁v
+@[simps!]
+def toBoundaryNumbers : BoundaryNumbers G C.toScales C.eM 27 :=
+  P.toCubeTestParams.toBoundaryNumbers P.𝔱 P.eMc_le_eM
 
 end BoundaryParams
 
@@ -242,6 +259,18 @@ theorem stepBoundaryField_fineBond {F : GField G C.size} {b : Fin 4 × Site (C.c
   simp only [stepBoundaryField, hb', ↓reduceIte]
   exact congrArg _ (Prod.ext rfl (CubeGrid.cubeOf_centre (g := C.cells n _) b.2))
 
+variable (P ℓ n hn) in
+/-- **The boundary field `𝐇^{(n)}(𝐔)` of a label is a Borel function of the configuration `𝐔`**
+(`DomainSeq.measurable_covariantBoundaryField`). -/
+@[fun_prop]
+theorem measurable_stepBoundaryField : Measurable (ℓ.stepBoundaryField P n hn) := by
+  classical
+  refine measurable_pi_iff.2 fun μ ↦ measurable_pi_iff.2 fun x ↦ ?_
+  unfold stepBoundaryField
+  split_ifs
+  · exact (measurable_pi_apply _).comp (DomainSeq.measurable_covariantBoundaryField ..)
+  · exact measurable_const
+
 omit [CompactSpace G.carrier] in
 variable (P) in
 /-- **The localised sequence reaches the boundary of the new domain** (Core, the remark after
@@ -260,10 +289,10 @@ The Core's argument: `Ω_{n+1}(𝖸)` contains every point of `𝖸` at the dist
 `𝖸ᶜ` (`subset_minimalDomain_of_distGE`, the depth estimate of the remark after
 `def:minimal-sequence`), so a point `x` of `Ω_{n+1}` outside it lies within `t_{n+1}` of a point
 `z ∉ 𝖸 = Λ_n \ Λ_{n+1}`.  If `z ∉ Λ_n`, `x` is at the distance `8 M R_{n+1} a_{n+1}` from `z`
-(`Label.distGE_newΩ_Z`); if `z ∈ Λ_{n+1} ⊆ Ω_{n+1}^{∼-2}`, every point of `Ω_{n+1}ᶜ` is at the
-distance `2 M R_{n+1} a_{n+1}` from `z`.  Both exceed `t_{n+1} + a_{n+1}`, since `M₁ ≤ M_c`,
-`M ≥ L² M_c` and `R_{n+1} ≥ 1` (`minimalDepth_add_pow_le`; the condition `hLR` is only that of
-`Label.step`). -/
+(`Label.distGE_Z_of_mem_newRegions`); if `z ∈ Λ_{n+1} ⊆ Ω_{n+1}^{∼-2}`, every point of
+`Ω_{n+1}ᶜ` is at the distance `2 M R_{n+1} a_{n+1}` from `z`.  Both exceed `t_{n+1} + a_{n+1}`,
+since `M₁ ≤ M_c`, `M ≥ L² M_c` and `R_{n+1} ≥ 1` (`minimalDepth_add_pow_le`; the condition `hLR` is
+only that of `Label.step`). -/
 theorem distGE_step_Ω_sdiff_boundarySeq {ℓ₀ : Label C n} {hk : n < C.k}
     {σ : ℓ₀.StepChoice hk} {hLR : 27 < 8 * C.L * C.R (n + 1)} :
     DistGE (C.L ^ (n + 1))
@@ -293,17 +322,17 @@ theorem distGE_step_Ω_sdiff_boundarySeq {ℓ₀ : Label C n} {hk : n < C.k}
   rcases hz with hzΛ | hzΛ
   · -- `z ∈ Z_n`, at the distance `8 M R_{n+1} a_{n+1}` from `Ω_{n+1}`
     rw [step_Λ_of_ne _ _ (by omega)] at hzΛ
-    have h := ℓ₀.distGE_newΩ_Z hk x hxΩ z (mem_compl.2 hzΛ)
+    have h := ℓ₀.distGE_Z_of_mem_newRegions σ.region.2 x hxΩ z (mem_compl.2 hzΛ)
     have hs : 8 * C.M * C.R (n + 1) * C.L ^ (n + 1) = 8 * (C.r (n + 1) hk).side := by
       rw [C.r_side (j := n + 1) hk]; ring
     rw [hs, Blocks.dinf_comm] at h
     omega
   · -- `z ∈ Λ_{n+1} ⊆ Ω_{n+1}^{∼-2}`, at the distance `2 M R_{n+1} a_{n+1}` from `Ω_{n+1}ᶜ`
     rw [step_Λ_succ] at hzΛ
-    have hz2 : z ∈ (C.r (n + 1) hk).unionSites (Cubes.shrink 2 (ℓ₀.newΩ hk σ.P σ.Q)) :=
-      CubeGrid.unionSites_mono (σ.newΛ_subset_Λ0.trans (ℓ₀.Λ0_subset_shrink_two hk)) hzΛ
+    have hz2 : z ∈ (C.r (n + 1) hk).unionSites (Cubes.shrink 2 ↑σ.region) :=
+      CubeGrid.unionSites_mono σ.newΛ_subset_shrink_two hzΛ
     have h := (C.r (n + 1) hk).distGE_unionSites (r := 2)
-      (X := Cubes.shrink 2 (ℓ₀.newΩ hk σ.P σ.Q)) (Y := (ℓ₀.newΩ hk σ.P σ.Q)ᶜ)
+      (X := Cubes.shrink 2 ↑σ.region) (Y := (↑σ.region)ᶜ)
       (fun c hc c' hc' hn ↦ mem_compl.1 hc' (Cubes.mem_shrink.1 hc c' hn)) z hz2 y
       (by rw [CubeGrid.unionSites_compl]; exact hy)
     have := Blocks.dinf_triangle z x y
@@ -338,8 +367,9 @@ omit [CompactSpace G.carrier] in
 /-- **The bonds across the boundary of `Ω_{n+1}` lie in `𝖸`** (Core, `def:step-regions`, as in the
 proof of `lem:boundary-covariance`(i)): for a label formed by a step, a site of `Ω_{n+1}` and a site
 outside it at the `ℓ^∞`-distance at most `L^{n+1}` both lie in `𝖸 = Λ_n \ Λ_{n+1}`.  The new
-domain `Ω_{n+1}` is at the distance `8 M R_{n+1} a_{n+1}` from `Z_n = Λ_nᶜ` (`distGE_newΩ_Z`), and
-`Λ_{n+1} ⊆ Ω_{n+1}^{∼-2}` at the distance `2 M R_{n+1} a_{n+1}` from the complement of `Ω_{n+1}`. -/
+domain `Ω_{n+1}` is at the distance `8 M R_{n+1} a_{n+1}` from `Z_n = Λ_nᶜ`
+(`distGE_Z_of_mem_newRegions`), and `Λ_{n+1} ⊆ Ω_{n+1}^{∼-2}` at the distance `2 M R_{n+1} a_{n+1}`
+from the complement of `Ω_{n+1}`. -/
 theorem mem_boundaryRegion_of_mem_step_Ω {ℓ₀ : Label C n} {hk : n < C.k}
     {σ : ℓ₀.StepChoice hk} {hLR : 27 < 8 * C.L * C.R (n + 1)} {x x' : Site C.size}
     (hx : x ∈ (ℓ₀.step σ hLR).Ω (n + 1)) (hx' : x' ∉ (ℓ₀.step σ hLR).Ω (n + 1))
@@ -354,7 +384,7 @@ theorem mem_boundaryRegion_of_mem_step_Ω {ℓ₀ : Label C n} {hk : n < C.k}
   have hΛ : ∀ z, Blocks.dinf x z ≤ C.L ^ (n + 1) → z ∈ (ℓ₀.step σ hLR).Λ n := fun z hz ↦ by
     rw [step_Λ_of_ne _ _ (by omega)]
     by_contra hzΛ
-    have h := ℓ₀.distGE_newΩ_Z hk x hx z (mem_compl.2 hzΛ)
+    have h := ℓ₀.distGE_Z_of_mem_newRegions σ.region.2 x hx z (mem_compl.2 hzΛ)
     have hs : 8 * C.M * C.R (n + 1) * C.L ^ (n + 1) = 8 * (C.r (n + 1) hk).side := by
       rw [C.r_side (j := n + 1) hk]; ring
     omega
@@ -362,15 +392,64 @@ theorem mem_boundaryRegion_of_mem_step_Ω {ℓ₀ : Label C n} {hk : n < C.k}
   have hΛ' : ∀ z, Blocks.dinf z x' ≤ C.L ^ (n + 1) → z ∉ (ℓ₀.step σ hLR).Λ (n + 1) :=
     fun z hz hzΛ ↦ by
       rw [step_Λ_succ] at hzΛ
-      have hz2 : z ∈ (C.r (n + 1) hk).unionSites (Cubes.shrink 2 (ℓ₀.newΩ hk σ.P σ.Q)) :=
-        CubeGrid.unionSites_mono (σ.newΛ_subset_Λ0.trans (ℓ₀.Λ0_subset_shrink_two hk)) hzΛ
+      have hz2 : z ∈ (C.r (n + 1) hk).unionSites (Cubes.shrink 2 ↑σ.region) :=
+        CubeGrid.unionSites_mono σ.newΛ_subset_shrink_two hzΛ
       have h := (C.r (n + 1) hk).distGE_unionSites (r := 2)
-        (X := Cubes.shrink 2 (ℓ₀.newΩ hk σ.P σ.Q)) (Y := (ℓ₀.newΩ hk σ.P σ.Q)ᶜ)
+        (X := Cubes.shrink 2 ↑σ.region) (Y := (↑σ.region)ᶜ)
         (fun c hc c' hc' hn ↦ mem_compl.1 hc' (Cubes.mem_shrink.1 hc c' hn)) z hz2 x'
         (by rw [CubeGrid.unionSites_compl]; exact mem_compl.2 hx')
       omega
   exact ⟨mem_boundaryRegion.2 ⟨hΛ x (by simp), hΛ' x hd⟩,
     mem_boundaryRegion.2 ⟨hΛ x' hd, hΛ' x' (by simp)⟩⟩
+
+/-! #### The set `𝖲` and the boundary field with values in `𝔤` -/
+
+/-- **The set `𝖲` of the step to the order `n + 1`, as bonds of `T^{(n)}`** (Core,
+`def:boundary-field`(ii)): the bonds whose records lie in `Label.boundaryBonds (n + 1)`, the
+bonds of `𝖻^*(Ω_{n+1})` with an end in `S^{∼2}_{n+1}`. -/
+def stepBoundaryBonds (ℓ : Label C ord) (n : ℕ) (hn : n + 1 ≤ C.k) :
+    Set (Fin 4 × Site (C.cellNum n)) :=
+  C.fineBond n (Nat.le_of_succ_le hn) ⁻¹' ℓ.boundaryBonds (n + 1)
+
+/-- **The boundary field `𝐇^{(n)}(𝐔)` of a label with values in `𝔤`** (Core,
+`def:boundary-field`(ii), (iii)), at the bonds of `T^{(n)}`: the projection onto `𝔤` of
+`Label.stepBoundaryField` at the record of the bond.  On `𝖲` it is the field
+`eq:covariant-boundary-field` where that lies in `𝔤` (`val_stepBoundaryFieldLie`), and `0`
+off `𝖲`.  The projection `LieSpace.proj` is orthogonal for the Hilbert–Schmidt scalar product,
+not contracting for the operator norm: a bound on the operator norm of `𝐇^{(n)}` passes to this
+field where the value lies in `𝔤` (by `lem:logarithm`(ii), where the argument of the logarithm
+is within `r_G` of `1`). -/
+def stepBoundaryFieldLie (P : BoundaryParams C G) (ℓ : Label C ord) (n : ℕ) (hn : n + 1 ≤ C.k)
+    (F : GField G C.size) (b : Fin 4 × Site (C.cellNum n)) : GaugeGroup.LieSpace P.hG :=
+  GaugeGroup.LieSpace.proj P.hG
+    (ℓ.stepBoundaryField P n hn F b.1 ((C.cells n (Nat.le_of_succ_le hn)).centre b.2))
+
+variable {P : BoundaryParams C G} {ℓ : Label C ord} {n : ℕ} {hn : n + 1 ≤ C.k}
+
+/-- **The boundary field with values in `𝔤` is `eq:covariant-boundary-field`** at a bond of `𝖲`
+where the value of that field lies in `𝔤`. -/
+theorem val_stepBoundaryFieldLie {F : GField G C.size} {b : Fin 4 × Site (C.cellNum n)}
+    (hb : b ∈ ℓ.stepBoundaryBonds n hn)
+    (hmem : ℓ.toDomainSeq.covariantBoundaryField P.toBoundaryNumbers (ℓ.boundaryRegion n) n hn F b
+      ∈ G.lie) :
+    GaugeGroup.LieSpace.val (ℓ.stepBoundaryFieldLie P n hn F b) =
+      ℓ.toDomainSeq.covariantBoundaryField P.toBoundaryNumbers (ℓ.boundaryRegion n) n hn F b := by
+  rw [stepBoundaryFieldLie, stepBoundaryField_fineBond hb, GaugeGroup.LieSpace.proj_eq_mk hmem,
+    GaugeGroup.LieSpace.val_mk]
+
+/-- The boundary field with values in `𝔤` vanishes off `𝖲`. -/
+theorem stepBoundaryFieldLie_of_notMem {F : GField G C.size} {b : Fin 4 × Site (C.cellNum n)}
+    (hb : b ∉ ℓ.stepBoundaryBonds n hn) : ℓ.stepBoundaryFieldLie P n hn F b = 0 := by
+  rw [stepBoundaryFieldLie, stepBoundaryField_of_notMem hb, map_zero]
+
+variable (P ℓ n hn) in
+/-- **The boundary field with values in `𝔤` is a Borel function of the configuration.** -/
+theorem measurable_stepBoundaryFieldLie : Measurable (ℓ.stepBoundaryFieldLie P n hn) := by
+  refine measurable_pi_iff.2 fun b ↦ ?_
+  have h := (GaugeGroup.LieSpace.projL P.hG).continuous.measurable.comp
+    ((measurable_pi_apply ((C.cells n (Nat.le_of_succ_le hn)).centre b.2)).comp
+      ((measurable_pi_apply b.1).comp (measurable_stepBoundaryField P ℓ n hn)))
+  exact h
 
 end Label
 
@@ -467,6 +546,17 @@ theorem boundaryFields_eq_zero_of_notMem {n : ℕ} {ℓ : Label C n} (f : ℓ.Fo
     · rw [boundaryBonds_step_of_ne _ _ _ _ hi] at hx
       rw [boundaryFields_step_of_ne _ _ _ _ _ hi, ih hx]
   | operation f ρ hLR ih => exact ih hx
+
+/-- **The boundary fields of a formed label are a Borel function of the configuration**
+(`Label.measurable_stepBoundaryField`, by induction on the formation). -/
+@[fun_prop]
+theorem measurable_boundaryFields {n : ℕ} {ℓ : Label C n} (f : ℓ.Formation) :
+    Measurable (f.boundaryFields (G := G) P) := by
+  induction f with
+  | zero => exact measurable_const
+  | @step n ℓ f hk σ hLR ih =>
+    exact measurable_update'.comp (ih.prodMk ((ℓ.step σ hLR).measurable_stepBoundaryField P n hk))
+  | operation f ρ hLR ih => exact ih
 
 /-- The bonds `𝖲_i` of the indices above the order of the label are empty. -/
 theorem boundaryBonds_of_lt {n : ℕ} {ℓ : Label C n} (f : ℓ.Formation) {i : ℕ} (hi : n < i) :

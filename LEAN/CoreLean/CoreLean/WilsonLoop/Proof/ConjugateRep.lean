@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.GaugeGroup.IrrepCharacter
 import CoreLean.WilsonLoop.Proof.LoopSymmetry
 
 /-!
@@ -17,6 +18,8 @@ with the conjugate characters, and `W_{𝒞̄}` is the complex conjugate of `W_�
 ## Main results
 
 * `CoreLean.WilsonLoop.Irrep.conj_character`: `χ̄(g)` is the complex conjugate of `χ(g)`.
+* `CoreLean.WilsonLoop.Irrep.conj_character_eq_character_inv`: `χ̄(g) = χ(g⁻¹)`, the analogue of
+  Mathlib's `Representation.char_dual`.
 * `CoreLean.WilsonLoop.Ensemble.observable_conj`: `W_{𝒞̄}` is the complex conjugate of `W_𝒞`.
 * `CoreLean.WilsonLoop.Ensemble.expect_observable_conj`: `𝔼[W_{𝒞̄}]` is the complex conjugate of
   `𝔼[W_𝒞]`.
@@ -108,6 +111,12 @@ def Irrep.conj (π : Irrep G) : Irrep G where
     π.conj.character g = conj (π.character g) := by
   change ntr ((π.toHom g : Matrix (Fin π.dim) (Fin π.dim) ℂ).map conj) = _
   simp [Irrep.character, ntr, Matrix.trace, map_sum]
+
+/-- `χ̄(g) = χ(g⁻¹)`: the conjugate of a unitary representation has the character of its dual
+(Mathlib's `Representation.char_dual`), by `Irrep.character_inv`. -/
+theorem Irrep.conj_character_eq_character_inv (π : Irrep G) (g : G.carrier) :
+    π.conj.character g = π.character g⁻¹ := by
+  rw [Irrep.conj_character, Irrep.character_inv]
 
 /-- The ensemble `𝒞̄` of the loops of `𝒞` with the conjugate characters ([WL], before
 `cor:symmetries`). -/

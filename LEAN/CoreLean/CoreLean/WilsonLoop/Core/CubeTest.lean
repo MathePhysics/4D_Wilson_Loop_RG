@@ -110,34 +110,6 @@ namespace WilsonLoop
 
 variable {N : ℕ}
 
-/-! ### Auxiliary results -/
-
-section Aux
-
-/-- A closed set meets the set where two functions continuous on it agree in a closed set. -/
-theorem isClosed_inter_setOf_eq {X Z : Type*} [TopologicalSpace X] [TopologicalSpace Z]
-    [T2Space Z] {K : Set X} {f g : X → Z} (hK : IsClosed K) (hf : ContinuousOn f K)
-    (hg : ContinuousOn g K) : IsClosed (K ∩ {x | f x = g x}) :=
-  (hf.prodMk hg).preimage_isClosed_of_isClosed hK isClosed_diagonal
-
-end Aux
-
-namespace SupportField
-
-variable {G : GaugeGroup N} {n : ℕ} [NeZero n] {D : Finset (Site n)}
-
-/-- The extension of a field on `D` by a background depends continuously on both. -/
-theorem continuous_extend_prod :
-    Continuous fun p : GField G n × SupportField G D ↦ p.2.extend p.1 := by
-  refine continuous_pi fun μ ↦ continuous_pi fun x ↦ ?_
-  by_cases h : (μ, x) ∈ bondsIn D
-  · simp only [extend, h, ↓reduceDIte]
-    exact (continuous_apply _).comp continuous_snd
-  · simp only [extend, h, ↓reduceDIte]
-    exact (continuous_apply x).comp ((continuous_apply μ).comp continuous_fst)
-
-end SupportField
-
 /-! ### Measurability of the regularity of data -/
 
 section RegularData
@@ -205,37 +177,9 @@ the averages at the bonds of the layers with both ends in `□^{∼4}`, which ar
 (`CoreLean.WilsonLoop.continuousOn_fieldAverage_layerAvgDomain`), and the data of these orders are
 continuous in `V_j` (`CoreLean.WilsonLoop.continuous_cubeData_of_le`); there are no constraints
 of the orders `i > j` (`CoreLean.WilsonLoop.cubeSeq_Ω_succ`). -/
-theorem isClosed_cubeGraph (α : ℝ) : IsClosed (cubeGraph C hr eMc M₁ heMc j hj c hG α) := by
-  set W := cubeSupport C j hj c 4
-  set D := cubeSeq C eMc M₁ heMc j hj c
-  set E : GField G (C.cellNum j) × SupportField G W → GField G C.size :=
-    fun p ↦ p.2.extend (cubeData C hr j hj p.1).background with hE_def
-  have hE : Continuous E := SupportField.continuous_extend_prod.comp
-    (((continuous_cubeData_background C hr j hj).comp continuous_fst).prodMk continuous_snd)
-  set K := {p : GField G (C.cellNum j) × SupportField G W | E p ∈ layerAvgDomain hr D W}
-  have hK : IsClosed K := (isClosed_layerAvgDomain hr D W).preimage hE
-  have e : cubeGraph C hr eMc M₁ heMc j hj c hG α = (K ∩ {p | ∀ i (hi : i ≤ C.k),
-      ∀ b ∈ D.layerBonds i hi, (C.cells i hi).centre b.2 ∈ W →
-        (C.cells i hi).centre (b.2 + unit _ b.1) ∈ W →
-          fieldAverage C.toScales hr i hi (E p) b.1 b.2 = cubeData C hr j hj p.1 i b.1 b.2}) ∩
-      Prod.snd ⁻¹' regularFields D W hG α := by
-    ext p
-    simp only [cubeGraph, cubeConstraintSet, constraintSet, fieldsWithData, avgDomainOn, K,
-      W, D, hE_def, Set.mem_ofPred_eq, Set.mem_inter_iff, Set.mem_preimage]
-    tauto
-  rw [e]
-  refine IsClosed.inter ?_ ((isClosed_regularFields D W hG α).preimage continuous_snd)
-  simp only [Set.ofPred_forall]
-  refine isClosed_inter_iInter_of_inter hK fun i ↦ isClosed_inter_iInter_of_inter hK fun hi ↦
-    isClosed_inter_iInter_of_inter hK fun b ↦ isClosed_inter_iInter_of_inter hK fun hb ↦
-    isClosed_inter_iInter_of_inter hK fun hb1 ↦ isClosed_inter_iInter_of_inter hK fun hb2 ↦ ?_
-  rcases Nat.lt_or_ge j i with hji | hij
-  · exact absurd hb (D.notMem_layerBonds_of_lt (cubeSeq_Ω_succ C eMc M₁ heMc j hj c) hi hji b)
-  refine isClosed_inter_setOf_eq hK ?_ ?_
-  · exact (continuousOn_fieldAverage_layerAvgDomain hi hb hb1 hb2).comp
-      hE.continuousOn fun p hp ↦ hp
-  · exact ((continuous_apply b.2).comp ((continuous_apply b.1).comp
-      ((continuous_cubeData_of_le C hr hj hij).comp continuous_fst))).continuousOn
+theorem isClosed_cubeGraph (α : ℝ) : IsClosed (cubeGraph C hr eMc M₁ heMc j hj c hG α) :=
+  isClosed_preimage_minimiserGraph (d := fun V ↦ cubeData C hr j hj V)
+    (cubeSeq_Ω_succ C eMc M₁ heMc j hj c) (fun _ hi ↦ continuous_cubeData_of_le C hr hj hi) α
 
 variable {C hr eMc M₁ heMc j hj c hG}
 
@@ -261,21 +205,21 @@ variable {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} (C : CubeSystem)
   (c : (C.s j hj).Idx) (hG : G.LieInput) (a₀v a₁v : ℝ)
 
 /-- The quantity `φ(U) = sup_{p ⊂ □^∼} (a_j/a₀)² |U(∂p) - 1|` of `eq:plaquette-test` for a field
-on `□^{∼4}`, in `[0, ∞]`. -/
+on `□^{∼4}`, in `[0, ∞]` (`CubeSystem.plaqTestValue` on `□^∼`). -/
 def cubeTestValue (U : SupportField G (cubeSupport C j hj c 4)) : ℝ≥0∞ :=
-  ENNReal.ofReal (cubePlaqValue C j hj c U)
+  C.plaqTestValue j (cubeSupport C j hj c 1) U
 
 omit [CompactSpace G.carrier] in
 /-- `φ` is a continuous function of the field. -/
 theorem continuous_cubeTestValue : Continuous (cubeTestValue (G := G) C j hj c) :=
-  ENNReal.continuous_ofReal.comp (continuous_cubePlaqValue C j hj c)
+  C.continuous_plaqTestValue j _
 
 omit [CompactSpace G.carrier] in
 /-- `φ` is gauge invariant (`lem:action`(ii), `lem:norms`(ii)). -/
 theorem cubeTestValue_gauge (U : SupportField G (cubeSupport C j hj c 4))
     (u : Site C.size → G.carrier) :
-    cubeTestValue C j hj c (U.gauge u) = cubeTestValue C j hj c U := by
-  rw [cubeTestValue, cubeTestValue, cubePlaqValue_gauge]
+    cubeTestValue C j hj c (U.gauge u) = cubeTestValue C j hj c U :=
+  C.plaqTestValue_gauge j (cubeSupport_one_subset_four C j hj c) U u
 
 /-- The data `V_□` of the cube are regular with the constant `a^v_1` (Core, `def:regular-data`,
 `def:cube-minimiser`(ii)). -/
@@ -414,10 +358,9 @@ variable {κ : ℝ} {t : ℝ≥0∞}
 
 /-- **The soft decomposition by the plaquette tests** (Core, `def:soft-test`):
 `ϱ = ∑_{P ⊆ s} Π_P ϱ`. -/
-theorem sum_cubeSoftPiece (ϱ : Measure (GField G (C.cellNum j))) (hκ : 0 < κ)
-    (s : Finset (C.s j hj).Idx) :
+theorem sum_cubeSoftPiece (ϱ : Measure (GField G (C.cellNum j))) (s : Finset (C.s j hj).Idx) :
     ∑ P ∈ s.powerset, cubeSoftPiece C hr eMc M₁ heMc j hj hG a₀v a₁v ϱ κ t s P = ϱ :=
-  sum_softPiece ϱ hκ (fun c ↦ measurable_cubeTest C hr eMc M₁ heMc j hj c hG a₀v a₁v) s
+  sum_softPiece ϱ (fun c ↦ measurable_cubeTest C hr eMc M₁ heMc j hj c hG a₀v a₁v) s
 
 /-- **The support of a term of the decomposition**: `Π_P ϱ` lives on the fields at which the
 tests of the cubes of `s` outside `P` are below `(1 + κ_s) t`, and those of the cubes of `P`
@@ -454,11 +397,11 @@ theorem ae_cubeSoftPiece_passed (ϱ : Measure (GField G (C.cellNum j))) (hκ : 0
 the fine field.  The fine lattice `T^{(0)}` is written with `L · (cellNum 1)` points per side
 (`CoreLean.WilsonLoop.Scales.L_mul_cellNum_succ`). -/
 theorem cubeSoftPiece_renorm (h1 : 1 ≤ C.k) (ϱ : Measure (GField G (C.L * C.cellNum 1)))
-    (hκ : 0 < κ) (t : ℝ≥0∞) (s P : Finset (C.s 1 h1).Idx) :
+    (t : ℝ≥0∞) (s P : Finset (C.s 1 h1).Idx) :
     cubeSoftPiece C hr eMc M₁ heMc 1 h1 hG a₀v a₁v (renorm G hr C.L ϱ) κ t s P =
       renorm G hr C.L (softPiece ϱ κ t
         (fun c U ↦ cubeTest C hr eMc M₁ heMc 1 h1 c hG a₀v a₁v (blockAverage G hr C.L U)) s P) :=
-  softPiece_renorm G hr C.L ϱ hκ t
+  softPiece_renorm G hr C.L ϱ t
     (fun c ↦ measurable_cubeTest C hr eMc M₁ heMc 1 h1 c hG a₀v a₁v) s P
 
 /-- **The test function `χ_j(X)` of the step `j` on a set `X`** (Core, `def:soft-test`; [WL]
@@ -475,9 +418,9 @@ theorem cubeTestProduct_mem_Icc (κ : ℝ) (t : ℝ≥0∞) (X : Finset (Site C.
     cubeTestProduct C hr eMc M₁ heMc j hj hG a₀v a₁v κ t X V ∈ Set.Icc (0 : ℝ) 1 :=
   softProduct_mem_Icc _ _ _ _
 
-theorem measurable_cubeTestProduct (hκ : 0 < κ) (t : ℝ≥0∞) (X : Finset (Site C.size)) :
+theorem measurable_cubeTestProduct (t : ℝ≥0∞) (X : Finset (Site C.size)) :
     Measurable (cubeTestProduct C hr eMc M₁ heMc j hj hG a₀v a₁v κ t X) :=
-  measurable_softProduct hκ (fun c ↦ measurable_cubeTest C hr eMc M₁ heMc j hj c hG a₀v a₁v) _
+  measurable_softProduct (fun c ↦ measurable_cubeTest C hr eMc M₁ heMc j hj c hG a₀v a₁v) _
 
 end Soft
 
@@ -540,10 +483,10 @@ theorem testProduct_mem_Icc (j : ℕ) (hj : j ≤ C.k) (κ : ℝ) (t : ℝ≥0�
     (V : GField G (C.cellNum j)) : P.testProduct j hj κ t X V ∈ Set.Icc (0 : ℝ) 1 :=
   cubeTestProduct_mem_Icc ..
 
-/-- The test function `χ_j(X)` is a measurable function of the field, for a positive softness. -/
-theorem measurable_testProduct (j : ℕ) (hj : j ≤ C.k) {κ : ℝ} (hκ : 0 < κ) (t : ℝ≥0∞)
+/-- The test function `χ_j(X)` is a measurable function of the field. -/
+theorem measurable_testProduct (j : ℕ) (hj : j ≤ C.k) {κ : ℝ} (t : ℝ≥0∞)
     (X : Finset (Site C.size)) : Measurable (P.testProduct j hj κ t X) :=
-  measurable_cubeTestProduct C P.hr P.eMc P.M₁ P.heMc j hj P.hG P.a₀v P.a₁v hκ t X
+  measurable_cubeTestProduct C P.hr P.eMc P.M₁ P.heMc j hj P.hG P.a₀v P.a₁v t X
 
 end CubeTestParams
 

@@ -13,6 +13,8 @@ is `p ↦ T p (v p)` (resp. `p ↦ T p ∘L S p`).  Both are compositions with a
 ## Main statements
 
 * `AnalyticAt.clm_apply`, `AnalyticAt.clm_comp`.
+* `AnalyticAt.abs`: the absolute value of a real analytic function is analytic where the function
+  does not vanish.
 -/
 
 variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
@@ -33,3 +35,13 @@ theorem AnalyticAt.clm_apply {v : D → E} (hT : AnalyticAt 𝕜 T x) (hv : Anal
 theorem AnalyticAt.clm_comp {S : D → G →L[𝕜] E} (hT : AnalyticAt 𝕜 T x)
     (hS : AnalyticAt 𝕜 S x) : AnalyticAt 𝕜 (fun p ↦ (T p).comp (S p)) x :=
   ((ContinuousLinearMap.compL 𝕜 G E F).analyticAt_bilinear (T x, S x)).comp_of_eq (hT.prod hS) rfl
+
+/-- **The absolute value of a real analytic function is analytic where it does not vanish**:
+near such a point it is the function or its negative. -/
+theorem AnalyticAt.abs {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {f : E → ℝ} {x : E}
+    (hf : AnalyticAt ℝ f x) (h : f x ≠ 0) : AnalyticAt ℝ (fun t ↦ |f t|) x := by
+  rcases h.lt_or_gt with h | h
+  · exact hf.neg.congr <| (hf.continuousAt.eventually_lt continuousAt_const h).mono
+      fun t ht ↦ (abs_of_neg ht).symm
+  · exact hf.congr <| (continuousAt_const.eventually_lt hf.continuousAt h).mono
+      fun t ht ↦ (abs_of_pos ht).symm

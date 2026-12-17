@@ -2,9 +2,10 @@ import Mathlib.Algebra.Module.Projective
 import Mathlib.LinearAlgebra.Determinant
 import Mathlib.LinearAlgebra.Isomorphisms
 import Mathlib.LinearAlgebra.Matrix.Block
+import Mathlib.LinearAlgebra.Matrix.SchurComplement
 
 /-!
-# The determinant of a block-triangular linear map, and of a map which descends along a surjection
+# Block-triangular determinants, descent along a surjection, and Sylvester's identity
 
 For a linear map `T` of a product `M₁ × M₂` of finite free modules whose block `M₂ → M₁` (or
 `M₁ → M₂`) vanishes, `det T` is the product of the determinants of the diagonal blocks
@@ -28,6 +29,9 @@ on `ker q` and of `f` (`LinearMap.det_eq_det_mul_det_of_surjective`), Mathlib's
 * `LinearMap.det_eq_of_fst_comp_eq_fst`, `LinearMap.det_eq_of_snd_comp_eq_snd`.
 * `LinearMap.det_eq_det_mul_det_of_surjective`: the determinant of a map which descends along a
   surjection.
+* `LinearMap.det_eq_of_semiconj`: `det B' = det B` when a linear equivalence carries `B` to `B'`.
+* `LinearMap.det_one_add_comp_comm`, `LinearMap.det_one_sub_comp_comm`: Sylvester's identity
+  `det (1 + f g) = det (1 + g f)` for `f : M → N`, `g : N → M`.
 
 ## Implementation notes
 
@@ -155,5 +159,46 @@ theorem det_eq_det_mul_det_of_surjective {q : E →ₗ[R] F} [Module.Free R (ker
   rw [det_eq_det_mul_det (ker q) e hle, he', hf', det_conj]
 
 end Surjective
+
+section Semiconj
+
+variable {R M M' : Type*} [CommRing R] [AddCommGroup M] [Module R M] [AddCommGroup M']
+  [Module R M']
+
+/-- **A linear equivalence which carries `B` to `B'` preserves the determinant**: if
+`e ∘ B = B' ∘ e`, then `det B' = det B`.  It is `LinearMap.det_conj` with the hypothesis stated
+pointwise. -/
+theorem det_eq_of_semiconj {B : M →ₗ[R] M} {B' : M' →ₗ[R] M'} (e : M ≃ₗ[R] M')
+    (h : Function.Semiconj e B B') : LinearMap.det B' = LinearMap.det B := by
+  rw [← LinearMap.det_conj B e]
+  congr 1
+  ext y
+  simpa using (h (e.symm y)).symm
+
+end Semiconj
+
+section Sylvester
+
+variable {R M N : Type*} [CommRing R] [AddCommGroup M] [Module R M] [Module.Free R M]
+  [Module.Finite R M] [AddCommGroup N] [Module R N] [Module.Free R N] [Module.Finite R N]
+
+/-- **Sylvester's determinant identity** for linear maps: for `f : M → N` and `g : N → M` between
+finite free modules, `det (1 + f g) = det (1 + g f)` (`Matrix.det_one_add_mul_comm`). -/
+theorem det_one_add_comp_comm (f : M →ₗ[R] N) (g : N →ₗ[R] M) :
+    LinearMap.det (1 + f ∘ₗ g) = LinearMap.det (1 + g ∘ₗ f) := by
+  classical
+  let bM := Free.chooseBasis R M
+  let bN := Free.chooseBasis R N
+  rw [← det_toMatrix bN, ← det_toMatrix bM, map_add, map_add, toMatrix_one, toMatrix_one,
+    toMatrix_comp bN bM bN, toMatrix_comp bM bN bM, Matrix.det_one_add_mul_comm]
+
+/-- **Sylvester's determinant identity** with a minus sign: `det (1 - f g) = det (1 - g f)`
+(`Matrix.det_one_sub_mul_comm`); upstream's `RetainedUnit.det_one_sub_comp_comm` is the real
+finite-dimensional case. -/
+theorem det_one_sub_comp_comm (f : M →ₗ[R] N) (g : N →ₗ[R] M) :
+    LinearMap.det (1 - f ∘ₗ g) = LinearMap.det (1 - g ∘ₗ f) := by
+  rw [sub_eq_add_neg, sub_eq_add_neg, ← neg_comp, det_one_add_comp_comm, comp_neg]
+
+end Sylvester
 
 end LinearMap

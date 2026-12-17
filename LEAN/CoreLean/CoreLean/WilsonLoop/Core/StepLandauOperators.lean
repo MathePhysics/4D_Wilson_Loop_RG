@@ -192,12 +192,12 @@ current constant `L³ α`, for the sequence regarded with the block size `L^{m�
 (`HoldsOnRegularFieldsReblock`): `exists_holdsAt_and_retainedLandauRealAt_reblock_of_regularField`
 on the sequence of `D`. -/
 theorem exists_holdsOnRegularFieldsReblock
-    (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hG : G.LieInput)
+    [ConnectedSpace G.carrier] (hG : G.LieInput)
     (L : ℕ) :
     ∃ K : LandauOperatorsConstants, ∃ m₁ : ℕ, ∃ a > (0 : ℝ), ∃ Mc ≥ L,
       K.HoldsOnRegularFieldsReblock hG L m₁ Mc a := by
   obtain ⟨K, m₁, a, ha, Mc, hMc, h⟩ :=
-    exists_holdsAt_and_retainedLandauRealAt_reblock_of_regularField G.isClosed_mats hconn hG L
+    exists_holdsAt_and_retainedLandauRealAt_reblock_of_regularField hG L
   refine ⟨K, m₁, a, ha, Mc, hMc, fun S hS e he R _ D hM α hα hαa U hU ↦ ?_⟩
   obtain ⟨hm, h, -⟩ := h D.toSeqDom hS hM _ hα hαa
     ((restrict_univ_mem_regularFields_iff hG hα U).1 hU)
@@ -216,10 +216,10 @@ of `thm:unit-lattice` uses it (upstream's `first_bound_at`, `landau_first_identi
 It follows from `exists_holdsOnRegularFieldsReblock` by the invariance under the block size,
 `WalkLocal.retainedLandauOperatorsAt_retainedBaseReblock_iff`. -/
 theorem exists_holdsOnRegularFields
-    (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hG : G.LieInput)
+    [ConnectedSpace G.carrier] (hG : G.LieInput)
     (L : ℕ) :
     ∃ K : LandauOperatorsConstants, ∃ a > (0 : ℝ), ∃ Mc ≥ L, K.HoldsOnRegularFields hG L Mc a :=
-  let ⟨K, _, a, ha, Mc, hMc, h⟩ := exists_holdsOnRegularFieldsReblock hconn hG L
+  let ⟨K, _, a, ha, Mc, hMc, h⟩ := exists_holdsOnRegularFieldsReblock hG L
   ⟨K, a, ha, Mc, hMc, HoldsOnRegularFields.of_reblock h⟩
 
 end WilsonLoop

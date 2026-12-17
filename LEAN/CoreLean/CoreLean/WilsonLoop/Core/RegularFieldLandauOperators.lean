@@ -157,8 +157,8 @@ current constant `L³ α`, and the Landau operators there preserve `𝔤` (`Reta
 block size `L^{m₁}` with the constants `(C_pf a, 0)` and `γ = L³ α`, and `thm:landau-operators`
 (`WalkLocal.retained_landau_operators`) and the realness of its operators
 (`WalkLocal.exists_retainedLandauRealAt_of_regWide`) apply to it. -/
-theorem exists_holdsAt_and_retainedLandauRealAt_reblock_of_regularField (hGc : IsClosed G.mats)
-    (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hG : G.LieInput)
+theorem exists_holdsAt_and_retainedLandauRealAt_reblock_of_regularField [CompactSpace G.carrier]
+    [ConnectedSpace G.carrier] (hG : G.LieInput)
     (L : ℕ) :
     ∃ K : LandauOperatorsConstants, ∃ m₁ : ℕ, ∃ a > (0 : ℝ), ∃ Mc ≥ L,
       ∀ S : SeqDom, S.L = L → Mc ≤ S.L ^ S.mM → ∀ (U : Config N (SequenceAverages.N0 S)) {α : ℝ},
@@ -177,16 +177,16 @@ theorem exists_holdsAt_and_retainedLandauRealAt_reblock_of_regularField (hGc : I
   have hL3 : 3 ≤ L := hR₀ ▸ R₀.three_le_L
   -- `thm:landau-operators`
   obtain ⟨M₁, R₁, -, hR₁, ϱb, a₂, δ, B, ha₂, hδ, hB, -, -, -, -, -, -, Bβ, Bmix, hBβ, hLandau⟩ :=
-    retained_landau_operators R₀ G hGc hG hconn (ā₀ := 1) (cPair := 1) (c₄ := 1) (cRS := 1)
-      (cDiv := 1) one_pos one_pos one_pos one_pos one_pos
+    retained_landau_operators R₀ G G.isClosed_mats hG G.isConnected_carrier (ā₀ := 1) (cPair := 1)
+      (c₄ := 1) (cRS := 1) (cDiv := 1) one_pos one_pos one_pos one_pos one_pos
   let K : LandauOperatorsConstants := ⟨δ, B, Bβ, Bmix, hδ, hB,
     fun β h₀ h₁ ↦ (hBβ β 1 h₀ h₁ one_pos le_rfl).1,
     fun ε β hε hε₁ h₀ h₁ ↦ (hBβ β ε h₀ h₁ hε hε₁).2.2⟩
   -- the realness of the operators of `thm:landau-operators`
-  obtain ⟨aR, haR, hReal⟩ := exists_retainedLandauRealAt_of_regWide hGc hconn hG L hL3
+  obtain ⟨aR, haR, hReal⟩ := exists_retainedLandauRealAt_of_regWide hG L hL3
   -- `lem:plaquette-fields`, with the box grid above `M₁`
   obtain ⟨m₁, R₂, ρ, cBox, BBox, hm₁, hm₂, -, -, hcBox, -, -, hPlaq⟩ :=
-    RetainedVariational.retained_plaquette_fields R₀ hG hGc hconn M₁
+    RetainedVariational.retained_plaquette_fields R₀ hG G.isClosed_mats G.isConnected_carrier M₁
   obtain ⟨_, _, _, _, _, _, _, -, -, -, -, -, -, -, hPlaq⟩ := hPlaq
   rw [hR₀] at hLandau hPlaq hR₁
   set Cpf := RetainedVariational.retainedPlaquetteCoefficient L R₂ BBox
@@ -280,8 +280,8 @@ operators there preserve `𝔤`.
 It follows from `exists_holdsAt_and_retainedLandauRealAt_reblock_of_regularField` by the
 invariance under the block size (`WalkLocal.retainedLandauOperatorsAt_retainedBaseReblock_iff`,
 `WalkLocal.retainedLandauRealAt_retainedBaseReblock_iff`). -/
-theorem exists_holdsAt_and_retainedLandauRealAt_of_regularField (hGc : IsClosed G.mats)
-    (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hG : G.LieInput)
+theorem exists_holdsAt_and_retainedLandauRealAt_of_regularField [CompactSpace G.carrier]
+    [ConnectedSpace G.carrier] (hG : G.LieInput)
     (L : ℕ) :
     ∃ K : LandauOperatorsConstants, ∃ a > (0 : ℝ), ∃ Mc ≥ L,
       ∀ S : SeqDom, S.L = L → Mc ≤ S.L ^ S.mM → ∀ (U : Config N (SequenceAverages.N0 S)) {α : ℝ},
@@ -289,7 +289,7 @@ theorem exists_holdsAt_and_retainedLandauRealAt_of_regularField (hGc : IsClosed 
           K.HoldsAt hG S U ((L : ℝ) ^ 3 * α) ∧
           RetainedLandauRealAt hG univ U (current (PairConcrete.aC S) hG U) := by
   obtain ⟨K, _, a, ha, Mc, hMc, h⟩ :=
-    exists_holdsAt_and_retainedLandauRealAt_reblock_of_regularField hGc hconn hG L
+    exists_holdsAt_and_retainedLandauRealAt_reblock_of_regularField hG L
   refine ⟨K, a, ha, Mc, hMc, fun S hS hM U α hα hαa hU ↦ ?_⟩
   obtain ⟨hm, hK, hR⟩ := h S hS hM U hα hαa hU
   exact ⟨(K.holdsAt_retainedBaseReblock_iff hG _ hm _ _ _).1 hK,

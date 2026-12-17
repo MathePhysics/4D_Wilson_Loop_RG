@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.GaugeGroup.Trace
 import CoreLean.WilsonLoop.Proof.Expectation
 
 /-!
@@ -29,18 +30,8 @@ variable {N n : ℕ} {G : GaugeGroup N}
 
 /-- `|χ(g)| ≤ 1` for the normalised character of a unitary representation ([WL], before
 `eq:representation-constant`). -/
-theorem Irrep.norm_character_le_one (π : Irrep G) (g : G.carrier) : ‖π.character g‖ ≤ 1 := by
-  have hd : (0 : ℝ) < π.dim := Nat.cast_pos.2 π.dim_pos
-  have htr : ‖(π.toHom g : Matrix (Fin π.dim) (Fin π.dim) ℂ).trace‖ ≤ π.dim := by
-    calc ‖(π.toHom g : Matrix (Fin π.dim) (Fin π.dim) ℂ).trace‖
-        ≤ ∑ i : Fin π.dim, ‖(π.toHom g : Matrix (Fin π.dim) (Fin π.dim) ℂ) i i‖ :=
-          norm_sum_le _ _
-      _ ≤ ∑ _i : Fin π.dim, (1 : ℝ) :=
-          Finset.sum_le_sum fun i _ ↦ entry_norm_bound_of_unitary (π.toHom g).2 i i
-      _ = π.dim := by simp
-  unfold Irrep.character ntr
-  rw [norm_mul, norm_inv, Complex.norm_natCast]
-  exact (mul_le_mul_of_nonneg_left htr (inv_nonneg.2 hd.le)).trans_eq (inv_mul_cancel₀ hd.ne')
+theorem Irrep.norm_character_le_one (π : Irrep G) (g : G.carrier) : ‖π.character g‖ ≤ 1 :=
+  norm_ntr_le_one (π.toHom g).2
 
 /-- A character is a continuous function on the group. -/
 theorem Irrep.continuous_character (π : Irrep G) : Continuous π.character := by

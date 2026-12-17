@@ -1,5 +1,7 @@
 import Mathlib.Probability.Distributions.Gaussian.Multivariate
 import CoreLean.GaussDensity
+import CoreLean.Vendor.GaussianIntegral
+import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.Analytic
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.QuadraticForm.Basic
 import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianForm
 
@@ -22,6 +24,9 @@ import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianForm
 * `ProbabilityTheory.integral_exp_neg_half_eq_inv_re_root`: the normalisation
   `∫ e^{-Q/2} = det(A/2π)^{-1/2}` on `ι → ℝ`, `A` the matrix of `Q`.
 * `ProbabilityTheory.gaussianOfForm_eq_gaussM`: on `ι → ℝ`, `μ_Q = gaussM A`.
+* `Matrix.PosDef.integral_cexp_quadratic_form_zero`: upstream's vendored complex Gaussian
+  integral `Balaban.integral_cexp_quadratic_form` at a zero linear term is the real one,
+  `Matrix.PosDef.integral_exp_neg_dotProduct_mulVec_div_two`.
 * `ProbabilityTheory.map_gaussianOfForm_eq_multivariateGaussian`: **in linear coordinates
   `e : E ≃L[ℝ] (ι → ℝ)`, the image of `μ_Q` is `multivariateGaussian 0 A⁻¹`**, `A` the matrix of
   `Q ∘ e⁻¹`; so `μ_Q` is the centred Gaussian with the covariance `Q⁻¹`.
@@ -113,3 +118,19 @@ theorem retainedFluctuationMeasure_eq_gaussianOfForm (B : LinearMap.BilinForm �
   simp_rw [← withDensity_eq_gaussianOfForm μ, LinearMap.BilinMap.toQuadraticMap_apply, neg_div]
 
 end ProbabilityTheory
+
+/-- **Upstream's vendored complex Gaussian integral at a zero linear term is the real one**:
+`Balaban.integral_cexp_quadratic_form` with `J = 0` is the real Gaussian integral
+`∫ e^{-y ⬝ A y / 2} dy = (2π)^{|ι|/2} / √(det A)`
+(`Matrix.PosDef.integral_exp_neg_dotProduct_mulVec_div_two`). -/
+theorem Matrix.PosDef.integral_cexp_quadratic_form_zero {ι : Type*} [Fintype ι]
+    {A : Matrix ι ι ℝ} (hA : A.PosDef) :
+    ∫ φ : ι → ℝ, Complex.exp (-(1 / 2 : ℂ) * ((φ ⬝ᵥ A *ᵥ φ : ℝ) : ℂ) +
+        ∑ i, (0 : ι → ℂ) i * (φ i : ℂ)) =
+      ((∫ y : ι → ℝ, Real.exp (-(y ⬝ᵥ A *ᵥ y) / 2) : ℝ) : ℂ) := by
+  classical
+  rw [Balaban.integral_cexp_quadratic_form A hA 0, hA.integral_exp_neg_dotProduct_mulVec_div_two]
+  simp only [Pi.zero_apply, zero_mul, mul_zero, Finset.sum_const_zero, Complex.exp_zero, mul_one]
+  rw [Complex.ofReal_div, Complex.ofReal_cpow (by positivity), div_eq_inv_mul, Complex.ofReal_inv]
+  push_cast
+  ring_nf

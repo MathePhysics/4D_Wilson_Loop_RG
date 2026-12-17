@@ -17,6 +17,8 @@ constraint set is nonempty and lies in `𝒪_W`; the nonemptiness for regular da
 
 * `CoreLean.WilsonLoop.avgDomainOn`: the domain `𝒪_W` of the averages read by the constraints of
   the layers, for fields on `W` continued by the datum `V₀`.
+* `CoreLean.WilsonLoop.minimiserGraph`: the graph `{(V, U) | U ∈ 𝔘_W(α) ∩ 𝔙_W(V) ∩ 𝒪_W}` of the
+  variational problem on `W`, on the space of all data.
 
 ## Main statements
 
@@ -27,6 +29,8 @@ constraint set is nonempty and lies in `𝒪_W`; the nonemptiness for regular da
 * `CoreLean.WilsonLoop.exists_isMinimal_of_nonempty`: if `𝔘_W(α) ∩ 𝔙_W(V)` is nonempty and lies in
   `𝒪_W`, a minimal field exists.
 * `CoreLean.WilsonLoop.isCompact_setOf_isMinimal`: the minimal fields then form a compact set.
+* `CoreLean.WilsonLoop.isClosed_preimage_minimiserGraph`, `isClosed_minimiserGraph`: the graph is
+  closed, also for data which depend continuously on a parameter at the orders the sequence reads.
 
 ## References
 
@@ -127,6 +131,136 @@ theorem isCompact_setOf_isMinimal (hG : G.LieInput) (α : ℝ) (V : Data G S)
     exact hK.inter_right (isClosed_Iic.preimage SupportField.continuous_action)
 
 end Problem
+
+/-! ### Continuity of the continuation of a field -/
+
+section Aux
+
+/-- A closed set meets the set where two functions continuous on it agree in a closed set. -/
+theorem isClosed_inter_setOf_eq {X Z : Type*} [TopologicalSpace X] [TopologicalSpace Z]
+    [T2Space Z] {K : Set X} {f g : X → Z} (hK : IsClosed K) (hf : ContinuousOn f K)
+    (hg : ContinuousOn g K) : IsClosed (K ∩ {x | f x = g x}) :=
+  (hf.prodMk hg).preimage_isClosed_of_isClosed hK isClosed_diagonal
+
+end Aux
+
+namespace SupportField
+
+variable {G : GaugeGroup N} {n : ℕ} [NeZero n] {D : Finset (Site n)}
+
+/-- The extension of a field on `D` by a background depends continuously on both. -/
+theorem continuous_extend_prod :
+    Continuous fun p : GField G n × SupportField G D ↦ p.2.extend p.1 := by
+  refine continuous_pi fun μ ↦ continuous_pi fun x ↦ ?_
+  by_cases h : (μ, x) ∈ bondsIn D
+  · simp only [extend, h, ↓reduceDIte]
+    exact (continuous_apply _).comp continuous_snd
+  · simp only [extend, h, ↓reduceDIte]
+    exact (continuous_apply x).comp ((continuous_apply μ).comp continuous_fst)
+
+end SupportField
+
+section Extend
+
+variable {G : GaugeGroup N} {n : ℕ} [NeZero n] {D : Finset (Site n)} {X : Type*}
+  {f : X → GField G n} {g : X → SupportField G D}
+
+/-- The extension of a field on `D` by a background, both continuous in a parameter, is
+continuous in it. -/
+theorem _root_.Continuous.supportFieldExtend [TopologicalSpace X] (hf : Continuous f)
+    (hg : Continuous g) : Continuous fun x ↦ (g x).extend (f x) :=
+  SupportField.continuous_extend_prod.comp (hf.prodMk hg)
+
+/-- The extension of a field on `D` by a background, both continuous on a set, is continuous on
+it. -/
+theorem _root_.ContinuousOn.supportFieldExtend [TopologicalSpace X] {s : Set X}
+    (hf : ContinuousOn f s) (hg : ContinuousOn g s) :
+    ContinuousOn (fun x ↦ (g x).extend (f x)) s :=
+  -- The functions are given explicitly: unifying with the goal would unfold `SupportField.extend`.
+  Continuous.comp_continuousOn (g := fun p : GField G n × SupportField G D ↦ p.2.extend p.1)
+    (f := fun x ↦ (f x, g x)) SupportField.continuous_extend_prod (hf.prodMk hg)
+
+/-- The extension of a field on `D` by a background, both measurable in a parameter, is
+measurable in it. -/
+theorem _root_.Measurable.supportFieldExtend [MeasurableSpace X] (hf : Measurable f)
+    (hg : Measurable g) : Measurable fun x ↦ (g x).extend (f x) :=
+  SupportField.continuous_extend_prod.measurable.comp (hf.prodMk hg)
+
+end Extend
+
+/-! ### The graph of the problem -/
+
+section Graph
+
+variable {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} {S : Scales} {e : ℕ} {he : e ≤ S.mT}
+  {R : ℕ} (hr : G.IsLogRadius r) (D : DomainSeq S e he R) (W : Finset (Site S.size))
+  (hG : G.LieInput)
+
+/-- **The graph of the variational problem on `W`**, on the space of all data: the pairs `(V, U)`
+with `U ∈ 𝔘_W(α) ∩ 𝔙_W(V) ∩ 𝒪_W` (Core, `def:minimal`, `def:support`), where `𝒪_W`
+(`CoreLean.WilsonLoop.avgDomainOn`) is the domain on which the averages read by the constraints
+are continuous.  Where `𝔘_W(α) ∩ 𝔙_W(V) ⊆ 𝒪_W` its fibre over `V` is the constraint set of the
+Core (`mk_mem_minimiserGraph_iff`). -/
+def minimiserGraph (α : ℝ) : SetRel (Data G S) (SupportField G W) :=
+  {p | p.2 ∈ constraintSet hr D W hG α p.1 ∩ avgDomainOn hr D W p.1}
+
+variable {hr D W hG}
+
+/-- **The graph of a variational problem with data depending on a parameter is closed**: for a
+sequence `D` with no domain of the order `j + 1` and data `d x` which depend continuously on `x`
+at the orders `i ≤ j`, the pairs `(x, U)` with `U ∈ 𝔘_W(α) ∩ 𝔙_W(d x) ∩ 𝒪_W` form a closed set.
+The constraints read the data at the layers only (`DomainSeq.notMem_layerBonds_of_lt`), the
+averages they read are continuous on `𝒪_W`
+(`CoreLean.WilsonLoop.continuousOn_fieldAverage_layerAvgDomain`), and the continuation of a field
+by the datum `V₀` is continuous in both. -/
+theorem isClosed_preimage_minimiserGraph {X : Type*} [TopologicalSpace X] {d : X → Data G S}
+    {j : ℕ} (hΩ : D.Ω (j + 1) = ∅) (hd : ∀ i ≤ j, Continuous fun x ↦ d x i) (α : ℝ) :
+    IsClosed {p : X × SupportField G W | (d p.1, p.2) ∈ minimiserGraph hr D W hG α} := by
+  set E : X × SupportField G W → GField G S.size := fun p ↦ p.2.extend (d p.1).background
+    with hE_def
+  have hb : Continuous fun x ↦ (d x).background :=
+    (GField.continuous_cast _).comp (hd 0 (Nat.zero_le _))
+  have hE : Continuous E := (hb.comp continuous_fst).supportFieldExtend continuous_snd
+  set K := {p : X × SupportField G W | E p ∈ layerAvgDomain hr D W}
+  have hK : IsClosed K := (isClosed_layerAvgDomain hr D W).preimage hE
+  have e : {p : X × SupportField G W | (d p.1, p.2) ∈ minimiserGraph hr D W hG α} =
+      (K ∩ {p | ∀ i (hi : i ≤ S.k), ∀ b ∈ D.layerBonds i hi, (S.cells i hi).centre b.2 ∈ W →
+        (S.cells i hi).centre (b.2 + unit _ b.1) ∈ W →
+          fieldAverage S hr i hi (E p) b.1 b.2 = d p.1 i b.1 b.2}) ∩
+      Prod.snd ⁻¹' regularFields D W hG α := by
+    ext p
+    simp only [minimiserGraph, constraintSet, fieldsWithData, avgDomainOn, K, hE_def,
+      Set.mem_ofPred_eq, Set.mem_inter_iff, Set.mem_preimage]
+    tauto
+  rw [e]
+  refine IsClosed.inter ?_ ((isClosed_regularFields D W hG α).preimage continuous_snd)
+  simp only [Set.ofPred_forall]
+  refine isClosed_inter_iInter_of_inter hK fun i ↦ isClosed_inter_iInter_of_inter hK fun hi ↦
+    isClosed_inter_iInter_of_inter hK fun b ↦ isClosed_inter_iInter_of_inter hK fun hb ↦
+    isClosed_inter_iInter_of_inter hK fun hb1 ↦ isClosed_inter_iInter_of_inter hK fun hb2 ↦ ?_
+  rcases Nat.lt_or_ge j i with hji | hij
+  · exact absurd hb (D.notMem_layerBonds_of_lt hΩ hi hji b)
+  refine isClosed_inter_setOf_eq hK ?_ ?_
+  · exact (continuousOn_fieldAverage_layerAvgDomain hi hb hb1 hb2).comp
+      hE.continuousOn fun p hp ↦ hp
+  · exact ((continuous_apply b.2).comp ((continuous_apply b.1).comp
+      ((hd i hij).comp continuous_fst))).continuousOn
+
+variable (hr D W hG) in
+/-- **The graph of the variational problem is closed** (`isClosed_preimage_minimiserGraph` for the
+identity of the data). -/
+theorem isClosed_minimiserGraph (α : ℝ) : IsClosed (minimiserGraph hr D W hG α) :=
+  isClosed_preimage_minimiserGraph (d := id) (D.Ω_eq_empty _ S.k.lt_succ_self)
+    (fun i _ ↦ continuous_apply i) α
+
+/-- Where the constraint set lies in `𝒪_W`, the fibre of the graph is the constraint set
+`𝔘_W(α) ∩ 𝔙_W(V)` of the Core. -/
+theorem mk_mem_minimiserGraph_iff {α : ℝ} {V : Data G S}
+    (hO : constraintSet hr D W hG α V ⊆ avgDomainOn hr D W V) {U : SupportField G W} :
+    (V, U) ∈ minimiserGraph hr D W hG α ↔ U ∈ constraintSet hr D W hG α V :=
+  ⟨fun h ↦ h.1, fun h ↦ ⟨h, hO h⟩⟩
+
+end Graph
 
 end WilsonLoop
 

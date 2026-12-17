@@ -1,5 +1,6 @@
 import CoreLean.BlockPartition
 import CoreLean.Lattice
+import CoreLean.WilsonLoop.Lattice.ConfigCast
 
 /-!
 # The `ℓ^∞`-distance of the discrete torus and its balls
@@ -15,6 +16,8 @@ which are the cubes of the grids of the Core and their enlargements.
 
 ## Main definitions
 
+* `CoreLean.Blocks.infDinf x S`: the `ℓ^∞`-distance from a point to a finite set, `⊤` for the
+  empty set.
 * `CoreLean.WilsonLoop.siteBox c ρ`: the closed `ℓ^∞`-ball of radius `ρ` about the site `c`,
   as a `Finset` of sites.
 * `CoreLean.WilsonLoop.FitsHalfTorus S`: `S` lies in a box of the lattice of a side of less than
@@ -25,8 +28,10 @@ which are the cubes of the grids of the Core and their enlargements.
 * `CoreLean.Blocks.dinf_le_iff`: `|x - y|_∞ ≤ d` iff `cd (x μ - y μ) ≤ d` for every `μ`.
 * `CoreLean.Blocks.dinf_eq_zero`: `dinf` separates points; with `dinf_comm` and `dinf_triangle`
   this makes `dinf` a metric (with values in `ℕ`).
-* `CoreLean.Blocks.dinf_add_right`, `CoreLean.Blocks.dinf_add_left`: translation invariance.
+* `CoreLean.Blocks.dinf_add_right`, `CoreLean.Blocks.dinf_add_left`: translation invariance;
+  `CoreLean.Blocks.dinf_cast`: invariance under the transport along an equality of sizes.
 * `CoreLean.Blocks.dinf_le_half`: the diameter of the torus is at most `N / 2`.
+* `CoreLean.Blocks.exists_infDinf_eq`: the distance to a nonempty finite set is attained.
 
 ## Implementation notes
 
@@ -58,6 +63,13 @@ theorem dinf_add_right (x y z : Pt N) : dinf (x + z) (y + z) = dinf x y := by
 theorem dinf_add_left (x y z : Pt N) : dinf (z + x) (z + y) = dinf x y := by
   simp [dinf]
 
+/-- The distance is invariant under the transport of the sites along an equality of sizes. -/
+@[simp]
+theorem dinf_cast {n n' : ℕ} (h : n = n') (x y : Site n) :
+    dinf (x.cast h) (y.cast h) = dinf x y := by
+  subst h
+  rfl
+
 /-- The distance of a point to itself vanishes. -/
 @[simp]
 theorem dinf_self (x : Pt N) : dinf x x = 0 := by
@@ -78,6 +90,50 @@ theorem dinf_pos {x y : Pt N} : 0 < dinf x y ↔ x ≠ y := by
 /-- No two points of the torus are further apart than `N / 2`. -/
 theorem dinf_le_half (x y : Pt N) : dinf x y ≤ N / 2 :=
   dinf_le_iff.2 fun _ => cd_le_half _
+
+/-! ### The distance from a point to a set -/
+
+/-- **The `ℓ^∞`-distance from a point to a finite set** `min_{y ∈ S} |x - y|_∞`, in `ℕ∞`, with
+the value `⊤` for the empty set. -/
+noncomputable def infDinf (x : Pt N) (S : Finset (Pt N)) : ℕ∞ :=
+  S.inf fun y ↦ (dinf x y : ℕ∞)
+
+omit [NeZero N] in
+theorem le_infDinf_iff {x : Pt N} {S : Finset (Pt N)} {d : ℕ∞} :
+    d ≤ infDinf x S ↔ ∀ y ∈ S, d ≤ dinf x y :=
+  Finset.le_inf_iff
+
+omit [NeZero N] in
+theorem infDinf_le {x y : Pt N} {S : Finset (Pt N)} (hy : y ∈ S) : infDinf x S ≤ dinf x y :=
+  Finset.inf_le (f := fun y ↦ (dinf x y : ℕ∞)) hy
+
+omit [NeZero N] in
+@[simp]
+theorem infDinf_empty (x : Pt N) : infDinf x ∅ = ⊤ := Finset.inf_empty
+
+omit [NeZero N] in
+/-- **The distance to a nonempty finite set is attained.** -/
+theorem exists_infDinf_eq (x : Pt N) {S : Finset (Pt N)} (hS : S.Nonempty) :
+    ∃ y ∈ S, infDinf x S = dinf x y :=
+  Finset.exists_mem_eq_inf S hS _
+
+/-- The distance to a set is `0` exactly at its points. -/
+@[simp]
+theorem infDinf_eq_zero {x : Pt N} {S : Finset (Pt N)} : infDinf x S = 0 ↔ x ∈ S := by
+  refine ⟨fun h ↦ ?_, fun h ↦ nonpos_iff_eq_zero.1 ((infDinf_le h).trans (by
+    rw [dinf_self, Nat.cast_zero]))⟩
+  by_contra hx
+  have : (1 : ℕ∞) ≤ infDinf x S := le_infDinf_iff.2 fun y hy ↦ by
+    have hxy : x ≠ y := fun hxy ↦ hx (hxy ▸ hy)
+    exact_mod_cast Nat.one_le_iff_ne_zero.2 fun h0 ↦ hxy (dinf_eq_zero.1 h0)
+  simp [h] at this
+
+omit [NeZero N] in
+/-- The distance to a set is finite exactly for a nonempty set. -/
+@[simp]
+theorem infDinf_eq_top {x : Pt N} {S : Finset (Pt N)} : infDinf x S = ⊤ ↔ S = ∅ := by
+  refine ⟨fun h ↦ Finset.eq_empty_of_forall_notMem fun y hy ↦ ?_, fun h ↦ h ▸ infDinf_empty x⟩
+  simpa [h] using infDinf_le (x := x) hy
 
 end Blocks
 

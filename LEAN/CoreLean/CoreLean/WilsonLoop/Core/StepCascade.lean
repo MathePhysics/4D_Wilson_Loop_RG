@@ -1,0 +1,362 @@
+import CoreLean.WilsonLoop.Core.AxialTransport
+import CoreLean.WilsonLoop.Core.DeviationTest
+import CoreLean.WilsonLoop.Core.StepRegions
+
+/-!
+# The region of small fields of a step as a function of the fluctuation field
+
+The region `Λ_{n+1}` of a step (Core, `Continuum Limit Drafts/BALABAN_CORE.tex`,
+`def:step-regions`(vi)) is formed by a cascade which reads the fluctuation field `A` through the
+bonds at which it fails the second test `g_n ‖A(b)‖ ≥ ϑ_n / K_m`
+(`CoreLean.WilsonLoop.CubeSystem.cascadeRegion`).  This file states and proves how the region
+depends on the field, `lem:region-cascade`(i) (its last clause), (ii)–(iv) and (vi).  As in the
+Core ("let `Ω_{n+1}` and `𝖱` be given"), the objects depend on the label only through the region
+`Ω = Ω_{n+1}`, a union of cubes of `𝗋_{n+1}`.
+
+## Main definitions
+
+* `CoreLean.WilsonLoop.failingBonds a t`: the bonds `b` with `t ≤ a b`, for the magnitudes
+  `a b = g_n ‖A(b)‖` of a field and the threshold `t = ϑ_n / K_m`.
+* `CoreLean.WilsonLoop.CubeSystem.fluctTestBonds`: the set `𝖳` of the bonds of the tests of the
+  fluctuation, the union of the sets `(□'^{∼2})^*` of the cubes `□'` of `𝗌_{n+1}` in
+  `Ω_{n+1}^{∼-1}` (`def:boundary-field`(iv)).
+
+## Main statements
+
+* `CoreLean.WilsonLoop.measurable_failingBonds`, `exists_failingBonds_eq`: the failing bonds are
+  a measurable function of measurable magnitudes, and every set of bonds is one.
+* `CoreLean.WilsonLoop.Scales.mem_bondsMeeting_of_centralBondAt_mem`: a bond of `T^{(n+1)}` whose
+  central bond meets a union of cells of `T^{(n+1)}` meets it;
+  `Scales.centralBondAt_ne_of_mem_stepStarBonds`, `Scales.mem_stepStarBonds_of_mem_bondsMeeting`:
+  a bond of `𝖻^*(X)` is no central bond, and it is a bond of `𝖻^*(Y)` if it has an end in `Y`.
+* `CoreLean.WilsonLoop.CubeSystem.fluctTestBonds_subset_stepStarBonds`: `𝖳 ⊆ 𝖻^*(Ω_{n+1})`, so
+  that the tests of the fluctuation read the field on `𝖻^*(Ω_{n+1})` only.
+* `CoreLean.WilsonLoop.CubeSystem.cubeSupport_subset_unionSites`,
+  `cubeSupport_two_subset_unionSites`, `cubeSupport_four_subset_unionSites`: the sets `□'^{∼l}` of
+  the cubes `□'` of `𝗌_{n+1}` in `Ω^{∼-1}_{n+1}` lie in `Ω_{n+1}` for `L + l ≤ L²`, in particular
+  for `l = 2` and `l = 4` (`lem:old-tests`(iii)).
+* `CoreLean.WilsonLoop.CubeSystem.deviationBonds_subset_fluctTestBonds`: the bonds `(□'^{∼2})^*`
+  of these cubes are bonds of `𝖳`.
+* `CoreLean.WilsonLoop.CubeSystem.lt_of_mem_bondsAtBoundary_cascadeRegion`: the last clause of
+  `lem:region-cascade`(i), for magnitudes.
+* `CoreLean.WilsonLoop.CubeSystem.bondsAtBoundary_subset_fluctTestBonds`: `lem:region-cascade`(ii).
+* `CoreLean.WilsonLoop.CubeSystem.cascadeRegion_eq_iff_of_forall_notMem_bondsWithin`,
+  `CubeSystem.cascadeRegion_failingBonds_eq_iff_of_eqOn`,
+  `CubeSystem.measurableSet_cascadeRegion_eq`: `lem:region-cascade`(iii): whether the field gives
+  the region `Λ` depends only on its values at the bonds of `𝖻^*(Ω_{n+1})` which do not have both
+  ends in `Λ`, and the set of the fields which give `Λ` is a Borel set.
+* `CoreLean.WilsonLoop.CubeSystem.cascadeRegion_eq_of_forall_fluctTestBonds`,
+  `CubeSystem.cascadeRegion_failingBonds_eq_of_forall_fluctTestBonds`: `lem:region-cascade`(iv),
+  for sets of failing bonds and for magnitudes.
+* `CoreLean.WilsonLoop.CubeSystem.dinf_le_of_mem_cascadeStart_sdiff_cascadeRegion`:
+  `lem:region-cascade`(vi).
+
+## Implementation notes
+
+* The cascade reads the field only through the set of its failing bonds; the statements are
+  made for sets of failing bonds, and for the sets `failingBonds a t` of magnitudes `a` of the
+  bonds, of which the Core's `g_n ‖A(b)‖` is one (`Core/StepTests.lean`).  The magnitudes form the
+  more general hypothesis of (iv): the Core asks that `Ã(b) = A(b)` or that both fail.
+* (vi) is sorried: it is the induction on the stages of the cascade with the extent of the
+  filled boxes.
+
+## References
+
+* Core, `def:step-regions`(vi), `lem:region-cascade`, `def:boundary-field`(iv), the text after
+  `def:step-operation`.
+-/
+
+open Finset MeasureTheory
+
+open scoped ENNReal
+
+namespace CoreLean
+
+namespace WilsonLoop
+
+open Cubes CubeGrid
+
+/-! ### The failing bonds of a field -/
+
+section Failing
+
+variable {β : Type*} [Fintype β]
+
+/-- **The failing bonds** (Core, `def:step-regions`(vi)): the bonds `b` with `t ≤ a b`, for the
+magnitudes `a b = g_n ‖A(b)‖` of a fluctuation field and the threshold `t = ϑ_n / K_m`. -/
+noncomputable def failingBonds (a : β → ℝ≥0∞) (t : ℝ≥0∞) : Finset β :=
+  univ.filter fun b ↦ t ≤ a b
+
+@[simp]
+theorem mem_failingBonds {a : β → ℝ≥0∞} {t : ℝ≥0∞} {b : β} :
+    b ∈ failingBonds a t ↔ t ≤ a b := by
+  simp [failingBonds]
+
+/-- **Every set of bonds is the set of the failing bonds of some magnitudes**, for a positive
+threshold. -/
+theorem exists_failingBonds_eq {t : ℝ≥0∞} (ht : t ≠ 0) (F : Finset β) :
+    ∃ a : β → ℝ≥0∞, failingBonds a t = F := by
+  classical
+  refine ⟨fun b ↦ if b ∈ F then ⊤ else 0, Finset.ext fun b ↦ ?_⟩
+  by_cases hb : b ∈ F <;> simp [hb, ht]
+
+/-- **The failing bonds are a measurable function of the point**, when the magnitudes are
+(`Finset β` with the σ-algebra of `Finset.instMeasurableSpace`, which is discrete). -/
+theorem measurable_failingBonds {α : Type*} [MeasurableSpace α] {a : α → β → ℝ≥0∞}
+    (ha : ∀ b, Measurable fun x ↦ a x b) (t : ℝ≥0∞) :
+    Measurable fun x ↦ failingBonds (a x) t :=
+  measurable_finset_iff.2 fun b ↦ by
+    simpa only [mem_failingBonds] using
+      measurableSet_setOfPred.1 (measurableSet_le measurable_const (ha b))
+
+end Failing
+
+/-! ### The central bonds and the cells of `T^{(n+1)}` -/
+
+namespace Scales
+
+variable {S : Scales} {n : ℕ} {hn : n + 1 ≤ S.k}
+
+/-- The block index of a site does not change when the site is transported along an equality of
+the sizes of the lattice. -/
+theorem _root_.CoreLean.WilsonLoop.blockIdx_cast_apply {L m M : ℕ} (h : L * m = M)
+    (x : Site (L * m)) (σ : Fin 4) :
+    blockIdx L m (x.cast h σ) = blockIdx L m (x σ) := by
+  subst h
+  rfl
+
+/-- The first end of the central bond `b₀(c)` lies in the block of order one of `c_-`. -/
+theorem parent_centralBondAt (c : Fin 4 × Site (S.cellNum (n + 1))) :
+    parent (S.cells n (by omega)) (S.cells (n + 1) hn) (S.centralBondAt n hn c).2 = c.2 :=
+  funext fun σ ↦ by
+    rw [parent_cells_apply, centralBondAt, blockIdx_cast_apply]
+    exact blockIdx_unitCentralBond S.odd_L c σ
+
+/-- The second end of the central bond `b₀(c)` lies in the block of order one of `c_+`. -/
+theorem parent_centralBondAt_add_unit (c : Fin 4 × Site (S.cellNum (n + 1))) :
+    parent (S.cells n (by omega)) (S.cells (n + 1) hn)
+        ((S.centralBondAt n hn c).2 + unit _ (S.centralBondAt n hn c).1 : Site (S.cellNum n)) =
+      (c.2 + unit _ c.1 : Site (S.cellNum (n + 1))) :=
+  funext fun σ ↦ by
+    rw [parent_cells_apply, fst_centralBondAt, centralBondAt, ← Site.cast_add_unit,
+      blockIdx_cast_apply]
+    exact blockIdx_unitCentralBond_add_unit S.odd_L c σ
+
+/-- **A bond of `T^{(n+1)}` whose central bond meets a union `X` of cells of `T^{(n+1)}` meets
+`X`**: the ends of `b₀(c)` lie in the blocks of order one of the ends of `c`. -/
+theorem mem_bondsMeeting_of_centralBondAt_mem {X : Finset (Site S.size)}
+    (hX : (S.cells (n + 1) hn).IsUnion X) {c : Fin 4 × Site (S.cellNum (n + 1))}
+    (h : S.centralBondAt n hn c ∈ S.bondsMeeting n (by omega) X) :
+    c ∈ S.bondsMeeting (n + 1) hn X := by
+  have hdvd : (S.cells n (by omega)).side ∣ (S.cells (n + 1) hn).side :=
+    pow_dvd_pow _ (Nat.le_succ n)
+  have key : ∀ z : Site (S.cellNum n), (S.cells n (by omega)).centre z ∈ X →
+      (S.cells (n + 1) hn).centre (parent (S.cells n (by omega)) (S.cells (n + 1) hn) z) ∈ X :=
+    fun z hz ↦ hX _ hz (by erw [cubeOf_centre_eq_parent hdvd]; exact centre_mem_sites _)
+  rcases mem_bondsMeeting.1 h with h | h
+  · have h' := key _ h
+    erw [parent_centralBondAt] at h'
+    exact mem_bondsMeeting.2 (Or.inl h')
+  · have h' := key _ h
+    erw [parent_centralBondAt_add_unit] at h'
+    exact mem_bondsMeeting.2 (Or.inr h')
+
+/-- **A bond of `𝖻^*(X)` is not a central bond**, for a union `X` of cells of `T^{(n+1)}`: the
+bond `c` of `T^{(n+1)}` of which it would be the central bond meets `X`
+(`mem_bondsMeeting_of_centralBondAt_mem`). -/
+theorem centralBondAt_ne_of_mem_stepStarBonds {X : Finset (Site S.size)}
+    (hX : (S.cells (n + 1) hn).IsUnion X) {b : Fin 4 × Site (S.cellNum n)}
+    (hb : b ∈ S.stepStarBonds n hn X) (c : Fin 4 × Site (S.cellNum (n + 1))) :
+    S.centralBondAt n hn c ≠ b := fun hc ↦
+  centralBondAt_notMem_stepStarBonds
+    (mem_bondsMeeting_of_centralBondAt_mem hX (hc ▸ stepStarBonds_subset n hn X hb)) (hc ▸ hb)
+
+/-- **A bond of `𝖻^*(X)` with an end in `Y` is a bond of `𝖻^*(Y)`**, for a union `X` of cells of
+`T^{(n+1)}` (`centralBondAt_ne_of_mem_stepStarBonds`). -/
+theorem mem_stepStarBonds_of_mem_bondsMeeting {X Y : Finset (Site S.size)}
+    (hX : (S.cells (n + 1) hn).IsUnion X) {b : Fin 4 × Site (S.cellNum n)}
+    (hbX : b ∈ S.stepStarBonds n hn X) (hbY : b ∈ S.bondsMeeting n (by omega) Y) :
+    b ∈ S.stepStarBonds n hn Y :=
+  mem_stepStarBonds.2 ⟨hbY, fun c _ ↦ centralBondAt_ne_of_mem_stepStarBonds hX hbX c⟩
+
+end Scales
+
+/-! ### The bonds of the tests of the fluctuation and the cascade -/
+
+namespace CubeSystem
+
+variable {C : CubeSystem} {ord : ℕ} {hk : ord < C.k} {Ω : Finset (C.r (ord + 1) hk).Idx}
+  {R : Finset (C.s (ord + 1) hk).Idx} {F F' : Finset (Fin 4 × Site (C.cellNum ord))}
+
+variable (C hk Ω) in
+/-- **The bonds `𝖳` of the tests of the fluctuation** (Core, `def:boundary-field`(iv)): the union
+of the sets `(□'^{∼2})^*` (`deviationBonds`) of the cubes `□'` of `𝗌_{n+1}` in `Ω_{n+1}^{∼-1}`. -/
+def fluctTestBonds : Finset (Fin 4 × Site (C.cellNum ord)) :=
+  (refine (C.s (ord + 1) hk) (C.r (ord + 1) hk) (shrink 1 Ω)).biUnion (deviationBonds ord hk)
+
+/-- **The set `□'^{∼l}` of a cube `□'` of `𝗌_{n+1}` in `Ω^{∼-1}` lies in `Ω`**, for
+`L + l ≤ L²` (Core, the proofs of `lem:region-cascade`(ii), with `l = 2`, and of
+`lem:old-tests`(iii), with `l = 4`): `□'^{∼l}` lies in the cubes of `𝗋_{n+1}` touching the cube
+which contains `□'`. -/
+theorem cubeSupport_subset_unionSites {c : (C.s (ord + 1) hk).Idx} {l : ℕ}
+    (hl : C.L + l ≤ C.L ^ 2)
+    (hc : c ∈ refine (C.s (ord + 1) hk) (C.r (ord + 1) hk) (shrink 1 Ω)) :
+    cubeSupport C (ord + 1) hk c l ⊆ (C.r (ord + 1) hk).unionSites Ω := by
+  refine (cubeSupport_subset_unionSites_enlarge C (ord + 1) hk c hl).trans
+    (unionSites_mono fun c' hc' ↦ (mem_shrink.1 (mem_refine.1 hc)) c' ?_)
+  obtain ⟨d, hd, hdc'⟩ := mem_enlarge.1 hc'
+  rwa [mem_singleton.1 hd] at hdc'
+
+/-- The set `□'^{∼2}` of a cube `□'` of `𝗌_{n+1}` in `Ω^{∼-1}` lies in `Ω`. -/
+theorem cubeSupport_two_subset_unionSites {c : (C.s (ord + 1) hk).Idx}
+    (hc : c ∈ refine (C.s (ord + 1) hk) (C.r (ord + 1) hk) (shrink 1 Ω)) :
+    cubeSupport C (ord + 1) hk c 2 ⊆ (C.r (ord + 1) hk).unionSites Ω :=
+  cubeSupport_subset_unionSites (by have := C.three_le_L; nlinarith) hc
+
+/-- **The set `□'^{∼4}` of a cube `□'` of `𝗌_{n+1}` in `Ω^{∼-1}` lies in `Ω`** (Core, the proof of
+`lem:old-tests`(iii): "for a cube in `Ω^{∼-1}_{n+1}` this holds because `4 M₂ ≤ M`"). -/
+theorem cubeSupport_four_subset_unionSites {c : (C.s (ord + 1) hk).Idx}
+    (hc : c ∈ refine (C.s (ord + 1) hk) (C.r (ord + 1) hk) (shrink 1 Ω)) :
+    cubeSupport C (ord + 1) hk c 4 ⊆ (C.r (ord + 1) hk).unionSites Ω :=
+  cubeSupport_subset_unionSites (by have := C.three_le_L; nlinarith) hc
+
+/-- The bonds `(□'^{∼2})^*` of a cube `□'` of `𝗌_{n+1}` in `Ω^{∼-1}` are bonds of `𝖳`. -/
+theorem deviationBonds_subset_fluctTestBonds {c : (C.s (ord + 1) hk).Idx}
+    (hc : c ∈ refine (C.s (ord + 1) hk) (C.r (ord + 1) hk) (shrink 1 Ω)) :
+    deviationBonds ord hk c ⊆ C.fluctTestBonds hk Ω :=
+  subset_biUnion_of_mem _ hc
+
+/-- **`𝖳 ⊆ 𝖻^*(Ω_{n+1})`** (Core, the text after `def:step-operation`): the tests of the
+fluctuation of the cubes of `Ω_{n+1}^{∼-1}` read the field on the bonds of `𝖻^*(Ω_{n+1})` only;
+`□'^{∼2}` lies in `Ω_{n+1}`, and a central bond of `𝖼(Ω_{n+1})` with an end in `□'^{∼2}` is the
+central bond of a bond meeting `□'^{∼2}`. -/
+theorem fluctTestBonds_subset_stepStarBonds :
+    C.fluctTestBonds hk Ω ⊆ C.stepStarBonds ord hk ((C.r (ord + 1) hk).unionSites Ω) := by
+  intro b hb
+  obtain ⟨c, hc, hbc⟩ := mem_biUnion.1 hb
+  exact Scales.mem_stepStarBonds_of_mem_bondsMeeting (isUnion_cubeSupport C (ord + 1) hk c 2) hbc
+    (C.bondsMeeting_mono (cubeSupport_two_subset_unionSites hc) (C.stepStarBonds_subset _ _ _ hbc))
+
+/-- **`lem:region-cascade`(ii)**: for a union `Λ'` of cubes of `𝗋_{n+1}` in `Ω_{n+1}^{∼-2}`, every
+bond of `𝖻^∂(Λ')` lies in the set `(□'^{∼2})^*` of a cube `□'` of `𝗌_{n+1}` in `Ω_{n+1}^{∼-1}`. -/
+theorem bondsAtBoundary_subset_fluctTestBonds {Λ' : Finset (C.r (ord + 1) hk).Idx}
+    (hΛ' : Λ' ⊆ shrink 2 Ω) :
+    C.bondsAtBoundary hk Ω Λ' ⊆ C.fluctTestBonds hk Ω := by
+  intro b hb
+  obtain ⟨hb₁, hb₂, -⟩ := mem_bondsAtBoundary.1 hb
+  -- an end `x` of `b` in `Λ'^∼`, in a cube of `𝗋_{n+1}` which lies in `Ω^{∼-1}`
+  obtain ⟨x, hx, hxb⟩ : ∃ x ∈ (C.r (ord + 1) hk).unionSites (enlarge Λ'),
+      x = (C.cells ord hk.le).centre b.2 ∨
+        x = (C.cells ord hk.le).centre (b.2 + unit _ b.1) := by
+    rcases Scales.mem_bondsMeeting.1 hb₂ with h | h
+    exacts [⟨_, h, Or.inl rfl⟩, ⟨_, h, Or.inr rfl⟩]
+  have hP := Label.enlarge_subset_shrink_one hk hΛ' (mem_unionSites.1 hx)
+  have hc : (C.s (ord + 1) hk).cubeOf x ∈
+      refine (C.s (ord + 1) hk) (C.r (ord + 1) hk) (shrink 1 Ω) :=
+    mem_refine.2 (parent_cubeOf (C.s_side_dvd_r hk) x ▸ hP)
+  refine mem_biUnion.2 ⟨_, hc, ?_⟩
+  have hxs : x ∈ cubeSupport C (ord + 1) hk ((C.s (ord + 1) hk).cubeOf x) 2 := by
+    rw [cubeSupport, mem_unionSites]
+    exact subset_enlargeIter _ _
+      (mem_refine.2 (by rw [parent_cubeOf (C.m_side_dvd_s hk)]; exact mem_singleton_self _))
+  refine Scales.mem_stepStarBonds.2 ⟨Scales.mem_bondsMeeting.2 ?_, fun c hc' ↦
+    (Scales.mem_stepStarBonds.1 hb₁).2 c
+      (C.bondsMeeting_mono (cubeSupport_two_subset_unionSites hc) hc')⟩
+  rcases hxb with rfl | rfl
+  exacts [Or.inl hxs, Or.inr hxs]
+
+/-- **`lem:region-cascade`(i), the last clause, for magnitudes**: at every bond of
+`𝖻^∂(Λ_{n+1})` the magnitude is below the threshold of the second test. -/
+theorem lt_of_mem_bondsAtBoundary_cascadeRegion {a : Fin 4 × Site (C.cellNum ord) → ℝ≥0∞}
+    {t : ℝ≥0∞} {b : Fin 4 × Site (C.cellNum ord)}
+    (hb : b ∈ C.bondsAtBoundary hk Ω (C.cascadeRegion hk Ω R (failingBonds a t))) : a b < t :=
+  not_le.1 fun h ↦ notMem_of_mem_bondsAtBoundary_cascadeRegion hb (mem_failingBonds.2 h)
+
+/-- The stages of the cascade lie in `Ω_{n+1}^{∼-2}`. -/
+theorem cascade_subset_shrink_two (F : Finset (Fin 4 × Site (C.cellNum ord))) (i : ℕ) :
+    cascade 100 (C.badOf hk Ω F) (C.cascadeStart hk Ω R) i ⊆ shrink 2 Ω :=
+  (cascade_anti (Nat.zero_le i)).trans cascadeStart_subset_shrink_two
+
+/-- One direction of `cascadeRegion_eq_iff_of_forall_notMem_bondsWithin`. -/
+theorem cascadeRegion_eq_of_forall_notMem_bondsWithin {Λ : Finset (C.r (ord + 1) hk).Idx}
+    (hΛ : C.cascadeRegion hk Ω R F = Λ)
+    (h : ∀ b ∈ C.stepStarBonds ord hk ((C.r (ord + 1) hk).unionSites Ω),
+      b ∉ C.bondsWithin ord hk.le ((C.r (ord + 1) hk).unionSites Λ) → (b ∈ F ↔ b ∈ F')) :
+    C.cascadeRegion hk Ω R F' = Λ := by
+  rw [← hΛ, cascadeRegion, cascadeRegion]
+  refine (cascadeLimit_congr fun i ↦ badOf_congr fun b hb ↦ ?_).symm
+  obtain ⟨hb₁, -, hb₃⟩ := mem_bondsAtBoundary.1 hb
+  refine h b hb₁ fun hbΛ ↦ hb₃ (C.bondsWithin_mono (unionSites_mono ?_) hbΛ)
+  rw [← hΛ]
+  exact cascadeLimit_subset_cascade i
+
+/-- **`lem:region-cascade`(iii), the dependence**: for two sets of failing bonds which agree at
+the bonds of `𝖻^*(Ω_{n+1})` which do not have both ends in `Λ`, the first gives the region `Λ` iff
+the second does. -/
+theorem cascadeRegion_eq_iff_of_forall_notMem_bondsWithin {Λ : Finset (C.r (ord + 1) hk).Idx}
+    (h : ∀ b ∈ C.stepStarBonds ord hk ((C.r (ord + 1) hk).unionSites Ω),
+      b ∉ C.bondsWithin ord hk.le ((C.r (ord + 1) hk).unionSites Λ) → (b ∈ F ↔ b ∈ F')) :
+    C.cascadeRegion hk Ω R F = Λ ↔ C.cascadeRegion hk Ω R F' = Λ :=
+  ⟨fun hΛ ↦ cascadeRegion_eq_of_forall_notMem_bondsWithin hΛ h,
+    fun hΛ ↦ cascadeRegion_eq_of_forall_notMem_bondsWithin hΛ fun b hb hbΛ ↦ (h b hb hbΛ).symm⟩
+
+/-- **`lem:region-cascade`(iii), the dependence, for magnitudes**: whether the magnitudes give
+the region `Λ` depends only on their values at the bonds of `𝖻^*(Ω_{n+1})` which do not have both
+ends in `Λ`. -/
+theorem cascadeRegion_failingBonds_eq_iff_of_eqOn {a a' : Fin 4 × Site (C.cellNum ord) → ℝ≥0∞}
+    {t : ℝ≥0∞} {Λ : Finset (C.r (ord + 1) hk).Idx}
+    (h : ∀ b ∈ C.stepStarBonds ord hk ((C.r (ord + 1) hk).unionSites Ω),
+      b ∉ C.bondsWithin ord hk.le ((C.r (ord + 1) hk).unionSites Λ) → a b = a' b) :
+    C.cascadeRegion hk Ω R (failingBonds a t) = Λ ↔
+      C.cascadeRegion hk Ω R (failingBonds a' t) = Λ :=
+  cascadeRegion_eq_iff_of_forall_notMem_bondsWithin fun b hb hbΛ ↦ by simp [h b hb hbΛ]
+
+/-- **`lem:region-cascade`(iii), the measurability**: the set of the points at which measurable
+magnitudes give the region `Λ` is measurable. -/
+theorem measurableSet_cascadeRegion_eq {α : Type*} [MeasurableSpace α]
+    {a : α → Fin 4 × Site (C.cellNum ord) → ℝ≥0∞} (ha : ∀ b, Measurable fun x ↦ a x b)
+    (t : ℝ≥0∞) (Λ : Finset (C.r (ord + 1) hk).Idx) :
+    MeasurableSet {x | C.cascadeRegion hk Ω R (failingBonds (a x) t) = Λ} :=
+  measurable_failingBonds ha t (Set.toFinite {F | C.cascadeRegion hk Ω R F = Λ}).measurableSet
+
+/-- **`lem:region-cascade`(iv), for sets of failing bonds**: two sets of failing bonds which agree
+at the bonds of the tests of the fluctuation give the same region. -/
+theorem cascadeRegion_eq_of_forall_fluctTestBonds
+    (h : ∀ b ∈ C.fluctTestBonds hk Ω, b ∈ F ↔ b ∈ F') :
+    C.cascadeRegion hk Ω R F = C.cascadeRegion hk Ω R F' :=
+  cascadeLimit_congr fun i ↦ badOf_congr fun b hb ↦
+    h b (bondsAtBoundary_subset_fluctTestBonds (cascade_subset_shrink_two F i) hb)
+
+/-- **`lem:region-cascade`(iv)**: two fields whose magnitudes at every bond of the tests of the
+fluctuation are equal, or both at least the threshold, give the same region.  The Core asks that
+`Ã(b) = A(b)` or that both fail; equal magnitudes are a weaker condition. -/
+theorem cascadeRegion_failingBonds_eq_of_forall_fluctTestBonds
+    {a a' : Fin 4 × Site (C.cellNum ord) → ℝ≥0∞} {t : ℝ≥0∞}
+    (h : ∀ b ∈ C.fluctTestBonds hk Ω, a b = a' b ∨ t ≤ a b ∧ t ≤ a' b) :
+    C.cascadeRegion hk Ω R (failingBonds a t) = C.cascadeRegion hk Ω R (failingBonds a' t) :=
+  cascadeRegion_eq_of_forall_fluctTestBonds fun b hb ↦ by
+    rcases h b hb with e | ⟨h₁, h₂⟩
+    · simp [e]
+    · simp [h₁, h₂]
+
+/-- **`lem:region-cascade`(vi)**: with `s = M R_{n+1} a_{n+1}` the side of the cubes of `𝗋_{n+1}`,
+every point of `Λ^{(0)} \ Λ_{n+1}` lies within the `ℓ^∞`-distance `100 s` of a point of the
+complement of `Λ^{(0)}` or within `102 s` of an end of a failing bond, a bond of `F` in a set
+`𝖻^∂(Λ^{(i)})` of a stage of the cascade. -/
+theorem dinf_le_of_mem_cascadeStart_sdiff_cascadeRegion {x : Site C.size}
+    (hx : x ∈ (C.r (ord + 1) hk).unionSites (C.cascadeStart hk Ω R) \
+      (C.r (ord + 1) hk).unionSites (C.cascadeRegion hk Ω R F)) :
+    (∃ y ∉ (C.r (ord + 1) hk).unionSites (C.cascadeStart hk Ω R),
+        Blocks.dinf x y ≤ 100 * (C.r (ord + 1) hk).side) ∨
+      ∃ i, ∃ b ∈ C.bondsAtBoundary hk Ω
+          (cascade 100 (C.badOf hk Ω F) (C.cascadeStart hk Ω R) i) ∩ F,
+        Blocks.dinf x ((C.cells ord hk.le).centre b.2) ≤ 102 * (C.r (ord + 1) hk).side ∨
+          Blocks.dinf x ((C.cells ord hk.le).centre (b.2 + unit _ b.1)) ≤
+            102 * (C.r (ord + 1) hk).side := by
+  sorry
+
+end CubeSystem
+
+end WilsonLoop
+
+end CoreLean

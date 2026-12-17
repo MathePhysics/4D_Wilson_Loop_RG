@@ -151,13 +151,13 @@ theorem isCritical_cubeSeq_iff_supported [NeZero N] (hM₁ : 2 * C.L ≤ M₁)
 (`CoreLean.WilsonLoop.IsMinimal.isCritical`). -/
 theorem IsMinimal.isCritical_cubeSeq [NeZero N] {ε'₀ : ℝ}
     (hmin : IsMinimal hr (cubeSeq C eMc M₁ heMc j hj c) (cubeSupport C j hj c 4) hG ε₀ V U)
-    (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ))
+    [ConnectedSpace G.carrier]
     (hM₁ : 2 * C.L ≤ M₁) (hM : 4 * C.L ≤ 27 * C.L ^ eMc) (hε₀ : 0 < ε₀)
     (hc : ε₀ ≤ regAvgSmallConst G r C.L) (hlt : ε'₀ < ε₀)
     (hε'₀ : ε'₀ ≤ criticalMarginConst G C.L)
     (hU : U ∈ regularFields (cubeSeq C eMc M₁ heMc j hj c) (cubeSupport C j hj c 4) hG ε'₀) :
     IsCritical hr (cubeSeq C eMc M₁ heMc j hj c) (cubeSupport C j hj c 4) hG ε₀ V U :=
-  hmin.isCritical hconn hM (cubeSeq_supportCollar C hM₁) hε₀ hc hlt hε'₀ hU
+  hmin.isCritical hM (cubeSeq_supportCollar C hM₁) hε₀ hc hlt hε'₀ hU
 
 end Cube
 

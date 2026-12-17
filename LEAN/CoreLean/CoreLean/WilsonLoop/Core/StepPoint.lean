@@ -43,8 +43,11 @@ filters on the points of a step of the steps with small data.
 * `CoreLean.WilsonLoop.DomainSeq.IsStepSetting.hasSmallPlaquettes_stepBackgroundField`: the
   plaquettes of the background `U_{n+1}` in `Ω_i` are at most `B_3 ε₁ (a₀/a_i)²`
   (`thm:minimiser`(i)).
-* `CoreLean.WilsonLoop.DomainSeq.IsStepSetting.nonneg`: `ε₁ ≥ 0`, from the regularity of the
-  data (`IsRegularData.nonneg`).
+* `CoreLean.WilsonLoop.DomainSeq.IsStepSetting.nonneg`,
+  `CoreLean.WilsonLoop.DomainSeq.IsStepSetting.max_mul_nonneg`: `ε₁ ≥ 0` and
+  `max(B₃, 0) ε₁ ≥ 0`, from the regularity of the data (`IsRegularData.nonneg`).
+* `CoreLean.WilsonLoop.DomainSeq.continuous_dataPlaqField_torus`: on the layers `j ≤ p` of the
+  torus sequence of the order `p` the data on the plaquettes are continuous in the data.
 * `CoreLean.WilsonLoop.StepPoint.hasBasis_smallSteps`,
   `CoreLean.WilsonLoop.StepPoint.hasBasis_smallRegularSteps`,
   `CoreLean.WilsonLoop.StepPoint.hasBasis_blockSmallSteps`: the bases of the three filters.
@@ -52,6 +55,13 @@ filters on the points of a step of the steps with small data.
   `CoreLean.WilsonLoop.StepPoint.eventually_smallRegularSteps_iff`,
   `CoreLean.WilsonLoop.StepPoint.eventually_blockSmallSteps_iff`: what `∀ᶠ p in F, P p` says,
   with the numbers.
+* `CoreLean.WilsonLoop.StepPoint.blockSize_mul_le_of_le_div`: `M max(B₃, 0) ε₁ ≤ a` where
+  `M ε₁ ≤ a / max(B₃, 1)`: the constant of the background on the scale of the blocks;
+  `CoreLean.WilsonLoop.StepPoint.max_mul_le_of_blockSize_mul_le`: `max(B₃, 0) ε₁ ≤ a` where
+  `M max(B₃, 0) ε₁ ≤ a`.
+* `CoreLean.WilsonLoop.StepPoint.eventually_blockSmallSteps_of_forall`: a statement with explicit
+  numbers `M_c`, `a₉` (on `M max(B₃, 0) ε₁`), uniform in `B₃`, gives the statement at the steps
+  with data small on the scale of the blocks for every `B₃`.
 * `CoreLean.WilsonLoop.StepPoint.smallSteps_le_smallRegularSteps`: a property which holds at the
   steps with small regular data holds at the steps with small data.
 * `CoreLean.WilsonLoop.StepPoint.exists_eventually_blockSmallSteps_of_smallSteps`: a property
@@ -75,6 +85,10 @@ filters on the points of a step of the steps with small data.
 * **The block size `M_c`** of `def:minimal-sequence` (`eq:layer-condition`), with the condition
   `M_* ≥ L² M_c` of `def:block-size` under which the step is taken, is not formalised: it is a
   parameter of the setting, quantified with the numbers of the statements.
+* **The group.**  The statements do not assume the group connected; the Core's group is compact and
+  connected (`sec:group`).  Where `thm:minimiser` enters, it is the hypothesis `MinimalOrbit`,
+  directly or through the setting of a step (`IsStepSetting`), which `exists_isMinimalOrbit`
+  provides for a connected group.
 
 ## References
 
@@ -105,8 +119,8 @@ theorem Scales.two_mul_L_le_mul_pow (S : Scales) {R e : ℕ} (hR : 2 ≤ R) (hLe
 
 namespace DomainSeq
 
-variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} {S : Scales} {e : ℕ}
-  {he : e ≤ S.mT} {R : ℕ} (hr : G.IsLogRadius r) (D : DomainSeq S e he R) [NeZero R]
+variable {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} {S : Scales} {e : ℕ} {he : e ≤ S.mT}
+  {R : ℕ} (hr : G.IsLogRadius r) (D : DomainSeq S e he R) [NeZero R]
   (hG : G.LieInput) (a₀v a₁v B₃ : ℝ) (Mc n : ℕ) (V : Data G S) (ε₁ : ℝ)
 
 /-- **The setting of a step** (Core, `def:step-setting`) of the order `n` for the sequence `D` and
@@ -132,55 +146,64 @@ structure IsStepSetting : Prop where
 
 variable {hr D hG a₀v a₁v B₃ Mc n V ε₁}
 
-omit [NeZero N] in
 /-- In the setting of a step the constant `ε₁` of the regularity of the data is nonnegative
 (`IsRegularData.nonneg`). -/
 theorem IsStepSetting.nonneg (hset : D.IsStepSetting hr hG a₀v a₁v B₃ Mc n V ε₁) : 0 ≤ ε₁ :=
   hset.isRegularData.nonneg
 
-omit [NeZero N] in
+/-- In the setting of a step the constant `max(B₃, 0) ε₁` of the background
+(`IsStepSetting.mem_regularFields_max_stepBackgroundField`) is nonnegative. -/
+theorem IsStepSetting.max_mul_nonneg (hset : D.IsStepSetting hr hG a₀v a₁v B₃ Mc n V ε₁) :
+    0 ≤ max B₃ 0 * ε₁ :=
+  mul_nonneg (le_max_right _ _) hset.nonneg
+
+omit [NeZero R] in
+/-- **On the layers `j ≤ p` of the torus sequence of the order `p` the data on the plaquettes are
+continuous in the data**: `Ω_j = 𝕋` there (`continuous_dataPlaqField_of_Ω_eq_univ`), so that the
+regularity of the data on the torus setting of a step is an open condition
+(`IsRegularData.eventually_nhds`). -/
+theorem continuous_dataPlaqField_torus {p : ℕ} (hp : p ≤ S.k) {j : ℕ} (hj : j ≤ S.k)
+    (hjp : j ≤ p) :
+    Continuous fun V : Data G S ↦ dataPlaqField hr (torus S e he R p hp) V j hj :=
+  continuous_dataPlaqField_of_Ω_eq_univ hr _ hj (torus_Ω_of_le hjp)
+
 /-- The setting of a step for a bound `M_c` is one for every smaller bound `M_c' ≤ M_c`. -/
 theorem IsStepSetting.mono_blockSize (h : D.IsStepSetting hr hG a₀v a₁v B₃ Mc n V ε₁) {Mc' : ℕ}
     (hMc : Mc' ≤ Mc) : D.IsStepSetting hr hG a₀v a₁v B₃ Mc' n V ε₁ :=
   { h with blockSize_le := hMc.trans h.blockSize_le }
 
-omit [NeZero N] in
 /-- In the setting of a step with `1 ≤ B_3`, `ε₁ ≤ a^v_1` (from `4 B_3 ε₁ ≤ a^v_1`). -/
 theorem IsStepSetting.le_a₁v_of_one_le (hset : D.IsStepSetting hr hG a₀v a₁v B₃ Mc n V ε₁)
     (hB₃ : 1 ≤ B₃) : ε₁ ≤ a₁v := by
   nlinarith [hset.four_mul_le, hset.nonneg]
 
-omit [NeZero N] in
 /-- In the setting of a step with `L ≤ M_c`, `2L ≤ RM` (`R ≥ 27` and `M = L^e ≥ M_c`). -/
 theorem IsStepSetting.two_mul_L_le (hset : D.IsStepSetting hr hG a₀v a₁v B₃ Mc n V ε₁)
     (hLMc : S.L ≤ Mc) : 2 * S.L ≤ R * S.L ^ e :=
   S.two_mul_L_le_mul_pow (by linarith [hset.twentySeven_le_R]) (hLMc.trans hset.blockSize_le)
 
-/-- **The background of a step lies in `𝔘(B₃ ε₁)`** (Core, `thm:minimiser`(i)): for a connected
-`G`, in the setting of a step with `L ≤ M_c` and `ε₁ ≤ a^v_1`, for every transport rule, the
-background `U_{n+1}`, as a field on the torus, lies in `𝔘(B₃ ε₁)`
-(`axialMinimiser_mem_regularFields`). -/
+/-- **The background of a step lies in `𝔘(B₃ ε₁)`** (Core, `thm:minimiser`(i)): in the setting of a
+step with `L ≤ M_c` and `ε₁ ≤ a^v_1`, for every transport rule, the background `U_{n+1}`, as a field
+on the torus, lies in `𝔘(B₃ ε₁)` (`axialMinimiser_mem_regularFields`). -/
 theorem IsStepSetting.mem_regularFields_stepBackgroundField
-    (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ))
     (hset : D.IsStepSetting hr hG a₀v a₁v B₃ Mc n V ε₁) (hLMc : S.L ≤ Mc) (hε₁ : ε₁ ≤ a₁v)
     (𝔱 : TransportRule G S) :
     SupportField.restrict univ (stepBackgroundField hr D univ hG 𝔱 a₀v a₁v V) ∈
       regularFields D univ hG (B₃ * ε₁) := by
   rw [stepBackgroundField, SupportField.restrict_extend]
-  exact axialMinimiser_mem_regularFields G.isClosed_mats hconn (hset.two_mul_L_le hLMc)
+  exact axialMinimiser_mem_regularFields (hset.two_mul_L_le hLMc)
     D.containsLayerBlocks_univ D.containsΩOneBonds_univ hset.minimalOrbit hset.nonneg hε₁
     hset.isRegularData
 
 /-- **The background of a step lies in `𝔘(max(B₃, 0) ε₁)`, for all numbers** (Core,
-`thm:minimiser`(i)): for a connected `G`, in the setting of a step with `L ≤ M_c`, for every
+`thm:minimiser`(i)): in the setting of a step with `L ≤ M_c`, for every
 transport rule, the background `U_{n+1}` lies in `𝔘(max(B₃, 0) ε₁)`, with no condition on the
 numbers `a^v_0, a^v_1, B_3` of `thm:minimiser`.  For data regular with the constant `a^v_1` the
 minimiser lies in `𝔘(B₃ min(ε₁, a^v_1))` (`axialMinimiser_mem_regularFields`, with
 `a^v_1 ≥ 0` by `IsRegularData.nonneg`); for the other data it is the junk value `1`
 (`one_mem_regularFields`).  For `ε₁ ≤ a^v_1` and `B₃ ≥ 0` this is
 `IsStepSetting.mem_regularFields_stepBackgroundField`. -/
-theorem IsStepSetting.mem_regularFields_max_stepBackgroundField
-    (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ))
+theorem IsStepSetting.mem_regularFields_max_stepBackgroundField [NeZero N]
     (hset : D.IsStepSetting hr hG a₀v a₁v B₃ Mc n V ε₁) (hLMc : S.L ≤ Mc)
     (𝔱 : TransportRule G S) :
     SupportField.restrict univ (stepBackgroundField hr D univ hG 𝔱 a₀v a₁v V) ∈
@@ -190,7 +213,7 @@ theorem IsStepSetting.mem_regularFields_max_stepBackgroundField
   · have hε : IsRegularData hr D univ V (min ε₁ a₁v) := by
       rcases min_choice ε₁ a₁v with h | h <;> rw [h]
       exacts [hset.isRegularData, hV]
-    refine regularFields_mono ?_ (axialMinimiser_mem_regularFields G.isClosed_mats hconn
+    refine regularFields_mono ?_ (axialMinimiser_mem_regularFields
       (hset.two_mul_L_le hLMc) D.containsLayerBlocks_univ D.containsΩOneBonds_univ
       hset.minimalOrbit hε.nonneg (min_le_right _ _) hε)
     calc B₃ * min ε₁ a₁v ≤ max B₃ 0 * min ε₁ a₁v :=
@@ -200,45 +223,42 @@ theorem IsStepSetting.mem_regularFields_max_stepBackgroundField
     exact one_mem_regularFields (mul_nonneg (le_max_right _ _) hset.nonneg)
 
 /-- **The background of a step is minimal** (Core, `def:step-setting`(iii), `thm:minimiser`(i)):
-for a connected `G`, in the setting of a step with `L ≤ M_c` and `ε₁ ≤ a^v_1`, for every transport
+in the setting of a step with `L ≤ M_c` and `ε₁ ≤ a^v_1`, for every transport
 rule, the background `U_{n+1}`, as a field on the torus, is minimal in `𝔘(a^v_0) ∩ 𝔙(V)`
 (`isMinimal_axialMinimiser`). -/
 theorem IsStepSetting.isMinimal_stepBackgroundField
-    (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ))
     (hset : D.IsStepSetting hr hG a₀v a₁v B₃ Mc n V ε₁) (hLMc : S.L ≤ Mc) (hε₁ : ε₁ ≤ a₁v)
     (𝔱 : TransportRule G S) :
     IsMinimal hr D univ hG a₀v V
       (SupportField.restrict univ (stepBackgroundField hr D univ hG 𝔱 a₀v a₁v V)) := by
   rw [stepBackgroundField, SupportField.restrict_extend]
-  exact isMinimal_axialMinimiser G.isClosed_mats hconn (hset.two_mul_L_le hLMc)
+  exact isMinimal_axialMinimiser (hset.two_mul_L_le hLMc)
     D.containsLayerBlocks_univ D.containsΩOneBonds_univ hset.minimalOrbit
     (hset.nonneg.trans hε₁) (hset.isRegularData.mono hε₁)
 
 /-- **The background of a step is in the axial gauge of its rule** (Core,
-`def:step-setting`(iii), `def:axial-gauge`): for a connected `G`, in the setting of a step with
+`def:step-setting`(iii), `def:axial-gauge`): in the setting of a step with
 `L ≤ M_c` and `ε₁ ≤ a^v_1`, for every transport rule `𝔱`, the background `U_{n+1}` is in the
 axial gauge of `𝔱` on the whole torus (`isAxialGaugeOn_axialMinimiser`). -/
 theorem IsStepSetting.isAxialGauge_stepBackgroundField
-    (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ))
     (hset : D.IsStepSetting hr hG a₀v a₁v B₃ Mc n V ε₁) (hLMc : S.L ≤ Mc) (hε₁ : ε₁ ≤ a₁v)
     (𝔱 : TransportRule G S) :
     D.IsAxialGauge 𝔱 hr (stepBackgroundField hr D univ hG 𝔱 a₀v a₁v V) :=
-  isAxialGaugeOn_axialMinimiser G.isClosed_mats hconn (hset.two_mul_L_le hLMc)
+  isAxialGaugeOn_axialMinimiser (hset.two_mul_L_le hLMc)
     D.containsLayerBlocks_univ D.containsΩOneBonds_univ hset.minimalOrbit
     (hset.nonneg.trans hε₁) (hset.isRegularData.mono hε₁)
 
 /-- **The plaquettes of the background of a step** (Core, `thm:minimiser`(i):
-`U_{n+1} ∈ 𝔘(B_3 ε₁)`, with `def:regular-fields`(i)): for a connected `G`, in the setting of a step
+`U_{n+1} ∈ 𝔘(B_3 ε₁)`, with `def:regular-fields`(i)): in the setting of a step
 with `L ≤ M_c`, `0 ≤ B_3` and `ε₁ ≤ a^v_1`, for every transport rule, the plaquettes of the
 background `U_{n+1}` with corners in `Ω_i`, `i ≤ k`, are at most `B_3 ε₁ (a₀/a_i)²`
 (`IsStepSetting.mem_regularFields_stepBackgroundField`). -/
 theorem IsStepSetting.hasSmallPlaquettes_stepBackgroundField
-    (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ))
     (hset : D.IsStepSetting hr hG a₀v a₁v B₃ Mc n V ε₁) (hLMc : S.L ≤ Mc) (hB₃ : 0 ≤ B₃)
     (hε₁ : ε₁ ≤ a₁v) (𝔱 : TransportRule G S) {i : ℕ} (hi : i ≤ S.k) :
     D.HasSmallPlaquettes i (stepBackgroundField hr D Finset.univ hG 𝔱 a₀v a₁v V) (B₃ * ε₁) :=
   .of_restrict_mem_regularFields_univ hG (mul_nonneg hB₃ hset.nonneg)
-    (hset.mem_regularFields_stepBackgroundField hconn hLMc hε₁ 𝔱) hi
+    (hset.mem_regularFields_stepBackgroundField hLMc hε₁ 𝔱) hi
 
 end DomainSeq
 
@@ -299,6 +319,28 @@ variable {G : GaugeGroup N} (p : StepPoint G)
 
 /-- The block size `M = L^e` of the sequence of the point `p` (Core, `def:sequence`). -/
 abbrev blockSize : ℕ := p.S.L ^ p.e
+
+/-- **The background on the scale of the blocks**: the background of a step lies in `𝔘(α)` with
+`α = max(B₃, 0) ε₁` (`DomainSeq.IsStepSetting.mem_regularFields_max_stepBackgroundField`), and
+`M α ≤ a` as soon as `M ε₁ ≤ a / max(B₃, 1)`, `0 ≤ ε₁`: the bound of the steps with data small on
+the scale of the blocks (`blockSmallSteps`) for every `B₃`. -/
+theorem blockSize_mul_le_of_le_div (hε : 0 ≤ p.ε₁) {a : ℝ}
+    (h : (p.blockSize : ℝ) * p.ε₁ ≤ a / max p.B₃ 1) :
+    (p.blockSize : ℝ) * (max p.B₃ 0 * p.ε₁) ≤ a := by
+  have hb : (0 : ℝ) < max p.B₃ 1 := lt_max_of_lt_right one_pos
+  calc (p.blockSize : ℝ) * (max p.B₃ 0 * p.ε₁) ≤ max p.B₃ 1 * ((p.blockSize : ℝ) * p.ε₁) := by
+        rw [mul_left_comm]
+        exact mul_le_mul_of_nonneg_right (max_le_max le_rfl zero_le_one)
+          (mul_nonneg (by positivity) hε)
+    _ ≤ max p.B₃ 1 * (a / max p.B₃ 1) := mul_le_mul_of_nonneg_left h hb.le
+    _ = a := mul_div_cancel₀ _ hb.ne'
+
+/-- **The constant of the background is at most its multiple by the block size**: `α ≤ a` where
+`M α ≤ a`, `α = max(B₃, 0) ε₁`, `0 ≤ ε₁`, since `M = L^e ≥ 1`. -/
+theorem max_mul_le_of_blockSize_mul_le (hε : 0 ≤ p.ε₁) {a : ℝ}
+    (h : (p.blockSize : ℝ) * (max p.B₃ 0 * p.ε₁) ≤ a) : max p.B₃ 0 * p.ε₁ ≤ a :=
+  (le_mul_of_one_le_left (mul_nonneg (le_max_right _ _) hε)
+    (by exact_mod_cast Nat.one_le_pow _ _ p.S.L_pos)).trans h
 
 /-- The sequence of domains of the point `p` in upstream's coordinates (`DomainSeq.toSeqDom`). -/
 abbrev seqDom : Lattices.SeqDom := p.D.toSeqDom
@@ -462,6 +504,21 @@ theorem eventually_blockSmallSteps_iff :
     ⟨fun ⟨i, ⟨ha₉, hMc⟩, h⟩ ↦ ⟨i.1, ha₉, i.2, hMc, fun _ hS hset hε ↦ h ⟨hS, hset, hε⟩⟩,
       fun ⟨a₉, ha₉, Mc, hMc, h⟩ ↦ ⟨(a₉, Mc), ⟨ha₉, hMc⟩, fun p ⟨hS, hset, hε⟩ ↦ h p hS hset hε⟩⟩
 
+/-- **A property of the steps whose background is small on the scale of the blocks holds at the
+steps with data small on the scale of the blocks, for each `B₃`**: if it holds at every point of a
+step with the scale factor `L` in the setting of a step for `M_c ≥ L` with
+`M max(B₃, 0) ε₁ ≤ a₉` (the background lies in `𝔘(max(B₃, 0) ε₁)`,
+`IsStepSetting.mem_regularFields_max_stepBackgroundField`), then for every `B₃` it holds eventually
+at the points with that `B₃` (with the number `a₉ / max(B₃, 1)`, `blockSize_mul_le_of_le_div`).
+The explicit statements, whose numbers do not depend on `B₃` (nor on `a^v_0`, `a^v_1`), are the
+stronger ones; this is the form of the statements about the steps. -/
+theorem eventually_blockSmallSteps_of_forall {Mc : ℕ} (hMc : L ≤ Mc) {a₉ : ℝ} (ha₉ : 0 < a₉)
+    (h : ∀ p : StepPoint G, p.S.L = L → p.IsStepSetting hr hG Mc →
+      (p.blockSize : ℝ) * (max p.B₃ 0 * p.ε₁) ≤ a₉ → P p) (B₃ : ℝ) :
+    ∀ᶠ p in blockSmallSteps hr hG L, p.B₃ = B₃ → P p :=
+  eventually_blockSmallSteps_iff.2 ⟨a₉ / max B₃ 1, by positivity, Mc, hMc,
+    fun p hS hset hε h₃ ↦ h p hS hset (p.blockSize_mul_le_of_le_div hset.nonneg (h₃ ▸ hε))⟩
+
 /-- **The steps with small data are steps with small regular data**: a property which holds at
 the steps with small regular data holds at the steps with small data, with the same number `α`.
 In the setting of a step with `1 ≤ B₃`, `ε₁ ≤ a^v_1` follows from `4 B₃ ε₁ ≤ a^v_1`
@@ -473,14 +530,13 @@ theorem smallSteps_le_smallRegularSteps : smallSteps hr hG L ≤ smallRegularSte
       ⟨hS, Mc, hset, hLMc, by linarith, hε₁, by nlinarith [hset.nonneg]⟩⟩
 
 /-- **At the steps with small regular data the background lies in `𝔘(B₃ ε₁)`, `B₃ ε₁ ≤ c₂`**
-(Core, `thm:minimiser`(i), `def:step-setting`): for a connected `G`, eventually at the steps with
+(Core, `thm:minimiser`(i), `def:step-setting`): eventually at the steps with
 small regular data (and so at the steps with small data, `smallSteps_le_smallRegularSteps`), the
 background `U_{n+1}`, as a field on the torus, lies in `𝔘(B₃ ε₁)`
 (`IsStepSetting.mem_regularFields_stepBackgroundField`) with `0 ≤ B₃ ε₁ ≤ c₂`
 (`regAvgSmallConst`), and `2L ≤ RM` (`IsStepSetting.two_mul_L_le`): the hypotheses of the
 statements about the fields of `𝔘(α)`, which so apply to the background. -/
-theorem eventually_mem_regularFields_stepBackgroundField [NeZero N]
-    (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) :
+theorem eventually_mem_regularFields_stepBackgroundField [NeZero N] :
     ∀ᶠ p in smallRegularSteps hr hG L, 2 * p.S.L ≤ p.R * p.S.L ^ p.e ∧ 0 ≤ p.B₃ * p.ε₁ ∧
       p.B₃ * p.ε₁ ≤ regAvgSmallConst G r p.S.L ∧
       SupportField.restrict univ (stepBackgroundField hr p.D univ hG p.𝔱 p.a₀v p.a₁v p.V) ∈
@@ -493,7 +549,21 @@ theorem eventually_mem_regularFields_stepBackgroundField [NeZero N]
     fun p hSL Mc hset hLMc hB₃ hε₁ hα ↦ ?_⟩
   subst hSL
   exact ⟨hset.two_mul_L_le hLMc, mul_nonneg hB₃ hset.nonneg, by linarith,
-    hset.mem_regularFields_stepBackgroundField hconn hLMc hε₁ p.𝔱⟩
+    hset.mem_regularFields_stepBackgroundField hLMc hε₁ p.𝔱⟩
+
+/-- **At the steps with small regular data the plaquettes of the background are small** (Core,
+`thm:minimiser`(i), `def:regular-fields`(i), `def:step-setting`): for every `a > 0`, eventually at
+the steps with small regular data, `2L ≤ RM` (`IsStepSetting.two_mul_L_le`) and the plaquettes of
+the background `U_{n+1}` with corners in `Ω_i` are at most `a (a₀/a_i)²` at every order `i ≤ k`
+(`IsStepSetting.hasSmallPlaquettes_stepBackgroundField`, with `B₃ ε₁ ≤ a` from
+`2 B₃ ε₁ ≤ 2a`): the hypotheses of the statements about the fields with small plaquettes, which so
+apply to the background at every step of the order at most `n` (`Ω_i` for `i ≤ n`). -/
+theorem eventually_hasSmallPlaquettes_stepBackgroundField [NeZero N] {a : ℝ} (ha : 0 < a) :
+    ∀ᶠ p in smallRegularSteps hr hG L, 2 * p.S.L ≤ p.R * p.S.L ^ p.e ∧ ∀ i ≤ p.S.k,
+      p.D.HasSmallPlaquettes i (stepBackgroundField hr p.D univ hG p.𝔱 p.a₀v p.a₁v p.V) a :=
+  eventually_smallRegularSteps_iff.2 ⟨2 * a, by positivity, fun p _ _ hset hLMc hB₃ hε₁ hα ↦
+    ⟨hset.two_mul_L_le hLMc, fun _ hi ↦
+      (hset.hasSmallPlaquettes_stepBackgroundField hLMc hB₃ hε₁ p.𝔱 hi).mono (by linarith)⟩⟩
 
 /-- **A property at the steps with small data holds at the steps with data small on the scale of
 the blocks with `1 ≤ B₃` and `2 B₃ a^v_1 ≤ α`**, for a number `α > 0`: the bound `M_c ≥ L` of

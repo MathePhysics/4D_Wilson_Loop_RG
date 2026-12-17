@@ -1,5 +1,6 @@
-import CoreLean.WilsonLoop.Sanity.Gauge
+import CoreLean.WilsonLoop.Core.ScaleSite
 import CoreLean.WilsonLoop.Proof.Corners
+import CoreLean.WilsonLoop.Sanity.Gauge
 
 /-!
 # A loop read on a finer lattice
@@ -35,19 +36,6 @@ variable {n : ℕ}
 `pos`, read on the lattice with `r` times as many sites per side. -/
 def fineSite (r : ℕ) (x : Site n) (μ : Fin 4) (pos : Bool) (j : ℕ) : Site (r * n) :=
   scaleSite r x + (if pos then (j : ℤ) else -(j : ℤ)) • unit (r * n) μ
-
-/-- The inclusion of a lattice in a finer one is injective. -/
-theorem scaleSite_injective [NeZero n] {r : ℕ} (hr : 0 < r) :
-    Function.Injective (scaleSite r : Site n → Site (r * n)) := by
-  intro x y h
-  funext μ
-  have h1 := congrFun h μ
-  simp only [scaleSite] at h1
-  rw [ZMod.natCast_eq_natCast_iff'] at h1
-  have hx : r * (x μ).val < r * n := Nat.mul_lt_mul_of_pos_left (ZMod.val_lt _) hr
-  have hy : r * (y μ).val < r * n := Nat.mul_lt_mul_of_pos_left (ZMod.val_lt _) hr
-  rw [Nat.mod_eq_of_lt hx, Nat.mod_eq_of_lt hy] at h1
-  exact ZMod.val_injective n (Nat.eq_of_mul_eq_mul_left hr h1)
 
 /-- The coordinates of a site of the finer lattice on a bond, reduced modulo `r`. -/
 theorem castHom_fineSite (r : ℕ) (x : Site n) (μ : Fin 4) (pos : Bool) (j : ℕ) (ν : Fin 4) :

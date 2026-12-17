@@ -2,6 +2,7 @@ import CoreLean.GaugeFixing
 import CoreLean.WilsonLoop.Core.AxialGauge
 import CoreLean.WilsonLoop.Core.RealUnitAverage
 import CoreLean.WilsonLoop.GaugeGroup.HaarDensity
+import CoreLean.WilsonLoop.GaugeGroup.Trace
 import CoreLean.WilsonLoop.Proof.Haar
 
 /-!
@@ -21,6 +22,8 @@ numbers make the constant and the factor of the central bonds of a step (`def:st
 * `CoreLean.WilsonLoop.TransportRule.gaugeFixingFunction`,
   `CoreLean.WilsonLoop.TransportRule.axialCutoff`: `𝐆(𝖯, V_n)` and `χ_Ax(𝖯, V_n)`
   (`eq:gauge-fixing-function`), for the transports of a transport rule.
+* `CoreLean.WilsonLoop.TransportRule.gaugeFixingWeight`: the normalised weight
+  `z(g, ε)^{-(L⁴-1)#𝖯} χ_Ax(𝖯, V_n) exp(-𝐆(𝖯, V_n)/g²)` of the gauge fixing.
 * `CoreLean.WilsonLoop.Scales.extendOne`: a gauge transformation of `T^{(n)}` which is `id`
   outside `𝖯'`, the extension by `1` (`Function.extend`) of its values on `𝖯'`.
 * `CoreLean.WilsonLoop.stepConstant`: `E^{(n)}_0(Ω_{n+1})` (`eq:step-constant`); the factor
@@ -33,7 +36,17 @@ numbers make the constant and the factor of the central bonds of a step (`def:st
   `Scales.mem_offCentrePoints_iff_mem_refine`: `𝖯'` is `CubeGrid.refine 𝖯` without the centres.
 * `CoreLean.WilsonLoop.TransportRule.integral_axialCutoff_mul_exp`: the insertion of the gauge
   fixing (`lem:gauge-fixing`, `eq:gauge-fixing-identity`), from upstream's
-  `CoreLean.GaugeFixing.gauge_fixing`.
+  `CoreLean.GaugeFixing.gauge_fixing`; `TransportRule.integral_gaugeFixingWeight_gauge_extendOne`,
+  `TransportRule.integral_gaugeFixingWeight_gauge_extendOne_of_pos`: the average of the normalised
+  weight is one, for `ε > 0` by `gaugeNormalisation_pos`: `z(g, ε) > 0`.
+* `CoreLean.WilsonLoop.TransportRule.gaugeFixingWeight_le`: the weight is at most
+  `z(g, ε)^{-(L⁴-1)#𝖯}`, by `TransportRule.gaugeFixingFunction_nonneg` (`𝐆 ≥ 0`, from
+  `GaugeGroup/Trace.lean`) and `TransportRule.axialCutoff_le_one`.
+* `CoreLean.WilsonLoop.Scales.ofFun_extendOne_mem_trivialOff`: `extendOne u` is a gauge
+  transformation of the points of `𝖯'`.
+* `CoreLean.WilsonLoop.CubeGrid.measurable_blockConst`,
+  `CoreLean.WilsonLoop.CubeGrid.continuous_blockConst`: the block-constant lift `ũ` of a gauge
+  transformation is a Borel and a continuous function of it.
 
 ## Implementation notes
 
@@ -104,6 +117,12 @@ theorem mem_offCentrePoints_iff_mem_refine {P : Finset (S.cells (n + 1) hn).Idx}
         S.blockCentre n hn z ≠ z :=
   mem_offCentrePoints.trans (and_congr_left' CubeGrid.mem_refine.symm)
 
+/-- `𝖯'` grows with `𝖯`. -/
+@[gcongr]
+theorem offCentrePoints_mono {P Q : Finset (S.cells (n + 1) hn).Idx} (h : P ⊆ Q) :
+    S.offCentrePoints n hn P ⊆ S.offCentrePoints n hn Q := fun _ hz ↦
+  mem_offCentrePoints.2 ⟨h (mem_offCentrePoints.1 hz).1, (mem_offCentrePoints.1 hz).2⟩
+
 /-- The centres of the blocks are not points of `𝖯'`. -/
 theorem blockCentre_notMem_offCentrePoints (P : Finset (S.cells (n + 1) hn).Idx)
     (z : Site (S.cellNum n)) : S.blockCentre n hn z ∉ S.offCentrePoints n hn P := by
@@ -159,7 +178,76 @@ theorem extendOne_blockCentre {P : Finset (S.cells (n + 1) hn).Idx}
   Function.extend_apply' _ _ _ fun ⟨a, ha⟩ ↦
     blockCentre_notMem_offCentrePoints P z (ha ▸ a.2)
 
+/-- The extension is `id` at the centre `centreChild y` of every block of order one. -/
+@[simp]
+theorem extendOne_centreChild {P : Finset (S.cells (n + 1) hn).Idx}
+    (u : S.offCentrePoints n hn P → α) (y : (S.cells (n + 1) hn).Idx) :
+    S.extendOne n hn P u (S.centreChild n hn y) = 1 := by
+  conv_lhs => rw [← parent_centreChild hn y, ← blockCentre_eq_centreChild]
+  exact extendOne_blockCentre u _
+
+/-- The extension of the trivial values is trivial. -/
+@[simp]
+theorem extendOne_one {P : Finset (S.cells (n + 1) hn).Idx} :
+    S.extendOne n hn P (1 : S.offCentrePoints n hn P → α) = 1 := by
+  funext x
+  by_cases hx : ∃ a : S.offCentrePoints n hn P, a.1 = x
+  · obtain ⟨a, rfl⟩ := hx
+    exact extendOne_apply_coe _ a
+  · exact Function.extend_apply' _ _ _ hx
+
+/-- The extension is multiplicative. -/
+theorem extendOne_mul {β : Type*} [MulOneClass β] {P : Finset (S.cells (n + 1) hn).Idx}
+    (u v : S.offCentrePoints n hn P → β) :
+    S.extendOne n hn P (u * v) = S.extendOne n hn P u * S.extendOne n hn P v := by
+  funext x
+  by_cases hx : ∃ a : S.offCentrePoints n hn P, a.1 = x
+  · obtain ⟨a, rfl⟩ := hx
+    simp only [Pi.mul_apply, extendOne_apply_coe]
+  · simp only [Pi.mul_apply, Function.extend_apply' _ _ _ hx, Pi.one_apply, mul_one]
+
+/-- The extension is a Borel function of the values. -/
+theorem measurable_extendOne [MeasurableSpace α] (P : Finset (S.cells (n + 1) hn).Idx) :
+    Measurable (S.extendOne n hn P (α := α)) := by
+  refine Measurable.of_eval fun x ↦ ?_
+  by_cases hx : ∃ a : S.offCentrePoints n hn P, a.1 = x
+  · obtain ⟨a, rfl⟩ := hx
+    simp only [extendOne_apply_coe]
+    exact measurable_pi_apply a
+  · simp only [Function.extend_apply' _ _ _ hx]
+    exact measurable_const
+
+/-- The extension is `1` off `𝖯'`. -/
+theorem extendOne_apply_of_notMem {P : Finset (S.cells (n + 1) hn).Idx}
+    (u : S.offCentrePoints n hn P → α) {x : Site (S.cellNum n)}
+    (hx : x ∉ S.offCentrePoints n hn P) : S.extendOne n hn P u x = 1 := by
+  refine Function.extend_apply' _ _ _ ?_
+  rintro ⟨a, rfl⟩
+  exact hx a.2
+
+/-- **The gauge transformation `extendOne u` is trivial off `𝖯'`**: it is a gauge transformation of
+the points of `𝖯'`. -/
+theorem ofFun_extendOne_mem_trivialOff {β : Type*} [Group β] (P : Finset (S.cells (n + 1) hn).Idx)
+    (u : S.offCentrePoints n hn P → β) :
+    GaugeTransform.ofFun (S.extendOne n hn P u) ∈
+      GaugeTransform.trivialOff (S.offCentrePoints n hn P : Set (Site (S.cellNum n))) :=
+  GaugeTransform.mem_trivialOff.2 fun _ hx ↦ extendOne_apply_of_notMem u hx
+
 end Scales
+
+namespace CubeGrid
+
+variable {n : ℕ} (g : CubeGrid n) {K : Type*}
+
+/-- The function constant on the cubes is a Borel function of its values on the cubes. -/
+theorem measurable_blockConst [MeasurableSpace K] : Measurable (g.blockConst (K := K)) :=
+  Measurable.of_eval fun x ↦ measurable_pi_apply (g.cubeOf x)
+
+/-- The function constant on the cubes is a continuous function of its values on the cubes. -/
+theorem continuous_blockConst [TopologicalSpace K] : Continuous (g.blockConst (K := K)) :=
+  continuous_pi fun x ↦ continuous_apply (g.cubeOf x)
+
+end CubeGrid
 
 /-! ### The gauge-fixing function -/
 
@@ -171,6 +259,31 @@ the normalised Haar measure, the operator norm and the normalised trace. -/
 def gaugeNormalisation [CompactSpace G.carrier] (g ε : ℝ) : ℝ :=
   GaugeFixing.z (haar G) (fun v ↦ ‖((v : (Matrix (Fin N) (Fin N) ℂ)ˣ) : Mat) - 1‖)
     (fun v ↦ (ntr ((v : (Matrix (Fin N) (Fin N) ℂ)ˣ) : Mat)).re) g ε
+
+/-- `z(g, ε) ≥ 0`: it is the integral of a nonnegative function. -/
+theorem gaugeNormalisation_nonneg [CompactSpace G.carrier] (g ε : ℝ) :
+    0 ≤ gaugeNormalisation G g ε :=
+  integral_nonneg fun _ ↦ Set.indicator_nonneg (fun _ _ ↦ (Real.exp_pos _).le) _
+
+/-- **`z(g, ε) > 0` for `ε > 0`**: the integrand is positive on the open neighbourhood
+`{‖v - id‖ < ε}` of `id`, whose Haar measure is positive. -/
+theorem gaugeNormalisation_pos [CompactSpace G.carrier] (g : ℝ) {ε : ℝ} (hε : 0 < ε) :
+    0 < gaugeNormalisation G g ε := by
+  set U := {v : G.carrier | ‖((v : (Matrix (Fin N) (Fin N) ℂ)ˣ) : Mat) - 1‖ < ε}
+  have hU : IsOpen U := isOpen_lt (by fun_prop) continuous_const
+  have hc : Continuous fun v : G.carrier ↦
+      Real.exp (-(1 / g ^ 2) * (1 - (ntr ((v : (Matrix (Fin N) (Fin N) ℂ)ˣ) : Mat)).re)) := by
+    unfold ntr
+    fun_prop
+  have hint := (hc.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)).indicator
+    (μ := haar G) hU.measurableSet
+  unfold gaugeNormalisation GaugeFixing.z
+  refine (integral_pos_iff_support_of_nonneg
+    (fun _ ↦ Set.indicator_nonneg (fun _ _ ↦ (Real.exp_pos _).le) _) hint).2 ?_
+  refine (hU.measure_pos (haar G) ⟨1, by simpa [U] using hε⟩).trans_le (measure_mono ?_)
+  intro v hv
+  rw [Function.mem_support, Set.indicator_of_mem hv]
+  exact (Real.exp_pos _).ne'
 
 namespace TransportRule
 
@@ -190,6 +303,40 @@ def axialCutoff (ε : ℝ) (P : Finset (S.cells (n + 1) hn).Idx) (V : GField G (
   ∏ z ∈ S.offCentrePoints n hn P,
     Set.indicator {v : G.carrier | ‖((v : (Matrix (Fin N) (Fin N) ℂ)ˣ) : Mat) - 1‖ < ε} 1
       (𝔱.transport n hn V z)
+
+/-- `χ_Ax(𝖯, V_n) ≥ 0`. -/
+theorem axialCutoff_nonneg (ε : ℝ) (P : Finset (S.cells (n + 1) hn).Idx)
+    (V : GField G (S.cellNum n)) : 0 ≤ 𝔱.axialCutoff n hn ε P V :=
+  prod_nonneg fun _ _ ↦ Set.indicator_nonneg (fun _ _ ↦ zero_le_one) _
+
+/-- **`𝐆(𝖯, V_n) ≥ 0`**: each term `1 - re tr V_n(y, x)` is nonnegative
+(`GaugeGroup.re_ntr_le_one`). -/
+theorem gaugeFixingFunction_nonneg (P : Finset (S.cells (n + 1) hn).Idx)
+    (V : GField G (S.cellNum n)) : 0 ≤ 𝔱.gaugeFixingFunction n hn P V :=
+  sum_nonneg fun _ _ ↦ sub_nonneg.2 (GaugeGroup.re_ntr_le_one _)
+
+/-- `χ_Ax(𝖯, V_n) ≤ 1`: a product of indicators. -/
+theorem axialCutoff_le_one (ε : ℝ) (P : Finset (S.cells (n + 1) hn).Idx)
+    (V : GField G (S.cellNum n)) : 𝔱.axialCutoff n hn ε P V ≤ 1 :=
+  prod_le_one₀ (fun _ _ ↦ Set.indicator_nonneg (fun _ _ ↦ zero_le_one) _)
+    fun _ _ ↦ Set.indicator_le_self' (fun _ _ ↦ zero_le_one) _
+
+/-- The gauge-fixing function is a Borel function of the field. -/
+theorem measurable_gaugeFixingFunction (P : Finset (S.cells (n + 1) hn).Idx) :
+    Measurable (𝔱.gaugeFixingFunction n hn P) := by
+  refine Finset.measurable_sum _ fun z _ ↦ measurable_const.sub ?_
+  have hc : Continuous fun v : G.carrier ↦
+      (ntr (((v : (Matrix (Fin N) (Fin N) ℂ)ˣ) : Mat))).re := by
+    unfold ntr
+    fun_prop
+  exact hc.measurable.comp (𝔱.measurable_transport n hn z)
+
+/-- The cutoff of the axial gauge is a Borel function of the field. -/
+theorem measurable_axialCutoff (ε : ℝ) (P : Finset (S.cells (n + 1) hn).Idx) :
+    Measurable (𝔱.axialCutoff n hn ε P) := by
+  refine Finset.measurable_prod _ fun z _ ↦ (measurable_const.indicator ?_).comp
+    (𝔱.measurable_transport n hn z)
+  exact (isOpen_lt (by fun_prop) continuous_const).measurableSet
 
 variable {n hn}
 
@@ -227,6 +374,68 @@ theorem integral_axialCutoff_mul_exp (g ε : ℝ) (P : Finset (S.cells (n + 1) h
   simp only [axialCutoff, gaugeFixingFunction, ← prod_coe_sort (S.offCentrePoints n hn P),
     ← sum_coe_sort (S.offCentrePoints n hn P), transport_gauge_extendOne]
   rfl
+
+/-- **The normalised weight of the gauge fixing** (Core, `def:step-weights`(i),
+`eq:preparatory-gauge`):
+`z(g, ε)^{-(L⁴-1)#𝖯} χ_Ax(𝖯, V_n) exp(-𝐆(𝖯, V_n)/g²)`, whose average over the gauge
+transformations which are `id` outside `𝖯'` is one (`integral_gaugeFixingWeight_gauge_extendOne`).
+The gauge fixings `𝗀_j` of the stages of the operation `𝐑` (`Label.stageGaugeFixing`) are of this
+form. -/
+def gaugeFixingWeight (n : ℕ) (hn : n + 1 ≤ S.k) (g ε : ℝ) (P : Finset (S.cells (n + 1) hn).Idx)
+    (V : GField G (S.cellNum n)) : ℝ :=
+  (gaugeNormalisation G g ε ^ ((S.L ^ 4 - 1) * #P))⁻¹ *
+    (𝔱.axialCutoff n hn ε P V * Real.exp (-(1 / g ^ 2) * 𝔱.gaugeFixingFunction n hn P V))
+
+/-- The weight of the gauge fixing is nonnegative. -/
+theorem gaugeFixingWeight_nonneg (g ε : ℝ) (P : Finset (S.cells (n + 1) hn).Idx)
+    (V : GField G (S.cellNum n)) : 0 ≤ 𝔱.gaugeFixingWeight n hn g ε P V :=
+  mul_nonneg (inv_nonneg.2 (pow_nonneg (gaugeNormalisation_nonneg G g ε) _))
+    (mul_nonneg (𝔱.axialCutoff_nonneg ..) (Real.exp_pos _).le)
+
+/-- **The weight of the gauge fixing is at most `z(g, ε)^{-(L⁴-1)#𝖯}`**: `χ_Ax ≤ 1` and
+`𝐆 ≥ 0`. -/
+theorem gaugeFixingWeight_le (g ε : ℝ) (P : Finset (S.cells (n + 1) hn).Idx)
+    (V : GField G (S.cellNum n)) :
+    𝔱.gaugeFixingWeight n hn g ε P V ≤ (gaugeNormalisation G g ε ^ ((S.L ^ 4 - 1) * #P))⁻¹ := by
+  refine mul_le_of_le_one_right (inv_nonneg.2 (pow_nonneg (gaugeNormalisation_nonneg G g ε) _)) ?_
+  refine (mul_le_mul (𝔱.axialCutoff_le_one ..) (Real.exp_le_one_iff.2 ?_) (Real.exp_pos _).le
+    zero_le_one).trans_eq (one_mul 1)
+  exact mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.2 (by positivity))
+    (𝔱.gaugeFixingFunction_nonneg ..)
+
+/-- The weight of the gauge fixing is a Borel function of the field. -/
+theorem measurable_gaugeFixingWeight (g ε : ℝ) (P : Finset (S.cells (n + 1) hn).Idx) :
+    Measurable (𝔱.gaugeFixingWeight n hn g ε P) :=
+  measurable_const.mul ((𝔱.measurable_axialCutoff _ _ ε P).mul
+    (Real.measurable_exp.comp (measurable_const.mul (𝔱.measurable_gaugeFixingFunction _ _ P))))
+
+/-- **The average of the weight of the gauge fixing is one** (Core, `lem:gauge-fixing`,
+`eq:gauge-fixing-identity`) where its normalisation `z(g, ε)^{(L⁴-1)#𝖯}` does not vanish: the
+average over the values on `𝖯'` of the gauge transformations which are `id` outside `𝖯'`, with the
+normalised Haar measure.  Where the normalisation vanishes the weight is `0`. -/
+theorem integral_gaugeFixingWeight_gauge_extendOne {g ε : ℝ} {P : Finset (S.cells (n + 1) hn).Idx}
+    (hz : gaugeNormalisation G g ε ^ ((S.L ^ 4 - 1) * #P) ≠ 0) (V : GField G (S.cellNum n)) :
+    ∫ u : S.offCentrePoints n hn P → G.carrier,
+        𝔱.gaugeFixingWeight n hn g ε P (V.gauge (S.extendOne n hn P u))
+        ∂(Measure.pi fun _ ↦ haar G) = 1 := by
+  simp only [gaugeFixingWeight]
+  rw [integral_const_mul, 𝔱.integral_axialCutoff_mul_exp, inv_mul_cancel₀ hz]
+
+/-- **The average of the weight of the gauge fixing is one** for `ε > 0`
+(`gaugeNormalisation_pos`). -/
+theorem integral_gaugeFixingWeight_gauge_extendOne_of_pos (g : ℝ) {ε : ℝ} (hε : 0 < ε)
+    (P : Finset (S.cells (n + 1) hn).Idx) (V : GField G (S.cellNum n)) :
+    ∫ u : S.offCentrePoints n hn P → G.carrier,
+        𝔱.gaugeFixingWeight n hn g ε P (V.gauge (S.extendOne n hn P u))
+        ∂(Measure.pi fun _ ↦ haar G) = 1 :=
+  𝔱.integral_gaugeFixingWeight_gauge_extendOne
+    (pow_ne_zero _ (gaugeNormalisation_pos G g hε).ne') V
+
+/-- Where the normalisation vanishes the weight of the gauge fixing is `0`. -/
+theorem gaugeFixingWeight_of_eq_zero {g ε : ℝ} {P : Finset (S.cells (n + 1) hn).Idx}
+    (hz : gaugeNormalisation G g ε ^ ((S.L ^ 4 - 1) * #P) = 0) (V : GField G (S.cellNum n)) :
+    𝔱.gaugeFixingWeight n hn g ε P V = 0 := by
+  simp [gaugeFixingWeight, hz]
 
 end TransportRule
 

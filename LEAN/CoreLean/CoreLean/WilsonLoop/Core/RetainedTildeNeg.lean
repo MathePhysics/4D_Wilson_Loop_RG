@@ -23,7 +23,7 @@ its bonds, are plaquettes of `X` once `2 a₀ ≤ n s`; this is what the bounds 
 * `CoreLean.RetainedSmallField.cell_add_latVec_subset_tildeIter`: the cells `k` steps from a cube
   of `Y` lie in `Y^{∼k}`.
 * `CoreLean.RetainedSmallField.mem_of_dist_le_of_mem_tildeNeg`: points within the `ℓ^∞` distance
-  `n s` of `X^{∼-n}` lie in `X`; `tildeNeg_subset`: `X^{∼-n} ⊆ X`.
+  `n s` of `X^{∼-n}` lie in `X`; `tildeNeg_subset_of_pos`: `X^{∼-n} ⊆ X`.
 * `CoreLean.RetainedSmallField.six_plaqIn_of_mem_tildeNeg`: for `2 a₀ ≤ n s`, the six plaquettes
   of a fine bond starting in `X^{∼-n}` are plaquettes of `X`.
 
@@ -111,8 +111,10 @@ theorem mem_of_dist_le_of_mem_tildeNeg {s : ℝ} (hs : 0 < s) {n : ℕ} {X : Set
   have := cell_add_latVec_subset_tildeIter S hs.le hc' n (-r) fun ν ↦ by simpa using hr ν
   rwa [map_neg, add_neg_cancel_right] at this
 
-/-- **`X^{∼-n} ⊆ X`.** -/
-theorem tildeNeg_subset {s : ℝ} (hs : 0 < s) (n : ℕ) (X : Set Torus) : tildeNeg S s n X ⊆ X :=
+/-- **`X^{∼-n} ⊆ X`** for every `n` and every grid side `s > 0` (upstream's `tildeNeg_subset` is
+the case `n = 1` on a torus whose side is a multiple of `s`). -/
+theorem tildeNeg_subset_of_pos {s : ℝ} (hs : 0 < s) (n : ℕ) (X : Set Torus) :
+    tildeNeg S s n X ⊆ X :=
   fun _ hz ↦ mem_of_dist_le_of_mem_tildeNeg S hs hz (by rw [dist_self]; positivity)
 
 variable {S} in

@@ -36,8 +36,9 @@ The API of the differential and of `c_π` is in `CoreLean.WilsonLoop.GaugeGroup.
 
 * The three assumptions of [WL] on the group enter the main theorem as follows.  Compactness is
   the typeclass assumption `CompactSpace G.carrier`, which is needed to state the Haar measure;
-  a compact subgroup of `U(N)` is closed, hence a Lie subgroup.  Connectedness is the hypothesis
-  `IsConnected (G.carrier : Set GL(N, ℂ))`, in the form in which `CoreLean` uses it.  Simplicity
+  a compact subgroup of `U(N)` is closed, hence a Lie subgroup.  Connectedness is the typeclass
+  assumption `ConnectedSpace G.carrier` (`WilsonLoop/GaugeGroup/Connected.lean`, which bridges it
+  to the hypothesis `IsConnected (G.carrier : Set GL(N, ℂ))` of upstream's lemmas).  Simplicity
   is `GaugeGroup.IsSimple`.
 * `Lie G = i 𝔤` consists of anti-Hermitian matrices, and `X = iA ∈ Lie G` has the same operator
   norm as `A ∈ 𝔤`.  The constant `c_π` is therefore the supremum of `‖dπ(iA)‖` over `A ∈ 𝔤` with
@@ -119,6 +120,14 @@ def GaugeGroup.IsSimple (G : GaugeGroup N) : Prop :=
   (∃ A ∈ G.lie, ∃ B ∈ G.lie, A * B - B * A ≠ 0) ∧
   ∀ J : Submodule ℝ Mat, (J : Set Mat) ⊆ G.lie →
     (∀ A ∈ G.lie, ∀ B ∈ J, I • (A * B - B * A) ∈ J) → J = ⊥ ∨ (J : Set Mat) = G.lie
+
+/-- A group with a simple Lie algebra is a group of matrices of a positive size: the matrices of
+size `0` commute. -/
+theorem GaugeGroup.IsSimple.neZero {G : GaugeGroup N} (h : G.IsSimple) : NeZero N := by
+  refine ⟨fun hN ↦ ?_⟩
+  subst hN
+  obtain ⟨A, -, B, -, hAB⟩ := h.1
+  exact hAB (Subsingleton.elim _ _)
 
 /-! ### The adjoint action of the group on `𝔤^c` -/
 

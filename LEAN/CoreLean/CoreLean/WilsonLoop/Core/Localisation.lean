@@ -234,6 +234,13 @@ theorem enlargeIter_mono (h : X ⊆ Y) (k : ℕ) : enlargeIter k X ⊆ enlargeIt
     obtain ⟨d, hd, hdc⟩ := mem_enlargeIter.1 hc
     exact mem_enlargeIter.2 ⟨d, h hd, hdc⟩
 
+/-- `(X ∪ Y)^{∼k} = X^{∼k} ∪ Y^{∼k}`. -/
+theorem enlargeIter_union (k : ℕ) (X Y : Finset (Fin 4 → ZMod m)) :
+    enlargeIter k (X ∪ Y) = enlargeIter k X ∪ enlargeIter k Y := by
+  induction k with
+  | zero => rfl
+  | succ k ih => rw [enlargeIter_succ, enlargeIter_succ, enlargeIter_succ, ih, enlarge_union]
+
 theorem enlargeIter_mono_left (hkl : k ≤ l) (X : Finset (Fin 4 → ZMod m)) :
     enlargeIter k X ⊆ enlargeIter l X := fun _ hc => by
   obtain ⟨d, hd, hdc⟩ := mem_enlargeIter.1 hc

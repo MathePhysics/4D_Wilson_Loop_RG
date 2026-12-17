@@ -69,8 +69,6 @@ namespace CoreLean
 
 variable {N : ℕ}
 
-local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
-
 namespace WilsonLoop
 
 section StrictMin
@@ -189,7 +187,7 @@ Departures from the source: the numbers are chosen by the theorem (ledger #94); 
 relations of `a^v_0` with the numbers of unformalised results are part of the choice of `a₀`
 (#93); the sequences include `20 M₁ a_k < ℓ_𝕋` (#95). -/
 theorem exists_criticalIsStrictMin {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N]
-    {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput) (hconn : IsConnected (G.carrier : Set GLN))
+    {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput) [ConnectedSpace G.carrier]
     {L : ℕ} (hL : 3 ≤ L) :
     ∃ (eM₁ R : ℕ) (a₀ c : ℝ), 0 < a₀ ∧ 0 < c ∧
       HoldsOnSupportsAt L eM₁ R fun D W ↦ CriticalIsStrictMin hr D W hG a₀ c := by
@@ -197,7 +195,7 @@ theorem exists_criticalIsStrictMin {G : GaugeGroup N} [CompactSpace G.carrier] [
   swap
   · exact ⟨0, 0, 1, 1, one_pos, one_pos, .of_not_odd hodd⟩
   obtain ⟨m₁, R₂, c, -, -, hR₂, hc, hup⟩ :=
-    exists_supportedOrbitComparison hG G.isClosed_mats hconn hodd hL 0 (2 * L)
+    exists_supportedOrbitComparison hG hodd hL 0 (2 * L)
   have hc₂ := regAvgSmallConst_pos G hr.pos (by omega : 0 < L)
   refine ⟨m₁, R₂ + 1, min c (regAvgSmallConst G r L), min c (regAvgSmallConst G r L),
     lt_min hc hc₂, lt_min hc hc₂, ?_⟩

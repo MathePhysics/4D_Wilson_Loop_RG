@@ -23,6 +23,8 @@ point in `x_* + a ℤ^d`, or they are at distance at least `a`.
 * `CoreLean.WilsonLoop.exists_lattice_point_or_le_dist`: two intervals have a common point of
   the lattice `o + a ℤ^d`, or all their points are at distance at least `a`.
 * `CoreLean.WilsonLoop.le_dist_of_disjoint_axisInterval`: the claim of [WL].
+* `CoreLean.WilsonLoop.exists_mem_axisInterval`: a line through a point of `o + a ℤ^d` is the
+  union of such intervals, so that the claim extends to lines.
 -/
 
 namespace CoreLean
@@ -36,6 +38,25 @@ those of `o + a x`, `x ∈ ℤ^d`, and the coordinate `μ` runs from `o_μ + a s
 end points lie in `o + a ℤ^d`. -/
 def axisInterval (o : ι → ℝ) (a : ℕ) (x : ι → ℤ) (μ : ι) (s t : ℤ) : Set (ι → ℝ) :=
   {y | (∀ i, i ≠ μ → y i = o i + a * x i) ∧ o μ + (a : ℝ) * s ≤ y μ ∧ y μ ≤ o μ + a * t}
+
+omit [Fintype ι] in
+/-- A point whose coordinates other than `μ` are those of `o + a x` lies on an interval of
+length `a` parallel to `e_μ` with end points in `o + a ℤ^d`: a line parallel to `e_μ` through a
+point of `o + a ℤ^d` is the union of such intervals.  This reduces the claim of
+[WL] `lem:separation` for lines, as in the proof of [WL] `prop:loops-on-torus`(iv), to the claim
+for intervals. -/
+theorem exists_mem_axisInterval (o : ι → ℝ) {a : ℕ} (ha : 0 < a) {x : ι → ℤ} {μ : ι}
+    {y : ι → ℝ} (hy : ∀ i, i ≠ μ → y i = o i + a * x i) :
+    ∃ s : ℤ, y ∈ axisInterval o a x μ s (s + 1) := by
+  have haR : (0 : ℝ) < a := by exact_mod_cast ha
+  refine ⟨⌊(y μ - o μ) / a⌋, hy, ?_, ?_⟩
+  · have h := Int.floor_le ((y μ - o μ) / a)
+    rw [le_div_iff₀ haR] at h
+    linarith
+  · have h := Int.lt_floor_add_one ((y μ - o μ) / a)
+    rw [div_lt_iff₀ haR] at h
+    push_cast
+    linarith
 
 /-- A coordinate in which two points differ by at least `a` gives the `ℓ^∞`-distance at least
 `a`. -/

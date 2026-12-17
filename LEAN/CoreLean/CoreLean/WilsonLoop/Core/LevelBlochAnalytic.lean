@@ -1,0 +1,170 @@
+import CoreLean.WilsonLoop.Core.LevelBlochClosedForm
+import CoreLean.WilsonLoop.Core.LevelOperatorsAnalytic
+import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochAnalytic
+
+/-!
+# The functionals of the levels on the Bloch cosets are analytic at `U(B)`
+
+Supplement `S-prop:one-loop-window`, Step 1, and `S-sec:symbols`, "Cosets": on a Bloch block
+`O = {𝒪, -𝒪}` with `𝒪 ≠ ℤp`, the functional `F_{j,𝒪}` of the level `j` at the configuration
+`U(B)` in the Landau gauge is the closed form `-½ log det S - ½ log det(D̄_jᵀ S⁻¹ D̄_j)` of
+`S-eq:two-brackets` (`eventually_levelBlochFunctional_chainLandauConfig_eq`).  This file shows that
+the closed form is real analytic in `B` at `0`, along the fields fixed by the translations `T_p`:
+`U(B)` is real analytic in `B` (the Landau-gauge field of the rows is holomorphic), the blocks of
+`D`, `Q_j`, `D̄_j` and `𝐇` at `U(B)` are then real analytic
+(`Core/LevelOperatorsAnalytic.lean`), and so is the block of `h = (1 - Π_D) 𝐇 (1 - Π_D)`, which is
+`(1 - Π_{D_𝒪}) 𝐇_𝒪 (1 - Π_{D_𝒪})` (`IsKerIntertwining.blochBlockMap_projCompress_orthogonal_range`)
+with `D_𝒪` injective at `B = 0`.
+
+## Main statements
+
+* `eventually_analyticAt_chainLandauConfig`, `eventually_analyticAt_towerConfig_chainLandauConfig`:
+  `U(B)` is real analytic in `B` at `0`, where it is `1`.
+* `eventually_analyticAt_levelBlochFeynmanFunctional_chainLandauConfig`: **the closed form of
+  `F_{j,𝒪}(U(B))` is real analytic in `B` at `0`**, along every continuous linear family of fields
+  fixed by `T_p`.
+
+## References
+
+* Supplement `S-sec:symbols` ("Cosets"), `S-eq:two-brackets`, `S-prop:one-loop-window` (Step 1).
+* Core `thm:background-field`(ii), `eq:moved-minimiser`.
+-/
+
+open Filter Representation
+open scoped Topology Matrix.Norms.L2Operator
+
+noncomputable section
+
+namespace CoreLean.WilsonLoop
+
+open _root_.CoreLean.GaugeGroup MultiscaleAverages SequenceIndex RetainedVariational
+
+variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {L : ℕ}
+
+local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
+local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
+
+/-- **`U(B)` is real analytic in `B` at `0`, where it is `1`** (the paragraph before Supplement
+`S-lem:top-taylor`: `U(τ) = e^{ia₀𝓗_k(τB)}` with `𝓗_k` holomorphic and `𝓗_k(0) = 0`; Core
+`thm:background-field`(ii)): in the regime, on every torus of the chain for the step `n + 1`, the
+configuration `U(B)` is `1` at `B = 0` and its values are real analytic in the real field `B` of
+`T^{(n+1)}` at `0`.  The Landau-gauge field of the rows is holomorphic at `0` with the value `0`
+(`exists_trivialLandauField_spec`), and the rows of `B` are a continuous real linear function of
+`B` (`DomainSeq.layerRows`). -/
+theorem eventually_analyticAt_chainLandauConfig [ConnectedSpace G.carrier] :
+    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
+      P.chainLandauConfig n m 0 = 1 ∧
+        ∀ σ w, AnalyticAt ℝ (fun B ↦ ((P.chainLandauConfig n m B σ w : GLN) : Mat)) 0 := by
+  obtain ⟨Mc, _, _, hspec⟩ := exists_trivialLandauField_spec G.lieInput_of_compactSpace
+    G.isClosed_mats G.isConnected_carrier L
+  filter_upwards [ZeroCouplingSetting.eventually_regime_iff.2 ⟨1, one_pos, Mc, fun P _ h ↦ h⟩]
+    with P hMc n m
+  set D := DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R (n + 1)
+    (Nat.succ_le_succ le_rfl)
+  obtain ⟨⟨han, h0, -⟩, -, -⟩ := hspec D.toSeqDom rfl hMc P.twentySeven_le_R
+  -- the configuration in the Landau gauge of the rows `Y`
+  let W : (LBond D.toSeqDom → Mat) → Config N (P.chainScales n m).size := fun Y ↦
+    (trivialLandauConfig D.toSeqDom G.lieInput_of_compactSpace Y).cast D.size_eq_N0.symm
+  have hW : ∀ σ w, AnalyticAt ℂ (fun Y ↦ ((W Y σ w : GLN) : Mat)) 0 := fun σ w ↦ by
+    simp only [W, Config.cast_apply, trivialLandauConfig]
+    exact (RelativeAverage.moveC_analyticAt _ _ σ _).comp
+      (han.const_smul (c := PairConcrete.aC D.toSeqDom))
+  refine ⟨?_, fun σ w ↦ ?_⟩
+  · change W (D.layerRows G.lieInput_of_compactSpace (n + 1) 0) = 1
+    simp only [map_zero, W, trivialLandauConfig, h0, smul_zero, AverageHolo.moveC_zero,
+      RelativeAverage.oneC_eq_one, Config.cast_one]
+  · exact ((hW σ w).restrictScalars (𝕜 := ℝ)).comp_of_eq
+      ((D.layerRows G.lieInput_of_compactSpace (n + 1)).analyticAt 0) (map_zero _)
+
+/-- **`U(B)` read on the tower is real analytic in `B` at `0`, where it is `1`**
+(`eventually_analyticAt_chainLandauConfig`; the tower reads the configuration through
+`(P.chainScales n m).size_eq_nn`). -/
+theorem eventually_analyticAt_towerConfig_chainLandauConfig [ConnectedSpace G.carrier] :
+    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
+      P.towerConfig n m (P.chainLandauConfig n m 0) = 1 ∧
+        ∀ σ w, AnalyticAt ℝ
+          (fun B ↦ ((P.towerConfig n m (P.chainLandauConfig n m B) σ w : GLN) : Mat)) 0 := by
+  filter_upwards [eventually_analyticAt_chainLandauConfig] with P hA n m
+  refine ⟨by rw [(hA n m).1, ZeroCouplingSetting.towerConfig, Config.cast_one], fun σ w ↦ ?_⟩
+  simp only [ZeroCouplingSetting.towerConfig, Config.cast_apply]
+  exact (hA n m).2 σ _
+
+/-- **The closed form of the functional of a level on a coset is real analytic at `U(B)`**
+(Supplement `S-prop:one-loop-window`, Step 1, with `S-eq:two-brackets`): in the regime, on every
+torus of the chain which admits the step `n + 1`, along every continuous real linear family
+`x ↦ ℓ x` of fields of `T^{(n+1)}`, for every finite group `H` acting on `T^{(n+1)}` by the
+translations `θ` and every character `ψ₀` of `H` whose kernel `T_p` fixes every `ℓ x`, on every
+block `O = {𝒪, -𝒪}` with `𝒪 ≠ ℤp` and at every level `j ≤ n + 1`,
+`x ↦ -½ log det S - ½ log det(D̄_jᵀ S⁻¹ D̄_j)` at `U(ℓ x)` (`levelBlochFeynmanFunctional`) is real
+analytic at `0`.
+
+The blocks of `D`, `Q_j`, `D̄_j` and `𝐇` at `U(ℓ x)` are analytic
+(`analyticAt_levelGaugeAction_apply`, `analyticAt_seqComp_levelStep_apply`,
+`analyticAt_levelHessian_apply`, `Representation.analyticAt_blochBlockMap_apply`); near `0` the
+block of `h` is `(1 - Π_{D_𝒪}) 𝐇_𝒪 (1 - Π_{D_𝒪})`, `𝐇` and `D` commuting with `T_p`
+(`IsKerIntertwining.blochBlockMap_projCompress_orthogonal_range`), which is analytic since `D_𝒪`
+is injective at `0` (`AnalyticAt.projCompress_orthogonal_range`); and at `0` the blocks are in the
+setting `S-eq:linear-setting` (`eventually_isLinearGaugeSetting_chainLandauConfig`), where the
+closed form is analytic (`analyticAt_feynmanLevelFunctional`). -/
+theorem eventually_analyticAt_levelBlochFeynmanFunctional_chainLandauConfig
+    [ConnectedSpace G.carrier] :
+    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
+      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
+        ∀ {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+          (ℓ : F →L[ℝ] (Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) →
+            LieSpace G.lieInput_of_compactSpace))
+          {H : Type*} [AddCommGroup H] [Fintype H]
+          (θ : H →+ Site ((P.chainScales n m).cellNum (n + 1))) (ψ₀ : AddChar H ℂ),
+          (∀ x, ∀ y ∈ ψ₀.ker, (LatticeSymm.translation (θ y)).fieldEquiv _ (ℓ x) = ℓ x) →
+            ∀ O ∈ ψ₀.nonzeroBlochPairs, ∀ j ≤ n + 1,
+              AnalyticAt ℝ (fun x ↦ P.levelBlochFeynmanFunctional n m
+                (fun j ↦ (P.towerTranslationHom n m j).comp θ) ψ₀
+                (P.chainLandauConfig n m (ℓ x)) j O) 0 := by
+  filter_upwards [eventually_analyticAt_towerConfig_chainLandauConfig,
+    eventually_isLinearGaugeSetting_chainLandauConfig, eventually_act_levelLandauConfig_eq_self,
+    eventually_isKerIntertwining_chainLevelOperators_chainLandauConfig]
+    with P hA hset hinv hint n m hm F _ _ ℓ H _ _ θ ψ₀ hθ O hO j hj
+  have hℓ : Tendsto ℓ (𝓝 0) (𝓝 0) := ℓ.continuous.tendsto' 0 0 (map_zero ℓ)
+  -- the configuration `U(ℓ x)` read on the tower: analytic, `1` at `0`
+  set U : F → Config N (P.levelSize n m 0) := fun x ↦
+    P.towerConfig n m (P.chainLandauConfig n m (ℓ x))
+  have hU : ∀ σ w, AnalyticAt ℝ (fun x ↦ ((U x σ w : GLN) : Mat)) 0 := fun σ w ↦
+    ((hA n m).2 σ w).comp_of_eq (ℓ.analyticAt 0) (map_zero ℓ)
+  have h1 : U 0 = 1 := by
+    simp only [U, map_zero]
+    exact (hA n m).1
+  have hr := P.isLogRadius.pos
+  have hr₁ := P.isLogRadius.lt_one.le
+  -- the operators of the levels at `U(ℓ x)` and their blocks
+  have hD : ∀ i ≤ n + 1, ∀ f, AnalyticAt ℝ (fun x ↦ P.chainLevelGaugeAction n m
+      (P.chainLandauConfig n m (ℓ x)) i f) 0 := fun i hi ↦
+    analyticAt_levelGaugeAction_apply _ hr hr₁ hU h1 (P.le_chainScales_k m hi)
+  have hQ : ∀ f, AnalyticAt ℝ (fun x ↦ seqComp (P.chainLevelStep n m
+      (P.chainLandauConfig n m (ℓ x))) j f) 0 :=
+    analyticAt_seqComp_levelStep_apply _ hr hr₁ hU h1 (P.le_chainScales_k m hj)
+  have hH : ∀ f, AnalyticAt ℝ (fun x ↦ levelHessian G.lieInput_of_compactSpace (U x) f) 0 :=
+    analyticAt_levelHessian_apply _ hU
+  -- at `0`: the setting `S-eq:linear-setting` on the block
+  have hS : P.IsLevelBlochLinearSetting n m (fun j ↦ (P.towerTranslationHom n m j).comp θ) ψ₀
+      (P.chainLandauConfig n m (ℓ 0)) j O :=
+    (hℓ.eventually (hset n m hm)).self_of_nhds θ ψ₀ (hθ 0) O hO j hj
+  -- near `0`: the operators commute with `T_p`, so the block of `h` is analytic
+  have hint' : ∀ᶠ x in 𝓝 0,
+      (siteTranslationRep ((P.towerTranslationHom n m 0).comp θ)
+        G.lieInput_of_compactSpace).IsKerIntertwining
+        (bondTranslationRep ((P.towerTranslationHom n m 0).comp θ) G.lieInput_of_compactSpace) ψ₀
+        (P.chainLevelGaugeAction n m (P.chainLandauConfig n m (ℓ x)) 0) ∧
+      (bondTranslationRep ((P.towerTranslationHom n m 0).comp θ)
+        G.lieInput_of_compactSpace).IsKerIntertwining
+        (bondTranslationRep ((P.towerTranslationHom n m 0).comp θ) G.lieInput_of_compactSpace) ψ₀
+        (levelHessian G.lieInput_of_compactSpace (U x)) := by
+    filter_upwards [hℓ.eventually (hinv n m hm n le_rfl), hℓ.eventually (hint n m hm)]
+      with x hxinv hxint
+    refine ⟨(hxint θ ψ₀ (hθ x)).2.2 0 (Nat.zero_le _), isIntertwiningMap_levelHessian _ fun k ↦
+      P.translate_towerConfig_towerTranslationHom (hxinv _ (hθ x _ (Multiplicative.toAdd k).2))⟩
+  have hh := analyticAt_blochBlockMap_projCompress_apply isUnitary_bondTranslationRep
+    (hD 0 (by omega)) hH hint' hS.injective_D
+  exact analyticAt_feynmanLevelFunctional (analyticAt_blochBlockMap_apply (hD 0 (by omega)) O) hh
+    (analyticAt_blochBlockMap_apply hQ O) (analyticAt_blochBlockMap_apply (hD j hj) O) hS
+
+end CoreLean.WilsonLoop

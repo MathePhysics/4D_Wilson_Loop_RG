@@ -255,6 +255,13 @@ choice and has no counterpart in the Core. -/
 def meanTrans (U : Config N (S.cellNum n)) (z : Site (S.cellNum n)) : GLN :=
   trans U (S.blockCentre n hn z) ((S.L - 1) / 2) (S.blockPt hn z)
 
+/-- **The mean transport of the trivial configuration is trivial**
+(`RelativeAverage.trans_oneC`). -/
+@[simp]
+theorem meanTrans_one (z : Site (S.cellNum n)) :
+    S.meanTrans hn (1 : Config N (S.cellNum n)) z = 1 :=
+  trans_oneC _ _ _
+
 /-- The mean transport is upstream's `CoreLean.RetainedGauge.blockTransport .mean` at the centre
 of the block and the point `Scales.blockPt`. -/
 theorem meanTrans_eq_blockTransport (U : Config N (S.cellNum n)) (z : Site (S.cellNum n)) :
@@ -563,6 +570,21 @@ theorem meanOfRadius_transport_eq {ρ' : ℝ} (hρ : G.IsMeanRadius ρ) (hρ' : 
   Subtype.ext <| (meanOfRadius_transport_of_meanDomain hρ hn hV).trans
     (meanOfRadius_transport_of_meanDomain hρ' hn hV').symm
 
+/-- **The transports of the trivial field are trivial** for the rule `meanOfRadius`: on the domain
+of the mean they are the mean transport (`Scales.meanTrans_one`), off it the axial transport
+(`ax_transport_one`). -/
+@[simp]
+theorem meanOfRadius_transport_one (hρ : G.IsMeanRadius ρ) {n : ℕ} (hn : n + 1 ≤ S.k)
+    (z : Site (S.cellNum n)) : (meanOfRadius S hρ).transport n hn 1 z = 1 := by
+  by_cases hV : S.MeanDomain hn ρ (1 : GField G (S.cellNum n)).toConfig z
+  · exact Subtype.ext <| (meanOfRadius_transport_of_meanDomain hρ hn hV).trans
+      (S.meanTrans_one hn z)
+  · rw [meanOfRadius_transport_of_not_meanDomain hρ hn hV, ax_transport_one]
+
+/-- **The rule `meanOfRadius` transports the trivial field trivially.** -/
+theorem meanOfRadius_transportsOne (hρ : G.IsMeanRadius ρ) : (meanOfRadius S hρ).TransportsOne :=
+  fun _ ↦ meanOfRadius_transport_one hρ
+
 variable (S) in
 /-- **The mean transport rule** (Core, `def:transports`, the rule `m`; the rule of the step of the
 Core, "Throughout this subsection the mean transports are used, 𝔱 = m"): the mean transport
@@ -589,6 +611,16 @@ theorem mean_transport_of_not_meanDomain {n : ℕ} (hn : n + 1 ≤ S.k)
     (hV : ¬ S.MeanDomain hn (GaugeGroup.meanRadiusOf r) V.toConfig z) :
     (mean S hr hG).transport n hn V z = (ax G S).transport n hn V z :=
   meanOfRadius_transport_of_not_meanDomain _ hn hV
+
+/-- **The mean transports of the trivial field are trivial** (`meanOfRadius_transport_one`). -/
+@[simp]
+theorem mean_transport_one {n : ℕ} (hn : n + 1 ≤ S.k) (z : Site (S.cellNum n)) :
+    (mean S hr hG).transport n hn 1 z = 1 :=
+  meanOfRadius_transport_one _ hn z
+
+/-- **The mean rule transports the trivial field trivially.** -/
+theorem mean_transportsOne : (mean S hr hG).TransportsOne :=
+  meanOfRadius_transportsOne _
 
 end TransportRule
 

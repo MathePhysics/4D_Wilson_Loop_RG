@@ -8,6 +8,10 @@ Complements to `Mathlib/RepresentationTheory/Basic.lean` and
 of the monoid algebra `k[G]` interacts with intertwining maps and with restriction along a
 homomorphism `K →* G`:
 
+* intertwining maps compose, and the identity is intertwining
+  (`Representation.IsIntertwiningMap.comp`, `Representation.isIntertwiningMap_id`);
+* the action of an element `a` of the monoid algebra of a finite monoid is `∑_g a(g) • ρ g`
+  (`Representation.asAlgebraHom_eq_sum`);
 * an intertwining map `f` (`Representation.IsIntertwiningMap ρ σ f`) intertwines the actions of
   every element of the monoid algebra (`Representation.IsIntertwiningMap.comp_asAlgebraHom`), and
   an endomorphism which commutes with `ρ` commutes with them
@@ -18,6 +22,8 @@ homomorphism `K →* G`:
 ## Main statements
 
 * `Representation.isIntertwiningMap_iff_comp`, `Representation.isIntertwiningMap_iff_commute`.
+* `Representation.IsIntertwiningMap.comp`, `Representation.isIntertwiningMap_id`,
+  `Representation.asAlgebraHom_eq_sum`.
 * `Representation.IsIntertwiningMap.comp_monoidHom`,
   `Representation.IsIntertwiningMap.comp_asAlgebraHom`,
   `Representation.isIntertwiningMap_comp_subtype_iff`.
@@ -54,6 +60,13 @@ variable {f : V →ₗ[k] W}
 theorem comp_eq (hf : ρ.IsIntertwiningMap σ f) (g : G) : f ∘ₗ ρ g = σ g ∘ₗ f :=
   isIntertwiningMap_iff_comp.1 hf g
 
+/-- **The composite of intertwining maps is intertwining.** -/
+theorem comp {U : Type*} [AddCommMonoid U] [Module k U] {τ : Representation k G U}
+    {f' : W →ₗ[k] U} (hf' : σ.IsIntertwiningMap τ f') (hf : ρ.IsIntertwiningMap σ f) :
+    ρ.IsIntertwiningMap τ (f' ∘ₗ f) :=
+  ⟨fun g v ↦ by rw [LinearMap.comp_apply, hf.isIntertwining, hf'.isIntertwining,
+    LinearMap.comp_apply]⟩
+
 /-- An intertwining map intertwines the restrictions of the representations along a monoid
 homomorphism. -/
 theorem comp_monoidHom (hf : ρ.IsIntertwiningMap σ f) (φ : K →* G) :
@@ -74,6 +87,21 @@ theorem apply_asAlgebraHom (hf : ρ.IsIntertwiningMap σ f) (a : MonoidAlgebra k
   congr($(hf.comp_asAlgebraHom a) v)
 
 end IsIntertwiningMap
+
+variable (ρ) in
+/-- The identity intertwines a representation with itself. -/
+theorem isIntertwiningMap_id : ρ.IsIntertwiningMap ρ LinearMap.id :=
+  ⟨fun _ _ ↦ rfl⟩
+
+variable (ρ) in
+/-- **The action of an element of the monoid algebra of a finite monoid** is the sum
+`∑_g a(g) • ρ g`. -/
+theorem asAlgebraHom_eq_sum [Fintype G] (a : MonoidAlgebra k G) :
+    ρ.asAlgebraHom a = ∑ g, a.coeff g • ρ g := by
+  classical
+  conv_lhs => rw [← a.sum_coeff_single]
+  rw [map_finsuppSum, Finsupp.sum_fintype _ _ (by simp)]
+  simp [asAlgebraHom_single]
 
 /-- A map intertwines the restrictions of two representations of an additive group to a subgroup
 `S` exactly when it intertwines the actions of the elements of `S`. -/

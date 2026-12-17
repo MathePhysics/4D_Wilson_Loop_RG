@@ -272,6 +272,13 @@ theorem cast_apply_cast (h : n = n') (U : Config N n) (μ : Fin 4) (x : Site n) 
   subst h
   rfl
 
+/-- The value of a transported configuration at a site is its value at the site transported back;
+unlike `Config.cast_apply` it needs no `NeZero`. -/
+theorem cast_apply_eq (h : n = n') (U : Config N n) (μ : Fin 4) (x : Site n') :
+    U.cast h μ x = U μ (x.cast h.symm) := by
+  subst h
+  rfl
+
 /-- The transport of the trivial configuration is trivial. -/
 @[simp]
 theorem cast_one (h : n = n') : (1 : Config N n).cast h = 1 := by
@@ -320,6 +327,13 @@ theorem cast_apply [NeZero n] (h : n = n') (A : Form1 N n) (μ : Fin 4) (x : Sit
 @[simp]
 theorem cast_apply_cast (h : n = n') (A : Form1 N n) (μ : Fin 4) (x : Site n) :
     Form1.cast h A μ (x.cast h) = A μ x := by
+  subst h
+  rfl
+
+/-- The value of a transported `1`-form at a site is its value at the site transported back;
+unlike `Form1.cast_apply` it needs no `NeZero`. -/
+theorem cast_apply_eq (h : n = n') (A : Form1 N n) (μ : Fin 4) (x : Site n') :
+    Form1.cast h A μ x = A μ (x.cast h.symm) := by
   subst h
   rfl
 

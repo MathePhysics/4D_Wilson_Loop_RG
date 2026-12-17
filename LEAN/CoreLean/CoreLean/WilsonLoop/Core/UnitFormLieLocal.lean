@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.CoordSettingStepAt
+import CoreLean.WilsonLoop.GaugeGroup.LieSubspace
 
 /-!
 # The operators of the unit lattice preserve `𝔤`: locality and the second order
@@ -10,8 +11,8 @@ the bonds they read.  Upstream proves the pieces at fields which are `G`-valued 
 torus (`RetainedUnit.Btil_mem_lie`) or at real settings of small radius
 (`RetainedUnit.hmap_mem_lie`).  This file proves two of the facts from which the statements at
 the field `V^{(n)}` of a step follow (`Core/UnitFormLie.lean`): the second order of `C̃` along
-real rays, and the locality of `B̃(y, x)`.  It imports upstream's library and
-`Core/CoordSettingStepAt.lean` only.
+real rays, and the locality of `B̃(y, x)`.  It imports upstream's library,
+`Core/CoordSettingStepAt.lean` and `GaugeGroup/LieSubspace.lean` only.
 
 ## Main statements
 
@@ -64,14 +65,14 @@ theorem eventually_normC_ofReal_smul_lt {n : ℕ} [NeZero n] (y : Site n) (h : �
   rwa [normC_smul]
 
 /-- **`C̃^{(2)}(B)(c) ∈ 𝔤`** (Core, `def:unit-average`(ii), the second order of `C̃`) at a field
-for which `C̃(tB)(c) ∈ 𝔤` for all small real `t`, `𝔤` closed: `C̃^{(2)}(B)(c)` is
+for which `C̃(tB)(c) ∈ 𝔤` for all small real `t`, `𝔤` being closed (`LieInput.isClosed_lie`), for
+any group with a Lie input: `C̃^{(2)}(B)(c)` is
 `½ D²C̃(0)(B, B)` (`secondPart_mem_of_eventually_ofReal_smul`).  Upstream's `Ct_mem_lie` gives
 the hypothesis at a `G`-valued field near the identity and `B` with values in `𝔤`. -/
-theorem Ct2_mem_lie_of_ray {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClosed G.mats) {n : ℕ}
-    [NeZero n] {V : Config N n} {y : Site n} {μ : Fin 4} {h : ℕ} {B : Form1 N n}
+theorem Ct2_mem_lie_of_ray {G : GaugeGroup N} (hG : G.LieInput) {n : ℕ} [NeZero n]
+    {V : Config N n} {y : Site n} {μ : Fin 4} {h : ℕ} {B : Form1 N n}
     (hB : ∀ᶠ t : ℝ in 𝓝 0, Ct V ((t : ℂ) • B) y μ h ∈ G.lie) : Ct2 V B y μ h ∈ G.lie :=
-  secondPart_mem_of_eventually_ofReal_smul (S := lieSub hG) (GaugeGroup.isClosed_lie hGc) _ B
-    hB
+  secondPart_mem_of_eventually_ofReal_smul (S := lieSub hG) hG.isClosed_lie _ B hB
 
 /-! ### The locality of `B̃(y, x)` -/
 

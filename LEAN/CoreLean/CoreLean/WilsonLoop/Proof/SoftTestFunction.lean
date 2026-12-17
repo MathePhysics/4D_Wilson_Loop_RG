@@ -1,5 +1,7 @@
 import CoreLean.WilsonLoop.ForMathlib.Algebra.BigOperators.PowersetWeight
 import CoreLean.WilsonLoop.ForMathlib.Basic.ENNReal.AbsDiff
+import CoreLean.WilsonLoop.ForMathlib.Data.Finset.Lattice.Fold
+import Mathlib.MeasureTheory.Constructions.BorelSpace.Real
 import Mathlib.Topology.Instances.ENNReal.Lemmas
 import Mathlib.Topology.MetricSpace.Lipschitz
 
@@ -28,6 +30,8 @@ the two decompositions, and proves [WL] `lem:soft-decomposition`.
   `1_{f_□ < t}` (`softTerm_eq_powersetWeight`, `sharpTerm_eq_powersetWeight`).
 * `CoreLean.WilsonLoop.softProduct`: the product `χ(D; f, t) = ∏_{□ ⊂ D} χ̄(f_□ / t)` of the
   soft test functions (Core, `def:soft-test`), the term `P = ∅` of the soft decomposition.
+* `CoreLean.WilsonLoop.sharpProduct`, `CoreLean.WilsonLoop.sharpFailProduct`: the two factors
+  `∏ 1_{f_□ < t}` and `∏ 1_{f_□ ≥ t}` of the sharp term (`sharpTerm_eq_sharpProduct_mul`).
 
 ## Main results
 
@@ -36,6 +40,10 @@ the two decompositions, and proves [WL] `lem:soft-decomposition`.
 * `CoreLean.WilsonLoop.softChi_antitone`, `CoreLean.WilsonLoop.continuous_softChi`,
   `CoreLean.WilsonLoop.lipschitzWith_softChi_coe`: `χ̄` is nonincreasing and continuous, and it
   is Lipschitz continuous with the constant `1 / κ_s` on the finite arguments.
+* `CoreLean.WilsonLoop.measurable_softChi`: `χ̄` is Borel measurable for every `κ`, with no
+  positivity hypothesis.
+* `CoreLean.WilsonLoop.softChi_sup_div_eq_of_forall`: `χ̄(sup f / t) = χ̄(sup g / t)` when at
+  each index `f` and `g` agree or are both at most `t`.
 * `CoreLean.WilsonLoop.sum_powerset_sharpTerm`: the sharp decomposition of unity
   [WL] `eq:sharp-decomposition`.
 * `CoreLean.WilsonLoop.sum_powerset_softTerm`, `CoreLean.WilsonLoop.softTerm_mem_Icc`:
@@ -290,6 +298,40 @@ theorem continuous_softChi (hκ : 0 < κ) : Continuous (softChi κ) := by
     exact ((continuous_softChiReal κ).continuousAt.comp (ENNReal.continuousAt_toReal hx)).congr
       h.symm
 
+/-- `χ̄` is Borel measurable on `[0, ∞]` for every `κ` ([WL] `def:soft-test-function`, which
+takes `κ_s > 0`; for `κ ≤ 0` the formula of `softChiReal` still defines a function, and the
+statement holds for it too): it is `0` at `∞` and the continuous function `softChiReal κ` of
+`x.toReal` elsewhere.  Unlike `continuous_softChi`, this needs no hypothesis on `κ`. -/
+@[fun_prop]
+theorem measurable_softChi (κ : ℝ) : Measurable (softChi κ) :=
+  Measurable.ite (measurableSet_singleton ∞) measurable_const
+    ((continuous_softChiReal κ).measurable.comp ENNReal.measurable_toReal)
+
+/-- **`χ̄(x/t)` depends only on `max x t`**: two values which agree above the threshold have the
+same soft test value, `χ̄` being one on `[0, 1]` (Core, the proof of
+`prop:boundary-change`(iii)). -/
+theorem softChi_div_eq_of_max_eq (hκ : 0 < κ) {t : ℝ≥0∞} (h : max x t = max y t) :
+    softChi κ (x / t) = softChi κ (y / t) := by
+  have hle : ∀ {z : ℝ≥0∞}, z ≤ t → softChi κ (z / t) = 1 := fun hz ↦
+    softChi_eq_one hκ (ENNReal.div_le_of_le_mul (by rwa [one_mul]))
+  rcases le_total x t with hx | hx
+  · rw [max_eq_right hx, eq_comm, max_eq_right_iff] at h
+    rw [hle hx, hle h]
+  · rcases le_total y t with hy | hy
+    · rw [max_eq_right hy, max_eq_right_iff] at h
+      rw [hle h, hle hy]
+    · rw [max_eq_left hx, max_eq_left hy] at h
+      rw [h]
+
+/-- **The soft test values of two suprema which agree above the threshold**: if at every index
+the two quantities are equal or both at most `t`, then `χ̄(sup f / t) = χ̄(sup g / t)` (Core, the
+proof of `prop:boundary-change`(iii): "if the largest of the equal ones exceeds `2ϑ_n`, both
+suprema equal it; otherwise both are at most `2ϑ_n`, where `χ̄` equals one"). -/
+theorem softChi_sup_div_eq_of_forall {ι : Type*} (hκ : 0 < κ) {s : Finset ι}
+    {f g : ι → ℝ≥0∞} {t : ℝ≥0∞} (h : ∀ i ∈ s, f i = g i ∨ f i ≤ t ∧ g i ≤ t) :
+    softChi κ (s.sup f / t) = softChi κ (s.sup g / t) :=
+  softChi_div_eq_of_max_eq hκ (Finset.sup_sup_eq_sup_sup_of_forall_eq_or_le h)
+
 end ENNReal
 
 /-! ### The soft test function and the absolute difference in `[0, ∞]` -/
@@ -338,6 +380,38 @@ in `X` and `t = ε_j` it is the test function `χ_j(X)` of the step `j`
 ([WL] `eq:test-function`; `CoreLean.WilsonLoop.cubeTestProduct`). -/
 def softProduct (κ : ℝ) (t : ℝ≥0∞) (f : ι → ℝ≥0∞) (s : Finset ι) : ℝ :=
   ∏ i ∈ s, softChi κ (f i / t)
+
+omit [DecidableEq ι] in
+/-- **The product of the sharp test functions** `∏_{□ ∈ s} 1_{f_□ < t}` of the cubes of `s`: the
+first factor of the sharp term ([WL] `eq:sharp-decomposition`; Core `def:step-weights`(ii), the
+function `χ^{(n)}`). -/
+def sharpProduct (t : ℝ≥0∞) (f : ι → ℝ≥0∞) (s : Finset ι) : ℝ :=
+  ∏ i ∈ s, if f i < t then 1 else 0
+
+omit [DecidableEq ι] in
+/-- **The product of the complementary sharp test functions** `∏_{□ ∈ s} 1_{f_□ ≥ t}` of the cubes
+of `s`: the second factor of the sharp term (Core `def:step-weights`(ii), the function
+`χ^{(n)c}`). -/
+def sharpFailProduct (t : ℝ≥0∞) (f : ι → ℝ≥0∞) (s : Finset ι) : ℝ :=
+  ∏ i ∈ s, if t ≤ f i then 1 else 0
+
+/-- The sharp term is the product of the sharp test functions of the cubes outside `P` and of
+the complementary ones of the cubes of `P`. -/
+theorem sharpTerm_eq_sharpProduct_mul (t : ℝ≥0∞) (f : ι → ℝ≥0∞) (s P : Finset ι) :
+    sharpTerm t f s P = sharpProduct t f (s \ P) * sharpFailProduct t f P :=
+  rfl
+
+omit [DecidableEq ι] in
+theorem sharpProduct_mem_Icc (t : ℝ≥0∞) (f : ι → ℝ≥0∞) (s : Finset ι) :
+    sharpProduct t f s ∈ Set.Icc (0 : ℝ) 1 :=
+  ⟨Finset.prod_nonneg fun _ _ ↦ by split_ifs <;> norm_num,
+    Finset.prod_le_one₀ (fun _ _ ↦ by split_ifs <;> norm_num) fun _ _ ↦ by split_ifs <;> norm_num⟩
+
+omit [DecidableEq ι] in
+theorem sharpFailProduct_mem_Icc (t : ℝ≥0∞) (f : ι → ℝ≥0∞) (s : Finset ι) :
+    sharpFailProduct t f s ∈ Set.Icc (0 : ℝ) 1 :=
+  ⟨Finset.prod_nonneg fun _ _ ↦ by split_ifs <;> norm_num,
+    Finset.prod_le_one₀ (fun _ _ ↦ by split_ifs <;> norm_num) fun _ _ ↦ by split_ifs <;> norm_num⟩
 
 /-- The term `P = ∅` of the soft decomposition is the product of the soft test functions. -/
 @[simp]

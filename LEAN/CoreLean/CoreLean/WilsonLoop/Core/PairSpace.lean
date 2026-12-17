@@ -23,8 +23,13 @@ and a second entry `𝐉` of a small size in divergence form (`def:local-diverge
 * `CoreLean.WilsonLoop.HasGaugeOn G a U D s r`: on the set `D` of the covering space there is a
   gauge transformation `v` with values in `G` such that the lift of `U` is `U^v = e^{i a A}` with
   `s ‖A‖_∞ ≤ r` and `s² ‖∇_{id} A‖_∞ ≤ r` (Core, `eq:pair-space-real`, `eq:regular`).
-* `CoreLean.WilsonLoop.IsPairSpaceRep`: the conditions (i)–(iii) of `def:pair-space` for a pair
-  with a real part `U` and a form `A'` (a *representative*).
+* `CoreLean.WilsonLoop.IsPairSpaceConfigRep`: the conditions of `def:pair-space` on the
+  configuration `𝐔` of a pair with a real part `U` and a form `A'` (a *representative*): (i), (ii)
+  and the plaquettes of (iii).
+* `CoreLean.WilsonLoop.IsPairSpaceRep`: the conditions (i)–(iii), adding those on the second
+  entry.
+* `CoreLean.WilsonLoop.repForms`: the forms `A'` of the representatives with a fixed real part
+  `U`.
 * `CoreLean.WilsonLoop.PairSpaceParams`: the fixed data `CoreLean.WilsonLoop.CorePairSetting` of
   the spaces (upstream's `PairSetting`: `β_d`, `B_r`, the constants of the derived minimisers of
   (iv), `M_c`, with the conditions of `def:minimal-sequence` and `def:block-size`) and the number
@@ -271,9 +276,9 @@ theorem HasGaugeOn.congr_of_subset [NeZero n] {G : GaugeGroup N} {a s r : ℝ} {
 
 /-! ### The space of pairs of a scale -/
 
-/-- **The conditions (i)–(iii) of `def:pair-space`** for a pair `q = (𝐔, 𝐉)` on the bonds of `X`,
-at the scale `j`, with the constants `α₀`, `α₁`, `γ₀`, the number `B_r` and the Hölder exponent
-`β_d` of the second entries, the real part `U` and the `1`-form `A'`:
+/-- **The conditions of `def:pair-space` on the configuration of a pair**: for a pair
+`q = (𝐔, 𝐉)` on the bonds of `X`, at the scale `j`, with the constants `α₀`, `α₁`, the number
+`B_r`, the real part `U` and the `1`-form `A'`:
 
 * `𝐔 = e^{i a₀ A'} U` on the bonds of `X`;
 * (i) `|U(∂p) - 1| ≤ α₀ (a₀/a_j)²` for the plaquettes `p` of `X`, and every box `□` of the covering
@@ -282,12 +287,12 @@ at the scale `j`, with the constants `α₀`, `α₁`, `γ₀`, the number `B_r`
   `a_j ‖A‖_∞, a_j² ‖∇_{id} A‖_∞ ≤ (s_□/a_j) B_r α₀` (`eq:pair-space-real`);
 * (ii) `A'` has its values in `𝔤^c`, and `a_j ‖A'‖_∞ ≤ α₁`, `a_j² ‖∇_U A'‖_∞ ≤ α₁` on `X`, the
   component `(∇_U A')_{μν}(x) = D_{U,μ} A'_ν(x)` having the cell of the corners of `p_{μν}(x)`;
-* (iii) `|𝐔(∂p) - 1| ≤ α₀ (a₀/a_j)²` for the plaquettes `p` of `X`, and `𝐉` is of the size `γ₀`
-  at the scale `j` on `X` with respect to `U` (`def:local-divergence-form`).
+* (iii), the plaquettes: `|𝐔(∂p) - 1| ≤ α₀ (a₀/a_j)²` for the plaquettes `p` of `X`.
 
-The forms of the second entry are not part of the representative: (iii) asks that they exist. -/
-structure IsPairSpaceRep (C : CubeSystem) (G : GaugeGroup N) (βd Br : ℝ) (j : ℕ)
-    {X : Finset (Site C.size)} (α₀ α₁ γ₀ : ℝ) (q : PairOn N X) (U : SupportField G X)
+These are the conditions which do not read the second entry `𝐉`; `IsPairSpaceRep` adds those on
+`𝐉`.  The terms which read the configuration only (`lem:pair-terms`) are stated on them. -/
+structure IsPairSpaceConfigRep (C : CubeSystem) (G : GaugeGroup N) (Br : ℝ) (j : ℕ)
+    {X : Finset (Site C.size)} (α₀ α₁ : ℝ) (q : PairOn N X) (U : SupportField G X)
     (A' : Form1 N C.size) : Prop where
   /-- `𝐔 = e^{i a₀ A'} U` on the bonds of `X`. -/
   eq : ∀ b, q.U b = expU ((I * C.spacing 0) • A' b.1.1 b.1.2) * (U b : GLN)
@@ -311,11 +316,47 @@ structure IsPairSpaceRep (C : CubeSystem) (G : GaugeGroup N) (βd Br : ℝ) (j :
   complex configuration is the inverse, and `|V⁻¹ − 1| ≤ ‖V⁻¹‖ |V − 1|`. -/
   plaq_pair_le : ∀ p ∈ plaquettesIn X,
     hs (((plaq q.toConfig p.2.1 p.2.2 p.1 : GLN) : Mat) - 1) ≤ α₀ * (C.spacing 0 / C.spacing j) ^ 2
+
+/-- **The conditions (i)–(iii) of `def:pair-space`** for a pair `q = (𝐔, 𝐉)` on the bonds of `X`,
+at the scale `j`, with the constants `α₀`, `α₁`, `γ₀`, the number `B_r` and the Hölder exponent
+`β_d` of the second entries, the real part `U` and the `1`-form `A'`: the conditions on the
+configuration (`IsPairSpaceConfigRep`), and
+
+* (iii) `𝐉` has its values in `𝔤^c` and is of the size `γ₀` at the scale `j` on `X` with respect
+  to `U` (`def:local-divergence-form`).
+
+The forms of the second entry are not part of the representative: (iii) asks that they exist. -/
+structure IsPairSpaceRep (C : CubeSystem) (G : GaugeGroup N) (βd Br : ℝ) (j : ℕ)
+    {X : Finset (Site C.size)} (α₀ α₁ γ₀ : ℝ) (q : PairOn N X) (U : SupportField G X)
+    (A' : Form1 N C.size) : Prop extends IsPairSpaceConfigRep C G Br j α₀ α₁ q U A' where
   /-- The second entry has its values in `𝔤^c` at every bond of `X` (Core, `def:pair-space`: the
   pairs are points of `(G^c)^𝖻 × (𝔤^c)^𝖻`), also at the bonds which are not interior. -/
   J_mem : ∀ b, q.J b ∈ G.lieC
   /-- (iii) The second entry is of the size `γ₀` at the scale `j` on `X` with respect to `U`. -/
   size : HasDivergenceSize G C.toScales (U.extend 1).toConfig X j βd γ₀ q.J
+
+/-- **The forms of the representatives with a fixed real part**: the `1`-forms `A'` such that
+`e^{i a₀ A'} U` is the configuration of a pair on `X` with the conditions of `def:pair-space` on
+the configuration at the scale `j` (`IsPairSpaceConfigRep`), for the real part `U`.  The Core's
+`lem:pair-terms` asks the holomorphy of the terms in `A'` at a fixed real part on the forms of the
+representatives of the pairs of the space; the terms read the configuration only, and this set
+contains those forms (`IsPairSpaceRep.mem_repForms`). -/
+def repForms (C : CubeSystem) (G : GaugeGroup N) (Br : ℝ) (j : ℕ) {X : Finset (Site C.size)}
+    (α₀ α₁ : ℝ) (U : SupportField G X) : Set (Form1 N C.size) :=
+  {A' | ∃ q, IsPairSpaceConfigRep C G Br j α₀ α₁ q U A'}
+
+@[simp]
+theorem mem_repForms {C : CubeSystem} {G : GaugeGroup N} {Br : ℝ} {j : ℕ}
+    {X : Finset (Site C.size)} {α₀ α₁ : ℝ} {U : SupportField G X} {A' : Form1 N C.size} :
+    A' ∈ repForms C G Br j α₀ α₁ U ↔ ∃ q, IsPairSpaceConfigRep C G Br j α₀ α₁ q U A' :=
+  Iff.rfl
+
+/-- The form of a representative of a pair lies in the forms of the representatives. -/
+theorem IsPairSpaceRep.mem_repForms {C : CubeSystem} {G : GaugeGroup N} {βd Br : ℝ} {j : ℕ}
+    {X : Finset (Site C.size)} {α₀ α₁ γ₀ : ℝ} {q : PairOn N X} {U : SupportField G X}
+    {A' : Form1 N C.size} (h : IsPairSpaceRep C G βd Br j α₀ α₁ γ₀ q U A') :
+    A' ∈ repForms C G Br j α₀ α₁ U :=
+  ⟨q, h.toIsPairSpaceConfigRep⟩
 
 variable (N) in
 /-- **The numbers of the spaces of pairs** (Core, `def:pair-space`, `def:pair-space-layers`,
@@ -389,10 +430,9 @@ theorem boxFactor_nonneg (C : CubeSystem) (B : CoverBox) (m : ℕ) {Br : ℝ} (h
   mul_nonneg (div_nonneg (mul_nonneg (Nat.cast_nonneg _) (C.spacing_pos 0).le)
     (C.spacing_pos m).le) hBr
 
-/-- The conditions (i)–(iii) weaken as the constants grow, for `B_r ≥ 0`. -/
-theorem IsPairSpaceRep.mono (h : IsPairSpaceRep C G βd Br j α₀ α₁ γ₀ q U A') (hBr : 0 ≤ Br)
-    (h₀ : α₀ ≤ α₀') (h₁ : α₁ ≤ α₁') (hγ : γ₀ ≤ γ₀') :
-    IsPairSpaceRep C G βd Br j α₀' α₁' γ₀' q U A' where
+/-- The conditions on the configuration weaken as the constants grow, for `B_r ≥ 0`. -/
+theorem IsPairSpaceConfigRep.mono (h : IsPairSpaceConfigRep C G Br j α₀ α₁ q U A') (hBr : 0 ≤ Br)
+    (h₀ : α₀ ≤ α₀') (h₁ : α₁ ≤ α₁') : IsPairSpaceConfigRep C G Br j α₀' α₁' q U A' where
   eq := h.eq
   plaq_le p hp := (h.plaq_le p hp).trans (mul_le_mul_of_nonneg_right h₀ (sq_nonneg _))
   box B hB hs hX :=
@@ -401,6 +441,12 @@ theorem IsPairSpaceRep.mono (h : IsPairSpaceRep C G βd Br j α₀ α₁ γ₀ q
   form_le b hb := (h.form_le b hb).trans h₁
   grad_le x μ ν hp := (h.grad_le x μ ν hp).trans h₁
   plaq_pair_le p hp := (h.plaq_pair_le p hp).trans (mul_le_mul_of_nonneg_right h₀ (sq_nonneg _))
+
+/-- The conditions (i)–(iii) weaken as the constants grow, for `B_r ≥ 0`. -/
+theorem IsPairSpaceRep.mono (h : IsPairSpaceRep C G βd Br j α₀ α₁ γ₀ q U A') (hBr : 0 ≤ Br)
+    (h₀ : α₀ ≤ α₀') (h₁ : α₁ ≤ α₁') (hγ : γ₀ ≤ γ₀') :
+    IsPairSpaceRep C G βd Br j α₀' α₁' γ₀' q U A' where
+  toIsPairSpaceConfigRep := h.toIsPairSpaceConfigRep.mono hBr h₀ h₁
   J_mem := h.J_mem
   size := h.size.mono_const hγ
 
@@ -411,14 +457,14 @@ theorem pairSpace_mono (h₀ : α₀ ≤ α₀') (h₁ : α₁ ≤ α₁') (hγ 
     pairSpace P j X α₀ α₁ γ₀ ⊆ pairSpace P j X α₀' α₁' γ₀' :=
   fun _ ⟨U, A', hq, hD⟩ ↦ ⟨U, A', hq.mono P.Br_nonneg h₀ h₁ hγ, hD.mono h₀⟩
 
-/-- **Restriction at the same scale** (Core, `lem:restriction` for `j' = j`): the restriction to
+/-- **Restriction at the same scale of the conditions on the configuration**: the restriction to
 `Y ⊆ X` of a representative is a representative on `Y`, with the restricted real part, the same
-form `A'`, and the same constants.  The plaquettes, bonds and interior bonds of `Y` are those of
-`X`, a box with its image in `Y` has its image in `X`, and the gauges, differences and transports
-read the real part on the bonds of `Y` only. -/
-theorem IsPairSpaceRep.restrict (h : IsPairSpaceRep C G βd Br j α₀ α₁ γ₀ q U A') (hY : Y ⊆ X)
-    (hj : j ≤ C.k) :
-    IsPairSpaceRep C G βd Br j α₀ α₁ γ₀ (q.restrict hY) (SupportField.restrict Y (U.extend 1))
+form `A'`, and the same constants.  The plaquettes and bonds of `Y` are those of `X`, a box with
+its image in `Y` has its image in `X`, and the gauges, differences and transports read the real
+part on the bonds of `Y` only. -/
+theorem IsPairSpaceConfigRep.restrict (h : IsPairSpaceConfigRep C G Br j α₀ α₁ q U A')
+    (hY : Y ⊆ X) :
+    IsPairSpaceConfigRep C G Br j α₀ α₁ (q.restrict hY) (SupportField.restrict Y (U.extend 1))
       A' := by
   have hU : EqOnBondsIn Y ((SupportField.restrict Y (U.extend 1)).extend 1).toConfig
       (U.extend 1).toConfig := fun _ hb ↦ SupportField.toConfig_extend_restrict_of_mem U hb
@@ -430,9 +476,7 @@ theorem IsPairSpaceRep.restrict (h : IsPairSpaceRep C G βd Br j α₀ α₁ γ�
       form_mem := fun b hb ↦ h.form_mem b (bondsIn_mono hY hb)
       form_le := fun b hb ↦ h.form_le b (bondsIn_mono hY hb)
       grad_le := fun x μ ν hp ↦ ?_
-      plaq_pair_le := fun p hp ↦ ?_
-      J_mem := fun b ↦ h.J_mem _
-      size := (h.size.restrict hY).congr hU.symm hj }
+      plaq_pair_le := fun p hp ↦ ?_ }
   · rw [PairOn.restrict_U, h.eq]
     simp only [SupportField.restrict, SupportField.extend_of_mem 1 U (bondsIn_mono hY b.2)]
   · rw [SupportField.plaqDev_extend_congr 1 (U.extend 1) _ hp, SupportField.extend_restrict]
@@ -442,6 +486,20 @@ theorem IsPairSpaceRep.restrict (h : IsPairSpaceRep C G βd Br j α₀ α₁ γ�
     exact h.grad_le x μ ν (hp.trans hY)
   · rw [plaq_congr_of_bondsIn (PairOn.toConfig_restrict hY q) (mem_plaquettesIn.1 hp).2]
     exact h.plaq_pair_le p (plaquettesIn_mono hY hp)
+
+/-- **Restriction at the same scale** (Core, `lem:restriction` for `j' = j`): the restriction to
+`Y ⊆ X` of a representative is a representative on `Y`, with the restricted real part, the same
+form `A'`, and the same constants (`IsPairSpaceConfigRep.restrict`); the interior bonds of `Y` are
+interior bonds of `X`, and the size of the second entry reads the real part on the bonds of `Y`
+only. -/
+theorem IsPairSpaceRep.restrict (h : IsPairSpaceRep C G βd Br j α₀ α₁ γ₀ q U A') (hY : Y ⊆ X)
+    (hj : j ≤ C.k) :
+    IsPairSpaceRep C G βd Br j α₀ α₁ γ₀ (q.restrict hY) (SupportField.restrict Y (U.extend 1))
+      A' where
+  toIsPairSpaceConfigRep := h.toIsPairSpaceConfigRep.restrict hY
+  J_mem _ := h.J_mem _
+  size := (h.size.restrict hY).congr
+    (fun _ hb ↦ (SupportField.toConfig_extend_restrict_of_mem U hb).symm) hj
 
 variable [NeZero N] {P : PairSpaceParams N C G} in
 /-- **The restriction of a pair of the space lies in the space on a smaller set** (Core,
@@ -455,10 +513,10 @@ theorem PairOn.restrict_mem_pairSpace (hq : q ∈ pairSpace P j X α₀ α₁ γ
     (fun _ hb ↦ (SupportField.toConfig_extend_restrict_of_mem U hb).symm)
     (PairOn.toConfig_restrict hY q).symm⟩
 
-/-- The trivial pair with the real part `1` and `A' = 0` satisfies (i)–(iii) for nonnegative
-constants. -/
-theorem isPairSpaceRep_trivial (hBr : 0 ≤ Br) (h₀ : 0 ≤ α₀) (h₁ : 0 ≤ α₁) (hγ : 0 ≤ γ₀) :
-    IsPairSpaceRep C G βd Br j α₀ α₁ γ₀ (PairOn.trivial : PairOn N X) 1 0 := by
+/-- The trivial pair with the real part `1` and `A' = 0` satisfies the conditions on the
+configuration for nonnegative constants. -/
+theorem isPairSpaceConfigRep_trivial (hBr : 0 ≤ Br) (h₀ : 0 ≤ α₀) (h₁ : 0 ≤ α₁) :
+    IsPairSpaceConfigRep C G Br j α₀ α₁ (PairOn.trivial : PairOn N X) 1 0 := by
   have hc := SupportField.toConfig_extend_one_one (G := G) (D := X)
   have hp : ∀ p : Site C.size × Fin 4 × Fin 4,
       hs (((plaq (1 : Config N C.size) p.2.1 p.2.2 p.1 : GLN) : Mat) - 1) = 0 := fun _ ↦ by
@@ -471,16 +529,37 @@ theorem isPairSpaceRep_trivial (hBr : 0 ≤ Br) (h₀ : 0 ≤ α₀) (h₁ : 0 �
       form_mem := fun _ _ ↦ GaugeGroup.lie_subset_lieC G.zero_mem_lie
       form_le := fun _ _ ↦ by simpa using h₁
       grad_le := fun x μ ν _ ↦ by simpa [Dfw, Ad] using h₁
-      plaq_pair_le := fun p _ ↦ by rw [PairOn.toConfig_trivial, hp]; exact hr
-      J_mem := fun _ ↦ GaugeGroup.lie_subset_lieC G.zero_mem_lie
-      size := HasDivergenceSize.of_norm_le hγ fun _ _ ↦ ⟨GaugeGroup.lie_subset_lieC G.zero_mem_lie,
-        by simpa using hγ⟩ }
+      plaq_pair_le := fun p _ ↦ by rw [PairOn.toConfig_trivial, hp]; exact hr }
   · ext1
     simp
   · rw [coe_plaqDev, hc, hp]
     exact hr
   · rw [hc]
     exact HasGaugeOn.one (mul_nonneg (boxFactor_nonneg C B j hBr) h₀)
+
+/-- The trivial pair with the real part `1` and `A' = 0` satisfies (i)–(iii) for nonnegative
+constants. -/
+theorem isPairSpaceRep_trivial (hBr : 0 ≤ Br) (h₀ : 0 ≤ α₀) (h₁ : 0 ≤ α₁) (hγ : 0 ≤ γ₀) :
+    IsPairSpaceRep C G βd Br j α₀ α₁ γ₀ (PairOn.trivial : PairOn N X) 1 0 where
+  toIsPairSpaceConfigRep := isPairSpaceConfigRep_trivial hBr h₀ h₁
+  J_mem _ := GaugeGroup.lie_subset_lieC G.zero_mem_lie
+  size := HasDivergenceSize.of_norm_le hγ fun _ _ ↦ ⟨GaugeGroup.lie_subset_lieC G.zero_mem_lie,
+    by simpa using hγ⟩
+
+/-- The form `0` is the form of a representative with the real part `1` for nonnegative
+constants (`isPairSpaceConfigRep_trivial`). -/
+theorem zero_mem_repForms (hBr : 0 ≤ Br) (h₀ : 0 ≤ α₀) (h₁ : 0 ≤ α₁) :
+    (0 : Form1 N C.size) ∈ repForms C G Br j α₀ α₁ (1 : SupportField G X) :=
+  ⟨_, isPairSpaceConfigRep_trivial hBr h₀ h₁⟩
+
+variable [NeZero N] {P : PairSpaceParams N C G} in
+/-- A pair of the space `𝔘^c_j(X; α₀, α₁, γ₀)` has a real part whose forms of the representatives
+(`repForms`) are not empty. -/
+theorem exists_repForms_nonempty_of_mem_pairSpace {q : PairOn N X}
+    (hq : q ∈ pairSpace P j X α₀ α₁ γ₀) :
+    ∃ U : SupportField G X, (repForms C G P.Br j α₀ α₁ U).Nonempty :=
+  let ⟨U, A', h, _⟩ := hq
+  ⟨U, A', h.mem_repForms⟩
 
 variable [NeZero N] {P : PairSpaceParams N C G} in
 /-- **The trivial pair lies in the space** `𝔘^c_j(X; α₀, α₁, γ₀)` for nonnegative constants

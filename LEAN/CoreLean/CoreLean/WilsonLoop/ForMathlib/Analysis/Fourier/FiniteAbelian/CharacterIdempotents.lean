@@ -41,7 +41,8 @@ Two further facts are what the Bloch decomposition of fields on a torus needs (S
   `AddChar.orthogonalIdempotents_idempotent`, `AddChar.idempotent_zero`.
 * `AddChar.sum_idempotent`, `AddChar.completeOrthogonalIdempotents_idempotent`,
   `AddChar.mapDomain_idempotent`.
-* `AddChar.map_ofReal_realIdempotent`, `AddChar.isIdempotentElem_realIdempotent`,
+* `AddChar.map_ofReal_realIdempotent`, `AddChar.coeff_realIdempotent_neg`,
+  `AddChar.isIdempotentElem_realIdempotent`,
   `AddChar.completeOrthogonalIdempotents_realIdempotent`.
 
 ## Implementation notes
@@ -220,6 +221,18 @@ noncomputable def realIdempotent (s : Finset (AddChar H ℂ)) : MonoidAlgebra �
 @[simp]
 theorem realIdempotent_empty : realIdempotent (∅ : Finset (AddChar H ℂ)) = 0 := by
   simp [realIdempotent]
+
+/-- **The coefficients of a real idempotent are even**, `a(-h) = a(h)`, for any set of characters:
+`χ(h) = conj χ(-h)` for a character with values in `ℂ`. -/
+theorem coeff_realIdempotent_neg (s : Finset (AddChar H ℂ)) (h : H) :
+    (realIdempotent s).coeff (Multiplicative.ofAdd (-h)) =
+      (realIdempotent s).coeff (Multiplicative.ofAdd h) := by
+  rw [realIdempotent, coeff_map, Finsupp.mapRange_apply, Finsupp.mapRange_apply,
+    coeff_sum_idempotent, coeff_sum_idempotent, Complex.coe_reAddGroupHom, ← Complex.conj_re,
+    map_sum]
+  congr 1
+  refine sum_congr rfl fun χ _ ↦ ?_
+  rw [map_mul, map_inv₀, map_natCast, neg_neg, map_neg_eq_conj]
 
 /-- For a set of characters closed under `χ ↦ -χ`, `∑_{χ ∈ s} e_χ` has real coefficients, so that
 it is the complexification of `realIdempotent s`. -/

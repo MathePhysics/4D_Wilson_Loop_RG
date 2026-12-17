@@ -203,7 +203,7 @@ under the gauge transformations with values in `G`, `G ⊂ G^c`, the numbers are
 support of the label for the width and the range `0` contains the domain. -/
 theorem isBoundaryShape_vanishing {𝒟 : Set (Finset π.Idx)}
     (h𝔘 : ∀ X ∈ 𝒟, ∀ q ∈ 𝔘 X, ∀ u : Site n → GLN, (∀ x, u x ∈ G.carrier) → q.gauge u ∈ 𝔘 X)
-    (hGc : G.carrier ≤ G.complexified) (Ω : ℕ → Finset (Site n)) {ρ : BoundaryRadii}
+    (hcomplex : G.carrier ≤ G.complexified) (Ω : ℕ → Finset (Site n)) {ρ : BoundaryRadii}
     (hρ : ρ.IsValid j) (hgeo : ∀ X ∈ 𝒟, π.unionSites X ⊆ geo.support 0 0 X)
     (adm : Set (Site n → GLN)) :
     (vanishing G geo S 𝔘 : BoundaryFamily N π j P).IsBoundaryShape G 𝒟 𝔘 Ω ρ geo S adm where
@@ -214,7 +214,7 @@ theorem isBoundaryShape_vanishing {𝒟 : Set (Finset π.Idx)}
   enlarge_subset_support := hgeo
   domain_subset _ _ _ _ _ ht := ht.1
   domain_admissible _ _ _ _ t ht := by
-    refine ⟨fun x hx ↦ ⟨hGc (ht.2.1 x hx), fun i hi hij _ _ ↦ adBound_of_mem (ht.2.1 x hx) ?_⟩,
+    refine ⟨fun x hx ↦ ⟨hcomplex (ht.2.1 x hx), fun i hi hij _ _ ↦ adBound_of_mem (ht.2.1 x hx) ?_⟩,
       fun i μ x hb ↦ ?_⟩
     · have := (hρ.rotation_mem i hi hij).1
       have := hρ.margin_pos
@@ -247,11 +247,11 @@ variable (G) in
 `isBoundaryShape_vanishing`. -/
 theorem isBounded_vanishing {𝒟 : Set (Finset π.Idx)}
     (h𝔘 : ∀ X ∈ 𝒟, ∀ q ∈ 𝔘 X, ∀ u : Site n → GLN, (∀ x, u x ∈ G.carrier) → q.gauge u ∈ 𝔘 X)
-    (hGc : G.carrier ≤ G.complexified) (Ω : ℕ → Finset (Site n)) {ρ : BoundaryRadii}
+    (hcomplex : G.carrier ≤ G.complexified) (Ω : ℕ → Finset (Site n)) {ρ : BoundaryRadii}
     (hρ : ρ.IsValid j) (hgeo : ∀ X ∈ 𝒟, π.unionSites X ⊆ geo.support 0 0 X)
     (adm : Set (Site n → GLN)) {B₀ : ℝ} (hB₀ : 0 ≤ B₀) (κ : ℝ) :
     (vanishing G geo S 𝔘 : BoundaryFamily N π j P).IsBounded G 𝒟 𝔘 Ω ρ geo S adm B₀ κ where
-  toIsBoundaryShape := isBoundaryShape_vanishing G h𝔘 hGc Ω hρ hgeo adm
+  toIsBoundaryShape := isBoundaryShape_vanishing G h𝔘 hcomplex Ω hρ hgeo adm
   norm_le _ _ _ _ _ _ := by simpa using mul_nonneg hB₀ (Real.exp_pos _).le
 
 variable (G) in
@@ -261,7 +261,7 @@ marked cube, every class of families, every `B₀ 𝒩 ≥ 0` and all anchors, u
 the pending variables, so the anchor conditions are void. -/
 theorem isRelicTerm_vanishing {cube : π.Idx}
     (h𝔘 : ∀ q ∈ 𝔘 {cube}, ∀ u : Site n → GLN, (∀ x, u x ∈ G.carrier) → q.gauge u ∈ 𝔘 {cube})
-    (hGc : G.carrier ≤ G.complexified) (Ω : ℕ → Finset (Site n)) {ρ : BoundaryRadii}
+    (hcomplex : G.carrier ≤ G.complexified) (Ω : ℕ → Finset (Site n)) {ρ : BoundaryRadii}
     (hρ : ρ.IsValid j) (hmargin : ρ.margin = 7 / 8)
     (hgeo : π.unionSites {cube} ⊆ geo.support 0 0 {cube})
     (𝒜 : Set (PolydiscFamily (PairOn N (geo.support 0 0 {cube}) × (Site n → GLN) ×
@@ -270,7 +270,7 @@ theorem isRelicTerm_vanishing {cube : π.Idx}
     (vanishing G geo S 𝔘 : BoundaryFamily N π j P).IsRelicTerm G cube 𝔘 Ω ρ geo S 𝒜 B₀ 𝒩
       anchors θa where
   toIsBoundaryShape := isBoundaryShape_vanishing G
-    (fun X hX ↦ (Set.mem_singleton_iff.1 hX) ▸ h𝔘) hGc Ω hρ
+    (fun X hX ↦ (Set.mem_singleton_iff.1 hX) ▸ h𝔘) hcomplex Ω hρ
     (fun X hX ↦ (Set.mem_singleton_iff.1 hX) ▸ hgeo) _
   margin_eq := hmargin
   isRealAt := vanishing_isRealOnReal {cube}

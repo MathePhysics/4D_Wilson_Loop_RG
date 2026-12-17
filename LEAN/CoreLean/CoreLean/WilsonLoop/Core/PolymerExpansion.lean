@@ -1,7 +1,9 @@
 import CoreLean.ClusterGrid
 import CoreLean.ClusterSequences
 import CoreLean.WilsonLoop.Core.LinearSize
+import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.ComponentFamilies
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.LocallyUniformLimit
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.Schwarz
 
 /-!
 # Polymers on a grid of cubes and the logarithm of a polymer sum
@@ -31,7 +33,10 @@ as in `Cubes.IsConn`; two polymers are compatible if they are not `≁`.  The tr
 * `CoreLean.WilsonLoop.Cubes.polymerSum P H`: the polymer sum `Ξ` of `eq:polymer-sum` of the
   activities `H` on a finite set `P` of polymers, upstream's `CoreLean.Cluster.Xi`: the sum over
   the pairwise compatible subsets of `P` of the products of the activities, which is the Core's
-  sum over sequences (`Cubes.polymerSum_eq_sum_sequences`).
+  sum over sequences (`Cubes.polymerSum_eq_sum_sequences`), and the sum over the subsets of `P`
+  which are families of components in the graph of the walls
+  (`Cubes.polymerSum_eq_sum_isComponentFamily`).
+* `CoreLean.WilsonLoop.Cubes.polymersMeeting Λ`: the polymers which meet a union `Λ` of cubes.
 * `CoreLean.WilsonLoop.Cubes.polymerLog P H X`: the term `𝖤(X)` of `eq:polymer-logarithm`,
   upstream's `CoreLean.TreeGraph.EX`: `Σ_{m ≥ 1} (1/m!) Σ_{⋃ Z_i = X} ρ^T(Z_1, …, Z_m) Π H(Z_i)`.
 
@@ -47,6 +52,10 @@ as in `Cubes.IsConn`; two polymers are compatible if they are not `≁`.  The tr
   the `𝖤(X)` in parameters in an open subset of a complex normed space (the last sentence of
   `thm:polymer-logarithm`), from the general
   `CoreLean.TreeGraph.differentiableOn_polymer_log`.
+* `CoreLean.WilsonLoop.CubeGrid.norm_polymerLog_sub_le_of_ball`: for activities holomorphic in
+  `s ∈ B(0, ρ)` with the bound of `thm:polymer-logarithm` uniform there, the lemma of Schwarz
+  bounds `𝖤(X)` at a point `z` of the closed disc minus `𝖤(X)` at `0` by `2/ρ · |z|` times the
+  bound of `𝖤(X)` (the proof of `prop:mean-integral`(iv)).
 
 ## Implementation notes
 
@@ -117,6 +126,56 @@ theorem differentiableOn_polymer_log (hrefl : ∀ a, inc a a) (hsymm : ∀ a b, 
 
 end CoreLean.TreeGraph
 
+/-! ### The polymer sum over a set of polymers given by an embedding -/
+
+namespace CoreLean.Cluster
+
+variable {Q β : Type*} (e : Q ↪ β) (inc : β → β → Prop)
+
+/-- **Compatibility along an embedding**: a set of polymers of `Q` is compatible for the
+incompatibility of `β` read through `e` iff its image is. -/
+theorem compat_map_iff (S : Finset Q) :
+    Compat (fun a b ↦ inc (e a) (e b)) S ↔ Compat inc (S.map e) := by
+  refine ⟨fun h ↦ ?_, fun h a ha b hb hne ↦ h _ (mem_map_of_mem e ha) _ (mem_map_of_mem e hb)
+    (e.injective.ne hne)⟩
+  rintro _ ha' _ hb' hne
+  obtain ⟨a, ha, rfl⟩ := mem_map.1 ha'
+  obtain ⟨b, hb, rfl⟩ := mem_map.1 hb'
+  exact h a ha b hb fun h ↦ hne (h ▸ rfl)
+
+/-- **The polymer sum on the image of an embedding** is the sum over the compatible subsets of the
+image: `Ξ` of the polymers of `Q`, with the incompatibility and the activities of `β` read through
+`e`, is `Σ_{S ⊆ e(Q) compatible} Π_{x ∈ S} z(x)`.  For a subtype of a set `P` of polymers this is
+the sum over the compatible subsets of `P`. -/
+theorem Xi_univ_map [Fintype Q] [DecidablePred (Compat inc)] (z : β → ℂ) :
+    Xi (fun a b ↦ inc (e a) (e b)) univ (fun a ↦ z (e a)) =
+      ∑ S ∈ (univ.map e).powerset with Compat inc S, ∏ x ∈ S, z x := by
+  classical
+  -- a subset of the image is the image of its preimage
+  have hmap : ∀ S ⊆ univ.map e, ({a | e a ∈ S} : Finset Q).map e = S := fun S hS ↦ by
+    ext x
+    simp only [mem_map, mem_filter, mem_univ, true_and]
+    exact ⟨fun ⟨a, ha, hx⟩ ↦ hx ▸ ha, fun hx ↦ by
+      obtain ⟨a, -, rfl⟩ := mem_map.1 (hS hx); exact ⟨a, hx, rfl⟩⟩
+  unfold Xi
+  refine sum_nbij' (fun S ↦ S.map e) (fun S ↦ ({a | e a ∈ S} : Finset Q)) (fun S hS ↦ ?_)
+    (fun S hS ↦ ?_) (fun S _ ↦ ?_) (fun S hS ↦ ?_) fun S _ ↦ (prod_map S e z).symm
+  · rw [mem_filter, mem_powerset] at hS ⊢
+    exact ⟨map_subset_map.2 (subset_univ S), (compat_map_iff e inc S).1 hS.2⟩
+  · rw [mem_filter, mem_powerset] at hS ⊢
+    refine ⟨subset_univ _, (compat_map_iff e inc _).2 ?_⟩
+    rw [hmap S hS.1]
+    exact hS.2
+  · ext a
+    simp
+  · exact hmap S (mem_powerset.1 (mem_filter.1 hS).1)
+
+end CoreLean.Cluster
+
+/-- The constant `C₇ = e^{3κ₂}/c₇` of `thm:polymer-logarithm` is positive. -/
+theorem CoreLean.PolymerGrid.C7_pos : 0 < CoreLean.PolymerGrid.C7 :=
+  div_pos (Real.exp_pos _) CoreLean.PolymerGrid.c7_pos
+
 namespace CoreLean.WilsonLoop
 
 open PolymerGrid TreeGraph
@@ -165,6 +224,68 @@ theorem polymerSum_eq_sum_sequences (P : Finset (Finset (Fin 4 → ZMod m))) (hP
     polymerSum P H = ∑ k ∈ range (Fintype.card P + 1),
       ((k.factorial : ℂ))⁻¹ * En (inc := incP P) H k :=
   Xi_eq_sequences (incP_refl_of_empty_notMem hP) (fun _ _ ↦ notSim_symm) H
+
+/-- **The polymers which meet `Λ`** (Core, `eq:fluctuation-polymers`, `thm:fluctuation-integral`:
+"every polymer `Z` of the grid `π_{n+1}` which meets `Λ`"): the connected unions of cubes
+(`Cubes.domains`) which share a cube with the union `Λ` of cubes. -/
+noncomputable def polymersMeeting (Λ : Finset (Fin 4 → ZMod m)) :
+    Finset (Finset (Fin 4 → ZMod m)) :=
+  (domains m).filter (¬Disjoint · Λ)
+
+@[simp]
+theorem mem_polymersMeeting {Λ Z : Finset (Fin 4 → ZMod m)} :
+    Z ∈ polymersMeeting Λ ↔ IsConn Z ∧ ¬Disjoint Z Λ := by
+  rw [polymersMeeting, mem_filter, mem_domains]
+
+theorem polymersMeeting_subset_domains (Λ : Finset (Fin 4 → ZMod m)) :
+    polymersMeeting Λ ⊆ domains m :=
+  filter_subset _ _
+
+/-- The set of the polymers which meet `Λ` grows with `Λ`. -/
+theorem polymersMeeting_mono {Λ Λ' : Finset (Fin 4 → ZMod m)} (h : Λ ⊆ Λ') :
+    polymersMeeting Λ ⊆ polymersMeeting Λ' := fun _ hZ ↦
+  mem_polymersMeeting.2 ⟨(mem_polymersMeeting.1 hZ).1,
+    fun hd ↦ (mem_polymersMeeting.1 hZ).2 (hd.mono_right h)⟩
+
+/-- A polymer which meets `Λ` is connected. -/
+theorem isConn_of_mem_polymersMeeting {Λ Z : Finset (Fin 4 → ZMod m)}
+    (hZ : Z ∈ polymersMeeting Λ) : IsConn Z :=
+  (mem_polymersMeeting.1 hZ).1
+
+/-- The empty union is not a polymer which meets `Λ`. -/
+theorem empty_notMem_polymersMeeting {Λ : Finset (Fin 4 → ZMod m)} : ∅ ∉ polymersMeeting Λ :=
+  fun h ↦ (mem_polymersMeeting.1 h).2 (disjoint_empty_left Λ)
+
+omit [NeZero m] in
+/-- **Two unions of cubes are compatible** (not `≁`, `def:polymers`) iff they are separated in the
+graph of the walls. -/
+theorem not_notSim_iff_separated {X Y : Finset (Fin 4 → ZMod m)} :
+    ¬NotSim X Y ↔ (wallGraph (ZMod m)).Separated X Y := by
+  simp only [NotSim, SimpleGraph.Separated, mem_coe, not_exists, not_and, not_or]
+
+omit [NeZero m] in
+/-- **A set of polymers is pairwise compatible** (`def:polymers`) iff it is a family of components
+in the graph of the walls. -/
+theorem compat_notSim_iff_isComponentFamily {S : Finset (Finset (Fin 4 → ZMod m))}
+    (hS : ∀ Z ∈ S, IsConn Z) :
+    Cluster.Compat NotSim S ↔ (wallGraph (ZMod m)).IsComponentFamily S :=
+  ⟨fun h ↦ ⟨hS, fun Z hZ Z' hZ' hne ↦ not_notSim_iff_separated.1 (h Z hZ Z' hZ' hne)⟩,
+    fun h _ hZ _ hZ' hne ↦ not_notSim_iff_separated.2 (h.2 hZ hZ' hne)⟩
+
+omit [NeZero m] in
+/-- **The polymer sum as a sum over families of components**: for a set `P` of polymers, `Ξ` is
+the sum over the subsets of `P` which are families of components in the graph of the walls
+(pairwise compatible) of the products of the activities. -/
+theorem polymerSum_eq_sum_isComponentFamily
+    [DecidablePred (wallGraph (ZMod m)).IsComponentFamily] (P : Finset (Finset (Fin 4 → ZMod m)))
+    (hP : ∀ Z ∈ P, IsConn Z) (H : Finset (Fin 4 → ZMod m) → ℂ) :
+    polymerSum P (fun Z ↦ H Z) =
+      ∑ S ∈ P.powerset with (wallGraph (ZMod m)).IsComponentFamily S, ∏ Z ∈ S, H Z := by
+  classical
+  refine (Cluster.Xi_univ_map (Function.Embedding.subtype (· ∈ P)) NotSim H).trans ?_
+  rw [univ_eq_attach, attach_map_val]
+  exact sum_congr (filter_congr fun S hS ↦ compat_notSim_iff_isComponentFamily
+    fun Z hZ ↦ hP Z (mem_powerset.1 hS hZ)) fun _ _ ↦ rfl
 
 omit [NeZero m] in
 open Classical in
@@ -274,6 +395,36 @@ theorem polymer_logarithm_holomorphic {E : Type*} [NormedAddCommGroup E] [Normed
         exact bound_le_hbar hs P hκ hε0 Z)
       Subtype.val X).2
   exact ⟨hX, DifferentiableOn.fun_sum fun X _ ↦ hX X⟩
+
+open scoped Classical in
+/-- **The change of `𝖤(X)` along a disc of activities** (Core, the proof of
+`prop:mean-integral`(iv)): let the activities `H(s)` depend holomorphically on `s` in the disc
+`|s| < ρ`, with the bound `|H(s; Z)| ≤ ε e^{-κ d(Z)}` of `CubeGrid.polymer_logarithm` uniform
+there, and let `|z| ≤ ρ` with the same bound at `z`.  Then
+`|𝖤_{H(z)}(X) - 𝖤_{H(0)}(X)| ≤ 2 C₇ ε e^{-(κ - κ₂) d(X)} |z| / ρ`: `s ↦ 𝖤_{H(s)}(X)` is holomorphic
+(`polymer_logarithm_holomorphic`) and bounded by `C₇ ε e^{-(κ - κ₂) d(X)}`
+(`polymer_logarithm`), and the lemma of Schwarz applies on the closed disc
+(`Complex.norm_sub_le_div_mul_norm_sub_of_mapsTo_ball_of_mem_closedBall`), the point `z` being
+allowed on the boundary. -/
+theorem norm_polymerLog_sub_le_of_ball (P : Finset (Finset g.Idx))
+    (hP : ∀ Z ∈ P, Cubes.IsConn Z) {κ ε : ℝ} (hκ : kappa2 ≤ κ) (hε0 : 0 ≤ ε)
+    (hε : ε ≤ c7 * Real.exp (-3 * κ)) {ρ : ℝ} (H : ℂ → P → ℂ)
+    (hHd : ∀ Z, DifferentiableOn ℂ (fun s ↦ H s Z) (Metric.ball 0 ρ))
+    (hH : ∀ s ∈ Metric.ball (0 : ℂ) ρ, ∀ Z, ‖H s Z‖ ≤ ε * Real.exp (-κ * g.linSize Z.1))
+    {z : ℂ} (hz : z ∈ Metric.closedBall (0 : ℂ) ρ)
+    (hHz : ∀ Z, ‖H z Z‖ ≤ ε * Real.exp (-κ * g.linSize Z.1)) (X : Finset g.Idx) :
+    ‖Cubes.polymerLog P (H z) X - Cubes.polymerLog P (H 0) X‖ ≤
+      2 * (C7 * ε * Real.exp (-(κ - kappa2) * g.linSize X)) / ρ * ‖z‖ := by
+  have hbd : ∀ s, (∀ Z, ‖H s Z‖ ≤ ε * Real.exp (-κ * g.linSize Z.1)) →
+      ‖Cubes.polymerLog P (H s) X‖ ≤ C7 * ε * Real.exp (-(κ - kappa2) * g.linSize X) :=
+    fun s hs ↦ (polymer_logarithm P hP hκ hε0 hε (H s) hs).2.2.2.2 X
+  rcases le_or_gt ρ 0 with hρ | hρ
+  · have : z = 0 := norm_le_zero_iff.1 ((mem_closedBall_zero_iff.1 hz).trans hρ)
+    simp [this]
+  simpa only [sub_zero] using Complex.norm_sub_le_two_mul_div_mul_norm_sub_of_norm_le
+    (f := fun s ↦ Cubes.polymerLog P (H s) X)
+    ((polymer_logarithm_holomorphic P hP hκ hε0 hε Metric.isOpen_ball H hHd hH).1 X) hρ
+    (fun w hw ↦ hbd w (hH w hw)) hz (hbd z hHz)
 
 end CubeGrid
 

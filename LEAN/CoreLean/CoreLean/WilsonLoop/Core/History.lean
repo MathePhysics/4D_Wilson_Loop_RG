@@ -3,6 +3,7 @@ import CoreLean.WilsonLoop.Core.DeviationTest
 import CoreLean.WilsonLoop.Core.FieldAverageDomain
 import CoreLean.WilsonLoop.Core.RLabel
 import CoreLean.WilsonLoop.Core.StepRegions
+import CoreLean.WilsonLoop.Core.VariationalCovariance
 
 /-!
 # Data with a history
@@ -11,8 +12,8 @@ This file formalises the formation of a label from the empty label by steps and 
 the condition that data of a formed label *have a history*, Core
 (`Continuum Limit Drafts/BALABAN_CORE.tex`) `def:history`.  The densities of the
 Core vanish at the data which have no history (Core, `def:density`(iv), the text after
-`def:history`); `CoreLean.WilsonLoop.CoreTerm.IsDensityTerm` ties its set of fields with a history
-to the condition here.
+`def:history`); `CoreLean.WilsonLoop.CoreTerm.IsDensityTerm` asks that the data have a history,
+in the sense here, at every field of the measurable set `CoreTerm.history` which a term carries.
 
 ## The definition of the Core
 
@@ -42,17 +43,30 @@ data `V` of the label have a history is defined by induction on the formation:
 * `CoreLean.WilsonLoop.HistoryTests`: the numbers and functions of the tests which the history
   reads: the numbers of the plaquette tests, the softness `κ_s`, the thresholds `ε_j` and `ϑ_j`,
   and the transport rule `𝔱` of the axial gauge of the minimisers of the deviation tests.
-* `CoreLean.WilsonLoop.HistoryTests.labelTest`: the test function `χ_n(Ω_n)` of a label.
+* `CoreLean.WilsonLoop.HistoryTests.regionTest`: the test function `χ_j(X)` of a set of sites;
+  `HistoryTests.labelTest`: the test function `χ_n(Ω_n)` of a label, over the cubes of `𝗌_n` in
+  `Ω_n` which lie in none of the sets `Y^{∼-6}` of its relic regions `(Y, n)`
+  (`Label.densityTestRegion`).
 * `CoreLean.WilsonLoop.HistoryTests.plaquetteTestProduct`, `.deviationTestProduct`: the products of
   the soft test functions of `def:step-regions`(i) and (iii) over the cubes of a set.
+* `CoreLean.WilsonLoop.HistoryTests.StepTestsPass`: no factor of these tests of the cubes of
+  `Ω_{n+1}^{∼2}` vanishes, `def:history`(ii)(c).
+* `CoreLean.WilsonLoop.Data.withStep`: data with given fields on the layers `n` and `n + 1`;
+  `Data.afterStep`: the data after a step, the label's below `n`, `V_n` and `M(V_n)`.
 * `CoreLean.WilsonLoop.Label.Formation.HasHistory`: `def:history`.
 
 ## Main results
 
 * `CoreLean.WilsonLoop.Label.Formation.hasHistory_zero`, `.hasHistory_step`,
-  `.hasHistory_operation`: the clauses (i)-(iii).
+  `.hasHistory_operation`: the clauses (i)-(iii); `.hasHistory_step_iff_afterStep`: (ii) through
+  the data after the step.
 * `CoreLean.WilsonLoop.Label.Formation.hasHistory_congr`: whether data have a history depends
   only on their values on the bonds of the layers of the label, the data of the label.
+* `CoreLean.WilsonLoop.HistoryTests.regionTest_gauge`, `.labelTest_gauge`,
+  `.plaquetteTestProduct_gauge`: the test functions `χ_j(X)`, `χ_n(Ω_n)` and the plaquette tests
+  of a step are invariant under every gauge transformation of `T^{(j)}`, in particular under the
+  gauge fixing in the proof of `thm:step-identity` (the hypothesis of
+  `CoreLean.WilsonLoop.TransportRule.integral_eq_integral_gaugeFixingWeight_smul`).
 
 ## Implementation notes
 
@@ -73,10 +87,11 @@ data `V` of the label have a history is defined by induction on the formation:
 * **The cubes of `Ω_{n+1}^{∼2}`** are the cubes of `𝗌_{n+1}` contained in the union of the cubes
   of `enlargeIter 2 Ω_{n+1}` of `𝗋_{n+1}` (`Label.stepTestRegion`).  Each is a cube of `D₁` and
   of `D₃` outside `𝖯` and `𝖰` (the remark after `def:history`), so that `f'` is defined at it.
-* **Measurability.**  No measurability of the set of the data with a history is needed: the
-  densities read it through `Set.indicator` and the measure (`CoreTerm.IsDensityTerm`), at which
-  the integrand already vanishes off it.  The set is a projection of a Borel set, an analytic
-  set; that it is Borel is not shown.
+* **Measurability.**  The set of the data with a history is analytic, and is not shown to be
+  Borel; a term of a density carries a Borel subset of it (see the implementation note "The
+  history set of a term" of `Core/Density.lean`).
+* **The group.**  The statements do not assume the group connected; the Core's group is compact
+  and connected (`sec:group`).
 -/
 
 open Finset
@@ -122,15 +137,22 @@ inductive Formation : {n : ℕ} → Label C n → Type
 /-- The set `Ω_{n+1}^{∼2}` of a step, whose cubes of `𝗌_{n+1}` carry the tests which a history
 records (Core, `def:history`(ii)(c)): the union of the cubes of `𝗋_{n+1}` within two cubes of
 `Ω_{n+1}`. -/
-def stepTestRegion {n : ℕ} (ℓ : Label C n) {hk : n < C.k} (σ : ℓ.StepChoice hk) :
+def stepTestRegion {n : ℕ} (ℓ : Label C n) {hk : n < C.k} (Ω : ℓ.newRegions hk) :
     Finset (Site C.size) :=
-  (C.r (n + 1) hk).unionSites (enlargeIter 2 (ℓ.newΩ hk σ.P σ.Q))
+  (C.r (n + 1) hk).unionSites (enlargeIter 2 ↑Ω)
 
 /-- The new region `Ω_{n+1}` of a step lies in `Ω_{n+1}^{∼2}`. -/
-theorem unionSites_newΩ_subset_stepTestRegion {n : ℕ} (ℓ : Label C n) {hk : n < C.k}
-    (σ : ℓ.StepChoice hk) :
-    (C.r (n + 1) hk).unionSites (ℓ.newΩ hk σ.P σ.Q) ⊆ ℓ.stepTestRegion σ :=
+theorem unionSites_region_subset_stepTestRegion {n : ℕ} (ℓ : Label C n) {hk : n < C.k}
+    (Ω : ℓ.newRegions hk) : (C.r (n + 1) hk).unionSites Ω ⊆ ℓ.stepTestRegion Ω :=
   unionSites_mono (subset_enlargeIter _ _)
+
+/-- A cube of `𝗌_{n+1}` in `Ω^{∼-1}_{n+1}` is a cube of `Ω^{∼2}_{n+1}`: the tests of a step are
+taken at it. -/
+theorem mem_inner_stepTestRegion_of_mem_innerCubes {n : ℕ} {ℓ : Label C n} {hk : n < C.k}
+    {Ω : ℓ.newRegions hk} {c : (C.s (n + 1) hk).Idx}
+    (hc : c ∈ C.innerCubes hk Ω) : c ∈ (C.s (n + 1) hk).inner (ℓ.stepTestRegion Ω) := by
+  rw [stepTestRegion, inner_unionSites_of_dvd (C.s_side_dvd_r hk)]
+  exact refine_mono ((shrink_subset 1 _).trans (subset_enlargeIter 2 _)) hc
 
 /-- `𝒵^{∼-2}` (Core, `def:history`(iii)(b)): the union of the cubes of `𝗋_n` in the region `𝒵`
 of an operation which lie two cubes deep in it. -/
@@ -185,36 +207,91 @@ namespace HistoryTests
 
 variable {C : CubeSystem} {G : GaugeGroup N} [CompactSpace G.carrier] (H : HistoryTests C G)
 
-/-- **The test function `χ_n(Ω_n)` of a label** at a gauge field `V_n` of `T^{(n)}` (Core,
-`eq:density`, `def:soft-test`): the product over the cubes `□` of `𝗌_n` in `Ω_n` of
-`χ̄(f_□(V_n) / ε_n)`; `χ₀ = 1`. -/
-def labelTest {n : ℕ} (ℓ : Label C n) (V : GField G (C.cellNum n)) : ℝ :=
-  if n = 0 then 1 else H.cubeTest.testProduct n ℓ.ord_le H.κs (H.ε n) (ℓ.Ω n) V
+/-- **The test function `χ_j(X)` of a set `X` of sites** at a gauge field `V_j` of `T^{(j)}`
+(Core, `eq:density`, `def:soft-test`, `eq:step-identity`): the product over the cubes `□` of `𝗌_j`
+in `X` of `χ̄(f_□(V_j) / ε_j)`; `χ₀ = 1`.  The test function of a label is `χ_n(Ω_n)`
+(`labelTest`, the product over the cubes of `𝗌_n` in `Ω_n` which lie in none of the sets `Y^{∼-6}`
+of the relic regions `(Y, n)`), and the step to the order `n + 1` keeps `χ_n(Ω_n \ Ω^∼_{n+1})`, with
+the same cubes omitted. -/
+def regionTest (j : ℕ) (hj : j ≤ C.k) (X : Finset (Site C.size)) (V : GField G (C.cellNum j)) :
+    ℝ :=
+  if j = 0 then 1 else H.cubeTest.testProduct j hj H.κs (H.ε j) X V
 
 @[simp]
-theorem labelTest_of_ord_zero (ℓ : Label C 0) (V : GField G (C.cellNum 0)) :
-    H.labelTest ℓ V = 1 :=
-  ite_eq_left rfl
+theorem regionTest_zero (hj : 0 ≤ C.k) (X : Finset (Site C.size)) (V : GField G (C.cellNum 0)) :
+    H.regionTest 0 hj X V = 1 := by
+  simp [regionTest]
 
-theorem labelTest_of_ne_zero {n : ℕ} (hn : n ≠ 0) (ℓ : Label C n) (V : GField G (C.cellNum n)) :
-    H.labelTest ℓ V = H.cubeTest.testProduct n ℓ.ord_le H.κs (H.ε n) (ℓ.Ω n) V :=
-  ite_eq_right hn
+theorem regionTest_of_ne_zero {j : ℕ} (hj0 : j ≠ 0) (hj : j ≤ C.k) (X : Finset (Site C.size))
+    (V : GField G (C.cellNum j)) :
+    H.regionTest j hj X V = H.cubeTest.testProduct j hj H.κs (H.ε j) X V := by
+  simp [regionTest, hj0]
 
-/-- The test function of a label takes its values in `[0, 1]`. -/
-theorem labelTest_mem_Icc {n : ℕ} (ℓ : Label C n) (V : GField G (C.cellNum n)) :
-    H.labelTest ℓ V ∈ Set.Icc (0 : ℝ) 1 := by
-  unfold labelTest
+/-- The test function of a set of sites takes its values in `[0, 1]`. -/
+theorem regionTest_mem_Icc (j : ℕ) (hj : j ≤ C.k) (X : Finset (Site C.size))
+    (V : GField G (C.cellNum j)) : H.regionTest j hj X V ∈ Set.Icc (0 : ℝ) 1 := by
+  unfold regionTest
   split_ifs
   · simp
   · exact CubeTestParams.testProduct_mem_Icc ..
 
-/-- The test function of a label is a Borel function of the field, for `κ_s > 0`. -/
-theorem measurable_labelTest (hκ : 0 < H.κs) {n : ℕ} (ℓ : Label C n) :
-    Measurable (H.labelTest ℓ) := by
-  unfold labelTest
+/-- The test function of a set of sites is a Borel function of the field. -/
+theorem measurable_regionTest (j : ℕ) (hj : j ≤ C.k)
+    (X : Finset (Site C.size)) : Measurable (H.regionTest j hj X) := by
+  unfold regionTest
   split_ifs
   · exact measurable_const
-  · exact CubeTestParams.measurable_testProduct _ _ _ hκ _ _
+  · exact CubeTestParams.measurable_testProduct _ _ _ _ _
+
+/-- **The test function `χ_j(X)` is gauge invariant**: `χ_j(X)(V_j^u) = χ_j(X)(V_j)` for every
+gauge transformation `u` of `T^{(j)}`, each plaquette test being so (`cubeTest_gauge`).  This is
+the invariance of the test functions under the group `𝒰` of the gauge fixing in the proof of
+`thm:step-identity`; it holds for all `u`, and it needs no uniqueness of the minimiser of
+`thm:minimiser` (the test is the supremum over all minimisers). -/
+theorem regionTest_gauge (j : ℕ) (hj : j ≤ C.k) (X : Finset (Site C.size))
+    (V : GField G (C.cellNum j)) (u : Site (C.cellNum j) → G.carrier) :
+    H.regionTest j hj X (V.gauge u) = H.regionTest j hj X V := by
+  simp only [regionTest, H.cubeTest.testProduct_gauge]
+
+/-- **The test function `χ_n(Ω_n)` of a label** at a gauge field `V_n` of `T^{(n)}` (Core,
+`def:density`, `eq:density`, `def:soft-test`): the product of `χ̄(f_□(V_n) / ε_n)` over the
+cubes `□` of `𝗌_n` in `Ω_n` which lie in none of the sets `Y^{∼-6}` of the relic regions `(Y, n)`
+of the label, the operation `∼` being that of `𝗋_n`; `χ₀ = 1`.  It is `regionTest` at the region
+`Label.densityTestRegion` of the label, `Ω_n` without the sets `Y^{∼-6}`, whose cubes of `𝗌_n` are
+these cubes (`Label.mem_inner_densityTestRegion`). -/
+def labelTest {n : ℕ} (ℓ : Label C n) (V : GField G (C.cellNum n)) : ℝ :=
+  H.regionTest n ℓ.ord_le ℓ.densityTestRegion V
+
+@[simp]
+theorem labelTest_of_ord_zero (ℓ : Label C 0) (V : GField G (C.cellNum 0)) :
+    H.labelTest ℓ V = 1 :=
+  H.regionTest_zero ..
+
+theorem labelTest_of_ne_zero {n : ℕ} (hn : n ≠ 0) (ℓ : Label C n) (V : GField G (C.cellNum n)) :
+    H.labelTest ℓ V = H.cubeTest.testProduct n ℓ.ord_le H.κs (H.ε n) ℓ.densityTestRegion V :=
+  H.regionTest_of_ne_zero hn ..
+
+/-- For a label with no relic region of its own order the test function is `χ_n(Ω_n)`, the
+product over all the cubes of `𝗌_n` in `Ω_n`. -/
+theorem labelTest_of_relicsAt_eq_empty {n : ℕ} (ℓ : Label C n) (h : ℓ.relicsAt n = ∅)
+    (V : GField G (C.cellNum n)) : H.labelTest ℓ V = H.regionTest n ℓ.ord_le (ℓ.Ω n) V := by
+  rw [labelTest, ℓ.densityTestRegion_eq_Ω h]
+
+/-- The test function of a label takes its values in `[0, 1]`. -/
+theorem labelTest_mem_Icc {n : ℕ} (ℓ : Label C n) (V : GField G (C.cellNum n)) :
+    H.labelTest ℓ V ∈ Set.Icc (0 : ℝ) 1 :=
+  H.regionTest_mem_Icc ..
+
+/-- The test function of a label is a Borel function of the field. -/
+theorem measurable_labelTest {n : ℕ} (ℓ : Label C n) : Measurable (H.labelTest ℓ) :=
+  H.measurable_regionTest ..
+
+/-- **The test function `χ_n(Ω_n)` of a label is gauge invariant**: `χ_n(Ω_n)(V_n^u) =
+χ_n(Ω_n)(V_n)` for every gauge transformation `u` of `T^{(n)}` (`regionTest_gauge`), every factor
+being invariant. -/
+theorem labelTest_gauge {n : ℕ} (ℓ : Label C n) (V : GField G (C.cellNum n))
+    (u : Site (C.cellNum n) → G.carrier) : H.labelTest ℓ (V.gauge u) = H.labelTest ℓ V :=
+  H.regionTest_gauge ..
 
 /-- **The plaquette tests of a step** (Core, `def:step-regions`(i)): the product over the cubes
 `□'` of `𝗌_{n+1}` in `X` of `χ̄(f_{□'}(V_{n+1}) / ε_{n+1})` at the average `V_{n+1} = M(V_n)`. -/
@@ -223,16 +300,81 @@ def plaquetteTestProduct (n : ℕ) (hk : n < C.k) (X : Finset (Site C.size))
   H.cubeTest.testProduct (n + 1) hk H.κs (H.ε (n + 1)) X
     (stepAverage C.toScales H.cubeTest.hr n hk V)
 
+/-- **The plaquette tests of a step are gauge invariant**: they read `V_n` through the tests of
+its average `M(V_n)`, which are invariant under every gauge transformation of `T^{(n)}`
+(`CubeTestParams.testProduct_stepAverage_gauge`); in particular under the gauge fixing of the
+step (Core, the proof of `thm:step-identity`: "`f(M(V_n))` and the factors just inserted are
+invariant").  The deviation tests are not invariant (the same proof: they "compare `V_n` with
+fields that do not change under these transformations"). -/
+theorem plaquetteTestProduct_gauge (n : ℕ) (hk : n < C.k) (X : Finset (Site C.size))
+    (V : GField G (C.cellNum n)) (u : Site (C.cellNum n) → G.carrier) :
+    H.plaquetteTestProduct n hk X (V.gauge u) = H.plaquetteTestProduct n hk X V := by
+  simp only [plaquetteTestProduct, H.cubeTest.testProduct_stepAverage_gauge]
+
 /-- The deviation test `f'_{□'}(V_n)` of a cube `□'` of `𝗌_{n+1}` (`eq:deviation-test`). -/
 def deviation (n : ℕ) (hk : n < C.k) (c : (C.s (n + 1) hk).Idx) (V : GField G (C.cellNum n)) :
     ℝ≥0∞ :=
   H.cubeTest.deviationTest H.𝔱 n hk c V
+
+/-- **The reference field `V^{(n)}_{□'}` of the deviation test of a cube** `□'` of `𝗌_{n+1}` at a
+gauge field `V_n` of `T^{(n)}` (`eq:deviation-test`): the reference field of the cube at the
+average `M(V_n)`. -/
+def stepReferenceField (n : ℕ) (hk : n < C.k) (c : (C.s (n + 1) hk).Idx)
+    (V : GField G (C.cellNum n)) : GField G (C.cellNum n) :=
+  H.cubeTest.cubeReferenceField H.𝔱 n hk c (stepAverage C.toScales H.cubeTest.hr n hk V)
+
+/-- The reference field of a cube depends on the field `V_n` through its average only. -/
+theorem stepReferenceField_congr {n : ℕ} {hk : n < C.k} (c : (C.s (n + 1) hk).Idx)
+    {V V' : GField G (C.cellNum n)}
+    (h : stepAverage C.toScales H.cubeTest.hr n hk V =
+      stepAverage C.toScales H.cubeTest.hr n hk V') :
+    H.stepReferenceField n hk c V = H.stepReferenceField n hk c V' := by
+  rw [stepReferenceField, h, stepReferenceField]
+
+/-- Where the plaquette test of the cube passes, the deviation test is the largest deviation of
+`V_n` from the reference field `V^{(n)}_{□'}` on the bonds `(□'^{∼2})^*`. -/
+theorem deviation_of_test_ne_top {n : ℕ} {hk : n < C.k} {c : (C.s (n + 1) hk).Idx}
+    {V : GField G (C.cellNum n)}
+    (h : H.cubeTest.test (n + 1) hk c (stepAverage C.toScales H.cubeTest.hr n hk V) ≠ ⊤) :
+    H.deviation n hk c V =
+      (deviationBonds n hk c).sup (bondDeviation V (H.stepReferenceField n hk c V)) :=
+  CubeTestParams.deviationTest_of_test_ne_top h
 
 /-- **The deviation tests of a step** (Core, `def:step-regions`(iii)): the product over the cubes
 `□'` of `𝗌_{n+1}` in `X` of `χ̄(f'_{□'}(V_n) / 2ϑ_n)`. -/
 def deviationTestProduct (n : ℕ) (hk : n < C.k) (X : Finset (Site C.size))
     (V : GField G (C.cellNum n)) : ℝ :=
   softProduct H.κs (2 * H.ϑ n) (fun c ↦ H.deviation n hk c V) ((C.s (n + 1) hk).inner X)
+
+/-- The plaquette tests of a step take their values in `[0, 1]`. -/
+theorem plaquetteTestProduct_mem_Icc (n : ℕ) (hk : n < C.k) (X : Finset (Site C.size))
+    (V : GField G (C.cellNum n)) : H.plaquetteTestProduct n hk X V ∈ Set.Icc (0 : ℝ) 1 :=
+  CubeTestParams.testProduct_mem_Icc ..
+
+/-- The deviation tests of a step take their values in `[0, 1]`. -/
+theorem deviationTestProduct_mem_Icc (n : ℕ) (hk : n < C.k) (X : Finset (Site C.size))
+    (V : GField G (C.cellNum n)) : H.deviationTestProduct n hk X V ∈ Set.Icc (0 : ℝ) 1 :=
+  softProduct_mem_Icc ..
+
+/-- **The tests of a step pass** at a gauge field `V_n` of `T^{(n)}` (Core, `def:history`(ii)(c),
+`def:step-regions`(i) and (iii)): no factor of the plaquette tests and of the deviation tests of
+the cubes of `Ω_{n+1}^{∼2}` vanishes at `V_n`. -/
+def StepTestsPass {n : ℕ} (ℓ : Label C n) {hk : n < C.k} (σ : ℓ.StepChoice hk)
+    (V : GField G (C.cellNum n)) : Prop :=
+  H.plaquetteTestProduct n hk (ℓ.stepTestRegion σ.region) V ≠ 0 ∧
+    H.deviationTestProduct n hk (ℓ.stepTestRegion σ.region) V ≠ 0
+
+variable {H} in
+theorem StepTestsPass.plaquetteTestProduct_ne_zero {n : ℕ} {ℓ : Label C n} {hk : n < C.k}
+    {σ : ℓ.StepChoice hk} {V : GField G (C.cellNum n)} (h : H.StepTestsPass ℓ σ V) :
+    H.plaquetteTestProduct n hk (ℓ.stepTestRegion σ.region) V ≠ 0 :=
+  h.1
+
+variable {H} in
+theorem StepTestsPass.deviationTestProduct_ne_zero {n : ℕ} {ℓ : Label C n} {hk : n < C.k}
+    {σ : ℓ.StepChoice hk} {V : GField G (C.cellNum n)} (h : H.StepTestsPass ℓ σ V) :
+    H.deviationTestProduct n hk (ℓ.stepTestRegion σ.region) V ≠ 0 :=
+  h.2
 
 /-- The plaquette tests of a step do not vanish iff none of their factors does. -/
 theorem plaquetteTestProduct_ne_zero_iff {n : ℕ} {hk : n < C.k} {X : Finset (Site C.size)}
@@ -250,6 +392,99 @@ theorem deviationTestProduct_ne_zero_iff {n : ℕ} {hk : n < C.k} {X : Finset (S
   prod_ne_zero_iff
 
 end HistoryTests
+
+/-! ### The data after a step -/
+
+namespace Data
+
+variable {G : GaugeGroup N} {r : ℝ} {S : Scales}
+
+/-- **The data with given fields on the layers `n` and `n + 1`**: the data `V` on the other
+layers, a gauge field `V_n` of `T^{(n)}` on the layer `n` and a gauge field `V_{n+1}` of
+`T^{(n+1)}` on the layer `n + 1`.  With `V_{n+1} = M(V_n)` these are the data after a step
+(`Data.afterStep`); the step identity (Core, `thm:step-identity`) also takes other fields
+`V_{n+1}`. -/
+def withStep (V : Data G S) (n : ℕ) (Vn : GField G (S.cellNum n))
+    (Vn' : GField G (S.cellNum (n + 1))) : Data G S :=
+  Function.update (Function.update V n Vn) (n + 1) Vn'
+
+section withStep
+
+variable {V : Data G S} {n : ℕ} {Vn : GField G (S.cellNum n)}
+  {Vn' : GField G (S.cellNum (n + 1))} {j : ℕ}
+
+@[simp]
+theorem withStep_self : V.withStep n Vn Vn' n = Vn := by
+  rw [withStep, Function.update_of_ne (by omega), Function.update_self]
+
+@[simp]
+theorem withStep_succ : V.withStep n Vn Vn' (n + 1) = Vn' :=
+  Function.update_self ..
+
+/-- Off the layer `n + 1`, the data are the data with `V_n` on the layer `n`. -/
+theorem withStep_of_ne_succ (hj : j ≠ n + 1) : V.withStep n Vn Vn' j = Function.update V n Vn j :=
+  Function.update_of_ne hj ..
+
+theorem withStep_of_lt (hj : j < n) : V.withStep n Vn Vn' j = V j := by
+  rw [withStep_of_ne_succ (by omega), Function.update_of_ne (by omega)]
+
+theorem withStep_of_succ_lt (hj : n + 1 < j) : V.withStep n Vn Vn' j = V j := by
+  rw [withStep_of_ne_succ (by omega), Function.update_of_ne (by omega)]
+
+variable (V n) in
+/-- The data with given fields on the layers `n` and `n + 1` depend measurably on the two
+fields. -/
+theorem measurable_withStep :
+    Measurable fun p : GField G (S.cellNum n) × GField G (S.cellNum (n + 1)) ↦
+      V.withStep n p.1 p.2 :=
+  measurable_update'.comp
+    ((measurable_update'.comp (measurable_const.prodMk measurable_fst)).prodMk measurable_snd)
+
+variable (V n) in
+/-- The data with given fields on the layers `n` and `n + 1` depend continuously on the two
+fields. -/
+theorem continuous_withStep :
+    Continuous fun p : GField G (S.cellNum n) × GField G (S.cellNum (n + 1)) ↦
+      V.withStep n p.1 p.2 :=
+  ((continuous_const (y := V)).update n continuous_fst).update (n + 1) continuous_snd
+
+end withStep
+
+variable [CompactSpace G.carrier]
+
+/-- **The data after a step** (Core, `def:history`(ii)(a), `lem:old-tests`(ii),
+`def:step-setting`): the data `V` on the layers below `n`, a gauge field `V_n` of `T^{(n)}` on the
+layer `n`, and its average `V_{n+1} = M(V_n)` on the layer `n + 1` (`Data.withStep`).  On the
+sequence of a label formed by a step these are the data of the new sequence: they read `V_n` on the
+bonds of `T^{(n)}` in `Ω_n \ Ω_{n+1}` and `V_{n+1}` on `𝖼(Ω_{n+1})`; on the layers above `n + 1`
+they keep `V`, which the new label does not read. -/
+def afterStep (hr : G.IsLogRadius r) (n : ℕ) (hn : n + 1 ≤ S.k) (V : Data G S)
+    (Vn : GField G (S.cellNum n)) : Data G S :=
+  V.withStep n Vn (stepAverage S hr n hn Vn)
+
+variable {hr : G.IsLogRadius r} {n : ℕ} {hn : n + 1 ≤ S.k} {V : Data G S}
+  {Vn : GField G (S.cellNum n)} {j : ℕ}
+
+@[simp]
+theorem afterStep_self : afterStep hr n hn V Vn n = Vn :=
+  withStep_self
+
+@[simp]
+theorem afterStep_succ : afterStep hr n hn V Vn (n + 1) = stepAverage S hr n hn Vn :=
+  withStep_succ
+
+/-- Off the layer `n + 1`, the data after the step are the data with `V_n` on the layer `n`. -/
+theorem afterStep_of_ne_succ (hj : j ≠ n + 1) :
+    afterStep hr n hn V Vn j = Function.update V n Vn j :=
+  withStep_of_ne_succ hj
+
+theorem afterStep_of_lt (hj : j < n) : afterStep hr n hn V Vn j = V j :=
+  withStep_of_lt hj
+
+theorem afterStep_of_succ_lt (hj : n + 1 < j) : afterStep hr n hn V Vn j = V j :=
+  withStep_of_succ_lt hj
+
+end Data
 
 /-! ### Data with a history -/
 
@@ -276,9 +511,7 @@ def HasHistory : {n : ℕ} → {ℓ : Label C n} → ℓ.Formation → Data G C.
       (∀ b ∈ (ℓ.step σ hLR).toDomainSeq.layerBonds n hk.le, Vn b.1 b.2 = V n b.1 b.2) ∧
       (∀ b ∈ (ℓ.step σ hLR).toDomainSeq.layerBonds (n + 1) hk,
         stepAverage C.toScales H.cubeTest.hr n hk Vn b.1 b.2 = V (n + 1) b.1 b.2) ∧
-      HasHistory f (Function.update V n Vn) ∧ H.labelTest ℓ Vn ≠ 0 ∧
-      H.plaquetteTestProduct n hk (ℓ.stepTestRegion σ) Vn ≠ 0 ∧
-      H.deviationTestProduct n hk (ℓ.stepTestRegion σ) Vn ≠ 0
+      HasHistory f (Function.update V n Vn) ∧ H.labelTest ℓ Vn ≠ 0 ∧ H.StepTestsPass ℓ σ Vn
   | _, _, @Formation.operation _ n ℓ f ρ hLR, V => ∃ W : Data G C.toScales,
       HasHistory f W ∧ H.labelTest ℓ (W n) ≠ 0 ∧
       ∀ j (hj : j ≤ C.k), ∀ b ∈ (ℓ.rLabel ρ hLR).toDomainSeq.layerBonds j hj \
@@ -298,10 +531,34 @@ theorem hasHistory_step {n : ℕ} {ℓ : Label C n} (f : ℓ.Formation) (hk : n 
       (∀ b ∈ (ℓ.step σ hLR).toDomainSeq.layerBonds n hk.le, Vn b.1 b.2 = V n b.1 b.2) ∧
       (∀ b ∈ (ℓ.step σ hLR).toDomainSeq.layerBonds (n + 1) hk,
         stepAverage C.toScales H.cubeTest.hr n hk Vn b.1 b.2 = V (n + 1) b.1 b.2) ∧
-      f.HasHistory H (Function.update V n Vn) ∧ H.labelTest ℓ Vn ≠ 0 ∧
-      H.plaquetteTestProduct n hk (ℓ.stepTestRegion σ) Vn ≠ 0 ∧
-      H.deviationTestProduct n hk (ℓ.stepTestRegion σ) Vn ≠ 0 :=
+      f.HasHistory H (Function.update V n Vn) ∧ H.labelTest ℓ Vn ≠ 0 ∧ H.StepTestsPass ℓ σ Vn :=
   Iff.rfl
+
+/-- (ii) Data of a label formed by a step, through the data after the step: `V` has a history iff
+it equals the data `Data.afterStep` of the label with a gauge field `V_n` on the layers of the new
+label, the data of the old label with `V_n` have a history, and `χ_n(Ω_n)` and the tests of the
+step do not vanish at `V_n`. -/
+theorem hasHistory_step_iff_afterStep {n : ℕ} {ℓ : Label C n} (f : ℓ.Formation) (hk : n < C.k)
+    (σ : ℓ.StepChoice hk) (hLR : 27 < 8 * C.L * C.R (n + 1)) (V : Data G C.toScales) :
+    (f.step hk σ hLR).HasHistory H V ↔ ∃ Vn : GField G (C.cellNum n),
+      (∀ j (hj : j ≤ C.k), ∀ b ∈ (ℓ.step σ hLR).toDomainSeq.layerBonds j hj,
+        Data.afterStep H.cubeTest.hr n hk V Vn j b.1 b.2 = V j b.1 b.2) ∧
+      f.HasHistory H (Function.update V n Vn) ∧ H.labelTest ℓ Vn ≠ 0 ∧ H.StepTestsPass ℓ σ Vn := by
+  rw [hasHistory_step]
+  refine exists_congr fun Vn ↦ ?_
+  rw [← and_assoc]
+  refine and_congr ⟨fun ⟨hn, hn1⟩ j hj b hb ↦ ?_, fun h ↦ ⟨fun b hb ↦ ?_, fun b hb ↦ ?_⟩⟩ Iff.rfl
+  · rcases lt_trichotomy j n with hjn | rfl | hnj
+    · rw [Data.afterStep_of_lt hjn]
+    · rw [Data.afterStep_self]
+      exact hn b hb
+    · rcases (Nat.succ_le_of_lt hnj).eq_or_lt with rfl | hnj'
+      · rw [Data.afterStep_succ]
+        exact hn1 b hb
+      · rw [Label.layerBonds_of_lt _ hj hnj'] at hb
+        exact absurd hb (notMem_empty _)
+  · simpa using h n hk.le b hb
+  · simpa using h (n + 1) hk b hb
 
 /-- (iii) Data of a label formed by an operation. -/
 theorem hasHistory_operation {n : ℕ} {ℓ : Label C n} (f : ℓ.Formation) (ρ : ℓ.RChoice)

@@ -27,7 +27,8 @@ indexed by the points of `T^{(j)}`.
 
 ## Main definitions
 
-* `CoreLean.WilsonLoop.DomainSeq`: a sequence of domains.
+* `CoreLean.WilsonLoop.DomainSeq`: a sequence of domains; `DomainSeq.copy`: the same sequence with
+  domains given in another form.
 * `CoreLean.WilsonLoop.DomainSeq.toDomSeq`: the same sequence as upstream's
   `CoreLean.Blocks.DomSeq`, so that upstream's API of `def:sequence` (the scale `j(x)`,
   `CoreLean.Blocks.DomSeq.sc`; the determining set `𝐁`, `CoreLean.Blocks.DomSeq.B`; the partition
@@ -81,6 +82,7 @@ namespace WilsonLoop
 
 /-- A sequence of domains (Core, `def:sequence`) with the block size `M = L^e`,
 `e ≤ m_𝕋`, and the separation `R`, the domains described by their sets of fine sites. -/
+@[ext]
 structure DomainSeq (S : Scales) (e : ℕ) (he : e ≤ S.mT) (R : ℕ) where
   /-- The domain `Ω_j`. -/
   Ω : ℕ → Finset (Site S.size)
@@ -95,6 +97,24 @@ structure DomainSeq (S : Scales) (e : ℕ) (he : e ≤ S.mT) (R : ℕ) where
 namespace DomainSeq
 
 variable {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} (D : DomainSeq S e he R)
+
+/-- **A copy of a sequence of domains with the domains `Ω'` equal to its own**: its domains are
+`Ω'`, definitionally, and the proofs are those of `D`.  It is equal to `D` (`DomainSeq.copy_eq`);
+it serves to define a sequence whose domains have a prescribed form (Mathlib's `Submodule.copy`). -/
+protected def copy (Ω' : ℕ → Finset (Site S.size)) (h : Ω' = D.Ω) : DomainSeq S e he R where
+  Ω := Ω'
+  Ω_zero := h ▸ D.Ω_zero
+  Ω_succ_subset := h ▸ D.Ω_succ_subset
+  Ω_eq_empty := h ▸ D.Ω_eq_empty
+  isUnion := h ▸ D.isUnion
+  sep := h ▸ D.sep
+
+@[simp]
+theorem copy_Ω (Ω' : ℕ → Finset (Site S.size)) (h : Ω' = D.Ω) : (D.copy Ω' h).Ω = Ω' :=
+  rfl
+
+theorem copy_eq (Ω' : ℕ → Finset (Site S.size)) (h : Ω' = D.Ω) : D.copy Ω' h = D :=
+  DomainSeq.ext h
 
 /-- `Ω_j` and `Ω_{j+1}` are unions of cells of scale `j`. -/
 theorem isUnion_cells {j : ℕ} (hj : j ≤ S.k) : (S.cells j hj).IsUnion (D.Ω j) :=

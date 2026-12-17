@@ -1,4 +1,4 @@
-import CoreLean.WilsonLoop.Core.Density
+import CoreLean.WilsonLoop.Core.InitialDensity
 
 /-!
 # Densities indexed by histories, local densities, and the count of the boundary terms
@@ -339,10 +339,11 @@ def boundaryCount (i : ℕ) (hi : i ≤ C.k) (Δ : (C.pi i hi).Idx) : ℝ :=
     Real.exp (-(kappaC + 1) * (C.pi ((j : ℕ) + 1) (t.label.succ_le_k j)).linSize X)
 
 /-- **The boundary terms of the term are countable** (Core, `eq:countable`): for every `i ≤ n` and
-every cube `Δ` of `π_i`, the sum `boundaryCount` is at most `2 c_dom`. -/
+every cube `Δ` of `π_i`, the sum `boundaryCount` is at most `2 c_dom`, `c_dom` being
+`PolymerGrid.D7`. -/
 def HasCountableBoundaryTerms : Prop :=
   ∀ i (hi : i ≤ n) (Δ : (C.pi i (hi.trans t.label.ord_le)).Idx),
-    t.boundaryCount i (hi.trans t.label.ord_le) Δ ≤ 2 * cDom
+    t.boundaryCount i (hi.trans t.label.ord_le) Δ ≤ 2 * PolymerGrid.D7
 
 /-- A term of the order `0` has no boundary or relic terms. -/
 theorem boundaryCount_of_ord_zero (t : CoreTerm C G 0) (i : ℕ) (hi : i ≤ C.k)
@@ -352,7 +353,7 @@ theorem boundaryCount_of_ord_zero (t : CoreTerm C G 0) (i : ℕ) (hi : i ≤ C.k
 /-- The boundary terms of a term of the order `0` are countable. -/
 theorem hasCountableBoundaryTerms_of_ord_zero (t : CoreTerm C G 0) :
     t.HasCountableBoundaryTerms := fun i _ Δ ↦
-  (boundaryCount_of_ord_zero t i _ Δ).le.trans (mul_pos two_pos cDom_pos).le
+  (boundaryCount_of_ord_zero t i _ Δ).le.trans (mul_pos two_pos PolymerGrid.D7_pos).le
 
 end CoreTerm
 

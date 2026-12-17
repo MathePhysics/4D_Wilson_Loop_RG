@@ -4,6 +4,7 @@ import Mathlib.Algebra.Lie.TraceForm
 import Mathlib.Analysis.InnerProductSpace.Spectrum
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.LinearAlgebra.BilinearForm.Properties
+import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.BilinearForm.RelativeTrace
 
 /-!
 # Invariant inner products on real Lie algebras: the Killing form and the constant `κ`
@@ -26,12 +27,16 @@ an `Ad`-invariant inner product.  Then:
 
 ## Main statements
 
+* `LieAlgebra.killingConstant_eq_relTrace`: `κ = -relTrace K B / dim L`
+  (`LinearMap.BilinForm.relTrace`).
 * `LieAlgebra.IsInvariantInner.killingForm_self_eq`,
   `LieAlgebra.IsInvariantInner.killingForm_self_nonpos`: the Killing form is negative
   semidefinite.
 * `LieAlgebra.IsInvariantInner.killingConstant_eq_of_killingForm_eq`: if `K = -c B`, then
   `κ = c`.
 * `LieAlgebra.IsInvariantInner.killingConstant_pos`: `κ > 0` if `L` is not abelian.
+* `LinearMap.eq_zero_of_map_lie_of_derivedSeries`: on a perfect Lie algebra (`⁅L, L⁆ = L`) a
+  linear map which vanishes on brackets vanishes.
 * `LinearMap.BilinForm.eq_zero_of_isAlt_of_lieInvariant`,
   `LinearMap.BilinForm.isSymm_of_lieInvariant`: on a perfect Lie algebra (`⁅L, L⁆ = L`, for
   instance a simple one, `LieAlgebra.IsSimple.derivedSeries_one_eq_top`) an alternating invariant
@@ -47,8 +52,9 @@ an `Ad`-invariant inner product.  Then:
   `NormedAddCommGroup L` and a `LieRing L` would carry two unrelated additive groups.  The two
   statements which need the Euclidean structure (a `B`-orthonormal basis, and an eigenvector of a
   `B`-symmetric operator) build it locally from `B` (`IsInvariantInner.core`), over the additive
-  group of `L`.  For the same reason `killingOperator` is `symmCompOfNondegenerate`, the
-  bilinear-form version of `InnerProductSpace.continuousLinearMapOfBilin`.
+  group of `L`.  For the same reason `killingOperator` is `LinearMap.BilinForm.relOperator`,
+  built on `symmCompOfNondegenerate`, the bilinear-form version of
+  `InnerProductSpace.continuousLinearMapOfBilin`.
 * The proof that an invariant form is a multiple of `B` reduces to symmetric forms
   (`isSymm_of_lieInvariant`), and then follows
   `YM.Gauge.invariant_scalar` of OpenAI's Lean Yang–Mills release (`YM/Gauge/Casimir.lean`,
@@ -88,6 +94,24 @@ theorem LieAlgebra.IsSimple.derivedSeries_one_eq_top (R L : Type*) [CommRing R] 
     ((lie_abelian_iff_equiv_lie_abelian LieIdeal.topEquiv).1 h)
   simpa using lie_eq_self_of_isAtom_of_nonabelian ⊤ (LieAlgebra.IsSimple.isAtom_top R L) h
 
+/-- **A linear map on a perfect Lie algebra which vanishes on brackets vanishes**: if
+`⁅L, L⁆ = L` and `f ⁅x, y⁆ = 0` for all `x, y`, then `f = 0`.  For instance, a trace of a
+representation of a perfect (e.g. simple) Lie algebra vanishes. -/
+theorem LinearMap.eq_zero_of_map_lie_of_derivedSeries {V : Type*} [AddCommGroup V] [Module R V]
+    (hL : LieAlgebra.derivedSeries R L 1 = ⊤) (f : L →ₗ[R] V) (hf : ∀ x y : L, f ⁅x, y⁆ = 0) :
+    f = 0 := by
+  ext x
+  have hx : x ∈ Submodule.span R {⁅u, v⁆ | (u : L) (v : L)} := by
+    rw [← LieAlgebra.coe_derivedSeries_one_eq, hL]
+    trivial
+  induction hx using Submodule.span_induction with
+  | mem u hu =>
+    obtain ⟨a, b, rfl⟩ := hu
+    exact hf a b
+  | zero => simp
+  | add u v _ _ hu hv => simp [hu, hv]
+  | smul r u _ hu => simp [hu]
+
 /-- **An alternating invariant bilinear form on a perfect Lie algebra vanishes**: if
 `⁅L, L⁆ = L` and `ω ⁅x, y⁆ z = -ω y ⁅x, z⁆`, `ω x x = 0`, then `ω = 0`.  The trilinear form
 `ω ⁅x, y⁆ z` is antisymmetric in `(x, y)` and symmetric in `(y, z)`, hence zero. -/
@@ -101,16 +125,8 @@ theorem LinearMap.BilinForm.eq_zero_of_isAlt_of_lieInvariant [IsAddTorsionFree R
     refine self_eq_neg.1 ?_
     linear_combination hs x y z + ha x z y - hs z x y - ha z y x + hs y z x + ha y x z
   ext x z
-  have hx : x ∈ Submodule.span R {⁅u, v⁆ | (u : L) (v : L)} := by
-    rw [← LieAlgebra.coe_derivedSeries_one_eq, hL]
-    trivial
-  induction hx using Submodule.span_induction with
-  | mem u hu =>
-    obtain ⟨a, b, rfl⟩ := hu
-    exact hφ a b z
-  | zero => simp
-  | add u v _ _ hu hv => simp [hu, hv]
-  | smul r u _ hu => simp [hu]
+  exact LinearMap.congr_fun (LinearMap.eq_zero_of_map_lie_of_derivedSeries hL (ω.flip z)
+    fun x y ↦ hφ x y z) x
 
 /-- **An invariant bilinear form on a perfect Lie algebra is symmetric.** -/
 theorem LinearMap.BilinForm.isSymm_of_lieInvariant [IsAddTorsionFree R]
@@ -154,8 +170,7 @@ variable (B : LinearMap.BilinForm ℝ L)
 /-- The operator `S` with `B (S x) y = K(x, y)`, which represents the Killing form in the inner
 product `B` (and is `0` if `B` is degenerate). -/
 def killingOperator [FiniteDimensional ℝ L] : L →ₗ[ℝ] L :=
-  open scoped Classical in
-  if h : B.Nondegenerate then (killingForm ℝ L).symmCompOfNondegenerate B h else 0
+  (killingForm ℝ L).relOperator B
 
 /-- **The constant `κ` of the Killing form relative to `B`**: minus the mean of the eigenvalues
 of the operator `S` which represents the Killing form, `κ = -Tr S / dim L`.  When `K = -c B`
@@ -163,6 +178,11 @@ this is `c` (`IsInvariantInner.killingConstant_eq_of_killingForm_eq`), as it is 
 algebra (`IsInvariantInner.killingForm_eq_neg_killingConstant_mul`). -/
 def killingConstant [FiniteDimensional ℝ L] : ℝ :=
   -LinearMap.trace ℝ L (killingOperator B) / finrank ℝ L
+
+/-- `κ` is minus the trace of the Killing form relative to `B`, divided by `dim L`. -/
+theorem killingConstant_eq_relTrace [FiniteDimensional ℝ L] :
+    killingConstant B = -(killingForm ℝ L).relTrace B / finrank ℝ L :=
+  rfl
 
 namespace IsInvariantInner
 
@@ -198,8 +218,8 @@ abbrev core : InnerProductSpace.Core ℝ L where
 variable [FiniteDimensional ℝ L]
 
 /-- The operator `S` represents the Killing form: `B (S x) y = K(x, y)`. -/
-theorem killingOperator_apply_left (x y : L) : B (killingOperator B x) y = killingForm ℝ L x y := by
-  simp [killingOperator, hB.nondegenerate]
+theorem killingOperator_apply_left (x y : L) : B (killingOperator B x) y = killingForm ℝ L x y :=
+  (killingForm ℝ L).relOperator_left_apply hB.nondegenerate x y
 
 /-- `L` has a `B`-orthonormal basis. -/
 theorem exists_orthonormal :
@@ -227,29 +247,13 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι] {b : Basis ι ℝ L}
   (hb : ∀ i j, B (b i) (b j) = if i = j then 1 else 0)
 include hb
 
-omit hB [FiniteDimensional ℝ L] [Fintype ι] in
-/-- The coordinates in a `B`-orthonormal basis are the inner products with its vectors. -/
-private theorem repr_apply (v : L) (i : ι) : b.repr v i = B (b i) v := by
-  classical
-  have h : b.coord i = B (b i) := b.ext fun j ↦ by
-    rw [Basis.coord_apply, Basis.repr_self, Finsupp.single_apply, hb]
-    exact if_congr eq_comm rfl rfl
-  exact LinearMap.congr_fun h v
-
-omit hB [FiniteDimensional ℝ L] in
-/-- `Tr T = ∑ᵢ B bᵢ (T bᵢ)` for a `B`-orthonormal basis. -/
-private theorem trace_eq_sum (T : L →ₗ[ℝ] L) : LinearMap.trace ℝ L T = ∑ i, B (b i) (T (b i)) := by
-  classical
-  rw [LinearMap.trace_eq_matrix_trace ℝ b, Matrix.trace]
-  exact Finset.sum_congr rfl fun i _ ↦ by
-    rw [Matrix.diag_apply, LinearMap.toMatrix_apply, repr_apply hb]
-
 omit [FiniteDimensional ℝ L] in
 /-- **The Killing form is negative semidefinite**: `K(x, x) = -∑ⱼ B ⁅x, bⱼ⁆ ⁅x, bⱼ⁆` for a
 `B`-orthonormal basis. -/
 theorem killingForm_self_eq (x : L) :
     killingForm ℝ L x x = -∑ j, B ⁅x, b j⁆ ⁅x, b j⁆ := by
-  rw [killingForm_apply_apply, trace_eq_sum hb, ← Finset.sum_neg_distrib]
+  rw [killingForm_apply_apply, LinearMap.BilinForm.trace_eq_sum_of_orthonormal hb,
+    ← Finset.sum_neg_distrib]
   refine Finset.sum_congr rfl fun j _ ↦ ?_
   simp only [LinearMap.comp_apply, LieAlgebra.ad_apply]
   rw [hB.isSymm.eq, hB.apply_lie_left]
@@ -257,7 +261,7 @@ theorem killingForm_self_eq (x : L) :
 /-- `κ = -(∑ᵢ K(bᵢ, bᵢ)) / dim L` for a `B`-orthonormal basis. -/
 theorem killingConstant_eq_sum :
     killingConstant B = -(∑ i, killingForm ℝ L (b i) (b i)) / finrank ℝ L := by
-  rw [killingConstant, trace_eq_sum hb]
+  rw [killingConstant, LinearMap.BilinForm.trace_eq_sum_of_orthonormal hb]
   congr 2
   refine Finset.sum_congr rfl fun i _ ↦ ?_
   rw [hB.isSymm.eq, hB.killingOperator_apply_left]

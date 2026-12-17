@@ -57,6 +57,10 @@ functions on `𝖻(𝒪)`, the background of a step being a case.
   `IsStepAt.unitQ_stepData_eq_Qt`, `IsStepAt.unitForm_stepData_eq_unitBil`,
   `IsStepAt.unitForm_stepData_eq_unitForm`: the statements above at the setting of the step at a
   field (`CoordSetting.IsStepAt`, `Core/CoordSettingStepAt.lean`).
+* `CoreLean.RetainedUnit.CoordSetting.IsStepAt.GamR_eq_toMatrix'_unitGamma`,
+  `IsStepAt.toMatrix'_unitCovariance_eq_inv_GamR`: at that setting, upstream's `GamR` and
+  `GamR⁻¹` are the matrices of our `Γ` and `C^{(n)}` of the step in upstream's coordinates of
+  `𝖻^*(Λ)`, for every `Λ`.
 
 ## Implementation notes
 
@@ -85,6 +89,10 @@ functions on `𝖻(𝒪)`, the background of a step being a case.
   are the dot lemmas `IsStepAt.unitForm_stepData_eq_unitForm`, `IsStepAt.unitQ_stepData_eq_Qt`
   (at the background, `exists_coordSetting_stepBackground` with
   `unitForm_stepBackgroundData_eq_unitForm`).
+* **The group.**  The statements do not assume the group connected; the Core's group is compact and
+  connected (`sec:group`).  Where `thm:minimiser` enters, it is the hypothesis `MinimalOrbit`,
+  directly or through the setting of a step (`IsStepSetting`), which `exists_isMinimalOrbit`
+  provides for a connected group.
 
 ## References
 
@@ -337,7 +345,7 @@ variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} {hr : 
 
 /-- **At the background of a step the averages agree on the cone below a union of cells of
 `T^{(n+1)}` inside `Ω_n`** (Core, `lem:average-domain`(i) with `prop:regular-averages`(ii), up to
-the scale `n + 1`): for a connected `G`, in the setting of a step with `L ≤ M_c`, `0 ≤ B_3`,
+the scale `n + 1`): in the setting of a step with `L ≤ M_c`, `0 ≤ B_3`,
 `ε₁ ≤ a^v_1` and `B_3 ε₁ ≤ c₂` (`regAvgSmallConst`), for every transport rule and every union
 `W ⊆ Ω_n` of cells of `T^{(n+1)}`, the sets `centresIn W l` form a cone of agreement up to `n + 1`
 of the iterated averages of the background `U_{n+1}` with the logarithm on the ball (the Core's
@@ -345,7 +353,6 @@ of the iterated averages of the background `U_{n+1}` with the logarithm on the b
 are at most `B_3 ε₁ (a₀/a_n)²` (`IsStepSetting.hasSmallPlaquettes_stepBackgroundField`), and this
 is `HasSmallPlaquettes.agreeCone_centresIn` at the background. -/
 theorem IsStepSetting.agreeCone_stepBackground
-    (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ))
     (hset : D.IsStepSetting hr hG a₀v a₁v B₃ Mc n V ε₁) (hLMc : S.L ≤ Mc) (hB₃ : 0 ≤ B₃)
     (hε₁ : ε₁ ≤ a₁v) (hc : B₃ * ε₁ ≤ regAvgSmallConst G r S.L) (𝔱 : TransportRule G S)
     (hn : n + 1 ≤ S.k) {W : Finset (Site S.size)} (hW : (S.cells (n + 1) hn).IsUnion W)
@@ -353,14 +360,14 @@ theorem IsStepSetting.agreeCone_stepBackground
     AgreeCone S.blockRadius S.mT S.k (Average.InBall r) (fun _ ↦ True) Average.logU
       (fun W ↦ LogM (W : Mat)) ((D.stepBackground hr hG 𝔱 a₀v a₁v V).cast S.size_eq_nn) (n + 1)
       (S.centresIn W) :=
-  (hset.hasSmallPlaquettes_stepBackgroundField hconn hLMc hB₃ hε₁ 𝔱 (by omega)).agreeCone_centresIn
+  (hset.hasSmallPlaquettes_stepBackgroundField hLMc hB₃ hε₁ 𝔱 (by omega)).agreeCone_centresIn
     hr (mul_nonneg hB₃ hset.nonneg) hc hn hW hWΩ
 
 /-! ### Upstream's setting of a step -/
 
 /-- **Upstream's setting of a step is a coordinate setting of our data of the step** (Core,
-`def:coordinate-setting`, `def:unit-form`, `prop:unit-linearising`(iv)): for a connected `G`, in
-the setting of a step with `L ≤ M_c`, `0 ≤ B_3`, `ε₁ ≤ a^v_1` and `B_3 ε₁ ≤ c₂`, for every
+`def:coordinate-setting`, `def:unit-form`, `prop:unit-linearising`(iv)): in the
+setting of a step with `L ≤ M_c`, `0 ≤ B_3`, `ε₁ ≤ a^v_1` and `B_3 ε₁ ≤ c₂`, for every
 transport rule, a coordinate setting `σ` of radius `r₀(r_G/(16L))` whose coarse bonds are `𝖼(𝒪)`
 and whose reference configuration is upstream's `V^{(n)} = M^n(U_{n+1})` (`averaged`, the
 holomorphic averages), as in `RetainedUnit.retained_unit_linearising_step`, is a coordinate
@@ -370,7 +377,6 @@ holomorphic `V^{(n)}` is the Core's on the blocks which the form reads
 the rest (`IsUnitFormSetting.of_r0`); it is the case of
 `DomainSeq.isUnitFormSetting_of_hasSmallPlaquettes` at the background. -/
 theorem IsStepSetting.isUnitFormSetting
-    (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ))
     (hset : D.IsStepSetting hr hG a₀v a₁v B₃ Mc n V ε₁) (hLMc : S.L ≤ Mc) (hB₃ : 0 ≤ B₃)
     (hε₁ : ε₁ ≤ a₁v) (hc : B₃ * ε₁ ≤ regAvgSmallConst G r S.L) (𝔱 : TransportRule G S)
     (hn : n + 1 ≤ S.k)
@@ -384,21 +390,20 @@ theorem IsStepSetting.isUnitFormSetting
       ((D.stepCoordinateSets n hn).cast D.toSeqDom_L.symm (D.cellNum_eq_nn hn)) :=
   D.isUnitFormSetting_of_hasSmallPlaquettes hr (hset.two_mul_L_le hLMc)
     (mul_nonneg hB₃ hset.nonneg) hc
-    (hset.hasSmallPlaquettes_stepBackgroundField hconn hLMc hB₃ hε₁ 𝔱 (by omega)) hn σ hcset hVref
+    (hset.hasSmallPlaquettes_stepBackgroundField hLMc hB₃ hε₁ 𝔱 (by omega)) hn σ hcset hVref
 
 /-! ### The form of the unit lattice of a step at the background -/
 
 /-- **At the background of a step, upstream's settings of the step are settings of our data, the
 general form** (Core, `def:unit-form`, `def:coordinate-setting`, `prop:unit-linearising`(iv),
-`lem:average-domain`(i)): for a connected `G` there is a number `α > 0`, depending on `L`, `G` and
+`lem:average-domain`(i)): there is a number `α > 0`, depending on `L`, `G` and
 `r` only, such that in the setting of a step with `L ≤ M_c`, `0 ≤ B_3`, data regular with a
 constant `ε₁ ≤ a^v_1` and `2 B_3 ε₁ ≤ α`, for every transport rule, every coordinate setting `σ`
 of radius `r₀(r_G/(16L))` with the coarse bonds `𝖼(𝒪)` and upstream's reference configuration
 `V^{(n)} = M^n(U_{n+1})` is a coordinate setting of the data of the step
 (`IsStepSetting.isUnitFormSetting`).  The number is `α = meanTransportConst G r L`. -/
 theorem isUnitFormSetting_stepBackground_of_le
-    (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hr : G.IsLogRadius r)
-    (hG : G.LieInput) (L : ℕ) :
+    (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) :
     ∀ᶠ p : StepPoint G in StepPoint.smallRegularSteps hr hG L,
       ∀ σ : CoordSetting G (r0 (hS p.seqDom) (avgHoloRadius r p.seqDom.L))
           (hS p.seqDom) p.seqDom.mT p.seqDom.k p.n,
@@ -414,20 +419,19 @@ theorem isUnitFormSetting_stepBackground_of_le
   refine ⟨meanTransportConst G r L, meanTransportConst_pos G hr.pos hL,
     fun p hSL Mc hset hLMc hB₃ hε₁ hα σ hcset hVref ↦ ?_⟩
   subst hSL
-  exact hset.isUnitFormSetting hconn hLMc hB₃ hε₁
+  exact hset.isUnitFormSetting hLMc hB₃ hε₁
     (le_regAvgSmallConst_of_two_mul_le (by linarith)) p.𝔱 p.succ_le_k σ hcset hVref
 
 /-- **At the background of a step, upstream's settings of the step are settings of our data**
 (Core, `def:unit-form`, `def:coordinate-setting`, `prop:unit-linearising`(iv),
-`lem:average-domain`(i)): for a connected `G` there is a number `α > 0`, depending on `L`, `G` and
+`lem:average-domain`(i)): there is a number `α > 0`, depending on `L`, `G` and
 `r` only, such that in the setting of a step with `L ≤ M_c`, `1 ≤ B_3` and `2 B_3 a^v_1 ≤ α`, for
 every transport rule, every coordinate setting `σ` of radius `r₀(r_G/(16L))` with the coarse bonds
 `𝖼(𝒪)` and upstream's reference configuration `V^{(n)} = M^n(U_{n+1})` is a coordinate setting of
 the data of the step.  This is the case `ε₁ ≤ a^v_1` (`IsStepSetting.le_a₁v_of_one_le`) of
 `isUnitFormSetting_stepBackground_of_le`. -/
 theorem isUnitFormSetting_stepBackground
-    (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hr : G.IsLogRadius r)
-    (hG : G.LieInput) (L : ℕ) :
+    (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) :
     ∀ᶠ p : StepPoint G in StepPoint.smallSteps hr hG L,
       ∀ σ : CoordSetting G (r0 (hS p.seqDom) (avgHoloRadius r p.seqDom.L))
           (hS p.seqDom) p.seqDom.mT p.seqDom.k p.n,
@@ -436,12 +440,12 @@ theorem isUnitFormSetting_stepBackground
         σ.IsUnitFormSetting p.succ_le_k r ((p.background hr hG).cast (p.D.size_eq_N0_oldSeq p.n))
           ((p.D.stepCoordinateSets p.n p.succ_le_k).cast p.D.toSeqDom_L.symm
             (p.D.cellNum_eq_nn p.succ_le_k)) :=
-  (isUnitFormSetting_stepBackground_of_le hconn hr hG L).filter_mono
+  (isUnitFormSetting_stepBackground_of_le hr hG L).filter_mono
     StepPoint.smallSteps_le_smallRegularSteps
 
 /-- **At the background of a step, upstream's settings of the step are settings of our data, and
 the operators of the pair are upstream's** (Core, `def:unit-form`, `def:coordinate-setting`,
-`prop:unit-linearising`(iv), `lem:average-domain`(i)): for a connected `G` there is a number
+`prop:unit-linearising`(iv), `lem:average-domain`(i)): there is a number
 `α > 0`, depending on `L`, `G` and `r` only, such that in the setting of a step with `L ≤ M_c`,
 `1 ≤ B_3` and `2 B_3 a^v_1 ≤ α`, for every transport rule, the averages of the pair of the old
 sequence at the background agree with upstream's holomorphic ones on the cones of the layers
@@ -450,8 +454,7 @@ sequence at the background agree with upstream's holomorphic ones on the cones o
 `V^{(n)} = M^n(U_{n+1})` is a coordinate setting of the data of the step
 (`isUnitFormSetting_stepBackground`). -/
 theorem stepBackground_agrees_and_isUnitFormSetting
-    (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hr : G.IsLogRadius r)
-    (hG : G.LieInput) (L : ℕ) :
+    (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) :
     ∀ᶠ p : StepPoint G in StepPoint.smallSteps hr hG L,
       (p.backgroundData hr hG).pair.AgreesWithHolomorphic ∧
       ∀ σ : CoordSetting G (r0 (hS p.seqDom) (avgHoloRadius r p.seqDom.L))
@@ -461,22 +464,20 @@ theorem stepBackground_agrees_and_isUnitFormSetting
         σ.IsUnitFormSetting p.succ_le_k r ((p.background hr hG).cast (p.D.size_eq_N0_oldSeq p.n))
           ((p.D.stepCoordinateSets p.n p.succ_le_k).cast p.D.toSeqDom_L.symm
             (p.D.cellNum_eq_nn p.succ_le_k)) :=
-  (stepBackgroundData_pair_agreesWithHolomorphic hconn hr hG L).and
-    (isUnitFormSetting_stepBackground hconn hr hG L)
+  (stepBackgroundData_pair_agreesWithHolomorphic hr hG L).and
+    (isUnitFormSetting_stepBackground hr hG L)
 
 /-- **At the background of a step our form of the unit lattice is the symmetrisation of upstream's
-`unitBil`** (Core, `def:unit-form`, `eq:unit-form`, `prop:unit-linearising`(iv)): for a connected
-`G` there is a number `α > 0`, depending on `L`, `G` and `r` only, such that in the setting of a
-step with `L ≤ M_c`, `1 ≤ B_3` and `2 B_3 a^v_1 ≤ α`, for every transport rule and every
-coordinate setting `σ` of radius `r₀(r_G/(16L))` with the coarse bonds `𝖼(𝒪)` and upstream's
-reference configuration `V^{(n)} = M^n(U_{n+1})` (the settings of
-`RetainedUnit.retained_unit_linearising_step`), our form of the unit lattice of the step at the
-background, at two functions on `𝖻(𝒪)` (forms of upstream's `T^{(n)}` vanishing off `𝖻(𝒪)`, read
-on the unit lattice of `T^{(n+1)}`), is the symmetrisation of upstream's `unitBil` of the torus at
-the background pair `(U_{n+1}, J(U_{n+1}))` and `σ`. -/
+`unitBil`** (Core, `def:unit-form`, `eq:unit-form`, `prop:unit-linearising`(iv)): there is a number
+`α > 0`, depending on `L`, `G` and `r` only, such that in the setting of a step with `L ≤ M_c`, `1 ≤
+B_3` and `2 B_3 a^v_1 ≤ α`, for every transport rule and every coordinate setting `σ` of radius
+`r₀(r_G/(16L))` with the coarse bonds `𝖼(𝒪)` and upstream's reference configuration `V^{(n)} =
+M^n(U_{n+1})` (the settings of `RetainedUnit.retained_unit_linearising_step`), our form of the unit
+lattice of the step at the background, at two functions on `𝖻(𝒪)` (forms of upstream's `T^{(n)}`
+vanishing off `𝖻(𝒪)`, read on the unit lattice of `T^{(n+1)}`), is the symmetrisation of upstream's
+`unitBil` of the torus at the background pair `(U_{n+1}, J(U_{n+1}))` and `σ`. -/
 theorem unitForm_stepBackgroundData_eq_unitBil
-    (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hr : G.IsLogRadius r)
-    (hG : G.LieInput) (L : ℕ) :
+    (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) :
     ∀ᶠ p : StepPoint G in StepPoint.smallSteps hr hG L,
       ∀ σ : CoordSetting G (r0 (hS p.seqDom) (avgHoloRadius r p.seqDom.L))
           (hS p.seqDom) p.seqDom.mT p.seqDom.k p.n,
@@ -495,7 +496,7 @@ theorem unitForm_stepBackgroundData_eq_unitBil
                 unitBil hG p.seqDom p.n Set.univ
                   ((p.background hr hG).cast (p.D.size_eq_N0_oldSeq p.n))
                   (Form1.cast (p.D.size_eq_N0_oldSeq p.n) (p.current hr hG)) σ X' X) :=
-  ((StepPoint.eventually_mem_regularFields_stepBackgroundField hconn).filter_mono
+  (StepPoint.eventually_mem_regularFields_stepBackgroundField.filter_mono
     StepPoint.smallSteps_le_smallRegularSteps).mono
     fun p ⟨hRM, hα, hc, hU⟩ σ hcset hVref _ _ hX hX' ↦ by
       rw [p.backgroundData_eq hr hG]
@@ -508,8 +509,7 @@ theorem unitForm_stepBackgroundData_eq_unitBil
 `unitForm_stepBackgroundData_eq_unitBil`.  Upstream's statements about `RetainedUnit.unitForm` at
 such a setting are so statements about our form of the step. -/
 theorem unitForm_stepBackgroundData_eq_unitForm
-    (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hr : G.IsLogRadius r)
-    (hG : G.LieInput) (L : ℕ) :
+    (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) :
     ∀ᶠ p : StepPoint G in StepPoint.smallSteps hr hG L,
       ∀ σ : CoordSetting G (r0 (hS p.seqDom) (avgHoloRadius r p.seqDom.L))
           (hS p.seqDom) p.seqDom.mT p.seqDom.k p.n,
@@ -523,7 +523,7 @@ theorem unitForm_stepBackgroundData_eq_unitForm
             RetainedUnit.unitForm hG p.seqDom p.n Set.univ
               ((p.background hr hG).cast (p.D.size_eq_N0_oldSeq p.n))
               (Form1.cast (p.D.size_eq_N0_oldSeq p.n) (p.current hr hG)) σ X :=
-  ((StepPoint.eventually_mem_regularFields_stepBackgroundField hconn).filter_mono
+  (StepPoint.eventually_mem_regularFields_stepBackgroundField.filter_mono
     StepPoint.smallSteps_le_smallRegularSteps).mono
     fun p ⟨hRM, hα, hc, hU⟩ σ hcset hVref _ hX ↦ by
       rw [p.backgroundData_eq hr hG]
@@ -616,6 +616,48 @@ theorem unitForm_stepData_eq_unitForm (hσ : σ.IsStepAt D.toSeqDom (U.toConfig.
         (Form1.cast (D.size_eq_N0_oldSeq n) J) σ X :=
   D.unitForm_stepData_cast_eq_unitForm_of_hasSmallPlaquettes hr hG hRM hα hc hU hn
     hσ.mem_cset_iff hσ.Vref_eq J hX
+
+variable (hG : G.LieInput) {Λ : Set (Tor (Lattices.ellT D.toSeqDom.L D.toSeqDom.mT))}
+
+/-- **Upstream's `Γ_R` at the setting of the step at a field is the matrix of our `Γ`** (Core,
+`def:unit-form`(ii)-(iii)): at a field with small plaquettes on every `Ω_i`, `i ≤ n`, at every
+current `𝐉` and on every `Λ`, upstream's real matrix `GamR` of the step is the matrix, in
+upstream's orthonormal coordinates of `𝖻^*(Λ)`, of `Γ_T = C^* Δ^{(n)} C` of our data of the step,
+transported to upstream's lattice, on `T = 𝖻^*(Λ)` (`PairConcrete.Data.AgreesWithHolomorphic`: the
+averages of the pair are the holomorphic ones). -/
+theorem GamR_eq_toMatrix'_unitGamma
+    (hσ : σ.IsStepAt D.toSeqDom (U.toConfig.cast D.size_eq_N0)) (hr : G.IsLogRadius r)
+    (hRM : 2 * S.L ≤ R * S.L ^ e) (hα : 0 ≤ α) (hc : α ≤ regAvgSmallConst G r S.L)
+    (hU : ∀ i ≤ n, D.HasSmallPlaquettes i U α) (hn : n + 1 ≤ S.k) (J : Form1 N S.size) :
+    GamR hG D.toSeqDom n Set.univ (U.toConfig.cast (D.size_eq_N0_oldSeq n))
+        (Form1.cast (D.size_eq_N0_oldSeq n) J) σ Λ =
+      LinearMap.toMatrix' ((unitCoords hG D.toSeqDom n hn σ Λ).toLinearMap ∘ₗ
+        unitGamma hG ((D.stepData r n hn U.toConfig J).cast D.toSeqDom_L.symm (D.cellNum_eq_nn hn))
+          (bStarLUnit D.toSeqDom n hn σ Λ) ∘ₗ
+          (unitCoords hG D.toSeqDom n hn σ Λ).symm.toLinearMap) := by
+  have hagree := D.stepData_pair_agreesWithHolomorphic_of_hasSmallPlaquettes hr hRM hα hc hU hn J
+  rw [D.stepData_cast]
+  exact RetainedUnit.GamR_eq_toMatrix'_unitGamma (hagree.blockOperator_torus hG rfl rfl).symm
+    (hagree.H1_torus hG rfl rfl).symm (hσ.isUnitFormSetting hr hRM hα hc (hU n le_rfl) hn)
+    (mem_bO_of_mem_bStarL_of_bset fun b hb ↦ (hσ.mem_bset_iff b).1 hb)
+
+/-- **The inverse of upstream's `Γ_R` at the setting of the step at a field is the matrix of our
+covariance** (Core, `def:unit-form`(iii), `lem:kernel-inverse`): under the hypotheses of
+`GamR_eq_toMatrix'_unitGamma`, `GamR⁻¹` is the matrix of `C^{(n)} = Γ_T⁻¹` of our data of the
+step, transported (`RetainedUnit.toMatrix'_unitCovariance_eq_inv`). -/
+theorem toMatrix'_unitCovariance_eq_inv_GamR
+    (hσ : σ.IsStepAt D.toSeqDom (U.toConfig.cast D.size_eq_N0)) (hr : G.IsLogRadius r)
+    (hRM : 2 * S.L ≤ R * S.L ^ e) (hα : 0 ≤ α) (hc : α ≤ regAvgSmallConst G r S.L)
+    (hU : ∀ i ≤ n, D.HasSmallPlaquettes i U α) (hn : n + 1 ≤ S.k) (J : Form1 N S.size) :
+    LinearMap.toMatrix' ((unitCoords hG D.toSeqDom n hn σ Λ).toLinearMap ∘ₗ
+        unitCovariance hG
+          ((D.stepData r n hn U.toConfig J).cast D.toSeqDom_L.symm (D.cellNum_eq_nn hn))
+          (bStarLUnit D.toSeqDom n hn σ Λ) ∘ₗ
+          (unitCoords hG D.toSeqDom n hn σ Λ).symm.toLinearMap) =
+      (GamR hG D.toSeqDom n Set.univ (U.toConfig.cast (D.size_eq_N0_oldSeq n))
+        (Form1.cast (D.size_eq_N0_oldSeq n) J) σ Λ)⁻¹ := by
+  exact (toMatrix'_unitCovariance_eq_inv _).trans
+    (congrArg (·⁻¹) (hσ.GamR_eq_toMatrix'_unitGamma hG hr hRM hα hc hU hn J).symm)
 
 end RetainedUnit.CoordSetting.IsStepAt
 

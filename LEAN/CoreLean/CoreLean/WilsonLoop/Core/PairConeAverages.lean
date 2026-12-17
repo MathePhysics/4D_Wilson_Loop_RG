@@ -56,6 +56,10 @@ there the operators of the Core's pair are upstream's.
 * **The quantifier** over the steps with small data is that of the filters
   `StepPoint.smallRegularSteps` and `StepPoint.smallSteps` (`Core/StepPoint.lean`), as in
   `Core/StepMeanTransports.lean`.
+* **The group.**  The statements do not assume the group connected; the Core's group is compact and
+  connected (`sec:group`).  Where `thm:minimiser` enters, it is the hypothesis `MinimalOrbit`,
+  directly or through the setting of a step (`IsStepSetting`), which `exists_isMinimalOrbit`
+  provides for a connected group.
 
 ## References
 
@@ -243,7 +247,7 @@ theorem stepData_pair_agreesWithHolomorphic_of_mem_regularFields (hr : G.IsLogRa
 
 /-- **The Core's averages agree with upstream's on the cones of the old sequence at the
 background of a step, the general form** (Core, `def:unit-form`, `lem:average-domain`(i) with
-`prop:regular-averages`(ii) at every scale `j ≤ n`): for a connected `G` there is a number
+`prop:regular-averages`(ii) at every scale `j ≤ n`): there is a number
 `α > 0`, depending on `L`, `G` and `r` only, such that in the setting of a step with `L ≤ M_c`,
 `0 ≤ B_3`, data regular with a constant `ε₁ ≤ a^v_1` and `2 B_3 ε₁ ≤ α`, for every transport rule,
 the averages of the pair of the old sequence at the background (`M` of `def:average`) agree with
@@ -256,8 +260,7 @@ has the plaquettes of `𝔘(B_3 ε₁)` (`IsStepSetting.hasSmallPlaquettes_stepB
 number is `α = meanTransportConst G r L`, that of
 `stepBackgroundData_pair_hasMeanTransports_of_le`. -/
 theorem stepBackgroundData_pair_agreesWithHolomorphic_of_le
-    (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hr : G.IsLogRadius r)
-    (hG : G.LieInput) (L : ℕ) :
+    (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) :
     ∀ᶠ p : StepPoint G in StepPoint.smallRegularSteps hr hG L,
       (p.backgroundData hr hG).pair.AgreesWithHolomorphic := by
   rw [StepPoint.eventually_smallRegularSteps_iff]
@@ -269,11 +272,11 @@ theorem stepBackgroundData_pair_agreesWithHolomorphic_of_le
   subst hS
   exact p.D.stepData_pair_agreesWithHolomorphic_of_mem_regularFields hr (hset.two_mul_L_le hLMc) hG
     (mul_nonneg hB₃ hset.nonneg) (le_regAvgSmallConst_of_two_mul_le (by linarith))
-    (hset.mem_regularFields_stepBackgroundField hconn hLMc hε₁ p.𝔱) p.succ_le_k _
+    (hset.mem_regularFields_stepBackgroundField hLMc hε₁ p.𝔱) p.succ_le_k _
 
 /-- **The Core's averages agree with upstream's on the cones of the old sequence at the
 background of a step** (Core, `def:unit-form`, `lem:average-domain`(i) with
-`prop:regular-averages`(ii) at every scale `j ≤ n`): for a connected `G` there is a number
+`prop:regular-averages`(ii) at every scale `j ≤ n`): there is a number
 `α > 0`, depending on `L`, `G` and `r` only, such that in the setting of a step with `L ≤ M_c`,
 `1 ≤ B_3` and `2 B_3 a^v_1 ≤ α`, for every transport rule, the averages of the pair of the old
 sequence at the background agree with upstream's holomorphic averages on the cones of the layers;
@@ -283,11 +286,10 @@ at the holomorphic pair (`PairConcrete.G1_withAverages`, …).
 This is the case `ε₁ ≤ a^v_1` (`IsStepSetting.le_a₁v_of_one_le`) of
 `stepBackgroundData_pair_agreesWithHolomorphic_of_le`. -/
 theorem stepBackgroundData_pair_agreesWithHolomorphic
-    (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hr : G.IsLogRadius r)
-    (hG : G.LieInput) (L : ℕ) :
+    (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) :
     ∀ᶠ p : StepPoint G in StepPoint.smallSteps hr hG L,
       (p.backgroundData hr hG).pair.AgreesWithHolomorphic :=
-  (stepBackgroundData_pair_agreesWithHolomorphic_of_le hconn hr hG L).filter_mono
+  (stepBackgroundData_pair_agreesWithHolomorphic_of_le hr hG L).filter_mono
     StepPoint.smallSteps_le_smallRegularSteps
 
 /-- **At the background of a step the pair of the old sequence has mean transports and its
@@ -297,13 +299,12 @@ the operators exist and the transports are defined"; `lem:group-mean`, `lem:aver
 `stepBackgroundData_pair_hasMeanTransports` and `stepBackgroundData_pair_agreesWithHolomorphic`,
 so that upstream's statements about the holomorphic pair apply to the pair of the step. -/
 theorem stepBackgroundData_pair_hasMeanTransports_and_agrees
-    (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hr : G.IsLogRadius r)
-    (hG : G.LieInput) (L : ℕ) :
+    (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) :
     ∀ᶠ p : StepPoint G in StepPoint.smallSteps hr hG L,
       (p.backgroundData hr hG).pair.HasMeanTransports ∧
         (p.backgroundData hr hG).pair.AgreesWithHolomorphic :=
-  (stepBackgroundData_pair_hasMeanTransports hconn hr hG L).and
-    (stepBackgroundData_pair_agreesWithHolomorphic hconn hr hG L)
+  (stepBackgroundData_pair_hasMeanTransports hr hG L).and
+    (stepBackgroundData_pair_agreesWithHolomorphic hr hG L)
 
 end DomainSeq
 

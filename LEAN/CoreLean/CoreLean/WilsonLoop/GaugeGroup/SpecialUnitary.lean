@@ -37,7 +37,9 @@ for every group whose Lie algebra contains these matrices.
 * `CoreLean.GaugeGroup.oneLoopCoefficient_specialUnitary`: the one-loop coefficient of `SU(N)` is
   **`c = 11 κ / (48 π²) = 11 N² / (24 π²)`**, `N ≥ 2` ([WL] `eq:one-loop-coefficient`).
 * `CoreLean.GaugeGroup.isConnected_specialUnitary`: **`SU(N)` is connected** (path connected, from
-  `Matrix.isPathConnected_specialUnitaryGroup`).
+  `Matrix.isPathConnected_specialUnitaryGroup`), and the instance
+  `CoreLean.GaugeGroup.pathConnectedSpace_specialUnitary`, which gives
+  `ConnectedSpace (specialUnitary N).carrier`.
 * `CoreLean.GaugeGroup.isSimple_of_lie_eq`: **a gauge group whose Lie algebra is that of `SU(N)`,
   `N ≥ 2`, is simple** in the sense of `CoreLean.GaugeGroup.IsSimple` (the complex span of an
   ideal is a Lie ideal of `𝔤𝔩(N, ℂ)`, `CoreLean.GaugeGroup.commutator_mem_span_of_mem_lieC`, and
@@ -265,8 +267,15 @@ theorem isPathConnected_specialUnitary :
   rw [← hrange]
   exact isPathConnected_range hf
 
-/-- **`SU(N)` is connected** ([WL] `sec:lattice-theory`), in the form of the hypothesis of
-`CoreLean.WilsonLoop.boundAndLimit`. -/
+/-- **`SU(N)` is a path connected space** ([WL] `sec:lattice-theory`), hence a connected space
+(`PathConnectedSpace.connectedSpace`): the typeclass form of
+`CoreLean.GaugeGroup.isPathConnected_specialUnitary`. -/
+instance pathConnectedSpace_specialUnitary : PathConnectedSpace (specialUnitary N).carrier :=
+  isPathConnected_iff_pathConnectedSpace.1 isPathConnected_specialUnitary
+
+/-- **`SU(N)` is connected** ([WL] `sec:lattice-theory`): the set form of the instance
+`pathConnectedSpace_specialUnitary`, for upstream's lemmas that take
+`hconn : IsConnected (G.carrier : Set GLN)`. -/
 theorem isConnected_specialUnitary :
     IsConnected ((specialUnitary N).carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ) :=
   isPathConnected_specialUnitary.isConnected

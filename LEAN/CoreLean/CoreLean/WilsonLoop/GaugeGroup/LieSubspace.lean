@@ -23,6 +23,7 @@ its derivative and along a real-analytic continuation (`lem:unit-average-bond`(i
   norms at most `‖Z‖` in the operator norm (Mathlib's `realPart.norm_le`).
   `realPart_add_smul_imaginaryPart_mem_lie`: the real points `ℜ Z + t ℑ Z` of the complex line
   through `Z` lie in `𝔤`.
+* `CoreLean.GaugeGroup.ofReal_smul_mem_lieC`: `𝔤^c` is closed under real multiples.
 
 ## Implementation notes
 
@@ -84,6 +85,11 @@ under the first sentence of `lem:lie-algebra`.  The complex line `s ↦ ℜ Z + 
 theorem realPart_add_smul_imaginaryPart_mem_lie (hG : G.LieInput) {Z : Mat} (hZ : Z ∈ G.lieC)
     (t : ℝ) : (ℜ Z : Mat) + (t : ℂ) • (ℑ Z : Mat) ∈ G.lie :=
   hG.add_mem _ (realPart_mem_lie hZ) _ (G.smul_mem_lie (imaginaryPart_mem_lie hZ) t)
+
+/-- **A real multiple of an element of `𝔤^c` lies in `𝔤^c`** (`def:group`(i)). -/
+theorem ofReal_smul_mem_lieC {X : Mat} (hX : X ∈ G.lieC) (t : ℝ) : (t : ℂ) • X ∈ G.lieC := by
+  obtain ⟨A, hA, B, hB, rfl⟩ := hX
+  exact ⟨_, G.smul_mem_lie hA t, _, G.smul_mem_lie hB t, by rw [smul_add, smul_comm]⟩
 
 end GaugeGroup
 

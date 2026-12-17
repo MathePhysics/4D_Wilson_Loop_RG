@@ -4,6 +4,7 @@ import CoreLean.RetainedLandauOperatorsLayerWide
 import CoreLean.RetainedFunctionalData
 import CoreLean.RetainedLandauOperatorsMovedPlaquettes
 import CoreLean.WilsonLoop.Core.ReblockInvariance
+import CoreLean.WilsonLoop.GaugeGroup.Connected
 
 /-!
 # The operators of the Landau gauge preserve `𝔤` at a gauge field — `thm:landau-operators`(iv)
@@ -103,7 +104,7 @@ theorem retainedLandauRealAt_retainedBaseReblock_iff (S : SeqDom) {m : ℕ} (hm 
 /-- **The realness of the Landau operators at a gauge field** (Core, `thm:landau-operators`(iv),
 "A gauge field"): at a gauge field `V` whose averages are real (`Q(V)` and the second-order part
 `C^{(2)}(V)` preserve `𝔤`, the transports `W(V)` are unitary, the remainder of the average is `C²`;
-the values of `V` lie in the complexification `G^c`, as they do for a closed connected `G`) and a
+the values of `V` lie in the complexification `G^c`, as they do for a compact connected `G`) and a
 hermitian `J`, where the operators of clause (i) are invertible, `G_π` and `G₁` preserve the
 real supported forms. The operators `P(Δ_𝖺 - Δ'_π)P` and `P(Δ_𝖺 - Δ'_π - Δ^{(2)}_π)P` preserve them
 (upstream's `retainedFluctuation_first_precision_real`,
@@ -138,7 +139,7 @@ theorem RetainedLandauRealAt.of_isGField (hG : G.LieInput) (ΩD : Set (Tor (ellT
         hπL)⟩
 
 /-- **The Landau operators preserve `𝔤` at the regular gauge fields** (Core,
-`thm:landau-operators`(iv), "A gauge field"): for a closed connected `G` there is a number `a > 0`,
+`thm:landau-operators`(iv), "A gauge field"): for a compact connected `G` there is a number `a > 0`,
 depending on `L` and `G` only, such that for every sequence with the scale factor `L`,
 `R ≥ 21 L` and the averaging depth `nn(h, m_𝕋, k, l) ≥ 4h + 4` at every level `l` (upstream's
 hypothesis on the depth of the averages, which `SFBounds.hn_of_mM` gives for `m_M ≥ 2`), every
@@ -150,8 +151,8 @@ conclusion of `thm:landau-operators` holds, the Landau operators at `(V, J)` pre
 The averages of `V` are real by upstream's `retained_landau_moved_real_geometry` and
 `Qseq_analyticAt_and_good_of_wide_regular`, and the invertibility is clause (i) of the
 conclusion. -/
-theorem exists_retainedLandauRealAt_of_regWide (hGc : IsClosed G.mats)
-    (hconn : IsConnected (G.carrier : Set Matˣ)) (hG : G.LieInput) (L : ℕ) (hL : 3 ≤ L) :
+theorem exists_retainedLandauRealAt_of_regWide [CompactSpace G.carrier]
+    [ConnectedSpace G.carrier] (hG : G.LieInput) (L : ℕ) (hL : 3 ≤ L) :
     ∃ a > (0 : ℝ), ∀ S : SeqDom, S.L = L → 21 * S.L ≤ S.R →
       (∀ l, 4 * hS S + 4 ≤ MultiscaleAverages.nn (hS S) S.mT S.k l) →
       ∀ {ΩD : Set (Tor (ellT S.L S.mT))}, WideDom S (S.ef ⁻¹' ΩD) →
@@ -165,8 +166,9 @@ theorem exists_retainedLandauRealAt_of_regWide (hGc : IsClosed G.mats)
       ∀ {γ δ B : ℝ} {Bβ : ℝ → ℝ} {Bmix : ℝ → ℝ → ℝ},
         RetainedLandauOperatorsAt hG ΩD U X J γ δ B Bβ Bmix →
         RetainedLandauRealAt hG ΩD (AverageHolo.moveC U (truncD S (S.ef ⁻¹' ΩD) X)) J := by
-  obtain ⟨aG, haG, hGeo⟩ := retained_landau_moved_real_geometry G hGc hG L hL
-  obtain ⟨aQ, haQ, hGood⟩ := LayerBump.Qseq_analyticAt_and_good_of_wide_regular G hGc L hL
+  obtain ⟨aG, haG, hGeo⟩ := retained_landau_moved_real_geometry G G.isClosed_mats hG L hL
+  obtain ⟨aQ, haQ, hGood⟩ :=
+    LayerBump.Qseq_analyticAt_and_good_of_wide_regular G G.isClosed_mats L hL
   refine ⟨min aG aQ, lt_min haG haQ, ?_⟩
   intro S hSL hR hn ΩD hWide U α₀ hα₀ hU hReg X α₁ hα₁ hX hSmall hV J hJ γ δ B Bβ Bmix hAt
   have hGood := (hGood S hSL hR hn hWide U α₀ hα₀ hU hReg X α₁ hα₁ hX
@@ -175,7 +177,7 @@ theorem exists_retainedLandauRealAt_of_regWide (hGc : IsClosed G.mats)
     (hSmall.trans (min_le_left _ _)) hV
   obtain ⟨hUnits, hπ, h₁, hπL, -⟩ := hAt.1
   exact .of_isGField hG ΩD _ J hV
-    (fun i x ↦ AverageHolo.carrier_le_complexified G hGc hconn (hV i x))
+    (fun i x ↦ G.carrier_le_complexified (hV i x))
     (fun y hy x _ ↦ G.unitary _ (hWR y hy x)) hQR (fun c ↦ (hC₂ c (hGood c)).1)
     (fun A A' hA hA' c ↦ (hC₂ c (hGood c)).2 A A' hA hA') hJ hUnits hπ hπL h₁
 

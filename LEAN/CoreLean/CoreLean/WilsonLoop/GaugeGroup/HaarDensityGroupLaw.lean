@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.GaugeGroup.HaarDensity
+import CoreLean.WilsonLoop.GaugeGroup.LieProduct
 
 /-!
 # The group law in exponential coordinates and the density of the Haar measure
@@ -19,7 +20,8 @@ The Core uses this "right invariance of the Haar measure" in the proof of
 ## Main definitions
 
 * `CoreLean.GaugeGroup.LieSpace.chartMul hG Y`: the right translation by `e^{iY}` in exponential
-  coordinates, `X ↦ log(e^{iX} e^{iY})`.
+  coordinates, `X ↦ log(e^{iX} e^{iY})`; near `0` it is the function `Ψ(·, Y)` of `lem:product`
+  (`LieSpace.chartMul_eq_psi`).
 
 ## Main statements
 
@@ -71,6 +73,16 @@ variable {hG}
 /-- `chartMul Y 0 = Y` for `‖Y‖ < π`. -/
 theorem chartMul_zero {Y : LieSpace hG} (hY : ‖val Y‖ < Real.pi) : chartMul hG Y 0 = Y := by
   rw [chartMul, expChart_zero, one_mul, logChart_expChart hY]
+
+/-- **`chartMul` is the function `Ψ` of `lem:product`** near `0`: `log(e^{iX} e^{iY}) = Ψ(X, Y)`
+for `‖X‖ + ‖Y‖ < 1/10` (operator norms). -/
+theorem chartMul_eq_psi {X Y : LieSpace hG} (h : ‖val X‖ + ‖val Y‖ < 1 / 10) :
+    chartMul hG Y X = psi hG X Y := by
+  have hn : ‖val (psi hG X Y)‖ < Real.pi := by
+    rw [val_psi h]
+    have := norm_psi_le_mul (X := val X) (Y := val Y) (by linarith)
+    linarith [Real.pi_gt_three]
+  rw [chartMul, ← expChart_psi h, logChart_expChart hn]
 
 end GaugeGroup.LieSpace
 

@@ -1,5 +1,6 @@
 import CoreLean.RetainedVariationalSupportedCritical
 import CoreLean.WilsonLoop.Core.SupportedFibreBridge
+import CoreLean.WilsonLoop.GaugeGroup.Connected
 
 /-!
 # Critical fields on a support — the constraint operator `Q(U)`, minimal fields are critical
@@ -55,7 +56,8 @@ upstream's `CoreLean.RetainedVariational.retained_critical_supported`.
   `2L ≤ RM` the operator and the constraints read only the field on `W`.
 * **The hypotheses of `lem:critical`(ii).**  The Core takes `ε'₀ ≤ c_b` (`prop:block-form`) and
   `0 < ε₀ ≤ L⁻² c'₄`; upstream's theorem gives a threshold `δ > 0` depending on `L` and `G`, for
-  a closed connected group (the Core's standing assumption on `G`) and `L ≥ 3`, which is named
+  a closed connected group (the Core's standing assumption on `G`; here `[CompactSpace G.carrier]`
+  and `[ConnectedSpace G.carrier]`) and `L ≥ 3`, which is named
   `criticalMarginConst G L` here and plays the role of `c_b`.  Our `ε₀ ≤ c₂`
   (`regAvgSmallConst`, `prop:regular-averages`(ii)) is the range on which our `𝔙_W(V)` is
   upstream's supported data fibre (`Core/SupportedFibreBridge.lean`); like `L⁻² c'₄` it depends
@@ -188,13 +190,14 @@ range `ε₀ ≤ c₂` here contains the Core's `ε₀ ≤ L⁻² c'₄` (`c'₄
 is upstream's supported notion, the Core defining it only below `L⁻² c'₄` (see the implementation
 notes). -/
 theorem IsMinimal.isCritical {W : Finset (Site S.size)} {U : SupportField G W}
-    (hmin : IsMinimal hr D W hG ε₀ V U) (hconn : IsConnected (G.carrier : Set GLN))
+    (hmin : IsMinimal hr D W hG ε₀ V U) [ConnectedSpace G.carrier]
     (hRM : 4 * S.L ≤ R * S.L ^ e)
     (hW : SupportCollar D.toSeqDom (Site.cast D.size_eq_N0 '' (W : Set (Site S.size))))
     (hε₀ : 0 < ε₀) (hc : ε₀ ≤ regAvgSmallConst G r S.L) (hlt : ε'₀ < ε₀)
     (hε'₀ : ε'₀ ≤ criticalMarginConst G S.L) (hU : U ∈ regularFields D W hG ε'₀) :
     IsCritical hr D W hG ε₀ V U := by
-  have h : 3 ≤ S.L ∧ G.LieInput ∧ IsConnected (G.carrier : Set GLN) := ⟨S.three_le_L, hG, hconn⟩
+  have h : 3 ≤ S.L ∧ G.LieInput ∧ IsConnected (G.carrier : Set GLN) :=
+    ⟨S.three_le_L, hG, G.isConnected_carrier⟩
   have hδ := criticalMarginConst_pos G S.L
   rw [criticalMarginConst, dite_eq_left h] at hε'₀ hδ
   have H := (Classical.choose_spec
@@ -216,12 +219,12 @@ Core has `M₁ ≥ L²`) of a sequence with `RM ≥ 4L`, a field `U ∈ 𝔘_W(�
 is critical. -/
 theorem DomainSeq.Support.isCritical_of_isMinimal {eM₁ : ℕ} {heM₁ : eM₁ ≤ S.mT + S.k} {R₂ : ℕ}
     (W : D.Support eM₁ heM₁ R₂) (hM : 2 ≤ R₂ * S.L ^ eM₁) {U : SupportField G W.sites}
-    (hmin : IsMinimal hr D W.sites hG ε₀ V U) (hconn : IsConnected (G.carrier : Set GLN))
+    (hmin : IsMinimal hr D W.sites hG ε₀ V U) [ConnectedSpace G.carrier]
     (hRM : 4 * S.L ≤ R * S.L ^ e) (hε₀ : 0 < ε₀) (hc : ε₀ ≤ regAvgSmallConst G r S.L)
     (hlt : ε'₀ < ε₀) (hε'₀ : ε'₀ ≤ criticalMarginConst G S.L)
     (hU : U ∈ regularFields D W.sites hG ε'₀) :
     IsCritical hr D W.sites hG ε₀ V U :=
-  hmin.isCritical hconn hRM (W.supportCollar hM) hε₀ hc hlt hε'₀ hU
+  hmin.isCritical hRM (W.supportCollar hM) hε₀ hc hlt hε'₀ hU
 
 end MinimalCritical
 

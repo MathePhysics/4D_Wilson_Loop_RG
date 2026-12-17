@@ -300,6 +300,13 @@ theorem bondsMeeting_mono {j : ℕ} {hj : j ≤ S.k} {Ω Ω' : Finset (Site S.si
     S.bondsMeeting j hj Ω ⊆ S.bondsMeeting j hj Ω' := fun _ hb ↦
   mem_bondsMeeting.2 ((mem_bondsMeeting.1 hb).imp (@h _) (@h _))
 
+/-- A bond meets a union iff it meets one of the two sets. -/
+theorem bondsMeeting_union {j : ℕ} {hj : j ≤ S.k} (Ω Ω' : Finset (Site S.size)) :
+    S.bondsMeeting j hj (Ω ∪ Ω') = S.bondsMeeting j hj Ω ∪ S.bondsMeeting j hj Ω' := by
+  ext b
+  simp only [mem_union, mem_bondsMeeting]
+  tauto
+
 @[simp]
 theorem bondsMeeting_univ {j : ℕ} {hj : j ≤ S.k} : S.bondsMeeting j hj univ = univ := by
   ext; simp [bondsMeeting]
@@ -319,6 +326,12 @@ theorem mem_bondsWithin {j : ℕ} {hj : j ≤ S.k} {Λ : Finset (Site S.size)}
     b ∈ S.bondsWithin j hj Λ ↔
       (S.cells j hj).centre b.2 ∈ Λ ∧ (S.cells j hj).centre (b.2 + unit _ b.1) ∈ Λ := by
   simp [bondsWithin]
+
+/-- **All the bonds lie within the whole torus.** -/
+@[simp]
+theorem bondsWithin_univ (j : ℕ) (hj : j ≤ S.k) : S.bondsWithin j hj univ = univ := by
+  ext
+  simp [mem_bondsWithin]
 
 theorem bondsWithin_mono {j : ℕ} {hj : j ≤ S.k} {Λ Λ' : Finset (Site S.size)} (h : Λ ⊆ Λ') :
     S.bondsWithin j hj Λ ⊆ S.bondsWithin j hj Λ' := fun _ hb ↦
@@ -600,6 +613,35 @@ theorem containsLayerBlocks_of_isUnion {W : Finset (Site S.size)} {j : ℕ} (hj 
     have hij : i ≤ j := not_lt.1 fun h ↦ D.notMem_layerBonds_of_lt hΩ hi h b hb
     S.bondCells_subset hi (hW.of_dvd (Scales.grid_side_dvd _ _ hij)) hb1 hb2
 
+/-- **The blocks of a bond meeting a domain lie in the `2 a₁`-neighbourhood of `Ω₁`** (Core, the
+remark after `def:support`), for a sequence with `2L ≤ RM`: if `W` contains the fine sites within
+the distance `2 a₁` of `Ω₁`, then the blocks `B^i(c₋) ∪ B^i(c₊)` of a bond `c` of `T^{(i)}` with an
+end in `Ω_j`, `1 ≤ j`, `i ≤ j`, lie in `W`.  For `i ≤ 1` they lie within `(L^i - 1)/2 + L^i ≤ 2L`
+of that end, which is in `Ω₁`; for `i ≥ 2` they lie in `Ω_{i-1} ⊂ Ω₁`
+(`bondCells_subset_Ω_pred_of_mem_bondsMeeting`).  The bonds of the layers `Γ_i`, `i ≥ 1`, and the
+bonds of `T^{(n)}` and `T^{(n+1)}` of a step to `Ω_{n+1}` are such bonds. -/
+theorem bondCells_subset_of_mem_of_dinf_le (hRM : 2 * S.L ≤ R * S.L ^ e)
+    {W : Finset (Site S.size)}
+    (hW : ∀ x y, y ∈ D.Ω 1 → Blocks.dinf x y ≤ 2 * S.L → x ∈ W) {i j : ℕ} (hi : i ≤ S.k)
+    (hj : 1 ≤ j) (hij : i ≤ j) {b : Fin 4 × Site (S.cellNum i)}
+    (hb : b ∈ S.bondsMeeting i hi (D.Ω j)) : S.bondCells hi b ⊆ W := by
+  intro x hx
+  rcases le_or_gt i 1 with hi1 | hi1
+  · obtain ⟨y, hy, hyΩ⟩ : ∃ y : Site (S.cellNum i), (y = b.2 ∨ y = b.2 + unit _ b.1) ∧
+        (S.cells i hi).centre y ∈ D.Ω j := by
+      rcases Scales.mem_bondsMeeting.1 hb with h | h
+      · exact ⟨_, Or.inl rfl, h⟩
+      · exact ⟨_, Or.inr rfl, h⟩
+    refine hW x _ (D.Ω_anti hj hyΩ) ((S.dinf_centre_le_of_mem_bondCells hx hy).trans ?_)
+    have : S.L ^ i ≤ S.L := by
+      rcases Nat.le_one_iff_eq_zero_or_eq_one.1 hi1 with rfl | rfl
+      · simp only [pow_zero]; exact S.L_pos
+      · simp
+    omega
+  · have hx' : x ∈ D.Ω (i - 1) := D.bondCells_subset_Ω_pred_of_mem_bondsMeeting hRM hi
+      (Scales.bondsMeeting_mono (D.Ω_anti hij) hb) hx
+    exact hW x x (D.Ω_anti (by omega) hx') (by rw [Blocks.dinf_self]; exact Nat.zero_le _)
+
 /-- **A set which contains the `2 a₁`-neighbourhood of `Ω₁` contains the blocks of the bonds of
 the layers** (Core, the remark after `def:support`), for a sequence with `2L ≤ RM`.  The blocks of
 a bond of `Γ₀` are its ends; those of a bond of `Γ₁` lie within `3 a₁ / 2` of its end in `Ω₁`;
@@ -610,19 +652,11 @@ those of a bond of `Γ_i`, `i ≥ 2`, lie in `Ω_{i-1} ⊂ Ω₁`
 theorem containsLayerBlocks_of_mem_of_dinf_le (hRM : 2 * S.L ≤ R * S.L ^ e)
     {W : Finset (Site S.size)}
     (hW : ∀ x y, y ∈ D.Ω 1 → Blocks.dinf x y ≤ 2 * S.L → x ∈ W) : D.ContainsLayerBlocks W := by
-  intro i hi b hb hb1 hb2 x hx
-  obtain _ | _ | m := i
-  · exact S.bondCells_subset hi (CubeGrid.isUnion_of_side_eq_one (by simp) W) hb1 hb2 hx
-  · obtain ⟨y, hy, hyΩ⟩ : ∃ y : Site (S.cellNum 1), (y = b.2 ∨ y = b.2 + unit _ b.1) ∧
-        (S.cells 1 hi).centre y ∈ D.Ω 1 := by
-      rcases (D.mem_layerBonds.1 hb).1 with h | h
-      · exact ⟨_, Or.inl rfl, h⟩
-      · exact ⟨_, Or.inr rfl, h⟩
-    refine hW x _ hyΩ ((S.dinf_centre_le_of_mem_bondCells hx hy).trans ?_)
-    rw [pow_one]
-    omega
-  · have hx' : x ∈ D.Ω (m + 1) := D.bondCells_subset_Ω_pred hRM hi hb hx
-    exact hW x x (D.Ω_anti (by omega) hx') (by rw [Blocks.dinf_self]; exact Nat.zero_le _)
+  intro i hi b hb hb1 hb2
+  rcases Nat.eq_zero_or_pos i with rfl | hi0
+  · exact S.bondCells_subset hi (CubeGrid.isUnion_of_side_eq_one (by simp) W) hb1 hb2
+  · exact D.bondCells_subset_of_mem_of_dinf_le hRM hW hi hi0 le_rfl
+      (Scales.mem_bondsMeeting.2 (D.mem_layerBonds.1 hb).1)
 
 end DomainSeq
 

@@ -53,6 +53,12 @@ data of the analytic part and are not recorded.
 * `CoreLean.WilsonLoop.Label.largeComponents`: the connected components of the region `Z_n` of
   large fields, as unions of cubes of `π_n`.
 * `CoreLean.WilsonLoop.Label.AgreeIn`: the sets of two labels agree in a set.
+* `CoreLean.WilsonLoop.Label.relicsAt`: the relic regions of a given scale.
+* `CoreLean.WilsonLoop.Label.relicCores`, `CoreLean.WilsonLoop.Label.densityTestRegion`: the union
+  of the sets `Y^{∼-6}` of the relic regions `(Y, n)` of the order `n` of a label, with the
+  operation of `𝗋_n`, and `Ω_n` without them, the region of the test function `χ_n(Ω_n)` (Core,
+  `def:density`); `Label.mem_inner_densityTestRegion`: its cubes of `𝗌_n` are the cubes of `𝗌_n`
+  in `Ω_n` which lie in none of the sets `Y^{∼-6}`.
 
 ## Departure from [WL]
 
@@ -253,7 +259,7 @@ theorem relic_scale_le_k (ℓ : Label C m) {r : ℕ × Finset (Site C.size)} (hr
 /-- `Λ_j^{∼-1}`: the union of the cubes of `𝗋_j` all of whose neighbours lie in `Λ_j` (Core,
 `def:density`(i), with the operation of `𝗋_j`, the last sentence of `def:density`). -/
 def innerΛ (j : ℕ) (hj : j ≤ C.k) : Finset (Site C.size) :=
-  (C.r j hj).unionSites (Cubes.shrink 1 ((C.r j hj).inner (ℓ.Λ j)))
+  (C.r j hj).shrinkSites (ℓ.Λ j) 1
 
 /-- The cubes of `π_j` of the region `Z_j` of large fields (a union of cubes of `π_j`,
 `def:density`(i)). -/
@@ -297,6 +303,137 @@ noncomputable def boundaryDomains (j : Fin m) :
 @[simp]
 theorem relics_eq_empty_of_ord_zero (ℓ : Label C 0) : ℓ.relics = ∅ :=
   eq_empty_of_forall_notMem fun r hr ↦ by have := ℓ.relic_scale r hr; omega
+
+end Label
+
+/-! ### The region of the test function of a label -/
+
+namespace Label
+
+variable {C : CubeSystem} {ord : ℕ} (ℓ : Label C ord)
+
+/-- **The relic regions `(Y, j)` of a label of the scale `j`** (Core, the relic regions after
+`def:label`), as the pairs `(j, Y)`; those of the order of the label enter its test function
+(`def:density`) and its measure (`def:density`(iv)). -/
+def relicsAt (j : ℕ) : Finset (ℕ × Finset (Site C.size)) := ℓ.relics.filter fun r ↦ r.1 = j
+
+variable {ℓ} in
+@[simp]
+theorem mem_relicsAt {j : ℕ} {r : ℕ × Finset (Site C.size)} :
+    r ∈ ℓ.relicsAt j ↔ r ∈ ℓ.relics ∧ r.1 = j :=
+  mem_filter
+
+theorem relicsAt_subset (j : ℕ) : ℓ.relicsAt j ⊆ ℓ.relics := filter_subset _ _
+
+/-- A label of the order `0` has no relic regions. -/
+@[simp]
+theorem relicsAt_of_ord_zero (ℓ : Label C 0) (j : ℕ) : ℓ.relicsAt j = ∅ := by
+  simp [relicsAt]
+
+/-- **The sets `Y^{∼-6}` of the relic regions `(Y, n)` of the order of a label** (Core,
+`def:density`, `eq:density`): the union, over the relic regions `(Y, n)` of a label of the order
+`n`, of the sets `Y^{∼-6}`, the operation `∼` being that of `𝗋_n`: the unions of the cubes of `𝗋_n`
+in `Y` none of whose neighbours within the index distance `6` leaves `Y`
+(`CubeGrid.shrinkSites`). -/
+def relicCores : Finset (Site C.size) :=
+  (ℓ.relicsAt ord).biUnion fun r ↦ (C.r ord ℓ.ord_le).shrinkSites r.2 6
+
+variable {ℓ} in
+theorem mem_relicCores {x : Site C.size} :
+    x ∈ ℓ.relicCores ↔ ∃ r ∈ ℓ.relicsAt ord, x ∈ (C.r ord ℓ.ord_le).shrinkSites r.2 6 :=
+  mem_biUnion
+
+/-- The set `Y^{∼-6}` of a relic region `(Y, n)` lies in the set `ℓ.relicCores`. -/
+theorem shrinkSites_subset_relicCores {r : ℕ × Finset (Site C.size)} (hr : r ∈ ℓ.relicsAt ord) :
+    (C.r ord ℓ.ord_le).shrinkSites r.2 6 ⊆ ℓ.relicCores :=
+  fun _ hx ↦ mem_relicCores.2 ⟨r, hr, hx⟩
+
+/-- The sets `Y^{∼-6}` form a union of cubes of `𝗋_n`. -/
+theorem isUnion_relicCores : (C.r ord ℓ.ord_le).IsUnion ℓ.relicCores := fun x hx ↦ by
+  obtain ⟨r, hr, hxr⟩ := mem_relicCores.1 hx
+  exact (CubeGrid.isUnion_shrinkSites _ _ x hxr).trans (ℓ.shrinkSites_subset_relicCores hr)
+
+/-- The sets `Y^{∼-6}` lie in the relic regions, hence in the region `Z_n` of large fields. -/
+theorem relicCores_subset_Z : ℓ.relicCores ⊆ ℓ.Z ord := fun x hx ↦ by
+  obtain ⟨r, hr, hxr⟩ := mem_relicCores.1 hx
+  obtain ⟨hr, rfl⟩ := mem_relicsAt.1 hr
+  exact mem_compl.2 fun hΛ ↦ disjoint_left.1 (ℓ.relic_disjoint_Λ r hr)
+    (CubeGrid.shrinkSites_subset _ _ hxr) hΛ
+
+/-- The sets `Y^{∼-6}` lie in `Ω_n`. -/
+theorem relicCores_subset_Ω : ℓ.relicCores ⊆ ℓ.Ω ord := fun x hx ↦ by
+  obtain ⟨r, hr, hxr⟩ := mem_relicCores.1 hx
+  obtain ⟨hr, rfl⟩ := mem_relicsAt.1 hr
+  exact ℓ.relic_subset_Ω r hr (CubeGrid.shrinkSites_subset _ _ hxr)
+
+/-- A label with no relic region of its own order has no sets `Y^{∼-6}`. -/
+theorem relicCores_eq_empty (h : ℓ.relicsAt ord = ∅) : ℓ.relicCores = ∅ := by
+  rw [relicCores, h, biUnion_empty]
+
+/-- **The region of the test function `χ_n(Ω_n)` of a label** (Core, `def:density`, `eq:density`):
+`Ω_n` without the sets `Y^{∼-6}` of the relic regions `(Y, n)` of the order `n` of the label, the
+operation `∼` being that of `𝗋_n`.  Its cubes of `𝗌_n` are the cubes of `𝗌_n` in `Ω_n` which lie
+in none of the sets `Y^{∼-6}` (`Label.mem_inner_densityTestRegion`), those of the test function of
+the Core.  An operation leaves the factor `1 - χ_n(Y^{∼-6})` in the measure of a relic region,
+which stands in the place of the factors of the cubes of `Y^{∼-6}` (the remark after
+`def:density`, `def:r-operation`(iii)). -/
+def densityTestRegion : Finset (Site C.size) := ℓ.Ω ord \ ℓ.relicCores
+
+variable {ℓ} in
+theorem mem_densityTestRegion {x : Site C.size} :
+    x ∈ ℓ.densityTestRegion ↔
+      x ∈ ℓ.Ω ord ∧ ∀ r ∈ ℓ.relicsAt ord, x ∉ (C.r ord ℓ.ord_le).shrinkSites r.2 6 := by
+  simp only [densityTestRegion, mem_sdiff, mem_relicCores, not_exists, not_and]
+
+theorem densityTestRegion_subset_Ω : ℓ.densityTestRegion ⊆ ℓ.Ω ord := sdiff_subset
+
+theorem disjoint_densityTestRegion_relicCores : Disjoint ℓ.densityTestRegion ℓ.relicCores :=
+  sdiff_disjoint
+
+/-- `Ω_n` is the union of the region of the test function and of the sets `Y^{∼-6}`. -/
+theorem densityTestRegion_union_relicCores : ℓ.densityTestRegion ∪ ℓ.relicCores = ℓ.Ω ord :=
+  sdiff_union_of_subset ℓ.relicCores_subset_Ω
+
+/-- For a label with no relic region of its own order the region of the test function is
+`Ω_n`. -/
+theorem densityTestRegion_eq_Ω (h : ℓ.relicsAt ord = ∅) : ℓ.densityTestRegion = ℓ.Ω ord := by
+  rw [densityTestRegion, ℓ.relicCores_eq_empty h, sdiff_empty]
+
+/-- The region of the test function of the label of the order `0` is the torus. -/
+@[simp]
+theorem densityTestRegion_of_ord_zero (ℓ : Label C 0) : ℓ.densityTestRegion = univ := by
+  rw [ℓ.densityTestRegion_eq_Ω (relicsAt_of_ord_zero ..), ℓ.Ω_zero]
+
+/-- The region of the test function increases with `Ω_n` and decreases with the relic regions of
+the order `n`. -/
+theorem densityTestRegion_mono {ℓ' : Label C ord} (hΩ : ℓ.Ω ord ⊆ ℓ'.Ω ord)
+    (hr : ℓ'.relicsAt ord ⊆ ℓ.relicsAt ord) : ℓ.densityTestRegion ⊆ ℓ'.densityTestRegion :=
+  sdiff_subset_sdiff hΩ (biUnion_subset_biUnion_of_subset_left _ hr)
+
+/-- **The cubes of the test function `χ_n(Ω_n)` of a label** (Core, `def:density`), as a set: the
+cubes of `𝗌_n` in `Ω_n` but not in the sets `Y^{∼-6}` of the relic regions `(Y, n)`, the cubes of
+`𝗌_n` in `Y^{∼-6}` being those in `Ω^{∼-6}` for the cubes `Ω` of `𝗋_n` in `Y`
+(`CubeSystem.inner_shrinkSites`).  The sets `Y^{∼-6}` are unions of cubes of `𝗋_n`, in which the
+grid `𝗌_n` is nested. -/
+theorem inner_densityTestRegion :
+    (C.s ord ℓ.ord_le).inner ℓ.densityTestRegion =
+      (C.s ord ℓ.ord_le).inner (ℓ.Ω ord) \ (ℓ.relicsAt ord).biUnion
+        fun r ↦ C.shrinkCubes ord ℓ.ord_le 6 ((C.r ord ℓ.ord_le).inner r.2) := by
+  rw [densityTestRegion,
+    (ℓ.isUnion_relicCores.of_dvd (C.s_side_dvd_r ℓ.ord_le)).inner_sdiff, relicCores,
+    CubeGrid.inner_biUnion_of_isUnion fun _ _ ↦
+      (CubeGrid.isUnion_shrinkSites _ _).of_dvd (C.s_side_dvd_r ℓ.ord_le)]
+  simp only [CubeSystem.inner_shrinkSites]
+
+variable {ℓ} in
+/-- **The cubes of the test function `χ_n(Ω_n)` of a label** (Core, `def:density`): the cubes of
+`𝗌_n` in the region of the test function are the cubes of `𝗌_n` in `Ω_n` which lie in none of the
+sets `Y^{∼-6}` of the relic regions `(Y, n)` (`inner_densityTestRegion`). -/
+theorem mem_inner_densityTestRegion {c : (C.s ord ℓ.ord_le).Idx} :
+    c ∈ (C.s ord ℓ.ord_le).inner ℓ.densityTestRegion ↔
+      c ∈ (C.s ord ℓ.ord_le).inner (ℓ.Ω ord) ∧ ∀ r ∈ ℓ.relicsAt ord,
+        c ∉ C.shrinkCubes ord ℓ.ord_le 6 ((C.r ord ℓ.ord_le).inner r.2) := by
+  simp only [inner_densityTestRegion, mem_sdiff, mem_biUnion, not_exists, not_and]
 
 end Label
 

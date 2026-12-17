@@ -23,22 +23,23 @@ block-diagonal in the cosets `𝒪 := p' + ℤp`", with `X_𝒪`, `Y_𝒪` the r
 quasi-momenta in `𝒪 ∪ (-𝒪)`.  The fields on the torus are the functions `X → V` on a set `X` on
 which `G` acts (the sites, or the bonds), with `G` acting by translation
 (`Representation.translation`); for `X = G` the isotypic component of `ψ` consists of the plane
-waves `x ↦ ψ(x) v` (`Representation.mem_isotypic_translation_iff`), so that the components are
-the Fourier modes.
+waves `x ↦ ψ(x) v`, so that the components are the Fourier modes; for a set `X` with a
+fundamental domain they are the Bloch waves (`ForMathlib/RepresentationTheory/BlochFibre.lean`).
 
 ## Main definitions
 
 * `Representation.translation k V G X`: `G` acting on `X → V` by `(g · f)(x) = f(g +ᵥ x)`.
+* `Representation.IsKerIntertwining ρ σ ψ₀ f`: `f` commutes with the translations `ker ψ₀`.
 * `Representation.blochProj ρ ψ₀ O`: the projection onto the coset `O ∈ Ĝ ⧸ ℤψ₀`.
 * `Representation.realBlochProj ρ ψ₀ j`: the projection onto the real fields with characters in
   `O ∪ (-O)`, for `j = {O, -O}`.
 
 ## Main statements
 
-* `Representation.mem_isotypic_translation_iff`.
 * `Representation.completeOrthogonalIdempotents_blochProj`,
   `Representation.range_blochProj_eq_iSup`, `Representation.blochProj_eq_isotypicProj`,
-  `Representation.range_blochProj`, `Representation.blochProj_intertwining`,
+  `Representation.range_blochProj`, `Representation.blochProj_apply_of_mem_isotypic`,
+  `Representation.isotypicProj_comp_blochProj_of_ne`, `Representation.blochProj_intertwining`,
   `Representation.commute_blochProj`, `Representation.det_eq_prod_det_bloch`.
 * `Representation.completeOrthogonalIdempotents_realBlochProj`,
   `Representation.realBlochProj_eq_zero`, `Representation.range_realBlochProj`,
@@ -55,8 +56,9 @@ the Fourier modes.
   (`Representation.realBlochProj_eq_zero`), so that only the pairs `{O, -O}` enter the
   determinant.
 * The maps which commute with the translations `T_p` only (not with all of `G`) are stated with
-  `Representation.IsIntertwiningMap` for the restrictions `ρ ∘ (T_p ↪ G)`;
-  `Representation.isIntertwiningMap_comp_subtype_iff` unfolds this.
+  `Representation.IsKerIntertwining`, the abbreviation of `Representation.IsIntertwiningMap` for
+  the restrictions `ρ ∘ (T_p ↪ G)`; `Representation.isIntertwiningMap_comp_subtype_iff` and
+  `Representation.isKerIntertwining_iff_commute` unfold this.
 * The convention of `Representation.translation` is discussed in its docstring.
 -/
 
@@ -75,12 +77,13 @@ translations, this is the action of the translations on the fields.
 
 This is the convention of the Bloch waves of Supplement `S-sec:symbols`: `X(x + y) = e^{ip·y} X(x)`
 says that `X` lies in the isotypic component of the character `y ↦ e^{ip·y}`
-(`Representation.mem_isotypic_translation_iff`).  It is a representation, and not an
-anti-representation, because `G` is abelian.  It is the inverse of the convention of Mathlib's
-`Representation.ofMulAction` (`(g · f)(x) = f(g⁻¹ • x)`) and of the translations
-`permField E (translateBond a) 1` of `Core/Polarisation.lean`, which take `B` to `B(· - a)`:
-through those, the translation by `a` acts as the translation by `-a` here, the isotypic component
-of `ψ` becomes that of `-ψ`, and `blochProj ψ₀ O` becomes `blochProj ψ₀ (-O)`. -/
+(`Representation.mem_isotypic_translation_iff_exists_blochWave`, in `BlochFibre.lean`).  It is a
+representation, and not an anti-representation, because `G` is abelian.  It is the inverse of the
+convention of Mathlib's `Representation.ofMulAction` (`(g · f)(x) = f(g⁻¹ • x)`) and of the
+translations `permField E (translateBond a) 1` of `Core/Polarisation.lean`, which take `B` to
+`B(· - a)`: through those, the translation by `a` acts as the translation by `-a` here, the
+isotypic component of `ψ` becomes that of `-ψ`, and `blochProj ψ₀ O` becomes
+`blochProj ψ₀ (-O)`. -/
 def translation : Representation k (Multiplicative G) (X → V) where
   toFun g := LinearMap.funLeft k V (Multiplicative.toAdd g +ᵥ ·)
   map_one' := by ext; simp
@@ -93,17 +96,32 @@ theorem translation_apply (g : Multiplicative G) (f : X → V) (x : X) :
     translation k V G X g f x = f (Multiplicative.toAdd g +ᵥ x) :=
   rfl
 
-/-- **The Fourier modes are the plane waves.**  The isotypic component of a character `ψ` of `G`
-for the translations of the functions `G → V` consists of the plane waves `x ↦ ψ(x) v`. -/
-theorem mem_isotypic_translation_iff {V : Type*} [AddCommGroup V] [Module ℂ V]
-    {ψ : AddChar G ℂ} {f : G → V} :
-    f ∈ (translation ℂ V G G).isotypic ψ ↔ ∀ x, f x = ψ x • f 0 := by
-  refine ⟨fun hf x ↦ ?_, fun hf g ↦ funext fun x ↦ ?_⟩
-  · simpa using congr_fun (hf x) 0
-  · simp only [translation_apply, toAdd_ofAdd, vadd_eq_add, Pi.smul_apply]
-    rw [hf, hf x, smul_smul, AddChar.map_add_eq_mul]
-
 end Translation
+
+section KerIntertwining
+
+variable {k G V W : Type*} [CommSemiring k] [AddCommGroup G] [AddCommMonoid V] [Module k V]
+  [AddCommMonoid W] [Module k W]
+
+/-- `f` **commutes with the translations `T_p = ker ψ₀` which fix the character `ψ₀`**: it
+intertwines the restrictions of `ρ` and `σ` to `ker ψ₀` (Supplement `S-sec:symbols`, "Cosets":
+"every operator above is a translation-covariant function of the background and so commutes with
+`T_p`").  Intertwining maps compose (`Representation.IsIntertwiningMap.comp`), and the identity is
+one (`Representation.isIntertwiningMap_id`). -/
+abbrev IsKerIntertwining (ρ : Representation k (Multiplicative G) V)
+    (σ : Representation k (Multiplicative G) W) (ψ₀ : AddChar G ℂ) (f : V →ₗ[k] W) : Prop :=
+  IsIntertwiningMap (ρ.comp ψ₀.ker.subtype.toMultiplicative)
+    (σ.comp ψ₀.ker.subtype.toMultiplicative) f
+
+/-- An endomorphism commutes with the translations `T_p` exactly when it commutes with each
+`ρ y`, `y ∈ ker ψ₀`. -/
+theorem isKerIntertwining_iff_commute {ρ : Representation k (Multiplicative G) V}
+    {ψ₀ : AddChar G ℂ} {f : Module.End k V} :
+    ρ.IsKerIntertwining ρ ψ₀ f ↔ ∀ y ∈ ψ₀.ker, Commute f (ρ (Multiplicative.ofAdd y)) := by
+  rw [IsKerIntertwining, isIntertwiningMap_iff_commute]
+  exact ⟨fun h y hy ↦ h (Multiplicative.ofAdd ⟨y, hy⟩), fun h y ↦ h _ (Multiplicative.toAdd y).2⟩
+
+end KerIntertwining
 
 variable {G V W : Type*} [AddCommGroup G] [Fintype G] [AddCommGroup V] [AddCommGroup W]
 
@@ -151,8 +169,7 @@ variable {ρ} in
 /-- **A map which intertwines the translations `T_p` intertwines the Bloch projections**: it maps
 the Bloch block of each coset into the Bloch block of the same coset. -/
 theorem blochProj_intertwining {σ : Representation ℂ (Multiplicative G) W} {f : V →ₗ[ℂ] W}
-    (hf : IsIntertwiningMap (ρ.comp ψ₀.ker.subtype.toMultiplicative)
-      (σ.comp ψ₀.ker.subtype.toMultiplicative) f)
+    (hf : ρ.IsKerIntertwining σ ψ₀ f)
     (O : AddChar G ℂ ⧸ AddSubgroup.zmultiples ψ₀) :
     f ∘ₗ ρ.blochProj ψ₀ O = σ.blochProj ψ₀ O ∘ₗ f := by
   classical
@@ -160,12 +177,35 @@ theorem blochProj_intertwining {σ : Representation ℂ (Multiplicative G) W} {f
   rw [blochProj_eq_isotypicProj, blochProj_eq_isotypicProj]
   exact hf.comp_asAlgebraHom _
 
+variable {ρ ψ₀} in
+/-- **The Bloch projection of the coset of `ψ` fixes the isotypic component of `ψ`.** -/
+theorem blochProj_apply_of_mem_isotypic {ψ : AddChar G ℂ} {v : V} (hv : v ∈ ρ.isotypic ψ) :
+    ρ.blochProj ψ₀ ψ v = v := by
+  classical
+  rw [blochProj, LinearMap.sum_apply, Finset.sum_eq_single_of_mem ψ (by simp)]
+  · exact isotypicProj_apply_of_mem hv
+  · exact fun ψ' _ hψ' ↦ isotypicProj_apply_of_mem_of_ne (Ne.symm hψ') hv
+
+variable {ψ₀} in
+/-- **The isotypic projection of a character off a coset kills the Bloch block of the coset.** -/
+theorem isotypicProj_comp_blochProj_of_ne {ψ : AddChar G ℂ}
+    {O : AddChar G ℂ ⧸ AddSubgroup.zmultiples ψ₀}
+    (hψ : (ψ : AddChar G ℂ ⧸ AddSubgroup.zmultiples ψ₀) ≠ O) :
+    ρ.isotypicProj ψ ∘ₗ ρ.blochProj ψ₀ O = 0 := by
+  classical
+  refine LinearMap.ext fun v ↦ ?_
+  rw [LinearMap.comp_apply, blochProj, LinearMap.sum_apply, map_sum, LinearMap.zero_apply]
+  refine Finset.sum_eq_zero fun ψ' hψ' ↦ isotypicProj_apply_of_mem_of_ne ?_
+    (isotypicProj_mem_isotypic _ ψ' _)
+  rintro rfl
+  exact hψ (Finset.mem_filter.1 hψ').2
+
 /-- **An operator which commutes with the translations `T_p` is block-diagonal in the Bloch
 cosets.** -/
 theorem commute_blochProj {f : Module.End ℂ V}
     (hf : ∀ y ∈ ψ₀.ker, Commute f (ρ (Multiplicative.ofAdd y)))
     (O : AddChar G ℂ ⧸ AddSubgroup.zmultiples ψ₀) : Commute f (ρ.blochProj ψ₀ O) :=
-  blochProj_intertwining ψ₀ (isIntertwiningMap_iff_commute.2 fun y ↦ hf _ y.2) O
+  blochProj_intertwining ψ₀ (isKerIntertwining_iff_commute.2 hf) O
 
 /-- **The determinant of an operator which commutes with the translations `T_p` is the product of
 the determinants of its Bloch blocks.** -/
@@ -215,9 +255,7 @@ variable {ρ} in
 /-- **A real map which intertwines the translations `T_p` intertwines the real Bloch
 projections**: it maps each real Bloch block `X_𝒪` into the block `Y_𝒪` of the same pair. -/
 theorem realBlochProj_intertwining [Module ℝ W] {σ : Representation ℝ (Multiplicative G) W}
-    {f : V →ₗ[ℝ] W}
-    (hf : IsIntertwiningMap (ρ.comp ψ₀.ker.subtype.toMultiplicative)
-      (σ.comp ψ₀.ker.subtype.toMultiplicative) f)
+    {f : V →ₗ[ℝ] W} (hf : ρ.IsKerIntertwining σ ψ₀ f)
     (j : Finset (AddChar G ℂ ⧸ AddSubgroup.zmultiples ψ₀)) :
     f ∘ₗ ρ.realBlochProj ψ₀ j = σ.realBlochProj ψ₀ j ∘ₗ f := by
   classical
@@ -230,7 +268,7 @@ theorem commute_realBlochProj {f : Module.End ℝ V}
     (hf : ∀ y ∈ ψ₀.ker, Commute f (ρ (Multiplicative.ofAdd y)))
     (j : Finset (AddChar G ℂ ⧸ AddSubgroup.zmultiples ψ₀)) :
     Commute f (ρ.realBlochProj ψ₀ j) :=
-  realBlochProj_intertwining ψ₀ (isIntertwiningMap_iff_commute.2 fun y ↦ hf _ y.2) j
+  realBlochProj_intertwining ψ₀ (isKerIntertwining_iff_commute.2 hf) j
 
 /-- The block of a set of cosets which is no pair `{O, -O}` does not contribute to the
 determinant. -/

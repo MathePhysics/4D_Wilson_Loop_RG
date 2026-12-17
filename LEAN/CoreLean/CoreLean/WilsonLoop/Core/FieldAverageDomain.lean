@@ -150,6 +150,21 @@ theorem Scales.centre_natCast_val_mem_of_blockIdx {W : Finset (Site S.size)} {j 
   rw [S.cubeOf_centre_natCast_val hik w]
   exact (funext hw).trans (CubeGrid.cubeOf_centre (g := S.cells (i + 1) hik) y).symm
 
+/-- **The sites of `T^{(i)}` of the two blocks of a bond of `T^{(i+1)}` have their centres in the
+blocks of the bond**: a site of the two blocks `B(c₋) ∪ B(c₊)` of a bond `c` of `T^{(i+1)}`, read on
+the lattice `L (ℓ_𝕋/a_{i+1})`, is a site of `T^{(i)}` whose centre lies in the blocks
+`B^{i+1}(c₋) ∪ B^{i+1}(c₊)` of order `i + 1` (`Scales.bondCells`): the cells of the scales are
+nested (`Scales.cubeOf_centre_natCast_val`). -/
+theorem Scales.centre_natCast_val_mem_bondCells {i : ℕ} (hi : i + 1 ≤ S.k) {μ : Fin 4}
+    {y : Site (S.cellNum (i + 1))} {w : Site (S.L * S.cellNum (i + 1))}
+    (hw : blockPair S.L μ y w) :
+    (S.cells i (by omega)).centre (fun σ ↦ ((w σ).val : ZMod (S.cellNum i))) ∈
+      S.bondCells hi (μ, y) := by
+  rw [Scales.mem_bondCells, S.cubeOf_centre_natCast_val hi w]
+  rcases blockIdx_of_blockPair S.odd_L hw with h | h
+  · exact Or.inl (funext h)
+  · exact Or.inr (funext h)
+
 /-- If `W` is a union of cells of `T^{(j)}` and both ends of a bond of `T^{(i+1)}`, `i + 1 ≤ j`,
 are centres in `W`, then the sites of `T^{(i)}` of the two blocks of the bond are centres in
 `W`. -/
@@ -167,6 +182,19 @@ theorem Scales.centre_natCast_val_mem {W : Finset (Site S.size)} {j : ℕ} (hj :
 `T^{(j)}` (Core, `def:average`). -/
 def fieldAverage (j : ℕ) (hj : j ≤ S.k) (V : GField G S.size) : GField G (S.cellNum j) :=
   averagePow G hr S.L j (V.cast (S.fineSize_cellNum (by omega)))
+
+/-- The average `M^j` of order `j` is a Borel function of the field (`measurable_averagePow`). -/
+@[fun_prop]
+theorem measurable_fieldAverage (j : ℕ) (hj : j ≤ S.k) :
+    Measurable (fieldAverage (G := G) S hr j hj) :=
+  (measurable_averagePow G hr S.L j).comp (GField.continuous_cast _).measurable
+
+/-- **The averages of the trivial gauge field are trivial** (Core, `def:average`;
+`averagePow_one`). -/
+@[simp]
+theorem fieldAverage_one (j : ℕ) (hj : j ≤ S.k) :
+    fieldAverage S hr j hj (1 : GField G S.size) = 1 := by
+  rw [fieldAverage, GField.cast_one, averagePow_one]
 
 /-- **`M^{i+1} = M ∘ M^i`** for the averages of the fine lattice. -/
 theorem fieldAverage_succ {i : ℕ} (hi : i + 1 ≤ S.k) (V : GField G S.size) :

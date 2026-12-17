@@ -53,7 +53,12 @@ the set `bStarLUnit` of bonds, and upstream's coordinates are orthonormal coordi
   `mem_bO_of_mem_bStarL_of_bset`, `mem_bO_of_mem_bStarL_of_subset`: this holds where
   `σ.bset ⊆ 𝖻(𝒪)` (in a step) and where `Λ ⊆ 𝒪` (the Core's `Λ`).
 * `CoreLean.RetainedUnit.isOrthonormalCoords_unitCoords`, `lieForm_unitCoords_symm`: the
-  coordinates are orthonormal, and the field of the coordinates `x` is upstream's `Bfld x`.
+  coordinates are orthonormal, and the field of the coordinates `x` is upstream's `Bfld x`;
+  `toMatrix'_unitCoords_conj_apply`: the entries of the matrix of an operator in the coordinates
+  are the entries of its kernels in upstream's orthonormal basis of `𝔤`;
+  `norm_blockKernel_le_of_abs_toMatrix'_unitCoords_le`: a bound on these entries bounds the
+  kernel; `toMatrix'_unitCovariance_eq_inv`: the matrix of `C^{(n)}` is the inverse of that of
+  `Γ`; `dinf_bStarLEquiv_symm`: the transport of the bonds preserves the distance.
 * `CoreLean.RetainedUnit.GamC_eq_unitForm`, `GamR_eq_toMatrix'`, `GamR_eq_toMatrix'_unitGamma`,
   `posDef_GamR_iff`, `toMatrix'_unitCovariance_eq_inv_GamR`,
   `covU_eq_map_toMatrix'_unitCovariance`, `map_unitGaussian_eq_gaussU`: the matrices and the
@@ -215,6 +220,14 @@ theorem coe_bStarLEquiv_apply (b : {b // b ∈ bStarL S n σ Λ}) :
       (b.1.1, b.1.2.cast (S.nn_eq_L_mul hn)) :=
   rfl
 
+variable {S n hn σ Λ} in
+/-- The inverse transport of the bonds, `Site.bondCastEquiv` backwards. -/
+@[simp]
+theorem coe_bStarLEquiv_symm_apply (b : {b // b ∈ bStarLUnit S n hn σ Λ}) :
+    ((bStarLEquiv S n hn σ Λ).symm b : Fin 4 × Site (nn (hS S) S.mT S.k n)) =
+      (b.1.1, b.1.2.cast (S.nn_eq_L_mul hn).symm) :=
+  rfl
+
 variable [NeZero N]
 
 /-- **Upstream's coordinates of the functions on `𝖻^*(Λ)` with values in `𝔤`**: the function
@@ -256,6 +269,53 @@ theorem unitCoords_symm_single (i : Idx hG S n σ Λ) :
   · have hne : bStarLEquiv S n hn σ Λ j.1 ≠ bStarLEquiv S n hn σ Λ i.1 :=
       (bStarLEquiv S n hn σ Λ).injective.ne hj
     rw [Pi.single_eq_of_ne hne, inner_zero_right, Pi.single_eq_of_ne fun h ↦ hj (by rw [h])]
+
+/-- **The matrix of an operator in upstream's coordinates is the matrix of its kernels**: the entry
+`(i, j)` is `⟨e_{a_i}, 𝒦(b_i, b_j) e_{a_j}⟩`, `e` upstream's orthonormal basis of `𝔤`. -/
+theorem toMatrix'_unitCoords_conj_apply (K : Module.End ℝ (bStarLUnit S n hn σ Λ → LieSpace hG))
+    (i j : Idx hG S n σ Λ) :
+    LinearMap.toMatrix' ((unitCoords hG S n hn σ Λ).toLinearMap ∘ₗ K ∘ₗ
+        (unitCoords hG S n hn σ Λ).symm.toLinearMap) i j =
+      inner ℝ (LieSpace.hsOrthonormalBasis hG i.2)
+        (blockKernel K (bStarLEquiv S n hn σ Λ i.1) (bStarLEquiv S n hn σ Λ j.1)
+          (LieSpace.hsOrthonormalBasis hG j.2)) := by
+  rw [LinearMap.toMatrix'_apply, LinearMap.comp_apply, LinearMap.comp_apply,
+    LinearEquiv.coe_coe, LinearEquiv.coe_coe, unitCoords_symm_single, unitCoords_apply,
+    OrthonormalBasis.repr_apply_apply, blockKernel_apply]
+
+/-- **A bound on the matrix entries in upstream's coordinates bounds the kernel**: if the entries
+`(i, j)` of the matrix of `K` in upstream's coordinates with `b_i = c`, `b_j = c'` are at most `κ`
+in absolute value, then `‖𝒦(c, c')‖ ≤ (dim 𝔤) κ` (`toMatrix'_unitCoords_conj_apply`,
+`norm_blockKernel_le_of_inner_le`). -/
+theorem norm_blockKernel_le_of_abs_toMatrix'_unitCoords_le
+    (K : Module.End ℝ (bStarLUnit S n hn σ Λ → LieSpace hG)) (c c' : bStarLUnit S n hn σ Λ)
+    {κ : ℝ} (h : ∀ a a', |LinearMap.toMatrix' ((unitCoords hG S n hn σ Λ).toLinearMap ∘ₗ K ∘ₗ
+      (unitCoords hG S n hn σ Λ).symm.toLinearMap) ((bStarLEquiv S n hn σ Λ).symm c, a)
+        ((bStarLEquiv S n hn σ Λ).symm c', a')| ≤ κ) :
+    ‖(blockKernel K c c').toContinuousLinearMap‖ ≤ Module.finrank ℝ (LieSpace hG) * κ := by
+  refine norm_blockKernel_le_of_inner_le (LieSpace.hsOrthonormalBasis hG) K c c' fun a a' ↦ ?_
+  have := h a a'
+  rwa [toMatrix'_unitCoords_conj_apply, Equiv.apply_symm_apply, Equiv.apply_symm_apply] at this
+
+/-- **The matrix of the covariance in upstream's coordinates is the inverse of that of `Γ`**: for
+all data `d`, `C^{(n)} = Γ_T⁻¹` on `T = 𝖻^*(Λ)` in orthonormal coordinates
+(`IsOrthonormalCoords.toMatrix'_formCovariance`). -/
+theorem toMatrix'_unitCovariance_eq_inv (d : UnitFormData N S.L (nn (hS S) S.mT S.k (n + 1))) :
+    LinearMap.toMatrix' ((unitCoords hG S n hn σ Λ).toLinearMap ∘ₗ
+        unitCovariance hG d (bStarLUnit S n hn σ Λ) ∘ₗ
+          (unitCoords hG S n hn σ Λ).symm.toLinearMap) =
+      (LinearMap.toMatrix' ((unitCoords hG S n hn σ Λ).toLinearMap ∘ₗ
+        unitGamma hG d (bStarLUnit S n hn σ Λ) ∘ₗ
+          (unitCoords hG S n hn σ Λ).symm.toLinearMap))⁻¹ := by
+  rw [unitCovariance, isOrthonormalCoords_unitCoords.toMatrix'_formCovariance,
+    isOrthonormalCoords_unitCoords.toMatrix'_comp_symm, unitGamma]
+
+omit [NeZero N] in
+/-- The transport of upstream's bonds to `bStarLUnit` preserves the distance of their points. -/
+theorem dinf_bStarLEquiv_symm (c c' : bStarLUnit S n hn σ Λ) :
+    Blocks.dinf ((bStarLEquiv S n hn σ Λ).symm c).1.2 ((bStarLEquiv S n hn σ Λ).symm c').1.2 =
+      Blocks.dinf c.1.2 c'.1.2 :=
+  Blocks.dinf_cast _ _ _
 
 /-- **The field of a coordinate is upstream's `fld`**: the function of the coordinate vector
 `δ_i`, as a form, is upstream's `δ_{b_i}(e_{a_i})`, transported to the unit lattice. -/

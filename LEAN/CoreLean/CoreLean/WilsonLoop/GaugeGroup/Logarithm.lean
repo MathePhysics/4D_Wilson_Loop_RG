@@ -32,6 +32,7 @@ conjugation, with `Y ∈ 𝔤` small) and the Core uses it to define the average
   functional calculus, so that `log W = i arg W`.
 * `CoreLean.norm_logM_le_neg_log`, `CoreLean.norm_logM_le_div`: `‖log W‖ ≤ -log(1 - ‖W - 1‖)
   ≤ ‖W - 1‖/(1 - ‖W - 1‖)` (`lem:logarithm`(i)).
+* `CoreLean.measurable_LogM`: the logarithm series is a Borel function on all the matrices.
 * `CoreLean.GaugeGroup.IsLogRadius.norm_smul_logM_le`: `‖(1/i) log W‖ ≤ (π/2) ‖W - 1‖` for `W ∈ G`
   with `‖W - 1‖ ≤ r_G` (`lem:logarithm`(ii), (iii));
   `CoreLean.GaugeGroup.IsLogRadius.smul_logM_mem_lie_of_norm_le`: `(1/i) log W ∈ 𝔤` for `W ∈ G`
@@ -70,6 +71,16 @@ theorem norm_logM_le_div {W : Mat} (hW : ‖W - 1‖ < 1) :
 theorem norm_smul_logM (W : Mat) : ‖(1 / Complex.I : ℂ) • LogM W‖ = ‖LogM W‖ := by
   rw [norm_smul, one_div, norm_inv, Complex.norm_I, inv_one, one_mul]
 
+/-- **The logarithm series is a Borel function** on all the matrices (Core `def:logarithm`): it is
+the sum of the series
+`Σ_{m ≥ 1} (-1)^{m+1} m⁻¹ (W - 1)^m` of continuous functions, with its junk value `0` where the
+series does not converge (`Measurable.tsum`). -/
+@[fun_prop]
+theorem measurable_LogM : Measurable (LogM (N := N)) := by
+  unfold LogM BakerCampbellHausdorff.log1p FormalMultilinearSeries.sum
+  exact Measurable.tsum fun m ↦ ((BakerCampbellHausdorff.logSeries ℂ Mat m).cont.comp
+    (continuous_pi fun _ ↦ continuous_id.sub continuous_const)).measurable
+
 namespace GaugeGroup
 
 /-- The set of the matrices of a compact group is closed. -/
@@ -82,7 +93,9 @@ theorem isClosed_mats (G : GaugeGroup N) [CompactSpace G.carrier] : IsClosed G.m
 
 /-- **A gauge group is compact if and only if its set of matrices is closed.**  The matrices are
 unitary, so they lie in the compact group `U(N)`, and `Units.val` is an open embedding.  The
-direction `⇐` is upstream's `CoreLean.RetainedUnit.compactSpace_carrier`. -/
+direction `⇐` is also upstream's `CoreLean.RetainedUnit.compactSpace_carrier`
+(`CoreLean/RetainedGaugeFixing.lean`, by boundedness); it is not used here because its module
+would add about a thousand upstream modules to the imports of this basic file. -/
 theorem compactSpace_iff_isClosed (G : GaugeGroup N) :
     CompactSpace G.carrier ↔ IsClosed G.mats := by
   refine ⟨fun _ ↦ G.isClosed_mats, fun hGc ↦ ?_⟩

@@ -4,6 +4,7 @@ import Mathlib.Analysis.InnerProductSpace.Projection.Basic
 import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 import CoreLean.OpNorm
 import CoreLean.WilsonLoop.GaugeGroup.LieSubspace
+import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Exponential
 import CoreLean.WilsonLoop.GaugeGroup.Logarithm
 import CoreLean.WilsonLoop.Lattice
 
@@ -40,7 +41,9 @@ space (`measureSpaceOfInnerProductSpace`) on `𝔤` is that Lebesgue measure.
   when `T` maps `𝔤` to itself (`LieSpace.compress_eq_restrict`); `LieSpace.valL`, `LieSpace.projL`:
   `val` and `proj` as continuous linear maps.
 * `CoreLean.GaugeGroup.LieSpace.adIsometry hG hw`: `Ad_w` on `𝔤`, `w ∈ G`, a linear isometry
-  (`lem:norms`(iii)), and `LieSpace.adHom hG`: the adjoint representation of `G` on `𝔤`.
+  (`lem:norms`(iii)), and `LieSpace.adHom hG`: the adjoint representation of `G` on `𝔤`;
+  `CoreLean.TraceSpace.adIsometry hw`: `Ad_w` on `M_N(ℂ)` for a unitary `w`, a linear isometry
+  (`lem:norms`(ii)).
 
 ## Main statements
 
@@ -49,10 +52,14 @@ space (`measureSpaceOfInnerProductSpace`) on `𝔤` is that Lebesgue measure.
   `‖A‖_op ≤ √N |A|`.
 * `CoreLean.GaugeGroup.LieSpace.logChart_expChart`, `LieSpace.injOn_expChart`: the exponential
   chart is injective on the ball `‖X‖ < π` (Core, `lem:logarithm`(i), `lem:haar-density`).
+* `CoreLean.GaugeGroup.LieSpace.norm_expChart_sub_one_le`: `‖e^{iX} - 1‖ ≤ ‖X‖` in the operator
+  norm (Core, the proof of `prop:boundary-change`(iii)).
 * `CoreLean.GaugeGroup.LieSpace.compress_comp_of_mapsTo`, `compress_sub`, ...: `compress` is
   linear, and multiplicative on the maps which preserve `𝔤`;
   `LieSpace.hasFDerivAt_proj_comp`: a derivative of a map of `M_N(ℂ)`, read on `𝔤`, is its
   compression.
+* `CoreLean.GaugeGroup.LieSpace.proj_Ad`: the projection onto `𝔤` commutes with `Ad_w`, `w ∈ G`;
+  `LieSpace.expChart_adIsometry`, `LieSpace.expChart_adHom`: `e^{i Ad_w X} = w e^{iX} w⁻¹`.
 
 ## Implementation notes
 
@@ -189,6 +196,40 @@ theorem inner_def (X Y : TraceSpace N) :
 /-- **The norm of `TraceSpace N` is the Hilbert–Schmidt norm** `|X| = (tr X^* X)^{1/2}`. -/
 theorem norm_def (X : TraceSpace N) : ‖X‖ = hs (equiv N X) := rfl
 
+/-- **`Ad_w` on `M_N(ℂ)`, a linear isometry of the scalar product of `def:group`(ii)** for an
+invertible unitary `w` (Core, `lem:norms`(ii): the Hilbert–Schmidt norm is invariant under
+unitary conjugation, `hs_unitary_mul`). -/
+def adIsometry {w : (Matrix (Fin N) (Fin N) ℂ)ˣ} (hw : (w : Mat) ∈ unitaryGroup (Fin N) ℂ) :
+    TraceSpace N ≃ₗᵢ[ℝ] TraceSpace N where
+  toFun X := (equiv N).symm (Ad w (equiv N X))
+  invFun X := (equiv N).symm (Ad w⁻¹ (equiv N X))
+  map_add' X Y := Ad_add w X Y
+  map_smul' c X := by
+    change Ad w (c • equiv N X) = c • Ad w (equiv N X)
+    simp only [Ad, Matrix.mul_smul, Matrix.smul_mul]
+  left_inv X := Ad_inv_Ad w X
+  right_inv X := by
+    change Ad w (Ad w⁻¹ (equiv N X)) = equiv N X
+    rw [← Ad_mul, mul_inv_cancel, Ad_one]
+  norm_map' X := by
+    have hinv : ((w⁻¹ : (Matrix (Fin N) (Fin N) ℂ)ˣ) : Mat) ∈ unitaryGroup (Fin N) ℂ := by
+      rw [Units.inv_eq_of_mul_eq_one_right (Unitary.mul_star_self_of_mem hw)]
+      exact Unitary.star_mem hw
+    exact hs_unitary_mul _ _ _ hw hinv
+
+@[simp]
+theorem adIsometry_apply {w : (Matrix (Fin N) (Fin N) ℂ)ˣ}
+    (hw : (w : Mat) ∈ unitaryGroup (Fin N) ℂ) (X : TraceSpace N) :
+    adIsometry hw X = (equiv N).symm (Ad w (equiv N X)) :=
+  rfl
+
+/-- The inverse of `Ad_w` is `Ad_{w⁻¹}`. -/
+theorem adIsometry_symm {w : (Matrix (Fin N) (Fin N) ℂ)ˣ}
+    (hw : (w : Mat) ∈ unitaryGroup (Fin N) ℂ)
+    (hw' : ((w⁻¹ : (Matrix (Fin N) (Fin N) ℂ)ˣ) : Mat) ∈ unitaryGroup (Fin N) ℂ) :
+    (adIsometry hw).symm = adIsometry hw' :=
+  rfl
+
 end TraceSpace
 
 namespace GaugeGroup
@@ -225,6 +266,9 @@ def mk (A : Mat) (hA : A ∈ G.lie) : LieSpace hG := ⟨(TraceSpace.equiv N).sym
 theorem val_mk (A : Mat) (hA : A ∈ G.lie) : val (mk (hG := hG) A hA) = A := rfl
 
 theorem val_mem (X : LieSpace hG) : val X ∈ G.lie := X.2
+
+/-- The elements of `𝔤` are Hermitian matrices. -/
+theorem isHermitian_val (X : LieSpace hG) : (val X).IsHermitian := (val_mem X).1
 
 @[simp]
 theorem mk_val (X : LieSpace hG) : mk (val X) (val_mem X) = X := rfl
@@ -270,6 +314,13 @@ theorem norm_val_le (X : LieSpace hG) : ‖val X‖ ≤ Real.sqrt N * ‖X‖ :=
 /-- The inclusion `𝔤 → M_N(ℂ)` is continuous. -/
 theorem continuous_val : Continuous (val (hG := hG)) := LinearMap.continuous_of_finiteDimensional _
 
+open scoped Matrix.Norms.L2Operator in
+/-- The operator norm `‖A(b)‖` of the value at `b` of a function `A` into `𝔤` is continuous in
+`A`. -/
+theorem continuous_norm_val_apply {β : Type*} (b : β) :
+    Continuous fun A : β → LieSpace hG ↦ ‖val (A b)‖ :=
+  (continuous_val.comp (continuous_apply b)).norm
+
 /-! ### The exponential chart -/
 
 theorem expU_mem (X : LieSpace hG) : expU (Complex.I • val X) ∈ G.carrier :=
@@ -285,6 +336,11 @@ theorem coe_expChart (X : LieSpace hG) :
 
 @[simp]
 theorem expChart_zero : expChart (0 : LieSpace hG) = 1 := Subtype.ext (by simp [expChart])
+
+/-- `e^{-iX} = (e^{iX})⁻¹`. -/
+@[simp]
+theorem expChart_neg (X : LieSpace hG) : expChart (-X) = (expChart X)⁻¹ :=
+  Subtype.ext (by simp [expChart, expU_inv])
 
 /-- The exponential chart is continuous. -/
 theorem continuous_expChart : Continuous (expChart (hG := hG)) :=
@@ -322,6 +378,18 @@ theorem injOn_expChart : Set.InjOn (expChart (hG := hG)) {X | ‖val X‖ < Real
   fun X hX Y hY h ↦ by
     rw [← logChart_expChart hX, ← logChart_expChart (X := Y) hY, h]
 
+open scoped Matrix.Norms.L2Operator in
+/-- **`‖e^{iX} - 1‖ ≤ ‖X‖`** in the operator norm, for `X ∈ 𝔤` (Core, the proof of
+`prop:boundary-change`(iii)): `iX` is skew-adjoint
+(`NormedSpace.norm_exp_sub_one_le_of_mem_skewAdjoint`). -/
+theorem norm_expChart_sub_one_le (X : LieSpace hG) :
+    ‖(((expChart X : G.carrier) : (Matrix (Fin N) (Fin N) ℂ)ˣ) : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤
+      ‖val X‖ := by
+  rw [coe_expChart, expU_val]
+  refine (NormedSpace.norm_exp_sub_one_le_of_mem_skewAdjoint
+    (Complex.I_smul_mem_skewAdjoint_iff_isSelfAdjoint.2 (isHermitian_val X))).trans_eq ?_
+  rw [norm_smul, Complex.norm_I, one_mul]
+
 /-! ### The exponential chart of the gauge fields on a finite set -/
 
 section ChartAt
@@ -348,6 +416,12 @@ theorem expChartAt_zero (z : β → G.carrier) : expChartAt z (0 : β → LieSpa
 theorem continuous_expChartAt (z : β → G.carrier) :
     Continuous (expChartAt (hG := hG) z) :=
   continuous_pi fun b ↦ (continuous_expChart.comp (continuous_apply b)).mul continuous_const
+
+/-- The exponential chart is jointly continuous in the centre and the point. -/
+theorem continuous_expChartAt₂ :
+    Continuous fun p : (β → G.carrier) × (β → LieSpace hG) ↦ expChartAt p.1 p.2 :=
+  continuous_pi fun b ↦ (continuous_expChart.comp ((continuous_apply b).comp continuous_snd)).mul
+    ((continuous_apply b).comp continuous_fst)
 
 variable (hG) in
 /-- **The inverse of the exponential chart centred at `w`**: `V ↦ (arg(V(b) w(b)⁻¹))_b`
@@ -544,6 +618,34 @@ def adHom : G.carrier →* (LieSpace hG ≃ₗᵢ[ℝ] LieSpace hG) where
 @[simp]
 theorem adHom_apply (w : G.carrier) : adHom hG w = adIsometry hG w.2 :=
   rfl
+
+/-- **The orthogonal projection onto `𝔤` commutes with `Ad_w`** for `w ∈ G`: `Ad_w` is an isometry
+of `M_N(ℂ)` which preserves `𝔤`, hence also its orthogonal complement (Core, `lem:norms`(iii)). -/
+theorem proj_Ad (hw : w ∈ G.carrier) (X : Mat) :
+    proj hG (Ad w X) = adIsometry hG hw (proj hG X) := by
+  set K := lieTrace hG
+  set f := TraceSpace.adIsometry (G.unitary w hw)
+  set x := (TraceSpace.equiv N).symm X
+  have key : K.starProjection (f x) = f (K.starProjection x) := by
+    refine Submodule.eq_starProjection_of_mem_of_inner_eq_zero
+      (Ad_mem_lie hw (K.starProjection_apply_mem x)) fun z hz ↦ ?_
+    rw [← f.map_sub, ← f.apply_symm_apply z, f.inner_map_map]
+    exact Submodule.starProjection_inner_eq_zero x _
+      (Ad_mem_lie (G.carrier.inv_mem hw) hz)
+  exact ext key
+
+/-- **The exponential chart is covariant**: `e^{i Ad_w X} = w e^{iX} w⁻¹` for `w ∈ G`. -/
+theorem expChart_adIsometry (hw : w ∈ G.carrier) (X : LieSpace hG) :
+    expChart (adIsometry hG hw X) = ⟨w, hw⟩ * expChart X * (⟨w, hw⟩ : G.carrier)⁻¹ :=
+  Subtype.ext <| by
+    simp only [coe_expChart, Subgroup.coe_mul, Subgroup.coe_inv, val_adIsometry, expU_conj,
+      Ad_smul]
+
+/-- **The exponential chart is covariant**: `e^{i Ad_w X} = w e^{iX} w⁻¹`
+(`expChart_adIsometry`). -/
+theorem expChart_adHom (w : G.carrier) (X : LieSpace hG) :
+    expChart (adHom hG w X) = w * expChart X * w⁻¹ :=
+  expChart_adIsometry w.2 X
 
 end Ad
 

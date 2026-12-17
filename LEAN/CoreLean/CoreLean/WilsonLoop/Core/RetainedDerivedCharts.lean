@@ -365,7 +365,7 @@ variable (S P) in
 (`DerivedConstants.uniform`): `X` has the wide collar (`minimal_support_collar`), and the
 trivial configuration is a regular minimal configuration in the axial gauge for its trivial data,
 regular with `ε₁ = a^v_1'/C'_d` (`supportedMinimalField_one`, `isAxialGauge_one`). -/
-theorem hasDerivedChart_one (haV0 : 0 ≤ P.aV0) (hB₃ : 0 ≤ P.B₃)
+theorem hasDerivedChart_one (haV0 : 0 ≤ P.aV0)
     (hMc : S.L * P.R₂ * S.L ^ P.m₁ ≤ S.L ^ mc) (hϱ : P.ϱ ≤ ((27 * S.L ^ mc : ℕ) : ℝ))
     (hT : 10 * S.L ^ mc < S.L ^ S.mT) (hn1 : 1 ≤ n)
     (hX : IsCubeUnion S (gridSide S (S.L ^ mc) n) X) :
@@ -376,8 +376,7 @@ theorem hasDerivedChart_one (haV0 : 0 ≤ P.aV0) (hB₃ : 0 ≤ P.B₃)
   obtain ⟨hΩ, D, F₀, hmove, -, hcont, -⟩ := P.uniform (derivedSeq S hG P mc n hn hmc X) rfl hm hMc
     le_rfl hϱ hT X hcollar _ hε₁ hadm
     (derivedData S hG P mc n hn hmc hm X (restrictSupport _ _ 1)) (restrictSupport _ _ 1)
-    hmem hdata
-    (supportedMinimalField_derivedData_one haV0)
+    hmem hdata (supportedMinimalField_derivedData_one haV0)
   refine ⟨{ ε₁ := ε₁
             U₀ := restrictSupport _ _ 1
             hΩ := hΩ
@@ -401,19 +400,19 @@ which upstream's uniform theorem (`DerivedConstants.uniform`) asks of the minima
 `L R₂ M₁ ≤ M_c` (the first condition of `eq:layer-condition`, `PairSetting.L_mul_R₂_mul_le`),
 `ϱ ≤ 27 M_c` (the lower bound of `lem:base-setting`(ii), `PairSetting.ϱb_le`), `10 M_c < L^{m_𝕋}`
 (the minimal sequences fit into the torus, `PairSetting.ten_mul_lt_of_five_le`), and `L M_c ≤ M`
-(from `M ≥ L² M_c`, `def:block-size`, `PairSetting.mc_add_two_le`), with `a^v_0, B₃ ≥ 0`.
+(from `M ≥ L² M_c`, `def:block-size`, `PairSetting.mc_add_two_le`), with `a^v_0 ≥ 0`.
 
 A union `Z` of cubes of `π_{m-1}` is a union of cubes of `π^{M_c}_m`
 (`isCubeUnion_gridSide_succ`), on which `hasDerivedChart_one` gives the chart at the base
 `U₀ = 1`. -/
 theorem derivedCharts_one (S : SeqDom) {hG : G.LieInput} (P : DerivedConstants hG S.L)
-    (haV0 : 0 ≤ P.aV0) (hB₃ : 0 ≤ P.B₃) {mc : ℕ} (hmc : mc ≤ S.mT) (hm : P.m₁ ≤ mc)
+    (haV0 : 0 ≤ P.aV0) {mc : ℕ} (hmc : mc ≤ S.mT) (hm : P.m₁ ≤ mc)
     (hMc : S.L * P.R₂ * S.L ^ P.m₁ ≤ S.L ^ mc) (hϱ : P.ϱ ≤ ((27 * S.L ^ mc : ℕ) : ℝ))
     (hT : 10 * S.L ^ mc < S.L ^ S.mT) (hM : mc + 1 ≤ S.mM) (j : ℕ)
     (X : Set (Tor (ellT S.L S.mT))) :
     DerivedCharts S P mc hmc hm j X 1 1 := by
   intro m hm1 _ hmk Z _ hZ
-  have h := hasDerivedChart_one S P (hn := hmk) (hmc := hmc) (hm := hm) haV0 hB₃ hMc hϱ hT hm1
+  have h := hasDerivedChart_one S P (hn := hmk) (hmc := hmc) (hm := hm) haV0 hMc hϱ hT hm1
     (isCubeUnion_gridSide_succ S hM hm1 (by omega) hZ)
   exact ⟨h, h⟩
 
@@ -425,7 +424,7 @@ and a vanishing current on `Z^{∼-2}`.
 The hypotheses hold with `ε₁ = a^v_1' / C'_d` (`derivedHypotheses_one`).  Both derived
 configurations are `U_{m,Z}(1; 1)`, whose plaquettes on `Z` are trivial
 (`plaq_derivedMinimiser_one`); the plaquettes of `Z^{∼-2}` and the six plaquettes of each of its
-bonds are plaquettes of `Z` (`tildeNeg_subset`, `six_plaqIn_of_mem_tildeNeg`, as
+bonds are plaquettes of `Z` (`tildeNeg_subset_of_pos`, `six_plaqIn_of_mem_tildeNeg`, as
 `2 a₀ ≤ 2 M a_{m-1}`), so the plaquettes and the current vanish there. -/
 theorem derivedBounds_one (S : SeqDom) {hG : G.LieInput} (P : DerivedConstants hG S.L)
     (haV0 : 0 ≤ P.aV0) {mc : ℕ} (hmc : mc ≤ S.mT) (hm : P.m₁ ≤ mc) (j : ℕ)
@@ -446,7 +445,8 @@ theorem derivedBounds_one (S : SeqDom) {hG : G.LieInput} (P : DerivedConstants h
   have := (Lattices.sp_pos (k := S.k) S.Lpos m).le
   have := (Lattices.sp_pos (k := S.k) S.Lpos j).le
   refine ⟨fun μ ν x _ hx ↦ ?_, fun μ x hx ↦ ?_⟩
-  · rw [plaq_derivedMinimiser_one haV0 (hx.mono (preimage_mono (tildeNeg_subset S hside 2 Z))),
+  · rw [plaq_derivedMinimiser_one haV0
+      (hx.mono (preimage_mono (tildeNeg_subset_of_pos S hside 2 Z))),
       Units.val_one, sub_self, SupportCont.hs_zero]
     positivity
   · rw [current_apply_eq_zero_of_six _ _ fun ν hν ↦

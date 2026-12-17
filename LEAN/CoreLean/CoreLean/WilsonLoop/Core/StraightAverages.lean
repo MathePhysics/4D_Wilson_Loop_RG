@@ -37,6 +37,9 @@ transport along the bond.
 * `CoreLean.WilsonLoop.straightExt_mem_fineAvgDomainOn`: for every `j` and every `V_j`, the
   straight extension lies in the domain `fineAvgDomainOn W j` of the averages of the orders
   `i ≤ j` (at every bond).
+* `CoreLean.WilsonLoop.gridExt_gauge`, `CoreLean.WilsonLoop.straightExt_gauge`: the straight
+  extension is gauge covariant, `gridExt g (V^u) = (gridExt g V)^{ũ}` with the block-constant lift
+  `ũ = g.blockConst u` (Core, the proof of `thm:step-identity`, the gauge fixing).
 
 ## The former hypothesis `hdom`
 
@@ -142,6 +145,28 @@ def gridExt {n : ℕ} (g : CubeGrid n) (V : GField G g.num) : GField G n :=
 `T^{(j)}`. -/
 theorem straightExt_eq_gridExt (S : Scales) (j : ℕ) (hj : j ≤ S.k) (V : GField G (S.cellNum j)) :
     straightExt S j hj V = gridExt (S.cells j hj) V := rfl
+
+/-- **The straight extension is gauge covariant**: `gridExt g (V^u) = (gridExt g V)^{ũ}`, where
+`ũ = g.blockConst u` equals `u(c)` on the cube `c` (Core, the proof of `thm:step-identity`, the
+gauge fixing: "the straight extension of `V^u_n` is the transform of that of `V_n` by the gauge
+transformation `ũ` of `T^{(0)}` which equals `u(y)` on the block `B^n(y)`").  A bond inside a cube
+carries `1 = ũ(x) 1 ũ(x + e_μ)⁻¹`; a bond from the cube `c` to the cube `c + e_μ`
+(`CubeGrid.cubeOf_add_unit`) carries `u(c) V(μ, c) u(c + e_μ)⁻¹`. -/
+theorem gridExt_gauge {n : ℕ} [NeZero n] (g : CubeGrid n) (V : GField G g.num)
+    (u : g.Idx → G.carrier) : gridExt g (V.gauge u) = (gridExt g V).gauge (g.blockConst u) := by
+  funext μ x
+  simp only [gridExt, GField.gauge, CubeGrid.blockConst_apply]
+  split_ifs with h
+  · rw [mul_one, ← h, mul_inv_cancel]
+  · rw [((g.cubeOf_add_unit x μ).resolve_left (Ne.symm h))]
+
+/-- **The straight extension `Q^{s*}_j` is gauge covariant**: `Q^{s*}_j(V^u) = (Q^{s*}_j V)^{ũ}`
+with `ũ(x) = u(y)` for `x ∈ B^j(y)` (`gridExt_gauge`). -/
+theorem straightExt_gauge (S : Scales) (j : ℕ) (hj : j ≤ S.k) (V : GField G (S.cellNum j))
+    (u : Site (S.cellNum j) → G.carrier) :
+    straightExt S j hj (V.gauge u) =
+      (straightExt S j hj V).gauge ((S.cells j hj).blockConst u) :=
+  gridExt_gauge (S.cells j hj) V u
 
 /-- The grid with the same cubes, on the lattice `t` times coarser: the side is divided by `t`. -/
 def CubeGrid.coarsen {n p : ℕ} (g : CubeGrid n) (t s : ℕ) (ht : 0 < t) (hn : n = t * p)

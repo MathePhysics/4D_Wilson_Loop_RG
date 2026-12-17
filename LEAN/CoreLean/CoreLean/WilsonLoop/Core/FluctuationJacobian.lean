@@ -169,7 +169,7 @@ theorem IsCoordinateSetting.linearisingDet_eq_prod (hV : IsCoordinateSetting G r
     refine LinearMap.ext fun ν ↦ funext fun c ↦ ?_
     have e : lieForm hG S.fine (ι ν) =
         ∑ c' : S.coarse, Form1.single (unitCentralBond L c'.1) (LieSpace.val (ν c')) :=
-      lieForm_bondSplit_symm_zero S hL ν
+      lieForm_piInr S hL ν
     change LieSpace.proj hG (qi c.1 (D' c.1 (lieForm hG S.fine (ι ν)))) = _
     rw [e, map_sum, map_sum, Finset.sum_eq_single c (fun c' _ hne ↦ by
       rw [fderiv_unitD_apply_single_of_ne hL hm (fun h ↦ hne (Subtype.ext h)), map_zero])

@@ -56,12 +56,11 @@ With `𝒵` the union of the components of `𝒳`, the new label has
 * **The treated components** are data of the operation (`RChoice`), components of `Z_n` in the
   sense of `Label.largeComponents`, with two properties which `def:treated-components` implies:
   each component of the second class is a box of at most `100` cubes of `𝗋_n` per side
-  (`IsRelicBox`; this follows from (i) and (ii) at `j = n` only for a label whose `Λ_n` is a union
-  of cubes of `𝗋_n`, so that for other labels it is an assumption), and each is at an
-  `ℓ^∞`-distance of at
-  least `M R_n a_n` from the rest of `Z_n` (the freeness (v), by which `X^{∼(2c+2)}` misses the
-  enlargements `X'^{∼c}`, `c ≥ 3`, of the other components).  The predicate "small and old" itself
-  is defined with the stage geometry of the operation (`def:reduced-regions`).
+  (`IsRelicBox`), and each is at an `ℓ^∞`-distance of at least `M R_n a_n` from the rest of `Z_n`.
+  For small and old components both hold for every label (`Label.IsSmallOld.isRelicBox`, by (i),
+  (ii) at `j = n` and (iii) at `j = n - 1`, which makes the component a union of cubes of `𝗋_n`;
+  `Label.IsSmallOld.distGE_Z_sdiff`, by the freeness (v)), and `Label.RChoice.ofSmallOld` forms
+  the choice from small and old components (`Core/SmallOldComponents.lean`).
 * **The separation** of the new sequence of domains (`def:label`(ii)) uses the distance of the
   treated components from the rest of `Z_n` and `27 < L R_n`, which the standing assumption
   `L ≥ 28` of `sec:r-operation` gives (`CubeSystem.lt_L_mul_R_of_le_L`), as the step
@@ -100,11 +99,10 @@ variable {C : CubeSystem} {n : ℕ} (ℓ : Label C n)
 `Z_n` of large fields and its subset `𝒳₁` of the components of the first class, such that every
 component of the second class (a new relic region) is a box of at most `100` cubes of `𝗋_n` per
 side, and every component of `𝒳` lies at an `ℓ^∞`-distance of at least `M R_n a_n` from the rest
-of `Z_n`.  The distance follows for the small and old components of `def:treated-components` from
-the freeness (v).  The box follows from (i) and (ii) **only when `Λ_n` is a union of cubes of
-`𝗋_n`** (confined relic regions, `RChoice.isUnion_r_region`); for a general label it is an
-assumption on the choice (see the module docstring).  That the components are small and old
-(`def:reduced-regions`) is not asked here. -/
+of `Z_n`.  Both properties hold for the small and old components of `def:treated-components`
+(`Label.IsSmallOld.isRelicBox`, `Label.IsSmallOld.distGE_Z_sdiff`); that the components are small
+and old is the predicate `Label.RChoice.TreatsSmallOld`, and `Label.RChoice.ofSmallOld` forms the
+choice from them. -/
 @[ext]
 structure RChoice where
   /-- The treated components `𝒳`. -/

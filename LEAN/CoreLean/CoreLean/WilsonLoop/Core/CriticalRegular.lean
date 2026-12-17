@@ -55,8 +55,6 @@ namespace CoreLean
 
 variable {N : ℕ}
 
-local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
-
 namespace WilsonLoop
 
 section Bound
@@ -147,14 +145,14 @@ Departures from the source: the numbers `M₁`, `R₃` are chosen by the theorem
 one for every larger `R₃` (`HoldsOnSupportsAt.mono`); the sequences are those which fit `M₁` and
 `R₃`, which includes the condition `20 M₁ a_k < ℓ_𝕋` of the remark before `thm:walks` (#95). -/
 theorem exists_criticalRegularBound {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N]
-    {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput) (hconn : IsConnected (G.carrier : Set GLN))
+    {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput) [ConnectedSpace G.carrier]
     {L : ℕ} (hL : 3 ≤ L) :
     ∃ (eM₁ R₃ : ℕ) (c B : ℝ), 0 < c ∧ 1 ≤ B ∧
       HoldsOnSupportsAt L eM₁ R₃ fun D W ↦ CriticalRegularBound hr D W hG c B := by
   by_cases hodd : Odd L
   swap
   · exact ⟨0, 0, 1, 1, one_pos, le_rfl, .of_not_odd hodd⟩
-  obtain ⟨mMin, hmMin⟩ := exists_supportedCriticalRegular hG G.isClosed_mats hconn hodd hL
+  obtain ⟨mMin, hmMin⟩ := exists_supportedCriticalRegular hG hodd hL
   obtain ⟨R₃, cLC, BLC, hR₃, hcLC, hBLC, hup⟩ := hmMin (max mMin 1) (4 * L) (le_max_left _ _)
   have hL₀ : 0 < L := by omega
   refine ⟨max mMin 1, R₃ + 1, min cLC (min (regAvgSmallConst G r L) (avgDomainConst N r L)), BLC,

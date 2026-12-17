@@ -29,19 +29,20 @@ variable {N : ℕ}
 
 /-- **[WL] `thm:main` (bound and limit) and `prop:nonvanishing` for `SU(N)`**, `N ≥ 2`:
 `boundAndLimit` with its hypotheses discharged: compactness by the instance
-`GaugeGroup.compactSpace_specialUnitary`, connectedness by `GaugeGroup.isConnected_specialUnitary`
-and simplicity by `GaugeGroup.isSimple_specialUnitary`.  The conclusion contains the bound and the
-limit (`BoundAndLimit`) and the nonvanishing of the limits (`Nonvanishing`). -/
+`GaugeGroup.compactSpace_specialUnitary`, connectedness by the instance
+`GaugeGroup.pathConnectedSpace_specialUnitary` and simplicity by
+`GaugeGroup.isSimple_specialUnitary`.  The conclusion contains the bound and the limit
+(`BoundAndLimit`) and the nonvanishing of the limits (`Nonvanishing`). -/
 theorem boundAndLimit_specialUnitary (hN : 2 ≤ N) (Λstar : ℝ) (L : ℕ) [NeZero L]
     (hΛ : 2 ≤ Λstar) (hOdd : Odd L) (hL : blockingThreshold Λstar ≤ L) :
     ∃ rg : RGConstruction (specialUnitary N) L, BoundAndLimit rg Λstar ∧ Nonvanishing rg Λstar :=
-  boundAndLimit _ isConnected_specialUnitary (isSimple_specialUnitary hN) Λstar L hΛ hOdd hL
+  boundAndLimit _ (isSimple_specialUnitary hN) Λstar L hΛ hOdd hL
 
 /-- **The construction-free form of [WL] `thm:main` and `prop:nonvanishing` for `SU(N)`**,
 `N ≥ 2`. -/
 theorem existentialBoundAndLimit_specialUnitary (hN : 2 ≤ N) :
     ExistentialBoundAndLimit (specialUnitary N) :=
-  existentialBoundAndLimit _ isConnected_specialUnitary (isSimple_specialUnitary hN)
+  existentialBoundAndLimit _ (isSimple_specialUnitary hN)
 
 end WilsonLoop
 

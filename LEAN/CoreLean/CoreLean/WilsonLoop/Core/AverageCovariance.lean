@@ -123,6 +123,29 @@ theorem logU_conj (g W : GLN) : logU (g * W * g⁻¹) = Ad g (logU W) := by
   rw [Units.val_mul, Units.val_mul, ← LogM_conj]
   rfl
 
+/-- **The ball `‖W - 1‖ ≤ r` is invariant under the inversion of a unitary matrix**
+(`lem:average`(i): "`‖W⁻¹ - 1‖ = ‖W - 1‖`"; upstream's `CoreLean.norm_inv_sub_one`). -/
+theorem inBall_inv {W : GLN} (hW : (W : Mat) ∈ unitaryGroup (Fin N) ℂ) (r : ℝ) :
+    InBall r W⁻¹ ↔ InBall r W := by
+  unfold InBall
+  rw [norm_inv_sub_one hW]
+
+/-- **The logarithm of the inverse** (`lem:average`(i), `lem:logarithm`(i)): for `W ∈ G` in the
+ball of radius `r_G`, `log W⁻¹ = -log W`.  Both are `i` times the unique element of `𝔤` of norm less
+than `π` whose exponential they are (`lem:logarithm`(ii), `GaugeGroup.IsLogRadius.chart`), and
+`e^{-iA} = (e^{iA})⁻¹`.  Upstream's `AverageHolo.LogM_inv` proves the same identity from the series
+for `‖W - 1‖ ≤ 1/4`, without the group. -/
+theorem logU_inv_of_mem {G : GaugeGroup N} {r : ℝ} (hr : G.IsLogRadius r) {W : GLN}
+    (hW : W ∈ G.carrier) (hb : InBall r W) : logU W⁻¹ = -logU W := by
+  obtain ⟨A, hA, hAn, hexp, hlog, -⟩ := hr.chart W hW hb
+  have hW' : W⁻¹ ∈ G.carrier := G.carrier.inv_mem hW
+  have hb' : InBall r W⁻¹ := (inBall_inv (G.unitary _ hW) r).2 hb
+  obtain ⟨A', -, -, -, hlog', huniq⟩ := hr.chart W⁻¹ hW' hb'
+  have hneg : -A = A' := huniq (-A) (G.neg_mem_lie hA) (by rwa [norm_neg]) <| by
+    rw [Matrix.coe_units_inv, ← hexp, smul_neg, Matrix.exp_neg]
+  unfold logU
+  rw [hlog', hlog, ← hneg, smul_neg]
+
 /-- The ball `‖W - 1‖ ≤ r` is invariant under the conjugation by an element of a gauge group. -/
 theorem inBall_conj_of_mem {G : GaugeGroup N} {r : ℝ} (g : GLN) (hg : g ∈ G.carrier) (W : GLN) :
     InBall r (g * W * g⁻¹) ↔ InBall r W :=

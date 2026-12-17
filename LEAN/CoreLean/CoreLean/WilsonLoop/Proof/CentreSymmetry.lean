@@ -2,7 +2,7 @@ import CoreLean.WilsonLoop.ForMathlib.Data.Int.Div
 import CoreLean.WilsonLoop.Proof.LatticeInvariance
 import CoreLean.WilsonLoop.Proof.RefineLift
 import CoreLean.WilsonLoop.RGConstruction
-import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
+import CoreLean.WilsonLoop.GaugeGroup.IrrepCharacter
 
 /-!
 # The centre symmetry and loops which wind around the torus
@@ -100,47 +100,11 @@ namespace Irrep
 
 variable (π : Irrep G)
 
-/-- **Schur's lemma** for the centre: an irreducible representation maps a central element to a
-multiple of the identity ([WL] `rem:winding`). -/
-theorem exists_toHom_center_eq_smul (z : Subgroup.center G.carrier) :
-    ∃ ω : ℂ, (π.toHom z : Matrix (Fin π.dim) (Fin π.dim) ℂ) = ω • 1 := by
-  have : NeZero π.dim := ⟨π.dim_pos.ne'⟩
-  set A : Matrix (Fin π.dim) (Fin π.dim) ℂ := (π.toHom z : Matrix (Fin π.dim) (Fin π.dim) ℂ)
-    with hA
-  obtain ⟨ω, hω⟩ := Module.End.exists_eigenvalue (Matrix.toLin' A)
-  refine ⟨ω, ?_⟩
-  have hcomm : ∀ g : G.carrier, A * (π.toHom g : Matrix (Fin π.dim) (Fin π.dim) ℂ) =
-      (π.toHom g : Matrix (Fin π.dim) (Fin π.dim) ℂ) * A := by
-    intro g
-    rw [hA, ← Submonoid.coe_mul, ← Submonoid.coe_mul, ← map_mul, ← map_mul,
-      Subgroup.mem_center_iff.1 z.2 g]
-  have hinv : ∀ g : G.carrier, ∀ v ∈ Module.End.eigenspace (Matrix.toLin' A) ω,
-      (π.toHom g : Matrix (Fin π.dim) (Fin π.dim) ℂ).mulVec v ∈
-        Module.End.eigenspace (Matrix.toLin' A) ω := by
-    intro g v hv
-    rw [Module.End.mem_eigenspace_iff, Matrix.toLin'_apply] at hv ⊢
-    rw [Matrix.mulVec_mulVec, hcomm, ← Matrix.mulVec_mulVec, hv, Matrix.mulVec_smul]
-  rcases π.irreducible _ hinv with h | h
-  · exact absurd h hω
-  · refine Matrix.toLin'.injective (LinearMap.ext fun v ↦ ?_)
-    have hv : v ∈ Module.End.eigenspace (Matrix.toLin' A) ω := h ▸ Submodule.mem_top
-    rw [Module.End.mem_eigenspace_iff] at hv
-    rw [hv, Matrix.toLin'_apply, Matrix.smul_mulVec, Matrix.one_mulVec]
-
-/-- The normalised character of the identity is `1`. -/
-theorem character_one : π.character 1 = 1 := by
-  have h : (π.dim : ℂ) ≠ 0 := Nat.cast_ne_zero.2 π.dim_pos.ne'
-  simp [character, ntr, h]
-
-/-- The normalised character on a central element is the scalar by which the element acts. -/
+/-- **Schur's lemma for the centre**: the normalised character on a central element is the
+scalar by which the element acts ([WL] `rem:winding`; `Irrep.eq_ntr_smul_one_of_commute`). -/
 theorem toHom_center_eq_character_smul (z : Subgroup.center G.carrier) :
-    (π.toHom z : Matrix (Fin π.dim) (Fin π.dim) ℂ) = π.character z • 1 := by
-  obtain ⟨ω, hω⟩ := π.exists_toHom_center_eq_smul z
-  have h : (π.dim : ℂ) ≠ 0 := Nat.cast_ne_zero.2 π.dim_pos.ne'
-  have hχ : π.character z = ω := by
-    rw [character, ntr, hω, Matrix.trace_smul, Matrix.trace_one, Fintype.card_fin, smul_eq_mul]
-    field_simp
-  rw [hχ, hω]
+    (π.toHom z : Matrix (Fin π.dim) (Fin π.dim) ℂ) = π.character z • 1 :=
+  π.eq_ntr_smul_one_of_commute (π.commute_toHom_center z)
 
 /-- `χ(z g) = χ(z) χ(g)` for a central element `z`. -/
 theorem character_center_mul' (z : Subgroup.center G.carrier) (g : G.carrier) :

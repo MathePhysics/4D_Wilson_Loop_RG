@@ -28,7 +28,8 @@ proof computes the integral "in two steps", exchanging the value on the central 
 the average on `c`, then writing the other values in exponential coordinates, and this file is
 those two steps for any such `M`.  The Jacobian `𝒥` here is that of the charts; it is neither the
 formula `eq:jacobian` nor `eq:central-change` of the Core, and on the lattice its equality with
-`fluctJacobian` (`eq:jacobian`) is an identity still to be proved where the chart is instantiated.
+`fluctJacobian` (`eq:jacobian`) is `chartJacobian_eq_fluctJacobian`
+(`Core/FluctuationJacobian.lean`).
 
 ## Main definitions
 
@@ -138,8 +139,8 @@ theorem kappaBlock_apply {R F : Type*} [Semiring R] [AddCommMonoid F] [Module R 
 `𝒥(W, B) = ∏_{s ∈ σ} haarDensity(B(s)) / |det ∂_κ M(Ψ(W, B))|`, with `∂_κ M(z) = kappaBlock e (D z)`
 the derivative of `M` in the values on `κ`, read in the exponential charts centred at `Ψ(W, B)` and
 at `M(Ψ(W, B))`.  This is neither the formula `eq:jacobian` nor `eq:central-change` of the Core:
-on the lattice, its equality with `fluctJacobian` (`eq:jacobian`) is an identity still to be
-proved where the chart is instantiated. -/
+on the lattice, its equality with `fluctJacobian` (`eq:jacobian`) is
+`chartJacobian_eq_fluctJacobian` (`Core/FluctuationJacobian.lean`). -/
 def chartJacobian [CompactSpace G.carrier] [Fintype σ]
     (Ψ : (κ → G.carrier) → (σ → LieSpace hG) → β → G.carrier)
     (D : (β → G.carrier) → (β → LieSpace hG) →L[ℝ] (κ → LieSpace hG))
@@ -247,7 +248,8 @@ private theorem det_chartDeriv [Finite σ] [Finite κ]
         ((liftSplit hG e).symm.toLinearEquiv.symm :
           (β → RetainedUnit.lieSub hG) →ₗ[ℝ] (σ → LieSpace hG) × (κ → LieSpace hG)) :=
     rfl
-  rw [ContinuousLinearMap.det, h, LinearMap.det_conj, LinearMap.det_eq_of_fst_comp_eq_fst _ rfl]
+  rw [ContinuousLinearMap.det, h, LinearMap.det_conj, LinearMap.det_eq_of_fst_comp_eq_fst _ rfl,
+    kappaBlock, ContinuousLinearMap.piInr_eq]
   rfl
 
 namespace IsAdaptedChart
@@ -568,8 +570,7 @@ on `κ` and a bounded Borel function `F` of the gauge fields on `β` which vanis
 The Jacobian `𝒥 = chartJacobian hG e Ψ D` is `∏ haarDensity(B(s)) / |det ∂_κ M|` in the
 exponential charts centred at `Ψ(W, B)` and at `M(Ψ(W, B))`; it is neither the formula
 `eq:jacobian` nor `eq:central-change` of the Core, and on the lattice its equality with
-`fluctJacobian` (`eq:jacobian`) is an identity still to be proved where the chart is
-instantiated. -/
+`fluctJacobian` (`eq:jacobian`) is `chartJacobian_eq_fluctJacobian`. -/
 theorem integral_eq {f : (κ → G.carrier) → ℝ} (hf : Measurable f) (hfb : ∃ C, ∀ W, |f W| ≤ C)
     {F : (β → G.carrier) → ℝ} (hF : Measurable F) (hFb : ∃ C, ∀ V, |F V| ≤ C)
     (hF0 : ∀ V, V ∉ uncurry Ψ '' 𝒲 ×ˢ 𝔅 → F V = 0) :

@@ -125,6 +125,11 @@ theorem Linked.trans (h : Linked X a b) (h' : Linked X b c) : Linked X a c :=
   Relation.ReflTransGen.trans h h'
 
 omit [NeZero m] in
+/-- A chain of cubes of `X` is a chain of cubes of any larger union. -/
+theorem Linked.mono (h : Linked X a b) (hXY : X ⊆ Y) : Linked Y a b :=
+  Relation.ReflTransGen.mono (fun _ _ huv ↦ ⟨huv.1, hXY huv.2.1, hXY huv.2.2⟩) _ _ h
+
+omit [NeZero m] in
 theorem Linked.mem (h : Linked X a b) (ha : a ∈ X) : b ∈ X := by
   induction h with
   | refl => exact ha

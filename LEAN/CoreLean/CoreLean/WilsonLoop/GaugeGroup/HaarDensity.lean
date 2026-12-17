@@ -236,13 +236,13 @@ theorem measurableEmbedding_expChart_chartBall :
   exact (continuous_expChart.comp continuous_subtype_val).measurableEmbedding
     fun X Y h ↦ Subtype.ext (injOn_expChart_chartBall hG X.2 Y.2 h)
 
+variable [CompactSpace G.carrier]
+
 /-- **`φ(ad_X)` maps `𝔤` to itself** for `X` in the ball `‖X‖ < log 2`, with
 `φ(z) = (1 - e^{-iz})/(iz)` (Core, `lem:haar-density`; upstream's `RetainedUnit.phiAd_mem_lie`). -/
-theorem mapsTo_phiAd (hGc : IsClosed G.mats) {X : LieSpace hG} (hX : X ∈ chartBall hG) :
+theorem mapsTo_phiAd {X : LieSpace hG} (hX : X ∈ chartBall hG) :
     Set.MapsTo (RetainedUnit.phiAd (LieSpace.val X)) G.lie G.lie :=
-  fun _ hZ ↦ RetainedUnit.phiAd_mem_lie hG hGc (LieSpace.val_mem X) hX hZ
-
-variable [CompactSpace G.carrier]
+  fun _ hZ ↦ RetainedUnit.phiAd_mem_lie hG G.isClosed_mats (LieSpace.val_mem X) hX hZ
 
 /-- **The exponential chart of `G`** `X ↦ e^{iX}` on the ball `‖X‖ < log 2`, as an exponential
 chart `HaarChartDensity.ExpChart` of the compact group `G`, on upstream's copy
@@ -613,7 +613,7 @@ theorem haarDensity_eq_mul_abs_det {X : LieSpace hG} (hX : X ∈ chartBall hG) :
         RetainedUnit.restrictLie hG _ hS ∘ₗ
         ((equivLieSub hG).toLinearEquiv.symm.symm : LieSpace hG →ₗ[ℝ] RetainedUnit.lieSub hG) :=
     LinearMap.ext fun Y ↦
-      LieSpace.ext (LieSpace.val_compress_of_mapsTo (mapsTo_phiAd hG G.isClosed_mats hX) Y)
+      LieSpace.ext (LieSpace.val_compress_of_mapsTo (mapsTo_phiAd hG hX) Y)
   rw [haarDensity_eq_retainedUnit_haarDensity, h, haarDensityZero,
     haarDensity_eq_retainedUnit_haarDensity, map_zero, hc, LinearMap.det_conj]
 

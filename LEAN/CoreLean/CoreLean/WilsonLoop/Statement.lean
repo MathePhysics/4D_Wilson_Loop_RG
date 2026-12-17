@@ -20,7 +20,9 @@ The statements follow [WL] in the points which tie them to the lattice theory:
 * the constants of the window of the bare coupling are those of [WL] `thm:coupling-flow`,
   `b = 2 c ln L - δ'` and `b' = 2 c ln L + δ'` with `0 ≤ δ' ≤ (2/5) c ln L`, where
   `c = 11 κ / (48 π²)` is the first coefficient of the `β`-function of `G`
-  (`Constants.HasOneLoopRate`, `CoreLean.GaugeGroup.oneLoopCoefficient`);
+  (`Constants.HasOneLoopRate`, `CoreLean.GaugeGroup.oneLoopCoefficient`), and in `BoundAndLimit`
+  the running couplings satisfy the window `eq:coupling-window` of that theorem
+  (`RGConstruction.CouplingFlow`);
 * the bare couplings `g₀(K, ḡ)` and the coefficients of the normalisation depend neither on the
   torus nor on the loops ([WL] `eq:normalisation-product`, `def:construction`), and the
   coefficients see the representation of a loop only through its character;
@@ -115,19 +117,24 @@ structure NonvanishingData (γ₀ : ℝ) where
 def MainBound (W : ℕ → ℂ) (K₀ : ℕ) (B : ℝ) : Prop :=
   (∀ K, K₀ ≤ K → ‖W K‖ ≤ B) ∧ Summable fun K ↦ ‖W (K₀ + K + 1) - W (K₀ + K)‖
 
-/-- Theorem 1.5 of [WL] for the specified RG construction: the constants of the window are those
-of [WL] `thm:coupling-flow` for the first coefficient `c` of the `β`-function of `G`
-(`Constants.HasOneLoopRate`), and for every `ḡ ∈ (0, γ₀]` the run at the cutoff `K` ends at
-`g_K = ḡ`, the bare couplings `g₀(K, ḡ)` lie in the window `eq:bare-coupling-window`, and on
-every torus and at every level the renormalised expectations of the ensembles with admissible
-loops at a level `q ≥ q_♯(c_𝒞, ḡ)` satisfy `eq:main-bound`.  The running couplings do not depend
-on the torus (`RGConstruction.runningCoupling`). -/
+/-- Theorem 1.5 of [WL] for the specified RG construction.  Its running couplings have the
+coupling flow of [WL] `thm:coupling-flow` for the first coefficient `c` of the `β`-function of
+`G` (`RGConstruction.CouplingFlow`): the constants of the window are those of the theorem
+(`Constants.HasOneLoopRate`), and for every `ḡ ∈ (0, γ₀]` and every cutoff `K` the run ends at
+`g_K = ḡ` and satisfies the window `eq:coupling-window` for `0 ≤ k ≤ l ≤ K`, so that the bare
+couplings `g₀(K, ḡ)` lie in the window `eq:bare-coupling-window`
+(`RGConstruction.CouplingFlow.inWindow`).  For every `ḡ ∈ (0, γ₀]`, on every torus and at every
+level, the renormalised expectations of the ensembles with admissible loops at a level
+`q ≥ q_♯(c_𝒞, ḡ)` satisfy `eq:main-bound`.  The running couplings do not depend on the torus
+(`RGConstruction.runningCoupling`).
+
+In [WL] the running couplings are defined from the coefficients `β` of the construction
+(`def:construction`, `eq:beta-definition`).  Here they are data of the `RGConstruction`,
+constrained only by the coupling flow. -/
 def BoundAndLimit {L : ℕ} [NeZero L] [CompactSpace G.carrier]
     (rg : RGConstruction G L) (Λstar : ℝ) : Prop :=
-  rg.constants.HasOneLoopRate G.oneLoopCoefficient L ∧
+  rg.CouplingFlow G.oneLoopCoefficient ∧
   ∀ gbar : ℝ, 0 < gbar → gbar ≤ rg.constants.γ₀ →
-    (∀ K : ℕ, 0 < K → rg.runningCoupling K gbar K = gbar) ∧
-    rg.constants.InWindow gbar (rg.bareCoupling gbar) ∧
     ∀ mT q : ℕ, 1 ≤ mT + q →
       ∃ (K₀ : EnsembleData G → ℕ) (B : EnsembleData G → ℝ),
         ∀ E : Ensemble (2 * L ^ (mT + q)) G, E.Admissible Λstar →

@@ -35,6 +35,8 @@ for `Q` positive definite on `ker T` (`LinearMap.constrainedGaussianIntegral_eq_
   `Z = c(D)⁻¹ ∫ e^{-Q(x)/2} dx'` at the solutions of `T x = 0`, `c(D)` the Haar factor of `D`.
 * `LinearMap.constrainedGaussianIntegral_pos`: `Z > 0` when `T` is surjective and `Q` is positive
   definite on `ker T`.
+* `LinearMap.constrainedGaussianIntegral_eq_of_equiv`: `Z` is invariant under measure-preserving
+  linear isomorphisms which intertwine the constraints and preserve the forms.
 * `LinearMap.constrainedGaussianIntegral_eq_of_isSymmetric`: **the closed form** of `Z`.
 
 ## Implementation notes
@@ -131,7 +133,25 @@ theorem constrainedGaussianIntegral_pos (hT : Surjective T) {Q : QuadraticForm �
   rw [constrainedGaussianIntegral, fiberIntegral_eq_fiberChart μ ν s hs addHaar]
   simp only [map_zero, add_zero, smul_eq_mul]
   exact mul_pos (NNReal.coe_pos.2 (ContinuousAddEquiv.addHaarScalarFactor_pos _ _ _))
-    (integral_exp_pos (ProbabilityTheory.integrable_exp_neg_half_of_posDef hQ addHaar))
+    (hQ.integral_exp_neg_half_pos addHaar)
+
+/-- **The constrained Gaussian integral is invariant under measure-preserving isomorphisms**: if
+`e : E ≃ E₂` and `f : F ≃ F₂` are linear, preserve the Haar measures, intertwine the constraints,
+`T₂ ∘ e = f ∘ T`, and carry the form `Q₂` to `Q`, `Q₂ ∘ e = Q`, then
+`∫ δ(T₂ x) e^{-Q₂(x)/2} dx = ∫ δ(T x) e^{-Q(x)/2} dx` (`LinearMap.fiberIntegral_comp_equiv`). -/
+theorem constrainedGaussianIntegral_eq_of_equiv {E₂ F₂ : Type*}
+    [NormedAddCommGroup E₂] [NormedSpace ℝ E₂] [MeasurableSpace E₂] [BorelSpace E₂]
+    [FiniteDimensional ℝ E₂]
+    [NormedAddCommGroup F₂] [NormedSpace ℝ F₂] [MeasurableSpace F₂] [BorelSpace F₂]
+    [FiniteDimensional ℝ F₂]
+    {T₂ : E₂ →ₗ[ℝ] F₂} (μ₂ : Measure E₂) (ν₂ : Measure F₂) [μ₂.IsAddHaarMeasure]
+    [ν₂.IsAddHaarMeasure] (e : E ≃L[ℝ] E₂) (he : MeasurePreserving e μ μ₂) (f : F ≃L[ℝ] F₂)
+    (hf : MeasurePreserving f ν ν₂) (hT : ∀ x, T₂ (e x) = f (T x)) {Q : QuadraticForm ℝ E}
+    {Q₂ : QuadraticForm ℝ E₂} (hQ : ∀ x, Q₂ (e x) = Q x) :
+    T₂.constrainedGaussianIntegral Q₂ μ₂ ν₂ = T.constrainedGaussianIntegral Q μ ν := by
+  rw [constrainedGaussianIntegral, ← map_zero f,
+    fiberIntegral_comp_equiv μ ν μ₂ ν₂ e he f hf hT, constrainedGaussianIntegral]
+  simp only [Function.comp_def, hQ]
 
 end Haar
 

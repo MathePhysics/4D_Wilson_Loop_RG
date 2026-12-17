@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.CoordinateSetting
 import CoreLean.WilsonLoop.GaugeGroup.LieSpace
+import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PiCongr
 
 /-!
 # Functions on sets of bonds with values in `𝔤`
@@ -26,7 +27,7 @@ relates them to the forms of the lattice (`Form1`), on which the averages, `Q̃`
   `lieForm T B` is that of the values of `B`.
 * `CoreLean.WilsonLoop.lieForm_eq_sum`: `lieForm T B = Σ_{b ∈ T} δ_b B(b)`; `lieForm_single`:
   `lieForm T (δ_b X) = δ_b X`;
-  `lieForm_bondSplit_symm_zero`: the same for a function on the central bonds of `𝖼'`.
+  `lieForm_piInr`: the same for a function on the central bonds of `𝖼'`.
 * `CoreLean.WilsonLoop.lieRestrict_lieForm`, `lieForm_lieRestrict`: `lieRestrict` is a left
   inverse of `lieForm`, and a right inverse on the forms with values in `𝔤` on `T` which vanish
   off `T`.
@@ -37,6 +38,7 @@ relates them to the forms of the lattice (`Form1`), on which the averages, `Q̃`
   `compressForms T T' A` is the restriction of `A`.
 * `CoreLean.WilsonLoop.lieForm_injective`, `lieForm_lieAd`: the extension by zero is injective,
   and it carries `lieAd` to the gauge transformation `AdF1 v` of the forms.
+* `CoreLean.WilsonLoop.measurePreserving_lieAd`: `lieAd` preserves the Lebesgue measure.
 
 ## References
 
@@ -129,14 +131,15 @@ theorem lieForm_single {T : Finset (Fin 4 × Site n)} (b : T) (X : LieSpace hG) 
   simp
 
 /-- **A function on the central bonds as a form**: the function on `𝖻'` which vanishes on `𝖻'^*`
-and has the values `ν(c)` at the central bonds `b_0(c)` (`CoordinateSets.bondSplit`) is the form
+and has the values `ν(c)` at the central bonds `b_0(c)` (the extension by zero
+`ContinuousLinearMap.piInr` along `CoordinateSets.bondEquiv`) is the form
 `Σ_{c ∈ 𝖼'} δ_{b_0(c)} ν(c)`. -/
-theorem lieForm_bondSplit_symm_zero {L m : ℕ} [NeZero m] (S : CoordinateSets L m) (hL : Odd L)
+theorem lieForm_piInr {L m : ℕ} [NeZero m] (S : CoordinateSets L m) (hL : Odd L)
     (ν : S.coarse → LieSpace hG) :
-    lieForm hG S.fine ((S.bondSplit hL ℝ (LieSpace hG)).symm (0, ν)) =
+    lieForm hG S.fine (ContinuousLinearMap.piInr (S.bondEquiv hL) ℝ (LieSpace hG) ν) =
       ∑ c : S.coarse, Form1.single (unitCentralBond L c.1) (LieSpace.val (ν c)) := by
   rw [lieForm_eq_sum, ← (S.bondEquiv hL).sum_comp, Fintype.sum_sum_type]
-  simp [CoordinateSets.bondSplit_symm_apply_bondEquiv]
+  simp
 
 /-- **`C` changes nothing off the central bonds, on the functions on `T ⊆ 𝖻'^*`**: `C B̃` vanishes
 off `𝖻'` (Core, `def:unit-average`(iii); `unitProj_apply_of_forall_ne`). -/
@@ -234,7 +237,8 @@ variable {G : GaugeGroup N} (hG : G.LieInput) {n : ℕ} (T : Finset (Fin 4 × Si
 /-- **The adjoint action of a gauge transformation with values in `G` on the functions on a set
 `T` of bonds with values in `𝔤`**: `(Ad_v B̃)(b) = Ad_{v(b_-)} B̃(b)`, by the isometries
 `LieSpace.adIsometry`; its extension by zero is the gauge transform of the extension of `B̃`
-(`lieForm_lieAd`). -/
+(`lieForm_lieAd`).  It is `LinearEquiv.piCongr'` along the identity with these weights
+(`LinearEquiv.piCongr'_refl_left`). -/
 def lieAd {v : Site n → (Matrix (Fin N) (Fin N) ℂ)ˣ} (hv : ∀ x, v x ∈ G.carrier) :
     (T → LieSpace hG) ≃ₗ[ℝ] (T → LieSpace hG) :=
   LinearEquiv.piCongrRight fun b ↦ (LieSpace.adIsometry hG (hv b.1.2)).toLinearEquiv
@@ -258,6 +262,15 @@ theorem lieForm_lieAd (B : T → LieSpace hG) :
   · simp only [AdF1, lieForm_apply_of_mem _ hb, val_lieAd_apply]
   · rw [lieForm_apply_of_notMem _ hb, AdF1, lieForm_apply_of_notMem _ hb]
     simp [Ad]
+
+variable (hG T) in
+/-- **`Ad_v` preserves the Lebesgue measure** of the functions on `T` with values in `𝔤`: it acts
+at each bond by an isometry of `𝔤` (Core `lem:norms`(iii), `LieSpace.adIsometry`). -/
+theorem measurePreserving_lieAd (hv : ∀ x, v x ∈ G.carrier) :
+    MeasureTheory.MeasurePreserving (lieAd hG T hv : (T → LieSpace hG) → T → LieSpace hG)
+      MeasureTheory.volume MeasureTheory.volume :=
+  LinearIsometryEquiv.volume_preserving_piCongr' (φ := fun _ ↦ LieSpace hG)
+    (ψ := fun _ ↦ LieSpace hG) (Equiv.refl T) fun b ↦ LieSpace.adIsometry hG (hv b.1.2)
 
 end LieAd
 

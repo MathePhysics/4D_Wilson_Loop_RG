@@ -206,6 +206,13 @@ theorem bondSplit_symm_apply_bondEquiv (p : (S.starBonds → E) × (S.coarse →
   rcases s with b | c
   exacts [Equiv.piSumSplit_symm_apply_inl p b, Equiv.piSumSplit_symm_apply_inr p c]
 
+/-- The function on `𝖻'` which vanishes on `𝖻'^*` and has the values `ν(c)` at the central bonds
+is the extension by zero of `ν` along `bondEquiv`. -/
+@[simp]
+theorem bondSplit_symm_zero (ν : S.coarse → E) :
+    (S.bondSplit hL R E).symm (0, ν) = ContinuousLinearMap.piInr (S.bondEquiv hL) R E ν :=
+  ContinuousLinearEquiv.piSumSplit_symm_zero _ R E ν
+
 end CoordinateSets
 
 /-! ### A setting of the coordinates -/

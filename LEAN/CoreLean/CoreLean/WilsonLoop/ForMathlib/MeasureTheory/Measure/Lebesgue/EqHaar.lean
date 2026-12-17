@@ -29,6 +29,8 @@ product of the factors of its diagonal blocks.
   (`LinearIsometryEquiv.addHaarScalarFactor_self_eq_one`; for the volumes of two inner product
   spaces see `LinearIsometryEquiv.addHaarScalarFactor_eq_one`) and `|det T| = 1`
   (`LinearIsometryEquiv.abs_det`).
+* `MeasureTheory.Measure.addHaar_closedBall_ae_eq_ball`: a closed ball is the open ball up to a
+  null set, the `ae_eq` form of Mathlib's `Measure.addHaar_closedBall_eq_addHaar_ball`.
 
 ## Implementation notes
 
@@ -217,3 +219,18 @@ theorem abs_det (T : V ≃ₗᵢ[ℝ] V) : |LinearMap.det (T.toLinearEquiv : V �
   exact h.symm
 
 end LinearIsometryEquiv
+
+namespace MeasureTheory.Measure
+
+open Metric
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [MeasurableSpace E] [BorelSpace E]
+  [FiniteDimensional ℝ E] [Nontrivial E] (μ : Measure E) [μ.IsAddHaarMeasure]
+
+/-- In a nontrivial finite-dimensional space a closed ball is the open ball up to a null set, for
+an additive Haar measure: the `ae_eq` form of `Measure.addHaar_closedBall_eq_addHaar_ball`. -/
+theorem addHaar_closedBall_ae_eq_ball (x : E) (r : ℝ) : closedBall x r =ᵐ[μ] ball x r :=
+  ae_eq_set.2 ⟨by rw [closedBall_sdiff_ball, addHaar_sphere],
+    by rw [Set.sdiff_eq_empty.2 ball_subset_closedBall, measure_empty]⟩
+
+end MeasureTheory.Measure

@@ -41,6 +41,12 @@ both halves, for a general sequence of domains:
 * `CoreLean.WilsonLoop.DomainSeq.localisedField_gauge`, `DomainSeq.covariantBoundaryField_gauge`:
   the covariance of `V^{(n)}_𝖸` and of `𝐇^{(n)}` follow from that of the localised minimiser.
 
+## Implementation notes
+
+* **The group.**  The statements do not assume the group connected; the Core's group is compact and
+  connected (`sec:group`).  Where `thm:minimiser` enters, it is the hypothesis `MinimalOrbit`, which
+  `exists_isMinimalOrbit` proves for a connected group.
+
 ## References
 
 * Core, `lem:average`(ii), (iii), `def:regular-data`, `def:boundary-field`(i),
@@ -199,13 +205,8 @@ theorem background_boundaryData_gauge_apply (V' : GField G (S.cellNum (n + 1)))
       ((D.boundaryData P n hn V' Vn).gauge fun z ↦ w (D.stepCentre n hn z)).background μ x := by
   rw [Data.background_apply, Data.background_apply]
   refine boundaryData_gauge_apply V' Vn w (Nat.zero_le _) ?_
-  have e : (S.cells 0 (Nat.zero_le _)).centre
-      (x.cast S.cellNum_zero.symm + unit (S.cellNum 0) μ) = x + unit _ μ := by
-    rw [← Site.cast_add_unit]
-    exact Scales.centre_cells_zero_cast S _
-  have e0 := Scales.centre_cells_zero_cast S x
-  exact (iff_of_eq (congrArg (· ∈ D.Ω (n + 1)) e0)).trans
-    (hx.trans (iff_of_eq (congrArg (· ∈ D.Ω (n + 1)) e.symm)))
+  exact (iff_of_eq (congrArg (· ∈ D.Ω (n + 1)) (S.centre_cells_zero_cast x))).trans <| hx.trans
+    (iff_of_eq (congrArg (· ∈ D.Ω (n + 1)) (S.centre_cells_zero_cast_add_unit x μ))).symm
 
 variable (D) in
 /-- **`ŵ = w ∘ c` preserves the axial gauge** (Core, the proof of `lem:boundary-covariance`(i):
@@ -253,17 +254,19 @@ variable {Y : Finset (Site S.size)}
 
 /-- **The localised minimiser is covariant** (Core, the proof of `lem:boundary-covariance`(i), with
 `lem:problem-covariance` and the uniqueness of `thm:minimiser`(ii)): under the hypotheses of
-`thm:minimiser` on the support `Y` of the localised sequence (those of `eq_axialMinimiser`), if the
-mixed data at the fields `V'_{n+1}`, `V_n` are regular with the constant `a^v_1`, the mixed data at
-`V''_{n+1}`, `V''_n` are regular too and agree where the problem on `Y` reads them
-(`Data.EqOnProblem`) with the transform of the former by a gauge transformation `u` of `T^{(0)}`
-which preserves the axial gauge of the localised sequence, then the localised minimiser at
-`V''_{n+1}`, `V''_n` is the transform by `u` of that at `V'_{n+1}`, `V_n`. -/
-theorem localisedMinimiser_gauge [NeZero N] (hGc : IsClosed G.mats)
-    (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ))
+`thm:minimiser` on the support `Y` of the localised sequence (those of `eq_axialMinimiser`) and
+`0 ≤ a^v_0 ≤ c₂` (under which the localised minimiser is the axial minimiser,
+`localisedMinimiser_eq_axialMinimiser`), if the mixed data at the fields `V'_{n+1}`, `V_n` are
+regular with the constant `a^v_1`, the mixed data at `V''_{n+1}`, `V''_n` are regular too and agree
+where the problem on `Y` reads them (`Data.EqOnProblem`) with the transform of the former by a gauge
+transformation `u` of `T^{(0)}` which preserves the axial gauge of the localised sequence, then the
+localised minimiser at `V''_{n+1}`, `V''_n` is the transform by `u` of that at `V'_{n+1}`,
+`V_n`. -/
+theorem localisedMinimiser_gauge [NeZero N]
     (hRM : 2 * S.L ≤ 27 * S.L ^ P.eMc) (hWL : (D.boundarySeq P Y n hn).ContainsLayerBlocks Y)
     (hW : (D.boundarySeq P Y n hn).ContainsΩOneBonds Y) {B₃ : ℝ}
     (hM : MinimalOrbit P.hr (D.boundarySeq P Y n hn) Y P.hG P.a₀v P.a₁v B₃) (ha₁ : 0 ≤ P.a₁v)
+    (ha₀ : 0 ≤ P.a₀v) (hc : P.a₀v ≤ regAvgSmallConst G P.r S.L)
     {V' V'' : GField G (S.cellNum (n + 1))} {Vn Vn' : GField G (S.cellNum n)}
     (hV : IsRegularData P.hr (D.boundarySeq P Y n hn) Y (D.boundaryData P n hn V' Vn) P.a₁v)
     (u : Site S.size → G.carrier)
@@ -273,9 +276,10 @@ theorem localisedMinimiser_gauge [NeZero N] (hGc : IsClosed G.mats)
     (h : (D.boundaryData P n hn V'' Vn').EqOnProblem (D.boundarySeq P Y n hn) Y
       ((D.boundaryData P n hn V' Vn).gauge u)) :
     D.localisedMinimiser P Y n hn V'' Vn' = (D.localisedMinimiser P Y n hn V' Vn).gauge u := by
-  rw [localisedMinimiser, localisedMinimiser,
+  rw [localisedMinimiser_eq_axialMinimiser hRM hWL hW hM ha₁ ha₀ hc,
+    localisedMinimiser_eq_axialMinimiser hRM hWL hW hM ha₁ ha₀ hc,
     axialMinimiser_congr (iff_of_true hV'' ((isRegularData_gauge_iff _ _ _ _ _ _).2 hV)) h]
-  exact axialMinimiser_gauge hGc hconn hRM hWL hW hM ha₁ hV u hu
+  exact axialMinimiser_gauge hRM hWL hW hM ha₁ hV u hu
 
 /-- **The field `V^{(n)}_𝖸 = M^n(U_𝖸)` is covariant when the localised minimiser is** (Core, the
 proof of `lem:boundary-covariance`(i)): if the localised minimiser at the fields `V''_{n+1}`,

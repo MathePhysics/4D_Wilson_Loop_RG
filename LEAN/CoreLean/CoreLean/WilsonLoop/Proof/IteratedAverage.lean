@@ -89,6 +89,14 @@ theorem measurable_averagePow (k : ℕ) : Measurable (averagePow G hr L (n := n)
   | zero => exact measurable_id
   | succ k ih => exact ih.comp (measurable_blockAverage G hr L)
 
+/-- **The `k`-fold average of the trivial gauge field is trivial** (Core, `def:average`;
+`blockAverage_one`). -/
+@[simp]
+theorem averagePow_one (k : ℕ) : averagePow G hr L (n := n) k 1 = 1 := by
+  induction k with
+  | zero => rfl
+  | succ k ih => exact (congrArg (averagePow G hr L k) (blockAverage_one G hr L)).trans ih
+
 /-- The `k`-fold renormalisation transformation `T^k`: the image under `M^k`. -/
 def renormPow (k : ℕ) (ϱ : Measure (GField G (fineSize L n k))) : Measure (GField G n) :=
   ϱ.map (averagePow G hr L k)

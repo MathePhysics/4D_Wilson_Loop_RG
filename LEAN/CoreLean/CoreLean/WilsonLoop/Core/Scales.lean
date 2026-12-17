@@ -38,6 +38,9 @@ the lattices `T^{(j)}` (as the grid `π^1_j` of the cells) for `j ≤ k`.
 * `CoreLean.WilsonLoop.Scales.cells`: the grid `π^1_j` of the cells of `T^{(j)}`.
 * `CoreLean.WilsonLoop.CubeSystem.pi`, `.r`, `.s`, `.m`: the grids `π_j`, `𝗋_j`, `𝗌_j`,
   `𝗆_j`.
+* `CoreLean.WilsonLoop.CubeSystem.shrinkCubes`: the cubes of `𝗌_j` in `Ω^{∼-d}`, for a union `Ω`
+  of cubes of `𝗋_j`; `CubeSystem.inner_shrinkSites`: they are the cubes of `𝗌_j` in the set
+  `Y^{∼-d}` of a set `Y` of sites.
 
 ## Implementation notes
 
@@ -373,6 +376,55 @@ theorem mul_M_mul_pow_lt_M_mul_R_mul_pow {i : ℕ} (hLR : 27 < C.L * C.R i) (hj 
   calc 27 * C.M * C.L ^ j < (C.L * C.R i) * (C.M * C.L ^ j) := by nlinarith
     _ = C.M * C.R i * C.L ^ (j + 1) := by ring
     _ ≤ C.M * C.R i * C.L ^ i := Nat.mul_le_mul_left _ hp
+
+/-! ### The cubes of `𝗌_j` deep in a union of cubes of `𝗋_j` -/
+
+section ShrinkCubes
+
+open Cubes CubeGrid
+
+variable (C j) (hj : j ≤ C.k) (d : ℕ)
+
+/-- **The cubes of `𝗌_j` in `Ω^{∼-d}`** for a union `Ω` of cubes of `𝗋_j`, the operation `∼` being
+that of `𝗋_j` (Core, `def:parameters`(ii)): the cubes of `𝗌_j` whose cube of `𝗋_j` lies in
+`Ω^{∼-d}` (`Cubes.shrink`).  The cubes of `𝗌_{n+1}` in `Ω^{∼-1}_{n+1}` are those of the tests of
+the fluctuation (`innerCubes`, `def:step-regions`(v)), and the cubes of `𝗌_n` in the sets `Y^{∼-6}`
+of the relic regions `(Y, n)` are those which the test function `χ_n(Ω_n)` of a label omits
+(`def:density`, `Label.mem_inner_densityTestRegion`). -/
+def shrinkCubes (Ω : Finset (C.r j hj).Idx) : Finset (C.s j hj).Idx :=
+  refine (C.s j hj) (C.r j hj) (shrink d Ω)
+
+variable {C j hj d}
+
+@[simp]
+theorem mem_shrinkCubes {Ω : Finset (C.r j hj).Idx} {c : (C.s j hj).Idx} :
+    c ∈ C.shrinkCubes j hj d Ω ↔ parent (C.s j hj) (C.r j hj) c ∈ shrink d Ω :=
+  mem_refine
+
+theorem shrinkCubes_mono {Ω Ω' : Finset (C.r j hj).Idx} (h : Ω ⊆ Ω') :
+    C.shrinkCubes j hj d Ω ⊆ C.shrinkCubes j hj d Ω' :=
+  refine_mono (shrink_mono h d)
+
+/-- The cubes of `𝗌_j` in `Ω^{∼-d'}` lie in `Ω^{∼-d}` for `d ≤ d'`. -/
+theorem shrinkCubes_anti_left {d' : ℕ} (h : d ≤ d') (Ω : Finset (C.r j hj).Idx) :
+    C.shrinkCubes j hj d' Ω ⊆ C.shrinkCubes j hj d Ω :=
+  refine_mono (shrink_anti_left h Ω)
+
+/-- The sites of the cubes of `𝗌_j` in `Ω^{∼-d}` are the sites of `Ω^{∼-d}`. -/
+@[simp]
+theorem unionSites_shrinkCubes (Ω : Finset (C.r j hj).Idx) :
+    (C.s j hj).unionSites (C.shrinkCubes j hj d Ω) = (C.r j hj).unionSites (shrink d Ω) :=
+  unionSites_refine (C.s_side_dvd_r hj) _
+
+/-- **The cubes of `𝗌_j` in the set `Y^{∼-d}`** of a set `Y` of sites, the operation `∼` being that
+of `𝗋_j` (`CubeGrid.shrinkSites`), are the cubes of `𝗌_j` in `Ω^{∼-d}` for the cubes `Ω` of `𝗋_j`
+in `Y`: the grid `𝗌_j` is nested in `𝗋_j`. -/
+theorem inner_shrinkSites (Y : Finset (Site C.size)) :
+    (C.s j hj).inner ((C.r j hj).shrinkSites Y d) = C.shrinkCubes j hj d ((C.r j hj).inner Y) :=
+  inner_unionSites_of_dvd (C.s_side_dvd_r hj) _
+
+end ShrinkCubes
+
 
 end CubeSystem
 

@@ -14,6 +14,19 @@ depend on the representation of a loop only through its character: the running c
 `RGConstruction` are functions of the cutoff `K`, the coupling `ḡ`, and the step, and the
 coefficients (`Coefficients`, `RGConstruction.stepMass`, `RGConstruction.stepCorner`) are
 indexed by the characters `χ : G → ℂ`.
+
+`RGConstruction.CouplingFlow` is [WL] `thm:coupling-flow` for the running couplings of an
+`RGConstruction`, and `RGConstruction.CouplingFlow.inWindow` derives from it the window
+`eq:bare-coupling-window` of the bare coupling.
+
+## Implementation notes
+
+* [WL] `thm:coupling-flow` is stated for `K ≥ 1`.  `Constants.InWindow` asks for the window at
+  every `K`, and `CouplingFlow` therefore includes `K = 0`, the run without steps, where it says
+  that the coupling `g₀(0, ḡ)` is `ḡ`.
+* `CouplingFlow c₁` is stated for a number `c₁`, the first coefficient of the `β`-function,
+  because the proof of the coupling flow does not use its value.  [WL] `thm:coupling-flow` is
+  `CouplingFlow c` with `c = 11 κ / (48 π²)` (`CoreLean.GaugeGroup.oneLoopCoefficient`).
 -/
 
 noncomputable section
@@ -199,6 +212,58 @@ theorem normalisation_eq_kappa (K q : ℕ) (gbar : ℝ) {n : ℕ} (C : Loop n) (
     Coefficients.ofSteps
   rw [← Complex.exp_sum]
   simp only [Finset.sum_add_distrib, sum_list_map_sum, Finset.mul_sum]
+
+/-! ### The coupling flow ([WL] `thm:coupling-flow`) -/
+
+section CouplingFlow
+
+/-- The coupling flow, [WL] `thm:coupling-flow`, for the first coefficient `c₁` of the
+`β`-function: the constants of the window are `b = 2 c₁ ln L - δ'` and `b' = 2 c₁ ln L + δ'` with
+`0 ≤ δ' ≤ (2/5) c₁ ln L` (`Constants.HasOneLoopRate`), and for every `ḡ ∈ (0, γ₀]` and every
+`K`, the running couplings `g₀, …, g_K` of the run at the cutoff `K` are positive, `g_K = ḡ`, and
+for `0 ≤ k ≤ l ≤ K`
+
+`ḡ⁻² + b (K - k) - C_W ≤ g_k⁻² ≤ ḡ⁻² + b' (K - k) + C_W` and `g_k⁻² ≥ g_l⁻² - C_W`
+
+([WL] `eq:coupling-window`). -/
+def CouplingFlow (c₁ : ℝ) : Prop :=
+  rg.constants.HasOneLoopRate c₁ L ∧
+  ∀ gbar : ℝ, 0 < gbar → gbar ≤ rg.constants.γ₀ → ∀ K : ℕ,
+    rg.runningCoupling K gbar K = gbar ∧
+    ∀ k : ℕ, k ≤ K →
+      0 < rg.runningCoupling K gbar k ∧
+      gbar ^ (-2 : ℤ) + rg.constants.b * (K - k : ℕ) - rg.constants.CW ≤
+        (rg.runningCoupling K gbar k) ^ (-2 : ℤ) ∧
+      (rg.runningCoupling K gbar k) ^ (-2 : ℤ) ≤
+        gbar ^ (-2 : ℤ) + rg.constants.b' * (K - k : ℕ) + rg.constants.CW ∧
+      ∀ l : ℕ, k ≤ l → l ≤ K →
+        (rg.runningCoupling K gbar l) ^ (-2 : ℤ) - rg.constants.CW ≤
+          (rg.runningCoupling K gbar k) ^ (-2 : ℤ)
+
+variable {rg} {c₁ : ℝ}
+
+/-- The constants of the window of a coupling flow are those of [WL] `thm:coupling-flow` for
+`c₁`. -/
+theorem CouplingFlow.hasOneLoopRate (h : rg.CouplingFlow c₁) :
+    rg.constants.HasOneLoopRate c₁ L :=
+  h.1
+
+/-- The run at the cutoff `K` reaches the coupling `ḡ` at its last step: `g_K = ḡ`. -/
+theorem CouplingFlow.runningCoupling_self (h : rg.CouplingFlow c₁) {gbar : ℝ}
+    (hg : 0 < gbar) (hg' : gbar ≤ rg.constants.γ₀) (K : ℕ) :
+    rg.runningCoupling K gbar K = gbar :=
+  (h.2 gbar hg hg' K).1
+
+/-- The window `eq:bare-coupling-window` of the bare coupling is the case `k = 0` of
+[WL] `eq:coupling-window`. -/
+theorem CouplingFlow.inWindow (h : rg.CouplingFlow c₁) {gbar : ℝ}
+    (hg : 0 < gbar) (hg' : gbar ≤ rg.constants.γ₀) :
+    rg.constants.InWindow gbar (rg.bareCoupling gbar) := by
+  intro K
+  obtain ⟨hpos, hlow, hupp, -⟩ := (h.2 gbar hg hg' K).2 0 (Nat.zero_le K)
+  exact ⟨hpos, by simpa [bareCoupling] using hlow, by simpa [bareCoupling] using hupp⟩
+
+end CouplingFlow
 
 variable [NeZero L] [CompactSpace G.carrier]
 

@@ -26,6 +26,11 @@ namespace WilsonLoop
 
 variable {n : ℕ}
 
+/-- The displacement of an orientation vanishes in the other directions. -/
+theorem orientVec_apply_ne (o : Fin 4 × Bool) {μ : Fin 4} (h : μ ≠ o.1) : orientVec o μ = 0 := by
+  unfold orientVec
+  cases o.2 <;> simp [h]
+
 namespace Loop
 
 attribute [simp] orientAt_add_perimeter orientAt_mod_perimeter point_natCast

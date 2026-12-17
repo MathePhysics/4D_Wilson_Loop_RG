@@ -1,5 +1,6 @@
 import CoreLean.RetainedLandauGaugeData
 import CoreLean.WilsonLoop.Core.LocalAverages
+import CoreLean.WilsonLoop.Core.GridCentresTorus
 import CoreLean.WilsonLoop.Core.SeqDomBridge
 import CoreLean.WilsonLoop.Core.TorusLatticesPatches
 
@@ -99,31 +100,16 @@ integer representative `t` of `y_ν`. -/
 theorem emb_centre_apply (hj : j ≤ S.k) (y : Site (S.cellNum j)) (ν : Fin 4) {t : ℤ}
     (ht : (t : ZMod (S.cellNum j)) = y ν) :
     S.emb ((S.cells j hj).centre y) ν =
-      (((t : ℝ) * sp S.L S.k j : ℝ) : AddCircle (ellT S.L S.mT)) := by
-  refine (coe_val_mul_eta S.L_pos rfl
-    (blockCtr_eq_intCast (S.cells j hj).side_mul_num ht).symm).trans ?_
-  rw [sp, cells_side]
-  push_cast
-  ring_nf
+      (((t : ℝ) * sp S.L S.k j : ℝ) : AddCircle (ellT S.L S.mT)) :=
+  emb_grid_centre_apply _ y ν ht
 
 /-- **The ends of a bond of `T^{(j)}` on the torus**: the bond `(μ, y)` from `y` to `y + e_μ` of
 the lattice `T^{(j)}` has the ends `y` and `y + a_j e_μ` on the torus. -/
 theorem emb_centre_add_unit (hj : j ≤ S.k) (y : Site (S.cellNum j)) (μ : Fin 4) :
     S.emb ((S.cells j hj).centre (y + unit _ μ)) =
       S.emb ((S.cells j hj).centre y) +
-        Pi.single μ ((sp S.L S.k j : ℝ) : AddCircle (ellT S.L S.mT)) := by
-  funext ν
-  have h0 := emb_centre_apply hj y ν (t := (y ν).val) (by simp)
-  rw [Pi.add_apply, h0]
-  by_cases hν : ν = μ
-  · subst hν
-    refine (emb_centre_apply hj (y + unit _ ν) ν (t := (y ν).val + 1) (by simp [unit])).trans ?_
-    rw [Pi.single_eq_same, ← AddCircle.coe_add]
-    push_cast
-    ring_nf
-  · refine (emb_centre_apply hj (y + unit _ μ) ν (t := (y ν).val)
-      (by simp [unit, Pi.single_eq_of_ne hν])).trans ?_
-    rw [Pi.single_eq_of_ne hν, add_zero]
+        Pi.single μ ((sp S.L S.k j : ℝ) : AddCircle (ellT S.L S.mT)) :=
+  emb_grid_centre_add_single _ y μ
 
 end Scales
 

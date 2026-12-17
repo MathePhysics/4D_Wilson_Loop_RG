@@ -232,6 +232,21 @@ theorem fill_cascadeLimit : fill w (cascadeLimit w bad Λ0) = cascadeLimit w bad
   conv_rhs => rw [← cascadeStep_cascadeLimit (w := w) (bad := bad) (Λ0 := Λ0)]
   rw [cascadeStep, sdiff_eq_self_of_disjoint disjoint_cascadeLimit_enlarge_bad]
 
+/-- **Two cascades agree when their functions agree on the sets of the first.** -/
+theorem cascade_congr {bad' : Finset (Fin 4 → ZMod m) → Finset (Fin 4 → ZMod m)}
+    (h : ∀ i, bad (cascade w bad Λ0 i) = bad' (cascade w bad Λ0 i)) (i : ℕ) :
+    cascade w bad Λ0 i = cascade w bad' Λ0 i := by
+  induction i with
+  | zero => simp only [cascade, Function.iterate_zero_apply]
+  | succ i ih => rw [cascade_succ, cascade_succ, ← ih, cascadeStep, cascadeStep, h i]
+
+/-- **Two cascades have the same final value when their functions agree on the sets of the
+first.** -/
+theorem cascadeLimit_congr {bad' : Finset (Fin 4 → ZMod m) → Finset (Fin 4 → ZMod m)}
+    (h : ∀ i, bad (cascade w bad Λ0 i) = bad' (cascade w bad Λ0 i)) :
+    cascadeLimit w bad Λ0 = cascadeLimit w bad' Λ0 :=
+  cascade_congr h _
+
 /-- No cube of `bad Λ^{(i)}`, at any stage `i`, lies in `Λ_{n+1}^∼` (Core,
 `lem:region-cascade`(v)). -/
 theorem disjoint_enlarge_cascadeLimit_bad (i : ℕ) :

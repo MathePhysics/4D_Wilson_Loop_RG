@@ -229,18 +229,7 @@ theorem separation_eq_of_no_corner [NeZero n] (hno : ¬ ∃ i, C.IsCornerAt i) :
   · exact (hno ⟨i, hseg.isCornerAt_left⟩).elim
   rcases hS' with ⟨i, j, -, hseg, -⟩ | ⟨-, k', rfl⟩
   · exact (hno ⟨i, hseg.isCornerAt_left⟩).elim
-  by_cases hk : ∀ μ, μ ≠ (C.orientAt 0).1 → k μ = k' μ
-  · exact (hne (Set.Subset.antisymm (C.lineSet_subset hk)
-      (C.lineSet_subset fun μ hμ ↦ (hk μ hμ).symm))).elim
-  push Not at hk
-  obtain ⟨μ, hμ, hkμ⟩ := hk
-  have h1 := C.apply_of_mem_lineSet hx hμ
-  have h2 := C.apply_of_mem_lineSet hy hμ
-  rcases lt_or_gt_of_ne hkμ with hlt | hgt
-  · have := le_mul_sub_mul_of_lt (a := n) hlt
-    exact le_dist_of_le_sub μ (Or.inr (by rw [h1, h2]; linarith))
-  · have := le_mul_sub_mul_of_lt (a := n) hgt
-    exact le_dist_of_le_sub μ (Or.inl (by rw [h1, h2]; linarith))
+  exact C.natCast_le_dist_of_mem_lineSet hne hx hy
 
 end Loop
 

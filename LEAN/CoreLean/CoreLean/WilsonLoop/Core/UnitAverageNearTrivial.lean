@@ -30,6 +30,8 @@ logarithm of `eq:unit-average` lies within `1/4` of `1` (the first statement of
   `unitNearRadius_lt_unitRadius_div_four`: `r_0²/(32 L³) < r_0/4`;
   `natCast_mul_unitNearRadius_le`: `L r_0²/(32 L³) ≤ 2^{-14}`;
   `three_mul_unitFixedRadius_le_unitNearRadius`: `3 a_7 ≤ r_0²/(32 L³)`.
+* `CoreLean.WilsonLoop.unitFixedRadius_le_one_div_192`, `le_unitFixedRadius_div_two_of_mul_le`:
+  `a_7 ≤ 1/192`, and `a_8 ≤ a_7/2` under the hypothesis on `a_8` of `thm:fluctuation-coordinates`.
 * `CoreLean.WilsonLoop.IsNearTrivialWith.congr_config`, `IsNearTrivialWith.mono`,
   `IsNearTrivialWith.move`: the hypothesis of the lemma reads the configuration on the bonds of
   `B^1(c)` only, holds with every larger radius, and survives a small move `V ↦ e^{iB}V`, with the
@@ -182,6 +184,29 @@ theorem unitConst_mul_unitFixedRadius_le (hr : 0 < r) (hL : 0 < L) :
   have hL3 : (1 : ℝ) ≤ (L : ℝ) ^ 3 := one_le_pow₀ (Nat.one_le_cast.2 hL)
   have hinv : ((L : ℝ) ^ 3)⁻¹ ≤ 1 := inv_le_one_of_one_le₀ hL3
   nlinarith [mul_pos (unitConst_pos hr hL) (unitFixedRadius_pos hr hL)]
+
+/-- `a_7 ≤ 1/192`: `0 < r_0 ≤ 1` and `L ≥ 1`. -/
+theorem unitFixedRadius_le_one_div_192 (hr : 0 < r) (hL : 0 < L) :
+    unitFixedRadius r L ≤ 1 / 192 := by
+  have h0 := unitRadius_pos hr hL
+  have h1 := unitRadius_le_one (r := r) hL
+  have hL6 : (1 : ℝ) ≤ (L : ℝ) ^ 6 := one_le_pow₀ (Nat.one_le_cast.2 hL)
+  rw [unitFixedRadius, div_le_div_iff₀ (by positivity) (by norm_num)]
+  nlinarith [mul_le_mul h1 h1 h0.le zero_le_one]
+
+/-- **`a_8 ≤ a_7/2`** for a number `a_8` with the hypothesis
+`(2 + 4 L³ C_ul) a_8 ≤ a_7` of `thm:fluctuation-coordinates` (Core, `lem:unit-average-bond`;
+the proof of `prop:boundary-change`(ii) uses `a_8 ≤ a_7/2 ≤ 1/384`,
+`unitFixedRadius_le_one_div_192`). -/
+theorem le_unitFixedRadius_div_two_of_mul_le (hr : 0 < r) (hL : 0 < L) {a : ℝ}
+    (ha : (2 + 4 * L ^ 3 * unitConst r L) * a ≤ unitFixedRadius r L) :
+    a ≤ unitFixedRadius r L / 2 := by
+  have hc : 0 ≤ 4 * (L : ℝ) ^ 3 * unitConst r L := by
+    have := unitConst_pos hr hL
+    positivity
+  rcases lt_or_ge a 0 with h | h
+  · linarith [unitFixedRadius_pos hr hL]
+  · nlinarith
 
 variable (L)
 

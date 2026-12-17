@@ -41,7 +41,9 @@ of `ρ` onto the characters `ψ` of `H` with `ψ ∘ f = χ` (`Representation.is
 
 * `Representation.isotypic_eq_iInf_eigenspace`, `Representation.isotypic_zero`,
   `Representation.asAlgebraHom_apply_of_mem_isotypic`, `Representation.mapsTo_isotypic`.
-* `Representation.range_isotypicProj`, `Representation.isotypicProj_zero`,
+* `Representation.isotypicProj_mem_isotypic`, `Representation.isotypicProj_apply_of_mem`,
+  `Representation.isotypicProj_apply_of_mem_of_ne`,
+  `Representation.range_isotypicProj`, `Representation.isotypicProj_zero`,
   `Representation.completeOrthogonalIdempotents_isotypicProj`,
   `Representation.isInternal_isotypic`, `Representation.det_eq_prod_det_isotypic`,
   `Representation.isotypicProj_comp`.
@@ -158,22 +160,37 @@ theorem isotypicProj_zero [Invertible (Fintype.card (Multiplicative H) : k)] :
     ρ.isotypicProj 0 = ρ.averageMap := by
   rw [isotypicProj, AddChar.idempotent_zero, averageMap]
 
+/-- **The isotypic projection of `χ` lands in the isotypic component of `χ`.** -/
+theorem isotypicProj_mem_isotypic (χ : AddChar H k) (v : V) :
+    ρ.isotypicProj χ v ∈ ρ.isotypic χ := fun h ↦ by
+  rw [← one_smul k (ρ (Multiplicative.ofAdd h)), ← asAlgebraHom_single, isotypicProj,
+    ← mul_apply_eq_comp, ← map_mul, AddChar.single_mul_idempotent, map_smul, one_mul,
+    LinearMap.smul_apply]
+
 variable [NeZero (Fintype.card H : k)]
 
 /-- The isotypic projections are orthogonal idempotents. -/
 theorem orthogonalIdempotents_isotypicProj : OrthogonalIdempotents ρ.isotypicProj :=
   AddChar.orthogonalIdempotents_idempotent.map ρ.asAlgebraHom.toRingHom
 
+variable {ρ} in
+/-- **The isotypic projection of `χ` fixes the isotypic component of `χ`.** -/
+theorem isotypicProj_apply_of_mem {χ : AddChar H k} {v : V} (hv : v ∈ ρ.isotypic χ) :
+    ρ.isotypicProj χ v = v := by
+  rw [isotypicProj, ρ.asAlgebraHom_apply_of_mem_isotypic hv, AddChar.lift_idempotent]
+  simp
+
+variable {ρ} in
+/-- **The isotypic projection of `χ'` annihilates the isotypic component of `χ ≠ χ'`.** -/
+theorem isotypicProj_apply_of_mem_of_ne {χ χ' : AddChar H k} (hχ : χ ≠ χ') {v : V}
+    (hv : v ∈ ρ.isotypic χ) : ρ.isotypicProj χ' v = 0 := by
+  simp [isotypicProj, ρ.asAlgebraHom_apply_of_mem_isotypic hv, AddChar.lift_idempotent, hχ.symm]
+
 /-- **The range of the isotypic projection of `χ` is the isotypic component of `χ`.** -/
 theorem range_isotypicProj (χ : AddChar H k) :
-    LinearMap.range (ρ.isotypicProj χ) = ρ.isotypic χ := by
-  refine le_antisymm ?_ fun v hv ↦ ⟨v, ?_⟩
-  · rintro _ ⟨v, rfl⟩ h
-    rw [← one_smul k (ρ (Multiplicative.ofAdd h)), ← asAlgebraHom_single, isotypicProj,
-      ← mul_apply_eq_comp, ← map_mul, AddChar.single_mul_idempotent, map_smul, one_mul,
-      LinearMap.smul_apply]
-  · rw [isotypicProj, ρ.asAlgebraHom_apply_of_mem_isotypic hv, AddChar.lift_idempotent]
-    simp
+    LinearMap.range (ρ.isotypicProj χ) = ρ.isotypic χ :=
+  le_antisymm (LinearMap.range_le_iff_comap.2 <| Submodule.eq_top_iff'.2 <|
+    ρ.isotypicProj_mem_isotypic χ) fun v hv ↦ ⟨v, isotypicProj_apply_of_mem hv⟩
 
 end Field
 

@@ -157,17 +157,12 @@ theorem le_dist_refine {C' : Loop n} (hdisj : ∀ x ∈ C.sites, x ∉ C'.sites)
   obtain ⟨X, μ, s, s', hs, hmem, hlat⟩ := C.exists_axisInterval_refine r hr ht k
   obtain ⟨X', μ', u, u', hu, hmem', hlat'⟩ := C'.exists_axisInterval_refine r hr ht' k'
   rcases exists_lattice_point_or_le_dist _ r hs hu hmem hmem' with ⟨p, hp, hp'⟩ | hd
-  · exfalso
-    obtain ⟨m, hm⟩ := hlat p hp
+  · obtain ⟨m, hm⟩ := hlat p hp
     obtain ⟨m', hm'⟩ := hlat' p hp'
-    refine hdisj _ (List.mem_map.2 ⟨_, List.getElem_mem (Nat.mod_lt m C.perimeter_pos), rfl⟩) ?_
-    have hsite : (C.bonds[m % C.bonds.length]'(Nat.mod_lt _ C.perimeter_pos)).site =
-        (C'.bonds[m' % C'.bonds.length]'(Nat.mod_lt _ C'.perimeter_pos)).site := by
-      funext ν
-      have h := congrArg (Int.cast : ℤ → ZMod n) ((hm ν).symm.trans (hm' ν))
-      simpa [C.liftSite_cast, C'.liftSite_cast] using h
-    rw [hsite]
-    exact List.mem_map.2 ⟨_, List.getElem_mem (Nat.mod_lt m' C'.perimeter_pos), rfl⟩
+    have hx := C.cast_liftSite_add_mem_sites m k
+    have hx' := C'.cast_liftSite_add_mem_sites m' k'
+    simp only [← hm, ← hm'] at hx hx'
+    exact (hdisj _ hx hx').elim
   · exact hd
 
 /-- Two loops without a common site have no common site when they are read on a finer

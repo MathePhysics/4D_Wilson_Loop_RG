@@ -27,7 +27,8 @@ The definitions `GField`, `GField.toConfig` and `GField.hol` are in
   which agree on the positive bonds with both ends in a set agree on every bond with both ends in
   it (from `CoreLean.Config.val_eq_of_forall_pos`, the same for configurations).
 * `CoreLean.WilsonLoop.GField.smul_eq_gauge`, `CoreLean.WilsonLoop.GField.gauge_eq_smul`: the
-  action is `GField.gauge`; hence `GField.gauge_one` and `GField.gauge_gauge`.
+  action is `GField.gauge`; hence `GField.gauge_one` and `GField.gauge_gauge`;
+  `GField.gauge_apply_mul_inv_gauge_apply`: the quotient of two fields at a bond is conjugated.
 * `CoreLean.WilsonLoop.GField.toConfig_smul`: the configuration of `u • V` is the gauge
   transform `CoreLean.Config.gauge` of the configuration of `V` by `u`, read in `GL(N, ℂ)`: the
   action agrees with upstream's action on configurations.
@@ -194,6 +195,13 @@ before (for `u • V`, this is `GaugeTransform.smul_apply_eq_iff`). -/
 theorem gauge_apply_eq_iff (X Y : GField G n) (w : Site n → G.carrier) (μ : Fin 4)
     (y : Site n) : X.gauge w μ y = Y.gauge w μ y ↔ X μ y = Y μ y :=
   GaugeTransform.smul_apply_eq_iff (GaugeTransform.ofFun w) X Y μ y
+
+/-- **The quotient of two gauge fields at a bond is conjugated by a gauge transformation of
+both**: `V^u(b) W^u(b)⁻¹ = u(b₋) V(b) W(b)⁻¹ u(b₋)⁻¹`
+(`GaugeTransform.smul_apply_mul_inv_smul_apply`). -/
+theorem gauge_apply_mul_inv_gauge_apply (V W : GField G n) (u : Site n → G.carrier) (μ : Fin 4)
+    (x : Site n) : V.gauge u μ x * (W.gauge u μ x)⁻¹ = u x * (V μ x * (W μ x)⁻¹) * (u x)⁻¹ :=
+  GaugeTransform.smul_apply_mul_inv_smul_apply (GaugeTransform.ofFun u) V W μ x
 
 end GField
 

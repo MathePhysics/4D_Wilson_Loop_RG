@@ -50,8 +50,6 @@ namespace CoreLean
 
 variable {N : ℕ}
 
-local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
-
 namespace WilsonLoop
 
 section Exists
@@ -117,7 +115,7 @@ so is one of our fields (`SupportField.range_toSupported`), in `𝔘_W(B₃ ε�
 Departures from the source: the numbers `M₁`, `R` are chosen by the theorem (ledger #94); the
 sequences include the condition `20 M₁ a_k < ℓ_𝕋` (#95). -/
 theorem exists_hasCriticalFields {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N]
-    {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput) (hconn : IsConnected (G.carrier : Set GLN))
+    {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput) [ConnectedSpace G.carrier]
     {L : ℕ} (hL : 3 ≤ L) :
     ∃ (eM₁ R : ℕ) (a₁ B : ℝ), 0 < a₁ ∧ 1 ≤ B ∧
       HoldsOnSupportsAt L eM₁ R fun D W ↦ HasCriticalFields hr D W hG a₁ B := by
@@ -125,7 +123,7 @@ theorem exists_hasCriticalFields {G : GaugeGroup N} [CompactSpace G.carrier] [Ne
   swap
   · exact ⟨0, 0, 1, 1, one_pos, le_rfl, .of_not_odd hodd⟩
   obtain ⟨m₁, R₂, aV0, aV1, B₃, -, hm₁, hR₂, haV1, hB₃, hup⟩ :=
-    exists_supportedMinimiser hG G.isClosed_mats hconn hodd hL 0
+    exists_supportedMinimiser hG hodd hL 0
   have hL₀ : 0 < L := by omega
   have hB₃₀ : 0 < B₃ := one_pos.trans_le hB₃
   refine ⟨m₁, R₂ + 1, min aV1 (min (avgDomainConst N r L) (regAvgSmallConst G r L / B₃)), B₃,
