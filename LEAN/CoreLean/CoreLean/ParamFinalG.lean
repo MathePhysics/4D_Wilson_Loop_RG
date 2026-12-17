@@ -3,8 +3,9 @@ import CoreLean.ParamFinalF
 /-!
 # `prop:parameter-field`: the statement at a quadruple
 
-`PFConclusions`: the parts (ii)–(viii) of `prop:parameter-field` (with (ix) the conclusions of `prop:triple-set` and (x)
-the balls of the canonical functions at the quadruple) for given families of walk terms, at the parameter
+`PFConclusions`: the parts (ii)–(viii) of `prop:parameter-field` (with (ix) the conclusions of `prop:triple-set`, (x)
+the balls of the canonical functions at the quadruple, and (xi) the block norms of `ℋ_n(s; 0)`, which the core reads off
+(vii) and (viii) with the source `𝐉` of the quadruple, in the proof of `lem:remainder-local`) for given families of walk terms, at the parameter
 `κ₁`, with the function `ℋ_n` of `def:parameter-operators`(ii) formed with the radii `a₃`, `a₅` of the canonical
 functions, the constants `c₁₂` and `C₁₉`, and the rate `δ₅ = θ/2` of the decay. The norms are those of the core:
 `‖·‖_{∞,*}` (`landauFieldNorm` with the weight `1`), `‖·‖_{∞,(-1)}` of data (`retainedTripleSetLayerNorm` with the weight
@@ -172,7 +173,10 @@ def PFConclusions {G : GaugeGroup N} (hG : G.LieInput) (m n : ℕ) (Yc : Set Tor
   (∀ 𝔟 : retainedTripleSetRows Zs → Mat, (∀ c, 𝔟 c ∈ G.lieC) → E * nb 𝔟 ≤ c₁₂ →
     landauFieldNorm Φ.U (fun _ => 1) (op.H₀ 𝔟).val ≤ a₅ ∧
     landauFieldNorm Φ.U (fun _ => 1) (op.green (retainedTripleCompress hG Zs
-      (retainedTripleSource Φ.U (Φ.K, Φ.ψ, Φ.p)))).val ≤ a₅ / 4)
+      (retainedTripleSource Φ.U (Φ.K, Φ.ψ, Φ.p)))).val ≤ a₅ / 4) ∧
+  -- (xi) the field at the data `0`: `‖ℋ_n(s; 0)‖_y ≤ C₁₉e^{112κ₁}·6C₁₉e^{16κ₁}γ''`, `γ'' = 5L⁴L^{2β}γ`
+  (∀ y : Bp S, yNorm Φ.U β (ℋ 0).val y ≤
+    C₁₉ * E * (6 * C₁₉ * Real.exp (16 * κp) * (5 * (S.L : ℝ) ^ 4 * (S.L : ℝ) ^ (2 * β) * γ)))
 
 end WalkFamilies
 end CoreLean

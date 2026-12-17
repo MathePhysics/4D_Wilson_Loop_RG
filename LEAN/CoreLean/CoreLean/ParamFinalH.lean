@@ -143,7 +143,7 @@ theorem pf_conclusions (hwep : WalkExpansionParametersStatement G hD RW) (h28 : 
     exact this
   have hD0 : 0 ≤ D := by positivity
   -- the sizes of the data at the quadruple
-  obtain ⟨hsA, hsf⟩ := pf_sizes hG h4L hM3 hsep hRM4 hMw hn hmn hκp hβ hδ hδM hlog hr hθ0 hθ h12 h10 hc0 hHf hHL hHV
+  obtain ⟨hsA, hsf, hsr⟩ := pf_sizes hG h4L hM3 hsep hRM4 hMw hn hmn hκp hβ hδ hδM hlog hr hθ0 hθ h12 h10 hc0 hHf hHL hHV
     hHr h0f h0L h0V h0r hTf hTL hTV hTr hTl hTfac hR' hc2 hγ0 hv hskew hadm ht hBpos hBT
   set f₀ := op.green (retainedTripleCompress hG Zs (retainedTripleSource Φ.U (Φ.K, Φ.ψ, Φ.p))) with hf₀def
   set nf := landauFieldNorm Φ.U (fun _ => 1) f₀.val with hnfdef
@@ -223,7 +223,7 @@ theorem pf_conclusions (hwep : WalkExpansionParametersStatement G hD RW) (h28 : 
         32 * S.L * (1 + BT) * min (a₅ / 4) (rJ / (32 * S.L * (1 + BT))) / 32 := by ring
     rw [e]; linarith only [h, hrJ]
   refine ⟨⟨hH1, hH01, hg1, hbH, hbH0, hbT, fun W _ _ τ φ hvw => ?_⟩, fun 𝔟 h𝔟 hE => ⟨fun μ x hx => ?_, ?_⟩,
-    fun W _ _ _ τ φ χ hvw hskw 𝔟 h𝔟 hE => ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+    fun W _ _ _ τ φ χ hvw hskw 𝔟 h𝔟 hE => ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · exact pf_ops_analyticAt hG h4L hM3 hsep hRM4 hMw hn hmn hκp hβ hδ hδM hlog hr hθ0 hθ h12 h10 hc0 hHf hHL hHV
       hHr h0f h0L h0V h0r hTf hTL hTV hTr hTl hTfac hwep h28 hloc hσ hvw (hgood0 τ φ)
   · by_contra h
@@ -254,7 +254,7 @@ theorem pf_conclusions (hwep : WalkExpansionParametersStatement G hD RW) (h28 : 
       (by linarith only [hf, ha₅]) (by linarith only [h5, hA, ha₅])
   · -- (iv) the locality
     intro C U' t' v' hv' hskew' hadm' ht' hsplit hΦ hsc 𝔟 𝔟' h𝔟 h𝔟' hE hE' h𝔟r
-    obtain ⟨hsA', hsf'⟩ := pf_sizes hG h4L hM3 hsep hRM4 hMw hn hmn hκp hβ hδ hδM hlog hr hθ0 hθ h12 h10 hc0 hHf hHL
+    obtain ⟨hsA', hsf', -⟩ := pf_sizes hG h4L hM3 hsep hRM4 hMw hn hmn hκp hβ hδ hδM hlog hr hθ0 hθ h12 h10 hc0 hHf hHL
       hHV hHr h0f h0L h0V h0r hTf hTL hTV hTr hTl hTfac hR' hc2 hγ0 hv' hskew' hadm' ht' hBpos hBT
     obtain ⟨-, -, hA, hf, -, -, -, -, -⟩ := PC 𝔟 h𝔟 hE
     obtain ⟨-, -, hA', hf', -, -, -, -, -⟩ := pf_consts hBT1 hBB hcTr ha5 hCTr hC7 hC71 hγ0 hγD
@@ -383,7 +383,7 @@ theorem pf_conclusions (hwep : WalkExpansionParametersStatement G hD RW) (h28 : 
         hHV hHr h0f h0L h0V h0r hTf hTL hTV hTr hTl hTfac hwep h28 hloc hinst hBpos hBT ha₅ h4 P hGeo hPm hR' hc512
         hc2 hcP1 hcP2 hcA1 hcA2 hc6 hγ0 hγC hσ hvw hskw (hgood0 τ φ) (χ := χ) h𝔟 hb1 (𝔣 := 𝔣) (ψf := ψf)
         (by linarith only [hA, ha₅]) (by linarith only [hf64, ha₅]) (by linarith only [hE10, ha₅])
-    · obtain ⟨hsA', hsf'⟩ := pf_sizes hG h4L hM3 hsep hRM4 hMw hn hmn hκp hβ hδ hδM hlog hr hθ0 hθ h12 h10 hc0 hHf hHL
+    · obtain ⟨hsA', hsf', -⟩ := pf_sizes hG h4L hM3 hsep hRM4 hMw hn hmn hκp hβ hδ hδM hlog hr hθ0 hθ h12 h10 hc0 hHf hHL
         hHV hHr h0f h0L h0V h0r hTf hTL hTV hTr hTl hTfac hR' hc2 hγ0 hv' hskew' hadm' ht' hBpos hBT
       obtain ⟨hEb, hfD, hf0⟩ := hsplitE 𝔟 Φ.U 𝔣.val hE
       obtain ⟨hEb', hfD', hf0'⟩ := hsplitE 𝔟' (Quad.move U' v').U 𝔣'.val hE'
@@ -493,6 +493,74 @@ theorem pf_conclusions (hwep : WalkExpansionParametersStatement G hD RW) (h28 : 
     intro 𝔟 h𝔟 hE
     obtain ⟨-, -, hA, hf, -, -, -, -, -⟩ := PC 𝔟 h𝔟 hE
     exact ⟨hA.trans (by linarith only [ha₅]), hf.trans (by linarith only [ha₅])⟩
+  · -- (xi) the field at the data `0`: (vii) with `𝔟 = 0` and the force `𝔣₀`, whose block norms are at most twice its
+    -- response norm (`yNorm_le_response`), at most `3B_TΓγ` (`pf_sizes`)
+    intro y
+    have hz : ℋs 0 0 = 0 := paramFieldSrc_zero hG h4L hM3 hsep hRM4 hMw hn hmn hκp hβ hδ hδM hlog hr hθ0 hθ h12 h10
+      hc0 hHf hHL hHV hHr h0f h0L h0V h0r hTf hTL hTV hTr hTl hTfac hwep h28 hloc hinst hBpos hBT P hGeo hPm hR' hc512
+      hc2 hcP1 hcP2 hcA1 hcA2 hc6 hγ0 hγC hσ hv hskew hadm ht ha₅ h4
+    have hz0 : landauFieldNorm Φ.U (fun _ => 1) (0 : F1) < a₅ / 4 := by
+      rw [landauFieldNorm_zero']; linarith only [ha₅]
+    have hBT0 : 0 ≤ BT := zero_le_one.trans hBT1
+    set M := 2 * (3 * BT * (Γ * γ)) with hMdef
+    have hM0 : 0 ≤ M := by have := mul_nonneg hΓ hγ0; positivity
+    have hw := pfWeight_rate (S := S) (by linarith only [hθ0] : (0 : ℝ) ≤ θ / 2) y
+    -- the block norms of `𝔣₀`
+    have hMy : ∀ y' : Bp S, pfWeight S (θ / 2) y y' * yNorm Φ.U β f₀.val y' ≤ M := by
+      intro y'
+      have hy1 := yNorm_le_response Φ.U β f₀.val (w := fun _ => (1 : ℝ)) (fun _ => one_pos) y'
+      rw [one_mul] at hy1
+      have hwle : pfWeight S (θ / 2) y y' ≤ 1 := by
+        simp only [pfWeight]
+        rw [Real.exp_le_one_iff, neg_nonpos]
+        exact mul_nonneg (by linarith only [hθ0]) ENNReal.toReal_nonneg
+      have hyn := yNorm_nonneg Φ.U β f₀.val y'
+      have hr2 : yNorm Φ.U β f₀.val y' ≤ M := by
+        rw [hMdef]
+        have := mul_le_mul_of_nonneg_left hsr (zero_le_two : (0 : ℝ) ≤ 2)
+        linarith only [hy1, this]
+      calc pfWeight S (θ / 2) y y' * yNorm Φ.U β f₀.val y' ≤ 1 * yNorm Φ.U β f₀.val y' :=
+            mul_le_mul_of_nonneg_right hwle hyn
+        _ ≤ M := by rw [one_mul]; exact hr2
+    have h1 := yNorm_le_response Φ.U β (ℋs 0 f₀).val hw.1 y
+    rw [pfWeight_self, one_mul] at h1
+    have h2 := paramFieldSrc_lipschitz hG h4L hM3 hsep hRM4 hMw hn hmn hκp hβ hδ hδM hlog hr hθ0 hθ h12 h10 hc0 hHf
+      hHL hHV hHr h0f h0L h0V h0r hTf hTL hTV hTr hTl hTfac hwep h28 hloc hinst hBpos hBT P hGeo hPm hR' hc512 hc2
+      hcP1 hcP2 hcA1 hcA2 hc6 hγ0 hγC hσ hv hskew hadm ht ha₅ h4 hB'0.le hC70 hw hz0L hz0L hbn0 hbn0
+      (by linarith only [hA00, ha₅]) hA0' (𝔣 := f₀) (𝔣' := 0) (by linarith only [hf00, ha₅]) hz0
+    have e1 : (paramFieldSrc hG m n Yc σ ωH KH ω0 K0 ωT KT (retainedLinearisingRadius S.L c₄ κ κ' B') a₅
+        (extendParam σ t) (Quad.move U v) 0 f₀ - paramFieldSrc hG m n Yc σ ωH KH ω0 K0 ωT KT
+        (retainedLinearisingRadius S.L c₄ κ κ' B') a₅ (extendParam σ t) (Quad.move U v) 0 0).val =
+        (ℋs 0 f₀).val := by
+      show (ℋs 0 f₀ - ℋs 0 0).val = _
+      rw [hz, sub_zero]
+    rw [e1, sub_zero, sub_zero] at h2
+    have h3 := layerNorm_le_sum (Z := Zs) (fun z => (hw.1 z).le) (0 : retainedTripleSetRows Zs → Mat)
+    replace h3 : retainedTripleSetLayerNorm Zs (pfWeight S (θ / 2) y) (0 : retainedTripleSetRows Zs → Mat) ≤ 0 :=
+      h3.trans (le_of_eq (by simp))
+    have h4' := response_le_of_yNorm hRM4 Φ.U β f₀.val (by linarith only [hθ0] : (0 : ℝ) ≤ θ / 2) hw hM0 hMy
+    set X := (S.L : ℝ) ^ 2 * Real.exp (θ / 2 * (4 * S.L + 2)) with hXdef
+    have hck0 : 0 ≤ CTr * k ^ 7 := by positivity
+    have hfield : (ℋ 0).val = (ℋs 0 f₀).val := rfl
+    have hBTC : BT ≤ C₁₉ * Real.exp (16 * κp) :=
+      hBB.trans (hB'k.trans (mul_le_mul_of_nonneg_right hC19k (Real.exp_pos _).le))
+    have hMC : M ≤ 6 * C₁₉ * Real.exp (16 * κp) * (Γ * γ) := by
+      rw [hMdef]
+      have := mul_nonneg hΓ hγ0
+      nlinarith only [hBTC, this]
+    have hC190 : 0 ≤ C₁₉ := hck0.trans ((le_mul_of_one_le_left hck0 (by linarith only [hX0])).trans hC19a)
+    rw [hfield]
+    calc yNorm Φ.U β (ℋs 0 f₀).val y ≤ 2 * (C₇ * (0 + (2 + X) * M)) :=
+          h1.trans (mul_le_mul_of_nonneg_left (h2.trans (mul_le_mul_of_nonneg_left (add_le_add h3 h4') hC70))
+            zero_le_two)
+      _ ≤ 2 * (CTr * k ^ 7 * E * ((2 + X) * (0 + M))) := by
+          gcongr
+          · nlinarith only [hX0, hM0]
+      _ = 2 * (2 + X) * (CTr * k ^ 7) * E * M := by ring
+      _ ≤ C₁₉ * E * M := by gcongr
+      _ ≤ C₁₉ * E * (6 * C₁₉ * Real.exp (16 * κp) * (5 * (S.L : ℝ) ^ 4 * (S.L : ℝ) ^ (2 * β) * γ)) := by
+          refine mul_le_mul_of_nonneg_left ?_ (mul_nonneg hC190 (Real.exp_pos _).le)
+          rw [← hΓdef]; linarith only [hMC]
 
 end WalkFamilies
 end CoreLean

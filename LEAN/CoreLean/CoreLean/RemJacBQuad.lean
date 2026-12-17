@@ -26,7 +26,7 @@ open Lattices SeqDom SequenceAverages SequenceIndex WalkLocal SFBounds BlockForm
 quadruple at `w₀` lies in `𝔔(□, 0)` and whose `□̃¹` contains a box containing the first end of `b`, and `gA₀` small. -/
 theorem jacB_quad {N : ℕ} [NeZero N] (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats) (hN : 1 ≤ N) (h : ℕ)
     (h28 : 28 ≤ 2 * h + 1) (rM : ℝ) (hrM : 0 < rM) :
-    ∃ c Cb rd : ℝ, 0 < c ∧ 0 ≤ Cb ∧ 0 < rd ∧ ∀ (S : SeqDom), hS S = h → ∀ {n : ℕ} (hn : n < S.k) (mw : ℕ)
+    ∃ c Cb rd Cd : ℝ, 0 < c ∧ 0 ≤ Cb ∧ 0 < rd ∧ 0 ≤ Cd ∧ ∀ (S : SeqDom), hS S = h → ∀ {n : ℕ} (hn : n < S.k) (mw : ℕ)
       (hmw : mw ≤ (oldSeq S n).mM) (hC : RetainedBaseCells (oldSeq S n) mw)
       {hM : 12 ≤ (walkSeq S n mw hmw hC).L ^ (walkSeq S n mw hmw hC).mM}
       {hR : 12 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R}
@@ -58,10 +58,15 @@ theorem jacB_quad {N : ℕ} [NeZero N] (G : GaugeGroup N) (hG : G.LieInput) (hGc
         2 * Lr (hS S) ^ 3 * (Cul (hS S) rM * ((1 + 2 * Lr (hS S) ^ 3 * Cb) * ‖(g : ℂ) • A₀‖) ^ 2) < rd →
       AnalyticAt ℂ (fun p : W × Form1 N (nn (hS S) S.mT S.k n) =>
         Complex.log (detC hG (BprimeW cset bset rM (Vq (hS S) S.mT S.k (Quad.move U (v + φ p.1)).U n)
-          ((g : ℂ) • p.2) b.1 b.2))) (w₀, A₀) := by
+          ((g : ℂ) • p.2) b.1 b.2))) (w₀, A₀) ∧
+      ‖Complex.log (detC hG (BprimeW cset bset rM (Vq (hS S) S.mT S.k (Quad.move U (v + φ w₀)).U n)
+          ((g : ℂ) • A₀) b.1 b.2))‖ ≤
+        Cd * ((1 + 2 * Lr (hS S) ^ 3 * Cb) * ‖(g : ℂ) • A₀‖ +
+          2 * Lr (hS S) ^ 3 * (Cul (hS S) rM * ((1 + 2 * Lr (hS S) ^ 3 * Cb) * ‖(g : ℂ) • A₀‖) ^ 2)) := by
   obtain ⟨c, Cb, hc, hCb, HB⟩ := box_Bprime_cube G hGc hN h h28 rM hrM
-  obtain ⟨rd, hrd, Hd⟩ := detC_slit_ball hG
-  refine ⟨c, Cb, rd, hc, hCb, hrd, ?_⟩
+  obtain ⟨rs, hrs, Hd⟩ := detC_slit_ball hG
+  obtain ⟨Cd, rl, hCd, hrl, Hl⟩ := norm_log_detC_le hG
+  refine ⟨c, Cb, min rs rl, Cd, hc, hCb, lt_min hrs hrl, hCd, ?_⟩
   intro S hSh n hn mw hmw hC hM hR hD hlev hR2 hRM hML hR8 RW 𝔔 h𝔔 U v W _ _ φ cset bset hcO q hq w₀ hΦ yl hbox
     b hb g A₀ hA hAd
   have HB' := HB S hSh hn mw hmw hC hD hlev hR2 hRM hML hR8 (RW := RW) 𝔔 h𝔔 U (v + φ w₀) cset bset hcO q hq hΦ yl
@@ -91,11 +96,13 @@ theorem jacB_quad {N : ℕ} [NeZero N] (G : GaugeGroup N) (hG : G.LieInput) (hGc
     have e2 : (p - (w₀, A₀)).2 + A₀ = p.2 := by simp
     simp only [Function.comp_apply, e1, e2]
   -- the determinant lies off the negative axis
+  have hBb := (HB'.1 ((g : ℂ) • A₀)) hA.le
   have hslit : detC hG (BprimeW cset bset rM (Vq (hS S) S.mT S.k (Quad.move U (v + φ w₀)).U n) ((g : ℂ) • A₀)
       b.1 b.2) ∈ Complex.slitPlane :=
-    Hd _ (lt_of_le_of_lt ((HB'.1 ((g : ℂ) • A₀)) hA.le) hAd)
+    Hd _ (lt_of_le_of_lt hBb (hAd.trans_le (min_le_left _ _)))
   have hd := AnalyticAt.comp_of_eq (g := detC hG) (analyticAt_detC hG _) hcomp rfl
-  exact AnalyticAt.comp_of_eq (g := Complex.log) (analyticAt_clog hslit) hd rfl
+  refine ⟨AnalyticAt.comp_of_eq (g := Complex.log) (analyticAt_clog hslit) hd rfl, ?_⟩
+  exact (Hl _ (hBb.trans (hAd.trans_le (min_le_right _ _)).le)).trans (mul_le_mul_of_nonneg_left hBb hCd)
 
 end WalkFamilies
 end CoreLean

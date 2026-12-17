@@ -1,6 +1,7 @@
 import CoreLean.RemTransFrame
 import CoreLean.RemGoodMoved
 import CoreLean.RemRowsQuad
+import CoreLean.RemQuotMoved
 
 /-! # The gauge-fixing terms at the quadruples of a family
 
@@ -11,7 +12,8 @@ import CoreLean.RemRowsQuad
   `(1 + K)‖gA₀‖ + 2L³C_ul((1 + K)‖gA₀‖)² ≤ c'` on the bonds of the box, `box_Bprime_cube`);
 * the components of `B'` on `B¹(y)` are holomorphic in `(w, A)` at `(w₀, A₀)` (`box_Bprime_cube` at the quadruple
   `v + φw₀`, shifted);
-and `gaugeTerm_moved_block_analyticAt` gives the holomorphy of `G_y` in `(w, A)` at `(w₀, A₀)` (`gaugeY_quad`).
+and `gaugeTerm_moved_block_analyticAt` gives the holomorphy of `G_y` in `(w, A)` at `(w₀, A₀)`; the quotients of the
+transports are within `½` of `id` (`quot_moved_small`), so `|G_y| ≤ 3(2h + 1)⁴` (`norm_gaugeTerm_le`; `gaugeY_quad`).
 * `gaugeY_quad`. -/
 
 open scoped Matrix.Norms.L2Operator
@@ -63,22 +65,29 @@ theorem gaugeY_quad {N : ℕ} [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.ma
       AnalyticAt ℂ (fun p : W × Form1 N (nn (hS S) S.mT S.k n) =>
         gaugeTerm (Vq (hS S) S.mT S.k (Quad.move U (v + φ p.1)).U n)
           (BprimeW cset bset rM (Vq (hS S) S.mT S.k (Quad.move U (v + φ p.1)).U n) ((g : ℂ) • p.2)) yl (hS S))
-        (w₀, A₀) := by
+        (w₀, A₀) ∧
+      ‖gaugeTerm (Vq (hS S) S.mT S.k (Quad.move U (v + φ w₀)).U n)
+          (BprimeW cset bset rM (Vq (hS S) S.mT S.k (Quad.move U (v + φ w₀)).U n) ((g : ℂ) • A₀)) yl (hS S)‖ ≤
+        3 * (2 * (hS S : ℝ) + 1) ^ 4 := by
   have hh : 1 ≤ h := by omega
   obtain ⟨c₁, hc₁, HG⟩ := RetainedUnit.gaugeTerm_moved_block_analyticAt G hGc hN h hh
   obtain ⟨c₂, hc₂, Hg⟩ := goodAt_small G hGc hN h hh
   obtain ⟨c₃, c', hc₃, hc', Hm⟩ := goodAt_moved_small G hGc hN h hh
   obtain ⟨c₄, Cb, hc₄, hCb, HB⟩ := box_Bprime_cube G hGc hN h h28 rM hrM
-  refine ⟨min (min c₁ c₂) (min c₃ c₄), Cb, c', lt_min (lt_min hc₁ hc₂) (lt_min hc₃ hc₄), hCb, hc', ?_⟩
+  obtain ⟨c₅, c'', hc₅, hc'', Hq⟩ := quot_moved_small G hGc hN h hh
+  refine ⟨min (min (min c₁ c₂) (min c₃ c₄)) c₅, Cb, min c' c'',
+    lt_min (lt_min (lt_min hc₁ hc₂) (lt_min hc₃ hc₄)) hc₅, hCb, lt_min hc' hc'', ?_⟩
   intro S hSh n hn mw hmw hC hM hR hD hlev hR2 hRM hML hR8 RW 𝔔 h𝔔 U v W _ _ φ cset bset hcO q hq hqn w₀ hΦ yl
     hbox g A₀ hA hAc
   -- the smallness at `□`
-  obtain ⟨α, α₁, hα, hα₁, hαc, U0, B, hUB0, hSW⟩ := h𝔔 q hΦ
+  obtain ⟨α, α₁, hα, hα₁, hαc', U0, B, hUB0, hSW⟩ := h𝔔 q hΦ
+  have hαc : α + α₁ < min (min c₁ c₂) (min c₃ c₄) := hαc'.trans_le (min_le_left _ _)
+  have hαc5 : α + α₁ < c₅ := hαc'.trans_le (min_le_right _ _)
   rw [hqn] at hSW
   have hbox9 : (⋃ z ∈ DeltaP yl (hS S), blockN S n z) ⊆ enl (S := walkSeq S n mw hmw hC) q 9 :=
     hbox.trans (enl_mono' q (by norm_num))
   have h𝔔4 : ∀ q, 𝔔 q 0 ⊆ QSmall G c₄ 9 q := fun q _ hx =>
-    qSmall_mono_c ((min_le_right _ _).trans (min_le_right _ _)) (h𝔔 q hx)
+    qSmall_mono_c ((min_le_left _ _).trans ((min_le_right _ _).trans (min_le_right _ _))) (h𝔔 q hx)
   have HB' := HB S hSh hn mw hmw hC hD hlev hR2 hRM hML hR8 (RW := RW) 𝔔 h𝔔4 U (v + φ w₀) cset bset hcO q hq hΦ yl
     hbox
   -- the family of configurations
@@ -121,7 +130,12 @@ theorem gaugeY_quad {N : ℕ} [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.ma
   have hg2 := Hm (walkSeq S n mw hmw hC) hSh hlev hn.le hα hα₁
     (hαc.trans_le ((min_le_right _ _).trans (min_le_left _ _))) hSW (Quad.move U (v + φ w₀)).U hUB0 yl hbox9
     (BprimeW cset bset rM (Vq (hS S) S.mT S.k (Quad.move U (v + φ w₀)).U n) ((g : ℂ) • A₀))
-    (fun ρ z hz => ((HB' ρ z (inBc_deltaP hz.1)).1 ((g : ℂ) • A₀) hA.le).trans hAc)
+    (fun ρ z hz => ((HB' ρ z (inBc_deltaP hz.1)).1 ((g : ℂ) • A₀) hA.le).trans (hAc.trans (min_le_left _ _)))
+  -- the quotients of the transports, and the bound of `G_y`
+  have hq2 := Hq (walkSeq S n mw hmw hC) hSh hlev hn.le hα hα₁ hαc5 hSW (Quad.move U (v + φ w₀)).U hUB0 yl hbox9
+    (BprimeW cset bset rM (Vq (hS S) S.mT S.k (Quad.move U (v + φ w₀)).U n) ((g : ℂ) • A₀))
+    (fun ρ z hz => ((HB' ρ z (inBc_deltaP hz.1)).1 ((g : ℂ) • A₀) hA.le).trans (hAc.trans (min_le_right _ _)))
+  refine ⟨?_, norm_gaugeTerm_le _ _ yl (hS S) fun x => hq2 x⟩
   exact HG (walkSeq S n mw hmw hC) hSh hlev hn.le hα hα₁
     (hαc.trans_le ((min_le_left _ _).trans (min_le_left _ _))) hSW
     (fun p : W × Form1 N (nn (hS S) S.mT S.k n) => (Quad.move U (v + φ p.1)).U) (w₀, A₀) hP hUB0 yl hbox9

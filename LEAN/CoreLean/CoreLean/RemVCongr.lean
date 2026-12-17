@@ -1,4 +1,5 @@
 import CoreLean.RemSumLocal
+import CoreLean.RemT2Family
 import CoreLean.RemCubeLift
 import CoreLean.RemLocalI
 
@@ -23,6 +24,28 @@ variable {ι F : Type*} [Fintype ι] [DecidableEq ι] [NormedAddCommGroup F] [No
 theorem T2_congr_nhds {f g : (ι → F) → ℂ} (h : f =ᶠ[𝓝 0] g) (A : ι → F) : T2 f A = T2 g A := by
   unfold T2
   rw [h.eq_of_nhds, h.fderiv_eq, h.fderiv.fderiv_eq]
+
+
+/-- **`T₂` of two functions which agree near `0` through an idempotent projection**: if `f₁(A) = f₂(A')` for `A, A'`
+in a neighbourhood `D` of `0` stable under `P` with `PA = PA'`, and `f₂` is twice differentiable at `0`, then
+`T₂f₁(A₁) = T₂f₂(A₂)` whenever `PA₁ = PA₂`. -/
+theorem T2_congr_proj [CompleteSpace F] (P : (ι → F) →L[ℂ] (ι → F)) (hP : P.comp P = P) {f₁ f₂ : (ι → F) → ℂ}
+    (hf₂ : ContDiffAt ℂ 2 f₂ 0) {D : Set (ι → F)} (hD : D ∈ 𝓝 (0 : ι → F)) (hPD : ∀ A ∈ D, P A ∈ D)
+    (hf : ∀ A ∈ D, ∀ A' ∈ D, P A = P A' → f₁ A = f₂ A') {A₁ A₂ : ι → F} (hAA : P A₁ = P A₂) :
+    T2 f₁ A₁ = T2 f₂ A₂ := by
+  have hPP : ∀ A, P (P A) = P A := fun A => by
+    have := congrArg (fun L : (ι → F) →L[ℂ] (ι → F) => L A) hP
+    simpa using this
+  -- the germs: `f₁ = f₂ = f₂ ∘ P` near `0`
+  have h12 : f₁ =ᶠ[𝓝 0] f₂ := Filter.eventually_of_mem hD fun A hA => hf A hA A hA rfl
+  have h2P : f₂ =ᶠ[𝓝 0] (f₂ ∘ P) := Filter.eventually_of_mem hD fun A hA =>
+    ((hf A hA A hA rfl).symm.trans (hf A hA (P A) (hPD A hA) (hPP A).symm))
+  have hP0 : P 0 = 0 := map_zero P
+  have hfP : ContDiffAt ℂ 2 (f₂ ∘ P) 0 := by
+    have h : ContDiffAt ℂ 2 f₂ (P 0) := by rw [hP0]; exact hf₂
+    exact h.comp 0 P.contDiff.contDiffAt
+  have hloc : ∀ A, (f₂ ∘ P) (P A) = (f₂ ∘ P) A := fun A => by simp only [Function.comp_apply, hPP]
+  rw [T2_congr_nhds h12, T2_congr_nhds h2P, T2_congr_nhds h2P, T2_local P hfP hloc hAA]
 
 variable {α κ π ρ : Type*} [DecidableEq α]
 

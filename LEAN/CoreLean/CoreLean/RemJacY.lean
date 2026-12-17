@@ -8,6 +8,7 @@ import CoreLean.RemUnionCube
 `½Ma_n` of the first end of `b₀(c)` (respectively of `b`) and the quadruple is admissible on `Y_s`, the cube of
 `cube_of_ball` lies in `Y_s`, so the quadruple lies in `𝔔(□, 0)` there, and the box of `c` (of the first end of `b`)
 lies in `□̃¹` (`box_of_lbc_enl`, `box_sub_enl_succ`): `jacC_quad`, `jacB_quad` apply (`jacC_Y`, `jacB_Y`).
+The bounds `|J_c| ≤ (3/2)K_d‖(Lq_c)⁻¹K_c‖` and `|J_b| ≤ C_d‖B'(b)‖` come with them.
 * `jacC_Y`, `jacB_Y`. -/
 
 open scoped Matrix.Norms.L2Operator
@@ -58,7 +59,11 @@ theorem jacC_Y {N : ℕ} [NeZero N] (G : GaugeGroup N) (hG : G.LieInput) (hGc : 
         ((1 + 2 * Lr (hS S) ^ 3 * Cb) * ‖(g : ℂ) • A₀‖))) ≤ 1 →
       AnalyticAt ℂ (fun p : W × Form1 N (nn (hS S) S.mT S.k n) =>
         JcW hG cset rM (Vq (hS S) S.mT S.k (Quad.move U (v + φ p.1)).U n)
-          (CmapW cset bset (Vq (hS S) S.mT S.k (Quad.move U (v + φ p.1)).U n) ((g : ℂ) • p.2)) c₀) (w₀, A₀) := by
+          (CmapW cset bset (Vq (hS S) S.mT S.k (Quad.move U (v + φ p.1)).U n) ((g : ℂ) • p.2)) c₀) (w₀, A₀) ∧
+      ‖JcW hG cset rM (Vq (hS S) S.mT S.k (Quad.move U (v + φ w₀)).U n)
+          (CmapW cset bset (Vq (hS S) S.mT S.k (Quad.move U (v + φ w₀)).U n) ((g : ℂ) • A₀)) c₀‖ ≤
+        3 / 2 * (detK hG * (2 * Lr (hS S) ^ 3 * (4 * Cul (hS S) rM *
+          ((1 + 2 * Lr (hS S) ^ 3 * Cb) * ‖(g : ℂ) • A₀‖)))) := by
   obtain ⟨c, Cb, hc, hCb, HJ⟩ := jacC_quad G hG hGc hN h h28 rM hrM
   refine ⟨c, Cb, hc, hCb, ?_⟩
   intro S hSh n hn mw hmw hC hM hR hD hlev hML hR8 h22 𝔔 h𝔔 U v W _ _ φ cset bset hcO c₀ hc₀ RW Ys hYs w₀ hadm g A₀
@@ -72,7 +77,7 @@ theorem jacC_Y {N : ℕ} [NeZero N] (G : GaugeGroup N) (hG : G.LieInput) (hGc : 
 /-- **`J_b` of a union at a quadruple admissible on it** is holomorphic in `(w, A)`. -/
 theorem jacB_Y {N : ℕ} [NeZero N] (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats) (hN : 1 ≤ N) (h : ℕ)
     (h28 : 28 ≤ 2 * h + 1) (rM : ℝ) (hrM : 0 < rM) :
-    ∃ c Cb rd : ℝ, 0 < c ∧ 0 ≤ Cb ∧ 0 < rd ∧ ∀ (S : SeqDom), hS S = h → ∀ {n : ℕ} (hn : n < S.k) (mw : ℕ)
+    ∃ c Cb rd Cd : ℝ, 0 < c ∧ 0 ≤ Cb ∧ 0 < rd ∧ 0 ≤ Cd ∧ ∀ (S : SeqDom), hS S = h → ∀ {n : ℕ} (hn : n < S.k) (mw : ℕ)
       (hmw : mw ≤ (oldSeq S n).mM) (hC : RetainedBaseCells (oldSeq S n) mw)
       {hM : 12 ≤ (walkSeq S n mw hmw hC).L ^ (walkSeq S n mw hmw hC).mM}
       {hR : 12 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R}
@@ -107,9 +112,13 @@ theorem jacB_Y {N : ℕ} [NeZero N] (G : GaugeGroup N) (hG : G.LieInput) (hGc : 
         2 * Lr (hS S) ^ 3 * (Cul (hS S) rM * ((1 + 2 * Lr (hS S) ^ 3 * Cb) * ‖(g : ℂ) • A₀‖) ^ 2) < rd →
       AnalyticAt ℂ (fun p : W × Form1 N (nn (hS S) S.mT S.k n) =>
         Complex.log (detC hG (BprimeW cset bset rM (Vq (hS S) S.mT S.k (Quad.move U (v + φ p.1)).U n)
-          ((g : ℂ) • p.2) b.1 b.2))) (w₀, A₀) := by
-  obtain ⟨c, Cb, rd, hc, hCb, hrd, HB⟩ := jacB_quad G hG hGc hN h h28 rM hrM
-  refine ⟨c, Cb, rd, hc, hCb, hrd, ?_⟩
+          ((g : ℂ) • p.2) b.1 b.2))) (w₀, A₀) ∧
+      ‖Complex.log (detC hG (BprimeW cset bset rM (Vq (hS S) S.mT S.k (Quad.move U (v + φ w₀)).U n)
+          ((g : ℂ) • A₀) b.1 b.2))‖ ≤
+        Cd * ((1 + 2 * Lr (hS S) ^ 3 * Cb) * ‖(g : ℂ) • A₀‖ +
+          2 * Lr (hS S) ^ 3 * (Cul (hS S) rM * ((1 + 2 * Lr (hS S) ^ 3 * Cb) * ‖(g : ℂ) • A₀‖) ^ 2)) := by
+  obtain ⟨c, Cb, rd, Cd, hc, hCb, hrd, hCd, HB⟩ := jacB_quad G hG hGc hN h h28 rM hrM
+  refine ⟨c, Cb, rd, Cd, hc, hCb, hrd, hCd, ?_⟩
   intro S hSh n hn mw hmw hC hM hR hD hlev hR2 hRM hML hR8 h22 RW' 𝔔 h𝔔 U v W _ _ φ cset bset hcO b hbO RW Ys hYs w₀
     hadm g A₀ hA hAd
   obtain ⟨q, hq, hqn, hx0, h9⟩ := cube_of_ball mw hmw hC hn hD (by omega) h22 (lbOf hn b hbO)

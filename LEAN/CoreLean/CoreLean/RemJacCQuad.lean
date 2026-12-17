@@ -63,7 +63,11 @@ theorem jacC_quad {N : ℕ} [NeZero N] (G : GaugeGroup N) (hG : G.LieInput) (hGc
         ((1 + 2 * Lr (hS S) ^ 3 * Cb) * ‖(g : ℂ) • A₀‖))) ≤ 1 →
       AnalyticAt ℂ (fun p : W × Form1 N (nn (hS S) S.mT S.k n) =>
         JcW hG cset rM (Vq (hS S) S.mT S.k (Quad.move U (v + φ p.1)).U n)
-          (CmapW cset bset (Vq (hS S) S.mT S.k (Quad.move U (v + φ p.1)).U n) ((g : ℂ) • p.2)) c₀) (w₀, A₀) := by
+          (CmapW cset bset (Vq (hS S) S.mT S.k (Quad.move U (v + φ p.1)).U n) ((g : ℂ) • p.2)) c₀) (w₀, A₀) ∧
+      ‖JcW hG cset rM (Vq (hS S) S.mT S.k (Quad.move U (v + φ w₀)).U n)
+          (CmapW cset bset (Vq (hS S) S.mT S.k (Quad.move U (v + φ w₀)).U n) ((g : ℂ) • A₀)) c₀‖ ≤
+        3 / 2 * (detK hG * (2 * Lr (hS S) ^ 3 * (4 * Cul (hS S) rM *
+          ((1 + 2 * Lr (hS S) ^ 3 * Cb) * ‖(g : ℂ) • A₀‖)))) := by
   have hh : 1 ≤ h := by omega
   obtain ⟨c₁, hc₁, HJ⟩ := JcW_moved_analyticAt G hG hGc hN h hh rM hrM
   obtain ⟨c₂, hc₂, HM⟩ := moved_bond_analytic_small G hGc hN h hh rM hrM
@@ -161,13 +165,12 @@ theorem jacC_quad {N : ℕ} [NeZero N] (G : GaugeGroup N) (hG : G.LieInput) (hGc
     (CmapW cset bset (Vq (hS S) S.mT S.k (P (w₀, A₀)) n) ((g : ℂ) • A₀)) (by
       have h0 := norm_nonneg ((g : ℂ) • A₀)
       linarith only [hCb, hA])
-  have hslit : detLie hG (ContinuousLinearMap.id ℂ (Matrix (Fin N) (Fin N) ℂ) -
-      (qinvW (Vq (hS S) S.mT S.k (P (w₀, A₀)) n) c₀).comp
-        (KcW cset rM (Vq (hS S) S.mT S.k (P (w₀, A₀)) n)
-          (CmapW cset bset (Vq (hS S) S.mT S.k (P (w₀, A₀)) n) ((g : ℂ) • A₀)) c₀)) ∈ Complex.slitPlane := by
-    refine detLie_slit hG _ ?_
+  -- `‖(Lq_c)⁻¹K_c‖ ≤ 2L³ · 4C_ul(1 + K)‖gA₀‖`
+  have hTb : ‖(qinvW (Vq (hS S) S.mT S.k (P (w₀, A₀)) n) c₀).comp
+      (KcW cset rM (Vq (hS S) S.mT S.k (P (w₀, A₀)) n)
+        (CmapW cset bset (Vq (hS S) S.mT S.k (P (w₀, A₀)) n) ((g : ℂ) • A₀)) c₀)‖ ≤
+      2 * Lr (hS S) ^ 3 * (4 * Cul (hS S) rM * ((1 + 2 * Lr (hS S) ^ 3 * Cb) * ‖(g : ℂ) • A₀‖)) := by
     have hL0 : 0 ≤ Lr (hS S) := (Lr_pos (hS S)).le
-    have hdK : 0 ≤ detK hG := (detK_pos hG).le
     have h1 := ContinuousLinearMap.opNorm_comp_le (qinvW (Vq (hS S) S.mT S.k (P (w₀, A₀)) n) c₀)
       (KcW cset rM (Vq (hS S) S.mT S.k (P (w₀, A₀)) n)
         (CmapW cset bset (Vq (hS S) S.mT S.k (P (w₀, A₀)) n) ((g : ℂ) • A₀)) c₀)
@@ -175,9 +178,18 @@ theorem jacC_quad {N : ℕ} [NeZero N] (G : GaugeGroup N) (hG : G.LieInput) (hGc
         (CmapW cset bset (Vq (hS S) S.mT S.k (P (w₀, A₀)) n) ((g : ℂ) • A₀)) c₀‖ ≤
         4 * Cul (hS S) rM * ((1 + 2 * Lr (hS S) ^ 3 * Cb) * ‖(g : ℂ) • A₀‖) :=
       hKc.trans (mul_le_mul_of_nonneg_left hCb (by positivity))
-    have h3 := mul_le_mul hqb h2 (norm_nonneg _) (by positivity)
-    have h4 := mul_le_mul_of_nonneg_left (h1.trans h3) (show 0 ≤ 2 * detK hG by positivity)
-    exact h4.trans hdet
+    exact h1.trans (mul_le_mul hqb h2 (norm_nonneg _) (by positivity))
+  have hTd : 2 * detK hG * ‖(qinvW (Vq (hS S) S.mT S.k (P (w₀, A₀)) n) c₀).comp
+      (KcW cset rM (Vq (hS S) S.mT S.k (P (w₀, A₀)) n)
+        (CmapW cset bset (Vq (hS S) S.mT S.k (P (w₀, A₀)) n) ((g : ℂ) • A₀)) c₀)‖ ≤ 1 :=
+    (mul_le_mul_of_nonneg_left hTb (show 0 ≤ 2 * detK hG by have := (detK_pos hG).le; positivity)).trans hdet
+  have hslit : detLie hG (ContinuousLinearMap.id ℂ (Matrix (Fin N) (Fin N) ℂ) -
+      (qinvW (Vq (hS S) S.mT S.k (P (w₀, A₀)) n) c₀).comp
+        (KcW cset rM (Vq (hS S) S.mT S.k (P (w₀, A₀)) n)
+          (CmapW cset bset (Vq (hS S) S.mT S.k (P (w₀, A₀)) n) ((g : ℂ) • A₀)) c₀)) ∈ Complex.slitPlane :=
+    detLie_slit hG _ hTd
+  refine ⟨?_, (norm_log_detLie_le hG _ hTd).trans (mul_le_mul_of_nonneg_left
+    (mul_le_mul_of_nonneg_left hTb (detK_pos hG).le) (by norm_num))⟩
   exact HJ (walkSeq S n mw hmw hC) hSh hlev hn.le hα hα₁ (hlt c₁ ((min_le_left _ _).trans (min_le_left _ _))) hSW
     P (w₀, A₀) hP hUB0 cset hc₀ (hboxN c₀ hc₀ (Or.inl rfl))
     (fun p => CmapW cset bset (Vq (hS S) S.mT S.k (P p) n) ((g : ℂ) • p.2)) hBc hnC hslit

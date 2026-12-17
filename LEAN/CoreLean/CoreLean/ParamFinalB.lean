@@ -63,7 +63,8 @@ include hG h4L hM3 hsep hRM4 hMw hn hmn hκp hβ hδ hδM hlog hr hθ0 hθ h12 h
 
 /-- **The sizes of the data of the triple at a quadruple**: `‖H₀(s)𝔟‖_{∞,*} ≤ B_s‖𝔟‖_{∞,(-1)}` for data with values in
 `𝔤^c`, and `‖𝔣₀‖_{∞,*} ≤ 3B_sγ''` for `𝔣₀ = G̃(s)π_Z𝐉`, `γ'' = 5L⁴L^{2β}γ`, by (T1), (T3) with the weight `1`
-(`pf_ops_good0`, `force_bound`) and the bounds (b) of the second entry on the enlargement (`triple_data`). -/
+(`pf_ops_good0`, `force_bound`) and the bounds (b) of the second entry on the enlargement (`triple_data`); the bound of
+`𝔣₀` holds in the response norm. -/
 theorem pf_sizes {σ : Finset Torus} {U : Config N (SequenceAverages.N0 S)} {t : σ → ℂ} {v : Q4}
     (hR' : 12 * S.L ≤ S.R) (hc2 : 32 * (S.L : ℝ) ^ 2 * ccube ≤ 1) (hγ0 : 0 ≤ γ)
     (hv : LieCQuad G v) (hskew : ∀ μ ν x, v.2.1 μ ν x = -v.2.1 ν μ x)
@@ -77,9 +78,12 @@ theorem pf_sizes {σ : Finset Torus} {U : Config N (SequenceAverages.N0 S)} {t :
     let op := paramTripleOps hG Zs m n Yc ωH KH ω0 K0 ωT KT (extendParam σ t) Φ
     (∀ 𝔟 : retainedTripleSetRows Zs → Mat, (∀ c, 𝔟 c ∈ G.lieC) →
       landauFieldNorm Φ.U (fun _ => 1) (op.H₀ 𝔟).val ≤ BT * retainedTripleSetLayerNorm Zs (fun _ => 1) 𝔟) ∧
-    landauFieldNorm Φ.U (fun _ => 1)
+    (landauFieldNorm Φ.U (fun _ => 1)
       (op.green (retainedTripleCompress hG Zs (retainedTripleSource Φ.U (Φ.K, Φ.ψ, Φ.p)))).val ≤
-        3 * BT * (5 * (S.L : ℝ) ^ 4 * (S.L : ℝ) ^ (2 * β) * γ) := by
+        3 * BT * (5 * (S.L : ℝ) ^ 4 * (S.L : ℝ) ^ (2 * β) * γ) ∧
+      retainedTripleResponseNorm Φ.U (fun _ => 1) β
+        (op.green (retainedTripleCompress hG Zs (retainedTripleSource Φ.U (Φ.K, Φ.ψ, Φ.p)))).val ≤
+        3 * BT * (5 * (S.L : ℝ) ^ 4 * (S.L : ℝ) ^ (2 * β) * γ)) := by
   intro Zs Φ op
   obtain ⟨-, -, -, hOps⟩ := pf_ops_good0 hG h4L hM3 hsep hRM4 hMw hn hmn hκp hβ hδ hδM hlog hr hθ0 hθ h12 h10 hc0
     hHf hHL hHV hHr h0f h0L h0V h0r hTf hTL hTV hTr hTl hTfac hadm ht hBpos hBT
@@ -96,9 +100,13 @@ theorem pf_sizes {σ : Finset Torus} {U : Config N (SequenceAverages.N0 S)} {t :
       have hN : (0 : ℝ) ≤ countND RW := by unfold countND; positivity
       have hL3 : (0 : ℝ) ≤ (S.L : ℝ) ^ (3 : ℝ) := Real.rpow_nonneg hL0.le _
       positivity) hBT
-    refine (retainedTripleResponseNorm_field_le _ _ hw0 β _).trans (hF.trans ?_)
-    unfold retainedTripleSetSourceNorm
-    nlinarith only [h1, h2, h3, hB0]
+    have hr : retainedTripleResponseNorm Φ.U (fun _ => 1) β
+        (op.green (retainedTripleCompress hG Zs (retainedTripleSource Φ.U (Φ.K, Φ.ψ, Φ.p)))).val ≤
+        3 * BT * (5 * (S.L : ℝ) ^ 4 * (S.L : ℝ) ^ (2 * β) * γ) := by
+      refine hF.trans ?_
+      unfold retainedTripleSetSourceNorm
+      nlinarith only [h1, h2, h3, hB0]
+    exact ⟨(retainedTripleResponseNorm_field_le _ _ hw0 β _).trans hr, hr⟩
 
 end WalkFamilies
 end CoreLean

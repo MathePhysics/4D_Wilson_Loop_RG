@@ -93,7 +93,7 @@ theorem hball_of_PF {G : GaugeGroup N} (hG : G.LieInput) {m n : ℕ} {Yc : Set T
   intro σ hσ t ht
   have hσ' : (σ : Set Torus) ⊆ paramCubes (S := S) m n Yc := (Finset.coe_subset.2 hσ).trans hσ₀
   have hadmσ := hadm.mono (YSigma_mono (S := S) (m := m) (n := n) (Yc := Yc) (Finset.coe_subset.2 hσ))
-  obtain ⟨-, -, -, -, -, -, -, -, -, hx⟩ := hPF σ hσ' U t v hv hskew hadmσ ht
+  obtain ⟨-, -, -, -, -, -, -, -, -, hx, -⟩ := hPF σ hσ' U t v hv hskew hadmσ ht
   exact hx (rowsOf (ZSigma hD m n Yc σ) 𝔟) (fun c => h𝔟 c.val) (h𝔟s σ hσ)
 
 include hG h4L hM3 hsep hRM4 hMw hn hmn hκp hβ hδ hδM hlog hr hθ0 hθ h12 h10 hc0 hHf hHL hHV hHr h0f h0L h0V h0r

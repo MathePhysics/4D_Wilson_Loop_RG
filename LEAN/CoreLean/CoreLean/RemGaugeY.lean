@@ -59,7 +59,9 @@ theorem gaugeY_Y {N : ℕ} [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats)
       (1 + 2 * Lr (hS S) ^ 3 * Cb) * ‖(g : ℂ) • A₀‖ +
         2 * Lr (hS S) ^ 3 * (Cul (hS S) rM * ((1 + 2 * Lr (hS S) ^ 3 * Cb) * ‖(g : ℂ) • A₀‖) ^ 2) ≤ c' →
       AnalyticAt ℂ (fun p : W × Form1 N (nn (hS S) S.mT S.k n) =>
-        gaugeYW S n cset bset rM (Vq (hS S) S.mT S.k (Quad.move U (v + φ p.1)).U n) g y p.2) (w₀, A₀) := by
+        gaugeYW S n cset bset rM (Vq (hS S) S.mT S.k (Quad.move U (v + φ p.1)).U n) g y p.2) (w₀, A₀) ∧
+      ‖gaugeYW S n cset bset rM (Vq (hS S) S.mT S.k (Quad.move U (v + φ w₀)).U n) g y A₀‖ ≤
+        3 * (2 * (hS S : ℝ) + 1) ^ 4 := by
   obtain ⟨c, Cb, c', hc, hCb, hc', HG⟩ := gaugeY_quad G hGc hN h h28 rM hrM
   refine ⟨c, Cb, c', hc, hCb, hc', ?_⟩
   intro S hSh n hn mw hmw hC hM hR hD hlev hR2 hRM hML hR8 h22 RW' 𝔔 h𝔔 U v W _ _ φ cset bset hcO y hyΓ RW Ys hYs
@@ -91,8 +93,10 @@ theorem gaugeY_Y {N : ℕ} [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats)
     (cm_lbOf_mem hn hb0) hx0
   have H := HG S hSh hn mw hmw hC hD hlev hR2 hRM hML hR8 (RW := RW') 𝔔 h𝔔 U v φ cset bset hcO q hq hqn w₀ hΦ
     (up (hS S) S.mT S.k n y) hbox g A₀ hA hAc
-  refine H.congr (Filter.Eventually.of_forall fun p => ?_)
-  simp only [gaugeYW, if_pos hyΓ]
+  refine ⟨H.1.congr (Filter.Eventually.of_forall fun p => ?_), ?_⟩
+  · simp only [gaugeYW, if_pos hyΓ]
+  · simp only [gaugeYW, if_pos hyΓ]
+    exact H.2
 
 end WalkFamilies
 end CoreLean

@@ -180,12 +180,12 @@ theorem VgQ_Y {N : ℕ} [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (h
   · -- the gauge-fixing terms
     obtain ⟨hyΓ', hyY⟩ := Finset.mem_filter.1 hy
     have hyΓ : levelPoint S (n + 1) y ∈ S.Γ (n + 1) := (Finset.mem_filter.1 hyΓ').2
-    refine ⟨HGY S hSh hn mw hmw hC hD hlev hR2 hRM hML hR8 h22 (RW' := RW)
+    refine ⟨(HGY S hSh hn mw hmw hC hD hlev hR2 hRM hML hR8 h22 (RW' := RW)
       (QXT (hM := hM) (hR := hR) (N := N) G ccube cE RX γ β) h𝔔2 U v φ cset bset hcO y hyΓ (RW := RW) _
-      (hYy y hyΓ hyY) w₀ hadm g A₀ hAg1 hAg2,
-      HGY S hSh hn mw hmw hC hD hlev hR2 hRM hML hR8 h22 (RW' := RW)
+      (hYy y hyΓ hyY) w₀ hadm g A₀ hAg1 hAg2).1,
+      (HGY S hSh hn mw hmw hC hD hlev hR2 hRM hML hR8 h22 (RW' := RW)
       (QXT (hM := hM) (hR := hR) (N := N) G ccube cE RX γ β) h𝔔2 U v φ cset bset hcO y hyΓ (RW := RW) _
-      (hYy y hyΓ hyY) w₀ hadm g 0 (by simpa using ha7) (by simpa using hc'.le)⟩
+      (hYy y hyΓ hyY) w₀ hadm g 0 (by simpa using ha7) (by simpa using hc'.le)).1⟩
 
 end WalkFamilies
 end CoreLean
