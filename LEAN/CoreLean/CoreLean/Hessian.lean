@@ -33,22 +33,49 @@ def curv (hG : G.LieInput) (U : Config N n) : Form2 N n :=
 def current (hG : G.LieInput) (U : Config N n) : Form1 N n := Ds2 a U (curv a hG U)
 
 /-- `eq:current-covariance` for the curvature: `F(U^u) = Ad_u F(U)` for a complex gauge
-transformation `u` with values in `G^c` (`lem:norms`(iii): `Ad_u` commutes with `π`). -/
-theorem curv_gauge (hG : G.LieInput) (U : Config N n) {u : Site n → GLN}
-    (hu : ∀ x, u x ∈ G.complexified) : curv a hG (U.gauge u) = AdF2 u (curv a hG U) := by
+transformation `u` with values in the stabiliser of `𝔤^c` (`lem:norms`(iii): `Ad_u` commutes with
+`π`).  The stabiliser contains `G` and `G^c` (`curv_gauge_of_mem_carrier`, `curv_gauge`). -/
+theorem curv_gauge_of_mem_lieCStabilizer (hG : G.LieInput) (U : Config N n) {u : Site n → GLN}
+    (hu : ∀ x, u x ∈ G.lieCStabilizer) : curv a hG (U.gauge u) = AdF2 u (curv a hG U) := by
   rcases Nat.eq_zero_or_pos N with rfl | hN
   · exact Subsingleton.elim _ _
   · have : NeZero N := ⟨hN.ne'⟩
     funext μ ν x
     simp only [curv, AdF2, plaq_gauge, imW_conj]
-    rw [← Ad, proj_Ad hG (hu x), Ad_smul]
+    rw [← Ad, proj_Ad_of_mem_lieCStabilizer hG (hu x), Ad_smul]
+
+/-- `eq:current-covariance` for the curvature, for a complex gauge transformation `u` with values
+in `G^c`. -/
+theorem curv_gauge (hG : G.LieInput) (U : Config N n) {u : Site n → GLN}
+    (hu : ∀ x, u x ∈ G.complexified) : curv a hG (U.gauge u) = AdF2 u (curv a hG U) :=
+  curv_gauge_of_mem_lieCStabilizer a hG U fun x ↦
+    GaugeGroup.complexified_le_lieCStabilizer hG (hu x)
+
+/-- `eq:current-covariance` for the curvature, for a gauge transformation `u` with values in `G`:
+`F(U^u) = Ad_u F(U)`, for every `G`, connected or not (`Ad_u` preserves `𝔤`, `lem:norms`(iii)). -/
+theorem curv_gauge_of_mem_carrier (hG : G.LieInput) (U : Config N n) {u : Site n → GLN}
+    (hu : ∀ x, u x ∈ G.carrier) : curv a hG (U.gauge u) = AdF2 u (curv a hG U) :=
+  curv_gauge_of_mem_lieCStabilizer a hG U fun x ↦ GaugeGroup.carrier_le_lieCStabilizer (hu x)
 
 /-- `eq:current-covariance`: `J(U^u) = Ad_u J(U)` for a complex gauge transformation `u` with
-values in `G^c`; in particular for one with values in `G` when `G ⊆ G^c`
-(`CoreLean.carrier_le_complexified`, for a closed connected `G`). -/
+values in the stabiliser of `𝔤^c`. -/
+theorem current_gauge_of_mem_lieCStabilizer (hG : G.LieInput) (U : Config N n)
+    {u : Site n → GLN} (hu : ∀ x, u x ∈ G.lieCStabilizer) :
+    current a hG (U.gauge u) = AdF1 u (current a hG U) := by
+  rw [current, curv_gauge_of_mem_lieCStabilizer a hG U hu, Ds2_gauge, current]
+
+/-- `eq:current-covariance`: `J(U^u) = Ad_u J(U)` for a complex gauge transformation `u` with
+values in `G^c`. -/
 theorem current_gauge (hG : G.LieInput) (U : Config N n) {u : Site n → GLN}
-    (hu : ∀ x, u x ∈ G.complexified) : current a hG (U.gauge u) = AdF1 u (current a hG U) := by
-  rw [current, curv_gauge a hG U hu, Ds2_gauge, current]
+    (hu : ∀ x, u x ∈ G.complexified) : current a hG (U.gauge u) = AdF1 u (current a hG U) :=
+  current_gauge_of_mem_lieCStabilizer a hG U fun x ↦
+    GaugeGroup.complexified_le_lieCStabilizer hG (hu x)
+
+/-- **`eq:current-covariance` for the gauge transformations with values in `G`**: `J(U^u) = Ad_u
+J(U)`, for every `G`, connected or not (`Ad_u` preserves `𝔤`, `lem:norms`(iii)). -/
+theorem current_gauge_of_mem_carrier (hG : G.LieInput) (U : Config N n) {u : Site n → GLN}
+    (hu : ∀ x, u x ∈ G.carrier) : current a hG (U.gauge u) = AdF1 u (current a hG U) :=
+  current_gauge_of_mem_lieCStabilizer a hG U fun x ↦ GaugeGroup.carrier_le_lieCStabilizer (hu x)
 
 lemma plaq_swap (U : Config N n) (μ ν : Fin 4) (x : Site n) :
     plaq U ν μ x = (plaq U μ ν x)⁻¹ := by
