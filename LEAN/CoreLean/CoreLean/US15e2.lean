@@ -136,6 +136,7 @@ def USEBody {G : GaugeGroup N} (hG : G.LieInput) {hM : 12 ≤ (T).L ^ (T).mM} {h
   (∃ (I : Type) (ω : I → RWalk hD RW) (b : I → ℝ) (K : I → Quad T N → E →L[ℂ] E),
     IsWalkFamily G (dataKind T) (dataKind T) 𝔔 (CI * γ) 0 δI ω b K ∧
     (∀ ι Φ, R.comp (K ι Φ) = K ι Φ ∧ (K ι Φ).comp R = K ι Φ) ∧
+    (∀ ι Φ, PresLie G (K ι Φ)) ∧
     ∀ Φ, good Φ → ∀ σ, goodσ Φ σ →
       IsWalkExpansion K Φ (GammaS hG S n Set.univ Φ.U Φ.J σ Sb - GammaS hG S n Set.univ Φ.U 0 σ Sb) ∧
       ‖GammaS hG S n Set.univ Φ.U Φ.J σ Sb - GammaS hG S n Set.univ Φ.U 0 σ Sb‖ ≤ 1 / 2) ∧
@@ -143,6 +144,8 @@ def USEBody {G : GaugeGroup N} (hG : G.LieInput) {hM : 12 ≤ (T).L ^ (T).mM} {h
   ∃ (J : Type) (ω : J → RWalk hD RW) (b : J → ℝ) (K : ℝ → J → Quad T N → E →L[ℂ] E),
     (∀ x ∈ Set.Icc (0 : ℝ) γr, IsWalkFamily G (dataKind T) (dataKind T) 𝔔 (2 * CinvU) 0 δI ω b (K x)) ∧
     (∀ j Φ, ContinuousOn (fun x => K x j Φ) (Set.Icc 0 γr)) ∧
+    ((∀ x ∈ Set.Icc (0 : ℝ) γr, ∀ j Φ, PresLie G (K₀ x j Φ)) →
+      ∀ x ∈ Set.Icc (0 : ℝ) γr, ∀ j Φ, PresLie G (K x j Φ)) ∧
     ∀ x ∈ Set.Icc (0 : ℝ) γr, ∀ Φ, good Φ → ∀ σ, goodσ Φ σ → ∃ Inv : E →L[ℂ] E, Inv = R.comp (Inv.comp R) ∧
       (∀ μ : E, (∀ c, μ c ∈ G.lieC) → (∀ c, Inv μ c ∈ G.lieC) ∧
         ((x : ℂ) • R + GammaS hG S n Set.univ Φ.U Φ.J σ Sb) (Inv μ) = R μ ∧

@@ -91,6 +91,7 @@ theorem uip_iv (S : SeqDom) (n : ℕ) (hn : n < S.k) {mw : ℕ} (hmw : mw ≤ (o
       (∀ x ∈ Set.Icc (0 : ℝ) γr, IsWalkFamily G (dataKind (walkSeq S n mw hmw hC)) (dataKind (walkSeq S n mw hmw hC))
         (QGam' (hM := hM) (hR := hR) (N := N) G ccube cE RX cGam RW n cGam') CinvU 0 (θU / 8) ω' b' (K' x)) ∧
       (∀ j Φ, ContinuousOn (fun x => K' x j Φ) (Set.Icc 0 γr)) ∧
+      (∀ x ∈ Set.Icc (0 : ℝ) γr, ∀ j Φ, PresLie G (K' x j Φ)) ∧
       ∀ Φ, Admissible hD RW (QGam' (hM := hM) (hR := hR) (N := N) G ccube cE RX cGam RW n cGam') Set.univ Φ →
         WalkConfig G (walkSeq S n mw hmw hC) Set.univ aw Φ.U → ∀ σ, goodσ Φ σ →
         ‖GammaS hG S n Set.univ Φ.U 0 σ Sb‖ ≤ γr - 1 ∧
@@ -146,7 +147,7 @@ theorem uip_iv (S : SeqDom) (n : ℕ) (hn : n < S.k) {mw : ℕ} (hmw : mw ≤ (o
     simp only [hSeq]
     exact ⟨p1, p2, p3, p4, p7⟩
   -- `lem:parametrix-walks` for `𝒜` and the family on `S`
-  obtain ⟨J, ω', b', K', hfam, hcont, hinv⟩ := unit_inverse_par_walks hG hD hsep h𝔔 h𝔔'
+  obtain ⟨J, ω', b', K', hfam, hcont, hpres, hinv⟩ := unit_inverse_par_walks hG hD hsep h𝔔 h𝔔'
     (fun q r => qGam'_sub hRW0 hRWX q r) hδU hK ({c : LBond (walkSeq S n mw hmw hC) | c ∈ sBondSet S n Sb}) hKS h32
     hKW (Real.exp_pos (-(11 * δU * ((walkSeq S n mw hmw hC).L : ℝ) ^ (walkSeq S n mw hmw hC).mM))).le hlongK'
     (Set.Icc 0 γr) (fun x hx => hx.1) hCent1 hθU0 (by linarith) hθ1 hpairIV hMc hsm
@@ -154,7 +155,10 @@ theorem uip_iv (S : SeqDom) (n : ℕ) (hn : n < S.k) {mw : ℕ} (hmw : mw ≤ (o
     ({c : LBond (walkSeq S n mw hmw hC) | c ∈ sBondSet S n Sb}) hKS hπK hfam hcont hinv
   refine ⟨J, ω', b', fun x j Φ => (restrBonds ({c : LBond (walkSeq S n mw hmw hC) | c ∈ sBondSet S n Sb})).comp
     ((K' x j Φ).comp (restrBonds ({c : LBond (walkSeq S n mw hmw hC) | c ∈ sBondSet S n Sb}))),
-    fun x hx => (r1 x hx).congr_params hCinv.symm rfl rfl, r2, fun Φ hΦ hWC σ hσ => ⟨?_, fun x hx => ?_⟩⟩
+    fun x hx => (r1 x hx).congr_params hCinv.symm rfl rfl, r2,
+    fun x hx j Φ => presLie_comp (presLie_restr hG _) (presLie_comp
+      (hpres (fun ι Φ' => presLie_of_projD hG (hπK ι Φ')) x hx j Φ) (presLie_restr hG _)),
+    fun Φ hΦ hWC σ hσ => ⟨?_, fun x hx => ?_⟩⟩
   · -- the test of Schur
     have hΦ𝔔 := adm_QGam_of_QGam' hRW0 hRWX hΦ
     have hexp := (hexpU Φ hΦ𝔔 hWC).2 σ hσ

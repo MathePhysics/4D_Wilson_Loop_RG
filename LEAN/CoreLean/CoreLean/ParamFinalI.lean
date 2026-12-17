@@ -1,4 +1,5 @@
 import CoreLean.ParamFinalH
+import CoreLean.ParamLocalisationE
 
 /-!
 # `prop:parameter-field`: the constants `c₁₂` and `C₁₉`
@@ -9,13 +10,15 @@ canonical functions, such that at every sequence with `L` blocks and every setti
 `def:block-size` on `M`, `R`, `m_M`, the geometry of `cor:propagators`), every `c_cube ≤ c⋆`, every three families of
 walk terms on `𝔔_X` with the constants `(B, -1, δ)`, `(B, -1, δ)`, `(B, 1, δ)` and the structure of
 `prop:parameter-field`(i), every `κ₁ ≥ 0` with `2^{14}κ₁ ≤ δL^m`, and every `γ ≤ c₁₂e^{-112κ₁}`, the conclusions (ii)–(viii)
-hold with `δ₅ = δ/8`.
+hold with `δ₅ = δ/8`, and for families which read their data near the last cubes of their walks the localisation of
+`eq:parameter-localisation` holds (`PFLocalisation`, `pf_localisation`), and the field of `σ₀` at the parameters
+supported in `σ` is that of `σ` (`PFMono`, `pf_mono`, F597).
 
 The constants: `θ = δ/4`; the constants `c_pair`, `c_avg`, `c₆`, `c_Tr`, `C_Tr` of `prop:triple-set` (`retained_triple_set`),
 those of the rows and the levels of the averages (`pfRowConsts_exists`, `pfLevelConsts_exists`), and the constant of
 `eq:average-kernels` (`Qat_small_le`) determine `c⋆`; `B_s(κ₁) = max{1, K₀e^{16κ₁}}` with `K₀` the constant of (T1), (T3)
 at `κ₁ = 0` and `c_cube = c⋆`; `B' = c_B B_s ≤ ke^{16κ₁}`, `k = c_B max{1, K₀}`; `c₁₂ = D₀k^{-7}` with `D₀` of `pf_D₀`; and
-`C₁₉` the sum of the four constants of `pf_conclusions`.
+`C₁₉` the sum of the four constants of `pf_conclusions` and of `k` (the bound `B' ≤ ke^{16κ₁}` of (ix)).
 -/
 
 open scoped Classical Matrix.Norms.L2Operator
@@ -64,12 +67,18 @@ theorem parameter_field_uniform {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsCl
         (∀ i Φ, KT i Φ = (K' i Φ).comp (LinearMap.toContinuousLinearMap (fSource Φ.U))) ∧
         ∀ i Φ (Ω : Set (Site (SequenceAverages.N0 S))), (∀ μ x, x ∈ enl (ωT i).last.1 0 → x ∈ bondsOf Ω μ) →
           (K' i Φ).comp (LinearMap.toContinuousLinearMap (piF1 hG Ω)) = K' i Φ) →
+      (∀ j Φ (f f' : LBond S → Matrix (Fin N) (Fin N) ℂ),
+        (∀ c : LBond S, cm c ∈ enl (ωH j).last.1 0 → f c = f' c) → KH j Φ f = KH j Φ f') →
+      (∀ j Φ (f f' : LBond S → Matrix (Fin N) (Fin N) ℂ),
+        (∀ c : LBond S, cm c ∈ enl (ω0 j).last.1 0 → f c = f' c) → K0 j Φ f = K0 j Φ f') →
       ∀ (m n : ℕ) (Yc : Set (Tor (ellT S.L S.mT))) (κp : ℝ), (20 + 2 * RW) * S.L * S.L ^ S.mM ≤ S.L ^ m →
       S.Ω (n + 1) = ∅ → m + n ≤ S.mT + S.k → 0 ≤ κp → 2 ^ 14 * κp ≤ δ * (S.L : ℝ) ^ m →
       4 * 3 * Real.log S.L ≤ δ / 2 * ((S.R * S.L ^ S.mM : ℕ) : ℝ) →
       (S.toContSeq).r1 (1 / 4) (δ / 2) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) →
       γ * Real.exp (112 * κp) ≤ c₁₂ →
-      PFConclusions hG m n Yc κp β B δ (δ / 4) ccube cE γ RX ωH KH ω0 K0 ωT KT c₁₂ C₁₉ (R3 κp) (R5 κp) := by
+      PFConclusions hG m n Yc κp β B δ (δ / 4) ccube cE γ RX ωH KH ω0 K0 ωT KT c₁₂ C₁₉ (R3 κp) (R5 κp) ∧
+      PFLocalisation hG m n Yc κp β ccube cE γ RX ωH KH ω0 K0 ωT KT c₁₂ (R3 κp) (R5 κp) ∧
+      PFMono hG m n Yc κp β ccube cE γ RX ωH KH ω0 K0 ωT KT c₁₂ (R3 κp) (R5 κp) := by
   have hL3 : 3 ≤ L := by omega
   have hL0 : (0 : ℝ) < L := by exact_mod_cast (by omega : 0 < L)
   have hL1 : (1 : ℝ) ≤ L := by exact_mod_cast (by omega : 1 ≤ L)
@@ -130,15 +139,16 @@ theorem parameter_field_uniform {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsCl
   -- `C₁₉`
   set C₁₉ := 2 * (2 + L2 * Real.exp (θ / 2 * (4 * L + 2))) * (CTr * k ^ 7) +
     2 * (countND RW * B * (L : ℝ) ^ 3 * Real.exp (2 * L * (δ / 2)) * c1L) +
-    (N : ℝ) * (k * Real.sqrt N * c1L * (36 + 8 * L2 * Real.exp (6 * (θ / 2)))) + 48 * (N : ℝ) * (L : ℝ) ^ 3 with hC₁₉
+    (N : ℝ) * (k * Real.sqrt N * c1L * (36 + 8 * L2 * Real.exp (6 * (θ / 2)))) + 48 * (N : ℝ) * (L : ℝ) ^ 3 + k with hC₁₉
   have t1 : 0 ≤ 2 * (2 + L2 * Real.exp (θ / 2 * (4 * L + 2))) * (CTr * k ^ 7) := by positivity
   have t2 : 0 ≤ 2 * (countND RW * B * (L : ℝ) ^ 3 * Real.exp (2 * L * (δ / 2)) * c1L) := by positivity
   have t3 : 0 ≤ (N : ℝ) * (k * Real.sqrt N * c1L * (36 + 8 * L2 * Real.exp (6 * (θ / 2)))) := by positivity
   have t4 : 0 ≤ 48 * (N : ℝ) * (L : ℝ) ^ 3 := by positivity
+  have t5 : 0 ≤ k := hk0.le
   refine ⟨D₀ / k ^ 7, C₁₉, fun κp => retainedLinearisingRadius L (c₄f κp) (κf κp) (κ'f κp) (cB * BTf κp), a₅f,
     div_pos hD₀ (pow_pos hk0 7), by positivity, ?_⟩
   intro S hM hR ΩD hD hSL hM3 hsep hRM4 h12 h10 hnn P θb ϱ hGeo hPm ccube cE RX γ hc0 hcc hcE hγ0 IH ωH bH KH hHf
-    hHL hHV hHr I0 ω0 b0 K0 h0f h0L h0V h0r IT ωT bT KT hTf hTL hTV hTr hTl hTfac m n Yc κp hMw hn hmn hκp hδM hlog
+    hHL hHV hHr I0 ω0 b0 K0 h0f h0L h0V h0r IT ωT bT KT hTf hTL hTV hTr hTl hTfac hHread h0read m n Yc κp hMw hn hmn hκp hδM hlog
     hr hγE
   have hSLr : (S.L : ℝ) = L := by rw [hSL]
   have h4L : 4 < S.L := by omega
@@ -261,15 +271,17 @@ theorem parameter_field_uniform {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsCl
       ‖SFBounds.Qat T U A (j, y, μ)‖ ≤ 2 * (((T.L : ℝ) ^ j) ^ 4)⁻¹ * ∑ b ∈ SFBounds.Bq T j y μ, ‖A b.2 b.1‖ :=
     fun T hT => hQA T (hT.trans (by show (S.L - 1) / 2 = (L - 1) / 2; rw [hSL]))
   have hC19a : 2 * (2 + (S.L : ℝ) ^ 2 * Real.exp (θ / 2 * (4 * S.L + 2))) * (CTr * k ^ 7) ≤ C₁₉ := by
-    rw [hSLr, ← hL2, hC₁₉]; linarith only [t2, t3, t4]
+    rw [hSLr, ← hL2, hC₁₉]; linarith only [t2, t3, t4, t5]
   have hC19b : 2 * (countND RW * B * (S.L : ℝ) ^ 3 * Real.exp (2 * S.L * (δ / 2)) *
       (S.toContSeq).c1 (1 / 4) (δ / 2)) ≤ C₁₉ := by
-    rw [hSLr, hc1S, hC₁₉]; linarith only [t1, t3, t4]
+    rw [hSLr, hc1S, hC₁₉]; linarith only [t1, t3, t4, t5]
   have hC19c : (N : ℝ) * (k * Real.sqrt N * (S.toContSeq).c1 (1 / 4) (δ / 2) *
       (36 + 8 * (S.L : ℝ) ^ 2 * Real.exp (6 * (θ / 2)))) ≤ C₁₉ := by
-    rw [hSLr, hc1S, ← hL2, hC₁₉]; linarith only [t1, t2, t4]
+    rw [hSLr, hc1S, ← hL2, hC₁₉]; linarith only [t1, t2, t4, t5]
   have hC19d : 48 * (N : ℝ) * (S.L : ℝ) ^ 3 ≤ C₁₉ := by
-    rw [hSLr, hC₁₉]; linarith only [t1, t2, t3]
+    rw [hSLr, hC₁₉]; linarith only [t1, t2, t3, t5]
+  have hC19k : k ≤ C₁₉ := by
+    rw [hC₁₉]; linarith only [t1, t2, t3, t4]
   have hres := pf_conclusions (hD := hD) (RW := RW) (Yc := Yc) hG h4L hM3 hsep hRM4 hMw hn hmn hκp hβ hδ hδM hlog hr
     hθpos.le (le_of_eq (by rw [hθdef]; ring)) h12 h10 hc0 hHf hHL hHV hHr h0f h0L h0V h0r hTf hTL hTV hTr hTl hTfac
     (walk_expansion_parameters G) h28 hloc hinst' hB hBT P hGeo hPm hR' hc512 hc2 hcP1 hcP2 hcA1 hcA2 hc6 hγ0 ha₅ h4'
@@ -277,11 +289,27 @@ theorem parameter_field_uniform {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsCl
     hC71 (div_pos hD₀ (pow_pos hk0 7)).le (by rw [hGamma, hkD]; exact g1) (by rw [hGamma, hkD]; exact g1')
     (by rw [hGamma, hkD]; exact g2) (by rw [hkD]; exact g3) (by rw [hGamma, hkD, hSLr]; exact g5)
     (by rw [hkD, hSLr]; exact g6) hγE
-    hC19a hC19b hC19c hC19d hcQ hnn c11
+    hC19a hC19b hC19c hC19d hC19k hcQ hnn c11
+  -- the localisation, at the same constants
+  have hlocP := pf_localisation (hD := hD) (RW := RW) (Yc := Yc) hG h4L hM3 hsep hRM4 hMw hn hmn hκp hβ hδ hδM hlog
+    hr hθpos.le (le_of_eq (by rw [hθdef]; ring)) h12 h10 hc0 hHf hHL hHV hHr h0f h0L h0V h0r hTf hTL hTV hTr hTl
+    hTfac hHread h0read (walk_expansion_parameters G) h28 hloc hinst' hB hBT P hGeo hPm hR' hc512 hc2 hcP1 hcP2 hcA1
+    hcA2 hc6 hγ0 ha₅ h4' (by rw [hSL]; exact hLev) (by rw [hSL]; exact hRow) hrJ hcL1 hcL2 hcJ1 hcJ2 hBT1 hBB hB'k
+    hcTr ha5 hCTr hC7 hC71 (div_pos hD₀ (pow_pos hk0 7)).le (by rw [hGamma, hkD]; exact g1)
+    (by rw [hGamma, hkD]; exact g1') (by rw [hGamma, hkD]; exact g2) (by rw [hkD]; exact g3)
+    (by rw [hGamma, hkD, hSLr]; exact g5) (by rw [hkD, hSLr]; exact g6) hγE hres
+  -- the monotonicity in the set of the parameters, at the same constants
+  have hmonoP := pf_mono (hD := hD) (RW := RW) (Yc := Yc) hG h4L hM3 hsep hRM4 hMw hn hmn hκp hβ hδ hδM hlog
+    hr hθpos.le (le_of_eq (by rw [hθdef]; ring)) h12 h10 hc0 hHf hHL hHV hHr h0f h0L h0V h0r hTf hTL hTV hTr hTl
+    hTfac hHread h0read (walk_expansion_parameters G) h28 hloc hinst' hB hBT P hGeo hPm hR' hc512 hc2 hcP1 hcP2 hcA1
+    hcA2 hc6 hγ0 ha₅ h4' (by rw [hSL]; exact hLev) (by rw [hSL]; exact hRow) hrJ hcL1 hcL2 hcJ1 hcJ2 hBT1 hBB hB'k
+    hcTr ha5 hCTr hC7 hC71 (div_pos hD₀ (pow_pos hk0 7)).le (by rw [hGamma, hkD]; exact g1)
+    (by rw [hGamma, hkD]; exact g1') (by rw [hGamma, hkD]; exact g2) (by rw [hkD]; exact g3)
+    (by rw [hGamma, hkD, hSLr]; exact g5) (by rw [hkD, hSLr]; exact g6) hγE hres
   have e : retainedLinearisingRadius S.L (c₄f κp) (κf κp) (κ'f κp) (cB * BTf κp) =
       retainedLinearisingRadius L (c₄f κp) (κf κp) (κ'f κp) (cB * BTf κp) := by rw [hSL]
-  rw [e] at hres
-  exact hres
+  rw [e] at hres hlocP hmonoP
+  exact ⟨hres, hlocP, hmonoP⟩
 
 end WalkFamilies
 end CoreLean

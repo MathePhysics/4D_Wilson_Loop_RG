@@ -1,5 +1,6 @@
 import CoreLean.UnitInverseIV5
 import CoreLean.BlockInverseIV
+import CoreLean.PresLieInv
 
 /-! # `lem:unit-inverse-walks`(iii), (iv): `lem:parametrix-walks` for the family `𝒜`
 
@@ -118,6 +119,7 @@ theorem unit_inverse_par_walks (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R)
       (∀ x ∈ X, IsWalkFamily G (dataKind S) (dataKind S) 𝔔' (8 * Cent * (1 + (S.toContSeq).c1 (1 / 4) (θ / 4))) 0
         (θ / 8) ω' b' (K' x)) ∧
       (∀ j Φ, ContinuousOn (fun x => K' x j Φ) X) ∧
+      ((∀ ι Φ, PresLie G (K ι Φ)) → ∀ x ∈ X, ∀ j Φ, PresLie G (K' x j Φ)) ∧
       ∀ x ∈ X, ∀ Φ, Admissible hD RW 𝔔' Set.univ Φ →
         ∀ Aop : (LBond S → Matrix (Fin N) (Fin N) ℂ) →L[ℂ] (LBond S → Matrix (Fin N) (Fin N) ℂ),
           IsWalkExpansion (termA hG hD K Sbs) Φ Aop →
@@ -274,7 +276,7 @@ theorem unit_inverse_par_walks (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R)
           (fun sq => {ι | (Sum.elim ω (walkZ hD RW) ι).X ⊆ enl sq KΓ}) RW) T =>
           ((errOp (termA hG hD K Sbs k.1.1 Φ) (hbar k.1.2.1.1) (SsqU hD k.1.2.1.1) k.1.2.2).comp
             ((Γx x k.1.2.1.1 Φ).comp (hMul (hbar k.1.2.1.1)))).comp T) (ContinuousLinearMap.id ℂ _)),
-    fun x hx => ?_, fun w Φ => ?_, fun x hx Φ hΦ Aop hexp => ?_⟩
+    fun x hx => ?_, fun w Φ => ?_, fun hKl x _ w Φ => ?_, fun x hx Φ hΦ Aop hexp => ?_⟩
   · have h := hPall _ (fam1 x hx) _ (hΘall (Γx x) (fam2 x hx))
     exact h.congr_params rfl neg_zero rfl
   · refine ContinuousOn.clm_comp (contOn_sandwich (hMul (hbar w.1.1.1)) (hMul (hbar w.1.1.1)) (hΓc w.1.1 Φ)) ?_
@@ -284,6 +286,15 @@ theorem unit_inverse_par_walks (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R)
       (SsqU hD k.1.2.1.1) k.1.2.2).comp ((Γx x k.1.2.1.1 Φ).comp (hMul (hbar k.1.2.1.1))))
       (fun k => contOn_sandwich (errOp (termA hG hD K Sbs k.1.1 Φ) (hbar k.1.2.1.1) (SsqU hD k.1.2.1.1) k.1.2.2)
         (hMul (hbar k.1.2.1.1)) (hΓc k.1.2.1 Φ)) w.1.2
+  · -- the terms are operators of data
+    have hΓl : ∀ sq Φ', PresLie G (Γx x sq Φ') := fun sq Φ' => by
+      rw [hΓx x]
+      exact presLie_gamU hG hD 𝔔' RW (SsqU hD)
+        (fun q Φ'' => presLie_FAU hG hD hKl ω KΓ Sbs (SsqU hD) x q Φ'') sq Φ'
+    refine presLie_comp (presLie_comp (presLie_hMul hG _) (presLie_comp (hΓl _ Φ) (presLie_hMul hG _)))
+      (presLie_foldr _ (fun k => ?_) w.1.2)
+    exact presLie_comp (presLie_errOp hG (presLie_termA hG hD hKl Sbs _ Φ) _ _ _)
+      (presLie_comp (hΓl _ Φ) (presLie_hMul hG _))
   · -- (iii) of `lem:parametrix-walks` at `x`
     have hΓ : ∀ sq : {sq : Cube S hM hR // (toDomainsDirichlet S hM hR hD).InD sq},
         ((restrBonds (SsqU hD sq.1)).comp ((((x : ℝ) : ℂ) • ContinuousLinearMap.id ℂ _ +

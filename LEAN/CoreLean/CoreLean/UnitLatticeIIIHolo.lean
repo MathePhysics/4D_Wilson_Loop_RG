@@ -220,13 +220,13 @@ theorem bond_moved_analytic [NeZero N] {G : GaugeGroup N} {n : ℕ} [NeZero n] {
     (hX : AnalyticAt ℂ X p) (hu : ∀ z, InBc y h μ z → u z ∈ G.carrier) (hu0 : u y = 1) (hn : 4 * h + 2 ≤ n)
     (hV : ∀ ν z, BondBc y h μ ν z → (W.gauge u) ν z = expU (Complex.I • A ν z))
     (hs : ∀ ν z, BondBc y h μ ν z → ‖X p ν z‖ + ‖A ν z‖ ≤ 1 / 10)
-    (H : BondHyp G h 1 y μ (AverageHolo.moveC W (X p)) u (psiForm y h μ u A (X p)))
+    {rM : ℝ} (hrM : 0 < rM) (H : BondHyp G h rM y μ (AverageHolo.moveC W (X p)) u (psiForm y h μ u A (X p)))
     (hev : ∀ᶠ q in 𝓝 p, ∀ ν z, BondBc y h μ ν z → V q ν z = AverageHolo.moveC W (X q) ν z) :
     (∀ B : E → Form1 N n, AnalyticAt ℂ B p → AnalyticAt ℂ (fun q => Qt (V q) y μ h (B q)) p) ∧
     AnalyticAt ℂ (fun q => Ring.inverse (((2 * h + 1 : ℕ) : ℂ) • qc (V q) y μ h)) p ∧
     (∀ B B' : E → Form1 N n, AnalyticAt ℂ B p → AnalyticAt ℂ B' p →
       AnalyticAt ℂ (fun q => Ct2bil (V q) (B q) (B' q) y μ h) p) := by
-  obtain ⟨-, hQt, hCt, -⟩ := um_joint_analytic (rM := 1) one_pos hn hu hu0 hV hs H
+  obtain ⟨-, hQt, hCt, -⟩ := um_joint_analytic hrM hn hu hu0 hV hs H
   have hQop : AnalyticAt ℂ (fun X' => Qt (AverageHolo.moveC W X') y μ h) (X p) :=
     clm_analyticAt_of_apply fun B =>
       AnalyticAt.comp (g := fun p' : Form1 N n × Form1 N n => Qt (AverageHolo.moveC W p'.1) y μ h p'.2)
@@ -248,7 +248,7 @@ theorem bond_moved_analytic [NeZero N] {G : GaugeGroup N} {n : ℕ} [NeZero n] {
         rfl
       rw [e]
       exact ((ContinuousLinearMap.analyticAt _ _).comp_of_eq (hQop.const_smul (c := ((2 * h + 1 : ℕ) : ℂ))) rfl)
-    have hunit : IsUnit (((2 * h + 1 : ℕ) : ℂ) • qc (AverageHolo.moveC W (X p)) y μ h) := (q_unit H one_pos).1
+    have hunit : IsUnit (((2 * h + 1 : ℕ) : ℂ) • qc (AverageHolo.moveC W (X p)) y μ h) := (q_unit H hrM).1
     obtain ⟨w, hw⟩ := hunit
     have hi := analyticAt_inverse (𝕜 := ℂ) (A := Mat →L[ℂ] Mat) w
     rw [hw] at hi
@@ -258,7 +258,7 @@ theorem bond_moved_analytic [NeZero N] {G : GaugeGroup N} {n : ℕ} [NeZero n] {
     show Ring.inverse (((2 * h + 1 : ℕ) : ℂ) • qc (AverageHolo.moveC W (X q)) y μ h) =
       Ring.inverse (((2 * h + 1 : ℕ) : ℂ) • qc (V q) y μ h)
     rw [qc_congr hq]
-  · have hC0 := hCt 0 (by rw [normC_zero]; exact r0_pos one_pos)
+  · have hC0 := hCt 0 (by rw [normC_zero]; exact r0_pos hrM)
     have hD1 := WalkLocal.partial_fderiv_joint_analyticAt hC0
     have hD2 := WalkLocal.partial_fderiv_joint_analyticAt hD1
     have hD2' := hD2.comp_of_eq (analyticAt_id.prod analyticAt_const :
@@ -272,6 +272,28 @@ theorem bond_moved_analytic [NeZero N] {G : GaugeGroup N} {n : ℕ} [NeZero n] {
       Ct2bil (V q) (B q) (B' q) y μ h
     unfold Ct2bil
     rw [hf']
+
+/-- **`D̃` at a moving configuration is holomorphic** (the companion of `bond_moved_analytic`): under its hypotheses, with
+the bond hypothesis at the radius `r_M`, `q ↦ D̃(V(q))(B(q))` at the radius `a₇` is holomorphic at `p` where
+`‖B(p)‖_c < a₇` (`um_joint_analytic`, `Dt_congr`). -/
+theorem bond_moved_analytic_Dt [NeZero N] {G : GaugeGroup N} {n : ℕ} [NeZero n] {h : ℕ} {y : Site n} {μ : Fin 4}
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] {W : Config N n} {u : Site n → GLN} {A : Form1 N n}
+    {X : E → Form1 N n} {V : E → Config N n} {p : E}
+    (hX : AnalyticAt ℂ X p) (hu : ∀ z, InBc y h μ z → u z ∈ G.carrier) (hu0 : u y = 1) (hn : 4 * h + 2 ≤ n)
+    (hV : ∀ ν z, BondBc y h μ ν z → (W.gauge u) ν z = expU (Complex.I • A ν z))
+    (hs : ∀ ν z, BondBc y h μ ν z → ‖X p ν z‖ + ‖A ν z‖ ≤ 1 / 10)
+    {rM : ℝ} (hrM : 0 < rM) (H : BondHyp G h rM y μ (AverageHolo.moveC W (X p)) u (psiForm y h μ u A (X p)))
+    (hev : ∀ᶠ q in 𝓝 p, ∀ ν z, BondBc y h μ ν z → V q ν z = AverageHolo.moveC W (X q) ν z)
+    (B : E → Form1 N n) (hB : AnalyticAt ℂ B p) (hBa : normC y h μ (B p) < a7 h rM) :
+    AnalyticAt ℂ (fun q => Dt (V q) y μ h (a7 h rM) (B q)) p := by
+  obtain ⟨-, -, -, hDt⟩ := um_joint_analytic hrM hn hu hu0 hV hs H
+  have hcongr : ∀ᶠ q in 𝓝 p, ∀ B'', unitLog (V q) B'' y μ h = unitLog (AverageHolo.moveC W (X q)) B'' y μ h :=
+    hev.mono fun q hq B'' => unitLog_congr hn hq (fun _ _ _ => rfl)
+  have h1 := AnalyticAt.comp_of_eq (g := fun p' : Form1 N n × Form1 N n =>
+    Dt (AverageHolo.moveC W p'.1) y μ h (a7 h rM) p'.2) (f := fun q => (X q, B q)) (hDt (B p) hBa) (hX.prod hB) rfl
+  refine h1.congr (hcongr.mono fun q hq => ?_)
+  show Dt (AverageHolo.moveC W (X q)) y μ h (a7 h rM) (B q) = Dt (V q) y μ h (a7 h rM) (B q)
+  rw [Dt_congr hq]
 
 /-- **`Q̃`, `(Lq_c)⁻¹`, `C̃^{(2)}` at `V(q) = Mⁿ(e^{ia₀q.1}U)` are holomorphic at the pairs of (iii)**, at every
 `c ∈ 𝖼(𝒪)`: `bond_moved_analytic` with the background `W = Mⁿ(U)`, its axial gauge and exponent at `c`
@@ -338,7 +360,8 @@ theorem pair_bond_analytic [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (hGc 
       (psiForm (cm (hS S) S.mT S.k n c') (hS S) c'.1
         (axialU (gExt G (RetainedGauge.averaged S U n)) (cm (hS S) S.mT S.k n c') (hS S)) A (X p)) :=
     bondHyp_congr H (hdecq p hp.2) (fun ν z hz => by rw [psiForm_of_bond hz, psiForm_of_bond hz, hXq p ν z hz])
-  refine bond_moved_analytic hXa H.u_G H.u0 H.hn (fun ν z hz => (hAprop ν z hz).1) (fun ν z hz => ?_) H' hev
+  refine bond_moved_analytic hXa H.u_G H.u0 H.hn (fun ν z hz => (hAprop ν z hz).1) (fun ν z hz => ?_) one_pos H'
+    hev
   rw [hXq p ν z hz]
   exact (hAprop ν z hz).2
 

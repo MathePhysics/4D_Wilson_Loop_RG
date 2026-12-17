@@ -37,7 +37,7 @@ local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 `⋃_{z ∈ Δ'_c}Bⁿ(z)` lies in `Q`, `Q̃`, `(Lq_c)⁻¹` and `C̃^{(2)}` at `Mⁿ(P(p))` are analytic at `p₀`. The number `c`
 depends on `G` and `h`. -/
 theorem moved_bond_analytic_small [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hN : 1 ≤ N) (h : ℕ)
-    (hh : 1 ≤ h) :
+    (hh : 1 ≤ h) (rM : ℝ) (hrM : 0 < rM) :
     ∃ c : ℝ, 0 < c ∧ ∀ (S : SeqDom), hS S = h → (∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l) →
       ∀ {n : ℕ}, n ≤ S.k → ∀ {Q : Set (Site (SequenceAverages.N0 S))} {U0 : Config N (SequenceAverages.N0 S)}
         {B : Form1 N (SequenceAverages.N0 S)} {α α₁ : ℝ}, 0 ≤ α → 0 ≤ α₁ → α + α₁ < c →
@@ -53,12 +53,14 @@ theorem moved_bond_analytic_small [NeZero N] (G : GaugeGroup N) (hGc : IsClosed 
         (∀ B₁ B₂ : E → Form1 N (nn (hS S) S.mT S.k n), AnalyticAt ℂ B₁ p₀ → AnalyticAt ℂ B₂ p₀ →
           AnalyticAt ℂ (fun p => Ct2bil (Vq (hS S) S.mT S.k (P p) n) (B₁ p) (B₂ p) y μ (hS S)) p₀) ∧
         (∀ (x : BlockPaths.Pts (hS S)) (B' : E → Form1 N (nn (hS S) S.mT S.k n)), AnalyticAt ℂ B' p₀ →
-          AnalyticAt ℂ (fun p => Btil (Vq (hS S) S.mT S.k (P p) n) y (hS S) x (B' p)) p₀) := by
+          AnalyticAt ℂ (fun p => Btil (Vq (hS S) S.mT S.k (P p) n) y (hS S) x (B' p)) p₀) ∧
+        (∀ B' : E → Form1 N (nn (hS S) S.mT S.k n), AnalyticAt ℂ B' p₀ → normC y (hS S) μ (B' p₀) < a7 (hS S) rM →
+          AnalyticAt ℂ (fun p => Dt (Vq (hS S) S.mT S.k (P p) n) y μ (hS S) (a7 (hS S) rM) (B' p)) p₀) := by
   obtain ⟨cq, hcq, hQG⟩ := WalkLocalTransports.qgood1_small G hGc h hh
   obtain ⟨c₁, C, hc₁, hC, hDec⟩ := ulf_decomp G hGc hN h hh
   obtain ⟨cp, hcp, hPl⟩ := ulf_plaq G hGc hN h hh
   obtain ⟨cl, hcl, hLie⟩ := ulf_lieC G hGc hN h hh
-  obtain ⟨cb, hcb, hBH⟩ := um_bondHyp G hGc h (rM := 1) one_pos
+  obtain ⟨cb, hcb, hBH⟩ := um_bondHyp G hGc h (rM := rM) hrM
   obtain ⟨rA, hrA, hAx⟩ := unit_axial_gauge G hGc
   set K : ℝ := ((2 * h + 1 : ℕ) : ℝ) ^ 2 with hK
   have hK0 : 0 < K := by positivity
@@ -218,7 +220,7 @@ theorem moved_bond_analytic_small [NeZero N] (G : GaugeGroup N) (hGc : IsClosed 
   obtain ⟨A, hA, hu, hu0, hs, H⟩ := hBH (hlev n) y μ W (Xp p₀) (20 * α') (C * α₁') (gExt_isG G _) hplaq hXh
     (by positivity) (by positivity) hsum
   have h3 := bond_moved_analytic (V := fun p => Vq (hS S) S.mT S.k (P p) n) hXan hu hu0
-    (by have := hlev n; omega) (fun ν z hz => (hA ν z hz).2.2) hs H hev
+    (by have := hlev n; omega) (fun ν z hz => (hA ν z hz).2.2) hs hrM H hev
   -- `B̃` at the first end: the axial gauge of `W` with the exponent of size at most `t`
   have hKα : Ka * (20 * α') ≤ rA := by
     have := (le_div_iff₀ (by positivity : (0 : ℝ) < 20 * (Ka + 1))).1 (le_trans (show α' ≤ α' + α₁' by linarith) hsm6)
@@ -244,7 +246,9 @@ theorem moved_bond_analytic_small [NeZero N] (G : GaugeGroup N) (hGc : IsClosed 
     have e : α' * (40 * (Ka + 1)) = 2 * (Ka * (20 * α')) + 40 * α' := by ring
     linarith
   exact ⟨h3.1, h3.2.1, h3.2.2, fun x B' hB' => bond_btil_analytic (V := fun p => Vq (hS S) S.mT S.k (P p) n) hh
-    hXan (by have := hlev n; omega) hu2 (fun ν z hz => (hA2 ν z hz).2.2) le_rfl hXt hAt hev (Or.inl rfl) x hB'⟩
+    hXan (by have := hlev n; omega) hu2 (fun ν z hz => (hA2 ν z hz).2.2) le_rfl hXt hAt hev (Or.inl rfl) x hB',
+    fun B' hB' hBa => bond_moved_analytic_Dt (V := fun p => Vq (hS S) S.mT S.k (P p) n) hXan hu hu0
+      (by have := hlev n; omega) (fun ν z hz => (hA ν z hz).2.2) hs hrM H hev B' hB' hBa⟩
 
 end RetainedUnit
 
@@ -319,7 +323,7 @@ theorem termCU_holo [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hN : 
         Quad.move U v ∈ QSmall G c 9 q →
         AnalyticAt ℂ (fun v' => (hMul (hsq hD q)).comp
           (chat S n (RetainedUnit.Vq (hS S) S.mT S.k (Quad.move U v').U n))) v := by
-  obtain ⟨c, hc, hMB⟩ := RetainedUnit.moved_bond_analytic_small G hGc hN h hh
+  obtain ⟨c, hc, hMB⟩ := RetainedUnit.moved_bond_analytic_small G hGc hN h hh 1 one_pos
   refine ⟨c, hc, ?_⟩
   intro S hSh n hn mw hmw hC hM hR hD hlev hR2 hRM hML hR3 q hq U v hΦ
   obtain ⟨α, α₁, hα, hα₁, hαc, U0, B, hUB, hSW⟩ := hΦ
@@ -415,7 +419,7 @@ theorem termCT_holo [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hN : 
         Quad.move U v ∈ QSmall G c 9 q →
         AnalyticAt ℂ (fun v' => (hMul (hsq hD q)).comp
           (chatT S n (RetainedUnit.Vq (hS S) S.mT S.k (Quad.move U v').U n))) v := by
-  obtain ⟨c, hc, hMB⟩ := RetainedUnit.moved_bond_analytic_small G hGc hN h hh
+  obtain ⟨c, hc, hMB⟩ := RetainedUnit.moved_bond_analytic_small G hGc hN h hh 1 one_pos
   refine ⟨c, hc, ?_⟩
   intro S hSh n hn mw hmw hC hM hR hD hlev hR2 hRM hML hR3 q hq U v hΦ
   obtain ⟨α, α₁, hα, hα₁, hαc, U0, B, hUB, hSW⟩ := hΦ
@@ -504,7 +508,7 @@ theorem termKU_holo [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hN : 
         Quad.move U v ∈ QSmall G c 9 q →
         AnalyticAt ℂ (fun v' => (hMul (hsq hD q)).comp
           (ghat S n (RetainedUnit.Vq (hS S) S.mT S.k (Quad.move U v').U n) - restrS S n (bO S n))) v := by
-  obtain ⟨c, hc, hMB⟩ := RetainedUnit.moved_bond_analytic_small G hGc hN h hh
+  obtain ⟨c, hc, hMB⟩ := RetainedUnit.moved_bond_analytic_small G hGc hN h hh 1 one_pos
   refine ⟨c, hc, ?_⟩
   intro S hSh n hn mw hmw hC hM hR hD hlev hR2 hRM hML hR3 q hq U v hΦ
   obtain ⟨α, α₁, hα, hα₁, hαc, U0, B, hUB, hSW⟩ := hΦ
@@ -539,8 +543,8 @@ theorem termKU_holo [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hN : 
           (inBc_deltaP (μ := 0) (Or.inl hin.1))).trans (enl_mono' q (show 4 ≤ 9 by norm_num))
         have hres := hMB (walkSeq S n mw hmw hC) hSh hlev (n := n) hn.le hα hα₁ hαc hSW
           (fun v' => (Quad.move U v').U) v (move_val_analyticAt U v) hUB w 0 hbox
-        exact ntr_analyticAt ((hres.2.2.2 x (fun _ => deltaB b Z) analyticAt_const).mul
-          (hres.2.2.2 x (fun _ => X) analyticAt_const))
+        exact ntr_analyticAt ((hres.2.2.2.1 x (fun _ => deltaB b Z) analyticAt_const).mul
+          (hres.2.2.2.1 x (fun _ => X) analyticAt_const))
       · have h0 : ∀ V : Config N (nn (hS S) S.mT S.k n), Btil V w (hS S) x (deltaB b Z) = 0 :=
           fun V => Btil_zero_of_block hroom V w x _ fun ρ z hz hz' => by
             rw [deltaB_apply, if_neg]

@@ -150,6 +150,7 @@ theorem use_ii_T {hM : 12 ≤ (T).L ^ (T).mM} {hR : 12 * (T).L ≤ (T).R}
     ∃ (I : Type) (ω : I → RWalk hD RW) (b : I → ℝ) (Kf : I → Quad T N → Dat →L[ℂ] Dat),
       IsWalkFamily G (dataKind T) (dataKind T) 𝔔 C 0 (δT / 4 / 2 / 2) ω b Kf ∧
       (∀ ι Φ, (restrS S n Sb).comp (Kf ι Φ) = Kf ι Φ ∧ (Kf ι Φ).comp (restrS S n Sb) = Kf ι Φ) ∧
+      (∀ ι Φ, PresLie G (Kf ι Φ)) ∧
       ∀ Φ, P Φ → ∀ {rM : ℝ} (σ : CoordSetting G (r0 (hS S) rM) (hS S) S.mT S.k n),
         σ.Vref = RetainedUnit.Vq (hS S) S.mT S.k Φ.U n → σ.cset = Finset.univ.filter (· ∈ cO S n) →
         (∀ b ∈ bStarO S n, b ∈ σ.bStar) →

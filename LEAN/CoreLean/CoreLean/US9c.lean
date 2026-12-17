@@ -1,5 +1,6 @@
 import CoreLean.US9b
 import CoreLean.UnitInverseFinB
+import CoreLean.PresLieBase
 
 /-! # `lem:unit-second-entry`, US9c: part (ii) on one sequence
 
@@ -27,6 +28,19 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} (hG : G.LieInput)
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "logM" => fun W : Matˣ => LogM (W : Mat)
+
+/-- **An operator followed by `π` and `1_S` is an operator of data**: its values lie in `𝔤^c`. -/
+lemma presLie_restrS_projD (S : SeqDom) (n : ℕ) (mw : ℕ) (hmw : mw ≤ (oldSeq S n).mM)
+    (hC : RetainedBaseCells (oldSeq S n) mw) (Sb : Set (Fin 4 × Site (nn (hS S) S.mT S.k n)))
+    (T : (LBond (walkSeq S n mw hmw hC) → Mat) →L[ℂ] (LBond (walkSeq S n mw hmw hC) → Mat)) :
+    PresLie G (((restrS S n Sb).comp (projD hG (walkSeq S n mw hmw hC))).comp T) := fun f _ c => by
+  show restrS S n Sb (projD hG (walkSeq S n mw hmw hC) (T f)) c ∈ G.lieC
+  rw [restrS_eq]
+  erw [restr_apply]
+  split_ifs
+  · exact proj_mem hG _
+  · exact (G.lieCSubmodule hG).zero_mem
+
 /-- **Part (ii) on one sequence**: the family of `Γ_S(𝐔, 𝐉) - Γ_S(𝐔, 0)`, its restrictions, its expansion, and the
 test of Schur. -/
 theorem second_ii_core (S : SeqDom) {n : ℕ} (hn : n < S.k) (mw : ℕ) (hmw : mw ≤ (oldSeq S n).mM)
@@ -84,6 +98,7 @@ theorem second_ii_core (S : SeqDom) {n : ℕ} (hn : n < S.k) (mw : ℕ) (hmw : m
       (K : I → Quad (walkSeq S n mw hmw hC) N → (LBond (walkSeq S n mw hmw hC) → Mat) →L[ℂ] (LBond (walkSeq S n mw hmw hC) → Mat)),
       IsWalkFamily G (dataKind (walkSeq S n mw hmw hC)) (dataKind (walkSeq S n mw hmw hC)) 𝔔 C 0 (δ / 2 / 2) ω b K ∧
       (∀ ι Φ, (restrS S n Sb).comp (K ι Φ) = K ι Φ ∧ (K ι Φ).comp (restrS S n Sb) = K ι Φ) ∧
+      (∀ ι Φ, PresLie G (K ι Φ)) ∧
       ∀ Φ, P Φ → ∀ {rM : ℝ} (σ : CoordSetting G (r0 (hS S) rM) (hS S) S.mT S.k n),
         σ.Vref = RetainedUnit.Vq (hS S) S.mT S.k Φ.U n → σ.cset = Finset.univ.filter (· ∈ cO S n) →
         (∀ b ∈ bStarO S n, b ∈ σ.bStar) →
@@ -110,7 +125,8 @@ theorem second_ii_core (S : SeqDom) {n : ℕ} (hn : n < S.k) (mw : ℕ) (hmw : m
           (restrS S n Sb))) with hKf
   have hKS : ∀ ι Φ', (restrS (N := N) S n Sb).comp (Kf ι Φ') = Kf ι Φ' ∧
       (Kf ι Φ').comp (restrS (N := N) S n Sb) = Kf ι Φ' := fun ι Φ' => ⟨keyL _ _, keyR _ _⟩
-  refine ⟨I, ω, _, Kf, hfam, hKS, fun Φ hΦ rM σ hV hcs hbs => ?_⟩
+  refine ⟨I, ω, _, Kf, hfam, hKS, fun ι Φ' => presLie_restrS_projD hG S n mw hmw hC Sb _,
+    fun Φ hΦ rM σ hV hcs hbs => ?_⟩
   have hD' := gammaS_diff_T hG mw hmw hC hn m hD Φ (hd Φ hΦ) (hQ Φ hΦ) (Inv₁ Φ) (Inv₀ Φ) (h₁ Φ hΦ) (h₀ Φ hΦ)
     (hc Φ hΦ) σ hV hcs hbs hSb
   have he : IsWalkExpansion Kf Φ (GammaS hG S n (Set.univ : Set (Tor (ellT S.L S.mT))) Φ.U Φ.J σ Sb - GammaS hG S n (Set.univ : Set (Tor (ellT S.L S.mT))) Φ.U 0 σ Sb) := by

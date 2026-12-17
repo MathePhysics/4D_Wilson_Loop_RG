@@ -69,7 +69,7 @@ def transP (V : Config N (nn h m k n)) {P : Finset (Site (nn h m k (n + 1)))} (p
 
 /-- **`def:gauge-fixing`**: `𝐆(𝖯, V_n) = Σ_{y ∈ 𝖯} Σ_{x ∈ B¹(y) \ {y}} (1 - re tr V_n(y, x))`. -/
 def gaugeG (P : Finset (Site (nn h m k (n + 1)))) (V : Config N (nn h m k n)) : ℝ :=
-  ∑ p : PairsP (h := h) (m := m) (k := k) (n := n) P, (1 - (Matrix.trace ((transP V p : GLN) : Mat)).re)
+  ∑ p : PairsP (h := h) (m := m) (k := k) (n := n) P, (1 - (ntr ((transP V p : GLN) : Mat)).re)
 
 open Classical in
 /-- **`def:gauge-fixing`**: `χ_Ax(𝖯, V_n) = Π_{y ∈ 𝖯} Π_{x ∈ B¹(y) \ {y}} χ(‖V_n(y, x) - id‖ < ε)`. -/
@@ -80,7 +80,7 @@ def chiAx (P : Finset (Site (nn h m k (n + 1)))) (V : Config N (nn h m k n)) (ε
 /-- **`eq:gauge-normalisation`**: `z(g, ε) = ∫_G χ(‖v - id‖ < ε) e^{-(1 - re tr v)/g²} dv`. -/
 def gaugeZ (G : GaugeGroup N) [CompactSpace G.carrier] (g ε : ℝ) : ℝ :=
   GaugeFixing.z (WilsonLoop.haar G) (fun v : G.carrier => ‖((v : GLN) : Mat) - 1‖)
-    (fun v : G.carrier => (Matrix.trace ((v : GLN) : Mat)).re) g ε
+    (fun v : G.carrier => (ntr ((v : GLN) : Mat)).re) g ε
 
 /-! ### (G4) The insertion -/
 
@@ -176,15 +176,15 @@ lemma gaugeFixing_integrand (hn : n < k) {G : GaugeGroup N} {P : Finset (Site (n
         Real.exp (-(1 / g ^ 2) * gaugeG P (V.gauge (extGauge fun p => (w p : GLN)))) =
       (∏ x, Set.indicator {v : G.carrier | ‖((v : GLN) : Mat) - 1‖ < ε} (fun _ => (1 : ℝ))
           ((⟨transP V x, hVG x⟩ : G.carrier) * (w x)⁻¹)) *
-        Real.exp (-(1 / g ^ 2) * ∑ x, (1 - (Matrix.trace
+        Real.exp (-(1 / g ^ 2) * ∑ x, (1 - (ntr
           ((((⟨transP V x, hVG x⟩ : G.carrier) * (w x)⁻¹ : G.carrier) : GLN) : Mat)).re)) := by
   have hprod : ∀ x, (if ‖((transP (V.gauge (extGauge fun p => (w p : GLN))) x : GLN) : Mat) - 1‖ < ε then (1 : ℝ)
       else 0) = Set.indicator {v : G.carrier | ‖((v : GLN) : Mat) - 1‖ < ε} (fun _ => (1 : ℝ))
         ((⟨transP V x, hVG x⟩ : G.carrier) * (w x)⁻¹) := fun x => by
     rw [transP_extGauge hn V hY, Set.indicator_apply]
     rfl
-  have hsum : ∀ x, (1 - (Matrix.trace ((transP (V.gauge (extGauge fun p => (w p : GLN))) x : GLN) : Mat)).re) =
-      (1 - (Matrix.trace ((((⟨transP V x, hVG x⟩ : G.carrier) * (w x)⁻¹ : G.carrier) : GLN) : Mat)).re) :=
+  have hsum : ∀ x, (1 - (ntr ((transP (V.gauge (extGauge fun p => (w p : GLN))) x : GLN) : Mat)).re) =
+      (1 - (ntr ((((⟨transP V x, hVG x⟩ : G.carrier) * (w x)⁻¹ : G.carrier) : GLN) : Mat)).re) :=
     fun x => by rw [transP_extGauge hn V hY]; rfl
   unfold chiAx gaugeG
   rw [Finset.prod_congr rfl fun x _ => hprod x, Finset.sum_congr rfl fun x _ => hsum x]
@@ -208,7 +208,7 @@ theorem retained_gauge_fixing [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.ma
   haveI : IsFiniteMeasure (WilsonLoop.haar G) := by unfold WilsonLoop.haar; infer_instance
   rw [integral_congr_ae (Filter.Eventually.of_forall (gaugeFixing_integrand hn V hY hVG g ε)),
     GaugeFixing.gauge_fixing (WilsonLoop.haar G) (fun v : G.carrier => ‖((v : GLN) : Mat) - 1‖)
-      (fun v : G.carrier => (Matrix.trace ((v : GLN) : Mat)).re) g ε (fun x => ⟨transP V x, hVG x⟩), card_pairsP]
+      (fun v : G.carrier => (ntr ((v : GLN) : Mat)).re) g ε (fun x => ⟨transP V x, hVG x⟩), card_pairsP]
   rfl
 
 end RetainedUnit

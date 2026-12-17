@@ -144,7 +144,7 @@ theorem ulv_perS {G : GaugeGroup N} (hG : G.LieInput) (R₀ : SeqDom) (h28 : 28 
     (fun Φ hΦ hWC => hexpF Φ ⟨hΦ.of_sub hsubQ, hWC⟩) (fun ι Φ hΦ => hentF ι Φ (hΦ.of_sub hsubQ))
     (fun q hq hqn hne ι hι Φ hΦ c hc c' hc' Z =>
       (hiiF q hq hqn 0 le_rfl).2.2.2.2.1 hne ι hι Φ (hΦ.of_sub hsubQ) c hc c' hc' Z)
-  obtain ⟨J, ω', b', K', hfamK, hcontK, hInvK⟩ := hiv (by
+  obtain ⟨J, ω', b', K', hfamK, hcontK, -, hInvK⟩ := hiv (by
     dsimp only
     refine le_trans (le_of_eq ?_) hsmA
     rw [hAIdef]
@@ -153,7 +153,7 @@ theorem ulv_perS {G : GaugeGroup N} (hG : G.LieInput) (R₀ : SeqDom) (h28 : 28 
   have hsub' : ∀ q r Φ, Φ ∈ QGam' (hM := hM) (hR := hR) (N := N) G ccube cE (50 * R₀.L) cGam (200 * R₀.L) n cGam' q r →
       Φ ∈ QGam' (hM := hM) (hR := hR) (N := N) G ccube cE (50 * R₀.L) cGam (200 * R₀.L) n cGam'U q r :=
     fun q r Φ h => qGam'_mono G le_rfl le_rfl hcG'1 q r h
-  obtain ⟨-, ⟨ID, ωD, bD, KD, hfamD, -, hexpD⟩, ⟨IK, ωK, bK, K, hfamK2, hcontK2, hInvK2⟩⟩ :=
+  obtain ⟨-, ⟨ID, ωD, bD, KD, hfamD, -, -, hexpD⟩, ⟨IK, ωK, bK, K, hfamK2, hcontK2, -, hInvK2⟩⟩ :=
     hUm γ hγ hγU' (rM := rM) S n hSL hn hR12 mw' hmw hC hTm hM hR hme heM hWSU hsep hD Sb hSb J ω' b' K'
       (fun x hx => (hfamK x hx).mono_dom hsub') hcontK
       (fun Φ hΦ hWC σ hσ x hx => (hInvK Φ (hΦ.of_sub hsub') hWC σ hσ).2 x hx)

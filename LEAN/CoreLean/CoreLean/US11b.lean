@@ -63,7 +63,7 @@ theorem jterm_unit_inputs {N : ℕ} [NeZero N] (G : GaugeGroup N) (hGc : IsClose
             (RetainedUnit.cm (hS S) S.mT S.k n c'.1) c'.1.1 (hS S)) 0) := by
   obtain ⟨c₁, Cb, hc₁, hCb, hUB⟩ := unit_bounds_small G hGc hN h hh h28
   obtain ⟨c₂, Cb', hc₂, hCb', hCT⟩ := unit_ct2bil_small G hGc hN h hh h28
-  obtain ⟨c₃, hc₃, hMB⟩ := RetainedUnit.moved_bond_analytic_small G hGc hN h hh
+  obtain ⟨c₃, hc₃, hMB⟩ := RetainedUnit.moved_bond_analytic_small G hGc hN h hh 1 one_pos
   refine ⟨min c₁ (min c₂ c₃), 2 * Lr h ^ 3, 3 * Cb', lt_min hc₁ (lt_min hc₂ hc₃),
     by have := Lr_pos h; positivity, by positivity, ?_⟩
   intro S hSh n hn mw hmw hC hM hR hD hlev hR2 hRM hML hR4 RW 𝔔 h𝔔 ω

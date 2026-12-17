@@ -1668,6 +1668,160 @@ Cauchy–Schwarz followed by the infimum gives (65e.6).
 
 Thus in (65e.5) we may replace $I_t/W_t$ by $\max(I_t/W_t,W_t/(W_t+N_t))$. For instance, a bound $N_t\le C_{\beta,G}W_t$ on a fixed positive fraction of layers would give exponential decay up to the initial $L^3$ factor. The estimate on this cost for the specific sources $h_{e,t}$ remains open.
 
+##### Rotations between two cuts
+
+Apply the [divergence argument for the pinned spin model](https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/preprints/The-canonical-massive-continuum-limit-of-the-two-dimensional-O3-model-October-4-2026/build/sections/preliminary.tex#L496-L572) to the response in (65e.4). Site gauges leave it unchanged, so we vary the links themselves. For $2\le s<t<r\le m$ put $X=\Sigma_t$ and write $h_t=(h_{e,t})_e$, $B_t=(B_{e,t})_e$. Let $\delta$ be the adjoint of the gradient in the full Wilson law. We use one field per source component, transforming by the differential of the site action and by the source adjoint action. Sum the pairings and squared norms over these indices.
+
+Let $Z$ be the divergence of any smooth field varying only links strictly between $\Sigma_s$ and $\Sigma_r$, with component $v$ at $X$. For $D_-=W_s-W_t$, $D_+=W_t-W_r$,
+$$
+ \frac{|\langle B_t,v\rangle|^2}{\|Z\|_2^2}
+ \le \Gamma_{s,t,r}:=\sum_e\mathbb E\operatorname{Var}
+ (h_{e,t}\mid A_e,\Sigma_s,\Sigma_r)
+ \le \frac{D_-D_+}{D_-+D_+}\;.
+ \tag{65e.6a}
+$$
+Use zero for a vanishing denominator. Indeed $Z$ has conditional mean zero and $\langle h_t,Z\rangle=\langle B_t,v\rangle$ by parts. The supremum on the left equals $\Gamma_{s,t,r}$. With the two cuts fixed, solve the weighted Poisson equation on the intervening links with right hand side $h_{e,t}$ minus its conditional mean and take the gradient. This centring suffices by separation. At fixed volume the density is smooth and strictly positive on a compact connected product, so the mean-zero solution exists and depends smoothly on the fixed links by ellipticity. Uniqueness gives the gauge transformation law.
+
+For the upper bound approximate $h_t$ by a linear combination of $h_s,h_r$ with coefficients summing to one and minimise the error, using orthogonality of $h_s-h_t$ and $h_t-h_r$. Taking $s=t-1$ for $t\ge3$, every variation confined to the outward side including $X$ gains at most $W_{t-1}-W_t$, regardless of how far it extends.
+
+Take $t_j=2^{j+1}$, $t_n=m$, $n\ge2$, and $\gamma_j=\Gamma_{t_{j-1},t_j,t_{j+1}}/W_{t_j}$. If (60) fails then
+$$
+ \frac1{n-1}\sum_{j=1}^{n-1}\gamma_j
+ \le \tanh\left(\frac{\log(W_2/W_m)}{2(n-1)}\right)
+ \le \frac79+O_\beta(n^{-1})\;.
+ \tag{65e.6b}
+$$
+Indeed put $a_j=\log(W_{t_{j-1}}/W_{t_j})$. By (65e.6a) each $\gamma_j$ is at most the harmonic mean of $\tanh(a_j/2)$ and $\tanh(a_{j+1}/2)$. Use the arithmetic mean and concavity, then $W_2\le C_\beta L^3$ and $W_m\ge c_\beta$ by (65a) and (65e). Thus a mean gain exceeding $7/9$ by a fixed amount for large $n$ suffices.
+
+Take $t-s,r-t\ge2$ and start with $v=v(A_e,X)$ in each source. Extend it successively along both arms of the time interval up to but excluding the fixed cuts. For two successive cuts $x,y$ in this order write $a$ for the intervening temporal links oriented from $x$ to $y$ and put
+$$
+ W(x,a,y)=\prod_{l=ij}w_\beta(x_l a_j y_l^{-1}a_i^{-1}),
+ \qquad w_\beta(U)=e^{\beta(\operatorname{Re}\operatorname{tr}U-1)},
+ \qquad M_{xy}u=\nabla_y\partial_u\log W(x,a,y)\;.
+$$
+Each holonomy transforms by conjugation at $i$. Set $u_X=v$, $u_y=\alpha M_{xy}u_x$, with $\alpha=1/[C_G(1+\beta)]$. For $Z=\sum_y\delta_y u_y$, including $Z_0=\delta_Xv$, we have
+$$
+ \|Z\|_2^2\le \|Z_0\|_2^2-\alpha^{-1}\sum_{y\ne X}\|u_y\|_2^2
+ \le\|\nabla_Xv\|_2^2+
+ (\rho+18\beta-c_G\beta^2/(1+\beta))\|v\|_2^2\;.
+ \tag{65e.6c}
+$$
+Indeed nonadjacent terms are orthogonal by parts in the later cut, or in either cut on different arms. For adjacent cuts $\nabla_y\delta_x u_x=-M_{xy}u_x$, so the cross pairing is $-\alpha^{-1}\|u_y\|_2^2$. For $y\ne X$ each component of $u_y$ in invariant frames depends on just its own link of $y$ and there belongs to a fixed span of matrix coefficients. Apply the one-link estimate before (68u) conditionally, then the divergence identity in (65e.4), to get $\|\delta_yu_y\|_2^2\le\alpha^{-1}\|u_y\|_2^2$ for $C_G$ large. This argument keeps the signed mixed Hessian at every step.
+
+For the last bound in (65e.6c) write $v_l=V_l x_l$ at $X$. The outward temporal part of the Hessian cost is the pairing of $M_{Xy}v$ with the variation $(\operatorname{Ad}_{a_i^{-1}}V_l)y_l$. It is bounded above both by $\beta\|v\|_2^2$ and by $\|M_{Xy}v\|_2\|v\|_2$. Split at $\|M_{Xy}v\|_2=\beta\|v\|_2/2$ and use $17\beta$ for the other plaquettes.
+
+##### Cost at the first neighbouring cuts
+
+We now bound the gain for a class containing (65e.6c) by the loss across a single layer. Write $Y$ for the two cuts neighbouring $X$, $a$ for the temporal links from $X$ to $Y$ and $W$ for the product of the two crossing weights. At each source put $H=(A_e,X,a)$ and allow, for $v=v(A_e,X)$,
+$$
+ Z=Z_0+\delta_Y w+Z',\qquad
+ w_l=b_l(H)y_l+w_l^0(H,Y)+\nabla_{y_l}\Phi_l(H,y_l)\;.
+$$
+Here $Z'$ is any sum of divergences in the free links beyond $Y$ on either arm. The first temporal links $a$ are not varied. Each term transforms covariantly under the full gauge action. At fixed $H$, $w^0$ must also be equivariant under site gauges on $Y$ alone. Each $\Phi_l$ uses a fixed finite list $\Lambda$ of link representations with the trivial one omitted. This includes transported left rotations and the mixed Hessians in (65e.6c), since $\partial_v\log W$ is a sum of functions of individual $Y$ links at fixed $H$. Uniformly in the extension,
+$$
+ \|Z_0\|_2^2\le C_{\beta,\Lambda}\|Z\|_2^2,\qquad
+ \frac{|\langle B_t,v\rangle|^2}{\|Z\|_2^2}
+ \le C_{\beta,\Lambda}(W_t-W_{t+1})\;.
+ \tag{65e.6d}
+$$
+
+To prove this, condition $Z$ on $H,Y$. The terms $Z'$ disappear by parts. The density of $Y$ given $H$ is proportional to $W b(Y)$ where $b$ consists of the spatial weight at $Y$ and the integral over the remaining links. Both factors of $b$ are invariant under independent site gauges on $Y$. The conditional expectation of $Z$ is
+$$
+ c(H)-\partial_v\log W-\operatorname{div}_Y w
+                   -\partial_w\log b-\partial_w\log W\;.
+ \tag{65e.6e}
+$$
+Here $\operatorname{div}_Y$ uses Haar measure. Under $y_l\mapsto k_i y_l k_j^{-1}$, (65e.6e) is a sum of functions of at most two adjacent site rotations. Indeed the divergence with density $b$ of $w^0$ is invariant, and a derivative of $\log b$ in the starting frame transforms at the starting site alone.
+
+Even after subtracting any function of $H$ and the gauge orbit of $Y$, the mean square of (65e.6e) bounds, up to $C_\beta$, the sum of the squared Haar norms of its one-site and two-site components of mean zero in each argument, averaged over $H,Y$. To see this, average on the gauge orbit with density proportional to $W(X,a,kY)$ in the rotations $k$. This leaves the law unchanged. Colour the sites so neighbours have different colours. Given the other colours, the rotations in one colour are independent, and the variance is the sum of their individual variances. Each dominates a constant times its Haar variance by bounded incidence. Integrate also the neighbours of each site against Haar at bounded cost by the same density comparison. Orthogonality now separates the centred terms containing this site. Sum over colours.
+
+First remove $\Phi_l$. In the two-site component of $l$, keep the representations at both ends beyond the largest weight of the Wilson trace, ordering weights by a generic strictly dominant linear functional and labelling a coefficient of $y_l$ by its left type and the dual of its right type. Only
+$$
+ -\langle\nabla_{y_l}\Phi_l,\nabla_{y_l}\log w_\beta(U_l)\rangle
+$$
+can contribute to the highest equal pair produced by a nonzero $\Phi_l$. Indeed its Haar Laplacian preserves the type, and pairing its gradient with the derivative of $\log b$ leaves the type at $j$ unchanged. The other terms have at most the Wilson types at both ends or involve just one site.
+
+More precisely let $\lambda,\mu$ be the highest types present in $\Phi_l$ and the Wilson trace, respectively. At type $\lambda+\mu$ the gradient pairing is the product projected onto this type times
+$\beta(C_\lambda+C_\mu-C_{\lambda+\mu})/2=-\beta(\lambda,\mu)$.
+This follows by applying the link Laplacian to the product. The inner product is strictly positive for two nonzero dominant weights of a simple group. The projected product of two nonzero coefficients cannot vanish. Indeed evaluate their coefficient matrices between translates of highest weight vectors on the left and right. The product of these two matrix elements is the corresponding matrix element of the compression to the highest weight summand, since the tensor of the highest vectors generates it. Both factors are nonzero analytic functions of the two translations by irreducibility. The Wilson coefficient here is an invertible matrix times a fixed nonzero scalar. Compactness and finite dimensionality therefore bound the norm of the top coefficient of $\Phi_l$ by a constant times the extracted norm. The Haar norm on the orbit gives its full link norm since $k_i y_l k_j^{-1}$ is Haar. Remove this coefficient and descend the finite list. At each removal the divergence on that link costs at most $C_{\beta,\Lambda}$ times the coefficient norm since the first derivatives of $\log b$ are bounded linkwise. Thus
+$$
+ \sum_l\mathbb E\|\Phi_l(H,\cdot)\|_{L^2(G)}^2
+ \le C_{\beta,\Lambda}\|Z\|_2^2\;.
+$$
+The divergence identity used in (65e.6c) bounds the squared norm of the full divergence of the removed fields by the same right hand side. We may therefore assume $\Phi=0$.
+
+In the remaining two-site term the fixed rotation $b_l$ replaces $V_l$ by $V_l-\operatorname{Ad}_{a_i}b_l$. Its contribution and that of $w_l^0$ are orthogonal under the two Haar rotations. Indeed in each nontrivial irreducible summand the crossing trace pairs two matrices through the independent left and right rotations. Differentiating the first matrix or the second gives orthogonal coefficient tensors by Schur orthogonality, since the infinitesimal generators are traceless. Take the real trace by adjoining the dual and collecting multiplicities. Each nontrivial summand has injective differential by simplicity. Hence the two-site estimate controls
+$$
+ \sum_l\mathbb E\left(|V_l-\operatorname{Ad}_{a_i} b_l|^2+
+                              |w_l^0|^2\right)
+ \le C_\beta\|Z\|_2^2\;.
+$$
+
+It remains to bound the fixed rotations themselves. Write $F_l^b$ for the starting-frame derivative of $\log b$. At site $i$ the squared one-site Haar norm is
+$$
+ (\dim G)^{-1}\left|\sum_{l=ij}b_l\otimes F_l^b\right|^2
+$$
+by irreducibility of the adjoint action. For arbitrary real coefficients $c_l$ on the three positive outgoing links,
+$$
+ \mathbb E\left[\left|\sum_{l=ij}c_l F_l^b\right|^2\mid H\right]
+ \ge c_\beta\sum_l c_l^2\;.
+$$
+Indeed let $M>0$ be the maximum norm of the derivative of the real normalised trace. The exterior integral contributes at most $\beta M$ to each force since only one remaining temporal plaquette meets that link. In the spatial action set the six incident links to one. Each pair of perpendicular outgoing directions has its own two remaining links on the square, disjoint from the remaining links of the other pairs. Set the holonomies for two positive directions to one. For each positive link choose the two holonomies pairing it with negative perpendicular directions so both give derivative $M\operatorname{sgn} c_l$ in one common unit direction, using inversion for the opposite sign. The spatial contribution in this direction is $2\beta M\sum_l|c_l|$. A fixed neighbourhood retains at least $3/4$ of this and has conditional probability bounded below uniformly in the exterior by bounded incidence. This proves the estimate. Apply it to each coordinate of the $b_l$.
+
+In fact with $P_a$ denoting integration of $a$ conditional on all other links we have proved
+$$
+ \|v\|_2^2+\|w\|_2^2\le C_{\beta,\Lambda}\|Z-P_aZ\|_2^2\;.
+ \tag{65e.6f}
+$$
+Indeed in the angular estimate subtract $\mathbb E[P_a Z\mid H,Y]$ throughout. This equals $\mathbb E[Z\mid A_e,X,Y]$ since the law of $a$ depends only on $X,Y$. It is invariant under the rotations of $Y$ by the change of variables on the incident temporal links. The bound for the removed potentials uses the same subtraction and the $L^2$ contraction of $1-P_a$. Since $Z'$ is orthogonal to $Z_0$ and each of the two mixed Hessians has norm at most $\beta$, we obtain
+$$
+ \|Z_0\|_2^2\le \|Z_0\|_2\|Z\|_2+\sqrt2\beta\|v\|_2\|w\|_2\;.
+$$
+This proves the first bound in (65e.6d). For the second use $\langle B_t,v\rangle=\langle h_t-h_{t+1},Z_0\rangle$.
+
+Vary the starting radius in (65e.6b). Take $t_j=\lfloor u2^{j+1}\rfloor$ with $1\le u<2$, for $0\le j\le n-1$ so that $t_j\le m$. The same upper bound holds with the new number of steps, since the final $W$ is at least $W_m$. Let $G_t$ be the supremum of the quotient in (65e.6d) for the two-sided extensions, allowing any endpoints at least two steps away. If (60) fails,
+$$
+ \sum_{t=4}^{\lfloor m/2\rfloor}\frac{G_t}{tW_t}
+ \le C_{\beta,\Lambda}(1+\log\log L)\;.
+$$
+Use $G_t\le W_t$ up to $\log L$, then (65e.6d) and
+$\sum_t(W_t-W_{t+1})/W_t\le\log(W_2/W_m)$. Thus the mean gain certified by these fields, averaged also over $u$, is $O_{\beta,\Lambda}((1+\log\log L)/\log L)$ in this case.
+
+##### Averaging the temporal links
+
+For the fields in (65e.6c) let $\bar Z$ be the conditional expectation of $Z$ given all spatial links. This preserves its pairing with $h_t$ and its conditional centring in (65e.6a). We obtain a further gain at every interface $x\to y$ of the extension for which $y$ lies strictly inside the interval, giving
+$$
+ \|\bar Z\|_2^2
+ \le \|Z_0\|_2^2-\alpha^{-1}\sum_{y\ne X}\|u_y\|_2^2
+                 -c_{\beta,G}\sum_{x\to y}\|u_x\|_2^2\;.
+ \tag{65e.6g}
+$$
+Indeed given all spatial links, the temporal links at distinct interfaces are independent. Reveal them in order away from $X$ along each arm. The squared norms of the increments of the conditional mean of $Z$ sum to $\|Z-\bar Z\|_2^2$. For the increment at $x\to y$, condition back on $A_e$, the path of cuts through $x$, their intervening temporal links, the new temporal links and $y$. Earlier divergences cancel from the difference since they do not use the new temporal links. Divergences beyond $y$ disappear by parts. At $X$ the contribution from the other arm also cancels. The two remaining terms are precisely the difference used in (65e.6f), with $u_x$ in place of $v$ and $u_y=\alpha M_{xy}u_x$ on just this interface. The single-interface proof is unchanged, since at $y$ only one further temporal plaquette meets each link. Conditional Jensen therefore bounds the squared increment below by $c_{\beta,G}\|u_x\|_2^2$. Sum and use (65e.6c).
+
+For these coefficients $\|u_y\|_2\le\alpha\beta\|u_x\|_2\le\|u_x\|_2/2$, so the guaranteed subtractions in (65e.6g) sum geometrically. Although (65e.6d) concerns the unaveraged divergence, we can still bound the gain after averaging. For $0<d<r-t$ and nonzero denominator the gain $g_t=|\langle B_t,v\rangle|^2/(W_t\|\bar Z\|_2^2)$ satisfies
+$$
+ \sqrt{g_t}\le
+ \sqrt{1-W_{t+d}/W_t}+
+ C_\beta 2^{-d}\frac{\|v\|_2}{\|\bar Z\|_2}\;.
+ \tag{65e.6h}
+$$
+Indeed pair $\bar Z$ first with $h_t-h_{t+d}$ and then with $h_{t+d}$. In the second pairing return to $Z$. Only the divergence at $t+d$ contributes, and its norm is bounded by $\alpha^{-1/2}(\alpha\beta)^d\|v\|_2$ by (65e.6c).
+
+For instance, suppose (60) fails and restrict to $\|\bar Z\|_2\ge2^{-t/8}\|v\|_2$. The mean of the best $g_t$ in this class over the shifted doublings above, using $du/(u\log 2)$, is at most
+$$
+ 3\log(5/4)+O_\beta(1/n)<7/9
+$$
+for large $n$. Take $d=\lfloor t/4\rfloor$. The error after squaring is summable in $t$. Bound the first squared term by $\sum_{i=t}^{t+d-1}\log(W_i/W_{i+1})$. Before division by the number of doublings each $t$ has weight $\log(1+1/t)/\log2$. Each $i$ occurs only for $4(i+1)/5\le t\le i$, with total weight at most $\log(5/4)/\log2$. Use $\log(W_2/W_m)\le3\log L+C_\beta$. With a uniformly subexponential ratio $\|v\|_2/\|\bar Z\|_2$ the same argument with $d=\lfloor\delta t\rfloor$ for every fixed $0<\delta<1$ gives a vanishing mean.
+
+Suppose the fields $v$ are orthogonal to the site gauge directions at $X$ and $\|\nabla_X v\|_2\le M\|v\|_2$ for fixed $M$. For sufficiently small $\alpha>0$ depending on $\beta,M$, we have $\|\bar Z\|_2\ge c_{\beta,M}\|v\|_2$. Indeed let $\bar Z_0$ be $Z_0$ averaged over the temporal links. Given the history and $X$, the two arms are independent. The conditional variance of $\bar Z_0$ therefore dominates that of the averaged outward force paired with $v$. The proof of (68z) applies to this force conditionally on $A_e$, using the next two cuts outwards. All the density comparisons on fixed spatial patches in (68y) hold with the history fixed by bounded incidence. The patch argument there uses only transversality and gives
+$$
+ \|v\|_2^2\le C_{\beta,\epsilon}\|\bar Z_0\|_2^2+
+ \epsilon(\|v\|_2^2+\|\nabla_X v\|_2^2)\;.
+$$
+Choose $\epsilon$ small. The one-link bound in the proof of (65e.6c) and geometric summation give $\|\bar Z-\bar Z_0\|_2\le C_\beta\alpha\|v\|_2$, proving the claim.
+
+These bounds do not control general fields depending jointly on the links throughout the two intervals. A lower bound on the mean of $\Gamma_{s,t,r}/W_t$ beating (65e.6b) remains open.
+
 #### Colour representations on the separating slices
 
 The adjoint index of $J_e$ remains at the initial vertex. At a free intermediate slice $X=\Sigma_t$, $h_{e,t}$ is invariant under every site gauge by a change of variables. In the expansion in matrix coefficients on the links of $X$, each nonzero term therefore requires the incident representations at each vertex to contain the trivial representation in their tensor product, using duals for incoming links. This follows by averaging over that vertex. In particular the links carrying nontrivial representations have no vertex of degree one. Every nonempty support contains a cycle, hence at least four links. A plaquette trace already satisfies this condition.
@@ -1729,6 +1883,67 @@ $$
 Indeed take $P_t$ componentwise conditional on $A_e,\Sigma_{t+1}$. Subtracting the conditional mean given $A_e$ subtracts the same squared norm from both $\|f\|_2^2$ and $\|P_t f\|_2^2$. Thus $\|\Pi_t P_t\|=\|P_t\Pi_t\|\le\sqrt{\theta_t}$ by (65e.8). Apply $\Pi_t$ to $h_t=P_t h_t+(1-P_t)h_t$. Each summand is at most $(W_t-W_{t+1})/W_t$, whose sum is bounded by $\log(W_2/R)$ as in (65e.5).
 
 The dependence on $M$ cannot in general be removed even for centred functions. In the irreducible coexistence example of (72), with $b_R$ in a fixed compact interval, take $k$ separated parallel spatial plaquettes in the same coordinate plane. Their mean trace $f$ has variance bounded below by a constant, by the same mark comparison for any two positions. Take them at mutual distance at least three. Let $E$ be their $4k$ links and reveal the complement. The plaquettes are then conditionally independent, so $\mathbb E P|f-Pf|^2\le1/k$. Conversely, (65e.8) gives a lower bound of order $1/k$ since $\mathbb E|Pf|^2$ stays bounded below. Subtracting the mean leaves the loss unchanged. This example uses the full complement. For the particular conditioning and responses in (65e.4), the unresolved issue is to prevent the contribution from spreading over many supports or cancelling between different completions of the same labels on $S$.
+
+##### Summing over shapes on a slice
+
+A loop can change its shape without changing the region that carries the flux. Count the possible regions by marking a few occupied links. This keeps the signs of all amplitudes before estimating their sum.
+
+Use $E,P$ from (65e.7). A network is a product of matrix coefficients with indices contracted at the vertices, with one nontrivial irreducible representation on each occupied link. Write $Q_S$ for the product over $g\in S$ of identity minus Haar averaging on $g$. By (65e.9),
+$$
+ \sum_{S\ne\varnothing} b^{|S|}|P Q_S f|^2\le P|f-Pf|^2
+$$
+with $b=ce^{-12\beta}$. If every occupied link has the same Casimir $\lambda$, take $b=\min(1,a\lambda^2)$ instead by (65e.7), since $\mathcal C_S f=\lambda^{|S|}Q_S f$.
+
+Let $f$ be any linear combination of networks occupying between $n$ and $n+j$ links of $E$. Suppose their supports lie in a union of families, each family using at most $M$ possible links. Take $M\ge n$. Let $H$ be the logarithm of the number of families. For numerical $c_0>0$ sufficiently small and $1\le j\le c_0 b n^2/M$,
+$$
+ |Pf|^2\le e^{H-j}P|f-Pf|^2\;.
+ \tag{65e.10a}
+$$
+The estimate charges no entropy for the number of shapes, splittings or contractions within a family.
+
+For integers $n\le x\le n+j$ use coefficients $c_\ell$ independent of $x$ satisfying
+$$
+ \sum_{\ell=0}^j c_\ell\binom{x}{j+\ell}=1\;,\qquad
+ |c_\ell|\le \frac{C^j}{\binom nj}\left(\frac{j}{n}\right)^\ell\;.
+$$
+Indeed the Newton expansion of $1/\binom{x}{j}$ on these integers is
+$$
+ \frac{1}{\binom nj}\sum_{k=0}^j(-1)^k
+ \frac{j(j+1)\cdots(j+k-1)}{(n+1)(n+2)\cdots(n+k)}
+ \binom{x-n}{k}
+$$
+by successive differences. After expanding the last binomial by Vandermonde with $x-n=(x-j)+(j-n)$, multiply by $\binom{x}{j}$ and use $\binom{x}{j}\binom{x-j}{\ell}=\binom{j+\ell}{j}\binom{x}{j+\ell}$. The coefficient bound follows from $\binom{j+\ell}j\le4^j$ and
+$$
+ \sum_{k=\ell}^j(2j/n)^k\left|\binom{j-n}{k-\ell}\right|
+ \le(2j/n)^\ell e^{4j}\;.
+$$
+
+On a network with $x$ occupied links the sum of $Q_S$ over $|S|=k$ acts by $\binom xk$. At most $e^H\binom Mk$ sets contribute. Applying the interpolation to $f$ and using Cauchy–Schwarz therefore bounds $|Pf|^2$ by $P|f-Pf|^2$ times
+$$
+ e^H\sum_{\ell=0}^j |c_\ell|^2\binom M{j+\ell} b^{-j-\ell}
+ \le e^H\left(\frac{CMj}{bn^2}\right)^j
+      \sum_{\ell=0}^j\left(\frac{CMj}{bn^2}\right)^\ell
+ \le e^{H-j}
+$$
+after reducing $c_0$. Here $\binom nj\ge(n/j)^j$ and $\binom M{k}\le(eM/k)^k$.
+
+Partition a spatial slice into cubes of side $s$ dividing $L$, assigning links by their starting points. If a connected network meets at most $k$ cubes, take $M=3ks^3$ and $H\le\log((L/s)^3)+Ck$ by counting traversals of spanning trees. In particular if $k\le A n/s^2$, for fixed $A\ge1$, choose
+$$
+ s\ge C_1 A^2/b,\qquad j=\lfloor c_1 b n/(As)\rfloor\;.
+$$
+For $c_1$ small, $C_1$ large and $j\ge1$, we have $j\le c_0 b n^2/M$ and $Ck\le j/2$ up to rounding. Thus (65e.10a) gives
+$$
+ |Pf|^2\le C (L/s)^3\exp[-c b n/(As)]\,P|f-Pf|^2\;.
+ \tag{65e.10b}
+$$
+For networks through a specified cube the volume factor drops out. At fixed Casimir one may thus take $s$ of order $(1+\beta)^2$ and obtain an exponent of order $n/(1+\beta)^4$ with $A$ fixed.
+
+Apply this on successive cuts of (65e.4), with any such family at each step. Centre over the Wilson field given $A_e$, and let $\Pi_t$ project onto the corresponding closed space as in (65e.10). Centring leaves the conditional variance in (65e.10a) unchanged and only decreases the integrated squared mean. Consequently for $P_t$ as in (65e.10),
+$$
+ \|(P_v\Pi_v)\cdots(P_u\Pi_u)\|
+ \le\prod_{t=u}^v(1+e^{j_t-H_t})^{-1/2}\;.
+$$
+This sums the allowed changes of shape at a slice before passing to the next one. The intervening projections are essential. Nothing in the estimate confines the full response $h_t$ to these spaces.
 
 #### The scalar response at zero momentum
 
@@ -1949,6 +2164,89 @@ $$
 Indeed conditional independence replaces both $k_a$ by the same conditional density given $Z_i,\mathcal H_s$. The resulting chi-squared divergence bounds the mutual information with the full slice by $\log x\le x-1$. Passing to its gauge orbit can only reduce the information.
 
 There are $O(L^4)$ candidate links, each at distance at least $r/2$ from its farther side. Thus it suffices that the mean information per candidate, integrated in $s$ and counting skipped links as zero, be $o(L^{-4})$ along a sequence with bounded multiplier in (65e.12). The open estimate is screening under partial observation.
+
+#### Overlap of the two boundary responses
+
+We can compare the two responses before summing their sizes. The resulting bound for (60) requires only a first moment and has no pressure multiplier.
+
+For $16\mid L$ put $a=m/4$ and let $M$ consist of all links in the two time intervals $[a,m-a]$, $[m+a,2m-a]$, including the spatial links on their ends. The two end fields $U,V$ are conditionally independent given $M$ by Wilson factorisation. We keep all site gauges free in the intervals.
+
+Regard $M$ as a real vector with the sum of the normalised Hilbert–Schmidt products. Observe $Y_s=sM+\sqrt{s}\,\xi$ with an independent standard Gaussian $\xi$. At fixed $Y_s$, for $Z=U,V,(U,V)$ put
+$$
+ B_Z(s)=\operatorname{Cov}\big(\mathbb E[M\mid Y_s,Z]\mid Y_s\big)\;.
+$$
+This is the cross covariance of $M$ in two copies drawn independently given $Y_s,Z$, averaging over $Z$ given $Y_s$. A site gauge acts orthogonally on the observations and the field together and leaves the following traces invariant. For positive matrices set
+$$
+ \mathcal O(B,C)=\frac{\operatorname{Tr}B+\operatorname{Tr}C-\operatorname{Tr}|B-C|}{2}
+ =\min_{P=P^*=P^2}\operatorname{Tr}\big((1-P)B+PC\big)\;.
+$$
+The minimum uses the positive spectral projection of $B-C$. Then
+$$
+ \log(1+x_*)\le 2I(U;V)
+ \le\int_0^\infty\mathbb E\,\mathcal O(B_U(s),B_V(s))\,ds\;.
+ \tag{65e.21}
+$$
+
+Indeed apply the Gaussian calculation after (65.1d) to the conditional law of $M$ given $Z$ and its marginal, then average over $Z$. It applies since $M$ has constant norm and the density ratios are bounded on each finite lattice. The same calculation with upper limit $b$ gives $2I(Z;Y_b)$, and in the limit
+$$
+ 2I(Z;M)=\int_0^\infty\mathbb E\operatorname{Tr}B_Z(s)\,ds\;.
+$$
+Subtract the identity for the pair from the two separate identities. Conditional independence gives $2I(U;V)$ on the left. On the right $B_{(U,V)}$ dominates both $B_U$ and $B_V$ by conditional variance decomposition. Its trace is therefore at least $\operatorname{Tr}(PB_U+(1-P)B_V)$ for every projection, even one chosen from $Y_s$. This proves (65e.21) by (65a).
+
+The total response has a bound uniform in the cutoff at fixed physical size. For $Z=U$ or $V$,
+$$
+ I(Z;M)\le 2\log(Z_a/\lambda_0^a)\le 2\log(1+x(a;L,L,L))\;.
+ \tag{65e.22}
+$$
+Indeed only the two nearest slices $x,y$ of $M$ enter the conditional density of $Z=z$, which is $K_a(x,z)K_a(z,y)/K_{2a}(x,y)$. Compare with $K_a(z,z)/Z_a$ instead of the true marginal, increasing the mean relative entropy. By positivity the ratio is at most $Z_a\sqrt{K_a(x,x)K_a(y,y)}/K_{2a}(x,y)$. Its mean under the joint law is at most $Z_a^2\lambda_0^{2m-2a}/Z_{2m}$ by integrating against $K_{2a}(x,y)K_{2m-2a}(x,y)/Z_{2m}$ and using the operator norm. Apply Jensen and $Z_{2a}\le\lambda_0^a Z_a$.
+
+By the pressure comparison in (65.2) with $m$ replaced by $a$, the last expression is bounded when $Lh_K$ lies in a fixed compact subinterval of $(0,\infty)$ along the sequence of (65.3a), using $N_{j+2}\le a$. The number of observed links is comparable to $L^4$. Hence the integrated mean square response per link is $O(L^{-4})$ there.
+
+##### Screening at high observation strength
+
+Let $P$ select the links of $M$ nearer $U$ than $V$, assigning ties arbitrarily. For $L$ sufficiently large, $\beta>0$ and $s_0=C_0\beta$ with $C_0$ sufficiently large,
+$$
+ \int_{s_0}^\infty\mathbb E\operatorname{Tr}
+ \big((1-P)B_U(s)+P B_V(s)\big)\,ds
+ \le C\beta e^{-cL}\;.
+ \tag{65e.23}
+$$
+The constants depend only on the group and representation.
+
+Given $Y_s=y$, draw two independent copies of the field. The additional factor $e^{\langle y,M\rangle}$ in each density cancels from the exchange probabilities in (72b), since $\|M\|^2$ is constant. Group $U$ with the two ends of the intervals nearest to it and likewise for $V$. All factors from outside the intervals then follow their group. Activate the plaquettes inside the intervals as in (72b). Write $\Delta_i=\|M_i^1-M_i^2\|$. The activation probability given the copies is at most
+$$
+ C\beta\sum_{i\in\partial p}\Delta_i^2
+ \le \frac{C\beta}{s}\sum_{j=1}^2\sum_{i\in\partial p}\|\xi_i^j\|^2,\qquad
+ \xi_i^j=\frac{Y_{s,i}-sM_i^j}{\sqrt s}\;.
+$$
+Indeed the change in the sum of the two traces is a rectangular difference in the exchanged and unexchanged links. Telescope in each set. Each term is bounded by $\Delta_i\Delta_k$ for a link from each set, by unitarity.
+
+After averaging over $Y_s$, each array $\xi^j$ separately has independent standard Gaussian entries by the joint law of a draw and its observation. Thus $k$ specified distinct plaquettes are simultaneously active with probability at most $(C_1\beta/s)^k$. Multiply the conditional bounds and expand, choosing one link and copy per plaquette. Apply Cauchy–Schwarz between copies. Each link occurs at most six times, so Gaussian moments of order at most 24 suffice.
+
+For $i$ in the far half set $g_i(U)=\mathbb E[M_i\mid y,U]$. The trace of the $i$th diagonal block of $B_U$ is
+$$
+ \tfrac{1}{2}\mathbb E\big[\langle M_i^1-M_i^2,g_i(U^1)-g_i(U^2)\rangle\mid y\big]\;.
+$$
+Exchanging the component of $U$ cancels this pairing unless it reaches $i$. Since $\|g_i\|\le1$, the trace is at most twice that connection probability. Reaching the far half requires at least $a$ distinct active plaquettes along a path from a near end, with at most $CL^3$ starting choices and at most 24 choices per further step. Summing over $O(L^4)$ links and interchanging the two ends gives an upper bound $CL^7(C_2\beta/s)^a$ on the expected trace in (65e.23). Integrate with $C_0>2C_2$ to conclude.
+
+##### Cancellation at low observation strength
+
+For $0<b\le b_0$ with $b_0$ a small group-dependent constant, at every Wilson coupling,
+$$
+ \int_0^b\mathbb E\,\mathcal O(B_U(s),B_V(s))\,ds
+ \le C L^4 b^4\;.
+ \tag{65e.24}
+$$
+Indeed the left side is bounded by $2I(U;Y_b)$ by the same Gaussian calculation stopped at $b$. Conditional on $U$, the law of $M$ is invariant under all site gauges in the two intervals. Use as reference for $Y_b/\sqrt b$ the product $Q$ obtained from independent Haar links instead of $M$. For one link $u$ the likelihood ratio with respect to its reference $Q_1$ is
+$$
+ k(y,u)=\frac{\exp(\sqrt b\langle y,u\rangle)}
+                 {\int_G\exp(\sqrt b\langle y,v\rangle)\,dv}\;.
+$$
+The kernel $D(u,v)=\int(k(y,u)-1)(k(y,v)-1)\,dQ_1(y)$ is centred in each Haar variable and bounded by $Cb$, since $|k-1|\le 2\sqrt b\|y\|e^{2\sqrt b\|y\|}$ and $Q_1$ is a bounded shift mixture of Gaussians.
+
+At fixed $U$ the second moment of the likelihood ratio under $Q$ is the conditional mean of $\prod_i(1+D(M_i^1,M_i^2))$ for two independent draws given $U$. Expand in sets of links. Any set with a vertex of degree one gives zero by Haar averaging at that vertex in the first copy. Each remaining connected component therefore has at least four links. There are at most $L^4 C^j$ connected sets of $j$ links by a traversal of a spanning tree of their link graph. Summing over unordered components bounds the second moment by $\exp(CL^4 b^4)$. The mean entropy relative to $Q$ bounds $I(U;Y_b)$ from above and is at most the log second moment, proving (65e.24).
+
+Thus one may take $b=L^{-1-\epsilon}$ for any fixed $\epsilon>0$. The open estimate is to bring the integral in (65e.21) on $[b,C_0\beta]$, together with the two errors, below $\log(49/48)$ at one size. The separate trace bounds in (65e.22) allow a common mode of order one.
 
 #### Conditional Langevin evolution
 
@@ -2505,6 +2803,1448 @@ $$
  \tag{69}
 $$
 Indeed this would give $\int_{I_j}\mathcal D_{L_j}\,db=O_B(\log L_j)$, contradicting the divergence after (67). The integrated bound before (68) gives only $O_B(L_j^2)$ on the left of (69).
+
+#### Energy and entropy in the electric representation
+
+Use the transfer of (57), shifting the action to plaquette weights $w(g)=e^{-\beta(1-s(g))}$. Write $T=D K D$ on invariant functions, with $D$ the spatial half weight and $K$ product convolution by $w$. Normalise by the largest eigenvalue $\lambda_0$ for these weights. Take spatial side $L$ dyadic and at least eight. In
+$$
+ w=\sum_\sigma d_\sigma k_\sigma\chi_\sigma,\qquad
+ p_\sigma=d_\sigma^2 k_\sigma\;,
+$$
+the coefficients $k_\sigma$ are nonnegative by the tensor power expansion and $\sum p_\sigma=w(1)=1$. Here $d_\sigma,\chi_\sigma$ denote dimension and unnormalised character. The labels are irreducible. Each choice of electric representations on the links gives a positive operator, since the corresponding term in $K$ is a nonnegative multiple of a product of Haar projections. The series converges absolutely in operator norm at fixed volume by the bound $|\chi_\sigma|\le d_\sigma$. These projections commute with site gauges. At every vertex the incident labels must admit an invariant tensor. Call a sequence of these label assignments a history, retaining the full spatial weights between steps.
+
+Consider $A=(T/\lambda_0)^{\otimes 2}$. Mark a link of a time step when its two electric labels $\sigma,\sigma'$ admit an irreducible representation $\gamma$ with
+$$
+ \sigma'\subset\sigma\otimes\gamma,\qquad C_\gamma\le R^2\;,
+$$
+where $C_\gamma$ is the quadratic Casimir and inclusion means occurrence. This includes equal labels and allows every background $\sigma$. Multiplication by a Wilson loop in representation $\gamma$ obeys this selection rule on a singly traversed link, using the dual for reverse orientation. The two labels at an intermediate step belong to independent copies. The selection rule there is a restriction, and we allow $\gamma$ to vary from link to link.
+
+Write $A_F$ for the sum on a single step requiring all links of $F$ marked, with the others unrestricted. For $\beta\ge1$, $r=\operatorname{rank}G$ and sufficiently small $(1+R)/\sqrt\beta$,
+$$
+ \|A_F\|\le q^{|F|},\qquad
+ q=\left[C_G\left(\frac{1+R}{\sqrt\beta}\right)^r\right]^{c}\;.
+ \tag{68a}
+$$
+
+First, with $d=\dim G$, for each fixed integer $k\ge1$,
+$$
+ k_\sigma\le C_k\beta^{-d/2}(1+C_\sigma/\beta)^{-k},
+ \qquad \max_\sigma p_\sigma\le C_G\beta^{-r/2}\;.
+$$
+Indeed $\|(1-\Delta/\beta)^k w\|_1\le C_k\beta^{-d/2}$ by the nondegenerate unique minimum of $1-s$ at one. In a derivative of order $2j$ the factors with just one derivative of $s$ gain $O(|g-1|)$, so integration costs at most $C_j\beta^{j-d/2}$. Integrate against $\overline{\chi_\sigma}/d_\sigma$ and take $k>d$ in the resulting bound, using the Weyl dimension estimate $d_\sigma^2\le C(1+C_\sigma)^{(d-r)/2}$. For a fixed $\sigma$ there are at most $C(1+R)^r$ possible $\sigma'$. Indeed the highest weight of $\sigma'$ is dominated by the sum of those of $\sigma,\gamma$, and the reverse bound uses $\gamma^*$. Pairing with the fundamental coweights bounds the difference by $C(1+R)$ in each coordinate by the Casimir formula. Thus the absolute value of the restricted two-copy link kernel is bounded by
+$$
+ \sum_{\sigma,\sigma'\ \mathrm{allowed}}p_\sigma p_{\sigma'}
+ \le C_G((1+R)/\sqrt\beta)^r\;.
+$$
+
+We must pay for replacing a crossing weight by one. Denote the transfer with this replacement on $F$ by $T_F$. First take links inside distinct spatial cubes of side four in a fixed tiling, with at least one lattice step to the faces. Then
+$$
+ \|T_F\|\le C^{|F|}\lambda_0\;.
+ \tag{68b}
+$$
+Indeed $\operatorname{Tr}T_F^n/Z_n$ is the expectation of the product of the inverse weights on the corresponding columns of temporal plaquettes. Apply the chessboard argument after (71) in the spatial directions to these positive functions, treating the whole time circle as part of each block. Each column costs at most the $1/(L/4)^3$ power of its fully reflected expectation.
+
+Each deleted plaquette bounds a unit three-cube inside its column's block with five retained faces. Its defect $1-s$ is at most five times the sum of theirs, by expressing the holonomy as a product of the five transported holonomies and using the squared distance formula. Choose the transverse step strictly inside the block and use it throughout each column. Each retained face is used at most twice. The action left is at least $1/11$ of the full action. Thus the fully reflected expectation is bounded by $Z_n(\beta/11)/Z_n(\beta)$, with log at most $CnL^3+O(L^3\log\beta)$ by the two partition bounds before (72b.2), using $nL^3,(n-1)L^3$ there. Take $n$th roots and let $n\to\infty$ at fixed $L,\beta$ to prove (68b).
+
+For general $F$ choose a translated tiling and a subset $F'$ as above of size at least $c|F|$, by averaging the shifts and keeping one link per block. Positivity gives $0\le A_F\le A_{F'}$. In the kernel of $A_{F'}$ bound only the restricted factors by the character estimate. This gives pointwise domination by the stated link factors times the nonnegative kernel of $(T_{F'}/\lambda_0)^{\otimes2}$. It bounds the operator norm by applying the latter to the absolute value of the input. This proves (68a), including the magnetic weights and the vacuum normalisation.
+
+##### Summing the histories
+
+Regard each spatial link at a step as a temporal plaquette. Join two such plaquettes when they have a common vertex in space-time. In $A^\ell$ the sum of the terms for which a specified plaquette belongs to a connected marked component of size at least $k$ has norm at most
+$$
+ \sum_{n\ge k} \exp[-n(\log(1/q)-\log C)]\;.
+ \tag{68c}
+$$
+Indeed fix the exact component, requiring its external neighbours unmarked. These conditions factor by time step. Each restricted step is positive and bounded above by the operator requiring just the prescribed marks on that step. The product therefore has norm at most $q^n$. The number of connected sets is at most $C^n$ by bounded degree. This counts arbitrary motions, branchings and reconnections, without positivity of a product of steps. In particular the exponent is positive for $R=\epsilon\sqrt\beta$ with $\epsilon$ sufficiently small and $\beta$ sufficiently large. For a specified starting plaquette the same estimate with $k=\ell$ bounds the sum restricted to components reaching the last step, by the same count.
+
+##### Why the restriction on the labels matters
+
+On each step take a fixed spatial coordinate square of side $L$ cut open at the periods. Call a site good when both links in the positive planar directions are unmarked. Let $B$ be the sum of terms in $A$ with a nearest-neighbour crossing of good sites in each of the two directions. Then
+$$
+ 0\le B\le A,\qquad \|A-B\|\le C e^{-cL},\qquad
+ \|A^\ell-B^\ell\|\le C\ell e^{-cL}\;.
+ \tag{68d}
+$$
+Indeed a failed crossing gives a transverse path of bad sites meeting at sides or corners, by following the boundary of the reachable set. For a simple path of $n\ge L$ sites choose one marked link at each. They are distinct. The positive operators for the union of events are bounded above by the sum, so (68a) gives the bound after summing $L^2 C^n$ choices and decreasing $\epsilon$. The last bound follows by telescoping. The crossings in one step meet each other and intersect those on the next step in spatial projection. Thus this family of connected histories carries almost the full norm even in the vacuum.
+
+In fact absolute summation fails for a local Wilson loop when only the endpoints are antisymmetrised. At any fixed sufficiently large $\beta$ there is a real part $f$ of a normalised irreducible plaquette trace and a sequence of dyadic sides tending to infinity for which the following holds. In the vacuum covariance of $f$ on two temporal plaquettes with $\ell\ge2$ intervening empty steps, the absolute contributions of the individual ordered histories in $B^\ell$ sum to at least
+$$
+ c_\beta-C\ell e^{-cL}\;.
+ \tag{68e}
+$$
+
+Write $Q=T/\lambda_0$ and $\psi$ for its positive unit vacuum. For a real class function $f$ invariant under inversion let $Q_f$ insert $f$ at the given link in the crossing weight of $Q$. This is self-adjoint and $\|Q_f\|\le\|f\|_\infty$ by kernel domination. The covariance equals $\langle v_f,A^\ell v_f\rangle$ with
+$$
+ v_f=(Q_f\psi\otimes\psi-\psi\otimes Q_f\psi)/\sqrt{2}
+$$
+by expansion. Let $J$ be $Q$ restricted to the trivial label on that link, so $J=Q_{f_0}$ with $f_0=k_{\mathbf1}/w$. By (68b), $\|J\|\le C k_{\mathbf1}\le C\beta^{-d/2}$.
+
+For $J_+=Q-J$ and $b=\langle\psi,J_+\psi\rangle\ge1/2$ we have $\|(J_+-b)\psi\|\ge c_\beta>0$ uniformly in $L$. Indeed $D^{-1}J_+\psi$ has zero Haar mean in this link. Taking $g$ to be the Haar average of $D\psi$ in the link gives $J_+\psi\perp D^{-1}g$. The ratio of values of $D$ on the link is at most $e^{4\beta}$ and that of $\psi/D$ at most $e^{2\beta}$ by the convolution kernel. Thus $D^{-1}g$ lies between $e^{-10\beta}\psi$ and $e^{10\beta}\psi$. Pairing with $D^{-1}g$ proves the claim.
+
+The linear functional $f\mapsto\langle\psi\otimes\psi,(J_+\otimes Q)v_f\rangle$ therefore has absolute value $\|(J_+-b)\psi\|^2/\sqrt{2}$ at $f_0$. Its norm is bounded uniformly. Approximate $f_0$ uniformly at fixed $\beta$ by a polynomial in $s$, hence a finite real combination of normalised real character parts by tensor products. At least one character part in the finite list has absolute pairing bounded below in each volume, hence a single one works on a subsequence. Its representation need not be the defining one.
+
+Let $B'$ impose in $B$ also a nontrivial label on this link in the first copy. Positivity and (68d) give $\|B'-J_+\otimes Q\|\le Ce^{-cL}$. Thus
+$$
+ \langle v_f,B' B^{\ell-2} B'v_f\rangle
+ \ge |\langle\psi\otimes\psi,B'v_f\rangle|^2-C\ell e^{-cL}
+ \ge c_\beta-C'\ell e^{-cL}\;.
+$$
+For the first inequality replace the middle power by $A^{\ell-2}$ and keep the vacuum term. The left side sums a subset of the ordered histories, proving (68e). Distinguishing the two copies at the ends lets the vacuum propagate in the middle. In the full sum $B$ commutes with exchange, so that term cancels. The open problem is to bound the remaining signed contribution in the antisymmetric space.
+
+##### Antisymmetry at every step
+
+Write $Q=\sum_\alpha Q_\alpha$ for the one-step expansion, where $\alpha$ specifies all labels of a spatial slice. Group by the unordered pair $\eta=\{\alpha,\alpha'\}$ at each step, including the diagonal case. Write $O_\eta$ for its distinct orderings. If $\mathsf S$ interchanges the copies, put
+$$
+ C_\eta=\sum_{(i,j)\in O_\eta}
+              Q_i\otimes Q_j,\qquad
+ C_\eta^-=P_- C_\eta P_-,
+ \qquad P_-=(1-\mathsf S)/2\;.
+$$
+We interchange the two whole lists. Each $C_\eta$ is positive and commutes with $\mathsf S$. Consequently
+$$
+ P_- A^\ell P_-=\sum_{\eta_1,\ldots,\eta_\ell}
+                  C_{\eta_\ell}^-\cdots C_{\eta_1}^-\;.
+ \tag{68f}
+$$
+All regroupings at fixed volume are absolutely convergent in trace norm since the one-step terms are positive with summable traces. In particular no intermediate vacuum from the symmetric space occurs in (68f).
+
+Fix $R=\epsilon\sqrt\beta$ with $\epsilon>0$ small. For small $\delta>0$ and large $D_0$, call an unmarked pair typical if both labels satisfy
+$$
+ \delta\beta\le C_\sigma\le D_0\beta\;.
+$$
+All other pairs are atypical. Under the two independent weights $p_\sigma$ their mass is at most
+$$
+ u=C_G\left[(\epsilon+\beta^{-1/2})^r+
+          (\delta+\beta^{-1})^{d/2}+D_0^{-1}\right]\;.
+$$
+Indeed for the lower tail sum the dimension bound before (68b) over $O((1+\sqrt{\delta\beta})^r)$ weights. For the upper tail use $\sum_\sigma C_\sigma p_\sigma=-\Delta w(1)=d\beta$. If $\sigma'\subset\sigma\otimes\gamma$, then $\gamma\subset\sigma^*\otimes\sigma'$, so $\sqrt{C_\gamma}\le\sqrt{C_\sigma}+\sqrt{C_{\sigma'}}$ by the triangle inequality for the infinitesimal generators. In particular $C_\gamma>4D_0\beta$ forces an upper-tail label.
+
+For $\ell=L/2$ use the Schatten norm $\|\cdot\|_\ell$ and put $\mathcal Z=\operatorname{Tr}A^\ell$. For $L\ge C\log(2+\beta)$, if a step requires atypical pairs on $F$ and imposes any further restrictions on the ordered labels, its sum $E$ satisfies
+$$
+ \frac{\|E\|_\ell}{\|A\|_\ell}\le q^{|F|},\qquad q=(C_G u)^c\;.
+ \tag{68g}
+$$
+Indeed drop the further restrictions by positivity and thin $F$ as in (68a). On the retained links the absolute kernel bound is $u$. In (68b) take the $\ell$th root at $n=\ell$ instead of the limit, so the cost per retained link is bounded for $L\ge C\log(2+\beta)$. Pointwise kernel domination bounds the trace of the $\ell$th power by integrating around the circle. This gives (68g), also for fractional weights between zero and one on the labels. The operator norm bound holds as before.
+
+Choose the constants so $q$ is sufficiently small for all sufficiently large $\beta$. By Schatten Hölder the absolute trace of a product of restricted steps divided by $\mathcal Z$ costs at most $q^n$ for $n$ prescribed atypical pairs, also with $P_-$ inserted. Thus (68c) applies to connected atypical components in (68f) after summing all histories of each exact component.
+
+##### An obstruction inside the typical band
+
+In each of the $L$ parallel spatial planes perpendicular to direction three use the two crossings of (68d), now requiring both outgoing planar links at each good site to be typical. Let $\mathcal H$ require that in at least one plane the crossings occur at every step. This gives a connected set of typical pairs spanning the time circle. For each fixed sufficiently large $\beta$ and dyadic sides we have
+$$
+ \liminf_{L\to\infty}
+ \frac{1}{\mathcal Z}\sum_{\boldsymbol\eta\in\mathcal H}
+ \left|\operatorname{Tr}
+        (C_{\eta_\ell}^-\cdots C_{\eta_1}^-)\right|
+ \ge \frac{1}{98}\;.
+ \tag{68h}
+$$
+If the signed trace decays exponentially, the lower bound improves to one.
+
+First the signed sum on $\mathcal H^c$ costs at most $e^{-cL^2}$ after normalisation. Prescribe the first failed step in each plane, giving at most $\ell^L$ choices. At a step with $j$ failures use the bad paths of (68d) in these $j$ disjoint planes. By positivity and (68g) the Schatten norm relative to $\|A\|_\ell$ is bounded by
+$$
+ \left(L^2\sum_{n\ge L}(Cq)^n\right)^j\le e^{-cLj}\;.
+$$
+Multiply the bounds and absorb $\ell^L$. The same argument works with any additional stepwise weights in $[0,1]$ on the ordered labels, taking the trace with a single $P_-$.
+
+Write $z=\operatorname{Tr}Q^{2\ell}/(\operatorname{Tr}Q^\ell)^2=1/(1+x_*)$. If (60) fails at every size, the full signed sum divided by $\mathcal Z$ is $(1-z)/2\ge1/98$, proving (68h). Suppose instead that (60) holds at some size. We show the lower bound $1-o(1)$ in this case by distinguishing the two terms of $P_-$ using only unordered pairs.
+
+Let $I$ be the band $\delta\beta\le C_\sigma\le D_0\beta$, and $Q_I$ the restriction of $Q$ at a single link. The one-copy argument above gives $\|Q-Q_I\|\le1/2$ after adjusting the constants. Since $D^{-1}Q_I\psi$ has zero Haar mean on the link, the proof of (68e) gives
+$$
+ \|Q_I\psi\|^2-\langle\psi,Q_I\psi\rangle^2\ge c_\beta>0\;.
+$$
+Attach an independent bit to each sampled label $\sigma$ with probability $1/2+\nu\mathbf1_I(\sigma)$ of one. Choose $\nu=e^{-2\beta}/4$. Summing the label with the bit fixed gives one of the two weights
+$$
+ w/2\pm\nu\sum_{\sigma\in I}d_\sigma k_\sigma\chi_\sigma\;.
+$$
+The sum is real by closure under duals and has modulus at most one. Since $w\ge e^{-2\beta}$, each weight lies between $w/4$ and $3w/4$. Thus after summing labels the bits are ordinary conditionally independent observations of temporal plaquettes, with probabilities given by these weights divided by $w$. This holds both on two circles and on the joined circle. The transfer for bit one is $Q/2+\nu Q_I$, so the vacuum covariance of consecutive bits on the same spatial link is at least $\nu^2 c_\beta$.
+
+Sample at $k=\lceil C_\beta\log L\rceil$ parallel links in direction one at consecutive positions along direction three. Let $d_{t,i}$ be the difference of the two bits at link $i$ and step $t$, pairing steps $t$ and $t+\ell$ on the joined circle. Define
+$$
+ F=\prod_{t=1}^\ell\operatorname{sgn}\left(\sum_{i=1}^k
+                    d_{t,i}d_{t+1,i}\right),\qquad d_{\ell+1,i}=d_{1,i}\;,
+$$
+with sign zero at zero. Interchanging the lists at one step reverses two signs. Thus the mean of $F$ over the bits for any ordered history depends only on $\boldsymbol\eta$ and has modulus at most one.
+
+For transfer in time or direction three on either geometry, the transverse periods lie in $[L/2,L]$. Choose $s\in[L/8,L/4]$ obtained by doubling a size satisfying (60). By (63) and the proof of (65.2), $s^4(P(s)-P_\infty)\le Ce^{-cs}$. For the transfer $Q^\prime$ normalised by its largest eigenvalue in that direction this gives
+$$
+ \log\operatorname{Tr}(Q')^s\le sL^3(P(s)-P_\infty)\le Ce^{-c'L}\;,
+$$
+by period monotonicity and the infinite-length limit at fixed transverse periods. In particular the second eigenvalue is uniformly below one and $z\to1$. Thus $\mathbb E[d_{t,i}d_{t+1,i}]\ge c_\beta>0$ except at $t=\ell$ on the joined circle, where it is at most $-c_\beta$. Indeed on separate circles one gets twice the adjacent covariance. On the joined circle subtract twice the covariance at distance $\ell-1$ and reverse the sign at the closing step. The long powers can be replaced by the vacuum projection in trace norm by the displayed estimate.
+
+For a fixed comparison write $X_i=d_{t,i}d_{t+1,i}$, reversing the sign for the last comparison on the joined circle. Let $R_3$ denote the normalised transfer along direction three, using the tensor square on separate circles. The $X_i$ depend on single slices for this transfer. Average the bits there to obtain multiplication operators $g=\mathbb E[X_i\mid\mathrm{slice}]$ and $G_h=\mathbb E[e^{-hX_i}\mid\mathrm{slice}]$. For the unit vacuum $\Omega$ of $R_3$ the trace estimate gives $\langle\Omega,g\Omega\rangle\ge c_\beta>0$. With $\gamma>0$ the uniform gap below one for $R_3$, for $v=a\Omega+b$ a unit vector with $b\perp\Omega$,
+$$
+ \langle v,R_3^{1/2}G_h R_3^{1/2}v\rangle
+ \le 1-\gamma\|b\|^2-h c_\beta|a|^2+
+        h(2\|b\|+\|b\|^2)+O(h^2)\;.
+$$
+This uses $|X_i|\le1$. Absorbing the mixed term gives norm at most $1-hc_\beta/2$ for fixed sufficiently small $h>0$. Thus
+$$
+ \mathbb P\left(\sum_i X_i\le0\right)
+ \le\frac{\operatorname{Tr}\big[(R_3^{1/2}G_hR_3^{1/2})^k R_3^{L-k}\big]}
+          {\operatorname{Tr}R_3^L}
+ \le 2(1-hc_\beta/2)^k\;.
+$$
+
+For large enough $C_\beta$ the sum over the $\ell$ comparisons tends to zero. Weight each grouped trace by the bit average of $F$. Since the weight is invariant at every step, keep just one $P_-$ in the trace. Expanding it gives, after normalisation,
+$$
+ \tfrac{1}{2}(\mathbb E_{\rm separate}F-z\mathbb E_{\rm joined}F)
+ =1-o(1)\;.
+$$
+The part on $\mathcal H^c$ still vanishes. After taking out the single $P_-$, fixing the bits gives stepwise weights in $[0,1]$ on ordered labels, so its absolute cost after summation over bit patterns is at most $4^{k\ell}e^{-cL^2}=o(1)$. This proves (68h). The proof still applies if at each step we keep only the unordered pair of lists of band indicators on this row and the locations of the typical pairs throughout the slice. Both the bit average and the event $\mathcal H$ are then determined. The obstruction is the relative order of successive pairs, which can survive the loss of their individual orders. No vacuum term passes between the antisymmetric factors in (68f).
+
+##### Interchange on each link separately
+
+A coarser grouping records only the unordered pair at each link, summing over all assignments to the two copies before applying $P_-$. The step still commutes with $\mathsf S$. The statistic used above loses its signal under this grouping. Average $F$ over independent interchanges of the two bits at every sampled link and step to obtain $\bar F$. Its bit expectation now depends only on the unordered link pairs.
+
+Indeed $\bar F=0$ unless some $i$ has $d_{t,i}\ne0$ at every step. Otherwise, at each $i$ the nonzero sites form paths on the time circle. On each path choose signs on the sites whose products across edges equal $-1$ at the closing step and $+1$ elsewhere. Multiplying the differences by these signs preserves the interchange average and reverses $F$. Given the fields the bit probabilities are in $[1/4,3/4]$, independently at distinct positions. Thus on either geometry
+$$
+ \mathbb E|\bar F|\le k(5/8)^\ell\;.
+$$
+The bound on $\mathcal H^c$ still applies, so the weighted trace on $\mathcal H$ for this statistic is exponentially small.
+
+The distinction persists for arbitrary statistics of sparse noisy observations. To compare with the second case of (68h), suppose (60) holds and reduce $\nu>0$ there if necessary. Use $k=\lceil C_\beta\log L\rceil$ positions equally spaced up to rounding along direction three. The proof of (68h) still works with the order retained across positions, using the larger gaps in the exponential moment bound. With only the unordered bits at each link, every statistic bounded by one gives a normalised weighted trace tending to zero, also on $\mathcal H$.
+
+Indeed for one position the operator for an unordered outcome $b$ on the antisymmetric space is positive and bounded above by $p_b(1+2\nu)^2 P_- A P_-$, where $p_b$ is its probability for two fair bits. Schatten Hölder and summation over outcomes bound the normalised absolute trace sum for these bit sequences by $(1+2\nu)^{2\ell}(1-z)/2$, exponentially small for sufficiently small fixed $\nu$. Thus the bit laws on the two geometries differ exponentially little in total variation.
+
+The different positions can be made independent up to $O(ke^{-cL/k})$ in total variation. For transfer in direction three with kernel $R_3$, the joint slice density is proportional to the cyclic product of kernels of $R_3$ raised to the successive gap lengths. Replace each power by the vacuum projection. The Hilbert–Schmidt error for a gap $h$ is $O(e^{-ch})$ by the pressure argument in (68h) with a dyadic multiple of a size satisfying (60) $s\in[h/2,h]$, since $(L/s)^3 e^{-cs}$ is exponentially small in $h$. Integrating the absolute telescoping error uses the cyclic trace bound by the product of Hilbert–Schmidt norms of the absolute kernels. The other factors have norms $1+O(e^{-ch_{\min}})$. The vacuum product gives independent slices and the bit sampling is local to each slice. Comparing with the product of the actual marginals costs at most another factor $k$. The bound on $\mathcal H^c$ applies as before. This use of (60) checks the loss of the ordering signal and supplies no estimate for the sharp labels.
+
+##### The cost of summing operator norms
+
+For a list $\zeta$ of unordered pairs, one pair per spatial link, put
+$$
+ E_\zeta=\sum_{(\alpha,\alpha')\in O(\zeta)}
+                Q_\alpha\otimes Q_{\alpha'},\qquad
+ E_\zeta^-=P_-E_\zeta P_-\;.
+$$
+Here $O(\zeta)$ consists of the distinct orderings of the pairs at all links, with the site projections enforcing the invariant tensor conditions. Simultaneous exchange preserves this set, so (68f) holds with these operators.
+
+Fix sufficiently large $\beta$ and the band of (68g). For all sufficiently large dyadic $L$ there is a family $\mathcal G$ of lists with the two typical crossings in one fixed plane and a positive fraction of all links typical. For every $\ell\ge1$ it satisfies
+$$
+ \sum_{\zeta_1,\ldots,\zeta_\ell\in\mathcal G}
+ \left\|E_{\zeta_\ell}^-\cdots E_{\zeta_1}^-\right\|
+ \ge \exp(c_\beta L^3-C_\beta\ell)\;.
+ \tag{68i}
+$$
+Thus even after antisymmetrising at every step, the sum of operator norms grows exponentially in the spatial volume at $\ell=L/2$.
+
+By the 19-colouring before (65e.8), choose a set $S$ of at least $3L^3/19$ spatial links, no two on a common plaquette. Require in addition to the crossings that at least half of $S$ be typical. For $B=\sum_{\zeta\in\mathcal G}E_\zeta$, (68g) in operator norm and the proof of (68d) give
+$$
+ 0\le B\le A,\qquad \|A-B\|\le Ce^{-cL}+2^{|S|}q^{|S|/2}\;.
+$$
+Choose $q$ small enough that the second term decays exponentially.
+
+For $J\subset S$ write $R_J$ for the Haar $L^2$ projection onto functions $h$ for which $D^{-1}h$ has zero Haar mean in each link in $J$ separately. Then
+$$
+ \|R_J\psi\|^2\le e^{-c_\beta|J|}\;.
+ \tag{68j}
+$$
+Indeed, given the links off $J$, the spatial weight factors as a constant times $\prod_{i\in J}D_i$. In this fibre $R_J=\prod_{i\in J}(1-P_i)$ where $P_i$ projects onto $D_i^{-1}$ in that coordinate. By $\psi=Q\psi$ the restriction of $\psi$ to the fibre is a positive mixture of products with factors $h_i(u)=D_i(u)w(uv_i^{-1})$, using unprojected convolution on the invariant input $D\psi$. Uniformly in $u,v_i$ and the exterior,
+$$
+ c_\beta h_i\le P_i h_i\le C_\beta h_i
+$$
+since the ratios of values of $D_i$ and $w$ are bounded at fixed coupling. For small fixed $\eta_\beta>0$ each $1-\eta_\beta P_i$ therefore sends its factor into $[0,(1-c'_\beta)h_i]$ pointwise. Apply the product to the mixture and use $R_J\le\prod_{i\in J}(1-\eta_\beta P_i)$ in operator order. Pairing with $\psi$ gives (68j).
+
+Let $J$ now be the typical links of $S$ in the last list of a product $H$ in (68i). Both labels on every such link are nontrivial, so the range of $H$ lies in $R_J\otimes R_J$. Write $v=(\phi\otimes\psi-\psi\otimes\phi)/\sqrt{2}$ for a unit $\phi\perp\psi$. By (68j),
+$$
+ |\langle v,Hv\rangle|\le\|R_J\psi\|\|H\|\le e^{-c_\beta L^3}\|H\|\;.
+$$
+Take $\phi$ proportional to $Q_I\psi-\langle\psi,Q_I\psi\rangle\psi$, whose norm before normalisation is bounded below in the proof of (68h). Since $0\le Q_I\le Q$, Cauchy–Schwarz gives
+$$
+ \langle v,Av\rangle=\langle\phi,Q\phi\rangle
+ \ge |\langle\phi,Q_I\psi\rangle|^2\ge c_\beta\;.
+$$
+Thus $\langle v,Bv\rangle\ge c'_\beta>0$ for large $L$. The products sum to $P_- B^\ell P_-$, and $\langle v,B^\ell v\rangle\ge\langle v,Bv\rangle^\ell$ by positivity. Summing proves (68i). The proof uses only the locations of the typical pairs and therefore still applies if we record just the typical or atypical status at each link.
+
+##### Energy and entropy for the exact labels
+
+The trace taken before the absolute value admits a different estimate. Write $V=L^3$, $N=3V$, $\ell=L/2$ and $r=\operatorname{rank}G$. For any fixed $p>r$, let
+$$
+ b_\sigma=\beta^{-r/2}(1+C_\sigma/\beta)^{-p}\;.
+$$
+For $L\ge C\log(2+\beta)$ and $\beta\ge1$, the trace of each grouped history satisfies
+$$
+ \frac{\left|\operatorname{Tr}(E_{\zeta_\ell}^-\cdots E_{\zeta_1}^-)\right|}
+      {\mathcal Z}
+ \le C_p^{N\ell}\prod_{t,e} b_{\sigma_{t,e}} b_{\sigma'_{t,e}},
+ \qquad \zeta_{t,e}=\{\sigma_{t,e},\sigma'_{t,e}\}\;.
+ \tag{68k}
+$$
+In particular the cost per pair in the band is $r\log\beta-O(1)$ in the exponent. To obtain the full coefficient $r$ we integrate the site gauges before estimating the spatial weights.
+
+Since $\sum_\sigma b_\sigma\le C_p$ by summing over highest weights, the bound costs at most $e^{C N\ell}$ even for unrestricted changes. For fixed $0<\eta<1$ and $0<\delta_1<1/2$, consider histories in which at least $\eta N\ell$ positions have one highest weight within $\beta^{1/2-\delta_1}$ of either highest weight at the same link one step earlier. We may also allow comparison with any fixed bounded number of neighbouring links at the preceding step. The sum of the left side of (68k) over these histories is at most
+$$
+ \exp\big[-N\ell(\eta r\delta_1\log\beta-C)\big]\;.
+ \tag{68l}
+$$
+Indeed choose the positions and the comparisons at exponential cost. The weight sum on a restricted position given the preceding step is at most $C\beta^{-r\delta_1}$ by counting weights in the ball. Ignore the restrictions at the first step to open the circle, absorbing the loss $O(N\log\beta)$ into $O(N\ell)$ since $L\ge C\log(2+\beta)$. This proves exponential decay at sufficiently weak coupling on this family, allowing all positions outside it to vary freely.
+
+We prove (68k) using the weak $L^3$ norm $\|f\|_{3,\infty}=\sup_{u>0} u\,\mathbb P_{\rm Haar}(|f|>u)^{1/3}$. For a single character we have
+$$
+ \|d_\sigma k_\sigma\chi_\sigma\|_{3,\infty}
+ \le C_p\beta^{-d/6}b_\sigma,\qquad d=\dim G\;.
+$$
+Let $m=(d-r)/2$ be the number of positive roots and $\Delta$ the Weyl denominator. On the maximal torus the volume of $|\Delta|<t$ is at most $Ct^{r/m}$. To see this, normalise the positive roots to unit vectors. The sum of their orthogonal projections is $(m/r)I$ by Weyl invariance and simplicity. A proper subspace of dimension $h>0$ contains strictly fewer than $mh/r$ positive roots, since equality would put every remaining root in its orthogonal complement.
+
+Locally the vanishing factors in $|\Delta|$ are comparable to absolute linear forms in the corresponding roots. For any proper nonempty subset of rank $h$ its product to power $-r/m$ is locally integrable. Indeed in polar coordinates on its span the radial integral converges by the strict count (for $h=r$ use that the subset is proper). On the unit sphere only lower rank subsets vanish, so the angular integral is finite by induction using tangent coordinates. For the full set the same angular bound holds. Integrating the sublevel set radially now gives $Ct^{r/m}$ times that angular integral. Compactness gives the claim.
+
+The Weyl character and integration formulae therefore give
+$$
+ \mathbb P_{\rm Haar}(|\chi_\sigma|>u)\le C u^{-2-r/m}\;.
+$$
+Using $|\chi_\sigma|\le d_\sigma$ gives $\|\chi_\sigma\|_{3,\infty}\le C d_\sigma^{(1-r/m)/3}$. Combine this with $d_\sigma\le C(1+C_\sigma)^{m/2}$ and the bound on $k_\sigma$ before (68b), with $k$ sufficiently large. After division by $C_p\beta^{-d/6}b_\sigma$ the supremum norm is also at most $C\beta^{d/6}$.
+
+Take $D_*\ge1$ and functions with $\|f_e\|_{3,\infty}\le1$ and $\sup|f_e|\le D_*$. Uniformly for $u_e,v_e\in G$, site integration gives
+$$
+ \int\prod_{e=xy}|f_e(g_x u_e g_y^{-1}v_e)|
+                  \prod_x dg_x
+ \le C^V D_*^3\;.
+$$
+Assign level $n_e=0$ to values at most one and level $n_e=j$ to values in $(2^{j-1},2^j]$. For fixed levels the arguments on any forest are independent Haar, by removing leaves. Use a spanning tree of maximum total level. For $F_j=\{e\, |\,n_e\ge j\}$, the tree contains a maximal forest of $F_j$, of size $r_j$, by the greedy construction. The contribution is at most
+$$
+ C^V 2^{-\sum_{j\ge1}(3r_j-|F_j|)}\;.
+$$
+A component with $v\ge2$ vertices and $b$ edges contributes $(6v-2b)/2-3$ to $3r_j-|F_j|$. For $v\le V/2$ the edge boundary has at least eight edges. Indeed without a full coordinate line, count two exits on each occupied line, with at least two lines in each of two directions. With a full line, at least $L/2$ of the planes perpendicular to it are mixed, each giving at least two exits. Thus the contribution is at least $(6v-2b)/8$, with a loss of at most three for the single possible larger component. The deficits $6v-2b$ count missing incidences and so control, up to a constant, the number of incident pairs of edges on opposite sides of the level. Hence
+$$
+ \sum_{j\ge1}(3r_j-|F_j|)
+ \ge c\sum_{e\sim f}|n_e-n_f|-3\max_e n_e\;.
+$$
+Sum along a spanning tree of the graph of incident edges, fixing the level at an edge attaining the maximum. Each difference costs a convergent geometric series and the sum over maxima costs $O(D_*^3)$. This proves the site bound.
+
+In the trace of $Q_\alpha$ insert the site gauge projection. The diagonal of the projected convolution is bounded in absolute value by the preceding integral with $v_e=u_e^{-1}$ and factors $d_{\alpha_e}k_{\alpha_e}\chi_{\alpha_e}$. Thus
+$$
+ \operatorname{Tr} Q_\alpha\le
+ C_p^V\beta^{d/2-Nd/6}
+ \frac{\int D^2}{\lambda_0}\prod_e b_{\alpha_e}\;.
+$$
+Keeping $2(L-1)L^2$ plaquettes in the spatial chain integration of (72b.1) gives $\int D^2\le(C\beta^{-d/2})^{2(L-1)L^2}$. The tree lower bound there with time length tending to infinity gives $\lambda_0\ge(c\beta^{-d/2})^{3V}$. The volume powers of $\beta$ cancel and $\beta^{O(L^2)}\le C^V$ in the stated range. Now bound the trace norm of $E_\zeta^-$ by the sum of products of these traces over at most $2^N$ assignments. Multiplication and $\mathcal Z\ge1$ give (68k).
+
+For fixed $0<\eta<1$ we may also discard histories with at least $\eta N\ell$ atypical pairs at cost $e^{-cN\ell}$ in the normalised absolute trace sum. Indeed the mass of the atypical set under $b_\sigma b_{\sigma'}$ can be made arbitrarily small as in (68g), by choosing $\delta,\epsilon$ small and $D_0,\beta$ large. Sum (68k) after choosing the exceptional positions. The same bound holds for histories with
+$$
+ \sum_{t,e}\log\big[(1+C_{\sigma_{t,e}}/\beta)
+                (1+C_{\sigma'_{t,e}}/\beta)\big]>K N\ell
+$$
+for $K$ sufficiently large, by reserving half the power $p$ in (68k).
+
+Even after these deletions and (68l), the sum of absolute traces over $\mathcal H$ of (68h), now with the linkwise grouping, divided by $\mathcal Z$, is at least $e^{-C_\beta\ell}$ for large $L$. If (60) never holds, the signed sum before deletion is at least $1/98-o(1)$ by the first part of the proof of (68h), since $\mathcal H$ is determined by the unordered link pairs. Otherwise $\mathcal Z\to1$ by the trace estimate there. The histories in (68i) lie in $\mathcal H$ and their signed sum before deletion is
+$$
+ \operatorname{Tr}(P_- B^\ell)\ge\langle v,B^\ell v\rangle\ge(c'_\beta)^\ell\;.
+$$
+In either case the discarded cost is negligible.
+
+Consequently the number of remaining histories with nonzero trace is between $(c\beta^r)^{N\ell}$ and $(C\beta^r)^{N\ell}$ for every sufficiently large fixed $\beta$ and all sufficiently large $L$ depending on $\beta$. The lower bound follows from the maximum in (68k) and the upper bound by summing $\prod b_\sigma b_{\sigma'}$ with the logarithmic cutoff above. Thus the leading entropy $r\log\beta$ per pair survives the vertex constraints and all the interchanges. The lower bound on the trace sum excludes decay on the scale $N\ell$. It remains open whether this absolute sum is $O_\beta(e^{-c_\beta\ell})$. The loss of the leading entropy margin alone does not exclude such decay.
+
+##### Summing the higher representations
+
+Fix $\delta>0$. At $M$ prescribed positions $(t,e)$ require $C_\sigma+C_{\sigma'}\ge\delta\beta$. At each step record the exact unordered pairs on a set $S_t$ of links in distinct cubes as in (68b), with $n=\sum_t|S_t|$. For each record $y$ allow any complex weights $a_{t,y}(\zeta_t)$ of modulus at most one. Uniformly for large $\beta$ and $L\ge C\log(2+\beta)$,
+$$
+ \frac1{\mathcal Z}\sum_y\left|
+ \sum_{\boldsymbol\zeta\ {\rm giving}\ y}
+ \operatorname{Tr}\prod_t a_{t,y}(\zeta_t)E_{\zeta_t}^-
+ \right|\le \exp(-c_\delta M+Cn)\;.
+ \tag{68m}
+$$
+The inner sum imposes the Casimir restrictions. In particular one can impose the band of (68g) everywhere and take absolute values separately for all histories on a fixed positive fraction of the links at every step. The fraction depends on $\delta$ and the group, uniformly in $\beta$. The same holds if we require just unmarked pairs everywhere. Indeed $\sigma^*\otimes\sigma'$ has a constituent with Casimir at most $2(C_\sigma+C_{\sigma'})$, so we can take $\delta=\epsilon^2/2$ in this case.
+
+We first construct on $G$ a central function $u$ with scalar Fourier coefficients $u_\sigma$ such that
+$$
+ 0\le u\le (1-c_\delta)w,\qquad
+ u_\sigma\ge0,\qquad u_\sigma\ge k_\sigma
+       \quad(C_\sigma\ge\delta\beta)\;.
+ \tag{68n}
+$$
+Put $x=\beta(1-s(g))$ and use the Laplacian with eigenvalues $-C_\sigma$. For sufficiently small $0<a<\delta/2$, $k_\sigma\ge c\beta^{-d/2}$ on $C_\sigma\le a\beta$. Indeed
+$1-\operatorname{Re}\chi_\sigma(g)/d_\sigma\le C_\sigma\operatorname{dist}(g,1)^2/2$
+by integrating along a geodesic, and $\int w\operatorname{dist}(g,1)^2\le C\beta^{-1}\int w$.
+
+For $f=(1-x/R^2)_+^4$ with $R$ large and fixed, we have $(a+\Delta/\beta)f\ge af/2$. Indeed $|\Delta x|\le C\beta$ and $|\nabla x|^2\ge c\beta x$ on the support for large $\beta$, so $z=1-x/R^2>0$ gives
+$\Delta f/\beta\ge R^{-2}z^2[c(1-z)-Cz]\ge-C'R^{-2}f$.
+For small fixed $\tau>0$ put $b_j=(1-4^j x/\tau^2)_+^4$, $j\ge0$, and form the convolution sum
+$$
+ h=\beta^{d/2}(a+\Delta/\beta)
+ \left(f*f+\eta\sum_{j\ge0}2^{-3j}b_j*b_j\right).
+$$
+For small fixed $\eta>0$ we have $0\le h\le Cw$. Indeed the first term is nonnegative and bounded below by a positive constant on the supports of all the others, by integrating on a ball of radius comparable to $\beta^{-1/2}$. The series after differentiation is uniformly bounded since $\|\Delta b_j/\beta\|_\infty\le C4^j$ and $\int b_j\le C\beta^{-d/2}$. All terms vanish outside $x\le C_R$.
+
+For $C_\sigma\ge\delta\beta$ choose the least $j\ge0$ with $4^j\beta\ge C_\sigma$. The geodesic bound gives $(b_j)_\sigma\ge c2^{-dj}\beta^{-d/2}$. Since the Fourier coefficients of the convolutions are squares, retaining this term gives
+$$
+ h_\sigma\le -c_\delta\beta^{-d/2}(1+C_\sigma/\beta)^{-d-3/2}
+            \le -c'_\delta k_\sigma
+$$
+by the estimate before (68b). Also $h_\sigma\le0$ for $C_\sigma\ge a\beta$ and $|h_\sigma|\le C\beta^{-d/2}$ everywhere. Thus $u=w-\theta(h+c'_\delta w)$ satisfies (68n) for sufficiently small fixed $\theta>0$.
+
+The construction applies on $G\times G$ with $w\otimes w$, $x(g)+x(g')$, dimension $2d$ and Casimir $C_\sigma+C_{\sigma'}$. The coefficient bound before (68b) follows there by multiplication.
+
+For fixed $y$ let $B_t$ sum the admissible $E_{\zeta_t}^-$ at step $t$ without weights. The weighted sum has the form $B_t^{1/2}H_t B_t^{1/2}$ with $\|H_t\|\le1$, by Cauchy–Schwarz applied to the positive summands. Its Schatten $\ell$-norm is at most $\|B_t\|_\ell$. Drop the antisymmetric projection and use (68n) on the product group at every unrecorded restricted link. This increases the positive operator in quadratic form order, since the comparison holds on every electric label before multiplication by $D$.
+
+If $m_t$ positions are restricted at step $t$, the resulting kernel is bounded in absolute value by the kernel of $(T_{S_t}/\lambda_0)^{\otimes2}$ times
+$$
+ (1-c_\delta)^{m_t-|S_t|}
+ \prod_{e\in S_t}(2-\mathbf1_{\sigma_e=\sigma'_e})p_{\sigma_e}p_{\sigma'_e}\;.
+$$
+Here we used the character bound on the recorded links. Taking the trace of the $\ell$th power as in (68g) costs at most $C^{|S_t|}$ relative to $\|A\|_\ell$ after taking the root. Apply Schatten Hölder across steps and sum the displayed pair weights, which have total mass one at each link. This proves (68m).
+
+The locations of a small fraction of exceptions can be left unspecified. Let $m$ count the prescribed positions satisfying the Casimir bound and put $p=1-c_\delta$ with the constant in (68n) on $G\times G$. For $p<q\le1$ impose only $m\ge qM$. The left side of (68m) is then at most
+$$
+ (M+1)e^{Cn-M[q\log(q/p)+(1-q)\log((1-q)/(1-p))]}\;,
+$$
+with $0\log0=0$. Indeed insert $z^m$ in the unrestricted sum. On $|z|=R\ge1$ the positive sum used in Cauchy–Schwarz has a factor $R$ on each qualifying pair. On unrecorded prescribed links it is therefore dominated in Fourier coefficients by $w\otimes w+(R-1)u$, pointwise at most $(1-p+pR)w\otimes w$. Recorded positions cost at most $R/(1-p+pR)\le1/p$ extra apiece. Cauchy's coefficient bound and minimisation of $(1-p+pR)^M R^{-qM}$ give the claim. A crossing in (68h) alone gives no such density on a prescribed plane.
+
+One can also record whole slices at any chosen steps at cost $e^{CN}$ per such step. For these steps use $\|B_t\|_\ell\le\operatorname{Tr}B_t$ and sum the one-step trace bound in the proof of (68k), absorbing $e^{c_\delta N}$ in the cost. For a record of every pair at every step this cost exhausts the gain. Controlling the sign of the trace as a function of all the unrecorded pairs remains open.
+
+##### Relative electric flux
+
+Sum the vacuum amplitudes before resolving the electric representations. Put $\mu(dx)=\psi(x)^2\,dx$ on a spatial slice with product Haar measure $dx$, and $Pf=\psi^{-1}Q(\psi f)$ on invariant $L^2(\mu)$. A matrix coefficient of type $\gamma$ in $f$ multiplies every background coefficient of type $\sigma$ in $\psi$, giving the tensor product rule before (68a). It is the label in $f$ that we now follow. On the antisymmetric subspace of the two invariant copies write $K_-=(P\otimes P)|_-$ and $\pi=\mu\otimes\mu$. Here $\mathcal Z=(\operatorname{Tr}P^\ell)^2$. For instance $(f(x)-f(x'))/\sqrt2$ evolves by applying $P$ to $f$. The construction below uses the whole antisymmetric space.
+
+Take two independent stationary chains with transition $P$. Write $X$ for the pair of present slices and $Y$ for the two pairs of neighbouring slices. With $Jf=\mathbb E[f(X)\mid Y]$ on the antisymmetric space, put
+$$
+ B=I-J^*J,\qquad
+ \langle f,Bf\rangle=\mathbb E\operatorname{Var}(f(X)\mid Y),
+ \qquad 0\le B\le I-K_-^2\;.
+ \tag{68o}
+$$
+The last bound follows by keeping only the future neighbour in the conditioning. In each copy the conditional density at $x$ between $u,v$ is proportional to $T(u,x)T(x,v)$ with the site averages included. The vacuum factors cancel. This is a positive invariant density, so only constants have zero conditional variance and $B$ has trivial kernel on the antisymmetric space.
+
+To resolve the variance, order the invariant spin networks on one slice by increasing total Casimir, starting with the constant and fixing an order within ties. Orthogonalise them in each conditional law. The density is bounded above and away from zero at fixed volume, so the resulting basis is complete. Take products for the two copies. The mean squared modulus of each coefficient of $f(X)$ after integration over $Y$ defines a positive form. Group the two orders of the networks, using the same rule in both copies. These forms commute with interchange before restriction. They sum to $I$, the constant pair gives $I-B$ and all other pairs sum to $B$. The labels refer to networks after subtraction of the preceding ones. The sum over nonconstant pairs is independent of this ordering.
+
+Use $\ell=L/2=mr$ with $m,r$ positive integers. At each of $m$ cuts separated by $r$ steps insert $F_0+F_1=I$. Take either
+$$
+ (F_1,b)=(B,1)\qquad\text{or}\qquad
+ (F_1,b)=(\mathbf1_{[b,1]}(B),b),\quad 0<b\le1\;.
+$$
+In both cases $bF_1\le B$. The first choice records a nonconstant pair, the second a subspace on which the conditional variance is at least $b$ times the squared norm. For $D\subset\{1,\ldots,m\}$ put
+$$
+ t_D=\frac1{\mathcal Z}\operatorname{Tr}\prod_{i=1}^m
+ K_-^{r/2} F_{\mathbf1_{i\in D}} K_-^{r/2},
+ \qquad \Xi=\frac{\operatorname{Tr}K_-^{\ell/2}}{\mathcal Z}\;.
+$$
+Thus $\sum_D t_D=(1-z)/2$ in the notation of (68h). Antisymmetry holds at every step. For $0\le k\le m$ we have
+$$
+ \left|\sum_{|D|=k}t_D\right|\le \Xi(1+b/4)^{-k},
+ \qquad
+ \sum_{|D|=k}|t_D|\le
+ \Xi\binom mk\left(\frac{4}{br}\right)^k\;.
+ \tag{68p}
+$$
+In the first bound one may weight the individual network pairs by arbitrary complex numbers of modulus at most one at each cut, fixed before summing over $D$. In the second they may also depend on $D$. This applies to the first choice of $F_1$.
+
+Indeed for a positive decomposition with summands $E_j$, the sum $\sum a_j E_j$ factors as $H^{1/2} C H^{1/2}$ with $H=\sum |a_j|E_j$ and $\|C\|\le1$, by Cauchy–Schwarz. Its Schatten $m$-norm is at most $\|H\|_m$. Insert a variable $w$ at each occurrence of $F_1$. On $|w|=1+b/4$ the positive majorant of each factor is bounded by
+$$
+ K_-^{r/2}(I+B/4)K_-^{r/2}
+ \le K_-^r(I+(I-K_-^2)/4)\le K_-^{r/2}\;.
+$$
+The last inequality follows from $1+(1-x^2)/4\le x^{-1/2}$ on $0<x\le1$. Schatten Hölder and Cauchy's coefficient bound give the first inequality. For prescribed $D$ use $F_0\le I$ off $D$ and $F_1\le (I-K_-^2)/b$ on $D$, with $\sup_{0\le x\le1}x^{r/2}(1-x^2)\le4/r$. This gives the second inequality.
+
+For the normalisation,
+$$
+ \Xi\le\frac12\left(\frac{\operatorname{Tr}P^{\ell/2}}
+                             {\operatorname{Tr}P^\ell}\right)^2
+ \le\frac12(1+x(\ell/2;L,L,L))\;.
+$$
+Hence $\Xi$ stays bounded on the bare sequence of (65.3a) at fixed sufficiently large physical side, by the [pressure spread](INFINITE_VOLUME.tex#L2378) at time periods $L/4,L/2$. This gives exponential decay for a positive fraction of nonconstant cuts even at $r=1$ after summing their locations. For fixed large $r$ the second estimate gives decay after taking absolute values for each choice of locations, whenever $4em/(brk)<1$ uniformly away from one.
+
+##### What remains after the sum
+
+For $F_1=B$ the term with every pair constant satisfies
+$$
+ t_\varnothing\ge \frac{\operatorname{Tr}K_-^{\ell+2m}}{\mathcal Z}
+ \ge\frac{[(1-z)/2]^5}{\Xi^4}\;.
+ \tag{68q}
+$$
+Indeed $I-B\ge K_-^2$, so the first inequality follows by eigenvalue monotonicity. For the second use $\ell+2m\le3\ell$ and interpolate the trace at $\ell$ between $\ell/2$ and $3\ell$. Thus if (60) fails and $\Xi$ is bounded, the constant pairs alone give a contribution bounded below. Their coefficients still depend on the neighbouring slices.
+
+To remove this dependence from the definition of the remaining space, take $E_b=\mathbf1_{[0,b)}(B)$. With the second choice in (68p),
+$$
+ 0\le \frac{1-z}{2}-
+ \frac{\operatorname{Tr}[(E_b K_-^r E_b)^m]}{\mathcal Z}
+ \le \frac{4\Xi}{br}\;.
+ \tag{68r}
+$$
+Compression gives the lower bound. For the upper bound let $K_- f_j=q_j f_j$ in an orthonormal eigenbasis. Take the trace of the $m$th power of $K_-^{r/2}E_b K_-^{r/2}$ in this basis. By Jensen it is at least $\sum_j q_j^\ell\langle f_j,E_b f_j\rangle^m$. Since $1-x^m\le m(1-x)$ on $[0,1]$ and $I-E_b\le B/b$, the loss before normalisation is at most
+$$
+ \frac{m}{b}\sum_j q_j^\ell(1-q_j^2)
+ \le \frac{4}{br}\operatorname{Tr}K_-^{\ell/2}\;.
+$$
+For dyadic $\ell$, taking $r$ dyadic of order $\ell^{3/4}$ and $b=\ell^{-1/2}$ costs $O(\Xi\ell^{-1/4})$ while the number of cuts tends to infinity.
+
+The small variance controls the electric derivatives of the entire sum of relative networks. Use the product metric on the two slices. For $f$ in the range of $E_b$ and smooth equivariant vector fields $v$ of the same exchange parity,
+$$
+ \left|\int\langle \nabla f,v\rangle\,d\pi\right|^2
+ \le b\|f\|_{L^2(\pi)}^2
+ \int\left(|\nabla v|^2+(\rho+24\beta)|v|^2\right)\,d\pi\;.
+ \tag{68s}
+$$
+Interpret the derivative weakly. To see this, condition further on the temporal links to the neighbours, reinstating the site integrals in the two transfers. The conditional density $p$ is proportional to the exponential of the incident Wilson action. For the weighted divergence $d_p^*v=-p^{-1}\operatorname{div}(pv)$, integration by parts twice gives
+$$
+ \int|d_p^*v|^2 p\,dx
+ \le\int\left(|\nabla v|^2+\rho|v|^2-
+          \operatorname{Hess}\log p(v,\bar v)\right)p\,dx\;.
+$$
+Indeed the derivative term before the inequality is the contraction of $\nabla v$ with its transpose, and commuting the derivatives gives the Ricci term. The plaquette Hessian bound in (1) gives $\|\operatorname{Hess}\log p\|\le24\beta$. The conditional mean of $d_p^*v$ vanishes. Pair with $f$ minus its conditional mean, average and apply Cauchy–Schwarz. The mean conditional variance is at most $\langle f,Bf\rangle$, proving (68s) by density. Under site gauges the temporal links transform with their endpoints and $v$ by the differential of the slice action, so the contractions are invariant.
+
+Fix $R\ge1$. Let $g$ be any antisymmetric sum of invariant networks on the pair of slices with link Casimirs at most $R^2$ and at most $n\ge1$ occupied links per term. For all antisymmetric $f\in L^2(\pi)$, uniformly in the supports, their number and the volume,
+$$
+ |\langle\nabla f,\nabla g\rangle_\pi|^2
+ \le C(R^2+\beta R)n\,\langle f,Bf\rangle
+                          \|\nabla g\|_{L^2(\pi)}^2\;.
+ \tag{68t}
+$$
+Let $\Pi_{n,R}$ project onto the span of these gradients in $L^2(\pi)$. In particular the squared norm of $\Pi_{n,R}\nabla f$ for a unit vector in the range of $E_b$ is at most $C(R^2+\beta R)nb$.
+
+Here is the one-link estimate needed for (68t). For the span of the indicated matrix coefficients and any conditional one-link Wilson density $p_i$,
+$$
+ \int|\nabla a|^2p_i\,dx_i
+ \le C(R^2+\beta R)\int |a|^2p_i\,dx_i\;.
+$$
+Choose finitely many unit Lie algebra directions generating closed circles and spanning the Lie algebra. One may take the conjugates of a single circle generator since their span is an ideal. Along a circle the matrix coefficients are trigonometric polynomials of frequencies at most $k=\lceil C_G R\rceil$ in the angle, since the infinitesimal generator has norm at most $R$ in each representation. Write $p$ for the density along the circle, so $|(\log p)''|\le C_G\beta=\delta$.
+
+On the polynomials of degree at most $k$ in $L^2(p)$ let $A$ be differentiation and $T=A^*$. For unrestricted differentiation $D$ we have $DD^*-D^*D=-(\log p)''$. Compression only decreases the squared norm of the adjoint, since differentiation preserves the polynomials. Consequently $T^*T-TT^*\le\delta I$.
+
+To bound $s=\|T\|$ put $d_0=2k+1$ and suppose $s^2>4d_0\delta$. Start with a unit right singular vector for $s$ and iterate $T$, normalising after each step. The squared norm gained per step decreases by at most $\delta$, since $\|T^*Tu\|\ge\|Tu\|^2$ for unit $u$. Hence $\|T^{2d_0}\|\ge(s^2/2)^{d_0}$. In unitary triangular form the diagonal has norm $k$ and the strictly upper part has norm at most $2s$. Every word with at least $d_0$ strictly upper factors vanishes, so $\|T^{2d_0}\|\le 2^{2d_0}(2sk)^{d_0}$. Thus $s\le16k$ in this case. In both cases $s^2\le C(k^2+k\delta)$. Integrate over the circle cosets and sum over the spanning directions.
+
+In a left invariant frame the components of $\nabla g$ still use at most $n$ occupied links. In the conditional law used in (68s) fix all links except one colour of the 19-colouring before (65e.8), in both copies. In the product law on this colour expand each component in one-link orthonormal bases of the indicated spans with constant first. The expansion of each term has at most $n$ nonconstant factors in each product. For each link subtract its conditional mean and use the one-link estimate. Summing the squared norms after subtraction counts each squared coefficient at most $n$ times. Summing over colours and passing to the covariant derivative gives
+$$
+ \|\nabla^2 g\|_{L^2(\pi)}^2
+ \le C(R^2+\beta R)n\|\nabla g\|_{L^2(\pi)}^2\;.
+$$
+Indeed the connection acts only within each link, adding at most a constant times the original squared norm to the bound. Use $v=\nabla g$ in the proof of (68s) to obtain (68t).
+
+Thus (68p) applies with $b=1$ and $\langle f,F_1 f\rangle=\|\Pi_{n,R}\nabla f\|^2/(C(R^2+\beta R)n)$, since $0\le F_1\le B$. Resolving the projection in an orthonormal basis of these gradients permits the same weights as in (68p). In particular for $\beta\ge1$, $R=\sqrt\beta$ and the eigenbasis above we obtain
+$$
+ \frac1{\mathcal Z}\sum_j q_j^\ell
+          \|\Pi_{n,\sqrt\beta}\nabla f_j\|^2
+ \le \frac{C\Xi\, n\beta^{3/2}}{\ell}\;,
+ \tag{68u}
+$$
+by (68o) and $\sup_{0\le x\le1}x^{\ell/2}(1-x^2)\le4/\ell$. This includes all positions and shapes simultaneously.
+
+For a bound over all times apply (68t) with $K_-^t f$ in place of $f$. By (68o) the right side after projection is bounded by $C(R^2+\beta R)n$ times $\|K_-^tf\|^2-\|K_-^{t+1}f\|^2$. Hence
+$$
+ \sum_{t\ge0}\|\Pi_{n,R}\nabla K_-^t f\|^2
+ \le C(R^2+\beta R)n\|f\|_{L^2(\pi)}^2\;.
+ \tag{68v}
+$$
+
+For a real one-copy sum $g$ with the same restrictions, let $\mathcal T(x,a,y)$ be the kernel $T(x,y)$ before integrating the intervening temporal links $a$. At slice $x$ use its past or future neighbour $y$ and the corresponding links to form
+$$
+ H_g^\pm=-\Delta g(x)-2\langle\nabla g(x),\nabla_x\log\mathcal T(x,a,y)\rangle\;,
+$$
+with $+$ for the future. The two gradients transform by the same isometry. The insertion is local for local $g$. Its mean given $x$ is $G=-\mu^{-1}\operatorname{div}(\mu\nabla g)$, writing $\mu$ also for its density. Indeed the conditional density of $(a,y)$ is $\mathcal T(x,a,y)\psi(y)/(\lambda_0\psi(x))$, so differentiation of the vacuum equation gives the mean force $\nabla\log\psi$. Thus $G$ is centred and
+$$
+ \sum_{t\ge0}\mathbb E[H_g^-(0)H_g^+(t)]
+ =\sum_{t\ge0}\langle G,P^tG\rangle_\mu
+ \le 2C(R^2+\beta R)n\|\nabla g\|_{L^2(\mu)}^2\;.
+$$
+The equality follows by conditional independence. For the bound apply (68t) to the normalised differences of the two copies of $g$ and of a centred function $h$. By (68o),
+$|\langle h,G\rangle_\mu|^2\le C(R^2+\beta R)n\|\nabla g\|^2\langle h,(I-P^2)h\rangle_\mu$.
+Take $h=(I-P)^{-1}G$ on the centred space at fixed volume and use $I-P^2\le2(I-P)$. Each summand is nonnegative.
+
+For (60) the required upper bound on $(1-z)/2$ is $1/98$. It remains to bound the compressed trace in (68r) below this threshold by more than the error at one size. The sum above controls the response $G$. To control $g$ itself by this argument would require a bound on the inverse of the weighted Laplacian.
+
+##### The signed Hessian after averaging the neighbouring slices
+
+Use one copy and a real invariant $f$, with $v=\nabla f$ smooth and $\mathcal E=\int|v|^2\,d\mu$. The same identity applies on the pair by using both copies of each slice and summing the plaquettes. All operations then commute with interchange. Write the joint law of successive slices $x,y$ and their temporal links $a$ as
+$$
+ \lambda_0^{-1}\psi(x)D(x)W(x,a,y)D(y)\psi(y)\,dx\,da\,dy,\qquad
+ W=\prod_{e=ij}w(U_e),\quad U_e=x_e a_j y_e^{-1}a_i^{-1}\;.
+$$
+Use the shifted weights of (68a) with one orientation per spatial link and write $v_e=V_e x_e$. Under a site gauge transformation $U_e$ and $V_e$ are conjugated at $i$. Define
+$$
+ \xi=\partial_v\log W,\quad
+ A(v)=\mathbb E\operatorname{Var}(\xi\mid x,y),\qquad
+ C(v)=\mathbb E\operatorname{Var}(\mathbb E[\xi\mid x,y]\mid x)\;.
+$$
+For a spatial plaquette use the transported variations $X_j$ of (4b) and write $U$ for its holonomy. Define
+$$
+ \begin{aligned}
+ H_p(v)&=\operatorname{Re}\operatorname{tr}
+   \left[\left(\left(\sum_j X_j\right)^2+
+                \sum_{j<k}[X_j,X_k]\right)U\right],\\
+ D_t(v)&=-\sum_e\mathbb E\operatorname{Re}\operatorname{tr}(V_e^2 U_e),\\
+ F(v)&=\|\nabla v\|_2^2+\rho\mathcal E-
+               \beta\sum_{p\ {\rm spatial}}\mathbb E H_p(v)+2\beta D_t(v)\;.
+ \end{aligned}
+$$
+For $\mathcal L=d_\mu^*d$ we have
+$$
+ \|\mathcal L f\|_2^2=F(v)-2A(v)-2C(v)\;.
+ \tag{68w}
+$$
+In fact $H_p$ is the second derivative of the plaquette trace by the ordered product in (4b). Apply the integrated Bochner identity to $\mu=\psi^2$ and differentiate the logarithm of the vacuum equation twice. Each time direction contributes the mean second derivative of $\log W$ and the variance of $\xi$ given $x$. Splitting this variance gives (68w). Equivalently the integrated squared divergence in (68s) is $F(v)$ with the temporal links fixed and $F(v)-2A(v)$ with them integrated out.
+
+The subtraction from the temporal links alone satisfies
+$$
+ A(v)\mathcal E\ge
+ c_G\rho\left(\frac{\beta}{1+\beta}\right)^2 D_t(v)^2\;.
+ \tag{68x}
+$$
+For (68x) fix $x,y$ and differentiate the temporal links by left multiplication. For an orthonormal Lie algebra basis $T_l$, first vary $a_i$ by $T_l$ and then $a_j$ by $\operatorname{Ad}(a_j y_e^{-1}a_i^{-1})T_k$. The mixed derivative of $\xi$ receives only the term of $e$ and equals
+$$
+ -\beta\operatorname{Re}\operatorname{tr}(V_e U_e T_k T_l)\;.
+$$
+Contract with $\langle [T_k,T_l],V_e\rangle$ and sum. Antisymmetry replaces $T_k T_l$ by $[T_k,T_l]/2$ and the adjoint Casimir gives $-2\rho\beta\operatorname{Re}\operatorname{tr}(V_e^2 U_e)$. The contraction is independent of the frame.
+
+Move the contracted derivatives onto the conditional density of $a$ by parts and divide by this density. The resulting $Z_e$ has mean zero even given the links outside $i,j$. It depends only on these two temporal links and their neighbours. Its conditional squared norm given $x,y$ is at most $C_G\rho(1+\beta)^2|V_e|^2$. Indeed derivatives of the adjoint coefficients are bounded and the log density has second derivatives bounded by $C_G\beta$. Each score component $s$ has fourth moment at most $3C_G\beta\,\mathbb E s^2$ by integrating the derivative of $s^3$ in its own direction, and $\mathbb E s^2\le C_G\beta$. The squared contraction coefficients sum to $4\rho|V_e|^2$. Only boundedly many other $Z_{e'}$ can have nonzero pairing with $Z_e$ by the conditional centring. Pair $\sum_e Z_e$ with $\xi-\mathbb E[\xi\mid x,y]$ and use Cauchy–Schwarz to get (68x).
+
+##### Transverse variations
+
+For every $\beta>0$ and $\varepsilon>0$, uniformly for sufficiently large spatial tori,
+$$
+ \mathcal E\le C_{\beta,\varepsilon} C(v)+\varepsilon F(v)\;.
+ \tag{68y}
+$$
+Consequently for each finite $M$ the signed conditional form $F-2A$ is bounded below by $c_{\beta,M}\mathcal E$ on gradients with $F\le M\mathcal E$. Indeed use (68w) and take $\varepsilon M<1/2$. To prove (68y) we first establish a bound for all translates of finitely many real invariant spin networks $g$ of fixed finite support,
+$$
+ \sum_g\int |d g(v)|^2\,d\mu\le C_\beta C(v)\;.
+ \tag{68z}
+$$
+The constant may depend on the list. Use the next slice $z$ after $y$ and the intervening temporal links $b$. For a supporting patch $I$ let $H_I$ be the product of factors in $D(y)^2 W(y,b,z)$ meeting $y_I$. It lies between $c_\beta>0$ and one. Under the product law on $y_I$ proportional to the factors of $W(x,a,y)$ there, $g(y)$ has mean $\kappa_g g(x)$. Indeed the temporal links give a site gauge transformation and convolution contributes the product of $k_\sigma/k_{\mathbf1}$ over the links. These coefficients are positive since the tensor powers of the faithful representation and its dual contain every irreducible, by density of their matrix coefficients.
+
+Put $h_g=(g(y)-\kappa_g g(x))/H_I$. Given $x,a,z,b$ and $y$ off $I$, the density on $y_I$ is the preceding product density times $H_I$ up to normalisation. Thus $h_g$ has conditional mean zero and its conditional pairing with $\xi$ is $\kappa_g\,d g_x(v)$ divided by the product mean of $H_I$, by differentiating the product integral. We can replace $\xi$ by $\mathbb E[\xi\mid x,y]$ after conditioning back on $x$, since the future given $y$ is independent of $x,a$. Colour the patches with boundedly many colours so patches of one colour are disjoint and share no plaquette. Within each colour the $h_g$ are orthogonal given $x$ by their conditional centring and are uniformly bounded. Bessel's inequality applied to the centred conditional force proves (68z).
+
+Write $(d_x u)_{ij}=u_i-\operatorname{Ad}(x_e)u_j$ in the starting frames. Gauge invariance gives $\langle v,d_x u\rangle=0$ for every site field $u$. At each vertex $i$ take a translated connected patch $P_i$ containing $m=4\dim G$ independent cycles. Let $\sigma_i$ be the least singular value of $d_x$ on this patch. When $\sigma_i\ge t$ take $u_i$ to be the value at $i$ of the least squares fit of $d_x u$ to $v$ on $P_i$, and take $u_i=0$ otherwise. These choices transform by the site adjoint actions.
+
+Here and below the local density of $\mu$ given all other spatial links is bounded above and away from zero by constants depending on the patch and $\beta$, by conditioning first on the adjacent slices and temporal links. For each link component $w=v_e$ and small $t$,
+$$
+ \int_{\sigma_i<t}|w|^2\,d\mu
+ \le C_\beta t^{3/2}\int (|w|^2+|\nabla_{P_i}w|^2)\,d\mu\;.
+$$
+Indeed use tree coordinates on $P_i$ with $m$ fundamental holonomies $U_j$, choosing the patch to have exactly $m$ edges outside the tree. A unit site field with residual below $t$ gives, by transport along the tree and normalisation at its root, a unit Lie algebra element $Z$ with $|\operatorname{Ad}(U_j)Z-Z|\le Ct$ for every $j$. Near every simultaneous zero, one scalar coordinate of each holonomy has derivative bounded away from zero in some component of this difference. Otherwise $Z$ would be central in the Lie algebra. Use finitely many product charts by compactness. Fix the other coordinates and cover the unit sphere by a $t$-net of size $O(t^{1-\dim G})$. In the $m$ chosen coordinates the exceptional volume is at most $Ct^{m+1-\dim G}$. Hölder and the Sobolev embedding into $L^{2m/(m-2)}$ on these coordinates give the bound since $2(m+1-\dim G)/m\ge3/2$. Here we may apply the scalar Sobolev bound to $|w|$ since $|\nabla|w||\le |\nabla w|$.
+
+For $e=ij$ put $P_e=P_i\cup P_j\cup\{e\}$. When both singular values are at least $t$, the residual $v_e-(d_xu)_e$ is bounded by $C_t$ times the distance of $v|_{P_e}$ to the image of $d_x$ on $P_e$. This follows by subtracting the best fit on the union before making the two local fits. Outside a set of arbitrarily small Haar volume on $P_e$, the squared distance is bounded by a constant times a finite sum of $|d g(v)|^2$ as in (68z). Indeed almost every orbit has stabiliser the centre. Almost surely each of the first two fundamental holonomies generates a dense subgroup of a maximal torus, by the Weyl integration formula and the countably many character relations to exclude. A generic change between the two torus eigenbases in the complex adjoint representation has no zero entries. Each entry is analytic and not identically zero by irreducibility. A matrix diagonal in both bases is then scalar and a scalar adjoint action is the identity. At such a free orbit modulo the centre, differentials of invariant smooth functions span the conormal space by taking local coordinates on the quotient and a cutoff. The functions admit invariant spin network approximations in $C^1$ by smoothing with the product heat kernel, truncating its expansion and averaging over site gauges. A finite cover of a compact subset of arbitrarily large measure now suffices.
+
+By transversality $|v|^2=\sum_e\langle v_e,v_e-(d_xu)_e\rangle$. On edges with either singular value below $t$ the absolute summand is at most $C t^{-1}|v|_{P_e}^2$, so their integrated cost is at most $C_\beta t^{1/2}(\mathcal E+\|\nabla v\|_2^2)$ by bounded overlap. For fixed $t$ the other exceptional sets cost an arbitrarily small multiple of the same quantity by Hölder and Sobolev on the fixed patches. Use (68z) and Young's inequality on the remaining edges. Since $\|\nabla v\|_2^2\le F(v)+24\beta\mathcal E$ by the plaquette bound, taking $t$ small and then the other exceptional volumes small proves (68y).
+
+##### Cancellation on slow modes
+
+Let $Ph=qh$ with $h$ real, centred and of unit norm, $0<q<1$. For any $v=\nabla f$ the derivative of the log transition density in direction $v$ is
+$$
+ R_v=\mathbb E[\xi\mid x,y]-\mathbb E[\xi\mid x]\;.
+$$
+Thus $\mathbb E[R_v g(y)]=\langle\nabla f,\nabla P g\rangle_\mu$ for smooth invariant $g$. Pairing with $h(y)-qh(x)$ gives
+$$
+ C(v)\ge\frac{q^2}{1-q^2}|\langle\nabla f,\nabla h\rangle_\mu|^2\;.
+$$
+In particular for $v=\nabla h$, (68w) implies $\|\nabla h\|_2^4\le(1-q^2)F(\nabla h)/(2q^2)$.
+
+For the estimate of $\langle h,h\rangle_\mu$ by duality in (68s), take $f=\mathcal L^{-1}h$ and $v=\nabla f$. The inverse exists on the centred space by ellipticity and positivity of the smooth density on the connected compact slice. Then for some $R_0$ with zero conditional mean given either slice,
+$$
+ R_v=\frac{q}{1-q^2}(h(y)-q h(x))+R_0,\qquad
+ F(v)-2A(v)=\frac{1+q^2}{1-q^2}+2\mathbb E R_0^2\;.
+ \tag{68aa}
+$$
+Indeed $\langle\nabla f,\nabla P g\rangle_\mu=q\langle h,g\rangle_\mu$, so $\mathbb E[R_v\mid y]=qh(y)$ by invariance. Reversibility gives the same two conditional means for the displayed first term. Orthogonality and (68w) now give the formula.
+
+Such modes occur on the bare sequence of (65.3a). Choose a fixed sufficiently large $j$ and a dyadic $L\in[N_j/2,N_j]$. Here $B$ denotes the blocking factor of (65.3). The [native pressure estimate](INFINITE_VOLUME.tex#L3475) gives $D(N_j,B^2 N_j)>240\log(49/48)$ for all sufficiently large $K$. Indeed divergence whenever $j,K-j\to\infty$ gives this bound for all sufficiently large $j$ and $K-j$. By period monotonicity and the proof of (65.2),
+$$
+ 15\log(1+x_*)\ge D(L,B^2 N_j)\ge 2^{-4}D(N_j,B^2 N_j)\;.
+$$
+Thus (60) fails, while $\Xi$ is bounded by the trace bound after (68p) and (65.3a) at this fixed $j$. For the largest nonconstant eigenvalue $q$ of $P$ we get
+$$
+ 1/98<(1-z)/2\le q^{\ell/2}\Xi
+$$
+by the spectrum of $K_-$. Hence $1-q=O_j(L^{-1})$ and on the gradients in (68aa)
+$$
+ \frac{\|\mathcal L f\|_2^2}{F(v)-2A(v)}
+ \le \frac{1-q^2}{1+q^2}=O_j(L^{-1})\;.
+$$
+This compares two quadratic forms as the coupling varies. Coercivity of (68w) relative to $\mathcal E$ uniformly in volume at fixed weak coupling remains open.
+
+##### Cancellation at fixed coupling
+
+Here $\beta>0$ is fixed, $V=L^3$ and time is infinite. Let $g_x$ be a fixed real linear combination of the three spatial plaquette traces based at $x$, with coefficient vector of length one. For spatial momentum $p$ on the torus put
+$$
+ f_p=V^{-1/2}\sum_x e^{ip\cdot x}(g_x-\mu g_x),\quad
+ h_p=\mathcal L f_p,\quad N(p)=\|h_p\|_2^2,\quad
+ M(p)=\langle h_p,(P^{-1}-P)h_p\rangle_\mu\;.
+$$
+Use sesquilinear extensions of the forms in (68w). Write $\widehat p_i=2\sin(p_i/2)$ and similarly for temporal frequency $\omega$. Uniformly in the volume and the coefficients,
+$$
+ \begin{aligned}
+ c_\beta M(p)^2&\le N(p)\le C_\beta\sqrt{M(p)},\\
+ \frac{c_\beta}{M(0)+|\widehat p|^2+\widehat\omega^2}
+ &\le \sum_{t\in\mathbb Z}e^{it\omega}
+                  \langle f_p,P^{|t|}f_p\rangle_\mu
+ \le\frac{C_\beta}{|\widehat p|^2+\widehat\omega^2}\;.
+ \end{aligned}
+ \tag{68ab}
+$$
+The last upper bound is for nonzero space-time momentum. The spatial Fourier coefficients of $M$ have support in a fixed neighbourhood of zero. In particular $M(p)\ge c_\beta|\widehat p|^2$ and $N(p)\ge c_\beta|\widehat p|$ as shown below. If the cancellation in (68w) becomes complete at zero momentum along a sequence of volumes, the correlation sum is then comparable to $(|\widehat p|^2+\widehat\omega^2)^{-1}$ wherever $|\widehat p|^2+\widehat\omega^2\ge M(0)$. A contribution constant in time cannot account for this.
+
+We prove the locality used here. On a finite cross section put $S=DKD$ with $K$ the product of the unprojected Wilson convolutions. Work on invariant functions, where $S=T$. For multiplication $G$ by a real invariant spin network or the corresponding $J_G=[-\Delta,G]$, write $O$ for the operator and $O^*=\epsilon O$, $\epsilon=\pm1$. The conjugate
+$$
+ U_O=S^{-1}OS=D^{-1}K^{-1}(D^{-1}OD)KD
+$$
+and its adjoint are supported on a fixed enlargement of the original support. In fact the inner conjugation by $D$ adds only derivatives of the log spatial weight, which are polynomials. The convolution cancels off this enlarged support. The outer factors of $D$ cancel off plaquettes meeting it. All maps commute with the site gauges.
+
+To justify the inverse, tensoring with any fixed representation changes the multiplier $k_\sigma$ by at most a polynomial factor in $1+\sqrt{C_\sigma}$ in either direction. Indeed write $R$ for the faithful representation plus its dual, $d_R$ for its dimension and $m_{n,\sigma}$ for multiplicity in $R^{\otimes n}$. Then
+$$
+ k_\sigma=e^{-\beta}\sum_{n\ge0}
+ \frac{\beta^n m_{n,\sigma}}{n!\,d_R^n d_\sigma}\;.
+$$
+Every $\sigma$ occurs by degree $C(1+\sqrt{C_\sigma})$. To see this, choose a common multiple of the fundamental weights belonging to the group lattice. Subtract nonnegative multiples of these weights leaving a dominant weight in a fixed finite set. All the required generators occur by the density argument after (68z), and highest weights add in tensor products. Writing $n_0=1+\sqrt{C_\sigma}$, the resulting summand is at least $\exp[-C_\beta n_0\log(2n_0)]$ by the factorial bound. Since $m_{n,\sigma}d_\sigma\le d_R^n$, the Poisson tail beyond $C'_\beta n_0$ is smaller than half this for large enough $C'_\beta$. If $\tau$ occurs after tensoring $\sigma$ with a constituent of $R^{\otimes a}$, then $m_{n+a,\tau}\ge m_{n,\sigma}$ and $d_\tau\le d_R^a d_\sigma$. Compare these summands on the truncated range and use duality for the reverse comparison.
+
+Thus $U_O$ and its adjoint act continuously on smooth functions and admit $L^2$ bounds by fixed local Sobolev norms. Indeed differentiation preserves the representations and multiplication has only boundedly many possible output labels per input and conversely, by the weight argument before (68b). On smooth functions $SU_O=OS$ and $U_O^*S=SO^*$. The squared norms of both operators in the state $\langle\cdot\rangle_l=\operatorname{Tr}(S^l\,\cdot)/\operatorname{Tr} S^l$ on invariant functions are bounded uniformly in the cross section and $l\ge4$, also in the vacuum. To bound the local Sobolev norms differentiate the two ends of the kernel of $S^l$ with the site projection included, then integrate on the diagonal. Each derivative of fixed order costs a constant by bounded incidence and positivity of the kernels. These trace calculations follow by the smooth kernel expansion at finite volume.
+
+For a real sum $O$ of translates with coefficients $a_x$, or a fixed finite list of such sums of the same parity, locality gives
+$$
+ 0\le \left\langle [U_O^*,U_O]\right\rangle_l
+ \le C_\beta\sum_x |a_x|^2\;.
+ \tag{68ac}
+$$
+Indeed all commutators with disjoint supports vanish and the remaining terms are bounded by Cauchy–Schwarz. In an eigenbasis of $S$ the contribution of the unordered pair of eigenvalues $s>t$ before normalisation is
+$(s^l-t^l)(s^2/t^2-t^2/s^2)|O_{st}|^2$.
+In the vacuum this gives
+$$
+ \langle O\psi,(Q^{-2}-Q^2)O\psi\rangle\le C_\beta\sum_x|a_x|^2\;.
+$$
+The first inverse moment with $Q^{-1}-Q$ in place of $Q^{-2}-Q^2$ equals $\langle[O^*,U_O]\rangle_\infty$, directly by $U_O\psi=Q^{-1}O\psi$. Here $\langle\cdot\rangle_\infty$ is the vacuum state. Since $J_G\psi=\psi\mathcal L G$, this proves the asserted finite range of $M$. Apply the real estimates to the sine and cosine coefficients. Translation invariance and symmetry give $M(p)\le M(0)+C_\beta|\widehat p|^2$ by the finite cosine expansion.
+
+The electric energy of $f_p$ is bounded above and below by positive constants. For each differentiated link use the bounded density ratios on its fixed neighbourhood and Haar orthogonality of the distinct plaquette supports. Also $F(\nabla f_p)\le C_\beta$ by bounded incidence, retaining the ordered trace in (68w). By (68ac) and Cauchy–Schwarz, $M(p)^2\le C_\beta N(p)$. The score calculation before (68aa), now with $f=f_p$, gives
+$$
+ |\langle h_p,Pg\rangle|^2\le C(\nabla f_p)
+                   \langle g,(I-P^2)g\rangle\;.
+$$
+Indeed subtract $Pg(x)$ before pairing the score with $g(y)$. Put $v=\nabla f_p$ and $\mathcal E=\|v\|_2^2$. Duality gives $\langle h_p,P^2(I-P^2)^{-1}h_p\rangle\le C(v)$. Since $2P\le I+P^2$, (68w) and (68x) give
+$$
+ 2\langle h_p,P(I-P^2)^{-1}h_p\rangle
+ \le F(v)-2A(v)
+ \le F(v)-2c_G\rho\left(\frac{\beta}{1+\beta}\right)^2
+                  \frac{D_t(v)^2}{\mathcal E}\;.
+$$
+For complex $v$ sum (68x) on the two real parts and apply Cauchy–Schwarz. In particular $2N(p)^2\le M(p)(F(v)-2A(v))$. The correlation sum is the quadratic form of $H_\omega=(I-P^2)/|I-e^{i\omega}P|^2$ on the centred space. Keeping the same subtraction gives
+$$
+ \langle h_p,H_\omega^{-1}h_p\rangle
+ \le M(p)+\tfrac12\widehat\omega^2(F(v)-2A(v))\;.
+$$
+Indeed $(1-u)/(1+u)\le u^{-1}-u$ on $0<u\le1$. Pairing $h_p$ with $f_p$ proves the lower bound with $M(p)$ in place of $M(0)+C_\beta|\widehat p|^2$.
+
+For the upper bound first use a periodic four-torus and normalise the Fourier sum of plaquettes by the square root of its volume. Transfer along an axis of largest absolute reduced frequency $k\ne0$ and period $l$. Separate the orientations and take real and imaginary parts of the transverse Fourier coefficients, each of squared norm at most one. For a sum $O$ of plaquettes lying in a slice, summing the geometric series over the separation gives per eigenvalue pair, before division by $\operatorname{Tr} S^l$,
+$$
+ \frac{(s^l-t^l)(s^2-t^2)}{|s-e^{ik}t|^2}|O_{st}|^2\;.
+$$
+Equal eigenvalues contribute zero. Since $|s-e^{ik}t|^2\ge st\widehat k^2$, (68ac) bounds the sum after normalisation by $C_\beta/\widehat k^2$.
+
+For a crossing plaquette write $B_e$ for its transfer insertion on link $e$. Before site projection it replaces just $w$ by $w$ times the real normalised trace in the convolution. Thus $R_e=S^{-1}B_e$ is a one-link multiplier conjugated by $D$. Its multiplier is polynomially bounded by the same tensor product estimate. For $B=\sum a_e B_e$, $R=S^{-1}B$, the proof of (68ac) gives $\langle[R^*,R]\rangle_l\le C_\beta$, now with pair weight $(s^l-t^l)(t^{-2}-s^{-2})|B_{st}|^2$.
+
+At separation zero replace the double insertion by $BS^{-1}B$. This is exact on distinct links since the multipliers act separately. On repeated links the total error is bounded by $C_\beta\sum a_e^2$, using boundedness of the plaquette and the bound on $\langle R_e^2\rangle_l$. At positive separation $j<l$ the trace is $\operatorname{Tr}(S^{l-j-1}BS^{j-1}B)$. Thus the same series gives the displayed pair weight for slice insertions with $|O_{st}|^2$ replaced by $|B_{st}|^2/(st)$. The ratio to the crossing commutator weight is at most $1/\widehat k^2$. This proves the upper bound on the torus. Taking the time period to infinity at fixed spatial volume gives (68ab) by the spectral expansion, taking temporal frequencies tending to $\omega$.
+
+In particular at $\omega=0$ we have $M(p)\ge c_\beta|\widehat p|^2$. For the sharper bound on $N(p)$, the upper bound of (68ab) integrated over $\omega$ gives $\|f_p\|_2^2\le C_\beta/|\widehat p|$. Use $\langle h_p,f_p\rangle\ge c_\beta$.
+
+For the equal-weight sum, (68ab) also controls the mean square change $D_t(p)$ of $f_p$ over $t\ge1$ time steps. Integrating against $2(1-\cos(t\omega))\,d\omega/(2\pi)$ gives $D_t(p)\le C_\beta t$ and $D_t(0)\ge c_\beta t$ if $t^2 M(0)\le1$. For the latter integrate just over $[1/t,2/t]$.
+
+For general spatial plaquette coefficients $a_x\in\mathbb R^3$ write $\widehat a(p)$ for the unitary Fourier transform and $\mathbf M(p),\mathbf N(p)$ for the matrices of $M,N$ in the three orientations. For the corresponding sum $f$ we have
+$$
+ \|\mathcal L f\|_2^2\ge c_\beta
+       \sum_p |\widehat p|\,|\widehat a(p)|^2\;.
+ \tag{68af}
+$$
+Indeed the upper bound in (68ab) applies also to complex coefficients by separating orientations. Thus $\mathbf N(p)\ge c_\beta|\widehat p|I$. Also $|\mathbf M(p)a|^2\le C_\beta a^*\mathbf N(p)a$ by (68ac) and Cauchy–Schwarz against each unit vector, and $\|\mathbf M(p)-\mathbf M(0)\|\le C_\beta|\widehat p|$ by finite range. In particular a uniform positive lower bound on $\mathbf M(0)$ suffices to remove the factor $|\widehat p|$.
+
+##### The spatial plaquette sums at weak coupling
+
+For all real unit vectors of orientation coefficients in (68ab) there are common $c>0$ and $\beta_0<\infty$ depending only on the group and its realisation such that, uniformly in dyadic spatial sides $L\ge8$,
+$$
+ M(0)\ge c\qquad(\beta\ge\beta_0)\;.
+ \tag{68ag}
+$$
+Consequently for every fixed $\beta\ge\beta_0$ and every plaquette sum in (68af),
+$$
+ F(\nabla f)-2A(\nabla f)-2C(\nabla f)
+ \ge c_\beta\sum_x |a_x|^2\;.
+ \tag{68ah}
+$$
+Indeed at zero momentum $\mathbf M(0)$ is real symmetric. Apply (68ag) and the continuity bound after (68af) for small momenta and (68af) elsewhere.
+
+Write $s$ for the sum of all spatial plaquette traces on one slice and $s_a$ for the sum with weight $a_i$ on every plaquette perpendicular to axis $i$. A missing subscript stands for all weights one. Put $h=\beta^{-1/2}$, $J_a=[-\Delta,s_a]$, and transfer half the electric weight to the state by putting
+$$
+ R=K^{1/2}D/\sqrt{\lambda_0},\quad
+ \varphi=R\psi,\quad B_a=D^{-1}J_a D,\quad U_a=K^{-1/2}B_aK^{1/2}\;.
+$$
+Thus $\|\varphi\|=1$ and $R^*R=Q$. Since $R^*U_a\varphi=J_a\psi$ and $U_a^*\varphi=-RJ_a\psi$, the polar decomposition of $R$ gives
+$$
+ V a^\top\mathbf M(0)a=\langle\varphi,[U_a^*,U_a]\varphi\rangle\;.
+ \tag{68ai}
+$$
+Both $R$ and its adjoint are injective, and the inverse multipliers in $U$ are justified as in (68ac). Each summand of $U$ still acts on a fixed patch since $K$ is a product.
+
+Use invariant derivatives $X_i$ in orthonormal frames, indexing both the link and the Lie algebra direction. Put $p_i=hX_i$ and $P_0=-\sum_i p_i^2$. In the state $\varphi$ the label $\sigma$ on any link satisfies
+$$
+ \mathbb P_\varphi(h\sqrt{C_\sigma}>u)
+ \le C\exp[-c\min(u^2,u/h)]\;.
+ \tag{68aj}
+$$
+Here probabilities are squared projection norms. For $|t|h\le1$,
+$\langle\varphi,e^{\mathrm i t p_i}\varphi\rangle\le e^{Ct^2}$.
+Indeed commuting the exponential through $K^{1/2}$ inserts an imaginary translation on one link in the kernel of $K$ between positive factors $D\psi$. The real part of the analytically continued plaquette trace changes by at most $C(th)^2$ since the linear term is imaginary. The tensor series for $w$ converges absolutely under this translation by the factorial denominator, so the kernel calculation also gives the spectral moment. By invariance under site gauges at that end the distribution of $\mathrm i p_i$ within a fixed label is its normalised spectral counting measure. Its second moment is $h^2 C_\sigma/\dim G$ by simplicity and its absolute value is at most $h\sqrt{C_\sigma}$. Thus a fixed fraction exceeds $c h\sqrt{C_\sigma}$ in modulus for nontrivial labels. Optimising in $t$ proves (68aj). In particular fixed products of the $p_i$ on a bounded patch have uniformly bounded norms on $\varphi$.
+
+For a local operator $B_0$ which is a fixed noncommutative polynomial in matrix coefficients and the $p_i$, times $h^{-b}$ with $0\le b\le2$, we have in norm on $\varphi$
+$$
+ K^{\mp1/2} B_0 K^{\pm1/2}
+ = B_0\pm\tfrac14[P_0,B_0]
+       +\tfrac1{32}[P_0,[P_0,B_0]]+O(h^{3-b})\;.
+ \tag{68ak}
+$$
+The same estimate holds on taking adjoints.
+
+Write $\nu$ for the highest weight plus the half sum of positive roots and $d=\dim G$. For any fixed $A$, uniformly on $|h\nu|\le A\sqrt{\log(1/h)}$,
+$$
+ k_\sigma=c_0 h^d e^{-|h\nu|^2/2}
+ \left(1+h^2 b_1(h\nu)+O_A(h^4(1+|h\nu|)^C)\right)
+$$
+with $c_0>0$ and $b_1$ a polynomial. Indeed by the Weyl formulae $d_\sigma k_\sigma$ is, up to a fixed factor, the Fourier integral at $\nu$ of $w$ times the Weyl denominator. By faithfulness the complement of a fixed neighbourhood of one contributes exponentially little. In torus coordinates $h z$, after removing $h^{r+m}$ for rank $r$ and $m$ positive roots, the integrand before Fourier transformation has an expansion in even powers of $h$ with coefficients the Gaussian $e^{-|z|^2/2}$ times alternating polynomials. The leading polynomial is a nonzero multiple of the product of the positive roots. The error through order $2j$ is $O_j(h^{2j+2})$ in $L^1$ by Taylor expansion on $|z|\le h^{-1/4}$ and Gaussian decay outside. Fourier transformation preserves the Gaussian times polynomial form and alternation. Each polynomial is therefore divisible by the root product, with constant nonzero quotient at leading order by degree. Cancel this product at $h\nu$ against $d_\sigma$ by the dimension formula. Since $d_\sigma\ge1$, taking $2j+2>m+A^2/2+4$ suffices for the stated relative error.
+
+Between an input and output label of $B_0$ the change in $\nu$ is bounded. Hence on this range the factor for the upper signs of (68ak) is
+$$
+ \sqrt{k_{\rm in}/k_{\rm out}}=
+ 1+\tfrac14\delta+\tfrac1{32}\delta^2+
+ O(h^3(1+|h\nu|)^C),\qquad
+ \delta=h^2(C_{\rm out}-C_{\rm in})\;.
+$$
+For several links add the Casimir differences. The error from $b_1$ gains one power of $h$ by the bounded shift. Outside the range the ratios grow at most polynomially in $h^{-1}$ and the labels, by the proof before (68ac) with the Poisson sum truncated at $C(1+\beta+\sqrt{C_\sigma})^2$ instead. Indeed the first nonzero contribution there is at least $\exp[-\beta-Cn_0\log(2n_0)]$ for $\beta\ge1$. Thus (68aj) makes the discarded norm smaller than any prescribed power of $h$ on taking $A$ large. The bounded number of shifts and the moment bounds give (68ak).
+
+For one spatial defect $b=1-s_p$,
+$$
+ \|b\psi\|_2+\|b\varphi\|_2\le C h^2\;.
+ \tag{68al}
+$$
+For $\psi$ apply the chessboard bound after (71) on the torus of dyadic time period $l$ and then let $l$ tend to infinity. Repeating $b>u$ in every cube forces at least $lV/4$ such plaquettes. Keep half the action to integrate. The tree and chain estimates before (72b.2) give a ratio of partition functions at $\beta/2$ and $\beta$ of at most $C^{lV}h^{-d(3V+1)}$. This gives the tail $C e^{-\beta u/8}$ in the limit, hence the first bound.
+
+For the second use $K^{1/2}b K^{-1/2}\varphi=Rb\psi$ and $\|R\|=1$. By (68ak), $[P_0,b]=-2h\sum_i(X_i b)p_i-h^2\Delta b$ and the second commutator costs $O(h^2)$ since $[P_0,p_i]=0$. Also $|X_i b|\le C\sqrt b$ by the squared distance formula. With $z=\|b\varphi\|_2$, integration by parts gives
+$$
+ \|\sqrt b\,p_i\varphi\|_2^2
+ \le z\|p_i^2\varphi\|_2+
+ h\|(X_i b)\varphi\|_2\|p_i\varphi\|_2
+ \le C(z+h^2)\;.
+$$
+Thus $z\le C(h^2+h\sqrt{z+h^2})$, proving (68al).
+
+Write
+$$
+ g_i=-h^{-1}X_i s,\qquad H_{ij}=-\tfrac12(X_iX_j+X_jX_i)s\;.
+$$
+Define $g_a,H_a$ likewise using $s_a$. All matrix products below have bounded range and boundedly many terms per entry. Since $|X_i s_p|\le C\sqrt{1-s_p}$, (68al) bounds the norms of $g_i\varphi$ and $g_i g_j\varphi$, also with weights inserted. Any fixed word in $p_i$ and at most two factors from $g,g_a$, with smooth local coefficients of bounded derivatives, has norm on $\varphi$ of order $O_\eta(h^{-\eta})$ for every $\eta>0$. Indeed a product of at most two such factors times $\varphi$ has scaled Sobolev norms of any fixed order bounded by $C h^{-2}$ by (68aj). Interpolate from order zero using $I+P_0$ on the patch and commute derivatives through the factors using $[p_i,g_j]=-X_iX_j s$. Splitting the word in two gives the same estimate for expectations with up to four factors.
+
+The exact relations are
+$$
+ B_a=p^\top g_a+g_a^\top p-g_a^\top g,\quad
+ [p_i,p_j]=h\sum_k c_{ij}^k p_k,\qquad
+ [p_i,g_j]=H_{ij}+\tfrac h2\sum_k c_{ij}^k g_k
+$$
+with the structure constants of the chosen frame. The last identity also holds with subscript $a$. In (68ak) we have $[P_0,g]=-2Hp$ up to terms with an explicit $h$, and the next commutator has such a factor since $[P_0,p_i]=0$. Thus the product rule replaces $g,g_a$ by $g-Hp/2,g_a-H_ap/2$ respectively, symmetrising the last product in $B_a$ first. Put
+$$
+ b_a=H_ag+Hg_a,\quad z_a=g_a+b_a/4,\quad
+ Y_a=H_a+(H_aH+HH_a)/8,\quad K_a=H_a+(H_aH+HH_a)/4\;.
+$$
+This gives
+$$
+ U_a=-p^\top Y_a p-g_a^\top g+p^\top z_a+z_a^\top p
+$$
+up to errors of norm $O_\eta(h^{1-\eta})$ on $\varphi$ per patch, also for adjoints. The first two terms are symmetric and the last two skew. Commuting $p$ with $z_a$ gives $K_a$ to leading order. Twice the commutator of the symmetric and skew parts gives, with brackets denoting expectation in $\varphi$,
+$$
+ V a^\top\mathbf M(0)a
+ =4\left\langle-p^\top(Y_aK_a+K_aY_a)p+z_a^\top b_a\right\rangle+o(V)\;.
+$$
+Indeed the derivatives of $H,H_a$ by $p$ carry $h$. All omitted terms cost $o(V)$ by the word bound since only overlapping patches occur.
+
+Let $D_c$ take a variation to the sum of its four transported variations around each plaquette as in (4b), and $A$ multiply plaquettes by the weights $a_i$. Put $L_0=D_c^*D_c$, $L_a=D_c^* A D_c$. In a fixed neighbourhood put $\epsilon=\max_p\sqrt{1-s_p}$. The exact formula (68w) gives $H=L_0+O(\epsilon)$ and $H_a=L_a+O(\epsilon)$ entrywise, using the vanishing trace of the bracket before estimating. We also have locally
+$$
+ [L_0,L_a]=O(\epsilon),\qquad L_a g-L_0 g_a=O(\epsilon^2/h)\;.
+$$
+Indeed work in a tree gauge on a fixed cube containing the products. Each link differs from one by $O(\epsilon)$ by filling bounded loops. With $d_j$ the ordinary lattice exterior derivative on $j$-forms, $D_c=d_1+O(\epsilon)$. Write $u_p$ for the Lie algebra projection of the plaquette holonomy divided by $h$. Then $g=D_c^*u$, $g_a=D_c^*Au$ and $d_2u=O(\epsilon^2/h)$ by expanding the ordered product of the six transported faces of a cube, which equals one. The ordinary Laplacian $d_1d_1^*+d_2^*d_2$ acts componentwise and commutes with $A$. Consequently $d_1^*d_1$ commutes with $d_1^*Ad_1$ and
+$$
+ d_1^*d_1d_1^*Au-d_1^*Ad_1d_1^*u=d_1^*Ad_2^*d_2u\;.
+$$
+These local estimates are gauge covariant. They apply on all sufficiently large sides, and one may lift the patch to the periodic cover for smaller sides.
+
+By (68al), $\|\epsilon\varphi\|_2=O(h)$ and $\|\epsilon^2\varphi\|_2=O(h^2)$. Thus the preceding replacements cost $o(V)$ by Cauchy–Schwarz and the word bound, with the outer derivatives in the kinetic term acting on $\varphi$. With $Z=I+L_0/2$ this gives
+$$
+ V a^\top\mathbf M(0)a
+ =8\left\langle
+    -p^\top L_a(I+L_0/4)Z L_a p+g_a^\top L_0 Z g_a\right\rangle+o(V)\;.
+ \tag{68am}
+$$
+In particular for all weights one, writing $Y=L_0+L_0^2/4$, the two matrices are $Y L_0 Z$ and $L_0 Z$.
+
+Since $0\le L_0\le C I$, the two terms control $\|L_a p\varphi\|^2+\|L_0 g_a\varphi\|^2$ from below. Integration by parts gives
+$$
+ 2\operatorname{Re}\langle L_a p\varphi,L_0 g_a\varphi\rangle
+ =-\langle\operatorname{Tr}(L_0 L_a^2)\rangle+o(V)\;.
+$$
+Indeed commuting $p$ through $L_a L_0$ costs an explicit $h$ and $[p_i,(g_a)_j]$ gives $(H_a)_{ij}$ up to the bracket error above. We have $L_a^2\le C L_0$. Moreover $\operatorname{Tr}L_a^2\ge cV|a|^2$, since each perpendicular pair of adjacent links belongs to a unique plaquette and the corresponding block is its weight times an isometry up to sign. Thus $\operatorname{Tr}(L_0 L_a^2)\ge c\operatorname{Tr}L_a^4\ge c'V$ for unit $a$ by Cauchy–Schwarz on the $3dV$ eigenvalues. This proves (68ag).
+
+##### Spectral weight away from one
+
+To bound the possible contribution to a pole, take $E=\beta(s-3V)$ as a multiplication operator and put $a=E\psi$, $j=J\psi$, $W=Q^{-1}-Q$. Use the measure
+$$
+ \nu(I)=\frac1{3V}\langle a,W\mathbf1_I(Q)a\rangle\;.
+$$
+For some $c,C,\epsilon>0$ independent of volume and all sufficiently large $\beta$,
+$$
+ \nu((0,1])\le C,\qquad \nu((0,1-\epsilon])\ge c\;.
+ \tag{68an}
+$$
+In fact put $U_E=K^{-1/2}EK^{1/2}$. As in (68ai),
+$$
+ \begin{aligned}
+ 3V\nu((0,1])&=\langle[U_E^*,U_E]\rangle,\\
+ \langle j,(Q^{-1}+Q-2)a\rangle
+ &=\langle[U^*,U_E]\rangle-2\langle\psi,g^\top g\psi\rangle\;.
+ \end{aligned}
+$$
+The second identity uses $\langle j,a\rangle=\|\nabla s\|_{L^2(\mu)}^2\beta$. Since $[p_i,E]=-g_i$, (68ak) gives
+$$
+ U_E=E+\tfrac14(p^\top g+g^\top p)-\tfrac18p^\top H p
+$$
+up to the same errors as before. Each local term of $E$ has bounded norm on $\varphi$ by (68al). The commutators can therefore be evaluated with the same error bound. For the last expectation in the second identity conjugate $g^\top g$ by $K^{-1/2}$ as in (68ai), replacing $g$ by $g-Hp/2$. This gives $\langle\psi,g^\top g\psi\rangle=\langle g^\top g+\tfrac14 p^\top H^2p\rangle+o(V)$ since the skew terms have zero real expectation. We obtain
+$$
+ \begin{aligned}
+ 3V\nu((0,1])
+ &=\left\langle g^\top g-\tfrac14 p^\top H^2p\right\rangle+o(V),\\
+ \langle j,(Q^{-1}+Q-2)a\rangle
+ &=2\left\langle g^\top Hg-p^\top H Y p\right\rangle+o(V)\;.
+ \end{aligned}
+$$
+The first line is $O(V)$. Replacing $H$ by $L_0$ in the second line again gives a lower bound $cV$ by the integration by parts after (68am). Since $Q^{-1}+Q-2=W(I-Q)/(I+Q)$, Cauchy–Schwarz and $M(0)\le C$ from (68am) give
+$$
+ \int\left(\frac{1-q}{1+q}\right)^2\,d\nu(q)\ge c\;,
+$$
+proving (68an).
+
+For the equal-weight $f_0$ the correlation sum in (68ab) at $\omega\ne0$, multiplied by $\beta^2\widehat\omega^2$, equals
+$$
+ \int \frac{q\widehat\omega^2}{(1-q)^2+q\widehat\omega^2}\,d\nu(q)\;.
+$$
+Thus a fixed positive fraction of the weight cannot contribute to a pole. Uniform vanishing of the last integral as $\omega\to0$ is equivalent to
+$\lim_{\delta\downarrow0}\sup_L\nu((1-\delta,1])=0$ at fixed $\beta$. Indeed split the integral at $1-\delta$ for sufficiency and use $1-q\le|\widehat\omega|$ for necessity. This uniform estimate remains open.
+
+##### Time evolution of the scalar plaquette sum
+
+Use the joint law of (68w). Write $A$ for the transfer on link fields in the starting frames, transporting the component on $e=ij$ by $\operatorname{Ad}a_i$ from $y$ to $x$ before averaging given $x$. For fixed $\beta>0$ and every smooth real invariant $f$ we have, uniformly in volume,
+$$
+ 0\le\langle df,A df\rangle
+ \le\min\left(\theta_\beta\|df\|_2^2,C_\beta\langle f,(I-P)f\rangle\right),
+ \qquad \theta_\beta=\sqrt{\frac{6\beta}{6\beta+4\rho}}\;.
+ \tag{68an.1}
+$$
+Take $f_n=P^n f_0$ with $f_0=(s-\mu s)/\sqrt{3V}$. Since $0\le P\le I$, the sum of the left side over $f=f_n$, $n\ge0$, is at most $C_\beta\|f_0\|_2^2$. For the differences $f_n-f_{n+1}$ the sum is bounded uniformly in volume since $\|(I-P)f_0\|_2^2\le C_\beta$ by (68ac). There are real gauge-invariant insertions $H_e$ on one step such that, writing $\delta f=f(y)-f(x)$,
+$$
+ \begin{aligned}
+ \langle\mathcal L f,Pf\rangle
+   &=\langle df,A df\rangle-\tfrac12\mathbb E\left[(\delta f)^2\sum_e H_e\right],\\
+ \mathbb E\left|\sum_{k,e}a_{k,e}H_e(k)\right|^2
+   &\le C_\beta\sum_{k,e}|a_{k,e}|^2\;.
+ \end{aligned}
+ \tag{68an.2}
+$$
+Here $H_e(k)$ uses the step from $k$ to $k+1$ of the stationary chain and the coefficients have finite support.
+
+For the contraction in (68an.1) fix the spatial slices and the temporal links except $a_i$. For $Z=\operatorname{Ad}a_i Y$ with $Y$ fixed write $m$ for its mean. The matrix of second moments of the logarithmic derivatives of the density is bounded by $6\beta I$ by integration by parts on the six incident plaquettes. Pairing these derivatives with $Z-m$ gives $-[T_j,m]$ for orthonormal generators $T_j$. Hence
+$$
+ 4\rho|m|^2=\sum_j|[T_j,m]|^2\le6\beta\,\mathbb E|Z-m|^2\;.
+$$
+Averaging and summing over links proves the contraction. To see positivity, absorb the temporal links into $y$ by a gauge transformation. In these coordinates $A$ is the unprojected transfer on each component, positive by the Wilson convolution. All contractions below use these coordinates.
+
+Put
+$$
+ b=d\log(D\psi),\qquad c=d\log(\psi/D),\qquad
+ B=\nabla b,\qquad C=\nabla c,\qquad u=d_x\log W\;.
+$$
+The joint density $p$ is proportional to $(D\psi)(x)W(x,1,y)(D\psi)(y)$. Simultaneous left translations on corresponding links fix $W$, so $d_y\log W=-u$. Differentiation in $x$ and integration by parts in $y$ give
+$$
+ \mathbb E[u\mid x]=\mathbb E[b(y)\mid x]=c(x),\qquad
+ \operatorname{Cov}(u\mid x)=C(x)-\mathbb E[\nabla_x u\mid x]\;.
+$$
+Thus $C\ge-\beta I$, its diagonal blocks are bounded, and $\|B-C\|\le C_\beta$ by bounded incidence.
+
+We factor each crossing weight as
+$$
+ w(x_e y_e^{-1})=\int F_z(x_e)F_z(y_e)\,d\nu(z)
+$$
+with $F_z>0$ and uniformly bounded logarithmic Hessians at fixed $\beta$. Indeed realise the group matrices as unit vectors for the real trace inner product. After a constant rescaling of the measure, the Gaussian integral with $G_z(x)=\exp(\sqrt\beta\,z\cdot x)$ and standard normal $z$ gives this kernel. On $|z|\le1$ replace $G_z$ by $G_z-e^{-\sqrt\beta}/2$. By rotation invariance this removes a strictly positive constant from the kernel. Keep $G_z$ for $1<|z|\le R$. For $|z|>R$ replace $G_z$ by
+$$
+ 2(1+\beta|z|^2)e^{\sqrt\beta|z|}\pm G_z
+$$
+with equal probabilities. The added constant tends to zero as $R$ increases. Take $R$ large and restore the difference by adding one constant factor at a separate atom. These factors have the asserted bounds since the first two derivatives of $G_z$ are bounded by $C(\sqrt\beta |z|+\beta|z|^2)e^{\sqrt\beta|z|}$.
+
+Given the intermediate variables $z$ on all links, $x,y$ are independent with common density proportional to $D\psi\prod_e F_{z_e}$. Write $U$ for averaging a function of $x$ given $z$, so $P=U^*U$ on scalars and $A=U^*U$ on components. The logarithmic Hessian of this conditional density is bounded below by $-C_\beta I$ since $B\ge-C_\beta I$. Integration by parts bounds the second moment matrix of its logarithmic derivative by $C_\beta I$. Pairing this derivative with $f(x)-Uf(z)$ gives $-Udf(z)$, whence
+$$
+ \langle df,A df\rangle=\|Udf\|_2^2
+ \le C_\beta\mathbb E|f(x)-Uf(z)|^2=C_\beta\langle f,(I-P)f\rangle\;.
+$$
+
+For (68an.2) put $r=b(y)-c(x)$ and let $H_e$ be $-p^{-1}\operatorname{div}_{x_e}(p r_e)$. In the original frames $b_e(y)$ is transported by $\operatorname{Ad}a_i$. Integration by parts in $y$ gives
+$$
+ dPf=A df+\mathbb E[r f(y)\mid x]\;.
+$$
+Each $H_e$ has zero mean given $y$ by integration by parts in $x$ and given $x$ since $\mathbb E[r\mid x]=0$. Pair the last display with $df$ and integrate by parts in $x$ to obtain the first identity of (68an.2). The two zero means give orthogonality at distinct times.
+
+It remains to sum over the links at one time. Write $W_a$ for multiplication by the real link weights $a_e$ and $\bar B(x)=\mathbb E[B(y)\mid x]$. The mean logarithmic Hessian of the density of $y$ given $x$ is nonpositive by integration by parts, so $\bar B\le\beta I$. We have
+$$
+ \mathbb E[rr^\top\mid x]=C(x)-\bar B(x)\;.
+$$
+Indeed differentiating the mean of $b(y)$ in $x$ gives the mixed moment with $u-c$. Integration by parts in $y$ pairs $b(y)$ with $b(y)-u$ to give minus its mean derivative. Taking symmetric parts gives the formula.
+
+Apply the squared divergence identity of (68s) to $W_a r$ in $x$. Its covariant derivative is $-W_a C$ plus a skew matrix on each link from the constant framed vector $a_e b_e(y)$. The mixed traces vanish since $W_a$ is scalar on each link and the diagonal blocks of $C$ are symmetric. The skew squares contribute $-\rho\mathbb E|W_a b(y)|^2$ by the adjoint Casimir. Adding the Ricci term gives
+$$
+ \begin{aligned}
+ \mathbb E\left|\sum_e a_e H_e\right|^2
+ &=\mathbb E\operatorname{Tr}\left[
+ W_a C W_a C-W_a B W_a(C-\bar B)\right]\\
+ &\quad-\rho\mathbb E|W_a c(x)|^2
+ -\mathbb E\langle W_a r,(\nabla_x u)W_a r\rangle\;.
+ \end{aligned}
+$$
+The last term costs at most $C_\beta\sum_e a_e^2$ since $\|\nabla_x u\|\le\beta$ and both $c_e$ and $b_e=c_e+\beta d_e s$ are bounded by the incident forces. The two terms quadratic in $C$ cancel. The remainder costs at most $C_\beta\sum_e a_e^2$ since $B-C,\bar B$ are bounded in operator norm and $W_a C W_a$ has trace norm at most $C_\beta\sum_e a_e^2$ by $C\ge-\beta I$ and the diagonal bound. This proves (68an.2).
+
+For $f=f_n$ the resulting lower bound is
+$$
+ \|\mathcal L f\|_2\|(I-P)f\|_2
+ \ge (1-\theta_\beta)\|df\|_2^2+
+ \tfrac12\mathbb E\left[(\delta f)^2\sum_e H_e\right]\;.
+ \tag{68an.3}
+$$
+
+Write $\mathcal J(f)$ for the negative of the last term in (68an.3), $v=df$, $\mathcal E=\|v\|_2^2$ and $\Delta(f)=\|f\|_2^2-\|Pf\|_2^2$. There is a $\kappa_\beta>0$ independent of the volume such that
+$$
+ \begin{aligned}
+ |\mathcal J(f)|^2
+ &\le \Delta(f)\left[\int v^\top(C-\bar B)v\,d\mu-\kappa_\beta\mathcal E\right],\\
+ 2\int v^\top C v\,d\mu
+ &=\|\nabla v\|_2^2+\rho\mathcal E-\|\mathcal L f\|_2^2
+   -\beta\sum_{p\ {\rm spatial}}\mathbb E H_p(v)\;.
+ \end{aligned}
+ \tag{68an.4}
+$$
+Here $H_p$ includes the ordered commutators in (68w). The second line is the integrated Bochner identity since $\nabla^2\log\mu=2C+\beta\nabla^2 s$.
+
+For the first line restore the temporal links and put
+$$
+ Z=\sum_{e=ij}\langle v_e(x),\operatorname{Ad}a_i\,b_e(y)-c_e(x)\rangle\;.
+$$
+By (68an.2) and the derivative formula for $Pf$,
+$$
+ \mathcal J(f)=\mathbb E[Z(f(y)-Pf(x))],\qquad
+ \mathbb E Z^2=\int v^\top(C-\bar B)v\,d\mu\;.
+$$
+The scalar factor is unchanged on averaging the temporal links. We claim
+$$
+ \mathbb E\operatorname{Var}(Z\mid x,y)\ge\kappa_\beta\mathcal E\;.
+ \tag{68an.5}
+$$
+Cauchy–Schwarz after this averaging then proves (68an.4).
+
+Colour the sites with at most seven colours so neighbours have different colours. Given the slices and the temporal links outside one colour, the remaining links are independent and their densities are bounded below relative to Haar measure. By the variational formula for variance we can therefore bound each variance below by a fixed multiple of its Haar value. The adjoint representation has no invariant vector and is absolutely irreducible since the complexified Lie algebra is simple. Thus by Schur orthogonality, averaging over the colours gives
+$$
+ \operatorname{Var}(Z\mid x,y)\ge c_\beta\sum_i
+ \left|\sum_{e=ij} v_e(x)\otimes b_e(y)\right|^2\;.
+$$
+
+For the three positive links at $i$ and any real $\alpha_e$ we have
+$$
+ \mathbb E\left[\left|\sum_{e=ij}\alpha_e b_e(y)\right|^2\,\middle|\,x\right]
+ \ge c_\beta\sum_{e=ij}\alpha_e^2\;.
+$$
+To see this, fix a unit generator $T$ and let $m=\max_{g\in G}|\operatorname{Re}\operatorname{tr}(Tg)|$. Differentiation at the identity gives $m>0$ and inversion gives both signs. We have $|\langle T,c_e\rangle|\le\beta m$ by the single crossing force formula. At $i$ set the incident links to one and make the three plaquettes between positive directions flat. Each positive link also meets two plaquettes with a negative transverse direction. Prescribe their holonomies starting along $e$ so that their derivatives in direction $T$ are both $m\operatorname{sgn}\alpha_e$ for each nonzero coefficient. Each such plaquette has a separate outer link. On a fixed neighbourhood for each sign choice,
+$$
+ \left\langle T,\sum_e\alpha_e b_e(y)\right\rangle
+ \ge\tfrac12\beta m\sum_e|\alpha_e|
+$$
+by $b=c+\beta ds$. These neighbourhoods have probability bounded below given $x$ by bounded incidence, conditioning also on the next slice, the intervening temporal links and the exterior spatial links. Applying this estimate to each component of the $v_e(x)$ proves (68an.5).
+
+Let $K(f)$ be the sum of $\|\nabla_j v_e\|_2^2$ over ordered pairs of spatial links with no common vertex. Then
+$$
+ |\mathcal J(f)|^2\le C_\beta \Delta(f)K(f)\;.
+ \tag{68an.6}
+$$
+Indeed $\bar B$ and the spatial Hessian are bounded in operator norm. For $j\ne e$ meeting $e$, vary the gauge at the other end of $j$. This fixes $v_e$, so in the site frames the derivative in $j$ is minus the sum over the other five links there. None meets $e$ since the lattice has no triangles. At one endpoint of $e$ the sum over the other five links has symmetric part $-\nabla_e v_e$ and skew part of squared norm $\rho|v_e|^2$ as in (4a). Thus Cauchy–Schwarz and bounded multiplicity give $\|\nabla v\|_2^2+\rho\mathcal E\le C K(f)$.
+
+For $R f=dPf-A df$ and $n\ge1$,
+$$
+ \left|\mathcal J(f_n)-\langle R f_{n-1},R f_n\rangle\right|
+ \le C_\beta\sqrt{\Delta(f_{n-1})\Delta(f_n)}\;.
+ \tag{68an.7}
+$$
+Indeed the difference is $\langle Udf_{n-1},U R f_n\rangle$. Use (68an.1), $U A=UU^*U$ and $\Delta(f_{n+1})\le \Delta(f_n)$. By (68ac) all $\Delta(f_n)$ are bounded uniformly in volume for the scalar plaquette sum. Since the two derivatives of a plaquette sum can meet only the same plaquette, $K(f_0)\le C$. At positive times the volume dependence of $K(f_n)$ remains open. In (68an.7) the pairing of consecutive force terms still needs a bound relative to the gradient energy. To deduce $\|\mathcal L f_n\|_2^2\ge c_\beta\|df_n\|_2^2$ from (68an.3) we would also need $\|(I-P)f_n\|_2\le C_\beta\|df_n\|_2$ uniformly in $n,L$.
+
+##### Loss of stiffness under time blocking
+
+Take the time period $l=4r=L/2$ of (60), with $r$ dyadic and $V=L^3$. On spatial link $e$ use the variation $v_e=\nabla_e s$ and put $J^{[e]}=[-\Delta_e,s]$. At time zero write $F_e^\pm$ for the two temporal forces, including $\beta$, from the future and the past. The scalar current
+$$
+ I_e=\langle v_e,F_e^--F_e^+\rangle
+$$
+is gauge invariant and odd under time reflection. For $1\le u\le r$ put $I_{e,u}=\mathbb E[I_e\mid\Sigma_u]$ with the two spatial slices $\Sigma_u$ of (65e.4). Its matrix of second moments is denoted by $K_u$. For any real coefficients $a$ put $I_{a,u}=\sum_e a_e I_{e,u}$. Separation gives
+$$
+ a^\top(K_u-K_{2u})a=\mathbb E\operatorname{Var}(I_{a,u}\mid\Sigma_{2u})
+ \qquad(2u\le r)\;.
+$$
+For all sufficiently large fixed $\beta$ and $r$ sufficiently large depending on $\beta$ the initial and final bounds are
+$$
+ \begin{aligned}
+ \operatorname{Tr}K_1&\ge c_\beta V,&
+ \mathbf1^\top K_1\mathbf1&\ge c_\beta V,\\
+ \operatorname{Tr}K_r&\le C_\beta V/r^3,&
+ \mathbf1^\top K_r\mathbf1&\le C_\beta V/r,\qquad
+ \|K_r\|_{\rm HS}^2\le C_\beta V/r^5\;.
+ \end{aligned}
+ \tag{68ao}
+$$
+Here $\mathbf1$ has all $3V$ link coefficients equal to one. The final bounds hold at every fixed $\beta>0$.
+
+For $J_a'=\sum_e a_e J^{[e]}$ and $x,y$ the two boundary fields in time order around zero,
+$$
+ I_{a,u}(x,y)=\frac{(T^u J_a'T^u)(x,y)}{T^{2u}(x,y)}\;.
+$$
+Indeed $J^{[e]}=-2\partial_{v_e}-\operatorname{div}v_e$. Integrating by parts at the middle slice differentiates the left and right kernels with opposite signs. The spatial half weights cancel. At $u=r$ the joint density $p(x,y)$ is $T^{2r}(x,y)^2/Z_l$. Thus
+$$
+ K_r(e,f)=\frac{\operatorname{Tr}((J^{[e]})^*T^{2r}J^{[f]}T^{2r})}{Z_l}
+ =\mathbb E[\partial_{v_e(x)}\partial_{v_f(y)}\log p(x,y)]\;.
+ \tag{68ap}
+$$
+For the second equality write $H=T^{2r}$. In $H^2\partial_x\partial_y\log H$ replace the directional derivatives in $H\partial_x\partial_y H-(\partial_xH)(\partial_yH)$ by the skew derivatives $-J^{[e]}/2,-J^{[f]}/2$. The added divergences cancel. Integrate by parts in $x$ and use the factor two from $\log p$. Thus this is the mixed response of (65b) with both slices fully revealed, contracted and averaged before squaring.
+
+For the initial bound we first show that the equal-weight sum $J$ in (68ai) satisfies
+$$
+ \langle[J^*,U_J]\rangle_l\ge c V,\qquad U_J=T^{-1}JT\;,
+$$
+when $l\ge C\log(2+\beta)$. The calculation of (68ai) holds with the left side here in place of $V a^\top\mathbf M(0)a$ for $a=(1,1,1)$ and with expectation in the state $RQ^{l-1}R^*/\operatorname{Tr} Q^l$ in place of $\varphi$. Indeed $R^*UR=JQ$ and $UR=R Q^{-1}JQ$. Hence tracing $U^*U-UU^*$ gives the two terms $\operatorname{Tr}(Q^{l+1}J^*Q^{-1}J)$ and $\operatorname{Tr}(Q^{l-1}JQJ^*)$ with opposite signs and the common normalisation.
+
+The imaginary translation for (68aj) acts on a single crossing in the positive periodic integral, so the same proof applies. The extra factor $h^{-d(3V+1)/(lV)}$ in the plaquette tail is bounded in the stated range. For the second part of (68al) use
+$$
+ \operatorname{Tr}(Q^{l-1} b Q b)\le\operatorname{Tr}(Q^l b^2)
+$$
+by weighted arithmetic and geometric means in the eigenbasis. This replaces the contraction used there. All word bounds then hold in mean square in the indicated state by the same interpolation, and (68am) and the trace lower bound apply unchanged.
+
+The first inverse moment is a finite cosine sum in spatial momentum after division by $V$, with uniformly bounded coefficients at fixed $\beta$ by (68ac). Its value for the sum of the three directions is therefore bounded below by a positive constant throughout a fixed neighbourhood of zero. For each normalised mode there, use a real eigenbasis of $T$ and split the mode into real and imaginary parts. At eigenvalues $s>t$ put $q=t/s$. The pair weights for the first and second inverse moments, apart from the squared matrix entry and $Z_l^{-1}$, are
+$$
+ s^l(1-q^l)(q^{-1}-q),\qquad
+ s^l(1-q^l)(q^{-2}-q^2)\;.
+$$
+The second moment is bounded by (68ac), so the part $q<\epsilon_\beta$ of the first costs at most $C_\beta\epsilon_\beta$. On the remaining pairs the first weight is at most $C_{\epsilon_\beta}s^l q^2$. The weight $s^l q^2$ is bounded by the pair weight in $-\mathbb E[I_a(0)I_a(2)]$, where $I_a=\sum_e a_e I_e$. Indeed integration at the two distinct middle slices gives $\operatorname{Tr}((J_a')^*T^2J_a'T^{l-2})/Z_l$. Conditioning on all odd spatial slices separates the two insertions and gives their one-step conditional means. Hence the absolute correlation is bounded by $a^\top K_1a$ by Cauchy–Schwarz and translation invariance. This gives the initial lower bound at zero and on order $V$ orthonormal spatial modes, proving both claims.
+
+To estimate $K_r$ use that the product convolution commutes with the individual link Casimirs $C_e=-\Delta_e$. Put $B_e=D C_e K D$, now the crossing insertion of the class function $b=C_e w/w$. This is a finite matrix polynomial since $\log w$ is one. We have
+$$
+ \beta T J^{[e]}T=B_eT-TB_e
+ \tag{68aq}
+$$
+by $D^{-1}C_eD-DC_eD^{-1}=\beta J^{[e]}$. This time difference supplies two powers of the eigenvalue difference in (68ap).
+
+For a single direction and a unit spatial Fourier mode $p$, write $B=\sum a_e B_e$, treating sine and cosine separately. At $s>t$ the pair contribution to (68ap), apart from $|B_{st}|^2/Z_l$, is
+$$
+ 2\beta^{-2}s^{l-2}q^{2r-2}(1-q)^2\;.
+$$
+Equal eigenvalues contribute zero. The bound for the crossing commutator in (68ac) applies since $T^{-1}B_e=D^{-1}C_eD$. Its weight is $s^{l-2}(1-q^l)(q^{-2}-1)$, so the ratio is at most $C_\beta/r$. For $p\ne0$ the four-volume normalised variance of the crossing observable at frequency $(0,p)$ is at most $C_\beta/|\widehat p|^2$ by the proof of (68ab), which applies to every fixed real inversion-invariant finite character sum. Summing over time first gives, up to the bounded repeated-link error there, the positive pair weight
+$$
+ s^{l-2}(1-q^l)\frac{1+q}{q(1-q)}\;.
+$$
+Here the ratio is at most $C_\beta/r^3$, by bounding $q^{2r-1}(1-q)^3/(1-q^{4r})$. Thus each positive three-dimensional Fourier block of $K_r$ has trace at most
+$$
+ \frac{C_\beta}{r(1+r^2|\widehat p|^2)}\;.
+$$
+Summing this bound and its square gives (68ao), since $L=8r$ and the sums of $1/(1+|k|^2)$ and $1/(1+|k|^2)^2$ on the three-dimensional frequency grid of integer indices are respectively $O(L)$ and $O(1)$.
+
+In particular the sum of the logarithmic decreases of $\operatorname{Tr}K_u$ over successive doublings is at least $3\log r-O_\beta(1)$. The Hilbert–Schmidt square in (68ao) is taken after averaging the mixed response in (68ap). In (65d) the conditional commutator covariance is squared before averaging, with a different history for each pair. In addition $I_e$ is odd under interchange of the two time directions, whereas the source of $W_t$ is even. Thus (68ao) gives a decrease under blocking for the action variations, leaving the estimate on $W_t$ open.
+
+##### What the stiffness controls in (60)
+
+Keep the spatial torus fixed. Let $G=K_r$ at time period $l=4r$, $G'=K_{2r}$ at time period $2l$ and $z=Z_{2l}/Z_l^2$. With the inverse zero on the kernel, the comparison between these two stiffness matrices gives
+$$
+ 2\|G^{-1/2}G'G^{-1/2}\|_{\rm HS}^2
+ \le x_*(1+x_*)\;.
+$$
+Indeed the skew operators $A_e=T^r J^{[e]}T^r/\sqrt{Z_l}$ have Gram matrix $G$. On real skew Hilbert–Schmidt operators put $\mathcal M A=T^{l/2} A T^{l/2}/Z_l$. In the identification with antisymmetric tensors its squared Hilbert–Schmidt norm is $(1-z)/2$ by the exchange trace in (57). Moreover $\langle A_e,\mathcal M A_f\rangle=zG'_{ef}$ by (68ap). Complete an orthonormal basis of the span of the $A_e$ to one of the whole skew space. If $E$ is the sum of squared matrix entries of $\mathcal M$ with at least one index outside that span, then
+$$
+ \frac{1-z}{2}=z^2\|G^{-1/2}G'G^{-1/2}\|_{\rm HS}^2+E\;.
+$$
+Dropping $E$ yields the lower bound.
+
+For an upper bound use the original period $l$. In a real orthonormal transfer basis put
+$$
+ p_i=\lambda_i^l/Z_l,\qquad
+ u_{ij}=(\langle\psi_i,J^{[e]}\psi_j\rangle)_e,\qquad
+ d_{ij}=|u_{ij}|^2\;.
+$$
+For every $\eta>0$,
+$$
+ \frac{x_*}{1+x_*}
+ \le\frac{\|K_r\|_{\rm HS}^2}{2\eta^2}
+    +2\sum_{\substack{i<j\\d_{ij}<\eta}}p_i p_j\;.
+ \tag{68at}
+$$
+Indeed the left side is $1-\sum_i p_i^2$. By skew symmetry (68ap) reads
+$$
+ K_r=2\sum_{i<j}\sqrt{p_i p_j}\,u_{ij}u_{ij}^{\top}\;.
+$$
+In the squared norm all cross terms are nonnegative. Keeping the diagonal gives the lower bound $4\sum_{i<j}p_ip_jd_{ij}^2$, proving (68at). With $\eta=L^{-1/2}$ the first term is $O_\beta(L^{-1})$. The threshold on the left for (60) is $1/49$.
+
+The second term includes every pair with equal eigenvalues. Indeed (68aq) gives
+$$
+ \beta\lambda_i\lambda_j u_{ij}
+ =(\lambda_j-\lambda_i)(\langle\psi_i,B_e\psi_j\rangle)_e\;.
+$$
+It also includes pairs in distinct sectors of any symmetry commuting with $T$ and all $J^{[e]}$, in a basis respecting the sectors. For instance multiplying the links crossing a fixed spatial coordinate plane by a central element leaves $s$ invariant and commutes with the link Laplacians and the convolution $K$. The sectors are the characters of these centre transformations after complexification, or their real isotypic components in a real basis.
+
+The second term of (68at) with $\eta=L^{-1/2}$ can tend to one for a fixed realisation of the Wilson action as the bare coupling varies. For $\beta\ge1$ and $l\ge C\log(2+\beta)$ the bounds
+$$
+ \operatorname{Tr}K_1\ge c V,\qquad
+ \operatorname{Tr}K_r\le CV/r^3,\qquad
+ \|K_r\|_{\rm HS}^2\le CV/r^5
+ \tag{68au}
+$$
+hold with constants independent of $\beta,L$. The same bounds hold for any fixed $\beta>0$ with coupling-dependent constants.
+
+First, the thermal first inverse moment $\langle[O^*,U_O]\rangle_l$ is bounded for a single $O=J^{[e]}$ and for multiplication on one spatial plaquette by
+$$
+ b_\beta=\frac{-\Delta w}{\beta w}
+ =-\Delta s_p-\beta|\nabla s_p|^2
+$$
+with derivatives in the plaquette group variable. To see this use the state $RQ^{l-1}R^*/\operatorname{Tr}Q^l$ as in the initial bound above. The moment is the expectation of $[\widetilde O^*,\widetilde O]$ with $\widetilde O=K^{-1/2}D^{-1}ODK^{1/2}$. Both $\widetilde O$ and its adjoint have bounded mean square. Indeed (68ak) is local and the terms after conjugation are bounded linear combinations, with smooth bounded coefficients, of words of degree at most two in $p_i$ and the scaled first derivatives of the incident plaquette traces, up to the errors estimated before (68am). Products of two derivatives of the traces are bounded in mean square by (68al), mixed products by the integration by parts there, and products of two $p_i$ by (68aj). The first moment is positive by its pair weights and has finite range by the commutator formula. Cauchy–Schwarz therefore extends the bound to sums with squared coefficient norm one.
+
+For the crossing observable $b_\beta$ use $B_e/\beta$ in (68aq), so its commutator is $TJ^{[e]}T$. Both $D^{-1}C_e D/\beta$ and its adjoint have bounded mean square in the original thermal state. Expand the derivatives of $D$ as above. The required bounds for local scaled derivatives in this state follow by differentiating the two ends of $T^l$ on the diagonal as in (68ac). In each differentiated Wilson factor every scaled first derivative of its logarithm is bounded by $C\sqrt{\beta(1-s_p)}$, and higher scaled derivatives are bounded. All fixed moments are therefore bounded by the periodic plaquette tail in (68al), also on temporal faces. This controls the crossing commutator and the repeated-link error. For a spatial insertion in the Fourier upper bound of (68ab), the first inverse moment already suffices, since the ratio of the geometric-series weight to $(s^l-t^l)(s/t-t/s)$ is $st/|s-e^{ik}t|^2$. The same estimates apply with any axis as time since the shortest period is $l$. Substitution in the last two pair estimates of (68ao) proves the two final bounds in (68au).
+
+For the initial trace let $s_e$ sum the four spatial plaquette traces incident to $e$. For $\beta\ge1$ the thermal mean of $|\nabla_e s_e|^2$ is at least $c/\beta$. Indeed the mean of $-\Delta_e s_e$ tends uniformly to $4\dim G$ at large $\beta$ by the plaquette tail. Integrate by parts against the Wilson density and use that the mean squared link score is at most $6\beta\dim G$. On bounded coupling intervals the same lower bound for $\beta\ge1$ follows by local Haar comparison. Now
+$$
+ [J^{[e]},s_e]=-2|\nabla_e s_e|^2,\qquad
+ \langle(s_e-4)^2\rangle_l\le C/\beta^2\;.
+$$
+Cauchy–Schwarz gives $\langle(J^{[e]})^*J^{[e]}\rangle_l\ge c$. The part with eigenvalue ratio $q<\epsilon$ costs at most $C\epsilon$ by the first inverse moment, comparing $s^l(1+q^l)$ with $s^l(1-q^l)(q^{-1}-q)$ for $s>t$, $q=t/s$. On the remaining pairs the correlation at lag two used in (68ao) retains at least a fraction $\epsilon^2$. Thus $K_1(e,e)\ge c$ for each link. The same argument works at fixed $0<\beta<1$ by local Haar comparison and (68ac).
+
+Take the [bare sequence](../Continuum%20Limit%20Manuscripts/WILSON_LOOPS_CONTINUUM_LIMIT.tex#L961) in (65.3), $j=\lfloor K/2\rfloor$, and $L$ dyadic in $[N_j/2,N_j]$. Then $\beta\asymp K$ while $L$ grows exponentially in $K$. By (65.2), period monotonicity and the [native pressure estimate](INFINITE_VOLUME.tex#L3475),
+$$
+ 15\log(1+x_*)\ge D(L,B^2N_j)
+ \ge 2^{-4}D(N_j,B^2N_j)\longrightarrow\infty\;.
+ \tag{68av}
+$$
+Thus even with $\operatorname{Tr}K_r/\operatorname{Tr}K_1=O(L^{-3})$ and $\|K_r\|_{\rm HS}^2=O(L^{-2})$, the second term in (68at) tends to one. These boxes have vanishing physical side. At fixed coupling the coexistence example (72) gives the same two rates with $x_*>1/48$ at every allowed size. Hence at that coupling the second term is at least $1/49-O_{b_*}(L^{-1})$. The example uses a different realisation. Neither argument decides (60) for a fixed realisation at every sufficiently large fixed $\beta$.
+
+##### An exchange current for nearly degenerate states
+
+A bounded insertion odd under time reflection has an obstruction beyond (68aq). Let $B$ be such a real gauge-invariant insertion on $d$ time steps, with transfer $T_B$ and $\|B\|_\infty$ its supremum norm. For $q_i=\lambda_i/\lambda_0$,
+$$
+ \lambda_0^{-d}|\langle\psi_i,T_B\psi_j\rangle|
+ \le\frac{\|B\|_\infty}{\sqrt2}
+ \left(\sqrt{1-q_i^d}+\sqrt{1-q_j^d}\right)\;.
+ \tag{68aw}
+$$
+Indeed in the stationary law of $P$ take $f_i=\psi_i/\psi_0$. The normalised matrix element is $\mathbb E[B f_i(X_0)f_j(X_d)]$. Antisymmetrise the endpoint product and subtract $f_i(X_0)f_j(X_0)$ in each order. Cauchy–Schwarz gives (68aw) since $\mathbb E|f_i(X_d)-f_i(X_0)|^2=2(1-q_i^d)$. Thus fixed time width and a uniform bound force this response to vanish when both eigenvalue ratios approach one.
+
+Use the exchange of two copies on a single slice. Choose a real orthonormal basis $(F_a)$ of invariant spin networks for product Haar measure, taking real and imaginary parts and orthonormalising within conjugate pairs of label spaces. Include the constant and all winding sectors. On the pair of slices put
+$$
+ J_{ab}(x,x')=
+ \frac{F_a(x)F_b(x')-F_b(x)F_a(x')}{\sqrt2},\qquad a<b\;.
+$$
+This is invariant under independent site gauges and odd under exchange. As skew kernels on one copy these currents satisfy
+$$
+ \sum_{a<b}|\langle\psi_i,J_{ab}\psi_j\rangle|^2=\tfrac12
+ \qquad(i\ne j)
+$$
+by Parseval on the antisymmetric tensors. The identity holds in every real orthonormal basis of a degenerate eigenspace.
+
+Use a cylinder of $m=l/2$ steps with the original spatial periods, free temporal ends and half the spatial action at each end. Its endpoint density is $T^m(x,y)/\int T^m$. With primes denoting an independent copy, take the ordinary moments
+$$
+ B_{ac}=\mathbb E[F_a(X)F_c(Y)],\qquad
+ C_{ab,cd}=\mathbb E[J_{ab}(X,X')J_{cd}(Y,Y')]
+          =B_{ac}B_{bd}-B_{ad}B_{bc}\;.
+$$
+Since $B/\|B\|_{\rm HS}$ represents $H=T^m/\sqrt{Z_l}$ and $C$ is the exterior square of $B$,
+$$
+ \frac{2\|C\|_{\rm HS}^2}{\|B\|_{\rm HS}^4}
+ =\frac{x_*}{1+x_*}\;.
+ \tag{68ax}
+$$
+Indeed in the transfer basis the left side is $2\sum_{i<j}p_i p_j$. Both copies evolve by the same transfer, so the antisymmetric space is preserved at every step.
+
+For a finite family take $R$ as before (68ac). Keep on each link the representations occurring in $R^{\otimes j}$ for some $0\le j\le5k$. Write $P_k$ for the projection on these networks and $B_k,C_k$ for the corresponding submatrices. With $V=L^3$, put
+$$
+ \tau_k=\mathbb P\{\operatorname{Pois}(2\beta)>k\},\qquad
+ \epsilon_k^2=150V\tau_k^2\;.
+$$
+For the moments of this finite family we have
+$$
+ \left|\frac{x_*}{1+x_*}-
+        \frac{2\|C_k\|_{\rm HS}^2}{\|B_k\|_{\rm HS}^4}\right|
+ \le 2\epsilon_k^2\;.
+ \tag{68ay}
+$$
+For the proof take one link at one end. In the kernel of $H$ truncate only its four spatial factors of strength $b=\beta/2$ and its one temporal factor of strength $b=\beta$. Replace
+$$
+ e^{-b(1-s_p)}\quad\text{by}\quad
+ e^{-2b}\sum_{j=0}^k\frac{b^j(1+s_p)^j}{j!}\;.
+$$
+Since $0\le b(1+s_p)\le2\beta$, the relative loss per factor is at most $\tau_k$. The resulting kernel has only retained labels on this link and differs pointwise from $H$ by at most $5\tau_k H$. The one-link projections commute with site gauges and each other. Bounding the complement of their product by the sum of their complements over both ends gives, for $H_k=P_k H P_k$,
+$$
+ \delta=1-\operatorname{Tr}H_k^2=\|H-H_k\|_{\rm HS}^2
+ \le 6V(5\tau_k)^2=\epsilon_k^2\;.
+$$
+The moments themselves use the unmodified action. By eigenvalue monotonicity under compression,
+$0\le\operatorname{Tr}H^4-\operatorname{Tr}H_k^4\le2\delta$.
+Normalising $H_k$ increases its fourth trace by at most $1-(1-\delta)^2$, since the normalised fourth trace is at most one. This proves (68ay). In particular (60) follows if the measured ratio in (68ay) plus $2\epsilon_k^2$ is at most $1/49$. At fixed $\beta$, $k=\lceil A\log L/\log\log L\rceil$ with $A>3/2$ gives $\epsilon_k\le L^{3/2-A+o(1)}$.
+
+For each $i\ne j$ we also have
+$$
+ 2\sum_{a<b\ {\rm retained}}|\langle\psi_i,J_{ab}\psi_j\rangle|^2
+ \ge 1-\tfrac12\epsilon_k^2(q_i^{-2}+q_j^{-2})\;.
+$$
+Indeed the left side is the Gram determinant of $P_k\psi_i,P_k\psi_j$. Its loss is at most the sum of the two squared projection errors. Apply the same one-link truncation to $T$ at the output end. By positivity of the kernel the operator norm of the error is at most $5\tau_k\lambda_0$. Apply to $\psi_i$, divide by $\lambda_i$ and sum the squared errors over $3V$ links.
+
+The same measurements give one bounded current on the original periodic geometry. For two independent Wilson fields on the $l$-periodic box, denote the opposite slice pairs by $(x,x')$ and $(y,y')$. Set
+$$
+ u=H(x,y)H(x',y'),\qquad w=H(x,y')H(x',y),\qquad
+ J=\frac{u-w}{u+w}\;.
+$$
+The numerator is the determinant comparing the two pairings. The joint density is $u^2$. Exchanging the copies at one end reverses $J$, so
+$$
+ \mathbb E J=\tfrac12\int (u^2-w^2)J
+ =\tfrac12\int(u-w)^2=1-\operatorname{Tr}H^4=\frac{x_*}{1+x_*}\;,
+ \tag{68az}
+$$
+with product Haar integration on the four slices. In particular the signal is nonzero also on the coexistence sequence of (72).
+
+For a bounded approximation replace $H$ by the pointwise positive part of the kernel $\sum_{a,c\ {\rm retained}}(B_k)_{ac}F_a(x)F_c(y)$ and set the quotient to zero at a zero denominator. The resulting $J_k$ is bounded by one and satisfies
+$$
+ |\mathbb E J_k-\mathbb E J|\le8\epsilon_k\;.
+$$
+Indeed the common scale cancels so we can use the pointwise positive part of $H_k$. It has $L^2$ norm at most one and is within $\epsilon_k$ of $H$. The corresponding products $u_k,w_k$ are within $2\epsilon_k$ of $u,w$ in $L^2$. Use $(u+w)|J_k-J|\le2(|u-u_k|+|w-w_k|)$ and integrate against $u^2$ by Cauchy–Schwarz.
+
+For a version using only adjacent slices, write $\mathbf x=(x,x')$, $\mathbf y=(y,y')$ and set
+$$
+ S_n^\pm(\mathbf x,\mathbf y)=
+ \tfrac12\big(T^n(x,y)T^n(x',y')\pm T^n(x,y')T^n(x',y)\big),
+ \qquad j_n=S_n^-/S_n^+\;.
+$$
+The independent site averages in $T$ make these functions invariant under separate site gauges on all four slices. The two kernels represent the two exchange sectors, so $S_n^\pm S_s^\pm=S_{n+s}^\pm$ by convolution. In particular $j_m=J$ in (68az). Each $j_n$ is bounded by one and odd under exchange at either end. Give the periodic sequence of slice pairs the positive density proportional to $\prod_{t=0}^{l-1}S_1^+(\mathbf x_t,\mathbf x_{t+1})$ against product Haar measure. Then
+$$
+ \mathbb E_+\prod_{t=0}^{l-1}j_1(\mathbf x_t,\mathbf x_{t+1})
+ =\mathbb E_+ j_m(\mathbf x_0,\mathbf x_m)^2
+ =\frac{\operatorname{Tr} S_l^-}{\operatorname{Tr} S_l^+}
+ =\frac{x_*}{2+x_*}\;.
+ \tag{68ba}
+$$
+Indeed multiplying by the currents replaces the symmetric kernels by the antisymmetric ones. The traces are $(Z_l^2\pm Z_{2l})/2$ by (57). The threshold for (60) is $1/97$. At each doubling one can integrate the intermediate pair before taking an absolute value, giving
+$$
+ j_{2n}(\mathbf x,\mathbf z)=
+ \frac{\int S_n^+(\mathbf x,\mathbf y)S_n^+(\mathbf y,\mathbf z)
+      j_n(\mathbf x,\mathbf y)j_n(\mathbf y,\mathbf z)\,d\mathbf y}
+ {S_{2n}^+(\mathbf x,\mathbf z)}\;.
+$$
+
+Taking absolute values step by step loses the estimate at every fixed $\beta>0$. In fact for $L$ sufficiently large,
+$$
+ \mathbb E_+\prod_t|j_1(\mathbf x_t,\mathbf x_{t+1})|
+ \ge 1-2l e^{-c_\beta L^3}\;.
+ \tag{68bb}
+$$
+Expand each $S_1^+$ by a sign $\sigma_t$, positive for the direct pairing and negative for the crossed pairing, reinstating the temporal links of the chosen pairing. For any $|F|\le1$ that uses neither this sign nor its temporal links, integration at that interface gives $\mathbb E_+[\sigma_t F]=\mathbb E_+[j_1(\mathbf x_t,\mathbf x_{t+1})F]$.
+
+Write $\mathbf x,\mathbf y$ for the pairs at this interface. Choose at least $cL^3$ spatial plaquette positions at mutual distance at least three. Let $g_p$ be the real part of the character of a nontrivial irreducible $\gamma$ on the plaquette holonomy, normalised to have unit Haar second moment. For each $p$ take
+$$
+ Y_p=\frac{(g_p(x)-g_p(x'))(g_p(y)-g_p(y'))}{H_p},
+$$
+where $H_p$ is the product of shifted Wilson factors meeting the four copies of the plaquette links except those crossing the chosen interface. It lies between $e^{-C\beta}$ and one. Fix all signs, temporal links and remaining spatial links. The $Y_p$ are independent and bounded by $C_\beta$. Removing $H_p$ leaves four independent link convolutions per copy, with temporal links acting by site gauges. In this product law each lower plaquette is Haar and its matched upper character has mean $(k_\gamma/k_{\mathbf1})^4$ times the lower one. The mean of the numerator is $2\sigma_t(k_\gamma/k_{\mathbf1})^4$. In the actual law the mean of $\sigma_tY_p$ is at least $2(k_\gamma/k_{\mathbf1})^4>0$, since the normalising product mean of $H_p$ is at most one. Hoeffding's inequality bounds the error probability of $F=\operatorname{sgn}\sum_pY_p$ by $e^{-c_\beta L^3}$, counting ties as errors. This $F$ uses only the allowed variables. Hence $\mathbb E_+(1-|j_1|)\le2e^{-c_\beta L^3}$, proving (68bb) by summation.
+
+The family in (68ay) is fixed once the lattice, representation and cutoff are chosen. Even a fixed nontrivial cutoff allows exponentially many networks in the spatial volume. It remains to bound the signed product in (68ba) by $1/97$ on one box.
+
+##### Separating winding flux from the vacuum sector
+
+The [symmetry ratios of Della Morte and Giusti](https://arxiv.org/pdf/1012.2562#page=10) give a way of splitting the estimate in (68ba). Let $P$ average a finite group of symmetries of the spatial slice commuting with $T$, for instance spatial translations, centre twists and charge conjugation in $SU(3)$. Put $Z_P(n)=\operatorname{Tr}(PT^n)$ and $r_n=Z_P(n)/Z_n$. We take measure-preserving transformations of the link variables so the unique positive vacuum vector is invariant. With $l=L/2$ as in (60),
+$$
+ \log(1+x_*)=
+ \log\frac{r_{2l}}{r_l^2}+\log\frac{Z_P(l)^2}{Z_P(2l)}\;.
+ \tag{68bc}
+$$
+The second term is nonnegative by positivity. Both $r_n$ are averages of partition function ratios with a symmetry inserted at one time cut. For centre twists alone the average retains exactly zero electric flux, as in the [Fourier sum over twists](https://arxiv.org/pdf/hep-lat/0107018#page=2). Winding flux and its conjugate together can still contribute in this sector.
+
+We can estimate the second term one link at a time, adapting the [replica interpolation of Rindlisbacher et al.](https://arxiv.org/pdf/2211.00425#page=6). Keep the crossing plaquettes at a time cut on the edges of a spatial spanning tree. Start all other crossing strengths at zero and restore them to $\beta$ in any order. During the step restoring $e$, let $T_e(u)$ denote the one-step transfer across this cut at strength $u$ on $e$ and put
+$$
+ H_e(u)=PT^{(l-1)/2}T_e(u)T^{(l-1)/2}P\;.
+$$
+For $j=1,2$ let $\langle s_e\rangle_{j,u}$ be the mean of the restored plaquette in $\operatorname{Tr}(H_e(u)^j)$. These are ordinary positive integrals. By cyclicity the symmetry average can be placed inside each interval of $l-1$ ordinary steps, independently each time. Then
+$$
+ \log\frac{Z_P(l)^2}{Z_P(2l)}
+ =2\sum_{e\ {\rm off\ the\ tree}}\int_0^\beta
+       (\langle s_e\rangle_{1,u}-\langle s_e\rangle_{2,u})\,du\;.
+ \tag{68bd}
+$$
+Indeed at the start, integrating the temporal links from the leaves inwards gives a constant for each tree edge by Haar invariance. The transfer across the cut has rank one, so the initial log ratio vanishes. At each step differentiate $2\log\operatorname{Tr}H_e-\log\operatorname{Tr}(H_e^2)$ and use equality of the two insertions in the second trace. At the end $H_e(\beta)=PT^lP$. Since the tree has $L^3-1$ of the $3L^3$ links, there are $2L^3+1$ integrals, giving the entire log ratio when $P=I$.
+
+In $SU(3)$ at Wilson coupling $5.7$, [Tables 1 and 2](https://arxiv.org/pdf/1012.2562#page=14) give $r_4=0.158(14)$ and $r_8=0.999(9)$ on $8^3$ for zero momentum, positive charge conjugation and zero electric flux. The central values give $r_8/r_4^2\simeq40.0$. Inserted in (68bc), this gives a lower estimate of $0.951$ for the signed mean in (68ba). These are Monte Carlo estimates on a smaller box than (60) allows.
+
+##### A numerical check on the box size
+
+Write $S=\sum_{i>0}e^{-lE_i}$ with $E_i=-\log q_i$ in lattice units. A sufficient and a necessary bound for (60) are respectively
+$$
+ S\le \sqrt{49/48}-1\simeq0.010363,\qquad
+ S\le48-\sqrt{2303}\simeq0.010418\;.
+$$
+Indeed (58) gives sufficiency and shows that (60) requires $S\le1/48$. Since $\sum_{i>0}e^{-2lE_i}\le S^2$, we also need $2S/(1+S^2)\le x_*\le1/48$. For any partial sum $s\le1$ the signed mean in (68ba) is at least $s/(1+s+s^2)$, using $x_*\ge S$ if $S\ge1$.
+
+The lightest fundamental winding flux tube of energy $E_f$ gives at least $d_f e^{-lE_f}$ in $S$, with $d_f=3$ for $SU(2)$ and $6$ for $SU(3)$. There are three spatial directions and the two orientations have distinct centre charges only in the latter case. The charge sectors are orthogonal and the energies agree by symmetry. Thus (60) requires $lE_f\ge5.66285$ in $SU(2)$ and $lE_f\ge6.35599$ in $SU(3)$.
+
+The [numerical table](output/LATTICE_SPECTRUM.csv) uses the Wilson energies of Athenodorou and Teper, [Tables 1, 3 and 7–13](https://arxiv.org/pdf/2007.06422#page=34) and [Tables 12–13](https://arxiv.org/pdf/2106.00364#page=67). The couplings are the coefficients of the real normalised plaquette trace. The temporal extent of the spectroscopy calculation enters only in estimating the energies. We use $l=L/2$ for the trace. Blank masses are omitted. The two sensitivity columns shift all listed energies by one reported error in the same direction.
+
+For $SU(3)$ at $5.80$ on $12^3$, the winding states and the lightest scalar at rest give $S_{\rm listed}=0.01187$. At $6.0625$ on $20^3$ they give $0.00698$. In the second case the six scalar momenta in the first shell would need energy at least $0.7464$ each to fit the remaining allowance. The continuum dispersion estimate $\sqrt{0.6365^2+(2\pi/20)^2}=0.7098$ would raise the partial sum to $0.01194$. The last estimate is a model calculation. The measured energies carry statistical and systematic errors, and small partial sums give no upper bound on the omitted states.
+
+At fixed $SU(3)$ coupling $6.235$, the measured winding energies on $L=18,26,34$ give $6e^{-lE_f}=0.289,0.00512,0.0000208$, respectively. These three sizes illustrate the volume dependence at the same aspect ratio. They do not satisfy the divisibility requirement in (60).
+
+##### Dependence on the revealed links
+
+A weaker estimate allows arbitrary smooth equivariant vector fields $v$ on one spatial slice. In (68ap) replace the link variations by $v$ at both ends and denote the averaged mixed derivative by $\mathcal K_r(v,v)$. If the components $v_i$ are taken in the order of (65b) and each depends only on the history through $i$, then
+$$
+ 0\le\mathcal K_r(v,v)
+ \le\frac{3}{4r-3}\|\delta_x v\|_2^2
+ \le\frac{C_{\beta,G}}{r}\sum_i
+       \mathbb E\big(|v_i|^2+|\nabla_i v_i|^2\big)\;.
+ \tag{68ar}
+$$
+Here $\delta_x$ is the divergence adjoint to the slice gradient in the full periodic law. The bounds through the middle expression hold without the order restriction.
+
+Indeed use $I(v)=\sum_i\langle v_i,F_i^--F_i^+\rangle$ and $J_v=-2\partial_v-\operatorname{div}v$. Given the slice at zero and its opposite, the past and future force arrays are independent with the same conditional law. The conditional variance of $I(v)$ equals that of $\delta_x v$, and $I(v)$ has conditional mean zero. Thus $\mathbb E I(v)^2\le\|\delta_xv\|_2^2$. For $2\le j\le l-2$,
+$$
+ -\mathbb E[I(v)(0)I(v)(j)]
+ =Z_l^{-1}\operatorname{Tr}(J_v^*T^j J_v T^{l-j})
+ \ge \mathcal K_r(v,v)
+$$
+by pairing the two orders of the eigenvalues, with the minimum at $j=2r$. Expand the nonnegative variance of the sum of all time translates and use Cauchy–Schwarz at lags $\pm1$. This proves the first bound. In the divergence identity of (68s) the crossed derivative terms for distinct links vanish since $\nabla_jv_i=0$ for $j>i$. Bound the remaining diagonal derivatives by their squared norms and the Hessian by bounded incidence to get (68ar).
+
+There is an extra term when the histories are fixed before differentiation. Let $p_{ij}$ be the density of histories $A_i,B_j$ in the two opposite slices with full joint density $p$, and put $S_i=\partial_{v_i(x)}\log p$, $S'_j=\partial_{v_j(y)}\log p$. Then
+$$
+ \sum_{i,j}\mathbb E\big[\partial_{v_i(x)}\partial_{v_j(y)}\log p_{ij}\big]
+ =\mathcal K_r(v,v)+
+ \sum_{i,j}\mathbb E\operatorname{Cov}(S_i,S'_j\mid A_i,B_j)\;.
+$$
+Indeed differentiate the marginal integral twice. The coefficients are fixed on each fibre and neither derivative acts on the opposite coefficient. The left side uses the mixed derivatives in (65b), since removing the densities of the two earlier histories adds no such derivative. The last sum is uncontrolled by (68ar). Even the averaged bound would still have to be strengthened to a second moment for (65d).
+
+For the response in (65e.4) use the order of (65e.1) on $\Sigma_t$, $2\le t<m$. At each source $e$ include $A_e$ in $H_i^-,H_i$. Write $D_i$ for the centred inverse of the gradient in the newly revealed link, extended by zero on the orthogonal complement of its range. Split the response into the two arrays
+$$
+ (U_t)_{ei}=D_i\mathbb E[B_{e,t,i}\mid H_i],
+ \qquad (V_t)_{ei}=D_i\operatorname{Cov}(h_{e,t},F_i\mid H_i)\;.
+$$
+Then, with squared norms summed over sources and revealed links,
+$$
+ \Delta h_t=U_t+V_t,\qquad
+ \|U_t\|_2^2\le C_{\beta,G}(W_t-W_{t+1})\;.
+ \tag{68as}
+$$
+Indeed differentiation of the conditional mean gives the sum of the mean derivative and the covariance with the score. Before applying $D_i$, the covariance term is exactly
+$$
+ \operatorname{Cov}(J_e,J_i\mid H_i)-
+ \mathbb E[\operatorname{Cov}(J_e,J_i^{\rm full}\mid A_e,\Sigma_t)\mid H_i]
+$$
+by (65e.1) and (65e.4). The two commutators use different revealed sets.
+
+To bound $U_t$, take square-integrable covariant coefficients $b_{ei}$ measurable given $H_i$, centred given $H_i^-$, and put $v_{ei}=D_i^* b_{ei}$. These are gradients in the new link satisfying the conditional weighted divergence equation with right hand side $b_{ei}$. The conditional Poincaré estimate in (65e.2) gives $\|v_{ei}\|_2\le C_{\beta,G}\|b_{ei}\|_2$. The one-link log density has Hessian bounded by $C_G(\beta+\beta^2)$ by differentiation under the integral, since only six plaquettes enter its score. The one-link Bochner identity therefore gives the same norm bound for $\nabla_i v_{ei}$. All operations respect site gauges by uniqueness of the centred solution. One may use smooth covariant coefficients first and pass by density.
+
+As in (68ar), the crossed derivatives vanish in the squared norm of the full divergence $\delta_{\Sigma_t} v$. Thus
+$$
+ |\langle U_t,b\rangle|=|\langle h_t-h_{t+1},\delta_{\Sigma_t}v\rangle|
+ \le C_{\beta,G}\sqrt{W_t-W_{t+1}}\,\|b\|_2\;.
+$$
+This proves (68as). Since $\|\Delta h_t\|_2^2=W_t$, failure of (60) implies
+$$
+ \sum_{t=2}^{m-1}\frac{\|\Delta h_t-V_t\|_2^2}{W_t}
+ \le C_{\beta,G}\log L
+$$
+by summing $(W_t-W_{t+1})/W_t\le\log(W_t/W_{t+1})$ as in (65e.5). Hence the remaining conditional covariance must reproduce the response in mean square on most layers. To prove contraction by this bound it would suffice to exclude such reproduction by a fixed relative amount on a positive fraction of the layers.
 
 ### An obstruction to (69)
 

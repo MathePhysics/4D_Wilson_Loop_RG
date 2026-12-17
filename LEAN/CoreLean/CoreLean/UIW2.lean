@@ -111,6 +111,7 @@ def UnitInverseWalksStatementT2 (G : GaugeGroup N) (hG : G.LieInput) : Prop :=
     ∃ (J : Type) (ω' : J → RWalk hD RW) (b' : J → ℝ) (K' : ℝ → J → Quad T N → E →L[ℂ] E),
       (∀ x ∈ Set.Icc (0 : ℝ) γr, IsWalkFamily G (dataKind T) (dataKind T) 𝔔' CinvU 0 (θU / 8) ω' b' (K' x)) ∧
       (∀ j Φ, ContinuousOn (fun x => K' x j Φ) (Set.Icc 0 γr)) ∧
+      (∀ x ∈ Set.Icc (0 : ℝ) γr, ∀ j Φ, PresLie G (K' x j Φ)) ∧
       ∀ Φ, Admissible hD RW 𝔔' Set.univ Φ → WalkConfig G T Set.univ aw Φ.U → ∀ σ, goodσ Φ σ →
         ‖GammaS hG S n Set.univ Φ.U 0 σ Sb‖ ≤ γr - 1 ∧
         ∀ x ∈ Set.Icc (0 : ℝ) γr, ∃ Inv : E →L[ℂ] E, Inv = R.comp (Inv.comp R) ∧

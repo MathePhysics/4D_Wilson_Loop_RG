@@ -106,7 +106,7 @@ theorem pf_conclusions (hwep : WalkExpansionParametersStatement G hD RW) (h28 : 
       (S.toContSeq).c1 (1 / 4) (δ / 2)) ≤ C₁₉)
     (hC19c : (N : ℝ) * (k * Real.sqrt N * (S.toContSeq).c1 (1 / 4) (δ / 2) *
       (36 + 8 * (S.L : ℝ) ^ 2 * Real.exp (6 * (θ / 2)))) ≤ C₁₉)
-    (hC19d : 48 * (N : ℝ) * (S.L : ℝ) ^ 3 ≤ C₁₉)
+    (hC19d : 48 * (N : ℝ) * (S.L : ℝ) ^ 3 ≤ C₁₉) (hC19k : k ≤ C₁₉)
     {cQ : ℝ}
     (hcQ : ∀ (T : SeqDom), hS T = hS S → (∀ l, 4 * hS T + 4 ≤ MultiscaleAverages.nn (hS T) T.mT T.k l) →
       ∀ {j : ℕ} {y : Site (SequenceAverages.N0 T)} {μ : Fin 4}, (j, y, μ) ∈ SFBounds.QB T →
@@ -129,7 +129,7 @@ theorem pf_conclusions (hwep : WalkExpansionParametersStatement G hD RW) (h28 : 
   have hk0 : 0 ≤ k := by
     by_contra hk
     have : k * Real.exp (16 * κp) < 0 := mul_neg_of_neg_of_pos (lt_of_not_ge hk) (Real.exp_pos _)
-    linarith
+    linarith only [this, hB'k, hB'0]
   have hE7 : E = Real.exp (16 * κp) ^ 7 := by
     show Real.exp (112 * κp) = _
     rw [← Real.exp_nat_mul]; ring_nf
@@ -209,7 +209,7 @@ theorem pf_conclusions (hwep : WalkExpansionParametersStatement G hD RW) (h28 : 
   -- the sizes at `𝔟 = 0`
   obtain ⟨-, hbn00, hA00, hf00, -, -, -, -, -⟩ := PC 0 hz0L hE0
   have hbn0 : B' * nb 0 ≤ a₅ := by
-    have := hbn00; have h := mul_nonneg hB'0.le (layerNorm_nonneg' Zs (0 : retainedTripleSetRows Zs → Mat)); linarith
+    have h := mul_nonneg hB'0.le (layerNorm_nonneg' Zs (0 : retainedTripleSetRows Zs → Mat)); linarith only [hbn00, h]
   have hA0' : landauFieldNorm Φ.U (fun _ => 1) (op.H₀ 0).val < a₅ := by linarith only [hA00, ha₅]
   have hf0' : nf < a₅ / 4 := by linarith only [hf00, ha₅]
   -- the radius `ρ` of the covariance
@@ -223,14 +223,14 @@ theorem pf_conclusions (hwep : WalkExpansionParametersStatement G hD RW) (h28 : 
         32 * S.L * (1 + BT) * min (a₅ / 4) (rJ / (32 * S.L * (1 + BT))) / 32 := by ring
     rw [e]; linarith only [h, hrJ]
   refine ⟨⟨hH1, hH01, hg1, hbH, hbH0, hbT, fun W _ _ τ φ hvw => ?_⟩, fun 𝔟 h𝔟 hE => ⟨fun μ x hx => ?_, ?_⟩,
-    fun W _ _ _ τ φ χ hvw hskw 𝔟 h𝔟 hE => ?_, ?_, ?_, ?_, ?_, ?_⟩
+    fun W _ _ _ τ φ χ hvw hskw 𝔟 h𝔟 hE => ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · exact pf_ops_analyticAt hG h4L hM3 hsep hRM4 hMw hn hmn hκp hβ hδ hδM hlog hr hθ0 hθ h12 h10 hc0 hHf hHL hHV
       hHr h0f h0L h0V h0r hTf hTL hTV hTr hTl hTfac hwep h28 hloc hσ hvw (hgood0 τ φ)
   · by_contra h
     exact hx (space_ne_zero_mem (ℋ 𝔟) h)
   · obtain ⟨-, hbn, hA, hf, -, -, -, -, -⟩ := PC 𝔟 h𝔟 hE
     have hbn' : B' * nb 𝔟 ≤ a₅ := by
-      have h := mul_nonneg hB'0.le (layerNorm_nonneg' Zs 𝔟); linarith
+      have h := mul_nonneg hB'0.le (layerNorm_nonneg' Zs 𝔟); linarith only [hbn, h]
     have h := paramFieldSrc_lipschitz hG h4L hM3 hsep hRM4 hMw hn hmn hκp hβ hδ hδM hlog hr hθ0 hθ h12 h10 hc0 hHf
       hHL hHV hHr h0f h0L h0V h0r hTf hTL hTV hTr hTl hTfac hwep h28 hloc hinst hBpos hBT P hGeo hPm hR' hc512 hc2 hcP1
       hcP2 hcA1 hcA2 hc6 hγ0 hγC hσ hv hskew hadm ht ha₅ h4 hB'0.le hC70 hw1 h𝔟 hz0L hbn' hbn0 (by linarith only [hA, ha₅]) hA0' (𝔣 := f₀) (𝔣' := f₀) hf0' hf0'
@@ -247,7 +247,7 @@ theorem pf_conclusions (hwep : WalkExpansionParametersStatement G hD RW) (h28 : 
           exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hck hE0'.le) hnb
   · obtain ⟨-, hbn, hA, hf, h5, -, -, -, -⟩ := PC 𝔟 h𝔟 hE
     have hbn' : B' * nb 𝔟 ≤ a₅ := by
-      have h := mul_nonneg hB'0.le (layerNorm_nonneg' Zs 𝔟); linarith
+      have h := mul_nonneg hB'0.le (layerNorm_nonneg' Zs 𝔟); linarith only [hbn, h]
     exact paramField_analyticAt hG h4L hM3 hsep hRM4 hMw hn hmn hκp hβ hδ hδM hlog hr hθ0 hθ h12 h10 hc0 hHf hHL
       hHV hHr h0f h0L h0V h0r hTf hTL hTV hTr hTl hTfac hwep h28 hloc hinst hBpos hBT ha₅ h4 P hGeo hPm hR' hc512
       hc2 hcP1 hcP2 hcA1 hcA2 hc6 hγ0 hγC hσ hvw hskw (hgood0 τ φ) (χ := χ) h𝔟 hbn' (by linarith only [hA, ha₅])
@@ -270,8 +270,9 @@ theorem pf_conclusions (hwep : WalkExpansionParametersStatement G hD RW) (h28 : 
     intro 𝔟 𝔟' h𝔟 h𝔟' hE hE' y
     obtain ⟨-, hbn, hA, -, -, -, -, -, -⟩ := PC 𝔟 h𝔟 hE
     obtain ⟨-, hbn', hA', -, -, -, -, -, -⟩ := PC 𝔟' h𝔟' hE'
-    have hb1 : B' * nb 𝔟 ≤ a₅ := by have h := mul_nonneg hB'0.le (layerNorm_nonneg' Zs 𝔟); linarith
-    have hb2 : B' * nb 𝔟' ≤ a₅ := by have h := mul_nonneg hB'0.le (layerNorm_nonneg' Zs 𝔟'); linarith
+    have hb1 : B' * nb 𝔟 ≤ a₅ := by have h := mul_nonneg hB'0.le (layerNorm_nonneg' Zs 𝔟); linarith only [hbn, h]
+    have hb2 : B' * nb 𝔟' ≤ a₅ := by
+      have h := mul_nonneg hB'0.le (layerNorm_nonneg' Zs 𝔟'); linarith only [hbn', h]
     have hw := pfWeight_rate (S := S) (by linarith only [hθ0] : (0 : ℝ) ≤ θ / 2) y
     have h1 := yNorm_le_response Φ.U β ((ℋ 𝔟).val - (ℋ 𝔟').val) hw.1 y
     rw [pfWeight_self, one_mul] at h1
@@ -336,7 +337,7 @@ theorem pf_conclusions (hwep : WalkExpansionParametersStatement G hD RW) (h28 : 
     · obtain ⟨hEb, hfD, hf0⟩ := hsplitE 𝔟 Φ.U 𝔣.val hE
       obtain ⟨-, hbn, hA, -, -, -, h7, -, -⟩ := PC 𝔟 h𝔟 hEb
       have hf64 := h7 _ hf0 hfD
-      have hb1 : B' * nb 𝔟 ≤ a₅ := by have h := mul_nonneg hB'0.le (layerNorm_nonneg' Zs 𝔟); linarith
+      have hb1 : B' * nb 𝔟 ≤ a₅ := by have h := mul_nonneg hB'0.le (layerNorm_nonneg' Zs 𝔟); linarith only [hbn, h]
       have hw := pfWeight_rate (S := S) (by linarith only [hθ0] : (0 : ℝ) ≤ θ / 2) y
       have hM0 : 0 ≤ M := le_trans (mul_nonneg (Real.exp_pos _).le (yNorm_nonneg _ _ _ _)) (hM y)
       have h1 := yNorm_le_response Φ.U β (ℋs 𝔟 𝔣).val hw.1 y
@@ -376,7 +377,7 @@ theorem pf_conclusions (hwep : WalkExpansionParametersStatement G hD RW) (h28 : 
     · obtain ⟨hEb, hfD, hf0⟩ := hsplitE 𝔟 Φ.U 𝔣.val hE
       obtain ⟨-, hbn, hA, -, -, -, h7, h9, hF10⟩ := PC 𝔟 h𝔟 hEb
       have hf64 := h7 _ hf0 hfD
-      have hb1 : B' * nb 𝔟 ≤ a₅ := by have h := mul_nonneg hB'0.le (layerNorm_nonneg' Zs 𝔟); linarith
+      have hb1 : B' * nb 𝔟 ≤ a₅ := by have h := mul_nonneg hB'0.le (layerNorm_nonneg' Zs 𝔟); linarith only [hbn, h]
       have hE10 := (hF10 _ hf0 hfD).trans_le (min_le_left _ _)
       exact paramFieldSrc_analyticAt hG h4L hM3 hsep hRM4 hMw hn hmn hκp hβ hδ hδM hlog hr hθ0 hθ h12 h10 hc0 hHf hHL
         hHV hHr h0f h0L h0V h0r hTf hTL hTV hTr hTl hTfac hwep h28 hloc hinst hBpos hBT ha₅ h4 P hGeo hPm hR' hc512
@@ -476,6 +477,22 @@ theorem pf_conclusions (hwep : WalkExpansionParametersStatement G hD RW) (h28 : 
         _ = C₁₉ * Real.exp (16 * κp) * γ' := by ring
     · have h := pf_QT_bound hD hcQ hnn hRM2 hRMn hmM hcc hadm ν hν i x hM0 hMb
       exact h.trans (mul_le_mul_of_nonneg_right hC19d hM0)
+  · -- (ix) the conclusions of `prop:triple-set`
+    have hC19' : CTr * k ^ 7 ≤ C₁₉ := by
+      have h2 : (0 : ℝ) ≤ (S.L : ℝ) ^ 2 * Real.exp (θ / 2 * (4 * S.L + 2)) := by positivity
+      have h3 : 0 ≤ CTr * k ^ 7 := by positivity
+      exact (le_mul_of_one_le_left h3 (by linarith only [h2])).trans hC19a
+    obtain ⟨D, hXD, hFPD⟩ := pf_fixedPoints_at hG h4L hM3 hsep hRM4 hMw hn hmn hκp hβ hδ hδM hlog hr hθ0 hθ h12 h10
+      hc0 hHf hHL hHV hHr h0f h0L h0V h0r hTf hTL hTV hTr hTl hTfac hwep h28 hloc hinst hBpos hBT P hGeo hPm hR'
+      hc512 hc2 hcP1 hcP2 hcA1 hcA2 hc6 hγ0 hγC hσ hv hskew hadm ht
+    refine ⟨B', c₄, κ, κ', C₇, rfl, ha₅, h4, hC71, hB'0, ?_, ?_, fun 𝔟 h𝔟 => ?_, D, hXD, hFPD⟩
+    · exact hB'k.trans (mul_le_mul_of_nonneg_right hC19k (Real.exp_pos _).le)
+    · exact hEk.trans (mul_le_mul_of_nonneg_right hC19' (Real.exp_pos _).le)
+    · exact (hsA 𝔟 h𝔟).trans (mul_le_mul_of_nonneg_right hBB (layerNorm_nonneg' Zs 𝔟))
+  · -- (x) the balls of the canonical functions
+    intro 𝔟 h𝔟 hE
+    obtain ⟨-, -, hA, hf, -, -, -, -, -⟩ := PC 𝔟 h𝔟 hE
+    exact ⟨hA.trans (by linarith only [ha₅]), hf.trans (by linarith only [ha₅])⟩
 
 end WalkFamilies
 end CoreLean

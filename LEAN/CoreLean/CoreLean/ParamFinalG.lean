@@ -3,7 +3,8 @@ import CoreLean.ParamFinalF
 /-!
 # `prop:parameter-field`: the statement at a quadruple
 
-`PFConclusions`: the parts (ii)–(viii) of `prop:parameter-field` for given families of walk terms, at the parameter
+`PFConclusions`: the parts (ii)–(viii) of `prop:parameter-field` (with (ix) the conclusions of `prop:triple-set` and (x)
+the balls of the canonical functions at the quadruple) for given families of walk terms, at the parameter
 `κ₁`, with the function `ℋ_n` of `def:parameter-operators`(ii) formed with the radii `a₃`, `a₅` of the canonical
 functions, the constants `c₁₂` and `C₁₉`, and the rate `δ₅ = θ/2` of the decay. The norms are those of the core:
 `‖·‖_{∞,*}` (`landauFieldNorm` with the weight `1`), `‖·‖_{∞,(-1)}` of data (`retainedTripleSetLayerNorm` with the weight
@@ -159,7 +160,19 @@ def PFConclusions {G : GaugeGroup N} (hG : G.LieInput) (m n : ℕ) (Yc : Set Tor
         (x, i) ∈ SFBounds.Bq S c'.scale (BlockFormDirichlet.LayerBump.initialFine S c') c'.1.2.2 →
         c'.ac ^ 3 * ‖ν c'‖ ≤ M) →
       vectorBlockSpacing S x ^ 3 *
-          ‖SequenceAverages.QseqStar S (fun _ => True) (fun W => LogM (W : Mat)) Φ.U ν i x‖ ≤ C₁₉ * M)
+          ‖SequenceAverages.QseqStar S (fun _ => True) (fun W => LogM (W : Mat)) Φ.U ν i x‖ ≤ C₁₉ * M) ∧
+  -- (ix) the conclusions of `prop:triple-set` at the quadruple, with the sizes of the constants
+  (∃ (B' c₄ κ κ' C₇ : ℝ), a₃ = retainedLinearisingRadius S.L c₄ κ κ' B' ∧ 0 < a₅ ∧ 4 * a₅ ≤ a₃ ∧ 1 ≤ C₇ ∧
+    0 < B' ∧ B' ≤ C₁₉ * Real.exp (16 * κp) ∧ C₇ ≤ C₁₉ * E ∧
+    (∀ 𝔟 : retainedTripleSetRows Zs → Mat, (∀ c, 𝔟 c ∈ G.lieC) →
+      landauFieldNorm Φ.U (fun _ => 1) (op.H₀ 𝔟).val ≤ B' * nb 𝔟) ∧
+    RetainedTripleSetFixedPointsAt hG Zs (0 : ℂ) (fun _ => Φ.U) (fun _ => v.2) (fun _ => op) β B' θ
+      (5 * (S.L : ℝ) ^ 4 * (S.L : ℝ) ^ (2 * β) * γ) c₄ κ κ' a₅ C₇) ∧
+  -- (x) the balls of the canonical functions: `‖H₀𝔟‖ ≤ a₅` and `‖G̃(source)‖ ≤ a₅/4`
+  (∀ 𝔟 : retainedTripleSetRows Zs → Mat, (∀ c, 𝔟 c ∈ G.lieC) → E * nb 𝔟 ≤ c₁₂ →
+    landauFieldNorm Φ.U (fun _ => 1) (op.H₀ 𝔟).val ≤ a₅ ∧
+    landauFieldNorm Φ.U (fun _ => 1) (op.green (retainedTripleCompress hG Zs
+      (retainedTripleSource Φ.U (Φ.K, Φ.ψ, Φ.p)))).val ≤ a₅ / 4)
 
 end WalkFamilies
 end CoreLean

@@ -176,12 +176,15 @@ theorem use_ii_iii_target {hM : 12 ≤ (T).L ^ (T).mM} {hR : 12 * (T).L ≤ (T).
     (∃ (I : Type) (ω : I → RWalk hD RW) (b : I → ℝ) (Kf : I → Quad T N → Dat →L[ℂ] Dat),
       IsWalkFamily G (dataKind T) (dataKind T) 𝔔 (CI * γ) 0 δI ω b Kf ∧
       (∀ ι Φ, (restrS S n Sb).comp (Kf ι Φ) = Kf ι Φ ∧ (Kf ι Φ).comp (restrS S n Sb) = Kf ι Φ) ∧
+      (∀ ι Φ, PresLie G (Kf ι Φ)) ∧
       ∀ Φ, P Φ → ∀ σ, goodσ Φ σ →
         IsWalkExpansion Kf Φ (GammaS hG S n Set.univ Φ.U Φ.J σ Sb - GammaS hG S n Set.univ Φ.U 0 σ Sb) ∧
         ‖GammaS hG S n Set.univ Φ.U Φ.J σ Sb - GammaS hG S n Set.univ Φ.U 0 σ Sb‖ ≤ 1 / 2) ∧
     ∃ (J : Type) (ω : J → RWalk hD RW) (b : J → ℝ) (Kf : ℝ → J → Quad T N → Dat →L[ℂ] Dat),
       (∀ x ∈ Set.Icc (0 : ℝ) γr, IsWalkFamily G (dataKind T) (dataKind T) 𝔔 (2 * CinvU) 0 δI ω b (Kf x)) ∧
       (∀ j Φ, ContinuousOn (fun x => Kf x j Φ) (Set.Icc 0 γr)) ∧
+      ((∀ x ∈ Set.Icc (0 : ℝ) γr, ∀ j Φ, PresLie G (K₀ x j Φ)) →
+        ∀ x ∈ Set.Icc (0 : ℝ) γr, ∀ j Φ, PresLie G (Kf x j Φ)) ∧
       ∀ x ∈ Set.Icc (0 : ℝ) γr, ∀ Φ, P Φ → ∀ σ, goodσ Φ σ → ∃ Inv : Dat →L[ℂ] Dat,
         Inv = (restrS S n Sb).comp (Inv.comp (restrS S n Sb)) ∧
         (∀ μ : Dat, (∀ c, μ c ∈ G.lieC) → (∀ c, Inv μ c ∈ G.lieC) ∧
@@ -190,7 +193,7 @@ theorem use_ii_iii_target {hM : 12 ≤ (T).L ^ (T).mM} {hR : 12 * (T).L ≤ (T).
         IsWalkExpansion (Kf x) Φ Inv := by
   intro δD N2 θZ θZY BI CXinv CT' δT E0 Cj C δ3 hCI hhalf hθ3 hsm3 goodσ
   have dk := dataKind_isBlockNorm (N := N) (walkSeq S n mw hmw hC) (L_le_RM hR)
-  obtain ⟨I, ω, b, Kf, hKf, hKR, hKx⟩ := use_ii_T mw hmw hC hD hn hlev hR2 hRM hML hRL hRM1 hM3 hLT hG β hβ0 hβ1 hγ
+  obtain ⟨I, ω, b, Kf, hKf, hKR, hKl, hKx⟩ := use_ii_T mw hmw hC hD hn hlev hR2 hRM hML hRL hRM1 hM3 hLT hG β hβ0 hβ1 hγ
     hFrame h𝔔X h𝔔Y h28 hsep hRMT hP hQlie hd hδ₀ hθΓ hCinv hClf hθF hCπ hLD hL0 hr hpar hsmall hQf hFf hQsf hW hY hYU
     eY hYs hYr hCq hK hUω hδT1 hk hrT hBTc hBUc hTc hUc Sb hSb hr1 hr2 hr3
   have hδT : 0 < δT := by
@@ -198,15 +201,15 @@ theorem use_ii_iii_target {hM : 12 ≤ (T).L ^ (T).mM} {hR : 12 * (T).L ≤ (T).
     positivity
   have hδ3 : 0 < δ3 := lt_min (by positivity) (by positivity)
   have hK₁ := hKf.mono_rate dk.nonneg (min_le_left _ _ : δ3 ≤ δT / 4 / 2 / 2)
-  obtain ⟨J, ω', b', K', hK'f, hK'c, hK'x⟩ := second_iii_perS mw hmw hC hG hD h28 hsep hRM1 hδ3 hCinvU hγr.le hr31
+  obtain ⟨J, ω', b', K', hK'f, hK'c, hK'l, hK'x⟩ := second_iii_perS mw hmw hC hG hD h28 hsep hRM1 hδ3 hCinvU hγr.le hr31
     hr32 hr33 hθ3 hsm3 Sb hK₁ hKR (fun x hx => ((hK₀ x hx).mono_dom h𝔔').mono_rate dk.nonneg (min_le_right _ _))
     hc₀ P goodσ hP (fun Φ hΦ σ hσ => by
       obtain ⟨hV, hcs, hbs⟩ := hσ
       obtain ⟨hc, hb⟩ := setting_hyps hcs hbs
       exact (hKx Φ hΦ σ hV hc hb).1)
     (fun Φ hΦ σ hσ x hx => hI₀ Φ ((hP Φ hΦ).of_sub h𝔔') (hPw Φ hΦ) σ hσ x hx)
-  refine ⟨⟨I, ω, b, Kf, (hKf.mono_rate dk.nonneg hδI2).mono_const hCI, hKR, fun Φ hΦ σ hσ => ?_⟩,
-    J, ω', b', K', fun x hx => (hK'f x hx).mono_rate dk.nonneg hδI3, hK'c, hK'x⟩
+  refine ⟨⟨I, ω, b, Kf, (hKf.mono_rate dk.nonneg hδI2).mono_const hCI, hKR, hKl, fun Φ hΦ σ hσ => ?_⟩,
+    J, ω', b', K', fun x hx => (hK'f x hx).mono_rate dk.nonneg hδI3, hK'c, hK'l hKl, hK'x⟩
   obtain ⟨hV, hcs, hbs⟩ := hσ
   obtain ⟨hc, hb⟩ := setting_hyps hcs hbs
   obtain ⟨hx1, hx2⟩ := hKx Φ hΦ σ hV hc hb

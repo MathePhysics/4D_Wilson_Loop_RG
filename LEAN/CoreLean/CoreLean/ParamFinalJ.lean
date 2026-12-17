@@ -1,5 +1,6 @@
 import CoreLean.ParamFinalI
 import CoreLean.SecondOperatorWalksT
+import CoreLean.ParamMatch
 
 /-!
 # `prop:parameter-field`
@@ -10,7 +11,8 @@ and numbers `c₁₂ > 0`, `C₁₉`, uniform in the sequence and in `γ ≤ γ�
 (i) the families of `lem:minimiser-walks`(i), (ii) (`H`, `H₀`) and of `lem:second-operator-walks`(iv) (`G̃` on sources in
 divergence form, through `f_𝔰`) are families of walk terms on `𝔔_X` with the constants `(B, -1, δ)`, `(B, -1, δ)`,
 `(B, 1, δ)`, the radii and the dependence of `prop:parameter-field`(i), and expansions of `H`, `H₀`, `G̃` at the good
-quadruples; (ii)–(viii) hold for them (`PFConclusions`) at every `κ₁ ≥ 0` with `2^{14}κ₁ ≤ δL^m` and
+quadruples; (ii)–(viii) and the localisation of `eq:parameter-localisation` hold for them (`PFConclusions`,
+`PFLocalisation`) at every `κ₁ ≥ 0` with `2^{14}κ₁ ≤ δL^m` and
 `γ ≤ c₁₂e^{-112κ₁}`.
 
 The families are those of `second_operator_walks_T` at `γ₀`, which are families on `𝔔_X(γ) ⊂ 𝔔_X(γ₀)` for `γ ≤ γ₀`
@@ -114,7 +116,8 @@ theorem parameter_field {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClosed G.m
       (∀ i Φ f μ x, x ∉ enl (ωH i).first.1 0 → KH i Φ f μ x = 0) ∧ (∀ i, (ωH i).first.2 = 0) ∧
       (∀ j Φ (f f' : LBond S → Matrix (Fin N) (Fin N) ℂ), (∀ c : LBond S, cm c ∈ enl (ωH j).last.1 0 → f c = f' c) →
         KH j Φ f = KH j Φ f') ∧
-      ∀ Φ, good Φ → IsWalkExpansion KH Φ (LinearMap.toContinuousLinearMap (hpiD hG D Φ))) ∧
+      (∀ Φ, good Φ → IsWalkExpansion KH Φ (LinearMap.toContinuousLinearMap (hpiD hG D Φ))) ∧
+      ∀ Φ, good Φ → hpiD hG D Φ = dirichletHpi hG Set.univ Φ.U Φ.J) ∧
     -- (i) the family of `H₀`
     (IsWalkFamily G (dataKind S) (fieldKind1 β) 𝔔 B (-1) δ ω0 b0 K0 ∧ LieValued G K0 ∧
       (∀ i Φ f μ x, x ∉ enl (ω0 i).first.1 0 → K0 i Φ f μ x = 0) ∧ (∀ i, (ω0 i).first.2 = 0) ∧
@@ -124,7 +127,8 @@ theorem parameter_field {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClosed G.m
       ∀ Φ, good Φ → ∃ Inv : (LBond S → Matrix (Fin N) (Fin N) ℂ) →L[ℂ] (LBond S → Matrix (Fin N) (Fin N) ℂ),
         (yop S hG D Φ.U + zsum hG γb hD).comp Inv = ContinuousLinearMap.id ℂ _ ∧
         Inv.comp (yop S hG D Φ.U + zsum hG γb hD) = ContinuousLinearMap.id ℂ _ ∧
-        IsWalkExpansion K0 Φ ((LinearMap.toContinuousLinearMap (Gv Φ)).comp ((Qsa Φ).comp Inv))) ∧
+        IsWalkExpansion K0 Φ ((LinearMap.toContinuousLinearMap (Gv Φ)).comp ((Qsa Φ).comp Inv)) ∧
+        ∀ ν, dirichletH0 hG Set.univ Φ.U ν = Gv Φ (QseqStar S (fun _ => True) lg Φ.U (Inv (projD hG S ν)))) ∧
     -- (i) the family of `G̃` on sources in divergence form
     (IsWalkFamily G (divKind β) (fieldKind1 β) 𝔔 B 1 δ ωT bT KT ∧ LieValued G KT ∧
       (∀ i Φ f μ x, x ∉ enl (ωT i).first.1 0 → KT i Φ f μ x = 0) ∧ (∀ i, (ωT i).first.2 = 0 ∧ (ωT i).last.2 = 0) ∧
@@ -132,8 +136,9 @@ theorem parameter_field {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClosed G.m
         (∀ i Φ, KT i Φ = (K' i Φ).comp (LinearMap.toContinuousLinearMap (fSource Φ.U))) ∧
         ∀ i Φ (Ω : Set (Site (SequenceAverages.N0 S))), (∀ μ x, x ∈ enl (ωT i).last.1 0 → x ∈ bondsOf Ω μ) →
           (K' i Φ).comp (LinearMap.toContinuousLinearMap (piF1 hG Ω)) = K' i Φ) ∧
-      ∀ Φ, good Φ → IsWalkExpansion KT Φ ((LinearMap.toContinuousLinearMap (gtD hG D Φ)).comp
+      (∀ Φ, good Φ → IsWalkExpansion KT Φ ((LinearMap.toContinuousLinearMap (gtD hG D Φ)).comp
         (LinearMap.toContinuousLinearMap (fSource Φ.U)))) ∧
+      ∀ Φ, good Φ → gtD hG D Φ = retainedSecondProjectedGreen hG Set.univ Φ.U Φ.J) ∧
     -- (ii)–(viii)
     ∀ (P : RetainedPropagatorCorollaryParameters S.L) {θb ϱ : ℝ},
       RetainedTripleSetGeometry (Set.univ : Set (Tor (ellT S.L S.mT))) P θb ϱ (δ / 4) → P.size.m₁ ≤ S.mM →
@@ -142,7 +147,9 @@ theorem parameter_field {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClosed G.m
       4 * 3 * Real.log S.L ≤ δ / 2 * ((S.R * S.L ^ S.mM : ℕ) : ℝ) →
       (S.toContSeq).r1 (1 / 4) (δ / 2) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) →
       γ * Real.exp (112 * κp) ≤ c₁₂ →
-      PFConclusions hG m n Yc κp β B δ (δ / 4) ccube cE γ RX ωH KH ω0 K0 ωT KT c₁₂ C₁₉ (R3 κp) (R5 κp) := by
+      PFConclusions hG m n Yc κp β B δ (δ / 4) ccube cE γ RX ωH KH ω0 K0 ωT KT c₁₂ C₁₉ (R3 κp) (R5 κp) ∧
+      PFLocalisation hG m n Yc κp β ccube cE γ RX ωH KH ω0 K0 ωT KT c₁₂ (R3 κp) (R5 κp) ∧
+      PFMono hG m n Yc κp β ccube cE γ RX ωH KH ω0 K0 ωT KT c₁₂ (R3 κp) (R5 κp) := by
   obtain ⟨m₀, e₀, mw, aw, ccube, cE, δ₀, θΓ, γb, haw, hcc, hcE, hcEc, hc256, hδ₀, hθΓ, hθδ, hγb, hSOW⟩ :=
     second_operator_walks_T hG hGc hconn R₀ h28 β hβ0 hβ1 RW hRW
   set δD := min (θΓ / 8) (δ₀ / 2 ^ 18 / 4) with hδD
@@ -150,10 +157,11 @@ theorem parameter_field {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClosed G.m
   set δ := δD / 2 ^ 18 with hδdef
   have hδ : 0 < δ := by positivity
   obtain ⟨cstar, hcs, hU⟩ := parameter_field_uniform hG hGc hconn R₀.L h28 β δ hβ0.le hδ
+  obtain ⟨aQ, haQ, hQ5⟩ := hQ_of_walkConfig hG hGc hconn R₀.L (by omega)
   set cc' := min ccube cstar with hcc'
   set cE' := min cE cc' with hcE'
   have hcc'0 : 0 < cc' := lt_min hcc hcs
-  refine ⟨m₀, e₀, max mw 3, aw, cc', cE', γb, δ, haw, hcc'0, lt_min hcE hcc'0, min_le_right _ _, hγb, hδ,
+  refine ⟨m₀, e₀, max mw 3, min aw aQ, cc', cE', γb, δ, lt_min haw haQ, hcc'0, lt_min hcE hcc'0, min_le_right _ _, hγb, hδ,
     fun mM => ?_⟩
   obtain ⟨CQ, Cπ, Kπ, Clf, Cinv, Bw', CG, γ₀, hCQ, hCπ, hKπ, hClf, hCinv, hBw, hCG, hγ₀, hSm⟩ := hSOW mM
   set B := sowB (N := N) R₀ RW γ₀ δ₀ θΓ CQ Cπ Clf Cinv Bw' CG with hBdef
@@ -163,7 +171,8 @@ theorem parameter_field {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClosed G.m
   intro γ hγ hγγ₀ S hSL hmM hM hR e m' hme heM h10 he hm he₀ hmw hRe hnn hRM hsep RX hRX hRXW hD 𝔔 D lg Gv Qsa good
   have hC := hSm γ₀ hγ₀ le_rfl S hSL hmM hM hR hme heM h10 he hm he₀ ((le_max_left _ _).trans hmw) hRe hnn hRM hsep
     RX hRX hRXW hD
-  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, ⟨IT, ωT, bT, KT, hTr, hTfac, hTL, hTV, hTf, hTexp⟩,
+  obtain ⟨-, -, ⟨Iπ, ωπ, bπ, Kπ, -, -, hπinv⟩, -, -, -, -, ⟨Ic, ωc, bc, Kc, -, -, hcinv⟩, -, -, -,
+    ⟨IT, ωT, bT, KT, hTr, hTfac, hTL, hTV, hTf, hTexp⟩,
     ⟨IH, ωH, bH, KH, hHr, hHread, hHL, hHV, hHf, hHexp⟩,
     ⟨I0, ω0, b0, K0, h0r, h0read, h0L, h0V, h0f, h0U, h0exp⟩⟩ := hC
   -- the families on `𝔔_X(c'_cube, c'_E, γ)`, at the rate `δ`, with the constant `B`
@@ -171,7 +180,29 @@ theorem parameter_field {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClosed G.m
     QXT_sub G (min_le_left _ _) (min_le_left _ _) hγγ₀ RX β q r
   have hgood : ∀ Φ, good Φ → Admissible hD RW (QXT (hM := hM) (hR := hR) (N := N) G ccube cE RX γ₀ β) Set.univ Φ ∧
       WalkConfig G S Set.univ aw Φ.U ∧ (∀ μ ν x, Φ.K ν μ x = -Φ.K μ ν x) ∧ ∀ x, Φ.ψ x ∈ G.lieC :=
-    fun Φ hΦ => ⟨fun q r hq hr hY => hsub q r (hΦ.1 q r hq hr hY), hΦ.2⟩
+    fun Φ hΦ => ⟨fun q r hq hr hY => hsub q r (hΦ.1 q r hq hr hY), walkConfig_mono (min_le_left _ _) hΦ.2.1,
+      hΦ.2.2⟩
+  have hR21 : 21 * S.L ≤ S.R := le_trans (by nlinarith only [S.Lpos]) hsep
+  have hQg : ∀ Φ : Quad S N, good Φ → ∀ (x : Form1 N (SequenceAverages.N0 S)) (c : LBond S),
+      Qseq S (fun _ => True) lg Φ.U (piF1 hG D x) c ∈ G.lieC := fun Φ hΦ x c =>
+    hQ5 S hSL hR21 hnn (min aw aQ) (min_le_right _ _) Φ.U hΦ.2.1 x c
+  -- the identifications with the operators of `thm:critical`
+  have hHid : ∀ Φ, good Φ → hpiD hG D Φ = dirichletHpi hG Set.univ Φ.U Φ.J := fun Φ hΦ => by
+    obtain ⟨Inv, h1, h2, -, -⟩ := hπinv Φ (hgood Φ hΦ)
+    have hs := qgq_split_gen hG (fun Φ => SFBounds.DeltaAD S hG (fun _ => True) lg Φ.U 1 D (PairConcrete.aC_ne S) -
+      deltaPiD hG D Φ) γb hD Φ
+    beta_reduce at hs
+    simp only [gpiD, D, lg, Gv] at h1 h2 hs ⊢
+    rw [hs] at h1 h2
+    exact hpiD_eq_dirichletHpi hG γb hD Φ (hQg Φ hΦ) Inv h1 h2
+  have hTid : ∀ Φ, good Φ → gtD hG D Φ = retainedSecondProjectedGreen hG Set.univ Φ.U Φ.J := fun Φ hΦ => by
+    obtain ⟨Inv, h1, h2, -, -⟩ := hcinv Φ (hgood Φ hΦ)
+    have hs := qgq_split_gen hG (fun Φ => SFBounds.DeltaAD S hG (fun _ => True) lg Φ.U 1 D (PairConcrete.aC_ne S) -
+      delta2D hG D Φ) γb hD Φ
+    beta_reduce at hs
+    simp only [gcD, D, lg, Gv] at h1 h2 hs ⊢
+    rw [hs] at h1 h2
+    exact gtD_eq_secondGreen hG γb hD Φ (delta2D_eq_dirichlet hG Φ (hHid Φ hΦ)) (hQg Φ hΦ) Inv h1 h2
   have hBS : sowB (N := N) S RW γ₀ δ₀ θΓ CQ Cπ Clf Cinv Bw' CG = B := sowB_congr hSL _ _ _ _ _ _ _ _ _ _
   have dkn := (dataKind_isBlockNorm (N := N) S (dataKind_hRM hR)).nonneg
   have dvn := (divKind_isBlockNorm (N := N) (S := S) β).nonneg
@@ -193,9 +224,11 @@ theorem parameter_field {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClosed G.m
     ((hTf.mono hsub).mono_rate dvn (le_of_eq (by rw [hδdef]; ring))).mono_B hD (le_trans (by
       simp only [sowB]; exact le_max_of_le_right (le_max_right _ _)) (le_of_eq hBS))
   refine ⟨IH, ωH, bH, KH, I0, ω0, b0, K0, IT, ωT, bT, KT,
-    ⟨hHf', hHL, hHV, hHr, hHread, fun Φ hΦ => hHexp Φ (hgood Φ hΦ)⟩,
-    ⟨h0f', h0L, h0V, h0r, h0read, h0U, fun Φ hΦ => h0exp Φ (hgood Φ hΦ)⟩,
-    ⟨hTf', hTL, hTV, hTr, hTfac, fun Φ hΦ => hTexp Φ (hgood Φ hΦ)⟩, ?_⟩
+    ⟨hHf', hHL, hHV, hHr, hHread, fun Φ hΦ => hHexp Φ (hgood Φ hΦ), hHid⟩,
+    ⟨h0f', h0L, h0V, h0r, h0read, h0U, fun Φ hΦ => ?_⟩,
+    ⟨hTf', hTL, hTV, hTr, hTfac, fun Φ hΦ => hTexp Φ (hgood Φ hΦ), hTid⟩, ?_⟩
+  · obtain ⟨Inv, h1, h2, hexp⟩ := h0exp Φ (hgood Φ hΦ)
+    exact ⟨Inv, h1, h2, hexp, fun ν => dirichletH0_eq_inv hG γb hD Φ.U (hQg Φ hΦ) Inv h2 ν⟩
   intro P θb ϱ hGeo hPm m n Yc κp hMw hn hmn hκp hδM hlog hr hγE
   -- the setting of `parameter_field_uniform`
   have hM3 : 3 ≤ S.mM := (le_max_right _ _).trans hmw
@@ -215,7 +248,7 @@ theorem parameter_field {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClosed G.m
   have h10' : 10 < S.L ^ S.mT := lt_of_le_of_lt (by omega) h10
   exact hUU S hD hSL hM3 hsep hRM4 h12 h10' hnn P hGeo hPm cc' cE' RX γ hcc'0.le (min_le_right _ _)
     (min_le_right _ _) hγ.le hHf' hHL hHV hHr h0f' h0L h0V h0r hTf' hTL hTV (fun i => (hTr i).1)
-    (fun i => (hTr i).2) hTfac m n Yc κp hMw hn hmn hκp hδM hlog hr hγE
+    (fun i => (hTr i).2) hTfac hHread h0read m n Yc κp hMw hn hmn hκp hδM hlog hr hγE
 
 end WalkFamilies
 end CoreLean

@@ -1,4 +1,5 @@
 import CoreLean.US10a
+import CoreLean.PresLieBase
 
 /-! # `lem:unit-second-entry`, US10b: the family of `(x + Γ_S(𝐔, 𝐉))^{-1}`, uniformly in `x`
 
@@ -65,6 +66,8 @@ theorem second_iii_core (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L) �
     ∃ (J : Type) (ω : J → RWalk hD RW) (b : J → ℝ) (K : ℝ → J → Quad S N → E →L[ℂ] E),
       (∀ x ∈ X, IsWalkFamily G (dataKind S) (dataKind S) 𝔔 (2 * C₀) 0 (δ / 2 / 2 / 2) ω b (K x)) ∧
       (∀ j Φ, ContinuousOn (fun x => K x j Φ) X) ∧
+      ((∀ ι Φ, PresLie G (K₁ ι Φ)) → (∀ x ∈ X, ∀ j Φ, PresLie G (K₀ x j Φ)) →
+        ∀ x ∈ X, ∀ j Φ, PresLie G (K x j Φ)) ∧
       ∀ x ∈ X, ∀ Φ, Admissible hD RW 𝔔 Set.univ Φ →
         ∀ (R Dop Γ₀ Inv₀ : E →L[ℂ] E), R.comp R = R → R.comp Dop = Dop → Dop.comp R = Dop →
         (∀ ν c, Dop ν c ∈ G.lieC) → IsWalkExpansion K₁ Φ Dop → Inv₀ = R.comp (Inv₀.comp R) →
@@ -135,13 +138,20 @@ theorem second_iii_core (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L) �
     exact hf'.congr_params rfl (by norm_num) rfl
   -- step 4: the union with the terms of `(x + Γ_S(𝐔, 0))^{-1}`
   refine ⟨J₀ ⊕ {q : J₀ × LS // (ω₀ q.1).Linked (ωS q.2)}, Sum.elim ω₀ ωP, Sum.elim b₀ bP,
-    fun x => Sum.elim (K₀ x) (Px x), fun x hx => ?_, fun j Φ => ?_, ?_⟩
+    fun x => Sum.elim (K₀ x) (Px x), fun x hx => ?_, fun j Φ => ?_, ?_, ?_⟩
   · have h := ((hK₀ x hx).mono_rate dk0 (by linarith : δ / 2 / 2 / 2 ≤ δ)).sumElim (hP x hx)
     exact h.mono_const (by linarith)
   · rcases j with j | q
     · exact hc₀ j Φ
     · exact (hc₀ q.1.1 Φ).clm_comp (continuousOn_foldr (fun q' x => Wx x q' Φ)
         (fun q' => continuousOn_const.clm_comp (hc₀ q'.1.2 Φ)) q.1.2.1)
+  · -- the terms are operators of data
+    intro h₁ h₀ x hx j Φ
+    have hW : ∀ q : {q : I₁ × J₀ // (ω₁ q.1).Linked (ω₀ q.2)}, PresLie G (Wx x q Φ) := fun q =>
+      presLie_comp (presLie_neg hG (h₁ q.1.1 Φ)) (h₀ x hx q.1.2 Φ)
+    rcases j with j | q
+    · exact h₀ x hx j Φ
+    · exact presLie_comp (h₀ x hx q.1.1 Φ) (presLie_foldr (fun q' => Wx x q' Φ) hW q.1.2.1)
   · intro x hx Φ hΦ R Dop Γ₀ Inv₀ hRR hRD hDR hDl hDe hI₀ h₀ hIe
     have hDn : IsWalkExpansion (fun ι Φ => -K₁ ι Φ) Φ (-Dop) := fun f => by
       simpa using (hDe f).neg

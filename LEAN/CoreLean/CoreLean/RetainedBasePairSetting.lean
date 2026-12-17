@@ -524,7 +524,7 @@ private theorem retained_base_cover_differences (b : ℂ)
         coverStencil_zero, coverStencil_unit, coverStencil_minus_unit, coverStencil_minus_add,
         Blocks.DomSeq.DA, coverUnit, Blocks.DomSeq.ez, ← smul_sub, smul_smul, pow_two]
 
-private theorem retained_base_cover_log_bounds (P : Set CoverSite) (j : ℕ) (K : ℝ)
+theorem retained_base_cover_log_bounds (P : Set CoverSite) (j : ℕ) (K : ℝ)
     (A : Fin 4 → CoverSite → Mat)
     (hA : CoverGaugeBounds P (a0 S) (sp S.L S.k j) K A) :
     let B := fun μ x => (a0 S : ℂ) • A μ x
