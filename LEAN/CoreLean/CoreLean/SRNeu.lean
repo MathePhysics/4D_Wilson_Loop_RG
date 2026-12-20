@@ -79,7 +79,9 @@ theorem neumann_family (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L) ≤
     (hK : IsWalkFamily G (dataKind S) (dataKind S) 𝔔 θ 0 δ ω b Γf)
     {I₀ : Type} {ω₀ : I₀ → RWalk hD RW} {b₀ : I₀ → ℝ} {T₀ : I₀ → Quad S N → E →L[ℂ] E}
     (hT₀ : IsWalkFamily G (dataKind S) (dataKind S) 𝔔 1 0 (δ / 2) ω₀ b₀ T₀) :
-    ∃ (J : Type) (ω' : J → RWalk hD RW) (b' : J → ℝ) (F : ℝ → J → Quad S N → E →L[ℂ] E),
+    let ω' := Sum.elim ω₀ (serW ω)
+    let F := fun s : ℝ => Sum.elim T₀ (serK (ω := ω) (fun ι Φ => (-(s : ℂ)) • Γf ι Φ))
+    ∃ b' : I₀ ⊕ SerIdx ω → ℝ,
       (∀ s ∈ Set.Icc (0 : ℝ) (1 / γ),
         IsWalkFamily G (dataKind S) (dataKind S) 𝔔 (1 + 2 * (1 / γ * θ)) 0 (δ / 2) ω' b' (F s)) ∧
       (∀ j Φ, ContinuousOn (fun s => F s j Φ) (Set.Icc 0 (1 / γ))) ∧
@@ -88,6 +90,7 @@ theorem neumann_family (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L) ≤
         IsWalkExpansion T₀ Φ R → IsWalkExpansion Γf Φ Γop →
         ∃ Inv : E →L[ℂ] E, Inv = R.comp (Inv.comp R) ∧ (R + (s : ℂ) • Γop).comp Inv = R ∧
           Inv.comp (R + (s : ℂ) • Γop) = R ∧ IsWalkExpansion (F s) Φ Inv := by
+  intro ω' F
   have dk := dataKind_isBlockNorm (N := N) S hRM
   have dk0 : ∀ U (f : E) y, 0 ≤ (dataKind S).blk U f y := dk.nonneg
   obtain ⟨-, hwii⟩ := walk_expansion_product (hD := hD) (RW := RW) G h28 hsep
@@ -101,6 +104,8 @@ theorem neumann_family (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L) ≤
     hwii (dataKind S) dk 𝔔 (1 / γ * θ) δ ω (fun ι => 1 / γ * b ι) (fun ι Φ => (-(s : ℂ)) • Γf ι Φ) (hRs s hs) hδ hr
       hsmall
   obtain ⟨ωP, hcP, -, -⟩ := step 0 hs0
+  obtain rfl : ωP = serW ω := funext fun l => RWalk.ext_cubes (hcP l)
+  let ωP := serW ω
   let LS := {l : List I // l ≠ [] ∧ l.IsChain fun ι ι' => (ω ι).Linked (ω ι')}
   let bP := fun (l : LS) =>
     (S.toContSeq).c1 (1 / 2) (δ / 2) ^ (l.1.length - 1) * (l.1.map fun ι => 1 / γ * b ι).prod
@@ -113,7 +118,7 @@ theorem neumann_family (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L) ≤
     have e : ω' = ωP := funext fun l => RWalk.ext_cubes ((hc' l).trans (hcP l).symm)
     subst e
     exact hf'
-  refine ⟨I₀ ⊕ LS, Sum.elim ω₀ ωP, Sum.elim b₀ bP, fun s => Sum.elim T₀ (Px s), fun s hs => hT₀.sumElim (hP s hs),
+  refine ⟨Sum.elim b₀ bP, fun s hs => hT₀.sumElim (hP s hs),
     fun j Φ => ?_, ?_⟩
   · rcases j with j | l
     · exact continuousOn_const

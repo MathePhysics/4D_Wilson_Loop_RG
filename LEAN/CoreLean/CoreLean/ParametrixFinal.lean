@@ -42,8 +42,10 @@ theorem parametrix_walks (G : GaugeGroup N) : ParametrixWalksStatement G hD RW :
     norm_num at h
     exact h
   -- (i)
-  obtain ⟨ωΘ, hcubesΘ, bΘ, hΘ⟩ := parametrix_i_core hsep 𝔔 q δ θ A CΓ τ Ch rs hδ hθ hθδ hτ hCh hrs ω b Aι hA
+  obtain ⟨bΘ, hΘ⟩ := parametrix_i_core hsep 𝔔 q δ θ A CΓ τ Ch rs hδ hθ hθδ hτ hCh hrs ω b Aι hA
     hent Ssq Isq hbar (fun sq c => ⟨(hbar01 sq c).1, (hbar01 sq c).2.1⟩) hLip hEent ω₁ hω₁ b₂ hr1 hp
+  set ωΘ := errW ω Isq rs ω₁ hω₁ with hωΘdef
+  have hcubesΘ := errW_cubes ω Isq rs ω₁ hω₁
   replace hΘ := hΘ Γ hF2
   have hΘeq : Θ = fun (k : ErrIdx ω Isq rs) Φ => (errOp (Aι k.1.1 Φ) (hbar k.1.2.1.1) (Ssq k.1.2.1.1)
       k.1.2.2).comp ((Γ k.1.2.1.1 Φ).comp (hMul (hbar k.1.2.1.1))) :=

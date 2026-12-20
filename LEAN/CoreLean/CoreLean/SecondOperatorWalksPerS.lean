@@ -7,7 +7,7 @@ the torus, from the inputs of `mw_perS3` (the families as the earlier lemmata gi
 `lem:divergence-walks`, the invertibility of `Δ_𝖺` at the configurations of `WalkConfig`, and the two smallness
 conditions of `lem:second-operator-walks` (linear in `γ`): the families are moved to `𝔔_X` and to the common rates as in
 `mw_perS3`, the family of `Δ^{(2)}` is that of `lem:minimiser-walks`(iv) (`mw_perS3`), and then
-`landau_block_inverse_perS` and `sow_perS`.
+`block_inverse_general_perS` and `sow_perS`.
 * `sow_lbi_perS3`. -/
 
 open scoped Matrix.Norms.L2Operator
@@ -30,7 +30,7 @@ theorem sow_lbi_perS3 {G : GaugeGroup N} (hG : G.LieInput) {S : SeqDom} {hM : 12
     {hR : 12 * S.L ≤ S.R} {RW : ℕ} (hRW2 : 2 ≤ RW) (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R)
     (hLT : 10 < S.L ^ S.mT) (hM3 : 3 ≤ S.mM) (hRM : 64 * (S.L : ℝ) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ))
     (hn : ∀ l, 4 * SequenceAverages.hS S + 4 ≤ MultiscaleAverages.nn (SequenceAverages.hS S) S.mT S.k l)
-    (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) (RX : ℕ)
+    (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) (RX : ℕ) (hRXW : RX ≤ RW)
     {β ccube cE cEB γ γb δ₀ θΓ aw aw₁ aw₂ Cπ Clf Bw Kπ Cinv CQ KC2 cC2 cq cw₁ cv cL Cent δsf δL δ₁ : ℝ}
     (hβ0 : 0 ≤ β) (hβ1 : β ≤ 1) (hγ : 0 ≤ γ) (hδ₀ : 0 < δ₀) (hδ1 : δ₀ ≤ 1) (hθΓ : 0 < θΓ) (hθδ : θΓ ≤ 2 * δ₀)
     (hCπ : 0 ≤ Cπ) (hClf : 0 ≤ Clf) (hBw : 0 ≤ Bw) (hKπ : 0 ≤ Kπ) (hCent : 0 < Cent)
@@ -127,20 +127,20 @@ theorem sow_lbi_perS3 {G : GaugeGroup N} (hG : G.LieInput) {S : SeqDom} {hM : 12
         (8 * (S.toContSeq).c1 (1 / 4) θΓ * (S.L : ℝ) ^ (2 : ℤ).natAbs * countN2 S.L RW * (8 * Cent) *
           (CY + (1 + Real.sqrt N) * γb * (S.L : ℝ) ^ 2) * (Cpu S.L * (S.L : ℝ) ^ 2) * S.L *
           ((δ₀ / 16 * (S.L : ℝ) ^ S.mM)⁻¹ + Real.exp (-(8 * (δ₀ / 16) * (S.L : ℝ) ^ S.mM)))) ≤ 1 / 2 →
-      ∃ (J : Type) (ω : J → RWalk hD RW) (b : J → ℝ) (K : J → Quad S N → (LBond S → Mat) →L[ℂ] (LBond S → Mat)),
-        (∀ j, ∀ c ∈ (ω j).cubes, c.2 ≤ 2 ∨ c.2 = RX) ∧ (∀ j (Φ Φ' : Quad S N), Φ.U = Φ'.U → K j Φ = K j Φ') ∧
-        (∀ j Φ (f : LBond S → Mat) (c : LBond S), cm c ∉ enl (ω j).first.1 0 → K j Φ f c = 0) ∧
-        (∀ j Φ (f f' : LBond S → Mat), (∀ c : LBond S, cm c ∈ enl (ω j).last.1 0 → f c = f' c) →
-          K j Φ f = K j Φ f') ∧
-        (∀ j, (ω j).first.2 = RX) ∧
+      ∃ b : biIdx hD hRXW ωY → ℝ,
+        (∀ j, ∀ c ∈ ((biPW hD hRXW ωY) j).cubes, c.2 ≤ 2 ∨ c.2 = RX) ∧ (∀ j (Φ Φ' : Quad S N), Φ.U = Φ'.U → (biPK hG hD hRXW γb KY ωY) j Φ = (biPK hG hD hRXW γb KY ωY) j Φ') ∧
+        (∀ j Φ (f : LBond S → Mat) (c : LBond S), cm c ∉ enl ((biPW hD hRXW ωY) j).first.1 0 → (biPK hG hD hRXW γb KY ωY) j Φ f c = 0) ∧
+        (∀ j Φ (f f' : LBond S → Mat), (∀ c : LBond S, cm c ∈ enl ((biPW hD hRXW ωY) j).last.1 0 → f c = f' c) →
+          (biPK hG hD hRXW γb KY ωY) j Φ f = (biPK hG hD hRXW γb KY ωY) j Φ f') ∧
+        (∀ j, ((biPW hD hRXW ωY) j).first.2 = RX) ∧
         IsWalkFamily G (dataKind S) (dataKind S) (QY (hM := hM) (hR := hR) (N := N) G ccube cEB RX)
-          (8 * Cent * (1 + (S.toContSeq).c1 (1 / 4) (θΓ / 4))) (-2) (θΓ / 8) ω b K ∧
+          (8 * Cent * (1 + (S.toContSeq).c1 (1 / 4) (θΓ / 4))) (-2) (θΓ / 8) (biPW hD hRXW ωY) b (biPK hG hD hRXW γb KY ωY) ∧
         ∀ Φ, Admissible hD RW (QY (hM := hM) (hR := hR) (N := N) G ccube cEB RX) Set.univ Φ →
           WalkConfig G S Set.univ aw Φ.U → ∃ Inv : (LBond S → Mat) →L[ℂ] (LBond S → Mat),
             (yop S hG (S.ef ⁻¹' (Set.univ : Set (Tor (ellT S.L S.mT)))) Φ.U + zsum hG γb hD).comp Inv =
               ContinuousLinearMap.id ℂ _ ∧
             Inv.comp (yop S hG (S.ef ⁻¹' (Set.univ : Set (Tor (ellT S.L S.mT)))) Φ.U + zsum hG γb hD) =
-              ContinuousLinearMap.id ℂ _ ∧ IsWalkExpansion K Φ Inv)
+              ContinuousLinearMap.id ℂ _ ∧ IsWalkExpansion (biPK hG hD hRXW γb KY ωY) Φ Inv)
     -- the conditions of BIW4 for the constant of the family of `Y`
     (hBs : 4 * (S.toContSeq).c1 (1 / 2) (δ₀ / 16 / 2) * (Real.sqrt N * ((S.L : ℝ) ^ 7 * (countND RW *
       ((S.toContSeq).c1 (1 / 4) (δ₀ / 8) * (S.toContSeq).c1 (1 / 4) (δ₀ / 4) * S.L * countN2 S.L RW ^ 2 *
@@ -193,7 +193,22 @@ theorem sow_lbi_perS3 {G : GaugeGroup N} (hG : G.LieInput) {S : SeqDom} {hM : 12
     (hGL : LieValued G KG) (hPL : LieValued G KP) (hVL : LieValued G KV)
     (hGV : (∀ ι Φ f μ x, x ∉ enl (ωG ι).first.1 0 → KG ι Φ f μ x = 0)) (hPV : (∀ ι Φ f μ x, x ∉ enl (ωP ι).first.1 0 → KP ι Φ f μ x = 0))
     (hVV : (∀ ι Φ f μ x, x ∉ enl (ωV ι).first.1 0 → KV ι Φ f μ x = 0)) :
-    SOWConclusion G hG hD RW RX β γ ccube cE aw δ₀ θΓ γb CQ Cπ Kπ Clf Cinv (2 * Bw) CG := by
+    -- the families of `G` (radii at most `R_W`, at the reset quadruples), of `Y`, `Y⁻¹`, `(QG_πQ^* + 𝒵)^{-1}`, and of
+    -- `lem:minimiser-walks`(iii)
+    let ωGr := fun ι => (ωG ι).lift hRW2
+    let KGr := fun (ι : IG) (Φ : Quad S N) => KG ι Φ.reset
+    let ωYB := tripleWalk (walkZ hD RW) ωGr (walkZ hD RW)
+    let ωY := biPW hD hRXW ωYB
+    let KY := biPK hG hD hRXW γb (fun (t : TripleIdx (walkZ hD RW) ωGr (walkZ hD RW)) (Φ : Quad S N) =>
+      (KQ t.1.1 Φ).comp ((KGr t.1.2.1 Φ).comp (KQs t.1.2.2 Φ))) ωYB
+    let ωM := Sum.elim ωY (pbJPW ωY (trip3W (walkZ hD RW) ωPd (walkZ hD RW)))
+    let KM := pbK (ωY := ωY) (ωZ := trip3W (walkZ hD RW) ωPd (walkZ hD RW)) KY
+      (lbKZ (ωQ := (walkZ hD RW)) (ωP := ωPd) (ωQs := (walkZ hD RW)) KQ KPd KQs)
+    let ωTm := trip3W ωM (walkZ hD RW) ωW
+    let KTm := fun (t : Trip3 ωM (walkZ hD RW) ωW) (Φ : Quad S N) => (KM t.1.1 Φ).comp ((KQ t.1.2.1 Φ).comp (KW t.1.2.2 Φ))
+    SOWConclusion G hG hD RW RX β γ ccube cE aw δ₀ θΓ γb CQ Cπ Kπ Clf Cinv (2 * Bw) CG ωGr KGr
+      (fun t => (ωTm t).double) (fun t Φ => deltaTerm (ωTm t) (KTm t) Φ) KQ KQs ωY KY ωV KV ωP KP ωPd KPd := by
+  intro ωGr' KGr' ωYB' ωY' KY' ωM' KM' ωTm' KTm'
   -- the local domains: `𝔔_X ⊆ 𝔔_Y ⊆ 𝔔_u(c_cube) ⊆ 𝔔_u(c_L), 𝔔_w(c_w)`, `𝔔_X ⊆ 𝔔^γ_v(c_v)`, `𝔔_Y(c_E) ⊆ 𝔔_Y(c_E^B)`
   have sXY : ∀ q r Φ, Φ ∈ QXT (hM := hM) (hR := hR) (N := N) G ccube cE RX γ β q r →
       Φ ∈ QY (hM := hM) (hR := hR) (N := N) G ccube cE RX q r := fun q r Φ h => qXT_sub_qY q r h
@@ -248,8 +263,8 @@ theorem sow_lbi_perS3 {G : GaugeGroup N} (hG : G.LieInput) {S : SeqDom} {hM : 12
   have hCY0 : 0 ≤ (S.toContSeq).c1 (1 / 4) (δ₀ / 8) * (S.toContSeq).c1 (1 / 4) (δ₀ / 4) * S.L *
       countN2 S.L RW ^ 2 * Clf ^ 2 * (2 * Bw) :=
     mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg hc1a hc1b) (by positivity)) (by positivity))
-      (by positivity)) (by linarith)
-  obtain ⟨J, ωT, bT, KT, -, hindK, hsuppK, hreadK, hfirstK, hKf, hInv⟩ := hB _ _ bY _ hCY0 hYf hradY
+      (by positivity)) (by linarith only [hBw])
+  obtain ⟨bT, -, hindK, hsuppK, hreadK, hfirstK, hKf, hInv⟩ := hB _ _ bY _ hCY0 hYf hradY
     (fun t Φ Φ' h => by
       show (KQ t.1.1 Φ).comp ((KG t.1.2.1 Φ.reset).comp (KQs t.1.2.2 Φ)) =
         (KQ t.1.1 Φ').comp ((KG t.1.2.1 Φ'.reset).comp (KQs t.1.2.2 Φ'))
@@ -258,16 +273,20 @@ theorem sow_lbi_perS3 {G : GaugeGroup N} (hG : G.LieInput) {S : SeqDom} {hM : 12
       Φ _ _ _ hΦ (eQ Φ (hΦ.of_sub suL)) (IsWalkExpansion.reset (eG Φ.reset (hadmG Φ hΦ) (walkConfig_mono ha1 hWC)))
       (eQs Φ (hΦ.of_sub suL))) (ContinuousLinearMap.ext fun _ => rfl))
     hBs hBp
+  let J := biIdx hD hRXW (tripleWalk (walkZ hD RW) (fun ι => (ωG ι).lift hRW2) (walkZ hD RW))
+  let ωT := biPW hD hRXW (tripleWalk (walkZ hD RW) (fun ι => (ωG ι).lift hRW2) (walkZ hD RW))
+  let KT := biPK hG hD hRXW γb (fun t Φ => (KQ t.1.1 Φ).comp ((KG t.1.2.1 Φ.reset).comp (KQs t.1.2.2 Φ)))
+    (tripleWalk (walkZ hD RW) (fun ι => (ωG ι).lift hRW2) (walkZ hD RW))
   have hc1c := c1_nonneg (S := S) (1 / 4) (θΓ / 4)
-  have hCinv0 : 0 ≤ Cinv := le_trans (mul_nonneg (by positivity) (by linarith)) hCinv
+  have hCinv0 : 0 ≤ Cinv := le_trans (mul_nonneg (by positivity) (by linarith only [hc1c])) hCinv
   -- `lem:minimiser-walks`(iv): the family of `Δ^{(2)}`
-  have hMW := mw_perS3 hG hRW2 h28 hsep hLT hM3 hRM hn hD RX hβ0 hβ1 hγ hδ₀ hδ1 hθΓ hθδ hCπ hClf hBw hKπ hCent
+  have hMW := mw_perS3 hG hRW2 h28 hsep hLT hM3 hRM hn hD RX hRXW hβ0 hβ1 hγ hδ₀ hδ1 hθΓ hθδ hCπ hClf hBw hKπ hCent
     hCinv hKC2 hCQ hC2 hQG hFr hcEB hcE2 hcEq hc1 hc2 hc3 ha1 ha2 hδL hδQ hδG hr1 hr2 hlog hLD hLΓ hL0 hBr4 hBr8
     hBlog hpar hsmall hQlie hQf hQU eQ hQsf hQsU eQs hGf eG hPf hPdf hWl hWf eP ePd eW
     (fun CY {I} ωY bY KY h1 h2 h3 h4 h5 h6 h7 => by
-      obtain ⟨J, ω, b, K, r1, r2, r3, -, r5, r6, r7⟩ := hB CY ωY bY KY h1 h2 h3 h4 h5 h6 h7
-      exact ⟨J, ω, b, K, r1, r2, r3, r5, r6, r7⟩) hBs hBp
-  obtain ⟨-, -, ⟨JT, ωT', bT', KT', -, -, -, -, ⟨bΔ, hΔf⟩, -, eΔ⟩, -⟩ := hMW
+      obtain ⟨b, r1, r2, r3, -, r5, r6, r7⟩ := hB CY ωY bY KY h1 h2 h3 h4 h5 h6 h7
+      exact ⟨b, r1, r2, r3, r5, r6, r7⟩) hBs hBp
+  obtain ⟨-, -, ⟨bT', -, -, -, -, ⟨bΔ, hΔf⟩, -, eΔ⟩, -⟩ := hMW
   -- the inclusions of the local domains
   have sXu : ∀ q r Φ, Φ ∈ QXT (hM := hM) (hR := hR) (N := N) G ccube cE RX γ β q r →
       Φ ∈ Qu (hM := hM) (hR := hR) (N := N) G ccube q r := fun q r Φ h => sYu q r Φ (sXY q r Φ h)
@@ -283,15 +302,15 @@ theorem sow_lbi_perS3 {G : GaugeGroup N} (hG : G.LieInput) {S : SeqDom} {hM : 12
   have hδ6 : min (θΓ / 8) (δ₀ / 2 ^ 18 / 4) / 2 ^ 6 ≤ δ₀ / 4 := by
     have h1 : δ₀ / 2 ^ 20 / 2 ^ 6 ≤ δ₀ / 4 := by
       rw [div_div]; exact div_le_div_of_nonneg_left hδ₀.le (by norm_num) (by norm_num)
-    linarith [div_le_div_of_nonneg_right hδD20 (show (0 : ℝ) ≤ 2 ^ 6 by norm_num)]
+    linarith only [h1, div_le_div_of_nonneg_right hδD20 (show (0 : ℝ) ≤ 2 ^ 6 by norm_num)]
   have hδQ' : min (θΓ / 8) (δ₀ / 2 ^ 18 / 4) / 2 ^ 9 * 2 ^ 18 / 4 ≤ δ₀ / 4 := by
     rw [show min (θΓ / 8) (δ₀ / 2 ^ 18 / 4) / 2 ^ 9 * 2 ^ 18 / 4 = min (θΓ / 8) (δ₀ / 2 ^ 18 / 4) * 2 ^ 7 by ring]
     have h1 : δ₀ / 2 ^ 20 * 2 ^ 7 ≤ δ₀ / 4 := by
       rw [show δ₀ / 2 ^ 20 * 2 ^ 7 = δ₀ / 2 ^ 13 by ring]
       exact div_le_div_of_nonneg_left hδ₀.le (by norm_num) (by norm_num)
-    linarith [mul_le_mul_of_nonneg_right hδD20 (show (0 : ℝ) ≤ 2 ^ 7 by norm_num)]
+    linarith only [h1, mul_le_mul_of_nonneg_right hδD20 (show (0 : ℝ) ≤ 2 ^ 7 by norm_num)]
   -- `cor:landau-block-inverse` on the sequence: `block_inverse_general_perS` with `X = Δ_𝖺 - Δ_π` (`F = G_π`)
-  obtain ⟨⟨IZ, ωZ, bZ, KZ, hZf, hZx⟩, ⟨II, ωI, bI, KI, hIf, hIr, hIx⟩⟩ := block_inverse_general_perS hG
+  obtain ⟨⟨bZ, hZf, hZx⟩, ⟨bI, hIf, hIr, hIx⟩⟩ := block_inverse_general_perS hG
     (fun Φ => SFBounds.DeltaAD S hG (fun _ => True) (fun W => LogM (W : Mat)) Φ.U 1
       (S.ef ⁻¹' (Set.univ : Set (Tor (ellT S.L S.mT)))) (PairConcrete.aC_ne S) -
       deltaPiD hG (S.ef ⁻¹' (Set.univ : Set (Tor (ellT S.L S.mT)))) Φ) h28 hsep hD β hδ₀ hr1 hr2 hlog
@@ -305,6 +324,9 @@ theorem sow_lbi_perS3 {G : GaugeGroup N} (hG : G.LieInput) {S : SeqDom} {hM : 12
     (fun Φ hg => ePd Φ (hg.1.of_sub sXv) (walkConfig_mono ha2 hg.2.1) hg.2.2.1 hg.2.2.2)
     (fun Φ hg => eQs Φ (hg.1.of_sub sXL))
     ((hKf.mono_dom sYB).mono_const hCinv) hindK hreadK (fun Φ hg => hInv Φ (hg.1.of_sub sXB) hg.2.1) hpar hsmall
+  let ωI := Sum.elim ωT (pbJPW ωT (trip3W (walkZ hD RW) ωPd (walkZ hD RW)))
+  let KI := pbK (ωY := ωT) (ωZ := trip3W (walkZ hD RW) ωPd (walkZ hD RW)) KT
+    (lbKZ (ωQ := (walkZ hD RW)) (ωP := ωPd) (ωQs := (walkZ hD RW)) KQ KPd KQs)
   -- `lem:second-operator-walks` on the sequence
   have hSOW := sow_perS hG h28 hsep hD β
     (𝔔 := QXT (hM := hM) (hR := hR) (N := N) G ccube cE RX γ β) (𝔔Y := QY (hM := hM) (hR := hR) (N := N) G ccube cE RX)
@@ -327,8 +349,11 @@ theorem sow_lbi_perS3 {G : GaugeGroup N} (hG : G.LieInput) {S : SeqDom} {hM : 12
   obtain ⟨hunit, hA, hB', hZc, hIc, hF, hDv, hEv, hHv⟩ := hSOW
   -- `lem:minimiser-walks`(i): `H = G_πQ^*h̄²·(QG_πQ^*)^{-1}`; the first cubes are those of `G_π`, the last ones those
   -- of the inverse
-  obtain ⟨ωH, hcH, ⟨bH, hHf⟩, hxH⟩ := minimiser_walks_i h28 hsep β hδ₀ hθΓ hLD
+  obtain ⟨⟨bH, hHf⟩, hxH⟩ := minimiser_walks_i h28 hsep β hδ₀ hθΓ hLD
     ((hPf.mono_dom sXv).mono_rate sk1.nonneg hδ18) (hQsu.mono_dom sXu) hIf
+  let ωH := trip3W ωP (walkZ hD RW) ωI
+  have hcH : ∀ t, (ωH t).cubes = (ωP t.1.1).cubes ++ ((walkZ hD RW) t.1.2.1).cubes ++ (ωI t.1.2.2).cubes :=
+    fun t => (List.append_assoc _ _ _).symm
   have hHr : ∀ t, (ωH t).first.2 = 0 := fun t => by
     have e : (ωH t).first = (ωP t.1.1).first := by
       unfold RWalk.first
@@ -341,9 +366,12 @@ theorem sow_lbi_perS3 {G : GaugeGroup N} (hG : G.LieInput) {S : SeqDom} {hM : 12
     simp only [hcH t, List.append_assoc]
     exact List.head_append_of_ne_nil (ωP _).ne
   -- `lem:minimiser-walks`(ii): `H₀ = GQ^*h̄²·Y⁻¹`, on `𝔔_Y`, the terms depending on `𝐔` only
-  obtain ⟨ωH0, hcH0, ⟨bH0, hH0f⟩, hU0, hxH0⟩ := minimiser_walks_ii h28 hsep β hθΓ hθδ hLΓ (hGu.mono_dom sYu)
+  obtain ⟨⟨bH0, hH0f⟩, hU0, hxH0⟩ := minimiser_walks_ii h28 hsep β hθΓ hθδ hLΓ (hGu.mono_dom sYu)
     (hQsu.mono_dom sYu) ((hKf.mono_dom sYB).mono_const hCinv) (fun ι Φ Φ' h => reset_U KG ι Φ Φ' h)
     (fun ι Φ Φ' h => hQsU ι Φ Φ' h) hindK
+  let ωH0 := trip3W (fun ι => (ωG ι).lift hRW2) (walkZ hD RW) ωT
+  have hcH0 : ∀ t, (ωH0 t).cubes = ((fun ι => (ωG ι).lift hRW2) t.1.1).cubes ++ ((walkZ hD RW) t.1.2.1).cubes ++ (ωT t.1.2.2).cubes :=
+    fun t => (List.append_assoc _ _ _).symm
   have hH0r : ∀ t, (ωH0 t).first.2 = 0 := fun t => by
     have e : (ωH0 t).first = ((ωG t.1.1).lift hRW2).first := by
       unfold RWalk.first
@@ -356,9 +384,9 @@ theorem sow_lbi_perS3 {G : GaugeGroup N} (hG : G.LieInput) {S : SeqDom} {hM : 12
     simp only [hcH0 t, List.append_assoc]
     exact List.head_append_of_ne_nil ((ωG _).lift hRW2).ne
   unfold SOWConclusion
-  exact ⟨qXT_localDomains hG (hcEc.trans hc256) hcEc hc256 RX γ β, ⟨IZ, ωZ, bZ, KZ, hZf, hZx⟩,
-    ⟨II, ωI, bI, KI, hIf, hIr, hIx⟩, hunit, hA, hB', hZc, hIc, hF, hDv, hEv, hHv,
-    ⟨_, ωH, bH, _, hHr, fun j Φ f f' hff => by
+  refine ⟨qXT_localDomains hG (hcEc.trans hc256) hcEc hc256 RX γ β, ⟨bZ, hZf, hZx⟩,
+    ⟨bI, hIf, hIr, hIx⟩, hunit, hA, hB', hZc, hIc, hF, hDv, hEv, hHv, ?_, ?_⟩
+  · exact ⟨bH, hHr, fun j Φ f f' hff => by
         rw [rw_last_app (hcH j)] at hff
         change (KP _ Φ) ((KQs _ Φ) ((KI _ Φ) f)) = (KP _ Φ) ((KQs _ Φ) ((KI _ Φ) f'))
         rw [hIr _ Φ f f' hff],
@@ -372,8 +400,8 @@ theorem sow_lbi_perS3 {G : GaugeGroup N} (hG : G.LieInput) {S : SeqDom} {hM : 12
         have e2 := hpiD_eq_inv hG γb hD (S.ef ⁻¹' (Set.univ : Set (Tor (ellT S.L S.mT)))) Φ (hQlie Φ hg.2.1) Inv h1 h2
         exact IsWalkExpansion.of_eq (hxH Φ _ _ _ hg.1
           (eP Φ (hg.1.of_sub sXv) (walkConfig_mono ha2 hg.2.1) hg.2.2.1 hg.2.2.2) (eQs Φ (hg.1.of_sub sXL)) hInvx)
-          e2.symm⟩,
-    ⟨_, ωH0, bH0, _, hH0r, fun j Φ f f' hff => by
+          e2.symm⟩
+  · exact ⟨bH0, hH0r, fun j Φ f f' hff => by
         rw [rw_last_app (hcH0 j)] at hff
         change (KG _ Φ.reset) ((KQs _ Φ) ((KT _ Φ) f)) = (KG _ Φ.reset) ((KQs _ Φ) ((KT _ Φ) f'))
         rw [hreadK _ Φ f f' hff],
@@ -382,7 +410,7 @@ theorem sow_lbi_perS3 {G : GaugeGroup N} (hG : G.LieInput) {S : SeqDom} {hM : 12
         obtain ⟨YI, h1, h2, hYIx⟩ := hInv Φ (hg.1.of_sub sXB) hg.2.1
         exact ⟨YI, h1, h2, hxH0 Φ _ _ _ (hg.1.of_sub sXY)
           (IsWalkExpansion.reset (eG Φ.reset (hadmG Φ (hg.1.of_sub sXu)) (walkConfig_mono ha1 hg.2.1)))
-          (eQs Φ (hg.1.of_sub sXL)) hYIx⟩⟩⟩
+          (eQs Φ (hg.1.of_sub sXL)) hYIx⟩⟩
 
 end WalkFamilies
 end CoreLean

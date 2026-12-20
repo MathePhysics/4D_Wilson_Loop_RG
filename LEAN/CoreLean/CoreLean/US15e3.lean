@@ -76,7 +76,8 @@ theorem use_i_X {G : GaugeGroup N} (hG : G.LieInput) {hM : 12 ≤ (T).L ^ (T).mM
       (∀ y ∈ detB (T).toDomSeq, ∀ x ∈ Blk (T).toDomSeq (((T).toDomSeq).sc y) y, Wf T Φ.U y x ∈ G.complexified) ∧
       IsUnit (DeltaC T Φ.U))
     {θR BD2 BD BL Bt BPP BC BG BF : ℝ}
-    (hD2 : FamX hD RW G (QXT (hM := hM) (hR := hR) (N := N) G ccube cE RX γ β) sourceKind1 sourceKind1 BD2 (-2) δu (fun Φ : Quad T N => Admissible hD RW (QXT (hM := hM) (hR := hR) (N := N) G ccube cE RX γ β) Set.univ Φ ∧ WalkConfig G T Set.univ aw Φ.U ∧ (∀ μ ν x, Φ.K ν μ x = -Φ.K μ ν x) ∧ ∀ x, Φ.ψ x ∈ G.lieC)
+    {ID2 : Type} {ωD2 : ID2 → RWalk hD RW} {KD2 : ID2 → Quad T N → _}
+    (hD2 : FamE hD RW G (QXT (hM := hM) (hR := hR) (N := N) G ccube cE RX γ β) sourceKind1 sourceKind1 BD2 (-2) δu (fun Φ : Quad T N => Admissible hD RW (QXT (hM := hM) (hR := hR) (N := N) G ccube cE RX γ β) Set.univ Φ ∧ WalkConfig G T Set.univ aw Φ.U ∧ (∀ μ ν x, Φ.K ν μ x = -Φ.K μ ν x) ∧ ∀ x, Φ.ψ x ∈ G.lieC) ωD2 KD2
       (fun Φ => LinearMap.toContinuousLinearMap (delta2D hG (SeqDom.ef (walkSeq S n mw hmw hC) ⁻¹' (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT)))) Φ)))
     {IR : Type} {ωR : IR → RWalk hD RW} {bR : IR → ℝ} {KR : IR → Quad T N → Form1 N (SequenceAverages.N0 T) →L[ℂ] Form1 N (SequenceAverages.N0 T)}
     (hRfam : IsWalkFamily G (fieldKind1 β) (fieldKind1 β) (QXT (hM := hM) (hR := hR) (N := N) G ccube cE RX γ β) θR 0 δu ωR bR KR)
@@ -119,30 +120,41 @@ theorem use_i_X {G : GaugeGroup N} (hG : G.LieInput) {hM : 12 ≤ (T).L ^ (T).mM
     let BO' := ((T).toContSeq).c1 (1 / 4) (δu / 2 ^ 3) * (T).L * N2 * (2 * θ₁) * BF
     let good := fun Φ : Quad T N => Admissible hD RW (QGamXT (hM := hM) (hR := hR) (N := N) G ccube cE RX cGam RW n cGam' γ β) Set.univ Φ ∧ WalkConfig G T Set.univ aw Φ.U ∧
       (∀ μ ν x, Φ.K ν μ x = -Φ.K μ ν x) ∧ ∀ x, Φ.ψ x ∈ G.lieC
+    -- the families: `G𝒫^T`, `𝒫`, `ℛ^{(1)}`, its chains, their products with `G` and `𝔰 ↦ Gf_𝔰`
+    let ωGP := gptW hD ωT3 ωPP ωG ωGW
+    let KGP := gptK hG hD (ωT := ωT3) (ωP := ωPP) (ωF := ωGW) W3 KPP KG KGW
+    let ωPc := Sum.elim (walkZ hD RW) (prodW ωDf ωL)
+    let KPc := Sum.elim (fun (q : DCube hD) (_ : Quad T N) => hmul1L (h2D hD q.1))
+      (fun (x : ProdIdx ωDf ωL) (Φ : Quad T N) => -((KDf x.1.1 Φ).comp (KL x.1.2 Φ)))
+    let ωR1 := Sum.elim ωR (prodW (prodW ωGP ωD2) ωPc)
+    let KR1 := Sum.elim KR (prodK (ω := prodW ωGP ωD2) (ω' := ωPc) (prodK (ω := ωGP) (ω' := ωD2) KGP KD2) KPc)
+    let ωO := prodW (serW ωR1) ωG
+    let KO := prodK (ω := serW ωR1) (ω' := ωG) (serK (ω := ωR1) KR1) KG
+    let ωO' := prodW (serW ωR1) ωGW
+    let KO' := prodK (ω := serW ωR1) (ω' := ωGW) (serK (ω := ωR1) KR1) KGW
     ((T).toContSeq).c1 (1 / 2) (δu / 2 ^ 3) * N2 * θ₁ ≤ 1 / 2 →
     BO ≤ CI * γ → BO' ≤ CI * γ → BG + BO ≤ CI → BF + BO' ≤ CI →
-    (∃ (IW IW' IO IO' : Type) (ωW : IW → RWalk hD RW) (ωW' : IW' → RWalk hD RW) (ωO : IO → RWalk hD RW)
-        (ωO' : IO' → RWalk hD RW) (bO : IO → ℝ) (bO' : IO' → ℝ)
-        (KW : IW → Quad T N → Form1 N (SequenceAverages.N0 T) →L[ℂ] Form1 N (SequenceAverages.N0 T)) (KW' : IW' → Quad T N → E3 →L[ℂ] Form1 N (SequenceAverages.N0 T))
-        (KO : IO → Quad T N → Form1 N (SequenceAverages.N0 T) →L[ℂ] Form1 N (SequenceAverages.N0 T)) (KO' : IO' → Quad T N → E3 →L[ℂ] Form1 N (SequenceAverages.N0 T)),
+    (∃ (bO : ProdIdx (serW ωR1) ωG → ℝ) (bO' : ProdIdx (serW ωR1) ωGW → ℝ),
       IsWalkFamily G sourceKind1 (fieldKind1 β) (QGamXT (hM := hM) (hR := hR) (N := N) G ccube cE RX cGam RW n cGam' γ β) (CI * γ) 1 δI ωO bO KO ∧
       IsWalkFamily G (divKind β) (fieldKind1 β) (QGamXT (hM := hM) (hR := hR) (N := N) G ccube cE RX cGam RW n cGam' γ β) (CI * γ) 1 δI ωO' bO' KO' ∧
-      (∃ b : IW ⊕ IO → ℝ, IsWalkFamily G sourceKind1 (fieldKind1 β) (QGamXT (hM := hM) (hR := hR) (N := N) G ccube cE RX cGam RW n cGam' γ β) CI 1 δI (Sum.elim ωW ωO) b
-        (Sum.elim KW KO)) ∧
-      (∃ b : IW' ⊕ IO' → ℝ, IsWalkFamily G (divKind β) (fieldKind1 β) (QGamXT (hM := hM) (hR := hR) (N := N) G ccube cE RX cGam RW n cGam' γ β) CI 1 δI (Sum.elim ωW' ωO') b
-        (Sum.elim KW' KO')) ∧
+      (∃ b : IG ⊕ ProdIdx (serW ωR1) ωG → ℝ, IsWalkFamily G sourceKind1 (fieldKind1 β) (QGamXT (hM := hM) (hR := hR) (N := N) G ccube cE RX cGam RW n cGam' γ β) CI 1 δI (Sum.elim ωG ωO) b
+        (Sum.elim KG KO)) ∧
+      (∃ b : IGW ⊕ ProdIdx (serW ωR1) ωGW → ℝ, IsWalkFamily G (divKind β) (fieldKind1 β) (QGamXT (hM := hM) (hR := hR) (N := N) G ccube cE RX cGam RW n cGam' γ β) CI 1 δI (Sum.elim ωGW ωO') b
+        (Sum.elim KGW KO')) ∧
       ∀ Φ, good Φ →
         IsUnit (ckern (piF1 hG (SeqDom.ef (walkSeq S n mw hmw hC) ⁻¹' (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))))) (DeltaAD T hG (fun _ => True) (fun W => LogM (W : Mat)) Φ.U 1 (SeqDom.ef (walkSeq S n mw hmw hC) ⁻¹' (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT)))) (aC_ne T) -
           deltaPiD hG (SeqDom.ef (walkSeq S n mw hmw hC) ⁻¹' (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT)))) Φ - pcalTD hG (SeqDom.ef (walkSeq S n mw hmw hC) ⁻¹' (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT)))) Φ ∘ₗ delta2D hG (SeqDom.ef (walkSeq S n mw hmw hC) ⁻¹' (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT)))) Φ ∘ₗ pcalD hG (SeqDom.ef (walkSeq S n mw hmw hC) ⁻¹' (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT)))) Φ)) ∧
-        IsWalkExpansion KW Φ (LinearMap.toContinuousLinearMap (gvD hG Φ)) ∧
-        IsWalkExpansion KW' Φ (LinearMap.toContinuousLinearMap (gvD hG Φ ∘ₗ fSource Φ.U)) ∧
+        IsWalkExpansion KG Φ (LinearMap.toContinuousLinearMap (gvD hG Φ)) ∧
+        IsWalkExpansion KGW Φ (LinearMap.toContinuousLinearMap (gvD hG Φ ∘ₗ fSource Φ.U)) ∧
         IsWalkExpansion KO Φ (LinearMap.toContinuousLinearMap (g1D hG (SeqDom.ef (walkSeq S n mw hmw hC) ⁻¹' (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT)))) Φ - gvD hG Φ)) ∧
         IsWalkExpansion KO' Φ (LinearMap.toContinuousLinearMap ((g1D hG (SeqDom.ef (walkSeq S n mw hmw hC) ⁻¹' (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT)))) Φ - gvD hG Φ) ∘ₗ fSource Φ.U))) ∧
-    FamX hD RW G (QGamXT (hM := hM) (hR := hR) (N := N) G ccube cE RX cGam RW n cGam' γ β) sourceKind1 (fieldKind1 β) BO 1 (δu / 16) good
+    FamE hD RW G (QGamXT (hM := hM) (hR := hR) (N := N) G ccube cE RX cGam RW n cGam' γ β) sourceKind1 (fieldKind1 β) BO 1 (δu / 16) good ωO KO
       (fun Φ => LinearMap.toContinuousLinearMap (g1D hG (SeqDom.ef (walkSeq S n mw hmw hC) ⁻¹' (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT)))) Φ - gvD hG Φ)) ∧
-    FamXL hD RW G (QGamXT (hM := hM) (hR := hR) (N := N) G ccube cE RX cGam RW n cGam' γ β) (divKind β) (fieldKind1 β) (BF + BO') 1 (δu / 16) good
-      (fun Φ => LinearMap.toContinuousLinearMap (g1D hG (SeqDom.ef (walkSeq S n mw hmw hC) ⁻¹' (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT)))) Φ ∘ₗ fSource Φ.U)) := by
-  intro N2 BGP BPc θ₁ BO BO' good hθu h1 h2 h3 h4
+    FamE hD RW G (QGamXT (hM := hM) (hR := hR) (N := N) G ccube cE RX cGam RW n cGam' γ β) (divKind β) (fieldKind1 β) (BF + BO') 1 (δu / 16) good
+      (Sum.elim ωGW ωO') (Sum.elim KGW KO')
+      (fun Φ => LinearMap.toContinuousLinearMap (g1D hG (SeqDom.ef (walkSeq S n mw hmw hC) ⁻¹' (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT)))) Φ ∘ₗ fSource Φ.U)) ∧
+    ∀ i, (Sum.elim ωGW ωO' i).last.2 = 0 := by
+  intro N2 BGP BPc θ₁ BO BO' good ωGP KGP ωPc KPc ωR1 KR1 ωO KO ωO' KO' hθu h1 h2 h3 h4
   have hLog : 0 ≤ Real.log ((T).L : ℝ) := Real.log_nonneg (by exact_mod_cast (T).Lpos)
   have hru : ∀ k : ℕ, k ≤ 3 → ((T).toContSeq).r1 (1 / 4) (δu / 2 ^ k) ≤ (((T).R * (T).L ^ (T).mM : ℕ) : ℝ) ∧
       ((T).toContSeq).r1 (1 / 2) (δu / 2 ^ k) ≤ (((T).R * (T).L ^ (T).mM : ℕ) : ℝ) ∧ 8 * Real.log (T).L ≤ δu / 2 ^ k * (((T).R * (T).L ^ (T).mM : ℕ) : ℝ) := fun k hk => by
@@ -156,7 +168,7 @@ theorem use_i_X {G : GaugeGroup N} (hG : G.LieInput) {hM : 12 ≤ (T).L ^ (T).mM
   have sXG : ∀ q r Φ, Φ ∈ (QGamXT (hM := hM) (hR := hR) (N := N) G ccube cE RX cGam RW n cGam' γ β) q r → Φ ∈ (QXT (hM := hM) (hR := hR) (N := N) G ccube cE RX γ β) q r := fun q r Φ h => qGamXT_sub_qXT hRW0 hRWX q r h
   exact use_i_target hG h28 hsep β hδu hru hr2u.1 (by linarith [hr2u.2.2]) hr32
     (PX := (fun Φ : Quad T N => Admissible hD RW (QXT (hM := hM) (hR := hR) (N := N) G ccube cE RX γ β) Set.univ Φ ∧ WalkConfig G T Set.univ aw Φ.U ∧ (∀ μ ν x, Φ.K ν μ x = -Φ.K μ ν x) ∧ ∀ x, Φ.ψ x ∈ G.lieC)) (fun Φ h => h.1) (fun Φ h => hKu Φ h.2.1) (fun Φ h => hcfg Φ h.2.1)
-    ⟨_, _, _, _, hRfam, fun Φ h => eRfam Φ h.1 h.2.1 h.2.2.1 h.2.2.2⟩ hD2
+    ⟨_, hRfam, fun Φ h => eRfam Φ h.1 h.2.1 h.2.2.1 h.2.2.2⟩ hD2
     hDfam (fun Φ h => eDfam Φ h.1 h.2.1 h.2.2.1 h.2.2.2) hLfam (fun Φ h => eLfam Φ h.1 h.2.1 h.2.2.1 h.2.2.2)
     W3 hT3 (fun μ Φ h => eT3 μ Φ h.1 h.2.1 h.2.2.1 h.2.2.2) hPPf (fun Φ h => ePP Φ h.1 h.2.1 h.2.2.1 h.2.2.2) hCfam
     hGX eGX hGWf hGWl (fun Φ h => eGW Φ h.1 h.2.1 h.2.2.1 h.2.2.2) sXG (P := good)

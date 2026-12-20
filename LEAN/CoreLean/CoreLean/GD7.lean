@@ -66,6 +66,27 @@ lemma chainComp_four_const (K : Fin 4 → (Fine → Mat) →L[ℂ] (Fine → Mat
 
 variable {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R} {ΩD : Set (Tor (ellT S.L S.mT))}
 
+/-- The indices of `s1_family`: the diagonal tuples of the factors with `𝒢_□` attached. -/
+abbrev s1Idx {hD : GridDirichlet S hM hR ΩD} {RW : ℕ} {I0 Q I2 I3 : Type} (ω0 : I0 → RWalk hD RW) (ω1 : Q → RWalk hD RW) (ω2 : I2 → RWalk hD RW) (ω3 : I3 → RWalk hD RW) (ωZ : Q → RWalk hD RW) : Type :=
+  PdgIdx (by norm_num) (tup4 ω0 ω1 ω2 ω3) (tup4 (fun _ : I0 => (none : Option Q)) (fun x : Q => some x) (fun _ : I2 => (none : Option Q)) (fun _ : I3 => (none : Option Q))) 1 (fun x : Q => x) ωZ
+
+/-- **The walks of `s1_family`.** -/
+abbrev s1W {hD : GridDirichlet S hM hR ΩD} {RW : ℕ} {I0 Q I2 I3 : Type} (ω0 : I0 → RWalk hD RW) (ω1 : Q → RWalk hD RW) (ω2 : I2 → RWalk hD RW) (ω3 : I3 → RWalk hD RW) (ωZ : Q → RWalk hD RW) :
+    s1Idx ω0 ω1 ω2 ω3 ωZ → RWalk hD RW :=
+  pdgW (by norm_num) (tup4 ω0 ω1 ω2 ω3) (tup4 (fun _ : I0 => (none : Option Q)) (fun x : Q => some x) (fun _ : I2 => (none : Option Q)) (fun _ : I3 => (none : Option Q))) 1 (fun x : Q => x) ωZ
+
+/-- **The terms of `s1_family`.** -/
+abbrev s1K {hD : GridDirichlet S hM hR ΩD} {RW : ℕ} {I0 Q I2 I3 : Type} {ω0 : I0 → RWalk hD RW} {ω1 : Q → RWalk hD RW} {ω2 : I2 → RWalk hD RW} {ω3 : I3 → RWalk hD RW} {ωZ : Q → RWalk hD RW} (Y : Q → Set (Bp S))
+    (K0 : I0 → Quad S N → (Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin N) ℂ) →L[ℂ]
+      (Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin N) ℂ)) (K1 : Q → Quad S N → (Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin N) ℂ) →L[ℂ]
+      (Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin N) ℂ)) (K2 : I2 → Quad S N → (Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin N) ℂ) →L[ℂ]
+      (Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin N) ℂ)) (K3 : I3 → Quad S N → (Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin N) ℂ) →L[ℂ]
+      (Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin N) ℂ))
+    (KZ : Q → Quad S N → Form1 N (SequenceAverages.N0 S) →L[ℂ] (Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin N) ℂ)) :
+    s1Idx ω0 ω1 ω2 ω3 ωZ → Quad S N → Form1 N (SequenceAverages.N0 S) →L[ℂ]
+      (Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin N) ℂ) :=
+  pdgK (fun q => ![none, none, none, some (Y q), none]) (tup4 K0 K1 K2 K3) KZ
+
 /-- **(G4)**: the diagonal products `A₀ · 𝒵^P_□ · C · 1_{Y(□)} · A₃ · 𝒢_□`. -/
 theorem s1_family (G : GaugeGroup N) (hD : GridDirichlet S hM hR ΩD) (RW : ℕ) (h28 : 28 ≤ S.L)
     (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R) {δ Sc : ℝ} (hδ : 0 < δ) (hSc : 0 ≤ Sc)
@@ -86,37 +107,25 @@ theorem s1_family (G : GaugeGroup N) (hD : GridDirichlet S hM hR ΩD) (RW : ℕ)
     (hZ : IsWalkFamily G (sourceKind1 (N := N) (S := S)) sourceKind 𝔔 BZ pZ δ ωZ bZ KZ)
     (hp1 : |((p1 + p2 + p3 : ℤ) : ℝ)| ≤ Sc) (hp2 : |((p2 + p3 : ℤ) : ℝ)| ≤ Sc) (hp3 : |((p3 : ℤ) : ℝ)| ≤ Sc)
     (hpZ : |((pZ : ℤ) : ℝ)| ≤ Sc) (Y : Q → Set (Bp S)) :
-    ∃ (J : Type) (K' : J → Quad S N → Forms →L[ℂ] (Fine → Mat)),
-      (∃ (ω' : J → RWalk hD RW) (b' : J → ℝ),
+    (∃ b' : s1Idx ω0 ω1 ω2 ω3 ωZ → ℝ,
         IsWalkFamily G (sourceKind1 (N := N) (S := S)) sourceKind 𝔔
           ((S.toContSeq).c1 (1 / 4) (δ / 2) * (S.L : ℝ) ^ Sc * countN2 S.L RW *
             (((S.toContSeq).c1 (1 / 4) δ * (S.L : ℝ) ^ Sc * countN2 S.L RW) ^ 3 * (B0 * B1 * B2 * B3) * BZ))
-          (p0 + p1 + p2 + p3 + pZ) (δ / 2 / 2) ω' b' K') ∧
+          (p0 + p1 + p2 + p3 + pZ) (δ / 2 / 2)
+          (s1W ω0 ω1 ω2 ω3 ωZ) b' (s1K Y K0 K1 K2 K3 KZ)) ∧
       ∀ (Φ : Quad S N) (A0 A2 A3 : (Fine → Mat) →L[ℂ] (Fine → Mat)), Admissible hD RW 𝔔 Set.univ Φ →
         IsWalkExpansion K0 Φ A0 → IsWalkExpansion K2 Φ A2 → IsWalkExpansion K3 Φ A3 →
-        IsWalkExpansion K' Φ (∑ q, (A0.comp ((K1 q Φ).comp (A2.comp
+        IsWalkExpansion (s1K (ω0 := ω0) (ω1 := ω1) (ω2 := ω2) (ω3 := ω3) (ωZ := ωZ) Y K0 K1 K2 K3 KZ) Φ (∑ q, (A0.comp ((K1 q Φ).comp (A2.comp
           ((restCLM S N (⋃ y ∈ Y q, (blockOf y : Set Fine))).comp A3)))).comp (KZ q Φ)) := by
   let I : Fin 4 → Type := ![I0, Q, I2, I3]
-  let ω : (i : Fin 4) → I i → RWalk hD RW := fun i => match i with
-    | 0 => ω0
-    | 1 => ω1
-    | 2 => ω2
-    | 3 => ω3
+  let ω : (i : Fin 4) → I i → RWalk hD RW := tup4 ω0 ω1 ω2 ω3
   let b : (i : Fin 4) → I i → ℝ := fun i => match i with
     | 0 => b0
     | 1 => b1
     | 2 => b2
     | 3 => b3
-  let K : (i : Fin 4) → I i → Quad S N → (Fine → Mat) →L[ℂ] (Fine → Mat) := fun i => match i with
-    | 0 => K0
-    | 1 => K1
-    | 2 => K2
-    | 3 => K3
-  let loc : (i : Fin 4) → I i → Option Q := fun i => match i with
-    | 0 => fun _ => none
-    | 1 => fun x => some x
-    | 2 => fun _ => none
-    | 3 => fun _ => none
+  let K : (i : Fin 4) → I i → Quad S N → (Fine → Mat) →L[ℂ] (Fine → Mat) := tup4 K0 K1 K2 K3
+  let loc : (i : Fin 4) → I i → Option Q := tup4 (fun _ : I0 => (none : Option Q)) (fun x : Q => some x) (fun _ : I2 => (none : Option Q)) (fun _ : I3 => (none : Option Q))
   have hfam : ∀ i : Fin 4, IsWalkFamily G (sourceKind (N := N) (S := S)) sourceKind 𝔔 (![B0, B1, B2, B3] i)
       (![p0, p1, p2, p3] i) δ (ω i) (b i) (K i) := by
     intro i
@@ -136,10 +145,10 @@ theorem s1_family (G : GaugeGroup N) (hD : GridDirichlet S hM hR ΩD) (RW : ℕ)
     · have : (Finset.univ.filter (fun j : Fin 4 => (3 : Fin 4) ≤ j)) = {3} := by decide
       simp only [Fin.reduceFinMk, this, Finset.sum_singleton]
       simpa using hp3
-  obtain ⟨J, K', ⟨ω', b', hF⟩, -, hE⟩ := prod_diag_G G hD RW h28 hsep 4 (by norm_num) hδ hSc hr1 hlog hr2 hr4 𝔔
+  obtain ⟨⟨b', hF⟩, -, hE⟩ := prod_diag_G G hD RW h28 hsep 4 (by norm_num) hδ hSc hr1 hlog hr2 hr4 𝔔
     ![B0, B1, B2, B3] ![p0, p1, p2, p3] ω b K hfam hp loc 1 (fun x => x) (fun _ => rfl)
     (fun q => ![none, none, none, some (Y q), none]) hZ hpZ
-  refine ⟨J, K', ⟨ω', b', hF.recast ?_ ?_ (fun _ => rfl) (fun _ _ => rfl)⟩, fun Φ A0 A2 A3 hΦ hA0 hA2 hA3 => ?_⟩
+  refine ⟨⟨b', hF.recast ?_ ?_ (fun _ => rfl) (fun _ _ => rfl)⟩, fun Φ A0 A2 A3 hΦ hA0 hA2 hA3 => ?_⟩
   · simp [Fin.prod_univ_four]
   · simp [Fin.sum_univ_four]
   · let Kop : Q → Fin 4 → (Fine → Mat) →L[ℂ] (Fine → Mat) := fun q i => match i with
@@ -159,6 +168,27 @@ theorem s1_family (G : GaugeGroup N) (hD : GridDirichlet S hM hR ΩD) (RW : ℕ)
           ((restCLM S N (⋃ y ∈ Y q, (blockOf y : Set Fine))).comp A3)))).comp (KZ q Φ) from
       Finset.sum_congr rfl fun q _ => by rw [chainComp_four_s1]] at h
     exact h
+
+/-- The indices of `s2_family`: the diagonal tuples of the factors with `𝒢_□` attached. -/
+abbrev s2Idx {hD : GridDirichlet S hM hR ΩD} {RW : ℕ} {Q I1 I3 : Type} (ω0 : Q → RWalk hD RW) (ω1 : I1 → RWalk hD RW) (ω2 : Q → RWalk hD RW) (ω3 : I3 → RWalk hD RW) (ωZ : Q → RWalk hD RW) : Type :=
+  PdgIdx (by norm_num) (tup4 ω0 ω1 ω2 ω3) (tup4 (fun x : Q => some x) (fun _ : I1 => (none : Option Q)) (fun x : Q => some x) (fun _ : I3 => (none : Option Q))) 0 (fun x : Q => x) ωZ
+
+/-- **The walks of `s2_family`.** -/
+abbrev s2W {hD : GridDirichlet S hM hR ΩD} {RW : ℕ} {Q I1 I3 : Type} (ω0 : Q → RWalk hD RW) (ω1 : I1 → RWalk hD RW) (ω2 : Q → RWalk hD RW) (ω3 : I3 → RWalk hD RW) (ωZ : Q → RWalk hD RW) :
+    s2Idx ω0 ω1 ω2 ω3 ωZ → RWalk hD RW :=
+  pdgW (by norm_num) (tup4 ω0 ω1 ω2 ω3) (tup4 (fun x : Q => some x) (fun _ : I1 => (none : Option Q)) (fun x : Q => some x) (fun _ : I3 => (none : Option Q))) 0 (fun x : Q => x) ωZ
+
+/-- **The terms of `s2_family`.** -/
+abbrev s2K {hD : GridDirichlet S hM hR ΩD} {RW : ℕ} {Q I1 I3 : Type} {ω0 : Q → RWalk hD RW} {ω1 : I1 → RWalk hD RW} {ω2 : Q → RWalk hD RW} {ω3 : I3 → RWalk hD RW} {ωZ : Q → RWalk hD RW} 
+    (K0 : Q → Quad S N → (Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin N) ℂ) →L[ℂ]
+      (Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin N) ℂ)) (K1 : I1 → Quad S N → (Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin N) ℂ) →L[ℂ]
+      (Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin N) ℂ)) (K2 : Q → Quad S N → (Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin N) ℂ) →L[ℂ]
+      (Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin N) ℂ)) (K3 : I3 → Quad S N → (Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin N) ℂ) →L[ℂ]
+      (Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin N) ℂ))
+    (KZ : Q → Quad S N → Form1 N (SequenceAverages.N0 S) →L[ℂ] (Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin N) ℂ)) :
+    s2Idx ω0 ω1 ω2 ω3 ωZ → Quad S N → Form1 N (SequenceAverages.N0 S) →L[ℂ]
+      (Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin N) ℂ) :=
+  pdgK (fun _ _ => none) (tup4 K0 K1 K2 K3) KZ
 
 /-- **(G5)**: the diagonal products `𝒜_□ · C · ρ₁(□) · A₃ · 𝒢_□`. -/
 theorem s2_family (G : GaugeGroup N) (hD : GridDirichlet S hM hR ΩD) (RW : ℕ) (h28 : 28 ≤ S.L)
@@ -180,36 +210,24 @@ theorem s2_family (G : GaugeGroup N) (hD : GridDirichlet S hM hR ΩD) (RW : ℕ)
     (hZ : IsWalkFamily G (sourceKind1 (N := N) (S := S)) sourceKind 𝔔 BZ pZ δ ωZ bZ KZ)
     (hp1 : |((p1 + p2 + p3 : ℤ) : ℝ)| ≤ Sc) (hp2 : |((p2 + p3 : ℤ) : ℝ)| ≤ Sc) (hp3 : |((p3 : ℤ) : ℝ)| ≤ Sc)
     (hpZ : |((pZ : ℤ) : ℝ)| ≤ Sc) :
-    ∃ (J : Type) (K' : J → Quad S N → Forms →L[ℂ] (Fine → Mat)),
-      (∃ (ω' : J → RWalk hD RW) (b' : J → ℝ),
+    (∃ b' : s2Idx ω0 ω1 ω2 ω3 ωZ → ℝ,
         IsWalkFamily G (sourceKind1 (N := N) (S := S)) sourceKind 𝔔
           ((S.toContSeq).c1 (1 / 4) (δ / 2) * (S.L : ℝ) ^ Sc * countN2 S.L RW *
             (((S.toContSeq).c1 (1 / 4) δ * (S.L : ℝ) ^ Sc * countN2 S.L RW) ^ 3 * (B0 * B1 * B2 * B3) * BZ))
-          (p0 + p1 + p2 + p3 + pZ) (δ / 2 / 2) ω' b' K') ∧
+          (p0 + p1 + p2 + p3 + pZ) (δ / 2 / 2)
+          (s2W ω0 ω1 ω2 ω3 ωZ) b' (s2K  K0 K1 K2 K3 KZ)) ∧
       ∀ (Φ : Quad S N) (A1 A3 : (Fine → Mat) →L[ℂ] (Fine → Mat)), Admissible hD RW 𝔔 Set.univ Φ →
         IsWalkExpansion K1 Φ A1 → IsWalkExpansion K3 Φ A3 →
-        IsWalkExpansion K' Φ (∑ q, ((K0 q Φ).comp (A1.comp ((K2 q Φ).comp A3))).comp (KZ q Φ)) := by
+        IsWalkExpansion (s2K (ω0 := ω0) (ω1 := ω1) (ω2 := ω2) (ω3 := ω3) (ωZ := ωZ)  K0 K1 K2 K3 KZ) Φ (∑ q, ((K0 q Φ).comp (A1.comp ((K2 q Φ).comp A3))).comp (KZ q Φ)) := by
   let I : Fin 4 → Type := ![Q, I1, Q, I3]
-  let ω : (i : Fin 4) → I i → RWalk hD RW := fun i => match i with
-    | 0 => ω0
-    | 1 => ω1
-    | 2 => ω2
-    | 3 => ω3
+  let ω : (i : Fin 4) → I i → RWalk hD RW := tup4 ω0 ω1 ω2 ω3
   let b : (i : Fin 4) → I i → ℝ := fun i => match i with
     | 0 => b0
     | 1 => b1
     | 2 => b2
     | 3 => b3
-  let K : (i : Fin 4) → I i → Quad S N → (Fine → Mat) →L[ℂ] (Fine → Mat) := fun i => match i with
-    | 0 => K0
-    | 1 => K1
-    | 2 => K2
-    | 3 => K3
-  let loc : (i : Fin 4) → I i → Option Q := fun i => match i with
-    | 0 => fun x => some x
-    | 1 => fun _ => none
-    | 2 => fun x => some x
-    | 3 => fun _ => none
+  let K : (i : Fin 4) → I i → Quad S N → (Fine → Mat) →L[ℂ] (Fine → Mat) := tup4 K0 K1 K2 K3
+  let loc : (i : Fin 4) → I i → Option Q := tup4 (fun x : Q => some x) (fun _ : I1 => (none : Option Q)) (fun x : Q => some x) (fun _ : I3 => (none : Option Q))
   have hfam : ∀ i : Fin 4, IsWalkFamily G (sourceKind (N := N) (S := S)) sourceKind 𝔔 (![B0, B1, B2, B3] i)
       (![p0, p1, p2, p3] i) δ (ω i) (b i) (K i) := by
     intro i
@@ -229,9 +247,9 @@ theorem s2_family (G : GaugeGroup N) (hD : GridDirichlet S hM hR ΩD) (RW : ℕ)
     · have : (Finset.univ.filter (fun j : Fin 4 => (3 : Fin 4) ≤ j)) = {3} := by decide
       simp only [Fin.reduceFinMk, this, Finset.sum_singleton]
       simpa using hp3
-  obtain ⟨J, K', ⟨ω', b', hF⟩, -, hE⟩ := prod_diag_G G hD RW h28 hsep 4 (by norm_num) hδ hSc hr1 hlog hr2 hr4 𝔔
+  obtain ⟨⟨b', hF⟩, -, hE⟩ := prod_diag_G G hD RW h28 hsep 4 (by norm_num) hδ hSc hr1 hlog hr2 hr4 𝔔
     ![B0, B1, B2, B3] ![p0, p1, p2, p3] ω b K hfam hp loc 0 (fun x => x) (fun _ => rfl) (fun _ _ => none) hZ hpZ
-  refine ⟨J, K', ⟨ω', b', hF.recast ?_ ?_ (fun _ => rfl) (fun _ _ => rfl)⟩, fun Φ A1 A3 hΦ hA1 hA3 => ?_⟩
+  refine ⟨⟨b', hF.recast ?_ ?_ (fun _ => rfl) (fun _ _ => rfl)⟩, fun Φ A1 A3 hΦ hA1 hA3 => ?_⟩
   · simp [Fin.prod_univ_four]
   · simp [Fin.sum_univ_four]
   · let Kop : Q → Fin 4 → (Fine → Mat) →L[ℂ] (Fine → Mat) := fun q i => match i with

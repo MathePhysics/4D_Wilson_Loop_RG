@@ -76,6 +76,41 @@ lemma restrBonds_mem_lieC (Sset : Set (LBond S)) {μ : E} (hμ : ∀ c, μ c ∈
   · exact G.lie_subset_lieC G.zero_mem_lie
 
 include hG in
+variable (hD) in
+/-- The walks of the family of `(1_S + sΓ⁰)^{-1}`: the one-cube walks and the chains of `ω`. -/
+abbrev lfN {I : Type} (ω : I → RWalk hD RW) : {q : Cube S hM hR // (toDomainsDirichlet S hM hR hD).InD q} ⊕ SerIdx ω → RWalk hD RW :=
+  Sum.elim (idWalk hD (RW := RW)) (serW ω)
+
+variable (hD) in
+/-- The terms of the family of `(1_S + sΓ⁰)^{-1}`: `1_□` and the products of `-sΓ_ι` along the chains. -/
+abbrev lfFN (Sset : Set (LBond S)) {I : Type} (ω : I → RWalk hD RW) (Γf : I → Quad S N → E →L[ℂ] E) :
+    ℝ → {q : Cube S hM hR // (toDomainsDirichlet S hM hR hD).InD q} ⊕ SerIdx ω → Quad S N → E →L[ℂ] E :=
+  fun s => Sum.elim (fun q (_ : Quad S N) => idTerm hD Sset q) (serK (ω := ω) (fun ι Φ => (-(s : ℂ)) • Γf ι Φ))
+
+variable (hD) in
+/-- The chains of the products `-sΓ'_κ 𝒦⁰(s)_j`. -/
+abbrev lfS {I I' : Type} (ω : I → RWalk hD RW) (ω' : I' → RWalk hD RW) := serW (prodW ω' (lfN hD ω))
+
+variable (hD) in
+/-- The indices of the family of `(1_S + s(Γ⁰ + Γ^J))^{-1}`. -/
+abbrev lfIdx {I I' : Type} (ω : I → RWalk hD RW) (ω' : I' → RWalk hD RW) : Type :=
+  ({q : Cube S hM hR // (toDomainsDirichlet S hM hR hD).InD q} ⊕ SerIdx ω) ⊕ ProdIdx (lfN hD ω) (lfS hD ω ω')
+
+variable (hD) in
+/-- The walks of the family of `(1_S + s(Γ⁰ + Γ^J))^{-1}`. -/
+abbrev lfW {I I' : Type} (ω : I → RWalk hD RW) (ω' : I' → RWalk hD RW) : lfIdx hD ω ω' → RWalk hD RW :=
+  Sum.elim (lfN hD ω) (prodW (lfN hD ω) (lfS hD ω ω'))
+
+variable (hD) in
+/-- The terms of the family of `(1_S + s(Γ⁰ + Γ^J))^{-1}`: those of `(1_S + sΓ⁰)^{-1}` and their products with the
+chains of `-sΓ'_κ 𝒦⁰(s)_j`. -/
+abbrev lfK (Sset : Set (LBond S)) {I I' : Type} (ω : I → RWalk hD RW) (Γf : I → Quad S N → E →L[ℂ] E)
+    (ω' : I' → RWalk hD RW) (Γ'f : I' → Quad S N → E →L[ℂ] E) : ℝ → lfIdx hD ω ω' → Quad S N → E →L[ℂ] E :=
+  fun s => Sum.elim (lfFN hD Sset ω Γf s) (prodK (ω := lfN hD ω) (ω' := lfS hD ω ω') (lfFN hD Sset ω Γf s)
+    (serK (ω := prodW ω' (lfN hD ω)) (prodK (ω := ω') (ω' := lfN hD ω) (fun κ Φ => -((s : ℂ) • Γ'f κ Φ))
+      (lfFN hD Sset ω Γf s))))
+
+include hG in
 /-- **The family of `(1_S + sΓ)^{-1}`, `s ∈ [0, 1/γ_r]`** (see the module documentation). -/
 theorem large_family (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R)
     (hRM : S.L ≤ S.R * S.L ^ S.mM) {𝔔 : DomFamily (S := S) (hM := hM) (hR := hR) (N := N)} {CU δU CIγ δI γr : ℝ}
@@ -88,7 +123,9 @@ theorem large_family (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S
     (hΓ : IsWalkFamily G (dataKind S) (dataKind S) 𝔔 CU 0 δU ω b Γf)
     {I' : Type} {ω' : I' → RWalk hD RW} {b' : I' → ℝ} {Γ'f : I' → Quad S N → E →L[ℂ] E}
     (hΓ' : IsWalkFamily G (dataKind S) (dataKind S) 𝔔 CIγ 0 δI ω' b' Γ'f) :
-    ∃ (J : Type) (ωL : J → RWalk hD RW) (bL : J → ℝ) (K : ℝ → J → Quad S N → E →L[ℂ] E),
+    let ωL := lfW hD ω ω'
+    let K := lfK hD Sset ω Γf ω' Γ'f
+    ∃ bL : lfIdx hD ω ω' → ℝ,
       (∀ s ∈ Set.Icc (0 : ℝ) (1 / γr), IsWalkFamily G (dataKind S) (dataKind S) 𝔔
         ((1 + 2 * CU) * (1 + 2 * (S.toContSeq).c1 (1 / 4) (δI / 4) * countN2 S.L RW *
           ((S.toContSeq).c1 (1 / 4) δI * countN2 S.L RW * CIγ * (1 + 2 * CU)))) 0 (δI / 8) ωL bL (K s)) ∧
@@ -103,6 +140,7 @@ theorem large_family (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S
             (restrBonds (N := N) Sset + (s : ℂ) • (Γ0 + ΓJ)) (Inv μ) = restrBonds Sset μ ∧
             Inv ((restrBonds (N := N) Sset + (s : ℂ) • (Γ0 + ΓJ)) μ) = restrBonds Sset μ) ∧
           IsWalkExpansion (K s) Φ Inv := by
+  intro ωL K
   have dk := dataKind_isBlockNorm (N := N) S hRM
   have dk0 : ∀ U (f : E) y, 0 ≤ (dataKind S).blk U f y := dk.nonneg
   have hγ0 : 0 < γr := by linarith
@@ -122,7 +160,7 @@ theorem large_family (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S
     linarith
   have hrN : (S.toContSeq).r1 (1 / 2) (δU / 2) ≤ RM :=
     (r1_le_r1 S (by positivity : (0 : ℝ) < 1 / 4 * (δI / 4)) (by linarith)).trans hr
-  obtain ⟨J₀, ω₀, b₀, F, hF, hFc, hFe⟩ := neumann_family h28 hsep hRM hδU hγ0 hrN hsmall hΓ
+  obtain ⟨b₀, hF, hFc, hFe⟩ := neumann_family h28 hsep hRM hδU hγ0 hrN hsmall hΓ
     (isWalkFamily_id (hD := hD) hRM Sset (δU / 2))
   set C₀ := 1 + 2 * (1 / γr * CU) with hC₀def
   have hC₀ : 0 ≤ C₀ := by positivity
@@ -130,7 +168,7 @@ theorem large_family (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S
     have : 1 / γr * CU ≤ CU := mul_le_of_le_one_left hCU hinv1
     linarith
   have hF' : ∀ s ∈ Set.Icc (0 : ℝ) (1 / γr),
-      IsWalkFamily G (dataKind S) (dataKind S) 𝔔 C₀ 0 δI ω₀ b₀ (F s) := fun s hs =>
+      IsWalkFamily G (dataKind S) (dataKind S) 𝔔 C₀ 0 δI (lfN hD ω) b₀ (lfFN hD Sset ω Γf s) := fun s hs =>
     (hF s hs).mono_rate dk0 hIU
   -- the perturbation `sΓ^J`
   have hK₁ : ∀ s ∈ Set.Icc (0 : ℝ) (1 / γr), IsWalkFamily G (dataKind S) (dataKind S) 𝔔 (1 / γr * CIγ) 0 δI ω'
@@ -169,9 +207,9 @@ theorem large_family (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S
       ((S.toContSeq).c1 (1 / 4) δI * (S.L : ℝ) ^ (0 : ℤ).natAbs * N2 * (1 / γr * CIγ) * C₀) ≤ 1 / 2 := by
     rw [e4]
     exact (mul_le_mul_of_nonneg_left hθW (mul_nonneg hh hN2)).trans hθ
-  obtain ⟨J, ωL, bL, K, hK, hKc, hKe⟩ := second_iii_core_x hG h28 hsep hRM (𝔔 := 𝔔) (θ₁ := 1 / γr * CIγ)
+  obtain ⟨bL, hK, hKc, hKe⟩ := second_iii_core_x hG h28 hsep hRM (𝔔 := 𝔔) (θ₁ := 1 / γr * CIγ)
     (C₀ := C₀) hδI hr1 hr2 hr3 hθ' (Set.Icc 0 (1 / γr)) hs0 hK₁ hc₁ hF' hFc
-  refine ⟨J, ωL, bL, K, fun s hs => ?_, hKc, ?_⟩
+  refine ⟨bL, fun s hs => ?_, hKc, ?_⟩
   · -- the constant
     have e8 : δI / 2 / 2 / 2 = δI / 8 := by ring
     have hfam := hK s hs

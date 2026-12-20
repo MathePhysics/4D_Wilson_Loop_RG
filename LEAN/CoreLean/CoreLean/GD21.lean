@@ -8,7 +8,7 @@ cube holds for every cube of `𝒟` (`GwGood`: links and transports in `G^c`, `�
 kernels invertible), `R_G = Σ_{□∈𝒟}(K(h_□)G_□h_□ + P_{□,1}(h_□)G_□h_□ + D gwTerms 𝒢_□)` (`RG_eq_sum`, from `gw_cube`;
 `h_□ = 0` off `𝒟`). The family of the right side, followed and preceded by `π` (block norm at most `√N` times, `π`
 commuting with the restrictions and the adjoint action), is a family of `πR_Gπ` (`gw_R_family`).
-* `GwGood`, `RG_eq_sum`, `HasFam11.pi_left`, `HasFam11.pi_right`, `gw_R_family`. -/
+* `GwGood`, `RG_eq_sum`, `HasFamE.pi_left`, `HasFamE.pi_right`, `gw_R_family`. -/
 
 open scoped Matrix.Norms.L2Operator
 
@@ -38,20 +38,22 @@ variable {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R} {ΩD : Set (Tor (ellT 
   {hD : GridDirichlet S hM hR ΩD} {RW : ℕ} {G : GaugeGroup N} (hG : G.LieInput)
   {𝔔 : DomFamily (S := S) (hM := hM) (hR := hR) (N := N)} {P : Quad S N → Prop}
 
-/-- **A family of `1`-forms followed by `π`.** -/
-lemma HasFam11.pi_left {B : ℝ} {p : ℤ} {δ : ℝ} {A : Quad S N → Forms →L[ℂ] Forms}
-    (h : HasFam11 hD RW G 𝔔 B p δ P A) :
-    HasFam11 hD RW G 𝔔 (Real.sqrt N * B) p δ P (fun Φ => (piL1 hG S).comp (A Φ)) := by
-  obtain ⟨I, ω, b, K, hf, hx⟩ := h
-  exact ⟨I, ω, _, _, hf.comp_left (piL1 hG S) (Real.sqrt_nonneg _) (pi1_blk hG) src1_nonneg
+/-- **`π` before an explicit family of `1`-forms.** -/
+lemma HasFamE.pi_left {B : ℝ} {p : ℤ} {δ : ℝ} {I : Type} {ω : I → RWalk hD RW} {K : I → Quad S N → Forms →L[ℂ] Forms}
+    {A : Quad S N → Forms →L[ℂ] Forms} (h : HasFamE G sourceKind1 sourceKind1 𝔔 B p δ P ω K A) :
+    HasFamE G sourceKind1 sourceKind1 𝔔 (Real.sqrt N * B) p δ P ω (fun ι Φ => (piL1 hG S).comp (K ι Φ))
+      (fun Φ => (piL1 hG S).comp (A Φ)) := by
+  obtain ⟨b, hf, hx⟩ := h
+  exact ⟨_, hf.comp_left (piL1 hG S) (Real.sqrt_nonneg _) (pi1_blk hG) src1_nonneg
     (fun u hu J => pi1_act hG u hu J), fun Φ hΦ => (hx Φ hΦ).comp_left _⟩
 
-/-- **`π` followed by a family of `1`-forms.** -/
-lemma HasFam11.pi_right {B : ℝ} {p : ℤ} {δ : ℝ} {A : Quad S N → Forms →L[ℂ] Forms}
-    (h : HasFam11 hD RW G 𝔔 B p δ P A) :
-    HasFam11 hD RW G 𝔔 (Real.sqrt N * B) p δ P (fun Φ => (A Φ).comp (piL1 hG S)) := by
-  obtain ⟨I, ω, b, K, hf, hx⟩ := h
-  exact ⟨I, ω, _, _, hf.comp_right (piL1 hG S) (Real.sqrt_nonneg _) (pi1_blk hG) (fun X J => pi1_rest hG X J)
+/-- **`π` after an explicit family of `1`-forms.** -/
+lemma HasFamE.pi_right {B : ℝ} {p : ℤ} {δ : ℝ} {I : Type} {ω : I → RWalk hD RW} {K : I → Quad S N → Forms →L[ℂ] Forms}
+    {A : Quad S N → Forms →L[ℂ] Forms} (h : HasFamE G sourceKind1 sourceKind1 𝔔 B p δ P ω K A) :
+    HasFamE G sourceKind1 sourceKind1 𝔔 (Real.sqrt N * B) p δ P ω (fun ι Φ => (K ι Φ).comp (piL1 hG S))
+      (fun Φ => (A Φ).comp (piL1 hG S)) := by
+  obtain ⟨b, hf, hx⟩ := h
+  exact ⟨_, hf.comp_right (piL1 hG S) (Real.sqrt_nonneg _) (pi1_blk hG) (fun X J => pi1_rest hG X J)
     (fun u hu J => pi1_act hG u hu J), fun Φ hΦ => (hx Φ hΦ).comp_right _⟩
 
 end Pi
@@ -125,12 +127,13 @@ theorem RG_eq_sum (U : Config N (SequenceAverages.N0 S)) (hU : GwGood hme heM hD
 /-- **The family of `πR_Gπ`**, from a family of `Σ_□(K(h_□)G_□h_□ + P_{□,1}(h_□)G_□h_□ + D gwTerms 𝒢_□)` at the
 configurations of the identity. -/
 theorem gw_R_family {RW : ℕ} {𝔔 : DomFamily (S := S) (hM := hM) (hR := hR) (N := N)} {P : Quad S N → Prop}
-    {B δ : ℝ}
-    (hF : HasFam11 hD RW G 𝔔 B 0 δ P (fun Φ => ∑ q : QD, (cl (gwK hG hM hR hme heM hD Φ.U q.1) +
+    {B δ : ℝ} {I : Type} {ω : I → RWalk hD RW} {K : I → Quad S N → Forms →L[ℂ] Forms}
+    (hF : HasFamE G sourceKind1 sourceKind1 𝔔 B 0 δ P ω K (fun Φ => ∑ q : QD, (cl (gwK hG hM hR hme heM hD Φ.U q.1) +
       cl (gwC hG hM hR hme heM hD Φ.U q.1) + (cl (D0L a0c Φ.U)).comp ((cl (gwTerms hG hM hR hme heM hD Φ.U q.2)).comp
         (cl (gwG hG hM hR hme heM hD Φ.U q.1))))))
     (hPg : ∀ Φ, P Φ → GwGood hme heM hD hG Φ.U) :
-    HasFam11 hD RW G 𝔔 (Real.sqrt N * (Real.sqrt N * B)) 0 δ P (fun Φ => cl ((piF1 hG DD *
+    HasFamE G sourceKind1 sourceKind1 𝔔 (Real.sqrt N * (Real.sqrt N * B)) 0 δ P ω
+      (fun ι Φ => (piL1 hG S).comp ((K ι Φ).comp (piL1 hG S))) (fun Φ => cl ((piF1 hG DD *
       WalkIdentities.RG (Asop S hG Φ.U) (Asop S hG Φ.U - DeltaAD S hG (fun _ => True) (fun W => LogM (W : Mat)) Φ.U 1 DD
         (Complex.ofReal_ne_zero.2 (SequenceAverages.a0_pos S).ne'))
       (vectorCubeProjectionPart hM hR hme heM hD hG Φ.U) (fun q => HL (hWDir S hM hR hD q))

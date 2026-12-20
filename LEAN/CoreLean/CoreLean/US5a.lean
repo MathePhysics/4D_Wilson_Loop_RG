@@ -92,27 +92,38 @@ theorem use_i_famx (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R
     (hP : ∀ Φ, P Φ → Admissible hD RW 𝔔 Set.univ Φ)
     (hK : ∀ Φ, P Φ → IsUnit (ckern (piF1 hG DD) (DeltaAD S hG (fun _ => True) logM Φ.U 1 DD (aC_ne S))))
     {θR BGP BD2 BP BG BF : ℝ}
-    (hRf : FamX hD RW G 𝔔 (fieldKind1 β) (fieldKind1 β) θR 0 δ P
+    {IRf : Type} {ωRf : IRf → RWalk hD RW} {KRf : IRf → Quad S N → _}
+    (hRf : FamE hD RW G 𝔔 (fieldKind1 β) (fieldKind1 β) θR 0 δ P ωRf KRf
       (fun Φ => LinearMap.toContinuousLinearMap (gvD hG Φ ∘ₗ deltaPiD hG DD Φ)))
-    (hGP : FamX hD RW G 𝔔 sourceKind1 (fieldKind1 β) BGP 1 δ P
+    {IGP : Type} {ωGP : IGP → RWalk hD RW} {KGP : IGP → Quad S N → _}
+    (hGP : FamE hD RW G 𝔔 sourceKind1 (fieldKind1 β) BGP 1 δ P ωGP KGP
       (fun Φ => LinearMap.toContinuousLinearMap (gvD hG Φ ∘ₗ pcalTD hG DD Φ)))
-    (hD2 : FamX hD RW G 𝔔 sourceKind1 sourceKind1 BD2 (-2) δ P
+    {ID2 : Type} {ωD2 : ID2 → RWalk hD RW} {KD2 : ID2 → Quad S N → _}
+    (hD2 : FamE hD RW G 𝔔 sourceKind1 sourceKind1 BD2 (-2) δ P ωD2 KD2
       (fun Φ => LinearMap.toContinuousLinearMap (delta2D hG DD Φ)))
-    (hPc : FamX hD RW G 𝔔 (fieldKind1 β) sourceKind1 BP 1 δ P
+    {IPc : Type} {ωPc : IPc → RWalk hD RW} {KPc : IPc → Quad S N → _}
+    (hPc : FamE hD RW G 𝔔 (fieldKind1 β) sourceKind1 BP 1 δ P ωPc KPc
       (fun Φ => LinearMap.toContinuousLinearMap (pcalD hG DD Φ)))
-    (hGf : FamX hD RW G 𝔔 sourceKind1 (fieldKind1 β) BG 1 δ P (fun Φ => LinearMap.toContinuousLinearMap (gvD hG Φ)))
-    (hFf : FamX hD RW G 𝔔 (divKind β) (fieldKind1 β) BF 1 δ P
+    {IGf : Type} {ωGf : IGf → RWalk hD RW} {KGf : IGf → Quad S N → _}
+    (hGf : FamE hD RW G 𝔔 sourceKind1 (fieldKind1 β) BG 1 δ P ωGf KGf (fun Φ => LinearMap.toContinuousLinearMap (gvD hG Φ)))
+    {IFf : Type} {ωFf : IFf → RWalk hD RW} {KFf : IFf → Quad S N → _}
+    (hFf : FamE hD RW G 𝔔 (divKind β) (fieldKind1 β) BF 1 δ P ωFf KFf
       (fun Φ => LinearMap.toContinuousLinearMap (gvD hG Φ ∘ₗ fSource Φ.U))) :
     let c := fun (α : ℝ) (k : ℕ) => (S.toContSeq).c1 α (δ / 2 ^ k)
     let θ₁ := θR + c (1 / 4) 1 * S.L * countN2 S.L RW * ((c (1 / 4) 0 * S.L ^ 2 * countN2 S.L RW * BGP * BD2) * BP)
+    -- the families: `ℛ^{(1)} = ℛ ∪ G𝒫^TΔ^{(2)}𝒫`, its chains, their products with `G` and `𝔰 ↦ Gf_𝔰`
+    let ωR1 := Sum.elim ωRf (prodW (prodW ωGP ωD2) ωPc)
+    let KR1 := Sum.elim KRf (prodK (ω := prodW ωGP ωD2) (ω' := ωPc) (prodK (ω := ωGP) (ω' := ωD2) KGP KD2) KPc)
     c (1 / 2) 3 * countN2 S.L RW * θ₁ ≤ 1 / 2 →
     (∀ Φ, P Φ → IsUnit (ckern (piF1 hG DD) (DeltaAD S hG (fun _ => True) logM Φ.U 1 DD (aC_ne S) -
       deltaPiD hG DD Φ - pcalTD hG DD Φ ∘ₗ delta2D hG DD Φ ∘ₗ pcalD hG DD Φ))) ∧
-    FamX hD RW G 𝔔 sourceKind1 (fieldKind1 β) (c (1 / 4) 3 * S.L * countN2 S.L RW * (2 * θ₁) * BG) 1 (δ / 16) P
+    FamE hD RW G 𝔔 sourceKind1 (fieldKind1 β) (c (1 / 4) 3 * S.L * countN2 S.L RW * (2 * θ₁) * BG) 1 (δ / 16) P
+      (prodW (serW ωR1) ωGf) (prodK (ω := serW ωR1) (ω' := ωGf) (serK (ω := ωR1) KR1) KGf)
       (fun Φ => LinearMap.toContinuousLinearMap (g1D hG DD Φ - gvD hG Φ)) ∧
-    FamX hD RW G 𝔔 (divKind β) (fieldKind1 β) (c (1 / 4) 3 * S.L * countN2 S.L RW * (2 * θ₁) * BF) 1 (δ / 16) P
+    FamE hD RW G 𝔔 (divKind β) (fieldKind1 β) (c (1 / 4) 3 * S.L * countN2 S.L RW * (2 * θ₁) * BF) 1 (δ / 16) P
+      (prodW (serW ωR1) ωFf) (prodK (ω := serW ωR1) (ω' := ωFf) (serK (ω := ωR1) KR1) KFf)
       (fun Φ => LinearMap.toContinuousLinearMap ((g1D hG DD Φ - gvD hG Φ) ∘ₗ fSource Φ.U)) := by
-  intro c θ₁ hθ
+  intro c θ₁ ωR1 KR1 hθ
   have sk1 := sourceKind1_isBlockNorm (N := N) (S := S)
   have fk1 := fieldKind1_isBlockNorm (N := N) (S := S) β
   have dk := divKind_isBlockNorm (N := N) (S := S) β
@@ -151,7 +162,7 @@ theorem use_i_famx (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R
         LinearMap.comp_apply, dPert, LinearMap.add_apply, map_add]
   -- the series
   have hδ4 : 0 < δ / 4 := by positivity
-  obtain ⟨hunit, fS⟩ := FamX.series h28 hsep fk1 fR hδ4
+  obtain ⟨hunit, fS⟩ := FamE.series h28 hsep fk1 fR hδ4
     (by rw [show δ / 4 / 2 = δ / 8 by ring]; exact r3.2.1)
     (by rw [show δ / 4 / 2 = δ / 8 by ring]; simpa only [c, e8] using hθ) hP
   -- the products with `G` and `𝔰 ↦ Gf_𝔰`

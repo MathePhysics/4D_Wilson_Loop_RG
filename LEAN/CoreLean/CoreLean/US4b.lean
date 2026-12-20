@@ -1,4 +1,4 @@
-import CoreLean.US4a
+import CoreLean.FamE
 
 /-! # `lem:unit-second-entry`, US4b: the families of `𝔡` and of `G𝒫^T`
 
@@ -132,6 +132,17 @@ theorem FamX.sum4 {B : ℝ} {p : ℤ} {δ : ℝ} {A : Fin 4 → Quad S N → E�
   refine h4.congr (by ring) rfl rfl fun Φ _ => ?_
   rw [Fin.sum_univ_four]
 
+/-- **The sum over the four directions** of families with the same constants: the walks and the terms of the
+four families joined. -/
+theorem FamE.sum4 {B : ℝ} {p : ℤ} {δ : ℝ} {A : Fin 4 → Quad S N → E₁ →L[ℂ] E₂} {I : Fin 4 → Type}
+    {ω : ∀ μ, I μ → RWalk hD RW} {K : ∀ μ, I μ → Quad S N → E₁ →L[ℂ] E₂}
+    (h : ∀ μ, FamE hD RW G 𝔔 κ₁ κ₂ B p δ P (ω μ) (K μ) (A μ)) :
+    FamE hD RW G 𝔔 κ₁ κ₂ (4 * B) p δ P (Sum.elim (Sum.elim (Sum.elim (ω 0) (ω 1)) (ω 2)) (ω 3))
+      (Sum.elim (Sum.elim (Sum.elim (K 0) (K 1)) (K 2)) (K 3)) (fun Φ => ∑ μ, A μ Φ) := by
+  have h4 := (((h 0).add (h 1)).add (h 2)).add (h 3)
+  refine h4.congr (by ring) rfl rfl fun Φ _ => ?_
+  rw [Fin.sum_univ_four]
+
 /-- **The family of `𝔡`**: `A - 𝒞(P(𝒮A))`, `A = Σ_μT_μH_μ`, from sources to sources in divergence form with the
 exponent `0` and the rate `δ/16`. -/
 theorem dfrak_family (β : ℝ) (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R) {δ : ℝ} (hδ : 0 < δ)
@@ -139,17 +150,30 @@ theorem dfrak_family (β : ℝ) (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R) {δ 
     (hP : ∀ Φ, P Φ → Admissible hD RW 𝔔 Set.univ Φ)
     {Bt BH BS BP BC : ℝ} {T : Fin 4 → Quad S N → F0 →L[ℂ] E3} {H : Fin 4 → Quad S N → F1 →L[ℂ] F0}
     {Sop : Quad S N → E3 →L[ℂ] F0} {Pop : Quad S N → F0 →L[ℂ] F0} {Cop : Quad S N → F0 →L[ℂ] E3}
-    (hT : ∀ μ, FamX hD RW G 𝔔 sourceKind (divKind β) Bt 0 δ P (T μ))
-    (hH : ∀ μ, FamX hD RW G 𝔔 sourceKind1 sourceKind BH 0 δ P (H μ))
-    (hS : FamX hD RW G 𝔔 (divKind β) sourceKind BS 1 δ P Sop)
-    (hPf : FamX hD RW G 𝔔 sourceKind (fieldKind β) BP (-1) δ P Pop)
-    (hC : FamX hD RW G 𝔔 (fieldKind β) (divKind β) BC 0 δ P Cop) :
+    {IT IH : Fin 4 → Type} {ωT : ∀ μ, IT μ → RWalk hD RW} {KT : ∀ μ, IT μ → Quad S N → F0 →L[ℂ] E3}
+    {ωH : ∀ μ, IH μ → RWalk hD RW} {KH : ∀ μ, IH μ → Quad S N → F1 →L[ℂ] F0}
+    {IS IP IC : Type} {ωS : IS → RWalk hD RW} {KS : IS → Quad S N → E3 →L[ℂ] F0}
+    {ωP : IP → RWalk hD RW} {KP : IP → Quad S N → F0 →L[ℂ] F0}
+    {ωC : IC → RWalk hD RW} {KC : IC → Quad S N → F0 →L[ℂ] E3}
+    (hT : ∀ μ, FamE hD RW G 𝔔 sourceKind (divKind β) Bt 0 δ P (ωT μ) (KT μ) (T μ))
+    (hH : ∀ μ, FamE hD RW G 𝔔 sourceKind1 sourceKind BH 0 δ P (ωH μ) (KH μ) (H μ))
+    (hS : FamE hD RW G 𝔔 (divKind β) sourceKind BS 1 δ P ωS KS Sop)
+    (hPf : FamE hD RW G 𝔔 sourceKind (fieldKind β) BP (-1) δ P ωP KP Pop)
+    (hC : FamE hD RW G 𝔔 (fieldKind β) (divKind β) BC 0 δ P ωC KC Cop) :
     let c := fun k : ℕ => (S.toContSeq).c1 (1 / 4) (δ / 2 ^ k) * countN2 S.L RW
     let BA := 4 * (c 0 * Bt * BH)
     let Bd := BA + c 3 * BC * ((c 2 * S.L) * BP * (c 1 * BS * BA))
-    FamX hD RW G 𝔔 sourceKind1 (divKind β) Bd 0 (δ / 16) P
+    -- the family: `A = Σ_μT_μH_μ` and the negatives of `𝒞P𝒮A`
+    let ωA1 := fun μ => prodW (ωT μ) (ωH μ)
+    let KA1 := fun μ => prodK (ω := ωT μ) (ω' := ωH μ) (KT μ) (KH μ)
+    let ωA := Sum.elim (Sum.elim (Sum.elim (ωA1 0) (ωA1 1)) (ωA1 2)) (ωA1 3)
+    let KA := Sum.elim (Sum.elim (Sum.elim (KA1 0) (KA1 1)) (KA1 2)) (KA1 3)
+    let ωd := Sum.elim ωA (prodW ωC (prodW ωP (prodW ωS ωA)))
+    let Kd := Sum.elim KA (fun ι Φ => -(prodK (ω := ωC) (ω' := prodW ωP (prodW ωS ωA)) KC
+      (prodK (ω := ωP) (ω' := prodW ωS ωA) KP (prodK (ω := ωS) (ω' := ωA) KS KA)) ι Φ))
+    FamE hD RW G 𝔔 sourceKind1 (divKind β) Bd 0 (δ / 16) P ωd Kd
       (fun Φ => (∑ μ, (T μ Φ).comp (H μ Φ)) - (Cop Φ).comp ((Pop Φ).comp ((Sop Φ).comp (∑ μ, (T μ Φ).comp (H μ Φ))))) := by
-  intro c BA Bd
+  intro c BA Bd ωA1 KA1 ωA KA ωd Kd
   have sk := sourceKind_isBlockNorm (N := N) (S := S)
   have sk1 := sourceKind1_isBlockNorm (N := N) (S := S)
   have fk := fieldKind_isBlockNorm (N := N) (S := S) β
@@ -167,12 +191,12 @@ theorem dfrak_family (β : ℝ) (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R) {δ 
     simp only [Int.cast_one, abs_one, mul_one]
     linarith
   -- `A = Σ_μ T_μH_μ`
-  have fA : ∀ μ, FamX hD RW G 𝔔 sourceKind1 (divKind β) (c 0 * Bt * BH) 0 (δ / 2) P
+  have fA : ∀ μ, FamE hD RW G 𝔔 sourceKind1 (divKind β) (c 0 * Bt * BH) 0 (δ / 2) P (ωA1 μ) (KA1 μ)
       (fun Φ => (T μ Φ).comp (H μ Φ)) := fun μ =>
     ((hT μ).prod hsep (hH μ) sk1 sk dk hδ r0.1 (hz δ hδ.le) hP).congr
       (by simp only [c, pow_zero, div_one, Int.natAbs_zero, mul_one]) (by norm_num) rfl
       fun _ _ => rfl
-  have fA4 := FamX.sum4 fA
+  have fA4 := FamE.sum4 fA
   -- `𝒮A`
   have hδ2 : 0 < δ / 2 := by positivity
   have fSA := ((hS.mono_rate dk.nonneg (half_le_self hδ.le)).prod hsep fA4 sk1 dk sk hδ2
@@ -199,7 +223,7 @@ theorem dfrak_family (β : ℝ) (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R) {δ 
     fun u g => by
       have h := divKind_act_smul (N := N) (S := S) β u (-1) g
       simpa using h
-  have fN := FamX.neg dk hact fCPSA
+  have fN := FamE.neg dk hact fCPSA
   have fA16 := fA4.mono_rate sk1.nonneg (by linarith : δ / 16 ≤ δ / 2)
   refine (fA16.add fN).congr (by simp only [BA, Bd]) rfl rfl fun Φ _ => ?_
   simp only [sub_eq_add_neg]
@@ -209,11 +233,15 @@ theorem dfrak_family (β : ℝ) (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R) {δ 
 theorem gpt_family (β : ℝ) (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R) {δ : ℝ} (hδ : 0 < δ)
     (hr1 : (S.toContSeq).r1 (1 / 4) δ ≤ RM) (hP : ∀ Φ, P Φ → Admissible hD RW 𝔔 Set.univ Φ)
     {BG BF Bd : ℝ} {Gop : Quad S N → F1 →L[ℂ] F1} {Fop : Quad S N → E3 →L[ℂ] F1} {dop : Quad S N → F1 →L[ℂ] E3}
-    (hG : FamX hD RW G 𝔔 sourceKind1 (fieldKind1 β) BG 1 δ P Gop)
-    (hF : FamX hD RW G 𝔔 (divKind β) (fieldKind1 β) BF 1 δ P Fop)
-    (hd : FamX hD RW G 𝔔 sourceKind1 (divKind β) Bd 0 δ P dop) :
-    FamX hD RW G 𝔔 sourceKind1 (fieldKind1 β)
-      (BG + (S.toContSeq).c1 (1 / 4) δ * countN2 S.L RW * BF * Bd) 1 (δ / 2) P
+    {IG IFF Idd : Type} {ωG : IG → RWalk hD RW} {KG : IG → Quad S N → F1 →L[ℂ] F1}
+    {ωF : IFF → RWalk hD RW} {KF : IFF → Quad S N → E3 →L[ℂ] F1} {ωd : Idd → RWalk hD RW}
+    {Kd : Idd → Quad S N → F1 →L[ℂ] E3}
+    (hG : FamE hD RW G 𝔔 sourceKind1 (fieldKind1 β) BG 1 δ P ωG KG Gop)
+    (hF : FamE hD RW G 𝔔 (divKind β) (fieldKind1 β) BF 1 δ P ωF KF Fop)
+    (hd : FamE hD RW G 𝔔 sourceKind1 (divKind β) Bd 0 δ P ωd Kd dop) :
+    FamE hD RW G 𝔔 sourceKind1 (fieldKind1 β)
+      (BG + (S.toContSeq).c1 (1 / 4) δ * countN2 S.L RW * BF * Bd) 1 (δ / 2) P (Sum.elim ωG (prodW ωF ωd))
+      (Sum.elim KG (fun ι Φ => -(prodK (ω := ωF) (ω' := ωd) KF Kd ι Φ)))
       (fun Φ => Gop Φ - (Fop Φ).comp (dop Φ)) := by
   have sk1 := sourceKind1_isBlockNorm (N := N) (S := S)
   have dk := divKind_isBlockNorm (N := N) (S := S) β
@@ -230,7 +258,7 @@ theorem gpt_family (β : ℝ) (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R) {δ : 
     funext μ x
     show Ad (u x) (-(g μ x)) = -(Ad (u x) (g μ x))
     simp [Ad]
-  have fN := FamX.neg fk1 hact fp
+  have fN := FamE.neg fk1 hact fp
   refine ((hG.mono_rate sk1.nonneg (half_le_self hδ.le)).add fN).congr rfl rfl rfl fun Φ _ => ?_
   simp only [sub_eq_add_neg]
 

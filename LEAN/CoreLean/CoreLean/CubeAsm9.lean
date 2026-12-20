@@ -1,4 +1,5 @@
 import CoreLean.CubeAsm8
+import CoreLean.CubeInv6G
 
 /-! # `lem:cube-terms`(v) at two representatives: the term of the near function
 
@@ -12,6 +13,8 @@ second representative `q^u` with `Ad_u𝓗` is that at `q` with `𝓗`. The laws
 the set with the two radii `2c₂₀𝗆` on the bonds within `½Ma_n` of `X` and `C_dε/2` (`box_function_term`, under the
 condition on `M`), the real invariance on the ball `min(r_I, c_I𝗆, 2c₂₀𝗆, C_dε/2)` (`invReal_term`), and the data
 along `t𝐀₁` within the radii `/(4(P + 1))` (`near_data_two`).
+The constant `c = u(x_□)` may be either kind of `GoodConst`: `e^{iμ}` with `μ ∈ 𝔤^c`, `‖μ‖ ⩽ 1/8`, or an element of `G`
+(the last statement of (v): "This applies to every gauge transformation `u` of the sites of `□₀` with values in `G`").
 * `cube_terms_v_near`. -/
 
 open Set Metric
@@ -32,13 +35,15 @@ open Classical in
 /-- **`lem:cube-terms`(v) for `𝗇_𝖥`, for a term** (see the module documentation). -/
 theorem cube_terms_v_near (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hN : 1 ≤ N) (R₀ : SeqDom)
-    (hL11 : 11 ≤ R₀.L) (P₀ : DerivedConstants hG R₀.L) (hP₀ : P₀.Good) (β : ℝ) :
+    (hL11 : 11 ≤ R₀.L) (P₀ : DerivedConstants hG R₀.L) (hP₀ : P₀.Good) (β : ℝ) (cζ : ℝ)
+    (hcζ : 0 ≤ cζ) :
     ∃ c₀ a Cct CM : ℝ, 0 < c₀ ∧ 0 < a ∧ 0 < Cct ∧ 0 < CM ∧
     ∀ (S : SeqDom) (Q : PairSetting hG S), S.L = R₀.L → Q.P.SameNumbers P₀ → Q.P.ϱ ≤ Q.layer.ϱb →
       2 * (27 + S.L) * S.L ^ Q.mc ≤ S.L ^ S.mM → Q.βd ≤ Q.P.βb → Q.βd = β → 10 * S.L ^ S.mM < S.L ^ S.mT →
       6 ≤ S.L ^ S.mM →
     ∀ (n : ℕ) (hn : n + 1 ≤ S.k), 1 ≤ n →
-    ∀ (k : Fin 4 → Fin (stepQ S n)) (c : CubeChart Q n hn k) {α₀' α₁' : ℝ}, 0 ≤ α₀' → 0 ≤ α₁' →
+    ∀ (k : Fin 4 → Fin (stepQ S n)) (c : CubeChart Q n hn k)
+      (ζ : Site (SequenceAverages.N0 S) → ℝ), CubeZetaHyp S n k cζ ζ → ∀ {α₀' α₁' : ℝ}, 0 ≤ α₀' → 0 ≤ α₁' →
       (S.L : ℝ) ^ S.mM * (α₀' + α₁') ≤ c₀ →
     ∀ (C₁₇ : ℝ) (g : CubeGauge Q n hn k α₀' α₁' (baseSite S n k)), (∀ q U A', g.w q U A' = c.w q U) →
       0 ≤ C₁₇ → 16 * (C₁₇ * ((S.L : ℝ) ^ S.mM * (α₀' + α₁'))) ≤ 1 →
@@ -61,7 +66,7 @@ theorem cube_terms_v_near (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G
     -- the second representative
     ∀ (u : Site (SequenceAverages.N0 S) → (Matrix (Fin N) (Fin N) ℂ)ˣ) U' A'', (∀ x, u x ∈ G.complexified) →
       CubePairRep Q (n + 1) hn (cube0 S n k) α₀' α₁' (gaugePair S u (cubeMkPair n k A' U J)) U' A'' →
-    ∀ μ : Mat, μ ∈ G.lieC → ‖μ‖ ≤ 1 / 8 → u (baseSite S n k) = expU (Complex.I • μ) →
+    GoodConst G (u (baseSite S n k)) →
     -- the term
     ∀ {j : ℕ} (_ : 1 ≤ j) (hjn : j ≤ n)
       (c' : ZoneChart S Q (cube0 S n k) j (hjn.trans (Nat.le_of_succ_le hn)))
@@ -75,13 +80,15 @@ theorem cube_terms_v_near (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G
       boxInt Q (cube0 S n k) (hjn.trans (Nat.le_of_succ_le hn)) (nearTerm c' T.E X z)
           (g.h (gaugePair S u (cubeMkPair n k A' U J)) U' A'')
           (cubeFieldA S (cubeTheta g (gaugePair S u (cubeMkPair n k A' U J)) U' A'') (outerZeta S n k) (AdF1 u H))
-          (cubeFieldA S (cubeTheta g (gaugePair S u (cubeMkPair n k A' U J)) U' A'') (stepZeta S n k) (AdF1 u H)) =
+          (cubeFieldA S (cubeTheta g (gaugePair S u (cubeMkPair n k A' U J)) U' A'') ζ (AdF1 u H)) =
         boxInt Q (cube0 S n k) (hjn.trans (Nat.le_of_succ_le hn)) (nearTerm c' T.E X z)
           (g.h (cubeMkPair n k A' U J) U A')
           (cubeFieldA S (cubeTheta g (cubeMkPair n k A' U J) U A') (outerZeta S n k) H)
-          (cubeFieldA S (cubeTheta g (cubeMkPair n k A' U J) U A') (stepZeta S n k) H) := by
+          (cubeFieldA S (cubeTheta g (cubeMkPair n k A' U J) U A') ζ H) := by
   classical
-  obtain ⟨c₀S, Ccu, hc₀S, hCcu, hSet⟩ := cube_terms_setting G hG hGc hconn hN R₀ hL11 P₀ hP₀
+  obtain ⟨c₀S, Ccu0, hc₀S, hCcu0, hSet⟩ := cube_terms_setting G hG hGc hconn hN R₀ hL11 P₀ hP₀
+  obtain ⟨Ccu, hCcudef⟩ : ∃ C : ℝ, C = Ccu0 * (1 + cζ) := ⟨_, rfl⟩
+  have hCcu : 0 < Ccu := by rw [hCcudef]; positivity
   obtain ⟨c₁, hc₁, hTC⟩ := cube_theta_cov_C G hG hGc hconn hN R₀ hL11 P₀ hP₀
   obtain ⟨aF, c₂₀F, C₂₀F, cF, rF, haF, hc₂₀F, hC₂₀F, -, -, hBF⟩ := box_function_term G hG hGc hconn R₀ P₀ hP₀
   obtain ⟨aI, cI, rI, haI, hcI, hrI, hIT⟩ := invReal_term G hG hGc hconn R₀ P₀ hP₀
@@ -95,8 +102,8 @@ theorem cube_terms_v_near (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G
   have hK : 0 ≤ K := by positivity
   refine ⟨min c₀S c₁, min aF aI, (Ccu + 1) / c₀D + K / c₂₀F + K / Cdε + 1, C₂₀F, lt_min hc₀S hc₁,
     lt_min haF haI, by positivity, hC₂₀F, ?_⟩
-  intro S Q hSL hSame hϱ hM hβd hββ h10 hM6 n hn hn1 k c α₀' α₁' hα₀' hα₁' hsm C₁₇ g hgw hC₁₇ h16 hdec U J A' hq
-    hh1 hh2 hland hgauge H η hη hHl hH u U' A'' hu hq' μ hμ hμn hu0 j hj1 hjn c' X hXl hX3 α₀ α₁ E₀ κ hα₀ hα₁ hα₀a
+  intro S Q hSL hSame hϱ hM hβd hββ h10 hM6 n hn hn1 k c ζ hζ α₀' α₁' hα₀' hα₁' hsm C₁₇ g hgw hC₁₇ h16 hdec U J A' hq
+    hh1 hh2 hland hgauge H η hη hHl hH u U' A'' hu hq' hgood j hj1 hjn c' X hXl hX3 α₀ α₁ E₀ κ hα₀ hα₁ hα₀a
     hα₁a T z hz hMc hδM hC1 hC2
   set Cct := (Ccu + 1) / c₀D + K / c₂₀F + K / Cdε + 1 with hCctdef
   have hnk : n ≤ S.k := Nat.le_of_succ_le hn
@@ -141,11 +148,16 @@ theorem cube_terms_v_near (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G
     have h3 : K * (η + γ₀) = 16 * (Pn + 1) * (KD * (Ccu + 1) * (η + γ₀)) := by rw [hKdef]; ring
     nlinarith only [h, h2, h3, hCdε, hPn, hKD]
   -- the setting
-  obtain ⟨hΘC, hΘK, hBs, hBo⟩ := hSet S Q hSL hSame hϱ hM h10 hM6 n hn hn1 k c hα₀' hα₁'
+  obtain ⟨hΘC, hΘK, hBsζ, hBo0⟩ := hSet S Q hSL hSame hϱ hM h10 hM6 n hn hn1 k c hα₀' hα₁'
     (hsm.trans (min_le_left _ _)) C₁₇ g hgw hC₁₇ h16 hdec _ U A' hq hh1 hh2 hgauge H η hH
+  have hBs := hBsζ cζ ζ hcζ hζ
+  rw [← hCcudef] at hBs
+  have hBo := hBo0.of_le (show Ccu0 * η ≤ Ccu * η by
+    rw [hCcudef]
+    exact mul_le_mul_of_nonneg_right (by nlinarith only [hCcu0, hcζ]) hη.le)
   have hhl : ∀ μ x, g.h (cubeMkPair n k A' U J) U A' μ x ∈ G.lieC := g.lie _ U A' hq
   have hHs : sp S.L S.k n * sup1On S (cube4 S n k) H ≤ η := hH.sup
-  obtain ⟨-, hδl, hAl, -, -, -⟩ := cube_fields hG hnk k hΘC hΘK hHl hHs hM6 hjn
+  obtain ⟨-, hδl, hAl, -, -, -⟩ := cube_fields hG hnk k hζ hΘC hΘK hHl hHs hM6 hjn
   rw [hββ] at hBs hBo
   -- the laws of the gauge of the cube
   have hlaw := hTC c₁ hc₁ le_rfl S Q hSL hSame hϱ hM h10 n hn k hα₀' hα₁' (hsm.trans (min_le_right _ _)) g _ U A' u
@@ -155,12 +167,12 @@ theorem cube_terms_v_near (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G
       AdF1 (fun _ => u (baseSite S n k)) (g.h (cubeMkPair n k A' U J) U A') :=
     funext fun μ' => funext fun y => hhlaw μ' y
   have hsub := cube4_sub_cube0 S hnk k
-  have hζs : ∀ x, stepZeta S n k x ≠ 0 → S.ef x ∈ cube0 S n k := fun x hx =>
-    hsub (stepZeta_deep S hnk k hx (S.ef x) (by rw [dist_self]; positivity))
+  have hζs : ∀ x, ζ x ≠ 0 → S.ef x ∈ cube0 S n k := fun x hx =>
+    hsub (hζ.deep x hx (S.ef x) (by rw [dist_self]; positivity))
   have hζo : ∀ x, outerZeta S n k x ≠ 0 → S.ef x ∈ cube0 S n k := fun x hx =>
     hsub (outerZeta_deep S hnk hM6 k hx (S.ef x) (by rw [dist_self]; positivity))
   rw [hh', cubeFieldA_conj S k _ _ u _ hlaw (outerZeta S n k) hζo H,
-    cubeFieldA_conj S k _ _ u _ hlaw (stepZeta S n k) hζs H, hu0]
+    cubeFieldA_conj S k _ _ u _ hlaw ζ hζs H]
   -- the zone of `□₀` and the function of the term
   have h0j := cube0_isCubeUnion_lower S hn k hj1 (by omega)
   obtain ⟨hcol0, hRM0, -⟩ := zone_setting_facts G hG R₀ P₀ hP₀ S Q hSL hSame hϱ hM hj1 hj h0j
@@ -184,11 +196,11 @@ theorem cube_terms_v_near (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G
   have hr₂ : 0 < Cdε / 2 := by positivity
   set r₀ := min (min rI (cI * min α₀ α₁)) (min (2 * c₂₀F * min α₀ α₁) (Cdε / 2)) with hr₀def
   have hr₀ : 0 < r₀ := lt_min (lt_min hrI (by positivity)) (lt_min hr₁ hr₂)
-  refine boxInt_conj_two hGc hG Q (cube0 S n k) hj hcol0 hRM0
+  refine boxInt_conj_two_good hGc hG Q (cube0 S n k) hj hcol0 hRM0
     (nearBonds (zoneT S Q (cube0 S n k) j hj) X (gridSide S (S.L ^ S.mM) n / 2)) _ hr₁ hr₂
     (fun B h1 h2 => (hhol2 B h1 (by rw [hCdQ]; linarith only [h2])).1) hr₀ ((min_le_right _ _).trans (min_le_left _ _))
     ((min_le_right _ _).trans (min_le_right _ _))
-    (fun B hBr hB g' hg' => inv_conj_real hinv B hBr (hB.trans_le (min_le_left _ _)) hg') μ hμ hμn _ _ _
+    (fun B hBr hB g' hg' => inv_conj_real hinv B hBr (hB.trans_le (min_le_left _ _)) hg') _ hgood _ _ _
     (fun t ht => ?_)
   obtain ⟨f1, f2, f3, fl⟩ := scaled_field S hG (cube0 S n k) n β _ hα₂.le hBo.sup hBo.grad hBo.holder hAl ht.1 ht.2
   obtain ⟨hd, hBl, hδl', hBn, hBr⟩ := hND S Q hSL hSame hϱ hM hn k hj1 hjn hX3 hδM _ _ _ fl hδl hhl hα₂ hγ₀ hcD f1 f2 f3
@@ -201,13 +213,15 @@ open Classical in
 /-- **`lem:cube-terms`(v) for `𝗇_𝖥`, for an action term** (see the module documentation). -/
 theorem cube_terms_v_near_action (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hN : 1 ≤ N) (R₀ : SeqDom)
-    (hL11 : 11 ≤ R₀.L) (P₀ : DerivedConstants hG R₀.L) (hP₀ : P₀.Good) (β : ℝ) :
+    (hL11 : 11 ≤ R₀.L) (P₀ : DerivedConstants hG R₀.L) (hP₀ : P₀.Good) (β : ℝ) (cζ : ℝ)
+    (hcζ : 0 ≤ cζ) :
     ∃ c₀ a Cct CM : ℝ, 0 < c₀ ∧ 0 < a ∧ 0 < Cct ∧ 0 < CM ∧
     ∀ (S : SeqDom) (Q : PairSetting hG S), S.L = R₀.L → Q.P.SameNumbers P₀ → Q.P.ϱ ≤ Q.layer.ϱb →
       2 * (27 + S.L) * S.L ^ Q.mc ≤ S.L ^ S.mM → Q.βd ≤ Q.P.βb → Q.βd = β → 10 * S.L ^ S.mM < S.L ^ S.mT →
       6 ≤ S.L ^ S.mM →
     ∀ (n : ℕ) (hn : n + 1 ≤ S.k), 1 ≤ n →
-    ∀ (k : Fin 4 → Fin (stepQ S n)) (c : CubeChart Q n hn k) {α₀' α₁' : ℝ}, 0 ≤ α₀' → 0 ≤ α₁' →
+    ∀ (k : Fin 4 → Fin (stepQ S n)) (c : CubeChart Q n hn k)
+      (ζ : Site (SequenceAverages.N0 S) → ℝ), CubeZetaHyp S n k cζ ζ → ∀ {α₀' α₁' : ℝ}, 0 ≤ α₀' → 0 ≤ α₁' →
       (S.L : ℝ) ^ S.mM * (α₀' + α₁') ≤ c₀ →
     ∀ (C₁₇ : ℝ) (g : CubeGauge Q n hn k α₀' α₁' (baseSite S n k)), (∀ q U A', g.w q U A' = c.w q U) →
       0 ≤ C₁₇ → 16 * (C₁₇ * ((S.L : ℝ) ^ S.mM * (α₀' + α₁'))) ≤ 1 →
@@ -230,7 +244,7 @@ theorem cube_terms_v_near_action (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsC
     -- the second representative
     ∀ (u : Site (SequenceAverages.N0 S) → (Matrix (Fin N) (Fin N) ℂ)ˣ) U' A'', (∀ x, u x ∈ G.complexified) →
       CubePairRep Q (n + 1) hn (cube0 S n k) α₀' α₁' (gaugePair S u (cubeMkPair n k A' U J)) U' A'' →
-    ∀ μ : Mat, μ ∈ G.lieC → ‖μ‖ ≤ 1 / 8 → u (baseSite S n k) = expU (Complex.I • μ) →
+    GoodConst G (u (baseSite S n k)) →
     -- the term
     ∀ {j : ℕ} (_ : 1 ≤ j) (hjn : j ≤ n)
       (c' : ZoneChart S Q (cube0 S n k) j (hjn.trans (Nat.le_of_succ_le hn)))
@@ -243,13 +257,15 @@ theorem cube_terms_v_near_action (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsC
       boxInt Q (cube0 S n k) (hjn.trans (Nat.le_of_succ_le hn)) (fun B => actionW (hBase S.L j z) (zoneE c' (dataL hG _ B)))
           (g.h (gaugePair S u (cubeMkPair n k A' U J)) U' A'')
           (cubeFieldA S (cubeTheta g (gaugePair S u (cubeMkPair n k A' U J)) U' A'') (outerZeta S n k) (AdF1 u H))
-          (cubeFieldA S (cubeTheta g (gaugePair S u (cubeMkPair n k A' U J)) U' A'') (stepZeta S n k) (AdF1 u H)) =
+          (cubeFieldA S (cubeTheta g (gaugePair S u (cubeMkPair n k A' U J)) U' A'') ζ (AdF1 u H)) =
         boxInt Q (cube0 S n k) (hjn.trans (Nat.le_of_succ_le hn)) (fun B => actionW (hBase S.L j z) (zoneE c' (dataL hG _ B)))
           (g.h (cubeMkPair n k A' U J) U A')
           (cubeFieldA S (cubeTheta g (cubeMkPair n k A' U J) U A') (outerZeta S n k) H)
-          (cubeFieldA S (cubeTheta g (cubeMkPair n k A' U J) U A') (stepZeta S n k) H) := by
+          (cubeFieldA S (cubeTheta g (cubeMkPair n k A' U J) U A') ζ H) := by
   classical
-  obtain ⟨c₀S, Ccu, hc₀S, hCcu, hSet⟩ := cube_terms_setting G hG hGc hconn hN R₀ hL11 P₀ hP₀
+  obtain ⟨c₀S, Ccu0, hc₀S, hCcu0, hSet⟩ := cube_terms_setting G hG hGc hconn hN R₀ hL11 P₀ hP₀
+  obtain ⟨Ccu, hCcudef⟩ : ∃ C : ℝ, C = Ccu0 * (1 + cζ) := ⟨_, rfl⟩
+  have hCcu : 0 < Ccu := by rw [hCcudef]; positivity
   obtain ⟨c₁, hc₁, hTC⟩ := cube_theta_cov_C G hG hGc hconn hN R₀ hL11 P₀ hP₀
   obtain ⟨aF, c₁₅F, c₂₀F, C₂₀F, rF, haF, -, hc₂₀F, hC₂₀F, -, hBF⟩ := box_function_action G hG hGc hconn R₀ P₀ hP₀
   obtain ⟨rI, hrI, hIT⟩ := invReal_action G hG hGc hconn R₀ P₀ hP₀
@@ -263,8 +279,8 @@ theorem cube_terms_v_near_action (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsC
   have hK : 0 ≤ K := by positivity
   refine ⟨min c₀S c₁, aF, (Ccu + 1) / c₀D + K / c₂₀F + K / Cdε + 1, C₂₀F, lt_min hc₀S hc₁,
     haF, by positivity, hC₂₀F, ?_⟩
-  intro S Q hSL hSame hϱ hM hβd hββ h10 hM6 n hn hn1 k c α₀' α₁' hα₀' hα₁' hsm C₁₇ g hgw hC₁₇ h16 hdec U J A' hq
-    hh1 hh2 hland hgauge H η hη hHl hH u U' A'' hu hq' μ hμ hμn hu0 j hj1 hjn c' z hX3 α₀ α₁ hα₀ hα₁ hα₀a
+  intro S Q hSL hSame hϱ hM hβd hββ h10 hM6 n hn hn1 k c ζ hζ α₀' α₁' hα₀' hα₁' hsm C₁₇ g hgw hC₁₇ h16 hdec U J A' hq
+    hh1 hh2 hland hgauge H η hη hHl hH u U' A'' hu hq' hgood j hj1 hjn c' z hX3 α₀ α₁ hα₀ hα₁ hα₀a
     hα₁a hMc hδM hC1 hC2
   set Cct := (Ccu + 1) / c₀D + K / c₂₀F + K / Cdε + 1 with hCctdef
   have hnk : n ≤ S.k := Nat.le_of_succ_le hn
@@ -309,11 +325,16 @@ theorem cube_terms_v_near_action (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsC
     have h3 : K * (η + γ₀) = 16 * (Pn + 1) * (KD * (Ccu + 1) * (η + γ₀)) := by rw [hKdef]; ring
     nlinarith only [h, h2, h3, hCdε, hPn, hKD]
   -- the setting
-  obtain ⟨hΘC, hΘK, hBs, hBo⟩ := hSet S Q hSL hSame hϱ hM h10 hM6 n hn hn1 k c hα₀' hα₁'
+  obtain ⟨hΘC, hΘK, hBsζ, hBo0⟩ := hSet S Q hSL hSame hϱ hM h10 hM6 n hn hn1 k c hα₀' hα₁'
     (hsm.trans (min_le_left _ _)) C₁₇ g hgw hC₁₇ h16 hdec _ U A' hq hh1 hh2 hgauge H η hH
+  have hBs := hBsζ cζ ζ hcζ hζ
+  rw [← hCcudef] at hBs
+  have hBo := hBo0.of_le (show Ccu0 * η ≤ Ccu * η by
+    rw [hCcudef]
+    exact mul_le_mul_of_nonneg_right (by nlinarith only [hCcu0, hcζ]) hη.le)
   have hhl : ∀ μ x, g.h (cubeMkPair n k A' U J) U A' μ x ∈ G.lieC := g.lie _ U A' hq
   have hHs : sp S.L S.k n * sup1On S (cube4 S n k) H ≤ η := hH.sup
-  obtain ⟨-, hδl, hAl, -, -, -⟩ := cube_fields hG hnk k hΘC hΘK hHl hHs hM6 hjn
+  obtain ⟨-, hδl, hAl, -, -, -⟩ := cube_fields hG hnk k hζ hΘC hΘK hHl hHs hM6 hjn
   rw [hββ] at hBs hBo
   -- the laws of the gauge of the cube
   have hlaw := hTC c₁ hc₁ le_rfl S Q hSL hSame hϱ hM h10 n hn k hα₀' hα₁' (hsm.trans (min_le_right _ _)) g _ U A' u
@@ -323,12 +344,12 @@ theorem cube_terms_v_near_action (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsC
       AdF1 (fun _ => u (baseSite S n k)) (g.h (cubeMkPair n k A' U J) U A') :=
     funext fun μ' => funext fun y => hhlaw μ' y
   have hsub := cube4_sub_cube0 S hnk k
-  have hζs : ∀ x, stepZeta S n k x ≠ 0 → S.ef x ∈ cube0 S n k := fun x hx =>
-    hsub (stepZeta_deep S hnk k hx (S.ef x) (by rw [dist_self]; positivity))
+  have hζs : ∀ x, ζ x ≠ 0 → S.ef x ∈ cube0 S n k := fun x hx =>
+    hsub (hζ.deep x hx (S.ef x) (by rw [dist_self]; positivity))
   have hζo : ∀ x, outerZeta S n k x ≠ 0 → S.ef x ∈ cube0 S n k := fun x hx =>
     hsub (outerZeta_deep S hnk hM6 k hx (S.ef x) (by rw [dist_self]; positivity))
   rw [hh', cubeFieldA_conj S k _ _ u _ hlaw (outerZeta S n k) hζo H,
-    cubeFieldA_conj S k _ _ u _ hlaw (stepZeta S n k) hζs H, hu0]
+    cubeFieldA_conj S k _ _ u _ hlaw ζ hζs H]
   -- the zone of `□₀` and the function of the term
   have h0j := cube0_isCubeUnion_lower S hn k hj1 (by omega)
   obtain ⟨hcol0, hRM0, -⟩ := zone_setting_facts G hG R₀ P₀ hP₀ S Q hSL hSame hϱ hM hj1 hj h0j
@@ -351,11 +372,11 @@ theorem cube_terms_v_near_action (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsC
   rw [hCdQ] at hinv
   set r₀ := min (min rI Cdε) (min (2 * c₂₀F * min α₀ α₁) (Cdε / 2)) with hr₀def
   have hr₀ : 0 < r₀ := lt_min (lt_min hrI hCdε) (lt_min hr₁ hr₂)
-  refine boxInt_conj_two hGc hG Q (cube0 S n k) hj hcol0 hRM0
+  refine boxInt_conj_two_good hGc hG Q (cube0 S n k) hj hcol0 hRM0
     (nearBonds (zoneT S Q (cube0 S n k) j hj) (actSet S j z) (gridSide S (S.L ^ S.mM) n / 2)) _ hr₁ hr₂
     (fun B h1 h2 => (hhol2 B h1 (by rw [hCdQ]; linarith only [h2])).1) hr₀ ((min_le_right _ _).trans (min_le_left _ _))
     ((min_le_right _ _).trans (min_le_right _ _))
-    (fun B hBr hB g' hg' => inv_conj_real hinv B hBr (hB.trans_le (min_le_left _ _)) hg') μ hμ hμn _ _ _
+    (fun B hBr hB g' hg' => inv_conj_real hinv B hBr (hB.trans_le (min_le_left _ _)) hg') _ hgood _ _ _
     (fun t ht => ?_)
   obtain ⟨f1, f2, f3, fl⟩ := scaled_field S hG (cube0 S n k) n β _ hα₂.le hBo.sup hBo.grad hBo.holder hAl ht.1 ht.2
   obtain ⟨hd, hBl, hδl', hBn, hBr⟩ := hND S Q hSL hSame hϱ hM hn k hj1 hjn hX3 hδM _ _ _ fl hδl hhl hα₂ hγ₀ hcD f1 f2 f3

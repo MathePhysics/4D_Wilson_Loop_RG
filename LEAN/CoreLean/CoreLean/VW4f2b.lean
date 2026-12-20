@@ -90,6 +90,72 @@ def vwgOp (Λ : F1 →L[ℂ] F0) (Mo No : F0 →L[ℂ] E3) (X0 : F0 →L[ℂ] F0
   Mo.comp lam' + ((g2 + g3) + (-ContinuousLinearMap.id ℂ E3).comp (Co.comp (Po.comp (Sd.comp (g2 + g3)))))
 
 
+/-- The indices of the second and third groups of `lem:vertex-walks`(ii): `(ω, □, ι)` and `(ω, □)`. -/
+abbrev vwg23I {IΛ IQ IT : Type} (ωΛ : IΛ → RWalk hD RW) (ωQ : IQ → RWalk hD RW) (ωT : IT → RWalk hD RW) : Type :=
+  ProdIdx ωT (prodW ωQ ωΛ) ⊕ ProdIdx ωT ωQ
+
+/-- The walks of the second and third groups. -/
+abbrev vwg23W {IΛ IQ IT : Type} (ωΛ : IΛ → RWalk hD RW) (ωQ : IQ → RWalk hD RW) (ωT : IT → RWalk hD RW) :
+    vwg23I ωΛ ωQ ωT → RWalk hD RW :=
+  Sum.elim (prodW ωT (prodW ωQ ωΛ)) (prodW ωT ωQ)
+
+/-- **The indices of the grouped family of `lem:vertex-walks`(ii)**: `𝓜_□λ`, the second and third groups, and
+`-𝒞P𝒮` after them. -/
+abbrev vwgI {IΛ IQ IT IP : Type} (ωΛ : IΛ → RWalk hD RW) (ωQ : IQ → RWalk hD RW) (ωT : IT → RWalk hD RW)
+    (ωP : IP → RWalk hD RW) : Type :=
+  ProdIdx ωQ ωΛ ⊕ (vwg23I ωΛ ωQ ωT ⊕ ProdIdx ωQ (prodW ωP (prodW ωQ (vwg23W ωΛ ωQ ωT))))
+
+/-- **The walks of the grouped family.** -/
+abbrev vwgW {IΛ IQ IT IP : Type} (ωΛ : IΛ → RWalk hD RW) (ωQ : IQ → RWalk hD RW) (ωT : IT → RWalk hD RW)
+    (ωP : IP → RWalk hD RW) : vwgI ωΛ ωQ ωT ωP → RWalk hD RW :=
+  Sum.elim (prodW ωQ ωΛ) (Sum.elim (vwg23W ωΛ ωQ ωT) (prodW ωQ (prodW ωP (prodW ωQ (vwg23W ωΛ ωQ ωT)))))
+
+/-- The terms of the second group: `W_{ω,0}X⁰_□λ_ι + Σ_μ W_{ω,μ}X^μ_□λ_ι + W_{ω,Δ}N_□λ_ι`. -/
+abbrev vwg2K {IΛ IQ IT : Type} {ωΛ : IΛ → RWalk hD RW} {ωQ : IQ → RWalk hD RW} {ωT : IT → RWalk hD RW}
+    (KΛ : IΛ → Quad S N → F1 →L[ℂ] F0) (KN : IQ → Quad S N → F0 →L[ℂ] E3) (KX0 : IQ → Quad S N → F0 →L[ℂ] F0)
+    (KXm : Fin 4 → IQ → Quad S N → F0 →L[ℂ] F0) (K2 : IT → Quad S N → F0 →L[ℂ] E3)
+    (K3 : Fin 4 → IT → Quad S N → F0 →L[ℂ] E3) (K4 : IT → Quad S N → E3 →L[ℂ] E3) :
+    ProdIdx ωT (prodW ωQ ωΛ) → Quad S N → F1 →L[ℂ] E3 :=
+  fun x Φ => ((K2 x.1.1 Φ).comp ((KX0 x.1.2.1.1 Φ).comp (KΛ x.1.2.1.2 Φ)) +
+    ((K3 0 x.1.1 Φ).comp ((KXm 0 x.1.2.1.1 Φ).comp (KΛ x.1.2.1.2 Φ)) +
+      ((K3 1 x.1.1 Φ).comp ((KXm 1 x.1.2.1.1 Φ).comp (KΛ x.1.2.1.2 Φ)) +
+        ((K3 2 x.1.1 Φ).comp ((KXm 2 x.1.2.1.1 Φ).comp (KΛ x.1.2.1.2 Φ)) +
+          (K3 3 x.1.1 Φ).comp ((KXm 3 x.1.2.1.1 Φ).comp (KΛ x.1.2.1.2 Φ)))))) +
+    (K4 x.1.1 Φ).comp ((KN x.1.2.1.1 Φ).comp ((ContinuousLinearMap.id ℂ F0).comp (KΛ x.1.2.1.2 Φ)))
+
+/-- The terms of the third group: `W_{ω,0}A⁰_□ + Σ_μ W_{ω,μ}A^μ_□`. -/
+abbrev vwg3K {IQ IT : Type} {ωQ : IQ → RWalk hD RW} {ωT : IT → RWalk hD RW}
+    (KA0 : IQ → Quad S N → F1 →L[ℂ] F0) (KAm : Fin 4 → IQ → Quad S N → F1 →L[ℂ] F0)
+    (K2 : IT → Quad S N → F0 →L[ℂ] E3) (K3 : Fin 4 → IT → Quad S N → F0 →L[ℂ] E3) :
+    ProdIdx ωT ωQ → Quad S N → F1 →L[ℂ] E3 :=
+  fun x Φ => (K2 x.1.1 Φ).comp (KA0 x.1.2 Φ) + ((K3 0 x.1.1 Φ).comp (KAm 0 x.1.2 Φ) +
+    ((K3 1 x.1.1 Φ).comp (KAm 1 x.1.2 Φ) + ((K3 2 x.1.1 Φ).comp (KAm 2 x.1.2 Φ) +
+      (K3 3 x.1.1 Φ).comp (KAm 3 x.1.2 Φ))))
+
+/-- The terms of the second and third groups. -/
+abbrev vwg23K {IΛ IQ IT : Type} {ωΛ : IΛ → RWalk hD RW} {ωQ : IQ → RWalk hD RW} {ωT : IT → RWalk hD RW}
+    (KΛ : IΛ → Quad S N → F1 →L[ℂ] F0) (KN : IQ → Quad S N → F0 →L[ℂ] E3) (KX0 : IQ → Quad S N → F0 →L[ℂ] F0)
+    (KXm : Fin 4 → IQ → Quad S N → F0 →L[ℂ] F0) (KA0 : IQ → Quad S N → F1 →L[ℂ] F0)
+    (KAm : Fin 4 → IQ → Quad S N → F1 →L[ℂ] F0) (K2 : IT → Quad S N → F0 →L[ℂ] E3)
+    (K3 : Fin 4 → IT → Quad S N → F0 →L[ℂ] E3) (K4 : IT → Quad S N → E3 →L[ℂ] E3) :
+    vwg23I ωΛ ωQ ωT → Quad S N → F1 →L[ℂ] E3 :=
+  Sum.elim (vwg2K (ωΛ := ωΛ) (ωQ := ωQ) (ωT := ωT) KΛ KN KX0 KXm K2 K3 K4)
+    (vwg3K (ωQ := ωQ) (ωT := ωT) KA0 KAm K2 K3)
+
+/-- **The terms of the grouped family**: `𝓜_□λ_ι`, the second and third groups, and `-𝒞_□P_ι𝒮_□` after them. -/
+abbrev vwgK {IΛ IQ IT IP : Type} {ωΛ : IΛ → RWalk hD RW} {ωQ : IQ → RWalk hD RW} {ωT : IT → RWalk hD RW}
+    {ωP : IP → RWalk hD RW} (KΛ : IΛ → Quad S N → F1 →L[ℂ] F0) (KM KN : IQ → Quad S N → F0 →L[ℂ] E3)
+    (KX0 : IQ → Quad S N → F0 →L[ℂ] F0) (KXm : Fin 4 → IQ → Quad S N → F0 →L[ℂ] F0)
+    (KA0 : IQ → Quad S N → F1 →L[ℂ] F0) (KAm : Fin 4 → IQ → Quad S N → F1 →L[ℂ] F0)
+    (KC : IQ → Quad S N → F0 →L[ℂ] E3) (KS : IQ → Quad S N → E3 →L[ℂ] F0) (K2 : IT → Quad S N → F0 →L[ℂ] E3)
+    (K3 : Fin 4 → IT → Quad S N → F0 →L[ℂ] E3) (K4 : IT → Quad S N → E3 →L[ℂ] E3)
+    (KP : IP → Quad S N → F0 →L[ℂ] F0) : vwgI ωΛ ωQ ωT ωP → Quad S N → F1 →L[ℂ] E3 :=
+  Sum.elim (fun x Φ => (KM x.1.1 Φ).comp ((ContinuousLinearMap.id ℂ F0).comp (KΛ x.1.2 Φ)))
+    (Sum.elim (vwg23K (ωΛ := ωΛ) (ωQ := ωQ) (ωT := ωT) KΛ KN KX0 KXm KA0 KAm K2 K3 K4)
+      (fun x Φ => (-ContinuousLinearMap.id ℂ E3).comp ((KC x.1.1 Φ).comp ((KP x.1.2.1.1 Φ).comp
+        ((KS x.1.2.1.2.1.1 Φ).comp (vwg23K (ωΛ := ωΛ) (ωQ := ωQ) (ωT := ωT) KΛ KN KX0 KXm KA0 KAm K2 K3 K4
+          x.1.2.1.2.1.2 Φ))))))
+
 /-- **The grouped family of `lem:vertex-walks`(ii)** from the families of the factors with explicit index sets, its
 expansions, and the dependence of the `1`-forms of its terms on the quadruple. -/
 theorem vw_ii_grouped (β : ℝ) (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R) {δ : ℝ} (hδ : 0 < δ)
@@ -144,11 +210,14 @@ theorem vw_ii_grouped (β : ℝ) (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R) {δ
         K3 3 j Φ (KAm 3 q Φ A)))) =
       K2 j Φ₂ (KA0 q Φ₂ A) + (K3 0 j Φ₂ (KAm 0 q Φ₂ A) + (K3 1 j Φ₂ (KAm 1 q Φ₂ A) + (K3 2 j Φ₂ (KAm 2 q Φ₂ A) +
         K3 3 j Φ₂ (KAm 3 q Φ₂ A))))) :
-    ∃ (I : Type) (ω : I → RWalk hD RW) (b : I → ℝ) (K : I → Quad S N → F1 →L[ℂ] E3),
-      IsWalkFamily G (fieldKind1 β) (divKind β) 𝔔 (vwgC S RW δ Bx By) (-1) (δ / 32) ω b K ∧
-      (∀ Φ, P Φ → IsWalkExpansion K Φ (vwgOp (Λo Φ) (Mo Φ) (No Φ) (X0o Φ) (fun μ => Xmo μ Φ) (A0o Φ)
+    ∃ b : vwgI ωΛ ωQ ωT ωP → ℝ,
+      IsWalkFamily G (fieldKind1 β) (divKind β) 𝔔 (vwgC S RW δ Bx By) (-1) (δ / 32) (vwgW ωΛ ωQ ωT ωP) b
+        (vwgK (ωΛ := ωΛ) (ωQ := ωQ) (ωT := ωT) (ωP := ωP) KΛ KM KN KX0 KXm KA0 KAm KC KS K2 K3 K4 KP) ∧
+      (∀ Φ, P Φ → IsWalkExpansion
+        (vwgK (ωΛ := ωΛ) (ωQ := ωQ) (ωT := ωT) (ωP := ωP) KΛ KM KN KX0 KXm KA0 KAm KC KS K2 K3 K4 KP) Φ (vwgOp (Λo Φ) (Mo Φ) (No Φ) (X0o Φ) (fun μ => Xmo μ Φ) (A0o Φ)
         (fun μ => Amo μ Φ) (T2o Φ) (fun μ => T3o μ Φ) (T4o Φ) (Po Φ) (Co Φ) (So Φ))) ∧
-      ∀ ι Φ Φ₂, Rel Φ Φ₂ → ∀ A, fSource Φ.U (K ι Φ A) = fSource Φ.U (K ι Φ₂ A) := by
+      ∀ ι Φ Φ₂, Rel Φ Φ₂ → ∀ A, fSource Φ.U ((vwgK (ωΛ := ωΛ) (ωQ := ωQ) (ωT := ωT) (ωP := ωP) KΛ KM KN KX0 KXm KA0 KAm KC KS K2 K3 K4 KP) ι Φ A) =
+        fSource Φ.U ((vwgK (ωΛ := ωΛ) (ωQ := ωQ) (ωT := ωT) (ωP := ωP) KΛ KM KN KX0 KXm KA0 KAm KC KS K2 K3 K4 KP) ι Φ₂ A) := by
   have sk := sourceKind_isBlockNorm (N := N) (S := S)
   have fk := fieldKind_isBlockNorm (N := N) (S := S) β
   have fk1 := fieldKind1_isBlockNorm (N := N) (S := S) β
@@ -242,7 +311,7 @@ theorem vw_ii_grouped (β : ℝ) (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R) {δ
   have f1 := ((prod_family hsep hM hΛf fk1 fk hδ r0 (hp_le (by norm_num) l0)).congr_params rfl
     (show (-2 : ℤ) + 1 = -1 by norm_num) rfl).mono_rate fk1.nonneg (by linarith : δ / 32 ≤ δ / 2)
   have tot := f1.sum ((g23.mono_rate fk1.nonneg (by linarith : δ / 32 ≤ δ / 4)).sum g4)
-  refine ⟨_, _, _, _, tot.congr_params ?_ rfl rfl, fun Φ hΦP => ?_, ?_⟩
+  refine ⟨_, tot.congr_params ?_ rfl rfl, fun Φ hΦP => ?_, ?_⟩
   · simp only [vwgC, Int.natAbs_one, Int.natAbs_neg, Int.natAbs_zero, pow_one, pow_zero]
     norm_num
     ring

@@ -89,13 +89,13 @@ theorem parameter_field {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClosed G.m
     ∃ (m₀ e₀ mw : ℕ) (aw ccube cE γb δ : ℝ), 0 < aw ∧ 0 < ccube ∧ 0 < cE ∧ cE ≤ ccube ∧ 0 < γb ∧ 0 < δ ∧
     ∀ mM : ℕ, ∃ (B γ₀ c₁₂ C₁₉ : ℝ) (R3 R5 : ℝ → ℝ), 0 < B ∧ 0 < γ₀ ∧ 0 < c₁₂ ∧ 0 ≤ C₁₉ ∧
     ∀ γ : ℝ, 0 < γ → γ ≤ γ₀ →
-    ∀ S : SeqDom, S.L = R₀.L → S.mM = mM → ∀ (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R) {e m' : ℕ},
-      m' + 1 ≤ e → e + 1 ≤ S.mM →
+    ∀ S : SeqDom, S.L = R₀.L → S.mM = mM → ∀ (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R) {e m' : ℕ}
+      (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM),
       10 * S.L ^ S.mM < S.L ^ S.mT → 2 ≤ e → m₀ ≤ m' → e₀ ≤ e → mw ≤ S.mM → 21 * R₀.L ≤ S.L ^ (e - m') →
       (∀ l, 4 * SequenceAverages.hS S + 4 ≤ MultiscaleAverages.nn (SequenceAverages.hS S) S.mT S.k l) →
       21 * (S.L : ℝ) * (S.L : ℝ) ^ S.mM ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) →
       27 * ((20 + 2 * RW) * S.L) ≤ S.R →
-    ∀ (RX : ℕ), 32 * S.L ≤ RX → RX ≤ RW →
+    ∀ (RX : ℕ), 32 * S.L ≤ RX → ∀ (hRXW : RX ≤ RW),
     ∀ (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))),
     let 𝔔 := QXT (hM := hM) (hR := hR) (N := N) G ccube cE RX γ β
     let D := S.ef ⁻¹' (Set.univ : Set (Tor (ellT S.L S.mT)))
@@ -104,13 +104,18 @@ theorem parameter_field {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClosed G.m
     let Qsa := fun Φ : Quad S N => LinearMap.toContinuousLinearMap (QseqStar S (fun _ => True) lg Φ.U)
     let good := fun Φ : Quad S N => Admissible hD RW 𝔔 Set.univ Φ ∧ WalkConfig G S Set.univ aw Φ.U ∧
       (∀ μ ν x, Φ.K ν μ x = -Φ.K μ ν x) ∧ ∀ x, Φ.ψ x ∈ G.lieC
-    ∃ (IH : Type) (ωH : IH → RWalk hD RW) (bH : IH → ℝ)
-      (KH : IH → Quad S N → (LBond S → Matrix (Fin N) (Fin N) ℂ) →L[ℂ] Form1 N (SequenceAverages.N0 S))
-      (I0 : Type) (ω0 : I0 → RWalk hD RW) (b0 : I0 → ℝ)
-      (K0 : I0 → Quad S N → (LBond S → Matrix (Fin N) (Fin N) ℂ) →L[ℂ] Form1 N (SequenceAverages.N0 S))
-      (IT : Type) (ωT : IT → RWalk hD RW) (bT : IT → ℝ)
-      (KT : IT → Quad S N → (Form2 N (SequenceAverages.N0 S) × Form0 N (SequenceAverages.N0 S) ×
-        Form1 N (SequenceAverages.N0 S)) →L[ℂ] Form1 N (SequenceAverages.N0 S)),
+    -- the families of `H`, `H₀` (`lem:minimiser-walks`(i), (ii)) and `G̃` (`lem:second-operator-walks`(iv))
+    let IH := Trip3 (tωP hD RW hRW) (walkZ hD RW) (tωM hD hRW hRXW)
+    let ωH := trip3W (tωP hD RW hRW) (walkZ hD RW) (tωM hD hRW hRXW)
+    let KH := tKH hme heM hD G hG hRW hRXW γb
+    let I0 := Trip3 (tωG hD hRW) (walkZ hD RW) (tωY hD hRW hRXW)
+    let ω0 := trip3W (tωG hD hRW) (walkZ hD RW) (tωY hD hRW hRXW)
+    let K0 := tKH0 hme heM hD G hG hRW hRXW γb
+    let IT := (dwTI hD RW hRW ⊕ ProdIdx (tωC hD hRW hRXW) (dwTW hD RW hRW)) ⊕
+      ProdIdx (tωB hD hRW hRXW) (tωT3 hD hRW hRXW)
+    let ωT := tωGt hD hRW hRXW
+    let KT := tKGt hme heM hD G hG hRW hRXW γb
+    ∃ (bH : IH → ℝ) (b0 : I0 → ℝ) (bT : IT → ℝ),
     -- (i) the family of `H`
     (IsWalkFamily G (dataKind S) (fieldKind1 β) 𝔔 B (-1) δ ωH bH KH ∧ LieValued G KH ∧
       (∀ i Φ f μ x, x ∉ enl (ωH i).first.1 0 → KH i Φ f μ x = 0) ∧ (∀ i, (ωH i).first.2 = 0) ∧
@@ -169,12 +174,13 @@ theorem parameter_field {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClosed G.m
   obtain ⟨c₁₂, C₁₉, R3, R5, hc12, hC19, hUU⟩ := hU RW B (zero_lt_one.trans_le hB1)
   refine ⟨B, γ₀, c₁₂, C₁₉, R3, R5, zero_lt_one.trans_le hB1, hγ₀, hc12, hC19, ?_⟩
   intro γ hγ hγγ₀ S hSL hmM hM hR e m' hme heM h10 he hm he₀ hmw hRe hnn hRM hsep RX hRX hRXW hD 𝔔 D lg Gv Qsa good
+    IH ωH KH I0 ω0 K0 IT ωT KT
   have hC := hSm γ₀ hγ₀ le_rfl S hSL hmM hM hR hme heM h10 he hm he₀ ((le_max_left _ _).trans hmw) hRe hnn hRM hsep
     RX hRX hRXW hD
-  obtain ⟨-, -, ⟨Iπ, ωπ, bπ, Kπ, -, -, hπinv⟩, -, -, -, -, ⟨Ic, ωc, bc, Kc, -, -, hcinv⟩, -, -, -,
-    ⟨IT, ωT, bT, KT, hTr, hTfac, hTL, hTV, hTf, hTexp⟩,
-    ⟨IH, ωH, bH, KH, hHr, hHread, hHL, hHV, hHf, hHexp⟩,
-    ⟨I0, ω0, b0, K0, h0r, h0read, h0L, h0V, h0f, h0U, h0exp⟩⟩ := hC
+  obtain ⟨-, -, ⟨bπ, -, -, hπinv⟩, -, -, -, -, ⟨bc, -, -, hcinv⟩, -, -, -,
+    ⟨bT, hTr, hTfac, hTL, hTV, hTf, hTexp⟩,
+    ⟨bH, hHr, hHread, hHL, hHV, hHf, hHexp⟩,
+    ⟨b0, h0r, h0read, h0L, h0V, h0f, h0U, h0exp⟩⟩ := hC
   -- the families on `𝔔_X(c'_cube, c'_E, γ)`, at the rate `δ`, with the constant `B`
   have hsub : ∀ q r, 𝔔 q r ⊆ QXT (hM := hM) (hR := hR) (N := N) G ccube cE RX γ₀ β q r := fun q r =>
     QXT_sub G (min_le_left _ _) (min_le_left _ _) hγγ₀ RX β q r
@@ -223,7 +229,7 @@ theorem parameter_field {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClosed G.m
   have hTf' : IsWalkFamily G (divKind β) (fieldKind1 β) 𝔔 B 1 δ ωT bT KT :=
     ((hTf.mono hsub).mono_rate dvn (le_of_eq (by rw [hδdef]; ring))).mono_B hD (le_trans (by
       simp only [sowB]; exact le_max_of_le_right (le_max_right _ _)) (le_of_eq hBS))
-  refine ⟨IH, ωH, bH, KH, I0, ω0, b0, K0, IT, ωT, bT, KT,
+  refine ⟨bH, b0, bT,
     ⟨hHf', hHL, hHV, hHr, hHread, fun Φ hΦ => hHexp Φ (hgood Φ hΦ), hHid⟩,
     ⟨h0f', h0L, h0V, h0r, h0read, h0U, fun Φ hΦ => ?_⟩,
     ⟨hTf', hTL, hTV, hTr, hTfac, fun Φ hΦ => hTexp Φ (hgood Φ hΦ), hTid⟩, ?_⟩

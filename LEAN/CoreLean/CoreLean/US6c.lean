@@ -80,12 +80,15 @@ theorem block_famx (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R
     {P : Quad S N → Prop} (hP : ∀ Φ, P Φ → Admissible hD RW 𝔔 Set.univ Φ)
     (hQlie : ∀ Φ, P Φ → ∀ (x : F1) (c : LBond S), Qseq S (fun _ => True) logM Φ.U (piF1 hG DD x) c ∈ G.lieC)
     (X : Quad S N → Module.End ℂ F1) {Clf θF : ℝ}
-    (hQf : FamX hD RW G 𝔔 (fieldKind1 β') (dataKind S) Clf 1 δ P
+    {IQf : Type} {ωQf : IQf → RWalk hD RW} {KQf : IQf → Quad S N → _}
+    (hQf : FamE hD RW G 𝔔 (fieldKind1 β') (dataKind S) Clf 1 δ P ωQf KQf
       (fun Φ => LinearMap.toContinuousLinearMap (Qseq S (fun _ => True) logM Φ.U)))
-    (hFf : FamX hD RW G 𝔔 sourceKind1 (fieldKind1 β') θF 1 δ P
+    {IFf : Type} {ωFf : IFf → RWalk hD RW} {KFf : IFf → Quad S N → _}
+    (hFf : FamE hD RW G 𝔔 sourceKind1 (fieldKind1 β') θF 1 δ P ωFf KFf
       (fun Φ => LinearMap.toContinuousLinearMap
         (cinv (piF1 hG DD) (X Φ) - GsD S hG (fun _ => True) logM Φ.U 1 DD (aC_ne S))))
-    (hQsf : FamX hD RW G 𝔔 (dataKind S) sourceKind1 Clf 0 δ P
+    {IQsf : Type} {ωQsf : IQsf → RWalk hD RW} {KQsf : IQsf → Quad S N → _}
+    (hQsf : FamE hD RW G 𝔔 (dataKind S) sourceKind1 Clf 0 δ P ωQsf KQsf
       (fun Φ => LinearMap.toContinuousLinearMap (QseqStar S (fun _ => True) logM Φ.U)))
     {IY : Type} {ωY : IY → RWalk hD RW} {bY : IY → ℝ} {KY : IY → Quad S N → E →L[ℂ] E}
     (hY : IsWalkFamily G (dataKind S) (dataKind S) 𝔔Y Cinv (-2) (θΓ / 8) ωY bY KY)
@@ -101,20 +104,24 @@ theorem block_famx (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R
         (cinv (piF1 hG DD) (X Φ) - GsD S hG (fun _ => True) logM Φ.U 1 DD (aC_ne S))).comp
         (LinearMap.toContinuousLinearMap (QseqStar S (fun _ => True) logM Φ.U)))
     let B0 := fun Φ : Quad S N => yop S hG DD Φ.U + zsum hG γb hD
+    -- the families: `𝒵 = Q·F·Q^*`, `(B₀ + 𝒵)^{-1}`, and `(B₀ + 𝒵)^{-1} - B₀^{-1}`
+    let ωZ := prodW ωQf (prodW ωFf ωQsf)
+    let KZ := prodK (ω := ωQf) (ω' := prodW ωFf ωQsf) KQf (prodK (ω := ωFf) (ω' := ωQsf) KFf KQsf)
     (∀ k : ℕ, k ≤ 3 → (S.toContSeq).r1 (1 / 4) (δD / 2 ^ k) ≤ RM ∧ (S.toContSeq).r1 (1 / 2) (δD / 2 ^ k) ≤ RM ∧
       8 * Real.log S.L ≤ δD / 2 ^ k * RM) →
     (S.toContSeq).c1 (1 / 2) (δD / 4) * countN2 S.L RW * θZY ≤ 1 / 2 →
-    FamX hD RW G 𝔔 (dataKind S) (dataKind S) θZ 2 (δ / 4) P Zop ∧
+    FamE hD RW G 𝔔 (dataKind S) (dataKind S) θZ 2 (δ / 4) P ωZ KZ Zop ∧
     (∀ Φ, P Φ → IsUnit (B0 Φ) ∧ IsUnit (B0 Φ + Zop Φ) ∧
       cinv (piFun hG (LBond S)) (Qseq S (fun _ => True) logM Φ.U ∘ₗ cinv (piF1 hG DD) (X Φ) ∘ₗ
         QseqStar S (fun _ => True) logM Φ.U) =
         ((Ring.inverse (B0 Φ + Zop Φ) : E →L[ℂ] E) : E →ₗ[ℂ] E) * piFun hG (LBond S)) ∧
-    FamX hD RW G 𝔔 (dataKind S) (dataKind S) (Cinv * (1 + (S.toContSeq).c1 (1 / 4) (δD / 4))) (-2) (δD / 8) P
+    FamE hD RW G 𝔔 (dataKind S) (dataKind S) (Cinv * (1 + (S.toContSeq).c1 (1 / 4) (δD / 4))) (-2) (δD / 8) P
+      (Sum.elim ωY (pbJPW ωY ωZ)) (pbK (ωY := ωY) (ωZ := ωZ) KY KZ)
       (fun Φ => Ring.inverse (B0 Φ + Zop Φ)) ∧
-    FamX hD RW G 𝔔 (dataKind S) (dataKind S)
+    FamE hD RW G 𝔔 (dataKind S) (dataKind S)
       ((S.toContSeq).c1 (1 / 4) (δD / 4) * (S.L : ℝ) ^ (0 : ℤ).natAbs * countN2 S.L RW * Cinv * (2 * θZY))
-      (-2) (δD / 8) P (fun Φ => Ring.inverse (B0 Φ + Zop Φ) - Ring.inverse (B0 Φ)) := by
-  intro θZ δD θZY Zop B0 hpar hsmall
+      (-2) (δD / 8) P (pbJPW ωY ωZ) (fun w Φ => pbK (ωY := ωY) (ωZ := ωZ) KY KZ (Sum.inr w) Φ) (fun Φ => Ring.inverse (B0 Φ + Zop Φ) - Ring.inverse (B0 Φ)) := by
+  intro θZ δD θZY Zop B0 ωZ KZ hpar hsmall
   have dk := dataKind_isBlockNorm (N := N) S (dataKind_hRM hR)
   have fk1 := fieldKind1_isBlockNorm (N := N) (S := S) β'
   have sk1 := sourceKind1_isBlockNorm (N := N) (S := S)
@@ -132,10 +139,14 @@ theorem block_famx (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R
   have fZ := ((hQf.mono_rate fk1.nonneg (half_le_self hδ.le)).prod hsep fFQ dk fk1 dk hδ2 r1.1 hp1 hP).congr rfl (show (1 : ℤ) + (1 + 0) = 2 by norm_num)
     (show δ / 2 / 2 = δ / 4 by ring) (A' := Zop) fun _ _ => rfl
   refine ⟨fZ, ?_⟩
-  obtain ⟨IZ, ωZ, bZ, KZ, hZ, eZ⟩ := fZ
-  obtain ⟨ω', -, ⟨b', hfam⟩, hx⟩ := perturbed_block_inverse_T (hD := hD) (RW := RW) (G := G) h28 hsep 𝔔 𝔔Y h𝔔
+  obtain ⟨bZ, hZ, eZ⟩ := fZ
+  obtain ⟨⟨b', hfam⟩, hx⟩ := perturbed_block_inverse_T (hD := hD) (RW := RW) (G := G) h28 hsep 𝔔 𝔔Y h𝔔
     Cinv θΓ θZ (δ / 4) hCinv hθΓ (by positivity) hpar hsmall ωY bY KY ωZ bZ KZ hY hYU hZ
-  obtain ⟨JP, ωP, bP, KP, hfP, hxP⟩ := pbi_split (G := G) h28 hsep 𝔔 𝔔Y h𝔔 Cinv θΓ θZ (δ / 4) hCinv hθΓ
+  set ω' := Sum.elim ωY (pbJPW ωY ωZ) with hω'def
+  have hc' : ∀ i, (ω' i).cubes = Sum.elim (fun κ => (ωY κ).cubes)
+      (fun w => (ωY w.1.1).cubes ++ (w.1.2.map fun t => (ωZ t.1.1).cubes ++ (ωY t.1.2).cubes).flatten) i := by
+    rintro (κ | w) <;> rfl
+  obtain ⟨bP, hfP, hxP⟩ := pbi_split (G := G) h28 hsep 𝔔 𝔔Y h𝔔 Cinv θΓ θZ (δ / 4) hCinv hθΓ
     (by positivity) hpar hsmall ωY bY KY ωZ bZ KZ hY hYU hZ
   have key : ∀ Φ, P Φ → ∃ YI Inv : E →L[ℂ] E, (B0 Φ).comp YI = ContinuousLinearMap.id ℂ E ∧
       YI.comp (B0 Φ) = ContinuousLinearMap.id ℂ E ∧ IsWalkExpansion KY Φ YI ∧
@@ -144,7 +155,7 @@ theorem block_famx (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R
     obtain ⟨YI, hY1, hY2, hYx⟩ := eY Φ hΦ
     obtain ⟨Inv, i1, i2, -⟩ := hx Φ (B0 Φ) YI (Zop Φ) (hP Φ hΦ) hY1 hY2 hYx (eZ Φ hΦ)
     exact ⟨YI, Inv, hY1, hY2, hYx, i1, i2⟩
-  refine ⟨fun Φ hΦ => ?_, ⟨_, ω', b', _, hfam, fun Φ hΦ => ?_⟩, ⟨JP, ωP, bP, KP, hfP, fun Φ hΦ => ?_⟩⟩
+  refine ⟨fun Φ hΦ => ?_, ⟨b', hfam, fun Φ hΦ => ?_⟩, ⟨bP, hfP, fun Φ hΦ => ?_⟩⟩
   · obtain ⟨YI, Inv, hY1, hY2, -, i1, i2⟩ := key Φ hΦ
     obtain ⟨hu0, -⟩ := inv_of_two_sided hY1 hY2
     obtain ⟨hu1, hinv⟩ := inv_of_two_sided i1 i2

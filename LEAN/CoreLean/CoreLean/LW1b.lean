@@ -48,6 +48,17 @@ lemma RWalk.linked_congr {ω ω' a b : RWalk hD RW} (h1 : ω.last = a.last) (h2 
 
 variable [NeZero N] {G : GaugeGroup N}
 
+/-- A family is a family with any walks of the same cubes (for any Dirichlet domain). -/
+theorem IsWalkFamily.congr_walks' {E₁ E₂ : Type*} [NormedAddCommGroup E₁] [NormedSpace ℂ E₁] [NormedAddCommGroup E₂]
+    [NormedSpace ℂ E₂] {κ₁ : ObjKind (N := N) (S := S) E₁} {κ₂ : ObjKind (N := N) (S := S) E₂}
+    {𝔔 : DomFamily (S := S) (hM := hM) (hR := hR) (N := N)} {B : ℝ} {p : ℤ} {δ : ℝ} {I : Type*}
+    {ω ω' : I → RWalk hD RW} {b : I → ℝ} {K : I → Quad S N → E₁ →L[ℂ] E₂}
+    (h : IsWalkFamily G κ₁ κ₂ 𝔔 B p δ ω b K) (hω : ∀ ι, (ω ι).cubes = (ω' ι).cubes) :
+    IsWalkFamily G κ₁ κ₂ 𝔔 B p δ ω' b K := by
+  have : ω = ω' := funext fun ι => RWalk.ext_cubes (hω ι)
+  subst this
+  exact h
+
 local notation "F1" => Form1 N (SequenceAverages.N0 S)
 local notation "E3" => Form2 N (SequenceAverages.N0 S) × Form0 N (SequenceAverages.N0 S) × Form1 N (SequenceAverages.N0 S)
 local notation "RM" => ((S.R * S.L ^ S.mM : ℕ) : ℝ)

@@ -97,10 +97,10 @@ the statements of its lemmata at their constants. -/
 theorem use_perS_final {G : GaugeGroup N} (hG : G.LieInput) (R₀ : SeqDom) (h28 : 28 ≤ R₀.L) (β : ℝ) (hβ0 : 0 < β)
     (hβ1 : β < 1) (CinvU θU γr : ℝ) (hCinvU : 0 ≤ CinvU) (hθU : 0 < θU) (hγr : 0 < γr) (hL0 : (0 : ℝ) < R₀.L)
     (hRW : 2 ≤ 200 * R₀.L) (hN2R : 0 ≤ countN2 R₀.L (200 * R₀.L))
-    {m₁ e₁ mw₁ : ℕ} {aw₁ cw₁ Bsf Bw δsf : ℝ} (hBw : 0 ≤ Bw) (hWS : WSBody hG R₀ β 2 m₁ e₁ mw₁ aw₁ cw₁ Bsf Bw δsf)
+    {m₁ e₁ mw₁ : ℕ} {aw₁ cw₁ Bsf Bw δsf : ℝ} (hBw : 0 ≤ Bw) (hWS : WSBody hG R₀ β 2 two_le_two_nat m₁ e₁ mw₁ aw₁ cw₁ Bsf Bw δsf)
     {m₂ e₂ mw₂ : ℕ} {aw₂ cv δL : ℝ}
     (hLW : ∀ mM : ℕ, ∃ Kθ Kπ Cπ : ℝ, 0 ≤ Kθ ∧ 0 ≤ Kπ ∧ 0 ≤ Cπ ∧
-      LWBody hG R₀ β (200 * R₀.L) m₂ e₂ mw₂ aw₂ cv δL mM Kθ Kπ Cπ)
+      LWBody hG R₀ β (200 * R₀.L) hRW m₂ e₂ mw₂ aw₂ cv δL mM Kθ Kπ Cπ)
     {δ₁ : ℝ} {m₃ e₃ mw₃ : ℕ} {Mst₃ cL cwL Clf : ℝ} (hClf : 0 ≤ Clf)
     (hLU : ∀ mM : ℕ, ∃ Cu : ℝ, Clf ≤ Cu ∧ LUBody hG R₀ β δ₁ m₃ e₃ mw₃ Mst₃ cL cwL Clf mM Cu)
     {m₄ : ℕ} {a₄ : ℝ} (hFW : FWBody hG R₀.L m₄ a₄)
@@ -108,12 +108,12 @@ theorem use_perS_final {G : GaugeGroup N} (hG : G.LieInput) (R₀ : SeqDom) (h28
     {cq : ℝ} (hQG : QGBody hG (hS R₀) cq)
     {a₅ : ℝ} (hQ5 : Q5Body hG R₀.L a₅)
     {m₆ e₆ mw₆ : ℕ} {awV cV δv : ℝ}
-    (hVW : ∀ mM : ℕ, ∃ Cvx : ℝ, 0 ≤ Cvx ∧ VWBody hG R₀ β (200 * R₀.L) m₆ e₆ mw₆ awV cV δv mM Cvx)
+    (hVW : ∀ mM : ℕ, ∃ Cvx : ℝ, 0 ≤ Cvx ∧ VWBody hG R₀ β (200 * R₀.L) hRW m₆ e₆ mw₆ awV cV δv mM Cvx)
     {m₇ e₇ mw₇ : ℕ} {aws cs Bw0 Bw'' Cw δS : ℝ} (hBw'' : 0 ≤ Bw'')
     (hSWE : SWEBody hG R₀ β m₇ e₇ mw₇ aws cs Bw0 Bw'' Cw δS)
-    {m₈ e₈ mw₈ : ℕ} {awP cP CP δP : ℝ} (hPW : PWBody hG R₀ β (200 * R₀.L) m₈ e₈ mw₈ awP cP CP δP)
+    {m₈ e₈ mw₈ : ℕ} {awP cP CP δP : ℝ} (hPW : PWBody hG R₀ β (200 * R₀.L) hRW m₈ e₈ mw₈ awP cP CP δP)
     {m₉ e₉ mw₉ : ℕ} {awD cD δd : ℝ}
-    (hDW : ∀ mM : ℕ, ∃ CG : ℝ, DWBody hG R₀ β (200 * R₀.L) m₉ e₉ mw₉ awD cD δd mM CG)
+    (hDW : ∀ mM : ℕ, ∃ CG : ℝ, DWBody hG R₀ β (200 * R₀.L) hRW m₉ e₉ mw₉ awD cD δd mM CG)
     {m₁₀ e₁₀ mw₁₀ : ℕ} {awU : ℝ} (hVU : VUBody hG R₀ m₁₀ e₁₀ mw₁₀ awU)
     {m₁₁ mw₁₁ : ℕ} {awg : ℝ} (hgoodS : GCBody hG (hS R₀) R₀.L m₁₁ mw₁₁ awg)
     {cU CbU : ℝ} (hCbU : 0 ≤ CbU) (hFU : CUBody hG (hS R₀) cU CbU)
@@ -164,10 +164,10 @@ theorem use_perS_final {G : GaugeGroup N} (hG : G.LieInput) (R₀ : SeqDom) (h28
     (ccube cE cGam cGam' aw : ℝ) (hcc : ccube ≤ cc₀) (hcE : cE ≤ cE₀) (hcGam : cGam ≤ cG₀) (haw : aw ≤ aw₀)
     (mM : ℕ)
     {Kθ Kπ Cπ : ℝ} (hKθ : 0 ≤ Kθ) (hKπ : 0 ≤ Kπ) (hCπ : 0 ≤ Cπ)
-    (hLWS : LWBody hG R₀ β (200 * R₀.L) m₂ e₂ mw₂ aw₂ cv δL mM Kθ Kπ Cπ)
+    (hLWS : LWBody hG R₀ β (200 * R₀.L) hRW m₂ e₂ mw₂ aw₂ cv δL mM Kθ Kπ Cπ)
     {Cu : ℝ} (hLUS : LUBody hG R₀ β δ₁ m₃ e₃ mw₃ Mst₃ cL cwL Clf mM Cu)
-    {Cvx : ℝ} (hCvx : 0 ≤ Cvx) (hVWS : VWBody hG R₀ β (200 * R₀.L) m₆ e₆ mw₆ awV cV δv mM Cvx)
-    {CG : ℝ} (hDWS : DWBody hG R₀ β (200 * R₀.L) m₉ e₉ mw₉ awD cD δd mM CG)
+    {Cvx : ℝ} (hCvx : 0 ≤ Cvx) (hVWS : VWBody hG R₀ β (200 * R₀.L) hRW m₆ e₆ mw₆ awV cV δv mM Cvx)
+    {CG : ℝ} (hDWS : DWBody hG R₀ β (200 * R₀.L) hRW m₉ e₉ mw₉ awD cD δd mM CG)
     {Cinv : ℝ} (hCinvdef : Cinv = 8 * Cent * (1 + (R₀.toContSeq).c1 (1 / 4) (θΓ / 4)))
     {X : ℝ} (hXdef : X = (R₀.toContSeq).c1 (1 / 2) (δD / 4) * countN2 R₀.L (200 * R₀.L) * ((R₀.toContSeq).c1 (1 / 4) δD * (R₀.L : ℝ) ^ 2 * countN2 R₀.L (200 * R₀.L) * Cinv * ((R₀.toContSeq).c1 (1 / 4) (δ₀ / 2 ^ 18 / 2) * (R₀.toContSeq).c1 (1 / 4) (δ₀ / 2 ^ 18) * R₀.L * countN2 R₀.L (200 * R₀.L) ^ 2 * Clf ^ 2)))
     {Y0 : ℝ} (hY0def : Y0 = (R₀.toContSeq).c1 (1 / 2) (δL / 2 ^ 17) * countN2 R₀.L (200 * R₀.L) * Kθ)
@@ -190,8 +190,8 @@ theorem use_perS_final {G : GaugeGroup N} (hG : G.LieInput) (R₀ : SeqDom) (h28
     ∀ (mw' : ℕ) (hmw : mw' ≤ (oldSeq S n).mM) (hC : RetainedBaseCells (oldSeq S n) mw'),
     (walkSeq S n mw' hmw hC).mM = mM →
     ∀ (hM : 12 ≤ (walkSeq S n mw' hmw hC).L ^ (walkSeq S n mw' hmw hC).mM)
-      (hR : 12 * (walkSeq S n mw' hmw hC).L ≤ (walkSeq S n mw' hmw hC).R) {e m' : ℕ},
-      m' + 1 ≤ e → e + 1 ≤ (walkSeq S n mw' hmw hC).mM →
+      (hR : 12 * (walkSeq S n mw' hmw hC).L ≤ (walkSeq S n mw' hmw hC).R) {e m' : ℕ}
+      (hme : m' + 1 ≤ e) (heM : e + 1 ≤ (walkSeq S n mw' hmw hC).mM),
       WalkSetting R₀ (m₁ + m₂ + m₃ + m₄ + m₅ + m₆ + m₇ + m₈ + m₉ + m₁₀ + m₁₁)
         (e₁ + e₂ + e₃ + e₅ + e₆ + e₇ + e₈ + e₉ + e₁₀)
         (mw₁ + mw₂ + mw₃ + mw₅ + mw₆ + mw₇ + mw₈ + mw₉ + mw₁₀ + mw₁₁ + 3 + n0 + nΓ + nD + n38 + nM3 + nM5 + nBs +
@@ -200,7 +200,8 @@ theorem use_perS_final {G : GaugeGroup N} (hG : G.LieInput) (R₀ : SeqDom) (h28
     ∀ (hD : GridDirichlet (walkSeq S n mw' hmw hC) hM hR
       (Set.univ : Set (Tor (ellT (walkSeq S n mw' hmw hC).L (walkSeq S n mw' hmw hC).mT)))),
     ∀ Sb : Set (Fin 4 × Site (nn (hS S) S.mT S.k n)), Sb ⊆ bStarO S n →
-    USEBody mw' hmw hC hG hD RW RX ccube cE cGam cGam' γ β aw rM γr CinvU θU (XO + XO' + 2 * Bw + max CG 0 + Ĉ) δI Sb := by
+    USEAt mw' hmw hC hG hD hme heM RW RX hRW (by show 50 * R₀.L ≤ 200 * R₀.L; omega)
+    ccube cE cGam cGam' γ β aw rM γr CinvU θU (XO + XO' + 2 * Bw + max CG 0 + Ĉ) δI Sb γb := by
   intro RX RW δI rM S n hSL hnk hR12 mw' hmw hC hmM hM hR e m' hme heM hWSet hsep hD Sb hSb
   -- the walk sequence
   obtain ⟨hTL, hT10, he, hm, he₀, hmwT, hRe, hnn, hRM, -⟩ := hWSet
@@ -281,10 +282,10 @@ theorem use_perS_final {G : GaugeGroup N} (hG : G.LieInput) (R₀ : SeqDom) (h28
     have e2 : γ * (1 + 2 * Y0 + 2 * (X * Kπ)) = γ + 2 * (γ * Y0) + 2 * (γ * (X * Kπ)) := by ring
     linarith only [hγK', e2, hγ2, hγ]
   -- the inputs of `lem:minimiser-walks` on the sequence
-  obtain ⟨-, -, -, IG, ωG, bG, KG, hGf, hGx⟩ :=
+  obtain ⟨-, -, -, bG, hGf, hGx⟩ :=
     hWS _ hTL hM hR hme heM hT10 he j1 k1 i1 hRe hnn hRM hsep2 hD
-  obtain ⟨⟨IR, ωR, bR, KR, hRf, hRx⟩, ⟨IP, ωP, bP, KP, hPf, hPx⟩, ⟨IPd, ωPd, bPd, KPd, hPdf, hPdx⟩,
-    ⟨IW, ωW, bW, KW, hWl, hWf, hWx⟩, -⟩ :=
+  obtain ⟨⟨bR, hRf, hRx⟩, ⟨bP, hPf, hPx⟩, ⟨bPd, hPdf, hPdx⟩,
+    ⟨bW, hWl, hWf, hWx⟩, -⟩ :=
     hLWS γ hγ hθγ _ hTL hmM hM hR hme heM hT10 he j2 k2 i2 hRe hnn hRM hsep hD
   obtain ⟨-, hii, -⟩ := hLUS _ hmM hM hR hme heM
     ⟨hTL, hT10, he, j3, k3, i3, hRe, hnn, hRM, hMst3⟩ h16 RW hD (Or.inl rfl)
@@ -303,7 +304,7 @@ theorem use_perS_final {G : GaugeGroup N} (hG : G.LieInput) (R₀ : SeqDom) (h28
   have hBp := mw_bp (N := N) R₀ hTL RW hδ₀ hCYdef hA hAdef hMwBp
   have hsmall := mw_small R₀ hTL RW hδDdef hXdef hγK' hY0 hγ (Cinv := Cinv) (Clf := Clf) (Kπ := Kπ)
   -- the other families on the sequence
-  obtain ⟨-, -, ⟨IL, ωL, bL, KL, hLf, hLx⟩, -⟩ :=
+  obtain ⟨-, -, ⟨bL, hLf, hLx⟩, -⟩ :=
     hVWS γ hγ _ hTL hmM hM hR hme heM hT10 he j6 k6 i6 hRe hnn hRM hsep hD
   have hCwS : 2 * ((5 : ℝ) ^ 4 + 3 ^ 4 + (2 * ((walkSeq S n mw' hmw hC).L : ℝ) + 3) ^ 4) * Cw ≤
       ((walkSeq S n mw' hmw hC).L : ℝ) ^ (walkSeq S n mw' hmw hC).mM := by
@@ -312,9 +313,9 @@ theorem use_perS_final {G : GaugeGroup N} (hG : G.LieInput) (R₀ : SeqDom) (h28
     exact h
   obtain ⟨-, hSWEii⟩ := hSWE _ hTL hM hR hme heM hT10 he j7 k7 i7 hRe hnn hRM hCwS RW hD
   choose ω3 hω3 hT3 using hSWEii
-  obtain ⟨⟨IPP, ωPP, bPP, KPP, hPPf, hPPx⟩, -⟩ :=
+  obtain ⟨⟨bPP, hPPf, hPPx⟩, -⟩ :=
     hPW _ hTL hM hR hme heM hT10 he j8 k8 i8 hRe hnn hRM hsep hD
-  obtain ⟨IGW, ωGW, bGW, KGW, hGWl, hGWf, hGWx⟩ :=
+  obtain ⟨bGW, hGWl, hGWf, hGWx⟩ :=
     hDWS _ hTL hmM hM hR hme heM hT10 he j9 k9 i9 hRe hnn hRM hsep hD
   have hRM3 : 8 * ((walkSeq S n mw' hmw hC).L : ℝ) ^ 3 ≤
       (((walkSeq S n mw' hmw hC).R * (walkSeq S n mw' hmw hC).L ^ (walkSeq S n mw' hmw hC).mM : ℕ) : ℝ) := by
@@ -379,13 +380,20 @@ theorem use_perS_final {G : GaugeGroup N} (hG : G.LieInput) (R₀ : SeqDom) (h28
   obtain ⟨hδI1, hδI2, hδI3⟩ := deltaI_le hδu hθU hu1 hD8
   have hYv' : γ * useY R₀ (200 * R₀.L) θΓ Cinv Clf δu Θ XO Ĉ θU CinvU ≤ 1 / 2 := hYvdef ▸ hγYv
   obtain ⟨hYT, hCIT⟩ := use_num_W hTL N (200 * R₀.L) hΘdef hXOdef hXO'def hĈdef hYv'
-  exact use_seq (ωT3 := ω3 0) mw' hmw hC hG hRW h28T hsep hLT hM3 hRM64 hnn hD RX hβ0.le hβ1.le hγ.le hδ₀ hδ₀1 hθΓ hθδ hCπ hClf hBw
+  dsimp only [RX, RW, δI] at hRXW ⊢
+  have hfin := use_seq (CI := XO + XO' + 2 * Bw + max CG 0 + Ĉ) (β := β) (γ := γ) (Cπ := Cπ) (Kπ := Kπ) (cv := cv) (δL := δL) (bP := bP) (bPd := bPd) (bW := bW)
+    (ωT3 := supWalkRev hD (200 * R₀.L)) (KQ := uaKQ hD) (KQs := uaKQs hD) (ωG := gwsW hD 2 two_le_two_nat)
+    (KG := gwsK hme heM hD G hG 2 two_le_two_nat) (ωPd := uaωPd hD (200 * R₀.L) hRW) (KPd := uaKPd hG hD hme heM (200 * R₀.L) hRW)
+    (ωW := uaωW hD (200 * R₀.L) hRW) (KW := uaKW hG hD hme heM (200 * R₀.L) hRW) (ωR := lwTRW hD (200 * R₀.L) hRW) (KR := lwTRK hG hme heM hD (200 * R₀.L) hRW)
+    (KD := uaKD hD) (ωL := vwTLW hD (200 * R₀.L) hRW) (KL := vwTLK hG hme heM hD (200 * R₀.L) hRW)
+    (ωPP := pwPW (supWalk hD (200 * R₀.L)) (sbiWT hD (200 * R₀.L) hRW)) (KPP := uaKPP hG hD hme heM (200 * R₀.L) hRW) (ωGW := dwTW hD (200 * R₀.L) hRW)
+    (KGW := dwTK hme heM hD G hG (200 * R₀.L) hRW) (ωTc := walkZ hD (200 * R₀.L)) (ωUc := walkZ hD (200 * R₀.L)) mw' hmw hC hG hRW h28T hsep hLT hM3 hRM64 hnn hD (50 * R₀.L) hRXW hβ0.le hβ1.le hγ.le hδ₀ hδ₀1 hθΓ hθδ hCπ hClf hBw
     hKπ hCent (le_of_eq (by rw [hCinvdef, c1_congrL hTL])) hKC2 (le_of_eq (by unfold cse; rw [hLS]))
     (hC2 _ hTSh hnn) (hQG _ hTSh hnn) hFr hcE1 hcE2 hcE3 hc1 hc2 hc3 ha1 ha2 hδL' hδQ hδG hr1 hr2 hlog
     (hδDdef ▸ hLD) hLΓ hL0S hBr4 hBr8 hBlog hpar hsmall
     (fun Φ hWC x c => hQ5 _ hTL hR21 hnn aw₀ ha5 Φ.U hWC x c)
-    hQf (fun q Φ Φ' h => by simp only [h]) (fun Φ hΦ => expOn_univ (field1_rest_univ β) (hxQ Φ hΦ))
-    hQsf (fun q Φ Φ' h => by simp only [h]) (fun Φ hΦ => expOn_univ (fun f => data_rest_univ f) (hxQs Φ hΦ))
+    hQf (fun q Φ Φ' h => by simp only [uaKQ, h]) (fun Φ hΦ => expOn_univ (field1_rest_univ β) (hxQ Φ hΦ))
+    hQsf (fun q Φ Φ' h => by simp only [uaKQs, h]) (fun Φ hΦ => expOn_univ (fun f => data_rest_univ f) (hxQs Φ hΦ))
     hGf (fun Φ h1 h2 => hGx Φ ⟨h1, h2⟩)
     hPf hPdf hWl hWf (fun Φ h1 h2 h3 h4 => hPx Φ ⟨h1, h2, h3, h4⟩) (fun Φ h1 h2 h3 h4 => hPdx Φ ⟨h1, h2, h3, h4⟩)
     (fun Φ h1 h2 h3 h4 => hWx Φ ⟨h1, h2, h3, h4⟩)
@@ -404,15 +412,18 @@ theorem use_perS_final {G : GaugeGroup N} (hG : G.LieInput) (R₀ : SeqDom) (h28
     hClf (by linarith only [hu4]) hDf hDx
     hCvx (hcc.trans hcV₀) (haw.trans haV) (by linarith only [hu5]) hLf hLx
     hBt (hcc.trans hcs₀) (haw.trans has) (by linarith only [hu6])
-    (fun j U => scalarDirichletWalkTLinear hM hR hme heM hD U j.1.1 j.1.2)
-    (fun μ => (hT3 μ).1.congr_walks (fun j => (hω3 μ j).trans (hω3 0 j).symm))
+    (uaW3 hD hme heM)
+    (fun μ => (hT3 μ).1.congr_walks (fun j => hω3 μ j))
     (fun μ Φ h => vw_T3_exp μ ((hT3 μ).2 Φ h))
     hBPP (hcc.trans hcP₀) (haw.trans haP) (by linarith only [hu7]) (hPPf.mono_const (le_max_left _ _)) hPPx
     hBC hcc hCf'
     hBF (hcc.trans hcD₀) (haw.trans haD) (by linarith only [hu8]) hGWl (hGWf.mono_const (le_max_left _ _)) hGWx
     (hnD' _ hTL inD' hRM) (hn0' _ hTL in0' hRM) hCq hK hJ hBTc hBUc
     hFT' hFU' Sb hSb (rM := rM) hγr hCinvU hθU
-    (hn3 _ hTL in3 hRM) hδI1 hδI2 hδI3 hYT hCIT
+    (hn3 _ hTL in3 hRM) hδI1 hδI2 hδI3
+  -- the two sides agree up to reducible unfolding of implicit arguments
+  delta USEAt
+  with_reducible exact hfin hYT hCIT
 
 open Classical in
 /-- **`lem:unit-second-entry` after `m_M`**: the proof of `unit_second_entry_T'` from the choice of `m_M` on, from
@@ -420,10 +431,10 @@ the statements of its lemmata at their constants. -/
 theorem use_after_mM {G : GaugeGroup N} (hG : G.LieInput) (R₀ : SeqDom) (h28 : 28 ≤ R₀.L) (β : ℝ) (hβ0 : 0 < β)
     (hβ1 : β < 1) (CinvU θU γr : ℝ) (hCinvU : 0 ≤ CinvU) (hθU : 0 < θU) (hγr : 0 < γr) (hL0 : (0 : ℝ) < R₀.L)
     (hRW : 2 ≤ 200 * R₀.L) (hN2R : 0 ≤ countN2 R₀.L (200 * R₀.L))
-    {m₁ e₁ mw₁ : ℕ} {aw₁ cw₁ Bsf Bw δsf : ℝ} (hBw : 0 ≤ Bw) (hWS : WSBody hG R₀ β 2 m₁ e₁ mw₁ aw₁ cw₁ Bsf Bw δsf)
+    {m₁ e₁ mw₁ : ℕ} {aw₁ cw₁ Bsf Bw δsf : ℝ} (hBw : 0 ≤ Bw) (hWS : WSBody hG R₀ β 2 two_le_two_nat m₁ e₁ mw₁ aw₁ cw₁ Bsf Bw δsf)
     {m₂ e₂ mw₂ : ℕ} {aw₂ cv δL : ℝ}
     (hLW : ∀ mM : ℕ, ∃ Kθ Kπ Cπ : ℝ, 0 ≤ Kθ ∧ 0 ≤ Kπ ∧ 0 ≤ Cπ ∧
-      LWBody hG R₀ β (200 * R₀.L) m₂ e₂ mw₂ aw₂ cv δL mM Kθ Kπ Cπ)
+      LWBody hG R₀ β (200 * R₀.L) hRW m₂ e₂ mw₂ aw₂ cv δL mM Kθ Kπ Cπ)
     {δ₁ : ℝ} {m₃ e₃ mw₃ : ℕ} {Mst₃ cL cwL Clf : ℝ} (hClf : 0 ≤ Clf)
     (hLU : ∀ mM : ℕ, ∃ Cu : ℝ, Clf ≤ Cu ∧ LUBody hG R₀ β δ₁ m₃ e₃ mw₃ Mst₃ cL cwL Clf mM Cu)
     {m₄ : ℕ} {a₄ : ℝ} (hFW : FWBody hG R₀.L m₄ a₄)
@@ -431,12 +442,12 @@ theorem use_after_mM {G : GaugeGroup N} (hG : G.LieInput) (R₀ : SeqDom) (h28 :
     {cq : ℝ} (hQG : QGBody hG (hS R₀) cq)
     {a₅ : ℝ} (hQ5 : Q5Body hG R₀.L a₅)
     {m₆ e₆ mw₆ : ℕ} {awV cV δv : ℝ}
-    (hVW : ∀ mM : ℕ, ∃ Cvx : ℝ, 0 ≤ Cvx ∧ VWBody hG R₀ β (200 * R₀.L) m₆ e₆ mw₆ awV cV δv mM Cvx)
+    (hVW : ∀ mM : ℕ, ∃ Cvx : ℝ, 0 ≤ Cvx ∧ VWBody hG R₀ β (200 * R₀.L) hRW m₆ e₆ mw₆ awV cV δv mM Cvx)
     {m₇ e₇ mw₇ : ℕ} {aws cs Bw0 Bw'' Cw δS : ℝ} (hBw'' : 0 ≤ Bw'')
     (hSWE : SWEBody hG R₀ β m₇ e₇ mw₇ aws cs Bw0 Bw'' Cw δS)
-    {m₈ e₈ mw₈ : ℕ} {awP cP CP δP : ℝ} (hPW : PWBody hG R₀ β (200 * R₀.L) m₈ e₈ mw₈ awP cP CP δP)
+    {m₈ e₈ mw₈ : ℕ} {awP cP CP δP : ℝ} (hPW : PWBody hG R₀ β (200 * R₀.L) hRW m₈ e₈ mw₈ awP cP CP δP)
     {m₉ e₉ mw₉ : ℕ} {awD cD δd : ℝ}
-    (hDW : ∀ mM : ℕ, ∃ CG : ℝ, DWBody hG R₀ β (200 * R₀.L) m₉ e₉ mw₉ awD cD δd mM CG)
+    (hDW : ∀ mM : ℕ, ∃ CG : ℝ, DWBody hG R₀ β (200 * R₀.L) hRW m₉ e₉ mw₉ awD cD δd mM CG)
     {m₁₀ e₁₀ mw₁₀ : ℕ} {awU : ℝ} (hVU : VUBody hG R₀ m₁₀ e₁₀ mw₁₀ awU)
     {m₁₁ mw₁₁ : ℕ} {awg : ℝ} (hgoodS : GCBody hG (hS R₀) R₀.L m₁₁ mw₁₁ awg)
     {cU CbU : ℝ} (hCbU : 0 ≤ CbU) (hFU : CUBody hG (hS R₀) cU CbU)
@@ -495,8 +506,8 @@ theorem use_after_mM {G : GaugeGroup N} (hG : G.LieInput) (R₀ : SeqDom) (h28 :
     ∀ (mw' : ℕ) (hmw : mw' ≤ (oldSeq S n).mM) (hC : RetainedBaseCells (oldSeq S n) mw'),
     (walkSeq S n mw' hmw hC).mM = mM →
     ∀ (hM : 12 ≤ (walkSeq S n mw' hmw hC).L ^ (walkSeq S n mw' hmw hC).mM)
-      (hR : 12 * (walkSeq S n mw' hmw hC).L ≤ (walkSeq S n mw' hmw hC).R) {e m' : ℕ},
-      m' + 1 ≤ e → e + 1 ≤ (walkSeq S n mw' hmw hC).mM →
+      (hR : 12 * (walkSeq S n mw' hmw hC).L ≤ (walkSeq S n mw' hmw hC).R) {e m' : ℕ}
+      (hme : m' + 1 ≤ e) (heM : e + 1 ≤ (walkSeq S n mw' hmw hC).mM),
       WalkSetting R₀ (m₁ + m₂ + m₃ + m₄ + m₅ + m₆ + m₇ + m₈ + m₉ + m₁₀ + m₁₁)
         (e₁ + e₂ + e₃ + e₅ + e₆ + e₇ + e₈ + e₉ + e₁₀)
         (mw₁ + mw₂ + mw₃ + mw₅ + mw₆ + mw₇ + mw₈ + mw₉ + mw₁₀ + mw₁₁ + 3 + n0 + nΓ + nD + n38 + nM3 + nM5 + nBs +
@@ -505,7 +516,8 @@ theorem use_after_mM {G : GaugeGroup N} (hG : G.LieInput) (R₀ : SeqDom) (h28 :
     ∀ (hD : GridDirichlet (walkSeq S n mw' hmw hC) hM hR
       (Set.univ : Set (Tor (ellT (walkSeq S n mw' hmw hC).L (walkSeq S n mw' hmw hC).mT)))),
     ∀ Sb : Set (Fin 4 × Site (nn (hS S) S.mT S.k n)), Sb ⊆ bStarO S n →
-    USEBody mw' hmw hC hG hD RW RX ccube cE cGam cGam' γ β aw rM γr CinvU θU CI δI Sb := by
+    USEAt mw' hmw hC hG hD hme heM RW RX hRW (by show 50 * R₀.L ≤ 200 * R₀.L; omega)
+    ccube cE cGam cGam' γ β aw rM γr CinvU θU CI δI Sb γb := by
   intro RX RW δI
   obtain ⟨Kθ, Kπ, Cπ, hKθ, hKπ, hCπ, hLWS⟩ := hLW mM
   obtain ⟨Cu, -, hLUS⟩ := hLU mM
@@ -605,7 +617,7 @@ theorem unit_second_entry_T' {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClose
   have hRW : 2 ≤ 200 * R₀.L := by omega
   -- the lemmata of the proof
   obtain ⟨m₁, e₁, mw₁, aw₁, cw₁, Bsf, Bw, δsf, haw₁, hcw₁, hBsf, hBsfBw, hδsf, hWS⟩ :=
-    walk_structure_T G hGc hG hconn R₀ h28 β hβ0 hβ1 2 le_rfl
+    walk_structure_T G hGc hG hconn R₀ h28 β hβ0 hβ1 2 two_le_two_nat
   have hBw : 0 ≤ Bw := hBsf.le.trans hBsfBw
   obtain ⟨m₂, e₂, mw₂, aw₂, cv, δL, haw₂, hcv, hδL, hLW⟩ :=
     landau_walks_T' G hGc hG hconn R₀ h28 β hβ0 hβ1 (200 * R₀.L) hRW
@@ -751,7 +763,7 @@ theorem unit_second_entry_T' {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClose
     (lt_min (by positivity) (by positivity))
   refine ⟨m₁ + m₂ + m₃ + m₄ + m₅ + m₆ + m₇ + m₈ + m₉ + m₁₀ + m₁₁, e₁ + e₂ + e₃ + e₅ + e₆ + e₇ + e₈ + e₉ + e₁₀,
     mw₁ + mw₂ + mw₃ + mw₅ + mw₆ + mw₇ + mw₈ + mw₉ + mw₁₀ + mw₁₁ + 3 + n0 + nΓ + nD + n38 + nM3 + nM5 + nBs + nBp +
-      nCw + nu + nD' + n0' + n3, 0, cc₀, cE₀, cG₀, aw₀, δu, hcc₀, hcE₀, hcG₀, haw₀, hδu, ?_⟩
+      nCw + nu + nD' + n0' + n3, 0, cc₀, cE₀, cG₀, aw₀, δu, γb, hcc₀, hcE₀, hcG₀, haw₀, hδu, ?_⟩
   intro RX RW ccube cE cGam cGam' aw hccube hcc hcE0 hcE hcGam0 hcGam hcGam'0 hcGam' haw0 haw δI mM
   exact use_after_mM (hG := hG) (R₀ := R₀) (h28 := h28) (β := β) (hβ0 := hβ0) (hβ1 := hβ1) (CinvU := CinvU) (θU := θU) (γr := γr)
     (hCinvU := hCinvU) (hθU := hθU) (hγr := hγr) (hL0 := hL0) (hRW := hRW) (hN2R := hN2R) (hCbU := hCbU)

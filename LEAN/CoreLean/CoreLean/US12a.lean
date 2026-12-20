@@ -142,9 +142,14 @@ theorem delta_src_fam {G : GaugeGroup N} (hG : G.LieInput) {S : SeqDom} {hM : 12
     Real.exp ((2 * (2 + 16 * (S.L : ℝ)) + (4 + 16 * (S.L : ℝ))) / 4)
   let good := fun Φ : Quad S N => Admissible hD RW 𝔔 Set.univ Φ ∧ WalkConfig G S Set.univ aw Φ.U ∧
     (∀ μ ν x, Φ.K ν μ x = -Φ.K μ ν x) ∧ ∀ x, Φ.ψ x ∈ G.lieC
-  FamX hD RW G 𝔔 sourceKind1 sourceKind1 (CΔs * CT' * γ) (-2) (δD / 2 ^ 4 / 4) good
-    (fun Φ => LinearMap.toContinuousLinearMap (delta2D hG D Φ)) := by
-  intro 𝔔 D δπ δD c1 N2 CXinv CT' CΔs good
+  -- the family: `(QG_πQ^* + 𝒵)^{-1}`, `𝒯`, and the terms `Δ^{(2)}_t` on the doubled walks of `𝒯`
+  let ωM := Sum.elim ωY (pbJPW ωY (trip3W ωQ ωPd ωQs))
+  let KM := pbK (ωY := ωY) (ωZ := trip3W ωQ ωPd ωQs) KY (lbKZ (ωQ := ωQ) (ωP := ωPd) (ωQs := ωQs) KQ KPd KQs)
+  let ωT := trip3W ωM ωQ ωW
+  let KT := fun (t : Trip3 ωM ωQ ωW) (Φ : Quad S N) => (KM t.1.1 Φ).comp ((KQ t.1.2.1 Φ).comp (KW t.1.2.2 Φ))
+  FamE hD RW G 𝔔 sourceKind1 sourceKind1 (CΔs * CT' * γ) (-2) (δD / 2 ^ 4 / 4) good (fun t => (ωT t).double)
+    (fun t Φ => deltaTerm (ωT t) (KT t) Φ) (fun Φ => LinearMap.toContinuousLinearMap (delta2D hG D Φ)) := by
+  intro 𝔔 D δπ δD c1 N2 CXinv CT' CΔs good ωM KM ωT KT
   let 𝔔Y := QY (hM := hM) (hR := hR) (N := N) G ccube cE RX
   let Qa := fun Φ : Quad S N => Qseq S (fun _ => True) (fun W => LogM (W : Mat)) Φ.U
   let Qsa := fun Φ : Quad S N => QseqStar S (fun _ => True) (fun W => LogM (W : Mat)) Φ.U
@@ -155,15 +160,16 @@ theorem delta_src_fam {G : GaugeGroup N} (hG : G.LieInput) {S : SeqDom} {hM : 12
   have hL1 : (1 : ℝ) ≤ S.L := by exact_mod_cast S.Lpos
   have hRMp : (0 : ℝ) < ((S.R * S.L ^ S.mM : ℕ) : ℝ) := by linarith
   -- `cor:landau-block-inverse`(ii) with the supports and the first radii
-  obtain ⟨-, JM, ωM, bM, KM, hMf, hMs, hMr, hMx⟩ := landau_block_inverse_ii_supp hG h28 hsep hD β hδ₀ hr1 hr2 hlog
+  obtain ⟨-, bM, hMf, hMs, hMr, hMx⟩ := landau_block_inverse_ii_supp hG h28 hsep hD β hδ₀ hr1 hr2 hlog
     h𝔔 (good := good) hgood (fun Φ hg => hQlie Φ hg.1 hg.2.1) hCinv hθΓ hQ hPd hQs
     (fun Φ hg => eQ Φ hg.1 hg.2.1) (fun Φ hg => ePd Φ hg.1 hg.2.1 hg.2.2.1 hg.2.2.2)
     (fun Φ hg => eQs Φ hg.1 hg.2.1) hY hYU (fun Φ hg => eY Φ (hadmY Φ hg.1) hg.2.1) hpar hsmall hYs hYr
   -- (iii)
-  obtain ⟨ωT, hcT, ⟨bT, hfT⟩, hvT, hxT⟩ := minimiser_walks_iii h28 hsep β hδ₀ hθΓ hLD hL0 hMf hQ hW hMs
+  obtain ⟨⟨bT, hfT⟩, hvT, hxT⟩ := minimiser_walks_iii h28 hsep β hδ₀ hθΓ hLD hL0 hMf hQ hW hMs
+  have hcT : ∀ t, (ωT t).cubes = (ωM t.1.1).cubes ++ (ωQ t.1.2.1).cubes ++ (ωW t.1.2.2).cubes :=
+    fun t => (trip3W_cubes ωM ωQ ωW t).trans (List.append_assoc _ _ _).symm
   -- the expansion of (iii) at the actual operator
-  have expT : ∀ Φ, good Φ → IsWalkExpansion (fun (t : {t : JM × IQ × IW // (ωM t.1).Linked (ωQ t.2.1) ∧
-      (ωQ t.2.1).Linked (ωW t.2.2)}) (Φ : Quad S N) => (KM t.1.1 Φ).comp ((KQ t.1.2.1 Φ).comp (KW t.1.2.2 Φ))) Φ
+  have expT : ∀ Φ, good Φ → IsWalkExpansion (fun (t : Trip3 ωM ωQ ωW) (Φ : Quad S N) => (KM t.1.1 Φ).comp ((KQ t.1.2.1 Φ).comp (KW t.1.2.2 Φ))) Φ
       (LinearMap.toContinuousLinearMap (cinv (piFun hG (LBond S)) (Qa Φ ∘ₗ gpiD hG D Φ ∘ₗ Qsa Φ) ∘ₗ Qa Φ ∘ₗ
         gpiD hG D Φ ∘ₗ fSource Φ.U)) := fun Φ hg => by
     obtain ⟨Inv, h1, h2, hInvx, -⟩ := hMx Φ hg
@@ -195,7 +201,7 @@ theorem delta_src_fam {G : GaugeGroup N} (hG : G.LieInput) {S : SeqDom} {hM : 12
     exact hMr _
   obtain ⟨-, ⟨bΔ, hΔ⟩, -, hexp⟩ := delta_src_perS hD hLT hM3 hRM hn hKC2 hC2 hQG hcE2 hcEq hFr
     hβ0 hβ1 hγ hδT hδT1 hk hr1' hfT hvT hlastT hfirstT
-  refine ⟨_, _, bΔ, _, hΔ, fun Φ hg => ?_⟩
+  refine ⟨bΔ, hΔ, fun Φ hg => ?_⟩
   have hx := hexp Φ _ hg.1 (expT Φ hg)
   have e : (LinearMap.toContinuousLinearMap (cinv (piFun hG (LBond S)) (Qa Φ ∘ₗ gpiD hG D Φ ∘ₗ Qsa Φ) ∘ₗ Qa Φ ∘ₗ
       gpiD hG D Φ ∘ₗ fSource Φ.U)) (Φ.K, Φ.ψ, Φ.p) =

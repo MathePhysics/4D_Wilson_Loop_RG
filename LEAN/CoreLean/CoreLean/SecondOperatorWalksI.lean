@@ -1,3 +1,4 @@
+import CoreLean.WalkSer
 import CoreLean.GD23
 import CoreLean.CinvPerturb
 import CoreLean.WalkFamilySum
@@ -81,53 +82,65 @@ theorem sow_i_gen {RW : ℕ} (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.
       ((cl (GsD S hG (fun _ => True) (fun W => LogM (W : Mat)) Φ.U 1 DD (PairConcrete.aC_ne S))).comp (A Φ))) :
     let θc := (S.toContSeq).c1 (1 / 4) δ * (S.L : ℝ) ^ ((-1 : ℤ).natAbs) * countN2 S.L RW * BG * CΔ
     let θc' := (S.toContSeq).c1 (1 / 4) (δ / 2 / 2) * (S.L : ℝ) ^ ((1 : ℤ).natAbs) * countN2 S.L RW * (2 * θc) * BW
+    -- the families: the products `𝓡 = GΔ^{(2)}`, their chains, the products of the chains with `W`, and `W` with these
+    let ωR := prodW ωG ωΔ
+    let KR := prodK (ω := ωG) (ω' := ωΔ) KG KΔ
+    let ωC := serW ωR
+    let KC := serK (ω := ωR) KR
+    let ωP := prodW ωC ωW
+    let KP := prodK (ω := ωC) (ω' := ωW) KC KW
+    let ωU := Sum.elim ωW ωP
+    let KU := Sum.elim KW KP
     (∀ Φ, P Φ → IsUnit (ckern (piF1 hG DD)
       (DeltaAD S hG (fun _ => True) (fun W => LogM (W : Mat)) Φ.U 1 DD (PairConcrete.aC_ne S) - delta2D hG DD Φ))) ∧
-    (∃ (I : Type) (ω : I → RWalk hD RW) (b : I → ℝ) (K : I → Quad S N → E₁ →L[ℂ] Forms),
-      ((∀ ι, (ωG ι).first.2 = 0) → ∀ i, (ω i).first.2 = 0) ∧ ((∀ ι, (ωW ι).last.2 = 0) → ∀ i, (ω i).last.2 = 0) ∧
+    (∃ b : ProdIdx ωC ωW → ℝ,
+      ((∀ ι, (ωG ι).first.2 = 0) → ∀ i, (ωP i).first.2 = 0) ∧ ((∀ ι, (ωW ι).last.2 = 0) → ∀ i, (ωP i).last.2 = 0) ∧
       ((∃ W' : IW → Quad S N → Forms →L[ℂ] Forms, (∀ ι Φ, KW ι Φ = (W' ι Φ).comp (A Φ)) ∧
         (∀ ι Φ (Ω : Set (Site (SequenceAverages.N0 S))),
           (∀ μ x, x ∈ enl (ωW ι).last.1 0 → x ∈ bondsOf Ω μ) → (W' ι Φ).comp (LinearMap.toContinuousLinearMap (piF1 hG Ω)) = W' ι Φ)) →
-        ∃ K' : I → Quad S N → Forms →L[ℂ] Forms, (∀ i Φ, K i Φ = (K' i Φ).comp (A Φ)) ∧
+        ∃ K' : ProdIdx ωC ωW → Quad S N → Forms →L[ℂ] Forms, (∀ i Φ, KP i Φ = (K' i Φ).comp (A Φ)) ∧
         (∀ i Φ (Ω : Set (Site (SequenceAverages.N0 S))),
-          (∀ μ x, x ∈ enl (ω i).last.1 0 → x ∈ bondsOf Ω μ) → (K' i Φ).comp (LinearMap.toContinuousLinearMap (piF1 hG Ω)) = K' i Φ)) ∧
-      (LieValued G KG → LieValued G K) ∧
-      ((∀ ι Φ f μ x, x ∉ enl (ωG ι).first.1 0 → KG ι Φ f μ x = 0) → (∀ i Φ f μ x, x ∉ enl (ω i).first.1 0 → K i Φ f μ x = 0)) ∧
-      IsWalkFamily G κ₁ (fieldKind1 β) 𝔔 θc' 1 (δ / 2 / 2 / 2) ω b K ∧
-      ∀ Φ, P Φ → IsWalkExpansion K Φ ((cl (gcD hG DD Φ) -
+          (∀ μ x, x ∈ enl (ωP i).last.1 0 → x ∈ bondsOf Ω μ) → (K' i Φ).comp (LinearMap.toContinuousLinearMap (piF1 hG Ω)) = K' i Φ)) ∧
+      (LieValued G KG → LieValued G KP) ∧
+      ((∀ ι Φ f μ x, x ∉ enl (ωG ι).first.1 0 → KG ι Φ f μ x = 0) → (∀ i Φ f μ x, x ∉ enl (ωP i).first.1 0 → KP i Φ f μ x = 0)) ∧
+      IsWalkFamily G κ₁ (fieldKind1 β) 𝔔 θc' 1 (δ / 2 / 2 / 2) ωP b KP ∧
+      ∀ Φ, P Φ → IsWalkExpansion KP Φ ((cl (gcD hG DD Φ) -
         cl (GsD S hG (fun _ => True) (fun W => LogM (W : Mat)) Φ.U 1 DD (PairConcrete.aC_ne S))).comp (A Φ))) ∧
-    ∃ (I : Type) (ω : I → RWalk hD RW) (b : I → ℝ) (K : I → Quad S N → E₁ →L[ℂ] Forms),
-      ((∀ ι, (ωG ι).first.2 = 0) → (∀ ι, (ωW ι).first.2 = 0) → ∀ i, (ω i).first.2 = 0) ∧
-      ((∀ ι, (ωW ι).last.2 = 0) → ∀ i, (ω i).last.2 = 0) ∧
+    ∃ b : IW ⊕ ProdIdx ωC ωW → ℝ,
+      ((∀ ι, (ωG ι).first.2 = 0) → (∀ ι, (ωW ι).first.2 = 0) → ∀ i, (ωU i).first.2 = 0) ∧
+      ((∀ ι, (ωW ι).last.2 = 0) → ∀ i, (ωU i).last.2 = 0) ∧
       ((∃ W' : IW → Quad S N → Forms →L[ℂ] Forms, (∀ ι Φ, KW ι Φ = (W' ι Φ).comp (A Φ)) ∧
         (∀ ι Φ (Ω : Set (Site (SequenceAverages.N0 S))),
           (∀ μ x, x ∈ enl (ωW ι).last.1 0 → x ∈ bondsOf Ω μ) → (W' ι Φ).comp (LinearMap.toContinuousLinearMap (piF1 hG Ω)) = W' ι Φ)) →
-        ∃ K' : I → Quad S N → Forms →L[ℂ] Forms, (∀ i Φ, K i Φ = (K' i Φ).comp (A Φ)) ∧
+        ∃ K' : IW ⊕ ProdIdx ωC ωW → Quad S N → Forms →L[ℂ] Forms, (∀ i Φ, KU i Φ = (K' i Φ).comp (A Φ)) ∧
         (∀ i Φ (Ω : Set (Site (SequenceAverages.N0 S))),
-          (∀ μ x, x ∈ enl (ω i).last.1 0 → x ∈ bondsOf Ω μ) → (K' i Φ).comp (LinearMap.toContinuousLinearMap (piF1 hG Ω)) = K' i Φ)) ∧
-      (LieValued G KG → LieValued G KW → LieValued G K) ∧
+          (∀ μ x, x ∈ enl (ωU i).last.1 0 → x ∈ bondsOf Ω μ) → (K' i Φ).comp (LinearMap.toContinuousLinearMap (piF1 hG Ω)) = K' i Φ)) ∧
+      (LieValued G KG → LieValued G KW → LieValued G KU) ∧
       ((∀ ι Φ f μ x, x ∉ enl (ωG ι).first.1 0 → KG ι Φ f μ x = 0) →
-        (∀ ι Φ f μ x, x ∉ enl (ωW ι).first.1 0 → KW ι Φ f μ x = 0) → (∀ i Φ f μ x, x ∉ enl (ω i).first.1 0 → K i Φ f μ x = 0)) ∧
-      IsWalkFamily G κ₁ (fieldKind1 β) 𝔔 (BW + θc') 1 (δ / 2 / 2 / 2) ω b K ∧
-      ∀ Φ, P Φ → IsWalkExpansion K Φ ((cl (gcD hG DD Φ)).comp (A Φ)) := by
-  intro θc θc'
+        (∀ ι Φ f μ x, x ∉ enl (ωW ι).first.1 0 → KW ι Φ f μ x = 0) → (∀ i Φ f μ x, x ∉ enl (ωU i).first.1 0 → KU i Φ f μ x = 0)) ∧
+      IsWalkFamily G κ₁ (fieldKind1 β) 𝔔 (BW + θc') 1 (δ / 2 / 2 / 2) ωU b KU ∧
+      ∀ Φ, P Φ → IsWalkExpansion KU Φ ((cl (gcD hG DD Φ)).comp (A Φ)) := by
+  intro θc θc' ωR KR ωC KC ωP KP ωU KU
   have fk1 := fieldKind1_isBlockNorm (N := N) (S := S) β
   have sk1 := sourceKind1_isBlockNorm (N := N) (S := S)
   obtain ⟨hwi, hwii⟩ := walk_expansion_product (hD := hD) (RW := RW) G h28 hsep
   -- the products `𝓡^c = GΔ^{(2)}`
-  obtain ⟨-, ωR, hcR, hRf, hRx⟩ := hwi (fieldKind1 β) sourceKind1 (fieldKind1 β) fk1 sk1 fk1 𝔔 BG CΔ 1 (-1) δ
+  obtain ⟨-, ωR', hcR, hRf, hRx⟩ := hwi (fieldKind1 β) sourceKind1 (fieldKind1 β) fk1 sk1 fk1 𝔔 BG CΔ 1 (-1) δ
     ωG bG KG ωΔ bΔ KΔ hGf hΔf hδ hr1 (by
       rw [show |((-1 : ℤ) : ℝ)| = 1 by norm_num, mul_one]
       exact hlog1)
+  obtain rfl : ωR' = ωR := funext fun q => RWalk.ext_cubes (hcR q)
   have hRf' := hRf.congr_params (show _ = θc from rfl) (show (1 : ℤ) + -1 = 0 by norm_num) rfl
   -- their chains
-  obtain ⟨ωC, hcC, hCf, hCx⟩ := hwii (fieldKind1 β) fk1 𝔔 θc (δ / 2) ωR _ _ hRf' (by positivity) hr2 hsmall
+  obtain ⟨ωC', hcC, hCf, hCx⟩ := hwii (fieldKind1 β) fk1 𝔔 θc (δ / 2) ωR _ _ hRf' (by positivity) hr2 hsmall
+  obtain rfl : ωC' = ωC := funext fun j => RWalk.ext_cubes (hcC j)
   -- the products of the chains with the terms of `G`
   have hWf2 := hWf.mono_rate hκ₁.nonneg (show δ / 2 / 2 ≤ δ by linarith)
-  obtain ⟨-, ωP, hcP, hPf, hPx⟩ := hwi κ₁ (fieldKind1 β) (fieldKind1 β) hκ₁ fk1 fk1 𝔔 (2 * θc) BW 0 1
+  obtain ⟨-, ωP', hcP, hPf, hPx⟩ := hwi κ₁ (fieldKind1 β) (fieldKind1 β) hκ₁ fk1 fk1 𝔔 (2 * θc) BW 0 1
     (δ / 2 / 2) ωC _ _ ωW bW KW hCf hWf2 (by positivity) hr3 (by
       rw [show |((1 : ℤ) : ℝ)| = 1 by norm_num, mul_one]
       exact hlog3)
+  obtain rfl : ωP' = ωP := funext fun q => RWalk.ext_cubes (hcP q)
   have hPf' := hPf.congr_params (show _ = θc' from rfl) (show (0 : ℤ) + 1 = 1 by norm_num) rfl
   have hWf3 := hWf.mono_rate hκ₁.nonneg (show δ / 2 / 2 / 2 ≤ δ by linarith)
   -- at a quadruple: for a two-sided inverse of `I - GΔ^{(2)}`, `G_c = (I - GΔ^{(2)})^{-1}G`
@@ -204,9 +217,9 @@ theorem sow_i_gen {RW : ℕ} (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.
         rw [rw_first_app (hcP q), rw_first_flatten _ q.1.1.2.1 (hcC q.1.1), rw_first_app (hcR _)]
       rw [ContinuousLinearMap.comp_apply, hy]
       exact hGV _ Φ _ μ x (by rw [← hf]; exact hx)
-  refine ⟨fun Φ hΦ => ?_, ⟨_, ωP, _, _, hPfirst, hPlast, fun ⟨W', hW', hWa⟩ => hPfac W' hW' hWa, hPlie, hPvan,
+  refine ⟨fun Φ hΦ => ?_, ⟨_, hPfirst, hPlast, fun ⟨W', hW', hWa⟩ => hPfac W' hW' hWa, hPlie, hPvan,
       hPf', fun Φ hΦ => ?_⟩,
-    ⟨_, _, _, _, fun hGr hWr => by rintro (ι | q); exacts [hWr ι, hPfirst hGr q],
+    ⟨_, fun hGr hWr => by rintro (ι | q); exacts [hWr ι, hPfirst hGr q],
       fun hWl => by rintro (ι | q); exacts [hWl ι, hPlast hWl q], fun ⟨W', hW', hWa⟩ => by
       obtain ⟨P', hP', hPa⟩ := hPfac W' hW' hWa
       exact ⟨Sum.elim W' P', by rintro (ι | q) Φ; exacts [hW' ι Φ, hP' q Φ],
@@ -256,20 +269,24 @@ theorem sow_i_perS {RW : ℕ} (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S
     (eΔ : ∀ Φ, P Φ → IsWalkExpansion KΔ Φ (cl (delta2D hG DD Φ))) :
     let θc := (S.toContSeq).c1 (1 / 4) δ * (S.L : ℝ) ^ ((-1 : ℤ).natAbs) * countN2 S.L RW * BG * CΔ
     let θc' := (S.toContSeq).c1 (1 / 4) (δ / 2 / 2) * (S.L : ℝ) ^ ((1 : ℤ).natAbs) * countN2 S.L RW * (2 * θc) * BG
+    let ωC := serW (prodW ωG ωΔ)
+    let KC := serK (ω := prodW ωG ωΔ) (prodK (ω := ωG) (ω' := ωΔ) KG KΔ)
+    let ωP := prodW ωC ωG
+    let KP := prodK (ω := ωC) (ω' := ωG) KC KG
     (∀ Φ, P Φ → IsUnit (ckern (piF1 hG DD)
       (DeltaAD S hG (fun _ => True) (fun W => LogM (W : Mat)) Φ.U 1 DD (PairConcrete.aC_ne S) - delta2D hG DD Φ))) ∧
-    (∃ (I : Type) (ω : I → RWalk hD RW) (b : I → ℝ) (K : I → Quad S N → Forms →L[ℂ] Forms),
-      IsWalkFamily G (sourceKind1 (N := N) (S := S)) (fieldKind1 β) 𝔔 θc' 1 (δ / 2 / 2 / 2) ω b K ∧
-      ∀ Φ, P Φ → IsWalkExpansion K Φ (cl (gcD hG DD Φ) -
+    (∃ b : ProdIdx ωC ωG → ℝ,
+      IsWalkFamily G (sourceKind1 (N := N) (S := S)) (fieldKind1 β) 𝔔 θc' 1 (δ / 2 / 2 / 2) ωP b KP ∧
+      ∀ Φ, P Φ → IsWalkExpansion KP Φ (cl (gcD hG DD Φ) -
         cl (GsD S hG (fun _ => True) (fun W => LogM (W : Mat)) Φ.U 1 DD (PairConcrete.aC_ne S)))) ∧
-    ∃ (I : Type) (ω : I → RWalk hD RW) (b : I → ℝ) (K : I → Quad S N → Forms →L[ℂ] Forms),
-      IsWalkFamily G (sourceKind1 (N := N) (S := S)) (fieldKind1 β) 𝔔 (BG + θc') 1 (δ / 2 / 2 / 2) ω b K ∧
-      ∀ Φ, P Φ → IsWalkExpansion K Φ (cl (gcD hG DD Φ)) := by
-  intro θc θc'
-  obtain ⟨h1, ⟨I, ω, b, K, -, -, -, -, -, hf, hx⟩, ⟨I', ω', b', K', -, -, -, -, -, hf', hx'⟩⟩ := sow_i_gen hD hG h28 hsep β hδ hr1 hlog1 hr2 hr3
+    ∃ b : IG ⊕ ProdIdx ωC ωG → ℝ,
+      IsWalkFamily G (sourceKind1 (N := N) (S := S)) (fieldKind1 β) 𝔔 (BG + θc') 1 (δ / 2 / 2 / 2) (Sum.elim ωG ωP) b (Sum.elim KG KP) ∧
+      ∀ Φ, P Φ → IsWalkExpansion (Sum.elim KG KP) Φ (cl (gcD hG DD Φ)) := by
+  intro θc θc' ωC KC ωP KP
+  obtain ⟨h1, ⟨b, -, -, -, -, -, hf, hx⟩, ⟨b', -, -, -, -, -, hf', hx'⟩⟩ := sow_i_gen hD hG h28 hsep β hδ hr1 hlog1 hr2 hr3
     hlog3 hsmall hP hKG hGf eG hΔf eΔ sourceKind1 sourceKind1_isBlockNorm (fun _ => ContinuousLinearMap.id ℂ Forms)
     hGf (fun Φ hΦ => by simpa using eG Φ hΦ)
-  exact ⟨h1, ⟨I, ω, b, K, hf, fun Φ hΦ => by simpa using hx Φ hΦ⟩, ⟨I', ω', b', K', hf', fun Φ hΦ => by
+  exact ⟨h1, ⟨b, hf, fun Φ hΦ => by simpa using hx Φ hΦ⟩, ⟨b', hf', fun Φ hΦ => by
     simpa using hx' Φ hΦ⟩⟩
 
 end WalkFamilies

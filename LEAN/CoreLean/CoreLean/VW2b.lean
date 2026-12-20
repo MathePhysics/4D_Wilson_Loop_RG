@@ -9,7 +9,7 @@ products of the family of `P` (exponent `-1`) and of `D^*_𝐔h²_□` (`p' = 0`
 `0`. The family of `λ_A` is the product of that of `G' = G_aπ` (`lem:transposed-walks`(i), followed by `π`), from
 sources to fields with their Laplacians with the exponent `1`, and of this one, with `p' = 0`. Where the inputs are
 expansions of `D^*_𝐔`, `P`, `Σ_□𝒮_□`, `G_a`, the families are expansions of `πD^* - (Σ𝒮)PD^*` and of `G_aπ` times it.
-* `vw_i_products`. -/
+* `vwRI`, `vwRW`, `vwRK`, `vwLI`, `vwLW`, `vwLK`, `vw_i_products`. -/
 
 open scoped Matrix.Norms.L2Operator
 
@@ -28,6 +28,39 @@ local notation "F0" => Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin N) �
 local notation "F1" => Form1 N (SequenceAverages.N0 S)
 local notation "RM" => ((S.R * S.L ^ S.mM : ℕ) : ℝ)
 
+/-- The indices of the family of `RD^*_𝐔`: those of `π₀D^*_𝐔h²_□` and of `-𝒮_□·PD^*_𝐔h²_□`. -/
+abbrev vwRI {ID IP IS : Type} (ωD : ID → RWalk hD RW) (ωP : IP → RWalk hD RW) (ωS : IS → RWalk hD RW) : Type :=
+  ID ⊕ ProdIdx ωS (prodW ωP ωD)
+
+/-- The walks of the family of `RD^*_𝐔`. -/
+abbrev vwRW {ID IP IS : Type} (ωD : ID → RWalk hD RW) (ωP : IP → RWalk hD RW) (ωS : IS → RWalk hD RW) :
+    vwRI ωD ωP ωS → RWalk hD RW :=
+  Sum.elim ωD (prodW ωS (prodW ωP ωD))
+
+/-- The terms of the family of `RD^*_𝐔`: `π₀D^*_𝐔h²_□` and `-𝒮_□·PD^*_𝐔h²_□`. -/
+abbrev vwRK {ID IP IS : Type} {ωD : ID → RWalk hD RW} {ωP : IP → RWalk hD RW} {ωS : IS → RWalk hD RW}
+    (KD : ID → Quad S N → F1 →L[ℂ] F0) (KP : IP → Quad S N → F0 →L[ℂ] F0) (KS : IS → Quad S N → F0 →L[ℂ] F0) :
+    vwRI ωD ωP ωS → Quad S N → F1 →L[ℂ] F0 :=
+  Sum.elim (fun ι Φ => (piL hG S).comp (KD ι Φ))
+    (fun ι Φ => (-ContinuousLinearMap.id ℂ F0).comp (prodK KS (prodK KP KD) ι Φ))
+
+/-- The indices of the family of `λ_A = G_aπ·RD^*_𝐔A`. -/
+abbrev vwLI {ID IP IS IG : Type} (ωD : ID → RWalk hD RW) (ωP : IP → RWalk hD RW) (ωS : IS → RWalk hD RW)
+    (ωG : IG → RWalk hD RW) : Type :=
+  ProdIdx ωG (vwRW ωD ωP ωS)
+
+/-- The walks of the family of `λ_A`. -/
+abbrev vwLW {ID IP IS IG : Type} (ωD : ID → RWalk hD RW) (ωP : IP → RWalk hD RW) (ωS : IS → RWalk hD RW)
+    (ωG : IG → RWalk hD RW) : vwLI ωD ωP ωS ωG → RWalk hD RW :=
+  prodW ωG (vwRW ωD ωP ωS)
+
+/-- The terms of the family of `λ_A`: `G_{a,ι}π` times the terms of `RD^*_𝐔`. -/
+abbrev vwLK {ID IP IS IG : Type} {ωD : ID → RWalk hD RW} {ωP : IP → RWalk hD RW} {ωS : IS → RWalk hD RW}
+    {ωG : IG → RWalk hD RW} (KD : ID → Quad S N → F1 →L[ℂ] F0) (KP : IP → Quad S N → F0 →L[ℂ] F0)
+    (KS : IS → Quad S N → F0 →L[ℂ] F0) (KG : IG → Quad S N → F0 →L[ℂ] F0) :
+    vwLI ωD ωP ωS ωG → Quad S N → F1 →L[ℂ] F0 :=
+  prodK (fun ι Φ => (KG ι Φ).comp (piL hG S)) (vwRK hG (ωD := ωD) (ωP := ωP) (ωS := ωS) KD KP KS)
+
 /-- **The families of `lem:vertex-walks`(i).** -/
 theorem vw_i_products {𝔔 : DomFamily (S := S) (hM := hM) (hR := hR) (N := N)} (β : ℝ)
     (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R) {δ : ℝ} (hδ : 0 < δ)
@@ -44,18 +77,18 @@ theorem vw_i_products {𝔔 : DomFamily (S := S) (hM := hM) (hR := hR) (N := N)}
     let c := fun k : ℕ => (S.toContSeq).c1 (1 / 4) (δ / 2 ^ k) * countN2 S.L RW
     let CR := Real.sqrt N * BD + 1 * (c 1 * (S.L : ℝ) * BS * (c 0 * BP * BD))
     let CL := c 2 * (Real.sqrt N * BG) * CR
-    (∃ (I : Type) (ω : I → RWalk hD RW) (b : I → ℝ) (K : I → Quad S N → F1 →L[ℂ] F0),
-      IsWalkFamily G (fieldKind1 β) sourceKind 𝔔 CR 0 (δ / 4) ω b K ∧
+    (∃ b : vwRI ωD ωP ωS → ℝ,
+      IsWalkFamily G (fieldKind1 β) sourceKind 𝔔 CR 0 (δ / 4) (vwRW ωD ωP ωS) b (vwRK hG (ωD := ωD) (ωP := ωP) (ωS := ωS) KD KP KS) ∧
       ∀ Φ, Admissible hD RW 𝔔 Set.univ Φ → ∀ (Dop : F1 →L[ℂ] F0) (Pop Sop : F0 →L[ℂ] F0),
         IsWalkExpansion KD Φ Dop → IsWalkExpansion KP Φ Pop → IsWalkExpansion KS Φ Sop →
-        IsWalkExpansion K Φ ((piL hG S).comp Dop +
+        IsWalkExpansion (vwRK hG (ωD := ωD) (ωP := ωP) (ωS := ωS) KD KP KS) Φ ((piL hG S).comp Dop +
           (-ContinuousLinearMap.id ℂ F0).comp (Sop.comp (Pop.comp Dop)))) ∧
-    ∃ (I : Type) (ω : I → RWalk hD RW) (b : I → ℝ) (K : I → Quad S N → F1 →L[ℂ] F0),
-      IsWalkFamily G (fieldKind1 β) (fieldLapKind β) 𝔔 CL 1 (δ / 8) ω b K ∧
+    ∃ b : vwLI ωD ωP ωS ωG → ℝ,
+      IsWalkFamily G (fieldKind1 β) (fieldLapKind β) 𝔔 CL 1 (δ / 8) (vwLW ωD ωP ωS ωG) b (vwLK hG (ωD := ωD) (ωP := ωP) (ωS := ωS) (ωG := ωG) KD KP KS KG) ∧
       ∀ Φ, Admissible hD RW 𝔔 Set.univ Φ → ∀ (Dop : F1 →L[ℂ] F0) (Pop Sop Gop : F0 →L[ℂ] F0),
         IsWalkExpansion KD Φ Dop → IsWalkExpansion KP Φ Pop → IsWalkExpansion KS Φ Sop →
         IsWalkExpansion KG Φ Gop →
-        IsWalkExpansion K Φ ((Gop.comp (piL hG S)).comp ((piL hG S).comp Dop +
+        IsWalkExpansion (vwLK hG (ωD := ωD) (ωP := ωP) (ωS := ωS) (ωG := ωG) KD KP KS KG) Φ ((Gop.comp (piL hG S)).comp ((piL hG S).comp Dop +
           (-ContinuousLinearMap.id ℂ F0).comp (Sop.comp (Pop.comp Dop)))) := by
   intro c CR CL
   have sk := sourceKind_isBlockNorm (N := N) (S := S)
@@ -101,8 +134,8 @@ theorem vw_i_products {𝔔 : DomFamily (S := S) (hM := hM) (hR := hR) (N := N)}
     sk.nonneg (show δ / 4 ≤ δ by linarith)
   have f3 := prod_family hsep fGp fRD fk1 sk hδ4 r2.1 (hp_le (by norm_num) r2.2)
   have f3' := f3.congr_params rfl (show (1 : ℤ) + 0 = 1 by norm_num) (show δ / 4 / 2 = δ / 8 by ring)
-  refine ⟨⟨_, _, _, _, fRD.congr_params ?_ rfl rfl, fun Φ hΦ Dop Pop Sop xD xP xS => ?_⟩,
-    _, _, _, _, f3'.congr_params ?_ rfl rfl, fun Φ hΦ Dop Pop Sop Gop xD xP xS xG => ?_⟩
+  refine ⟨⟨_, fRD.congr_params ?_ rfl rfl, fun Φ hΦ Dop Pop Sop xD xP xS => ?_⟩,
+    _, f3'.congr_params ?_ rfl rfl, fun Φ hΦ Dop Pop Sop Gop xD xP xS xG => ?_⟩
   · simp only [CR, c, pow_zero, div_one, pow_one, Int.natAbs_zero, Int.natAbs_neg, Int.natAbs_one]
     ring
   · have x1 := prod_expansion hsep hPf hDf fk1 sk fk hδ r0.1 (hp_le (by norm_num) r0.2) Φ Pop Dop hΦ xP xD

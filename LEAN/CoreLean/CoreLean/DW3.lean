@@ -19,7 +19,7 @@ the common rate `δ = min(2^{-17}δ_sf, 2^{-8}δ_p)` on `𝔔_u(c)`, `c` the lea
 the union with the rate `δ/4 = 2^{-10}(2^8δ)`; at a good quadruple the four families are expansions of `G`,
 `D_𝐔PD^*_𝐔`, `Σ_□𝒰_□`, `Σ_□𝒱_□` (finite sums), and `divergence_identity` (with the local units of `gw_cube_units`
 and the global unit of `vector_unit_at_config`) identifies the sum with `𝔰 ↦ Gf_𝔰`.
-* `DivergenceWalksStatementT`, `dwCG`, `divergence_walks_T`. -/
+* `dwTI`, `dwTW`, `dwTK`, `DivergenceWalksStatementT`, `dwCG`, `divergence_walks_T`. -/
 
 open scoped Matrix.Norms.L2Operator
 
@@ -33,10 +33,34 @@ open SequenceOperators ConcretePairing SFBounds
 
 variable {N : ℕ} [NeZero N]
 
+/-- **The indices of the family of `lem:divergence-walks`** at `Ω_D = 𝕋`. -/
+abbrev dwTI {S : SeqDom} {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R}
+    (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) (RW : ℕ) (hRW : 2 ≤ RW) : Type :=
+  dwI (gwsW hD RW hRW) (pwDW (supWalk hD RW) (sbiWT hD RW hRW)) (walkZ hD RW) (walkZ hD RW)
+
+/-- **The walks of the family of `lem:divergence-walks`** at `Ω_D = 𝕋`: those of the union of `𝒰_□`, `W_ω𝒱_□` and
+`W_ω𝒫_ι𝒰_□`, with the families of `G` (`gwsW`), of `D_𝐔PD^*_𝐔` (`pwDW`) and of the units (`walkZ`). -/
+abbrev dwTW {S : SeqDom} {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R}
+    (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) (RW : ℕ) (hRW : 2 ≤ RW) :
+    dwTI hD RW hRW → RWalk hD RW :=
+  dwW (gwsW hD RW hRW) (pwDW (supWalk hD RW) (sbiWT hD RW hRW)) (walkZ hD RW) (walkZ hD RW)
+
+/-- **The terms of the family of `lem:divergence-walks`** at `Ω_D = 𝕋`. -/
+abbrev dwTK {S : SeqDom} {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R} {e m' : ℕ} (hme : m' + 1 ≤ e)
+    (heM : e + 1 ≤ S.mM) (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) (G : GaugeGroup N)
+    (hG : G.LieInput) (RW : ℕ) (hRW : 2 ≤ RW) :=
+  dwK (ωG := gwsW hD RW hRW) (ωP := pwDW (supWalk hD RW) (sbiWT hD RW hRW)) (ωU := walkZ hD RW) (ωV := walkZ hD RW)
+    (gwsK hme heM hD G hG RW hRW)
+    (pwDK hG (ωG := supWalk hD RW) (ωC := sbiWT hD RW hRW) (supKG hme heM hD) (sbiKT hG hme heM hD RW hRW))
+    (fun (q : {q : Cube S hM hR // (toDomainsDirichlet S hM hR hD).InD q}) (Φ : Quad S N) =>
+      LinearMap.toContinuousLinearMap (unitU (hD := hD) hme heM hG q.1 Φ.U))
+    (fun (q : {q : Cube S hM hR // (toDomainsDirichlet S hM hR hD).InD q}) (Φ : Quad S N) =>
+      LinearMap.toContinuousLinearMap (unitV (hD := hD) hme heM hG q.1 Φ.U))
+
 open Classical in
 /-- **`lem:divergence-walks`** (core l. 10078) at `Ω_D = 𝕋`. -/
 def DivergenceWalksStatementT (G : GaugeGroup N) (hG : G.LieInput) : Prop :=
-  ∀ R₀ : SeqDom, 28 ≤ R₀.L → ∀ β : ℝ, 0 < β → β < 1 → ∀ (RW : ℕ), 2 ≤ RW →
+  ∀ R₀ : SeqDom, 28 ≤ R₀.L → ∀ β : ℝ, 0 < β → β < 1 → ∀ (RW : ℕ) (hRW : 2 ≤ RW),
   ∃ (m₀ e₀ mw : ℕ) (au cu δ₀ : ℝ), 0 < au ∧ 0 < cu ∧ 0 < δ₀ ∧
   ∀ mM : ℕ, ∃ CG : ℝ,
   ∀ S : SeqDom, S.L = R₀.L → S.mM = mM → ∀ (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R) {e m' : ℕ}
@@ -51,11 +75,9 @@ def DivergenceWalksStatementT (G : GaugeGroup N) (hG : G.LieInput) : Prop :=
   let good := fun Φ : Quad S N => Admissible hD RW 𝔔 Set.univ Φ ∧ WalkConfig G S Set.univ au Φ.U
   let Gv := fun U : Config N (SequenceAverages.N0 S) =>
     SFBounds.GsD S hG (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) U 1 D (PairConcrete.aC_ne S)
-  ∃ (I : Type) (ω : I → RWalk hD RW) (b : I → ℝ)
-      (K : I → Quad S N → (Form2 N (SequenceAverages.N0 S) × Form0 N (SequenceAverages.N0 S) ×
-        Form1 N (SequenceAverages.N0 S)) →L[ℂ] Form1 N (SequenceAverages.N0 S)),
-    IsWalkFamily G (divKind β) (fieldKind1 β) 𝔔 CG 1 (δ₀ / 2 ^ 10) ω b K ∧
-    ∀ Φ, good Φ → IsWalkExpansion K Φ (LinearMap.toContinuousLinearMap (Gv Φ.U ∘ₗ fSource Φ.U))
+  ∃ b : dwTI hD RW hRW → ℝ,
+    IsWalkFamily G (divKind β) (fieldKind1 β) 𝔔 CG 1 (δ₀ / 2 ^ 10) (dwTW hD RW hRW) b (dwTK hme heM hD G hG RW hRW) ∧
+    ∀ Φ, good Φ → IsWalkExpansion (dwTK hme heM hD G hG RW hRW) Φ (LinearMap.toContinuousLinearMap (Gv Φ.U ∘ₗ fSource Φ.U))
 
 /-- The constant `C_G` of `dw_products` with the families of `G`, `D_𝐔PD^*_𝐔` and the units. -/
 def dwCG (T : SeqDom) (RW : ℕ) (δ BG BP BU : ℝ) : ℝ :=
@@ -129,9 +151,9 @@ theorem divergence_walks_T (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.Li
     show (16 : ℝ) ≤ 2 * (S.L : ℝ) ^ S.mT
     linarith only [h]
   -- the four families
-  obtain ⟨-, -, -, IG, ωG, bG, KG, hGf, hGx⟩ :=
+  obtain ⟨-, -, -, bG, hGf, hGx⟩ :=
     hWS S hSL hM hR hme heM hT10 he (by omega) (by omega) (by omega) hRe hnn hRM hsep hD
-  obtain ⟨-, IP, ωP, bP, KP, hPf, hPx⟩ :=
+  obtain ⟨-, bP, hPf, hPx⟩ :=
     hPW S hSL hM hR hme heM hT10 he (by omega) (by omega) (by omega) hRe hnn hRM hsep hD
   obtain ⟨-, -, hiii⟩ := hLUS S hmM hM hR hme heM
     ⟨hSL, hT10, he, by omega, by omega, by omega, hRe, hnn, hRM, hMst⟩ h16 RW hD (Or.inl rfl)
@@ -151,8 +173,8 @@ theorem divergence_walks_T (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.Li
   have hPf' := (hPf.mono (Qw_mono G hc2)).mono_rate (fieldKind1_isBlockNorm β).nonneg hδP
   have hUf' := (hUf.mono (Qw_mono G hc3)).congr_params rfl rfl (show 4 * δ / 4 = δ by ring)
   have hVf' := (hVf.mono (Qw_mono G hc3)).congr_params rfl rfl (show 4 * δ / 4 = δ by ring)
-  obtain ⟨I, ω, b, K, hK, hKx⟩ := dw_products (𝔔 := 𝔔) β hsep hδ hr hGf' hPf' hUf' hVf'
-  refine ⟨I, ω, b, K, hK.congr_params ?_ rfl (by ring), fun Φ hΦ => ?_⟩
+  obtain ⟨b, hK, hKx⟩ := dw_products (𝔔 := 𝔔) β hsep hδ hr hGf' hPf' hUf' hVf'
+  refine ⟨b, hK.congr_params ?_ rfl (by ring), fun Φ hΦ => ?_⟩
   · show dwCG S RW δ (2 * Bw) CP Cu = _
     exact dwCG_congr hSL RW δ (2 * Bw) CP Cu
   -- the expansions at a good quadruple

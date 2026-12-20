@@ -51,7 +51,7 @@ theorem baseFieldBounds_of_regular_on {G : GaugeGroup N} (hG : G.LieInput) (S : 
   · exact (hreg.2 j hj).2 μ x hx.2 hx'.2
 
 /-- **`lem:background-terms`** (see the module documentation). -/
-theorem background_terms (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)
+theorem background_terms_rep (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)
     (hconn : IsConnected (G.carrier : Set Matˣ)) (R₀ : SeqDom) {m₁ R₁ : ℕ} (hSize : 2 ≤ R₁ * R₀.L ^ m₁)
     (hBox : RetainedBoxGaugeTheorem hG R₀.L m₁ R₁) :
     ∃ c₅ B₂ c : ℝ, 0 < c₅ ∧ 0 ≤ B₂ ∧ 0 < c ∧
@@ -67,10 +67,11 @@ theorem background_terms (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.
       2 * (max 1 ((S.L : ℝ) ^ 3 * B₂) * αb) ≤ Q.P.aV1 →
     ∀ (j : ℕ), j ≤ S.k → ∀ (X : Set (Tor (ellT S.L S.mT))), X ⊆ S.Ω j →
     ∀ α₀ α₁ : ℝ, max 1 ((S.L : ℝ) ^ 3 * B₂) * αb ≤ α₀ → 0 < α₁ →
-      restrictPair S X U (current (aC S) hG U) ∈ pairSpace₂ Q j X α₀ α₁ := by
+      PairSpaceRep Q j X α₀ α₁ α₀ (restrictPair S X U (current (aC S) hG U))
+        (restrictSupport S (fineSet S X) U) 0 := by
   classical
   obtain ⟨c₅, B₂, hc₅, hB₂, hBG⟩ := regular_box_gauge hG R₀.three_le_L R₀.L_odd hSize hBox
-  obtain ⟨c, hc, hCM⟩ := critical_membership G hG hGc hconn (hS R₀) (by have := SequenceAverages.L_eq R₀; have := R₀.three_le_L; omega)
+  obtain ⟨c, hc, hCM⟩ := critical_membership_rep G hG hGc hconn (hS R₀) (by have := SequenceAverages.L_eq R₀; have := R₀.three_le_L; omega)
   refine ⟨c₅, B₂, c, hc₅, hB₂, hc, ?_⟩
   intro S Q hSL hP hM hϱ hRMS hm₁ hRM U hRegV hCrit αb hαb hReg h20 hαc hαLc hαBc hadm haV1 j hjk X hXj α₀ α₁
     hα₀ hα₁
@@ -125,8 +126,30 @@ theorem background_terms (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.
   -- `lem:critical-membership` with `α^*`, and the monotonicity
   have hmem := (hCM S (hSh) Q hP hM hϱ hRMS U hRegV hCrit j hjk X hXj αs hαs0 hαc hαLc hαBc hadm haV1 hPl hBoxes
     hJ).2 α₁ hα₁
-  obtain ⟨U', A', hR⟩ := hmem
-  exact ⟨U', A', hR.mono hα₀ le_rfl hα₀⟩
+  exact hmem.mono hα₀ le_rfl hα₀
+
+/-- **`lem:background-terms`** (see the module documentation). -/
+theorem background_terms (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)
+    (hconn : IsConnected (G.carrier : Set Matˣ)) (R₀ : SeqDom) {m₁ R₁ : ℕ} (hSize : 2 ≤ R₁ * R₀.L ^ m₁)
+    (hBox : RetainedBoxGaugeTheorem hG R₀.L m₁ R₁) :
+    ∃ c₅ B₂ c : ℝ, 0 < c₅ ∧ 0 ≤ B₂ ∧ 0 < c ∧
+    ∀ (S : SeqDom) (Q : PairSetting hG S), S.L = R₀.L → Q.P.Good →
+      2 * (27 + S.L) * S.L ^ Q.mc ≤ S.L ^ S.mM → Q.P.ϱ ≤ Q.layer.ϱb → 2 * S.L ≤ S.R * S.L ^ S.mM →
+      m₁ ≤ S.mM → S.L * (R₁ * S.L ^ m₁) ≤ S.L ^ S.mM →
+    ∀ (U : Config N (SequenceAverages.N0 S)), RegularField S hG U Q.P.aV0 → CriticalField S hG U →
+    ∀ αb : ℝ, 0 < αb → RegularField S hG U αb →
+      20 * (S.L : ℝ) ^ 4 * (S.L : ℝ) ^ S.mM * αb ≤ c₅ →
+      max 1 ((S.L : ℝ) ^ 3 * B₂) * αb ≤ c → (S.L : ℝ) ^ 2 * (max 1 ((S.L : ℝ) ^ 3 * B₂) * αb) ≤ c →
+      (S.L : ℝ) ^ 2 * (Q.P.B₃ * (2 * (max 1 ((S.L : ℝ) ^ 3 * B₂) * αb))) ≤ c →
+      Q.P.C_d' * (2 * (max 1 ((S.L : ℝ) ^ 3 * B₂) * αb)) ≤ Q.P.aV1' →
+      2 * (max 1 ((S.L : ℝ) ^ 3 * B₂) * αb) ≤ Q.P.aV1 →
+    ∀ (j : ℕ), j ≤ S.k → ∀ (X : Set (Tor (ellT S.L S.mT))), X ⊆ S.Ω j →
+    ∀ α₀ α₁ : ℝ, max 1 ((S.L : ℝ) ^ 3 * B₂) * αb ≤ α₀ → 0 < α₁ →
+      restrictPair S X U (current (aC S) hG U) ∈ pairSpace₂ Q j X α₀ α₁ := by
+  obtain ⟨c₅, B₂, c, hc₅, hB₂, hc, hrep⟩ := background_terms_rep G hG hGc hconn R₀ hSize hBox
+  refine ⟨c₅, B₂, c, hc₅, hB₂, hc, fun S Q hSL hP hM hϱ hRMS hm₁ hRM U hRegV hCrit αb hαb hReg h20 hαc hαLc hαBc
+    hadm haV1 j hjk X hXj α₀ α₁ hα₀ hα₁ => ⟨_, _, hrep S Q hSL hP hM hϱ hRMS hm₁ hRM U hRegV hCrit αb hαb hReg h20 hαc
+      hαLc hαBc hadm haV1 j hjk X hXj α₀ α₁ hα₀ hα₁⟩⟩
 
 end RetainedSmallField
 end CoreLean

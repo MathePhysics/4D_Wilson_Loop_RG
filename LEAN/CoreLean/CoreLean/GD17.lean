@@ -3,13 +3,11 @@ import CoreLean.GD16
 /-! # `lem:g-walks`: families of operators from `1`-forms to sources with expansions
 
 BALABAN_CORE.tex, proof of `lem:g-walks` (l. 9966–9984): the families (G4)–(G12) of one direction `κ` are united, with
-their signs, into one family whose sum is `Σ_□ D_κ gwTerms 𝒢_□`. `HasFam1 … B p δ P A` says that there is a family from
-`1`-forms to sources with the constants `(B, p, δ)` which is an expansion of `A(Φ)` at the configurations of `P`. It is
-stable under sums (`HasFam1.add`, constants added), signs (`HasFam1.neg`), smaller exponents and rates, and equal
-operators. The terms of one cube of a family indexed by the cubes of `𝒟` are the operators of the cube
-(`oneCubeT_sub`, `oneCubeG_sub`).
-* `HasFam1`, `HasFam1.add`, `HasFam1.neg`, `HasFam1.mono_p`, `HasFam1.mono_rate`, `HasFam1.congr`, `oneCubeT_sub`,
-  `oneCubeG_sub`. -/
+their signs, into one family whose sum is `Σ_□ D_κ gwTerms 𝒢_□`. The explicit families from `1`-forms to sources
+(`HasFamE`) are stable under signs (`HasFamE.neg1`), smaller exponents (`HasFamE.mono_p1`) and smaller rates
+(`HasFamE.mono_rate1`); the source norm of a `1`-form is nonnegative (`src1_nonneg`). The terms of one cube of a family
+indexed by the cubes of `𝒟` are the operators of the cube (`oneCubeT_sub`, `oneCubeG_sub`).
+* `src1_nonneg`, `HasFamE.neg1`, `HasFamE.mono_p1`, `HasFamE.mono_rate1`, `oneCubeT_sub`, `oneCubeG_sub`. -/
 
 open scoped Matrix.Norms.L2Operator
 
@@ -30,13 +28,6 @@ variable {S : SeqDom}
 local notation "Fine" => Site (SequenceAverages.N0 S)
 local notation "Forms" => Form1 N (SequenceAverages.N0 S)
 
-/-- **A family from `1`-forms to sources with an expansion of `A(Φ)` at the configurations of `P`.** -/
-def HasFam1 {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R} {ΩD : Set (Tor (ellT S.L S.mT))}
-    (hD : GridDirichlet S hM hR ΩD) (RW : ℕ) (G : GaugeGroup N) (𝔔 : DomFamily (S := S) (hM := hM) (hR := hR) (N := N))
-    (B : ℝ) (p : ℤ) (δ : ℝ) (P : Quad S N → Prop) (A : Quad S N → Forms →L[ℂ] (Fine → Mat)) : Prop :=
-  ∃ (I : Type) (ω : I → RWalk hD RW) (b : I → ℝ) (K : I → Quad S N → Forms →L[ℂ] (Fine → Mat)),
-    IsWalkFamily G (sourceKind1 (N := N) (S := S)) sourceKind 𝔔 B p δ ω b K ∧ ∀ Φ, P Φ → IsWalkExpansion K Φ (A Φ)
-
 variable {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R} {ΩD : Set (Tor (ellT S.L S.mT))}
   {hD : GridDirichlet S hM hR ΩD} {RW : ℕ} {G : GaugeGroup N} {𝔔 : DomFamily (S := S) (hM := hM) (hR := hR) (N := N)}
   {P : Quad S N → Prop}
@@ -45,45 +36,28 @@ lemma src1_nonneg (U : Config N (SequenceAverages.N0 S)) (J : Forms) (y : Bp S) 
     0 ≤ (sourceKind1 (N := N) (S := S)).blk U J y :=
   supSet_nonneg' _ _
 
-lemma HasFam1.add {B₁ B₂ : ℝ} {p : ℤ} {δ : ℝ} {A₁ A₂ : Quad S N → Forms →L[ℂ] (Fine → Mat)}
-    (h₁ : HasFam1 hD RW G 𝔔 B₁ p δ P A₁) (h₂ : HasFam1 hD RW G 𝔔 B₂ p δ P A₂) :
-    HasFam1 hD RW G 𝔔 (B₁ + B₂) p δ P (fun Φ => A₁ Φ + A₂ Φ) := by
-  obtain ⟨I₁, ω₁, b₁, K₁, hf₁, hx₁⟩ := h₁
-  obtain ⟨I₂, ω₂, b₂, K₂, hf₂, hx₂⟩ := h₂
-  exact ⟨I₁ ⊕ I₂, _, _, _, hf₁.sum hf₂, fun Φ hΦ => (hx₁ Φ hΦ).sum (hx₂ Φ hΦ)⟩
-
-lemma HasFam1.neg {B : ℝ} {p : ℤ} {δ : ℝ} {A : Quad S N → Forms →L[ℂ] (Fine → Mat)}
-    (h : HasFam1 hD RW G 𝔔 B p δ P A) : HasFam1 hD RW G 𝔔 B p δ P (fun Φ => -A Φ) := by
-  obtain ⟨I, ω, b, K, hf, hx⟩ := h
-  refine ⟨I, ω, b, fun ι Φ => -K ι Φ, hf.neg, fun Φ hΦ f => ?_⟩
+/-- The negative of an explicit family from `1`-forms to sources. -/
+lemma HasFamE.neg1 {B : ℝ} {p : ℤ} {δ : ℝ} {I : Type} {ω : I → RWalk hD RW}
+    {K : I → Quad S N → Forms →L[ℂ] (Fine → Mat)} {A : Quad S N → Forms →L[ℂ] (Fine → Mat)}
+    (h : HasFamE G sourceKind1 sourceKind 𝔔 B p δ P ω K A) :
+    HasFamE G sourceKind1 sourceKind 𝔔 B p δ P ω (fun ι Φ => -K ι Φ) (fun Φ => -A Φ) := by
+  obtain ⟨b, hf, hx⟩ := h
+  refine ⟨b, hf.neg, fun Φ hΦ f => ?_⟩
   simpa using (hx Φ hΦ f).neg
 
-lemma HasFam1.mono_p {B : ℝ} {p p' : ℤ} {δ : ℝ} {A : Quad S N → Forms →L[ℂ] (Fine → Mat)}
-    (h : HasFam1 hD RW G 𝔔 B p' δ P A) (hp : p ≤ p') : HasFam1 hD RW G 𝔔 B p δ P A := by
-  obtain ⟨I, ω, b, K, hf, hx⟩ := h
-  exact ⟨I, ω, b, K, hf.mono_p src1_nonneg hp, hx⟩
+lemma HasFamE.mono_p1 {B : ℝ} {p p' : ℤ} {δ : ℝ} {I : Type} {ω : I → RWalk hD RW}
+    {K : I → Quad S N → Forms →L[ℂ] (Fine → Mat)} {A : Quad S N → Forms →L[ℂ] (Fine → Mat)}
+    (h : HasFamE G sourceKind1 sourceKind 𝔔 B p' δ P ω K A) (hp : p ≤ p') :
+    HasFamE G sourceKind1 sourceKind 𝔔 B p δ P ω K A := by
+  obtain ⟨b, hf, hx⟩ := h
+  exact ⟨b, hf.mono_p src1_nonneg hp, hx⟩
 
-lemma HasFam1.mono_rate {B : ℝ} {p : ℤ} {δ δ' : ℝ} {A : Quad S N → Forms →L[ℂ] (Fine → Mat)}
-    (h : HasFam1 hD RW G 𝔔 B p δ P A) (hδ : δ' ≤ δ) : HasFam1 hD RW G 𝔔 B p δ' P A := by
-  obtain ⟨I, ω, b, K, hf, hx⟩ := h
-  exact ⟨I, ω, b, K, hf.mono_rate src1_nonneg hδ, hx⟩
-
-lemma HasFam1.mono_B {B B' : ℝ} {p : ℤ} {δ : ℝ} {A : Quad S N → Forms →L[ℂ] (Fine → Mat)}
-    (h : HasFam1 hD RW G 𝔔 B p δ P A) (hB : B ≤ B') : HasFam1 hD RW G 𝔔 B' p δ P A := by
-  obtain ⟨I, ω, b, K, hf, hx⟩ := h
-  exact ⟨I, ω, b, K, IsWalkFamily.mono_B hD hf hB, hx⟩
-
-lemma HasFam1.congr {B B' : ℝ} {p : ℤ} {δ : ℝ} {A A' : Quad S N → Forms →L[ℂ] (Fine → Mat)}
-    (h : HasFam1 hD RW G 𝔔 B p δ P A) (hB : B = B') (hA : ∀ Φ, P Φ → A Φ = A' Φ) :
-    HasFam1 hD RW G 𝔔 B' p δ P A' := by
-  obtain ⟨I, ω, b, K, hf, hx⟩ := h
-  subst hB
-  exact ⟨I, ω, b, K, hf, fun Φ hΦ => hA Φ hΦ ▸ hx Φ hΦ⟩
-
-lemma HasFam1.mono_P {B : ℝ} {p : ℤ} {δ : ℝ} {A : Quad S N → Forms →L[ℂ] (Fine → Mat)} {P' : Quad S N → Prop}
-    (h : HasFam1 hD RW G 𝔔 B p δ P A) (hP : ∀ Φ, P' Φ → P Φ) : HasFam1 hD RW G 𝔔 B p δ P' A := by
-  obtain ⟨I, ω, b, K, hf, hx⟩ := h
-  exact ⟨I, ω, b, K, hf, fun Φ hΦ => hx Φ (hP Φ hΦ)⟩
+lemma HasFamE.mono_rate1 {B : ℝ} {p : ℤ} {δ δ' : ℝ} {I : Type} {ω : I → RWalk hD RW}
+    {K : I → Quad S N → Forms →L[ℂ] (Fine → Mat)} {A : Quad S N → Forms →L[ℂ] (Fine → Mat)}
+    (h : HasFamE G sourceKind1 sourceKind 𝔔 B p δ P ω K A) (hδ : δ' ≤ δ) :
+    HasFamE G sourceKind1 sourceKind 𝔔 B p δ' P ω K A := by
+  obtain ⟨b, hf, hx⟩ := h
+  exact ⟨b, hf.mono_rate src1_nonneg hδ, hx⟩
 
 variable {hD' : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))}
 

@@ -107,7 +107,20 @@ theorem second_ii_from {hM : 12 ≤ (T).L ^ (T).mM} {hR : 12 * (T).L ≤ (T).R}
       (((T).toContSeq).c1 (1 / 4) (δT / 4 / 2) * countN2 (T).L RW * BTc *
         (((T).toContSeq).c1 (1 / 4) (δT / 4) * countN2 (T).L RW *
           ((S.L : ℝ) ^ 2 * (2 + Real.sqrt N) * BI + Cj * CT') * BUc))
-    ∃ (I : Type) (ω : I → RWalk hD RW) (b : I → ℝ) (Kf : I → Quad T N → Dat →L[ℂ] Dat),
+    -- the family: the products `1_Sπ·𝒞^T_□·𝒦_ι·𝒞^U_□'·1_S`, `𝒦` the family of `Inv₁ - Inv₀` and the terms `𝒥_t`
+    let I := ProdIdx ωTc (prodW (Sum.elim ωD (fun t => (ωT t).double)) ωUc)
+    let ω := prodW ωTc (prodW (Sum.elim ωD (fun t => (ωT t).double)) ωUc)
+    let fT := fun ι : I => ι.1.1
+    let fM := fun ι : I => ι.1.2.1.1
+    let fU := fun ι : I => ι.1.2.1.2
+    let Kf : I → Quad T N → Dat →L[ℂ] Dat := (fun (ι : I) (Φ' : Quad (walkSeq S n mw hmw hC) N) => ((restrS S n Sb).comp (projD hG (walkSeq S n mw hmw hC))).comp
+        ((((hMul (hsq hD (fT ι).1)).comp (chatT S n (RetainedUnit.Vq (hS S) S.mT S.k Φ'.U n))).comp
+          ((Sum.elim (fun (j : _) (Φ'' : Quad (walkSeq S n mw hmw hC) N) =>
+              ((((sp S.L S.k n) ^ 2 : ℝ) : ℂ) • restrS S n (bO S n)).comp
+                ((KD j Φ'').comp ((projD hG (walkSeq S n mw hmw hC)).comp (restrS S n (bO S n))))) (fun t Φ => jTerm mw hmw hC (ωT t) (KT t) Φ) (fM ι) Φ').comp
+            ((hMul (hsq hD (fU ι).1)).comp (chat S n (RetainedUnit.Vq (hS S) S.mT S.k Φ'.U n))))).comp
+          (restrS S n Sb)))
+    ∃ b : I → ℝ,
       IsWalkFamily G (dataKind T) (dataKind T) 𝔔 C 0 (δT / 4 / 2 / 2) ω b Kf ∧
       (∀ ι Φ, (restrS S n Sb).comp (Kf ι Φ) = Kf ι Φ ∧ (Kf ι Φ).comp (restrS S n Sb) = Kf ι Φ) ∧
       (∀ ι Φ, PresLie G (Kf ι Φ)) ∧
@@ -119,7 +132,7 @@ theorem second_ii_from {hM : 12 ≤ (T).L ^ (T).mM} {hR : 12 * (T).L ≤ (T).R}
         ‖GammaS hG S n (Set.univ : Set (Tor (ellT S.L S.mT))) Φ.U Φ.J σ Sb -
           GammaS hG S n (Set.univ : Set (Tor (ellT S.L S.mT))) Φ.U 0 σ Sb‖ ≤
           countND RW * C * (4 * ((T).toContSeq).c1 (1 / 2) (2 * (δT / 4 / 2 / 2))) := by
-  intro E0 Cj C
+  intro E0 Cj C I ω fT fM fU Kf
   have jfam := jterm_family_T mw hmw hC hn hlev hR2 hRM hML hRL hRM1 hM3 hLT β hβ0 hβ1 hγ hFrame h𝔔X hfT hlast
     hvanT hCq hK hδ hδ1 hk hr hU hholo
   have hJe : ∀ Φ, P Φ → IsWalkExpansion (fun t Φ => jTerm mw hmw hC (ωT t) (KT t) Φ) Φ

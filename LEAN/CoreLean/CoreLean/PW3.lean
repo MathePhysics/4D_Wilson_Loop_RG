@@ -93,13 +93,15 @@ theorem pw_seq (β : ℝ) (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R) {cu δ : �
     let CP := c 3 * (S.L : ℝ) ^ 2 * (Real.sqrt N * BG) * (c 2 * (S.L : ℝ) ^ 2 * Clf * (c 1 * (S.L : ℝ) ^ 2 * BC *
       (c 0 * (S.L : ℝ) * Clf * (Real.sqrt N * BG))))
     let CDPD := c 5 * (S.L : ℝ) * Clf * (c 4 * CP * Clf)
-    (∃ (I : Type) (ω : I → RWalk hD RW) (b : I → ℝ) (K : I → Quad S N → (Fine → Mat) →L[ℂ] (Fine → Mat)),
-      IsWalkFamily G sourceKind (fieldKind β) (Qu (hM := hM) (hR := hR) (N := N) G cu) CP (-1) (δ / 2 ^ 4) ω b K ∧
-      ∀ Φ, P Φ → IsWalkExpansion K Φ (cl (PsD S hG (fun _ => True) (fun W => LogM (W : Mat)) Φ.U 1 DD))) ∧
-    ∃ (I : Type) (ω : I → RWalk hD RW) (b : I → ℝ) (K : I → Quad S N → F1 →L[ℂ] F1),
+    (∃ b : ProdIdx ωG (prodW (walkZ hD RW) (prodW ωC (prodW (walkZ hD RW) ωG))) → ℝ,
+      IsWalkFamily G sourceKind (fieldKind β) (Qu (hM := hM) (hR := hR) (N := N) G cu) CP (-1) (δ / 2 ^ 4)
+        (pwPW ωG ωC) b (pwPK hG KG KC) ∧
+      ∀ Φ, P Φ → IsWalkExpansion (pwPK hG (ωG := ωG) (ωC := ωC) KG KC) Φ
+        (cl (PsD S hG (fun _ => True) (fun W => LogM (W : Mat)) Φ.U 1 DD))) ∧
+    ∃ b : ProdIdx (walkZ hD RW) (prodW (pwPW ωG ωC) (walkZ hD RW)) → ℝ,
       IsWalkFamily G (fieldKind1 β) sourceKind1 (Qu (hM := hM) (hR := hR) (N := N) G cu) CDPD (-1) (δ / 2 ^ 6)
-        ω b K ∧
-      ∀ Φ, P Φ → IsWalkExpansion K Φ (cl (D0L (PairConcrete.aC S) Φ.U ∘ₗ
+        (pwDW ωG ωC) b (pwDK hG KG KC) ∧
+      ∀ Φ, P Φ → IsWalkExpansion (pwDK hG (ωG := ωG) (ωC := ωC) KG KC) Φ (cl (D0L (PairConcrete.aC S) Φ.U ∘ₗ
         PsD S hG (fun _ => True) (fun W => LogM (W : Mat)) Φ.U 1 DD ∘ₗ Ds1L (PairConcrete.aC S) Φ.U)) := by
   intro c CP CDPD
   -- the factors on `𝔔_w(c_u)`
@@ -112,7 +114,7 @@ theorem pw_seq (β : ℝ) (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R) {cu δ : �
   have fQs := (hQsf.mono (Qw_mono G hcL)).src_in
   have fD := hDf.mono (Qw_mono G hcL)
   have fDs := hDsf.mono (Qw_mono G hcL)
-  obtain ⟨⟨I1, ω1, b1, K1, h1, x1⟩, I2, ω2, b2, K2, h2, x2⟩ :=
+  obtain ⟨⟨b1, h1, x1⟩, b2, h2, x2⟩ :=
     pw_products (𝔔 := Qw (hM := hM) (hR := hR) (N := N) G cu) β hsep hδ hr fG fQ fC fQs fD fDs
   have hadmL : ∀ Φ, P Φ → Admissible hD RW (Qu (hM := hM) (hR := hR) (N := N) G ccube) Set.univ Φ :=
     fun Φ hΦ => admissible_Qw_mono hcL (hPa Φ hΦ)
@@ -123,7 +125,7 @@ theorem pw_seq (β : ℝ) (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R) {cu δ : �
     refine ContinuousLinearMap.ext fun v => ?_
     rw [LinearMap.coe_toContinuousLinearMap', PsD_eq_good hG Φ.U hUc hWS hΔ]
     rfl
-  refine ⟨⟨I1, ω1, b1, K1, h1, fun Φ hΦ => ?_⟩, I2, ω2, b2, K2, h2, fun Φ hΦ => ?_⟩
+  refine ⟨⟨b1, h1, fun Φ hΦ => ?_⟩, b2, h2, fun Φ hΦ => ?_⟩
   · rw [hop Φ hΦ]
     exact x1 Φ (hPa Φ hΦ) _ _ _ _ ((hxG Φ hΦ).comp_right (piL hG S))
       (expOn_univ (field_rest_univ β) (hxQ Φ (hadmL Φ hΦ))) (expC_src hG (hxC Φ hΦ))

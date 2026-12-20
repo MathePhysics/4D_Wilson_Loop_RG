@@ -183,6 +183,20 @@ end Fams
 lemma vw_lamD_reset (Φ : Quad S N) : lamD hG DD Φ.reset = lamD hG DD Φ := by
   simp only [lamD, gaugeFunctionFor, quadData, Quad.reset]
 
+/-- The terms (b) `𝒮_□ = h²_□` of one cube (`Sfac_family`). -/
+abbrev vwSq : {q : Cube S hM hR // (toDomainsDirichlet S hM hR hD).InD q} → Quad S N → F0 →L[ℂ] F0 :=
+  fun q _ => LinearMap.toContinuousLinearMap (hmulL (h2D hD q.1))
+
+/-- **The terms of the family of `lem:vertex-walks`(ii)** from the families of `D^*_𝐔`, `P`, `G_a` and of the
+transposed walks: `vwiiK` with the family of `λ` (`vwLK`) and of `P`, both reset to `(𝐔, 0, 0, 0)`. -/
+abbrev vwPK {RW : ℕ} {ID IP IG IT : Type} {ωD : ID → RWalk hD RW} {ωP : IP → RWalk hD RW}
+    {ωQ : {q : Cube S hM hR // (toDomainsDirichlet S hM hR hD).InD q} → RWalk hD RW} {ωG : IG → RWalk hD RW}
+    {ωT : IT → RWalk hD RW} (KD : ID → Quad S N → F1 →L[ℂ] F0) (KP : IP → Quad S N → F0 →L[ℂ] F0)
+    (KG : IG → Quad S N → F0 →L[ℂ] F0) (W : IT → Config N (SequenceAverages.N0 S) → Module.End ℂ F0) :=
+  vwiiK hG hD (ωΛ := vwLW ωD ωP ωQ ωG) (ωQ := ωQ) (ωT := ωT) (ωP := ωP)
+    (fun ι Φ => vwLK hG (ωD := ωD) (ωP := ωP) (ωS := ωQ) (ωG := ωG) KD KP (vwSq hD) KG ι Φ.reset) W
+    (fun ι Φ => KP ι Φ.reset)
+
 /-- **`lem:vertex-walks` on one sequence.** -/
 theorem vw_perS (hGc : IsClosed G.mats) (hconn : IsConnected (G.carrier : Set GLN)) (h0 : (0 : Mat) ∈ G.lieC)
     {RW : ℕ} (β : ℝ) (hβ0 : 0 ≤ β) (hβ1 : β ≤ 1) {c γ : ℝ} (hc : 640 * c ≤ 1) (hγ : 0 < γ)
@@ -229,28 +243,30 @@ theorem vw_perS (hGc : IsClosed G.mats) (hconn : IsConnected (G.carrier : Set GL
         (LinearMap.toContinuousLinearMap (LapM Φ.U)))).comp psiC s)
         (embC ((LinearMap.toContinuousLinearMap (Gp' S.toDomSeq Φ.U (Wf S Φ.U) DD)).comp
           (LinearMap.toContinuousLinearMap (LapM Φ.U))) s.2.1)) :
-    (∃ (I : Type) (ω : I → RWalk hD RW) (b : I → ℝ) (K : I → Quad S N → F1 →L[ℂ] F0),
+    (∃ b : vwRI ωD ωP ωQ → ℝ,
       IsWalkFamily G (fieldKind1 β) sourceKind (QvT (hM := hM) (hR := hR) (N := N) G c γ β)
-        (vwCR S RW N δ BD BP) 0 (δ / 4) ω b K ∧
-      ∀ Φ, good Φ → IsWalkExpansion K Φ (LinearMap.toContinuousLinearMap
+        (vwCR S RW N δ BD BP) 0 (δ / 4) (vwRW ωD ωP ωQ) b
+        (vwRK hG (ωD := ωD) (ωP := ωP) (ωS := ωQ) KD KP (vwSq hD)) ∧
+      ∀ Φ, good Φ → IsWalkExpansion (vwRK hG (ωD := ωD) (ωP := ωP) (ωS := ωQ) KD KP (vwSq hD)) Φ (LinearMap.toContinuousLinearMap
         (SFBounds.RsD S hG (fun _ => True) (fun W => LogM (W : Mat)) Φ.U 1 DD ∘ₗ Ds1L (aC S) Φ.U))) ∧
-    (∃ (I : Type) (ω : I → RWalk hD RW) (b : I → ℝ) (K : I → Quad S N → F1 →L[ℂ] F0),
+    (∃ b : vwLI ωD ωP ωQ ωG → ℝ,
       IsWalkFamily G (fieldKind1 β) (fieldLapKind β) (QvT (hM := hM) (hR := hR) (N := N) G c γ β)
-        (vwCL S RW N δ BD BP BG) 1 (δ / 8) ω b K ∧
-      ∀ Φ, good Φ → IsWalkExpansion K Φ (LinearMap.toContinuousLinearMap (lamD hG DD Φ))) ∧
-    ∃ (ψs : Quad S N → F1 →L[ℂ] F0) (mt : Quad S N → F1 →L[ℂ] F1) (Ix : Type) (ω : Ix → RWalk hD RW)
-      (b : Ix → ℝ) (K : Ix → Quad S N → F1 →L[ℂ] E3),
+        (vwCL S RW N δ BD BP BG) 1 (δ / 8) (vwLW ωD ωP ωQ ωG) b
+        (vwLK hG (ωD := ωD) (ωP := ωP) (ωS := ωQ) (ωG := ωG) KD KP (vwSq hD) KG) ∧
+      ∀ Φ, good Φ → IsWalkExpansion (vwLK hG (ωD := ωD) (ωP := ωP) (ωS := ωQ) (ωG := ωG) KD KP (vwSq hD) KG) Φ (LinearMap.toContinuousLinearMap (lamD hG DD Φ))) ∧
+    ∃ b : vwgI (vwLW ωD ωP ωQ ωG) ωQ ωT ωP → ℝ,
       let sA := fun (Φ : Quad S N) (A : F1) =>
         ((fun μ ν x => Complex.I • (Φ.K μ ν x * lamD hG DD Φ A x - lamD hG DD Φ A x * Φ.K μ ν x) :
             Form2 N (SequenceAverages.N0 S)),
-          (ψs Φ A : Form0 N (SequenceAverages.N0 S)), (1 / 2 : ℂ) • mt Φ A)
+          (vwPsi hG hD Φ A : Form0 N (SequenceAverages.N0 S)), (1 / 2 : ℂ) • vwMt hG hD Φ A)
       IsWalkFamily G (fieldKind1 β) (divKind β) (QvT (hM := hM) (hR := hR) (N := N) G c γ β)
-        (γ * vwgC S RW (δ / 8) (vwBx S RW N δ BD BP BG Bt) (vwKy S N (δ / 8))) (-1) (δ / 2 ^ 8) ω b K ∧
-      (∀ Φ, good Φ → ∀ A, HasSum (fun ι => K ι Φ A) (sA Φ A)) ∧
+        (γ * vwgC S RW (δ / 8) (vwBx S RW N δ BD BP BG Bt) (vwKy S N (δ / 8))) (-1) (δ / 2 ^ 8) (vwgW (vwLW ωD ωP ωQ ωG) ωQ ωT ωP) b
+        (vwPK hG hD (ωD := ωD) (ωP := ωP) (ωQ := ωQ) (ωG := ωG) (ωT := ωT) KD KP KG W) ∧
+      (∀ Φ, good Φ → ∀ A, HasSum (fun ι => (vwPK hG hD (ωD := ωD) (ωP := ωP) (ωQ := ωQ) (ωG := ωG) (ωT := ωT) KD KP KG W) ι Φ A) (sA Φ A)) ∧
       (∀ Φ, good Φ → ∀ A, fSource Φ.U (sA Φ A) = deltaPiD hG DD Φ A) ∧
       ∀ ι (Φ Φ' : Quad S N), Φ.U = Φ'.U → Φ.J = Φ'.J → (∀ μ x, Φ.U μ x ∈ G.complexified) →
         (∀ μ ν x, Φ.K ν μ x = -Φ.K μ ν x) → (∀ μ ν x, Φ'.K ν μ x = -Φ'.K μ ν x) →
-        ∀ A, fSource Φ.U (K ι Φ A) = fSource Φ.U (K ι Φ' A) := by
+        ∀ A, fSource Φ.U ((vwPK hG hD (ωD := ωD) (ωP := ωP) (ωQ := ωQ) (ωG := ωG) (ωT := ωT) KD KP KG W) ι Φ A) = fSource Φ.U ((vwPK hG hD (ωD := ωD) (ωP := ωP) (ωQ := ωQ) (ωG := ωG) (ωT := ωT) KD KP KG W) ι Φ' A) := by
   have sk := sourceKind_isBlockNorm (N := N) (S := S)
   have fk := fieldKind_isBlockNorm (N := N) (S := S) β
   have flk := fieldLapKind_isBlockNorm (N := N) (S := S) β
@@ -266,7 +282,7 @@ theorem vw_perS (hGc : IsClosed G.mats) (hconn : IsConnected (G.carrier : Set GL
   have hxP : BP ≤ Bx := le_max_of_le_right (le_max_of_le_right (le_max_of_le_right (le_max_right _ _)))
   have hγ0 := hγ.le
   -- (i)
-  obtain ⟨⟨I₁, ω₁, b₁, K₁, h₁, x₁⟩, I₂, ω₂, b₂, K₂, h₂, x₂⟩ := vw_i_perS hG hD β hsep hδ
+  obtain ⟨⟨b₁, h₁, x₁⟩, b₂, h₂, x₂⟩ := vw_i_perS hG hD β hsep hδ
     (fun k hk => hr k (by omega)) hP (fun Φ h => ⟨(hgood Φ h).1, (hgood Φ h).2.1, (hgood Φ h).2.2.1⟩) hωQ
     hDf hPf hGf eD eP eG
   -- the families of `λ` and `P` reset to `(𝐔, 0, 0, 0)`
@@ -290,12 +306,12 @@ theorem vw_perS (hGc : IsClosed G.mats) (hconn : IsConnected (G.carrier : Set GL
     have e : δ / 8 / 2 ^ k = δ / 2 ^ (k + 3) := by rw [pow_add]; ring
     rw [e]
     exact hr (k + 3) (by omega)
-  obtain ⟨ψs, mt, Ix, ω, b, K, hfam, hexp, hid, hJ⟩ := vw_ii_perS hG hD (Bx := Bx) (By := γ * Ky) (KΛ := fun ι Φ => K₂ ι Φ.reset)
+  obtain ⟨b, hfam, hexp, hid, hJ⟩ := vw_ii_perS hG hD (Bx := Bx) (By := γ * Ky) (KΛ := fun ι Φ => vwLK hG (ωD := ωD) (ωP := ωP) (ωS := ωQ) (ωG := ωG) KD KP (vwSq hD) KG ι Φ.reset)
     (KP := fun ι Φ => KP ι Φ.reset) β hsep (by positivity : 0 < δ / 8) hr8 hP
     hgood hΛ (fun ι Φ Φ₂ h => by simp only [Quad.reset, h]) (fun Φ hΦ => by have h := (x₂ Φ.reset (hreset Φ hΦ)).reset; rw [vw_lamD_reset] at h; exact h)
     hMf hNf hX0 hXm hA0 hAm hCf hSf W hT2' hT3' hT4' eT2 eT3 eT4 hPr
     (fun ι Φ Φ₂ h => by simp only [Quad.reset, h]) (fun Φ hΦ => (eP Φ.reset (hreset Φ hΦ)).reset)
-  refine ⟨⟨I₁, ω₁, b₁, K₁, h₁, x₁⟩, ⟨I₂, ω₂, b₂, K₂, h₂, x₂⟩, ψs, mt, Ix, ω, b, K,
+  refine ⟨⟨b₁, h₁, x₁⟩, ⟨b₂, h₂, x₂⟩, b,
     hfam.congr_params (vwgC_smul S RW (δ / 8) Bx Ky γ) rfl (by ring), hexp, hid, hJ⟩
 
 end WalkFamilies

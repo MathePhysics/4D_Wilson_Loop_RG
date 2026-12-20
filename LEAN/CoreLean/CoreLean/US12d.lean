@@ -36,13 +36,17 @@ theorem use_i_perS {hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.
     (hP : ∀ Φ, P Φ → Admissible hD RW 𝔔 Set.univ Φ)
     (hK : ∀ Φ, P Φ → IsUnit (ckern (piF1 hG DD) (DeltaAD S hG (fun _ => True) logM Φ.U 1 DD (PairConcrete.aC_ne S))))
     {θR BGP BD2 BP BG BF : ℝ}
-    (hRf : FamX hD RW G 𝔔 (fieldKind1 β) (fieldKind1 β) θR 0 δ P
+    {IRf : Type} {ωRf : IRf → RWalk hD RW} {KRf : IRf → Quad S N → _}
+    (hRf : FamE hD RW G 𝔔 (fieldKind1 β) (fieldKind1 β) θR 0 δ P ωRf KRf
       (fun Φ => LinearMap.toContinuousLinearMap (gvD hG Φ ∘ₗ deltaPiD hG DD Φ)))
-    (hGP : FamX hD RW G 𝔔 sourceKind1 (fieldKind1 β) BGP 1 δ P
+    {IGP : Type} {ωGP : IGP → RWalk hD RW} {KGP : IGP → Quad S N → _}
+    (hGP : FamE hD RW G 𝔔 sourceKind1 (fieldKind1 β) BGP 1 δ P ωGP KGP
       (fun Φ => LinearMap.toContinuousLinearMap (gvD hG Φ ∘ₗ pcalTD hG DD Φ)))
-    (hD2 : FamX hD RW G 𝔔 sourceKind1 sourceKind1 BD2 (-2) δ P
+    {ID2 : Type} {ωD2 : ID2 → RWalk hD RW} {KD2 : ID2 → Quad S N → _}
+    (hD2 : FamE hD RW G 𝔔 sourceKind1 sourceKind1 BD2 (-2) δ P ωD2 KD2
       (fun Φ => LinearMap.toContinuousLinearMap (delta2D hG DD Φ)))
-    (hPc : FamX hD RW G 𝔔 (fieldKind1 β) sourceKind1 BP 1 δ P
+    {IPc : Type} {ωPc : IPc → RWalk hD RW} {KPc : IPc → Quad S N → _}
+    (hPc : FamE hD RW G 𝔔 (fieldKind1 β) sourceKind1 BP 1 δ P ωPc KPc
       (fun Φ => LinearMap.toContinuousLinearMap (pcalD hG DD Φ)))
     {IW IW' : Type} {ωW : IW → RWalk hD RW} {bW : IW → ℝ} {KW : IW → Quad S N → F1 →L[ℂ] F1}
     {ωW' : IW' → RWalk hD RW} {bW' : IW' → ℝ} {KW' : IW' → Quad S N → E3 →L[ℂ] F1}
@@ -52,16 +56,22 @@ theorem use_i_perS {hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.
     (eW' : ∀ Φ, P Φ → IsWalkExpansion KW' Φ (LinearMap.toContinuousLinearMap (gvD hG Φ ∘ₗ fSource Φ.U))) :
     let c := fun (α : ℝ) (k : ℕ) => (S.toContSeq).c1 α (δ / 2 ^ k)
     let θ₁ := θR + c (1 / 4) 1 * S.L * countN2 S.L RW * ((c (1 / 4) 0 * S.L ^ 2 * countN2 S.L RW * BGP * BD2) * BP)
+    -- the families: `ℛ^{(1)}`, its chains, their products with `G` and `𝔰 ↦ Gf_𝔰`
+    let ωR1 := Sum.elim ωRf (prodW (prodW ωGP ωD2) ωPc)
+    let KR1 := Sum.elim KRf (prodK (ω := prodW ωGP ωD2) (ω' := ωPc) (prodK (ω := ωGP) (ω' := ωD2) KGP KD2) KPc)
+    let ωO := prodW (serW ωR1) ωW
+    let KO := prodK (ω := serW ωR1) (ω' := ωW) (serK (ω := ωR1) KR1) KW
+    let ωO' := prodW (serW ωR1) ωW'
+    let KO' := prodK (ω := serW ωR1) (ω' := ωW') (serK (ω := ωR1) KR1) KW'
     c (1 / 2) 3 * countN2 S.L RW * θ₁ ≤ 1 / 2 →
-    ∃ (IO IO' : Type) (ωO : IO → RWalk hD RW) (bO : IO → ℝ) (KO : IO → Quad S N → F1 →L[ℂ] F1)
-      (ωO' : IO' → RWalk hD RW) (bO' : IO' → ℝ) (KO' : IO' → Quad S N → E3 →L[ℂ] F1),
+    ∃ (bO : ProdIdx (serW ωR1) ωW → ℝ) (bO' : ProdIdx (serW ωR1) ωW' → ℝ),
       IsWalkFamily G sourceKind1 (fieldKind1 β) 𝔔 (c (1 / 4) 3 * S.L * countN2 S.L RW * (2 * θ₁) * BG) 1 (δ / 16)
         ωO bO KO ∧
       IsWalkFamily G (divKind β) (fieldKind1 β) 𝔔 (c (1 / 4) 3 * S.L * countN2 S.L RW * (2 * θ₁) * BF) 1 (δ / 16)
         ωO' bO' KO' ∧ (∀ i, (ωO' i).last.2 = 0) ∧
-      (∃ b : IW ⊕ IO → ℝ, IsWalkFamily G sourceKind1 (fieldKind1 β) 𝔔
+      (∃ b : IW ⊕ ProdIdx (serW ωR1) ωW → ℝ, IsWalkFamily G sourceKind1 (fieldKind1 β) 𝔔
         (BG + c (1 / 4) 3 * S.L * countN2 S.L RW * (2 * θ₁) * BG) 1 (δ / 16) (Sum.elim ωW ωO) b (Sum.elim KW KO)) ∧
-      (∃ b : IW' ⊕ IO' → ℝ, IsWalkFamily G (divKind β) (fieldKind1 β) 𝔔
+      (∃ b : IW' ⊕ ProdIdx (serW ωR1) ωW' → ℝ, IsWalkFamily G (divKind β) (fieldKind1 β) 𝔔
         (BF + c (1 / 4) 3 * S.L * countN2 S.L RW * (2 * θ₁) * BF) 1 (δ / 16) (Sum.elim ωW' ωO') b
         (Sum.elim KW' KO')) ∧
       ∀ Φ, P Φ →
@@ -71,15 +81,15 @@ theorem use_i_perS {hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.
         IsWalkExpansion (Sum.elim KW' KO') Φ (LinearMap.toContinuousLinearMap (g1D hG DD Φ ∘ₗ fSource Φ.U)) ∧
         IsWalkExpansion KO Φ (LinearMap.toContinuousLinearMap (g1D hG DD Φ - gvD hG Φ)) ∧
         IsWalkExpansion KO' Φ (LinearMap.toContinuousLinearMap ((g1D hG DD Φ - gvD hG Φ) ∘ₗ fSource Φ.U)) := by
-  intro c θ₁ hθ
+  intro c θ₁ ωR1 KR1 ωO KO ωO' KO' hθ
   have sk1 := sourceKind1_isBlockNorm (N := N) (S := S)
   have dk := divKind_isBlockNorm (N := N) (S := S) β
   have h16 : δ / 16 ≤ δ := by linarith
-  have hi := use_i_last hG h28 hsep β hδ hr hP hK hRf hGP hD2 hPc ⟨_, _, _, _, hW, eW⟩ ⟨_, _, _, _, hW', hW'l, eW'⟩ hθ
+  have hi := use_i_last hG h28 hsep β hδ hr hP hK hRf hGP hD2 hPc ⟨_, hW, eW⟩ ⟨_, hW', eW'⟩ hW'l hθ
   obtain ⟨hU, hOx, hOx'⟩ := hi
-  obtain ⟨IO, ωO, bO, KO, hO, eO⟩ := hOx
-  obtain ⟨IO', ωO', bO', KO', hO', hO'l, eO'⟩ := hOx' 
-  refine ⟨IO, IO', ωO, bO, KO, ωO', bO', KO', hO, hO', hO'l, ⟨_, (hW.mono_rate sk1.nonneg h16).sum hO⟩,
+  obtain ⟨bO, hO, eO⟩ := hOx
+  obtain ⟨⟨bO', hO', eO'⟩, hO'l⟩ := hOx'
+  refine ⟨bO, bO', hO, hO', hO'l, ⟨_, (hW.mono_rate sk1.nonneg h16).sum hO⟩,
     ⟨_, (hW'.mono_rate dk.nonneg h16).sum hO'⟩, fun Φ hΦ => ⟨hU Φ hΦ, ?_, ?_, eO Φ hΦ, eO' Φ hΦ⟩⟩
   · refine IsWalkExpansion.of_eq ((eW Φ hΦ).sum (eO Φ hΦ)) (ContinuousLinearMap.ext fun A => ?_)
     simp only [ContinuousLinearMap.add_apply, LinearMap.coe_toContinuousLinearMap', LinearMap.sub_apply]

@@ -11,7 +11,7 @@ the nonempty chains of `(ℛ_ι)` whose consecutive terms have linked walks `ω_
 the index of `F` (`RWalk.linked_congr` and the ends of the composed walks). Where `(ℛ_ι)` and `(F_κ)` are expansions of
 `ℛ` and `F`, `1 - ℛ` is invertible with an inverse `Inv`, the products are an expansion of `(Inv - 1)F` and the union
 one of `F + (Inv - 1)F`.
-* `lw_series_prod`. -/
+* `lw_chain_linked`, `lwJP`, `lwChainW`, `lwChainW_linked`, `lwJPW`, `lwJPW_cubes`, `lw_series_prod`. -/
 
 open scoped Matrix.Norms.L2Operator
 
@@ -28,6 +28,45 @@ variable {ΩD : Set (Tor (ellT S.L S.mT))} {hD : GridDirichlet S hM hR ΩD} {RW 
 local notation "F1" => Form1 N (SequenceAverages.N0 S)
 local notation "E3" => Form2 N (SequenceAverages.N0 S) × Form0 N (SequenceAverages.N0 S) × Form1 N (SequenceAverages.N0 S)
 local notation "RM" => ((S.R * S.L ^ S.mM : ℕ) : ℝ)
+
+/-- The chains of `(ℛ_ι)`: consecutive walks `ω_V`, `ω_{W'}` linked, read as chains of the walks `ω_{W'}ω_V`. -/
+lemma lw_chain_linked {IW' IV : Type} (ωW' : IW' → RWalk hD RW) (ωV : IV → RWalk hD RW)
+    {l : List (ProdIdx ωW' ωV)} (h : l.IsChain fun t t' => (ωV t.1.2).Linked (ωW' t'.1.1)) :
+    l.IsChain fun a b => (prodW ωW' ωV a).Linked (prodW ωW' ωV b) :=
+  h.imp fun a b hab => (RWalk.linked_congr (RWalk.last_of_append (prodW_cubes ωW' ωV a))
+    (RWalk.first_of_append (prodW_cubes ωW' ωV b))).2 hab
+
+/-- **The indices of the products `ℛ_{ι₁}⋯ℛ_{ιₙ}F_κ`**: the nonempty chains of `(ℛ_ι)` with a last term linked to the
+index `κ` of `F`. -/
+abbrev lwJP {IW' IV IF : Type} (ωW' : IW' → RWalk hD RW) (ωV : IV → RWalk hD RW) (ωF : IF → RWalk hD RW) : Type :=
+  {w : List (ProdIdx ωW' ωV) × IF // (w.1 ≠ [] ∧ w.1.IsChain fun t t' => (ωV t.1.2).Linked (ωW' t'.1.1)) ∧
+    (w.1.getLast?.elim True fun t => (ωV t.1.2).Linked (ωF w.2))}
+
+/-- The chain of the walks of `(ℛ_ι)` of an index of the products. -/
+def lwChainW {IW' IV IF : Type} (ωW' : IW' → RWalk hD RW) (ωV : IV → RWalk hD RW) (ωF : IF → RWalk hD RW)
+    (w : lwJP ωW' ωV ωF) : RWalk hD RW :=
+  chainRW (prodW ωW' ωV) w.1.1 w.2.1.1 (lw_chain_linked ωW' ωV w.2.1.2)
+
+lemma lwChainW_linked {IW' IV IF : Type} (ωW' : IW' → RWalk hD RW) (ωV : IV → RWalk hD RW)
+    (ωF : IF → RWalk hD RW) (w : lwJP ωW' ωV ωF) : (lwChainW ωW' ωV ωF w).Linked (ωF w.1.2) := by
+  have hl : (lwChainW ωW' ωV ωF w).last = (ωV (w.1.1.getLast w.2.1.1).1.2).last :=
+    (chainRW_last (prodW ωW' ωV) w.1.1 w.2.1.1 _).trans
+      (RWalk.last_of_append (prodW_cubes ωW' ωV (w.1.1.getLast w.2.1.1)))
+  refine (RWalk.linked_congr hl rfl).2 ?_
+  have h := w.2.2
+  rw [List.getLast?_eq_getLast w.2.1.1] at h
+  exact h
+
+/-- **The walks of the products `ℛ_{ι₁}⋯ℛ_{ιₙ}F_κ`**: the chain of the walks of `(ℛ_ι)` composed with the walk of
+`F_κ`. -/
+def lwJPW {IW' IV IF : Type} (ωW' : IW' → RWalk hD RW) (ωV : IV → RWalk hD RW) (ωF : IF → RWalk hD RW)
+    (w : lwJP ωW' ωV ωF) : RWalk hD RW :=
+  RWalk.compose (lwChainW_linked ωW' ωV ωF w)
+
+lemma lwJPW_cubes {IW' IV IF : Type} (ωW' : IW' → RWalk hD RW) (ωV : IV → RWalk hD RW) (ωF : IF → RWalk hD RW)
+    (w : lwJP ωW' ωV ωF) :
+    (lwJPW ωW' ωV ωF w).cubes = (w.1.1.map fun t => (ωW' t.1.1).cubes ++ (ωV t.1.2).cubes).flatten ++
+      (ωF w.1.2).cubes := rfl
 
 /-- **`lem:landau-walks`(ii)** for one family `(F_κ)`. -/
 theorem lw_series_prod (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R) (β : ℝ) {δ₀ : ℝ} (hδ₀ : 0 < δ₀)
@@ -53,12 +92,10 @@ theorem lw_series_prod (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L) ≤
     let prodR := fun (l : List JR) (Φ : Quad S N) =>
       l.foldr (fun t T => ((KW' t.1.1 Φ).comp (KV t.1.2 Φ)).comp T) (ContinuousLinearMap.id ℂ F1)
     let θπ := 2 * (S.toContSeq).c1 (1 / 4) (δ₀ / 2 ^ 17) * S.L * countN2 S.L RW * θ * B
-    ∃ ω₁ : IF ⊕ JP → RWalk hD RW,
-      (∀ i, (ω₁ i).cubes = Sum.elim (fun w => (ωF w).cubes)
-        (fun w => (w.1.1.map ωRc).flatten ++ (ωF w.1.2).cubes) i) ∧
-      (∃ b₁ : IF ⊕ JP → ℝ, IsWalkFamily G κ₀ (fieldKind1 β) 𝔔 (B + θπ) 1 (δ₀ / 2 ^ 18) ω₁ b₁
+    (∃ b₁ : IF ⊕ JP → ℝ, IsWalkFamily G κ₀ (fieldKind1 β) 𝔔 (B + θπ) 1 (δ₀ / 2 ^ 18)
+        (Sum.elim ωF (lwJPW ωW' ωV ωF)) b₁
         (Sum.elim (fun w Φ => KF w Φ) (fun w Φ => (prodR w.1.1 Φ).comp (KF w.1.2 Φ)))) ∧
-      (∃ b₂ : JP → ℝ, IsWalkFamily G κ₀ (fieldKind1 β) 𝔔 θπ 1 (δ₀ / 2 ^ 18) (fun w => ω₁ (Sum.inr w)) b₂
+      (∃ b₂ : JP → ℝ, IsWalkFamily G κ₀ (fieldKind1 β) 𝔔 θπ 1 (δ₀ / 2 ^ 18) (lwJPW ωW' ωV ωF) b₂
         (fun w Φ => (prodR w.1.1 Φ).comp (KF w.1.2 Φ))) ∧
       ∀ (Φ : Quad S N) (Rop : F1 →L[ℂ] F1) (Fop : E₀ →L[ℂ] F1), Admissible hD RW 𝔔 Set.univ Φ →
         IsWalkExpansion (fun (t : JR) Φ => (KW' t.1.1 Φ).comp (KV t.1.2 Φ)) Φ Rop → IsWalkExpansion KF Φ Fop →
@@ -114,10 +151,10 @@ theorem lw_series_prod (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L) ≤
     congr 2
     exact List.map_congr_left fun t _ => hcR t
   have hfE' := hfE.congr_params hθπ (show (0 : ℤ) + 1 = 1 by norm_num) (show δ₀ / 2 ^ 17 / 2 = δ₀ / 2 ^ 18 by ring)
-  refine ⟨Sum.elim ωF (fun w => ωP (e w)), ?_, ⟨_, hF'.sum hfE'⟩, ⟨_, hfE'⟩, ?_⟩
-  · rintro (w | w)
-    · rfl
-    · exact hcube w
+  have hcube' : ∀ w : JP, (ωP (e w)).cubes = (lwJPW ωW' ωV ωF w).cubes := fun w =>
+    (hcube w).trans (lwJPW_cubes ωW' ωV ωF w).symm
+  have hfE'' := hfE'.congr_walks' hcube'
+  refine ⟨⟨_, hF'.sum hfE''⟩, ⟨_, hfE''⟩, ?_⟩
   · intro Φ Rop Fop hΦ hRx hFx
     obtain ⟨Inv, h1, h2, hxs⟩ := hx3 Φ Rop hΦ hRx
     have hxp := (hxP Φ _ Fop hΦ hxs hFx).equiv e

@@ -74,10 +74,9 @@ theorem ulv_combine {G : GaugeGroup N} (hG : G.LieInput) (S : SeqDom) (n mw' : �
             Inv (((x : ℂ) • restrS (N := N) S n Sb + GammaS hG S n Set.univ Φ.U Φ.J σ Sb) μ) =
               restrS (N := N) S n Sb μ) ∧
           IsWalkExpansion (K x) Φ Inv) :
-    (∃ (I : Type) (ω : I → RWalk hD RW) (b : I → ℝ)
-        (K : I → Quad (walkSeq S n mw' hmw hC) N → (LBond (walkSeq S n mw' hmw hC) → Mat) →L[ℂ]
-          (LBond (walkSeq S n mw' hmw hC) → Mat)),
-      IsWalkFamily G (dataKind (walkSeq S n mw' hmw hC)) (dataKind (walkSeq S n mw' hmw hC)) 𝔔 B 0 δ ω b K ∧
+    (∃ b : IF ⊕ ID → ℝ,
+      IsWalkFamily G (dataKind (walkSeq S n mw' hmw hC)) (dataKind (walkSeq S n mw' hmw hC)) 𝔔 B 0 δ
+        (Sum.elim ωF ωD) b (Sum.elim KF KD) ∧
       ∀ Φ : Quad (walkSeq S n mw' hmw hC) N, (Admissible hD RW 𝔔 Set.univ Φ ∧
         WalkConfig G (walkSeq S n mw' hmw hC) Set.univ aw Φ.U ∧
         (∀ μ ν x, Φ.K ν μ x = -Φ.K μ ν x) ∧ ∀ x, Φ.ψ x ∈ G.lieC) →
@@ -85,12 +84,9 @@ theorem ulv_combine {G : GaugeGroup N} (hG : G.LieInput) (S : SeqDom) (n mw' : �
           (∀ c, c ∈ σ.cset ↔ c ∈ cO S n) ∧ (∀ b, b ∈ σ.bset ↔ b ∈ bOext S n)) ∧
         ∀ σ : CoordSetting G (r0 (hS S) rM) (hS S) S.mT S.k n, (σ.Vref = Vq (hS S) S.mT S.k Φ.U n ∧
           (∀ c, c ∈ σ.cset ↔ c ∈ cO S n) ∧ (∀ b, b ∈ σ.bset ↔ b ∈ bOext S n)) →
-          IsWalkExpansion K Φ (GammaS hG S n Set.univ Φ.U Φ.J σ Sb)) ∧
-    (∃ (I : Type) (ω : I → RWalk hD RW) (b : I → ℝ)
-        (K : ℝ → I → Quad (walkSeq S n mw' hmw hC) N → (LBond (walkSeq S n mw' hmw hC) → Mat) →L[ℂ]
-          (LBond (walkSeq S n mw' hmw hC) → Mat)),
-      (∀ x ∈ Set.Icc (0 : ℝ) γr, IsWalkFamily G (dataKind (walkSeq S n mw' hmw hC))
-        (dataKind (walkSeq S n mw' hmw hC)) 𝔔 B 0 δ ω b (K x)) ∧
+          IsWalkExpansion (Sum.elim KF KD) Φ (GammaS hG S n Set.univ Φ.U Φ.J σ Sb)) ∧
+    ((∀ x ∈ Set.Icc (0 : ℝ) γr, IsWalkFamily G (dataKind (walkSeq S n mw' hmw hC))
+        (dataKind (walkSeq S n mw' hmw hC)) 𝔔 B 0 δ ωK bK (K x)) ∧
       (∀ ι Φ, ContinuousOn (fun x => K x ι Φ) (Set.Icc 0 γr)) ∧
       ∀ x ∈ Set.Icc (0 : ℝ) γr, ∀ Φ : Quad (walkSeq S n mw' hmw hC) N,
         (Admissible hD RW 𝔔 Set.univ Φ ∧ WalkConfig G (walkSeq S n mw' hmw hC) Set.univ aw Φ.U ∧
@@ -108,9 +104,8 @@ theorem ulv_combine {G : GaugeGroup N} (hG : G.LieInput) (S : SeqDom) (n mw' : �
   have dk := dataKind_isBlockNorm (N := N) (walkSeq S n mw' hmw hC) (L_le_RM hR)
   have hF' := ((hfamF.mono_dom hsub).mono_rate dk.nonneg hδ1)
   have hD' := hfamD.mono_rate dk.nonneg hδ2
-  refine ⟨⟨_, _, _, _, ((hF'.sum hD').mono_const hB1), fun Φ hgood => ⟨(hexpF Φ (hgood.1.of_sub hsub) hgood.2.1).1,
-    fun σ hσ => ?_⟩⟩, ⟨IK, ωK, bK, K, fun x hx => ((hfamK x hx).mono_rate dk.nonneg hδ2).mono_const hB2, hcontK,
-    hInvK⟩⟩
+  refine ⟨⟨_, ((hF'.sum hD').mono_const hB1), fun Φ hgood => ⟨(hexpF Φ (hgood.1.of_sub hsub) hgood.2.1).1,
+    fun σ hσ => ?_⟩⟩, fun x hx => ((hfamK x hx).mono_rate dk.nonneg hδ2).mono_const hB2, hcontK, hInvK⟩
   have h := IsWalkExpansion.sum ((hexpF Φ (hgood.1.of_sub hsub) hgood.2.1).2 σ hσ) (hexpD Φ hgood σ hσ)
   exact IsWalkExpansion.of_eq h (by abel)
 

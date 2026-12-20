@@ -7,7 +7,7 @@ BALABAN_CORE.tex, proof of `lem:scalar-block-inverse-walks`, "the family of `R_C
 for two factors: `walk_calculus_T`(ii) with `n = 2`, the restrictions `Y₀(ι₁)`, `Y₂(ι₁)` at the ends depending on the
 index of the last factor; the expansion is formed for each value of the last index with the last family replaced by its
 term there (`IsWalkFamily.single`), and added.
-* `I2t`, `dep2`, `el2`, `Y3l`, `prod2op`, `Lk2`, `prod2_fam`, `prod2_exp`. -/
+* `I2t`, `dep2`, `el2`, `Y3l`, `prod2op`, `Lk2`, `cat2`, `cat2_cubes`, `prod2_fam`, `prod2_exp`. -/
 
 open scoped Matrix.Norms.L2Operator
 
@@ -65,6 +65,14 @@ abbrev Lk2 {hD : GridDirichlet S hM hR ΩD} {RW : ℕ} {I0 I1 : Type} (ω0 : I0 
     Type :=
   {ι : ∀ i : Fin 2, I2t I0 I1 i // ∀ i j : Fin 2, j.1 = i.1 + 1 → ((dep2 ω0 ω1) i (ι i)).Linked ((dep2 ω0 ω1) j (ι j))}
 
+/-- **The walk of a linked pair**: the concatenation of its two walks. -/
+def cat2 {hD : GridDirichlet S hM hR ΩD} {RW : ℕ} {I0 I1 : Type} {ω0 : I0 → RWalk hD RW} {ω1 : I1 → RWalk hD RW}
+    (j : Lk2 ω0 ω1) : RWalk hD RW :=
+  RWalk.compose (j.2 0 1 rfl)
+
+lemma cat2_cubes {hD : GridDirichlet S hM hR ΩD} {RW : ℕ} {I0 I1 : Type} {ω0 : I0 → RWalk hD RW}
+    {ω1 : I1 → RWalk hD RW} (j : Lk2 ω0 ω1) : (cat2 j).cubes = (ω0 (j.1 0)).cubes ++ (ω1 (j.1 1)).cubes := rfl
+
 omit [NeZero N] in
 lemma chainComp2_eq {I0 I1 : Type} (Y0 Y2 : I1 → Option (Set (Bp S))) (ι : ∀ i : Fin 2, I2t I0 I1 i)
     (K : Fin 2 → Op) :
@@ -87,9 +95,8 @@ theorem prod2_fam (G : GaugeGroup N) (hD : GridDirichlet S hM hR ΩD) (RW : ℕ)
     (h0 : IsWalkFamily G (sourceKind (N := N) (S := S)) sourceKind 𝔔 B0 p0 δ ω0 b0 K0)
     (h1 : IsWalkFamily G (sourceKind (N := N) (S := S)) sourceKind 𝔔 B1 p1 δ ω1 b1 K1)
     (hp1 : |((p1 : ℤ) : ℝ)| ≤ Sc) (Y0 Y2 : I1 → Option (Set (Bp S))) :
-    ∃ ω' : Lk2 ω0 ω1 → RWalk hD RW,
       IsWalkFamily G (sourceKind (N := N) (S := S)) sourceKind 𝔔
-        ((S.toContSeq).c1 (1 / 4) δ * (S.L : ℝ) ^ Sc * countN2 S.L RW * (B0 * B1)) (p0 + p1) (δ / 2) ω'
+        ((S.toContSeq).c1 (1 / 4) δ * (S.L : ℝ) ^ Sc * countN2 S.L RW * (B0 * B1)) (p0 + p1) (δ / 2) (cat2 (ω0 := ω0) (ω1 := ω1))
         (fun j => (S.toContSeq).c1 (1 / 4) δ * (S.L : ℝ) ^ Sc * (b0 (j.1 0) * b1 (j.1 1)))
         (fun j Φ => prod2op (Y0 (j.1 1)) (Y2 (j.1 1)) (K0 (j.1 0) Φ) (K1 (j.1 1) Φ)) := by
   obtain ⟨-, hii⟩ := walk_calculus_T G hD RW h28
@@ -114,11 +121,17 @@ theorem prod2_fam (G : GaugeGroup N) (hD : GridDirichlet S hM hR ΩD) (RW : ℕ)
         (sourceKind (N := N) (S := S)).rest X ((sourceKind (N := N) (S := S)).act u f) =
           (sourceKind (N := N) (S := S)).act u ((sourceKind (N := N) (S := S)).rest X f) :=
     fun _ _ _ => ⟨source_restrictsBlocks, source_rest_rest, source_rest_act⟩
-  obtain ⟨-, ω', -, hF, -, -⟩ := hii hsep 2 le_rfl δ Sc hδ hSc hr1 hlog
+  obtain ⟨-, ω', hcub, hF, -, -⟩ := hii hsep 2 le_rfl δ Sc hδ hSc hr1 hlog
     (E := fun _ => Fine → Mat) (κ := fun _ => sourceKind) (fun _ X => restCLM S N X)
     (fun _ X f => restCLM_eq X f) (fun _ => sourceKind_isBlockNorm) 𝔔 ![B0, B1] ![p0, p1]
     (I := I2t I0 I1) (dep2 ω0 ω1) (dep2 b0 b1) (dep2 K0 K1) hfam hp (Y3l Y0 Y2) hY
-  refine ⟨ω', hF.recast ?_ ?_ (fun j => ?_) (fun j Φ => chainComp2_eq Y0 Y2 j.1 _)⟩
+  -- the walks of `walk_calculus_T`(ii) are the concatenations
+  have hω : ω' = cat2 := funext fun j => RWalk.ext_cubes (by
+    rw [hcub j]
+    simp only [List.ofFn_succ, List.ofFn_zero, List.flatten_cons, List.flatten_nil, List.append_nil]
+    rfl)
+  subst hω
+  refine hF.recast ?_ ?_ (fun j => ?_) (fun j Φ => chainComp2_eq Y0 Y2 j.1 _)
   · simp [Fin.prod_univ_two]
   · simp [Fin.sum_univ_two]
   · simp [Fin.prod_univ_two]

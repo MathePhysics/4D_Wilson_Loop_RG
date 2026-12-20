@@ -67,10 +67,12 @@ theorem gwt1 (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R) {δ 
     {ωGG : QD → RWalk hD RW} {bGG : QD → ℝ} {BGG : ℝ}
     (hGG : IsWalkFamily G (sourceKind1 (N := N) (S := S)) sourceKind (QW) BGG (1) δ ωGG bGG
       (fun q Φ => oneCubeG hD (fun q _ U => gwG hG hM hR hme heM hD U q) q.1 Φ)) :
-    HasFam1 hD RW G (QW) (((S.toContSeq).c1 (1 / 4) (δ / 2) * (S.L : ℝ) ^ (8 : ℝ) * countN2 S.L RW) * (((S.toContSeq).c1 (1 / 4) (δ) * (S.L : ℝ) ^ (8 : ℝ) * countN2 S.L RW) ^ 3 * (BDk * BZP * BC * BW) * BGG)) (1 + 0 + -4 + 2 + 1) (δ / 2 / 2) P
+    HasFamE G sourceKind1 sourceKind (QW) (((S.toContSeq).c1 (1 / 4) (δ / 2) * (S.L : ℝ) ^ (8 : ℝ) * countN2 S.L RW) * (((S.toContSeq).c1 (1 / 4) (δ) * (S.L : ℝ) ^ (8 : ℝ) * countN2 S.L RW) ^ 3 * (BDk * BZP * BC * BW) * BGG)) (1 + 0 + -4 + 2 + 1) (δ / 2 / 2) P
+      (s1W ωDk ωZP ωC ωW ωGG)
+      (s1K (fun q => YinC q.1) KDk (fun q Φ => oneCubeT (hD := hD) (fun q hq U => gwZP hme heM hD hq U) q.1 Φ) KC KW (fun q Φ => oneCubeG hD (fun q _ U => gwG hG hM hR hme heM hD U q) q.1 Φ))
       (fun Φ => ∑ q : QD, ((cl (DdL true Φ.U κ * (piF0 hG Set.univ * Gaop Φ.U))).comp ((cl (gwZP hme heM hD q.2 Φ.U)).comp ((cl (blockSiteInverse hG S DD Φ.U)).comp ((RY (YinC q.1)).comp (cl (Qd S Φ.U * (piF0 hG Set.univ * Gaop Φ.U))))))).comp (cl (gwG hG hM hR hme heM hD Φ.U q.1))) := by
-  obtain ⟨J, K', ⟨ω', b', hF⟩, hE⟩ := s1_family G hD RW h28 hsep hδ (by norm_num : (0 : ℝ) ≤ 8) hr1 hlog hr2 hr4 (QW) hDk hZP hC hW hGG (by norm_num) (by norm_num) (by norm_num) (by norm_num) (fun q => YinC q.1)
-  refine ⟨J, ω', b', K', hF, fun Φ hΦ => ?_⟩
+  obtain ⟨⟨b', hF⟩, hE⟩ := s1_family G hD RW h28 hsep hδ (by norm_num : (0 : ℝ) ≤ 8) hr1 hlog hr2 hr4 (QW) hDk hZP hC hW hGG (by norm_num) (by norm_num) (by norm_num) (by norm_num) (fun q => YinC q.1)
+  refine ⟨b', hF, fun Φ hΦ => ?_⟩
   have h := hE Φ _ _ _ (hP Φ hΦ) (hxDk Φ hΦ) (hxC Φ hΦ) (hxW Φ hΦ)
   simpa only [oneCubeT_sub, oneCubeG_sub] using h
 
@@ -96,10 +98,12 @@ theorem gwt2 (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R) {δ 
     {ωGG : QD → RWalk hD RW} {bGG : QD → ℝ} {BGG : ℝ}
     (hGG : IsWalkFamily G (sourceKind1 (N := N) (S := S)) sourceKind (QW) BGG (1) δ ωGG bGG
       (fun q Φ => oneCubeG hD (fun q _ U => gwG hG hM hR hme heM hD U q) q.1 Φ)) :
-    HasFam1 hD RW G (QW) (((S.toContSeq).c1 (1 / 4) (δ / 2) * (S.L : ℝ) ^ (8 : ℝ) * countN2 S.L RW) * (((S.toContSeq).c1 (1 / 4) (δ) * (S.L : ℝ) ^ (8 : ℝ) * countN2 S.L RW) ^ 3 * (BA * BC * BRho * BW) * BGG)) (1 + -4 + 0 + 2 + 1) (δ / 2 / 2) P
+    HasFamE G sourceKind1 sourceKind (QW) (((S.toContSeq).c1 (1 / 4) (δ / 2) * (S.L : ℝ) ^ (8 : ℝ) * countN2 S.L RW) * (((S.toContSeq).c1 (1 / 4) (δ) * (S.L : ℝ) ^ (8 : ℝ) * countN2 S.L RW) ^ 3 * (BA * BC * BRho * BW) * BGG)) (1 + -4 + 0 + 2 + 1) (δ / 2 / 2) P
+      (s2W ωA ωC ωRho ωW ωGG)
+      (s2K (fun q Φ => oneCubeT (hD := hD) (fun q hq U => gwA hme heM hD hG κ U hq) q.1 Φ) KC (fun q Φ => (PB S N).comp (oneCubeT (hD := hD) (fun q _ U => gwRho1 hG hM hR hme heM hD U q) q.1 Φ)) KW (fun q Φ => oneCubeG hD (fun q _ U => gwG hG hM hR hme heM hD U q) q.1 Φ))
       (fun Φ => ∑ q : QD, ((cl (gwA hme heM hD hG κ Φ.U q.2)).comp ((cl (blockSiteInverse hG S DD Φ.U)).comp (((PB S N).comp (cl (gwRho1 hG hM hR hme heM hD Φ.U q.1))).comp (cl (Qd S Φ.U * (piF0 hG Set.univ * Gaop Φ.U)))))).comp (cl (gwG hG hM hR hme heM hD Φ.U q.1))) := by
-  obtain ⟨J, K', ⟨ω', b', hF⟩, hE⟩ := s2_family G hD RW h28 hsep hδ (by norm_num : (0 : ℝ) ≤ 8) hr1 hlog hr2 hr4 (QW) hA hC hRho hW hGG (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-  refine ⟨J, ω', b', K', hF, fun Φ hΦ => ?_⟩
+  obtain ⟨⟨b', hF⟩, hE⟩ := s2_family G hD RW h28 hsep hδ (by norm_num : (0 : ℝ) ≤ 8) hr1 hlog hr2 hr4 (QW) hA hC hRho hW hGG (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+  refine ⟨b', hF, fun Φ hΦ => ?_⟩
   have h := hE Φ _ _ (hP Φ hΦ) (hxC Φ hΦ) (hxW Φ hΦ)
   simpa only [oneCubeT_sub, oneCubeG_sub] using h
 
@@ -128,10 +132,12 @@ theorem gwt3a (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R) {δ
     {ωGG : QD → RWalk hD RW} {bGG : QD → ℝ} {BGG : ℝ}
     (hGG : IsWalkFamily G (sourceKind1 (N := N) (S := S)) sourceKind (QW) BGG (1) δ ωGG bGG
       (fun q Φ => oneCubeG hD (fun q _ U => gwG hG hM hR hme heM hD U q) q.1 Φ)) :
-    HasFam1 hD RW G (QW) (((S.toContSeq).c1 (1 / 4) (δ / 2) * (S.L : ℝ) ^ (8 : ℝ) * countN2 S.L RW) * (((S.toContSeq).c1 (1 / 4) (δ) * (S.L : ℝ) ^ (8 : ℝ) * countN2 S.L RW) ^ 5 * (BA * BC * BW * BGa * BZR * BW) * BGG)) (1 + -4 + 2 + 2 + -4 + 2 + 1) (δ / 2 / 2) P
+    HasFamE G sourceKind1 sourceKind (QW) (((S.toContSeq).c1 (1 / 4) (δ / 2) * (S.L : ℝ) ^ (8 : ℝ) * countN2 S.L RW) * (((S.toContSeq).c1 (1 / 4) (δ) * (S.L : ℝ) ^ (8 : ℝ) * countN2 S.L RW) ^ 5 * (BA * BC * BW * BGa * BZR * BW) * BGG)) (1 + -4 + 2 + 2 + -4 + 2 + 1) (δ / 2 / 2) P
+      (s3aW ωA ωC ωW ωGa ωZR ωW ωGG)
+      (s3aK (fun q => {y : Bp S | WalkLocal.chiC hM hR (q := q.1) y.1 ≠ 0}) (fun q Φ => oneCubeT (hD := hD) (fun q hq U => gwA hme heM hD hG κ U hq) q.1 Φ) KC KW KGa (fun q Φ => oneCubeT (hD := hD) (fun q hq U => gwZR hme heM hD hG hq U) q.1 Φ) KW (fun q Φ => oneCubeG hD (fun q _ U => gwG hG hM hR hme heM hD U q) q.1 Φ))
       (fun Φ => ∑ q : QD, ((cl (gwA hme heM hD hG κ Φ.U q.2)).comp ((cl (blockSiteInverse hG S DD Φ.U)).comp ((RY {y : Bp S | WalkLocal.chiC hM hR (q := q.1) y.1 ≠ 0}).comp ((cl (Qd S Φ.U * (piF0 hG Set.univ * Gaop Φ.U))).comp ((cl (Gaop Φ.U)).comp ((cl (gwZR hme heM hD hG q.2 Φ.U)).comp (cl (Qd S Φ.U * (piF0 hG Set.univ * Gaop Φ.U))))))))).comp (cl (gwG hG hM hR hme heM hD Φ.U q.1))) := by
-  obtain ⟨J, K', ⟨ω', b', hF⟩, hE⟩ := s3a_family G hD RW h28 hsep hδ (by norm_num : (0 : ℝ) ≤ 8) hr1 hlog hr2 hr4 (QW) hA hC hW hGa hZR hW hGG (fun i _ => by fin_cases i <;> simp [Finset.sum_filter, Fin.sum_univ_six] <;> norm_num) (by norm_num) (fun q => {y : Bp S | WalkLocal.chiC hM hR (q := q.1) y.1 ≠ 0})
-  refine ⟨J, ω', b', K', hF, fun Φ hΦ => ?_⟩
+  obtain ⟨⟨b', hF⟩, hE⟩ := s3a_family G hD RW h28 hsep hδ (by norm_num : (0 : ℝ) ≤ 8) hr1 hlog hr2 hr4 (QW) hA hC hW hGa hZR hW hGG (fun i _ => by fin_cases i <;> simp [Finset.sum_filter, Fin.sum_univ_six] <;> norm_num) (by norm_num) (fun q => {y : Bp S | WalkLocal.chiC hM hR (q := q.1) y.1 ≠ 0})
+  refine ⟨b', hF, fun Φ hΦ => ?_⟩
   have h := hE Φ _ _ _ _ (hP Φ hΦ) (hxC Φ hΦ) (hxW Φ hΦ) (hxGa Φ hΦ) (hxW Φ hΦ)
   simpa only [oneCubeT_sub, oneCubeG_sub] using h
 
@@ -157,10 +163,12 @@ theorem gwt3b (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R) {δ
     {ωGG : QD → RWalk hD RW} {bGG : QD → ℝ} {BGG : ℝ}
     (hGG : IsWalkFamily G (sourceKind1 (N := N) (S := S)) sourceKind (QW) BGG (1) δ ωGG bGG
       (fun q Φ => oneCubeG hD (fun q _ U => gwG hG hM hR hme heM hD U q) q.1 Φ)) :
-    HasFam1 hD RW G (QW) (((S.toContSeq).c1 (1 / 4) (δ / 2) * (S.L : ℝ) ^ (8 : ℝ) * countN2 S.L RW) * (((S.toContSeq).c1 (1 / 4) (δ) * (S.L : ℝ) ^ (8 : ℝ) * countN2 S.L RW) ^ 4 * (BA * BC * BW * BZR2 * BW) * BGG)) (1 + -4 + 2 + -2 + 2 + 1) (δ / 2 / 2) P
+    HasFamE G sourceKind1 sourceKind (QW) (((S.toContSeq).c1 (1 / 4) (δ / 2) * (S.L : ℝ) ^ (8 : ℝ) * countN2 S.L RW) * (((S.toContSeq).c1 (1 / 4) (δ) * (S.L : ℝ) ^ (8 : ℝ) * countN2 S.L RW) ^ 4 * (BA * BC * BW * BZR2 * BW) * BGG)) (1 + -4 + 2 + -2 + 2 + 1) (δ / 2 / 2) P
+      (s3bW ωA ωC ωW ωZR2 ωW ωGG)
+      (s3bK (fun q => {y : Bp S | WalkLocal.chiC hM hR (q := q.1) y.1 ≠ 0}) (fun q Φ => oneCubeT (hD := hD) (fun q hq U => gwA hme heM hD hG κ U hq) q.1 Φ) KC KW (fun q Φ => oneCubeT (hD := hD) (fun q hq U => gwZR2 hme heM hD hG hq U) q.1 Φ) KW (fun q Φ => oneCubeG hD (fun q _ U => gwG hG hM hR hme heM hD U q) q.1 Φ))
       (fun Φ => ∑ q : QD, ((cl (gwA hme heM hD hG κ Φ.U q.2)).comp ((cl (blockSiteInverse hG S DD Φ.U)).comp ((RY {y : Bp S | WalkLocal.chiC hM hR (q := q.1) y.1 ≠ 0}).comp ((cl (Qd S Φ.U * (piF0 hG Set.univ * Gaop Φ.U))).comp ((cl (gwZR2 hme heM hD hG q.2 Φ.U)).comp (cl (Qd S Φ.U * (piF0 hG Set.univ * Gaop Φ.U)))))))).comp (cl (gwG hG hM hR hme heM hD Φ.U q.1))) := by
-  obtain ⟨J, K', ⟨ω', b', hF⟩, hE⟩ := s3b_family G hD RW h28 hsep hδ (by norm_num : (0 : ℝ) ≤ 8) hr1 hlog hr2 hr4 (QW) hA hC hW hZR2 hW hGG (fun i _ => by fin_cases i <;> simp [Finset.sum_filter, Fin.sum_univ_five] <;> norm_num) (by norm_num) (fun q => {y : Bp S | WalkLocal.chiC hM hR (q := q.1) y.1 ≠ 0})
-  refine ⟨J, ω', b', K', hF, fun Φ hΦ => ?_⟩
+  obtain ⟨⟨b', hF⟩, hE⟩ := s3b_family G hD RW h28 hsep hδ (by norm_num : (0 : ℝ) ≤ 8) hr1 hlog hr2 hr4 (QW) hA hC hW hZR2 hW hGG (fun i _ => by fin_cases i <;> simp [Finset.sum_filter, Fin.sum_univ_five] <;> norm_num) (by norm_num) (fun q => {y : Bp S | WalkLocal.chiC hM hR (q := q.1) y.1 ≠ 0})
+  refine ⟨b', hF, fun Φ hΦ => ?_⟩
   have h := hE Φ _ _ _ (hP Φ hΦ) (hxC Φ hΦ) (hxW Φ hΦ) (hxW Φ hΦ)
   simpa only [oneCubeT_sub, oneCubeG_sub] using h
 
@@ -189,10 +197,12 @@ theorem gwt4 (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R) {δ 
     {ωGG : QD → RWalk hD RW} {bGG : QD → ℝ} {BGG : ℝ}
     (hGG : IsWalkFamily G (sourceKind1 (N := N) (S := S)) sourceKind (QW) BGG (1) δ ωGG bGG
       (fun q Φ => oneCubeG hD (fun q _ U => gwG hG hM hR hme heM hD U q) q.1 Φ)) :
-    HasFam1 hD RW G (QW) (((S.toContSeq).c1 (1 / 4) (δ / 4) * (S.L : ℝ) ^ (8 : ℝ) * countN2 S.L RW) * (Real.exp (-(δ * (1 * (S.L : ℝ) ^ S.mM / (S.L : ℝ) ^ 3) / 4)) * (((S.toContSeq).c1 (1 / 4) (δ) * (S.L : ℝ) ^ (8 : ℝ) * countN2 S.L RW) ^ 5 * (BA * BC * BW * BPG * BQ1 * BW)) * BGG)) (1 + -4 + 2 + 2 + -4 + 2 + 1) (δ / 4 / 2) P
+    HasFamE G sourceKind1 sourceKind (QW) (((S.toContSeq).c1 (1 / 4) (δ / 4) * (S.L : ℝ) ^ (8 : ℝ) * countN2 S.L RW) * (Real.exp (-(δ * (1 * (S.L : ℝ) ^ S.mM / (S.L : ℝ) ^ 3) / 4)) * (((S.toContSeq).c1 (1 / 4) (δ) * (S.L : ℝ) ^ (8 : ℝ) * countN2 S.L RW) ^ 5 * (BA * BC * BW * BPG * BQ1 * BW)) * BGG)) (1 + -4 + 2 + 2 + -4 + 2 + 1) (δ / 4 / 2) P
+      (s4W ωA ωC ωW ωPG ωQ1 ωW ωGG)
+      (s4K (fun q => YinC q.1) (fun q => {y : Bp S | WalkLocal.chiC hM hR (q := q.1) y.1 = 0}) (fun q Φ => oneCubeT (hD := hD) (fun q hq U => gwA hme heM hD hG κ U hq) q.1 Φ) KC KW KPG (fun q Φ => oneCubeT (hD := hD) (fun q _ U => gwQ1E hme heM hD hG U q) q.1 Φ) KW (fun q Φ => oneCubeG hD (fun q _ U => gwG hG hM hR hme heM hD U q) q.1 Φ))
       (fun Φ => ∑ q : QD, ((cl (gwA hme heM hD hG κ Φ.U q.2)).comp ((RY (YinC q.1)).comp ((cl (blockSiteInverse hG S DD Φ.U)).comp ((RY {y : Bp S | WalkLocal.chiC hM hR (q := q.1) y.1 = 0}).comp ((cl (Qd S Φ.U * (piF0 hG Set.univ * Gaop Φ.U))).comp ((cl (piF0 hG Set.univ * Gaop Φ.U)).comp ((cl (gwQ1E hme heM hD hG Φ.U q.1)).comp (cl (Qd S Φ.U * (piF0 hG Set.univ * Gaop Φ.U)))))))))).comp (cl (gwG hG hM hR hme heM hD Φ.U q.1))) := by
-  obtain ⟨J, K', ⟨ω', b', hF⟩, hE⟩ := s4_family G hD RW h28 hsep hδ (by norm_num : (0 : ℝ) ≤ 8) hr1 hlog hr2 hr4 (QW) hA hC hW hPG hQ1 hW hGG (fun i _ => by fin_cases i <;> simp [Finset.sum_filter, Fin.sum_univ_six] <;> norm_num) (by norm_num) (fun q => YinC q.1) (fun q => {y : Bp S | WalkLocal.chiC hM hR (q := q.1) y.1 = 0}) (by positivity) (fun q y y' hy hy' => far_in_chi0 hD q.2 hy hy')
-  refine ⟨J, ω', b', K', hF, fun Φ hΦ => ?_⟩
+  obtain ⟨⟨b', hF⟩, hE⟩ := s4_family G hD RW h28 hsep hδ (by norm_num : (0 : ℝ) ≤ 8) hr1 hlog hr2 hr4 (QW) hA hC hW hPG hQ1 hW hGG (fun i _ => by fin_cases i <;> simp [Finset.sum_filter, Fin.sum_univ_six] <;> norm_num) (by norm_num) (fun q => YinC q.1) (fun q => {y : Bp S | WalkLocal.chiC hM hR (q := q.1) y.1 = 0}) (by positivity) (fun q y y' hy hy' => far_in_chi0 hD q.2 hy hy')
+  refine ⟨b', hF, fun Φ hΦ => ?_⟩
   have h := hE Φ _ _ _ _ (hP Φ hΦ) (hxC Φ hΦ) (hxW Φ hΦ) (hxPG Φ hΦ) (hxW Φ hΦ)
   simpa only [oneCubeT_sub, oneCubeG_sub] using h
 
@@ -212,10 +222,12 @@ theorem gwt5 (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R) {δ 
     {ωZU : QD → RWalk hD RW} {bZU : QD → ℝ} {BZU : ℝ}
     (hZU : IsWalkFamily G (sourceKind1 (N := N) (S := S)) sourceKind (QW) BZU (1) δ ωZU bZU
       (fun q Φ => oneCubeG hD (fun q hq U => gwZU hme heM hD hG hq U) q.1 Φ)) :
-    HasFam1 hD RW G (QW) (((S.toContSeq).c1 (1 / 4) (δ / 2) * (S.L : ℝ) ^ (8 : ℝ) * countN2 S.L RW) * (((S.toContSeq).c1 (1 / 4) (δ) * (S.L : ℝ) ^ (8 : ℝ) * countN2 S.L RW) * (BB * BPG) * BZU)) (-3 + 2 + 1) (δ / 2 / 2) P
+    HasFamE G sourceKind1 sourceKind (QW) (((S.toContSeq).c1 (1 / 4) (δ / 2) * (S.L : ℝ) ^ (8 : ℝ) * countN2 S.L RW) * (((S.toContSeq).c1 (1 / 4) (δ) * (S.L : ℝ) ^ (8 : ℝ) * countN2 S.L RW) * (BB * BPG) * BZU)) (-3 + 2 + 1) (δ / 2 / 2) P
+      (s5W ωB ωPG ωZU)
+      (s5K (fun q Φ => oneCubeT (hD := hD) (fun q hq U => gwB hme heM hD hG κ U hq) q.1 Φ) KPG (fun q Φ => oneCubeG hD (fun q hq U => gwZU hme heM hD hG hq U) q.1 Φ))
       (fun Φ => ∑ q : QD, (cl (gwB hme heM hD hG κ Φ.U q.2)).comp ((cl (piF0 hG Set.univ * Gaop Φ.U)).comp (cl (gwZU hme heM hD hG q.2 Φ.U)))) := by
-  obtain ⟨J, K', ⟨ω', b', hF⟩, hE⟩ := s5_family G hD RW h28 hsep hδ (by norm_num : (0 : ℝ) ≤ 8) hr1 hlog hr2 hr4 (QW) hB hPG hZU (by norm_num) (by norm_num)
-  refine ⟨J, ω', b', K', hF, fun Φ hΦ => ?_⟩
+  obtain ⟨⟨b', hF⟩, hE⟩ := s5_family G hD RW h28 hsep hδ (by norm_num : (0 : ℝ) ≤ 8) hr1 hlog hr2 hr4 (QW) hB hPG hZU (by norm_num) (by norm_num)
+  refine ⟨b', hF, fun Φ hΦ => ?_⟩
   have h := hE Φ _ (hP Φ hΦ) (hxPG Φ hΦ)
   simpa only [oneCubeT_sub, oneCubeG_sub] using h
 
@@ -243,10 +255,13 @@ theorem gwt6a (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R) {δ
     {ωGG : QD → RWalk hD RW} {bGG : QD → ℝ} {BGG : ℝ}
     (hGG : IsWalkFamily G (sourceKind1 (N := N) (S := S)) sourceKind (QW) BGG (1) δ ωGG bGG
       (fun q Φ => oneCubeG hD (fun q _ U => gwG hG hM hR hme heM hD U q) q.1 Φ)) :
-    HasFam1 hD RW G (QW) (((S.toContSeq).c1 (1 / 4) (δ / 4) * (S.L : ℝ) ^ (8 : ℝ) * countN2 S.L RW) * (Real.exp (-(δ * (1 / 8 * (S.L : ℝ) ^ S.mM / (S.L : ℝ) ^ 3) / 4)) * (((S.toContSeq).c1 (1 / 4) (δ) * (S.L : ℝ) ^ (8 : ℝ) * countN2 S.L RW) ^ 3 * (BE * BC * BW * BI)) * BGG)) (1 + -4 + 2 + 0 + 1) (δ / 4 / 2) P
+    HasFamE G sourceKind1 sourceKind (QW) (((S.toContSeq).c1 (1 / 4) (δ / 4) * (S.L : ℝ) ^ (8 : ℝ) * countN2 S.L RW) * (Real.exp (-(δ * (1 / 8 * (S.L : ℝ) ^ S.mM / (S.L : ℝ) ^ 3) / 4)) * (((S.toContSeq).c1 (1 / 4) (δ) * (S.L : ℝ) ^ (8 : ℝ) * countN2 S.L RW) ^ 3 * (BE * BC * BW * BI)) * BGG)) (1 + -4 + 2 + 0 + 1) (δ / 4 / 2) P
+      (s6W ωE ωC ωW ωI ωGG)
+      (s6K (fun q => some (YoutC q.1)) (fun _ => none) (fun q => YhG q.1) KE KC KW (fun q Φ => oneCubeG hD (fun q _ _ => ((restCLM S N (⋃ y ∈ Yh q, (blockOf y : Set Fine))) :
+          (Fine → Mat) →ₗ[ℂ] (Fine → Mat))) q.1 Φ) (fun q Φ => oneCubeG hD (fun q _ U => gwG hG hM hR hme heM hD U q) q.1 Φ))
       (fun Φ => ∑ q : QD, ((cl (DdL true Φ.U κ * (piF0 hG Set.univ * Gaop Φ.U) * Qsd S Φ.U)).comp ((RY (YoutC q.1)).comp ((cl (blockSiteInverse hG S DD Φ.U)).comp ((ContinuousLinearMap.id ℂ (Fine → Mat)).comp ((cl (Qd S Φ.U * (piF0 hG Set.univ * Gaop Φ.U))).comp ((RY (YhG q.1)).comp (RY (YhG q.1)))))))).comp (cl (gwG hG hM hR hme heM hD Φ.U q.1))) := by
-  obtain ⟨J, K', ⟨ω', b', hF⟩, hE⟩ := s6_family G hD RW h28 hsep hδ (by norm_num : (0 : ℝ) ≤ 8) hr1 hlog hr2 hr4 (QW) hE hC hW hI hGG (fun i _ => by fin_cases i <;> simp [Finset.sum_filter, Fin.sum_univ_four] <;> norm_num) (by norm_num) (fun q => some (YoutC q.1)) (fun _ => none) (fun q => YhG q.1) 1 (by decide) (by positivity) (fun q y y' hy hy' => far_out_hG hD q.2 hy hy')
-  refine ⟨J, ω', b', K', hF, fun Φ hΦ => ?_⟩
+  obtain ⟨⟨b', hF⟩, hE⟩ := s6_family G hD RW h28 hsep hδ (by norm_num : (0 : ℝ) ≤ 8) hr1 hlog hr2 hr4 (QW) hE hC hW hI hGG (fun i _ => by fin_cases i <;> simp [Finset.sum_filter, Fin.sum_univ_four] <;> norm_num) (by norm_num) (fun q => some (YoutC q.1)) (fun _ => none) (fun q => YhG q.1) 1 (by decide) (by positivity) (fun q y y' hy hy' => far_out_hG hD q.2 hy hy')
+  refine ⟨b', hF, fun Φ hΦ => ?_⟩
   have h := hE Φ _ _ _ (hP Φ hΦ) (hxE Φ hΦ) (hxC Φ hΦ) (hxW Φ hΦ)
   simpa only [oneCubeT_sub, oneCubeG_sub, restA, hYh, toCL_coe', Matrix.cons_val_one, Matrix.head_cons, Matrix.cons_val_two, Matrix.tail_cons, Matrix.cons_val_zero] using h
 
@@ -274,10 +289,14 @@ theorem gwt6b (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R) {δ
     {ωGG : QD → RWalk hD RW} {bGG : QD → ℝ} {BGG : ℝ}
     (hGG : IsWalkFamily G (sourceKind1 (N := N) (S := S)) sourceKind (QW) BGG (1) δ ωGG bGG
       (fun q Φ => oneCubeG hD (fun q _ U => gwG hG hM hR hme heM hD U q) q.1 Φ)) :
-    HasFam1 hD RW G (QW) (((S.toContSeq).c1 (1 / 4) (δ / 4) * (S.L : ℝ) ^ (8 : ℝ) * countN2 S.L RW) * (Real.exp (-(δ * (1 / 8 * (S.L : ℝ) ^ S.mM / (S.L : ℝ) ^ 3) / 4)) * (((S.toContSeq).c1 (1 / 4) (δ) * (S.L : ℝ) ^ (8 : ℝ) * countN2 S.L RW) ^ 3 * (BE * BC * BW * BI)) * BGG)) (1 + -4 + 2 + 0 + 1) (δ / 4 / 2) P
+    HasFamE G sourceKind1 sourceKind (QW) (((S.toContSeq).c1 (1 / 4) (δ / 4) * (S.L : ℝ) ^ (8 : ℝ) * countN2 S.L RW) * (Real.exp (-(δ * (1 / 8 * (S.L : ℝ) ^ S.mM / (S.L : ℝ) ^ 3) / 4)) * (((S.toContSeq).c1 (1 / 4) (δ) * (S.L : ℝ) ^ (8 : ℝ) * countN2 S.L RW) ^ 3 * (BE * BC * BW * BI)) * BGG)) (1 + -4 + 2 + 0 + 1) (δ / 4 / 2) P
+      (s6W ωE ωC ωW ωI ωGG)
+      (s6K (fun q => some (YinC q.1)) (fun q => some (YoutC q.1)) (fun q => YhG q.1) KE KC KW (fun q Φ => oneCubeG hD (fun q _ _ => ((restCLM S N (⋃ y ∈ Yh q, (blockOf y : Set Fine))) :
+          (Fine → Mat) →ₗ[ℂ] (Fine → Mat))) q.1 Φ)
+        (fun q Φ => oneCubeG hD (fun q _ U => gwG hG hM hR hme heM hD U q) q.1 Φ))
       (fun Φ => ∑ q : QD, ((cl (DdL true Φ.U κ * (piF0 hG Set.univ * Gaop Φ.U) * Qsd S Φ.U)).comp ((RY (YinC q.1)).comp ((cl (blockSiteInverse hG S DD Φ.U)).comp ((RY (YoutC q.1)).comp ((cl (Qd S Φ.U * (piF0 hG Set.univ * Gaop Φ.U))).comp ((RY (YhG q.1)).comp (RY (YhG q.1)))))))).comp (cl (gwG hG hM hR hme heM hD Φ.U q.1))) := by
-  obtain ⟨J, K', ⟨ω', b', hF⟩, hE⟩ := s6_family G hD RW h28 hsep hδ (by norm_num : (0 : ℝ) ≤ 8) hr1 hlog hr2 hr4 (QW) hE hC hW hI hGG (fun i _ => by fin_cases i <;> simp [Finset.sum_filter, Fin.sum_univ_four] <;> norm_num) (by norm_num) (fun q => some (YinC q.1)) (fun q => some (YoutC q.1)) (fun q => YhG q.1) 2 (by decide) (by positivity) (fun q y y' hy hy' => far_out_hG hD q.2 hy hy')
-  refine ⟨J, ω', b', K', hF, fun Φ hΦ => ?_⟩
+  obtain ⟨⟨b', hF⟩, hE⟩ := s6_family G hD RW h28 hsep hδ (by norm_num : (0 : ℝ) ≤ 8) hr1 hlog hr2 hr4 (QW) hE hC hW hI hGG (fun i _ => by fin_cases i <;> simp [Finset.sum_filter, Fin.sum_univ_four] <;> norm_num) (by norm_num) (fun q => some (YinC q.1)) (fun q => some (YoutC q.1)) (fun q => YhG q.1) 2 (by decide) (by positivity) (fun q y y' hy hy' => far_out_hG hD q.2 hy hy')
+  refine ⟨b', hF, fun Φ hΦ => ?_⟩
   have h := hE Φ _ _ _ (hP Φ hΦ) (hxE Φ hΦ) (hxC Φ hΦ) (hxW Φ hΦ)
   simpa only [oneCubeT_sub, oneCubeG_sub, restA, hYh, toCL_coe', Matrix.cons_val_one, Matrix.head_cons, Matrix.cons_val_two, Matrix.tail_cons, Matrix.cons_val_zero] using h
 
@@ -285,8 +304,10 @@ theorem gwt6b (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R) {δ
 theorem gwt9 {P : Quad S N → Prop} {ωT : QD → RWalk hD RW} {bT : QD → ℝ} {BT δT : ℝ}
     (hT : IsWalkFamily G (sourceKind1 (N := N) (S := S)) sourceKind (QW) BT 0 δT ωT bT
       (fun q Φ => oneCubeG hD (fun q hq U => gwT5 hme heM hD hG κ U hq) q.1 Φ)) :
-    HasFam1 hD RW G (QW) BT 0 δT P (fun Φ => ∑ q : QD, cl (gwT5 hme heM hD hG κ Φ.U q.2)) := by
-  refine ⟨QD, ωT, bT, _, hT, fun Φ _ f => ?_⟩
+    HasFamE G sourceKind1 sourceKind (QW) BT 0 δT P ωT
+      (fun q Φ => oneCubeG hD (fun q hq U => gwT5 hme heM hD hG κ U hq) q.1 Φ)
+      (fun Φ => ∑ q : QD, cl (gwT5 hme heM hD hG κ Φ.U q.2)) := by
+  refine ⟨bT, hT, fun Φ _ f => ?_⟩
   have h := hasSum_fintype (fun q : QD => (oneCubeG hD (fun q hq U => gwT5 hme heM hD hG κ U hq) q.1 Φ) f)
   simpa only [oneCubeG_sub, ContinuousLinearMap.sum_apply] using h
 

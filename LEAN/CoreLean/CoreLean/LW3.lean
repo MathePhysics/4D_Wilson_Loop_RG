@@ -26,7 +26,7 @@ open Classical in
 /-- **`lem:landau-walks`** (core l. 10221) at `Ω_D = 𝕋`, with the radius `0` of the last cubes of the family of
 `s ↦ G_πf_s`. -/
 def LandauWalksStatementT' (G : GaugeGroup N) (hG : G.LieInput) : Prop :=
-  ∀ R₀ : SeqDom, 28 ≤ R₀.L → ∀ β : ℝ, 0 < β → β < 1 → ∀ (RW : ℕ), 2 ≤ RW →
+  ∀ R₀ : SeqDom, 28 ≤ R₀.L → ∀ β : ℝ, 0 < β → β < 1 → ∀ (RW : ℕ) (hRW : 2 ≤ RW),
   ∃ (m₀ e₀ mw : ℕ) (aw ccube δ₀ : ℝ), 0 < aw ∧ 0 < ccube ∧ 0 < δ₀ ∧
   ∀ mM : ℕ, ∃ Kθ Kπ Cπ : ℝ, 0 ≤ Kθ ∧ 0 ≤ Kπ ∧ 0 ≤ Cπ ∧ ∀ γ : ℝ, 0 < γ →
     (R₀.toContSeq).c1 (1 / 2) (δ₀ / 2 ^ 17) * countN2 R₀.L RW * (Kθ * γ) ≤ 1 / 2 →
@@ -46,19 +46,23 @@ def LandauWalksStatementT' (G : GaugeGroup N) (hG : G.LieInput) : Prop :=
   let Gv := fun U : Config N (SequenceAverages.N0 S) =>
     SFBounds.GsD S hG (fun _ => True) (fun W => LogM (W : Mat)) U 1 D (PairConcrete.aC_ne S)
   -- (i)
-  (∃ (I : Type) (ω : I → RWalk hD RW) (b : I → ℝ) (K : I → Quad S N → F1 →L[ℂ] F1),
-    IsWalkFamily G (fieldKind1 β) (fieldKind1 β) 𝔔 (Kθ * γ) 0 (δ₀ / 2 ^ 16) ω b K ∧
-    ∀ Φ, good Φ → IsWalkExpansion K Φ (LinearMap.toContinuousLinearMap (Gv Φ.U ∘ₗ deltaPiD hG D Φ))) ∧
+  (∃ b : ProdIdx (dwTW hD RW hRW) (vwTIIW hD RW hRW) → ℝ,
+    IsWalkFamily G (fieldKind1 β) (fieldKind1 β) 𝔔 (Kθ * γ) 0 (δ₀ / 2 ^ 16) (lwTRW hD RW hRW) b
+    (lwTRK hG hme heM hD RW hRW) ∧
+    ∀ Φ, good Φ → IsWalkExpansion (lwTRK hG hme heM hD RW hRW) Φ (LinearMap.toContinuousLinearMap (Gv Φ.U ∘ₗ deltaPiD hG D Φ))) ∧
   -- (ii)
-  (∃ (I : Type) (ω : I → RWalk hD RW) (b : I → ℝ) (K : I → Quad S N → F1 →L[ℂ] F1),
-    IsWalkFamily G sourceKind1 (fieldKind1 β) 𝔔 Cπ 1 (δ₀ / 2 ^ 18) ω b K ∧
-    ∀ Φ, good Φ → IsWalkExpansion K Φ (LinearMap.toContinuousLinearMap (gpiD hG D Φ))) ∧
-  (∃ (I : Type) (ω : I → RWalk hD RW) (b : I → ℝ) (K : I → Quad S N → F1 →L[ℂ] F1),
-    IsWalkFamily G sourceKind1 (fieldKind1 β) 𝔔 (Kπ * γ) 1 (δ₀ / 2 ^ 18) ω b K ∧
-    ∀ Φ, good Φ → IsWalkExpansion K Φ (LinearMap.toContinuousLinearMap (gpiD hG D Φ - Gv Φ.U))) ∧
-  (∃ (I : Type) (ω : I → RWalk hD RW) (b : I → ℝ) (K : I → Quad S N → E3 →L[ℂ] F1),
-    (∀ i, (ω i).last.2 = 0) ∧ IsWalkFamily G (divKind β) (fieldKind1 β) 𝔔 Cπ 1 (δ₀ / 2 ^ 18) ω b K ∧
-    ∀ Φ, good Φ → IsWalkExpansion K Φ (LinearMap.toContinuousLinearMap (gpiD hG D Φ ∘ₗ fSource Φ.U))) ∧
+  (∃ b : gwsIdx hD RW hRW ⊕ lwJP (dwTW hD RW hRW) (vwTIIW hD RW hRW) (gwsW hD RW hRW) → ℝ,
+    IsWalkFamily G sourceKind1 (fieldKind1 β) 𝔔 Cπ 1 (δ₀ / 2 ^ 18) (Sum.elim (gwsW hD RW hRW) (lwJPW (dwTW hD RW hRW) (vwTIIW hD RW hRW) (gwsW hD RW hRW))) b
+    (lwKU (ωW' := (dwTW hD RW hRW)) (ωV := (vwTIIW hD RW hRW)) (ωF := (gwsW hD RW hRW)) (dwTK hme heM hD G hG RW hRW) (vwTIIK hG hme heM hD RW hRW) (gwsK hme heM hD G hG RW hRW)) ∧
+    ∀ Φ, good Φ → IsWalkExpansion (lwKU (ωW' := (dwTW hD RW hRW)) (ωV := (vwTIIW hD RW hRW)) (ωF := (gwsW hD RW hRW)) (dwTK hme heM hD G hG RW hRW) (vwTIIK hG hme heM hD RW hRW) (gwsK hme heM hD G hG RW hRW)) Φ (LinearMap.toContinuousLinearMap (gpiD hG D Φ))) ∧
+  (∃ b : lwJP (dwTW hD RW hRW) (vwTIIW hD RW hRW) (gwsW hD RW hRW) → ℝ,
+    IsWalkFamily G sourceKind1 (fieldKind1 β) 𝔔 (Kπ * γ) 1 (δ₀ / 2 ^ 18) (lwJPW (dwTW hD RW hRW) (vwTIIW hD RW hRW) (gwsW hD RW hRW)) b
+    (lwKP (ωW' := (dwTW hD RW hRW)) (ωV := (vwTIIW hD RW hRW)) (ωF := (gwsW hD RW hRW)) (dwTK hme heM hD G hG RW hRW) (vwTIIK hG hme heM hD RW hRW) (gwsK hme heM hD G hG RW hRW)) ∧
+    ∀ Φ, good Φ → IsWalkExpansion (lwKP (ωW' := (dwTW hD RW hRW)) (ωV := (vwTIIW hD RW hRW)) (ωF := (gwsW hD RW hRW)) (dwTK hme heM hD G hG RW hRW) (vwTIIK hG hme heM hD RW hRW) (gwsK hme heM hD G hG RW hRW)) Φ (LinearMap.toContinuousLinearMap (gpiD hG D Φ - Gv Φ.U))) ∧
+  (∃ b : dwTI hD RW hRW ⊕ lwJP (dwTW hD RW hRW) (vwTIIW hD RW hRW) (dwTW hD RW hRW) → ℝ,
+    (∀ i, ((Sum.elim (dwTW hD RW hRW) (lwJPW (dwTW hD RW hRW) (vwTIIW hD RW hRW) (dwTW hD RW hRW))) i).last.2 = 0) ∧ IsWalkFamily G (divKind β) (fieldKind1 β) 𝔔 Cπ 1 (δ₀ / 2 ^ 18) (Sum.elim (dwTW hD RW hRW) (lwJPW (dwTW hD RW hRW) (vwTIIW hD RW hRW) (dwTW hD RW hRW))) b
+    (lwKU (ωW' := (dwTW hD RW hRW)) (ωV := (vwTIIW hD RW hRW)) (ωF := (dwTW hD RW hRW)) (dwTK hme heM hD G hG RW hRW) (vwTIIK hG hme heM hD RW hRW) (dwTK hme heM hD G hG RW hRW)) ∧
+    ∀ Φ, good Φ → IsWalkExpansion (lwKU (ωW' := (dwTW hD RW hRW)) (ωV := (vwTIIW hD RW hRW)) (ωF := (dwTW hD RW hRW)) (dwTK hme heM hD G hG RW hRW) (vwTIIK hG hme heM hD RW hRW) (dwTK hme heM hD G hG RW hRW)) Φ (LinearMap.toContinuousLinearMap (gpiD hG D Φ ∘ₗ fSource Φ.U))) ∧
   -- (iii)
   ∀ Φ, good Φ → IsUnit (ckern (SequenceOperators.piF1 hG D)
     (SFBounds.DeltaAD S hG (fun _ => True) (fun W => LogM (W : Mat)) Φ.U 1 D (PairConcrete.aC_ne S) -
@@ -68,7 +72,7 @@ open Classical in
 /-- `LandauWalksStatementT'` with the radius `0` of the first cubes of the walks of the families of `G_π` and of
 `G_π - G` (their first factors are terms of the families of `G` and of `lem:divergence-walks`). -/
 def LandauWalksStatementT'' (G : GaugeGroup N) (hG : G.LieInput) : Prop :=
-  ∀ R₀ : SeqDom, 28 ≤ R₀.L → ∀ β : ℝ, 0 < β → β < 1 → ∀ (RW : ℕ), 2 ≤ RW →
+  ∀ R₀ : SeqDom, 28 ≤ R₀.L → ∀ β : ℝ, 0 < β → β < 1 → ∀ (RW : ℕ) (hRW : 2 ≤ RW),
   ∃ (m₀ e₀ mw : ℕ) (aw ccube δ₀ : ℝ), 0 < aw ∧ 0 < ccube ∧ 0 < δ₀ ∧
   ∀ mM : ℕ, ∃ Kθ Kπ Cπ : ℝ, 0 ≤ Kθ ∧ 0 ≤ Kπ ∧ 0 ≤ Cπ ∧ ∀ γ : ℝ, 0 < γ →
     (R₀.toContSeq).c1 (1 / 2) (δ₀ / 2 ^ 17) * countN2 R₀.L RW * (Kθ * γ) ≤ 1 / 2 →
@@ -88,21 +92,25 @@ def LandauWalksStatementT'' (G : GaugeGroup N) (hG : G.LieInput) : Prop :=
   let Gv := fun U : Config N (SequenceAverages.N0 S) =>
     SFBounds.GsD S hG (fun _ => True) (fun W => LogM (W : Mat)) U 1 D (PairConcrete.aC_ne S)
   -- (i)
-  (∃ (I : Type) (ω : I → RWalk hD RW) (b : I → ℝ) (K : I → Quad S N → F1 →L[ℂ] F1),
-    IsWalkFamily G (fieldKind1 β) (fieldKind1 β) 𝔔 (Kθ * γ) 0 (δ₀ / 2 ^ 16) ω b K ∧
-    ∀ Φ, good Φ → IsWalkExpansion K Φ (LinearMap.toContinuousLinearMap (Gv Φ.U ∘ₗ deltaPiD hG D Φ))) ∧
+  (∃ b : ProdIdx (dwTW hD RW hRW) (vwTIIW hD RW hRW) → ℝ,
+    IsWalkFamily G (fieldKind1 β) (fieldKind1 β) 𝔔 (Kθ * γ) 0 (δ₀ / 2 ^ 16) (lwTRW hD RW hRW) b
+    (lwTRK hG hme heM hD RW hRW) ∧
+    ∀ Φ, good Φ → IsWalkExpansion (lwTRK hG hme heM hD RW hRW) Φ (LinearMap.toContinuousLinearMap (Gv Φ.U ∘ₗ deltaPiD hG D Φ))) ∧
   -- (ii)
-  (∃ (I : Type) (ω : I → RWalk hD RW) (b : I → ℝ) (K : I → Quad S N → F1 →L[ℂ] F1),
-    (∀ i, (ω i).first.2 = 0) ∧ LieValued G K ∧ (∀ i Φ f μ x, x ∉ enl (ω i).first.1 0 → K i Φ f μ x = 0) ∧
-    IsWalkFamily G sourceKind1 (fieldKind1 β) 𝔔 Cπ 1 (δ₀ / 2 ^ 18) ω b K ∧
-    ∀ Φ, good Φ → IsWalkExpansion K Φ (LinearMap.toContinuousLinearMap (gpiD hG D Φ))) ∧
-  (∃ (I : Type) (ω : I → RWalk hD RW) (b : I → ℝ) (K : I → Quad S N → F1 →L[ℂ] F1),
-    (∀ i, (ω i).first.2 = 0) ∧ LieValued G K ∧ (∀ i Φ f μ x, x ∉ enl (ω i).first.1 0 → K i Φ f μ x = 0) ∧
-    IsWalkFamily G sourceKind1 (fieldKind1 β) 𝔔 (Kπ * γ) 1 (δ₀ / 2 ^ 18) ω b K ∧
-    ∀ Φ, good Φ → IsWalkExpansion K Φ (LinearMap.toContinuousLinearMap (gpiD hG D Φ - Gv Φ.U))) ∧
-  (∃ (I : Type) (ω : I → RWalk hD RW) (b : I → ℝ) (K : I → Quad S N → E3 →L[ℂ] F1),
-    (∀ i, (ω i).last.2 = 0) ∧ IsWalkFamily G (divKind β) (fieldKind1 β) 𝔔 Cπ 1 (δ₀ / 2 ^ 18) ω b K ∧
-    ∀ Φ, good Φ → IsWalkExpansion K Φ (LinearMap.toContinuousLinearMap (gpiD hG D Φ ∘ₗ fSource Φ.U))) ∧
+  (∃ b : gwsIdx hD RW hRW ⊕ lwJP (dwTW hD RW hRW) (vwTIIW hD RW hRW) (gwsW hD RW hRW) → ℝ,
+    (∀ i, ((Sum.elim (gwsW hD RW hRW) (lwJPW (dwTW hD RW hRW) (vwTIIW hD RW hRW) (gwsW hD RW hRW))) i).first.2 = 0) ∧ LieValued G (lwKU (ωW' := (dwTW hD RW hRW)) (ωV := (vwTIIW hD RW hRW)) (ωF := (gwsW hD RW hRW)) (dwTK hme heM hD G hG RW hRW) (vwTIIK hG hme heM hD RW hRW) (gwsK hme heM hD G hG RW hRW)) ∧ (∀ i Φ f μ x, x ∉ enl ((Sum.elim (gwsW hD RW hRW) (lwJPW (dwTW hD RW hRW) (vwTIIW hD RW hRW) (gwsW hD RW hRW))) i).first.1 0 → (lwKU (ωW' := (dwTW hD RW hRW)) (ωV := (vwTIIW hD RW hRW)) (ωF := (gwsW hD RW hRW)) (dwTK hme heM hD G hG RW hRW) (vwTIIK hG hme heM hD RW hRW) (gwsK hme heM hD G hG RW hRW)) i Φ f μ x = 0) ∧
+    IsWalkFamily G sourceKind1 (fieldKind1 β) 𝔔 Cπ 1 (δ₀ / 2 ^ 18) (Sum.elim (gwsW hD RW hRW) (lwJPW (dwTW hD RW hRW) (vwTIIW hD RW hRW) (gwsW hD RW hRW))) b
+    (lwKU (ωW' := (dwTW hD RW hRW)) (ωV := (vwTIIW hD RW hRW)) (ωF := (gwsW hD RW hRW)) (dwTK hme heM hD G hG RW hRW) (vwTIIK hG hme heM hD RW hRW) (gwsK hme heM hD G hG RW hRW)) ∧
+    ∀ Φ, good Φ → IsWalkExpansion (lwKU (ωW' := (dwTW hD RW hRW)) (ωV := (vwTIIW hD RW hRW)) (ωF := (gwsW hD RW hRW)) (dwTK hme heM hD G hG RW hRW) (vwTIIK hG hme heM hD RW hRW) (gwsK hme heM hD G hG RW hRW)) Φ (LinearMap.toContinuousLinearMap (gpiD hG D Φ))) ∧
+  (∃ b : lwJP (dwTW hD RW hRW) (vwTIIW hD RW hRW) (gwsW hD RW hRW) → ℝ,
+    (∀ i, ((lwJPW (dwTW hD RW hRW) (vwTIIW hD RW hRW) (gwsW hD RW hRW)) i).first.2 = 0) ∧ LieValued G (lwKP (ωW' := (dwTW hD RW hRW)) (ωV := (vwTIIW hD RW hRW)) (ωF := (gwsW hD RW hRW)) (dwTK hme heM hD G hG RW hRW) (vwTIIK hG hme heM hD RW hRW) (gwsK hme heM hD G hG RW hRW)) ∧ (∀ i Φ f μ x, x ∉ enl ((lwJPW (dwTW hD RW hRW) (vwTIIW hD RW hRW) (gwsW hD RW hRW)) i).first.1 0 → (lwKP (ωW' := (dwTW hD RW hRW)) (ωV := (vwTIIW hD RW hRW)) (ωF := (gwsW hD RW hRW)) (dwTK hme heM hD G hG RW hRW) (vwTIIK hG hme heM hD RW hRW) (gwsK hme heM hD G hG RW hRW)) i Φ f μ x = 0) ∧
+    IsWalkFamily G sourceKind1 (fieldKind1 β) 𝔔 (Kπ * γ) 1 (δ₀ / 2 ^ 18) (lwJPW (dwTW hD RW hRW) (vwTIIW hD RW hRW) (gwsW hD RW hRW)) b
+    (lwKP (ωW' := (dwTW hD RW hRW)) (ωV := (vwTIIW hD RW hRW)) (ωF := (gwsW hD RW hRW)) (dwTK hme heM hD G hG RW hRW) (vwTIIK hG hme heM hD RW hRW) (gwsK hme heM hD G hG RW hRW)) ∧
+    ∀ Φ, good Φ → IsWalkExpansion (lwKP (ωW' := (dwTW hD RW hRW)) (ωV := (vwTIIW hD RW hRW)) (ωF := (gwsW hD RW hRW)) (dwTK hme heM hD G hG RW hRW) (vwTIIK hG hme heM hD RW hRW) (gwsK hme heM hD G hG RW hRW)) Φ (LinearMap.toContinuousLinearMap (gpiD hG D Φ - Gv Φ.U))) ∧
+  (∃ b : dwTI hD RW hRW ⊕ lwJP (dwTW hD RW hRW) (vwTIIW hD RW hRW) (dwTW hD RW hRW) → ℝ,
+    (∀ i, ((Sum.elim (dwTW hD RW hRW) (lwJPW (dwTW hD RW hRW) (vwTIIW hD RW hRW) (dwTW hD RW hRW))) i).last.2 = 0) ∧ IsWalkFamily G (divKind β) (fieldKind1 β) 𝔔 Cπ 1 (δ₀ / 2 ^ 18) (Sum.elim (dwTW hD RW hRW) (lwJPW (dwTW hD RW hRW) (vwTIIW hD RW hRW) (dwTW hD RW hRW))) b
+    (lwKU (ωW' := (dwTW hD RW hRW)) (ωV := (vwTIIW hD RW hRW)) (ωF := (dwTW hD RW hRW)) (dwTK hme heM hD G hG RW hRW) (vwTIIK hG hme heM hD RW hRW) (dwTK hme heM hD G hG RW hRW)) ∧
+    ∀ Φ, good Φ → IsWalkExpansion (lwKU (ωW' := (dwTW hD RW hRW)) (ωV := (vwTIIW hD RW hRW)) (ωF := (dwTW hD RW hRW)) (dwTK hme heM hD G hG RW hRW) (vwTIIK hG hme heM hD RW hRW) (dwTK hme heM hD G hG RW hRW)) Φ (LinearMap.toContinuousLinearMap (gpiD hG D Φ ∘ₗ fSource Φ.U))) ∧
   -- (iii)
   ∀ Φ, good Φ → IsUnit (ckern (SequenceOperators.piF1 hG D)
     (SFBounds.DeltaAD S hG (fun _ => True) (fun W => LogM (W : Mat)) Φ.U 1 D (PairConcrete.aC_ne S) -
@@ -157,28 +165,40 @@ theorem lw_T_S' (hG : G.LieInput) (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW)
     let θπ' := 2 * (S.toContSeq).c1 (1 / 4) (δ₀ / 2 ^ 17) * S.L * countN2 S.L RW * θγ * CG
     let Gv := fun U : Config N (SequenceAverages.N0 S) =>
       SFBounds.GsD S hG (fun _ => True) (fun W => LogM (W : Mat)) U 1 D (PairConcrete.aC_ne S)
-    (∃ (I : Type) (ω : I → RWalk hD RW) (b : I → ℝ) (K : I → Quad S N → F1 →L[ℂ] F1),
-      IsWalkFamily G (fieldKind1 β) (fieldKind1 β) 𝔔 θγ 0 (δ₀ / 2 ^ 16) ω b K ∧
-      ∀ Φ, good Φ → IsWalkExpansion K Φ (LinearMap.toContinuousLinearMap (Gv Φ.U ∘ₗ deltaPiD hG D Φ))) ∧
-    (∃ (I : Type) (ω : I → RWalk hD RW) (b : I → ℝ) (K : I → Quad S N → F1 →L[ℂ] F1),
-      (∀ i, (ω i).first.2 = 0) ∧ LieValued G K ∧ (∀ i Φ f μ x, x ∉ enl (ω i).first.1 0 → K i Φ f μ x = 0) ∧
-      IsWalkFamily G sourceKind1 (fieldKind1 β) 𝔔 (Bw' + θπ) 1 (δ₀ / 2 ^ 18) ω b K ∧
-      ∀ Φ, good Φ → IsWalkExpansion K Φ (LinearMap.toContinuousLinearMap (gpiD hG D Φ))) ∧
-    (∃ (I : Type) (ω : I → RWalk hD RW) (b : I → ℝ) (K : I → Quad S N → F1 →L[ℂ] F1),
-      (∀ i, (ω i).first.2 = 0) ∧ LieValued G K ∧ (∀ i Φ f μ x, x ∉ enl (ω i).first.1 0 → K i Φ f μ x = 0) ∧
-      IsWalkFamily G sourceKind1 (fieldKind1 β) 𝔔 θπ 1 (δ₀ / 2 ^ 18) ω b K ∧
-      ∀ Φ, good Φ → IsWalkExpansion K Φ (LinearMap.toContinuousLinearMap (gpiD hG D Φ - Gv Φ.U))) ∧
-    (∃ (I : Type) (ω : I → RWalk hD RW) (b : I → ℝ) (K : I → Quad S N → E3 →L[ℂ] F1),
-      (∀ i, (ω i).last.2 = 0) ∧ IsWalkFamily G (divKind β) (fieldKind1 β) 𝔔 (CG + θπ') 1 (δ₀ / 2 ^ 18) ω b K ∧
-      ∀ Φ, good Φ → IsWalkExpansion K Φ (LinearMap.toContinuousLinearMap (gpiD hG D Φ ∘ₗ fSource Φ.U))) ∧
+    (∃ b : ProdIdx ωW' ωV → ℝ,
+      IsWalkFamily G (fieldKind1 β) (fieldKind1 β) 𝔔 θγ 0 (δ₀ / 2 ^ 16) (prodW ωW' ωV) b
+      (lwKR (ωW' := ωW') (ωV := ωV) KW' KV) ∧
+      ∀ Φ, good Φ → IsWalkExpansion (lwKR (ωW' := ωW') (ωV := ωV) KW' KV) Φ (LinearMap.toContinuousLinearMap (Gv Φ.U ∘ₗ deltaPiD hG D Φ))) ∧
+    (∃ b : IW ⊕ lwJP ωW' ωV ωW → ℝ,
+      (∀ i, ((Sum.elim ωW (lwJPW ωW' ωV ωW)) i).first.2 = 0) ∧ LieValued G (lwKU (ωW' := ωW') (ωV := ωV) (ωF := ωW) KW' KV KW) ∧ (∀ i Φ f μ x, x ∉ enl ((Sum.elim ωW (lwJPW ωW' ωV ωW)) i).first.1 0 → (lwKU (ωW' := ωW') (ωV := ωV) (ωF := ωW) KW' KV KW) i Φ f μ x = 0) ∧
+      IsWalkFamily G sourceKind1 (fieldKind1 β) 𝔔 (Bw' + θπ) 1 (δ₀ / 2 ^ 18) (Sum.elim ωW (lwJPW ωW' ωV ωW)) b
+      (lwKU (ωW' := ωW') (ωV := ωV) (ωF := ωW) KW' KV KW) ∧
+      ∀ Φ, good Φ → IsWalkExpansion (lwKU (ωW' := ωW') (ωV := ωV) (ωF := ωW) KW' KV KW) Φ (LinearMap.toContinuousLinearMap (gpiD hG D Φ))) ∧
+    (∃ b : lwJP ωW' ωV ωW → ℝ,
+      (∀ i, ((lwJPW ωW' ωV ωW) i).first.2 = 0) ∧ LieValued G (lwKP (ωW' := ωW') (ωV := ωV) (ωF := ωW) KW' KV KW) ∧ (∀ i Φ f μ x, x ∉ enl ((lwJPW ωW' ωV ωW) i).first.1 0 → (lwKP (ωW' := ωW') (ωV := ωV) (ωF := ωW) KW' KV KW) i Φ f μ x = 0) ∧
+      IsWalkFamily G sourceKind1 (fieldKind1 β) 𝔔 θπ 1 (δ₀ / 2 ^ 18) (lwJPW ωW' ωV ωW) b
+      (lwKP (ωW' := ωW') (ωV := ωV) (ωF := ωW) KW' KV KW) ∧
+      ∀ Φ, good Φ → IsWalkExpansion (lwKP (ωW' := ωW') (ωV := ωV) (ωF := ωW) KW' KV KW) Φ (LinearMap.toContinuousLinearMap (gpiD hG D Φ - Gv Φ.U))) ∧
+    (∃ b : IW' ⊕ lwJP ωW' ωV ωW' → ℝ,
+      (∀ i, ((Sum.elim ωW' (lwJPW ωW' ωV ωW')) i).last.2 = 0) ∧ IsWalkFamily G (divKind β) (fieldKind1 β) 𝔔 (CG + θπ') 1 (δ₀ / 2 ^ 18) (Sum.elim ωW' (lwJPW ωW' ωV ωW')) b
+      (lwKU (ωW' := ωW') (ωV := ωV) (ωF := ωW') KW' KV KW') ∧
+      ∀ Φ, good Φ → IsWalkExpansion (lwKU (ωW' := ωW') (ωV := ωV) (ωF := ωW') KW' KV KW') Φ (LinearMap.toContinuousLinearMap (gpiD hG D Φ ∘ₗ fSource Φ.U))) ∧
     ∀ Φ, good Φ → IsUnit (ckern (SequenceOperators.piF1 hG D)
       (SFBounds.DeltaAD S hG (fun _ => True) (fun W => LogM (W : Mat)) Φ.U 1 D (PairConcrete.aC_ne S) -
         deltaPiD hG D Φ)) := by
   intro θγ θπ θπ' Gv
   obtain ⟨ωR, -, ⟨bR, hRf⟩, hRx⟩ := lw_R (G := G) h28 hsep β hδ₀ (hr 15 (by norm_num)).1 (hr 15 (by norm_num)).2.2
     hW' hV
-  obtain ⟨-, ⟨ω₁, hc₁, ⟨b₁, hf₁⟩, b₂, hf₂⟩, ⟨ω₂, hc₂, b₃, hf₃⟩, hiii⟩ :=
+  obtain ⟨⟨bR', hRf'⟩, ⟨⟨b₁, hf₁⟩, b₂, hf₂⟩, ⟨b₃, hf₃⟩, hiii⟩ :=
     landau_perS (G := G) hG h28 hsep β hδ₀ hr hW hW' hV hθ
+  set ω₁ : IW ⊕ lwJP ωW' ωV ωW → RWalk hD RW := Sum.elim ωW (lwJPW ωW' ωV ωW) with hω₁
+  set ω₂ : IW' ⊕ lwJP ωW' ωV ωW' → RWalk hD RW := Sum.elim ωW' (lwJPW ωW' ωV ωW') with hω₂
+  have hc₁ : ∀ i, (ω₁ i).cubes = Sum.elim (fun w => (ωW w).cubes)
+      (fun w => (w.1.1.map fun t => (ωW' t.1.1).cubes ++ (ωV t.1.2).cubes).flatten ++ (ωW w.1.2).cubes) i := by
+    rintro (w | w) <;> rfl
+  have hc₂ : ∀ i, (ω₂ i).cubes = Sum.elim (fun w => (ωW' w).cubes)
+      (fun w => (w.1.1.map fun t => (ωW' t.1.1).cubes ++ (ωV t.1.2).cubes).flatten ++ (ωW' w.1.2).cubes) i := by
+    rintro (w | w) <;> rfl
   -- the first cubes: of the family of `G`, or of the family of `lem:divergence-walks`, both of the radius `0`
   have hr₁ : ∀ i, (ω₁ i).first.2 = 0 := by
     rintro (w | w)
@@ -217,9 +237,9 @@ theorem lw_T_S' (hG : G.LieInput) (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW)
         exact List.head_append_of_ne_nil (ωW' t.1.1).ne
       simp only [List.foldr_cons, ContinuousLinearMap.comp_apply]
       exact hW'V t.1.1 Φ _ μ x (by rw [← e]; exact hx)
-  refine ⟨⟨_, ωR, bR, _, hRf, fun Φ hΦ => ?_⟩, ⟨_, ω₁, b₁, _, hr₁, ?lie2, ?van2, hf₁, fun Φ hΦ => ?_⟩,
-    ⟨_, fun w => ω₁ (Sum.inr w), b₂, _, fun w => hr₁ (Sum.inr w), ?lie3, ?van3, hf₂, fun Φ hΦ => ?_⟩,
-    ⟨_, ω₂, b₃, _, ?_, hf₃, fun Φ hΦ => ?_⟩, fun Φ hΦ => ?_⟩
+  refine ⟨⟨bR', hRf', fun Φ hΦ => ?_⟩, ⟨b₁, hr₁, ?lie2, ?van2, hf₁, fun Φ hΦ => ?_⟩,
+    ⟨b₂, fun w => hr₁ (Sum.inr w), ?lie3, ?van3, hf₂, fun Φ hΦ => ?_⟩,
+    ⟨b₃, ?_, hf₃, fun Φ hΦ => ?_⟩, fun Φ hΦ => ?_⟩
   case lie2 =>
     rintro (w | w)
     exacts [hWL w, fun Φ _ μ x => lie_foldr G (fun (t : {t : IW' × IV // (ωW' t.1).Linked (ωV t.2)}) => (KW' t.1.1 Φ).comp (KV t.1.2 Φ))
@@ -366,11 +386,11 @@ theorem landau_walks_T'' (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieI
   have hLS : (S.L : ℝ) = R₀.L := by exact_mod_cast hSL
   have h28S : 28 ≤ S.L := hSL ▸ h28
   -- the inputs
-  obtain ⟨-, -, -, IW, ωW, bW, KW, hWr, hWL, hWV, hWf, hWx⟩ :=
+  obtain ⟨-, -, -, bW, hWr, hWL, hWV, hWf, hWx⟩ :=
     hWS S hSL hM hR hme heM hT10 he (by omega) (by omega) (by omega) hRe hnn hRM hsep hD
-  obtain ⟨IW', ωW', bW', KW', -, hW'r, hW'l, hW'L, hW'V, hW'f, hW'x⟩ :=
+  obtain ⟨bW', -, hW'r, hW'l, hW'L, hW'V, hW'f, hW'x⟩ :=
     hDWS S hSL hmM hM hR hme heM hT10 he (by omega) (by omega) (by omega) hRe hnn hRM hsep hD
-  obtain ⟨-, -, -, ψs, mt, IV, ωV, bV, KV, hVf, hVx, hVid, -⟩ :=
+  obtain ⟨-, -, -, bV, hVf, hVx, hVid, -⟩ :=
     hVWS γ hγ S hSL hmM hM hR hme heM hT10 he (by omega) (by omega) (by omega) hRe hnn hRM hsep hD
   have sk1 := sourceKind1_isBlockNorm (N := N) (S := S)
   have dk := divKind_isBlockNorm (N := N) (S := S) β
@@ -388,7 +408,7 @@ theorem landau_walks_T'' (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieI
     ((hVf.mono (QvT_mono G hc3 γ β)).mono_rate fk1.nonneg (div_le_div_of_nonneg_right hδ3 (by positivity)))
     (fun Φ hΦ => hWx Φ ⟨admissible_sub (QvT_sub_Qw G hc1 γ β) hΦ.1, walkConfig_mono ha1 hΦ.2.1⟩)
     (fun Φ hΦ => hW'x Φ ⟨admissible_sub (QvT_sub_Qw G hc2 γ β) hΦ.1, walkConfig_mono ha2 hΦ.2.1⟩)
-    (fun Φ hΦ => ⟨vwSAop hG D Φ (ψs Φ) (mt Φ), fun A => hVx Φ (hgV Φ hΦ) A, fun A => hVid Φ (hgV Φ hΦ) A⟩)
+    (fun Φ hΦ => ⟨vwSAop hG D Φ (vwPsi hG hD Φ) (vwMt hG hD Φ), fun A => hVx Φ (hgV Φ hΦ) A, fun A => hVid Φ (hgV Φ hΦ) A⟩)
     (by
       rw [c1_congrL hSL, c1_congrL hSL, hLS, hSL]
       calc _ = c2 * countN2 R₀.L RW * (Kθ * γ) := by rw [hc2def, hKθ]
@@ -401,25 +421,25 @@ theorem landau_walks_T'' (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieI
   have hBw0 : 0 ≤ 2 * Bw := by linarith
   have hN2S : countN2 S.L RW = countN2 R₀.L RW := by rw [hSL]
   refine ⟨?_, ?_, ?_, ?_, hIII⟩
-  · obtain ⟨I, ω, b, K, h, x⟩ := hI
-    exact ⟨I, ω, b, K, h.congr_params hθγ rfl rfl, x⟩
-  · obtain ⟨I, ω, b, K, hr, hl, hv, h, x⟩ := hII
-    refine ⟨I, ω, b, K, hr, hl, hv, h.mono_const ?_, x⟩
+  · obtain ⟨b, h, x⟩ := hI
+    exact ⟨b, h.congr_params hθγ rfl rfl, x⟩
+  · obtain ⟨b, hr, hl, hv, h, x⟩ := hII
+    refine ⟨b, hr, hl, hv, h.mono_const ?_, x⟩
     rw [hθγ, c1_congrL hSL, hLS, hN2S]
     have := lw_theta_pi_le hc4p.le hc2p hL0 hBw0 hθ'
     have h2 : c4 * R₀.L * (2 * Bw) / c2 ≤ c4 * R₀.L * B / c2 :=
       div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hBw (by positivity)) hc2p.le
     rw [← hc4def]
     linarith
-  · obtain ⟨I, ω, b, K, hr, hl, hv, h, x⟩ := hII'
-    refine ⟨I, ω, b, K, hr, hl, hv, h.mono_const ?_, x⟩
+  · obtain ⟨b, hr, hl, hv, h, x⟩ := hII'
+    refine ⟨b, hr, hl, hv, h.mono_const ?_, x⟩
     rw [hθγ, c1_congrL hSL, hLS, hN2S, ← hc4def]
     calc 2 * c4 * R₀.L * countN2 R₀.L RW * (Kθ * γ) * (2 * Bw) ≤
         2 * c4 * R₀.L * countN2 R₀.L RW * (Kθ * γ) * B :=
           mul_le_mul_of_nonneg_left hBw (by positivity)
       _ = 2 * c4 * R₀.L * countN2 R₀.L RW * Kθ * B * γ := by ring
-  · obtain ⟨I, ω, b, K, hl, h, x⟩ := hII''
-    refine ⟨I, ω, b, K, hl, h.mono_const ?_, x⟩
+  · obtain ⟨b, hl, h, x⟩ := hII''
+    refine ⟨b, hl, h.mono_const ?_, x⟩
     rw [hθγ, c1_congrL hSL, hLS, hN2S]
     have := lw_theta_pi_le hc4p.le hc2p hL0 hCG0 hθ'
     have h2 : c4 * R₀.L * CG' / c2 ≤ c4 * R₀.L * B / c2 :=
@@ -436,9 +456,9 @@ theorem landau_walks_T' (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieIn
   obtain ⟨Kθ, Kπ, Cπ, k1, k2, k3, hk⟩ := h mM
   refine ⟨Kθ, Kπ, Cπ, k1, k2, k3, ?_⟩
   intro γ hγ hθ S hSL hmM hM hR e m' hme heM a1 a2 a3 a4 a5 a6 a7 a8 a9 hD
-  obtain ⟨c1, ⟨I, ω, b, K, -, -, -, f, x⟩, ⟨I', ω', b', K', -, -, -, f', x'⟩, c4, c5⟩ :=
+  obtain ⟨c1, ⟨b, -, -, -, f, x⟩, ⟨b', -, -, -, f', x'⟩, c4, c5⟩ :=
     hk γ hγ hθ S hSL hmM hM hR hme heM a1 a2 a3 a4 a5 a6 a7 a8 a9 hD
-  exact ⟨c1, ⟨I, ω, b, K, f, x⟩, ⟨I', ω', b', K', f', x'⟩, c4, c5⟩
+  exact ⟨c1, ⟨b, f, x⟩, ⟨b', f', x'⟩, c4, c5⟩
 
 end WalkFamilies
 end CoreLean

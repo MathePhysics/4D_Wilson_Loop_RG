@@ -186,7 +186,13 @@ theorem gamma_family (S : SeqDom) {n : ℕ} (hn : n < S.k) (mw : ℕ) (hmw : mw 
       (((walkSeq S n mw hmw hC).toContSeq).c1 (1 / 4) (δ / 2) * countN2 (walkSeq S n mw hmw hC).L RW * BT *
         (((walkSeq S n mw hmw hC).toContSeq).c1 (1 / 4) δ * countN2 (walkSeq S n mw hmw hC).L RW *
           ((S.L : ℝ) ^ 2 * (2 + Real.sqrt N) * BI + BK) * BU))
-    ∃ (I : Type) (ω : I → RWalk hD RW) (b : I → ℝ) (fT : I → DCube hD) (fM : I → J ⊕ DCube hD) (fU : I → DCube hD),
+    -- the family: the products `𝒞^T_□·𝒦_ι·𝒞^U_□'` along the linked triples
+    let I := ProdIdx ωT (prodW (Sum.elim ωI ωK) ωU)
+    let ω := prodW ωT (prodW (Sum.elim ωI ωK) ωU)
+    let fT := fun ι : I => ι.1.1
+    let fM := fun ι : I => ι.1.2.1.1
+    let fU := fun ι : I => ι.1.2.1.2
+    ∃ b : I → ℝ,
       (∀ ι, (ω ι).cubes = (ωT (fT ι)).cubes ++ ((Sum.elim ωI ωK (fM ι)).cubes ++ (ωU (fU ι)).cubes)) ∧
       IsWalkFamily G (dataKind (walkSeq S n mw hmw hC)) (dataKind (walkSeq S n mw hmw hC)) 𝔔 C 0 (δ / 2 / 2) ω b
         (fun ι Φ => ((restrS S n Sb).comp (projD hG (walkSeq S n mw hmw hC))).comp
@@ -213,10 +219,10 @@ theorem gamma_family (S : SeqDom) {n : ℕ} (hn : n < S.k) (mw : ℕ) (hmw : mw 
               ((KM (fM ι) Φ').comp ((hMul (hsq hD (fU ι).1)).comp
                 (chat S n (RetainedUnit.Vq (hS S) S.mT S.k Φ'.U n))))).comp (restrS S n Sb)))
           Φ (GammaS hG S n (Set.univ : Set (Tor (ellT S.L S.mT))) Φ.U 0 σ Sb) := by
-  intro KM C
+  intro KM C I ω fT fM fU
   have hIn := inv_layer_family hG S mw hmw hC hRMT hRM1 hI
   have hMid := hIn.sumElim hK
-  obtain ⟨I, ω, b, fT, fM, fU, hcub, hfam, hexp⟩ := triple_family G h28 hsep hδ hr1 hr2 hT hMid hU
+  obtain ⟨b, hcub, hfam, hexp⟩ := triple_family G h28 hsep hδ hr1 hr2 hT hMid hU
   have hpi : (0 : ℝ) ≤ 2 + Real.sqrt N := by positivity
   have hp0 : piProj hG (0 : Mat) = 0 := by simpa using proj_smul hG 0 (0 : Mat)
   have restrS_apply' : ∀ (f : LBond (walkSeq S n mw hmw hC) → Mat) (c : LBond (walkSeq S n mw hmw hC)),
@@ -225,7 +231,7 @@ theorem gamma_family (S : SeqDom) {n : ℕ} (hn : n < S.k) (mw : ℕ) (hmw : mw 
     fun f c => WalkFamilies.restrS_apply (S := S) (n := n) Sb f c
   have hdiag := walkFamily_diag hfam ((restrS S n Sb).comp (projD hG (walkSeq S n mw hmw hC))) (restrS S n Sb)
     hpi zero_le_one 0 ?_ ?_ ?_ ?_ ?_
-  · refine ⟨I, ω, _, fT, fM, fU, hcub, hdiag, ?_⟩
+  · refine ⟨_, hcub, hdiag, ?_⟩
     intro m Φ hΦ Inv hInv hIexp hQ rM σ hV hc hbs hSb
     have hTe := hsq_expansion hD (fun Φ' : Quad (walkSeq S n mw hmw hC) N =>
       chatT S n (RetainedUnit.Vq (hS S) S.mT S.k Φ'.U n)) Φ

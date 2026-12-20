@@ -65,12 +65,12 @@ theorem pcal_family {𝔔 : DomFamily (S := S) (hM := hM) (hR := hR) (N := N)} (
     (hDf : IsWalkFamily G (fieldKind β) sourceKind1 𝔔 BD 0 δ ωD bD KD)
     (hLf : IsWalkFamily G (fieldKind1 β) (fieldLapKind β) 𝔔 BL 1 δ ωL bL KL)
     (hSf : IsWalkFamily G (fieldKind1 β) sourceKind1 𝔔 BS 1 (δ / 2) ωS bS KS) :
-    ∃ (I : Type) (ω : I → RWalk hD RW) (b : I → ℝ) (K : I → Quad S N → F1 →L[ℂ] F1),
+    ∃ b : IS ⊕ ProdIdx ωD ωL → ℝ,
       IsWalkFamily G (fieldKind1 β) sourceKind1 𝔔
-        (BS + (S.toContSeq).c1 (1 / 4) δ * (S.L : ℝ) * countN2 S.L RW * BD * BL) 1 (δ / 2) ω b K ∧
+        (BS + (S.toContSeq).c1 (1 / 4) δ * (S.L : ℝ) * countN2 S.L RW * BD * BL) 1 (δ / 2) (Sum.elim ωS (prodW ωD ωL)) b (Sum.elim KS (fun (x : ProdIdx ωD ωL) (Φ : Quad S N) => -((KD x.1.1 Φ).comp (KL x.1.2 Φ)))) ∧
       ∀ Φ, Admissible hD RW 𝔔 Set.univ Φ → ∀ (Sop : F1 →L[ℂ] F1) (Dop : (Fine → Mat) →L[ℂ] F1)
         (Lop : F1 →L[ℂ] (Fine → Mat)), IsWalkExpansion KS Φ Sop → IsWalkExpansion KD Φ Dop →
-        IsWalkExpansion KL Φ Lop → IsWalkExpansion K Φ (Sop - Dop.comp Lop) := by
+        IsWalkExpansion KL Φ Lop → IsWalkExpansion (Sum.elim KS (fun (x : ProdIdx ωD ωL) (Φ : Quad S N) => -((KD x.1.1 Φ).comp (KL x.1.2 Φ)))) Φ (Sop - Dop.comp Lop) := by
   have sk1 := sourceKind1_isBlockNorm (N := N) (S := S)
   have fk := fieldKind_isBlockNorm (N := N) (S := S) β
   have fk1 := fieldKind1_isBlockNorm (N := N) (S := S) β
@@ -87,7 +87,7 @@ theorem pcal_family {𝔔 : DomFamily (S := S) (hM := hM) (hR := hR) (N := N)} (
     simp [Ad]
   have f2 := IsWalkFamily.neg_of_blockNorm sk1 hact f1
   have f3 := hSf.sum (f2.congr_params rfl (by norm_num) rfl)
-  refine ⟨_, _, _, _, f3.congr_params (by simp only [Int.natAbs_one, pow_one]) rfl rfl, fun Φ hΦ Sop Dop Lop eS eD eL => ?_⟩
+  refine ⟨_, f3.congr_params (by simp only [Int.natAbs_one, pow_one]) rfl rfl, fun Φ hΦ Sop Dop Lop eS eD eL => ?_⟩
   have eP := prod_expansion hsep hDf hL' fk1 fk sk1 hδ hr1 hp' Φ Dop Lop hΦ eD eL
   have eN : IsWalkExpansion (fun (x : {q : ID × IL // (ωD q.1).Linked (ωL q.2)}) Φ =>
       -((KD x.1.1 Φ).comp (KL x.1.2 Φ))) Φ (-(Dop.comp Lop)) := fun f => by

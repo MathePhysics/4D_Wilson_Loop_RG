@@ -173,6 +173,27 @@ section FamilyI
 variable {G : GaugeGroup N}
 
 open Classical in
+/-- The junction of the walk of `A_ι` and the walk `(□, r_s)` of an index of the error terms. -/
+lemma errJun {I : Type} (ω : I → RWalk hD RW) (Isq : Cube S hM hR → Set I) (rs : ℕ)
+    (ω₁ : {sq : Cube S hM hR // (toDomainsDirichlet S hM hR hD).InD sq} → RWalk hD RW)
+    (hω₁ : ∀ sq, (ω₁ sq).cubes = [(sq.1, rs)]) (k : ErrIdx ω Isq rs) :
+    (enl (ω k.1.1).last.1 ((ω k.1.1).last.2 + 4) ∩ enl (ω₁ k.1.2.1).first.1 ((ω₁ k.1.2.1).first.2 + 4)).Nonempty := by
+  rw [first_of_single _ (hω₁ k.1.2.1), Set.inter_comm]
+  exact k.2.1
+
+/-- **The walks of the error terms** of `lem:parametrix-walks`(i): the walk of `A_ι` followed by `(□, r_s)`. -/
+def errW {I : Type} (ω : I → RWalk hD RW) (Isq : Cube S hM hR → Set I) (rs : ℕ)
+    (ω₁ : {sq : Cube S hM hR // (toDomainsDirichlet S hM hR hD).InD sq} → RWalk hD RW)
+    (hω₁ : ∀ sq, (ω₁ sq).cubes = [(sq.1, rs)]) (k : ErrIdx ω Isq rs) : RWalk hD RW :=
+  (ω k.1.1).append (ω₁ k.1.2.1) (errJun ω Isq rs ω₁ hω₁ k)
+
+lemma errW_cubes {I : Type} (ω : I → RWalk hD RW) (Isq : Cube S hM hR → Set I) (rs : ℕ)
+    (ω₁ : {sq : Cube S hM hR // (toDomainsDirichlet S hM hR hD).InD sq} → RWalk hD RW)
+    (hω₁ : ∀ sq, (ω₁ sq).cubes = [(sq.1, rs)]) (k : ErrIdx ω Isq rs) :
+    (errW ω Isq rs ω₁ hω₁ k).cubes = (ω k.1.1).cubes ++ [(k.1.2.1.1, rs)] := by
+  show (ω k.1.1).cubes ++ (ω₁ k.1.2.1).cubes = _
+  rw [hω₁]
+
 /-- **`lem:parametrix-walks`(i)**, with the terms written as `X_κ(Γ_□h̄_□)` (`errOp`, `theta_eq`). -/
 theorem parametrix_i_core (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R)
     (𝔔 : DomFamily (S := S) (hM := hM) (hR := hR) (N := N)) (q : ℤ) (δ θ A CΓ τ Ch : ℝ) (rs : ℕ)
@@ -195,13 +216,12 @@ theorem parametrix_i_core (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R)
     (b₂ : {sq : Cube S hM hR // (toDomainsDirichlet S hM hR hD).InD sq} → ℝ)
     (hr1 : (S.toContSeq).r1 (1 / 4) θ ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ))
     (hp : 4 * |(q : ℝ)| * Real.log S.L ≤ θ * ((S.R * S.L ^ S.mM : ℕ) : ℝ)) :
-    ∃ ωΘ : ErrIdx ω Isq rs → RWalk hD RW, (∀ k, (ωΘ k).cubes = (ω k.1.1).cubes ++ [(k.1.2.1.1, rs)]) ∧
-      ∃ bΘ : ErrIdx ω Isq rs → ℝ, ∀ Γ : Cube S hM hR → Quad S N → (LBond S → Mat) →L[ℂ] (LBond S → Mat),
+    ∃ bΘ : ErrIdx ω Isq rs → ℝ, ∀ Γ : Cube S hM hR → Quad S N → (LBond S → Mat) →L[ℂ] (LBond S → Mat),
         IsWalkFamily G (dataKind S) (dataKind S) 𝔔 CΓ (-q) θ ω₁ b₂
           (fun sq Φ => (Γ sq.1 Φ).comp (hMul (hbar sq.1))) →
         IsWalkFamily G (dataKind S) (dataKind S) 𝔔
           (8 * (S.toContSeq).c1 (1 / 4) θ * (S.L : ℝ) ^ q.natAbs * countN2 S.L RW * CΓ * A * Ch * S.L *
-            ((δ * (S.L : ℝ) ^ S.mM)⁻¹ + τ)) 0 (θ / 2) ωΘ bΘ
+            ((δ * (S.L : ℝ) ^ S.mM)⁻¹ + τ)) 0 (θ / 2) (errW ω Isq rs ω₁ hω₁) bΘ
           (fun k Φ => (errOp (Aι k.1.1 Φ) (hbar k.1.2.1.1) (Ssq k.1.2.1.1) k.1.2.2).comp
             ((Γ k.1.2.1.1 Φ).comp (hMul (hbar k.1.2.1.1)))) := by
   have hRM := L_le_RM (S := S) hR
@@ -212,8 +232,8 @@ theorem parametrix_i_core (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R)
       enl (ω₁ k.1.2.1).first.1 ((ω₁ k.1.2.1).first.2 + 4)).Nonempty := fun k => by
     rw [hfirst₁, Set.inter_comm]
     exact k.2.1
-  obtain ⟨ωΘ, hωΘ⟩ : ∃ ωΘ : ErrIdx ω Isq rs → RWalk hD RW,
-      ∀ k, ωΘ k = (ω k.1.1).append (ω₁ k.1.2.1) (hjun k) := ⟨_, fun _ => rfl⟩
+  set ωΘ := errW ω Isq rs ω₁ hω₁ with hωΘdef
+  have hωΘ : ∀ k, ωΘ k = (ω k.1.1).append (ω₁ k.1.2.1) (hjun k) := fun _ => rfl
   -- the numbers
   obtain ⟨β, hβ⟩ : ∃ β : ErrIdx ω Isq rs → ℝ, ∀ k, β k =
       if k.1.2.2 then τ * b k.1.1 else Ch * S.L / (δ * (S.L : ℝ) ^ S.mM) * b k.1.1 := ⟨_, fun _ => rfl⟩
@@ -229,8 +249,7 @@ theorem parametrix_i_core (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R)
   have hadm2 : ∀ k Φ, Admissible hD RW 𝔔 (ωΘ k).X Φ → Admissible hD RW 𝔔 (ω₁ k.1.2.1).X Φ := fun k Φ h =>
     h.mono (by rw [hωΘ, RWalk.append_X]; exact Set.subset_union_right)
   -- the walks and the numbers do not depend on `Γ`
-  refine ⟨ωΘ, fun k => by rw [hωΘ]; show (ω k.1.1).cubes ++ (ω₁ k.1.2.1).cubes = _; rw [hω₁],
-    fun k => (S.toContSeq).c1 (1 / 4) θ * (S.L : ℝ) ^ q.natAbs * (8 * β k) * b₂ k.1.2.1, fun Γ hF2 => ?_⟩
+  refine ⟨fun k => (S.toContSeq).c1 (1 / 4) θ * (S.L : ℝ) ^ q.natAbs * (8 * β k) * b₂ k.1.2.1, fun Γ hF2 => ?_⟩
   -- (W1): the bound of the products
   have hprod : ∀ k Φ, Admissible hD RW 𝔔 (ωΘ k).X Φ →
       WalkProduct.Bound (retainedCompositionSetting S) (walksB hD) ((dataKind (N := N) S).blk Φ.U)

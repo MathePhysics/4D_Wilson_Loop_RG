@@ -47,11 +47,14 @@ theorem pcal_perS {G : GaugeGroup N} (hG : G.LieInput) {hD : GridDirichlet S hM 
     (eD : ∀ Φ, P Φ → IsWalkExpansion KD Φ (LinearMap.toContinuousLinearMap (D0L (PairConcrete.aC S) Φ.U)))
     (hLf : IsWalkFamily G (fieldKind1 β) (fieldLapKind β) 𝔔 BL 1 δ ωL bL KL)
     (eL : ∀ Φ, P Φ → IsWalkExpansion KL Φ (LinearMap.toContinuousLinearMap (lamD hG DD Φ))) :
-    FamX hD RW G 𝔔 (fieldKind1 β) sourceKind1 (1 + (S.toContSeq).c1 (1 / 4) δ * (S.L : ℝ) * countN2 S.L RW * BD * BL)
-      1 (δ / 2) P (fun Φ => LinearMap.toContinuousLinearMap (pcalD hG DD Φ)) := by
+    FamE hD RW G 𝔔 (fieldKind1 β) sourceKind1 (1 + (S.toContSeq).c1 (1 / 4) δ * (S.L : ℝ) * countN2 S.L RW * BD * BL)
+      1 (δ / 2) P (Sum.elim (walkZ hD RW) (prodW ωD ωL))
+      (Sum.elim (fun (q : DCube hD) (_ : Quad S N) => hmul1L (h2D hD q.1))
+        (fun (x : ProdIdx ωD ωL) (Φ : Quad S N) => -((KD x.1.1 Φ).comp (KL x.1.2 Φ))))
+      (fun Φ => LinearMap.toContinuousLinearMap (pcalD hG DD Φ)) := by
   have hSf := Sfac1_family hD RW (G := G) 𝔔 β (by positivity : (0 : ℝ) ≤ δ / 2) (walkZ hD RW) (fun _ => rfl)
-  obtain ⟨I, ω, b, K, hK, hx⟩ := pcal_family β hsep hδ hr1 hlog hDf hLf hSf
-  refine ⟨I, ω, b, K, hK, fun Φ hΦ => ?_⟩
+  obtain ⟨b, hK, hx⟩ := pcal_family β hsep hδ hr1 hlog hDf hLf hSf
+  refine ⟨b, hK, fun Φ hΦ => ?_⟩
   have hS : IsWalkExpansion (fun (q : {q : Cube S hM hR // (toDomainsDirichlet S hM hR hD).InD q}) (_ : Quad S N) =>
       hmul1L (h2D hD q.1)) Φ (ContinuousLinearMap.id ℂ F1) := fun A => by
     have h := hasSum_fintype (fun q : {q : Cube S hM hR // (toDomainsDirichlet S hM hR hD).InD q} =>

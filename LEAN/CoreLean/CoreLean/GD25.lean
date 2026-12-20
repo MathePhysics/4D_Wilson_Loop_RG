@@ -6,7 +6,7 @@ import CoreLean.SBU2
 BALABAN_CORE.tex, proof of `lem:g-walks` (l. 9958–9988), for one sequence: the families of the products (G4)–(G12) for
 each direction `κ` (`gw_dir_family`), with constants which do not depend on `κ`, give the family of `G` through
 `gw_G_of_dir`. The constant of one direction is `gwDirConst`, the remainder constant is `gwTheta`.
-* `gwDirConst`, `gwTheta`, `gw_per_seq`. -/
+* `gwDirConst`, `gwTheta`, `psWd`, `psKd`, `gw_per_seq`. -/
 
 open scoped Matrix.Norms.L2Operator
 
@@ -55,6 +55,27 @@ set_option quotPrecheck false in
 local notation "QD" => {q : Cube S hM hR // (toDomainsDirichlet S hM hR hD).InD q}
 local notation "QW" => Qw (hM := hM) (hR := hR) (N := N) G cw
 
+/-- The walks of the families of the four directions (`gw_per_seq`). -/
+abbrev psWd {IDk IE : Fin 4 → Type} {IC IW IGa IPG : Type} (ωDk : ∀ κ, IDk κ → RWalk hD RW) (ωZP : QD → RWalk hD RW)
+    (ωC : IC → RWalk hD RW) (ωW : IW → RWalk hD RW) (ωGG : QD → RWalk hD RW) (ωA : Fin 4 → QD → RWalk hD RW)
+    (ωRho : QD → RWalk hD RW) (ωGa : IGa → RWalk hD RW) (ωZR ωZR2 : QD → RWalk hD RW) (ωPG : IPG → RWalk hD RW)
+    (ωQ1 : QD → RWalk hD RW) (ωB : Fin 4 → QD → RWalk hD RW) (ωZU : QD → RWalk hD RW)
+    (ωE : ∀ κ, IE κ → RWalk hD RW) (ωI : QD → RWalk hD RW) (ωT : Fin 4 → QD → RWalk hD RW) (κ : Fin 4) :=
+  dirW hD RW (ωDk κ) ωZP ωC ωW ωGG (ωA κ) ωRho ωGa ωZR ωZR2 ωPG ωQ1 (ωB κ) ωZU (ωE κ) ωI (ωT κ)
+
+/-- The terms of the families of the four directions (`gw_per_seq`). -/
+abbrev psKd {IDk IE : Fin 4 → Type} {IC IW IGa IPG : Type} {ωDk : ∀ κ, IDk κ → RWalk hD RW} {ωZP : QD → RWalk hD RW}
+    {ωC : IC → RWalk hD RW} {ωW : IW → RWalk hD RW} {ωGG : QD → RWalk hD RW} {ωA : Fin 4 → QD → RWalk hD RW}
+    {ωRho : QD → RWalk hD RW} {ωGa : IGa → RWalk hD RW} {ωZR ωZR2 : QD → RWalk hD RW} {ωPG : IPG → RWalk hD RW}
+    {ωQ1 : QD → RWalk hD RW} {ωB : Fin 4 → QD → RWalk hD RW} {ωZU : QD → RWalk hD RW}
+    {ωE : ∀ κ, IE κ → RWalk hD RW} {ωI : QD → RWalk hD RW} {ωT : Fin 4 → QD → RWalk hD RW}
+    (Yh : Cube S hM hR → Set (Bp S)) (KDk : ∀ κ, IDk κ → Quad S N → CL) (KC : IC → Quad S N → CL)
+    (KW : IW → Quad S N → CL) (KGa : IGa → Quad S N → CL) (KPG : IPG → Quad S N → CL)
+    (KE : ∀ κ, IE κ → Quad S N → CL) (κ : Fin 4) :=
+  dirK hme heM hD G hG RW κ (ωDk := ωDk κ) (ωZP := ωZP) (ωC := ωC) (ωW := ωW) (ωGG := ωGG) (ωA := ωA κ)
+    (ωRho := ωRho) (ωGa := ωGa) (ωZR := ωZR) (ωZR2 := ωZR2) (ωPG := ωPG) (ωQ1 := ωQ1) (ωB := ωB κ) (ωZU := ωZU)
+    (ωE := ωE κ) (ωI := ωI) (ωT := ωT κ) Yh (KDk κ) KC KW KGa KPG (KE κ)
+
 /-- **`lem:g-walks` for one sequence**, from the families of the factors at a common rate `δ`. -/
 theorem gw_per_seq (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R) {δ : ℝ} (hδ : 0 < δ)
     (hr1 : (S.toContSeq).r1 (1 / 4) δ ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ))
@@ -74,20 +95,25 @@ theorem gw_per_seq (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R
     (hK : ∀ Φ, P Φ → ∀ q, (toDomainsDirichlet S hM hR hD).InD q →
       IsUnit (ckern (piF1 hG (scalarCubeDir hM hR hme heM hD q)) (vectorCubeOp hM hR hme heM hD hG Φ.U q)))
     {BDk BA BB BE BT : Fin 4 → ℝ}
-    (hDkF : ∀ κ : Fin 4, ∃ (I : Type) (ω : I → RWalk hD RW) (b : I → ℝ) (K : I → Quad S N → CL),
-      IsWalkFamily G (sourceKind (N := N) (S := S)) sourceKind (QW) (BDk κ) 1 δ ω b K ∧
-      ∀ Φ, P Φ → IsWalkExpansion K Φ (cl (DdL true Φ.U κ * (piF0 hG Set.univ * Gaop Φ.U))))
-    (hAF : ∀ κ : Fin 4, ∃ (ω : QD → RWalk hD RW) (b : QD → ℝ),
-      IsWalkFamily G (sourceKind (N := N) (S := S)) sourceKind (QW) (BA κ) (1) δ ω b
+    {IDk : Fin 4 → Type} {ωDk : ∀ κ, IDk κ → RWalk hD RW} {KDk : ∀ κ, IDk κ → Quad S N → CL}
+    (hDkF : ∀ κ : Fin 4, ∃ b : IDk κ → ℝ,
+      IsWalkFamily G (sourceKind (N := N) (S := S)) sourceKind (QW) (BDk κ) 1 δ (ωDk κ) b (KDk κ) ∧
+      ∀ Φ, P Φ → IsWalkExpansion (KDk κ) Φ (cl (DdL true Φ.U κ * (piF0 hG Set.univ * Gaop Φ.U))))
+    {ωA : Fin 4 → QD → RWalk hD RW}
+    (hAF : ∀ κ : Fin 4, ∃ b : QD → ℝ,
+      IsWalkFamily G (sourceKind (N := N) (S := S)) sourceKind (QW) (BA κ) (1) δ (ωA κ) b
         (fun q Φ => oneCubeT (hD := hD) (fun q hq U => gwA hme heM hD hG κ U hq) q.1 Φ))
-    (hBF : ∀ κ : Fin 4, ∃ (ω : QD → RWalk hD RW) (b : QD → ℝ),
-      IsWalkFamily G (sourceKind (N := N) (S := S)) sourceKind (QW) (BB κ) (-3) δ ω b
+    {ωB : Fin 4 → QD → RWalk hD RW}
+    (hBF : ∀ κ : Fin 4, ∃ b : QD → ℝ,
+      IsWalkFamily G (sourceKind (N := N) (S := S)) sourceKind (QW) (BB κ) (-3) δ (ωB κ) b
         (fun q Φ => oneCubeT (hD := hD) (fun q hq U => gwB hme heM hD hG κ U hq) q.1 Φ))
-    (hEF : ∀ κ : Fin 4, ∃ (I : Type) (ω : I → RWalk hD RW) (b : I → ℝ) (K : I → Quad S N → CL),
-      IsWalkFamily G (sourceKind (N := N) (S := S)) sourceKind (QW) (BE κ) 1 δ ω b K ∧
-      ∀ Φ, P Φ → IsWalkExpansion K Φ (cl (DdL true Φ.U κ * (piF0 hG Set.univ * Gaop Φ.U) * Qsd S Φ.U)))
-    (hTF : ∀ κ : Fin 4, ∃ (ω : QD → RWalk hD RW) (b : QD → ℝ),
-      IsWalkFamily G (sourceKind1 (N := N) (S := S)) sourceKind (QW) (BT κ) 0 δ ω b
+    {IE : Fin 4 → Type} {ωE : ∀ κ, IE κ → RWalk hD RW} {KE : ∀ κ, IE κ → Quad S N → CL}
+    (hEF : ∀ κ : Fin 4, ∃ b : IE κ → ℝ,
+      IsWalkFamily G (sourceKind (N := N) (S := S)) sourceKind (QW) (BE κ) 1 δ (ωE κ) b (KE κ) ∧
+      ∀ Φ, P Φ → IsWalkExpansion (KE κ) Φ (cl (DdL true Φ.U κ * (piF0 hG Set.univ * Gaop Φ.U) * Qsd S Φ.U)))
+    {ωT : Fin 4 → QD → RWalk hD RW}
+    (hTF : ∀ κ : Fin 4, ∃ b : QD → ℝ,
+      IsWalkFamily G (sourceKind1 (N := N) (S := S)) sourceKind (QW) (BT κ) 0 δ (ωT κ) b
         (fun q Φ => oneCubeG hD (fun q hq U => gwT5 hme heM hD hG κ U hq) q.1 Φ))
     {ωZP : QD → RWalk hD RW} {bZP : QD → ℝ} {BZP : ℝ}
     (hZP : IsWalkFamily G (sourceKind (N := N) (S := S)) sourceKind (QW) BZP (0) δ ωZP bZP
@@ -142,27 +168,29 @@ theorem gw_per_seq (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R
         1 / 2)
     (h0r : ∀ ι, (ω0 ι).first.2 = 0) (h0L : LieValued G K0)
     (h0V : ∀ ι Φ f μ x, x ∉ enl (ω0 ι).first.1 0 → K0 ι Φ f μ x = 0) :
-    ∃ (I : Type) (ω : I → RWalk hD RW) (b : I → ℝ) (K : I → Quad S N → Forms →L[ℂ] Forms),
-      (∀ ι, (ω ι).first.2 = 0) ∧ LieValued G K ∧
-      (∀ i Φ f μ x, x ∉ enl (ω i).first.1 0 → K i Φ f μ x = 0) ∧
+    ∃ b : I0 ⊕ ProdIdx ω0 (gwChainW (rgW (hD' := hD) (RW := RW) (psWd hD RW ωDk ωZP ωC ωW ωGG ωA ωRho ωGa ωZR ωZR2 ωPG ωQ1 ωB ωZU ωE ωI ωT) ωK ωCf)) → ℝ,
+      (∀ ι, (godW hD ω0 (psWd hD RW ωDk ωZP ωC ωW ωGG ωA ωRho ωGa ωZR ωZR2 ωPG ωQ1 ωB ωZU ωE ωI ωT) ωK ωCf ι).first.2 = 0) ∧
+      LieValued G (godK hme heM hD hG (ω0 := ω0) (ωd := (psWd hD RW ωDk ωZP ωC ωW ωGG ωA ωRho ωGa ωZR ωZR2 ωPG ωQ1 ωB ωZU ωE ωI ωT)) (ωK := ωK) (ωC := ωCf) K0 (psKd hme heM hD G hG RW (ωDk := ωDk) (ωZP := ωZP) (ωC := ωC) (ωW := ωW) (ωGG := ωGG) (ωA := ωA) (ωRho := ωRho) (ωGa := ωGa) (ωZR := ωZR) (ωZR2 := ωZR2) (ωPG := ωPG) (ωQ1 := ωQ1) (ωB := ωB) (ωZU := ωZU) (ωE := ωE) (ωI := ωI) (ωT := ωT) Yh KDk KC KW KGa KPG KE)) ∧
+      (∀ i Φ f μ x, x ∉ enl (godW hD ω0 (psWd hD RW ωDk ωZP ωC ωW ωGG ωA ωRho ωGa ωZR ωZR2 ωPG ωQ1 ωB ωZU ωE ωI ωT) ωK ωCf i).first.1 0 →
+        (godK hme heM hD hG (ω0 := ω0) (ωd := (psWd hD RW ωDk ωZP ωC ωW ωGG ωA ωRho ωGa ωZR ωZR2 ωPG ωQ1 ωB ωZU ωE ωI ωT)) (ωK := ωK) (ωC := ωCf) K0 (psKd hme heM hD G hG RW (ωDk := ωDk) (ωZP := ωZP) (ωC := ωC) (ωW := ωW) (ωGG := ωGG) (ωA := ωA) (ωRho := ωRho) (ωGa := ωGa) (ωZR := ωZR) (ωZR2 := ωZR2) (ωPG := ωPG) (ωQ1 := ωQ1) (ωB := ωB) (ωZU := ωZU) (ωE := ωE) (ωI := ωI) (ωT := ωT) Yh KDk KC KW KGa KPG KE)) i Φ f μ x = 0) ∧
       IsWalkFamily G (sourceKind1 (N := N) (S := S)) (fieldKind1 β) (QW)
         (B0 + (S.toContSeq).c1 (1 / 4) (δ / 4 / 2 / 2) * (S.L : ℝ) ^ (0 : ℤ).natAbs * countN2 S.L RW * B0 *
           (2 * gwTheta S N BK BCf
             (fun κ => gwDirConst S RW δ (BDk κ) BZP BC BW BGG (BA κ) BRho BGa BZR BZR2 BPG BQ1 (BB κ) BZU (BE κ) BI (BT κ))))
-        1 (δ / 4 / 2 / 2 / 2) ω b K ∧
-      ∀ Φ, P Φ → IsWalkExpansion K Φ (cl (GsD S hG (fun _ => True) (fun W => LogM (W : Mat)) Φ.U 1 DD
+        1 (δ / 4 / 2 / 2 / 2) (godW hD ω0 (psWd hD RW ωDk ωZP ωC ωW ωGG ωA ωRho ωGa ωZR ωZR2 ωPG ωQ1 ωB ωZU ωE ωI ωT) ωK ωCf) b (godK hme heM hD hG (ω0 := ω0) (ωd := (psWd hD RW ωDk ωZP ωC ωW ωGG ωA ωRho ωGa ωZR ωZR2 ωPG ωQ1 ωB ωZU ωE ωI ωT)) (ωK := ωK) (ωC := ωCf) K0 (psKd hme heM hD G hG RW (ωDk := ωDk) (ωZP := ωZP) (ωC := ωC) (ωW := ωW) (ωGG := ωGG) (ωA := ωA) (ωRho := ωRho) (ωGa := ωGa) (ωZR := ωZR) (ωZR2 := ωZR2) (ωPG := ωPG) (ωQ1 := ωQ1) (ωB := ωB) (ωZU := ωZU) (ωE := ωE) (ωI := ωI) (ωT := ωT) Yh KDk KC KW KGa KPG KE)) ∧
+      ∀ Φ, P Φ → IsWalkExpansion (godK hme heM hD hG (ω0 := ω0) (ωd := (psWd hD RW ωDk ωZP ωC ωW ωGG ωA ωRho ωGa ωZR ωZR2 ωPG ωQ1 ωB ωZU ωE ωI ωT)) (ωK := ωK) (ωC := ωCf) K0 (psKd hme heM hD G hG RW (ωDk := ωDk) (ωZP := ωZP) (ωC := ωC) (ωW := ωW) (ωGG := ωGG) (ωA := ωA) (ωRho := ωRho) (ωGa := ωGa) (ωZR := ωZR) (ωZR2 := ωZR2) (ωPG := ωPG) (ωQ1 := ωQ1) (ωB := ωB) (ωZU := ωZU) (ωE := ωE) (ωI := ωI) (ωT := ωT) Yh KDk KC KW KGa KPG KE)) Φ (cl (GsD S hG (fun _ => True) (fun W => LogM (W : Mat)) Φ.U 1 DD
         (Complex.ofReal_ne_zero.2 (SequenceAverages.a0_pos S).ne'))) := by
   have hδ8 : 0 < δ / 4 / 2 := by positivity
-  have hdir : ∀ κ : Fin 4, HasFam1 hD RW G (QW)
+  have hdir : ∀ κ : Fin 4, HasFamE G sourceKind1 sourceKind (QW)
       ((fun κ : Fin 4 => gwDirConst S RW δ (BDk κ) BZP BC BW BGG (BA κ) BRho BGa BZR BZR2 BPG BQ1 (BB κ) BZU (BE κ) BI (BT κ)) κ) 0
-      (δ / 4 / 2) P (fun Φ => ∑ q : QD,
+      (δ / 4 / 2) P ((psWd hD RW ωDk ωZP ωC ωW ωGG ωA ωRho ωGa ωZR ωZR2 ωPG ωQ1 ωB ωZU ωE ωI ωT) κ) ((psKd hme heM hD G hG RW (ωDk := ωDk) (ωZP := ωZP) (ωC := ωC) (ωW := ωW) (ωGG := ωGG) (ωA := ωA) (ωRho := ωRho) (ωGa := ωGa) (ωZR := ωZR) (ωZR2 := ωZR2) (ωPG := ωPG) (ωQ1 := ωQ1) (ωB := ωB) (ωZU := ωZU) (ωE := ωE) (ωI := ωI) (ωT := ωT) Yh KDk KC KW KGa KPG KE) κ) (fun Φ => ∑ q : QD,
         (cl (DdL true Φ.U κ * gwTerms hG hM hR hme heM hD Φ.U q.2)).comp (cl (gwG hG hM hR hme heM hD Φ.U q.1))) := by
     intro κ
-    obtain ⟨IDk, ωDk, bDk, KDk, hDk, hxDk⟩ := hDkF κ
-    obtain ⟨ωA, bA, hA⟩ := hAF κ
-    obtain ⟨ωB, bB, hB⟩ := hBF κ
-    obtain ⟨IE, ωE, bE, KE, hE, hxE⟩ := hEF κ
-    obtain ⟨ωT, bT, hT⟩ := hTF κ
+    obtain ⟨bDk, hDk, hxDk⟩ := hDkF κ
+    obtain ⟨bA, hA⟩ := hAF κ
+    obtain ⟨bB, hB⟩ := hBF κ
+    obtain ⟨bE, hE, hxE⟩ := hEF κ
+    obtain ⟨bT, hT⟩ := hTF κ
     have hPg' : ∀ Φ, P Φ → (∀ μ x, Φ.U μ x ∈ G.complexified) ∧
         (∀ y ∈ detB S.toDomSeq, ∀ x ∈ Blk S.toDomSeq ((S.toDomSeq).sc y) y, Wf S Φ.U y x ∈ G.complexified) ∧
         IsUnit (DeltaC S Φ.U) := fun Φ hΦ => by

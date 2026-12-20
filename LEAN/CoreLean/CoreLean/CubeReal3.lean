@@ -56,7 +56,8 @@ theorem cube_box_real (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mat
     ∃ a Cct rB c' : ℝ, 0 < a ∧ 0 < Cct ∧ 0 < rB ∧ 0 < c' ∧
     ∀ (S : SeqDom) (Q : PairSetting hG S), S.L = R₀.L → Q.P.SameNumbers P₀ → Q.P.ϱ ≤ Q.layer.ϱb →
       2 * (27 + S.L) * S.L ^ Q.mc ≤ S.L ^ S.mM → Q.βd ≤ Q.P.βb → 6 ≤ S.L ^ S.mM →
-    ∀ {n : ℕ} (hn : n + 1 ≤ S.k) (k : Fin 4 → Fin (stepQ S n)) {j : ℕ} (_ : 1 ≤ j) (hjn : j ≤ n) {m : ℕ}
+    ∀ {n : ℕ} (hn : n + 1 ≤ S.k) (k : Fin 4 → Fin (stepQ S n)) {cζ : ℝ}
+      (ζ : Site (SequenceAverages.N0 S) → ℝ), CubeZetaHyp S n k cζ ζ → ∀ {j : ℕ} (_ : 1 ≤ j) (hjn : j ≤ n) {m : ℕ}
       (hjm : j ≤ m) (hmn : m ≤ n) {Z : Set (Tor (ellT S.L S.mT))},
       IsCubeUnion S (gridSide S (S.L ^ S.mM) m) Z → Z ⊆ cube4 S n k →
     ∀ (c : ZoneChart S Q Z j (hjn.trans (Nat.le_of_succ_le hn))) {X : Set (Tor (ellT S.L S.mT))}, IsLocDomain S j X →
@@ -74,16 +75,16 @@ theorem cube_box_real (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mat
       Cct * (η + γ₀) ≤ 1 → Cct * (sp S.L S.k j / sp S.L S.k n) * (η + γ₀) ≤ min α₀ α₁ →
     ∀ rZ : ℝ, Cct * (sp S.L S.k j / sp S.L S.k n) * (η + γ₀) < rZ → rZ ≤ rB → rZ ≤ c' * min α₀ α₁ →
       boxInt Q Z (hjn.trans (Nat.le_of_succ_le hn)) (nearTerm c T.E X z) h (cubeAp S n k Θ H)
-          (cubeFieldA S Θ (stepZeta S n k) H) =
+          (cubeFieldA S Θ ζ H) =
         ∫ t in (0 : ℝ)..1, deriv (fun r : ℝ => boxF Q Z j (hjn.trans (Nat.le_of_succ_le hn)) rZ (nearTerm c T.E X z)
-          (expMul (aC S) (fun ν y => ((t + r * stepZeta S n k y : ℝ) : ℂ) • H ν y) U)) 0 := by
+          (expMul (aC S) (fun ν y => ((t + r * ζ y : ℝ) : ℂ) • H ν y) U)) 0 := by
   classical
   obtain ⟨aF, c₂₀F, C₂₀F, cF, rF, haF, hc₂₀F, -, hcF, hrF, hBF⟩ := box_function_term G hG hGc hconn R₀ P₀ hP₀
   obtain ⟨c₀, K₀, hc₀, hK₀, hBS⟩ := boxB_sizes G hG hGc R₀ P₀ hP₀
   obtain ⟨c₁, hc₁, hJA⟩ := boxB_joint_analytic G hG hGc R₀ P₀ hP₀
   obtain ⟨Cr, hCr, hRS⟩ := cube_real_small G hG hGc R₀ P₀ hP₀
   refine ⟨aF, max (max (3 / c₁) (3 / c₀)) (max (3 * K₀ / c₂₀F) Cr) + 1, rF, cF, haF, by positivity, hrF, hcF, ?_⟩
-  intro S Q hSL hSame hϱ hM hβd hM6 n hn k j hj1 hjn m hjm hmn Z hZm hZ4 c X hXl hfarX α₀ α₁ E₀ κ hα₀ hα₁ hα₀a hα₁a
+  intro S Q hSL hSame hϱ hM hβd hM6 n hn k cζ ζ hζ j hj1 hjn m hjm hmn Z hZm hZ4 c X hXl hfarX α₀ α₁ E₀ κ hα₀ hα₁ hα₀a hα₁a
     T z hz Θ hΘG hΘC hΘK h H hhl hHl U hU η γ₀ hη hγ₀ hhs hHs hC1 hC2 rZ hrZ hrB hrc
   set Cct := max (max (3 / c₁) (3 / c₀)) (max (3 * K₀ / c₂₀F) Cr) + 1 with hCctdef
   have hnk : n ≤ S.k := Nat.le_of_succ_le hn
@@ -98,7 +99,7 @@ theorem cube_box_real (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mat
   have hηγ : 0 < η + γ₀ := by positivity
   have hHlC : ∀ μ x, H μ x ∈ G.lieC := fun μ x => G.lie_subset_lieC (hHl μ x)
   have hhlC : ∀ μ x, h μ x ∈ G.lieC := fun μ x => G.lie_subset_lieC (hhl μ x)
-  obtain ⟨hAl, -, -, hAb, -, -⟩ := cube_fields hG hnk k hΘC hΘK hHlC hHs hM6 hjn
+  obtain ⟨hAl, -, -, hAb, -, -⟩ := cube_fields hG hnk k hζ hΘC hΘK hHlC hHs hM6 hjn
   have hZj : IsCubeUnion S (gridSide S (S.L ^ S.mM) (j - 1)) Z := isCubeUnion_lower S hmk (by omega) hZm
   have hm1 := le_max_left (max (3 / c₁) (3 / c₀)) (max (3 * K₀ / c₂₀F) Cr)
   have hm2 := le_max_right (max (3 / c₁) (3 / c₀)) (max (3 * K₀ / c₂₀F) Cr)
@@ -172,10 +173,10 @@ theorem cube_box_real (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mat
     linarith only [this, h2]
   symm
   refine deriv_boxF_eq (boxB Q Z j hj h) (projL hG) (nearTerm c T.E X z) ((t : ℂ) • cubeAp S n k Θ H)
-    (cubeFieldA S Θ (stepZeta S n k) H) hBd hFa _ ?_
+    (cubeFieldA S Θ ζ H) hBd hFa _ ?_
   -- near `r = 0` the function is `𝖥(B^Z(t𝐀' + rδ𝐀))`
   filter_upwards [Ioo_mem_nhds (show (-1 : ℝ) < 0 by norm_num) one_pos] with r hr'
-  have hs := hRS S Q hSL hSame hϱ hM hM6 hn k hj1 hjn hjm hmn hZm hZ4 Θ hΘG hΘC hΘK h H hhl hHl U hU hη hγ₀ hhs hHs
+  have hs := hRS S Q hSL hSame hϱ hM hM6 hn k ζ hζ hj1 hjn hjm hmn hZm hZ4 Θ hΘG hΘC hΘK h H hhl hHl U hU hη hγ₀ hhs hHs
     hCr1 rZ hCrr t ht r (abs_le.2 ⟨hr'.1.le, hr'.2.le⟩)
   rw [(hgauge rZ hrB hrc _ _ _ hs).1, liftLie_eq_projL]
 
@@ -185,7 +186,8 @@ theorem cube_box_real_action (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClose
     ∃ a Cct rB : ℝ, 0 < a ∧ 0 < Cct ∧ 0 < rB ∧
     ∀ (S : SeqDom) (Q : PairSetting hG S), S.L = R₀.L → Q.P.SameNumbers P₀ → Q.P.ϱ ≤ Q.layer.ϱb →
       2 * (27 + S.L) * S.L ^ Q.mc ≤ S.L ^ S.mM → Q.βd ≤ Q.P.βb → 6 ≤ S.L ^ S.mM →
-    ∀ {n : ℕ} (hn : n + 1 ≤ S.k) (k : Fin 4 → Fin (stepQ S n)) {j : ℕ} (_ : 1 ≤ j) (hjn : j ≤ n) {m : ℕ}
+    ∀ {n : ℕ} (hn : n + 1 ≤ S.k) (k : Fin 4 → Fin (stepQ S n)) {cζ : ℝ}
+      (ζ : Site (SequenceAverages.N0 S) → ℝ), CubeZetaHyp S n k cζ ζ → ∀ {j : ℕ} (_ : 1 ≤ j) (hjn : j ≤ n) {m : ℕ}
       (hjm : j ≤ m) (hmn : m ≤ n) {Z : Set (Tor (ellT S.L S.mT))},
       IsCubeUnion S (gridSide S (S.L ^ S.mM) m) Z → Z ⊆ cube4 S n k →
     ∀ (c : ZoneChart S Q Z j (hjn.trans (Nat.le_of_succ_le hn))) (z : Site (SequenceAverages.N0 S)),
@@ -202,17 +204,17 @@ theorem cube_box_real_action (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClose
       Cct * (η + γ₀) ≤ 1 → Cct * (sp S.L S.k j / sp S.L S.k n) * (η + γ₀) ≤ min α₀ α₁ →
     ∀ rZ : ℝ, Cct * (sp S.L S.k j / sp S.L S.k n) * (η + γ₀) < rZ → rZ ≤ rB →
       boxInt Q Z (hjn.trans (Nat.le_of_succ_le hn)) (fun B => actionW (hBase S.L j z) (zoneE c (dataL hG _ B))) h (cubeAp S n k Θ H)
-          (cubeFieldA S Θ (stepZeta S n k) H) =
+          (cubeFieldA S Θ ζ H) =
         ∫ t in (0 : ℝ)..1, deriv (fun r : ℝ => boxF Q Z j (hjn.trans (Nat.le_of_succ_le hn)) rZ
           (fun B => actionW (hBase S.L j z) (zoneE c (dataL hG _ B)))
-          (expMul (aC S) (fun ν y => ((t + r * stepZeta S n k y : ℝ) : ℂ) • H ν y) U)) 0 := by
+          (expMul (aC S) (fun ν y => ((t + r * ζ y : ℝ) : ℂ) • H ν y) U)) 0 := by
   classical
   obtain ⟨aF, c₁₅F, c₂₀F, C₂₀F, rF, haF, -, hc₂₀F, -, hrF, hBF⟩ := box_function_action G hG hGc hconn R₀ P₀ hP₀
   obtain ⟨c₀, K₀, hc₀, hK₀, hBS⟩ := boxB_sizes G hG hGc R₀ P₀ hP₀
   obtain ⟨c₁, hc₁, hJA⟩ := boxB_joint_analytic G hG hGc R₀ P₀ hP₀
   obtain ⟨Cr, hCr, hRS⟩ := cube_real_small G hG hGc R₀ P₀ hP₀
   refine ⟨aF, max (max (3 / c₁) (3 / c₀)) (max (3 * K₀ / c₂₀F) Cr) + 1, rF, haF, by positivity, hrF, ?_⟩
-  intro S Q hSL hSame hϱ hM hβd hM6 n hn k j hj1 hjn m hjm hmn Z hZm hZ4 c z hfarX α₀ α₁ hα₀ hα₁ hα₀a hα₁a
+  intro S Q hSL hSame hϱ hM hβd hM6 n hn k cζ ζ hζ j hj1 hjn m hjm hmn Z hZm hZ4 c z hfarX α₀ α₁ hα₀ hα₁ hα₀a hα₁a
     Θ hΘG hΘC hΘK h H hhl hHl U hU η γ₀ hη hγ₀ hhs hHs hC1 hC2 rZ hrZ hrB
   set Cct := max (max (3 / c₁) (3 / c₀)) (max (3 * K₀ / c₂₀F) Cr) + 1 with hCctdef
   have hnk : n ≤ S.k := Nat.le_of_succ_le hn
@@ -227,7 +229,7 @@ theorem cube_box_real_action (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClose
   have hηγ : 0 < η + γ₀ := by positivity
   have hHlC : ∀ μ x, H μ x ∈ G.lieC := fun μ x => G.lie_subset_lieC (hHl μ x)
   have hhlC : ∀ μ x, h μ x ∈ G.lieC := fun μ x => G.lie_subset_lieC (hhl μ x)
-  obtain ⟨hAl, -, -, hAb, -, -⟩ := cube_fields hG hnk k hΘC hΘK hHlC hHs hM6 hjn
+  obtain ⟨hAl, -, -, hAb, -, -⟩ := cube_fields hG hnk k hζ hΘC hΘK hHlC hHs hM6 hjn
   have hZj : IsCubeUnion S (gridSide S (S.L ^ S.mM) (j - 1)) Z := isCubeUnion_lower S hmk (by omega) hZm
   have hm1 := le_max_left (max (3 / c₁) (3 / c₀)) (max (3 * K₀ / c₂₀F) Cr)
   have hm2 := le_max_right (max (3 / c₁) (3 / c₀)) (max (3 * K₀ / c₂₀F) Cr)
@@ -301,10 +303,10 @@ theorem cube_box_real_action (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClose
     linarith only [this, h2]
   symm
   refine deriv_boxF_eq (boxB Q Z j hj h) (projL hG) (fun B => actionW (hBase S.L j z) (zoneE c (dataL hG _ B))) ((t : ℂ) • cubeAp S n k Θ H)
-    (cubeFieldA S Θ (stepZeta S n k) H) hBd hFa _ ?_
+    (cubeFieldA S Θ ζ H) hBd hFa _ ?_
   -- near `r = 0` the function is `𝖥(B^Z(t𝐀' + rδ𝐀))`
   filter_upwards [Ioo_mem_nhds (show (-1 : ℝ) < 0 by norm_num) one_pos] with r hr'
-  have hs := hRS S Q hSL hSame hϱ hM hM6 hn k hj1 hjn hjm hmn hZm hZ4 Θ hΘG hΘC hΘK h H hhl hHl U hU hη hγ₀ hhs hHs
+  have hs := hRS S Q hSL hSame hϱ hM hM6 hn k ζ hζ hj1 hjn hjm hmn hZm hZ4 Θ hΘG hΘC hΘK h H hhl hHl U hU hη hγ₀ hhs hHs
     hCr1 rZ hCrr t ht r (abs_le.2 ⟨hr'.1.le, hr'.2.le⟩)
   rw [(hgauge rZ hrB _ _ _ hs).1, liftLie_eq_projL]
 

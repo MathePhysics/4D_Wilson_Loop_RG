@@ -62,6 +62,44 @@ theorem gwTerms_DG_sum (hM3 : 3 ≤ S.mM) (hL4 : 4 ≤ S.L) (Φ : Quad S N) (hUc
   rw [Finset.sum_congr rfl fun q _ => gwTerms_DG hme heM hD hM3 hL4 hG Φ.U hUc hWS hΔ q.2 κ]
   simp only [Finset.sum_add_distrib, Finset.sum_sub_distrib, Finset.sum_neg_distrib, hCPB]
 
+/-- The indices of the family of the `κ`-th difference (`gw_dir_family`): those of the nine products and the cubes. -/
+abbrev DirIdx {IDk IC IW IGa IPG IE : Type} (ωDk : IDk → RWalk hD RW) (ωZP : QD → RWalk hD RW) (ωC : IC → RWalk hD RW)
+    (ωW : IW → RWalk hD RW) (ωGG ωA ωRho : QD → RWalk hD RW) (ωGa : IGa → RWalk hD RW) (ωZR ωZR2 : QD → RWalk hD RW)
+    (ωPG : IPG → RWalk hD RW) (ωQ1 ωB ωZU : QD → RWalk hD RW) (ωE : IE → RWalk hD RW) (ωI ωT : QD → RWalk hD RW) : Type :=
+  ((((((((s1Idx ωDk ωZP ωC ωW ωGG ⊕ s2Idx ωA ωC ωRho ωW ωGG) ⊕ s3aIdx ωA ωC ωW ωGa ωZR ωW ωGG) ⊕
+    s3bIdx ωA ωC ωW ωZR2 ωW ωGG) ⊕ s4Idx ωA ωC ωW ωPG ωQ1 ωW ωGG) ⊕ s5Idx ωB ωPG ωZU) ⊕ s6Idx ωE ωC ωW ωI ωGG) ⊕
+    s6Idx ωE ωC ωW ωI ωGG) ⊕ QD)
+
+/-- **The walks of the family of the `κ`-th difference.** -/
+abbrev dirW {IDk IC IW IGa IPG IE : Type} (ωDk : IDk → RWalk hD RW) (ωZP : QD → RWalk hD RW) (ωC : IC → RWalk hD RW)
+    (ωW : IW → RWalk hD RW) (ωGG ωA ωRho : QD → RWalk hD RW) (ωGa : IGa → RWalk hD RW) (ωZR ωZR2 : QD → RWalk hD RW)
+    (ωPG : IPG → RWalk hD RW) (ωQ1 ωB ωZU : QD → RWalk hD RW) (ωE : IE → RWalk hD RW) (ωI ωT : QD → RWalk hD RW) :
+    DirIdx hD RW ωDk ωZP ωC ωW ωGG ωA ωRho ωGa ωZR ωZR2 ωPG ωQ1 ωB ωZU ωE ωI ωT → RWalk hD RW :=
+  Sum.elim (Sum.elim (Sum.elim (Sum.elim (Sum.elim (Sum.elim (Sum.elim (Sum.elim
+    (s1W ωDk ωZP ωC ωW ωGG) (s2W ωA ωC ωRho ωW ωGG)) (s3aW ωA ωC ωW ωGa ωZR ωW ωGG))
+    (s3bW ωA ωC ωW ωZR2 ωW ωGG)) (s4W ωA ωC ωW ωPG ωQ1 ωW ωGG)) (s5W ωB ωPG ωZU)) (s6W ωE ωC ωW ωI ωGG))
+    (s6W ωE ωC ωW ωI ωGG)) ωT
+
+/-- **The terms of the family of the `κ`-th difference.** -/
+abbrev dirK {IDk IC IW IGa IPG IE : Type} {ωDk : IDk → RWalk hD RW} {ωZP : QD → RWalk hD RW} {ωC : IC → RWalk hD RW}
+    {ωW : IW → RWalk hD RW} {ωGG ωA ωRho : QD → RWalk hD RW} {ωGa : IGa → RWalk hD RW} {ωZR ωZR2 : QD → RWalk hD RW}
+    {ωPG : IPG → RWalk hD RW} {ωQ1 ωB ωZU : QD → RWalk hD RW} {ωE : IE → RWalk hD RW} {ωI ωT : QD → RWalk hD RW}
+    (Yh : Cube S hM hR → Set (Bp S)) (KDk : IDk → Quad S N → CL) (KC : IC → Quad S N → CL) (KW : IW → Quad S N → CL)
+    (KGa : IGa → Quad S N → CL) (KPG : IPG → Quad S N → CL) (KE : IE → Quad S N → CL) :
+    DirIdx hD RW ωDk ωZP ωC ωW ωGG ωA ωRho ωGa ωZR ωZR2 ωPG ωQ1 ωB ωZU ωE ωI ωT → Quad S N → Forms →L[ℂ] (Fine → Mat) :=
+  Sum.elim (Sum.elim (Sum.elim (Sum.elim (Sum.elim (Sum.elim (Sum.elim (Sum.elim
+    (fun ι Φ => -s1K (fun q => YinC q.1) KDk (fun q Φ => oneCubeT (hD := hD) (fun q hq U => gwZP hme heM hD hq U) q.1 Φ) KC KW (fun q Φ => oneCubeG hD (fun q _ U => gwG hG hM hR hme heM hD U q) q.1 Φ) ι Φ)
+    (s2K (fun q Φ => oneCubeT (hD := hD) (fun q hq U => gwA hme heM hD hG κ U hq) q.1 Φ) KC (fun q Φ => (PB S N).comp (oneCubeT (hD := hD) (fun q _ U => gwRho1 hG hM hR hme heM hD U q) q.1 Φ)) KW (fun q Φ => oneCubeG hD (fun q _ U => gwG hG hM hR hme heM hD U q) q.1 Φ)))
+    (s3aK (fun q => {y : Bp S | WalkLocal.chiC hM hR (q := q.1) y.1 ≠ 0}) (fun q Φ => oneCubeT (hD := hD) (fun q hq U => gwA hme heM hD hG κ U hq) q.1 Φ) KC KW KGa (fun q Φ => oneCubeT (hD := hD) (fun q hq U => gwZR hme heM hD hG hq U) q.1 Φ) KW (fun q Φ => oneCubeG hD (fun q _ U => gwG hG hM hR hme heM hD U q) q.1 Φ)))
+    (s3bK (fun q => {y : Bp S | WalkLocal.chiC hM hR (q := q.1) y.1 ≠ 0}) (fun q Φ => oneCubeT (hD := hD) (fun q hq U => gwA hme heM hD hG κ U hq) q.1 Φ) KC KW (fun q Φ => oneCubeT (hD := hD) (fun q hq U => gwZR2 hme heM hD hG hq U) q.1 Φ) KW (fun q Φ => oneCubeG hD (fun q _ U => gwG hG hM hR hme heM hD U q) q.1 Φ)))
+    (fun ι Φ => -s4K (fun q => YinC q.1) (fun q => {y : Bp S | WalkLocal.chiC hM hR (q := q.1) y.1 = 0}) (fun q Φ => oneCubeT (hD := hD) (fun q hq U => gwA hme heM hD hG κ U hq) q.1 Φ) KC KW KPG (fun q Φ => oneCubeT (hD := hD) (fun q _ U => gwQ1E hme heM hD hG U q) q.1 Φ) KW (fun q Φ => oneCubeG hD (fun q _ U => gwG hG hM hR hme heM hD U q) q.1 Φ) ι Φ))
+    (fun ι Φ => -s5K (fun q Φ => oneCubeT (hD := hD) (fun q hq U => gwB hme heM hD hG κ U hq) q.1 Φ) KPG (fun q Φ => oneCubeG hD (fun q hq U => gwZU hme heM hD hG hq U) q.1 Φ) ι Φ))
+    (s6K (fun q => some (YoutC q.1)) (fun _ => none) (fun q => YhG q.1) KE KC KW (fun q Φ => oneCubeG hD (fun q _ _ => ((restCLM S N (⋃ y ∈ Yh q, (blockOf y : Set Fine))) :
+      (Fine → Mat) →ₗ[ℂ] (Fine → Mat))) q.1 Φ) (fun q Φ => oneCubeG hD (fun q _ U => gwG hG hM hR hme heM hD U q) q.1 Φ)))
+    (s6K (fun q => some (YinC q.1)) (fun q => some (YoutC q.1)) (fun q => YhG q.1) KE KC KW (fun q Φ => oneCubeG hD (fun q _ _ => ((restCLM S N (⋃ y ∈ Yh q, (blockOf y : Set Fine))) :
+      (Fine → Mat) →ₗ[ℂ] (Fine → Mat))) q.1 Φ) (fun q Φ => oneCubeG hD (fun q _ U => gwG hG hM hR hme heM hD U q) q.1 Φ)))
+    (fun ι Φ => -(fun q Φ => oneCubeG hD (fun q hq U => gwT5 hme heM hD hG κ U hq) q.1 Φ) ι Φ)
+
 /-- **(G4)–(G12) of one direction**: a family from `1`-forms to sources with the exponent `0` and the rate `δ/8`, an
 expansion of `Σ_□ D_κ gwTerms 𝒢_□` at the configurations of `P`. -/
 theorem gw_dir_family (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R) {δ : ℝ} (hδ : 0 < δ)
@@ -127,7 +165,7 @@ theorem gw_dir_family (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ 
     {ωT : QD → RWalk hD RW} {bT : QD → ℝ} {BT δT : ℝ}
     (hT : IsWalkFamily G (sourceKind1 (N := N) (S := S)) sourceKind (QW) BT 0 δT ωT bT
       (fun q Φ => oneCubeG hD (fun q hq U => gwT5 hme heM hD hG κ U hq) q.1 Φ)) (hδT : δ / 4 / 2 ≤ δT) :
-    HasFam1 hD RW G (QW)
+    HasFamE G sourceKind1 sourceKind (QW)
       ((((S.toContSeq).c1 (1 / 4) (δ / 2) * (S.L : ℝ) ^ (8 : ℝ) * countN2 S.L RW) * (((S.toContSeq).c1 (1 / 4) (δ) * (S.L : ℝ) ^ (8 : ℝ) * countN2 S.L RW) ^ 3 * (BDk * BZP * BC * BW) * BGG)) +
       (((S.toContSeq).c1 (1 / 4) (δ / 2) * (S.L : ℝ) ^ (8 : ℝ) * countN2 S.L RW) * (((S.toContSeq).c1 (1 / 4) (δ) * (S.L : ℝ) ^ (8 : ℝ) * countN2 S.L RW) ^ 3 * (BA * BC * BRho * BW) * BGG)) +
       (((S.toContSeq).c1 (1 / 4) (δ / 2) * (S.L : ℝ) ^ (8 : ℝ) * countN2 S.L RW) * (((S.toContSeq).c1 (1 / 4) (δ) * (S.L : ℝ) ^ (8 : ℝ) * countN2 S.L RW) ^ 5 * (BA * BC * BW * BGa * BZR * BW) * BGG)) +
@@ -136,26 +174,28 @@ theorem gw_dir_family (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ 
       (((S.toContSeq).c1 (1 / 4) (δ / 2) * (S.L : ℝ) ^ (8 : ℝ) * countN2 S.L RW) * (((S.toContSeq).c1 (1 / 4) (δ) * (S.L : ℝ) ^ (8 : ℝ) * countN2 S.L RW) * (BB * BPG) * BZU)) +
       (((S.toContSeq).c1 (1 / 4) (δ / 4) * (S.L : ℝ) ^ (8 : ℝ) * countN2 S.L RW) * (Real.exp (-(δ * (1 / 8 * (S.L : ℝ) ^ S.mM / (S.L : ℝ) ^ 3) / 4)) * (((S.toContSeq).c1 (1 / 4) (δ) * (S.L : ℝ) ^ (8 : ℝ) * countN2 S.L RW) ^ 3 * (BE * BC * BW * BI)) * BGG)) +
       (((S.toContSeq).c1 (1 / 4) (δ / 4) * (S.L : ℝ) ^ (8 : ℝ) * countN2 S.L RW) * (Real.exp (-(δ * (1 / 8 * (S.L : ℝ) ^ S.mM / (S.L : ℝ) ^ 3) / 4)) * (((S.toContSeq).c1 (1 / 4) (δ) * (S.L : ℝ) ^ (8 : ℝ) * countN2 S.L RW) ^ 3 * (BE * BC * BW * BI)) * BGG)) +
-      BT) 0 (δ / 4 / 2) P
+      BT) 0 (δ / 4 / 2) P (dirW hD RW ωDk ωZP ωC ωW ωGG ωA ωRho ωGa ωZR ωZR2 ωPG ωQ1 ωB ωZU ωE ωI ωT)
+      (dirK hme heM hD G hG RW κ (ωDk := ωDk) (ωZP := ωZP) (ωC := ωC) (ωW := ωW) (ωGG := ωGG) (ωA := ωA) (ωRho := ωRho) (ωGa := ωGa) (ωZR := ωZR) (ωZR2 := ωZR2) (ωPG := ωPG) (ωQ1 := ωQ1) (ωB := ωB) (ωZU := ωZU) (ωE := ωE) (ωI := ωI) (ωT := ωT) Yh KDk KC KW KGa KPG KE)
       (fun Φ => ∑ q : QD, (cl (DdL true Φ.U κ * gwTerms hG hM hR hme heM hD Φ.U q.2)).comp (cl (gwG hG hM hR hme heM hD Φ.U q.1))) := by
-  have ft1 := (((gwt1 hme heM hD G hG RW cw κ h28 hsep hδ hr1 hlog hr2 hr4 hP hDk hxDk hZP hC hxC hW hxW hGG).mono_p (by norm_num)).mono_rate
-      (by linarith) : HasFam1 hD RW G (QW) _ 0 (δ / 4 / 2) P _)
-  have ft2 := (((gwt2 hme heM hD G hG RW cw κ h28 hsep hδ hr1 hlog hr2 hr4 hP hA hC hxC hRho hW hxW hGG).mono_p (by norm_num)).mono_rate
-      (by linarith) : HasFam1 hD RW G (QW) _ 0 (δ / 4 / 2) P _)
-  have ft3a := (((gwt3a hme heM hD G hG RW cw κ h28 hsep hδ hr1 hlog hr2 hr4 hP hA hC hxC hW hxW hGa hxGa hZR hGG).mono_p (by norm_num)).mono_rate
-      (by linarith) : HasFam1 hD RW G (QW) _ 0 (δ / 4 / 2) P _)
-  have ft3b := (((gwt3b hme heM hD G hG RW cw κ h28 hsep hδ hr1 hlog hr2 hr4 hP hA hC hxC hW hxW hZR2 hGG).mono_p (by norm_num)).mono_rate
-      (by linarith) : HasFam1 hD RW G (QW) _ 0 (δ / 4 / 2) P _)
-  have ft4 := (((gwt4 hme heM hD G hG RW cw κ h28 hsep hδ hr1 hlog hr2 hr4 hP hA hC hxC hW hxW hPG hxPG hQ1 hGG).mono_p (by norm_num)).mono_rate
-      (by linarith) : HasFam1 hD RW G (QW) _ 0 (δ / 4 / 2) P _)
-  have ft5 := (((gwt5 hme heM hD G hG RW cw κ h28 hsep hδ hr1 hlog hr2 hr4 hP hB hPG hxPG hZU).mono_p (by norm_num)).mono_rate
-      (by linarith) : HasFam1 hD RW G (QW) _ 0 (δ / 4 / 2) P _)
-  have ft6a := (((gwt6a hme heM hD G hG RW cw κ h28 hsep hδ hr1 hlog hr2 hr4 hP hE hxE hC hxC hW hxW Yh hYh hI hGG).mono_p (by norm_num)).mono_rate
-      (by linarith) : HasFam1 hD RW G (QW) _ 0 (δ / 4 / 2) P _)
-  have ft6b := (((gwt6b hme heM hD G hG RW cw κ h28 hsep hδ hr1 hlog hr2 hr4 hP hE hxE hC hxC hW hxW Yh hYh hI hGG).mono_p (by norm_num)).mono_rate
-      (by linarith) : HasFam1 hD RW G (QW) _ 0 (δ / 4 / 2) P _)
-  have f9 := (gwt9 hme heM hD G hG RW cw κ (P := P) hT).mono_rate hδT
-  refine ((((((((ft1.neg.add ft2).add ft3a).add ft3b).add ft4.neg).add ft5.neg).add ft6a).add ft6b).add f9.neg).congr rfl fun Φ hΦ => ?_
+  have ft1 := (((gwt1 hme heM hD G hG RW cw κ h28 hsep hδ hr1 hlog hr2 hr4 hP hDk hxDk hZP hC hxC hW hxW hGG).mono_p1 (by norm_num)).mono_rate1
+      (by linarith) : HasFamE G sourceKind1 sourceKind (QW) _ 0 (δ / 4 / 2) P _ _ _)
+  have ft2 := (((gwt2 hme heM hD G hG RW cw κ h28 hsep hδ hr1 hlog hr2 hr4 hP hA hC hxC hRho hW hxW hGG).mono_p1 (by norm_num)).mono_rate1
+      (by linarith) : HasFamE G sourceKind1 sourceKind (QW) _ 0 (δ / 4 / 2) P _ _ _)
+  have ft3a := (((gwt3a hme heM hD G hG RW cw κ h28 hsep hδ hr1 hlog hr2 hr4 hP hA hC hxC hW hxW hGa hxGa hZR hGG).mono_p1 (by norm_num)).mono_rate1
+      (by linarith) : HasFamE G sourceKind1 sourceKind (QW) _ 0 (δ / 4 / 2) P _ _ _)
+  have ft3b := (((gwt3b hme heM hD G hG RW cw κ h28 hsep hδ hr1 hlog hr2 hr4 hP hA hC hxC hW hxW hZR2 hGG).mono_p1 (by norm_num)).mono_rate1
+      (by linarith) : HasFamE G sourceKind1 sourceKind (QW) _ 0 (δ / 4 / 2) P _ _ _)
+  have ft4 := (((gwt4 hme heM hD G hG RW cw κ h28 hsep hδ hr1 hlog hr2 hr4 hP hA hC hxC hW hxW hPG hxPG hQ1 hGG).mono_p1 (by norm_num)).mono_rate1
+      (by linarith) : HasFamE G sourceKind1 sourceKind (QW) _ 0 (δ / 4 / 2) P _ _ _)
+  have ft5 := (((gwt5 hme heM hD G hG RW cw κ h28 hsep hδ hr1 hlog hr2 hr4 hP hB hPG hxPG hZU).mono_p1 (by norm_num)).mono_rate1
+      (by linarith) : HasFamE G sourceKind1 sourceKind (QW) _ 0 (δ / 4 / 2) P _ _ _)
+  have ft6a := (((gwt6a hme heM hD G hG RW cw κ h28 hsep hδ hr1 hlog hr2 hr4 hP hE hxE hC hxC hW hxW Yh hYh hI hGG).mono_p1 (by norm_num)).mono_rate1
+      (by linarith) : HasFamE G sourceKind1 sourceKind (QW) _ 0 (δ / 4 / 2) P _ _ _)
+  have ft6b := (((gwt6b hme heM hD G hG RW cw κ h28 hsep hδ hr1 hlog hr2 hr4 hP hE hxE hC hxC hW hxW Yh hYh hI hGG).mono_p1 (by norm_num)).mono_rate1
+      (by linarith) : HasFamE G sourceKind1 sourceKind (QW) _ 0 (δ / 4 / 2) P _ _ _)
+  have f9 := (gwt9 hme heM hD G hG RW cw κ (P := P) hT).mono_rate1 hδT
+  refine ((((((((ft1.neg1.union ft2).union ft3a).union ft3b).union ft4.neg1).union ft5.neg1).union ft6a).union
+    ft6b).union f9.neg1).congr rfl fun Φ hΦ => ?_
   obtain ⟨hUc, hWS, hΔ⟩ := hPg Φ hΦ
   rw [gwTerms_DG_sum hme heM hD G hG κ hM3 hL4 Φ hUc hWS hΔ]
   abel

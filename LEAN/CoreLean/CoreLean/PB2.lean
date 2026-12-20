@@ -48,15 +48,15 @@ theorem pbi_split (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R)
     let δD := min (θΓ / 8) δ'
     let θZY := (S.toContSeq).c1 (1 / 4) δD * (S.L : ℝ) ^ 2 * countN2 S.L RW * Cinv * θZ
     let E := SequenceIndex.LBond S → Mat
-    ∃ (JP : Type) (ωP : JP → RWalk hD RW) (bP : JP → ℝ) (KP : JP → Quad S N → E →L[ℂ] E),
+    ∃ bP : pbJP ωY ωZ → ℝ,
       IsWalkFamily G (dataKind S) (dataKind S) 𝔔
         ((S.toContSeq).c1 (1 / 4) (δD / 4) * (S.L : ℝ) ^ (0 : ℤ).natAbs * countN2 S.L RW * Cinv * (2 * θZY))
-        (-2) (δD / 8) ωP bP KP ∧
+        (-2) (δD / 8) (pbJPW ωY ωZ) bP (fun w Φ => pbK (ωY := ωY) (ωZ := ωZ) KY KZ (Sum.inr w) Φ) ∧
       ∀ (Φ : Quad S N) (Yop Yinv Zop : E →L[ℂ] E), Admissible hD RW 𝔔 Set.univ Φ →
         Yop.comp Yinv = ContinuousLinearMap.id ℂ E → Yinv.comp Yop = ContinuousLinearMap.id ℂ E →
         IsWalkExpansion KY Φ Yinv → IsWalkExpansion KZ Φ Zop →
         ∃ Inv : E →L[ℂ] E, (Yop + Zop).comp Inv = ContinuousLinearMap.id ℂ E ∧
-          Inv.comp (Yop + Zop) = ContinuousLinearMap.id ℂ E ∧ IsWalkExpansion KP Φ (Inv - Yinv) := by
+          Inv.comp (Yop + Zop) = ContinuousLinearMap.id ℂ E ∧ IsWalkExpansion (fun w Φ => pbK (ωY := ωY) (ωZ := ωZ) KY KZ (Sum.inr w) Φ) Φ (Inv - Yinv) := by
   intro δD θZY E
   let RM : ℝ := ((S.R * S.L ^ S.mM : ℕ) : ℝ)
   let JW := {t : IZ × IY // (ωZ t.1).Linked (ωY t.2)}
@@ -123,7 +123,11 @@ theorem pbi_split (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R)
   have hfPe := (hfP.equiv e).congr_params rfl (show (-2 : ℤ) + 0 = -2 by norm_num)
     (show δD / 4 / 2 = δD / 8 by ring)
 
-  refine ⟨_, fun w => ωP (e w), _, _, hfPe, ?_⟩
+  have hwe : ∀ w, (ωP (e w)).cubes = (pbJPW ωY ωZ w).cubes := fun w => by
+    rw [hcP (e w), hc3, pbJPW_cubes]
+    show (ωY w.1.1).cubes ++ (w.1.2.map fun t => (ωW t).cubes).flatten = _
+    simp only [hcW]
+  refine ⟨_, hfPe.congr_walks' hwe, ?_⟩
   intro Φ Yop Yinv Zop hΦ hYY1 hYY2 hYx hZx
   have hWx : IsWalkExpansion KW Φ (-(Zop.comp Yinv)) := fun f => by
     have := (hxW Φ Zop Yinv hΦ hZx hYx f).neg

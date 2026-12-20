@@ -4,7 +4,7 @@ import CoreLean.MW4b1
 
 BALABAN_CORE.tex, proof of `lem:minimiser-walks`(iii) (l. 10427): "the first factor of every term of the family of
 `(QG_πQ^*)^{-1}` is an operator `h̄_□Γ_□h̄_□`, with the first cube `□` of the walk, whose output vanishes at the bonds `c` with
-`h_□(c₋) = 0`". `landau_block_inverse_perS`(ii) with the explicit family of `perturbed_block_inverse_T`: every term is a term of
+`h_□(c₋) = 0`". `cor:landau-block-inverse`(ii) with the explicit family of `perturbed_block_inverse_T`: every term is a term of
 the family of `Y⁻¹` or such a term followed by a product, and its walk starts with the walk of that term (`pb_supp`); so
 the outputs vanish off `□̃⁰` of the first cube, and the first radius is that of the walk of the `Y⁻¹`-term (`0` or `R_X`).
 * `landau_block_inverse_ii_supp`. -/
@@ -74,26 +74,31 @@ theorem landau_block_inverse_ii_supp (hG : G.LieInput) (h28 : 28 ≤ S.L) (hsep 
         SFBounds.GsD S hG (fun _ => True) lgM Φ.U 1 DD (PairConcrete.aC_ne S))).comp
         (LinearMap.toContinuousLinearMap (QseqStar S (fun _ => True) lgM Φ.U)))
     -- (i)
-    (∃ (J : Type) (ω : J → RWalk hD RW) (b : J → ℝ) (K : J → Quad S N → E →L[ℂ] E),
-      IsWalkFamily G (dataKind S) (dataKind S) 𝔔 θZ 2 (δπ / 4) ω b K ∧
-      ∀ Φ, good Φ → IsWalkExpansion K Φ (Zop Φ)) ∧
+    (∃ b : Trip3 ωQ ωP ωQs → ℝ,
+      IsWalkFamily G (dataKind S) (dataKind S) 𝔔 θZ 2 (δπ / 4) (trip3W ωQ ωP ωQs) b (lbKZ (ωQ := ωQ) (ωP := ωP) (ωQs := ωQs) KQ KP KQs) ∧
+      ∀ Φ, good Φ → IsWalkExpansion (lbKZ (ωQ := ωQ) (ωP := ωP) (ωQs := ωQs) KQ KP KQs) Φ (Zop Φ)) ∧
     -- (ii)
-    ∃ (J : Type) (ω : J → RWalk hD RW) (b : J → ℝ) (K : J → Quad S N → E →L[ℂ] E),
+    ∃ b : IY ⊕ pbJP ωY (trip3W ωQ ωP ωQs) → ℝ,
       IsWalkFamily G (dataKind S) (dataKind S) 𝔔 (Cinv * (1 + (S.toContSeq).c1 (1 / 4) (δD / 4))) (-2) (δD / 8)
-        ω b K ∧
-      (∀ j Φ f (c : LBond S), cm c ∉ enl (ω j).first.1 0 → K j Φ f c = 0) ∧
-      (∀ j, (ω j).first.2 = 0 ∨ (ω j).first.2 = RX) ∧
+        (Sum.elim ωY (pbJPW ωY (trip3W ωQ ωP ωQs))) b (pbK (ωY := ωY) (ωZ := (trip3W ωQ ωP ωQs)) KY (lbKZ (ωQ := ωQ) (ωP := ωP) (ωQs := ωQs) KQ KP KQs)) ∧
+      (∀ j Φ f (c : LBond S), cm c ∉ enl ((Sum.elim ωY (pbJPW ωY (trip3W ωQ ωP ωQs))) j).first.1 0 → (pbK (ωY := ωY) (ωZ := (trip3W ωQ ωP ωQs)) KY (lbKZ (ωQ := ωQ) (ωP := ωP) (ωQs := ωQs) KQ KP KQs)) j Φ f c = 0) ∧
+      (∀ j, ((Sum.elim ωY (pbJPW ωY (trip3W ωQ ωP ωQs))) j).first.2 = 0 ∨ ((Sum.elim ωY (pbJPW ωY (trip3W ωQ ωP ωQs))) j).first.2 = RX) ∧
       ∀ Φ, good Φ → ∃ Inv : E →L[ℂ] E,
         (yop S hG DD Φ.U + zsum hG γb hD + Zop Φ).comp Inv = ContinuousLinearMap.id ℂ E ∧
         Inv.comp (yop S hG DD Φ.U + zsum hG γb hD + Zop Φ) = ContinuousLinearMap.id ℂ E ∧
-        IsWalkExpansion K Φ Inv ∧
+        IsWalkExpansion (pbK (ωY := ωY) (ωZ := (trip3W ωQ ωP ωQs)) KY (lbKZ (ωQ := ωQ) (ωP := ωP) (ωQs := ωQs) KQ KP KQs)) Φ Inv ∧
         cinv (piFun hG (LBond S)) (Qseq S (fun _ => True) lgM Φ.U ∘ₗ gpiD hG DD Φ ∘ₗ
           QseqStar S (fun _ => True) lgM Φ.U) = (Inv : E →ₗ[ℂ] E) * piFun hG (LBond S) := by
   intro δπ δD θZ Zop
-  obtain ⟨ωZ, -, ⟨bZ, hZ⟩, hxZ⟩ := lb_Z h28 hsep β' hδ₀ hr1 hr2 hlog hQ hP hQs
-  refine ⟨⟨_, ωZ, bZ, _, hZ, fun Φ hg => hxZ Φ _ _ _ (hgood Φ hg) (eQ Φ hg) (eP Φ hg) (eQs Φ hg)⟩, ?_⟩
-  obtain ⟨ω', hc', ⟨b', hfam⟩, hx⟩ := perturbed_block_inverse_T (hD := hD) (RW := RW) (G := G) h28 hsep 𝔔 𝔔Y h𝔔 Cinv θΓ θZ (δπ / 4)
+  obtain ⟨⟨bZ, hZ⟩, hxZ⟩ := lb_Z h28 hsep β' hδ₀ hr1 hr2 hlog hQ hP hQs
+  set ωZ := trip3W ωQ ωP ωQs with hωZdef
+  refine ⟨⟨bZ, hZ, fun Φ hg => hxZ Φ _ _ _ (hgood Φ hg) (eQ Φ hg) (eP Φ hg) (eQs Φ hg)⟩, ?_⟩
+  obtain ⟨⟨b', hfam⟩, hx⟩ := perturbed_block_inverse_T (hD := hD) (RW := RW) (G := G) h28 hsep 𝔔 𝔔Y h𝔔 Cinv θΓ θZ (δπ / 4)
     hCinv hθΓ (by positivity) hpar hsmall ωY bY KY ωZ bZ _ hY hYU hZ
+  set ω' := Sum.elim ωY (pbJPW ωY ωZ) with hω'def
+  have hc' : ∀ i, (ω' i).cubes = Sum.elim (fun κ => (ωY κ).cubes)
+      (fun w => (ωY w.1.1).cubes ++ (w.1.2.map fun t => (ωZ t.1.1).cubes ++ (ωY t.1.2).cubes).flatten) i := by
+    rintro (κ | w) <;> rfl
   have hfirst : ∀ i, (ω' i).first.2 = 0 ∨ (ω' i).first.2 = RX := by
     rintro (κ | w)
     · have h : (ω' (Sum.inl κ)).first = (ωY κ).first := by
@@ -101,7 +106,7 @@ theorem landau_block_inverse_ii_supp (hG : G.LieInput) (h28 : 28 ≤ S.L) (hsep 
         simp only [hc' (Sum.inl κ), Sum.elim_inl]
       rw [h]; exact hYr κ
     · rw [RWalk.first_of_append' (hc' (Sum.inr w))]; exact hYr _
-  refine ⟨_, ω', b', _, hfam, pb_supp hYs (fun w => hc' (Sum.inr w)) (fun κ => hc' (Sum.inl κ)), hfirst,
+  refine ⟨b', hfam, pb_supp hYs (fun w => hc' (Sum.inr w)) (fun κ => hc' (Sum.inl κ)), hfirst,
     fun Φ hg => ?_⟩
   obtain ⟨YI, hYI1, hYI2, hYIx⟩ := eY Φ hg
   obtain ⟨Inv, h1, h2, hInvx⟩ := hx Φ (yop S hG DD Φ.U + zsum hG γb hD) YI (Zop Φ) (hgood Φ hg) hYI1 hYI2 hYIx

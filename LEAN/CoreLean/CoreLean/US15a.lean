@@ -62,9 +62,11 @@ theorem use_i_fams {hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.
       IsUnit (DeltaC S Φ.U))
     {θR BD2 BD BL Bt BP BC BG BF : ℝ}
     -- `GΔ'_π` and `Δ^{(2)}` at `δ_u`
-    (hRf : FamX hD RW G 𝔔 (fieldKind1 β) (fieldKind1 β) θR 0 δu P
+    {IRf : Type} {ωRf : IRf → RWalk hD RW} {KRf : IRf → Quad S N → _}
+    (hRf : FamE hD RW G 𝔔 (fieldKind1 β) (fieldKind1 β) θR 0 δu P ωRf KRf
       (fun Φ => LinearMap.toContinuousLinearMap (gvD hG Φ ∘ₗ deltaPiD hG DD Φ)))
-    (hD2 : FamX hD RW G 𝔔 sourceKind1 sourceKind1 BD2 (-2) δu P
+    {ID2 : Type} {ωD2 : ID2 → RWalk hD RW} {KD2 : ID2 → Quad S N → _}
+    (hD2 : FamE hD RW G 𝔔 sourceKind1 sourceKind1 BD2 (-2) δu P ωD2 KD2
       (fun Φ => LinearMap.toContinuousLinearMap (delta2D hG DD Φ)))
     -- `D_𝐔h²_□` and `λ` at `2δ_u`
     {ID IL : Type} {ωD : ID → RWalk hD RW} {bD : ID → ℝ} {KD : ID → Quad S N → F0 →L[ℂ] F1}
@@ -98,16 +100,27 @@ theorem use_i_fams {hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.
     let BPc := 1 + (S.toContSeq).c1 (1 / 4) (2 * δu) * (S.L : ℝ) * countN2 S.L RW * BD * BL
     let θ₁ := useTheta S RW δu θR BGP BD2 BPc
     let c := fun (α : ℝ) (k : ℕ) => (S.toContSeq).c1 α (δu / 2 ^ k)
+    -- the families: `G𝒫^T`, `𝒫`, `ℛ^{(1)}`, its chains, their products with `G` and `𝔰 ↦ Gf_𝔰`
+    let ωGP := gptW hD ωT ωP ωW ωW'
+    let KGP := gptK hG hD (ωT := ωT) (ωP := ωP) (ωF := ωW') W KP KW KW'
+    let ωPc := Sum.elim (walkZ hD RW) (prodW ωD ωL)
+    let KPc := Sum.elim (fun (q : DCube hD) (_ : Quad S N) => hmul1L (h2D hD q.1))
+      (fun (x : ProdIdx ωD ωL) (Φ : Quad S N) => -((KD x.1.1 Φ).comp (KL x.1.2 Φ)))
+    let ωR1 := Sum.elim ωRf (prodW (prodW ωGP ωD2) ωPc)
+    let KR1 := Sum.elim KRf (prodK (ω := prodW ωGP ωD2) (ω' := ωPc) (prodK (ω := ωGP) (ω' := ωD2) KGP KD2) KPc)
+    let ωO := prodW (serW ωR1) ωW
+    let KO := prodK (ω := serW ωR1) (ω' := ωW) (serK (ω := ωR1) KR1) KW
+    let ωO' := prodW (serW ωR1) ωW'
+    let KO' := prodK (ω := serW ωR1) (ω' := ωW') (serK (ω := ωR1) KR1) KW'
     c (1 / 2) 3 * countN2 S.L RW * θ₁ ≤ 1 / 2 →
-    ∃ (IO IO' : Type) (ωO : IO → RWalk hD RW) (bO : IO → ℝ) (KO : IO → Quad S N → F1 →L[ℂ] F1)
-      (ωO' : IO' → RWalk hD RW) (bO' : IO' → ℝ) (KO' : IO' → Quad S N → E3 →L[ℂ] F1),
+    ∃ (bO : ProdIdx (serW ωR1) ωW → ℝ) (bO' : ProdIdx (serW ωR1) ωW' → ℝ),
       IsWalkFamily G sourceKind1 (fieldKind1 β) 𝔔 (c (1 / 4) 3 * S.L * countN2 S.L RW * (2 * θ₁) * BG) 1 (δu / 16)
         ωO bO KO ∧
       IsWalkFamily G (divKind β) (fieldKind1 β) 𝔔 (c (1 / 4) 3 * S.L * countN2 S.L RW * (2 * θ₁) * BF) 1 (δu / 16)
         ωO' bO' KO' ∧ (∀ i, (ωO' i).last.2 = 0) ∧
-      (∃ b : IW ⊕ IO → ℝ, IsWalkFamily G sourceKind1 (fieldKind1 β) 𝔔
+      (∃ b : IW ⊕ ProdIdx (serW ωR1) ωW → ℝ, IsWalkFamily G sourceKind1 (fieldKind1 β) 𝔔
         (BG + c (1 / 4) 3 * S.L * countN2 S.L RW * (2 * θ₁) * BG) 1 (δu / 16) (Sum.elim ωW ωO) b (Sum.elim KW KO)) ∧
-      (∃ b : IW' ⊕ IO' → ℝ, IsWalkFamily G (divKind β) (fieldKind1 β) 𝔔
+      (∃ b : IW' ⊕ ProdIdx (serW ωR1) ωW' → ℝ, IsWalkFamily G (divKind β) (fieldKind1 β) 𝔔
         (BF + c (1 / 4) 3 * S.L * countN2 S.L RW * (2 * θ₁) * BF) 1 (δu / 16) (Sum.elim ωW' ωO') b
         (Sum.elim KW' KO')) ∧
       ∀ Φ, P Φ →
@@ -117,7 +130,7 @@ theorem use_i_fams {hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.
         IsWalkExpansion (Sum.elim KW' KO') Φ (LinearMap.toContinuousLinearMap (g1D hG DD Φ ∘ₗ fSource Φ.U)) ∧
         IsWalkExpansion KO Φ (LinearMap.toContinuousLinearMap (g1D hG DD Φ - gvD hG Φ)) ∧
         IsWalkExpansion KO' Φ (LinearMap.toContinuousLinearMap ((g1D hG DD Φ - gvD hG Φ) ∘ₗ fSource Φ.U)) := by
-  intro BGP BPc θ₁ c hθ
+  intro BGP BPc θ₁ c ωGP KGP ωPc KPc ωR1 KR1 ωO KO ωO' KO' hθ
   have sk1 := sourceKind1_isBlockNorm (N := N) (S := S)
   have dk := divKind_isBlockNorm (N := N) (S := S) β
   have fk1 := fieldKind1_isBlockNorm (N := N) (S := S) β
@@ -126,12 +139,12 @@ theorem use_i_fams {hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.
     (show 2 * δu / 2 = δu by ring) fun _ _ => rfl
   -- `G𝒫^T` at `32δ_u`, read at `δ_u`
   have e16 : 32 * δu / 16 = 2 * δu := by ring
-  have hGx : FamX hD RW G 𝔔 sourceKind1 (fieldKind1 β) BG 1 (32 * δu / 16) P
+  have hGx : FamE hD RW G 𝔔 sourceKind1 (fieldKind1 β) BG 1 (32 * δu / 16) P ωW KW
       (fun Φ => LinearMap.toContinuousLinearMap (gvD hG Φ)) := by
-    rw [e16]; exact ⟨_, _, _, _, hW, eW⟩
-  have hFx : FamX hD RW G 𝔔 (divKind β) (fieldKind1 β) BF 1 (32 * δu / 16) P
+    rw [e16]; exact ⟨_, hW, eW⟩
+  have hFx : FamE hD RW G 𝔔 (divKind β) (fieldKind1 β) BF 1 (32 * δu / 16) P ωW' KW'
       (fun Φ => LinearMap.toContinuousLinearMap (gvD hG Φ ∘ₗ fSource Φ.U)) := by
-    rw [e16]; exact ⟨_, _, _, _, hW', eW'⟩
+    rw [e16]; exact ⟨_, hW', eW'⟩
   have hGP := (gpt_perS hG β hsep (by positivity : 0 < 32 * δu) hr32 hP hcfg W hT3 eT3 hPf eP hCf
     hGx hFx).congr rfl rfl
     (show 32 * δu / 16 / 2 = δu by ring) fun _ _ => rfl

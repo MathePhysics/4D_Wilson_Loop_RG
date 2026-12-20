@@ -124,7 +124,8 @@ theorem cube_box_holo (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mat
   have hr0 : 0 < hr := div_pos hspj hspn
   have hr1 : hr ≤ 1 := (div_le_one hspn).2 (Lattices.SeqDom.sp_mono S hjn)
   have hmn0 : 0 < min α₀ α₁ := lt_min hα₀ hα₁
-  obtain ⟨hAl, -, -, hAb, -, -⟩ := cube_fields hG hnk k hΘC hΘK hHl hHs hM6 hjn
+  obtain ⟨cζ0, -, hZ0⟩ := stepZeta_cubeZetaHyp
+  obtain ⟨hAl, -, -, hAb, -, -⟩ := cube_fields hG hnk k (hZ0 S hnk hM6 k) hΘC hΘK hHl hHs hM6 hjn
   have hZj : IsCubeUnion S (gridSide S (S.L ^ S.mM) (j - 1)) Z := isCubeUnion_lower S hmk (by omega) hZm
   -- the gauge form in the unit `a_j`
   have hhb : ∀ μ x, x ∈ bondsOf (fineSet S Z) μ → sp S.L S.k j * ‖h μ x‖ ≤ hr * γ₀ := fun μ x hx => by
@@ -227,7 +228,8 @@ theorem cube_box_holo_action (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClose
   have hr0 : 0 < hr := div_pos hspj hspn
   have hr1 : hr ≤ 1 := (div_le_one hspn).2 (Lattices.SeqDom.sp_mono S hjn)
   have hmn0 : 0 < min α₀ α₁ := lt_min hα₀ hα₁
-  obtain ⟨hAl, -, -, hAb, -, -⟩ := cube_fields hG hnk k hΘC hΘK hHl hHs hM6 hjn
+  obtain ⟨cζ0, -, hZ0⟩ := stepZeta_cubeZetaHyp
+  obtain ⟨hAl, -, -, hAb, -, -⟩ := cube_fields hG hnk k (hZ0 S hnk hM6 k) hΘC hΘK hHl hHs hM6 hjn
   have hZj : IsCubeUnion S (gridSide S (S.L ^ S.mM) (j - 1)) Z := isCubeUnion_lower S hmk (by omega) hZm
   -- the gauge form in the unit `a_j`
   have hhb : ∀ μ x, x ∈ bondsOf (fineSet S Z) μ → sp S.L S.k j * ‖h μ x‖ ≤ hr * γ₀ := fun μ x hx => by

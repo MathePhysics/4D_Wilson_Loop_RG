@@ -30,7 +30,7 @@ def UnitSecondEntryStatementT'' (G : GaugeGroup N) (hG : G.LieInput) : Prop :=
   ∀ R₀ : SeqDom, 28 ≤ R₀.L → ∀ β : ℝ, 0 < β → β < 1 →
   ∃ (cc₀ cE₀ cG₀ aw₀ δD : ℝ), 0 < cc₀ ∧ 0 < cE₀ ∧ 0 < cG₀ ∧ 0 < aw₀ ∧ 0 < δD ∧
   ∀ (CinvU θU γr : ℝ), 0 ≤ CinvU → 0 < θU → 0 < γr →
-  ∃ (m₀ e₀ mw : ℕ) (Mst : ℝ),
+  ∃ (m₀ e₀ mw : ℕ) (Mst γb : ℝ),
   let RX := 50 * R₀.L
   let RW := 200 * R₀.L
   ∀ (ccube cE cGam cGam' aw : ℝ), 0 < ccube → ccube ≤ cc₀ → 0 < cE → cE ≤ cE₀ → 0 < cGam → cGam ≤ cG₀ →
@@ -42,14 +42,15 @@ def UnitSecondEntryStatementT'' (G : GaugeGroup N) (hG : G.LieInput) : Prop :=
   ∀ (mw' : ℕ) (hmw : mw' ≤ (oldSeq S n).mM) (hC : RetainedBaseCells (oldSeq S n) mw'),
   (walkSeq S n mw' hmw hC).mM = mM →
   ∀ (hM : 12 ≤ (walkSeq S n mw' hmw hC).L ^ (walkSeq S n mw' hmw hC).mM)
-    (hR : 12 * (walkSeq S n mw' hmw hC).L ≤ (walkSeq S n mw' hmw hC).R) {e m' : ℕ},
-    m' + 1 ≤ e → e + 1 ≤ (walkSeq S n mw' hmw hC).mM →
+    (hR : 12 * (walkSeq S n mw' hmw hC).L ≤ (walkSeq S n mw' hmw hC).R) {e m' : ℕ}
+    (hme : m' + 1 ≤ e) (heM : e + 1 ≤ (walkSeq S n mw' hmw hC).mM),
     WalkSetting R₀ m₀ e₀ mw Mst (walkSeq S n mw' hmw hC) e m' →
     27 * ((20 + 2 * RW) * (walkSeq S n mw' hmw hC).L) ≤ (walkSeq S n mw' hmw hC).R →
   ∀ (hD : GridDirichlet (walkSeq S n mw' hmw hC) hM hR
     (Set.univ : Set (Tor (ellT (walkSeq S n mw' hmw hC).L (walkSeq S n mw' hmw hC).mT)))),
   ∀ Sb : Set (Fin 4 × Site (nn (hS S) S.mT S.k n)), Sb ⊆ bStarO S n →
-  USEBody mw' hmw hC hG hD RW RX ccube cE cGam cGam' γ β aw rM γr CinvU θU CI δI Sb
+  USEAt mw' hmw hC hG hD hme heM RW RX (two_le_200L R₀) (by show 50 * R₀.L ≤ 200 * R₀.L; omega)
+    ccube cE cGam cGam' γ β aw rM γr CinvU θU CI δI Sb γb
 
 
 open Classical in
@@ -67,7 +68,7 @@ theorem unit_second_entry_T'' {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClos
   have hRW : 2 ≤ 200 * R₀.L := by omega
   -- the lemmata of the proof
   obtain ⟨m₁, e₁, mw₁, aw₁, cw₁, Bsf, Bw, δsf, haw₁, hcw₁, hBsf, hBsfBw, hδsf, hWS⟩ :=
-    walk_structure_T G hGc hG hconn R₀ h28 β hβ0 hβ1 2 le_rfl
+    walk_structure_T G hGc hG hconn R₀ h28 β hβ0 hβ1 2 two_le_two_nat
   have hBw : 0 ≤ Bw := hBsf.le.trans hBsfBw
   obtain ⟨m₂, e₂, mw₂, aw₂, cv, δL, haw₂, hcv, hδL, hLW⟩ :=
     landau_walks_T' G hGc hG hconn R₀ h28 β hβ0 hβ1 (200 * R₀.L) hRW
@@ -215,7 +216,7 @@ theorem unit_second_entry_T'' {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClos
     (lt_min (by positivity) (by positivity))
   refine ⟨m₁ + m₂ + m₃ + m₄ + m₅ + m₆ + m₇ + m₈ + m₉ + m₁₀ + m₁₁, e₁ + e₂ + e₃ + e₅ + e₆ + e₇ + e₈ + e₉ + e₁₀,
     mw₁ + mw₂ + mw₃ + mw₅ + mw₆ + mw₇ + mw₈ + mw₉ + mw₁₀ + mw₁₁ + 3 + n0 + nΓ + nD + n38 + nM3 + nM5 + nBs + nBp +
-      nCw + nu + nD' + n0' + n3, 0, ?_⟩
+      nCw + nu + nD' + n0' + n3, 0, γb, ?_⟩
   intro RX RW ccube cE cGam cGam' aw hccube hcc hcE0 hcE hcGam0 hcGam hcGam'0 hcGam' haw0 haw δI mM
   exact use_after_mM (hG := hG) (R₀ := R₀) (h28 := h28) (β := β) (hβ0 := hβ0) (hβ1 := hβ1) (CinvU := CinvU) (θU := θU) (γr := γr)
     (hCinvU := hCinvU) (hθU := hθU) (hγr := hγr) (hL0 := hL0) (hRW := hRW) (hN2R := hN2R) (hCbU := hCbU)

@@ -15,10 +15,10 @@ constants, and the local domains are monotone in `c_cube`, `c_E`, `c_Γ`, `a_w` 
 `lem:unit-inverse-walks`(iv) enters through its properties, with its constants `C^U_inv`, `θ_U` (rate `θ_U/8`) and `γ_r`
 (as `UnitInverseWalksStatementT` takes the family of `lem:unit-form-walks`); `δ_I = 2^{-24}min{δ_D, θ_U}` with the `δ_D`
 of `lem:minimiser-walks`. `C_I` and `γ_U` depend on `L`, `G`, `β` and on the block size `m_M` of the walk sequence
-(fixed in the setting of `thm:unit-lattice`(v)), as the constants of `MinimiserWalksStatementT`.
+(fixed in the setting of `thm:unit-lattice`(v)), as the constants of `MinimiserWalksStatementX`.
 
 The quadruples "as in (i)" are those admissible for `𝔔_{ΓX}`, with a configuration as in `thm:walks`, and with `K`
-antisymmetric and `ψ` in `𝔤^c` (the quadruples of the core, as in `MinimiserWalksStatementT`). (i) gives the families of
+antisymmetric and `ψ` in `𝔤^c` (the quadruples of the core, as in `MinimiserWalksStatementX`). (i) gives the families of
 `G` and of `𝔰 ↦ Gf_𝔰` and the families `O`, `O'` of `G₁ - G`, `𝔰 ↦ (G₁ - G)f_𝔰`; (ii) the family of `Γ_S(𝐔, 𝐉) - Γ_S(𝐔, 0)`
 with its norm; (iii) the family of `(x + Γ_S(𝐔, 𝐉))^{-1}` on the `𝔤^c`-valued functions on `S` (as in
 `UnitInverseWalksStatementT`(iv)).

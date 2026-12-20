@@ -28,7 +28,8 @@ theorem cube_box_term (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mat
     ∃ a Cct : ℝ, 0 < a ∧ 0 < Cct ∧
     ∀ (S : SeqDom) (Q : PairSetting hG S), S.L = R₀.L → Q.P.SameNumbers P₀ → Q.P.ϱ ≤ Q.layer.ϱb →
       2 * (27 + S.L) * S.L ^ Q.mc ≤ S.L ^ S.mM → Q.βd ≤ Q.P.βb → 6 ≤ S.L ^ S.mM →
-    ∀ {n : ℕ} (hn : n + 1 ≤ S.k) (k : Fin 4 → Fin (stepQ S n)) {j : ℕ} (_ : 1 ≤ j) (hjn : j ≤ n) {m : ℕ}
+    ∀ {n : ℕ} (hn : n + 1 ≤ S.k) (k : Fin 4 → Fin (stepQ S n)) {cζ : ℝ}
+      (ζ : Site (SequenceAverages.N0 S) → ℝ), CubeZetaHyp S n k cζ ζ → ∀ {j : ℕ} (_ : 1 ≤ j) (hjn : j ≤ n) {m : ℕ}
       (hjm : j ≤ m) (hmn : m ≤ n) {Z : Set (Tor (ellT S.L S.mT))},
       IsCubeUnion S (gridSide S (S.L ^ S.mM) m) Z → Z ⊆ cube4 S n k →
     ∀ (c : ZoneChart S Q Z j (hjn.trans (Nat.le_of_succ_le hn))) {X : Set (Tor (ellT S.L S.mT))}, IsLocDomain S j X →
@@ -41,9 +42,9 @@ theorem cube_box_term (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mat
     ∀ {η γ₀ : ℝ}, 0 < η → 0 ≤ γ₀ →
       sp S.L S.k (n + 1) * sup1On S (cube4 S n k) h ≤ γ₀ → sp S.L S.k n * sup1On S (cube4 S n k) H ≤ η →
       Cct * (η + γ₀) ≤ 1 → Cct * (sp S.L S.k j / sp S.L S.k n) * (η + γ₀) ≤ min α₀ α₁ →
-    ∀ d : ℝ, (∀ x, stepZeta S n k x ≠ 0 → ∀ y ∈ X, d ≤ dist (S.ef x) y) →
+    ∀ d : ℝ, (∀ x, ζ x ≠ 0 → ∀ y ∈ X, d ≤ dist (S.ef x) y) →
       ‖boxInt Q Z (hjn.trans (Nat.le_of_succ_le hn)) (nearTerm c T.E X z) h (cubeAp S n k Θ H)
-          (cubeFieldA S Θ (stepZeta S n k) H)‖ ≤
+          (cubeFieldA S Θ ζ H)‖ ≤
         Cct / min α₀ α₁ * (E₀ * Real.exp (-κ * linearSize S j X)) * (sp S.L S.k j / sp S.L S.k n) * η *
           Real.exp (-(P₀.δ / 2) * max 0 (d / sp S.L S.k j - 3 / 2)) := by
   classical
@@ -52,7 +53,7 @@ theorem cube_box_term (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mat
   set a := min aT aF with hadef
   have ha : 0 < a := lt_min haT haF
   refine ⟨a, max (max (3 / c₀) (3 * K₀ / c₂₀)) (3 * C₂₀ * K₀) + 1, ha, by positivity, ?_⟩
-  intro S Q hSL hSame hϱ hM hβd hM6 n hn k j hj1 hjn m hjm hmn Z hZm hZ4 c X hXl hfarX α₀ α₁ E₀ κ hα₀ hα₁ hα₀a hα₁a
+  intro S Q hSL hSame hϱ hM hβd hM6 n hn k cζ ζ hζ j hj1 hjn m hjm hmn Z hZm hZ4 c X hXl hfarX α₀ α₁ E₀ κ hα₀ hα₁ hα₀a hα₁a
     T z hz Θ hΘC hΘK h H hhl hHl η γ₀ hη hγ₀ hhs hHs hC1 hC2 d hd
   set Cct := max (max (3 / c₀) (3 * K₀ / c₂₀)) (3 * C₂₀ * K₀) + 1 with hCctdef
   have hnk : n ≤ S.k := Nat.le_of_succ_le hn
@@ -68,7 +69,7 @@ theorem cube_box_term (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mat
     have : 0 ≤ max (max (3 / c₀) (3 * K₀ / c₂₀)) (3 * C₂₀ * K₀) :=
       le_trans (by positivity) (le_max_left _ _)
     linarith only [this]
-  obtain ⟨hAl, hδl, -, hAb, hδb, -⟩ := cube_fields hG hnk k hΘC hΘK hHl hHs hM6 hjn
+  obtain ⟨hAl, hδl, -, hAb, hδb, -⟩ := cube_fields hG hnk k hζ hΘC hΘK hHl hHs hM6 hjn
   have hZj : IsCubeUnion S (gridSide S (S.L ^ S.mM) (j - 1)) Z := isCubeUnion_lower S hmk (by omega) hZm
   -- the gauge form in the unit `a_j`
   have hhb : ∀ μ x, x ∈ bondsOf (fineSet S Z) μ → sp S.L S.k j * ‖h μ x‖ ≤ hr * γ₀ := fun μ x hx => by
@@ -106,14 +107,14 @@ theorem cube_box_term (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mat
   have hpt : ∀ t ∈ Ι (0 : ℝ) 1, ‖fderiv ℂ (nearTerm c T.E X z)
       (projL hG (boxB Q Z j (hjn.trans hnk) h ((t : ℂ) • cubeAp S n k Θ H)))
       (projL hG (fderiv ℂ (boxB Q Z j (hjn.trans hnk) h) ((t : ℂ) • cubeAp S n k Θ H)
-        (cubeFieldA S Θ (stepZeta S n k) H)))‖ ≤
+        (cubeFieldA S Θ ζ H)))‖ ≤
       C₂₀ / min α₀ α₁ * (E₀ * Real.exp (-κ * linearSize S j X)) * (K₀ * (3 * hr * η)) *
         Real.exp (-(P₀.δ / 2) * max 0 (d / sp S.L S.k j - 3 / 2)) := fun t ht => by
     rw [uIoc_of_le zero_le_one] at ht
     have ht1 : ‖(t : ℂ)‖ ≤ 1 := by rw [Complex.norm_real, Real.norm_of_nonneg ht.1.le]; exact ht.2
     refine hBT S Q hSL hSame hϱ hM hβd hmk hj1 hjm hZj c hXl hfarX hα₀ hα₁ (hα₀a.trans (min_le_left _ _))
       (hα₁a.trans (min_le_left _ _)) T z hz h
-      ((t : ℂ) • cubeAp S n k Θ H) (cubeFieldA S Θ (stepZeta S n k) H)
+      ((t : ℂ) • cubeAp S n k Θ H) (cubeFieldA S Θ ζ H)
       (fun μ x => (G.lieCSubmodule hG).smul_mem _ (hAl μ x)) hδl hhl (by positivity) hα le_rfl hαγ hrad
       (fun μ x _ => ?_) (fun μ x hx => hδb μ x ⟨hZ4 hx.1, hZ4 hx.2⟩) hhb d (fun μ x ⟨y, hy, hxy⟩ => ?_)
     · show sp S.L S.k j * ‖(t : ℂ) • cubeAp S n k Θ H μ x‖ ≤ _
@@ -125,11 +126,11 @@ theorem cube_box_term (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mat
           ‖(t : ℂ)‖ * (sp S.L S.k j * ‖cubeAp S n k Θ H μ x‖) := by ring
       rw [e]
       linarith only [h1, h2]
-    · have hz0 : stepZeta S n k x = 0 := by
+    · have hz0 : ζ x = 0 := by
         by_contra hne
         have := hd x hne y hy
         linarith only [this, hxy]
-      show Ad (Θ x) (zetaField S (stepZeta S n k) H μ x) = 0
+      show Ad (Θ x) (zetaField S ζ H μ x) = 0
       simp only [zetaField, hz0, Complex.ofReal_zero, zero_smul]
       simp [Ad]
   have hint := intervalIntegral.norm_integral_le_of_norm_le_const hpt
@@ -162,7 +163,8 @@ theorem cube_box_term_action (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClose
     ∃ a c₁₅ Cct : ℝ, 0 < a ∧ 0 < c₁₅ ∧ 0 < Cct ∧
     ∀ (S : SeqDom) (Q : PairSetting hG S), S.L = R₀.L → Q.P.SameNumbers P₀ → Q.P.ϱ ≤ Q.layer.ϱb →
       2 * (27 + S.L) * S.L ^ Q.mc ≤ S.L ^ S.mM → Q.βd ≤ Q.P.βb → 6 ≤ S.L ^ S.mM →
-    ∀ {n : ℕ} (hn : n + 1 ≤ S.k) (k : Fin 4 → Fin (stepQ S n)) {j : ℕ} (_ : 1 ≤ j) (hjn : j ≤ n) {m : ℕ}
+    ∀ {n : ℕ} (hn : n + 1 ≤ S.k) (k : Fin 4 → Fin (stepQ S n)) {cζ : ℝ}
+      (ζ : Site (SequenceAverages.N0 S) → ℝ), CubeZetaHyp S n k cζ ζ → ∀ {j : ℕ} (_ : 1 ≤ j) (hjn : j ≤ n) {m : ℕ}
       (hjm : j ≤ m) (hmn : m ≤ n) {Z : Set (Tor (ellT S.L S.mT))},
       IsCubeUnion S (gridSide S (S.L ^ S.mM) m) Z → Z ⊆ cube4 S n k →
     ∀ (c : ZoneChart S Q Z j (hjn.trans (Nat.le_of_succ_le hn))) (z : Site (SequenceAverages.N0 S)),
@@ -174,9 +176,9 @@ theorem cube_box_term_action (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClose
     ∀ {η γ₀ : ℝ}, 0 < η → 0 ≤ γ₀ →
       sp S.L S.k (n + 1) * sup1On S (cube4 S n k) h ≤ γ₀ → sp S.L S.k n * sup1On S (cube4 S n k) H ≤ η →
       Cct * (η + γ₀) ≤ 1 → Cct * (sp S.L S.k j / sp S.L S.k n) * (η + γ₀) ≤ min α₀ α₁ →
-    ∀ d : ℝ, (∀ x, stepZeta S n k x ≠ 0 → ∀ y ∈ actSet S j z, d ≤ dist (S.ef x) y) →
+    ∀ d : ℝ, (∀ x, ζ x ≠ 0 → ∀ y ∈ actSet S j z, d ≤ dist (S.ef x) y) →
       ‖boxInt Q Z (hjn.trans (Nat.le_of_succ_le hn)) (fun B => actionW (hBase S.L j z) (zoneE c (dataL hG _ B))) h (cubeAp S n k Θ H)
-          (cubeFieldA S Θ (stepZeta S n k) H)‖ ≤
+          (cubeFieldA S Θ ζ H)‖ ≤
         Cct / min α₀ α₁ * (1600 * (c₁₅ * min α₀ α₁) ^ 2) * (sp S.L S.k j / sp S.L S.k n) * η *
           Real.exp (-(P₀.δ / 2) * max 0 (d / sp S.L S.k j - 3 / 2)) := by
   classical
@@ -185,7 +187,7 @@ theorem cube_box_term_action (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClose
   set a := min aT aT with hadef
   have ha : 0 < a := lt_min haT haT
   refine ⟨a, c₁₅, max (max (3 / c₀) (3 * K₀ / c₂₀)) (3 * C₂₀ * K₀) + 1, ha, hc₁₅, by positivity, ?_⟩
-  intro S Q hSL hSame hϱ hM hβd hM6 n hn k j hj1 hjn m hjm hmn Z hZm hZ4 c z hfarX α₀ α₁ hα₀ hα₁ hα₀a hα₁a
+  intro S Q hSL hSame hϱ hM hβd hM6 n hn k cζ ζ hζ j hj1 hjn m hjm hmn Z hZm hZ4 c z hfarX α₀ α₁ hα₀ hα₁ hα₀a hα₁a
     Θ hΘC hΘK h H hhl hHl η γ₀ hη hγ₀ hhs hHs hC1 hC2 d hd
   set Cct := max (max (3 / c₀) (3 * K₀ / c₂₀)) (3 * C₂₀ * K₀) + 1 with hCctdef
   have hnk : n ≤ S.k := Nat.le_of_succ_le hn
@@ -201,7 +203,7 @@ theorem cube_box_term_action (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClose
     have : 0 ≤ max (max (3 / c₀) (3 * K₀ / c₂₀)) (3 * C₂₀ * K₀) :=
       le_trans (by positivity) (le_max_left _ _)
     linarith only [this]
-  obtain ⟨hAl, hδl, -, hAb, hδb, -⟩ := cube_fields hG hnk k hΘC hΘK hHl hHs hM6 hjn
+  obtain ⟨hAl, hδl, -, hAb, hδb, -⟩ := cube_fields hG hnk k hζ hΘC hΘK hHl hHs hM6 hjn
   have hZj : IsCubeUnion S (gridSide S (S.L ^ S.mM) (j - 1)) Z := isCubeUnion_lower S hmk (by omega) hZm
   -- the gauge form in the unit `a_j`
   have hhb : ∀ μ x, x ∈ bondsOf (fineSet S Z) μ → sp S.L S.k j * ‖h μ x‖ ≤ hr * γ₀ := fun μ x hx => by
@@ -239,14 +241,14 @@ theorem cube_box_term_action (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClose
   have hpt : ∀ t ∈ Ι (0 : ℝ) 1, ‖fderiv ℂ (fun B => actionW (hBase S.L j z) (zoneE c (dataL hG _ B)))
       (projL hG (boxB Q Z j (hjn.trans hnk) h ((t : ℂ) • cubeAp S n k Θ H)))
       (projL hG (fderiv ℂ (boxB Q Z j (hjn.trans hnk) h) ((t : ℂ) • cubeAp S n k Θ H)
-        (cubeFieldA S Θ (stepZeta S n k) H)))‖ ≤
+        (cubeFieldA S Θ ζ H)))‖ ≤
       C₂₀ / min α₀ α₁ * (1600 * (c₁₅ * min α₀ α₁) ^ 2) * (K₀ * (3 * hr * η)) *
         Real.exp (-(P₀.δ / 2) * max 0 (d / sp S.L S.k j - 3 / 2)) := fun t ht => by
     rw [uIoc_of_le zero_le_one] at ht
     have ht1 : ‖(t : ℂ)‖ ≤ 1 := by rw [Complex.norm_real, Real.norm_of_nonneg ht.1.le]; exact ht.2
     refine hBT S Q hSL hSame hϱ hM hβd hmk hj1 hjm hZj c z hfarX hα₀ hα₁ (hα₀a.trans (min_le_left _ _))
       (hα₁a.trans (min_le_left _ _)) h
-      ((t : ℂ) • cubeAp S n k Θ H) (cubeFieldA S Θ (stepZeta S n k) H)
+      ((t : ℂ) • cubeAp S n k Θ H) (cubeFieldA S Θ ζ H)
       (fun μ x => (G.lieCSubmodule hG).smul_mem _ (hAl μ x)) hδl hhl (by positivity) hα le_rfl hαγ hrad
       (fun μ x _ => ?_) (fun μ x hx => hδb μ x ⟨hZ4 hx.1, hZ4 hx.2⟩) hhb d (fun μ x ⟨y, hy, hxy⟩ => ?_)
     · show sp S.L S.k j * ‖(t : ℂ) • cubeAp S n k Θ H μ x‖ ≤ _
@@ -258,11 +260,11 @@ theorem cube_box_term_action (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClose
           ‖(t : ℂ)‖ * (sp S.L S.k j * ‖cubeAp S n k Θ H μ x‖) := by ring
       rw [e]
       linarith only [h1, h2]
-    · have hz0 : stepZeta S n k x = 0 := by
+    · have hz0 : ζ x = 0 := by
         by_contra hne
         have := hd x hne y hy
         linarith only [this, hxy]
-      show Ad (Θ x) (zetaField S (stepZeta S n k) H μ x) = 0
+      show Ad (Θ x) (zetaField S ζ H μ x) = 0
       simp only [zetaField, hz0, Complex.ofReal_zero, zero_smul]
       simp [Ad]
   have hint := intervalIntegral.norm_integral_le_of_norm_le_const hpt

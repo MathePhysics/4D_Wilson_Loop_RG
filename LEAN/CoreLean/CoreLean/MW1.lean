@@ -1,4 +1,5 @@
 import CoreLean.BIS1
+import CoreLean.WalkTrip3
 
 /-! # `lem:minimiser-walks`(i)–(iii) on one sequence
 
@@ -62,12 +63,10 @@ theorem prod3 (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R)
     (h₃ : IsWalkFamily G κ₁ κ₂ 𝔔 B₃ p₃ δ ω₃ b₃ K₃) :
     let J := {t : I₁ × I₂ × I₃ // (ω₁ t.1).Linked (ω₂ t.2.1) ∧ (ω₂ t.2.1).Linked (ω₃ t.2.2)}
     let K := fun (t : J) (Φ : Quad S N) => (K₁ t.1.1 Φ).comp ((K₂ t.1.2.1 Φ).comp (K₃ t.1.2.2 Φ))
-    ∃ ω : J → RWalk hD RW,
-      (∀ t, (ω t).cubes = (ω₁ t.1.1).cubes ++ (ω₂ t.1.2.1).cubes ++ (ω₃ t.1.2.2).cubes) ∧
-      (∃ b : J → ℝ, IsWalkFamily G κ₁ κ₄ 𝔔
+    (∃ b : J → ℝ, IsWalkFamily G κ₁ κ₄ 𝔔
         ((S.toContSeq).c1 (1 / 4) δ' * (S.L : ℝ) ^ (p₂ + p₃).natAbs * countN2 S.L RW * B₁ *
           ((S.toContSeq).c1 (1 / 4) δ * (S.L : ℝ) ^ p₃.natAbs * countN2 S.L RW * B₂ * B₃))
-        (p₁ + (p₂ + p₃)) (δ' / 2) ω b K) ∧
+        (p₁ + (p₂ + p₃)) (δ' / 2) (trip3W ω₁ ω₂ ω₃) b K) ∧
       ∀ (Φ : Quad S N) (A₁ : E₃ →L[ℂ] E₄) (A₂ : E₂ →L[ℂ] E₃) (A₃ : E₁ →L[ℂ] E₂), Admissible hD RW 𝔔 Set.univ Φ →
         IsWalkExpansion K₁ Φ A₁ → IsWalkExpansion K₂ Φ A₂ → IsWalkExpansion K₃ Φ A₃ →
         IsWalkExpansion K Φ (A₁.comp (A₂.comp A₃)) := by
@@ -85,8 +84,8 @@ theorem prod3 (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R)
       invFun := fun q => ⟨(q.1.1, q.1.2.1.1, q.1.2.1.2), (hlink _ _).1 q.2, q.1.2.2⟩
       left_inv := fun _ => rfl
       right_inv := fun _ => rfl }
-  refine ⟨fun t => ω' (e t), fun t => ?_, ⟨_, hf'.equiv e⟩, fun Φ A₁ A₂ A₃ hΦ e₁ e₂ e₃ => ?_⟩
-  · rw [hc', hc₂₃, List.append_assoc]
+  refine ⟨⟨_, (hf'.equiv e).congr_walks' fun t => ?_⟩, fun Φ A₁ A₂ A₃ hΦ e₁ e₂ e₃ => ?_⟩
+  · rw [hc', hc₂₃]
     rfl
   · exact (hx' Φ A₁ _ hΦ e₁ (hx₂₃ Φ A₂ A₃ hΦ e₂ e₃)).equiv e
 
@@ -136,9 +135,7 @@ theorem minimiser_walks_i (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L) 
       countN2 S.L RW ^ 2 * Cπ * Clf * CXinv
     let JH := {t : IP × IQs × IM // (ωP t.1).Linked (ωQs t.2.1) ∧ (ωQs t.2.1).Linked (ωM t.2.2)}
     let KH := fun (t : JH) (Φ : Quad S N) => (KP t.1.1 Φ).comp ((KQs t.1.2.1 Φ).comp (KM t.1.2.2 Φ))
-    ∃ ωH : JH → RWalk hD RW,
-      (∀ t, (ωH t).cubes = (ωP t.1.1).cubes ++ (ωQs t.1.2.1).cubes ++ (ωM t.1.2.2).cubes) ∧
-      (∃ bH : JH → ℝ, IsWalkFamily G (dataKind S) (fieldKind1 β) 𝔔 CH (-1) (δD / 2 ^ 5) ωH bH KH) ∧
+    (∃ bH : JH → ℝ, IsWalkFamily G (dataKind S) (fieldKind1 β) 𝔔 CH (-1) (δD / 2 ^ 5) (trip3W ωP ωQs ωM) bH KH) ∧
       ∀ (Φ : Quad S N) (Pop : F1 →L[ℂ] F1) (Qsop : E →L[ℂ] F1) (Mop' : E →L[ℂ] E), Admissible hD RW 𝔔 Set.univ Φ →
         IsWalkExpansion KP Φ Pop → IsWalkExpansion KQs Φ Qsop → IsWalkExpansion KM Φ Mop' →
         IsWalkExpansion KH Φ (Pop.comp (Qsop.comp Mop')) := by
@@ -154,12 +151,12 @@ theorem minimiser_walks_i (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L) 
     have : δ₀ / 2 ^ 18 ≤ δ₀ / 4 := div_le_div_of_nonneg_left hδ₀.le (by norm_num) (by norm_num)
     linarith)
   have hM'' := hM'.congr_params rfl rfl (show δD / 8 = δD / 2 ^ 3 by norm_num)
-  obtain ⟨ωH, hcH, ⟨bH, hfH⟩, hxH⟩ := prod3 (hD := hD) (G := G) h28 hsep dk dk sk1 fk1
+  obtain ⟨⟨bH, hfH⟩, hxH⟩ := prod3 (hD := hD) (G := G) h28 hsep dk dk sk1 fk1
     (show (0 : ℝ) < δD / 2 ^ 3 by positivity) (show (0 : ℝ) < δD / 2 ^ 4 by positivity)
     (show δD / 2 ^ 4 ≤ δD / 2 ^ 3 / 2 by ring_nf; exact le_rfl) (large_r1 hLD (by norm_num))
     (large_log hLD (by norm_num) (by norm_num)) (large_r1 hLD (by norm_num))
     (large_log hLD (by norm_num) (by norm_num)) hP' hQs' hM''
-  refine ⟨ωH, hcH, ⟨bH, hfH.congr_params ?_ (by norm_num) (by ring)⟩, hxH⟩
+  refine ⟨⟨bH, hfH.congr_params ?_ (by norm_num) (by ring)⟩, hxH⟩
   simp only [CH, Int.reduceNeg, Int.reduceAdd, Int.reduceAbs, Int.natAbs_neg]
   norm_num
   ring
@@ -184,9 +181,8 @@ theorem minimiser_walks_ii (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L)
       countN2 S.L RW ^ 2 * Bw' * Clf * Cinv
     let JH0 := {t : IG × IQsY × IYi // (ωG t.1).Linked (ωQsY t.2.1) ∧ (ωQsY t.2.1).Linked (ωYi t.2.2)}
     let KH0 := fun (t : JH0) (Φ : Quad S N) => (KG t.1.1 Φ).comp ((KQsY t.1.2.1 Φ).comp (KYi t.1.2.2 Φ))
-    ∃ ωH0 : JH0 → RWalk hD RW,
-      (∀ t, (ωH0 t).cubes = (ωG t.1.1).cubes ++ (ωQsY t.1.2.1).cubes ++ (ωYi t.1.2.2).cubes) ∧
-      (∃ bH0 : JH0 → ℝ, IsWalkFamily G (dataKind S) (fieldKind1 β) 𝔔Y CH0 (-1) (θΓ / 2 ^ 5) ωH0 bH0 KH0) ∧
+    (∃ bH0 : JH0 → ℝ, IsWalkFamily G (dataKind S) (fieldKind1 β) 𝔔Y CH0 (-1) (θΓ / 2 ^ 5) (trip3W ωG ωQsY ωYi) bH0
+        KH0) ∧
       (∀ t (Φ Φ' : Quad S N), Φ.U = Φ'.U → KH0 t Φ = KH0 t Φ') ∧
       ∀ (Φ : Quad S N) (Gop : F1 →L[ℂ] F1) (Qsop : E →L[ℂ] F1) (Yiop : E →L[ℂ] E), Admissible hD RW 𝔔Y Set.univ Φ →
         IsWalkExpansion KG Φ Gop → IsWalkExpansion KQsY Φ Qsop → IsWalkExpansion KYi Φ Yiop →
@@ -198,12 +194,12 @@ theorem minimiser_walks_ii (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L)
   have hG'' := hG'.mono_rate sk1.nonneg (show θΓ / 2 ^ 4 ≤ δ₀ / 4 by linarith)
   have hQsY' := hQsY.mono_rate dk.nonneg (show θΓ / 2 ^ 3 ≤ δ₀ / 4 by linarith)
   have hYi' := hYi.congr_params rfl rfl (show θΓ / 8 = θΓ / 2 ^ 3 by norm_num)
-  obtain ⟨ωH0, hcH0, ⟨bH0, hfH0⟩, hxH0⟩ := prod3 (hD := hD) (G := G) h28 hsep dk dk sk1 fk1
+  obtain ⟨⟨bH0, hfH0⟩, hxH0⟩ := prod3 (hD := hD) (G := G) h28 hsep dk dk sk1 fk1
     (show (0 : ℝ) < θΓ / 2 ^ 3 by positivity) (show (0 : ℝ) < θΓ / 2 ^ 4 by positivity)
     (show θΓ / 2 ^ 4 ≤ θΓ / 2 ^ 3 / 2 by ring_nf; exact le_rfl) (large_r1 hLΓ (by norm_num))
     (large_log hLΓ (by norm_num) (by norm_num)) (large_r1 hLΓ (by norm_num))
     (large_log hLΓ (by norm_num) (by norm_num)) hG'' hQsY' hYi'
-  refine ⟨ωH0, hcH0, ⟨bH0, hfH0.congr_params ?_ (by norm_num) (by ring)⟩, fun t Φ Φ' h => ?_, hxH0⟩
+  refine ⟨⟨bH0, hfH0.congr_params ?_ (by norm_num) (by ring)⟩, fun t Φ Φ' h => ?_, hxH0⟩
   · simp only [CH0, Int.reduceNeg, Int.reduceAdd, Int.reduceAbs, Int.natAbs_neg]
     norm_num
     ring
@@ -231,10 +227,8 @@ theorem minimiser_walks_iii (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L
       countN2 S.L RW ^ 2 * CXinv * Clf * Cπ
     let JT := {t : IM × IQ × IW // (ωM t.1).Linked (ωQ t.2.1) ∧ (ωQ t.2.1).Linked (ωW t.2.2)}
     let KT := fun (t : JT) (Φ : Quad S N) => (KM t.1.1 Φ).comp ((KQ t.1.2.1 Φ).comp (KW t.1.2.2 Φ))
-    ∃ ωT : JT → RWalk hD RW,
-      (∀ t, (ωT t).cubes = (ωM t.1.1).cubes ++ (ωQ t.1.2.1).cubes ++ (ωW t.1.2.2).cubes) ∧
-      (∃ bT : JT → ℝ, IsWalkFamily G (divKind β) (dataKind S) 𝔔 CT' 0 (δD / 2 ^ 4) ωT bT KT) ∧
-      (∀ t Φ s (c : LBond S), cm c ∉ enl (ωT t).first.1 0 → KT t Φ s c = 0) ∧
+    (∃ bT : JT → ℝ, IsWalkFamily G (divKind β) (dataKind S) 𝔔 CT' 0 (δD / 2 ^ 4) (trip3W ωM ωQ ωW) bT KT) ∧
+      (∀ t Φ s (c : LBond S), cm c ∉ enl (trip3W ωM ωQ ωW t).first.1 0 → KT t Φ s c = 0) ∧
       ∀ (Φ : Quad S N) (Mop' : E →L[ℂ] E) (Qop : F1 →L[ℂ] E) (Wop : E3 →L[ℂ] F1), Admissible hD RW 𝔔 Set.univ Φ →
         IsWalkExpansion KM Φ Mop' → IsWalkExpansion KQ Φ Qop → IsWalkExpansion KW Φ Wop →
         IsWalkExpansion KT Φ (Mop'.comp (Qop.comp Wop)) := by
@@ -248,16 +242,16 @@ theorem minimiser_walks_iii (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L
   have hQ' := hQ.mono_rate fk1.nonneg (show δ₀ / 2 ^ 18 ≤ δ₀ / 4 by
     exact div_le_div_of_nonneg_left hδ₀.le (by norm_num) (by norm_num))
   have hM'' := hM'.congr_params rfl rfl (show δD / 8 = δD / 2 ^ 3 by norm_num)
-  obtain ⟨ωT, hcT, ⟨bT, hfT⟩, hxT⟩ := prod3 (hD := hD) (G := G) h28 hsep vk fk1 dk dk
+  obtain ⟨⟨bT, hfT⟩, hxT⟩ := prod3 (hD := hD) (G := G) h28 hsep vk fk1 dk dk
     hπ0 (show (0 : ℝ) < δD / 2 ^ 3 by positivity) (show δD / 2 ^ 3 ≤ δ₀ / 2 ^ 18 / 2 by linarith)
     (large_r1 hL0 (k := 18) (by norm_num)) (large_log hL0 (k := 18) (p := 1) (by norm_num) (by norm_num))
     (large_r1 hLD (by norm_num)) (large_log hLD (by norm_num) (by norm_num)) hM'' hQ' hW
-  refine ⟨ωT, hcT, ⟨bT, hfT.congr_params ?_ (by norm_num) (by ring)⟩, fun t Φ s c hc => ?_, hxT⟩
+  refine ⟨⟨bT, hfT.congr_params ?_ (by norm_num) (by ring)⟩, fun t Φ s c hc => ?_, hxT⟩
   · simp only [CT', Int.reduceAdd, Int.reduceAbs]
     norm_num
     ring
   · rw [RWalk.first_of_append' (a := ωM t.1.1) (l := (ωQ t.1.2.1).cubes ++ (ωW t.1.2.2).cubes)
-      (by rw [hcT, List.append_assoc])] at hc
+      (trip3W_cubes ωM ωQ ωW t)] at hc
     exact hMs _ Φ _ c hc
 
 end WalkFamilies

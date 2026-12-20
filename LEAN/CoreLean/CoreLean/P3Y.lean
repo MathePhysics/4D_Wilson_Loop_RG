@@ -56,8 +56,10 @@ theorem y_family_perS {G : GaugeGroup N} (hG : G.LieInput) {S : SeqDom} {hM : 12
       IsWalkExpansion KG Φ (LinearMap.toContinuousLinearMap (SFBounds.GsD S hG (fun _ => True)
         (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) Φ.U 1 (S.ef ⁻¹' (Set.univ : Set (Tor (ellT S.L S.mT))))
         (PairConcrete.aC_ne S)))) :
-    ∃ (I : Type) (ωY : I → RWalk hD RW) (bY : I → ℝ)
-      (KY : I → Quad S N → (LBond S → Mat) →L[ℂ] (LBond S → Mat)),
+    let ωY := tripleWalk (walkZ hD RW) (fun ι => (ωG ι).lift hRW2) (walkZ hD RW)
+    let KY := fun (t : TripleIdx (walkZ hD RW) (fun ι => (ωG ι).lift hRW2) (walkZ hD RW)) (Φ : Quad S N) =>
+      (KQ t.1.1 Φ).comp ((KG t.1.2.1 Φ.reset).comp (KQs t.1.2.2 Φ))
+    ∃ bY : TripleIdx (walkZ hD RW) (fun ι => (ωG ι).lift hRW2) (walkZ hD RW) → ℝ,
       IsWalkFamily G (dataKind S) (dataKind S) (Qu (hM := hM) (hR := hR) (N := N) G ccube)
         ((S.toContSeq).c1 (1 / 4) (δ₀ / 8) * (S.toContSeq).c1 (1 / 4) (δ₀ / 4) * S.L * countN2 S.L RW ^ 2 *
           Clf ^ 2 * (2 * Bw)) 2 (δ₀ / 16) ωY bY KY ∧
@@ -65,6 +67,7 @@ theorem y_family_perS {G : GaugeGroup N} (hG : G.LieInput) {S : SeqDom} {hM : 12
       (∀ Φ : Quad S N, Admissible hD RW (Qu (hM := hM) (hR := hR) (N := N) G ccube) Set.univ Φ →
         WalkConfig G S Set.univ aw Φ.U →
         IsWalkExpansion KY Φ (yop S hG (S.ef ⁻¹' (Set.univ : Set (Tor (ellT S.L S.mT)))) Φ.U)) := by
+  intro ωY KY
   have suL : ∀ q r Φ, Φ ∈ Qu (hM := hM) (hR := hR) (N := N) G ccube q r →
       Φ ∈ Qu (hM := hM) (hR := hR) (N := N) G cL q r := fun q r Φ h => Qu_mono' G hc3 q r h
   have suw : ∀ q r Φ, Φ ∈ Qu (hM := hM) (hR := hR) (N := N) G ccube q r →
@@ -94,7 +97,7 @@ theorem y_family_perS {G : GaugeGroup N} (hG : G.LieInput) {S : SeqDom} {hM : 12
     · rw [walkZ_cubes, List.mem_singleton] at hc
       rw [hc]
       exact Nat.zero_le _
-  refine ⟨_, _, bY, _, hYf, hradY, fun t Φ Φ' h => ?_, fun Φ hΦ hWC => ?_⟩
+  refine ⟨bY, hYf, hradY, fun t Φ Φ' h => ?_, fun Φ hΦ hWC => ?_⟩
   · show (KQ t.1.1 Φ).comp ((KG t.1.2.1 Φ.reset).comp (KQs t.1.2.2 Φ)) =
       (KQ t.1.1 Φ').comp ((KG t.1.2.1 Φ'.reset).comp (KQs t.1.2.2 Φ'))
     rw [hQU _ _ _ h, reset_U KG _ _ _ h, hQsU _ _ _ h]

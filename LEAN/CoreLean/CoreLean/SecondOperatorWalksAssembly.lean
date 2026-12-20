@@ -118,48 +118,76 @@ theorem sow_perS {G : GaugeGroup N} (hG : G.LieInput) {RW : ℕ} (h28 : 28 ≤ S
     let Zop := fun Φ : Quad S N => (cl (Qseq S (fun _ => True) lgM Φ.U)).comp
       ((cl (gcD hG DD Φ - GsD S hG (fun _ => True) lgM Φ.U 1 DD (PairConcrete.aC_ne S))).comp
         (cl (QseqStar S (fun _ => True) lgM Φ.U)))
+    -- the families of (i) and (iv) (`sow_i_gen` with the right factors `G` and `V`)
+    let ωC := serW (prodW ωG ωΔ)
+    let KC := serK (ω := prodW ωG ωΔ) (prodK (ω := ωG) (ω' := ωΔ) KG KΔ)
+    let ωA := prodW ωC ωG
+    let KA := prodK (ω := ωC) (ω' := ωG) KC KG
+    let ωB := Sum.elim ωG ωA
+    let KB := Sum.elim KG KA
+    let ωD := prodW ωC ωV
+    let KD := prodK (ω := ωC) (ω' := ωV) KC KV
+    let ωE := Sum.elim ωV ωD
+    let KE := Sum.elim KV KD
+    -- the families of (ii) (`block_inverse_general_perS` with the middle factor `A`)
+    let ωZ := trip3W ωQ ωA ωQs
+    let KZ := lbKZ (ωQ := ωQ) (ωP := ωA) (ωQs := ωQs) KQ KA KQs
+    let ωI := Sum.elim ωY (pbJPW ωY ωZ)
+    let KI := pbK (ωY := ωY) (ωZ := ωZ) KY KZ
+    -- the families of (iii) and of the last one (`sow_iii_gen` with `G_c` from `B`, the right factors `B` and `E`)
+    let ωF3 := prodW ωQs (prodW ωI (prodW ωQ ωB))
+    let KF3 := prodK (ω := ωQs) (ω' := prodW ωI (prodW ωQ ωB)) KQs
+      (prodK (ω := ωI) (ω' := prodW ωQ ωB) KI (prodK (ω := ωQ) (ω' := ωB) KQ KB))
+    let ωF := Sum.elim ωB (prodW ωB ωF3)
+    let KF := Sum.elim KB (fun (q : ProdIdx ωB ωF3) (Φ : Quad S N) => -(prodK (ω := ωB) (ω' := ωF3) KB KF3 q Φ))
+    let ωH3 := prodW ωQs (prodW ωI (prodW ωQ ωE))
+    let KH3 := prodK (ω := ωQs) (ω' := prodW ωI (prodW ωQ ωE)) KQs
+      (prodK (ω := ωI) (ω' := prodW ωQ ωE) KI (prodK (ω := ωQ) (ω' := ωE) KQ KE))
+    let ωH := Sum.elim ωE (prodW ωB ωH3)
+    let KH := Sum.elim KE (fun (q : ProdIdx ωB ωH3) (Φ : Quad S N) => -(prodK (ω := ωB) (ω' := ωH3) KB KH3 q Φ))
     -- (i)
     (∀ Φ, good Φ → IsUnit (ckern (piF1 hG DD)
       (DeltaAD S hG (fun _ => True) lgM Φ.U 1 DD (PairConcrete.aC_ne S) - delta2D hG DD Φ))) ∧
-    (∃ (I : Type) (ω : I → RWalk hD RW) (b : I → ℝ) (K : I → Quad S N → Forms →L[ℂ] Forms),
-      IsWalkFamily G (sourceKind1 (N := N) (S := S)) (fieldKind1 β) 𝔔 θc' 1 (δD / 2 ^ 6 / 2 / 2 / 2) ω b K ∧
-      ∀ Φ, good Φ → IsWalkExpansion K Φ (Gc Φ - Gv Φ)) ∧
-    (∃ (I : Type) (ω : I → RWalk hD RW) (b : I → ℝ) (K : I → Quad S N → Forms →L[ℂ] Forms),
-      IsWalkFamily G (sourceKind1 (N := N) (S := S)) (fieldKind1 β) 𝔔 (BG + θc') 1 (δD / 2 ^ 6 / 2 / 2 / 2) ω b K ∧
-      ∀ Φ, good Φ → IsWalkExpansion K Φ (Gc Φ)) ∧
+    (∃ b : ProdIdx ωC ωG → ℝ,
+      IsWalkFamily G (sourceKind1 (N := N) (S := S)) (fieldKind1 β) 𝔔 θc' 1 (δD / 2 ^ 6 / 2 / 2 / 2) ωA b KA ∧
+      ∀ Φ, good Φ → IsWalkExpansion KA Φ (Gc Φ - Gv Φ)) ∧
+    (∃ b : IG ⊕ ProdIdx ωC ωG → ℝ,
+      IsWalkFamily G (sourceKind1 (N := N) (S := S)) (fieldKind1 β) 𝔔 (BG + θc') 1 (δD / 2 ^ 6 / 2 / 2 / 2) ωB b KB ∧
+      ∀ Φ, good Φ → IsWalkExpansion KB Φ (Gc Φ)) ∧
     -- (ii)
-    (∃ (I : Type) (ω : I → RWalk hD RW) (b : I → ℝ) (K : I → Quad S N → E →L[ℂ] E),
-      IsWalkFamily G (dataKind S) (dataKind S) 𝔔 θZ 2 (δπ / 4) ω b K ∧ ∀ Φ, good Φ → IsWalkExpansion K Φ (Zop Φ)) ∧
-    (∃ (I : Type) (ω : I → RWalk hD RW) (b : I → ℝ) (K : I → Quad S N → E →L[ℂ] E),
-      IsWalkFamily G (dataKind S) (dataKind S) 𝔔 CXI (-2) (δD' / 8) ω b K ∧
-      (∀ j Φ (f f' : E), (∀ c : LBond S, cm c ∈ enl (ω j).last.1 0 → f c = f' c) → K j Φ f = K j Φ f') ∧
+    (∃ b : Trip3 ωQ ωA ωQs → ℝ,
+      IsWalkFamily G (dataKind S) (dataKind S) 𝔔 θZ 2 (δπ / 4) ωZ b KZ ∧ ∀ Φ, good Φ → IsWalkExpansion KZ Φ (Zop Φ)) ∧
+    (∃ b : IY ⊕ pbJP ωY ωZ → ℝ,
+      IsWalkFamily G (dataKind S) (dataKind S) 𝔔 CXI (-2) (δD' / 8) ωI b KI ∧
+      (∀ j Φ (f f' : E), (∀ c : LBond S, cm c ∈ enl (ωI j).last.1 0 → f c = f' c) → KI j Φ f = KI j Φ f') ∧
       ∀ Φ, good Φ → ∃ Inv : E →L[ℂ] E,
         (yop S hG DD Φ.U + zsum hG γb hD + Zop Φ).comp Inv = ContinuousLinearMap.id ℂ E ∧
         Inv.comp (yop S hG DD Φ.U + zsum hG γb hD + Zop Φ) = ContinuousLinearMap.id ℂ E ∧
-        IsWalkExpansion K Φ Inv ∧
+        IsWalkExpansion KI Φ Inv ∧
         cinv (piFun hG (LBond S)) (Qseq S (fun _ => True) lgM Φ.U ∘ₗ gcD hG DD Φ ∘ₗ
           QseqStar S (fun _ => True) lgM Φ.U) = (Inv : E →ₗ[ℂ] E) * piFun hG (LBond S)) ∧
     -- (iii)
-    (∃ (I : Type) (ω : I → RWalk hD RW) (b : I → ℝ) (K : I → Quad S N → Forms →L[ℂ] Forms),
+    (∃ b : (IG ⊕ ProdIdx ωC ωG) ⊕ ProdIdx ωB ωF3 → ℝ,
       IsWalkFamily G (sourceKind1 (N := N) (S := S)) (fieldKind1 β) 𝔔 ((BG + θc') + C4 (BG + θc')) 1
-        (δ3 / 2 / 2 / 2 / 2) ω b K ∧
-      ∀ Φ, good Φ → IsWalkExpansion K Φ (cl (gtD hG DD Φ))) ∧
+        (δ3 / 2 / 2 / 2 / 2) ωF b KF ∧
+      ∀ Φ, good Φ → IsWalkExpansion KF Φ (cl (gtD hG DD Φ))) ∧
     -- (iv)
-    (∃ (I : Type) (ω : I → RWalk hD RW) (b : I → ℝ) (K : I → Quad S N → E3 →L[ℂ] Forms),
-      IsWalkFamily G (divKind β) (fieldKind1 β) 𝔔 θd' 1 (δD / 2 ^ 6 / 2 / 2 / 2) ω b K ∧
-      ∀ Φ, good Φ → IsWalkExpansion K Φ ((Gc Φ - Gv Φ).comp (cl (fSource Φ.U)))) ∧
-    (∃ (I : Type) (ω : I → RWalk hD RW) (b : I → ℝ) (K : I → Quad S N → E3 →L[ℂ] Forms),
-      IsWalkFamily G (divKind β) (fieldKind1 β) 𝔔 (CG + θd') 1 (δD / 2 ^ 6 / 2 / 2 / 2) ω b K ∧
-      ∀ Φ, good Φ → IsWalkExpansion K Φ ((Gc Φ).comp (cl (fSource Φ.U)))) ∧
-    ∃ (I : Type) (ω : I → RWalk hD RW) (b : I → ℝ) (K : I → Quad S N → E3 →L[ℂ] Forms),
-      (∀ i, (ω i).first.2 = 0 ∧ (ω i).last.2 = 0) ∧
-      (∃ K' : I → Quad S N → Forms →L[ℂ] Forms, (∀ i Φ, K i Φ = (K' i Φ).comp (cl (fSource Φ.U))) ∧
+    (∃ b : ProdIdx ωC ωV → ℝ,
+      IsWalkFamily G (divKind β) (fieldKind1 β) 𝔔 θd' 1 (δD / 2 ^ 6 / 2 / 2 / 2) ωD b KD ∧
+      ∀ Φ, good Φ → IsWalkExpansion KD Φ ((Gc Φ - Gv Φ).comp (cl (fSource Φ.U)))) ∧
+    (∃ b : IV ⊕ ProdIdx ωC ωV → ℝ,
+      IsWalkFamily G (divKind β) (fieldKind1 β) 𝔔 (CG + θd') 1 (δD / 2 ^ 6 / 2 / 2 / 2) ωE b KE ∧
+      ∀ Φ, good Φ → IsWalkExpansion KE Φ ((Gc Φ).comp (cl (fSource Φ.U)))) ∧
+    ∃ b : (IV ⊕ ProdIdx ωC ωV) ⊕ ProdIdx ωB ωH3 → ℝ,
+      (∀ i, (ωH i).first.2 = 0 ∧ (ωH i).last.2 = 0) ∧
+      (∃ K' : (IV ⊕ ProdIdx ωC ωV) ⊕ ProdIdx ωB ωH3 → Quad S N → Forms →L[ℂ] Forms, (∀ i Φ, KH i Φ = (K' i Φ).comp (cl (fSource Φ.U))) ∧
         (∀ i Φ (Ω : Set (Site (SequenceAverages.N0 S))),
-          (∀ μ x, x ∈ enl (ω i).last.1 0 → x ∈ bondsOf Ω μ) → (K' i Φ).comp (LinearMap.toContinuousLinearMap (piF1 hG Ω)) = K' i Φ)) ∧
-      LieValued G K ∧ (∀ i Φ f μ x, x ∉ enl (ω i).first.1 0 → K i Φ f μ x = 0) ∧
-      IsWalkFamily G (divKind β) (fieldKind1 β) 𝔔 ((CG + θd') + C4 (CG + θd')) 1 (δ3 / 2 / 2 / 2 / 2) ω b K ∧
-      ∀ Φ, good Φ → IsWalkExpansion K Φ ((cl (gtD hG DD Φ)).comp (cl (fSource Φ.U))) := by
-  intro c1 N2 θc θc' θd' δπ δD' θZ CXI δ3 C4 Gc Gv Zop
+          (∀ μ x, x ∈ enl (ωH i).last.1 0 → x ∈ bondsOf Ω μ) → (K' i Φ).comp (LinearMap.toContinuousLinearMap (piF1 hG Ω)) = K' i Φ)) ∧
+      LieValued G KH ∧ (∀ i Φ f μ x, x ∉ enl (ωH i).first.1 0 → KH i Φ f μ x = 0) ∧
+      IsWalkFamily G (divKind β) (fieldKind1 β) 𝔔 ((CG + θd') + C4 (CG + θd')) 1 (δ3 / 2 / 2 / 2 / 2) ωH b KH ∧
+      ∀ Φ, good Φ → IsWalkExpansion KH Φ ((cl (gtD hG DD Φ)).comp (cl (fSource Φ.U))) := by
+  intro c1 N2 θc θc' θd' δπ δD' θZ CXI δ3 C4 Gc Gv Zop ωC KC ωA KA ωB KB ωD KD ωE KE ωZ KZ ωI KI ωF3 KF3 ωF KF ωH3 KH3
+    ωH KH
   have fk1 := fieldKind1_isBlockNorm (N := N) (S := S) β
   have sk1 := sourceKind1_isBlockNorm (N := N) (S := S)
   have dk := dataKind_isBlockNorm (N := N) S (dataKind_hRM hR)
@@ -183,10 +211,10 @@ theorem sow_perS {G : GaugeGroup N} (hG : G.LieInput) {RW : ℕ} (h28 : 28 ≤ S
   have hr2 : (S.toContSeq).r1 (1 / 2) (δD / 2 ^ 6 / 2 / 2) ≤ RM := by rw [e6]; exact (hk 8 (by norm_num)).2.1
   have hr3 : (S.toContSeq).r1 (1 / 4) (δD / 2 ^ 6 / 2 / 2) ≤ RM := by rw [e6]; exact (hk 8 (by norm_num)).1
   have hlog3 : 4 * Real.log S.L ≤ δD / 2 ^ 6 / 2 / 2 * RM := by rw [e6]; linarith only [(hk 8 (by norm_num)).2.2, hL0]
-  obtain ⟨hunit, ⟨IA, ωA, bA, KA, -, -, -, -, -, hAf, hAx⟩, ⟨IB, ωB, bB, KB, hBr, -, -, hBL, hBV, hBf, hBx⟩⟩ := sow_i_gen hD hG h28 hsep β
+  obtain ⟨hunit, ⟨bA, -, -, -, -, -, hAf, hAx⟩, ⟨bB, hBr, -, -, hBL, hBV, hBf, hBx⟩⟩ := sow_i_gen hD hG h28 hsep β
     (by positivity) hr1 hlog1 hr2 hr3 hlog3 hsmall1 hgood hKG hGf eG hΔf eΔ sourceKind1 sk1
     (fun _ => ContinuousLinearMap.id ℂ Forms) hGf (fun Φ hΦ => (eG Φ hΦ).of_eq (ContinuousLinearMap.ext fun _ => rfl))
-  obtain ⟨-, ⟨ID, ωD, bD, KD, -, -, -, -, -, hDf, hDx⟩, ⟨IE, ωE, bE, KE, hEr, hEl, hEfac, hEL, hEV, hEf, hEx⟩⟩ := sow_i_gen hD hG h28 hsep β
+  obtain ⟨-, ⟨bD, -, -, -, -, -, hDf, hDx⟩, ⟨bE, hEr, hEl, hEfac, hEL, hEV, hEf, hEx⟩⟩ := sow_i_gen hD hG h28 hsep β
     (by positivity) hr1 hlog1 hr2 hr3 hlog3 hsmall1 hgood hKG hGf eG hΔf eΔ (divKind β) dvk
     (fun Φ => cl (fSource Φ.U)) hVf (fun Φ hΦ => (eV Φ hΦ).of_eq (ContinuousLinearMap.ext fun _ => rfl))
   have hAx' : ∀ Φ, good Φ → IsWalkExpansion KA Φ (Gc Φ - Gv Φ) := fun Φ hΦ =>
@@ -211,7 +239,7 @@ theorem sow_perS {G : GaugeGroup N} (hG : G.LieInput) {RW : ℕ} (h28 : 28 ≤ S
     rw [e9, div_two_pow_succ]; exact (hk 10 (by norm_num)).1
   have hlog' : 4 * Real.log S.L ≤ δD / 2 ^ 9 * 2 ^ 18 / 2 ^ 18 / 2 * RM := by
     rw [e9, div_two_pow_succ]; linarith only [(hk 10 (by norm_num)).2.2, hL0]
-  obtain ⟨⟨IZ, ωZ, bZ, KZ, hZf, hZx⟩, ⟨II, ωI, bI, KI, hIf, hIr, hIx⟩⟩ :=
+  obtain ⟨⟨bZ, hZf, hZx⟩, ⟨bI, hIf, hIr, hIx⟩⟩ :=
     block_inverse_general_perS hG (fun Φ => DeltaAD S hG (fun _ => True) lgM Φ.U 1 DD (PairConcrete.aC_ne S) -
       delta2D hG DD Φ) h28 hsep hD β hδ₀ hr1' hr2' hlog' h𝔔 hgood hQlie hCinv hθΓ hQf hP hQsf eQ
       (fun Φ hΦ => (hAx' Φ hΦ).of_eq (ContinuousLinearMap.ext fun _ => rfl)) eQs hYf hYU hYr eY hpar hsmall2
@@ -247,17 +275,17 @@ theorem sow_perS {G : GaugeGroup N} (hG : G.LieInput) {RW : ℕ} (h28 : 28 ≤ S
         QseqStar S (fun _ => True) lgM Φ.U) = (Inv : E →ₗ[ℂ] E) * piFun hG (LBond S) := fun Φ hΦ => by
     obtain ⟨Inv, -, -, hx, hc⟩ := hIx Φ hΦ
     exact ⟨Inv, hx, hc⟩
-  obtain ⟨IF, ωF, bF, KF, -, -, -, -, -, hFf, hFx⟩ := sow_iii_gen hD hG h28 hsep β hδ3 hr30 hr31 hr32 hr33 hlog3' hgood hQlie
+  obtain ⟨bF, -, -, -, -, -, hFf, hFx⟩ := sow_iii_gen hD hG h28 hsep β hδ3 hr30 hr31 hr32 hr33 hlog3' hgood hQlie
     hBf3 hBx' hQf3 eQ hQsf3 eQs hIf3 eI sourceKind1 sk1 (fun _ => ContinuousLinearMap.id ℂ Forms) hBf3
     (fun Φ hΦ => (hBx' Φ hΦ).of_eq (ContinuousLinearMap.ext fun _ => rfl))
   have hEf3 := hEf.mono_rate dvk.nonneg hle3
-  obtain ⟨IH, ωH, bH, KH, hHr, hHl, hHfac, hHL, hHV, hHf, hHx⟩ := sow_iii_gen hD hG h28 hsep β hδ3 hr30 hr31 hr32 hr33 hlog3' hgood hQlie
+  obtain ⟨bH, hHr, hHl, hHfac, hHL, hHV, hHf, hHx⟩ := sow_iii_gen hD hG h28 hsep β hδ3 hr30 hr31 hr32 hr33 hlog3' hgood hQlie
     hBf3 hBx' hQf3 eQ hQsf3 eQs hIf3 eI (divKind β) dvk (fun Φ => cl (fSource Φ.U)) hEf3 hEx
-  refine ⟨hunit, ⟨IA, ωA, bA, KA, hAf, hAx'⟩, ⟨IB, ωB, bB, KB, hBf, hBx'⟩,
-    ⟨IZ, ωZ, bZ, KZ, hZf, fun Φ hΦ => hZx Φ hΦ⟩, ⟨II, ωI, bI, KI, hIf, hIr, fun Φ hΦ => hIx Φ hΦ⟩,
-    ⟨IF, ωF, bF, KF, hFf, fun Φ hΦ => (hFx Φ hΦ).of_eq (ContinuousLinearMap.ext fun _ => rfl)⟩, ⟨ID, ωD, bD, KD, hDf, hDx⟩,
-    ⟨IE, ωE, bE, KE, hEf, hEx⟩,
-    ⟨IH, ωH, bH, KH, fun i => ⟨hHr (hBr hGr hGr) (hEr hGr hVr) i, hHl (hEl hVl) i⟩, hHfac (hEfac hVfac),
+  refine ⟨hunit, ⟨bA, hAf, hAx'⟩, ⟨bB, hBf, hBx'⟩,
+    ⟨bZ, hZf, fun Φ hΦ => hZx Φ hΦ⟩, ⟨bI, hIf, hIr, fun Φ hΦ => hIx Φ hΦ⟩,
+    ⟨bF, hFf, fun Φ hΦ => (hFx Φ hΦ).of_eq (ContinuousLinearMap.ext fun _ => rfl)⟩, ⟨bD, hDf, hDx⟩,
+    ⟨bE, hEf, hEx⟩,
+    ⟨bH, fun i => ⟨hHr (hBr hGr hGr) (hEr hGr hVr) i, hHl (hEl hVl) i⟩, hHfac (hEfac hVfac),
       hHL (hBL hGL hGL) (hEL hGL hVL), hHV (hBV hGV hGV) (hEV hGV hVV), hHf, hHx⟩⟩
 
 end WalkFamilies

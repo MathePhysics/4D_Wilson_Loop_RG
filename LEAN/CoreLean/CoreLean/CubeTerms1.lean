@@ -13,8 +13,14 @@ Here `𝐀'_1 = cubeAp` (`Ad_Θ𝓗` on the bonds of `□^{∼4}`, `0` at the ot
 `𝐀_1 = cubeFieldA Θ ζ̃_□ 𝓗`. For `Θ` with values in `G^c` and `‖Ad_{Θ(x)}Z‖ ⩽ 3‖Z‖` at the sites of `□₀`, and `𝓗` with
 values in `𝔤^c` and `a_n‖𝓗‖_{∞,□^{∼4}} ⩽ η`: the three fields have their values in `𝔤^c`, and in the unit `a_j`,
 `j ⩽ n`, their bonds of `□^{∼4}` (for `𝐀'`) and of `□₀` (for the other two) are bounded by `3(a_j/a_n)η`
-(`cube_fields`); the cut-offs vanish outside `□^{∼4}` (`stepZeta_deep`, `outerZeta_deep`).
-* `cubeAp`, `cube_fields`. -/
+(`cube_fields`); the cut-offs vanish outside `□^{∼4}` (`CubeZetaHyp.deep`, `outerZeta_deep`).
+
+The function `ζ_□` is any function with the properties which the lemma uses (`CubeZetaHyp`): values in `[0, 1]`, the
+ball of the radius `2a_n` about a site where it does not vanish in `□^{∼4}`, the support in that of the function of
+the cube of the step, and the bounds `ZetaBounds` at the scale
+`n` on `□₀` with a number `c`; the function of the cube of the step has them (`stepZeta_cubeZetaHyp`), and so has the
+function of a cube of `𝒢_{n+1}` of the partition of the sequence (`prop:localised-action`).
+* `cubeAp`, `CubeZetaHyp`, `stepZeta_cubeZetaHyp`, `cube_fields`. -/
 
 open Set
 open scoped Matrix.Norms.L2Operator
@@ -38,21 +44,38 @@ def cubeAp (n : ℕ) (k : Fin 4 → Fin (stepQ S n)) (Θ : Site (SequenceAverage
     (H : Form1 N (SequenceAverages.N0 S)) : Form1 N (SequenceAverages.N0 S) :=
   fun μ x => if x ∈ bondsOf (fineSet S (cube4 S n k)) μ then Ad (Θ x) (H μ x) else 0
 
+/-- **The properties of the function `ζ_□` of a cube at scale `n`** which `lem:cube-terms` uses. -/
+structure CubeZetaHyp (n : ℕ) (k : Fin 4 → Fin (stepQ S n)) (c : ℝ) (ζ : Site (SequenceAverages.N0 S) → ℝ) :
+    Prop where
+  range : ∀ x, 0 ≤ ζ x ∧ ζ x ≤ 1
+  deep : ∀ x, ζ x ≠ 0 → ∀ p, dist p (S.ef x) ≤ 2 * sp S.L S.k n → p ∈ cube4 S n k
+  /-- `ζ` vanishes where the function of the cube of the step does -/
+  supp : ∀ x, ζ x ≠ 0 → stepZeta S n k x ≠ 0
+  bounds : ZetaBounds S (cube0 S n k) n c ζ
+
 variable {S}
+
+/-- **The function of the cube of the step has the properties**, with the number of `stepZeta_bounds`. -/
+theorem stepZeta_cubeZetaHyp : ∃ cζ : ℝ, 0 < cζ ∧ ∀ (S : SeqDom) {n : ℕ}, n ≤ S.k → 6 ≤ S.L ^ S.mM →
+    ∀ (k : Fin 4 → Fin (stepQ S n)), CubeZetaHyp S n k cζ (stepZeta S n k) := by
+  obtain ⟨cζ, hcζ, hB⟩ := stepZeta_bounds
+  exact ⟨cζ, hcζ, fun S n hn hM k => ⟨fun x => ⟨stepZeta_nonneg S n k x, stepZeta_le_one S n k x⟩,
+    fun x hz p hp => stepZeta_deep S hn k hz p hp, fun _ hz => hz, hB S hn hM k _⟩⟩
 
 /-- **The three fields** (see the module documentation). -/
 theorem cube_fields (hG : G.LieInput) {n : ℕ} (hnk : n ≤ S.k) (k : Fin 4 → Fin (stepQ S n))
+    {cζ : ℝ} {ζ : Site (SequenceAverages.N0 S) → ℝ} (hζ : CubeZetaHyp S n k cζ ζ)
     {Θ : Site (SequenceAverages.N0 S) → (Matrix (Fin N) (Fin N) ℂ)ˣ}
     (hΘC : ∀ x ∈ fineSet S (cube0 S n k), Θ x ∈ G.complexified)
     (hΘK : ∀ x ∈ fineSet S (cube0 S n k), ∀ Z : Mat, ‖Ad (Θ x) Z‖ ≤ 3 * ‖Z‖)
     {H : Form1 N (SequenceAverages.N0 S)} (hHl : ∀ μ x, H μ x ∈ G.lieC) {η : ℝ}
     (hHs : sp S.L S.k n * sup1On S (cube4 S n k) H ≤ η) (hM6 : 6 ≤ S.L ^ S.mM) {j : ℕ} (_hjn : j ≤ n) :
     (∀ μ x, cubeAp S n k Θ H μ x ∈ G.lieC) ∧
-    (∀ μ x, cubeFieldA S Θ (stepZeta S n k) H μ x ∈ G.lieC) ∧
+    (∀ μ x, cubeFieldA S Θ ζ H μ x ∈ G.lieC) ∧
     (∀ μ x, cubeFieldA S Θ (outerZeta S n k) H μ x ∈ G.lieC) ∧
     (∀ μ x, sp S.L S.k j * ‖cubeAp S n k Θ H μ x‖ ≤ 3 * (sp S.L S.k j / sp S.L S.k n) * η) ∧
     (∀ μ x, x ∈ bondsOf (fineSet S (cube4 S n k)) μ →
-      sp S.L S.k j * ‖cubeFieldA S Θ (stepZeta S n k) H μ x‖ ≤ 3 * (sp S.L S.k j / sp S.L S.k n) * η) ∧
+      sp S.L S.k j * ‖cubeFieldA S Θ ζ H μ x‖ ≤ 3 * (sp S.L S.k j / sp S.L S.k n) * η) ∧
     (∀ μ x, x ∈ bondsOf (fineSet S (cube4 S n k)) μ →
       sp S.L S.k j * ‖cubeFieldA S Θ (outerZeta S n k) H μ x‖ ≤ 3 * (sp S.L S.k j / sp S.L S.k n) * η) := by
   classical
@@ -93,11 +116,11 @@ theorem cube_fields (hG : G.LieInput) {n : ℕ} (hnk : n ≤ S.k) (k : Fin 4 →
       have h3 := hHb μ x hx
       show sp S.L S.k j * ‖Ad (Θ x) (zetaField S ζ H μ x)‖ ≤ _
       nlinarith only [h1, h2, h3, hspj]
-  have hstep : ∀ x, stepZeta S n k x ≠ 0 → S.ef x ∈ cube4 S n k := fun x hz =>
-    stepZeta_deep S hnk k hz (S.ef x) (by rw [dist_self]; positivity)
+  have hstep : ∀ x, ζ x ≠ 0 → S.ef x ∈ cube4 S n k := fun x hz =>
+    hζ.deep x hz (S.ef x) (by rw [dist_self]; positivity)
   have houter : ∀ x, outerZeta S n k x ≠ 0 → S.ef x ∈ cube4 S n k := fun x hz =>
     outerZeta_deep S hnk hM6 k hz (S.ef x) (by rw [dist_self]; positivity)
-  obtain ⟨hs1, hs2⟩ := hcut (stepZeta S n k) hstep fun x => ⟨stepZeta_nonneg S n k x, stepZeta_le_one S n k x⟩
+  obtain ⟨hs1, hs2⟩ := hcut ζ hstep hζ.range
   obtain ⟨ho1, ho2⟩ := hcut (outerZeta S n k) houter fun x =>
     ⟨Finset.prod_nonneg fun _ _ => zeta0_nonneg _, Finset.prod_le_one₀ (fun _ _ => zeta0_nonneg _)
       fun _ _ => zeta0_le_one _⟩

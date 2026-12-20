@@ -86,7 +86,7 @@ theorem scalar_block_inverse_walks_T (G : GaugeGroup N) (hGc : IsClosed G.mats) 
     exact pow_le_pow_right₀ hL1.le (by omega)
   obtain ⟨hIn, hHI, hHQ, hHZ1, hHZ2, hHE⟩ :=
     hcube S hhS hmM3 hRM hnn hM hR hme heM he (by omega) h21 hr1e hD
-  obtain ⟨IA, IG, ωA, bA, KA, ωG, bG, KG, hAf, hGf, hAGx⟩ := hsupS S hSL hM hR hme heM hT10 he (by omega)
+  obtain ⟨bA, bG, hAf, hGf, hAGx⟩ := hsupS S hSL hM hR hme heM hT10 he (by omega)
     (by omega) (by omega) hRe hnn hRM (by rw [show (S.L : ℝ) = R₀.L by rw [hSL]] at hX ⊢; exact hT1.trans hX) RW hD
   obtain ⟨hr1, hlog, hr2, hr3, hθ1, hθ2⟩ := seq_thresholds S RW hδ hBA hBG hC₁0 (by omega)
     (by rw [r1_congrL hSL]; exact hT2.trans hX) (by rw [r1_congrL hSL]; exact hT3.trans hX)
@@ -111,7 +111,7 @@ theorem scalar_block_inverse_walks_T (G : GaugeGroup N) (hGc : IsClosed G.mats) 
     (mul_nonneg (Real.sqrt_nonneg _) (le_max_left _ _) :
       (0 : ℝ) ≤ Real.sqrt N * max 0 (scalarValueCoeff S N (dsf0 S)))
   have hbE := ecommConst_nonneg S N C₁
-  obtain ⟨I, ω, b, Kf, hfam, hexp⟩ := sbi_per_seq hG hme heM hD he hm2 hnn RW hRW (by omega) hsep
+  obtain ⟨b, hfam, hexp⟩ := sbi_per_seq hG hme heM hD he hm2 hnn RW hRW (by omega) hsep
     (min_le_right cws c) hbI hbQ hbZ1 hbZ2 hbE (thetaC_pos S N) hδ hδθ hIn hHI hHQ hHZ1 hHZ2 hHE
     (famG_src hAf (min_le_left cws c) hδ1) (famG_src hGf (min_le_left cws c) hδ1)
     (fun Φ hadm hwc => (hAGx Φ (admissible_Qw_mono (min_le_left cws c) hadm)
@@ -125,7 +125,7 @@ theorem scalar_block_inverse_walks_T (G : GaugeGroup N) (hGc : IsClosed G.mats) 
   have hbIeq : Real.sqrt N * (Real.sqrt N * KcC S N * SequenceAverages.a0 S ^ 4) =
       Real.sqrt N * (Real.sqrt N * (2 / xiC N)) := by
     rw [mul_assoc (Real.sqrt N) (KcC S N), KcC_a0]
-  exact ⟨I, ω, b, Kf, hfam.congr_params (by rw [hbIeq]) rfl (by ring), fun Φ hΦ => hexp Φ hΦ⟩
+  exact ⟨b, hfam.congr_params (by rw [hbIeq]) rfl (by ring), fun Φ hΦ => hexp Φ hΦ⟩
 
 end WalkFamilies
 end CoreLean

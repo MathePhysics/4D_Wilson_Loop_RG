@@ -37,6 +37,51 @@ variable {S : SeqDom} {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R}
 local notation "E" => (LBond S → Mat)
 local notation "RM" => ((S.R * S.L ^ S.mM : ℕ) : ℝ)
 
+variable (hD) in
+/-- The walks of the products `(-tΓ'_κ)F_j` of `log_large_core`. -/
+abbrev lgH {I I' : Type} (ω : I → RWalk hD RW) (ω' : I' → RWalk hD RW) := prodW ω' (lfN hD ω)
+
+variable (hD) in
+/-- The chains of the products `(-tΓ'_κ)F_j`. -/
+abbrev lgW {I I' : Type} (ω : I → RWalk hD RW) (ω' : I' → RWalk hD RW) := serW (lgH hD ω ω')
+
+variable (hD) in
+/-- The indices of the family of `log_large_core`: the chains of `ω` and the linked pairs of `F` and the chains. -/
+abbrev lgIdx {I I' : Type} (ω : I → RWalk hD RW) (ω' : I' → RWalk hD RW) : Type :=
+  SerIdx ω ⊕ ProdIdx (lfN hD ω) (lgW hD ω ω')
+
+variable (hD) in
+/-- The walks of the family of `log_large_core`. -/
+abbrev lgL {I I' : Type} (ω : I → RWalk hD RW) (ω' : I' → RWalk hD RW) : lgIdx hD ω ω' → RWalk hD RW :=
+  Sum.elim (serW ω) (prodW (lfN hD ω) (lgW hD ω ω'))
+
+variable (hD) in
+/-- The terms `(-tΓ'_κ)F_j(t)`. -/
+abbrev lgHx (Sset : Set (LBond S)) {I I' : Type} (ω : I → RWalk hD RW) (Γf : I → Quad S N → E →L[ℂ] E)
+    (ω' : I' → RWalk hD RW) (Γ'f : I' → Quad S N → E →L[ℂ] E) (t : ℝ) :
+    ProdIdx ω' (lfN hD ω) → Quad S N → E →L[ℂ] E :=
+  prodK (ω := ω') (ω' := lfN hD ω) (fun κ Φ => (-(t : ℂ)) • Γ'f κ Φ) (lfFN hD Sset ω Γf t)
+
+variable (hD) in
+/-- The terms of the family of `log_large_core` at `t`: the products of `-tΓ_ι` along the chains, and the products of
+`F_j(t)` with the products of `(-tΓ'_κ)F_j(t)` along the chains. -/
+abbrev lgT0 (Sset : Set (LBond S)) {I I' : Type} (ω : I → RWalk hD RW) (Γf : I → Quad S N → E →L[ℂ] E)
+    (ω' : I' → RWalk hD RW) (Γ'f : I' → Quad S N → E →L[ℂ] E) (t : ℝ) :
+    lgIdx hD ω ω' → Quad S N → E →L[ℂ] E :=
+  Sum.elim (serK (ω := ω) (fun ι Φ => (-(t : ℂ)) • Γf ι Φ))
+    (prodK (ω := lfN hD ω) (ω' := lgW hD ω ω') (lfFN hD Sset ω Γf t)
+      (serK (ω := lgH hD ω ω') (lgHx hD Sset ω Γf ω' Γ'f t)))
+
+variable (hD) in
+/-- The degree in `t` of a term of `F`: `0` for `1_□`, the length of the chain otherwise. -/
+abbrev lgdF {I : Type} (ω : I → RWalk hD RW) : {q : Cube S hM hR // (toDomainsDirichlet S hM hR hD).InD q} ⊕ SerIdx ω → ℕ :=
+  Sum.elim (fun _ => 0) (fun l => l.1.length)
+
+variable (hD) in
+/-- The degrees in `t` of the terms of the family of `log_large_core`. -/
+abbrev lgE {I I' : Type} (ω : I → RWalk hD RW) (ω' : I' → RWalk hD RW) : lgIdx hD ω ω' → ℕ :=
+  Sum.elim (fun l => l.1.length) (fun q => lgdF hD ω q.1.1 + (q.1.2.1.map fun q' => 1 + lgdF hD ω q'.1.2).sum)
+
 include hG in
 /-- **The family of `s^{-1}((1_S + sΓ)^{-1} - 1_S)` at `s₀`, its exponents, and the expansions at every `s`** (see the
 module documentation). -/
@@ -52,7 +97,10 @@ theorem log_large_core (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L) ≤
     {I' : Type} {ω' : I' → RWalk hD RW} {b' : I' → ℝ} {Γ'f : I' → Quad S N → E →L[ℂ] E}
     (hΓ' : IsWalkFamily G (dataKind S) (dataKind S) 𝔔 CIγ 0 δI ω' b' Γ'f)
     (hΓl : ∀ ι Φ, PresLie G (Γf ι Φ)) (hΓ'l : ∀ κ Φ, PresLie G (Γ'f κ Φ)) :
-    ∃ (Λ : Type) (ωL : Λ → RWalk hD RW) (bL : Λ → ℝ) (T₀ : Λ → Quad S N → E →L[ℂ] E) (e : Λ → ℕ),
+    let ωL := lgL hD ω ω'
+    let T₀ := lgT0 hD Sset ω Γf ω' Γ'f (1 / γr)
+    let e := lgE hD ω ω'
+    ∃ bL : lgIdx hD ω ω' → ℝ,
       (∀ l, 1 ≤ e l) ∧ (∀ l Φ, PresLie G (T₀ l Φ)) ∧
       IsWalkFamily G (dataKind S) (dataKind S) 𝔔
         (1 / γr * (2 * CU + 2 * (1 + 2 * CU) * (S.toContSeq).c1 (1 / 4) (δI / 4) * countN2 S.L RW *
@@ -68,6 +116,7 @@ theorem log_large_core (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L) ≤
             Inv ((restrBonds (N := N) Sset + (s : ℂ) • (Γ0 + ΓJ)) μ) = restrBonds Sset μ) ∧
           ∀ f, HasSum (fun l => (((s * γr) ^ e l : ℝ) : ℂ) • T₀ l Φ f)
             ((Inv - restrBonds (N := N) Sset : E →L[ℂ] E) f) := by
+  intro ωLx T₀x ex₀
   have dk := dataKind_isBlockNorm (N := N) S hRM
   have dk0 : ∀ U (f : E) y, 0 ≤ (dataKind S).blk U f y := dk.nonneg
   have hγ0 : 0 < γr := by linarith
@@ -110,6 +159,8 @@ theorem log_large_core (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L) ≤
   have stepA := fun t (ht : t ∈ Set.Icc (0 : ℝ) s₀) => hwii (dataKind S) dk 𝔔 (t * CU) δU ω
     (fun ι => t * b ι) (fun ι Φ => (-(t : ℂ)) • Γf ι Φ) (hGt t ht) hδU hrA (hsmallA t ht)
   obtain ⟨ωA, hcA, -, -⟩ := stepA s₀ hX0
+  obtain rfl : ωA = serW ω := funext fun l => RWalk.ext_cubes (hcA l)
+  let ωA := serW ω
   let LA := {l : List I // l ≠ [] ∧ l.IsChain fun ι ι' => (ω ι).Linked (ω ι')}
   let PA := fun (t : ℝ) (l : LA) (Φ : Quad S N) =>
     l.1.foldr (fun ι T => ((-(t : ℂ)) • Γf ι Φ).comp T) (ContinuousLinearMap.id ℂ E)
@@ -138,6 +189,8 @@ theorem log_large_core (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L) ≤
     (t * CIγ) (1 + 2 * (t * CU)) 0 0 δI ω' (fun κ => t * b' κ) (fun κ Φ => (-(t : ℂ)) • Γ'f κ Φ) ωF (bF t) (Fx t)
     (hK1 t ht) (hF t ht) hδI hr1 (hp0 δI hδI)
   obtain ⟨-, ωH, hcH, -, -⟩ := stepH s₀ hX0
+  obtain rfl : ωH = prodW ω' ωF := funext fun q => RWalk.ext_cubes (hcH q)
+  let ωH := prodW ω' ωF
   let QH := {q : I' × (CQ ⊕ LA) // (ω' q.1).Linked (ωF q.2)}
   let Hx := fun (t : ℝ) (q : QH) (Φ : Quad S N) => ((-(t : ℂ)) • Γ'f q.1.1 Φ).comp (Fx t q.1.2 Φ)
   let bH := fun (t : ℝ) (q : QH) =>
@@ -183,6 +236,8 @@ theorem log_large_core (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L) ≤
   have stepW := fun t (ht : t ∈ Set.Icc (0 : ℝ) s₀) => hwii (dataKind S) dk 𝔔 (θH t) (δI / 2) ωH (bH t) (Hx t)
     (hH t ht) hδ2 hr2 (hsmallW t ht)
   obtain ⟨ωW, hcW, -, -⟩ := stepW s₀ hX0
+  obtain rfl : ωW = serW (prodW ω' ωF) := funext fun m => RWalk.ext_cubes (hcW m)
+  let ωW := serW (prodW ω' ωF)
   let LW := {m : List QH // m ≠ [] ∧ m.IsChain fun q q' => (ωH q).Linked (ωH q')}
   let Wx := fun (t : ℝ) (m : LW) (Φ : Quad S N) =>
     m.1.foldr (fun q T => (Hx t q Φ).comp T) (ContinuousLinearMap.id ℂ E)
@@ -200,6 +255,8 @@ theorem log_large_core (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L) ≤
     (1 + 2 * (t * CU)) (2 * θH t) 0 0 (δI / 2 / 2) ωF (bF t) (Fx t) ωW (bW t) (Wx t)
     ((hF t ht).mono_rate dk0 (by linarith)) (hW t ht) hδ4 hr3 (hp0 _ hδ4)
   obtain ⟨-, ωB, hcB, -, -⟩ := stepB s₀ hX0
+  obtain rfl : ωB = prodW ωF (serW (prodW ω' ωF)) := funext fun q => RWalk.ext_cubes (hcB q)
+  let ωB := prodW ωF (serW (prodW ω' ωF))
   let QB := {q : (CQ ⊕ LA) × LW // (ωF q.1).Linked (ωW q.2)}
   let Bx := fun (t : ℝ) (q : QB) (Φ : Quad S N) => (Fx t q.1.1 Φ).comp (Wx t q.1.2 Φ)
   let bB := fun (t : ℝ) (q : QB) =>
@@ -217,7 +274,7 @@ theorem log_large_core (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L) ≤
   let dH : QH → ℕ := fun q => 1 + dF q.1.2
   let dW : LW → ℕ := fun m => (m.1.map dH).sum
   let ex : LA ⊕ QB → ℕ := Sum.elim (fun l => l.1.length) (fun q => dF q.1.1 + dW q.1.2)
-  refine ⟨LA ⊕ QB, Sum.elim ωA ωB, Sum.elim (bA s₀) (bB s₀), Sum.elim (PA s₀) (Bx s₀), ex, ?_, ?_, ?_, ?_⟩
+  refine ⟨Sum.elim (bA s₀) (bB s₀), ?_, ?_, ?_, ?_⟩
   · rintro (l | q)
     · exact List.length_pos_of_ne_nil l.2.1
     · exact le_add_left (LGScale.one_le_sum_of_ne_nil dH (fun q => Nat.le_add_right 1 _) q.1.2.2.1)
@@ -378,6 +435,7 @@ theorem log_large_core (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L) ≤
         rw [ContinuousLinearMap.comp_sub, ContinuousLinearMap.comp_id, hInv0def, ← hid]
         abel
       rw [hop] at hU
+      change HasSum (fun l => (((s * γr) ^ ex l : ℝ) : ℂ) • Sum.elim (PA s₀) (Bx s₀) l Φ f) _
       simp only [hterm]
       exact hU
 

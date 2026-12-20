@@ -88,9 +88,12 @@ theorem log_walks_perS {G : GaugeGroup N} (hG : G.LieInput) {S : SeqDom} {n mw' 
     -- the terms of the three families are operators of data
     (hKl : ∀ ι Φ, PresLie G (K ι Φ)) (hK'l : ∀ ι Φ, PresLie G (K' ι Φ))
     (hK₁l : ∀ x ∈ Icc (0 : ℝ) γr, ∀ j Φ, PresLie G (K₁ x j Φ)) :
-    ∃ (Λ : Type) (ωS : Λ → RWalk hD RW) (bS : Λ → ℝ)
-      (Klog : Λ → Quad (walkSeq S n mw' hmw hC) N → (LBond (walkSeq S n mw' hmw hC) → Mat) →L[ℂ]
-        (LBond (walkSeq S n mw' hmw hC) → Mat)),
+    let ωS := Sum.elim ω₁ (lgL hD ω ω')
+    let Klog := fun (l : J₁ ⊕ lgIdx hD ω ω') (Φ : Quad (walkSeq S n mw' hmw hC) N) => (restrBonds (sBondSet S n Sb)).comp
+      ((Sum.elim (fun j Φ => -∫ x in Ioc 0 γr, K₁ x j Φ)
+        (fun l Φ => -((((1 : ℝ) / lgE hD ω ω' l : ℝ) : ℂ) • lgT0 hD (sBondSet S n Sb) ω K ω' K' (1 / γr) l Φ)) l Φ).comp
+        (restrBonds (sBondSet S n Sb)))
+    ∃ bS : J₁ ⊕ lgIdx hD ω ω' → ℝ,
       IsWalkFamily G (dataKind (walkSeq S n mw' hmw hC)) (dataKind (walkSeq S n mw' hmw hC)) 𝔔X
         (2 * γr * CinvU + γr⁻¹ * (2 * CU + 2 * (1 + 2 * CU) *
           ((walkSeq S n mw' hmw hC).toContSeq).c1 (1 / 4) (δI / 4) * countN2 (walkSeq S n mw' hmw hC).L RW *
@@ -109,11 +112,12 @@ theorem log_walks_perS {G : GaugeGroup N} (hG : G.LieInput) {S : SeqDom} {n mw' 
           ∀ v ∈ realOn hG (sBondSet S n Sb), ∀ l : ℝ, 0 < l →
             GammaS hG S n Set.univ Φ.U Φ.J σ Sb v = (l : ℂ) • v →
             Lg v = ((Real.log (l / γr) : ℝ) : ℂ) • v := by
+  intro ωSx Klogx
   have hRS := restrS_eq (N := N) S n Sb
   simp only [hRS] at hKS hK'S hK₁e ⊢
-  obtain ⟨Λ, ωS, bS, Ksq, hfam, hKsql, hKsqS, hexp⟩ := log_core hG h28 hsep hRM hloc hCU hCI hδI hIU hγ hγr hθ hr
+  obtain ⟨bS, hfam, hKsql, hKsqS, hexp⟩ := log_core hG h28 hsep hRM hloc hCU hCI hδI hIU hγ hγr hθ hr
     (sBondSet S n Sb) hK hK' hK₁ hc₁ hKl hK'l hK₁l
-  refine ⟨Λ, ωS, bS, Ksq, hfam, hKsql, hKsqS, fun Φ hΦ σ hσ hreal hsymm hpos => ?_⟩
+  refine ⟨bS, hfam, hKsql, hKsqS, fun Φ hΦ σ hσ hreal hsymm hpos => ?_⟩
   obtain ⟨h0l, h0r⟩ := restr_of_expansion _ _ (fun ι => hKS ι Φ) (hKe Φ hΦ σ hσ)
   obtain ⟨hJl, hJr⟩ := restr_of_expansion _ _ (fun ι => hK'S ι Φ) (hK'e Φ hΦ σ hσ)
   exact hexp Φ (hgood Φ hΦ) _ _ h0l h0r (comp_of_sub h0l hJl) (comp_of_sub' h0r hJr)

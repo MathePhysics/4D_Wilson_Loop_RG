@@ -353,8 +353,9 @@ theorem unit_inverse_walks_T {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClose
     have hCpu := three_le_Cpu T.L
     exact aux_small (by rw [c1_congr hTL]) (by rw [c1_congr hTL]) (by rw [hTL]) (by ring) (by rw [hTL]) hTLr
       (by simp) hA hc1a.le hc1b.le hN2 (by positivity) (by positivity) (by positivity) (by positivity) hsmall
-  exact uip_iv hG S n hn hmw hC hD hRW0 hRWX hsep h32 hKW9 hR4 hc256 hCU hδU h𝔔 hK hπK Sb hSb hRK goodσ hexpU hlongK
-    hγf0' hθU0' hθU4' hθ1' hCent1' hPF hMc hsm hr3 hγr' hCinv
+  obtain ⟨b', hiv⟩ := uip_iv hG S n hn hmw hC hD hRW0 hRWX hsep h32 hKW9 hR4 hc256 hCU hδU h𝔔 hK hπK Sb hSb hRK goodσ
+    hexpU hlongK hγf0' hθU0' hθU4' hθ1' hCent1' hPF hMc hsm hr3 hγr' hCinv
+  exact ⟨_, _, b', _, hiv⟩
 
 end WalkFamilies
 end CoreLean

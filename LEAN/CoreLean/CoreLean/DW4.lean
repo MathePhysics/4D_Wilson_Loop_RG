@@ -52,17 +52,17 @@ theorem dw_products' {𝔔 : DomFamily (S := S) (hM := hM) (hR := hR) (N := N)} 
     (hUV : (∀ ι Φ f μ x, x ∉ enl (ωU ι).first.1 0 → KU ι Φ f μ x = 0)) :
     let c := fun k : ℕ => (S.toContSeq).c1 (1 / 4) (δ / 2 ^ k) * countN2 S.L RW
     let CG := BU + (c 0 * BG * BU + c 1 * BG * (c 0 * (S.L : ℝ) * BP * BU))
-    ∃ (I : Type) (ω : I → RWalk hD RW) (b : I → ℝ) (K : I → Quad S N → E3 →L[ℂ] F1),
-      (∃ K' : I → Quad S N → F1 →L[ℂ] F1, (∀ i Φ, K i Φ = (K' i Φ).comp (LinearMap.toContinuousLinearMap (fSource Φ.U))) ∧
+    ∃ b : dwI ωG ωP ωU ωV → ℝ,
+      (∃ K' : dwI ωG ωP ωU ωV → Quad S N → F1 →L[ℂ] F1, (∀ i Φ, (dwK (ωG := ωG) (ωP := ωP) (ωU := ωU) (ωV := ωV) KG KP KU KV) i Φ = (K' i Φ).comp (LinearMap.toContinuousLinearMap (fSource Φ.U))) ∧
         (∀ i Φ (Ω : Set (Site (SequenceAverages.N0 S))),
-          (∀ μ x, x ∈ enl (ω i).last.1 0 → x ∈ SequenceOperators.bondsOf Ω μ) → (K' i Φ).comp (LinearMap.toContinuousLinearMap (SequenceOperators.piF1 hGl Ω)) = K' i Φ)) ∧
-      (∀ i, (ω i).first.2 = 0) ∧ (∀ i, (ω i).last.2 = 0) ∧ LieValued G K ∧
-      (∀ i Φ f μ x, x ∉ enl (ω i).first.1 0 → K i Φ f μ x = 0) ∧
-      IsWalkFamily G (divKind β) (fieldKind1 β) 𝔔 CG 1 (δ / 4) ω b K ∧
+          (∀ μ x, x ∈ enl ((dwW ωG ωP ωU ωV) i).last.1 0 → x ∈ SequenceOperators.bondsOf Ω μ) → (K' i Φ).comp (LinearMap.toContinuousLinearMap (SequenceOperators.piF1 hGl Ω)) = K' i Φ)) ∧
+      (∀ i, ((dwW ωG ωP ωU ωV) i).first.2 = 0) ∧ (∀ i, ((dwW ωG ωP ωU ωV) i).last.2 = 0) ∧ LieValued G (dwK (ωG := ωG) (ωP := ωP) (ωU := ωU) (ωV := ωV) KG KP KU KV) ∧
+      (∀ i Φ f μ x, x ∉ enl ((dwW ωG ωP ωU ωV) i).first.1 0 → (dwK (ωG := ωG) (ωP := ωP) (ωU := ωU) (ωV := ωV) KG KP KU KV) i Φ f μ x = 0) ∧
+      IsWalkFamily G (divKind β) (fieldKind1 β) 𝔔 CG 1 (δ / 4) (dwW ωG ωP ωU ωV) b (dwK (ωG := ωG) (ωP := ωP) (ωU := ωU) (ωV := ωV) KG KP KU KV) ∧
       ∀ Φ, Admissible hD RW 𝔔 Set.univ Φ → ∀ (Gop Pop : F1 →L[ℂ] F1) (Uop Vop : E3 →L[ℂ] F1),
         IsWalkExpansion KG Φ Gop → IsWalkExpansion KP Φ Pop → IsWalkExpansion KU Φ Uop →
         IsWalkExpansion KV Φ Vop →
-        IsWalkExpansion K Φ (Uop + (Gop.comp Vop + Gop.comp (Pop.comp Uop))) := by
+        IsWalkExpansion (dwK (ωG := ωG) (ωP := ωP) (ωU := ωU) (ωV := ωV) KG KP KU KV) Φ (Uop + (Gop.comp Vop + Gop.comp (Pop.comp Uop))) := by
   intro c CG
   have dk := divKind_isBlockNorm (N := N) (S := S) β
   have sk1 := sourceKind1_isBlockNorm (N := N) (S := S)
@@ -84,7 +84,7 @@ theorem dw_products' {𝔔 : DomFamily (S := S) (hM := hM) (hR := hR) (N := N)} 
     (show (1 : ℤ) + 0 = 1 by norm_num) rfl
   have f3' := f3.congr_params rfl (show (1 : ℤ) + 0 = 1 by norm_num) e4
   have hU' := hU.mono_rate dk.nonneg (show δ / 4 ≤ δ by linarith)
-  refine ⟨_, _, _, _, ⟨Sum.elim KU' (Sum.elim (fun x Φ => (KG x.1.1 Φ).comp (KV' x.1.2 Φ))
+  refine ⟨_, ⟨Sum.elim KU' (Sum.elim (fun x Φ => (KG x.1.1 Φ).comp (KV' x.1.2 Φ))
     (fun x Φ => (KG x.1.1 Φ).comp ((KP x.1.2.1.1 Φ).comp (KU' x.1.2.1.2 Φ)))), ?_, fun i Φ Ω hΩ => by
       rcases i with i | x | x
       · exact hKUa i Φ Ω hΩ
@@ -156,7 +156,7 @@ variable {N : ℕ} [NeZero N]
 open Classical in
 /-- **`lem:divergence-walks`** (core l. 10078) at `Ω_D = 𝕋`. -/
 def DivergenceWalksStatementT' (G : GaugeGroup N) (hG : G.LieInput) : Prop :=
-  ∀ R₀ : SeqDom, 28 ≤ R₀.L → ∀ β : ℝ, 0 < β → β < 1 → ∀ (RW : ℕ), 2 ≤ RW →
+  ∀ R₀ : SeqDom, 28 ≤ R₀.L → ∀ β : ℝ, 0 < β → β < 1 → ∀ (RW : ℕ) (hRW : 2 ≤ RW),
   ∃ (m₀ e₀ mw : ℕ) (au cu δ₀ : ℝ), 0 < au ∧ 0 < cu ∧ 0 < δ₀ ∧
   ∀ mM : ℕ, ∃ CG : ℝ,
   ∀ S : SeqDom, S.L = R₀.L → S.mM = mM → ∀ (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R) {e m' : ℕ}
@@ -171,18 +171,17 @@ def DivergenceWalksStatementT' (G : GaugeGroup N) (hG : G.LieInput) : Prop :=
   let good := fun Φ : Quad S N => Admissible hD RW 𝔔 Set.univ Φ ∧ WalkConfig G S Set.univ au Φ.U
   let Gv := fun U : Config N (SequenceAverages.N0 S) =>
     SFBounds.GsD S hG (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) U 1 D (PairConcrete.aC_ne S)
-  ∃ (I : Type) (ω : I → RWalk hD RW) (b : I → ℝ)
-      (K : I → Quad S N → (Form2 N (SequenceAverages.N0 S) × Form0 N (SequenceAverages.N0 S) ×
-        Form1 N (SequenceAverages.N0 S)) →L[ℂ] Form1 N (SequenceAverages.N0 S)),
-    (∀ i, (ω i).last.2 = 0) ∧
-    IsWalkFamily G (divKind β) (fieldKind1 β) 𝔔 CG 1 (δ₀ / 2 ^ 10) ω b K ∧
-    ∀ Φ, good Φ → IsWalkExpansion K Φ (LinearMap.toContinuousLinearMap (Gv Φ.U ∘ₗ fSource Φ.U))
+  ∃ b : dwTI hD RW hRW → ℝ,
+    (∀ i, ((dwTW hD RW hRW) i).last.2 = 0) ∧
+    IsWalkFamily G (divKind β) (fieldKind1 β) 𝔔 CG 1 (δ₀ / 2 ^ 10) (dwTW hD RW hRW) b
+      (dwTK hme heM hD G hG RW hRW) ∧
+    ∀ Φ, good Φ → IsWalkExpansion (dwTK hme heM hD G hG RW hRW) Φ (LinearMap.toContinuousLinearMap (Gv Φ.U ∘ₗ fSource Φ.U))
 
 open Classical in
 /-- **`lem:divergence-walks`** (core l. 10078) at `Ω_D = 𝕋`, with the radius `0` of the first and of the last cubes
 of the walks (`prop:parameter-field`(i)). -/
 def DivergenceWalksStatementT'' (G : GaugeGroup N) (hG : G.LieInput) : Prop :=
-  ∀ R₀ : SeqDom, 28 ≤ R₀.L → ∀ β : ℝ, 0 < β → β < 1 → ∀ (RW : ℕ), 2 ≤ RW →
+  ∀ R₀ : SeqDom, 28 ≤ R₀.L → ∀ β : ℝ, 0 < β → β < 1 → ∀ (RW : ℕ) (hRW : 2 ≤ RW),
   ∃ (m₀ e₀ mw : ℕ) (au cu δ₀ : ℝ), 0 < au ∧ 0 < cu ∧ 0 < δ₀ ∧
   ∀ mM : ℕ, ∃ CG : ℝ,
   ∀ S : SeqDom, S.L = R₀.L → S.mM = mM → ∀ (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R) {e m' : ℕ}
@@ -197,17 +196,16 @@ def DivergenceWalksStatementT'' (G : GaugeGroup N) (hG : G.LieInput) : Prop :=
   let good := fun Φ : Quad S N => Admissible hD RW 𝔔 Set.univ Φ ∧ WalkConfig G S Set.univ au Φ.U
   let Gv := fun U : Config N (SequenceAverages.N0 S) =>
     SFBounds.GsD S hG (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) U 1 D (PairConcrete.aC_ne S)
-  ∃ (I : Type) (ω : I → RWalk hD RW) (b : I → ℝ)
-      (K : I → Quad S N → (Form2 N (SequenceAverages.N0 S) × Form0 N (SequenceAverages.N0 S) ×
-        Form1 N (SequenceAverages.N0 S)) →L[ℂ] Form1 N (SequenceAverages.N0 S)),
-    (∃ K' : I → Quad S N → Form1 N (SequenceAverages.N0 S) →L[ℂ] Form1 N (SequenceAverages.N0 S),
-      (∀ i Φ, K i Φ = (K' i Φ).comp (LinearMap.toContinuousLinearMap (fSource Φ.U))) ∧
+  ∃ b : dwTI hD RW hRW → ℝ,
+    (∃ K' : dwTI hD RW hRW → Quad S N → Form1 N (SequenceAverages.N0 S) →L[ℂ] Form1 N (SequenceAverages.N0 S),
+      (∀ i Φ, (dwTK hme heM hD G hG RW hRW) i Φ = (K' i Φ).comp (LinearMap.toContinuousLinearMap (fSource Φ.U))) ∧
         (∀ i Φ (Ω : Set (Site (SequenceAverages.N0 S))),
-          (∀ μ x, x ∈ enl (ω i).last.1 0 → x ∈ bondsOf Ω μ) → (K' i Φ).comp (LinearMap.toContinuousLinearMap (piF1 hG Ω)) = K' i Φ)) ∧
-    (∀ i, (ω i).first.2 = 0) ∧ (∀ i, (ω i).last.2 = 0) ∧ LieValued G K ∧
-    (∀ i Φ f μ x, x ∉ enl (ω i).first.1 0 → K i Φ f μ x = 0) ∧
-    IsWalkFamily G (divKind β) (fieldKind1 β) 𝔔 CG 1 (δ₀ / 2 ^ 10) ω b K ∧
-    ∀ Φ, good Φ → IsWalkExpansion K Φ (LinearMap.toContinuousLinearMap (Gv Φ.U ∘ₗ fSource Φ.U))
+          (∀ μ x, x ∈ enl ((dwTW hD RW hRW) i).last.1 0 → x ∈ bondsOf Ω μ) → (K' i Φ).comp (LinearMap.toContinuousLinearMap (piF1 hG Ω)) = K' i Φ)) ∧
+    (∀ i, ((dwTW hD RW hRW) i).first.2 = 0) ∧ (∀ i, ((dwTW hD RW hRW) i).last.2 = 0) ∧ LieValued G (dwTK hme heM hD G hG RW hRW) ∧
+    (∀ i Φ f μ x, x ∉ enl ((dwTW hD RW hRW) i).first.1 0 → (dwTK hme heM hD G hG RW hRW) i Φ f μ x = 0) ∧
+    IsWalkFamily G (divKind β) (fieldKind1 β) 𝔔 CG 1 (δ₀ / 2 ^ 10) (dwTW hD RW hRW) b
+      (dwTK hme heM hD G hG RW hRW) ∧
+    ∀ Φ, good Φ → IsWalkExpansion (dwTK hme heM hD G hG RW hRW) Φ (LinearMap.toContinuousLinearMap (Gv Φ.U ∘ₗ fSource Φ.U))
 
 /-- **`lem:divergence-walks`** (core l. 10078) at `Ω_D = 𝕋`. -/
 theorem divergence_walks_T'' (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput)
@@ -271,9 +269,9 @@ theorem divergence_walks_T'' (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.
     show (16 : ℝ) ≤ 2 * (S.L : ℝ) ^ S.mT
     linarith only [h]
   -- the four families
-  obtain ⟨-, -, -, IG, ωG, bG, KG, hGr, hGL, hGV, hGf, hGx⟩ :=
+  obtain ⟨-, -, -, bG, hGr, hGL, hGV, hGf, hGx⟩ :=
     hWS S hSL hM hR hme heM hT10 he (by omega) (by omega) (by omega) hRe hnn hRM hsep hD
-  obtain ⟨-, IP, ωP, bP, KP, hPf, hPx⟩ :=
+  obtain ⟨-, bP, hPf, hPx⟩ :=
     hPW S hSL hM hR hme heM hT10 he (by omega) (by omega) (by omega) hRe hnn hRM hsep hD
   obtain ⟨-, -, hiii⟩ := hLUS S hmM hM hR hme heM
     ⟨hSL, hT10, he, by omega, by omega, by omega, hRe, hnn, hRM, hMst⟩ h16 RW hD (Or.inl rfl)
@@ -293,7 +291,7 @@ theorem divergence_walks_T'' (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.
   have hPf' := (hPf.mono (Qw_mono G hc2)).mono_rate (fieldKind1_isBlockNorm β).nonneg hδP
   have hUf' := (hUf.mono (Qw_mono G hc3)).congr_params rfl rfl (show 4 * δ / 4 = δ by ring)
   have hVf' := (hVf.mono (Qw_mono G hc3)).congr_params rfl rfl (show 4 * δ / 4 = δ by ring)
-  obtain ⟨I, ω, b, K, hfac, hfirst, hlast, hlie, hvan, hK, hKx⟩ := dw_products' (𝔔 := 𝔔) β hsep hδ hr hGf' hPf' hUf' hVf'
+  obtain ⟨b, hfac, hfirst, hlast, hlie, hvan, hK, hKx⟩ := dw_products' (𝔔 := 𝔔) β hsep hδ hr hGf' hPf' hUf' hVf'
     (fun _ => rfl) (fun _ => rfl) hGr (fun _ => rfl)
     (fun q Φ => LinearMap.toContinuousLinearMap (HL (hWDir S hM hR hD q.1) ∘ₗ
       vectorCubeGreen hM hR hme heM hD hG Φ.U q.1 ∘ₗ HL (hWDir S hM hR hD q.1)))
@@ -312,7 +310,7 @@ theorem divergence_walks_T'' (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.
     hGL
     (fun q Φ _ μ x => HL_val_mem hG _ _ (vectorCubeGreen_val_mem hG hme heM hD Φ.U q.1 _) μ x) hGV
     (fun q Φ _ μ x hx => HL_apply_zero _ _ μ (hWDir_zero_of_not_mem0 hD (q := q.1) hx))
-  refine ⟨I, ω, b, K, hfac, hfirst, hlast, hlie, hvan, hK.congr_params ?_ rfl (by ring), fun Φ hΦ => ?_⟩
+  refine ⟨b, hfac, hfirst, hlast, hlie, hvan, hK.congr_params ?_ rfl (by ring), fun Φ hΦ => ?_⟩
   · show dwCG S RW δ (2 * Bw) CP Cu = _
     exact dwCG_congr hSL RW δ (2 * Bw) CP Cu
   -- the expansions at a good quadruple
@@ -372,8 +370,8 @@ theorem divergence_walks_T' (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.L
   obtain ⟨CG, hC⟩ := h mM
   refine ⟨CG, ?_⟩
   intro S hSL hmM hM hR e m' hme heM a1 a2 a3 a4 a5 a6 a7 a8 a9 hD
-  obtain ⟨I, ω, b, K, -, -, hl, -, -, f, x⟩ := hC S hSL hmM hM hR hme heM a1 a2 a3 a4 a5 a6 a7 a8 a9 hD
-  exact ⟨I, ω, b, K, hl, f, x⟩
+  obtain ⟨b, -, -, hl, -, -, f, x⟩ := hC S hSL hmM hM hR hme heM a1 a2 a3 a4 a5 a6 a7 a8 a9 hD
+  exact ⟨b, hl, f, x⟩
 
 end WalkFamilies
 end CoreLean

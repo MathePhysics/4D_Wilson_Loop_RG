@@ -94,21 +94,34 @@ theorem second_ii_core (S : SeqDom) {n : ℕ} (hn : n < S.k) (mw : ℕ) (hmw : m
       (((walkSeq S n mw hmw hC).toContSeq).c1 (1 / 4) (δ / 2) * countN2 (walkSeq S n mw hmw hC).L RW * BT *
         (((walkSeq S n mw hmw hC).toContSeq).c1 (1 / 4) δ * countN2 (walkSeq S n mw hmw hC).L RW *
           ((S.L : ℝ) ^ 2 * (2 + Real.sqrt N) * BI + BJ) * BU))
-    ∃ (I : Type) (ω : I → RWalk hD RW) (b : I → ℝ)
-      (K : I → Quad (walkSeq S n mw hmw hC) N → (LBond (walkSeq S n mw hmw hC) → Mat) →L[ℂ] (LBond (walkSeq S n mw hmw hC) → Mat)),
-      IsWalkFamily G (dataKind (walkSeq S n mw hmw hC)) (dataKind (walkSeq S n mw hmw hC)) 𝔔 C 0 (δ / 2 / 2) ω b K ∧
-      (∀ ι Φ, (restrS S n Sb).comp (K ι Φ) = K ι Φ ∧ (K ι Φ).comp (restrS S n Sb) = K ι Φ) ∧
-      (∀ ι Φ, PresLie G (K ι Φ)) ∧
+    -- the family: the products `1_Sπ·𝒞^T_□·𝒦_ι·𝒞^U_□'·1_S` along the linked triples
+    let I := ProdIdx ωT (prodW (Sum.elim ωI ωJ) ωU)
+    let ω := prodW ωT (prodW (Sum.elim ωI ωJ) ωU)
+    let fT := fun ι : I => ι.1.1
+    let fM := fun ι : I => ι.1.2.1.1
+    let fU := fun ι : I => ι.1.2.1.2
+    let Kf : I → Quad (walkSeq S n mw hmw hC) N → (LBond (walkSeq S n mw hmw hC) → Mat) →L[ℂ]
+        (LBond (walkSeq S n mw hmw hC) → Mat) := (fun (ι : I) (Φ' : Quad (walkSeq S n mw hmw hC) N) => ((restrS S n Sb).comp (projD hG (walkSeq S n mw hmw hC))).comp
+        ((((hMul (hsq hD (fT ι).1)).comp (chatT S n (RetainedUnit.Vq (hS S) S.mT S.k Φ'.U n))).comp
+          ((Sum.elim (fun (j : _) (Φ'' : Quad (walkSeq S n mw hmw hC) N) =>
+              ((((sp S.L S.k n) ^ 2 : ℝ) : ℂ) • restrS S n (bO S n)).comp
+                ((KI j Φ'').comp ((projD hG (walkSeq S n mw hmw hC)).comp (restrS S n (bO S n))))) KJ (fM ι) Φ').comp
+            ((hMul (hsq hD (fU ι).1)).comp (chat S n (RetainedUnit.Vq (hS S) S.mT S.k Φ'.U n))))).comp
+          (restrS S n Sb)))
+    ∃ b : I → ℝ,
+      IsWalkFamily G (dataKind (walkSeq S n mw hmw hC)) (dataKind (walkSeq S n mw hmw hC)) 𝔔 C 0 (δ / 2 / 2) ω b Kf ∧
+      (∀ ι Φ, (restrS S n Sb).comp (Kf ι Φ) = Kf ι Φ ∧ (Kf ι Φ).comp (restrS S n Sb) = Kf ι Φ) ∧
+      (∀ ι Φ, PresLie G (Kf ι Φ)) ∧
       ∀ Φ, P Φ → ∀ {rM : ℝ} (σ : CoordSetting G (r0 (hS S) rM) (hS S) S.mT S.k n),
         σ.Vref = RetainedUnit.Vq (hS S) S.mT S.k Φ.U n → σ.cset = Finset.univ.filter (· ∈ cO S n) →
         (∀ b ∈ bStarO S n, b ∈ σ.bStar) →
-        IsWalkExpansion K Φ (GammaS hG S n (Set.univ : Set (Tor (ellT S.L S.mT))) Φ.U Φ.J σ Sb -
+        IsWalkExpansion Kf Φ (GammaS hG S n (Set.univ : Set (Tor (ellT S.L S.mT))) Φ.U Φ.J σ Sb -
           GammaS hG S n (Set.univ : Set (Tor (ellT S.L S.mT))) Φ.U 0 σ Sb) ∧
         ‖GammaS hG S n (Set.univ : Set (Tor (ellT S.L S.mT))) Φ.U Φ.J σ Sb -
           GammaS hG S n (Set.univ : Set (Tor (ellT S.L S.mT))) Φ.U 0 σ Sb‖ ≤
           countND RW * C * (4 * ((walkSeq S n mw hmw hC).toContSeq).c1 (1 / 2) (2 * (δ / 2 / 2))) := by
-  intro C
-  obtain ⟨I, ω, b, fT, fM, fU, -, hfam, hexp⟩ :=
+  intro C I ω fT fM fU Kf
+  obtain ⟨b, -, hfam, hexp⟩ :=
     gammaJ_family hG S hn mw hmw hC hD h28 hsep hRMT hRM1 hδ hr1 hr2 Sb (ωK := ωT) hT hU hI hJ
   have keyL : ∀ (P B : (LBond (oldSeq S n) → Mat) →L[ℂ] (LBond (oldSeq S n) → Mat)),
       (restrS (N := N) S n Sb).comp (((restrS S n Sb).comp P).comp B) = ((restrS S n Sb).comp P).comp B :=
@@ -116,16 +129,9 @@ theorem second_ii_core (S : SeqDom) {n : ℕ} (hn : n < S.k) (mw : ℕ) (hmw : m
   have keyR : ∀ (A M : (LBond (oldSeq S n) → Mat) →L[ℂ] (LBond (oldSeq S n) → Mat)),
       (A.comp (M.comp (restrS (N := N) S n Sb))).comp (restrS S n Sb) = A.comp (M.comp (restrS S n Sb)) :=
     fun A M => by simp only [ContinuousLinearMap.comp_assoc, restrS_idem]
-  set Kf : I → Quad (walkSeq S n mw hmw hC) N → (LBond (walkSeq S n mw hmw hC) → Mat) →L[ℂ] (LBond (walkSeq S n mw hmw hC) → Mat) := (fun (ι : I) (Φ' : Quad (walkSeq S n mw hmw hC) N) => ((restrS S n Sb).comp (projD hG (walkSeq S n mw hmw hC))).comp
-        ((((hMul (hsq hD (fT ι).1)).comp (chatT S n (RetainedUnit.Vq (hS S) S.mT S.k Φ'.U n))).comp
-          ((Sum.elim (fun (j : _) (Φ'' : Quad (walkSeq S n mw hmw hC) N) =>
-              ((((sp S.L S.k n) ^ 2 : ℝ) : ℂ) • restrS S n (bO S n)).comp
-                ((KI j Φ'').comp ((projD hG (walkSeq S n mw hmw hC)).comp (restrS S n (bO S n))))) KJ (fM ι) Φ').comp
-            ((hMul (hsq hD (fU ι).1)).comp (chat S n (RetainedUnit.Vq (hS S) S.mT S.k Φ'.U n))))).comp
-          (restrS S n Sb))) with hKf
   have hKS : ∀ ι Φ', (restrS (N := N) S n Sb).comp (Kf ι Φ') = Kf ι Φ' ∧
       (Kf ι Φ').comp (restrS (N := N) S n Sb) = Kf ι Φ' := fun ι Φ' => ⟨keyL _ _, keyR _ _⟩
-  refine ⟨I, ω, _, Kf, hfam, hKS, fun ι Φ' => presLie_restrS_projD hG S n mw hmw hC Sb _,
+  refine ⟨_, hfam, hKS, fun ι Φ' => presLie_restrS_projD hG S n mw hmw hC Sb _,
     fun Φ hΦ rM σ hV hcs hbs => ?_⟩
   have hD' := gammaS_diff_T hG mw hmw hC hn m hD Φ (hd Φ hΦ) (hQ Φ hΦ) (Inv₁ Φ) (Inv₀ Φ) (h₁ Φ hΦ) (h₀ Φ hΦ)
     (hc Φ hΦ) σ hV hcs hbs hSb

@@ -167,13 +167,6 @@ lemma IsWalkExpansion.add_same {I : Type*} {K₁ K₂ : I → Quad S N → E₁ 
     IsWalkExpansion (fun ι Φ => K₁ ι Φ + K₂ ι Φ) Φ (A₁ + A₂) := fun f => by
   simpa using (h₁ f).add (h₂ f)
 
-lemma RWalk.ext_cubes {ω ω' : RWalk hD RW} (h : ω.cubes = ω'.cubes) : ω = ω' := by
-  cases ω
-  cases ω'
-  simp only at h
-  subst h
-  rfl
-
 /-- **Equal walks**: a family whose walks have the cubes of the walks `ω'` is a family with the walks `ω'`. -/
 theorem IsWalkFamily.congr_walks {B : ℝ} {p : ℤ} {δ : ℝ} {I : Type*} {ω ω' : I → RWalk hD RW} {b : I → ℝ}
     {K : I → Quad S N → E₁ →L[ℂ] E₂} (h : IsWalkFamily G κ₁ κ₂ 𝔔 B p δ ω b K)

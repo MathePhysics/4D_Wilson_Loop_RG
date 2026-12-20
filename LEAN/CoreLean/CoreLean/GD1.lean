@@ -135,6 +135,19 @@ def restA {n : ℕ} {E : Fin (n + 1) → Type} [∀ i, NormedAddCommGroup (E i)]
 def LinkedT {n : ℕ} {I : Fin n → Type} (ω : ∀ i, I i → RWalk hD RW) (ι : ∀ i, I i) : Prop :=
   ∀ i j : Fin n, j.1 = i.1 + 1 → (ω i (ι i)).Linked (ω j (ι j))
 
+/-- **The walk of a linked tuple of walks**: the walks in their order (`chainWalkS`). -/
+def tupleWalk {n : ℕ} (hn : 1 ≤ n) (w : Fin n → RWalk hD RW)
+    (h : ∀ i j : Fin n, j.1 = i.1 + 1 → (w i).Linked (w j)) : RWalk hD RW :=
+  (chainWalkS (n - 1) (fun i => w (Fin.cast (by omega) i))
+    (fun i => h _ _ (by simp only [Fin.coe_cast, Fin.coe_castSucc, Fin.val_succ]))).1
+
+lemma tupleWalk_cubes {n : ℕ} (hn : 1 ≤ n) (w : Fin n → RWalk hD RW)
+    (h : ∀ i j : Fin n, j.1 = i.1 + 1 → (w i).Linked (w j)) :
+    (tupleWalk hn w h).cubes = (List.ofFn fun i => (w i).cubes).flatten := by
+  unfold tupleWalk
+  rw [chainWalkS_cubes]
+  exact congrArg List.flatten (List.ofFn_congr (show n - 1 + 1 = n by omega) _)
+
 /-- **The diagonal tuples**: the linked tuples whose factors of one cube (`loc i x = some q`) all carry the cube
 `g(ι i₀)` of the factor `i₀`. -/
 def DiagIdx {n : ℕ} {I : Fin n → Type} (ω : ∀ i, I i → RWalk hD RW) {Q : Type} (loc : ∀ i, I i → Option Q)
@@ -162,10 +175,9 @@ theorem prod_diag (G : GaugeGroup N) (hD : GridDirichlet S hM hR ΩD) (RW : ℕ)
     (hY : ∀ q l, (Yq q l).isSome → (κ l).RestrictsBlocks ∧
       (∀ X X' f, (κ l).rest X ((κ l).rest X' f) = (κ l).rest X' ((κ l).rest X f)) ∧
       ∀ X (u : Fine → (Matrix (Fin N) (Fin N) ℂ)ˣ) f, (κ l).rest X ((κ l).act u f) = (κ l).act u ((κ l).rest X f)) :
-    ∃ ω' : DiagIdx ω loc i₀ g → RWalk hD RW,
-      (∀ ι, (ω' ι).cubes = (List.ofFn fun i => (ω i (ι.1.1 i)).cubes).flatten) ∧
       IsWalkFamily G (κ (Fin.last n)) (κ 0) 𝔔
-        (((S.toContSeq).c1 (1 / 4) δ * (S.L : ℝ) ^ Sc * countN2 S.L RW) ^ (n - 1) * ∏ i, Bv i) (∑ i, p i) (δ / 2) ω'
+        (((S.toContSeq).c1 (1 / 4) δ * (S.L : ℝ) ^ Sc * countN2 S.L RW) ^ (n - 1) * ∏ i, Bv i) (∑ i, p i) (δ / 2)
+        (fun ι : DiagIdx ω loc i₀ g => tupleWalk (by omega) (fun i => ω i (ι.1.1 i)) ι.1.2)
         (fun ι => ((S.toContSeq).c1 (1 / 4) δ * (S.L : ℝ) ^ Sc) ^ (n - 1) * ∏ i, b i (ι.1.1 i))
         (fun ι Φ => chainComp n E (restA Rst (Yq (g (ι.1.1 i₀)))) fun i => K i (ι.1.1 i) Φ) ∧
       (∀ (i k : Fin (n + 1)) (D : ℝ), i < k → 0 ≤ D →
@@ -173,7 +185,7 @@ theorem prod_diag (G : GaugeGroup N) (hD : GridDirichlet S hM hR ΩD) (RW : ℕ)
         IsWalkFamily G (κ (Fin.last n)) (κ 0) 𝔔
           (Real.exp (-(δ * D / 4)) *
             (((S.toContSeq).c1 (1 / 4) δ * (S.L : ℝ) ^ Sc * countN2 S.L RW) ^ (n - 1) * ∏ i, Bv i))
-          (∑ i, p i) (δ / 4) ω'
+          (∑ i, p i) (δ / 4) (fun ι : DiagIdx ω loc i₀ g => tupleWalk (by omega) (fun i => ω i (ι.1.1 i)) ι.1.2)
           (fun ι => Real.exp (-(δ * D / 4)) *
             (((S.toContSeq).c1 (1 / 4) δ * (S.L : ℝ) ^ Sc) ^ (n - 1) * ∏ i, b i (ι.1.1 i)))
           (fun ι Φ => chainComp n E (restA Rst (Yq (g (ι.1.1 i₀)))) fun i => K i (ι.1.1 i) Φ)) ∧
@@ -186,7 +198,11 @@ theorem prod_diag (G : GaugeGroup N) (hD : GridDirichlet S hM hR ΩD) (RW : ℕ)
   obtain ⟨-, hii⟩ := walk_calculus_T G hD RW h28
   obtain ⟨-, ω', hcub, hF, hSep, -⟩ := hii hsep n hn δ Sc hδ hSc hr1 hlog κ Rst hRst hbn 𝔔 Bv p ω b K hfam hp
     (fun ι => Yq (g (ι i₀))) (fun ι l h => hY _ l h)
-  refine ⟨fun ι => ω' ι.1, fun ι => hcub ι.1, hF.subtypeP _, fun i k D hik hD0 hYD => ?_, ?_⟩
+  -- the walks of `walk_calculus_T`(ii) are the walks of the tuples
+  have hω : ω' = fun ι => tupleWalk (by omega) (fun i => ω i (ι.1 i)) ι.2 := funext fun ι =>
+    RWalk.ext_cubes ((hcub ι).trans (tupleWalk_cubes _ _ _).symm)
+  subst hω
+  refine ⟨hF.subtypeP _, fun i k D hik hD0 hYD => ?_, ?_⟩
   · exact (hSep i k D hik hD0 fun ι y y' hy hy' => hYD _ y y' hy hy').subtypeP _
   intro Φ Kop hΦ hK f
   -- the expansion for one cube `q`

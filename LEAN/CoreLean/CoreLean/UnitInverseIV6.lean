@@ -83,6 +83,43 @@ lemma contOn_sandwich {s : Set ℝ}
     (h : ContinuousOn Γ s) : ContinuousOn (fun x => A.comp ((Γ x).comp B)) s :=
   continuousOn_const.clm_comp (h.clm_comp continuousOn_const)
 
+/-- The one-cube walks `((□, R_W))` of the local inverses of `lem:parametrix-walks`. -/
+abbrev uipW1 (RW : ℕ) : {sq : Cube S hM hR // (toDomainsDirichlet S hM hR hD).InD sq} → RWalk hD RW :=
+  fun sq => walk1 hD RW sq.1 sq.2 RW le_rfl
+
+/-- The walks of the error terms of `lem:parametrix-walks` for `𝒜 = 𝒦 ⊕ 1` with the sets `I_□ = {ι | X(ω_ι) ⊆ □^{K_Γ}}`. -/
+abbrev uipWT {I : Type} (ω : I → RWalk hD RW) (KΓ : ℕ) :
+    ErrIdx (Sum.elim ω (walkZ hD RW)) (fun sq => {ι | (Sum.elim ω (walkZ hD RW) ι).X ⊆ enl sq KΓ}) RW → RWalk hD RW :=
+  errW (Sum.elim ω (walkZ hD RW)) (fun sq => {ι | (Sum.elim ω (walkZ hD RW) ι).X ⊆ enl sq KΓ}) RW (uipW1 hD RW) (fun _ => rfl)
+
+/-- The indices of the parametrix family: a cube and a chain of linked error terms. -/
+abbrev uipIdx {I : Type} (ω : I → RWalk hD RW) (KΓ : ℕ) : Type := ParIdx (uipW1 hD RW) (uipWT hD ω KΓ)
+
+/-- The walks of the parametrix family. -/
+abbrev uipW {I : Type} (ω : I → RWalk hD RW) (KΓ : ℕ) : uipIdx hD ω KΓ → RWalk hD RW :=
+  parWalk (uipW1 hD RW) (uipWT hD ω KΓ)
+
+/-- **The terms of the parametrix family**: `h̄_□ Γ''_□(x) h̄_□` followed by the products of the error terms
+`errOp(𝒜_κ) Γ''_{□_κ}(x) h̄_{□_κ}` along the chain. -/
+abbrev uipK (𝔔' : DomFamily (S := S) (hM := hM) (hR := hR) (N := N)) {I : Type}
+    (K : I → Quad S N → (LBond S → Matrix (Fin N) (Fin N) ℂ) →L[ℂ] (LBond S → Matrix (Fin N) (Fin N) ℂ)) (ω : I → RWalk hD RW) (KΓ : ℕ) (Sbs : Set (LBond S)) :
+    ℝ → uipIdx hD ω KΓ → Quad S N → (LBond S → Matrix (Fin N) (Fin N) ℂ) →L[ℂ] (LBond S → Matrix (Fin N) (Fin N) ℂ) :=
+  fun x w Φ =>
+    ((hMul (fun c => hWDir S hM hR hD w.1.1.1 (cm c))).comp
+      ((gamU (hD := hD) (RW := RW) 𝔔' RW (SsqU hD) (FAU hG hD K ω KΓ Sbs (SsqU hD) x) w.1.1.1 Φ).comp
+        (hMul (fun c => hWDir S hM hR hD w.1.1.1 (cm c))))).comp
+      (w.1.2.foldr (fun (k : ErrIdx (Sum.elim ω (walkZ hD RW)) (fun sq => {ι | (Sum.elim ω (walkZ hD RW) ι).X ⊆ enl sq KΓ}) RW) T =>
+        ((errOp (termA hG hD K Sbs k.1.1 Φ) (fun c => hWDir S hM hR hD k.1.2.1.1 (cm c)) (SsqU hD k.1.2.1.1)
+            k.1.2.2).comp
+          ((gamU (hD := hD) (RW := RW) 𝔔' RW (SsqU hD) (FAU hG hD K ω KΓ Sbs (SsqU hD) x) k.1.2.1.1 Φ).comp
+            (hMul (fun c => hWDir S hM hR hD k.1.2.1.1 (cm c))))).comp T) (ContinuousLinearMap.id ℂ _))
+
+/-- The terms of the parametrix family restricted to the bonds of `Sbs` on both sides. -/
+abbrev uipKR (𝔔' : DomFamily (S := S) (hM := hM) (hR := hR) (N := N)) {I : Type}
+    (K : I → Quad S N → (LBond S → Matrix (Fin N) (Fin N) ℂ) →L[ℂ] (LBond S → Matrix (Fin N) (Fin N) ℂ)) (ω : I → RWalk hD RW) (KΓ : ℕ) (Sbs : Set (LBond S)) :
+    ℝ → uipIdx hD ω KΓ → Quad S N → (LBond S → Matrix (Fin N) (Fin N) ℂ) →L[ℂ] (LBond S → Matrix (Fin N) (Fin N) ℂ) :=
+  fun x j Φ => (restrBonds Sbs).comp ((uipK hG hD 𝔔' K ω KΓ Sbs x j Φ).comp (restrBonds Sbs))
+
 /-- **`lem:unit-inverse-walks`(iii), (iv) for the family `𝒜` on all the bonds**: a family on `𝔔'_Γ` with
 `(8C(1 + c₁(¼, θ/4)), 0, θ/8)` whose walks and numbers do not depend on `x ∈ X`, whose terms are continuous in `x`,
 and which at every pair admissible on the torus where `𝒜` is an expansion of `𝒜op` is an expansion of the inverse
@@ -114,8 +151,9 @@ theorem unit_inverse_par_walks (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R)
       (8 * (S.toContSeq).c1 (1 / 4) θ * (S.L : ℝ) ^ (0 : ℤ).natAbs * countN2 S.L RW * (8 * Cent) *
         (1 * Real.sqrt N * CU + (1 + Real.sqrt N)) * (Cpu S.L * (S.L : ℝ) ^ 2) * S.L *
         ((δU * (S.L : ℝ) ^ S.mM)⁻¹ + τ)) ≤ 1 / 2) :
-    ∃ (J : Type) (ω' : J → RWalk hD RW) (b' : J → ℝ)
-      (K' : ℝ → J → Quad S N → (LBond S → Matrix (Fin N) (Fin N) ℂ) →L[ℂ] (LBond S → Matrix (Fin N) (Fin N) ℂ)),
+    let ω' := uipW hD ω KΓ
+    let K' := uipK hG hD 𝔔' K ω KΓ Sbs
+    ∃ b' : uipIdx hD ω KΓ → ℝ,
       (∀ x ∈ X, IsWalkFamily G (dataKind S) (dataKind S) 𝔔' (8 * Cent * (1 + (S.toContSeq).c1 (1 / 4) (θ / 4))) 0
         (θ / 8) ω' b' (K' x)) ∧
       (∀ j Φ, ContinuousOn (fun x => K' x j Φ) X) ∧
@@ -127,6 +165,7 @@ theorem unit_inverse_par_walks (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R)
             (((x : ℝ) : ℂ) • ContinuousLinearMap.id ℂ _ + Aop).comp Inv = ContinuousLinearMap.id ℂ _ ∧
             Inv.comp (((x : ℝ) : ℂ) • ContinuousLinearMap.id ℂ _ + Aop) = ContinuousLinearMap.id ℂ _ ∧
             IsWalkExpansion (K' x) Φ Inv := by
+  intro ωP KP
   have hRM : S.L ≤ S.R * S.L ^ S.mM := L_le_RM hR
   have hsepR : (27 * ((20 + 2 * RW) * S.L) : ℝ) ≤ S.R := by exact_mod_cast hsep
   have hadm : ∀ Y Φ, Admissible hD RW 𝔔' Y Φ → Admissible hD RW 𝔔 Y Φ :=
@@ -194,11 +233,12 @@ theorem unit_inverse_par_walks (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R)
     rw [e4] at h
     exact h
   -- `lem:parametrix-walks`(i), (ii): the walks and the numbers, before `x`
-  obtain ⟨ωΘ, -, bΘ, hΘall⟩ := parametrix_i_core hsep 𝔔' 0 δU θ (1 * Real.sqrt N * CU + (1 + Real.sqrt N))
+  obtain ⟨bΘ, hΘall⟩ := parametrix_i_core hsep 𝔔' 0 δU θ (1 * Real.sqrt N * CU + (1 + Real.sqrt N))
     (8 * Cent) τ (Cpu S.L * (S.L : ℝ) ^ 2) RW hδU hθ hθδ hτ hCh le_rfl (Sum.elim ω (walkZ hD RW))
     (Sum.elim (fun ι => 1 * Real.sqrt N * b ι) fun _ => 1 + Real.sqrt N) (termA hG hD K Sbs) hA hAent (SsqU hD)
     (fun sq => {ι | (Sum.elim ω (walkZ hD RW) ι).X ⊆ enl sq KΓ}) hbar
     (fun sq c => ⟨(hbar01 sq c).1, (hbar01 sq c).2.1⟩) hLip hEent ω₁ hω₁ (fun _ => 8 * Cent) hr1 hp
+  let ωΘ := errW (Sum.elim ω (walkZ hD RW)) (fun sq => {ι | (Sum.elim ω (walkZ hD RW) ι).X ⊆ enl sq KΓ}) RW ω₁ hω₁
   have hθΘ0 : 0 ≤ 8 * (S.toContSeq).c1 (1 / 4) θ * (S.L : ℝ) ^ (0 : ℤ).natAbs * countN2 S.L RW * (8 * Cent) *
       (1 * Real.sqrt N * CU + (1 + Real.sqrt N)) * (Cpu S.L * (S.L : ℝ) ^ 2) * S.L *
       ((δU * (S.L : ℝ) ^ S.mM)⁻¹ + τ) := by
@@ -211,10 +251,9 @@ theorem unit_inverse_par_walks (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R)
   obtain ⟨bP, hPall⟩ := parametrix_ii_core hsep 𝔔' 0 θ (8 * Cent) _ hθ hθ1 (by linarith) hθΘ0 ω₁
     (fun _ => 8 * Cent) ωΘ bΘ hr14 hr24 hsmall
   -- the local inverses `Γ''_□(x)` and their families (c)
-  obtain ⟨Γx, hΓx⟩ : ∃ Γx : ℝ → Cube S hM hR → Quad S N → (LBond S → Matrix (Fin N) (Fin N) ℂ) →L[ℂ]
-      (LBond S → Matrix (Fin N) (Fin N) ℂ), ∀ x,
-      Γx x = gamU (hD := hD) (RW := RW) 𝔔' RW (SsqU hD) (FAU hG hD K ω KΓ Sbs (SsqU hD) x) :=
-    ⟨_, fun _ => rfl⟩
+  let Γx := fun x => gamU (hD := hD) (RW := RW) 𝔔' RW (SsqU hD) (FAU hG hD K ω KΓ Sbs (SsqU hD) x)
+  have hΓx : ∀ x, Γx x = gamU (hD := hD) (RW := RW) 𝔔' RW (SsqU hD) (FAU hG hD K ω KΓ Sbs (SsqU hD) x) :=
+    fun _ => rfl
   have ha : ∀ q c, |hbar q c| ≤ 1 := fun q c => by
     rw [abs_of_nonneg (hbar01 q c).1]
     exact (hbar01 q c).2.1
@@ -270,12 +309,7 @@ theorem unit_inverse_par_walks (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R)
       rw [e]
       exact continuousOn_const
   -- the family, its continuity, and the expansions
-  refine ⟨ParIdx ω₁ ωΘ, parWalk ω₁ ωΘ, bP, fun x (w : ParIdx ω₁ ωΘ) Φ =>
-      ((hMul (hbar w.1.1.1)).comp ((Γx x w.1.1.1 Φ).comp (hMul (hbar w.1.1.1)))).comp
-        (w.1.2.foldr (fun (k : ErrIdx (Sum.elim ω (walkZ hD RW))
-          (fun sq => {ι | (Sum.elim ω (walkZ hD RW) ι).X ⊆ enl sq KΓ}) RW) T =>
-          ((errOp (termA hG hD K Sbs k.1.1 Φ) (hbar k.1.2.1.1) (SsqU hD k.1.2.1.1) k.1.2.2).comp
-            ((Γx x k.1.2.1.1 Φ).comp (hMul (hbar k.1.2.1.1)))).comp T) (ContinuousLinearMap.id ℂ _)),
+  refine ⟨bP,
     fun x hx => ?_, fun w Φ => ?_, fun hKl x _ w Φ => ?_, fun x hx Φ hΦ Aop hexp => ?_⟩
   · have h := hPall _ (fam1 x hx) _ (hΘall (Γx x) (fam2 x hx))
     exact h.congr_params rfl neg_zero rfl

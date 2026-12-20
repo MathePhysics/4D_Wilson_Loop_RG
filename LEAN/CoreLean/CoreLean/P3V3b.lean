@@ -45,7 +45,7 @@ theorem unit_lattice_v_T' {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClosed G
   obtain ⟨cc₀, cE₀, cG₀, aw₀, δD, hcc₀, hcE₀, hcG₀, haw₀, hδD, hUSE⟩ :=
     unit_second_entry_T'' hG hGc hconn R₀ h28 β hβ0 hβ1
   obtain ⟨m₁, e₁, mw₁, aw₁, cw₁, Bsf, Bw, δsf, haw₁, hcw₁, hBsf, hBsfBw, hδsf, hWS⟩ :=
-    walk_structure_T G hGc hG hconn R₀ h28 β hβ0 hβ1 2 le_rfl
+    walk_structure_T G hGc hG hconn R₀ h28 β hβ0 hβ1 2 two_le_two_nat
   have hBw : 0 ≤ Bw := hBsf.le.trans hBsfBw
   obtain ⟨δ₁, hδ₁def⟩ : ∃ δ : ℝ, δ = δsf / 2 ^ 15 := ⟨_, rfl⟩
   have hδ₁ : 0 < δ₁ := by rw [hδ₁def]; positivity
@@ -119,7 +119,7 @@ theorem unit_lattice_v_T' {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClosed G
   obtain ⟨AU, hAUdef⟩ : ∃ x : ℝ, x = N * CU + (1 + Real.sqrt N) := ⟨_, rfl⟩
   have hAU : 0 ≤ AU := by rw [hAUdef]; positivity
   -- `lem:unit-second-entry`
-  obtain ⟨m₀U, e₀U, mwU, MstU, hU⟩ := hUSE CinvU θU γr hCinvU hθU hγr
+  obtain ⟨m₀U, e₀U, mwU, MstU, γbU, hU⟩ := hUSE CinvU θU γr hCinvU hθU hγr
   obtain ⟨cGam', hcG'def⟩ : ∃ c : ℝ, c = min cGam'U cGam := ⟨_, rfl⟩
   have hcGam' : 0 < cGam' := hcG'def ▸ lt_min hcG'U hcGam
   have hcG'1 : cGam' ≤ cGam'U := hcG'def ▸ min_le_left _ _
@@ -157,9 +157,9 @@ theorem unit_lattice_v_T' {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClosed G
   obtain ⟨nI2, hnI2⟩ := mM_thr R₀ hL1' (4 * AI / δU)
   refine ⟨m₁ + m₃ + m₀F + m₀I + m₀U, e₁ + e₃ + e₀F + e₀I + e₀U,
     mw₁ + mw₃ + mwF + mwI + mwU + n0 + nBs + nBp + nI1 + nI2, M₁, R₁, max (max MstF MstI) (max MstU Mst₃), ϱb,
-    ccube, cE, cGam, cGam', aw, γr, hccube, hcE, hcGam, hcGam', haw, hγr, hcG'2, hcG3, hcE3,
+    ccube, cE, cGam, cGam', aw, γr, γb, γbU, cGam'U, hccube, hcE, hcGam, hcGam', haw, hγr, hcG'2, hcG3, hcE3,
     hcc4.trans (by norm_num), ?_⟩
-  intro RX RW mM
+  intro mM
   obtain ⟨CI, γU, hCI, hγU, hUm⟩ := hU ccube cE cGam cGam' aw hccube hcc1 hcE hcE2 hcGam hcG2 hcGam' hcG'2 haw ha3 mM
   obtain ⟨Cu, -, hLUS⟩ := hLU mM
   refine ⟨CU + CI * γU + 2 * CinvU, min δU (min δD θU / 2 ^ 24), γU, by positivity,

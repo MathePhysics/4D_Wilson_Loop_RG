@@ -8,7 +8,7 @@ ends with the factor `𝒢_□` of the cube `□` of its local factors. Given a 
 (`1`-forms) to `0`-forms, the products `P_ι𝒢_{g_P(ι)}` of the linked pairs form a family and are an expansion of
 `Σ_q P_q𝒢_q`. This is `prod_diag` with two factors, the spaces `0`-forms, `0`-forms and `1`-forms at the three junctions
 (`E2`), the first factor carrying the cube `g_P(ι)` and the second its own index.
-* `E2`, `rest1CLM`, `kindE2`, `RstE2`, `chainComp_two`, `attachG`. -/
+* `E2`, `rest1CLM`, `kindE2`, `RstE2`, `I2`, `att2`, `attLoc`, `AttIdx`, `attW`, `attK`, `chainComp_two`, `attachG`. -/
 
 open scoped Matrix.Norms.L2Operator
 
@@ -74,6 +74,37 @@ def I2 (IP Q : Type) : Fin 2 → Type := ![IP, Q]
 
 variable {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R} {ΩD : Set (Tor (ellT S.L S.mT))}
 
+/-- The walks of the two factors of `attachG`. -/
+def att2 {hD : GridDirichlet S hM hR ΩD} {RW : ℕ} {Q IP : Type} (ωP : IP → RWalk hD RW) (ωG : Q → RWalk hD RW) :
+    (i : Fin 2) → I2 IP Q i → RWalk hD RW := fun i => match i with
+  | 0 => ωP
+  | 1 => ωG
+
+/-- The cubes of the factors of `attachG`. -/
+def attLoc {Q IP : Type} (gP : IP → Q) : (i : Fin 2) → I2 IP Q i → Option Q := fun i => match i with
+  | 0 => fun x => some (gP x)
+  | 1 => fun x => some x
+
+/-- **The indices of `attachG`**: the linked pairs `(ι, q)` with `g_P(ι) = q`. -/
+abbrev AttIdx {hD : GridDirichlet S hM hR ΩD} {RW : ℕ} {Q IP : Type} (ωP : IP → RWalk hD RW) (gP : IP → Q)
+    (ωG : Q → RWalk hD RW) : Type :=
+  DiagIdx (att2 ωP ωG) (attLoc gP) 1 (fun x => x)
+
+/-- **The walks of `attachG`.** -/
+abbrev attW {hD : GridDirichlet S hM hR ΩD} {RW : ℕ} {Q IP : Type} (ωP : IP → RWalk hD RW) (gP : IP → Q)
+    (ωG : Q → RWalk hD RW) (ι : AttIdx ωP gP ωG) : RWalk hD RW :=
+  tupleWalk (by norm_num) (fun i => att2 ωP ωG i (ι.1.1 i)) ι.1.2
+
+/-- **The terms of `attachG`.** -/
+abbrev attK {hD : GridDirichlet S hM hR ΩD} {RW : ℕ} {Q IP : Type} {ωP : IP → RWalk hD RW} {gP : IP → Q}
+    {ωG : Q → RWalk hD RW} (KP : IP → Quad S N → (Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin N) ℂ) →L[ℂ]
+      (Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin N) ℂ))
+    (KG : Q → Quad S N → Form1 N (SequenceAverages.N0 S) →L[ℂ]
+      (Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin N) ℂ)) :
+    AttIdx ωP gP ωG → Quad S N → Form1 N (SequenceAverages.N0 S) →L[ℂ]
+      (Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin N) ℂ) :=
+  fun ι Φ => (KP (ι.1.1 0) Φ).comp (KG (ι.1.1 1) Φ)
+
 /-- **The composite of two factors without restrictions.** -/
 lemma chainComp_two (K : ∀ i : Fin 2, E2 S N i.succ →L[ℂ] E2 S N i.castSucc) :
     chainComp 2 (E2 S N) (restA (RstE2 (S := S) (N := N)) fun _ => none) K = (K 0).comp (K 1) := by
@@ -93,17 +124,13 @@ theorem attachG (G : GaugeGroup N) (hD : GridDirichlet S hM hR ΩD) (RW : ℕ) (
     {ωG : Q → RWalk hD RW} {bG : Q → ℝ} {KG : Q → Quad S N → Forms →L[ℂ] (Fine → Mat)} {BG : ℝ} {pG : ℤ}
     (hG : IsWalkFamily G (sourceKind1 (N := N) (S := S)) sourceKind 𝔔 BG pG δ ωG bG KG)
     (hpG : |((pG : ℤ) : ℝ)| ≤ Sc) :
-    let ω2 : (i : Fin 2) → I2 IP Q i → RWalk hD RW := fun i => match i with
-      | 0 => ωP
-      | 1 => ωG
-    let loc2 : (i : Fin 2) → I2 IP Q i → Option Q := fun i => match i with
-      | 0 => fun x => some (gP x)
-      | 1 => fun x => some x
-    ∃ ω' : DiagIdx ω2 loc2 1 (fun x => x) → RWalk hD RW,
-      IsWalkFamily G (sourceKind1 (N := N) (S := S)) sourceKind 𝔔
-        ((S.toContSeq).c1 (1 / 4) δ * (S.L : ℝ) ^ Sc * countN2 S.L RW * (BP * BG)) (pP + pG) (δ / 2) ω'
+    let ω2 : (i : Fin 2) → I2 IP Q i → RWalk hD RW := att2 ωP ωG
+    let loc2 : (i : Fin 2) → I2 IP Q i → Option Q := attLoc gP
+    IsWalkFamily G (sourceKind1 (N := N) (S := S)) sourceKind 𝔔
+        ((S.toContSeq).c1 (1 / 4) δ * (S.L : ℝ) ^ Sc * countN2 S.L RW * (BP * BG)) (pP + pG) (δ / 2)
+        (attW ωP gP ωG)
         (fun ι => (S.toContSeq).c1 (1 / 4) δ * (S.L : ℝ) ^ Sc * (bP (ι.1.1 0) * bG (ι.1.1 1)))
-        (fun ι Φ => (KP (ι.1.1 0) Φ).comp (KG (ι.1.1 1) Φ)) ∧
+        (attK KP KG) ∧
       ∀ (Φ : Quad S N) (Pop : Q → (Fine → Mat) →L[ℂ] (Fine → Mat)), Admissible hD RW 𝔔 Set.univ Φ →
         (∀ q, IsWalkExpansion (fun ι Φ => if gP ι = q then KP ι Φ else 0) Φ (Pop q)) →
         IsWalkExpansion (fun (ι : DiagIdx ω2 loc2 1 (fun x => x)) Φ => (KP (ι.1.1 0) Φ).comp (KG (ι.1.1 1) Φ)) Φ
@@ -147,10 +174,10 @@ theorem attachG (G : GaugeGroup N) (hD : GridDirichlet S hM hR ΩD) (RW : ℕ) (
       funext x; simp [sourceKind, Ad]
     · show (sourceKind1 (N := N) (S := S)).act u (0 : Forms) = 0
       funext μ x; simp [sourceKind1, Ad]
-  obtain ⟨ω', -, hF, -, hE⟩ := prod_diag G hD RW h28 hsep 2 le_rfl hδ hSc hr1 hlog (E := E2 S N) kindE2 RstE2 hRst
+  obtain ⟨hF, -, hE⟩ := prod_diag G hD RW h28 hsep 2 le_rfl hδ hSc hr1 hlog (E := E2 S N) kindE2 RstE2 hRst
     hbn hact 𝔔 ![BP, BG] ![pP, pG] ω2 b2 K2 hfam hp loc2 1 (fun x => x) (fun _ => rfl) (fun _ _ => none)
     (fun _ _ h => absurd h (by simp))
-  refine ⟨ω', hF.recast ?_ ?_ (fun ι => ?_) (fun ι Φ => ?_), fun Φ Pop hΦ hPop => ?_⟩
+  refine ⟨hF.recast ?_ ?_ (fun ι => ?_) (fun ι Φ => ?_), fun Φ Pop hΦ hPop => ?_⟩
   · simp [Fin.prod_univ_two]
   · simp [Fin.sum_univ_two]
   · simp [Fin.prod_univ_two, b2]

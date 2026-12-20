@@ -55,7 +55,12 @@ theorem log_core (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R)
     (hc₁ : ∀ j Φ, ContinuousOn (fun x => K₁ x j Φ) (Icc 0 γr))
     (hΓl : ∀ ι Φ, PresLie G (Γf ι Φ)) (hΓ'l : ∀ κ Φ, PresLie G (Γ'f κ Φ))
     (hK₁l : ∀ x ∈ Icc (0 : ℝ) γr, ∀ j Φ, PresLie G (K₁ x j Φ)) :
-    ∃ (Λ : Type) (ωS : Λ → RWalk hD RW) (bS : Λ → ℝ) (Klog : Λ → Quad S N → E →L[ℂ] E),
+    let ωS := Sum.elim ω₁ (lgL hD ω ω')
+    let Klog := fun (l : J₁ ⊕ lgIdx hD ω ω') (Φ : Quad S N) => (restrBonds Sset).comp
+      ((Sum.elim (fun j Φ => -∫ x in Ioc 0 γr, K₁ x j Φ)
+        (fun l Φ => -((((1 : ℝ) / lgE hD ω ω' l : ℝ) : ℂ) • lgT0 hD Sset ω Γf ω' Γ'f (1 / γr) l Φ)) l Φ).comp
+        (restrBonds Sset))
+    ∃ bS : J₁ ⊕ lgIdx hD ω ω' → ℝ,
       IsWalkFamily G (dataKind S) (dataKind S) 𝔔
         (2 * γr * CinvU + γr⁻¹ * (2 * CU + 2 * (1 + 2 * CU) * (S.toContSeq).c1 (1 / 4) (δI / 4) *
           countN2 S.L RW * ((S.toContSeq).c1 (1 / 4) δI * countN2 S.L RW * CIγ * (1 + 2 * CU))))
@@ -79,6 +84,7 @@ theorem log_core (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R)
           (∀ μ ∈ realOn hG Sset, Lg μ ∈ realOn hG Sset) ∧
           ∀ v ∈ realOn hG Sset, ∀ l : ℝ, 0 < l → Γ v = (l : ℂ) • v →
             Lg v = ((Real.log (l / γr) : ℝ) : ℂ) • v := by
+  intro ωSx Klogx
   have dk := dataKind_isBlockNorm (N := N) S hRM
   have dk0 : ∀ U (f : E) y, 0 ≤ (dataKind S).blk U f y := dk.nonneg
   have hγ0 : 0 < γr := by linarith
@@ -86,8 +92,11 @@ theorem log_core (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R)
   have hact : ∀ u (g : E), (dataKind S).act u (-g) = -(dataKind S).act u g := fun u g => by
     funext c
     simp [dataKind, Ad]
-  obtain ⟨Λ₂, ωL, bL, T₀, ex, hex1, hT₀l, hT₀, hT₀e⟩ :=
+  obtain ⟨bL, hex1, hT₀l, hT₀, hT₀e⟩ :=
     log_large_core hG h28 hsep hRM hCU hCI hδI hIU hγ hγr hθ hr Sset hΓ hΓ' hΓl hΓ'l
+  let ωL := lgL hD ω ω'
+  let T₀ := lgT0 hD Sset ω Γf ω' Γ'f (1 / γr)
+  let ex := lgE hD ω ω'
   obtain ⟨b₁', hS⟩ := plain_family (hD := hD) hRM hloc (a := γr) hγ0.le hδI.le hK₁ hc₁
   have hSn := hS.neg_of_blockNorm dk hact
   have hc_ex : ∀ l, ‖(((1 : ℝ) / ex l : ℝ) : ℂ)‖ ≤ 1 := fun l => by
@@ -101,7 +110,7 @@ theorem log_core (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R)
   have hRR : (restrBonds (N := N) Sset).comp (restrBonds Sset) = restrBonds Sset := restrBonds_idem Sset
   have hRf : ∀ f, restrBonds (N := N) Sset (restrBonds Sset f) = restrBonds Sset f := fun f => by
     rw [← ContinuousLinearMap.comp_apply, hRR]
-  refine ⟨J₁ ⊕ Λ₂, Sum.elim ω₁ ωL, Sum.elim b₁' (fun l => 1 * bL l), _, hfin.mono_const (le_of_eq ?_), ?_,
+  refine ⟨Sum.elim b₁' (fun l => 1 * bL l), hfin.mono_const (le_of_eq ?_), ?_,
     fun l Φ => ⟨?_, ?_⟩, ?_⟩
   · ring
   · -- the terms are operators of data
@@ -112,7 +121,7 @@ theorem log_core (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R)
     · exact presLie_comp (presLie_restrBonds Sset)
         (presLie_comp (presLie_neg hG (presLie_smul hG (hT₀l l Φ) _)) (presLie_restrBonds Sset))
   · rw [← ContinuousLinearMap.comp_assoc, hRR]
-  · simp only [ContinuousLinearMap.comp_assoc, hRR]
+  · simp only [Klogx, ContinuousLinearMap.comp_assoc, hRR]
   intro Φ hΦ Γ0 Γ hR0l hR0r hRl hRr hL0 hL' hΓe hΓ'e hsm hΓreal hΓsymm hΓpos
   obtain ⟨-, hexpand⟩ := expansion_tsum hRM hδ8 hfin hΦ
   set R := restrBonds (N := N) Sset with hRdef
@@ -183,7 +192,7 @@ theorem log_core (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R)
         module
     have hcoef : ∀ s ∈ Ioc (0 : ℝ) (1 / γr), ∀ k, ‖(((s⁻¹ * (s * γr) ^ ex k : ℝ) : ℂ))‖ ≤ γr := by
       intro s hs k
-      obtain ⟨n, hn⟩ : ∃ n, ex k = n + 1 := ⟨ex k - 1, by have := hex1 k; omega⟩
+      obtain ⟨n, hn⟩ : ∃ n, ex k = n + 1 := ⟨ex k - 1, by have : 1 ≤ ex k := hex1 k; omega⟩
       have hs0 := hs.1
       have hsγ0 : 0 ≤ s * γr := by positivity
       have hsγ1 : s * γr ≤ 1 := by

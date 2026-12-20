@@ -54,7 +54,12 @@ theorem square_root_core (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L) �
     {J₁ : Type} {ω₁ : J₁ → RWalk hD RW} {b₁ : J₁ → ℝ} {K₁ : ℝ → J₁ → Quad S N → E →L[ℂ] E}
     (hK₁ : ∀ x ∈ Icc (0 : ℝ) γr, IsWalkFamily G (dataKind S) (dataKind S) 𝔔 (2 * CinvU) 0 δI ω₁ b₁ (K₁ x))
     (hc₁ : ∀ j Φ, ContinuousOn (fun x => K₁ x j Φ) (Icc 0 γr)) :
-    ∃ (Λ : Type) (ωS : Λ → RWalk hD RW) (bS : Λ → ℝ) (Ksq : Λ → Quad S N → E →L[ℂ] E),
+    let ωS := Sum.elim ω₁ (lfW hD ω ω')
+    let Ksq := fun (l : J₁ ⊕ lfIdx hD ω ω') (Φ : Quad S N) => (restrBonds Sset).comp
+      ((Sum.elim (fun j Φ => ∫ x in Ioc 0 γr, ((sqWeight x : ℝ) : ℂ) • K₁ x j Φ)
+        (fun j Φ => ∫ x in Ioc 0 (1 / γr), ((sqWeight x : ℝ) : ℂ) • lfK hD Sset ω Γf ω' Γ'f x j Φ) l Φ).comp
+        (restrBonds Sset))
+    ∃ bS : J₁ ⊕ lfIdx hD ω ω' → ℝ,
       IsWalkFamily G (dataKind S) (dataKind S) 𝔔
         (4 / Real.pi * γr ^ (1 / 2 : ℝ) * CinvU + 2 / Real.pi * γr ^ (-(1 / 2 : ℝ)) *
           ((1 + 2 * CU) * (1 + 2 * (S.toContSeq).c1 (1 / 4) (δI / 4) * countN2 S.L RW *
@@ -76,12 +81,14 @@ theorem square_root_core (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L) �
         ∃ Sq : E →L[ℂ] E, Sq = (restrBonds Sset).comp (Sq.comp (restrBonds Sset)) ∧ IsWalkExpansion Ksq Φ Sq ∧
           ∀ μ ∈ realOn hG Sset, Sq μ ∈ realOn hG Sset ∧ Sq (Sq (Γ μ)) = μ ∧ Sq (Γ μ) = Γ (Sq μ) ∧
             (∀ ν ∈ realOn hG Sset, formB (Sq μ) ν = formB μ (Sq ν)) ∧ (μ ≠ 0 → 0 < formB (Sq μ) μ) := by
+  intro ωSx Ksqx
   have dk := dataKind_isBlockNorm (N := N) S hRM
   have dk0 : ∀ U (f : E) y, 0 ≤ (dataKind S).blk U f y := dk.nonneg
   have hγ0 : 0 < γr := by linarith
   have hδ8 : 0 ≤ δI / 8 := by positivity
-  obtain ⟨J₂, ω₂, b₂, K₂, hK₂, hK₂c, hK₂e⟩ :=
+  obtain ⟨b₂, hK₂, hK₂c, hK₂e⟩ :=
     large_family hG h28 hsep hRM hCU hCI hδI hIU hγ hγr hθ hr Sset hΓ hΓ'
+  let K₂ := lfK hD Sset ω Γf ω' Γ'f
   obtain ⟨b₁', hS⟩ := weighted_family (hD := hD) hRM hloc (a := γr) hγ0.le hδI.le hK₁ hc₁
   obtain ⟨b₂', hL⟩ := weighted_family (hD := hD) hRM hloc (a := 1 / γr) (by positivity) hδ8 hK₂ hK₂c
   have hU := (hS.mono_rate dk0 (by linarith : δI / 8 ≤ δI)).sumElim hL
@@ -89,14 +96,14 @@ theorem square_root_core (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L) �
   have hRR : (restrBonds (N := N) Sset).comp (restrBonds Sset) = restrBonds Sset := restrBonds_idem Sset
   have hRf : ∀ f, restrBonds (N := N) Sset (restrBonds Sset f) = restrBonds Sset f := fun f => by
     rw [← ContinuousLinearMap.comp_apply, hRR]
-  refine ⟨J₁ ⊕ J₂, Sum.elim ω₁ ω₂, Sum.elim b₁' b₂', _, hfin.mono_const (le_of_eq ?_), fun l Φ => ⟨?_, ?_⟩, ?_⟩
+  refine ⟨Sum.elim b₁' b₂', hfin.mono_const (le_of_eq ?_), fun l Φ => ⟨?_, ?_⟩, ?_⟩
   · -- the constant
     have e : (1 / γr) ^ (1 / 2 : ℝ) = γr ^ (-(1 / 2 : ℝ)) := by
       rw [Real.rpow_neg hγ0.le, ← Real.inv_rpow hγ0.le, inv_eq_one_div]
     rw [e]
     ring
   · rw [← ContinuousLinearMap.comp_assoc, hRR]
-  · simp only [ContinuousLinearMap.comp_assoc, hRR]
+  · simp only [Ksqx, ContinuousLinearMap.comp_assoc, hRR]
   -- the expansion
   intro Φ hΦ Γ0 Γ hR0l hR0r hRl hRr hL0 hL hΓe hΓ'e hsm hΓreal hΓsymm hΓpos
   obtain ⟨-, hexpand⟩ := expansion_tsum hRM hδ8 hfin hΦ

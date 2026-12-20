@@ -85,12 +85,211 @@ lemma useBO_nonneg (W : SeqDom) (N RW : ℕ) {δu θR BD2 BD BL Bt BPP BC BG BF 
   have hθ : 0 ≤ θ₁ := useTheta_nonneg W RW hθR (gptB_nonneg W N RW hBt hBPP hBC hBG hBF) hBD2 hP
   exact ⟨by positivity, by positivity⟩
 
+/-- The index types, walks and terms of the families of `lem:unit-second-entry`(i) (the products of the chains of
+`ℛ^{(1)}` with `G` and with `𝔰 ↦ Gf_𝔰`) and (ii) (the products along the linked triples) on a walk sequence. -/
+structure USEFams {hM : 12 ≤ (T).L ^ (T).mM} {hR : 12 * (T).L ≤ (T).R}
+    (hD : GridDirichlet T hM hR (Set.univ : Set (Tor (ellT (T).L (T).mT)))) (RW : ℕ) : Type 1 where
+  IO : Type
+  ωO : IO → RWalk hD RW
+  KO : IO → Quad T N → Form1 N (SequenceAverages.N0 T) →L[ℂ] Form1 N (SequenceAverages.N0 T)
+  IO' : Type
+  ωO' : IO' → RWalk hD RW
+  KO' : IO' → Quad T N → (Form2 N (SequenceAverages.N0 T) × Form0 N (SequenceAverages.N0 T) × Form1 N (SequenceAverages.N0 T)) →L[ℂ] Form1 N (SequenceAverages.N0 T)
+  I : Type
+  ω : I → RWalk hD RW
+  K : I → Quad T N → (LBond T → Mat) →L[ℂ] (LBond T → Mat)
+
+/-- **The input families of `lem:unit-second-entry`** on a walk sequence: the factors `Qh²_□`, `Q^*h̄²_□`, `G`
+(radii at most `2`), the families of `𝒫 − G` and `𝔰 ↦ G_πf_𝔰` of `lem:landau-walks`, `ℛ`, `Dh²_□`, `Λ`, the transposed
+walks of `lem:scalar-walk-expansion` with their terms `W^T`, `P`, `𝔰 ↦ Gf_𝔰`, and the one-cube walks of `𝒞^T_□`, `𝒞^U_□`. -/
+structure USEIn {hM : 12 ≤ (T).L ^ (T).mM} {hR : 12 * (T).L ≤ (T).R} (hD : GridDirichlet T hM hR (Set.univ : Set (Tor (ellT (T).L (T).mT)))) (RW RX : ℕ) : Type 1 where
+  hRW2 : 2 ≤ RW
+  hRXW : RX ≤ RW
+  γb : ℝ
+  KQ : DCube hD → Quad T N → Form1 N (SequenceAverages.N0 T) →L[ℂ] (LBond T → Mat)
+  KQs : DCube hD → Quad T N → (LBond T → Mat) →L[ℂ] Form1 N (SequenceAverages.N0 T)
+  IG : Type
+  ωG : IG → RWalk hD 2
+  KG : IG → Quad T N → Form1 N (SequenceAverages.N0 T) →L[ℂ] Form1 N (SequenceAverages.N0 T)
+  IPd : Type
+  ωPd : IPd → RWalk hD RW
+  KPd : IPd → Quad T N → Form1 N (SequenceAverages.N0 T) →L[ℂ] Form1 N (SequenceAverages.N0 T)
+  IW : Type
+  ωW : IW → RWalk hD RW
+  KW : IW → Quad T N → (Form2 N (SequenceAverages.N0 T) × Form0 N (SequenceAverages.N0 T) × Form1 N (SequenceAverages.N0 T)) →L[ℂ] Form1 N (SequenceAverages.N0 T)
+  IR : Type
+  ωR : IR → RWalk hD RW
+  KR : IR → Quad T N → Form1 N (SequenceAverages.N0 T) →L[ℂ] Form1 N (SequenceAverages.N0 T)
+  ID : Type
+  ωDf : ID → RWalk hD RW
+  KDf : ID → Quad T N → (Site (SequenceAverages.N0 T) → Mat) →L[ℂ] Form1 N (SequenceAverages.N0 T)
+  IL : Type
+  ωL : IL → RWalk hD RW
+  KL : IL → Quad T N → Form1 N (SequenceAverages.N0 T) →L[ℂ] (Site (SequenceAverages.N0 T) → Mat)
+  IT : Type
+  ωT3 : IT → RWalk hD RW
+  W3 : IT → Config N (SequenceAverages.N0 T) → Module.End ℂ (Site (SequenceAverages.N0 T) → Mat)
+  IPP : Type
+  ωPP : IPP → RWalk hD RW
+  KPP : IPP → Quad T N → (Site (SequenceAverages.N0 T) → Mat) →L[ℂ] (Site (SequenceAverages.N0 T) → Mat)
+  IGW : Type
+  ωGW : IGW → RWalk hD RW
+  KGW : IGW → Quad T N → (Form2 N (SequenceAverages.N0 T) × Form0 N (SequenceAverages.N0 T) × Form1 N (SequenceAverages.N0 T)) →L[ℂ] Form1 N (SequenceAverages.N0 T)
+  ωTc : DCube hD → RWalk hD RW
+  ωUc : DCube hD → RWalk hD RW
+
+/-- The walks of `G` lifted to `R_W`. -/
+def uωGr {hM : 12 ≤ (T).L ^ (T).mM} {hR : 12 * (T).L ≤ (T).R} {hD : GridDirichlet T hM hR (Set.univ : Set (Tor (ellT (T).L (T).mT)))} {RW RX : ℕ} (P : USEIn (N := N) mw hmw hC hD RW RX) : P.IG → RWalk hD RW :=
+  fun ι => (P.ωG ι).lift P.hRW2
+
+/-- The terms of `G` at the reset quadruples. -/
+def uKGr {hM : 12 ≤ (T).L ^ (T).mM} {hR : 12 * (T).L ≤ (T).R} {hD : GridDirichlet T hM hR (Set.univ : Set (Tor (ellT (T).L (T).mT)))} {RW RX : ℕ} (P : USEIn (N := N) mw hmw hC hD RW RX) : P.IG → Quad T N → Form1 N (SequenceAverages.N0 T) →L[ℂ] Form1 N (SequenceAverages.N0 T) :=
+  fun ι Φ => P.KG ι Φ.reset
+
+/-- The walks of `Y = QG_πQ^*`. -/
+def uωYB {hM : 12 ≤ (T).L ^ (T).mM} {hR : 12 * (T).L ≤ (T).R} {hD : GridDirichlet T hM hR (Set.univ : Set (Tor (ellT (T).L (T).mT)))} {RW RX : ℕ} (P : USEIn (N := N) mw hmw hC hD RW RX) :=
+  tripleWalk (walkZ hD RW) (uωGr mw hmw hC P) (walkZ hD RW)
+
+/-- The walks of `(Y + 𝒵)^{-1}`. -/
+def uωY {hM : 12 ≤ (T).L ^ (T).mM} {hR : 12 * (T).L ≤ (T).R} {hD : GridDirichlet T hM hR (Set.univ : Set (Tor (ellT (T).L (T).mT)))} {RW RX : ℕ} (P : USEIn (N := N) mw hmw hC hD RW RX) :=
+  biPW hD P.hRXW (uωYB mw hmw hC P)
+
+/-- The terms of `(Y + 𝒵)^{-1}`. -/
+def uKY {G : GaugeGroup N} (hG : G.LieInput) {hM : 12 ≤ (T).L ^ (T).mM} {hR : 12 * (T).L ≤ (T).R} {hD : GridDirichlet T hM hR (Set.univ : Set (Tor (ellT (T).L (T).mT)))} {RW RX : ℕ} (P : USEIn (N := N) mw hmw hC hD RW RX) :=
+  biPK hG hD P.hRXW P.γb (fun (t : TripleIdx (walkZ hD RW) (uωGr mw hmw hC P) (walkZ hD RW)) (Φ : Quad T N) =>
+    (P.KQ t.1.1 Φ).comp (((uKGr mw hmw hC P) t.1.2.1 Φ).comp (P.KQs t.1.2.2 Φ))) (uωYB mw hmw hC P)
+
+/-- The walks of `(QG_πQ^* + 𝒵)^{-1}`. -/
+def uωM {hM : 12 ≤ (T).L ^ (T).mM} {hR : 12 * (T).L ≤ (T).R} {hD : GridDirichlet T hM hR (Set.univ : Set (Tor (ellT (T).L (T).mT)))} {RW RX : ℕ} (P : USEIn (N := N) mw hmw hC hD RW RX) :=
+  Sum.elim (uωY mw hmw hC P) (pbJPW (uωY mw hmw hC P) (trip3W (walkZ hD RW) P.ωPd (walkZ hD RW)))
+
+/-- The terms of `(QG_πQ^* + 𝒵)^{-1}`. -/
+def uKM {G : GaugeGroup N} (hG : G.LieInput) {hM : 12 ≤ (T).L ^ (T).mM} {hR : 12 * (T).L ≤ (T).R} {hD : GridDirichlet T hM hR (Set.univ : Set (Tor (ellT (T).L (T).mT)))} {RW RX : ℕ} (P : USEIn (N := N) mw hmw hC hD RW RX) :=
+  pbK (ωY := (uωY mw hmw hC P)) (ωZ := trip3W (walkZ hD RW) P.ωPd (walkZ hD RW)) (uKY mw hmw hC hG P)
+    (lbKZ (ωQ := (walkZ hD RW)) (ωP := P.ωPd) (ωQs := (walkZ hD RW)) P.KQ P.KPd P.KQs)
+
+/-- The walks of `𝒯`. -/
+def uωTm {hM : 12 ≤ (T).L ^ (T).mM} {hR : 12 * (T).L ≤ (T).R} {hD : GridDirichlet T hM hR (Set.univ : Set (Tor (ellT (T).L (T).mT)))} {RW RX : ℕ} (P : USEIn (N := N) mw hmw hC hD RW RX) :=
+  trip3W (uωM mw hmw hC P) (walkZ hD RW) P.ωW
+
+/-- The terms of `𝒯`. -/
+def uKTm {G : GaugeGroup N} (hG : G.LieInput) {hM : 12 ≤ (T).L ^ (T).mM} {hR : 12 * (T).L ≤ (T).R} {hD : GridDirichlet T hM hR (Set.univ : Set (Tor (ellT (T).L (T).mT)))} {RW RX : ℕ} (P : USEIn (N := N) mw hmw hC hD RW RX) :=
+  fun (t : Trip3 (uωM mw hmw hC P) (walkZ hD RW) P.ωW) (Φ : Quad T N) =>
+    ((uKM mw hmw hC hG P) t.1.1 Φ).comp ((P.KQ t.1.2.1 Φ).comp (P.KW t.1.2.2 Φ))
+
+/-- The walks of `Δ^{(2)}`: the doubled walks of `𝒯`. -/
+def uωD2 {hM : 12 ≤ (T).L ^ (T).mM} {hR : 12 * (T).L ≤ (T).R} {hD : GridDirichlet T hM hR (Set.univ : Set (Tor (ellT (T).L (T).mT)))} {RW RX : ℕ} (P : USEIn (N := N) mw hmw hC hD RW RX) :=
+  fun t => ((uωTm mw hmw hC P) t).double
+
+/-- The terms of `Δ^{(2)}`. -/
+def uKD2 {G : GaugeGroup N} (hG : G.LieInput) {hM : 12 ≤ (T).L ^ (T).mM} {hR : 12 * (T).L ≤ (T).R} {hD : GridDirichlet T hM hR (Set.univ : Set (Tor (ellT (T).L (T).mT)))} {RW RX : ℕ} (P : USEIn (N := N) mw hmw hC hD RW RX) :=
+  fun t (Φ : Quad T N) => deltaTerm ((uωTm mw hmw hC P) t) ((uKTm mw hmw hC hG P) t) Φ
+
+/-- The walks of `G𝒫^T`. -/
+def uωGP {hM : 12 ≤ (T).L ^ (T).mM} {hR : 12 * (T).L ≤ (T).R} {hD : GridDirichlet T hM hR (Set.univ : Set (Tor (ellT (T).L (T).mT)))} {RW RX : ℕ} (P : USEIn (N := N) mw hmw hC hD RW RX) :=
+  gptW hD P.ωT3 P.ωPP (uωGr mw hmw hC P) P.ωGW
+
+/-- The terms of `G𝒫^T`. -/
+def uKGP {G : GaugeGroup N} (hG : G.LieInput) {hM : 12 ≤ (T).L ^ (T).mM} {hR : 12 * (T).L ≤ (T).R} {hD : GridDirichlet T hM hR (Set.univ : Set (Tor (ellT (T).L (T).mT)))} {RW RX : ℕ} (P : USEIn (N := N) mw hmw hC hD RW RX) :=
+  gptK hG hD (ωT := P.ωT3) (ωP := P.ωPP) (ωF := P.ωGW) P.W3 P.KPP (uKGr mw hmw hC P) P.KGW
+
+/-- The walks of `𝒫 = h² − Dh²Λ`. -/
+def uωPc {hM : 12 ≤ (T).L ^ (T).mM} {hR : 12 * (T).L ≤ (T).R} {hD : GridDirichlet T hM hR (Set.univ : Set (Tor (ellT (T).L (T).mT)))} {RW RX : ℕ} (P : USEIn (N := N) mw hmw hC hD RW RX) :=
+  Sum.elim (walkZ hD RW) (prodW P.ωDf P.ωL)
+
+/-- The terms of `𝒫`. -/
+def uKPc {hM : 12 ≤ (T).L ^ (T).mM} {hR : 12 * (T).L ≤ (T).R} {hD : GridDirichlet T hM hR (Set.univ : Set (Tor (ellT (T).L (T).mT)))} {RW RX : ℕ} (P : USEIn (N := N) mw hmw hC hD RW RX) :=
+  Sum.elim (fun (q : DCube hD) (_ : Quad T N) => hmul1L (h2D hD q.1))
+    (fun (x : ProdIdx P.ωDf P.ωL) (Φ : Quad T N) => -((P.KDf x.1.1 Φ).comp (P.KL x.1.2 Φ)))
+
+/-- The walks of `ℛ^{(1)} = ℛ ∪ G𝒫^TΔ^{(2)}𝒫`. -/
+def uωR1 {hM : 12 ≤ (T).L ^ (T).mM} {hR : 12 * (T).L ≤ (T).R} {hD : GridDirichlet T hM hR (Set.univ : Set (Tor (ellT (T).L (T).mT)))} {RW RX : ℕ} (P : USEIn (N := N) mw hmw hC hD RW RX) :=
+  Sum.elim P.ωR (prodW (prodW (uωGP mw hmw hC P) (uωD2 mw hmw hC P)) (uωPc mw hmw hC P))
+
+/-- The terms of `ℛ^{(1)}`. -/
+def uKR1 {G : GaugeGroup N} (hG : G.LieInput) {hM : 12 ≤ (T).L ^ (T).mM} {hR : 12 * (T).L ≤ (T).R} {hD : GridDirichlet T hM hR (Set.univ : Set (Tor (ellT (T).L (T).mT)))} {RW RX : ℕ} (P : USEIn (N := N) mw hmw hC hD RW RX) :=
+  Sum.elim P.KR (prodK (ω := prodW (uωGP mw hmw hC P) (uωD2 mw hmw hC P)) (ω' := (uωPc mw hmw hC P))
+    (prodK (ω := (uωGP mw hmw hC P)) (ω' := (uωD2 mw hmw hC P)) (uKGP mw hmw hC hG P) (uKD2 mw hmw hC hG P)) (uKPc mw hmw hC P))
+
+/-- The walks of the products of the chains of `ℛ^{(1)}` with `G`. -/
+def uωO {hM : 12 ≤ (T).L ^ (T).mM} {hR : 12 * (T).L ≤ (T).R} {hD : GridDirichlet T hM hR (Set.univ : Set (Tor (ellT (T).L (T).mT)))} {RW RX : ℕ} (P : USEIn (N := N) mw hmw hC hD RW RX) :=
+  prodW (serW (uωR1 mw hmw hC P)) (uωGr mw hmw hC P)
+
+/-- The terms of the products of the chains of `ℛ^{(1)}` with `G`. -/
+def uKO {G : GaugeGroup N} (hG : G.LieInput) {hM : 12 ≤ (T).L ^ (T).mM} {hR : 12 * (T).L ≤ (T).R} {hD : GridDirichlet T hM hR (Set.univ : Set (Tor (ellT (T).L (T).mT)))} {RW RX : ℕ} (P : USEIn (N := N) mw hmw hC hD RW RX) :=
+  prodK (ω := serW (uωR1 mw hmw hC P)) (ω' := (uωGr mw hmw hC P)) (serK (ω := (uωR1 mw hmw hC P)) (uKR1 mw hmw hC hG P)) (uKGr mw hmw hC P)
+
+/-- The walks of the products of the chains of `ℛ^{(1)}` with `𝔰 ↦ Gf_𝔰`. -/
+def uωO' {hM : 12 ≤ (T).L ^ (T).mM} {hR : 12 * (T).L ≤ (T).R} {hD : GridDirichlet T hM hR (Set.univ : Set (Tor (ellT (T).L (T).mT)))} {RW RX : ℕ} (P : USEIn (N := N) mw hmw hC hD RW RX) :=
+  prodW (serW (uωR1 mw hmw hC P)) P.ωGW
+
+/-- The terms of the products of the chains of `ℛ^{(1)}` with `𝔰 ↦ Gf_𝔰`. -/
+def uKO' {G : GaugeGroup N} (hG : G.LieInput) {hM : 12 ≤ (T).L ^ (T).mM} {hR : 12 * (T).L ≤ (T).R} {hD : GridDirichlet T hM hR (Set.univ : Set (Tor (ellT (T).L (T).mT)))} {RW RX : ℕ} (P : USEIn (N := N) mw hmw hC hD RW RX) :=
+  prodK (ω := serW (uωR1 mw hmw hC P)) (ω' := P.ωGW) (serK (ω := (uωR1 mw hmw hC P)) (uKR1 mw hmw hC hG P)) P.KGW
+
+/-- The walks of `𝒵 = Qh²(∑ℛ^{(1)n})GQ^*h̄²`. -/
+def uωZ {hM : 12 ≤ (T).L ^ (T).mM} {hR : 12 * (T).L ≤ (T).R} {hD : GridDirichlet T hM hR (Set.univ : Set (Tor (ellT (T).L (T).mT)))} {RW RX : ℕ} (P : USEIn (N := N) mw hmw hC hD RW RX) :=
+  prodW (walkZ hD RW) (prodW (uωO mw hmw hC P) (walkZ hD RW))
+
+/-- The terms of `𝒵`. -/
+def uKZ {G : GaugeGroup N} (hG : G.LieInput) {hM : 12 ≤ (T).L ^ (T).mM} {hR : 12 * (T).L ≤ (T).R} {hD : GridDirichlet T hM hR (Set.univ : Set (Tor (ellT (T).L (T).mT)))} {RW RX : ℕ} (P : USEIn (N := N) mw hmw hC hD RW RX) :=
+  prodK (ω := (walkZ hD RW)) (ω' := prodW (uωO mw hmw hC P) (walkZ hD RW)) P.KQ (prodK (ω := (uωO mw hmw hC P)) (ω' := (walkZ hD RW)) (uKO mw hmw hC hG P) P.KQs)
+
+/-- The walks of `(Y + 𝒵)^{-1}` with the second `𝒵`. -/
+def uω₁ {hM : 12 ≤ (T).L ^ (T).mM} {hR : 12 * (T).L ≤ (T).R} {hD : GridDirichlet T hM hR (Set.univ : Set (Tor (ellT (T).L (T).mT)))} {RW RX : ℕ} (P : USEIn (N := N) mw hmw hC hD RW RX) :=
+  Sum.elim (uωY mw hmw hC P) (pbJPW (uωY mw hmw hC P) (uωZ mw hmw hC P))
+
+/-- The terms of `(Y + 𝒵)^{-1}` with the second `𝒵`. -/
+def uK₁ {G : GaugeGroup N} (hG : G.LieInput) {hM : 12 ≤ (T).L ^ (T).mM} {hR : 12 * (T).L ≤ (T).R} {hD : GridDirichlet T hM hR (Set.univ : Set (Tor (ellT (T).L (T).mT)))} {RW RX : ℕ} (P : USEIn (N := N) mw hmw hC hD RW RX) :=
+  pbK (ωY := (uωY mw hmw hC P)) (ωZ := (uωZ mw hmw hC P)) (uKY mw hmw hC hG P) (uKZ mw hmw hC hG P)
+
+/-- The walks of `𝒯^{(1)}`. -/
+def uωTT {hM : 12 ≤ (T).L ^ (T).mM} {hR : 12 * (T).L ≤ (T).R} {hD : GridDirichlet T hM hR (Set.univ : Set (Tor (ellT (T).L (T).mT)))} {RW RX : ℕ} (P : USEIn (N := N) mw hmw hC hD RW RX) :=
+  trip3W (uω₁ mw hmw hC P) (walkZ hD RW) (Sum.elim P.ωGW (uωO' mw hmw hC P))
+
+/-- The terms of `𝒯^{(1)}`. -/
+def uKTT {G : GaugeGroup N} (hG : G.LieInput) {hM : 12 ≤ (T).L ^ (T).mM} {hR : 12 * (T).L ≤ (T).R} {hD : GridDirichlet T hM hR (Set.univ : Set (Tor (ellT (T).L (T).mT)))} {RW RX : ℕ} (P : USEIn (N := N) mw hmw hC hD RW RX) :=
+  fun (t : Trip3 (uω₁ mw hmw hC P) (walkZ hD RW) (Sum.elim P.ωGW (uωO' mw hmw hC P))) (Φ : Quad T N) =>
+    ((uK₁ mw hmw hC hG P) t.1.1 Φ).comp ((P.KQ t.1.2.1 Φ).comp (Sum.elim P.KGW (uKO' mw hmw hC hG P) t.1.2.2 Φ))
+
+open Classical in
+/-- **The families of `lem:unit-second-entry`(i), (ii)** from the input families: the products of the chains of
+`ℛ^{(1)}` with `G` and with `𝔰 ↦ Gf_𝔰`, and the products along the linked triples of (ii). -/
+def useFams {G : GaugeGroup N} (hG : G.LieInput) {hM : 12 ≤ (T).L ^ (T).mM} {hR : 12 * (T).L ≤ (T).R} {hD : GridDirichlet T hM hR (Set.univ : Set (Tor (ellT (T).L (T).mT)))} {RW RX : ℕ} (Sb : Set (Fin 4 × Site (nn (hS S) S.mT S.k n))) (P : USEIn (N := N) mw hmw hC hD RW RX) :
+    USEFams (N := N) mw hmw hC hD RW :=
+  let I := ProdIdx P.ωTc (prodW (Sum.elim (pbJPW (uωY mw hmw hC P) (uωZ mw hmw hC P)) (fun t => ((uωTT mw hmw hC P) t).double)) P.ωUc)
+  let ω := prodW P.ωTc (prodW (Sum.elim (pbJPW (uωY mw hmw hC P) (uωZ mw hmw hC P)) (fun t => ((uωTT mw hmw hC P) t).double)) P.ωUc)
+  let fT := fun ι : I => ι.1.1
+  let fM := fun ι : I => ι.1.2.1.1
+  let fU := fun ι : I => ι.1.2.1.2
+  let Kf : I → Quad T N → (LBond T → Mat) →L[ℂ] (LBond T → Mat) := (fun (ι : I) (Φ' : Quad (walkSeq S n mw hmw hC) N) => ((restrS S n Sb).comp (projD hG (walkSeq S n mw hmw hC))).comp
+        ((((hMul (hsq hD (fT ι).1)).comp (chatT S n (RetainedUnit.Vq (hS S) S.mT S.k Φ'.U n))).comp
+          ((Sum.elim (fun (j : _) (Φ'' : Quad (walkSeq S n mw hmw hC) N) =>
+              ((((sp S.L S.k n) ^ 2 : ℝ) : ℂ) • restrS S n (bO S n)).comp
+                (((uK₁ mw hmw hC hG P) (Sum.inr j) Φ'').comp ((projD hG (walkSeq S n mw hmw hC)).comp (restrS S n (bO S n))))) (fun t Φ => jTerm mw hmw hC ((uωTT mw hmw hC P) t) ((uKTT mw hmw hC hG P) t) Φ) (fM ι) Φ').comp
+            ((hMul (hsq hD (fU ι).1)).comp (chat S n (RetainedUnit.Vq (hS S) S.mT S.k Φ'.U n))))).comp
+          (restrS S n Sb)))
+  ⟨ProdIdx (serW (uωR1 mw hmw hC P)) (uωGr mw hmw hC P), (uωO mw hmw hC P), (uKO mw hmw hC hG P), ProdIdx (serW (uωR1 mw hmw hC P)) P.ωGW, (uωO' mw hmw hC P),
+    (uKO' mw hmw hC hG P), I, ω, Kf⟩
+
 open Classical in
 /-- **The body of `UnitSecondEntryStatementT`** on one walk sequence. -/
 def USEBody {G : GaugeGroup N} (hG : G.LieInput) {hM : 12 ≤ (T).L ^ (T).mM} {hR : 12 * (T).L ≤ (T).R}
     (hD : GridDirichlet T hM hR (Set.univ : Set (Tor (ellT (T).L (T).mT)))) (RW RX : ℕ)
     (ccube cE cGam cGam' γ β aw rM γr CinvU θU CI δI : ℝ)
-    (Sb : Set (Fin 4 × Site (nn (hS S) S.mT S.k n))) : Prop :=
+    (Sb : Set (Fin 4 × Site (nn (hS S) S.mT S.k n))) (hRW2 : 2 ≤ RW) (hRXW : RX ≤ RW) (γb : ℝ)
+    (KQ : DCube hD → Quad T N → Form1 N (SequenceAverages.N0 T) →L[ℂ] (LBond T → Mat))
+    (KQs : DCube hD → Quad T N → (LBond T → Mat) →L[ℂ] Form1 N (SequenceAverages.N0 T))
+    {IG IPd IW : Type} (ωG : IG → RWalk hD 2) (KG : IG → Quad T N → Form1 N (SequenceAverages.N0 T) →L[ℂ] Form1 N (SequenceAverages.N0 T))
+    (ωPd : IPd → RWalk hD RW) (KPd : IPd → Quad T N → Form1 N (SequenceAverages.N0 T) →L[ℂ] Form1 N (SequenceAverages.N0 T))
+    (ωW : IW → RWalk hD RW) (KW : IW → Quad T N → (Form2 N (SequenceAverages.N0 T) × Form0 N (SequenceAverages.N0 T) × Form1 N (SequenceAverages.N0 T)) →L[ℂ] Form1 N (SequenceAverages.N0 T))
+    {IR ID IL IT IPP IGW : Type} (ωR : IR → RWalk hD RW) (KR : IR → Quad T N → Form1 N (SequenceAverages.N0 T) →L[ℂ] Form1 N (SequenceAverages.N0 T))
+    (ωDf : ID → RWalk hD RW) (KDf : ID → Quad T N → (Site (SequenceAverages.N0 T) → Mat) →L[ℂ] Form1 N (SequenceAverages.N0 T))
+    (ωL : IL → RWalk hD RW) (KL : IL → Quad T N → Form1 N (SequenceAverages.N0 T) →L[ℂ] (Site (SequenceAverages.N0 T) → Mat))
+    (ωT3 : IT → RWalk hD RW) (W3 : IT → Config N (SequenceAverages.N0 T) → Module.End ℂ (Site (SequenceAverages.N0 T) → Mat))
+    (ωPP : IPP → RWalk hD RW) (KPP : IPP → Quad T N → (Site (SequenceAverages.N0 T) → Mat) →L[ℂ] (Site (SequenceAverages.N0 T) → Mat))
+    (ωGW : IGW → RWalk hD RW) (KGW : IGW → Quad T N → (Form2 N (SequenceAverages.N0 T) × Form0 N (SequenceAverages.N0 T) × Form1 N (SequenceAverages.N0 T)) →L[ℂ] Form1 N (SequenceAverages.N0 T))
+    (ωTc ωUc : DCube hD → RWalk hD RW) : Prop :=
   let 𝔔 := QGamXT (hM := hM) (hR := hR) (N := N) G ccube cE RX cGam RW n cGam' γ β
   let 𝔔' := QGam' (hM := hM) (hR := hR) (N := N) G ccube cE RX cGam RW n cGam'
   let D := (T).ef ⁻¹' (Set.univ : Set (Tor (ellT (T).L (T).mT)))
@@ -104,6 +303,19 @@ def USEBody {G : GaugeGroup N} (hG : G.LieInput) {hM : 12 ≤ (T).L ^ (T).mM} {h
     σ.Vref = Vq (hS S) S.mT S.k Φ.U n ∧ (∀ c, c ∈ σ.cset ↔ c ∈ cO S n) ∧ (∀ b, b ∈ σ.bset ↔ b ∈ bOext S n)
   let Gv := fun Φ : Quad T N => GsD T hG (fun _ => True) (fun W => LogM (W : Mat)) Φ.U 1 D (aC_ne T)
   let G1 := fun Φ : Quad T N => g1D hG D Φ
+  -- the families of (i), (ii) (`useFams`)
+  let ωGr := fun ι => (ωG ι).lift hRW2
+  let KGr := fun (ι : IG) (Φ : Quad T N) => KG ι Φ.reset
+  let P : USEIn (N := N) mw hmw hC hD RW RX := ⟨hRW2, hRXW, γb, KQ, KQs, IG, ωG, KG, IPd, ωPd, KPd, IW, ωW, KW, IR, ωR, KR, ID, ωDf,
+    KDf, IL, ωL, KL, IT, ωT3, W3, IPP, ωPP, KPP, IGW, ωGW, KGW, ωTc, ωUc⟩
+  let F := useFams mw hmw hC hG Sb P
+  let ωO := F.ωO
+  let KO := F.KO
+  let ωO' := F.ωO'
+  let KO' := F.KO'
+  let I := F.I
+  let ω := F.ω
+  let Kf := F.K
   -- the family of `(x + Γ_S(𝐔, 0))^{-1}` of `lem:unit-inverse-walks`(iv)
   ∀ (J₀ : Type) (ω₀ : J₀ → RWalk hD RW) (b₀ : J₀ → ℝ) (K₀ : ℝ → J₀ → Quad T N → E →L[ℂ] E),
     (∀ x ∈ Set.Icc (0 : ℝ) γr, IsWalkFamily G (dataKind T) (dataKind T) 𝔔' CinvU 0 (θU / 8) ω₀ b₀ (K₀ x)) →
@@ -114,43 +326,45 @@ def USEBody {G : GaugeGroup N} (hG : G.LieInput) {hM : 12 ≤ (T).L ^ (T).mM} {h
           ((x : ℂ) • R + GammaS hG S n Set.univ Φ.U 0 σ Sb) (Inv μ) = R μ ∧
           Inv (((x : ℂ) • R + GammaS hG S n Set.univ Φ.U 0 σ Sb) μ) = R μ) ∧
         IsWalkExpansion (K₀ x) Φ Inv) →
+  -- the family of (iii): the terms of `(x + Γ_S(𝐔, 0))^{-1}` and their products with the chains of `-Γ'·(⋯)`
+  let ωS := serW (prodW ω ω₀)
+  let Kx := fun x : ℝ => Sum.elim (K₀ x) (prodK (ω := ω₀) (ω' := ωS) (K₀ x)
+    (serK (ω := prodW ω ω₀) (prodK (ω := ω) (ω' := ω₀) (fun ι Φ => -Kf ι Φ) (K₀ x))))
   -- (i)
-  (∃ (IW IW' IO IO' : Type) (ωW : IW → RWalk hD RW) (ωW' : IW' → RWalk hD RW) (ωO : IO → RWalk hD RW)
-      (ωO' : IO' → RWalk hD RW) (bO : IO → ℝ) (bO' : IO' → ℝ)
-      (KW : IW → Quad T N → F1 →L[ℂ] F1) (KW' : IW' → Quad T N → E3x →L[ℂ] F1)
-      (KO : IO → Quad T N → F1 →L[ℂ] F1) (KO' : IO' → Quad T N → E3x →L[ℂ] F1),
+  (∃ (bO : F.IO → ℝ) (bO' : F.IO' → ℝ),
     IsWalkFamily G sourceKind1 (fieldKind1 β) 𝔔 (CI * γ) 1 δI ωO bO KO ∧
     IsWalkFamily G (divKind β) (fieldKind1 β) 𝔔 (CI * γ) 1 δI ωO' bO' KO' ∧
-    (∃ b : IW ⊕ IO → ℝ, IsWalkFamily G sourceKind1 (fieldKind1 β) 𝔔 CI 1 δI (Sum.elim ωW ωO) b
-      (Sum.elim KW KO)) ∧
-    (∃ b : IW' ⊕ IO' → ℝ, IsWalkFamily G (divKind β) (fieldKind1 β) 𝔔 CI 1 δI (Sum.elim ωW' ωO') b
-      (Sum.elim KW' KO')) ∧
+    (∃ b : IG ⊕ F.IO → ℝ, IsWalkFamily G sourceKind1 (fieldKind1 β) 𝔔 CI 1 δI (Sum.elim ωGr ωO) b
+      (Sum.elim KGr KO)) ∧
+    (∃ b : IGW ⊕ F.IO' → ℝ, IsWalkFamily G (divKind β) (fieldKind1 β) 𝔔 CI 1 δI (Sum.elim ωGW ωO') b
+      (Sum.elim KGW KO')) ∧
     ∀ Φ, good Φ →
       IsUnit (ckern (piF1 hG D) (DeltaAD T hG (fun _ => True) (fun W => LogM (W : Mat)) Φ.U 1 D (aC_ne T) -
         deltaPiD hG D Φ - pcalTD hG D Φ ∘ₗ delta2D hG D Φ ∘ₗ pcalD hG D Φ)) ∧
-      IsWalkExpansion KW Φ (LinearMap.toContinuousLinearMap (Gv Φ)) ∧
-      IsWalkExpansion KW' Φ (LinearMap.toContinuousLinearMap (Gv Φ ∘ₗ fSource Φ.U)) ∧
+      IsWalkExpansion KGr Φ (LinearMap.toContinuousLinearMap (Gv Φ)) ∧
+      IsWalkExpansion KGW Φ (LinearMap.toContinuousLinearMap (Gv Φ ∘ₗ fSource Φ.U)) ∧
       IsWalkExpansion KO Φ (LinearMap.toContinuousLinearMap (G1 Φ - Gv Φ)) ∧
       IsWalkExpansion KO' Φ (LinearMap.toContinuousLinearMap ((G1 Φ - Gv Φ) ∘ₗ fSource Φ.U))) ∧
   -- (ii)
-  (∃ (I : Type) (ω : I → RWalk hD RW) (b : I → ℝ) (K : I → Quad T N → E →L[ℂ] E),
-    IsWalkFamily G (dataKind T) (dataKind T) 𝔔 (CI * γ) 0 δI ω b K ∧
-    (∀ ι Φ, R.comp (K ι Φ) = K ι Φ ∧ (K ι Φ).comp R = K ι Φ) ∧
-    (∀ ι Φ, PresLie G (K ι Φ)) ∧
+  (∃ b : I → ℝ,
+    IsWalkFamily G (dataKind T) (dataKind T) 𝔔 (CI * γ) 0 δI ω b Kf ∧
+    (∀ ι Φ, R.comp (Kf ι Φ) = Kf ι Φ ∧ (Kf ι Φ).comp R = Kf ι Φ) ∧
+    (∀ ι Φ, PresLie G (Kf ι Φ)) ∧
     ∀ Φ, good Φ → ∀ σ, goodσ Φ σ →
-      IsWalkExpansion K Φ (GammaS hG S n Set.univ Φ.U Φ.J σ Sb - GammaS hG S n Set.univ Φ.U 0 σ Sb) ∧
+      IsWalkExpansion Kf Φ (GammaS hG S n Set.univ Φ.U Φ.J σ Sb - GammaS hG S n Set.univ Φ.U 0 σ Sb) ∧
       ‖GammaS hG S n Set.univ Φ.U Φ.J σ Sb - GammaS hG S n Set.univ Φ.U 0 σ Sb‖ ≤ 1 / 2) ∧
   -- (iii)
-  ∃ (J : Type) (ω : J → RWalk hD RW) (b : J → ℝ) (K : ℝ → J → Quad T N → E →L[ℂ] E),
-    (∀ x ∈ Set.Icc (0 : ℝ) γr, IsWalkFamily G (dataKind T) (dataKind T) 𝔔 (2 * CinvU) 0 δI ω b (K x)) ∧
-    (∀ j Φ, ContinuousOn (fun x => K x j Φ) (Set.Icc 0 γr)) ∧
+  ∃ b : J₀ ⊕ ProdIdx ω₀ ωS → ℝ,
+    (∀ x ∈ Set.Icc (0 : ℝ) γr, IsWalkFamily G (dataKind T) (dataKind T) 𝔔 (2 * CinvU) 0 δI
+      (Sum.elim ω₀ (prodW ω₀ ωS)) b (Kx x)) ∧
+    (∀ j Φ, ContinuousOn (fun x => Kx x j Φ) (Set.Icc 0 γr)) ∧
     ((∀ x ∈ Set.Icc (0 : ℝ) γr, ∀ j Φ, PresLie G (K₀ x j Φ)) →
-      ∀ x ∈ Set.Icc (0 : ℝ) γr, ∀ j Φ, PresLie G (K x j Φ)) ∧
+      ∀ x ∈ Set.Icc (0 : ℝ) γr, ∀ j Φ, PresLie G (Kx x j Φ)) ∧
     ∀ x ∈ Set.Icc (0 : ℝ) γr, ∀ Φ, good Φ → ∀ σ, goodσ Φ σ → ∃ Inv : E →L[ℂ] E, Inv = R.comp (Inv.comp R) ∧
       (∀ μ : E, (∀ c, μ c ∈ G.lieC) → (∀ c, Inv μ c ∈ G.lieC) ∧
         ((x : ℂ) • R + GammaS hG S n Set.univ Φ.U Φ.J σ Sb) (Inv μ) = R μ ∧
         Inv (((x : ℂ) • R + GammaS hG S n Set.univ Φ.U Φ.J σ Sb) μ) = R μ) ∧
-      IsWalkExpansion (K x) Φ Inv
+      IsWalkExpansion (Kx x) Φ Inv
 
 /-- **The numbers of `lem:unit-second-entry` on one walk sequence**: the constants of the families and the
 conditions on them. -/
@@ -208,40 +422,11 @@ theorem use_perS_T {G : GaugeGroup N} (hG : G.LieInput) {hM : 12 ≤ (T).L ^ (T)
       Qseq T (fun _ => True) (fun W => LogM (W : Mat)) Φ.U (piF1 hG (SeqDom.ef (walkSeq S n mw hmw hC) ⁻¹' (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT)))) x) c ∈ G.lieC)
     {bQ bQs : DCube hD → ℝ} {KQ : DCube hD → Quad T N → Form1 N (SequenceAverages.N0 T) →L[ℂ] (LBond T → Mat)}
     {KQs : DCube hD → Quad T N → (LBond T → Mat) →L[ℂ] Form1 N (SequenceAverages.N0 T)}
-    (hX :
-    let δD := min (θΓ / 8) (δ₀ / 2 ^ 18 / 4)
-    let N2 := countN2 (T).L RW
-    let CXinv₀ := Cinv * (1 + ((T).toContSeq).c1 (1 / 4) (δD / 4))
-    let CT₀ := ((T).toContSeq).c1 (1 / 4) (δD / 2 ^ 3) * ((T).toContSeq).c1 (1 / 4) (δ₀ / 2 ^ 18) * ((T).L : ℝ) ^ 3 * N2 ^ 2 * CXinv₀ * Clf * Cπ
-    let CΔs := 48 * N * KC2 * cse T * ((T).L : ℝ) ^ 6 * ((T).toContSeq).c1 (1 / 4) (δD / 2 ^ 4) *
-      Real.exp ((2 * (2 + 16 * ((T).L : ℝ)) + (4 + 16 * ((T).L : ℝ))) / 4)
-    FamX hD RW G (QXT (hM := hM) (hR := hR) (N := N) G ccube cE RX γ β) sourceKind1 sourceKind1 (CΔs * CT₀ * γ) (-2) (δD / 2 ^ 4 / 4) (fun Φ : Quad T N => Admissible hD RW (QXT (hM := hM) (hR := hR) (N := N) G ccube cE RX γ β) Set.univ Φ ∧ WalkConfig G T Set.univ aw Φ.U ∧ (∀ μ ν x, Φ.K ν μ x = -Φ.K μ ν x) ∧ ∀ x, Φ.ψ x ∈ G.lieC)
-      (fun Φ => LinearMap.toContinuousLinearMap (delta2D hG (SeqDom.ef (walkSeq S n mw hmw hC) ⁻¹' (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT)))) Φ)) ∧
-    (∀ Φ, (fun Φ : Quad T N => Admissible hD RW (QXT (hM := hM) (hR := hR) (N := N) G ccube cE RX γ β) Set.univ Φ ∧ WalkConfig G T Set.univ aw Φ.U ∧ (∀ μ ν x, Φ.K ν μ x = -Φ.K μ ν x) ∧ ∀ x, Φ.ψ x ∈ G.lieC) Φ → dirichletG1 hG Set.univ Φ.U Φ.J = g1D hG (SeqDom.ef (walkSeq S n mw hmw hC) ⁻¹' (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT)))) Φ) ∧
-    (∀ Φ : Quad T N, Admissible hD RW (Qu (hM := hM) (hR := hR) (N := N) G ccube) Set.univ Φ →
-      IsWalkExpansion KQ Φ (LinearMap.toContinuousLinearMap (Qseq T (fun _ => True) (fun W => LogM (W : Mat)) Φ.U))) ∧
-    IsWalkFamily G (fieldKind1 β) (dataKind T) (Qu (hM := hM) (hR := hR) (N := N) G ccube) Clf 1 (δ₀ / 4)
-      (walkZ hD RW) bQ KQ ∧
-    (∀ Φ : Quad T N, Admissible hD RW (Qu (hM := hM) (hR := hR) (N := N) G ccube) Set.univ Φ →
-      IsWalkExpansion KQs Φ (LinearMap.toContinuousLinearMap
-        (QseqStar T (fun _ => True) (fun W => LogM (W : Mat)) Φ.U))) ∧
-    IsWalkFamily G (dataKind T) sourceKind1 (Qu (hM := hM) (hR := hR) (N := N) G ccube) Clf 0 (δ₀ / 4)
-      (walkZ hD RW) bQs KQs ∧
-    (∃ (IGu : Type) (ωGu : IGu → RWalk hD RW) (bGu : IGu → ℝ) (KGu : IGu → Quad T N → Form1 N (SequenceAverages.N0 T) →L[ℂ] Form1 N (SequenceAverages.N0 T)),
-      IsWalkFamily G sourceKind1 (fieldKind1 β) (Qu (hM := hM) (hR := hR) (N := N) G ccube) (2 * Bw) 1 (δ₀ / 4)
-        ωGu bGu KGu ∧
-      ∀ Φ : Quad T N, Admissible hD RW (Qu (hM := hM) (hR := hR) (N := N) G ccube) Set.univ Φ →
-        WalkConfig G T Set.univ aw Φ.U → IsWalkExpansion KGu Φ (LinearMap.toContinuousLinearMap (gvD hG Φ))) ∧
-    ∃ (J : Type) (ωY : J → RWalk hD RW) (bY : J → ℝ) (KY : J → Quad T N → (LBond T → Mat) →L[ℂ] (LBond T → Mat)),
-      (∀ j (Φ Φ' : Quad T N), Φ.U = Φ'.U → KY j Φ = KY j Φ') ∧
-      (∀ j Φ (f : LBond T → Mat) (c : LBond T), cm c ∉ enl (ωY j).first.1 0 → KY j Φ f c = 0) ∧
-      (∀ j, (ωY j).first.2 = RX) ∧
-      IsWalkFamily G (dataKind T) (dataKind T) (QY (hM := hM) (hR := hR) (N := N) G ccube cE RX) Cinv (-2) (θΓ / 8)
-        ωY bY KY ∧
-      ∀ Φ, Admissible hD RW (QY (hM := hM) (hR := hR) (N := N) G ccube cE RX) Set.univ Φ →
-        WalkConfig G T Set.univ aw Φ.U → ∃ Inv : (LBond T → Mat) →L[ℂ] (LBond T → Mat),
-          (yop T hG (SeqDom.ef (walkSeq S n mw hmw hC) ⁻¹' (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT)))) Φ.U + zsum hG γb hD).comp Inv = ContinuousLinearMap.id ℂ _ ∧
-          Inv.comp (yop T hG (SeqDom.ef (walkSeq S n mw hmw hC) ⁻¹' (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT)))) Φ.U + zsum hG γb hD) = ContinuousLinearMap.id ℂ _ ∧ IsWalkExpansion KY Φ Inv)
+    {hRW2 : 2 ≤ RW} {hRXW : RX ≤ RW} {IG IPd IW : Type} {ωG : IG → RWalk hD 2}
+    {KG : IG → Quad T N → Form1 N (SequenceAverages.N0 T) →L[ℂ] Form1 N (SequenceAverages.N0 T)} {ωPd : IPd → RWalk hD RW}
+    {KPd : IPd → Quad T N → Form1 N (SequenceAverages.N0 T) →L[ℂ] Form1 N (SequenceAverages.N0 T)} {ωW : IW → RWalk hD RW}
+    {KW : IW → Quad T N → (Form2 N (SequenceAverages.N0 T) × Form0 N (SequenceAverages.N0 T) × Form1 N (SequenceAverages.N0 T)) →L[ℂ] Form1 N (SequenceAverages.N0 T)}
+    (hX : USEX mw hmw hC hG hD hRW2 hRXW β ccube cE γ γb δ₀ θΓ aw Clf Bw Cinv Cπ KC2 bQ bQs KQ KQs ωG KG ωPd KPd ωW KW)
     -- the old sequence and the walk sequence
     (hnk : n < S.k) (hR2 : 2 * S.L ≤ (T).R) (hRMw : 2 * (S.L : ℝ) ≤ (((T).R * S.L ^ mw : ℕ) : ℝ))
     (hML : S.L ^ 3 ≤ S.L ^ mw) (hRL : 16 * (T).L ≤ (T).R) (hRMT : 2 * ((T).L : ℝ) ≤ (((T).R * (T).L ^ (T).mM : ℕ) : ℝ))
@@ -319,7 +504,7 @@ theorem use_perS_T {G : GaugeGroup N} (hG : G.LieInput) {hM : 12 ≤ (T).L ^ (T)
     (hδI2 : δI ≤ min (θΓ / 8) (2 ^ 14 * δu / 2 ^ 18 / 4) / 2 ^ 4 / 4 / 2 / 2)
     (hδI3 : δI ≤ min (min (θΓ / 8) (2 ^ 14 * δu / 2 ^ 18 / 4) / 2 ^ 4 / 4 / 2 / 2) (θU / 8) / 2 / 2 / 2)
     (hnum : USENum (N := N) mw hmw hC RW δ₀ θΓ Cinv Clf Cπ KC2 γ Bw δu θR BD BL Bt BPP BC BF Cq K BTc BUc θU CinvU CI) :
-    USEBody mw hmw hC hG hD RW RX ccube cE cGam cGam' γ β aw rM γr CinvU θU CI δI Sb
+    USEBody mw hmw hC hG hD RW RX ccube cE cGam cGam' γ β aw rM γr CinvU θU CI δI Sb hRW2 hRXW γb KQ KQs ωG KG ωPd KPd ωW KW ωR KR ωDf KDf ωL KL ωT3 W3 ωPP KPP ωGW KGW ωTc ωUc
  := by
   obtain ⟨hθu, h1, h2, h3, h4, hsm', hCI, hhalf, hθ3, hsm3⟩ := hnum
   let δD := min (θΓ / 8) (δ₀ / 2 ^ 18 / 4)
@@ -352,7 +537,8 @@ theorem use_perS_T {G : GaugeGroup N} (hG : G.LieInput) {hM : 12 ≤ (T).L ^ (T)
       (((T).toContSeq).c1 (1 / 4) (δT / 4) * N2 * ((S.L : ℝ) ^ 2 * (2 + Real.sqrt N) * BI + Cj * CT') * BUc))
   let δ3 := min (δT / 4 / 2 / 2) (θU / 8)
   delta USEBody
-  intro 𝔔 𝔔' D E F1 E3x R good goodσ Gv G1 J₀ ω₀ b₀ K₀ hK₀ hc₀ hI₀
+  intro 𝔔 𝔔' D E F1 E3x R good goodσ Gv G1 ωGr₀ KGr₀ P₀ F₀ ωO₀ KO₀ ωO'₀ KO'₀ I₀ ω₀₀ Kf₀
+    J₀ ω₀ b₀ K₀ hK₀ hc₀ hI₀ ωS₀ Kx₀
   have sXY : ∀ q r Φ, Φ ∈ QXT (hM := hM) (hR := hR) (N := N) G ccube cE RX γ β q r →
       Φ ∈ QY (hM := hM) (hR := hR) (N := N) G ccube cE RX q r := fun q r Φ h => qXT_sub_qY q r h
   have sYu : ∀ q r Φ, Φ ∈ QY (hM := hM) (hR := hR) (N := N) G ccube cE RX q r →
@@ -360,7 +546,7 @@ theorem use_perS_T {G : GaugeGroup N} (hG : G.LieInput) {hM : 12 ≤ (T).L ^ (T)
   have fk1 := fieldKind1_isBlockNorm (N := N) (S := T) β
   have sk1 := sourceKind1_isBlockNorm (N := N) (S := T)
   have dk := dataKind_isBlockNorm (N := N) (walkSeq S n mw hmw hC) (L_le_RM hR)
-  obtain ⟨hD2, hd, eQ, hQu, eQs, hQsu, ⟨IGu, ωGu, bGu, KGu, hGu, eGu⟩, J, ωY, bY, KY, hindK, hsuppK, hfirstK,
+  obtain ⟨hD2, hd, eQ, hQu, eQs, hQsu, ⟨bGu, hGu, eGu⟩, bY, hindK, hsuppK, hfirstK,
     hKf, hInv⟩ := hX
   have sXG : ∀ q r Φ, Φ ∈ 𝔔 q r → Φ ∈ QXT (hM := hM) (hR := hR) (N := N) G ccube cE RX γ β q r :=
     fun q r Φ h => qGamXT_sub_qXT hRW0 hRWX q r h
@@ -369,7 +555,7 @@ theorem use_perS_T {G : GaugeGroup N} (hG : G.LieInput) {hM : 12 ≤ (T).L ^ (T)
       Φ ∈ Qu (hM := hM) (hR := hR) (N := N) G ccube q r := fun q r Φ h => sYu q r Φ (sXY q r Φ h)
   have hGX := (hGu.mono_dom sXu).mono_rate sk1.nonneg hδuG
   -- (i)
-  obtain ⟨hI, hOfam, hWfam⟩ := use_i_X mw hmw hC hG hD h28 hsep β (cGam := cGam) (cGam' := cGam') hRW0 hRWX hδu hLu
+  obtain ⟨hI, hOfam, hWfam, hWl⟩ := use_i_X mw hmw hC hG hD h28 hsep β (cGam := cGam) (cGam' := cGam') hRW0 hRWX hδu hLu
     hKu hcfg (hD2.mono_rate sk1.nonneg hδuD) hRfam eRfam hDfam eDfam hLfam eLfam W3 hT3 eT3 hPPf ePP hCfam hGX
     (fun Φ h => eGu Φ (h.1.of_sub sXu) h.2.1)
     hGWf hGWl eGW hδI1 hθu h1 h2 h3 h4
@@ -385,21 +571,24 @@ theorem use_perS_T {G : GaugeGroup N} (hG : G.LieInput) {hM : 12 ≤ (T).L ^ (T)
     linarith only [hD1, hu, hδ₀]
   have sGu : ∀ q r Φ, Φ ∈ 𝔔 q r → Φ ∈ Qu (hM := hM) (hR := hR) (N := N) G ccube q r :=
     fun q r Φ h => sXu q r Φ (sXG q r Φ h)
-  obtain ⟨hII, hIII⟩ := use_ii_X mw hmw hC hD hnk hn hR2 hRMw hML hRL (L_le_RM hR) hM3 hLT hG β hβ0 hβ1 hγ hFr
+  obtain ⟨hII, hIII⟩ := use_ii_X (ωQf := walkZ hD RW) (KQf := KQ) (ωFf := uωO mw hmw hC P₀)
+    (KFf := uKO mw hmw hC hG P₀) (ωQsf := walkZ hD RW) (KQsf := KQs) (ωW := Sum.elim ωGW (uωO' mw hmw hC P₀))
+    (KW := Sum.elim KGW (uKO' mw hmw hC hG P₀)) (ωY := uωY mw hmw hC P₀) (KY := uKY mw hmw hC hG P₀)
+    mw hmw hC hD hnk hn hR2 hRMw hML hRL (L_le_RM hR) hM3 hLT hG β hβ0 hβ1 hγ hFr
     (fun q Φ h => qGamXT_sub_qXT hRW0 hRWX q 0 h) (fun q r Φ h => qXT_reset q r Φ (sXG q r Φ h)) h28 hsep hRMT
     (P := good) (fun Φ h => h.1) (fun Φ h x c => hQlie Φ h.2.1 x c) (fun Φ h => hd Φ (hgX Φ h))
     (by show (0 : ℝ) < 2 ^ 14 * δu; positivity) hθΓ hCinv0 hClf hBO (add_nonneg hBF hBO') hLD' hL0' hsm'
-    ⟨_, _, _, _, ((hQu.mono_dom sGu).mono_rate fk1.nonneg hQr), fun Φ h => eQ Φ (h.1.of_sub sGu)⟩
+    ⟨_, ((hQu.mono_dom sGu).mono_rate fk1.nonneg hQr), fun Φ h => eQ Φ (h.1.of_sub sGu)⟩
     (hOfam.congr rfl rfl (by show δu / 16 = 2 ^ 14 * δu / 2 ^ 18; ring) fun _ _ => rfl)
-    ⟨_, _, _, _, ((hQsu.mono_dom sGu).mono_rate dk.nonneg hQr), fun Φ h => eQs Φ (h.1.of_sub sGu)⟩
-    (hWfam.congr rfl rfl (by show δu / 16 = 2 ^ 14 * δu / 2 ^ 18; ring) fun _ _ => rfl)
+    ⟨_, ((hQsu.mono_dom sGu).mono_rate dk.nonneg hQr), fun Φ h => eQs Φ (h.1.of_sub sGu)⟩
+    (hWfam.congr rfl rfl (by show δu / 16 = 2 ^ 14 * δu / 2 ^ 18; ring) fun _ _ => rfl) hWl
     hKf hindK (fun Φ h => hInv Φ (h.1.of_sub (fun q r Φ h => sXY q r Φ (sXG q r Φ h))) h.2.1)
     hsuppK (fun κ => Or.inr (hfirstK κ)) hCq hK hUω hBTc hBUc hTc hUc Sb hSb
     (fun q r Φ h => qGamXT_sub_qGam' q r h) (fun Φ h => h.2.1) hγr hCinvU hθU ω₀ b₀ K₀ hK₀ hc₀ hI₀ hδI2 hδI3
     (by linarith only [hθδ, hδ1]) hL3 hCI hhalf hθ3 hsm3
   refine ⟨?_, ?_, ?_⟩
-  · obtain ⟨IW, IW', IO, IO', ωW, ωW', ωO, ωO', bO, bO', KW, KW', KO, KO', f1, f2, f3, f4, f5⟩ := hI
-    refine ⟨IW, IW', IO, IO', ωW, ωW', ωO, ωO', bO, bO', KW, KW', KO, KO', f1, f2, f3, f4, fun Φ hΦ => ?_⟩
+  · obtain ⟨bO, bO', f1, f2, f3, f4, f5⟩ := hI
+    refine ⟨bO, bO', f1, f2, f3, f4, fun Φ hΦ => ?_⟩
     obtain ⟨u1, u2, u3, u4, u5⟩ := f5 Φ hΦ
     refine ⟨?_, ?_, ?_, ?_, ?_⟩
     · rw [show D = (SeqDom.ef (walkSeq S n mw hmw hC) ⁻¹' (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT)))) from rfl]

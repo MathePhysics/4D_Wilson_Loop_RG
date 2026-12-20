@@ -1,5 +1,6 @@
 import CoreLean.WalkLemmaStatements
 import CoreLean.WalkEnds0
+import CoreLean.GWDefs
 
 /-! # The statement of `lem:g-walks` at `Ω_D = 𝕋`
 
@@ -30,7 +31,7 @@ with the constants `(2B_w, 1, 2^{-12}δ_sf)`, whose walks begin with a cube of t
 terms `h_□G_□h_□`, proof of `prop:parameter-field`(i)), which is an expansion of `G` at every admissible quadruple on `T^{(0)}` whose
 configuration is as in `thm:walks`. -/
 def GWalksStatementT (G : GaugeGroup N) (hG : G.LieInput) : Prop :=
-  ∀ R₀ : SeqDom, 28 ≤ R₀.L → ∀ β : ℝ, 0 < β → β < 1 → ∀ (RW : ℕ), 2 ≤ RW →
+  ∀ R₀ : SeqDom, 28 ≤ R₀.L → ∀ β : ℝ, 0 < β → β < 1 → ∀ (RW : ℕ) (hRW : 2 ≤ RW),
   ∃ (m₀ e₀ mw : ℕ) (aw cw Bw δsf : ℝ), 0 < aw ∧ 0 < cw ∧ 0 < Bw ∧ 0 < δsf ∧
   ∀ S : SeqDom, S.L = R₀.L → ∀ (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R) {e m' : ℕ} (hme : m' + 1 ≤ e)
     (heM : e + 1 ≤ S.mM),
@@ -44,12 +45,11 @@ def GWalksStatementT (G : GaugeGroup N) (hG : G.LieInput) : Prop :=
   let Gv := fun U : Config N (SequenceAverages.N0 S) => LinearMap.toContinuousLinearMap
     (SFBounds.GsD S hG (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) U 1 D (PairConcrete.aC_ne S))
   let good := fun Φ : Quad S N => Admissible hD RW 𝔔 Set.univ Φ ∧ WalkConfig G S Set.univ aw Φ.U
-  ∃ (I : Type) (ω : I → RWalk hD RW) (b : I → ℝ)
-      (K : I → Quad S N → Form1 N (SequenceAverages.N0 S) →L[ℂ] Form1 N (SequenceAverages.N0 S)),
-    (∀ ι, (ω ι).first.2 = 0) ∧ LieValued G K ∧
-    (∀ i Φ f μ x, x ∉ enl (ω i).first.1 0 → K i Φ f μ x = 0) ∧
-    IsWalkFamily G sourceKind1 (fieldKind1 β) 𝔔 (2 * Bw) 1 (δsf / 2 ^ 12) ω b K ∧
-    ∀ Φ, good Φ → IsWalkExpansion K Φ (Gv Φ.U)
+  ∃ b : gwsIdx hD RW hRW → ℝ,
+    (∀ ι, (gwsW hD RW hRW ι).first.2 = 0) ∧ LieValued G (gwsK hme heM hD G hG RW hRW) ∧
+    (∀ i Φ f μ x, x ∉ enl (gwsW hD RW hRW i).first.1 0 → (gwsK hme heM hD G hG RW hRW) i Φ f μ x = 0) ∧
+    IsWalkFamily G sourceKind1 (fieldKind1 β) 𝔔 (2 * Bw) 1 (δsf / 2 ^ 12) (gwsW hD RW hRW) b (gwsK hme heM hD G hG RW hRW) ∧
+    ∀ Φ, good Φ → IsWalkExpansion (gwsK hme heM hD G hG RW hRW) Φ (Gv Φ.U)
 
 end WalkFamilies
 end CoreLean

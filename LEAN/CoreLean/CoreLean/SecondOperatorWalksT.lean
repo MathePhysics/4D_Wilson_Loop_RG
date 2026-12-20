@@ -135,7 +135,7 @@ theorem second_operator_walks_T {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsCl
   have hh₀ : 1 ≤ SequenceAverages.hS R₀ := by unfold SequenceAverages.hS; omega
   -- `thm:walk-structure` with `R_W = 2`
   obtain ⟨m₁, e₁, mw₁, aw₁, cw₁, Bsf, Bw, δsf, haw₁, hcw₁, hBsf, hBsfBw, hδsf, hWS⟩ :=
-    walk_structure_T' G hGc hG hconn R₀ h28 β hβ0 hβ1 2 le_rfl
+    walk_structure_T' G hGc hG hconn R₀ h28 β hβ0 hβ1 2 two_le_two_nat
   have hBw : 0 ≤ Bw := hBsf.le.trans hBsfBw
   -- `lem:landau-walks`
   obtain ⟨m₂, e₂, mw₂, aw₂, cv, δL, haw₂, hcv, hδL, hLW⟩ := landau_walks_T'' G hGc hG hconn R₀ h28 β hβ0 hβ1 RW hRW
@@ -143,7 +143,8 @@ theorem second_operator_walks_T {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsCl
   obtain ⟨m₆, e₆, mw₆, au, cu, δdv, hau, hcu, hδdv, hDW⟩ := divergence_walks_T'' G hGc hG hconn R₀ h28 β hβ0 hβ1 RW hRW
   obtain ⟨m₇, e₇, mw₇, -, -, a₇, ha₇, hVU⟩ := vector_unit_at_config R₀ G hGc hG hconn
   -- `lem:local-units` at the rate `δ₁`
-  obtain ⟨δ₁, hδ₁def⟩ : ∃ δ : ℝ, δ = min (δsf / 2 ^ 15) δL := ⟨_, rfl⟩
+  generalize hδ₁def' : (min (δsf / 2 ^ 15) δL) = δ₁
+  have hδ₁def := hδ₁def'.symm
   have hδ₁ : 0 < δ₁ := hδ₁def ▸ lt_min (by positivity) hδL
   obtain ⟨m₃, e₃, mw₃, Mst₃, cL, cwL, Clf, hcL, -, hClf, hLU⟩ := local_units hG hGc hconn R₀ h28 β hβ0 hβ1 δ₁ hδ₁
   -- the frames, `𝖢^{(2)}`, the cones, `Q` in `𝔤^c`
@@ -153,9 +154,11 @@ theorem second_operator_walks_T {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsCl
   obtain ⟨a₅, ha₅, hQ5⟩ := hQ_of_walkConfig hG hGc hconn R₀.L hL3
   -- `c_cube` and `a_w`
   have hL6 : (0 : ℝ) < (R₀.L : ℝ) ^ 6 := by positivity
-  obtain ⟨cF, hcFdef⟩ : ∃ c : ℝ, c = min (1 / (864 * (R₀.L : ℝ) ^ 6)) (a₄ / (486 * (R₀.L : ℝ) ^ 6)) := ⟨_, rfl⟩
+  generalize hcFdef' : (min (1 / (864 * (R₀.L : ℝ) ^ 6)) (a₄ / (486 * (R₀.L : ℝ) ^ 6))) = cF
+  have hcFdef := hcFdef'.symm
   have hcF : 0 < cF := hcFdef ▸ lt_min (by positivity) (by positivity)
-  obtain ⟨ccube, hccdef⟩ : ∃ c : ℝ, c = min (min (min cw₁ cv) (min cL cF)) cu := ⟨_, rfl⟩
+  generalize hccdef' : (min (min (min cw₁ cv) (min cL cF)) cu) = ccube
+  have hccdef := hccdef'.symm
   have hccube : 0 < ccube := hccdef ▸ lt_min (lt_min (lt_min hcw₁ hcv) (lt_min hcL hcF)) hcu
   have hcc0 : ccube ≤ min (min cw₁ cv) (min cL cF) := hccdef ▸ min_le_left _ _
   have hc1 : ccube ≤ cw₁ := hcc0.trans ((min_le_left _ _).trans (min_le_left _ _))
@@ -166,17 +169,18 @@ theorem second_operator_walks_T {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsCl
   have h864 : 864 * (R₀.L : ℝ) ^ 6 * ccube ≤ 1 := by
     have h := hcFc.trans (hcFdef ▸ min_le_left _ _ : cF ≤ 1 / (864 * (R₀.L : ℝ) ^ 6))
     rw [le_div_iff₀ (by positivity)] at h
-    linarith
+    linarith only [h]
   have h486 : 486 * (R₀.L : ℝ) ^ 6 * ccube ≤ a₄ := by
     have h := hcFc.trans (hcFdef ▸ min_le_right _ _ : cF ≤ a₄ / (486 * (R₀.L : ℝ) ^ 6))
     rw [le_div_iff₀ (by positivity)] at h
-    linarith
+    linarith only [h]
   have hc256 : ccube ≤ 1 / 256 := by
     have hL6' : (1 : ℝ) ≤ (R₀.L : ℝ) ^ 6 := one_le_pow₀ (by exact_mod_cast (by omega : 1 ≤ R₀.L))
     have h1 : 864 * ccube ≤ 864 * (R₀.L : ℝ) ^ 6 * ccube :=
       mul_le_mul_of_nonneg_right (le_mul_of_one_le_right (by norm_num) hL6') hccube.le
-    linarith
-  obtain ⟨aw, hawdef⟩ : ∃ a : ℝ, a = min (min (min aw₁ aw₂) a₅) (min au a₇) := ⟨_, rfl⟩
+    linarith only [h1, h864]
+  generalize hawdef' : (min (min (min aw₁ aw₂) a₅) (min au a₇)) = aw
+  have hawdef := hawdef'.symm
   have haw : 0 < aw := hawdef ▸ lt_min (lt_min (lt_min haw₁ haw₂) ha₅) (lt_min hau ha₇)
   have haw0 : aw ≤ min (min aw₁ aw₂) a₅ := hawdef ▸ min_le_left _ _
   have ha1 : aw ≤ aw₁ := haw0.trans ((min_le_left _ _).trans (min_le_left _ _))
@@ -186,13 +190,15 @@ theorem second_operator_walks_T {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsCl
   have ha7 : aw ≤ a₇ := hawdef ▸ (min_le_right _ _).trans (min_le_right _ _)
   -- `lem:block-inverse-walks` (BIW4)
   obtain ⟨δs, hδs, hBIW⟩ := block_inverse_walks_T3' hG hGc hconn R₀ h28 β hβ0 hβ1 ccube hccube aw haw
-  obtain ⟨δ₀, hδ₀def⟩ : ∃ δ : ℝ, δ = min (min δ₁ δs) δdv := ⟨_, rfl⟩
+  generalize hδ₀def' : (min (min δ₁ δs) δdv) = δ₀
+  have hδ₀def := hδ₀def'.symm
   have hδ₀ : 0 < δ₀ := hδ₀def ▸ lt_min (lt_min hδ₁ hδs) hδdv
   have hδ₀s : δ₀ ≤ δs := hδ₀def ▸ (min_le_left _ _).trans (min_le_right _ _)
   have hδ₀dv : δ₀ ≤ δdv := hδ₀def ▸ min_le_right _ _
   obtain ⟨m₅, e₅, mw₅, Mst₅, cEB, γb, θΓ, Cent, hcEB, hγb, hδ₀1, hθΓ, hθΓδ, hCent, hB⟩ :=
     hBIW δ₀ hδ₀ hδ₀s
-  obtain ⟨cE, hcEdef⟩ : ∃ c : ℝ, c = min (min cEB ccube) (min cC2 cq) := ⟨_, rfl⟩
+  generalize hcEdef' : (min (min cEB ccube) (min cC2 cq)) = cE
+  have hcEdef := hcEdef'.symm
   have hcE : 0 < cE := hcEdef ▸ lt_min (lt_min hcEB hccube) (lt_min hcC2 hcq)
   have hcE1 : cE ≤ cEB := hcEdef ▸ (min_le_left _ _).trans (min_le_left _ _)
   have hcEc : cE ≤ ccube := hcEdef ▸ (min_le_left _ _).trans (min_le_right _ _)
@@ -205,34 +211,38 @@ theorem second_operator_walks_T {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsCl
     have h : δ₀ ≤ δsf / 2 ^ 15 := hδQ.trans (hδ₁def ▸ min_le_left _ _)
     calc δ₀ / 4 ≤ δsf / 2 ^ 15 / 4 := div_le_div_of_nonneg_right h (by norm_num)
       _ = δsf / 2 ^ 17 := by ring
-  have hθδ : θΓ ≤ 2 * δ₀ := by linarith
-  obtain ⟨δD, hδDdef⟩ : ∃ δ : ℝ, δ = min (θΓ / 8) (δ₀ / 2 ^ 18 / 4) := ⟨_, rfl⟩
+  have hθδ : θΓ ≤ 2 * δ₀ := by linarith only [hθΓδ, hδ₀]
+  generalize hδDdef' : (min (θΓ / 8) (δ₀ / 2 ^ 18 / 4)) = δD
+  have hδDdef := hδDdef'.symm
   have hδD : 0 < δD := hδDdef ▸ lt_min (by positivity) (by positivity)
   -- the constant of `Y` and the numbers of the thresholds of BIW4
   have hN2R : 0 ≤ countN2 R₀.L RW := by unfold countN2; positivity
   have hNDR : 0 ≤ countND RW := by unfold countND; positivity
-  obtain ⟨CY, hCYdef⟩ : ∃ c : ℝ, c = (R₀.toContSeq).c1 (1 / 4) (δ₀ / 8) * (R₀.toContSeq).c1 (1 / 4) (δ₀ / 4) *
-      R₀.L * countN2 R₀.L RW ^ 2 * Clf ^ 2 * (2 * Bw) := ⟨_, rfl⟩
+  generalize hCYdef' : ((R₀.toContSeq).c1 (1 / 4) (δ₀ / 8) * (R₀.toContSeq).c1 (1 / 4) (δ₀ / 4) *
+      R₀.L * countN2 R₀.L RW ^ 2 * Clf ^ 2 * (2 * Bw)) = CY
+  have hCYdef := hCYdef'.symm
   have hCY : 0 ≤ CY := by
     rw [hCYdef]
     have := c1_nonnegS R₀ (1 / 4) (δ₀ / 8)
     have := c1_nonnegS R₀ (1 / 4) (δ₀ / 4)
-    have h2 : 0 ≤ 2 * Bw := by linarith
+    have h2 : 0 ≤ 2 * Bw := by linarith only [hBw]
     positivity
-  obtain ⟨K1, hK1def⟩ : ∃ c : ℝ, c = 4 * (R₀.toContSeq).c1 (1 / 2) (δ₀ / 16 / 2) * (Real.sqrt N *
-      ((R₀.L : ℝ) ^ 7 * (countND RW * CY))) := ⟨_, rfl⟩
+  generalize hK1def' : (4 * (R₀.toContSeq).c1 (1 / 2) (δ₀ / 16 / 2) * (Real.sqrt N *
+      ((R₀.L : ℝ) ^ 7 * (countND RW * CY)))) = K1
+  have hK1def := hK1def'.symm
   have hK1 : 0 ≤ K1 := by
     rw [hK1def]
     have := c1_nonnegS R₀ (1 / 2) (δ₀ / 16 / 2)
     positivity
-  obtain ⟨A, hAdef⟩ : ∃ c : ℝ, c = (R₀.toContSeq).c1 (1 / 2) (θΓ / 4) * countN2 R₀.L RW *
+  generalize hAdef' : ((R₀.toContSeq).c1 (1 / 2) (θΓ / 4) * countN2 R₀.L RW *
       (8 * (R₀.toContSeq).c1 (1 / 4) θΓ * (R₀.L : ℝ) ^ (2 : ℤ).natAbs * countN2 R₀.L RW * (8 * Cent) *
-        (CY + (1 + Real.sqrt N) * γb * (R₀.L : ℝ) ^ 2) * (Cpu R₀.L * (R₀.L : ℝ) ^ 2) * R₀.L) := ⟨_, rfl⟩
+        (CY + (1 + Real.sqrt N) * γb * (R₀.L : ℝ) ^ 2) * (Cpu R₀.L * (R₀.L : ℝ) ^ 2) * R₀.L)) = A
+  have hAdef := hAdef'.symm
   have hA : 0 ≤ A := by
     rw [hAdef]
     have := c1_nonnegS R₀ (1 / 2) (θΓ / 4)
     have := c1_nonnegS R₀ (1 / 4) θΓ
-    have hCpu : 0 ≤ Cpu R₀.L := by have := three_le_Cpu R₀.L; linarith
+    have hCpu : 0 ≤ Cpu R₀.L := by have h3 := three_le_Cpu R₀.L; linarith only [h3]
     positivity
   -- the thresholds on `m_M`
   obtain ⟨n0, hn0⟩ := largeFor_thr R₀ hL1' hδ₀
@@ -248,18 +258,32 @@ theorem second_operator_walks_T {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsCl
     haw, hccube, hcE, hcEc, hc256, hδ₀, hθΓ, hθδ, hγb, ?_⟩
   intro mM
   obtain ⟨CG, hDWS⟩ := hDW mM
-  obtain ⟨Kθ, Kπ, Cπ, hKθ, hKπ, hCπ, hLWS⟩ := hLW mM
-  obtain ⟨Cu, -, hLUS⟩ := hLU mM
+  -- the constants of `lem:landau-walks` at `m_M` (by the choice functions: the case analysis of the
+  -- existential instantiates its large body at every step)
+  have hLWm := hLW mM
+  let Kθ := hLWm.choose
+  have hLW1 := hLWm.choose_spec
+  let Kπ := hLW1.choose
+  have hLW2 := hLW1.choose_spec
+  let Cπ := hLW2.choose
+  have hLW3 := hLW2.choose_spec
+  have hKθ : 0 ≤ Kθ := hLW3.1
+  have hKπ : 0 ≤ Kπ := hLW3.2.1
+  have hCπ : 0 ≤ Cπ := hLW3.2.2.1
+  have hLWS := hLW3.2.2.2
+  have hLUS := (hLU mM).choose_spec.2
   -- the constants after `m_M`
-  obtain ⟨Cinv, hCinvdef⟩ : ∃ c : ℝ, c = 8 * Cent * (1 + (R₀.toContSeq).c1 (1 / 4) (θΓ / 4)) := ⟨_, rfl⟩
+  generalize hCinvdef' : (8 * Cent * (1 + (R₀.toContSeq).c1 (1 / 4) (θΓ / 4))) = Cinv
+  have hCinvdef := hCinvdef'.symm
   have hCinv0 : 0 ≤ Cinv := by
     rw [hCinvdef]
     have := c1_nonnegS R₀ (1 / 4) (θΓ / 4)
     positivity
-  obtain ⟨X, hXdef⟩ : ∃ c : ℝ, c = (R₀.toContSeq).c1 (1 / 2) (δD / 4) * countN2 R₀.L RW *
+  generalize hXdef' : ((R₀.toContSeq).c1 (1 / 2) (δD / 4) * countN2 R₀.L RW *
       ((R₀.toContSeq).c1 (1 / 4) δD * (R₀.L : ℝ) ^ 2 * countN2 R₀.L RW * Cinv *
         ((R₀.toContSeq).c1 (1 / 4) (δ₀ / 2 ^ 18 / 2) * (R₀.toContSeq).c1 (1 / 4) (δ₀ / 2 ^ 18) * R₀.L *
-          countN2 R₀.L RW ^ 2 * Clf ^ 2)) := ⟨_, rfl⟩
+          countN2 R₀.L RW ^ 2 * Clf ^ 2))) = X
+  have hXdef := hXdef'.symm
   have hX : 0 ≤ X := by
     rw [hXdef]
     have := c1_nonnegS R₀ (1 / 2) (δD / 4)
@@ -267,21 +291,24 @@ theorem second_operator_walks_T {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsCl
     have := c1_nonnegS R₀ (1 / 4) (δ₀ / 2 ^ 18 / 2)
     have := c1_nonnegS R₀ (1 / 4) (δ₀ / 2 ^ 18)
     positivity
-  obtain ⟨Y0, hY0def⟩ : ∃ c : ℝ, c = (R₀.toContSeq).c1 (1 / 2) (δL / 2 ^ 17) * countN2 R₀.L RW * Kθ := ⟨_, rfl⟩
+  generalize hY0def' : ((R₀.toContSeq).c1 (1 / 2) (δL / 2 ^ 17) * countN2 R₀.L RW * Kθ) = Y0
+  have hY0def := hY0def'.symm
   have hY0 : 0 ≤ Y0 := by
     rw [hY0def]
     have := c1_nonnegS R₀ (1 / 2) (δL / 2 ^ 17)
     positivity
   -- the two conditions of `lem:second-operator-walks` linear in `γ`
   have hCQ0 : 0 ≤ KC2 * cse R₀ := mul_nonneg hKC2 (by unfold cse; positivity)
-  obtain ⟨Z1, hZ1def⟩ : ∃ c : ℝ, c = sowZ1 N R₀ RW δ₀ θΓ Cinv Clf Cπ (KC2 * cse R₀) Bw := ⟨_, rfl⟩
-  obtain ⟨Z2, hZ2def⟩ : ∃ c : ℝ, c = sowZ2 N R₀ RW δ₀ θΓ Cinv Clf Cπ (KC2 * cse R₀) Bw := ⟨_, rfl⟩
+  generalize hZ1def' : (sowZ1 N R₀ RW δ₀ θΓ Cinv Clf Cπ (KC2 * cse R₀) Bw) = Z1
+  have hZ1def := hZ1def'.symm
+  generalize hZ2def' : (sowZ2 N R₀ RW δ₀ θΓ Cinv Clf Cπ (KC2 * cse R₀) Bw) = Z2
+  have hZ2def := hZ2def'.symm
   have hZ1 : 0 ≤ Z1 := hZ1def ▸ sowZ1_nonneg (N := N) R₀ RW hCinv0 hClf hCπ hCQ0 hBw
   have hZ2 : 0 ≤ Z2 := hZ2def ▸ sowZ2_nonneg (N := N) R₀ RW hCinv0 hClf hCπ hCQ0 hBw
   have hXK : 0 ≤ X * Kπ := mul_nonneg hX hKπ
-  have hDen : 0 < 1 + 2 * Y0 + 2 * (X * Kπ) + 2 * Z1 + 2 * Z2 := by linarith
+  have hDen : 0 < 1 + 2 * Y0 + 2 * (X * Kπ) + 2 * Z1 + 2 * Z2 := by linarith only [hY0, hXK, hZ1, hZ2]
   refine ⟨KC2 * cse R₀, Cπ, Kπ, Clf, Cinv, 2 * Bw, max CG 0, 1 / (1 + 2 * Y0 + 2 * (X * Kπ) + 2 * Z1 + 2 * Z2),
-    hCQ0, hCπ, hKπ, hClf, hCinv0, by linarith, le_max_right _ _, by positivity, ?_⟩
+    hCQ0, hCπ, hKπ, hClf, hCinv0, by linarith only [hBw], le_max_right _ _, by positivity, ?_⟩
   intro γ hγ hγ₀ S hSL hmM hM hR e m' hme heM hT10 he hm he₀ hmw hRe hnn hRM hsep RX hRX hRXW hD
   -- the conditions linear in `γ`
   have hγK2 : γ * (1 + 2 * Y0 + 2 * (X * Kπ) + 2 * Z1 + 2 * Z2) ≤ 1 := by
@@ -292,7 +319,7 @@ theorem second_operator_walks_T {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsCl
   have hZ1γ : 0 ≤ Z1 * γ := mul_nonneg hZ1 hγ.le
   have hZ2γ : 0 ≤ Z2 * γ := mul_nonneg hZ2 hγ.le
   have hγK : γ * (1 + 2 * Y0 + 2 * (X * Kπ)) ≤ 1 := by linarith only [hγK2, eK, hZ1γ, hZ2γ]
-  have hγ0' : 0 ≤ γ * (1 + 2 * Y0 + 2 * (X * Kπ)) := mul_nonneg hγ.le (by linarith)
+  have hγ0' : 0 ≤ γ * (1 + 2 * Y0 + 2 * (X * Kπ)) := mul_nonneg hγ.le (by linarith only [hY0, hXK])
   have hZ1s : Z1 * γ ≤ 1 / 2 := by linarith only [hγK2, eK, hZ2γ, hγ0']
   have hZ2s : Z2 * γ ≤ 1 / 2 := by linarith only [hγK2, eK, hZ1γ, hγ0']
   have hθγ : (R₀.toContSeq).c1 (1 / 2) (δL / 2 ^ 17) * countN2 R₀.L RW * (Kθ * γ) ≤ 1 / 2 := by
@@ -352,9 +379,9 @@ theorem second_operator_walks_T {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsCl
   -- the conditions on `M` derived from `LargeFor`
   obtain ⟨hr1, hr2, hlog, hBr4, hBr8, hBlog, hpar⟩ := mw_large hδDdef hL0S hLD
   -- the inputs on the sequence
-  obtain ⟨-, -, -, IG, ωG, bG, KG, hGr, hGL, hGV, hGf, hGx⟩ :=
+  obtain ⟨-, -, -, bG, hGr, hGL, hGV, hGf, hGx⟩ :=
     hWS S hSL hM hR hme heM hT10 he j1 k1 i1 hRe hnn hRM hsep2 hD
-  obtain ⟨-, ⟨IP, ωP, bP, KP, hPr, hPL, hPV, hPf, hPx⟩, ⟨IPd, ωPd, bPd, KPd, -, -, -, hPdf, hPdx⟩, ⟨IW, ωW, bW, KW, hWl, hWf, hWx⟩, -⟩ :=
+  obtain ⟨-, ⟨bP, hPr, hPL, hPV, hPf, hPx⟩, ⟨bPd, -, -, -, hPdf, hPdx⟩, ⟨bW, hWl, hWf, hWx⟩, -⟩ :=
     hLWS γ hγ hθγ S hSL hmM hM hR hme heM hT10 he j2 k2 i2 hRe hnn hRM hsep hD
   obtain ⟨-, hii, -⟩ := hLUS S hmM hM hR hme heM
     ⟨hSL, hT10, he, j3, k3, i3, hRe, hnn, hRM, hMst3⟩ h16 RW hD (Or.inl rfl)
@@ -371,7 +398,7 @@ theorem second_operator_walks_T {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsCl
   -- the condition of `lem:landau-block-inverse` linear in `γ`
   have hsmall := mw_small R₀ hSL RW hδDdef hXdef hγK hY0 hγ (Cinv := Cinv) (Clf := Clf) (Kπ := Kπ)
   -- the family of `lem:divergence-walks` on the sequence and the rate
-  obtain ⟨IV, ωV, bV, KV, hVfac, hVr, hVl, hVL, hVV, hVf, eVx⟩ := hDWS S hSL hmM hM hR hme heM hT10 he j6 k6 i6 hRe hnn hRM hsep hD
+  obtain ⟨bV, hVfac, hVr, hVl, hVL, hVV, hVf, eVx⟩ := hDWS S hSL hmM hM hR hme heM hT10 he j6 k6 i6 hRe hnn hRM hsep hD
   have hδv : min (θΓ / 8) (δ₀ / 2 ^ 18 / 4) / 2 ^ 6 ≤ δdv / 2 ^ 10 := by
     have h1 : min (θΓ / 8) (δ₀ / 2 ^ 18 / 4) ≤ δdv / 2 ^ 20 := by
       have h0 := min_le_right (θΓ / 8) (δ₀ / 2 ^ 18 / 4)
@@ -385,13 +412,16 @@ theorem second_operator_walks_T {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsCl
   have hs1 := sow_small1 R₀ hSL RW hZ1def hZ1s
   have hs2 := sow_small2 R₀ hSL RW hZ2def hZ2s
   -- `cor:landau-block-inverse` and `lem:second-operator-walks` on the sequence
-  exact sow_lbi_perS3 hG hRW h28S hsep hLT hM3 hRM64 hnn hD RX hβ0.le hβ1.le hγ.le hδ₀ hδ₀1 hθΓ hθδ hCπ hClf hBw hKπ
+  have hfin := sow_lbi_perS3 (CQ := KC2 * cse R₀) (KQ := tKQ hD) (KQs := tKQs hD)
+    (KG := gwsK hme heM hD G hG 2 two_le_two_nat) (KP := tKP hme heM hD G hG RW hRW) (KPd := tKPd hme heM hD G hG RW hRW)
+    (KW := tKW hme heM hD G hG RW hRW) (ωG := gwsW hD 2 two_le_two_nat) (ωP := tωP hD RW hRW)
+    (ωPd := tωPd hD RW hRW) (ωW := tωW hD RW hRW) hG hRW h28S hsep hLT hM3 hRM64 hnn hD RX hRXW hβ0.le hβ1.le hγ.le hδ₀ hδ₀1 hθΓ hθδ hCπ hClf hBw hKπ
     hCent (le_of_eq (by rw [hCinvdef, c1_congrL hSL])) hKC2 (le_of_eq (by unfold cse; rw [hLS]))
     (hC2 S hSh hnn) (hQG S hSh hnn) hFr hcE1 hcE2 hcE3 hc1 hc2 hc3 ha1 ha2 hδL' hδQ hδG hr1 hr2 hlog
     (hδDdef ▸ hLD) hLΓ hL0S hBr4 hBr8 hBlog hpar hsmall
     (fun Φ hWC x c => hQ5 S hSL hR21 hnn aw ha5 Φ.U hWC x c)
-    hQf (fun q Φ Φ' h => by simp only [h]) (fun Φ hΦ => expOn_univ (field1_rest_univ β) (hxQ Φ hΦ))
-    hQsf (fun q Φ Φ' h => by simp only [h]) (fun Φ hΦ => expOn_univ (fun f => data_rest_univ f) (hxQs Φ hΦ))
+    hQf (fun q Φ Φ' h => by simp only [tKQ, h]) (fun Φ hΦ => expOn_univ (field1_rest_univ β) (hxQ Φ hΦ))
+    hQsf (fun q Φ Φ' h => by simp only [tKQs, h]) (fun Φ hΦ => expOn_univ (fun f => data_rest_univ f) (hxQs Φ hΦ))
     hGf (fun Φ h1 h2 => hGx Φ ⟨h1, h2⟩)
     hPf hPdf hWl hWf (fun Φ h1 h2 h3 h4 => hPx Φ ⟨h1, h2, h3, h4⟩) (fun Φ h1 h2 h3 h4 => hPdx Φ ⟨h1, h2, h3, h4⟩)
     (fun Φ h1 h2 h3 h4 => hWx Φ ⟨h1, h2, h3, h4⟩)
@@ -404,6 +434,7 @@ theorem second_operator_walks_T {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsCl
     hccu hau' hδv (hVf.mono_const (le_max_left CG 0)) (fun Φ h1 h2 => eVx Φ ⟨h1, h2⟩) hs1 hs2 hGr hPr hVr hVl
     (let ⟨V', hV', hVa⟩ := hVfac; ⟨fun ι Φ => (V' ι Φ), fun ι Φ => by rw [hV' ι Φ], hVa⟩) hGL hPL hVL hGV hPV hVV
 
+  convert hfin using 1
 end WalkFamilies
 end CoreLean
 

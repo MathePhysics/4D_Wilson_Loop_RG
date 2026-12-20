@@ -31,7 +31,7 @@ open Classical in
 terms on `𝔔_w` with the constants `(2B_w, -4, 2^{-17}δ_sf)` and `(2B_w, 1, 2^{-17}δ_sf)`, together with the families of
 `lem:scalar-block-inverse-walks` and `lem:g-walks` at the same constants `B_sf ≤ B_w`, `δ_sf`. -/
 def WalkStructureStatementT (G : GaugeGroup N) (hG : G.LieInput) : Prop :=
-  ∀ R₀ : SeqDom, 28 ≤ R₀.L → ∀ β : ℝ, 0 < β → β < 1 → ∀ (RW : ℕ), 2 ≤ RW →
+  ∀ R₀ : SeqDom, 28 ≤ R₀.L → ∀ β : ℝ, 0 < β → β < 1 → ∀ (RW : ℕ) (hRW : 2 ≤ RW),
   ∃ (m₀ e₀ mw : ℕ) (aw cw Bsf Bw δsf : ℝ), 0 < aw ∧ 0 < cw ∧ 0 < Bsf ∧ Bsf ≤ Bw ∧ 0 < δsf ∧
   ∀ S : SeqDom, S.L = R₀.L → ∀ (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R) {e m' : ℕ} (hme : m' + 1 ≤ e)
     (heM : e + 1 ≤ S.mM),
@@ -47,26 +47,24 @@ def WalkStructureStatementT (G : GaugeGroup N) (hG : G.LieInput) : Prop :=
   let Gv := fun U : Config N (SequenceAverages.N0 S) => LinearMap.toContinuousLinearMap
     (SFBounds.GsD S hG (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) U 1 D (PairConcrete.aC_ne S))
   -- `lem:scalar-block-inverse-walks`
-  (∃ (I : Type) (ω : I → RWalk hD RW) (b : I → ℝ)
-      (K : I → Quad S N → (Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin N) ℂ) →L[ℂ]
-        (Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin N) ℂ)),
-    IsWalkFamily G pointDataKind pointDataKind 𝔔 (2 * Bsf) (-4) (δsf / 2 ^ 8) ω b K ∧
-    ∀ Φ, good Φ → IsWalkExpansion K Φ (Cinv Φ.U)) ∧
+  (∃ b : sbiIT hD RW hRW → ℝ,
+    IsWalkFamily G pointDataKind pointDataKind 𝔔 (2 * Bsf) (-4) (δsf / 2 ^ 8) (sbiWT hD RW hRW) b
+      (sbiKT hG hme heM hD RW hRW) ∧
+    ∀ Φ, good Φ → IsWalkExpansion (sbiKT hG hme heM hD RW hRW) Φ (Cinv Φ.U)) ∧
   -- `lem:g-walks`
-  (∃ (I : Type) (ω : I → RWalk hD RW) (b : I → ℝ)
-      (K : I → Quad S N → Form1 N (SequenceAverages.N0 S) →L[ℂ] Form1 N (SequenceAverages.N0 S)),
-    IsWalkFamily G sourceKind1 (fieldKind1 β) 𝔔 (2 * Bw) 1 (δsf / 2 ^ 12) ω b K ∧
-    ∀ Φ, good Φ → IsWalkExpansion K Φ (Gv Φ.U)) ∧
+  (∃ b : gwsIdx hD RW hRW → ℝ,
+    IsWalkFamily G sourceKind1 (fieldKind1 β) 𝔔 (2 * Bw) 1 (δsf / 2 ^ 12) (gwsW hD RW hRW) b
+      (gwsK hme heM hD G hG RW hRW) ∧
+    ∀ Φ, good Φ → IsWalkExpansion (gwsK hme heM hD G hG RW hRW) Φ (Gv Φ.U)) ∧
   -- `thm:walk-structure`
-  (∃ (I : Type) (ω : I → RWalk hD RW) (b : I → ℝ)
-      (K : I → Quad S N → (Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin N) ℂ) →L[ℂ]
-        (Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin N) ℂ)),
-    IsWalkFamily G pointDataKind pointDataKind 𝔔 (2 * Bw) (-4) (δsf / 2 ^ 17) ω b K ∧
-    ∀ Φ, good Φ → IsWalkExpansion K Φ (Cinv Φ.U)) ∧
-  ∃ (I : Type) (ω : I → RWalk hD RW) (b : I → ℝ)
-      (K : I → Quad S N → Form1 N (SequenceAverages.N0 S) →L[ℂ] Form1 N (SequenceAverages.N0 S)),
-    IsWalkFamily G sourceKind1 (fieldKind1 β) 𝔔 (2 * Bw) 1 (δsf / 2 ^ 17) ω b K ∧
-    ∀ Φ, good Φ → IsWalkExpansion K Φ (Gv Φ.U)
+  (∃ b : sbiIT hD RW hRW → ℝ,
+    IsWalkFamily G pointDataKind pointDataKind 𝔔 (2 * Bw) (-4) (δsf / 2 ^ 17) (sbiWT hD RW hRW) b
+      (sbiKT hG hme heM hD RW hRW) ∧
+    ∀ Φ, good Φ → IsWalkExpansion (sbiKT hG hme heM hD RW hRW) Φ (Cinv Φ.U)) ∧
+  ∃ b : gwsIdx hD RW hRW → ℝ,
+    IsWalkFamily G sourceKind1 (fieldKind1 β) 𝔔 (2 * Bw) 1 (δsf / 2 ^ 17) (gwsW hD RW hRW) b
+      (gwsK hme heM hD G hG RW hRW) ∧
+    ∀ Φ, good Φ → IsWalkExpansion (gwsK hme heM hD G hG RW hRW) Φ (Gv Φ.U)
 
 open Classical in
 /-- **`thm:walk-structure`** (core l. 9992) at `Ω_D = 𝕋`: the block inverse and `G` are expansions in families of walk
@@ -74,7 +72,7 @@ terms on `𝔔_w` with the constants `(2B_w, -4, 2^{-17}δ_sf)` and `(2B_w, 1, 2
 `lem:scalar-block-inverse-walks` and `lem:g-walks` at the same constants `B_sf ≤ B_w`, `δ_sf`; the walks of the
 families of `G` begin with a cube of the radius `0` (`lem:g-walks`). -/
 def WalkStructureStatementT' (G : GaugeGroup N) (hG : G.LieInput) : Prop :=
-  ∀ R₀ : SeqDom, 28 ≤ R₀.L → ∀ β : ℝ, 0 < β → β < 1 → ∀ (RW : ℕ), 2 ≤ RW →
+  ∀ R₀ : SeqDom, 28 ≤ R₀.L → ∀ β : ℝ, 0 < β → β < 1 → ∀ (RW : ℕ) (hRW : 2 ≤ RW),
   ∃ (m₀ e₀ mw : ℕ) (aw cw Bsf Bw δsf : ℝ), 0 < aw ∧ 0 < cw ∧ 0 < Bsf ∧ Bsf ≤ Bw ∧ 0 < δsf ∧
   ∀ S : SeqDom, S.L = R₀.L → ∀ (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R) {e m' : ℕ} (hme : m' + 1 ≤ e)
     (heM : e + 1 ≤ S.mM),
@@ -90,30 +88,28 @@ def WalkStructureStatementT' (G : GaugeGroup N) (hG : G.LieInput) : Prop :=
   let Gv := fun U : Config N (SequenceAverages.N0 S) => LinearMap.toContinuousLinearMap
     (SFBounds.GsD S hG (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) U 1 D (PairConcrete.aC_ne S))
   -- `lem:scalar-block-inverse-walks`
-  (∃ (I : Type) (ω : I → RWalk hD RW) (b : I → ℝ)
-      (K : I → Quad S N → (Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin N) ℂ) →L[ℂ]
-        (Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin N) ℂ)),
-    IsWalkFamily G pointDataKind pointDataKind 𝔔 (2 * Bsf) (-4) (δsf / 2 ^ 8) ω b K ∧
-    ∀ Φ, good Φ → IsWalkExpansion K Φ (Cinv Φ.U)) ∧
+  (∃ b : sbiIT hD RW hRW → ℝ,
+    IsWalkFamily G pointDataKind pointDataKind 𝔔 (2 * Bsf) (-4) (δsf / 2 ^ 8) (sbiWT hD RW hRW) b
+      (sbiKT hG hme heM hD RW hRW) ∧
+    ∀ Φ, good Φ → IsWalkExpansion (sbiKT hG hme heM hD RW hRW) Φ (Cinv Φ.U)) ∧
   -- `lem:g-walks`
-  (∃ (I : Type) (ω : I → RWalk hD RW) (b : I → ℝ)
-      (K : I → Quad S N → Form1 N (SequenceAverages.N0 S) →L[ℂ] Form1 N (SequenceAverages.N0 S)),
-    (∀ ι, (ω ι).first.2 = 0) ∧ LieValued G K ∧
-    (∀ i Φ f μ x, x ∉ enl (ω i).first.1 0 → K i Φ f μ x = 0) ∧
-    IsWalkFamily G sourceKind1 (fieldKind1 β) 𝔔 (2 * Bw) 1 (δsf / 2 ^ 12) ω b K ∧
-    ∀ Φ, good Φ → IsWalkExpansion K Φ (Gv Φ.U)) ∧
+  (∃ b : gwsIdx hD RW hRW → ℝ,
+    (∀ ι, ((gwsW hD RW hRW) ι).first.2 = 0) ∧ LieValued G (gwsK hme heM hD G hG RW hRW) ∧
+    (∀ i Φ f μ x, x ∉ enl ((gwsW hD RW hRW) i).first.1 0 → (gwsK hme heM hD G hG RW hRW) i Φ f μ x = 0) ∧
+    IsWalkFamily G sourceKind1 (fieldKind1 β) 𝔔 (2 * Bw) 1 (δsf / 2 ^ 12) (gwsW hD RW hRW) b
+      (gwsK hme heM hD G hG RW hRW) ∧
+    ∀ Φ, good Φ → IsWalkExpansion (gwsK hme heM hD G hG RW hRW) Φ (Gv Φ.U)) ∧
   -- `thm:walk-structure`
-  (∃ (I : Type) (ω : I → RWalk hD RW) (b : I → ℝ)
-      (K : I → Quad S N → (Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin N) ℂ) →L[ℂ]
-        (Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin N) ℂ)),
-    IsWalkFamily G pointDataKind pointDataKind 𝔔 (2 * Bw) (-4) (δsf / 2 ^ 17) ω b K ∧
-    ∀ Φ, good Φ → IsWalkExpansion K Φ (Cinv Φ.U)) ∧
-  ∃ (I : Type) (ω : I → RWalk hD RW) (b : I → ℝ)
-      (K : I → Quad S N → Form1 N (SequenceAverages.N0 S) →L[ℂ] Form1 N (SequenceAverages.N0 S)),
-    (∀ ι, (ω ι).first.2 = 0) ∧ LieValued G K ∧
-    (∀ i Φ f μ x, x ∉ enl (ω i).first.1 0 → K i Φ f μ x = 0) ∧
-    IsWalkFamily G sourceKind1 (fieldKind1 β) 𝔔 (2 * Bw) 1 (δsf / 2 ^ 17) ω b K ∧
-    ∀ Φ, good Φ → IsWalkExpansion K Φ (Gv Φ.U)
+  (∃ b : sbiIT hD RW hRW → ℝ,
+    IsWalkFamily G pointDataKind pointDataKind 𝔔 (2 * Bw) (-4) (δsf / 2 ^ 17) (sbiWT hD RW hRW) b
+      (sbiKT hG hme heM hD RW hRW) ∧
+    ∀ Φ, good Φ → IsWalkExpansion (sbiKT hG hme heM hD RW hRW) Φ (Cinv Φ.U)) ∧
+  ∃ b : gwsIdx hD RW hRW → ℝ,
+    (∀ ι, ((gwsW hD RW hRW) ι).first.2 = 0) ∧ LieValued G (gwsK hme heM hD G hG RW hRW) ∧
+    (∀ i Φ f μ x, x ∉ enl ((gwsW hD RW hRW) i).first.1 0 → (gwsK hme heM hD G hG RW hRW) i Φ f μ x = 0) ∧
+    IsWalkFamily G sourceKind1 (fieldKind1 β) 𝔔 (2 * Bw) 1 (δsf / 2 ^ 17) (gwsW hD RW hRW) b
+      (gwsK hme heM hD G hG RW hRW) ∧
+    ∀ Φ, good Φ → IsWalkExpansion (gwsK hme heM hD G hG RW hRW) Φ (Gv Φ.U)
 
 /-- `min a b / 2 ^ k ≤ a / 2 ^ l` for `l ≤ k` and `0 ≤ min a b`. -/
 lemma min_div_pow_le {a b : ℝ} (h : 0 ≤ min a b) {k l : ℕ} (hkl : l ≤ k) : min a b / 2 ^ k ≤ a / 2 ^ l :=
@@ -132,9 +128,9 @@ theorem walk_structure_T' (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.Lie
   refine ⟨m₁ + m₂, e₁ + e₂, mw₁ + mw₂, min aw₁ aw₂, min cw₁ cw₂, B₁, max B₁ B₂, min δ₁ δ₂, lt_min haw₁ haw₂,
     lt_min hcw₁ hcw₂, hB₁, le_max_left _ _, hδ, ?_⟩
   intro S hSL hM hR e m' hme heM hT10 he hm he₀ hmw hRe hnn hRM hsep hD 𝔔 D good Cinv Gv
-  obtain ⟨I₁, ω₁, b₁, K₁, hf₁, hx₁⟩ :=
+  obtain ⟨b₁, hf₁, hx₁⟩ :=
     h₁ S hSL hM hR hme heM hT10 he (by omega) (by omega) (by omega) hRe hnn hRM hsep hD
-  obtain ⟨I₂, ω₂, b₂, K₂, hr₂, hl₂, hv₂, hf₂, hx₂⟩ :=
+  obtain ⟨b₂, hr₂, hl₂, hv₂, hf₂, hx₂⟩ :=
     h₂ S hSL hM hR hme heM hT10 he (by omega) (by omega) (by omega) hRe hnn hRM hsep hD
   have hf₁' := hf₁.mono (Qw_mono G (min_le_left cw₁ cw₂))
   have hf₂' := hf₂.mono (Qw_mono G (min_le_right cw₁ cw₂))
@@ -149,12 +145,12 @@ theorem walk_structure_T' (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.Lie
   have hmin' : 0 ≤ min δ₂ δ₁ := (min_comm δ₁ δ₂ ▸ hδ).le
   have hr2 : ∀ k : ℕ, 12 ≤ k → min δ₁ δ₂ / 2 ^ k ≤ δ₂ / 2 ^ 12 := fun k hk => by
     rw [min_comm]; exact min_div_pow_le hmin' hk
-  refine ⟨⟨I₁, ω₁, b₁, K₁, hf₁'.mono_rate pointData_nonneg (min_div_pow_le hδ.le le_rfl),
+  refine ⟨⟨b₁, hf₁'.mono_rate pointData_nonneg (min_div_pow_le hδ.le le_rfl),
       fun Φ hΦ => hx₁ Φ (hg₁ Φ hΦ)⟩,
-    ⟨I₂, ω₂, b₂, K₂, hr₂, hl₂, hv₂, (hf₂'.mono_const hB2).mono_rate src1_nonneg (hr2 12 le_rfl), fun Φ hΦ => hx₂ Φ (hg₂ Φ hΦ)⟩,
-    ⟨I₁, ω₁, b₁, K₁, (hf₁'.mono_const hB1).mono_rate pointData_nonneg (min_div_pow_le hδ.le (by norm_num)),
+    ⟨b₂, hr₂, hl₂, hv₂, (hf₂'.mono_const hB2).mono_rate src1_nonneg (hr2 12 le_rfl), fun Φ hΦ => hx₂ Φ (hg₂ Φ hΦ)⟩,
+    ⟨b₁, (hf₁'.mono_const hB1).mono_rate pointData_nonneg (min_div_pow_le hδ.le (by norm_num)),
       fun Φ hΦ => hx₁ Φ (hg₁ Φ hΦ)⟩,
-    I₂, ω₂, b₂, K₂, hr₂, hl₂, hv₂, (hf₂'.mono_const hB2).mono_rate src1_nonneg (hr2 17 (by norm_num)),
+    b₂, hr₂, hl₂, hv₂, (hf₂'.mono_const hB2).mono_rate src1_nonneg (hr2 17 (by norm_num)),
       fun Φ hΦ => hx₂ Φ (hg₂ Φ hΦ)⟩
 
 /-- **`thm:walk-structure`** (core l. 9992) at `Ω_D = 𝕋`. -/
@@ -165,9 +161,9 @@ theorem walk_structure_T (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieI
     walk_structure_T' G hGc hG hconn R₀ h28 β hβ0 hβ1 RW hRW
   refine ⟨m₀, e₀, mw, aw, cw, Bsf, Bw, δsf, h1, h2, h3, h4, h5, ?_⟩
   intro S hSL hM hR e m' hme heM hT10 he hm he₀ hmw hRe hnn hRM hsep hD
-  obtain ⟨c1, ⟨I₂, ω₂, b₂, K₂, -, -, -, hf₂, hx₂⟩, c3, I₄, ω₄, b₄, K₄, -, -, -, hf₄, hx₄⟩ :=
+  obtain ⟨c1, ⟨b₂, -, -, -, hf₂, hx₂⟩, c3, b₄, -, -, -, hf₄, hx₄⟩ :=
     h S hSL hM hR hme heM hT10 he hm he₀ hmw hRe hnn hRM hsep hD
-  exact ⟨c1, ⟨I₂, ω₂, b₂, K₂, hf₂, hx₂⟩, c3, I₄, ω₄, b₄, K₄, hf₄, hx₄⟩
+  exact ⟨c1, ⟨b₂, hf₂, hx₂⟩, c3, b₄, hf₄, hx₄⟩
 
 end WalkFamilies
 end CoreLean

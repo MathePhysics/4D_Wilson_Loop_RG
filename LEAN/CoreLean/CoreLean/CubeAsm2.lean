@@ -28,6 +28,12 @@ open Lattices SeqDom SequenceAverages SequenceIndex SequenceOperators LatticePat
 variable {N : ℕ} [NeZero N]
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
+/-- **The bounds `eq:direct-field` of a field hold with a larger number.** -/
+theorem FieldBounds.of_le {S : SeqDom} {X : Set (Tor (ellT S.L S.mT))} {j : ℕ} {U : Config N (SequenceAverages.N0 S)}
+    {βd h h' : ℝ} {H : Form1 N (SequenceAverages.N0 S)} (hF : FieldBounds S X j U βd h H) (hh : h ≤ h') :
+    FieldBounds S X j U βd h' H :=
+  ⟨hF.sup.trans hh, hF.grad.trans hh, hF.holder.trans hh⟩
+
 /-- **The setting of `lem:cube-terms` at a representative** (see the module documentation). -/
 theorem cube_terms_setting (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hN : 1 ≤ N) (R₀ : SeqDom)
@@ -52,8 +58,9 @@ theorem cube_terms_setting (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed 
     ∀ (H : Form1 N (SequenceAverages.N0 S)) (η : ℝ), FieldBounds S (cube4 S n k) n (pairConfig S q) Q.βd η H →
       (∀ x ∈ fineSet S (cube0 S n k), cubeTheta g q U A' x ∈ G.complexified) ∧
       (∀ x ∈ fineSet S (cube0 S n k), ∀ Z : Mat, ‖Ad (cubeTheta g q U A' x) Z‖ ≤ 3 * ‖Z‖) ∧
-      FieldBounds S (cube0 S n k) n (fun _ _ => 1) Q.βd (Ccu * η)
-        (cubeFieldA S (cubeTheta g q U A') (stepZeta S n k) H) ∧
+      (∀ (cζ : ℝ) (ζ : Site (SequenceAverages.N0 S) → ℝ), 0 ≤ cζ → CubeZetaHyp S n k cζ ζ →
+        FieldBounds S (cube0 S n k) n (fun _ _ => 1) Q.βd (Ccu * (1 + cζ) * η)
+          (cubeFieldA S (cubeTheta g q U A') ζ H)) ∧
       FieldBounds S (cube0 S n k) n (fun _ _ => 1) Q.βd (Ccu * η)
         (cubeFieldA S (cubeTheta g q U A') (outerZeta S n k) H) := by
   obtain ⟨ccu, Ccu, cζ, hccu, hCcu, hcζ, hCF⟩ := cube_field G hG hGc hconn hN R₀ hL11 P₀ hP₀
@@ -64,12 +71,24 @@ theorem cube_terms_setting (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed 
   obtain ⟨hZ, hCF'⟩ := hCF S Q hSL hSame hϱ hM h10 hM6 n hn hn1
   obtain ⟨hz1, hz2, hz3, hz4, -⟩ := hZ k
   have hsm₁ : (S.L : ℝ) ^ S.mM * (α₀ + α₁) ≤ ccu := hsm.trans (min_le_left _ _)
-  obtain ⟨hK, hB1⟩ := hCF' hα₀ hα₁ hsm₁ k C₁₇ g hC₁₇ h16 hdec q U A' hq hh1 hh2 hgauge H η hH
+  obtain ⟨hK, -⟩ := hCF' hα₀ hα₁ hsm₁ k C₁₇ g hC₁₇ h16 hdec q U A' hq hh1 hh2 hgauge H η hH
     (stepZeta S n k) cζ hcζ.le hz1 hz2
   obtain ⟨-, hB2⟩ := hCF' hα₀ hα₁ hsm₁ k C₁₇ g hC₁₇ h16 hdec q U A' hq hh1 hh2 hgauge H η hH
     (outerZeta S n k) cζ hcζ.le hz3 hz4
-  exact ⟨fun x _ => hTG c₁ hc₁ le_rfl S Q hSL hSame hϱ hM h10 n hn k c hα₀ hα₁ (hsm.trans (min_le_right _ _))
-      g hgw q U A' hq x, fun x hx Z => (hK x hx Z).1, hB1, hB2⟩
+  have hη : 0 ≤ η := (mul_nonneg (Lattices.sp_pos (k := S.k) S.Lpos n).le
+    (supOn_nonneg fun _ => norm_nonneg _)).trans hH.sup
+  refine ⟨fun x _ => hTG c₁ hc₁ le_rfl S Q hSL hSame hϱ hM h10 n hn k c hα₀ hα₁ (hsm.trans (min_le_right _ _))
+      g hgw q U A' hq x, fun x hx Z => (hK x hx Z).1, fun cζ' ζ hcζ' hζ => ?_, hB2⟩
+  -- `C_cu(1 + c)η ⩽ C_cu(1 + c_ζ)(1 + c)η`
+  obtain ⟨-, hBζ⟩ := hCF' hα₀ hα₁ hsm₁ k C₁₇ g hC₁₇ h16 hdec q U A' hq hh1 hh2 hgauge H η hH
+    ζ cζ' hcζ' hζ.bounds fun x _ hz p hp => hζ.deep x hz p hp
+  have hle : Ccu * (1 + cζ') * η ≤ Ccu * (1 + cζ) * (1 + cζ') * η := by
+    have h1 : Ccu * (1 + cζ') ≤ Ccu * (1 + cζ) * (1 + cζ') := by
+      have : Ccu * (1 + cζ') * 1 ≤ Ccu * (1 + cζ') * (1 + cζ) :=
+        mul_le_mul_of_nonneg_left (by linarith) (by positivity)
+      linarith
+    exact mul_le_mul_of_nonneg_right h1 hη
+  exact ⟨hBζ.sup.trans hle, hBζ.grad.trans hle, hBζ.holder.trans hle⟩
 
 end RetainedSmallField
 end CoreLean

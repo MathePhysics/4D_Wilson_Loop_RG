@@ -224,8 +224,8 @@ theorem critical_derived_gauge {G : GaugeGroup N} {hG : G.LieInput} (hGc : IsClo
     exact h2
   exact ⟨u, hu, hfix, hWeq⟩
 
-/-- **`lem:critical-membership`** (see the module documentation). -/
-theorem critical_membership (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)
+/-- **`lem:critical-membership`, with the representative** `(U|_X, A' = 0)` (see the module documentation). -/
+theorem critical_membership_rep (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)
     (hconn : IsConnected (G.carrier : Set GLN)) (h : ℕ) (hh : 1 ≤ h) :
     ∃ c : ℝ, 0 < c ∧ ∀ (S : SeqDom), hS S = h → ∀ (Q : PairSetting hG S), Q.P.Good →
       2 * (27 + S.L) * S.L ^ Q.mc ≤ S.L ^ S.mM → Q.P.ϱ ≤ Q.layer.ϱb → 2 * S.L ≤ S.R * S.L ^ S.mM →
@@ -245,7 +245,8 @@ theorem critical_membership (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed
           FixesDetermining (derivedReblock S hG Q.P Q.mc m hmk Q.mc_le Q.m₁_le Z) u ∧
           ∀ μ x, x ∈ bondsOf (fineSet S Z) μ →
             derivedMinimiser S hG Q.P Q.mc m hmk Q.mc_le Q.m₁_le Z U U μ x = (U.gauge u) μ x) ∧
-      ∀ α₁ : ℝ, 0 < α₁ → restrictPair S X U (current (aC S) hG U) ∈ pairSpace Q j X α₀ α₁ α₀ := by
+      ∀ α₁ : ℝ, 0 < α₁ → PairSpaceRep Q j X α₀ α₁ α₀ (restrictPair S X U (current (aC S) hG U))
+        (restrictSupport S (fineSet S X) U) 0 := by
   classical
   obtain ⟨cL, hcL, hLCM1⟩ := supported_regular_data_of_uniform_plaq G hGc h hh
   obtain ⟨cmem, hcmem, hMem⟩ := layerData_mem G hGc h hh
@@ -269,7 +270,6 @@ theorem critical_membership (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed
     funext i x; simp [formValue]
   have hD := derived_bounds_critical hGc hconn hComplex S Q hP hM hϱ hRMS hLCM1' hMem' hChart' U hReg hCrit hjk X
     hXj hα₀ hαL hαm hαs hadm haV1 hPl hJ
-  refine ⟨restrictSupport S (fineSet S X) U, 0, ?_⟩
   refine
     { second_mem := fun b => hJl b.val.1 b.val.2
       rep := fun b => by simp [restrictPair]
@@ -296,6 +296,33 @@ theorem critical_membership (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed
         (0 : Form1 N (SequenceAverages.N0 S)) ≤ 0 :=
       (supOn_le_iff le_rfl).2 fun _ _ => by simp [Transports.gradU, Dfw, Ad]
     nlinarith [sq_nonneg (sp S.L S.k j)]
+
+/-- **`lem:critical-membership`** (see the module documentation). -/
+theorem critical_membership (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)
+    (hconn : IsConnected (G.carrier : Set GLN)) (h : ℕ) (hh : 1 ≤ h) :
+    ∃ c : ℝ, 0 < c ∧ ∀ (S : SeqDom), hS S = h → ∀ (Q : PairSetting hG S), Q.P.Good →
+      2 * (27 + S.L) * S.L ^ Q.mc ≤ S.L ^ S.mM → Q.P.ϱ ≤ Q.layer.ϱb → 2 * S.L ≤ S.R * S.L ^ S.mM →
+    ∀ (U : Config N (SequenceAverages.N0 S)), RegularField S hG U Q.P.aV0 → CriticalField S hG U →
+    ∀ (j : ℕ), j ≤ S.k → ∀ (X : Set (Tor (ellT S.L S.mT))), X ⊆ S.Ω j →
+    ∀ α₀ : ℝ, 0 < α₀ → α₀ ≤ c → (S.L : ℝ) ^ 2 * α₀ ≤ c → (S.L : ℝ) ^ 2 * (Q.P.B₃ * (2 * α₀)) ≤ c →
+      Q.P.C_d' * (2 * α₀) ≤ Q.P.aV1' → 2 * α₀ ≤ Q.P.aV1 →
+      (∀ μ ν x, μ ≠ ν → PlaqIn (fineSet S X) μ ν x →
+        hs ((plaq U μ ν x : Mat) - 1) ≤ α₀ * (a0 S / sp S.L S.k j) ^ 2) →
+      (∀ B : CoverGridBox, PairBox S X j B →
+        BoxGauge (G := G) S (supportedConfigValue S (fineSet S X) (restrictSupport S (fineSet S X) U)) j B
+          (boxSide S j B / sp S.L S.k j * Q.Br * α₀)) →
+      (∀ μ x, x ∈ bondsOf (fineSet S X) μ → sp S.L S.k j ^ 3 * ‖current (aC S) hG U μ x‖ ≤ α₀) →
+      (∀ m, 1 ≤ m → m ≤ j → ∀ (hmk : m ≤ S.k) (Z : Set (Tor (ellT S.L S.mT))), Z ⊆ X →
+        ∀ j', 1 ≤ j' → Q.mc + j' ≤ S.mT + S.k → IsCubeUnion S (gridSide S (S.L ^ Q.mc) j') Z →
+        ∃ u : Site (SequenceAverages.N0 S) → GLN, (∀ x, u x ∈ G.carrier) ∧
+          FixesDetermining (derivedReblock S hG Q.P Q.mc m hmk Q.mc_le Q.m₁_le Z) u ∧
+          ∀ μ x, x ∈ bondsOf (fineSet S Z) μ →
+            derivedMinimiser S hG Q.P Q.mc m hmk Q.mc_le Q.m₁_le Z U U μ x = (U.gauge u) μ x) ∧
+      ∀ α₁ : ℝ, 0 < α₁ → restrictPair S X U (current (aC S) hG U) ∈ pairSpace Q j X α₀ α₁ α₀ := by
+  obtain ⟨c, hc, hrep⟩ := critical_membership_rep G hG hGc hconn h hh
+  refine ⟨c, hc, fun S hSh Q hP hM hϱ hRMS U hReg hCrit j hjk X hXj α₀ hα₀ hαc hαLc hαBc hadm haV1 hPl hBox hJ => ?_⟩
+  obtain ⟨h1, h2⟩ := hrep S hSh Q hP hM hϱ hRMS U hReg hCrit j hjk X hXj α₀ hα₀ hαc hαLc hαBc hadm haV1 hPl hBox hJ
+  exact ⟨h1, fun α₁ hα₁ => ⟨_, _, h2 α₁ hα₁⟩⟩
 
 end RetainedSmallField
 end CoreLean

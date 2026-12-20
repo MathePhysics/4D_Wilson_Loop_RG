@@ -1,5 +1,6 @@
 import CoreLean.UnitFormInverse
 import CoreLean.WalkProductII
+import CoreLean.WalkProdIdx
 
 /-! # `lem:unit-form-walks`, (UF6): the composition
 
@@ -43,16 +44,17 @@ theorem triple_family [NeZero N] (G : GaugeGroup N) (h28 : 28 ≤ S.L) (hsep : 2
     (hT : IsWalkFamily G (dataKind S) (dataKind S) 𝔔 BT 0 δ ωT bT KT)
     (hMd : IsWalkFamily G (dataKind S) (dataKind S) 𝔔 BM 0 δ ωM bM KM)
     (hU : IsWalkFamily G (dataKind S) (dataKind S) 𝔔 BU 0 δ ωU bU KU) :
-    ∃ (J : Type) (ω : J → RWalk hD RW) (b : J → ℝ) (fT : J → IT) (fM : J → IM) (fU : J → IU),
-      (∀ j, (ω j).cubes = (ωT (fT j)).cubes ++ ((ωM (fM j)).cubes ++ (ωU (fU j)).cubes)) ∧
+    ∃ b : ProdIdx ωT (prodW ωM ωU) → ℝ,
+      (∀ j, ((prodW ωT (prodW ωM ωU)) j).cubes = (ωT j.1.1).cubes ++ ((ωM j.1.2.1.1).cubes ++ (ωU j.1.2.1.2).cubes)) ∧
       IsWalkFamily G (dataKind S) (dataKind S) 𝔔
         ((S.toContSeq).c1 (1 / 4) (δ / 2) * countN2 S.L RW * BT *
-          ((S.toContSeq).c1 (1 / 4) δ * countN2 S.L RW * BM * BU)) 0 (δ / 2 / 2) ω b
-        (fun j Φ => (KT (fT j) Φ).comp ((KM (fM j) Φ).comp (KU (fU j) Φ))) ∧
+          ((S.toContSeq).c1 (1 / 4) δ * countN2 S.L RW * BM * BU)) 0 (δ / 2 / 2) (prodW ωT (prodW ωM ωU)) b
+        (fun j Φ => (KT j.1.1 Φ).comp ((KM j.1.2.1.1 Φ).comp (KU j.1.2.1.2 Φ))) ∧
       ∀ (Φ : Quad S N) (Top Mop Uop : (LBond S → Mat) →L[ℂ] (LBond S → Mat)),
         Admissible hD RW 𝔔 Set.univ Φ → IsWalkExpansion KT Φ Top → IsWalkExpansion KM Φ Mop →
         IsWalkExpansion KU Φ Uop →
-        IsWalkExpansion (fun j Φ' => (KT (fT j) Φ').comp ((KM (fM j) Φ').comp (KU (fU j) Φ'))) Φ
+        IsWalkExpansion (fun (j : ProdIdx ωT (prodW ωM ωU)) Φ' => (KT j.1.1 Φ').comp ((KM j.1.2.1.1 Φ').comp
+          (KU j.1.2.1.2 Φ'))) Φ
           (Top.comp (Mop.comp Uop)) := by
   have hRM : S.L ≤ S.R * S.L ^ S.mM := L_le_RM hR
   have hκ := dataKind_isBlockNorm (N := N) S hRM
@@ -72,9 +74,10 @@ theorem triple_family [NeZero N] (G : GaugeGroup N) (h28 : 28 ≤ S.L) (hsep : 2
   obtain ⟨-, ω₂, hω₂, hfam₂, hexp₂⟩ := hprod (dataKind S) (dataKind S) (dataKind S) hκ hκ hκ 𝔔 BT _ 0 0 (δ / 2)
     ωT bT KT ω₁ _ _ hT2 hfam₁ (by positivity) hr2 hp0'
   simp only [Int.natAbs_zero, pow_zero, mul_one, add_zero] at hfam₂
-  refine ⟨_, ω₂, _, fun j => j.1.1, fun j => j.1.2.1.1, fun j => j.1.2.1.2, fun j => ?_, hfam₂,
+  obtain rfl : ω₁ = prodW ωM ωU := funext fun q => RWalk.ext_cubes (hω₁ q)
+  obtain rfl : ω₂ = prodW ωT (prodW ωM ωU) := funext fun q => RWalk.ext_cubes (hω₂ q)
+  exact ⟨_, fun j => rfl, hfam₂,
     fun Φ Top Mop Uop hΦ hTe hMe hUe => hexp₂ Φ Top (Mop.comp Uop) hΦ hTe (hexp₁ Φ Mop Uop hΦ hMe hUe)⟩
-  rw [hω₂ j, hω₁ j.1.2]
 
 end WalkFamilies
 end CoreLean

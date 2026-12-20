@@ -97,20 +97,28 @@ theorem gw_seq (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R) {�
     (hK : ∀ Φ, P Φ → ∀ q, (toDomainsDirichlet S hM hR hD).InD q →
       IsUnit (ckern (piF1 hG (scalarCubeDir hM hR hme heM hD q)) (vectorCubeOp hM hR hme heM hD hG Φ.U q)))
     {nDk nA nB nE nT : Fin 4 → ℝ}
-    (hDkF : ∀ κ : Fin 4, ∃ (I : Type) (ω : I → RWalk hD RW) (b : I → ℝ) (K : I → Quad S N → CL),
-      IsWalkFamily G (sourceKind (N := N) (S := S)) sourceKind (QW) (SequenceAverages.a0 S * nDk κ) 1 δ ω b K ∧
-      ∀ Φ, P Φ → IsWalkExpansion K Φ (cl (DdL true Φ.U κ * (piF0 hG Set.univ * Gaop Φ.U))))
-    (hAF : ∀ κ : Fin 4, ∃ (ω : QD → RWalk hD RW) (b : QD → ℝ),
-      IsWalkFamily G (sourceKind (N := N) (S := S)) sourceKind (QW) (SequenceAverages.a0 S * nA κ) (1) δ ω b
+    {IDk : Fin 4 → Type} {ωDk : ∀ κ, IDk κ → RWalk hD RW} {KDk : ∀ κ, IDk κ → Quad S N → CL}
+    (hDkF : ∀ κ : Fin 4, ∃ b : IDk κ → ℝ,
+      IsWalkFamily G (sourceKind (N := N) (S := S)) sourceKind (QW) (SequenceAverages.a0 S * nDk κ) 1 δ (ωDk κ) b
+        (KDk κ) ∧
+      ∀ Φ, P Φ → IsWalkExpansion (KDk κ) Φ (cl (DdL true Φ.U κ * (piF0 hG Set.univ * Gaop Φ.U))))
+    {ωA : Fin 4 → QD → RWalk hD RW}
+    (hAF : ∀ κ : Fin 4, ∃ b : QD → ℝ,
+      IsWalkFamily G (sourceKind (N := N) (S := S)) sourceKind (QW) (SequenceAverages.a0 S * nA κ) (1) δ (ωA κ) b
         (fun q Φ => oneCubeT (hD := hD) (fun q hq U => gwA hme heM hD hG κ U hq) q.1 Φ))
-    (hBF : ∀ κ : Fin 4, ∃ (ω : QD → RWalk hD RW) (b : QD → ℝ),
-      IsWalkFamily G (sourceKind (N := N) (S := S)) sourceKind (QW) (SequenceAverages.a0 S * nB κ) (-3) δ ω b
+    {ωB : Fin 4 → QD → RWalk hD RW}
+    (hBF : ∀ κ : Fin 4, ∃ b : QD → ℝ,
+      IsWalkFamily G (sourceKind (N := N) (S := S)) sourceKind (QW) (SequenceAverages.a0 S * nB κ) (-3) δ (ωB κ) b
         (fun q Φ => oneCubeT (hD := hD) (fun q hq U => gwB hme heM hD hG κ U hq) q.1 Φ))
-    (hEF : ∀ κ : Fin 4, ∃ (I : Type) (ω : I → RWalk hD RW) (b : I → ℝ) (K : I → Quad S N → CL),
-      IsWalkFamily G (sourceKind (N := N) (S := S)) sourceKind (QW) (SequenceAverages.a0 S * nE κ) 1 δ ω b K ∧
-      ∀ Φ, P Φ → IsWalkExpansion K Φ (cl (DdL true Φ.U κ * (piF0 hG Set.univ * Gaop Φ.U) * Qsd S Φ.U)))
-    (hTF : ∀ κ : Fin 4, ∃ (ω : QD → RWalk hD RW) (b : QD → ℝ),
-      IsWalkFamily G (sourceKind1 (N := N) (S := S)) sourceKind (QW) (SequenceAverages.a0 S * (nT κ / (S.L : ℝ) ^ S.mM)) 0 δ ω b
+    {IE : Fin 4 → Type} {ωE : ∀ κ, IE κ → RWalk hD RW} {KE : ∀ κ, IE κ → Quad S N → CL}
+    (hEF : ∀ κ : Fin 4, ∃ b : IE κ → ℝ,
+      IsWalkFamily G (sourceKind (N := N) (S := S)) sourceKind (QW) (SequenceAverages.a0 S * nE κ) 1 δ (ωE κ) b
+        (KE κ) ∧
+      ∀ Φ, P Φ → IsWalkExpansion (KE κ) Φ (cl (DdL true Φ.U κ * (piF0 hG Set.univ * Gaop Φ.U) * Qsd S Φ.U)))
+    {ωT : Fin 4 → QD → RWalk hD RW}
+    (hTF : ∀ κ : Fin 4, ∃ b : QD → ℝ,
+      IsWalkFamily G (sourceKind1 (N := N) (S := S)) sourceKind (QW) (SequenceAverages.a0 S * (nT κ / (S.L : ℝ) ^ S.mM)) 0 δ
+        (ωT κ) b
         (fun q Φ => oneCubeG hD (fun q hq U => gwT5 hme heM hD hG κ U hq) q.1 Φ))
     {ωZP : QD → RWalk hD RW} {bZP : QD → ℝ} {BZP : ℝ}
     (hZP : IsWalkFamily G (sourceKind (N := N) (S := S)) sourceKind (QW) BZP (0) δ ωZP bZP
@@ -173,12 +181,14 @@ theorem gw_seq (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R) {�
       gwKθ S N RW δ nK nCf nDk nZP BC BW BGG nA nRho BGa nZR nZR2 BPG BQ1 nB nZU nE BI nT ≤ (S.L : ℝ) ^ S.mM)
     (h0r : ∀ ι, (ω0 ι).first.2 = 0) (h0L : LieValued G K0)
     (h0V : ∀ ι Φ f μ x, x ∉ enl (ω0 ι).first.1 0 → K0 ι Φ f μ x = 0) :
-    ∃ (I : Type) (ω : I → RWalk hD RW) (b : I → ℝ) (K : I → Quad S N → Forms →L[ℂ] Forms),
-      (∀ ι, (ω ι).first.2 = 0) ∧ LieValued G K ∧
-      (∀ i Φ f μ x, x ∉ enl (ω i).first.1 0 → K i Φ f μ x = 0) ∧
+    ∃ b : I0 ⊕ ProdIdx ω0 (gwChainW (rgW (hD' := hD) (RW := RW) (psWd hD RW ωDk ωZP ωC ωW ωGG ωA ωRho ωGa ωZR ωZR2 ωPG ωQ1 ωB ωZU ωE ωI ωT) ωK ωCf)) → ℝ,
+      (∀ ι, (godW hD ω0 (psWd hD RW ωDk ωZP ωC ωW ωGG ωA ωRho ωGa ωZR ωZR2 ωPG ωQ1 ωB ωZU ωE ωI ωT) ωK ωCf ι).first.2 = 0) ∧
+      LieValued G (godK hme heM hD hG (ω0 := ω0) (ωd := (psWd hD RW ωDk ωZP ωC ωW ωGG ωA ωRho ωGa ωZR ωZR2 ωPG ωQ1 ωB ωZU ωE ωI ωT)) (ωK := ωK) (ωC := ωCf) K0 (psKd hme heM hD G hG RW (ωDk := ωDk) (ωZP := ωZP) (ωC := ωC) (ωW := ωW) (ωGG := ωGG) (ωA := ωA) (ωRho := ωRho) (ωGa := ωGa) (ωZR := ωZR) (ωZR2 := ωZR2) (ωPG := ωPG) (ωQ1 := ωQ1) (ωB := ωB) (ωZU := ωZU) (ωE := ωE) (ωI := ωI) (ωT := ωT) Yh KDk KC KW KGa KPG KE)) ∧
+      (∀ i Φ f μ x, x ∉ enl (godW hD ω0 (psWd hD RW ωDk ωZP ωC ωW ωGG ωA ωRho ωGa ωZR ωZR2 ωPG ωQ1 ωB ωZU ωE ωI ωT) ωK ωCf i).first.1 0 →
+        (godK hme heM hD hG (ω0 := ω0) (ωd := (psWd hD RW ωDk ωZP ωC ωW ωGG ωA ωRho ωGa ωZR ωZR2 ωPG ωQ1 ωB ωZU ωE ωI ωT)) (ωK := ωK) (ωC := ωCf) K0 (psKd hme heM hD G hG RW (ωDk := ωDk) (ωZP := ωZP) (ωC := ωC) (ωW := ωW) (ωGG := ωGG) (ωA := ωA) (ωRho := ωRho) (ωGa := ωGa) (ωZR := ωZR) (ωZR2 := ωZR2) (ωPG := ωPG) (ωQ1 := ωQ1) (ωB := ωB) (ωZU := ωZU) (ωE := ωE) (ωI := ωI) (ωT := ωT) Yh KDk KC KW KGa KPG KE)) i Φ f μ x = 0) ∧
       IsWalkFamily G (sourceKind1 (N := N) (S := S)) (fieldKind1 β) (QW) (2 * B0)
-        1 (δ / 4 / 2 / 2 / 2) ω b K ∧
-      ∀ Φ, P Φ → IsWalkExpansion K Φ (cl (GsD S hG (fun _ => True) (fun W => LogM (W : Mat)) Φ.U 1 DD
+        1 (δ / 4 / 2 / 2 / 2) (godW hD ω0 (psWd hD RW ωDk ωZP ωC ωW ωGG ωA ωRho ωGa ωZR ωZR2 ωPG ωQ1 ωB ωZU ωE ωI ωT) ωK ωCf) b (godK hme heM hD hG (ω0 := ω0) (ωd := (psWd hD RW ωDk ωZP ωC ωW ωGG ωA ωRho ωGa ωZR ωZR2 ωPG ωQ1 ωB ωZU ωE ωI ωT)) (ωK := ωK) (ωC := ωCf) K0 (psKd hme heM hD G hG RW (ωDk := ωDk) (ωZP := ωZP) (ωC := ωC) (ωW := ωW) (ωGG := ωGG) (ωA := ωA) (ωRho := ωRho) (ωGa := ωGa) (ωZR := ωZR) (ωZR2 := ωZR2) (ωPG := ωPG) (ωQ1 := ωQ1) (ωB := ωB) (ωZU := ωZU) (ωE := ωE) (ωI := ωI) (ωT := ωT) Yh KDk KC KW KGa KPG KE)) ∧
+      ∀ Φ, P Φ → IsWalkExpansion (godK hme heM hD hG (ω0 := ω0) (ωd := (psWd hD RW ωDk ωZP ωC ωW ωGG ωA ωRho ωGa ωZR ωZR2 ωPG ωQ1 ωB ωZU ωE ωI ωT)) (ωK := ωK) (ωC := ωCf) K0 (psKd hme heM hD G hG RW (ωDk := ωDk) (ωZP := ωZP) (ωC := ωC) (ωW := ωW) (ωGG := ωGG) (ωA := ωA) (ωRho := ωRho) (ωGa := ωGa) (ωZR := ωZR) (ωZR2 := ωZR2) (ωPG := ωPG) (ωQ1 := ωQ1) (ωB := ωB) (ωZU := ωZU) (ωE := ωE) (ωI := ωI) (ωT := ωT) Yh KDk KC KW KGa KPG KE)) Φ (cl (GsD S hG (fun _ => True) (fun W => LogM (W : Mat)) Φ.U 1 DD
         (Complex.ofReal_ne_zero.2 (SequenceAverages.a0_pos S).ne'))) := by
   have hL : (0 : ℝ) < S.L := by exact_mod_cast S.Lpos
   have hX : (0 : ℝ) < (S.L : ℝ) ^ S.mM := by positivity
@@ -205,10 +215,10 @@ theorem gw_seq (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R) {�
   have hs1 := half_of_le (mul_nonneg (c1_nonneg (S := S) _ _) hN2) hX hX1 hθ
   have hs2 := half_of_le (mul_nonneg (c1_nonneg (S := S) _ _) hN2) hX hX2 hθ
   subst eZP eRho eZR eZR2 eZU eK eCf
-  obtain ⟨I, ω, b, K, hrad, hlie, hvan, hfam, hexp⟩ := gw_per_seq hme heM hD G hG RW cw h28 hsep hδ hr1 hlog hr2 hr4 hr5 hr6 hP hM3 hL4
+  obtain ⟨b, hrad, hlie, hvan, hfam, hexp⟩ := gw_per_seq hme heM hD G hG RW cw h28 hsep hδ hr1 hlog hr2 hr4 hr5 hr6 hP hM3 hL4
     hPg hM2 hRMS hn hRMT hK hDkF hAF hBF hEF hTF hZP hC hxC hW hxW hGG hRho hGa hxGa hZR hZR2 hPG hxPG hQ1 hZU Yh
     hYh hI hKf hCf β h0 hx0 hs1 h0r h0L h0V
-  exact ⟨I, ω, b, K, hrad, hlie, hvan, hfam.mono_const (const_two_le hB0 hs2 _), hexp⟩
+  exact ⟨b, hrad, hlie, hvan, hfam.mono_const (const_two_le hB0 hs2 _), hexp⟩
 
 end WalkFamilies
 end CoreLean

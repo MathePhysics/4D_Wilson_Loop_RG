@@ -26,14 +26,15 @@ open Classical in
 /-- **`thm:unit-lattice`(v) on one sequence** (see the module documentation). -/
 theorem ulv_perS {G : GaugeGroup N} (hG : G.LieInput) (R₀ : SeqDom) (h28 : 28 ≤ R₀.L) {β rM rMax : ℝ} (hrM : 0 < rM)
     (hrMmax : rM ≤ rMax) {m₁ m₃ m₀F m₀I m₀U e₁ e₃ e₀F e₀I e₀U mw₁ mw₃ mwF mwI mwU n0 nBs nBp nI1 nI2 M₁ R₁ : ℕ}
-    {MstF MstI MstU Mst₃ ϱb : ℝ} {aw₁ cw₁ Bsf Bw δsf δ₁ cL cwL Clf Cu : ℝ} {mM : ℕ}
+    {MstF MstI MstU Mst₃ ϱb γbU : ℝ} {aw₁ cw₁ Bsf Bw δsf δ₁ cL cwL Clf Cu : ℝ} {mM : ℕ}
     {ccube cE cGam cGam' cEF cGamF cGam'U aw δ₀ γb θΓ Cent CU δU Ch CI γU δD : ℝ}
     {γf γr κU θU CΓU CinvU AU CY K1 A KI AI : ℝ}
-    (hWS : WSBody hG R₀ β 2 m₁ e₁ mw₁ aw₁ cw₁ Bsf Bw δsf)
+    (hWS : WSBody hG R₀ β 2 two_le_two_nat m₁ e₁ mw₁ aw₁ cw₁ Bsf Bw δsf)
     (hLUS : LUBody hG R₀ β δ₁ m₃ e₃ mw₃ Mst₃ cL cwL Clf mM Cu)
     (hF : UFW2Body hG R₀ β ccube rM aw δ₀ m₀F e₀F mwF MstF cEF γb θΓ Cent cGamF CU δU)
     (hI : UIW3Body hG R₀ rMax β ccube cE cGam CU δU aw m₀I e₀I mwI M₁ R₁ MstI ϱb Ch cGam'U)
-    (hUm : USE2mBody hG R₀ β CinvU θU γr m₀U e₀U mwU MstU (50 * R₀.L) (200 * R₀.L) ccube cE cGam cGam' aw
+    (hUm : USE2mBody hG R₀ β CinvU θU γr m₀U e₀U mwU MstU γbU (50 * R₀.L) (200 * R₀.L)
+      (two_le_200L R₀) (by omega) ccube cE cGam cGam' aw
       (min δD θU / 2 ^ 24) mM CI γU)
     (hClf : 0 ≤ Clf) (hBw : 0 ≤ Bw) (hδ₀ : 0 < δ₀) (hcc2 : ccube ≤ cw₁) (hcc3 : ccube ≤ cL)
     (hcc4 : ccube ≤ 1 / 256) (ha2 : aw ≤ aw₁) (hδ₀1 : δ₀ ≤ δ₁) (hδG : δ₀ / 4 ≤ δsf / 2 ^ 17)
@@ -66,85 +67,88 @@ theorem ulv_perS {G : GaugeGroup N} (hG : G.LieInput) (R₀ : SeqDom) (h28 : 28 
     (hnI2 : ∀ S : SeqDom, S.L = R₀.L → nI2 ≤ S.mM → 4 * AI / δU ≤ (S.L : ℝ) ^ S.mM) :
     ULVBody hG R₀ β rM (m₁ + m₃ + m₀F + m₀I + m₀U) (e₁ + e₃ + e₀F + e₀I + e₀U)
       (mw₁ + mw₃ + mwF + mwI + mwU + n0 + nBs + nBp + nI1 + nI2) M₁ R₁ (max (max MstF MstI) (max MstU Mst₃)) ϱb
-      ccube cE cGam cGam' aw γr (50 * R₀.L) (200 * R₀.L) mM (CU + CI * γU + 2 * CinvU) (min δU (min δD θU / 2 ^ 24))
-      γU := by
+      ccube cE cGam cGam' aw γr (50 * R₀.L) (200 * R₀.L) mM (two_le_200L R₀) (by omega)
+      (CU + CI * γU + 2 * CinvU) (min δU (min δD θU / 2 ^ 24)) γU γb γbU cGam'U := by
   intro γ hγ hγU' S n hSL hn hR12 hM1 hR1 hϱ h10 hΩ2 hWide mw' hmw hC hTm hM hR e m' hme heM hWSv hsep hD Sb hSb
-  intro T 𝔔 R good goodσ
+  dsimp only
   obtain ⟨B₀, hB₀⟩ : ∃ b : ℝ, b = CU + CI * γU + 2 * CinvU := ⟨_, rfl⟩
   have hB₀2 : 2 * CinvU ≤ B₀ := by rw [hB₀]; have := mul_nonneg hCI hγU.le; linarith
   subst hCinvUdef hCΓUdef hθUdef hκUdef hγrdef hAUdef hγfdef
   have hWS0 := hWSv
   obtain ⟨hTL, hT10, he2, hm0, he0, hmwT, h21, hnn, hRM, hMstT⟩ := hWSv
-  replace hmwT : mw₁ + mw₃ + mwF + mwI + mwU + n0 + nBs + nBp + nI1 + nI2 ≤ T.mM := hmwT
-  have hWSF : WalkSetting R₀ m₀F e₀F mwF MstF T e m' :=
+  replace hmwT : mw₁ + mw₃ + mwF + mwI + mwU + n0 + nBs + nBp + nI1 + nI2 ≤ (walkSeq S n mw' hmw hC).mM := hmwT
+  have hmwW : mw₁ + mw₃ + mwF + mwI + mwU + n0 + nBs + nBp + nI1 + nI2 ≤ (walkSeq S n mw' hmw hC).mM := hmwT
+  have hWSF : WalkSetting R₀ m₀F e₀F mwF MstF (walkSeq S n mw' hmw hC) e m' :=
     WalkSetting.mono (by omega) (by omega) (by omega) ((le_max_left _ _).trans (le_max_left _ _)) hWS0
-  have hWSI : WalkSetting R₀ m₀I e₀I mwI MstI T e m' :=
+  have hWSI : WalkSetting R₀ m₀I e₀I mwI MstI (walkSeq S n mw' hmw hC) e m' :=
     WalkSetting.mono (by omega) (by omega) (by omega) ((le_max_right _ _).trans (le_max_left _ _)) hWS0
-  have hWSU : WalkSetting R₀ m₀U e₀U mwU MstU T e m' :=
+  have hWSU : WalkSetting R₀ m₀U e₀U mwU MstU (walkSeq S n mw' hmw hC) e m' :=
     WalkSetting.mono (by omega) (by omega) (by omega) ((le_max_left _ _).trans (le_max_right _ _)) hWS0
-  have hWS3 : WalkSetting R₀ m₃ e₃ mw₃ Mst₃ T e m' :=
+  have hWS3 : WalkSetting R₀ m₃ e₃ mw₃ Mst₃ (walkSeq S n mw' hmw hC) e m' :=
     WalkSetting.mono (by omega) (by omega) (by omega) ((le_max_right _ _).trans (le_max_right _ _)) hWS0
   have hRW2 : 2 ≤ (200 * R₀.L) := by omega
   have hRW0 : (200 * R₀.L) ≠ 0 := by omega
   have hRWX : (200 * R₀.L) ≠ (50 * R₀.L) := by omega
-  have hsep2 : 27 * ((20 + 2 * 2) * T.L) ≤ T.R :=
+  have hsep2 : 27 * ((20 + 2 * 2) * (walkSeq S n mw' hmw hC).L) ≤ (walkSeq S n mw' hmw hC).R :=
     le_trans (Nat.mul_le_mul_left 27 (Nat.mul_le_mul_right _ (by omega))) hsep
   -- `thm:walk-structure` and `lem:local-units` on the sequence
-  obtain ⟨-, -, -, IG, ωG, bG, KG, hGf, hGx⟩ :=
-    hWS T hTL hM hR hme heM hT10 he2 (by omega) (by omega) (by omega) h21 hnn hRM hsep2 hD
-  have h120 : 120 ≤ T.L ^ T.mT := le_trans (Nat.mul_le_mul_left 10 hM) hT10.le
-  have h16 : (16 : ℝ) ≤ ellT T.L T.mT := by
-    have h : (120 : ℝ) ≤ (T.L : ℝ) ^ T.mT := by exact_mod_cast h120
-    show (16 : ℝ) ≤ 2 * (T.L : ℝ) ^ T.mT
+  obtain ⟨-, -, -, bG, hGf, hGx⟩ :=
+    hWS (walkSeq S n mw' hmw hC) hTL hM hR hme heM hT10 he2 (by omega) (by omega) (by omega) h21 hnn hRM hsep2 hD
+  have h120 : 120 ≤ (walkSeq S n mw' hmw hC).L ^ (walkSeq S n mw' hmw hC).mT := le_trans (Nat.mul_le_mul_left 10 hM) hT10.le
+  have h16 : (16 : ℝ) ≤ ellT (walkSeq S n mw' hmw hC).L (walkSeq S n mw' hmw hC).mT := by
+    have h : (120 : ℝ) ≤ ((walkSeq S n mw' hmw hC).L : ℝ) ^ (walkSeq S n mw' hmw hC).mT := by exact_mod_cast h120
+    show (16 : ℝ) ≤ 2 * ((walkSeq S n mw' hmw hC).L : ℝ) ^ (walkSeq S n mw' hmw hC).mT
     linarith only [h]
-  obtain ⟨-, hii, -⟩ := hLUS T hTm hM hR hme heM hWS3 h16 (200 * R₀.L) hD (Or.inl rfl)
+  obtain ⟨-, hii, -⟩ := hLUS (walkSeq S n mw' hmw hC) hTm hM hR hme heM hWS3 h16 (200 * R₀.L) hD (Or.inl rfl)
   obtain ⟨-, -, -, ⟨bQ, hQf, hxQ⟩, -, ⟨bQs, hQsf, hxQs⟩⟩ := hii (walkZ hD (200 * R₀.L)) (fun _ => rfl)
   -- `M` large for `δ₀`
-  have hL0T : LargeFor (S := T) δ₀ := hn0 T hTL (by omega) hRM
-  have hL1T : (1 : ℝ) ≤ T.L := by exact_mod_cast T.Lpos
-  have hlogT : 0 ≤ Real.log T.L := Real.log_nonneg hL1T
-  have hBr4 : (T.toContSeq).r1 (1 / 4) (δ₀ / 4) ≤ ((T.R * T.L ^ T.mM : ℕ) : ℝ) := by
+  have hL0T : LargeFor (S := (walkSeq S n mw' hmw hC)) δ₀ := hn0 (walkSeq S n mw' hmw hC) hTL (by omega) hRM
+  have hL1T : (1 : ℝ) ≤ (walkSeq S n mw' hmw hC).L := by exact_mod_cast (walkSeq S n mw' hmw hC).Lpos
+  have hlogT : 0 ≤ Real.log (walkSeq S n mw' hmw hC).L := Real.log_nonneg hL1T
+  have hBr4 : ((walkSeq S n mw' hmw hC).toContSeq).r1 (1 / 4) (δ₀ / 4) ≤ (((walkSeq S n mw' hmw hC).R * (walkSeq S n mw' hmw hC).L ^ (walkSeq S n mw' hmw hC).mM : ℕ) : ℝ) := by
     have h := (hL0T 2 (by norm_num)).1
     rwa [show δ₀ / 2 ^ 2 = δ₀ / 4 by ring] at h
-  have hBr8 : (T.toContSeq).r1 (1 / 4) (δ₀ / 8) ≤ ((T.R * T.L ^ T.mM : ℕ) : ℝ) := by
+  have hBr8 : ((walkSeq S n mw' hmw hC).toContSeq).r1 (1 / 4) (δ₀ / 8) ≤ (((walkSeq S n mw' hmw hC).R * (walkSeq S n mw' hmw hC).L ^ (walkSeq S n mw' hmw hC).mM : ℕ) : ℝ) := by
     have h := (hL0T 3 (by norm_num)).1
     rwa [show δ₀ / 2 ^ 3 = δ₀ / 8 by ring] at h
-  have hBlog : 4 * Real.log T.L ≤ δ₀ / 8 * ((T.R * T.L ^ T.mM : ℕ) : ℝ) := by
+  have hBlog : 4 * Real.log (walkSeq S n mw' hmw hC).L ≤ δ₀ / 8 * (((walkSeq S n mw' hmw hC).R * (walkSeq S n mw' hmw hC).L ^ (walkSeq S n mw' hmw hC).mM : ℕ) : ℝ) := by
     have h := (hL0T 3 (by norm_num)).2.2
     rw [show δ₀ / 8 = δ₀ / 2 ^ 3 by ring]
     linarith
   -- the family of `Y`
-  obtain ⟨IY, ωY, bY, KY, hYf, hradY, hindY, hexpY⟩ := y_family_perS hG (RW := 200 * R₀.L) hRW2 hsep hD hClf hBw hδ₀
-    hcc2 hcc3 ha2 hδ₀1 hδG hBr4 hBr8 hBlog hQf (fun q Φ Φ' h => by simp only [h])
-    (fun Φ hΦ => expOn_univ (field1_rest_univ β) (hxQ Φ hΦ)) hQsf (fun q Φ Φ' h => by simp only [h])
+  obtain ⟨bY, hYf, hradY, hindY, hexpY⟩ := y_family_perS hG (RW := 200 * R₀.L) (KQ := uaKQ hD) (KQs := uaKQs hD) (ωG := gwsW hD 2 two_le_two_nat)
+    (KG := gwsK hme heM hD G hG 2 two_le_two_nat) (two_le_200L R₀) hsep hD hClf hBw hδ₀
+    hcc2 hcc3 ha2 hδ₀1 hδG hBr4 hBr8 hBlog hQf (fun q Φ Φ' h => by simp only [uaKQ, h])
+    (fun Φ hΦ => expOn_univ (field1_rest_univ β) (hxQ Φ hΦ)) hQsf (fun q Φ Φ' h => by simp only [uaKQs, h])
     (fun Φ hΦ => expOn_univ (fun f => data_rest_univ f) (hxQs Φ hΦ)) hGf (fun Φ h1 h2 => hGx Φ ⟨h1, h2⟩)
-  have hMwT : ∀ {k : ℕ} {x : ℝ}, (∀ S : SeqDom, S.L = R₀.L → k ≤ S.mM → x ≤ (S.L : ℝ) ^ S.mM) → k ≤ T.mM →
-      x ≤ (T.L : ℝ) ^ T.mM := fun h hk => h T hTL hk
-  have hsmE := mw_bs (S := T) (N := N) R₀ hTL (200 * R₀.L) hδ₀ hγb hCYdef hK1 hK1def (hMwT hnBs (by omega))
-  have hsmP := mw_bp (S := T) (N := N) R₀ hTL (200 * R₀.L) hδ₀ hCYdef hA hAdef (hMwT hnBp (by omega))
-  have hCYT : 0 ≤ (T.toContSeq).c1 (1 / 4) (δ₀ / 8) * (T.toContSeq).c1 (1 / 4) (δ₀ / 4) * T.L *
-      countN2 T.L (200 * R₀.L) ^ 2 * Clf ^ 2 * (2 * Bw) := by
-    have := c1_nonnegS T (1 / 4) (δ₀ / 8)
-    have := c1_nonnegS T (1 / 4) (δ₀ / 4)
-    have : (0 : ℝ) ≤ countN2 T.L (200 * R₀.L) := by unfold countN2; positivity
+  have hMwT : ∀ {k : ℕ} {x : ℝ}, (∀ S : SeqDom, S.L = R₀.L → k ≤ S.mM → x ≤ (S.L : ℝ) ^ S.mM) → k ≤ (walkSeq S n mw' hmw hC).mM →
+      x ≤ ((walkSeq S n mw' hmw hC).L : ℝ) ^ (walkSeq S n mw' hmw hC).mM := fun h hk => h (walkSeq S n mw' hmw hC) hTL hk
+  have hsmE := mw_bs (S := (walkSeq S n mw' hmw hC)) (N := N) R₀ hTL (200 * R₀.L) hδ₀ hγb hCYdef hK1 hK1def (hMwT hnBs (by omega))
+  have hsmP := mw_bp (S := (walkSeq S n mw' hmw hC)) (N := N) R₀ hTL (200 * R₀.L) hδ₀ hCYdef hA hAdef (hMwT hnBp (by omega))
+  have hCYT : 0 ≤ ((walkSeq S n mw' hmw hC).toContSeq).c1 (1 / 4) (δ₀ / 8) * ((walkSeq S n mw' hmw hC).toContSeq).c1 (1 / 4) (δ₀ / 4) * (walkSeq S n mw' hmw hC).L *
+      countN2 (walkSeq S n mw' hmw hC).L (200 * R₀.L) ^ 2 * Clf ^ 2 * (2 * Bw) := by
+    have := c1_nonnegS (walkSeq S n mw' hmw hC) (1 / 4) (δ₀ / 8)
+    have := c1_nonnegS (walkSeq S n mw' hmw hC) (1 / 4) (δ₀ / 4)
+    have : (0 : ℝ) ≤ countN2 (walkSeq S n mw' hmw hC).L (200 * R₀.L) := by unfold countN2; positivity
     positivity
   -- `lem:unit-form-walks` on the sequence, moved to `𝔔_Γ(c_E, c_Γ)`
-  obtain ⟨IF, ωF, bF, KF, -, hfamF, hindF, hradF, hRF, hπF, hexpF, hentF, hiiF⟩ :=
-    hF S n hSL hn hR12 mw' hmw hC hM hR hme heM hWSF hsep hD _ ωY bY KY hCYT hYf hradY hindY hexpY hsmE hsmP Sb hSb
+  obtain ⟨bF, -, hfamF, hindF, hradF, hRF, hπF, hexpF, hentF, hiiF⟩ :=
+    hF S n hSL hn hR12 mw' hmw hC hM hR hme heM hWSF hsep hD _ (ulvωY hD (200 * R₀.L) (two_le_200L R₀)) bY
+      (ulvKY hG hD hme heM (200 * R₀.L) (two_le_200L R₀)) hCYT hYf hradY hindY hexpY hsmE hsmP Sb hSb
   have hsubQ : ∀ q r Φ, Φ ∈ QGam (hM := hM) (hR := hR) (N := N) G ccube cE (50 * R₀.L) cGam q r →
       Φ ∈ QGam (hM := hM) (hR := hR) (N := N) G ccube cEF (50 * R₀.L) cGamF q r := fun q r Φ h => qGam_mono G hcE1 hcG1 q r h
   have hloc' := qGam_local (hM := hM) (hR := hR) (N := N) G hG hcE3 (hcE3.trans hcc4) (hcG3.trans (hcE3.trans hcc4)) (50 * R₀.L)
   -- `lem:unit-inverse-walks` on the sequence
-  have hMw0 : (0 : ℝ) < (T.L : ℝ) ^ T.mM := by positivity
+  have hMw0 : (0 : ℝ) < ((walkSeq S n mw' hmw hC).L : ℝ) ^ (walkSeq S n mw' hmw hC).mM := by positivity
   have hsmI := uiw_small1 hKI hδU hγf hMw0 (hMwT hnI1 (by omega))
   have hsmA := uiw_small2 hAI hδU hMw0 (hMwT hnI2 (by omega))
   rw [hKIdef] at hsmI
   obtain ⟨-, hiv⟩ := hI rM hrM hrMmax S n hSL hn hR12 hM1 hR1 hϱ h10 hΩ2 hWide mw' hmw hC hM hR hme heM hWSI hsep hD
-    hsmI Sb hSb ωF bF KF hloc' (hfamF.mono_dom hsubQ) hindF hradF hRF hπF
+    hsmI Sb hSb _ bF _ hloc' (hfamF.mono_dom hsubQ) hindF hradF hRF hπF
     (fun Φ hΦ hWC => hexpF Φ ⟨hΦ.of_sub hsubQ, hWC⟩) (fun ι Φ hΦ => hentF ι Φ (hΦ.of_sub hsubQ))
     (fun q hq hqn hne ι hι Φ hΦ c hc c' hc' Z =>
       (hiiF q hq hqn 0 le_rfl).2.2.2.2.1 hne ι hι Φ (hΦ.of_sub hsubQ) c hc c' hc' Z)
-  obtain ⟨J, ω', b', K', hfamK, hcontK, -, hInvK⟩ := hiv (by
+  obtain ⟨b', hfamK, hcontK, -, hInvK⟩ := hiv (by
     dsimp only
     refine le_trans (le_of_eq ?_) hsmA
     rw [hAIdef]
@@ -153,8 +157,8 @@ theorem ulv_perS {G : GaugeGroup N} (hG : G.LieInput) (R₀ : SeqDom) (h28 : 28 
   have hsub' : ∀ q r Φ, Φ ∈ QGam' (hM := hM) (hR := hR) (N := N) G ccube cE (50 * R₀.L) cGam (200 * R₀.L) n cGam' q r →
       Φ ∈ QGam' (hM := hM) (hR := hR) (N := N) G ccube cE (50 * R₀.L) cGam (200 * R₀.L) n cGam'U q r :=
     fun q r Φ h => qGam'_mono G le_rfl le_rfl hcG'1 q r h
-  obtain ⟨-, ⟨ID, ωD, bD, KD, hfamD, -, -, hexpD⟩, ⟨IK, ωK, bK, K, hfamK2, hcontK2, -, hInvK2⟩⟩ :=
-    hUm γ hγ hγU' (rM := rM) S n hSL hn hR12 mw' hmw hC hTm hM hR hme heM hWSU hsep hD Sb hSb J ω' b' K'
+  obtain ⟨-, ⟨bD, hfamD, -, -, hexpD⟩, ⟨bK, hfamK2, hcontK2, -, hInvK2⟩⟩ :=
+    hUm γ hγ hγU' (rM := rM) S n hSL hn hR12 mw' hmw hC hTm hM hR hme heM hWSU hsep hD Sb hSb _ _ b' _
       (fun x hx => (hfamK x hx).mono_dom hsub') hcontK
       (fun Φ hΦ hWC σ hσ x hx => (hInvK Φ (hΦ.of_sub hsub') hWC σ hσ).2 x hx)
   have hCIγ : CI * γ ≤ CI * γU := mul_le_mul_of_nonneg_left hγU' hCI
@@ -166,7 +170,10 @@ theorem ulv_perS {G : GaugeGroup N} (hG : G.LieInput) (R₀ : SeqDom) (h28 : 28 
     hCU hCIγ0 (by rw [hB₀]; linarith) hB₀2 (min_le_left _ _) (min_le_right _ _)
     hfamF (fun Φ h1 h2 => hexpF Φ ⟨h1, h2⟩) hfamD (fun Φ hg σ hσ => (hexpD Φ hg σ hσ).1) hfamK2 hcontK2 hInvK2
   rw [hB₀] at hc
-  exact hc
+  obtain ⟨⟨bA, hA1⟩, hB⟩ := hc
+  -- the two sides agree up to the unfolding of `useAtFams`, `useAtIn` and of reducible definitions
+  delta useAtFams useAtIn
+  with_reducible exact ⟨⟨bA, hA1⟩, ⟨_, hB⟩⟩
 
 end WalkFamilies
 end CoreLean

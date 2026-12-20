@@ -1,4 +1,5 @@
 import CoreLean.WalkLemmaStatements
+import CoreLean.SBW61
 
 /-! # The statement of `lem:scalar-block-inverse-walks` at `Ω_D = 𝕋`
 
@@ -27,11 +28,12 @@ open Lattices SeqDom SequenceAverages WalkBridge WalkLocal PartitionUnity SmallF
 variable {N : ℕ} [NeZero N]
 
 open Classical in
-/-- **`lem:scalar-block-inverse-walks`** (core l. 9922) at `Ω_D = 𝕋`: there is a family of walk terms on `𝔔_w`, as
-maps of data, with the constants `(2B_sf, -4, 2^{-8}δ_sf)`, which is an expansion of `(Q'G'²Q'^*)^{-1}` at every
-admissible quadruple on `T^{(0)}` whose configuration is as in `thm:walks`. -/
+/-- **`lem:scalar-block-inverse-walks`** (core l. 9922) at `Ω_D = 𝕋`: the family of walk terms on `𝔔_w`, as maps of
+data, of the proof (the walks `sbiWalk`, the terms `sbiOp` formed with the families `supKA`, `supKG` of
+`lem:sup-walks` and the walks `(□, 0)`, `(□, 2)` of one cube), with the constants `(2B_sf, -4, 2^{-8}δ_sf)`, is an
+expansion of `(Q'G'²Q'^*)^{-1}` at every admissible quadruple on `T^{(0)}` whose configuration is as in `thm:walks`. -/
 def ScalarBlockInverseWalksStatementT (G : GaugeGroup N) (hG : G.LieInput) : Prop :=
-  ∀ R₀ : SeqDom, 28 ≤ R₀.L → ∀ (RW : ℕ), 2 ≤ RW →
+  ∀ R₀ : SeqDom, 28 ≤ R₀.L → ∀ (RW : ℕ) (hRW : 2 ≤ RW),
   ∃ (m₀ e₀ mw : ℕ) (aw cw Bsf δsf : ℝ), 0 < aw ∧ 0 < cw ∧ 0 < Bsf ∧ 0 < δsf ∧
   ∀ S : SeqDom, S.L = R₀.L → ∀ (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R) {e m' : ℕ} (hme : m' + 1 ≤ e)
     (heM : e + 1 ≤ S.mM),
@@ -45,11 +47,15 @@ def ScalarBlockInverseWalksStatementT (G : GaugeGroup N) (hG : G.LieInput) : Pro
   let Cinv := fun U : Config N (SequenceAverages.N0 S) =>
     LinearMap.toContinuousLinearMap (blockSiteInverse hG S D U)
   let good := fun Φ : Quad S N => Admissible hD RW 𝔔 Set.univ Φ ∧ WalkConfig G S Set.univ aw Φ.U
-  ∃ (I : Type) (ω : I → RWalk hD RW) (b : I → ℝ)
-      (K : I → Quad S N → (Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin N) ℂ) →L[ℂ]
-        (Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin N) ℂ)),
-    IsWalkFamily G pointDataKind pointDataKind 𝔔 (2 * Bsf) (-4) (δsf / 2 ^ 8) ω b K ∧
-    ∀ Φ, good Φ → IsWalkExpansion K Φ (Cinv Φ.U)
+  ∃ b : SbiIdx hD (supWalk hD RW) (supWalk hD RW) (cubeWalk hD RW 0 (Nat.zero_le _)) (cubeWalk hD RW 2 hRW)
+      (cubeWalk hD RW 2 hRW) (cubeWalk hD RW 0 (Nat.zero_le _)) (cubeWalk hD RW 0 (Nat.zero_le _)) → ℝ,
+    IsWalkFamily G pointDataKind pointDataKind 𝔔 (2 * Bsf) (-4) (δsf / 2 ^ 8)
+      (sbiWalk hD (cubeWalk hD RW 0 (Nat.zero_le _)) (cubeWalk hD RW 0 (Nat.zero_le _))) b
+      (sbiOp hG hme heM hD (supKA hme heM hD) (supKG hme heM hD)) ∧
+    ∀ Φ, good Φ → IsWalkExpansion (sbiOp hG hme heM hD (ωA := supWalk hD RW) (ωG := supWalk hD RW)
+      (ωQ := cubeWalk hD RW 0 (Nat.zero_le _)) (ωZ1 := cubeWalk hD RW 2 hRW) (ωZ2 := cubeWalk hD RW 2 hRW)
+      (ωE := cubeWalk hD RW 0 (Nat.zero_le _)) (ωI := cubeWalk hD RW 0 (Nat.zero_le _))
+      (supKA hme heM hD) (supKG hme heM hD)) Φ (Cinv Φ.U)
 
 end WalkFamilies
 end CoreLean

@@ -94,6 +94,14 @@ def RWalk.first (ω : RWalk hD RW) : Cube S hM hR × ℕ := ω.cubes.head ω.ne
 /-- The last cube of a walk, with its radius. -/
 def RWalk.last (ω : RWalk hD RW) : Cube S hM hR × ℕ := ω.cubes.getLast ω.ne
 
+/-- A walk is determined by its cubes. -/
+lemma RWalk.ext_cubes {ω ω' : RWalk hD RW} (h : ω.cubes = ω'.cubes) : ω = ω' := by
+  cases ω
+  cases ω'
+  simp only at h
+  subst h
+  rfl
+
 /-- **`X(ω)`** = `⋃_l □̃_l^{r_l + 9}`. -/
 def RWalk.X (ω : RWalk hD RW) : Set (Site (SequenceAverages.N0 S)) := ⋃ c ∈ ω.cubes, enl c.1 (c.2 + 9)
 

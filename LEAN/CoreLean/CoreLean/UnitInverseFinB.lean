@@ -85,9 +85,10 @@ theorem uip_iv (S : SeqDom) (n : ℕ) (hn : n < S.k) {mw : ℕ} (hmw : mw ≤ (o
     (hγr : 4 * Real.sqrt N * countND RW * CU * ((walkSeq S n mw hmw hC).toContSeq).c1 (1 / 2) (2 * δU) + 1 ≤ γr)
     {CinvU : ℝ} (hCinv : CinvU = 8 * (2 * Real.sqrt N / γf) *
       (1 + ((walkSeq S n mw hmw hC).toContSeq).c1 (1 / 4) (θU / 4))) :
-    ∃ (J : Type) (ω' : J → RWalk hD RW) (b' : J → ℝ)
-      (K' : ℝ → J → Quad (walkSeq S n mw hmw hC) N → (LBond (walkSeq S n mw hmw hC) → Matrix (Fin N) (Fin N) ℂ) →L[ℂ]
-        (LBond (walkSeq S n mw hmw hC) → Matrix (Fin N) (Fin N) ℂ)),
+    let ω' := uipW hD ω KΓ
+    let K' := uipKR hG hD (QGam' (hM := hM) (hR := hR) (N := N) G ccube cE RX cGam RW n cGam') K ω KΓ
+      {c : LBond (walkSeq S n mw hmw hC) | c ∈ sBondSet S n Sb}
+    ∃ b' : uipIdx hD ω KΓ → ℝ,
       (∀ x ∈ Set.Icc (0 : ℝ) γr, IsWalkFamily G (dataKind (walkSeq S n mw hmw hC)) (dataKind (walkSeq S n mw hmw hC))
         (QGam' (hM := hM) (hR := hR) (N := N) G ccube cE RX cGam RW n cGam') CinvU 0 (θU / 8) ω' b' (K' x)) ∧
       (∀ j Φ, ContinuousOn (fun x => K' x j Φ) (Set.Icc 0 γr)) ∧
@@ -107,6 +108,7 @@ theorem uip_iv (S : SeqDom) (n : ℕ) (hn : n < S.k) {mw : ℕ} (hmw : mw ≤ (o
               (LBond (walkSeq S n mw hmw hC) → Matrix (Fin N) (Fin N) ℂ) →L[ℂ]
                 (LBond (walkSeq S n mw hmw hC) → Matrix (Fin N) (Fin N) ℂ)) μ) = restrS S n Sb μ) ∧
           IsWalkExpansion (K' x) Φ Inv := by
+  intro ωP KP
   have hRM1 : (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R * (walkSeq S n mw hmw hC).L ^
       (walkSeq S n mw hmw hC).mM := L_le_RM hR
   have hRS : restrS (N := N) S n Sb = restrBonds {c : LBond (walkSeq S n mw hmw hC) | c ∈ sBondSet S n Sb} :=
@@ -147,14 +149,13 @@ theorem uip_iv (S : SeqDom) (n : ℕ) (hn : n < S.k) {mw : ℕ} (hmw : mw ≤ (o
     simp only [hSeq]
     exact ⟨p1, p2, p3, p4, p7⟩
   -- `lem:parametrix-walks` for `𝒜` and the family on `S`
-  obtain ⟨J, ω', b', K', hfam, hcont, hpres, hinv⟩ := unit_inverse_par_walks hG hD hsep h𝔔 h𝔔'
+  obtain ⟨b', hfam, hcont, hpres, hinv⟩ := unit_inverse_par_walks hG hD hsep h𝔔 h𝔔'
     (fun q r => qGam'_sub hRW0 hRWX q r) hδU hK ({c : LBond (walkSeq S n mw hmw hC) | c ∈ sBondSet S n Sb}) hKS h32
     hKW (Real.exp_pos (-(11 * δU * ((walkSeq S n mw hmw hC).L : ℝ) ^ (walkSeq S n mw hmw hC).mM))).le hlongK'
     (Set.Icc 0 γr) (fun x hx => hx.1) hCent1 hθU0 (by linarith) hθ1 hpairIV hMc hsm
   obtain ⟨r1, r2, r3⟩ := restrict_family hG hD (fun _ => Set.mem_univ _) (X := Set.Icc 0 γr) (fun x hx => hx.1)
     ({c : LBond (walkSeq S n mw hmw hC) | c ∈ sBondSet S n Sb}) hKS hπK hfam hcont hinv
-  refine ⟨J, ω', b', fun x j Φ => (restrBonds ({c : LBond (walkSeq S n mw hmw hC) | c ∈ sBondSet S n Sb})).comp
-    ((K' x j Φ).comp (restrBonds ({c : LBond (walkSeq S n mw hmw hC) | c ∈ sBondSet S n Sb}))),
+  refine ⟨b',
     fun x hx => (r1 x hx).congr_params hCinv.symm rfl rfl, r2,
     fun x hx j Φ => presLie_comp (presLie_restr hG _) (presLie_comp
       (hpres (fun ι Φ' => presLie_of_projD hG (hπK ι Φ')) x hx j Φ) (presLie_restr hG _)),

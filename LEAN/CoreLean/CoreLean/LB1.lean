@@ -1,4 +1,5 @@
 import CoreLean.PB1
+import CoreLean.WalkTrip3
 import CoreLean.UnitFormFirstOp
 
 /-! # `cor:landau-block-inverse`: the family of `Q(G_π - G)Q^*`, `𝔔_X` on the torus, and the compressed inverse
@@ -34,6 +35,13 @@ local notation "RM" => ((S.R * S.L ^ S.mM : ℕ) : ℝ)
 local notation "logM" => fun W : Matˣ => LogM (W : Mat)
 
 open Classical in
+/-- **The terms of the family of `𝒵 = Q(G_π - G)Q^*`**: `Q_{ι₁}h²·(G_π - G)_{ι₂}·Q^*_{ι₃}h̄²`. -/
+abbrev lbKZ {IQ IP IQs : Type} {ωQ : IQ → RWalk hD RW} {ωP : IP → RWalk hD RW} {ωQs : IQs → RWalk hD RW}
+    (KQ : IQ → Quad S N → F1 →L[ℂ] (LBond S → Mat)) (KP : IP → Quad S N → F1 →L[ℂ] F1)
+    (KQs : IQs → Quad S N → (LBond S → Mat) →L[ℂ] F1) :
+    Trip3 ωQ ωP ωQs → Quad S N → (LBond S → Mat) →L[ℂ] (LBond S → Mat) :=
+  fun t Φ => (KQ t.1.1 Φ).comp ((KP t.1.2.1 Φ).comp (KQs t.1.2.2 Φ))
+
 /-- **`cor:landau-block-inverse`(i)**: the products `Qh²·(G_π - G)·Q^*h̄²` for the linked indices. -/
 theorem lb_Z (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R) (β' : ℝ) {δ₀ : ℝ} (hδ₀ : 0 < δ₀)
     (hr1 : (S.toContSeq).r1 (1 / 4) (δ₀ / 2 ^ 18) ≤ RM) (hr2 : (S.toContSeq).r1 (1 / 4) (δ₀ / 2 ^ 18 / 2) ≤ RM)
@@ -50,9 +58,7 @@ theorem lb_Z (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R) (β'
       Clf ^ 2 * θπ
     let J := {t : IQ × IP × IQs // (ωQ t.1).Linked (ωP t.2.1) ∧ (ωP t.2.1).Linked (ωQs t.2.2)}
     let KZ := fun (t : J) (Φ : Quad S N) => (KQ t.1.1 Φ).comp ((KP t.1.2.1 Φ).comp (KQs t.1.2.2 Φ))
-    ∃ ωZ : J → RWalk hD RW,
-      (∀ t, (ωZ t).cubes = (ωQ t.1.1).cubes ++ (ωP t.1.2.1).cubes ++ (ωQs t.1.2.2).cubes) ∧
-      (∃ bZ : J → ℝ, IsWalkFamily G (dataKind S) (dataKind S) 𝔔 θZ 2 (δπ / 4) ωZ bZ KZ) ∧
+    (∃ bZ : J → ℝ, IsWalkFamily G (dataKind S) (dataKind S) 𝔔 θZ 2 (δπ / 4) (trip3W ωQ ωP ωQs) bZ KZ) ∧
       ∀ (Φ : Quad S N) (Qop : F1 →L[ℂ] (LBond S → Mat)) (Pop : F1 →L[ℂ] F1)
         (Qsop : (LBond S → Mat) →L[ℂ] F1), Admissible hD RW 𝔔 Set.univ Φ →
         IsWalkExpansion KQ Φ Qop → IsWalkExpansion KP Φ Pop → IsWalkExpansion KQs Φ Qsop →
@@ -93,9 +99,9 @@ theorem lb_Z (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R) (β'
       ((S.toContSeq).c1 (1 / 4) δπ * (S.L : ℝ) ^ (0 : ℤ).natAbs * countN2 S.L RW * θπ * Clf) = θZ := by
     simp only [θZ, Int.natAbs_one, Int.natAbs_zero, pow_one, pow_zero]
     ring
-  refine ⟨fun t => ωZ' (e t), fun t => ?_, ⟨_, (hfZ'.equiv e).congr_params hθ (by norm_num)
-    (show δπ / 2 / 2 = δπ / 4 by ring)⟩, fun Φ Qop Pop Qsop hΦ eQ eP eQs => ?_⟩
-  · rw [hcZ', hcPQ, List.append_assoc]
+  refine ⟨⟨_, ((hfZ'.equiv e).congr_params hθ (by norm_num)
+    (show δπ / 2 / 2 = δπ / 4 by ring)).congr_walks' fun t => ?_⟩, fun Φ Qop Pop Qsop hΦ eQ eP eQs => ?_⟩
+  · rw [hcZ', hcPQ]
     rfl
   · exact (hxZ' Φ Qop _ hΦ eQ (hxPQ Φ Pop Qsop hΦ eP eQs)).equiv e
 

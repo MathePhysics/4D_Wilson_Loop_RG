@@ -1,4 +1,5 @@
 import CoreLean.PW1
+import CoreLean.WalkProdIdx
 
 /-! # `lem:projection-walks`: the six products
 
@@ -54,19 +55,25 @@ theorem pw_products {𝔔 : DomFamily (S := S) (hM := hM) (hR := hR) (N := N)} (
     let CP := c 3 * (S.L : ℝ) ^ 2 * BG * (c 2 * (S.L : ℝ) ^ 2 * BQs * (c 1 * (S.L : ℝ) ^ 2 * BC *
       (c 0 * (S.L : ℝ) * BQ * BG)))
     let CDPD := c 5 * (S.L : ℝ) * BD * (c 4 * CP * BDs)
-    (∃ (I : Type) (ω : I → RWalk hD RW) (b : I → ℝ) (K : I → Quad S N → F0 →L[ℂ] F0),
-      IsWalkFamily G sourceKind (fieldKind β) 𝔔 CP (-1) (δ / 2 ^ 4) ω b K ∧
+    (∃ b : ProdIdx ωG (prodW ωQs (prodW ωC (prodW ωQ ωG))) → ℝ,
+      IsWalkFamily G sourceKind (fieldKind β) 𝔔 CP (-1) (δ / 2 ^ 4) (prodW ωG (prodW ωQs (prodW ωC (prodW ωQ ωG))))
+        b (prodK KG (prodK KQs (prodK KC (prodK KQ KG)))) ∧
       ∀ Φ, Admissible hD RW 𝔔 Set.univ Φ → ∀ (Gop Qop Cop Qsop : F0 →L[ℂ] F0),
         IsWalkExpansion KG Φ Gop → IsWalkExpansion KQ Φ Qop → IsWalkExpansion KC Φ Cop →
         IsWalkExpansion KQs Φ Qsop →
-        IsWalkExpansion K Φ (Gop.comp (Qsop.comp (Cop.comp (Qop.comp Gop))))) ∧
-    ∃ (I : Type) (ω : I → RWalk hD RW) (b : I → ℝ) (K : I → Quad S N → F1 →L[ℂ] F1),
-      IsWalkFamily G (fieldKind1 β) sourceKind1 𝔔 CDPD (-1) (δ / 2 ^ 6) ω b K ∧
+        IsWalkExpansion (prodK (ω := ωG) (ω' := prodW ωQs (prodW ωC (prodW ωQ ωG))) KG
+          (prodK KQs (prodK KC (prodK KQ KG)))) Φ (Gop.comp (Qsop.comp (Cop.comp (Qop.comp Gop))))) ∧
+    ∃ b : ProdIdx ωD (prodW (prodW ωG (prodW ωQs (prodW ωC (prodW ωQ ωG)))) ωDs) → ℝ,
+      IsWalkFamily G (fieldKind1 β) sourceKind1 𝔔 CDPD (-1) (δ / 2 ^ 6)
+        (prodW ωD (prodW (prodW ωG (prodW ωQs (prodW ωC (prodW ωQ ωG)))) ωDs)) b
+        (prodK KD (prodK (prodK KG (prodK KQs (prodK KC (prodK KQ KG)))) KDs)) ∧
       ∀ Φ, Admissible hD RW 𝔔 Set.univ Φ → ∀ (Gop Qop Cop Qsop : F0 →L[ℂ] F0) (Dop : F0 →L[ℂ] F1)
         (Dsop : F1 →L[ℂ] F0),
         IsWalkExpansion KG Φ Gop → IsWalkExpansion KQ Φ Qop → IsWalkExpansion KC Φ Cop →
         IsWalkExpansion KQs Φ Qsop → IsWalkExpansion KD Φ Dop → IsWalkExpansion KDs Φ Dsop →
-        IsWalkExpansion K Φ (Dop.comp ((Gop.comp (Qsop.comp (Cop.comp (Qop.comp Gop)))).comp Dsop)) := by
+        IsWalkExpansion (prodK (ω := ωD) (ω' := prodW (prodW ωG (prodW ωQs (prodW ωC (prodW ωQ ωG)))) ωDs) KD
+          (prodK (prodK KG (prodK KQs (prodK KC (prodK KQ KG)))) KDs)) Φ
+          (Dop.comp ((Gop.comp (Qsop.comp (Cop.comp (Qop.comp Gop)))).comp Dsop)) := by
   intro c CP CDPD
   have sk := sourceKind_isBlockNorm (N := N) (S := S)
   have sk1 := sourceKind1_isBlockNorm (N := N) (S := S)
@@ -106,7 +113,7 @@ theorem pw_products {𝔔 : DomFamily (S := S) (hM := hM) (hR := hR) (N := N)} (
   have f6 := prod_family hsep (hDf.mono_rate fk.nonneg (mr 5)) f5' fk1 fk (pos 5) r5.1
     (hp_le (by norm_num) r5.2)
   have f6' := f6.congr_params rfl (show (0 : ℤ) + -1 = -1 by norm_num) (e 5).symm
-  refine ⟨⟨_, _, _, _, f4'.congr_params ?_ rfl rfl, ?_⟩, _, _, _, _, f6'.congr_params ?_ rfl rfl, ?_⟩
+  refine ⟨⟨_, f4'.congr_params ?_ rfl rfl, ?_⟩, _, f6'.congr_params ?_ rfl rfl, ?_⟩
   · simp only [CP, c, pow_zero, div_one, pow_one]
     norm_num
     ring

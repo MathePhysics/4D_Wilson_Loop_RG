@@ -99,9 +99,12 @@ theorem square_root_walks_perS {G : GaugeGroup N} (hG : G.LieInput) {S : SeqDom}
           Inv (((x : ℂ) • restrS (N := N) S n Sb + GammaS hG S n Set.univ Φ.U Φ.J σ Sb :
             (LBond (oldSeq S n) → Mat) →L[ℂ] (LBond (oldSeq S n) → Mat)) μ) = restrS S n Sb μ) ∧
         IsWalkExpansion (K₁ x) Φ Inv) :
-    ∃ (Λ : Type) (ωS : Λ → RWalk hD RW) (bS : Λ → ℝ)
-      (Ksq : Λ → Quad (walkSeq S n mw' hmw hC) N → (LBond (walkSeq S n mw' hmw hC) → Mat) →L[ℂ]
-        (LBond (walkSeq S n mw' hmw hC) → Mat)),
+    let ωS := Sum.elim ω₁ (lfW hD ω ω')
+    let Ksq := fun (l : J₁ ⊕ lfIdx hD ω ω') (Φ : Quad (walkSeq S n mw' hmw hC) N) => (restrBonds (sBondSet S n Sb)).comp
+      ((Sum.elim (fun j Φ => ∫ x in Ioc 0 γr, ((sqWeight x : ℝ) : ℂ) • K₁ x j Φ)
+        (fun j Φ => ∫ x in Ioc 0 (1 / γr), ((sqWeight x : ℝ) : ℂ) •
+          lfK hD (sBondSet S n Sb) ω K ω' K' x j Φ) l Φ).comp (restrBonds (sBondSet S n Sb)))
+    ∃ bS : J₁ ⊕ lfIdx hD ω ω' → ℝ,
       IsWalkFamily G (dataKind (walkSeq S n mw' hmw hC)) (dataKind (walkSeq S n mw' hmw hC)) 𝔔X
         (4 / Real.pi * γr ^ (1 / 2 : ℝ) * CinvU + 2 / Real.pi * γr ^ (-(1 / 2 : ℝ)) *
           ((1 + 2 * CU) * (1 + 2 * ((walkSeq S n mw' hmw hC).toContSeq).c1 (1 / 4) (δI / 4) *
@@ -121,11 +124,12 @@ theorem square_root_walks_perS {G : GaugeGroup N} (hG : G.LieInput) {S : SeqDom}
             Sq (GammaS hG S n Set.univ Φ.U Φ.J σ Sb μ) = GammaS hG S n Set.univ Φ.U Φ.J σ Sb (Sq μ) ∧
             (∀ ν ∈ realOn hG (sBondSet S n Sb), formB (Sq μ) ν = formB μ (Sq ν)) ∧
             (μ ≠ 0 → 0 < formB (Sq μ) μ) := by
+  intro ωSx Ksqx
   have hRS := restrS_eq (N := N) S n Sb
   simp only [hRS] at hKS hK'S hK₁e ⊢
-  obtain ⟨Λ, ωS, bS, Ksq, hfam, hKsqS, hexp⟩ := square_root_core hG h28 hsep hRM hloc hCU hCI hδI hIU hγ hγr hθ hr
+  obtain ⟨bS, hfam, hKsqS, hexp⟩ := square_root_core hG h28 hsep hRM hloc hCU hCI hδI hIU hγ hγr hθ hr
     (sBondSet S n Sb) hK hK' hK₁ hc₁
-  refine ⟨Λ, ωS, bS, Ksq, hfam, hKsqS, fun Φ hΦ σ hσ hreal hsymm hpos => ?_⟩
+  refine ⟨bS, hfam, hKsqS, fun Φ hΦ σ hσ hreal hsymm hpos => ?_⟩
   obtain ⟨h0l, h0r⟩ := restr_of_expansion _ _ (fun ι => hKS ι Φ) (hKe Φ hΦ σ hσ)
   obtain ⟨hJl, hJr⟩ := restr_of_expansion _ _ (fun ι => hK'S ι Φ) (hK'e Φ hΦ σ hσ)
   exact hexp Φ (hgood Φ hΦ) _ _ h0l h0r (comp_of_sub h0l hJl) (comp_of_sub' h0r hJr)

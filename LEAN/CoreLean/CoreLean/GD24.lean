@@ -5,7 +5,7 @@ import CoreLean.GD23
 BALABAN_CORE.tex, proof of `lem:g-walks` (l. 9958–9988): the chain of the three steps — the union of the four directions
 with (G1), (G2) (`gw_RG_family`), the compression by `π` (`gw_R_family`), and the series (`gw_G_family`) — for one
 sequence, with the remainder constant `θ = N(B_K + B_C + |a₀^{-1}|Σ_κB_κ)` and the condition `c₁(½, δ/2)N''θ ≤ ½`.
-* `gw_G_of_dir`. -/
+* `godW`, `godK`, `gw_G_of_dir`. -/
 
 open scoped Matrix.Norms.L2Operator
 
@@ -35,10 +35,25 @@ set_option quotPrecheck false in
 local notation "QD" => {q : Cube S hM hR // (toDomainsDirichlet S hM hR hD).InD q}
 local notation "a0c" => (((SequenceAverages.a0 S : ℝ) : ℂ))
 
+/-- **The walks of the family of `G`** from those of `G₀` and of the four directions (`gw_G_of_dir`). -/
+abbrev godW {RW : ℕ} {I0 : Type} {Id : Fin 4 → Type} (ω0 : I0 → RWalk hD RW) (ωd : ∀ κ, Id κ → RWalk hD RW)
+    (ωK ωC : QD → RWalk hD RW) :=
+  gwGW ω0 (rgW (hD' := hD) (RW := RW) ωd ωK ωC)
+
+/-- **The terms of the family of `G`** from those of `G₀` and of the four directions (`gw_G_of_dir`). -/
+abbrev godK {RW : ℕ} {I0 : Type} {Id : Fin 4 → Type} {ω0 : I0 → RWalk hD RW} {ωd : ∀ κ, Id κ → RWalk hD RW}
+    {ωK ωC : QD → RWalk hD RW} (K0 : I0 → Quad S N → Forms →L[ℂ] Forms)
+    (Kd : ∀ κ, Id κ → Quad S N → Forms →L[ℂ] (Fine → Mat)) :=
+  gwGK (ω0 := ω0) (ωR := rgW (hD' := hD) (RW := RW) ωd ωK ωC) K0
+    (fun ι Φ => (piL1 hG S).comp ((rgK (G := G) (hme := hme) (heM := heM) (hD' := hD) (hG := hG) Kd ι Φ).comp
+      (piL1 hG S)))
+
 /-- **The family of `G`** from the families of the directions (exponent `0`), of (G1), (G2), and of `G_0`. -/
 theorem gw_G_of_dir {RW : ℕ} (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R) {cw : ℝ}
     {P : Quad S N → Prop} (β : ℝ) {δ B0 : ℝ} (hδ : 0 < δ) (Bd : Fin 4 → ℝ)
-    (hdir : ∀ κ : Fin 4, HasFam1 hD RW G (Qw (hM := hM) (hR := hR) (N := N) G cw) (Bd κ) 0 δ P (fun Φ => ∑ q : QD,
+    {Id : Fin 4 → Type} {ωd : ∀ κ, Id κ → RWalk hD RW} {Kd : ∀ κ, Id κ → Quad S N → Forms →L[ℂ] (Fine → Mat)}
+    (hdir : ∀ κ : Fin 4, HasFamE G sourceKind1 sourceKind (Qw (hM := hM) (hR := hR) (N := N) G cw) (Bd κ) 0 δ P (ωd κ)
+      (Kd κ) (fun Φ => ∑ q : QD,
       (cl (DdL true Φ.U κ * gwTerms hG hM hR hme heM hD Φ.U q.2)).comp (cl (gwG hG hM hR hme heM hD Φ.U q.1))))
     {ωK : QD → RWalk hD RW} {bK : QD → ℝ} {BK : ℝ}
     (hKf : IsWalkFamily G (sourceKind1 (N := N) (S := S)) sourceKind1 (Qw (hM := hM) (hR := hR) (N := N) G cw) BK 0 δ
@@ -67,14 +82,17 @@ theorem gw_G_of_dir {RW : ℕ} (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * 
       (vectorCubeGreen hM hR hme heM hD hG Φ.U))))
     (h0r : ∀ ι, (ω0 ι).first.2 = 0) (h0L : LieValued G K0)
     (h0V : ∀ ι Φ f μ x, x ∉ enl (ω0 ι).first.1 0 → K0 ι Φ f μ x = 0) :
-    ∃ (I : Type) (ω : I → RWalk hD RW) (b : I → ℝ) (K : I → Quad S N → Forms →L[ℂ] Forms),
-      (∀ ι, (ω ι).first.2 = 0) ∧ LieValued G K ∧
-      (∀ i Φ f μ x, x ∉ enl (ω i).first.1 0 → K i Φ f μ x = 0) ∧
+    ∃ b : I0 ⊕ ProdIdx ω0 (gwChainW (rgW (hD' := hD) (RW := RW) ωd ωK ωC)) → ℝ,
+      (∀ ι, (godW hD ω0 ωd ωK ωC ι).first.2 = 0) ∧
+      LieValued G (godK hme heM hD hG (ω0 := ω0) (ωd := ωd) (ωK := ωK) (ωC := ωC) K0 Kd) ∧
+      (∀ i Φ f μ x, x ∉ enl (godW hD ω0 ωd ωK ωC i).first.1 0 →
+        godK hme heM hD hG (ω0 := ω0) (ωd := ωd) (ωK := ωK) (ωC := ωC) K0 Kd i Φ f μ x = 0) ∧
       IsWalkFamily G (sourceKind1 (N := N) (S := S)) (fieldKind1 β) (Qw (hM := hM) (hR := hR) (N := N) G cw)
         (B0 + (S.toContSeq).c1 (1 / 4) (δ / 2) * (S.L : ℝ) ^ (0 : ℤ).natAbs * countN2 S.L RW * B0 *
           (2 * (Real.sqrt N * (Real.sqrt N * (BK + BC + (‖a0c⁻¹‖ * Bd 0 + ‖a0c⁻¹‖ * Bd 1 + ‖a0c⁻¹‖ * Bd 2 +
-            ‖a0c⁻¹‖ * Bd 3)))))) 1 (δ / 2 / 2) ω b K ∧
-      ∀ Φ, P Φ → IsWalkExpansion K Φ (cl (GsD S hG (fun _ => True) (fun W => LogM (W : Mat)) Φ.U 1 DD
+            ‖a0c⁻¹‖ * Bd 3)))))) 1 (δ / 2 / 2) (godW hD ω0 ωd ωK ωC) b
+        (godK hme heM hD hG (ω0 := ω0) (ωd := ωd) (ωK := ωK) (ωC := ωC) K0 Kd) ∧
+      ∀ Φ, P Φ → IsWalkExpansion (godK hme heM hD hG (ω0 := ω0) (ωd := ωd) (ωK := ωK) (ωC := ωC) K0 Kd) Φ (cl (GsD S hG (fun _ => True) (fun W => LogM (W : Mat)) Φ.U 1 DD
         (Complex.ofReal_ne_zero.2 (SequenceAverages.a0_pos S).ne'))) := by
   have hRG := gw_RG_family RW G hme heM hD hG cw Bd hdir hKf hCf
   have hR := gw_R_family hme heM hD hG hRG hPg

@@ -35,7 +35,7 @@ def BlockInverseWalksStatementT3 (G : GaugeGroup N) (hG : G.LieInput) : Prop :=
     θΓ ≤ δ₀ / 16 / 2 ∧ 0 < Cent ∧
   ∀ S : SeqDom, ∀ (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R) {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM),
     WalkSetting R₀ m₀ e₀ mw Mst S e m' →
-  ∀ (RX RW : ℕ), 32 * S.L ≤ RX → RX ≤ RW → 27 * ((20 + 2 * RW) * S.L) ≤ S.R →
+  ∀ (RX RW : ℕ), 32 * S.L ≤ RX → ∀ (hRXW : RX ≤ RW), 27 * ((20 + 2 * RW) * S.L) ≤ S.R →
   ∀ (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))),
   let 𝔔u := Qu (hM := hM) (hR := hR) G ccube
   let 𝔔 := QY (hM := hM) (hR := hR) G ccube cE RX
@@ -75,16 +75,16 @@ def BlockInverseWalksStatementT3 (G : GaugeGroup N) (hG : G.LieInput) : Prop :=
       (8 * (S.toContSeq).c1 (1 / 4) θΓ * (S.L : ℝ) ^ (2 : ℤ).natAbs * countN2 S.L RW * (8 * Cent) *
         (CY + (1 + Real.sqrt N) * γb * (S.L : ℝ) ^ 2) * (Cpu S.L * (S.L : ℝ) ^ 2) * S.L *
         ((δY * Mw)⁻¹ + Real.exp (-(8 * δY * Mw)))) ≤ 1 / 2 →
-    ∃ (J : Type) (ω : J → RWalk hD RW) (b : J → ℝ) (K : J → Quad S N → (LBond S → Mat) →L[ℂ] (LBond S → Mat)),
-      (∀ j, ∀ c ∈ (ω j).cubes, c.2 ≤ 2 ∨ c.2 = RX) ∧ (∀ j (Φ Φ' : Quad S N), Φ.U = Φ'.U → K j Φ = K j Φ') ∧
-      (∀ j Φ (f : LBond S → Mat) (c : LBond S), cm c ∉ enl (ω j).first.1 0 → K j Φ f c = 0) ∧
-      (∀ j, (ω j).first.2 = RX) ∧
+    ∃ b : biIdx hD hRXW ωY → ℝ,
+      (∀ j, ∀ c ∈ ((biPW hD hRXW ωY) j).cubes, c.2 ≤ 2 ∨ c.2 = RX) ∧ (∀ j (Φ Φ' : Quad S N), Φ.U = Φ'.U → (biPK hG hD hRXW γb KY ωY) j Φ = (biPK hG hD hRXW γb KY ωY) j Φ') ∧
+      (∀ j Φ (f : LBond S → Mat) (c : LBond S), cm c ∉ enl ((biPW hD hRXW ωY) j).first.1 0 → (biPK hG hD hRXW γb KY ωY) j Φ f c = 0) ∧
+      (∀ j, ((biPW hD hRXW ωY) j).first.2 = RX) ∧
       IsWalkFamily G (dataKind S) (dataKind S) 𝔔 (8 * Cent * (1 + (S.toContSeq).c1 (1 / 4) (θΓ / 4))) (-2)
-        (θΓ / 8) ω b K ∧
+        (θΓ / 8) (biPW hD hRXW ωY) b (biPK hG hD hRXW γb KY ωY) ∧
       ∀ Φ, Admissible hD RW 𝔔 Set.univ Φ → WalkConfig G S Set.univ aw Φ.U →
         ∃ Inv : (LBond S → Mat) →L[ℂ] (LBond S → Mat),
           (yop S hG D Φ.U + zsum hG γb hD).comp Inv = ContinuousLinearMap.id ℂ _ ∧
-          Inv.comp (yop S hG D Φ.U + zsum hG γb hD) = ContinuousLinearMap.id ℂ _ ∧ IsWalkExpansion K Φ Inv)
+          Inv.comp (yop S hG D Φ.U + zsum hG γb hD) = ContinuousLinearMap.id ℂ _ ∧ IsWalkExpansion (biPK hG hD hRXW γb KY ωY) Φ Inv)
 
 open Classical in
 /-- `BlockInverseWalksStatementT3` with the reading of the terms of the family of `Y⁻¹` at the last cube of their
@@ -96,7 +96,7 @@ def BlockInverseWalksStatementT3' (G : GaugeGroup N) (hG : G.LieInput) : Prop :=
     θΓ ≤ δ₀ / 16 / 2 ∧ 0 < Cent ∧
   ∀ S : SeqDom, ∀ (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R) {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM),
     WalkSetting R₀ m₀ e₀ mw Mst S e m' →
-  ∀ (RX RW : ℕ), 32 * S.L ≤ RX → RX ≤ RW → 27 * ((20 + 2 * RW) * S.L) ≤ S.R →
+  ∀ (RX RW : ℕ), 32 * S.L ≤ RX → ∀ (hRXW : RX ≤ RW), 27 * ((20 + 2 * RW) * S.L) ≤ S.R →
   ∀ (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))),
   let 𝔔u := Qu (hM := hM) (hR := hR) G ccube
   let 𝔔 := QY (hM := hM) (hR := hR) G ccube cE RX
@@ -136,18 +136,18 @@ def BlockInverseWalksStatementT3' (G : GaugeGroup N) (hG : G.LieInput) : Prop :=
       (8 * (S.toContSeq).c1 (1 / 4) θΓ * (S.L : ℝ) ^ (2 : ℤ).natAbs * countN2 S.L RW * (8 * Cent) *
         (CY + (1 + Real.sqrt N) * γb * (S.L : ℝ) ^ 2) * (Cpu S.L * (S.L : ℝ) ^ 2) * S.L *
         ((δY * Mw)⁻¹ + Real.exp (-(8 * δY * Mw)))) ≤ 1 / 2 →
-    ∃ (J : Type) (ω : J → RWalk hD RW) (b : J → ℝ) (K : J → Quad S N → (LBond S → Mat) →L[ℂ] (LBond S → Mat)),
-      (∀ j, ∀ c ∈ (ω j).cubes, c.2 ≤ 2 ∨ c.2 = RX) ∧ (∀ j (Φ Φ' : Quad S N), Φ.U = Φ'.U → K j Φ = K j Φ') ∧
-      (∀ j Φ (f : LBond S → Mat) (c : LBond S), cm c ∉ enl (ω j).first.1 0 → K j Φ f c = 0) ∧
-      (∀ j Φ (f f' : LBond S → Mat), (∀ c : LBond S, cm c ∈ enl (ω j).last.1 0 → f c = f' c) →
-        K j Φ f = K j Φ f') ∧
-      (∀ j, (ω j).first.2 = RX) ∧
+    ∃ b : biIdx hD hRXW ωY → ℝ,
+      (∀ j, ∀ c ∈ ((biPW hD hRXW ωY) j).cubes, c.2 ≤ 2 ∨ c.2 = RX) ∧ (∀ j (Φ Φ' : Quad S N), Φ.U = Φ'.U → (biPK hG hD hRXW γb KY ωY) j Φ = (biPK hG hD hRXW γb KY ωY) j Φ') ∧
+      (∀ j Φ (f : LBond S → Mat) (c : LBond S), cm c ∉ enl ((biPW hD hRXW ωY) j).first.1 0 → (biPK hG hD hRXW γb KY ωY) j Φ f c = 0) ∧
+      (∀ j Φ (f f' : LBond S → Mat), (∀ c : LBond S, cm c ∈ enl ((biPW hD hRXW ωY) j).last.1 0 → f c = f' c) →
+        (biPK hG hD hRXW γb KY ωY) j Φ f = (biPK hG hD hRXW γb KY ωY) j Φ f') ∧
+      (∀ j, ((biPW hD hRXW ωY) j).first.2 = RX) ∧
       IsWalkFamily G (dataKind S) (dataKind S) 𝔔 (8 * Cent * (1 + (S.toContSeq).c1 (1 / 4) (θΓ / 4))) (-2)
-        (θΓ / 8) ω b K ∧
+        (θΓ / 8) (biPW hD hRXW ωY) b (biPK hG hD hRXW γb KY ωY) ∧
       ∀ Φ, Admissible hD RW 𝔔 Set.univ Φ → WalkConfig G S Set.univ aw Φ.U →
         ∃ Inv : (LBond S → Mat) →L[ℂ] (LBond S → Mat),
           (yop S hG D Φ.U + zsum hG γb hD).comp Inv = ContinuousLinearMap.id ℂ _ ∧
-          Inv.comp (yop S hG D Φ.U + zsum hG γb hD) = ContinuousLinearMap.id ℂ _ ∧ IsWalkExpansion K Φ Inv)
+          Inv.comp (yop S hG D Φ.U + zsum hG γb hD) = ContinuousLinearMap.id ℂ _ ∧ IsWalkExpansion (biPK hG hD hRXW γb KY ωY) Φ Inv)
 
 open Classical in
 /-- **`lem:block-inverse-walks`** on the torus, for every rate `δ₀ ∈ (0, δ⋆]`. -/
@@ -293,9 +293,9 @@ theorem block_inverse_walks_T3' {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsCl
       have h2 : θΓ / 2 ^ 3 * ((S.R * S.L ^ S.mM : ℕ) : ℝ) ≤ θΓ / 2 ^ k * ((S.R * S.L ^ S.mM : ℕ) : ℝ) :=
         mul_le_mul_of_nonneg_right hθk (Nat.cast_nonneg _)
       linarith
-  obtain ⟨J, ω, b, K, hradK, hindK, hsuppK, hlastK, hfirstK, hK, hInv⟩ := block_inverse_iv_supp2 hG hD hL28' hsep hRX hRXW hRM2 𝔔 h𝔔loc hCY hδY
+  obtain ⟨b, hradK, hindK, hsuppK, hlastK, hfirstK, hK, hInv⟩ := block_inverse_iv_supp2 hG hD hL28' hsep hRX hRXW hRM2 𝔔 h𝔔loc hCY hδY
     hδY1 hγb hθΓ0 (by show θΓ ≤ δ₀ / 16 / 2; exact hθΓδ) hCent0 hYQ hrad hindep hspec' hMc hsmall
-  refine ⟨J, ω, b, K, hradK, hindK, hsuppK, hlastK, hfirstK, hK, fun Φ hΦ hWC => ?_⟩
+  refine ⟨b, hradK, hindK, hsuppK, hlastK, hfirstK, hK, fun Φ hΦ hWC => ?_⟩
   exact hInv Φ hΦ _ (hexp Φ (admissible_Qu_of_QY G hΦ) hWC)
 
 open Classical in
@@ -310,8 +310,8 @@ theorem block_inverse_walks_T3 {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClo
   intro S hM hR e m' hme heM hWS RX RW hRX hRXW hsep hD 𝔔u 𝔔 D δY Mw CY I ωY bY KY hCY hY hrad hindep hexp hbd
   obtain ⟨a1, a2, a3, a4⟩ := h7 S hM hR hme heM hWS RX RW hRX hRXW hsep hD CY ωY bY KY hCY hY hrad hindep hexp hbd
   refine ⟨a1, a2, a3, fun hs => ?_⟩
-  obtain ⟨J, ω, b, K, r1, r2, r3, -, r5, r6, r7⟩ := a4 hs
-  exact ⟨J, ω, b, K, r1, r2, r3, r5, r6, r7⟩
+  obtain ⟨b, r1, r2, r3, -, r5, r6, r7⟩ := a4 hs
+  exact ⟨b, r1, r2, r3, r5, r6, r7⟩
 
 end WalkFamilies
 end CoreLean

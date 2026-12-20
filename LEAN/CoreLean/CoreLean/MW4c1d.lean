@@ -149,27 +149,35 @@ theorem minimiser_walks_perS2 {G : GaugeGroup N} (hG : G.LieInput) {S : SeqDom} 
   let good := fun Φ : Quad S N => Admissible hD RW 𝔔 Set.univ Φ ∧ WalkConfig G S Set.univ aw Φ.U ∧
     (∀ μ ν x, Φ.K ν μ x = -Φ.K μ ν x) ∧ ∀ x, Φ.ψ x ∈ G.lieC
   let goodY := fun Φ : Quad S N => Admissible hD RW 𝔔Y Set.univ Φ ∧ WalkConfig G S Set.univ aw Φ.U
+  -- the family of `(QG_πQ^* + 𝒵)^{-1}` and the families of (i), (ii), (iii)
+  let ωM := Sum.elim ωY (pbJPW ωY (trip3W ωQ ωPd ωQs))
+  let KM := pbK (ωY := ωY) (ωZ := trip3W ωQ ωPd ωQs) KY (lbKZ (ωQ := ωQ) (ωP := ωPd) (ωQs := ωQs) KQ KPd KQs)
+  let KH := fun (t : Trip3 ωP ωQs ωM) (Φ : Quad S N) => (KP t.1.1 Φ).comp ((KQs t.1.2.1 Φ).comp (KM t.1.2.2 Φ))
+  let KH0 := fun (t : Trip3 ωG ωQsY ωY) (Φ : Quad S N) =>
+    (KG t.1.1 Φ).comp ((KQsY t.1.2.1 Φ).comp (KY t.1.2.2 Φ))
+  let ωT := trip3W ωM ωQ ωW
+  let KT := fun (t : Trip3 ωM ωQ ωW) (Φ : Quad S N) => (KM t.1.1 Φ).comp ((KQ t.1.2.1 Φ).comp (KW t.1.2.2 Φ))
   -- (i)
-  (∃ (I : Type) (ω : I → RWalk hD RW) (b : I → ℝ) (K : I → Quad S N → E →L[ℂ] F1),
-    IsWalkFamily G (dataKind S) (fieldKind1 β) 𝔔 CH (-1) (δD / 2 ^ 5) ω b K ∧
-    ∀ Φ, good Φ → IsWalkExpansion K Φ (LinearMap.toContinuousLinearMap (hpiD hG D Φ))) ∧
+  (∃ bH : Trip3 ωP ωQs ωM → ℝ,
+    IsWalkFamily G (dataKind S) (fieldKind1 β) 𝔔 CH (-1) (δD / 2 ^ 5) (trip3W ωP ωQs ωM) bH KH ∧
+    ∀ Φ, good Φ → IsWalkExpansion KH Φ (LinearMap.toContinuousLinearMap (hpiD hG D Φ))) ∧
   -- (ii)
-  (∃ (I : Type) (ω : I → RWalk hD RW) (b : I → ℝ) (K : I → Quad S N → E →L[ℂ] F1),
-    IsWalkFamily G (dataKind S) (fieldKind1 β) 𝔔Y CH0 (-1) (θΓ / 2 ^ 5) ω b K ∧
-    (∀ ι (Φ Φ' : Quad S N), Φ.U = Φ'.U → K ι Φ = K ι Φ') ∧
+  (∃ bH0 : Trip3 ωG ωQsY ωY → ℝ,
+    IsWalkFamily G (dataKind S) (fieldKind1 β) 𝔔Y CH0 (-1) (θΓ / 2 ^ 5) (trip3W ωG ωQsY ωY) bH0 KH0 ∧
+    (∀ ι (Φ Φ' : Quad S N), Φ.U = Φ'.U → KH0 ι Φ = KH0 ι Φ') ∧
     ∀ Φ, goodY Φ → ∃ Inv : E →L[ℂ] E,
       (yop S hG D Φ.U + zsum hG γb hD).comp Inv = ContinuousLinearMap.id ℂ E ∧
       Inv.comp (yop S hG D Φ.U + zsum hG γb hD) = ContinuousLinearMap.id ℂ E ∧
-      IsWalkExpansion K Φ ((LinearMap.toContinuousLinearMap (Gv Φ)).comp
+      IsWalkExpansion KH0 Φ ((LinearMap.toContinuousLinearMap (Gv Φ)).comp
         ((LinearMap.toContinuousLinearMap (Qsa Φ)).comp Inv))) ∧
   -- (iii) and (iv)
-  (∃ (J : Type) (ωT : J → RWalk hD RW) (bT : J → ℝ) (KT : J → Quad S N → E3 →L[ℂ] E),
+  (∃ bT : Trip3 ωM ωQ ωW → ℝ,
     IsWalkFamily G (divKind β) (dataKind S) 𝔔 CT' 0 (δD / 2 ^ 4) ωT bT KT ∧
     (∀ t Φ s (c : LBond S), cm c ∉ enl (ωT t).first.1 0 → KT t Φ s c = 0) ∧
     (∀ Φ, good Φ → IsWalkExpansion KT Φ (LinearMap.toContinuousLinearMap
       (cinv (piFun hG (LBond S)) (Qa Φ ∘ₗ gpiD hG D Φ ∘ₗ Qsa Φ) ∘ₗ Qa Φ ∘ₗ gpiD hG D Φ ∘ₗ fSource Φ.U))) ∧
     (∀ t, (ωT t).double.cubes = doubledCubes (ωT t).cubes) ∧
-    (∃ bΔ : J → ℝ, IsWalkFamily G (fieldKind1 β) sourceKind1 𝔔 (CΔ' * CT' * γ) (-1) (δD / 2 ^ 6)
+    (∃ bΔ : Trip3 ωM ωQ ωW → ℝ, IsWalkFamily G (fieldKind1 β) sourceKind1 𝔔 (CΔ' * CT' * γ) (-1) (δD / 2 ^ 6)
       (fun t => (ωT t).double) bΔ (fun t Φ => deltaTerm (ωT t) (KT t) Φ)) ∧
     (∀ t Φ, Admissible hD RW 𝔔 (ωT t).X Φ →
       deltaTerm (ωT t) (KT t) Φ = LinearMap.toContinuousLinearMap (delta2w Φ.U (KT t Φ (Φ.K, Φ.ψ, Φ.p)))) ∧
@@ -180,7 +188,7 @@ theorem minimiser_walks_perS2 {G : GaugeGroup N} (hG : G.LieInput) {S : SeqDom} 
     dataFunctional ν (cinv (piFun hG (LBond S)) (Qa Φ ∘ₗ gpiD hG D Φ ∘ₗ Qsa Φ) (Qa Φ (gpiD hG D Φ A))) =
       2 * pairForm1 (PairConcrete.aC S) (hpiD hG D Φ ν) A
   := by
-  intro 𝔔 𝔔Y D E F1 E3 δπ δD c1 N2 CXinv CH CH0 CT' CΔ' Qa Qsa Gv good goodY
+  intro 𝔔 𝔔Y D E F1 E3 δπ δD c1 N2 CXinv CH CH0 CT' CΔ' Qa Qsa Gv good goodY ωM KM KH KH0 ωT KT
   have hgood : ∀ Φ, good Φ → Admissible hD RW 𝔔 Set.univ Φ := fun Φ h => h.1
   have hadmY : ∀ Φ, Admissible hD RW 𝔔 Set.univ Φ → Admissible hD RW 𝔔Y Set.univ Φ :=
     fun Φ h q r hq hr hX => hQY q r Φ (h q r hq hr hX)
@@ -188,19 +196,20 @@ theorem minimiser_walks_perS2 {G : GaugeGroup N} (hG : G.LieInput) {S : SeqDom} 
   have hL1 : (1 : ℝ) ≤ S.L := by exact_mod_cast S.Lpos
   have hRMp : (0 : ℝ) < ((S.R * S.L ^ S.mM : ℕ) : ℝ) := by linarith
   -- `cor:landau-block-inverse`(ii) with the supports and the first radii
-  obtain ⟨-, JM, ωM, bM, KM, hMf, hMs, hMr, hMx⟩ := landau_block_inverse_ii_supp hG h28 hsep hD β hδ₀ hr1 hr2 hlog
+  obtain ⟨-, bM, hMf, hMs, hMr, hMx⟩ := landau_block_inverse_ii_supp hG h28 hsep hD β hδ₀ hr1 hr2 hlog
     h𝔔 (good := good) hgood (fun Φ hg => hQlie Φ hg.1 hg.2.1) hCinv hθΓ hQ hPd hQs
     (fun Φ hg => eQ Φ hg.1 hg.2.1) (fun Φ hg => ePd Φ hg.1 hg.2.1 hg.2.2.1 hg.2.2.2)
     (fun Φ hg => eQs Φ hg.1 hg.2.1) hY hYU (fun Φ hg => eY Φ (hadmY Φ hg.1) hg.2.1) hpar hsmall hYs hYr
   -- (i)
-  obtain ⟨ωH, -, ⟨bH, hH⟩, hxH⟩ := minimiser_walks_i h28 hsep β hδ₀ hθΓ hLD hP hQs hMf
+  obtain ⟨⟨bH, hH⟩, hxH⟩ := minimiser_walks_i h28 hsep β hδ₀ hθΓ hLD hP hQs hMf
   -- (ii)
-  obtain ⟨ωH0, -, ⟨bH0, hH0⟩, hU0, hxH0⟩ := minimiser_walks_ii h28 hsep β hθΓ hθδ hLΓ hGf hQsY hY hGU hQsYU hYU
+  obtain ⟨⟨bH0, hH0⟩, hU0, hxH0⟩ := minimiser_walks_ii h28 hsep β hθΓ hθδ hLΓ hGf hQsY hY hGU hQsYU hYU
   -- (iii)
-  obtain ⟨ωT, hcT, ⟨bT, hfT⟩, hvT, hxT⟩ := minimiser_walks_iii h28 hsep β hδ₀ hθΓ hLD hL0 hMf hQ hW hMs
+  obtain ⟨⟨bT, hfT⟩, hvT, hxT⟩ := minimiser_walks_iii h28 hsep β hδ₀ hθΓ hLD hL0 hMf hQ hW hMs
+  have hcT : ∀ t, (ωT t).cubes = (ωM t.1.1).cubes ++ (ωQ t.1.2.1).cubes ++ (ωW t.1.2.2).cubes :=
+    fun t => (trip3W_cubes ωM ωQ ωW t).trans (List.append_assoc _ _ _).symm
   -- the expansion of (iii) at the actual operator
-  have expT : ∀ Φ, good Φ → IsWalkExpansion (fun (t : {t : JM × IQ × IW // (ωM t.1).Linked (ωQ t.2.1) ∧
-      (ωQ t.2.1).Linked (ωW t.2.2)}) (Φ : Quad S N) => (KM t.1.1 Φ).comp ((KQ t.1.2.1 Φ).comp (KW t.1.2.2 Φ))) Φ
+  have expT : ∀ Φ, good Φ → IsWalkExpansion (fun (t : Trip3 ωM ωQ ωW) (Φ : Quad S N) => (KM t.1.1 Φ).comp ((KQ t.1.2.1 Φ).comp (KW t.1.2.2 Φ))) Φ
       (LinearMap.toContinuousLinearMap (cinv (piFun hG (LBond S)) (Qa Φ ∘ₗ gpiD hG D Φ ∘ₗ Qsa Φ) ∘ₗ Qa Φ ∘ₗ
         gpiD hG D Φ ∘ₗ fSource Φ.U)) := fun Φ hg => by
     obtain ⟨Inv, h1, h2, hInvx, -⟩ := hMx Φ hg
@@ -258,8 +267,8 @@ theorem minimiser_walks_perS2 {G : GaugeGroup N} (hG : G.LieInput) {S : SeqDom} 
       _ = CΔ' := by simp only [CΔ', c1]; ring
   have hΔ' := (hΔ.mono_const (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hΔle hCT) hγ)).congr_params
     rfl rfl (show δD / 2 ^ 4 / 4 = δD / 2 ^ 6 by ring)
-  refine ⟨⟨_, ωH, bH, _, hH, fun Φ hg => ?_⟩, ⟨_, ωH0, bH0, _, hH0, hU0, fun Φ hg => ?_⟩,
-    ⟨_, ωT, bT, _, hfT, hvT, expT, hcub, ⟨bΔ, hΔ'⟩, hcore, fun Φ hg => ?_⟩, fun Φ ν A => minimiser_transpose hG D Φ ν A⟩
+  refine ⟨⟨bH, hH, fun Φ hg => ?_⟩, ⟨bH0, hH0, hU0, fun Φ hg => ?_⟩,
+    ⟨bT, hfT, hvT, expT, hcub, ⟨bΔ, hΔ'⟩, hcore, fun Φ hg => ?_⟩, fun Φ ν A => minimiser_transpose hG D Φ ν A⟩
   · -- (i): `H = G_πQ^*Inv`
     obtain ⟨Inv, h1, h2, hInvx, -⟩ := hMx Φ hg
     have hsplit := qgq_split hG γb hD Φ

@@ -45,7 +45,11 @@ theorem second_iii_core_x (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L) 
     {K₀ : ℝ → J₀ → Quad S N → E →L[ℂ] E}
     (hK₀ : ∀ x ∈ X, IsWalkFamily G (dataKind S) (dataKind S) 𝔔 C₀ 0 δ ω₀ b₀ (K₀ x))
     (hc₀ : ∀ j Φ, ContinuousOn (fun x => K₀ x j Φ) X) :
-    ∃ (J : Type) (ω : J → RWalk hD RW) (b : J → ℝ) (K : ℝ → J → Quad S N → E →L[ℂ] E),
+    let ωS := serW (prodW ω₁ ω₀)
+    let ω := Sum.elim ω₀ (prodW ω₀ ωS)
+    let K := fun x : ℝ => Sum.elim (K₀ x) (prodK (ω := ω₀) (ω' := ωS) (K₀ x)
+      (serK (ω := prodW ω₁ ω₀) (prodK (ω := ω₁) (ω' := ω₀) (fun ι Φ => -K₁ x ι Φ) (K₀ x))))
+    ∃ b : J₀ ⊕ ProdIdx ω₀ ωS → ℝ,
       (∀ x ∈ X, IsWalkFamily G (dataKind S) (dataKind S) 𝔔
         (C₀ + (S.toContSeq).c1 (1 / 4) (δ / 2 / 2) * (S.L : ℝ) ^ (0 : ℤ).natAbs * countN2 S.L RW * C₀ *
           (2 * ((S.toContSeq).c1 (1 / 4) δ * (S.L : ℝ) ^ (0 : ℤ).natAbs * countN2 S.L RW * θ₁ * C₀)))
@@ -60,6 +64,7 @@ theorem second_iii_core_x (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L) 
           (∀ μ : E, (∀ c, μ c ∈ G.lieC) → (∀ c, Inv μ c ∈ G.lieC) ∧ (Γ₀ + Dop) (Inv μ) = R μ ∧
             Inv ((Γ₀ + Dop) μ) = R μ) ∧
           IsWalkExpansion (K x) Φ Inv := by
+  intro ωSx ωx Kx
   have dk := dataKind_isBlockNorm (N := N) S hRM
   have dk0 : ∀ U (f : E) y, 0 ≤ (dataKind S).blk U f y := dk.nonneg
   obtain ⟨hwi, hwii⟩ := walk_expansion_product (hD := hD) (RW := RW) G h28 hsep
@@ -75,6 +80,8 @@ theorem second_iii_core_x (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L) 
   have step1 := fun x (hx : x ∈ X) => hwi (dataKind S) (dataKind S) (dataKind S) dk dk dk 𝔔 θ₁ C₀ 0 0 δ
     ω₁ b₁ (fun ι Φ => -K₁ x ι Φ) ω₀ b₀ (K₀ x) (hK₁n x hx) (hK₀ x hx) hδ hr1 (hp0 δ hδ)
   obtain ⟨-, ωW, hcW, -, -⟩ := step1 x₀ hx₀
+  obtain rfl : ωW = prodW ω₁ ω₀ := funext fun q => RWalk.ext_cubes (hcW q)
+  let ωW := prodW ω₁ ω₀
   let Wx := fun (x : ℝ) (q : {q : I₁ × J₀ // (ω₁ q.1).Linked (ω₀ q.2)}) (Φ : Quad S N) =>
     (-K₁ x q.1.1 Φ).comp (K₀ x q.1.2 Φ)
   let bW := fun (q : {q : I₁ × J₀ // (ω₁ q.1).Linked (ω₀ q.2)}) =>
@@ -91,6 +98,8 @@ theorem second_iii_core_x (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L) 
   -- step 2: the products `𝒲_{κ₁}⋯𝒲_{κ_m}`
   have step2 := fun x (hx : x ∈ X) => hwii (dataKind S) dk 𝔔 θW (δ / 2) ωW bW (Wx x) (hW x hx) hδ2 hr2 hθ
   obtain ⟨ωS, hcS, -, -⟩ := step2 x₀ hx₀
+  obtain rfl : ωS = serW (prodW ω₁ ω₀) := funext fun l => RWalk.ext_cubes (hcS l)
+  let ωS := serW (prodW ω₁ ω₀)
   let LS := {l : List {q : I₁ × J₀ // (ω₁ q.1).Linked (ω₀ q.2)} //
     l ≠ [] ∧ l.IsChain fun q q' => (ωW q).Linked (ωW q')}
   let bS := fun (l : LS) => (S.toContSeq).c1 (1 / 2) (δ / 2 / 2) ^ (l.1.length - 1) * (l.1.map bW).prod
@@ -107,6 +116,8 @@ theorem second_iii_core_x (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L) 
     (δ / 2 / 2) ω₀ b₀ (K₀ x) ωS bS (Sx x) ((hK₀ x hx).mono_rate dk0 (by linarith)) (hS x hx) hδ4 hr3
     (hp0 _ hδ4)
   obtain ⟨-, ωP, hcP, -, -⟩ := step3 x₀ hx₀
+  obtain rfl : ωP = prodW ω₀ (serW (prodW ω₁ ω₀)) := funext fun q => RWalk.ext_cubes (hcP q)
+  let ωP := prodW ω₀ (serW (prodW ω₁ ω₀))
   let Px := fun (x : ℝ) (q : {q : J₀ × LS // (ω₀ q.1).Linked (ωS q.2)}) (Φ : Quad S N) =>
     (K₀ x q.1.1 Φ).comp (Sx x q.1.2 Φ)
   let bP := fun (q : {q : J₀ × LS // (ω₀ q.1).Linked (ωS q.2)}) =>
@@ -120,8 +131,7 @@ theorem second_iii_core_x (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L) 
     subst e
     exact hf'.congr_params rfl (by norm_num) rfl
   -- step 4: the union with the terms of `(x + Γ_S(𝐔, 0))^{-1}`
-  refine ⟨J₀ ⊕ {q : J₀ × LS // (ω₀ q.1).Linked (ωS q.2)}, Sum.elim ω₀ ωP, Sum.elim b₀ bP,
-    fun x => Sum.elim (K₀ x) (Px x), fun x hx => ?_, fun j Φ => ?_, ?_⟩
+  refine ⟨Sum.elim b₀ bP, fun x hx => ?_, fun j Φ => ?_, ?_⟩
   · exact ((hK₀ x hx).mono_rate dk0 (by linarith : δ / 2 / 2 / 2 ≤ δ)).sumElim (hP x hx)
   · rcases j with j | q
     · exact hc₀ j Φ

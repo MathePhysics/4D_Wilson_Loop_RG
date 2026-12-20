@@ -38,6 +38,27 @@ lemma chainComp_four_s6 (o1 o2 : Option (Set (Bp S))) (Y3 : Set (Bp S)) (K : Fin
 
 variable {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R} {ΩD : Set (Tor (ellT S.L S.mT))}
 
+/-- The indices of `s6_family`: the diagonal tuples of the factors with `𝒢_□` attached. -/
+abbrev s6Idx {hD : GridDirichlet S hM hR ΩD} {RW : ℕ} {I0 I1 I2 Q : Type} (ω0 : I0 → RWalk hD RW) (ω1 : I1 → RWalk hD RW) (ω2 : I2 → RWalk hD RW) (ω3 : Q → RWalk hD RW) (ωZ : Q → RWalk hD RW) : Type :=
+  PdgIdx (by norm_num) (tup4 ω0 ω1 ω2 ω3) (tup4 (fun _ : I0 => (none : Option Q)) (fun _ : I1 => (none : Option Q)) (fun _ : I2 => (none : Option Q)) (fun x : Q => some x)) 3 (fun x : Q => x) ωZ
+
+/-- **The walks of `s6_family`.** -/
+abbrev s6W {hD : GridDirichlet S hM hR ΩD} {RW : ℕ} {I0 I1 I2 Q : Type} (ω0 : I0 → RWalk hD RW) (ω1 : I1 → RWalk hD RW) (ω2 : I2 → RWalk hD RW) (ω3 : Q → RWalk hD RW) (ωZ : Q → RWalk hD RW) :
+    s6Idx ω0 ω1 ω2 ω3 ωZ → RWalk hD RW :=
+  pdgW (by norm_num) (tup4 ω0 ω1 ω2 ω3) (tup4 (fun _ : I0 => (none : Option Q)) (fun _ : I1 => (none : Option Q)) (fun _ : I2 => (none : Option Q)) (fun x : Q => some x)) 3 (fun x : Q => x) ωZ
+
+/-- **The terms of `s6_family`.** -/
+abbrev s6K {hD : GridDirichlet S hM hR ΩD} {RW : ℕ} {I0 I1 I2 Q : Type} {ω0 : I0 → RWalk hD RW} {ω1 : I1 → RWalk hD RW} {ω2 : I2 → RWalk hD RW} {ω3 : Q → RWalk hD RW} {ωZ : Q → RWalk hD RW} (Y1 : Q → Option (Set (Bp S))) (Y2 : Q → Option (Set (Bp S))) (Y3 : Q → Set (Bp S))
+    (K0 : I0 → Quad S N → (Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin N) ℂ) →L[ℂ]
+      (Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin N) ℂ)) (K1 : I1 → Quad S N → (Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin N) ℂ) →L[ℂ]
+      (Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin N) ℂ)) (K2 : I2 → Quad S N → (Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin N) ℂ) →L[ℂ]
+      (Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin N) ℂ)) (K3 : Q → Quad S N → (Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin N) ℂ) →L[ℂ]
+      (Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin N) ℂ))
+    (KZ : Q → Quad S N → Form1 N (SequenceAverages.N0 S) →L[ℂ] (Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin N) ℂ)) :
+    s6Idx ω0 ω1 ω2 ω3 ωZ → Quad S N → Form1 N (SequenceAverages.N0 S) →L[ℂ]
+      (Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin N) ℂ) :=
+  pdgK (fun q => ![none, Y1 q, Y2 q, some (Y3 q), none]) (tup4 K0 K1 K2 K3) KZ
+
 /-- **(G10), (G11)**: the diagonal products `A₀ · 1_{Y₁(□)} · C · 1_{Y₂(□)} · A₂ · 1_{Y₃(□)} · K₃(□) · 𝒢_□`, with the
 factor `e^{-δD/4}` when the restriction set at the junction `i < 3` and `Y₃(□)` are `D` apart. -/
 theorem s6_family (G : GaugeGroup N) (hD : GridDirichlet S hM hR ΩD) (RW : ℕ) (h28 : 28 ≤ S.L)
@@ -63,40 +84,37 @@ theorem s6_family (G : GaugeGroup N) (hD : GridDirichlet S hM hR ΩD) (RW : ℕ)
     (i : Fin 5) (hi : i < 3) {D : ℝ} (hD0 : 0 ≤ D)
     (hYD : ∀ q (y y' : Bp S), inOpt (![none, Y1 q, Y2 q, some (Y3 q), none] i) y → y' ∈ Y3 q →
       D ≤ S.dF y.1 y'.1) :
-    ∃ (J : Type) (K' : J → Quad S N → Forms →L[ℂ] (Fine → Mat)),
-      (∃ (ω' : J → RWalk hD RW) (b' : J → ℝ),
+    (∃ b' : s6Idx ω0 ω1 ω2 ω3 ωZ → ℝ,
         IsWalkFamily G (sourceKind1 (N := N) (S := S)) sourceKind 𝔔
           ((S.toContSeq).c1 (1 / 4) (δ / 4) * (S.L : ℝ) ^ Sc * countN2 S.L RW *
             (Real.exp (-(δ * D / 4)) * (((S.toContSeq).c1 (1 / 4) δ * (S.L : ℝ) ^ Sc * countN2 S.L RW) ^ 3 *
               (B0 * B1 * B2 * B3)) * BZ))
-          (p0 + p1 + p2 + p3 + pZ) (δ / 4 / 2) ω' b' K') ∧
+          (p0 + p1 + p2 + p3 + pZ) (δ / 4 / 2)
+          (s6W ω0 ω1 ω2 ω3 ωZ) b' (s6K Y1 Y2 Y3 K0 K1 K2 K3 KZ)) ∧
       ∀ (Φ : Quad S N) (A0 A1 A2 : CL), Admissible hD RW 𝔔 Set.univ Φ →
         IsWalkExpansion K0 Φ A0 → IsWalkExpansion K1 Φ A1 → IsWalkExpansion K2 Φ A2 →
-        IsWalkExpansion K' Φ (∑ q, (A0.comp
+        IsWalkExpansion (s6K (ω0 := ω0) (ω1 := ω1) (ω2 := ω2) (ω3 := ω3) (ωZ := ωZ) Y1 Y2 Y3 K0 K1 K2 K3 KZ) Φ (∑ q, (A0.comp
           ((restA (fun _ => restCLM S N) ![none, Y1 q, Y2 q, some (Y3 q), none] 1).comp (A1.comp
             ((restA (fun _ => restCLM S N) ![none, Y1 q, Y2 q, some (Y3 q), none] 2).comp (A2.comp
               ((restCLM S N (⋃ y ∈ Y3 q, (blockOf y : Set Fine))).comp (K3 q Φ))))))).comp (KZ q Φ)) := by
   let I : Fin 4 → Type := ![I0, I1, I2, Q]
-  let ω : (i : Fin 4) → I i → RWalk hD RW := fun i => match i with
-    | 0 => ω0 | 1 => ω1 | 2 => ω2 | 3 => ω3
+  let ω : (i : Fin 4) → I i → RWalk hD RW := tup4 ω0 ω1 ω2 ω3
   let b : (i : Fin 4) → I i → ℝ := fun i => match i with
     | 0 => b0 | 1 => b1 | 2 => b2 | 3 => b3
-  let K : (i : Fin 4) → I i → Quad S N → CL := fun i => match i with
-    | 0 => K0 | 1 => K1 | 2 => K2 | 3 => K3
-  let loc : (i : Fin 4) → I i → Option Q := fun i => match i with
-    | 0 => fun _ => none | 1 => fun _ => none | 2 => fun _ => none | 3 => fun x => some x
+  let K : (i : Fin 4) → I i → Quad S N → CL := tup4 K0 K1 K2 K3
+  let loc : (i : Fin 4) → I i → Option Q := tup4 (fun _ : I0 => (none : Option Q)) (fun _ : I1 => (none : Option Q)) (fun _ : I2 => (none : Option Q)) (fun x : Q => some x)
   have hfam : ∀ i : Fin 4, IsWalkFamily G (sourceKind (N := N) (S := S)) sourceKind 𝔔 (![B0, B1, B2, B3] i)
       (![p0, p1, p2, p3] i) δ (ω i) (b i) (K i) := by
     intro i
     fin_cases i
     exacts [h0, h1, h2, h3]
-  obtain ⟨J, K', -, hSep, hE⟩ := prod_diag_G G hD RW h28 hsep 4 (by norm_num) hδ hSc hr1 hlog hr2 hr4 𝔔
+  obtain ⟨-, hSep, hE⟩ := prod_diag_G G hD RW h28 hsep 4 (by norm_num) hδ hSc hr1 hlog hr2 hr4 𝔔
     ![B0, B1, B2, B3] ![p0, p1, p2, p3] ω b K hfam hp loc 3 (fun x => x) (fun _ => rfl)
     (fun q => ![none, Y1 q, Y2 q, some (Y3 q), none]) hZ hpZ
-  obtain ⟨ω', b', hF⟩ := hSep i 3 D hi hD0 fun q y y' hy hy' => hYD q y y' hy hy'
+  obtain ⟨b', hF⟩ := hSep i 3 D hi hD0 fun q y y' hy hy' => hYD q y y' hy hy'
   have hp4 : ∏ i, ![B0, B1, B2, B3] i = B0 * B1 * B2 * B3 := by
     rw [Fin.prod_univ_four]; rfl
-  refine ⟨J, K', ⟨ω', b', hF.recast ?_ ?_ (fun _ => rfl) (fun _ _ => rfl)⟩, fun Φ A0 A1 A2 hΦ hA0 hA1 hA2 => ?_⟩
+  refine ⟨⟨b', hF.recast ?_ ?_ (fun _ => rfl) (fun _ _ => rfl)⟩, fun Φ A0 A1 A2 hΦ hA0 hA1 hA2 => ?_⟩
   · rw [hp4]
   · simp [Fin.sum_univ_four]
   · let Kop : Q → Fin 4 → CL := fun q i => match i with

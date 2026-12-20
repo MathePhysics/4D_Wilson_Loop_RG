@@ -9,7 +9,7 @@ after the conversions `src_in` (inputs of `Q'^*`), `famA_src` (outputs of `Q'`).
 the left (`cpi_family`: the block norm of `cπg` is at most `|c|√N` times that of `g`, and `cπ` commutes with the
 adjoint action of `G^c`). The expansions hold at the good configurations at which `D_κπ = πD_κ` (links in `G^c`) and
 `Q'π = πQ'` (transports in `G^c`).
-* `cpi_blk`, `cpi_act`, `cpi_family`, `HasGlobFam`, `GoodG`, `gw_global_families`. -/
+* `cpi_blk`, `cpi_act`, `cpi_family`, `GoodG`, `gw_global_families`. -/
 
 open scoped Matrix.Norms.L2Operator
 
@@ -69,12 +69,65 @@ local notation "Op" => Module.End ℂ (Fine → Mat)
 local notation "CL" => (Fine → Mat) →L[ℂ] (Fine → Mat)
 local notation "a0c" => (((SequenceAverages.a0 S : ℝ) : ℂ))
 
-/-- **A family of sources with an expansion of `A` at the configurations of `P`.** -/
-def HasGlobFam {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R} {ΩD : Set (Tor (ellT S.L S.mT))}
-    (hD : GridDirichlet S hM hR ΩD) (RW : ℕ) (G : GaugeGroup N) (𝔔 : DomFamily (S := S) (hM := hM) (hR := hR) (N := N))
-    (B : ℝ) (p : ℤ) (δ : ℝ) (P : Quad S N → Prop) (A : Quad S N → CL) : Prop :=
-  ∃ (I : Type) (ω : I → RWalk hD RW) (b : I → ℝ) (K : I → Quad S N → CL),
-    IsWalkFamily G (sourceKind (N := N) (S := S)) sourceKind 𝔔 B p δ ω b K ∧ ∀ Φ, P Φ → IsWalkExpansion K Φ (A Φ)
+/-- **An explicit family with an expansion of `A` at the configurations of `P`**: the walks `ω` and the terms `K` are
+given, the numbers `b` asserted. -/
+def HasFamE {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R} {ΩD : Set (Tor (ellT S.L S.mT))}
+    {hD : GridDirichlet S hM hR ΩD} {RW : ℕ} {E₁ E₂ : Type*} [NormedAddCommGroup E₁] [NormedSpace ℂ E₁]
+    [NormedAddCommGroup E₂] [NormedSpace ℂ E₂] (G : GaugeGroup N) (κ₁ : ObjKind (N := N) (S := S) E₁)
+    (κ₂ : ObjKind (N := N) (S := S) E₂) (𝔔 : DomFamily (S := S) (hM := hM) (hR := hR) (N := N)) (B : ℝ) (p : ℤ)
+    (δ : ℝ) (P : Quad S N → Prop) {I : Type} (ω : I → RWalk hD RW) (K : I → Quad S N → E₁ →L[ℂ] E₂)
+    (A : Quad S N → E₁ →L[ℂ] E₂) : Prop :=
+  ∃ b : I → ℝ, IsWalkFamily G κ₁ κ₂ 𝔔 B p δ ω b K ∧ ∀ Φ, P Φ → IsWalkExpansion K Φ (A Φ)
+
+section HasFamE
+
+variable {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R} {ΩD : Set (Tor (ellT S.L S.mT))}
+  {hD : GridDirichlet S hM hR ΩD} {RW : ℕ} {E₁ E₂ : Type*} [NormedAddCommGroup E₁] [NormedSpace ℂ E₁]
+  [NormedAddCommGroup E₂] [NormedSpace ℂ E₂] {G : GaugeGroup N} {κ₁ : ObjKind (N := N) (S := S) E₁}
+  {κ₂ : ObjKind (N := N) (S := S) E₂} {𝔔 : DomFamily (S := S) (hM := hM) (hR := hR) (N := N)} {P : Quad S N → Prop}
+
+/-- Equal terms give the same explicit family. -/
+lemma HasFamE.congrK {B : ℝ} {p : ℤ} {δ : ℝ} {I : Type} {ω : I → RWalk hD RW} {K K' : I → Quad S N → E₁ →L[ℂ] E₂}
+    {A : Quad S N → E₁ →L[ℂ] E₂} (h : HasFamE G κ₁ κ₂ 𝔔 B p δ P ω K A) (hK : ∀ ι Φ, K ι Φ = K' ι Φ) :
+    HasFamE G κ₁ κ₂ 𝔔 B p δ P ω K' A := by
+  obtain ⟨b, hf, hx⟩ := h
+  refine ⟨b, hf.recast rfl rfl (fun _ => rfl) hK, fun Φ hΦ f => ?_⟩
+  have := hx Φ hΦ f
+  simp only [hK] at this
+  exact this
+
+/-- **The union of two explicit families** is an explicit family of the sum. -/
+lemma HasFamE.union {B₁ B₂ : ℝ} {p : ℤ} {δ : ℝ} {I₁ I₂ : Type} {ω₁ : I₁ → RWalk hD RW} {ω₂ : I₂ → RWalk hD RW}
+    {K₁ : I₁ → Quad S N → E₁ →L[ℂ] E₂} {K₂ : I₂ → Quad S N → E₁ →L[ℂ] E₂} {A₁ A₂ : Quad S N → E₁ →L[ℂ] E₂}
+    (h₁ : HasFamE G κ₁ κ₂ 𝔔 B₁ p δ P ω₁ K₁ A₁) (h₂ : HasFamE G κ₁ κ₂ 𝔔 B₂ p δ P ω₂ K₂ A₂) :
+    HasFamE G κ₁ κ₂ 𝔔 (B₁ + B₂) p δ P (Sum.elim ω₁ ω₂) (Sum.elim K₁ K₂) (fun Φ => A₁ Φ + A₂ Φ) := by
+  obtain ⟨b₁, hf₁, hx₁⟩ := h₁
+  obtain ⟨b₂, hf₂, hx₂⟩ := h₂
+  exact ⟨Sum.elim b₁ b₂, hf₁.sum hf₂, fun Φ hΦ => (hx₁ Φ hΦ).sum (hx₂ Φ hΦ)⟩
+
+/-- A family of an equal operator, with an equal constant. -/
+lemma HasFamE.congr {B B' : ℝ} {p : ℤ} {δ : ℝ} {I : Type} {ω : I → RWalk hD RW} {K : I → Quad S N → E₁ →L[ℂ] E₂}
+    {A A' : Quad S N → E₁ →L[ℂ] E₂} (h : HasFamE G κ₁ κ₂ 𝔔 B p δ P ω K A) (hB : B = B')
+    (hA : ∀ Φ, P Φ → A Φ = A' Φ) : HasFamE G κ₁ κ₂ 𝔔 B' p δ P ω K A' := by
+  obtain ⟨b, hf, hx⟩ := h
+  subst hB
+  exact ⟨b, hf, fun Φ hΦ => hA Φ hΦ ▸ hx Φ hΦ⟩
+
+/-- An explicit family at a smaller set of configurations. -/
+lemma HasFamE.mono_P {B : ℝ} {p : ℤ} {δ : ℝ} {I : Type} {ω : I → RWalk hD RW} {K : I → Quad S N → E₁ →L[ℂ] E₂}
+    {A : Quad S N → E₁ →L[ℂ] E₂} {P' : Quad S N → Prop} (h : HasFamE G κ₁ κ₂ 𝔔 B p δ P ω K A)
+    (hP : ∀ Φ, P' Φ → P Φ) : HasFamE G κ₁ κ₂ 𝔔 B p δ P' ω K A := by
+  obtain ⟨b, hf, hx⟩ := h
+  exact ⟨b, hf, fun Φ hΦ => hx Φ (hP Φ hΦ)⟩
+
+end HasFamE
+
+/-- **The terms `a₀D_κG'_ω` and `a₀D_κG'_ωQ'^*`** (`lem:sup-walks` with `𝒟 = D_κ`). -/
+abbrev supKD {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R} {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM)
+    (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) (κ : Fin 4) (rQ : Bool) (j : SupIdx hD)
+    (Φ : Quad S N) : CL :=
+  LinearMap.toContinuousLinearMap (a0c • (diffSel Φ.U (some (false, κ)) * supG hme heM hD j Φ *
+    (if rQ then Qsd S Φ.U else 1)))
 
 /-- **The good configurations** of the expansions: admissible, `WalkConfig`, links and transports in `G^c`. -/
 def GoodG {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R} (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT))))
@@ -123,30 +176,35 @@ theorem gw_global_families (G : GaugeGroup N) (hG : G.LieInput) (hsup : SupWalks
       21 * (S.L : ℝ) * (S.L : ℝ) ^ S.mM ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) →
       2 * ((5 : ℝ) ^ 4 + 3 ^ 4 + (2 * (S.L : ℝ) + 3) ^ 4) * Cw ≤ (S.L : ℝ) ^ S.mM →
     ∀ (RW : ℕ) (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) (κ : Fin 4),
-      HasGlobFam hD RW G (Qw (hM := hM) (hR := hR) (N := N) G cw)
+      HasFamE G sourceKind sourceKind (Qw (hM := hM) (hR := hR) (N := N) G cw)
         (‖(((SequenceAverages.a0 S : ℝ) : ℂ))‖ * Real.sqrt N * (48 * Cn * Bsf)) 1 (δsf / 2) (GoodG hD RW G cw aw)
+        (supWalk hD RW) (fun j Φ => ((((SequenceAverages.a0 S : ℝ) : ℂ)) • piL hG S).comp (supKD hme heM hD κ false j Φ))
         (fun Φ => LinearMap.toContinuousLinearMap (DdL true Φ.U κ * (piF0 hG Set.univ * Gaop Φ.U))) ∧
-      HasGlobFam hD RW G (Qw (hM := hM) (hR := hR) (N := N) G cw) (Real.sqrt N * (2 * (48 * Cn * Bsf))) 2 (δsf / 2)
-        (GoodG hD RW G cw aw)
+      HasFamE G sourceKind sourceKind (Qw (hM := hM) (hR := hR) (N := N) G cw) (Real.sqrt N * (2 * (48 * Cn * Bsf)))
+        2 (δsf / 2) (GoodG hD RW G cw aw) (supWalk hD RW) (fun j Φ => ((1 : ℂ) • piL hG S).comp (supKA hme heM hD j Φ))
         (fun Φ => LinearMap.toContinuousLinearMap (Qd S Φ.U * (piF0 hG Set.univ * Gaop Φ.U))) ∧
-      HasGlobFam hD RW G (Qw (hM := hM) (hR := hR) (N := N) G cw) (48 * Cn * Bsf) 2 (δsf / 2) (GoodG hD RW G cw aw)
+      HasFamE G sourceKind sourceKind (Qw (hM := hM) (hR := hR) (N := N) G cw) (48 * Cn * Bsf) 2 (δsf / 2)
+        (GoodG hD RW G cw aw) (supWalk hD RW) (supKG hme heM hD)
         (fun Φ => LinearMap.toContinuousLinearMap (Gaop Φ.U)) ∧
-      HasGlobFam hD RW G (Qw (hM := hM) (hR := hR) (N := N) G cw) (Real.sqrt N * (48 * Cn * Bsf)) 2 (δsf / 2)
-        (GoodG hD RW G cw aw)
+      HasFamE G sourceKind sourceKind (Qw (hM := hM) (hR := hR) (N := N) G cw) (Real.sqrt N * (48 * Cn * Bsf)) 2
+        (δsf / 2) (GoodG hD RW G cw aw) (supWalk hD RW) (fun j Φ => ((1 : ℂ) • piL hG S).comp (supKG hme heM hD j Φ))
         (fun Φ => LinearMap.toContinuousLinearMap (piF0 hG Set.univ * Gaop Φ.U)) ∧
-      HasGlobFam hD RW G (Qw (hM := hM) (hR := hR) (N := N) G cw)
+      HasFamE G sourceKind sourceKind (Qw (hM := hM) (hR := hR) (N := N) G cw)
         (‖(((SequenceAverages.a0 S : ℝ) : ℂ))‖ * Real.sqrt N * (2 * (48 * Cn * Bsf))) 1 (δsf / 2)
         (GoodG hD RW G cw aw)
+        (supWalk hD RW) (fun j Φ => ((((SequenceAverages.a0 S : ℝ) : ℂ)) • piL hG S).comp (supKD hme heM hD κ true j Φ))
         (fun Φ => LinearMap.toContinuousLinearMap (DdL true Φ.U κ * (piF0 hG Set.univ * Gaop Φ.U) * Qsd S Φ.U)) := by
   obtain ⟨m₀, e₀, mw, aw, cw, Cn, Bsf, Cw, δsf, haw, hcw, hCn, hBsf, hCw, hδ, h⟩ := hsup R₀ h28
   refine ⟨m₀, e₀, mw, aw, cw, Cn, Bsf, Cw, δsf, haw, hcw, hCn, hBsf, hCw, hδ, ?_⟩
   intro S hSL hM hR e m' hme heM h1 h2 h3 h4 h5 h6 h7 h8 h9 RW hD κ
   have hsq : 0 ≤ Real.sqrt N := Real.sqrt_nonneg _
   -- `G_a` and `Q'G_a`
-  obtain ⟨ωA, -, hAfam, hAexp⟩ := (h S hSL hM hR hme heM h1 h2 h3 h4 h5 h6 h7 h8 h9 RW hD none true false).1
-  obtain ⟨ωG, -, hGfam, hGexp⟩ := (h S hSL hM hR hme heM h1 h2 h3 h4 h5 h6 h7 h8 h9 RW hD none false false).1
+  obtain ⟨ωA, hcA, hAfam, hAexp⟩ := (h S hSL hM hR hme heM h1 h2 h3 h4 h5 h6 h7 h8 h9 RW hD none true false).1
+  obtain ⟨ωG, hcG, hGfam, hGexp⟩ := (h S hSL hM hR hme heM h1 h2 h3 h4 h5 h6 h7 h8 h9 RW hD none false false).1
+  obtain rfl : ωA = supWalk hD RW := funext fun j => RWalk.ext_cubes (hcA j)
+  obtain rfl : ωG = supWalk hD RW := funext fun j => RWalk.ext_cubes (hcG j)
   have hA1 : IsWalkFamily G (sourceKind (N := N) (S := S)) pointDataKind (Qw (hM := hM) (hR := hR) (N := N) G cw)
-      (2 * (48 * Cn * Bsf)) 2 (δsf / 2) ωA
+      (2 * (48 * Cn * Bsf)) 2 (δsf / 2) (supWalk hD RW)
       (fun j => 2 * (24 * Cn * Bsf) * (Cw / (S.L : ℝ) ^ S.mM) ^ j.1.2.length)
       (fun j Φ => LinearMap.toContinuousLinearMap ((((SequenceAverages.a0 S : ℝ) : ℂ) ^ 2) • (Qd S Φ.U *
         WalksG.walkTerm (DeltaS S.toDomSeq Φ.U (Wf S Φ.U)) (hCDir S hM hR hD)
@@ -172,21 +230,24 @@ theorem gw_global_families (G : GaugeGroup N) (hG : G.LieInput) (hsup : SupWalks
       convert hGexp Φ ⟨hΦ.1, hΦ.2.1⟩ using 2
       simp [Gaop, Gp', diffSel]
   -- `a₀D_κG'` and `a₀D_κG'Q'^*`
-  obtain ⟨ωD, -, hDfam, hDexp⟩ :=
+  obtain ⟨ωD, hcD, hDfam, hDexp⟩ :=
     (h S hSL hM hR hme heM h1 h2 h3 h4 h5 h6 h7 h8 h9 RW hD (some (false, κ)) false false).1
-  obtain ⟨ωE, -, hEfam, hEexp⟩ :=
+  obtain ⟨ωE, hcE, hEfam, hEexp⟩ :=
     (h S hSL hM hR hme heM h1 h2 h3 h4 h5 h6 h7 h8 h9 RW hD (some (false, κ)) false true).1
+  obtain rfl : ωD = supWalk hD RW := funext fun j => RWalk.ext_cubes (hcD j)
+  obtain rfl : ωE = supWalk hD RW := funext fun j => RWalk.ext_cubes (hcE j)
   have hDs := hDfam.congr_params (B' := 48 * Cn * Bsf) (p' := 1) (by norm_num) (by simp) rfl
   have hEs := (hEfam.congr_params (B' := 2 * (48 * Cn * Bsf)) (p' := 1) (by norm_num) (by simp) rfl).src_in
   have hU2 : ∀ U : Config N (SequenceAverages.N0 S), Gaop U = (((SequenceAverages.a0 S : ℝ) : ℂ)) ^ 2 •
       cinv (piD (S.ef ⁻¹' (Set.univ : Set (Tor (ellT S.L S.mT))))) (DeltaS S.toDomSeq U (Wf S U)) := fun U => rfl
-  refine ⟨⟨_, _, _, _, (cpi_family hG hDs (((SequenceAverages.a0 S : ℝ) : ℂ))).congr_params (by ring) rfl rfl,
-      fun Φ hΦ => ?_⟩,
-    ⟨_, _, _, _, (cpi_family hG hAs 1).congr_params (by simp) rfl rfl, fun Φ hΦ => ?_⟩,
-    ⟨_, _, _, _, hGs, fun Φ hΦ => (hGx Φ hΦ).congrK fun j => rfl⟩,
-    ⟨_, _, _, _, (cpi_family hG hGs 1).congr_params (by simp) rfl rfl, fun Φ hΦ => ?_⟩,
-    ⟨_, _, _, _, (cpi_family hG hEs (((SequenceAverages.a0 S : ℝ) : ℂ))).congr_params (by ring) rfl rfl,
-      fun Φ hΦ => ?_⟩⟩
+  refine ⟨HasFamE.congrK ⟨_, (cpi_family hG hDs (((SequenceAverages.a0 S : ℝ) : ℂ))).congr_params (by ring) rfl rfl,
+      fun Φ hΦ => ?_⟩ (fun j Φ => by simp [supKD]),
+    ⟨_, (cpi_family hG hAs 1).congr_params (by simp) rfl rfl, fun Φ hΦ => ?_⟩,
+    HasFamE.congrK ⟨_, hGs, fun Φ hΦ => (hGx Φ hΦ).congrK fun j => rfl⟩ (fun j Φ => by simp [diffSel]),
+    HasFamE.congrK ⟨_, (cpi_family hG hGs 1).congr_params (by simp) rfl rfl, fun Φ hΦ => ?_⟩
+      (fun j Φ => by simp [diffSel]),
+    HasFamE.congrK ⟨_, (cpi_family hG hEs (((SequenceAverages.a0 S : ℝ) : ℂ))).congr_params (by ring) rfl rfl,
+      fun Φ hΦ => ?_⟩ (fun j Φ => by simp [supKD])⟩
   · refine exp_cpi hG _ (hDexp Φ ⟨hΦ.1, hΦ.2.1⟩) ?_
     rw [cpi_toCL]
     refine congrArg LinearMap.toContinuousLinearMap ?_

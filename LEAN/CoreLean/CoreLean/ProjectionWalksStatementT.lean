@@ -1,5 +1,4 @@
-import CoreLean.WS1
-import CoreLean.LocalUnitsFinal
+import CoreLean.PWDefs
 
 /-! # The statement of `lem:projection-walks` at `Ω_D = 𝕋`
 
@@ -31,9 +30,11 @@ open SequenceOperators ConcretePairing SFBounds
 variable {N : ℕ} [NeZero N]
 
 open Classical in
-/-- **`lem:projection-walks`** (core l. 10062) at `Ω_D = 𝕋`. -/
+/-- **`lem:projection-walks`** (core l. 10062) at `Ω_D = 𝕋`, with the families of the proof: the products
+`pwPW`, `pwPK` of the families of `G' = G_aπ` (`supWalk`, `supKG`), of `C` (`sbiWT`, `sbiKT`) and of one cube, and
+`pwDW`, `pwDK`. -/
 def ProjectionWalksStatementT (G : GaugeGroup N) (hG : G.LieInput) : Prop :=
-  ∀ R₀ : SeqDom, 28 ≤ R₀.L → ∀ β : ℝ, 0 < β → β < 1 → ∀ (RW : ℕ), 2 ≤ RW →
+  ∀ R₀ : SeqDom, 28 ≤ R₀.L → ∀ β : ℝ, 0 < β → β < 1 → ∀ (RW : ℕ) (hRW : 2 ≤ RW),
   ∃ (m₀ e₀ mw : ℕ) (au cu CP δ₀ : ℝ), 0 < au ∧ 0 < cu ∧ 0 < δ₀ ∧
   ∀ S : SeqDom, S.L = R₀.L → ∀ (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R) {e m' : ℕ} (hme : m' + 1 ≤ e)
     (heM : e + 1 ≤ S.mM),
@@ -48,15 +49,17 @@ def ProjectionWalksStatementT (G : GaugeGroup N) (hG : G.LieInput) : Prop :=
   let good := fun Φ : Quad S N => Admissible hD RW 𝔔 Set.univ Φ ∧ WalkConfig G S Set.univ au Φ.U
   let Pop := fun U : Config N (SequenceAverages.N0 S) =>
     SFBounds.PsD S hG (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) U 1 D
-  (∃ (I : Type) (ω : I → RWalk hD RW) (b : I → ℝ)
-      (K : I → Quad S N → (Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin N) ℂ) →L[ℂ]
-        (Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin N) ℂ)),
-    IsWalkFamily G sourceKind (fieldKind β) 𝔔 CP (-1) (δ₀ / 2 ^ 6) ω b K ∧
-    ∀ Φ, good Φ → IsWalkExpansion K Φ (LinearMap.toContinuousLinearMap (Pop Φ.U))) ∧
-  ∃ (I : Type) (ω : I → RWalk hD RW) (b : I → ℝ)
-      (K : I → Quad S N → Form1 N (SequenceAverages.N0 S) →L[ℂ] Form1 N (SequenceAverages.N0 S)),
-    IsWalkFamily G (fieldKind1 β) sourceKind1 𝔔 CP (-1) (δ₀ / 2 ^ 8) ω b K ∧
-    ∀ Φ, good Φ → IsWalkExpansion K Φ
+  (∃ b : ProdIdx (supWalk hD RW) (prodW (walkZ hD RW) (prodW (sbiWT hD RW hRW) (prodW (walkZ hD RW)
+      (supWalk hD RW)))) → ℝ,
+    IsWalkFamily G sourceKind (fieldKind β) 𝔔 CP (-1) (δ₀ / 2 ^ 6) (pwPW (supWalk hD RW) (sbiWT hD RW hRW)) b
+      (pwPK hG (supKG hme heM hD) (sbiKT hG hme heM hD RW hRW)) ∧
+    ∀ Φ, good Φ → IsWalkExpansion (pwPK hG (ωG := supWalk hD RW) (ωC := sbiWT hD RW hRW) (supKG hme heM hD)
+      (sbiKT hG hme heM hD RW hRW)) Φ (LinearMap.toContinuousLinearMap (Pop Φ.U))) ∧
+  ∃ b : ProdIdx (walkZ hD RW) (prodW (pwPW (supWalk hD RW) (sbiWT hD RW hRW)) (walkZ hD RW)) → ℝ,
+    IsWalkFamily G (fieldKind1 β) sourceKind1 𝔔 CP (-1) (δ₀ / 2 ^ 8) (pwDW (supWalk hD RW) (sbiWT hD RW hRW)) b
+      (pwDK hG (supKG hme heM hD) (sbiKT hG hme heM hD RW hRW)) ∧
+    ∀ Φ, good Φ → IsWalkExpansion (pwDK hG (ωG := supWalk hD RW) (ωC := sbiWT hD RW hRW) (supKG hme heM hD)
+      (sbiKT hG hme heM hD RW hRW)) Φ
       (LinearMap.toContinuousLinearMap (D0L a Φ.U ∘ₗ Pop Φ.U ∘ₗ Ds1L a Φ.U))
 
 end WalkFamilies

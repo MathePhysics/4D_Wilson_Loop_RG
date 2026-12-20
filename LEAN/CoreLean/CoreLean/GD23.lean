@@ -1,4 +1,5 @@
 import CoreLean.GD22
+import CoreLean.WalkProdIdx
 import CoreLean.WalkEnds0
 
 /-! # `lem:g-walks`: the family of `G` from the families of `G_0` and `πR_Gπ`
@@ -9,7 +10,7 @@ BALABAN_CORE.tex, proof of `lem:g-walks` (l. 9984–9988): "the series `Σ_{n≥
 `(2θ, 0, δ/2)` and, at an admissible configuration, a two-sided inverse `S` of `I - πR_Gπ` whose expansion is `S - I`;
 part (i) gives the product of the family of `G_0` (the terms `h_□G_□h_□`, from `1`-forms to fields, exponent `1`) with it;
 the union with the family of `G_0` is an expansion of `G_0 + G_0(S - I) = G_0S`, which is `G` (`vector_cinv_of_inverse`).
-* `gw_G_family`. -/
+* `gwChainIdx`, `gwChainW`, `gwChainK`, `gwGW`, `gwGK`, `gw_G_family`. -/
 
 open scoped Matrix.Norms.L2Operator
 
@@ -36,6 +37,33 @@ local notation "Forms" => Form1 N (SequenceAverages.N0 S)
 local notation "cl" => LinearMap.toContinuousLinearMap
 local notation "DD" => S.ef ⁻¹' (Set.univ : Set (Tor (ellT S.L S.mT)))
 
+/-- The chains of linked indices of the family of `R` (the indices of the series `Σ_{n ≥ 1} R^n`). -/
+abbrev gwChainIdx {hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))} {RW : ℕ} {IR : Type}
+    (ωR : IR → RWalk hD RW) : Type :=
+  {l : List IR // l ≠ [] ∧ l.IsChain fun ι ι' => (ωR ι).Linked (ωR ι')}
+
+/-- The walk of a chain of the family of `R`. -/
+abbrev gwChainW {hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))} {RW : ℕ} {IR : Type}
+    (ωR : IR → RWalk hD RW) (j : gwChainIdx ωR) : RWalk hD RW :=
+  chainRW ωR j.1 j.2.1 j.2.2
+
+/-- The term of a chain of the family of `R`: `R_{ι₁}⋯R_{ι_n}`. -/
+abbrev gwChainK {hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))} {RW : ℕ} {IR : Type}
+    {ωR : IR → RWalk hD RW} (KR : IR → Quad S N → Forms →L[ℂ] Forms) (j : gwChainIdx ωR) (Φ : Quad S N) :
+    Forms →L[ℂ] Forms :=
+  j.1.foldr (fun ι T => (KR ι Φ).comp T) (ContinuousLinearMap.id ℂ Forms)
+
+/-- **The walks of the family of `G`**: those of `G₀` and of the products of `G₀` with the chains of `R`. -/
+abbrev gwGW {hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))} {RW : ℕ} {I0 IR : Type}
+    (ω0 : I0 → RWalk hD RW) (ωR : IR → RWalk hD RW) : I0 ⊕ ProdIdx ω0 (gwChainW ωR) → RWalk hD RW :=
+  Sum.elim ω0 (prodW ω0 (gwChainW ωR))
+
+/-- **The terms of the family of `G`**: `G₀` and `G₀R_{ι₁}⋯R_{ι_n}`. -/
+abbrev gwGK {hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))} {RW : ℕ} {I0 IR : Type}
+    {ω0 : I0 → RWalk hD RW} {ωR : IR → RWalk hD RW} (K0 : I0 → Quad S N → Forms →L[ℂ] Forms)
+    (KR : IR → Quad S N → Forms →L[ℂ] Forms) : I0 ⊕ ProdIdx ω0 (gwChainW ωR) → Quad S N → Forms →L[ℂ] Forms :=
+  Sum.elim K0 (prodK K0 (gwChainK KR))
+
 /-- **The family of `G`** from a family of `G_0` (fields, exponent `1`) and a family of `πR_Gπ` (exponent `0`). -/
 theorem gw_G_family {RW : ℕ} (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R)
     {𝔔 : DomFamily (S := S) (hM := hM) (hR := hR) (N := N)} {P : Quad S N → Prop} (β : ℝ)
@@ -51,7 +79,8 @@ theorem gw_G_family {RW : ℕ} (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * 
       2 * (T.L : ℝ) ≤ ((T.R * T.L ^ T.mM : ℕ) : ℝ))
     (hK : ∀ Φ, P Φ → ∀ q, (toDomainsDirichlet S hM hR hD).InD q →
       IsUnit (ckern (piF1 hG (scalarCubeDir hM hR hme heM hD q)) (vectorCubeOp hM hR hme heM hD hG Φ.U q)))
-    (hRf : HasFam11 hD RW G 𝔔 θ 0 δ P (fun Φ => cl ((piF1 hG DD *
+    {IR : Type} {ωR : IR → RWalk hD RW} {KR : IR → Quad S N → Forms →L[ℂ] Forms}
+    (hRf : HasFamE G sourceKind1 sourceKind1 𝔔 θ 0 δ P ωR KR (fun Φ => cl ((piF1 hG DD *
       WalkIdentities.RG (Asop S hG Φ.U) (Asop S hG Φ.U - DeltaAD S hG (fun _ => True) (fun W => LogM (W : Mat)) Φ.U 1 DD
         (Complex.ofReal_ne_zero.2 (SequenceAverages.a0_pos S).ne'))
       (vectorCubeProjectionPart hM hR hme heM hD hG Φ.U) (fun q => HL (hWDir S hM hR hD q))
@@ -62,31 +91,35 @@ theorem gw_G_family {RW : ℕ} (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * 
       (vectorCubeGreen hM hR hme heM hD hG Φ.U))))
     (h0r : ∀ ι, (ω0 ι).first.2 = 0) (h0L : LieValued G K0)
     (h0V : ∀ ι Φ f μ x, x ∉ enl (ω0 ι).first.1 0 → K0 ι Φ f μ x = 0) :
-    ∃ (I : Type) (ω : I → RWalk hD RW) (b : I → ℝ) (K : I → Quad S N → Forms →L[ℂ] Forms),
-      (∀ ι, (ω ι).first.2 = 0) ∧ LieValued G K ∧
-      (∀ i Φ f μ x, x ∉ enl (ω i).first.1 0 → K i Φ f μ x = 0) ∧
+    ∃ b : I0 ⊕ ProdIdx ω0 (gwChainW ωR) → ℝ,
+      (∀ ι, (gwGW ω0 ωR ι).first.2 = 0) ∧ LieValued G (gwGK (ω0 := ω0) (ωR := ωR) K0 KR) ∧
+      (∀ i Φ f μ x, x ∉ enl (gwGW ω0 ωR i).first.1 0 → gwGK (ω0 := ω0) (ωR := ωR) K0 KR i Φ f μ x = 0) ∧
       IsWalkFamily G (sourceKind1 (N := N) (S := S)) (fieldKind1 β) 𝔔
         (B0 + (S.toContSeq).c1 (1 / 4) (δ / 2) * (S.L : ℝ) ^ (0 : ℤ).natAbs * countN2 S.L RW * B0 * (2 * θ)) 1
-        (δ / 2 / 2) ω b K ∧
-      ∀ Φ, P Φ → IsWalkExpansion K Φ (cl (GsD S hG (fun _ => True) (fun W => LogM (W : Mat)) Φ.U 1 DD
+        (δ / 2 / 2) (gwGW ω0 ωR) b (gwGK K0 KR) ∧
+      ∀ Φ, P Φ → IsWalkExpansion (gwGK (ω0 := ω0) (ωR := ωR) K0 KR) Φ (cl (GsD S hG (fun _ => True) (fun W => LogM (W : Mat)) Φ.U 1 DD
         (Complex.ofReal_ne_zero.2 (SequenceAverages.a0_pos S).ne'))) := by
-  obtain ⟨IR, ωR, bR, KR, hRfam, hRx⟩ := hRf
+  obtain ⟨bR, hRfam, hRx⟩ := hRf
   obtain ⟨hwi, hwii⟩ := walk_expansion_product (hD := hD) (RW := RW) G h28 hsep
-  obtain ⟨ωS, -, hSfam, hSexp⟩ := hwii (sourceKind1 (N := N) (S := S)) sourceKind1_isBlockNorm 𝔔 θ δ ωR bR KR
+  obtain ⟨ωS, hSc, hSfam, hSexp⟩ := hwii (sourceKind1 (N := N) (S := S)) sourceKind1_isBlockNorm 𝔔 θ δ ωR bR KR
     hRfam hδ hr2 hsmall
+  -- the walks of the series are the walks of the chains
+  obtain rfl : ωS = gwChainW ωR := funext fun j => RWalk.ext_cubes (hSc j)
   have h0' := h0.mono_rate src1_nonneg (show δ / 2 ≤ δ by linarith)
   obtain ⟨-, ωP, hPc, hPfam, hPexp⟩ := hwi (sourceKind1 (N := N) (S := S)) sourceKind1 (fieldKind1 β)
     sourceKind1_isBlockNorm sourceKind1_isBlockNorm (fieldKind1_isBlockNorm β) 𝔔 B0 (2 * θ) 1 0 (δ / 2) ω0 b0 K0
-    ωS _ _ h0' hSfam (by positivity) hr1 (by simp only [Int.cast_zero, abs_zero, mul_zero, zero_mul]; positivity)
+    (gwChainW ωR) _ _ h0' hSfam (by positivity) hr1 (by simp only [Int.cast_zero, abs_zero, mul_zero, zero_mul]; positivity)
+  -- the walks of the products are the composed walks
+  obtain rfl : ωP = prodW ω0 (gwChainW ωR) := funext fun q => RWalk.ext_cubes (hPc q)
   have h0'' := (h0.mono_rate src1_nonneg (show δ / 2 / 2 ≤ δ by linarith)).congr_params rfl
     (show (1 : ℤ) = 1 + 0 by norm_num) rfl
-  refine ⟨_, _, _, _, ?_, fun i Φ f μ x => by
+  refine ⟨_, ?_, fun i Φ f μ x => by
       rcases i with ι | q
       exacts [h0L ι Φ f μ x, h0L q.1.1 Φ _ μ x],
     fun i Φ f μ x hx => by
       rcases i with ι | q
       · exact h0V ι Φ f μ x hx
-      · have hf : (ωP q).first = (ω0 q.1.1).first := by
+      · have hf : (prodW ω0 (gwChainW ωR) q).first = (ω0 q.1.1).first := by
           unfold RWalk.first
           simp only [hPc q]
           exact List.head_append_of_ne_nil (ω0 q.1.1).ne
@@ -94,7 +127,7 @@ theorem gw_G_family {RW : ℕ} (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * 
     (h0''.sum hPfam).congr_params rfl (by norm_num) rfl, fun Φ hΦ => ?_⟩
   · rintro (ι | q)
     · exact h0r ι
-    · have hf : (ωP q).first = (ω0 q.1.1).first := by
+    · have hf : (prodW ω0 (gwChainW ωR) q).first = (ω0 q.1.1).first := by
         unfold RWalk.first
         simp only [hPc q]
         exact List.head_append_of_ne_nil (ω0 q.1.1).ne

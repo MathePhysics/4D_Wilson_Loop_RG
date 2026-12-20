@@ -253,7 +253,10 @@ theorem unit_form_walks_T {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClosed G
   have hRXW : RX ≤ RW := by show 50 * R₀.L ≤ 200 * R₀.L; omega
   obtain ⟨hlocY, -, -, hiv⟩ := hBIW T hM hR hme heM hWS₀ RX RW hRX hRXW hsep hD CY ωY bY KY hCY hY hrad hind hexpY
     hsmallE
-  obtain ⟨JI, ωI, bI, KI, hradI, hindI, hKI, hInvE⟩ := hiv hsmall
+  obtain ⟨bI, hradI, hindI, hKI, hInvE⟩ := hiv hsmall
+  set JI := biIdx hD hRXW ωY with hJIdef
+  set ωI := biPW hD hRXW ωY with hωIdef
+  set KI := biPK hG hD hRXW γb KY ωY with hKIdef
   -- the local domains `𝔔_Γ`
   have h𝔔loc : IsLocalDomains G 𝔔 := qGam_localDomains hG ((min_le_right _ _).trans (min_le_right _ _)) RX hlocY
   have h𝔔Y : ∀ q r, 𝔔 q r ⊆ QY (hM := hM) (hR := hR) G ccube cE RX q r := qGam_sub_QY G ccube cE RX cGam
@@ -275,8 +278,13 @@ theorem unit_form_walks_T {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClosed G
   have hKI' := hKI.mono h𝔔Y
   rw [c1_congr hTL] at hKI'
   -- the family of `Γ_S(𝐔, 0)`
-  obtain ⟨Ig, ωg, bg, fT, fM, fU, hcub, hfam, hexpG⟩ := gamma_family hG S hn mw' hmw hC hD h28T hsep hRMT hRM1
+  obtain ⟨bg, hcub, hfam, hexpG⟩ := gamma_family hG S hn mw' hmw hC hD h28T hsep hRMT hRM1
     hδ hr1 hr2 Sb hFT' hFK' hFU' hKI'
+  let Ig := ProdIdx ω1 (prodW (Sum.elim ωI ω1) ω1)
+  let ωg := prodW ω1 (prodW (Sum.elim ωI ω1) ω1)
+  let fT := fun ι : Ig => ι.1.1
+  let fM := fun ι : Ig => ι.1.2.1.1
+  let fU := fun ι : Ig => ι.1.2.1.2
   -- the constant `C_U`
   have hfamU := hfam.mono_const (B' := CU) (le_of_eq (by rw [c1_congr hTL, c1_congr hTL, hTL, hSLr]))
   -- the radii `0` and `R_X`
@@ -286,7 +294,7 @@ theorem unit_form_walks_T {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClosed G
     rcases List.mem_append.mp hc with hc | hc
     · exact Or.inl (by rw [List.mem_singleton.mp hc])
     · rcases List.mem_append.mp hc with hc | hc
-      · rcases hfm : fM ι with j | q
+      · rcases hfm : ι.1.2.1.1 with j | q
         · simp only [hfm, Sum.elim_inl] at hc
           exact hradI j c hc
         · simp only [hfm, Sum.elim_inr] at hc

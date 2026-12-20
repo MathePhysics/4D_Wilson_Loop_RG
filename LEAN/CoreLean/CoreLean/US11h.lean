@@ -51,14 +51,19 @@ theorem second_ii_inputs (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L) �
     (h𝔔 : ∀ q r Φ, Φ ∈ 𝔔 q r → Quad.ofPair Φ.U 0 ∈ 𝔔Y q r)
     {P : Quad S N → Prop} (hP : ∀ Φ, P Φ → Admissible hD RW 𝔔 Set.univ Φ)
     (hQlie : ∀ Φ, P Φ → ∀ (x : F1) (c : LBond S), Qseq S (fun _ => True) logM Φ.U (piF1 hG DD x) c ∈ G.lieC)
-    (hQf : FamX hD RW G 𝔔 (fieldKind1 β) (dataKind S) Clf 1 (δ₀ / 4) P
+    {IQf : Type} {ωQf : IQf → RWalk hD RW} {KQf : IQf → Quad S N → _}
+    (hQf : FamE hD RW G 𝔔 (fieldKind1 β) (dataKind S) Clf 1 (δ₀ / 4) P ωQf KQf
       (fun Φ => LinearMap.toContinuousLinearMap (Qseq S (fun _ => True) logM Φ.U)))
-    (hFf : FamX hD RW G 𝔔 sourceKind1 (fieldKind1 β) θF 1 (δ₀ / 2 ^ 18) P
+    {IFf : Type} {ωFf : IFf → RWalk hD RW} {KFf : IFf → Quad S N → _}
+    (hFf : FamE hD RW G 𝔔 sourceKind1 (fieldKind1 β) θF 1 (δ₀ / 2 ^ 18) P ωFf KFf
       (fun Φ => LinearMap.toContinuousLinearMap (g1D hG DD Φ - GsD S hG (fun _ => True) logM Φ.U 1 DD (aC_ne S))))
-    (hQsf : FamX hD RW G 𝔔 (dataKind S) sourceKind1 Clf 0 (δ₀ / 4) P
+    {IQsf : Type} {ωQsf : IQsf → RWalk hD RW} {KQsf : IQsf → Quad S N → _}
+    (hQsf : FamE hD RW G 𝔔 (dataKind S) sourceKind1 Clf 0 (δ₀ / 4) P ωQsf KQsf
       (fun Φ => LinearMap.toContinuousLinearMap (QseqStar S (fun _ => True) logM Φ.U)))
-    (hW : FamXL hD RW G 𝔔 (divKind β) (fieldKind1 β) Cπ 1 (δ₀ / 2 ^ 18) P
+    {IW : Type} {ωW : IW → RWalk hD RW} {KW : IW → Quad S N → _}
+    (hW : FamE hD RW G 𝔔 (divKind β) (fieldKind1 β) Cπ 1 (δ₀ / 2 ^ 18) P ωW KW
       (fun Φ => LinearMap.toContinuousLinearMap (g1D hG DD Φ ∘ₗ fSource Φ.U)))
+    (hWl : ∀ i, (ωW i).last.2 = 0)
     {IY : Type} {ωY : IY → RWalk hD RW} {bY : IY → ℝ} {KY : IY → Quad S N → E →L[ℂ] E}
     (hY : IsWalkFamily G (dataKind S) (dataKind S) 𝔔Y Cinv (-2) (θΓ / 8) ωY bY KY)
     (hYU : ∀ κ (Φ Φ' : Quad S N), Φ.U = Φ'.U → KY κ Φ = KY κ Φ')
@@ -80,23 +85,31 @@ theorem second_ii_inputs (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L) �
     let CXinv := Cinv * (1 + (S.toContSeq).c1 (1 / 4) (δD / 4))
     let CT' := (S.toContSeq).c1 (1 / 4) (δD / 2 ^ 3) * (S.toContSeq).c1 (1 / 4) (δ₀ / 2 ^ 18) * (S.L : ℝ) ^ 3 *
       countN2 S.L RW ^ 2 * CXinv * Clf * Cπ
+    -- the families: `𝒵 = Q(G₁ - G)Q^*`, `(Y + 𝒵 + 𝒵₁)^{-1}`, and `𝒯^{(1)} = Inv₁·Q·G₁f`
+    let ωZ := prodW ωQf (prodW ωFf ωQsf)
+    let KZ := prodK (ω := ωQf) (ω' := prodW ωFf ωQsf) KQf (prodK (ω := ωFf) (ω' := ωQsf) KFf KQsf)
+    let ω₁ := Sum.elim ωY (pbJPW ωY ωZ)
+    let K₁ := pbK (ωY := ωY) (ωZ := ωZ) KY KZ
     (∀ Φ, P Φ →
       (Inv₁ Φ).comp (LinearMap.toContinuousLinearMap (Qseq S (fun _ => True) logM Φ.U ∘ₗ g1D hG DD Φ ∘ₗ
         QseqStar S (fun _ => True) logM Φ.U) + zsum hG γb hD) = ContinuousLinearMap.id ℂ E ∧
       (Inv₀ Φ).comp (yop S hG DD Φ.U + zsum hG γb hD) = ContinuousLinearMap.id ℂ E ∧
       cinv (piFun hG (LBond S)) (Qseq S (fun _ => True) logM Φ.U ∘ₗ g1D hG DD Φ ∘ₗ
         QseqStar S (fun _ => True) logM Φ.U) = ((Inv₁ Φ : E →L[ℂ] E) : E →ₗ[ℂ] E) * piFun hG (LBond S)) ∧
-    (∃ (ID : Type) (ωD : ID → RWalk hD RW) (bD : ID → ℝ) (KD : ID → Quad S N → E →L[ℂ] E),
+    (∃ bD : pbJP ωY ωZ → ℝ,
       IsWalkFamily G (dataKind S) (dataKind S) 𝔔
         ((S.toContSeq).c1 (1 / 4) (δD / 4) * (S.L : ℝ) ^ (0 : ℤ).natAbs * countN2 S.L RW * Cinv * (2 * θZY))
-        (-2) (δD / 8) ωD bD KD ∧ ∀ Φ, P Φ → IsWalkExpansion KD Φ (Inv₁ Φ - Inv₀ Φ)) ∧
-    ∃ (J : Type) (ωT : J → RWalk hD RW) (bT : J → ℝ)
-      (KT : J → Quad S N → (Form2 N (SequenceAverages.N0 S) × Form0 N (SequenceAverages.N0 S) × F1) →L[ℂ] E),
-      IsWalkFamily G (divKind β) (dataKind S) 𝔔 CT' 0 (δD / 2 ^ 4) ωT bT KT ∧ (∀ t, (ωT t).last.2 = 0) ∧
-      (∀ t Φ s (c : LBond S), cm c ∉ enl (ωT t).first.1 0 → KT t Φ s c = 0) ∧
-      ∀ Φ, P Φ → HasSum (fun t => KT t Φ (Φ.K, Φ.ψ, Φ.p))
+        (-2) (δD / 8) (pbJPW ωY ωZ) bD (fun w Φ => K₁ (Sum.inr w) Φ) ∧
+      ∀ Φ, P Φ → IsWalkExpansion (fun w Φ => K₁ (Sum.inr w) Φ) Φ (Inv₁ Φ - Inv₀ Φ)) ∧
+    ∃ bT : Trip3 ω₁ ωQf ωW → ℝ,
+      IsWalkFamily G (divKind β) (dataKind S) 𝔔 CT' 0 (δD / 2 ^ 4) (trip3W ω₁ ωQf ωW) bT
+        (fun t Φ => (K₁ t.1.1 Φ).comp ((KQf t.1.2.1 Φ).comp (KW t.1.2.2 Φ))) ∧
+      (∀ t, (trip3W ω₁ ωQf ωW t).last.2 = 0) ∧
+      (∀ t Φ s (c : LBond S), cm c ∉ enl (trip3W ω₁ ωQf ωW t).first.1 0 →
+        (K₁ t.1.1 Φ).comp ((KQf t.1.2.1 Φ).comp (KW t.1.2.2 Φ)) s c = 0) ∧
+      ∀ Φ, P Φ → HasSum (fun t : Trip3 ω₁ ωQf ωW => (K₁ t.1.1 Φ).comp ((KQf t.1.2.1 Φ).comp (KW t.1.2.2 Φ)) (Φ.K, Φ.ψ, Φ.p))
         (Inv₁ Φ (Qseq S (fun _ => True) logM Φ.U (g1D hG DD Φ Φ.J))) := by
-  intro δD X₁ Zop Inv₁ Inv₀ θZ θZY CXinv CT'
+  intro δD X₁ Zop Inv₁ Inv₀ θZ θZY CXinv CT' ωZ KZ ω₁ K₁
   have fk1 := fieldKind1_isBlockNorm (N := N) (S := S) β
   have dk := dataKind_isBlockNorm (N := N) S (L_le_RM hR)
   have hδ : 0 < δ₀ / 2 ^ 18 := by positivity
@@ -104,13 +117,16 @@ theorem second_ii_inputs (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L) �
     (hQf.mono_rate fk1.nonneg (div_le_div_of_nonneg_left hδ₀.le (by norm_num) (by norm_num))) hFf
     (hQsf.mono_rate dk.nonneg (div_le_div_of_nonneg_left hδ₀.le (by norm_num) (by norm_num))) hY hYU eY
     hpar hsmall
-  obtain ⟨IZ, ωZ, bZ, KZ, hZfam, eZ⟩ := hZ
+  obtain ⟨bZ, hZfam, eZ⟩ := hZ
   have hδZ : 0 < δ₀ / 2 ^ 18 / 4 := by positivity
-  obtain ⟨J₁, ω₁, b₁, K₁, hK₁, hs₁, -, e₁⟩ := block_inverse_supp_X hG h28 hsep hD h𝔔 hP hQlie X₁ hCinv hθΓ hδZ
+  obtain ⟨b₁, hK₁, hs₁, -, e₁⟩ := block_inverse_supp_X hG h28 hsep hD h𝔔 hP hQlie X₁ hCinv hθΓ hδZ
     hZfam eZ hY hYU eY hpar hsmall hYs hYr
-  obtain ⟨IQ, ωQ, bQ, KQ, hQfam, eQ⟩ := hQf
-  obtain ⟨IW, ωW, bW, KW, hWfam, hWl, eW⟩ := hW
-  obtain ⟨ωT, hcT, ⟨bT, hfT⟩, hvanT, eT⟩ := minimiser_walks_iii h28 hsep β hδ₀ hθΓ hLD hL0 hK₁ hQfam hWfam hs₁
+  obtain ⟨bQ, hQfam, eQ⟩ := hQf
+  obtain ⟨bW, hWfam, eW⟩ := hW
+  obtain ⟨⟨bT, hfT⟩, hvanT, eT⟩ := minimiser_walks_iii h28 hsep β hδ₀ hθΓ hLD hL0 hK₁ hQfam hWfam hs₁
+  set ωT := trip3W ω₁ ωQf ωW with hωTdef
+  have hcT : ∀ t, (ωT t).cubes = (ω₁ t.1.1).cubes ++ (ωQf t.1.2.1).cubes ++ (ωW t.1.2.2).cubes :=
+    fun t => (List.append_assoc _ _ _).symm
   -- the inverses at the quadruples of `P`
   have hdata : ∀ Φ, P Φ → _ := fun Φ hΦ =>
     block_inv_data hG γb hD Φ.U (cinv (piF1 hG DD) (X₁ Φ)) (hU Φ hΦ).1 (hU Φ hΦ).2.1
@@ -118,10 +134,9 @@ theorem second_ii_inputs (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L) �
   · have h := (hdata Φ hΦ).1
     rw [(hdata Φ hΦ).2.2.2.2.1] at h
     exact h
-  · obtain ⟨ID, ωD, bD, KD, hKD, eD⟩ := hDf
-    exact ⟨ID, ωD, bD, KD, hKD, eD⟩
-  · refine ⟨_, ωT, bT, _, hfT, fun t => ?_, hvanT, fun Φ hΦ => ?_⟩
-    · rw [RWalk.last_of_append'' (a := ωW t.1.2.2) (l := (ω₁ t.1.1).cubes ++ (ωQ t.1.2.1).cubes) (hcT t)]
+  · exact hDf
+  · refine ⟨bT, hfT, fun t => ?_, hvanT, fun Φ hΦ => ?_⟩
+    · rw [RWalk.last_of_append'' (a := ωW t.1.2.2) (l := (ω₁ t.1.1).cubes ++ (ωQf t.1.2.1).cubes) (hcT t)]
       exact hWl _
     · obtain ⟨Inv, hI1, hI2, hIe, -⟩ := e₁ Φ hΦ
       have hInv : Inv = Inv₁ Φ := ((hdata Φ hΦ).2.2.2.2.2 Inv hI1 hI2).trans (hdata Φ hΦ).2.2.2.2.1

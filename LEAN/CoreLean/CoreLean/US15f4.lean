@@ -52,7 +52,7 @@ theorem use_seq {G : GaugeGroup N} (hG : G.LieInput) {hM : 12 ≤ (T).L ^ (T).mM
     {hR : 12 * (T).L ≤ (T).R} {RW : ℕ} (hRW2 : 2 ≤ RW) (h28 : 28 ≤ (T).L) (hsep : 27 * ((20 + 2 * RW) * (T).L) ≤ (T).R)
     (hLT : 10 < (T).L ^ (T).mT) (hM3 : 3 ≤ (T).mM) (hRM : 64 * ((T).L : ℝ) ≤ (((T).R * (T).L ^ (T).mM : ℕ) : ℝ))
     (hn : ∀ l, 4 * SequenceAverages.hS (T) + 4 ≤ MultiscaleAverages.nn (SequenceAverages.hS (T)) (T).mT (T).k l)
-    (hD : GridDirichlet (T) hM hR (Set.univ : Set (Tor (ellT (T).L (T).mT)))) (RX : ℕ)
+    (hD : GridDirichlet (T) hM hR (Set.univ : Set (Tor (ellT (T).L (T).mT)))) (RX : ℕ) (hRXW : RX ≤ RW)
     {β cc₀ cE₀ cEB γ γb δ₀ θΓ aw₀ aw₁ aw₂ Cπ Clf Bw Kπ Cinv CQ KC2 cC2 cq cw₁ cv cL Cent δsf δL δ₁ : ℝ}
     (hβ0 : 0 ≤ β) (hβ1 : β ≤ 1) (hγ : 0 ≤ γ) (hδ₀ : 0 < δ₀) (hδ1 : δ₀ ≤ 1) (hθΓ : 0 < θΓ) (hθδ : θΓ ≤ 2 * δ₀)
     (hCπ : 0 ≤ Cπ) (hClf : 0 ≤ Clf) (hBw : 0 ≤ Bw) (hKπ : 0 ≤ Kπ) (hCent : 0 < Cent)
@@ -149,18 +149,18 @@ theorem use_seq {G : GaugeGroup N} (hG : G.LieInput) {hM : 12 ≤ (T).L ^ (T).mM
         (8 * ((T).toContSeq).c1 (1 / 4) θΓ * ((T).L : ℝ) ^ (2 : ℤ).natAbs * countN2 (T).L RW * (8 * Cent) *
           (CY + (1 + Real.sqrt N) * γb * ((T).L : ℝ) ^ 2) * (Cpu (T).L * ((T).L : ℝ) ^ 2) * (T).L *
           ((δ₀ / 16 * ((T).L : ℝ) ^ (T).mM)⁻¹ + Real.exp (-(8 * (δ₀ / 16) * ((T).L : ℝ) ^ (T).mM)))) ≤ 1 / 2 →
-      ∃ (J : Type) (ω : J → RWalk hD RW) (b : J → ℝ) (K : J → Quad (T) N → (LBond (T) → Mat) →L[ℂ] (LBond (T) → Mat)),
-        (∀ j, ∀ c ∈ (ω j).cubes, c.2 ≤ 2 ∨ c.2 = RX) ∧ (∀ j (Φ Φ' : Quad (T) N), Φ.U = Φ'.U → K j Φ = K j Φ') ∧
-        (∀ j Φ (f : LBond (T) → Mat) (c : LBond (T)), cm c ∉ enl (ω j).first.1 0 → K j Φ f c = 0) ∧
-        (∀ j, (ω j).first.2 = RX) ∧
+      ∃ b : biIdx hD hRXW ωY → ℝ,
+        (∀ j, ∀ c ∈ ((biPW hD hRXW ωY) j).cubes, c.2 ≤ 2 ∨ c.2 = RX) ∧ (∀ j (Φ Φ' : Quad (T) N), Φ.U = Φ'.U → (biPK hG hD hRXW γb KY ωY) j Φ = (biPK hG hD hRXW γb KY ωY) j Φ') ∧
+        (∀ j Φ (f : LBond (T) → Mat) (c : LBond (T)), cm c ∉ enl ((biPW hD hRXW ωY) j).first.1 0 → (biPK hG hD hRXW γb KY ωY) j Φ f c = 0) ∧
+        (∀ j, ((biPW hD hRXW ωY) j).first.2 = RX) ∧
         IsWalkFamily G (dataKind (T)) (dataKind (T)) (QY (hM := hM) (hR := hR) (N := N) G cc₀ cEB RX)
-          (8 * Cent * (1 + ((T).toContSeq).c1 (1 / 4) (θΓ / 4))) (-2) (θΓ / 8) ω b K ∧
+          (8 * Cent * (1 + ((T).toContSeq).c1 (1 / 4) (θΓ / 4))) (-2) (θΓ / 8) (biPW hD hRXW ωY) b (biPK hG hD hRXW γb KY ωY) ∧
         ∀ Φ, Admissible hD RW (QY (hM := hM) (hR := hR) (N := N) G cc₀ cEB RX) Set.univ Φ →
           WalkConfig G (T) Set.univ aw₀ Φ.U → ∃ Inv : (LBond (T) → Mat) →L[ℂ] (LBond (T) → Mat),
             (yop (T) hG ((T).ef ⁻¹' (Set.univ : Set (Tor (ellT (T).L (T).mT)))) Φ.U + zsum hG γb hD).comp Inv =
               ContinuousLinearMap.id ℂ _ ∧
             Inv.comp (yop (T) hG ((T).ef ⁻¹' (Set.univ : Set (Tor (ellT (T).L (T).mT)))) Φ.U + zsum hG γb hD) =
-              ContinuousLinearMap.id ℂ _ ∧ IsWalkExpansion K Φ Inv)
+              ContinuousLinearMap.id ℂ _ ∧ IsWalkExpansion (biPK hG hD hRXW γb KY ωY) Φ Inv)
     -- the conditions of BIW4 for the constant of the family of `Y`
     (hBs : 4 * ((T).toContSeq).c1 (1 / 2) (δ₀ / 16 / 2) * (Real.sqrt N * (((T).L : ℝ) ^ 7 * (countND RW *
       (((T).toContSeq).c1 (1 / 4) (δ₀ / 8) * ((T).toContSeq).c1 (1 / 4) (δ₀ / 4) * (T).L * countN2 (T).L RW ^ 2 *
@@ -275,10 +275,11 @@ theorem use_seq {G : GaugeGroup N} (hG : G.LieInput) {hM : 12 ≤ (T).L ^ (T).mM
     let XO' := useXO T RW δu Θ BF
     let Ĉ := useĈ T N RW θΓ Cinv Clf δu XO XO' BF Cq K BTc BUc
     γ * useY T RW θΓ Cinv Clf δu Θ XO Ĉ θU CinvU ≤ 1 / 2 → XO + XO' + 2 * Bw + BF + Ĉ ≤ CI →
-    USEBody mw hmw hC hG hD RW RX ccube cE cGam cGam' γ β aw rM γr CinvU θU CI δI Sb := by
+    USEBody mw hmw hC hG hD RW RX ccube cE cGam cGam' γ β aw rM γr CinvU θU CI δI Sb hRW2 hRXW γb KQ KQs ωG KG
+      ωPd KPd ωW KW ωR KR (walkZ hD RW) KD ωL KL ωT3 W3 ωPP KPP ωGW KGW ωTc ωUc := by
   intro Θ XO XO' Ĉ hY hCI
   have hCinv0 : 0 ≤ Cinv := le_trans (by have := c1_nonneg (S := T) (1 / 4) (θΓ / 4); positivity) hCinv
-  have hX₀ := use_mw_X mw hmw hC hG hRW2 h28 hsep hLT hM3 hRM hn hD RX hβ0 hβ1 hγ hδ₀ hδ1 hθΓ hθδ hCπ hClf hBw hKπ
+  have hX₀ := use_mw_X mw hmw hC hG hRW2 h28 hsep hLT hM3 hRM hn hD RX hRXW hβ0 hβ1 hγ hδ₀ hδ1 hθΓ hθδ hCπ hClf hBw hKπ
     hCent hCinv hKC2 hCQ hC2 hQG hFr hcEB hcE2 hcEq hc1 hc2 hc3 ha1 ha2 hδL hδQ hδG hr1 hr2 hlog hLD hLΓ hL0 hBr4
     hBr8 hBlog hpar hsmall hQlie hQf hQU eQ hQsf hQsU eQs hGf eG hPf hPdf hWl hWf eP ePd eW hB hBs hBp
   have hX := hX_mono mw hmw hC hG hD β (ccube := ccube) (cE := cE) (aw := aw) hc hcE haw hX₀

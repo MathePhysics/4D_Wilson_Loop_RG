@@ -74,18 +74,23 @@ theorem use_ii_T {hM : 12 ≤ (T).L ^ (T).mM} {hR : 12 * (T).L ≤ (T).R}
         (((T).toContSeq).c1 (1 / 4) (δ₀ / 2 ^ 18 / 2) * ((T).L : ℝ) ^ (1 : ℤ).natAbs * countN2 (T).L RW * Clf *
           (((T).toContSeq).c1 (1 / 4) (δ₀ / 2 ^ 18) * ((T).L : ℝ) ^ (0 : ℤ).natAbs * countN2 (T).L RW * θF * Clf))) ≤
         1 / 2)
-    (hQf : FamX hD RW G 𝔔 (fieldKind1 β) (dataKind T) Clf 1 (δ₀ / 4) P
+    {IQf : Type} {ωQf : IQf → RWalk hD RW} {KQf : IQf → Quad T N → _}
+    (hQf : FamE hD RW G 𝔔 (fieldKind1 β) (dataKind T) Clf 1 (δ₀ / 4) P ωQf KQf
       (fun Φ => LinearMap.toContinuousLinearMap (Qseq T (fun _ => True) (fun W => LogM (W : Mat)) Φ.U)))
-    (hFf : FamX hD RW G 𝔔 sourceKind1 (fieldKind1 β) θF 1 (δ₀ / 2 ^ 18) P
+    {IFf : Type} {ωFf : IFf → RWalk hD RW} {KFf : IFf → Quad T N → _}
+    (hFf : FamE hD RW G 𝔔 sourceKind1 (fieldKind1 β) θF 1 (δ₀ / 2 ^ 18) P ωFf KFf
       (fun Φ => LinearMap.toContinuousLinearMap (g1D hG (SeqDom.ef (walkSeq S n mw hmw hC) ⁻¹'
         (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT)))) Φ -
         GsD T hG (fun _ => True) (fun W => LogM (W : Mat)) Φ.U 1 (SeqDom.ef (walkSeq S n mw hmw hC) ⁻¹'
         (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT)))) (aC_ne T))))
-    (hQsf : FamX hD RW G 𝔔 (dataKind T) sourceKind1 Clf 0 (δ₀ / 4) P
+    {IQsf : Type} {ωQsf : IQsf → RWalk hD RW} {KQsf : IQsf → Quad T N → _}
+    (hQsf : FamE hD RW G 𝔔 (dataKind T) sourceKind1 Clf 0 (δ₀ / 4) P ωQsf KQsf
       (fun Φ => LinearMap.toContinuousLinearMap (QseqStar T (fun _ => True) (fun W => LogM (W : Mat)) Φ.U)))
-    (hW : FamXL hD RW G 𝔔 (divKind β) (fieldKind1 β) Cπ 1 (δ₀ / 2 ^ 18) P
+    {IW : Type} {ωW : IW → RWalk hD RW} {KW : IW → Quad T N → _}
+    (hW : FamE hD RW G 𝔔 (divKind β) (fieldKind1 β) Cπ 1 (δ₀ / 2 ^ 18) P ωW KW
       (fun Φ => LinearMap.toContinuousLinearMap (g1D hG (SeqDom.ef (walkSeq S n mw hmw hC) ⁻¹'
         (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT)))) Φ ∘ₗ fSource Φ.U)))
+    (hWl : ∀ i, (ωW i).last.2 = 0)
     {IY : Type} {ωY : IY → RWalk hD RW} {bY : IY → ℝ} {KY : IY → Quad T N → (LBond T → Mat) →L[ℂ] (LBond T → Mat)}
     (hY : IsWalkFamily G (dataKind T) (dataKind T) 𝔔Y Cinv (-2) (θΓ / 8) ωY bY KY)
     (hYU : ∀ κ (Φ Φ' : Quad T N), Φ.U = Φ'.U → KY κ Φ = KY κ Φ')
@@ -147,7 +152,26 @@ theorem use_ii_T {hM : 12 ≤ (T).L ^ (T).mM} {hR : 12 * (T).L ≤ (T).R}
     let C := (2 + Real.sqrt N) * 1 *
       (((T).toContSeq).c1 (1 / 4) (δT / 4 / 2) * N2 * BTc *
         (((T).toContSeq).c1 (1 / 4) (δT / 4) * N2 * ((S.L : ℝ) ^ 2 * (2 + Real.sqrt N) * BI + Cj * CT') * BUc))
-    ∃ (I : Type) (ω : I → RWalk hD RW) (b : I → ℝ) (Kf : I → Quad T N → Dat →L[ℂ] Dat),
+    -- the families: `𝒵`, `(Y + 𝒵)^{-1}`, `𝒯^{(1)}`, and the family of (ii) (`second_ii_from`)
+    let ωZ := prodW ωQf (prodW ωFf ωQsf)
+    let KZ := prodK (ω := ωQf) (ω' := prodW ωFf ωQsf) KQf (prodK (ω := ωFf) (ω' := ωQsf) KFf KQsf)
+    let ω₁ := Sum.elim ωY (pbJPW ωY ωZ)
+    let K₁ := pbK (ωY := ωY) (ωZ := ωZ) KY KZ
+    let ωTT := trip3W ω₁ ωQf ωW
+    let KTT := fun (t : Trip3 ω₁ ωQf ωW) (Φ : Quad T N) => (K₁ t.1.1 Φ).comp ((KQf t.1.2.1 Φ).comp (KW t.1.2.2 Φ))
+    let I := ProdIdx ωTc (prodW (Sum.elim (pbJPW ωY ωZ) (fun t => (ωTT t).double)) ωUc)
+    let ω := prodW ωTc (prodW (Sum.elim (pbJPW ωY ωZ) (fun t => (ωTT t).double)) ωUc)
+    let fT := fun ι : I => ι.1.1
+    let fM := fun ι : I => ι.1.2.1.1
+    let fU := fun ι : I => ι.1.2.1.2
+    let Kf : I → Quad T N → Dat →L[ℂ] Dat := (fun (ι : I) (Φ' : Quad (walkSeq S n mw hmw hC) N) => ((restrS S n Sb).comp (projD hG (walkSeq S n mw hmw hC))).comp
+        ((((hMul (hsq hD (fT ι).1)).comp (chatT S n (RetainedUnit.Vq (hS S) S.mT S.k Φ'.U n))).comp
+          ((Sum.elim (fun (j : _) (Φ'' : Quad (walkSeq S n mw hmw hC) N) =>
+              ((((sp S.L S.k n) ^ 2 : ℝ) : ℂ) • restrS S n (bO S n)).comp
+                ((K₁ (Sum.inr j) Φ'').comp ((projD hG (walkSeq S n mw hmw hC)).comp (restrS S n (bO S n))))) (fun t Φ => jTerm mw hmw hC (ωTT t) (KTT t) Φ) (fM ι) Φ').comp
+            ((hMul (hsq hD (fU ι).1)).comp (chat S n (RetainedUnit.Vq (hS S) S.mT S.k Φ'.U n))))).comp
+          (restrS S n Sb)))
+    ∃ b : I → ℝ,
       IsWalkFamily G (dataKind T) (dataKind T) 𝔔 C 0 (δT / 4 / 2 / 2) ω b Kf ∧
       (∀ ι Φ, (restrS S n Sb).comp (Kf ι Φ) = Kf ι Φ ∧ (Kf ι Φ).comp (restrS S n Sb) = Kf ι Φ) ∧
       (∀ ι Φ, PresLie G (Kf ι Φ)) ∧
@@ -159,11 +183,11 @@ theorem use_ii_T {hM : 12 ≤ (T).L ^ (T).mM} {hR : 12 * (T).L ≤ (T).R}
         ‖GammaS hG S n (Set.univ : Set (Tor (ellT S.L S.mT))) Φ.U Φ.J σ Sb -
           GammaS hG S n (Set.univ : Set (Tor (ellT S.L S.mT))) Φ.U 0 σ Sb‖ ≤
           countND RW * C * (4 * ((T).toContSeq).c1 (1 / 2) (2 * (δT / 4 / 2 / 2))) := by
-  intro δD N2 θZ θZY BI CXinv CT' δT E0 Cj C
+  intro δD N2 θZ θZY BI CXinv CT' δT E0 Cj C ωZ KZ ω₁ K₁ ωTT KTT I ω fT fM fU Kf
   have hδD : 0 < δD := lt_min (by positivity) (by positivity)
   have hδT : 0 < δT := by positivity
-  obtain ⟨hid, ⟨ID, ωD, bD, KD, hDf, hIe⟩, J, ωT, bT, KT, hfT, hlast, hvanT, hTe⟩ :=
-    second_ii_inputs hG h28 hsep hD β hδ₀ hθΓ hCinv hLD hL0 hr hpar hsmall h𝔔Y hP hQlie hQf hFf hQsf hW hY hYU eY
+  obtain ⟨hid, ⟨bD, hDf, hIe⟩, bT, hfT, hlast, hvanT, hTe⟩ :=
+    second_ii_inputs hG h28 hsep hD β hδ₀ hθΓ hCinv hLD hL0 hr hpar hsmall h𝔔Y hP hQlie hQf hFf hQsf hW hWl hY hYU eY
       hYs hYr
   have dk := dataKind_isBlockNorm (N := N) (walkSeq S n mw hmw hC) (L_le_RM hR)
   have hDf' := hDf.mono_rate dk.nonneg (show δT / 4 ≤ δD / 8 by
@@ -181,8 +205,8 @@ theorem use_ii_T {hM : 12 ≤ (T).L ^ (T).mM} {hR : 12 * (T).L ≤ (T).R}
   have hCT : 0 ≤ CT' := by positivity
   exact second_ii_from mw hmw hC hn hlev hR2 hRM hML hRL hRM1 hM3 hLT β hβ0 hβ1 hγ hFrame h𝔔X hfT hlast
     (fun t Φ s c hc => hvanT t Φ s c hc) hCq hK hδT hδT1 hk hrT
-    (fun t Φ hΦ c hc => (hUω (ωT t)).1 Φ hΦ c hc)
-    (fun t U v _ _ _ φ _ hadm c hc => (hUω (ωT t)).2 U v φ hadm c hc)
+    (fun t Φ hΦ c hc => (hUω (ωTT t)).1 Φ hΦ c hc)
+    (fun t U v _ _ _ φ _ hadm c hc => (hUω (ωTT t)).2 U v φ hadm c hc)
     hCT hG h28 hsep hRMT P hP hBTc hBUc hTc hUc hBI hDf' γb _ _ hd hQlie
     (fun Φ hΦ => (hid Φ hΦ).1) (fun Φ hΦ => (hid Φ hΦ).2.1) (fun Φ hΦ => (hid Φ hΦ).2.2) hIe hTe Sb hSb hr1 hr2 hr3
 

@@ -98,7 +98,7 @@ theorem sbi_per_seq_unit (he : 2 ≤ e) (hm2 : 2 ≤ m')
         (Qpseq S (fun _ => True) (fun W => LogM (W : Mat)) Φ.U)
         (QpseqStar S (fun _ => True) (fun W => LogM (W : Mat)) Φ.U))) := by
   have hn := fun U f y => sourceKind_nonneg (N := N) (S := S) U f y
-  obtain ⟨ωQ, ωZ1, ωZ2, ωE, ωI, hQ, hZ1, hZ2, hE, hI, hIx⟩ :=
+  obtain ⟨hQ, hZ1, hZ2, hE, hI, hIx⟩ :=
     cube_src_families hG hme heM hD he hm2 hnn RW hRW hcw hbI hbQ hbZ1 hbZ2 hbE hθ hIn hHI hHQ hHZ1 hHZ2 hHE
   have hU := sbi_unit hG hme heM hD RW h28 hsep hδ hr1 hlog hr2 hA hGf
     (hQ.mono_rate hn hδθ) (hZ1.mono_rate hn hδθ) (hZ2.mono_rate hn hδθ) (hE.mono_rate hn hδθ) hθ1
@@ -132,7 +132,7 @@ variable {N : ℕ} [NeZero N]
 kernel at the good quadruples, for the same thresholds. -/
 theorem scalar_block_inverse_walks_unit_T (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput)
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) :
-    ∀ R₀ : SeqDom, 28 ≤ R₀.L → ∀ (RW : ℕ), 2 ≤ RW →
+    ∀ R₀ : SeqDom, 28 ≤ R₀.L → ∀ (RW : ℕ) (hRW : 2 ≤ RW),
     ∃ (m₀ e₀ mw : ℕ) (aw cw Bsf δsf : ℝ), 0 < aw ∧ 0 < cw ∧ 0 < Bsf ∧ 0 < δsf ∧
     ∀ S : SeqDom, S.L = R₀.L → ∀ (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R) {e m' : ℕ} (hme : m' + 1 ≤ e)
       (heM : e + 1 ≤ S.mM),
@@ -141,13 +141,16 @@ theorem scalar_block_inverse_walks_unit_T (G : GaugeGroup N) (hGc : IsClosed G.m
       21 * (S.L : ℝ) * (S.L : ℝ) ^ S.mM ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) →
     27 * ((20 + 2 * RW) * S.L) ≤ S.R →
     ∀ (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))),
-    (∃ (I : Type) (ω : I → RWalk hD RW) (b : I → ℝ)
-        (K : I → Quad S N → (Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin N) ℂ) →L[ℂ]
-          (Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin N) ℂ)),
+    (∃ b : SbiIdx hD (supWalk hD RW) (supWalk hD RW) (cubeWalk hD RW 0 (Nat.zero_le _)) (cubeWalk hD RW 2 hRW)
+        (cubeWalk hD RW 2 hRW) (cubeWalk hD RW 0 (Nat.zero_le _)) (cubeWalk hD RW 0 (Nat.zero_le _)) → ℝ,
       IsWalkFamily G pointDataKind pointDataKind (Qw (hM := hM) (hR := hR) (N := N) G cw) (2 * Bsf) (-4)
-        (δsf / 2 ^ 8) ω b K ∧
+        (δsf / 2 ^ 8) (sbiWalk hD (cubeWalk hD RW 0 (Nat.zero_le _)) (cubeWalk hD RW 0 (Nat.zero_le _))) b
+        (sbiOp hG hme heM hD (supKA hme heM hD) (supKG hme heM hD)) ∧
       ∀ Φ, Admissible hD RW (Qw (hM := hM) (hR := hR) (N := N) G cw) Set.univ Φ ∧
-        WalkConfig G S Set.univ aw Φ.U → IsWalkExpansion K Φ
+        WalkConfig G S Set.univ aw Φ.U → IsWalkExpansion (sbiOp hG hme heM hD (ωA := supWalk hD RW)
+          (ωG := supWalk hD RW) (ωQ := cubeWalk hD RW 0 (Nat.zero_le _)) (ωZ1 := cubeWalk hD RW 2 hRW)
+          (ωZ2 := cubeWalk hD RW 2 hRW) (ωE := cubeWalk hD RW 0 (Nat.zero_le _))
+          (ωI := cubeWalk hD RW 0 (Nat.zero_le _)) (supKA hme heM hD) (supKG hme heM hD)) Φ
           (LinearMap.toContinuousLinearMap (blockSiteInverse hG S (S.ef ⁻¹' (Set.univ : Set (Tor (ellT S.L S.mT))))
             Φ.U))) ∧
     ∀ Φ, Admissible hD RW (Qw (hM := hM) (hR := hR) (N := N) G cw) Set.univ Φ ∧
@@ -213,7 +216,7 @@ theorem scalar_block_inverse_walks_unit_T (G : GaugeGroup N) (hGc : IsClosed G.m
     exact pow_le_pow_right₀ hL1.le (by omega)
   obtain ⟨hIn, hHI, hHQ, hHZ1, hHZ2, hHE⟩ :=
     hcube S hhS hmM3 hRM hnn hM hR hme heM he (by omega) h21 hr1e hD
-  obtain ⟨IA, IG, ωA, bA, KA, ωG, bG, KG, hAf, hGf, hAGx⟩ := hsupS S hSL hM hR hme heM hT10 he (by omega)
+  obtain ⟨bA, bG, hAf, hGf, hAGx⟩ := hsupS S hSL hM hR hme heM hT10 he (by omega)
     (by omega) (by omega) hRe hnn hRM (by rw [show (S.L : ℝ) = R₀.L by rw [hSL]] at hX ⊢; exact hT1.trans hX) RW hD
   obtain ⟨hr1, hlog, hr2, hr3, hθ1, hθ2⟩ := seq_thresholds S RW hδ hBA hBG hC₁0 (by omega)
     (by rw [r1_congrL hSL]; exact hT2.trans hX) (by rw [r1_congrL hSL]; exact hT3.trans hX)
@@ -238,7 +241,7 @@ theorem scalar_block_inverse_walks_unit_T (G : GaugeGroup N) (hGc : IsClosed G.m
     (mul_nonneg (Real.sqrt_nonneg _) (le_max_left _ _) :
       (0 : ℝ) ≤ Real.sqrt N * max 0 (scalarValueCoeff S N (dsf0 S)))
   have hbE := ecommConst_nonneg S N C₁
-  obtain ⟨I, ω, b, Kf, hfam, hexp⟩ := sbi_per_seq hG hme heM hD he hm2 hnn RW hRW (by omega) hsep
+  obtain ⟨b, hfam, hexp⟩ := sbi_per_seq hG hme heM hD he hm2 hnn RW hRW (by omega) hsep
     (min_le_right cws c) hbI hbQ hbZ1 hbZ2 hbE (thetaC_pos S N) hδ hδθ hIn hHI hHQ hHZ1 hHZ2 hHE
     (famG_src hAf (min_le_left cws c) hδ1) (famG_src hGf (min_le_left cws c) hδ1)
     (fun Φ hadm hwc => (hAGx Φ (admissible_Qw_mono (min_le_left cws c) hadm)
@@ -261,7 +264,7 @@ theorem scalar_block_inverse_walks_unit_T (G : GaugeGroup N) (hGc : IsClosed G.m
   have hbIeq : Real.sqrt N * (Real.sqrt N * KcC S N * SequenceAverages.a0 S ^ 4) =
       Real.sqrt N * (Real.sqrt N * (2 / xiC N)) := by
     rw [mul_assoc (Real.sqrt N) (KcC S N), KcC_a0]
-  exact ⟨⟨I, ω, b, Kf, hfam.congr_params (by rw [hbIeq]) rfl (by ring), fun Φ hΦ => hexp Φ hΦ⟩, hunit⟩
+  exact ⟨⟨b, hfam.congr_params (by rw [hbIeq]) rfl (by ring), fun Φ hΦ => hexp Φ hΦ⟩, hunit⟩
 
 end WalkFamilies
 end CoreLean

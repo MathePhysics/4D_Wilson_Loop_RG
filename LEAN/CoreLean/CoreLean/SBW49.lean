@@ -13,7 +13,7 @@ for a finite set of indices of the last factor, they are an expansion of `Σ_{ι
 the three families are expansions of `K₀`, `K₁` and the `K₂(ι₂)` are the terms. The expansion is formed, for each `ι₂`,
 from `walk_calculus_T`(ii) applied with the family of the last factor replaced by its term at `ι₂` (`IsWalkFamily.single`),
 and added over `ι₂`.
-* `optR`, `dep3`, `prod3`. -/
+* `optR`, `dep3`, `cat3`, `cat3_cubes`, `prod3`. -/
 
 open scoped Matrix.Norms.L2Operator
 
@@ -99,6 +99,15 @@ abbrev Lk3 {hD : GridDirichlet S hM hR ΩD} {RW : ℕ} {I0 I1 I2 : Type} (ω0 : 
   {ι : ∀ i : Fin 3, I3 I0 I1 I2 i // ∀ i j : Fin 3, j.1 = i.1 + 1 →
     ((dep3 ω0 ω1 ω2) i (ι i)).Linked ((dep3 ω0 ω1 ω2) j (ι j))}
 
+/-- **The walk of a linked triple**: the concatenation of its three walks. -/
+def cat3 {hD : GridDirichlet S hM hR ΩD} {RW : ℕ} {I0 I1 I2 : Type} {ω0 : I0 → RWalk hD RW} {ω1 : I1 → RWalk hD RW}
+    {ω2 : I2 → RWalk hD RW} (j : Lk3 ω0 ω1 ω2) : RWalk hD RW :=
+  (ω0 (j.1 0)).append (RWalk.compose (j.2 1 2 rfl)) (by rw [RWalk.compose_first]; exact linked_junction (j.2 0 1 rfl))
+
+lemma cat3_cubes {hD : GridDirichlet S hM hR ΩD} {RW : ℕ} {I0 I1 I2 : Type} {ω0 : I0 → RWalk hD RW}
+    {ω1 : I1 → RWalk hD RW} {ω2 : I2 → RWalk hD RW} (j : Lk3 ω0 ω1 ω2) :
+    (cat3 j).cubes = (ω0 (j.1 0)).cubes ++ ((ω1 (j.1 1)).cubes ++ (ω2 (j.1 2)).cubes) := rfl
+
 omit [NeZero N] in
 lemma chainComp3_eq {I0 I1 I2 : Type} (Y0 Y3 : I2 → Option (Set (Bp S))) (ι : ∀ i : Fin 3, I3 I0 I1 I2 i)
     (K : Fin 3 → Op) :
@@ -125,16 +134,15 @@ theorem prod3_fam (G : GaugeGroup N) (hD : GridDirichlet S hM hR ΩD) (RW : ℕ)
     (h2 : IsWalkFamily G (sourceKind (N := N) (S := S)) sourceKind 𝔔 B2 p2 δ ω2 b2 K2)
     (hp1 : |(((p1 + p2 : ℤ)) : ℝ)| ≤ Sc) (hp2 : |((p2 : ℤ) : ℝ)| ≤ Sc)
     (Y0 Y3 : I2 → Option (Set (Bp S))) :
-    ∃ ω' : Lk3 ω0 ω1 ω2 → RWalk hD RW,
       let c := (S.toContSeq).c1 (1 / 4) δ * (S.L : ℝ) ^ Sc
       let bJ := fun j : Lk3 ω0 ω1 ω2 => c ^ 2 * (b0 (j.1 0) * b1 (j.1 1) * b2 (j.1 2))
       let KJ := fun (j : Lk3 ω0 ω1 ω2) (Φ : Quad S N) =>
         prod3op (Y0 (j.1 2)) (Y3 (j.1 2)) (K0 (j.1 0) Φ) (K1 (j.1 1) Φ) (K2 (j.1 2) Φ)
       IsWalkFamily G (sourceKind (N := N) (S := S)) sourceKind 𝔔 ((c * countN2 S.L RW) ^ 2 * (B0 * B1 * B2))
-        (p0 + p1 + p2) (δ / 2) ω' bJ KJ ∧
+        (p0 + p1 + p2) (δ / 2) cat3 bJ KJ ∧
       ∀ D : ℝ, 0 ≤ D → (∀ i2 (y y' : Bp S), inOpt (Y0 i2) y → inOpt (Y3 i2) y' → D ≤ S.dF y.1 y'.1) →
         IsWalkFamily G (sourceKind (N := N) (S := S)) sourceKind 𝔔
-          (Real.exp (-(δ * D / 4)) * ((c * countN2 S.L RW) ^ 2 * (B0 * B1 * B2))) (p0 + p1 + p2) (δ / 4) ω'
+          (Real.exp (-(δ * D / 4)) * ((c * countN2 S.L RW) ^ 2 * (B0 * B1 * B2))) (p0 + p1 + p2) (δ / 4) cat3
           (fun j => Real.exp (-(δ * D / 4)) * bJ j) KJ := by
   obtain ⟨-, hii⟩ := walk_calculus_T G hD RW h28
   have hfam : ∀ i : Fin 3, IsWalkFamily G (sourceKind (N := N) (S := S)) sourceKind 𝔔 (![B0, B1, B2] i)
@@ -162,11 +170,17 @@ theorem prod3_fam (G : GaugeGroup N) (hD : GridDirichlet S hM hR ΩD) (RW : ℕ)
         (sourceKind (N := N) (S := S)).rest X ((sourceKind (N := N) (S := S)).act u f) =
           (sourceKind (N := N) (S := S)).act u ((sourceKind (N := N) (S := S)).rest X f) :=
     fun _ _ _ => ⟨source_restrictsBlocks, source_rest_rest, source_rest_act⟩
-  obtain ⟨-, ω', -, hF, hSep, -⟩ := hii hsep 3 (by norm_num) δ Sc hδ hSc hr1 hlog
+  obtain ⟨-, ω', hcub, hF, hSep, -⟩ := hii hsep 3 (by norm_num) δ Sc hδ hSc hr1 hlog
     (E := fun _ => Fine → Mat) (κ := fun _ => sourceKind) (fun _ X => restCLM S N X)
     (fun _ X f => restCLM_eq X f) (fun _ => sourceKind_isBlockNorm) 𝔔 ![B0, B1, B2] ![p0, p1, p2]
     (I := I3 I0 I1 I2) (dep3 ω0 ω1 ω2) (dep3 b0 b1 b2) (dep3 K0 K1 K2) hfam hp (Y4 Y0 Y3) hY
-  refine ⟨ω', ?_, fun D hD0 hYD => ?_⟩
+  -- the walks of `walk_calculus_T`(ii) are the concatenations
+  have hω : ω' = cat3 := funext fun j => RWalk.ext_cubes (by
+    rw [hcub j]
+    simp only [List.ofFn_succ, List.ofFn_zero, List.flatten_cons, List.flatten_nil, List.append_nil]
+    rfl)
+  subst hω
+  refine ⟨?_, fun D hD0 hYD => ?_⟩
   · refine hF.recast ?_ ?_ (fun j => ?_) (fun j Φ => chainComp3_eq Y0 Y3 j.1 _)
     · simp [Fin.prod_univ_three]
     · simp [Fin.sum_univ_three]

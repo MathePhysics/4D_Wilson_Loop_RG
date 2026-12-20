@@ -54,6 +54,47 @@ lemma c1_ge_one' (T : SeqDom) {α δ : ℝ} (hα : 0 < α) (hδ : 0 < δ) : 1 �
         mul_le_mul (mul_le_mul_of_nonneg_left hL (by norm_num)) hk (by norm_num) (by positivity)
     _ = _ := by ring
 
+/-- The first cube of a chain of the walks of `(𝒲_ι)`, `𝒲_ι = -𝒵_{ι₁}Y⁻¹_{ι₂}`. -/
+lemma pbChain_first {IZ IY : Type} (ωZ : IZ → RWalk hD RW) (ωY : IY → RWalk hD RW) {l : List (ProdIdx ωZ ωY)}
+    (hne : l ≠ []) (hch : l.IsChain fun a b => (prodW ωZ ωY a).Linked (prodW ωZ ωY b)) :
+    (chainRW (prodW ωZ ωY) l hne hch).first = (ωZ (l.head hne).1.1).first := by
+  obtain ⟨ι, l', rfl⟩ := List.exists_cons_of_ne_nil hne
+  rw [chainRW_first]
+  exact RWalk.first_of_append (prodW_cubes ωZ ωY ι)
+
+/-- **The indices of the products** `Y⁻¹_κ𝒲_{ι₁}⋯𝒲_{ιₙ}` of `lem:perturbed-block-inverse`. -/
+abbrev pbJP {IY IZ : Type} (ωY : IY → RWalk hD RW) (ωZ : IZ → RWalk hD RW) : Type :=
+  {w : IY × List (ProdIdx ωZ ωY) // w.2 ≠ [] ∧ (w.2.head?.elim True fun t => (ωY w.1).Linked (ωZ t.1.1)) ∧
+    w.2.IsChain fun t t' => (ωY t.1.2).Linked (ωZ t'.1.1)}
+
+/-- The chain of the walks of `(𝒲_ι)` of an index of the products. -/
+def pbChainW {IY IZ : Type} (ωY : IY → RWalk hD RW) (ωZ : IZ → RWalk hD RW) (w : pbJP ωY ωZ) : RWalk hD RW :=
+  chainRW (prodW ωZ ωY) w.1.2 w.2.1 (lw_chain_linked ωZ ωY w.2.2.2)
+
+lemma pbChainW_linked {IY IZ : Type} (ωY : IY → RWalk hD RW) (ωZ : IZ → RWalk hD RW) (w : pbJP ωY ωZ) :
+    (ωY w.1.1).Linked (pbChainW ωY ωZ w) := by
+  refine (RWalk.linked_congr rfl (pbChain_first ωZ ωY w.2.1 _)).2 ?_
+  have h := w.2.2.1
+  rw [List.head?_eq_some_head w.2.1] at h
+  exact h
+
+/-- **The walks of the products** `Y⁻¹_κ𝒲_{ι₁}⋯𝒲_{ιₙ}`: the walk of `Y⁻¹_κ` composed with the chain. -/
+def pbJPW {IY IZ : Type} (ωY : IY → RWalk hD RW) (ωZ : IZ → RWalk hD RW) (w : pbJP ωY ωZ) : RWalk hD RW :=
+  RWalk.compose (pbChainW_linked ωY ωZ w)
+
+lemma pbJPW_cubes {IY IZ : Type} (ωY : IY → RWalk hD RW) (ωZ : IZ → RWalk hD RW) (w : pbJP ωY ωZ) :
+    (pbJPW ωY ωZ w).cubes =
+      (ωY w.1.1).cubes ++ (w.1.2.map fun t => (ωZ t.1.1).cubes ++ (ωY t.1.2).cubes).flatten := rfl
+
+/-- **The terms of the family of `lem:perturbed-block-inverse`**: `Y⁻¹_κ` and `Y⁻¹_κ𝒲_{ι₁}⋯𝒲_{ιₙ}`,
+`𝒲_ι = -𝒵_{ι₁}Y⁻¹_{ι₂}`. -/
+abbrev pbK {IY IZ : Type} {ωY : IY → RWalk hD RW} {ωZ : IZ → RWalk hD RW}
+    (KY : IY → Quad S N → (SequenceIndex.LBond S → Mat) →L[ℂ] (SequenceIndex.LBond S → Mat))
+    (KZ : IZ → Quad S N → (SequenceIndex.LBond S → Mat) →L[ℂ] (SequenceIndex.LBond S → Mat)) :
+    IY ⊕ pbJP ωY ωZ → Quad S N → (SequenceIndex.LBond S → Mat) →L[ℂ] (SequenceIndex.LBond S → Mat) :=
+  Sum.elim (fun κ Φ => KY κ Φ) (fun w Φ => (KY w.1.1 Φ).comp (w.1.2.foldr
+    (fun t T => (-((KZ t.1.1 Φ).comp (KY t.1.2 Φ))).comp T) (ContinuousLinearMap.id ℂ (SequenceIndex.LBond S → Mat))))
+
 variable [NeZero N] {G : GaugeGroup N}
 
 section Transfer
@@ -142,11 +183,8 @@ def PerturbedBlockInverseStatementT : Prop :=
     w.2.IsChain fun t t' => (ωY t.1.2).Linked (ωZ t'.1.1)}
   let Kfam : IY ⊕ JP → Quad S N → E →L[ℂ] E := Sum.elim (fun κ Φ => KY κ Φ)
     (fun w Φ => (KY w.1.1 Φ).comp (w.1.2.foldr (fun t T => (KW t Φ).comp T) (ContinuousLinearMap.id ℂ E)))
-  ∃ ω' : IY ⊕ JP → RWalk hD RW,
-    (∀ i, (ω' i).cubes = Sum.elim (fun κ => (ωY κ).cubes)
-      (fun w => (ωY w.1.1).cubes ++ (w.1.2.map fun t => (ωZ t.1.1).cubes ++ (ωY t.1.2).cubes).flatten) i) ∧
-    (∃ b' : IY ⊕ JP → ℝ, IsWalkFamily G (dataKind S) (dataKind S) 𝔔
-      (Cinv * (1 + (S.toContSeq).c1 (1 / 4) (δD / 4))) (-2) (δD / 8) ω' b' Kfam) ∧
+  (∃ b' : IY ⊕ JP → ℝ, IsWalkFamily G (dataKind S) (dataKind S) 𝔔
+      (Cinv * (1 + (S.toContSeq).c1 (1 / 4) (δD / 4))) (-2) (δD / 8) (Sum.elim ωY (pbJPW ωY ωZ)) b' Kfam) ∧
     ∀ (Φ : Quad S N) (Yop Yinv Zop : E →L[ℂ] E), Admissible hD RW 𝔔 Set.univ Φ →
       Yop.comp Yinv = ContinuousLinearMap.id ℂ E → Yinv.comp Yop = ContinuousLinearMap.id ℂ E →
       IsWalkExpansion KY Φ Yinv → IsWalkExpansion KZ Φ Zop →
@@ -288,11 +326,11 @@ theorem perturbed_block_inverse_T : PerturbedBlockInverseStatementT hD RW G := b
   have hfPe := (hfP.equiv e).congr_params rfl (show (-2 : ℤ) + 0 = -2 by norm_num)
     (show δD / 4 / 2 = δD / 8 by ring)
   have hfam := (hY8.sum hfPe).mono_const hconst
-  refine ⟨Sum.elim ωY (fun w => ωP (e w)), ?_, ⟨_, hfam⟩, ?_⟩
+  refine ⟨⟨_, hfam.congr_walks' (ω' := Sum.elim ωY (pbJPW ωY ωZ)) ?_⟩, ?_⟩
   · rintro (κ | w)
     · rfl
-    · show (ωP (e w)).cubes = _
-      rw [hcP, hc3]
+    · show (ωP (e w)).cubes = (pbJPW ωY ωZ w).cubes
+      rw [hcP, hc3, pbJPW_cubes]
       show (ωY w.1.1).cubes ++ _ = _
       congr 2
       exact List.map_congr_left fun t _ => hcW t

@@ -165,11 +165,11 @@ theorem landau_walks_T (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInp
   have hLS : (S.L : ℝ) = R₀.L := by exact_mod_cast hSL
   have h28S : 28 ≤ S.L := hSL ▸ h28
   -- the inputs
-  obtain ⟨-, -, -, IW, ωW, bW, KW, hWf, hWx⟩ :=
+  obtain ⟨-, -, -, bW, hWf, hWx⟩ :=
     hWS S hSL hM hR hme heM hT10 he (by omega) (by omega) (by omega) hRe hnn hRM hsep hD
-  obtain ⟨IW', ωW', bW', KW', hW'f, hW'x⟩ :=
+  obtain ⟨bW', hW'f, hW'x⟩ :=
     hDWS S hSL hmM hM hR hme heM hT10 he (by omega) (by omega) (by omega) hRe hnn hRM hsep hD
-  obtain ⟨-, -, -, ψs, mt, IV, ωV, bV, KV, hVf, hVx, hVid, -⟩ :=
+  obtain ⟨-, -, -, bV, hVf, hVx, hVid, -⟩ :=
     hVWS γ hγ S hSL hmM hM hR hme heM hT10 he (by omega) (by omega) (by omega) hRe hnn hRM hsep hD
   have sk1 := sourceKind1_isBlockNorm (N := N) (S := S)
   have dk := divKind_isBlockNorm (N := N) (S := S) β
@@ -187,7 +187,7 @@ theorem landau_walks_T (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInp
     ((hVf.mono (QvT_mono G hc3 γ β)).mono_rate fk1.nonneg (div_le_div_of_nonneg_right hδ3 (by positivity)))
     (fun Φ hΦ => hWx Φ ⟨admissible_sub (QvT_sub_Qw G hc1 γ β) hΦ.1, walkConfig_mono ha1 hΦ.2.1⟩)
     (fun Φ hΦ => hW'x Φ ⟨admissible_sub (QvT_sub_Qw G hc2 γ β) hΦ.1, walkConfig_mono ha2 hΦ.2.1⟩)
-    (fun Φ hΦ => ⟨vwSAop hG D Φ (ψs Φ) (mt Φ), fun A => hVx Φ (hgV Φ hΦ) A, fun A => hVid Φ (hgV Φ hΦ) A⟩)
+    (fun Φ hΦ => ⟨vwSAop hG D Φ (vwPsi hG hD Φ) (vwMt hG hD Φ), fun A => hVx Φ (hgV Φ hΦ) A, fun A => hVid Φ (hgV Φ hΦ) A⟩)
     (by
       rw [c1_congrL hSL, c1_congrL hSL, hLS, hSL]
       calc _ = c2 * countN2 R₀.L RW * (Kθ * γ) := by rw [hc2def, hKθ]
@@ -200,25 +200,25 @@ theorem landau_walks_T (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInp
   have hBw0 : 0 ≤ 2 * Bw := by linarith
   have hN2S : countN2 S.L RW = countN2 R₀.L RW := by rw [hSL]
   refine ⟨?_, ?_, ?_, ?_, hIII⟩
-  · obtain ⟨I, ω, b, K, h, x⟩ := hI
-    exact ⟨I, ω, b, K, h.congr_params hθγ rfl rfl, x⟩
-  · obtain ⟨I, ω, b, K, h, x⟩ := hII
-    refine ⟨I, ω, b, K, h.mono_const ?_, x⟩
+  · obtain ⟨b, h, x⟩ := hI
+    exact ⟨b, h.congr_params hθγ rfl rfl, x⟩
+  · obtain ⟨b, h, x⟩ := hII
+    refine ⟨b, h.mono_const ?_, x⟩
     rw [hθγ, c1_congrL hSL, hLS, hN2S]
     have := lw_theta_pi_le hc4p.le hc2p hL0 hBw0 hθ'
     have h2 : c4 * R₀.L * (2 * Bw) / c2 ≤ c4 * R₀.L * B / c2 :=
       div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hBw (by positivity)) hc2p.le
     rw [← hc4def]
     linarith
-  · obtain ⟨I, ω, b, K, h, x⟩ := hII'
-    refine ⟨I, ω, b, K, h.mono_const ?_, x⟩
+  · obtain ⟨b, h, x⟩ := hII'
+    refine ⟨b, h.mono_const ?_, x⟩
     rw [hθγ, c1_congrL hSL, hLS, hN2S, ← hc4def]
     calc 2 * c4 * R₀.L * countN2 R₀.L RW * (Kθ * γ) * (2 * Bw) ≤
         2 * c4 * R₀.L * countN2 R₀.L RW * (Kθ * γ) * B :=
           mul_le_mul_of_nonneg_left hBw (by positivity)
       _ = 2 * c4 * R₀.L * countN2 R₀.L RW * Kθ * B * γ := by ring
-  · obtain ⟨I, ω, b, K, h, x⟩ := hII''
-    refine ⟨I, ω, b, K, h.mono_const ?_, x⟩
+  · obtain ⟨b, h, x⟩ := hII''
+    refine ⟨b, h.mono_const ?_, x⟩
     rw [hθγ, c1_congrL hSL, hLS, hN2S]
     have := lw_theta_pi_le hc4p.le hc2p hL0 hCG0 hθ'
     have h2 : c4 * R₀.L * CG' / c2 ≤ c4 * R₀.L * B / c2 :=

@@ -142,6 +142,139 @@ lemma vw_frame {G : GaugeGroup N} (hD : GridDirichlet S hM hR (Set.univ : Set (T
   obtain ⟨V, hV, -, hT⟩ := hF q (inD_of_inDdir S hM hR hD hq) Φ.U hα hα₁ (k1.trans h1) (k2.trans h2) hsm
   exact ⟨V, hV, hT⟩
 
+section VertexStatement
+
+variable {G : GaugeGroup N} {e m' : ℕ}
+
+/-- **The reversed walks of the transposed terms** `q_n, …, q₁, q` (`lem:transposed-walks`(ii), (iv)). -/
+abbrev supWalkRev (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) (RW : ℕ) :
+    SupIdx hD → RWalk hD RW :=
+  fun j => scalarWalkRev hD RW (wideDom_univ S) j.1.1 j.1.2 j.2.1 j.2.2
+
+/-- The terms `D^*_𝐔h²_□` of `lem:local-units`(ii). -/
+abbrev vwTD (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) :
+    {q : Cube S hM hR // (toDomainsDirichlet S hM hR hD).InD q} → Quad S N →
+      Form1 N (SequenceAverages.N0 S) →L[ℂ] (Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin N) ℂ) :=
+  fun q Φ => LinearMap.toContinuousLinearMap (Ds1L (PairConcrete.aC S) Φ.U ∘ₗ HL (fun x => hWDir S hM hR hD q.1 x ^ 2))
+
+/-- The terms `a₀²G'_ω` of `lem:transposed-walks`(i). -/
+abbrev vwTG (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM)
+    (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) :
+    SupIdx hD → Quad S N → (Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin N) ℂ) →L[ℂ]
+      (Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin N) ℂ) :=
+  fun j Φ => LinearMap.toContinuousLinearMap ((((SequenceAverages.a0 S : ℝ) : ℂ)) ^ 2 •
+    WalksG.walkTerm (DeltaS S.toDomSeq Φ.U (SFBounds.Wf S Φ.U)) (hCDir (N := N) S hM hR hD)
+      (fun q => cinv (piD (scalarCubeDir (S := S) hM hR hme heM hD q)) (scalarCubeOp hM hR hme heM hD Φ.U q))
+      j.1.1 j.1.2)
+
+/-- The transposed walk terms `G'^T_ω` of `lem:transposed-walks`(ii), (iv). -/
+abbrev vwTWT (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM)
+    (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) :
+    SupIdx hD → Config N (SequenceAverages.N0 S) →
+      Module.End ℂ (Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin N) ℂ) :=
+  fun j U => scalarDirichletWalkTLinear hM hR hme heM hD U j.1.1 j.1.2
+
+/-- The walks of the family of `P` (`ProjectionWalksStatementT`). -/
+abbrev vwTPW (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) (RW : ℕ) (hRW : 2 ≤ RW) :=
+  pwPW (supWalk hD RW) (sbiWT hD RW hRW)
+
+/-- The terms of the family of `P` (`ProjectionWalksStatementT`). -/
+abbrev vwTPK (hG : G.LieInput) (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM)
+    (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) (RW : ℕ) (hRW : 2 ≤ RW) :=
+  pwPK hG (ωG := supWalk hD RW) (ωC := sbiWT hD RW hRW) (supKG hme heM hD) (sbiKT hG hme heM hD RW hRW)
+
+/-- **The indices of the family of `RD^*_𝐔`** (`lem:vertex-walks`(i)) at `Ω_D = 𝕋`. -/
+abbrev vwTRI (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) (RW : ℕ) (hRW : 2 ≤ RW) : Type :=
+  vwRI (walkZ hD RW) (vwTPW hD RW hRW) (walkZ hD RW)
+
+/-- **The walks of the family of `RD^*_𝐔`.** -/
+abbrev vwTRW (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) (RW : ℕ) (hRW : 2 ≤ RW) :=
+  vwRW (walkZ hD RW) (vwTPW hD RW hRW) (walkZ hD RW)
+
+/-- **The terms of the family of `RD^*_𝐔`.** -/
+abbrev vwTRK (hG : G.LieInput) (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM)
+    (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) (RW : ℕ) (hRW : 2 ≤ RW) :=
+  vwRK hG (ωD := walkZ hD RW) (ωP := vwTPW hD RW hRW) (ωS := walkZ hD RW) (vwTD hD) (vwTPK hG hme heM hD RW hRW)
+    (vwSq hD)
+
+/-- **The indices of the family of `λ`** (`lem:vertex-walks`(i)) at `Ω_D = 𝕋`. -/
+abbrev vwTLI (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) (RW : ℕ) (hRW : 2 ≤ RW) : Type :=
+  vwLI (walkZ hD RW) (vwTPW hD RW hRW) (walkZ hD RW) (supWalk hD RW)
+
+/-- **The walks of the family of `λ`.** -/
+abbrev vwTLW (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) (RW : ℕ) (hRW : 2 ≤ RW) :=
+  vwLW (walkZ hD RW) (vwTPW hD RW hRW) (walkZ hD RW) (supWalk hD RW)
+
+/-- **The terms of the family of `λ`.** -/
+abbrev vwTLK (hG : G.LieInput) (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM)
+    (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) (RW : ℕ) (hRW : 2 ≤ RW) :=
+  vwLK hG (ωD := walkZ hD RW) (ωP := vwTPW hD RW hRW) (ωS := walkZ hD RW) (ωG := supWalk hD RW) (vwTD hD)
+    (vwTPK hG hme heM hD RW hRW) (vwSq hD) (vwTG hme heM hD)
+
+/-- **The indices of the family of `A ↦ 𝔰_A`** (`lem:vertex-walks`(ii)) at `Ω_D = 𝕋`. -/
+abbrev vwTIII (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) (RW : ℕ) (hRW : 2 ≤ RW) : Type :=
+  vwgI (vwTLW hD RW hRW) (walkZ hD RW) (supWalkRev hD RW) (vwTPW hD RW hRW)
+
+/-- **The walks of the family of `A ↦ 𝔰_A`.** -/
+abbrev vwTIIW (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) (RW : ℕ) (hRW : 2 ≤ RW) :=
+  vwgW (vwTLW hD RW hRW) (walkZ hD RW) (supWalkRev hD RW) (vwTPW hD RW hRW)
+
+/-- **The terms of the family of `A ↦ 𝔰_A`.** -/
+abbrev vwTIIK (hG : G.LieInput) (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM)
+    (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) (RW : ℕ) (hRW : 2 ≤ RW) :=
+  vwPK hG hD (ωD := walkZ hD RW) (ωP := vwTPW hD RW hRW) (ωQ := walkZ hD RW) (ωG := supWalk hD RW)
+    (ωT := supWalkRev hD RW) (vwTD hD) (vwTPK hG hme heM hD RW hRW) (vwTG hme heM hD) (vwTWT hme heM hD)
+
+end VertexStatement
+
+open SmallFieldDecay CompressedInverse ConcretePairing in
+open Classical in
+/-- **`lem:vertex-walks`** (core l. 10172) at `Ω_D = 𝕋`. -/
+def VertexWalksStatementT (G : GaugeGroup N) (hG : G.LieInput) : Prop :=
+  ∀ R₀ : SeqDom, 28 ≤ R₀.L → ∀ β : ℝ, 0 < β → β < 1 → ∀ (RW : ℕ) (hRW : 2 ≤ RW),
+  ∃ (m₀ e₀ mw : ℕ) (aw ccube δ₀ : ℝ), 0 < aw ∧ 0 < ccube ∧ 0 < δ₀ ∧
+  ∀ mM : ℕ, ∃ Cvx : ℝ, 0 ≤ Cvx ∧ ∀ γ : ℝ, 0 < γ →
+  ∀ S : SeqDom, S.L = R₀.L → S.mM = mM → ∀ (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R) {e m' : ℕ}
+    (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM),
+    10 * S.L ^ S.mM < S.L ^ S.mT → 2 ≤ e → m₀ ≤ m' → e₀ ≤ e → mw ≤ S.mM → 21 * R₀.L ≤ S.L ^ (e - m') →
+    (∀ l, 4 * SequenceAverages.hS S + 4 ≤ MultiscaleAverages.nn (SequenceAverages.hS S) S.mT S.k l) →
+    21 * (S.L : ℝ) * (S.L : ℝ) ^ S.mM ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) →
+    27 * ((20 + 2 * RW) * S.L) ≤ S.R →
+  ∀ (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))),
+  let 𝔔 := QvT (hM := hM) (hR := hR) (N := N) G ccube γ β
+  let D := S.ef ⁻¹' (Set.univ : Set (Tor (ellT S.L S.mT)))
+  let good := fun Φ : Quad S N => Admissible hD RW 𝔔 Set.univ Φ ∧ WalkConfig G S Set.univ aw Φ.U ∧
+    (∀ μ ν x, Φ.K ν μ x = -Φ.K μ ν x) ∧ ∀ x, Φ.ψ x ∈ G.lieC
+  let F1 := Form1 N (SequenceAverages.N0 S)
+  let E3 := Form2 N (SequenceAverages.N0 S) × Form0 N (SequenceAverages.N0 S) × Form1 N (SequenceAverages.N0 S)
+  let RDs := fun Φ : Quad S N => LinearMap.toContinuousLinearMap
+    (SFBounds.RsD S hG (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) Φ.U 1 D ∘ₗ Ds1L (aC S) Φ.U)
+  let lam := fun Φ : Quad S N => LinearMap.toContinuousLinearMap (lamD hG D Φ)
+  IsLocalDomains G 𝔔 ∧
+  -- (i)
+  (∃ b : vwTRI hD RW hRW → ℝ,
+    IsWalkFamily G (fieldKind1 β) sourceKind 𝔔 Cvx 0 (δ₀ / 2 ^ 8) (vwTRW hD RW hRW) b
+      (vwTRK hG hme heM hD RW hRW) ∧
+    ∀ Φ, good Φ → IsWalkExpansion (vwTRK hG hme heM hD RW hRW) Φ (RDs Φ)) ∧
+  (∃ b : vwTLI hD RW hRW → ℝ,
+    IsWalkFamily G (fieldKind1 β) (fieldLapKind β) 𝔔 Cvx 1 (δ₀ / 2 ^ 9) (vwTLW hD RW hRW) b
+      (vwTLK hG hme heM hD RW hRW) ∧
+    ∀ Φ, good Φ → IsWalkExpansion (vwTLK hG hme heM hD RW hRW) Φ (lam Φ)) ∧
+  -- (ii)
+  ∃ b : vwTIII hD RW hRW → ℝ,
+    let sA := fun (Φ : Quad S N) (A : F1) =>
+      ((fun μ ν x => Complex.I • (Φ.K μ ν x * lam Φ A x - lam Φ A x * Φ.K μ ν x) :
+          Form2 N (SequenceAverages.N0 S)),
+        (vwPsi hG hD Φ A : Form0 N (SequenceAverages.N0 S)), (1 / 2 : ℂ) • vwMt hG hD Φ A)
+    IsWalkFamily G (fieldKind1 β) (divKind β) 𝔔 (Cvx * γ) (-1) (δ₀ / 2 ^ 15) (vwTIIW hD RW hRW) b
+      (vwTIIK hG hme heM hD RW hRW) ∧
+    (∀ Φ, good Φ → ∀ A, HasSum (fun ι => (vwTIIK hG hme heM hD RW hRW) ι Φ A) (sA Φ A)) ∧
+    (∀ Φ, good Φ → ∀ A, fSource Φ.U (sA Φ A) = deltaPiD hG D Φ A) ∧
+    ∀ ι (Φ Φ' : Quad S N), Φ.U = Φ'.U → Φ.J = Φ'.J → (∀ μ x, Φ.U μ x ∈ G.complexified) →
+      (∀ μ ν x, Φ.K ν μ x = -Φ.K μ ν x) →
+      (∀ μ ν x, Φ'.K ν μ x = -Φ'.K μ ν x) → Admissible hD RW 𝔔 ((vwTIIW hD RW hRW) ι).X Φ →
+      Admissible hD RW 𝔔 ((vwTIIW hD RW hRW) ι).X Φ' → ∀ A, fSource Φ.U ((vwTIIK hG hme heM hD RW hRW) ι Φ A) = fSource Φ.U ((vwTIIK hG hme heM hD RW hRW) ι Φ' A)
+
 end WalkFamilies
 end CoreLean
 

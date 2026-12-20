@@ -98,21 +98,32 @@ theorem sow_iii_gen {RW : ℕ} (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * 
     let C2 := c1 (1 / 4) (δ / 2) * (S.L : ℝ) ^ ((2 : ℤ).natAbs) * N2 * CI * C1
     let C3 := c1 (1 / 4) (δ / 2 / 2) * (S.L : ℝ) ^ ((0 : ℤ).natAbs) * N2 * Clf * C2
     let C4 := c1 (1 / 4) (δ / 2 / 2 / 2) * (S.L : ℝ) ^ ((0 : ℤ).natAbs) * N2 * BGc * C3
-    ∃ (I : Type) (ω : I → RWalk hD RW) (b : I → ℝ) (K : I → Quad S N → E₁ →L[ℂ] Forms),
-      ((∀ ι, (ωC ι).first.2 = 0) → (∀ ι, (ωR ι).first.2 = 0) → ∀ i, (ω i).first.2 = 0) ∧
-      ((∀ ι, (ωR ι).last.2 = 0) → ∀ i, (ω i).last.2 = 0) ∧
+    -- the products `Qh²·R`, `Inv·(⋯)`, `Q^*h̄²·(⋯)`, `-G_c·(⋯)`, and `R` with these
+    let ω1 := prodW ωQ ωR
+    let K1 := prodK (ω := ωQ) (ω' := ωR) KQ KR
+    let ω2 := prodW ωI ω1
+    let K2 := prodK (ω := ωI) (ω' := ω1) KI K1
+    let ω3 := prodW ωQs ω2
+    let K3 := prodK (ω := ωQs) (ω' := ω2) KQs K2
+    let ω4 := prodW ωC ω3
+    let K4 := fun (q : ProdIdx ωC ω3) (Φ : Quad S N) => -(prodK (ω := ωC) (ω' := ω3) KC K3 q Φ)
+    let ωU := Sum.elim ωR ω4
+    let KU := Sum.elim KR K4
+    ∃ b : IR ⊕ ProdIdx ωC ω3 → ℝ,
+      ((∀ ι, (ωC ι).first.2 = 0) → (∀ ι, (ωR ι).first.2 = 0) → ∀ i, (ωU i).first.2 = 0) ∧
+      ((∀ ι, (ωR ι).last.2 = 0) → ∀ i, (ωU i).last.2 = 0) ∧
       ((∃ R' : IR → Quad S N → Forms →L[ℂ] Forms, (∀ ι Φ, KR ι Φ = (R' ι Φ).comp (A Φ)) ∧
         (∀ ι Φ (Ω : Set (Site (SequenceAverages.N0 S))),
           (∀ μ x, x ∈ enl (ωR ι).last.1 0 → x ∈ bondsOf Ω μ) → (R' ι Φ).comp (LinearMap.toContinuousLinearMap (piF1 hG Ω)) = R' ι Φ)) →
-        ∃ K' : I → Quad S N → Forms →L[ℂ] Forms, (∀ i Φ, K i Φ = (K' i Φ).comp (A Φ)) ∧
+        ∃ K' : IR ⊕ ProdIdx ωC ω3 → Quad S N → Forms →L[ℂ] Forms, (∀ i Φ, KU i Φ = (K' i Φ).comp (A Φ)) ∧
         (∀ i Φ (Ω : Set (Site (SequenceAverages.N0 S))),
-          (∀ μ x, x ∈ enl (ω i).last.1 0 → x ∈ bondsOf Ω μ) → (K' i Φ).comp (LinearMap.toContinuousLinearMap (piF1 hG Ω)) = K' i Φ)) ∧
-      (LieValued G KC → LieValued G KR → LieValued G K) ∧
+          (∀ μ x, x ∈ enl (ωU i).last.1 0 → x ∈ bondsOf Ω μ) → (K' i Φ).comp (LinearMap.toContinuousLinearMap (piF1 hG Ω)) = K' i Φ)) ∧
+      (LieValued G KC → LieValued G KR → LieValued G KU) ∧
       ((∀ ι Φ f μ x, x ∉ enl (ωC ι).first.1 0 → KC ι Φ f μ x = 0) →
-        (∀ ι Φ f μ x, x ∉ enl (ωR ι).first.1 0 → KR ι Φ f μ x = 0) → (∀ i Φ f μ x, x ∉ enl (ω i).first.1 0 → K i Φ f μ x = 0)) ∧
-      IsWalkFamily G κ₁ (fieldKind1 β) 𝔔 (BR + C4) 1 (δ / 2 / 2 / 2 / 2) ω b K ∧
-      ∀ Φ, good Φ → IsWalkExpansion K Φ ((cl (gtD hG DD Φ)).comp (A Φ)) := by
-  intro c1 N2 C1 C2 C3 C4
+        (∀ ι Φ f μ x, x ∉ enl (ωR ι).first.1 0 → KR ι Φ f μ x = 0) → (∀ i Φ f μ x, x ∉ enl (ωU i).first.1 0 → KU i Φ f μ x = 0)) ∧
+      IsWalkFamily G κ₁ (fieldKind1 β) 𝔔 (BR + C4) 1 (δ / 2 / 2 / 2 / 2) ωU b KU ∧
+      ∀ Φ, good Φ → IsWalkExpansion KU Φ ((cl (gtD hG DD Φ)).comp (A Φ)) := by
+  intro c1 N2 C1 C2 C3 C4 ω1 K1 ω2 K2 ω3 K3 ω4 K4 ωU KU
   have fk1 := fieldKind1_isBlockNorm (N := N) (S := S) β
   have sk1 := sourceKind1_isBlockNorm (N := N) (S := S)
   have dk := dataKind_isBlockNorm (N := N) S (dataKind_hRM hR)
@@ -126,23 +137,27 @@ theorem sow_iii_gen {RW : ℕ} (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * 
       have h2 : δ / 2 / 2 / 2 * RM ≤ d * RM := mul_le_mul_of_nonneg_right hd hRM0
       linarith
   -- `P₁ = Qh²·G_c`
-  obtain ⟨-, ω1, hc1, hP1f, hP1x⟩ := hwi κ₁ (fieldKind1 β) (dataKind S) hκ₁ fk1 dk 𝔔 Clf BR 1 1 δ
+  obtain ⟨-, ω1', hc1, hP1f, hP1x⟩ := hwi κ₁ (fieldKind1 β) (dataKind S) hκ₁ fk1 dk 𝔔 Clf BR 1 1 δ
     ωQ bQ KQ ωR bR KR hQf hRf hδ hr0 (hlg _ _ (by norm_num) (by linarith))
+  obtain rfl : ω1' = ω1 := funext fun q => RWalk.ext_cubes (hc1 q)
   have hP1f' := hP1f.congr_params (show _ = C1 from rfl) (show (1 : ℤ) + 1 = 2 by norm_num) rfl
   -- `P₂ = Inv·P₁`
   have hIf2 := hIf.mono_rate dk.nonneg (show δ / 2 ≤ δ by linarith)
-  obtain ⟨-, ω2, hc2, hP2f, hP2x⟩ := hwi κ₁ (dataKind S) (dataKind S) hκ₁ dk dk 𝔔 CI C1 (-2) 2 (δ / 2)
+  obtain ⟨-, ω2', hc2, hP2f, hP2x⟩ := hwi κ₁ (dataKind S) (dataKind S) hκ₁ dk dk 𝔔 CI C1 (-2) 2 (δ / 2)
     ωI bI KI ω1 _ _ hIf2 hP1f' (by positivity) hr1 (hlg _ _ (by norm_num) (by linarith))
+  obtain rfl : ω2' = ω2 := funext fun q => RWalk.ext_cubes (hc2 q)
   have hP2f' := hP2f.congr_params (show _ = C2 from rfl) (show (-2 : ℤ) + 2 = 0 by norm_num) rfl
   -- `P₃ = Q^*h̄²·P₂`
   have hQsf3 := hQsf.mono_rate dk.nonneg (show δ / 2 / 2 ≤ δ by linarith)
-  obtain ⟨-, ω3, hc3, hP3f, hP3x⟩ := hwi κ₁ (dataKind S) sourceKind1 hκ₁ dk sk1 𝔔 Clf C2 0 0 (δ / 2 / 2)
+  obtain ⟨-, ω3', hc3, hP3f, hP3x⟩ := hwi κ₁ (dataKind S) sourceKind1 hκ₁ dk sk1 𝔔 Clf C2 0 0 (δ / 2 / 2)
     ωQs bQs KQs ω2 _ _ hQsf3 hP2f' (by positivity) hr2 (hlg _ _ (by norm_num) (by linarith))
+  obtain rfl : ω3' = ω3 := funext fun q => RWalk.ext_cubes (hc3 q)
   have hP3f' := hP3f.congr_params (show _ = C3 from rfl) (show (0 : ℤ) + 0 = 0 by norm_num) rfl
   -- `P₄ = G_c·P₃`
   have hCf4 := hCf.mono_rate src1_nonneg (show δ / 2 / 2 / 2 ≤ δ by linarith)
-  obtain ⟨-, ω4, hc4, hP4f, hP4x⟩ := hwi κ₁ sourceKind1 (fieldKind1 β) hκ₁ sk1 fk1 𝔔 BGc C3 1 0
+  obtain ⟨-, ω4', hc4, hP4f, hP4x⟩ := hwi κ₁ sourceKind1 (fieldKind1 β) hκ₁ sk1 fk1 𝔔 BGc C3 1 0
     (δ / 2 / 2 / 2) ωC bC KC ω3 _ _ hCf4 hP3f' (by positivity) hr3 (hlg _ _ (by norm_num) le_rfl)
+  obtain rfl : ω4' = ω4 := funext fun q => RWalk.ext_cubes (hc4 q)
   have hP4f' := (hP4f.neg_of_blockNorm fk1 (fieldKind1_act_neg β)).congr_params (show _ = C4 from rfl)
     (show (1 : ℤ) + 0 = 1 by norm_num) rfl
   have hRf5 := hRf.mono_rate hκ₁.nonneg (show δ / 2 / 2 / 2 / 2 ≤ δ by linarith)
@@ -153,7 +168,7 @@ theorem sow_iii_gen {RW : ℕ} (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * 
   have h4last : (∀ ι, (ωR ι).last.2 = 0) → ∀ q, (ω4 q).last.2 = 0 := fun hRl q => by
     rw [rw_last_app (hc4 q), rw_last_app (hc3 _), rw_last_app (hc2 _), rw_last_app (hc1 _)]
     exact hRl _
-  refine ⟨_, _, _, _, fun hCr hRr => by rintro (ι | q); exacts [hRr ι, h4first hCr q],
+  refine ⟨_, fun hCr hRr => by rintro (ι | q); exacts [hRr ι, h4first hCr q],
     fun hRl => by rintro (ι | q); exacts [hRl ι, h4last hRl q],
     fun ⟨R', hR', hRa⟩ => ⟨Sum.elim R' (fun q Φ => -((KC q.1.1 Φ).comp ((KQs q.1.2.1.1 Φ).comp ((KI q.1.2.1.2.1.1 Φ).comp
       ((KQ q.1.2.1.2.1.2.1.1 Φ).comp (R' q.1.2.1.2.1.2.1.2 Φ)))))), by
@@ -236,14 +251,25 @@ theorem sow_iii_perS {RW : ℕ} (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) *
     let C2 := c1 (1 / 4) (δ / 2) * (S.L : ℝ) ^ ((2 : ℤ).natAbs) * N2 * CI * C1
     let C3 := c1 (1 / 4) (δ / 2 / 2) * (S.L : ℝ) ^ ((0 : ℤ).natAbs) * N2 * Clf * C2
     let C4 := c1 (1 / 4) (δ / 2 / 2 / 2) * (S.L : ℝ) ^ ((0 : ℤ).natAbs) * N2 * BGc * C3
-    ∃ (I : Type) (ω : I → RWalk hD RW) (b : I → ℝ) (K : I → Quad S N → Forms →L[ℂ] Forms),
-      IsWalkFamily G (sourceKind1 (N := N) (S := S)) (fieldKind1 β) 𝔔 (BGc + C4) 1 (δ / 2 / 2 / 2 / 2) ω b K ∧
-      ∀ Φ, good Φ → IsWalkExpansion K Φ (cl (gtD hG DD Φ)) := by
-  intro c1 N2 C1 C2 C3 C4
-  obtain ⟨I, ω, b, K, -, -, -, -, -, hf, hx⟩ := sow_iii_gen hD hG h28 hsep β hδ hr0 hr1 hr2 hr3 hlog hgood hQlie hCf eC hQf eQ
+    -- the products `Qh²·R`, `Inv·(⋯)`, `Q^*h̄²·(⋯)`, `-G_c·(⋯)`, and `R` with these
+    let ω1 := prodW ωQ ωC
+    let K1 := prodK (ω := ωQ) (ω' := ωC) KQ KC
+    let ω2 := prodW ωI ω1
+    let K2 := prodK (ω := ωI) (ω' := ω1) KI K1
+    let ω3 := prodW ωQs ω2
+    let K3 := prodK (ω := ωQs) (ω' := ω2) KQs K2
+    let ω4 := prodW ωC ω3
+    let K4 := fun (q : ProdIdx ωC ω3) (Φ : Quad S N) => -(prodK (ω := ωC) (ω' := ω3) KC K3 q Φ)
+    let ωU := Sum.elim ωC ω4
+    let KU := Sum.elim KC K4
+    ∃ b : IC ⊕ ProdIdx ωC ω3 → ℝ,
+      IsWalkFamily G (sourceKind1 (N := N) (S := S)) (fieldKind1 β) 𝔔 (BGc + C4) 1 (δ / 2 / 2 / 2 / 2) ωU b KU ∧
+      ∀ Φ, good Φ → IsWalkExpansion KU Φ (cl (gtD hG DD Φ)) := by
+  intro c1 N2 C1 C2 C3 C4 ω1 K1 ω2 K2 ω3 K3 ω4 K4 ωU KU
+  obtain ⟨b, -, -, -, -, -, hf, hx⟩ := sow_iii_gen hD hG h28 hsep β hδ hr0 hr1 hr2 hr3 hlog hgood hQlie hCf eC hQf eQ
     hQsf eQs hIf eI sourceKind1 sourceKind1_isBlockNorm (fun _ => ContinuousLinearMap.id ℂ Forms) hCf
     (fun Φ hΦ => by simpa using eC Φ hΦ)
-  exact ⟨I, ω, b, K, hf, fun Φ hΦ => by simpa using hx Φ hΦ⟩
+  exact ⟨b, hf, fun Φ hΦ => by simpa using hx Φ hΦ⟩
 
 end WalkFamilies
 end CoreLean

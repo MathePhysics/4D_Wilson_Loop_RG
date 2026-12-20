@@ -89,20 +89,15 @@ theorem landau_perS (hG : G.LieInput) (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 *
     let JP' := {w : List JR × IW' // Rchain w.1 ∧ (w.1.getLast?.elim True fun t => (ωV t.1.2).Linked (ωW' w.2))}
     let prodR := fun (l : List JR) (Φ : Quad S N) => l.foldr (fun t T => (KR t Φ).comp T) (ContinuousLinearMap.id ℂ F1)
     -- (i)
-    (∃ ωR : JR → RWalk hD RW, (∀ t, (ωR t).cubes = ωRc t) ∧
-      ∃ bR : JR → ℝ, IsWalkFamily G (fieldKind1 β) (fieldKind1 β) 𝔔 θγ 0 (δ₀ / 2 ^ 16) ωR bR KR) ∧
+    (∃ bR : JR → ℝ, IsWalkFamily G (fieldKind1 β) (fieldKind1 β) 𝔔 θγ 0 (δ₀ / 2 ^ 16) (prodW ωW' ωV) bR KR) ∧
     -- (ii)
-    (∃ ω₁ : IW ⊕ JP → RWalk hD RW,
-      (∀ i, (ω₁ i).cubes = Sum.elim (fun w => (ωW w).cubes)
-        (fun w => (w.1.1.map ωRc).flatten ++ (ωW w.1.2).cubes) i) ∧
-      (∃ b₁ : IW ⊕ JP → ℝ, IsWalkFamily G sourceKind1 (fieldKind1 β) 𝔔 (Bw' + θπ) 1 (δ₀ / 2 ^ 18) ω₁ b₁
+    ((∃ b₁ : IW ⊕ JP → ℝ, IsWalkFamily G sourceKind1 (fieldKind1 β) 𝔔 (Bw' + θπ) 1 (δ₀ / 2 ^ 18)
+        (Sum.elim ωW (lwJPW ωW' ωV ωW)) b₁
         (Sum.elim (fun w Φ => KW w Φ) (fun w Φ => (prodR w.1.1 Φ).comp (KW w.1.2 Φ)))) ∧
-      ∃ b₂ : JP → ℝ, IsWalkFamily G sourceKind1 (fieldKind1 β) 𝔔 θπ 1 (δ₀ / 2 ^ 18) (fun w => ω₁ (Sum.inr w)) b₂
+      ∃ b₂ : JP → ℝ, IsWalkFamily G sourceKind1 (fieldKind1 β) 𝔔 θπ 1 (δ₀ / 2 ^ 18) (lwJPW ωW' ωV ωW) b₂
         (fun w Φ => (prodR w.1.1 Φ).comp (KW w.1.2 Φ))) ∧
-    (∃ ω₂ : IW' ⊕ JP' → RWalk hD RW,
-      (∀ i, (ω₂ i).cubes = Sum.elim (fun w => (ωW' w).cubes)
-        (fun w => (w.1.1.map ωRc).flatten ++ (ωW' w.1.2).cubes) i) ∧
-      ∃ b₂ : IW' ⊕ JP' → ℝ, IsWalkFamily G (divKind β) (fieldKind1 β) 𝔔 (CG + θπ') 1 (δ₀ / 2 ^ 18) ω₂ b₂
+    (∃ b₂ : IW' ⊕ JP' → ℝ, IsWalkFamily G (divKind β) (fieldKind1 β) 𝔔 (CG + θπ') 1 (δ₀ / 2 ^ 18)
+        (Sum.elim ωW' (lwJPW ωW' ωV ωW')) b₂
         (Sum.elim (fun w Φ => KW' w Φ) (fun w Φ => (prodR w.1.1 Φ).comp (KW' w.1.2 Φ)))) ∧
     -- (iii)
     ∀ (D : Set Fine) (Φ : Quad S N) (sA : F1 →L[ℂ] E3), Admissible hD RW 𝔔 Set.univ Φ →
@@ -131,11 +126,11 @@ theorem landau_perS (hG : G.LieInput) (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 *
   have hW17 := hW.mono_rate sk1.nonneg (show δ₀ / 2 ^ 17 ≤ δ₀ / 4 by
     rw [show (4 : ℝ) = 2 ^ 2 by norm_num]; exact hle 2 17 (by norm_num))
   have hW'17 := hW'.mono_rate dk.nonneg (hle 10 17 (by norm_num))
-  obtain ⟨ω₁, hc₁, hf₁, hf₂, hx₁⟩ := lw_series_prod (G := G) h28 hsep β hδ₀ (hr 17 (by norm_num)).1
+  obtain ⟨hf₁, hf₂, hx₁⟩ := lw_series_prod (G := G) h28 hsep β hδ₀ (hr 17 (by norm_num)).1
     (hr 17 (by norm_num)).2.1 (hr 17 (by norm_num)).2.2 hcR hRf hθ sk1 hW17
-  obtain ⟨ω₂, hc₂, hf₂', -, hx₂⟩ := lw_series_prod (G := G) h28 hsep β hδ₀ (hr 17 (by norm_num)).1
+  obtain ⟨hf₂', -, hx₂⟩ := lw_series_prod (G := G) h28 hsep β hδ₀ (hr 17 (by norm_num)).1
     (hr 17 (by norm_num)).2.1 (hr 17 (by norm_num)).2.2 hcR hRf hθ dk hW'17
-  refine ⟨⟨ωR, hcR, bR, hRf⟩, ⟨ω₁, hc₁, hf₁, hf₂⟩, ⟨ω₂, hc₂, hf₂'⟩, ?_⟩
+  refine ⟨⟨bR, hRf.congr_walks' fun t => (hcR t).trans (prodW_cubes ωW' ωV t).symm⟩, ⟨hf₁, hf₂⟩, hf₂', ?_⟩
   intro D Φ sA hΦ Gv hKG hWx hW'x hVx hsA
   have hRx' := hRx Φ _ sA hΦ hW'x hVx
   obtain ⟨Inv, h1, h2, hxp, hxu⟩ := hx₁ Φ _ _ hΦ hRx' hWx

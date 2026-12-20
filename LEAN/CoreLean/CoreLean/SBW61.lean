@@ -96,19 +96,24 @@ theorem sbi_per_seq (he : 2 ≤ e) (hm2 : 2 ≤ m')
           (((S.toContSeq).c1 (1 / 4) δ * (S.L : ℝ) ^ (4 : ℝ) * countN2 S.L RW) ^ 2 * (BA * BG * bQ)) +
         ((S.toContSeq).c1 (1 / 4) δ * (S.L : ℝ) ^ (4 : ℝ) * countN2 S.L RW) ^ 2 * (BA * BG * bZ1) +
         (S.toContSeq).c1 (1 / 4) δ * (S.L : ℝ) ^ (4 : ℝ) * countN2 S.L RW * (BA * bZ2) + bE) ≤ 1 / 2) :
-    ∃ (I : Type) (ω : I → RWalk hD RW) (b : I → ℝ) (K : I → Quad S N → CL),
+    ∃ b : SbiIdx hD ωA ωG (cubeWalk hD RW 0 (Nat.zero_le _)) (cubeWalk hD RW 2 hRW) (cubeWalk hD RW 2 hRW)
+        (cubeWalk hD RW 0 (Nat.zero_le _)) (cubeWalk hD RW 0 (Nat.zero_le _)) → ℝ,
       IsWalkFamily G (pointDataKind (N := N) (S := S)) pointDataKind (Qw (hM := hM) (hR := hR) (N := N) G cw)
-        (2 * bI) (-4) (δ / 4 / 2 / 2) ω b K ∧
+        (2 * bI) (-4) (δ / 4 / 2 / 2) (sbiWalk hD (cubeWalk hD RW 0 (Nat.zero_le _)) (cubeWalk hD RW 0 (Nat.zero_le _)))
+        b (sbiOp hG hme heM hD KA KG) ∧
       ∀ Φ : Quad S N, Admissible hD RW (Qw (hM := hM) (hR := hR) (N := N) G cw) Set.univ Φ ∧
         WalkConfig G S Set.univ aw Φ.U →
-        IsWalkExpansion K Φ (LinearMap.toContinuousLinearMap (blockSiteInverse hG S DD Φ.U)) := by
+        IsWalkExpansion (sbiOp hG hme heM hD (ωA := ωA) (ωG := ωG) (ωQ := cubeWalk hD RW 0 (Nat.zero_le _))
+          (ωZ1 := cubeWalk hD RW 2 hRW) (ωZ2 := cubeWalk hD RW 2 hRW) (ωE := cubeWalk hD RW 0 (Nat.zero_le _))
+          (ωI := cubeWalk hD RW 0 (Nat.zero_le _)) KA KG) Φ
+          (LinearMap.toContinuousLinearMap (blockSiteInverse hG S DD Φ.U)) := by
   have hn := fun U f y => sourceKind_nonneg (N := N) (S := S) U f y
-  obtain ⟨ωQ, ωZ1, ωZ2, ωE, ωI, hQ, hZ1, hZ2, hE, hI, hIx⟩ :=
+  obtain ⟨hQ, hZ1, hZ2, hE, hI, hIx⟩ :=
     cube_src_families hG hme heM hD he hm2 hnn RW hRW hcw hbI hbQ hbZ1 hbZ2 hbE hθ hIn hHI hHQ hHZ1 hHZ2 hHE
-  obtain ⟨I, ω, b, K, hfam, hexp⟩ := sbi_family hG hme heM hD RW h28 hsep hδ hr1 hlog hr2 hr3 hA hGf
+  obtain ⟨b, hfam, hexp⟩ := sbi_family hG hme heM hD RW h28 hsep hδ hr1 hlog hr2 hr3 hA hGf
     (hQ.mono_rate hn hδθ) (hZ1.mono_rate hn hδθ) (hZ2.mono_rate hn hδθ) (hE.mono_rate hn hδθ)
     (hI.mono_rate hn hδθ) hIx hbI hθ1 hθ2
-  refine ⟨I, ω, b, K, hfam, fun Φ hΦ => ?_⟩
+  refine ⟨b, hfam, fun Φ hΦ => ?_⟩
   obtain ⟨hadm, hwc⟩ := hΦ
   obtain ⟨hUc, hWS, hWT, hΔ⟩ := hgood Φ.U hwc
   have hIn' : ∀ (q : Cube S hM hR) (hq : (toDomainsDirichlet S hM hR hD).InD q), CubeIn hme heM hD hG hq Φ.U :=

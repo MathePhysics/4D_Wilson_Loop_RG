@@ -1,4 +1,5 @@
 import CoreLean.GridWalks
+import CoreLean.GridCellBase
 import CoreLean.UnitFormIndex
 
 /-! # The cubes of the walks near the region of the step

@@ -209,6 +209,37 @@ end OpsLemmas
 
 
 
+/-- **The `0`-form part `ψ_A` of the source `𝔰_A`** of `lem:vertex-walks`(ii). -/
+abbrev vwPsi {G : GaugeGroup N} (hG : G.LieInput)
+    (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) (Φ : Quad S N) : F1 →L[ℂ] F0 :=
+  psiC.comp (vwKop hG hD Φ)
+
+/-- **Twice the `1`-form part of the source `𝔰_A`** of `lem:vertex-walks`(ii). -/
+abbrev vwMt {G : GaugeGroup N} (hG : G.LieInput)
+    (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) (Φ : Quad S N) : F1 →L[ℂ] F1 :=
+  (2 : ℂ) • ((ContinuousLinearMap.snd ℂ _ _).comp ((ContinuousLinearMap.snd ℂ _ _).comp (vwKop hG hD Φ)))
+
+/-- **The terms of the family of `lem:vertex-walks`(ii)**: the grouped family (`vwgK`) with the terms of one cube
+(`𝓜_□`, `N_□`, `X_□`, `A_□`, `𝒞_□`, `𝒮_□`) and the transposed walks `W`. -/
+abbrev vwiiK {G : GaugeGroup N} (hG : G.LieInput)
+    (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) {RW : ℕ} {IΛ IT IP : Type}
+    {ωΛ : IΛ → RWalk hD RW} {ωQ : {q : Cube S hM hR // (toDomainsDirichlet S hM hR hD).InD q} → RWalk hD RW}
+    {ωT : IT → RWalk hD RW} {ωP : IP → RWalk hD RW} (KΛ : IΛ → Quad S N → F1 →L[ℂ] F0)
+    (W : IT → Config N (SequenceAverages.N0 S) → Module.End ℂ F0) (KP : IP → Quad S N → F0 →L[ℂ] F0) :=
+  vwgK (ωΛ := ωΛ) (ωQ := ωQ) (ωT := ωT) (ωP := ωP) KΛ
+    (fun q Φ => LinearMap.toContinuousLinearMap (MopL hD q.1 Φ))
+    (fun q Φ => LinearMap.toContinuousLinearMap (NpL hG hD q.1 Φ (-(I / 2))))
+    (fun q Φ => (piL hG S).comp (LinearMap.toContinuousLinearMap (L0LL hD q.1 Φ)))
+    (fun μ q Φ => (piL hG S).comp (LinearMap.toContinuousLinearMap (LmuLL hD q.1 Φ μ)))
+    (fun q Φ => (piL hG S).comp (LinearMap.toContinuousLinearMap (L0AL hD q.1 Φ)))
+    (fun μ q Φ => (piL hG S).comp (LinearMap.toContinuousLinearMap (LmuAL hD q.1 Φ μ)))
+    (fun q _ => LinearMap.toContinuousLinearMap (CopL hD q.1))
+    (fun q _ => LinearMap.toContinuousLinearMap (SdivL hD q.1))
+    (fun j Φ => embC (LinearMap.toContinuousLinearMap (aC S ^ 2 • W j Φ.U)))
+    (fun μ j Φ => embC (LinearMap.toContinuousLinearMap (aC S • W j Φ.U * DbwL S Φ.U μ)))
+    (fun j Φ => (embC ((LinearMap.toContinuousLinearMap (W j Φ.U)).comp
+      (LinearMap.toContinuousLinearMap (LapM Φ.U)))).comp psiC) KP
+
 /-- **`lem:vertex-walks`(ii) on one sequence.** -/
 theorem vw_ii_perS {G : GaugeGroup N} (hG : G.LieInput)
     (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) {RW : ℕ} (β : ℝ)
@@ -268,18 +299,18 @@ theorem vw_ii_perS {G : GaugeGroup N} (hG : G.LieInput)
     (hPU : ∀ ι Φ Φ₂, Φ.U = Φ₂.U → KP ι Φ = KP ι Φ₂)
     (eP : ∀ Φ, good Φ → IsWalkExpansion KP Φ
       (LinearMap.toContinuousLinearMap (PsD S hG (fun _ => True) (fun W => LogM (W : Mat)) Φ.U 1 DD))) :
-    ∃ (ψs : Quad S N → F1 →L[ℂ] F0) (mt : Quad S N → F1 →L[ℂ] F1) (Ix : Type) (ω : Ix → RWalk hD RW)
-      (b : Ix → ℝ) (K : Ix → Quad S N → F1 →L[ℂ] E3),
+    ∃ b : vwgI ωΛ ωQ ωT ωP → ℝ,
       let sA := fun (Φ : Quad S N) (A : F1) =>
         ((fun μ ν x => Complex.I • (Φ.K μ ν x * lamD hG DD Φ A x - lamD hG DD Φ A x * Φ.K μ ν x) :
             Form2 N (SequenceAverages.N0 S)),
-          (ψs Φ A : Form0 N (SequenceAverages.N0 S)), (1 / 2 : ℂ) • mt Φ A)
-      IsWalkFamily G (fieldKind1 β) (divKind β) 𝔔 (vwgC S RW δ Bx By) (-1) (δ / 32) ω b K ∧
-      (∀ Φ, good Φ → ∀ A, HasSum (fun ι => K ι Φ A) (sA Φ A)) ∧
+          (vwPsi hG hD Φ A : Form0 N (SequenceAverages.N0 S)), (1 / 2 : ℂ) • vwMt hG hD Φ A)
+      IsWalkFamily G (fieldKind1 β) (divKind β) 𝔔 (vwgC S RW δ Bx By) (-1) (δ / 32) (vwgW ωΛ ωQ ωT ωP) b
+        (vwiiK hG hD (ωΛ := ωΛ) (ωQ := ωQ) (ωT := ωT) (ωP := ωP) KΛ W KP) ∧
+      (∀ Φ, good Φ → ∀ A, HasSum (fun ι => (vwiiK hG hD (ωΛ := ωΛ) (ωQ := ωQ) (ωT := ωT) (ωP := ωP) KΛ W KP) ι Φ A) (sA Φ A)) ∧
       (∀ Φ, good Φ → ∀ A, fSource Φ.U (sA Φ A) = deltaPiD hG DD Φ A) ∧
       ∀ ι (Φ Φ' : Quad S N), Φ.U = Φ'.U → Φ.J = Φ'.J → (∀ μ x, Φ.U μ x ∈ G.complexified) →
         (∀ μ ν x, Φ.K ν μ x = -Φ.K μ ν x) → (∀ μ ν x, Φ'.K ν μ x = -Φ'.K μ ν x) →
-        ∀ A, fSource Φ.U (K ι Φ A) = fSource Φ.U (K ι Φ' A) := by
+        ∀ A, fSource Φ.U ((vwiiK hG hD (ωΛ := ωΛ) (ωQ := ωQ) (ωT := ωT) (ωP := ωP) KΛ W KP) ι Φ A) = fSource Φ.U ((vwiiK hG hD (ωΛ := ωΛ) (ωQ := ωQ) (ωT := ωT) (ωP := ωP) KΛ W KP) ι Φ' A) := by
   have eT4' : ∀ Φ, good Φ → IsWalkExpansion (fun j Φ => (embC ((LinearMap.toContinuousLinearMap (W j Φ.U)).comp
       (LinearMap.toContinuousLinearMap (LapM Φ.U)))).comp psiC) Φ (vwT4 Φ) :=
     fun Φ hΦ => expansion_comp_psi (fun j Φ => embC ((LinearMap.toContinuousLinearMap (W j Φ.U)).comp
@@ -307,7 +338,7 @@ theorem vw_ii_perS {G : GaugeGroup N} (hG : G.LieInput)
     (KAm := fun μ (q : {q : Cube S hM hR // (toDomainsDirichlet S hM hR hD).InD q}) Φ => (piL hG S).comp (LinearMap.toContinuousLinearMap (LmuAL hD q.1 Φ μ)))
     (fun _ _ _ => rfl) (fun _ _ _ _ => rfl) (fun _ _ _ => rfl) (fun _ _ _ _ => rfl)
   -- the grouped family
-  obtain ⟨Ix, ω, b, K, hfam, hexp, hJ⟩ := vw_ii_grouped (Rel := VxRel G) (Λo := fun Φ => vwLo hG Φ)
+  obtain ⟨b, hfam, hexp, hJ⟩ := vw_ii_grouped (Rel := VxRel G) (Λo := fun Φ => vwLo hG Φ)
     (Mo := fun Φ => vwMo hD Φ) (No := fun Φ => vwNo hG hD Φ) (X0o := fun Φ => (piL hG S).comp (vwL0L hD Φ))
     (Xmo := fun μ Φ => (piL hG S).comp (vwLmuL hD μ Φ)) (A0o := fun Φ => (piL hG S).comp (vwL0A hD Φ))
     (Amo := fun μ Φ => (piL hG S).comp (vwLmuA hD μ Φ)) (T2o := fun Φ => vwT2 Φ) (T3o := fun μ Φ => vwT3 μ Φ)
@@ -318,20 +349,21 @@ theorem vw_ii_perS {G : GaugeGroup N} (hG : G.LieInput)
     (fun Φ _ => vwX0_exp hG hD Φ) (fun μ Φ _ => vwXm_exp hG hD μ Φ) (fun Φ _ => vwA0_exp hG hD Φ)
     (fun μ Φ _ => vwAm_exp hG hD μ Φ) eT2' eT3' eT4' eP' (fun Φ _ => vwCo_exp hD Φ) (fun Φ _ => vwSo_exp hD Φ)
     hΛU hPU (fun _ _ _ _ => rfl) (fun _ _ _ _ => rfl) (vw_MJ (G := G) hD) hthL hthA
-  refine ⟨fun Φ => psiC.comp (vwKop hG hD Φ), fun Φ => (2 : ℂ) • ((ContinuousLinearMap.snd ℂ _ _).comp
-    ((ContinuousLinearMap.snd ℂ _ _).comp (vwKop hG hD Φ))), Ix, ω, b, K, hfam, fun Φ hΦ A => ?_,
-    fun Φ hΦ A => ?_, ?_⟩
+  refine ⟨b, ?_, fun Φ hΦ A => ?_, fun Φ hΦ A => ?_, ?_⟩
+  · with_reducible exact hfam
   · obtain ⟨hUc, hWS, hΔ, hMD, _, hψ⟩ := hgood Φ hΦ
-    have h : HasSum (fun ι => K ι Φ A) (vwKop hG hD Φ A) := hexp Φ hΦ A
+    have h := hexp Φ hΦ A
     beta_reduce
     rw [vwKop_split hG hD Φ hUc hWS hΔ hMD hψ A]
-    exact h
+    unfold vwKop
+    with_reducible exact h
   · obtain ⟨hUc, hWS, hΔ, hMD, hK, hψ⟩ := hgood Φ hΦ
     beta_reduce
     rw [vwKop_split hG hD Φ hUc hWS hΔ hMD hψ A, vwKop_apply hG hD Φ hUc hWS hΔ hMD hψ A]
     exact vertex_identity hG Φ hUc hWS hΔ hMD hK hψ A
   · intro ι Φ Φ₃ hU hJe hc hK hK₃ A
-    exact hJ ι Φ Φ₃ ⟨hU, hJe, hK, hK₃, hc⟩ A
+    have hRel : VxRel G Φ Φ₃ := ⟨hU, hJe, hK, hK₃, hc⟩
+    with_reducible exact hJ ι Φ Φ₃ hRel A
 
 end WalkFamilies
 end CoreLean

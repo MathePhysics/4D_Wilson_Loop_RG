@@ -101,20 +101,26 @@ theorem second_iii_perS {G : GaugeGroup N} (hG : G.LieInput) {hM : 12 ≤ (T).L 
         ((x : ℂ) • restrS (N := N) S n Sb + GammaS hG S n Set.univ Φ.U 0 σ Sb) (Inv μ) = restrS S n Sb μ ∧
         Inv (((x : ℂ) • restrS (N := N) S n Sb + GammaS hG S n Set.univ Φ.U 0 σ Sb) μ) = restrS S n Sb μ) ∧
       IsWalkExpansion (K₀ x) Φ Inv) :
-    ∃ (J : Type) (ω : J → RWalk hD RW) (b : J → ℝ) (K : ℝ → J → Quad T N → Dat →L[ℂ] Dat),
-      (∀ x ∈ Set.Icc (0 : ℝ) γr, IsWalkFamily G (dataKind T) (dataKind T) 𝔔 (2 * C₀) 0 (δ / 2 / 2 / 2) ω b (K x)) ∧
-      (∀ j Φ, ContinuousOn (fun x => K x j Φ) (Set.Icc 0 γr)) ∧
+    -- the family: the terms of `(x + Γ_S(𝐔, 0))^{-1}` and their products with the chains of `-Γ'·(x + Γ_S(𝐔, 0))^{-1}`
+    let ωS := serW (prodW ω₁ ω₀)
+    let Kx := fun x : ℝ => Sum.elim (K₀ x) (prodK (ω := ω₀) (ω' := ωS) (K₀ x)
+      (serK (ω := prodW ω₁ ω₀) (prodK (ω := ω₁) (ω' := ω₀) (fun ι Φ => -K₁ ι Φ) (K₀ x))))
+    ∃ b : J₀ ⊕ ProdIdx ω₀ ωS → ℝ,
+      (∀ x ∈ Set.Icc (0 : ℝ) γr, IsWalkFamily G (dataKind T) (dataKind T) 𝔔 (2 * C₀) 0 (δ / 2 / 2 / 2)
+        (Sum.elim ω₀ (prodW ω₀ ωS)) b (Kx x)) ∧
+      (∀ j Φ, ContinuousOn (fun x => Kx x j Φ) (Set.Icc 0 γr)) ∧
       ((∀ ι Φ, PresLie G (K₁ ι Φ)) → (∀ x ∈ Set.Icc (0 : ℝ) γr, ∀ j Φ, PresLie G (K₀ x j Φ)) →
-        ∀ x ∈ Set.Icc (0 : ℝ) γr, ∀ j Φ, PresLie G (K x j Φ)) ∧
+        ∀ x ∈ Set.Icc (0 : ℝ) γr, ∀ j Φ, PresLie G (Kx x j Φ)) ∧
       ∀ x ∈ Set.Icc (0 : ℝ) γr, ∀ Φ, good Φ → ∀ σ, goodσ Φ σ → ∃ Inv : Dat →L[ℂ] Dat,
         Inv = (restrS S n Sb).comp (Inv.comp (restrS S n Sb)) ∧
         (∀ μ : Dat, (∀ c, μ c ∈ G.lieC) → (∀ c, Inv μ c ∈ G.lieC) ∧
           ((x : ℂ) • restrS (N := N) S n Sb + GammaS hG S n Set.univ Φ.U Φ.J σ Sb) (Inv μ) = restrS S n Sb μ ∧
           Inv (((x : ℂ) • restrS (N := N) S n Sb + GammaS hG S n Set.univ Φ.U Φ.J σ Sb) μ) = restrS S n Sb μ) ∧
-        IsWalkExpansion (K x) Φ Inv := by
-  obtain ⟨J, ω, b, K, hfam, hcont, hpres, hx⟩ := second_iii_core hG h28 hsep hRM hδ hC₀ hr1 hr2 hr3 hθ hsm hK₁
+        IsWalkExpansion (Kx x) Φ Inv := by
+  intro ωS Kx
+  obtain ⟨b, hfam, hcont, hpres, hx⟩ := second_iii_core hG h28 hsep hRM hδ hC₀ hr1 hr2 hr3 hθ hsm hK₁
     (Set.Icc (0 : ℝ) γr) (Set.left_mem_Icc.2 hγr) hK₀ hc₀
-  refine ⟨J, ω, b, K, hfam, hcont, hpres, fun x hxX Φ hΦ σ hσ => ?_⟩
+  refine ⟨b, hfam, hcont, hpres, fun x hxX Φ hΦ σ hσ => ?_⟩
   obtain ⟨Inv₀, hI0R, hI0, hI0x⟩ := hI₀ Φ hΦ σ hσ x hxX
   set R := restrS (N := N) S n Sb
   set Dop := GammaS hG S n Set.univ Φ.U Φ.J σ Sb - GammaS hG S n Set.univ Φ.U 0 σ Sb

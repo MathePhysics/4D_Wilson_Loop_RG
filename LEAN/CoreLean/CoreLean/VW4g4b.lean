@@ -100,7 +100,7 @@ theorem vertex_walks_T (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInp
     haw, hcc, by positivity, ?_⟩
   intro mM
   refine ⟨vwCvx R₀ mM RW N δ Clf CP Ct (max Ct (2 * Bw2)), le_max_left _ _, ?_⟩
-  intro γ hγ S hSL hmM hM hR e m' hme heM hT10 he hm he₀ hmw hRe hnn hRM hsep hD 𝔔 D good F0 F1 E3 RDs lam
+  intro γ hγ S hSL hmM hM hR e m' hme heM hT10 he hm he₀ hmw hRe hnn hRM hsep hD 𝔔 D good F1 E3 RDs lam
   have hSh : hS S = hS R₀ := by unfold SequenceAverages.hS; rw [hSL]
   have hL1S : (1 : ℝ) ≤ S.L := by exact_mod_cast S.Lpos
   have hXRM : (S.L : ℝ) ^ S.mM ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) :=
@@ -157,10 +157,12 @@ theorem vertex_walks_T (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInp
   have hLS : (S.L : ℝ) = R₀.L := by exact_mod_cast hSL
   -- the families of the factors
   obtain ⟨-, hSWEii⟩ := hSWE S hSL hM hR hme heM hT10 he (by omega) (by omega) (by omega) hRe hnn hRM hCwS RW hD
-  obtain ⟨⟨ωG, -, ⟨bG, hGf⟩, hGx⟩, ⟨ω2, hω2, ⟨b2, hT2f⟩, hT2x⟩, -, ω4, hω4, ⟨b4, hT4f⟩, hT4x⟩ :=
+  obtain ⟨⟨ωG, hωG, ⟨bG, hGf⟩, hGx⟩, ⟨ω2, hω2, ⟨b2, hT2f⟩, hT2x⟩, -, ω4, hω4, ⟨b4, hT4f⟩, hT4x⟩ :=
     hTW S hSL hM hR hme heM hT10 he (by omega) (by omega) (by omega) hRe hnn hRM hCtS RW hD
+  obtain rfl : ωG = supWalk hD RW := funext fun j => RWalk.ext_cubes (hωG j)
+  obtain rfl : ω2 = supWalkRev hD RW := funext fun j => RWalk.ext_cubes (hω2 j)
   choose ω3 hω3 hT3 using hSWEii
-  obtain ⟨⟨IP, ωP, bP, KP, hPf, hPx⟩, -⟩ :=
+  obtain ⟨⟨bP, hPf, hPx⟩, -⟩ :=
     hPW S hSL hM hR hme heM hT10 he (by omega) (by omega) (by omega) hRe hnn hRM hsep hD
   obtain ⟨-, hMD⟩ := hSBI S hSL hM hR hme heM hT10 he (by omega) (by omega) (by omega) hRe hnn hRM hsep hD
   obtain ⟨Cu, -, hLUS⟩ := hLU S.mM
@@ -206,7 +208,7 @@ theorem vertex_walks_T (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInp
     (fun Φ hΦ => expOn_univ (field1_rest_univ β) (hDx Φ (admissible_sub (QvT_sub_Qw G hc5 γ β) hΦ.1)))
     (fun Φ hΦ => hPx Φ ⟨admissible_sub (QvT_sub_Qw G hc3 γ β) hΦ.1, walkConfig_mono ha3 hΦ.2.1⟩)
     (fun Φ hΦ => hGx Φ ⟨admissible_sub (QvT_sub_Qw G hc2 γ β) hΦ.1, walkConfig_mono ha2 hΦ.2.1⟩)
-    (fun j U => scalarDirichletWalkTLinear hM hR hme heM hD U j.1.1 j.1.2) (ωT := ω2)
+    (fun j U => scalarDirichletWalkTLinear hM hR hme heM hD U j.1.1 j.1.2) (ωT := supWalkRev hD RW)
     (((hT2f.mono (QvT_sub_Qw G hc2 γ β)).mono_rate sk.nonneg hδ2').mono_const (le_max_left Ct (2 * Bw2)))
     (fun μ => ((((hT3 μ).1.congr_walks (fun j => (hω3 μ j).trans (hω2 j).symm)).mono
       (QvT_sub_Qw G hc1 γ β)).mono_rate sk.nonneg hδ1').mono_const (le_max_right Ct (2 * Bw2)))
@@ -228,16 +230,28 @@ theorem vertex_walks_T (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInp
     rw [vwgC_congr hSL, vwBx_eqL hSL, vwKy_eqL, hSL, hmM, mul_comm]
     exact mul_le_mul_of_nonneg_right (le_max_of_le_right (le_max_of_le_right (le_max_right _ _))) hγ.le
   refine ⟨qvT_localDomains hG (hc6.trans (by norm_num)) γ β, ?_, ?_, ?_⟩
-  · obtain ⟨I, ω, b, K, h, x⟩ := hI1
-    exact ⟨I, ω, b, K, (h.mono_const hK1).congr_params rfl rfl (by ring), x⟩
-  · obtain ⟨I, ω, b, K, h, x⟩ := hI2
-    exact ⟨I, ω, b, K, (h.mono_const hK2).congr_params rfl rfl (by ring), x⟩
-  · obtain ⟨ψs, mt, Ix, ω, b, K, hfam, hexp, hid, hJ⟩ := hII
-    refine ⟨ψs, mt, Ix, ω, b, K, (hfam.mono_const hK3).mono_rate fk1.nonneg (by
-      have : 0 < δ := hδ
+  · obtain ⟨b, h, x⟩ := hI1
+    refine ⟨b, ?_, ?_⟩
+    · with_reducible refine (h.mono_const hK1).congr_params rfl rfl ?_
+      ring
+    · with_reducible exact x
+  · obtain ⟨b, h, x⟩ := hI2
+    refine ⟨b, ?_, ?_⟩
+    · with_reducible refine (h.mono_const hK2).congr_params rfl rfl ?_
+      ring
+    · with_reducible exact x
+  · obtain ⟨b, hfam, hexp, hid, hJ⟩ := hII
+    have hrate : 2 ^ 6 * δ / 2 ^ 15 ≤ δ / 2 ^ 8 := by
       rw [show 2 ^ 6 * δ / 2 ^ 15 = δ / 2 ^ 9 by ring]
-      exact div_le_div_of_nonneg_left hδ.le (by norm_num) (by norm_num)), hexp, hid,
-      fun ι Φ Φ' hU hJe hc hK hK' _ _ A => hJ ι Φ Φ' hU hJe hc hK hK' A⟩
+      exact div_le_div_of_nonneg_left hδ.le (by norm_num) (by norm_num)
+    refine ⟨b, ?_, ?_, ?_, ?_⟩
+    · with_reducible exact (hfam.mono_const hK3).mono_rate fk1.nonneg hrate
+    · intro Φ hΦ A
+      convert hexp Φ hΦ A using 1
+      rfl
+    · exact hid
+    · intro ι Φ Φ' hU hJe hc hK hK' _ _ A
+      with_reducible exact hJ ι Φ Φ' hU hJe hc hK hK' A
 
 end WalkFamilies
 end CoreLean

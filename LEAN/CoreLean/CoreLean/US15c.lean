@@ -140,10 +140,14 @@ theorem g1_eq_perS {G : GaugeGroup N} (hG : G.LieInput) {S : SeqDom} {hM : 12 �
   have hadmY : ∀ Φ, Admissible hD RW 𝔔 Set.univ Φ → Admissible hD RW 𝔔Y Set.univ Φ :=
     fun Φ h q r hq hr hX => hQY q r Φ (h q r hq hr hX)
   -- `cor:landau-block-inverse`(ii) with the supports and the first radii
-  obtain ⟨-, JM, ωM, bM, KM, hMf, hMs, hMr, hMx⟩ := landau_block_inverse_ii_supp hG h28 hsep hD β hδ₀ hr1 hr2 hlog
+  obtain ⟨-, bM, hMf, hMs, hMr, hMx⟩ := landau_block_inverse_ii_supp hG h28 hsep hD β hδ₀ hr1 hr2 hlog
     h𝔔 (good := good) hgood (fun Φ hg => hQlie Φ hg.1 hg.2.1) hCinv hθΓ hQ hPd hQs
     (fun Φ hg => eQ Φ hg.1 hg.2.1) (fun Φ hg => ePd Φ hg.1 hg.2.1 hg.2.2.1 hg.2.2.2)
     (fun Φ hg => eQs Φ hg.1 hg.2.1) hY hYU (fun Φ hg => eY Φ (hadmY Φ hg.1) hg.2.1) hpar hsmall hYs hYr
+  set JM := IY ⊕ pbJP ωY (trip3W ωQ ωPd ωQs) with hJMdef
+  set ωM : JM → RWalk hD RW := Sum.elim ωY (pbJPW ωY (trip3W ωQ ωPd ωQs)) with hωMdef
+  set KM := pbK (ωY := ωY) (ωZ := trip3W ωQ ωPd ωQs) KY (lbKZ (ωQ := ωQ) (ωP := ωPd) (ωQs := ωQs) KQ KPd KQs)
+    with hKMdef
   intro Φ hg
   obtain ⟨Inv, h1, h2, -, -⟩ := hMx Φ hg
   have hsplit := qgq_split hG γb hD Φ

@@ -127,10 +127,10 @@ theorem sbi_unit (RW : ℕ) (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L
       IsUnit (ckern (piB S hG DD) (Mop (Gp S hG (fun _ => True) (fun W => LogM (W : Mat)) Φ.U 1 DD)
         (Qpseq S (fun _ => True) (fun W => LogM (W : Mat)) Φ.U)
         (QpseqStar S (fun _ => True) (fun W => LogM (W : Mat)) Φ.U))) := by
-  obtain ⟨IR, ωR, bR, R, hRfam, hRexp⟩ := rc_family G hD RW h28 hsep hδ hr1 hlog hA hGf hQ hZ1 hZ2 hE
+  obtain ⟨bR, hRfam, hRexp⟩ := rc_family G hD RW h28 hsep hδ hr1 hlog hA hGf hQ hZ1 hZ2 hE
   obtain ⟨-, hwii⟩ := walk_expansion_product (hD := hD) (RW := RW) G h28 hsep
   obtain ⟨ωS, -, -, hSexp⟩ := hwii (sourceKind (N := N) (S := S)) sourceKind_isBlockNorm
-    (Qw (hM := hM) (hR := hR) (N := N) G cw) _ (δ / 4) ωR bR R hRfam (by positivity) hr2 hθ1
+    (Qw (hM := hM) (hR := hR) (N := N) G cw) _ (δ / 4) _ bR _ hRfam (by positivity) hr2 hθ1
   intro Φ hadm hAx hGx hUc hWS hWT hΔ hKT hKl
   have hsum : (∑ q : {q : Cube S hM hR // (toDomainsDirichlet S hM hR hD).InD q},
       rcTerm hD q.1 (LinearMap.toContinuousLinearMap (Qd S Φ.U * Gaop Φ.U))

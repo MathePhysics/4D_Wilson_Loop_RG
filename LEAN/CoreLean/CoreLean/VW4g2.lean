@@ -113,17 +113,27 @@ theorem vw_i_perS {RW : ℕ} {𝔔 : DomFamily (S := S) (hM := hM) (hR := hR) (N
     let c := fun k : ℕ => (S.toContSeq).c1 (1 / 4) (δ / 2 ^ k) * countN2 S.L RW
     let CR := Real.sqrt N * BD + 1 * (c 1 * (S.L : ℝ) * 1 * (c 0 * BP * BD))
     let CL := c 2 * (Real.sqrt N * BG) * CR
-    (∃ (I : Type) (ω : I → RWalk hD RW) (b : I → ℝ) (K : I → Quad S N → F1 →L[ℂ] F0),
-      IsWalkFamily G (fieldKind1 β) sourceKind 𝔔 CR 0 (δ / 4) ω b K ∧
-      ∀ Φ, good Φ → IsWalkExpansion K Φ (LinearMap.toContinuousLinearMap
+    (∃ b : vwRI ωD ωP ωS → ℝ,
+      IsWalkFamily G (fieldKind1 β) sourceKind 𝔔 CR 0 (δ / 4) (vwRW ωD ωP ωS) b
+        (vwRK hG (ωD := ωD) (ωP := ωP) (ωS := ωS) KD KP
+        (fun (q : {q : Cube S hM hR // (toDomainsDirichlet S hM hR hD).InD q}) (_ : Quad S N) =>
+        LinearMap.toContinuousLinearMap (hmulL (h2D hD q.1)))) ∧
+      ∀ Φ, good Φ → IsWalkExpansion (vwRK hG (ωD := ωD) (ωP := ωP) (ωS := ωS) KD KP
+        (fun (q : {q : Cube S hM hR // (toDomainsDirichlet S hM hR hD).InD q}) (_ : Quad S N) =>
+        LinearMap.toContinuousLinearMap (hmulL (h2D hD q.1)))) Φ (LinearMap.toContinuousLinearMap
         (SFBounds.RsD S hG (fun _ => True) (fun W => LogM (W : Mat)) Φ.U 1 DD ∘ₗ Ds1L (aC S) Φ.U))) ∧
-    ∃ (I : Type) (ω : I → RWalk hD RW) (b : I → ℝ) (K : I → Quad S N → F1 →L[ℂ] F0),
-      IsWalkFamily G (fieldKind1 β) (fieldLapKind β) 𝔔 CL 1 (δ / 8) ω b K ∧
-      ∀ Φ, good Φ → IsWalkExpansion K Φ (LinearMap.toContinuousLinearMap (lamD hG DD Φ)) := by
+    ∃ b : vwLI ωD ωP ωS ωG → ℝ,
+      IsWalkFamily G (fieldKind1 β) (fieldLapKind β) 𝔔 CL 1 (δ / 8) (vwLW ωD ωP ωS ωG) b
+        (vwLK hG (ωD := ωD) (ωP := ωP) (ωS := ωS) (ωG := ωG) KD KP
+        (fun (q : {q : Cube S hM hR // (toDomainsDirichlet S hM hR hD).InD q}) (_ : Quad S N) =>
+        LinearMap.toContinuousLinearMap (hmulL (h2D hD q.1))) KG) ∧
+      ∀ Φ, good Φ → IsWalkExpansion (vwLK hG (ωD := ωD) (ωP := ωP) (ωS := ωS) (ωG := ωG) KD KP
+        (fun (q : {q : Cube S hM hR // (toDomainsDirichlet S hM hR hD).InD q}) (_ : Quad S N) =>
+        LinearMap.toContinuousLinearMap (hmulL (h2D hD q.1))) KG) Φ (LinearMap.toContinuousLinearMap (lamD hG DD Φ)) := by
   intro c CR CL
   have hSf := Sfac_family hD RW (G := G) 𝔔 β hδ.le ωS hωS
-  obtain ⟨⟨I₁, ω₁, b₁, K₁, h₁, x₁⟩, I₂, ω₂, b₂, K₂, h₂, x₂⟩ := vw_i_products hG β hsep hδ hr hDf hPf hSf hGf
-  refine ⟨⟨I₁, ω₁, b₁, K₁, h₁, fun Φ hΦ => ?_⟩, I₂, ω₂, b₂, K₂, h₂, fun Φ hΦ => ?_⟩
+  obtain ⟨⟨b₁, h₁, x₁⟩, b₂, h₂, x₂⟩ := vw_i_products hG β hsep hδ hr hDf hPf hSf hGf
+  refine ⟨⟨b₁, h₁, fun Φ hΦ => ?_⟩, b₂, h₂, fun Φ hΦ => ?_⟩
   · rw [vw_rds_eq hG hD Φ.U]
     exact x₁ Φ (hP Φ hΦ) _ _ _ (eD Φ hΦ) (eP Φ hΦ) (vwSum_exp hD Φ)
   · obtain ⟨hUc, hWS, hΔ⟩ := hgood Φ hΦ

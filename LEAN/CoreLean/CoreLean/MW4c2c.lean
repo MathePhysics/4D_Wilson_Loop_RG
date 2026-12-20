@@ -2,7 +2,7 @@ import CoreLean.MW4c2b
 
 /-! # `lem:minimiser-walks` on the torus
 
-BALABAN_CORE.tex, `lem:minimiser-walks` (l. 10384), the top-level statement `MinimiserWalksStatementT`: the constants are
+BALABAN_CORE.tex, `lem:minimiser-walks` (l. 10384), the top-level statement `MinimiserWalksStatementX`: the constants are
 chosen in the order of the proof — `thm:walk-structure` with `R_W = 2` (the family of `G`, FINDINGS 9 Dec 2026),
 `lem:landau-walks`, `lem:local-units` at the rate `δ₁ = min(δ_sf/2^15, δ_L)`, the frames, the bounds of `𝖢^{(2)}` and
 the cone conditions, `c_cube` and `a_w` below all the numbers so far, `lem:block-inverse-walks` (BIW4) at these with the
@@ -236,9 +236,52 @@ lemma mw_small {S : SeqDom} (R₀ : SeqDom) (hSL : S.L = R₀.L) (RW : ℕ) {δ�
   have h0 : 0 ≤ Y0 * γ := mul_nonneg hY0 hγ.le
   linarith
 
+open Classical in
+/-- **The body of `lem:minimiser-walks` on one sequence**, with the explicit families of its inputs and of (i)–(iv)
+(`MinimiserWalksStatementX` after its constants). -/
+def MWXBody {G : GaugeGroup N} (hG : G.LieInput) (β : ℝ) {S : SeqDom} {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R}
+    (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) {e m' : ℕ} (hme : m' + 1 ≤ e)
+    (heM : e + 1 ≤ S.mM) (RW : ℕ) (hRW : 2 ≤ RW) (RX : ℕ) (hRXW : RX ≤ RW)
+    (aw ccube cE δ₀ θΓ γb CQ Cπ Clf Cinv Bw' γ : ℝ) : Prop :=
+  let h2 := fun (q : Cube S hM hR) x => hWDir S hM hR hD q x ^ 2
+  let hbar2 := fun (q : Cube S hM hR) (c : LBond S) =>
+    (((hWDir S hM hR hD q (BlockFormDirichlet.LayerBump.initialFine S c)) ^ 2 : ℝ) : ℂ)
+  let KQ := fun (q : DCube hD) (Φ : Quad S N) =>
+    LinearMap.toContinuousLinearMap (Qseq S (fun _ => True) (fun W => LogM (W : Mat)) Φ.U ∘ₗ HL (h2 q.1))
+  let KQs := fun (q : DCube hD) (Φ : Quad S N) => LinearMap.toContinuousLinearMap
+    (QseqStar S (fun _ => True) (fun W => LogM (W : Mat)) Φ.U ∘ₗ ConcretePairing.mulW (hbar2 q.1))
+  let ωP := Sum.elim (gwsW hD RW hRW) (lwJPW (dwTW hD RW hRW) (vwTIIW hD RW hRW) (gwsW hD RW hRW))
+  let KP := lwKU (ωW' := (dwTW hD RW hRW)) (ωV := (vwTIIW hD RW hRW)) (ωF := (gwsW hD RW hRW)) (dwTK hme heM hD G hG RW hRW) (vwTIIK hG hme heM hD RW hRW) (gwsK hme heM hD G hG RW hRW)
+  let ωPd := lwJPW (dwTW hD RW hRW) (vwTIIW hD RW hRW) (gwsW hD RW hRW)
+  let KPd := lwKP (ωW' := (dwTW hD RW hRW)) (ωV := (vwTIIW hD RW hRW)) (ωF := (gwsW hD RW hRW)) (dwTK hme heM hD G hG RW hRW) (vwTIIK hG hme heM hD RW hRW) (gwsK hme heM hD G hG RW hRW)
+  let ωW := Sum.elim (dwTW hD RW hRW) (lwJPW (dwTW hD RW hRW) (vwTIIW hD RW hRW) (dwTW hD RW hRW))
+  let KW := lwKU (ωW' := (dwTW hD RW hRW)) (ωV := (vwTIIW hD RW hRW)) (ωF := (dwTW hD RW hRW)) (dwTK hme heM hD G hG RW hRW) (vwTIIK hG hme heM hD RW hRW) (dwTK hme heM hD G hG RW hRW)
+  MWBody hG β hD hRW RX hRXW aw ccube cE δ₀ θΓ γb CQ Cπ Clf Cinv Bw' γ KQ KQs (gwsW hD 2 le_rfl)
+    (gwsK hme heM hD G hG 2 le_rfl) ωP KP ωPd KPd ωW KW
+
+open Classical in
+/-- **`lem:minimiser-walks` on the torus, every family explicit**: the statement at the actual operators, with the
+families of the inputs (`lem:local-units`, `thm:walk-structure`, `lem:landau-walks`, `lem:block-inverse-walks`) and of (i), (ii),
+(iii) given by their constructions; only the weights are existential. -/
+def MinimiserWalksStatementX (G : GaugeGroup N) (hG : G.LieInput) : Prop :=
+  ∀ R₀ : SeqDom, 28 ≤ R₀.L → ∀ β : ℝ, 0 < β → β < 1 → ∀ (RW : ℕ) (hRW : 2 ≤ RW),
+  ∃ (m₀ e₀ mw : ℕ) (aw ccube cE δ₀ θΓ γb : ℝ), 0 < aw ∧ 0 < ccube ∧ 0 < cE ∧ 0 < δ₀ ∧ 0 < θΓ ∧
+    θΓ ≤ 2 * δ₀ ∧ 0 < γb ∧
+  ∀ mM : ℕ, ∃ (CQ Cπ Clf Cinv Bw' γ₀ : ℝ), 0 ≤ CQ ∧ 0 ≤ Cπ ∧ 0 ≤ Clf ∧ 0 ≤ Cinv ∧ 0 ≤ Bw' ∧ 0 < γ₀ ∧
+  ∀ γ : ℝ, 0 < γ → γ ≤ γ₀ →
+  ∀ S : SeqDom, S.L = R₀.L → S.mM = mM → ∀ (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R) {e m' : ℕ}
+    (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM),
+    10 * S.L ^ S.mM < S.L ^ S.mT → 2 ≤ e → m₀ ≤ m' → e₀ ≤ e → mw ≤ S.mM → 21 * R₀.L ≤ S.L ^ (e - m') →
+    (∀ l, 4 * SequenceAverages.hS S + 4 ≤ MultiscaleAverages.nn (SequenceAverages.hS S) S.mT S.k l) →
+    21 * (S.L : ℝ) * (S.L : ℝ) ^ S.mM ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) →
+    27 * ((20 + 2 * RW) * S.L) ≤ S.R →
+  ∀ (RX : ℕ), 32 * S.L ≤ RX → ∀ (hRXW : RX ≤ RW),
+  ∀ (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))),
+  MWXBody hG β hD hme heM RW hRW RX hRXW aw ccube cE δ₀ θΓ γb CQ Cπ Clf Cinv Bw' γ
+
 /-- **`lem:minimiser-walks`** (core l. 10384) on the torus. -/
 theorem minimiser_walks_T {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClosed G.mats)
-    (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) : MinimiserWalksStatementT G hG := by
+    (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) : MinimiserWalksStatementX G hG := by
   intro R₀ h28 β hβ0 hβ1 RW hRW
   have hL1' : 1 < R₀.L := by omega
   have hL3 : 3 ≤ R₀.L := by omega
@@ -312,7 +355,7 @@ theorem minimiser_walks_T {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClosed G
     rw [hCYdef]
     have := c1_nonnegS R₀ (1 / 4) (δ₀ / 8)
     have := c1_nonnegS R₀ (1 / 4) (δ₀ / 4)
-    have h2 : 0 ≤ 2 * Bw := by linarith
+    have h2 : 0 ≤ 2 * Bw := by linarith only [hBw]
     positivity
   obtain ⟨K1, hK1def⟩ : ∃ c : ℝ, c = 4 * (R₀.toContSeq).c1 (1 / 2) (δ₀ / 16 / 2) * (Real.sqrt N *
       ((R₀.L : ℝ) ^ 7 * (countND RW * CY))) := ⟨_, rfl⟩
@@ -327,7 +370,7 @@ theorem minimiser_walks_T {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClosed G
     rw [hAdef]
     have := c1_nonnegS R₀ (1 / 2) (θΓ / 4)
     have := c1_nonnegS R₀ (1 / 4) θΓ
-    have hCpu : 0 ≤ Cpu R₀.L := by have := three_le_Cpu R₀.L; linarith
+    have hCpu : 0 ≤ Cpu R₀.L := by have h3 := three_le_Cpu R₀.L; linarith only [h3]
     positivity
   -- the thresholds on `m_M`
   obtain ⟨n0, hn0⟩ := largeFor_thr R₀ hL1' hδ₀
@@ -367,9 +410,9 @@ theorem minimiser_walks_T {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClosed G
     have := c1_nonnegS R₀ (1 / 2) (δL / 2 ^ 17)
     positivity
   have hXK : 0 ≤ X * Kπ := mul_nonneg hX hKπ
-  have hDen : 0 < 1 + 2 * Y0 + 2 * (X * Kπ) := by linarith
+  have hDen : 0 < 1 + 2 * Y0 + 2 * (X * Kπ) := by linarith only [hY0, hXK]
   refine ⟨KC2 * cse R₀, Cπ, Clf, Cinv, 2 * Bw, 1 / (1 + 2 * Y0 + 2 * (X * Kπ)),
-    mul_nonneg hKC2 (by unfold cse; positivity), hCπ, hClf, hCinv0, by linarith, by positivity, ?_⟩
+    mul_nonneg hKC2 (by unfold cse; positivity), hCπ, hClf, hCinv0, by linarith only [hBw], by positivity, ?_⟩
   intro γ hγ hγ₀ S hSL hmM hM hR e m' hme heM hT10 he hm he₀ hmw hRe hnn hRM hsep RX hRX hRXW hD
   -- the conditions linear in `γ`
   have hγK : γ * (1 + 2 * Y0 + 2 * (X * Kπ)) ≤ 1 := by
@@ -425,9 +468,9 @@ theorem minimiser_walks_T {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClosed G
   -- the conditions on `M` derived from `LargeFor`
   obtain ⟨hr1, hr2, hlog, hBr4, hBr8, hBlog, hpar⟩ := mw_large hδDdef hL0S hLD
   -- the inputs on the sequence
-  obtain ⟨-, -, -, IG, ωG, bG, KG, hGf, hGx⟩ :=
+  obtain ⟨-, -, -, bG, hGf, hGx⟩ :=
     hWS S hSL hM hR hme heM hT10 he j1 k1 i1 hRe hnn hRM hsep2 hD
-  obtain ⟨-, ⟨IP, ωP, bP, KP, hPf, hPx⟩, ⟨IPd, ωPd, bPd, KPd, hPdf, hPdx⟩, ⟨IW, ωW, bW, KW, hWl, hWf, hWx⟩, -⟩ :=
+  obtain ⟨-, ⟨bP, hPf, hPx⟩, ⟨bPd, hPdf, hPdx⟩, ⟨bW, hWl, hWf, hWx⟩, -⟩ :=
     hLWS γ hγ hθγ S hSL hmM hM hR hme heM hT10 he j2 k2 i2 hRe hnn hRM hsep hD
   obtain ⟨-, hii, -⟩ := hLUS S hmM hM hR hme heM
     ⟨hSL, hT10, he, j3, k3, i3, hRe, hnn, hRM, hMst3⟩ h16 RW hD (Or.inl rfl)
@@ -444,7 +487,7 @@ theorem minimiser_walks_T {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClosed G
   -- the condition of `lem:landau-block-inverse` linear in `γ`
   have hsmall := mw_small R₀ hSL RW hδDdef hXdef hγK hY0 hγ (Cinv := Cinv) (Clf := Clf) (Kπ := Kπ)
   -- `lem:minimiser-walks` on the sequence
-  exact mw_perS3 hG hRW h28S hsep hLT hM3 hRM64 hnn hD RX hβ0.le hβ1.le hγ.le hδ₀ hδ₀1 hθΓ hθδ hCπ hClf hBw hKπ
+  have hmw := mw_perS3 (CQ := KC2 * cse R₀) hG hRW h28S hsep hLT hM3 hRM64 hnn hD RX hRXW hβ0.le hβ1.le hγ.le hδ₀ hδ₀1 hθΓ hθδ hCπ hClf hBw hKπ
     hCent (le_of_eq (by rw [hCinvdef, c1_congrL hSL])) hKC2 (le_of_eq (by unfold cse; rw [hLS]))
     (hC2 S hSh hnn) (hQG S hSh hnn) hFr hcE1 hcE2 hcE3 hc1 hc2 hc3 ha1 ha2 hδL' hδQ hδG hr1 hr2 hlog
     (hδDdef ▸ hLD) hLΓ hL0S hBr4 hBr8 hBlog hpar hsmall
@@ -458,6 +501,9 @@ theorem minimiser_walks_T {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClosed G
       intro CY' I ωY bY KY h1 h2 h3 h4 h5 h6 h7
       exact (hBS CY' ωY bY KY h1 h2 h3 h4 h5 h6).2.2.2 h7)
     hBs hBp
+  delta MWXBody
+  intro h2 hbar2 KQ KQs ωP KP ωPd KPd ωW KW
+  convert hmw using 1
 
 end WalkFamilies
 end CoreLean

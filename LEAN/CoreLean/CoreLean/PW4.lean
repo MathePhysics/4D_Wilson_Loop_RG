@@ -105,9 +105,10 @@ theorem projection_walks_T (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.Li
       rw [show Real.log S.L = Real.log R₀.L by rw [hSL], mul_comm (δ / 2 ^ k)]
       exact h
   -- the families of the factors
-  obtain ⟨⟨ωG, -, hGf, hGx⟩, -⟩ :=
+  obtain ⟨⟨ωG, hcG, hGf, hGx⟩, -⟩ :=
     hSWE S hSL hM hR hme heM hT10 he (by omega) (by omega) (by omega) hRe hnn hRM hCwS RW hD
-  obtain ⟨IC, ωC, bC, KC, hC0, hxC⟩ :=
+  obtain rfl : ωG = supWalk hD RW := funext fun j => RWalk.ext_cubes (hcG j)
+  obtain ⟨bC, hC0, hxC⟩ :=
     hSBI S hSL hM hR hme heM hT10 he (by omega) (by omega) (by omega) hRe hnn hRM hsep hD
   obtain ⟨Cu, -, hLUS⟩ := hLU S.mM
   have h120 : 120 ≤ S.L ^ S.mT := le_trans (Nat.mul_le_mul_left 10 hM) hT10.le
@@ -131,14 +132,14 @@ theorem projection_walks_T (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.Li
     obtain ⟨hUc, hWS, -, hΔ⟩ := hgoodS S hSL hSh hM hR hme heM (by omega) hT10 he (by omega) hRe hRM hnn hD Φ.U
       (walkConfig_mono ha3 hΦ.2)
     exact ⟨hUc, hWS, hΔ⟩
-  obtain ⟨⟨I1, ω1, b1, K1, h1, x1⟩, I2, ω2, b2, K2, h2, x2⟩ :=
+  obtain ⟨⟨b1, h1, x1⟩, b2, h2, x2⟩ :=
     pw_seq hG β hsep hδ hr good (fun Φ h => h.1) hPg hGf hc1 hδG
       (fun Φ hΦ => hGx Φ ⟨admissible_Qw_mono hc1 hΦ.1, walkConfig_mono ha1 hΦ.2⟩)
       hC0 hc2 hδC (fun Φ hΦ => hxC Φ ⟨admissible_Qw_mono hc2 hΦ.1, walkConfig_mono ha2 hΦ.2⟩) hc3
       (hDf.congr_params rfl rfl (by ring)) hxD (hDsf.congr_params rfl rfl (by ring)) hxDs
       (hQf.congr_params rfl rfl (by ring)) hxQ (hQsf.congr_params rfl rfl (by ring)) hxQs
-  refine ⟨⟨I1, ω1, b1, K1, (h1.mono_const ?_).congr_params rfl rfl (by ring), x1⟩,
-    I2, ω2, b2, K2, (h2.mono_const ?_).congr_params rfl rfl (by ring), x2⟩
+  refine ⟨⟨b1, (h1.mono_const ?_).congr_params rfl rfl (by ring), x1⟩,
+    b2, (h2.mono_const ?_).congr_params rfl rfl (by ring), x2⟩
   · show pwCP S RW N δ (2 * Bw) (2 * Bs) Clf ≤ CPR
     rw [pwCP_congr hSL, hCPR]
     exact le_max_left _ _

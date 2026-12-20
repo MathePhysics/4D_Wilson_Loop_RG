@@ -77,9 +77,9 @@ def GridMap.walkMap (τ : GridMap T T' n X) (hk : T'.k = T.k) (hL : T'.L = T.L) 
 
 /-- **The image of an enlarged cube is the enlarged cube of the image**: for a cube of level at most `n + 1` with
 `□̃^r ⊆ X`, small compared with the torus, every point of `(τ□)̃^r` is the image of a point of `□̃^r`. -/
-theorem GridMap.enl_image (τ : GridMap T T' n X) (hk : T'.k = T.k) (hL : T'.L = T.L) (hmM : T'.mM = T.mM)
+theorem GridMap.enl_image' (τ : GridMap T T' n X) (hk : T'.k = T.k) (hL : T'.L = T.L) (hmM : T'.mM = T.mM)
     (q : (WalkBridge.toScales T hM hR).Idx) (hq : (q.1 : ℕ) ≤ n + 1) (r : ℕ) (hsub : enl q r ⊆ X)
-    (hsmall : 4 * (r + 1) * T.L ^ (T.mM + (q.1 : ℕ)) ≤ SequenceAverages.N0 T)
+    (hsmall : 2 * (r + 1) * T.L ^ (T.mM + (q.1 : ℕ)) ≤ SequenceAverages.N0 T)
     {y : Site (SequenceAverages.N0 T')} (hy : y ∈ enl (τ.cubeMap (hM' := hM') (hR' := hR') hk q) r) :
     ∃ x ∈ enl q r, τ.map x = y := by
   have href := hsub (refSite_mem_enl q r)
@@ -90,7 +90,7 @@ theorem GridMap.enl_image (τ : GridMap T T' n X) (hk : T'.k = T.k) (hL : T'.L =
   set t : Fin 4 → ℤ := fun ν => (y ν - τ.map (ciSite q) ν).valMinAbs with ht
   set x : Site (SequenceAverages.N0 T) := fun ν => ciSite q ν + ((t ν : ℤ) : ZMod (SequenceAverages.N0 T)) with hxdef
   have hP : (0 : ℤ) ≤ ((T.L ^ (T.mM + (q.1 : ℕ)) : ℕ) : ℤ) := by positivity
-  have hsm : (4 : ℤ) * ((r + 1 : ℕ) : ℤ) * ((T.L ^ (T.mM + (q.1 : ℕ)) : ℕ) : ℤ) ≤ (SequenceAverages.N0 T : ℤ) := by
+  have hsm : (2 : ℤ) * ((r + 1 : ℕ) : ℤ) * ((T.L ^ (T.mM + (q.1 : ℕ)) : ℕ) : ℤ) ≤ (SequenceAverages.N0 T : ℤ) := by
     exact_mod_cast hsmall
   have hvx : ∀ ν, (x ν - ciSite q ν).valMinAbs = t ν := fun ν => by
     have e : x ν - ciSite q ν = ((t ν : ℤ) : ZMod (SequenceAverages.N0 T)) := by
@@ -109,6 +109,14 @@ theorem GridMap.enl_image (τ : GridMap T T' n X) (hk : T'.k = T.k) (hL : T'.L =
   have e : τ.map x ν - τ.map (ciSite q) ν = y ν - τ.map (ciSite q) ν := by
     rw [← ZMod.coe_valMinAbs (τ.map x ν - τ.map (ciSite q) ν), h, ← ZMod.coe_valMinAbs (y ν - _)]
   exact sub_left_injective e
+
+/-- `GridMap.enl_image'` under `4(r + 1)L^{M+j} ≤ N₀`. -/
+theorem GridMap.enl_image (τ : GridMap T T' n X) (hk : T'.k = T.k) (hL : T'.L = T.L) (hmM : T'.mM = T.mM)
+    (q : (WalkBridge.toScales T hM hR).Idx) (hq : (q.1 : ℕ) ≤ n + 1) (r : ℕ) (hsub : enl q r ⊆ X)
+    (hsmall : 4 * (r + 1) * T.L ^ (T.mM + (q.1 : ℕ)) ≤ SequenceAverages.N0 T)
+    {y : Site (SequenceAverages.N0 T')} (hy : y ∈ enl (τ.cubeMap (hM' := hM') (hR' := hR') hk q) r) :
+    ∃ x ∈ enl q r, τ.map x = y :=
+  τ.enl_image' hk hL hmM q hq r hsub ((Nat.mul_le_mul_right _ (by omega)).trans hsmall) hy
 
 /-- **`X(τω) = τ(X(ω))`**. -/
 theorem GridMap.walkMap_X (τ : GridMap T T' n X) (hk : T'.k = T.k) (hL : T'.L = T.L) (hmM : T'.mM = T.mM)

@@ -1,0 +1,350 @@
+import CoreLean.LACoverBoxGeom
+import CoreLean.SA0
+
+/-! # The boxes of the condition (i) and their gauges under a grid map
+
+BALABAN_CORE.tex, proof of `prop:activity-locality`, "The pairs": "A box whose image lies in `X` is connected and therefore
+lies in one of them, on which the covering map is injective; likewise a box whose image lies in `τ(X)` lies in a
+translate of `X̃ + v` ... Hence the translation by `v` maps the boxes of (i) for `X` in `X̃` onto those for `τ(X)` in
+`X̃ + v`, the cubes of the preimage of `π_{n+1}` onto those of `π'_{n+1}`, the coordinates of `v` being multiples of
+`Ma_{n+1}`, and the lifts of the real part of `q` and of a gauge of a box to those of `τ_*q`."
+
+Let `X`, `X'` be unions of cubes of a side `(2h + 1)a₀` whose fine sites correspond under `τ`, those of `X` in `X̂`, and
+let `w = L^{m_M + j}` be the side of the cells of the boxes, in both settings. Let `B'` be a box whose image lies in
+`X'`. The first cell's centre `x'₀ = wf'` of `B'` reduces to a site `τ(y₀)` of `X'`; `y₀` lies on the lattice of the
+spacing `w` because its image does (the hypothesis `hlat`, which follows from `def:grid-maps`). Every site of `B'` is
+`x'₀ + u` with `|u| ≤ 20Lw`, less than half of both periods; it reduces to `τ(y₀) + u = τ(y₀ + u)`, and `y₀ + u` lies
+in `X` (`GridMap.ofs_mem_image_iff`, `GridMap.map_ofs`). So with `c = f' − y₀/w` the box `B = B' − c` (`CoverGridBox.shift`)
+has its fine sites `x' − wc` reducing into `X`, onto the sites of `B'` under `τ` (`box_corr`); its image lies in `X`
+(`pairBox_pull`, by `coverBox_sub_iff`); and a gauge of `B` with a form, composed with the translation by `wc`, is a
+gauge of `B'` for the transported configuration with the same bounds (`boxGauge_push`, `boxGaugeG_push`).
+* `CoverGridBox.shift`, `mem_fineSites_shift`, `reduce_add_val`, `reduce_add`, `box_corr`, `pairBox_pull`,
+  `gauge_parts`, `boxGauge_push`, `boxGaugeG_push`, `boxes_push`, `boxesG_push`. -/
+
+open Set
+open scoped Classical Matrix.Norms.L2Operator
+
+noncomputable section
+
+namespace CoreLean
+namespace GridMaps
+
+open Lattices WalkFamilies SequenceAverages RetainedSmallField SequenceIndex LatticePaths RetainedGauge
+  RetainedVariational SequenceOperators
+
+/-- The box translated by `c` cells. -/
+def _root_.CoreLean.RetainedGauge.CoverGridBox.shift (B : CoverGridBox) (c : CoverSite) : CoverGridBox := ⟨B.firstCell + c, B.cells, B.cells_pos⟩
+
+lemma mem_fineSites_shift (B : CoverGridBox) (c : CoverSite) (w m : ℕ) (x : CoverSite) :
+    x ∈ (B.shift c).fineSites w m ↔ (x - (w : ℤ) • c) ∈ B.fineSites w m := by
+  simp only [CoverGridBox.fineSites, CoverGridBox.shift, mem_setOf_eq, Pi.add_apply, Pi.sub_apply, Pi.smul_apply,
+    smul_eq_mul]
+  refine forall_congr' fun μ => ?_
+  constructor <;> rintro ⟨h1, h2⟩ <;> constructor <;> linarith
+
+/-- The reduction of `val(y) + u` is `y` shifted by `u`. -/
+lemma reduce_add_val {M : ℕ} [NeZero M] (y : Site M) (u : CoverSite) :
+    reduceCover M (fun μ => ((y μ).val : ℤ) + u μ) = ofs y u := by
+  funext μ
+  simp only [reduceCover, ofs, Pi.add_apply]
+  push_cast
+  rw [ZMod.natCast_zmod_val]
+
+/-- The reduction of `x + u` is the reduction of `x` shifted by `u`. -/
+lemma reduce_add {M : ℕ} [NeZero M] (x u : CoverSite) : reduceCover M (x + u) = ofs (reduceCover M x) u := by
+  funext μ
+  simp only [reduceCover, ofs, Pi.add_apply]
+  push_cast
+  ring
+
+namespace WGrid
+
+variable {G : WGrid} {N : ℕ} [NeZero N]
+
+/-- **The sites of a box whose image lies in `X'` are the images of the sites of a translated box in `X`** (see the
+module documentation). -/
+theorem box_corr {h : ℕ} {C' : Set (Tor (ellT G.T'.L G.T'.mT))}
+    (hC' : C' ⊆ Lat (ellT G.T'.L G.T'.mT) (((2 * h + 1 : ℕ) : ℝ) * SequenceAverages.a0 G.T'))
+    {X : Set (Tor (ellT G.T.L G.T.mT))} (hXX : fineSet G.T X ⊆ G.X)
+    (hXX' : G.τ.map '' fineSet G.T X =
+      fineSet G.T' (cubesOf G.T' (((2 * h + 1 : ℕ) : ℝ) * SequenceAverages.a0 G.T') C'))
+    {w : ℕ} (hwo : Odd w) (hwN' : w ∣ SequenceAverages.N0 G.T')
+    (hlat : ∀ y ∈ G.X, (∀ μ, w ∣ (G.τ.map y μ).val) → ∀ μ, w ∣ (y μ).val) {D : ℕ}
+    (hbig : 2 * (w * D) < SequenceAverages.N0 G.T) (hbig' : 2 * (w * D) < SequenceAverages.N0 G.T')
+    (B' : CoverGridBox) (hD : ∀ μ, B'.cells μ ≤ D)
+    (hB' : ∀ z ∈ minimalOrbitCoverBox (SequenceAverages.a0 G.T') B' w 0, minimalOrbitCoverProjection G.T' z ∈
+      cubesOf G.T' (((2 * h + 1 : ℕ) : ℝ) * SequenceAverages.a0 G.T') C') :
+    ∃ c : CoverSite, ∀ x' ∈ B'.fineSites w 0,
+      reduceCover (SequenceAverages.N0 G.T) (x' - (w : ℤ) • c) ∈ fineSet G.T X ∧
+        G.τ.map (reduceCover (SequenceAverages.N0 G.T) (x' - (w : ℤ) • c)) =
+          reduceCover (SequenceAverages.N0 G.T') x' := by
+  have hX' := (coverBox_sub_iff G.T' hC' B' hwo).1 hB'
+  obtain ⟨k, rfl⟩ := hwo
+  have hk2 : (2 * k + 1) / 2 = k := by omega
+  -- the centre of the first cell
+  set x₀ : CoverSite := fun μ => ((2 * k + 1 : ℕ) : ℤ) * B'.firstCell μ with hx₀
+  have hx₀B : x₀ ∈ B'.fineSites (2 * k + 1) 0 := fun μ => by
+    simp only [hx₀, hk2]
+    have := B'.cells_pos μ
+    have hc : (0 : ℤ) ≤ ((2 * k + 1 : ℕ) : ℤ) * ((B'.cells μ : ℤ) - 1) := mul_nonneg (by positivity) (by omega)
+    have hk0 : (0 : ℤ) ≤ k := Int.natCast_nonneg k
+    constructor <;> push_cast at hc ⊢ <;> linarith only [hc, hk0]
+  have hy₀' : reduceCover (SequenceAverages.N0 G.T') x₀ ∈
+      fineSet G.T' (cubesOf G.T' (((2 * h + 1 : ℕ) : ℝ) * SequenceAverages.a0 G.T') C') := hX' x₀ hx₀B
+  rw [← hXX'] at hy₀'
+  obtain ⟨y₀, hy₀X, hy₀e⟩ := hy₀'
+  -- `y₀` lies on the lattice of the spacing `w`
+  have hlat' : ∀ μ, (2 * k + 1) ∣ (G.τ.map y₀ μ).val := fun μ => by
+    rw [hy₀e]
+    have e : ((reduceCover (SequenceAverages.N0 G.T') x₀ μ).val : ℤ) = x₀ μ % (SequenceAverages.N0 G.T' : ℤ) :=
+      ZMod.val_intCast _
+    have hd : ((2 * k + 1 : ℕ) : ℤ) ∣ x₀ μ % (SequenceAverages.N0 G.T' : ℤ) :=
+      by
+        rw [Int.emod_def]
+        exact dvd_sub ⟨B'.firstCell μ, rfl⟩ (dvd_mul_of_dvd_left (Int.natCast_dvd_natCast.2 hwN') _)
+    rw [← e] at hd
+    exact Int.natCast_dvd_natCast.1 hd
+  have hdy := hlat y₀ (hXX hy₀X) hlat'
+  refine ⟨fun μ => B'.firstCell μ - (((y₀ μ).val / (2 * k + 1) : ℕ) : ℤ), fun x' hx' => ?_⟩
+  -- the offset from the centre of the first cell
+  set u : CoverSite := x' - x₀ with hu
+  have hwpos : (0 : ℤ) < ((2 * k + 1 : ℕ) : ℤ) := by positivity
+  have hus : ∀ μ, 2 * |u μ| < (SequenceAverages.N0 G.T : ℤ) ∧ 2 * |u μ| < (SequenceAverages.N0 G.T' : ℤ) := fun μ => by
+    obtain ⟨h1, h2⟩ := hx' μ
+    rw [hk2] at h1 h2
+    have hcD : (B'.cells μ : ℤ) ≤ D := by exact_mod_cast hD μ
+    have hc1 : (1 : ℤ) ≤ B'.cells μ := by exact_mod_cast B'.cells_pos μ
+    have hb1 : u μ ≤ ((2 * k + 1 : ℕ) : ℤ) * (D - 1) + k := by
+      have : ((2 * k + 1 : ℕ) : ℤ) * ((B'.cells μ : ℤ) - 1) ≤ ((2 * k + 1 : ℕ) : ℤ) * ((D : ℤ) - 1) :=
+        mul_le_mul_of_nonneg_left (by omega) hwpos.le
+      simp only [hu, hx₀, Pi.sub_apply]; push_cast at h2 this ⊢; linarith only [h2, this]
+    have hb2 : -(k : ℤ) ≤ u μ := by simp only [hu, hx₀, Pi.sub_apply]; push_cast at h1 ⊢; linarith only [h1]
+    have hbig1 : 2 * (((2 * k + 1 : ℕ) : ℤ) * D) < (SequenceAverages.N0 G.T : ℤ) := by exact_mod_cast hbig
+    have hbig2 : 2 * (((2 * k + 1 : ℕ) : ℤ) * D) < (SequenceAverages.N0 G.T' : ℤ) := by exact_mod_cast hbig'
+    have hD1 : (1 : ℤ) ≤ D := le_trans hc1 hcD
+    have hk0 : (0 : ℤ) ≤ k := Int.natCast_nonneg k
+    have hkD : (k : ℤ) ≤ k * D := le_mul_of_one_le_right hk0 hD1
+    push_cast at hb1 hbig1 hbig2
+    constructor <;> rw [twoAbs_lt_iff] <;> constructor <;> linarith only [hb1, hb2, hbig1, hbig2, hkD, hk0, hD1]
+  have hus1 : ∀ μ, 2 * |u μ| < (SequenceAverages.N0 G.T : ℤ) := fun μ => (hus μ).1
+  have hus2 : ∀ μ, 2 * |u μ| < (SequenceAverages.N0 G.T' : ℤ) := fun μ => (hus μ).2
+  -- the site `x' − wc` is `val(y₀) + u`
+  have hsite : x' - ((2 * k + 1 : ℕ) : ℤ) • (fun μ => B'.firstCell μ - (((y₀ μ).val / (2 * k + 1) : ℕ) : ℤ)) =
+      fun μ => ((y₀ μ).val : ℤ) + u μ := by
+    funext μ
+    have hv : (((y₀ μ).val / (2 * k + 1) : ℕ) : ℤ) * ((2 * k + 1 : ℕ) : ℤ) = ((y₀ μ).val : ℤ) := by
+      exact_mod_cast Nat.div_mul_cancel (hdy μ)
+    simp only [hu, hx₀, Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
+    linarith [hv]
+  rw [hsite, reduce_add_val]
+  have hx'u : x' = x₀ + u := by simp only [hu]; abel
+  have hred : reduceCover (SequenceAverages.N0 G.T') x' = ofs (G.τ.map y₀) u := by
+    rw [hx'u, reduce_add, hy₀e]
+  have hmem : ofs (G.τ.map y₀) u ∈ G.τ.map '' fineSet G.T X := by
+    rw [hXX', ← hred]; exact hX' x' hx'
+  have hmemX := (G.τ.ofs_mem_image_iff hXX (hXX hy₀X) hus1 hus2).1 hmem
+  exact ⟨hmemX, by rw [G.τ.map_ofs (hXX hy₀X) (hXX hmemX) hus1 hus2, hred]⟩
+
+/-- The sites of the translated box and the translation. -/
+lemma shift_mem {B' : CoverGridBox} {c : CoverSite} {w : ℕ} {x' : CoverSite} (hx' : x' ∈ B'.fineSites w 0) :
+    x' - (w : ℤ) • c ∈ (B'.shift (-c)).fineSites w 0 := by
+  rw [mem_fineSites_shift]
+  have e : x' - (w : ℤ) • c - (w : ℤ) • (-c) = x' := by rw [smul_neg]; abel
+  rw [e]; exact hx'
+
+lemma shift_add_unit (x' c : CoverSite) (w : ℤ) (μ : Fin 4) :
+    x' + coverUnit μ - w • c = x' - w • c + coverUnit μ := by abel
+
+/-- **The conditions of a gauge of the translated box, read at the box of the image** (the gauge and the form composed
+with the translation by `wc`). -/
+theorem gauge_parts {GG : GaugeGroup N} {X : Set (Tor (ellT G.T.L G.T.mT))} {j : ℕ} (B' : CoverGridBox)
+    (c : CoverSite) (hw' : boxWidth G.S' j = boxWidth G.S j)
+    (hcorr : ∀ x' ∈ B'.fineSites (boxWidth G.S j) 0,
+      reduceCover (SequenceAverages.N0 G.T) (x' - (boxWidth G.S j : ℤ) • c) ∈ fineSet G.T X ∧
+        G.τ.map (reduceCover (SequenceAverages.N0 G.T) (x' - (boxWidth G.S j : ℤ) • c)) =
+          reduceCover (SequenceAverages.N0 G.T') x')
+    {U : Config N (SequenceAverages.N0 G.T)} {U' : Config N (SequenceAverages.N0 G.T')}
+    (hU : ∀ μ y, y ∈ bondsOf (fineSet G.T X) μ → U' μ (G.τ.map y) = U μ y) {K : ℝ}
+    (v : CoverSite → (Matrix (Fin N) (Fin N) ℂ)ˣ) (A : Fin 4 → CoverSite → Matrix (Fin N) (Fin N) ℂ)
+    (h1 : ∀ x ∈ (B'.shift (-c)).fineSites (boxWidth G.S j) 0, v x ∈ GG.carrier)
+    (h2 : ∀ μ x, x ∈ (B'.shift (-c)).fineSites (boxWidth G.S j) 0 →
+      x + coverUnit μ ∈ (B'.shift (-c)).fineSites (boxWidth G.S j) 0 →
+      v x * U μ (reduceCover (SequenceAverages.N0 G.S) x) * (v (x + coverUnit μ))⁻¹ =
+        expU (Complex.I • ((SequenceAverages.a0 G.S : ℂ) • A μ x)))
+    (h3 : ∀ μ x, x ∈ (B'.shift (-c)).fineSites (boxWidth G.S j) 0 →
+      x + coverUnit μ ∈ (B'.shift (-c)).fineSites (boxWidth G.S j) 0 → sp G.S.L G.S.k j * ‖A μ x‖ ≤ K)
+    (h4 : ∀ μ ν x, x ∈ (B'.shift (-c)).fineSites (boxWidth G.S j) 0 →
+      x + coverUnit μ ∈ (B'.shift (-c)).fineSites (boxWidth G.S j) 0 →
+      x + coverUnit ν ∈ (B'.shift (-c)).fineSites (boxWidth G.S j) 0 →
+      x + coverUnit μ + coverUnit ν ∈ (B'.shift (-c)).fineSites (boxWidth G.S j) 0 →
+      sp G.S.L G.S.k j ^ 2 * ‖((SequenceAverages.a0 G.S : ℂ))⁻¹ • (A ν (x + coverUnit μ) - A ν x)‖ ≤ K) :
+    (∀ x' ∈ B'.fineSites (boxWidth G.S' j) 0, v (x' - (boxWidth G.S j : ℤ) • c) ∈ GG.carrier) ∧
+    (∀ μ x', x' ∈ B'.fineSites (boxWidth G.S' j) 0 → x' + coverUnit μ ∈ B'.fineSites (boxWidth G.S' j) 0 →
+      x' - (boxWidth G.S j : ℤ) • c ∈ (B'.shift (-c)).fineSites (boxWidth G.S j) 0 ∧
+      x' - (boxWidth G.S j : ℤ) • c + coverUnit μ ∈ (B'.shift (-c)).fineSites (boxWidth G.S j) 0) ∧
+    (∀ μ x', x' ∈ B'.fineSites (boxWidth G.S' j) 0 → x' + coverUnit μ ∈ B'.fineSites (boxWidth G.S' j) 0 →
+      v (x' - (boxWidth G.S j : ℤ) • c) * U' μ (reduceCover (SequenceAverages.N0 G.S') x') *
+        (v (x' + coverUnit μ - (boxWidth G.S j : ℤ) • c))⁻¹ =
+          expU (Complex.I • ((SequenceAverages.a0 G.S' : ℂ) • A μ (x' - (boxWidth G.S j : ℤ) • c)))) ∧
+    (∀ μ x', x' ∈ B'.fineSites (boxWidth G.S' j) 0 → x' + coverUnit μ ∈ B'.fineSites (boxWidth G.S' j) 0 →
+      sp G.S'.L G.S'.k j * ‖A μ (x' - (boxWidth G.S j : ℤ) • c)‖ ≤ K) ∧
+    (∀ μ ν x', x' ∈ B'.fineSites (boxWidth G.S' j) 0 → x' + coverUnit μ ∈ B'.fineSites (boxWidth G.S' j) 0 →
+      x' + coverUnit ν ∈ B'.fineSites (boxWidth G.S' j) 0 →
+      x' + coverUnit μ + coverUnit ν ∈ B'.fineSites (boxWidth G.S' j) 0 →
+      sp G.S'.L G.S'.k j ^ 2 * ‖((SequenceAverages.a0 G.S' : ℂ))⁻¹ •
+        (A ν (x' + coverUnit μ - (boxWidth G.S j : ℤ) • c) - A ν (x' - (boxWidth G.S j : ℤ) • c))‖ ≤ K) := by
+  have hsp : sp G.S'.L G.S'.k j = sp G.S.L G.S.k j := by rw [G.hL, G.hk]
+  have ha0 : SequenceAverages.a0 G.S' = SequenceAverages.a0 G.S := a0_eq_real
+  have cv : ∀ x', x' ∈ B'.fineSites (boxWidth G.S' j) 0 → x' ∈ B'.fineSites (boxWidth G.S j) 0 :=
+    fun x' hx => hw' ▸ hx
+  have hval : ∀ μ x', x' ∈ B'.fineSites (boxWidth G.S j) 0 → x' + coverUnit μ ∈ B'.fineSites (boxWidth G.S j) 0 →
+      U' μ (reduceCover (SequenceAverages.N0 G.T') x') =
+        U μ (reduceCover (SequenceAverages.N0 G.T) (x' - (boxWidth G.S j : ℤ) • c)) := fun μ x' hx hxe => by
+    obtain ⟨a1, a2⟩ := hcorr x' hx
+    obtain ⟨b1, -⟩ := hcorr _ hxe
+    rw [shift_add_unit, reduce_add] at b1
+    have hb : reduceCover (SequenceAverages.N0 G.T) (x' - (boxWidth G.S j : ℤ) • c) ∈ bondsOf (fineSet G.T X) μ := by
+      refine ⟨a1, ?_⟩
+      rw [add_unit_eq_ofs]
+      exact b1
+    rw [← a2, hU μ _ hb]
+  refine ⟨fun x' hx => h1 _ (shift_mem (cv x' hx)), fun μ x' hx hxe => ⟨shift_mem (cv x' hx), by
+      rw [← shift_add_unit]; exact shift_mem (cv _ hxe)⟩, fun μ x' hx hxe => ?_, fun μ x' hx hxe => ?_,
+    fun μ ν x' hx hxe hxe' hxe'' => ?_⟩
+  · have := h2 μ _ (shift_mem (cv x' hx)) (by rw [← shift_add_unit]; exact shift_mem (cv _ hxe))
+    rw [← shift_add_unit] at this
+    rw [show U' μ (reduceCover (SequenceAverages.N0 G.S') x') =
+      U μ (reduceCover (SequenceAverages.N0 G.T) (x' - (boxWidth G.S j : ℤ) • c)) from
+        hval μ x' (cv x' hx) (cv _ hxe), ha0]
+    exact this
+  · rw [hsp]
+    exact h3 μ _ (shift_mem (cv x' hx)) (by rw [← shift_add_unit]; exact shift_mem (cv _ hxe))
+  · rw [hsp, ha0, shift_add_unit]
+    exact h4 μ ν _ (shift_mem (cv x' hx)) (by rw [← shift_add_unit]; exact shift_mem (cv _ hxe))
+      (by rw [← shift_add_unit]; exact shift_mem (cv _ hxe'))
+      (by rw [← shift_add_unit, ← shift_add_unit]; exact shift_mem (cv _ hxe''))
+
+/-- **A gauge of the translated box gives a gauge of the box of the image** (see the module documentation). -/
+theorem boxGauge_push {GG : GaugeGroup N} {X : Set (Tor (ellT G.T.L G.T.mT))} {j : ℕ} (B' : CoverGridBox)
+    (c : CoverSite) (hw' : boxWidth G.S' j = boxWidth G.S j)
+    (hcorr : ∀ x' ∈ B'.fineSites (boxWidth G.S j) 0,
+      reduceCover (SequenceAverages.N0 G.T) (x' - (boxWidth G.S j : ℤ) • c) ∈ fineSet G.T X ∧
+        G.τ.map (reduceCover (SequenceAverages.N0 G.T) (x' - (boxWidth G.S j : ℤ) • c)) =
+          reduceCover (SequenceAverages.N0 G.T') x')
+    {U : Config N (SequenceAverages.N0 G.T)} {U' : Config N (SequenceAverages.N0 G.T')}
+    (hU : ∀ μ y, y ∈ bondsOf (fineSet G.T X) μ → U' μ (G.τ.map y) = U μ y) {K : ℝ}
+    (hB : BoxGauge (G := GG) G.S U j (B'.shift (-c)) K) : BoxGauge (G := GG) G.S' U' j B' K := by
+  obtain ⟨v, A, h1, h2, h3, h4⟩ := hB
+  obtain ⟨g1, -, g2, g3, g4⟩ := gauge_parts B' c hw' hcorr hU v A h1 h2 h3 h4
+  exact ⟨fun x' => v (x' - (boxWidth G.S j : ℤ) • c), fun μ x' => A μ (x' - (boxWidth G.S j : ℤ) • c), g1, g2, g3,
+    g4⟩
+
+/-- **A gauge with a form in `𝔤` of the translated box gives one of the box of the image.** -/
+theorem boxGaugeG_push {GG : GaugeGroup N} {X : Set (Tor (ellT G.T.L G.T.mT))} {j : ℕ} (B' : CoverGridBox)
+    (c : CoverSite) (hw' : boxWidth G.S' j = boxWidth G.S j)
+    (hcorr : ∀ x' ∈ B'.fineSites (boxWidth G.S j) 0,
+      reduceCover (SequenceAverages.N0 G.T) (x' - (boxWidth G.S j : ℤ) • c) ∈ fineSet G.T X ∧
+        G.τ.map (reduceCover (SequenceAverages.N0 G.T) (x' - (boxWidth G.S j : ℤ) • c)) =
+          reduceCover (SequenceAverages.N0 G.T') x')
+    {U : Config N (SequenceAverages.N0 G.T)} {U' : Config N (SequenceAverages.N0 G.T')}
+    (hU : ∀ μ y, y ∈ bondsOf (fineSet G.T X) μ → U' μ (G.τ.map y) = U μ y) {K : ℝ}
+    (hB : WalkFamilies.BoxGaugeG GG G.S U j (B'.shift (-c)) K) : WalkFamilies.BoxGaugeG GG G.S' U' j B' K := by
+  obtain ⟨v, A, h1, h0, h2, h3, h4⟩ := hB
+  obtain ⟨g1, gm, g2, g3, g4⟩ := gauge_parts B' c hw' hcorr hU v A h1 h2 h3 h4
+  exact ⟨fun x' => v (x' - (boxWidth G.S j : ℤ) • c), fun μ x' => A μ (x' - (boxWidth G.S j : ℤ) • c), g1,
+    fun μ x' hx hxe => h0 μ _ (gm μ x' hx hxe).1 (gm μ x' hx hxe).2, g2, g3, g4⟩
+
+/-- **The boxes of the condition (i) of the image and their gauges** (see the module documentation): every box of
+`X'` is the translate of a box of `X`, whose gauge, translated, is a gauge of the box of `X'` with the same bound. -/
+theorem boxes_push {GG : GaugeGroup N} {h : ℕ} {C : Set (Tor (ellT G.T.L G.T.mT))}
+    {C' : Set (Tor (ellT G.T'.L G.T'.mT))}
+    (hC : C ⊆ Lat (ellT G.T.L G.T.mT) (((2 * h + 1 : ℕ) : ℝ) * SequenceAverages.a0 G.T))
+    (hC' : C' ⊆ Lat (ellT G.T'.L G.T'.mT) (((2 * h + 1 : ℕ) : ℝ) * SequenceAverages.a0 G.T'))
+    {X : Set (Tor (ellT G.T.L G.T.mT))} {X' : Set (Tor (ellT G.T'.L G.T'.mT))}
+    (hXc : X = cubesOf G.T (((2 * h + 1 : ℕ) : ℝ) * SequenceAverages.a0 G.T) C)
+    (hXc' : X' = cubesOf G.T' (((2 * h + 1 : ℕ) : ℝ) * SequenceAverages.a0 G.T') C')
+    (hXX : fineSet G.T X ⊆ G.X) (hXX' : G.τ.map '' fineSet G.T X = fineSet G.T' X') {j : ℕ}
+    (hw' : boxWidth G.S' j = boxWidth G.S j) (hwo : Odd (boxWidth G.S j))
+    (hwN' : boxWidth G.S j ∣ SequenceAverages.N0 G.T')
+    (hlat : ∀ y ∈ G.X, (∀ μ, boxWidth G.S j ∣ (G.τ.map y μ).val) → ∀ μ, boxWidth G.S j ∣ (y μ).val)
+    (hbig : 2 * (boxWidth G.S j * (20 * G.S.L)) < SequenceAverages.N0 G.T)
+    (hbig' : 2 * (boxWidth G.S j * (20 * G.S.L)) < SequenceAverages.N0 G.T')
+    (hside : ∀ B, boxSide G.S' j B = boxSide G.S j B)
+    {U : Config N (SequenceAverages.N0 G.T)} {U' : Config N (SequenceAverages.N0 G.T')}
+    (hU : ∀ μ y, y ∈ bondsOf (fineSet G.T X) μ → U' μ (G.τ.map y) = U μ y) (Br Br' α₀ : ℝ) (hBr : Br' = Br)
+    (hboxes : ∀ B : CoverGridBox, PairBox G.S X j B →
+      BoxGauge (G := GG) G.S U j B (boxSide G.S j B / sp G.S.L G.S.k j * Br * α₀)) :
+    ∀ B' : CoverGridBox, PairBox G.S' X' j B' →
+      BoxGauge (G := GG) G.S' U' j B' (boxSide G.S' j B' / sp G.S'.L G.S'.k j * Br' * α₀) := by
+  intro B' hB'
+  have hsp : sp G.S'.L G.S'.k j = sp G.S.L G.S.k j := by rw [G.hL, G.hk]
+  subst hXc hXc'
+  have hB'2 : ∀ z ∈ minimalOrbitCoverBox (SequenceAverages.a0 G.T') B' (boxWidth G.S j) 0,
+      minimalOrbitCoverProjection G.T' z ∈ cubesOf G.T' (((2 * h + 1 : ℕ) : ℝ) * SequenceAverages.a0 G.T') C' := by
+    have := hB'.2
+    rw [hw'] at this
+    exact this
+  have hL' : G.S'.L = G.S.L := G.hL
+  obtain ⟨c, hc⟩ := box_corr hC' hXX hXX' hwo hwN' hlat hbig hbig' B'
+    (fun μ => by have := hB'.1 μ; rw [hL'] at this; exact this) hB'2
+  -- the translated box is a box of `X`
+  have hB : PairBox G.S (cubesOf G.T (((2 * h + 1 : ℕ) : ℝ) * SequenceAverages.a0 G.T) C) j (B'.shift (-c)) := by
+    refine ⟨fun μ => by have := hB'.1 μ; rw [hL'] at this; exact this, ?_⟩
+    refine (coverBox_sub_iff G.T hC (B'.shift (-c)) hwo).2 fun x hx => ?_
+    rw [mem_fineSites_shift] at hx
+    have e : x - (boxWidth G.S j : ℤ) • (-c) - (boxWidth G.S j : ℤ) • c = x := by rw [smul_neg]; abel
+    have := (hc _ hx).1
+    rw [e] at this
+    exact this
+  have hg := boxGauge_push (GG := GG) B' c hw' hc hU (hboxes _ hB)
+  rw [hside, hsp, hBr]
+  exact hg
+
+/-- **The boxes of the condition (i) of the image and their gauges with forms in `𝔤`.** -/
+theorem boxesG_push {GG : GaugeGroup N} {h : ℕ} {C : Set (Tor (ellT G.T.L G.T.mT))}
+    {C' : Set (Tor (ellT G.T'.L G.T'.mT))}
+    (hC : C ⊆ Lat (ellT G.T.L G.T.mT) (((2 * h + 1 : ℕ) : ℝ) * SequenceAverages.a0 G.T))
+    (hC' : C' ⊆ Lat (ellT G.T'.L G.T'.mT) (((2 * h + 1 : ℕ) : ℝ) * SequenceAverages.a0 G.T'))
+    {X : Set (Tor (ellT G.T.L G.T.mT))} {X' : Set (Tor (ellT G.T'.L G.T'.mT))}
+    (hXc : X = cubesOf G.T (((2 * h + 1 : ℕ) : ℝ) * SequenceAverages.a0 G.T) C)
+    (hXc' : X' = cubesOf G.T' (((2 * h + 1 : ℕ) : ℝ) * SequenceAverages.a0 G.T') C')
+    (hXX : fineSet G.T X ⊆ G.X) (hXX' : G.τ.map '' fineSet G.T X = fineSet G.T' X') {j : ℕ}
+    (hw' : boxWidth G.S' j = boxWidth G.S j) (hwo : Odd (boxWidth G.S j))
+    (hwN' : boxWidth G.S j ∣ SequenceAverages.N0 G.T')
+    (hlat : ∀ y ∈ G.X, (∀ μ, boxWidth G.S j ∣ (G.τ.map y μ).val) → ∀ μ, boxWidth G.S j ∣ (y μ).val)
+    (hbig : 2 * (boxWidth G.S j * (20 * G.S.L)) < SequenceAverages.N0 G.T)
+    (hbig' : 2 * (boxWidth G.S j * (20 * G.S.L)) < SequenceAverages.N0 G.T')
+    (hside : ∀ B, boxSide G.S' j B = boxSide G.S j B)
+    {U : Config N (SequenceAverages.N0 G.T)} {U' : Config N (SequenceAverages.N0 G.T')}
+    (hU : ∀ μ y, y ∈ bondsOf (fineSet G.T X) μ → U' μ (G.τ.map y) = U μ y) (Br Br' α₀ : ℝ) (hBr : Br' = Br)
+    (hboxes : ∀ B : CoverGridBox, PairBox G.S X j B →
+      WalkFamilies.BoxGaugeG GG G.S U j B (boxSide G.S j B / sp G.S.L G.S.k j * Br * α₀)) :
+    ∀ B' : CoverGridBox, PairBox G.S' X' j B' →
+      WalkFamilies.BoxGaugeG GG G.S' U' j B' (boxSide G.S' j B' / sp G.S'.L G.S'.k j * Br' * α₀) := by
+  intro B' hB'
+  have hsp : sp G.S'.L G.S'.k j = sp G.S.L G.S.k j := by rw [G.hL, G.hk]
+  subst hXc hXc'
+  have hB'2 : ∀ z ∈ minimalOrbitCoverBox (SequenceAverages.a0 G.T') B' (boxWidth G.S j) 0,
+      minimalOrbitCoverProjection G.T' z ∈ cubesOf G.T' (((2 * h + 1 : ℕ) : ℝ) * SequenceAverages.a0 G.T') C' := by
+    have := hB'.2
+    rw [hw'] at this
+    exact this
+  have hL' : G.S'.L = G.S.L := G.hL
+  obtain ⟨c, hc⟩ := box_corr hC' hXX hXX' hwo hwN' hlat hbig hbig' B'
+    (fun μ => by have := hB'.1 μ; rw [hL'] at this; exact this) hB'2
+  have hB : PairBox G.S (cubesOf G.T (((2 * h + 1 : ℕ) : ℝ) * SequenceAverages.a0 G.T) C) j (B'.shift (-c)) := by
+    refine ⟨fun μ => by have := hB'.1 μ; rw [hL'] at this; exact this, ?_⟩
+    refine (coverBox_sub_iff G.T hC (B'.shift (-c)) hwo).2 fun x hx => ?_
+    rw [mem_fineSites_shift] at hx
+    have e : x - (boxWidth G.S j : ℤ) • (-c) - (boxWidth G.S j : ℤ) • c = x := by rw [smul_neg]; abel
+    have := (hc _ hx).1
+    rw [e] at this
+    exact this
+  have hg := boxGaugeG_push (GG := GG) B' c hw' hc hU (hboxes _ hB)
+  rw [hside, hsp, hBr]
+  exact hg
+
+end WGrid
+
+end GridMaps
+end CoreLean
