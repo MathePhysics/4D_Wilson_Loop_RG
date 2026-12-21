@@ -1,0 +1,74 @@
+{
+  "created_at_utc": "2026-12-21T13:21:47.705609+00:00",
+  "archive": "D:\\RESEARCH__\\WORKSPACE_____\\Yang Mills 4\\continuum_limit\\LLM Chatlogs",
+  "verified_transcript_files": 2907,
+  "bytes": 630701068,
+  "counts": {
+    "Claude": 1569,
+    "Claude duplicate": 1290,
+    "Claude session groups": 907,
+    "Codex database": 307,
+    "Codex rollout": 27,
+    "Review stream": 518,
+    "Review stream duplicate": 301,
+    "Review request": 486,
+    "Review request duplicate": 329
+  },
+  "bytes_by_provider": {
+    "Claude": 464394920,
+    "Codex database": 85205320,
+    "Codex rollout": 40745744,
+    "Review stream": 10292928,
+    "Review request": 30062156
+  },
+  "codex_threads_without_local_transcript": 86,
+  "scope": "Local Claude project transcripts and backups, Codex project threads and local projected history, matching VS Code chat sessions, and Yang-Mills reviewer event streams. Exact duplicates and backup prefixes are indexed once. The local Gemini CLI conversation store was empty. Saved mathematical reviewer request messages are also included, with links to associated event streams where available. The archived copies have been compacted for reading and audit rather than replay; raw source transcripts remain in their original local locations.",
+  "index": "index.jsonl records original paths and copied or exported relative paths; some selected Codex threads only had CLI user prompts or metadata available. Original transcripts are preserved as snapshots, and database-only Codex history is exported as JSONL. Compacted archive records include original and new byte counts/SHA-256 checksums; duplicate-source rows still describe the original source bytes. The path field now points to the .xz file; logical_path is the original JSONL member name used in transcript references. Each transcript can be decompressed independently using Python lzma.open or an XZ-compatible archive reader. Uncompressed checksums and sizes remain in the index. Source paths and other security/privacy metadata have been redacted. Most duplicate references still resolve through logical_path; redacted full-field digests describe retained compacted text, including any nested reference markers.",
+  "original_bytes": 18807761230,
+  "compaction": {
+    "completed_at_utc": "2026-12-21T13:47:24.494880+00:00",
+    "records_preserved": 3040209,
+    "image_payloads_removed": 26749,
+    "image_characters_removed": 9010207862,
+    "opaque_execution_metadata_fields_removed": 267840,
+    "opaque_execution_metadata_characters_removed": 1423093408,
+    "duplicate_output_values_referenced": 273418,
+    "duplicate_output_blocks_referenced": 19794,
+    "duplicate_output_characters_saved": 1490811262,
+    "partial_records_preserved": 1,
+    "method": "Conversation text, reasoning text, calls, and unique result text retained. Repeated output/context is replaced with references to retained JSONL records and fields; block references include character positions in the retained value. Embedded media payloads and opaque execution signatures/encrypted metadata are replaced by SHA-256 and character-count markers. Original source files are untouched.",
+    "verified_sample_references": 60,
+    "verified_signature_metadata_candidates": 238923
+  },
+  "uncompressed_bytes": 6870761268,
+  "compression": {
+    "algorithm": "XZ (LZMA2, preset 3)",
+    "completed_at_utc": "2026-12-21T13:56:42.828512+00:00",
+    "files_verified": 2907,
+    "uncompressed_bytes": 6870761440,
+    "compressed_bytes": 630706184,
+    "verification": "Every compressed transcript was decompressed and matched against its compacted source byte count and SHA-256 before the redundant plaintext copy was removed. The original source logs in the LLM applications were untouched."
+  },
+  "redaction": {
+    "completed_at_utc": "2026-12-21T16:02:28.832109+00:00",
+    "verified_transcripts": 2907,
+    "changed_transcripts": 2356,
+    "masked_values": {
+      "personal_path_prefixes": 10269329,
+      "email_addresses": 18282,
+      "account_identifiers": 362958,
+      "local_network_endpoints": 47,
+      "download_source_markers": 403,
+      "url_authentication_parameters": 9
+    },
+    "references_updated": 45758,
+    "reference_occurrences_checked": 293212,
+    "referenced_full_fields_checked": 80550,
+    "referenced_blocks_checked": 7270,
+    "unresolved_references": 0,
+    "original_compressed_bytes": 630706184,
+    "redacted_compressed_bytes": 630701068,
+    "method": "Only identified security/privacy values and shadow-library filename/source markers were pseudonymised or masked. Path project suffixes, mathematical text, tool calls, record order and text character offsets were preserved. References use redacted field pointers and digests of redacted retained field text or block slices. All rewritten XZ files were independently decompressed and checksum-verified before replacement. Original application logs were not modified.",
+    "residual_path_cleanup_files": 17
+  }
+}
