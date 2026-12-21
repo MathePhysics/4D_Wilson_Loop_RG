@@ -94,12 +94,7 @@ theorem blockChainTransport_eq_axial (S : SeqDom) (log : GLN → Mat) (U₀ F : 
 /-- **The minimal sequences of a set for `univSeq S n` and for `S` are equal.** -/
 theorem minimalSeq_univ (S : SeqDom) (n : ℕ) (hn : n + 1 ≤ S.k) (m₁ mc : ℕ) (X : Set (Tor (ellT S.L S.mT)))
     (l : ℕ) (hl : l ≤ S.k) (hmc : mc ≤ S.mT) :
-    minimalSeq (univSeq S n hn) m₁ mc X l hl hmc = minimalSeq S m₁ mc X l hl hmc := by
-  unfold minimalSeq
-  congr 1
-  funext i
-  rw [minimalDomain_univSeq S n hn m₁ mc X i]
-  rfl
+    minimalSeq (univSeq S n hn) m₁ mc X l hl hmc = minimalSeq S m₁ mc X l hl hmc := rfl
 
 /-- **Minimality and the orbit clause carry over along an equality of sequences.** -/
 theorem minimal_orbit_transport {hG : G.LieInput} {T₁ T₂ : SeqDom} (h : T₁ = T₂)

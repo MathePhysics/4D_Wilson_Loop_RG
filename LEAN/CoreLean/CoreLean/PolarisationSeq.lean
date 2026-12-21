@@ -39,7 +39,8 @@ theorem minimalDomain_univ (m₁ mc : ℕ) : ∀ i, minimalDomain S m₁ mc (uni
     exact cubesOf_lattice_univ S (gridSide_pos S mc 1) _ fun c _ => ⟨subset_univ _, fun h => by simp at h⟩
   | n + 2 => by
     show cubesOf S (gridSide S (S.L ^ mc) (n + 2)) _ = univ
-    rw [minimalDomain_univ m₁ mc (n + 1)]
+    rw [show minimalDomainRec (minimalFirst S m₁ mc univ) (minimalNext S mc) (n + 1) = univ from
+      minimalDomain_univ m₁ mc (n + 1)]
     exact cubesOf_lattice_univ S (gridSide_pos S mc (n + 2)) _ fun c _ => ⟨subset_univ _, fun h => by simp at h⟩
 
 /-- **The minimal sequence of `𝕋` of the order `j`**: `Ω_i = 𝕋` for `i ⩽ j`. -/

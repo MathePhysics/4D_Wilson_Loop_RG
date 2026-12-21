@@ -1,0 +1,81 @@
+import CoreLean.LACubeH
+
+/-! # The configurations `Z`, `W` and the gauges `ĝ`, `w` of the charts of corresponding cubes
+
+BALABAN_CORE.tex, proof of `prop:localised-action`(ii), the grid maps ("the gauge of a cube is formed from the
+configuration on `□₀`, from the base site, and from the minimal sequence of `□₀`"). The objects of a cube chart
+(`CubeObjects.lean`) are pointwise formulae in `𝔥`, `w''`, the gauge of contours `u = cubeU`, and the value `ū` of `u`
+at the determining point of the block of a site:
+* `Z = e^{ia₀𝔥}` (`Z_map_of`), from `𝔥` (`cubeH_map`);
+* `W = Z^{w''}` (`W_map_of`), from `Z` and `w''` at the two ends of a bond;
+* `ĝ = ūu⁻¹` and `w = w''⁻¹ĝu` (`ghat_map_of`, `w_map_of`), from `u` (`cubeU_map`) and `ū`.
+Each is stated from the transports of its ingredients at the sites of `X`, which are the lemmas named.
+* `Z_map_of`, `W_map_of`, `ghat_map_of`, `w_map_of`. -/
+
+open Set
+open scoped Classical Matrix.Norms.L2Operator
+
+noncomputable section
+
+namespace CoreLean
+namespace GridMaps
+
+open Lattices WalkFamilies SequenceAverages LatticePaths RetainedSmallField SequenceIndex RetainedGauge
+  RetainedUnit MultiscaleAverages RetainedVariational RelativeAverage WalkLocal PairConcrete
+  BlockFormDirichlet.LayerBump SequenceOperators StepCubes
+
+variable {N : ℕ}
+
+namespace WGrid
+
+variable (G : WGrid) {Gg : GaugeGroup N} {hG : Gg.LieInput} [NeZero N] {n : ℕ}
+  {k : Fin 4 → Fin (stepQ G.S n)} {k' : Fin 4 → Fin (stepQ G.S' n)}
+  {Q : PairSetting hG G.S} {Q' : PairSetting hG G.S'} {hn : n + 1 ≤ G.S.k} {hn' : n + 1 ≤ G.S'.k}
+  (c : CubeChart Q n hn k) (c' : CubeChart Q' n hn' k')
+  (q : PairOn (N := N) G.S (cube0 G.S n k)) (q' : PairOn (N := N) G.S' (cube0 G.S' n k'))
+
+/-- **`Z = e^{ia₀𝔥}` is carried** where `𝔥` is. -/
+lemma Z_map_of {x : Site (SequenceAverages.N0 G.T)} (μ : Fin 4)
+    (hh : c'.h q' μ (G.τ.map x) = c.h q μ x) :
+    c'.Z q' μ (G.τ.map x) = c.Z q μ x := by
+  unfold CubeChart.Z
+  show expU (Complex.I • (aC G.S' • c'.h q') μ (G.τ.map x)) * 1 = expU (Complex.I • (aC G.S • c.h q) μ x) * 1
+  rw [Pi.smul_apply, Pi.smul_apply, Pi.smul_apply, Pi.smul_apply, hh, show aC G.S' = aC G.S from G.aC_eq]
+
+/-- **`W = Z^{w''}` is carried** at a bond whose ends lie in `X`, where `Z` and `w''` are. -/
+lemma W_map_of {x : Site (SequenceAverages.N0 G.T)} (hx : x ∈ G.X) (μ : Fin 4)
+    (hx' : x + CoreLean.unit _ μ ∈ G.X) (hZ : c'.Z q' μ (G.τ.map x) = c.Z q μ x)
+    (hw₀ : c'.w'' q' (G.τ.map x) = c.w'' q x)
+    (hw₁ : c'.w'' q' (G.τ.map (x + CoreLean.unit _ μ)) = c.w'' q (x + CoreLean.unit _ μ)) :
+    c'.W q' μ (G.τ.map x) = c.W q μ x := by
+  unfold CubeChart.W
+  show c'.w'' q' (G.τ.map x) * c'.Z q' μ (G.τ.map x) *
+      (c'.w'' q' (G.τ.map x + CoreLean.unit (SequenceAverages.N0 G.T') μ))⁻¹ =
+    c.w'' q x * c.Z q μ x * (c.w'' q (x + CoreLean.unit (SequenceAverages.N0 G.T) μ))⁻¹
+  rw [← G.map_add_unit hx hx', hw₀, hZ, hw₁]
+
+/-- **`ĝ = ūu⁻¹` is carried** where the gauge of contours and its value at the determining point are. -/
+lemma ghat_map_of (U : SupportedConfig G.S (fineSet G.S (cube0 G.S n k)) N)
+    (U' : SupportedConfig G.S' (fineSet G.S' (cube0 G.S' n k')) N) {x : Site (SequenceAverages.N0 G.T)}
+    (hu : cubeU G.S' n k' q' (G.τ.map x) = cubeU G.S n k q x)
+    (hū : blockConst (cubeT G.S' Q' n hn' k') (cubeU G.S' n k' q') (G.τ.map x) =
+      blockConst (cubeT G.S Q n hn k) (cubeU G.S n k q) x) :
+    CubeChart.ghat Q' n hn' k' q' U' (G.τ.map x) = CubeChart.ghat Q n hn k q U x := by
+  unfold CubeChart.ghat
+  rw [hū, hu]
+
+/-- **`w = w''⁻¹ĝu` is carried** where its three factors are. -/
+lemma w_map_of (U : SupportedConfig G.S (fineSet G.S (cube0 G.S n k)) N)
+    (U' : SupportedConfig G.S' (fineSet G.S' (cube0 G.S' n k')) N) {x : Site (SequenceAverages.N0 G.T)}
+    (hw : c'.w'' q' (G.τ.map x) = c.w'' q x)
+    (hg : CubeChart.ghat Q' n hn' k' q' U' (G.τ.map x) = CubeChart.ghat Q n hn k q U x)
+    (hu : cubeU G.S' n k' q' (G.τ.map x) = cubeU G.S n k q x) :
+    c'.w q' U' (G.τ.map x) = c.w q U x := by
+  unfold CubeChart.w
+  rw [hw, hg, hu]
+
+end WGrid
+end GridMaps
+end CoreLean
+
+end

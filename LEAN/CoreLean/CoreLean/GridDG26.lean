@@ -78,11 +78,13 @@ theorem derivedChart_iff (hZX : Yf ⊆ G.X) (hZZ : G.τ.map '' (Yf) = Yf')
   · rintro ⟨d⟩
     obtain ⟨d'⟩ := G.chart_push P hm hm' hmc hmc' Z Z' hm₁ hZX hZZ hΩ hΩX hmM hsm hsm' hsz hsz' hrad hrad3 hr hcol
       hcol' hRM hRM' hMesh' hϱ' hTor' hWide' U V U' V' hU' hV' d.toSupport
-    exact ⟨d'.toDerived⟩
+    exact ⟨SupportChart.toDerived (S := G.T') (P := P') (mc := mc) (n := m) (hn := hm') (hmc := hmc') (hm := hm₁)
+      (X := Z') d'⟩
   · rintro ⟨d'⟩
     obtain ⟨d⟩ := G.chart_pull P hm hm' hmc hmc' Z Z' hm₁ hZX hZZ hΩ hΩX hmM hsm hsm' hsz hsz' hrad hrad3 hr hcol
       hcol' hRM hRM' hMesh hϱ hTor hWide U V U' V' hU' hV' d'.toSupport
-    exact ⟨d.toDerived⟩
+    exact ⟨SupportChart.toDerived (S := G.T) (P := P) (mc := mc) (n := m) (hn := hm) (hmc := hmc) (hm := hm₁)
+      (X := Z) d⟩
 
 /-- **`eq:derived-grid-maps`**: the derived configurations correspond at the bonds of `Z` (see the module
 documentation). -/
@@ -130,7 +132,8 @@ theorem derived_eq (hGc : IsClosed Gg.mats) (hZX : Yf ⊆ G.X) (hZZ : G.τ.map '
   have hD' : Nonempty (DerivedChart G.T' hG (P') mc m hm' hmc' hm₁ Z' U' V') := by
     obtain ⟨d'⟩ := G.chart_push P hm hm' hmc hmc' Z Z' hm₁ hZX hZZ hΩ hΩX hmM hsm hsm' hsz hsz' hrad hrad3 hr hcol
       hcol' hRM hRM' hMesh' hϱ' hTor' hWide' U V U' V' hU' hV' (Classical.choice hD).toSupport
-    exact ⟨d'.toDerived⟩
+    exact ⟨SupportChart.toDerived (S := G.T') (P := P') (mc := mc) (n := m) (hn := hm') (hmc := hmc') (hm := hm₁)
+      (X := Z') d'⟩
   have e : derivedMinimiserOn G.T hG P mc m hm hmc hm₁ Z U V = (Classical.choice hD).config := by
     simp only [derivedMinimiserOn, hD, ↓reduceDIte]
   have e' : derivedMinimiserOn G.T' hG (P') mc m hm' hmc' hm₁ Z' U' V' = (Classical.choice hD').config := by
@@ -140,8 +143,8 @@ theorem derived_eq (hGc : IsClosed Gg.mats) (hZX : Yf ⊆ G.X) (hZZ : G.τ.map '
   have e2 : devRow (A') (Yf') U' V' =
       G.rowMap hm hm' hmc hmc' Z Z' hZX hΩ hΩX hmM hsm hsm' (devRow (A) (Yf) U V) :=
     G.devRow_push' hm hm' hmc hmc' Z Z' hZX hΩ hΩX hmM hsm hsm' hrad U V hZZ U' V' hU' hV'
-  set d := (Classical.choice hD).toSupport with hd_def
-  set d' := (Classical.choice hD').toSupport with hd'_def
+  let d := (Classical.choice hD).toSupport
+  let d' := (Classical.choice hD').toSupport
   have hB : ‖supportDeviation hG (M) P hm₁ Z U V‖ < P.C_d * d.ε₁ := d.small
   have hB' : ‖supportDeviation hG (M') (P') hm₁ Z' U' V'‖ < P.C_d * d'.ε₁ := d'.small
   rw [e1, e2, ← e0] at hB'

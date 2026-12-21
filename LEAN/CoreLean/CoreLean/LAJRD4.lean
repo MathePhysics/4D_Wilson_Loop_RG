@@ -16,7 +16,11 @@ inner domain `Ω_D` mapped onto `Ω'_D`.
   radius `R` about them in `X` (the configurations being trivial on both sides).
 * `JRD_transport`: the Landau condition is carried: `R'_D D'^*(τ_*A) = τ_*(R_D D^*A)` (`Ds1_oneC_transport`,
   `RsD_transport_seq` for `minGrid`, whose transports are those of `τ`), so `R_D D^*A = 0` gives `R'_D D'^*(τ_*A) = 0`.
-* `minGrid`, `minimal_sc_map'`, `minimal_sc_le`, `minimal_seqFacts`, `JRD_transport`. -/
+* `minGridN`, `minimal_seqFactsN`, `JRD_transportN`: the same at an order `n'` given by the divisibility `hvd` of the
+  translation by `L^{m₁ + n' + 1}` and `m ⩽ m₁ + n' + 1` (the order `n' = m_M + n − m₁` of `minGrid` needs
+  `m₁ ⩽ m_M + n`; `minGrid_hvd`).
+* `minGrid`, `minGridN`, `minGrid_hvd`, `minimal_sc_map'`, `minimal_sc_le`, `minimal_seqFacts`, `minimal_seqFactsN`,
+  `JRD_transport`, `JRD_transportN`. -/
 
 open scoped Matrix.Norms.L2Operator
 
@@ -40,9 +44,10 @@ local notation "A" => retainedBaseReblock (minimalSeq G.T m₁ mc Z m hm hmc) m�
 local notation "A'" => retainedBaseReblock (minimalSeq G.T' m₁ mc Z' m hm' hmc') m₁ hm₁
   (retained_base_cells hm₁)
 
-/-- **The grid map of the walk tori as a grid map of the settings of the cube charts** (see the module
-documentation). -/
-def minGrid (hm₁n : m₁ ≤ G.T.mM + G.n) : GridMap (A) (A') (G.T.mM + G.n - m₁) G.X where
+/-- **The grid map of the walk tori as a grid map of the settings of the cube charts at the order `n'`**: the sites
+are those of the walk tori, and `L^{m₁ + n' + 1}` divides the translation (`hvd`). -/
+def minGridN (n' : ℕ) (hvd : G.τ.isId = false → ∀ μ, ((G.T.L ^ (m₁ + n' + 1) : ℕ) : ℤ) ∣ G.τ.v μ) :
+    GridMap (A) (A') n' G.X where
   map := G.τ.map
   isId := G.τ.isId
   id_spec := G.τ.id_spec
@@ -53,12 +58,20 @@ def minGrid (hm₁n : m₁ ≤ G.T.mM + G.n) : GridMap (A) (A') (G.T.mM + G.n - 
   lift_spec := G.τ.lift_spec
   lift_box := G.τ.lift_box
   side_lt := G.τ.side_lt
-  v_dvd h μ := by
-    have e : m₁ + (G.T.mM + G.n - m₁) + 1 = G.T.mM + G.n + 1 := by omega
-    show ((G.T.L ^ (m₁ + (G.T.mM + G.n - m₁) + 1) : ℕ) : ℤ) ∣ G.τ.v μ
-    rw [e]
-    exact G.τ.v_dvd h μ
+  v_dvd h μ := hvd h μ
   map_spec := G.τ.map_spec
+
+/-- **The divisibility of `minGridN` at `n' = m_M + n − m₁` from that of `τ`**, for `m₁ ≤ m_M + n`. -/
+lemma minGrid_hvd (hm₁n : m₁ ≤ G.T.mM + G.n) :
+    G.τ.isId = false → ∀ μ, ((G.T.L ^ (m₁ + (G.T.mM + G.n - m₁) + 1) : ℕ) : ℤ) ∣ G.τ.v μ := fun h μ => by
+  have e : m₁ + (G.T.mM + G.n - m₁) + 1 = G.T.mM + G.n + 1 := by omega
+  rw [e]
+  exact G.τ.v_dvd h μ
+
+/-- **The grid map of the walk tori as a grid map of the settings of the cube charts** (see the module
+documentation), at `n' = m_M + n − m₁`. -/
+def minGrid (hm₁n : m₁ ≤ G.T.mM + G.n) : GridMap (A) (A') (G.T.mM + G.n - m₁) G.X :=
+  G.minGridN hm hm' hmc hmc' Z Z' hm₁ (G.T.mM + G.n - m₁) (G.minGrid_hvd hm₁n)
 
 open Classical in
 /-- **The scales of a site of `X` and of its image in the settings `A`, `A'` agree** (`minimal_sc_map` for any `m₁`). -/
@@ -89,6 +102,28 @@ theorem minimal_sc_le (x : Site (SequenceAverages.N0 G.T)) : (A).toDomSeq.sc x �
   rw [minimalSeq_Ω_of_lt hm hmc hlt] at h2
   exact h2
 
+/-- **The facts `SeqFacts` at the sites of an inner domain**, for `minGridN` at the order `n'` with `m ⩽ m₁ + n' + 1`. -/
+theorem minimal_seqFactsN [NeZero N]
+    (hΩ : ∀ i, 1 ≤ i → i ≤ m → G.T'.ef ⁻¹' minimalDomain G.T' m₁ mc Z' i =
+      G.τ.map '' (G.T.ef ⁻¹' minimalDomain G.T m₁ mc Z i))
+    (hΩX : ∀ i, 1 ≤ i → i ≤ m → G.T.ef ⁻¹' minimalDomain G.T m₁ mc Z i ⊆ G.X)
+    (n' : ℕ) (hvd : G.τ.isId = false → ∀ μ, ((G.T.L ^ (m₁ + n' + 1) : ℕ) : ℤ) ∣ G.τ.v μ)
+    (hmn' : m ≤ m₁ + n' + 1) (R : ℕ)
+    (hRR : ∀ j ≤ m, 2 * (half G.T.L j : ℤ) + (radW (SequenceAverages.hS G.T) j : ℤ) + 1 ≤ (R : ℤ))
+    {y : Site (SequenceAverages.N0 G.T)}
+    (hbox : ∀ w : Fin 4 → ℤ, (∀ i, |w i| ≤ (R : ℤ)) → ofs y w ∈ G.X) :
+    SeqFacts (G.minGridN hm hm' hmc hmc' Z Z' hm₁ n' hvd) (RelativeAverage.oneC : Config N (SequenceAverages.N0 (A)))
+      (RelativeAverage.oneC : Config N (SequenceAverages.N0 (A'))) R y := by
+  have hR0 : 0 ≤ (R : ℤ) := Int.natCast_nonneg _
+  have hyX : y ∈ G.X := by
+    have h := (hbox 0 fun i => by rw [Pi.zero_apply, abs_zero]; exact hR0)
+    rwa [GridMaps.ofs_zero] at h
+  have hsc := G.minimal_sc_map' hm hm' hmc hmc' Z Z' hm₁ hΩ hΩX hyX
+  have hle := G.minimal_sc_le hm hmc Z hm₁ y
+  refine ⟨hyX, hsc, ?_, fun w hw => ⟨hbox w hw, fun μ => rfl⟩, hRR _ hle⟩
+  show (A).toDomSeq.sc y ≤ m₁ + n' + 1
+  omega
+
 /-- **The facts `SeqFacts` at the sites of an inner domain** (see the module documentation). -/
 theorem minimal_seqFacts [NeZero N]
     (hΩ : ∀ i, 1 ≤ i → i ≤ m → G.T'.ef ⁻¹' minimalDomain G.T' m₁ mc Z' i =
@@ -99,24 +134,18 @@ theorem minimal_seqFacts [NeZero N]
     {y : Site (SequenceAverages.N0 G.T)}
     (hbox : ∀ w : Fin 4 → ℤ, (∀ i, |w i| ≤ (R : ℤ)) → ofs y w ∈ G.X) :
     SeqFacts (G.minGrid hm hm' hmc hmc' Z Z' hm₁ hm₁n) (RelativeAverage.oneC : Config N (SequenceAverages.N0 (A)))
-      (RelativeAverage.oneC : Config N (SequenceAverages.N0 (A'))) R y := by
-  have hR0 : 0 ≤ (R : ℤ) := Int.natCast_nonneg _
-  have hyX : y ∈ G.X := by
-    have h := (hbox 0 fun i => by rw [Pi.zero_apply, abs_zero]; exact hR0)
-    rwa [GridMaps.ofs_zero] at h
-  have hsc := G.minimal_sc_map' hm hm' hmc hmc' Z Z' hm₁ hΩ hΩX hyX
-  have hle := G.minimal_sc_le hm hmc Z hm₁ y
-  refine ⟨hyX, hsc, ?_, fun w hw => ⟨hbox w hw, fun μ => rfl⟩, hRR _ hle⟩
-  show (A).toDomSeq.sc y ≤ m₁ + (G.T.mM + G.n - m₁) + 1
-  omega
+      (RelativeAverage.oneC : Config N (SequenceAverages.N0 (A'))) R y :=
+  G.minimal_seqFactsN hm hm' hmc hmc' Z Z' hm₁ hΩ hΩX _ (G.minGrid_hvd hm₁n) (by omega) R hRR hbox
 
 /-- **The Landau condition is carried from the setting `A` to `A'`** (see the module documentation): the hypothesis
-`hJRD` of `comparison_transport_real` for `J = τ_*` on `𝐞⁻¹Ω_D`. -/
-theorem JRD_transport [NeZero N] {GG : GaugeGroup N} (hG : GG.LieInput)
+`hJRD` of `comparison_transport_real` for `J = τ_*` on `𝐞⁻¹Ω_D`, with `minGridN` at an order `n'` for which
+`L^{m₁ + n' + 1}` divides the translation and `m ⩽ m₁ + n' + 1`. -/
+theorem JRD_transportN [NeZero N] {GG : GaugeGroup N} (hG : GG.LieInput)
     (hΩ : ∀ i, 1 ≤ i → i ≤ m → G.T'.ef ⁻¹' minimalDomain G.T' m₁ mc Z' i =
       G.τ.map '' (G.T.ef ⁻¹' minimalDomain G.T m₁ mc Z i))
     (hΩX : ∀ i, 1 ≤ i → i ≤ m → G.T.ef ⁻¹' minimalDomain G.T m₁ mc Z i ⊆ G.X)
-    (hmM : m ≤ G.T.mM + G.n + 1) (hm₁n : m₁ ≤ G.T.mM + G.n)
+    (n' : ℕ) (hvd : G.τ.isId = false → ∀ μ, ((G.T.L ^ (m₁ + n' + 1) : ℕ) : ℤ) ∣ G.τ.v μ)
+    (hmn' : m ≤ m₁ + n' + 1)
     (ΩD : Set (Tor (ellT G.T.L G.T.mT))) (ΩD' : Set (Tor (ellT G.T'.L G.T'.mT)))
     (hΩD : G.τ.map '' (G.T.ef ⁻¹' ΩD) = G.T'.ef ⁻¹' ΩD') (R : ℕ) (hR1 : 1 ≤ R)
     (hbox : ∀ y, G.T.ef y ∈ ΩD → ∀ w : Fin 4 → ℤ, (∀ i, |w i| ≤ (R : ℤ)) → ofs y w ∈ G.X)
@@ -129,7 +158,7 @@ theorem JRD_transport [NeZero N] {GG : GaugeGroup N} (hG : GG.LieInput)
     (SFBounds.RsD (A') hG (fun _ => True) (fun W : (Matrix (Fin N) (Fin N) ℂ)ˣ => LogM (W : Matrix (Fin N) (Fin N) ℂ))
         (RelativeAverage.oneC : Config N (SequenceAverages.N0 (A'))) 1 ((A').ef ⁻¹' ΩD') ∘ₗ
         retainedFluctuationDs hG ΩD' RelativeAverage.oneC) (G.τ.transportF1L (G.T.ef ⁻¹' ΩD) A₀) = 0 := by
-  set τ := G.minGrid hm hm' hmc hmc' Z Z' hm₁ hm₁n with hτ
+  set τ := G.minGridN hm hm' hmc hmc' Z Z' hm₁ n' hvd with hτ
   have hR0 : 0 ≤ (R : ℤ) := Int.natCast_nonneg _
   have hy0 : ∀ y : Site (SequenceAverages.N0 G.T), G.T.ef y ∈ ΩD → y ∈ G.X := fun y hy => by
     have h := hbox y hy 0 fun i => by rw [Pi.zero_apply, abs_zero]; exact hR0
@@ -145,7 +174,7 @@ theorem JRD_transport [NeZero N] {GG : GaugeGroup N} (hG : GG.LieInput)
     exact ⟨x, hx, rfl⟩
   have hfac : ∀ y ∈ (A).ef ⁻¹' ΩD, SeqFacts τ (RelativeAverage.oneC : Config N (SequenceAverages.N0 (A)))
       (RelativeAverage.oneC : Config N (SequenceAverages.N0 (A'))) R y := fun y hy =>
-    G.minimal_seqFacts hm hm' hmc hmc' Z Z' hm₁ hΩ hΩX hmM hm₁n R hRR (hbox y hy)
+    G.minimal_seqFactsN hm hm' hmc hmc' Z Z' hm₁ hΩ hΩX n' hvd hmn' R hRR (hbox y hy)
   have hN3 : 3 ≤ SequenceAverages.N0 (A) := by
     have h : (4 : ℤ) * 1 ≤ 4 * (R : ℤ) := by
       have : (1 : ℤ) ≤ (R : ℤ) := by exact_mod_cast hR1
@@ -182,6 +211,29 @@ theorem JRD_transport [NeZero N] {GG : GaugeGroup N} (hG : GG.LieInput)
     rw [e, ← hRD]
     exact (congrArg (τ.transportL ((A).ef ⁻¹' ΩD)) h0').trans (map_zero _)
   exact (LinearMap.comp_apply _ _ _).trans (hJ ▸ key)
+
+
+/-- **The Landau condition is carried from the setting `A` to `A'`** (see the module documentation): the hypothesis
+`hJRD` of `comparison_transport_real` for `J = τ_*` on `𝐞⁻¹Ω_D`. -/
+theorem JRD_transport [NeZero N] {GG : GaugeGroup N} (hG : GG.LieInput)
+    (hΩ : ∀ i, 1 ≤ i → i ≤ m → G.T'.ef ⁻¹' minimalDomain G.T' m₁ mc Z' i =
+      G.τ.map '' (G.T.ef ⁻¹' minimalDomain G.T m₁ mc Z i))
+    (hΩX : ∀ i, 1 ≤ i → i ≤ m → G.T.ef ⁻¹' minimalDomain G.T m₁ mc Z i ⊆ G.X)
+    (hmM : m ≤ G.T.mM + G.n + 1) (hm₁n : m₁ ≤ G.T.mM + G.n)
+    (ΩD : Set (Tor (ellT G.T.L G.T.mT))) (ΩD' : Set (Tor (ellT G.T'.L G.T'.mT)))
+    (hΩD : G.τ.map '' (G.T.ef ⁻¹' ΩD) = G.T'.ef ⁻¹' ΩD') (R : ℕ) (hR1 : 1 ≤ R)
+    (hbox : ∀ y, G.T.ef y ∈ ΩD → ∀ w : Fin 4 → ℤ, (∀ i, |w i| ≤ (R : ℤ)) → ofs y w ∈ G.X)
+    (hRR : ∀ j ≤ m, 2 * (half G.T.L j : ℤ) + (radW (SequenceAverages.hS G.T) j : ℤ) + 1 ≤ (R : ℤ))
+    (hRN : 4 * (R : ℤ) < (SequenceAverages.N0 G.T : ℤ)) (hRN' : 4 * (R : ℤ) < (SequenceAverages.N0 G.T' : ℤ))
+    (A₀ : Form1 N (SequenceAverages.N0 (A))) (hP : piF1 hG ((A).ef ⁻¹' ΩD) A₀ = A₀)
+    (h0 : (SFBounds.RsD (A) hG (fun _ => True) (fun W : (Matrix (Fin N) (Fin N) ℂ)ˣ => LogM (W : Matrix (Fin N) (Fin N) ℂ))
+        (RelativeAverage.oneC : Config N (SequenceAverages.N0 (A))) 1 ((A).ef ⁻¹' ΩD) ∘ₗ
+        retainedFluctuationDs hG ΩD RelativeAverage.oneC) A₀ = 0) :
+    (SFBounds.RsD (A') hG (fun _ => True) (fun W : (Matrix (Fin N) (Fin N) ℂ)ˣ => LogM (W : Matrix (Fin N) (Fin N) ℂ))
+        (RelativeAverage.oneC : Config N (SequenceAverages.N0 (A'))) 1 ((A').ef ⁻¹' ΩD') ∘ₗ
+        retainedFluctuationDs hG ΩD' RelativeAverage.oneC) (G.τ.transportF1L (G.T.ef ⁻¹' ΩD) A₀) = 0 :=
+  G.JRD_transportN hm hm' hmc hmc' Z Z' hm₁ hG hΩ hΩX _ (G.minGrid_hvd hm₁n) (by omega) ΩD ΩD' hΩD R hR1 hbox hRR
+    hRN hRN' A₀ hP h0
 
 end WGrid
 end GridMaps

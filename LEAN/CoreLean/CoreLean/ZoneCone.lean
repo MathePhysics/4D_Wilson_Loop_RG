@@ -15,8 +15,9 @@ The configuration of the polarisation at the data `B` is `e^{ia₀𝓗(B)}` (`zo
 `a₀𝓗(B)` is covariant with the constant `xNorm(𝓗(B))` on the whole torus (`regCov_zoneH`: `L^i a₀ = a_i ⩽ a_j` and
 `(L^i)²a₀² = a_i² ⩽ a_j²` at the levels `i ⩽ j` of the domains, `norm_le_sup1On`, `step_le_supGrad`), which is at most a
 constant times `‖B‖` (`prop:near-derivatives`(vi) with `X' = 𝕋`). So for `B` small the cone conditions hold at
-`zoneE(B)`, for every signed permutation and every choice of the translations of the levels (`zone_cone_iso`).
-* `truncD_univ`, `regWide_oneC`, `regCov_zoneH`, `zone_cone_iso`. -/
+`zoneE(B)`, for every signed permutation and every choice of the translations of the levels (`zone_cone_iso`), with
+a radius `min{C_dε_*, ε₀}` whose number `ε₀` depends on `L`, `G`, `P₀` only (`zone_cone_iso_unif`).
+* `truncD_univ`, `regWide_oneC`, `regCov_zoneH`, `zone_cone_iso_unif`, `zone_cone_iso`. -/
 
 open Set
 open scoped Matrix.Norms.L2Operator
@@ -104,13 +105,15 @@ theorem zoneE_eq_moveC (c : ZoneChart S Q univ j hj) (B : LBond (zoneT S Q univ 
   rw [zoneOne_value]
   rfl
 
-/-- **The cone conditions of the isometries at the configurations of the polarisation, for small data.** -/
-theorem zone_cone_iso (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)
-    (hconn : IsConnected (G.carrier : Set Matˣ)) (R₀ : SeqDom) (P₀ : DerivedConstants hG R₀.L) (hP₀ : P₀.Good)
-    (S : SeqDom) (Q : PairSetting hG S) (hSL : S.L = R₀.L) (hSame : Q.P.SameNumbers P₀) (hϱ : Q.P.ϱ ≤ Q.layer.ϱb)
-    (hM : 2 * (27 + S.L) * S.L ^ Q.mc ≤ S.L ^ S.mM) (hβd : Q.βd ≤ Q.P.βb) {j : ℕ} (hj1 : 1 ≤ j) (hj : j ≤ S.k)
-    (c : ZoneChart S Q univ j hj) :
-    ∃ ε : ℝ, 0 < ε ∧ ∀ B : LBond (zoneT S Q univ j hj) → G.lieCSubmodule hG, ‖B‖ < ε →
+/-- **The cone conditions of the isometries at the configurations of the polarisation, for small data**, with the
+radius `min{C_dε_*, ε₀}`, `ε₀ = min{a, a_P}/(2K)` chosen before the setting and the chart (`a`, `a_P` of
+`coneIso_of_wide_regular`, `coneIsoP_of_wide_regular`, `K = |C_{H0}| + 1`, numbers of `L`, `G`, `P₀`). -/
+theorem zone_cone_iso_unif (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)
+    (hconn : IsConnected (G.carrier : Set Matˣ)) (R₀ : SeqDom) (P₀ : DerivedConstants hG R₀.L) (hP₀ : P₀.Good) :
+    ∃ ε₀ : ℝ, 0 < ε₀ ∧ ∀ (S : SeqDom) (Q : PairSetting hG S), S.L = R₀.L → Q.P.SameNumbers P₀ →
+      Q.P.ϱ ≤ Q.layer.ϱb → 2 * (27 + S.L) * S.L ^ Q.mc ≤ S.L ^ S.mM → Q.βd ≤ Q.P.βb →
+    ∀ {j : ℕ} (_ : 1 ≤ j) (hj : j ≤ S.k) (c : ZoneChart S Q univ j hj),
+    ∀ B : LBond (zoneT S Q univ j hj) → G.lieCSubmodule hG, ‖B‖ < min (Q.P.C_d * cubeEps S Q) ε₀ →
       ∀ (P : SignedPerm) (tr : ∀ l, Site (nn (hS (zoneT S Q univ j hj)) (zoneT S Q univ j hj).mT
         (zoneT S Q univ j hj).k l)),
       (∀ b : LBond (zoneT S Q univ j hj), P.ConeIso (hS (zoneT S Q univ j hj)) (zoneT S Q univ j hj).mT
@@ -121,16 +124,18 @@ theorem zone_cone_iso (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mat
           ((zoneT S Q univ j hj).toDomSeq.sc y)
           (crd (zoneT S Q univ j hj) ((zoneT S Q univ j hj).toDomSeq.sc y) ((zoneT S Q univ j hj).ef y))) := by
   classical
-  set T := zoneT S Q univ j hj with hT
   obtain ⟨a, ha, hQa⟩ := BlockFormDirichlet.LayerBump.coneIso_of_wide_regular G hGc R₀.L R₀.three_le_L
   obtain ⟨aP, haP, hWa⟩ := WalkLocal.coneIsoP_of_wide_regular G hGc hconn R₀.L R₀.three_le_L
   obtain ⟨a₆, c₁₅, c₂₀, C₂₀, -, -, -, -, hND⟩ := near_derivatives G hG hGc hconn R₀ P₀ hP₀
+  refine ⟨min a aP / (2 * (|nearCH0 R₀.L P₀| + 1)), by positivity, ?_⟩
+  intro S Q hSL hSame hϱ hM hβd j hj1 hj c
+  set T := zoneT S Q univ j hj with hT
   obtain ⟨-, hvi, -⟩ := hND S Q hSL hSame hϱ hM hβd (n := j) (j := j) hj hj1 le_rfl (Z := univ)
     (isCubeUnion_univ S S.mM (j - 1)) c
   -- the constants of the sequence
   obtain ⟨hm₁2, h21, hR₂, -, -, -, -⟩ := hP₀
   obtain ⟨e_m₁, -, e_R₂, -⟩ := hSame
-  have hR₂2 : 2 ≤ Q.P.R₂ := by rw [e_R₂]; have := R₀.three_le_L; nlinarith
+  have hR₂2 : 2 ≤ Q.P.R₂ := by rw [e_R₂]; exact (by norm_num : 2 ≤ 6).trans ((Nat.le_add_left 6 _).trans hR₂)
   obtain ⟨-, -, -, -, -, hR27⟩ := pairSetting_geometry Q hR₂2 hM hϱ
   have hT21 : 21 * T.L ≤ T.R := by
     show 21 * S.L ≤ 27 * S.L ^ (Q.mc - Q.P.m₁)
@@ -146,7 +151,6 @@ theorem zone_cone_iso (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mat
   have hK0 : 0 < K := by positivity
   have hCd : 0 < Q.P.C_d * cubeEps S Q :=
     mul_pos (lt_of_lt_of_le one_pos Q.P.one_le_C_d) (div_pos Q.P.aV1'_pos Q.P.C_d'_pos)
-  refine ⟨min (Q.P.C_d * cubeEps S Q) (min a aP / (2 * K)), lt_min hCd (by positivity), ?_⟩
   intro B hB P tr
   have hB1 : ‖B‖ < Q.P.C_d * cubeEps S Q := hB.trans_le (min_le_left _ _)
   have hB2 : ‖B‖ < min a aP / (2 * K) := hB.trans_le (min_le_right _ _)
@@ -161,11 +165,11 @@ theorem zone_cone_iso (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mat
     have hr := norm_restrictBonds_le (nearBonds T univ (gridSide S (S.L ^ S.mM) j / 2)) B
     have hexp : Real.exp (-(P₀.δ / 2) * (gridSide S (S.L ^ S.mM) j / 2 / sp S.L S.k j)) ≤ 1 :=
       Real.exp_le_one_iff.2 (by
-        have := P₀.δ_pos
+        have hδ := P₀.δ_pos
         have := gridSide_pos S S.mM j
         have := Lattices.sp_pos (k := S.k) S.Lpos j
-        have : 0 ≤ gridSide S (S.L ^ S.mM) j / 2 / sp S.L S.k j := by positivity
-        nlinarith)
+        have h0 : 0 ≤ gridSide S (S.L ^ S.mM) j / 2 / sp S.L S.k j := by positivity
+        exact mul_nonpos_of_nonpos_of_nonneg (by linarith only [hδ]) h0)
     have hsum : ‖restrictBonds (nearBonds T univ (gridSide S (S.L ^ S.mM) j / 2)) B‖ +
         Real.exp (-(P₀.δ / 2) * (gridSide S (S.L ^ S.mM) j / 2 / sp S.L S.k j)) * ‖B‖ ≤ 2 * ‖B‖ := by
       have := mul_le_mul_of_nonneg_right hexp (norm_nonneg B)
@@ -198,6 +202,28 @@ theorem zone_cone_iso (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mat
       (aC T • H) hmemA _ hα₁ hcov (by rw [mul_zero, zero_add]; exact hxF.trans (min_le_right _ _)) y hy P tr
     rw [truncD_univ, ← hz] at h
     exact h
+
+
+/-- **The cone conditions of the isometries at the configurations of the polarisation, for small data.** -/
+theorem zone_cone_iso (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)
+    (hconn : IsConnected (G.carrier : Set Matˣ)) (R₀ : SeqDom) (P₀ : DerivedConstants hG R₀.L) (hP₀ : P₀.Good)
+    (S : SeqDom) (Q : PairSetting hG S) (hSL : S.L = R₀.L) (hSame : Q.P.SameNumbers P₀) (hϱ : Q.P.ϱ ≤ Q.layer.ϱb)
+    (hM : 2 * (27 + S.L) * S.L ^ Q.mc ≤ S.L ^ S.mM) (hβd : Q.βd ≤ Q.P.βb) {j : ℕ} (hj1 : 1 ≤ j) (hj : j ≤ S.k)
+    (c : ZoneChart S Q univ j hj) :
+    ∃ ε : ℝ, 0 < ε ∧ ∀ B : LBond (zoneT S Q univ j hj) → G.lieCSubmodule hG, ‖B‖ < ε →
+      ∀ (P : SignedPerm) (tr : ∀ l, Site (nn (hS (zoneT S Q univ j hj)) (zoneT S Q univ j hj).mT
+        (zoneT S Q univ j hj).k l)),
+      (∀ b : LBond (zoneT S Q univ j hj), P.ConeIso (hS (zoneT S Q univ j hj)) (zoneT S Q univ j hj).mT
+        (zoneT S Q univ j hj).k (zoneE (S := S) c (dataL hG _ B)) tr b.scale b.1.2.2
+          (crd (zoneT S Q univ j hj) b.scale b.1.2.1)) ∧
+      (∀ y ∈ SmallFieldBlocks.detB (zoneT S Q univ j hj).toDomSeq, P.ConeIsoP (hS (zoneT S Q univ j hj))
+        (zoneT S Q univ j hj).mT (zoneT S Q univ j hj).k (zoneE (S := S) c (dataL hG _ B)) tr
+          ((zoneT S Q univ j hj).toDomSeq.sc y)
+          (crd (zoneT S Q univ j hj) ((zoneT S Q univ j hj).toDomSeq.sc y) ((zoneT S Q univ j hj).ef y))) := by
+  obtain ⟨ε₀, hε₀, h⟩ := zone_cone_iso_unif G hG hGc hconn R₀ P₀ hP₀
+  have hCd : 0 < Q.P.C_d * cubeEps S Q :=
+    mul_pos (lt_of_lt_of_le one_pos Q.P.one_le_C_d) (div_pos Q.P.aV1'_pos Q.P.C_d'_pos)
+  exact ⟨min (Q.P.C_d * cubeEps S Q) ε₀, lt_min hCd hε₀, h S Q hSL hSame hϱ hM hβd hj1 hj c⟩
 
 end RetainedSmallField
 end CoreLean

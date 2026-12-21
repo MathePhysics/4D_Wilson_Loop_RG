@@ -117,11 +117,20 @@ def minimalNext (mc n : ℕ) (Ω : Set Torus) : Set Torus :=
       cell (gridSide S (S.L ^ mc) (n + 1)) c ⊆ Ω ∧
       (Ωᶜ.Nonempty → 27 * gridSide S (S.L ^ mc) n < setDist Ωᶜ (cell (gridSide S (S.L ^ mc) (n + 1)) c))}
 
-/-- The domains `Ω_0 = 𝕋 ⊃ Ω_1(X) ⊃ Ω_2(X) ⊃ …` of `def:minimal-sequence`. -/
-def minimalDomain (m₁ mc : ℕ) (X : Set Torus) : ℕ → Set Torus
+/-- The recursion `Ω_0 = 𝕋`, `Ω_1 = first`, `Ω_{n+2} = next (n + 1) Ω_{n+1}`, apart from the sequence: the domains of
+`def:minimal-sequence` read the sequence only through `minimalFirst` and `minimalNext`, that is through `L`, `k`, and
+`m_𝕋`, and with the recursion kept apart this holds definitionally. -/
+def minimalDomainRec {β : Type*} (first : Set β) (next : ℕ → Set β → Set β) : ℕ → Set β
   | 0 => univ
-  | 1 => minimalFirst S m₁ mc X
-  | n + 2 => minimalNext S mc (n + 1) (minimalDomain m₁ mc X (n + 1))
+  | 1 => first
+  | n + 2 => next (n + 1) (minimalDomainRec first next (n + 1))
+
+@[simp] lemma minimalDomainRec_zero {β : Type*} (first : Set β) (next : ℕ → Set β → Set β) :
+    minimalDomainRec first next 0 = univ := rfl
+
+/-- The domains `Ω_0 = 𝕋 ⊃ Ω_1(X) ⊃ Ω_2(X) ⊃ …` of `def:minimal-sequence`. -/
+def minimalDomain (m₁ mc : ℕ) (X : Set Torus) (i : ℕ) : Set Torus :=
+  minimalDomainRec (minimalFirst S m₁ mc X) (minimalNext S mc) i
 
 theorem minimalDomain_succ_subset (m₁ mc : ℕ) (X : Set Torus) (n : ℕ) :
     minimalDomain S m₁ mc X (n + 1) ⊆ minimalDomain S m₁ mc X n := by

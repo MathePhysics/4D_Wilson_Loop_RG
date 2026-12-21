@@ -156,15 +156,7 @@ theorem minimalDomain_toSeqDom (D : DomainSeq S e he R) (D' : DomainSeq S e' he'
     (m₁ mc : ℕ) (X : Set (Tor (ellT S.L S.mT))) (n : ℕ) :
     RetainedSmallField.minimalDomain D.toSeqDom m₁ mc X n =
       RetainedSmallField.minimalDomain D'.toSeqDom m₁ mc X n := by
-  induction n using Nat.strong_induction_on with
-  | _ n ih =>
-    match n, ih with
-    | 0, _ => rfl
-    | 1, _ => rfl
-    | n + 2, ih =>
-      simp only [RetainedSmallField.minimalDomain]
-      rw [ih (n + 1) (by omega)]
-      rfl
+  rfl
 
 /-- **Two sequences of domains of the same scales have the same minimal sequences**
 (`eq:minimal-sequence`). -/
