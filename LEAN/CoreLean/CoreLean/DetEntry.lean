@@ -90,6 +90,16 @@ lemma X_sub_Ysig_minus (b : SequenceIndex.LBond S) (σ : Finset (Pb hmn b)) (t :
   (X_sub_Yminus (Xplus_sub_Ysig hmn b σ t ω₀ h)).trans (Yminus_mono fun _ hx => hY hx)
 
 omit [NeZero N] in
+/-- **`X(ω) ⊆ W`** for a term with a nonvanishing parameter, a set `Y ⊇ Y(σ)`, and a set `W` of sites which contains
+the sets `X(ω₀)` of the walks with `X⁺(ω₀) ⊆ Y`. The sets `Y⁻` (`X_sub_Yminus`) and the core's `X⁻` of the points at
+the distance at least `a₀` from the complement of `Y` in the torus are such sets. -/
+lemma X_sub_Ysig_W (b : SequenceIndex.LBond S) (σ : Finset (Pb hmn b)) (t : Pb hmn b → ℂ) (ω₀ : RWalk hD RW)
+    (h : cellParam (cellsP hmn (cell (piSide (S := S) m n) (kb m n b))) (extP hmn b (restrP σ t)) ω₀ ≠ 0)
+    {Y : Set Torus} (hY : Ysig hmn b σ ⊆ Y) {W : Set Fine} (hW : ∀ ω₁ : RWalk hD RW, Xplus n ω₁ ⊆ Y → ω₁.X ⊆ W) :
+    ω₀.X ⊆ W :=
+  hW ω₀ ((Xplus_sub_Ysig hmn b σ t ω₀ h).trans hY)
+
+omit [NeZero N] in
 /-- **The parameters `s = t1_σ` are bounded** by `e^{κ₁'}` on the cells of `σ₀(b)`. -/
 lemma extP_le (b : SequenceIndex.LBond S) (σ : Finset (Pb hmn b)) (t : Pb hmn b → ℂ) {κp : ℝ}
     (ht : ∀ i, ‖t i‖ ≤ Real.exp κp) (c : Torus) : ‖extP hmn b (restrP σ t) c‖ ≤ Real.exp κp := by
@@ -119,15 +129,17 @@ lemma blk_single_le (U : Config N (SequenceAverages.N0 S)) (b : SequenceIndex.LB
     split_ifs <;> simp
 
 include hG in
-/-- **The diagonal entry of `𝓛_b(t1_σ)` as a linear map of the matrices** (see the module documentation). -/
-theorem entry_clm (h4L : 4 < S.L) (hMw : (20 + 2 * RW) * S.L * S.L ^ S.mM ≤ S.L ^ m) (hn : S.Ω (n + 1) = ∅)
+/-- **The diagonal entry of `𝓛_b(t1_σ)` as a linear map of the matrices** (see the module documentation), at a
+quadruple admissible on a set `W` which contains the sets `X(ω₀)` of the walks with `X⁺(ω₀) ⊆ Y`. -/
+theorem entry_clmW (h4L : 4 < S.L) (hMw : (20 + 2 * RW) * S.L * S.L ^ S.mM ≤ S.L ^ m) (hn : S.Ω (n + 1) = ∅)
     (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R) (hRM : S.L ≤ S.R * S.L ^ S.mM)
     {𝔔 : DomFamily (S := S) (hM := hM) (hR := hR) (N := N)} {C δ : ℝ} {I : Type} {ω : I → RWalk hD RW}
     {bn : I → ℝ} {K : I → Quad S N → E →L[ℂ] E} (hK : IsWalkFamily G (dataKind S) (dataKind S) 𝔔 C 0 δ ω bn K)
     (hδ : 0 < δ) (hKlie : ∀ ι Φ (f : E), (∀ c, f c ∈ G.lieC) → ∀ c, K ι Φ f c ∈ G.lieC)
     (b : SequenceIndex.LBond S) (σ : Finset (Pb hmn b)) (t : Pb hmn b → ℂ) {κp : ℝ} (hκ : 0 ≤ κp)
     (hδM : 2 ^ 14 * κp ≤ δ * (S.L : ℝ) ^ m) (ht : ∀ i, ‖t i‖ ≤ Real.exp κp) {Y : Set Torus}
-    (hY : Ysig hmn b σ ⊆ Y) {Φ : Quad S N} (hΦ : Admissible hD RW 𝔔 (Yminus (S := S) (S.ef ⁻¹' Y)) Φ) :
+    (hY : Ysig hmn b σ ⊆ Y) {W : Set Fine} (hW : ∀ ω₁ : RWalk hD RW, Xplus n ω₁ ⊆ Y → ω₁.X ⊆ W) {Φ : Quad S N}
+    (hΦ : Admissible hD RW 𝔔 W Φ) :
     ∃ T : Mat →L[ℂ] Mat, (∀ Z, Lfun hmn ω K b (extP hmn b (restrP σ t)) Φ (Pi.single (M := fun _ => Mat) b Z) b = T Z) ∧
       (∀ X ∈ G.lieC, T X ∈ G.lieC) ∧ ‖T‖ ≤ Real.exp (16 * κp) * countND RW * C := by
   have dk := dataKind_isBlockNorm (N := N) S hRM
@@ -137,7 +149,7 @@ theorem entry_clm (h4L : 4 < S.L) (hMw : (20 + 2 * RW) * S.L * S.L ^ S.mM ≤ S.
   have hpw : ∀ ι y y', ‖cf ι‖ ≤ Real.exp (16 * κp) * Real.exp (δ / 2 * (ω ι).dist y y') := fun ι y y' =>
     coef_bound hmn h4L hMw hn b σ t hκ hδ hδM ht (ω ι) y y'
   have hadm : ∀ ι, cf ι ≠ 0 → Admissible hD RW 𝔔 (ω ι).X Φ := fun ι h =>
-    hΦ.mono (X_sub_Ysig_minus hmn b σ t (ω ι) h hY)
+    hΦ.mono (X_sub_Ysig_W hmn b σ t (ω ι) h hY hW)
   obtain ⟨hsum, hbb⟩ := cparam_block_bound_on hsep hK dk dk dks dks hδ hpw hadm (X := Set.univ)
     (fun _ _ => Set.subset_univ _) (fun _ _ => Set.subset_univ _)
   have hB := majorant_nonneg hK
@@ -195,7 +207,43 @@ theorem entry_clm (h4L : 4 < S.L) (hMw : (20 + 2 * RW) * S.L * S.L ^ S.mM ≤ S.
             neg_zero, Real.exp_zero, one_mul]
 
 include hG in
-/-- **`|l_b(t1_σ)| ≤ dim 𝔤 e^{16κ₁'}N_𝒟C`**: the trace of a map of `𝔤^c` is at most its dimension times its norm. -/
+/-- **The diagonal entry of `𝓛_b(t1_σ)` as a linear map of the matrices** (see the module documentation), at a
+quadruple admissible on `Y⁻`. -/
+theorem entry_clm (h4L : 4 < S.L) (hMw : (20 + 2 * RW) * S.L * S.L ^ S.mM ≤ S.L ^ m) (hn : S.Ω (n + 1) = ∅)
+    (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R) (hRM : S.L ≤ S.R * S.L ^ S.mM)
+    {𝔔 : DomFamily (S := S) (hM := hM) (hR := hR) (N := N)} {C δ : ℝ} {I : Type} {ω : I → RWalk hD RW}
+    {bn : I → ℝ} {K : I → Quad S N → E →L[ℂ] E} (hK : IsWalkFamily G (dataKind S) (dataKind S) 𝔔 C 0 δ ω bn K)
+    (hδ : 0 < δ) (hKlie : ∀ ι Φ (f : E), (∀ c, f c ∈ G.lieC) → ∀ c, K ι Φ f c ∈ G.lieC)
+    (b : SequenceIndex.LBond S) (σ : Finset (Pb hmn b)) (t : Pb hmn b → ℂ) {κp : ℝ} (hκ : 0 ≤ κp)
+    (hδM : 2 ^ 14 * κp ≤ δ * (S.L : ℝ) ^ m) (ht : ∀ i, ‖t i‖ ≤ Real.exp κp) {Y : Set Torus}
+    (hY : Ysig hmn b σ ⊆ Y) {Φ : Quad S N} (hΦ : Admissible hD RW 𝔔 (Yminus (S := S) (S.ef ⁻¹' Y)) Φ) :
+    ∃ T : Mat →L[ℂ] Mat, (∀ Z, Lfun hmn ω K b (extP hmn b (restrP σ t)) Φ (Pi.single (M := fun _ => Mat) b Z) b = T Z) ∧
+      (∀ X ∈ G.lieC, T X ∈ G.lieC) ∧ ‖T‖ ≤ Real.exp (16 * κp) * countND RW * C :=
+  entry_clmW hG hmn h4L hMw hn hsep hRM hK hδ hKlie b σ t hκ hδM ht hY (fun _ h => X_sub_Yminus h) hΦ
+
+include hG in
+/-- **`|l_b(t1_σ)| ≤ dim 𝔤 e^{16κ₁'}N_𝒟C`**: the trace of a map of `𝔤^c` is at most its dimension times its norm;
+at a quadruple admissible on a set `W` which contains the sets `X(ω₀)` of the walks with `X⁺(ω₀) ⊆ Y`. -/
+theorem norm_lb_leW (h4L : 4 < S.L) (hMw : (20 + 2 * RW) * S.L * S.L ^ S.mM ≤ S.L ^ m) (hn : S.Ω (n + 1) = ∅)
+    (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R) (hRM : S.L ≤ S.R * S.L ^ S.mM)
+    {𝔔 : DomFamily (S := S) (hM := hM) (hR := hR) (N := N)} {C δ : ℝ} {I : Type} {ω : I → RWalk hD RW}
+    {bn : I → ℝ} {K : I → Quad S N → E →L[ℂ] E} (hK : IsWalkFamily G (dataKind S) (dataKind S) 𝔔 C 0 δ ω bn K)
+    (hδ : 0 < δ) (hKlie : ∀ ι Φ (f : E), (∀ c, f c ∈ G.lieC) → ∀ c, K ι Φ f c ∈ G.lieC)
+    (b : SequenceIndex.LBond S) (σ : Finset (Pb hmn b)) (t : Pb hmn b → ℂ) {κp : ℝ} (hκ : 0 ≤ κp)
+    (hδM : 2 ^ 14 * κp ≤ δ * (S.L : ℝ) ^ m) (ht : ∀ i, ‖t i‖ ≤ Real.exp κp) {Y : Set Torus}
+    (hY : Ysig hmn b σ ⊆ Y) {W : Set Fine} (hW : ∀ ω₁ : RWalk hD RW, Xplus n ω₁ ⊆ Y → ω₁.X ⊆ W) {Φ : Quad S N}
+    (hΦ : Admissible hD RW 𝔔 W Φ) :
+    ‖lb hG hmn ω K b (extP hmn b (restrP σ t)) Φ‖ ≤
+      (Module.finrank ℝ (VR hG) : ℝ) * (Real.exp (16 * κp) * countND RW * C) := by
+  obtain ⟨T, hT, hTl, hTn⟩ :=
+    entry_clmW hG hmn h4L hMw hn hsep hRM hK hδ hKlie b σ t hκ hδM ht hY hW hΦ
+  rw [lb_eq_trace hG hmn ω K b _ Φ T hT hTl]
+  have h := norm_trL_le (restrC hG T hTl)
+  rw [trL_apply, finrank_VC] at h
+  exact h.trans (mul_le_mul_of_nonneg_left ((norm_restrC_le hG T hTl).trans hTn) (Nat.cast_nonneg _))
+
+include hG in
+/-- **`|l_b(t1_σ)| ≤ dim 𝔤 e^{16κ₁'}N_𝒟C`**, at a quadruple admissible on `Y⁻`. -/
 theorem norm_lb_le (h4L : 4 < S.L) (hMw : (20 + 2 * RW) * S.L * S.L ^ S.mM ≤ S.L ^ m) (hn : S.Ω (n + 1) = ∅)
     (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R) (hRM : S.L ≤ S.R * S.L ^ S.mM)
     {𝔔 : DomFamily (S := S) (hM := hM) (hR := hR) (N := N)} {C δ : ℝ} {I : Type} {ω : I → RWalk hD RW}
@@ -205,13 +253,8 @@ theorem norm_lb_le (h4L : 4 < S.L) (hMw : (20 + 2 * RW) * S.L * S.L ^ S.mM ≤ S
     (hδM : 2 ^ 14 * κp ≤ δ * (S.L : ℝ) ^ m) (ht : ∀ i, ‖t i‖ ≤ Real.exp κp) {Y : Set Torus}
     (hY : Ysig hmn b σ ⊆ Y) {Φ : Quad S N} (hΦ : Admissible hD RW 𝔔 (Yminus (S := S) (S.ef ⁻¹' Y)) Φ) :
     ‖lb hG hmn ω K b (extP hmn b (restrP σ t)) Φ‖ ≤
-      (Module.finrank ℝ (VR hG) : ℝ) * (Real.exp (16 * κp) * countND RW * C) := by
-  obtain ⟨T, hT, hTl, hTn⟩ :=
-    entry_clm hG hmn h4L hMw hn hsep hRM hK hδ hKlie b σ t hκ hδM ht hY hΦ
-  rw [lb_eq_trace hG hmn ω K b _ Φ T hT hTl]
-  have h := norm_trL_le (restrC hG T hTl)
-  rw [trL_apply, finrank_VC] at h
-  exact h.trans (mul_le_mul_of_nonneg_left ((norm_restrC_le hG T hTl).trans hTn) (Nat.cast_nonneg _))
+      (Module.finrank ℝ (VR hG) : ℝ) * (Real.exp (16 * κp) * countND RW * C) :=
+  norm_lb_leW hG hmn h4L hMw hn hsep hRM hK hδ hKlie b σ t hκ hδM ht hY (fun _ h => X_sub_Yminus h) hΦ
 
 end WalkFamilies
 

@@ -4,7 +4,7 @@ import CoreLean.LP5a
 
 For a chart `d` and `B` with values in `𝔤^c`, `‖B‖_∞ < C_dε₁`, the configuration `U(B) = (e^{ia₀𝒜_B}U₀)^{u_B}`
 (`supportMovedConfig`) is holomorphic in `B` at every bond (`lem:support-moved-minimiser`: `𝒜` and `u` are).
-* `chart_moved_analyticAt`. -/
+* `supportMovedConfig_analyticAt`, `chart_moved_analyticAt`. -/
 
 open Set
 open scoped Matrix.Norms.L2Operator
@@ -32,21 +32,24 @@ abbrev SupportChart.moved {U V : SupportedConfig T Yf N} (d : SupportChart hG Q 
     (B : LBond T → Mat) : Config N (SequenceAverages.N0 T) :=
   supportMovedConfig hG Yf Ωi d.hΩ (supportedConfigValue T Yf d.U₀) (supportData hG Q P hm Y U) d.D d.F₀ B
 
-/-- **`U(B)` is holomorphic in `B`.** -/
-theorem chart_moved_analyticAt {U V : SupportedConfig T Yf N} (d : SupportChart hG Q P hm Y U V)
-    (B : LBond T → Mat) (hB : ‖B‖ < P.C_d * d.ε₁) (hBl : ∀ c, B c ∈ G.lieC) (μ : Fin 4)
-    (x : Site (SequenceAverages.N0 T)) :
-    AnalyticAt ℂ (fun B' => ((d.moved B' μ x : Matˣ) : Mat)) B := by
-  obtain ⟨-, -, hAll⟩ := d.move
+/-- **`U(B)` is holomorphic in `B`** for any moved-minimiser data with the clauses of `lem:support-moved-minimiser`
+(the general form of `chart_moved_analyticAt`; it covers the charts of the supports, the cubes, and the boxes). -/
+theorem supportMovedConfig_analyticAt {S : SeqDom} (W : Set (Site (SequenceAverages.N0 S))) (Ω : Set (Tor (ellT S.L S.mT)))
+    (hΩ : S.IsWide Ω) (U₀ : Config N (SequenceAverages.N0 S)) (V₀ : LBond S → (Matrix (Fin N) (Fin N) ℂ)ˣ)
+    (D : Form1 N (SequenceAverages.N0 S) → retainedLayerBonds S Ω → Mat)
+    (F₀ : lieForms (n := SequenceAverages.N0 S) hG → Form1 N (SequenceAverages.N0 S)) {r a Cmm : ℝ}
+    (hmv : RetainedSupportMovedMinimiserAt hG W Ω hΩ U₀ V₀ D F₀ r a Cmm)
+    (B : LBond S → Mat) (hB : ‖B‖ < r) (hBl : ∀ c, B c ∈ G.lieC) (μ : Fin 4) (x : Site (SequenceAverages.N0 S)) :
+    AnalyticAt ℂ (fun B' => ((supportMovedConfig hG W Ω hΩ U₀ V₀ D F₀ B' μ x : Matˣ) : Mat)) B := by
+  obtain ⟨-, -, hAll⟩ := hmv
   obtain ⟨hA, -, hu, -⟩ := hAll B hB hBl
-  set U₀ := supportedConfigValue T Yf d.U₀
-  set A := retainedSupportMovedForm hG Yf Ωi d.hΩ U₀ (supportData hG Q P hm Y U) d.D d.F₀ with hAdef
-  set u := fun B' => principalAdmissibleTransformation T .mean U₀ (AverageHolo.moveC U₀ (aC T • A B')) with hudef
+  set A := retainedSupportMovedForm hG W Ω hΩ U₀ V₀ D F₀ with hAdef
+  set u := fun B' => principalAdmissibleTransformation S .mean U₀ (AverageHolo.moveC U₀ (aC S • A B')) with hudef
   -- the moved configuration `Z`
   have hAμx : AnalyticAt ℂ (fun B' => A B' μ x) B := by
     have h1 := (analyticAt_pi_iff.1 hA) μ
     exact (analyticAt_pi_iff.1 h1) x
-  have hZ : AnalyticAt ℂ (fun B' => ((AverageHolo.moveC U₀ (aC T • A B') μ x : Matˣ) : Mat)) B := by
+  have hZ : AnalyticAt ℂ (fun B' => ((AverageHolo.moveC U₀ (aC S • A B') μ x : Matˣ) : Mat)) B := by
     simp only [AverageHolo.moveC, Units.val_mul, expU_val, Pi.smul_apply]
     exact ((NormedSpace.exp_analytic _).comp_of_eq ((hAμx.fun_const_smul (c := aC _)).fun_const_smul
       (c := Complex.I)) rfl).fun_mul analyticAt_const
@@ -60,13 +63,20 @@ theorem chart_moved_analyticAt {U V : SupportedConfig T Yf N} (d : SupportChart 
       rw [Ring.inverse_unit]
     rw [e]
     exact hI.comp_of_eq hu2 rfl
-  have e : (fun B' => ((d.moved B' μ x : Matˣ) : Mat)) = fun B' =>
-      (u B' x : Mat) * ((AverageHolo.moveC U₀ (aC T • A B') μ x : Matˣ) : Mat) *
+  have e : (fun B' => ((supportMovedConfig hG W Ω hΩ U₀ V₀ D F₀ B' μ x : Matˣ) : Mat)) = fun B' =>
+      (u B' x : Mat) * ((AverageHolo.moveC U₀ (aC S • A B') μ x : Matˣ) : Mat) *
         (((u B' (x + unit _ μ))⁻¹ : Matˣ) : Mat) := by
     funext B'
     rfl
   rw [e]
   exact ((hu x).1.mul hZ).mul hInv
+
+/-- **`U(B)` is holomorphic in `B`.** -/
+theorem chart_moved_analyticAt {U V : SupportedConfig T Yf N} (d : SupportChart hG Q P hm Y U V)
+    (B : LBond T → Mat) (hB : ‖B‖ < P.C_d * d.ε₁) (hBl : ∀ c, B c ∈ G.lieC) (μ : Fin 4)
+    (x : Site (SequenceAverages.N0 T)) :
+    AnalyticAt ℂ (fun B' => ((d.moved B' μ x : Matˣ) : Mat)) B :=
+  supportMovedConfig_analyticAt Yf Ωi d.hΩ _ _ d.D d.F₀ d.move B hB hBl μ x
 
 end RetainedSmallField
 end CoreLean

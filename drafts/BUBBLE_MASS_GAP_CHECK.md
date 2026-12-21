@@ -1,6 +1,6 @@
 # Bubble insertion and the physical transfer operator
 
-This checks [YM4_Lattice_Bubble_Mechanism_v01.tex](<file:///D:/Downloads/YM4_Lattice_Bubble_Mechanism_v01.tex>), in particular pp. 10–11. Write $u_p=1-\tfrac12\operatorname{Tr} U_p$ for $SU(2)$ and use the weight $\exp(-\beta\sum_p u_p)$. On a spatial torus of side $L\ge 5$ with infinite time, let $P$ be the stationary physical transfer operator and put
+This checks YM4_Lattice_Bubble_Mechanism_v01.tex, in particular pp. 10–11. Write $u_p=1-\tfrac12\operatorname{Tr} U_p$ for $SU(2)$ and use the weight $\exp(-\beta\sum_p u_p)$. On a spatial torus of side $L\ge 5$ with infinite time, let $P$ be the stationary physical transfer operator and put
 $$
  D(F)=\|F\|_2^2-\|PF\|_2^2
      =\mathbb E\operatorname{Var}(F(X_1)\mid X_0)\;.
@@ -41,7 +41,7 @@ Colour the chosen pairs with a bounded number of colours so pairs of the same co
 
 For even $L$, $\mathbb E u_p^2\le C(1+\beta)^{-2}$ by [the first bound in (68al)](LATTICE_MASS_GAP.md#L3606). Here are details for arbitrary even periods. On an even time torus of $N=L^3T$ cells, reflect the event $u_p>v$ from a single cell in the site planes. With the face reflected along with the cell, the chessboard bound raises the probability to power $N$ and bounds it by the probability of all reflected events. Indeed maximise the joint probability to the reciprocal of the number of marked cells. Among maximisers take one of largest size and then fewest unlike neighbouring pairs. Reflection positivity permits doubling either half. Maximal size forces equal counts on the two halves. The two doublings together remove twice the unlike pairs crossing the reflecting planes, so no such pair can occur. The marks thus fill the torus.
 
-There are at least $N/4$ distinct marked faces. Keeping half the action gives $\Pr(u_p>v)\le e^{-\beta v/8}(Z_{\beta/2}/Z_\beta)^{1/N}$. For $\beta\ge1$ the [tree and chain bounds](LATTICE_MASS_GAP.md#L18812) give
+There are at least $N/4$ distinct marked faces. Keeping half the action gives $\Pr(u_p>v)\le e^{-\beta v/8}(Z_{\beta/2}/Z_\beta)^{1/N}$. For $\beta\ge1$ the [tree and chain bounds](LATTICE_MASS_GAP.md#L19549) give
 $$
  Z_\beta\ge(c\beta^{-3/2})^{3N+1},\qquad
  Z_{\beta/2}\le(C\beta^{-3/2})^{3L^3(T-1)}\;.
@@ -364,3 +364,23 @@ In the original stationary law, [equations (68an.788)–(68an.790)](LATTICE_MASS
 [Equations (68an.795)–(68an.799)](LATTICE_MASS_GAP.md#L18082) bound the integral of the signed pairing over heat times for the full coefficient, allowing the readings of every link. The estimate uses a weighted divergence bound after integrating in heat time. It leaves open concentration near zero heat time.
 
 For the [full commutator recursion (65e.4)](LATTICE_MASS_GAP.md#L18169) the loss to the next layer controls the integrated squared norm of the conditional mean of the derivative. Differentiating the prediction also differentiates the observation density. Under failure of (60), the signed quotient in (68an.801) must be at least $(1/2-o(1))\log L$ on all but $O_\beta(L/\log L)$ layers even after deleting pairs up to distance $r_L$ with $r_L^3=o(\log L)$. [Equations (68an.803)–(68an.804)](LATTICE_MASS_GAP.md#L18231) remove directions with the stated restrictions on the number of later observations and degree in the current link. [Equation (68an.805)](LATTICE_MASS_GAP.md#L18278) limits the remaining logarithmic contribution to heat times between $L^{-3}$ and $(\log L)/8$. The upper bound on the distant response in this interval and the mass gap are open.
+
+[Equations (68an.806)–(68an.813)](LATTICE_MASS_GAP.md#L18288) start the heat interval at $L^{-3/2}$. On the records of (68an.533) the loss on each layer in the middle half is $O_{\beta,p}(H_L(\log L)^2/L)$. After heat time $(\log L)/16+\log\log L$ the information from the two slices is small once the spatial averages of squares and simple six-link loops on the opposite slice are given.
+
+[The finite-box criterion (68an.814)](LATTICE_MASS_GAP.md#L18434) gives a simple vacuum and lattice mass at least $1/L$ in Wilson states selected by a distant slice label, provided the remaining opposite-slice information is sufficiently small relative to the pressure ratio. The proof doubles all four periods and controls the probability of changing labels. [Equations (68an.823)–(68an.826)](LATTICE_MASS_GAP.md#L18536) give a sufficient bound on the prediction error $V_t$. With the plaquette label alone, continued failure of (60) then forces a jump in the derivative of the pressure. The missing step at arbitrary weak coupling is the upper estimate on the growth of $V_t$ through the intervening heat times.
+
+[Equations (68an.827)–(68an.831)](LATTICE_MASS_GAP.md#L18589) compare the prediction error to a channel with bounded rates in all representations. They give $V_t\le C_{\beta,p}H_L(\log L)^{14}L^{-1/4}\exp(\mathcal J_\theta)+O_\beta(L^{-10})$. The exponent charges interactions between different links. [Equations (68an.832)–(68an.833)](LATTICE_MASS_GAP.md#L18662) use gauge invariance to remove links at vertices of degree one repeatedly. It remains to bound the integral for the surviving components by $(1/4-\epsilon)\log L$ on one suitable layer at the parameter in (68an.831).
+
+[Equations (68an.834)–(68an.846)](LATTICE_MASS_GAP.md#L18699) estimate the contribution supported on a single fundamental square or simple six-link cycle. They allow the coefficient to depend on all readings. [Equations (68an.847)–(68an.848)](LATTICE_MASS_GAP.md#L18850) include the spatial averages in the prediction and bound these terms at the upper end of the interval when $H_L\le(\log L)/1000$.
+
+[Equations (68an.849)–(68an.850)](LATTICE_MASS_GAP.md#L18883) bound the total contribution from supports containing a large connected component by $O_\beta(L^{-1})$ on $C_\beta\log\log L\le u\le T$. Here links at distance at most $e^{u/6}$ are joined and the size threshold is $\lceil20(\log L)/u\rceil$. The earlier interval and the sum over the surviving components, including arbitrarily many separated cycles, remain open.
+
+[Equations (68an.851)–(68an.859)](LATTICE_MASS_GAP.md#L18920) sum over arbitrary numbers of separated cycles and all representations for independent Haar replacement, with the stated character averages given and $H_L=o(\log L)$. The total contribution after $(9/40+\epsilon)\log L$ tends to zero. The unresolved estimate is (68an.852) on the earlier interval. The reduction also leaves the case without such a sequence of records open.
+
+## Direct continuum argument
+
+The [continuum calculation](CONTINUUM_BUBBLE.md) gives the magnetic response of a smooth charge-one filling. A change supported only on lists meeting a bounded ball cannot be controlled by the transfer loss. For the nonlocal response, (10)–(13) give a bound on propagated contrasts and identify the spatial decay rate needed for a gap.
+
+The [estimate for the BPST profile](CONTINUUM_BUBBLE.md#L430) integrates the squared linear response over all centres and small radii with the invariant measure of balls. On inputs of energy at most $\Lambda$ the bound is $Cq_0^4r_{q_0}\Lambda$ times the squared input norm. This leaves open the change of the quantum law surrounding an instanton.
+
+The [nonlinear calculation](CONTINUUM_BUBBLE.md#L454) gives a gain proportional to the squared curvature of opposite duality after adjusting the surrounding smooth field and averaging colour orientations. For the [explicit pair of full bubbles](CONTINUUM_BUBBLE.md#L582) the attraction at opposite charge has order $D^{-8}\log D$ at fixed radii. The [quantum reflection inequality](CONTINUUM_BUBBLE.md#L532) fixes the sign of the odd correlation for an admitted nonplanar probe. [Equations (34)–(37)](CONTINUUM_BUBBLE.md#L611) give conditions under which unchanged BPST profiles would rule out exponential decay even with correlated centres. A decomposition of the quantum state with these properties is not assumed.

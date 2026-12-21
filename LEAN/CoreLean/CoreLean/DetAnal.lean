@@ -56,13 +56,14 @@ lemma coef_analytic (b : SequenceIndex.LBond S) (σ : Finset (Pb hmn b)) (ω₀ 
   fun t₀ ht₀ => Finset.analyticAt_fun_prod _ fun c _ => extP_analytic hmn b σ c t₀ ht₀
 
 /-- **`t ↦ 𝓛_b(t1_σ)f` is holomorphic** on the open polydisc `|t| < e^{κ₁'}`. -/
-theorem Lfun_analyticAt (h4L : 4 < S.L) (hMw : (20 + 2 * RW) * S.L * S.L ^ S.mM ≤ S.L ^ m)
+theorem Lfun_analyticAtW (h4L : 4 < S.L) (hMw : (20 + 2 * RW) * S.L * S.L ^ S.mM ≤ S.L ^ m)
     (hn : S.Ω (n + 1) = ∅) (hRM : S.L ≤ S.R * S.L ^ S.mM)
     {𝔔 : DomFamily (S := S) (hM := hM) (hR := hR) (N := N)} {C δ : ℝ} {I : Type} {ω : I → RWalk hD RW}
     {bn : I → ℝ} {K : I → Quad S N → E →L[ℂ] E} (hK : IsWalkFamily G (dataKind S) (dataKind S) 𝔔 C 0 δ ω bn K)
     (hδ : 0 < δ) (b : SequenceIndex.LBond S) (σ : Finset (Pb hmn b)) {κp : ℝ} (hκ : 0 ≤ κp)
-    (hδM : 2 ^ 14 * κp ≤ δ * (S.L : ℝ) ^ m) {Y : Set Torus} (hY : Ysig hmn b σ ⊆ Y) {Φ : Quad S N}
-    (hΦ : Admissible hD RW 𝔔 (Yminus (S := S) (S.ef ⁻¹' Y)) Φ) (f : E) {t₀ : Pb hmn b → ℂ}
+    (hδM : 2 ^ 14 * κp ≤ δ * (S.L : ℝ) ^ m) {Y : Set Torus} (hY : Ysig hmn b σ ⊆ Y) {W : Set Fine}
+    (hW : ∀ ω₁ : RWalk hD RW, Xplus n ω₁ ⊆ Y → ω₁.X ⊆ W) {Φ : Quad S N} (hΦ : Admissible hD RW 𝔔 W Φ) (f : E)
+    {t₀ : Pb hmn b → ℂ}
     (ht₀ : ∀ i, ‖t₀ i‖ < Real.exp κp) :
     AnalyticAt ℂ (fun t => Lfun hmn ω K b (extP hmn b (restrP σ t)) Φ f) t₀ := by
   have dk := dataKind_isBlockNorm (N := N) S hRM
@@ -83,21 +84,22 @@ theorem Lfun_analyticAt (h4L : 4 < S.L) (hMw : (20 + 2 * RW) * S.L * S.L ^ S.mM 
     have hpw : ∀ ι' y y', ‖cellParam (cellsP hmn (cell (piSide (S := S) m n) (kb m n b)))
         (extP hmn b (restrP σ t)) (ω ι')‖ ≤ Real.exp (16 * κp) * Real.exp (δ / 2 * (ω ι').dist y y') :=
       fun ι' y y' => coef_bound hmn h4L hMw hn b σ t hκ hδ hδM hle (ω ι') y y'
-    exact cterm_norm_le hK dk dk hδ hpw (fun h => hΦ.mono (X_sub_Ysig_minus hmn b σ t (ω ι) h hY)) f (hCd Φ.U)
+    exact cterm_norm_le hK dk dk hδ hpw (fun h => hΦ.mono (X_sub_Ysig_W hmn b σ t (ω ι) h hY hW)) f (hCd Φ.U)
 
 /-- **`t ↦ l_b(t1_σ)` is holomorphic** on the open polydisc `|t| < e^{κ₁'}`. -/
-theorem fbS_analyticAt (h4L : 4 < S.L) (hMw : (20 + 2 * RW) * S.L * S.L ^ S.mM ≤ S.L ^ m)
+theorem fbS_analyticAtW (h4L : 4 < S.L) (hMw : (20 + 2 * RW) * S.L * S.L ^ S.mM ≤ S.L ^ m)
     (hn : S.Ω (n + 1) = ∅) (hRM : S.L ≤ S.R * S.L ^ S.mM)
     {𝔔 : DomFamily (S := S) (hM := hM) (hR := hR) (N := N)} {C δ : ℝ} {I : Type} {ω : I → RWalk hD RW}
     {bn : I → ℝ} {K : I → Quad S N → E →L[ℂ] E} (hK : IsWalkFamily G (dataKind S) (dataKind S) 𝔔 C 0 δ ω bn K)
     (hδ : 0 < δ) (b : SequenceIndex.LBond S) (σ : Finset (Pb hmn b)) {κp : ℝ} (hκ : 0 ≤ κp)
-    (hδM : 2 ^ 14 * κp ≤ δ * (S.L : ℝ) ^ m) {Y : Set Torus} (hY : Ysig hmn b σ ⊆ Y) {Φ : Quad S N}
-    (hΦ : Admissible hD RW 𝔔 (Yminus (S := S) (S.ef ⁻¹' Y)) Φ) {t₀ : Pb hmn b → ℂ}
+    (hδM : 2 ^ 14 * κp ≤ δ * (S.L : ℝ) ^ m) {Y : Set Torus} (hY : Ysig hmn b σ ⊆ Y) {W : Set Fine}
+    (hW : ∀ ω₁ : RWalk hD RW, Xplus n ω₁ ⊆ Y → ω₁.X ⊆ W) {Φ : Quad S N} (hΦ : Admissible hD RW 𝔔 W Φ)
+    {t₀ : Pb hmn b → ℂ}
     (ht₀ : ∀ i, ‖t₀ i‖ < Real.exp κp) :
     AnalyticAt ℂ (fbS hG hmn ω K b σ Φ) t₀ := by
   unfold fbS lb
   refine Finset.analyticAt_fun_sum _ fun i _ => ?_
-  have h := Lfun_analyticAt hmn h4L hMw hn hRM hK hδ b σ hκ hδM hY hΦ
+  have h := Lfun_analyticAtW hmn h4L hMw hn hRM hK hδ b σ hκ hδM hY hW hΦ
     (Pi.single (M := fun _ => Mat) b ((basisC hG i : VC hG) : Mat)) ht₀
   have hlin : (fun Z : E => (basisC hG).coord i (projC hG (Z b))) =
       ((basisC hG).coord i).toContinuousLinearMap.comp ((projC hG).comp
@@ -109,6 +111,30 @@ theorem fbS_analyticAt (h4L : 4 < S.L) (hMw : (20 + 2 * RW) * S.L * S.L ^ S.mM �
   exact AnalyticAt.comp (g := fun Z : E => (basisC hG).coord i (projC hG (Z b)))
     (f := fun t => Lfun hmn ω K b (extP hmn b (restrP σ t)) Φ
       (Pi.single (M := fun _ => Mat) b ((basisC hG i : VC hG) : Mat))) hA h
+
+/-- **`t ↦ 𝓛_b(t1_σ)f` is holomorphic** on the open polydisc `|t| < e^{κ₁'}`, at a quadruple admissible on `Y⁻`. -/
+theorem Lfun_analyticAt (h4L : 4 < S.L) (hMw : (20 + 2 * RW) * S.L * S.L ^ S.mM ≤ S.L ^ m)
+    (hn : S.Ω (n + 1) = ∅) (hRM : S.L ≤ S.R * S.L ^ S.mM)
+    {𝔔 : DomFamily (S := S) (hM := hM) (hR := hR) (N := N)} {C δ : ℝ} {I : Type} {ω : I → RWalk hD RW}
+    {bn : I → ℝ} {K : I → Quad S N → E →L[ℂ] E} (hK : IsWalkFamily G (dataKind S) (dataKind S) 𝔔 C 0 δ ω bn K)
+    (hδ : 0 < δ) (b : SequenceIndex.LBond S) (σ : Finset (Pb hmn b)) {κp : ℝ} (hκ : 0 ≤ κp)
+    (hδM : 2 ^ 14 * κp ≤ δ * (S.L : ℝ) ^ m) {Y : Set Torus} (hY : Ysig hmn b σ ⊆ Y) {Φ : Quad S N}
+    (hΦ : Admissible hD RW 𝔔 (Yminus (S := S) (S.ef ⁻¹' Y)) Φ) (f : E) {t₀ : Pb hmn b → ℂ}
+    (ht₀ : ∀ i, ‖t₀ i‖ < Real.exp κp) :
+    AnalyticAt ℂ (fun t => Lfun hmn ω K b (extP hmn b (restrP σ t)) Φ f) t₀ :=
+  Lfun_analyticAtW hmn h4L hMw hn hRM hK hδ b σ hκ hδM hY (fun _ h => X_sub_Yminus h) hΦ f ht₀
+
+/-- **`t ↦ l_b(t1_σ)` is holomorphic** on the open polydisc `|t| < e^{κ₁'}`, at a quadruple admissible on `Y⁻`. -/
+theorem fbS_analyticAt (h4L : 4 < S.L) (hMw : (20 + 2 * RW) * S.L * S.L ^ S.mM ≤ S.L ^ m)
+    (hn : S.Ω (n + 1) = ∅) (hRM : S.L ≤ S.R * S.L ^ S.mM)
+    {𝔔 : DomFamily (S := S) (hM := hM) (hR := hR) (N := N)} {C δ : ℝ} {I : Type} {ω : I → RWalk hD RW}
+    {bn : I → ℝ} {K : I → Quad S N → E →L[ℂ] E} (hK : IsWalkFamily G (dataKind S) (dataKind S) 𝔔 C 0 δ ω bn K)
+    (hδ : 0 < δ) (b : SequenceIndex.LBond S) (σ : Finset (Pb hmn b)) {κp : ℝ} (hκ : 0 ≤ κp)
+    (hδM : 2 ^ 14 * κp ≤ δ * (S.L : ℝ) ^ m) {Y : Set Torus} (hY : Ysig hmn b σ ⊆ Y) {Φ : Quad S N}
+    (hΦ : Admissible hD RW 𝔔 (Yminus (S := S) (S.ef ⁻¹' Y)) Φ) {t₀ : Pb hmn b → ℂ}
+    (ht₀ : ∀ i, ‖t₀ i‖ < Real.exp κp) :
+    AnalyticAt ℂ (fbS hG hmn ω K b σ Φ) t₀ :=
+  fbS_analyticAtW hG hmn h4L hMw hn hRM hK hδ b σ hκ hδM hY (fun _ h => X_sub_Yminus h) hΦ ht₀
 
 end WalkFamilies
 

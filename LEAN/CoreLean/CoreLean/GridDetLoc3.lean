@@ -9,6 +9,9 @@ import CoreLean.ParamExpCorner
   then `l_b(1_σ) = 0`: a term with a nonzero diagonal entry has the first end of `b` in `X(ω)` by (W1), and then the
   second end lies within `a_n` of it, in `X⁺(ω)` (`lb_zero_of_end`).
 * The second end of the image bond is the image of the second end (`WGrid.bondEnd_lbMap`, `WGrid.bondEnd_mem_of`).
+* `fbS_analytic_polyW`, `lb_zero_of_endW`: the same at a quadruple admissible on a set `W` which contains `X(ω)` for
+  every walk with `X⁺(ω) ⊂ Y` (such as the core's `X⁻` of `lem:space-admissible`); the statements on `Y⁻` are their
+  corollaries.
 -/
 
 open scoped Classical Matrix.Norms.L2Operator
@@ -52,6 +55,23 @@ lemma fbS_corner {Gg : GaugeGroup N} (hG : Gg.LieInput) {I : Type} (ω : I → R
     simp [restrP, restr, h1, h2]
   · by_cases h1 : i ∈ A <;> simp [restrP, restr, h1, h2]
 
+/-- **`t ↦ l_b(1_σ t)` is analytic on the polydisc of the radius `e^{κ/2}`**, `κ = δL^m/2^{14}`, at a quadruple
+admissible on a set `W` which contains `X(ω)` for every walk with `X⁺(ω) ⊂ Y`. -/
+lemma fbS_analytic_polyW {Gg : GaugeGroup N} (hG : Gg.LieInput) (h4L : 4 < S.L)
+    (hMw : (20 + 2 * RW) * S.L * S.L ^ S.mM ≤ S.L ^ m) (hn : S.Ω (n + 1) = ∅) (hRM : S.L ≤ S.R * S.L ^ S.mM)
+    {𝔔 : DomFamily (S := S) (hM := hM) (hR := hR) (N := N)} {C δ : ℝ} {I : Type} {ω : I → RWalk hD RW}
+    {bn : I → ℝ} {K : I → Quad S N → (LBond S → Mat) →L[ℂ] (LBond S → Mat)}
+    (hK : IsWalkFamily Gg (dataKind S) (dataKind S) 𝔔 C 0 δ ω bn K) (hδ : 0 < δ) (b : LBond S)
+    (σ : Finset (Pb hmn b)) {Y : Set (Tor (ellT S.L S.mT))} (hY : Ysig hmn b σ ⊆ Y)
+    {W : Set (Site (SequenceAverages.N0 S))} (hW : ∀ ω₁ : RWalk hD RW, Xplus n ω₁ ⊆ Y → ω₁.X ⊆ W) {Φ : Quad S N}
+    (hΦ : WalkFamilies.Admissible hD RW 𝔔 W Φ) :
+    ∀ p ∈ Poly (fun _ => Real.exp (δ * (S.L : ℝ) ^ m / 2 ^ 14 / 2)), AnalyticAt ℂ (fbS hG hmn ω K b σ Φ) p := by
+  intro p hp
+  have hL : (0 : ℝ) < (S.L : ℝ) ^ m := pow_pos (by exact_mod_cast S.Lpos) _
+  have hκ : 0 < δ * (S.L : ℝ) ^ m / 2 ^ 14 := by positivity
+  refine fbS_analyticAtW hG hmn h4L hMw hn hRM hK hδ b σ hκ.le (le_of_eq (by field_simp)) hY hW hΦ fun i => ?_
+  exact lt_of_le_of_lt (hp i) (Real.exp_lt_exp.2 (by linarith))
+
 /-- **`t ↦ l_b(1_σ t)` is analytic on the polydisc of the radius `e^{κ/2}`**, `κ = δL^m/2^{14}`. -/
 lemma fbS_analytic_poly {Gg : GaugeGroup N} (hG : Gg.LieInput) (h4L : 4 < S.L)
     (hMw : (20 + 2 * RW) * S.L * S.L ^ S.mM ≤ S.L ^ m) (hn : S.Ω (n + 1) = ∅) (hRM : S.L ≤ S.R * S.L ^ S.mM)
@@ -60,12 +80,8 @@ lemma fbS_analytic_poly {Gg : GaugeGroup N} (hG : Gg.LieInput) (h4L : 4 < S.L)
     (hK : IsWalkFamily Gg (dataKind S) (dataKind S) 𝔔 C 0 δ ω bn K) (hδ : 0 < δ) (b : LBond S)
     (σ : Finset (Pb hmn b)) {Y : Set (Tor (ellT S.L S.mT))} (hY : Ysig hmn b σ ⊆ Y) {Φ : Quad S N}
     (hΦ : WalkFamilies.Admissible hD RW 𝔔 (Yminus (S := S) (S.ef ⁻¹' Y)) Φ) :
-    ∀ p ∈ Poly (fun _ => Real.exp (δ * (S.L : ℝ) ^ m / 2 ^ 14 / 2)), AnalyticAt ℂ (fbS hG hmn ω K b σ Φ) p := by
-  intro p hp
-  have hL : (0 : ℝ) < (S.L : ℝ) ^ m := pow_pos (by exact_mod_cast S.Lpos) _
-  have hκ : 0 < δ * (S.L : ℝ) ^ m / 2 ^ 14 := by positivity
-  refine fbS_analyticAt hG hmn h4L hMw hn hRM hK hδ b σ hκ.le (le_of_eq (by field_simp)) hY hΦ fun i => ?_
-  exact lt_of_le_of_lt (hp i) (Real.exp_lt_exp.2 (by linarith))
+    ∀ p ∈ Poly (fun _ => Real.exp (δ * (S.L : ℝ) ^ m / 2 ^ 14 / 2)), AnalyticAt ℂ (fbS hG hmn ω K b σ Φ) p :=
+  fbS_analytic_polyW hmn hG h4L hMw hn hRM hK hδ b σ hY (fun _ h => X_sub_Yminus h) hΦ
 
 /-- The radius of the polydisc exceeds `1`. -/
 lemma one_lt_poly_radius {δ : ℝ} (hδ : 0 < δ) : 1 < Real.exp (δ * (S.L : ℝ) ^ m / 2 ^ 14 / 2) := by
@@ -83,13 +99,15 @@ lemma bondEnd_mem_xplusF {b : LBond S} (hbn : b.1.1 = n) {Z : Set (Site (Sequenc
   · rw [Pi.single_eq_of_ne hi, abs_zero]
     positivity
 
-/-- **`l_b(1_σ)` vanishes if the second end of `b` lies outside the set `Y ⊃ Y(σ)`.** -/
-theorem lb_zero_of_end {Gg : GaugeGroup N} (hG : Gg.LieInput) (hRM : S.L ≤ S.R * S.L ^ S.mM)
+/-- **`l_b(1_σ)` vanishes if the second end of `b` lies outside the set `Y ⊃ Y(σ)`**, at a quadruple admissible on a
+set `W` which contains `X(ω)` for every walk with `X⁺(ω) ⊂ Y`. -/
+theorem lb_zero_of_endW {Gg : GaugeGroup N} (hG : Gg.LieInput) (hRM : S.L ≤ S.R * S.L ^ S.mM)
     {𝔔 : DomFamily (S := S) (hM := hM) (hR := hR) (N := N)} {C δ : ℝ} {I : Type} {ω : I → RWalk hD RW}
     {bn : I → ℝ} {K : I → Quad S N → (LBond S → Mat) →L[ℂ] (LBond S → Mat)}
     (hK : IsWalkFamily Gg (dataKind S) (dataKind S) 𝔔 C 0 δ ω bn K) (b : LBond S) (hbn : b.1.1 = n)
-    (σ : Finset (Pb hmn b)) {Y : Set (Tor (ellT S.L S.mT))} (hY : Ysig hmn b σ ⊆ Y) {Φ : Quad S N}
-    (hΦ : WalkFamilies.Admissible hD RW 𝔔 (Yminus (S := S) (S.ef ⁻¹' Y)) Φ) (hend : S.ef (WGrid.bondEnd S b) ∉ Y) :
+    (σ : Finset (Pb hmn b)) {Y : Set (Tor (ellT S.L S.mT))} (hY : Ysig hmn b σ ⊆ Y)
+    {W : Set (Site (SequenceAverages.N0 S))} (hW : ∀ ω₁ : RWalk hD RW, Xplus n ω₁ ⊆ Y → ω₁.X ⊆ W) {Φ : Quad S N}
+    (hΦ : WalkFamilies.Admissible hD RW 𝔔 W Φ) (hend : S.ef (WGrid.bondEnd S b) ∉ Y) :
     lb hG hmn ω K b (extP hmn b (restrP σ fun _ => 1)) Φ = 0 := by
   have hterm : ∀ (Z : Mat) ι, (cellParam (cellsP hmn (cell (piSide (S := S) m n) (kb m n b)))
       (extP hmn b (restrP σ fun _ => 1)) (ω ι) • K ι Φ (Pi.single (M := fun _ => Mat) b Z)) b = 0 := by
@@ -98,7 +116,7 @@ theorem lb_zero_of_end {Gg : GaugeGroup N} (hG : Gg.LieInput) (hRM : S.L ≤ S.R
     by_cases h0 : cellParam (cellsP hmn (cell (piSide (S := S) m n) (kb m n b)))
         (extP hmn b (restrP σ fun _ => 1)) (ω ι) = 0
     · rw [h0, zero_smul]
-    · have hadm := hΦ.mono (X_sub_Ysig_minus hmn b σ _ (ω ι) h0 hY)
+    · have hadm := hΦ.mono (X_sub_Ysig_W hmn b σ _ (ω ι) h0 hY hW)
       by_cases hin : initialFine S b ∈ (ω ι).X
       · exfalso
         apply hend
@@ -120,6 +138,16 @@ theorem lb_zero_of_end {Gg : GaugeGroup N} (hG : Gg.LieInput) (hRM : S.L ≤ S.R
     · rw [tsum_eq_zero_of_not_summable hs]
       rfl
   rw [hz, map_zero, map_zero]
+
+/-- **`l_b(1_σ)` vanishes if the second end of `b` lies outside the set `Y ⊃ Y(σ)`.** -/
+theorem lb_zero_of_end {Gg : GaugeGroup N} (hG : Gg.LieInput) (hRM : S.L ≤ S.R * S.L ^ S.mM)
+    {𝔔 : DomFamily (S := S) (hM := hM) (hR := hR) (N := N)} {C δ : ℝ} {I : Type} {ω : I → RWalk hD RW}
+    {bn : I → ℝ} {K : I → Quad S N → (LBond S → Mat) →L[ℂ] (LBond S → Mat)}
+    (hK : IsWalkFamily Gg (dataKind S) (dataKind S) 𝔔 C 0 δ ω bn K) (b : LBond S) (hbn : b.1.1 = n)
+    (σ : Finset (Pb hmn b)) {Y : Set (Tor (ellT S.L S.mT))} (hY : Ysig hmn b σ ⊆ Y) {Φ : Quad S N}
+    (hΦ : WalkFamilies.Admissible hD RW 𝔔 (Yminus (S := S) (S.ef ⁻¹' Y)) Φ) (hend : S.ef (WGrid.bondEnd S b) ∉ Y) :
+    lb hG hmn ω K b (extP hmn b (restrP σ fun _ => 1)) Φ = 0 :=
+  lb_zero_of_endW hmn hG hRM hK b hbn σ hY (fun _ h => X_sub_Yminus h) hΦ hend
 
 end Gen
 

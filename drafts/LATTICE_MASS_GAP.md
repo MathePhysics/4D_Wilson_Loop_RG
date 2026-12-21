@@ -1441,7 +1441,7 @@ The sum differs from $mV$ times the zone average of $\omega$ by $O(1)$. Indeed $
 
 For the error estimate in both geometries discard configurations with $\|U(\partial p)-1\|>\beta^{-1/3}$ for some $p$. This costs at most $e^{-\beta^{1/3}/2}$ against a lower bound $e^{-CL^4\log\beta}$ from balls of radius $\beta^{-1/2}$ about one. In the pinned geometry the temporal plaquettes bound every spatial link distance by $CL\beta^{-1/3}$, and paths from the pinned site bound the distances of $g_x$ by $CL^2\beta^{-1/3}$. The same linear estimates give a polynomial inverse bound for the Hessian. On the enclosing coordinate ball of radius $CL^4\beta^{-1/3}$ its relative variation is at most $CL^C\beta^{-1/3}$ by Taylor expansion and bounded incidence. This times the dimension is $o(1)$ for small enough $\epsilon$, as is the variation of the log Haar density. The Gaussian outside the ball has mass $o(1)$ by the inverse bound and the second moment. Integrating over the whole ball for the lower bound and using the discarded mass for the upper bound justifies the $o(1)$ above.
 
-On the periodic rectangle of volume $N=2mV$, fix the [coordinate tree](../Continuum%20Limit%20Manuscripts/INFINITE_VOLUME.tex) and the four axial returns. Use logarithmic coordinates $Y$ on the $3(N-1)$ remaining links. The coordinate path fillings give $\|Y\|_2\le CL^4\beta^{-1/3}$ about the field with these returns on the seams and identity elsewhere. The return commutators have distance at most $CL^2\beta^{-1/3}$ from one. By the [commuting tuple estimate](../Continuum%20Limit%20Manuscripts/WILSON_LOOPS_CONTINUUM_LIMIT.tex#L5306) there is a flat reference within $CL^C\beta^{-\alpha/3}$ for some fixed $\alpha>0$. The [determinant calculation](../Continuum%20Limit%20Manuscripts/INFINITE_VOLUME.tex) gives a polynomial inverse bound at this reference and
+On the periodic rectangle of volume $N=2mV$, fix the [coordinate tree](../Continuum%20Limit%20Manuscripts/INFINITE_VOLUME.tex#L3521) and the four axial returns. Use logarithmic coordinates $Y$ on the $3(N-1)$ remaining links. The coordinate path fillings give $\|Y\|_2\le CL^4\beta^{-1/3}$ about the field with these returns on the seams and identity elsewhere. The return commutators have distance at most $CL^2\beta^{-1/3}$ from one. By the [commuting tuple estimate](../Continuum%20Limit%20Manuscripts/WILSON_LOOPS_CONTINUUM_LIMIT.tex#L5306) there is a flat reference within $CL^C\beta^{-\alpha/3}$ for some fixed $\alpha>0$. The [determinant calculation](../Continuum%20Limit%20Manuscripts/INFINITE_VOLUME.tex#L3542-L3552) gives a polynomial inverse bound at this reference and
 $$
  \log\det H_{YY}=2dN\int_{[-\pi,\pi]^4}
  \log\left(4\sum_{\mu=1}^4\sin^2(k_\mu/2)\right)
@@ -18438,7 +18438,7 @@ $$
  h\ge L^{-1/1000},\qquad L^{-3/4}\le w_j\le1,\qquad
         \mathbb E_{\rm offset} I(U;V\mid W)\le c_0 h^{64} .         \tag{68an.814}
 $$
-Here $c_0>0$ can be taken numerical. There are fixed offsets with the following property. In $B_R$, $R=2^jL$, condition on one label on a spatial slice at distance $R/4$. Along any subsequence on which its probability stays bounded below, every local limit is a translation invariant Wilson Gibbs state with a simple vacuum and lattice mass at least $1/L$ in its gauge-invariant reflection space. Such a label and subsequence exist. The unconditioned subsequential limits on these boxes are finite mixtures of these states.
+Here $c_0>0$ can be taken numerical. There are fixed offsets with the following property. In $B_R$, $R=2^jL$, condition on one label on a spatial slice at distance $R/4$. Along any subsequence on which its probability stays bounded away from zero, every local limit is a translation invariant Wilson Gibbs state with a simple vacuum and lattice mass at least $1/L$ in its gauge-invariant reflection space. Such a label and subsequence exist. The unconditioned subsequential limits on these boxes are finite mixtures of these states.
 
 **Agreement of the labels.** For each box $X$ let $A_X$ give the means of the same shapes over all translates and orientations in four dimensions. Each shape uses at most three axes. Let $A_{i,t}$ use only the slice at $t$ normal to axis $i$, averaging over spatial orientations there. Label the vectors by their grid cells and use the maximum norm. Write $\pi_X$ for the probability vector of the label of $A_X$, $s_X=\sum_j\pi_{X,j}^2$ and
 $$
@@ -18452,7 +18452,7 @@ $$
 $$
 In particular the probability of a wrong label is at most $b_X+\tau_R$.
 
-To prove (68an.815) assume inductively $H_S\le H_L+\log 8$ for the dyadic $S$ from $L$ through $R$. First telescope each spatial orientation in direction $i$ to its full average. The first differences have coefficients of squared sum $O(R^{-2})$ as in (68an.554), so the spatial loop estimate in (68an.550) gives tails $C\exp(-c_\beta R^2\sigma_n^2)$ at any fixed positive fraction of $\rho_n$. The log moment at parameter $u$ of the difference of two full orientation averages is at most
+To prove (68an.815) assume inductively $H_S\le H_L+\log 8$ for the dyadic $S$ from $L$ through $R$. First telescope each spatial orientation in direction $i$ to its full average. The first differences have coefficients of squared sum $O(R^{-2})$ as in (68an.554), so the spatial loop estimate in (68an.550) gives tails $C\exp(-c_\beta R^2\sigma_n^2)$ at any fixed positive fraction of $\sigma_n$. The log moment at parameter $u$ of the difference of two full orientation averages is at most
 $$
            C_{\beta,p}(1+H_L+u^2/R^4).
 $$
@@ -18485,7 +18485,7 @@ $$
 For the middle bound use (68an.816) with $\tau^2$. For the last bound use $\alpha\le s_X+C(e+\tau)$ and
 $\alpha^2 s_Y\ge\sum_j\pi_{X,j}^4-C(e+\tau)\ge s_X^3-C(e+\tau)$ by Jensen.
 
-**Transverse doubling.** Suppose the length in direction $i$ is $R/2$ and that in direction $j$ is $R$. Let $X'=2_jX$, $Y'=2_jY=2_i X'$ and $\alpha'=Z_{X'}/Z_X^2$. For $s_X\ge3h/4$ and the same smallness condition,
+**Transverse doubling.** Suppose the length in direction $i$ is $R/2$ and that in direction $j$ is $R$. Let $X'=2_jX$, $Y'=2_jY=2_i X'$ and $\alpha'=Z_{X'}/Z_X^2$. For $s_X\ge3h/4$ and $e+\tau\le c h^5$ with $c$ decreased if needed,
 $$
         e_i(X')\le C h^{-3}(e+\tau),\qquad
                      s_{X'}\ge s_X-C h^{-2}(e+\tau).              \tag{68an.818}
@@ -18527,7 +18527,7 @@ $$
 $$
 Here $\|K\|\ge\operatorname{Tr}K^2\ge h/8$. For positive operators at distance $\delta$, their powers of order $\theta\in(0,1)$ are at distance at most $\delta^\theta$. Indeed compare each to the other plus $\delta I$ by operator monotonicity, which follows by integrating $x/(s+x)$ against $s^{\theta-1}ds$ with the scalar normalisation. Then use the scalar bound for adding $\delta I$.
 
-Condition on a slice label $j$ of probability bounded below along a subsequence. At least one exists by finiteness. The limit obeys the Wilson specification since the conditioning is remote. By (68an.815) and (68an.820) one can move the conditioning to any parallel slice with $o(1)$ change in total variation, giving translation invariance. For site reflection put the indicator on the opposite fixed plane. For link reflection use its product on the two opposite reflected slices, at $o(1)$ cost by the same agreement. The two reflection inequalities thus pass to the limit.
+Condition on a slice label $j$ of probability bounded below along a subsequence. At least one such label and subsequence exist by finiteness. The limit obeys the Wilson specification since the conditioning is remote. By (68an.815) and (68an.820) one can move the conditioning to any parallel slice with $o(1)$ change in total variation, giving translation invariance. For site reflection put the indicator on the opposite fixed plane. For link reflection use its product on the two opposite reflected slices, at $o(1)$ cost by the same agreement. The two reflection inequalities thus pass to the limit.
 
 A bounded invariant insertion $F$ on a fixed interval of width $b$ gives a kernel $T_F$ in vacuum units with $|T_F|\le\|F\|_\infty Q^b$ pointwise. In the conditioned limit its expectation is the limit of $\langle u_j,T_F u_j\rangle$. Indeed $\|K^{1/2}-D^{1/2}\|_{\rm HS}=o(1)$ by (68an.821) on the span of the finitely many $u_i$ and the discarded trace on its orthogonal complement. Also $\|Q^{m/2-b}-Q^{m/2}\|_{\rm HS}=o(1)$ since $\operatorname{Tr}Q^{m/2}=O_L(1)$ by (68an.533) and its cube comparison using the bounds on $H_R$ at all larger scales. Explicitly, bound $x^{m/2-2b}(1-x^b)^2$ by $O_b(m^{-2})$ on $[0,1]$ and sum against $x^{m/2}$. Thus in the trace with $P_j$ between the two long transfers, both may be replaced by $(D/\|K\|)^{1/2}$ at $o(1)$ cost. Divide by $\operatorname{Tr}(P_j K)/\|K\|=(\lambda_j+o(1))/\|K\|$.
 
@@ -18535,7 +18535,9 @@ For any fixed $b$, $Q^b u_j-u_j\to0$ in norm since $\langle u_j,Q^m u_j\rangle=\
 
 ##### Application to the heat observations
 
-On any sequence of records with bounded $H_L$, if the conclusion of (68an.814) fails, (68an.813) holds with the shorter endpoint $(\log L)/16+\log\log L$ on every sufficiently large record. Indeed the proof of (68an.813) with one mean per shape gives (68an.814) whenever $V_{t_+}<H_L/a^2$ on one layer.
+On records with bounded $H_L$, if the mass conclusion of (68an.814) fails, (68an.813) holds with the shorter endpoint $(\log L)/16+\log\log L$ on every sufficiently large record. Indeed the proof of (68an.813) with one mean per shape gives (68an.814) whenever $V_{t_+}<H_L/a^2$ on one layer.
+
+More generally let $H_L=o(a)$. Take $z=\sqrt{a(1+H_L)}$, $t_+=a/16+z$ and $q=e^z$ in (68an.811), retaining the first pair of meshes. All three bounds there hold since every factor $q$ is accompanied by at least eight powers of $\lambda$, which gains $e^{-24z}$. Thus the information bound becomes $C_{\beta,p}(H_L+a)e^{-z}$. If $V_{t_+}<H_L e^{-z}$ the same comparison gives (68an.814) since $z/(1+H_L)\to\infty$. Otherwise the lower bound in (68an.813) holds with error $O_{\beta,p}(z+b)$ at this endpoint.
 
 There is also a sufficient condition independent of a bound on $H_L$. For one sufficiently large record take
 $$
@@ -18573,6 +18575,452 @@ $$
                \le 3\Delta+O_{\beta,p}(L^{-1/10}).                 \tag{68an.825}
 $$
 Finally use the starting argument of (68an.814) before imposing its lower bound on $h$. This is allowed since $H_L=O_{\beta,p}(a)$ suffices for (68an.815) at $R=L$. There are at most $4/w$ labels, so $s_L\ge w/4$ in the notation of (68an.819). Equations (68an.825) and (68an.816) give $h\ge w/8$ for small enough $c_\beta$ and large $L$, since $d_0(B_L)\le C\sqrt{C_\beta V_t+O_{\beta,p}(L^{-1/10})}$ and $b_{B_L}=O(L^{-1/8})$. Now (68an.825) gives (68an.814), decreasing $c_\beta$ if necessary.
+
+**Separation of phases.** Under (68an.814), if (60) fails at every larger dyadic side, at least two labels have positive weight in each limiting mixture. Indeed $s_R=e^{-H_R}+o(1)\le48/49+o(1)$ by (68an.816) and (68an.820). In each state the expected local trace averaged over orientations of each shape lies in its label interval at distance at least $L^{-7/8}$ from the grid boundaries. This follows by replacing the slice label by the label of $A_{B_R}$ at $o(1)$ cost. The latter conditioning is translation invariant, and $b_{B_R}\to0$ with $\rho_n\ge L^{-7/8}$.
+
+For the plaquette label alone this forces a first-order transition. Write $P$ for the infinite-volume pressure in the convention of (68an.534). Then
+$$
+                      P'_+(\beta)-P'_-(\beta)\ge12L^{-7/8}.        \tag{68an.826}
+$$
+Indeed restrict the partition function at $\beta+u$ to a positive-weight label at $\beta$ and apply Jensen. Its log probability divided by the volume tends to zero. Thus six times the limiting conditional mean of $A_{B_R}$ is a subgradient of $P$ at $\beta$. Two distinct labels give the bound. With several shapes the same proof gives a jump of at least $2L^{-7/8}$ in the derivative with respect to a source multiplying the sum over sites of the orientation average of one of the shapes. The pressure exists also with this bounded finite-range interaction by the tiling argument in (68an.119).
+
+In particular at a differentiability point of $P$, (68an.823) implies (60) on some box. The exceptional couplings for this implication are at most countable by convexity. The missing estimate at arbitrary fixed coupling is an upper bound on the growth of $V_t$ up to the indicated heat times.
+
+##### An upper bound on the growth of the prediction error
+
+Keep $H_e$ and $V_t$ of (68an.801), with $a=\log L$. For the two endpoints in (68an.808) and the one in (68an.823) we can compare the heat observations to a single family of observations with bounded rates in every representation. Put
+$$
+ T=3a/8+6\log a,\qquad 1/2\le\theta\le1,\qquad t=\theta T/3 .
+$$
+For $u_0=\log 16$ and $u_0\le u\le T$ use the following operator on each link independently,
+$$
+   K_u=P_0+e^{-\theta u}P_1+e^{-u}(I-P_0-P_1),                     \tag{68an.827}
+$$
+where $P_j$ is the Haar projection onto spherical harmonics of degree $j$ on $S^3$. Up to $u_0$ interpolate linearly between the identity and $K_{u_0}$. These are probability kernels. Besides the mass $e^{-u}$ at the input $x$, the density at $y$ in (68an.827) is
+$1-e^{-u}+4(e^{-\theta u}-e^{-u})x\cdot y\ge0$.
+
+Call the conditional means of $H_e$ given $A_e$ and the new observations $f_{e,u}$ and their summed mean squared error $E_u$. Use the auxiliary variables $D$ of (68an.626) for this cut, including the field off it. Thus the targets and histories are fixed given $D$, and the physical cut links are conditionally independent with densities $c_\beta\le q_i\le C_\beta$. Only spatial faces need auxiliary variables since each temporal face contains at most one cut link. Given $D$ use the orthogonal product expansion of each $f_{e,u}$ in the densities $K_u q_i$. On each link split into constants, the span of the four coordinates after centring, and the orthogonal complement. Assign these three spaces weights $0,\theta,1$. For a choice $\alpha$ of spaces on all links let $d_\alpha$ be the sum of the weights, and $A_\alpha(u)$ the squared norm of the component, summed over $e$ and averaged over $D$.
+
+There is a function $c_\beta(u)=2+C_\beta e^{-u/2}$ such that
+$$
+ \begin{aligned}
+ \mathcal J_\theta&=\int_0^T c_\beta(u)
+             \frac{\sum_\alpha(d_\alpha-1)_+ A_\alpha(u)}{E_u}\,du,\\
+ V_t&\le C_\beta L^{3/4}a^{12}\delta_k\exp(\mathcal J_\theta)
+                                           +O_\beta(L^{-10}).     \tag{68an.828}
+ \end{aligned}
+$$
+In particular no order on the observed links is needed. No function of a single link contributes to the numerator. At $\theta=1/2$ no pair in the fundamental representation contributes either.
+
+**Variation of the error.** At $u>u_0$ put $G=K'_uK_u^{-1}=-I+P_0+(1-\theta)P_1$. On the initial interval the same formula has the two positive rates $\theta,1$ replaced by the negative logarithmic derivatives of the two interpolated multipliers, bounded by numerical constants. At each fixed volume the observation densities and their derivatives are bounded with positive lower bounds on the densities, by the conditional product formula. Differentiating the squared error, the derivative of each predictor pairs to zero by conditional centring. The remaining derivative acts on the product densities by $\sum_i G_i$. By Haar self-adjointness and the same centring applied to $G_i f_{e,u}$ this gives
+$$
+           E'_u=\sum_{e,i}\mathbb E\left[
+                 G_i |f_{e,u}|^2-2 f_{e,u}\cdot G_i f_{e,u}\right].
+$$
+This identity does not require positive transitions between the observation laws at different times.
+
+At fixed $D$ and other readings the bracket integrates in link $i$ as
+$$
+      \int (K_u q_i)(x) k_u(x,y)|f(y)-f(x)|^2\,dx\,dy ,
+$$
+where $k_u$ is the bounded integral part of $G$. For $u>u_0$ it equals $1+4(1-\theta)x\cdot y$. In Haar measure the integral is twice the squared norm weighted by $0,\theta,1$ by orthogonality. The density $K_u q_i$ differs from one by $O_\beta(e^{-u/2})$. Thus changing the outer density costs at most $C_\beta e^{-u/2}$ times the Haar variance. The weighted squared norm for a probability $\nu$ is
+$$
+ \theta\inf_c\int |f-c|^2d\nu+
+ (1-\theta)\inf_{c,b}\int|f-c-bx|^2d\nu .
+$$
+This proves comparison of both weighted norms by a factor $1+C_\beta e^{-u/2}$ by the density bounds. Up to $u_0$ use boundedness of $k_u$ and the same comparison with a constant. Hence
+$$
+          E'_u\le c_\beta(u)\sum_\alpha d_\alpha A_\alpha(u),
+          \qquad \sum_{\alpha\ne0} A_\alpha(u)\le E_u.             \tag{68an.829}
+$$
+The second bound is conditional variance given $D$. Integrating and using $E_0=V_0\le\delta_k$ gives (68an.828) for $E_T$, since $\int_0^T c_\beta(u)\,du=2T+O_\beta(1)$. If all targets vanish use zero quotients.
+
+**Comparison at the endpoint.** After drawing the readings, apply independent Haar gauges at all cut vertices. This leaves their joint law with $H_e,A_e$ unchanged for each channel by site invariance. Given $D$, denote the resulting densities by $p$ for $K_T$ and $p'$ for heat time $t$. They are gauge averages of products. For every observed link $i$,
+$$
+                 |D_i\log(p'/p)|\le C_\beta e^{-4T}.              \tag{68an.830}
+$$
+Indeed before the gauge average the factors for both laws have constant term one and common degree-one part $e^{-\theta T}P_1 q_i$. The remaining degrees together cost $O_\beta(e^{-T})$ in $C^1$, by (68an.827) and the heat eigenvalues $n(n+2)$, since $8t\ge4T/3$. The $q_i$ have uniform $C^1$ bounds by the auxiliary Poisson kernels of (68an.626).
+
+For the logarithmic derivative first fix the gauges outside distance nine of the endpoints of $i$. Use all factors incident to the integrated vertices. In the expansion about one, a component with a leaf at an integrated vertex vanishes. A component meeting just the exterior through its leaves and reaching $i$ needs more than seven edges. For clarity, the ratio of the differentiated local integral to the undifferentiated one can be expanded using only connected supports meeting $i$. Give each nonconstant link factor a separate scalar multiplier and expand the log about zero. On a disconnected support the integral with other multipliers zero factors, so the mixed coefficient is zero. The expansion through seven occurrences has a uniform remainder $O_\beta(e^{-4T})$ also after differentiation, since the neighbourhood has bounded size and each nonconstant factor costs $O_\beta(e^{-T/2})$ in $C^1$.
+
+All vertices of such a connected support through seven occurrences are internal. Each moment in the log expansion uses distinct links and costs at least four occurrences by the leaf condition. Thus below eight only a single moment can occur. A connected support of minimum degree two with at most six links is a simple square or six-link cycle by the counting in (68an.551). Along it the harmonic degrees agree by vertex orthogonality. A term differing between the two laws therefore costs at least $e^{-4T}$, since all its links have degree at least two. With seven links a single such link suffices for that cost. The common expansion to smaller cost is independent of the exterior gauges, so averaging the local log derivatives with their respective conditional weights proves (68an.830).
+
+The log ratio is invariant under the final gauges. Its law given $D$ under either channel can thus be computed in the corresponding product law before gauging. Bounded differences using (68an.830) give a centred log moment at parameter $s$ at most $C_\beta s^2 L^3 e^{-8T}=C_\beta s^2 a^{-48}$. Its mean in either law has modulus at most $C_\beta a^{-48}$ by normalisation of the likelihood ratios. Consequently $p'\le 2p$ except on a set of $p'$-probability at most $C_\beta\exp(-c_\beta a^{48})$, uniformly in $D$. Use $f_{e,T}$ on the heat readings. Its total squared error is bounded pointwise by $C_\beta L^3$ by boundedness of the commutators. This proves $V_t\le 2E_T+O_\beta(L^{-10})$ and completes (68an.828).
+
+**Size of the remaining terms.** On the records, for $r\le k<2r$, (68an.812) and (68an.828) give
+$$
+     V_t\le C_{\beta,p}H_L a^{14} L^{-1/4}e^{\mathcal J_\theta}
+                                          +O_\beta(L^{-10}).     \tag{68an.831}
+$$
+Thus for any fixed $\epsilon>0$ the upper bound $\mathcal J_\theta\le(1/4-\epsilon)a$ on one such layer at a sufficiently large record implies the mass conclusion of (68an.814) for the choice
+$$
+       w=e^{-\sqrt a},\qquad
+       \theta=\frac3T\left(\tfrac18 a-\tfrac1{12}\sqrt a+C_1\right).
+$$
+Indeed $V_t=o(H_L)$ first gives $H_L=O_{\beta,p}(a)$ by (68an.812), (68an.824) and the polynomial alphabet of $J$ there. Now (68an.831) gives (68an.823). When $H_L$ stays bounded the same conclusion holds with $\theta=1/2$ by (68an.808) and (68an.812).
+
+##### Removing links at leaves
+
+In the conditional product expansion of (68an.828), let $S$ be the set of links with nonconstant factors in $\alpha$. Delete all links ending at a vertex of degree one in $S$, at either end, and repeat in parallel for $m$ rounds. Denote the remaining set by $S^{(m)}$. For fixed $0<\zeta<1$ take
+$$
+ m=m(u)=4+\lfloor e^{(2\theta-\zeta)u}\rfloor,\qquad
+ g_\alpha=\sum_{i\in S^{(m)}}d_{\alpha,i}
+$$
+with $d_{\alpha,i}$ the weight of the space at $i$. There is an upper bound
+$$
+ \mathcal J_\theta\le
+ \int_0^T(2+C_{\beta,\zeta}e^{-\min(\zeta,1/2)u})
+       \frac{\sum_\alpha (1-1/d_\alpha)_+\,g_\alpha A_\alpha(u)}{E_u}\,du,
+                                                                   \tag{68an.832}
+$$
+using zero at $d_\alpha=0$. Thus a tree component of diameter less than $2m$ gives no weight to $g_\alpha$. In particular at least four distinct links in one connected component are needed for a contribution. There is no cutoff on representations.
+
+**Proof.** Each predictor is invariant under the site gauges on the cut, since the kernels commute with those gauges and the source and history do not use the cut. Fix $D$ and write $q$ for the product law of the readings given $D$. The following comparisons concern the expansion of an invariant function in this law, even though $q$ itself can depend on the frames.
+
+First let $\ell(S)$ count the leaves. Uniformly for $u\ge u_0$,
+$$
+       \sum_\alpha\ell(S)A_\alpha(u)
+           \le C_\beta e^{-2\theta u}
+                         \sum_\alpha d_\alpha A_\alpha(u).          \tag{68an.833}
+$$
+Fix the readings off the star of one vertex. In product Haar measure on the star the projection onto functions of just one link with mean zero vanishes by rotation at the vertex. Each one-link density differs from one by $O_\beta(e^{-\theta u})$ by (68an.827). The conditional mean given a single star link minus the mean on the star therefore has $L^2(q)$ norm at most $C_\beta e^{-\theta u}$ times the standard deviation on the star. Indeed subtract the $q$-mean first. Replace each of the two averaging densities by Haar, using Cauchy–Schwarz and the common lower density bound for the error. The two Haar averages cancel. Square, integrate over the other readings and sum over vertices and incident links. On the right each support occurs at most $12|S|$ times and $|S|\le2d_\alpha$. This proves (68an.833).
+
+At most $m\ell(S)$ edges are removed. The number of leaves cannot increase in one round, since each new leaf lost a distinct incident edge to an old leaf. Consequently the sum of $(d_\alpha-g_\alpha)A_\alpha$ costs at most $C_\beta e^{-\zeta u}\sum_\alpha d_\alpha A_\alpha$. For $u$ above a fixed threshold this is at most $C_\beta' e^{-\zeta u}\sum_\alpha g_\alpha A_\alpha$ by absorption. Whenever $g_\alpha>0$ we have $d_\alpha\ge2$ since the shortest cycle has length four and any surviving tree has diameter at least $2m$. This gives (68an.832) above the threshold.
+
+For bounded $u$ the number of rounds is bounded. Whether link $i$ survives is determined on a ball of bounded radius about it. Fix the readings outside that ball, including in the ball the full stars of all vertices used in deciding the deletions. The span of functions with supports on which $i$ fails to survive is the same in the Haar and $q$ expansions on the ball. Indeed failure is preserved under removing links, so this span is the closed span of arbitrary functions of the failing subsets. The spaces and projections here concern support only, combining the two nonconstant spaces on each link.
+
+In Haar measure all components containing $i$ on failing subsets vanish. The projection onto each support commutes with the interior rotations. A leaf at an interior vertex forces the component to be constant on its incident link and hence zero. If $i$ is deleted in a later round, following the incident edges removed in earlier rounds reaches such an original leaf within the ball. Thus the squared distance in Haar measure to functions independent of $i$ equals the squared distance to the span of the failing subsets. Compare both distances to those in $q$ by the bounded density ratios on the ball. After integration over its exterior this gives
+$$
+           \sum_{\alpha:i\in S} A_\alpha(u)
+                    \le C_{\beta,\zeta}\sum_{\alpha:i\in S^{(m)}} A_\alpha(u).
+$$
+Sum over $i$ and use $d_\alpha\ge2$ on the surviving supports to prove the bounded-time part of (68an.832). A bound for the surviving terms below the threshold in (68an.831) remains open.
+
+##### Short cycles with coefficients depending on the readings
+
+Write $Z$ for the readings of (68an.827), $\lambda=e^{-\theta u}$ and
+$$
+ \mathcal D(u)=\sum_\alpha d_\alpha A_\alpha(u),\qquad
+                     \mathcal E_u=E_u+H_L/L .
+$$
+One can replace $E_u$ by $\mathcal E_u$ in the denominator in (68an.828), (68an.831), (68an.832) if one likewise replaces $\delta_k$ in (68an.828) by $\delta_k+H_L/L$. Indeed the derivative is unchanged. We use this convention below. For sufficiently large $u_*=u_*(\beta)$,
+$$
+          E'_u\ge\mathcal D(u)\quad(u\ge u_*),\qquad
+          \int_{u_*}^T\frac{\mathcal D(u)}{\mathcal E_u}\,du=O_\beta(a).
+                                                                    \tag{68an.834}
+$$
+Use the lower comparison in the proof of (68an.829), with error $O_\beta(e^{-u/2})$, and $E_T\le C_\beta L^3$.
+
+For $j=4,6$ take the simple spatial cycles $C$ of length $j$ on either cut slice, once per unoriented cycle. Write $T_C=2s_C$ for the trace of Haar norm one. Put
+$$
+ b_{e,C}(Z)=\int f_{e,u}(A_e,z_C,Z_{C^c})\,T_C(z_C)\,dz_C,\qquad
+          \bar b_{e,C}=\mathbb E[b_{e,C}(Z)\mid D] .
+$$
+The integral is in product Haar measure. All array norms include the sum over the source components and expectation. Let $A^{(j)}$ sum the $A_\alpha$ with support exactly one such cycle and coordinate spaces on all its links. Let $P$ subtract the spatial average separately for each oriented shape on each slice. For the squares $P$ may subtract just one common mean over all orientations and both slices. On the subsequence of (68an.534) it may be the identity for squares.
+
+Uniformly for $r\le k<2r$, define
+$$
+           \gamma_4=\frac{3}{8\theta+16/3},\qquad
+           \gamma_6=\frac4{12\theta+8}.
+$$
+For sufficiently large fixed $C_{\beta,p}$,
+$$
+      \int_{\gamma_j a+C_{\beta,p}\log a}^T
+                \frac{\|P\bar b\|^2}{\mathcal E_u}\,du
+                       =O_{\beta,p}(\log a).                      \tag{68an.835}
+$$
+For $P=I$ on squares one can take $\gamma_4=3/(8\theta+8)$. In particular for $\theta=1/2$ the two starting coefficients with the spatial means removed are $9/28$ and $2/7$, both below $3/8$. These estimates allow the coefficients to depend on the whole field. Their relevance to (68an.832) follows from
+$$
+   A^{(j)}\le C_\beta\big(\|\bar b\|^2+\lambda^2\mathcal D(u)\big),
+            \qquad \|b\|^2\le C_\beta\mathcal D(u) \quad(u\ge u_*).
+                                                                    \tag{68an.836}
+$$
+
+For the second bound integrate first on $C$ after subtracting the conditional product mean in its links. The resulting variance counts each nonempty support at most a constant times its size, by bounded incidence. For the first, fix the observations off the stars of the vertices of $C$. In the union of the stars project onto the Haar coordinate spaces on $C$ and constants elsewhere. This projection commutes with the gauges at those vertices. Its output is a multiple of $T_C$ by the argument before (68an.631). Changing to the conditional product projections changes the output in norm by at most $C_\beta\lambda$ times the conditional standard deviation on the union. Indeed on this fixed number of links the densities are $1+O_\beta(\lambda)$ and the projections onto constants and affine functions use the inverse Gram matrices of $1,x_1,\ldots,x_4$, uniformly bounded by density comparison. Subtract the mean before comparing. The same bound applies when only the average off $C$ is changed. Average over the remaining observations to get the component with exact support $C$ and coefficient $\bar b_{e,C}$ up to this error. Sum the squared errors by bounded incidence.
+
+**Recovering the covariance from a loop coefficient.** Define
+$$
+ c_C(D)=\mathbb E[T_C(\Sigma_k)\mid D],\qquad
+ X_C=\frac{c_C(D)}{\prod_{i\in C}(K_u q_i)(Z_i)},\qquad
+ R_e=H_e-f_{e,u}.
+$$
+Then
+$$
+ b_{e,C}=\lambda^j\mathbb E[R_e X_C\mid A_e,Z]+\eta_{e,C},
+              \qquad \|\eta\|^2\le C_\beta\lambda^2\mathcal D(u).    \tag{68an.837}
+$$
+Indeed at fixed $A_e,Z_{C^c}$ write $p(z)$ for the conditional density on the cycle and $f(z)$ for its predictor. Multiplying by $p(z)$ cancels the denominator on the right by Bayes' formula. The remaining expression is
+$$
+    \int (f(y)-f(z)) T_C(y)p(y)\,dy
+$$
+because the conditional mean of $T_C$ given $D$ is $\lambda^j c_C(D)$ in the readings. Replacing $p$ by one here and in the divisor costs in squared norm at most $C_\beta\lambda^2$ times the one-cycle variance. This variance at fixed exterior readings is comparable to the same integral of squared differences using two independent samples from the conditional product law at fixed $D$, by the uniform density bounds. Use the same counting as in (68an.836).
+
+For any deterministic unit vector $v$ in the range of $P$, the centred statistic $v\cdot X$ obeys
+$$
+       \log\mathbb E e^{s v\cdot(X-\mathbb E X)}
+                   \le C_{\beta,p}(H_L+s^2 B^2),                 \tag{68an.838}
+$$
+where $B^2=L$, or $B^2=1$ for the identity on squares on (68an.534). For $X-c(D)$ the bound holds given $D$ with $B^2=1$ and no $H_L$. Indeed $X_C$ has conditional mean $c_C$, and one can colour the cycles by disjoint supports and use boundedness. For $c(D)$ apply Jensen and (68an.809). For $P$ removing only one square mean, use the orientation comparison there and subtract the same spatial mean on $V$ for both slices.
+
+For squares at spatial frequencies $|n|\ge M\ge1$ the estimate holds with $B^2=L/M$ and no $H_L$. This follows directly from the Fourier calculation of (68an.809) since the coefficients have zero spatial mean and all one-step square differences have the bound without $H_L$ in (68an.550). At frequency zero in the range of $P$ the differences of square averages cost $B^2=L$. For the difference between slices of the same orientation no $H_L$ is needed, by telescoping. For differences of orientations on one slice use (68an.541) with $B^2=1$ and its $H_L$ term.
+
+**Two copies at the same physical field.** Take $Z'$ independent of $Z$ given $D$. Rotate both lists independently by Haar site gauges. This preserves the single-list law with the source. In comparing events using both lists we will use only functions invariant separately on the two lists. Set $K_0=a+L^3e^{-8u}$. For $L\lambda^8=o(1)$ there is a reference probability $\nu$ such that the joint law $Q_*$ of the rotated lists satisfies
+$$
+       \log\int (dQ_*/d\nu^{\otimes2})^2\,d\nu^{\otimes2}
+                           \le C_{\beta,p}(K_0+H_L).
+                                                                    \tag{68an.839}
+$$
+Also, for a sufficiently small fixed $\delta>0$,
+$$
+           E_u\le\delta H_L\quad\Longrightarrow\quad
+                         H_L\le C_{\beta,p}K_0.                    \tag{68an.840}
+$$
+
+To prove these estimates repeat (68an.810) for the product densities given $D$ averaged over site gauges. Use $x_C=c_C(D)/2$ and analogously for $y$. The remainder is now $O_\beta(L^3e^{-8u})$. Indeed count a degree-one factor with weight one and all higher degrees together with weight two in powers of $e^{-u/2}$. Their supremum bounds follow from (68an.827). Below weight eight only simple cycles of fundamental factors survive in one copy, by the support count in (68an.830) and parity at seven edges. Their coefficients are as claimed by averaging the fundamental projection over the conditional product law. For a term of weight at least eight the other factors must have weight at least eight to pair with it in the readings. At a link a degree above one needs either another such factor or at least two linear factors. This gives the same quadratic and cubic terms with the stated remainder by (68an.633).
+
+Use spatial means on $V$ for each oriented shape rounded at mesh $L^{-4}$, with joint label $W$. By Jensen (68an.809) holds for $x$ after subtracting the unrounded means, since $V$ is given in $D$. Denote the new log overlap by $B_\mu$. For every fixed $q\ge 2$ the argument of (68an.811) now gives, for independent $D,D'$,
+$$
+ \log\mathbb E\left[{\bf1}_{W=W'=w}e^{q B_{\mu(w)}(D,D')}\right]
+             \le C_{\beta,p} H_L+C_{\beta,p,q}K_0 .              \tag{68an.841}
+$$
+The coefficient of $H_L$ is independent of $q$ because (68an.809) is used a fixed number of times. The Gaussian quadratic form has norm $O_{\beta,p}(q^2L^2\lambda^{16})=o(1)$ and trace $O_{\beta,p}(q^2L^3\lambda^{16})$. The linear terms cost at most $C_{\beta,p}H_L+O_{\beta,p}(q^2L^4\lambda^{28}+1)$, and $L\lambda^{12}\le1$. Take $\nu$ to be the uniform mixture over the labels of the references in (68an.810). Split the joint density by label, bounding the square of the sum by the number of labels times the sum of squares. Each reference denominator costs at most the number of labels. The remaining integral has the two overlaps in (68an.841) at $q=2$. This proves (68an.839).
+
+For (68an.840) use only the part of $D$ in $[r-1,3r+1]$ and the auxiliary variables on the cut in conditioning the reading densities. This determines the $q_i$ and $W$. The third-root likelihood bound in (68an.635) applies with gaps $r-1$. Indeed for the endpoints $x,y$ the last factor there now has first moment at most one, by cancellation of $Q^{2r-2}(x,y)$ against the endpoint law and contraction of the remaining normalised transfer. The three diagonal ratios and this factor use Hölder reciprocals $1/6,1/6,1/3,1/3$. The auxiliaries are generated inside the region, so restriction to the indicated data preserves the bound by Jensen. Applying the conditioning argument after (68an.811) to (68an.841) gives
+$$
+          I(U;Z)\le (C_{\beta,p}/q)H_L+C_{\beta,p,q}K_0.
+$$
+The cost of giving $W$ is $O(a)$. The second inequality of (68an.812) holds with $E_u$ for these readings by exactly the same prediction argument. Thus $I(U;Z)\ge H_L/2-C_\beta(E_u+\delta_k)$. Take $q$ large enough and then $\delta$ small to prove (68an.840).
+
+**Directions chosen using the second copy.** Suppose $E_u\le\delta H_L$. For each source take any unit vector $v=v(A_e,Z')$ in the projected space, invariant under gauges of $Z'$. Except on an event of probability $O(L^{-50})$,
+$$
+        \mathbb E\big[(v\cdot(X-\mathbb E X))^2\mid A_e,Z\big]
+                  \le C_{\beta,p} B^2 K_0 ,                       \tag{68an.842}
+$$
+where the conditional second moment matrix is evaluated before inserting $v$. It is invariant in $Z$ since the $q_i$ transform with the site gauges and $c_C(D)$ is invariant.
+
+For a fixed vector use (68an.838), scalar Gaussian integration and conditional Jensen. The probability of exceeding the bound with sufficiently large constant is at most $e^{-A K_0}$ for arbitrarily large fixed $A$ by (68an.840). For a direction chosen from $A_e$ and an independent reference reading, insert that direction in the square exponential before applying conditional Jensen. In its unconditioned integral separate $A_e$ from the local data and readings by Hölder using the third-root bound above. The same tail estimate follows. To use $Z'$ instead, on the event that the density of $(A_e,Z)$ relative to its history marginal times $\nu$ is at least $L^{-50}$, the exceptional set has probability at most $L^{50}e^{-A K_0}$ in the history marginal times $\nu^{\otimes2}$. The omitted event costs at most $L^{-50}$ under the actual law. Apply (68an.839) by Cauchy–Schwarz and restore the dependence on $A_e$ by the third-root bound. This proves (68an.842).
+
+In particular the bound needed on the whole projected space, still for each such choice of vector, is
+$$
+  C_{\beta,p} M_j,\qquad
+  M_4= L a^{1/3} K_0^{2/3}+K_0,\qquad M_6=L K_0,                  \tag{68an.843}
+$$
+or $M_4=K_0$ when $P=I$ is allowed. For the improvement for squares, take $M=(K_0/a)^{1/3}$. Apply (68an.842) to the normalised part on frequencies of modulus at least $M$, with $B^2=L/M$. On the remaining nonzero frequencies apply the fixed-vector estimate to each real Fourier basis vector. There is no $H_L$ term in (68an.838) here, so a union bound costs $C_{\beta,p}a$ in place of $K_0$. Sum the diagonal bounds, at most $C_{\beta,p}a L M^2$. At zero frequency use the last two bounds following (68an.838) to obtain $C_{\beta,p}(aL+K_0)$. Use the triangle inequality between the parts.
+
+Pair (68an.837) with $P\bar b$. In the covariance term replace this coefficient by $P b(Z')$, by independence given $D$ and the definition of $\bar b$. The array $b(Z')$ is gauge invariant by changing variables in the cycle integral. Subtract $\mathbb E X$ in the conditional expectation since $R_e$ has conditional mean zero. By (68an.842)–(68an.843) applied to the direction of $P b(Z')$ and (68an.836),
+$$
+     \|P\bar b\|^2\le C_{\beta,p}\left[
+       \lambda^j\sqrt{M_j E_u\mathcal D(u)}
+                    +\lambda^2\mathcal D(u)+L^{-10}\right].        \tag{68an.844}
+$$
+Indeed apply conditional Cauchy–Schwarz with the conditional squared error, then ordinary Cauchy–Schwarz, using the common marginal of $(A_e,Z)$ in the two-copy law. The exceptional sets cost $O_\beta(L^{-10})$ since the numbers of entries and sources are each $O(L^3)$ with bounded individual entries. Absorb half the left side in estimating the error of (68an.837).
+
+For $u\ge\gamma_j a+C_{\beta,p}\log a$, $L\lambda^8=o(1)$ and $\lambda^{2j}M_j\le a^{-4}$ whenever $E_u\le\delta H_L$. Indeed the leading products in the first two cases of (68an.843) are $a^{1/3}L^3 e^{-(8\theta+16/3)u}$ and $L^4e^{-(12\theta+8)u}$, and for the identity projection $L^3e^{-(8\theta+8)u}$. Divide (68an.844) by $\mathcal E_u$ and apply (68an.834) and Cauchy–Schwarz in $u$. On $E_u>\delta H_L$ use (68an.836) and (68an.834) directly. This costs $O_{\beta,p}(\log a)$ since $E_T\le W_{k+1}\le C_{\beta,p}a^2H_L$. The last inequality follows by the reverse score estimate in (68an.812) for $\Sigma_{k+1}$ degraded to a constant, using $I(U;\Sigma_{k+1})\le C_{\beta,p}H_L$ by (68an.493). This completes (68an.835).
+
+**Dependence on distant readings at earlier times.** Partition one spatial coordinate into $q\ge8$ intervals of length $R=L/q$, with $q$ dyadic and $R/\log L\to\infty$. For each interval $I$ take the cycles with base coordinate in $I$, on both slices. Give $A_e$ and all readings whose links lie outside $I$ and the two neighbouring intervals in this coordinate. Call this information $\mathcal F_{e,I}$. Write $b_I$ for the corresponding subarray. On each slice and for each orientation let $P_I$ subtract the means in spatial cubes of dyadic side $B\le R$ tiling that region. For squares on the subsequence of (68an.534) one can also use the identity, setting $B=1$ in the bound.
+
+For each $I$ use two readings $Z^1,Z^2$ with the same $D$ and the same given readings, the other readings drawn independently given $D$. Denote by $\mathcal V_j(u)$ the sum over $e,I$ of the expected conditional inner products of
+$$
+          P_I b_{e,I}(Z^l)-\mathbb E[P_I b_{e,I}(Z)\mid\mathcal F_{e,I}],
+                          \qquad l=1,2 ,
+$$
+pairing the two copies. This is nonnegative. For $u\ge u_*$,
+$$
+ \begin{aligned}
+ \sum_I\|P_I\bar b_I\|^2
+  \le\ &\mathcal V_j(u)+C_{\beta,p}\big[
+    \lambda^{2j}B q(q^p H_L+a) E_u
+                         +\lambda^2\mathcal D(u)+L^{-10}\big].
+ \end{aligned}                                                     \tag{68an.845}
+$$
+Thus the covariance left on the right uses only changes in the three intervals, allowing the coefficients to use every distant reading.
+
+Indeed by conditional independence the inner product gives the squared change of the conditional mean on adding $D$ to $\mathcal F_{e,I}$. By Jensen the left side is bounded by the sum of the squared norms of these enlarged conditional means. It remains to bound the original conditional means. In (68an.837) take the expectation given $\mathcal F_{e,I}$ and project. For any unit direction in the projected space chosen using $\mathcal F_{e,I}$, the conditional second moment of the centred $X$ in that direction given $\mathcal F_{e,I}$ is at most
+$$
+                     C_{\beta,p} B(q^p H_L+a)                      \tag{68an.846}
+$$
+except on an event of probability at most $C L^{-50}$.
+
+For a fixed direction first replace $X$ by $c(D)$. By the conditional centring in (68an.838) this costs a bounded variance, also given $D$ and the distant readings since they are off the cycles. For $c(D)$ apply (68an.838) with $B^2$ there replaced by $B$ here. To see this for the physical traces, take a time interval of length $B$ adjoining each spatial cube. The projection of a field on its initial face off the spatial mean has squared norm at most $CB$ times the sum of squared first differences in the four-dimensional box, by the telescoping and Poincaré proof of (68an.551). By duality the coefficients are a divergence with squared norm at most $CB$. Use (68an.550) and Jensen. Treat the two slices separately by Hölder if the boxes overlap.
+
+For the random direction first separate $A_e$ from the entire region of the two slices as in (68an.842). Then separate the enlarged supports in $I$ from the distant readings. In the spatial transfer the two gaps have length at least $R-O(1)$, so the product comparison before (68an.643) costs $e^{C_{\beta,p}q^p H_L}$ and a fixed power of the event probability, using just two intervals. The auxiliary variables and observation noises can be sampled in the corresponding enlarged regions. Apply this comparison to the tail of the squared linear statistic, which now has an independent direction under the product law. Integration gives an exponential moment at parameter $c_{\beta,p}/B$ bounded by $e^{C_{\beta,p}q^p H_L}$. Conditional Jensen gives (68an.846). Apply this to the direction of the projected conditional mean, using $\mathbb E[R_e\mid\mathcal F_{e,I}]=0$ in (68an.837). Conditional Cauchy–Schwarz costs the squared error once per interval. This proves (68an.845).
+
+For instance take $q$ and $B$ between $e^{u/(p+4)}$ and twice this number, rounding up to dyadic values and taking $q$ at least eight. From $u=C_{\beta,p}\log(a+H_L)$ onwards the integral of the bracket in (68an.845) divided by $\mathcal E_u$ is $O_{\beta,p}(1)$ by (68an.834) and $2j\theta\ge4$. Before this time the contribution of $A^{(j)}$ to the regularised integral in (68an.828) is $O_{\beta,p}(\log(a+H_L))$ by (68an.829). This leaves the covariance in (68an.845), the unprojected means and the other supports and representations.
+
+##### Including the spatial averages in the prediction
+
+For $H_L\le a/1000$ one can remove the spatial means from the list of unknown terms at the upper end of the interval. Give each predictor also the label $W$ of (68an.814) for both lengths with mesh $L^{-7/8}$ and fixed offsets. Keep $H_e$ unchanged, take $\theta=13/24$ and use $\mathcal E_u$ in (68an.828). Then
+$$
+        \int_{\gamma_j a+C_{\beta,p}\log a}^T
+                    \frac{A^{(j)}}{\mathcal E_u}\,du
+                            \le C_{\beta,p}\log a,\qquad
+              \gamma_4=9/29,\quad\gamma_6=8/29.                  \tag{68an.847}
+$$
+Let $\mathcal J_{\rm rem}$ omit these terms on the respective intervals from $\mathcal J_\theta$. A sufficient condition for the mass conclusion of (68an.814) on one sufficiently large record is
+$$
+                       \mathcal J_{\rm rem}\le a/6                 \tag{68an.848}
+$$
+on one layer $r\le k<2r$, for offsets satisfying $b_{B_L}\le C L^{-1/16}$ with the boundaries specified below. For $H_L=o(a)$ one may take $\theta=1/2$ and the original starting coefficients in (68an.835), with the adjustment of $T$ below. In that case $(1/4-\epsilon)a$ suffices in (68an.848) for any fixed $\epsilon>0$.
+
+Indeed the product expansion and error comparison hold unchanged with the label, since it is given in $D$ and invariant under the gauges at $\Sigma_k$. The initial error is still at most $\delta_k$. Use $A_e,W$ in (68an.837). For (68an.842) take the union over possible label values in the independent reference estimate and on restoring the joint law, keeping only the actual label in the conditional expectation. More explicitly, in conditional Jensen the direction is evaluated at the actual label. After removing the conditioning, bound the exponential by a sum over the possible directions for each fixed history and reference reading. Use the history marginal times counting measure on the labels times $\nu$ as reference for $(A_e,W,Z)$. Discard where the density is below $L^{-C}$ at cost at most the alphabet size times $L^{-C}$, taking $C$ sufficiently large. On restoring the joint law use the union over labels in the product comparison for the two readings. The alphabet is polynomial, so these costs are absorbed by increasing the constant in (68an.842), since $K_0\ge a$.
+
+For spatially constant directions use $X_C-2W_C$ in (68an.837), where $W_C$ repeats the rounded value for the shape. This leaves the covariance unchanged. The rounding costs at most $C L^3 L^{-7/4}=C L^{5/4}$ in squared norm. For the unrounded subtraction the zero-frequency second moment bound is $C_{\beta,p}L(a+H_L)$ outside a set of probability $O(L^{-50})$, by (68an.809), the orientation comparison after (68an.637), conditional Jensen and a fixed basis of the constant directions. Thus in (68an.844) one can take $P=I$ by adding $C_{\beta,p}L^{5/4}$ to $M_j$. This works also at $\theta=1/2$ since $2j\theta\gamma_j>5/4$ in both cases. Apply (68an.836) to obtain (68an.847).
+
+For this mesh use (68an.814) with $L^{-15/16}$ in place of $L^{-7/8}$ in both radii in its proof, and $L^{1/8}$ in place of $L^{1/4}$ in the exponential in (68an.815). The offset average of $b_{B_L}$ is now $O(L^{-1/16})=o(h^{30})$. Hence offsets as required exist. At fixed such offsets the induction needs only $I(U;V\mid W)\le c_0 h^{64}$, by the same argument with $MP_j$.
+
+Let $Z_t$ denote the heat readings at $t=\theta T/3$. The proof of (68an.808) for the finer mesh gives
+$$
+               I(U;Z_t\mid W)\le C_{\beta,p}L^{-1/10}(H_L+a).
+$$
+Indeed use $q=L^{1/10}$ in (68an.811). Here $e^{-3t}\le L^{-13/64}$, so $q^2 L^3 e^{-48t}\le L^{-1/20}$ and the other bounds there follow by substitution. The data $(Z_t,W)$ are still obtained from $\Sigma_k$ independently of $U$ given that cut. Thus by (68an.812) with the extra observation,
+$$
+        I(U;V\mid W)\le I(U;Z_t\mid W)+C_\beta(V_t^{\,W}+\delta_k),
+$$
+where $V_t^{\,W}$ uses $W$ in the prediction. Equations (68an.831), (68an.847) and (68an.848) give $V_t^{\,W}\le L^{-1/12+o(1)}$, sufficient since $h^{64}\ge L^{-64/1000}$.
+
+When $H_L=o(a)$ take $T=3a/8+6\sqrt{a(1+H_L)}$. All comparisons above persist, with $e^{2T}$ in place of $L^{3/4}a^{12}$ in (68an.828). In the heat estimate use $q=\exp(\sqrt{a(1+H_L)})$ as after (68an.822), with the finer meshes. This gives the stated threshold. The bound on $\mathcal J_{\rm rem}$ remains open.
+
+##### Long connected sets
+
+The conditional likelihood also bounds the sum over all components containing a prescribed set of links. This includes arbitrary dependence on the other links and does not require an angular cutoff. Keep the product expansion of (68an.827), with or without the label in (68an.847). Let $J$ consist of $m$ links. Require the nonconstant coordinate space at some of them, its complement off constants at others, and either nonconstant space at the rest. Let $d$ be the sum of the required weights, counting either space with weight $\theta$. For $u\ge u_*$ and $m e^{-\theta u}\le c_\beta$,
+$$
+             \sum_{\alpha\ {\rm satisfying\ the\ requirements}} A_\alpha(u)
+                \le (C_\beta m)^{2m} e^{-2ud} E_u .               \tag{68an.849}
+$$
+
+Indeed fix the history, any given label and the readings off $J$. Denote expectation over $D$ with this information by $\mathbb E_0$. On $J$ write the product density as
+$$
+       p(z;s,t)=\prod_{i\in J}(1+s_i l_i(z_i)+t_i h_i(z_i)),
+       \qquad l_i=P_1 q_i,\qquad h_i=(I-P_0-P_1)q_i .
+$$
+Both functions are bounded by $C_\beta$. The predictor minus its mean before giving $J$ is the value at $s_i=e^{-\theta u},t_i=e^{-u}$ of
+$$
+           \frac{\mathbb E_0[(H_e-\mathbb E_0 H_e)p(z;s,t)]}
+                          {\mathbb E_0 p(z;s,t)} .
+$$
+On the complex polydisc of radii $c'_\beta/m$ the product differs from one by at most $1/2$. The quotient is analytic with supremum at most $C(\operatorname{Var}_0 H_e)^{1/2}$. Apply the indicated projections in the actual product law given $D$, keeping the projections fixed when varying the parameters. A surviving Taylor term needs positive degree in each pair $(s_i,t_i)$. Where the complement of affine functions is required, it needs a factor $t_i$ or at least two factors $s_i$ since the coefficient with only one $s_i$ is affine in $z_i$. Cauchy's bound and geometric summation therefore cost at most $(C_\beta m)^m e^{-ud}$ times the supremum in product norm, since $2\theta\ge1$. At the actual parameters the product is between $1/2$ and $3/2$ by decreasing $c_\beta$. Thus the posterior law of $D$ after giving $J$ dominates one third of the earlier law. Its conditional variance of $H_e$ dominates one third of $\operatorname{Var}_0 H_e$ by minimisation over constants. Square, integrate and sum. Orthogonality on the unrestricted links gives (68an.849).
+
+For instance take $R=\lfloor e^{u/6}\rfloor$ and join active links at distance at most $R$ in the lattice, using the minimum distance between their endpoints. For $C_\beta\log a\le u\le T$, put $m=\lceil 20a/u\rceil$. One has
+$$
+  \int_{C_\beta\log a}^T
+    \frac{\sum_{\alpha:\ \text{some component has at least }m\text{ links}}
+                           d_\alpha A_\alpha(u)}{\mathcal E_u}\,du
+                         =O_\beta(L^{-1}).                         \tag{68an.850}
+$$
+A component of this size contains a connected set of exactly $m$ links. There are at most $C L^3(CR^3)^{m-1}$ possible sets, by choosing the root and a rooted plane tree and then a neighbour per tree edge. With $d_\alpha\le C L^3$, (68an.849) bounds the integrand by
+$$
+      C L^6\exp\big(-(2\theta-1/2)um+2m\log(C_\beta m)\big).
+$$
+Take the constant at the lower endpoint large enough that the last term is at most $um/10$ and the smallness condition in (68an.849) holds. This proves (68an.850).
+
+Within this interval one can also omit the weight of each remaining component containing a vertex at which the assigned spaces on the incident links have no invariant tensor for the site rotation. This costs $o(1)$ in the integral. Indeed in the star argument of (68an.833) project onto these assignments in place of the single active link. In Haar measure the projection vanishes. The comparison of the projections by the Gram matrices in (68an.836) costs $C_\beta e^{-\theta u}$ in norm after subtracting the mean. Hence the expected count of such vertices with weights $A_\alpha$ is at most $C_\beta e^{-2\theta u}\mathcal D(u)$. Each vertex can remove at most $m$ units of weight after (68an.850), so use (68an.834), increasing the lower endpoint constant if necessary.
+
+In particular every component still counted contains a cycle, and at a vertex of degree two the two spaces must agree by Haar orthogonality. The bounds leave contributions involving arbitrarily many separated components, as well as the interval below $C_\beta\log a$.
+
+##### Summing over separated cycles
+
+Use $\theta=1$ in (68an.827) and observe each cut link unchanged with probability $e^{-u}$, otherwise replacing it by an independent Haar value. Do not give the replacement indicators. Use this rule from $u=0$ to $\infty$. For $u<u_0$ it just reparametrises the initial interval of (68an.827). In particular $d_\alpha$ counts the links in the support. The following estimate includes all representations and any number of connected components.
+
+Take the records of (68an.533) with $H_L=o(a)$, $a=\log L$. Fix $0<\epsilon<1/40$ and put
+$$
+ \gamma=9/40+\epsilon,\qquad \eta_4=3/5,\qquad \eta_6=3/20,\qquad
+ M_j=\lfloor\eta_j a/\log a\rfloor.
+$$
+For each shape of simple cycle of length $j=4,6$ and $1\le n\le M_j$ take the spatial average on $V$ of the character $\chi_n$ of dimension $n+1$ of the holonomy, averaging also over spatial orientations. Give the predictors these averages rounded down at mesh $w_j=L^{-\eta_j}$ with fixed offsets, denoting the joint label by $W$. Retain the targets $H_e$ and the notation $\mathcal E_u=E_u+H_L/L$ with this conditioning. Then for some $c_\epsilon>0$, uniformly in the offsets and $r\le k<2r$,
+$$
+            \int_{\gamma a}^\infty
+                  \frac{\mathcal D(u)}{\mathcal E_u}\,du
+                            \le L^{-c_\epsilon}.                   \tag{68an.851}
+$$
+For any fixed $\delta>0$ the mass conclusion of (68an.814) follows if on one sufficiently large such box at one of these layers
+$$
+ \int_0^{\gamma a}
+    (2+C_\beta e^{-u})\,
+      \frac{\sum_\alpha (d_\alpha-2)_+ A_\alpha(u)}{\mathcal E_u}\,du
+               \le (1/10-4\epsilon-\delta)a                       \tag{68an.852}
+$$
+for offsets satisfying the boundary estimate below.
+
+**Dependence on the representation.** For any one of the characters $F_n(x)$ based at $x$, in any coordinate direction $i$, the log moment of $\sum_x v_x(F_n(x+e_i)-F_n(x))$ is bounded by
+$$
+ C_{\beta,p}(1+H_L)+ C_\beta^{n+1} B_{j,n}\|v\|^2,\qquad
+           B_{4,n}=1,\qquad B_{6,n}=(n!)^6.                      \tag{68an.853}
+$$
+The same bound holds for differences of orientations. We detail the constants in (68an.118), (68an.541) and (68an.550). For the one-link Wilson convolution $K$ the degree-$b$ eigenvalue lies between $c_\beta^{b+1}/b!$ and $C_\beta^{b+1}/b!$. Use Taylor truncation above and keep the $b$th term below, using the copy of highest weight $b$ in the $b$th tensor power and nonnegativity of all coefficients.
+
+In a direction of a square within its plane the temporal gauge insertion is $G(x,y)=\chi_n(xy^{-1})$ on one link. It is symmetric. The eigenvalue of $K_G$ in degree $j$ has modulus at most $C_\beta^{j+n+1}/(j-n)_+!$ by Taylor truncation and the spin shift. In the comparison of (68an.550) the vectors to which $K^{-1}K_G$ or its adjoint is applied are, up to bounded factors, exponentials of bounded real linear functions on this link. Indeed they are the one-link kernel times $D_0^{\,2}$ or the kernel itself. Their degree-$j$ norms are at most $C_\beta^{j+1}/j!$. Thus the inverse multiplier cancels against the full factorial, leaving a sum bounded by $C_\beta^{n+1}$. This proves the first line by the same second derivative comparison. In both directions one can make the cutoff error in the first derivative at most the absolute value of the parameter. If the second derivative bound times the parameter squared is above a fixed small constant, use boundedness of the insertion and absorb the linear cost by increasing $C_\beta$.
+
+For a transverse difference of squares first compare uniform sums of orientations by the diagonal reflection of (68an.541). The alternating multiplier $(-1)^{x_i+x_k}$ for the interchange of axes $i,k$ alternates in the used axis of each square. Take that axis as time, pairing successive gaps starting at even times. The preceding in-plane bound applies with the closing translation since the last spatial configuration is translated in the pointwise comparison, leaving a unitary in trace Hölder. Thus the uniform orientation comparison costs $C_{\beta,p}(1+H_L)+C_\beta^{n+1}|X|u^2$ at parameter $u$ on a box $X$. The unit-cell chessboard argument of (68an.541) gives (68an.853) for arbitrary weighted differences of the averages over the four parallel faces.
+
+Now reflect a transverse difference in cells of two consecutive sites in the difference direction $k$, bounded by planes halfway between sites. Use the same halfway planes with one site per cell in the other unused direction and site planes one step apart in the two used directions. No insertion uses a crossing link at the halfway planes, so bond reflection positivity as in (6) applies. The fully reflected sum has weights $+,-,-,+$ repeated in $k$ and is uniform in the other directions. These weights are averages of two successive entries of a bounded mean-zero period-four sequence, for example $2,0,-2,0$ with the appropriate shift. Thus use the four-face average with the latter weights. Change it to the four-face average of an orientation using $k$ by the preceding comparison. The remaining weights are first differences of bounded coefficients in $k$, covered by the in-plane bound. This proves the required uniform estimate, hence (68an.853) by the chessboard bound and the two starting parities. Returning from face averages by transverse differences gives the orientation estimate for individual squares.
+
+For six-link loops in an unused direction, multiplication shifts each degree by at most $n$. Thus in $K^{-1/2}F_n K\delta_x$ with the six-link convention of (68an.118), the norm cost at input degree $b$ per link is at most $C_\beta^{b+n+1}(b+1)\sqrt{(b+n)!}/b!$. Here $b+1$ is the norm of the projected point mass. Sum using $(b+n)!\le2^{b+n}b!n!$ and multiply, obtaining $C_\beta^{n+1}(n!)^3$ including the multiplier norm. In $K^{1/2}F_n\delta_x$ sum input degrees through the output degree plus $n$ and use the factorial decay on the output. Both estimates hold with separate cutoffs.
+
+In a used direction of width one there are at most three spatial factors at either end. Expand $G$ of (68an.550) in matrix entries of the degree-$n$ representation along the two paths. This gives polynomially many terms $M_x K M_y$ with bounded multipliers shifting at most three link degrees by at most $n$ at each end. The skew comparison with the two inverse square roots has the preceding bound by the same argument. In $K^{-1}M_x K M_y$ and its adjoint the eigenvalue ratios cost at most $C_\beta^{n+b+1}(1+b+n)^{3n}$ for maximum input degree $b$. Indeed only the shifts at $M_x$ intervene. The vectors in the middle-slice comparison there have tails $C_\beta^{b+1}/b!$ in maximum degree by Taylor truncation in one link. Thus summation costs at most $C_\beta^{n+1}(n!)^3$, using $(1+b+n)^{3n}\le (1+n)^{3n}e^{3b}$. Squaring gives the claimed constant. The remaining rectangle and orientation comparisons in (68an.550) and after (68an.637) use boundedly many such estimates with fixed Hölder factors, so retain this quadratic cost.
+
+**Reduction to a single cycle with arbitrary exterior readings.** Write $\lambda=e^{-u}$, $N=L^3$, and continue to use the conditional product given $D$. We only need $u\ge\gamma a$. The contribution to $\mathcal D(u)$ of links in ordinary connected components of at least seven links is at most $C_\beta N\lambda^{14} E_u$ by (68an.849). Indeed for each marked link there are boundedly many connected sets of seven containing it. For the components with at most six links, those other than simple cycles have a leaf by the support count in (68an.551). Their total weight is at most $C_\beta\lambda^2\mathcal D(u)$ by (68an.833).
+
+For every simple cycle $C$ of length $j=4,6$ take the Haar coefficients
+$$
+ b_{e,C,n}(Z)=\int f_{e,u}(A_e,W,y_C,Z_{C^c})
+                    \chi_n(U_C(y_C))\,dy_C,\qquad n\ge1 .
+$$
+Then
+$$
+       \mathcal D(u)\le C_\beta\left(N\lambda^{14} E_u+
+                           \sum_{j=4,6}\sum_{n\ge1}\|b_{j,n}\|^2\right).            \tag{68an.854}
+$$
+Indeed keep the readings off the stars of $C$ fixed. On their union project onto all nonconstant spaces in each link of $C$ and constants in the other links. The conditional product projections differ from the Haar projections in operator norm by $O_\beta(\lambda)$ by the density bounds. Subtract the conditional mean on the union first. In Haar measure the projection is invariant at all vertices of $C$ and hence a class function of its holonomy. Its squared norm is the sum over characters of the squared coefficients after averaging over the other star links. This sum is bounded by the average of the sum of squares by Jensen. Changing the measure on these finitely many links costs a bounded factor. The squared projection errors summed over cycles cost $C_\beta\lambda^2\mathcal D(u)$ by bounded incidence. Absorb these and the leaf terms. The exterior readings were never restricted, so this argument counts each such component even in the presence of any number of others.
+
+Use $c_{C,n}(D)=\mathbb E[\chi_n(U_C(\Sigma_k))\mid D]$ and $\mathcal G_e=(A_e,W,Z)$. The proof of (68an.837), with Bessel for all the characters at once, gives
+$$
+ b_{e,C,n}=\lambda^j\mathbb E\left[
+    (H_e-f_{e,u})\frac{c_{C,n}(D)}{\prod_{i\in C}(K_u q_i)(Z_i)}
+                                   \ \middle|\ \mathcal G_e\right]
+                  +\eta_{e,C,n},\qquad
+        \sum_{n\ge1}\|\eta_n\|^2\le C_\beta\lambda^2\mathcal D(u).
+                                                                    \tag{68an.855}
+$$
+Indeed the error before projection in the integration variable $y$ is
+$(f(y)-f(z))(p(y)/p(z)-1)$ in the notation there. Every nonconstant representation has multiplier $\lambda$.
+
+For $n>M_j$ work before giving the cycle readings, writing $\mathbb E_0$ for this conditioning. The first term in (68an.855) is $\lambda^j/p(z)$ times
+$\mathbb E_0[(H_e-f(z))\chi_n(U_C(\Sigma_k))]$. Given all physical links except one of $C$, the target and $f(z)$ are fixed. The missing link has the ordinary Wilson conditional law since none of the cycle readings is given in $\mathbb E_0$. Its character integral has modulus at most $C_\beta^{n+1}/n!$ by truncating the exponential of the linear potential at degree $n-1$. Use Cauchy–Schwarz and integrate in $z$. This gives
+$$
+           \sum_{n>M_j}\|b_{j,n}\|^2
+              \le N\lambda^{2j} L^{-2\eta_j+o(1)} E_u+
+                               C_\beta\lambda^2\mathcal D(u).      \tag{68an.856}
+$$
+
+**The low characters.** For $n\le M_j$ one can remove the denominator in (68an.855) at total squared cost at most $L^{3+o(1)}\lambda^{2j+8} E_u$. To see this, average over gauges of the hidden field on the cut before conditioning on $Z$. The auxiliary variables of (68an.626) transform with their corresponding links. At fixed $D$ write $p_D$ for the gauge average of the product of reading densities and $p_{D,-C}$ for the same average with the cycle factors omitted. The target, the history and $c_{C,n}$ are invariant. Thus in the conditional integral the reciprocal factor becomes $p_{D,-C}/p_D$. This ratio is $1+O_\beta(\lambda^4)$ uniformly. Indeed integrate the gauges within distance four of $C$ first. In the difference of the local products expanded about one, every term uses an edge of $C$, and below four factors it has a leaf at an integrated vertex. The denominator on this bounded neighbourhood is bounded below. Apply conditional Cauchy–Schwarz and $|\chi_n|\le n+1$ to get the cost.
+
+There is also the uniform bound
+$$
+                      \int p_D(z)^2\,dz\le e^{C_\beta N\lambda^8}. \tag{68an.857}
+$$
+The same leaf argument after omitting a single link gives oscillation $O_\beta(\lambda^4)$ of $\log p_D$ in each reading. Apply the bounded differences estimate under product Haar and use $\int\log p_D\le0$.
+
+Write $W_{j,n}$ for the rounded means repeated in the corresponding coordinates. Put $B_j=L^{b_j}$ with $b_4=0,b_6=9/10$, so $C_\beta^{n+1}B_{j,n}\le B_j L^{o(1)}$ through $M_j$. With probability at least $1-O_\beta(L^{-40})$ per source, length and degree, the conditional second moment matrix of $c_{j,n}-W_{j,n}$ given $\mathcal G_e$ has norm at most
+$$
+     L^{o(1)}\big[B_j L (a^2+N\lambda^8)^{2/3}+N w_j^2\big].       \tag{68an.858}
+$$
+Indeed in a fixed unit direction on spatial frequencies of modulus at least $m\ge1$ the log moment at parameter $s$ costs $C_{\beta,p}(1+H_L)+s^2 B_j L^{1+o(1)}/m$ by (68an.853), the Fourier proof of (68an.809) and conditional Jensen. Allow a direction chosen using $\mathcal G_e$. It suffices to take an invariant direction, since the matrix is invariant under gauges of $Z$. In the square exponential of the statistic divide by a sufficiently large constant times $B_j L^{1+o(1)}/m$. By (68an.857) one may replace $Z$ by independent Haar readings by Cauchy–Schwarz at cost $e^{C_\beta N\lambda^8}$, since the statistic uses $D$ only through invariant quantities at the cut. Sum over labels at log cost $O(a^2)$ and separate $A_e$ from the local data by the third-root estimate in (68an.840) and Hölder. Apply the fixed-direction bound. Conditional Jensen and Markov's inequality now cost a factor $C_{\beta,p}(a^2+N\lambda^8)$ on the second moment.
+
+Take $m=(a^2+N\lambda^8)^{1/3}$. For lower nonzero frequencies use the conditional second moments in a fixed real Fourier basis without changing the law. Sum the diagonal bounds, using $\sum_{0<|b|<m}1/|b|\le C m^2$ and absorbing powers of $a$ in $L^{o(1)}$. At zero frequency compare to the unrounded mean on $V$ by telescoping and the orientation comparison in (68an.853), at cost $B_j L^{1+o(1)}$ by the same fixed-direction argument. Rounding costs $C N w_j^2$. This proves (68an.858).
+
+**Integration and the labels.** In (68an.855) after removing the denominator subtract $W_{j,n}$ since the error has conditional mean zero. Apply (68an.858) by conditional Cauchy–Schwarz. On the exceptional event use boundedness of $H_e$ and $|\chi_n|\le n+1$. Combining (68an.854)–(68an.858) and absorbing $C_\beta\lambda^2\mathcal D(u)$ gives
+$$
+ \frac{\mathcal D(u)}{\mathcal E_u}
+ \le L^{o(1)}\left\{
+   L^3\lambda^{14}+\sum_{j=4,6}
+   \lambda^{2j}\left[L^{3-2\eta_j}+B_j L(1+L^2\lambda^{16/3})
+                                 +L^3\lambda^8\right]\right\}.     \tag{68an.859}
+$$
+At $u=(9/40)a$ all powers of $L$ on the right are nonpositive apart from the subpower factor. In particular $3+b_j=(2j+16/3)9/40$ for both lengths. All terms decay at least as $e^{-8u}$ in the variable $u$, proving (68an.851).
+
+The derivative identity in (68an.829) gives $\mathcal E'_u\le(2+C_\beta e^{-u})\mathcal D(u)$ at every time by the one-link comparison with $k_u=1$. Use $d_\alpha\le2+(d_\alpha-2)_+$ on nonconstant components, whose mass is at most $E_u$. Integrate to $\gamma a$ using (68an.852) and $\mathcal E_0\le C_{\beta,p}a^2H_L/L$ from (68an.812), then apply (68an.851). Thus $\mathcal E_\infty\le L^{-\delta+o(1)}$. At infinity the readings are independent Haar. The score comparison in (68an.812) with the label alone gives $I(U;V\mid W)\le C_\beta(E_\infty+\delta_k)$.
+
+For (68an.814) keep all characters and offsets fixed at larger sizes, replacing $L^{-7/8}$ by $w_j L^{-1/10}$ in both radii for length $j$ in (68an.815). The exponent available there at size $R$ is at least $L^{3/5-o(1)} R/L$ by (68an.853), since $2-2\eta_j-1/5-b_j=3/5$ for both lengths. Take $\tau_R=\exp(-L^{1/2}R/L)$, absorbing the sum over characters. The offset average of $b_{B_L}$ is $O(a L^{-1/10})$. Fix offsets with $b_{B_L}\le L^{-1/20}$. Both this and the conditional information bound are $o(h^{64})$ since $h=e^{-H_L}=L^{-o(1)}$. The starting argument and induction of (68an.816)–(68an.822) now apply. The bound (68an.852) on the earlier interval remains open.
 
 ##### Loss of stiffness under time blocking
 

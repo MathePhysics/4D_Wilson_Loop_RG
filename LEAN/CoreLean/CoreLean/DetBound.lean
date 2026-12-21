@@ -108,6 +108,30 @@ lemma Ysig_sub {X : Finset Torus} (b : SequenceIndex.LBond S) (hb : kb m n b ∈
     exact Set.mem_iUnion₂.2 ⟨c.1, (Finset.mem_filter.1 hc).2, hyc⟩
 
 include hG in
+/-- **`|l_{b,σ(X,b)}| ≤ Fe^{-(κ₁-1)#σ(X,b)}`** at a quadruple admissible on a set `W` which contains the sets `X(ω₀)`
+of the walks with `X⁺(ω₀) ⊆ X` (such as `X⁻`). -/
+theorem norm_term_leW (h4L : 4 < S.L) (hMw : (20 + 2 * RW) * S.L * S.L ^ S.mM ≤ S.L ^ m) (hn : S.Ω (n + 1) = ∅)
+    (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R) (hRM : S.L ≤ S.R * S.L ^ S.mM)
+    {𝔔 : DomFamily (S := S) (hM := hM) (hR := hR) (N := N)} {C δ : ℝ} {I : Type} {ω : I → RWalk hD RW}
+    {bn : I → ℝ} {K : I → Quad S N → E →L[ℂ] E} (hK : IsWalkFamily G (dataKind S) (dataKind S) 𝔔 C 0 δ ω bn K)
+    (hδ : 0 < δ) (hKlie : ∀ ι Φ (f : E), (∀ c, f c ∈ G.lieC) → ∀ c, K ι Φ f c ∈ G.lieC) {κ₁ : ℝ}
+    (hκ : 1 ≤ κ₁) (hδM : 2 ^ 14 * (κ₁ + 1) ≤ δ * (S.L : ℝ) ^ m) {X : Finset Torus} (b : SequenceIndex.LBond S)
+    (hb : kb m n b ∈ X) {W : Set Fine}
+    (hW : ∀ ω₁ : RWalk hD RW, Xplus n ω₁ ⊆ ⋃ c ∈ X, cell (piSide (S := S) m n) c → ω₁.X ⊆ W) {Φ : Quad S N}
+    (hΦ : Admissible hD RW 𝔔 W Φ) :
+    ‖term (Finset.univ : Finset (Pb hmn b)).toList (sigX hmn X b) (fbS hG hmn ω K b (sigX hmn X b) Φ) 0‖ ≤
+      ((Module.finrank ℝ (VR hG) : ℝ) * (Real.exp (16 * (κ₁ + 1)) * countND RW * C)) *
+        Real.exp (-(κ₁ - 1) * (sigX hmn X b).card) := by
+  have hκp : 0 ≤ κ₁ + 1 := by linarith
+  have hlt : Real.exp κ₁ < Real.exp (κ₁ + 1) := Real.exp_lt_exp.2 (by linarith)
+  refine (parameter_expansion_open (Finset.univ : Finset (Pb hmn b)).toList (Finset.nodup_toList _)
+    (fun i => Finset.mem_toList.2 (Finset.mem_univ i)) hκ (fbS hG hmn ω K b (sigX hmn X b) Φ)
+    (fun p hp => fbS_analyticAtW hG hmn h4L hMw hn hRM hK hδ b _ hκp hδM (Ysig_sub hmn b hb) hW hΦ
+      (fun i => (hp i).trans hlt))
+    (fun p hp => norm_lb_leW hG hmn h4L hMw hn hsep hRM hK hδ hKlie b _ p hκp hδM
+      (fun i => ((hp i).trans hlt).le) (Ysig_sub hmn b hb) hW hΦ)).2.1 _
+
+include hG in
 /-- **`|l_{b,σ(X,b)}| ≤ Fe^{-(κ₁-1)#σ(X,b)}`** at a quadruple admissible on `X⁻`. -/
 theorem norm_term_le (h4L : 4 < S.L) (hMw : (20 + 2 * RW) * S.L * S.L ^ S.mM ≤ S.L ^ m) (hn : S.Ω (n + 1) = ∅)
     (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R) (hRM : S.L ≤ S.R * S.L ^ S.mM)
@@ -119,27 +143,22 @@ theorem norm_term_le (h4L : 4 < S.L) (hMw : (20 + 2 * RW) * S.L * S.L ^ S.mM ≤
     (hΦ : Admissible hD RW 𝔔 (Yminus (S := S) (S.ef ⁻¹' ⋃ c ∈ X, cell (piSide (S := S) m n) c)) Φ) :
     ‖term (Finset.univ : Finset (Pb hmn b)).toList (sigX hmn X b) (fbS hG hmn ω K b (sigX hmn X b) Φ) 0‖ ≤
       ((Module.finrank ℝ (VR hG) : ℝ) * (Real.exp (16 * (κ₁ + 1)) * countND RW * C)) *
-        Real.exp (-(κ₁ - 1) * (sigX hmn X b).card) := by
-  have hκp : 0 ≤ κ₁ + 1 := by linarith
-  have hlt : Real.exp κ₁ < Real.exp (κ₁ + 1) := Real.exp_lt_exp.2 (by linarith)
-  refine (parameter_expansion_open (Finset.univ : Finset (Pb hmn b)).toList (Finset.nodup_toList _)
-    (fun i => Finset.mem_toList.2 (Finset.mem_univ i)) hκ (fbS hG hmn ω K b (sigX hmn X b) Φ)
-    (fun p hp => fbS_analyticAt hG hmn h4L hMw hn hRM hK hδ b _ hκp hδM (Ysig_sub hmn b hb) hΦ
-      (fun i => (hp i).trans hlt))
-    (fun p hp => norm_lb_le hG hmn h4L hMw hn hsep hRM hK hδ hKlie b _ p hκp hδM
-      (fun i => ((hp i).trans hlt).le) (Ysig_sub hmn b hb) hΦ)).2.1 _
+        Real.exp (-(κ₁ - 1) * (sigX hmn X b).card) :=
+  norm_term_leW hG hmn h4L hMw hn hsep hRM hK hδ hKlie hκ hδM b hb (fun _ h => X_sub_Yminus h) hΦ
 
 include hG in
-/-- **`eq:determinant-term-bound`**: `|E^d(X)| ≤ C_det#(X)e^{-(κ₁-1)#(X)}`. -/
-theorem norm_Ed_le (h4L : 4 < S.L) (hMw : (20 + 2 * RW) * S.L * S.L ^ S.mM ≤ S.L ^ m) (hn : S.Ω (n + 1) = ∅)
+/-- **`eq:determinant-term-bound`**: `|E^d(X)| ≤ C_det#(X)e^{-(κ₁-1)#(X)}`, at a quadruple admissible on a set `W`
+which contains the sets `X(ω₀)` of the walks with `X⁺(ω₀) ⊆ X` (such as `X⁻`). -/
+theorem norm_Ed_leW (h4L : 4 < S.L) (hMw : (20 + 2 * RW) * S.L * S.L ^ S.mM ≤ S.L ^ m) (hn : S.Ω (n + 1) = ∅)
     (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R) (hRM : S.L ≤ S.R * S.L ^ S.mM)
     {𝔔 : DomFamily (S := S) (hM := hM) (hR := hR) (N := N)} {C δ : ℝ} {I : Type} {ω : I → RWalk hD RW}
     {bn : I → ℝ} {K : I → Quad S N → E →L[ℂ] E} (hK : IsWalkFamily G (dataKind S) (dataKind S) 𝔔 C 0 δ ω bn K)
     (hδ : 0 < δ) (hKlie : ∀ ι Φ (f : E), (∀ c, f c ∈ G.lieC) → ∀ c, K ι Φ f c ∈ G.lieC) {κ₁ : ℝ}
     (hκ : 1 ≤ κ₁) (hδM : 2 ^ 14 * (κ₁ + 1) ≤ δ * (S.L : ℝ) ^ m) (Sset : Finset (SequenceIndex.LBond S))
     (hSn : ∀ b ∈ Sset, b.1.1 = n) {X : Finset Torus}
-    (hX : ∀ c ∈ X, c ∈ Lat (ellT S.L S.mT) (piSide (S := S) m n)) {Φ : Quad S N}
-    (hΦ : Admissible hD RW 𝔔 (Yminus (S := S) (S.ef ⁻¹' ⋃ c ∈ X, cell (piSide (S := S) m n) c)) Φ) :
+    (hX : ∀ c ∈ X, c ∈ Lat (ellT S.L S.mT) (piSide (S := S) m n)) {W : Set Fine}
+    (hW : ∀ ω₁ : RWalk hD RW, Xplus n ω₁ ⊆ ⋃ c ∈ X, cell (piSide (S := S) m n) c → ω₁.X ⊆ W) {Φ : Quad S N}
+    (hΦ : Admissible hD RW 𝔔 W Φ) :
     ‖Ed hG hmn ω K Sset X Φ‖ ≤
       (2 * ((S.L ^ m : ℕ) + 1 : ℝ) ^ 4 * (Module.finrank ℝ (VR hG) : ℝ) * Real.exp (17 * (κ₁ + 1)) *
         countND RW * C) * X.card * Real.exp (-(κ₁ - 1) * X.card) := by
@@ -152,7 +171,7 @@ theorem norm_Ed_le (h4L : 4 < S.L) (hMw : (20 + 2 * RW) * S.L * S.L ^ S.mM ≤ S
       ‖term (Finset.univ : Finset (Pb hmn b)).toList (sigX hmn X b) (fbS hG hmn ω K b (sigX hmn X b) Φ) 0‖ ≤ A := by
     intro b hb
     have hbX := (Finset.mem_filter.1 hb).2
-    refine (norm_term_le hG hmn h4L hMw hn hsep hRM hK hδ hKlie hκ hδM b hbX hΦ).trans (le_of_eq ?_)
+    refine (norm_term_leW hG hmn h4L hMw hn hsep hRM hK hδ hKlie hκ hδM b hbX hW hΦ).trans (le_of_eq ?_)
     have hpos : 1 ≤ X.card := Finset.card_pos.2 ⟨_, hbX⟩
     have hc : (((X.card - 1 : ℕ)) : ℝ) = (X.card : ℝ) - 1 := by rw [Nat.cast_sub hpos, Nat.cast_one]
     rw [card_sigX hmn hX b hbX, hc, hAdef, hFdef]
@@ -206,6 +225,22 @@ theorem norm_Ed_le (h4L : 4 < S.L) (hMw : (20 + 2 * RW) * S.L * S.L ^ S.mM ≤ S
           _ ≤ 2 * (((S.L ^ m : ℕ) : ℝ) + 1) ^ 4 * (Module.finrank ℝ (VR hG) : ℝ) *
                 Real.exp (17 * (κ₁ + 1)) * countND RW * C * X.card * Real.exp (-(κ₁ - 1) * X.card) := by
               gcongr
+
+include hG in
+/-- **`eq:determinant-term-bound`**: `|E^d(X)| ≤ C_det#(X)e^{-(κ₁-1)#(X)}`, at a quadruple admissible on `X⁻`. -/
+theorem norm_Ed_le (h4L : 4 < S.L) (hMw : (20 + 2 * RW) * S.L * S.L ^ S.mM ≤ S.L ^ m) (hn : S.Ω (n + 1) = ∅)
+    (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R) (hRM : S.L ≤ S.R * S.L ^ S.mM)
+    {𝔔 : DomFamily (S := S) (hM := hM) (hR := hR) (N := N)} {C δ : ℝ} {I : Type} {ω : I → RWalk hD RW}
+    {bn : I → ℝ} {K : I → Quad S N → E →L[ℂ] E} (hK : IsWalkFamily G (dataKind S) (dataKind S) 𝔔 C 0 δ ω bn K)
+    (hδ : 0 < δ) (hKlie : ∀ ι Φ (f : E), (∀ c, f c ∈ G.lieC) → ∀ c, K ι Φ f c ∈ G.lieC) {κ₁ : ℝ}
+    (hκ : 1 ≤ κ₁) (hδM : 2 ^ 14 * (κ₁ + 1) ≤ δ * (S.L : ℝ) ^ m) (Sset : Finset (SequenceIndex.LBond S))
+    (hSn : ∀ b ∈ Sset, b.1.1 = n) {X : Finset Torus}
+    (hX : ∀ c ∈ X, c ∈ Lat (ellT S.L S.mT) (piSide (S := S) m n)) {Φ : Quad S N}
+    (hΦ : Admissible hD RW 𝔔 (Yminus (S := S) (S.ef ⁻¹' ⋃ c ∈ X, cell (piSide (S := S) m n) c)) Φ) :
+    ‖Ed hG hmn ω K Sset X Φ‖ ≤
+      (2 * ((S.L ^ m : ℕ) + 1 : ℝ) ^ 4 * (Module.finrank ℝ (VR hG) : ℝ) * Real.exp (17 * (κ₁ + 1)) *
+        countND RW * C) * X.card * Real.exp (-(κ₁ - 1) * X.card) :=
+  norm_Ed_leW hG hmn h4L hMw hn hsep hRM hK hδ hKlie hκ hδM Sset hSn hX (fun _ h => X_sub_Yminus h) hΦ
 
 end WalkFamilies
 

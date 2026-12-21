@@ -7,7 +7,9 @@ The diagonal entry `(K_ι(q)Z1_b)(b)` of a term of a walk family vanishes unless
 (`WGrid.diag_eq`): if the first end of `b` lies in `X₀` this is the transport identity at `Z1_b`, whose transport is
 `Z1_{τb}`; otherwise both vanish, the sets `X(ω) ⊂ X₀` and `X(τω) ⊂ τ(X₀)` missing the first ends. At the parameters
 `1_σ` the coefficients of corresponding walks agree (`WGrid.cellsP_sub_iff`), the walks with a nonzero coefficient
-have `X⁺(ω) ⊂ X`, and so `l'_{τb}(1_{τσ})` at the transported quadruple is `l_b(1_σ)` (`WGrid.lb_corner`). -/
+have `X⁺(ω) ⊂ X`, and so `l'_{τb}(1_{τσ})` at the transported quadruple is `l_b(1_σ)` (`WGrid.lb_corner`). The
+admissibility is used only on the sets `X(ω)` of these walks, so the same holds at quadruples admissible on sets `W`, `W'`
+which contain them (`WGrid.lb_cornerW`, of which `lb_corner` is the case `W = X`, `W' = τ(X)`). -/
 
 open scoped Classical Matrix.Norms.L2Operator
 
@@ -120,10 +122,11 @@ lemma crd_mem {m : ℕ} {X : Finset (Tor (ellT G.T.L G.T.mT))}
   rw [latPt_spec G.T (hXL c hc), mem_cell, sub_self, norm_zero]
   exact (div_pos (piSide_pos m G.n) two_pos).le
 
-/-- **The corner values of the determinant terms agree** (`cor:determinant-locality`, D3–D4): for a bond `b` whose cell
-lies in the polymer `X` and a set `σ` of cells of `X`, `l'_{τb}(1_{τσ})` at a quadruple which agrees with the transport
-of `Φ` on `τ(X)` equals `l_b(1_σ)` at `Φ`. -/
-theorem lb_corner {Gg : GaugeGroup N} (hG : Gg.LieInput) {RW m : ℕ} (hmn : m + G.n ≤ G.T.mT + G.T.k)
+/-- **The corner values of the determinant terms agree** (`cor:determinant-locality`, D3–D4), at quadruples admissible
+on sets `W`, `W'` which contain `X(ω)` for every walk with `X⁺(ω)` in the cells of `X`, respectively of `τ(X)` (such as
+the core's `X⁻`): for a bond `b` whose cell lies in the polymer `X` and a set `σ` of cells of `X`, `l'_{τb}(1_{τσ})` at
+a quadruple which agrees with the transport of `Φ` on `τ(X)` equals `l_b(1_σ)` at `Φ`. -/
+theorem lb_cornerW {Gg : GaugeGroup N} (hG : Gg.LieInput) {RW m : ℕ} (hmn : m + G.n ≤ G.T.mT + G.T.k)
     (hmn' : m + G.n ≤ G.T'.mT + G.T'.k) (hv : G.τ.isId = false → ∀ μ, ((G.S.L ^ (m + G.n) : ℕ) : ℤ) ∣ G.τ.v μ)
     (h4L : 4 < G.T.L) (hMw : (20 + 2 * RW) * G.T.L * G.T.L ^ G.T.mM ≤ G.T.L ^ m) (hn : G.T.Ω (G.n + 1) = ∅)
     (hsep : 27 * ((20 + 2 * RW) * G.T.L) ≤ G.T.R) (hRM : G.T.L ≤ G.T.R * G.T.L ^ G.T.mM)
@@ -149,8 +152,13 @@ theorem lb_corner {Gg : GaugeGroup N} (hG : Gg.LieInput) {RW m : ℕ} (hmn : m +
     (hσ : ∀ p ∈ σ, p.1 ∈ X) (σ' : Finset (Pb hmn' (G.lbMap b hb)))
     (hσ' : (↑(σ'.map ⟨Subtype.val, Subtype.val_injective⟩) : Set (Tor (ellT G.T'.L G.T'.mT))) =
       G.cellMap '' ↑(σ.map ⟨Subtype.val, Subtype.val_injective⟩))
-    {Φ : Quad G.T N} {Φ' : Quad G.T' N} (hΦ : WalkFamilies.Admissible G.hD RW 𝔔 G.X Φ)
-    (hΦ' : WalkFamilies.Admissible G.hD' RW 𝔔' (G.τ.map '' G.X) Φ')
+    {W : Set (Site (SequenceAverages.N0 G.T))}
+    (hW : ∀ ω₁ : RWalk G.hD RW, Xplus G.n ω₁ ⊆ ⋃ c ∈ X, cell (piSide (S := G.T) m G.n) c → ω₁.X ⊆ W)
+    {W' : Set (Site (SequenceAverages.N0 G.T'))}
+    (hW' : ∀ ω₁ : RWalk G.hD' RW, Xplus G.n ω₁ ⊆ ⋃ c ∈ X, cell (piSide (S := G.T') m G.n) (G.cellMap c) →
+      ω₁.X ⊆ W')
+    {Φ : Quad G.T N} {Φ' : Quad G.T' N} (hΦ : WalkFamilies.Admissible G.hD RW 𝔔 W Φ)
+    (hΦ' : WalkFamilies.Admissible G.hD' RW 𝔔' W' Φ')
     (hE : Φ'.EqOn (G.τ.transportQuad G.X Φ) (G.τ.map '' G.X)) :
     lb hG hmn' ω' K' (G.lbMap b hb) (extP hmn' (G.lbMap b hb) (restrP σ' fun _ => 1)) Φ' =
       lb hG hmn ω K b (extP hmn b (restrP σ fun _ => 1)) Φ := by
@@ -194,13 +202,10 @@ theorem lb_corner {Gg : GaugeGroup N} (hG : Gg.LieInput) {RW m : ℕ} (hmn : m +
       cellParam (cellsP hmn' (cell (piSide (S := G.T') m G.n) (kb m G.n (G.lbMap b hb))))
         (extP hmn' (G.lbMap b hb) (restrP σ' fun _ => 1)) (ω' ι') := ⟨_, rfl⟩
   have hadm : ∀ ι, cf ι ≠ 0 → WalkFamilies.Admissible G.hD RW 𝔔 (ω ι).X Φ := fun ι h => by
-    have h1 := X_sub_Ysig_minus hmn b σ _ (ω ι) (by rw [hcf] at h; exact h) hYsig
-    rw [Yminus_eq, hXY] at h1
-    exact hΦ.mono h1
+    exact hΦ.mono (X_sub_Ysig_W hmn b σ _ (ω ι) (by rw [hcf] at h; exact h) (hYsig.trans hY_def.subset) hW)
   have hadm' : ∀ ι', cf' ι' ≠ 0 → WalkFamilies.Admissible G.hD' RW 𝔔' (ω' ι').X Φ' := fun ι' h => by
-    have h1 := X_sub_Ysig_minus hmn' (G.lbMap b hb) σ' _ (ω' ι') (by rw [hcf'] at h; exact h) hYsig'
-    rw [Yminus_eq, hXY'] at h1
-    exact hΦ'.mono h1
+    exact hΦ'.mono (X_sub_Ysig_W hmn' (G.lbMap b hb) σ' _ (ω' ι') (by rw [hcf'] at h; exact h)
+      (hYsig'.trans hY'_def.subset) hW')
   have hdom : ∀ ι, cf ι ≠ 0 → xplusF (G.S.L ^ G.n) (ω ι).X ⊆ G.X := fun ι h => by
     rw [← hXY]
     exact (xplusF_sub_Xplus G.n (ω ι)).trans
@@ -276,6 +281,48 @@ theorem lb_corner {Gg : GaugeGroup N} (hG : Gg.LieInput) {RW m : ℕ} (hmn : m +
   refine Finset.sum_congr rfl fun i _ => ?_
   rw [key]
 
+
+/-- **The corner values of the determinant terms agree** (`cor:determinant-locality`, D3–D4): for a bond `b` whose cell
+lies in the polymer `X` and a set `σ` of cells of `X`, `l'_{τb}(1_{τσ})` at a quadruple which agrees with the transport
+of `Φ` on `τ(X)` equals `l_b(1_σ)` at `Φ`. -/
+theorem lb_corner {Gg : GaugeGroup N} (hG : Gg.LieInput) {RW m : ℕ} (hmn : m + G.n ≤ G.T.mT + G.T.k)
+    (hmn' : m + G.n ≤ G.T'.mT + G.T'.k) (hv : G.τ.isId = false → ∀ μ, ((G.S.L ^ (m + G.n) : ℕ) : ℤ) ∣ G.τ.v μ)
+    (h4L : 4 < G.T.L) (hMw : (20 + 2 * RW) * G.T.L * G.T.L ^ G.T.mM ≤ G.T.L ^ m) (hn : G.T.Ω (G.n + 1) = ∅)
+    (hsep : 27 * ((20 + 2 * RW) * G.T.L) ≤ G.T.R) (hRM : G.T.L ≤ G.T.R * G.T.L ^ G.T.mM)
+    (h4L' : 4 < G.T'.L) (hMw' : (20 + 2 * RW) * G.T'.L * G.T'.L ^ G.T'.mM ≤ G.T'.L ^ m) (hn' : G.T'.Ω (G.n + 1) = ∅)
+    (hsep' : 27 * ((20 + 2 * RW) * G.T'.L) ≤ G.T'.R) (hRM' : G.T'.L ≤ G.T'.R * G.T'.L ^ G.T'.mM)
+    {𝔔 : DomFamily (S := G.T) (hM := G.hM) (hR := G.hR) (N := N)}
+    {𝔔' : DomFamily (S := G.T') (hM := G.hM') (hR := G.hR') (N := N)} {C C' δ δ' : ℝ} {I I' : Type}
+    {ω : I → RWalk G.hD RW} {bn : I → ℝ} {K : I → Quad G.T N → (LBond G.T → Mat) →L[ℂ] (LBond G.T → Mat)}
+    {ω' : I' → RWalk G.hD' RW} {bn' : I' → ℝ}
+    {K' : I' → Quad G.T' N → (LBond G.T' → Mat) →L[ℂ] (LBond G.T' → Mat)}
+    (hK : IsWalkFamily Gg (dataKind G.T) (dataKind G.T) 𝔔 C 0 δ ω bn K)
+    (hK' : IsWalkFamily Gg (dataKind G.T') (dataKind G.T') 𝔔' C' 0 δ' ω' bn' K') (hδ : 0 < δ) (hδ' : 0 < δ')
+    (hloc : G.WalkLocalityConcl G.inn.transportD G.inn.transportD 𝔔 𝔔' ω K ω' K')
+    (X : Finset (Tor (ellT G.T.L G.T.mT)))
+    (hXL : ∀ c ∈ X, c ∈ Lat (ellT G.T.L G.T.mT) (piSide (S := G.T) m G.n))
+    (hXX : G.X = G.T.ef ⁻¹' ⋃ c ∈ X, cell (piSide (S := G.T) m G.n) c)
+    (hN : G.S.L ^ (m + G.n) < SequenceAverages.N0 G.T) (hN' : G.S.L ^ (m + G.n) < SequenceAverages.N0 G.T')
+    (hsm : ∀ ι, (ω ι).X ⊆ G.X → ∀ q ∈ (ω ι).cubes, 2 * ((((q.2 : ℝ) + 10) * sM G.T q.1.1 + sp G.T.L G.T.k G.n +
+        piSide (S := G.T) m G.n / 2) / eta G.T.L G.T.k) + 1 < (SequenceAverages.N0 G.T : ℝ) ∧
+      2 * ((((q.2 : ℝ) + 10) * sM G.T q.1.1 + sp G.T.L G.T.k G.n +
+        piSide (S := G.T) m G.n / 2) / eta G.T.L G.T.k) + 1 < (SequenceAverages.N0 G.T' : ℝ))
+    (b : LBond G.T) (hkb : kb m G.n b ∈ X) (hb : initialFine G.T b ∈ G.X) (σ : Finset (Pb hmn b))
+    (hσ : ∀ p ∈ σ, p.1 ∈ X) (σ' : Finset (Pb hmn' (G.lbMap b hb)))
+    (hσ' : (↑(σ'.map ⟨Subtype.val, Subtype.val_injective⟩) : Set (Tor (ellT G.T'.L G.T'.mT))) =
+      G.cellMap '' ↑(σ.map ⟨Subtype.val, Subtype.val_injective⟩))
+    {Φ : Quad G.T N} {Φ' : Quad G.T' N} (hΦ : WalkFamilies.Admissible G.hD RW 𝔔 G.X Φ)
+    (hΦ' : WalkFamilies.Admissible G.hD' RW 𝔔' (G.τ.map '' G.X) Φ')
+    (hE : Φ'.EqOn (G.τ.transportQuad G.X Φ) (G.τ.map '' G.X)) :
+    lb hG hmn' ω' K' (G.lbMap b hb) (extP hmn' (G.lbMap b hb) (restrP σ' fun _ => 1)) Φ' =
+      lb hG hmn ω K b (extP hmn b (restrP σ fun _ => 1)) Φ := by
+  have hIm := G.image_cells X hXL hXX hN hN'
+  refine G.lb_cornerW hG hmn hmn' hv h4L hMw hn hsep hRM h4L' hMw' hn' hsep' hRM' hK hK' hδ hδ' hloc X hXL hXX hN hN'
+    hsm b hkb hb σ hσ σ' hσ' (fun ω₁ h => ?_) (fun ω₁ h => ?_) hΦ hΦ' hE
+  · have h1 := X_sub_Yminus (S := G.T) h
+    rwa [Yminus_eq, ← hXX] at h1
+  · have h1 := X_sub_Yminus (S := G.T') h
+    rwa [Yminus_eq, ← hIm] at h1
 end WGrid
 
 end GridMaps

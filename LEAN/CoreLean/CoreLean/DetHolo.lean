@@ -132,16 +132,17 @@ lemma jointSet_stable {𝔔 : DomFamily (S := S) (hM := hM) (hR := hR) (N := N)}
 include hG in
 /-- **`(w, t) ↦ l_b(t1_σ)` is jointly holomorphic** on the set of the pairs at which the quadruple is admissible on
 `Y⁻` and `|t| < e^{κ₁'}`. -/
-theorem fbS_joint (h4L : 4 < S.L) (hMw : (20 + 2 * RW) * S.L * S.L ^ S.mM ≤ S.L ^ m)
+theorem fbS_jointW (h4L : 4 < S.L) (hMw : (20 + 2 * RW) * S.L * S.L ^ S.mM ≤ S.L ^ m)
     (hn : S.Ω (n + 1) = ∅) (hRM : S.L ≤ S.R * S.L ^ S.mM)
     {𝔔 : DomFamily (S := S) (hM := hM) (hR := hR) (N := N)} (hloc : IsLocalDomains G 𝔔) {C δ : ℝ} {I : Type}
     {ω : I → RWalk hD RW} {bn : I → ℝ} {K : I → Quad S N → E →L[ℂ] E}
     (hK : IsWalkFamily G (dataKind S) (dataKind S) 𝔔 C 0 δ ω bn K) (hδ : 0 < δ) (b : SequenceIndex.LBond S)
     (σ : Finset (Pb hmn b)) {κp : ℝ} (hκ : 0 ≤ κp) (hδM : 2 ^ 14 * κp ≤ δ * (S.L : ℝ) ^ m) {Y : Set Torus}
-    (hY : Ysig hmn b σ ⊆ Y) (U : Config N (SequenceAverages.N0 S)) (v : Fm) {W : Type} [NormedAddCommGroup W]
+    (hY : Ysig hmn b σ ⊆ Y) {Wf : Set Fine} (hW : ∀ ω₁ : RWalk hD RW, Xplus n ω₁ ⊆ Y → ω₁.X ⊆ Wf)
+    (U : Config N (SequenceAverages.N0 S)) (v : Fm) {W : Type} [NormedAddCommGroup W]
     [NormedSpace ℂ W] (φ : W →L[ℂ] Fm) (hv : ∀ w, LieCQuad G (v + φ w)) :
     AnalyticOnNhd ℂ (fun p : W × (Pb hmn b → ℂ) => fbS hG hmn ω K b σ (Quad.move U (v + φ p.1)) p.2)
-      (jointSet (hD := hD) (RW := RW) (𝔔 := 𝔔) hmn (Yminus (S := S) (S.ef ⁻¹' Y)) U v φ b κp) := by
+      (jointSet (hD := hD) (RW := RW) (𝔔 := 𝔔) hmn Wf U v φ b κp) := by
   have dk := dataKind_isBlockNorm (N := N) S hRM
   have dks := dataKind_isSeminormKind (N := N) (S := S)
   intro p₁ hp₁
@@ -158,8 +159,8 @@ theorem fbS_joint (h4L : 4 < S.L) (hMw : (20 + 2 * RW) * S.L * S.L ^ S.mM ≤ S.
         Real.exp (16 * κp) * Real.exp (δ / 2 * (ω ι).dist y y') := fun s hs ι y y' =>
     paramP_walks hD h4L hMw hn hmn _ s hκ hδ hδM (fun c _ => hs c) (ω ι) y y'
   have hXσ : ∀ ι, (∀ c ∈ cellsP hmn (cell (piSide (S := S) m n) (kb m n b)) (ω ι), c ∈ σ') →
-      (ω ι).X ⊆ Yminus (S := S) (S.ef ⁻¹' Y) := fun ι h => by
-    refine X_sub_Yminus ((Xplus_sub_YSigma hmn (piSide_pos m n) (ω ι) h).trans ?_)
+      (ω ι).X ⊆ Wf := fun ι h => by
+    refine hW _ ((Xplus_sub_YSigma hmn (piSide_pos m n) (ω ι) h).trans ?_)
     rintro y (hy | hy)
     · exact hY (Or.inl hy)
     · obtain ⟨c, hc, hyc⟩ := Set.mem_iUnion₂.1 hy
@@ -201,9 +202,49 @@ theorem fbS_joint (h4L : 4 < S.L) (hMw : (20 + 2 * RW) * S.L * S.L ^ S.mM ≤ S.
       (Pi.single (M := fun _ => Mat) b ((basisC hG i : VC hG) : Mat))) (hA _) (hL _)
 
 include hG in
+/-- **`(w, t) ↦ l_b(t1_σ)` is jointly holomorphic** on the pairs at which the quadruple is admissible on `Y⁻` and
+`|t| < e^{κ₁'}` (`fbS_jointW`). -/
+theorem fbS_joint (h4L : 4 < S.L) (hMw : (20 + 2 * RW) * S.L * S.L ^ S.mM ≤ S.L ^ m)
+    (hn : S.Ω (n + 1) = ∅) (hRM : S.L ≤ S.R * S.L ^ S.mM)
+    {𝔔 : DomFamily (S := S) (hM := hM) (hR := hR) (N := N)} (hloc : IsLocalDomains G 𝔔) {C δ : ℝ} {I : Type}
+    {ω : I → RWalk hD RW} {bn : I → ℝ} {K : I → Quad S N → E →L[ℂ] E}
+    (hK : IsWalkFamily G (dataKind S) (dataKind S) 𝔔 C 0 δ ω bn K) (hδ : 0 < δ) (b : SequenceIndex.LBond S)
+    (σ : Finset (Pb hmn b)) {κp : ℝ} (hκ : 0 ≤ κp) (hδM : 2 ^ 14 * κp ≤ δ * (S.L : ℝ) ^ m) {Y : Set Torus}
+    (hY : Ysig hmn b σ ⊆ Y) (U : Config N (SequenceAverages.N0 S)) (v : Fm) {W : Type} [NormedAddCommGroup W]
+    [NormedSpace ℂ W] (φ : W →L[ℂ] Fm) (hv : ∀ w, LieCQuad G (v + φ w)) :
+    AnalyticOnNhd ℂ (fun p : W × (Pb hmn b → ℂ) => fbS hG hmn ω K b σ (Quad.move U (v + φ p.1)) p.2)
+      (jointSet (hD := hD) (RW := RW) (𝔔 := 𝔔) hmn (Yminus (S := S) (S.ef ⁻¹' Y)) U v φ b κp) :=
+  fbS_jointW hG hmn h4L hMw hn hRM hloc hK hδ b σ hκ hδM hY (fun _ h => X_sub_Yminus h) U v φ hv
+
+include hG in
 /-- **`lem:determinant-polymers`(ii), holomorphy: at a fixed gauge field `E^d(X)` is a holomorphic function of the
 forms**, at every point of a complex-linear family of `𝔤^c`-valued forms at which the quadruple is admissible on
 `X⁻`. -/
+theorem Ed_analyticAtW (h4L : 4 < S.L) (hMw : (20 + 2 * RW) * S.L * S.L ^ S.mM ≤ S.L ^ m)
+    (hn : S.Ω (n + 1) = ∅) (hRM : S.L ≤ S.R * S.L ^ S.mM)
+    {𝔔 : DomFamily (S := S) (hM := hM) (hR := hR) (N := N)} (hloc : IsLocalDomains G 𝔔) {C δ : ℝ} {I : Type}
+    {ω : I → RWalk hD RW} {bn : I → ℝ} {K : I → Quad S N → E →L[ℂ] E}
+    (hK : IsWalkFamily G (dataKind S) (dataKind S) 𝔔 C 0 δ ω bn K) (hδ : 0 < δ) {κ₁ : ℝ} (hκ : 1 ≤ κ₁)
+    (hδM : 2 ^ 14 * (κ₁ + 1) ≤ δ * (S.L : ℝ) ^ m) (Sset : Finset (SequenceIndex.LBond S)) (X : Finset Torus)
+    (U : Config N (SequenceAverages.N0 S)) (v : Fm) {W : Type} [NormedAddCommGroup W] [NormedSpace ℂ W]
+    [FiniteDimensional ℂ W] (φ : W →L[ℂ] Fm) (hv : ∀ w, LieCQuad G (v + φ w)) {w₀ : W} {Wf : Set Fine}
+    (hW : ∀ ω₁ : RWalk hD RW, Xplus n ω₁ ⊆ ⋃ c ∈ X, cell (piSide (S := S) m n) c → ω₁.X ⊆ Wf)
+    (hadm : Admissible hD RW 𝔔 Wf (Quad.move U (v + φ w₀))) :
+    AnalyticAt ℂ (fun w => Ed hG hmn ω K Sset X (Quad.move U (v + φ w))) w₀ := by
+  have hκp : 0 < κ₁ + 1 := by linarith
+  unfold Ed
+  refine analyticAt_const.mul (Finset.analyticAt_fun_sum _ fun b hb => ?_)
+  have hbX := (Finset.mem_filter.1 hb).2
+  set Y : Set Torus := ⋃ c ∈ X, cell (piSide (S := S) m n) c
+  have hF := fbS_jointW hG hmn h4L hMw hn hRM hloc hK hδ b (sigX hmn X b) hκp.le hδM (Ysig_sub hmn b hbX) hW U v φ
+    hv
+  refine term_holo (jointSet_open hmn hloc _ U v φ hv b (κ₁ + 1)) (jointSet_stable hmn _ U v φ b hκp)
+    (Finset.univ : Finset (Pb hmn b)).toList (sigX hmn X b) hF ⟨hadm, fun i => ?_⟩
+  simp only [Pi.zero_apply, norm_zero]
+  exact Real.exp_pos _
+
+include hG in
+/-- **`lem:determinant-polymers`(ii), holomorphy**, at a quadruple admissible on `X⁻` (`Ed_analyticAtW`). -/
 theorem Ed_analyticAt (h4L : 4 < S.L) (hMw : (20 + 2 * RW) * S.L * S.L ^ S.mM ≤ S.L ^ m)
     (hn : S.Ω (n + 1) = ∅) (hRM : S.L ≤ S.R * S.L ^ S.mM)
     {𝔔 : DomFamily (S := S) (hM := hM) (hR := hR) (N := N)} (hloc : IsLocalDomains G 𝔔) {C δ : ℝ} {I : Type}
@@ -214,17 +255,8 @@ theorem Ed_analyticAt (h4L : 4 < S.L) (hMw : (20 + 2 * RW) * S.L * S.L ^ S.mM �
     [FiniteDimensional ℂ W] (φ : W →L[ℂ] Fm) (hv : ∀ w, LieCQuad G (v + φ w)) {w₀ : W}
     (hadm : Admissible hD RW 𝔔 (Yminus (S := S) (S.ef ⁻¹' ⋃ c ∈ X, cell (piSide (S := S) m n) c))
       (Quad.move U (v + φ w₀))) :
-    AnalyticAt ℂ (fun w => Ed hG hmn ω K Sset X (Quad.move U (v + φ w))) w₀ := by
-  have hκp : 0 < κ₁ + 1 := by linarith
-  unfold Ed
-  refine analyticAt_const.mul (Finset.analyticAt_fun_sum _ fun b hb => ?_)
-  have hbX := (Finset.mem_filter.1 hb).2
-  set Y : Set Torus := ⋃ c ∈ X, cell (piSide (S := S) m n) c
-  have hF := fbS_joint hG hmn h4L hMw hn hRM hloc hK hδ b (sigX hmn X b) hκp.le hδM (Ysig_sub hmn b hbX) U v φ hv
-  refine term_holo (jointSet_open hmn hloc _ U v φ hv b (κ₁ + 1)) (jointSet_stable hmn _ U v φ b hκp)
-    (Finset.univ : Finset (Pb hmn b)).toList (sigX hmn X b) hF ⟨hadm, fun i => ?_⟩
-  simp only [Pi.zero_apply, norm_zero]
-  exact Real.exp_pos _
+    AnalyticAt ℂ (fun w => Ed hG hmn ω K Sset X (Quad.move U (v + φ w))) w₀ :=
+  Ed_analyticAtW hG hmn h4L hMw hn hRM hloc hK hδ hκ hδM Sset X U v φ hv (fun _ h => X_sub_Yminus h) hadm
 
 end WalkFamilies
 
