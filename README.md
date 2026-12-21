@@ -61,19 +61,19 @@ $$
 Each [infinite-volume limit](Continuum%20Limit%20Manuscripts/INFINITE_VOLUME.tex#L88-L102) $\mathcal W^\infty$ extends to disjoint rigid placements of the loops and satisfies the [Wilson-loop version of the Osterwalder–Schrader axioms](Continuum%20Limit%20Manuscripts/INFINITE_VOLUME.tex#L106-L147), except possibly clustering. Furthermore, each such limit is a probabilistic mixture of [ergodic states](Continuum%20Limit%20Manuscripts/INFINITE_VOLUME.tex#L1568-L1593) $W_\xi$ satisfying the same axioms and such that for all $X$
 
 $$
-\mathcal W^\infty(X)=\int_\Xi \mathcal W_\xi(X)\,\mathrm d\rho(\xi) .
+\mathcal W^\infty(X)=\int_\Xi \mathcal W_\xi(X) \mathrm{d}\rho(\xi) .
 $$
 
 In every ergodic state, connected correlations between Wilson loop ensembles decay
 
 $$
-\mathcal W_\xi(X\cup(Y+y))-\mathcal W_\xi(X)\mathcal W_\xi(Y) =O_{X,Y}(|y|^{-2})
+\mathcal W_\xi(X\cup(Y+y))-\mathcal W_\xi(X)\mathcal W_\xi(Y) =O_{X,Y}\left(|y|^{-2}\right)
 \quad (|y|\to\infty).
 $$
 
 **Theorem (Reconstruction of the Quantum Theory).** Every infinite-volume limit $\mathcal W^\infty$ admits a reconstruction on a Hilbert space $\mathcal H$ carrying a [positive-energy representation of the Poincaré group](Continuum%20Limit%20Manuscripts/INFINITE_VOLUME.tex#L1106-L1134) with an invariant vacuum $\Omega$. The reconstructed Wilson loops satisfy a [version of the Wightman axioms with Gevrey smearing in time](Continuum%20Limit%20Manuscripts/INFINITE_VOLUME.tex#L1272-L1315) and generate a [Haag–Kastler net](Continuum%20Limit%20Manuscripts/INFINITE_VOLUME.tex#L171-L179) on Minkowski space, [nontrivial in every double cone](Continuum%20Limit%20Manuscripts/INFINITE_VOLUME.tex#L1327-L1329).
 
-If the Wilson loop functional is ergodic, the [translation-invariant vacuum](Continuum%20Limit%20Manuscripts/INFINITE_VOLUME.tex#L1625-L1646) is unique up to phase.
+If the Wilson loop functional is ergodic, the [translation-invariant vacuum](Continuum%20Limit%20Manuscripts/INFINITE_VOLUME.tex#L1625-L1646) is unique up to a choice of phase.
 
 ## Progress of the Lean Formalisation
 
@@ -146,47 +146,7 @@ The [drafts reading guide](drafts/README.md) lists the supporting notes.
 | Full-sequence convergence for finite families of disjoint loops | **Conditional** | Lean [combines the coupling flow, uniform bound and cutoff comparison](LEAN/CoreLean/CoreLean/WilsonLoop/Proof/Reduction.lean#L83) and [deduces convergence from summability](LEAN/CoreLean/CoreLean/WilsonLoop/Sanity/Limit.lean#L25). |
 | RG construction for Theorem 1.5 | **Open** | [`exists_flowData_stoppingEstimates_of_window`](LEAN/CoreLean/CoreLean/WilsonLoop/Proof/Construction.lean#L239) requires one choice of flow and step coefficients satisfying both the stopping-scale and two-cutoff estimates. Its proof ends in `sorry`. |
 
-## Build
 
-Use a recent TeX Live or MiKTeX installation with pdfLaTeX, BibTeX and latexmk. Build the continuum-limit manuscript before the supplement, then rebuild the manuscript to resolve their mutual references.
-
-```sh
-cd "Continuum Limit Manuscripts"
-latexmk -pdf -interaction=nonstopmode -halt-on-error WILSON_LOOPS_CONTINUUM_LIMIT.tex
-latexmk -pdf -interaction=nonstopmode -halt-on-error BALABAN_SUPPLEMENT.tex
-latexmk -pdf -interaction=nonstopmode -halt-on-error WILSON_LOOPS_CONTINUUM_LIMIT.tex
-```
-
-For V5:
-
-```sh
-cd "Manuscripts under Construction"
-latexmk -pdf -interaction=nonstopmode -halt-on-error WILSON_FIRST_RG_STEP_V5.tex
-```
-
-The V5 folder includes the custom [preprint class](Manuscripts%20under%20Construction/preprint.cls) and V5 bibliography. The earlier manuscripts, summary and research programme use the standard `article` class. Build them with the same command and the appropriate `.tex` filename. Dependencies are listed in [TEX_PACKAGES.txt](Continuum%20Limit%20Manuscripts/TEX_PACKAGES.txt).
-
-Compilation checks the document build; it does not establish mathematical correctness.
-
-## Previous Versions
-
-The [Previous Versions folder](Previous%20Versions/) contains the earlier manuscripts and their saved PDFs.
-
-- **V1:** [PDF](Previous%20Versions/WILSON_FIRST_RG_STEP.pdf) and [LaTeX source](Previous%20Versions/WILSON_FIRST_RG_STEP.tex).
-- **V2:** [PDF](Previous%20Versions/WILSON_FIRST_RG_STEP_V2.pdf) and [LaTeX source](Previous%20Versions/WILSON_FIRST_RG_STEP_V2.tex).
-- **V3:** [PDF](Previous%20Versions/WILSON_FIRST_RG_STEP_V3.pdf) and [LaTeX source](Previous%20Versions/WILSON_FIRST_RG_STEP_V3.tex).
-- **V3 pedagogical summary:** [PDF](Previous%20Versions/V3_Pedagogical_Summary_2026_10_22.pdf) and [LaTeX source](Previous%20Versions/V3_Pedagogical_Summary_2026_10_22.tex).
-- **V4:** [PDF](Previous%20Versions/WILSON_FIRST_RG_STEP_V4.pdf) and [LaTeX source](Previous%20Versions/WILSON_FIRST_RG_STEP_V4.tex).
-
-
-## Manuscripts under Construction
-
-The [Manuscripts under Construction folder](Manuscripts%20under%20Construction/) contains:
-
-- **V5:** [PDF](Manuscripts%20under%20Construction/WILSON_FIRST_RG_STEP_V5.pdf), [LaTeX source](Manuscripts%20under%20Construction/WILSON_FIRST_RG_STEP_V5.tex), and [bibliography](Manuscripts%20under%20Construction/WILSON_FIRST_RG_STEP_V5.bib).
-- **Pedagogical summary (V4 companion):** [PDF](Manuscripts%20under%20Construction/V4_Pedagogical_Summary_2026_10_22.pdf) and [LaTeX source](Manuscripts%20under%20Construction/V4_Pedagogical_Summary_2026_10_22.tex).
-
-The summary gives a notation guide and explanations of the construction, estimates and two-loop result. The [continuum-limit manuscript](WILSON_LOOPS_CONTINUUM_LIMIT.pdf) gives the current first-step argument. V5 remains under construction.
 
 ## Licence
 
