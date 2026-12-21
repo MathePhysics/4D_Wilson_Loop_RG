@@ -194,7 +194,8 @@ lemma extForm_map {W : Set (Site (SequenceAverages.N0 G.T))} (hW : W ⊆ G.X)
 /-- **The moved forms of the charts of corresponding cubes correspond** (see the module documentation): for data `B`
 with values in `𝔤^c`, of norm less than the radii of both charts, and vanishing off the retained bonds of the support
 `W`, `𝔥'(B')(τx) = 𝔥(B)(x)` at the sites `x` of `X`, `B'` the data carried by `τ` to the support `τ(W)`. -/
-theorem movedForm_transport (hGc : IsClosed Gg.mats) (hm₁n : P.m₁ ≤ G.T.mM + G.n)
+theorem movedForm_transportN (hGc : IsClosed Gg.mats) (n' : ℕ) (hvd : G.τ.isId = false → ∀ μ, ((G.T.L ^ (P.m₁ + n' + 1) : ℕ) : ℤ) ∣ G.τ.v μ)
+    (hmn' : m ≤ P.m₁ + n' + 1)
     (hZX : G.T.ef ⁻¹' Z ⊆ G.X) (hZZ : G.T'.ef ⁻¹' Z' = G.τ.map '' (G.T.ef ⁻¹' Z))
     (ΩD : Set (Tor (ellT G.T.L G.T.mT))) (ΩD' : Set (Tor (ellT G.T'.L G.T'.mT)))
     (hRM : 2 * (A).L ≤ (A).R * (A).L ^ (A).mM) (hWide : (A).IsWide ΩD) (hΩ₂ : (A').IsWide ΩD')
@@ -248,7 +249,7 @@ theorem movedForm_transport (hGc : IsClosed Gg.mats) (hm₁n : P.m₁ ≤ G.T.mM
   -- the interior data and their size
   have hn₀ : ‖zeroOff (M) (G.T.ef ⁻¹' ΩD) B‖ < min r₁ r₂ := (norm_zeroOff_le _ _ B).trans_lt hB
   have hl₀ : ∀ c, zeroOff (M) (G.T.ef ⁻¹' ΩD) B c ∈ Gg.lieC := zeroOff_mem _ _ (zero_mem_lieC hG) hBl
-  have hcomp := G.cube_comparison_transport P hm hm' hmc hmc' Z Z' hm₁ hGc hΩ hΩX hmM hm₁n hsm hsm' hZX hZZ ΩD ΩD'
+  have hcomp := G.cube_comparison_transportN P hm hm' hmc hmc' Z Z' hm₁ hGc hΩ hΩX hmM n' hvd hmn' hsm hsm' hZX hZZ ΩD ΩD'
     hRM hWide hWX hW' R hR1 hbox hRN hRN' hRR hRrad hRb hRs hRs' hNbig hNbig' V₀ V₀' hV₀ D₁ F₁ D₂ F₂ hInner₁
     hInner₂ hCov₁ hCov₂ _ hn₀ hl₀ (zeroOff_zeroOff (M) (G.T.ef ⁻¹' ΩD) B)
   -- the comparison solution at the interior data vanishes off the inner domain
@@ -262,6 +263,49 @@ theorem movedForm_transport (hGc : IsClosed Gg.mats) (hm₁n : P.m₁ ≤ G.T.mM
   rw [e2, e1, e3, ← hcomp]
   have ht := G.transportF1L_map_supp _ hvan hx μ
   refine (congrArg₂ (· + ·) ht hext :)
+
+
+/-- The statement with `m₁ ≤ m_M + n` in place of the divisibility of the vector of `τ` (`minGrid_hvd`). -/
+theorem movedForm_transport (hGc : IsClosed Gg.mats) (hm₁n : P.m₁ ≤ G.T.mM + G.n)
+    (hZX : G.T.ef ⁻¹' Z ⊆ G.X) (hZZ : G.T'.ef ⁻¹' Z' = G.τ.map '' (G.T.ef ⁻¹' Z))
+    (ΩD : Set (Tor (ellT G.T.L G.T.mT))) (ΩD' : Set (Tor (ellT G.T'.L G.T'.mT)))
+    (hRM : 2 * (A).L ≤ (A).R * (A).L ^ (A).mM) (hWide : (A).IsWide ΩD) (hΩ₂ : (A').IsWide ΩD')
+    (hWX : G.T.ef ⁻¹' ΩD ⊆ G.X) (hW' : G.τ.map '' (G.T.ef ⁻¹' ΩD) = G.T'.ef ⁻¹' ΩD')
+    (R : ℕ) (hR1 : 1 ≤ R)
+    (hbox : ∀ y, G.T.ef y ∈ ΩD → ∀ w : Fin 4 → ℤ, (∀ i, |w i| ≤ (R : ℤ)) → ofs y w ∈ G.X)
+    (hRN : 4 * (R : ℤ) < (SequenceAverages.N0 G.T : ℤ)) (hRN' : 4 * (R : ℤ) < (SequenceAverages.N0 G.T' : ℤ))
+    (hRR : ∀ j ≤ m, 2 * (Blocks.half G.T.L j : ℤ) + (radW (SequenceAverages.hS G.T) j : ℤ) + 1 ≤ (R : ℤ))
+    (hRrad : ∀ j ≤ m, (radL (SequenceAverages.hS G.T) j 0 : ℤ) ≤ (R : ℤ))
+    (hRb : ∀ j ≤ m, (G.S.L : ℤ) ^ (j - 1) * (((4 * SequenceAverages.hS (M) + 1 : ℕ) : ℤ) + 1) +
+      ((G.S.L ^ j : ℕ) : ℤ) ≤ (R : ℤ))
+    (hRs : ∀ c : LBond (M),
+      2 * (G.S.L ^ (c.1.1 - 1) * (4 * SequenceAverages.hS (M) + 1 + 1)) < SequenceAverages.N0 G.T)
+    (hRs' : ∀ c : LBond (M),
+      2 * (G.S.L ^ (c.1.1 - 1) * (4 * SequenceAverages.hS (M) + 1 + 1)) < SequenceAverages.N0 G.T')
+    (hNbig : ∀ c : LBond (M), ∀ j < c.1.1, 2 * ((7 * SequenceAverages.hS (M) + 2 : ℕ) : ℤ) <
+      (MultiscaleAverages.nn (SequenceAverages.hS (M)) (M).mT (M).k j : ℤ))
+    (hNbig' : ∀ c : LBond (M), ∀ j < c.1.1, 2 * ((7 * SequenceAverages.hS (M) + 2 : ℕ) : ℤ) <
+      (MultiscaleAverages.nn (SequenceAverages.hS (M')) (M').mT (M').k j : ℤ))
+    (V₀ : LBond (A) → (Matrix (Fin N) (Fin N) ℂ)ˣ) (V₀' : LBond (A') → (Matrix (Fin N) (Fin N) ℂ)ˣ)
+    (hV₀ : ∀ c hc hend, V₀' (G.minLbMap hm hm' hmc hmc' Z Z' hΩ hΩX hmM hsm hsm' c hc hend) = V₀ c)
+    (D₁ : Form1 N (SequenceAverages.N0 (A)) → BlockFormDirichlet.retainedLayerBonds (A) ΩD → Mat)
+    (F₁ : lieForms (n := SequenceAverages.N0 (A)) hG → Form1 N (SequenceAverages.N0 (A)))
+    (D₂ : Form1 N (SequenceAverages.N0 (A')) → BlockFormDirichlet.retainedLayerBonds (A') ΩD' → Mat)
+    (F₂ : lieForms (n := SequenceAverages.N0 (A')) hG → Form1 N (SequenceAverages.N0 (A')))
+    {r₁ δ βb B₆ B₆' r₂ δ' βb' B₆₂ B₆₂' : ℝ}
+    (hInner₁ : RetainedSupportedInnerBackgroundAt (S := A) hG ΩD oneC V₀ D₁ F₁ r₁ δ βb B₆ B₆')
+    (hInner₂ : RetainedSupportedInnerBackgroundAt (S := A') hG ΩD' oneC V₀' D₂ F₂ r₂ δ' βb' B₆₂ B₆₂')
+    (hCov₁ : RetainedSupportInnerCovariance hG (A) ΩD oneC V₀ D₁ F₁ r₁)
+    (hCov₂ : RetainedSupportInnerCovariance hG (A') ΩD' oneC V₀' D₂ F₂ r₂)
+    {W : Set (Site (SequenceAverages.N0 G.T))} (hW : W ⊆ G.X) (hΩW : G.T.ef ⁻¹' ΩD ⊆ W)
+    (B : LBond (A) → Mat) (hB : ‖B‖ < min r₁ r₂) (hBl : ∀ c, B c ∈ Gg.lieC) (hBz : zeroOff (M) W B = B)
+    {x : Site (SequenceAverages.N0 G.T)} (hx : x ∈ G.X) (μ : Fin 4) :
+    retainedSupportMovedForm (S := A') hG (G.τ.map '' W) ΩD' hΩ₂ oneC V₀' D₂ F₂
+        (G.rowMap hm hm' hmc hmc' Z Z' hW hΩ hΩX hmM hsm hsm' B) μ (G.τ.map x) =
+      retainedSupportMovedForm (S := A) hG W ΩD hWide oneC V₀ D₁ F₁ B μ x :=
+  G.movedForm_transportN P hm hm' hmc hmc' Z Z' hm₁ hΩ hΩX hmM hsm hsm' hGc _ (G.minGrid_hvd hm₁n) (by omega)
+    hZX hZZ ΩD ΩD' hRM hWide hΩ₂ hWX hW' R hR1 hbox hRN hRN' hRR hRrad hRb hRs hRs' hNbig hNbig' V₀ V₀' hV₀
+    D₁ F₁ D₂ F₂ hInner₁ hInner₂ hCov₁ hCov₂ hW hΩW B hB hBl hBz hx μ
 
 end WGrid
 end GridMaps
