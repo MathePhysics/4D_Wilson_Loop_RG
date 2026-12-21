@@ -57,11 +57,15 @@ $$
 \xrightarrow{k\to\infty}
 \mathcal W^\infty(C_1,\ldots,C_n)\in\mathbb C.
 $$
+
 Each [infinite-volume limit](Continuum%20Limit%20Manuscripts/INFINITE_VOLUME.tex#L88-L102) $\mathcal W^\infty$ extends to disjoint rigid placements of the loops and satisfies the [Wilson-loop version of the Osterwalder–Schrader axioms](Continuum%20Limit%20Manuscripts/INFINITE_VOLUME.tex#L106-L147), except possibly clustering. Furthermore, each such limit is a probabilistic mixture of [ergodic states](Continuum%20Limit%20Manuscripts/INFINITE_VOLUME.tex#L1568-L1593) $W_\xi$ satisfying the same axioms and such that for all $X$
+
 $$
-    \mathcal W^\infty(X)=\int_\Xi \mathcal W_\xi(X)\,\mathrm d\rho(\xi) .
+\mathcal W^\infty(X)=\int_\Xi \mathcal W_\xi(X)\,\mathrm d\rho(\xi) .
 $$
+
 In every ergodic state, connected correlations between Wilson loop ensembles decay
+
 $$
 \mathcal W_\xi(X\cup(Y+y))-\mathcal W_\xi(X)\mathcal W_\xi(Y) =O_{X,Y}(|y|^{-2})
 \quad (|y|\to\infty).
