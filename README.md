@@ -44,7 +44,7 @@ F_K(C_1,\ldots,C_n)
 .
 $$
 
-The statement holds for every finite number of disjoint loops, and the family of limiting correlation functions is [nontrivial](WILSON_LOOPS_CONTINUUM_LIMIT.pdf#page=201). The manuscript also establishes [reflection positivity](WILSON_LOOPS_CONTINUUM_LIMIT.pdf#page=10) and [torus covariance](WILSON_LOOPS_CONTINUUM_LIMIT.pdf#page=9) under the conditions stated there. The RG parameters and the coupling threshold are uniform for loops with a given shape bound, independently of their lengths and number.
+The statement holds for every finite number of disjoint loops, and the family of limiting correlation functions is [nontrivial](WILSON_LOOPS_CONTINUUM_LIMIT.pdf#page=193). The manuscript also establishes [reflection positivity](WILSON_LOOPS_CONTINUUM_LIMIT.pdf#page=9) and [torus covariance](WILSON_LOOPS_CONTINUUM_LIMIT.pdf#page=9) under the conditions stated there. The RG parameters and the coupling threshold are uniform for loops with a given shape bound, independently of their lengths and number.
 
 We also establish [non-Gaussianity](WILSON_LOOPS_CONTINUUM_LIMIT.pdf), in the sense that our correlation functions cannot be obtained from free, i.e. Abelian, Yang–Mills theory.
 
@@ -73,7 +73,7 @@ If the Wilson loop functional is ergodic, the [translation-invariant vacuum](Con
 
 ## Progress of the Lean Formalisation
 
-The [Lean proof of Theorem 1.5](LEAN/CoreLean/CoreLean/WilsonLoop/MainTheorem.lean#L26) is incomplete. The [axiom audit](LEAN/CoreLean/CoreLean/WilsonLoop/Axioms.lean#L20) records its dependence on `sorryAx`. The current Lean statement also leaves the perimeter and corner coefficients existential. The manuscript fixes them through the RG construction.
+The [Lean proof of Theorem 1.5](LEAN/CoreLean/CoreLean/WilsonLoop/MainTheorem.lean#L80) is incomplete. The [axiom audit](LEAN/CoreLean/CoreLean/WilsonLoop/Axioms.lean#L20) records its dependence on `sorryAx`. The current Lean statement also leaves the perimeter and corner coefficients existential. The manuscript fixes them through the RG construction.
 
 | Result | Lean verification |
 |---|---|
@@ -118,7 +118,7 @@ The [drafts reading guide](drafts/README.md) lists the supporting notes.
 | Gauge covariance | **Proved** | [Curvature and current](LEAN/CoreLean/CoreLean/Hessian.lean) transform covariantly under gauge transformations with values in the stabiliser of the complexified Lie algebra, in particular in the gauge group itself. |
 | Minimiser and background field | **Proved** | The [background-field theorem](LEAN/CoreLean/CoreLean/RetainedBackgroundField.lean#L53) and the [moved minimiser on a support](LEAN/CoreLean/CoreLean/RetainedSupportMovedMinimiserTheorem.lean) are proved under their stated hypotheses. |
 | Unit-lattice covariance | **Proved** | The [core audit](LEAN/CoreLean/CoreLean/Audit/Core.lean) covers parts (i)–(iv). The [walk expansion in part (v)](LEAN/CoreLean/CoreLean/P3V3b.lean#L38) is proved on the torus. |
-| Walks and local remainders | **Partial** | Lean proves [admissibility on the torus](LEAN/CoreLean/CoreLean/SA2l.lean#L27) and [gauge invariance of the local remainder](LEAN/CoreLean/CoreLean/RemVgGauge.lean#L29). The Wilson-loop construction still assumes several [walk estimates](LEAN/CoreLean/CoreLean/WilsonLoop/Core/StepWalksExistence.lean#L212), including those for the resolvent and inverse square root. |
+| Walks and local remainders | **Partial** | Lean proves [admissibility on the torus](LEAN/CoreLean/CoreLean/SA2l.lean#L27) and [gauge invariance of the local remainder](LEAN/CoreLean/CoreLean/RemVgGauge.lean#L29). The Wilson-loop construction still assumes several [walk estimates](LEAN/CoreLean/CoreLean/WilsonLoop/Core/StepWalksExistence.lean#L218-L295), including those for the resolvent and inverse square root. |
 | Fluctuation integral | **Partial** | The [polymer expansion and logarithm](LEAN/CoreLean/CoreLean/WilsonLoop/Core/FluctuationIntegralTheorem.lean#L359) are formalised for prescribed fluctuation data. The [activity estimates](LEAN/CoreLean/CoreLean/WilsonLoop/Core/ActivityTerm.lean#L783) and the [change of variables in the RG step](LEAN/CoreLean/CoreLean/WilsonLoop/Core/StepIdentity.lean#L834) have open proofs. |
 | Densities and the large-field operation | **Partial** | Lean verifies the [initial density](LEAN/CoreLean/CoreLean/WilsonLoop/Core/InitialDensity.lean#L176) and defines the [R-operation on a density](LEAN/CoreLean/CoreLean/WilsonLoop/Core/ROperationDensity.lean#L443). The induction requires further [boundary](LEAN/CoreLean/CoreLean/WilsonLoop/Core/BoundaryChangeProp.lean#L619) and [component estimates](LEAN/CoreLean/CoreLean/WilsonLoop/Core/BoxBackground.lean#L534). |
 
