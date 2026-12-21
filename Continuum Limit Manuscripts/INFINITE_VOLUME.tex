@@ -131,7 +131,7 @@ The same identity holds for the finite cumulants.
 are positive semidefinite.
 \item \emph{Clustering.}
 \label{thm:cluster-decay}
-There are a compact metrisable space $\Xi $, a probability measure $\rho $ of full support on $\Xi $, and functions $\mathcal W_\xi $ satisfying (i)--(iii) such that
+There are a compact metrisable space $\Xi $, a probability measure $\rho $ of full support on $\Xi $, and states $\mathcal W_\xi $ ergodic under translations and satisfying (i)--(iii) such that
 \begin{equ}
 \label{eq:cluster-mixture}
 \CW(X) = \int_\Xi \mathcal W_\xi (X)\, \dd \rho (\xi )\; .
@@ -140,7 +140,7 @@ For any fixed lists $X,Y$ and all sufficiently large $\abs y$,
 \begin{equ}[eq:cluster-decay]
     \abs {\mathcal W_\xi (X \cup (Y + y)) - \mathcal W_\xi (X)\mathcal W_\xi (Y)} \leqslant C_{X,Y}\abs y^{-2}\; ,
 \end{equ}
-uniformly in $\xi $ and locally uniformly in the placements within each list. Every component satisfies the small-square limits \eqref{eq:square-limits} with the same constant $m_\pi $.
+uniformly in $\xi $ and locally uniformly in the placements within each list. Each $\mathcal W_\xi $ satisfies the small-square limits \eqref{eq:square-limits} with the same constant $m_\pi $.
 
 Each $\mathcal W_\xi $ can be obtained as a common subsequential limit on all disjoint placed lists by choosing a joint law for the boundary fields on two receding time faces of a cylinder with periodic spatial directions. For any prescribed countable family of lists, in particular all native lists, deterministic boundary fields suffice.
 \end{enumerate}
@@ -148,17 +148,17 @@ Each $\mathcal W_\xi $ can be obtained as a common subsequential limit on all di
 
 In Section~\ref{sec:separation} reflection positivity controls the variation of the correlation as we move two ensembles apart along the normal to a separating coordinate plane. To compare different directions we use two lattices with a common coarser grid, following \rotref{6690-L6746}{P.~Paulovics}. Section~\ref{sec:rotations} proves (i)--(iii). In particular the difference between the correlations of any two native placements of the same ensemble class tends to zero along the full sequence of periods (Corollary~\ref{cor:native-differences}).
 
-The bound \eqref{eq:cluster-decay} concerns the components of the periodic limit. To see what it gives for the periodic limit itself, place a spatial loop $C$ and its conjugate at a time separation $t$. By \eqref{eq:cluster-mixture} and \eqref{eq:cluster-decay},
+The bound \eqref{eq:cluster-decay} holds for each ergodic state $\mathcal W_\xi $. To see what it gives for the periodic limit itself, place a spatial loop $C$ and its conjugate at a time separation $t$. By \eqref{eq:cluster-mixture} and \eqref{eq:cluster-decay},
 \begin{equ}
     \lim_{t \to \infty } \Bigl (\CW\bigl (\bar C \cup (C + te_0)\bigr ) - \abs {\CW(C)}^2\Bigr ) = \int_\Xi \abs {\mathcal W_\xi (C) - \CW(C)}^2\, \dd \rho (\xi )\; .
 \end{equ}
-Thus the limiting connected correlation is the variance of the one-loop expectation over the components. Whether each periodic limit consists of a single component and whether the periodic limit is independent of the subsequence are open questions.
+Thus the limiting connected correlation is the variance of the one-loop expectation with respect to $\rho $. Whether each periodic limit is itself ergodic and whether the periodic limit is independent of the subsequence are open questions.
 
 Section~\ref{sec:cluster} proves (iv). The choice of boundary conditions in Section~\ref{sec:cluster-faces} affects only the joint law of the fields on the two time faces. The conditional law in the interior is the Wilson law with the original bare coupling, and the loop normalisations are the same as before.
 
 \subsection{Reconstruction and the Haag--Kastler Net}
 
-Let $F$ be a periodic extension $\CW$ of Theorem~\ref{thm:euclidean} or one of its components $\mathcal W_\xi $. Let $\theta $ be reflection in $x_0 = 0$. On the free span of lists strictly in positive time we put
+Let $F$ be a periodic extension $\CW$ of Theorem~\ref{thm:euclidean} or one of the ergodic states $\mathcal W_\xi $. Let $\theta $ be reflection in $x_0 = 0$. On the free span of lists strictly in positive time we put
 \begin{equ}
     \langle [X],[Y]\rangle = F(\theta \bar X \cup Y)\; .
 \end{equ}
@@ -178,7 +178,7 @@ Let $F$ be as above.
 \end{enumerate}
 \end{theorem}
 
-We first carry out the reconstruction for the periodic limits in Section~\ref{sec:minkowski}. To prove clustering in Section~\ref{sec:cluster} we compress the loop insertions to $\ker H$ and bound the contribution of the positive energies to a correlation at large separation. The compressed operators commute, and the spectrum of the commutative algebra they generate gives the space $\Xi $ in \eqref{eq:cluster-mixture}. We then carry out the reconstruction in each component. For the periodic subsequential limits themselves we make no claim of vacuum uniqueness.
+We first carry out the reconstruction for the periodic limits in Section~\ref{sec:minkowski}. To prove clustering in Section~\ref{sec:cluster} we compress the loop insertions to $\ker H$ and bound the contribution of the positive energies to a correlation at large separation. The compressed operators commute, and the spectrum of the commutative algebra they generate gives the space $\Xi $ in \eqref{eq:cluster-mixture}. We then carry out the reconstruction for each ergodic state $\mathcal W_\xi $. For the periodic subsequential limits themselves we make no claim of vacuum uniqueness.
 
 \section{The Normalisation on a Torus}
 \label{sec:box-symmetry}
@@ -1485,7 +1485,7 @@ At strictly positive Euclidean time differences one recovers the spatial loop co
 \section{Decay of Correlations}
 \label{sec:cluster}
 
-We prove the clustering assertion of Theorem~\ref{thm:euclidean}\ref{thm:cluster-decay} and complete the proof of Theorem~\ref{thm:haag-kastler} for the components. Fix a periodic limit $\CW$ as in \eqref{eq:rotated-limit}. To obtain the decomposition \eqref{eq:cluster-mixture} we consider the action of the loop insertions on the space of vectors of energy zero.
+We prove the clustering assertion of Theorem~\ref{thm:euclidean}\ref{thm:cluster-decay} and complete the proof of Theorem~\ref{thm:haag-kastler} for the ergodic states $\mathcal W_\xi $. Fix a periodic limit $\CW$ as in \eqref{eq:rotated-limit}. To obtain the decomposition \eqref{eq:cluster-mixture} we consider the action of the loop insertions on the space of vectors of energy zero.
 
 Let $P$ project onto $\mathcal H_0=\ker H$. For a list $X$ in a ball of radius $r$ about the origin and $a>r$ put
 \begin{equ}
@@ -1565,7 +1565,7 @@ In the common history, first integrate the words at $r+1$ for one step. At its o
 Expand the sixteen differences in $Q_K(H_{r+1,K}-H_{r,K})^{16}$. The common value cancels and the coupling errors are bounded by $C_b q^r$ after increasing $q$ if necessary. Taking roots and summing from $r$ to $N-1$ proves the lemma.
 \end{proof}
 
-\subsection{The Component Functions}
+\subsection{The Ergodic States}
 
 The unital $C^*$-algebra generated on $\mathcal H_0$ by the $D_X$ is commutative and $\Omega $ is cyclic since the $P[X]$ span a dense subspace. To obtain invariance under reflections it suffices to show $D_F=0$ for a real test $F$ odd under time reflection. Then $D_F^*=-D_F$. Average $m$ real copies of $H_{r,K}(F)$ along a time row at spacing $2bl$ with $l$ a positive integer, extending the construction by linearity. In the second moment equal indices cost $C_{F,r}/m$. For distinct indices Lemma~\ref{lem:cluster-approx} and the mixed chessboard inequality allow both copies to be replaced by the original insertions at cost $C_F\eta^r$ in the ordered upper limits, since $Q_K(I_K)$ is bounded on the fixed cube. By \eqref{eq:cluster-op} the resulting values tend as $l\to \infty $ to
 \begin{equ}
@@ -1573,11 +1573,11 @@ The unital $C^*$-algebra generated on $\mathcal H_0$ by the $D_X$ is commutative
 \end{equ}
 Letting $m\to \infty $ and then $r\to \infty $ gives $D_F\Omega =0$ by nonnegativity, hence $D_F=0$ by cyclicity and commutativity. Applying this to the odd parts of real and imaginary parts gives $D_{\theta X}=D_X$ and $D_{\bar X}=D_X^*$.
 
-On the character space $\Xi $ of this algebra put $\mathcal W_\xi (X)=\xi (D_X)$. Let $\rho $ be the probability representing the vector state of $\Omega $ under the identification with $C(\Xi )$. This gives \eqref{eq:cluster-mixture} with full support, since any continuous function annihilating $\Omega $ annihilates a dense subspace. The components are Euclidean invariant, and \eqref{eq:cluster-op} gives \eqref{eq:cluster-decay}. For lists $X_i$ strictly between times zero and $a$, put $V_i=A_a(X_i)$. Then
+On the character space $\Xi $ of this algebra put $\mathcal W_\xi (X)=\xi (D_X)$. Let $\rho $ be the probability representing the vector state of $\Omega $ under the identification with $C(\Xi )$. This gives \eqref{eq:cluster-mixture} with full support, since any continuous function annihilating $\Omega $ annihilates a dense subspace. Each $\mathcal W_\xi $ is Euclidean invariant, and \eqref{eq:cluster-op} gives \eqref{eq:cluster-decay}. For lists $X_i$ strictly between times zero and $a$, put $V_i=A_a(X_i)$. Then
 \begin{equ}
 D_{\Theta X_i\cup X_j}=P V_i^*V_j|_{\mathcal H_0}\; ,\qquad D_{\Theta X_i\cup X_j}-D_{X_i}^*D_{X_j} =P V_i^*(1-P)V_j|_{\mathcal H_0}\; .
 \end{equ}
-Both matrices are positive, also after evaluation at $\xi $. In particular each component is reflection positive. The empty list gives the identity on $\mathcal H_0$, and reordering a list preserves its insertion, hence also its value in every component. In its reflection space \eqref{eq:cluster-decay} bounds $a(t)$ at large separations. Iterating the \hyperref[proof:time-contractions]{midpoint inequality} $a(t)^2\leqslant a(0)a(2t)$ therefore gives time contractions even before using continuity. Their matrix elements converge by \eqref{eq:cluster-decay} to those of the vacuum projection on a dense span. The invariant subspace is therefore one-dimensional.
+Both matrices are positive, also after evaluation at $\xi $. In particular each $\mathcal W_\xi $ is reflection positive. The empty list gives the identity on $\mathcal H_0$, and reordering a list preserves its insertion, hence also its value under each $\mathcal W_\xi $. In the reflection space of $\mathcal W_\xi $ \eqref{eq:cluster-decay} bounds $a(t)$ at large separations. Iterating the \hyperref[proof:time-contractions]{midpoint inequality} $a(t)^2\leqslant a(0)a(2t)$ therefore gives time contractions even before using continuity. Their matrix elements converge by \eqref{eq:cluster-decay} to those of the vacuum projection on a dense span. The invariant subspace is therefore one-dimensional, so $\mathcal W_\xi $ is ergodic under translations.
 
 For a cell test $F$ formed from lists, with lattice representative $F_K$, we have
 \begin{equ}
@@ -1586,7 +1586,7 @@ For a cell test $F$ formed from lists, with lattice representative $F_K$, we hav
 \end{equ}
 Indeed place $2m$ copies in a time row, alternating $F$ with its reflected conjugate in cells of opposite parity. Corollary~\ref{cor:one-row} bounds the absolute expectation by the root to power $2m$. Take the two limits and then send the separations to infinity at fixed $m$. In successive time intervals $T(t)\to P$ strongly, giving $\langle \Omega ,(D_F^*D_F)^m\Omega \rangle $ on the left. Take $2m$-th roots and let $m\to \infty $, using full support.
 
-For differences of nearby placements, shortening to a fixed cube gives continuity in operator norm by Section~\ref{sec:tilted-periods}. Thus the component functions are continuous uniformly in $\xi $, and the algebra is separable by finite nets on compact placement sets. Hence $\Xi $ is metrisable. For the two tests \eqref{eq:square-tests} the right side of \eqref{eq:cluster-root} tends to zero by the reflected product estimate with \eqref{eq:running-insertions} and the pressure bound in the proof of Theorem~\ref{thm:nontrivial}. Translation invariance removes the average over centres, proving \eqref{eq:square-limits} uniformly in $\xi $. The limit of the connected correlation of $\Theta X$ and $\tau_t X$ in the original state is
+For differences of nearby placements, shortening to a fixed cube gives continuity in operator norm by Section~\ref{sec:tilted-periods}. Thus the functions $\mathcal W_\xi $ are continuous uniformly in $\xi $, and the algebra is separable by finite nets on compact placement sets. Hence $\Xi $ is metrisable. For the two tests \eqref{eq:square-tests} the right side of \eqref{eq:cluster-root} tends to zero by the reflected product estimate with \eqref{eq:running-insertions} and the pressure bound in the proof of Theorem~\ref{thm:nontrivial}. Translation invariance removes the average over centres, proving \eqref{eq:square-limits} uniformly in $\xi $. The limit of the connected correlation of $\Theta X$ and $\tau_t X$ in the original state is
 \begin{equ}
 \int_\Xi \abs {\mathcal W_\xi (X)-\CW(X)}^2\, \dd \rho (\xi )\; .
 \end{equ}
@@ -1622,14 +1622,14 @@ M_X(w)= \frac {\int I_K(X)(U_+,w)e^{-g_0^{-2}B(U_+,w)}\, \dd U_+} {\int e^{-g_0^
 \end{equ}
 The plaquettes in the faces cancel in this ratio. Thus the cylinder has the original Wilson law at fixed $w$ and we have conditioned only the distribution of $w$. For a prescribed countable family take successively more of its members in the inequalities above, with tolerances tending to zero. Choosing a face configuration from each positive probability event gives deterministic boundary conditions for that family.
 
-\subsection{Locality in Each Component}
+\subsection{Locality in Each Ergodic State}
 
-\begin{proof}[Conclusion of the proof of Theorem~\ref{thm:haag-kastler} for the components]
+\begin{proof}[Conclusion of the proof of Theorem~\ref{thm:haag-kastler} for the ergodic states]
 Theorem~\ref{thm:poincare} applies by continuity, Euclidean invariance, and reflection positivity. For lists $F,X$ in the time intervals $(0,b),(0,s)$ put $V=A_b(F)$ and $A=A_s(X)$, allowing linear combinations. By composition both sides of
 \begin{equ}
 P V^*A^*A V|_{\mathcal H_0}\leqslant \norm A^2 P V^*V|_{\mathcal H_0}
 \end{equ}
-belong to the commutative algebra. Evaluation at $\xi_*$ bounds the squared component norm of $[X\cup \tau_s F]$ by $\norm A^2$ times that of $[F]$. Thus Lemma~\ref{lem:width-bound} and the estimates of Section~\ref{sec:time-smearing} hold in the component.
+belong to the commutative algebra. Evaluation at $\xi_*$ bounds the squared norm in the reflection space of $\mathcal W_{\xi_*}$ of $[X\cup \tau_s F]$ by $\norm A^2$ times that of $[F]$. Thus Lemma~\ref{lem:width-bound} and the estimates of Section~\ref{sec:time-smearing} hold in this space.
 
 For the two reflections we work on the original tori. Choose real tests $G_m$ such that $\abs {\mathcal W_\xi (G_m)}^4\, \dd \rho (\xi )$ are probabilities tending weakly to the point mass at $\xi_*$. Indeed by \eqref{eq:cluster-op} the linear span of the $D_X$ is uniformly dense in the algebra, since its closure contains products. Take real continuous functions supported in shrinking neighbourhoods of $\xi_*$, normalise in $L^4(\rho )$, approximate uniformly by real tests, and renormalise.
 
@@ -1639,7 +1639,7 @@ Use a product of free ultrafilters in this order. In Section~\ref{sec:two-reflec
 \begin{equ}
 J_n(F\cup G\cup \sigma G)\; ,\qquad J_n^x(F\cup \sigma G\cup \theta \sigma G)
 \end{equ}
-respectively, extending union by linearity. Both scalar products give the four insertions by reflection, so these are isometries for the component. For upper left tests $F,H$ use $F\cup G,H\cup G$ in the two quadrant integrals there. The spatial representative supplies the other two factors in the right half, so Fubini gives \eqref{eq:two-cut} for the component. For contractions the squared norm of the representing vector is bounded as there by
+respectively, extending union by linearity. Both scalar products give the four insertions by reflection, so these are isometries for $\mathcal W_{\xi_*}$. For upper left tests $F,H$ use $F\cup G,H\cup G$ in the two quadrant integrals there. The spatial representative supplies the other two factors in the right half, so Fubini gives \eqref{eq:two-cut} for $\mathcal W_{\xi_*}$. For contractions the squared norm of the representing vector is bounded as there by
 \begin{equ}
 \norm {J_n(F\cup \sigma \bar F\cup G\cup \sigma G)} \norm {J_n(H\cup \sigma \bar H\cup G\cup \sigma G)}\; .
 \end{equ}

@@ -22,15 +22,15 @@ Nothing in this repository should be considered an academically rigorous, “pub
 The ongoing work contained in the drafts is of varying status and annotated within the drafts. In parallel, LEAN certificates of this work are also being generated (people who wish to join may find this the easiest and most fertile ground to start with).
 
 
-## Main Theorem
+## Main Theorems
 
-Our work focuses solely on giving a robust construction of the correlation functions of renormalised Wilson loops in **finite volume**. We are currently not pursuing an infinite-volume construction, since (as per our personal judgment), the lack of a viable route for proving the existence of a mass gap makes it fundamentally less interesting (other people may disagree with us with good reason).
+We believe that we have LLM-generated proofs of the following results.
 
-We believe that we have an LLM-generated proof of the following result.
+### Finite volume
 
 **Theorem (Continuum Limit of Renormalised Wilson Loops).** Let $G$ be a compact connected simple Lie group and fix a four-dimensional periodic torus admitted by Bałaban's construction. There is a threshold $\bar g_0>0$, such that for any physical coupling $\bar g \in (0,\bar g_0)$ at scale $u$ the following holds:
 
-For any integer $n\geqslant 1$, let $C_1,\ldots,C_n$ be a fixed family of pairwise vertex-disjoint admissible oriented lattice loops, which may wind around the torus, with vertices on a common lattice of spacing $uL^{-q}$. For each $i$, let $\chi_i$ be a normalised irreducible character of $G$.
+For any integer $n\geqslant 1$, let $C_1,\ldots,C_n$ be a fixed family of pairwise vertex-disjoint admissible oriented lattice loops, which may wind around the torus, with vertices on a common lattice of spacing $uL^{-q}$ for sufficiently large $q$. For each $i$, let $\chi_i$ be a normalised irreducible character of $G$.
 
 At lattice spacing $\varepsilon_K = uL^{-K}$ with $K$ sufficiently large, we can choose the bare coupling $g_0(\varepsilon_K,\bar g)$ so that the running coupling at scale $u$ equals $\bar g$. For each loop $C_i$, there exists a sequence of multiplicative counterterms $\left(\kappa_{C_i}^{(K)} \right)_{K \in \mathbb{N}}$, such that the renormalised correlation function has a finite limit along the full sequence of ultraviolet cutoffs,
 
@@ -48,28 +48,43 @@ The statement holds for every finite number of disjoint loops, and the family of
 
 We also establish [non-Gaussianity](WILSON_LOOPS_CONTINUUM_LIMIT.pdf), in the sense that our correlation functions cannot be obtained from free, i.e. Abelian, Yang–Mills theory.
 
-Theorem 1.5 and Sections 8–11 give the continuum-limit argument in the [manuscript](WILSON_LOOPS_CONTINUUM_LIMIT.pdf). Supporting estimates are collected in the [Bałaban supplement](BALABAN_SUPPLEMENT.pdf).
+### Infinite volume and reconstruction
 
-## Progress of the Construction
+**Theorem (Infinite-Volume Limit of Renormalised Wilson Loops).** Let $G$, $\bar g$ and $u$ be as above. There exists a subsequence of torus sizes $T_{s_k}=2L^{s_k}u\to\infty$ such that, for every finite family $X=(C_1,\ldots,C_n)$ of pairwise disjoint admissible loops in $\mathbb R^4$,
 
+$$
+\mathcal W_{\mathrm{ren}}^{(s_k)}(C_1,\ldots,C_n)
+\xrightarrow{k\to\infty}
+\mathcal W^\infty(C_1,\ldots,C_n)\in\mathbb C.
+$$
+Each [infinite-volume limit](Continuum%20Limit%20Manuscripts/INFINITE_VOLUME.tex#L88-L102) $\mathcal W^\infty$ extends to disjoint rigid placements of the loops and satisfies the [Wilson-loop version of the Osterwalder–Schrader axioms](Continuum%20Limit%20Manuscripts/INFINITE_VOLUME.tex#L106-L147), except possibly clustering. Furthermore, each such limit is a probabilistic mixture of [ergodic states](Continuum%20Limit%20Manuscripts/INFINITE_VOLUME.tex#L1568-L1593) $W_\xi$ satisfying the same axioms and such that for all $X$
+$$
+    \mathcal W^\infty(X)=\int_\Xi \mathcal W_\xi(X)\,\mathrm d\rho(\xi) .
+$$
+In every ergodic state, connected correlations between Wilson loop ensembles decay
+$$
+\mathcal W_\xi(X\cup(Y+y))-\mathcal W_\xi(X)\mathcal W_\xi(Y) =O_{X,Y}(|y|^{-2})
+\quad (|y|\to\infty).
+$$
 
-Our current progress is as follows.
+**Theorem (Reconstruction of the Quantum Theory).** Every infinite-volume limit $\mathcal W^\infty$ admits a reconstruction on a Hilbert space $\mathcal H$ carrying a [positive-energy representation of the Poincaré group](Continuum%20Limit%20Manuscripts/INFINITE_VOLUME.tex#L1106-L1134) with an invariant vacuum $\Omega$. The reconstructed Wilson loops satisfy a [version of the Wightman axioms with Gevrey smearing in time](Continuum%20Limit%20Manuscripts/INFINITE_VOLUME.tex#L1272-L1315) and generate a [Haag–Kastler net](Continuum%20Limit%20Manuscripts/INFINITE_VOLUME.tex#L171-L179) on Minkowski space, [nontrivial in every double cone](Continuum%20Limit%20Manuscripts/INFINITE_VOLUME.tex#L1327-L1329).
 
-| Main step | Completion | Details |
-|---|---|---|
-| [First RG step for one loop and two disjoint loops](WILSON_LOOPS_CONTINUUM_LIMIT.pdf) | **In manuscript** | The stated finite-cutoff theorems and uniform bounds are written. See [Theorem 5.4](WILSON_LOOPS_CONTINUUM_LIMIT.pdf). |
-| [Small-field iteration and large-field insertions](WILSON_LOOPS_CONTINUUM_LIMIT.pdf) | **In manuscript** | [Section 6](WILSON_LOOPS_CONTINUUM_LIMIT.pdf). |
-| [R-steps for single and two-loop insertions](WILSON_LOOPS_CONTINUUM_LIMIT.pdf) | **In manuscript** | [§6.15](WILSON_LOOPS_CONTINUUM_LIMIT.pdf) and [Proposition 7.13](WILSON_LOOPS_CONTINUUM_LIMIT.pdf). |
-| [Relative weights of large-field contributions](WILSON_LOOPS_CONTINUUM_LIMIT.pdf) | **In manuscript** | [Proposition 8.4](WILSON_LOOPS_CONTINUUM_LIMIT.pdf). |
-| [Cutoff-uniform bounds and subsequential limits](WILSON_LOOPS_CONTINUUM_LIMIT.pdf) | **In manuscript** | [Theorem 8.7](WILSON_LOOPS_CONTINUUM_LIMIT.pdf) gives the bound. Subsequential convergence follows by compactness. |
-| [Comparison of successive ultraviolet cutoffs](WILSON_LOOPS_CONTINUUM_LIMIT.pdf) | **In manuscript** | [Theorem 11.1](WILSON_LOOPS_CONTINUUM_LIMIT.pdf). |
-| [Full-sequence continuum limits](WILSON_LOOPS_CONTINUUM_LIMIT.pdf) | **In manuscript** | [Theorem 1.5](WILSON_LOOPS_CONTINUUM_LIMIT.pdf) and [Section 11](WILSON_LOOPS_CONTINUUM_LIMIT.pdf). |
-| Correlation functions of arbitrarily many disjoint Wilson loops | **In manuscript** | Every finite family of pairwise vertex-disjoint admissible loops, with RG parameters and convergence threshold depending only on loop shape, independently of loop lengths and number. See [Theorem 1.5](WILSON_LOOPS_CONTINUUM_LIMIT.pdf). |
-| [Decay of connected two-loop correlations](drafts/WILSON_IT1_PAIR_FACTORISATION_2026_11_05.md) | **Partial** | A cutoff-uniform bound is derived. The bound retains terms independent of separation. |
+If the Wilson loop functional is ergodic, the [translation-invariant vacuum](Continuum%20Limit%20Manuscripts/INFINITE_VOLUME.tex#L1625-L1646) is unique up to phase.
+
+## Progress of the Lean Formalisation
+
+The [Lean proof of Theorem 1.5](LEAN/CoreLean/CoreLean/WilsonLoop/MainTheorem.lean#L26) is incomplete. The [axiom audit](LEAN/CoreLean/CoreLean/WilsonLoop/Axioms.lean#L20) records its dependence on `sorryAx`. The current Lean statement also leaves the perimeter and corner coefficients existential. The manuscript fixes them through the RG construction.
+
+| Result | Lean verification |
+|---|---|
+| [Bałaban core](#bałaban-core) | Lean proofs cover the background-field theorem and the unit-lattice estimates, with part (v) proved on the torus. The induction on the densities is incomplete. |
+| [One-loop coefficient and coupling flow](#one-loop-coefficient-and-coupling-flow) | The angular calculation is proved. The coupling flow follows from hypotheses on the step coefficients. The one-loop window still depends on estimates for the Fourier symbols. |
+| [Renormalised Wilson loops](#wilson-loops-and-the-continuum-limit) | The stopping-scale estimates imply the uniform bound and nonvanishing. The comparison estimates imply convergence along the full sequence. Proving both sets of estimates for the same RG construction remains open. |
 
 ## Current Manuscripts
 
 - **Continuum-limit manuscript draft.** [PDF](WILSON_LOOPS_CONTINUUM_LIMIT.pdf) and [LaTeX source](Continuum%20Limit%20Manuscripts/WILSON_LOOPS_CONTINUUM_LIMIT.tex).
+- **Subsequential Infinite-Volume Limits of the Wilson Loop Functions.** [PDF](INFINITE_VOLUME.pdf) and [LaTeX source](Continuum%20Limit%20Manuscripts/INFINITE_VOLUME.tex).
 - **Bałaban supplement.** [PDF](BALABAN_SUPPLEMENT.pdf) and [LaTeX source](Continuum%20Limit%20Manuscripts/BALABAN_SUPPLEMENT.tex).
 - **Bałaban core.** This draft presents Bałaban's RG results used in the continuum-limit manuscript, filling in proof details and repairing gaps in the original arguments. [PDF](Continuum%20Limit%20Drafts/BALABAN_CORE.pdf) and [LaTeX source](Continuum%20Limit%20Drafts/BALABAN_CORE.tex).
 
@@ -84,7 +99,7 @@ The research programme, updated on 27 October 2026, describes the method, curren
 
 ## Continuation Drafts
 
-The continuation drafts treat [subsequential infinite-volume limits and Euclidean invariance](drafts/INFINITE_VOLUME.pdf) and [the comparison of two lattice orientations](drafts/LATTICE_ORIENTATION.pdf).
+The [lattice orientation draft](drafts/LATTICE_ORIENTATION.pdf) compares two lattice orientations.
 
 The [rotation draft](drafts/rotation/) proposes a conditional proof of simultaneous Euclidean invariance for Wilson-loop correlations. The [audit](drafts/rotation/wilson_edition_audit.pdf) examines the cutoff recursion at revision `6731819`, before the current Supplement revised it.
 
@@ -92,62 +107,40 @@ The [drafts reading guide](drafts/README.md) lists the supporting notes.
 
 
 
-## Detailed Breakdown of Current Progress
+## Detailed Breakdown of Lean Verification
 
-Assessment of the manuscript and supporting drafts as of 12 November 2026. The linked drafts are included in this repository.
+**Proved** refers to the result as stated in the row. **Conditional** means that Lean proves the implication from the indicated estimates. **Partial** identifies which parts of the argument have been formalised. **Open** marks a missing proof.
 
-**In manuscript** means a theorem and proof are present under their stated assumptions. **Partial** means that part of the argument is written and further estimates remain to be derived.
+### Bałaban Core
 
-### Single-Loop RG Construction
-
-| Claim | Completion | Details |
+| Result | Status | Scope |
 |---|---|---|
-| First RG step for an admissible Wilson loop | **In manuscript** | Exact normalised decomposition, perimeter and corner extraction, and defect and boundary bounds are supplied. See [Theorem 5.4](WILSON_LOOPS_CONTINUUM_LIMIT.pdf). |
-| First-step leading-term bounds and exponential moment | **In manuscript** | The stated estimates retain contour-length dependence; they do not alone give cutoff-uniform control at fixed physical loop size. See [archived V4](Previous%20Versions/WILSON_FIRST_RG_STEP_V4.pdf). |
-| Inductive class of Wilson loop insertions | **In manuscript** | [Definition 5.2](WILSON_LOOPS_CONTINUUM_LIMIT.pdf) and [Theorem 6.1](WILSON_LOOPS_CONTINUUM_LIMIT.pdf). |
-| Small-field RG transformation and contraction of deviation insertions | **In manuscript** | [§6.7](WILSON_LOOPS_CONTINUUM_LIMIT.pdf) and [§6.9](WILSON_LOOPS_CONTINUUM_LIMIT.pdf). |
-| D2.6: production, propagation and payment of large-field insertions | **In manuscript** | [§6.15](WILSON_LOOPS_CONTINUUM_LIMIT.pdf) and the [Bałaban supplement](BALABAN_SUPPLEMENT.pdf). |
-| Analytic representation of shifted insertions | **In manuscript** | [§6.1](WILSON_LOOPS_CONTINUUM_LIMIT.pdf) and [§6.3](WILSON_LOOPS_CONTINUUM_LIMIT.pdf). |
-| Perimeter and corner extraction at subsequent steps | **In manuscript** | [Section 7](WILSON_LOOPS_CONTINUUM_LIMIT.pdf). |
-| Preservation of the insertion class through arbitrary R-steps | **In manuscript** | [Theorem 6.1](WILSON_LOOPS_CONTINUUM_LIMIT.pdf) and [§6.15](WILSON_LOOPS_CONTINUUM_LIMIT.pdf). |
-| Cutoff-uniform bound on the renormalised single-loop expectation | **In manuscript** | [Theorem 8.7](WILSON_LOOPS_CONTINUUM_LIMIT.pdf). The bound retains loop-length dependence. |
-| Subsequential convergence of single-loop expectations | **In manuscript** | Follows from [Theorem 1.5](WILSON_LOOPS_CONTINUUM_LIMIT.pdf). |
+| Gauge covariance | **Proved** | [Curvature and current](LEAN/CoreLean/CoreLean/Hessian.lean) transform covariantly under gauge transformations with values in the stabiliser of the complexified Lie algebra, in particular in the gauge group itself. |
+| Minimiser and background field | **Proved** | The [background-field theorem](LEAN/CoreLean/CoreLean/RetainedBackgroundField.lean#L53) and the [moved minimiser on a support](LEAN/CoreLean/CoreLean/RetainedSupportMovedMinimiserTheorem.lean) are proved under their stated hypotheses. |
+| Unit-lattice covariance | **Proved** | The [core audit](LEAN/CoreLean/CoreLean/Audit/Core.lean) covers parts (i)–(iv). The [walk expansion in part (v)](LEAN/CoreLean/CoreLean/P3V3b.lean#L38) is proved on the torus. |
+| Walks and local remainders | **Partial** | Lean proves [admissibility on the torus](LEAN/CoreLean/CoreLean/SA2l.lean#L27) and [gauge invariance of the local remainder](LEAN/CoreLean/CoreLean/RemVgGauge.lean#L29). The Wilson-loop construction still assumes several [walk estimates](LEAN/CoreLean/CoreLean/WilsonLoop/Core/StepWalksExistence.lean#L212), including those for the resolvent and inverse square root. |
+| Fluctuation integral | **Partial** | The [polymer expansion and logarithm](LEAN/CoreLean/CoreLean/WilsonLoop/Core/FluctuationIntegralTheorem.lean#L359) are formalised for prescribed fluctuation data. The [activity estimates](LEAN/CoreLean/CoreLean/WilsonLoop/Core/ActivityTerm.lean#L783) and the [change of variables in the RG step](LEAN/CoreLean/CoreLean/WilsonLoop/Core/StepIdentity.lean#L834) have open proofs. |
+| Densities and the large-field operation | **Partial** | Lean verifies the [initial density](LEAN/CoreLean/CoreLean/WilsonLoop/Core/InitialDensity.lean#L176) and defines the [R-operation on a density](LEAN/CoreLean/CoreLean/WilsonLoop/Core/ROperationDensity.lean#L443). The induction requires further [boundary](LEAN/CoreLean/CoreLean/WilsonLoop/Core/BoundaryChangeProp.lean#L619) and [component estimates](LEAN/CoreLean/CoreLean/WilsonLoop/Core/BoxBackground.lean#L534). |
 
-### Ultraviolet Cutoff Comparison and the Continuum Limit
+### One-Loop Coefficient and Coupling Flow
 
-| Claim | Completion | Details |
+| Result | Status | Scope |
 |---|---|---|
-| Exact normalised comparison of consecutive cutoffs | **In manuscript** | The matched decomposition and normalised difference retain the physical denominator and perimeter/corner normalisations. See [§10.1](WILSON_LOOPS_CONTINUUM_LIMIT.pdf) and [§11.1](WILSON_LOOPS_CONTINUUM_LIMIT.pdf). |
-| Extra-generation contribution and old-scale tails | **In manuscript** | Geometric decay for regular terms and polynomial decay for R-terms use the running-coupling bounds. See [§11.2](WILSON_LOOPS_CONTINUUM_LIMIT.pdf) and [Section 4](WILSON_LOOPS_CONTINUUM_LIMIT.pdf). |
-| Classical action and minimiser comparison at regular real backgrounds | **In manuscript** | [Proposition 10.6](WILSON_LOOPS_CONTINUUM_LIMIT.pdf) and [§11.1](WILSON_LOOPS_CONTINUUM_LIMIT.pdf). |
-| Gaussian covariance and quadratic-form comparison | **In manuscript** | Localised operator, shell and nonlinear fixed-point comparisons are derived in [Section 9](WILSON_LOOPS_CONTINUUM_LIMIT.pdf) and the [Bałaban supplement](BALABAN_SUPPLEMENT.pdf). |
-| Localised lift between the fine lattices | **In manuscript** | [§9.3](WILSON_LOOPS_CONTINUUM_LIMIT.pdf), [§10.3](WILSON_LOOPS_CONTINUUM_LIMIT.pdf) and the [Bałaban supplement](BALABAN_SUPPLEMENT.pdf). |
-| Complex-domain admissibility of lifted configurations | **In manuscript** | Complex fluctuation data, composite configurations, finer-layer crossings and the complex R-term class bound have derivations. See [§10.3](WILSON_LOOPS_CONTINUUM_LIMIT.pdf) and the [Bałaban supplement](BALABAN_SUPPLEMENT.pdf). |
-| Quadratic moment of the lifted activity sum | **In manuscript** | The full quadratic tensor is retained. See [§11.1](WILSON_LOOPS_CONTINUUM_LIMIT.pdf). |
-| Relative weights of large-field contributions at the stopping scale | **In manuscript** | [§8.3](WILSON_LOOPS_CONTINUUM_LIMIT.pdf). |
-| Differences of the test functions | **In manuscript** | [§10.2](WILSON_LOOPS_CONTINUUM_LIMIT.pdf). |
-| [Individual localised propagators and walk-factor differences](WILSON_LOOPS_CONTINUUM_LIMIT.pdf) | **In manuscript** | [Section 9](WILSON_LOOPS_CONTINUUM_LIMIT.pdf) and the [Bałaban supplement](BALABAN_SUPPLEMENT.pdf). |
-| [Differences of large-field integrands and loop dressings](WILSON_LOOPS_CONTINUUM_LIMIT.pdf) | **In manuscript** | [Section 10](WILSON_LOOPS_CONTINUUM_LIMIT.pdf) and the [Bałaban supplement](BALABAN_SUPPLEMENT.pdf). |
-| [Interface cancellations and multiplier comparison](WILSON_LOOPS_CONTINUUM_LIMIT.pdf) | **In manuscript** | The multiscale alignment, interface π-part and twist estimates are derived in [§10.3](WILSON_LOOPS_CONTINUUM_LIMIT.pdf) and the [Bałaban supplement](BALABAN_SUPPLEMENT.pdf). |
-| [Marked component sums and connected exponentiation](WILSON_LOOPS_CONTINUUM_LIMIT.pdf) | **In manuscript** | [§11.3](WILSON_LOOPS_CONTINUUM_LIMIT.pdf) and [§11.5](WILSON_LOOPS_CONTINUUM_LIMIT.pdf). |
-| Coupled recursion for activity, R-term and coupling differences | **In manuscript** | The recursion and its weighted-norm solution are derived in [§11.5](WILSON_LOOPS_CONTINUUM_LIMIT.pdf) and [Proposition 11.8](WILSON_LOOPS_CONTINUUM_LIMIT.pdf). |
-| Summable Cauchy estimate and full-sequence continuum limit | **In manuscript** | [Theorem 11.1](WILSON_LOOPS_CONTINUUM_LIMIT.pdf) and [Theorem 1.5](WILSON_LOOPS_CONTINUUM_LIMIT.pdf). |
+| Angular contribution to the one-loop coefficient | **Proved** | The [four-dimensional angular averages](LEAN/CoreLean/CoreLean/WilsonLoop/Core/AngularCoefficient.lean#L415) give the factor $11\kappa/(48\pi^2)$, with $\kappa$ the Killing-form constant. |
+| One-loop window | **Partial** | Lean [reduces the bound on partial sums of the zero-coupling coefficients](LEAN/CoreLean/CoreLean/WilsonLoop/Core/OneLoopWindow.lean#L372) to estimates for the polarisation symbols. The [bare contribution](LEAN/CoreLean/CoreLean/WilsonLoop/Core/BarePolarisation.lean#L214) and [passage to infinite volume](LEAN/CoreLean/CoreLean/WilsonLoop/Core/WindowLimit.lean#L197) still have open proofs. |
+| Choice of bare coupling | **Conditional** | Given [continuous coefficients with the required bounds and one-loop window](LEAN/CoreLean/CoreLean/WilsonLoop/Proof/FlowData.lean#L75), Lean constructs the flow reaching the prescribed coupling at scale $u$ and proves the running-coupling bounds. |
 
-### Two Wilson Loops
+### Wilson Loops and the Continuum Limit
 
-The continuum-limit results cover two vertex-disjoint admissible loops. The extension to any finite family of pairwise disjoint loops is listed separately.
-
-| Claim | Completion | Details |
+| Result | Status | Scope |
 |---|---|---|
-| First RG step for the pair expectation | **In manuscript** | Product of the individual perimeter/corner normalisations, mixed contributions and remainder bounds are supplied. See [Theorem 5.4](WILSON_LOOPS_CONTINUUM_LIMIT.pdf). |
-| Separation decay of first-step mixed contributions | **In manuscript** | Exponential separation bounds hold for the stated mixed activities and scalar correction. See [V4's two-loop theorem](Previous%20Versions/WILSON_FIRST_RG_STEP_V4.tex). |
-| [Inductive pair class and propagation of mixed insertions through fluctuation steps](WILSON_LOOPS_CONTINUUM_LIMIT.pdf) | **In manuscript** | [Definition 5.2](WILSON_LOOPS_CONTINUUM_LIMIT.pdf) and [Section 6](WILSON_LOOPS_CONTINUUM_LIMIT.pdf). |
-| [R-steps for the pair](WILSON_LOOPS_CONTINUUM_LIMIT.pdf) | **In manuscript** | [§6.15](WILSON_LOOPS_CONTINUUM_LIMIT.pdf) and [Proposition 7.13](WILSON_LOOPS_CONTINUUM_LIMIT.pdf). |
-| [Cutoff-uniform bound on the renormalised pair expectation](WILSON_LOOPS_CONTINUUM_LIMIT.pdf) | **In manuscript** | [Theorem 8.7](WILSON_LOOPS_CONTINUUM_LIMIT.pdf). The bound retains loop-length dependence. |
-| Subsequential convergence of pair expectations | **In manuscript** | Follows from [Theorem 1.5](WILSON_LOOPS_CONTINUUM_LIMIT.pdf). |
-| Full-sequence continuum limit of the pair expectation | **In manuscript** | [Theorem 1.5](WILSON_LOOPS_CONTINUUM_LIMIT.pdf) and [§11.9](WILSON_LOOPS_CONTINUUM_LIMIT.pdf). |
-| [Decay of the connected two-loop correlation and factorisation at large separation](drafts/WILSON_IT1_PAIR_FACTORISATION_2026_11_05.md) | **Partial** | The far-component cluster tails and stopping-scale covariance are bounded in §§3–4. The resulting cutoff-uniform bound retains terms independent of separation. |
-| Correlation functions of arbitrarily many disjoint Wilson loops | **In manuscript** | Every finite family of pairwise vertex-disjoint admissible loops, with RG parameters and convergence threshold depending only on loop shape, independently of loop lengths and number. See [Theorem 1.5](WILSON_LOOPS_CONTINUUM_LIMIT.pdf). |
+| Lattice observables and loop geometry | **Proved** | The [observable of a finite ensemble](LEAN/CoreLean/CoreLean/WilsonLoop/Proof/Observable.lean#L63) has modulus at most one. [Refinement preserves disjointness](LEAN/CoreLean/CoreLean/WilsonLoop/Proof/EnsembleDistance.lean#L170). |
+| Lattice symmetries and reflection positivity | **Proved** | Lean proves [translation and permutation invariance](LEAN/CoreLean/CoreLean/WilsonLoop/Proof/Symmetries.lean#L73) of the renormalised expectations and [reflection positivity](LEAN/CoreLean/CoreLean/WilsonLoop/Proof/WilsonReflection.lean#L330) for the unrenormalised lattice observables. |
+| Perimeter and corner renormalisation | **Partial** | Lean constructs the coefficients from [given reference gases](LEAN/CoreLean/CoreLean/WilsonLoop/Proof/ReferenceGas.lean) and proves the [product formula for the step factors](LEAN/CoreLean/CoreLean/WilsonLoop/Proof/StepFactor.lean#L352). Deriving the gases and their bounds through the dressed-loop induction remains open. |
+| Cutoff-uniform bound and nonvanishing | **Conditional** | The [stopping-scale argument](LEAN/CoreLean/CoreLean/WilsonLoop/Proof/StoppingEstimates.lean#L319) derives both results from bounds on the insertions, the large-field weights and the leading term. The lower bound requires small coupling and the stated diameter and length bounds. |
+| Comparison of successive cutoffs | **Conditional** | The [quotient estimate](LEAN/CoreLean/CoreLean/WilsonLoop/Proof/PhysicalQuotient.lean#L534) gives a summable bound on successive differences from bounds on the differences of the numerators, partition functions and constant exponents. |
+| Full-sequence convergence for finite families of disjoint loops | **Conditional** | Lean [combines the coupling flow, uniform bound and cutoff comparison](LEAN/CoreLean/CoreLean/WilsonLoop/Proof/Reduction.lean#L83) and [deduces convergence from summability](LEAN/CoreLean/CoreLean/WilsonLoop/Sanity/Limit.lean#L25). |
+| RG construction for Theorem 1.5 | **Open** | [`exists_flowData_stoppingEstimates_of_window`](LEAN/CoreLean/CoreLean/WilsonLoop/Proof/Construction.lean#L239) requires one choice of flow and step coefficients satisfying both the stopping-scale and two-cutoff estimates. Its proof ends in `sorry`. |
 
 ## Build
 
