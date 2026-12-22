@@ -7,7 +7,7 @@
 \definecolor{ink}{RGB}{17,75,86}
 \usepackage[colorlinks=true,linkcolor=ink,urlcolor=ink,citecolor=ink]{hyperref}
 \usepackage{microtype}
-\hypersetup{pdftitle={A conditional deconfinement criterion for SU(2) Polyakov loops}}
+\hypersetup{bookmarksnumbered=true,pdftitle={A conditional deconfinement criterion for SU(2) Polyakov loops}}
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
 \newcommand{\Tr}{\operatorname{Tr}}
@@ -27,139 +27,122 @@
 \newcommand{\Csrc}[2]{\href{\baseurl Continuum\%20Limit\%20Drafts/BALABAN_CORE.tex\#L#1-L#2}{Core~#1--#2}}
 \setlength{\emergencystretch}{2em}
 \raggedbottom
+\definecolor{rulegray}{RGB}{151,173,177}
+\newcommand{\barline}{\par\noindent{\color{rulegray}\rule{\linewidth}{.45pt}}\par}
+\newcommand{\route}[2]{\hyperref[#1]{\textsf{\textbf{#2}}}}
+\newcommand{\result}[1]{\par\smallskip\noindent{\color{ink}\sffamily\bfseries #1}\enspace}
+\newcommand{\review}[1]{\par\medskip\noindent{\sffamily\bfseries\color{ink}Review question.}\enspace\emph{#1}\par}
 \pagestyle{myheadings}
-\markboth{Conditional deconfinement for SU(2)}{Polyakov loops at fixed temporal circumference}
+\markboth{Conditional deconfinement}{\small\textsf{SU(2) Polyakov loops}\quad\hyperref[front]{Proof outline}\quad\hyperref[inputs]{RG hypotheses}\quad\hyperref[sec:rg]{Source checks}}
+\setlength{\parindent}{1em}
+\setlength{\parskip}{2pt}
 \begin{document}
-\begin{center}
-{\small\color{ink}\sffamily DRAFT FOR MATHEMATICAL REVIEW \quad $\cdot$ \quad FOUR-DIMENSIONAL WILSON THEORY}\par
-\vspace{10pt}
-{\LARGE\bfseries A conditional deconfinement criterion\\[3pt] for $\su$ Polyakov loops\par}
-\vspace{7pt}
-{\small Prepared with OpenAI Codex for the Wilson loop RG project}
-\end{center}
-\begin{abstract}
-We reduce persistence of the fundamental Polyakov pair at fixed temporal circumference to three inputs on equal-period tori. They concern the sign of the adjoint divisor, the difference of two empty pressures and a finite family of reflected marked products. We derive the thermal estimates by spatial transfer on the original Wilson measure. A midpoint momentum estimate controls the transverse zero mode and the other low momenta without using a coincident renormalised pair. After removing the cutoff at fixed spatial size, every subsequent infinite-volume limit of the separated correlations has a positive, direction-independent plateau. The argument includes separations between the reading sites. We specify which estimates from the proposed RG construction this conclusion requires.
-\end{abstract}
+\thispagestyle{plain}
+\phantomsection\label{front}\pdfbookmark[1]{Statement and proof outline}{outline}
+\noindent{\color{ink}\small\sffamily\bfseries FOUR-DIMENSIONAL WILSON THEORY \hfill DRAFT FOR REVIEW}
+\barline
+\begin{flushleft}
+{\LARGE\bfseries A conditional deconfinement criterion\\[2pt] for $\su$ Polyakov loops}
+\end{flushleft}
+We ask whether the Polyakov loop correlator stays positive at large spatial separation when the temporal circumference is fixed and the UV cutoff is removed. The
+\href{https://www.sciencedirect.com/science/article/abs/pii/0550321383902705}{Borgs--Seiler infrared argument} compares a local second moment with the nonzero momentum contribution. Its bare bound deteriorates as the number of time slices grows along this UV trajectory. We start with two \emph{separated} lines, which avoids renormalising their coincident product.
 
-\section{Statement and exact inputs}\label{sec:inputs}
-Fix $u>0$, an admissible odd blocking factor $L$ of the Wilson manuscript, and integers $m_T,q\ge0$ with $m_T+q\ge1$. Put
+\result{The inequality.} Write $G(r)$ for the renormalised pair, $g=G(e_1)$ for its value one reading step apart, and $b=g-G(e_1+e_2)$ for the diagonal loss. The weighted infrared moment $W$ is defined in \ref{sec:transfer}. On each finite box,
 \[
- \beta=2uL^{m_T},\qquad a=uL^{-q},\qquad b_K=L^{K-q},\qquad S=Ma\ge\beta.
+ \boxed{\displaystyle G(r)\ \ge\
+ \underbrace{g-6b}_{\text{local contribution}}
+ -\underbrace{12W}_{\text{infrared loss}}
+ \qquad(r\ne0).}
 \]
-The temporal circumference is $\beta$. The periodic spatial sides have length $S$, with $M\ge4$ even. The fine spacing is $a/b_K$. We measure displacements in units of $a$, with shortest components on the torus. Write $\mathcal F_{M,K}=(b_K^{-1}\Z/M\Z)^3$ for the spatial mesh and $\mathcal R_M=(\Z/M\Z)^3$ for its reading sites.
-
-Use the $\su$ Wilson measure with Haar probability, positive plaquette coupling and the same tuned bare coupling $g_0(K,\gb)$ on every comparison volume. For a fine temporal holonomy $H_x$ winding once, put
+\noindent We bound the local term by comparing three pairs to the same adjoint expectation. The third pair gives the axial loss $d=g-G(2e_1)$. To control $W$ with $d$ we must also bound the spectral weight near zero momentum. Together the bounds give
 \[
- X_x=\frac{\Tr H_x}{2Z_F(q)},\qquad Y_x=\frac{\Tr_{\Ad} H_x}{3Z_A(q)},\qquad
- G_{M,K}(x)=\E[X_0X_x].
+ \inf_M\liminf_{K\to\infty}\min_{r\ne0}G_{M,K}(r)
+ \ \ge\ \tfrac14-11\eps-12\omega.
 \]
-Here $Z_F(q),Z_A(q)$ are the numerical straight-line divisors of the cube of side $\beta$ at the same cutoff and target coupling $\gb$. Use them unchanged at every fine site and on every spatial shape. Write $h=\log \gb^{-2}$ and $C_t$ for the equal-period four-torus of side $t$.
+Here $r$ ranges over reading sites, $\eps$ bounds the local error and $\omega$ bounds $W$ after cutoff removal. Both errors vanish as the target coupling tends to zero.
 
-\subsection*{Hypotheses}
-The following conditions are required for all sufficiently small $\gb>0$ and all sufficiently late $K$ at each such coupling. Constants may depend on the fixed construction and reading geometry. Appendix~\ref{sec:rg} gives sufficient manuscript estimates for these conditions and identifies the deductions to check.
+\medskip
+\noindent\begin{tabular*}{\linewidth}{@{}l@{\extracolsep{\fill}}p{.48\linewidth}p{.355\linewidth}@{}}
+\textsf{\bfseries Step}&\textsf{\bfseries What enters}&\textsf{\bfseries What follows}\\[2pt]\hline
+\rule{0pt}{14pt}\route{sec:transfer}{P1}&Positive spatial transfer&$G(r)\ge g-6b-12W$\\[4pt]
+\route{sec:sign}{P2}&H1 (line sign) and time reflection&Local reference $U\ge1/4$\\[4pt]
+\route{sec:replication}{P3}&H2 (pressure) and H3 (marked lines)&Local error $\eps$ and cap $B_h$\\[4pt]
+\route{sec:local}{P4}&P2 and P3 for the same $U$&$g-6b\ge1/4-11\eps$, $d\le2\eps$\\[4pt]
+\route{sec:cap}{P5a}&Axial loss $d$ and spectral bound $A_*$&$W^2\le A_*d$\\[4pt]
+\route{sec:midpoint}{P5b}&Midpoint estimate and $g\le B_h$&$A_*\le Cg$ in each UV limit\\[4pt]
+\route{sec:limits}{P6}&P1, P4 and $W^2\le Cgd$ in the limit&A positive plateau\\[3pt]\hline
+\end{tabular*}
 
-\paragraph{H1. Line divisors.}
-$Z_F(q)$ is real and nonzero and $Z_A(q)>0$. Neither modulus needs a cutoff-independent lower bound.
-
-\paragraph{H2. Empty cubes.}
-For some fixed finite $C_\Delta$ the bare partition functions satisfy
-\begin{equation}\label{eq:pressure}
-0\le\Delta_K=\log Z(C_\beta)-L^{-4}\log Z(C_{L\beta})\le C_\Delta h .
-\end{equation}
-
-\paragraph{H3. Marked cubes.}
-Let $c_L=L/(L-1)$. Choose an integer $s\ge1$ once so that
+\begin{theorem}[Conditional deconfinement]\label{thm:main}
+Assume \hyperref[inputs]{H1 to H3 on page \pageref*{inputs}}. For a sufficiently small fixed target coupling $\gb>0$, remove the UV cutoff at fixed spatial size, then take the spatial volume to infinity. Every resulting subsequential pair function has a direction-independent limit
 \[
- m=8L^s,\qquad \lambda=4c_L^4 C_\Delta/m\le1/4 .
-\]
-For each $r\in\{e_1,e_1+e_2,2e_1\}$ take spatial cells of widths $\beta/2,\beta/2,\beta/(2L^s)$, with the thin axis perpendicular to $r$. Place $x$ one step $a/L^s$ inside each lower face, and $y=x+r$ in reading units. The widths in these smaller steps are $L^{m_T+q+s},L^{m_T+q+s},L^{m_T+q}$, so both lines are interior. Reflect the cell alternately in each spatial direction to fill $C_\beta$. The resulting possible endpoints are distinct even across the seam. Define
-\[
- F=X_xX_y-\tfrac14-\tfrac38(Y_x+Y_y).
-\]
-For the $m$ reflected copies, assume a fixed polynomial $P_s$ with positive coefficients and $C_s\ge1$ such that
-\begin{align}
- 0\le \E_{C_\beta}\prod_{v=1}^m F_v
-   &\le [P_s(h)e^{-h}]^m \quad\text{for the three displacements},\label{eq:signed}\\
- 0\le \E_{C_\beta}\prod_{v=1}^m (X_xX_y)_v
-   &\le C_s \quad\text{for } r=e_1 .\label{eq:unsigned}
-\end{align}
-The first bound concerns a signed product on one field. Individual upper bounds for its summands would lose the cancellation.
-
-\begin{theorem}\label{thm:main}
-Under H1 to H3, choose $\gb>0$ sufficiently small and then keep it fixed. There is $c(\gb)$ tending to $1/4$ as $\gb\downarrow0$ such that
-\begin{equation}\label{eq:read}
- \inf_M\liminf_{K\to\infty}\min_{r\in\mathcal R_M\setminus\{0\}}
-       G_{M,K}(r)\ge c(\gb)\ge 79/384.
-\end{equation}
-The same lower bound holds in the successive lower limits in cutoff, spatial size and physical separation, in that order, for arbitrary fine sites approaching the prescribed displacement. For every successive limit function obtained as in Section~\ref{sec:limits},
-\begin{equation}\label{eq:plateau}
- \lim_{\norm{x}_\infty\to\infty}G_\infty(x)=P,\qquad
- c(\gb)\le P\le G_\infty(e_1),\qquad
+ P=\lim_{\norm x_\infty\to\infty}G_\infty(x)
+ \ \ge\ \frac{79}{384},\qquad
  \frac{79}{97}\le\frac{P}{G_\infty(e_1)}\le1 .
-\end{equation}
-The last ratio tends to one as $\gb\downarrow0$, uniformly over the possible limit functions.
+\]
+This includes physical separations between reading sites. The ratio cancels the two line divisors and tends to one as $\gb\downarrow0$.
 \end{theorem}
+\noindent The plateau may depend on the subsequences. Deconfinement here is a two-point criterion. \hyperref[sec:rg]{Appendix A} identifies the RG estimates that still require review.
 
-The plateau may depend on the subsequences. The ratio cancels the fundamental line divisors. A centre transformation in a single time slice flips $X$ and preserves the periodic weight. Hence the one-point functions vanish while the long-distance pair stays positive. We use deconfinement in this two-point sense. We do not obtain a unique thermal state, extremal phases, a critical temperature or a zero-temperature mass gap.
-
-\section{Moving the marked test to a cube}\label{sec:replication}
-For a rectangular torus $B$ let $p(B)=\log Z(B)/|B|$ in physical four-volume. The empty transfer $H$ along an axis is positive. Indeed the crossing convolution has central kernel proportional to $\exp(c\Tr U)$ with $c>0$. Its tensor-power expansion is of positive type. The product convolution commutes with gauge projection from the normal links. Equal half-weights of the within-slice action on both sides preserve positivity. At each cutoff the kernels are Hilbert--Schmidt and traces with at least two layers are finite. The time reflection inequality for open path entries also follows by fixing boundary variables on the two reflecting slices and integrating the two conjugate halves.
-
-\begin{lemma}\label{lem:rep}
-If all sides of $B$ are at least $\beta$, then
+\vfill
+{\small\noindent\textsf{Prepared with OpenAI Codex for the Wilson loop RG project.}}
+\clearpage
+\phantomsection\label{inputs}\pdfbookmark[1]{The three RG hypotheses}{hypotheses}
+\section*{The three RG hypotheses}
+Use the periodic $\su$ Wilson measure with positive plaquette coupling, Haar probability and the same tuned bare coupling $g_0(K,\gb)$ on all shapes. Fix $u>0$, an admissible odd $L$ and integers $m_T,q\ge0$ with $m_T+q\ge1$. Write
 \[
- 0\le\beta^4[p(C_\beta)-p(B)]\le c_L^4\Delta_K.
+ \beta=2uL^{m_T},\qquad a=uL^{-q},\qquad S=Ma\ge\beta,\qquad b_K=L^{K-q}.
 \]
-If $B=(\beta,S_1,S_2,S_3)$ with $S_i\ge\beta$, and $F$ is a real bounded test at this cutoff interior to one of the cells of H3, then
-\begin{equation}\label{eq:move}
- |\E_B F|^m\le e^{4c_L^4\Delta_K}\,\E_{C_\beta}\prod_v F_v .
+Time has circumference $\beta$ and space has three equal periods $S$, with $M\ge4$ even. One reading step $a$ contains $b_K$ fine steps. Displacements are in reading units with shortest components on a torus. The reading sites are $\mathcal R_M=(\Z/M\Z)^3$ and the fine sites are $\mathcal F_{M,K}=(b_K^{-1}\Z/M\Z)^3$.
+
+\noindent For a fine temporal holonomy $H_x$ winding once, use the fundamental and adjoint divisors of the equal-period cube $C_\beta$ at the same cutoff. Hold them fixed across all sites and shapes, including points between reading sites.
+\[
+ X_x=\frac{\Tr H_x}{2Z_F(q)},\qquad
+ Y_x=\frac{\Tr_{\Ad}H_x}{3Z_A(q)},\qquad G_{M,K}(x)=\E[X_0X_x].
+\]
+Assume the following for all sufficiently small $\gb$ and all sufficiently late cutoffs $K$ at fixed $\gb$. Constants can depend on the fixed geometry and construction. Let $h=\log\gb^{-2}$.
+
+\result{\route{app:sign}{H1. Line divisors}}The fundamental divisor is real and nonzero, and the adjoint divisor is positive. This gives the sign in \ref{sec:sign} without any uniform lower bound on the divisors themselves.
+
+\result{\route{app:pressure}{H2. Empty cubes}}The pressure cost of comparing thermal boxes to a cube is controlled by two bare integrals. For a constant $C_\Delta$ independent of $K,\gb$, assume
+\begin{equation}\tag{H2}\label{eq:pressure}
+ 0\le\Delta_K=\log Z(C_\beta)-L^{-4}\log Z(C_{L\beta})\le C_\Delta h .
 \end{equation}
-\end{lemma}
-\begin{proof}
-The log pressure per unit length decreases with length by the sequence norms of the transfer eigenvalues. In fine steps write $z(t)=\log\Tr H^t$, and let $b$ denote the length $\beta$ in those steps. Then
-\[
- z(t)/t\ge\log\norm H\ge [z(Lb)-z(b)]/((L-1)b).
-\]
-The second inequality follows by bounding $H^{(L-1)b}$ by its norm. Thus the pressure deficit from $C_\beta$ is at most $c_L$ times the deficit after replacing that side by $L\beta$, since the pressure when that side is $\beta$ is at most $p(C_\beta)$. Iterate in four directions, changing time only for the empty comparison.
 
-For an occupied slab kernel $V$ of width $w$, total length $t$, and $k=2l$ with $kw\le t$, one has
+\result{\route{app:marks}{H3. Reflected products}}Put $c_L=L/(L-1)$. Fix an integer $s\ge1$ large enough that $m=8L^s$ and $\lambda=4c_L^4 C_\Delta/m\le1/4$. The number $m$ stays fixed as the coupling decreases. For $r$ in the set $\mathcal S=\{e_1,e_1+e_2,2e_1\}$ use the test
 \[
- \left|\frac{\Tr(VH^{t-w})}{\Tr H^t}\right|^k
- \le \frac{\Tr((V^*V)^l H^{t-kw})}{\Tr H^t}.
+ F=X_x X_{x+r}-\tfrac14-\tfrac38(Y_x+Y_{x+r}).
 \]
-Cauchy--Schwarz gives the two-copy case. The traces with $2i$ copies are sums of $\xi^i\eta^{t-2iw}$ with weights equal to squared overlaps between eigenbases of $V^*V$ and $H$. Apply H\"older between $i=0$ and $i=l$. A zero exponent means the identity. The adjoint slab is the reflected test.
+Use a cell of spatial widths $\beta/2,\beta/2,\beta/(2L^s)$, with the thin axis perpendicular to $r$. Place $x$ one step $a/L^s$ inside each lower face. In these smaller units the widths are $L^{m_T+q+s},L^{m_T+q+s},L^{m_T+q}$, so both lines are interior. Alternately reflect this cell to fill $C_\beta$. For its $m$ copies assume, with a fixed polynomial $P_s$ with positive coefficients and $C_s\ge1$,
+\begin{align}
+ 0\le \E_{C_\beta}\prod_{v=1}^{m}F_v
+   &\le [P_s(h)e^{-h}]^m \quad(r\in\mathcal S),\tag{H3s}\label{eq:signed}\\
+ 0\le \E_{C_\beta}\prod_{v=1}^{m}(X_x X_{x+r})_v
+   &\le C_s \qquad\qquad\quad(r=e_1).\tag{H3u}\label{eq:unsigned}
+\end{align}
+P3 uses H2 to transfer both estimates from the cube to each thermal box. Taking the $m$-th root costs at most $e^{\lambda h}$. The signed estimate then gives the error $\eps$ used in P4, while the unsigned estimate gives the upper bound $B_h$ used in P5b on both the spatial cube and a rectangle. Only the product $B_h\eps$ needs to vanish to control $W$.
+\[
+ \underbrace{B_h}_{C_s e^{\lambda h}}\,
+ \underbrace{\eps}_{P_s(h)e^{-(1-\lambda)h}}
+ =C_s P_s(h)e^{-(1-2\lambda)h}\longrightarrow0
+ \qquad(\gb\downarrow0).
+\]
+Thus the RG assumptions concern equal-period cubes throughout. Spatial transfer supplies the estimates on the growing boxes.
+\clearpage
+\renewcommand{\thesection}{P\arabic{section}}
+\numberwithin{equation}{section}
 
-Write $r_i$ for the reflection counts and $f_i=\lfloor S_i/\beta\rfloor$. First replicate $k_i=f_i r_i$ times along each axis, leaving one empty interval on each. Only then shorten the sides to $\beta$ in order. Denote the successive boxes by $B_0=B,B_1,B_2,B_3=C_\beta$ and the unnormalised occupied integrals by $U_i$. In direction $i$ a period of the array is $A=(V^*V)^{r_i/2}$ including all transverse copies. In physical length notation for the powers,
+\section{The finite-volume inequality}\label{sec:transfer}
+Suppress $M,K$ on one spatial box. We will use just three local readings,
 \[
- U_{i-1}=\Tr(A^{f_i}H^{S_i-f_i\beta})
- \le U_i^{f_i} Z(B_{i-1})^{1-f_i\beta/S_i}
+ \begin{array}{lll}
+  g=G(e_1), & b=g-G(e_1+e_2), & d=g-G(2e_1).\\[-1pt]
+  \text{nearest pair}&\text{diagonal loss}&\text{axial loss}
+ \end{array}
 \]
-by $\Tr A^{f_i}\le(\Tr A)^{f_i}$ and the norm bound on $H$. After normalising, iterating and taking the $(f_1f_2f_3)$-th root, the coefficient of $p(B_i)-p(B_{i-1})$ in the exponent is
-\[
- \frac{(\prod_{l\le i} f_l)\beta |B_{i-1}|}{S_i\prod_l f_l}
- =\beta^4\prod_{l>i}\frac{S_l}{f_l\beta}\le4\beta^4 .
-\]
-The increments are nonnegative. Summing and using the empty bound proves \eqref{eq:move}.
-\end{proof}
+Only $b$ enters the local term of the inequality. The axial loss $d$ measures the total spectral mass that enters the infrared term.
 
-Suppress the box indices on the thermal torus. Put
-\[
- g=G(e_1),\quad b=g-G(e_1+e_2),\quad d=g-G(2e_1),\qquad
- U=(1+3\E Y_0)/4 .
-\]
-Time reflection applied to the entries of the half-period adjoint transporter gives a sum of nonnegative squares for the bare adjoint expectation. Thus $U\ge1/4$ by H1. Translation invariance identifies $\E F=G(r)-U$. By Lemma~\ref{lem:rep} and H3,
-\begin{equation}\label{eq:local}
- \max_r|G(r)-U|\le\eps=P_s(h)e^{-(1-\lambda)h},\qquad
- g\le B_h=C_s e^{\lambda h},
-\end{equation}
-where the maximum uses the three displacements. The second bound applies also to a nearest pair in the rectangle with sides $S/2,2S,S$ when $S\ge2\beta$. In particular
-\begin{equation}\label{eq:joint}
- g\ge1/4-\eps,\qquad b,d\le2\eps,\qquad
- g-6b=6G(e_1+e_2)-5g\ge U-11\eps .
-\end{equation}
-The same $U$ occurs in all three comparisons. No limit of the adjoint expectation has been used.
-
-\section{A finite-volume inequality for separated pairs}\label{sec:transfer}
+\result{The weight from the inverse Laplacian.}
 Write $J=M/2$. In direction $i$ let $z$ be transverse, and use the unnormalised forward transform with angles $2\pi l/M$ and normalised inverse sum $\av{\cdot}=M^{-2}\sum_p$ in the transverse plane. Define
 \begin{align*}
  F_i(n,p)&=\sum_z e^{-ip\cdot z}G(ne_i+z),\quad 1\le n<M,
@@ -167,11 +150,13 @@ Write $J=M/2$. In direction $i$ let $z$ be transverse, and use the unnormalised 
  \lambda_i(k)&=2-2\cos k_i,\quad \Lambda(k)=\sum_i\lambda_i(k),
  & w(p)&=\frac1M\sum_{k_i:(k_i,p)\ne0}\frac1{\Lambda(k_i,p)} .
 \end{align*}
-Write $W=\av{w(p)D_i(p)}$, independent of $i$ by cubic symmetry. At $p=0$ only $k_i=0$ is removed. Thus $w(0)=(M^2-1)/(12M)$ by the cycle sum obtained from the logarithmic derivative of the sine product.
+Write $W=\av{w(p)D_i(p)}$, independent of $i$ by cubic symmetry. At $p=0$ only $k_i=0$ is removed. Thus $w(0)=(M^2-1)/(12M)$ by the cycle sum obtained from the logarithmic derivative of the sine product. The weight grows with $M$ even though only separated pairs appear in $D_i$.
 
-The reading transfer $T$ is a positive power of the fine transfer. For the slice multiplier $Y_p=M^{-1}\sum_z e^{-ip\cdot z}X_z$, translation invariance gives
+\result{What spatial transfer gives.}
+The empty transfer $H$ along an axis is positive. Indeed the crossing convolution has central kernel proportional to $\exp(c\Tr U)$ with $c>0$. Its tensor-power expansion is of positive type. The product convolution commutes with gauge projection from the normal links. Equal half-weights of the within-slice action on both sides preserve positivity. At each cutoff the kernels are Hilbert--Schmidt and traces with at least two layers are finite.
+The reading transfer $T$ is a positive power of the fine transfer. For the slice multiplier $V_p=M^{-1}\sum_z e^{-ip\cdot z}X_z$, translation invariance gives
 \[
- F_i(n,p)=\frac{\Tr(T^{M-n}Y_p T^n Y_p^*)}{\Tr T^M}.
+ F_i(n,p)=\frac{\Tr(T^{M-n}V_p T^n V_p^*)}{\Tr T^M}.
 \]
 This is a positive sum of profiles $s^{M-n}t^n$ with $s,t\ge0$. Hence it is nonnegative and convex on separated indices. Reflection makes it symmetric about $J$, so it decreases from $1$ to $J$. Consequently $D_i\ge0$, $\av{D_i}=d$ and $|G(r)|\le g$ for every separated reading pair, by choosing a nonzero longitudinal component. The same facts apply on the fine grid with the corresponding normalisations.
 
@@ -181,7 +166,387 @@ On every finite box under consideration,
  b,d\ge0,\qquad G(r)\ge g-6b-12W\quad(r\ne0).
 \end{equation}
 \end{lemma}
-\begin{proof}
+\noindent To see the two contributions, complete the correlation array at the origin with the number $g$. In each direction the discrepancy on the plane of zero longitudinal separation costs at most $2b$. The remaining longitudinal second difference has positive and negative masses $2D_i(p)$ each. Inverting the spatial Laplacian costs at most $4W$ per axis. \hyperref[app:infrared]{Appendix B.1} proves both constants, including the transverse zero mode. Thus the rest of the argument must bound $g-6b$ below and $W$ above.
+
+\section{A common lower reference for the three pairs}\label{sec:sign}
+\textbf{Input H1.} For an $\su$ matrix $H$ one has $(\Tr H/2)^2=(1+3\chi_A(H))/4$ with $\chi_A=\Tr_{\Ad}/3$. This suggests comparing the three separated pairs to the same quantity
+\[
+ U=\frac{1+3\E Y_0}{4}.
+\]
+This definition makes no claim about a coincident pair of divided lines. Reflect time through the two opposite sites of a temporal circuit. For the half-circuit $B$ put $f_{ab}=[\pi_{\Ad}(B)]_{ab}$. Fixing the two boundary slices and integrating the reflected halves gives
+\[
+ \E\chi_A(H_0)=\tfrac13\sum_{a,b}\E[f_{ab}\,\Theta f_{ab}]\ge0
+ \quad\Longrightarrow\quad \E Y_0\ge0
+ \quad\Longrightarrow\quad U\ge\tfrac14 .
+\]
+The sign of $Z_A(q)$ enters precisely when we divide the bare expectation. This proves the lower bound needed from P2 under H1. Neither the magnitude of $Z_A(q)$ nor convergence of $U$ as the volume grows is required.
+
+\subsection*{How the short-period comparison would fix the sign}
+A real nonzero exponential can still be negative. For instance, on a circuit of length $p$ the density $i\pi/p$ gives the factor $-1$ even for arbitrarily large $p$. For odd $L$ all covers of lengths $pL^l$ have the same sign in this example. We need control on a sufficiently short circuit to exclude it.
+
+To check H1 at a fixed cutoff $K$ and step $j$, assume the restriction and coefficient estimates of \hyperref[app:sign]{Appendix A.1}. On the auxiliary tori the ratios of consecutive flat marked densities, normalised by the empty densities, then satisfy
+\[
+ D_l=\exp\big(p_jL^l b_{j,v}+E_l\big)\in\mathbb R\setminus\{0\},
+ \qquad l=0,1,\ldots,
+\]
+with the \emph{same} step density $b_{j,v}$ on every cover. Here $v$ denotes the temporal orientation, $p_j$ is the pre-step length on the smallest torus and $E_l$ is the step remainder. The needed smallness estimates are
+\[
+ p_j|b_{j,v}|<\pi/2,\qquad \sup_l|E_l|<\pi/(L+1).
+\]
+By reality, $\pi k_l=p_jL^l\Im b_{j,v}+\Im E_l$ for integers $k_l$. The two strict bounds give $|k_0|<1$, so $k_0=0$. Subtracting the equations on successive covers cancels the density,
+\[
+ |k_{l+1}-Lk_l|\le\frac{|E_{l+1}|+L|E_l|}{\pi}<1 .
+\]
+Thus $k_{l+1}=Lk_l$ and all $k_l$ vanish. Let $l\to\infty$ with $K,j$ fixed. We obtain $\Im b_{j,v}=0$, so the corresponding exponential on the original torus is positive. The product of these step factors gives the sign in H1.
+
+\result{What remains for P3.} The lower bound on $U$ becomes useful only if the three separated pairs lie close to this very same $U$ on each thermal box. The signed observable in H3 measures exactly that discrepancy.
+\clearpage
+
+\section{From equal-period cubes to local measurements}\label{sec:replication}
+\textbf{Inputs H2 and H3.} We want to compare each of the three actual thermal pairs with $U$. Translation invariance gives the exact identity
+\[
+ \E F=G(r)-U,\qquad r\in\mathcal S.
+\]
+The choice of the signed test in H3 allows us to estimate this difference as a whole. The comparison takes place on the original lattice.
+
+For any rectangular torus $B$ put $p(B)=\log Z(B)/|B|$ with physical four-volume.
+\begin{lemma}\label{lem:rep}
+If all sides of $B$ are at least $\beta$, then
+\[
+ 0\le\beta^4[p(C_\beta)-p(B)]\le c_L^4\Delta_K.
+\]
+If $B=(\beta,S_1,S_2,S_3)$ with $S_i\ge\beta$, and $F$ is a real bounded test supported inside one of the cells of H3 at this cutoff, then
+\begin{equation}\label{eq:move}
+ |\E_B F|^m\le e^{4c_L^4\Delta_K}\,\E_{C_\beta}\prod_v F_v .
+\end{equation}
+\end{lemma}
+\noindent The reflection argument first replicates the occupied cell in all three spatial directions and then shortens the spatial periods. \hyperref[app:rep]{Appendix B.2} accounts for the unfilled intervals when $S_i/\beta$ is not an integer. The time circumference changes only in the empty pressure comparison.
+
+\result{Cost of each root.} By H2 the pressure factor after the $m$-th root is at most $\exp(4c_L^4\Delta_K/m)\le e^{\lambda h}$. Applying this once to each of the two estimates of H3 gives
+\begin{align}
+ \text{\eqref{eq:signed}}\quad&
+ \max_{r\in\mathcal S}|G(r)-U|\le\eps=P_s(h)e^{-(1-\lambda)h},\label{eq:local}\\
+ \text{\eqref{eq:unsigned}}\quad&
+ 0\le g,\ g_{\rm rect}\le B_h=C_s e^{\lambda h}.\label{eq:upper}
+\end{align}
+Here $g_{\rm rect}$ is the nearest pair on the rectangle with spatial lengths $2S,S/2,S$ along its short axis, used only for $S\ge2\beta$. This is the geometry produced by the diagonal transfer in P5b.
+
+\section{The local estimate leaves one spectral term}\label{sec:local}
+\textbf{Inputs P2 and P3.} All three numbers $g,g-b,g-d$ lie in the same interval $[U-\eps,U+\eps]$. Together with the signs in P1 this gives
+\[
+ g\ge1/4-\eps,\qquad 0\le b,d\le 2\eps.
+\]
+For the combination required by P1 retain the common $U$ until the subtraction,
+\begin{equation}\label{eq:joint}
+ g-6b=6(g-b)-5g\ge6(U-\eps)-5(U+\eps)\ge\tfrac14-11\eps .
+\end{equation}
+Thus at every nonzero reading separation and every sufficiently late cutoff,
+\[
+ \boxed{G(r)\ge\tfrac14-11\eps-12W.}
+\]
+To finish we need a bound on $W$ which remains small as $M$ grows. The bound on $d$ alone does not supply it.
+\clearpage
+
+\section{Control of the infrared loss}\label{sec:moment}
+\renewcommand{\thesubsection}{\thesection\alph{subsection}}
+\subsection{Why a bound on the total mass is insufficient}\label{sec:cap}
+P4 gives $d\le2\eps$. If all the mass of $D_i$ were concentrated at $p=0$, we would still have
+\[
+ \av{D_i}=d,\qquad W=\frac{M^2-1}{12M}\,d .
+\]
+This example concerns the information in the mass bound alone. To rule out concentration we also need control at individual momenta.
+
+\begin{lemma}\label{lem:cap}
+If $0\le D_i(p)\le A_*$ then $W\le\sqrt{A_*d}$.
+\end{lemma}
+\noindent The proof in \hyperref[app:cap]{Appendix B.3} treats transverse zero separately and sums the other momenta in square shells. To apply the lemma we will prove, on every UV limit at fixed $M$,
+\begin{equation}\label{eq:target}
+ \sum_z |h_i(z)|\le Cg_M,\qquad h_i(z)=G_M(e_i+z)-G_M(2e_i+z).
+\end{equation}
+Indeed $D_i$ is the transverse transform of $h_i$, so this gives $A_*=Cg_M$. P3 bounds $g_M$ by $B_h$ and P4 bounds $d_M$ by $2\eps$, so $W_M^2\le Cg_Md_M\le 2CB_h\eps$.
+
+\subsection{How the opposite slice controls transverse momenta}\label{sec:midpoint}
+Fix $M$ and $\gb$ first. P1 and P3 give $|G(r)|\le g\le B_h$ for all separated reading pairs. Take any cutoff subsequence on which the array converges and use a subscript $M$ for that limit. We choose $\eps\le1/384$, so $g\ge1/8$.
+
+\result{Why the midpoint.} A mode of high transfer energy decays quickly with longitudinal separation. A mode of low energy can reach the opposite slice $J=M/2$. There we can bound its transverse momentum by analytically continuing the correlation in a transverse direction. This is the step that uses the rectangular estimate of P3.
+
+Fix $i\ne j$, with $j$ longitudinal. Write $F_K(n,p)$ for the transverse sum at separation $n$ in reading units, now on all $(Mb_K)^2$ fine sites with angles per fine step. From here on $\av{\cdot}$ denotes the normalised fine momentum sum, so $\av{F_K(1,p)}=g$.
+
+\begin{lemma}\label{lem:moment}
+For a sufficiently large fixed $C_0$, let $M\ge M_0(h)=C_0(1+h)$ and $g\to g_M$ along a cutoff subsequence. For mesh shifts $t_K\to t$, $|t_K|\le1$, put
+\[
+ Q_K(v,p)=|1-e^{i b_K v p_i}|,\qquad Q_K=Q_K(t_K,p),\qquad \rho=1/512 .
+\]
+For every fixed $\alpha>0$ with $\alpha\ge |t|$,
+\begin{equation}\label{eq:exp}
+ \limsup_K\av{e^{\rho JQ_K/\alpha}F_K(J,p)}\le(8e/3)g_M .
+\end{equation}
+\end{lemma}
+\noindent \hyperref[sec:analytic]{Appendix C} proves this estimate. It uses the shifted diagonal closure to obtain a complex neighbourhood of the midpoint, then axial transfer to bound the continuation there. The choice $t_K=1$ controls reading pairs. Shifts varying with $K$ will be needed in P6.
+\clearpage
+
+\result{From the midpoint to all shells.}
+At each fine transverse momentum, reflection symmetrises the positive spectral sum at integer reading separations into a positive measure of mass $F_K(1,p)$ on $v\in[0,1]$. It integrates
+\[
+ R_n(v)=\frac{v^{n-1}+v^{2J-n-1}}{1+v^{2J-2}}
+\]
+to $F_K(n,p)$, since $v$ is the ratio of smaller to larger reading transfer eigenvalue. Use $0^0=1$ and $E=-\log v$ with $E=+\infty$ at zero. Two estimates will be needed, with
+$C_1=\rho^{-2}(32+128e/3)$.
+
+First take $t_K=1$, $\alpha=1$. For $Q=Q_K>0$,
+\begin{equation}\label{eq:profiles}
+ Q^2\sum_{n=1}^J nR_n(v)\le
+ \rho^{-2}\big(32+16 e^{\rho JQ}R_J(v)\big).
+\end{equation}
+If $E\ge\rho Q/2$, then $1-v\ge\rho Q/4$, $R_n\le2v^{n-1}$, and the left side is at most $2Q^2/(1-v)^2$. Otherwise $e^{\rho JQ}R_J\ge e^{\rho JQ/2}$. Use $R_n\le1$ and $x^2\le16e^{x/2}$ at $x=\rho JQ$. At $Q=0$ the claim is immediate. Integrate and apply \eqref{eq:exp}. The multiplier $Q^2$ takes a unit reading difference, so on every UV reading limit array $G_M$,
+\begin{equation}\label{eq:sum}
+ 2\sum_{n=1}^J n\,[G_M(ne_j)-G_M(ne_j+e_i)]\le C_1g_M .
+\end{equation}
+All terms are nonnegative. This step concerns a finite sum at fixed $M$.
+The factor $n$ is essential. There are up to $8n$ transverse offsets at distance $n$ in the maximum norm. Summing inside the positive spectral integral pays for this multiplicity.
+
+\result{The transverse sum.}
+On a UV reading limit array define $h_i(z)=G_M(e_i+z)-G_M(2e_i+z)$. For $z\ne0$ take $j$ along a largest component of shortest absolute length $n$. Use the reading transform with $j$ longitudinal. Reflections give a cosine in each transverse variable and
+\[
+ |h_i(z)|\le M^{-2}\sum_p |\cos p_i-\cos(2p_i)| F_j(n,p)
+ \le 3[G_M(ne_j)-G_M(ne_j+e_i)] .
+\]
+Here $|\cos p-\cos 2p|\le3(1-\cos p)$. Cubic symmetry permits either transverse axis. There are at most $8n$ offsets on shell $n$. By \eqref{eq:sum},
+\begin{equation}\label{eq:area}
+ \sum_z |h_i(z)|\le d_M+12 C_1g_M\le Cg_M.
+\end{equation}
+For $M<M_0(h)$ the nonnegative transform $D_i$ gives $\abs{h_i(z)}\le d_M$, and $M^2d_M\le 2C_0^2(1+h)^2\eps=o(1)$ with $g_M\ge1/8$. Thus one constant works on all sides for small $\gb$. In particular the average of $h_i(y-x)$ over all ordered pairs in a transverse square of side $l\le M$ lies in $[0,Cg_M/l^2]$, by positivity and multiplicity at most $l^2$. The full transverse zero contribution to $W$ is at most $Cg_M/(12M)$.
+
+\result{Conclusion of P5.} The Fourier triangle inequality in \eqref{eq:area} gives $D_i(p)\le Cg_M$. By Lemma~\ref{lem:cap}, $W_M^2\le Cg_Md_M$. At fixed $M$ all separated reading correlations are bounded by $B_h$ in modulus and $W$ is a continuous function of this finite array. Apply the argument to a subsequence realising its upper limit, extracting the whole array. It follows that
+\begin{equation}\label{eq:budget}
+ \sup_M\limsup_{K\to\infty} W_{M,K}
+ \le\omega=\sqrt{2CB_h\eps},\qquad
+ \omega^2\le C'_sP_s(h)e^{-(1-2\lambda)h}.
+\end{equation}
+The exponent $1-2\lambda$ comes from multiplying the unsigned bound $B_h$ by the signed error $\eps$. Since $\lambda\le1/4$, $\eps,\omega\to0$ as $\gb\downarrow0$.
+
+\clearpage
+\renewcommand{\thesubsection}{\thesection.\arabic{subsection}}
+\section{Combining the estimates and taking the limits}\label{sec:limits}
+\subsection*{The bound at fixed spatial size}
+We can now substitute into the same inequality that started the proof. Choose the target coupling $\gb>0$ once, small enough that H1 to H3 hold and $\eps\le1/384$, $\omega<1/768$.
+\begin{align*}
+ \liminf_{K\to\infty}\min_{r\in\mathcal R_M\setminus\{0\}}G_{M,K}(r)
+ &\ \ge\ \liminf_K(g-6b)-12\limsup_K W &&\text{by P1}\\
+ &\ \ge\ \tfrac14-11\eps-12\limsup_K W &&\text{by P2 to P4}\\
+ &\ \ge\ \tfrac14-11\eps-12\omega &&\text{by P5}.
+\end{align*}
+Write $c(\gb)=1/4-11\eps-12\omega$. The last line is independent of $M$, hence
+\begin{equation}\label{eq:read}
+ \boxed{\inf_M\liminf_{K\to\infty}\min_{r\in\mathcal R_M\setminus\{0\}}
+ G_{M,K}(r)\ge c(\gb)\ge79/384.}
+\end{equation}
+The numerical tolerances suffice for this bound. They give no numerical threshold for the coupling. As $\gb\downarrow0$, $c(\gb)\to1/4$.
+
+\result{Order of limits.} For any tolerance $\delta>0$, P5 gives $W_{M,K}\le\omega+\delta$ for $K\ge K_0(M,\gb,\delta)$. The threshold may grow with $M$. At each fixed $r\ne0$ use $M>2\norm r_\infty$ so that the periodic displacement is nonzero. Thus without assuming uniqueness or exchanging any limits,
+\[
+ \liminf_{\norm r_\infty\to\infty}\liminf_{M\to\infty}
+ \liminf_{K\to\infty}G_{M,K}(r)\ge c(\gb).
+\]
+
+\subsection*{A plateau in every direction}
+A positive lower limit still allows oscillations. To prove convergence, choose one UV subsequence for the entire reading array at each $M$. Along any sequence of increasing spatial sizes extract a subsequence converging on all separated reading sites by countability and the bound $B_h$. Put $A_M(n)=G_M(ne_j)$. In the infinite-volume limit $A_\infty(n)$ decreases to $P\ge c(\gb)$, common to the three axes by symmetry. For any fixed transverse integer vector $z$,
+\[
+ 0\le A_M(n)-G_M(ne_j+z)\le
+ \norm z_1^2 [A_M(n)-G_M(ne_j+e_i)].
+\]
+Indeed apply the triangle inequality to $1-e^{ip\cdot z}$ in the $L^2$ norm with nonnegative transverse weights $F_j(n,p)/M^2$. Each unit shift has the same norm by symmetry. Passing first in finite partial sums of \eqref{eq:sum} gives $A_\infty(n)-G_\infty(ne_j+e_i)\to0$. It follows that $G_\infty(le_j+z)\to P$ for each fixed $z$.
+
+For a bound uniform in $z$, invert the nonnegative transform $F_j(n,p)-F_j(l,p)$ for $1\le n\le l\le J$. Pass to infinite volume at fixed $n,l,z$, obtaining
+\[
+ \abs{G_\infty(ne_j+z)-G_\infty(le_j+z)}
+ \le A_\infty(n)-A_\infty(l).
+\]
+Let $l\to\infty$ at fixed $z$. The resulting bound
+$\abs{G_\infty(ne_j+z)-P}\le A_\infty(n)-P$ is independent of $z$. Choose a largest component of the displacement as the longitudinal one.
+\clearpage
+
+\subsection*{What changes between reading sites}
+A fixed grid could miss shorter wavelengths. This is why the midpoint estimate in P5b allows the transverse shift to move with the cutoff. With the notation of Lemma~\ref{lem:moment}, \hyperref[app:shifts]{Appendix C.4} gives, at fixed $M\ge M_0(h)$,
+\[
+ \limsup_K\av{Q_K^2 F_K(n,p)}
+ \le C_1 g_M |t|^2/(n-1)^2,\qquad 2\le n\le J .
+\]
+For $2\le n\le y\le J$, with $n$ integral and $y$ on the fine mesh, Fourier inversion, monotonicity and Cauchy--Schwarz give
+\[
+ \abs{G_{M,K}(ye_j+z+t_K e_i)-G_{M,K}(ye_j+z)}^2
+ \le g\av{Q_K^2 F_K(n,p)} .
+\]
+The average is over the fine transverse grid. By the shift estimate, at fixed $M$ there exists $e_{M,K}\to0$ such that for all these sites and all fine shifts $|v|\le1$,
+\begin{equation}\label{eq:uniform}
+ \abs{G_{M,K}(ye_j+z+v e_i)-G_{M,K}(ye_j+z)}
+ \le \frac{\sqrt{C_1} B_h|v|}{n-1}+e_{M,K}.
+\end{equation}
+Otherwise take a sequence of maximisers with positive excess bounded away from zero. Extract fixed axes and $n$, convergent $v_K\to t$ and $g\to g_M$. Equation \eqref{eq:shift} contradicts the excess even at $t=0$. No convergence of $y,z$ is needed.
+
+For longitudinal changes $1<y\le y'\le J$, the absolute difference at any fixed transverse offset is bounded by the axial drop, by positivity of the difference of transverse transforms. Comparing the axial secants from $1$ to $y$ and $y$ to $y'$ bounds this drop by $g(y'-y)/(y-1)$.
+
+For any $x\in\mathcal F_{M,K}$ with $n=\lfloor\norm x_\infty\rfloor\ge4$, round shortest components toward zero to get $r$. Round the largest component first by the secant bound, then the others by \eqref{eq:uniform}. With $D_h=(1+2\sqrt{C_1})B_h$,
+\[
+ |G_{M,K}(x)-G_{M,K}(r)|\le D_h/(n-1)+2e_{M,K}.
+\]
+Consequently, for every integer $R\ge4$,
+\begin{equation}\label{eq:moving}
+ \inf_{M\ge\max(M_0(h),2R)}
+ \liminf_{K\to\infty}
+ \min_{x\in\mathcal F_{M,K},\,\norm x_\infty\ge R}
+ G_{M,K}(x)\ge c(\gb)-D_h/(R-1).
+\end{equation}
+This proves the successive lower bound for real displacements. For fixed $\norm x_\infty>R$ and a sufficiently large box, any fine sites approaching $x$ eventually satisfy the distance constraint. Let $R$ grow last. Equation \eqref{eq:moving} places the volume infimum outside the cutoff limit.
+
+\clearpage
+\subsection*{Why the plateau is the same between reading sites}
+For fixed $M$ on $\norm x_\infty\ge4$, any two mesh sequences approaching the same point have vanishing correlation difference. Choose a largest coordinate of the limit and reflect to shortest absolute lengths, including at the seam. Both longitudinal lengths eventually exceed two. Apply the secant estimate and \eqref{eq:uniform} to the remaining shifts. By compactness this also works for two sequences whose mutual distance vanishes. Multilinear interpolation on grid cells in the region now gives an equicontinuous bounded family. The boundary at four steps lies on every grid.
+
+Extract a uniform UV limit at each such $M$ along the reading subsequence, refining if needed. The error $e_{M,K}$ has disappeared and the remaining local Lipschitz constants are independent of $M$. Exhaustion by compact sets gives locally uniform subsequential volume limits agreeing with the chosen reading limits. In each such function the rounding bound is $D_h/(n-1)$, which tends to zero as the physical distance $a\norm x_\infty$ grows. The reading plateau therefore extends to every direction in this region.
+
+\subsection*{Why the ratio does not depend on the line divisor}
+The value of a renormalised pair depends on the normalisation convention. Dividing by the nearest pair cancels $Z_F(q)^2$ at every cutoff. To retain the best bound from the local estimate, keep $U$ in both the numerator and the denominator. For separated reading sites, \eqref{eq:infrared} and \eqref{eq:local} give, once $U-\eps-2W>0$,
+\[
+ \frac{G(r)}g\ge\frac{6(U-\eps-2W)}g-5
+ \ge 1-\frac{12\eps+12W}{U+\eps}.
+\]
+Positivity of the numerator holds eventually at each fixed $M$ by \eqref{eq:budget}. Use $U\ge1/4$ before the successive limits. This yields
+\[
+ 1\ge\frac P{G_\infty(e_1)}\ge
+ 1-\frac{12\eps+12\omega}{1/4+\eps}\ge\frac{79}{97}.
+\]
+This proves Theorem~\ref{thm:main}. Both errors vanish with the target coupling, uniformly over the possible plateau values.
+
+\subsection*{What the theorem establishes}
+A centre transformation in a single time slice flips $X$ and preserves the periodic weight. Hence the one-point functions vanish while the long-distance pair stays positive. We use deconfinement in this two-point sense. Neither the value of $P$ nor the selected thermal state is shown to be unique. The argument does not construct extremal phases, locate a critical temperature or establish a zero-temperature mass gap.
+
+\barline
+\result{Where to check the proof.}
+\hyperref[sec:rg]{Appendix A} identifies the three external RG inputs. \hyperref[app:finite]{Appendix B} proves the finite-volume comparison lemmas. \hyperref[sec:analytic]{Appendix C} proves the midpoint estimate and the bound for shifts between reading sites.
+
+\clearpage
+\appendix
+\section{Checking H1 to H3 against the RG construction}\label{sec:rg}
+The theorem uses H1 to H3 as hypotheses. Here we identify the upstream estimates needed to justify each one. The deductions below are conditional on the indicated uniformities. The extension to a signed array of winding lines in A.3 requires a separate argument beyond the two-rectangle lemma stated in W.
+
+The links give source lines at
+\href{https://github.com/MathePhysics/4D_Wilson_Loop_RG/tree/e22d018d8d7766cc4055f491564284408193345a}{MathePhysics revision \texttt{e22d018}}.
+W denotes the Wilson loop manuscript, I the infinite-volume manuscript, S the Ba{\l}aban supplement and Core the unmarked construction. We use the original admissible odd $L$ with $\Lambda_*\ge2$, the same bare trajectory and both representation constants covered by $c_{\mathcal C}=2$. Take $q\ge q_\sharp(2,\gb)$, possible at weak coupling, and $K>j_{q+s}$, using the stopping index of W. We use $M_{\rm W}$ for W's block size to distinguish it from the spatial side count.
+
+\subsection{H1. Why the adjoint divisor should be positive}\label{app:sign}
+\review{Can the period be shortened while keeping the very same density at every admitted prefix, including replacement steps?}
+Covariance for self-conjugate characters and the exponential formula give a real nonzero fundamental divisor (\Wsrc{4359}{4368}, \Wsrc{3526}{3538}). For the adjoint a negative real factor would be a problem. The following phase argument uses the full step density, including the replacement operation.
+
+At step $j\le K-j_q$ let $n=K-j$, $\bar q(n)=3+\log_L(M_{\rm W}R_{j-1})$, $q'=n-\bar q(n)$. The grid ratios and stopping rule (\Wsrc{637}{647}, \Wsrc{909}{942}) imply that $n-\bar q(n)$ is nondecreasing, $q'\ge q$ and $j_{q'}\le n$. Thus the prefix of length $\ell=K-j_{q'}$ reaches $j$, even when the last inequality is strict. Choose a sufficiently large fixed integer $H_0$ for the marked margins in \Isrc{3426}{3469}. Use the auxiliary periods $2uL^{H_0-q'+l}$ for $l\ge0$, with a straight circuit winding once on each torus. The exponent of the period may be negative in original units. In the stopping units it is $H_0+l+j_{q'}-q'\ge1$.
+
+At order $i\le\ell$, one reading bond has length $A_i=L^{K-i-q'}\ge L^3 M_{\rm W}R_i$, using $A_\ell=L^3M_{\rm W}R_{\ell-1}$ and the grid ratios. The period in these units is $2L^{H_0+l} A_i$. The power-of-$L$ grids divide $A_i$, and the period exceeds $516 M_{\rm W}R_i$ and the lifting margins by choosing $H_0$ once. The pre-step length is exactly $p_jL^l$ with $p_j=2L^{H_0+4}M_{\rm W}R_{j-1}$.
+
+\paragraph{Required restriction input.}
+The short-period argument in I must retain the same two subtraction coefficients, reference trajectory and replacement depths through each admitted prefix. In particular the reference inverse coupling still contains $K-i$, not $\ell-i$. The comparisons of local families must use the original reference tolerance (\Csrc{8755}{8779}). For the marked numerator we require the retained induction with its flat factorisation on those tori. The large covers with exponent at least $m_T$ belong to the original covering family, so the large-square limits defining the ordinary and replacement densities use the same tail. The resulting density $b_{j,v}$ per pre-step traversal must be common to the covers. An absolute upper bound on the final observable would not imply this identity.
+
+For the real adjoint circuit let $V_{i,l}$ be the ratio of marked to empty densities at the identity on the trivial label after $i$ steps, before removing line factors. At order zero this equals one. Reality of the flat densities and the factorisation of their scalar terms (\Ssrc{5788}{5808}, \Wsrc{4373}{4401}) are used to obtain real nonzero $V_{i,l}$. Taking consecutive orders on the same torus cancels previous steps (\Wsrc{3464}{3478}), giving
+\[
+ V_{j,l}/V_{j-1,l}=\exp(p_jL^l b_{j,v}+E_l)\in\mathbb R\setminus\{0\}.
+\]
+Write $P'=p_jL^l/L$, $U_j=M_{\rm W}R_j$. The straight circuit has isolation one eighth of its length. From the ordinary and operation remainders (\Wsrc{3401}{3410}, \Wsrc{3443}{3449}) we need
+\[
+ |E_l|\le C_L\mathfrak a_j (LP')e^{-c_L'P'}
+     +C U_j\bar{\mathfrak e}(g_j)P'e^{-cP'/U_j}
+ \le C_L'\mathfrak a_j+C'U_j^2\bar{\mathfrak e}(g_j).
+\]
+The local amplitude and summability bounds (\Wsrc{3144}{3155}, \Wsrc{3500}{3522}) make this uniformly smaller than $\pi/(L+1)$. The coefficient estimates (\Wsrc{3354}{3360}, \Wsrc{3443}{3449}) give
+\[
+ p_j|b_{j,v}|\le C_{H_0,L,M_{\rm W}}R_{j-1}
+           (\mathfrak a_j+\bar{\mathfrak e}(g_j))<\pi/2 .
+\]
+Here one needs the local $g_i^2$ times powers of $\log g_i^{-2}$ for $i=j-1,j$ against the logarithmic growth of $R_{j-1}$, and the summable replacement majorant. A bound on $\mathfrak a_j$ solely by a function of $\gb$ would not control arbitrarily early steps.
+
+These are the two smallness estimates used in the phase argument of \ref{sec:sign}. The condition to check in I is equality of the retained step densities across covers, since a discrepancy in a density would be multiplied by the winding length.
+
+\subsection{H2. Why the pressure cost should be logarithmic}\label{app:pressure}
+\review{Do the intermediate cube bounds remain uniform as the target coupling decreases at fixed physical circumference and arbitrary late cutoffs?}
+The statement in \Isrc{3475}{3486} on its own gives no weak-coupling rate at fixed period. We require the intermediate estimates of that proof in the following regime. Use one common stop $\ell=K-j_q$ on $C_\beta,C_{L\beta}$, regardless of the level used for the marks. Set $x=g_\ell^{-2}$, $h_x=\log x$, $N=2L^{m_T+j_q}$. With W's grid exponent two and the tube bounds (\Wsrc{524}{545}, \Wsrc{909}{942}),
+\[
+ j_q=q+O(1+\log h),\quad x=\gb^{-2}+O(1+j_q),\quad
+ h_x=h+o(1),\quad N\asymp h^2 .
+\]
+Indeed testing the stopping inequality at $q+\lceil3\log_L h\rceil+C$ first bounds $j_q$ above. Substitution into the stopping identity gives both bounds on $N$.
+
+The required vacuum and Gaussian comparisons, uniformly in the prefix length, are
+\begin{align*}
+ |E_N-L^{-4}E_{LN}|&\le C\sum_{b\ge0}(NL^b)^4 e^{-cNL^b}
+               +CN^4x^{4-\kappa_0/2}=o(1),\\
+ \tfrac32 h_x-O(\log n)&\le\log Z_n+E_n-n^4B_\ell(x)
+                 \le\tfrac92 h_x+O(\log n),\qquad n=N,LN .
+\end{align*}
+Here $Z_n$ is the original integral on the corresponding cube and $B_\ell$ is common to both. The first line uses $\kappa_0\ge13$ and locality of the constant after restoring identity subtractions (\Csrc{22552}{22562}, \Isrc{3488}{3493}). In the reduction to the minimum action (\Isrc{3495}{3518}), the positive large-field cost is $O(h_x^9)$ against $-ch_x^{p_\star}$, $p_\star>9$. Recent grid sizes are polynomial in $h_x$, so the smallness condition for the box gauge is met by $O(x^{-1/2}h_x^5)$ times these sizes. Old ages use the geometric tail. The same tests hold for the fixed enlargement $L$.
+
+The second line needs the uniform flat determinant on the constrained slice and the integration bounds of \Isrc{3520}{3567}. In particular removing a nearest momentum per colour in the shifted symbol sum must leave a common volume integral up to $O(\log n)$, including for nearly trivial twists. The fixed-return Gaussian dimension is $9(n^4-1)$, giving $9h_x/2$ beyond the volume term. Restricting the four returns to balls of radius $x^{-1/4}n^{-A}$ for a large fixed $A$ costs $3h_x+O(\log n)$ for the lower bound. Subtract the \emph{lower} estimate on $LN$ times $L^{-4}$ from the \emph{upper} one on $N$. The extensive terms cancel, giving
+\[
+ \Delta_K\le(9/2-3/(2L^4))h+O(\log h).
+\]
+Under these inputs $c_L^4\Delta_K\le5h$ for sufficiently small $\gb$ since W requires $L\ge195$. Thus $s=1$ suffices. Any verified version of \eqref{eq:pressure} permits a larger fixed $s$ instead.
+
+\subsection{H3. Why a signed product should be small}\label{app:marks}
+\review{Can the single-line factors be separated at fixed field with an error small enough for the entire reflected array before taking its root?}
+Use the common stop $k_*=K-j_Q$ at $Q=q+s$, $D_Q=L^{j_Q-Q}\asymp h^2$, $N_Q=2L^{m_T+Q}D_Q$. All possible lines are separated by at least $D_Q$ in stopping units. The disjoint ensemble definition in \Wsrc{104}{113} includes windings. Fix the construction once for both characters. The level factors on shared steps must agree. The discarded steps have total pre-step length at most $N_Q/(1-1/L)$, so the exponent change in replacing $Z_\chi(Q)$ by $Z_\chi(q)$ is bounded by
+\[
+ C N_Q\left(\bar{\mathfrak a}+S^{\mathbf R}(\gb)\right)
+ \le e^{-h}\mathcal P(h)
+\]
+for a polynomial $\mathcal P$ which may change below. The two amplitude bounds use
+\[
+ \bar{\mathfrak a}=\sup_{j\le K}\mathfrak a_j,\qquad
+ S^{\mathbf R}(\gb)=\sup_K\sum_{j\le K}(M_{\rm W}R_j)^2\bar{\mathfrak e}(g_j).
+\]
+The majorant at \Wsrc{3520}{3522} permits any fixed inverse power of $\gb^{-2}+b'(K-j)$ for the replacement summands at weak coupling. We use \Wsrc{3526}{3538} for the product convention.
+
+Expand $\prod_v F_v$. The sum of absolute numerical coefficients is $2^m$. Use the same unmarked regular subprobability measure in \Wsrc{3577}{3595} for every choice, including the empty choice. By the weighted large-field and term estimates (\Wsrc{3714}{3727}, \Wsrc{3813}{3838}), the total error on the remaining labels is at most $C_m\exp(C_m h^9-ch^{p_\star})$, since $N_Q^4(1+h)=O_s(h^9)$.
+
+\paragraph{Deletion at fixed background.}
+Let $T_{\mathcal D}$ denote a divided dressed ensemble on the regular support, absorbing the level change into each line. Write $T_\alpha$ for the corresponding singleton at the same field. The required extension of the pair calculation is
+\begin{equation}\label{eq:deletion}
+ \left|T_{\mathcal D}-\prod_{\alpha\in\mathcal D}T_\alpha\right|
+       \le C_m\mathcal P(h)e^{-ch^2}.
+\end{equation}
+The pair lemma in \Wsrc{4814}{4852} is stated for rectangles. The following argument uses the general ensemble estimates.
+
+\begin{enumerate}
+\item In the scalar exponent the one-line terms stay in their respective singletons. The cross terms (\Wsrc{3089}{3093}, \Wsrc{3443}{3449}) cost at most
+$C_m\mathcal P(h)\sum_{n\ge0} L^n e^{-cL^nD_Q}$ since the separations increase geometrically at earlier steps.
+\item Retain noncross groups with networks within $D_Q/3$ of their carrier, and reference clusters made of retained groups on a single carrier. By \Wsrc{4797}{4810} these coincide with the retained singleton objects in both directions. The tubes are farther apart than the incompatibility range. Hence the retained families are products, their exclusion exponents add, and their normalised tensor traces multiply at this field.
+\item By the weighted deviation and cross estimates (\Wsrc{1265}{1279}, \Wsrc{3780}{3807}), removed group mass is bounded by
+\[
+ A^\times+e^{-\nu D_Q/(3u_\star M_{\rm W})} I_*+ I_{\rm wr}.
+\]
+Here $A^\times,I_*,I_{\rm wr}$ are W's cross, insertion and wrapping totals. A deviation network leaving its tube has diameter at least $D_Q/3$ in formation units. Its connected domain has diameter at most $u_\star M_{\rm W}\sigma$ there, retaining the operation convention in \Ssrc{1331}{1338}. Cross and wrapping totals are exponentially small in $D_Q$ and $N_Q$, respectively. A discarded nonzero cluster reaches out of a tube or joins carriers through a chain of incompatibilities. For ordinary clusters use the diameter tail in \Wsrc{3165}{3168} summed over at most $2mLN_Q$ pre-step traversals. For clusters containing a new operation group, \Wsrc{3450}{3456} gives a cost per root $C\exp(-ch^{p_\star})$.
+\item If $u_1,u_2$ denote the two discarded masses, the absolute-family bound in \Wsrc{4839}{4846} costs at most $e^{I_*}(e^{u_1+u_2}-1)$ per deletion. Apply it to the ensemble and each singleton and telescope the fixed finite product. Restoring the scalar factors gives \eqref{eq:deletion}.
+\end{enumerate}
+
+\paragraph{Cancellation before integration.}
+Let $p_x$ be half the trace of the time holonomy of the fine minimiser at this field. Retain W's leading fine word. The scalar remainder and insertion totals (\Wsrc{3499}{3522}, \Wsrc{3780}{3791}, \Wsrc{3813}{3838}) give
+\[
+ |T_{F,x}-p_x|+\left|T_{A,x}-(4p_x^2-1)/3\right|\le e^{-h}\mathcal P(h).
+\]
+Here the insertion threshold divided by the smaller analytic radius costs at most a power of $h$ and $\bar\rho\le e^{-h}\mathcal P(h)$. The regular background estimate (\Wsrc{3686}{3702}) bounds each fine plaquette defect by $C\eps_{k_*}L^{-2k_*}$ with $\eps_{k_*}\le e^{-h/2}\mathcal P(h)$. A strip joining the two lines has at most $2L^sD_QN_Q L^{2k_*}$ plaquettes. Transport one holonomy to the other endpoint. Telescoping the plaquette products in the strip and using periodicity of the time circuit gives $|p_x-p_y|\le e^{-h/2}\mathcal P(h)$.
+
+The $\su$ character identity now yields
+\[
+ T_{F,x}T_{F,y}-\tfrac14-\tfrac38(T_{A,x}+T_{A,y})
+ =-\tfrac12(p_x-p_y)^2+O(e^{-h}\mathcal P(h)).
+\]
+After \eqref{eq:deletion}, reassemble these signed factors before taking absolute values. Integrate against the common subprobability measure and add the missing labels. The bound is
+\[
+ [e^{-h}\mathcal P(h)]^m+C_m\mathcal P(h)e^{-ch^2}
+       +C_m e^{C_m h^9-ch^{p_\star}}.
+\]
+Both additive errors are $o(e^{-mh})$ since $m$ is fixed and $p_\star>9$. Increasing $P_s$ proves \eqref{eq:signed}. For \eqref{eq:unsigned}, the same expansion uses bounded singleton words and a single ensemble. Nonnegativity follows from spatial reflection. This completes the conditional reduction. At no point are the expectations of the individual dressed lines factorised.
+
+\clearpage
+\section{Finite-volume estimates used in P1, P3 and P5a}\label{app:finite}
+\subsection{P1. The coefficients of the two losses}\label{app:infrared}
+\noindent\textit{Proof of Lemma~\ref{lem:infrared}.}
 Complete the numerical array by $C(0)=g$, $C(r)=G(r)$ elsewhere. No coincident observable is inserted. On the plane perpendicular to $i$ let $B_i(z)=C(0,z)-C(1,z)$. Then $B_i(0)=0$. For $z\ne0$ take a nonzero transverse coordinate $j$ of shortest length $n$, with remaining axis $l$. Fourier inversion with $j$ longitudinal and reflections give
 \[
  B_i(z)=M^{-2}\sum_{k_i,k_l}(1-\cos k_i)\cos(k_l z_l) F_j(n,(k_i,k_l)).
@@ -207,12 +572,38 @@ At $p=0$ the inverse applied to $A$ gives $H$ minus its mean. Symmetrise the spe
  0\le H(1)-H(n)\le\frac{(J-1)^2}{2J-3}D_i(0)\le4w(0)D_i(0).
 \]
 The final inequality reduces to $2J^3-8J+3\ge0$. Average in $p$ and sum in the three axes.
-\end{proof}
+\hfill$\square$
 
-\begin{lemma}\label{lem:cap}
-If $0\le D_i(p)\le A_*$ then $W\le\sqrt{A_*d}$.
-\end{lemma}
-\begin{proof}
+\subsection{P3. Replication and the pressure cost}\label{app:rep}
+\noindent\textit{Proof of Lemma~\ref{lem:rep}.}
+The log pressure per unit length decreases with length by the sequence norms of the transfer eigenvalues. In fine steps write $z(t)=\log\Tr H^t$, and let $b$ denote the length $\beta$ in those steps. Then
+\[
+ z(t)/t\ge\log\norm H\ge [z(Lb)-z(b)]/((L-1)b).
+\]
+The second inequality follows by bounding $H^{(L-1)b}$ by its norm. Thus the pressure deficit from $C_\beta$ is at most $c_L$ times the deficit after replacing that side by $L\beta$, since the pressure when that side is $\beta$ is at most $p(C_\beta)$. Iterate in four directions, changing time only for the empty comparison.
+
+For an occupied slab kernel $V$ of width $w$, total length $t$, and $k=2l$ with $kw\le t$, one has
+\[
+ \left|\frac{\Tr(VH^{t-w})}{\Tr H^t}\right|^k
+ \le \frac{\Tr((V^*V)^l H^{t-kw})}{\Tr H^t}.
+\]
+Cauchy--Schwarz gives the two-copy case. The traces with $2i$ copies are sums of $\xi^i\eta^{t-2iw}$ with weights equal to squared overlaps between eigenbases of $V^*V$ and $H$. Apply H\"older between $i=0$ and $i=l$. A zero exponent means the identity. The adjoint slab is the reflected test.
+
+Write $r_i$ for the reflection counts and $f_i=\lfloor S_i/\beta\rfloor$. First replicate $k_i=f_i r_i$ times along each axis, leaving one empty interval on each. Only then shorten the sides to $\beta$ in order. Denote the successive boxes by $B_0=B,B_1,B_2,B_3=C_\beta$ and the unnormalised occupied integrals by $U_i$. In direction $i$ a period of the array is $A=(V^*V)^{r_i/2}$ including all transverse copies. In physical length notation for the powers,
+\[
+ U_{i-1}=\Tr(A^{f_i}H^{S_i-f_i\beta})
+ \le U_i^{f_i} Z(B_{i-1})^{1-f_i\beta/S_i}
+\]
+by $\Tr A^{f_i}\le(\Tr A)^{f_i}$ and the norm bound on $H$. After normalising, iterating and taking the $(f_1f_2f_3)$-th root, the coefficient of $p(B_i)-p(B_{i-1})$ in the exponent is
+\[
+ \frac{(\prod_{l\le i} f_l)\beta |B_{i-1}|}{S_i\prod_l f_l}
+ =\beta^4\prod_{l>i}\frac{S_l}{f_l\beta}\le4\beta^4 .
+\]
+The increments are nonnegative. Summing and using the empty bound proves \eqref{eq:move}.
+\hfill$\square$
+
+\subsection{P5a. The zero mode and the remaining momentum shells}\label{app:cap}
+\noindent\textit{Proof of Lemma~\ref{lem:cap}.}
 The transverse zero term is at most $\min(A_*/M,Md)/12$. For $p=2\pi l/M$ with centred indices and $s'=\norm l_\infty\ge1$, the sine bound gives
 \[
  w(p)\le\frac M{16}\sum_{j\in\Z}(j^2+s'^2)^{-1}\le\frac{11M}{48s'} .
@@ -222,9 +613,12 @@ For $s'\ge2$ use $1/s'^2+\pi/s'$. For $s'=1$ keep $0,\pm1$ and integrate the tai
  \frac{11M}{48}\left(\frac{4A_*n}{M^2}+\frac{d}{n+1}\right)\le\frac{11}{12}\sqrt{A_*d}.
 \]
 The cases $A_*d=0$ follow directly by positivity.
-\end{proof}
+\hfill$\square$
 
-\section{Continuation at the opposite slice}\label{sec:analytic}
+\clearpage
+\section{The midpoint estimate used in P5b}\label{sec:analytic}
+We prove Lemma~\ref{lem:moment} and derive the shift estimate needed in P6. The only RG information used here is the empty pressure bound and the pair estimates already transferred to the two rectangular geometries in P3. The first step estimates the cost of closing a diagonal slab. The second uses that estimate to get an analytic neighbourhood at the spatial midpoint. A finite-difference argument then recovers the momentum bound.
+
 Fix $M,\gb$ throughout the cutoff passage. Choose a subsequence on which the finite reading array converges and write $g_M$ for the limit of $g$. We take $\eps\le1/384$ so $g\ge1/8$. For this section take $S\ge2\beta$, $J\ge256$ and different spatial axes $i,j$. Put $N=M b_K$.
 
 \subsection{The diagonal closure}
@@ -279,21 +673,10 @@ This factor is nonnegative on the vertical edges, at least one on the horizontal
 \end{equation}
 for $C_0$ sufficiently large, also covering the geometric requirements. Only the logarithm of the shape cost in \eqref{eq:shape} enters this argument.
 
-\section{Transverse momenta and the infrared bound}\label{sec:moment}
-We keep all transverse sites in this step. Let $F_K(n,p)$ be the transverse sum at separation $n$ along $j$, now on the $(Mb_K)^2$ fine sites with angles per fine step. In this section $\av{\cdot}$ denotes the corresponding normalised fine momentum sum. In particular $\av{F_K(1,p)}=g$ because the longitudinal separation one is still a reading step.
-
-\begin{lemma}\label{lem:moment}
-Let $M\ge M_0(h)$ and $g\to g_M$ along a cutoff subsequence. For mesh shifts $t_K\to t$, $|t_K|\le1$, put
-\[
- Q_K(v,p)=|1-e^{i b_K v p_i}|,\qquad Q_K=Q_K(t_K,p),\qquad \rho=1/512 .
-\]
-For every fixed $\alpha>0$ with $\alpha\ge |t|$,
-\begin{equation}\label{eq:exp}
- \limsup_K\av{e^{\rho JQ_K/\alpha}F_K(J,p)}\le(8e/3)g_M .
-\end{equation}
-\end{lemma}
-\begin{proof}
-From any further subsequence extract the midpoint limit of Section~\ref{sec:analytic}. For integer $k\ge1$ take the $L^{2k}$ norm with weights $F_K(J,p)/(Mb_K)^2$. Fix a large integer $l$ and choose $\delta_K$ on the fine mesh nearest to $t_K/l$. Write $\eta_K=t_K-l\delta_K$. The phase triangle inequality gives
+\clearpage
+\subsection{Positive differences at the midpoint}\label{app:moments}
+\noindent\textit{Conclusion of the proof of Lemma~\ref{lem:moment}.}
+From any further subsequence extract the midpoint limit above. For integer $k\ge1$ take the $L^{2k}$ norm with weights $F_K(J,p)/(Mb_K)^2$. Fix a large integer $l$ and choose $\delta_K$ on the fine mesh nearest to $t_K/l$. Write $\eta_K=t_K-l\delta_K$. The phase triangle inequality gives
 \[
  \norm{Q_K}_{2k}\le l\norm{Q_K(\delta_K,\cdot)}_{2k}
                          +\norm{Q_K(\eta_K,\cdot)}_{2k}.
@@ -305,28 +688,10 @@ The $2k$-th power of the norm for a shift $v$ equals $\Delta_v^k f_K(0)$, with $
  \le e g_M(2k)!(256|t|/J)^{2k}.
 \]
 The limiting mass at $k=0$ is at most $g_M$. Use $e^x\le2\cosh x$ for $x\ge0$. At fixed $J,\alpha$ the Taylor tail is uniform since $Q_K\le2$ and the masses are bounded. The geometric sum is at most $\sum_{k\ge0}4^{-k}=4/3$. Every subsequence admits this extraction, proving the stated upper limit.
-\end{proof}
-
-\subsection{Two uses of the transfer spectrum}
-At each fine transverse momentum, reflection symmetrises the positive spectral sum at integer reading separations into a positive measure of mass $F_K(1,p)$ on $v\in[0,1]$. It integrates
-\[
- R_n(v)=\frac{v^{n-1}+v^{2J-n-1}}{1+v^{2J-2}}
-\]
-to $F_K(n,p)$, since $v$ is the ratio of smaller to larger reading transfer eigenvalue. Use $0^0=1$ and $E=-\log v$ with $E=+\infty$ at zero. Two estimates will be needed, with
-$C_1=\rho^{-2}(32+128e/3)$.
-
-First take $t_K=1$, $\alpha=1$. For $Q=Q_K>0$,
-\begin{equation}\label{eq:profiles}
- Q^2\sum_{n=1}^J nR_n(v)\le
- \rho^{-2}\big(32+16 e^{\rho JQ}R_J(v)\big).
-\end{equation}
-If $E\ge\rho Q/2$, then $1-v\ge\rho Q/4$, $R_n\le2v^{n-1}$, and the left side is at most $2Q^2/(1-v)^2$. Otherwise $e^{\rho JQ}R_J\ge e^{\rho JQ/2}$. Use $R_n\le1$ and $x^2\le16e^{x/2}$ at $x=\rho JQ$. At $Q=0$ the claim is immediate. Integrate and apply \eqref{eq:exp}. The multiplier $Q^2$ takes a unit reading difference, so on every UV reading limit array $G_M$,
-\begin{equation}\label{eq:sum}
- 2\sum_{n=1}^J n\,[G_M(ne_j)-G_M(ne_j+e_i)]\le C_1g_M .
-\end{equation}
-All terms are nonnegative. This step concerns a finite sum at fixed $M$.
-
-Second, let $Q=Q_K(t_K,p)$ for the general shifts of Lemma~\ref{lem:moment}. For $2\le n\le J$ and $\alpha>0$, if $E\ge\rho Q/(2\alpha)$, then
+\hfill$\square$
+\subsection{Shifts smaller than a reading step}\label{app:shifts}
+Use the profiles $R_n(v)$ of P5b, with $E=-\log v$ and $C_1=\rho^{-2}(32+128e/3)$.
+Let $Q=Q_K(t_K,p)$ for the general shifts of Lemma~\ref{lem:moment}. For $2\le n\le J$ and $\alpha>0$, if $E\ge\rho Q/(2\alpha)$, then
 \[
  Q^2R_n\le 2Q^2\exp[-\rho Q(n-1)/(2\alpha)]
  \le 32\alpha^2/(\rho^2(n-1)^2).
@@ -338,212 +703,4 @@ Integrate, apply \eqref{eq:exp}, then take $\alpha\downarrow |t|$ to obtain
  \limsup_K\av{Q_K^2 F_K(n,p)}\le C_1g_M |t|^2/(n-1)^2 .
 \end{equation}
 This includes $t=0$. In particular the argument controls wavelengths invisible to the reading array.
-
-\subsection{Summation over transverse shells}
-On a UV reading limit array define $h_i(z)=G_M(e_i+z)-G_M(2e_i+z)$. For $z\ne0$ take $j$ along a largest component of shortest absolute length $n$. Use the reading transform with $j$ longitudinal. Reflections give a cosine in each transverse variable and
-\[
- |h_i(z)|\le M^{-2}\sum_p |\cos p_i-\cos(2p_i)| F_j(n,p)
- \le 3[G_M(ne_j)-G_M(ne_j+e_i)] .
-\]
-Here $|\cos p-\cos 2p|\le3(1-\cos p)$. Cubic symmetry permits either transverse axis. There are at most $8n$ offsets on shell $n$. By \eqref{eq:sum},
-\begin{equation}\label{eq:area}
- \sum_z |h_i(z)|\le d_M+12 C_1g_M\le Cg_M.
-\end{equation}
-For $M<M_0(h)$ the nonnegative transform $D_i$ gives $\abs{h_i(z)}\le d_M$, and $M^2d_M\le 2C_0^2(1+h)^2\eps=o(1)$ with $g_M\ge1/8$. Thus one constant works on all sides for small $\gb$. In particular the average of $h_i(y-x)$ over all ordered pairs in a transverse square of side $l\le M$ lies in $[0,Cg_M/l^2]$, by positivity and multiplicity at most $l^2$. The full transverse zero contribution to $W$ is at most $Cg_M/(12M)$.
-
-The Fourier triangle inequality in \eqref{eq:area} gives $D_i(p)\le Cg_M$. By Lemma~\ref{lem:cap}, $W_M^2\le Cg_Md_M$. At fixed $M$ all separated reading correlations are bounded by $B_h$ in modulus and $W$ is a continuous function of this finite array. Apply the argument to a subsequence realising its upper limit, extracting the whole array. It follows that
-\begin{equation}\label{eq:budget}
- \sup_M\limsup_{K\to\infty} W_{M,K}
- \le\omega=\sqrt{2CB_h\eps},\qquad
- \omega^2\le C'_sP_s(h)e^{-(1-2\lambda)h}.
-\end{equation}
-Both pressure costs have been included. Since $\lambda\le1/4$, $\eps,\omega\to0$ as $\gb\downarrow0$.
-
-\section{Successive limits and the plateau}\label{sec:limits}
-\subsection{Reading sites}
-Fix $\gb$ small enough for the hypotheses, $\eps\le1/384$ and $\omega<1/768$. For each $M$ and $\delta>0$ all $K\ge K_0(M,\gb,\delta)$ satisfy $W_{M,K}\le\omega+\delta$. Equations \eqref{eq:joint} and \eqref{eq:infrared} give, simultaneously at all nonzero reading displacements,
-\[
- G_{M,K}(r)\ge c(\gb)-12\delta,\qquad
- c(\gb)=1/4-11\eps-12\omega\ge79/384.
-\]
-Take the lower limit at fixed $M$, then let $\delta\downarrow0$. This proves \eqref{eq:read}. For each fixed $r\in\Z^3\setminus\{0\}$ take $M>2\norm r_\infty$. Hence
-\[
- \liminf_{\norm r_\infty\to\infty}\liminf_{M\to\infty}
- \liminf_{K\to\infty}G_{M,K}(r)\ge c(\gb).
-\]
-The cutoff threshold may depend on $M$.
-
-To prove convergence at large distance, select a common UV subsequence for the whole array at each $M$. Along any sequence $M\to\infty$ extract a subsequence converging on all separated reading sites by countability and the bound $B_h$. Put $A_M(n)=G_M(ne_j)$. In the infinite-volume limit $A_\infty(n)$ decreases to a number $P\ge c(\gb)$ independent of the axis. For a fixed transverse integer vector $z$,
-\[
- 0\le A_M(n)-G_M(ne_j+z)\le
- \norm z_1^2 [A_M(n)-G_M(ne_j+e_i)].
-\]
-Indeed apply the triangle inequality to $1-e^{ip\cdot z}$ in the $L^2$ norm with nonnegative transverse weights $F_j(n,p)/M^2$. Each unit shift has the same norm by symmetry. Passing first in finite partial sums of \eqref{eq:sum} gives $A_\infty(n)-G_\infty(ne_j+e_i)\to0$. It follows that $G_\infty(le_j+z)\to P$ for each fixed $z$.
-
-To get all directions, invert the nonnegative transform $F_j(n,p)-F_j(l,p)$ for $1\le n\le l\le J$. Pass to infinite volume at fixed $n,l,z$, obtaining
-\[
- \abs{G_\infty(ne_j+z)-G_\infty(le_j+z)}
- \le A_\infty(n)-A_\infty(l).
-\]
-Let $l\to\infty$ at fixed $z$. The resulting bound
-$\abs{G_\infty(ne_j+z)-P}\le A_\infty(n)-P$ is independent of $z$. Choose a largest component of the displacement as the longitudinal one.
-
-\subsection{Moving fine sites}
-For $M\ge M_0(h)$ and $2\le n\le y\le J$, with $n$ integral and $y$ on the fine mesh, Fourier inversion, monotonicity and Cauchy--Schwarz give
-\[
- \abs{G_{M,K}(ye_j+z+t_K e_i)-G_{M,K}(ye_j+z)}^2
- \le g\av{Q_K^2 F_K(n,p)} .
-\]
-The average is over the fine transverse grid. By \eqref{eq:shift}, at fixed $M$ there exists $e_{M,K}\to0$ such that for all these sites and all fine shifts $|v|\le1$,
-\begin{equation}\label{eq:uniform}
- \abs{G_{M,K}(ye_j+z+v e_i)-G_{M,K}(ye_j+z)}
- \le \frac{\sqrt{C_1} B_h|v|}{n-1}+e_{M,K}.
-\end{equation}
-Otherwise take a sequence of maximisers with positive excess bounded away from zero. Extract fixed axes and $n$, convergent $v_K\to t$ and $g\to g_M$. Equation \eqref{eq:shift} contradicts the excess even at $t=0$. No convergence of $y,z$ is needed.
-
-For longitudinal changes $1<y\le y'\le J$, the absolute difference at any fixed transverse offset is bounded by the axial drop, by positivity of the difference of transverse transforms. Comparing the axial secants from $1$ to $y$ and $y$ to $y'$ bounds this drop by $g(y'-y)/(y-1)$.
-
-For any $x\in\mathcal F_{M,K}$ with $n=\lfloor\norm x_\infty\rfloor\ge4$, round shortest components toward zero to get $r$. Round the largest component first by the secant bound, then the others by \eqref{eq:uniform}. With $D_h=(1+2\sqrt{C_1})B_h$,
-\[
- |G_{M,K}(x)-G_{M,K}(r)|\le D_h/(n-1)+2e_{M,K}.
-\]
-Consequently, for every integer $R\ge4$,
-\begin{equation}\label{eq:moving}
- \inf_{M\ge\max(M_0(h),2R)}
- \liminf_{K\to\infty}
- \min_{x\in\mathcal F_{M,K},\,\norm x_\infty\ge R}
- G_{M,K}(x)\ge c(\gb)-D_h/(R-1).
-\end{equation}
-This proves the successive lower bound for real displacements. For fixed $\norm x_\infty>R$ and a sufficiently large box, any fine sites approaching $x$ eventually satisfy the distance constraint. Let $R$ grow last. Equation \eqref{eq:moving} places the volume infimum outside the cutoff limit.
-
-\subsection{Limit functions at physical separations}
-For fixed $M$ on $\norm x_\infty\ge4$, any two mesh sequences approaching the same point have vanishing correlation difference. Choose a largest coordinate of the limit and reflect to shortest absolute lengths, including at the seam. Both longitudinal lengths eventually exceed two. Apply the secant estimate and \eqref{eq:uniform} to the remaining shifts. By compactness this also works for two sequences whose mutual distance vanishes. Multilinear interpolation on grid cells in the region now gives an equicontinuous bounded family. The boundary at four steps lies on every grid.
-
-Extract a uniform UV limit at each such $M$ along the reading subsequence, refining if needed. The error $e_{M,K}$ has disappeared and the remaining local Lipschitz constants are independent of $M$. Exhaustion by compact sets gives locally uniform subsequential volume limits agreeing with the chosen reading limits. In each such function the rounding bound is $D_h/(n-1)$, which tends to zero as the physical distance $a\norm x_\infty$ grows. The reading plateau therefore extends to every direction in this region.
-
-Finally \eqref{eq:infrared} and the common intercept in \eqref{eq:local} give for separated reading sites, once $U-\eps-2W>0$,
-\[
- \frac{G(r)}g\ge\frac{6(U-\eps-2W)}g-5
- \ge 1-\frac{12\eps+12W}{U+\eps}.
-\]
-Positivity of the numerator holds eventually at each fixed $M$ by \eqref{eq:budget}. Use $U\ge1/4$ before the successive limits. This yields
-\[
- 1\ge\frac P{G_\infty(e_1)}\ge
- 1-\frac{12\eps+12\omega}{1/4+\eps}\ge\frac{79}{97}.
-\]
-This finishes the proof of Theorem~\ref{thm:main}. The constants describe sufficient tolerances. They do not specify a numerical target coupling.
-
-\appendix
-\section{Which RG estimates would supply H1 to H3?}\label{sec:rg}
-The theorem is an implication from the displayed hypotheses. This appendix gives the proposed reduction to the construction, conditional on the estimates and uniformities specified below. It does not reprove the RG induction. In particular the marked product bound is a deduction to review, rather than the statement of the two-rectangle lemma.
-
-The links give source lines at
-\href{https://github.com/MathePhysics/4D_Wilson_Loop_RG/tree/e22d018d8d7766cc4055f491564284408193345a}{MathePhysics revision \texttt{e22d018}}.
-W denotes the Wilson loop manuscript, I the infinite-volume manuscript, S the Ba{\l}aban supplement and Core the unmarked construction. We use the original admissible odd $L$ with $\Lambda_*\ge2$, the same bare trajectory and both representation constants covered by $c_{\mathcal C}=2$. Take $q\ge q_\sharp(2,\gb)$, possible at weak coupling, and $K>j_{q+s}$, using the stopping index of W. We use $M_{\rm W}$ for W's block size to distinguish it from the spatial side count.
-
-\subsection{H1 and the short-period comparison}
-Covariance for self-conjugate characters and the exponential formula give a real nonzero fundamental divisor (\Wsrc{4359}{4368}, \Wsrc{3526}{3538}). For the adjoint a negative real factor would be a problem. The following phase argument uses the full step density, including the replacement operation.
-
-At step $j\le K-j_q$ let $n=K-j$, $\bar q(n)=3+\log_L(M_{\rm W}R_{j-1})$, $q'=n-\bar q(n)$. The grid ratios and stopping rule (\Wsrc{637}{647}, \Wsrc{909}{942}) imply that $n-\bar q(n)$ is nondecreasing, $q'\ge q$ and $j_{q'}\le n$. Thus the prefix of length $\ell=K-j_{q'}$ reaches $j$, even when the last inequality is strict. Choose a sufficiently large fixed integer $H_0$ for the marked margins in \Isrc{3426}{3469}. Use the auxiliary periods $2uL^{H_0-q'+l}$ for $l\ge0$, with a straight circuit winding once on each torus. The exponent of the period may be negative in original units. In the stopping units it is $H_0+l+j_{q'}-q'\ge1$.
-
-At order $i\le\ell$, one reading bond has length $A_i=L^{K-i-q'}\ge L^3 M_{\rm W}R_i$, using $A_\ell=L^3M_{\rm W}R_{\ell-1}$ and the grid ratios. The period in these units is $2L^{H_0+l} A_i$. The power-of-$L$ grids divide $A_i$, and the period exceeds $516 M_{\rm W}R_i$ and the lifting margins by choosing $H_0$ once. The pre-step length is exactly $p_jL^l$ with $p_j=2L^{H_0+4}M_{\rm W}R_{j-1}$.
-
-\paragraph{Required restriction input.}
-The short-period argument in I must retain the same two subtraction coefficients, reference trajectory and replacement depths through each admitted prefix. In particular the reference inverse coupling still contains $K-i$, not $\ell-i$. The comparisons of local families must use the original reference tolerance (\Csrc{8755}{8779}). For the marked numerator we require the retained induction with its flat factorisation on those tori. The large covers with exponent at least $m_T$ belong to the original covering family, so the large-square limits defining the ordinary and replacement densities use the same tail. The resulting density $b_{j,v}$ per pre-step traversal must be common to the covers. An absolute upper bound on the final observable would not imply this identity.
-
-For the real adjoint circuit let $V_{i,l}$ be the ratio of marked to empty densities at the identity on the trivial label after $i$ steps, before removing line factors. At order zero this equals one. Reality of the flat densities and the factorisation of their scalar terms (\Ssrc{5788}{5808}, \Wsrc{4373}{4401}) are used to obtain real nonzero $V_{i,l}$. Taking consecutive orders on the same torus cancels previous steps (\Wsrc{3464}{3478}), giving
-\[
- V_{j,l}/V_{j-1,l}=\exp(p_jL^l b_{j,v}+E_l)\in\mathbb R\setminus\{0\}.
-\]
-Write $P'=p_jL^l/L$, $U_j=M_{\rm W}R_j$. The straight circuit has isolation one eighth of its length. From the ordinary and operation remainders (\Wsrc{3401}{3410}, \Wsrc{3443}{3449}) we need
-\[
- |E_l|\le C_L\mathfrak a_j (LP')e^{-c_L'P'}
-     +C U_j\bar{\mathfrak e}(g_j)P'e^{-cP'/U_j}
- \le C_L'\mathfrak a_j+C'U_j^2\bar{\mathfrak e}(g_j).
-\]
-The local amplitude and summability bounds (\Wsrc{3144}{3155}, \Wsrc{3500}{3522}) make this uniformly smaller than $\pi/(L+1)$. The coefficient estimates (\Wsrc{3354}{3360}, \Wsrc{3443}{3449}) give
-\[
- p_j|b_{j,v}|\le C_{H_0,L,M_{\rm W}}R_{j-1}
-           (\mathfrak a_j+\bar{\mathfrak e}(g_j))<\pi/2 .
-\]
-Here one needs the local $g_i^2$ times powers of $\log g_i^{-2}$ for $i=j-1,j$ against the logarithmic growth of $R_{j-1}$, and the summable replacement majorant. A bound on $\mathfrak a_j$ solely by a function of $\gb$ would not control arbitrarily early steps.
-
-Now $\pi k_l=p_jL^l\Im b_{j,v}+\Im E_l$ for integers $k_l$. The two bounds give $k_0=0$ and $|k_{l+1}-Lk_l|<1$. All $k_l$ vanish. Let $l\to\infty$ with $K,j$ fixed to get $\Im b_{j,v}=0$. Each step factor of the original adjoint line is positive. This proves H1 under the stated restriction and coefficient inputs.
-
-\subsection{H2 requires a rate at fixed circumference}
-The statement in \Isrc{3475}{3486} on its own gives no weak-coupling rate at fixed period. We require the intermediate estimates of that proof in the following regime. Use one common stop $\ell=K-j_q$ on $C_\beta,C_{L\beta}$, regardless of the level used for the marks. Set $x=g_\ell^{-2}$, $h_x=\log x$, $N=2L^{m_T+j_q}$. With W's grid exponent two and the tube bounds (\Wsrc{524}{545}, \Wsrc{909}{942}),
-\[
- j_q=q+O(1+\log h),\quad x=\gb^{-2}+O(1+j_q),\quad
- h_x=h+o(1),\quad N\asymp h^2 .
-\]
-Indeed testing the stopping inequality at $q+\lceil3\log_L h\rceil+C$ first bounds $j_q$ above. Substitution into the stopping identity gives both bounds on $N$.
-
-The required vacuum and Gaussian comparisons, uniformly in the prefix length, are
-\begin{align*}
- |E_N-L^{-4}E_{LN}|&\le C\sum_{b\ge0}(NL^b)^4 e^{-cNL^b}
-               +CN^4x^{4-\kappa_0/2}=o(1),\\
- \tfrac32 h_x-O(\log n)&\le\log Z_n+E_n-n^4B_\ell(x)
-                 \le\tfrac92 h_x+O(\log n),\qquad n=N,LN .
-\end{align*}
-Here $Z_n$ is the original integral on the corresponding cube and $B_\ell$ is common to both. The first line uses $\kappa_0\ge13$ and locality of the constant after restoring identity subtractions (\Csrc{22552}{22562}, \Isrc{3488}{3493}). In the reduction to the minimum action (\Isrc{3495}{3518}), the positive large-field cost is $O(h_x^9)$ against $-ch_x^{p_\star}$, $p_\star>9$. Recent grid sizes are polynomial in $h_x$, so the smallness condition for the box gauge is met by $O(x^{-1/2}h_x^5)$ times these sizes. Old ages use the geometric tail. The same tests hold for the fixed enlargement $L$.
-
-The second line needs the uniform flat determinant on the constrained slice and the integration bounds of \Isrc{3520}{3567}. In particular removing a nearest momentum per colour in the shifted symbol sum must leave a common volume integral up to $O(\log n)$, including for nearly trivial twists. The fixed-return Gaussian dimension is $9(n^4-1)$, giving $9h_x/2$ beyond the volume term. Restricting the four returns to balls of radius $x^{-1/4}n^{-A}$ for a large fixed $A$ costs $3h_x+O(\log n)$ for the lower bound. Subtract the \emph{lower} estimate on $LN$ times $L^{-4}$ from the \emph{upper} one on $N$. The extensive terms cancel, giving
-\[
- \Delta_K\le(9/2-3/(2L^4))h+O(\log h).
-\]
-Under these inputs $c_L^4\Delta_K\le5h$ for sufficiently small $\gb$ since W requires $L\ge195$. Thus $s=1$ suffices. Any verified version of \eqref{eq:pressure} permits a larger fixed $s$ instead.
-
-\subsection{H3 and the signed array}
-Use the common stop $k_*=K-j_Q$ at $Q=q+s$, $D_Q=L^{j_Q-Q}\asymp h^2$, $N_Q=2L^{m_T+Q}D_Q$. All possible lines are separated by at least $D_Q$ in stopping units. The disjoint ensemble definition in \Wsrc{104}{113} includes windings. Fix the construction once for both characters. The level factors on shared steps must agree. The discarded steps have total pre-step length at most $N_Q/(1-1/L)$, so the exponent change in replacing $Z_\chi(Q)$ by $Z_\chi(q)$ is bounded by
-\[
- C N_Q\left(\bar{\mathfrak a}+S^{\mathbf R}(\gb)\right)
- \le e^{-h}\mathcal P(h)
-\]
-for a polynomial $\mathcal P$ which may change below. The two amplitude bounds use
-\[
- \bar{\mathfrak a}=\sup_{j\le K}\mathfrak a_j,\qquad
- S^{\mathbf R}(\gb)=\sup_K\sum_{j\le K}(M_{\rm W}R_j)^2\bar{\mathfrak e}(g_j).
-\]
-The majorant at \Wsrc{3520}{3522} permits any fixed inverse power of $\gb^{-2}+b'(K-j)$ for the replacement summands at weak coupling. We use \Wsrc{3526}{3538} for the product convention.
-
-Expand $\prod_v F_v$. The sum of absolute numerical coefficients is $2^m$. Use the same unmarked regular subprobability measure in \Wsrc{3577}{3595} for every choice, including the empty choice. By the weighted large-field and term estimates (\Wsrc{3714}{3727}, \Wsrc{3813}{3838}), the total error on the remaining labels is at most $C_m\exp(C_m h^9-ch^{p_\star})$, since $N_Q^4(1+h)=O_s(h^9)$.
-
-\paragraph{Deletion at fixed background.}
-Let $T_{\mathcal D}$ denote a divided dressed ensemble on the regular support, absorbing the level change into each line. Write $T_\alpha$ for the corresponding singleton at the same field. The required extension of the pair calculation is
-\begin{equation}\label{eq:deletion}
- \left|T_{\mathcal D}-\prod_{\alpha\in\mathcal D}T_\alpha\right|
-       \le C_m\mathcal P(h)e^{-ch^2}.
-\end{equation}
-The pair lemma in \Wsrc{4814}{4852} is stated for rectangles. The following argument uses the general ensemble estimates.
-
-\begin{enumerate}
-\item In the scalar exponent the one-line terms stay in their respective singletons. The cross terms (\Wsrc{3089}{3093}, \Wsrc{3443}{3449}) cost at most
-$C_m\mathcal P(h)\sum_{n\ge0} L^n e^{-cL^nD_Q}$ since the separations increase geometrically at earlier steps.
-\item Retain noncross groups with networks within $D_Q/3$ of their carrier, and reference clusters made of retained groups on a single carrier. By \Wsrc{4797}{4810} these coincide with the retained singleton objects in both directions. The tubes are farther apart than the incompatibility range. Hence the retained families are products, their exclusion exponents add, and their normalised tensor traces multiply at this field.
-\item By the weighted deviation and cross estimates (\Wsrc{1265}{1279}, \Wsrc{3780}{3807}), removed group mass is bounded by
-\[
- A^\times+e^{-\nu D_Q/(3u_\star M_{\rm W})} I_*+ I_{\rm wr}.
-\]
-Here $A^\times,I_*,I_{\rm wr}$ are W's cross, insertion and wrapping totals. A deviation network leaving its tube has diameter at least $D_Q/3$ in formation units. Its connected domain has diameter at most $u_\star M_{\rm W}\sigma$ there, retaining the operation convention in \Ssrc{1331}{1338}. Cross and wrapping totals are exponentially small in $D_Q$ and $N_Q$, respectively. A discarded nonzero cluster reaches out of a tube or joins carriers through a chain of incompatibilities. For ordinary clusters use the diameter tail in \Wsrc{3165}{3168} summed over at most $2mLN_Q$ pre-step traversals. For clusters containing a new operation group, \Wsrc{3450}{3456} gives a cost per root $C\exp(-ch^{p_\star})$.
-\item If $u_1,u_2$ denote the two discarded masses, the absolute-family bound in \Wsrc{4839}{4846} costs at most $e^{I_*}(e^{u_1+u_2}-1)$ per deletion. Apply it to the ensemble and each singleton and telescope the fixed finite product. Restoring the scalar factors gives \eqref{eq:deletion}.
-\end{enumerate}
-
-\paragraph{Cancellation before integration.}
-Let $p_x$ be half the trace of the time holonomy of the fine minimiser at this field. Retain W's leading fine word. The scalar remainder and insertion totals (\Wsrc{3499}{3522}, \Wsrc{3780}{3791}, \Wsrc{3813}{3838}) give
-\[
- |T_{F,x}-p_x|+\left|T_{A,x}-(4p_x^2-1)/3\right|\le e^{-h}\mathcal P(h).
-\]
-Here the insertion threshold divided by the smaller analytic radius costs at most a power of $h$ and $\bar\rho\le e^{-h}\mathcal P(h)$. The regular background estimate (\Wsrc{3686}{3702}) bounds each fine plaquette defect by $C\eps_{k_*}L^{-2k_*}$ with $\eps_{k_*}\le e^{-h/2}\mathcal P(h)$. A strip joining the two lines has at most $2L^sD_QN_Q L^{2k_*}$ plaquettes. Transport one holonomy to the other endpoint. Telescoping the plaquette products in the strip and using periodicity of the time circuit gives $|p_x-p_y|\le e^{-h/2}\mathcal P(h)$.
-
-The $\su$ character identity now yields
-\[
- T_{F,x}T_{F,y}-\tfrac14-\tfrac38(T_{A,x}+T_{A,y})
- =-\tfrac12(p_x-p_y)^2+O(e^{-h}\mathcal P(h)).
-\]
-After \eqref{eq:deletion}, reassemble these signed factors before taking absolute values. Integrate against the common subprobability measure and add the missing labels. The bound is
-\[
- [e^{-h}\mathcal P(h)]^m+C_m\mathcal P(h)e^{-ch^2}
-       +C_m e^{C_m h^9-ch^{p_\star}}.
-\]
-Both additive errors are $o(e^{-mh})$ since $m$ is fixed and $p_\star>9$. Increasing $P_s$ proves \eqref{eq:signed}. For \eqref{eq:unsigned}, the same expansion uses bounded singleton words and a single ensemble. Nonnegativity follows from spatial reflection. This completes the conditional reduction. At no point are the expectations of the individual dressed lines factorised.
 \end{document}

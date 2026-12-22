@@ -4,7 +4,7 @@ Snapshot of the saved working notes prepared on 10 November 2026, including the 
 
 ## Polyakov loops at fixed temporal circumference
 
-The [conditional deconfinement proof](polyakov/polyakov_deconfinement.pdf) derives a positive long-distance SU(2) Polyakov pair from three assumptions on equal-period cubes. Section 1 states the assumptions and Appendix A relates them to the RG manuscripts. See the [TeX source](polyakov/polyakov_deconfinement.tex).
+The [conditional deconfinement proof](polyakov/polyakov_deconfinement.pdf) follows the SU(2) Polyakov loop correlator from the finite-volume inequality in P1 to the successive limits in P6. Page 2 states the three RG assumptions, and Appendix A explains what needs checking in the RG manuscripts for each assumption to hold. See the [TeX source](polyakov/polyakov_deconfinement.tex).
 
 ## Rotational invariance of Wilson-loop correlations
 
