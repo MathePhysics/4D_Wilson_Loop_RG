@@ -4,7 +4,7 @@ Snapshot of the saved working notes prepared on 10 November 2026, including the 
 
 ## Polyakov loops at fixed temporal circumference
 
-The paper [A conditional bound on Polyakov loop correlations in four-dimensional SU(2) gauge theory](polyakov/polyakov_deconfinement.pdf) derives a positive large-distance limit at fixed temporal circumference under three assumptions on equal-period tori. Section 2 states the assumptions and the theorem. Appendix B discusses the estimates needed to verify the assumptions in the RG construction. See the [TeX source](polyakov/polyakov_deconfinement.tex).
+The paper [Deconfinement in the ultraviolet limit of four-dimensional SU(2) lattice gauge theory](polyakov/polyakov_deconfinement.pdf) derives a positive large-distance limit at fixed temporal circumference under three assumptions on equal-period tori. Section 2 states the assumptions and the theorem. Appendix B discusses the estimates needed to verify the assumptions in the RG construction. See the [TeX source](polyakov/polyakov_deconfinement.tex).
 
 ## Rotational invariance of Wilson-loop correlations
 

@@ -7,7 +7,7 @@
 \usepackage{microtype}
 \definecolor{link}{RGB}{16,64,91}
 \usepackage[colorlinks=true,linkcolor=link,urlcolor=link,citecolor=link,
- bookmarksnumbered=true,pdftitle={A conditional bound on Polyakov loop correlations in four-dimensional SU(2) gauge theory}]{hyperref}
+ bookmarksnumbered=true,pdftitle={Deconfinement in the ultraviolet limit of four-dimensional SU(2) lattice gauge theory}]{hyperref}
 \newtheorem{theorem}{Theorem}[section]
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{proposition}[theorem]{Proposition}
@@ -34,37 +34,37 @@
 \displaywidowpenalty=5000
 \raggedbottom
 \pagestyle{myheadings}
-\markboth{}{\small\scshape Polyakov loop correlations in four-dimensional SU(2) gauge theory}
+\markboth{}{\small\scshape Deconfinement in the ultraviolet limit of SU(2) lattice gauge theory}
 
 \begin{document}
 \thispagestyle{plain}
 \begin{center}
-{\LARGE\bfseries A conditional bound on Polyakov loop correlations\\[4pt]
-in four-dimensional SU(2) gauge theory\par}
+{\LARGE\bfseries Deconfinement in the ultraviolet limit of\\[4pt]
+four-dimensional SU(2) lattice gauge theory\par}
 \end{center}
 \begin{abstract}
-We study the renormalised Polyakov loop two-point function for the four-dimensional $\su$ Wilson measure at fixed temporal circumference. We assume a sign condition on the line normalisations, a bound on a difference of pressures and estimates for reflected products of winding lines, all on tori with equal periods. For sufficiently small fixed target coupling, we remove the ultraviolet cutoff at each spatial volume and then take the volume to infinity. For every such choice of convergent subsequences we prove that the correlator tends to a constant of at least $79/384$ at large distance. The ratio of this limit to the correlator at one fixed reference separation is at least $79/97$ and tends to one as the target coupling tends to zero. The proof uses spatial transfer between separated lines and an estimate at half the spatial period to control the transverse zero mode.
+We study whether deconfinement in four-dimensional $\su$ lattice gauge theory persists when the ultraviolet cutoff is removed at fixed temperature. Under three assumptions on the renormalisation group construction for tori with equal periods, we prove that the renormalised Polyakov loop two-point function remains bounded away from zero at large spatial separation for sufficiently small fixed target coupling. We first remove the cutoff at fixed spatial volume and then take the volume to infinity. The proof combines a finite-volume inequality for separated lines with a bound on transverse momenta obtained at half the spatial period.
 \end{abstract}
 
 \section{Introduction}\label{sec:intro}
 
-A Polyakov loop winds once around the Euclidean time direction. In the periodic $\su$ Wilson theory, multiplying all temporal links in a single time slice by the nontrivial centre element preserves the measure and reverses the sign of the fundamental loop. Its expectation therefore vanishes in finite volume. The product of two loops is invariant, and persistence of their correlation at large spatial separation gives a two-point criterion for deconfinement.
+Borgs and Seiler~\cite{BS} established deconfinement at weak coupling by bounding the contribution of nonzero spatial momenta to the Polyakov loop two-point function. Their infrared bound for the bare correlator depends on the number of time slices $N_t=\beta/a_K$. At fixed temporal circumference $\beta$, $N_t$ diverges as the lattice spacing $a_K$ tends to zero, and the bound deteriorates along the ultraviolet trajectory considered here. We ask whether long-range order persists for renormalised Polyakov loops in this limit.
 
-We prove that this correlation remains positive after removal of the ultraviolet cutoff, under the three hypotheses of Section~\ref{inputs}. Fix the temporal circumference $\beta$ and a sufficiently small target coupling $\gb>0$. We first remove the cutoff at fixed spatial volume and then take the volume to infinity. Let $G_\infty(x)$ be any resulting subsequential limit of the renormalised correlator at physical displacement $ax$, where $a>0$ is a fixed reference distance and $e_1$ is a spatial unit vector. Theorem~\ref{thm:main} gives
+In finite periodic volume, centre symmetry forces the expectation of a single fundamental loop to vanish. We therefore use the persistence of the two-point function at large separation as our criterion for deconfinement. Let $G_{K,M}(r)$ denote the renormalised correlator at spatial displacement $ar$, where $a>0$ is a fixed reference distance, $Ma$ is the spatial period and $K$ indexes the ultraviolet cutoff. By comparing the correlator at large separation with its value at distance $a$, we avoid the coincident product of renormalised lines.
+
+Write $g=G_{K,M}(e_1)$ and $b=g-G_{K,M}(e_1+e_2)$ for orthogonal coordinate vectors $e_1,e_2$. Spatial transfer gives the finite-volume inequality
 \[
- P=\lim_{\norm x_\infty\to\infty}G_\infty(x)\ge\frac{79}{384},
- \qquad \frac{79}{97}\le\frac{P}{G_\infty(e_1)}\le1 .
+ G_{K,M}(r)\ge g-6b-12W,\qquad r\ne0 ,
 \]
-The limit is independent of direction, although its value may depend on the subsequences. Dividing by the correlator at distance $a$ cancels the line normalisations, and the resulting ratio tends to one as $\gb\downarrow0$.
-
-Borgs and Seiler~\cite{BS} bounded the long-range order by comparing a local second moment with the contribution of nonzero spatial momenta. At fixed $\beta$ the number of time slices diverges as the lattice spacing tends to zero, weakening the bare estimate. We start with two lines separated by $a$ to avoid the coincident product of renormalised lines. For the finite-volume correlator $G(r)$ at displacement $ar$ on the reference grid, spatial transfer gives
+where $W$ is a weighted moment of a positive transverse spectral density. Under the three hypotheses of Section~\ref{inputs}, we bound $g-6b$ from below and $W$ from above uniformly in the spatial size after cutoff removal. For every sufficiently small fixed target coupling $\gb>0$, we obtain
 \[
- G(r)\ge g-6b-12W,\qquad
- g=G(e_1),\qquad b=g-G(e_1+e_2),\qquad r\ne0 .
+ \liminf_{|r|\to\infty}\enspace
+ \liminf_{M\to\infty}\enspace
+ \liminf_{K\to\infty} G_{K,M}(r)>0 .
 \]
-Here $W$ is a weighted moment of a positive transverse spectral density of total mass $d=g-G(2e_1)$. Comparison with a common adjoint expectation bounds $g-6b$ from below and makes $d$ small. Since the weight at zero transverse momentum grows linearly with the spatial period, small total mass alone gives no uniform bound on $W$.
+The cutoff required for a given accuracy may depend on $M$, so we first let $K\to\infty$ at fixed spatial volume. We then take the infinite-volume limit at fixed $r$ and finally let the separation grow.
 
-We control this concentration by estimating the correlator halfway around the spatial torus. High transfer energies are suppressed at that separation, while analyticity in a transverse displacement controls the momenta of the remaining modes. This gives $W^2\le Cgd$ after cutoff removal with $C$ independent of spatial size. The transverse estimate also controls points between grid sites, giving the same large-distance limit in every direction.
+The main difficulty is that the weight in $W$ grows linearly with $M$ at zero transverse momentum. The local estimates make the total spectral mass $d=g-G_{K,M}(2e_1)$ small, but do not exclude concentration near zero. We control this concentration by estimating the correlator halfway around the spatial torus. Analyticity in a transverse displacement there gives $W^2\le Cgd$ after cutoff removal, with $C$ independent of $M$. The transverse estimate also controls points between grid sites. For each subsequential limit of the correlator, we prove convergence to the same positive value in every spatial direction.
 
 \section{The Wilson measure and the main result}\label{sec:setting}
 \subsection{Geometry and normalisation}\label{sec:geometry}
@@ -76,7 +76,7 @@ Let $u>0$, let $L\ge3$ be an odd integer and fix nonnegative integers $m_T,q$ wi
 We take $K\ge q$ and $M\ge4$ even with $S\ge\beta$. Thus $a$ stays fixed as $K\to\infty$. In units of $a$ the reference grid and the fine grid are
 \[
  \mathcal R_M=(\mathbb Z/M\mathbb Z)^3,\qquad
- \mathcal F_{M,K}=(b_K^{-1}\mathbb Z/M\mathbb Z)^3 .
+ \mathcal F_{K,M}=(b_K^{-1}\mathbb Z/M\mathbb Z)^3 .
 \]
 On a torus we use representatives of shortest absolute length in each coordinate.
 
@@ -90,7 +90,7 @@ Let $H_x$ be the time holonomy based at spatial site $x$. The fundamental and ad
 \begin{equation}\label{eq:pair}
  X_x=\frac{\Tr H_x}{2Z_F(q)},\qquad
  Y_x=\frac{\Tr_{\Ad}H_x}{3Z_A(q)},\qquad
- G_{M,K}(x)=\E[X_0X_x].
+ G_{K,M}(x)=\E[X_0X_x].
 \end{equation}
 
 \subsection{Hypotheses on equal-period tori}\label{inputs}
@@ -139,7 +139,7 @@ The signed product controls the error in replacing each pair by its adjoint refe
 Assume the conditions of Section~\ref{inputs}. For every sufficiently small fixed target coupling $\gb>0$,
 \begin{equation}\label{eq:read}
  \inf_M\liminf_{K\to\infty}\min_{r\in\mathcal R_M\setminus\{0\}}
- G_{M,K}(r)\ge\frac{79}{384}.
+ G_{K,M}(r)\ge\frac{79}{384}.
 \end{equation}
 At each sufficiently large $M$, subsequential limits as $K\to\infty$ exist on the separated reference grid and, by interpolation, on $\norm x_\infty\ge4$. Along a further subsequence as $M\to\infty$, these functions converge to $G_\infty$ pointwise at nonzero integer sites and locally uniformly on $\norm x_\infty\ge4$. Every such limit satisfies
 \begin{equation}\label{eq:main}
@@ -155,7 +155,7 @@ The proof proceeds by deriving the finite-volume inequality in Section~\ref{sec:
 
 \section{A finite-volume infrared inequality}\label{sec:transfer}
 
-We work first at fixed $M$ and $K$, and write $G=G_{M,K}$. The three displacements in \eqref{eq:test} determine
+We work first at fixed $M$ and $K$, and write $G=G_{K,M}$. The three displacements in \eqref{eq:test} determine
 \begin{equation}\label{eq:losses}
  g=G(e_1),\qquad b=g-G(e_1+e_2),\qquad d=g-G(2e_1).
 \end{equation}
@@ -341,7 +341,7 @@ For $s'\ge2$ use $1/s'^2+\pi/s'$. For $s'=1$ keep $0,\pm1$ and integrate the tai
 The cases $A_*d=0$ follow directly by positivity.
 \end{proof}
 
-Fix $\gb$ small enough that $\eps\le1/384$, so $g\ge1/8$. At fixed $M$, the bound $|G_{M,K}(r)|\le g\le B_h$ permits extraction of a convergent subsequence simultaneously for all $r\in\mathcal R_M\setminus\{0\}$. Denote its limit by $G_M$ and the limits of $g,d,W$ by $g_M,d_M,W_M$. Each is determined by this finite array. We shall prove
+Fix $\gb$ small enough that $\eps\le1/384$, so $g\ge1/8$. At fixed $M$, the bound $|G_{K,M}(r)|\le g\le B_h$ permits extraction of a convergent subsequence simultaneously for all $r\in\mathcal R_M\setminus\{0\}$. Denote its limit by $G_M$ and the limits of $g,d,W$ by $g_M,d_M,W_M$. Each is determined by this finite array. We shall prove
 \begin{equation}\label{eq:target}
  \sum_z |h_i(z)|\le Cg_M,\qquad h_i(z)=G_M(e_i+z)-G_M(2e_i+z),
 \end{equation}
@@ -354,7 +354,7 @@ To estimate $h_i$ at a distant transverse point $z$, we choose a largest compone
 For $i\ne j$ let $F_K(n,p)$ denote the transform in the two directions transverse to $j$, now on the fine grid. The coordinate $n$ is still in units of $a$, whereas $p$ is an angle per fine step. Explicitly, with $N=Mb_K$,
 \[
  F_K(n,p)=\sum_{z\in(\mathbb Z/N\mathbb Z)^2}e^{-ip\cdot z}
- G_{M,K}(ne_j+z/b_K),\qquad p\in(2\pi/N)(\mathbb Z/N\mathbb Z)^2.
+ G_{K,M}(ne_j+z/b_K),\qquad p\in(2\pi/N)(\mathbb Z/N\mathbb Z)^2.
 \]
 When applied to $F_K$, the brackets denote $N^{-2}\sum_p$, so $\av{F_K(1,p)}=g$.
 
@@ -419,7 +419,7 @@ By \eqref{eq:area} the transform of $h_i$ is bounded above by $Cg_M$. Lemma~\ref
 \]
 At fixed $M$, $W$ is a continuous function of the separated correlations. We may first choose a subsequence realising its upper limit and then extract a convergent subsequence of the full array. Since the right side is independent of this choice, we obtain
 \begin{equation}\label{eq:budget}
- \sup_M\limsup_{K\to\infty} W_{M,K}
+ \sup_M\limsup_{K\to\infty} W_{K,M}
  \le\omega=\sqrt{2CB_h\eps},\qquad
  \omega^2\le C'_sP_s(h)e^{-(1-2\lambda)h}.
 \end{equation}
@@ -431,14 +431,15 @@ The choice $\lambda\le1/4$ ensures $\omega\to0$ as $\gb\downarrow0$. The supremu
 
 We now prove Theorem~\ref{thm:main}. Fix $\gb>0$ small enough that the hypotheses hold, $\eps\le1/384$ and $\omega<1/768$. Combining \eqref{eq:infrared}, \eqref{eq:joint} and \eqref{eq:budget} at each $M$ gives
 \begin{align*}
- \liminf_{K\to\infty}\min_{r\in\mathcal R_M\setminus\{0\}}G_{M,K}(r)
+ \liminf_{K\to\infty}\min_{r\in\mathcal R_M\setminus\{0\}}G_{K,M}(r)
  &\ge \liminf_K(g-6b)-12\limsup_K W\\
  &\ge \tfrac14-11\eps-12\omega=:c(\gb)\ge \tfrac{79}{384}.
 \end{align*}
-The bound is independent of $M$, which proves \eqref{eq:read}. At any fixed nonzero integer displacement $r$, take $M>2\norm r_\infty$. We then have
+The bound is independent of $M$, which proves \eqref{eq:read}. At any fixed nonzero integer displacement $r$, take $M>2\norm r_\infty$ so the displacement does not wrap around the torus. With $|r|$ denoting Euclidean length, we obtain
 \[
- \liminf_{\norm r_\infty\to\infty}\liminf_{M\to\infty}
- \liminf_{K\to\infty}G_{M,K}(r)\ge c(\gb).
+ \liminf_{|r|\to\infty}\enspace
+ \liminf_{M\to\infty}\enspace
+ \liminf_{K\to\infty} G_{K,M}(r)\ge c(\gb).
 \]
 No interchange of the volume and cutoff limits is needed.
 
@@ -476,34 +477,34 @@ This bound also holds for $t=0$, so it applies to shifts that shrink as the cuto
 
 For $2\le n\le y\le J$, with $n$ integral and $y$ on the fine mesh, Fourier inversion, monotonicity and Cauchy--Schwarz give
 \[
- \abs{G_{M,K}(ye_j+z+t_K e_i)-G_{M,K}(ye_j+z)}^2
+ \abs{G_{K,M}(ye_j+z+t_K e_i)-G_{K,M}(ye_j+z)}^2
  \le g\av{Q_K^2 F_K(n,p)} .
 \]
-The average is over the fine transverse grid. At each fixed $M$, the shift estimate gives a sequence $e_{M,K}\to0$ such that for all these sites and all fine shifts $|v|\le1$,
+The average is over the fine transverse grid. At each fixed $M$, the shift estimate gives a sequence $e_{K,M}\to0$ such that for all these sites and all fine shifts $|v|\le1$,
 \begin{equation}\label{eq:uniform}
- \abs{G_{M,K}(ye_j+z+v e_i)-G_{M,K}(ye_j+z)}
- \le \frac{\sqrt{C_1} B_h|v|}{n-1}+e_{M,K}.
+ \abs{G_{K,M}(ye_j+z+v e_i)-G_{K,M}(ye_j+z)}
+ \le \frac{\sqrt{C_1} B_h|v|}{n-1}+e_{K,M}.
 \end{equation}
 Indeed, if the excess were bounded away from zero along a sequence of maximisers, we could extract fixed axes and $n$ together with $v_K\to t$ and $g\to g_M$. Equation \eqref{eq:shift} contradicts the excess even at $t=0$. The estimate is independent of $y$ and $z$.
 
 For longitudinal changes $1<y\le y'\le J$, the absolute difference at any fixed transverse offset is bounded by the axial drop, by positivity of the difference of transverse transforms. Comparing the axial secants from $1$ to $y$ and $y$ to $y'$ bounds this drop by $g(y'-y)/(y-1)$.
 
-For any $x\in\mathcal F_{M,K}$ with $n=\lfloor\norm x_\infty\rfloor\ge4$, round shortest components toward zero to get $r$. Round the largest component first by the secant bound, then the others by \eqref{eq:uniform}. With $D_h=(1+2\sqrt{C_1})B_h$,
+For any $x\in\mathcal F_{K,M}$ with $n=\lfloor\norm x_\infty\rfloor\ge4$, round shortest components toward zero to get $r$. Round the largest component first by the secant bound, then the others by \eqref{eq:uniform}. With $D_h=(1+2\sqrt{C_1})B_h$,
 \[
- |G_{M,K}(x)-G_{M,K}(r)|\le D_h/(n-1)+2e_{M,K}.
+ |G_{K,M}(x)-G_{K,M}(r)|\le D_h/(n-1)+2e_{K,M}.
 \]
 Consequently, for every integer $R\ge4$,
 \begin{equation}\label{eq:moving}
  \inf_{M\ge\max(M_0(h),2R)}
  \liminf_{K\to\infty}
- \min_{x\in\mathcal F_{M,K},\,\norm x_\infty\ge R}
- G_{M,K}(x)\ge c(\gb)-D_h/(R-1).
+ \min_{x\in\mathcal F_{K,M},\,\norm x_\infty\ge R}
+ G_{K,M}(x)\ge c(\gb)-D_h/(R-1).
 \end{equation}
 This proves the successive lower bound for real displacements. For fixed $\norm x_\infty>R$ and a sufficiently large box, any fine sites approaching $x$ eventually satisfy the distance constraint. Let $R$ grow last. Equation \eqref{eq:moving} places the volume infimum outside the cutoff limit.
 
 Fix $M\ge M_0(h)$ and consider two sequences of fine sites approaching the same point in the region $\norm x_\infty\ge4$. Their correlations differ by a quantity tending to zero. Choose a largest coordinate of the limit and reflect to shortest absolute lengths, including at the seam. Both longitudinal lengths eventually exceed two. Apply the secant estimate and \eqref{eq:uniform} to the remaining shifts. By compactness this also works for two sequences whose mutual distance vanishes. Multilinear interpolation on grid cells in the region now gives an equicontinuous bounded family. The boundary at four steps lies on every grid.
 
-We can thus extract a uniform limit as $K\to\infty$ at each such $M$, refining the chosen grid subsequence if necessary. The error $e_{M,K}$ has disappeared and the remaining local Lipschitz constants are independent of $M$. Exhaustion by compact sets gives locally uniform subsequential volume limits agreeing with the limits on the reference grid. In each such function the rounding bound is $D_h/(n-1)$, which tends to zero as the physical distance $a\norm x_\infty$ grows. Consequently the limit $P$ on integer sites is also the large-distance limit along arbitrary real displacements.
+We can thus extract a uniform limit as $K\to\infty$ at each such $M$, refining the chosen grid subsequence if necessary. The error $e_{K,M}$ has disappeared and the remaining local Lipschitz constants are independent of $M$. Exhaustion by compact sets gives locally uniform subsequential volume limits agreeing with the limits on the reference grid. In each such function the rounding bound is $D_h/(n-1)$, which tends to zero as the physical distance $a\norm x_\infty$ grows. Consequently the limit $P$ on integer sites is also the large-distance limit along arbitrary real displacements.
 
 \subsection{The normalisation-independent ratio}
 
@@ -548,7 +549,7 @@ Indeed the numerator closes with periods $M(e_i-e_j),J(e_i+e_j)$ in units of $a$
 \subsection{Analytic continuation in two directions}
 Put $R_0=J/8$. At mesh points of spacing $1/b_K$ set
 \[
- H_K(u',v)=G_{M,K}\big(v e_i+(J+u'+v)e_j\big),
+ H_K(u',v)=G_{K,M}\big(v e_i+(J+u'+v)e_j\big),
  \qquad |u'|,|v|\le R_0.
 \]
 For fixed real mesh value of one variable interpolate the other holomorphically on the strip with real part in $(-2R_0,2R_0)$.
@@ -564,7 +565,7 @@ At fixed $M,\gb$, Cauchy estimates give equicontinuity on the real mesh. Interpo
  f(w)=H(-w,w),\quad |w|\le J/64,\qquad
  \log^+ |f(w)|\le C(1+h)M^3 .
 \]
-On the real mesh in this interval, $f_K(w)=G_{M,K}(Je_j+w e_i)$ converges uniformly to $f(w)$.
+On the real mesh in this interval, $f_K(w)=G_{K,M}(Je_j+w e_i)$ converges uniformly to $f(w)$.
 
 Along $i$ the same pair has an axial interpolation bounded by $g$ on $1<\Re w<M-1$. Extract a locally uniform limit there. Every nested mesh point with $1<w<J/64$ occurs in all sufficiently late arrays, with the very same line divisor. Agreement on this dense real set and the identity theorem identify both analytic limits on the overlap. Reflection gives $|f(w)|\le g_M$ on the disk where $|\Re w|>1$.
 
