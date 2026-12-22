@@ -68,7 +68,7 @@ theorem retained_step_background (T : SeqDom) (hG : G.LieInput) (hGc : IsClosed 
     (hconn : IsConnected (G.carrier : Set Matˣ)) {βd δMax : ℝ}
     (hβd : 0 < βd) (hβd' : βd < 1) (hδMax : 0 < δMax) :
     ∃ (m₁ R₂ : ℕ) (aV0 aV1 B₃ Cpf a₄ B_H C₆ a₅ B₅ : ℝ),
-      0 < aV0 ∧ 0 < aV1 ∧ 1 ≤ B₃ ∧
+      0 < aV0 ∧ 0 < aV1 ∧ 1 ≤ B₃ ∧ 0 < a₅ ∧
       RetainedBackgroundFieldTheorem hG T.L m₁ R₂ aV0 aV1 B₃ Cpf a₄ B_H C₆ a₅ B₅ βd δMax ∧
       RetainedStepExistence hG T.L aV0 aV1 B₃ := by
   let L := T.L
@@ -142,7 +142,7 @@ theorem retained_step_background (T : SeqDom) (hG : G.LieInput) (hGc : IsClosed 
   let C := retainedBackgroundNormConstants N L αMax ρ BGreen Ccur Ccf C₇ δ
   have hC₁ : 0 ≤ C.1 := by unfold C retainedBackgroundNormConstants; positivity
   have hC₂ : 0 ≤ C.2 := by unfold C retainedBackgroundNormConstants; positivity
-  refine ⟨m₁,R₂,aV0,aV1,B₃,Cpf,a₄,B_H,C₆,a₅,B₅,haV0,haV1,hB₃,?_,hExist⟩
+  refine ⟨m₁,R₂,aV0,aV1,B₃,Cpf,a₄,B_H,C₆,a₅,B₅,haV0,haV1,hB₃,ha₅,?_,hExist⟩
   refine ⟨1,C_d',Ccf,C.1,C.2,aV1',δ,le_rfl,?_,hCcf,hC₁,hC₂,haV1',haV1'',hδ,min_le_left _ _,hR₂pos,?_⟩
   · norm_num
     exact hC_d'
