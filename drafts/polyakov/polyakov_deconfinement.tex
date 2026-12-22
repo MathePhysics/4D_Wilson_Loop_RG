@@ -23,10 +23,10 @@
 \newcommand{\abs}[1]{\lvert #1\rvert}
 \newcommand{\norm}[1]{\lVert #1\rVert}
 \newcommand{\baseurl}{https://github.com/MathePhysics/4D_Wilson_Loop_RG/blob/e22d018d8d7766cc4055f491564284408193345a/}
-\newcommand{\Wsrc}[2]{\href{\baseurl Continuum\%20Limit\%20Manuscripts/WILSON_LOOPS_CONTINUUM_LIMIT.tex\#L#1-L#2}{W~#1--#2}}
-\newcommand{\Isrc}[2]{\href{\baseurl Continuum\%20Limit\%20Manuscripts/INFINITE_VOLUME.tex\#L#1-L#2}{I~#1--#2}}
-\newcommand{\Ssrc}[2]{\href{\baseurl Continuum\%20Limit\%20Manuscripts/BALABAN_SUPPLEMENT.tex\#L#1-L#2}{S~#1--#2}}
-\newcommand{\Csrc}[2]{\href{\baseurl Continuum\%20Limit\%20Drafts/BALABAN_CORE.tex\#L#1-L#2}{Core~#1--#2}}
+\newcommand{\Wsrc}[2]{\href{\baseurl Continuum\%20Limit\%20Manuscripts/WILSON_LOOPS_CONTINUUM_LIMIT.tex\#L#1-L#2}{#1--#2}}
+\newcommand{\Isrc}[2]{\href{\baseurl Continuum\%20Limit\%20Manuscripts/INFINITE_VOLUME.tex\#L#1-L#2}{#1--#2}}
+\newcommand{\Ssrc}[2]{\href{\baseurl Continuum\%20Limit\%20Manuscripts/BALABAN_SUPPLEMENT.tex\#L#1-L#2}{#1--#2}}
+\newcommand{\Csrc}[2]{\href{\baseurl Continuum\%20Limit\%20Drafts/BALABAN_CORE.tex\#L#1-L#2}{#1--#2}}
 \setlength{\emergencystretch}{1.5em}
 \setlength{\parindent}{1.25em}
 \clubpenalty=8000
@@ -43,23 +43,28 @@
 in four-dimensional SU(2) gauge theory\par}
 \end{center}
 \begin{abstract}
-We study the renormalised Polyakov loop two-point function for the four-dimensional $\su$ Wilson measure at fixed temporal circumference. We assume a sign condition on the line normalisations, a bound on a difference of pressures and estimates for reflected products of winding lines, all on tori with equal periods. For sufficiently small fixed target coupling, we remove the ultraviolet cutoff at each spatial volume and then take the volume to infinity. Along every such choice of convergent subsequences the correlator tends to a positive constant at large distance. The ratio of this limit to the correlator at one fixed reference separation is at least $79/97$ and tends to one as the target coupling tends to zero. The proof uses spatial transfer between separated lines and an estimate at half the spatial period to control the transverse zero mode.
+We study the renormalised Polyakov loop two-point function for the four-dimensional $\su$ Wilson measure at fixed temporal circumference. We assume a sign condition on the line normalisations, a bound on a difference of pressures and estimates for reflected products of winding lines, all on tori with equal periods. For sufficiently small fixed target coupling, we remove the ultraviolet cutoff at each spatial volume and then take the volume to infinity. For every such choice of convergent subsequences we prove that the correlator tends to a constant of at least $79/384$ at large distance. The ratio of this limit to the correlator at one fixed reference separation is at least $79/97$ and tends to one as the target coupling tends to zero. The proof uses spatial transfer between separated lines and an estimate at half the spatial period to control the transverse zero mode.
 \end{abstract}
 
 \section{Introduction}\label{sec:intro}
 
-A Polyakov loop winds once around the Euclidean time direction. For the periodic $\su$ Wilson measure, multiplication of the temporal links in one time slice by the nontrivial centre element changes the sign of the fundamental loop and preserves the measure. Its expectation therefore vanishes in finite volume. The product of two such loops is invariant. We use persistence of their correlation at large spatial separation as a two-point criterion for deconfinement.
+A Polyakov loop winds once around the Euclidean time direction. In the periodic $\su$ Wilson theory, multiplying all temporal links in a single time slice by the nontrivial centre element preserves the measure and reverses the sign of the fundamental loop. Its expectation therefore vanishes in finite volume. The product of two loops is invariant, and persistence of their correlation at large spatial separation gives a two-point criterion for deconfinement.
 
-Borgs and Seiler~\cite{BS} obtained a lower bound on the long-range order by comparing a local second moment with the contribution of nonzero spatial momenta. The dependence of the bare estimate on the number of time slices presents a difficulty here. At fixed physical circumference this number diverges as the lattice spacing tends to zero. Moreover, a coincident product of renormalised lines would require control of its short-distance normalisation.
+We prove that this correlation remains positive after removal of the ultraviolet cutoff, under the three hypotheses of Section~\ref{inputs}. Fix the temporal circumference $\beta$ and a sufficiently small target coupling $\gb>0$. We first remove the cutoff at fixed spatial volume and then take the volume to infinity. Let $G_\infty(x)$ be any resulting subsequential limit of the renormalised correlator at physical displacement $ax$, where $a>0$ is a fixed reference distance and $e_1$ is a spatial unit vector. Theorem~\ref{thm:main} gives
+\[
+ P=\lim_{\norm x_\infty\to\infty}G_\infty(x)\ge\frac{79}{384},
+ \qquad \frac{79}{97}\le\frac{P}{G_\infty(e_1)}\le1 .
+\]
+The limit is independent of direction, although its value may depend on the subsequences. Dividing by the correlator at distance $a$ cancels the line normalisations, and the resulting ratio tends to one as $\gb\downarrow0$.
 
-We therefore start at a fixed positive separation $a$. Write $G(r)$ for the renormalised correlator at displacement $ar$, and let $e_1,e_2,e_3$ denote the spatial coordinate vectors. On the grid of spacing $a$ we obtain
+Borgs and Seiler~\cite{BS} bounded the long-range order by comparing a local second moment with the contribution of nonzero spatial momenta. At fixed $\beta$ the number of time slices diverges as the lattice spacing tends to zero, weakening the bare estimate. We start with two lines separated by $a$ to avoid the coincident product of renormalised lines. For the finite-volume correlator $G(r)$ at displacement $ar$ on the reference grid, spatial transfer gives
 \[
  G(r)\ge g-6b-12W,\qquad
  g=G(e_1),\qquad b=g-G(e_1+e_2),\qquad r\ne0 .
 \]
-Here $W$ is a weighted moment of a positive transverse spectral density. The density has total mass equal to the axial difference $d=g-G(2e_1)$. Comparing the three local correlations with a common adjoint expectation gives a lower bound on $g-6b$ and makes $d$ small. The weight at zero transverse momentum, however, grows linearly with the spatial period. A bound on $d$ alone thus gives no uniform estimate on $W$.
+Here $W$ is a weighted moment of a positive transverse spectral density of total mass $d=g-G(2e_1)$. Comparison with a common adjoint expectation bounds $g-6b$ from below and makes $d$ small. Since the weight at zero transverse momentum grows linearly with the spatial period, small total mass alone gives no uniform bound on $W$.
 
-To control the distribution of that mass, we estimate the correlator halfway around the spatial torus. At this separation modes of high transfer energy are suppressed. For the remaining modes, analyticity in a transverse displacement gives a bound on their momenta. We obtain $W^2\le Cgd$ after cutoff removal, with $C$ independent of spatial size. The same argument controls displacements between grid points, which is needed to pass from a lower bound on a discrete set of separations to a limit in every spatial direction.
+We control this concentration by estimating the correlator halfway around the spatial torus. High transfer energies are suppressed at that separation, while analyticity in a transverse displacement controls the momenta of the remaining modes. This gives $W^2\le Cgd$ after cutoff removal with $C$ independent of spatial size. The transverse estimate also controls points between grid sites, giving the same large-distance limit in every direction.
 
 \section{The Wilson measure and the main result}\label{sec:setting}
 \subsection{Geometry and normalisation}\label{sec:geometry}
@@ -126,7 +131,7 @@ For a fixed polynomial $P_s$ with positive coefficients and a constant $C_s\ge1$
  0\le \E_{C_\beta}\prod_{v=1}^{m}(X_xX_{x+r})_v
  &\le C_s &&(r=e_1).\label{eq:unsigned}
 \end{align}
-The signed product controls the error in replacing each pair by its adjoint reference. The unsigned product supplies an upper bound on the pair itself. Appendix~\ref{sec:rg} describes the estimates that would suffice to derive the three hypotheses from the RG manuscripts.
+The signed product controls the error in replacing each pair by its adjoint reference. The unsigned product supplies an upper bound on the pair itself. Appendix~\ref{sec:rg} describes the estimates that would suffice to derive the three hypotheses from the RG manuscripts~\cite{W,I,S,Core}.
 
 \subsection{Statement of the result}
 
@@ -522,7 +527,7 @@ The result concerns the two-point function in the periodic theory. It does not i
 We prove Lemma~\ref{lem:moment}. Throughout this appendix $M$ and $\gb$ are fixed, $S\ge2\beta$, $J\ge256$ and $N=Mb_K$. We pass to a subsequence with $g\to g_M$. By \eqref{eq:local} we have $g\ge1/8$ for the couplings under consideration. The only quantitative information about the RG construction needed here is \eqref{eq:pressure} and the bounds on the two geometries in \eqref{eq:upper}.
 
 \subsection{Closing the diagonal transfer}
-The proof requires two transfer directions in the $i,j$ plane. We describe the diagonal construction as in \cite{I}, \Isrc{3679}{3686}, keeping track of the shift in the final trace because the marked line winds in time and both parities of the initial layer occur.
+The proof requires two transfer directions in the $i,j$ plane. We describe the diagonal construction of~\cite[lines~\Isrc{3679}{3686}]{I}, keeping track of the shift in the final trace because the marked line winds in time and both parities of the initial layer occur.
 Take site layers $x_i+x_j$ in fine units, identify successive rows by translation along $e_j$, and use column $x_i$. The boundary contains tangential links and a shared feature index for each crossing plaquette. Such a plaquette splits into two paths between its middle corners. Its Wilson factor is a real positive Gram kernel of the two paths by the tensor expansion of the exponential. Order the corners along $e_i-e_j$, which the reflection preserves. Split in-layer weights equally. Reflection fixes this boundary, exchanges the paths and sends the preceding row to the next row with column increased by one. At fixed cutoff the features have bounded squared norm, equal to the kernel on the diagonal. Integrating the other links therefore gives Hilbert--Schmidt kernels, also by finite feature truncation and passage in norm.
 
 Let $S_d$ be the one-layer kernel and $U_d$ the unitary acting on functions by composition with the forward shift $R$ of row contents. In these coordinates $S_d(y,Rx)=\overline{S_d(x,y)}$. Translation makes $U_d$ commute with $S_d$, and a time line in column $k$ acts by $U_d^{-k}XU_d^k$ with $X$ real. Consequently
@@ -592,31 +597,31 @@ The limiting mass at $k=0$ is at most $g_M$. Use $e^x\le2\cosh x$ for $x\ge0$. A
 \section{Sufficient RG estimates on equal-period tori}\label{sec:rg}
 Theorem~\ref{thm:main} assumes the three conditions of Section~\ref{inputs}. We describe here how they would follow from estimates on the RG construction. The uniformity of the short-period restriction, the weak-coupling dependence of the pressure comparison and the extension from two rectangles to an array of winding lines remain to be justified for that construction. None of the arguments in Sections~\ref{sec:transfer} to \ref{sec:limits} relies on the deductions in this appendix.
 
-We use the notation of the Wilson loop manuscript~\cite{W}, the infinite-volume manuscript~\cite{I}, the supplement~\cite{S} and the unmarked construction~\cite{Core}. The labels W, I, S and Core followed by line numbers refer to the corresponding sources at
+We use the notation of the Wilson loop manuscript~\cite{W}, the infinite-volume manuscript~\cite{I}, the supplement~\cite{S} and the unmarked construction~\cite{Core}. Line numbers in the citations refer to
 \href{https://github.com/MathePhysics/4D_Wilson_Loop_RG/tree/e22d018d8d7766cc4055f491564284408193345a}{MathePhysics revision \texttt{e22d018}}.
-In this appendix we restrict to the admissible odd $L$ of W with $\Lambda_*\ge2$, the same bare trajectory and both representation constants covered by $c_{\mathcal C}=2$. Take $q\ge q_\sharp(2,\gb)$, possible at weak coupling, and $K>j_{q+s}$, using the stopping index of W. We use $M_{\rm W}$ for the RG scale parameter in W to distinguish it from the spatial side count.
+We take an admissible odd $L$ as in~\cite{W}, with $\Lambda_*\ge2$, the same bare trajectory and both representation constants covered by $c_{\mathcal C}=2$. Take $q\ge q_\sharp(2,\gb)$, possible at weak coupling, and $K>j_{q+s}$, where $j_{q+s}$ is the stopping index of~\cite{W}. We write $M_{\rm W}$ for the RG scale parameter to distinguish it from the number of spatial grid intervals $M$.
 
 \subsection{Reality of the line densities and the adjoint sign}\label{app:sign}
-Covariance for self-conjugate characters and the exponential formula give a real nonzero fundamental divisor (\Wsrc{4359}{4368}, \Wsrc{3526}{3538}). For the adjoint divisor, reality alone leaves an ambiguity in the phase of the exponential. On a circuit of length $p$, for instance, a density $i\pi/p$ gives the factor $-1$ on every cover of length $pL^l$ when $L$ is odd. We use a short circuit to fix the phase, then compare successive covers at the same RG step.
+Covariance for self-conjugate characters and the exponential formula give a real nonzero fundamental divisor~\cite[lines~\Wsrc{4359}{4368}, \Wsrc{3526}{3538}]{W}. For the adjoint divisor, reality alone leaves an ambiguity in the phase of the exponential. On a circuit of length $p$, for instance, a density $i\pi/p$ gives the factor $-1$ on every cover of length $pL^l$ when $L$ is odd. We use a short circuit to fix the phase, then compare successive covers at the same RG step.
 
-At step $j\le K-j_q$ let $n=K-j$, $\bar q(n)=3+\log_L(M_{\rm W}R_{j-1})$, $q'=n-\bar q(n)$. The grid ratios and stopping rule (\Wsrc{637}{647}, \Wsrc{909}{942}) imply that $n-\bar q(n)$ is nondecreasing, $q'\ge q$ and $j_{q'}\le n$. Thus the prefix of length $\ell=K-j_{q'}$ reaches $j$, even when the last inequality is strict. Choose a sufficiently large fixed integer $H_0$ for the marked margins in \Isrc{3426}{3469}. Use the auxiliary periods $2uL^{H_0-q'+l}$ for $l\ge0$, with a straight circuit winding once on each torus. The exponent of the period may be negative in the original units. In the stopping units it is $H_0+l+j_{q'}-q'\ge1$.
+At step $j\le K-j_q$ let $n=K-j$, $\bar q(n)=3+\log_L(M_{\rm W}R_{j-1})$, $q'=n-\bar q(n)$. The grid ratios and stopping rule~\cite[lines~\Wsrc{637}{647}, \Wsrc{909}{942}]{W} imply that $n-\bar q(n)$ is nondecreasing, $q'\ge q$ and $j_{q'}\le n$. Thus the prefix of length $\ell=K-j_{q'}$ reaches $j$, even when the last inequality is strict. Choose a sufficiently large fixed integer $H_0$ for the marked margins in~\cite[lines~\Isrc{3426}{3469}]{I}. Use the auxiliary periods $2uL^{H_0-q'+l}$ for $l\ge0$, with a straight circuit winding once on each torus. The exponent of the period may be negative in the original units. In the stopping units it is $H_0+l+j_{q'}-q'\ge1$.
 
 At order $i\le\ell$, one bond of the reference grid has length $A_i=L^{K-i-q'}\ge L^3 M_{\rm W}R_i$, using $A_\ell=L^3M_{\rm W}R_{\ell-1}$ and the grid ratios. The period in these units is $2L^{H_0+l} A_i$. The power-of-$L$ grids divide $A_i$, and the period exceeds $516 M_{\rm W}R_i$ and the lifting margins by choosing $H_0$ once. The pre-step length is exactly $p_jL^l$ with $p_j=2L^{H_0+4}M_{\rm W}R_{j-1}$.
 
 \paragraph{Restriction to shorter periods.}
-The short-period argument in I must retain the same two subtraction coefficients, reference trajectory and replacement depths through each admitted prefix. In particular the reference inverse coupling must retain $K-i$ even when the prefix ends at $\ell$. The comparisons of local families must use the original reference tolerance (\Csrc{8755}{8779}). For the marked numerator we require the retained induction with its flat factorisation on those tori. The covers with exponent at least $m_T$ belong to the original covering family, so the large-square limits defining the ordinary and replacement densities use the same tail. The resulting density $b_{j,v}$ per pre-step traversal must be common to the covers. An absolute upper bound on the final observable would not imply this identity.
+The short-period argument in~\cite{I} must retain the same two subtraction coefficients, reference trajectory and replacement depths through each admitted prefix. In particular the reference inverse coupling must retain $K-i$ even when the prefix ends at $\ell$. The comparisons of local families must use the original reference tolerance~\cite[lines~\Csrc{8755}{8779}]{Core}. For the marked numerator we require the retained induction with its flat factorisation on those tori. The covers with exponent at least $m_T$ belong to the original covering family, so the large-square limits defining the ordinary and replacement densities use the same tail. The resulting density $b_{j,v}$ per pre-step traversal must be common to the covers. An absolute upper bound on the final observable would not imply this identity.
 
-For the real adjoint circuit let $V_{i,l}$ be the ratio of marked to empty densities at the identity on the trivial label after $i$ steps, before removing line factors. At order zero this equals one. Reality of the flat densities and the factorisation of their scalar terms (\Ssrc{5788}{5808}, \Wsrc{4373}{4401}) are used to obtain real nonzero $V_{i,l}$. Taking consecutive orders on the same torus cancels previous steps (\Wsrc{3464}{3478}), giving
+For the real adjoint circuit let $V_{i,l}$ be the ratio of marked to empty densities at the identity on the trivial label after $i$ steps, before removing line factors. At order zero this equals one. Reality of the flat densities and the factorisation of their scalar terms~\cite[lines~\Ssrc{5788}{5808}]{S},~\cite[lines~\Wsrc{4373}{4401}]{W} are used to obtain real nonzero $V_{i,l}$. Taking consecutive orders on the same torus cancels previous steps~\cite[lines~\Wsrc{3464}{3478}]{W}, giving
 \[
  V_{j,l}/V_{j-1,l}=\exp(p_jL^l b_{j,v}+E_l)\in\mathbb R\setminus\{0\}.
 \]
-Write $P'=p_jL^l/L$, $U_j=M_{\rm W}R_j$. The straight circuit has isolation one eighth of its length. From the ordinary and operation remainders (\Wsrc{3401}{3410}, \Wsrc{3443}{3449}) we need
+Write $P'=p_jL^l/L$, $U_j=M_{\rm W}R_j$. The straight circuit has isolation one eighth of its length. From the ordinary and operation remainders~\cite[lines~\Wsrc{3401}{3410}, \Wsrc{3443}{3449}]{W} we need
 \[
  |E_l|\le C_L\mathfrak a_j (LP')e^{-c_L'P'}
      +C U_j\bar{\mathfrak e}(g_j)P'e^{-cP'/U_j}
  \le C_L'\mathfrak a_j+C'U_j^2\bar{\mathfrak e}(g_j).
 \]
-The local amplitude and summability bounds (\Wsrc{3144}{3155}, \Wsrc{3500}{3522}) must make this uniformly smaller than $\pi/(L+1)$. The coefficient estimates (\Wsrc{3354}{3360}, \Wsrc{3443}{3449}) must give
+The local amplitude and summability bounds~\cite[lines~\Wsrc{3144}{3155}, \Wsrc{3500}{3522}]{W} must make this uniformly smaller than $\pi/(L+1)$. The coefficient estimates~\cite[lines~\Wsrc{3354}{3360}, \Wsrc{3443}{3449}]{W} must give
 \[
  p_j|b_{j,v}|\le C_{H_0,L,M_{\rm W}}R_{j-1}
            (\mathfrak a_j+\bar{\mathfrak e}(g_j))<\pi/2 .
@@ -635,7 +640,7 @@ At $l=0$ we have $|k_0|<1$, hence $k_0=0$. Subtracting the equations for two con
 Thus $k_{l+1}=Lk_l$ and all $k_l$ vanish. Dividing by $p_j L^l$ and letting $l\to\infty$ at fixed $K,j$ gives $\Im b_{j,v}=0$. Each factor in the adjoint normalisation is then positive. The common density is essential because a change in the density would be multiplied by the length of the circuit.
 
 \subsection{The pressure difference at fixed physical period}\label{app:pressure}
-The pressure comparison in \Isrc{3475}{3486} requires a weak-coupling rate to imply \eqref{eq:pressure} at fixed period. We give sufficient uniform versions of the intermediate estimates. Use the same stopping index $\ell=K-j_q$ on $C_\beta,C_{L\beta}$, regardless of the level used for the marks. Set $x=g_\ell^{-2}$, $h_x=\log x$, $N=2L^{m_T+j_q}$. With W's grid exponent two and the tube bounds (\Wsrc{524}{545}, \Wsrc{909}{942}),
+The pressure comparison in~\cite[lines~\Isrc{3475}{3486}]{I} requires a weak-coupling rate to imply \eqref{eq:pressure} at fixed period. We give sufficient uniform versions of the intermediate estimates. Use the same stopping index $\ell=K-j_q$ on $C_\beta,C_{L\beta}$, regardless of the level used for the marks. Set $x=g_\ell^{-2}$, $h_x=\log x$, $N=2L^{m_T+j_q}$. With grid exponent two and the tube bounds~\cite[lines~\Wsrc{524}{545}, \Wsrc{909}{942}]{W},
 \[
  j_q=q+O(1+\log h),\quad x=\gb^{-2}+O(1+j_q),\quad
  h_x=h+o(1),\quad N\asymp h^2 .
@@ -649,19 +654,19 @@ The required vacuum and Gaussian comparisons, uniformly in the prefix length, ar
  \tfrac32 h_x-O(\log n)&\le\log Z_n+E_n-n^4B_\ell(x)
                  \le\tfrac92 h_x+O(\log n),\qquad n=N,LN .
 \end{align*}
-Here $Z_n$ is the original integral on the corresponding cube and $B_\ell$ is common to both. The first line uses $\kappa_0\ge13$ and locality of the constant after restoring identity subtractions (\Csrc{22552}{22562}, \Isrc{3488}{3493}). In the reduction to the minimum action (\Isrc{3495}{3518}), the positive large-field cost is $O(h_x^9)$ against $-ch_x^{p_\star}$, $p_\star>9$. Recent grid sizes are polynomial in $h_x$, so the smallness condition for the box gauge is met by $O(x^{-1/2}h_x^5)$ times these sizes. Old ages use the geometric tail. The same tests hold for the fixed enlargement $L$.
+Here $Z_n$ is the original integral on the corresponding cube and $B_\ell$ is common to both. The first line uses $\kappa_0\ge13$ and locality of the constant after restoring identity subtractions~\cite[lines~\Csrc{22552}{22562}]{Core},~\cite[lines~\Isrc{3488}{3493}]{I}. In the reduction to the minimum action~\cite[lines~\Isrc{3495}{3518}]{I}, the positive large-field cost is $O(h_x^9)$ against $-ch_x^{p_\star}$, $p_\star>9$. Recent grid sizes are polynomial in $h_x$, so the smallness condition for the box gauge is met by $O(x^{-1/2}h_x^5)$ times these sizes. Old ages use the geometric tail. The same tests hold for the fixed enlargement $L$.
 
-The second line needs the uniform flat determinant on the constrained slice and the integration bounds of \Isrc{3520}{3567}. In particular removing a nearest momentum per colour in the shifted symbol sum must leave a common volume integral up to $O(\log n)$, including for nearly trivial twists. The fixed-return Gaussian dimension is $9(n^4-1)$, giving $9h_x/2$ beyond the volume term. Restricting the four returns to balls of radius $x^{-1/4}n^{-A}$ for a large fixed $A$ costs $3h_x+O(\log n)$ for the lower bound. Subtract the \emph{lower} estimate on $LN$ times $L^{-4}$ from the \emph{upper} one on $N$. The extensive terms cancel, giving
+The second line needs the uniform flat determinant on the constrained slice and the integration bounds of~\cite[lines~\Isrc{3520}{3567}]{I}. In particular removing a nearest momentum per colour in the shifted symbol sum must leave a common volume integral up to $O(\log n)$, including for nearly trivial twists. The fixed-return Gaussian dimension is $9(n^4-1)$, giving $9h_x/2$ beyond the volume term. Restricting the four returns to balls of radius $x^{-1/4}n^{-A}$ for a large fixed $A$ costs $3h_x+O(\log n)$ for the lower bound. Subtract the \emph{lower} estimate on $LN$ times $L^{-4}$ from the \emph{upper} one on $N$. The extensive terms cancel, giving
 \[
  \Delta_K\le(9/2-3/(2L^4))h+O(\log h).
 \]
-Under these estimates $c_L^4\Delta_K\le5h$ for sufficiently small $\gb$ since W requires $L\ge195$. Thus $s=1$ suffices. Any verified version of \eqref{eq:pressure} permits a larger fixed $s$ instead.
+Under these estimates $c_L^4\Delta_K\le5h$ for sufficiently small $\gb$ since $L\ge195$ in~\cite{W}. Thus $s=1$ suffices. Any verified version of \eqref{eq:pressure} permits a larger fixed $s$ instead.
 
 \subsection{Reflected arrays of winding lines}\label{app:marks}
 
-To obtain \eqref{eq:signed}, the cancellation in \eqref{eq:test} must hold for each reflected cell before integration over the remaining field. The pair comparison in \Wsrc{4814}{4852} concerns rectangles. We specify the extension to disjoint winding lines and the accuracy it would require.
+To obtain \eqref{eq:signed}, the cancellation in \eqref{eq:test} must hold for each reflected cell before integration over the remaining field. The pair comparison in~\cite[lines~\Wsrc{4814}{4852}]{W} concerns rectangles. We specify the extension to disjoint winding lines and the accuracy it would require.
 
-Use the common stop $k_*=K-j_Q$ at $Q=q+s$, $D_Q=L^{j_Q-Q}\asymp h^2$, $N_Q=2L^{m_T+Q}D_Q$. All possible lines are separated by at least $D_Q$ in stopping units. The disjoint ensemble definition in \Wsrc{104}{113} includes windings. Fix the construction once for both characters. The level factors on shared steps must agree. The discarded steps have total pre-step length at most $N_Q/(1-1/L)$, so the exponent change in replacing $Z_\chi(Q)$ by $Z_\chi(q)$ is bounded by
+Use the common stop $k_*=K-j_Q$ at $Q=q+s$, $D_Q=L^{j_Q-Q}\asymp h^2$, $N_Q=2L^{m_T+Q}D_Q$. All possible lines are separated by at least $D_Q$ in stopping units. The disjoint ensemble definition in~\cite[lines~\Wsrc{104}{113}]{W} includes windings. Fix the construction once for both characters. The level factors on shared steps must agree. The discarded steps have total pre-step length at most $N_Q/(1-1/L)$, so the exponent change in replacing $Z_\chi(Q)$ by $Z_\chi(q)$ is bounded by
 \[
  C N_Q\left(\bar{\mathfrak a}+S^{\mathbf R}(\gb)\right)
  \le e^{-h}\mathcal P(h)
@@ -671,9 +676,9 @@ for a polynomial $\mathcal P$ which may change below. The two amplitude bounds u
  \bar{\mathfrak a}=\sup_{j\le K}\mathfrak a_j,\qquad
  S^{\mathbf R}(\gb)=\sup_K\sum_{j\le K}(M_{\rm W}R_j)^2\bar{\mathfrak e}(g_j).
 \]
-The majorant at \Wsrc{3520}{3522} permits any fixed inverse power of $\gb^{-2}+b'(K-j)$ for the replacement summands at weak coupling. We use \Wsrc{3526}{3538} for the product convention.
+The majorant at~\cite[lines~\Wsrc{3520}{3522}]{W} permits any fixed inverse power of $\gb^{-2}+b'(K-j)$ for the replacement summands at weak coupling. We use~\cite[lines~\Wsrc{3526}{3538}]{W} for the product convention.
 
-Expand $\prod_v F_v$. The sum of absolute numerical coefficients is $2^m$. Use the same unmarked regular subprobability measure in \Wsrc{3577}{3595} for every choice, including the empty choice. By the weighted large-field and term estimates (\Wsrc{3714}{3727}, \Wsrc{3813}{3838}), the total error on the remaining labels is at most $C_m\exp(C_m h^9-ch^{p_\star})$, since $N_Q^4(1+h)=O_s(h^9)$.
+Expand $\prod_v F_v$. The sum of absolute numerical coefficients is $2^m$. Use the same unmarked regular subprobability measure in~\cite[lines~\Wsrc{3577}{3595}]{W} for every choice, including the empty choice. By the weighted large-field and term estimates~\cite[lines~\Wsrc{3714}{3727}, \Wsrc{3813}{3838}]{W}, the total error on the remaining labels is at most $C_m\exp(C_m h^9-ch^{p_\star})$, since $N_Q^4(1+h)=O_s(h^9)$.
 
 \paragraph{Deletion at fixed background.}
 Let $T_{\mathcal D}$ denote a divided dressed ensemble on the regular support, absorbing the level change into each line. Write $T_\alpha$ for the corresponding singleton at the same field. The required extension of the pair calculation is
@@ -684,23 +689,23 @@ Let $T_{\mathcal D}$ denote a divided dressed ensemble on the regular support, a
 The following estimates would be sufficient for this extension.
 
 \begin{enumerate}
-\item In the scalar exponent the one-line terms stay in their respective singletons. The cross terms (\Wsrc{3089}{3093}, \Wsrc{3443}{3449}) cost at most
+\item In the scalar exponent the one-line terms stay in their respective singletons. The cross terms~\cite[lines~\Wsrc{3089}{3093}, \Wsrc{3443}{3449}]{W} cost at most
 $C_m\mathcal P(h)\sum_{n\ge0} L^n e^{-cL^nD_Q}$ since the separations increase geometrically at earlier steps.
-\item Retain noncross groups with networks within $D_Q/3$ of their carrier, and reference clusters made of retained groups on a single carrier. By \Wsrc{4797}{4810} these coincide with the retained singleton objects in both directions. The tubes are farther apart than the incompatibility range. Hence the retained families are products, their exclusion exponents add, and their normalised tensor traces multiply at this field.
-\item By the weighted deviation and cross estimates (\Wsrc{1265}{1279}, \Wsrc{3780}{3807}), removed group mass is bounded by
+\item Retain noncross groups with networks within $D_Q/3$ of their carrier, and reference clusters made of retained groups on a single carrier. By~\cite[lines~\Wsrc{4797}{4810}]{W} these coincide with the retained singleton objects in both directions. The tubes are farther apart than the incompatibility range. Hence the retained families are products, their exclusion exponents add, and their normalised tensor traces multiply at this field.
+\item By the weighted deviation and cross estimates~\cite[lines~\Wsrc{1265}{1279}, \Wsrc{3780}{3807}]{W}, removed group mass is bounded by
 \[
  A^\times+e^{-\nu D_Q/(3u_\star M_{\rm W})} I_*+ I_{\rm wr}.
 \]
-Here $A^\times,I_*,I_{\rm wr}$ are W's cross, insertion and wrapping totals. A deviation network leaving its tube has diameter at least $D_Q/3$ in formation units. Its connected domain has diameter at most $u_\star M_{\rm W}\sigma$ there, retaining the operation convention in \Ssrc{1331}{1338}. Cross and wrapping totals are exponentially small in $D_Q$ and $N_Q$, respectively. A discarded nonzero cluster reaches out of a tube or joins carriers through a chain of incompatibilities. For ordinary clusters use the diameter tail in \Wsrc{3165}{3168} summed over at most $2mLN_Q$ pre-step traversals. For clusters containing a new operation group, \Wsrc{3450}{3456} gives a cost per root $C\exp(-ch^{p_\star})$.
-\item If $u_1,u_2$ denote the two discarded masses, the absolute-family bound in \Wsrc{4839}{4846} costs at most $e^{I_*}(e^{u_1+u_2}-1)$ per deletion. Apply it to the ensemble and each singleton and telescope the fixed finite product. Restoring the scalar factors gives \eqref{eq:deletion}.
+Here $A^\times,I_*,I_{\rm wr}$ are the cross, insertion and wrapping totals of~\cite{W}. A deviation network leaving its tube has diameter at least $D_Q/3$ in formation units. Its connected domain has diameter at most $u_\star M_{\rm W}\sigma$ there, retaining the operation convention in~\cite[lines~\Ssrc{1331}{1338}]{S}. Cross and wrapping totals are exponentially small in $D_Q$ and $N_Q$, respectively. A discarded nonzero cluster reaches out of a tube or joins carriers through a chain of incompatibilities. For ordinary clusters use the diameter tail in~\cite[lines~\Wsrc{3165}{3168}]{W} summed over at most $2mLN_Q$ pre-step traversals. For clusters containing a new operation group,~\cite[lines~\Wsrc{3450}{3456}]{W} gives a cost per root $C\exp(-ch^{p_\star})$.
+\item If $u_1,u_2$ denote the two discarded masses, the absolute-family bound in~\cite[lines~\Wsrc{4839}{4846}]{W} costs at most $e^{I_*}(e^{u_1+u_2}-1)$ per deletion. Apply it to the ensemble and each singleton and telescope the fixed finite product. Restoring the scalar factors gives \eqref{eq:deletion}.
 \end{enumerate}
 
 \paragraph{Cancellation before integration.}
-Let $p_x$ be half the trace of the time holonomy of the fine minimiser at this field. Retain W's leading fine word. The scalar remainder and insertion totals (\Wsrc{3499}{3522}, \Wsrc{3780}{3791}, \Wsrc{3813}{3838}) give
+Let $p_x$ be half the trace of the time holonomy of the fine minimiser at this field. Retain the leading fine word of~\cite{W}. The scalar remainder and insertion totals~\cite[lines~\Wsrc{3499}{3522}, \Wsrc{3780}{3791}, \Wsrc{3813}{3838}]{W} give
 \[
  |T_{F,x}-p_x|+\left|T_{A,x}-(4p_x^2-1)/3\right|\le e^{-h}\mathcal P(h).
 \]
-Here the insertion threshold divided by the smaller analytic radius costs at most a power of $h$ and $\bar\rho\le e^{-h}\mathcal P(h)$. The regular background estimate (\Wsrc{3686}{3702}) bounds each fine plaquette defect by $C\eps_{k_*}L^{-2k_*}$ with $\eps_{k_*}\le e^{-h/2}\mathcal P(h)$. A strip joining the two lines has at most $2L^sD_QN_Q L^{2k_*}$ plaquettes. Transport one holonomy to the other endpoint. Telescoping the plaquette products in the strip and using periodicity of the time circuit gives $|p_x-p_y|\le e^{-h/2}\mathcal P(h)$.
+Here the insertion threshold divided by the smaller analytic radius costs at most a power of $h$ and $\bar\rho\le e^{-h}\mathcal P(h)$. The regular background estimate~\cite[lines~\Wsrc{3686}{3702}]{W} bounds each fine plaquette defect by $C\eps_{k_*}L^{-2k_*}$ with $\eps_{k_*}\le e^{-h/2}\mathcal P(h)$. A strip joining the two lines has at most $2L^sD_QN_Q L^{2k_*}$ plaquettes. Transport one holonomy to the other endpoint. Telescoping the plaquette products in the strip and using periodicity of the time circuit gives $|p_x-p_y|\le e^{-h/2}\mathcal P(h)$.
 
 The $\su$ character identity now yields
 \[
@@ -718,30 +723,30 @@ Both additive errors are $o(e^{-mh})$ since $m$ is fixed and $p_\star>9$. Increa
 \section*{Acknowledgement}
 OpenAI Codex assisted in the preparation of this manuscript.
 
-\begin{thebibliography}{Core}
+\begin{thebibliography}{9}
 \setlength{\itemsep}{6pt}
 
-\bibitem[BS]{BS}
+\bibitem{BS}
 C.~Borgs and E.~Seiler,
 \href{https://doi.org/10.1016/0550-3213(83)90270-5}{Quark deconfinement at high temperature: A rigorous proof},
 \emph{Nuclear Physics B} \textbf{215} (1983), 125--135.
 
-\bibitem[W]{W}
+\bibitem{W}
 MathePhysics,
 \href{\baseurl Continuum\%20Limit\%20Manuscripts/WILSON_LOOPS_CONTINUUM_LIMIT.tex}{\emph{The Continuum Limit of the Correlation Functions of Wilson Loops in Four-Dimensional Lattice Yang--Mills Theory}},
 manuscript, revision \texttt{e22d018}.
 
-\bibitem[I]{I}
+\bibitem{I}
 MathePhysics,
 \href{\baseurl Continuum\%20Limit\%20Manuscripts/INFINITE_VOLUME.tex}{\emph{Subsequential Infinite-Volume Limits of the Wilson Loop Functions}},
 manuscript, revision \texttt{e22d018}.
 
-\bibitem[S]{S}
+\bibitem{S}
 MathePhysics,
 \href{\baseurl Continuum\%20Limit\%20Manuscripts/BALABAN_SUPPLEMENT.tex}{\emph{The Continuum Limit of the Correlation Functions of Wilson Loops in Four-Dimensional Lattice Yang--Mills Theory: Supplement}},
 manuscript, revision \texttt{e22d018}.
 
-\bibitem[Core]{Core}
+\bibitem{Core}
 MathePhysics,
 \href{\baseurl Continuum\%20Limit\%20Drafts/BALABAN_CORE.tex}{\emph{The Renormalisation Group for Four-Dimensional Lattice Gauge Theories: A Self-Contained Account of the Results Used for the Continuum Limit of Wilson Loops}},
 manuscript, revision \texttt{e22d018}.
