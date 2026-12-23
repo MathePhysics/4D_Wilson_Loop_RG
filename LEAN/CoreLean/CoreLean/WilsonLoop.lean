@@ -811,6 +811,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.SmoothStep
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Trigonometric.Chord
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecificLimits.Normed
+import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecificLimits.Telescoping
 import CoreLean.WilsonLoop.ForMathlib.Basic.Complex.BigOperators
 import CoreLean.WilsonLoop.ForMathlib.Basic.ENNReal.AbsDiff
 import CoreLean.WilsonLoop.ForMathlib.Basic.Rel
@@ -822,6 +823,7 @@ import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.Separated
 import CoreLean.WilsonLoop.ForMathlib.Data.Finset.Lattice.Fold
 import CoreLean.WilsonLoop.ForMathlib.Data.Fintype.BigOperators
 import CoreLean.WilsonLoop.ForMathlib.Data.Int.Div
+import CoreLean.WilsonLoop.ForMathlib.Data.List.CyclicTurns
 import CoreLean.WilsonLoop.ForMathlib.Data.List.Rotate
 import CoreLean.WilsonLoop.ForMathlib.Data.List.Runs
 import CoreLean.WilsonLoop.ForMathlib.Data.List.SplitLengths
@@ -1078,6 +1080,7 @@ import CoreLean.WilsonLoop.Proof.Corners
 import CoreLean.WilsonLoop.Proof.CouplingFlow
 import CoreLean.WilsonLoop.Proof.CouplingWindow
 import CoreLean.WilsonLoop.Proof.Depth
+import CoreLean.WilsonLoop.Proof.ElementaryLoops
 import CoreLean.WilsonLoop.Proof.EnsembleDistance
 import CoreLean.WilsonLoop.Proof.Expectation
 import CoreLean.WilsonLoop.Proof.FlatHolonomy
@@ -1102,6 +1105,7 @@ import CoreLean.WilsonLoop.Proof.Parameters
 import CoreLean.WilsonLoop.Proof.PhysicalQuotient
 import CoreLean.WilsonLoop.Proof.PlaquetteTest
 import CoreLean.WilsonLoop.Proof.ProductMeasure
+import CoreLean.WilsonLoop.Proof.RecoveredStepFactor
 import CoreLean.WilsonLoop.Proof.Reduction
 import CoreLean.WilsonLoop.Proof.ReferenceGas
 import CoreLean.WilsonLoop.Proof.Refine
