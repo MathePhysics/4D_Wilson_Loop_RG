@@ -93,7 +93,8 @@ theorem step_coordFamily {G : GaugeGroup N} [NeZero N] (T₀ : SeqDom) (hG : G.L
           D.ε₁ = ε ∧ (σ0 w).Vref = D.Vn n := by
   classical
   have hh : 1 ≤ hS T₀ := by unfold hS; have := T₀.three_le_L; omega
-  obtain ⟨m₁, R₂, aV0, aV1, B₃, Cpf, a₄, B_H, C₆, a₅, B₅, haV0, haV1, hB₃, hRBFT, mOld, RMin, hEx⟩ :=
+  obtain ⟨m₁, R₂, aV0, aV1, B₃, Cpf, a₄, B_H, C₆, a₅, B₅, haV0, haV1, hB₃, -, hRBFT, mOld, RMin,
+    hEx⟩ :=
     retained_step_background T₀ hG hGc hconn hβd hβd' hδMax
   obtain ⟨C_d, C_d', Ccf, B₆, B₆', aV1', δ₂, hCd1, hCd', -, -, -, haV1', -, -, -, hR₂, hBF⟩ := hRBFT
   obtain ⟨αul, hαul, -, hLin⟩ := retained_unit_linearising_step G hGc hG (hS T₀) hh rM hrM
