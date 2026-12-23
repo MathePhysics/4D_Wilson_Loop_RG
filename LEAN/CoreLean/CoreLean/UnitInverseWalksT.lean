@@ -66,7 +66,7 @@ def UnitInverseWalksStatementT (G : GaugeGroup N) (hG : G.LieInput) : Prop :=
   let CinvU := CΓU * (1 + c1 (1 / 4) (θU / 4))
   let AU := N * CU + (1 + Real.sqrt N)
   ∀ rM : ℝ, 0 < rM → rM ≤ rMax →
-  ∀ (S : SeqDom) (n : ℕ), S.L = R₀.L → n < S.k → 12 * S.L ≤ S.R → M₁ ≤ S.L ^ S.mM →
+  ∀ (S : SeqDom) (n : ℕ), S.L = R₀.L → n < S.k → 27 ≤ S.R → M₁ ≤ S.L ^ S.mM →
     6 * S.L * R₁ * M₁ ≤ S.R * S.L ^ S.mM → ϱb ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) → 10 * S.L ^ S.mM < S.L ^ S.mT →
     S.Ω (n + 2) = ∅ → (oldSeq S n).IsWide (Set.univ : Set (Tor (ellT S.L S.mT))) →
   ∀ (mw' : ℕ) (hmw : mw' ≤ (oldSeq S n).mM) (hC : RetainedBaseCells (oldSeq S n) mw'),

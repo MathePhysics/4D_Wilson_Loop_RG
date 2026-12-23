@@ -66,7 +66,7 @@ lemma analyticAt_zero_slice {W E : Type*} [NormedAddCommGroup W] [NormedSpace �
 /-- **`lem:remainder-local`**, at the radius `r_* = c_rl e^{-128κ₁}`. -/
 theorem remainder_local {N : ℕ} [NeZero N] (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hN : 1 ≤ N) (h : ℕ) (h28 : 28 ≤ 2 * h + 1) (rM : ℝ) (hrM : 0 < rM) :
-    ∃ c₀ K cm cQ CJ₁ CJ₂ CdJ : ℝ, 0 < c₀ ∧ 0 < cm ∧ 0 ≤ CJ₁ ∧ 0 ≤ CJ₂ ∧ 0 ≤ CdJ ∧
+    ∃ c₀ K cm cQ CJ₁ CJ₂ CdJ : ℝ, 0 < c₀ ∧ 0 < cm ∧ 0 < cQ ∧ 0 ≤ CJ₁ ∧ 0 ≤ CJ₂ ∧ 0 ≤ CdJ ∧
       (∀ S : SeqDom, hS S = h → 1 + 2 * Lr (hS S) ^ 3 * Cul (hS S) rM ≤ K) ∧ 1 ≤ K ∧ ∀ (S : SeqDom), hS S = h → ∀ {n : ℕ} (hn : n < S.k)
       (mw : ℕ) (hmw : mw ≤ (oldSeq S n).mM) (hC : RetainedBaseCells (oldSeq S n) mw)
       {hM : 12 ≤ (walkSeq S n mw hmw hC).L ^ (walkSeq S n mw hmw hC).mM}
@@ -147,7 +147,8 @@ theorem remainder_local {N : ℕ} [NeZero N] (G : GaugeGroup N) (hG : G.LieInput
         ∀ Y : Finset (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT)), Admissible hD RW (QXT (hM := hM) (hR := hR) (N := N) G ccube cE RX γ β) (YSet S n mw hmw hC Y) (Quad.move U₁ v₁) →
         Admissible hD RW (QXT (hM := hM) (hR := hR) (N := N) G ccube cE RX γ β) (YSet S n mw hmw hC Y) (Quad.move U₂ v₂) → (Quad.move U₁ v₁).EqOn (Quad.move U₂ v₂) (YSet S n mw hmw hC Y) →
         ∀ A₁ A₂ : Form1 N (nn (hS S) S.mT S.k n), ‖(g : ℂ) • A₁‖ < (rStarRL K cm hG rM S n mw hmw hC c₁₂ C₁₉ θ β a₄ B_H κ₁) → ‖(g : ℂ) • A₂‖ < (rStarRL K cm hG rM S n mw hmw hC c₁₂ C₁₉ θ β a₄ B_H κ₁) →
-        (∀ μ z, levelPoint S n z ∈ (⋃ c ∈ (Y : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))), cell (piSide (S := (walkSeq S n mw hmw hC)) S.mM n) c) → A₁ μ z = A₂ μ z) →
+        (∀ μ z, levelPoint S n z ∈ (⋃ c ∈ (Y : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))), cell (piSide (S := (walkSeq S n mw hmw hC)) S.mM n) c) →
+          levelPoint S n (z + unit _ μ) ∈ (⋃ c ∈ (Y : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))), cell (piSide (S := (walkSeq S n mw hmw hC)) S.mM n) c) → A₁ μ z = A₂ μ z) →
         VgQ S n mw hmw hC hD ωH KH ω0 K0 ωT KT a₃ a₅ hG hmn cset bset rM g (yUnion S n) (Quad.move U₁ v₁) Y A₁ = VgQ S n mw hmw hC hD ωH KH ω0 K0 ωT KT a₃ a₅ hG hmn cset bset rM g (yUnion S n) (Quad.move U₂ v₂) Y A₂ ∧
         VJQ S n mw hmw hC hG cset bset rM g (rUnion S n) (Quad.move U₁ v₁) Y A₁ = VJQ S n mw hmw hC hG cset bset rM g (rUnion S n) (Quad.move U₂ v₂) Y A₂) ∧
       -- (ii) the support
@@ -175,10 +176,10 @@ theorem remainder_local {N : ℕ} [NeZero N] (G : GaugeGroup N) (hG : G.LieInput
         VJQ S n mw hmw hC hG cset bset rM g (rUnion S n) (Quad.move U v) Y A =
           VJQ S n mw hmw hC hG cset bset rM 1 (rUnion S n) (Quad.move U v) Y ((g : ℂ) • A)) ∧
       -- (i) the identity at the background
-      (∀ (hmwS : mw ≤ S.mM)
+      (∀ {md : ℕ} (hmwS : md ≤ S.mM)
     (σ : CoordSetting G (r0 (hS S) rM) (hS S) S.mT S.k n)
     (U : Config N (SequenceAverages.N0 (oldSeq S n))) {α₀ C₆ : ℝ}
-    (d : RetainedCriticalSolutionData (S := oldSeq (reblockOf S mw hmwS) n) hG U α₀ a₄ B_H C₆)
+    (d : RetainedCriticalSolutionData (S := oldSeq (reblockOf S md hmwS) n) hG U α₀ a₄ B_H C₆)
     [NeZero (SequenceAverages.N0 (oldSeq S n))]
     (hnk : n ≤ (oldSeq S n).k) (hh : 1 ≤ hS S) (hmT : 1 ≤ S.mT)
     (hW : AnalyticAt ℂ (Wfun hG d) 0 ∧ RetainedPotentialCubic (Wfun hG d))
@@ -187,8 +188,8 @@ theorem remainder_local {N : ℕ} [NeZero N] (G : GaugeGroup N) (hG : G.LieInput
       GoodAt σ.Vref (up (hS S) S.mT S.k n y) (hS S))
     {r₀ : ℝ} (hr₀ : 0 < r₀)
     (hreal : ∀ A : Form1 N (nn (hS S) S.mT S.k n), (∀ μ x, A μ x ∈ G.lie) → ‖A‖ < r₀ →
-      EfF hG S n mw hmwS σ U d g A = -(1 / 2) * ((g : ℂ) ^ 2)⁻¹ * uQuad hG S n σ U (σ.Cmap ((g : ℂ) • A)) +
-        ((g : ℂ) ^ 2)⁻¹ * gBracket hG S n mw hmwS σ U d (σ.Cmap ((g : ℂ) • A)))
+      EfF hG S n md hmwS σ U d g A = -(1 / 2) * ((g : ℂ) ^ 2)⁻¹ * uQuad hG S n σ U (σ.Cmap ((g : ℂ) • A)) +
+        ((g : ℂ) ^ 2)⁻¹ * gBracket hG S n md hmwS σ U d (σ.Cmap ((g : ℂ) • A)))
     (hLoc : ∀ Yc, PFLocalisation hG S.mM n Yc κp β ccube cE γ RX ωH KH ω0 K0 ωT KT c₁₂ a₃ a₅)
     (U' : Config N (SequenceAverages.N0 (walkSeq S n mw hmw hC)))
     (v : Form1 N (SequenceAverages.N0 (walkSeq S n mw hmw hC)) × Form2 N (SequenceAverages.N0 (walkSeq S n mw hmw hC)) ×
@@ -247,12 +248,12 @@ theorem remainder_local {N : ℕ} [NeZero N] (G : GaugeGroup N) (hG : G.LieInput
       (1 / Complex.I : ℂ) • LogM (W : Matrix (Fin N) (Fin N) ℂ) ∈ G.lie)
     (hrMG : rM ≤ rL / (16 * Lr (hS S)))
     (hFA : RetainedFixedOneAnalytic d)
-    (hPot : RetainedPotentialProperties (S := (oldSeq (reblockOf S mw hmwS) n)) hG
-      (retainedLinearisingRadius (oldSeq (reblockOf S mw hmwS) n).L d.c₄ d.κ d.κ' d.B)
-      (fun A : lieForms (n := SequenceAverages.N0 (oldSeq (reblockOf S mw hmwS) n)) hG =>
-        retainedPotentialPi (S := (oldSeq (reblockOf S mw hmwS) n)) hG Set.univ U (current (PairConcrete.aC (oldSeq (reblockOf S mw hmwS) n)) hG U) d.D A.val)),
+    (hPot : RetainedPotentialProperties (S := (oldSeq (reblockOf S md hmwS) n)) hG
+      (retainedLinearisingRadius (oldSeq (reblockOf S md hmwS) n).L d.c₄ d.κ d.κ' d.B)
+      (fun A : lieForms (n := SequenceAverages.N0 (oldSeq (reblockOf S md hmwS) n)) hG =>
+        retainedPotentialPi (S := (oldSeq (reblockOf S md hmwS) n)) hG Set.univ U (current (PairConcrete.aC (oldSeq (reblockOf S md hmwS) n)) hG U) d.D A.val)),
         ∀ A : Form1 N (nn (hS S) S.mT S.k n), A ∈ lieForms hG → ‖(g : ℂ) • A‖ < (rStarRL K cm hG rM S n mw hmw hC c₁₂ C₁₉ θ β a₄ B_H κ₁) →
-          fluctRemainder hG S n mw hmwS σ U d g A =
+          fluctRemainder hG S n md hmwS σ U d g A =
             ∑ Y ∈ (lat_piSide_finite (S := (walkSeq S n mw hmw hC)) hmn).toFinset.powerset,
               (VgQ S n mw hmw hC hD ωH KH ω0 K0 ωT KT a₃ a₅ hG hmn σ.cset σ.bset rM g (yUnion S n) (Quad.move U' v) Y A +
                 VJQ S n mw hmw hC hG σ.cset σ.bset rM g (rUnion S n) (Quad.move U' v) Y A)) := by
@@ -329,7 +330,7 @@ theorem remainder_local {N : ℕ} [NeZero N] (G : GaugeGroup N) (hG : G.LieInput
     rw [hK]
     exact le_add_of_nonneg_right (mul_nonneg (mul_nonneg zero_le_two (pow_nonneg hL0h 3)) hCs0)
   refine ⟨c₀, K, cm, c₃, Ci₁, Ci₂, Cd', ?_⟩
-  refine ⟨hc₀, hcm, hCi₁, hCi₂, hCd', ?_, hK1', ?_⟩
+  refine ⟨hc₀, hcm, hc₃, hCi₁, hCi₂, hCd', ?_, hK1', ?_⟩
   · intro S hSh
     rw [hSh]
     have hle := hle_Cul
@@ -516,7 +517,7 @@ theorem remainder_local {N : ℕ} [NeZero N] (G : GaugeGroup N) (hG : G.LieInput
       hg.ne' (yUnion S n) Y (hYy Y) hadm hr0 (hKx Csc hCsc hle_Csc _ hr0.le le_rfl)
       (hPle Csc hCsc hle_Csc) A, VJQ_scaling S n mw hmw hC hG cset bset rM g (rUnion S n) _ Y A⟩
   · -- (i) the identity at the background
-    intro hmwS σ U α₀ C₆ d _ hnk hh hmT hW hcritA hgood r₀ hr₀ hreal hLoc U' v hUe hv hskew hadm hexpH hHid Inv hexp0
+    intro md hmwS σ U α₀ C₆ d _ hnk hh hmT hW hcritA hgood r₀ hr₀ hreal hLoc U' v hUe hv hskew hadm hexpH hHid Inv hexp0
       hH0id hexpT hTid hJ hsrc hcrit ha₃ ha₅ hγ0 F hF hMono hVref hσc hσb hσreal rL hLog hrMG hFA hPot
     have h0 : ∀ w : ℂ, LieCQuad G (v + (0 : ℂ →L[ℂ] (Form1 N (SequenceAverages.N0 (walkSeq S n mw hmw hC)) × Form2 N (SequenceAverages.N0 (walkSeq S n mw hmw hC)) × Form0 N (SequenceAverages.N0 (walkSeq S n mw hmw hC)) × Form1 N (SequenceAverages.N0 (walkSeq S n mw hmw hC)))) w) := fun w => by simpa using hv
     have h0s : ∀ (w : ℂ) μ ν x, (v + (0 : ℂ →L[ℂ] (Form1 N (SequenceAverages.N0 (walkSeq S n mw hmw hC)) × Form2 N (SequenceAverages.N0 (walkSeq S n mw hmw hC)) × Form0 N (SequenceAverages.N0 (walkSeq S n mw hmw hC)) × Form1 N (SequenceAverages.N0 (walkSeq S n mw hmw hC)))) w).2.1 μ ν x = -(v + (0 : ℂ →L[ℂ] (Form1 N (SequenceAverages.N0 (walkSeq S n mw hmw hC)) × Form2 N (SequenceAverages.N0 (walkSeq S n mw hmw hC)) × Form0 N (SequenceAverages.N0 (walkSeq S n mw hmw hC)) × Form1 N (SequenceAverages.N0 (walkSeq S n mw hmw hC)))) w).2.1 ν μ x :=

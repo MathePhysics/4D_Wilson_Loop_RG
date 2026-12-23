@@ -88,6 +88,7 @@ theorem parameter_field {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClosed G.m
     (hβ0 : 0 < β) (hβ1 : β < 1) (RW : ℕ) (hRW : 2 ≤ RW) :
     ∃ (m₀ e₀ mw : ℕ) (aw ccube cE γb δ : ℝ), 0 < aw ∧ 0 < ccube ∧ 0 < cE ∧ cE ≤ ccube ∧ 0 < γb ∧ 0 < δ ∧
     ∀ mM : ℕ, ∃ (B γ₀ c₁₂ C₁₉ : ℝ) (R3 R5 : ℝ → ℝ), 0 < B ∧ 0 < γ₀ ∧ 0 < c₁₂ ∧ 0 ≤ C₁₉ ∧
+      (∀ κp, 0 < R3 κp ∧ 0 < R5 κp) ∧
     ∀ γ : ℝ, 0 < γ → γ ≤ γ₀ →
     ∀ S : SeqDom, S.L = R₀.L → S.mM = mM → ∀ (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R) {e m' : ℕ}
       (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM),
@@ -171,8 +172,8 @@ theorem parameter_field {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClosed G.m
   obtain ⟨CQ, Cπ, Kπ, Clf, Cinv, Bw', CG, γ₀, hCQ, hCπ, hKπ, hClf, hCinv, hBw, hCG, hγ₀, hSm⟩ := hSOW mM
   set B := sowB (N := N) R₀ RW γ₀ δ₀ θΓ CQ Cπ Clf Cinv Bw' CG with hBdef
   have hB1 : 1 ≤ B := by simp only [hBdef, sowB]; exact le_max_left _ _
-  obtain ⟨c₁₂, C₁₉, R3, R5, hc12, hC19, hUU⟩ := hU RW B (zero_lt_one.trans_le hB1)
-  refine ⟨B, γ₀, c₁₂, C₁₉, R3, R5, zero_lt_one.trans_le hB1, hγ₀, hc12, hC19, ?_⟩
+  obtain ⟨c₁₂, C₁₉, R3, R5, hc12, hC19, hR35, hUU⟩ := hU RW B (zero_lt_one.trans_le hB1)
+  refine ⟨B, γ₀, c₁₂, C₁₉, R3, R5, zero_lt_one.trans_le hB1, hγ₀, hc12, hC19, hR35, ?_⟩
   intro γ hγ hγγ₀ S hSL hmM hM hR e m' hme heM h10 he hm he₀ hmw hRe hnn hRM hsep RX hRX hRXW hD 𝔔 D lg Gv Qsa good
     IH ωH KH I0 ω0 K0 IT ωT KT
   have hC := hSm γ₀ hγ₀ le_rfl S hSL hmM hM hR hme heM h10 he hm he₀ ((le_max_left _ _).trans hmw) hRe hnn hRM hsep

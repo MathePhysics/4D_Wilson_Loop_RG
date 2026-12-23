@@ -75,7 +75,7 @@ def UnitFormWalksStatementT2 (G : GaugeGroup N) (hG : G.LieInput) : Prop :=
     0 < Cent ∧ 0 < cGam ∧ 0 ≤ CU ∧ 0 < δU ∧
   let RX := 50 * R₀.L
   let RW := 200 * R₀.L
-  ∀ (S : SeqDom) (n : ℕ), S.L = R₀.L → n < S.k → 12 * S.L ≤ S.R →
+  ∀ (S : SeqDom) (n : ℕ), S.L = R₀.L → n < S.k → 27 ≤ S.R →
   ∀ (mw' : ℕ) (hmw : mw' ≤ (oldSeq S n).mM) (hC : RetainedBaseCells (oldSeq S n) mw'),
   let T := walkSeq S n mw' hmw hC
   ∀ (hM : 12 ≤ T.L ^ T.mM) (hR : 12 * T.L ≤ T.R) {e m' : ℕ}, m' + 1 ≤ e → e + 1 ≤ T.mM →

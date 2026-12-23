@@ -102,18 +102,25 @@ theorem cube_box_holo (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mat
     ∀ {η γ₀ : ℝ}, 0 < η → 0 ≤ γ₀ →
       sp S.L S.k (n + 1) * sup1On S (cube4 S n k) h ≤ γ₀ → sp S.L S.k n * sup1On S (cube4 S n k) H ≤ η →
       Cct * (η + γ₀) ≤ 1 → Cct * (sp S.L S.k j / sp S.L S.k n) * (η + γ₀) ≤ min α₀ α₁ →
-    ∀ δA : Form1 N (SequenceAverages.N0 S),
+    (∀ δA : Form1 N (SequenceAverages.N0 S),
       DifferentiableAt ℂ (fun w : Form1 N (SequenceAverages.N0 S) × Form1 N (SequenceAverages.N0 S) ×
           Form1 N (SequenceAverages.N0 S) =>
         boxInt Q Z (hjn.trans (Nat.le_of_succ_le hn)) (nearTerm c T.E X z) w.1 w.2.1 w.2.2)
-        (h, cubeAp S n k Θ H, δA) := by
+        (h, cubeAp S n k Θ H, δA)) ∧
+    -- the data along the segment lie in a polydisc on which the box functions of all terms are holomorphic
+    ∃ r : ℝ, 0 < r ∧
+      (∀ T' : RegularTerms (S := S) Q j α₀ α₁ E₀ κ, ∀ B, ‖B‖ < r → AnalyticAt ℂ (nearTerm c T'.E X z) B ∧
+        ‖nearTerm c T'.E X z B‖ ≤ E₀ * Real.exp (-κ * linearSize S j X)) ∧
+      ∀ t ∈ Icc (0 : ℝ) 1, AnalyticAt ℂ (fun p : Form1 N (SequenceAverages.N0 S) × Form1 N (SequenceAverages.N0 S) =>
+          boxB Q Z j (hjn.trans (Nat.le_of_succ_le hn)) p.1 p.2) (h, (t : ℂ) • cubeAp S n k Θ H) ∧
+        ‖projL hG (boxB Q Z j (hjn.trans (Nat.le_of_succ_le hn)) h ((t : ℂ) • cubeAp S n k Θ H))‖ < r := by
   classical
   obtain ⟨aF, c₂₀F, C₂₀F, cF, rF, haF, hc₂₀F, -, -, -, hBF⟩ := box_function_term G hG hGc hconn R₀ P₀ hP₀
   obtain ⟨c₀, K₀, hc₀, hK₀, hBS⟩ := boxB_sizes G hG hGc R₀ P₀ hP₀
   obtain ⟨c₁, hc₁, hJA⟩ := boxB_joint_analytic G hG hGc R₀ P₀ hP₀
   refine ⟨aF, max (max (3 / c₁) (3 / c₀)) (3 * K₀ / c₂₀F) + 1, haF, by positivity, ?_⟩
   intro S Q hSL hSame hϱ hM hβd hM6 n hn k j hj1 hjn m hjm hmn Z hZm hZ4 c X hXl hfarX α₀ α₁ E₀ κ hα₀ hα₁ hα₀a hα₁a
-    T z hz Θ hΘC hΘK h H hhl hHl η γ₀ hη hγ₀ hhs hHs hC1 hC2 δA
+    T z hz Θ hΘC hΘK h H hhl hHl η γ₀ hη hγ₀ hhs hHs hC1 hC2
   set Cct := max (max (3 / c₁) (3 / c₀)) (3 * K₀ / c₂₀F) + 1 with hCctdef
   have hnk : n ≤ S.k := Nat.le_of_succ_le hn
   have hmk : m ≤ S.k := hmn.trans hnk
@@ -176,17 +183,20 @@ theorem cube_box_holo (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mat
         ‖(t : ℂ)‖ * (sp S.L S.k j * ‖cubeAp S n k Θ H μ x‖) := by ring
     rw [e]
     linarith only [h1, h2]
-  refine boxInt_differentiableAt Q Z hj _ h (cubeAp S n k Θ H) δA (fun t ht => ?_) (fun t ht => ?_)
-  · obtain ⟨hl, hb⟩ := hline t ht
-    exact hJA S Q hSL hSame hϱ hM hj1 hj hZj h _ hl hhl hα (by positivity) hαγ1 hb hhb
-  · obtain ⟨hl, hb⟩ := hline t ht
+  have hpath : ∀ t ∈ Icc (0 : ℝ) 1, AnalyticAt ℂ (fun p : Form1 N (SequenceAverages.N0 S) ×
+      Form1 N (SequenceAverages.N0 S) => boxB Q Z j hj p.1 p.2) (h, (t : ℂ) • cubeAp S n k Θ H) ∧
+      ‖projL hG (boxB Q Z j hj h ((t : ℂ) • cubeAp S n k Θ H))‖ < 2 * c₂₀F * min α₀ α₁ := fun t ht => by
+    obtain ⟨hl, hb⟩ := hline t ht
+    refine ⟨hJA S Q hSL hSame hϱ hM hj1 hj hZj h _ hl hhl hα (by positivity) hαγ1 hb hhb, ?_⟩
     obtain ⟨-, hBl, hBn, -, -⟩ := hBS S Q hSL hSame hϱ hM hj1 hj hZj h _ _ hl hl hhl (by positivity) hα le_rfl
       hαγ0 hb hb hhb
-    refine (hhol _ ?_).1
     rw [norm_projL_of_mem hG hBl]
     have := hBn.trans hrad
     have h2 : c₂₀F * min α₀ α₁ < 2 * c₂₀F * min α₀ α₁ := by nlinarith only [hc₂₀F, hmn0]
     linarith only [this, h2]
+  refine ⟨fun δA => boxInt_differentiableAt Q Z hj _ h (cubeAp S n k Θ H) δA (fun t ht => (hpath t ht).1)
+    (fun t ht => (hhol _ (hpath t ht).2).1), 2 * c₂₀F * min α₀ α₁, by positivity, fun T' =>
+    (hBF S Q hSL hSame hϱ hM hβd hmk hj1 hjm hZj c hXl hfarX hα₀ hα₁ hα₀a hα₁a T' z hz).1, hpath⟩
 
 /-- **`lem:cube-terms`(i): `𝖼^Z_𝖥` is holomorphic in the fields, for an action term** (see the module documentation). -/
 theorem cube_box_holo_action (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)
@@ -206,18 +216,24 @@ theorem cube_box_holo_action (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClose
     ∀ {η γ₀ : ℝ}, 0 < η → 0 ≤ γ₀ →
       sp S.L S.k (n + 1) * sup1On S (cube4 S n k) h ≤ γ₀ → sp S.L S.k n * sup1On S (cube4 S n k) H ≤ η →
       Cct * (η + γ₀) ≤ 1 → Cct * (sp S.L S.k j / sp S.L S.k n) * (η + γ₀) ≤ min α₀ α₁ →
-    ∀ δA : Form1 N (SequenceAverages.N0 S),
+    (∀ δA : Form1 N (SequenceAverages.N0 S),
       DifferentiableAt ℂ (fun w : Form1 N (SequenceAverages.N0 S) × Form1 N (SequenceAverages.N0 S) ×
           Form1 N (SequenceAverages.N0 S) =>
         boxInt Q Z (hjn.trans (Nat.le_of_succ_le hn)) (fun B => actionW (hBase S.L j z) (zoneE c (dataL hG _ B))) w.1 w.2.1 w.2.2)
-        (h, cubeAp S n k Θ H, δA) := by
+        (h, cubeAp S n k Θ H, δA)) ∧
+    -- the data along the segment lie in a polydisc on which the box function is holomorphic
+    ∃ r : ℝ, 0 < r ∧
+      (∀ B, ‖B‖ < r → AnalyticAt ℂ (fun B => actionW (hBase S.L j z) (zoneE c (dataL hG _ B))) B) ∧
+      ∀ t ∈ Icc (0 : ℝ) 1, AnalyticAt ℂ (fun p : Form1 N (SequenceAverages.N0 S) × Form1 N (SequenceAverages.N0 S) =>
+          boxB Q Z j (hjn.trans (Nat.le_of_succ_le hn)) p.1 p.2) (h, (t : ℂ) • cubeAp S n k Θ H) ∧
+        ‖projL hG (boxB Q Z j (hjn.trans (Nat.le_of_succ_le hn)) h ((t : ℂ) • cubeAp S n k Θ H))‖ < r := by
   classical
   obtain ⟨aF, c₁₅F, c₂₀F, C₂₀F, rF, haF, -, hc₂₀F, -, -, hBF⟩ := box_function_action G hG hGc hconn R₀ P₀ hP₀
   obtain ⟨c₀, K₀, hc₀, hK₀, hBS⟩ := boxB_sizes G hG hGc R₀ P₀ hP₀
   obtain ⟨c₁, hc₁, hJA⟩ := boxB_joint_analytic G hG hGc R₀ P₀ hP₀
   refine ⟨aF, max (max (3 / c₁) (3 / c₀)) (3 * K₀ / c₂₀F) + 1, haF, by positivity, ?_⟩
   intro S Q hSL hSame hϱ hM hβd hM6 n hn k j hj1 hjn m hjm hmn Z hZm hZ4 c z hfarX α₀ α₁ hα₀ hα₁ hα₀a hα₁a
-    Θ hΘC hΘK h H hhl hHl η γ₀ hη hγ₀ hhs hHs hC1 hC2 δA
+    Θ hΘC hΘK h H hhl hHl η γ₀ hη hγ₀ hhs hHs hC1 hC2
   set Cct := max (max (3 / c₁) (3 / c₀)) (3 * K₀ / c₂₀F) + 1 with hCctdef
   have hnk : n ≤ S.k := Nat.le_of_succ_le hn
   have hmk : m ≤ S.k := hmn.trans hnk
@@ -280,17 +296,20 @@ theorem cube_box_holo_action (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClose
         ‖(t : ℂ)‖ * (sp S.L S.k j * ‖cubeAp S n k Θ H μ x‖) := by ring
     rw [e]
     linarith only [h1, h2]
-  refine boxInt_differentiableAt Q Z hj _ h (cubeAp S n k Θ H) δA (fun t ht => ?_) (fun t ht => ?_)
-  · obtain ⟨hl, hb⟩ := hline t ht
-    exact hJA S Q hSL hSame hϱ hM hj1 hj hZj h _ hl hhl hα (by positivity) hαγ1 hb hhb
-  · obtain ⟨hl, hb⟩ := hline t ht
+  have hpath : ∀ t ∈ Icc (0 : ℝ) 1, AnalyticAt ℂ (fun p : Form1 N (SequenceAverages.N0 S) ×
+      Form1 N (SequenceAverages.N0 S) => boxB Q Z j hj p.1 p.2) (h, (t : ℂ) • cubeAp S n k Θ H) ∧
+      ‖projL hG (boxB Q Z j hj h ((t : ℂ) • cubeAp S n k Θ H))‖ < 2 * c₂₀F * min α₀ α₁ := fun t ht => by
+    obtain ⟨hl, hb⟩ := hline t ht
+    refine ⟨hJA S Q hSL hSame hϱ hM hj1 hj hZj h _ hl hhl hα (by positivity) hαγ1 hb hhb, ?_⟩
     obtain ⟨-, hBl, hBn, -, -⟩ := hBS S Q hSL hSame hϱ hM hj1 hj hZj h _ _ hl hl hhl (by positivity) hα le_rfl
       hαγ0 hb hb hhb
-    refine (hhol _ ?_).1
     rw [norm_projL_of_mem hG hBl]
     have := hBn.trans hrad
     have h2 : c₂₀F * min α₀ α₁ < 2 * c₂₀F * min α₀ α₁ := by nlinarith only [hc₂₀F, hmn0]
     linarith only [this, h2]
+  refine ⟨fun δA => boxInt_differentiableAt Q Z hj _ h (cubeAp S n k Θ H) δA (fun t ht => (hpath t ht).1)
+    (fun t ht => (hhol _ (hpath t ht).2).1), 2 * c₂₀F * min α₀ α₁, by positivity, fun B hB => (hhol B hB).1,
+    hpath⟩
 
 end RetainedSmallField
 end CoreLean

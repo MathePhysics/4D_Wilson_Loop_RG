@@ -40,8 +40,9 @@ abbrev reblockOf (S : SeqDom) (m : ℕ) (hm : m ≤ S.mM) : SeqDom :=
 /-- **`prop:action-fluctuation`.** -/
 theorem action_fluctuation {G : GaugeGroup N} [NeZero N] (hG : G.LieInput) (hGc : IsClosed G.mats)
     (hconn : IsConnected (G.carrier : Set GLN)) (R₀ : SeqDom) {rM : ℝ} (hrM : 0 < rM) :
-    ∃ (m₁ R₂ : ℕ) (aV0 aV1 B₃ εs a₈ Cpf a₄ B_H C₆ : ℝ), 0 < aV1 ∧ 1 ≤ B₃ ∧ 0 < εs ∧ 0 < a₈ ∧
-    ∀ (S : SeqDom) (n : ℕ) (hm : m₁ ≤ S.mM), S.L = R₀.L → n < S.k → R₂ ≤ S.R →
+    ∃ (m₁ R₂ : ℕ) (aV0 aV1 B₃ εs a₈ Cpf a₄ B_H C₆ a₅ B₅ : ℝ), 0 < aV1 ∧ 1 ≤ B₃ ∧ 0 < εs ∧ 0 < a₈ ∧
+      0 < a₄ ∧ 0 ≤ B_H ∧ a₈ ≤ a₅ ∧ B_H * a₈ ≤ a₄ ∧
+    ∀ (S : SeqDom) (n : ℕ) (hm : m₁ ≤ S.mM), S.L = R₀.L → n < S.k → R₂ ≤ (reblockOf S m₁ hm).R →
       10 * S.L ^ S.mM < S.L ^ S.mT → S.Ω (n + 2) = ∅ → (oldSeq S n).IsWide Set.univ →
     ∀ D : StepData hG S aV0 aV1 B₃ εs,
     ∀ {r : ℝ}, (∀ W : GLN, W ∈ G.carrier → ‖(W : Mat) - 1‖ ≤ r → (1 / Complex.I : ℂ) • LogM (W : Mat) ∈ G.lie) →
@@ -49,6 +50,7 @@ theorem action_fluctuation {G : GaugeGroup N} [NeZero N] (hG : G.LieInput) (hGc 
     ∀ σ : CoordSetting G (r0 (hS S) rM) (hS S) S.mT S.k n, σ.Vref = averaged S D.U n →
       (∀ c, c ∈ σ.cset ↔ c ∈ cO S n) → (∀ b, b ∈ σ.bset ↔ b ∈ bO S n) → σ.IsReal →
     ∃ d : @RetainedCriticalSolutionData N _ G (oldSeq (reblockOf S m₁ hm) n) hG D.U (Cpf * (B₃ * D.ε₁)) a₄ B_H C₆,
+      ChartFacts d a₅ B₅ ∧
       (∀ B' : Form1 N (nn (hS S) S.mT S.k n), (∀ μ x, B' μ x ∈ G.lie) → (∀ μ x, ‖B' μ x‖ ≤ a₈) →
         (∀ μ x, ¬ (levelPoint S n x ∈ S.Ω (n + 1) ∨ levelPoint S n (x + unit _ μ) ∈ S.Ω (n + 1)) → B' μ x = 0) →
         ∀ Un : Config N (SequenceAverages.N0 (oldSeq (reblockOf S m₁ hm) n)),
@@ -62,6 +64,13 @@ theorem action_fluctuation {G : GaugeGroup N} [NeZero N] (hG : G.LieInput) (hGc 
           ∃ w : Site (SequenceAverages.N0 (oldSeq (reblockOf S m₁ hm) n)) → GLN, (∀ x, w x ∈ G.carrier) ∧
             Un = (expMul (aC (oldSeq (reblockOf S m₁ hm) n))
               (retainedCriticalSolution d (constraintRowL (reblockOf S m₁ hm) n B')) D.U).gauge w) ∧
+      (∀ (B' : Form1 N (nn (hS S) S.mT S.k n)) (b : ℝ), b ≤ a₈ → (∀ μ x, B' μ x ∈ G.lie) → (∀ μ x, ‖B' μ x‖ ≤ b) →
+        (∀ μ x, ¬ (levelPoint S n x ∈ S.Ω (n + 1) ∨ levelPoint S n (x + unit _ μ) ∈ S.Ω (n + 1)) → B' μ x = 0) →
+        ∀ Un : Config N (SequenceAverages.N0 (oldSeq (reblockOf S m₁ hm) n)),
+          MinimalField (oldSeq (reblockOf S m₁ hm) n) hG aV0 (movedData (reblockOf S m₁ hm) n D.U B') Un →
+          CriticalField (oldSeq (reblockOf S m₁ hm) n) hG Un ∧
+          RegularField (oldSeq (reblockOf S m₁ hm) n) hG Un
+            (B₃ * (2 * ((S.L : ℝ) ^ (2 : ℕ) * (B₃ * D.ε₁)) + 8 * b))) ∧
       ∃ C : ℝ, 0 ≤ C ∧ ∀ B : Form1 N (nn (hS S) S.mT S.k n), (∀ ν z, B ν z ∈ G.lieC) → ‖B‖ ≤ a₈ →
         ‖pairForm1 (aC (oldSeq (reblockOf S m₁ hm) n))
           (retainedCriticalLiftOne (S := oldSeq (reblockOf S m₁ hm) n) hG D.U
@@ -103,7 +112,13 @@ theorem action_fluctuation {G : GaugeGroup N} [NeZero N] (hG : G.LieInput) (hGc 
   have ha₈0 : 0 < a₈ := by
     rw [ha₈]
     refine lt_min (by positivity) (lt_min (by norm_num) (lt_min ha₅ (lt_min (by positivity) (by positivity))))
-  refine ⟨m₁, R₂, aV0, aV1, B₃, εs, a₈, Cpf, a₄, B_H, C₆, haV1, hB₃, hεs0, ha₈0, ?_⟩
+  have hBa : B_H * a₈ ≤ a₄ := by
+    have h1 : a₈ ≤ a₄ / (B_H + 1) :=
+      (min_le_right _ _).trans ((min_le_right _ _).trans ((min_le_right _ _).trans (min_le_left _ _)))
+    have h := (le_div_iff₀ (by linarith only [hBH] : (0 : ℝ) < B_H + 1)).1 h1
+    linarith only [h, ha₈0]
+  refine ⟨m₁, R₂, aV0, aV1, B₃, εs, a₈, Cpf, a₄, B_H, C₆, a₅, B₅, haV1, hB₃, hεs0, ha₈0, ha₄, hBH.le,
+    (min_le_right _ _).trans ((min_le_right _ _).trans (min_le_left _ _)), hBa, ?_⟩
   intro S n hm hSL hn hR₂ h10 hΩ2 hW D r hLog hrMG σ hσV hσc hσb hreal
   -- the sequence regarded with the block size `M₁`
   set S₁ := reblockOf S m₁ hm with hS₁
@@ -116,13 +131,12 @@ theorem action_fluctuation {G : GaugeGroup N} [NeZero N] (hG : G.LieInput) (hGc 
   have hRR : S₁.R * S₁.L ^ S₁.mM = S.R * S.L ^ S.mM := by
     show S.R * S.L ^ (S.mM - m₁) * S.L ^ m₁ = S.R * S.L ^ S.mM
     rw [mul_assoc, ← pow_add, Nat.sub_add_cancel hm]
-  have h21S : 21 * S.L ≤ S.R := by rw [hSL]; exact h21.trans (hR₁₂.trans hR₂)
-  have hRle : S.R ≤ S.R * S.L ^ S.mM := Nat.le_mul_of_pos_right _ (pow_pos hLpos _)
+  have h21S : 21 * S.L ≤ S₁.R := by rw [hSL]; exact h21.trans (hR₁₂.trans hR₂)
+  have hRle : S₁.R ≤ S.R * S.L ^ S.mM := by
+    rw [← hRR]; exact Nat.le_mul_of_pos_right _ (pow_pos hLpos _)
   have hRM4S : 4 * S.L ≤ S.R * S.L ^ S.mM := by omega
   have hRM2 : 2 * S₁.L ≤ S₁.R * S₁.L ^ S₁.mM := by rw [hRR]; show 2 * S.L ≤ _; omega
   have hRM4 : 4 * S₁.L ≤ S₁.R * S₁.L ^ S₁.mM := by rw [hRR]; exact hRM4S
-  have hR₁le : S.R ≤ S₁.R := by
-    show S.R ≤ S.R * S.L ^ (S.mM - m₁); exact Nat.le_mul_of_pos_right _ (pow_pos hLpos _)
   have h10m : 10 * S.L ^ m₁ < S.L ^ S.mT :=
     lt_of_le_of_lt (Nat.mul_le_mul_left 10 (Nat.pow_le_pow_right hLpos hm)) h10
   -- the regularity constant `α = B₃ε₁`
@@ -206,8 +220,9 @@ theorem action_fluctuation {G : GaugeGroup N} [NeZero N] (hG : G.LieInput) (hGc 
     rw [e]
     apply max_le
     · refine hρ₂.trans ?_
-      have hp : R₀.L ^ m₁ ≤ S.L ^ S.mM := by rw [← hSL]; exact Nat.pow_le_pow_right hLpos hm
-      exact_mod_cast Nat.mul_le_mul hR₂ hp
+      have hp : R₂ * R₀.L ^ m₁ ≤ S.R * S.L ^ S.mM := by
+        rw [← hRR, ← hSL]; exact Nat.mul_le_mul_right _ hR₂
+      exact_mod_cast hp
     · rw [hTLr, ← hLS]; exact_mod_cast hRM4S
   have hT10 : 10 * T.L ^ T.mM < T.L ^ T.mT := h10m
   have hM₁ : (((R₀.L ^ m₁ : ℕ) : ℝ)) = Lr' ^ m₁ := by rw [hLr']; push_cast; rfl
@@ -259,7 +274,7 @@ theorem action_fluctuation {G : GaugeGroup N} [NeZero N] (hG : G.LieInput) (hGc 
       WalkBridge.GridDirichlet T hM' hR' (Set.univ : Set (Tor (ellT T.L T.mT))) := fun hM' hR' =>
     gridDirichlet_reblock (oldSeq S n) m₁ hm (retained_base_cells (S := oldSeq S n) hm) (Or.inl rfl) hM' hR'
   have hWT : T.IsWide (Set.univ : Set (Tor (ellT T.L T.mT))) := hW
-  have h21T : 21 * T.L ≤ T.R := h21S.trans hR₁le
+  have h21T : 21 * T.L ≤ T.R := h21S
   have hsm : (T.L : ℝ) ^ T.mM * (Cpf * α) ≤ a₃ := by
     show (T.L : ℝ) ^ m₁ * (Cpf * α) ≤ a₃
     rw [hTLr]; exact hLα3
@@ -292,28 +307,30 @@ theorem action_fluctuation {G : GaugeGroup N} [NeZero N] (hG : G.LieInput) (hGc 
   have hLαcT : (T.L : ℝ) ^ 2 * α ≤ cP := by rw [hTLr]; exact hLαc
   have hRM2T : 2 * T.L ≤ T.R * T.L ^ T.mM := hRM2
   have hDdata := hPlaqData T hhT hRM2T D.U hUG α hα0 hLαcT hPlT
-  have hOrbMB : ∀ B' : Form1 N (nn (hS S₁) S₁.mT S₁.k n), (∀ μ x, B' μ x ∈ G.lie) → (∀ μ x, ‖B' μ x‖ ≤ a₈) →
+  have hOrbMB : ∀ (B' : Form1 N (nn (hS S₁) S₁.mT S₁.k n)) (b : ℝ), b ≤ a₈ → (∀ μ x, B' μ x ∈ G.lie) →
+      (∀ μ x, ‖B' μ x‖ ≤ b) →
       (∀ μ x, ¬ (levelPoint S₁ n x ∈ S₁.Ω (n + 1) ∨ levelPoint S₁ n (x + unit _ μ) ∈ S₁.Ω (n + 1)) →
         B' μ x = 0) →
-      RetainedMinimalOrbitAt hG T R₀.L m₁ R₂ aV0 aV1 B₃ (2 * ((T.L : ℝ) ^ 2 * α) + 8 * a₈)
+      RetainedMinimalOrbitAt hG T R₀.L m₁ R₂ aV0 aV1 B₃ (2 * ((T.L : ℝ) ^ 2 * α) + 8 * b)
         (movedData S₁ n D.U B') InteriorSchauder.CI ∧
       RetainedMinimalCriticalAt hG T aV0 (movedData S₁ n D.U B') := by
-    intro B' hBl hb hsupp
+    intro B' b hba hBl hb hsupp
+    have hb00 : 0 ≤ b := (norm_nonneg _).trans (hb 0 0)
     have hBO : ∀ μ x, B' μ x ≠ 0 →
         levelPoint S₁ n x ∈ S₁.Ω (n + 1) ∨ levelPoint S₁ n (x + unit _ μ) ∈ S₁.Ω (n + 1) := by
       intro μ x h
       by_contra hc
       exact h (hsupp μ x hc)
     have hmv := regularData_moved hG S₁ hn hRM4 D.U hRegR' hUS hα0 hLαRS hDdata B' hBl hb
-      (ha₈h.trans (by norm_num)) hBO
+      (hba.trans (ha₈h.trans (by norm_num))) hBO
     have hVG : ∀ c, movedData S₁ n D.U B' c ∈ G.carrier := oldData_mem_G S₁ hn.le D.U B' hBl hLD hAvgG
-    have hε0' : 0 ≤ 2 * ((T.L : ℝ) ^ 2 * α) + 8 * a₈ := by positivity
-    have hεV : 2 * ((T.L : ℝ) ^ 2 * α) + 8 * a₈ ≤ aV1 := by rw [hTLr]; linarith only [hrep, ha₈1]
-    exact hOrbM T hTL rfl (hR₂.trans hR₁le) hT10 (movedData S₁ n D.U B') hVG _ hε0' hεV hmv
+    have hε0' : 0 ≤ 2 * ((T.L : ℝ) ^ 2 * α) + 8 * b := by positivity
+    have hεV : 2 * ((T.L : ℝ) ^ 2 * α) + 8 * b ≤ aV1 := by rw [hTLr]; linarith only [hrep, ha₈1, hba]
+    exact hOrbM T hTL rfl hR₂ hT10 (movedData S₁ n D.U B') hVG _ hε0' hεV hmv
   -- (a)–(c) and the last statement
-  have hOrbB := fun B' a b c => (hOrbMB B' a b c).1
-  have hMCB := fun B' a b c => (hOrbMB B' a b c).2
-  obtain ⟨d, hall⟩ := step_abc_gauge (S := S₁) D.V_G D.minimal hn hAvgG hPair hCritT hΔ₂ ha₄
+  have hOrbB := fun B' a b c => (hOrbMB B' a₈ le_rfl a b c).1
+  have hMCB := fun B' a b c => (hOrbMB B' a₈ le_rfl a b c).2
+  obtain ⟨d, hfacts, hall⟩ := step_abc_gauge (S := S₁) D.V_G D.minimal hn hAvgG hPair hCritT hΔ₂ ha₄
     hblog hb5 hb4 hs1 hs2 hs3 hCpf0.le hB₅ hCJ hBH.le hreg hOrbB hMCB
   have ha8' : (2 + 4 * Lr (hS S₁) ^ 3 * Cul (hS S₁) rM) * a₈ ≤ a7 (hS S₁) rM := by
     show (2 + 4 * Lr (hS S) ^ 3 * Cul (hS S) rM) * a₈ ≤ a7 (hS S) rM
@@ -323,7 +340,16 @@ theorem action_fluctuation {G : GaugeGroup N} [NeZero N] (hG : G.LieInput) (hGc 
   have hlast := action_fluctuation_last hGc (S := S₁) D.V_G D.minimal hn hΩ2 hRM2 hh1 hmT σ hσV hσc hσb hreal
     hLog hrM hrMG ha8' ha₈0 hAvgG hPair hCritT hΔ₂ ha₄ ha₈0 hblog hb5 hb4 hs1 hs2 hs3 hCpf0.le hα0 hB₅ hCJ
     hBH.le hregL3
-  exact ⟨d, fun B' a b c => (hall B' a b c).1, fun B' a b c => (hall B' a b c).2, hlast⟩
+  refine ⟨d, hfacts, fun B' a b c => (hall B' a b c).1, fun B' a b c => (hall B' a b c).2, ?_, hlast⟩
+  -- a minimal configuration is critical, and lies on the orbit of the one of `thm:minimiser`
+  intro B' b hba hBl hb hsupp Un hUn
+  obtain ⟨⟨U₁, hU₁, -, hiff, -⟩, hMC⟩ := hOrbMB B' b hba hBl hb hsupp
+  have hc : CriticalField T hG Un := hMC Un hUn
+  obtain ⟨u, hu, -, hUu⟩ := (hiff Un).1 ⟨hUn.1, hUn.2.1, hc⟩
+  refine ⟨hc, ?_⟩
+  have hR := hU₁.gauge (AverageHolo.carrier_le_complexified G hGc hconn) u hu
+  rw [← hUu] at hR
+  exact hR
 
 end
 

@@ -36,7 +36,7 @@ theorem KCube_pair_differentiable (G : GaugeGroup N) (hG : G.LieInput) (hGc : Is
       (cZ : ∀ (τ : OldTerm D.S) (hj : τ.scale ≤ D.S.k), ZoneChart D.S D.Q (box D.S n τ) τ.scale hj),
     ∀ {α₀ α₁ E₀ κ : ℝ}, 0 < α₀ → 0 < α₁ → α₀ ≤ a → α₁ ≤ a →
     ∀ (T : ∀ j : ℕ, RegularTerms (S := D.S) D.Q j α₀ α₁ E₀ κ), (∀ j, E j = (T j).E) →
-      Cct * (D.η + D.γ₀) ≤ 1 → Cct * (D.η + D.γ₀) ≤ min α₀ α₁ →
+      Cct * (D.η + D.γ₀) ≤ 1 → 1 ≤ (D.S.L : ℝ) ^ OD.Nt * min α₀ α₁ →
       DifferentiableAt ℂ (fun p : Form1 N (SequenceAverages.N0 D.S) × (XBonds D.S (cube0 D.S D.m D.k) → Matrix (Fin N) (Fin N) ℂ) =>
         KCube D.Q OD E β ⟨D.m, hDm⟩ ⟨D.k, hgood⟩ cZ (D.g.h (cubeMkPair D.m D.k p.2 D.U D.J) D.U p.2) (cubeTheta D.g (cubeMkPair D.m D.k p.2 D.U D.J) D.U p.2) p.1) (D.H, D.A') := by
   classical
@@ -52,16 +52,6 @@ theorem KCube_pair_differentiable (G : GaugeGroup N) (hG : G.LieInput) (hGc : Is
   -- the data with the two thresholds
   have hC1₁ : Cct₁ * (D.η + D.γ₀) ≤ 1 := (mul_le_mul_of_nonneg_right (le_max_left _ _) hηγ).trans hC1
   have hC1₂ : Cct₂ * (D.η + D.γ₀) ≤ 1 := (mul_le_mul_of_nonneg_right (le_max_right _ _) hηγ).trans hC1
-  have hC2' : ∀ j, j ≤ D.m → ∀ C, C ≤ max Cct₁ Cct₂ → 0 ≤ C →
-      C * (sp D.S.L D.S.k j / sp D.S.L D.S.k D.m) * (D.η + D.γ₀) ≤ min α₀ α₁ := fun j hj C hC hC0 => by
-    have hr1 : sp D.S.L D.S.k j / sp D.S.L D.S.k D.m ≤ 1 :=
-      (div_le_one (Lattices.sp_pos (k := D.S.k) D.S.Lpos _)).2 (Lattices.SeqDom.sp_mono D.S hj)
-    have hr0 : 0 ≤ sp D.S.L D.S.k j / sp D.S.L D.S.k D.m :=
-      div_nonneg (Lattices.sp_pos (k := D.S.k) D.S.Lpos _).le (Lattices.sp_pos (k := D.S.k) D.S.Lpos _).le
-    calc C * (sp D.S.L D.S.k j / sp D.S.L D.S.k D.m) * (D.η + D.γ₀) ≤ C * 1 * (D.η + D.γ₀) :=
-          mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hr1 hC0) hηγ
-      _ ≤ max Cct₁ Cct₂ * (D.η + D.γ₀) := by rw [mul_one]; exact mul_le_mul_of_nonneg_right hC hηγ
-      _ ≤ min α₀ α₁ := hC2
   -- the finite sum
   have hK : (fun p : Form1 N (SequenceAverages.N0 D.S) × (XBonds D.S (cube0 D.S D.m D.k) → Matrix (Fin N) (Fin N) ℂ) => KCube D.Q OD E β ⟨D.m, hDm⟩ ⟨D.k, hgood⟩ cZ (D.g.h (cubeMkPair D.m D.k p.2 D.U D.J) D.U p.2) (cubeTheta D.g (cubeMkPair D.m D.k p.2 D.U D.J) D.U p.2) p.1) =
       fun p => ∑ τ ∈ (oldTerms_finite hnk OD).toFinset,
@@ -100,7 +90,7 @@ theorem KCube_pair_differentiable (G : GaugeGroup N) (hG : G.LieInput) (hGc : Is
       have hfar := Zl_far' D.S hjlv hlvk hXl
       have hd := hH1 (D.relax (min_le_left c₀₁ c₀₂)) hj1 hjm hjlv hlvm' hZc hZ4 (cZ (.triple j X z) hjk) hXl hfar hα₀ hα₁
         (hα₀a.trans (min_le_left _ _)) (hα₁a.trans (min_le_left _ _)) (T j) z ⟨(OD.Zs_sub j hzZ).1, hzX⟩ hC1₁
-        (hC2' j hjm Cct₁ (le_max_left _ _) hCct₁.le)
+        (box_scale_small D.S hsc (lt_min hα₀ hα₁) hC2 hC1₁)
       have hE : boxFn E (.triple j X z) hjk (cZ (.triple j X z) hjk) =
           nearTerm (cZ (.triple j X z) hjk) (T j).E X z := by
         show nearTerm (cZ (.triple j X z) hjk) (E j) X z = _
@@ -112,7 +102,7 @@ theorem KCube_pair_differentiable (G : GaugeGroup N) (hG : G.LieInput) (hGc : Is
       have hfar := actSet_box_far D.S hjlv hlvk D.hM6 hzL
       have hd := hH2 (D.relax (min_le_right c₀₁ c₀₂)) hj1 hjm hjlv hlvm' hZc hZ4 (cZ (.pair j z) hjk) z hfar hα₀ hα₁
         (hα₀a.trans (min_le_right _ _)) (hα₁a.trans (min_le_right _ _)) hC1₂
-        (hC2' j hjm Cct₂ (le_max_right _ _) hCct₂.le)
+        (box_scale_small D.S hsc (lt_min hα₀ hα₁) hC2 hC1₂)
       exact hd
   · simp only [dif_neg hc]
     exact differentiableAt_const _

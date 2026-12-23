@@ -113,7 +113,7 @@ theorem consTerm_F3 (hG : GG.LieInput) {RW : ℕ} {IH I0 IT IH' I0' IT' : Type}
     (Kf3 : ConsIdx G.S G.n → Form1 N (SequenceAverages.N0 G.T) → ℂ)
     (Kf3' : ConsIdx G.S' G.n → Form1 N (SequenceAverages.N0 G.T') → ℂ)
     (A : Form1 N (MultiscaleAverages.nn (hS G.S) G.S.mT G.S.k G.n))
-    (hn : 1 ≤ G.n) {k : ConsIdx G.S G.n} (hk : k ∈ F3 G.S G.n G.mw G.hmw G.hC hmn Y)
+    {k : ConsIdx G.S G.n} (hk : k ∈ F3 G.S G.n G.mw G.hmw G.hC hmn Y)
     (hK3 : ∀ H H', G.Carried (ZSigma G.hD G.S.mM G.n (centreYc G.S G.n G.mw G.hmw G.hC (consCc G.S G.n G.mw G.hmw G.hC hmn k))
         (finT (liftF (centreSigma0 G.S G.n G.mw G.hmw G.hC hmn (consCc G.S G.n G.mw G.hmw G.hC hmn k))
           (Y \ consCc G.S G.n G.mw G.hmw G.hC hmn k)))) H H' →
@@ -155,7 +155,7 @@ theorem consTerm_F3 (hG : GG.LieInput) {RW : ℕ} {IH I0 IT IH' I0' IT' : Type}
   have hsmP : 2 * ((G.S.L ^ (G.S.mM + G.n) : ℕ) : ℤ) < (SequenceAverages.N0 G.T : ℤ) := by linarith only [hsm, hP0]
   have hsmP' : 2 * ((G.S.L ^ (G.S.mM + G.n) : ℕ) : ℤ) < (SequenceAverages.N0 G.T' : ℤ) := by
     linarith only [hsm', hP0]
-  rw [(consMap3_fwd hmM hvd hdN hdN' hmn hMs hMs' hsm hsm' hn hmn' hR hk).2]
+  rw [(consMap3_fwd hmM hvd hdN hdN' hmn hMs hMs' hsm hsm' hmn' hR hk).2]
   have hσ := sub_centreSigma0 G.S G.n G.mw G.hmw G.hC hmn (consCc G.S G.n G.mw G.hmw G.hC hmn k) (fun c hc => (hY c (hCY hc)).1) fun c hc => (hY c hc).1
   have hσ' := sub_centreSigma0 G.S' G.n G.mw G.hmw' G.hC' hmn' ((consCc G.S G.n G.mw G.hmw G.hC hmn k).image G.cellMap)
     (fun c hc => by

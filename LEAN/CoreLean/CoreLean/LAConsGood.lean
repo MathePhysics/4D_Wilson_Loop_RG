@@ -123,7 +123,8 @@ holomorphic at every `𝔤^c`-valued field with the bounds of `FieldBounds` on `
 (w.r.t. the real configuration `U_b = (e^{ia₀v}U)`), then `ConsGood` holds as soon as the field differences
 `ℋ_n(t; 𝔟) − ℋ_n(t; 0)` have these bounds, and they have
 them with `η₀ ⩽ η`, `η₀ = 20C₁₉c₁e^{112κ₁}B_𝔟` (`fieldBounds_uniform`; the sites of `X` in blocks of scales at least
-`i`). -/
+`i`). The second conjunct records these bounds of the field differences themselves, with their values in `𝔤^c`, for the
+continuity in a parameter of `prop:localised-action`(iv). -/
 theorem consGood_of_fieldBounds {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R}
     (hD : GridDirichlet (TT) hM hR (Set.univ : Set (Tor (ellT (TT).L (TT).mT)))) {RW : ℕ}
     {IH I0 IT : Type} (ωH : IH → RWalk hD RW)
@@ -172,7 +173,20 @@ theorem consGood_of_fieldBounds {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L
     {η : ℝ} (hη : 20 * C₁₉ * (TT).toContSeq.c1 (1 / 2) (θ / 2) * Real.exp (112 * κ₁) * Bb ≤ η)
     (hKan : ∀ H₀ : Form1 N (SequenceAverages.N0 (TT)), (∀ μ x, H₀ μ x ∈ G.lieC) →
       RetainedSmallField.FieldBounds (TT) X i Ub β η H₀ → AnalyticAt ℂ K H₀) :
-    ConsGood S n mw hmw' hC hD ωH KH ω0 K0 ωT KT a₃ a₅ hG hmn cset bset rM g (Quad.move U v) A κ₁ κp C K := by
+    ConsGood S n mw hmw' hC hD ωH KH ω0 K0 ωT KT a₃ a₅ hG hmn cset bset rM g (Quad.move U v) A κ₁ κp C K ∧
+    ∀ σ : Finset (Tor (ellT (TT).L (TT).mT)), σ ⊆ centreSigma0 S n mw hmw' hC hmn C → ∀ t : σ → ℂ,
+      (∀ c, ‖t c‖ < Real.exp κ₁) →
+      (∀ μ x, ((paramField hG S.mM n (centreYc S n mw hmw' hC C) σ ωH KH ω0 K0 ωT KT a₃ a₅ (extendParam σ t)
+          (Quad.move U v) (rowsOf (ZSigma hD S.mM n (centreYc S n mw hmw' hC C) σ)
+            (rowsQ S n mw hmw' hC hG cset bset rM g (Quad.move U v) A))).val -
+        (paramField hG S.mM n (centreYc S n mw hmw' hC C) σ ωH KH ω0 K0 ωT KT a₃ a₅ (extendParam σ t)
+          (Quad.move U v) (rowsOf (ZSigma hD S.mM n (centreYc S n mw hmw' hC C) σ) 0)).val) μ x ∈ G.lieC) ∧
+      RetainedSmallField.FieldBounds (TT) X i Ub β η
+        ((paramField hG S.mM n (centreYc S n mw hmw' hC C) σ ωH KH ω0 K0 ωT KT a₃ a₅ (extendParam σ t)
+          (Quad.move U v) (rowsOf (ZSigma hD S.mM n (centreYc S n mw hmw' hC C) σ)
+            (rowsQ S n mw hmw' hC hG cset bset rM g (Quad.move U v) A))).val -
+        (paramField hG S.mM n (centreYc S n mw hmw' hC C) σ ωH KH ω0 K0 ωT KT a₃ a₅ (extendParam σ t)
+          (Quad.move U v) (rowsOf (ZSigma hD S.mM n (centreYc S n mw hmw' hC C) σ) 0)).val) := by
   have hσ₀P : ((centreSigma0 S n mw hmw' hC hmn C : Finset (Tor (ellT (TT).L (TT).mT))) :
       Set (Tor (ellT (TT).L (TT).mT))) ⊆ paramCubes (S := TT) S.mM n (centreYc S n mw hmw' hC C) := fun c hc => by
     simpa only [centreSigma0, Finset.coe_filter, Set.Finite.mem_toFinset, paramCubes, Set.mem_ofPred_eq] using hc
@@ -181,23 +195,41 @@ theorem consGood_of_fieldBounds {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L
       (w : Form1 N (SequenceAverages.N0 (TT))) μ x ∈ G.lieC := fun Ω w μ x => by
     obtain ⟨y, hy⟩ := w.2
     rw [← hy]; exact piF1_val_mem hG _ y μ x
-  refine consGood_of_analytic S n mw hmw' hC hD ωH KH ω0 K0 ωT KT a₃ a₅ hG hmn C cset bset rM g U v K A hPF hc₁₂ hκ1
-    hκ₁ hv hskew hadm h𝔟 h𝔟s CS hCS hK fun σ hσ t ht => ?_
-  have hσP : ((σ : Finset (Tor (ellT (TT).L (TT).mT))) : Set (Tor (ellT (TT).L (TT).mT))) ⊆
-      paramCubes (S := TT) S.mM n (centreYc S n mw hmw' hC C) :=
-    (Finset.coe_subset.2 hσ).trans hσ₀P
-  have hAd : ∀ γ' : List (Bond (SequenceAverages.N0 (TT))),
-      (∀ b ∈ γ', b.site ∈ RetainedSmallField.fineSet (TT) X ∧ b.plus ∈ RetainedSmallField.fineSet (TT) X) →
-      γ'.length ≤ (TT).L ^ i → ∀ Z : Mat, ‖Ad ((Quad.move U v).U.hol γ') Z‖ ≤ 2 * ‖Z‖ := fun γ' _ _ Z => by
-    rw [hUe, SmallPlaquettes.norm_Ad_unitary G (WalkFamilies.hol_mem_G G fun t _ => WalkFamilies.val_mem_G G hUbG t)]
-    linarith [norm_nonneg Z]
-  have hFB := fieldBounds_uniform hG hPF hC₁₉ hL h27 hθ hr σ hσP U t v hv hskew (hadm.mono (YSigma_mono (Finset.coe_subset.2 hσ))) ht
-    (rowsOf (ZSigma hD S.mM n (centreYc S n mw hmw' hC C) σ) (rowsQ S n mw hmw' hC hG cset bset rM g (Quad.move U v) A))
-    (fun c => h𝔟 c.val) (h𝔟s σ hσ) (hlayer σ hσ) hBb0 (hBb σ hσ) hc1 hL9 hβ hN hj hAd
-  rw [hUe] at hFB
+  -- the field differences of the lifts: values in `𝔤^c`, and the bounds of the size `η`
+  have hDB : ∀ σ : Finset (Tor (ellT (TT).L (TT).mT)), σ ⊆ centreSigma0 S n mw hmw' hC hmn C → ∀ t : σ → ℂ,
+      (∀ c, ‖t c‖ < Real.exp κ₁) →
+      (∀ μ x, ((paramField hG S.mM n (centreYc S n mw hmw' hC C) σ ωH KH ω0 K0 ωT KT a₃ a₅ (extendParam σ t)
+          (Quad.move U v) (rowsOf (ZSigma hD S.mM n (centreYc S n mw hmw' hC C) σ)
+            (rowsQ S n mw hmw' hC hG cset bset rM g (Quad.move U v) A))).val -
+        (paramField hG S.mM n (centreYc S n mw hmw' hC C) σ ωH KH ω0 K0 ωT KT a₃ a₅ (extendParam σ t)
+          (Quad.move U v) (rowsOf (ZSigma hD S.mM n (centreYc S n mw hmw' hC C) σ) 0)).val) μ x ∈ G.lieC) ∧
+      RetainedSmallField.FieldBounds (TT) X i Ub β η
+        ((paramField hG S.mM n (centreYc S n mw hmw' hC C) σ ωH KH ω0 K0 ωT KT a₃ a₅ (extendParam σ t)
+          (Quad.move U v) (rowsOf (ZSigma hD S.mM n (centreYc S n mw hmw' hC C) σ)
+            (rowsQ S n mw hmw' hC hG cset bset rM g (Quad.move U v) A))).val -
+        (paramField hG S.mM n (centreYc S n mw hmw' hC C) σ ωH KH ω0 K0 ωT KT a₃ a₅ (extendParam σ t)
+          (Quad.move U v) (rowsOf (ZSigma hD S.mM n (centreYc S n mw hmw' hC C) σ) 0)).val) := fun σ hσ t ht => by
+    have hσP : ((σ : Finset (Tor (ellT (TT).L (TT).mT))) : Set (Tor (ellT (TT).L (TT).mT))) ⊆
+        paramCubes (S := TT) S.mM n (centreYc S n mw hmw' hC C) :=
+      (Finset.coe_subset.2 hσ).trans hσ₀P
+    have hAd : ∀ γ' : List (Bond (SequenceAverages.N0 (TT))),
+        (∀ b ∈ γ', b.site ∈ RetainedSmallField.fineSet (TT) X ∧ b.plus ∈ RetainedSmallField.fineSet (TT) X) →
+        γ'.length ≤ (TT).L ^ i → ∀ Z : Mat, ‖Ad ((Quad.move U v).U.hol γ') Z‖ ≤ 2 * ‖Z‖ := fun γ' _ _ Z => by
+      rw [hUe, SmallPlaquettes.norm_Ad_unitary G (WalkFamilies.hol_mem_G G fun t _ => WalkFamilies.val_mem_G G hUbG t)]
+      linarith [norm_nonneg Z]
+    have hFB := fieldBounds_uniform hG hPF hC₁₉ hL h27 hθ hr σ hσP U t v hv hskew
+      (hadm.mono (YSigma_mono (Finset.coe_subset.2 hσ))) ht
+      (rowsOf (ZSigma hD S.mM n (centreYc S n mw hmw' hC C) σ)
+        (rowsQ S n mw hmw' hC hG cset bset rM g (Quad.move U v) A))
+      (fun c => h𝔟 c.val) (h𝔟s σ hσ) (hlayer σ hσ) hBb0 (hBb σ hσ) hc1 hL9 hβ hN hj hAd
+    rw [hUe] at hFB
+    exact ⟨fun μ x => (GaugeGroup.mem_lieCSubmodule hG).1 (sub_mem
+        ((GaugeGroup.mem_lieCSubmodule hG).2 (hval _ _ μ x)) ((GaugeGroup.mem_lieCSubmodule hG).2 (hval _ _ μ x))),
+      ⟨hFB.sup.trans hη, hFB.grad.trans hη, hFB.holder.trans hη⟩⟩
+  refine ⟨consGood_of_analytic S n mw hmw' hC hD ωH KH ω0 K0 ωT KT a₃ a₅ hG hmn C cset bset rM g U v K A hPF hc₁₂ hκ1
+    hκ₁ hv hskew hadm h𝔟 h𝔟s CS hCS hK fun σ hσ t ht => ?_, hDB⟩
   rw [← formP_sub]
-  refine hKan _ (fun μ x => ?_) ((⟨hFB.sup.trans hη, hFB.grad.trans hη, hFB.holder.trans hη⟩ :
-    RetainedSmallField.FieldBounds (TT) X i Ub β η _).congr hN2 fun μ x hx => ?_)
+  refine hKan _ (fun μ x => ?_) ((hDB σ hσ t ht).2.congr hN2 fun μ x hx => ?_)
   · unfold formP
     split_ifs
     · exact (GaugeGroup.mem_lieCSubmodule hG).1 (sub_mem ((GaugeGroup.mem_lieCSubmodule hG).2 (hval _ _ μ x))
@@ -205,7 +237,6 @@ theorem consGood_of_fieldBounds {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L
     · exact (GaugeGroup.mem_lieCSubmodule hG).1 (zero_mem _)
   · unfold formP
     rw [if_pos (hXCS x hx.1)]
-    rfl
 
 end RetainedUnit
 end CoreLean

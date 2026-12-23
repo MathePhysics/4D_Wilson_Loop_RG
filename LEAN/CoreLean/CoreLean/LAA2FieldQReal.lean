@@ -220,6 +220,10 @@ theorem KDirect_fieldQ_analyticAt {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT)
     (hηh : 2 * η < h)
     (p : centreSigma0 S n mw hmw' hC hmn C → ℂ) (hp : ∀ c, ‖p c‖ < Real.exp κ₁) :
     AnalyticAt ℂ (fun H => RetainedSmallField.KDirect (n := n) hG T.E z i q (RetainedSmallField.formProj hG H))
+      (fieldQ S n mw hmw' hC hD ωH KH ω0 K0 ωT KT a₃ a₅ hG hmn C σ' cset bset rM g (Quad.move U v) A p) ∧
+    (∀ μ x, fieldQ S n mw hmw' hC hD ωH KH ω0 K0 ωT KT a₃ a₅ hG hmn C σ' cset bset rM g (Quad.move U v) A p μ x ∈
+      G.lieC) ∧
+    RetainedSmallField.FieldBounds S X j U Q.βd (2 * η)
       (fieldQ S n mw hmw' hC hD ωH KH ω0 K0 ωT KT a₃ a₅ hG hmn C σ' cset bset rM g (Quad.move U v) A p) := by
   have hU : U.IsGaugeField := fun μ x => G.unitary _ (hUG μ x)
   obtain ⟨hA1, hA2⟩ := pairRep_form_bounds S hq hUU hAX
@@ -233,8 +237,8 @@ theorem KDirect_fieldQ_analyticAt {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT)
     have h1 : 0 ≤ 20 * C₁₉ * (TT).toContSeq.c1 (1 / 2) (θ / 2) * Real.exp (112 * κ₁) * Bb := by positivity
     linarith only [h1, hη]
   subst hββ
-  exact RetainedSmallField.KDirectP_analyticAt hDT Q hSL hSame hϱ hM' hjk hα₀ hα₁ hα₀a hα₁a T hX hz hh hc hhα i hζ hq
-    hN2 hN4 hβd hUG hUU hη0 hηh hlie ⟨hF.sup, hF.grad, hF.holder⟩
+  exact ⟨RetainedSmallField.KDirectP_analyticAt hDT Q hSL hSame hϱ hM' hjk hα₀ hα₁ hα₀a hα₁a T hX hz hh hc hhα i hζ hq
+    hN2 hN4 hβd hUG hUU hη0 hηh hlie ⟨hF.sup, hF.grad, hF.holder⟩, hlie, ⟨hF.sup, hF.grad, hF.holder⟩⟩
 
 end RetainedUnit
 end CoreLean

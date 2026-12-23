@@ -55,8 +55,6 @@ theorem spaceChoice_push {GG : GaugeGroup N} {hG : GG.LieInput} {Q : PairSetting
     (hw' : boxWidth G.S' (G.n + 1) = boxWidth G.S (G.n + 1)) (hwo : Odd (boxWidth G.S (G.n + 1)))
     (hwN' : boxWidth G.S (G.n + 1) ∣ SequenceAverages.N0 G.T')
     (hlat : ∀ y ∈ G.X, (∀ μ, boxWidth G.S (G.n + 1) ∣ (G.τ.map y μ).val) → ∀ μ, boxWidth G.S (G.n + 1) ∣ (y μ).val)
-    (hbig : 2 * (boxWidth G.S (G.n + 1) * (20 * G.S.L)) < SequenceAverages.N0 G.T)
-    (hbig' : 2 * (boxWidth G.S (G.n + 1) * (20 * G.S.L)) < SequenceAverages.N0 G.T')
     (hside : ∀ B, boxSide G.S' (G.n + 1) B = boxSide G.S (G.n + 1) B)
     (hmc : Q.mc ≤ G.S.mM) (hmc' : Q'.mc ≤ G.S'.mM) (hRS : 27 ≤ G.S.R) (hRS' : 27 ≤ G.S'.R)
     {Yt : Set (Tor (ellT G.S.L G.S.mT))} {Yt' : Set (Tor (ellT G.S'.L G.S'.mT))} (hYΩ' : Yt' ⊆ G.S'.Ω (G.n + 1))
@@ -87,10 +85,10 @@ theorem spaceChoice_push {GG : GaugeGroup N} {hG : GG.LieInput} {Q : PairSetting
       pairConfig G.T' (pairPush hXX hXX' r) μ (G.τ.map y) = pairConfig G.T r μ y := fun μ y hy => hrU y (hXX hy.1) μ
   -- the representative
   have hrep := pairSpaceRep_push hβ hC hC' hXc hXc' hXX hXX' hNj hNj' q r c.rep
-    (boxes_push hC hC' hXc hXc' hXX hXX' hw' hwo hwN' hlat hbig hbig' hside hU Q.Br Q'.Br α₀ hBr c.rep.real_boxes)
+    (boxes_push hC hC' hXc hXc' hXX hXX' hw' hwo hwN' hlat hside hU Q.Br Q'.Br α₀ hBr c.rep.real_boxes)
     hder
   -- the gauges of the boxes with forms in `𝔤`
-  have hboxesG := boxesG_push hC hC' hXc hXc' hXX hXX' hw' hwo hwN' hlat hbig hbig' hside hU Q.Br Q'.Br α₀ hBr
+  have hboxesG := boxesG_push hC hC' hXc hXc' hXX hXX' hw' hwo hwN' hlat hside hU Q.Br Q'.Br α₀ hBr
     c.boxesG
   -- the forms of the second entry
   have hdiv := DivergenceFormsOn.map G.τ hG Q.βd G.hL G.hk G.aC_eq hC hC' (hXc ▸ hXX) (hXc ▸ hXc' ▸ hXX') (G.n + 1)

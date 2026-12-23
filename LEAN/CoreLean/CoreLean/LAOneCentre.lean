@@ -5,8 +5,8 @@ import CoreLean.LAField
 
 BALABAN_CORE.tex, proof of `prop:localised-action`, "(i)": "At `q_b` and `s = (1, …, 1)` the field `𝓗°` is the function
 `𝓗_n = 𝓗_n(𝔟)` of Definition `def:step-cubes`, as in the proof of that lemma, the function `𝓗_n(0)` vanishing because
-`U_{n+1}` is critical for the old sequence". `param_one_centre`: in the setting of `remainder_local_i`, for the `A` near
-`0` the rows `𝔟(A)` are `𝔤^c`-valued and small in the sense of `prop:parameter-field` for every set of rows, and for every
+`U_{n+1}` is critical for the old sequence". `param_one_centre`: in the setting of `remainder_local_i`, for the `A` whose
+rows are small (`pf_small_eta`) the rows `𝔟(A)` are `𝔤^c`-valued and small in the sense of `prop:parameter-field` for every set of rows, and for every
 centre `Y_𝔠 = Y_c(C)` with its parameter cubes `σ₀(C)` the difference `ℋ_n(1; 𝔟(A)) − ℋ_n(1; 0)` of the fields with
 parameters is `𝓗(rows(A)) − 𝓗(0)` with the critical solution `𝓗` of the old sequence (`paramField_one_eq_critical`, as
 in the proof of `remainder_local_i`, at the centre `Y_c(C)` in the place of that of a cube of the step).
@@ -35,12 +35,11 @@ variable (S : SeqDom) (n mw : ℕ) (hmw' : mw ≤ (oldSeq S n).mM) (hC : Retaine
 local notation "TT" => WalkFamilies.walkSeq S n mw hmw' hC
 
 /-- **The field with parameters of a centre at the parameters `1`** (see the module documentation). -/
-theorem param_one_centre (hmw : mw ≤ S.mM) (hG : G.LieInput) {rM : ℝ}
+theorem param_one_centre {md : ℕ} (hmd : md ≤ S.mM) (hG : G.LieInput) {rM : ℝ}
     (σ : CoordSetting G (r0 (hS S) rM) (hS S) S.mT S.k n)
     (U : Config N (SequenceAverages.N0 (oldSeq S n))) {α₀ a₄ B_H C₆ : ℝ}
-    (d : RetainedCriticalSolutionData (S := oldSeq (reblockOf S mw hmw) n) hG U α₀ a₄ B_H C₆)
+    (d : RetainedCriticalSolutionData (S := oldSeq (reblockOf S md hmd) n) hG U α₀ a₄ B_H C₆)
     [NeZero (SequenceAverages.N0 (oldSeq S n))]
-    (hh : 1 ≤ hS S) (hmT : 1 ≤ S.mT) (hj : n < S.k) (hrM : 0 < rM)
     (g : ℝ)
     -- the walk sequence and the families of `prop:parameter-field`
     {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R}
@@ -54,7 +53,7 @@ theorem param_one_centre (hmw : mw ≤ S.mM) (hG : G.LieInput) {rM : ℝ}
       Form1 N (SequenceAverages.N0 (TT))) →L[ℂ] Form1 N (SequenceAverages.N0 (TT))}
     {κ₁ β B δ θ ccube cE γ : ℝ} {RX : ℕ} {c₁₂ C₁₉ a₃ a₅ : ℝ}
     (hPF : ∀ Yc, PFConclusions hG S.mM n Yc κ₁ β B δ θ ccube cE γ RX ωH KH ω0 K0 ωT KT c₁₂ C₁₉ a₃ a₅)
-    (hc₁₂ : 0 < c₁₂) {κp : ℝ} (hκ1 : 1 ≤ κp) (hκ₁ : κp < κ₁) (hmn : S.mM + n ≤ (TT).mT + (TT).k)
+    {κp : ℝ} (hκ1 : 1 ≤ κp) (hκ₁ : κp < κ₁) (hmn : S.mM + n ≤ (TT).mT + (TT).k)
     -- the background quadruple and the expansions of `prop:parameter-field`(i) there
     (U' : Config N (SequenceAverages.N0 (TT)))
     (v : Form1 N (SequenceAverages.N0 (TT)) × Form2 N (SequenceAverages.N0 (TT)) ×
@@ -87,8 +86,18 @@ theorem param_one_centre (hmw : mw ≤ S.mM) (hG : G.LieInput) {rM : ℝ}
     (hsrc : retainedTripleSource (Quad.move U' v).U v.2 = current (PairConcrete.aC (TT)) hG (Quad.move U' v).U)
     (hcrit : retainedSecondProjectedGreen hG Set.univ (Quad.move U' v).U
       (current (PairConcrete.aC (TT)) hG (Quad.move U' v).U) (current (PairConcrete.aC (TT)) hG (Quad.move U' v).U) = 0)
-    (ha₃ : 0 < a₃) (ha₄ : 0 < a₄) (ha₅ : 0 < a₅) (hγ0 : 0 ≤ γ) :
-    ∃ ρ > 0, ∀ A : Form1 N (nn (hS S) S.mT S.k n), ‖A‖ < ρ →
+    (hγ0 : 0 ≤ γ)
+    -- the size of the rows (`pf_small_eta`)
+    {η : ℝ} (hη : 0 < η)
+    (hηc : ∀ x : ℝ, 0 ≤ x → x < η → Real.exp (112 * κ₁) * x ≤ c₁₂ ∧ C₁₉ * Real.exp (16 * κ₁) * x ≤ min a₄ a₅ ∧
+      C₁₉ * Real.exp (112 * κ₁) * (5 * ((TT).L : ℝ) ^ (4 : ℕ) * ((TT).L : ℝ) ^ (2 * β) * γ *
+        (C₁₉ * Real.exp (16 * κ₁) * x) + (C₁₉ * Real.exp (16 * κ₁) * x) ^ (2 : ℕ)) ≤ a₄ ∧
+      C₁₉ * Real.exp (112 * κ₁) * (5 * ((TT).L : ℝ) ^ (4 : ℕ) * ((TT).L : ℝ) ^ (2 * β) * γ *
+        (C₁₉ * Real.exp (16 * κ₁) * x) + (C₁₉ * Real.exp (16 * κ₁) * x) ^ (2 : ℕ)) + C₁₉ * Real.exp (16 * κ₁) * x <
+        min a₃ (2 * a₄)) :
+    ∀ A : Form1 N (nn (hS S) S.mT S.k n),
+      retainedLinearisingLayerNorm (S := oldSeq S n) Set.univ (fun _ => 1)
+        (rowsProj (ι := retainedLayerBonds (oldSeq S n) Set.univ) hG (constraintRowL S n (Bprime σ ((g : ℂ) • A)))) < η →
       (∀ c, rowsAll (S := TT) (rowsProj (ι := retainedLayerBonds (oldSeq S n) Set.univ) hG
         (constraintRowL S n (Bprime σ ((g : ℂ) • A)))) c ∈ G.lieC) ∧
       (∀ Z : Set (Tor (ellT (TT).L (TT).mT)), Real.exp (112 * κ₁) * retainedTripleSetLayerNorm Z (fun _ => 1)
@@ -103,27 +112,25 @@ theorem param_one_centre (hmw : mw ≤ S.mM) (hG : G.LieInput) {rM : ℝ}
         (paramField hG S.mM n (centreYc S n mw hmw' hC C) (centreSigma0 S n mw hmw' hC hmn C) ωH KH ω0 K0 ωT KT a₃ a₅
           (extendParam (centreSigma0 S n mw hmw' hC hmn C) fun _ => 1) (Quad.move U' v)
           (rowsOf (ZSigma hD S.mM n (centreYc S n mw hmw' hC C) (centreSigma0 S n mw hmw' hC hmn C)) 0)).val =
-        retainedCriticalSolution (S := oldSeq (reblockOf S mw hmw) n) d
+        retainedCriticalSolution (S := oldSeq (reblockOf S md hmd) n) d
             (rowsProj (ι := retainedLayerBonds (oldSeq S n) Set.univ) hG
               (constraintRowL S n (Bprime σ ((g : ℂ) • A)))) -
-          retainedCriticalSolution (S := oldSeq (reblockOf S mw hmw) n) d 0 := by
+          retainedCriticalSolution (S := oldSeq (reblockOf S md hmd) n) d 0 := by
   classical
-  obtain ⟨d', hd', hc4, hκd, hκd', hBd⟩ := critData_cast hG (T := TT) hUe d
-  have hRd : 0 < retainedLinearisingRadius (TT).L d'.c₄ d'.κ d'.κ' d'.B := by
-    have := d'.argument_small
-    linarith only [this, ha₄]
-  obtain ⟨η, hη, hηc⟩ := pf_small_eta (C := C₁₉) (E16 := Real.exp (16 * κ₁)) (E112 := Real.exp (112 * κ₁))
-    (Γ := 5 * ((TT).L : ℝ) ^ 4 * ((TT).L : ℝ) ^ (2 * β) * γ) hc₁₂ ha₃ ha₄ ha₅ hRd
-  obtain ⟨ρ, hρ, hsmall⟩ := rows_small_ball hG S n σ hh hmT hj hrM g hη
+  obtain ⟨d', hd', -⟩ := critData_cast hG (T := TT) hUe (chartReblock hG S n d mw hmw')
+  replace hd' := hd'.trans (criticalSolution_chartReblock hG S n d mw hmw')
+  have hRd : min a₃ (2 * a₄) ≤ min a₃ (retainedLinearisingRadius (TT).L d'.c₄ d'.κ d'.κ' d'.B) :=
+    min_le_min le_rfl d'.argument_small.le
   set rA : Form1 N (nn (hS S) S.mT S.k n) → (retainedLayerBonds (oldSeq S n) Set.univ → Mat) :=
     fun A => rowsProj hG (constraintRowL S n (Bprime σ ((g : ℂ) • A))) with hrA
   set b : Form1 N (nn (hS S) S.mT S.k n) → (LBond (TT) → Mat) := fun A => rowsAll (S := TT) (rA A) with hb
-  have hnb : ∀ A : Form1 N (nn (hS S) S.mT S.k n), ‖A‖ < ρ → ∀ Z : Set (Tor (ellT (TT).L (TT).mT)),
-      0 ≤ retainedTripleSetLayerNorm Z (fun _ => 1) (rowsOf Z (b A)) ∧
+  have hnb : ∀ A : Form1 N (nn (hS S) S.mT S.k n),
+      retainedLinearisingLayerNorm (S := oldSeq S n) Set.univ (fun _ => 1) (rA A) < η →
+      ∀ Z : Set (Tor (ellT (TT).L (TT).mT)), 0 ≤ retainedTripleSetLayerNorm Z (fun _ => 1) (rowsOf Z (b A)) ∧
         retainedTripleSetLayerNorm Z (fun _ => 1) (rowsOf Z (b A)) < η := fun A hA Z =>
-    ⟨layerNorm_nonneg' Z _, (tripleLayerNorm_rowsOf_le (S := TT) Z (rA A)).trans_lt (hsmall A hA).2.2⟩
+    ⟨layerNorm_nonneg' Z _, (tripleLayerNorm_rowsOf_le (S := TT) Z (rA A)).trans_lt hA⟩
   have hblie : ∀ A c, b A c ∈ G.lieC := fun A c => rowsProj_mem hG _ _
-  refine ⟨ρ, hρ, fun A hAρ => ⟨hblie A, fun Z => (hηc _ (hnb A hAρ Z).1 (hnb A hAρ Z).2).1, fun C => ?_⟩⟩
+  refine fun A hAρ => ⟨hblie A, fun Z => (hηc _ (hnb A hAρ Z).1 (hnb A hAρ Z).2).1, fun C => ?_⟩
   have hσ₀eq := centreSigma0_coe S n mw hmw' hC hmn C
   have hZ : (paramField hG S.mM n (centreYc S n mw hmw' hC C) (centreSigma0 S n mw hmw' hC hmn C) ωH KH ω0 K0 ωT KT
       a₃ a₅ (extendParam (centreSigma0 S n mw hmw' hC hmn C) fun _ => 1) (Quad.move U' v)
@@ -133,7 +140,7 @@ theorem param_one_centre (hmw : mw ≤ S.mM) (hG : G.LieInput) {rM : ℝ}
     exact paramField_one_eq_critical hG (hPF (centreYc S n mw hmw' hC C)) (by linarith only [hκ1, hκ₁]) hmn
       (centreSigma0 S n mw hmw' hC hmn C) hσ₀eq U' v hv hskew (hadm.mono (Set.subset_univ _)) hexpH hHid Inv
       hexp0 hH0id hexpT hTid hJ hsrc hcrit d' _ (fun c => hblie A c.val) h5 h4
-      (by rw [hc4, hκd, hκd', hBd] at hr ⊢; exact hr) hγ0
+      (hr.trans_le hRd) hγ0
   have hZ0 : (paramField hG S.mM n (centreYc S n mw hmw' hC C) (centreSigma0 S n mw hmw' hC hmn C) ωH KH ω0 K0 ωT
       KT a₃ a₅ (extendParam (centreSigma0 S n mw hmw' hC hmn C) fun _ => 1) (Quad.move U' v)
       (rowsOf (ZSigma hD S.mM n (centreYc S n mw hmw' hC C) (centreSigma0 S n mw hmw' hC hmn C))
@@ -151,7 +158,7 @@ theorem param_one_centre (hmw : mw ≤ S.mM) (hG : G.LieInput) {rM : ℝ}
     exact paramField_one_eq_critical hG (hPF (centreYc S n mw hmw' hC C)) (by linarith only [hκ1, hκ₁]) hmn
       (centreSigma0 S n mw hmw' hC hmn C) hσ₀eq U' v hv hskew (hadm.mono (Set.subset_univ _)) hexpH hHid Inv
       hexp0 hH0id hexpT hTid hJ hsrc hcrit d' _ (fun _ => (GaugeGroup.mem_lieCSubmodule hG).1 (zero_mem _)) h5 h4
-      (by rw [hc4, hκd, hκd', hBd] at hr ⊢; exact hr) hγ0
+      (hr.trans_le hRd) hγ0
   rw [hZ, hZ0, hd']
   rfl
 

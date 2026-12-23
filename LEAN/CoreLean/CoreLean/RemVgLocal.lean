@@ -103,6 +103,8 @@ theorem VgQ_local {N : ℕ} [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats
       ‖(g : ℂ) • A₁‖ < r₁ → ‖(g : ℂ) • A₂‖ < r₁ →
       (∀ μ z, levelPoint S n z ∈ (⋃ c ∈ (Y : Set (Tor (ellT (walkSeq S n mw hmw hC).L
           (walkSeq S n mw hmw hC).mT))), cell (piSide (S := walkSeq S n mw hmw hC) S.mM n) c) →
+        levelPoint S n (z + unit _ μ) ∈ (⋃ c ∈ (Y : Set (Tor (ellT (walkSeq S n mw hmw hC).L
+          (walkSeq S n mw hmw hC).mT))), cell (piSide (S := walkSeq S n mw hmw hC) S.mM n) c) →
         A₁ μ z = A₂ μ z) →
       VgQ S n mw hmw hC hD ωH KH ω0 K0 ωT KT a₃ a₅ hG hmn cset bset rM g Yy (Quad.move U₁ v₁) Y A₁ =
         VgQ S n mw hmw hC hD ωH KH ω0 K0 ωT KT a₃ a₅ hG hmn cset bset rM g Yy (Quad.move U₂ v₂) Y A₂ := by
@@ -224,7 +226,7 @@ theorem VgQ_local {N : ℕ} [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats
           exact (mul_le_mul_of_nonneg_left (hb.trans (hmono _ hx0 (le_of_lt hA₀))) (Real.exp_pos _).le).trans hr₃s
         refine ⟨cube_term_local S n mw hmw hC hD hn hlev h3L hR8 hG hPF hκ hM6 hmn k σ' hσ'P cset bset hcO rM g
           U₁ U₂ v₁ v₂ hv₁ hv₂ hs₁ hs₂ (hadm₁.mono hsub) (hadm₂.mono hsub) (hEq.mono hsub) A A'
-          (fun μ z hz => (projBonds_eq_iff S n C A A').1 hPAA μ z (htor hz))
+          (fun μ z hz hz' => (projBonds_eq_iff S n C A A').1 hPAA μ z (htor hz) (htor hz'))
           (hsmall U₁ v₁ hadm₁ A hA') (hsmall U₂ v₂ hadm₂ A' hA'') l σ', ?_⟩
         -- holomorphy at `0`: `cube_term_rows` at the constant family
         have hφ0 : ∀ w : ℂ, LieCQuad G (v₂ + (0 : ℂ →L[ℂ] _) w) := fun w => by simpa using hv₂
@@ -279,10 +281,11 @@ theorem VgQ_local {N : ℕ} [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats
         gaugeYW S n cset bset rM (Vq (hS S) S.mT S.k (Quad.move U₁ v₁).U n) g y A =
           gaugeYW S n cset bset rM (Vq (hS S) S.mT S.k (Quad.move U₂ v₂).U n) g y A' := by
       intro A _ A' _ hPAA
-      refine gaugeYW_local mw hmw hC hn hlev hD h3L hR8 cset bset hcO rM g hq y hbox
-        (fun κ x h1 h2 => (hEq.2.1 κ x (h9 h1) (h9 h2)).1) (fun μ z hz => ?_)
+      refine gaugeYW_local mw hmw hC hn hlev hD h3L hR8 cset bset hcO rM g hq hqn y hbox
+        (fun κ x h1 h2 => (hEq.2.1 κ x (h9 h1) (h9 h2)).1) (fun μ z hz hz' => ?_)
       obtain ⟨x, hx, hxe⟩ := levelPoint_mem_of_block (walkSeq S n mw hmw hC) hn.le z (hz.trans h9)
-      exact (projBonds_eq_iff S n C A A').1 hPAA μ z (hxe ▸ hx)
+      obtain ⟨x', hx', hxe'⟩ := levelPoint_mem_of_block (walkSeq S n mw hmw hC) hn.le (z + unit _ μ) (hz'.trans h9)
+      exact (projBonds_eq_iff S n C A A').1 hPAA μ z (hxe ▸ hx) (hxe' ▸ hx')
     -- holomorphy at `0`: `gaugeY_Y` at the constant family
     have H := (HGY S hSh hn mw hmw hC hD hlev hR2 hRM hML hR8 h22 (RW' := RW)
       (QXT (hM := hM) (hR := hR) (N := N) G ccube cE RX γ β) h𝔔2 U₂ v₂ (0 : ℂ →L[ℂ] _) cset bset hcO y hyΓ

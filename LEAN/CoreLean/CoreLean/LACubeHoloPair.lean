@@ -45,7 +45,7 @@ theorem cube_terms_box_holo_pair (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsC
     hα₁a T z hz hC1 hC2 => ?_⟩
   have hd := (hCT D.S D.Q D.hSL D.hSame D.hϱ D.hM D.hβd D.h10 D.hM6 D.m D.hm D.hm1 D.k D.c D.ζ D.hζ D.hα₀' D.hα₁'
     D.hsm D.C₁₇ D.g D.hgw D.hC₁₇ D.h16 D.hdec D.U D.J D.A' D.hq D.hh1 D.hh2 D.hgauge D.H D.η D.hη D.hHl D.hH hj1 hjn
-    hjm hmn hZm hZ4 cZ hXl hfarX hα₀ hα₁ hα₀a hα₁a T z hz hC1 hC2).2.2
+    hjm hmn hZm hZ4 cZ hXl hfarX hα₀ hα₁ hα₀a hα₁a T z hz hC1 hC2).2.2.1
   exact hd
 
 /-- **The box term of an action term is complex differentiable jointly in the field and the form `A'` of the representative** (see the
@@ -72,7 +72,7 @@ theorem cube_terms_box_holo_action_pair (G : GaugeGroup N) (hG : G.LieInput) (hG
     hα₀a hα₁a hC1 hC2 => ?_⟩
   have hd := (hCT D.S D.Q D.hSL D.hSame D.hϱ D.hM D.hβd D.h10 D.hM6 D.m D.hm D.hm1 D.k D.c D.ζ D.hζ D.hα₀' D.hα₁'
     D.hsm D.C₁₇ D.g D.hgw D.hC₁₇ D.h16 D.hdec D.U D.J D.A' D.hq D.hh1 D.hh2 D.hgauge D.H D.η D.hη D.hHl D.hH hj1 hjn
-    hjm hmn hZm hZ4 cZ z hfar hα₀ hα₁ hα₀a hα₁a hC1 hC2).2.2
+    hjm hmn hZm hZ4 cZ z hfar hα₀ hα₁ hα₀a hα₁a hC1 hC2).2.2.1
   exact hd
 
 end RetainedSmallField

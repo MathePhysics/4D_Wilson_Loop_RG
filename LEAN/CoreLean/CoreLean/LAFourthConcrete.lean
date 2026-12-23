@@ -2,6 +2,7 @@ import CoreLean.LAPairIndep
 import CoreLean.LAPairKf3
 import CoreLean.LAFourthGeom
 import CoreLean.LAConsGoodBg
+import CoreLean.LAIIFC9
 
 /-! # The fourth term at the critical pairs of two charts, with the cubes of the step
 
@@ -79,13 +80,13 @@ theorem VpairQ_fourth_concrete (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClo
       Real.exp (112 * κ₁) * retainedTripleSetLayerNorm (ZSigma hD S.mM n (centreYc S n mw hmw' hC C) (finT σ')) (fun _ => 1) (rowsOf (ZSigma hD S.mM n (centreYc S n mw hmw' hC C) (finT σ')) (rowsQ S n mw hmw' hC hG cset bset rM g (Quad.move (UY.gauge v) ((0 : Form1 N (SequenceAverages.N0 (TT))), (0 : Form2 N (SequenceAverages.N0 (TT))), (0 : Form0 N (SequenceAverages.N0 (TT))), (RelativeAverage.AdF v (critP (TT) hG ((TT).ef ⁻¹' (centreYc S n mw hmw' hC Y)) UY)))) (transA S n Tr' A))) ≤ c₁₂)
     (hsm' : ∀ (C : Finset (Tor (ellT (TT).L (TT).mT))) (σ' : Finset (centreSigma0 S n mw hmw' hC hmn C)), YSigma (S := TT) S.mM n (centreYc S n mw hmw' hC C) (finT σ') ⊆ ((TT).ef ⁻¹' RetainedSmallField.tildeNeg (TT) (piSide (S := TT) S.mM n) 2 (centreYc S n mw hmw' hC Y)) →
       Real.exp (112 * κ₁) * retainedTripleSetLayerNorm (ZSigma hD S.mM n (centreYc S n mw hmw' hC C) (finT σ')) (fun _ => 1) (rowsOf (ZSigma hD S.mM n (centreYc S n mw hmw' hC C) (finT σ')) (rowsQ S n mw hmw' hC hG cset bset rM g (Quad.move UY' ((0 : Form1 N (SequenceAverages.N0 (TT))), (0 : Form2 N (SequenceAverages.N0 (TT))), (0 : Form0 N (SequenceAverages.N0 (TT))), (critP (TT) hG ((TT).ef ⁻¹' (centreYc S n mw hmw' hC Y)) UY'))) (transA S n Tr' A))) ≤ c₁₂)
-    (q₁ : Quad (TT) N) (K₁₂ : Finset (RetainedSmallField.ConsIdx S n))
+    (q₁ : Quad (TT) N) (K₁₂ K₃ : Finset (RetainedSmallField.ConsIdx S n)) (hK₃ : K₃ ⊆ RetainedSmallField.consK3 S n)
     (Kf₁ : RetainedSmallField.ConsIdx S n → Form1 N (SequenceAverages.N0 (TT)) → ℂ)
     (A₁ : Form1 N (nn (hS S) S.mT S.k n))
     -- the old terms and the cubes of the step
     (Q : RetainedSmallField.PairSetting hG S) (hSL : S.L = R₀.L) (hSame : Q.P.SameNumbers P₀) (hϱ : Q.P.ϱ ≤ Q.layer.ϱb)
     (hMQ : 2 * (27 + S.L) * S.L ^ Q.mc ≤ S.L ^ S.mM) (hβd : Q.βd ≤ Q.P.βb) (h10 : 10 * S.L ^ S.mM < S.L ^ S.mT)
-    (hM6 : 6 ≤ S.L ^ S.mM) (hRS : 27 ≤ S.R) (hΩ2 : S.Ω (n + 2) = ∅) (hLS : 15 ≤ S.L) (hmM : 1 ≤ S.mM) (hn1 : 1 ≤ n)
+    (hM6 : 6 ≤ S.L ^ S.mM) (hRS : 27 ≤ S.R) (hΩ2 : S.Ω (n + 2) = ∅) (hLS : 15 ≤ S.L) (hmM : 1 ≤ S.mM)
     (OD : RetainedSmallField.OldTermData S n) (E : ℕ → RetainedSmallField.TermFamily (N := N) S) (βo : ℕ → ℝ)
     (cZ : ∀ (τ : RetainedSmallField.OldTerm S) (hj : τ.scale ≤ S.k),
       RetainedSmallField.ZoneChart S Q (RetainedSmallField.box S n τ) τ.scale hj)
@@ -119,57 +120,57 @@ theorem VpairQ_fourth_concrete (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClo
     -- the two charts: real parts, forms, restrictions to the cubes
     (U₀ U₀' : Config N (SequenceAverages.N0 S)) (F F' : Form1 N (SequenceAverages.N0 S))
     (hUY : UY = AverageHolo.moveC U₀ (aC S • F)) (hUY' : UY' = AverageHolo.moveC U₀' (aC S • F'))
-    (hq : ∀ k : {k : Fin 4 → Fin (StepCubes.stepQ S (Fin.last n)) // RetainedSmallField.IsGood S (Fin.last n) k}, (RetainedSmallField.cube0 S n k.1) ⊆ RetainedSmallField.tildeNeg (TT) (piSide (S := TT) S.mM n) 2 (centreYc S n mw hmw' hC Y) →
-      RetainedSmallField.CubePairRep Q (n + 1) (Nat.lt_of_lt_of_le (Fin.last n).2 (Nat.succ_le_of_lt hn)) (RetainedSmallField.cube0 S n k.1) α₀' α₁' (RetainedSmallField.restrictPair S (RetainedSmallField.cube0 S n k.1) UY (current (aC S) hG UY)) (RetainedVariational.restrictSupport S (RetainedSmallField.fineSet S (RetainedSmallField.cube0 S n k.1)) U₀) (RetainedSmallField.restrictForm S (RetainedSmallField.cube0 S n k.1) F))
-    (hq' : ∀ k : {k : Fin 4 → Fin (StepCubes.stepQ S (Fin.last n)) // RetainedSmallField.IsGood S (Fin.last n) k}, (RetainedSmallField.cube0 S n k.1) ⊆ RetainedSmallField.tildeNeg (TT) (piSide (S := TT) S.mM n) 2 (centreYc S n mw hmw' hC Y) →
-      RetainedSmallField.CubePairRep Q (n + 1) (Nat.lt_of_lt_of_le (Fin.last n).2 (Nat.succ_le_of_lt hn)) (RetainedSmallField.cube0 S n k.1) α₀' α₁' (RetainedSmallField.restrictPair S (RetainedSmallField.cube0 S n k.1) UY' (current (aC S) hG UY')) (RetainedVariational.restrictSupport S (RetainedSmallField.fineSet S (RetainedSmallField.cube0 S n k.1)) U₀') (RetainedSmallField.restrictForm S (RetainedSmallField.cube0 S n k.1) F'))
-    (hder : ∀ k : {k : Fin 4 → Fin (StepCubes.stepQ S (Fin.last n)) // RetainedSmallField.IsGood S (Fin.last n) k}, (RetainedSmallField.cube0 S n k.1) ⊆ RetainedSmallField.tildeNeg (TT) (piSide (S := TT) S.mM n) 2 (centreYc S n mw hmw' hC Y) →
+    (hq : ∀ (m : Fin (n + 1)) (k : {k : Fin 4 → Fin (StepCubes.stepQ S m) // RetainedSmallField.IsGood S m k}), (Sum.inr ⟨m, k⟩ : RetainedSmallField.ConsIdx S n) ∈ K₃ → (RetainedSmallField.cube0 S m k.1) ⊆ RetainedSmallField.tildeNeg (TT) (piSide (S := TT) S.mM n) 2 (centreYc S n mw hmw' hC Y) →
+      RetainedSmallField.CubePairRep Q (m + 1) (Nat.lt_of_lt_of_le m.2 (Nat.succ_le_of_lt hn)) (RetainedSmallField.cube0 S m k.1) α₀' α₁' (RetainedSmallField.restrictPair S (RetainedSmallField.cube0 S m k.1) UY (current (aC S) hG UY)) (RetainedVariational.restrictSupport S (RetainedSmallField.fineSet S (RetainedSmallField.cube0 S m k.1)) U₀) (RetainedSmallField.restrictForm S (RetainedSmallField.cube0 S m k.1) F))
+    (hq' : ∀ (m : Fin (n + 1)) (k : {k : Fin 4 → Fin (StepCubes.stepQ S m) // RetainedSmallField.IsGood S m k}), (Sum.inr ⟨m, k⟩ : RetainedSmallField.ConsIdx S n) ∈ K₃ → (RetainedSmallField.cube0 S m k.1) ⊆ RetainedSmallField.tildeNeg (TT) (piSide (S := TT) S.mM n) 2 (centreYc S n mw hmw' hC Y) →
+      RetainedSmallField.CubePairRep Q (m + 1) (Nat.lt_of_lt_of_le m.2 (Nat.succ_le_of_lt hn)) (RetainedSmallField.cube0 S m k.1) α₀' α₁' (RetainedSmallField.restrictPair S (RetainedSmallField.cube0 S m k.1) UY' (current (aC S) hG UY')) (RetainedVariational.restrictSupport S (RetainedSmallField.fineSet S (RetainedSmallField.cube0 S m k.1)) U₀') (RetainedSmallField.restrictForm S (RetainedSmallField.cube0 S m k.1) F'))
+    (hder : ∀ (m : Fin (n + 1)) (k : {k : Fin 4 → Fin (StepCubes.stepQ S m) // RetainedSmallField.IsGood S m k}), (Sum.inr ⟨m, k⟩ : RetainedSmallField.ConsIdx S n) ∈ K₃ → (RetainedSmallField.cube0 S m k.1) ⊆ RetainedSmallField.tildeNeg (TT) (piSide (S := TT) S.mM n) 2 (centreYc S n mw hmw' hC Y) →
       ∃ g' : Site (SequenceAverages.N0 S) → (Matrix (Fin N) (Fin N) ℂ)ˣ,
-        (∀ y : BPt (RetainedSmallField.derivedSeq S hG Q.P Q.mc (n + 1) (Nat.lt_of_lt_of_le (Fin.last n).2 (Nat.succ_le_of_lt hn)) Q.mc_le (RetainedSmallField.cube0 S n k.1)),
+        (∀ y : BPt (RetainedSmallField.derivedSeq S hG Q.P Q.mc (m + 1) (Nat.lt_of_lt_of_le m.2 (Nat.succ_le_of_lt hn)) Q.mc_le (RetainedSmallField.cube0 S m k.1)),
           g' (crd S 0 y.val.2) = 1) ∧
-        ∀ μ x, x ∈ SequenceOperators.bondsOf (RetainedSmallField.fineSet S (RetainedSmallField.cube0 S n k.1)) μ →
-          RetainedSmallField.derivedMinimiser S hG Q.P Q.mc (n + 1) (Nat.lt_of_lt_of_le (Fin.last n).2 (Nat.succ_le_of_lt hn)) Q.mc_le Q.m₁_le (RetainedSmallField.cube0 S n k.1) U₀ UY μ x =
+        ∀ μ x, x ∈ SequenceOperators.bondsOf (RetainedSmallField.fineSet S (RetainedSmallField.cube0 S m k.1)) μ →
+          RetainedSmallField.derivedMinimiser S hG Q.P Q.mc (m + 1) (Nat.lt_of_lt_of_le m.2 (Nat.succ_le_of_lt hn)) Q.mc_le Q.m₁_le (RetainedSmallField.cube0 S m k.1) U₀ UY μ x =
             (UY.gauge g') μ x)
     -- the old terms are regular terms, and the field bounds at the critical quadruple
     {α₀ α₁ E₀ κ : ℝ} (hα₀ : 0 < α₀) (hα₁ : 0 < α₁) (hα₀a : α₀ ≤ a) (hα₁a : α₁ ≤ a)
     (T : ∀ j : ℕ, RetainedSmallField.RegularTerms (S := S) Q j α₀ α₁ E₀ κ) (hET : ∀ j, E j = (T j).E)
     (η : ℝ) (hη : 0 < η) (hC1 : Cct * (η + C₁₇ * (S.L : ℝ) ^ S.mM * α₀') ≤ 1)
-    (hC2 : Cct * (η + C₁₇ * (S.L : ℝ) ^ S.mM * α₀') ≤ min α₀ α₁)
-    (hFB : ∀ k : {k : Fin 4 → Fin (StepCubes.stepQ S (Fin.last n)) // RetainedSmallField.IsGood S (Fin.last n) k}, (RetainedSmallField.cube0 S n k.1) ⊆ RetainedSmallField.tildeNeg (TT) (piSide (S := TT) S.mM n) 2 (centreYc S n mw hmw' hC Y) →
-      ∀ (σ' : Finset (centreSigma0 S n mw hmw' hC hmn (hatCells S n mw hmw' hC hmn (RetainedSmallField.cube0 S n k.1))))
-        (s : centreSigma0 S n mw hmw' hC hmn (hatCells S n mw hmw' hC hmn (RetainedSmallField.cube0 S n k.1)) → ℂ),
-        YSigma (S := TT) S.mM n (centreYc S n mw hmw' hC (hatCells S n mw hmw' hC hmn (RetainedSmallField.cube0 S n k.1))) (finT σ') ⊆ ((TT).ef ⁻¹' RetainedSmallField.tildeNeg (TT) (piSide (S := TT) S.mM n) 2 (centreYc S n mw hmw' hC Y)) →
+    (hC2 : 1 ≤ (S.L : ℝ) ^ OD.Nt * min α₀ α₁)
+    (hFB : ∀ (m : Fin (n + 1)) (k : {k : Fin 4 → Fin (StepCubes.stepQ S m) // RetainedSmallField.IsGood S m k}), (Sum.inr ⟨m, k⟩ : RetainedSmallField.ConsIdx S n) ∈ K₃ → (RetainedSmallField.cube0 S m k.1) ⊆ RetainedSmallField.tildeNeg (TT) (piSide (S := TT) S.mM n) 2 (centreYc S n mw hmw' hC Y) →
+      ∀ (σ' : Finset (centreSigma0 S n mw hmw' hC hmn (hatCells S n mw hmw' hC hmn (RetainedSmallField.cube0 S m k.1))))
+        (s : centreSigma0 S n mw hmw' hC hmn (hatCells S n mw hmw' hC hmn (RetainedSmallField.cube0 S m k.1)) → ℂ),
+        YSigma (S := TT) S.mM n (centreYc S n mw hmw' hC (hatCells S n mw hmw' hC hmn (RetainedSmallField.cube0 S m k.1))) (finT σ') ⊆ ((TT).ef ⁻¹' RetainedSmallField.tildeNeg (TT) (piSide (S := TT) S.mM n) 2 (centreYc S n mw hmw' hC Y)) →
         (∀ c, ‖s c‖ < Real.exp κ₁) →
-        let H := fieldQ S n mw hmw' hC hD ωH KH ω0 K0 ωT KT a₃ a₅ hG hmn (hatCells S n mw hmw' hC hmn (RetainedSmallField.cube0 S n k.1)) σ' cset bset
+        let H := fieldQ S n mw hmw' hC hD ωH KH ω0 K0 ωT KT a₃ a₅ hG hmn (hatCells S n mw hmw' hC hmn (RetainedSmallField.cube0 S m k.1)) σ' cset bset
           rM g (Quad.move UY ((0 : Form1 N (SequenceAverages.N0 (TT))), (0 : Form2 N (SequenceAverages.N0 (TT))), (0 : Form0 N (SequenceAverages.N0 (TT))), (critP (TT) hG ((TT).ef ⁻¹' (centreYc S n mw hmw' hC Y)) UY))) (transA S n Tr A) s
         (∀ μ x, H μ x ∈ G.lieC) ∧
-          RetainedSmallField.FieldBounds S (RetainedSmallField.cube4 S n k.1) n
-            (RetainedSmallField.pairConfig S (RetainedSmallField.restrictPair S (RetainedSmallField.cube0 S n k.1) UY (current (aC S) hG UY))) Q.βd η H),
-    VpairQ S n mw hmw' hC hD ωH KH ω0 K0 ωT KT a₃ a₅ hG hmn cset bset rM g q₁ (Quad.move UY' ((0 : Form1 N (SequenceAverages.N0 (TT))), (0 : Form2 N (SequenceAverages.N0 (TT))), (0 : Form0 N (SequenceAverages.N0 (TT))), (critP (TT) hG ((TT).ef ⁻¹' (centreYc S n mw hmw' hC Y)) UY'))) K₁₂ (RetainedSmallField.consK3top S n) (consCc S n mw hmw' hC hmn) Kf₁ (RetainedSmallField.critKf hn Q OD E βo cZ gg UY' U₀' F') Y A₁ (transA S n Tr' A) =
-      VpairQ S n mw hmw' hC hD ωH KH ω0 K0 ωT KT a₃ a₅ hG hmn cset bset rM g q₁ (Quad.move UY ((0 : Form1 N (SequenceAverages.N0 (TT))), (0 : Form2 N (SequenceAverages.N0 (TT))), (0 : Form0 N (SequenceAverages.N0 (TT))), (critP (TT) hG ((TT).ef ⁻¹' (centreYc S n mw hmw' hC Y)) UY))) K₁₂ (RetainedSmallField.consK3top S n) (consCc S n mw hmw' hC hmn) Kf₁ (RetainedSmallField.critKf hn Q OD E βo cZ gg UY U₀ F) Y A₁ (transA S n Tr A) := by
+          RetainedSmallField.FieldBounds S (RetainedSmallField.cube4 S m k.1) m
+            (RetainedSmallField.pairConfig S (RetainedSmallField.restrictPair S (RetainedSmallField.cube0 S m k.1) UY (current (aC S) hG UY))) Q.βd η H),
+    VpairQ S n mw hmw' hC hD ωH KH ω0 K0 ωT KT a₃ a₅ hG hmn cset bset rM g q₁ (Quad.move UY' ((0 : Form1 N (SequenceAverages.N0 (TT))), (0 : Form2 N (SequenceAverages.N0 (TT))), (0 : Form0 N (SequenceAverages.N0 (TT))), (critP (TT) hG ((TT).ef ⁻¹' (centreYc S n mw hmw' hC Y)) UY'))) K₁₂ K₃ (consCc S n mw hmw' hC hmn) Kf₁ (RetainedSmallField.critKf hn Q OD E βo cZ gg UY' U₀' F') Y A₁ (transA S n Tr' A) =
+      VpairQ S n mw hmw' hC hD ωH KH ω0 K0 ωT KT a₃ a₅ hG hmn cset bset rM g q₁ (Quad.move UY ((0 : Form1 N (SequenceAverages.N0 (TT))), (0 : Form2 N (SequenceAverages.N0 (TT))), (0 : Form0 N (SequenceAverages.N0 (TT))), (critP (TT) hG ((TT).ef ⁻¹' (centreYc S n mw hmw' hC Y)) UY))) K₁₂ K₃ (consCc S n mw hmw' hC hmn) Kf₁ (RetainedSmallField.critKf hn Q OD E βo cZ gg UY U₀ F) Y A₁ (transA S n Tr A) := by
   obtain ⟨c₀, a, Cct, hc₀, ha, hCct, hK⟩ := RetainedSmallField.critK_charts G hG hGc hconn hN R₀ hL11 P₀ hP₀
   refine ⟨c₀, a, Cct, hc₀, ha, hCct, ?_⟩
   intro S n mw hmw' hC hM hR hD RW IH I0 IT ωH KH ω0 K0 ωT KT a₃ a₅ hmn cset bset rM g hn hlev h3L hR8 hcO κ₁ β B δ θ
     ccube cE γ RX c₁₂ C₁₉ hκ hc₁₂ hPF Y UY UY' Tr Tr' v hcrit hcur hJ hJ' htr hgv hadmY hadmY' A hrowG hsm hsmg
-    hsm' q₁ K₁₂ Kf₁ A₁ Q hSL hSame hϱ hMQ hβd h10 hM6 hRS hΩ2 hLS hmM hn1 OD E βo cZ α₀' α₁' hα₀' hα₁' hsmc C₁₇
+    hsm' q₁ K₁₂ K₃ hK₃ Kf₁ A₁ Q hSL hSame hϱ hMQ hβd h10 hM6 hRS hΩ2 hLS hmM OD E βo cZ α₀' α₁' hα₀' hα₁' hsmc C₁₇
     hC₁₇ h16 cc gg hgw hdec hb U₀ U₀' F F' hUY hUY' hq hq' hder α₀ α₁ E₀ κ hα₀ hα₁ hα₀a hα₁a T hET η hη hC1 hC2 hFB
   have hvc : ∀ x, v x ∈ G.complexified := fun x =>
     (hgv x).mem (AverageHolo.carrier_le_complexified G hGc hconn)
   have hYsub := tildeNeg_two_sub_walk S n mw hmw' hC hmn (centreYc S n mw hmw' hC Y)
-  have h0 : ∀ (k : {k : Fin 4 → Fin (StepCubes.stepQ S (Fin.last n)) //
-      RetainedSmallField.IsGood S (Fin.last n) k}) (Y₀ : Finset (Tor (ellT (TT).L (TT).mT))),
+  have h0 : ∀ (m : Fin (n + 1)) (k : {k : Fin 4 → Fin (StepCubes.stepQ S m) //
+      RetainedSmallField.IsGood S m k}) (Y₀ : Finset (Tor (ellT (TT).L (TT).mT))),
       Y₀ ⊆ (lat_piSide_finite (S := TT) hmn).toFinset → enl2Cells S n mw hmw' hC hmn Y₀ = Y →
-      hatCells S n mw hmw' hC hmn (RetainedSmallField.cube0 S n k.1) ⊆ Y₀ →
-      RetainedSmallField.cube0 S n k.1 ⊆
+      hatCells S n mw hmw' hC hmn (RetainedSmallField.cube0 S m k.1) ⊆ Y₀ →
+      RetainedSmallField.cube0 S m k.1 ⊆
         RetainedSmallField.tildeNeg (TT) (piSide (S := TT) S.mM n) 2 (centreYc S n mw hmw' hC Y) :=
-    fun k Y₀ hp he hsub => by
+    fun m k Y₀ hp he hsub => by
       subst he
-      exact cube0_sub_tildeNeg S n mw hmw' hC hmn hn.le k.1 Y₀ hp hsub
+      exact cube0_sub_tildeNeg_le S n mw hmw' hC hmn (Nat.lt_succ_iff.1 m.2) k.1 Y₀ hp hsub
   refine VpairQ_fourth_charts S n mw hmw' hC hD ωH KH ω0 K0 ωT KT a₃ a₅ hG hmn cset bset rM g hn hlev h3L hR8 hcO hκ
     hc₁₂ hPF (centreYc S n mw hmw' hC Y)
     ((TT).ef ⁻¹' RetainedSmallField.tildeNeg (TT) (piSide (S := TT) S.mM n) 2 (centreYc S n mw hmw' hC Y))
     (fun x hx => hYsub hx) UY UY' Tr Tr' v hcrit hcur hJ hJ' htr hgv (AverageHolo.carrier_le_complexified G hGc hconn) hadmY hadmY' A hrowG hsm hsmg hsm' q₁ K₁₂
-    (RetainedSmallField.consK3top S n) (consCc S n mw hmw' hC hmn) Kf₁
+    K₃ (consCc S n mw hmw' hC hmn) Kf₁
     (RetainedSmallField.critKf hn Q OD E βo cZ gg UY U₀ F) (RetainedSmallField.critKf hn Q OD E βo cZ gg UY' U₀' F')
     Y A₁ ?_
     (fun i => match i with
@@ -186,35 +187,36 @@ theorem VpairQ_fourth_concrete (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClo
     exact fun x hx => centre_sub_tildeNeg_enl2 S n mw hmw' hC hmn Y₀ hp hx
   · -- the functions read the field on `□^{∼4} ⊂ Y`
     intro i hi Y₀ hp he hsub
-    obtain ⟨k, rfl⟩ := RetainedSmallField.mem_consK3top hi
-    exact (RetainedSmallField.cube4_sub_cube0 S hn.le k.1).trans ((h0 k Y₀ hp he hsub).trans hYsub)
+    obtain ⟨m, k, -, rfl⟩ := RetainedSmallField.mem_consK3_inr (hK₃ hi)
+    exact (RetainedSmallField.cube4_sub_cube0 S ((Nat.lt_succ_iff.1 m.2).trans hn.le) k.1).trans
+      ((h0 m k Y₀ hp he hsub).trans hYsub)
   · intro i hi X
-    obtain ⟨k, rfl⟩ := RetainedSmallField.mem_consK3top hi
-    exact RetainedSmallField.critK_formP (Nat.succ_le_of_lt hn) hRS hΩ2 hLS Q OD E βo (Fin.last n) k cZ (gg _ k) UY'
+    obtain ⟨m, k, -, rfl⟩ := RetainedSmallField.mem_consK3_inr (hK₃ hi)
+    exact RetainedSmallField.critK_formP (Nat.succ_le_of_lt hn) hRS hΩ2 hLS Q OD E βo m k cZ (gg _ k) UY'
       U₀' F' (fun x hx => hx) X
   · -- `𝖪'(Ad_v𝓗) = 𝖪(𝓗)`
     intro i hi Y₀ hp he hsub H hPH
-    obtain ⟨k, rfl⟩ := RetainedSmallField.mem_consK3top hi
-    have hk0 := h0 k Y₀ hp he hsub
+    obtain ⟨m, k, hm1, rfl⟩ := RetainedSmallField.mem_consK3_inr (hK₃ hi)
+    have hk0 := h0 m k Y₀ hp he hsub
     obtain ⟨hHl, hHF⟩ := hPH
-    have hk0' : RetainedSmallField.cube0 S n k.1 ⊆
+    have hk0' : RetainedSmallField.cube0 S m k.1 ⊆
         RetainedSmallField.tildeNeg S (RetainedSmallField.gridSide S (S.L ^ S.mM) n) 2 (centreYc S n mw hmw' hC Y) := by
       rw [GridMaps.gridSide_eq_piSide]
       exact hk0
-    have hcrit0 : ∀ μ x, x ∈ SequenceOperators.bondsOf (RetainedSmallField.fineSet S (RetainedSmallField.cube0 S n k.1)) μ →
+    have hcrit0 : ∀ μ x, x ∈ SequenceOperators.bondsOf (RetainedSmallField.fineSet S (RetainedSmallField.cube0 S m k.1)) μ →
         UY' μ x = (UY.gauge v) μ x := fun μ x hx =>
       hcrit ⟨(μ, x), hYsub (hk0 hx.1), hYsub (hk0 hx.2)⟩
-    have hcur0 : ∀ μ x, x ∈ SequenceOperators.bondsOf (RetainedSmallField.fineSet S (RetainedSmallField.cube0 S n k.1)) μ →
+    have hcur0 : ∀ μ x, x ∈ SequenceOperators.bondsOf (RetainedSmallField.fineSet S (RetainedSmallField.cube0 S m k.1)) μ →
         current (aC S) hG UY' μ x = Ad (v x) (current (aC S) hG UY μ x) := fun μ x hx =>
       hcur μ x (interior_of_tildeNeg_two_walk S n hn.le hmM hk0' μ x hx)
-    exact hK S Q hSL hSame hϱ hMQ hβd h10 hM6 (Nat.succ_le_of_lt hn) hRS hΩ2 hLS OD E βo cZ (Fin.last n)
-      (Nat.lt_of_lt_of_le (Fin.last n).2 (Nat.succ_le_of_lt hn)) hn1 k (cc _ k) hα₀' hα₁' hsmc C₁₇ (gg _ k) (hgw _ k)
-      hC₁₇ h16 (hdec _ k) U₀ UY F hUY (hq k hk0) (hb _ k) (hder k hk0) hα₀ hα₁ hα₀a hα₁a T hET H η hη hHl hHF hC1 hC2
-      v U₀' UY' F' hvc hcrit0 hcur0 (hq' k hk0) (hgv _)
+    exact hK S Q hSL hSame hϱ hMQ hβd h10 hM6 (Nat.succ_le_of_lt hn) hRS hΩ2 hLS OD E βo cZ m
+      (Nat.lt_of_lt_of_le m.2 (Nat.succ_le_of_lt hn)) hm1 k (cc _ k) hα₀' hα₁' hsmc C₁₇ (gg _ k) (hgw _ k)
+      hC₁₇ h16 (hdec _ k) U₀ UY F hUY (hq m k hi hk0) (hb _ k) (hder m k hi hk0) hα₀ hα₁ hα₀a hα₁a T hET H η hη hHl
+      hHF hC1 hC2 v U₀' UY' F' hvc hcrit0 hcur0 (hq' m k hi hk0) (hgv _)
   · -- the fields at the critical quadruple have the property
     intro i hi Y₀ hp he hsub σ' s hYs hs
-    obtain ⟨k, rfl⟩ := RetainedSmallField.mem_consK3top hi
-    exact hFB k (h0 k Y₀ hp he hsub) σ' s hYs hs
+    obtain ⟨m, k, -, rfl⟩ := RetainedSmallField.mem_consK3_inr (hK₃ hi)
+    exact hFB m k hi (h0 m k Y₀ hp he hsub) σ' s hYs hs
 
 end RetainedUnit
 end CoreLean

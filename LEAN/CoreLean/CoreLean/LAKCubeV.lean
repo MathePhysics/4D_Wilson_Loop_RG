@@ -40,7 +40,7 @@ theorem KCube_rep_v (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)
       (cZ : ∀ (τ : OldTerm D.S) (hj : τ.scale ≤ D.S.k), ZoneChart D.S D.Q (box D.S n τ) τ.scale hj),
     ∀ {α₀ α₁ E₀ κ : ℝ}, 0 < α₀ → 0 < α₁ → α₀ ≤ a → α₁ ≤ a →
     ∀ (T : ∀ j : ℕ, RegularTerms (S := D.S) D.Q j α₀ α₁ E₀ κ), (∀ j, E j = (T j).E) →
-      Cct * (D.η + D.γ₀) ≤ 1 → Cct * (D.η + D.γ₀) ≤ min α₀ α₁ →
+      Cct * (D.η + D.γ₀) ≤ 1 → 1 ≤ (D.S.L : ℝ) ^ OD.Nt * min α₀ α₁ →
     ∀ (u : Site (SequenceAverages.N0 D.S) → Matˣ) (U' : SupportedConfig D.S (fineSet D.S (cube0 D.S D.m D.k)) N)
       (A'' : XBonds D.S (cube0 D.S D.m D.k) → Mat), (∀ x, u x ∈ G.complexified) →
       CubePairRep D.Q (D.m + 1) D.hm (cube0 D.S D.m D.k) D.α₀' D.α₁'
@@ -62,14 +62,6 @@ theorem KCube_rep_v (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)
     linarith
   have hC1₁ : Cct₁ * (D.η + D.γ₀) ≤ 1 := (mul_le_mul_of_nonneg_right (le_max_left _ _) hηγ).trans hC1
   have hC1₂ : Cct₂ * (D.η + D.γ₀) ≤ 1 := (mul_le_mul_of_nonneg_right (le_max_right _ _) hηγ).trans hC1
-  have hC2' : ∀ j, j ≤ D.m → ∀ C, C ≤ max Cct₁ Cct₂ → 0 ≤ C →
-      C * (sp D.S.L D.S.k j / sp D.S.L D.S.k D.m) * (D.η + D.γ₀) ≤ min α₀ α₁ := fun j hj C hC hC0 => by
-    have hr1 : sp D.S.L D.S.k j / sp D.S.L D.S.k D.m ≤ 1 :=
-      (div_le_one (Lattices.sp_pos (k := D.S.k) D.S.Lpos _)).2 (Lattices.SeqDom.sp_mono D.S hj)
-    calc C * (sp D.S.L D.S.k j / sp D.S.L D.S.k D.m) * (D.η + D.γ₀) ≤ C * 1 * (D.η + D.γ₀) :=
-          mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hr1 hC0) hηγ
-      _ ≤ max Cct₁ Cct₂ * (D.η + D.γ₀) := by rw [mul_one]; exact mul_le_mul_of_nonneg_right hC hηγ
-      _ ≤ min α₀ α₁ := hC2
   have hsm₁ : (D.S.L : ℝ) ^ D.S.mM * (D.α₀' + D.α₁') ≤ c₀₁ := D.hsm.trans (min_le_left _ _)
   have hsm₂ : (D.S.L : ℝ) ^ D.S.mM * (D.α₀' + D.α₁') ≤ c₀₂ := D.hsm.trans (min_le_right _ _)
   rw [KCube_eq_sum D.Q hnk OD E β ⟨D.m, hDm⟩ ⟨D.k, hgood⟩ cZ _ _ (AdF1 u D.H),
@@ -103,7 +95,7 @@ theorem KCube_rep_v (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)
         hsm₁ D.C₁₇ D.g D.hgw D.hC₁₇ D.h16 D.hdec D.U D.J D.A' D.hq D.hh1 D.hh2 D.hgauge D.H D.η D.hη D.hHl D.hH
         u U' A'' hu hq' hgc hj1 hjm hjlv hlvm' hZc hZ4 (cZ (.triple j X z) hjk) hXl hfar hα₀ hα₁
         (hα₀a.trans (min_le_left _ _)) (hα₁a.trans (min_le_left _ _)) (T j) z ⟨(OD.Zs_sub j hzZ).1, hzX⟩ hC1₁
-        (hC2' j hjm Cct₁ (le_max_left _ _) hCct₁.le)
+        (box_scale_small D.S hsc (lt_min hα₀ hα₁) hC2 hC1₁)
       rw [hDζ] at hd
       have hE : boxFn E (.triple j X z) hjk (cZ (.triple j X z) hjk) =
           nearTerm (cZ (.triple j X z) hjk) (T j).E X z := by
@@ -118,7 +110,7 @@ theorem KCube_rep_v (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)
         hsm₂ D.C₁₇ D.g D.hgw D.hC₁₇ D.h16 D.hdec D.U D.J D.A' D.hq D.hh1 D.hh2 D.hgauge D.H D.η D.hη D.hHl D.hH
         u U' A'' hu hq' hgc hj1 hjm hjlv hlvm' hZc hZ4 (cZ (.pair j z) hjk) z hfar hα₀ hα₁
         (hα₀a.trans (min_le_right _ _)) (hα₁a.trans (min_le_right _ _)) hC1₂
-        (hC2' j hjm Cct₂ (le_max_right _ _) hCct₂.le)
+        (box_scale_small D.S hsc (lt_min hα₀ hα₁) hC2 hC1₂)
       rw [hDζ] at hd
       exact hd
   · simp only [dif_neg hc]

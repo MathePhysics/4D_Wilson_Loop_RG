@@ -7,7 +7,7 @@ import CoreLean.RemRowsLocal
 `lem:remainder-local`(ii): every term of `𝐕_J(Y)` has its union `Y` (F599) containing the sites within `½Ma_n` of its
 point; the cube of `cube_of_ball` has `□̃⁹` in `Y` and the box of the term in `□̃¹` (`box_of_lbc_enl`,
 `box_sub_enl_succ`), so the term is local on `□̃⁹ ⊂ Y` (`jacC_local`, `jacB_local`), and so is the sum (`VJQ_local`).
-The bonds whose blocks lie in `□̃⁹` have their points in `Y` (`levelPoint_mem_of_block`).
+The bonds whose two blocks lie in `□̃⁹` have both ends in `Y` (`levelPoint_mem_of_block`).
 * `VJQ_local`. -/
 
 open scoped Matrix.Norms.L2Operator
@@ -26,7 +26,7 @@ variable (mw : ℕ) (hmw : mw ≤ (oldSeq S n).mM) (hC : RetainedBaseCells (oldS
 
 local notation "T" => walkSeq S n mw hmw hC
 
-/-- **`𝐕_J(Y)` depends on the configuration and on `A` on `Y` only.** -/
+/-- **`𝐕_J(Y)` depends on the configuration and on `A` on the bonds of `Y` only.** -/
 theorem VJQ_local (hn : n < S.k) (hlev : ∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l)
     {hM : 12 ≤ (T).L ^ (T).mM} {hR : 12 * (T).L ≤ (T).R}
     (hD : GridDirichlet T hM hR (Set.univ : Set (Tor (ellT (T).L (T).mT)))) (h3L : 3 * S.L ≤ S.L ^ mw)
@@ -48,6 +48,7 @@ theorem VJQ_local (hn : n < S.k) (hlev : ∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT 
       Φ₁.U κ x = Φ₂.U κ x)
     (A₁ A₂ : Form1 N (nn (hS S) S.mT S.k n))
     (hA : ∀ μ z, levelPoint S n z ∈ (⋃ c ∈ (Y : Set (Tor (ellT (T).L (T).mT))), cell (piSide (S := T) S.mM n) c) →
+      levelPoint S n (z + unit _ μ) ∈ (⋃ c ∈ (Y : Set (Tor (ellT (T).L (T).mT))), cell (piSide (S := T) S.mM n) c) →
       A₁ μ z = A₂ μ z) :
     VJQ S n mw hmw hC hG cset bset rM g Yr Φ₁ Y A₁ = VJQ S n mw hmw hC hG cset bset rM g Yr Φ₂ Y A₂ := by
   classical
@@ -55,10 +56,12 @@ theorem VJQ_local (hn : n < S.k) (hlev : ∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT 
   -- on a cube with `□̃⁹ ⊂ Y_s`
   have hloc : ∀ q : Cube T hM hR, enl (S := T) q 9 ⊆ Ys →
       (∀ κ x, x ∈ enl (S := T) q 9 → x + unit _ κ ∈ enl (S := T) q 9 → Φ₁.U κ x = Φ₂.U κ x) ∧
-      (∀ μ z, blockN S n z ⊆ enl (S := T) q 9 → A₁ μ z = A₂ μ z) := fun q h9 =>
-    ⟨fun κ x h1 h2 => hU κ x (h9 h1) (h9 h2), fun μ z hz => by
+      (∀ μ z, blockN S n z ⊆ enl (S := T) q 9 → blockN S n (z + unit _ μ) ⊆ enl (S := T) q 9 →
+        A₁ μ z = A₂ μ z) := fun q h9 =>
+    ⟨fun κ x h1 h2 => hU κ x (h9 h1) (h9 h2), fun μ z hz hz' => by
       obtain ⟨x, hx, hxe⟩ := levelPoint_mem_of_block (T) hn.le z (hz.trans h9)
-      exact hA μ z (hxe ▸ hx)⟩
+      obtain ⟨x', hx', hxe'⟩ := levelPoint_mem_of_block (T) hn.le (z + unit _ μ) (hz'.trans h9)
+      exact hA μ z (hxe ▸ hx) (hxe' ▸ hx')⟩
   unfold VJQ VJ
   refine Finset.sum_congr rfl fun r hr => ?_
   obtain ⟨hrR, hrY⟩ := Finset.mem_filter.1 hr
@@ -94,7 +97,7 @@ theorem VJQ_local (hn : n < S.k) (hlev : ∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT 
       omega
     have hbox := box_sub_enl_succ (T) hn.le hqn h3L b.2 hself (cm_lbOf_mem hn (hbO b hb)) hx0
     obtain ⟨hU', hA'⟩ := hloc q h9
-    exact jacB_local mw hmw hC hG hn hlev hD h3L hR8 cset bset hcO rM g hq b.2 hbox hU' hA' b hself
+    exact jacB_local mw hmw hC hG hn hlev hD h3L hR8 cset bset hcO rM g hq hqn b.2 hbox hU' hA' b hself
 
 end WalkFamilies
 end CoreLean

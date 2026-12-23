@@ -1,5 +1,6 @@
 import CoreLean.LADirectBg
 import CoreLean.LAConsKinds
+import CoreLean.LAIVDirectP
 
 /-! # A term treated directly at the background: the identity and the holomorphy
 
@@ -8,7 +9,11 @@ BALABAN_CORE.tex, proof of `prop:localised-action`, "The constituents of the fir
 `direct_term_identity_bg` (`𝐄_τ(U_n) − 𝐄_τ(U_{n+1}) = Σ_□𝖪_{(τ,□)}(𝓗_n)`) and the holomorphy of each constituent
 `𝓗 ↦ 𝖪_{(τ,□)}(P𝓗)` at every `𝔤^c`-valued field with the bounds `eq:direct-field` of a size `η < c₁₅min{α₀, α₁}/3`
 w.r.t. the background (`KDirectP_analyticAt`, at the representative `(U|_X, 0)` of the current pair of `lem:background-terms`,
-with the bounds of `ζ_□` of `lem:term-geometry`(v), or those of a function vanishing on `X`).
+with the bounds of `ζ_□` of `lem:term-geometry`(v), or those of a function vanishing on `X`), and its continuity at such
+a field in a parameter of the terms (`prop:localised-action`(iv), `KDirect_paramCont` at the current pair, which is
+real).
+At such fields of a size `0 < η ⩽ c₁₅min{α₀, α₁}/3` the constituent has the bound `eq:constituent-direct`,
+`|𝖪_{(τ,□)}| ⩽ 3(1 + 3c_ζ)(η/(c₁₅min{α₀, α₁}))E₀e^{−κd_j(X)}` (`KDirect_bound`).
 * `direct_term_bg`. -/
 
 open Set
@@ -52,16 +57,24 @@ theorem direct_term_bg (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.ma
     ∀ η' : ℝ, 0 < η' → η' ≤ c₁₅ * min α₀ α₁ / 3 → FieldBounds S X j U₀ Q.βd η' H →
       4 * (S.L ^ j + 2) < SequenceAverages.N0 S →
       (OldTerm.value hG OD E β (.triple j X z) U₁ - OldTerm.value hG OD E β (.triple j X z) U₀ =
-        directSum hG OD E β U₀ H (.triple j X z)) ∧
+        directSum hG OD E β U₀ H (.triple j X z)) ∧ (
       ∀ (i : GIdx S n) (H₀ : Form1 N (SequenceAverages.N0 S)) (η : ℝ), 0 ≤ η → η < c₁₅ * min α₀ α₁ / 3 →
         (∀ μ x, H₀ μ x ∈ G.lieC) → FieldBounds S X j U₀ Q.βd η H₀ →
-        AnalyticAt ℂ (fun H' => KDirect (n := n) hG (E j) z i (currentPair S hG X U₀) (formProj hG H')) H₀ := by
+        AnalyticAt ℂ (fun H' => KDirect (n := n) hG (E j) z i (currentPair S hG X U₀) (formProj hG H')) H₀ ∧
+        ParamCont Q α₀ α₁ E₀ κ (fun E' _ H' => KDirect (n := n) hG (E' j) z i (currentPair S hG X U₀) (formProj hG H'))
+          H₀) ∧
+      ∀ (i : GIdx S n) (H₀ : Form1 N (SequenceAverages.N0 S)) (η : ℝ), 0 < η → η ≤ c₁₅ * min α₀ α₁ / 3 → 0 ≤ E₀ →
+        (∀ μ x, H₀ μ x ∈ G.lieC) → FieldBounds S X j U₀ Q.βd η H₀ →
+        ‖KDirect (n := n) hG (E j) z i (currentPair S hG X U₀) (formProj hG H₀)‖ ≤
+          3 * (1 + 3 * cζ) * (η / (c₁₅ * min α₀ α₁)) * (E₀ * Real.exp (-κ * linearSize S j X)) := by
   classical
   obtain ⟨c₅, B₂, cbt, hc₅, hB₂, hcbt, hBT⟩ := background_terms_rep G hG hGc hconn R₀ hSize hBox
   obtain ⟨a₆₁, c₁₅₁, ha₆₁, hc₁₅₁, hKD⟩ := KDirect_division G hG hGc hconn R₀ P₀ hP₀
   obtain ⟨a₆₂, c₁₅₂, ha₆₂, hc₁₅₂, hDT, -⟩ := cor_direct_terms G hG hGc hconn R₀ P₀ hP₀
+  obtain ⟨a₆₃, c₁₅₃, ha₆₃, hc₁₅₃, hPC⟩ := KDirect_paramCont G hG hGc hconn R₀ P₀ hP₀
   obtain ⟨cζ, hcζ, hTG⟩ := term_geometry_v
-  refine ⟨c₅, B₂, cbt, min a₆₁ a₆₂, min c₁₅₁ c₁₅₂, cζ, hc₅, hB₂, hcbt, lt_min ha₆₁ ha₆₂, lt_min hc₁₅₁ hc₁₅₂, hcζ, ?_⟩
+  refine ⟨c₅, B₂, cbt, min a₆₁ (min a₆₂ a₆₃), min c₁₅₁ (min c₁₅₂ c₁₅₃), cζ, hc₅, hB₂, hcbt,
+    lt_min ha₆₁ (lt_min ha₆₂ ha₆₃), lt_min hc₁₅₁ (lt_min hc₁₅₂ hc₁₅₃), hcζ, ?_⟩
   intro S Q hSL hSame hϱ hM hPg hRMS hβd hm₁ hRM hR hML n hn hΩ OD U₀ U₁ hreg₀ hcrit₀ αb hαb hregα h20 hαc hαLc
     hαBc hadm haV1 H u hu hHr hU₁ α₀ α₁ E₀ κ hα₀ hα₁ hα₀a hα₁a hαbα T E hET β j X z hτ η' hη' hηc hF hN
   have hτ' := hτ
@@ -77,11 +90,14 @@ theorem direct_term_bg (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.ma
     · push Not at hi
       exact ZetaBounds.of_vanish hcζ.le fun x hx => hi x (hXΛ hx)
   have hm : 0 ≤ min α₀ α₁ := le_min hα₀.le hα₁.le
-  have hmc₁ : min c₁₅₁ c₁₅₂ * min α₀ α₁ / 3 ≤ c₁₅₁ * min α₀ α₁ / 3 :=
+  have hmc₁ : min c₁₅₁ (min c₁₅₂ c₁₅₃) * min α₀ α₁ / 3 ≤ c₁₅₁ * min α₀ α₁ / 3 :=
     div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_right (min_le_left _ _) hm) (by norm_num)
-  have hmc₂ : min c₁₅₁ c₁₅₂ * min α₀ α₁ / 3 ≤ c₁₅₂ * min α₀ α₁ / 3 :=
-    div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_right (min_le_right _ _) hm) (by norm_num)
-  refine ⟨?_, fun i H₀ η hη0 hηlt hH₀l hF₀ => ?_⟩
+  have hmc₂ : min c₁₅₁ (min c₁₅₂ c₁₅₃) * min α₀ α₁ / 3 ≤ c₁₅₂ * min α₀ α₁ / 3 :=
+    div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_right ((min_le_right _ _).trans (min_le_left _ _)) hm)
+      (by norm_num)
+  have hmc₃ : min c₁₅₁ (min c₁₅₂ c₁₅₃) * min α₀ α₁ ≤ c₁₅₃ * min α₀ α₁ :=
+    mul_le_mul_of_nonneg_right ((min_le_right _ _).trans (min_le_right _ _)) hm
+  refine ⟨?_, fun i H₀ η hη0 hηlt hH₀l hF₀ => ?_, fun i H₀ η hη0 hηle hE₀ hH₀l hF₀ => ?_⟩
   · have hFr : FieldBounds S X j (supportedConfigValue S (fineSet S X) (restrictSupport S (fineSet S X) U₀)) Q.βd η'
         H := hF.congr_config hN fun μ x hx => (configValue_on S (restrictSupport S (fineSet S X) U₀) hx).symm
     have hζ1 : ∀ y, ∑ i : GIdx S n, zetaSite i y = 1 := fun y => (scale_partition_i (S := S) hnk (S.ef y)).2.2
@@ -92,12 +108,37 @@ theorem direct_term_bg (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.ma
       ∑ i : GIdx S n, KDirect (n := n) hG (E j) z i (currentPair S hG X U₀) H
     rw [hET j]
     exact hid.symm
-  · have hh : 0 < min c₁₅₁ c₁₅₂ * min α₀ α₁ / 3 := by linarith only [hη0, hηlt]
-    rw [hET j]
-    exact KDirectP_analyticAt hDT Q hSL hSame hϱ hM hjk hα₀.le hα₁.le (hα₀a.trans (min_le_right _ _))
-      (hα₁a.trans (min_le_right _ _)) (T j) hXl ⟨(OD.Zs_sub j hzZ).1, hzX⟩ hh hcζ.le hmc₂ i (hζB i) hrep
-      (by omega) hN hβd (fun μ x => hreg₀.1 μ x)
-      (fun μ x hx => (configValue_on S (restrictSupport S (fineSet S X) U₀) hx).symm) hη0 hηlt hH₀l hF₀
+  · have hh : 0 < min c₁₅₁ (min c₁₅₂ c₁₅₃) * min α₀ α₁ / 3 := by linarith only [hη0, hηlt]
+    refine ⟨?_, ?_⟩
+    · rw [hET j]
+      exact KDirectP_analyticAt hDT Q hSL hSame hϱ hM hjk hα₀.le hα₁.le
+        (hα₀a.trans ((min_le_right _ _).trans (min_le_left _ _)))
+        (hα₁a.trans ((min_le_right _ _).trans (min_le_left _ _))) (T j) hXl ⟨(OD.Zs_sub j hzZ).1, hzX⟩ hh hcζ.le hmc₂ i
+        (hζB i) hrep (by omega) hN hβd (fun μ x => hreg₀.1 μ x)
+        (fun μ x hx => (configValue_on S (restrictSupport S (fineSet S X) U₀) hx).symm) hη0 hηlt hH₀l hF₀
+    · -- the current pair of the background is real, and `η < c₁₅ min{α₀, α₁}/3 ⩽ c₁₅₃ min{α₀, α₁}`
+      have hm0 : 0 ≤ min c₁₅₁ (min c₁₅₂ c₁₅₃) * min α₀ α₁ := mul_nonneg (le_min hc₁₅₁.le (le_min hc₁₅₂.le hc₁₅₃.le)) hm
+      intro Y _ Ef βf Tf hETf hβc hEc Hc hHc y₀ hy₀
+      exact hPC S Q hSL hSame hϱ hM hjk hα₀ hα₁ (hα₀a.trans ((min_le_right _ _).trans (min_le_right _ _)))
+        (hα₁a.trans ((min_le_right _ _).trans (min_le_right _ _))) hXl ⟨(OD.Zs_sub j hzZ).1, hzX⟩ i hrep
+        (fun b => hreg₀.1 _ _) (fun b => current_mem_lie hG (a0 S) (fun μ x => hreg₀.1 μ x) _ _) hβd (by omega) hN
+        (fun μ x hx => (configValue_on S (restrictSupport S (fineSet S X) U₀) hx).symm)
+        (by linarith only [hηlt, hmc₃, hm0]) hH₀l hF₀ Ef βf Tf hETf hβc hEc Hc hHc y₀ hy₀
+  · -- the bound of `eq:constituent-direct` (`KDirect_bound` at `c₁₅₂ ⩾ min{c₁₅₁, c₁₅₂}`)
+    have hFr : FieldBounds S X j (supportedConfigValue S (fineSet S X) (restrictSupport S (fineSet S X) U₀)) Q.βd η
+        H₀ := hF₀.congr_config hN fun μ x hx => (configValue_on S (restrictSupport S (fineSet S X) U₀) hx).symm
+    rw [formProj_of_mem hG hH₀l, hET j]
+    refine (KDirect_bound hDT Q hSL hSame hϱ hM hjk hα₀.le hα₁.le
+      (hα₀a.trans ((min_le_right _ _).trans (min_le_left _ _)))
+      (hα₁a.trans ((min_le_right _ _).trans (min_le_left _ _))) (T j) hXl ⟨(OD.Zs_sub j hzZ).1, hzX⟩ hη0 hcζ.le (hηle.trans hmc₂) i (hζB i)
+      hrep hH₀l hFr (by omega)).trans ?_
+    have hmpos : 0 < min α₀ α₁ := lt_min hα₀ hα₁
+    have hd : η / (c₁₅₂ * min α₀ α₁) ≤ η / (min c₁₅₁ (min c₁₅₂ c₁₅₃) * min α₀ α₁) :=
+      div_le_div_of_nonneg_left hη0.le (mul_pos (lt_min hc₁₅₁ (lt_min hc₁₅₂ hc₁₅₃)) hmpos)
+        (mul_le_mul_of_nonneg_right ((min_le_right _ _).trans (min_le_left _ _)) hm)
+    have hc0 : 0 ≤ 3 * (1 + 3 * cζ) := by linarith only [hcζ]
+    exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hd hc0)
+      (mul_nonneg hE₀ (Real.exp_pos _).le)
 
 end RetainedSmallField
 end CoreLean

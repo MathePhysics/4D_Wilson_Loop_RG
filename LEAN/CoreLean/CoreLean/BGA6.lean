@@ -23,8 +23,9 @@ open Lattices SeqDom SequenceAverages SequenceIndex WalkLocal LatticePaths PairC
 variable {N : ℕ} [NeZero N]
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
-/-- **The background is regular on the wide class of the walk sequence** (see the module documentation). -/
-theorem regWide_background (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)
+/-- **The background is regular on the wide class of the walk sequence**, with the bounds of the second order (see the
+module documentation). -/
+theorem regWide_background_two (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (R₀ : SeqDom) :
     ∃ (c₅ B₂ : ℝ) (m₁ : ℕ), 0 < c₅ ∧ 0 ≤ B₂ ∧
     ∀ (S : SeqDom) (n : ℕ), S.L = R₀.L →
@@ -34,7 +35,7 @@ theorem regWide_background (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed 
     ∀ (U : Config N (SequenceAverages.N0 S)) (α : ℝ), 0 ≤ α → RegularField S hG U α →
       20 * (S.L : ℝ) * (S.L : ℝ) ^ mw * ((S.L : ℝ) ^ 3 * α) ≤ c₅ →
       (walkSeq S n mw hmw hC).toDomSeq.RegWide G (walkSeq S n mw hmw hC).mM U (B₂ * ((S.L : ℝ) ^ 3 * α))
-        (dirichletRegularSites (walkSeq S n mw hmw hC) Set.univ) := by
+        (dirichletRegularSites (walkSeq S n mw hmw hC) Set.univ) true := by
   obtain ⟨mMin, hBox⟩ := retained_landau_box_at_least R₀ G hG hGc hconn
   have hL3 : 3 ≤ R₀.L := R₀.three_le_L
   have hMargin : 2 ≤ 21 * R₀.L * R₀.L ^ mMin := by
@@ -102,7 +103,7 @@ theorem regWide_background (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed 
     rw [hRect]
     exact hz
   have hDE : B'.fineSites (S.L ^ (mMin + j)) 0 ⊆ Pe := B'.fineSites_mono_margin _ (Nat.zero_le _)
-  refine ⟨fun z => (u z)⁻¹, C, fun z hz => G.carrier.inv_mem (hu z (hDE (hD hz))), ?_, ?_, fun h => by cases h⟩
+  refine ⟨fun z => (u z)⁻¹, C, fun z hz => G.carrier.inv_mem (hu z (hDE (hD hz))), ?_, ?_, ?_⟩
   · intro μ z hz hz'
     obtain ⟨hv, _, _⟩ := hBound μ z (hD hz)
     refine ⟨G.smul_mem_lie (hA μ z) (a0 S), ?_, ?_⟩
@@ -116,6 +117,29 @@ theorem regWide_background (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed 
     have hd' := (le_div_iff₀ (pow_pos (pow_pos hLp j) 2)).2 ((mul_comm _ _).le.trans (hd.trans hLe))
     rw [← pow_mul, mul_comm j 2] at hd'
     exact hd'
+  · intro _ μ z hz
+    have hzz : z ∈ Blocks.Box c s := hz z (by simp [Blocks.supZ])
+    have hd := (hBound μ z (hD hzz)).2.2
+    have hd' := (le_div_iff₀ (pow_pos (pow_pos hLp j) 3)).2 ((mul_comm _ _).le.trans (hd.trans hLe))
+    rw [← pow_mul, mul_comm j 3] at hd'
+    exact hd'
+
+/-- `regWide_background_two` with the bounds of the first order only. -/
+theorem regWide_background (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)
+    (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (R₀ : SeqDom) :
+    ∃ (c₅ B₂ : ℝ) (m₁ : ℕ), 0 < c₅ ∧ 0 ≤ B₂ ∧
+    ∀ (S : SeqDom) (n : ℕ), S.L = R₀.L →
+    ∀ (mw : ℕ) (hmw : mw ≤ (oldSeq S n).mM) (hC : RetainedBaseCells (oldSeq S n) mw), m₁ ≤ mw →
+      6 * (S.L : ℝ) * (21 * S.L : ℕ) * (S.L : ℝ) ^ mw ≤
+        (((walkSeq S n mw hmw hC).R * (walkSeq S n mw hmw hC).L ^ (walkSeq S n mw hmw hC).mM : ℕ) : ℝ) →
+    ∀ (U : Config N (SequenceAverages.N0 S)) (α : ℝ), 0 ≤ α → RegularField S hG U α →
+      20 * (S.L : ℝ) * (S.L : ℝ) ^ mw * ((S.L : ℝ) ^ 3 * α) ≤ c₅ →
+      (walkSeq S n mw hmw hC).toDomSeq.RegWide G (walkSeq S n mw hmw hC).mM U (B₂ * ((S.L : ℝ) ^ 3 * α))
+        (dirichletRegularSites (walkSeq S n mw hmw hC) Set.univ) := by
+  obtain ⟨c₅, B₂, m₁, hc₅, hB₂, H⟩ := regWide_background_two G hG hGc hconn R₀
+  refine ⟨c₅, B₂, m₁, hc₅, hB₂, fun S n hSL mw hmw hC hm₁ hRM U α hα hreg hbud j hj c s hc hR => ?_⟩
+  obtain ⟨u, A, h1, h2, h3, -⟩ := H S n hSL mw hmw hC hm₁ hRM U α hα hreg hbud j hj c s hc hR
+  exact ⟨u, A, h1, h2, h3, fun h => by cases h⟩
 
 end WalkFamilies
 end CoreLean

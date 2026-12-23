@@ -243,7 +243,6 @@ theorem VpairQ_grid (hG : GG.LieInput)
     (Kf3 : ConsIdx G.S G.n → Form1 N (SequenceAverages.N0 G.T) → ℂ)
     (Kf3' : ConsIdx G.S' G.n → Form1 N (SequenceAverages.N0 G.T') → ℂ)
     (AT : Form1 N (MultiscaleAverages.nn (hS G.S) G.S.mT G.S.k G.n))
-    (hn : 1 ≤ G.n)
     (hK3 : ∀ Y₀ (hY₀ : Y₀ ⊆ Y) k (hk : k ∈ F3 G.S G.n G.mw G.hmw G.hC hmn Y₀),
       ∀ H H', G.Carried (ZSigma G.hD G.S.mM G.n (centreYc G.S G.n G.mw G.hmw G.hC (consCc G.S G.n G.mw G.hmw G.hC hmn k))
         (finT (liftF (centreSigma0 G.S G.n G.mw G.hmw G.hC hmn (consCc G.S G.n G.mw G.hmw G.hC hmn k))
@@ -330,7 +329,7 @@ theorem VpairQ_grid (hG : GG.LieInput)
   have hfourth := fourth_grid
     hG ωH KH ω0 K0 ωT KT ωH' KH' ω0' K0' ωT' KT' hFH hF0 hFT hmM hvd hdN hdN' hmn hmn' hXcell hsmw ha₅ h4 hκ hPF hPF'
       cset bset cset' bset' hbset hcset hsN hsN' rM g hRn hRn' (17 * hS G.S + 4) le_rfl hsD hsD' UY vY hvY hsY UY' vY'
-      hvY' hsY' hΦY hR hrowsYY hadmQY hadmQY' hadm𝔔Y hMs hMs' hsm hsm' h3s Kf3 Kf3' AT hn hK3 h𝔟 h𝔟' hKan hKan' hin
+      hvY' hsY' hΦY hR hrowsYY hadmQY hadmQY' hadm𝔔Y hMs hMs' hsm hsm' h3s Kf3 Kf3' AT hK3 h𝔟 h𝔟' hKan hKan' hin
   have hdisj : Disjoint (consK12 OD T) (consK3top G.S G.n) := Finset.disjoint_left.2 fun k hk hk3 => by
     obtain ⟨c, rfl⟩ := mem_consK3top hk3
     exact not_inr_mem_consK12 OD T _ hk

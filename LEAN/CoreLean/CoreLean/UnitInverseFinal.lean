@@ -250,7 +250,11 @@ theorem unit_inverse_walks_T {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClose
     have := Nat.one_le_pow S.mM S.L (by omega)
     omega
   have hRM4 : 4 * S.L ≤ S.R * S.L ^ S.mM := by
-    exact (show 4 * S.L ≤ S.R by omega).trans (Nat.le_mul_of_pos_right S.R (pow_pos (by omega) _))
+    refine Nat.mul_le_mul hR4 (Nat.le_self_pow (fun h0 => ?_) _)
+    have h1 : mw' ≤ S.mM := hmw
+    have h2 : 12 ≤ S.L ^ mw' := hM
+    rw [show mw' = 0 by omega, pow_zero] at h2
+    omega
   have hLog : ∀ W : (Matrix (Fin N) (Fin N) ℂ)ˣ, W ∈ G.carrier → ‖(W : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ r →
       (1 / Complex.I : ℂ) • LogM (W : Matrix (Fin N) (Fin N) ℂ) ∈ G.lie := fun W hW hWr =>
     (hlogG W hW r hWr le_rfl).1

@@ -82,7 +82,9 @@ theorem unitForm_eq_gamma (S : SeqDom) {n : ℕ} (hn : n ≤ S.k) (U : Config N 
     (hL : IsUnit (kerLin (ι := retainedLayerBonds (oldSeq S n) Set.univ) (V := lieCE hG)
       (WalkLocal.retainedLayerGreenKernel hG U
         (WalkLocal.dirichletG1 hG Set.univ U (current (PairConcrete.aC (oldSeq S n)) hG U)) (ΩD := Set.univ))))
-    (hCurrent : WalkLocal.RetainedLandauCurrentClauses hG Set.univ U (current (PairConcrete.aC (oldSeq S n)) hG U))
+    (hRD : ∀ ν : LBond (oldSeq S n) → Mat, SFBounds.RsD (oldSeq S n) hG (fun _ => True) logM U 1
+      ((oldSeq S n).ef ⁻¹' Set.univ) (SequenceOperators.Ds1L (PairConcrete.aC (oldSeq S n)) U
+        (WalkLocal.dirichletH1 hG Set.univ U (current (PairConcrete.aC (oldSeq S n)) hG U) ν)) = 0)
     (hQH : ∀ c, Qseq (oldSeq S n) (fun _ => True) logM U
       (WalkLocal.dirichletH1 hG Set.univ U (current (PairConcrete.aC (oldSeq S n)) hG U) (embB S n B)) c =
         embB S n B c) :
@@ -94,7 +96,7 @@ theorem unitForm_eq_gamma (S : SeqDom) {n : ℕ} (hn : n ≤ S.k) (U : Config N 
           (WalkLocal.retainedCriticalLiftOne hG U (constraintRowL S n (σ.hmap fun c => σ.Ct2 B c)))
           (current (PairConcrete.aC (oldSeq S n)) hG U) +
         G2 S n σ.Vref B := by
-  have h1 := firstForm_eq_gamma hG (oldSeq S n) U hK hL hCurrent (embB S n B) hQH
+  have h1 := firstForm_eq_gamma hG (oldSeq S n) U hK hL hRD (embB S n B) hQH
   have h1' : pairLB (oldSeq S n) N (embB S n B)
       (firstOp hG S n Set.univ U (current (PairConcrete.aC (oldSeq S n)) hG U) (embB S n B)) =
       ConcretePairing.pairForm1 (PairConcrete.aC (oldSeq S n))

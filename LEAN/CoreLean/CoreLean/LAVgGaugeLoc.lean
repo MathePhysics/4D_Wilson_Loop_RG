@@ -153,7 +153,7 @@ theorem VgQ_gauge_loc {N : ℕ} [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.
     rw [← e]; exact hEq
   -- the locality of `𝐕_g` (`VgQ_local`), then its invariance (`VgQ_gauge`)
   rw [HL S hSh hn mw hmw hC hD hlev hR2 hRM hML hR8 h22 hM6 hG h𝔔l hloc hPF hκ hmn U' (U.gauge u) v' (AdF u v.1, fun μ ν x => Ad (u x) (v.2.1 μ ν x), fun x => Ad (u x) (v.2.2.1 x), AdF u v.2.2.2) hv' hv2 hs'
-    hs2 cset bset hcO g Yy Y hYy hadm' hadm2 hEq2 (AdF (u ∘ SFCov.ups (hS S) S.mT S.k n) A) (AdF (u ∘ SFCov.ups (hS S) S.mT S.k n) A) hl1a hl1s hl3a hl3s hg2 hg2 (fun _ _ _ => rfl), ← e]
+    hs2 cset bset hcO g Yy Y hYy hadm' hadm2 hEq2 (AdF (u ∘ SFCov.ups (hS S) S.mT S.k n) A) (AdF (u ∘ SFCov.ups (hS S) S.mT S.k n) A) hl1a hl1s hl3a hl3s hg2 hg2 (fun _ _ _ _ => rfl), ← e]
   exact HG S hSh hn mw hmw hC hD hlev hR2 hRM hML hR8 h22 hG h𝔔 hloc hPF hκ hL2 hRMs hRMT hθ hr hC₁₉ hM6 h66 hmM1
     hRMo hRM1o hωL hγs hκ₁ hκ₁p hmn U v hv hs cset bset hcO hbO g hg Yy Y hYy hadm u hu hadmu hr₁ hr₁a hr₁s hr₂a hr₂c
     hr₃a hr16 hrga hrg1 hrg2 hrgc A hA hAm

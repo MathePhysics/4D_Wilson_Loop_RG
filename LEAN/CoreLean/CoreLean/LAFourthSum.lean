@@ -43,7 +43,7 @@ variable (hmM : G.S'.mM = G.S.mM)
 
 include hmM hvd hdN hdN' hab hab' hMs hMs' hsm hsm' h3s in
 /-- **The double sums of the fourth term agree** (see the module documentation). -/
-theorem fourth_sum_transport {M : Type*} [AddCommMonoid M] (hn : 1 ≤ G.n)
+theorem fourth_sum_transport {M : Type*} [AddCommMonoid M]
     (hmn' : G.S'.mM + G.n ≤ G.T'.mT + G.T'.k) {Y : Finset (Tor (ellT G.T.L G.T.mT))} (hR : YRegion G Y)
     (t : ConsIdx G.S G.n → Finset (Tor (ellT G.T.L G.T.mT)) → M)
     (t' : ConsIdx G.S' G.n → Finset (Tor (ellT G.T'.L G.T'.mT)) → M)
@@ -74,7 +74,7 @@ theorem fourth_sum_transport {M : Type*} [AddCommMonoid M] (hn : 1 ≤ G.n)
       (Finset.mem_powerset.1 (Finset.mem_filter.1 h).1 hc)) (Finset.mem_filter.1 h).2
   refine sum_filter_equiv _ _ _ _ (enlEquiv hmM hab hmn' hvd hdN hdN' hsm3 hsm3' Y hR.lat hreg) fun Y₀ => ?_
   rw [enlEquiv_val]
-  exact K3_sum_transport hmM hvd hdN hdN' hab hab' hMs hMs' hsm hsm' h3s hn hmn' (hR.mono (hW Y₀.1 Y₀.2)) t t'
+  exact K3_sum_transport hmM hvd hdN hdN' hab hab' hMs hMs' hsm hsm' h3s hmn' (hR.mono (hW Y₀.1 Y₀.2)) t t'
     (h₃ Y₀.1 (hW Y₀.1 Y₀.2))
 
 end WGrid

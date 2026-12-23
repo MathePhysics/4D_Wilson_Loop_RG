@@ -99,7 +99,7 @@ theorem far_term_bound (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.ma
   -- the quadruples of the disc `|t| < 2r`
   have hquad := line_quads hα₂ hq hA₀ hδA hψ₀ hδψ hr h1 h2 h3 h4 h5 k1 k2 k3 k4 k5
   -- the term is holomorphic on the disc `|t| < 2r`
-  have hpd := hH (m := 1) (fun _ => 0) (fun _ => 2 * r) (fun _ => q) (fun w => A₀ + w 0 • δA)
+  have hpd := hH (isOpen_polydisc (m := 1) (fun _ => 0) (fun _ => 2 * r)) (fun _ => q) (fun w => A₀ + w 0 • δA)
     (fun w => ψ₀ + w 0 • δψ) (differentiableOn_const _)
     ((differentiable_const _).add ((differentiable_apply 0).smul_const δA)).differentiableOn
     ((differentiable_const _).add ((differentiable_apply 0).smul_const δψ)).differentiableOn

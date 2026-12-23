@@ -42,7 +42,7 @@ def UnitInverseWalksStatementT2 (G : GaugeGroup N) (hG : G.LieInput) : Prop :=
   let CinvU := CΓU * (1 + c1 (1 / 4) (θU / 4))
   let AU := N * CU + (1 + Real.sqrt N)
   ∀ rM : ℝ, 0 < rM → rM ≤ rMax →
-  ∀ (S : SeqDom) (n : ℕ), S.L = R₀.L → n < S.k → 12 * S.L ≤ S.R → M₁ ≤ S.L ^ S.mM →
+  ∀ (S : SeqDom) (n : ℕ), S.L = R₀.L → n < S.k → 27 ≤ S.R → M₁ ≤ S.L ^ S.mM →
     6 * S.L * R₁ * M₁ ≤ S.R * S.L ^ S.mM → ϱb ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) → 10 * S.L ^ S.mM < S.L ^ S.mT →
     S.Ω (n + 2) = ∅ → (oldSeq S n).IsWide (Set.univ : Set (Tor (ellT S.L S.mT))) →
   ∀ (mw' : ℕ) (hmw : mw' ≤ (oldSeq S n).mM) (hC : RetainedBaseCells (oldSeq S n) mw'),
@@ -177,7 +177,11 @@ theorem unit_inverse_walks_T2 {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClos
     have := Nat.one_le_pow S.mM S.L (by omega)
     omega
   have hRM4 : 4 * S.L ≤ S.R * S.L ^ S.mM := by
-    exact (show 4 * S.L ≤ S.R by omega).trans (Nat.le_mul_of_pos_right S.R (pow_pos (by omega) _))
+    refine Nat.mul_le_mul hR4 (Nat.le_self_pow (fun h0 => ?_) _)
+    have h1 : mw' ≤ S.mM := hmw
+    have h2 : 12 ≤ S.L ^ mw' := hM
+    rw [show mw' = 0 by omega, pow_zero] at h2
+    omega
   have hLog : ∀ W : (Matrix (Fin N) (Fin N) ℂ)ˣ, W ∈ G.carrier → ‖(W : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ r →
       (1 / Complex.I : ℂ) • LogM (W : Matrix (Fin N) (Fin N) ℂ) ∈ G.lie := fun W hW hWr =>
     (hlogG W hW r hWr le_rfl).1

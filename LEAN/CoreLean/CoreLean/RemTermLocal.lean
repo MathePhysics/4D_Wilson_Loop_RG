@@ -6,7 +6,7 @@ import CoreLean.RemDtBound
 
 `lem:remainder-local`(ii), "they depend on these on `Y` only": at a cube `□` whose `□̃¹` contains the box of the point
 of the term (F599: `□̃⁹` lies in the union), the terms agree at `(U₁, A₁)` and `(U₂, A₂)` if `U₁ = U₂` on `□̃⁹` and
-`A₁ = A₂` at the bonds whose first block lies in `□̃⁹`:
+`A₁ = A₂` at the bonds whose two blocks lie in `□̃⁹`:
 * `G_y`: it reads `V^{(n)} = Mⁿ(U)` and `B'` on the bonds of `B(y)` (`gaugeTerm_local`, `Vq_local_blocks`,
   `Bprime_box_local`; `gaugeYW_local`);
 * `J_c = log det(I − (Lq_c)⁻¹K_c(CB̃))`: `(Lq_c)⁻¹` and `K_c` read `V^{(n)}` on `B¹(c)` (`qc_local`, `Dt_local`) and
@@ -57,12 +57,12 @@ theorem gaugeYW_local (hn : n < S.k) (hlev : ∀ l, 4 * hS S + 4 ≤ nn (hS S) S
     {ΩD : Set (Tor (ellT (T).L (T).mT))} (hD : GridDirichlet T hM hR ΩD) (h3L : 3 * S.L ≤ S.L ^ mw)
     (hR8 : 8 ≤ S.R) (cset : Finset (Fin 4 × CoarseL (hS S) S.mT S.k n))
     (bset : Finset (Fin 4 × FineL (hS S) S.mT S.k n)) (hcO : ∀ c ∈ cset, c ∈ cO S n) (rM g : ℝ)
-    {q : Cube T hM hR} (hq : (toDomainsDirichlet _ hM hR hD).InD q) (y : Site (nn (hS S) S.mT S.k (n + 1)))
+    {q : Cube T hM hR} (hq : (toDomainsDirichlet _ hM hR hD).InD q) (hqn : (q.1 : ℕ) = n) (y : Site (nn (hS S) S.mT S.k (n + 1)))
     (hbox : (⋃ z ∈ DeltaP (up (hS S) S.mT S.k n y) (hS S), blockN S n z) ⊆ enl (S := T) q 1)
     {U₁ U₂ : Config N (SequenceAverages.N0 T)}
     (hU : ∀ κ x, x ∈ enl (S := T) q 9 → x + unit _ κ ∈ enl (S := T) q 9 → U₁ κ x = U₂ κ x)
     {A₁ A₂ : Form1 N (nn (hS S) S.mT S.k n)}
-    (hA : ∀ μ z, blockN S n z ⊆ enl (S := T) q 9 → A₁ μ z = A₂ μ z) :
+    (hA : ∀ μ z, blockN S n z ⊆ enl (S := T) q 9 → blockN S n (z + unit _ μ) ⊆ enl (S := T) q 9 → A₁ μ z = A₂ μ z) :
     gaugeYW S n cset bset rM (Vq (hS S) S.mT S.k U₁ n) g y A₁ =
       gaugeYW S n cset bset rM (Vq (hS S) S.mT S.k U₂ n) g y A₂ := by
   classical
@@ -73,8 +73,8 @@ theorem gaugeYW_local (hn : n < S.k) (hlev : ∀ l, 4 * hS S + 4 ≤ nn (hS S) S
   split_ifs
   · refine gaugeTerm_local hroom (fun μ z h1 h2 => Vq_local_blocks (T) hn.le hlev hU (hbl z h1) (hbl _ h2))
       (fun μ z h1 _ => ?_)
-    exact Bprime_box_local mw hmw hC hn hlev hD h3L hR8 cset bset hcO rM hq _ hbox hU
-      (fun μ' z' hz' => by simp only [Pi.smul_apply, hA μ' z' hz']) μ z (inBc_deltaP (μ := 0) (Or.inl h1))
+    exact Bprime_box_local mw hmw hC hn hlev hD h3L hR8 cset bset hcO rM hq hqn _ hbox hU
+      (fun μ' z' hz' hz'' => by simp only [Pi.smul_apply, hA μ' z' hz' hz'']) μ z (inBc_deltaP (μ := 0) (Or.inl h1))
   · rfl
 
 /-- **`J_b` is local** on `□̃⁹`, for a cube whose `□̃¹` contains a box containing the first end of `b`. -/
@@ -83,20 +83,20 @@ theorem jacB_local (hG : G.LieInput) (hn : n < S.k) (hlev : ∀ l, 4 * hS S + 4 
     {ΩD : Set (Tor (ellT (T).L (T).mT))} (hD : GridDirichlet T hM hR ΩD) (h3L : 3 * S.L ≤ S.L ^ mw)
     (hR8 : 8 ≤ S.R) (cset : Finset (Fin 4 × CoarseL (hS S) S.mT S.k n))
     (bset : Finset (Fin 4 × FineL (hS S) S.mT S.k n)) (hcO : ∀ c ∈ cset, c ∈ cO S n) (rM g : ℝ)
-    {q : Cube T hM hR} (hq : (toDomainsDirichlet _ hM hR hD).InD q) (yl : Site (nn (hS S) S.mT S.k n))
+    {q : Cube T hM hR} (hq : (toDomainsDirichlet _ hM hR hD).InD q) (hqn : (q.1 : ℕ) = n) (yl : Site (nn (hS S) S.mT S.k n))
     (hbox : (⋃ z ∈ DeltaP yl (hS S), blockN S n z) ⊆ enl (S := T) q 1)
     {U₁ U₂ : Config N (SequenceAverages.N0 T)}
     (hU : ∀ κ x, x ∈ enl (S := T) q 9 → x + unit _ κ ∈ enl (S := T) q 9 → U₁ κ x = U₂ κ x)
     {A₁ A₂ : Form1 N (nn (hS S) S.mT S.k n)}
-    (hA : ∀ μ z, blockN S n z ⊆ enl (S := T) q 9 → A₁ μ z = A₂ μ z)
+    (hA : ∀ μ z, blockN S n z ⊆ enl (S := T) q 9 → blockN S n (z + unit _ μ) ⊆ enl (S := T) q 9 → A₁ μ z = A₂ μ z)
     (b : Fin 4 × FineL (hS S) S.mT S.k n) (hb : b.2 ∈ DeltaP yl (hS S)) :
     jacRW hG cset bset rM (Vq (hS S) S.mT S.k U₁ n) g (Sum.inr b) A₁ =
       jacRW hG cset bset rM (Vq (hS S) S.mT S.k U₂ n) g (Sum.inr b) A₂ := by
   show Complex.log (detC hG (BprimeW cset bset rM (Vq (hS S) S.mT S.k U₁ n) ((g : ℂ) • A₁) b.1 b.2)) =
     Complex.log (detC hG (BprimeW cset bset rM (Vq (hS S) S.mT S.k U₂ n) ((g : ℂ) • A₂) b.1 b.2))
-  rw [Bprime_box_local mw hmw hC hn hlev hD h3L hR8 cset bset hcO rM hq yl hbox hU
+  rw [Bprime_box_local mw hmw hC hn hlev hD h3L hR8 cset bset hcO rM hq hqn yl hbox hU
     (B₁ := (g : ℂ) • A₁) (B₂ := (g : ℂ) • A₂)
-    (fun μ' z' hz' => by simp only [Pi.smul_apply, hA μ' z' hz']) b.1 b.2 hb]
+    (fun μ' z' hz' hz'' => by simp only [Pi.smul_apply, hA μ' z' hz' hz'']) b.1 b.2 hb]
 
 /-- **`J_c` is local** on `□̃⁹`, for a cube whose `□̃¹` contains the box of `c`. -/
 theorem jacC_local (hG : G.LieInput) (hn : n < S.k) (hlev : ∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l)
@@ -110,7 +110,7 @@ theorem jacC_local (hG : G.LieInput) (hn : n < S.k) (hlev : ∀ l, 4 * hS S + 4 
     {U₁ U₂ : Config N (SequenceAverages.N0 T)}
     (hU : ∀ κ x, x ∈ enl (S := T) q 9 → x + unit _ κ ∈ enl (S := T) q 9 → U₁ κ x = U₂ κ x)
     {A₁ A₂ : Form1 N (nn (hS S) S.mT S.k n)}
-    (hA : ∀ μ z, blockN S n z ⊆ enl (S := T) q 9 → A₁ μ z = A₂ μ z) :
+    (hA : ∀ μ z, blockN S n z ⊆ enl (S := T) q 9 → blockN S n (z + unit _ μ) ⊆ enl (S := T) q 9 → A₁ μ z = A₂ μ z) :
     jacRW hG cset bset rM (Vq (hS S) S.mT S.k U₁ n) g (Sum.inl c₀) A₁ =
       jacRW hG cset bset rM (Vq (hS S) S.mT S.k U₂ n) g (Sum.inl c₀) A₂ := by
   classical
@@ -142,7 +142,8 @@ theorem jacC_local (hG : G.LieInput) (hn : n < S.k) (hlev : ∀ l, 4 * hS S + 4 
         restrictStarW cset bset ((g : ℂ) • A₁) ν z = restrictStarW cset bset ((g : ℂ) • A₂) ν z := by
     intro c' hc' hr ν z hz
     unfold restrictStarW
-    simp only [Pi.smul_apply, hA ν z (fun x hx => hboxN c' hc' hr (Set.mem_biUnion (inBc_deltaP hz.1) hx))]
+    simp only [Pi.smul_apply, hA ν z (fun x hx => hboxN c' hc' hr (Set.mem_biUnion (inBc_deltaP hz.1) hx))
+      (fun x hx => hboxN c' hc' hr (Set.mem_biUnion (inBc_deltaP hz.2) hx))]
   -- `CB̃` on `B¹(c₀)`
   have hCr : restrictC (RetainedUnit.cm (hS S) S.mT S.k n c₀) (hS S) c₀.1 (CmapW cset bset W₁ ((g : ℂ) • A₁)) =
       restrictC (RetainedUnit.cm (hS S) S.mT S.k n c₀) (hS S) c₀.1 (CmapW cset bset W₂ ((g : ℂ) • A₂)) := by

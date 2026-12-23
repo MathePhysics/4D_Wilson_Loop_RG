@@ -40,7 +40,7 @@ theorem KCube_rep_v_field (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G
     ∀ (T : ∀ j : ℕ, RegularTerms (S := D.S) D.Q j α₀ α₁ E₀ κ), (∀ j, E j = (T j).E) →
     ∀ (H : Form1 N (SequenceAverages.N0 D.S)) (η : ℝ) (hη : 0 < η) (hHl : ∀ μ x, H μ x ∈ G.lieC)
       (hH : FieldBounds D.S (cube4 D.S D.m D.k) D.m (pairConfig D.S (cubeMkPair D.m D.k D.A' D.U D.J)) D.Q.βd η H),
-      Cct * (η + D.γ₀) ≤ 1 → Cct * (η + D.γ₀) ≤ min α₀ α₁ →
+      Cct * (η + D.γ₀) ≤ 1 → 1 ≤ (D.S.L : ℝ) ^ OD.Nt * min α₀ α₁ →
     ∀ (u : Site (SequenceAverages.N0 D.S) → Matˣ) (U' : SupportedConfig D.S (fineSet D.S (cube0 D.S D.m D.k)) N)
       (A'' : XBonds D.S (cube0 D.S D.m D.k) → Mat), (∀ x, u x ∈ G.complexified) →
       CubePairRep D.Q (D.m + 1) D.hm (cube0 D.S D.m D.k) D.α₀' D.α₁'

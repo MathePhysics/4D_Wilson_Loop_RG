@@ -123,7 +123,7 @@ theorem direct_term_bridge (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed 
   have hz0 : ∀ y, (0 : Form0 N (SequenceAverages.N0 S)) y ∈ G.lieC := fun _ => (G.lieCSubmodule hG).zero_mem
   have hquad := line_quads hα₂ hq (fun μ x => (G.lieCSubmodule hG).smul_mem (t : ℂ) (hH μ x))
     (fun μ x => (G.lieCSubmodule hG).smul_mem _ (hH μ x)) hz0 hz0 hr h1 h2 h3 h4 h5 k1 k2 k3 k4 k5
-  have hpd := hHol (m := 1) (fun _ => 0) (fun _ => 2 * (c₁₅ * min α₀ α₁ / (3 * (1 + 3 * c) * h)))
+  have hpd := hHol (isOpen_polydisc (m := 1) (fun _ => 0) (fun _ => 2 * (c₁₅ * min α₀ α₁ / (3 * (1 + 3 * c) * h))))
     (fun _ => currentPair S hG X U₁) (fun w => (t : ℂ) • H + w 0 • zetaField S ζ H)
     (fun w => (0 : Form0 N (SequenceAverages.N0 S)) + w 0 • (0 : Form0 N (SequenceAverages.N0 S)))
     (differentiableOn_const _)

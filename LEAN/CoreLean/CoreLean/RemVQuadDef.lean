@@ -111,10 +111,10 @@ open Classical in
 /-- **`lem:remainder-local`(i) with the local terms at a quadruple**: at the background quadruple, near `A = 0`,
 `𝐏^{(n)}(g; A) = Σ_Y(𝐕_g(Y; q, A) + 𝐕_J(Y; q, A))` with `VgQ`, `VJQ` at `q = Quad.move U' v`, if
 `V^{ref} = Mⁿ(U)` (`remainder_local_i`, `cube_term_sigma`, `Vg_congr`). -/
-theorem remainder_local_iQ (hmw : mw ≤ S.mM) (hG : G.LieInput) {rM : ℝ}
+theorem remainder_local_iQ {md : ℕ} (hmd : md ≤ S.mM) (hG : G.LieInput) {rM : ℝ}
     (σ : CoordSetting G (r0 (hS S) rM) (hS S) S.mT S.k n)
     (U : Config N (SequenceAverages.N0 (oldSeq S n))) {α₀ a₄ B_H C₆ : ℝ}
-    (d : RetainedCriticalSolutionData (S := oldSeq (reblockOf S mw hmw) n) hG U α₀ a₄ B_H C₆)
+    (d : RetainedCriticalSolutionData (S := oldSeq (reblockOf S md hmd) n) hG U α₀ a₄ B_H C₆)
     [NeZero (SequenceAverages.N0 (oldSeq S n))]
     (hM6 : 6 ≤ (oldSeq S n).L ^ (oldSeq S n).mM) (hnk : n ≤ (oldSeq S n).k)
     (hh : 1 ≤ hS S) (hmT : 1 ≤ S.mT) (hj : n < S.k) (hrM : 0 < rM)
@@ -124,8 +124,8 @@ theorem remainder_local_iQ (hmw : mw ≤ S.mM) (hG : G.LieInput) {rM : ℝ}
       GoodAt σ.Vref (up (hS S) S.mT S.k n y) (hS S))
     (g : ℝ) {r₀ : ℝ} (hr₀ : 0 < r₀)
     (hreal : ∀ A : Form1 N (nn (hS S) S.mT S.k n), (∀ μ x, A μ x ∈ G.lie) → ‖A‖ < r₀ →
-      EfF hG S n mw hmw σ U d g A = -(1 / 2) * ((g : ℂ) ^ 2)⁻¹ * uQuad hG S n σ U (σ.Cmap ((g : ℂ) • A)) +
-        ((g : ℂ) ^ 2)⁻¹ * gBracket hG S n mw hmw σ U d (σ.Cmap ((g : ℂ) • A)))
+      EfF hG S n md hmd σ U d g A = -(1 / 2) * ((g : ℂ) ^ 2)⁻¹ * uQuad hG S n σ U (σ.Cmap ((g : ℂ) • A)) +
+        ((g : ℂ) ^ 2)⁻¹ * gBracket hG S n md hmd σ U d (σ.Cmap ((g : ℂ) • A)))
     -- the walk sequence and the families of `prop:parameter-field`
     {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R}
     (hD : GridDirichlet (TT) hM hR (Set.univ : Set (Tor (ellT (TT).L (TT).mT)))) {RW : ℕ}
@@ -200,12 +200,12 @@ theorem remainder_local_iQ (hmw : mw ≤ S.mM) (hG : G.LieInput) {rM : ℝ}
     (hMono : ∀ Yc, PFMono hG S.mM n Yc κ₁ β ccube cE γ RX ωH KH ω0 K0 ωT KT c₁₂ a₃ a₅)
     (hVref : σ.Vref = Vq (hS S) S.mT S.k (Quad.move U' v).U n) :
     ∃ r > 0, ∀ A : Form1 N (nn (hS S) S.mT S.k n), A ∈ lieForms hG → ‖A‖ < r →
-      fluctRemainder hG S n mw hmw σ U d g A =
+      fluctRemainder hG S n md hmd σ U d g A =
         ∑ Y ∈ (lat_piSide_finite (S := TT) hmn).toFinset.powerset,
           (VgQ S n mw hmw' hC hD ωH KH ω0 K0 ωT KT a₃ a₅ hG hmn σ.cset σ.bset rM g Yy (Quad.move U' v) Y A +
             VJQ S n mw hmw' hC hG σ.cset σ.bset rM g Yr (Quad.move U' v) Y A) := by
   classical
-  obtain ⟨r, hr, H⟩ := remainder_local_i S n mw hmw' hC hmw hG σ U d hM6 hnk hh hmT hj hrM hW hcritA hgood g hr₀
+  obtain ⟨r, hr, H⟩ := remainder_local_i S n mw hmw' hC hmd hG σ U d hM6 hnk hh hmT hj hrM hW hcritA hgood g hr₀
     hreal hD hPF hLoc hc₁₂ hκ1 hκ₁ hmn U' v hUe hv hskew hadm hexpH hHid Inv hexp0 hH0id hexpT hTid hJ hsrc hcrit ha₃
     ha₄ ha₅ hγ0 F hF Yy hYy Yr hYr
   have hκ₁0 : 0 < κ₁ := by linarith only [hκ1, hκ₁]

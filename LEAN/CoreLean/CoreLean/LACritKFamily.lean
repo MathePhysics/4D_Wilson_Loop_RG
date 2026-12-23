@@ -11,8 +11,10 @@ are holomorphic jointly in `t` and the field.
 * `critK_family_analyticAt`: if the data hold at every `t ∈ O` and the field bounds at every `(t, 𝓗) ∈ O × W`, then
   `(t, 𝓗) ↦ critK(e^{ia₀F(t)}U₀, U₀, F(t), 𝓗)` is holomorphic on `O × W` (at each point, `critK_eq_J0` with the current of
   that point and `critK_pair_differentiable`, composed with `(t, 𝓗) ↦ (P𝓗, F(t)|_{□₀})`; Osgood,
-  `analyticOnNhd_of_differentiableOn`).
-* `CritCubeData`, `critK_family_analyticAt`. -/
+  `analyticOnNhd_of_differentiableOn`). At the critical pair of `t₀`, the function is moreover continuous in a parameter
+  of the old terms and the field (`ParamCont`, `prop:localised-action`(iv)), by the last conjunct of
+  `critK_pair_differentiable`.
+* `CritCubeData`, `ParamCont`, `critK_family_analyticAt`. -/
 
 open Set
 open scoped Matrix.Norms.L2Operator
@@ -46,6 +48,21 @@ def CritCubeData {hG : G.LieInput} {S : SeqDom} (Q : PairSetting hG S) {n : ℕ}
   (∀ μ x, x ∈ bondsOf (fineSet S (cube0 S m k.1)) μ →
         (pairConfig S (restrictPair S (cube0 S m k.1) UY (current (aC S) hG UY))).gauge (cubeTheta g (restrictPair S (cube0 S m k.1) UY (current (aC S) hG UY)) (restrictSupport S (fineSet S (cube0 S m k.1)) U₀) (restrictForm S (cube0 S m k.1) F)) μ x = expU ((Complex.I * aC S) • g.h (restrictPair S (cube0 S m k.1) UY (current (aC S) hG UY)) (restrictSupport S (fineSet S (cube0 S m k.1)) U₀) (restrictForm S (cube0 S m k.1) F) μ x))
 
+/-- **Continuity in a parameter** (`prop:localised-action`(iv)): for every family `y ↦ T(y)` of regular terms with the
+constants `α₀, α₁, E₀, κ`, continuous in `y` at the real pairs of `pairSpace₂`, coefficients `y ↦ β(y)` continuous in
+`y`, and every continuous family of fields `y ↦ 𝓗(y)` with `𝓗(y₀) = 𝓗₀`, the function `y ↦ K(E(y), β(y), 𝓗(y))` is
+continuous at `y₀`. -/
+def ParamCont {hG : G.LieInput} {S : SeqDom} (Q : PairSetting hG S) (α₀ α₁ E₀ κ : ℝ)
+    (K : (ℕ → TermFamily (N := N) S) → (ℕ → ℝ) → Form1 N (SequenceAverages.N0 S) → ℂ)
+    (H₀ : Form1 N (SequenceAverages.N0 S)) : Prop :=
+  ∀ {Y : Type} [TopologicalSpace Y] (Ef : Y → ℕ → TermFamily (N := N) S) (βf : Y → ℕ → ℝ)
+    (Tf : Y → ∀ j : ℕ, RegularTerms (S := S) Q j α₀ α₁ E₀ κ), (∀ y j, Ef y j = (Tf y j).E) →
+    (∀ j, Continuous fun y => βf y j) →
+    (∀ j X, IsLocDomain S j X → ∀ z, ∀ q ∈ pairSpace₂ Q j X α₀ α₁, (∀ b, q.1 b ∈ G.carrier) →
+      (∀ b, q.2 b ∈ G.lie) → Continuous fun y => (Tf y j).E X q z) →
+    ∀ (Hc : Y → Form1 N (SequenceAverages.N0 S)), Continuous Hc → ∀ y₀, Hc y₀ = H₀ →
+      ContinuousAt (fun y => K (Ef y) (βf y) (Hc y)) y₀
+
 open Classical in
 /-- **`𝖪_□` at the critical pairs of a holomorphic family is holomorphic** (see the module documentation). -/
 theorem critK_family_analyticAt (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)
@@ -76,11 +93,13 @@ theorem critK_family_analyticAt (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsCl
     ∀ (η : ℝ), 0 < η →
       (∀ t ∈ O, ∀ H ∈ W, (∀ μ x, formProj hG H μ x ∈ G.lieC) ∧
         FieldBounds S (cube4 S m k.1) m (pairConfig S (restrictPair S (cube0 S m k.1) (AverageHolo.moveC U₀ (aC S • Ff t)) (current (aC S) hG (AverageHolo.moveC U₀ (aC S • Ff t))))) Q.βd η (formProj hG H)) →
-      Cct * (η + C₁₇ * (S.L : ℝ) ^ S.mM * α₀') ≤ 1 → Cct * (η + C₁₇ * (S.L : ℝ) ^ S.mM * α₀') ≤ min α₀ α₁ →
+      Cct * (η + C₁₇ * (S.L : ℝ) ^ S.mM * α₀') ≤ 1 → 1 ≤ (S.L : ℝ) ^ OD.Nt * min α₀ α₁ →
     ∀ {t₀ : T} {H₀ : Form1 N (SequenceAverages.N0 S)}, t₀ ∈ O → H₀ ∈ W →
       AnalyticAt ℂ (fun p : T × Form1 N (SequenceAverages.N0 S) =>
-        critK Q OD E β m k cZ g (AverageHolo.moveC U₀ (aC S • Ff p.1)) U₀ (Ff p.1) p.2) (t₀, H₀) := by
-  obtain ⟨c₀, a, Cct, hc₀, ha, hCct, hKP⟩ := critK_pair_differentiable G hG hGc hconn hN R₀ hL11 P₀ hP₀
+        critK Q OD E β m k cZ g (AverageHolo.moveC U₀ (aC S • Ff p.1)) U₀ (Ff p.1) p.2) (t₀, H₀) ∧
+      ParamCont Q α₀ α₁ E₀ κ (fun E' β' H => critK Q OD E' β' m k cZ g (AverageHolo.moveC U₀ (aC S • Ff t₀)) U₀ (Ff t₀) H)
+        H₀ := by
+  obtain ⟨c₀, a, Cct, hc₀, ha, hCct, hKP⟩ := critK_pair_differentiable.{0} G hG hGc hconn hN R₀ hL11 P₀ hP₀
   refine ⟨c₀, a, Cct, hc₀, ha, hCct, ?_⟩
   intro S Q hSL hSame hϱ hM hβd h10 hM6 n hn hR hΩ hL OD E β cZ m hm hm1 k c α₀' α₁' hα₀' hα₁' hsm C₁₇ g hgw hC₁₇ h16
     hdec hgh T _ _ _ U₀ Ff O hO hFf W hW hD α₀ α₁ E₀ κ hα₀ hα₁ hα₀a hα₁a T' hET η hη hHW hC1 hC2 t₀ H₀ ht₀ hH₀
@@ -88,13 +107,22 @@ theorem critK_family_analyticAt (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsCl
   set RL : Form1 N (SequenceAverages.N0 S) →L[ℂ] (XBonds S (cube0 S m k.1) → Mat) :=
     LinearMap.toContinuousLinearMap
       { toFun := restrictForm S (cube0 S m k.1), map_add' := fun _ _ => rfl, map_smul' := fun _ _ => rfl } with hRL
-  refine (HoloOsgood.analyticOnNhd_of_differentiableOn (hO.prod hW) ?_) (t₀, H₀) ⟨ht₀, hH₀⟩
+  refine ⟨(HoloOsgood.analyticOnNhd_of_differentiableOn (hO.prod hW) ?_) (t₀, H₀) ⟨ht₀, hH₀⟩, ?_⟩
+  swap
+  · -- the continuity at `(t₀, 𝓗₀)`: the last conjunct of `critK_pair_differentiable` at `P𝓗₀`
+    intro Y _ Ef βf Tf hETf hβc hEc Hc hHc y₀ hy₀
+    obtain ⟨hq, hh1, hh2, hh3, hland, hgauge⟩ := hD t₀ ht₀
+    obtain ⟨hHl, hFB⟩ := hHW t₀ ht₀ H₀ hH₀
+    exact (hKP S Q hSL hSame hϱ hM hβd h10 hM6 hn hR hΩ hL OD E β cZ m hm hm1 k c hα₀' hα₁' hsm C₁₇ g hgw hC₁₇ h16
+      hdec U₀ _ (Ff t₀) rfl hq hh1 hh2 hh3 hland hgauge hα₀ hα₁ hα₀a hα₁a T' hET (formProj hG H₀) η hη hHl hFB hC1
+      hC2).2 Ef βf Tf hETf hβc hEc Hc hHc y₀ (by rw [hy₀])
   intro p hp
   obtain ⟨ht, hH⟩ := hp
   obtain ⟨hq, hh1, hh2, hh3, hland, hgauge⟩ := hD p.1 ht
   obtain ⟨hHl, hFB⟩ := hHW p.1 ht p.2 hH
   have hd := hKP S Q hSL hSame hϱ hM hβd h10 hM6 hn hR hΩ hL OD E β cZ m hm hm1 k c hα₀' hα₁' hsm C₁₇ g hgw hC₁₇ h16
     hdec U₀ _ (Ff p.1) rfl hq hh1 hh2 hh3 hland hgauge hα₀ hα₁ hα₀a hα₁a T' hET (formProj hG p.2) η hη hHl hFB hC1 hC2
+    |>.1
   have hcomp : DifferentiableAt ℂ (fun p' : T × Form1 N (SequenceAverages.N0 S) =>
       (formProj hG p'.2, RL (Ff p'.1))) p :=
     ((formProj hG).differentiableAt.comp p differentiableAt_snd).prodMk

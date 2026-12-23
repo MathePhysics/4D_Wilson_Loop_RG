@@ -186,7 +186,7 @@ theorem use_perS_final {G : GaugeGroup N} (hG : G.LieInput) (R₀ : SeqDom) (h28
     let RX := 50 * R₀.L
     let RW := 200 * R₀.L
     let δI := min δu θU / 2 ^ 24
-    ∀ {rM : ℝ} (S : SeqDom) (n : ℕ), S.L = R₀.L → n < S.k → 12 * S.L ≤ S.R →
+    ∀ {rM : ℝ} (S : SeqDom) (n : ℕ), S.L = R₀.L → n < S.k → 27 ≤ S.R →
     ∀ (mw' : ℕ) (hmw : mw' ≤ (oldSeq S n).mM) (hC : RetainedBaseCells (oldSeq S n) mw'),
     (walkSeq S n mw' hmw hC).mM = mM →
     ∀ (hM : 12 ≤ (walkSeq S n mw' hmw hC).L ^ (walkSeq S n mw' hmw hC).mM)
@@ -502,7 +502,7 @@ theorem use_after_mM {G : GaugeGroup N} (hG : G.LieInput) (R₀ : SeqDom) (h28 :
     let δI := min δu θU / 2 ^ 24
     ∃ (CI γU : ℝ), 0 ≤ CI ∧ 0 < γU ∧
     ∀ γ : ℝ, 0 < γ → γ ≤ γU →
-    ∀ {rM : ℝ} (S : SeqDom) (n : ℕ), S.L = R₀.L → n < S.k → 12 * S.L ≤ S.R →
+    ∀ {rM : ℝ} (S : SeqDom) (n : ℕ), S.L = R₀.L → n < S.k → 27 ≤ S.R →
     ∀ (mw' : ℕ) (hmw : mw' ≤ (oldSeq S n).mM) (hC : RetainedBaseCells (oldSeq S n) mw'),
     (walkSeq S n mw' hmw hC).mM = mM →
     ∀ (hM : 12 ≤ (walkSeq S n mw' hmw hC).L ^ (walkSeq S n mw' hmw hC).mM)

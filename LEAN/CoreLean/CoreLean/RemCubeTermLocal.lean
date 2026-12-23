@@ -7,7 +7,7 @@ import CoreLean.ParamTermCongr
 /-! # The cube terms of `𝐕_g(Y)` are local
 
 `lem:remainder-local`(ii): the term `term l σ' (F^{σ'}(Φ; A)) 0` of a lift, at two quadruples admissible on
-`Y(σ')` which agree there, and at `A`, `A'` which agree at the bonds whose points lie in `Y(σ')`, are equal: the
+`Y(σ')` which agree there, and at `A`, `A'` which agree at the bonds with both ends in `Y(σ')`, are equal: the
 functions of the parameters are holomorphic on the polydisc of the radius `e^κ` (`cubeFQ_analyticAt_s`, from
 `cubeFun_quad_analyticAt` at the constant family), and they agree there (`cubeFQ_local`, with the rows by
 `rowsQ_local`), so their terms agree (`term_congr_on`; `cube_term_local`).
@@ -107,7 +107,7 @@ theorem cubeFQ_analyticAt_s {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤
 
 
 /-- **The term of a lift is local**: at two quadruples admissible on `Y(σ')` which agree there, and at `A`, `A'`
-which agree at the bonds whose points lie in `Y(σ')`, with small data. -/
+which agree at the bonds with both ends in `Y(σ')`, with small data. -/
 theorem cube_term_local {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R}
     (hD : GridDirichlet (TT) hM hR (Set.univ : Set (Tor (ellT (TT).L (TT).mT)))) {RW : ℕ}
     {IH I0 IT : Type} {ωH : IH → RWalk hD RW}
@@ -141,6 +141,8 @@ theorem cube_term_local {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT
       (YSigma (S := TT) S.mM n (stepYc S n mw hmw' hC k) (finT σ' : Set (Tor (ellT (TT).L (TT).mT)))))
     (A₁ A₂ : Form1 N (nn (hS S) S.mT S.k n))
     (hA : ∀ μ z, levelPoint S n z ∈ stepYc S n mw hmw' hC k ∪
+        ⋃ c ∈ (finT σ' : Set (Tor (ellT (TT).L (TT).mT))), cell (piSide (S := TT) S.mM n) c →
+      levelPoint S n (z + unit _ μ) ∈ stepYc S n mw hmw' hC k ∪
         ⋃ c ∈ (finT σ' : Set (Tor (ellT (TT).L (TT).mT))), cell (piSide (S := TT) S.mM n) c → A₁ μ z = A₂ μ z)
     (h𝔟₁ : Real.exp (112 * κp) * retainedTripleSetLayerNorm (ZSigma hD S.mM n (stepYc S n mw hmw' hC k) (finT σ'))
       (fun _ => 1) (rowsOf (ZSigma hD S.mM n (stepYc S n mw hmw' hC k) (finT σ'))

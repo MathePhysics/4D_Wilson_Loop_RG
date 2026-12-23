@@ -39,10 +39,10 @@ local notation "TT" => WalkFamilies.walkSeq S n mw hmw' hC
 open Classical in
 /-- **`lem:remainder-local`(i) on the polydisc `g‖A‖ < r₁`**, at a real setting, where the gauge-fixing terms and the
 local terms are holomorphic there. -/
-theorem remainder_local_i_ball (hmw : mw ≤ S.mM) (hG : G.LieInput) {rM : ℝ}
+theorem remainder_local_i_ball {md : ℕ} (hmd : md ≤ S.mM) (hG : G.LieInput) {rM : ℝ}
     (σ : CoordSetting G (r0 (hS S) rM) (hS S) S.mT S.k n)
     (U : Config N (SequenceAverages.N0 (oldSeq S n))) {α₀ a₄ B_H C₆ : ℝ}
-    (d : RetainedCriticalSolutionData (S := oldSeq (reblockOf S mw hmw) n) hG U α₀ a₄ B_H C₆)
+    (d : RetainedCriticalSolutionData (S := oldSeq (reblockOf S md hmd) n) hG U α₀ a₄ B_H C₆)
     [NeZero (SequenceAverages.N0 (oldSeq S n))]
     (hM6 : 6 ≤ (oldSeq S n).L ^ (oldSeq S n).mM) (hnk : n ≤ (oldSeq S n).k)
     (hh : 1 ≤ hS S) (hmT : 1 ≤ S.mT) (hj : n < S.k) (hrM : 0 < rM)
@@ -52,8 +52,8 @@ theorem remainder_local_i_ball (hmw : mw ≤ S.mM) (hG : G.LieInput) {rM : ℝ}
       GoodAt σ.Vref (up (hS S) S.mT S.k n y) (hS S))
     (g : ℝ) {r₀ : ℝ} (hr₀ : 0 < r₀)
     (hreal : ∀ A : Form1 N (nn (hS S) S.mT S.k n), (∀ μ x, A μ x ∈ G.lie) → ‖A‖ < r₀ →
-      EfF hG S n mw hmw σ U d g A = -(1 / 2) * ((g : ℂ) ^ 2)⁻¹ * uQuad hG S n σ U (σ.Cmap ((g : ℂ) • A)) +
-        ((g : ℂ) ^ 2)⁻¹ * gBracket hG S n mw hmw σ U d (σ.Cmap ((g : ℂ) • A)))
+      EfF hG S n md hmd σ U d g A = -(1 / 2) * ((g : ℂ) ^ 2)⁻¹ * uQuad hG S n σ U (σ.Cmap ((g : ℂ) • A)) +
+        ((g : ℂ) ^ 2)⁻¹ * gBracket hG S n md hmd σ U d (σ.Cmap ((g : ℂ) • A)))
     -- the walk sequence and the families of `prop:parameter-field`
     {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R}
     (hD : GridDirichlet (TT) hM hR (Set.univ : Set (Tor (ellT (TT).L (TT).mT)))) {RW : ℕ}
@@ -136,10 +136,10 @@ theorem remainder_local_i_ball (hmw : mw ≤ S.mM) (hG : G.LieInput) {rM : ℝ}
     (hrMG : rM ≤ rL / (16 * Lr (hS S)))
     (ha8 : (2 + 4 * Lr (hS S) ^ 3 * Cul (hS S) rM) * r₁ ≤ a7 (hS S) rM)
     (hFA : RetainedFixedOneAnalytic d)
-    (hPot : RetainedPotentialProperties (S := (oldSeq (reblockOf S mw hmw) n)) hG
-      (retainedLinearisingRadius (oldSeq (reblockOf S mw hmw) n).L d.c₄ d.κ d.κ' d.B)
-      (fun A : lieForms (n := SequenceAverages.N0 (oldSeq (reblockOf S mw hmw) n)) hG =>
-        retainedPotentialPi (S := (oldSeq (reblockOf S mw hmw) n)) hG Set.univ U (current (PairConcrete.aC (oldSeq (reblockOf S mw hmw) n)) hG U) d.D A.val))
+    (hPot : RetainedPotentialProperties (S := (oldSeq (reblockOf S md hmd) n)) hG
+      (retainedLinearisingRadius (oldSeq (reblockOf S md hmd) n).L d.c₄ d.κ d.κ' d.B)
+      (fun A : lieForms (n := SequenceAverages.N0 (oldSeq (reblockOf S md hmd) n)) hG =>
+        retainedPotentialPi (S := (oldSeq (reblockOf S md hmd) n)) hG Set.univ U (current (PairConcrete.aC (oldSeq (reblockOf S md hmd) n)) hG U) d.D A.val))
     (hBH : 0 ≤ B_H)
     (hrW : B_H * ((1 + 2 * Lr (hS S) ^ 3 * Cul (hS S) rM) * r₁ + 2 * Lr (hS S) ^ 3 * Cul (hS S) rM * ((1 + 2 * Lr (hS S) ^ 3 * Cul (hS S) rM) * r₁) ^ 2) < a₄)
     -- the gauge-fixing terms and the local terms are holomorphic on the polydisc
@@ -152,12 +152,12 @@ theorem remainder_local_i_ball (hmw : mw ≤ S.mM) (hG : G.LieInput) {rM : ℝ}
           A₀ ∧
         AnalyticAt ℂ (VJQ S n mw hmw' hC hG σ.cset σ.bset rM g Yr (Quad.move U' v) Y) A₀) :
     ∀ A : Form1 N (nn (hS S) S.mT S.k n), A ∈ lieForms hG → ‖(g : ℂ) • A‖ < r₁ →
-      fluctRemainder hG S n mw hmw σ U d g A =
+      fluctRemainder hG S n md hmd σ U d g A =
         ∑ Y ∈ (lat_piSide_finite (S := TT) hmn).toFinset.powerset,
           (VgQ S n mw hmw' hC hD ωH KH ω0 K0 ωT KT a₃ a₅ hG hmn σ.cset σ.bset rM g Yy (Quad.move U' v) Y A +
             VJQ S n mw hmw' hC hG σ.cset σ.bset rM g Yr (Quad.move U' v) Y A) := by
   classical
-  obtain ⟨r, hr, H⟩ := remainder_local_iQ S n mw hmw' hC hmw hG σ U d hM6 hnk hh hmT hj hrM hW hcritA hgood g hr₀
+  obtain ⟨r, hr, H⟩ := remainder_local_iQ S n mw hmw' hC hmd hG σ U d hM6 hnk hh hmT hj hrM hW hcritA hgood g hr₀
     hreal hD hPF hLoc hc₁₂ hκ1 hκ₁ hmn U' v hUe hv hskew hadm hexpH hHid Inv hexp0 hH0id hexpT hTid hJ hsrc hcrit ha₃
     ha₄ ha₅ hγ0 F hF Yy hYy Yr hYr hMono hVref
   have hL0 : 0 ≤ Lr (hS S) := (Lr_pos (hS S)).le
@@ -173,7 +173,7 @@ theorem remainder_local_i_ball (hmw : mw ≤ S.mM) (hG : G.LieInput) {rM : ℝ}
     exact (Finset.sum_fiberwise_of_maps_to (fun r hr => Finset.mem_powerset.2 (hYr r hr)) _).symm
   -- the left side is holomorphic on the polydisc
   have hLa : ∀ A₀ : Form1 N (nn (hS S) S.mT S.k n), A₀ ∈ lieForms hG → ‖(g : ℂ) • A₀‖ < r₁ →
-      AnalyticAt ℂ (fluctRemainder hG S n mw hmw σ U d g) A₀ := by
+      AnalyticAt ℂ (fluctRemainder hG S n md hmd σ U d g) A₀ := by
     intro A₀ hA₀ hA₀r
     have hgA0 := norm_nonneg ((g : ℂ) • A₀)
     have h1K : 0 < 1 + 2 * Lr (hS S) ^ 3 * Cul (hS S) rM := by linarith only [hK]
@@ -197,7 +197,7 @@ theorem remainder_local_i_ball (hmw : mw ≤ S.mM) (hG : G.LieInput) {rM : ℝ}
         (constraintRowL S n (Bprime σ ((g : ℂ) • A₀))) < a₄ :=
       lt_of_le_of_lt (mul_le_mul_of_nonneg_left ((hlay.trans hBq).trans hX) hBH) hrW
     have hW' := Wfun_analyticAt_small hG d hFA hPot hmem hbs'
-    refine fluctRemainder_analyticAt_of hG S n mw hmw σ U d hh hmT hj hrM g A₀ hC1 hW' (fun y hy => ?_) ?_
+    refine fluctRemainder_analyticAt_of hG S n md hmd σ U d hh hmT hj hrM g A₀ hC1 hW' (fun y hy => ?_) ?_
     · rw [gaugeY_eq_W]
       exact hGa A₀ hA₀ hA₀r y hy
     · have e : (fun A => ∑ r ∈ σ.cset.disjSum σ.bset, jacR hG σ g r A) =
@@ -212,7 +212,7 @@ theorem remainder_local_i_ball (hmw : mw ≤ S.mM) (hG : G.LieInput) {rM : ℝ}
           VJQ S n mw hmw' hC hG σ.cset σ.bset rM g Yr (Quad.move U' v) Y A)) A₀ := fun A₀ hA₀ hA₀r =>
     Finset.analyticAt_fun_sum _ fun Y hY => (hVa A₀ hA₀ hA₀r Y hY).1.add (hVa A₀ hA₀ hA₀r Y hY).2
   -- the identity theorem on the `𝔤^c`-valued forms of the polydisc
-  obtain ⟨Lf, hLf⟩ : ∃ Lf : Form1 N (nn (hS S) S.mT S.k n) → ℂ, Lf = fluctRemainder hG S n mw hmw σ U d g :=
+  obtain ⟨Lf, hLf⟩ : ∃ Lf : Form1 N (nn (hS S) S.mT S.k n) → ℂ, Lf = fluctRemainder hG S n md hmd σ U d g :=
     ⟨_, rfl⟩
   obtain ⟨Rf, hRf⟩ : ∃ Rf : Form1 N (nn (hS S) S.mT S.k n) → ℂ, Rf = fun A => ∑ Y ∈ (lat_piSide_finite (S := TT) hmn).toFinset.powerset,
       (VgQ S n mw hmw' hC hD ωH KH ω0 K0 ωT KT a₃ a₅ hG hmn σ.cset σ.bset rM g Yy (Quad.move U' v) Y A +

@@ -1,4 +1,5 @@
 import CoreLean.RemLocalIStep
+import CoreLean.LAChartReblock
 import CoreLean.RemCubeTerms
 import CoreLean.RemSmallRows
 import CoreLean.RemPhiHolo
@@ -99,10 +100,10 @@ lemma stepCells_lat (k : Fin 4 → Fin (StepCubes.stepQ (oldSeq S n) n)) :
 
 open Classical in
 /-- **`lem:remainder-local`(i) near `A = 0`** (see the module documentation). -/
-theorem remainder_local_i (hmw : mw ≤ S.mM) (hG : G.LieInput) {rM : ℝ}
+theorem remainder_local_i {md : ℕ} (hmd : md ≤ S.mM) (hG : G.LieInput) {rM : ℝ}
     (σ : CoordSetting G (r0 (hS S) rM) (hS S) S.mT S.k n)
     (U : Config N (SequenceAverages.N0 (oldSeq S n))) {α₀ a₄ B_H C₆ : ℝ}
-    (d : RetainedCriticalSolutionData (S := oldSeq (reblockOf S mw hmw) n) hG U α₀ a₄ B_H C₆)
+    (d : RetainedCriticalSolutionData (S := oldSeq (reblockOf S md hmd) n) hG U α₀ a₄ B_H C₆)
     [NeZero (SequenceAverages.N0 (oldSeq S n))]
     (hM6 : 6 ≤ (oldSeq S n).L ^ (oldSeq S n).mM) (hnk : n ≤ (oldSeq S n).k)
     (hh : 1 ≤ hS S) (hmT : 1 ≤ S.mT) (hj : n < S.k) (hrM : 0 < rM)
@@ -112,8 +113,8 @@ theorem remainder_local_i (hmw : mw ≤ S.mM) (hG : G.LieInput) {rM : ℝ}
       GoodAt σ.Vref (up (hS S) S.mT S.k n y) (hS S))
     (g : ℝ) {r₀ : ℝ} (hr₀ : 0 < r₀)
     (hreal : ∀ A : Form1 N (nn (hS S) S.mT S.k n), (∀ μ x, A μ x ∈ G.lie) → ‖A‖ < r₀ →
-      EfF hG S n mw hmw σ U d g A = -(1 / 2) * ((g : ℂ) ^ 2)⁻¹ * uQuad hG S n σ U (σ.Cmap ((g : ℂ) • A)) +
-        ((g : ℂ) ^ 2)⁻¹ * gBracket hG S n mw hmw σ U d (σ.Cmap ((g : ℂ) • A)))
+      EfF hG S n md hmd σ U d g A = -(1 / 2) * ((g : ℂ) ^ 2)⁻¹ * uQuad hG S n σ U (σ.Cmap ((g : ℂ) • A)) +
+        ((g : ℂ) ^ 2)⁻¹ * gBracket hG S n md hmd σ U d (σ.Cmap ((g : ℂ) • A)))
     -- the walk sequence and the families of `prop:parameter-field`
     {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R}
     (hD : GridDirichlet (TT) hM hR (Set.univ : Set (Tor (ellT (TT).L (TT).mT)))) {RW : ℕ}
@@ -185,7 +186,7 @@ theorem remainder_local_i (hmw : mw ≤ S.mM) (hG : G.LieInput) {rM : ℝ}
     (Yr : (Fin 4 × CoarseL (hS S) S.mT S.k n) ⊕ (Fin 4 × FineL (hS S) S.mT S.k n) → Finset (Tor (ellT (TT).L (TT).mT)))
     (hYr : ∀ q ∈ σ.cset.disjSum σ.bset, Yr q ⊆ (lat_piSide_finite (S := TT) hmn).toFinset) :
     ∃ r > 0, ∀ A : Form1 N (nn (hS S) S.mT S.k n), A ∈ lieForms hG → ‖A‖ < r →
-      fluctRemainder hG S n mw hmw σ U d g A =
+      fluctRemainder hG S n md hmd σ U d g A =
         ∑ Y ∈ (lat_piSide_finite (S := TT) hmn).toFinset.powerset,
           (Vg (g : ℂ) Finset.univ (fun k => stepCellsW S n mw hmw' hC k)
             (fun k => cubeT (stepSigma0 S n mw hmw' hC hmn k)
@@ -210,7 +211,8 @@ theorem remainder_local_i (hmw : mw ≤ S.mM) (hG : G.LieInput) {rM : ℝ}
     Finset.disjoint_left.2 fun c hc hc' =>
       (Finset.mem_filter.1 hc).2 (Set.subset_iUnion₂_of_subset c hc' subset_rfl)
   -- the critical data at the quadruple of the walks
-  obtain ⟨d', hd', hc4, hκd, hκd', hBd⟩ := critData_cast hG (T := TT) hUe d
+  obtain ⟨d', hd', hc4, hκd, hκd', hBd⟩ := critData_cast hG (T := TT) hUe (chartReblock hG S n d mw hmw')
+  replace hd' := hd'.trans (criticalSolution_chartReblock hG S n d mw hmw')
   have hRd : 0 < retainedLinearisingRadius (TT).L d'.c₄ d'.κ d'.κ' d'.B := by
     have := d'.argument_small
     linarith only [this, ha₄]
@@ -257,12 +259,12 @@ theorem remainder_local_i (hmw : mw ≤ S.mM) (hG : G.LieInput) {rM : ℝ}
   have hF1 : ∀ k, ∀ A : Form1 N (nn (hS S) S.mT S.k n), A ∈ lieForms hG → ‖A‖ < min r₀ ρ →
       F k A (fun _ => 1) = DirectAction.phiBox (StepCubes.stepZeta (oldSeq S n) n k) U (a0 (oldSeq S n))
         (formP (⋃ c ∈ StepCubes.stepCells (oldSeq S n) n k, cell (StepCubes.stepSide (oldSeq S n) n) c)
-          (retainedCriticalSolution (S := oldSeq (reblockOf S mw hmw) n) d
+          (retainedCriticalSolution (S := oldSeq (reblockOf S md hmd) n) d
             (rowsProj (ι := retainedLayerBonds (oldSeq S n) Set.univ) hG
               (constraintRowL S n (Bprime σ ((g : ℂ) • A)))))) -
       DirectAction.phiBox (StepCubes.stepZeta (oldSeq S n) n k) U (a0 (oldSeq S n))
         (formP (⋃ c ∈ StepCubes.stepCells (oldSeq S n) n k, cell (StepCubes.stepSide (oldSeq S n) n) c)
-          (retainedCriticalSolution (S := oldSeq (reblockOf S mw hmw) n) d 0)) := by
+          (retainedCriticalSolution (S := oldSeq (reblockOf S md hmd) n) d 0)) := by
     intro k A _ hAr
     have hAρ : ‖A‖ < ρ := hAr.trans_le (min_le_right _ _)
     have hZ : (paramField hG S.mM n (stepYc S n mw hmw' hC k) (stepSigma0 S n mw hmw' hC hmn k) ωH KH ω0 K0 ωT KT
@@ -294,7 +296,7 @@ theorem remainder_local_i (hmw : mw ≤ S.mM) (hG : G.LieInput) {rM : ℝ}
         (by rw [hc4, hκd, hκd', hBd] at hr ⊢; exact hr) hγ0
     rw [hF k A (fun _ => 1), hZ, hZ0, hd']
     rfl
-  obtain ⟨r, hr, hres⟩ := remainder_local_i_step hG S n mw hmw σ U d hM6 hnk hh hmT hj hrM hW hcritA hgood g
+  obtain ⟨r, hr, hres⟩ := remainder_local_i_step hG S n md hmd σ U d hM6 hnk hh hmT hj hrM hW hcritA hgood g
     (lt_min hr₀ hρ) (fun A hA hAr => hreal A hA (hAr.trans_le (min_le_left _ _)))
     (lat_piSide_finite (S := TT) hmn).toFinset (fun k => stepCellsW S n mw hmw' hC k) hYcU
     (fun k => stepSigma0 S n mw hmw' hC hmn k) hσ₀U hdis
@@ -306,7 +308,7 @@ theorem remainder_local_i (hmw : mw ≤ S.mM) (hG : G.LieInput) {rM : ℝ}
       rw [Finset.powerset_univ] at h
       convert h using 2)
     (fun k τ => (hCT k).2 τ)
-    (retainedCriticalSolution (S := oldSeq (reblockOf S mw hmw) n) d 0) hF1 Yy hYy Yr hYr
+    (retainedCriticalSolution (S := oldSeq (reblockOf S md hmd) n) d 0) hF1 Yy hYy Yr hYr
   exact ⟨r, hr, hres⟩
 
 end Final

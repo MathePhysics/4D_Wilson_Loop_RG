@@ -38,7 +38,7 @@ theorem parameter_field_uniform {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsCl
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (L : ℕ) (hL : 28 ≤ L) (β δ : ℝ)
     (hβ : 0 ≤ β) (hδ : 0 < δ) :
     ∃ cstar : ℝ, 0 < cstar ∧ ∀ (RW : ℕ) (B : ℝ), 0 < B →
-    ∃ (c₁₂ C₁₉ : ℝ) (R3 R5 : ℝ → ℝ), 0 < c₁₂ ∧ 0 ≤ C₁₉ ∧
+    ∃ (c₁₂ C₁₉ : ℝ) (R3 R5 : ℝ → ℝ), 0 < c₁₂ ∧ 0 ≤ C₁₉ ∧ (∀ κp, 0 < R3 κp ∧ 0 < R5 κp) ∧
     ∀ (S : SeqDom) {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R} {ΩD : Set (Tor (ellT S.L S.mT))}
       (hD : GridDirichlet S hM hR ΩD), S.L = L → 3 ≤ S.mM → 27 * ((20 + 2 * RW) * S.L) ≤ S.R →
       4 * (S.L : ℝ) + 2 < ((S.R * S.L ^ S.mM : ℕ) : ℝ) → 12 * (S.L : ℝ) ^ 2 ≤ ((S.L ^ S.mM : ℕ) : ℝ) →
@@ -146,7 +146,9 @@ theorem parameter_field_uniform {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsCl
   have t4 : 0 ≤ 48 * (N : ℝ) * (L : ℝ) ^ 3 := by positivity
   have t5 : 0 ≤ k := hk0.le
   refine ⟨D₀ / k ^ 7, C₁₉, fun κp => retainedLinearisingRadius L (c₄f κp) (κf κp) (κ'f κp) (cB * BTf κp), a₅f,
-    div_pos hD₀ (pow_pos hk0 7), by positivity, ?_⟩
+    div_pos hD₀ (pow_pos hk0 7), by positivity, fun κp => ?_, ?_⟩
+  · obtain ⟨-, -, -, h1, -, -, -, h2, -⟩ := hpr κp
+    exact ⟨(mul_pos four_pos h1).trans_le h2, h1⟩
   intro S hM hR ΩD hD hSL hM3 hsep hRM4 h12 h10 hnn P θb ϱ hGeo hPm ccube cE RX γ hc0 hcc hcE hγ0 IH ωH bH KH hHf
     hHL hHV hHr I0 ω0 b0 K0 h0f h0L h0V h0r IT ωT bT KT hTf hTL hTV hTr hTl hTfac hHread h0read m n Yc κp hMw hn hmn hκp hδM hlog
     hr hγE

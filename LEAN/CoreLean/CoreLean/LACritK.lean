@@ -91,7 +91,7 @@ theorem critK_v (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)
     ∀ (T : ∀ j : ℕ, RegularTerms (S := S) Q j α₀ α₁ E₀ κ), (∀ j, E j = (T j).E) →
     ∀ (H : Form1 N (SequenceAverages.N0 S)) (η : ℝ), 0 < η → (∀ μ x, H μ x ∈ G.lieC) →
       FieldBounds S (cube4 S m k.1) m (pairConfig S (restrictPair S (cube0 S m k.1) UY (current (aC S) hG UY))) Q.βd η H →
-      Cct * (η + C₁₇ * (S.L : ℝ) ^ S.mM * α₀') ≤ 1 → Cct * (η + C₁₇ * (S.L : ℝ) ^ S.mM * α₀') ≤ min α₀ α₁ →
+      Cct * (η + C₁₇ * (S.L : ℝ) ^ S.mM * α₀') ≤ 1 → 1 ≤ (S.L : ℝ) ^ OD.Nt * min α₀ α₁ →
     ∀ (v : Site (SequenceAverages.N0 S) → Matˣ) (U₀' UY' : Config N (SequenceAverages.N0 S))
       (F' : Form1 N (SequenceAverages.N0 S)), (∀ x, v x ∈ G.complexified) →
       restrictPair S (cube0 S m k.1) UY' (current (aC S) hG UY') = gaugePair S v (restrictPair S (cube0 S m k.1) UY (current (aC S) hG UY)) →
@@ -167,7 +167,7 @@ theorem critK_charts (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats
     ∀ (T : ∀ j : ℕ, RegularTerms (S := S) Q j α₀ α₁ E₀ κ), (∀ j, E j = (T j).E) →
     ∀ (H : Form1 N (SequenceAverages.N0 S)) (η : ℝ), 0 < η → (∀ μ x, H μ x ∈ G.lieC) →
       FieldBounds S (cube4 S m k.1) m (pairConfig S (restrictPair S (cube0 S m k.1) UY (current (aC S) hG UY))) Q.βd η H →
-      Cct * (η + C₁₇ * (S.L : ℝ) ^ S.mM * α₀') ≤ 1 → Cct * (η + C₁₇ * (S.L : ℝ) ^ S.mM * α₀') ≤ min α₀ α₁ →
+      Cct * (η + C₁₇ * (S.L : ℝ) ^ S.mM * α₀') ≤ 1 → 1 ≤ (S.L : ℝ) ^ OD.Nt * min α₀ α₁ →
     ∀ (v : Site (SequenceAverages.N0 S) → Matˣ) (U₀' UY' : Config N (SequenceAverages.N0 S))
       (F' : Form1 N (SequenceAverages.N0 S)), (∀ x, v x ∈ G.complexified) →
       (∀ μ x, x ∈ bondsOf (fineSet S (cube0 S m k.1)) μ → UY' μ x = (UY.gauge v) μ x) →

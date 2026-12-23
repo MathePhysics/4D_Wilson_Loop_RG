@@ -22,11 +22,11 @@ variable {N : ℕ}
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
 open Classical in
-/-- **The restriction to the bonds whose points lie in `C`.** -/
+/-- **The restriction to the bonds with both ends in `C`.** -/
 def projBonds (S : SeqDom) (n : ℕ) (C : Set (Tor (ellT S.L S.mT))) :
     Form1 N (nn (hS S) S.mT S.k n) →L[ℂ] Form1 N (nn (hS S) S.mT S.k n) :=
   LinearMap.toContinuousLinearMap
-    { toFun := fun A μ z => if levelPoint S n z ∈ C then A μ z else 0
+    { toFun := fun A μ z => if levelPoint S n z ∈ C ∧ levelPoint S n (z + unit _ μ) ∈ C then A μ z else 0
       map_add' := fun A B => by
         funext μ z
         simp only [Pi.add_apply]
@@ -39,7 +39,8 @@ def projBonds (S : SeqDom) (n : ℕ) (C : Set (Tor (ellT S.L S.mT))) :
 open Classical in
 lemma projBonds_apply (S : SeqDom) (n : ℕ) (C : Set (Tor (ellT S.L S.mT))) (A : Form1 N (nn (hS S) S.mT S.k n))
     (μ : Fin 4) (z : Site (nn (hS S) S.mT S.k n)) :
-    projBonds S n C A μ z = if levelPoint S n z ∈ C then A μ z else 0 := rfl
+    projBonds S n C A μ z =
+      if levelPoint S n z ∈ C ∧ levelPoint S n (z + unit _ μ) ∈ C then A μ z else 0 := rfl
 
 lemma projBonds_idem (S : SeqDom) (n : ℕ) (C : Set (Tor (ellT S.L S.mT))) :
     (projBonds (N := N) S n C).comp (projBonds S n C) = projBonds S n C := by
@@ -58,17 +59,18 @@ lemma norm_projBonds_le (S : SeqDom) (n : ℕ) (C : Set (Tor (ellT S.L S.mT))) (
   · rw [norm_zero]; exact norm_nonneg _
 
 lemma projBonds_eq_iff (S : SeqDom) (n : ℕ) (C : Set (Tor (ellT S.L S.mT))) (A A' : Form1 N (nn (hS S) S.mT S.k n)) :
-    projBonds S n C A = projBonds S n C A' ↔ ∀ μ z, levelPoint S n z ∈ C → A μ z = A' μ z := by
+    projBonds S n C A = projBonds S n C A' ↔
+      ∀ μ z, levelPoint S n z ∈ C → levelPoint S n (z + unit _ μ) ∈ C → A μ z = A' μ z := by
   classical
   constructor
-  · intro h μ z hz
+  · intro h μ z hz hz'
     have := congrFun (congrFun h μ) z
-    simpa only [projBonds_apply, if_pos hz] using this
+    simpa only [projBonds_apply, if_pos (And.intro hz hz')] using this
   · intro h
     funext μ z
     simp only [projBonds_apply]
     split_ifs with hz
-    · exact h μ z hz
+    · exact h μ z hz.1 hz.2
     · rfl
 
 end RetainedUnit

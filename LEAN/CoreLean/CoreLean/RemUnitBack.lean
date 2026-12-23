@@ -60,7 +60,9 @@ theorem unitForm_eq_uQuad (hG : G.LieInput) (S : SeqDom) {n : ℕ} (hn : n ≤ S
     (hL : IsUnit (kerLin (ι := retainedLayerBonds (oldSeq S n) Set.univ) (V := lieCE hG)
       (WalkLocal.retainedLayerGreenKernel hG U
         (WalkLocal.dirichletG1 hG Set.univ U (current (PairConcrete.aC (oldSeq S n)) hG U)) (ΩD := Set.univ))))
-    (hCurrent : WalkLocal.RetainedLandauCurrentClauses hG Set.univ U (current (PairConcrete.aC (oldSeq S n)) hG U))
+    (hRD : ∀ ν : LBond (oldSeq S n) → Mat, SFBounds.RsD (oldSeq S n) hG (fun _ => True) logM U 1
+      ((oldSeq S n).ef ⁻¹' Set.univ) (SequenceOperators.Ds1L (PairConcrete.aC (oldSeq S n)) U
+        (WalkLocal.dirichletH1 hG Set.univ U (current (PairConcrete.aC (oldSeq S n)) hG U) ν)) = 0)
     (hQc : ∀ A : Form1 N (SequenceAverages.N0 (oldSeq S n)),
       SequenceOperators.piF1 hG ((oldSeq S n).ef ⁻¹' (Set.univ : Set (Tor (ellT (oldSeq S n).L (oldSeq S n).mT))))
         A = A →
@@ -81,7 +83,7 @@ theorem unitForm_eq_uQuad (hG : G.LieInput) (S : SeqDom) {n : ℕ} (hn : n ≤ S
       · exact (G.lieCSubmodule hG).zero_mem
     · rw [hext]
       exact lift_lieC hG U (constraintRowL S n B) i x
-  rw [unitForm_eq_gamma hG S hn U σ B hBO hB2 hK hL hCurrent hQH]
+  rw [unitForm_eq_gamma hG S hn U σ B hBO hB2 hK hL hRD hQH]
   rfl
 
 end RetainedUnit

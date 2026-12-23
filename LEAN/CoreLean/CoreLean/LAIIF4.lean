@@ -239,7 +239,6 @@ theorem VpairQ_grid_crit (hG : GG.LieInput)
     (Uc U₀ : Config N (SequenceAverages.N0 G.S)) (Fc : Form1 N (SequenceAverages.N0 G.S))
     (Uc' U₀' : Config N (SequenceAverages.N0 G.S')) (Fc' : Form1 N (SequenceAverages.N0 G.S'))
     (AT : Form1 N (MultiscaleAverages.nn (hS G.S) G.S.mT G.S.k G.n))
-    (hn : 1 ≤ G.n)
     (hKC : ∀ Y₀ (hY₀ : Y₀ ⊆ Y) (c : {k : Fin 4 → Fin (stepQ G.S (Fin.last G.n)) // IsGood G.S (Fin.last G.n) k})
       (c' : {k : Fin 4 → Fin (stepQ G.S' (Fin.last G.n)) // IsGood G.S' (Fin.last G.n) k}),
       (Sum.inr ⟨Fin.last G.n, c⟩ : ConsIdx G.S G.n) ∈ F3 G.S G.n G.mw G.hmw G.hC hmn Y₀ →
@@ -309,10 +308,10 @@ theorem VpairQ_grid_crit (hG : GG.LieInput)
       hv hs U' v' hv' hs' hΦ hR hadmQ hadm𝔔 hMs hMs' h3s OD OD' hNt T T' hT hT' Q Q' E E' hE β β' hβ cZ cZ' hc Θc hc'
       Θc' hZq hZq' q A hO2 hDP hO hA h𝔟K h𝔟K' hKan₁ hKan₁' hinK h𝔟S h𝔟S' hinS UY vY hvY hsY UY' vY' hvY' hsY' hΦY
       hadmQY hadmQY' hadm𝔔Y (critKf G.hn Q OD E β cZ gg Uc U₀ Fc) (critKf G.hn' Q' OD' E' β' cZ' gg' Uc' U₀' Fc') AT
-      hn ?_ h𝔟 h𝔟' hKan hKan' hin
+      ?_ h𝔟 h𝔟' hKan hKan' hin
   intro Y₀ hY₀ k hk H H' hC
   obtain ⟨c, rfl⟩ := mem_consK3top (Finset.mem_filter.1 hk).1
-  obtain ⟨hk', -⟩ := consMap3_fwd hmM hvd hdN hdN' hmn hMs hMs' (hsm11_of G hTM) (hsm11_of' G hmM hTM') hn hmn'
+  obtain ⟨hk', -⟩ := consMap3_fwd hmM hvd hdN hdN' hmn hMs hMs' (hsm11_of G hTM) (hsm11_of' G hmM hTM') hmn'
     (YRegion.mono hR hY₀) hk
   obtain ⟨c', e⟩ := mem_consK3top (Finset.mem_filter.1 hk').1
   show critKf G.hn' Q' OD' E' β' cZ' gg' Uc' U₀' Fc' _ H' = critKf G.hn Q OD E β cZ gg Uc U₀ Fc _ H

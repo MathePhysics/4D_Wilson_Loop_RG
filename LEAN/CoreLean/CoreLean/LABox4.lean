@@ -208,7 +208,7 @@ theorem boxFn_triple_rowMap (hGc : IsClosed Gg.mats) {j : ℕ}
       (dataL hG (zoneT G.S Q Z j hj) y))) =
       boxFn E (.triple j X z) hj c y := by
   show nearTerm c' (E' j) X' z' _ = nearTerm c (E j) X z y
-  refine nearTerm_map c c' (E j) (E' j) hXX hXX' z z' hE y _ fun x hx w hw => ⟨hX4 x hx w hw, fun μ => ?_⟩
+  refine nearTerm_map c c' (E j) (E' j) hXX hXX' z z' y _ (hE _) fun x hx w hw => ⟨hX4 x hx w hw, fun μ => ?_⟩
   refine zoneE_map c c' _ _ ?_
   have e := G.dataL_projL_rowMap (m₁ := Q.P.m₁) (mc := Q.mc) hj hj' Q.mc_le hmcS Z Z' hW hΩ hΩX hmM hsm hsm' y
   refine (congrArg (fun B => zoneH c' B μ (G.τ.map (ofs x w))) e).trans ?_

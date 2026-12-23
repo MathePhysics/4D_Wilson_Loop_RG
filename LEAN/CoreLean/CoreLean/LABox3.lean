@@ -106,8 +106,11 @@ theorem nearTerm_map {GG : GaugeGroup N} {hG : GG.LieInput} {j j' : ℕ} {Q : Pa
     (E : TermFamily (N := N) G.T) (E' : TermFamily (N := N) G.T')
     {X : Set (Tor (ellT G.T.L G.T.mT))} {X' : Set (Tor (ellT G.T'.L G.T'.mT))} (hXX : fineSet G.T X ⊆ G.X)
     (hXX' : G.τ.map '' fineSet G.T X = fineSet G.T' X') (z : Tor (ellT G.T.L G.T.mT)) (z' : Tor (ellT G.T'.L G.T'.mT))
-    (hE : ∀ p : PairOn (N := N) G.T X, E' X' (pairPush hXX hXX' p) z' = E X p z)
     (B : LBond (zoneT G.S Q Z j hj) → GG.lieCSubmodule hG) (B' : LBond (zoneT G.S' Q' Z' j' hj') → GG.lieCSubmodule hG)
+    (hE : E' X' (pairPush hXX hXX' (restrictPair G.S X (zoneE (S := G.S) c (dataL hG _ B))
+        (current (aC G.S) hG (zoneE (S := G.S) c (dataL hG _ B))))) z' =
+      E X (restrictPair G.S X (zoneE (S := G.S) c (dataL hG _ B))
+        (current (aC G.S) hG (zoneE (S := G.S) c (dataL hG _ B)))) z)
     (hbox : ∀ x ∈ fineSet G.T X, ∀ w : Fin 4 → ℤ, (∀ i, |w i| ≤ 4) → ofs x w ∈ G.X ∧
       ∀ μ, zoneE (S := G.S') c' (dataL hG _ B') μ (G.τ.map (ofs x w)) = zoneE (S := G.S) c (dataL hG _ B) μ (ofs x w)) :
     nearTerm c' E' X' z' B' = nearTerm c E X z B := by
@@ -116,8 +119,8 @@ theorem nearTerm_map {GG : GaugeGroup N} {hG : GG.LieInput} {j j' : ℕ} {Q : Pa
     hbox
   show E' X' (restrictPair G.T' X' (zoneE (S := G.S') c' (dataL hG _ B'))
       (current (aC G.T') hG (zoneE (S := G.S') c' (dataL hG _ B')))) z' = _
-  rw [h, hE]
-  rfl
+  rw [h]
+  exact hE
 
 /-- **The weighted actions of corresponding configurations agree** when the configurations correspond on the boxes of
 the radius `3` about the sites at which the weights do not vanish, and the weights correspond there. -/

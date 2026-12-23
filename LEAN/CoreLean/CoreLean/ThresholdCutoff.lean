@@ -1,10 +1,10 @@
 /-
 The bound of the difference of the cut-off factors in the proof of `lem:threshold-differences`(i) of BALABAN_CORE.tex
 (`a021c13be348`). For a finite set `Y` of bonds (those of `Y₀`) and a disjoint finite set `P`, cut-offs
-`χ', χ''` with values in `[0, 1]` which equal one where `|A(b)| ≤ r'`, and the factors
+`χ', χ''` with values in `[0, 1]` which equal one where `|A(b)| < r'`, and the factors
 `𝔠 = ∏_{b ∈ Y}χ_b ∏_{b ∈ P}(1 - χ_b)`:
 `|𝔠'' - 𝔠'| ≤ (N_Y + 1)e^{-γr'²/4}e^{(γ/2)Σ_{b ∈ Y ∪ P}|A(b)|²}e^{-(γ/4)r'²#P}` (`cutoff_difference`), for `γ ≥ 0`
-(the core's `γ₂`). The proof is the core's: `|χ'' - χ'|` and `1 - χ` are at most `1[|A(b)| > r'] ≤
+(the core's `γ₂`). The proof is the core's: `|χ'' - χ'|` and `1 - χ` are at most `1[|A(b)| ≥ r'] ≤
 e^{(γ/2)(|A(b)|² - r'²)}`, the difference of the products over `Y` is at most the sum of the differences, and the
 second difference is at most the larger of the two products over `P`.
 -/
@@ -49,23 +49,21 @@ def E (b : β) : ℝ := Real.exp (γ / 2 * (x b ^ 2 - r ^ 2))
 
 variable {x r γ}
 
-lemma one_sub_le {χ : β → ℝ} (hχ0 : ∀ b, 0 ≤ χ b) (hone : ∀ b, x b ≤ r → χ b = 1) (hr : 0 ≤ r) (hγ : 0 ≤ γ)
+lemma one_sub_le {χ : β → ℝ} (hχ0 : ∀ b, 0 ≤ χ b) (hone : ∀ b, x b < r → χ b = 1) (hr : 0 ≤ r) (hγ : 0 ≤ γ)
     (hx : ∀ b, 0 ≤ x b) (b : β) : 1 - χ b ≤ E x r γ b := by
-  by_cases h : x b ≤ r
+  by_cases h : x b < r
   · rw [hone b h, sub_self]; exact (Real.exp_pos _).le
-  · push_neg at h
-    have : r ^ 2 ≤ x b ^ 2 := by nlinarith
-    have h1 : 1 ≤ E x r γ b := Real.one_le_exp (by nlinarith)
+  · have : r ^ 2 ≤ x b ^ 2 := pow_le_pow_left₀ hr (not_lt.1 h) 2
+    have h1 : 1 ≤ E x r γ b := Real.one_le_exp (mul_nonneg (by linarith only [hγ]) (sub_nonneg.2 this))
     linarith [hχ0 b]
 
 lemma diff_le {χ₁ χ₂ : β → ℝ} (h10 : ∀ b, 0 ≤ χ₁ b) (h11 : ∀ b, χ₁ b ≤ 1) (h20 : ∀ b, 0 ≤ χ₂ b)
-    (h21 : ∀ b, χ₂ b ≤ 1) (hone1 : ∀ b, x b ≤ r → χ₁ b = 1) (hone2 : ∀ b, x b ≤ r → χ₂ b = 1) (hr : 0 ≤ r)
+    (h21 : ∀ b, χ₂ b ≤ 1) (hone1 : ∀ b, x b < r → χ₁ b = 1) (hone2 : ∀ b, x b < r → χ₂ b = 1) (hr : 0 ≤ r)
     (hγ : 0 ≤ γ) (b : β) : |χ₂ b - χ₁ b| ≤ E x r γ b := by
-  by_cases h : x b ≤ r
+  by_cases h : x b < r
   · rw [hone1 b h, hone2 b h, sub_self, abs_zero]; exact (Real.exp_pos _).le
-  · push_neg at h
-    have : r ^ 2 ≤ x b ^ 2 := by nlinarith
-    have h1 : 1 ≤ E x r γ b := Real.one_le_exp (by nlinarith)
+  · have : r ^ 2 ≤ x b ^ 2 := pow_le_pow_left₀ hr (not_lt.1 h) 2
+    have h1 : 1 ≤ E x r γ b := Real.one_le_exp (mul_nonneg (by linarith only [hγ]) (sub_nonneg.2 this))
     have : |χ₂ b - χ₁ b| ≤ 1 := abs_sub_le_iff.2 ⟨by linarith [h21 b, h10 b], by linarith [h11 b, h20 b]⟩
     linarith
 
@@ -80,8 +78,8 @@ lemma prod_E (s : Finset β) :
 /-- **The cut-off factors** (the proof of `lem:threshold-differences`(i)): with
 `𝔠 = ∏_{b ∈ Y}χ_b ∏_{b ∈ P}(1 - χ_b)`, `|𝔠'' - 𝔠'| ≤ (N_Y + 1)e^{-γr'²/4}e^{(γ/2)Σ_{Y ∪ P}|A|²}e^{-(γ/4)r'²#P}`. -/
 theorem cutoff_difference (Y P : Finset β) (hYP : Disjoint Y P) {χ₁ χ₂ : β → ℝ} (h10 : ∀ b, 0 ≤ χ₁ b)
-    (h11 : ∀ b, χ₁ b ≤ 1) (h20 : ∀ b, 0 ≤ χ₂ b) (h21 : ∀ b, χ₂ b ≤ 1) (hone1 : ∀ b, x b ≤ r → χ₁ b = 1)
-    (hone2 : ∀ b, x b ≤ r → χ₂ b = 1) (hr : 0 ≤ r) (hγ : 0 ≤ γ) (hx : ∀ b, 0 ≤ x b) :
+    (h11 : ∀ b, χ₁ b ≤ 1) (h20 : ∀ b, 0 ≤ χ₂ b) (h21 : ∀ b, χ₂ b ≤ 1) (hone1 : ∀ b, x b < r → χ₁ b = 1)
+    (hone2 : ∀ b, x b < r → χ₂ b = 1) (hr : 0 ≤ r) (hγ : 0 ≤ γ) (hx : ∀ b, 0 ≤ x b) :
     |(∏ b ∈ Y, χ₂ b) * ∏ b ∈ P, (1 - χ₂ b) - (∏ b ∈ Y, χ₁ b) * ∏ b ∈ P, (1 - χ₁ b)| ≤
       (Y.card + 1) * (Real.exp (-(γ * r ^ 2 / 4)) * Real.exp (γ / 2 * ∑ b ∈ Y ∪ P, x b ^ 2) *
         Real.exp (-(γ / 4 * r ^ 2 * P.card))) := by

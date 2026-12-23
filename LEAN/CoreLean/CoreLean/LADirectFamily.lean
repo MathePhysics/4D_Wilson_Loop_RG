@@ -33,9 +33,10 @@ theorem directTerm_family_differentiableAt {hG : G.LieInput} {R₀ : SeqDom} {P�
     {z : Tor (ellT S.L S.mT)} (hz : z ∈ S.TL j ∩ X) {h c : ℝ} (hh : 0 < h) (hc : 0 ≤ c)
     (hhα : h ≤ c₁₅ * min α₀ α₁ / 3) {ζ : Site (SequenceAverages.N0 S) → ℝ} (hζ : ZetaBounds S X j c ζ)
     {Wp : Type} [NormedAddCommGroup Wp] [NormedSpace ℂ Wp] [FiniteDimensional ℂ Wp]
-    (qf : Wp → PairOn (N := N) S X) (hqf : Differentiable ℂ (fun w => pairCoords S (qf w)))
+    (qf : Wp → PairOn (N := N) S X)
     (hN : 2 * (S.L ^ j + 2) < SequenceAverages.N0 S)
     {cs : ℝ} (hcs : 0 < cs) {W : Set (Wp × Form1 N (SequenceAverages.N0 S))} (hW : IsOpen W)
+    (hqf : ∀ p ∈ W, DifferentiableAt ℂ (fun w => pairCoords S (qf w)) p.1)
     (hWF : ∀ p ∈ W, ∃ (U : SupportedConfig S (fineSet S X) N) (A' : XBonds S X → Matrix (Fin N) (Fin N) ℂ),
       PairSpaceRep Q j X (α₀ / 2) (α₁ / 2) (α₀ / 2) (qf p.1) U A' ∧
       FieldBounds S X j (supportedConfigValue S (fineSet S X) U) Q.βd (h / cs) (formProj hG p.2))
@@ -74,7 +75,9 @@ theorem directTerm_family_differentiableAt {hG : G.LieInput} {R₀ : SeqDom} {P�
     exact (h1.const_smul ((cs : ℂ)⁻¹)).differentiableOn
   have hd := hholo (e (H', t')) (fun _ => r) (fun w => qf (e.symm w).1.1)
     (fun w => (cs : ℂ) • restrictHL S X (formProj hG (e.symm w).1.2)) (fun w => (e.symm w).2 / cs)
-    (hqf.comp ((differentiable_fst.comp differentiable_fst).comp e.symm.differentiable)).differentiableOn hHf htf
+    (fun w hw => (DifferentiableAt.comp (g := fun v => pairCoords S (qf v)) (f := fun w => (e.symm w).1.1) w
+      (hqf _ (hpoly hw).1)
+      (((differentiable_fst.comp differentiable_fst).comp e.symm.differentiable) w)).differentiableWithinAt) hHf htf
     (fun w hw => by
       obtain ⟨hW1, hW2⟩ := hpoly hw
       obtain ⟨U, A', hq, hF⟩ := hWF _ hW1
@@ -123,9 +126,10 @@ theorem KDirect_family_analyticAt {hG : G.LieInput} {R₀ : SeqDom} {P₀ : Deri
     {z : Tor (ellT S.L S.mT)} (hz : z ∈ S.TL j ∩ X) {h c : ℝ} (hh : 0 < h) (hc : 0 ≤ c)
     (hhα : h ≤ c₁₅ * min α₀ α₁ / 3) {n : ℕ} (i : GIdx S n) (hζ : ZetaBounds S X j c (zetaSite i))
     {Wp : Type} [NormedAddCommGroup Wp] [NormedSpace ℂ Wp] [FiniteDimensional ℂ Wp]
-    (qf : Wp → PairOn (N := N) S X) (hqf : Differentiable ℂ (fun w => pairCoords S (qf w)))
+    (qf : Wp → PairOn (N := N) S X)
     (hN : 2 * (S.L ^ j + 2) < SequenceAverages.N0 S)
     {cs : ℝ} (hcs : 1 < cs) {W : Set (Wp × Form1 N (SequenceAverages.N0 S))} (hW : IsOpen W)
+    (hqf : ∀ p ∈ W, DifferentiableAt ℂ (fun w => pairCoords S (qf w)) p.1)
     (hWF : ∀ p ∈ W, ∃ (U : SupportedConfig S (fineSet S X) N) (A' : XBonds S X → Matrix (Fin N) (Fin N) ℂ),
       PairSpaceRep Q j X (α₀ / 2) (α₁ / 2) (α₀ / 2) (qf p.1) U A' ∧
       FieldBounds S X j (supportedConfigValue S (fineSet S X) U) Q.βd (h / cs) (formProj hG p.2))
@@ -137,8 +141,8 @@ theorem KDirect_family_analyticAt {hG : G.LieInput} {R₀ : SeqDom} {P₀ : Deri
   have hΨd : ∀ p ∈ W ×ˢ Metric.ball (0 : ℂ) cs, DifferentiableAt ℂ Ψ p := fun p hp => by
     obtain ⟨h1, h2⟩ := hp
     rw [Metric.mem_ball, dist_zero_right] at h2
-    exact directTerm_family_differentiableAt hDT Q hSL hSame hϱ hM hj hα₀ hα₁ hα₀a hα₁a T hX hz hh hc hhα hζ qf hqf hN
-      hcs0 hW hWF h1 h2
+    exact directTerm_family_differentiableAt hDT Q hSL hSame hϱ hM hj hα₀ hα₁ hα₀a hα₁a T hX hz hh hc hhα hζ qf hN
+      hcs0 hW hqf hWF h1 h2
   have hO : IsOpen (W ×ˢ Metric.ball (0 : ℂ) cs) := hW.prod Metric.isOpen_ball
   have hΨa : AnalyticOnNhd ℂ Ψ (W ×ˢ Metric.ball (0 : ℂ) cs) :=
     HoloOsgood.analyticOnNhd_of_differentiableOn hO fun p hp => (hΨd p hp).differentiableWithinAt

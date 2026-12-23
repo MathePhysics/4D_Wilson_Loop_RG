@@ -68,7 +68,7 @@ theorem VJQ_gauge_loc {N : ℕ} [NeZero N] (G : GaugeGroup N) (hG : G.LieInput) 
     hYc hYb hadm hadmu A hA hA1 hA2 Φ' hΦ'
   subst hYs
   rw [VJQ_local mw hmw hC hn hlev hD h3L hR8 h22 hG cset bset hcO hbO rM g Yr Y hYc hYb Φ' ((Quad.move U v).gauge u) hΦ'
-    _ _ (fun _ _ _ => rfl)]
+    _ _ (fun _ _ _ _ => rfl)]
   exact H S hSh hn mw hmw hC hD hlev hR2 hRM hML hR8 h22 𝔔 h𝔔 U v u hu cset bset hcO hbO g Yr Y _ hYc hYb hadm hadmu A hA
     hA1 hA2
 

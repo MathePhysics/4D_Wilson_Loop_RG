@@ -28,7 +28,7 @@ open Classical in
 def UFW2Body {G : GaugeGroup N} (hG : G.LieInput) (R₀ : SeqDom) (β ccube rM aw δ₀ : ℝ) (m₀ e₀ mw : ℕ) (Mst cE γb θΓ Cent cGam CU δU : ℝ) : Prop :=
   let RX := 50 * R₀.L
   let RW := 200 * R₀.L
-  ∀ (S : SeqDom) (n : ℕ), S.L = R₀.L → n < S.k → 12 * S.L ≤ S.R →
+  ∀ (S : SeqDom) (n : ℕ), S.L = R₀.L → n < S.k → 27 ≤ S.R →
   ∀ (mw' : ℕ) (hmw : mw' ≤ (oldSeq S n).mM) (hC : RetainedBaseCells (oldSeq S n) mw'),
   let T := walkSeq S n mw' hmw hC
   ∀ (hM : 12 ≤ T.L ^ T.mM) (hR : 12 * T.L ≤ T.R) {e m' : ℕ}, m' + 1 ≤ e → e + 1 ≤ T.mM →
@@ -122,7 +122,7 @@ def UIW3Body {G : GaugeGroup N} (hG : G.LieInput) (R₀ : SeqDom) (rMax β ccube
   let CinvU := CΓU * (1 + c1 (1 / 4) (θU / 4))
   let AU := N * CU + (1 + Real.sqrt N)
   ∀ rM : ℝ, 0 < rM → rM ≤ rMax →
-  ∀ (S : SeqDom) (n : ℕ), S.L = R₀.L → n < S.k → 12 * S.L ≤ S.R → M₁ ≤ S.L ^ S.mM →
+  ∀ (S : SeqDom) (n : ℕ), S.L = R₀.L → n < S.k → 27 ≤ S.R → M₁ ≤ S.L ^ S.mM →
     6 * S.L * R₁ * M₁ ≤ S.R * S.L ^ S.mM → ϱb ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) → 10 * S.L ^ S.mM < S.L ^ S.mT →
     S.Ω (n + 2) = ∅ → (oldSeq S n).IsWide (Set.univ : Set (Tor (ellT S.L S.mT))) →
   ∀ (mw' : ℕ) (hmw : mw' ≤ (oldSeq S n).mM) (hC : RetainedBaseCells (oldSeq S n) mw'),
@@ -206,7 +206,7 @@ open Classical in
 /-- The body of `UnitSecondEntryStatementT''` after its constants. -/
 def USE2mBody {G : GaugeGroup N} (hG : G.LieInput) (R₀ : SeqDom) (β CinvU θU γr : ℝ) (m₀ e₀ mw : ℕ) (Mst γb : ℝ) (RX RW : ℕ) (hRW2 : 2 ≤ RW) (hRXW : RX ≤ RW) (ccube cE cGam cGam' aw δI : ℝ) (mM : ℕ) (CI γU : ℝ) : Prop :=
   ∀ γ : ℝ, 0 < γ → γ ≤ γU →
-  ∀ {rM : ℝ} (S : SeqDom) (n : ℕ), S.L = R₀.L → n < S.k → 12 * S.L ≤ S.R →
+  ∀ {rM : ℝ} (S : SeqDom) (n : ℕ), S.L = R₀.L → n < S.k → 27 ≤ S.R →
   ∀ (mw' : ℕ) (hmw : mw' ≤ (oldSeq S n).mM) (hC : RetainedBaseCells (oldSeq S n) mw'),
   (walkSeq S n mw' hmw hC).mM = mM →
   ∀ (hM : 12 ≤ (walkSeq S n mw' hmw hC).L ^ (walkSeq S n mw' hmw hC).mM)
@@ -237,7 +237,7 @@ open Classical in
 /-- The body of `UnitLatticeVStatementT'` after its constants. -/
 def ULVBody {G : GaugeGroup N} (hG : G.LieInput) (R₀ : SeqDom) (β rM : ℝ) (m₀ e₀ mw M₁ R₁ : ℕ) (Mst ϱb ccube cE cGam cGam' aw γr : ℝ) (RX RW mM : ℕ) (hRW2 : 2 ≤ RW) (hRXW : RX ≤ RW) (B δ γU γbF γbU cGam'U : ℝ) : Prop :=
   ∀ γ : ℝ, 0 < γ → γ ≤ γU →
-  ∀ (S : SeqDom) (n : ℕ), S.L = R₀.L → n < S.k → 12 * S.L ≤ S.R → M₁ ≤ S.L ^ S.mM →
+  ∀ (S : SeqDom) (n : ℕ), S.L = R₀.L → n < S.k → 27 ≤ S.R → M₁ ≤ S.L ^ S.mM →
     6 * S.L * R₁ * M₁ ≤ S.R * S.L ^ S.mM → ϱb ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) → 10 * S.L ^ S.mM < S.L ^ S.mT →
     S.Ω (n + 2) = ∅ → (oldSeq S n).IsWide (Set.univ : Set (Tor (ellT S.L S.mT))) →
   ∀ (mw' : ℕ) (hmw : mw' ≤ (oldSeq S n).mM) (hC : RetainedBaseCells (oldSeq S n) mw'),

@@ -144,7 +144,7 @@ theorem VpairQ_fourth_rep {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (
   -- the rows at `Φ'` and at `Φ^v` agree on `Y(σ)`
   refine congrArg (rowP _ Yset) ?_
   refine rowsQ_local S n mw hmw' hC hn hlev hD h3L hR8 hG cset bset hcO rM g _ _ (fun κ x hx hx' => ?_) _ _
-    (fun _ _ _ => rfl) _ _ rfl rfl
+    (fun _ _ _ _ => rfl) _ _ rfl rfl
   have h1 := hYm (hYsL hσ hx)
   have h2 := hYm (hYsL hσ hx')
   rw [critQuad_move, critQuad_move]

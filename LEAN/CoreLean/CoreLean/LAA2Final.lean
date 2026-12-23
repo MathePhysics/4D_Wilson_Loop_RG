@@ -15,6 +15,8 @@ a constituent and of its image by `consTerm_F12`). The analytic inputs of the se
   union is `τ(Y)`, the only ones which enter `𝐕'_g(τ(Y))`;
 * `cells_image`: `τ` maps the fine sites of the cells of `Y` onto those of the cells of `τ(Y)` (`fineSet_domMap`);
 * `QuadCorr.eqOn_sub`: corresponding quadruples agree with the transport on the image of a subset of `X̂`;
+* `QuadCorrR.eqOn_sub`, `admissible_cells_pushR`, `VpairQ_three_gridR`: the same with the quadruples corresponding on a
+  region `R` about the cells of `Y` only (the comparison reads their forms only there);
 * `admissible_cells_push`: the admissibility of the quadruple on the cells of `Y` is carried to the cells of `τ(Y)`
   (`admissible_push` for the corresponding families `𝔔_X`, `𝔔'_X`, `QXT_corr`);
 * `consKfP_pair_analyticAt`: the functions of the constituents of the second kind are entire in the field
@@ -37,7 +39,8 @@ configurations agreeing about them by `rowsY_of_region`, with the radius `D = 17
 * `YRegion.deep2`, `rowsY_of_region`: the rows near `Y` are deep in `X̂` and the configurations agree about them
   (`levelPoint_crd`, `base_props`).
 * `VgQ_transport_Y`, `cells_image`, `QuadCorr.eqOn_sub`, `admissible_cells_push`, `consKfP_pair_analyticAt`,
-  `YRegion.deep2`, `rowsY_of_region`, `hsm11_of`, `hsm11_of'`, `VpairQ_three_grid`. -/
+  `YRegion.deep2`, `rowsY_of_region`, `hsm11_of`, `hsm11_of'`, `VpairQ_three_grid`, `QuadCorrR.eqOn_sub`,
+  `admissible_cells_pushR`, `VpairQ_three_gridR`. -/
 
 open Set Filter Topology
 open scoped Classical Matrix.Norms.L2Operator
@@ -151,6 +154,42 @@ lemma admissible_cells_push (hmM : G.S'.mM = G.S.mM) (hmn : G.S.mM + G.n ≤ G.T
   have h := G.admissible_push
     (QXT_corr (hM := G.hM) (hR := G.hR) (hM' := G.hM') (hR' := G.hR') G.hL G.hk GG ccube cE RX γ βp)
     hYX hsmw hsmw' hadm (hΦ.eqOn_sub hYX)
+  rwa [cells_image hmM hmn hR.lat hR.deepP hsmP hsmP'] at h
+
+omit [NeZero N] in
+/-- **Quadruples corresponding on `R` agree with the transport on the image of a subset of `X̂ ∩ R`.** -/
+lemma QuadCorrR.eqOn_sub {R : Set (Site (SequenceAverages.N0 G.T))} {Φ : Quad G.T N} {Φ' : Quad G.T' N}
+    (h : G.QuadCorrR R Φ Φ') {W : Set (Site (SequenceAverages.N0 G.T))} (hW : W ⊆ G.X ∩ R) :
+    Φ'.EqOn (G.τ.transportQuad W Φ) (G.τ.map '' W) := by
+  refine ⟨fun y hy => ?_, fun μ y hy _ => ?_, fun μ ν y hy _ _ _ => ?_⟩
+  · obtain ⟨x, hx, rfl⟩ := hy
+    rw [((h x (hW hx).1).2 (hW hx).2).2.1, (G.τ.transportQuad_map Φ hx (hW hx).1).2.2.1]
+  · obtain ⟨x, hx, rfl⟩ := hy
+    rw [(h x (hW hx).1).1 μ, ((h x (hW hx).1).2 (hW hx).2).2.2 μ, (G.τ.transportQuad_map Φ hx (hW hx).1).1 μ,
+      (G.τ.transportQuad_map Φ hx (hW hx).1).2.2.2 μ]
+    exact ⟨rfl, rfl⟩
+  · obtain ⟨x, hx, rfl⟩ := hy
+    rw [((h x (hW hx).1).2 (hW hx).2).1 μ ν, (G.τ.transportQuad_map Φ hx (hW hx).1).2.1 μ ν]
+
+/-- **`admissible_cells_push` with the quadruples corresponding on a region `R`** containing the fine sites of the
+cells of `Y`. -/
+lemma admissible_cells_pushR (hmM : G.S'.mM = G.S.mM) (hmn : G.S.mM + G.n ≤ G.T.mT + G.T.k)
+    {Y : Finset (Tor (ellT G.T.L G.T.mT))} (hR : YRegion G Y)
+    (hsmP : 2 * ((G.S.L ^ (G.S.mM + G.n) : ℕ) : ℤ) < (SequenceAverages.N0 G.T : ℤ))
+    (hsmP' : 2 * ((G.S.L ^ (G.S.mM + G.n) : ℕ) : ℤ) < (SequenceAverages.N0 G.T' : ℤ))
+    {RW : ℕ} {ccube cE γ βp : ℝ} {RX : ℕ}
+    (hsmw : 2 * (RW + 9 + 1) * G.S.L ^ (G.mw + G.n) ≤ SequenceAverages.N0 G.T)
+    (hsmw' : 2 * (RW + 9 + 1) * G.S.L ^ (G.mw + G.n) < SequenceAverages.N0 G.T')
+    {R : Set (Site (SequenceAverages.N0 G.T))} {Φ : Quad G.T N} {Φ' : Quad G.T' N} (hΦ : G.QuadCorrR R Φ Φ')
+    (hYR : G.T.ef ⁻¹' (⋃ c ∈ Y, cell (piSide (S := G.T) G.S.mM G.n) c) ⊆ R)
+    (hadm : WalkFamilies.Admissible G.hD RW (QXT (hM := G.hM) (hR := G.hR) (N := N) GG ccube cE RX γ βp)
+      (G.T.ef ⁻¹' (⋃ c ∈ Y, cell (piSide (S := G.T) G.S.mM G.n) c)) Φ) :
+    WalkFamilies.Admissible G.hD' RW (QXT (hM := G.hM') (hR := G.hR') (N := N) GG ccube cE RX γ βp)
+      (G.T'.ef ⁻¹' (⋃ c ∈ Y.image G.cellMap, cell (piSide (S := G.T') G.S'.mM G.n) c)) Φ' := by
+  have hYX := ySites_X hR.marg11
+  have h := G.admissible_push
+    (QXT_corr (hM := G.hM) (hR := G.hR) (hM' := G.hM') (hR' := G.hR') G.hL G.hk GG ccube cE RX γ βp)
+    hYX hsmw hsmw' hadm (hΦ.eqOn_sub fun x hx => ⟨hYX hx, hYR hx⟩)
   rwa [cells_image hmM hmn hR.lat hR.deepP hsmP hsmP'] at h
 
 /-- **The fine sites within `2L^{m_M+n}` of the fine sites of the cells of the region lie in `X̂`**: such a site is an
@@ -705,6 +744,334 @@ theorem VpairQ_three_grid (hG : GG.LieInput) (hGc : IsClosed GG.mats) (hN : 1 �
     fun k hk => consTerm_F12 hG ωH KH ω0 K0 ωT KT ωH' KH' ω0' K0' ωT' KT' hFH hF0 hFT hmM hvd hdN hdN' hmn hmn'
       hXcell hsmw ha₅ h4 hκ hPF hPF' cset bset cset' bset' hbset hcset hsN hsN' rM g hRn hRn' (17 * hS G.S + 4) le_rfl hsD hsD' U v hv hs
       U' v' hv' hs' hΦ hR hrowsY hadmQ hadmQ' hadm𝔔 hab' hMs hMs' hsm hsm' h3s OD OD' hNt T T' hT hT' Q Q' E E'
+      hE β β' hβ cZ cZ' hc Θc hc' Θc' hZq hZq' q A hk (h𝔟K k hk) (h𝔟K' k hk) (hKan k hk) (hKan' k hk) (hinK k hk)
+  rw [hVg, hVJ, hK₂, hK, hK₁]
+
+/-- **`VpairQ_three_grid` with the quadruples corresponding on a region `R`** containing the boxes of the radius
+`4` about the fine sites of the cells of `Y` (`hRY`): the comparison reads the forms of the quadruples only there. -/
+theorem VpairQ_three_gridR (hG : GG.LieInput) (hGc : IsClosed GG.mats) (hN : 1 ≤ N)
+    (h28 : 28 ≤ 2 * hS G.S' + 1) {RW : ℕ} {IH I0 IT IH' I0' IT' : Type}
+    (ωH : IH → RWalk G.hD RW)
+    (KH : IH → Quad G.T N → (LBond G.T → Matrix (Fin N) (Fin N) ℂ) →L[ℂ] Form1 N (SequenceAverages.N0 G.T))
+    (ω0 : I0 → RWalk G.hD RW)
+    (K0 : I0 → Quad G.T N → (LBond G.T → Matrix (Fin N) (Fin N) ℂ) →L[ℂ] Form1 N (SequenceAverages.N0 G.T))
+    (ωT : IT → RWalk G.hD RW)
+    (KT : IT → Quad G.T N → (Form2 N (SequenceAverages.N0 G.T) × Form0 N (SequenceAverages.N0 G.T) ×
+      Form1 N (SequenceAverages.N0 G.T)) →L[ℂ] Form1 N (SequenceAverages.N0 G.T))
+    (ωH' : IH' → RWalk G.hD' RW)
+    (KH' : IH' → Quad G.T' N → (LBond G.T' → Matrix (Fin N) (Fin N) ℂ) →L[ℂ] Form1 N (SequenceAverages.N0 G.T'))
+    (ω0' : I0' → RWalk G.hD' RW)
+    (K0' : I0' → Quad G.T' N → (LBond G.T' → Matrix (Fin N) (Fin N) ℂ) →L[ℂ] Form1 N (SequenceAverages.N0 G.T'))
+    (ωT' : IT' → RWalk G.hD' RW)
+    (KT' : IT' → Quad G.T' N → (Form2 N (SequenceAverages.N0 G.T') × Form0 N (SequenceAverages.N0 G.T') ×
+      Form1 N (SequenceAverages.N0 G.T')) →L[ℂ] Form1 N (SequenceAverages.N0 G.T'))
+    {𝔔 : DomFamily (S := G.T) (hM := G.hM) (hR := G.hR) (N := N)}
+    (hFH : FamTransport G.τ G.hk G.transportD (G.transportF1L G.X) 𝔔 (fun ω => ω.X) (fun ω => ω.X) ωH KH ωH' KH')
+    (hF0 : FamTransport G.τ G.hk G.transportD (G.transportF1L G.X) 𝔔 (fun ω => ω.X) (fun ω => ω.X) ω0 K0 ω0' K0')
+    (hFT : FamTransport G.τ G.hk (G.transportSrcL G.X) (G.transportF1L G.X) 𝔔 (fun ω => ω.X) (fun ω => ω.X)
+      ωT KT ωT' KT')
+    (hmM : G.S'.mM = G.S.mM)
+    (hvd : G.τ.isId = false → ∀ μ, ((G.S.L ^ (G.S.mM + G.n) : ℕ) : ℤ) ∣ G.τ.v μ)
+    (hdN : G.S.L ^ (G.S.mM + G.n) ∣ SequenceAverages.N0 G.T) (hdN' : G.S.L ^ (G.S.mM + G.n) ∣ SequenceAverages.N0 G.T')
+    (hmn : G.S.mM + G.n ≤ G.T.mT + G.T.k) (hmn' : G.S'.mM + G.n ≤ G.T'.mT + G.T'.k)
+    (hXcell : ∀ x ∈ G.X, ∀ c ∈ Lat (ellT G.T.L G.T.mT) (piSide (S := G.T) G.S.mM G.n),
+      G.T.ef x ∈ cell (piSide (S := G.T) G.S.mM G.n) c → crd G.T 0 c ∈ G.X)
+    (hsz : (20 + 2 * RW) * G.S.L * G.S.L ^ G.mw ≤ G.S.L ^ G.S.mM) (hTM : 10 * G.S.L ^ G.S.mM < G.S.L ^ G.S.mT)
+    (hsz' : (20 + 2 * RW) * G.S'.L * G.S'.L ^ G.mw ≤ G.S'.L ^ G.S'.mM)
+    (hTM' : 10 * G.S'.L ^ G.S'.mM < G.S'.L ^ G.S'.mT)
+    {c₄ κ κ' Bc a₅ : ℝ} (ha₅ : 0 < a₅) (h4 : 4 * a₅ ≤ retainedLinearisingRadius G.T.L c₄ κ κ' Bc)
+    {κp βp Bp δ θ ccube cE γ : ℝ} {RX : ℕ} {c₁₂ C₁₉ : ℝ} (hκ : 0 < κp)
+    (hPF : ∀ Yc, PFConclusions hG G.S.mM G.n Yc κp βp Bp δ θ ccube cE γ RX ωH KH ω0 K0 ωT KT c₁₂ C₁₉
+      (retainedLinearisingRadius G.T.L c₄ κ κ' Bc) a₅)
+    (hPF' : ∀ Yc, PFConclusions hG G.S'.mM G.n Yc κp βp Bp δ θ ccube cE γ RX ωH' KH' ω0' K0' ωT' KT' c₁₂ C₁₉
+      (retainedLinearisingRadius G.T.L c₄ κ κ' Bc) a₅)
+    (cset : Finset (Fin 4 × CoarseL (hS G.S) G.S.mT G.S.k G.n))
+    (bset : Finset (Fin 4 × FineL (hS G.S) G.S.mT G.S.k G.n))
+    (cset' : Finset (Fin 4 × CoarseL (hS G.S') G.S'.mT G.S'.k G.n))
+    (bset' : Finset (Fin 4 × FineL (hS G.S') G.S'.mT G.S'.k G.n))
+    (hbset : ∀ (μ : Fin 4) (z : Site (MultiscaleAverages.nn (hS G.T) G.T.mT G.T.k G.n)),
+      upN (hS G.T) G.T.mT G.T.k G.n z ∈ G.X →
+        (((μ, z) : Fin 4 × FineL (hS G.S) G.S.mT G.S.k G.n) ∈ bset ↔
+          ((μ, G.τn z) : Fin 4 × FineL (hS G.S') G.S'.mT G.S'.k G.n) ∈ bset'))
+    (hcset : ∀ (μ : Fin 4) (y : Site (MultiscaleAverages.nn (hS G.T) G.T.mT G.T.k (G.n + 1)))
+      (y' : Site (MultiscaleAverages.nn (hS G.T') G.T'.mT G.T'.k (G.n + 1))),
+      upN (hS G.T) G.T.mT G.T.k G.n (MultiscaleAverages.up (hS G.T) G.T.mT G.T.k G.n y) ∈ G.X →
+      MultiscaleAverages.up (hS G.T') G.T'.mT G.T'.k G.n y' = G.τn (MultiscaleAverages.up (hS G.T) G.T.mT G.T.k G.n y) →
+        (((μ, y) : Fin 4 × CoarseL (hS G.S) G.S.mT G.S.k G.n) ∈ cset ↔
+          ((μ, y') : Fin 4 × CoarseL (hS G.S') G.S'.mT G.S'.k G.n) ∈ cset'))
+    (rM g : ℝ) (hrM : 0 < rM)
+    (hc₁₂ : 0 < c₁₂)
+    -- the inputs of `lem:remainder-local`(ii) in the second setting
+    (hlev' : ∀ l, 4 * hS G.S' + 4 ≤ MultiscaleAverages.nn (hS G.S') G.S'.mT G.S'.k l) (hR8' : 8 ≤ G.S'.R)
+    (h𝔔' : ∀ q, QXT (hM := G.hM') (hR := G.hR') (N := N) GG ccube cE RX γ βp q 0 ⊆
+      QSmall GG (vgHoloConst GG hGc hN (hS G.S') h28 rM hrM) 9 q)
+    (hloc' : IsLocalDomains GG (QXT (hM := G.hM') (hR := G.hR') (N := N) GG ccube cE RX γ βp))
+    (hcO' : ∀ c ∈ cset', c ∈ cO G.S' G.n)
+    (hRn : 2 * ((7 * hS G.S + 2 : ℕ) : ℤ) < (MultiscaleAverages.nn (hS G.S) G.S.mT G.S.k G.n : ℤ))
+    (hRn' : 2 * ((7 * hS G.S + 2 : ℕ) : ℤ) < (MultiscaleAverages.nn (hS G.S') G.S'.mT G.S'.k G.n : ℤ))
+    (U : Config N (SequenceAverages.N0 G.T))
+    (v : Form1 N (SequenceAverages.N0 G.T) × Form2 N (SequenceAverages.N0 G.T) × Form0 N (SequenceAverages.N0 G.T) ×
+      Form1 N (SequenceAverages.N0 G.T))
+    (hv : LieCQuad GG v) (hs : ∀ μ ν x, v.2.1 μ ν x = -v.2.1 ν μ x)
+    (U' : Config N (SequenceAverages.N0 G.T'))
+    (v' : Form1 N (SequenceAverages.N0 G.T') × Form2 N (SequenceAverages.N0 G.T') ×
+      Form0 N (SequenceAverages.N0 G.T') × Form1 N (SequenceAverages.N0 G.T'))
+    (hv' : LieCQuad GG v') (hs' : ∀ μ ν x, v'.2.1 μ ν x = -v'.2.1 ν μ x)
+    {R : Set (Site (SequenceAverages.N0 G.T))} (hΦ : G.QuadCorrR R (Quad.move U v) (Quad.move U' v'))
+    {Y : Finset (Tor (ellT G.T.L G.T.mT))} (hR : YRegion G Y)
+    (hRY : ∀ x : Site (SequenceAverages.N0 G.T), G.T.ef x ∈ ⋃ c ∈ Y, cell (piSide (S := G.T) G.S.mM G.n) c →
+      ∀ w : Fin 4 → ℤ, (∀ i, |w i| ≤ 4) → ofs x w ∈ R)
+    (hadmQ : WalkFamilies.Admissible G.hD RW (QXT (hM := G.hM) (hR := G.hR) (N := N) GG ccube cE RX γ βp)
+      (G.T.ef ⁻¹' (⋃ c ∈ Y, cell (piSide (S := G.T) G.S.mM G.n) c)) (Quad.move U v))
+    (hadm𝔔 : WalkFamilies.Admissible G.hD RW 𝔔 (G.T.ef ⁻¹' (⋃ c ∈ Y, cell (piSide (S := G.T) G.S.mM G.n) c))
+      (Quad.move U v))
+    (hMs : ∀ m ≤ G.n, ∃ M : ℕ, 0 < M ∧ Even M ∧ ellT G.S.L G.S.mT = M * stepSide G.S m)
+    (hMs' : ∀ m ≤ G.n, ∃ M : ℕ, 0 < M ∧ Even M ∧ ellT G.S'.L G.S'.mT = M * stepSide G.S' m)
+    (h3s : ∀ m ≤ G.n, 3 * stepSide (oldSeq G.S G.n) m ≤ ellT G.T.L G.T.mT ∧
+      3 * stepSide (oldSeq G.S G.n) m ≤ ellT G.T'.L G.T'.mT)
+    (OD : OldTermData G.S G.n) (OD' : OldTermData G.S' G.n) (hNt : OD'.Nt = OD.Nt)
+    (T : Finset (OldTerm G.S)) (T' : Finset (OldTerm G.S')) (hT : ∀ τ, τ ∈ T ↔ τ.Mem OD)
+    (hT' : ∀ τ, τ ∈ T' ↔ τ.Mem OD')
+    (Q : PairSetting hG G.S) (Q' : PairSetting hG G.S')
+    (E : ℕ → TermFamily (N := N) G.S) (E' : ℕ → TermFamily (N := N) G.S')
+    (hE : ∀ (j : ℕ) (X : Set (Tor (ellT G.T.L G.T.mT))) (z : Tor (ellT G.T.L G.T.mT)) (hXX : fineSet G.T X ⊆ G.X)
+      (hXX' : G.τ.map '' fineSet G.T X = fineSet G.T' (G.domMap j X)) (p : PairOn (N := N) G.T X),
+      E' j (G.domMap j X) (pairPush hXX hXX' p) (G.cellMap z) = E j X p z)
+    (β β' : ℕ → ℝ) (hβ : ∀ j, β' j = β j)
+    (cZ : ∀ (τ : OldTerm G.S) (hj : τ.scale ≤ G.S.k), ZoneChart G.S Q (box G.S G.n τ) τ.scale hj)
+    (cZ' : ∀ (τ : OldTerm G.S') (hj : τ.scale ≤ G.S'.k), ZoneChart G.S' Q' (box G.S' G.n τ) τ.scale hj)
+    (hc : ∀ (m : Fin (G.n + 1)) (_ : {k : Fin 4 → Fin (stepQ G.S m) // IsGood G.S m k}),
+      Form1 N (SequenceAverages.N0 G.S))
+    (Θc : ∀ (m : Fin (G.n + 1)) (_ : {k : Fin 4 → Fin (stepQ G.S m) // IsGood G.S m k}),
+      Site (SequenceAverages.N0 G.S) → (Matrix (Fin N) (Fin N) ℂ)ˣ)
+    (hc' : ∀ (m : Fin (G.n + 1)) (_ : {k : Fin 4 → Fin (stepQ G.S' m) // IsGood G.S' m k}),
+      Form1 N (SequenceAverages.N0 G.S'))
+    (Θc' : ∀ (m : Fin (G.n + 1)) (_ : {k : Fin 4 → Fin (stepQ G.S' m) // IsGood G.S' m k}),
+      Site (SequenceAverages.N0 G.S') → (Matrix (Fin N) (Fin N) ℂ)ˣ)
+    {Zq : Set (Tor (ellT G.T.L G.T.mT))} {Zq' : Set (Tor (ellT G.T'.L G.T'.mT))} (hZq : fineSet G.T Zq ⊆ G.X)
+    (hZq' : G.τ.map '' fineSet G.T Zq = fineSet G.T' Zq') (q : PairOn (N := N) G.T Zq)
+    (A : Form1 N (MultiscaleAverages.nn (hS G.S) G.S.mT G.S.k G.n))
+    (hO2 : ∀ x ∈ G.X, (G.S.ef x ∈ G.S.Ω (G.n + 2) ↔ G.S'.ef (G.τ.map x) ∈ G.S'.Ω (G.n + 2)))
+    (hDP : (((2 * hS G.T + 1) ^ G.n : ℕ) : ℤ) * ((28 * hS G.S + 7 : ℕ) : ℤ) ≤ 2 * ((G.S.L ^ (G.S.mM + G.n) : ℕ) : ℤ))
+    {O : Set (Form1 N (MultiscaleAverages.nn (hS G.S) G.S.mT G.S.k G.n))} (hO : O ∈ 𝓝 0) (hA : A ∈ O)
+    -- the inputs at the constituents of the first two kinds
+    (h𝔟K : ∀ k (hk : k ∈ F12 G.S G.n G.mw G.hmw G.hC hmn OD T Y), Real.exp (112 * κp) *
+      retainedTripleSetLayerNorm (S := G.T)
+        (ZSigma G.hD G.S.mM G.n (centreYc G.S G.n G.mw G.hmw G.hC (consCc G.S G.n G.mw G.hmw G.hC hmn k)) (finT (liftF (centreSigma0 G.S G.n G.mw G.hmw G.hC hmn (consCc G.S G.n G.mw G.hmw G.hC hmn k)) (Y \ (consCc G.S G.n G.mw G.hmw G.hC hmn k))))) (fun _ => 1)
+        (rowsOf (ZSigma G.hD G.S.mM G.n (centreYc G.S G.n G.mw G.hmw G.hC (consCc G.S G.n G.mw G.hmw G.hC hmn k)) (finT (liftF (centreSigma0 G.S G.n G.mw G.hmw G.hC hmn (consCc G.S G.n G.mw G.hmw G.hC hmn k)) (Y \ (consCc G.S G.n G.mw G.hmw G.hC hmn k)))))
+          (rowsQ G.S G.n G.mw G.hmw G.hC hG cset bset rM g (Quad.move U v) A)) ≤ c₁₂)
+    (h𝔟K' : ∀ k (hk : k ∈ F12 G.S G.n G.mw G.hmw G.hC hmn OD T Y), Real.exp (112 * κp) *
+      retainedTripleSetLayerNorm (S := G.T')
+        (ZSigma G.hD' G.S'.mM G.n (centreYc G.S' G.n G.mw G.hmw' G.hC' ((consCc G.S G.n G.mw G.hmw G.hC hmn k).image G.cellMap)) (finT (liftF (centreSigma0 G.S' G.n G.mw G.hmw' G.hC' hmn' ((consCc G.S G.n G.mw G.hmw G.hC hmn k).image G.cellMap))
+          (Y.image G.cellMap \ ((consCc G.S G.n G.mw G.hmw G.hC hmn k).image G.cellMap))))) (fun _ => 1)
+        (rowsOf (ZSigma G.hD' G.S'.mM G.n (centreYc G.S' G.n G.mw G.hmw' G.hC' ((consCc G.S G.n G.mw G.hmw G.hC hmn k).image G.cellMap)) (finT (liftF (centreSigma0 G.S' G.n G.mw G.hmw' G.hC' hmn' ((consCc G.S G.n G.mw G.hmw G.hC hmn k).image G.cellMap))
+          (Y.image G.cellMap \ ((consCc G.S G.n G.mw G.hmw G.hC hmn k).image G.cellMap)))))
+          (rowsQ G.S' G.n G.mw G.hmw' G.hC' hG cset' bset' rM g (Quad.move U' v') (G.transportNL A))) ≤ c₁₂)
+    (hKan₁ : ∀ k (hk : k ∈ F12 G.S G.n G.mw G.hmw G.hC hmn OD T Y), (∀ j z i, k ≠ Sum.inl (OldTerm.pair j z, i)) →
+      ∀ p : centreSigma0 G.S G.n G.mw G.hmw G.hC hmn (consCc G.S G.n G.mw G.hmw G.hC hmn k) → ℂ, (∀ i, ‖p i‖ < Real.exp κp) →
+        AnalyticAt ℂ ((consKfP hG Q OD E β cZ (fun X => restrictPairTo G.T Zq X q) (pairConfig G.T q) hc Θc) k) (fieldQ G.S G.n G.mw G.hmw G.hC G.hD ωH KH ω0 K0 ωT KT (retainedLinearisingRadius G.T.L c₄ κ κ' Bc) a₅ hG hmn (consCc G.S G.n G.mw G.hmw G.hC hmn k) (liftF (centreSigma0 G.S G.n G.mw G.hmw G.hC hmn (consCc G.S G.n G.mw G.hmw G.hC hmn k)) (Y \ (consCc G.S G.n G.mw G.hmw G.hC hmn k)))
+          cset bset rM g (Quad.move U v) A p))
+    (hKan₁' : ∀ k (hk : k ∈ F12 G.S G.n G.mw G.hmw G.hC hmn OD T Y), (∀ j z i, k ≠ Sum.inl (OldTerm.pair j z, i)) →
+      ∀ p : centreSigma0 G.S' G.n G.mw G.hmw' G.hC' hmn' ((consCc G.S G.n G.mw G.hmw G.hC hmn k).image G.cellMap) → ℂ, (∀ i, ‖p i‖ < Real.exp κp) →
+        AnalyticAt ℂ ((consKfP hG Q' OD' E' β' cZ' (fun X => restrictPairTo G.T' Zq' X (pairPush hZq hZq' q))
+        (pairConfig G.T' (pairPush hZq hZq' q)) hc' Θc') (consMap hmM hvd hdN hdN' hMs hMs' (hsm11_of G hTM) (hsm11_of' G hmM hTM') k)) (fieldQ G.S' G.n G.mw G.hmw' G.hC' G.hD' ωH' KH' ω0' K0' ωT' KT' (retainedLinearisingRadius G.T.L c₄ κ κ' Bc) a₅ hG hmn' ((consCc G.S G.n G.mw G.hmw G.hC hmn k).image G.cellMap) (liftF (centreSigma0 G.S' G.n G.mw G.hmw' G.hC' hmn' ((consCc G.S G.n G.mw G.hmw G.hC hmn k).image G.cellMap))
+          (Y.image G.cellMap \ ((consCc G.S G.n G.mw G.hmw G.hC hmn k).image G.cellMap)))
+          cset' bset' rM g (Quad.move U' v') (G.transportNL A) p))
+    (hinK : ∀ k (hk : k ∈ F12 G.S G.n G.mw G.hmw G.hC hmn OD T Y), ∀ w ∈ openPoly (Real.exp κp),
+      G.LiftInputs hG ωH KH ω0 K0 ωT KT ωH' KH' ω0' K0' ωT' KT' c₄ κ κ' Bc a₅
+        cset bset rM g (Quad.move U v) (Quad.move U' v') A (centreYc G.S G.n G.mw G.hmw G.hC (consCc G.S G.n G.mw G.hmw G.hC hmn k)) (finT (liftF (centreSigma0 G.S G.n G.mw G.hmw G.hC hmn (consCc G.S G.n G.mw G.hmw G.hC hmn k)) (Y \ (consCc G.S G.n G.mw G.hmw G.hC hmn k))))
+        (extendParam (finT (liftF (centreSigma0 G.S G.n G.mw G.hmw G.hC hmn (consCc G.S G.n G.mw G.hmw G.hC hmn k)) (Y \ (consCc G.S G.n G.mw G.hmw G.hC hmn k)))) (restrLift (liftF (centreSigma0 G.S G.n G.mw G.hmw G.hC hmn (consCc G.S G.n G.mw G.hmw G.hC hmn k)) (Y \ (consCc G.S G.n G.mw G.hmw G.hC hmn k))) (extendSig (liftF (centreSigma0 G.S G.n G.mw G.hmw G.hC hmn (consCc G.S G.n G.mw G.hmw G.hC hmn k)) (Y \ (consCc G.S G.n G.mw G.hmw G.hC hmn k))) w)))
+        (centreYc G.S' G.n G.mw G.hmw' G.hC' ((consCc G.S G.n G.mw G.hmw G.hC hmn k).image G.cellMap)) (finT (liftF (centreSigma0 G.S' G.n G.mw G.hmw' G.hC' hmn' ((consCc G.S G.n G.mw G.hmw G.hC hmn k).image G.cellMap))
+          (Y.image G.cellMap \ ((consCc G.S G.n G.mw G.hmw G.hC hmn k).image G.cellMap))))
+        (extendParam (finT (liftF (centreSigma0 G.S' G.n G.mw G.hmw' G.hC' hmn' ((consCc G.S G.n G.mw G.hmw G.hC hmn k).image G.cellMap))
+          (Y.image G.cellMap \ ((consCc G.S G.n G.mw G.hmw G.hC hmn k).image G.cellMap)))) (restrLift (liftF (centreSigma0 G.S' G.n G.mw G.hmw' G.hC' hmn' ((consCc G.S G.n G.mw G.hmw G.hC hmn k).image G.cellMap))
+          (Y.image G.cellMap \ ((consCc G.S G.n G.mw G.hmw G.hC hmn k).image G.cellMap))) (extendSig (liftF (centreSigma0 G.S' G.n G.mw G.hmw' G.hC' hmn' ((consCc G.S G.n G.mw G.hmw G.hC hmn k).image G.cellMap))
+          (Y.image G.cellMap \ ((consCc G.S G.n G.mw G.hmw G.hC hmn k).image G.cellMap))) (w ∘ (centreLiftEquiv hmM hmn hmn' hvd hdN hdN' hR.good (consCc G.S G.n G.mw G.hmw G.hC hmn k) (Finset.mem_filter.1 hk).2).symm)))))
+    -- the inputs at the cubes of the step, at the functions `B ∈ O`
+    (h𝔟S : ∀ k (hk : StepCubes.stepCells (oldSeq G.S G.n) G.n k ⊆ Y), ∀ B ∈ O, Real.exp (112 * κp) *
+      retainedTripleSetLayerNorm (S := G.T)
+        (ZSigma G.hD G.S.mM G.n (stepYc G.S G.n G.mw G.hmw G.hC k) (finT (liftF (stepSigma0 G.S G.n G.mw G.hmw G.hC hmn k) (Y \ stepCellsW G.S G.n G.mw G.hmw G.hC k)))) (fun _ => 1)
+        (rowsOf (ZSigma G.hD G.S.mM G.n (stepYc G.S G.n G.mw G.hmw G.hC k) (finT (liftF (stepSigma0 G.S G.n G.mw G.hmw G.hC hmn k) (Y \ stepCellsW G.S G.n G.mw G.hmw G.hC k))))
+          (rowsQ G.S G.n G.mw G.hmw G.hC hG cset bset rM g (Quad.move U v) B)) ≤ c₁₂)
+    (h𝔟S' : ∀ k (hk : StepCubes.stepCells (oldSeq G.S G.n) G.n k ⊆ Y), ∀ B ∈ O, Real.exp (112 * κp) *
+      retainedTripleSetLayerNorm (S := G.T')
+        (ZSigma G.hD' G.S'.mM G.n (stepYc G.S' G.n G.mw G.hmw' G.hC' (stepFwd hmM hvd hdN hdN' Y hR.good k hk)) (finT (liftF (stepSigma0 G.S' G.n G.mw G.hmw' G.hC' hmn' (stepFwd hmM hvd hdN hdN' Y hR.good k hk))
+          (Y.image G.cellMap \ stepCellsW G.S' G.n G.mw G.hmw' G.hC' (stepFwd hmM hvd hdN hdN' Y hR.good k hk))))) (fun _ => 1)
+        (rowsOf (ZSigma G.hD' G.S'.mM G.n (stepYc G.S' G.n G.mw G.hmw' G.hC' (stepFwd hmM hvd hdN hdN' Y hR.good k hk)) (finT (liftF (stepSigma0 G.S' G.n G.mw G.hmw' G.hC' hmn' (stepFwd hmM hvd hdN hdN' Y hR.good k hk))
+          (Y.image G.cellMap \ stepCellsW G.S' G.n G.mw G.hmw' G.hC' (stepFwd hmM hvd hdN hdN' Y hR.good k hk)))))
+          (rowsQ G.S' G.n G.mw G.hmw' G.hC' hG cset' bset' rM g (Quad.move U' v') (G.transportNL B))) ≤ c₁₂)
+    (hinS : ∀ k (hk : StepCubes.stepCells (oldSeq G.S G.n) G.n k ⊆ Y), ∀ B ∈ O, ∀ w ∈ openPoly (Real.exp κp),
+      G.LiftInputs hG ωH KH ω0 K0 ωT KT ωH' KH' ω0' K0' ωT' KT' c₄ κ κ' Bc a₅
+        cset bset rM g (Quad.move U v) (Quad.move U' v') B (stepYc G.S G.n G.mw G.hmw G.hC k) (finT (liftF (stepSigma0 G.S G.n G.mw G.hmw G.hC hmn k) (Y \ stepCellsW G.S G.n G.mw G.hmw G.hC k)))
+        (extendParam (finT (liftF (stepSigma0 G.S G.n G.mw G.hmw G.hC hmn k) (Y \ stepCellsW G.S G.n G.mw G.hmw G.hC k))) (restrLift (liftF (stepSigma0 G.S G.n G.mw G.hmw G.hC hmn k) (Y \ stepCellsW G.S G.n G.mw G.hmw G.hC k)) (extendSig (liftF (stepSigma0 G.S G.n G.mw G.hmw G.hC hmn k) (Y \ stepCellsW G.S G.n G.mw G.hmw G.hC k)) w)))
+        (stepYc G.S' G.n G.mw G.hmw' G.hC' (stepFwd hmM hvd hdN hdN' Y hR.good k hk)) (finT (liftF (stepSigma0 G.S' G.n G.mw G.hmw' G.hC' hmn' (stepFwd hmM hvd hdN hdN' Y hR.good k hk))
+          (Y.image G.cellMap \ stepCellsW G.S' G.n G.mw G.hmw' G.hC' (stepFwd hmM hvd hdN hdN' Y hR.good k hk))))
+        (extendParam (finT (liftF (stepSigma0 G.S' G.n G.mw G.hmw' G.hC' hmn' (stepFwd hmM hvd hdN hdN' Y hR.good k hk))
+          (Y.image G.cellMap \ stepCellsW G.S' G.n G.mw G.hmw' G.hC' (stepFwd hmM hvd hdN hdN' Y hR.good k hk)))) (restrLift (liftF (stepSigma0 G.S' G.n G.mw G.hmw' G.hC' hmn' (stepFwd hmM hvd hdN hdN' Y hR.good k hk))
+          (Y.image G.cellMap \ stepCellsW G.S' G.n G.mw G.hmw' G.hC' (stepFwd hmM hvd hdN hdN' Y hR.good k hk))) (extendSig (liftF (stepSigma0 G.S' G.n G.mw G.hmw' G.hC' hmn' (stepFwd hmM hvd hdN hdN' Y hR.good k hk))
+          (Y.image G.cellMap \ stepCellsW G.S' G.n G.mw G.hmw' G.hC' (stepFwd hmM hvd hdN hdN' Y hR.good k hk))) (w ∘ (stepLiftEquiv hmM hmn hmn' hvd hdN hdN' hR.good k (stepFwd hmM hvd hdN hdN' Y hR.good k hk) hk (stepFwd_cells hmM (Nat.le_of_succ_le G.hjk) hvd hdN hdN' (natLt_of_eleven (by norm_num) (hsm11_of G hTM))
+        (natLt_of_eleven (by norm_num) (hsm11_of' G hmM hTM')) Y hR.good k hk)).symm))))) :
+    VgQ G.S' G.n G.mw G.hmw' G.hC' G.hD' ωH' KH' ω0' K0' ωT' KT' (retainedLinearisingRadius G.T.L c₄ κ κ' Bc) a₅ hG hmn' cset' bset' rM g (yUnion G.S' G.n)
+        (Quad.move U' v') (Y.image G.cellMap) (G.transportNL A) +
+      VJQ G.S' G.n G.mw G.hmw' G.hC' hG cset' bset' rM g (rUnion G.S' G.n) (Quad.move U' v') (Y.image G.cellMap)
+        (G.transportNL A) +
+      ∑ k' ∈ (consK12 OD' T').filter (fun k' => consCc G.S' G.n G.mw G.hmw' G.hC' hmn' k' ⊆ Y.image G.cellMap),
+        consTQ G.S' G.n G.mw G.hmw' G.hC' G.hD' ωH' KH' ω0' K0' ωT' KT' (retainedLinearisingRadius G.T.L c₄ κ κ' Bc) a₅ hG hmn'
+          (consCc G.S' G.n G.mw G.hmw' G.hC' hmn' k') cset' bset' rM g (Quad.move U' v') ((consKfP hG Q' OD' E' β' cZ' (fun X => restrictPairTo G.T' Zq' X (pairPush hZq hZq' q))
+        (pairConfig G.T' (pairPush hZq hZq' q)) hc' Θc') k')
+          (Y.image G.cellMap \ consCc G.S' G.n G.mw G.hmw' G.hC' hmn' k') (G.transportNL A) =
+    VgQ G.S G.n G.mw G.hmw G.hC G.hD ωH KH ω0 K0 ωT KT (retainedLinearisingRadius G.T.L c₄ κ κ' Bc) a₅ hG hmn cset bset rM g (yUnion G.S G.n)
+        (Quad.move U v) Y A +
+      VJQ G.S G.n G.mw G.hmw G.hC hG cset bset rM g (rUnion G.S G.n) (Quad.move U v) Y A +
+      ∑ k ∈ (consK12 OD T).filter (fun k => consCc G.S G.n G.mw G.hmw G.hC hmn k ⊆ Y),
+        consTQ G.S G.n G.mw G.hmw G.hC G.hD ωH KH ω0 K0 ωT KT (retainedLinearisingRadius G.T.L c₄ κ κ' Bc) a₅ hG hmn (consCc G.S G.n G.mw G.hmw G.hC hmn k)
+          cset bset rM g (Quad.move U v) ((consKfP hG Q OD E β cZ (fun X => restrictPairTo G.T Zq X q) (pairConfig G.T q) hc Θc) k) (Y \ consCc G.S G.n G.mw G.hmw G.hC hmn k) A := by
+  have hsm := hsm11_of G hTM
+  have hsm' := hsm11_of' G hmM hTM'
+  have hsmw := G.hsm_of hsz hTM
+  have hsmw' : 2 * (RW + 9 + 1) * G.S.L ^ (G.mw + G.n) < SequenceAverages.N0 G.T' := by
+    rw [mul_assoc]; exact G.hsm_of' hsz' hTM'
+  have hY := hR.good
+  have hab' : G.S.mM + G.n ≤ G.T'.mT + G.T'.k := by rw [← hmM]; exact hmn'
+  have h1 : 1 ≤ hS G.T := G.hS_pos
+  have hP0 : (0 : ℤ) ≤ ((G.S.L ^ (G.S.mM + G.n) : ℕ) : ℤ) := Int.natCast_nonneg _
+  have hsmP : 2 * ((G.S.L ^ (G.S.mM + G.n) : ℕ) : ℤ) < (SequenceAverages.N0 G.T : ℤ) := by linarith only [hsm, hP0]
+  have hsmP' : 2 * ((G.S.L ^ (G.S.mM + G.n) : ℕ) : ℤ) < (SequenceAverages.N0 G.T' : ℤ) := by
+    linarith only [hsm', hP0]
+  have hYR : G.T.ef ⁻¹' (⋃ c ∈ Y, cell (piSide (S := G.T) G.S.mM G.n) c) ⊆ R := fun x hx => by
+    have := hRY x hx 0 (fun i => by simp); rwa [ofs_zero] at this
+  have hadmQ' := admissible_cells_pushR hmM hmn hR hsmP hsmP' hsmw hsmw' hΦ hYR hadmQ
+  have hsm3 : 2 * (3 * G.S.L ^ (G.S.mM + G.n)) < SequenceAverages.N0 G.T := natLt_of_eleven (by norm_num) hsm
+  have hsm3' : 2 * (3 * G.S.L ^ (G.S.mM + G.n)) < SequenceAverages.N0 G.T' := natLt_of_eleven (by norm_num) hsm'
+  have hreg : ∀ c ∈ Y, ∀ w : Fin 4 → ℤ, (∀ i, |w i| ≤ 3 * ((G.S.L ^ (G.S.mM + G.n) : ℕ) : ℤ)) →
+      ofs (crd G.T 0 c) w ∈ G.X := fun c hc w hw => hR.deep c hc w fun i => by linarith only [hw i, hP0]
+  have hUτ : ∀ x ∈ G.X, ∀ μ, (Quad.move U' v').U μ (G.τ.map x) = (Quad.move U v).U μ x :=
+    fun x hx μ => (hΦ x hx).1 μ
+  have hDP24 : (((2 * hS G.T + 1) ^ G.n : ℕ) : ℤ) * ((24 * hS G.S + 6 : ℕ) : ℤ) ≤
+      2 * ((G.S.L ^ (G.S.mM + G.n) : ℕ) : ℤ) := by
+    have hQ0 : (0 : ℤ) ≤ (((2 * hS G.T + 1) ^ G.n : ℕ) : ℤ) := Int.natCast_nonneg _
+    have hle : ((24 * hS G.S + 6 : ℕ) : ℤ) ≤ ((28 * hS G.S + 7 : ℕ) : ℤ) := by
+      have : 24 * hS G.S + 6 ≤ 28 * hS G.S + 7 := by omega
+      exact_mod_cast this
+    exact (mul_le_mul_of_nonneg_left hle hQ0).trans hDP
+  -- the radii of the rows: `D = 17h + 4`, the boxes of `base_props`
+  have hST : hS G.T = hS G.S := rfl
+  have hQ0 : (0 : ℤ) ≤ (((2 * hS G.T + 1) ^ G.n : ℕ) : ℤ) := Int.natCast_nonneg _
+  have hT0 : (0 : ℤ) ≤ ((hS G.T : ℕ) : ℤ) := Int.natCast_nonneg _
+  have hDP' : (((2 * hS G.T + 1) ^ G.n : ℕ) : ℤ) * (28 * ((hS G.T : ℕ) : ℤ) + 7) ≤
+      2 * ((G.S.L ^ (G.S.mM + G.n) : ℕ) : ℤ) := by
+    have e : ((28 * hS G.S + 7 : ℕ) : ℤ) = 28 * ((hS G.T : ℕ) : ℤ) + 7 := by rw [hST]; push_cast; ring
+    rw [← e]; exact hDP
+  have h6 : 2 * (3 * ((G.S.L ^ (G.S.mM + G.n) : ℕ) : ℤ)) < (SequenceAverages.N0 G.T : ℤ) := by exact_mod_cast hsm3
+  have h6' : 2 * (3 * ((G.S.L ^ (G.S.mM + G.n) : ℕ) : ℤ)) < (SequenceAverages.N0 G.T' : ℤ) := by
+    exact_mod_cast hsm3'
+  have hQh : (((2 * hS G.T + 1) ^ G.n : ℕ) : ℤ) * ((hS G.T : ℕ) : ℤ) ≤ 2 * ((G.S.L ^ (G.S.mM + G.n) : ℕ) : ℤ) :=
+    (mul_le_mul_of_nonneg_left (by linarith only [hT0]) hQ0).trans hDP'
+  have hsN : 2 * ((((2 * hS G.T + 1) ^ G.n : ℕ) : ℤ) * ((hS G.T : ℕ) : ℤ)) < (SequenceAverages.N0 G.T : ℤ) := by
+    linarith only [hQh, h6, hP0]
+  have hsN' : 2 * ((((2 * hS G.T + 1) ^ G.n : ℕ) : ℤ) * ((hS G.T : ℕ) : ℤ)) < (SequenceAverages.N0 G.T' : ℤ) := by
+    linarith only [hQh, h6', hP0]
+  have hQD : (((2 * hS G.T + 1) ^ G.n : ℕ) : ℤ) * (((17 * hS G.S + 4 : ℕ) : ℕ) : ℤ) ≤
+      2 * ((G.S.L ^ (G.S.mM + G.n) : ℕ) : ℤ) := by
+    have e : (((17 * hS G.S + 4 : ℕ) : ℕ) : ℤ) = 17 * ((hS G.T : ℕ) : ℤ) + 4 := by rw [hST]; push_cast; ring
+    rw [e]; exact (mul_le_mul_of_nonneg_left (by linarith only [hT0]) hQ0).trans hDP'
+  have hsD : 2 * ((((2 * hS G.T + 1) ^ G.n : ℕ) : ℤ) * (((17 * hS G.S + 4 : ℕ) : ℕ) : ℤ)) <
+      (SequenceAverages.N0 G.T : ℤ) := by linarith only [hQD, h6, hP0]
+  have hsD' : 2 * ((((2 * hS G.T + 1) ^ G.n : ℕ) : ℤ) * (((17 * hS G.S + 4 : ℕ) : ℕ) : ℤ)) <
+      (SequenceAverages.N0 G.T' : ℤ) := by linarith only [hQD, h6', hP0]
+  have hrowsY := rowsY_of_region hR hUτ hDP hsm3 hsm3'
+  -- the inputs of `lem:remainder-local`(ii) in the second setting
+  have hcH := Classical.choose_spec (cubeTQ_analyticAt_zero GG hGc hN (hS G.S') h28 rM hrM)
+  have hgH := Classical.choose_spec (gaugeYW_analyticAt_zero GG hGc hN (hS G.S') h28 rM hrM)
+  have hR2' : 2 * G.S'.L ≤ G.T'.R := by
+    have h : 12 * G.S'.L ≤ G.T'.R := G.hR'
+    omega
+  have hRM' : 2 * (G.S'.L : ℝ) ≤ ((G.T'.R * G.S'.L ^ G.mw : ℕ) : ℝ) := by
+    have hp : 1 ≤ G.S'.L ^ G.mw := Nat.one_le_pow _ _ G.S'.Lpos
+    have h2 : 2 * G.S'.L ≤ G.T'.R * G.S'.L ^ G.mw := by
+      have := Nat.mul_le_mul_left G.T'.R hp
+      omega
+    exact_mod_cast h2
+  have hML' : G.S'.L ^ 3 ≤ G.S'.L ^ G.mw := Nat.pow_le_pow_right G.S'.Lpos (by have := G.hmw4; omega)
+  have h22' : 22 * G.S'.L ^ G.mw < G.S'.L ^ G.S'.mM := by
+    have h := G.hMw'
+    have h1' : G.S'.L ^ G.mw ≤ G.S'.L ^ (G.mw + 1) := Nat.pow_le_pow_right G.S'.Lpos (by omega)
+    have h0 : 0 < G.S'.L ^ G.mw := pow_pos G.S'.Lpos _
+    omega
+  have h𝔔c : ∀ q, QXT (hM := G.hM') (hR := G.hR') (N := N) GG ccube cE RX γ βp q 0 ⊆
+      QSmall GG (Classical.choose (cubeTQ_analyticAt_zero GG hGc hN (hS G.S') h28 rM hrM)) 9 q :=
+    fun q _ hx => qSmall_mono_c (min_le_left _ _) (h𝔔' q hx)
+  have h𝔔g : ∀ q, QXT (hM := G.hM') (hR := G.hR') (N := N) GG ccube cE RX γ βp q 0 ⊆
+      QSmall GG (Classical.choose (gaugeYW_analyticAt_zero GG hGc hN (hS G.S') h28 rM hrM)) 9 q :=
+    fun q _ hx => qSmall_mono_c (min_le_right _ _) (h𝔔' q hx)
+  have htan := fun k (hk : StepCubes.stepCells (oldSeq G.S G.n) G.n k ⊆ Y) =>
+    hcH.2 G.S' rfl G.hn' G.mw G.hmw' G.hC' G.hD' hlev' hR2' hRM' hML' hR8' hG h𝔔c hloc' (hPF')
+      hκ hc₁₂ hmn' U' v' hv' hs' cset' bset' hcO' g (Y.image G.cellMap) (stepFwd hmM hvd hdN hdN' Y hR.good k hk)
+      (by
+        unfold stepCellsW
+        rw [stepFwd_cells hmM (Nat.le_of_succ_le G.hjk) hvd hdN hdN' (natLt_of_eleven (by norm_num) hsm)
+          (natLt_of_eleven (by norm_num) hsm') Y hR.good k hk]
+        exact Finset.image_subset_image hk) hadmQ'
+  have hGan := fun y' (hy : RetainedGauge.levelPoint G.S' (G.n + 1) y' ∈ G.S'.Γ (G.n + 1))
+      (hyY : yUnion G.S' G.n y' = Y.image G.cellMap) =>
+    hgH.2 G.S' rfl G.hn' G.mw G.hmw' G.hC' G.hD' hlev' hR2' hRM' hML' hR8' h22' _ h𝔔g U' v' cset' bset' hcO' y' hy
+      _ hyY hadmQ' g
+  -- the functions of the constituents are holomorphic at the fields
+  have hKan : ∀ k (hk : k ∈ F12 G.S G.n G.mw G.hmw G.hC hmn OD T Y),
+      ∀ p : centreSigma0 G.S G.n G.mw G.hmw G.hC hmn (consCc G.S G.n G.mw G.hmw G.hC hmn k) → ℂ, (∀ i, ‖p i‖ < Real.exp κp) →
+        AnalyticAt ℂ ((consKfP hG Q OD E β cZ (fun X => restrictPairTo G.T Zq X q) (pairConfig G.T q) hc Θc) k) (fieldQ G.S G.n G.mw G.hmw G.hC G.hD ωH KH ω0 K0 ωT KT (retainedLinearisingRadius G.T.L c₄ κ κ' Bc) a₅ hG hmn (consCc G.S G.n G.mw G.hmw G.hC hmn k) (liftF (centreSigma0 G.S G.n G.mw G.hmw G.hC hmn (consCc G.S G.n G.mw G.hmw G.hC hmn k)) (Y \ (consCc G.S G.n G.mw G.hmw G.hC hmn k)))
+          cset bset rM g (Quad.move U v) A p) := by
+    intro k hk p hp
+    rcases k with ⟨⟨j, X, z⟩ | ⟨j, z⟩, i⟩ | c
+    · exact hKan₁ _ hk (fun j' z' i' e => by cases e) p hp
+    · exact consKfP_pair_analyticAt hG Q OD E β cZ _ _ hc Θc j z i _
+    · exact absurd (Finset.mem_filter.1 (Finset.mem_filter.1 hk).1).1 (not_inr_mem_consK12 OD T c)
+  have hKan' : ∀ k (hk : k ∈ F12 G.S G.n G.mw G.hmw G.hC hmn OD T Y),
+      ∀ p : centreSigma0 G.S' G.n G.mw G.hmw' G.hC' hmn' ((consCc G.S G.n G.mw G.hmw G.hC hmn k).image G.cellMap) → ℂ, (∀ i, ‖p i‖ < Real.exp κp) →
+        AnalyticAt ℂ ((consKfP hG Q' OD' E' β' cZ' (fun X => restrictPairTo G.T' Zq' X (pairPush hZq hZq' q))
+        (pairConfig G.T' (pairPush hZq hZq' q)) hc' Θc') (consMap hmM hvd hdN hdN' hMs hMs' hsm hsm' k)) (fieldQ G.S' G.n G.mw G.hmw' G.hC' G.hD' ωH' KH' ω0' K0' ωT' KT' (retainedLinearisingRadius G.T.L c₄ κ κ' Bc) a₅ hG hmn' ((consCc G.S G.n G.mw G.hmw G.hC hmn k).image G.cellMap) (liftF (centreSigma0 G.S' G.n G.mw G.hmw' G.hC' hmn' ((consCc G.S G.n G.mw G.hmw G.hC hmn k).image G.cellMap))
+          (Y.image G.cellMap \ ((consCc G.S G.n G.mw G.hmw G.hC hmn k).image G.cellMap)))
+          cset' bset' rM g (Quad.move U' v') (G.transportNL A) p) := by
+    intro k hk p hp
+    rcases k with ⟨⟨j, X, z⟩ | ⟨j, z⟩, i⟩ | c
+    · exact hKan₁' _ hk (fun j' z' i' e => by cases e) p hp
+    · exact consKfP_pair_analyticAt hG Q' OD' E' β' cZ' _ _ hc' Θc' j (G.τ.map z) _ _
+    · exact absurd (Finset.mem_filter.1 (Finset.mem_filter.1 hk).1).1 (not_inr_mem_consK12 OD T c)
+  -- `𝐕_g`
+  have hVg := VgQ_transport_Y hG ωH KH ω0 K0 ωT KT ωH' KH' ω0' K0' ωT' KT' (retainedLinearisingRadius G.T.L c₄ κ κ' Bc) a₅ hmM hmn hmn' hvd hdN hdN' hsm3 hsm3'
+    hO2 Y hreg hR.lat hY cset bset cset' bset' hbset hcset hRn hRn' h1 hDP rM g (Quad.move U v) (Quad.move U' v') hUτ
+    hO hA (fun k hk B hB => stepTerm_gridR hG ωH KH ω0 K0 ωT KT ωH' KH' ω0' K0' ωT' KT' hFH hF0 hFT hmM hvd hdN hdN'
+      hmn hmn' hXcell hsmw ha₅ h4 hκ hPF hPF' cset bset cset' bset' hbset hcset hsN hsN' rM g hRn hRn' (17 * hS G.S + 4) le_rfl hsD hsD'
+      U v hv hs U' v' hv' hs' hΦ hY hR.deepP hsmP hsmP' hR.marg11 hrowsY hRY hadmQ hadmQ' hadm𝔔 (h3s G.n le_rfl)
+      (Nat.le_of_succ_le G.hjk) (natLt_of_eleven (by norm_num) hsm) (natLt_of_eleven (by norm_num) hsm') B k hk
+      (h𝔟S k hk B hB) (h𝔟S' k hk B hB) (hinS k hk B hB)) htan hGan
+  -- `𝐕_J`
+  have hVJ := VJQ_transport hG hmM hmn hab' hvd hsm3 hsm3' Y hreg hR.lat cset bset cset' bset' hbset hcset hRn hRn'
+    h1 hDP24 rM g (Quad.move U v) (Quad.move U' v') hUτ A
+  -- the constituents of the first two kinds
+  have hK₁ := sum_consK12_F12 G.S G.n G.mw G.hmw G.hC hmn OD T Y
+    (fun k => consTQ G.S G.n G.mw G.hmw G.hC G.hD ωH KH ω0 K0 ωT KT (retainedLinearisingRadius G.T.L c₄ κ κ' Bc) a₅ hG hmn
+      (consCc G.S G.n G.mw G.hmw G.hC hmn k) cset bset rM g (Quad.move U v) ((consKfP hG Q OD E β cZ (fun X => restrictPairTo G.T Zq X q) (pairConfig G.T q) hc Θc) k)
+      (Y \ consCc G.S G.n G.mw G.hmw G.hC hmn k) A) fun k hk =>
+    consTQ_zero G.S G.n G.mw G.hmw G.hC G.hD ωH KH ω0 K0 ωT KT (retainedLinearisingRadius G.T.L c₄ κ κ' Bc) a₅ hG hmn _ cset bset rM g (Quad.move U v) ((consKfP hG Q OD E β cZ (fun X => restrictPairTo G.T Zq X q) (pairConfig G.T q) hc Θc) k)
+      (consKfP_eq_zero hG Q OD E β cZ _ _ hc Θc k hk) _ A
+  have hK₂ := sum_consK12_F12 G.S' G.n G.mw G.hmw' G.hC' hmn' OD' T' (Y.image G.cellMap)
+    (fun k' => consTQ G.S' G.n G.mw G.hmw' G.hC' G.hD' ωH' KH' ω0' K0' ωT' KT' (retainedLinearisingRadius G.T.L c₄ κ κ' Bc) a₅ hG hmn'
+      (consCc G.S' G.n G.mw G.hmw' G.hC' hmn' k') cset' bset' rM g (Quad.move U' v') ((consKfP hG Q' OD' E' β' cZ' (fun X => restrictPairTo G.T' Zq' X (pairPush hZq hZq' q))
+        (pairConfig G.T' (pairPush hZq hZq' q)) hc' Θc') k')
+      (Y.image G.cellMap \ consCc G.S' G.n G.mw G.hmw' G.hC' hmn' k') (G.transportNL A)) fun k hk =>
+    consTQ_zero G.S' G.n G.mw G.hmw' G.hC' G.hD' ωH' KH' ω0' K0' ωT' KT' (retainedLinearisingRadius G.T.L c₄ κ κ' Bc) a₅ hG hmn' _ cset' bset' rM g
+      (Quad.move U' v') ((consKfP hG Q' OD' E' β' cZ' (fun X => restrictPairTo G.T' Zq' X (pairPush hZq hZq' q))
+        (pairConfig G.T' (pairPush hZq hZq' q)) hc' Θc') k) (consKfP_eq_zero hG Q' OD' E' β' cZ' _ _ hc' Θc' k hk) _ (G.transportNL A)
+  have hK := K12_sum_transport hmM hvd hdN hdN' hmn hab' hMs hMs' hsm hsm' h3s hmn' hR OD OD' hNt T T' hT hT'
+    (fun k σ => consTQ G.S G.n G.mw G.hmw G.hC G.hD ωH KH ω0 K0 ωT KT (retainedLinearisingRadius G.T.L c₄ κ κ' Bc) a₅ hG hmn
+      (consCc G.S G.n G.mw G.hmw G.hC hmn k) cset bset rM g (Quad.move U v) ((consKfP hG Q OD E β cZ (fun X => restrictPairTo G.T Zq X q) (pairConfig G.T q) hc Θc) k) σ A)
+    (fun k' σ => consTQ G.S' G.n G.mw G.hmw' G.hC' G.hD' ωH' KH' ω0' K0' ωT' KT' (retainedLinearisingRadius G.T.L c₄ κ κ' Bc) a₅ hG hmn'
+      (consCc G.S' G.n G.mw G.hmw' G.hC' hmn' k') cset' bset' rM g (Quad.move U' v') ((consKfP hG Q' OD' E' β' cZ' (fun X => restrictPairTo G.T' Zq' X (pairPush hZq hZq' q))
+        (pairConfig G.T' (pairPush hZq hZq' q)) hc' Θc') k') σ (G.transportNL A))
+    fun k hk => consTerm_F12R hG ωH KH ω0 K0 ωT KT ωH' KH' ω0' K0' ωT' KT' hFH hF0 hFT hmM hvd hdN hdN' hmn hmn'
+      hXcell hsmw ha₅ h4 hκ hPF hPF' cset bset cset' bset' hbset hcset hsN hsN' rM g hRn hRn' (17 * hS G.S + 4) le_rfl hsD hsD' U v hv hs
+      U' v' hv' hs' hΦ hR hrowsY hRY hadmQ hadmQ' hadm𝔔 hab' hMs hMs' hsm hsm' h3s OD OD' hNt T T' hT hT' Q Q' E E'
       hE β β' hβ cZ cZ' hc Θc hc' Θc' hZq hZq' q A hk (h𝔟K k hk) (h𝔟K' k hk) (hKan k hk) (hKan' k hk) (hinK k hk)
   rw [hVg, hVJ, hK₂, hK, hK₁]
 

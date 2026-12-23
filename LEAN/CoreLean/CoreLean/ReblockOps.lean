@@ -9,7 +9,7 @@ import CoreLean.RetainedUnitForm
 lift `H₁` on the bonds of the layers, `Γ = Δ(𝐔) − Δ'_π − Δ^{(2)}_π`, and `(QG₁Q^*)^{-1} − 𝖺` are the same
 (`eq:fluctuation-weight` uses both).
 * `hpi_reblock`, `delta2_reblock`, `current_reblock`, `g1_reblock`, `h1_reblock`, `liftOne_reblock`,
-  `gammaOp_reblock`, `firstOp_reblock`. -/
+  `gammaOp_reblock`, `firstOp_reblock`, `g1Operator_reblock`. -/
 
 namespace CoreLean.RetainedUnit
 
@@ -81,5 +81,13 @@ theorem firstOp_reblock (S : SeqDom) (n m₁ : ℕ) (hm : m₁ ≤ S.mM) (U : Co
   exact congrArg (fun F => retainedLayerInverseL (S := oldSeq S n) hG Set.univ U F -
     ConcretePairing.mulW (fun c : SequenceIndex.LBond (oldSeq S n) => (((c.ac : ℝ) : ℂ) ^ 2)⁻¹))
     (g1_reblock hG S n m₁ hm U J)
+
+theorem g1Operator_reblock (S : SeqDom) (n m₁ : ℕ) (hm : m₁ ≤ S.mM) (U : Config N (SequenceAverages.N0 (oldSeq S n))) (J : Form1 N (SequenceAverages.N0 (oldSeq S n))) :
+    dirichletG1Operator (S := oldSeq (reblockOf S m₁ hm) n) hG Set.univ U J =
+      dirichletG1Operator (S := oldSeq S n) hG Set.univ U J := by
+  unfold dirichletG1Operator dirichletDelta2pi
+  dsimp only
+  rw [delta2_reblock hG S n m₁ hm U J]
+  rfl
 
 end CoreLean.RetainedUnit

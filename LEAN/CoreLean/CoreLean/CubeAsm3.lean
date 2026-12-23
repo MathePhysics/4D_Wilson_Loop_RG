@@ -81,7 +81,14 @@ theorem cube_terms_i (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats
       DifferentiableAt ℂ (fun p : Form1 N (SequenceAverages.N0 S) × (XBonds S (cube0 S n k) → Mat) =>
         boxInt Q Z (hjn.trans (Nat.le_of_succ_le hn)) (nearTerm cZ T.E X z) (g.h (cubeMkPair n k p.2 U J) U p.2)
           (cubeAp S n k (cubeTheta g (cubeMkPair n k p.2 U J) U p.2) p.1)
-          (cubeFieldA S (cubeTheta g (cubeMkPair n k p.2 U J) U p.2) ζ p.1)) (H, A') := by
+          (cubeFieldA S (cubeTheta g (cubeMkPair n k p.2 U J) U p.2) ζ p.1)) (H, A') ∧
+      -- the data along the segment lie in a polydisc on which the box functions of all terms are holomorphic
+      ∃ r : ℝ, 0 < r ∧
+        (∀ T' : RegularTerms (S := S) Q j α₀ α₁ E₀ κ, ∀ B, ‖B‖ < r → AnalyticAt ℂ (nearTerm cZ T'.E X z) B ∧
+          ‖nearTerm cZ T'.E X z B‖ ≤ E₀ * Real.exp (-κ * linearSize S j X)) ∧
+        ∀ t ∈ Icc (0 : ℝ) 1, AnalyticAt ℂ (fun p : Form1 N (SequenceAverages.N0 S) × Form1 N (SequenceAverages.N0 S) => boxB Q Z j (hjn.trans (Nat.le_of_succ_le hn)) p.1 p.2)
+            (g.h (cubeMkPair n k A' U J) U A', (t : ℂ) • cubeAp S n k (cubeTheta g (cubeMkPair n k A' U J) U A') H) ∧
+          ‖projL hG (boxB Q Z j (hjn.trans (Nat.le_of_succ_le hn)) (g.h (cubeMkPair n k A' U J) U A') ((t : ℂ) • cubeAp S n k (cubeTheta g (cubeMkPair n k A' U J) U A') H))‖ < r := by
   classical
   obtain ⟨c₀S, Ccu, hc₀S, hCcu, hSet⟩ := cube_terms_setting G hG hGc hconn hN R₀ hL11 P₀ hP₀
   obtain ⟨cCG, hcCG, hCG⟩ := covariant_gauge_statement G hG hGc hconn hN R₀ hL11 P₀ hP₀
@@ -112,7 +119,7 @@ theorem cube_terms_i (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats
       nlinarith only [this, hC2]⟩
   have hT := hsplit hCT.le (by linarith only [hCH])
   have hHc := hsplit hCH.le (by linarith only [hCT])
-  refine ⟨fun d hd => ?_, fun hz0 => ?_, ?_⟩
+  refine ⟨fun d hd => ?_, fun hz0 => ?_, ?_, ?_⟩
   · -- the bound
     have hb := hBT S Q hSL hSame hϱ hM hβd hM6 hn k ζ hζ hj1 hjn hjm hmn hZm hZ4 cZ hXl hfarX hα₀ hα₁
       (hα₀a.trans ((min_le_left _ _).trans (min_le_left _ _)))
@@ -152,11 +159,16 @@ theorem cube_terms_i (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats
       (hhO μ y).differentiableAt (hO.mem_nhds (hmem A' hq))
     have hF := cube_fields_differentiableAt S n k (fun A'' => cubeTheta g (cubeMkPair n k A'' U J) U A'')
       (fun A'' => g.h (cubeMkPair n k A'' U J) U A'') ζ H A' hΘd hhd
-    have hB := hBH S Q hSL hSame hϱ hM hβd hM6 hn k hj1 hjn hjm hmn hZm hZ4 cZ hXl hfarX hα₀ hα₁
+    have hB := (hBH S Q hSL hSame hϱ hM hβd hM6 hn k hj1 hjn hjm hmn hZm hZ4 cZ hXl hfarX hα₀ hα₁
       (hα₀a.trans ((min_le_left _ _).trans (min_le_right _ _)))
       (hα₁a.trans ((min_le_left _ _).trans (min_le_right _ _))) T z hz _ hΘC hΘK _ H hhl hHl hη hγ₀ hh1 hHs
-      hHc.1 hHc.2 (cubeFieldA S (cubeTheta g (cubeMkPair n k A' U J) U A') ζ H)
+      hHc.1 hHc.2).1 (cubeFieldA S (cubeTheta g (cubeMkPair n k A' U J) U A') ζ H)
     exact DifferentiableAt.comp (H, A') hB hF
+  · -- the data along the segment
+    exact (hBH S Q hSL hSame hϱ hM hβd hM6 hn k hj1 hjn hjm hmn hZm hZ4 cZ hXl hfarX hα₀ hα₁
+      (hα₀a.trans ((min_le_left _ _).trans (min_le_right _ _)))
+      (hα₁a.trans ((min_le_left _ _).trans (min_le_right _ _))) T z hz _ hΘC hΘK _ H hhl hHl hη hγ₀ hh1 hHs
+      hHc.1 hHc.2).2
 
 /-- **`lem:cube-terms`(i) at a representative, for an action term** (see the module documentation). -/
 theorem cube_terms_i_action (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)
@@ -208,7 +220,13 @@ theorem cube_terms_i_action (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed
       DifferentiableAt ℂ (fun p : Form1 N (SequenceAverages.N0 S) × (XBonds S (cube0 S n k) → Mat) =>
         boxInt Q Z (hjn.trans (Nat.le_of_succ_le hn)) (fun B => actionW (hBase S.L j z) (zoneE cZ (dataL hG _ B))) (g.h (cubeMkPair n k p.2 U J) U p.2)
           (cubeAp S n k (cubeTheta g (cubeMkPair n k p.2 U J) U p.2) p.1)
-          (cubeFieldA S (cubeTheta g (cubeMkPair n k p.2 U J) U p.2) ζ p.1)) (H, A') := by
+          (cubeFieldA S (cubeTheta g (cubeMkPair n k p.2 U J) U p.2) ζ p.1)) (H, A') ∧
+      -- the data along the segment lie in a polydisc on which the box function is holomorphic
+      ∃ r : ℝ, 0 < r ∧
+        (∀ B, ‖B‖ < r → AnalyticAt ℂ (fun B => actionW (hBase S.L j z) (zoneE cZ (dataL hG _ B))) B) ∧
+        ∀ t ∈ Icc (0 : ℝ) 1, AnalyticAt ℂ (fun p : Form1 N (SequenceAverages.N0 S) × Form1 N (SequenceAverages.N0 S) => boxB Q Z j (hjn.trans (Nat.le_of_succ_le hn)) p.1 p.2)
+            (g.h (cubeMkPair n k A' U J) U A', (t : ℂ) • cubeAp S n k (cubeTheta g (cubeMkPair n k A' U J) U A') H) ∧
+          ‖projL hG (boxB Q Z j (hjn.trans (Nat.le_of_succ_le hn)) (g.h (cubeMkPair n k A' U J) U A') ((t : ℂ) • cubeAp S n k (cubeTheta g (cubeMkPair n k A' U J) U A') H))‖ < r := by
   classical
   obtain ⟨c₀S, Ccu, hc₀S, hCcu, hSet⟩ := cube_terms_setting G hG hGc hconn hN R₀ hL11 P₀ hP₀
   obtain ⟨cCG, hcCG, hCG⟩ := covariant_gauge_statement G hG hGc hconn hN R₀ hL11 P₀ hP₀
@@ -239,7 +257,7 @@ theorem cube_terms_i_action (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed
       nlinarith only [this, hC2]⟩
   have hT := hsplit hCT.le (by linarith only [hCH])
   have hHc := hsplit hCH.le (by linarith only [hCT])
-  refine ⟨fun d hd => ?_, fun hz0 => ?_, ?_⟩
+  refine ⟨fun d hd => ?_, fun hz0 => ?_, ?_, ?_⟩
   · -- the bound
     have hb := hBT S Q hSL hSame hϱ hM hβd hM6 hn k ζ hζ hj1 hjn hjm hmn hZm hZ4 cZ z hfarX hα₀ hα₁
       (hα₀a.trans ((min_le_left _ _).trans (min_le_left _ _)))
@@ -275,11 +293,16 @@ theorem cube_terms_i_action (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed
       (hhO μ y).differentiableAt (hO.mem_nhds (hmem A' hq))
     have hF := cube_fields_differentiableAt S n k (fun A'' => cubeTheta g (cubeMkPair n k A'' U J) U A'')
       (fun A'' => g.h (cubeMkPair n k A'' U J) U A'') ζ H A' hΘd hhd
-    have hB := hBH S Q hSL hSame hϱ hM hβd hM6 hn k hj1 hjn hjm hmn hZm hZ4 cZ z hfarX hα₀ hα₁
+    have hB := (hBH S Q hSL hSame hϱ hM hβd hM6 hn k hj1 hjn hjm hmn hZm hZ4 cZ z hfarX hα₀ hα₁
       (hα₀a.trans ((min_le_left _ _).trans (min_le_right _ _)))
       (hα₁a.trans ((min_le_left _ _).trans (min_le_right _ _))) _ hΘC hΘK _ H hhl hHl hη hγ₀ hh1 hHs
-      hHc.1 hHc.2 (cubeFieldA S (cubeTheta g (cubeMkPair n k A' U J) U A') ζ H)
+      hHc.1 hHc.2).1 (cubeFieldA S (cubeTheta g (cubeMkPair n k A' U J) U A') ζ H)
     exact DifferentiableAt.comp (H, A') hB hF
+  · -- the data along the segment
+    exact (hBH S Q hSL hSame hϱ hM hβd hM6 hn k hj1 hjn hjm hmn hZm hZ4 cZ z hfarX hα₀ hα₁
+      (hα₀a.trans ((min_le_left _ _).trans (min_le_right _ _)))
+      (hα₁a.trans ((min_le_left _ _).trans (min_le_right _ _))) _ hΘC hΘK _ H hhl hHl hη hγ₀ hh1 hHs
+      hHc.1 hHc.2).2
 
 end RetainedSmallField
 end CoreLean

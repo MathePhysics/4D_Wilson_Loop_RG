@@ -219,7 +219,7 @@ theorem VgQ_support {N : ℕ} [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.ma
     ⟨fun _ _ => rfl, fun _ _ _ _ => ⟨rfl, rfl⟩, fun _ _ _ _ _ _ _ => rfl⟩
   have hstep2 := HL S hSh hn mw hmw hC hD hlev hR2 hRM hML hR8 h22 hM6 (RW := RW) hG h𝔔0 hloc hPF hκ hmn U U v v hv hv
     hs hs cset bset hcO g Yy Y hYy hadm hadm hEq (restrictStarL (N := N) cset bset A) 0 hr₁a hr₁s hr₃a hr₃s hgRA (by simpa using hr₁)
-    (fun μ z hz => by
+    (fun μ z hz _ => by
       show restrictStarW cset bset A μ z = 0
       unfold restrictStarW
       rw [if_neg]
@@ -267,7 +267,7 @@ theorem VJQ_support {N : ℕ} [NeZero N] (G : GaugeGroup N) (hG : G.LieInput) (h
   have e2 : VJQ S n mw hmw hC hG cset bset rM g Yr (Quad.move U v) Y (restrictStarW cset bset A) =
       VJQ S n mw hmw hC hG cset bset rM g Yr (Quad.move U v) Y 0 :=
     VJQ_local mw hmw hC hn hlev hD h3L hR8 h22 hG cset bset hcO hbO rM g Yr Y hballC hballB _ _
-      (fun _ _ _ _ => rfl) _ _ (fun μ z hz => by
+      (fun _ _ _ _ => rfl) _ _ (fun μ z hz _ => by
         show restrictStarW cset bset A μ z = 0
         unfold restrictStarW
         rw [if_neg]

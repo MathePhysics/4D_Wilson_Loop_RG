@@ -53,5 +53,21 @@ theorem mem_consK3top {S : SeqDom} {n : ℕ} {i : ConsIdx S n} (hi : i ∈ consK
     subst e
     exact ⟨k, rfl⟩
 
+/-- There are constituents of the third kind on the cubes of the step only for `n ≥ 1`. -/
+theorem one_le_of_mem_consK3top {S : SeqDom} {n : ℕ} {i : ConsIdx S n} (hi : i ∈ consK3top S n) : 1 ≤ n := by
+  obtain ⟨h, hm⟩ := Finset.mem_filter.1 hi
+  obtain ⟨⟨m, k⟩, hx, rfl⟩ := Finset.mem_map.1 h
+  exact (Finset.mem_filter.1 hx).2.1.trans_eq hm
+
+/-- **The constituents of the step are constituents of the third kind.** -/
+theorem consK3top_sub (S : SeqDom) (n : ℕ) : consK3top S n ⊆ consK3 S n := Finset.filter_subset _ _
+
+/-- **A constituent of `consK3` is a good cube of a level `m ⩾ 1`.** -/
+theorem mem_consK3_inr {S : SeqDom} {n : ℕ} {i : ConsIdx S n} (hi : i ∈ consK3 S n) :
+    ∃ (m : Fin (n + 1)) (k : {k : Fin 4 → Fin (stepQ S m) // IsGood S m k}), 1 ≤ (m : ℕ) ∧ i = .inr ⟨m, k⟩ := by
+  unfold consK3 at hi
+  obtain ⟨⟨m, k⟩, hx, rfl⟩ := Finset.mem_map.1 hi
+  exact ⟨m, k, (Finset.mem_filter.1 hx).2.1, rfl⟩
+
 end RetainedSmallField
 end CoreLean

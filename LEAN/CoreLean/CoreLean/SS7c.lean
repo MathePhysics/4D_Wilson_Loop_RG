@@ -10,10 +10,10 @@ holomorphic on the set of these quadruples and bounded there by `E₀e^{−κd_j
 (`shiftQuads`: a representative of `𝔘^c_j(X; ½α₀, ½α₁)` with its real part, `𝐀` and `ψ'` with values in `𝔤^c`, and
 `eq:shift-domain` with some `ρ ≤ c₁₅ min{α₀, α₁}`). Their moved pairs lie in `𝔘^c_j(X; α₀, α₁)` (`space_stability_ii`),
 which gives the bound (`RegularTerms.bound`), and in the manifold of pairs (`pairSpace₂_manifold`). Holomorphy is
-holomorphy along the families of quadruples (differentiable maps on open polydiscs of `ℂ^m`, as in `def:pair-families`):
-along such a family the coordinates of the moved pairs are differentiable (SS7b), and the term agrees near every point
-with an analytic function of the coordinates (`RegularTerms.holo`), so the composition is differentiable
-(`shifted_term`).
+holomorphy along the families of quadruples, differentiable maps on an open subset of a complex normed space (the open
+polydiscs of `ℂ^m` of `def:pair-families`, or an open set of forms `𝐀`): along such a family the coordinates of the
+moved pairs are differentiable (SS7b), and the term agrees near every point with an analytic function of the
+coordinates (`RegularTerms.holo`), so the composition is differentiable (`shifted_term`).
 * `isOpen_polydisc`, `pairSpace₂_manifold`, `shiftQuads`, `shifted_term`. -/
 
 open Set Filter
@@ -72,12 +72,12 @@ theorem shifted_term (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats
       (∀ p ∈ shiftQuads Q j X α₀ α₁ (c₁₅ * min α₀ α₁),
         movedPair S hG p.1 p.2.1 p.2.2 ∈ pairSpace₂ Q j X α₀ α₁ ∧
         ‖T.E X (movedPair S hG p.1 p.2.1 p.2.2) z‖ ≤ E₀ * Real.exp (-κ * linearSize S j X)) ∧
-      ∀ {m : ℕ} (c : Fin m → ℂ) (r : Fin m → ℝ) (qf : (Fin m → ℂ) → PairOn (N := N) S X)
-        (Af : (Fin m → ℂ) → Form1 N (SequenceAverages.N0 S)) (ψf : (Fin m → ℂ) → Form0 N (SequenceAverages.N0 S)),
-        DifferentiableOn ℂ (fun w => pairCoords S (qf w)) (polydisc c r) → DifferentiableOn ℂ Af (polydisc c r) →
-        DifferentiableOn ℂ ψf (polydisc c r) →
-        (∀ w ∈ polydisc c r, (qf w, Af w, ψf w) ∈ shiftQuads Q j X α₀ α₁ (c₁₅ * min α₀ α₁)) →
-        DifferentiableOn ℂ (fun w => T.E X (movedPair S hG (qf w) (Af w) (ψf w)) z) (polydisc c r) := by
+      ∀ {F : Type} [NormedAddCommGroup F] [NormedSpace ℂ F] {O : Set F}, IsOpen O →
+        ∀ (qf : F → PairOn (N := N) S X) (Af : F → Form1 N (SequenceAverages.N0 S))
+        (ψf : F → Form0 N (SequenceAverages.N0 S)),
+        DifferentiableOn ℂ (fun w => pairCoords S (qf w)) O → DifferentiableOn ℂ Af O → DifferentiableOn ℂ ψf O →
+        (∀ w ∈ O, (qf w, Af w, ψf w) ∈ shiftQuads Q j X α₀ α₁ (c₁₅ * min α₀ α₁)) →
+        DifferentiableOn ℂ (fun w => T.E X (movedPair S hG (qf w) (Af w) (ψf w)) z) O := by
   obtain ⟨a₆, c₁₅, ha₆, hc₁₅, hSS⟩ := space_stability_ii G hG hGc hconn R₀ P₀ hP₀
   have hComplex := AverageHolo.carrier_le_complexified G hGc hconn
   refine ⟨a₆, c₁₅, ha₆, hc₁₅, ?_⟩
@@ -87,10 +87,9 @@ theorem shifted_term (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats
     rintro p ⟨U, A', hrep, hAl, hψl, ρ, hρ, h1, h2, h3, h4, h5⟩
     exact (hSS S Q hSL hSame hϱ hM hjk hα₀ hα₁ hα₀a hα₁a hrep p.2.1 hAl p.2.2 hψl hρ h1 h2 h3 h4 h5).2
   refine ⟨fun p hp => ⟨hmem p hp, T.bound X hX z hz _ (hmem p hp)⟩, ?_⟩
-  intro m c r qf Af ψf hq hA hψ hin w hw
-  have hmem' : ∀ w' ∈ polydisc c r, movedPair S hG (qf w') (Af w') (ψf w') ∈ pairSpace₂ Q j X α₀ α₁ :=
+  intro F _ _ O hopen qf Af ψf hq hA hψ hin w hw
+  have hmem' : ∀ w' ∈ O, movedPair S hG (qf w') (Af w') (ψf w') ∈ pairSpace₂ Q j X α₀ α₁ :=
     fun w' hw' => hmem (qf w', Af w', ψf w') (hin w' hw')
-  have hopen := isOpen_polydisc c r
   have hn := hopen.mem_nhds hw
   have hg := movedPair_coords_differentiableAt hG qf Af ψf (hq.differentiableAt hn) (hA.differentiableAt hn)
     (hψ.differentiableAt hn)

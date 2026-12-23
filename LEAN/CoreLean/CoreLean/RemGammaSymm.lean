@@ -26,13 +26,15 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "logM" => (fun W : Matˣ => LogM (W : Mat))
 
 /-- **`Δ₁` is symmetric** on the forms with values in `𝔤^c`, at `(U, J(U))` on the torus, where the scalar Green
-operator and the block inverse of `𝒫` exist and the averages are twice differentiable. -/
+operator and the block inverse of `𝒫` exist and `Δ^{(2)}` is symmetric. -/
 theorem gammaOp_symm (S : SeqDom) (U : Config N (SequenceAverages.N0 S))
     (hK0 : SequenceSymmetry.UnitG' S hG (⟨fun _ => True, logM, U, current (aC S) hG U, 1,
       S.ef ⁻¹' (Set.univ : Set (Tor (ellT S.L S.mT)))⟩ : Data S N))
     (hKD : SFBounds.UnitMD S hG (⟨fun _ => True, logM, U, current (aC S) hG U, 1,
       S.ef ⁻¹' (Set.univ : Set (Tor (ellT S.L S.mT)))⟩ : Data S N))
-    (h2 : ∀ c, ContDiffAt ℂ 2 (PairConcrete.remMap S (fun _ => True) logM U c) 0)
+    (h2 : ∀ A C : Form1 N (SequenceAverages.N0 S),
+      pairForm1 (aC S) (dirichletDelta2 hG Set.univ U (current (aC S) hG U) A) C =
+        pairForm1 (aC S) A (dirichletDelta2 hG Set.univ U (current (aC S) hG U) C))
     {X Y : Form1 N (SequenceAverages.N0 S)} (hX : ∀ μ x, X μ x ∈ G.lieC) (hY : ∀ μ x, Y μ x ∈ G.lieC) :
     pairForm1 (aC S) X (GammaOp hG U Y) = pairForm1 (aC S) Y (GammaOp hG U X) := by
   set J := current (aC S) hG U
@@ -55,7 +57,7 @@ theorem gammaOp_symm (S : SeqDom) (U : Config N (SequenceAverages.N0 S))
       _ = pairForm1 (aC S) (dirichletDelta2 hG Set.univ U J (dirichletPcal hG d Y)) (dirichletPcal hG d X) :=
           dirichletPcalT_transpose hG d hK0 hKD _ _
       _ = pairForm1 (aC S) (dirichletPcal hG d Y) (dirichletDelta2 hG Set.univ U J (dirichletPcal hG d X)) :=
-          dirichletDelta2_symm hG S Set.univ U J h2 _ _
+          h2 _ _
       _ = pairForm1 (aC S) (dirichletDelta2 hG Set.univ U J (dirichletPcal hG d X)) (dirichletPcal hG d Y) :=
           pairForm1_symm _ _ _
       _ = pairForm1 (aC S) (dirichletPcalT hG d (dirichletDelta2 hG Set.univ U J (dirichletPcal hG d X))) Y :=

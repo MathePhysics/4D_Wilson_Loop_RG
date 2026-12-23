@@ -9,7 +9,7 @@ site `x` of a block of the box, the box lies in `□̃^{r+1}`: its points are wi
 of `x` (`L = 2h + 1`), and `3La_n ≤ L^{M_w}a_n = M_wa_n`, the step of the enlargements (`box_sub_enl_succ`). For the
 first end of `b₀(c)` in `□̃^r` with `r + 3 ≤ R` the cube has the index `n` (`index_eq_of_enl`), so that the box of `c`
 lies in `□̃^{r+1}` (`box_of_lbc_enl`).
-* `box_sub_enl_succ`, `box_of_lbc_enl`. -/
+* `box_sub_enl_succ`, `block_step_sub_enl`, `box_of_lbc_enl`. -/
 
 noncomputable section
 
@@ -64,6 +64,21 @@ lemma box_sub_enl_succ (S : SeqDom) {n : ℕ} (hn : n ≤ S.k) {hM : 12 ≤ S.L 
   have e2 : (6 * (hS S : ℝ) + 3) * sp S.L S.k n =
       sp S.L S.k n / 2 + (6 * (hS S : ℝ) + 2) * sp S.L S.k n + sp S.L S.k n / 2 := by ring
   linarith only [a1, a2, a3, hd, hlp, hw', hx', hbox, e2]
+
+/-- **The block of a neighbour**: if a site of the block of `z` lies in `□̃^r`, the block of `z + e_ν` lies in
+`□̃^{r+1}`. -/
+lemma block_step_sub_enl (S : SeqDom) {n : ℕ} (hn : n ≤ S.k) {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R}
+    {q : Cube S hM hR} (hqn : (q.1 : ℕ) = n) (h3L : 3 * S.L ≤ S.L ^ S.mM)
+    (z : Site (nn (hS S) S.mT S.k n)) (ν : Fin 4) {x : Site (SequenceAverages.N0 S)} (hx : x ∈ blockN S n z) {r : ℕ}
+    (hx0 : x ∈ enl q r) : blockN S n (z + unit _ ν) ⊆ enl q (r + 1) := fun w hw => by
+  have h0 : z ∈ DeltaP z (hS S) := by
+    show Blocks.dinf z z ≤ 3 * hS S + 1
+    rw [RetainedUnit.dinf_self_zero]
+    omega
+  have h1 : z + unit _ ν ∈ DeltaP z (hS S) := by
+    show Blocks.dinf (z + unit _ ν) z ≤ 3 * hS S + 1
+    exact (CoreLean.dinf_add_unit z ν).trans (by omega)
+  exact box_sub_enl_succ S hn hqn h3L z h0 hx hx0 (Set.mem_biUnion h1 hw)
 
 variable {N : ℕ} {S : SeqDom} {n : ℕ}
 variable (mw : ℕ) (hmw : mw ≤ (oldSeq S n).mM) (hC : RetainedBaseCells (oldSeq S n) mw)

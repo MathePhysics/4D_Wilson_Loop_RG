@@ -81,7 +81,7 @@ theorem VpairQ_fourth_layer (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed
  -- the old terms and the cubes of the step
  (Q : RetainedSmallField.PairSetting hG S) (hSL : S.L = R₀.L) (hSame : Q.P.SameNumbers P₀) (hϱ : Q.P.ϱ ≤ Q.layer.ϱb)
  (hMQ : 2 * (27 + S.L) * S.L ^ Q.mc ≤ S.L ^ S.mM) (hβd : Q.βd ≤ Q.P.βb) (h10 : 10 * S.L ^ S.mM < S.L ^ S.mT)
- (hM6 : 6 ≤ S.L ^ S.mM) (hRS : 27 ≤ S.R) (hΩ2 : S.Ω (n + 2) = ∅) (hLS : 15 ≤ S.L) (hmM : 1 ≤ S.mM) (hn1 : 1 ≤ n)
+ (hM6 : 6 ≤ S.L ^ S.mM) (hRS : 27 ≤ S.R) (hΩ2 : S.Ω (n + 2) = ∅) (hLS : 15 ≤ S.L) (hmM : 1 ≤ S.mM)
  (OD : RetainedSmallField.OldTermData S n) (E : ℕ → RetainedSmallField.TermFamily (N := N) S) (βo : ℕ → ℝ)
  (cZ : ∀ (τ : RetainedSmallField.OldTerm S) (hj : τ.scale ≤ S.k),
  RetainedSmallField.ZoneChart S Q (RetainedSmallField.box S n τ) τ.scale hj)
@@ -118,16 +118,16 @@ theorem VpairQ_fourth_layer (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed
  {α₀ α₁ E₀ κ : ℝ} (hα₀ : 0 < α₀) (hα₁ : 0 < α₁) (hα₀a : α₀ ≤ a) (hα₁a : α₁ ≤ a)
  (T : ∀ j : ℕ, RetainedSmallField.RegularTerms (S := S) Q j α₀ α₁ E₀ κ) (hET : ∀ j, E j = (T j).E)
  (η : ℝ) (hη : 0 < η) (hC1 : Cct * (η + C₁₇ * (S.L : ℝ) ^ S.mM * (2 * Cdl * (αl₀ + αl₁))) ≤ 1)
- (hC2 : Cct * (η + C₁₇ * (S.L : ℝ) ^ S.mM * (2 * Cdl * (αl₀ + αl₁))) ≤ min α₀ α₁)
+ (hC2 : 1 ≤ (S.L : ℝ) ^ OD.Nt * min α₀ α₁)
  (hββ : β = Q.βd) (hC₁₉ : 0 ≤ C₁₉) (hLT : 2 ≤ (TT).L) (h27T : 27 ≤ (TT).R) (hθ : 0 < θ)
  (hr : (TT).toContSeq.r1 (1 / 2) (θ / 2) ≤ (((TT).R * (TT).L ^ (TT).mM : ℕ) : ℝ))
  (hc1 : 0 ≤ (TT).toContSeq.c1 (1 / 2) (θ / 2)) (hL9 : 9 ≤ (TT).L) (hβ0 : 0 ≤ β)
  (hN : 4 * (TT).L ^ n < SequenceAverages.N0 (TT)) (hN4 : 4 * ((TT).L ^ n + 2) < SequenceAverages.N0 (TT))
- (hjY : ∀ x : Site (SequenceAverages.N0 (TT)), (TT).ef x ∈ (centreYc S n mw hmw' hC Y) →
+ (hjY : 1 ≤ n → ∀ x : Site (SequenceAverages.N0 (TT)), (TT).ef x ∈ (centreYc S n mw hmw' hC Y) →
  n ≤ ((TT).toDomSeq).sc x ∧ 1 ≤ ((TT).toDomSeq).sc x)
  (hRMS : 2 * S.L ≤ S.R * S.L ^ S.mM) (hRMT : (TT).L ≤ (TT).R * (TT).L ^ (TT).mM)
  (hbO : ∀ b ∈ bset, b ∈ bO S n)
- (hηB : 20 * C₁₉ * (TT).toContSeq.c1 (1 / 2) (θ / 2) * Real.exp (112 * κ₁) * (retainedLinearisingLayerNorm (S := oldSeq S n) Set.univ (fun _ => 1) (rowsProj (ι := retainedLayerBonds (oldSeq S n) Set.univ) hG (constraintRowL S n (BprimeW cset bset rM (Vq (hS S) S.mT S.k (Quad.move UY ((0 : Form1 N (SequenceAverages.N0 (TT))), (0 : Form2 N (SequenceAverages.N0 (TT))), (0 : Form0 N (SequenceAverages.N0 (TT))), (critP (TT) hG ((TT).ef ⁻¹' (centreYc S n mw hmw' hC Y)) UY))).U n) ((g : ℂ) • AT))))) ≤ η)
+ (hηB : 20 * C₁₉ * (TT).toContSeq.c1 (1 / 2) (θ / 2) * Real.exp (112 * κ₁) * ((lieCProjNorm hG) * ((1 + 2 * Lr (hS S) ^ (3 : ℕ) * Cbd) * gFormNorm S n g AT + 2 * Lr (hS S) ^ (3 : ℕ) * (Cul (hS S) rM * ((1 + 2 * Lr (hS S) ^ (3 : ℕ) * Cbd) * gFormNorm S n g AT) ^ (2 : ℕ)))) ≤ η)
  (hR2 : 2 * S.L ≤ (TT).R) (hRMr : 2 * (S.L : ℝ) ≤ (((TT).R * S.L ^ mw : ℕ) : ℝ)) (hML : S.L ^ (3 : ℕ) ≤ S.L ^ mw)
  (hcc : ccube ≤ min cr cd) 
  (hs1 : 16 * ((1 + 2 * Lr (hS S) ^ (3 : ℕ) * Cbr) * gFormNorm S n g (AT)) ≤ a7 (hS S) rM)
@@ -179,10 +179,10 @@ theorem VpairQ_fourth_layer (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed
   obtain ⟨hcdl₂, hCdl₂, hc5', hB2', hCj, hDPA⟩ :=
     LAc.choose6' (RetainedSmallField.domain_pair_admissible G hG hGc hconn R₀ hR₀ P₀ hP₀)
       hcdl₂E hCdl₂E hc5E hB2E hϱsE hCjE
-  obtain ⟨hc₀, ha, hCct, hcr, hCbr, hcd, hCbd, hK⟩ :=
+  obtain ⟨hc₀, ha, hCct, hcr, hCbr, hcd, hCbd, hRL, hK⟩ :=
     LAc.choose7' (VpairQ_fourth_concrete4 G hG hGc hconn hN R₀ (Nat.le_trans (Nat.le_of_ble_eq_true rfl) hR₀) P₀ hP₀ h h28 rM hrM)
       hc₀E haE hCctE hcrE hCbrE hcdE hCbdE
-  intro S n mw hmw' hC hSh αl₀ αl₁ hM hR hD RW IH I0 IT ωH KH ω0 K0 ωT KT a₃ a₅ hmn cset bset g hn hlev h3L hR8 hcO κ₁ β B δ θ ccube cE γ RX c₁₂ C₁₉ hκ hc₁₂ hPF Y UY UY' Tr Tr' v A AT AT' hAT hAT' q₁ K₁₂ Kf₁ A₁ Q hSL hSame hϱ hMQ hβd h10 hM6 hRS hΩ2 hLS hmM hn1 OD E βo cZ hsmc C₁₇ hC₁₇ h16 cc gg hgw hdec hb U₀ U₀' F F' α₀ α₁ E₀ κ hα₀ hα₁ hα₀a hα₁a T hET η hη hC1 hC2 hββ hC₁₉ hLT h27T hθ hr hc1 hL9 hβ0 hN hN4 hjY hRMS hRMT hbO hηB hR2 hRMr hML hcc hs1 hs2 hd1 hd1' hd2 hd2' hmc SY TY Yf hYL hYO hMw hRW hϱs cGam cGam' hcG0 hcG1 hcG2 hcE hc48 hγ0 hβp hβ1 hαl₀ hαl₁ hsmall h6 U V U' A' A'' hUG hA'l hV hPl hA0 hUG' hA''l hV' hPl' hA0' d d' hz1 hz2 hz3 hJγ hUYd hUYd' hTrd hTrd' hvd hU₀d hU₀d' hFd hFd' hJ hJ' hATl
+  intro S n mw hmw' hC hSh αl₀ αl₁ hM hR hD RW IH I0 IT ωH KH ω0 K0 ωT KT a₃ a₅ hmn cset bset g hn hlev h3L hR8 hcO κ₁ β B δ θ ccube cE γ RX c₁₂ C₁₉ hκ hc₁₂ hPF Y UY UY' Tr Tr' v A AT AT' hAT hAT' q₁ K₁₂ Kf₁ A₁ Q hSL hSame hϱ hMQ hβd h10 hM6 hRS hΩ2 hLS hmM OD E βo cZ hsmc C₁₇ hC₁₇ h16 cc gg hgw hdec hb U₀ U₀' F F' α₀ α₁ E₀ κ hα₀ hα₁ hα₀a hα₁a T hET η hη hC1 hC2 hββ hC₁₉ hLT h27T hθ hr hc1 hL9 hβ0 hN hN4 hjY hRMS hRMT hbO hηB hR2 hRMr hML hcc hs1 hs2 hd1 hd1' hd2 hd2' hmc SY TY Yf hYL hYO hMw hRW hϱs cGam cGam' hcG0 hcG1 hcG2 hcE hc48 hγ0 hβp hβ1 hαl₀ hαl₁ hsmall h6 U V U' A' A'' hUG hA'l hV hPl hA0 hUG' hA''l hV' hPl' hA0' d d' hz1 hz2 hz3 hJγ hUYd hUYd' hTrd hTrd' hvd hU₀d hU₀d' hFd hFd' hJ hJ' hATl
   subst hAT hAT' hUYd hUYd' hTrd hTrd' hvd hU₀d hU₀d' hFd hFd'
   have hYcube : RetainedSmallField.IsCubeUnion S (RetainedSmallField.gridSide S (S.L ^ S.mM) n) (centreYc S n mw hmw' hC Y) := by
     rw [GridMaps.gridSide_eq_piSide]
@@ -192,9 +192,10 @@ theorem VpairQ_fourth_layer (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed
   obtain ⟨-, -, -, hIV', -⟩ := hLP S n Q hSL hSame hϱ hn hΩ2 hRS hmc hMQ (centreYc S n mw hmw' hC Y) hYcube αl₀ αl₁ hαl₀ hαl₁
     (hsmall.trans (min_le_left _ _)) U' V A'' hUG' hA''l hV' hPl' hA0'
   obtain ⟨hcrit, hcur, htr, -, -, ⟨μv, hμv⟩, -⟩ := hV5 U' A'' hUG' hA''l hV' hPl' hA0' d d'
-  obtain ⟨-, hadmY, hAdY⟩ := hDPA S n Q hSL hSame hϱ hn hΩ2 hRS hmc hMQ h10 mw RW hmw' hMw hRW hϱs hC hM hR hD
+  obtain ⟨-, hadmY, hAdY₀⟩ := hDPA S n Q hSL hSame hϱ hn hΩ2 hRS hmc hMQ h10 mw RW hmw' hMw hRW hϱs hC hM hR hD
     ccube cE cGam cGam' γ β RX hcG0 hcG1 hcG2 hcE hc48 hγ0 hβp hβ1 (centreYc S n mw hmw' hC Y) hYcube hYO αl₀ αl₁ hαl₀ hαl₁
     (hsmall.trans (min_le_right _ _)) U V A' hUG (fun b => by rw [hV]; rfl) hA'l hPl hA0 d hz1 hz2 hz3 hJγ
+  have hAdY := fun γ' h1 h2 Z => RetainedSmallField.hol_bound_two (hAdY₀ γ' h1 h2 Z)
   obtain ⟨-, hadmY', -⟩ := hDPA S n Q hSL hSame hϱ hn hΩ2 hRS hmc hMQ h10 mw RW hmw' hMw hRW hϱs hC hM hR hD
     ccube cE cGam cGam' γ β RX hcG0 hcG1 hcG2 hcE hc48 hγ0 hβp hβ1 (centreYc S n mw hmw' hC Y) hYcube hYO αl₀ αl₁ hαl₀ hαl₁
     (hsmall.trans (min_le_right _ _)) U' V A'' hUG' (fun b => by rw [hV']; rfl) hA''l hPl' hA0' d' hz1 hz2 hz3 hJγ
@@ -204,7 +205,8 @@ theorem VpairQ_fourth_layer (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed
         RetainedSmallField.tildeNeg S (RetainedSmallField.gridSide S (S.L ^ S.mM) n) 2 (centreYc S n mw hmw' hC Y) := fun k h0 => by
     rw [GridMaps.gridSide_eq_piSide]
     exact h0
-  exact hK (S := S) (n := n) (mw := mw) (hmw' := hmw') (hC := hC) (hSh := hSh) (hD := hD) (ωH := ωH) (KH := KH) (ω0 := ω0) (K0 := K0) (ωT := ωT) (KT := KT) (a₃ := a₃) (a₅ := a₅) (hmn := hmn) (cset := cset) (bset := bset) (g := g) (hn := hn) (hlev := hlev) (h3L := h3L) (hR8 := hR8) (hcO := hcO) (hκ := hκ) (hc₁₂ := hc₁₂) (hPF := hPF) (Y := Y) (UY := d.critical) (UY' := d'.critical) (Tr := d.transport) (Tr' := d'.transport) (v := (fun x => (d'.wB x)⁻¹ * d.wB x)) (hcrit := hcrit) (hcur := hcur) (hJ := hJ) (hJ' := hJ') (htr := htr) (hgv := (fun x => ⟨1, μv x, G.carrier.one_mem, (hμv x).1, (hμv x).2.1.trans h6, by rw [one_mul]; exact (hμv x).2.2⟩)) (hadmY := (by have hh := hadmY; rw [GridMaps.gridSide_eq_piSide] at hh; exact hh)) (hadmY' := (by have hh := hadmY'; rw [GridMaps.gridSide_eq_piSide] at hh; exact hh)) (A := A) (q₁ := q₁) (K₁₂ := K₁₂) (Kf₁ := Kf₁) (A₁ := A₁) (Q := Q) (hSL := hSL) (hSame := hSame) (hϱ := hϱ) (hMQ := hMQ) (hβd := hβd) (h10 := h10) (hM6 := hM6) (hRS := hRS) (hΩ2 := hΩ2) (hLS := hLS) (hmM := hmM) (hn1 := hn1) (OD := OD) (E := E) (βo := βo) (cZ := cZ) (hα₀' := (by positivity)) (hα₁' := (by positivity)) (hsmc := hsmc) (C₁₇ := C₁₇) (hC₁₇ := hC₁₇) (h16 := h16) (cc := cc) (gg := gg) (hgw := hgw) (hdec := hdec) (hb := hb) (U₀ := (supportedConfigValue TY Yf d.U₀)) (U₀' := (supportedConfigValue TY Yf d'.U₀)) (F := d.field) (F' := d'.field) (hUY := rfl) (hUY' := rfl) (hq := (fun k h0 => (hIV (n + 1) (by omega) le_rfl (Nat.succ_le_of_lt hn) _ (RetainedSmallField.isScaleCube_stepCube S n k.1) k.2 (h5 k h0) d).1)) (hq' := (fun k h0 => (hIV' (n + 1) (by omega) le_rfl (Nat.succ_le_of_lt hn) _ (RetainedSmallField.isScaleCube_stepCube S n k.1) k.2 (h5 k h0) d').1)) (hder := (fun k h0 => (hIV (n + 1) (by omega) le_rfl (Nat.succ_le_of_lt hn) _ (RetainedSmallField.isScaleCube_stepCube S n k.1) k.2 (h5 k h0) d).2.1)) (hα₀ := hα₀) (hα₁ := hα₁) (hα₀a := hα₀a) (hα₁a := hα₁a) (T := T) (hET := hET) (η := η) (hη := hη) (hC1 := hC1) (hC2 := hC2) (hββ := hββ) (hC₁₉ := hC₁₉) (hLT := hLT) (h27T := h27T) (hθ := hθ) (hr := hr) (hc1 := hc1) (hL9 := hL9) (hβ0 := hβ0) (hN := hN) (hN4 := hN4) (hjY := hjY) (hAdY := (fun γ' hγ hlen Z => hAdY γ' (fun b hb => by have hh := hγ b hb; rw [GridMaps.gridSide_eq_piSide]; exact hh) hlen Z)) (hRMS := hRMS) (hRMT := hRMT) (hbO := hbO) (hηB := hηB) (hR2 := hR2) (hRMr := hRMr) (hML := hML) (hcc := hcc) (hATl := hATl) (hs1 := hs1) (hs2 := hs2) (hd1 := hd1) (hd1' := hd1') (hd2 := hd2) (hd2' := hd2')
+  exact hK (S := S) (n := n) (mw := mw) (hmw' := hmw') (hC := hC) (hSh := hSh) (hD := hD) (ωH := ωH) (KH := KH) (ω0 := ω0) (K0 := K0) (ωT := ωT) (KT := KT) (a₃ := a₃) (a₅ := a₅) (hmn := hmn) (cset := cset) (bset := bset) (g := g) (hn := hn) (hlev := hlev) (h3L := h3L) (hR8 := hR8) (hcO := hcO) (hκ := hκ) (hc₁₂ := hc₁₂) (hPF := hPF) (Y := Y) (UY := d.critical) (UY' := d'.critical) (Tr := d.transport) (Tr' := d'.transport) (v := (fun x => (d'.wB x)⁻¹ * d.wB x)) (hcrit := hcrit) (hcur := hcur) (hJ := hJ) (hJ' := hJ') (htr := htr) (hgv := (fun x => ⟨1, μv x, G.carrier.one_mem, (hμv x).1, (hμv x).2.1.trans h6, by rw [one_mul]; exact (hμv x).2.2⟩)) (hadmY := (by have hh := hadmY; rw [GridMaps.gridSide_eq_piSide] at hh; exact hh)) (hadmY' := (by have hh := hadmY'; rw [GridMaps.gridSide_eq_piSide] at hh; exact hh)) (A := A) (q₁ := q₁) (K₁₂ := K₁₂) (K₃ := RetainedSmallField.consK3top S n) (hK₃ := RetainedSmallField.consK3top_sub S n) (Kf₁ := Kf₁) (A₁ := A₁) (Q := Q) (hSL := hSL) (hSame := hSame) (hϱ := hϱ) (hMQ := hMQ) (hβd := hβd) (h10 := h10) (hM6 := hM6) (hRS := hRS) (hΩ2 := hΩ2) (hLS := hLS) (hmM := hmM) (OD := OD) (E := E) (βo := βo) (cZ := cZ) (hα₀' := (by positivity)) (hα₁' := (by positivity)) (hsmc := hsmc) (C₁₇ := C₁₇) (hC₁₇ := hC₁₇) (h16 := h16) (cc := cc) (gg := gg) (hgw := hgw) (hdec := hdec) (hb := hb) (U₀ := (supportedConfigValue TY Yf d.U₀)) (U₀' := (supportedConfigValue TY Yf d'.U₀)) (F := d.field) (F' := d'.field) (hUY := rfl) (hUY' := rfl) (hq := (fun m k hmk h0 => by have hm := level_of_mem_consK3top hmk; subst hm; exact (hIV (n + 1) (by omega) le_rfl (Nat.succ_le_of_lt hn) _ (RetainedSmallField.isScaleCube_stepCube S n k.1) k.2 (h5 k h0) d).1)) (hq' := (fun m k hmk h0 => by have hm := level_of_mem_consK3top hmk; subst hm; exact (hIV' (n + 1) (by omega) le_rfl (Nat.succ_le_of_lt hn) _ (RetainedSmallField.isScaleCube_stepCube S n k.1) k.2 (h5 k h0) d').1)) (hder := (fun m k hmk h0 => by have hm := level_of_mem_consK3top hmk; subst hm; exact (hIV (n + 1) (by omega) le_rfl (Nat.succ_le_of_lt hn) _ (RetainedSmallField.isScaleCube_stepCube S n k.1) k.2 (h5 k h0) d).2.1)) (hα₀ := hα₀) (hα₁ := hα₁) (hα₀a := hα₀a) (hα₁a := hα₁a) (T := T) (hET := hET) (η := η) (hη := hη) (hC1 := hC1) (hC2 := hC2) (hββ := hββ) (hC₁₉ := hC₁₉) (hLT := hLT) (h27T := h27T) (hθ := hθ) (hr := hr) (hc1 := hc1) (hL9 := hL9) (hβ0 := hβ0) (hN := hN) (hN4 := hN4) (hjm := top_cube_scales S n mw hmw' hC hmn hn Y hjY) (hAdK := (top_cube_transports S n mw hmw' hC hn Y _ (fun γ' hγ hlen Z => hAdY γ' (fun b hb => by have hh := hγ b hb; rw [GridMaps.gridSide_eq_piSide]; exact hh) hlen Z))) (hRMS := hRMS) (hRMT := hRMT) (hbO := hbO) (hBb0 := rowsSize_nonneg hG (hS S) rM hCbd (norm_nonneg _)) (hηB := hηB) (hBbR := fun _ _ _ _ _ hYs => hRL.crit S n mw hmw' hC hSh hn hD hlev hR2 hRMr hML hR8
+    (hcc.trans (min_le_right _ _)) (by have hh := hadmY; rw [GridMaps.gridSide_eq_piSide] at hh; exact hh) hYs hcO hd1) (hR2 := hR2) (hRMr := hRMr) (hML := hML) (hcc := hcc) (hATl := hATl) (hs1 := hs1) (hs2 := hs2) (hd1 := hd1) (hd1' := hd1') (hd2 := hd2) (hd2' := hd2')
 
 end RetainedUnit
 end CoreLean

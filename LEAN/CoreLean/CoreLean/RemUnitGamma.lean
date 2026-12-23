@@ -31,7 +31,8 @@ theorem firstForm_eq_gamma (S : SeqDom) (U : Config N (SequenceAverages.N0 S))
       (dirichletG1Operator hG Set.univ U (current (aC S) hG U))))
     (hL : IsUnit (kerLin (ι := BlockFormDirichlet.retainedLayerBonds S Set.univ) (V := lieCE hG)
       (retainedLayerGreenKernel hG U (dirichletG1 hG Set.univ U (current (aC S) hG U)) (ΩD := Set.univ))))
-    (hCurrent : RetainedLandauCurrentClauses hG Set.univ U (current (aC S) hG U))
+    (hRD : ∀ ν : LBond S → Mat, SFBounds.RsD S hG (fun _ => True) logM U 1 (S.ef ⁻¹' Set.univ)
+      (Ds1L (aC S) U (dirichletH1 hG Set.univ U (current (aC S) hG U) ν)) = 0)
     (μ : LBond S → Mat)
     (hQH : ∀ c, Qseq S (fun _ => True) logM U (dirichletH1 hG Set.univ U (current (aC S) hG U) μ) c = μ c) :
     pairLB S N μ (((retainedLayerInverseL hG Set.univ U (dirichletG1 hG Set.univ U (current (aC S) hG U)) -
@@ -41,7 +42,7 @@ theorem firstForm_eq_gamma (S : SeqDom) (U : Config N (SequenceAverages.N0 S))
   set J := current (aC S) hG U
   set H := dirichletH1 hG Set.univ U J μ
   have h1 := unit_first_term hG S Set.univ U J hK hL μ
-  have hR := RDs_H1_zero hG (rfl : J = J) hCurrent μ
+  have hR := hRD μ
   have hΓ := Gamma_eq hG U J H
   -- the constraint term
   have hQ : pairForm1 (aC S) H (constraintOp S (fun _ => True) logM U ((1 : ℝ) : ℂ) H) =

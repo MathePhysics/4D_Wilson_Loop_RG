@@ -29,7 +29,7 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 theorem direct_division_top {G : GaugeGroup N} [NeZero N] (hG : G.LieInput) (hGc : IsClosed G.mats)
     (hconn : IsConnected (G.carrier : Set GLN)) (R₀ : SeqDom) {rM : ℝ} (hrM : 0 < rM) :
     ∃ (m₁ R₂ : ℕ) (aV0 aV1 B₃ εs a₈ Cpf a₄ B_H C₆ : ℝ), 0 < aV1 ∧ 1 ≤ B₃ ∧ 0 < εs ∧ 0 < a₈ ∧
-    ∀ (S : SeqDom) (n : ℕ) (hm : m₁ ≤ S.mM), S.L = R₀.L → n < S.k → R₂ ≤ S.R →
+    ∀ (S : SeqDom) (n : ℕ) (hm : m₁ ≤ S.mM), S.L = R₀.L → n < S.k → R₂ ≤ (reblockOf S m₁ hm).R →
       10 * S.L ^ S.mM < S.L ^ S.mT → S.Ω (n + 2) = ∅ → (oldSeq S n).IsWide Set.univ →
     ∀ D : StepData hG S aV0 aV1 B₃ εs,
     ∀ {r : ℝ}, (∀ W : GLN, W ∈ G.carrier → ‖(W : Mat) - 1‖ ≤ r → (1 / Complex.I : ℂ) • LogM (W : Mat) ∈ G.lie) →
@@ -63,11 +63,11 @@ theorem direct_division_top {G : GaugeGroup N} [NeZero N] (hG : G.LieInput) (hGc
           ∀ t : ℝ, deriv (fun r : ℝ => F (RetainedSmallField.currentPair (oldSeq (reblockOf S m₁ hm) n) hG X
             (expMul (aC (oldSeq (reblockOf S m₁ hm) n)) (fun μ y => ((t + r * ζ i y : ℝ) : ℂ) •
               retainedCriticalSolution d (constraintRowL (reblockOf S m₁ hm) n B') μ y) D.U))) 0 = 0 := by
-  obtain ⟨m₁, R₂, aV0, aV1, B₃, εs, a₈, Cpf, a₄, B_H, C₆, haV1, hB₃, hεs, ha₈, hAF⟩ :=
+  obtain ⟨m₁, R₂, aV0, aV1, B₃, εs, a₈, Cpf, a₄, B_H, C₆, a₅, B₅, haV1, hB₃, hεs, ha₈, -, -, -, -, hAF⟩ :=
     action_fluctuation hG hGc hconn R₀ hrM
   refine ⟨m₁, R₂, aV0, aV1, B₃, εs, a₈, Cpf, a₄, B_H, C₆, haV1, hB₃, hεs, ha₈, ?_⟩
   intro S n hm hL hn hR hT hΩ hW D r hr hrr σ hσV hσc hσb hreal
-  obtain ⟨d, -, hg, -⟩ := hAF S n hm hL hn hR hT hΩ hW D hr hrr σ hσV hσc hσb hreal
+  obtain ⟨d, -, -, hg, -, -⟩ := hAF S n hm hL hn hR hT hΩ hW D hr hrr σ hσV hσc hσb hreal
   refine ⟨d, fun B' hBl hb hsupp Un hUn X F hinv 𝔇 hF hpath ι _ ζ hζ => ?_⟩
   obtain ⟨hlie, hgauge⟩ := hg B' hBl hb hsupp
   exact RetainedSmallField.direct_division (oldSeq (reblockOf S m₁ hm) n) hG hGc hconn X hinv hF

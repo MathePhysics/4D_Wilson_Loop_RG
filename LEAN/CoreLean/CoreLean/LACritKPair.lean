@@ -1,5 +1,6 @@
 import CoreLean.LACritKJ
 import CoreLean.LAKCubePair
+import CoreLean.LAKCubeHolo
 
 /-! # `𝖪_□` at the restricted critical pair is holomorphic in the field and the form
 
@@ -9,7 +10,12 @@ in these and in `a`: [...] the functions `𝖪_𝔠`". `critK_pair_differentiabl
 restriction of a critical pair `(e^{ia₀F}U₀, J)` to `□₀` (those of `critK_v`), `𝖪_□` at the gauge of
 `cubeMkPair A' (U₀|□₀) (J|□₀)` is complex differentiable jointly in the field and in `A'` at `(H, F|□₀)`
 (`KCube_pair_differentiable` at these data). With `critK_eq_J0` this is the holomorphy of `critK` along critical pairs.
+For `prop:localised-action`(iv): with families of terms and weights and a field depending on a parameter `y` as in
+`KCube_differentiable`, `critK` at the pair is continuous in `y` where the field is `H` (`KCube_differentiable` at the
+same data, `critK` being `𝖪_□` at the data of the cube).
 * `critK_pair_differentiable`. -/
+
+universe u
 
 open Set
 open scoped Matrix.Norms.L2Operator
@@ -62,14 +68,25 @@ theorem critK_pair_differentiable (G : GaugeGroup N) (hG : G.LieInput) (hGc : Is
     ∀ (T : ∀ j : ℕ, RegularTerms (S := S) Q j α₀ α₁ E₀ κ), (∀ j, E j = (T j).E) →
     ∀ (H : Form1 N (SequenceAverages.N0 S)) (η : ℝ), 0 < η → (∀ μ x, H μ x ∈ G.lieC) →
       FieldBounds S (cube4 S m k.1) m (pairConfig S (restrictPair S (cube0 S m k.1) UY (current (aC S) hG UY))) Q.βd η H →
-      Cct * (η + C₁₇ * (S.L : ℝ) ^ S.mM * α₀') ≤ 1 → Cct * (η + C₁₇ * (S.L : ℝ) ^ S.mM * α₀') ≤ min α₀ α₁ →
+      Cct * (η + C₁₇ * (S.L : ℝ) ^ S.mM * α₀') ≤ 1 → 1 ≤ (S.L : ℝ) ^ OD.Nt * min α₀ α₁ →
       DifferentiableAt ℂ (fun p : Form1 N (SequenceAverages.N0 S) × (XBonds S (cube0 S m k.1) → Mat) =>
         KCube Q OD E β m k cZ (g.h (cubeMkPair m k.1 p.2 (restrictSupport S (fineSet S (cube0 S m k.1)) U₀) (restrictForm S (cube0 S m k.1) (current (aC S) hG UY))) (restrictSupport S (fineSet S (cube0 S m k.1)) U₀) p.2)
           (cubeTheta g (cubeMkPair m k.1 p.2 (restrictSupport S (fineSet S (cube0 S m k.1)) U₀) (restrictForm S (cube0 S m k.1) (current (aC S) hG UY))) (restrictSupport S (fineSet S (cube0 S m k.1)) U₀) p.2) p.1)
-        (H, restrictForm S (cube0 S m k.1) F) := by
-  obtain ⟨c₀, a, Cct, hc₀, ha, hCct, hV⟩ := KCube_pair_differentiable G hG hGc hconn hN R₀ hL11 P₀ hP₀
+        (H, restrictForm S (cube0 S m k.1) F) ∧
+      -- (iv): the continuity in a parameter
+      ∀ {Y : Type u} [TopologicalSpace Y] (Ef : Y → ℕ → TermFamily (N := N) S) (βf : Y → ℕ → ℝ)
+        (Tf : Y → ∀ j : ℕ, RegularTerms (S := S) Q j α₀ α₁ E₀ κ), (∀ y j, Ef y j = (Tf y j).E) →
+        (∀ j, Continuous fun y => βf y j) →
+        (∀ j X, IsLocDomain S j X → ∀ z, ∀ q ∈ pairSpace₂ Q j X α₀ α₁, (∀ b, q.1 b ∈ G.carrier) →
+          (∀ b, q.2 b ∈ G.lie) → Continuous fun y => (Tf y j).E X q z) →
+      ∀ (Hc : Y → Form1 N (SequenceAverages.N0 S)), Continuous Hc → ∀ y₀, formProj hG (Hc y₀) = H →
+        ContinuousAt (fun y => critK Q OD (Ef y) (βf y) m k cZ g UY U₀ F (Hc y)) y₀ := by
+  obtain ⟨c₀₁, a₁, Cct₁, hc₀₁, ha₁, hCct₁, hV⟩ := KCube_pair_differentiable G hG hGc hconn hN R₀ hL11 P₀ hP₀
+  obtain ⟨c₀₂, a₂, Cct₂, hc₀₂, ha₂, hCct₂, hKD⟩ := KCube_differentiable.{u} G hG hGc hconn hN R₀ hL11 P₀ hP₀
   obtain ⟨cζ, -, hZ⟩ := seqZeta_cubeZetaHyp
-  refine ⟨c₀, a, Cct, hc₀, ha, hCct, ?_⟩
+  set c₀ := min c₀₁ c₀₂ with hc₀d
+  have hc₀ : 0 < c₀ := lt_min hc₀₁ hc₀₂
+  refine ⟨c₀, min a₁ a₂, max Cct₁ Cct₂, hc₀, lt_min ha₁ ha₂, lt_max_of_lt_left hCct₁, ?_⟩
   intro S Q hSL hSame hϱ hM hβd h10 hM6 n hn hR hΩ hL OD E β cZ m hm hm1 k c α₀' α₁' hα₀' hα₁' hsm C₁₇ g hgw hC₁₇ h16
     hdec U₀ UY F hUY hq hh1 hh2 hh3 hland hgauge α₀ α₁ E₀ κ hα₀ hα₁ hα₀a hα₁a T hET H η hη hHl hH hC1 hC2
   subst hUY
@@ -86,7 +103,25 @@ theorem critK_pair_differentiable (G : GaugeGroup N) (hG : G.LieInput) (hGc : Is
       A' := restrictForm S (cube0 S m k.1) F, hq := hq,
       hh1 := hh1, hh2 := hh2, hh3 := hh3, hland := hland, hgauge := hgauge,
       H := H, η := η, hη := hη, hHl := hHl, hH := hH }
-  exact hV D hn hR hΩ hL OD m.isLt k.2 rfl E β cZ hα₀ hα₁ hα₀a hα₁a T hET hC1 hC2
+  have hηγ : 0 ≤ η + C₁₇ * (S.L : ℝ) ^ S.mM * α₀' := by positivity
+  have hC : ∀ {C : ℝ}, C ≤ max Cct₁ Cct₂ → C * (η + C₁₇ * (S.L : ℝ) ^ S.mM * α₀') ≤ 1 ∧
+      1 ≤ (S.L : ℝ) ^ OD.Nt * min α₀ α₁ := fun hle =>
+    ⟨(mul_le_mul_of_nonneg_right hle hηγ).trans hC1, hC2⟩
+  have hC₁ := hC (le_max_left Cct₁ Cct₂)
+  have hC₂ := hC (le_max_right Cct₁ Cct₂)
+  refine ⟨hV (D.relax (min_le_left c₀₁ c₀₂)) hn hR hΩ hL OD m.isLt k.2 rfl E β cZ hα₀ hα₁
+    (hα₀a.trans (min_le_left _ _)) (hα₁a.trans (min_le_left _ _)) T hET hC₁.1 hC₁.2,
+    fun {Y} _ Ef βf Tf hETf hβc hEc Hc hHc y₀ hy₀ => ?_⟩
+  have hK := (hKD (D.relax (min_le_right c₀₁ c₀₂)) hn hR hΩ hL OD m.isLt k.2 rfl E β cZ hα₀ hα₁
+    (hα₀a.trans (min_le_right _ _)) (hα₁a.trans (min_le_right _ _)) T hET hC₂.1 hC₂.2).2 Ef βf Tf hETf hβc hEc
+    (fun y => formProj hG (Hc y)) ((formProj hG).continuous.comp hHc) y₀ hy₀
+  have hcrit : (fun y => critK Q OD (Ef y) (βf y) m k cZ g (AverageHolo.moveC U₀ (aC S • F)) U₀ F (Hc y)) =
+      fun y => KCube Q OD (Ef y) (βf y) ⟨m, m.isLt⟩ ⟨k.1, k.2⟩ cZ D.h D.Θ (formProj hG (Hc y)) := funext fun y => by
+    unfold critK
+    rw [e]
+    rfl
+  rw [hcrit]
+  exact hK
 
 end RetainedSmallField
 end CoreLean

@@ -53,12 +53,12 @@ theorem Bprime_box_local (hn : n < S.k) (hlev : ∀ l, 4 * hS S + 4 ≤ nn (hS S
     {ΩD : Set (Tor (ellT (T).L (T).mT))} (hD : GridDirichlet T hM hR ΩD) (h3L : 3 * S.L ≤ S.L ^ mw)
     (hR8 : 8 ≤ S.R) (cset : Finset (Fin 4 × CoarseL (hS S) S.mT S.k n))
     (bset : Finset (Fin 4 × FineL (hS S) S.mT S.k n)) (hcO : ∀ c ∈ cset, c ∈ cO S n) (rM : ℝ)
-    {q : Cube T hM hR} (hq : (toDomainsDirichlet _ hM hR hD).InD q) (yl : Site (nn (hS S) S.mT S.k n))
+    {q : Cube T hM hR} (hq : (toDomainsDirichlet _ hM hR hD).InD q) (hqn : (q.1 : ℕ) = n) (yl : Site (nn (hS S) S.mT S.k n))
     (hbox : (⋃ z ∈ DeltaP yl (hS S), blockN S n z) ⊆ enl (S := T) q 1)
     {U₁ U₂ : Config N (SequenceAverages.N0 T)}
     (hU : ∀ κ x, x ∈ enl (S := T) q 9 → x + unit _ κ ∈ enl (S := T) q 9 → U₁ κ x = U₂ κ x)
     {B₁ B₂ : Form1 N (nn (hS S) S.mT S.k n)}
-    (hB : ∀ μ z, blockN S n z ⊆ enl (S := T) q 9 → B₁ μ z = B₂ μ z)
+    (hB : ∀ μ z, blockN S n z ⊆ enl (S := T) q 9 → blockN S n (z + unit _ μ) ⊆ enl (S := T) q 9 → B₁ μ z = B₂ μ z)
     (ν : Fin 4) (z : Site (nn (hS S) S.mT S.k n)) (hz : z ∈ DeltaP yl (hS S)) :
     BprimeW cset bset rM (Vq (hS S) S.mT S.k U₁ n) B₁ ν z = BprimeW cset bset rM (Vq (hS S) S.mT S.k U₂ n) B₂ ν z := by
   by_cases hc : (ν, z) ∈ cb (hS S) S.mT S.k n '' (cset : Set (Fin 4 × CoarseL (hS S) S.mT S.k n))
@@ -71,7 +71,7 @@ theorem Bprime_box_local (hn : n < S.k) (hlev : ∀ l, 4 * hS S + 4 ≤ nn (hS S
       hbox (Set.mem_biUnion hz (cm_lbOf_mem hn (central_mem_bO S hn c₀ (hcO c₀ hc₀))))
     have hb2 := box_of_lbc_enl mw hmw hC hn hlev hD h3L (r := 1) (by omega) hq ⟨c₀, hcO c₀ hc₀⟩ hx1
     refine Bprime_central_local_Q (T) hn hlev cset bset rM hc₀ (Q := enl (S := T) q 9) (fun c' hc' hr => ?_) hU
-      (fun μ z' h1 _ => hB μ z' h1)
+      hB
     rcases hr with e' | hb
     · subst e'
       exact hb2.trans (enl_mono' q (by norm_num))
@@ -80,7 +80,14 @@ theorem Bprime_box_local (hn : n < S.k) (hlev : ∀ l, 4 * hS S + 4 ≤ nn (hS S
       exact (box_of_lbc_enl mw hmw hC hn hlev hD h3L (r := 2) (by omega) hq ⟨c', hcO c' hc'⟩ hx2).trans
         (enl_mono' q (by norm_num))
   · exact Bprime_not_central_local S cset bset rM _ _ hc
-      (hB ν z fun x hx => enl_mono' q (by norm_num) (hbox (Set.mem_biUnion hz hx)))
+      (hB ν z (fun x hx => enl_mono' q (by norm_num) (hbox (Set.mem_biUnion hz hx))) (by
+        have hx : SFCov.ups (hS S) S.mT S.k n z ∈ blockN S n z := by
+          show dist (S.ef (SFCov.ups (hS S) S.mT S.k n z)) (levelPoint S n z) ≤ sp S.L S.k n / 2
+          have e : S.ef (SFCov.ups (hS S) S.mT S.k n z) = levelPoint S n z := levelPoint_ups S hn.le z
+          rw [e, dist_self]
+          exact div_nonneg (Lattices.sp_pos (k := S.k) S.Lpos n).le (by norm_num)
+        exact (block_step_sub_enl (T) hn.le hqn h3L z ν hx (hbox (Set.mem_biUnion hz hx))).trans
+          (enl_mono' q (by norm_num))))
 
 end WalkFamilies
 end CoreLean

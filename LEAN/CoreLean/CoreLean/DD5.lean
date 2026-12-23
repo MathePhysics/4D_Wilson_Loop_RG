@@ -120,6 +120,34 @@ theorem step_minimal_gauge {G : GaugeGroup N} [NeZero N] {hG : G.LieInput}
   rw [hUnw, hem]
   simp only [hrow]
 
+/-- **The facts of `thm:critical` at one chart `d` of the sequence `S` at `U`** (the conclusions of `lem:nearby-critical` which
+do not involve the nearby data), with the criticality of `U` and the symmetry of `Δ^{(2)}`. -/
+structure ChartFacts {G : GaugeGroup N} [NeZero N] {hG : G.LieInput} {S : SeqDom} {U : Config N (SequenceAverages.N0 S)}
+    {α₀ a₄ B_H C₆ : ℝ} (d : RetainedCriticalSolutionData (S := S) hG U α₀ a₄ B_H C₆) (a₅ B₅ : ℝ) : Prop where
+  conf : RetainedCriticalConfigurationsConclusion d a₅ B₅
+  crit : CriticalField S hG U
+  func : RetainedFunctionalAtBackground hG (Set.univ : Set (Tor (ellT S.L S.mT))) U (current (aC S) hG U)
+    (retainedLinearisingRadius S.L d.c₄ d.κ d.κ' d.B) d.D
+  pot : RetainedPotentialProperties hG (retainedLinearisingRadius S.L d.c₄ d.κ d.κ' d.B)
+    (fun A : lieForms (n := SequenceAverages.N0 S) hG =>
+      retainedPotentialPi hG (Set.univ : Set (Tor (ellT S.L S.mT))) U (current (aC S) hG U) d.D A.val)
+  inv : RetainedPropagatorInvertible hG (Set.univ : Set (Tor (ellT S.L S.mT))) U
+  cur : RetainedLandauCurrentClauses hG (Set.univ : Set (Tor (ellT S.L S.mT))) U (current (aC S) hG U)
+  fine : IsUnit (ckern (piF1 hG (S.ef ⁻¹' (Set.univ : Set (Tor (ellT S.L S.mT)))))
+    (dirichletG1Operator hG (Set.univ : Set (Tor (ellT S.L S.mT))) U (current (aC S) hG U)))
+  layer : IsUnit (kerLin (ι := retainedLayerBonds S (Set.univ : Set (Tor (ellT S.L S.mT)))) (V := lieCE hG)
+    (retainedLayerGreenKernel hG U (dirichletG1 hG (Set.univ : Set (Tor (ellT S.L S.mT))) U (current (aC S) hG U))
+      (ΩD := (Set.univ : Set (Tor (ellT S.L S.mT))))))
+  sol : RetainedCriticalSolutionsAnalytic d
+  fluct : ∃ B₁ δ₁ : ℝ, RetainedFluctuationClaims hG (Set.univ : Set (Tor (ellT S.L S.mT))) U 0 (current (aC S) hG U) B₁ δ₁
+  qlie : ∀ A : Form1 N (SequenceAverages.N0 S), piF1 hG (S.ef ⁻¹' (Set.univ : Set (Tor (ellT S.L S.mT)))) A = A →
+    ∀ c : retainedLayerBonds S (Set.univ : Set (Tor (ellT S.L S.mT))),
+      Qseq S (fun _ => True) (fun W : GLN => LogM (W : Mat)) U A c.val ∈ G.lieC
+  one : RetainedFixedOneAnalytic d
+  symm : ∀ A C : Form1 N (SequenceAverages.N0 S),
+    pairForm1 (aC S) (dirichletDelta2 hG (Set.univ : Set (Tor (ellT S.L S.mT))) U (current (aC S) hG U) A) C =
+      pairForm1 (aC S) A (dirichletDelta2 hG (Set.univ : Set (Tor (ellT S.L S.mT))) U (current (aC S) hG U) C)
+
 /-- **(a)–(c) of `prop:action-fluctuation` and the gauge relation of `lem:direct-division` at one chart.** -/
 theorem step_abc_gauge {G : GaugeGroup N} [NeZero N] {hG : G.LieInput}
     {S : SeqDom} {aV0 : ℝ} {U : Config N (SequenceAverages.N0 S)} {V : LBond S → GLN}
@@ -147,6 +175,7 @@ theorem step_abc_gauge {G : GaugeGroup N} [NeZero N] {hG : G.LieInput}
       (∀ μ x, ¬ (levelPoint S n x ∈ S.Ω (n + 1) ∨ levelPoint S n (x + unit _ μ) ∈ S.Ω (n + 1)) → B' μ x = 0) →
       RetainedMinimalCriticalAt hG (oldSeq S n) aV0 (movedData S n U B')) :
     ∃ d : @RetainedCriticalSolutionData N _ G (oldSeq S n) hG U (Cpf * α) a₄ B_H C₆,
+      ChartFacts d a₅ B₅ ∧
       ∀ B' : Form1 N (nn (hS S) S.mT S.k n), (∀ μ x, B' μ x ∈ G.lie) → (∀ μ x, ‖B' μ x‖ ≤ b₀) →
       (∀ μ x, ¬ (levelPoint S n x ∈ S.Ω (n + 1) ∨ levelPoint S n (x + unit _ μ) ∈ S.Ω (n + 1)) → B' μ x = 0) →
       (∀ Un : Config N (SequenceAverages.N0 (oldSeq S n)),
@@ -157,8 +186,9 @@ theorem step_abc_gauge {G : GaugeGroup N} [NeZero N] {hG : G.LieInput}
         MinimalField (oldSeq S n) hG aV0 (movedData S n U B') Un →
         ∃ w : Site (SequenceAverages.N0 (oldSeq S n)) → GLN, (∀ x, w x ∈ G.carrier) ∧
           Un = (expMul (aC (oldSeq S n)) (retainedCriticalSolution d (constraintRowL S n B')) U).gauge w := by
-  obtain ⟨d, hconf, -, -, hFunc, hPot, hInv, hCur, hFine, hLay, -, -, ⟨B₁, δ₁, hFl⟩, hQc, hFA, hV⟩ := hPair
-  refine ⟨d, fun B' hBl hb hsupp => ?_⟩
+  obtain ⟨d, hconf, -, -, hFunc, hPot, hInv, hCur, hFine, hLay, -, hSol, ⟨B₁, δ₁, hFl⟩, hQc, hFA, hV⟩ := hPair
+  refine ⟨d, ⟨hconf, hCritT, hFunc, hPot, hInv, hCur, hFine, hLay, hSol, ⟨B₁, δ₁, hFl⟩, hQc, hFA, hΔ₂⟩,
+    fun B' hBl hb hsupp => ?_⟩
   have hb0 : 0 ≤ b₀ := (norm_nonneg _).trans (hb 0 0)
   have hBlog : ∀ μ x, ‖B' μ x‖ < Real.log 2 := fun μ x => (hb μ x).trans_lt hblog
   have hN : nearbyCriticalLayerNorm (oldSeq S n)

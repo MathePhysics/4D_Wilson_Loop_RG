@@ -122,7 +122,6 @@ theorem fourth_grid (hG : GG.LieInput)
     (Kf3 : ConsIdx G.S G.n → Form1 N (SequenceAverages.N0 G.T) → ℂ)
     (Kf3' : ConsIdx G.S' G.n → Form1 N (SequenceAverages.N0 G.T') → ℂ)
     (A : Form1 N (MultiscaleAverages.nn (hS G.S) G.S.mT G.S.k G.n))
-    (hn : 1 ≤ G.n)
     (hK3 : ∀ Y₀ (hY₀ : Y₀ ⊆ Y) k (hk : k ∈ F3 G.S G.n G.mw G.hmw G.hC hmn Y₀),
       ∀ H H', G.Carried (ZSigma G.hD G.S.mM G.n (centreYc G.S G.n G.mw G.hmw G.hC (consCc G.S G.n G.mw G.hmw G.hC hmn k))
         (finT (liftF (centreSigma0 G.S G.n G.mw G.hmw G.hC hmn (consCc G.S G.n G.mw G.hmw G.hC hmn k))
@@ -177,7 +176,7 @@ theorem fourth_grid (hG : GG.LieInput)
         ⋃ c ∈ Y.image G.cellMap, cell (piSide (S := G.T') G.S'.mM G.n) c :=
     fun hY₀ => Set.biUnion_subset_biUnion_left fun c hc => Finset.image_subset_image hY₀ hc
   have hab' : G.S.mM + G.n ≤ G.T'.mT + G.T'.k := by rw [← hmM]; exact hmn'
-  exact fourth_sum_transport hmM hvd hdN hdN' hmn hab' hMs hMs' hsm hsm' h3s hn hmn' hR
+  exact fourth_sum_transport hmM hvd hdN hdN' hmn hab' hMs hMs' hsm hsm' h3s hmn' hR
     (fun i σ => consTQ G.S G.n G.mw G.hmw G.hC G.hD ωH KH ω0 K0 ωT KT (retainedLinearisingRadius G.T.L c₄ κ κ' Bc) a₅ hG hmn (consCc G.S G.n G.mw G.hmw G.hC hmn i) cset bset rM g
       (Quad.move U v) (Kf3 i) σ A)
     (fun i' σ => consTQ G.S' G.n G.mw G.hmw' G.hC' G.hD' ωH' KH' ω0' K0' ωT' KT' (retainedLinearisingRadius G.T.L c₄ κ κ' Bc) a₅ hG hmn' (consCc G.S' G.n G.mw G.hmw' G.hC' hmn' i') cset' bset' rM g
@@ -187,7 +186,7 @@ theorem fourth_grid (hG : GG.LieInput)
         h4 hκ hPF hPF' cset bset cset' bset' hbset hcset hsN hsN' rM g hRn hRn' D hD hsD hsD' U v hv hs U' v' hv' hs'
         hΦ (YRegion.mono hR hY₀) (fun c hc => hrowsY c (hcells hY₀ hc)) (admissible_mono hadmQ (Set.preimage_mono
         (hcells hY₀))) (admissible_mono hadmQ' (Set.preimage_mono (hcells' hY₀))) (admissible_mono hadm𝔔
-        (Set.preimage_mono (hcells hY₀))) hMs hMs' hsm hsm' Kf3 Kf3' A hn hi (hK3 Y₀ hY₀ i hi) (h𝔟 Y₀ hY₀ i hi) (h𝔟'
+        (Set.preimage_mono (hcells hY₀))) hMs hMs' hsm hsm' Kf3 Kf3' A hi (hK3 Y₀ hY₀ i hi) (h𝔟 Y₀ hY₀ i hi) (h𝔟'
         Y₀ hY₀ i hi) (hKan Y₀ hY₀ i hi) (hKan' Y₀ hY₀ i hi) (hin Y₀ hY₀ i hi)
 
 end WGrid
