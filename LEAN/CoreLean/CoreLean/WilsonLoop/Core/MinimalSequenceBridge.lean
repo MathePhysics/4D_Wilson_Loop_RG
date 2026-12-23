@@ -192,8 +192,9 @@ theorem toTorus_minimalDomain : ∀ {m : ℕ}, eMc + m ≤ S.mT + S.k →
       rw [← natCast_pow_mul_sp, sp_eq_natCast_mul_eta]
       push_cast
       ring
-    simp only [RetainedSmallField.minimalDomain, RetainedSmallField.minimalNext,
-      RetainedSmallField.cubesOf, DomainSeq.gridSide_toSeqDom_pow, e]
+    simp only [RetainedSmallField.minimalDomain, RetainedSmallField.minimalDomainRec,
+      RetainedSmallField.minimalNext, RetainedSmallField.cubesOf,
+      DomainSeq.gridSide_toSeqDom_pow, e]
     rfl
 
 variable (heMc : eMc ≤ S.mT) (n : ℕ) (hn : n ≤ S.k)
