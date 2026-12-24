@@ -1,9 +1,13 @@
-import CoreLean.SFCovarianceLoc1
-import CoreLean.RetainedMeanTransportCovariance
-import CoreLean.SFAnalytic
-import CoreLean.SFAnalyticGp
-import CoreLean.RelativeAverageAnalytic
-import CoreLean.RelativeAverageLocal
+module
+
+public import CoreLean.SFCovarianceLoc1
+public import CoreLean.RetainedMeanTransportCovariance
+public import CoreLean.SFAnalytic
+public import CoreLean.SFAnalyticGp
+public import CoreLean.RelativeAverageAnalytic
+public import CoreLean.RelativeAverageLocal
+
+@[expose] public section
 
 /-! # The covariance of the block averages between two configurations in the charts
 
@@ -211,7 +215,7 @@ theorem siteFactor_gauge_chart (V : Config N n) (u : Site n → GLN) (B : Fin 4 
         u y * (trans (moveC V B) y h x * (trans V y h x)⁻¹) * (u y)⁻¹ by group]
     rw [show ((u y * (trans (moveC V B) y h x * (trans V y h x)⁻¹) * (u y)⁻¹ : GLN) : Mat) =
         Ad (u y) ((trans (moveC V B) y h x * (trans V y h x)⁻¹ : GLN) : Mat) by
-      simp only [Ad, Units.val_mul], LogM_conj]
+      simp only [Ad, Units.val_mul], CoreLean.LogM_Ad]
   simp only [siteFactor, e, ← Ad_sum, ← Ad_smul, expU_Ad]
 
 /-- **The covariance of the relative average** between two configurations in the charts, at both ends of the bond. -/

@@ -1,4 +1,8 @@
-import CoreLean.RetainedCriticalRegularKernel
+module
+
+public import CoreLean.RetainedCriticalRegularKernel
+
+@[expose] public section
 
 /-! Selecting the terminal grid cells that project to the original domain. -/
 

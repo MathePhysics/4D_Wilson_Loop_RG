@@ -1,5 +1,9 @@
-import CoreLean.RetainedLinearisingPairData
-import CoreLean.RetainedLinearisingPairExtension
+module
+
+public import CoreLean.RetainedLinearisingPairData
+public import CoreLean.RetainedLinearisingPairExtension
+
+@[expose] public section
 
 /-! The fixed point in the physical coordinates of the retained pair. -/
 

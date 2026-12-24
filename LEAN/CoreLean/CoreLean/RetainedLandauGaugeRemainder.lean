@@ -1,5 +1,9 @@
-import CoreLean.RetainedLandauGaugeStatement
-import CoreLean.RetainedLandauDivergenceVertexBounds
+module
+
+public import CoreLean.RetainedLandauGaugeStatement
+public import CoreLean.RetainedLandauDivergenceVertexBounds
+
+@[expose] public section
 
 /-! The physical divergence remainder in the Landau correction. -/
 
@@ -20,7 +24,7 @@ local notation "Cfg[" S "]" => Config N (SequenceAverages.N0 S)
 local notation "Form[" S "]" => Form1 N (SequenceAverages.N0 S)
 local notation "Scalar[" S "]" => Form0 N (SequenceAverages.N0 S)
 
-private def correctionProduct (l a d : Mat) : Mat :=
+def correctionProduct (l a d : Mat) : Mat :=
   exp (-(Complex.I • l)) * exp (Complex.I • a) * exp (Complex.I • (l + d))
 
 /-- The logarithm of the transformed fluctuation on a single bond. -/
@@ -102,7 +106,7 @@ private lemma exp_Ad_matrix (W : GLN) (A : Mat) : exp (Ad W A) = Ad W (exp A) :=
 private lemma correctionLog_covariant (W : GLN) (l a d : Mat) :
     correctionLog (Ad W l) (Ad W a) (Ad W d) = Ad W (correctionLog l a d) := by
   unfold correctionLog correctionProduct
-  rw [Ad_smul, ← LogM_conj]
+  rw [Ad_smul, ← CoreLean.LogM_Ad]
   simp only [Ad_mul_mul, ← exp_Ad_matrix, Ad_neg, Ad_smul, Ad_add]
 
 private lemma correctionLog_zero_right {l a : Mat}

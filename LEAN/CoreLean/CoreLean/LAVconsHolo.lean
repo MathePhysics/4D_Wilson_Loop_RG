@@ -1,4 +1,8 @@
-import CoreLean.LAPotentials
+module
+
+public import CoreLean.LAPotentials
+
+@[expose] public section
 
 /-! # The constituent part of a potential is holomorphic if its terms are
 

@@ -8,7 +8,11 @@
 * `nbr_scale`, `nbr_dist`: for `z ∈ Δ(y'')` and a neighbour `w = z ± e_μ`: `|j(w) - j(y'')| ≤ 1` and
   `d(y'', y(w)) ≤ L + 4`.
 -/
-import CoreLean.SFKernelApply
+module
+
+public import CoreLean.SFKernelApply
+
+@[expose] public section
 
 open Finset Matrix
 open scoped Matrix.Norms.L2Operator

@@ -1,6 +1,10 @@
-import CoreLean.WalkProductDist
-import CoreLean.WalkNeighbourCount
-import CoreLean.BlockExtensionScales
+module
+
+public import CoreLean.WalkProductDist
+public import CoreLean.WalkNeighbourCount
+public import CoreLean.BlockExtensionScales
+
+@[expose] public section
 
 /-! # The count `N''` of the enlarged cubes meeting an enlarged cube
 

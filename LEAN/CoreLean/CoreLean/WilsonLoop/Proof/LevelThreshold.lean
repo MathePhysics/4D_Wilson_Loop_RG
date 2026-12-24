@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.RGConstruction
-import CoreLean.WilsonLoop.Proof.InverseSquare
+module
+
+public import CoreLean.WilsonLoop.RGConstruction
+public import CoreLean.WilsonLoop.Proof.InverseSquare
+
+@[expose] public section
 
 /-!
 # The level threshold `q_♯`

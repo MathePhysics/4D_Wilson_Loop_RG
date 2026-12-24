@@ -1,6 +1,8 @@
-import CoreLean.LACubeBg
-import CoreLean.LACritKFamily
-import CoreLean.LAKCube20
+module
+
+public import CoreLean.LAKCube20
+
+@[expose] public section
 
 /-! # The constituents of the third kind at a critical pair: the bound
 

@@ -1,5 +1,9 @@
-import CoreLean.PropagatorsCorScalarWeighted
-import CoreLean.WalkVectorDirichletHolderValue
+module
+
+public import CoreLean.PropagatorsCorScalarWeighted
+public import CoreLean.WalkVectorDirichletHolderValue
+
+@[expose] public section
 
 /-! Scalar value Hölder bounds from the covariant first differences. -/
 

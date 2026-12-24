@@ -1,6 +1,10 @@
-import CoreLean.TransposedWalksStatementT
-import CoreLean.WalkAS9
-import CoreLean.TW21
+module
+
+public import CoreLean.TransposedWalksStatementT
+public import CoreLean.WalkAS9
+public import CoreLean.TW21
+
+@[expose] public section
 
 /-! # `lem:transposed-walks`: the constants
 
@@ -98,14 +102,14 @@ lemma KoutOf_congr (h : S.L = S'.L) (N : ℕ) (cw β C₁ C₂ : ℝ) :
 
 lemma XIdOf_congr (h : S.L = S'.L) (N : ℕ) (cw β C₁ C₂ : ℝ) :
     XIdOf S N cw β C₁ C₂ = XIdOf S' N cw β C₁ C₂ := by
-  unfold XIdOf; rw [KoutOf_congr h, scalarValueCoeff_congr h, dsf0_congr h, c1_congrL h, h]
+  unfold XIdOf; rw [KoutOf_congr h, scalarValueCoeff_congr h, dsf0_congr h, CoreLean.SFBounds.c1_congr h, h]
 
 lemma BwIdOf_congr (h : S.L = S'.L) (N : ℕ) (cw β C₁ C₂ : ℝ) :
     BwIdOf S N cw β C₁ C₂ = BwIdOf S' N cw β C₁ C₂ := by
   unfold BwIdOf; rw [XIdOf_congr h, CwOf_congr h, ZIdOf_congr h]
 
 lemma X3Of_congr (h : S.L = S'.L) (N : ℕ) (cw β C₁ C₂ : ℝ) : X3Of S N cw β C₁ C₂ = X3Of S' N cw β C₁ C₂ := by
-  unfold X3Of; rw [KoutOf_congr h, BbOf_congr h, scalarValueCoeff_congr h, dsf0_congr h, c1_congrL h, h]
+  unfold X3Of; rw [KoutOf_congr h, BbOf_congr h, scalarValueCoeff_congr h, dsf0_congr h, CoreLean.SFBounds.c1_congr h, h]
 
 lemma Z3Of_congr (h : S.L = S'.L) (N : ℕ) (cw β C₁ C₂ : ℝ) : Z3Of S N cw β C₁ C₂ = Z3Of S' N cw β C₁ C₂ := by
   unfold Z3Of; rw [KoutOf_congr h, ZIdOf_congr h, h]

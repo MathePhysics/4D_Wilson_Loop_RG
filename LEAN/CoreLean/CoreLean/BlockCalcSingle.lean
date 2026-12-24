@@ -9,7 +9,11 @@ output norm.
 * `chain_sum` (`eq:chain-summation` with a spacing factor, from `BB_comp` for two kernel operators on scalar functions);
 * `BB_apply_growth`: a block bound applied to a source which grows at most like `e^{γd(y, ·)}` from the output point.
 -/
-import CoreLean.BlockCalc
+module
+
+public import CoreLean.BlockCalc
+
+@[expose] public section
 
 open Finset
 

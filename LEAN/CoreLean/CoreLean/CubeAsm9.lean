@@ -1,5 +1,9 @@
-import CoreLean.CubeAsm8
-import CoreLean.CubeInv6G
+module
+
+public import CoreLean.CubeAsm8
+public import CoreLean.CubeInv6G
+
+@[expose] public section
 
 /-! # `lem:cube-terms`(v) at two representatives: the term of the near function
 

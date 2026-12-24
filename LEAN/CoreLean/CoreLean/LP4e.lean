@@ -1,4 +1,8 @@
-import CoreLean.LP4d
+module
+
+public import CoreLean.LP4d
+
+@[expose] public section
 
 /-! # `lem:layer-pair`(iv), LP4e: the axial representative with the reference `id` is `W(y, x)`
 

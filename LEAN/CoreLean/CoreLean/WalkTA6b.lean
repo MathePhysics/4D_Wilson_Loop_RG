@@ -1,5 +1,9 @@
-import CoreLean.WalkTA3
-import CoreLean.WalksGL2
+module
+
+public import CoreLean.WalkTA3
+public import CoreLean.WalksGL2
+
+@[expose] public section
 
 /-! # The profile of a transposed walk before its output factor
 
@@ -48,7 +52,7 @@ theorem transposed_profile (U : Config N (SequenceAverages.N0 S))
   let E := fun (r : Cube) (w : Fine → Mat) => scalarDirichletTransposeFactor hM hR hme heM hD U r w
   let E' (r : Cube) : (Fine → Mat) → (Fine → Mat) := if r ∈ l then E r else fun _ => 0
   have hEq : WalksG.applyE E l μ = WalksG.applyE E' l μ :=
-    applyE_congr_mem _ _ _ μ fun r hr => by simp only [E', if_pos hr]
+    CoreLean.WalkLocal.applyE_eq_of_mem _ _ _ μ fun r hr => by simp only [E', if_pos hr]
   have hE' : ∀ r, WalksG.FBound (nrmB S) (fun (x p : Bp S) => S.dF x.1 p.1) ρ (E' r) (ptsB hM hR r)
       fun _ => B := by
     intro r

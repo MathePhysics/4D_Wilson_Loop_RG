@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.Core.HessianDifference
-import CoreLean.WilsonLoop.Core.StepOperators
-import CoreLean.WilsonLoop.Lattice.SpacingHomogeneity
+module
+
+public import CoreLean.WilsonLoop.Core.HessianDifference
+public import CoreLean.WilsonLoop.Core.StepOperators
+public import CoreLean.WilsonLoop.Lattice.SpacingHomogeneity
+
+@[expose] public section
 
 /-!
 # The gauge parameter of the step is the pseudo-inverse of `D` on the `𝔤`-valued forms

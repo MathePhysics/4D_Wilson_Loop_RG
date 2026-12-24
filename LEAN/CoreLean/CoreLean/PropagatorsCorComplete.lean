@@ -1,4 +1,8 @@
-import CoreLean.PropagatorsCorGaugeTrivialAssembly
+module
+
+public import CoreLean.PropagatorsCorGaugeTrivialAssembly
+
+@[expose] public section
 
 /-! The two alternatives of the retained propagator theorem at common parameters. -/
 

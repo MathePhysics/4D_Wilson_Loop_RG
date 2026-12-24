@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.Core.OldTests
+module
+
+public import CoreLean.WilsonLoop.Core.OldTests
+
+@[expose] public section
 
 /-!
 # The setting of `thm:minimiser` for the tests of a history

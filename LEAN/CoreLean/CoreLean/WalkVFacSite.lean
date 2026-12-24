@@ -6,9 +6,13 @@ supported in one block (`val_le_of_BB`), applied to the block bounds of `J ↦ 1
 
 * `nrmB1_one_blk`, `val_le_of_BB`; `T2_site`, `T2out_site`.
 -/
-import CoreLean.WalkVFacDecomp
-import CoreLean.WalkVFacP
-import CoreLean.WalkProjInstT
+module
+
+public import CoreLean.WalkVFacDecomp
+public import CoreLean.WalkVFacP
+public import CoreLean.WalkProjInstT
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

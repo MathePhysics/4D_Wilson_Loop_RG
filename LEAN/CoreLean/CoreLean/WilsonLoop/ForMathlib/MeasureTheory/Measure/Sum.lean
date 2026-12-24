@@ -1,4 +1,8 @@
-import Mathlib.MeasureTheory.Measure.Sum
+module
+
+public import Mathlib.MeasureTheory.Measure.Sum
+
+@[expose] public section
 
 /-!
 # The sum of a family of measures indexed by a sigma type

@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.Core.SequenceTranslation
+module
+
+public import CoreLean.WilsonLoop.Core.SequenceTranslation
+
+@[expose] public section
 
 /-!
 # The constraint of the data commutes with the translations of a sequence

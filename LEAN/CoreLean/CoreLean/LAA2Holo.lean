@@ -1,5 +1,9 @@
-import CoreLean.RemVgLocal
-import CoreLean.RemUnions
+module
+
+public import CoreLean.RemVgLocal
+public import CoreLean.RemUnions
+
+@[expose] public section
 
 /-! # The terms of `𝐕_g(Y)` are holomorphic at `0`
 

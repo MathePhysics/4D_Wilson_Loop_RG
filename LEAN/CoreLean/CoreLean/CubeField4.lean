@@ -1,4 +1,8 @@
-import CoreLean.CubeField3
+module
+
+public import CoreLean.CubeField3
+
+@[expose] public section
 
 /-! # `lem:cube-field`: the modulus
 

@@ -4,7 +4,11 @@ differences of `u` on the block of `y` shifted by at most two steps, by `lem:sf-
 block (the shifted block and two steps lie in `Q₁`, `sum_blk_le_QF_sh`) for `j ≥ 2`, by the first differences for
 `j ≤ 1`, and by `DD_pt` at the centre of the block of the shifted site.
 -/
-import CoreLean.SFL2Tilde
+module
+
+public import CoreLean.SFL2Tilde
+
+@[expose] public section
 
 open Finset Matrix
 open scoped Matrix.Norms.L2Operator Classical

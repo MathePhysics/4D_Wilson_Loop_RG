@@ -1,7 +1,11 @@
-import CoreLean.LAPotTransport
-import CoreLean.PhiBox
-import CoreLean.NearActionTerm
-import CoreLean.ParamLocA
+module
+
+public import CoreLean.PhiBox
+public import CoreLean.NearActionTerm
+public import CoreLean.ParamLocA
+public import CoreLean.LAPotTransport
+
+@[expose] public section
 
 /-! # The box terms under a grid map
 
@@ -59,8 +63,10 @@ lemma actionWDiff_carried (a : ℂ) (hZX : G.T.ef ⁻¹' Z ⊆ G.X) {V : Config 
   have hin : ∀ s ∈ G.T.ef ⁻¹' Z, ∀ (w : Fin 4 → ℤ), (∀ i, |w i| ≤ 1) → ofs s w ∈ W1 :=
     fun s hs w hw => ⟨s, hs, w, hw, rfl⟩
   have hin' : ∀ z ∈ G.T.ef ⁻¹' Z, ∀ (w : Fin 4 → ℤ), (∀ i, |w i| ≤ 1) → ofs (G.τ.map z) w ∈ G.τ.map '' W1 :=
-    fun z hz w hw => ⟨ofs z w, hin z hz w hw,
-      G.map_ofs4 (hZX hz) (fun i => (hw i).trans (by norm_num)) (h z hz w (fun i => (hw i).trans (by norm_num))).1⟩
+    fun z hz w hw => ⟨ofs z (w ∘ G.τ.σ), hin z hz _ fun i => hw _,
+      (G.map_ofs4 (hZX hz) (w := w ∘ G.τ.σ) (fun i => (hw _).trans (by norm_num))
+        (h z hz _ (fun i => (hw _).trans (by norm_num))).1).trans (congrArg (ofs _) (by
+          rw [Function.comp_assoc, Equiv.self_comp_symm, Function.comp_id]))⟩
   refine G.sum_transport hW1X _ _ (fun y hy => ?_) (fun y hy => ?_) (fun y hy => ?_)
   · by_contra hW
     apply hy
@@ -91,10 +97,13 @@ lemma actionWDiff_carried (a : ℂ) (hZX : G.T.ef ⁻¹' Z ⊆ G.X) {V : Config 
     · rfl
   · obtain ⟨z, hz, v, hv, rfl⟩ := hy
     obtain ⟨h1, h2⟩ := expMul_agreeOn a h hA hz hv
-    refine Finset.sum_congr rfl fun μ _ => Finset.sum_congr rfl fun ν _ => ?_
+    refine (sum_lt_comp_perm (fun μ ν => (ζ' (G.τ.map (ofs z v)) : ℂ) *
+      (actionTerm (expMul a A' V') μ ν (G.τ.map (ofs z v)) - actionTerm V' μ ν (G.τ.map (ofs z v)))) (fun μ ν => by
+        rw [actionTerm_comm (expMul a A' V') μ ν, actionTerm_comm V' μ ν]) G.τ.σ).symm.trans
+      (Finset.sum_congr rfl fun μ _ => Finset.sum_congr rfl fun ν _ => ?_)
     split_ifs
     · unfold actionTerm
-      rw [plaq_agree h1 μ ν, plaq_agree h2 μ ν, hζ z hz v hv]
+      rw [plaq_agreeP h1 μ ν, plaq_agreeP h2 μ ν, hζ z hz v hv]
     · rfl
 
 /-- **The box terms of carried forms agree.** -/
@@ -112,7 +121,7 @@ lemma formP_carried {A : Form1 N (SequenceAverages.N0 G.T)} {A' : Form1 N (Seque
     (hC : ∀ x ∈ G.X, G.T'.ef (G.τ.map x) ∈ C' ↔ G.T.ef x ∈ C) :
     G.Carried Z (WalkFamilies.formP (S := G.T) C A) (WalkFamilies.formP (S := G.T') C' A') := by
   refine ⟨fun z hz μ => ?_, fun μ y hy => ?_, fun μ z hz => ?_⟩
-  · show (if G.T'.ef (G.τ.map z) ∈ C' then A' μ (G.τ.map z) else 0) = (if G.T.ef z ∈ C then A μ z else 0)
+  · show (if G.T'.ef (G.τ.map z) ∈ C' then A' (G.τ.σ μ) (G.τ.map z) else 0) = (if G.T.ef z ∈ C then A μ z else 0)
     rw [hA.1 z hz μ]
     by_cases hc : G.T.ef z ∈ C
     · rw [if_pos ((hC z hz).2 hc), if_pos hc]

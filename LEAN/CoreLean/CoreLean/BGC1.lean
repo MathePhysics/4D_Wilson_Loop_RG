@@ -1,8 +1,12 @@
-import CoreLean.CovGaugeIIIb
-import CoreLean.CovGaugeI
-import CoreLean.NearZoneReal
-import CoreLean.LP4j
-import CoreLean.ScaleCubes
+module
+
+public import CoreLean.CovGaugeIIIb
+public import CoreLean.CovGaugeI
+public import CoreLean.NearZoneReal
+public import CoreLean.LP4j
+public import CoreLean.ScaleCubes
+
+@[expose] public section
 
 /-! # `lem:background-cubes`: the background in the gauges of the good cubes
 

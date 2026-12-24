@@ -1,4 +1,8 @@
-import CoreLean.RetainedPotentialStatement
+module
+
+public import CoreLean.RetainedPotentialStatement
+
+@[expose] public section
 
 /-! The physical transposes and gradient formulas for the retained potentials. -/
 

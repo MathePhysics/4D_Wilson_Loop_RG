@@ -1,6 +1,10 @@
-import CoreLean.RetainedWalkUnitsFrame
-import CoreLean.RetainedWalkUnitsBlockConclude
-import CoreLean.RetainedWalkUnitsHolderInput
+module
+
+public import CoreLean.RetainedWalkUnitsFrame
+public import CoreLean.RetainedWalkUnitsBlockConclude
+public import CoreLean.RetainedWalkUnitsHolderInput
+
+@[expose] public section
 
 /-! The four clauses for the physical scalar factors at the walk cube. -/
 namespace CoreLean.WalkLocal

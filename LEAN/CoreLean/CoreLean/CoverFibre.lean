@@ -1,4 +1,8 @@
-import CoreLean.CoverLift
+module
+
+public import CoreLean.CoverLift
+
+@[expose] public section
 
 /-! # The small domains of the covering torus over a small domain
 

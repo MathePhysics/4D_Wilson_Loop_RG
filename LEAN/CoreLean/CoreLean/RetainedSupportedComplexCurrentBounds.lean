@@ -1,6 +1,10 @@
-import CoreLean.RetainedComplexCurrentPointwise
-import CoreLean.RetainedCriticalCurrentSupportedGradient
-import CoreLean.RetainedComplexCurrentProof
+module
+
+public import CoreLean.RetainedComplexCurrentPointwise
+public import CoreLean.RetainedCriticalCurrentSupportedGradient
+public import CoreLean.RetainedComplexCurrentProof
+
+@[expose] public section
 
 /-! The complex-current estimates use only the plaquettes of the support. -/
 

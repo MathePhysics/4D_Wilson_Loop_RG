@@ -1,6 +1,10 @@
-import CoreLean.LieCChart
-import CoreLean.ChartLog
-import CoreLean.AverageHolo
+module
+
+public import CoreLean.LieCChart
+public import CoreLean.ChartLog
+public import CoreLean.AverageHolo
+
+@[expose] public section
 
 /-! # Holomorphy along the moved configurations from holomorphy in relative coordinates
 

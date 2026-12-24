@@ -1,4 +1,8 @@
-import CoreLean.NearDataHolder
+module
+
+public import CoreLean.NearDataHolder
+
+@[expose] public section
 
 /-! # `lem:near-data-differences`: the bounds of a form at points
 

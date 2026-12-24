@@ -1,6 +1,10 @@
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import CoreLean.Algebra
-import CoreLean.Norms
+module
+
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import CoreLean.Algebra
+public import CoreLean.Norms
+
+@[expose] public section
 
 /-!
 # The normalised trace of a unitary matrix

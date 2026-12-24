@@ -1,5 +1,9 @@
-import CoreLean.WalkDirichletProjectionBounds
-import CoreLean.WalkDirichletProjectionUniform
+module
+
+public import CoreLean.WalkDirichletProjectionBounds
+public import CoreLean.WalkDirichletProjectionUniform
+
+@[expose] public section
 
 /-! Fine-spacing normalization for the two derivatives of the scalar projection. -/
 

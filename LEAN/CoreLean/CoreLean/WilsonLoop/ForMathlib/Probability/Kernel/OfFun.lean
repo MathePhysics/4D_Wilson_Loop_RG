@@ -1,4 +1,8 @@
-import Mathlib.Probability.Kernel.Defs
+module
+
+public import Mathlib.Probability.Kernel.Defs
+
+@[expose] public section
 
 /-!
 # The kernel of a family of measures

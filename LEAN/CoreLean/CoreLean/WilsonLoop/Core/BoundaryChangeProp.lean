@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.Core.BoundaryChangeStep
-import CoreLean.WilsonLoop.Core.UnitAverageNearTrivial
-import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Function.Jacobian
+module
+
+public import CoreLean.WilsonLoop.Core.BoundaryChangeStep
+public import CoreLean.WilsonLoop.Core.UnitAverageNearTrivial
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Function.Jacobian
+
+@[expose] public section
 
 /-!
 # The change of variables near the boundary — `prop:boundary-change`, `eq:boundary-change-identity`

@@ -1,5 +1,9 @@
-import CoreLean.LAIII46
-import CoreLean.LAVI3
+module
+
+public import CoreLean.LAIII46
+public import CoreLean.LAVI3
+
+@[expose] public section
 
 /-! # `prop:localised-action`(vi): the constituent part of the potential at a pair in the layers
 

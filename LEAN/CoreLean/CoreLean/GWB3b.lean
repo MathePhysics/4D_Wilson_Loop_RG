@@ -1,9 +1,13 @@
-import CoreLean.GWB3a
-import CoreLean.GWG1
-import CoreLean.SBW43
-import CoreLean.WalkCubeInputs
-import CoreLean.WalkLocalCUnif
-import CoreLean.WalkAS2
+module
+
+public import CoreLean.GWB3a
+public import CoreLean.GWG1
+public import CoreLean.SBW43
+public import CoreLean.WalkCubeInputs
+public import CoreLean.WalkLocalCUnif
+public import CoreLean.WalkAS2
+
+@[expose] public section
 
 /-! # `lem:g-walks`: the family of `𝒢_□`
 

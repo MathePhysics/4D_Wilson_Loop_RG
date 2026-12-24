@@ -1,6 +1,10 @@
-import CoreLean.RetainedGaugeTruncation
-import CoreLean.WilsonLoop.Core.PairingReindex
-import CoreLean.WilsonLoop.Core.TorusDilation
+module
+
+public import CoreLean.RetainedGaugeTruncation
+public import CoreLean.WilsonLoop.Core.PairingReindex
+public import CoreLean.WilsonLoop.Core.TorusDilation
+
+@[expose] public section
 
 /-!
 # The dilation of a sequence of domains — `SeqDom.IsDilation`, the transport of the index sets

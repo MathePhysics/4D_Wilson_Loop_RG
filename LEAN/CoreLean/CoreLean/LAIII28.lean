@@ -1,4 +1,8 @@
-import CoreLean.LAIII26
+module
+
+public import CoreLean.LAIII26
+
+@[expose] public section
 
 /-! # The pointwise bounds of the field with parameters at a site with the decay `ω_M^{n−i_X−1}`
 

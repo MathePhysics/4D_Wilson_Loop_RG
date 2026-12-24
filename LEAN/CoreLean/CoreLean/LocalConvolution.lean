@@ -10,9 +10,13 @@ Young's inequality in the core's normalisation.
   `(Σ_{n ∈ A}ε⁴w(n)^q)^{1/q} ≤ C(Σ_{m ∈ B}ε⁴f(m)^p)^{1/p}` and `w(n) ≤ C(Σ_mε⁴f(m)^6)^{1/6}` when
   `w ≤ K * f` and `(Σ_zK(z)^{6/5})^{5/6} ≤ Cε^{2/3}`, `1/p - 1/q = 1/6`.
 -/
-import CoreLean.LocalKernelNorms
-import CoreLean.LocalYoung
-import CoreLean.FreeSchauder
+module
+
+public import CoreLean.LocalKernelNorms
+public import CoreLean.LocalYoung
+public import CoreLean.FreeSchauder
+
+@[expose] public section
 
 open Finset MeasureTheory Set Balaban.LatticeGreen
 

@@ -1,6 +1,10 @@
-import CoreLean.RetainedCriticalSupportedMinimum
-import CoreLean.RetainedPlaquetteFieldsLandau
-import CoreLean.RetainedNestedDirichlet
+module
+
+public import CoreLean.RetainedCriticalSupportedMinimum
+public import CoreLean.RetainedPlaquetteFieldsLandau
+public import CoreLean.RetainedNestedDirichlet
+
+@[expose] public section
 
 /-! Application of the supported Landau theorem to critical-slice comparison. -/
 

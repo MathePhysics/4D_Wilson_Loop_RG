@@ -1,5 +1,9 @@
-import CoreLean.AxialReference
-import CoreLean.RelativeAverageHolo
+module
+
+public import CoreLean.AxialReference
+public import CoreLean.RelativeAverageHolo
+
+@[expose] public section
 
 /-! Extending a block along one axis preserves the plaquette bound. -/
 
@@ -15,9 +19,6 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => Matˣ
 local notation "cube[" H "]" => LatticePaths.InBox (fun _ : Fin 4 => -(H : ℤ)) (fun _ => (H : ℤ))
 local notation "step[" i "]" => (Pi.single i (1 : ℤ) : Fin 4 → ℤ)
-
-private theorem ofs_step (y : Site n) (z : Fin 4 → ℤ) (i : Fin 4) :
-    ofs y (z + step[i]) = ofs y z + unit n i := by rw [ofs_add_single, one_smul]
 
 /-- Clamp just the coordinate in the direction of the extra block. -/
 private def clip (axis : Fin 4) (H : ℕ) (z : Fin 4 → ℤ) : Fin 4 → ℤ :=
@@ -128,7 +129,7 @@ theorem exists_upperBlockExtension (G : GaugeGroup N) (y : Site n) (axis : Fin 4
     dsimp only [A', upperBlockExtension]
     split_ifs with h
     · exact hA _ _ h.1 h.2
-    · exact ⟨lie_subset_lieC' G.zero_mem_lie, by simpa only [norm_zero]⟩
+    · exact ⟨CoreLean.GaugeGroup.lie_subset_lieC G.zero_mem_lie, by simpa only [norm_zero]⟩
   · intro i z hz hz'
     have hRep (j) : -(H : ℤ) ≤ z j ∧ z j ≤ n - 1 - H := by
       have hUpper : z j ≤ (H : ℤ) := (hz j).2
@@ -154,7 +155,7 @@ theorem exists_upperBlockExtension (G : GaugeGroup N) (y : Site n) (axis : Fin 4
         omega
     by_cases he : i = j
     · subst j
-      simpa only [plaq_self, Units.val_one, sub_self, hs_zero'] using hβ
+      simpa only [plaq_self, Units.val_one, sub_self, CoreLean.SupportCont.hs_zero] using hβ
     have hAt (v : Fin 4 → ℤ) (k : Fin 4) (hv : region v) (hvk : region (v + step[k])) :
         U' k (ofs y v) =
           if k = axis ∧ (H : ℤ) ≤ v axis then 1 else U k (ofs y (clip axis H v)) :=
@@ -167,7 +168,7 @@ theorem exists_upperBlockExtension (G : GaugeGroup N) (y : Site n) (axis : Fin 4
       · subst k
         simp [Pi.single_apply, Ne.symm hkl]
       · simp [hk]
-    rw [plaq_eq, ← ofs_step, ← ofs_step, hAt _ _ hz hi, hAt _ _ hi hij,
+    rw [plaq_eq, ← CoreLean.RegularAverages.ofs1, ← CoreLean.RegularAverages.ofs1, hAt _ _ hz hi, hAt _ _ hi hij,
       hAt _ _ hj hji, hAt _ _ hz hj]
     simp only [hup j i (Ne.symm he), hup i j he]
     by_cases hci : i = axis ∧ (H : ℤ) ≤ z axis
@@ -175,12 +176,12 @@ theorem exists_upperBlockExtension (G : GaugeGroup N) (y : Site n) (axis : Fin 4
       have hStep := clip_step axis H z i
       rw [if_pos hci] at hStep
       simpa only [if_pos hci, if_neg hcj, hStep, one_mul, inv_one, mul_one,
-        mul_inv_cancel, Units.val_one, sub_self, hs_zero'] using hβ
+        mul_inv_cancel, Units.val_one, sub_self, CoreLean.SupportCont.hs_zero] using hβ
     by_cases hcj : j = axis ∧ (H : ℤ) ≤ z axis
     · have hStep := clip_step axis H z j
       rw [if_pos hcj] at hStep
       simpa only [if_pos hcj, if_neg hci, hStep, mul_one, inv_one,
-        mul_inv_cancel, Units.val_one, sub_self, hs_zero'] using hβ
+        mul_inv_cancel, Units.val_one, sub_self, CoreLean.SupportCont.hs_zero] using hβ
     have eI : clip axis H (z + step[i]) = clip axis H z + step[i] := by
       simpa only [if_neg hci] using clip_step axis H z i
     have eJ : clip axis H (z + step[j]) = clip axis H z + step[j] := by
@@ -188,13 +189,13 @@ theorem exists_upperBlockExtension (G : GaugeGroup N) (y : Site n) (axis : Fin 4
     have eIJ : clip axis H (z + step[i] + step[j]) = clip axis H z + step[i] + step[j] := by
       simpa only [if_neg (fun q => hcj ((hup j i (Ne.symm he)).1 q)), eI] using
         clip_step axis H (z + step[i]) j
-    simp only [if_neg hci, if_neg hcj, eI, eJ, ofs_step]
+    simp only [if_neg hci, if_neg hcj, eI, eJ, CoreLean.RegularAverages.ofs1]
     rw [← plaq_eq]
     apply hP
     refine ⟨⟨_, hClip z hz, rfl⟩, ⟨_, hClip _ hi, ?_⟩, ⟨_, hClip _ hj, ?_⟩, ⟨_, hClip _ hij, ?_⟩⟩
-    · rw [eI, ofs_step]
-    · rw [eJ, ofs_step]
-    · rw [eIJ, ofs_step, ofs_step]
+    · rw [eI, CoreLean.RegularAverages.ofs1]
+    · rw [eJ, CoreLean.RegularAverages.ofs1]
+    · rw [eIJ, CoreLean.RegularAverages.ofs1, CoreLean.RegularAverages.ofs1]
 
 end
 

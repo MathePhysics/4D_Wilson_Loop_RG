@@ -1,6 +1,10 @@
-import CoreLean.RetainedPairOperatorsStatement
-import CoreLean.PairDirichletLayerComparison
-import Mathlib.Analysis.Calculus.FDeriv.WithLp
+module
+
+public import CoreLean.RetainedPairOperatorsStatement
+public import CoreLean.PairDirichletLayerComparison
+public import Mathlib.Analysis.Calculus.FDeriv.WithLp
+
+@[expose] public section
 
 /-! The Schwarz bound in the conjugated finite layer space. -/
 

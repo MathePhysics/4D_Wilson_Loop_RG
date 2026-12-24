@@ -1,4 +1,8 @@
-import CoreLean.PairTerms11
+module
+
+public import CoreLean.PairTerms11
+
+@[expose] public section
 
 /-! # `lem:pair-terms`(iii): the sums `𝖹(X; ·)` under a grid map
 
@@ -47,8 +51,8 @@ lemma upN_inj {S : SeqDom} {j : ℕ} (hj : j ≤ S.k) {a b : Site (nn (hS S) S.m
 omit [NeZero N] in
 /-- **`𝗓` reads the configuration through `q_c`.** -/
 lemma zJ_eq_of_qc {Gg : GaugeGroup N} (hG : Gg.LieInput) {n n' : ℕ} {V : Config N n} {V' : Config N n'}
-    {y : Site n} {y' : Site n'} {μ : Fin 4} {h : ℕ} (hq : qc V' y' μ h = qc V y μ h) :
-    JacF.zJ hG V' y' μ h = JacF.zJ hG V y μ h := by
+    {y : Site n} {y' : Site n'} {μ μ' : Fin 4} {h : ℕ} (hq : qc V' y' μ' h = qc V y μ h) :
+    JacF.zJ hG V' y' μ' h = JacF.zJ hG V y μ h := by
   unfold JacF.zJ JacF.L4q
   rw [hq]
 
@@ -56,10 +60,10 @@ namespace WGrid
 
 variable (Γ : WGrid)
 
-/-- **The image of a bond of `T^{(n+1)}`**: the same direction, at the site of `T'^{(n+1)}` above `τₙ(up c.2)`. -/
+/-- **The image of a bond of `T^{(n+1)}`**: the direction `σμ`, at the site of `T'^{(n+1)}` above `τₙ(up c.2)`. -/
 def bondMap (c : Fin 4 × Site (nn (hS Γ.S) Γ.S.mT Γ.S.k (Γ.n + 1))) :
     Fin 4 × Site (nn (hS Γ.S') Γ.S'.mT Γ.S'.k (Γ.n + 1)) :=
-  (c.1, if h : ∃ y', up (hS Γ.S') Γ.S'.mT Γ.S'.k Γ.n y' = Γ.τn (up (hS Γ.S) Γ.S.mT Γ.S.k Γ.n c.2) then h.choose
+  (Γ.τ.σ c.1, if h : ∃ y', up (hS Γ.S') Γ.S'.mT Γ.S'.k Γ.n y' = Γ.τn (up (hS Γ.S) Γ.S.mT Γ.S.k Γ.n c.2) then h.choose
     else 0)
 
 /-- **The first end of the image bond is the image of the first end.** -/
@@ -82,7 +86,7 @@ theorem zJ_bondMap {Gg : GaugeGroup N} (hG : Gg.LieInput) {U : Config N (Sequenc
       ofs (upN (hS Γ.T) Γ.T.mT Γ.T.k Γ.n (up (hS Γ.T) Γ.T.mT Γ.T.k Γ.n c.2)) v ∈ Γ.X)
     (hsm : ∀ v : Fin 4 → ℤ, (∀ i, |v i| ≤ ((Γ.S.L ^ (Γ.S.mM + Γ.n) : ℕ) : ℤ)) →
       (∀ i, 2 * |v i| < (SequenceAverages.N0 Γ.T : ℤ)) ∧ (∀ i, 2 * |v i| < (SequenceAverages.N0 Γ.T' : ℤ)))
-    (hUU : ∀ x ∈ Γ.X, ∀ μ, U' μ (Γ.τ.map x) = U μ x) :
+    (hUU : ∀ x ∈ Γ.X, ∀ μ, U' (Γ.τ.σ μ) (Γ.τ.map x) = U μ x) :
     JacF.zJ hG (Vq (hS Γ.S') Γ.S'.mT Γ.S'.k U' Γ.n) (RetainedUnit.cm (hS Γ.S') Γ.S'.mT Γ.S'.k Γ.n (WGrid.bondMap Γ c))
         (WGrid.bondMap Γ c).1 (hS Γ.S') =
       JacF.zJ hG (Vq (hS Γ.S) Γ.S.mT Γ.S.k U Γ.n) (RetainedUnit.cm (hS Γ.S) Γ.S.mT Γ.S.k Γ.n c) c.1 (hS Γ.S) := by
@@ -101,7 +105,7 @@ theorem zJ_bondMap {Gg : GaugeGroup N} (hG : Gg.LieInput) {U : Config N (Sequenc
       _ ≤ Γ.S.L ^ Γ.n * (7 * Γ.S.L) := Nat.mul_le_mul_left _ h3
       _ ≤ Γ.S.L ^ Γ.n * Γ.S.L ^ Γ.S.mM := Nat.mul_le_mul_left _ hMw7
       _ = Γ.S.L ^ (Γ.S.mM + Γ.n) := by rw [← pow_add, add_comm]
-  have hA : AgreeOn U U' (upN (hS Γ.T) Γ.T.mT Γ.T.k Γ.n (up (hS Γ.T) Γ.T.mT Γ.T.k Γ.n c.2))
+  have hA : AgreeP Γ.τ.σ U U' (upN (hS Γ.T) Γ.T.mT Γ.T.k Γ.n (up (hS Γ.T) Γ.T.mT Γ.T.k Γ.n c.2))
       (Γ.τ.map (upN (hS Γ.T) Γ.T.mT Γ.T.k Γ.n (up (hS Γ.T) Γ.T.mT Γ.T.k Γ.n c.2)))
       (radL (hS Γ.T) Γ.n (7 * hS Γ.T + 2)) := fun v hv μ => by
     have hv' : ∀ i, |v i| ≤ ((Γ.S.L ^ (Γ.S.mM + Γ.n) : ℕ) : ℤ) := fun i =>
@@ -109,10 +113,10 @@ theorem zJ_bondMap {Gg : GaugeGroup N} (hG : Gg.LieInput) {U : Config N (Sequenc
     rw [← Γ.τ.map_ofs hc (hball v hv') (hsm v hv').1 (hsm v hv').2]
     exact hUU _ (hball v hv') μ
   have hV := Γ.Vq_agree hc (7 * hS Γ.T + 2) hA
-  have hq := qc_agree hV (hS Γ.T) le_rfl (Γ.lev_small Γ.n (Nat.lt_succ_self _))
+  have hq := qc_agreeP hV (hS Γ.T) le_rfl (Γ.lev_small Γ.n (Nat.lt_succ_self _))
     (Γ.lev_small' Γ.n (Nat.lt_succ_self _)) c.1
   rw [hcm]
-  refine (congrArg (JacF.zJ hG (Vq (hS Γ.S') Γ.S'.mT Γ.S'.k U' Γ.n) (Γ.τn (up (hS Γ.S) Γ.S.mT Γ.S.k Γ.n c.2)) c.1)
+  refine (congrArg (JacF.zJ hG (Vq (hS Γ.S') Γ.S'.mT Γ.S'.k U' Γ.n) (Γ.τn (up (hS Γ.S) Γ.S.mT Γ.S.k Γ.n c.2)) (Γ.τ.σ c.1))
     hh).trans ?_
   exact zJ_eq_of_qc hG hq
 
@@ -135,7 +139,7 @@ theorem zsum_map {Gg : GaugeGroup N} (hG : Gg.LieInput) (hMM : Γ.S'.mM = Γ.S.m
     {X : Set (Tor (ellT Γ.S.L Γ.S.mT))} (hXC : X = ⋃ c ∈ C, cell (piSide (S := Γ.T) (Γ.S.mM + 1) Γ.n) c)
     {X' : Set (Tor (ellT Γ.S'.L Γ.S'.mT))} (hXC' : X' = ⋃ c' ∈ C', cell (piSide (S := Γ.T') (Γ.S.mM + 1) Γ.n) c')
     {U : Config N (SequenceAverages.N0 Γ.T)} {U' : Config N (SequenceAverages.N0 Γ.T')}
-    (hUU : ∀ x ∈ Γ.X, ∀ μ, U' μ (Γ.τ.map x) = U μ x) :
+    (hUU : ∀ x ∈ Γ.X, ∀ μ, U' (Γ.τ.σ μ) (Γ.τ.map x) = U μ x) :
     ∑ c' ∈ Finset.univ.filter (fun c' : Fin 4 × Site (nn (hS Γ.S') Γ.S'.mT Γ.S'.k (Γ.n + 1)) =>
         Xc Γ.S' Γ.n (RetainedGauge.levelPoint Γ.S' (Γ.n + 1) c'.2) = X'),
       JacF.zJ hG (Vq (hS Γ.S') Γ.S'.mT Γ.S'.k U' Γ.n) (RetainedUnit.cm (hS Γ.S') Γ.S'.mT Γ.S'.k Γ.n c') c'.1
@@ -205,7 +209,7 @@ theorem zsum_map {Gg : GaugeGroup N} (hG : Gg.LieInput) (hMM : Γ.S'.mM = Γ.S.m
   · -- injectivity
     have hx₁ := (hfirst c₁ (Finset.mem_filter.1 h₁).2).1
     have hx₂ := (hfirst c₂ (Finset.mem_filter.1 h₂).2).1
-    have e1 : c₁.1 = c₂.1 := by have := congrArg Prod.fst he; exact this
+    have e1 : c₁.1 = c₂.1 := Γ.τ.σ.injective (by have := congrArg Prod.fst he; exact this)
     have e2 : Γ.τn (up (hS Γ.S) Γ.S.mT Γ.S.k Γ.n c₁.2) = Γ.τn (up (hS Γ.S) Γ.S.mT Γ.S.k Γ.n c₂.2) := by
       rw [← WGrid.up_bondMap Γ c₁ hx₁, ← WGrid.up_bondMap Γ c₂ hx₂, he]
     have e3 := congrArg (upN (hS Γ.T') Γ.T'.mT Γ.T'.k Γ.n) e2
@@ -240,15 +244,15 @@ theorem zsum_map {Gg : GaugeGroup N} (hG : Gg.LieInput) (hMM : Γ.S'.mM = Γ.S.m
       exact hx₀e
     obtain ⟨y, hy⟩ := (Γ.range_up_corr (hux ▸ hx₀)).2 ⟨c'.2, hτu.symm⟩
     have hyx : upN (hS Γ.T) Γ.T.mT Γ.T.k Γ.n (up (hS Γ.T) Γ.T.mT Γ.T.k Γ.n y) = x₀ := by rw [hy, hux]
-    refine ⟨(c'.1, y), Finset.mem_filter.2 ⟨Finset.mem_univ _, ?_⟩, ?_⟩
+    refine ⟨(Γ.τ.σ.symm c'.1, y), Finset.mem_filter.2 ⟨Finset.mem_univ _, ?_⟩, ?_⟩
     · rw [hlev]
       show Xc Γ.S Γ.n (Γ.S.ef (upN (hS Γ.T) Γ.T.mT Γ.T.k Γ.n (up (hS Γ.T) Γ.T.mT Γ.T.k Γ.n y))) = X
       rw [hyx, hXC]
       refine (hXc_iff _ hx₀).1 ?_
       rw [hx₀e, ← hlev', hc0, hXC']
-    · have hx₀' : upN (hS Γ.T) Γ.T.mT Γ.T.k Γ.n (up (hS Γ.T) Γ.T.mT Γ.T.k Γ.n (c'.1, y).2) ∈ Γ.X := hyx ▸ hx₀
-      refine Prod.ext rfl (up_injective _ _ _ _ (by rw [Γ.hk]; exact Γ.hn) ?_)
-      rw [WGrid.up_bondMap Γ (c'.1, y) hx₀', ← hτu]
+    · have hx₀' : upN (hS Γ.T) Γ.T.mT Γ.T.k Γ.n (up (hS Γ.T) Γ.T.mT Γ.T.k Γ.n (Γ.τ.σ.symm c'.1, y).2) ∈ Γ.X := hyx ▸ hx₀
+      refine Prod.ext (Γ.τ.σ.apply_symm_apply _) (up_injective _ _ _ _ (by rw [Γ.hk]; exact Γ.hn) ?_)
+      rw [WGrid.up_bondMap Γ (Γ.τ.σ.symm c'.1, y) hx₀', ← hτu]
       exact congrArg Γ.τn hy
   · -- the terms
     obtain ⟨hx₀, hball⟩ := hfirst c (Finset.mem_filter.1 hc).2

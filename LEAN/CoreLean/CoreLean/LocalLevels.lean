@@ -18,9 +18,13 @@ core's regularity (control on the domains `Ω_j`).
   the bonds of the family; `Bseq_comp_analyticAt`: the components of `B^{(j)}` on `Fam j` are analytic at `0` if
   `AnAt` holds there.
 -/
-import CoreLean.RemainderAnalytic
-import CoreLean.QLieC
-import CoreLean.SequenceSymmetry
+module
+
+public import CoreLean.RemainderAnalytic
+public import CoreLean.QLieC
+public import CoreLean.SequenceSymmetry
+
+@[expose] public section
 
 open Filter Topology
 open scoped Matrix.Norms.L2Operator
@@ -113,9 +117,6 @@ lemma Qlin_mem_at (hG : G.LieInput) {n : ℕ} [NeZero n] {V : Config N n} {h : �
   simp only [Qlin, ContinuousLinearMap.smul_apply]
   exact Submodule.smul_mem _ _ hd
 
-lemma nn_ge (h m k l : ℕ) (hl : l < k) : 4 * h + 2 ≤ nn h m k l :=
-  four_mul_add_two_le_nn h m k l hl
-
 variable (h m k : ℕ)
 
 /-- **A family of bonds closed under the dependence of the averages**, on the levels `l ≤ K`. -/
@@ -134,7 +135,7 @@ theorem Qcomp_mem_cone (hG : G.LieInput) (inN : GLN → Prop) (log : GLN → Mat
   | j + 1, hj => fun κ y hy => by
       have h0 : (0 : Mat) ∈ G.lieC := by rw [← GaugeGroup.mem_lieCSubmodule hG]; exact Submodule.zero_mem _
       rw [Qcomp_succ, LinearMap.comp_apply, Qstep_apply,
-        Qlin_restrict (nn_ge h m k j (by omega))]
+        Qlin_restrict (CoreLean.MultiscaleAverages.four_mul_add_two_le_nn h m k j (by omega))]
       refine Qlin_mem_at hG (hray j (by omega) κ y hy) fun ρ z => ?_
       simp only [restrictF]
       split_ifs with hz
@@ -152,7 +153,7 @@ theorem Bseq_comp_analyticAt (inN : GLN → Prop) (log : GLN → Mat) (U : Confi
       ((ContinuousLinearMap.proj (R := ℂ) (φ := fun _ : Site (nn h m k 0) => Mat) y).comp
         (ContinuousLinearMap.proj (R := ℂ) (φ := fun _ : Fin 4 => Site (nn h m k 0) → Mat) κ)).analyticAt 0
   | j + 1, hj => fun κ y hy => by
-      have hn := nn_ge h m k j (by omega)
+      have hn := CoreLean.MultiscaleAverages.four_mul_add_two_le_nn h m k j (by omega)
       set S := InBoxB (up h m k j y) h κ
       have e : (fun B0 => Bseq h m k inN log U B0 (j + 1) κ y) =
           fun B0 => relLog (Mpow h m k inN log U j) (restrictF (Bseq h m k inN log U B0 j) S) (up h m k j y) κ h :=
@@ -187,7 +188,7 @@ theorem Bseq_comp_hasFDerivAt (inN : GLN → Prop) (log : GLN → Mat) (U : Conf
       change B κ y = ((((2 * h + 1 : ℕ) : ℂ)) ^ 0 • Qcomp h m k inN log U 0 B) κ y
       rw [pow_zero, one_smul, Qcomp_zero, LinearMap.id_apply]
   | j + 1, hj => fun κ y hy => by
-      have hn := nn_ge h m k j (by omega)
+      have hn := CoreLean.MultiscaleAverages.four_mul_add_two_le_nn h m k j (by omega)
       set S := InBoxB (up h m k j y) h κ
       set V := Mpow h m k inN log U j
       set Lc : ℂ := ((2 * h + 1 : ℕ) : ℂ)

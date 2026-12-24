@@ -1,6 +1,10 @@
-import CoreLean.LAPairHolo
-import CoreLean.LARepFamily2
-import CoreLean.LARestrForms
+module
+
+public import CoreLean.LAPairHolo
+public import CoreLean.LARepFamily2
+public import CoreLean.LARestrForms
+
+@[expose] public section
 
 /-! # The potentials `V_g` and `V_J` along a holomorphic family of representatives
 

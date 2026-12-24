@@ -1,6 +1,10 @@
-import Mathlib.Topology.Algebra.ContinuousMonoidHom
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.IsContinuous
-import CoreLean.WilsonLoop.Lattice
+module
+
+public import Mathlib.Topology.Algebra.ContinuousMonoidHom
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.IsContinuous
+public import CoreLean.WilsonLoop.Lattice
+
+@[expose] public section
 
 /-!
 # Continuous unitary matrix representations of the gauge group

@@ -1,4 +1,8 @@
-import CoreLean.WalkW1Frames
+module
+
+public import CoreLean.WalkW1Frames
+
+@[expose] public section
 
 /-! # The block norm `N_y` of a walk term of `G′` at an admissible quadruple
 

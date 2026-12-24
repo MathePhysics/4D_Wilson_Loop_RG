@@ -8,7 +8,11 @@
 * `holder_FD`: by `eq:unit-leibniz`, `h𝒟λ = 𝒟(hλ) - (∂_𝒟h)T_𝒟λ`, where `𝒟(hλ) = D^*_𝐔g` with `g` the form `e_κhλ`
   (backward) or `-e_κAd_{𝐔}(hλ)(· + e_κ)` (forward), and `ζF𝒟λ = (ζh)G'(D^*_𝐔g) - (ζh)G'((∂_𝒟h)T_𝒟λ)`.
 -/
-import CoreLean.WalkUnitsHS2
+module
+
+public import CoreLean.WalkUnitsHS2
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator
@@ -272,7 +276,7 @@ theorem holder_FD {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.N
         rw [SupportCont.hs_neg]
         exact (H.hs_Ad_fw μ x _).trans (by linarith [hb1 (x + unit _ μ)])
     · rw [hgdef, Pi.single_eq_of_ne hne]
-      simp only [Pi.zero_apply, RegularAverages.hs_zero']; linarith
+      simp only [Pi.zero_apply, CoreLean.SupportCont.hs_zero]; linarith
   -- the split
   have hsplit : (fun (_ : Unit) x => ((ζ x : ℝ) : ℂ) • FL T (cfgX X) W ΩD h (Dd b (cfgX X) κ lam) x) =
       (fun (_ : Unit) x => ((ζ1 x : ℝ) : ℂ) • Gp' T.toDomSeq (cfgX X) W ΩD (0 + Ds1L a1 (cfgX X) g) x +
@@ -289,7 +293,7 @@ theorem holder_FD {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.N
   refine (holderNorm_add_le' _ _).trans (add_le_add ?_ ?_)
   · -- the divergence part
     refine holder_src H hy' (v := vg) (fun z => ?_) ?_ le_rfl (by positivity) (fun x _ => rfl) hgs
-      (fun x => by simp only [Pi.zero_apply, RegularAverages.hs_zero']; rfl) hgb hβ0 hβ1 ζ1 hZ1 hZi hζ1s hζ1b hζ1m
+      (fun x => by simp only [Pi.zero_apply, CoreLean.SupportCont.hs_zero]; rfl) hgb hβ0 hβ1 ζ1 hZ1 hZi hζ1s hζ1b hζ1m
     · cases b
       · simp only [hvgdef, Bool.false_eq_true, if_false, add_zero]; rw [dinf_self'' T z]; omega
       · simp only [hvgdef, if_true]; rw [dinf_comm]; exact SFBounds.dinf_add_unit' T z κ
@@ -300,7 +304,7 @@ theorem holder_FD {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.N
         rw [T.dF_comm]; exact this
   · -- the part of the shifted source
     refine holder_src H hy' (v := sh b κ) (fun z => ?_) ?_ (by positivity) le_rfl hfs (fun μ x _ => rfl) hfb
-      (fun μ x => by simp only [Pi.zero_apply, RegularAverages.hs_zero']; rfl) hβ0 hβ1 ζ1 hZ1 hZi hζ1s hζ1b hζ1m
+      (fun μ x => by simp only [Pi.zero_apply, CoreLean.SupportCont.hs_zero]; rfl) hβ0 hβ1 ζ1 hZ1 hZi hζ1s hζ1b hζ1m
     · rw [dinf_comm]; exact dinf_sh_le b κ z
     · cases b
       · have e : y' - sh (n := SequenceAverages.N0 T) false κ = y' + unit _ κ := by simp only [sh]; simp

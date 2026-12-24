@@ -1,4 +1,8 @@
-import CoreLean.LIIj
+module
+
+public import CoreLean.LIIj
+
+@[expose] public section
 
 /-! # `lem:layer-pair`(ii), LIIk: the configuration of the transformed chart at a real point
 

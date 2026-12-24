@@ -12,7 +12,11 @@ block bound `(b_X C_hL/M · 2/ρ, 4, ρ/2)` in the local sequence).
 * `comm_kernel_T`: the kernel of `[χ_□X_□, h_□]` in the local sequence;
 * `Cq_kernel_T`: the kernel of `C'_□` in the local sequence.
 -/
-import CoreLean.WalkRCMid
+module
+
+public import CoreLean.WalkRCMid
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator
@@ -268,7 +272,7 @@ theorem Cq_kernel_T [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (U : Config 
     have h1 := hloc b b' (μ b')
     rw [hpb] at h1
     have hν : hs (μ b') ≤ ‖ν (ptOfBP T b')‖ := hs_le_opNorm (Nat.pos_of_ne_zero (NeZero.ne N)) _
-    calc ‖C (Pi.single b' (μ b')) b‖ ≤ Real.sqrt N * hs (C (Pi.single b' (μ b')) b) := norm_le_sqrt_hs _
+    calc ‖C (Pi.single b' (μ b')) b‖ ≤ Real.sqrt N * hs (C (Pi.single b' (μ b')) b) := CoreLean.opNorm_le_sqrt_mul_hs _
       _ ≤ Real.sqrt N * (Kc * ((S.L : ℝ) ^ (4 * (T.toDomSeq).sc y.1))⁻¹ *
             (Real.exp (-(θ * T.dF y.1 (ptOfBP T b'))) * hs (μ b'))) :=
           mul_le_mul_of_nonneg_left h1 hsN

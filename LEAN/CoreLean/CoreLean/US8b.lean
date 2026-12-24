@@ -1,4 +1,8 @@
-import CoreLean.US8a
+module
+
+public import CoreLean.US8a
+
+@[expose] public section
 
 /-! # `lem:unit-second-entry`, US8b: the bilinear map `C̃^{(2)}(B, B')` is symmetric and bounded
 

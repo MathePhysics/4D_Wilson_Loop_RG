@@ -1,4 +1,8 @@
-import CoreLean.LIIg
+module
+
+public import CoreLean.LIIg
+
+@[expose] public section
 
 /-! # `lem:layer-pair`(ii), LIIh: the covariance of the data, the deviation, and the moved data
 

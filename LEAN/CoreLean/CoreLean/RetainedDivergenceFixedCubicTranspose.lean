@@ -1,4 +1,8 @@
-import CoreLean.RetainedDivergenceFixedDerivative
+module
+
+public import CoreLean.RetainedDivergenceFixedDerivative
+
+@[expose] public section
 
 /-! The order-two bound for the transposed cubic part of the linearising map. -/
 

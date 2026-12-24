@@ -1,8 +1,11 @@
-import CoreLean.PairTerms13
-import CoreLean.LAPairPush
-import CoreLean.LADivMap
-import CoreLean.LALocalPreds
-import CoreLean.LASpaceChoicePush
+module
+
+public import CoreLean.PairTerms10
+public import CoreLean.PairTerms9
+public import CoreLean.LASpaceChoicePush
+public import CoreLean.PairTerms13
+
+@[expose] public section
 
 /-! # `lem:pair-terms`(iii): `𝖤'^d(τ(X); τ_*q) = 𝖤^d(X; q)`
 
@@ -54,7 +57,7 @@ lemma Ed_eq_of_m {S : SeqDom} {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R}
 /-- **`lem:pair-terms`(iii), the first identity**: `𝖤'^d(τ(X); τ_*q) = 𝖤^d(X; q)` (see the module documentation). The
 families of `lem:determinant-polymers` of the two settings (`DetData`) are given with the conclusion of
 `lem:walk-locality` (`hloc`) and with sets of bonds which correspond at the bonds with both ends in `X` (`hS`), the
-core's `𝖻^*(Λ)` and `𝖻^*(Λ')`. -/
+core's `𝖻^*(Λ)` and `𝖻^*(Λ')`. For permuted directions the averages of the pair are good on `X^-` (`hgood`). -/
 theorem EdPair_map (hGc : IsClosed G.mats) (hconn : IsConnected (G.carrier : Set GLN)) {P : Setting}
     (D : DetData P G) {X : Set (Tor (ellT P.S.L P.S.mT))} (hXΛ : X ⊆ D.Λ) (hXd : IsLocDomain P.S (P.n + 1) X)
     (Γd : PTGrid P X) (D' : DetData Γd.P' G) {X' : Set (Tor (ellT Γd.S'.L Γd.S'.mT))} (hX'Λ : X' ⊆ D'.Λ)
@@ -65,7 +68,8 @@ theorem EdPair_map (hGc : IsClosed G.mats) (hconn : IsConnected (G.carrier : Set
     (hS : ∀ (c : LBond Γd.grid.T) (hc : initialFine Γd.grid.T c ∈ Γd.grid.X),
       WGrid.bondEnd Γd.grid.T c ∈ Γd.grid.X → (Γd.grid.lbMap c hc ∈ D'.Sset ↔ c ∈ D.Sset))
     {q : PairOn (N := N) P.S X} (hq : q ∈ space hG P X)
-    (hq' : WGrid.pairPush (G := Γd.grid) subset_rfl hXX' q ∈ space hG Γd.P' X') :
+    (hq' : WGrid.pairPush (G := Γd.grid) subset_rfl hXX' q ∈ space hG Γd.P' X')
+    (hgood : Γd.grid.τ.σ = 1 ∨ ∀ x ∈ Xminus P.T X, SGoodCOn (S := P.T) Γd.grid.X (pairConfig P.S q) x (P.T.toDomSeq.sc x + 1)) :
     EdPair hG Γd.P' D'.ω D'.K D'.Sset X' (WGrid.pairPush (G := Γd.grid) subset_rfl hXX' q) =
       EdPair hG P D.ω D.K D.Sset X q := by
   obtain ⟨C⟩ := hq
@@ -134,15 +138,16 @@ theorem EdPair_map (hGc : IsClosed G.mats) (hconn : IsConnected (G.carrier : Set
       (Γd.grid.τ.transportQuad Γd.grid.X C.r.q1) := by
     rw [← hWim]
     exact Γd.grid.admissible_push hQ hWX hsa hsa' (RepC.admissible (P := P) hXΩ hXc C)
-      (Γd.grid.τ.transportQuad_eqOn hWX hWX C.r.q1)
+      ⟨Γd.grid.τ.transportQuad_eqOn hWX hWX C.r.q1, hgood⟩
   have hU : (Γd.grid.τ.transportQuad Γd.grid.X C.r.q1).U = C'.r.q1.U := by
     funext μ y
     by_cases hy : ∃ x, x ∈ Γd.grid.X ∧ Γd.grid.τ.map x = y
     · obtain ⟨x, hx, rfl⟩ := hy
+      obtain ⟨μ, rfl⟩ := Γd.grid.τ.σ.surjective μ
       rw [(Γd.grid.τ.transportQuad_map C.r.q1 hx hx).1 μ]
       exact (WGrid.pairConfig_push (G := Γd.grid) subset_rfl hXX' q hx μ).symm
     · have h1 : (Γd.grid.τ.transportQuad Γd.grid.X C.r.q1).U μ y = 1 := by
-        show Γd.grid.τ.transport Γd.grid.X 1 (C.r.q1.U μ) y = 1
+        show Γd.grid.τ.transport Γd.grid.X 1 (C.r.q1.U (Γd.grid.τ.σ.symm μ)) y = 1
         unfold GridMap.transport
         rw [dif_neg]
         rintro ⟨x, hx, hxy⟩
@@ -160,41 +165,43 @@ theorem EdPair_map (hGc : IsClosed G.mats) (hconn : IsConnected (G.carrier : Set
     refine ⟨fun μ x => ?_, fun μ ν x => ?_⟩
     · rw [hU]
       exact (C'.r.vok hGc hconn).1 μ x
-    · show Γd.grid.τ.transport Γd.grid.X 0 (C.r.K ν μ) x = -Γd.grid.τ.transport Γd.grid.X 0 (C.r.K μ ν) x
-      exact transport_skew Γd.grid.τ Γd.grid.X C.r.skew μ ν x
+    · show Γd.grid.τ.transport Γd.grid.X 0 (C.r.K (Γd.grid.τ.σ.symm ν) (Γd.grid.τ.σ.symm μ)) x =
+        -Γd.grid.τ.transport Γd.grid.X 0 (C.r.K (Γd.grid.τ.σ.symm μ) (Γd.grid.τ.σ.symm ν)) x
+      exact transport_skew Γd.grid.τ Γd.grid.X C.r.skew _ _ x
   have hXX'g : Γd.grid.τ.map '' Γd.grid.X = fineSet Γd.S' X' := hXX'
   have hJ : ∀ μ y, IsInteriorBond Γd.P'.T (Γd.P'.T.ef ⁻¹' ⋃ c ∈ Γd.P'.cen X', cell Γd.P'.side c) μ y →
       (Γd.grid.τ.transportQuad Γd.grid.X C.r.q1).J μ y = C'.r.q1.J μ y := by
-    intro μ y hy
-    have hy' : IsInteriorBond Γd.S' (fineSet Γd.S' X') μ y := Γd.P'.interior_cen hX'c hy
-    rw [C'.r.q1_J μ y hy']
+    intro μ' y hy
+    obtain ⟨μ, rfl⟩ := Γd.grid.τ.σ.surjective μ'
+    have hy' : IsInteriorBond Γd.S' (fineSet Γd.S' X') (Γd.grid.τ.σ μ) y := Γd.P'.interior_cen hX'c hy
+    rw [C'.r.q1_J (Γd.grid.τ.σ μ) y hy']
     have hy0 : y ∈ Γd.grid.τ.map '' Γd.grid.X := by rw [hXX'g]; exact hy'.1.1
     obtain ⟨x, hx, rfl⟩ := hy0
     have hint : IsInteriorBond P.S (fineSet P.S X) μ x := by
       have h := interior_mapW_iff Γd.grid.τ hN7 hN7' (W := Γd.grid.X) subset_rfl hx μ
       rw [hXX'g] at h
       exact h.1 hy'
-    have hfv : formValue Γd.P'.S X' (WGrid.pairPush (G := Γd.grid) subset_rfl hXX' q).2 μ (Γd.grid.τ.map x) =
+    have hfv : formValue Γd.P'.S X' (WGrid.pairPush (G := Γd.grid) subset_rfl hXX' q).2 (Γd.grid.τ.σ μ) (Γd.grid.τ.map x) =
         formValue P.S X q.2 μ x := WGrid.formValue_push (G := Γd.grid) subset_rfl hXX' q hx μ
     rw [hfv, ← C.r.q1_J μ x hint]
     have hUb : ∀ ν z, z ∈ bondsOf Γd.grid.X ν →
-        (Γd.grid.τ.transportQuad Γd.grid.X C.r.q1).U ν (Γd.grid.τ.map z) = C.r.q1.U ν z := fun ν z hz =>
+        (Γd.grid.τ.transportQuad Γd.grid.X C.r.q1).U (Γd.grid.τ.σ ν) (Γd.grid.τ.map z) = C.r.q1.U ν z := fun ν z hz =>
       (Γd.grid.τ.transportQuad_map C.r.q1 hz.1 hz.1).1 ν
     have hK : ∀ ν κ z, z ∈ Γd.grid.X →
-        (Γd.grid.τ.transportQuad Γd.grid.X C.r.q1).K ν κ (Γd.grid.τ.map z) = C.r.q1.K ν κ z := fun ν κ z hz =>
+        (Γd.grid.τ.transportQuad Γd.grid.X C.r.q1).K (Γd.grid.τ.σ ν) (Γd.grid.τ.σ κ) (Γd.grid.τ.map z) = C.r.q1.K ν κ z := fun ν κ z hz =>
       (Γd.grid.τ.transportQuad_map C.r.q1 hz hz).2.1 ν κ
     have hψ : ∀ z, z ∈ Γd.grid.X →
         (Γd.grid.τ.transportQuad Γd.grid.X C.r.q1).ψ (Γd.grid.τ.map z) = C.r.q1.ψ z := fun z hz =>
       (Γd.grid.τ.transportQuad_map C.r.q1 hz hz).2.2.1
-    have hp : (Γd.grid.τ.transportQuad Γd.grid.X C.r.q1).p μ (Γd.grid.τ.map x) = C.r.q1.p μ x :=
+    have hp : (Γd.grid.τ.transportQuad Γd.grid.X C.r.q1).p (Γd.grid.τ.σ μ) (Γd.grid.τ.map x) = C.r.q1.p μ x :=
       (Γd.grid.τ.transportQuad_map C.r.q1 hx hx).2.2.2 μ
     have e1 := Ds2_map Γd.grid.τ hN7 hN7' subset_rfl (PairConcrete.aC Γd.grid.T) hUb hK hint
     have e2 := D0_map Γd.grid.τ hN7 hN7' subset_rfl (PairConcrete.aC Γd.grid.T) hUb hψ hint.1
     show Ds2 (PairConcrete.aC Γd.grid.T') (Γd.grid.τ.transportQuad Γd.grid.X C.r.q1).U
-        (Γd.grid.τ.transportQuad Γd.grid.X C.r.q1).K μ (Γd.grid.τ.map x) +
+        (Γd.grid.τ.transportQuad Γd.grid.X C.r.q1).K (Γd.grid.τ.σ μ) (Γd.grid.τ.map x) +
       D0 (PairConcrete.aC Γd.grid.T') (Γd.grid.τ.transportQuad Γd.grid.X C.r.q1).U
-        (Γd.grid.τ.transportQuad Γd.grid.X C.r.q1).ψ μ (Γd.grid.τ.map x) +
-      (Γd.grid.τ.transportQuad Γd.grid.X C.r.q1).p μ (Γd.grid.τ.map x) =
+        (Γd.grid.τ.transportQuad Γd.grid.X C.r.q1).ψ (Γd.grid.τ.σ μ) (Γd.grid.τ.map x) +
+      (Γd.grid.τ.transportQuad Γd.grid.X C.r.q1).p (Γd.grid.τ.σ μ) (Γd.grid.τ.map x) =
       Ds2 (PairConcrete.aC Γd.grid.T) C.r.q1.U C.r.q1.K μ x + D0 (PairConcrete.aC Γd.grid.T) C.r.q1.U C.r.q1.ψ μ x +
         C.r.q1.p μ x
     rw [Γd.grid.aC_eq, e1, e2, hp]
@@ -211,9 +218,8 @@ theorem EdPair_map (hGc : IsClosed G.mats) (hconn : IsConnected (G.carrier : Set
     rw [hWim]
     rw [← hcen, ← hside'] at h
     exact walks_sub_Xminus (P := Γd.P') hX'c ω₁ h
-  have hE : (Γd.grid.τ.transportQuad Γd.grid.X C.r.q1).EqOn (Γd.grid.τ.transportQuad Γd.grid.X C.r.q1)
-      (Γd.grid.τ.map '' Γd.grid.X) :=
-    ⟨fun _ _ => rfl, fun _ _ _ _ => ⟨rfl, rfl⟩, fun _ _ _ _ _ _ _ => rfl⟩
+  have hE : Γd.grid.τ.QuadCorr (Xminus P.T X) C.r.q1 (Γd.grid.τ.transportQuad Γd.grid.X C.r.q1) :=
+    ⟨Γd.grid.τ.transportQuad_eqOn hWX hWX C.r.q1, hgood⟩
   have step2 := Γd.grid.determinant_locality_coreW hG (fun x hx => Γd.hO x hx) P.hmn hmn' Γd.hv P.h4L P.hMwm
     D.hsep P.hRM Γd.P'.h4L hMwm' D'.hsep Γd.P'.hRM hQ D.hK D'.hK D.hδ D'.hδ hloc (P.cen X)
     (fun c hc => (P.mem_cen.1 hc).1) hXX D.Sset D'.Sset D.hSn D'.hSn hS hWX (walks_sub_Xminus hXc) hW'

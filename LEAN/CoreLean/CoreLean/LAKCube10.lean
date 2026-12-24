@@ -1,4 +1,8 @@
-import CoreLean.LAKCube9
+module
+
+public import CoreLean.LAKCube6
+
+@[expose] public section
 
 /-! # The geometry of the box of a contributing term of `𝖪_□`
 
@@ -50,7 +54,7 @@ theorem inner_eq_ballCubes (S : SeqDom) (m R₁ : ℕ) {hZ : ℕ} {C : Set (Tor 
         (cubesOf S (((2 * hZ + 1 : ℕ) : ℝ) * SequenceAverages.a0 S) C) := by
   set W := cubesOf S (((2 * hZ + 1 : ℕ) : ℝ) * SequenceAverages.a0 S) C with hWdef
   set s : ℝ := ((2 * (S.L ^ m / 2) + 1 : ℕ) : ℝ) * SequenceAverages.a0 S with hsdef
-  have ha := a0_pos' S
+  have ha := CoreLean.SequenceAverages.a0_pos S
   have hodd : 2 * (S.L ^ m / 2) + 1 = S.L ^ m := Nat.two_mul_div_two_add_one_of_odd S.L_odd.pow
   have e1 : (S.L : ℝ) ^ m * SequenceAverages.a0 S = s := by
     rw [hsdef, hodd]; push_cast; ring

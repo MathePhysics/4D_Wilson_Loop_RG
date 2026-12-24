@@ -1,4 +1,8 @@
-import CoreLean.US4c
+module
+
+public import CoreLean.US4c
+
+@[expose] public section
 
 /-! # `lem:unit-second-entry`(i): the families of `G₁ - G`
 

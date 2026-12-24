@@ -1,4 +1,8 @@
-import CoreLean.ParamFieldT
+module
+
+public import CoreLean.ParamFieldT
+
+@[expose] public section
 
 /-!
 # `prop:parameter-field`(vi): the remainder of the constraint is covariant on a ball

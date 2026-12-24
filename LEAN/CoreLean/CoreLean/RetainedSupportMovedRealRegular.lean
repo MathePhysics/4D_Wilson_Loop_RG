@@ -1,8 +1,12 @@
-import CoreLean.RetainedSupportMovedAssembly
-import CoreLean.RetainedSupportExteriorBounds
-import CoreLean.RetainedSupportExteriorRegular
-import CoreLean.RetainedSupportAscent
-import CoreLean.RetainedCriticalSupportedCharts
+module
+
+public import CoreLean.RetainedSupportMovedAssembly
+public import CoreLean.RetainedSupportExteriorBounds
+public import CoreLean.RetainedSupportExteriorRegular
+public import CoreLean.RetainedSupportAscent
+public import CoreLean.RetainedCriticalSupportedCharts
+
+@[expose] public section
 
 /-! The regularity of the real axial representative after adjoining the exterior move. -/
 

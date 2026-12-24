@@ -12,10 +12,14 @@
 * `hpart_vec`, `Gfam`, `Afam`, `Pfam`; `first_remainder_vec` (`π_𝔤Δ_𝖺G_0 = π_𝔤 - π_𝔤R_G`, the families over all cubes, `0`
   off `𝒟`).
 -/
-import CoreLean.WalkConstrLocal3
-import CoreLean.WalkHloc
-import CoreLean.WalkVFacG3
-import CoreLean.WalkIdentitiesP
+module
+
+public import CoreLean.WalkConstrLocal3
+public import CoreLean.WalkHloc
+public import CoreLean.WalkVFacG3
+public import CoreLean.WalkIdentitiesP
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

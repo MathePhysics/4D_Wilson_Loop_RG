@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.BoxWeightLocality
-import CoreLean.WilsonLoop.Core.TermResample
+module
+
+public import CoreLean.WilsonLoop.Core.BoxWeightLocality
+public import CoreLean.WilsonLoop.Core.TermResample
+
+@[expose] public section
 
 /-!
 # The operation `𝐑_X` of one component on a term

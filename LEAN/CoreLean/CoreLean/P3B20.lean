@@ -1,5 +1,9 @@
-import CoreLean.P3B19
-import CoreLean.P3B16
+module
+
+public import CoreLean.P3B19
+public import CoreLean.P3B16
+
+@[expose] public section
 
 /-! # `lem:layer-pair`(i), P3B20: the bound `eq:layer-pair-field` of the form `𝓗`
 

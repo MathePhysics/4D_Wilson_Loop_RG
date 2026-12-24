@@ -6,7 +6,11 @@ small (`blockAvg_gauge`). `QGood U j y` is this condition on the cone of points 
 covariance of `Q'_j` at `y` under it, and the operators `Q'`, `Q'^*`, `Δ'_𝖺`, `G'`, `Q'G'²Q'^*`, its compressed
 inverse, `P`, `R` are covariant when `QGood` holds at the points of `𝐁` (`*_gauge_loc`).
 -/
-import CoreLean.SFCovariance
+module
+
+public import CoreLean.SFCovariance
+
+@[expose] public section
 
 open Finset Matrix
 open scoped Matrix.Norms.L2Operator

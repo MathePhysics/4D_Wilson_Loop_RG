@@ -1,6 +1,10 @@
-import CoreLean.WalkVectorDirichlet
-import CoreLean.WalkVFacTDecomp
-import CoreLean.WalkGSeriesVec
+module
+
+public import CoreLean.WalkVectorDirichlet
+public import CoreLean.WalkVFacTDecomp
+public import CoreLean.WalkGSeriesVec
+
+@[expose] public section
 
 /-! Vector remainder factors on a wide Dirichlet domain. -/
 

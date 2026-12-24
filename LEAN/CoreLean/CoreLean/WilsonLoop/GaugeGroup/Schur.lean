@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.GaugeGroup.IrrepRepresentation
+module
+
+public import CoreLean.WilsonLoop.GaugeGroup.IrrepRepresentation
+
+@[expose] public section
 
 /-!
 # Schur's lemma for an irreducible representation

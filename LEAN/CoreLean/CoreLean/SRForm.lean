@@ -1,7 +1,11 @@
-import CoreLean.SRWeight
-import CoreLean.SRSpec
-import CoreLean.SRScalar
-import CoreLean.ULPG
+module
+
+public import CoreLean.SRWeight
+public import CoreLean.SRSpec
+public import CoreLean.SRScalar
+public import CoreLean.ULPG
+
+@[expose] public section
 
 /-! # `lem:square-root-walks`: the real form on the `𝔤`-valued functions on `S`
 

@@ -1,6 +1,10 @@
-import CoreLean.LAIII16
-import CoreLean.PairTerms6
-import CoreLean.GridCellBase
+module
+
+public import CoreLean.PairTerms6
+public import CoreLean.LAIII14
+public import CoreLean.LAIII16
+
+@[expose] public section
 
 /-! # `prop:localised-action`(iii): the sum over the pairs of the old terms
 

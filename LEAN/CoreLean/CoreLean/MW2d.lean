@@ -1,5 +1,9 @@
-import CoreLean.MW2c
-import CoreLean.RetainedCubePairOperatorLocality
+module
+
+public import CoreLean.MW2c
+public import CoreLean.RetainedCubePairOperatorLocality
+
+@[expose] public section
 
 /-! # `lem:minimiser-walks`(iv): the quadratic coefficient `𝖢^{(2)}` at configurations small on a cube
 

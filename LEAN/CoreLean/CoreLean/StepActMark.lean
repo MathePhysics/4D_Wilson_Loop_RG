@@ -8,9 +8,13 @@
   `eq:activity-term-general`; `actHc_mark_le`: for the activities with a source, `actH_mark_le`: for `𝖧_{𝔊'}(M)`.
 The marked polymer `M` enters through one property: every component of `M` contains a cube of `D'`.
 -/
-import CoreLean.StepActH
-import CoreLean.ContractedComps
-import CoreLean.MarkedActivityArith
+module
+
+public import CoreLean.ContractedComps
+public import CoreLean.MarkedActivityArith
+public import CoreLean.StepActH
+
+@[expose] public section
 
 open Set MeasureTheory Filter
 open scoped Classical Matrix Matrix.Norms.L2Operator Topology

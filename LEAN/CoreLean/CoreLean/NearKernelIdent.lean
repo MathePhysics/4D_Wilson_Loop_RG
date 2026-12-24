@@ -1,7 +1,11 @@
-import CoreLean.NearCoeffIdentity
-import CoreLean.NearTorusKernel
-import CoreLean.NearTorusIdent
-import CoreLean.NearGraph
+module
+
+public import CoreLean.NearCoeffIdentity
+public import CoreLean.NearTorusKernel
+public import CoreLean.NearTorusIdent
+public import CoreLean.NearGraph
+
+@[expose] public section
 
 /-! # The bonds of the cube as bonds of the torus
 

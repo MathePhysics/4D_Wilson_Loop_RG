@@ -1,8 +1,12 @@
-import CoreLean.WilsonLoop.Core.AxialTransport
-import CoreLean.WilsonLoop.Core.StepWeights
-import CoreLean.WilsonLoop.Core.VariationalCovariance
-import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Group.Averaging
-import CoreLean.WilsonLoop.Lattice.Glue
+module
+
+public import CoreLean.WilsonLoop.Core.AxialTransport
+public import CoreLean.WilsonLoop.Core.StepWeights
+public import CoreLean.WilsonLoop.Core.VariationalCovariance
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Group.Averaging
+public import CoreLean.WilsonLoop.Lattice.Glue
+
+@[expose] public section
 
 /-!
 # The gauge fixing of a step

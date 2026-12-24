@@ -1,5 +1,9 @@
-import CoreLean.LACritK
-import CoreLean.LACubeChartConfig
+module
+
+public import CoreLean.LACubeChartConfig
+public import CoreLean.LACritK
+
+@[expose] public section
 
 /-! # The constituent of the third kind at a critical pair does not read the current
 

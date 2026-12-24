@@ -1,4 +1,8 @@
-import Mathlib.Analysis.Normed.MulAction
+module
+
+public import Mathlib.Analysis.Normed.MulAction
+
+@[expose] public section
 
 /-!
 # Bounds on the norm of a scalar multiple

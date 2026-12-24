@@ -1,5 +1,9 @@
-import CoreLean.GB2
-import CoreLean.SupW9
+module
+
+public import CoreLean.GB2
+public import CoreLean.SupW9
+
+@[expose] public section
 
 /-! # `lem:g-walks`: (W2) of `ℬ_{□,κ}`
 

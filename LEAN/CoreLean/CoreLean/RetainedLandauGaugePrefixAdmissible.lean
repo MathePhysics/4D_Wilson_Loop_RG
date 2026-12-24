@@ -1,4 +1,8 @@
-import CoreLean.RetainedAdmissibleIdentity
+module
+
+public import CoreLean.RetainedAdmissibleIdentity
+
+@[expose] public section
 
 /-! An admissible transformation on one prefix is admissible on the next. -/
 

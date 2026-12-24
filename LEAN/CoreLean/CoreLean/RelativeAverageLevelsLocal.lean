@@ -7,7 +7,11 @@
   agree on the region of the level `0` (the bonds of `𝖡_c` and the sites of `Bⁿ(c₋) ∪ Bⁿ(c₊)`), then the data of every
   level `l ≤ n` agree on the region of the level `l`.
 -/
-import CoreLean.RelativeAverageKernels
+module
+
+public import CoreLean.RelativeAverageKernels
+
+@[expose] public section
 
 open Matrix NormedSpace Filter Topology Metric
 open scoped Matrix.Norms.L2Operator
@@ -83,7 +87,7 @@ theorem levels_local (h nl : ℕ) (μ : Fin 4) (nn : ℕ → ℕ) [∀ l, NeZero
         obtain ⟨x', b, hx', r0, r1, hb⟩ := rg_end_img (base l) hl hx hR
         rw [hb]
         exact siteFactor_local hn2 fun ν z hz hz' => hbox μ x' hx' r0 r1 ν z (boxBond_of_end hn2 b hz hz')
-      rw [ihs x (lat_succ_le hx) hRl, hs]
+      rw [ihs x (CoreLean.AxialStraightLattice.lat_le hx) hRl, hs]
 
 end RelativeAverage
 end CoreLean

@@ -1,5 +1,9 @@
-import CoreLean.NearDataSecond
-import CoreLean.CubeSmallField
+module
+
+public import CoreLean.NearDataSecond
+public import CoreLean.CubeSmallField
+
+@[expose] public section
 
 /-! # `lem:near-data-differences`: the second differences of `Ψ`
 

@@ -1,7 +1,11 @@
-import CoreLean.StepUnitReal
-import CoreLean.ParamGen
-import CoreLean.XPlus
-import CoreLean.ULPG
+module
+
+public import CoreLean.StepUnitReal
+public import CoreLean.ParamGen
+public import CoreLean.XPlus
+public import CoreLean.ULPG
+
+@[expose] public section
 
 /-! # The operators with parameters on the grid `π_{n+1}` (steps A and B of the proof of `lem:activity-term`)
 

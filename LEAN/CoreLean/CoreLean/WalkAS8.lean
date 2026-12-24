@@ -1,4 +1,8 @@
-import CoreLean.WalkAS7
+module
+
+public import CoreLean.WalkAS7
+
+@[expose] public section
 
 /-! # The numerical conditions of `lem:scalar-walk-expansion` at one sequence
 

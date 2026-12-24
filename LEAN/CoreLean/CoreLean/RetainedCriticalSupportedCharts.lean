@@ -1,6 +1,10 @@
-import CoreLean.RetainedCriticalSupportedVariation
-import CoreLean.RetainedPairDiscGeometry
-import CoreLean.RetainedPlaquetteFieldsGeneral
+module
+
+public import CoreLean.RetainedCriticalSupportedVariation
+public import CoreLean.RetainedPairDiscGeometry
+public import CoreLean.RetainedPlaquetteFieldsGeneral
+
+@[expose] public section
 
 /-! The real charts and stationary fields for the supported reconstruction. -/
 

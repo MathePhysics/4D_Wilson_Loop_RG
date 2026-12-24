@@ -1,5 +1,9 @@
-import CoreLean.RetainedStraddlingRegularity
-import CoreLean.RetainedInteriorParentChain
+module
+
+public import CoreLean.RetainedStraddlingRegularity
+public import CoreLean.RetainedInteriorParentChain
+
+@[expose] public section
 
 /-! The scaled downward step for the interior-averages chain. -/
 

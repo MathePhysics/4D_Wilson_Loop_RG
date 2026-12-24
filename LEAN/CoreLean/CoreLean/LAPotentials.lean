@@ -1,5 +1,9 @@
-import CoreLean.RemSumLocal
-import CoreLean.RemRegroup
+module
+
+public import CoreLean.RemSumLocal
+public import CoreLean.RemRegroup
+
+@[expose] public section
 
 /-! # The potentials of the constituents: the regrouping
 

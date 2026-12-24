@@ -1,5 +1,9 @@
-import CoreLean.GridSupD
-import CoreLean.ScalarWalkExpansionStatementT
+module
+
+public import CoreLean.ScalarWalkExpansionStatementT
+public import CoreLean.GridSupD
+
+@[expose] public section
 
 /-! # The families of `lem:scalar-walk-expansion` under grid maps
 
@@ -39,6 +43,10 @@ end Congr
 
 variable {N : ℕ}
 
+lemma permSel_none (σ : Equiv.Perm (Fin 4)) : permSel σ none = none := rfl
+
+lemma permSel_some (σ : Equiv.Perm (Fin 4)) (b : Bool) (μ : Fin 4) : permSel σ (some (b, μ)) = some (b, σ μ) := rfl
+
 /-- The factor of the identity: `a₀²`. -/
 lemma supFac_none (S : SeqDom) (U : Config N (SequenceAverages.N0 S))
     (W : Module.End ℂ (Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin N) ℂ)) :
@@ -55,14 +63,15 @@ lemma supFac_bw [NeZero N] (S : SeqDom) (U : Config N (SequenceAverages.N0 S)) (
   rw [show supFac S (some (true, μ)) = ((SequenceAverages.a0 S : ℝ) : ℂ) by simp [supFac], hd,
     smul_mul_assoc]
 
-/-- **The transport of the sources** `(K, ψ, p)` on `Y`, componentwise. -/
+/-- **The transport of the sources** `(K, ψ, p)` on `Y`, the component of the directions `μ, ν` to that of `σ(μ), σ(ν)`. -/
 def GridMap.transportSrc {T T' : SeqDom} {n : ℕ} {X : Set (Site (SequenceAverages.N0 T))} (τ : GridMap T T' n X)
     (Y : Set (Site (SequenceAverages.N0 T)))
     (p : Form2 N (SequenceAverages.N0 T) × ((Site (SequenceAverages.N0 T) → Matrix (Fin N) (Fin N) ℂ) ×
       Form1 N (SequenceAverages.N0 T))) :
     Form2 N (SequenceAverages.N0 T') × ((Site (SequenceAverages.N0 T') → Matrix (Fin N) (Fin N) ℂ) ×
       Form1 N (SequenceAverages.N0 T')) :=
-  (fun μ ν => τ.transportL Y (p.1 μ ν), (τ.transportL Y p.2.1, fun μ => τ.transportL Y (p.2.2 μ)))
+  (fun μ ν => τ.transportL Y (p.1 (τ.σ.symm μ) (τ.σ.symm ν)),
+    (τ.transportL Y p.2.1, fun μ => τ.transportL Y (p.2.2 (τ.σ.symm μ))))
 
 namespace WGrid
 
@@ -84,10 +93,11 @@ theorem famTransport_scalarI [NeZero N] (𝔔 : DomFamily (S := G.T) (hM := G.hM
         WalksG.walkTerm (DeltaS G.T'.toDomSeq Φ.U (SFBounds.Wf G.T' Φ.U)) (hCDir (N := N) _ G.hM' G.hR' G.hD')
           (fun r => cinv (piD (scalarCubeDir G.hM' G.hR' G.hme G.heM' G.hD' r))
             (scalarCubeOp G.hM' G.hR' G.hme G.heM' G.hD' Φ.U r)) j.1.1 j.1.2)) :=
-  (G.famTransport_supD 𝔔 RW none).congr (fun _ Φ => by rw [supFac_none]) (fun _ Φ => by rw [supFac_none])
+  (G.famTransport_supD 𝔔 RW none).congr (fun _ Φ => by rw [supFac_none])
+    (fun _ Φ => by rw [permSel_none, supFac_none])
 
 /-- **`eq:walk-locality` for the transposed walks** (`lem:scalar-walk-expansion`(ii)): the terms
-`(0, a₀G'^T_ωD^*_μ, 0)`, with the sources transported componentwise. -/
+`(0, a₀G'^T_ωD^*_μ, 0)`, the direction `μ` going to `σ(μ)`. -/
 theorem famTransport_scalarII [NeZero N] (𝔔 : DomFamily (S := G.T) (hM := G.hM) (hR := G.hR) (N := N))
     (RW : ℕ) (μ : Fin 4) :
     FamTransport G.τ G.hk (fun f => G.τ.transportL (N := N) G.X f) (G.τ.transportSrc G.X) 𝔔
@@ -101,7 +111,7 @@ theorem famTransport_scalarII [NeZero N] (𝔔 : DomFamily (S := G.T) (hM := G.h
       (fun j Φ => (0 : (Site (SequenceAverages.N0 G.T') → Matrix (Fin N) (Fin N) ℂ) →L[ℂ]
           Form2 N (SequenceAverages.N0 G.T')).prod
         ((LinearMap.toContinuousLinearMap (((SequenceAverages.a0 G.T' : ℝ) : ℂ) •
-          scalarDirichletWalkTLinear G.hM' G.hR' G.hme G.heM' G.hD' Φ.U j.1.1 j.1.2 * DbwL G.T' Φ.U μ)).prod
+          scalarDirichletWalkTLinear G.hM' G.hR' G.hme G.heM' G.hD' Φ.U j.1.1 j.1.2 * DbwL G.T' Φ.U (G.τ.σ μ))).prod
           (0 : (Site (SequenceAverages.N0 G.T') → Matrix (Fin N) (Fin N) ℂ) →L[ℂ]
             Form1 N (SequenceAverages.N0 G.T')))) := by
   have h := ((G.famTransport_supT 𝔔 RW (some (true, μ))).comp_left
@@ -116,7 +126,7 @@ theorem famTransport_scalarII [NeZero N] (𝔔 : DomFamily (S := G.T) (hM := G.h
   · simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.prod_apply, zero_apply,
       ContinuousLinearMap.id_apply, LinearMap.coe_toContinuousLinearMap', supFac_bw]
   · simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.prod_apply, zero_apply,
-      ContinuousLinearMap.id_apply, LinearMap.coe_toContinuousLinearMap', supFac_bw]
+      ContinuousLinearMap.id_apply, LinearMap.coe_toContinuousLinearMap', permSel_some, supFac_bw]
 
 end WGrid
 

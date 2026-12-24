@@ -18,11 +18,15 @@ Proof (the core's): by the Schur test (`opBound_of_entry`) the conjugation by `e
 by an operator of norm `≤ 4κθK/(eδ) ≤ γ/4`; with (c), `‖T_θ μ‖ ≥ (γ/2)‖μ‖`. The core concludes
 with `‖T_θ⁻¹‖ ≤ 2/γ`; we use the lower bound directly on the solution of `Tu = δ_{c'} w`.
 -/
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Analysis.SpecialFunctions.Exp
-import Mathlib.Analysis.SpecialFunctions.Exponential
-import Mathlib.Analysis.Complex.ExponentialBounds
-import Mathlib.Analysis.Normed.Module.FiniteDimension
+module
+
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.Analysis.SpecialFunctions.Exp
+public import Mathlib.Analysis.SpecialFunctions.Exponential
+public import Mathlib.Analysis.Complex.ExponentialBounds
+public import Mathlib.Analysis.Normed.Module.FiniteDimension
+
+@[expose] public section
 
 open Real
 

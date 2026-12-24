@@ -1,5 +1,9 @@
-import CoreLean.BoxFunction3
-import CoreLean.NearTermCompare2
+module
+
+public import CoreLean.BoxFunction3
+public import CoreLean.NearTermCompare2
+
+@[expose] public section
 
 /-! # `lem:box-function`(ii): `F^Z(U|_Z)` at a critical configuration
 

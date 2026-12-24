@@ -1,7 +1,11 @@
-import CoreLean.RetainedAdmissiblePrincipalRepresentative
-import CoreLean.RetainedLandauConstraintIdentity
-import CoreLean.RetainedInteriorAveragesStep
-import CoreLean.RetainedPrincipalConstraint
+module
+
+public import CoreLean.RetainedAdmissiblePrincipalRepresentative
+public import CoreLean.RetainedLandauConstraintIdentity
+public import CoreLean.RetainedInteriorAveragesStep
+public import CoreLean.RetainedPrincipalConstraint
+
+@[expose] public section
 
 /-! The principal relative average and the layer data of the admissible representative. -/
 

@@ -1,4 +1,8 @@
-import CoreLean.RetainedFluctuationPropagatorWeightedPair
+module
+
+public import CoreLean.RetainedFluctuationPropagatorWeightedPair
+
+@[expose] public section
 
 /-! Uniform domination of the coefficients of the fluctuation bounds. -/
 

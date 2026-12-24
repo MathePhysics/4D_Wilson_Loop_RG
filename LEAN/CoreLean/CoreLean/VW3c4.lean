@@ -1,4 +1,8 @@
-import CoreLean.VW3c3
+module
+
+public import CoreLean.VW3c3
+
+@[expose] public section
 
 /-! # `lem:vertex-walks`, terms (c), (d): the commutator pieces `c[X, h_□²λ]`
 

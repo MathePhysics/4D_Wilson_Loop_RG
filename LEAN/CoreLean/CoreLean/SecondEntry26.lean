@@ -1,5 +1,9 @@
-import CoreLean.SecondEntry25
-import CoreLean.WalkExpansionParameters
+module
+
+public import CoreLean.WalkExpansionParameters
+public import CoreLean.SecondEntry25
+
+@[expose] public section
 
 /-! # `lem:second-entry`, SE26: `lem:second-entry`(iii) for the operators with parameters
 

@@ -1,7 +1,11 @@
-import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.BorelGraph
-import CoreLean.WilsonLoop.ForMathlib.Topology.FiberArgmin
-import Mathlib.MeasureTheory.Constructions.BorelSpace.Order
-import Mathlib.Topology.Separation.GDelta
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.BorelGraph
+public import CoreLean.WilsonLoop.ForMathlib.Topology.FiberArgmin
+public import Mathlib.MeasureTheory.Constructions.BorelSpace.Order
+public import Mathlib.Topology.Separation.GDelta
+
+@[expose] public section
 
 /-!
 # Measurability of the observable at the minimisers over the fibres of a closed relation

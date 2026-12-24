@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.InsertionGroups
-import CoreLean.WilsonLoop.Core.LoopWordExpansion
+module
+
+public import CoreLean.WilsonLoop.Core.InsertionGroups
+public import CoreLean.WilsonLoop.Core.LoopWordExpansion
+
+@[expose] public section
 
 /-!
 # The places of a family of groups: the loops with the intervals of the members collapsed

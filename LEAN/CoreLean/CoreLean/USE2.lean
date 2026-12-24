@@ -1,4 +1,8 @@
-import CoreLean.US15f7
+module
+
+public import CoreLean.US15f7
+
+@[expose] public section
 
 /-! # `lem:unit-second-entry` with the thresholds of the numbers before the constants of the inverse
 

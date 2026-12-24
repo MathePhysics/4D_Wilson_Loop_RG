@@ -1,8 +1,12 @@
-import CoreLean.LAWpp1
-import CoreLean.LAJRD4
-import CoreLean.PairTerms12
-import CoreLean.LABadFn
-import CoreLean.P3B1
+module
+
+public import CoreLean.P3B1
+public import CoreLean.LABadFn
+public import CoreLean.LAJRD4
+public import CoreLean.LAWpp1
+public import CoreLean.PairTerms12
+
+@[expose] public section
 
 /-! # The principal admissible transformation of corresponding cube charts under a grid map
 
@@ -84,7 +88,7 @@ theorem determiningBlock_map
     have hcΩ : c ∈ (minimalSeq G.T m₁ mc Z m hm hmc).Ω J := hΓ.1.1
     rw [minimalSeq_Ω_of_lt hm hmc (by omega)] at hcΩ
     exact hcΩ
-  have hefxp : (A).ef (crd (A) 0 c) = c := ef_crd_zero (A) hcT
+  have hefxp : (A).ef (crd (A) 0 c) = c := CoreLean.BlockFormDirichlet.LayerBump.ef_crd0 (A) hcT
   have hnear : ‖(A).ef x - (A).ef (crd (A) 0 c)‖ ≤
       (((2 * hS G.T + 1) ^ J : ℕ) : ℝ) * SequenceAverages.a0 (A) := by
     have h1 : (A).ef x ∈ cell (sp (A).L (A).k J) c := hxp.1
@@ -95,7 +99,7 @@ theorem determiningBlock_map
       exact e
     have hLJ : (((A).L ^ J : ℕ) : ℝ) = (((2 * hS G.T + 1) ^ J : ℕ) : ℝ) := by rw [hL]
     rw [hsp, hLJ] at h1
-    have ha := a0_pos' (A)
+    have ha := CoreLean.SequenceAverages.a0_pos (A)
     have h2 : 0 ≤ (((2 * hS G.T + 1) ^ J : ℕ) : ℝ) * SequenceAverages.a0 (A) := by positivity
     linarith only [h1, h2]
   obtain ⟨hxe, hwJ⟩ := fine_near (A) hnear
@@ -122,6 +126,8 @@ theorem determiningBlock_map
     determiningBlockOfFine_eq (A') _ _ hxp'
   rw [hdet']
   exact ⟨rfl, SequenceAverages.crd_zero_emb (A') _⟩
+
+variable [G.DirFixed]
 
 /-- **The admissible transformation at the trivial base is carried by the grid map** (see the module
 documentation), for any logarithm in the site factors. -/
@@ -163,7 +169,7 @@ theorem admissibleTransformationWith_map [NeZero N]
     have hb := (hbox 0 fun i => by rw [Pi.zero_apply, abs_zero]; exact hR0).1
     rwa [GridMaps.ofs_zero] at hb
   have hmapw : ∀ w : Fin 4 → ℤ, (∀ i, |w i| ≤ (R : ℤ)) → G.τ.map (ofs x w) = ofs (G.τ.map x) w :=
-    fun w hw => G.τ.map_ofs hxX (hbox w hw).1 (hsmall w hw).1 (hsmall w hw).2
+    fun w hw => G.map_ofs₁ hxX (hbox w hw).1 (hsmall w hw).1 (hsmall w hw).2
   -- configurations agreeing about a site at an offset `w₀` from `x`
   have hagree : ∀ (w₀ : Fin 4 → ℤ) (r : ℕ), (∀ i, |w₀ i| + (r : ℤ) ≤ (R : ℤ)) →
       AgreeOn W W' (ofs x w₀) (G.τ.map (ofs x w₀)) r := by
@@ -172,7 +178,7 @@ theorem admissibleTransformationWith_map [NeZero N]
     have hw0 : ∀ i, |w₀ i| ≤ (R : ℤ) := fun i => by have := hw i; linarith only [this, hr0]
     have hw00 := hw 0
     have ha00 := abs_nonneg (w₀ 0)
-    refine G.τ.agreeOn_of_box (hbox w₀ hw0).1 (fun u hu => ?_) (by linarith only [hw00, ha00, hRN])
+    refine G.agreeOn_of_box (hbox w₀ hw0).1 (fun u hu => ?_) (by linarith only [hw00, ha00, hRN])
       (by linarith only [hw00, ha00, hRN'])
     rw [ofs_ofs]
     refine hbox (w₀ + u) fun i => ?_
@@ -192,7 +198,7 @@ theorem admissibleTransformationWith_map [NeZero N]
     rw [minimalSeq_Ω_of_lt hm hmc (by omega)] at hcΩ
     exact hcΩ
   set xp : Site (SequenceAverages.N0 G.T) := crd (A) 0 c with hxpdef
-  have hefxp : (A).ef xp = c := ef_crd_zero (A) hcT
+  have hefxp : (A).ef xp = c := CoreLean.BlockFormDirichlet.LayerBump.ef_crd0 (A) hcT
   -- `x` lies within `L^J` of the point `xp`
   have hnear : ‖(A).ef x - (A).ef xp‖ ≤ (((2 * h + 1) ^ J : ℕ) : ℝ) * SequenceAverages.a0 (A) := by
     have h1 : (A).ef x ∈ cell (sp (A).L (A).k J) c := hxp.1
@@ -203,7 +209,7 @@ theorem admissibleTransformationWith_map [NeZero N]
       exact e
     have hLJ : (((A).L ^ J : ℕ) : ℝ) = (((2 * h + 1) ^ J : ℕ) : ℝ) := by rw [hL]
     rw [hsp, hLJ] at h1
-    have ha := a0_pos' (A)
+    have ha := CoreLean.SequenceAverages.a0_pos (A)
     have h2 : 0 ≤ (((2 * h + 1) ^ J : ℕ) : ℝ) * SequenceAverages.a0 (A) := by positivity
     linarith only [h1, h2]
   obtain ⟨hxe, hwJ⟩ := fine_near (A) hnear
@@ -234,7 +240,7 @@ theorem admissibleTransformationWith_map [NeZero N]
   have hlatJ' : InLat G.T'.L J (G.τ.map xp) := by
     have := (G.inLat_ofs_iff (j := J) (by omega) (by omega) (by omega) hxpX 0).1
       (by rw [GridMaps.ofs_zero]; exact hlatJ)
-    rwa [GridMaps.ofs_zero] at this
+    rwa [G.comp_σ_symm, GridMaps.ofs_zero] at this
   have hupJ : upN (hS (A)) (A).mT (A).k J (crd (A) J c) = xp := by
     rw [← hefxp]; exact upN_crd (A) J hJk xp hlatJ
   have hupJ' : upN (hS (A')) (A').mT (A').k J (crd (A') J ((A').ef (G.τ.map xp))) = G.τ.map xp :=
@@ -337,8 +343,9 @@ theorem admissibleTransformationWith_map [NeZero N]
         rw [← hs]; exact GridMaps.inLat_upN (A) (by omega) z
       have hlat' : InLat G.T'.L (j + 1) (G.τ.map (upN (hS (A)) (A).mT (A).k (j + 1) z)) := by
         rw [hs, hmapw _ hwoR]
-        exact (G.inLat_ofs_iff (j := j + 1) (by omega) (by omega) (by rw [show G.T'.k = G.T.k from G.hk]; omega)
+        have h := (G.inLat_ofs_iff (j := j + 1) (by omega) (by omega) (by rw [show G.T'.k = G.T.k from G.hk]; omega)
           hxX (w - o)).1 hlat
+        rwa [G.comp_σ_symm] at h
       set z' := crd (A') (j + 1) ((A').ef (G.τ.map (upN (hS (A)) (A).mT (A).k (j + 1) z))) with hz'def
       have hupz' : upN (hS (A')) (A').mT (A').k (j + 1) z' = G.τ.map (upN (hS (A)) (A).mT (A).k (j + 1) z) :=
         upN_crd (A') (j + 1) (by omega) _ hlat'

@@ -1,4 +1,8 @@
-import CoreLean.SS4f
+module
+
+public import CoreLean.SS4f
+
+@[expose] public section
 
 /-! # `prop:space-stability`, SS4g: the second entry of the moved pair
 
@@ -232,7 +236,7 @@ theorem moved_second_size (hG : G.LieInput) (hComplex : G.carrier ≤ G.complexi
     G.complexified.mul_mem (Subgroup.subset_closure ⟨aC S • A μ x, (G.lieCSubmodule hG).smul_mem _ (hAl μ x),
       by rw [mul_smul]⟩) (hUc μ x)
   refine ⟨by nlinarith, K + D1 (aC S) (pairConfig S q) A, ψ + ψ',
-    pMoved S hG (pairConfig S q) (supportedConfigValue S (fineSet S X) U) p A ψ', ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩⟩
+    pMoved S hG (pairConfig S q) (supportedConfigValue S (fineSet S X) U) p A ψ', ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩⟩
   · exact fun μ ν x hne hP => (G.lieCSubmodule hG).add_mem (hD.K_mem μ ν x hne hP) (hK'l μ ν x)
   · exact fun x hx => (G.lieCSubmodule hG).add_mem (hD.ψ_mem x hx) (hψl x)
   · intro μ x hI
@@ -288,6 +292,10 @@ theorem moved_second_size (hG : G.LieInput) (hComplex : G.carrier ≤ G.complexi
     rw [mul_add] at m'
     linarith only [m', hD.ψ_holder, hψ2, hΓ1]
   · linarith only [hpp, hΓp]
+  · intro μ ν x hne hP
+    have h1 : D1 (aC S) (pairConfig S q) A ν μ x = -D1 (aC S) (pairConfig S q) A μ ν x := (neg_sub _ _).symm
+    show K ν μ x + D1 (aC S) (pairConfig S q) A ν μ x = -(K μ ν x + D1 (aC S) (pairConfig S q) A μ ν x)
+    rw [hD.K_skew μ ν x hne hP, h1, neg_add]
 
 end RetainedSmallField
 end CoreLean

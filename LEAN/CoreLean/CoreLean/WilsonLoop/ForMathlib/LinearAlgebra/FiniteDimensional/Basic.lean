@@ -1,5 +1,9 @@
-import Mathlib.LinearAlgebra.FiniteDimensional.Basic
-import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.Basic
+module
+
+public import Mathlib.LinearAlgebra.FiniteDimensional.Basic
+public import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.Basic
+
+@[expose] public section
 
 /-!
 # Left inverses of linear maps which preserve a finite-dimensional subspace

@@ -1,5 +1,9 @@
-import Mathlib.Probability.Kernel.Composition.Lemmas
-import Mathlib.MeasureTheory.Integral.Prod
+module
+
+public import Mathlib.Probability.Kernel.Composition.Lemmas
+public import Mathlib.MeasureTheory.Integral.Prod
+
+@[expose] public section
 
 /-!
 # Averaging a measure or a kernel over an action

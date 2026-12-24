@@ -1,5 +1,9 @@
-import CoreLean.JacF
-import CoreLean.UnitMapsProof
+module
+
+public import CoreLean.JacF
+public import CoreLean.UnitMapsProof
+
+@[expose] public section
 
 /-!
 # `lem:jacobian-factor` in the setting of `lem:unit-maps`
@@ -66,12 +70,6 @@ lemma mem_of_small {G : GaugeGroup N} {T : Mat →L[ℂ] Mat} {ε : ℝ} (hε : 
   rw [map_smul] at h1
   have h2 := G.smul_mem_lie h1 t⁻¹
   rwa [smul_smul, ← Complex.ofReal_mul, inv_mul_cancel₀ ht0.ne', Complex.ofReal_one, one_smul] at h2
-
-lemma deltaB_lie {G : GaugeGroup N} {n : ℕ} [NeZero n] (b : Fin 4 × Site n) {Z : Mat} (hZ : Z ∈ G.lie) :
-    ∀ ν z, deltaB (N := N) b Z ν z ∈ G.lie := fun ν z => by
-  rw [deltaB_apply]; split_ifs
-  · exact hZ
-  · exact G.zero_mem_lie
 
 lemma normC_zero {n : ℕ} [NeZero n] (y : Site n) (h : ℕ) (μ : Fin 4) : normC y h μ (0 : Form1 N n) = 0 := by
   unfold normC
@@ -160,7 +158,7 @@ theorem jacobian_factor [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (hGc : I
       rw [hVb]
       refine mem_of_small hcum₂ fun Z hZ hZs => ?_
       have hB := hreal (deltaB (bZero y μ h) Z) (by rw [normC_deltaB_bZero (by omega)]; exact hZs)
-        (deltaB_lie _ hZ) hX0
+        (CoreLean.RetainedUnit.deltaB_mem_lie_any _ hZ) hX0
       exact hB.1
     refine ⟨hqR, ?_⟩
     have h4 := zJ_real hG hconn hqC hqR hg₀ hE₀

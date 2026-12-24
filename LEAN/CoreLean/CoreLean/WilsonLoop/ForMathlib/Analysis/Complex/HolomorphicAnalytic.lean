@@ -1,7 +1,11 @@
-import Mathlib.Analysis.Calculus.ContDiff.FiniteDimension
-import Mathlib.Analysis.Complex.TaylorSeries
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.MeanValue
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.LocallyUniformLimit
+module
+
+public import Mathlib.Analysis.Calculus.ContDiff.FiniteDimension
+public import Mathlib.Analysis.Complex.TaylorSeries
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.MeanValue
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.LocallyUniformLimit
+
+@[expose] public section
 
 /-!
 # Holomorphic maps of several complex variables are analytic

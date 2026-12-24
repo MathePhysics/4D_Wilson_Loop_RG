@@ -1,4 +1,8 @@
-import CoreLean.ParamFieldG
+module
+
+public import CoreLean.ParamFieldG
+
+@[expose] public section
 
 /-!
 # `prop:parameter-field`: the force `𝔣₀ = G̃(s)π_Z𝐉`

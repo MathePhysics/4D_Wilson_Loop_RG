@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.Core.StepWordExpansion
+module
+
+public import CoreLean.WilsonLoop.Core.StepWordExpansion
+
+@[expose] public section
 
 /-!
 # The expansion of the words at the step `n`

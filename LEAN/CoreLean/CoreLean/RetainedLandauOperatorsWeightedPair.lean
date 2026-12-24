@@ -1,5 +1,9 @@
-import CoreLean.RetainedLandauOperatorsInverse
-import CoreLean.PairDirichletG1Layer
+module
+
+public import CoreLean.RetainedLandauOperatorsInverse
+public import CoreLean.PairDirichletG1Layer
+
+@[expose] public section
 
 /-! The common weighted fine and layer data for the two Landau corrections. -/
 

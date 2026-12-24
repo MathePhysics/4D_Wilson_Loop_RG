@@ -1,5 +1,9 @@
-import CoreLean.SS6j
-import CoreLean.LP4d
+module
+
+public import CoreLean.SS6j
+public import CoreLean.LP4d
+
+@[expose] public section
 
 /-! # `prop:space-stability`(ii), SS6k: the derived minimiser of `Z` is defined
 

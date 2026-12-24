@@ -7,10 +7,14 @@
   (`small_x_integral`, `large_x_integral`), the two parts of `C_{1/2}` with `C = C^U_inv` and
   `K = (1 + 2C_U)(1 + 2c₁N''θ_J)`.
 -/
-import CoreLean.TacticBase
-import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
-import Mathlib.Analysis.LocallyConvex.AbsConvexOpen
-import Mathlib.Analysis.SpecialFunctions.Sqrt
+module
+
+public import CoreLean.TacticBase
+public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+public import Mathlib.Analysis.LocallyConvex.AbsConvexOpen
+public import Mathlib.Analysis.SpecialFunctions.Sqrt
+
+@[expose] public section
 
 open MeasureTheory Set Filter Topology
 

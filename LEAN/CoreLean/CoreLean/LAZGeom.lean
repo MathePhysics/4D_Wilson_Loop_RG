@@ -1,6 +1,10 @@
-import CoreLean.ParamZ
-import CoreLean.RetainedPairGeometry
-import CoreLean.BlockInverseGamFam
+module
+
+public import CoreLean.ParamZ
+public import CoreLean.RetainedPairGeometry
+public import CoreLean.BlockInverseGamFam
+
+@[expose] public section
 
 /-! # The bonds of `Z(σ)` are interior bonds of every set containing `Y(σ)`
 
@@ -46,7 +50,7 @@ theorem Z_bond_interior (hM3 : 3 ≤ S.mM) {m n : ℕ} {Yc σ : Set (Tor (ellT S
     show dist (S.ef x) _ ≤ _
     rw [← hxe]; exact hx'
   have hin : ∀ {z : Site (SequenceAverages.N0 S)} {r : ℕ}, r ≤ 9 → z ∈ enl q r → z ∈ W := fun hr hz =>
-    hW (hY (enl_mono' q hr hz))
+    hW (hY (CoreLean.WalkFamilies.enl_mono q hr hz))
   have hμ := enl_step hM3 hx4 μ
   refine ⟨⟨hin (by norm_num) hx4, hin (by norm_num) hμ.1⟩, fun ν _ => ?_⟩
   have hν := enl_step hM3 hx4 ν

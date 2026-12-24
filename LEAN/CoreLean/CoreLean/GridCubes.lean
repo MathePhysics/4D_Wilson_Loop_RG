@@ -1,4 +1,8 @@
-import CoreLean.GridTransport
+module
+
+public import CoreLean.GridMaps
+
+@[expose] public section
 
 /-! # `def:grid-maps`: grid maps carry the cubes of the grids
 
@@ -29,12 +33,13 @@ theorem GridMap.refSite_cubeIdx (τ : GridMap S S' n X) {m i : ℕ} {P P' : ℕ}
     (hmi : m + i ≤ S.mM + n + 1) (hN : S.L ^ (m + i) ∣ SequenceAverages.N0 S)
     (hP' : P' * S.L ^ (m + i) = SequenceAverages.N0 S') (href : refSite (N := SequenceAverages.N0 S) S.L m i c ∈ X) :
     refSite (N := SequenceAverages.N0 S') S.L m i (τ.cubeIdx m i (P' := P') c) = τ.map (refSite (N := SequenceAverages.N0 S) S.L m i c) := by
-  funext μ
+  funext ν
+  obtain ⟨μ, rfl⟩ := τ.σ.surjective ν
   set d := S.L ^ (m + i) with hd
   have hd0 : 0 < d := pow_pos S.Lpos _
   have hdM : d ∣ S.L ^ (S.mM + n + 1) := pow_dvd_pow _ hmi
   have hdN' : d ∣ SequenceAverages.N0 S' := ⟨P', by rw [← hP', mul_comm]⟩
-  set a := (τ.map (refSite (N := SequenceAverages.N0 S) S.L m i c) μ).val with ha
+  set a := (τ.map (refSite (N := SequenceAverages.N0 S) S.L m i c) (τ.σ μ)).val with ha
   -- `d ∣ a`
   have hmod := τ.val_modEq hdM hN hdN' href μ
   have href0 : (((refSite (N := SequenceAverages.N0 S) S.L m i c μ).val : ℕ) : ℤ) ≡ 0 [ZMOD d] := by
@@ -51,7 +56,7 @@ theorem GridMap.refSite_cubeIdx (τ : GridMap S S' n X) {m i : ℕ} {P P' : ℕ}
     rw [Nat.div_lt_iff_lt_mul hd0]
     rw [← hP'] at halt
     exact halt
-  show ((((((τ.map (refSite S.L m i c) μ).val / d : ℕ) : ZMod P').val * d : ℕ)) : ZMod (SequenceAverages.N0 S')) = _
+  show ((((((τ.map (refSite S.L m i c) (τ.σ μ)).val / d : ℕ) : ZMod P').val * d : ℕ)) : ZMod (SequenceAverages.N0 S')) = _
   rw [ZMod.val_natCast_of_lt hlt, Nat.div_mul_cancel hda', ZMod.natCast_zmod_val]
 
 end GridMaps
@@ -70,6 +75,7 @@ def GridMap.toWalk (τ : GridMap S S' n X) (mw mw' : ℕ) (hmw : mw ≤ (oldSeq 
     (hmw' : mw' ≤ (oldSeq S' n).mM) (hC' : RetainedBaseCells (oldSeq S' n) mw') :
     GridMap (walkSeq S n mw hmw hC) (walkSeq S' n mw' hmw' hC') n X where
   map := τ.map
+  σ := τ.σ
   isId := τ.isId
   id_spec := τ.id_spec
   lift := τ.lift
@@ -156,19 +162,20 @@ theorem GridMap.ciSite_cubeMap (τ : GridMap T T' n X) (hk : T'.k = T.k) (hL : T
       (Blocks.half T.L (T.mM + (q.1 : ℕ)) : ℕ) :=
     Blocks.valMinAbs_intCast (by omega) (by omega)
   push_cast at hv1
-  funext ν
+  funext ν'
+  obtain ⟨ν, rfl⟩ := τ.σ.surjective ν'
   have hc : ciSite q ν - refSite (N := SequenceAverages.N0 T) T.L T.mM q.1 q.2 ν =
       ((Blocks.half T.L (T.mM + (q.1 : ℕ)) : ℕ) : ZMod (SequenceAverages.N0 T)) := by
     rw [ciSite_eq]; ring
   have hd := τ.valMinAbs_sub hci href ν
   rw [hc, hv1] at hd
-  have he : τ.map (ciSite q) ν - τ.map (refSite (N := SequenceAverages.N0 T) T.L T.mM q.1 q.2) ν =
+  have he : τ.map (ciSite q) (τ.σ ν) - τ.map (refSite (N := SequenceAverages.N0 T) T.L T.mM q.1 q.2) (τ.σ ν) =
       ((Blocks.half T.L (T.mM + (q.1 : ℕ)) : ℕ) : ZMod (SequenceAverages.N0 T')) := by
-    rw [← ZMod.coe_valMinAbs (τ.map (ciSite q) ν - _), hd]
+    rw [← ZMod.coe_valMinAbs (τ.map (ciSite q) (τ.σ ν) - _), hd]
     push_cast; rfl
   rw [sub_eq_iff_eq_add] at he
-  rw [he, ← congrFun hr ν, ciSite_eq]
-  show refSite (N := SequenceAverages.N0 T') T'.L T'.mM _ _ ν + _ = _
+  rw [he, ← congrFun hr (τ.σ ν), ciSite_eq]
+  show refSite (N := SequenceAverages.N0 T') T'.L T'.mM _ _ (τ.σ ν) + _ = _
   rw [add_comm]
   congr 1
   · show _ = (((Blocks.half T.L (T.mM + (q.1 : ℕ)) : ℕ)) : ZMod (SequenceAverages.N0 T'))
@@ -199,7 +206,7 @@ theorem GridMap.mem_enl_map (τ : GridMap T T' n X) (hk : T'.k = T.k) (hL : T'.L
   rw [mem_enl_iff_vma, mem_enl_iff_vma, τ.ciSite_cubeMap hk hL hmM q hq href hci]
   have hlev : ((τ.cubeMap (hM' := hM') (hR' := hR') hk q).1 : ℕ) = q.1 := rfl
   rw [hlev, hL, hmM]
-  refine forall_congr' fun ν => ?_
+  refine Iff.trans (forall_congr' fun ν => ?_) τ.σ.forall_congr_right
   rw [τ.valMinAbs_sub hx hci ν]
 
 end CubeMap

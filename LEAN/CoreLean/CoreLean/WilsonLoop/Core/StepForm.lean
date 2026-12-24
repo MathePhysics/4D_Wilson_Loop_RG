@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.StepOperators
-import CoreLean.WilsonLoop.Core.UnitFormWith
+module
+
+public import CoreLean.WilsonLoop.Core.StepOperators
+public import CoreLean.WilsonLoop.Core.UnitFormWith
+
+@[expose] public section
 
 /-!
 # The form of a step with an independent current

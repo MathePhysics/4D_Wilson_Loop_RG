@@ -1,4 +1,8 @@
-import CoreLean.UnitLatticeIVLandau
+module
+
+public import CoreLean.UnitLatticeIVLandau
+
+@[expose] public section
 
 /-!
 # The transport of the functions on the bonds of the layers along an isometry

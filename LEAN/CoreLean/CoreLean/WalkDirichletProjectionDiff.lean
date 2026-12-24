@@ -1,5 +1,9 @@
-import CoreLean.WalkBlockDirichlet
-import CoreLean.WalkProjI
+module
+
+public import CoreLean.WalkBlockDirichlet
+public import CoreLean.WalkProjI
+
+@[expose] public section
 
 /-! Projection comparison with the retained block inverses. -/
 

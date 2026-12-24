@@ -1,8 +1,12 @@
-import CoreLean.RetainedLandauGaugeData
-import CoreLean.PairQuadraticProbeLevels
-import CoreLean.WalkDirichletTransport
-import CoreLean.PairDirichletLevelData
-import CoreLean.RetainedAverageWeightedTheorem
+module
+
+public import CoreLean.RetainedLandauGaugeData
+public import CoreLean.PairQuadraticProbeLevels
+public import CoreLean.WalkDirichletTransport
+public import CoreLean.PairDirichletLevelData
+public import CoreLean.RetainedAverageWeightedTheorem
+
+@[expose] public section
 
 /-! The relative-average remainder used in the a priori Landau estimate. -/
 

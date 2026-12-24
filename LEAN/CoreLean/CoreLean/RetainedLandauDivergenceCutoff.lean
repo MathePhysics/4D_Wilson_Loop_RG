@@ -1,6 +1,10 @@
-import CoreLean.RetainedLandauDivergenceStatement
-import CoreLean.DeterminingBlockCutoff
-import CoreLean.PairDirichletScalarResponse
+module
+
+public import CoreLean.RetainedLandauDivergenceStatement
+public import CoreLean.DeterminingBlockCutoff
+public import CoreLean.PairDirichletScalarResponse
+
+@[expose] public section
 
 /-! Localization of the Hölder data for the divergence-form current. -/
 

@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.CubeUnion
-import CoreLean.WilsonLoop.Proof.PlaquetteTest
+module
+
+public import CoreLean.WilsonLoop.Core.CubeUnion
+public import CoreLean.WilsonLoop.Proof.PlaquetteTest
+
+@[expose] public section
 
 /-!
 # The sets of sites of `PlaquetteTest` as unions of cubes

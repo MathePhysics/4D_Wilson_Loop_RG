@@ -1,6 +1,10 @@
-import CoreLean.NearBeta
-import CoreLean.NearKernelZ4
-import CoreLean.NearKernelMom
+module
+
+public import CoreLean.NearBeta
+public import CoreLean.NearKernelZ4
+public import CoreLean.NearKernelMom
+
+@[expose] public section
 
 /-! # The kernel on `ℤ⁴` from the torus kernel
 

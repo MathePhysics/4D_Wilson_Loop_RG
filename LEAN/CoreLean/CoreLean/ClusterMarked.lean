@@ -8,7 +8,11 @@ activities `H` with `|H(Z)| ≤ e^{-5κ}e^{-κd(Z)}`, `κ ≥ κ_vac`, and a fin
 (`marked_expansion`). The proof is the core's: `lem:fluctuation-kp`(iii) for `Ξ(𝔐)` and `Ξ(∅)`, and the
 inclusion–exclusion over the members of `𝔐` with which a cluster is incompatible.
 -/
-import CoreLean.ClusterFluct
+module
+
+public import CoreLean.ClusterFluct
+
+@[expose] public section
 
 open Finset
 

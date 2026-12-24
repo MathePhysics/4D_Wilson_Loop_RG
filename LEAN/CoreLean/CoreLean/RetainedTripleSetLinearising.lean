@@ -1,9 +1,13 @@
-import CoreLean.RetainedTripleSetRemainderJoint
-import CoreLean.RetainedLinearisingPairNorms
-import CoreLean.RetainedLinearisingPairData
-import CoreLean.RetainedLinearisingLieFixedPoint
-import CoreLean.RetainedTripleOperators
-import CoreLean.Linearising
+module
+
+public import CoreLean.RetainedTripleSetRemainderJoint
+public import CoreLean.RetainedLinearisingPairNorms
+public import CoreLean.RetainedLinearisingPairData
+public import CoreLean.RetainedLinearisingLieFixedPoint
+public import CoreLean.RetainedTripleOperators
+public import CoreLean.Linearising
+
+@[expose] public section
 
 /-! The actual linearising equation of a triple on its supported rows. -/
 

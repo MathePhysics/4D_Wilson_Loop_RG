@@ -1,5 +1,9 @@
-import CoreLean.LAKCube17
-import CoreLean.LIIu
+module
+
+public import CoreLean.LIIu
+public import CoreLean.LAKCube17
+
+@[expose] public section
 
 /-! # The representatives of the cubes of the step at the critical pair of a chart of `lem:layer-pair`
 

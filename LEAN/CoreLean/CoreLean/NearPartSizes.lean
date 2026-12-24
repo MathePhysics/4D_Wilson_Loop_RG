@@ -1,4 +1,8 @@
-import CoreLean.NearDataDeriv
+module
+
+public import CoreLean.NearDataDeriv
+
+@[expose] public section
 
 /-! # `lem:near-part-space`: the sizes of the data at every bond
 

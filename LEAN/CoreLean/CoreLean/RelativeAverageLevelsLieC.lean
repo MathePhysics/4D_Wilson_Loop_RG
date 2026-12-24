@@ -8,9 +8,13 @@ carries this to `A'` with values in `𝔤^c`.
   real forms `a` taking values in `G` on the regions (`lem:average`(i): the averages of gauge fields are gauge fields),
   the fluctuation `A'(a)_l` of every level lies in `𝔤^c` for `a` with values in `𝔤^c`, and `W(a)_l = e^{iA'(a)_l}U_l`.
 -/
-import CoreLean.RelativeAverageKernels
-import CoreLean.RealPoints
-import CoreLean.RelativeAverageGc
+module
+
+public import CoreLean.RelativeAverageKernels
+public import CoreLean.RealPoints
+public import CoreLean.RelativeAverageGc
+
+@[expose] public section
 
 open Matrix NormedSpace Filter Topology Metric
 open scoped Matrix.Norms.L2Operator
@@ -125,7 +129,7 @@ theorem fluct_lieC (G : GaugeGroup N) (hG : IsClosed G.mats) (h : ℕ) (hh : 1 �
       rw [hW] at h1
       have := G.carrier.mul_mem h1 (G.carrier.inv_mem (hUG l ρ (img h (base l) l x)))
       rwa [mul_inv_cancel_right] at this
-    have hn8 : ‖Complex.I • Bt‖ ≤ rl / 8 := by rw [norm_I_smul']; exact hb'
+    have hn8 : ‖Complex.I • Bt‖ ≤ rl / 8 := by rw [CoreLean.norm_I_smul]; exact hb'
     have hcl : ‖((expU (Complex.I • Bt) : GLN) : Mat) - 1‖ ≤ 2 * (rl / 8) := by
       rw [expU_val]
       exact (BakerCampbellHausdorff.norm_exp_sub_one_le ℂ (Complex.I • Bt)).trans

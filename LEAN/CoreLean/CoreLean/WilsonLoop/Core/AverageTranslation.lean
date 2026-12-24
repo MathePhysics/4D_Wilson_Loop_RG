@@ -1,6 +1,10 @@
-import CoreLean.PairConcrete
-import CoreLean.LevelsBridge
-import CoreLean.WilsonLoop.Lattice.ConfigCast
+module
+
+public import CoreLean.PairConcrete
+public import CoreLean.LevelsBridge
+public import CoreLean.WilsonLoop.Lattice.ConfigCast
+
+@[expose] public section
 
 /-!
 # The averages of the levels commute with the translations, at every configuration

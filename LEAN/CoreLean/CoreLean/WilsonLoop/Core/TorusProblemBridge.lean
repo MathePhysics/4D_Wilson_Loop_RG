@@ -1,6 +1,10 @@
-import CoreLean.RetainedSupportRestrictionProof
-import CoreLean.WilsonLoop.Core.CriticalFields
-import CoreLean.WilsonLoop.Core.RetainedSupportUniv
+module
+
+public import CoreLean.RetainedSupportRestrictionProof
+public import CoreLean.WilsonLoop.Core.CriticalFields
+public import CoreLean.WilsonLoop.Core.RetainedSupportUniv
+
+@[expose] public section
 
 /-!
 # The problem on the torus as upstream's torus problem, and the restriction to a support

@@ -1,6 +1,10 @@
-import Mathlib.LinearAlgebra.Complex.FiniteDimensional
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealForm
-import CoreLean.WilsonLoop.ForMathlib.RingTheory.TensorProduct.IsBaseChangeHom
+module
+
+public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealForm
+public import CoreLean.WilsonLoop.ForMathlib.RingTheory.TensorProduct.IsBaseChangeHom
+
+@[expose] public section
 
 /-!
 # The complex linear extension of a real linear map along a real form
@@ -62,7 +66,7 @@ theorem smul_incl (z : ℂ) (a : E) : z • e.incl a = e.equiv (z.re • a, z.im
 /-! ### The complexification -/
 
 /-- The inverse `a + i b ↦ 1 ⊗ a + i ⊗ b` of `tensorEquiv`. -/
-private noncomputable def tensorInv : V →ₗ[ℝ] ℂ ⊗[ℝ] E :=
+noncomputable def tensorInv : V →ₗ[ℝ] ℂ ⊗[ℝ] E :=
   ((TensorProduct.mk ℝ ℂ E 1).coprod (TensorProduct.mk ℝ ℂ E Complex.I)) ∘ₗ
     e.equiv.symm.toLinearMap
 

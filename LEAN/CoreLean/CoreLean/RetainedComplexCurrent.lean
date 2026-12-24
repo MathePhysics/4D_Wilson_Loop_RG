@@ -1,6 +1,10 @@
-import CoreLean.RetainedCriticalCurrentProof
-import CoreLean.RetainedLandauDivergenceStatement
-import CoreLean.ComplexCurrent
+module
+
+public import CoreLean.RetainedCriticalCurrentProof
+public import CoreLean.RetainedLandauDivergenceStatement
+public import CoreLean.ComplexCurrent
+
+@[expose] public section
 
 /-! The complex current of Section 9 on the physical test-field and averaging spaces. -/
 

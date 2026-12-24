@@ -1,6 +1,10 @@
-import CoreLean.RetainedLandauOperatorsAverage
-import CoreLean.RetainedLandauOperatorsWardCoefficients
-import CoreLean.VertexAlgebra
+module
+
+public import CoreLean.RetainedLandauOperatorsAverage
+public import CoreLean.RetainedLandauOperatorsWardCoefficients
+public import CoreLean.VertexAlgebra
+
+@[expose] public section
 
 /-! The retained Hessian gauge identity at the actual current. -/
 

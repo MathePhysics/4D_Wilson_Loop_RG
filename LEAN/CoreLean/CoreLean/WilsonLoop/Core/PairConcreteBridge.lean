@@ -1,4 +1,8 @@
-import CoreLean.PairConcrete
+module
+
+public import CoreLean.PairConcrete
+
+@[expose] public section
 
 /-!
 # Upstream's symmetric operator of a bilinear form is Mathlib's `symmCompOfNondegenerate`

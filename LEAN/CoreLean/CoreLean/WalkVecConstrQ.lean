@@ -11,10 +11,14 @@ The kernel bound of the composite averages `Q_at` at the walk configuration (the
 * `Qat_walk_bound`: at a configuration which on the bonds of a wide domain is a unitary gauge transform of `e^{iX}`,
   `X` regular and small, `‖Q_at B‖ ≤ 3a_j^{-4}Σ_{Bq}‖B‖` (`Qat_one_le`, `Qat_diff_le`, `QGood1_torus`).
 -/
-import CoreLean.SFConstraintBound
-import CoreLean.SFLocalityOps
-import CoreLean.SFCovDischarge
-import CoreLean.WalkVecLocal
+module
+
+public import CoreLean.SFConstraintBound
+public import CoreLean.SFLocalityOps
+public import CoreLean.SFCovDischarge
+public import CoreLean.WalkVecLocal
+
+@[expose] public section
 
 open Finset
 open scoped Matrix.Norms.L2Operator

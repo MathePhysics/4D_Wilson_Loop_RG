@@ -1,4 +1,8 @@
-import CoreLean.LP4a
+module
+
+public import CoreLean.LP4a
+
+@[expose] public section
 
 /-! # `lem:layer-pair`(iv), LP4b: `□₀` is a union of cubes of the grid
 

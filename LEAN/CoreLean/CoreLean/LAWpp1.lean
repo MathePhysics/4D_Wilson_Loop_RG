@@ -1,6 +1,11 @@
-import CoreLean.RetainedAdmissiblePrincipalLog
-import CoreLean.RetainedLandauBoxAverages
-import CoreLean.GridDG16
+module
+
+public import CoreLean.RetainedAdmissiblePrincipalLog
+public import CoreLean.RetainedLandauBoxAverages
+public import CoreLean.GridDG16
+public import CoreLean.LADirFixed
+
+@[expose] public section
 
 /-! # The site factors of the admissible transformation on boxes of two sequences
 

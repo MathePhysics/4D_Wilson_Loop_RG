@@ -1,5 +1,9 @@
-import CoreLean.RetainedCriticalRegularAxialLink
-import CoreLean.RetainedAxialSmallness
+module
+
+public import CoreLean.RetainedCriticalRegularAxialLink
+public import CoreLean.RetainedAxialSmallness
+
+@[expose] public section
 
 /-! The sharper observation data bound on exterior lower blocks. -/
 
@@ -43,7 +47,7 @@ theorem critical_regular_inner_links [NeZero N] (G : GaugeGroup N)
     field_simp [show L ≠ 0 from (by dsimp [L]; positivity : 0 < L).ne']
   have hCurv₀ : BlockHolonomies.PlaqBoundHS (oneC : Config N n) B (L ^ 2 * α / L ^ 2) := by
     intro i k x hx
-    simpa only [LevelsBridge.plaq_oneC, Units.val_one, sub_self, RegularAverages.hs_zero', hScale] using hα
+    simpa only [LevelsBridge.plaq_oneC, Units.val_one, sub_self, CoreLean.SupportCont.hs_zero, hScale] using hα
   have hCurv : BlockHolonomies.PlaqBoundHS W B (L ^ 2 * α / L ^ 2) := by
     intro i k x hx
     rw [hScale, show plaq W i k x = plaq V i k x from extend_plaq V hx]
@@ -96,7 +100,7 @@ theorem critical_regular_inner_same_block [NeZero N] (G : GaugeGroup N)
   have hScale : L ^ 2 * α / L ^ 2 = α := by field_simp [hDen]
   have hP₀ : BlockHolonomies.PlaqBoundHS (oneC : Config N n) B (L ^ 2 * α / L ^ 2) := by
     intro i k x hx
-    rw [LevelsBridge.plaq_oneC, Units.val_one, sub_self, RegularAverages.hs_zero', hScale]
+    rw [LevelsBridge.plaq_oneC, Units.val_one, sub_self, CoreLean.SupportCont.hs_zero, hScale]
     exact hα
   have hPW : BlockHolonomies.PlaqBoundHS W B (L ^ 2 * α / L ^ 2) := by
     intro i k x hx

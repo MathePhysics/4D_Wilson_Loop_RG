@@ -1,4 +1,8 @@
-import CoreLean.GA3
+module
+
+public import CoreLean.GA3
+
+@[expose] public section
 
 /-! # `lem:g-walks`: `𝒜_{□,κ}` at the configurations small on `□̃⁹`
 

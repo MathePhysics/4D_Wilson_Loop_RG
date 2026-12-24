@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.ExactDecompositionProof
-import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.GaugeFixingDeterminant
+module
+
+public import CoreLean.WilsonLoop.Core.ExactDecompositionProof
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.GaugeFixingDeterminant
+
+@[expose] public section
 
 /-!
 # The one-loop factor from a gauge-fixed parametrisation of the constraint

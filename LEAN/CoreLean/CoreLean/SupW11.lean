@@ -1,5 +1,9 @@
-import CoreLean.SupW10
-import CoreLean.RetainedUnitPoincare
+module
+
+public import CoreLean.SupW10
+public import CoreLean.RetainedUnitPoincare
+
+@[expose] public section
 
 /-! # A family of walk terms from sources preceded by `Q'^*` is a family from data
 

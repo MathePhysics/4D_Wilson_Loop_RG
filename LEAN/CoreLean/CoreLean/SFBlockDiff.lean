@@ -12,7 +12,11 @@ from `T̂ = a_{y'}⁻⁴Q'G'²Q'^*`, the difference of the averages, of their tr
 * `avg_diff`, `lamZ_diff`: the averages and their transposes at `W` and at `id` differ by `η` and `2√Nη`.
 * `That_diff`: the bound.
 -/
-import CoreLean.SFDiff
+module
+
+public import CoreLean.SFDiff
+
+@[expose] public section
 
 open Finset Matrix
 open scoped Matrix.Norms.L2Operator

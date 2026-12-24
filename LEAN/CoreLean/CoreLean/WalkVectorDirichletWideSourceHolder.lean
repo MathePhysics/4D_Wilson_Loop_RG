@@ -1,6 +1,10 @@
-import CoreLean.WalkVectorDirichletWideTransposeHolder
-import CoreLean.WalkVectorDirichletWideLeftL2
-import CoreLean.WalkVectorDirichletHolderSourceGreen
+module
+
+public import CoreLean.WalkVectorDirichletWideTransposeHolder
+public import CoreLean.WalkVectorDirichletWideLeftL2
+public import CoreLean.WalkVectorDirichletHolderSourceGreen
+
+@[expose] public section
 
 /-! The source Hölder estimates for the actual retained Green inverse. -/
 

@@ -1,4 +1,8 @@
-import CoreLean.WalkClippedVectorSignedGradientL2
+module
+
+public import CoreLean.WalkClippedVectorSignedGradientL2
+
+@[expose] public section
 
 /-! Cutoff terms for two output differences of a retained vector factor. -/
 

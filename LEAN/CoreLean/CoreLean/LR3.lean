@@ -1,4 +1,8 @@
-import CoreLean.LR2
+module
+
+public import CoreLean.LR2
+
+@[expose] public section
 
 /-! # `lem:restriction`, LR3: the restriction of the second entries and of the norms
 
@@ -139,7 +143,8 @@ theorem isOfSize_restrict {G : GaugeGroup N} (hG : G.LieInput) {βd : ℝ} (hβ 
       K_holder := ?_
       ψ_sup := ?_
       ψ_holder := ?_
-      p_sup := ?_ }⟩
+      p_sup := ?_
+      K_skew := fun μ ν x hne hP => hD.K_skew μ ν x hne (plaqIn_mono S hf hP) }⟩
   · obtain ⟨e1, e2⟩ := Ds2_D0_interior S hU hI K ψ
     rw [hJ μ x hI.1, hD.eq μ x (interior_mono S hf hI), e1, e2]
   · exact scaled_le 2 hsj hsj' (supOn_nonneg fun _ => norm_nonneg _)

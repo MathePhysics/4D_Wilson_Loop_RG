@@ -1,4 +1,9 @@
-import CoreLean.GridDetLoc3
+module
+
+public import CoreLean.ParamExpCorner
+public import CoreLean.GridDetLoc3
+
+@[expose] public section
 
 /-! # `cor:determinant-locality`
 
@@ -140,7 +145,7 @@ theorem term_lbMapW {Gg : GaugeGroup N} (hG : Gg.LieInput) {RW m : ℕ} (hmn : m
       ω₁.X ⊆ W')
     {Φ : Quad G.T N} {Φ' : Quad G.T' N} (hΦ : WalkFamilies.Admissible G.hD RW 𝔔 W Φ)
     (hΦ' : WalkFamilies.Admissible G.hD' RW 𝔔' W' Φ')
-    (hE : Φ'.EqOn (G.τ.transportQuad G.X Φ) (G.τ.map '' G.X)) :
+    (hE : G.τ.QuadCorr W Φ Φ') :
     term (Finset.univ : Finset (Pb hmn' (G.lbMap b (G.init_mem hXX b hkb)))).toList
         (sigX hmn' (X.image G.cellMap) (G.lbMap b (G.init_mem hXX b hkb)))
         (fbS hG hmn' ω' K' (G.lbMap b (G.init_mem hXX b hkb))
@@ -211,7 +216,7 @@ theorem term_lbMap {Gg : GaugeGroup N} (hG : Gg.LieInput) {RW m : ℕ} (hmn : m 
     (b : LBond G.T) (hkb : kb m G.n b ∈ X)
     {Φ : Quad G.T N} {Φ' : Quad G.T' N} (hΦ : WalkFamilies.Admissible G.hD RW 𝔔 G.X Φ)
     (hΦ' : WalkFamilies.Admissible G.hD' RW 𝔔' (G.τ.map '' G.X) Φ')
-    (hE : Φ'.EqOn (G.τ.transportQuad G.X Φ) (G.τ.map '' G.X)) :
+    (hE : G.τ.QuadCorr G.X Φ Φ') :
     term (Finset.univ : Finset (Pb hmn' (G.lbMap b (G.init_mem hXX b hkb)))).toList
         (sigX hmn' (X.image G.cellMap) (G.lbMap b (G.init_mem hXX b hkb)))
         (fbS hG hmn' ω' K' (G.lbMap b (G.init_mem hXX b hkb))
@@ -270,7 +275,7 @@ theorem determinant_localityW {Gg : GaugeGroup N} (hG : Gg.LieInput) (hO : G.InR
       ω₁.X ⊆ W')
     {Φ : Quad G.T N} {Φ' : Quad G.T' N} (hΦ : WalkFamilies.Admissible G.hD RW 𝔔 W Φ)
     (hΦ' : WalkFamilies.Admissible G.hD' RW 𝔔' W' Φ')
-    (hE : Φ'.EqOn (G.τ.transportQuad G.X Φ) (G.τ.map '' G.X)) :
+    (hE : G.τ.QuadCorr W Φ Φ') :
     Ed hG hmn' ω' K' Sset' (X.image G.cellMap) Φ' = Ed hG hmn ω K Sset X Φ := by
   have hIm := G.image_cells X hXL hXX hN hN'
   unfold Ed
@@ -388,7 +393,7 @@ theorem determinant_locality {Gg : GaugeGroup N} (hG : Gg.LieInput) (hO : G.InRe
       (G.lbMap c hc ∈ Sset' ↔ c ∈ Sset))
     {Φ : Quad G.T N} {Φ' : Quad G.T' N} (hΦ : WalkFamilies.Admissible G.hD RW 𝔔 G.X Φ)
     (hΦ' : WalkFamilies.Admissible G.hD' RW 𝔔' (G.τ.map '' G.X) Φ')
-    (hE : Φ'.EqOn (G.τ.transportQuad G.X Φ) (G.τ.map '' G.X)) :
+    (hE : G.τ.QuadCorr G.X Φ Φ') :
     Ed hG hmn' ω' K' Sset' (X.image G.cellMap) Φ' = Ed hG hmn ω K Sset X Φ := by
   have hIm := G.image_cells X hXL hXX hN hN'
   refine G.determinant_localityW hG hO hmn hmn' hv h4L hMw hn hsep hRM h4L' hMw' hn' hsep' hRM' hK hK' hδ hδ' hloc X

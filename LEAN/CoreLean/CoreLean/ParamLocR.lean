@@ -1,4 +1,8 @@
-import CoreLean.ParamLocQ
+module
+
+public import CoreLean.ParamLocQ
+
+@[expose] public section
 
 /-!
 # `prop:parameter-field`(iv): the geometry of the components of `Y(σ)`

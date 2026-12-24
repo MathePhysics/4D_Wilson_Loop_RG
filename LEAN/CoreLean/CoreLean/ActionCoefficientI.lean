@@ -1,4 +1,8 @@
-import CoreLean.ActionLowerBound
+module
+
+public import CoreLean.ActionLowerBound
+
+@[expose] public section
 
 /-! # `lem:action-coefficient`(i)
 

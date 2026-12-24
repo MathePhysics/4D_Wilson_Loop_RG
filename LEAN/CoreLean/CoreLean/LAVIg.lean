@@ -1,5 +1,9 @@
-import CoreLean.LAVI4
-import CoreLean.LARL
+module
+
+public import CoreLean.LAVI4
+public import CoreLean.LARL
+
+@[expose] public section
 
 /-! # `prop:localised-action`(vi): the bounds of the potential at a pair in the layers
 

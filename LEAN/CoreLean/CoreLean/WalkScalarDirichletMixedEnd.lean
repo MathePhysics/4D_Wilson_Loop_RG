@@ -1,5 +1,9 @@
-import CoreLean.WalkClippedScalarMixed
-import CoreLean.WalkUnitsSecG
+module
+
+public import CoreLean.WalkClippedScalarMixed
+public import CoreLean.WalkUnitsSecG
+
+@[expose] public section
 
 /-! The source derivative of the last factor of a retained scalar walk. -/
 

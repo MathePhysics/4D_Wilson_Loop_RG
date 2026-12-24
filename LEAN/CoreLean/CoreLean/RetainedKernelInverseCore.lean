@@ -1,4 +1,8 @@
-import CoreLean.RetainedKernelInverseStatement
+module
+
+public import CoreLean.RetainedKernelInverseStatement
+
+@[expose] public section
 
 /-! The normalised real lower bound and the physical inverse entries. -/
 

@@ -1,9 +1,13 @@
-import CoreLean.WalkAS1
-import CoreLean.WalkAS6
-import CoreLean.WalkAS8
-import CoreLean.WalkTA8b
-import CoreLean.WalkW2Holo
-import CoreLean.ScalarWalkExpansionStatementT
+module
+
+public import CoreLean.WalkAS1
+public import CoreLean.WalkAS6
+public import CoreLean.WalkAS8
+public import CoreLean.WalkTA8b
+public import CoreLean.WalkW2Holo
+public import CoreLean.ScalarWalkExpansionStatementT
+
+@[expose] public section
 
 /-! # `lem:scalar-walk-expansion` at `Ω_D = 𝕋`
 

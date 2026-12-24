@@ -5,7 +5,11 @@
 * `ofs_up_single`, `Mcfg_gauge`, `ups`, `Mpow_gauge`: the averaged configurations transform with the restriction of
   the gauge transformation (`lem:average`(iii), `avgLogU_gauge`).
 -/
-import CoreLean.SFL2DualG
+module
+
+public import CoreLean.SFL2DualG
+
+@[expose] public section
 
 open Finset Matrix
 open scoped Matrix.Norms.L2Operator

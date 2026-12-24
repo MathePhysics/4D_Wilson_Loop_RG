@@ -1,4 +1,8 @@
-import Mathlib.Data.Set.Piecewise
+module
+
+public import Mathlib.Data.Set.Piecewise
+
+@[expose] public section
 
 /-!
 # Agreement of two functions defined piecewise

@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.Core.CellCentreDistance
-import CoreLean.WilsonLoop.Core.CoverBoxHull
-import CoreLean.WilsonLoop.Core.JacobianLevelLocality
+module
+
+public import CoreLean.WilsonLoop.Core.CellCentreDistance
+public import CoreLean.WilsonLoop.Core.CoverBoxHull
+public import CoreLean.WilsonLoop.Core.JacobianLevelLocality
+
+@[expose] public section
 
 /-!
 # The ball about a bond in `X_c`, and its box of the covering space

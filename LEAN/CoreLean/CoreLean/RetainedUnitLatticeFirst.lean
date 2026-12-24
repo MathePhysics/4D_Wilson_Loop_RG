@@ -1,4 +1,8 @@
-import CoreLean.RetainedUnitForm
+module
+
+public import CoreLean.RetainedUnitForm
+
+@[expose] public section
 
 /-! # `thm:unit-lattice`(i), step 2: the first term at the background (A6 of `SECTION10_PLAN.md`) -/
 

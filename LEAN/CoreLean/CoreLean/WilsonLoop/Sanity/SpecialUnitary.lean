@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.GaugeGroup.SpecialUnitary
-import CoreLean.WilsonLoop.MainTheorem
+module
+
+public import CoreLean.WilsonLoop.GaugeGroup.SpecialUnitary
+public import CoreLean.WilsonLoop.MainTheorem
+
+@[expose] public section
 
 /-!
 # Sanity check: the main theorem applies to `SU(N)`

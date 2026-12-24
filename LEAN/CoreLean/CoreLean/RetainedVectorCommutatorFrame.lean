@@ -1,5 +1,9 @@
-import CoreLean.RetainedVectorCommutatorCurvature
-import CoreLean.WalkDirichletRegularity
+module
+
+public import CoreLean.RetainedVectorCommutatorCurvature
+public import CoreLean.WalkDirichletRegularity
+
+@[expose] public section
 
 /-! The transport and curvature inputs at regular retained fields. -/
 
@@ -104,7 +108,8 @@ theorem retained_vector_commutator_chart_sites
   have hD2 : dist (S.ef w) (S.ef x) ≤ 3 * a0 S := by
     rw [dist_eq_norm, norm_emb_sub S.Lpos (N0_eq S)]
     exact mul_le_mul_of_nonneg_right (by exact_mod_cast hw) hη.le
-  change dist (S.ef w) c ≤ ((5 : ℝ) + 1) * sM S q.1
+  change dist (S.ef w) c ≤ (((5 : ℕ) : ℝ) + 1) * sM S q.1
+  rw [Nat.cast_ofNat]
   linarith only [hD1, hD2, hSz, hSe, hs, retained_vector_cutoff_active hD hActive,
     dist_triangle (S.ef w) (S.ef x) c, dist_triangle (S.ef x) (S.ef z) c]
 

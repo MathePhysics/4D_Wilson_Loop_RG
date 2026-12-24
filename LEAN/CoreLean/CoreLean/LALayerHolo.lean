@@ -1,9 +1,12 @@
-import CoreLean.LALayerH1
-import CoreLean.LALayerH3
-import CoreLean.LALayerFam
-import CoreLean.LAVIk
-import CoreLean.LAConsTQFamily
-import CoreLean.LALayerBounds
+module
+
+public import CoreLean.LAConsTQFamily
+public import CoreLean.LALayerBounds
+public import CoreLean.LALayerH1
+public import CoreLean.LALayerH3
+public import CoreLean.LALayerFam
+
+@[expose] public section
 
 /-! BALABAN_CORE.tex, `prop:localised-action`(vi), "the holomorphy … as in (ii)": the potential of a layer pair at the step is
 holomorphic along the holomorphic families of the representatives (a)–(c) with one gauge field and of the functions `A`. Near a
@@ -135,7 +138,7 @@ theorem layer_cond {θ c₁₂ C₁₉ κp Cbc Cb η r x y : ℝ}
   have hbr0 : 0 ≤ 1 + 2 * Lr (hS R₀) ^ (3 : ℕ) * Cbr := add_nonneg zero_le_one (mul_nonneg (by positivity) hCbr)
   have hbd0 : 0 ≤ 1 + 2 * Lr (hS R₀) ^ (3 : ℕ) * Cbd := add_nonneg zero_le_one (mul_nonneg (by positivity) hCbd)
   have hbr := mul_le_mul_of_nonneg_left hyx hbr0
-  have hc1 := (c1_pos R₀ (α := 1 / 2) (δ := θ / 2) (by norm_num) (by positivity)).le
+  have hc1 := (CoreLean.WalkFamilies.c1_pos R₀ (α := 1 / 2) (δ := θ / 2) (by norm_num) (by positivity)).le
   refine ⟨(mul_le_mul_of_nonneg_left hrow (mul_nonneg (mul_nonneg (mul_nonneg (by norm_num) hC₁₉) hc1)
       (Real.exp_pos _).le)).trans hF.ηB, (mul_le_mul_of_nonneg_left hbr (by norm_num)).trans hF.s1,
     (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (mul_nonneg hbr0 hy0) hbr 2) hCul)

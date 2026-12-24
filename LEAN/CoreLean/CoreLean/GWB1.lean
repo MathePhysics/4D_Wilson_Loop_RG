@@ -1,5 +1,9 @@
-import CoreLean.GWW1
-import CoreLean.LocalUnitsLoc
+module
+
+public import CoreLean.GWW1
+public import CoreLean.LocalUnitsLoc
+
+@[expose] public section
 
 /-! # `lem:g-walks`: locality of `𝒢_□`
 

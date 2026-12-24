@@ -1,7 +1,11 @@
-import CoreLean.RelativeAverageLevels
-import CoreLean.RelativeAverageG
-import CoreLean.RelativeAverageCov
-import CoreLean.RelativeAverageLocal
+module
+
+public import CoreLean.RelativeAverageLevels
+public import CoreLean.RelativeAverageG
+public import CoreLean.RelativeAverageCov
+public import CoreLean.RelativeAverageLocal
+
+@[expose] public section
 
 /-! # The quotients of the transports of a moved configuration
 

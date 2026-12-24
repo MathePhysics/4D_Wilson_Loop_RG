@@ -1,4 +1,8 @@
-import Mathlib.Analysis.Calculus.FDeriv.Add
+module
+
+public import Mathlib.Analysis.Calculus.FDeriv.Add
+
+@[expose] public section
 
 /-!
 # The derivative of a map which commutes with a translation

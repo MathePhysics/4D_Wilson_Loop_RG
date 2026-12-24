@@ -1,6 +1,9 @@
-import CoreLean.GridCellsMeet
-import CoreLean.WalkLocalityFams
-import CoreLean.GridQData
+module
+
+public import CoreLean.GridCellsPi
+public import CoreLean.GridX0
+
+@[expose] public section
 
 /-! # The determinant terms under grid maps: the sets (`cor:determinant-locality`)
 
@@ -134,7 +137,7 @@ theorem image_cells {m n' : ℕ} (X : Finset (Tor (ellT G.T.L G.T.mT)))
   · intro hy
     obtain ⟨c, hc, hyc⟩ := Set.mem_iUnion₂.1 hy
     set z := G.τ.map (crd G.T 0 c) with hz
-    set u : Fin 4 → ℤ := fun i => (y' i - z i).valMinAbs with hu_def
+    set u : Fin 4 → ℤ := (fun i => (y' i - z i).valMinAbs) ∘ G.τ.σ with hu_def
     -- the distance of `y'` from the image centre is at most half the side
     have hd : 2 * Blocks.dinf y' z ≤ G.S.L ^ (m + n') := by
       have h1 : dist (G.T'.ef y') (G.cellMap c) ≤ piSide (S := G.T) m n' / 2 := by
@@ -149,23 +152,25 @@ theorem image_cells {m n' : ℕ} (X : Finset (Tor (ellT G.T.L G.T.mT)))
       have h4 : 2 * Blocks.dinf y' z ≤ G.T.L ^ (m + n') := by exact_mod_cast h3
       exact h4
     have hu : ∀ i, 2 * |u i| < (SequenceAverages.N0 G.T : ℤ) := fun i => by
-      have h1 : Blocks.cd (y' i - z i) ≤ Blocks.dinf y' z := Blocks.cd_le_dinf y' z i
-      have h2 : ((Blocks.cd (y' i - z i) : ℕ) : ℤ) = |u i| := Int.natCast_natAbs _
-      have h3 : (2 * Blocks.cd (y' i - z i) : ℤ) < SequenceAverages.N0 G.T := by exact_mod_cast (by omega)
+      have h1 : Blocks.cd (y' (G.τ.σ i) - z (G.τ.σ i)) ≤ Blocks.dinf y' z := Blocks.cd_le_dinf y' z (G.τ.σ i)
+      have h2 : ((Blocks.cd (y' (G.τ.σ i) - z (G.τ.σ i)) : ℕ) : ℤ) = |u i| := Int.natCast_natAbs _
+      have h3 : (2 * Blocks.cd (y' (G.τ.σ i) - z (G.τ.σ i)) : ℤ) < SequenceAverages.N0 G.T := by exact_mod_cast (by omega)
       rw [← h2]
       exact h3
     have hu' : ∀ i, 2 * |u i| < (SequenceAverages.N0 G.T' : ℤ) := fun i => by
-      have h1 : Blocks.cd (y' i - z i) ≤ Blocks.dinf y' z := Blocks.cd_le_dinf y' z i
-      have h2 : ((Blocks.cd (y' i - z i) : ℕ) : ℤ) = |u i| := Int.natCast_natAbs _
-      have h3 : (2 * Blocks.cd (y' i - z i) : ℤ) < SequenceAverages.N0 G.T' := by exact_mod_cast (by omega)
+      have h1 : Blocks.cd (y' (G.τ.σ i) - z (G.τ.σ i)) ≤ Blocks.dinf y' z := Blocks.cd_le_dinf y' z (G.τ.σ i)
+      have h2 : ((Blocks.cd (y' (G.τ.σ i) - z (G.τ.σ i)) : ℕ) : ℤ) = |u i| := Int.natCast_natAbs _
+      have h3 : (2 * Blocks.cd (y' (G.τ.σ i) - z (G.τ.σ i)) : ℤ) < SequenceAverages.N0 G.T' := by exact_mod_cast (by omega)
       rw [← h2]
       exact h3
     -- the preimage `crd c + u` lies in the cell of `c`
     have hdx : Blocks.dinf (ofs (crd G.T 0 c) u) (crd G.T 0 c) = Blocks.dinf y' z := by
       unfold Blocks.dinf
+      conv_rhs => rw [← Finset.map_univ_equiv G.τ.σ, Finset.sup_map]
       refine Finset.sup_congr rfl fun ν _ => ?_
       unfold Blocks.cd
       rw [vma_ofs_sub _ u hu ν]
+      rfl
     have hxX : ofs (crd G.T 0 c) u ∈ G.X := by
       rw [hXX]
       refine Set.mem_iUnion₂.2 ⟨c, hc, ?_⟩
@@ -180,7 +185,8 @@ theorem image_cells {m n' : ℕ} (X : Finset (Tor (ellT G.T.L G.T.mT)))
         _ = _ := by rw [dist_ef_eq, hdx]
         _ ≤ _ := h1
     refine ⟨ofs (crd G.T 0 c) u, hxX, ?_⟩
-    rw [G.τ.map_ofs (hcX c hc) hxX hu hu', ← hz]
+    rw [G.τ.map_ofs (hcX c hc) hxX hu hu', ← hz, hu_def, Function.comp_assoc, Equiv.self_comp_symm,
+      Function.comp_id]
     exact (ofs_vma z y').symm
 
 /-- **Every bond of the layers of the second setting whose first end is the image of a site of `X` is the image of a

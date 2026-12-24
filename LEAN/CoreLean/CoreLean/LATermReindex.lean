@@ -1,4 +1,8 @@
-import CoreLean.ParameterExpansion
+module
+
+public import CoreLean.ParameterExpansion
+
+@[expose] public section
 
 /-! # The terms of the parameter expansion under a reindexing of the parameters
 

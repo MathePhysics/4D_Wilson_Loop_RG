@@ -1,4 +1,8 @@
-import Mathlib.Analysis.SpecialFunctions.SmoothTransition
+module
+
+public import Mathlib.Analysis.SpecialFunctions.SmoothTransition
+
+@[expose] public section
 
 /-!
 # Smooth steps

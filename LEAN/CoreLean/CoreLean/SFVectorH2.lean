@@ -9,7 +9,11 @@ the fine model (`a₀ = 1`), at `𝐔 = e^{iX}` with links in `G^c`: for `u = G(
 * `Zop_apply'`: `𝒵u = -π(Δ(𝐔)u + D_𝐔D^*_𝐔u - Δ_𝐔u)`;
 * `localEqn_G`: the structure `LocalEqn` for `u`, `f = πJ`, `g_kν = πK_νk`.
 -/
-import CoreLean.SFVectorZ
+module
+
+public import CoreLean.SFVectorZ
+
+@[expose] public section
 
 open Finset Matrix
 open scoped Matrix.Norms.L2Operator

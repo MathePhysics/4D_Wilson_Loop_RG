@@ -15,8 +15,12 @@ them: the plaquettes of `M^i(U)` in `𝖡` are at most `2α(a_i/a_j)²` in `|·|
 hence at most `√N·2αL^{-2(j-i)}` in the operator norm (`lem:norms`(i)); the transports of `M^i(U)` from the
 centres of the blocks are `id` (the axial gauge); `M^{i+1}(U)(c̃) = M(M^i(U))(c̃)` (`def:average`).
 -/
-import CoreLean.BoxGeometry
-import CoreLean.AxialReference
+module
+
+public import CoreLean.BoxGeometry
+public import CoreLean.AxialReference
+
+@[expose] public section
 
 open Matrix
 open scoped Matrix.Norms.L2Operator

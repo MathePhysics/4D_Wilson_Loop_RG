@@ -1,4 +1,8 @@
-import CoreLean.LP5j
+module
+
+public import CoreLean.LP5j
+
+@[expose] public section
 
 /-! # `lem:layer-pair`(v), LP5k: the facts of the setting
 

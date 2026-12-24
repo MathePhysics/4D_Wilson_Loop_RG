@@ -9,8 +9,12 @@ bounded on the blocks of `ptsB` by `b(y)Σ_z e^{-(7/8)δd(y, z)}[μ]_z`, with `b
   `m₂a_y² ≤ K₂L⁴/L^{m_M}`);
 * `DFfac_bound`: the bounds on `ptsB`.
 -/
-import CoreLean.WalkUnitsS
-import CoreLean.WalkTheorem
+module
+
+public import CoreLean.WalkUnitsS
+public import CoreLean.WalkTheorem
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator
@@ -297,19 +301,19 @@ theorem DFfac_bound [NeZero N] (hM3 : 3 ≤ S.mM) (U : Config N (SequenceAverage
     have h1 := (hU x hx).1
     rw [hconv] at h1
     have hCu := Cu1_le hM hR (cubeT hM hR hq hme heM) hT q δ α₁ C1 hδ.le hcn.1 (hsite x hx).2
-    exact (norm_le_sqrt_hs _).trans ((mul_le_mul_of_nonneg_left
+    exact (CoreLean.opNorm_le_sqrt_mul_hs _).trans ((mul_le_mul_of_nonneg_left
       (h1.trans (mul_le_mul_of_nonneg_right hCu hsum0)) hsN).trans (le_of_eq (by ring)))
   · rw [Ffac_eq_FU hM hR hme heM U hq μ]
     have h1 := (hU x hx).2.1
     rw [hconv] at h1
     have hCu := Cu1_le hM hR (cubeT hM hR hq hme heM) hT q δ α₁ C1 hδ.le hcn.1 (hsite x hx).2
-    exact (norm_le_sqrt_hs _).trans ((mul_le_mul_of_nonneg_left
+    exact (CoreLean.opNorm_le_sqrt_mul_hs _).trans ((mul_le_mul_of_nonneg_left
       (h1.trans (mul_le_mul_of_nonneg_right hCu hsum0)) hsN).trans (le_of_eq (by ring)))
   · rw [Ffac_eq_FU hM hR hme heM U hq μ]
     have h1 := (hU x hx).2.2.2.2
     rw [hconv] at h1
     have hCu := Cu2_le hM hR (cubeT hM hR hq hme heM) hT q δ α₁ C1 C2 hC20 hcn.1 hcn.2 (hsite x hx).2
-    exact (norm_le_sqrt_hs _).trans ((mul_le_mul_of_nonneg_left
+    exact (CoreLean.opNorm_le_sqrt_mul_hs _).trans ((mul_le_mul_of_nonneg_left
       (h1.trans (mul_le_mul_of_nonneg_right hCu hsum0)) hsN).trans (le_of_eq (by ring)))
 /-- **`thm:walks`(iv) for the walk terms with a difference or the Laplacian on the result**: under the hypotheses of
 `walks_Gp`, for every walk `ω = (q₀, l)` and `y ∈ 𝐁`, the block norms of `D_{𝐔,ρ}G'_ωμ`, `D^*_{𝐔,ρ}G'_ωμ` at `y` are at

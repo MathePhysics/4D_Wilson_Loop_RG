@@ -1,5 +1,9 @@
-import CoreLean.RetainedConstraintRemainder
-import CoreLean.RetainedLandauOperatorsComplexAverage
+module
+
+public import CoreLean.RetainedConstraintRemainder
+public import CoreLean.RetainedLandauOperatorsComplexAverage
+
+@[expose] public section
 
 /-! Complex Lie preservation of the nonlinear constraint on the physical layer chart. -/
 
@@ -133,7 +137,7 @@ theorem retainedConstraintRemainder_lie_of_wide_regular (G : GaugeGroup N) (hGc 
   obtain ⟨a, ha, hData⟩ := layerAverageLevelData_of_wide_regular_lie G hGc hconn L hL hε
   refine ⟨a, ε, ha, hε, ?_⟩
   intro S hSL hm hR hRM ΩD hWide U α₀ hα₀ hU hReg X α₁ hα₁ hXc hX hSmall A hAc hA c
-  have hn := constraintRemainder_level_size S hm
+  have hn := CoreLean.SFBounds.hn_of_mM S hm
   obtain ⟨d⟩ := hData S hSL hR hn (retainedFluctuation_wideDom_of_isWide hWide) U α₀ hα₀ hU hReg
     X hXc α₁ hα₁ hX hSmall c.val
   exact (GaugeGroup.lieCSubmodule hG).smul_mem _ (hRows S hSL _ c.val hn ε hε.le le_rfl d.val d.property.1

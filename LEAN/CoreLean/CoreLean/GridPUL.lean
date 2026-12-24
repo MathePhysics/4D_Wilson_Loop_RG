@@ -1,4 +1,9 @@
-import CoreLean.GridPU
+module
+
+public import CoreLean.GridLayerInD
+public import CoreLean.GridPU
+
+@[expose] public section
 
 /-! # `lem:walk-locality-layers`: the partition of unity under a grid map, cubes of every level
 

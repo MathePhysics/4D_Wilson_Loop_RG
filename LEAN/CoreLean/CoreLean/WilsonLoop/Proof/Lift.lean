@@ -1,6 +1,10 @@
-import Mathlib.Data.List.GetD
-import CoreLean.WilsonLoop.Proof.Corners
-import CoreLean.WilsonLoop.Proof.Segments
+module
+
+public import Mathlib.Data.List.GetD
+public import CoreLean.WilsonLoop.Proof.Corners
+public import CoreLean.WilsonLoop.Proof.Segments
+
+@[expose] public section
 
 /-!
 # The lift of a loop to `ℤ⁴`

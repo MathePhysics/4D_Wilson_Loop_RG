@@ -1,5 +1,9 @@
-import CoreLean.UnitLatticeIVLandau
-import CoreLean.CubicCauchy
+module
+
+public import CoreLean.UnitLatticeIVLandau
+public import CoreLean.CubicCauchy
+
+@[expose] public section
 
 /-! # The current under the isometries of the torus
 
@@ -47,7 +51,7 @@ theorem current_config (hG : G.LieInput) {n : ℕ} [NeZero n] {a : ℂ} (ha : a 
     have e1 : pair1 a (RetainedUnit.isoForm P t U C) (RetainedUnit.isoForm P t U (current a hG U)) =
         pair1 a C (current a hG U) := by
       rw [← ConcretePairing.pairForm1_apply, ← ConcretePairing.pairForm1_apply, P.pairForm1_isoForm]
-    rw [SignedPerm.pair1_sub_right, h3, e1, sub_self]
+    rw [CoreLean.pair1_sub_right, h3, e1, sub_self]
   have hmem : ∀ μ x, (current a hG (P.config t U) - RetainedUnit.isoForm P t U (current a hG U)) μ x ∈ G.lieC :=
     fun μ x => (G.lieCSubmodule hG).sub_mem (current_mem a hG hUr μ x)
       (P.isoForm_lieC hG t U hU _ (current_mem a hG hU) μ x)
@@ -55,7 +59,7 @@ theorem current_config (hG : G.LieInput) {n : ℕ} [NeZero n] {a : ℂ} (ha : a 
   funext μ x
   have hp := SignedPerm.proj_zero_of_orth hG _ fun Z hZ => by
     have h := horth (single1 μ x Z) (SignedPerm.single1_mem hG μ x hZ)
-    rw [SignedPerm.pair1_single1] at h
+    rw [CoreLean.pair1_single1] at h
     exact (mul_eq_zero.1 h).resolve_left (pow_ne_zero 4 ha)
   rw [proj_of_mem hG (hmem μ x)] at hp
   exact hp

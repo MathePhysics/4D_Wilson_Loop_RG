@@ -1,5 +1,9 @@
-import CoreLean.RetainedSchauderComplete
-import CoreLean.SchauderVector
+module
+
+public import CoreLean.RetainedSchauderComplete
+public import CoreLean.SchauderVector
+
+@[expose] public section
 
 /-! The vector Schauder corollary on the physical torus Green operator. -/
 

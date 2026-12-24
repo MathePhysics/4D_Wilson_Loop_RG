@@ -1,5 +1,9 @@
-import CoreLean.LACubeB
-import CoreLean.BoxData1
+module
+
+public import CoreLean.BoxData1
+public import CoreLean.LACubeB
+
+@[expose] public section
 
 /-! # The box data `B^Z` of corresponding boxes
 
@@ -43,12 +47,14 @@ lemma nearA_map {h A : Form1 N (SequenceAverages.N0 G.T)} {h' A' : Form1 N (Sequ
 
 /-- **The trivial configurations of corresponding boxes correspond.** -/
 lemma zoneOne_map {j : ℕ} (Q : PairSetting hG G.S) (Q' : PairSetting hG G.S') (hj : j ≤ G.S.k) (hj' : j ≤ G.S'.k)
-    (Z : Set (Tor (ellT G.S.L G.S.mT))) (Z' : Set (Tor (ellT G.S'.L G.S'.mT))) (μ : Fin 4)
+    (Z : Set (Tor (ellT G.S.L G.S.mT))) (Z' : Set (Tor (ellT G.S'.L G.S'.mT))) (μ' μ : Fin 4)
     (x : Site (SequenceAverages.N0 G.T)) :
-    supportedConfigValue G.T' (G.T'.ef ⁻¹' Z') (zoneOne G.S' Q' Z' j hj') μ (G.τ.map x) =
+    supportedConfigValue G.T' (G.T'.ef ⁻¹' Z') (zoneOne G.S' Q' Z' j hj') μ' (G.τ.map x) =
       supportedConfigValue G.T (G.T.ef ⁻¹' Z) (zoneOne G.S Q Z j hj) μ x := by
   unfold zoneOne supportedConfigValue restrictSupport
   split_ifs <;> rfl
+
+variable [G.DirFixed]
 
 /-- **The box data of corresponding boxes correspond** (see the module documentation). -/
 theorem boxB_map {j : ℕ} (Q : PairSetting hG G.S) (hj : j ≤ G.S.k) (hj' : j ≤ G.S'.k) (hSmM : G.S'.mM = G.S.mM)
@@ -76,7 +82,7 @@ theorem boxB_map {j : ℕ} (Q : PairSetting hG G.S) (hj : j ≤ G.S.k) (hj' : j 
           (restrictSupport (zoneT G.S Q Z j hj) (SeqDom.ef (zoneT G.S Q Z j hj) ⁻¹' Z)
             (AverageHolo.moveC (fun _ _ => 1) (aC G.S • nearA (S := G.S) h A))) μ x := by
     intro μ x hx
-    have hx' : G.τ.map x ∈ bondsOf (G.T'.ef ⁻¹' Z') μ := hWW ▸ G.bondsOf_map hW hx
+    have hx' : G.τ.map x ∈ bondsOf (G.T'.ef ⁻¹' Z') μ := hWW ▸ G.bondsOf_map₁ hW hx
     obtain ⟨hh, hA⟩ := hhA μ x hx
     unfold supportedConfigValue restrictSupport
     rw [dif_pos (show (μ, G.τ.map x) ∈ supportBondSet G.T' (G.T'.ef ⁻¹' Z') from hx'),
@@ -87,15 +93,15 @@ theorem boxB_map {j : ℕ} (Q : PairSetting hG G.S) (hj : j ≤ G.S.k) (hj' : j 
       expU (Complex.I • (aC G.S • nearA (S := G.S) h A μ x)) * 1
     rw [G.nearA_map hh hA, show aC G.S' = aC G.S from G.aC_eq]
   have hO : ∀ μ x, x ∈ bondsOf (G.T.ef ⁻¹' Z) μ →
-      supportedConfigValue G.T' (G.T'.ef ⁻¹' Z') (zoneOne G.S' (Q.transport G.S' G.hL hSmM hmcS) Z' j hj') μ
+      supportedConfigValue G.T' (G.T'.ef ⁻¹' Z') (zoneOne G.S' (Q.transport G.S' G.hL hSmM hmcS) Z' j hj') (G.τ.σ μ)
           (G.τ.map x) = supportedConfigValue G.T (G.T.ef ⁻¹' Z) (zoneOne G.S Q Z j hj) μ x := fun μ x _ =>
-    G.zoneOne_map Q _ hj hj' Z Z' μ x
+    G.zoneOne_map Q _ hj hj' Z Z' (G.τ.σ μ) μ x
   unfold boxB
   exact (supportDeviation_eq (Q := derivedSeq G.S' hG (Q.transport G.S' G.hL hSmM hmcS).P
         (Q.transport G.S' G.hL hSmM hmcS).mc j hj' (Q.transport G.S' G.hL hSmM hmcS).mc_le Z')
       (P := (Q.transport G.S' G.hL hSmM hmcS).P) (hm := (Q.transport G.S' G.hL hSmM hmcS).m₁_le)
       (Y := Z') _ _).trans
-    ((G.devRow_push' hj hj' Q.mc_le hmcS Z Z' hW hΩ hΩX hmM hsm hsm' hrad _ _ hWW _ _ hO hV).trans
+    ((G.devRow_push' hj hj' Q.mc_le hmcS Z Z' hW hΩ hΩX hmM hsm hsm' hrad _ _ hWW _ _ hO (fun μ x hx => by rw [G.σ_fix]; exact hV μ x hx)).trans
       (congrArg (G.rowMap hj hj' Q.mc_le hmcS Z Z' hW hΩ hΩX hmM hsm hsm')
         (supportDeviation_eq (Q := derivedSeq G.S hG Q.P Q.mc j hj Q.mc_le Z) (P := Q.P) (hm := Q.m₁_le)
           (Y := Z) _ _).symm))

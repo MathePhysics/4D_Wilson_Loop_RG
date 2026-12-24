@@ -1,4 +1,8 @@
-import CoreLean.RetainedDivergenceFixedCubicTranspose
+module
+
+public import CoreLean.RetainedDivergenceFixedCubicTranspose
+
+@[expose] public section
 
 /-! The two concrete source decompositions of the retained potential gradients. -/
 

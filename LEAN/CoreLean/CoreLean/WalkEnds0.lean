@@ -1,4 +1,8 @@
-import CoreLean.WalkFamilies
+module
+
+public import CoreLean.WalkFamilies
+
+@[expose] public section
 
 /-! # Lists of cubes of composed walks
 

@@ -1,5 +1,9 @@
-import CoreLean.GridGWFam3
-import CoreLean.GridPW
+module
+
+public import CoreLean.GridDiag
+public import CoreLean.GridRC
+
+@[expose] public section
 
 /-! # The restrictions to blocks near a cube under grid maps
 
@@ -229,14 +233,14 @@ theorem famTransport_supKDpi [NeZero N] {GG : GaugeGroup N} (hG : GG.LieInput)
       (fun ω => ω.X) (fun ω => ω.X) (supWalk G.hD RW)
       (fun j Φ => ((((SequenceAverages.a0 G.T : ℝ) : ℂ)) • piL hG G.T).comp (supKD G.hme G.heM G.hD κ rQ j Φ))
       (supWalk G.hD' RW)
-      (fun j Φ => ((((SequenceAverages.a0 G.T' : ℝ) : ℂ)) • piL hG G.T').comp (supKD G.hme G.heM' G.hD' κ rQ j Φ)) := by
-  have hF : ∀ S : SeqDom, supFac S (some (false, κ)) = ((SequenceAverages.a0 S : ℝ) : ℂ) := fun S =>
+      (fun j Φ => ((((SequenceAverages.a0 G.T' : ℝ) : ℂ)) • piL hG G.T').comp (supKD G.hme G.heM' G.hD' (G.τ.σ κ) rQ j Φ)) := by
+  have hF : ∀ (S : SeqDom) (κ : Fin 4), supFac S (some (false, κ)) = ((SequenceAverages.a0 S : ℝ) : ℂ) := fun S κ =>
     if_neg (Option.some_ne_none _)
   refine ((G.famTransport_supDQ 𝔔 RW (some (false, κ)) false rQ).congr (fun j Φ => ?_) (fun j Φ => ?_)).comp_left
     _ _ fun g => G.cpiL_transport hG G.a0_eq g
   · rw [hF]
     simp only [Bool.false_eq_true, if_false, one_mul]
-  · rw [hF]
+  · rw [permSel_some, hF]
     simp only [Bool.false_eq_true, if_false, one_mul]
 
 /-- **`eq:walk-locality` for the family `πQ'G_a`** of `lem:sup-walks`. -/

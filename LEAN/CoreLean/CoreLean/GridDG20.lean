@@ -1,4 +1,9 @@
-import CoreLean.GridDG19
+module
+
+public import CoreLean.GridDetLoc5
+public import CoreLean.GridDG19
+
+@[expose] public section
 
 /-! # `lem:derived-grid-maps`, DG7d: functions on the layer bonds and the deviations
 

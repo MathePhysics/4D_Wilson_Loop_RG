@@ -5,7 +5,11 @@ A real function on the torus whose differences along the bonds are at most `m` i
 * `cd_step`: a non-zero residue `a` has `cd(a - 1) + 1 = cd a` or `cd(a + 1) + 1 = cd a`;
 * `lip_of_steps`: `|f(x) - f(x')| ≤ m·d₁(x, x')`, by induction on `d₁(x, x')`, one step towards `x'` at a time.
 -/
-import CoreLean.ShortestPaths
+module
+
+public import CoreLean.ShortestPaths
+
+@[expose] public section
 
 noncomputable section
 

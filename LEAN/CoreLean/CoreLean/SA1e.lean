@@ -1,4 +1,8 @@
-import CoreLean.SA1d
+module
+
+public import CoreLean.SA1d
+
+@[expose] public section
 
 /-! # `lem:space-admissible`, SA1e: a gauge on a box of `ℤ⁴` gives the representation `def:walk-cubes`(iv) on a set of sites
 

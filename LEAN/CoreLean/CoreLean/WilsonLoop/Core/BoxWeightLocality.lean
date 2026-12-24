@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.Core.MinimiserLocality
-import CoreLean.WilsonLoop.Core.TreatedBoxRegion
-import CoreLean.WilsonLoop.Lattice.ResampleComm
+module
+
+public import CoreLean.WilsonLoop.Core.MinimiserLocality
+public import CoreLean.WilsonLoop.Core.TreatedBoxRegion
+public import CoreLean.WilsonLoop.Lattice.ResampleComm
+
+@[expose] public section
 
 /-!
 # The measure `ν_X` of the box reads the field in `X` only

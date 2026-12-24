@@ -1,5 +1,9 @@
-import CoreLean.RetainedLandauGaugeRemainder
-import CoreLean.RetainedLandauOperatorsReal
+module
+
+public import CoreLean.RetainedLandauGaugeRemainder
+public import CoreLean.RetainedLandauOperatorsReal
+
+@[expose] public section
 
 /-! The exponential chart of the field after the Landau correction. -/
 

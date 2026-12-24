@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.Core.UnitAverageBridge
-import CoreLean.RelativeAverageStraight
-import CoreLean.AxialRegular
+module
+
+public import CoreLean.WilsonLoop.Core.UnitAverageBridge
+public import CoreLean.RelativeAverageStraight
+public import CoreLean.AxialRegular
+
+@[expose] public section
 
 /-!
 # The linear part of `eq:unit-average` at the trivial field: `q_c = L⁻⁴`
@@ -110,7 +114,7 @@ theorem siteL_ofs_eq_zero (y₀ : Site n) (c : Fin 4 → ℤ) {S : Set (Site n)}
 
 /-- The point `x` of the block with `y + offP x + j e_μ = y + h e_μ`: `x_μ = 2h - j`, `x_σ = h`
 for `σ ≠ μ`. -/
-private def linePt (h : ℕ) (μ : Fin 4) (j : ℕ) : Pts h :=
+def linePt (h : ℕ) (μ : Fin 4) (j : ℕ) : Pts h :=
   fun σ ↦ if σ = μ then ⟨2 * h - j, by omega⟩ else ⟨h, by omega⟩
 
 /-- On a lattice with at least `4h + 2` sites per side, the straight path `[x, x + L e_μ]` of the

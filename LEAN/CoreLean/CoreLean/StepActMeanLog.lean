@@ -8,8 +8,12 @@
 * `mean_log` ((ii)): the integral with a real mean does not vanish, and `Σ_X𝖤^ã(X)` is its logarithm, continued from the value `0`
   along the multiples `u𝖧^ã`, `u ∈ [0, 1]`, of the activities.
 -/
-import CoreLean.StepActMeanInt
-import CoreLean.ClusterRestrict
+module
+
+public import CoreLean.ClusterRestrict
+public import CoreLean.StepActMeanInt
+
+@[expose] public section
 
 open Set MeasureTheory Filter
 open scoped Classical Matrix Matrix.Norms.L2Operator Topology

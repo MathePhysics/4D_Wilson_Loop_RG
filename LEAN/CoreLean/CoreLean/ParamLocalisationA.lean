@@ -1,5 +1,9 @@
-import CoreLean.ParamMonoF
-import CoreLean.DetSetup
+module
+
+public import CoreLean.ParamMonoF
+public import CoreLean.DetSetup
+
+@[expose] public section
 
 /-!
 # `eq:parameter-localisation`, A: the cells of an enlarged cube are joined through its cells

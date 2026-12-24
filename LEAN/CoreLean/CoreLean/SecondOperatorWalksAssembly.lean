@@ -1,5 +1,9 @@
-import CoreLean.SecondOperatorWalksIII
-import CoreLean.MW4b2c
+module
+
+public import CoreLean.SecondOperatorWalksIII
+public import CoreLean.MW4b2c
+
+@[expose] public section
 
 /-!
 # `lem:second-operator-walks` on one sequence
@@ -190,7 +194,7 @@ theorem sow_perS {G : GaugeGroup N} (hG : G.LieInput) {RW : ℕ} (h28 : 28 ≤ S
     ωH KH
   have fk1 := fieldKind1_isBlockNorm (N := N) (S := S) β
   have sk1 := sourceKind1_isBlockNorm (N := N) (S := S)
-  have dk := dataKind_isBlockNorm (N := N) S (dataKind_hRM hR)
+  have dk := dataKind_isBlockNorm (N := N) S (CoreLean.WalkFamilies.L_le_RM hR)
   have dvk := divKind_isBlockNorm (N := N) (S := S) β
   have hL0 : 0 ≤ Real.log S.L := Real.log_nonneg (by exact_mod_cast S.Lpos)
   -- the rates `δ_D/2^k` from `LargeFor`

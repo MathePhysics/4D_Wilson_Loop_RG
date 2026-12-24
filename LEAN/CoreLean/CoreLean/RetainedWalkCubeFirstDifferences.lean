@@ -1,6 +1,10 @@
-import CoreLean.RetainedWalkCube
-import CoreLean.WalkVectorDirichletHolderValue
-import CoreLean.ShortestExists
+module
+
+public import CoreLean.RetainedWalkCube
+public import CoreLean.WalkVectorDirichletHolderValue
+public import CoreLean.ShortestExists
+
+@[expose] public section
 
 /-! The Hölder estimate from signed first differences on a walk cube. -/
 

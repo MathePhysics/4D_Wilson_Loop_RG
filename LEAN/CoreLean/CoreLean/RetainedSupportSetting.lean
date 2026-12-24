@@ -1,4 +1,8 @@
-import CoreLean.RetainedSupportStencils
+module
+
+public import CoreLean.RetainedSupportStencils
+
+@[expose] public section
 
 /-! The physical action, fibre and regularity as an instance of support restriction. -/
 
@@ -50,7 +54,7 @@ theorem supportCondition_inside (W : Set Fine) (q : SupportCondition S) :
   | plaquette j μ ν x => exact (supportPlaquetteLinks_inside S W μ ν x).symm
   | current j μ x => exact (supportCurrentLinks_inside S W μ x).symm
 
-private theorem supportCondition_off_active {W : Set Fine} (hW : SupportCollar S W)
+theorem supportCondition_off_active {W : Set Fine} (hW : SupportCollar S W)
     (q : SupportCondition S) (hq : q ∉ supportLocalConditions S W) :
     ∀ b ∈ supportConditionLinks S q, b ∉ supportInteriorBonds S := by
   cases q with
@@ -76,7 +80,7 @@ theorem supportCondition_local (hG : G.LieInput) (ε : ℝ) (U U' : Cfg)
     simp only [supportCondition]
     rw [support_current_local S hG U U' μ x h]
 
-private def supportToConfig (U : Link → GLN) : Cfg := fun μ x => U (μ, x)
+def supportToConfig (U : Link → GLN) : Cfg := fun μ x => U (μ, x)
 
 private def supportFromConfig (U : Cfg) : Link → GLN := fun b => U b.1 b.2
 

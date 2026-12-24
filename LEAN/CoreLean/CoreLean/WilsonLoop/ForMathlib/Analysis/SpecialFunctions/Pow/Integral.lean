@@ -1,4 +1,8 @@
-import Mathlib.Analysis.SpecialFunctions.Pow.Integral
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Pow.Integral
+
+@[expose] public section
 
 /-!
 # Local integrability of `‖x‖^{-s}`

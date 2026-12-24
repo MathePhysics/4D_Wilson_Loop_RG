@@ -1,6 +1,10 @@
-import CoreLean.RetainedTestField
-import CoreLean.SFTUReal
-import CoreLean.TestField
+module
+
+public import CoreLean.RetainedTestField
+public import CoreLean.SFTUReal
+public import CoreLean.TestField
+
+@[expose] public section
 
 /-! The exact test-field estimates from the concrete bump-field,
 gradient, averaging, and transpose formulas. -/

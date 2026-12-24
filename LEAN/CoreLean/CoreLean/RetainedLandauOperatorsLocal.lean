@@ -1,5 +1,9 @@
-import CoreLean.RetainedLandauOperatorsLocalGeometry
-import CoreLean.PairDirichletLevelData
+module
+
+public import CoreLean.RetainedLandauOperatorsLocalGeometry
+public import CoreLean.PairDirichletLevelData
+
+@[expose] public section
 
 /-! The local quadratic vertex for a regular pair on a wide domain. -/
 

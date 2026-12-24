@@ -1,8 +1,12 @@
-import CoreLean.NearDataMapTop
-import CoreLean.CubeLayer
-import CoreLean.NearDataGeom
-import CoreLean.NearGraph
-import CoreLean.NearFunctionWard
+module
+
+public import CoreLean.NearDataMapTop
+public import CoreLean.CubeLayer
+public import CoreLean.NearDataGeom
+public import CoreLean.NearGraph
+public import CoreLean.NearFunctionWard
+
+@[expose] public section
 
 /-! # The derivative of the data map: the layer `j`, a gradient, and a remainder far from `□^{∼2}`
 

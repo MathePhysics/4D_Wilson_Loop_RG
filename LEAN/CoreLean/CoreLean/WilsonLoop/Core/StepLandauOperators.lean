@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.Core.RegularFieldLandauOperators
-import CoreLean.WilsonLoop.Core.StepUnitData
-import CoreLean.WilsonLoop.Core.TorusProblemBridge
+module
+
+public import CoreLean.WilsonLoop.Core.RegularFieldLandauOperators
+public import CoreLean.WilsonLoop.Core.StepUnitData
+public import CoreLean.WilsonLoop.Core.TorusProblemBridge
+
+@[expose] public section
 
 /-!
 # `thm:landau-operators` at the fields of `𝔘(α)` of a sequence of domains

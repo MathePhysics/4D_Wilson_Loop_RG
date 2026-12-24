@@ -1,7 +1,11 @@
-import CoreLean.WilsonLoop.Core.MeanTransportTests
-import CoreLean.WilsonLoop.Core.Minimiser
-import CoreLean.WilsonLoop.Core.StepBonds
-import CoreLean.WilsonLoop.Core.StepTests
+module
+
+public import CoreLean.WilsonLoop.Core.MeanTransportTests
+public import CoreLean.WilsonLoop.Core.Minimiser
+public import CoreLean.WilsonLoop.Core.StepBonds
+public import CoreLean.WilsonLoop.Core.StepTests
+
+@[expose] public section
 
 /-!
 # The old test functions on the new region — `lem:old-tests`

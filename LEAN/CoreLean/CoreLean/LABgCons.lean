@@ -1,4 +1,9 @@
-import CoreLean.LAConsKfCongr
+module
+
+public import CoreLean.LAOldConstituents
+public import CoreLean.LAKActionU
+
+@[expose] public section
 
 /-! # The functions of the constituents at the restriction of the background
 

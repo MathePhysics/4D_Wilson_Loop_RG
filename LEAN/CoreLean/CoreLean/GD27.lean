@@ -1,4 +1,8 @@
-import CoreLean.GD26c
+module
+
+public import CoreLean.GD26c
+
+@[expose] public section
 
 /-! # `lem:g-walks`: the identity `G_0 = Σ_□ 𝓕_□`, the sets `Y^h(□)`, and the units of one cube
 

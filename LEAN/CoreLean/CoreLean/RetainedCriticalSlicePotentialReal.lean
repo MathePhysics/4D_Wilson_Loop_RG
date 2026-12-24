@@ -1,8 +1,12 @@
-import CoreLean.RetainedPotentialGradientReal
-import CoreLean.RetainedCriticalSecondEquation
-import CoreLean.RetainedVariationalMinimum
-import CoreLean.RetainedFluctuationPropagatorRealCurrent
-import CoreLean.RetainedDivergenceFixedAdjointInput
+module
+
+public import CoreLean.RetainedPotentialGradientReal
+public import CoreLean.RetainedCriticalSecondEquation
+public import CoreLean.RetainedVariationalMinimum
+public import CoreLean.RetainedFluctuationPropagatorRealCurrent
+public import CoreLean.RetainedDivergenceFixedAdjointInput
+
+@[expose] public section
 
 /-! The physical Vπ and its gradient on the real small-field chart. -/
 

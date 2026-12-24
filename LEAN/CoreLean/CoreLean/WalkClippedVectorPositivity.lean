@@ -1,6 +1,10 @@
-import CoreLean.WalkClippedVectorKernel
-import CoreLean.WalkVectorDirichlet
-import CoreLean.SFAssemblyDir
+module
+
+public import CoreLean.WalkClippedVectorKernel
+public import CoreLean.WalkVectorDirichlet
+public import CoreLean.SFAssemblyDir
+
+@[expose] public section
 
 /-! Positivity of the clipped vector Green operators at a real gauge field. -/
 

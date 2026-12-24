@@ -1,6 +1,10 @@
-import CoreLean.RetainedPairGeometry
-import CoreLean.RelativeAverageRef
-import CoreLean.ShortestExists
+module
+
+public import CoreLean.RetainedPairGeometry
+public import CoreLean.RelativeAverageRef
+public import CoreLean.ShortestExists
+
+@[expose] public section
 
 /-! # `lem:near-data-differences`: the Hölder bound at a pair of points
 

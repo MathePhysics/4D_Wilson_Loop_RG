@@ -1,6 +1,10 @@
-import CoreLean.CubeGaugeDef
-import CoreLean.RetainedLandauDivergenceStatement
-import CoreLean.P3S1
+module
+
+public import CoreLean.CubeGaugeDef
+public import CoreLean.RetainedLandauDivergenceStatement
+public import CoreLean.P3S1
+
+@[expose] public section
 
 /-! # `prop:cube-gauge`: the statement
 

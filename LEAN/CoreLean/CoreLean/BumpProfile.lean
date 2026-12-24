@@ -6,12 +6,16 @@ and `0` elsewhere, `β(s/n) = B_n(s)/n⁴` with `B_n(s) = s²(n - s)²` for `0 �
 `w(s) = v(s - 1) - v(s)`, `g(s) = (K/n)(u(s) + (n/2)w(s))` satisfy `Σ_ssg(s) = K`, `Σ_s(n - s)g(s) = 0`,
 `|g| ≤ 20Kn⁻²`, `|g(s + 1) - g(s)| ≤ 124Kn⁻³` (`n ≥ 3`, `K ≥ 0`).
 -/
-import CoreLean.TacticBase
-import Mathlib.Algebra.Order.Ring.Star
-import Mathlib.Algebra.CharP.Defs
-import Mathlib.Algebra.Order.Star.Int
-import Mathlib.Algebra.BigOperators.Field
-import Mathlib.Algebra.Order.Star.Real
+module
+
+public import CoreLean.TacticBase
+public import Mathlib.Algebra.Order.Ring.Star
+public import Mathlib.Algebra.CharP.Defs
+public import Mathlib.Algebra.Order.Star.Int
+public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Algebra.Order.Star.Real
+
+@[expose] public section
 
 open Finset
 

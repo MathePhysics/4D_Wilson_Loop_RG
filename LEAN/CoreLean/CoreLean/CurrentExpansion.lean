@@ -12,8 +12,12 @@ and `‖Ad_WY - Y‖ ≤ 2‖W - 1‖‖Y‖‖W⁻¹‖` (`norm_Ad_sub_le`). So
 `‖(𝖪(𝐔)A)_μ(x)‖ ≤ 60|a|⁻²ωm₀` (`norm_Kop_le`), which is at most `C₈|a|⁻²|𝐔(∂p) - 1|m₀`, `C₈ = 512N`, since
 `ω ≤ √N|𝐔(∂p) - 1|`.
 -/
-import CoreLean.OpNorm
-import CoreLean.Differences
+module
+
+public import CoreLean.OpNorm
+public import CoreLean.Differences
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 open Matrix Finset

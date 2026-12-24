@@ -1,5 +1,9 @@
-import CoreLean.RetainedLandauDivergenceScalar
-import CoreLean.HolderTelescope
+module
+
+public import CoreLean.RetainedLandauDivergenceScalar
+public import CoreLean.HolderTelescope
+
+@[expose] public section
 
 /-! Local Hölder envelopes from a scalar field and its weighted gradient. -/
 

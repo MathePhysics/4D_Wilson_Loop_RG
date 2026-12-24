@@ -1,5 +1,9 @@
-import CoreLean.LAIVDirect
-import CoreLean.LACritKFamily
+module
+
+public import CoreLean.LAIVDirect
+public import CoreLean.LACritKFamily
+
+@[expose] public section
 
 /-! # `prop:localised-action`(iv): `𝖪_𝔠` of the first kind is continuous in the parameter at a real pair
 

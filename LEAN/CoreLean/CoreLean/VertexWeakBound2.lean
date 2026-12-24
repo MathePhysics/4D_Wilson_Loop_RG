@@ -4,7 +4,11 @@
 * `kV_bound`: `‖k_μ(x)‖ ≤ 400(P(‖a‖Λ_A + Λ₀) + (K̄ + Ψ)(Λ_A + Λ₁))` (the count gives `138`);
 * `k0V_bound`: `‖k₀(x)‖ ≤ 400(P(Λ_A + Λ₁) + (K̄ + Ψ)(Λ_{dA} + Λ_R + ΦΛ₀))` (the count gives `48`).
 -/
-import CoreLean.VertexWeakBound
+module
+
+public import CoreLean.VertexWeakBound
+
+@[expose] public section
 
 open Matrix Complex
 open scoped Matrix.Norms.L2Operator
@@ -22,7 +26,7 @@ variable {U : Config N n} {A : Form1 N n} {l₂ : Form0 N n} {K : Form2 N n} {ψ
 
 /-- `‖brk X Y‖ ≤ 2βγ` from `‖X‖ ≤ β`, `‖Y‖ ≤ γ`. -/
 lemma brk_le_of {X Y : Mat} {β γ : ℝ} (hX : ‖X‖ ≤ β) (hY : ‖Y‖ ≤ γ) : ‖brk X Y‖ ≤ 2 * β * γ := by
-  have := norm_brk_le'' X Y
+  have := CoreLean.norm_brk_le' X Y
   have h0 : 0 ≤ ‖X‖ := norm_nonneg _
   have h1 : 0 ≤ ‖Y‖ := norm_nonneg _
   have : ‖X‖ * ‖Y‖ ≤ β * γ := mul_le_mul hX hY h1 (h0.trans hX)

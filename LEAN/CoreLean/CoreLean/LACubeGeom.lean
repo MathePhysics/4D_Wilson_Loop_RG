@@ -1,5 +1,9 @@
-import CoreLean.LACubeSplit
-import CoreLean.GridCellBase
+module
+
+public import CoreLean.LACubeSplit
+public import CoreLean.GridCellBase
+
+@[expose] public section
 
 /-! # The terms of a cube constituent: their scales and the near terms
 

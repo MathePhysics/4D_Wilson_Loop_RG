@@ -1,5 +1,9 @@
-import CoreLean.TW5
-import CoreLean.WalkScalarDirichletTransposeWalk
+module
+
+public import CoreLean.TW5
+public import CoreLean.WalkScalarDirichletTransposeWalk
+
+@[expose] public section
 
 /-! # `lem:transposed-walks`(ii): the Hölder bound of the length-zero transposed term with the identity source
 

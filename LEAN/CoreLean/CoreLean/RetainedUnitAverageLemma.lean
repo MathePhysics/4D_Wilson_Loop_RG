@@ -1,5 +1,9 @@
-import CoreLean.RetainedUnitAverageHolo
-import CoreLean.RetainedUnitAverageComplex
+module
+
+public import CoreLean.RetainedUnitAverageHolo
+public import CoreLean.RetainedUnitAverageComplex
+
+@[expose] public section
 
 /-!
 # `lem:unit-average-bond`: the statement

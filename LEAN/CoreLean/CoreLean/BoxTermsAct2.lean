@@ -1,5 +1,9 @@
-import CoreLean.NestedBoxesAct2
-import CoreLean.BoxTerms6
+module
+
+public import CoreLean.NestedBoxesAct2
+public import CoreLean.BoxTerms6
+
+@[expose] public section
 
 /-! # `lem:box-terms`(iii) for the action terms: the comparison of two nested boxes
 

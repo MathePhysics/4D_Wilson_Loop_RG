@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.LogDet
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockInverse
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochGaussian
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.LogDet
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockInverse
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochGaussian
+
+@[expose] public section
 
 /-!
 # Norms of the blocks, and the Hessian of `log det` of a block

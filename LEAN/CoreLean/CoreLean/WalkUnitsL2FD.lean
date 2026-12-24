@@ -7,7 +7,11 @@
 * `l2_shift_src`: `‖(∂_ρh)T_ρλ‖₂ ≤ 2m₁‖λ‖₂`;
 * `L2_FD_fw`: `‖gFD_{𝐔,ρ}λ‖₂ ≤ a_je^{2δ}e^{δ(L+2)}e^{-δd(y, y')}G_g·4C_*(1 + L²m₁a_{j'})‖λ‖₂`.
 -/
-import CoreLean.WalkUnitsL2D
+module
+
+public import CoreLean.WalkUnitsL2D
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

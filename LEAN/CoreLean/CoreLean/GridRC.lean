@@ -1,6 +1,13 @@
-import CoreLean.GridLink
-import CoreLean.SBW60
-import CoreLean.WalkProdIdx
+module
+
+public import CoreLean.SBW60
+public import CoreLean.WalkProdIdx
+public import CoreLean.GridSBI3
+public import CoreLean.GridRestr
+public import CoreLean.GridProd3
+public import CoreLean.GridLink
+
+@[expose] public section
 
 /-! # `eq:walk-locality` for the family of `R_C`
 
@@ -43,65 +50,6 @@ lemma cat2_X {I0 I1 : Type} {ω0 : I0 → RWalk hD₀ RW} {ω1 : I1 → RWalk hD
 end Cat
 
 section Centres
-
-/-- **A grid map keeps the block centres**: a site of `X` is the centre of its block of the level `j` iff its image is. -/
-theorem GridMap.cen_fixed_iff {S S' : SeqDom} {n : ℕ} {X : Set (Site (SequenceAverages.N0 S))} (τ : GridMap S S' n X)
-    {j : ℕ} (hjM : S.L ^ j ∣ S.L ^ (S.mM + n + 1)) (hjN : S.L ^ j ∣ SequenceAverages.N0 S)
-    (hjN' : S.L ^ j ∣ SequenceAverages.N0 S') (hh : 2 * (Blocks.half S.L j : ℤ) < (SequenceAverages.N0 S : ℤ))
-    (hh' : 2 * (Blocks.half S.L j : ℤ) < (SequenceAverages.N0 S' : ℤ)) (hodd : 2 * Blocks.half S.L j + 1 = S.L ^ j)
-    {x : Site (SequenceAverages.N0 S)} (hx : x ∈ X) :
-    Blocks.cen S.L j x = x ↔ Blocks.cen S.L j (τ.map x) = τ.map x := by
-  -- the offsets of the centres of `x` and of `τx` agree
-  have key : ∀ μ, ∃ t : ℤ, -(Blocks.half S.L j : ℤ) ≤ t ∧ t ≤ (Blocks.half S.L j : ℤ) ∧
-      Blocks.cen S.L j x μ = x μ + (t : ZMod (SequenceAverages.N0 S)) ∧
-      Blocks.cen S.L j (τ.map x) μ = τ.map x μ + (t : ZMod (SequenceAverages.N0 S')) := fun μ => by
-    have hmod := τ.val_modEq hjM hjN hjN' hx μ
-    have hr : ((τ.map x μ).val + Blocks.half S.L j) % S.L ^ j = ((x μ).val + Blocks.half S.L j) % S.L ^ j := by
-      have h1 : (((τ.map x μ).val + Blocks.half S.L j : ℕ) : ℤ) ≡ (((x μ).val + Blocks.half S.L j : ℕ) : ℤ)
-          [ZMOD (S.L ^ j : ℕ)] := by
-        push_cast
-        exact Int.ModEq.add_right _ hmod
-      exact Int.natCast_modEq_iff.1 h1
-    obtain ⟨r, hrd⟩ : ∃ r, r = ((x μ).val + Blocks.half S.L j) % S.L ^ j := ⟨_, rfl⟩
-    have hrlt : r < S.L ^ j := by rw [hrd]; exact Nat.mod_lt _ (by rw [← hodd]; omega)
-    have hr2 : r ≤ 2 * Blocks.half S.L j := by rw [← hodd] at hrlt; omega
-    refine ⟨(Blocks.half S.L j : ℤ) - (r : ℤ), by omega, by omega, ?_, ?_⟩
-    · show Blocks.cen1 S.L j (x μ) = _
-      rw [cen1_eq_add, ← hrd]
-      push_cast
-      ring
-    · show Blocks.cen1 S.L j (τ.map x μ) = _
-      rw [cen1_eq_add, hr, ← hrd]
-      push_cast
-      ring
-  -- an offset which vanishes in one torus vanishes in the other
-  have hz : ∀ {m : ℕ} [NeZero m] (t : ℤ), -(Blocks.half S.L j : ℤ) ≤ t → t ≤ (Blocks.half S.L j : ℤ) →
-      2 * (Blocks.half S.L j : ℤ) < (m : ℤ) → ((t : ZMod m) = 0 ↔ t = 0) := fun t h1 h2 hm => by
-    constructor
-    · intro h0
-      have := congrArg ZMod.valMinAbs h0
-      rwa [Blocks.valMinAbs_intCast (by omega) (by omega), ZMod.valMinAbs_zero] at this
-    · rintro rfl
-      simp
-  constructor
-  · intro h
-    funext μ
-    obtain ⟨t, h1, h2, hc, hc'⟩ := key μ
-    have h0 : (t : ZMod (SequenceAverages.N0 S)) = 0 := by
-      have := congrFun h μ
-      rw [hc] at this
-      simpa using this
-    rw [hc', (hz t h1 h2 hh').2 ((hz t h1 h2 hh).1 h0)]
-    simp
-  · intro h
-    funext μ
-    obtain ⟨t, h1, h2, hc, hc'⟩ := key μ
-    have h0 : (t : ZMod (SequenceAverages.N0 S')) = 0 := by
-      have := congrFun h μ
-      rw [hc'] at this
-      simpa using this
-    rw [hc, (hz t h1 h2 hh).2 ((hz t h1 h2 hh').1 h0)]
-    simp
 
 end Centres
 

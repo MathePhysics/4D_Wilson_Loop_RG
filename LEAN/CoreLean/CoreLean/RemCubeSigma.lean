@@ -1,6 +1,10 @@
-import CoreLean.RemCubeQuad
-import CoreLean.ParamTermCongr
-import CoreLean.ParamLocalisationE
+module
+
+public import CoreLean.RemCubeQuad
+public import CoreLean.ParamTermCongr
+public import CoreLean.ParamLocalisationE
+
+@[expose] public section
 
 /-! # The cube terms of a lift are formed from the field of the lift
 

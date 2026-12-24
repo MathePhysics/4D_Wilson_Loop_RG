@@ -1,4 +1,8 @@
-import CoreLean.NearDerivI
+module
+
+public import CoreLean.NearDerivI
+
+@[expose] public section
 
 /-! # `prop:near-derivatives`(vi): the field at two radii
 

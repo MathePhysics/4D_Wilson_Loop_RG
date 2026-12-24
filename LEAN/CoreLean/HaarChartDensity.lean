@@ -1,7 +1,11 @@
-import HaarChartDensity.Basic
-import HaarChartDensity.Nu
-import HaarChartDensity.Average
-import HaarChartDensity.Density
-import HaarChartDensity.Formula
-import HaarChartDensity.Charts
-import HaarChartDensity.ChangeOfVariables
+module
+
+public import HaarChartDensity.Basic
+public import HaarChartDensity.Nu
+public import HaarChartDensity.Average
+public import HaarChartDensity.Density
+public import HaarChartDensity.Formula
+public import HaarChartDensity.Charts
+public import HaarChartDensity.ChangeOfVariables
+
+@[expose] public section

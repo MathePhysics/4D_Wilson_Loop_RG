@@ -1,5 +1,9 @@
-import CoreLean.PairDirichletWideLayerInverse
-import CoreLean.WideDomain
+module
+
+public import CoreLean.PairDirichletWideLayerInverse
+public import CoreLean.WideDomain
+
+@[expose] public section
 
 /-! Uniform layer inversion on the manuscript's global wide-class regime. -/
 

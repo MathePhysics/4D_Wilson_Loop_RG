@@ -1,6 +1,10 @@
-import CoreLean.WalkParameterBridge
-import CoreLean.WalkProductII
-import CoreLean.AnalyticSeries
+module
+
+public import CoreLean.WalkParameterBridge
+public import CoreLean.WalkProductII
+public import CoreLean.AnalyticSeries
+
+@[expose] public section
 
 /-!
 # `lem:walk-expansion-parameters`: an operator with parameters

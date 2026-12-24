@@ -1,5 +1,9 @@
-import CoreLean.GridGcube
-import CoreLean.WalkScalarDirichletTranspose
+module
+
+public import CoreLean.WalkScalarDirichletTranspose
+public import CoreLean.GridLocal
+
+@[expose] public section
 
 /-! # The walk terms under grid maps: the abstract steps
 

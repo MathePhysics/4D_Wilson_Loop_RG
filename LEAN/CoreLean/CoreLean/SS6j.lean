@@ -1,5 +1,9 @@
-import CoreLean.SS6i
-import CoreLean.LP4v
+module
+
+public import CoreLean.SS6i
+public import CoreLean.LP4v
+
+@[expose] public section
 
 /-! # `prop:space-stability`(ii), SS6j: one chart for the disc on `Z`
 

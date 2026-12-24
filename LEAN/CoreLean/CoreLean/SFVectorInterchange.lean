@@ -7,7 +7,11 @@ torus, from `Gs_gradient_of`, `Gs_values_of` and `eq:sf-interchange` (`Dbw_eq_Df
 * `Gs_Dfw_src_of`: `|G(Σ_νD_{𝐔,ν}K_ν)(z)| ≤ a₀²·8e^{(7/8)δ₁(L+2)}C_ve^{-(7/8)δ₁d(y, y')}a_jΓ` for `K` supported in
   `Δ(y')` (at `j(y') = 0` the sources are placed in the blocks of `y(y' - e_ν)`, as in F502).
 -/
-import CoreLean.SFVectorLap
+module
+
+public import CoreLean.SFVectorLap
+
+@[expose] public section
 
 open Finset Matrix
 open scoped Matrix.Norms.L2Operator
@@ -31,17 +35,6 @@ local notation "RMS" => ((S.R * S.L ^ S.mM : ℕ) : ℝ)
 set_option quotPrecheck false in
 set_option hygiene false in
 local notation "jj" => (S.toDomSeq).sc
-
-omit S in
-/-- `|v + w| ≤ |v| + |w|` for families. -/
-lemma sqrt_nsq_add_le {m : ℕ} [NeZero N] (v w : Fin m → Mat) : √(nsq fun k => v k + w k) ≤ √(nsq v) + √(nsq w) := by
-  have hN0 : (0 : ℝ) < N := by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne N)
-  have hsN : 0 < Real.sqrt N := Real.sqrt_pos.2 hN0
-  have h := norm_add_le (vecOf (N := N) v) (vecOf (N := N) w)
-  have e : (vecOf (N := N) fun k => v k + w k) = vecOf v + vecOf w := by ext p; rfl
-  rw [← e, norm_vecOf_eq, norm_vecOf_eq, norm_vecOf_eq] at h
-  have : Real.sqrt N * √(nsq fun k => v k + w k) ≤ Real.sqrt N * (√(nsq v) + √(nsq w)) := by linarith
-  exact le_of_mul_le_mul_left this hsN
 
 omit S in
 lemma sqrt_nsq_sum_le {m : ℕ} [NeZero N] (w : Fin 4 → Fin m → Mat) :

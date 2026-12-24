@@ -1,4 +1,8 @@
-import CoreLean.VW4g2
+module
+
+public import CoreLean.VW4g2
+
+@[expose] public section
 
 /-! # `lem:vertex-walks` on one sequence from the families of its factors
 
@@ -72,18 +76,18 @@ lemma vwKC_congr (h : S.L = T.L) (hm : S.mM = T.mM) (δ : ℝ) : vwKC S δ = vwK
   simp only [vwKC, h, hm]
 
 lemma vwCR_congr (h : S.L = T.L) (RW N : ℕ) (δ BD BP : ℝ) : vwCR S RW N δ BD BP = vwCR T RW N δ BD BP := by
-  simp only [vwCR, c1_congrL h, h]
+  simp only [vwCR, CoreLean.SFBounds.c1_congr h, h]
 
 lemma vwCL_congr (h : S.L = T.L) (RW N : ℕ) (δ BD BP BG : ℝ) :
     vwCL S RW N δ BD BP BG = vwCL T RW N δ BD BP BG := by
-  simp only [vwCL, vwCR_congr h, c1_congrL h, h]
+  simp only [vwCL, vwCR_congr h, CoreLean.SFBounds.c1_congr h, h]
 
 lemma vwBx_congr (h : S.L = T.L) (hm : S.mM = T.mM) (RW N : ℕ) (δ BD BP BG Bt : ℝ) :
     vwBx S RW N δ BD BP BG Bt = vwBx T RW N δ BD BP BG Bt := by
   simp only [vwBx, vwCL_congr h, vwKC_congr h hm]
 
 lemma vwgC_congr (h : S.L = T.L) (RW : ℕ) (δ Bx By : ℝ) : vwgC S RW δ Bx By = vwgC T RW δ Bx By := by
-  simp only [vwgC, c1_congrL h, h]
+  simp only [vwgC, CoreLean.SFBounds.c1_congr h, h]
 
 end Congr
 

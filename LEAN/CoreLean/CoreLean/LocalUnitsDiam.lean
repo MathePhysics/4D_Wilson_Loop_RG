@@ -1,6 +1,10 @@
-import CoreLean.LocalUnitsCubeGeom
-import CoreLean.WalkUnitsL2W
-import CoreLean.WalkOneCube
+module
+
+public import CoreLean.LocalUnitsCubeGeom
+public import CoreLean.WalkUnitsL2W
+public import CoreLean.WalkOneCube
+
+@[expose] public section
 
 /-! # `lem:local-units`(iii): the weighted diameter of `□̃⁴`
 

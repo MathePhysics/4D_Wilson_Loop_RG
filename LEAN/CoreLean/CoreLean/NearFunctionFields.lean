@@ -1,7 +1,11 @@
-import CoreLean.NearFunctionArith
-import CoreLean.NearFunctionA
-import CoreLean.NearFunctionBnd
-import CoreLean.NearFnSum2
+module
+
+public import CoreLean.NearFunctionArith
+public import CoreLean.NearFunctionA
+public import CoreLean.NearFunctionBnd
+public import CoreLean.NearFnSum2
+
+@[expose] public section
 
 /-! # The hypotheses (a) and (b) of `lem:near-cancellation` for the near function
 

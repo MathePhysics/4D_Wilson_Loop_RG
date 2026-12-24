@@ -13,7 +13,11 @@ times the projection onto `𝔤^c`, which the core does not write), and its inve
 * `Xop`, `Rop`: `P = G'Q'^*(Q'G'^2Q'^*)^{-1}Q'G'` and `R = I - P` of `def:operators`(iii), with the compressed inverses;
   `R` and `P` are idempotent (`Rop_idem`, `Xop_idem`) and `Q'G'R = 0` up to the compression (`Q_G_Rop`).
 -/
-import Mathlib.Analysis.Complex.Basic
+module
+
+public import Mathlib.Analysis.Complex.Basic
+
+@[expose] public section
 
 noncomputable section
 

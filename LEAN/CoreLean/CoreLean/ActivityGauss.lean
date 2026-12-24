@@ -1,6 +1,10 @@
-import CoreLean.GaussCond
-import Mathlib.Analysis.Complex.Polynomial.Basic
-import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
+module
+
+public import CoreLean.GaussCond
+public import Mathlib.Analysis.Complex.Polynomial.Basic
+public import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
+
+@[expose] public section
 
 /-! # The conditioned Gaussian integral at a complex form (step E of the proof of `lem:activity-term`)
 

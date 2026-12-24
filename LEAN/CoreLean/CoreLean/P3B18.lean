@@ -1,5 +1,9 @@
-import CoreLean.P3B17
-import CoreLean.P3B13a
+module
+
+public import CoreLean.P3B17
+public import CoreLean.P3B13a
+
+@[expose] public section
 
 /-! # `lem:layer-pair`(i), P3B18: the deviation with values in `𝔤^c`
 
@@ -259,7 +263,7 @@ theorem supported_deviation_lieC [NeZero N] (G : GaugeGroup N) (hG : G.LieInput)
     have hScale : (T.L : ℝ) ^ 2 * α₀ * K ^ (d + 1) = α₀ * (a0 T / sp T.L T.k d) ^ 2 := by
       have hCancel : (T.L : ℝ) ^ 2 * K = 1 := by
         rw [hK, mul_inv_cancel₀ (pow_ne_zero 2 hLpos.ne')]
-      rw [fine_ratio_sq' T d, ← hK, pow_succ]
+      rw [CoreLean.RetainedStraddlingRegularity.fine_ratio_sq T d, ← hK, pow_succ]
       calc (T.L : ℝ) ^ 2 * α₀ * (K ^ d * K) = α₀ * K ^ d * ((T.L : ℝ) ^ 2 * K) := by ring
         _ = α₀ * K ^ d := by rw [hCancel, mul_one]
     have hPlR : ∀ ν' κ x, Lat (Lz (hS T)) 0 x → Rg (hS T) (d + 1) μ 0 x →
@@ -270,7 +274,7 @@ theorem supported_deviation_lieC [NeZero N] (G : GaugeGroup N) (hG : G.LieInput)
       intro ν' κ x _ r₀ r₁ r₂ r₃
       by_cases hνκ : ν' = κ
       · subst κ
-        rw [plaq_self, Units.val_one, sub_self, hs_zero']
+        rw [plaq_self, Units.val_one, sub_self, CoreLean.SupportCont.hs_zero]
         have : (0 : ℝ) ≤ K := by positivity
         positivity
       · change _ ≤ (T.L : ℝ) ^ 2 * α₀ * K ^ (d + 1)

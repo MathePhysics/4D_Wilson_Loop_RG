@@ -1,9 +1,12 @@
-import CoreLean.LAConn3
-import CoreLean.LAConn4
-import CoreLean.LATilde
-import CoreLean.CubeGeometry
-import CoreLean.RemCubeLift
-import CoreLean.ParamLocalisationD
+module
+
+public import CoreLean.LAConn4
+public import CoreLean.CubeGeometry
+public import CoreLean.RemCubeLift
+public import CoreLean.ParamLocalisationD
+public import CoreLean.LAConn3
+
+@[expose] public section
 
 /-! # Enlargements, parameters joined to a centre, and domains
 

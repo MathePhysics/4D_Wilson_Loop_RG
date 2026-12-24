@@ -1,4 +1,8 @@
-import CoreLean.MW1
+module
+
+public import CoreLean.MW1
+
+@[expose] public section
 
 /-! # The doubled walk `ω̂` (before `lem:minimiser-walks`)
 

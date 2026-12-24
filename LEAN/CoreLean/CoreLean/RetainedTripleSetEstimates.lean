@@ -1,6 +1,10 @@
-import CoreLean.RetainedTripleSetChart
-import CoreLean.RetainedTripleSetUniformBudget
-import CoreLean.RetainedTripleRegionalChart
+module
+
+public import CoreLean.RetainedTripleSetChart
+public import CoreLean.RetainedTripleSetUniformBudget
+public import CoreLean.RetainedTripleRegionalChart
+
+@[expose] public section
 
 /-! The chart budgets supplied by the actual regional cubic and curvature estimates. -/
 

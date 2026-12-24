@@ -1,4 +1,8 @@
-import CoreLean.LP4Gb
+module
+
+public import CoreLean.LP4Gb
+
+@[expose] public section
 
 /-! # `lem:layer-pair`(iv), LP4y: the plaquettes and the current of a gauge transform on `X^{∼−2}`
 

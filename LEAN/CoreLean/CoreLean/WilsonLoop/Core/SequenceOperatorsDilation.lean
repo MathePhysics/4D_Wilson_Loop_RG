@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.Core.CompressedInverseConj
-import CoreLean.WilsonLoop.Core.SequenceOperatorsCast
-import CoreLean.WilsonLoop.Core.SeqDomDilation
+module
+
+public import CoreLean.WilsonLoop.Core.CompressedInverseConj
+public import CoreLean.WilsonLoop.Core.SequenceOperatorsCast
+public import CoreLean.WilsonLoop.Core.SeqDomDilation
+
+@[expose] public section
 
 /-!
 # The operators of a sequence under a dilation — covariance of `Q`, `Q^*`, `G'`, `R`, `Δ_𝖺`, `G`

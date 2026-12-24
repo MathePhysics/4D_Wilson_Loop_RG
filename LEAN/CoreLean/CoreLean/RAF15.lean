@@ -1,5 +1,9 @@
-import CoreLean.RAF14
-import CoreLean.RetainedFluctuationPropagatorGauge
+module
+
+public import CoreLean.RAF14
+public import CoreLean.RetainedFluctuationPropagatorGauge
+
+@[expose] public section
 
 /-! # `prop:action-fluctuation`, RAF15: `⟨𝒜₁, J⟩ = 0`
 

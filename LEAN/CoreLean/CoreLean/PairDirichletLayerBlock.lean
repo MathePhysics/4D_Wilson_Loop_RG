@@ -1,6 +1,10 @@
-import CoreLean.BlockFormWideDirichlet
-import CoreLean.ConcreteAverageWeighted
-import CoreLean.GaugeCoercive
+module
+
+public import CoreLean.BlockFormWideDirichlet
+public import CoreLean.ConcreteAverageWeighted
+public import CoreLean.GaugeCoercive
+
+@[expose] public section
 
 /-! The scaled layer block on the retained bonds of the Dirichlet domain. -/
 
@@ -21,12 +25,12 @@ local notation "logM" => fun W : Matˣ => LogM (W : Mat)
 local notation "Q[" U "]" => Qseq S (fun _ => True) logM U
 local notation "Qs[" U "]" => QseqStar S (fun _ => True) logM U
 
-private def projectFlatL {G : GaugeGroup N} (hG : G.LieInput) : Mat →ₗ[ℂ] lieCE hG where
+def projectFlatL {G : GaugeGroup N} (hG : G.LieInput) : Mat →ₗ[ℂ] lieCE hG where
   toFun X := ⟨flat (piProj hG X), (mem_lieCE hG).mpr (proj_mem hG X)⟩
   map_add' X Y := by apply Subtype.ext; simp only [proj_add, map_add, Submodule.coe_add]
   map_smul' a X := by apply Subtype.ext; simp only [proj_smul, map_smul, Submodule.coe_smul, RingHom.id_apply]
 
-private def layerLieMatrixL {G : GaugeGroup N} (hG : G.LieInput) : lieCE hG →ₗ[ℂ] Mat :=
+def layerLieMatrixL {G : GaugeGroup N} (hG : G.LieInput) : lieCE hG →ₗ[ℂ] Mat :=
   flat.symm.toLinearMap ∘ₗ (lieCE hG).subtype
 
 /-- The matrix at a layer bond, after undoing the input scaling in the

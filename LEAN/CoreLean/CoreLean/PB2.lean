@@ -1,4 +1,8 @@
-import CoreLean.US5a
+module
+
+public import CoreLean.US5a
+
+@[expose] public section
 
 /-! # `lem:perturbed-block-inverse` with the family of `(Y + 𝒵)^{-1} - Y^{-1}`
 
@@ -63,7 +67,7 @@ theorem pbi_split (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R)
   let KW := fun (t : JW) (Φ : Quad S N) => -((KZ t.1.1 Φ).comp (KY t.1.2 Φ))
   let JP := {w : IY × List JW // w.2 ≠ [] ∧ (w.2.head?.elim True fun t => (ωY w.1).Linked (ωZ t.1.1)) ∧
     w.2.IsChain fun t t' => (ωY t.1.2).Linked (ωZ t'.1.1)}
-  have dk := dataKind_isBlockNorm (N := N) S (dataKind_hRM hR)
+  have dk := dataKind_isBlockNorm (N := N) S (CoreLean.WalkFamilies.L_le_RM hR)
   have hδD : 0 < δD := lt_min (by positivity) hδ'
   have hRM0 : (0 : ℝ) ≤ RM := by show (0 : ℝ) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ); positivity
   obtain ⟨Pi, Pii⟩ := walk_expansion_product (hD := hD) (RW := RW) G h28 hsep

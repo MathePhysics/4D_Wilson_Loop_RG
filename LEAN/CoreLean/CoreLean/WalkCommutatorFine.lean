@@ -8,7 +8,11 @@
   `y = y(x)`, the sum over the block of `y`;
 * `DeltaS_comm`: the sum of the two.
 -/
-import CoreLean.WalkCubeOps
+module
+
+public import CoreLean.WalkCubeOps
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

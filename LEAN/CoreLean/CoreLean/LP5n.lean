@@ -1,4 +1,8 @@
-import CoreLean.LP5m
+module
+
+public import CoreLean.LP5m
+
+@[expose] public section
 
 /-! # `lem:layer-pair`(v), LP5n: the clauses of (v) for two charts
 

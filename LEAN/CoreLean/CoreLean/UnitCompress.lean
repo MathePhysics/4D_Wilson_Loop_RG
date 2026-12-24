@@ -1,4 +1,8 @@
-import CoreLean.LieLeaves
+module
+
+public import CoreLean.LieLeaves
+
+@[expose] public section
 
 /-!
 # The unit terms absorb the compression to a set containing the bonds of `□̃⁰`

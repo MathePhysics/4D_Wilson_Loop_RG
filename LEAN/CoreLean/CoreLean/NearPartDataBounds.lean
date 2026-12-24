@@ -1,5 +1,9 @@
-import CoreLean.NearPartData
-import CoreLean.NearPartSizes
+module
+
+public import CoreLean.NearPartData
+public import CoreLean.NearPartSizes
+
+@[expose] public section
 
 /-! # `lem:near-part-space`: `B_Q` and `δB_Q` satisfy `eq:near-cancellation-data`
 

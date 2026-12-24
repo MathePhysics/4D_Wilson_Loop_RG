@@ -1,5 +1,9 @@
-import CoreLean.RetainedCubicGradient
-import CoreLean.RetainedLandauDivergenceInverse
+module
+
+public import CoreLean.RetainedCubicGradient
+public import CoreLean.RetainedLandauDivergenceInverse
+
+@[expose] public section
 
 /-! The regional order-minus-three estimate for the curvature part of the Hessian. -/
 

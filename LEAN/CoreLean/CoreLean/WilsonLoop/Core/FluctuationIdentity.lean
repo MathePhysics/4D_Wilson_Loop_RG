@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.ActivityAnalytic
-import CoreLean.WilsonLoop.Core.BackgroundConditioning
+module
+
+public import CoreLean.WilsonLoop.Core.ActivityAnalytic
+public import CoreLean.WilsonLoop.Core.BackgroundConditioning
+
+@[expose] public section
 
 /-!
 # The polymer representation of the fluctuation integral — `lem:fluctuation-identity`(i),(ii)

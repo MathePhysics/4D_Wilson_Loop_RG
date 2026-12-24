@@ -1,10 +1,14 @@
-import CoreLean.WalkVectorDirichletWideMixedHolder
-import CoreLean.WalkVectorDirichletWideProjection
-import CoreLean.WalkVectorDirichletWideElliptic
-import CoreLean.WalkVectorDirichletMixedSummation
-import CoreLean.WalkVectorDirichletMixedThreshold
-import CoreLean.WalkVectorDirichletScaledWeight
-import CoreLean.WalkVectorDirichletMixedRemainder
+module
+
+public import CoreLean.WalkVectorDirichletWideMixedHolder
+public import CoreLean.WalkVectorDirichletWideProjection
+public import CoreLean.WalkVectorDirichletWideElliptic
+public import CoreLean.WalkVectorDirichletMixedSummation
+public import CoreLean.WalkVectorDirichletMixedThreshold
+public import CoreLean.WalkVectorDirichletScaledWeight
+public import CoreLean.WalkVectorDirichletMixedRemainder
+
+@[expose] public section
 
 /-! The first differentiated vector remainder under wide-field regularity. -/
 

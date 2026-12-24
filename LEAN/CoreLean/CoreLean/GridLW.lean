@@ -1,4 +1,9 @@
-import CoreLean.GridVWFam2
+module
+
+public import CoreLean.GridDW
+public import CoreLean.GridVWFam2
+
+@[expose] public section
 
 /-! # The families of `lem:landau-walks` under grid maps
 

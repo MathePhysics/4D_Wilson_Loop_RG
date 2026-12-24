@@ -1,5 +1,9 @@
-import CoreLean.NearFunctionKernel
-import CoreLean.CoverConstants
+module
+
+public import CoreLean.NearFunctionKernel
+public import CoreLean.CoverConstants
+
+@[expose] public section
 
 /-! # The arithmetic of the constants of `lem:near-function`
 

@@ -1,5 +1,9 @@
-import CoreLean.LatticesTorus
-import CoreLean.Distance
+module
+
+public import CoreLean.LatticesTorus
+public import CoreLean.Distance
+
+@[expose] public section
 
 /-!
 # The cells of a grid of the torus which meet a small closed cube are joined through cells which share a wall

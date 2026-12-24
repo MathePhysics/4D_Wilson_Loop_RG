@@ -1,6 +1,10 @@
-import CoreLean.RetainedBackgroundMovedDataBound
-import CoreLean.RetainedCriticalRegularData
-import CoreLean.RetainedSupportDataLocality
+module
+
+public import CoreLean.RetainedBackgroundMovedDataBound
+public import CoreLean.RetainedCriticalRegularData
+public import CoreLean.RetainedSupportDataLocality
+
+@[expose] public section
 
 /-! Real regularity of the actual exponentially moved layer data. -/
 namespace CoreLean.RetainedVariational

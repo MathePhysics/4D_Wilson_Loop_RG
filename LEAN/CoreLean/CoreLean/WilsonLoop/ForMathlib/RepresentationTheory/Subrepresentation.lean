@@ -1,4 +1,8 @@
-import Mathlib.RepresentationTheory.Intertwining
+module
+
+public import Mathlib.RepresentationTheory.Intertwining
+
+@[expose] public section
 
 /-!
 # Images and preimages of subrepresentations

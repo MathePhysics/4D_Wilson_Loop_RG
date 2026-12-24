@@ -1,7 +1,11 @@
-import CoreLean.GWK1
-import CoreLean.WalkClippedVectorKernel
-import CoreLean.WalkDirichletEllipticInputs
-import CoreLean.SBW42
+module
+
+public import CoreLean.GWK1
+public import CoreLean.WalkClippedVectorKernel
+public import CoreLean.WalkDirichletEllipticInputs
+public import CoreLean.SBW42
+
+@[expose] public section
 
 /-! # `lem:g-walks`: `K(h_□)G_□h_□` on a single block at a configuration small on `□̃⁵`
 

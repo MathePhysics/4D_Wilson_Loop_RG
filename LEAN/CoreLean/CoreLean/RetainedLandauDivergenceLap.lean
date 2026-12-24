@@ -1,4 +1,8 @@
-import CoreLean.RetainedLandauDivergence
+module
+
+public import CoreLean.RetainedLandauDivergence
+
+@[expose] public section
 
 /-! The uncompressed equation of the scalar gauge function on the retained domain. -/
 

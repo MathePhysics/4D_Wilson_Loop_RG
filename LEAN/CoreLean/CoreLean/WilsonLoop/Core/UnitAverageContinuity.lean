@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.CoordinateSetting
-import CoreLean.AverageHoloLogRel
+module
+
+public import CoreLean.WilsonLoop.Core.CoordinateSetting
+public import CoreLean.AverageHoloLogRel
+
+@[expose] public section
 
 /-!
 # The maps of `def:unit-average` depend continuously on the configuration

@@ -1,5 +1,10 @@
-import CoreLean.ParameterExpansion
-import CoreLean.AnalyticIntegral
+module
+
+public import CoreLean.ParameterExpansion
+public import CoreLean.AnalyticIntegral
+public import Mathlib.RingTheory.Finiteness.Prod
+
+@[expose] public section
 
 /-!
 # The term `f_σ` of a family `f(w, ·)` is holomorphic in `w`

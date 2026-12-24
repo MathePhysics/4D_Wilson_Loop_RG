@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.Core.MarkedActivity
-import CoreLean.WilsonLoop.Core.MeanIntegral
-import CoreLean.WilsonLoop.Core.VacuumActivityBound
+module
+
+public import CoreLean.WilsonLoop.Core.MarkedActivity
+public import CoreLean.WilsonLoop.Core.MeanIntegral
+public import CoreLean.WilsonLoop.Core.VacuumActivityBound
+
+@[expose] public section
 
 /-!
 # The activity of a marked polymer — the forms of `lem:marked-activity`

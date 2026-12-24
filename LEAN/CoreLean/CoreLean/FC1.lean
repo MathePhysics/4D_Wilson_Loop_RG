@@ -1,6 +1,10 @@
-import CoreLean.FT4
-import CoreLean.SequenceOperators
-import CoreLean.CurrentExpansion
+module
+
+public import CoreLean.FT4
+public import CoreLean.SequenceOperators
+public import CoreLean.CurrentExpansion
+
+@[expose] public section
 
 /-! # `def:formal-current`, FC1: the formal current, and the first special case of `prop:far-terms`
 

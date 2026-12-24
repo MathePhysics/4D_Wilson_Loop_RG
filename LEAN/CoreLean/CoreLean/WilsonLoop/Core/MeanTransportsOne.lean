@@ -1,7 +1,11 @@
-import CoreLean.RelativeAverageRef
-import CoreLean.WilsonLoop.Core.MultiscaleBridge
-import CoreLean.WilsonLoop.Core.SequenceMeanTransports
-import CoreLean.WilsonLoop.Core.UnitConfigAnalytic
+module
+
+public import CoreLean.RelativeAverageRef
+public import CoreLean.WilsonLoop.Core.MultiscaleBridge
+public import CoreLean.WilsonLoop.Core.SequenceMeanTransports
+public import CoreLean.WilsonLoop.Core.UnitConfigAnalytic
+
+@[expose] public section
 
 /-!
 # The transports read at the trivial configuration are means

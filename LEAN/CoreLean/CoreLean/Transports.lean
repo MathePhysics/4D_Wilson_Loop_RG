@@ -12,7 +12,11 @@ at most the factor `1 + 6‖A'(b)‖` (`eq:adjoint-lipschitz`), a path from `Ω_
 stays in `Ω_{j-1}` (`eq:separation`, `RM ≥ L`), and `(1 + 6Lα₁/a_j)^{a_j} ≤ e^{6Lα₁} ≤ 2`; the lower bound is
 the upper bound for the reversed path; `eq:transport-comparison` is the telescoping sum, from the right.
 -/
-import CoreLean.SupportContinuation
+module
+
+public import CoreLean.SupportContinuation
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 open Matrix
@@ -250,13 +254,11 @@ def BondsIn (i : ℕ) (γ : List (Bond n)) : Prop := ∀ b ∈ γ, b.site ∈ S.
 def RegA (A' : Form1 N n) (α₁ : ℝ) : Prop :=
   ∀ i ≤ S.k, ∀ μ x, x ∈ S.Ω i → x + unit n μ ∈ S.Ω i → ‖A' μ x‖ ≤ α₁ / (S.L : ℝ) ^ i
 
-lemma L_pos' : (0 : ℝ) < S.L := by have := S.three_le_L; positivity
-
 /-- On a bond of `Ω_{j-1}`, `‖A'(b)‖ ≤ Lα₁a_j⁻¹`. -/
 lemma bondA_le {A' : Form1 N n} {α₁ : ℝ} (hreg : RegA S A' α₁) (hα0 : 0 ≤ α₁) {j : ℕ}
     (hj : j ≤ S.k) {b : Bond n} (hb : b.site ∈ S.Ω (j - 1) ∧ b.plus ∈ S.Ω (j - 1)) :
     ‖bondA A' b‖ ≤ S.L * α₁ / (S.L : ℝ) ^ j := by
-  have hL := L_pos' S
+  have hL := CoreLean.Blocks.DomSeq.L_pos S
   have hle : ‖bondA A' b‖ ≤ α₁ / (S.L : ℝ) ^ (j - 1) := by
     obtain ⟨x, μ, s⟩ := b
     cases s
@@ -289,7 +291,7 @@ lemma two_bound {nm : Mat → ℝ} (h : NormLike nm) (A' : Form1 N n) (U : Confi
     (hα : 32 * S.L * α₁ ≤ 1) (hreg : RegA S A' α₁) (hα0 : 0 ≤ α₁) {j : ℕ} (hj : j ≤ S.k)
     {γ : List (Bond n)} (hγ : BondsIn S (j - 1) γ) (hlen : γ.length ≤ S.L ^ j) (Y : Mat) :
     nm (Ad ((expMul 1 A' U).hol γ) Y) ≤ 2 * nm Y := by
-  have hL := L_pos' S
+  have hL := CoreLean.Blocks.DomSeq.L_pos S
   have hp : (0 : ℝ) < (S.L : ℝ) ^ j := pow_pos hL _
   set t := 6 * (S.L * α₁ / (S.L : ℝ) ^ j)
   have hbond : ∀ b ∈ γ, ‖bondA A' b‖ ≤ 1 / 32 ∧ 6 * ‖bondA A' b‖ ≤ t := by
@@ -321,7 +323,7 @@ theorem transports {nm : Mat → ℝ} (h : NormLike nm) (hRM : (S.L : ℝ) ≤ S
     (hs : s ∈ S.Ω j) {γ : List (Bond n)} (hγ : IsPath s γ) (hlen : γ.length ≤ S.L ^ j) (Z : Mat) :
     nm (Ad ((expMul 1 A' U).hol γ) Z) ≤ 2 * nm Z ∧ nm Z ≤ 2 * nm (Ad ((expMul 1 A' U).hol γ) Z) := by
   have hα0 := alpha_nonneg S hreg
-  have hL := L_pos' S
+  have hL := CoreLean.Blocks.DomSeq.L_pos S
   -- the path stays in `Ω_{j-1}`
   have hRMj : (S.L : ℝ) ^ j ≤ S.RM * (S.L : ℝ) ^ (j - 1) := by
     have : (S.L : ℝ) ^ j ≤ S.L * (S.L : ℝ) ^ (j - 1) := by
@@ -366,7 +368,7 @@ theorem transports_near {nm : Mat → ℝ} (h : NormLike nm) (hRM : 3 * (S.L : �
     nm (Ad ((expMul 1 A' U).hol γ) Z - Ad (U.hol γ) Z) ≤
       12 * S.L * α₁ * (γ.length / (S.L : ℝ) ^ j) * nm Z := by
   have hα0 := alpha_nonneg S hreg
-  have hL := L_pos' S
+  have hL := CoreLean.Blocks.DomSeq.L_pos S
   have hps : Blocks.d1 s p ≤ γ.length := by
     rcases hp with rfl | ⟨b, hb, rfl | rfl⟩
     · rw [d1_self]; exact Nat.zero_le _

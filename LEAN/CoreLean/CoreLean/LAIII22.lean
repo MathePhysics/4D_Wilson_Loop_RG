@@ -1,7 +1,11 @@
-import CoreLean.LAIII19
-import CoreLean.LAIII20
-import CoreLean.LAIII21
-import CoreLean.LAPairFamily
+module
+
+public import CoreLean.LAIII20
+public import CoreLean.LAIII19
+public import CoreLean.LAIII21
+public import CoreLean.LAPairFamily
+
+@[expose] public section
 
 /-! # `prop:localised-action`(iii): the bound of the constituents of the third kind
 

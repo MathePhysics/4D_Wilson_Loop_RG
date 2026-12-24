@@ -1,6 +1,10 @@
-import CoreLean.SBW10
-import CoreLean.SBW4
-import CoreLean.SFFineLocal
+module
+
+public import CoreLean.SBW10
+public import CoreLean.SBW4
+public import CoreLean.SFFineLocal
+
+@[expose] public section
 
 /-! # `lem:scalar-block-inverse-walks`: the locality of `X_□` and `G'_□`
 

@@ -8,7 +8,11 @@ that grid iff membership depends only on the cell of scale `j + m` (`UnionCells`
 `{x | 0 ≤ x_ν - c_ν < s}` (`Cube`). The separation `R ≥ 21L` with `M` enters as `RM ≥ 21LM`; the grids
 are defined for `j + m ≤ m_𝕋 + k` (`M ≤ L^{m_𝕋}` in `def:sequence`).
 -/
-import CoreLean.Transports
+module
+
+public import CoreLean.Transports
+
+@[expose] public section
 
 open Finset
 

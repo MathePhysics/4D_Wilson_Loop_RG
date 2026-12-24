@@ -1,5 +1,9 @@
-import CoreLean.ContractedGeometry
-import CoreLean.LatticesTorus
+module
+
+public import CoreLean.ContractedGeometry
+public import CoreLean.LatticesTorus
+
+@[expose] public section
 
 /-! # The domains of `𝐃_j` as connected sets of cubes of the grid
 

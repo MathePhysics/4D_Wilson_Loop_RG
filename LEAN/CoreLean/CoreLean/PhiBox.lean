@@ -1,5 +1,9 @@
-import CoreLean.PlaqLip
-import CoreLean.StepCubes
+module
+
+public import CoreLean.PlaqLip
+public import CoreLean.StepCubes
+
+@[expose] public section
 
 /-! # `lem:remainder-local`, RL4b: the action of a cube of the step
 

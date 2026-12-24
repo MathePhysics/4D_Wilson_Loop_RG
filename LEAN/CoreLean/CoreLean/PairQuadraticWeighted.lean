@@ -1,6 +1,10 @@
-import CoreLean.ConcreteAverageWeighted
-import CoreLean.RemainderLink
-import CoreLean.SequenceSymmetry
+module
+
+public import CoreLean.ConcreteAverageWeighted
+public import CoreLean.RemainderLink
+public import CoreLean.SequenceSymmetry
+
+@[expose] public section
 
 /-! The weighted quadratic correction for the concrete operators at a pair. -/
 

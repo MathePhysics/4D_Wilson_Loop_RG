@@ -1,8 +1,12 @@
-import Mathlib.Topology.MetricSpace.Lipschitz
-import Mathlib.Dynamics.FixedPoints.Basic
-import Mathlib.Topology.Algebra.GroupWithZero
-import Mathlib.Topology.Algebra.Ring.Real
-import Mathlib.Analysis.SpecificLimits.Basic
+module
+
+public import Mathlib.Topology.MetricSpace.Lipschitz
+public import Mathlib.Dynamics.FixedPoints.Basic
+public import Mathlib.Topology.Algebra.GroupWithZero
+public import Mathlib.Topology.Algebra.Ring.Real
+public import Mathlib.Analysis.SpecificLimits.Basic
+
+@[expose] public section
 
 /-!
 # Fixed points of maps which contract on a set

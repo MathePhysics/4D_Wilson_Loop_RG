@@ -1,8 +1,12 @@
-import CoreLean.LocalLevels
-import CoreLean.SFCovarianceLoc1
-import CoreLean.WilsonLoop.Core.MultiscaleBridge
-import CoreLean.WilsonLoop.Core.SequenceMeanTransports
-import CoreLean.WilsonLoop.Core.UnitAverageCovariance
+module
+
+public import CoreLean.LocalLevels
+public import CoreLean.SFCovarianceLoc1
+public import CoreLean.WilsonLoop.Core.MultiscaleBridge
+public import CoreLean.WilsonLoop.Core.SequenceMeanTransports
+public import CoreLean.WilsonLoop.Core.UnitAverageCovariance
+
+@[expose] public section
 
 /-!
 # Gauge covariance of the averages of a sequence: `M^j`, `Q'`, `Q` and `𝖢^{(2)}`

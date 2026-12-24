@@ -1,8 +1,12 @@
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Algebra.ClosedSubgroup.LieAlgebra
-import Mathlib.Analysis.Calculus.FDeriv.Mul
-import Mathlib.Analysis.Normed.Module.FiniteDimension
-import Mathlib.LinearAlgebra.Projection
-import Mathlib.Topology.Ultrafilter
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Algebra.ClosedSubgroup.LieAlgebra
+public import Mathlib.Analysis.Calculus.FDeriv.Mul
+public import Mathlib.Analysis.Normed.Module.FiniteDimension
+public import Mathlib.LinearAlgebra.Projection
+public import Mathlib.Topology.Ultrafilter
+
+@[expose] public section
 
 /-!
 # The closed subgroup theorem for linear groups

@@ -1,7 +1,11 @@
-import CoreLean.RetainedTripleSetHessian
-import CoreLean.MovedPlaquette
-import CoreLean.SmallPlaquettes
-import CoreLean.RetainedTripleCurvature
+module
+
+public import CoreLean.RetainedTripleSetHessian
+public import CoreLean.MovedPlaquette
+public import CoreLean.SmallPlaquettes
+public import CoreLean.RetainedTripleCurvature
+
+@[expose] public section
 
 /-! Curvature and transport bounds on the physical stencils of a triple on a set. -/
 

@@ -7,7 +7,11 @@ on the right multiplies the constant of a block bound.
 * `BB_rate_mono`, `BBon_rate_mono`: a smaller rate; `BB_out_univ`: the outputs anywhere; `BB_add`: a sum;
   `BB_sum_count`: a sum of block bounds from sets `pts q`, each point in at most `K` of them.
 -/
-import CoreLean.BlockCalc
+module
+
+public import CoreLean.BlockCalc
+
+@[expose] public section
 
 open Finset
 

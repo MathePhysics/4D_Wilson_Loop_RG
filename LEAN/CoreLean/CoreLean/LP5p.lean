@@ -1,4 +1,8 @@
-import CoreLean.LP5o
+module
+
+public import CoreLean.LP5o
+
+@[expose] public section
 
 /-! # `lem:layer-pair`(v), LP5p: the statement
 

@@ -1,11 +1,15 @@
-import CoreLean.LocalisedActionStatement
-import CoreLean.LAStepObjs
-import CoreLean.LAStepCut
-import CoreLean.LAStepSum
-import CoreLean.LAVcons
-import CoreLean.RemVgIII
-import CoreLean.LABoxTermBg
-import CoreLean.BondForm
+module
+
+public import CoreLean.LAStepCut
+public import CoreLean.LAVcons
+public import CoreLean.RemVgIII
+public import CoreLean.BondForm
+public import CoreLean.LocalisedActionStatement
+public import CoreLean.LAStepObjs
+public import CoreLean.LAConn6
+public import CoreLean.LAStepSum
+
+@[expose] public section
 
 /-! # The potential of the background of a step
 

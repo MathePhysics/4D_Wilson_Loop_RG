@@ -1,5 +1,9 @@
-import CoreLean.RetainedDivergenceFixedResponse
-import CoreLean.RetainedDivergenceFixedSourceBounds
+module
+
+public import CoreLean.RetainedDivergenceFixedResponse
+public import CoreLean.RetainedDivergenceFixedSourceBounds
+
+@[expose] public section
 
 /-! The actual projected Green estimates on the two gradient sources. -/
 

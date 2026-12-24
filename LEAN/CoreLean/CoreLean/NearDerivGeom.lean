@@ -1,7 +1,11 @@
-import CoreLean.NearDerivBase
-import CoreLean.CubeInner
-import CoreLean.CubeLayer
-import CoreLean.P3B14a
+module
+
+public import CoreLean.NearDerivBase
+public import CoreLean.CubeInner
+public import CoreLean.CubeLayer
+public import CoreLean.P3B14a
+
+@[expose] public section
 
 /-! # `prop:near-derivatives`: `Z^{∼−1}` lies in the top layer and the inner domain of `𝖲_j`
 

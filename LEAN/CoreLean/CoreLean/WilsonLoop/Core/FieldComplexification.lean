@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.Core.LevelOperators
-import CoreLean.WilsonLoop.GaugeGroup.LieComplexification
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Complexification
+module
+
+public import CoreLean.WilsonLoop.Core.LevelOperators
+public import CoreLean.WilsonLoop.GaugeGroup.LieComplexification
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Complexification
+
+@[expose] public section
 
 /-!
 # The complex fields of a torus and their translations

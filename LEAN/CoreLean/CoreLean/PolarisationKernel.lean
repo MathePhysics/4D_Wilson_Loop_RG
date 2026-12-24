@@ -1,6 +1,10 @@
-import CoreLean.PolarisationIso
-import CoreLean.PolTorusMoments
-import CoreLean.RetainedUnitLatticeInverse
+module
+
+public import CoreLean.PolarisationIso
+public import CoreLean.PolTorusMoments
+public import CoreLean.RetainedUnitLatticeInverse
+
+@[expose] public section
 
 /-! # `prop:polarisation`(iv): the kernel `Π_{μν}(x)`
 
@@ -46,7 +50,7 @@ theorem zoneBond_bijective :
   simp only [zoneBond, Prod.mk.injEq] at e1
   obtain ⟨-, e2⟩ := e1
   obtain ⟨e3, e4⟩ := Prod.mk.inj e2
-  exact Prod.ext (SignedPerm.levelPoint_injective S hj e3) e4
+  exact Prod.ext (CoreLean.RetainedUnit.levelPoint_injective S hj e3) e4
 
 theorem crd_bondMinus (y : Site (nn (hS S) S.mT S.k j)) (κ : Fin 4) :
     crd S j (S.ef (bondMinus (zoneT S Q univ j hj) (zoneBond S Q hj y κ))) = y := by

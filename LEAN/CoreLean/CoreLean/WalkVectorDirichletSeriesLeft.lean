@@ -1,5 +1,9 @@
-import CoreLean.WalkVectorDirichletAdjoint
-import CoreLean.WalkVectorDirichletContraction
+module
+
+public import CoreLean.WalkVectorDirichletAdjoint
+public import CoreLean.WalkVectorDirichletContraction
+
+@[expose] public section
 
 /-! Left Neumann expansion of the retained vector inverse. -/
 

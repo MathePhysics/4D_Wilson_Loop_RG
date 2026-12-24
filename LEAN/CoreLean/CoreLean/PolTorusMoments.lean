@@ -1,5 +1,9 @@
-import CoreLean.PolTorusSym
-import Mathlib.Analysis.SpecialFunctions.Exp
+module
+
+public import CoreLean.PolTorusSym
+public import Mathlib.Analysis.SpecialFunctions.Exp
+
+@[expose] public section
 
 /-! # `prop:polarisation`(iv) on the torus: the moments
 

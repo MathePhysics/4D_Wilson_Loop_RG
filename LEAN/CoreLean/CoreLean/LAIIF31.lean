@@ -1,11 +1,12 @@
-import CoreLean.LAIIF30
-import CoreLean.LAIIF20
-import CoreLean.LAIIF18
-import CoreLean.LACubeB
-import CoreLean.LAIIF21
-import CoreLean.LAIIF10
-import CoreLean.LAPairDef
-import CoreLean.LAChartDefs
+module
+
+public import CoreLean.LACubeB
+public import CoreLean.LAA2Final
+public import CoreLean.LAIIF30
+public import CoreLean.GridDG38A
+public import CoreLean.LAIIF21
+
+@[expose] public section
 
 /-! # The critical pairs of the charts of the potentials of the space, with the admissible `ε₁` of the chart
 
@@ -162,7 +163,7 @@ theorem critical_grid_space_chart [NeZero N] (Gg : GaugeGroup N) (hG : Gg.LieInp
       (_hWide : RetainedSupportWideCollar (minimalSeq G.T Q.P.m₁ Q.mc Yc (G.n + 1) hm hmc) Q.P.m₁ Q.P.R₂ Yc) (_hWide' :
           RetainedSupportWideCollar (minimalSeq G.T' Q.P.m₁ Q.mc Yc' (G.n + 1) hm' hmc') Q.P.m₁ Q.P.R₂ Yc')
       (Ux Vx : Config N (SequenceAverages.N0 G.S)) (Ux' Vx' : Config N (SequenceAverages.N0 G.S'))
-      (hUx : ∀ x ∈ G.X, ∀ μ, Ux' μ (G.τ.map x) = Ux μ x) (hVx : ∀ x ∈ G.X, ∀ μ, Vx' μ (G.τ.map x) = Vx μ x)
+      (hUx : ∀ x ∈ G.X, ∀ μ, Ux' (G.τ.σ μ) (G.τ.map x) = Ux μ x) (hVx : ∀ x ∈ G.X, ∀ μ, Vx' (G.τ.σ μ) (G.τ.map x) = Vx μ x)
       (d : SupportChart hG (localisedSeq G.S Q.P.m₁ Q.mc (G.n + 1) Yc G.hn hmcM hRS) Q.P Q.m₁_le Yc (restrictSupport (retainedBaseReblock (localisedSeq G.S Q.P.m₁ Q.mc (G.n + 1) Yc G.hn hmcM hRS) Q.P.m₁ Q.m₁_le (retained_base_cells (S := (localisedSeq G.S Q.P.m₁ Q.mc (G.n + 1) Yc G.hn hmcM hRS)) Q.m₁_le)) (SeqDom.ef (retainedBaseReblock (localisedSeq G.S Q.P.m₁ Q.mc (G.n + 1) Yc G.hn hmcM hRS) Q.P.m₁ Q.m₁_le (retained_base_cells (S := (localisedSeq G.S Q.P.m₁ Q.mc (G.n + 1) Yc G.hn hmcM hRS)) Q.m₁_le)) ⁻¹' Yc) Ux)
         (restrictSupport (retainedBaseReblock (localisedSeq G.S Q.P.m₁ Q.mc (G.n + 1) Yc G.hn hmcM hRS) Q.P.m₁ Q.m₁_le (retained_base_cells (S := (localisedSeq G.S Q.P.m₁ Q.mc (G.n + 1) Yc G.hn hmcM hRS)) Q.m₁_le)) (SeqDom.ef (retainedBaseReblock (localisedSeq G.S Q.P.m₁ Q.mc (G.n + 1) Yc G.hn hmcM hRS) Q.P.m₁ Q.m₁_le (retained_base_cells (S := (localisedSeq G.S Q.P.m₁ Q.mc (G.n + 1) Yc G.hn hmcM hRS)) Q.m₁_le)) ⁻¹' Yc) Vx))
       (d' : SupportChart hG (localisedSeq G.S' Q'.P.m₁ Q'.mc (G.n + 1) Yc' G.hn' hmcM' hRS') Q'.P Q'.m₁_le Yc' (restrictSupport (retainedBaseReblock (localisedSeq G.S' Q'.P.m₁ Q'.mc (G.n + 1) Yc' G.hn' hmcM' hRS') Q'.P.m₁ Q'.m₁_le (retained_base_cells (S := (localisedSeq G.S' Q'.P.m₁ Q'.mc (G.n + 1) Yc' G.hn' hmcM' hRS')) Q'.m₁_le)) (SeqDom.ef (retainedBaseReblock (localisedSeq G.S' Q'.P.m₁ Q'.mc (G.n + 1) Yc' G.hn' hmcM' hRS') Q'.P.m₁ Q'.m₁_le (retained_base_cells (S := (localisedSeq G.S' Q'.P.m₁ Q'.mc (G.n + 1) Yc' G.hn' hmcM' hRS')) Q'.m₁_le)) ⁻¹' Yc') Ux')
@@ -172,7 +173,7 @@ theorem critical_grid_space_chart [NeZero N] (Gg : GaugeGroup N) (hG : Gg.LieInp
       (∀ c, supportDeviation hG (localisedSeq G.S Q.P.m₁ Q.mc (G.n + 1) Yc G.hn hmcM hRS) Q.P Q.m₁_le Yc (restrictSupport (retainedBaseReblock (localisedSeq G.S Q.P.m₁ Q.mc (G.n + 1) Yc G.hn hmcM hRS) Q.P.m₁ Q.m₁_le (retained_base_cells (S := (localisedSeq G.S Q.P.m₁ Q.mc (G.n + 1) Yc G.hn hmcM hRS)) Q.m₁_le)) (SeqDom.ef (retainedBaseReblock (localisedSeq G.S Q.P.m₁ Q.mc (G.n + 1) Yc G.hn hmcM hRS) Q.P.m₁ Q.m₁_le (retained_base_cells (S := (localisedSeq G.S Q.P.m₁ Q.mc (G.n + 1) Yc G.hn hmcM hRS)) Q.m₁_le)) ⁻¹' Yc) Ux)
         (restrictSupport (retainedBaseReblock (localisedSeq G.S Q.P.m₁ Q.mc (G.n + 1) Yc G.hn hmcM hRS) Q.P.m₁ Q.m₁_le (retained_base_cells (S := (localisedSeq G.S Q.P.m₁ Q.mc (G.n + 1) Yc G.hn hmcM hRS)) Q.m₁_le)) (SeqDom.ef (retainedBaseReblock (localisedSeq G.S Q.P.m₁ Q.mc (G.n + 1) Yc G.hn hmcM hRS) Q.P.m₁ Q.m₁_le (retained_base_cells (S := (localisedSeq G.S Q.P.m₁ Q.mc (G.n + 1) Yc G.hn hmcM hRS)) Q.m₁_le)) ⁻¹' Yc) Vx) c ∈ Gg.lieC) →
       ∀ μ x, x ∈ bondsOf (G.T.ef ⁻¹' Yc) μ →
-        (d'.critical.gauge d'.wB) μ (G.τ.map x) = (d.critical.gauge d.wB) μ x := by
+        (d'.critical.gauge d'.wB) (G.τ.σ μ) (G.τ.map x) = (d.critical.gauge d.wB) μ x := by
   obtain ⟨c, C, r, hc, hC, hr, H⟩ := critical_grid_space Gg hG hGc hconn h hh
   refine ⟨c, C, r, hc, hC, hr, ?_⟩
   intro G hGh Q hP hmcM hRS hRS' Q' hmM₀ hQ' hmcM' hm hm' hmc hmc' hm₁ Yc Yc' hYΩ hYΩ' hZX hZZ hΩ hΩX hmM hsm hsm' hsz hsz'

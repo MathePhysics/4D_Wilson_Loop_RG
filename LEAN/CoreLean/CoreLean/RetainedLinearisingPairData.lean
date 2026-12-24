@@ -1,4 +1,8 @@
-import CoreLean.RetainedLinearisingPairNorms
+module
+
+public import CoreLean.RetainedLinearisingPairNorms
+
+@[expose] public section
 
 /-! The physical estimates give the data of the existing contraction theorem. -/
 

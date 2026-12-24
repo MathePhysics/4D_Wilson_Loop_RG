@@ -1,8 +1,12 @@
-import CoreLean.WalkClippedVectorKernel
-import CoreLean.WalkDirichletProjectionComparison
-import CoreLean.WalkDirichletProjectionLocalOutside
-import CoreLean.WalkDirichletProjectionVectorBridge
-import CoreLean.WalkVectorDirichletNorms
+module
+
+public import CoreLean.WalkClippedVectorKernel
+public import CoreLean.WalkDirichletProjectionComparison
+public import CoreLean.WalkDirichletProjectionLocalOutside
+public import CoreLean.WalkDirichletProjectionVectorBridge
+public import CoreLean.WalkVectorDirichletNorms
+
+@[expose] public section
 
 /-! The projection difference applied to the cutoff local vector Green operator. -/
 

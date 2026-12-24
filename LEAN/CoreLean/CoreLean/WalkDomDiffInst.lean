@@ -13,10 +13,14 @@ the summation at the rate `(7/32)δ` (`summation_fine`).
 
 * `blk_near_cubeD`, `domain_diff_iii_val`.
 -/
-import CoreLean.WalkDomDiffGlue
-import CoreLean.WalkDomDiffOp
-import CoreLean.WalkLocalValue
-import CoreLean.WalkKerD
+module
+
+public import CoreLean.WalkDomDiffGlue
+public import CoreLean.WalkDomDiffOp
+public import CoreLean.WalkLocalValue
+public import CoreLean.WalkKerD
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

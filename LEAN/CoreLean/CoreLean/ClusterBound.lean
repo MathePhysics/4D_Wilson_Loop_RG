@@ -2,8 +2,12 @@
 The assembly of the cluster expansion for `eq:cluster-sum` of `lem:cluster-bounds` of BALABAN_CORE.tex (`5bbe1bc62521`),
 stage 1: the two forms of the Ursell function, its sign, and the elementary properties of `E_n`.
 -/
-import CoreLean.ClusterSequences
-import CoreLean.ClusterLog
+module
+
+public import CoreLean.ClusterSequences
+public import CoreLean.ClusterLog
+
+@[expose] public section
 
 open Finset
 

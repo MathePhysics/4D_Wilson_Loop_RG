@@ -1,6 +1,10 @@
-import CoreLean.BlockFormBumpSameScale
-import CoreLean.BlockFormErrorNorm
-import CoreLean.CubeGauge
+module
+
+public import CoreLean.BlockFormBumpSameScale
+public import CoreLean.BlockFormErrorNorm
+public import CoreLean.CubeGauge
+
+@[expose] public section
 
 /-! The fine-lattice box about a row bond, used to choose the local gauge for
 its same-scale averaging error. -/
@@ -21,10 +25,10 @@ variable {N : ℕ}
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => Matˣ
 
-private def rowBoxLo (b : LBond S) (i : Fin 4) : ℤ :=
+def rowBoxLo (b : LBond S) (i : Fin 4) : ℤ :=
   -((S.L ^ b.scale : ℕ) : ℤ) - if i = b.1.2.2 then 0 else (half S.L b.scale : ℤ)
 
-private def rowBoxHi (b : LBond S) (i : Fin 4) : ℤ :=
+def rowBoxHi (b : LBond S) (i : Fin 4) : ℤ :=
   if i = b.1.2.2 then 2 * ((S.L ^ b.scale : ℕ) : ℤ)
   else ((S.L ^ b.scale : ℕ) : ℤ) + (half S.L b.scale : ℤ)
 
@@ -42,7 +46,7 @@ private lemma terminal_eq_ofs (b : LBond S) :
   by_cases hi : i = b.1.2.2 <;>
     simp [ynext, ofs, rowStep, unit, hi, smul_eq_mul]
 
-private lemma cell_offset {j : ℕ} {x y : Fine} (hx : x ∈ Blk S.toDomSeq j y) :
+lemma cell_offset {j : ℕ} {x y : Fine} (hx : x ∈ Blk S.toDomSeq j y) :
     ∃ w : Fin 4 → ℤ, (∀ i, (w i).natAbs ≤ half S.L j) ∧ x = ofs y w := by
   let w (i : Fin 4) := (x i - y i).valMinAbs
   refine ⟨w, fun i => cd_le_of_mem (S := S.toDomSeq) hx i, ?_⟩
@@ -189,7 +193,7 @@ theorem transportPath_in_rowBox (b c : LBond S) (hs : c.scale = b.scale)
   have hh : (2 : ℤ) * (half S.L b.scale : ℤ) + 1 = ((S.L ^ b.scale : ℕ) : ℤ) := by
     exact_mod_cast two_half_add_one S.L_odd b.scale
   have hsize : (6 : ℤ) * ((S.L ^ b.scale : ℕ) : ℤ) ≤ (SequenceAverages.N0 S : ℤ) := by
-    exact_mod_cast fineSize_ge S (j := b.scale) b.property.1
+    exact_mod_cast CoreLean.SFBounds.six_pow_le_NF S (j := b.scale) b.property.1
   have hdisp (κ : Fin 4) : displacement S c x κ = r κ - w κ := by
     have hcast : initialFine S c κ - x κ = ((r κ - w κ : ℤ) : ZMod (SequenceAverages.N0 S)) := by
       rw [hcb, hxb]
@@ -271,7 +275,7 @@ private lemma rowBox_bondCoords (b : LBond S) (i : Fin 4) {x : Fine} (hx : x ∈
   have hei := congrFun he' i
   simp only [pt, Function.update_self, add_right_inj] at hei
   rw [ZMod.natCast_eq_natCast_iff'] at hei
-  have hN := fineSize_ge S (j := b.scale) b.property.1
+  have hN := CoreLean.SFBounds.six_pow_le_NF S (j := b.scale) b.property.1
   have hpos := pow_pos S.Lpos b.scale
   have hwi := rowBoxWidth_le S b i
   have hmi := hm i
@@ -312,7 +316,7 @@ private lemma rowBoxData {G : GaugeGroup N}
   · rw [pt_add_unit, pt_add_unit]
     exact hmBox _ (hnext hi' hij')
 
-private lemma treeGauge_mem {G : GaugeGroup N} (U : Config N (SequenceAverages.N0 S))
+lemma treeGauge_mem {G : GaugeGroup N} (U : Config N (SequenceAverages.N0 S))
     (hU : LatticeKappa.IsGField G U) (x₀ x : Fine) : treeGauge U x₀ x ∈ G.carrier := by
   have hl (w : Fin 4 → ℕ) (i : Fin 4) : ∀ k, lineProd U x₀ w i k ∈ G.carrier := by
     intro k
@@ -356,7 +360,7 @@ theorem rowBox_gauge_logs_on_box {G : GaugeGroup N}
     rwa [he] at hP
   have hwidth (i : Fin 4) : rowBoxWidth S b i ≤ SequenceAverages.N0 S :=
     (rowBoxWidth_le S b i).trans ((by omega : 4 * S.L ^ b.scale ≤ 6 * S.L ^ b.scale).trans
-      (fineSize_ge S (j := b.scale) b.property.1))
+      (CoreLean.SFBounds.six_pow_le_NF S (j := b.scale) b.property.1))
   have hδ : δ ≤ 1 / 4 := by
     refine (mul_le_of_le_one_right (by positivity) ?_).trans hsmall
     exact inv_le_one_of_one_le₀ (one_le_pow₀ hL)

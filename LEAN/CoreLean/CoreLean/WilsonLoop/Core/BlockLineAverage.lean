@@ -1,6 +1,10 @@
-import CoreLean.BlockPaths
-import CoreLean.WilsonLoop.ForMathlib.Algebra.BigOperators.RangeMul
-import CoreLean.WilsonLoop.Core.Polarisation
+module
+
+public import CoreLean.BlockPaths
+public import CoreLean.WilsonLoop.ForMathlib.Algebra.BigOperators.RangeMul
+public import CoreLean.WilsonLoop.Core.Polarisation
+
+@[expose] public section
 
 /-!
 # The straight average of the `1`-forms over the blocks, and the block mean of the `0`-forms

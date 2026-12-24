@@ -1,4 +1,8 @@
-import CoreLean.LPV3d
+module
+
+public import CoreLean.LPV3d
+
+@[expose] public section
 
 /-! # `lem:layer-pair`(iii), LP3a: the chart at `A' = 0`
 

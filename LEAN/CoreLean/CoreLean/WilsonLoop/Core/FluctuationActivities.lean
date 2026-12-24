@@ -1,6 +1,10 @@
-import CoreLean.FluctuationIdentityAlg
-import CoreLean.WilsonLoop.Core.FluctuationGeometry
-import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.MayerExpansion
+module
+
+public import CoreLean.FluctuationIdentityAlg
+public import CoreLean.WilsonLoop.Core.FluctuationGeometry
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.MayerExpansion
+
+@[expose] public section
 
 /-!
 # The Mayer expansion of a fluctuation integral — `def:fluctuation-activities`(i),(ii)

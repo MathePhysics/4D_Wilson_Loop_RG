@@ -1,5 +1,9 @@
-import CoreLean.RetainedLandauOperatorsRoughVector
-import CoreLean.PairDirichletVectorGradient
+module
+
+public import CoreLean.RetainedLandauOperatorsRoughVector
+public import CoreLean.PairDirichletVectorGradient
+
+@[expose] public section
 
 /-! The uncorrected rough response as input to the Landau gauge function. -/
 

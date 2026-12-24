@@ -1,4 +1,8 @@
-import CoreLean.CubeCovExt
+module
+
+public import CoreLean.CubeCovExt
+
+@[expose] public section
 
 /-! # `prop:cube-gauge`, CG7c-c3: the covariance under the complexified group
 
@@ -70,7 +74,7 @@ theorem germ_complexified {ι : Type*} [Fintype ι] {Y : Type*} [NormedAddCommGr
   induction hc using Subgroup.closure_induction with
   | mem c hc =>
     obtain ⟨A, hA, rfl⟩ := hc
-    obtain ⟨X, hX, Y', hY, rfl, -, -⟩ := lieC_decomp hA
+    obtain ⟨X, hX, Y', hY, rfl, -, -⟩ := CoreLean.RelativeAverage.lieC_parts hA
     set s := ‖X‖ + 2 * ‖Y'‖ with hs
     have hs0 : 0 ≤ s := by positivity
     refine ⟨r * Real.exp (-(2 * s)), by positivity, fun B hB hBn => ?_⟩

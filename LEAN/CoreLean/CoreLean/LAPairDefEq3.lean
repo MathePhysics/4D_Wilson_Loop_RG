@@ -1,5 +1,9 @@
-import CoreLean.LAPairDefEq2
-import CoreLean.SA2l
+module
+
+public import CoreLean.SA2l
+public import CoreLean.LAPairDefEq2
+
+@[expose] public section
 
 /-! # The potential of a domain at a pair, with the admissibility of the representatives
 

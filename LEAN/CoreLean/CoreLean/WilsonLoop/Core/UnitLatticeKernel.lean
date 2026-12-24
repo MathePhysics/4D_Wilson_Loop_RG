@@ -1,10 +1,14 @@
-import CoreLean.RetainedFluctuationPropagatorRealCurrent
-import CoreLean.RetainedMinimalOrbitCover
-import CoreLean.RetainedSupportNearbyData
-import CoreLean.RetainedUnitLatticeFinal
-import CoreLean.WilsonLoop.Core.UnitLatticeConditions
-import CoreLean.WilsonLoop.Core.UnitFormLie
-import CoreLean.WilsonLoop.Core.UnitFormLieLayer
+module
+
+public import CoreLean.RetainedFluctuationPropagatorRealCurrent
+public import CoreLean.RetainedMinimalOrbitCover
+public import CoreLean.RetainedSupportNearbyData
+public import CoreLean.RetainedUnitLatticeFinal
+public import CoreLean.WilsonLoop.Core.UnitLatticeConditions
+public import CoreLean.WilsonLoop.Core.UnitFormLie
+public import CoreLean.WilsonLoop.Core.UnitFormLieLayer
+
+@[expose] public section
 
 /-!
 # The form of the unit lattice of a step on the kernel of `Q̃`, in upstream's terms
@@ -177,7 +181,7 @@ theorem pairForm1_ofReal_im_eq_zero {m : ℕ} [NeZero m] (a : ℝ) {A A' : Form1
   refine Finset.sum_eq_zero fun μ _ ↦ ?_
   have e : (fun _ : Site m ↦ (a : ℂ) ^ 4) = fun _ ↦ ((a ^ 4 : ℝ) : ℂ) := by push_cast; rfl
   rw [e]
-  exact wpair_herm_im _ _ _ (hA μ) (hA' μ)
+  exact CoreLean.BlockFormDirichlet.wpair_real _ _ _ (hA μ) (hA' μ)
 
 /-- **The form of the unit lattice is real where its operators preserve `𝔤`** (Core,
 `def:unit-form`, `eq:unit-form`; the proof of `thm:unit-lattice`(i) treats `⟨B, Δ^{(n)} B⟩` as a
@@ -199,7 +203,7 @@ theorem UnitFormPreservesLie.im_unitForm_eq_zero {S : SeqDom} {n : ℕ}
   have hν := embB_mem_lie (G := G) S n hX
   -- the first term
   have h1 : (pairLB (oldSeq S n) N (embB S n X) (firstOp hG S n ΩD U J (embB S n X))).im = 0 := by
-    refine wpair_herm_im (fun c : LBond (oldSeq S n) ↦ c.ac ^ 4) _ _ (fun c ↦ (hν c).1)
+    refine CoreLean.BlockFormDirichlet.wpair_real (fun c : LBond (oldSeq S n) ↦ c.ac ^ 4) _ _ (fun c ↦ (hν c).1)
       fun c ↦ ?_
     simp only [firstOp, LinearMap.sub_apply, Pi.sub_apply, ConcretePairing.mulW, LinearMap.coe_mk,
       AddHom.coe_mk, Matrix.conjTranspose_sub, Matrix.conjTranspose_smul,

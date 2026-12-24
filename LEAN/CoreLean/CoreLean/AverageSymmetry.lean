@@ -20,8 +20,12 @@ reindexing.
   values in `𝔤^c` if `B` has; for the reflection in the direction `μ`, `B'_μ = -Ad_{U_μ}^{-1}B_μ` at the
   reflected bond.
 -/
-import CoreLean.AverageReverse
-import CoreLean.AverageLocality
+module
+
+public import CoreLean.AverageReverse
+public import CoreLean.AverageLocality
+
+@[expose] public section
 
 open Matrix NormedSpace
 open scoped Matrix.Norms.L2Operator

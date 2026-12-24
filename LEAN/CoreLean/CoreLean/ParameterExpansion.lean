@@ -16,8 +16,12 @@ in turn, and Cauchy's estimate for each derivative. The estimate is taken on the
 most the core's `e^{κ₁}(e^{κ₁} - 1)^{-2}F`, and at most `e^{-(κ₁-1)}F` for `κ₁ ≥ 1`. The bound
 is proved at any radius `R > 1` (`norm_term_le_div_pow`: `|f_σ| ≤ F (R - 1)^{-#σ}`).
 -/
-import Mathlib.Analysis.Calculus.Deriv.Pi
-import CoreLean.CubeGauge
+module
+
+public import Mathlib.Analysis.Calculus.Deriv.Pi
+public import CoreLean.CubeGauge
+
+@[expose] public section
 
 open MeasureTheory Set Metric
 open scoped Interval

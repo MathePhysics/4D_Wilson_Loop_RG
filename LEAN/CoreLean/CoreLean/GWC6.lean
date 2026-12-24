@@ -1,4 +1,8 @@
-import CoreLean.GWC5
+module
+
+public import CoreLean.GWC5
+
+@[expose] public section
 
 /-! # `lem:g-walks`: the family of `P_{□,1}(h_□)G_□h_□`
 

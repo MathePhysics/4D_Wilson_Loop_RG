@@ -1,4 +1,8 @@
-import CoreLean.PairDirichletVertexWeighted
+module
+
+public import CoreLean.PairDirichletVertexWeighted
+
+@[expose] public section
 
 /-! The current vertex with only the gauge-function derivative controlled. -/
 

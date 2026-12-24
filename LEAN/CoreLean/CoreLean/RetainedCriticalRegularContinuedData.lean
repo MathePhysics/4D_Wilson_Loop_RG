@@ -1,5 +1,9 @@
-import CoreLean.RetainedCriticalRegularContinuedField
-import CoreLean.RetainedCriticalRegularChooseGauge
+module
+
+public import CoreLean.RetainedCriticalRegularContinuedField
+public import CoreLean.RetainedCriticalRegularChooseGauge
+
+@[expose] public section
 
 /-! The physical data of the continued field in the observation gauge. -/
 

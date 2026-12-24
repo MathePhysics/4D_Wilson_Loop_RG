@@ -1,6 +1,10 @@
-import CoreLean.WalkBlockDirichletFar
-import CoreLean.WalkBlockDirichletMiddle
-import CoreLean.WalkRCComm2
+module
+
+public import CoreLean.WalkBlockDirichletFar
+public import CoreLean.WalkBlockDirichletMiddle
+public import CoreLean.WalkRCComm2
+
+@[expose] public section
 
 /-! The commutator in the first Dirichlet block remainder. -/
 
@@ -106,7 +110,7 @@ theorem block_site_inverse_bound (T : SeqDom) (C : Set (Site (SequenceAverages.N
       rw [← pow_mul']
     rw [he, hp]
     calc
-      _ ≤ Real.sqrt N * hs (L (Pi.single b' Z) b) := norm_le_sqrt_hs _
+      _ ≤ Real.sqrt N * hs (L (Pi.single b' Z) b) := CoreLean.opNorm_le_sqrt_mul_hs _
       _ ≤ Real.sqrt N * (K * (((T.L : ℝ) ^ (4 * T.toDomSeq.sc y.1)))⁻¹ *
           (Real.exp (-(θ * T.dF y.1 z.1)) * hs Z)) :=
         mul_le_mul_of_nonneg_left hkey (Real.sqrt_nonneg _)

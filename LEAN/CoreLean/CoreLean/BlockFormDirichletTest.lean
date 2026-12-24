@@ -1,6 +1,10 @@
-import CoreLean.BlockFormDirichletGeom
-import CoreLean.BlockFormDirichletLattice
-import CoreLean.BlockFormEnergy
+module
+
+public import CoreLean.BlockFormDirichletGeom
+public import CoreLean.BlockFormDirichletLattice
+public import CoreLean.BlockFormEnergy
+
+@[expose] public section
 
 /-! The retained layer data of the Dirichlet block form and the support of its
 test field. Only scale-zero bonds can be omitted from the Dirichlet data set. -/

@@ -6,9 +6,13 @@ region of the per-level framework for a bond of a layer and the field on it.
 * `region_scale`: a site `y + x` of the region of the level `0` of a bond `(j, y, μ)` of the layers has the scale
   at least `j - 1` (`box_scale_low` after writing `y + x = x' + te_μ`, `x' ∈ B^j(y)`, `0 ≤ t ≤ a_j`).
 -/
-import CoreLean.LevelsBridge
-import CoreLean.SFVectorConj
-import CoreLean.QTrivialBridge
+module
+
+public import CoreLean.LevelsBridge
+public import CoreLean.SFVectorConj
+public import CoreLean.QTrivialBridge
+
+@[expose] public section
 
 open Finset
 open scoped Matrix.Norms.L2Operator

@@ -1,8 +1,12 @@
-import CoreLean.WalkFirstLocal
-import CoreLean.ScalarWalkExpansionStatementT
-import CoreLean.WalkProductDist
-import CoreLean.WalkOneCube
-import CoreLean.WalksGL1
+module
+
+public import CoreLean.WalkFirstLocal
+public import CoreLean.ScalarWalkExpansionStatementT
+public import CoreLean.WalkProductDist
+public import CoreLean.WalkOneCube
+public import CoreLean.WalksGL1
+
+@[expose] public section
 
 /-!
 # The Walks of the Expansion of `G′`

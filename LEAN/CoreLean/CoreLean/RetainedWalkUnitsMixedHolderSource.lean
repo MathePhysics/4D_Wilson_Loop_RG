@@ -1,4 +1,8 @@
-import CoreLean.RetainedWalkUnitsMixedHolder
+module
+
+public import CoreLean.RetainedWalkUnitsMixedHolder
+
+@[expose] public section
 
 /-! Principal and translated-source terms of the mixed Hölder bound. -/
 

@@ -1,6 +1,10 @@
-import CoreLean.BoxTerms6
-import CoreLean.NearDataGeom
-import CoreLean.NearZoneReal
+module
+
+public import CoreLean.BoxTerms6
+public import CoreLean.NearDataGeom
+public import CoreLean.NearZoneReal
+
+@[expose] public section
 
 /-! # `lem:box-terms`(iii): the bonds of `N_Z` and the data of `□^{∼4}`
 

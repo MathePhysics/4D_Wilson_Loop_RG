@@ -1,9 +1,13 @@
-import Mathlib.LinearAlgebra.Complex.FiniteDimensional
-import Mathlib.RingTheory.Complex
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.ExtendSelfAdjoint
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.Module
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormExtend
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Trace
+module
+
+public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+public import Mathlib.RingTheory.Complex
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.ExtendSelfAdjoint
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.Module
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormExtend
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Trace
+
+@[expose] public section
 
 /-!
 # The trace of a complex-linear map on a real form, and on the self-adjoint elements

@@ -1,6 +1,10 @@
-import CoreLean.RetainedPairOperatorsSchwarz
-import CoreLean.RetainedPairOperatorsGreen
-import CoreLean.RetainedPairDiscGreenWeight
+module
+
+public import CoreLean.RetainedPairOperatorsSchwarz
+public import CoreLean.RetainedPairOperatorsGreen
+public import CoreLean.RetainedPairDiscGreenWeight
+
+@[expose] public section
 
 /-! Green and scaled block bounds along the physical background disc. -/
 

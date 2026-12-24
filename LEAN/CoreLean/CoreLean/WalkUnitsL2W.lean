@@ -8,7 +8,11 @@ of the walks, in the block `L²` norms (BALABAN_CORE.tex, `lem:walk-cube`(i), (i
   local sequence at `V` have the same Hilbert–Schmidt norms (the argument `Ad_u⁻¹μ` at `V`);
 * `units_iv_F`, `units_iv_E`: the block `L²` bounds.
 -/
-import CoreLean.WalkUnitsL2S
+module
+
+public import CoreLean.WalkUnitsL2S
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

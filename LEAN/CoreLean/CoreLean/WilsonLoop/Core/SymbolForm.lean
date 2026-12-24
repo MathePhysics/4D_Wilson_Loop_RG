@@ -1,7 +1,11 @@
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import CoreLean.WilsonLoop.Core.MinimalSymbol
-import CoreLean.WilsonLoop.Core.MomentumMinimalAPI
-import CoreLean.WilsonLoop.Core.Polarisation
+module
+
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import CoreLean.WilsonLoop.Core.MinimalSymbol
+public import CoreLean.WilsonLoop.Core.MomentumMinimalAPI
+public import CoreLean.WilsonLoop.Core.Polarisation
+
+@[expose] public section
 
 /-!
 # The forms of the levels, read on their symbols
@@ -99,7 +103,7 @@ theorem norm_star_dotProduct_mulVec_mul_le {r : Matrix (Fin 4) (Fin 4) ℂ} {v :
   set t : ℂ := ip v x / (nsq v : ℂ)
   set y : Fin 4 → ℂ := x - t • v
   have hnsq : (nsq v : ℂ) = ip v v := by
-    simp only [nsq, ip, Complex.ofReal_sum, Complex.ofReal_pow, conj_mul_self']
+    simp only [nsq, ip, Complex.ofReal_sum, Complex.ofReal_pow, Complex.conj_mul']
   have hip : ip v y = 0 := by
     have : ip v y = ip v x - t * ip v v := by
       simp only [ip, y, Pi.sub_apply, Pi.smul_apply, smul_eq_mul, mul_sub, Finset.sum_sub_distrib,

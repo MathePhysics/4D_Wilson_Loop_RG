@@ -7,7 +7,11 @@ domain: by `Gp_eq`, `G' = a₀²πG'_fine`, and `G'_fine = (Δ'_𝖺)^{-1}` of t
 * `inverse_toCLM_apply`: the inverse of the continuous linear map `DeltaC` acts as the inverse of `DeltaS`;
 * `Gp_walks`: `G'f = a₀²π((Σ walk terms)f)`.
 -/
-import CoreLean.WalkSmallThm
+module
+
+public import CoreLean.WalkSmallThm
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator
@@ -23,9 +27,6 @@ variable {N : ℕ}
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
-lemma cinv_one {V : Type*} [AddCommGroup V] [Module ℂ V] (T : Module.End ℂ V) : cinv 1 T = Ring.inverse T := by
-  unfold cinv ckern; simp
-
 lemma piD_univ {n : ℕ} [NeZero n] : piD (N := N) (n := n) Set.univ = 1 := by
   refine LinearMap.ext fun f => funext fun x => ?_
   simp [piD_apply]
@@ -33,7 +34,7 @@ lemma piD_univ {n : ℕ} [NeZero n] : piD (N := N) (n := n) Set.univ = 1 := by
 /-- **`G'` of the fine model for the Dirichlet domain the torus is `(Δ'_𝖺)^{-1}`.** -/
 lemma Gp'_univ {n : ℕ} [NeZero n] (S : Blocks.DomSeq n) (U : Config N n) (W : Site n → Site n → (Matrix (Fin N) (Fin N) ℂ)ˣ) :
     Gp' S U W Set.univ = Ring.inverse (DeltaS S U W) := by
-  unfold Gp'; rw [piD_univ, cinv_one]
+  unfold Gp'; rw [piD_univ, CoreLean.CompressedInverse.cinv_one]
 
 /-- The inverse of `DeltaC` acts as the inverse of `DeltaS`, when `DeltaC` is invertible. -/
 lemma inverse_toCLM_apply (S : SeqDom) (U : Config N (SequenceAverages.N0 S)) (hu : IsUnit (DeltaC S U))

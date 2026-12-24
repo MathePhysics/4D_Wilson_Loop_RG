@@ -1,4 +1,8 @@
-import CoreLean.ParamFieldP
+module
+
+public import CoreLean.ParamFieldP
+
+@[expose] public section
 
 /-!
 # `prop:parameter-field`(vi): covariant operators and gradients

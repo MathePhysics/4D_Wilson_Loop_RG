@@ -1,7 +1,11 @@
-import CoreLean.RetainedBackgroundHolomorphicIdentity
-import CoreLean.RetainedAdmissiblePairComplete
-import CoreLean.RetainedDivergenceFixedFieldNorm
-import CoreLean.RetainedVariationalRepresentative
+module
+
+public import CoreLean.RetainedBackgroundHolomorphicIdentity
+public import CoreLean.RetainedAdmissiblePairComplete
+public import CoreLean.RetainedDivergenceFixedFieldNorm
+public import CoreLean.RetainedVariationalRepresentative
+
+@[expose] public section
 
 /-! The actual holomorphic admissible gauge of the background move. -/
 namespace CoreLean.RetainedVariational

@@ -1,4 +1,8 @@
-import CoreLean.BlockFormLayerBump
+module
+
+public import CoreLean.BlockFormLayerBump
+
+@[expose] public section
 
 /-! The exact same-scale average of a concrete layer bump at the trivial
 connection. The cyclic average is evaluated at the initial endpoint of the

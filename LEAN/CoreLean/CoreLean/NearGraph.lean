@@ -1,4 +1,8 @@
-import CoreLean.NearGraphCoord
+module
+
+public import CoreLean.NearGraphCoord
+
+@[expose] public section
 
 /-! # The graph of the near function
 

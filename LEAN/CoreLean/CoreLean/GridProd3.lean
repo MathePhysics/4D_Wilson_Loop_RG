@@ -1,4 +1,8 @@
-import CoreLean.GridRestr
+module
+
+public import CoreLean.GridHess
+
+@[expose] public section
 
 /-! # The products of three families with restrictions under grid maps
 
@@ -157,12 +161,12 @@ theorem FamTransport.prod3R {I0 I1 I2 I0' I1' I2' : Type}
     have hX0' := hX0 _ (hs j).1
     have hX1' := hX1 _ (hs j).2.1
     have hX2' := hX2 _ (hs j).2.2
-    have hE0 : Φ'.EqOn (τ.transportQuad (ω0 (j.1.1 0)).X Φ) (τ.map '' (ω0 (j.1.1 0)).X) :=
-      Quad.EqOn.trans' (hE.mono (Set.image_mono hsub0)) (τ.transportQuad_eqOn hsub0 hX0' Φ)
-    have hE1 : Φ'.EqOn (τ.transportQuad (ω1 (j.1.1 1)).X Φ) (τ.map '' (ω1 (j.1.1 1)).X) :=
-      Quad.EqOn.trans' (hE.mono (Set.image_mono hsub1)) (τ.transportQuad_eqOn hsub1 hX1' Φ)
-    have hE2 : Φ'.EqOn (τ.transportQuad (ω2 (j.1.1 2)).X Φ) (τ.map '' (ω2 (j.1.1 2)).X) :=
-      Quad.EqOn.trans' (hE.mono (Set.image_mono hsub2)) (τ.transportQuad_eqOn hsub2 hX2' Φ)
+    have hE0 : τ.QuadCorr (ω0 (j.1.1 0)).X Φ Φ' :=
+      hE.mono hsub0 hX0'
+    have hE1 : τ.QuadCorr (ω1 (j.1.1 1)).X Φ Φ' :=
+      hE.mono hsub1 hX1'
+    have hE2 : τ.QuadCorr (ω2 (j.1.1 2)).X Φ Φ' :=
+      hE.mono hsub2 hX2'
     obtain ⟨hY0, hY3⟩ := hY _ _ (hs j).2.2 (he2 ⟨j.1.1 2, (hs j).2.2⟩).1 f
     show (Y0' (e2 ⟨j.1.1 2, (hs j).2.2⟩).1) ((K0' (e0 ⟨j.1.1 0, (hs j).1⟩).1 Φ')
         ((K1' (e1 ⟨j.1.1 1, (hs j).2.1⟩).1 Φ') ((K2' (e2 ⟨j.1.1 2, (hs j).2.2⟩).1 Φ')
@@ -264,10 +268,10 @@ theorem FamTransport.prod2R {I0 I1 I0' I1' : Type}
   · have hXW := RWalk.X_of_append (hW j.1)
     have hsub0 : (ω0 (j.1.1 0)).X ⊆ (W j.1).X := hXW ▸ Set.subset_union_left
     have hsub1 : (ω1 (j.1.1 1)).X ⊆ (W j.1).X := hXW ▸ Set.subset_union_right
-    have hE0 : Φ'.EqOn (τ.transportQuad (ω0 (j.1.1 0)).X Φ) (τ.map '' (ω0 (j.1.1 0)).X) :=
-      Quad.EqOn.trans' (hE.mono (Set.image_mono hsub0)) (τ.transportQuad_eqOn hsub0 (hX0 _ (hs j).1) Φ)
-    have hE1 : Φ'.EqOn (τ.transportQuad (ω1 (j.1.1 1)).X Φ) (τ.map '' (ω1 (j.1.1 1)).X) :=
-      Quad.EqOn.trans' (hE.mono (Set.image_mono hsub1)) (τ.transportQuad_eqOn hsub1 (hX1 _ (hs j).2) Φ)
+    have hE0 : τ.QuadCorr (ω0 (j.1.1 0)).X Φ Φ' :=
+      hE.mono hsub0 (hX0 _ (hs j).1)
+    have hE1 : τ.QuadCorr (ω1 (j.1.1 1)).X Φ Φ' :=
+      hE.mono hsub1 (hX1 _ (hs j).2)
     obtain ⟨hY0, hY2⟩ := hY _ _ (hs j).2 (he1 ⟨j.1.1 1, (hs j).2⟩).1 f
     show (Y0' (e1 ⟨j.1.1 1, (hs j).2⟩).1) ((K0' (e0 ⟨j.1.1 0, (hs j).1⟩).1 Φ')
         ((K1' (e1 ⟨j.1.1 1, (hs j).2⟩).1 Φ') ((Y2' (e1 ⟨j.1.1 1, (hs j).2⟩).1) (Tt f)))) =

@@ -1,10 +1,13 @@
-import CoreLean.LAStepGridGeo
-import CoreLean.LAStepRep
-import CoreLean.LASpaceChoicePush
-import CoreLean.LAIIF26
-import CoreLean.LAIIF38
-import CoreLean.SS6d
-import CoreLean.LADerivedMapS
+module
+
+public import CoreLean.SS6d
+public import CoreLean.LAStepRep
+public import CoreLean.LASpaceChoicePush
+public import CoreLean.LAStepGridGeo
+public import CoreLean.LAIIF38
+public import CoreLean.LADerivedMapS
+
+@[expose] public section
 
 /-! # The representatives of the second setting of a grid map of the step
 
@@ -185,7 +188,7 @@ theorem rep_dev_lieC (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats
       hs ((plaq (supportedConfigValue S (fineSet S X) U) μ ν x : Matrix (Fin N) (Fin N) ℂ) - 1) ≤
         α₀ * (SequenceAverages.a0 S / sp S.L S.k m) ^ 2 := fun μ ν x hμν hp => by
     refine (hrep.real_plaq μ ν x hμν ⟨hZX hp.1, hZX hp.2.1, hZX hp.2.2.1, hZX hp.2.2.2⟩).trans ?_
-    have ha := GridMaps.a0_pos' S
+    have ha := CoreLean.SequenceAverages.a0_pos S
     exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (div_pos ha (hsp.trans_le hspj)).le
       (div_le_div_of_nonneg_left ha.le hsp hspj) 2) h0
   have hd := (hF S Q hL hSame hϱ hM m hmk (S.mM - Q.mc + (m - 1)) (by omega) (by have := S.mM_le; omega) Z
@@ -261,13 +264,14 @@ theorem _root_.CoreLean.GridMaps.WGrid.rep_push {G : WGrid} {GG : GaugeGroup N} 
       (supportedConfigValue G.S' (fineSet G.S' X') (pairPush hXX hXX' r).1) j B
         (boxSide G.S' j B / sp G.S'.L G.S'.k j * Q'.Br * α₀)) ∧
     DivergenceFormsOn G.S' hG Q'.βd X' (supportedConfigValue G.S' (fineSet G.S' X') (pairPush hXX hXX' r).1) j α₀
-      (formValue G.S' X' (pairPush hXX hXX' q).2) (fun μ ν => G.τ.transport (fineSet G.T X) 0 (K μ ν))
-      (G.τ.transport (fineSet G.T X) 0 ψ) (fun μ => G.τ.transport (fineSet G.T X) 0 (p μ)) ∧
-    ∀ μ ν x, G.τ.transport (fineSet G.T X) 0 (K ν μ) x = -G.τ.transport (fineSet G.T X) 0 (K μ ν) x := by
+      (formValue G.S' X' (pairPush hXX hXX' q).2) (fun μ ν => G.τ.transport (fineSet G.T X) 0 (K (G.τ.σ.symm μ) (G.τ.σ.symm ν)))
+      (G.τ.transport (fineSet G.T X) 0 ψ) (fun μ => G.τ.transport (fineSet G.T X) 0 (p (G.τ.σ.symm μ))) ∧
+    ∀ μ ν x, G.τ.transport (fineSet G.T X) 0 (K (G.τ.σ.symm ν) (G.τ.σ.symm μ)) x =
+      -G.τ.transport (fineSet G.T X) 0 (K (G.τ.σ.symm μ) (G.τ.σ.symm ν)) x := by
   subst hQ'
   -- the configurations correspond on `X̂`
   have hpush : ∀ r : PairOn (N := N) G.T X, ∀ μ y, y ∈ bondsOf (fineSet G.T X) μ →
-      pairConfig G.T' (pairPush hXX hXX' r) μ (G.τ.map y) = pairConfig G.T r μ y :=
+      pairConfig G.T' (pairPush hXX hXX' r) (G.τ.σ μ) (G.τ.map y) = pairConfig G.T r μ y :=
     fun r μ y hy => pairConfig_push hXX hXX' r (hXX hy.1) μ
   -- the derived configurations at the transported pair
   have hder : DerivedBounds G.S' (Q.P.recast G.hL) Q.mc hmc' Q.m₁_le j X' α₀
@@ -280,15 +284,17 @@ theorem _root_.CoreLean.GridMaps.WGrid.rep_push {G : WGrid} {GG : GaugeGroup N} 
         {U₀ V₀ : Config N (SequenceAverages.N0 G.S')}, DerivedBoundsA G.S' hG a P mc h₁ h₂ j X' α₀ U₀ V₀ →
         DerivedBounds G.S' P mc h₁ h₂ j X' α₀ U₀ V₀ := by rintro a rfl P mc h₁ h₂ U₀ V₀ h; exact h
     exact hA _ hmM.symm hT
-  refine ⟨?_, ?_, ?_, fun μ ν x => transport_skew G.τ _ hskew μ ν x⟩
+  refine ⟨?_, ?_, ?_, fun μ ν x => transport_skew G.τ _ hskew _ _ x⟩
   · exact pairSpaceRep_push (Q := Q) rfl hC hC' hXc hXc' hXX hXX' hNj hNj' q r hrep
       (boxes_push hC hC' hXc hXc' hXX hXX' hw' hwo hwN' hlat hside (hpush r) Q.Br Q.Br α₀ rfl hrep.real_boxes) hder
   · exact boxesG_push hC hC' hXc hXc' hXX hXX' hw' hwo hwN' hlat hside (hpush r) Q.Br Q.Br α₀ rfl hbox
   · subst hXc hXc'
     exact divForms_toS' (DivergenceFormsOn.map G.τ hG Q.βd G.hL G.hk G.aC_eq hC hC' hXX hXX' j hNj hNj' α₀
       (hpush r) (fun μ y hy => formValue_push hXX hXX' q (hXX hy.1.1) μ)
-      (fun μ ν y hy => G.τ.transport_map 0 (K μ ν) hy (hXX hy)) (fun y hy => G.τ.transport_map 0 ψ hy (hXX hy))
-      (fun μ y hy => G.τ.transport_map 0 (p μ) hy.1.1 (hXX hy.1.1)) (divForms_toT hdiv))
+      (fun μ ν y hy => by
+        beta_reduce; rw [Equiv.symm_apply_apply, Equiv.symm_apply_apply]; exact G.τ.transport_map 0 (K μ ν) hy (hXX hy)) (fun y hy => G.τ.transport_map 0 ψ hy (hXX hy))
+      (fun μ y hy => by
+        beta_reduce; rw [Equiv.symm_apply_apply]; exact G.τ.transport_map 0 (p μ) hy.1.1 (hXX hy.1.1)) (divForms_toT hdiv))
 
 namespace StepGrid
 
@@ -358,8 +364,8 @@ theorem exists_rep (hGc : IsClosed G.mats) (hconn : IsConnected (G.carrier : Set
     {p : Form1 N (SequenceAverages.N0 𝒢.S)} (hr : 𝒢.StepRep 𝒢.Q.Br 𝒢.Q.one_le_Br Z α₀ α₁ q U A' K ψ p) :
     𝒢'.StepRep 𝒢'.Q.Br 𝒢'.Q.one_le_Br Z' α₀ α₁ (pairPush (G := D.W) D.sub_X D.onto_T q)
       (pairPush (G := D.W) (N := N) D.sub_X D.onto_T (U, A')).1 (pairPush (G := D.W) (N := N) D.sub_X D.onto_T (U, A')).2
-      (fun μ ν => D.W.τ.transport (fineSet D.W.T Z) 0 (K μ ν)) (D.W.τ.transport (fineSet D.W.T Z) 0 ψ)
-      (fun μ => D.W.τ.transport (fineSet D.W.T Z) 0 (p μ)) := by
+      (fun μ ν => D.W.τ.transport (fineSet D.W.T Z) 0 (K (D.W.τ.σ.symm μ) (D.W.τ.σ.symm ν))) (D.W.τ.transport (fineSet D.W.T Z) 0 ψ)
+      (fun μ => D.W.τ.transport (fineSet D.W.T Z) 0 (p (D.W.τ.σ.symm μ))) := by
   have hL28 : 28 ≤ 𝒢.S.L := by rw [𝒢.L_eq]; exact D.L_ge
   have hmcM : 𝒢.Q.mc + 1 ≤ 𝒢.S.mM := by
     refine (Nat.pow_le_pow_iff_right (by omega : 1 < 𝒢.S.L)).1 (le_trans ?_ hM)

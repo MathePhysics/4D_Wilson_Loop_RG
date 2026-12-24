@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.Core.SequenceSupport
+module
+
+public import CoreLean.WilsonLoop.Core.SequenceSupport
+
+@[expose] public section
 
 /-!
 # Sequences of domains fitting a block size, and properties of all their supports

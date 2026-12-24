@@ -8,7 +8,11 @@ the scale `j(y)`): `ζ𝒟(hv) = (ζh^𝒟)𝒟v + ζ((∂_𝒟h)v)`; the first 
 * `normX_cube`, `step_v`;
 * `holder_DF2`.
 -/
-import CoreLean.WalkUnitsH2
+module
+
+public import CoreLean.WalkUnitsH2
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator
@@ -255,7 +259,7 @@ theorem holder_DF2_on {W : Site (SequenceAverages.N0 T) → Site (SequenceAverag
             change piD ΩD (Ring.inverse (ckern (piD ΩD)
               (DeltaS T.toDomSeq (cfgX X) W)) (hmul h lam)) p = 0
             rw [piD_apply, ite_eq_right hpD]
-          rw [hvp, RegularAverages.hs_zero', mul_zero]
+          rw [hvp, CoreLean.SupportCont.hs_zero, mul_zero]
           exact mul_nonneg hm20 hSv0
       have hX := normX_cube H μ hp hp'
       have hsvp := step_v H v μ p

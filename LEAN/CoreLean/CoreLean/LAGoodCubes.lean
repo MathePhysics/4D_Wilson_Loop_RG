@@ -1,7 +1,11 @@
-import CoreLean.LATilde
-import CoreLean.LatticesTorus
-import CoreLean.CubeGeometry
-import CoreLean.CubeGaugeDef
+module
+
+public import CoreLean.LatticesTorus
+public import CoreLean.CubeGeometry
+public import CoreLean.CubeGaugeDef
+public import CoreLean.LATilde
+
+@[expose] public section
 
 /-! # The good cubes under a grid map: nesting of the cells
 
@@ -15,7 +19,7 @@ step is good iff the cells `s(k + t)`, `t ∈ {−8, …, 9}⁴`, lie in `Ω_{m+
 domains `Ω_{m+1}`, `m ≤ n`, correspond at the sites of `X̂` (`omega_corr`), so a cube of the step whose `18⁴` cells have
 their fine sites in `X̂` is good iff its image is (`isGood_map`).
 * `cell_sub_cell_of_mem`, `cell_sub_Omega_iff`, `cell_corner_sub_iff`, `kPt`, `kPt_lat`, `isGood_iff_box`,
-  `stepSide_eq_Pa0`, `omega_corr`, `isGood_map`. -/
+  `stepSide_eq`, `omega_corr`, `isGood_map`. -/
 
 open Set
 open scoped Classical
@@ -186,11 +190,6 @@ theorem isGood_iff_box (S : SeqDom) {m : ℕ} (hmk : m + 1 ≤ S.k) {M : ℕ} (h
     rw [hceq]
     exact h t ht
 
-/-- The side of the cubes of `π_m` is `L^{m_M+m}a₀`. -/
-lemma stepSide_eq_Pa0 (S : SeqDom) (m : ℕ) :
-    stepSide S m = ((S.L ^ (S.mM + m) : ℕ) : ℝ) * SequenceAverages.a0 S := by
-  unfold stepSide sp; push_cast; rw [pow_add]; ring_nf
-
 namespace WGrid
 
 variable {G : WGrid}
@@ -227,9 +226,9 @@ theorem isGood_map {m : ℕ} (hmn : m ≤ G.n) (hmk : m + 1 ≤ G.S.k) (hmk' : m
     IsGood G.S m k ↔ IsGood G.S' m k' := by
   set P : ℕ := G.S.L ^ (G.S.mM + m) with hPdef
   rw [isGood_iff_box G.S hmk hM hMe hp k, isGood_iff_box G.S' hmk' hM' hMe' hp' k']
-  have hs : stepSide G.S m = (P : ℝ) * SequenceAverages.a0 G.T := stepSide_eq_Pa0 G.S m
+  have hs : stepSide G.S m = (P : ℝ) * SequenceAverages.a0 G.T := CoreLean.RetainedSmallField.stepSide_eq G.S m
   have hs' : stepSide G.S' m = (P : ℝ) * SequenceAverages.a0 G.T' := by
-    rw [stepSide_eq_Pa0 G.S' m, hmM, show G.S'.L = G.S.L from G.hL]; rfl
+    rw [CoreLean.RetainedSmallField.stepSide_eq G.S' m, hmM, show G.S'.L = G.S.L from G.hL]; rfl
   have hw : ∀ t : Fin 4 → ℤ, (∀ ν, -8 ≤ t ν ∧ t ν ≤ 9) → ∀ i,
       2 * |(P : ℤ) * t i| < (SequenceAverages.N0 G.T : ℤ) ∧ 2 * |(P : ℤ) * t i| < (SequenceAverages.N0 G.T' : ℤ) :=
     fun t ht i => by
@@ -245,16 +244,25 @@ theorem isGood_map {m : ℕ} (hmn : m ≤ G.n) (hmk : m + 1 ≤ G.S.k) (hmk' : m
   have hyX : crd G.T 0 (kPt G.S m k) ∈ G.X := by
     have := hX 0 (fun ν => ⟨by simp only [Pi.zero_apply]; norm_num, by simp only [Pi.zero_apply]; norm_num⟩)
     rwa [h0, GridMaps.ofs_zero] at this
-  refine forall₂_congr fun t ht => ?_
+  have hb : ∀ t : Fin 4 → ℤ, (∀ ν, -8 ≤ t ν ∧ t ν ≤ 9) ↔
+      ∀ ν, -8 ≤ (t ∘ G.τ.σ.symm) ν ∧ (t ∘ G.τ.σ.symm) ν ≤ 9 := fun t =>
+    (G.τ.σ.symm.forall_congr_right (q := fun ν => -8 ≤ t ν ∧ t ν ≤ 9)).symm
+  refine Iff.trans (forall_congr' fun t => ?_) ((Equiv.arrowCongr G.τ.σ (Equiv.refl ℤ)).forall_congr_right
+    (q := fun t => (∀ ν, -8 ≤ t ν ∧ t ν ≤ 9) →
+      kPt G.S' m k' + (latVec (stepSide G.S' m) t : Tor (ellT G.S'.L G.S'.mT)) ∈ G.S'.Ω (m + 1)))
+  show _ ↔ ((∀ ν, -8 ≤ (t ∘ G.τ.σ.symm) ν ∧ (t ∘ G.τ.σ.symm) ν ≤ 9) →
+      kPt G.S' m k' + (latVec (stepSide G.S' m) (t ∘ G.τ.σ.symm) : Tor (ellT G.S'.L G.S'.mT)) ∈ G.S'.Ω (m + 1))
+  refine (imp_congr_right fun ht => ?_).trans (imp_congr_left (hb t))
   obtain hwt := hw t ht
   have e1 : kPt G.S m k + (latVec (stepSide G.S m) t : Tor (ellT G.S.L G.S.mT)) =
       G.T.ef (ofs (crd G.T 0 (kPt G.S m k)) (fun ν => (P : ℤ) * t ν)) := by
     rw [ef_add_latVec G.T _ P t (fun i => (hwt i).1), hy₀, hs]
     rfl
-  have e2 : kPt G.S' m k' + (latVec (stepSide G.S' m) t : Tor (ellT G.S'.L G.S'.mT)) =
+  have e2 : kPt G.S' m k' + (latVec (stepSide G.S' m) (t ∘ G.τ.σ.symm) : Tor (ellT G.S'.L G.S'.mT)) =
       G.T'.ef (G.τ.map (ofs (crd G.T 0 (kPt G.S m k)) (fun ν => (P : ℤ) * t ν))) := by
-    rw [G.τ.map_ofs hyX (hX t ht) (fun i => (hwt i).1) (fun i => (hwt i).2),
-      ef_add_latVec G.T' _ P t (fun i => (hwt i).2), hs', ← hkk]
+    refine Eq.trans ?_ (congrArg G.T'.ef (G.τ.map_ofs hyX (hX t ht) (fun i => (hwt i).1) (fun i => (hwt i).2)).symm)
+    refine Eq.trans ?_ (ef_add_latVec G.T' _ P (t ∘ G.τ.σ.symm) fun i => (hwt _).2).symm
+    rw [hs', ← hkk]
     rfl
   rw [e1, e2]
   exact (omega_corr hmn (hX t ht)).symm

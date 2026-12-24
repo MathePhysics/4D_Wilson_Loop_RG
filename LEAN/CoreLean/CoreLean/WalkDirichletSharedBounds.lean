@@ -1,17 +1,21 @@
-import CoreLean.WalkDirichletCommonSeries
-import CoreLean.WalkScalarDirichletHolderBounds
-import CoreLean.WalkScalarDirichletMixedPointwiseBounds
-import CoreLean.WalkScalarDirichletPlainPointwise
-import CoreLean.WalkScalarDirichletL2Bounds
-import CoreLean.WalkScalarPlainCoefficients
-import CoreLean.WalkScalarDirichletExpansion
-import CoreLean.WalkGlobalHolderTransfer
-import CoreLean.WalkScalarDirichletGlobalHolder
-import CoreLean.WalkVectorDirichletGlobalHolder
-import CoreLean.WalkVectorDirichletHolderCommon
-import CoreLean.WalkVectorDirichletPlainPointwise
-import CoreLean.WalkVectorDirichletPlainL2
-import CoreLean.PropagatorsCorWideAverages
+module
+
+public import CoreLean.WalkDirichletCommonSeries
+public import CoreLean.WalkScalarDirichletHolderBounds
+public import CoreLean.WalkScalarDirichletMixedPointwiseBounds
+public import CoreLean.WalkScalarDirichletPlainPointwise
+public import CoreLean.WalkScalarDirichletL2Bounds
+public import CoreLean.WalkScalarPlainCoefficients
+public import CoreLean.WalkScalarDirichletExpansion
+public import CoreLean.WalkGlobalHolderTransfer
+public import CoreLean.WalkScalarDirichletGlobalHolder
+public import CoreLean.WalkVectorDirichletGlobalHolder
+public import CoreLean.WalkVectorDirichletHolderCommon
+public import CoreLean.WalkVectorDirichletPlainPointwise
+public import CoreLean.WalkVectorDirichletPlainL2
+public import CoreLean.PropagatorsCorWideAverages
+
+@[expose] public section
 
 /-! The joint thresholds and Hölder constants for the concrete Dirichlet walks. -/
 

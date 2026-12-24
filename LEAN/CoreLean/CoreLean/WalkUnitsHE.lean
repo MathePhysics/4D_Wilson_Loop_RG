@@ -9,8 +9,12 @@
   `-(∂^*_μ∂^*_μh)T^-_μu`, sources supported in `Δ(y')`, `Δ(y') - e_μ`, `Δ(y') + e_μ`;
 * `holder_Ep`: the nine pieces by `holder_src`.
 -/
-import CoreLean.WalkUnitsHS3
-import CoreLean.WalkCommutators
+module
+
+public import CoreLean.WalkUnitsHS3
+public import CoreLean.WalkCommutators
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator
@@ -264,7 +268,7 @@ theorem holder_Ep_on {W : Site (SequenceAverages.N0 T) → Site (SequenceAverage
     refine (SFBounds.holderNorm_sum_le T _ _).trans (Finset.sum_le_sum fun μ _ => ?_)
     refine holder_src H hy' (v := unit _ μ) (fun z => by rw [dinf_comm]; exact SFBounds.dinf_add_unit' T z μ)
       (by rw [T.dF_comm]; exact (SFBounds.dF_unit_le T hRM1 y' μ).2) le_rfl (by positivity)
-      (fun x _ => rfl) (fun ν x hx => ?_) (fun x => by simp only [Pi.zero_apply, RegularAverages.hs_zero']; rfl)
+      (fun x _ => rfl) (fun ν x hx => ?_) (fun x => by simp only [Pi.zero_apply, CoreLean.SupportCont.hs_zero]; rfl)
       (fun ν x => ?_) hβ0 hβ1 ζ1 hZ1 hZi hζ1s hζ1b hζ1m
     · rcases eq_or_ne ν μ with rfl | hne
       · simp only [hgμ, Pi.single_eq_same, WalkCommutators.mulF, hsupp _ hx, smul_zero]
@@ -277,13 +281,13 @@ theorem holder_Ep_on {W : Site (SequenceAverages.N0 T) → Site (SequenceAverage
         rw [RegularAverages.hs_smul]
         have := mul_le_mul (hdf ν x) (hbd (x + unit _ ν)) (hs_nonneg _) hm10
         linarith
-      · simp only [hgμ, Pi.single_eq_of_ne hne, Pi.zero_apply, RegularAverages.hs_zero']
+      · simp only [hgμ, Pi.single_eq_of_ne hne, Pi.zero_apply, CoreLean.SupportCont.hs_zero]
         positivity
   · -- the pieces `-(∂^*_μ∂^*_μh)T^-_μλ`
     refine (SFBounds.holderNorm_sum_le T _ _).trans (Finset.sum_le_sum fun μ _ => ?_)
     refine holder_src H hy' (v := -unit _ μ) (fun z => ?_) ?_ (by positivity) le_rfl
       (fun x hx => ?_) (fun ν x _ => rfl) (fun x => ?_)
-      (fun ν x => by simp only [Pi.zero_apply, RegularAverages.hs_zero']; rfl) hβ0 hβ1 ζ1 hZ1 hZi hζ1s hζ1b hζ1m
+      (fun ν x => by simp only [Pi.zero_apply, CoreLean.SupportCont.hs_zero]; rfl) hβ0 hβ1 ζ1 hZ1 hZi hζ1s hζ1b hζ1m
     · rw [← sub_eq_add_neg, dinf_comm]; exact dinf_sub_unit z μ
     · rw [sub_neg_eq_add, T.dF_comm]; exact (SFBounds.dF_unit_le T hRM1 y' μ).1
     · rw [← sub_eq_add_neg] at hx
@@ -298,7 +302,7 @@ theorem holder_Ep_on {W : Site (SequenceAverages.N0 T) → Site (SequenceAverage
       by_cases hx : x - unit _ μ ∈ C
       · exact mul_le_mul (hdd μ x hx) hT (hs_nonneg _) hm20
       · rw [hDom _ hx]
-        simp only [Ad, mul_zero, zero_mul, RegularAverages.hs_zero']
+        simp only [Ad, mul_zero, zero_mul, CoreLean.SupportCont.hs_zero]
         positivity
 
 /-- The transposed commutator factor with a global second cutoff bound. -/

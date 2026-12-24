@@ -12,8 +12,12 @@ The concrete layer, step C2 (`CONCRETE_LAYER.md`): the finite index sets of a se
 * `BPt S`: the points of the determining set `𝐁` with their scales, a finite type (`detSet_finite`), with the
   spacing `a_y = a_{j(y)}` and the pairing `Σ_y a_y⁴tr μ(y)μ'(y)` of `def:operators`(iii), nondegenerate.
 -/
-import CoreLean.SequencesTorus
-import CoreLean.CriticalConcrete
+module
+
+public import CoreLean.SequencesTorus
+public import CoreLean.CriticalConcrete
+
+@[expose] public section
 
 open Set
 

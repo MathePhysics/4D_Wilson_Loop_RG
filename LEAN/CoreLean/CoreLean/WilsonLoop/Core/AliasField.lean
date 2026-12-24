@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.Core.LevelAverage
-import CoreLean.WilsonLoop.Core.LevelLift
-import CoreLean.WilsonLoop.Lattice.ConfigCastGroup
+module
+
+public import CoreLean.WilsonLoop.Core.LevelAverage
+public import CoreLean.WilsonLoop.Core.LevelLift
+public import CoreLean.WilsonLoop.Lattice.ConfigCastGroup
+
+@[expose] public section
 
 /-!
 # The minimiser at the trivial background in position space, and the fields of the levels

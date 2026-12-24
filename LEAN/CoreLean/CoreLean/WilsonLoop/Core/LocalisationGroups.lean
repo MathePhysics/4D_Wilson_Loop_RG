@@ -1,7 +1,11 @@
-import CoreLean.WilsonLoop.Core.LocalisationExpansion
-import CoreLean.WilsonLoop.Core.ParameterCoefficientMultilinear
-import CoreLean.WilsonLoop.ForMathlib.Order.Setoid.Basic
-import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.Multilinear.PartitionSplitting
+module
+
+public import CoreLean.WilsonLoop.Core.LocalisationExpansion
+public import CoreLean.WilsonLoop.Core.ParameterCoefficientMultilinear
+public import CoreLean.WilsonLoop.ForMathlib.Order.Setoid.Basic
+public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.Multilinear.PartitionSplitting
+
+@[expose] public section
 
 /-!
 # The factorisation of the coefficients over the groups of factors

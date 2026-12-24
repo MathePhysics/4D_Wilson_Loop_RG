@@ -1,7 +1,11 @@
-import CoreLean.SFCovariance
-import CoreLean.WilsonLoop.Core.LevelOperators
-import CoreLean.WilsonLoop.GaugeGroup.LieL2Ad
-import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.CompressionIsometry
+module
+
+public import CoreLean.SFCovariance
+public import CoreLean.WilsonLoop.Core.LevelOperators
+public import CoreLean.WilsonLoop.GaugeGroup.LieL2Ad
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.CompressionIsometry
+
+@[expose] public section
 
 /-!
 # The operators of the levels are gauge covariant

@@ -1,4 +1,8 @@
-import CoreLean.WalkVectorDirichletMixedL2
+module
+
+public import CoreLean.WalkVectorDirichletMixedL2
+
+@[expose] public section
 
 /-! Geometry and cutoff estimates for the mixed Hilbert–Schmidt norm
 of an active vector walk cube. -/

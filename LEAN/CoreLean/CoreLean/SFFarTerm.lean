@@ -9,7 +9,11 @@ the blocks and the term `eq:sf-far-term`, on the fine lattice (`a₀ = 1`).
   `RM ≥ max{r₁(½, δ), 32δ⁻¹ log L}`; with the hypothesis on `𝓕` of `prop:sf-bounds` this is
   `|(𝓕u)(z)| ≤ C_𝓕a_{j(z)}⁻³e^{-φ(z)}M₀`.
 -/
-import CoreLean.SFBoundsSetup
+module
+
+public import CoreLean.SFBoundsSetup
+
+@[expose] public section
 
 open Finset Matrix
 open scoped Matrix.Norms.L2Operator

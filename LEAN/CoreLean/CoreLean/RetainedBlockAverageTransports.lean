@@ -1,5 +1,9 @@
-import CoreLean.RelativeAverageLevelsG
-import CoreLean.WalkTransports
+module
+
+public import CoreLean.RelativeAverageLevelsG
+public import CoreLean.WalkTransports
+
+@[expose] public section
 
 /-! The concrete statement of the transports of the block averages. -/
 

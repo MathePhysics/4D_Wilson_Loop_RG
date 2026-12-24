@@ -1,8 +1,12 @@
-import CoreLean.RetainedCriticalVariation
-import CoreLean.RetainedVariationalSupportedCritical
-import CoreLean.RetainedVariationalMinimum
-import CoreLean.RetainedCubePairOperatorLocality
-import CoreLean.RetainedDivergenceFixedAdjointInput
+module
+
+public import CoreLean.RetainedCriticalVariation
+public import CoreLean.RetainedVariationalSupportedCritical
+public import CoreLean.RetainedVariationalMinimum
+public import CoreLean.RetainedCubePairOperatorLocality
+public import CoreLean.RetainedDivergenceFixedAdjointInput
+
+@[expose] public section
 
 /-! The fixed-data first variation on a supported Dirichlet domain. -/
 

@@ -1,4 +1,8 @@
-import CoreLean.RAF28
+module
+
+public import CoreLean.RAF28
+
+@[expose] public section
 
 /-! # `prop:action-fluctuation`, RAF29: the minimum at one moved field
 

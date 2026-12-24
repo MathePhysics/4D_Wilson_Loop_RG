@@ -1,4 +1,8 @@
-import CoreLean.LACritDefs
+module
+
+public import CoreLean.LACritDefs
+
+@[expose] public section
 
 /-! # The transported function at a gauge transform
 

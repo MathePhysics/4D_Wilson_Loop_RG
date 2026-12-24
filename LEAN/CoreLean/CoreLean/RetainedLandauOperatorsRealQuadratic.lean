@@ -1,5 +1,9 @@
-import CoreLean.PairDirichletQuadraticAnalytic
-import CoreLean.QLie
+module
+
+public import CoreLean.PairDirichletQuadraticAnalytic
+public import CoreLean.QLie
+
+@[expose] public section
 
 /-! Reality of second derivatives along real averaging rays. -/
 

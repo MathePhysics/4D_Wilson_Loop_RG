@@ -5,9 +5,13 @@ BALABAN_CORE.tex (`a021c13be348`). For a positive definite `Γ` on `ℝ^ι` with
 `multivariateGaussian 0 C`), by the characteristic functions, which are `eq:complex-gaussian` at `v = -iξ`;
 (b) if `TTᵀ = C`, the image of the standard Gaussian measure under `T` is `μ_C`.
 -/
-import Mathlib.Algebra.Order.Archimedean.Real.Hom
-import Mathlib.Probability.Distributions.Gaussian.Multivariate
-import CoreLean.GaussComplex
+module
+
+public import Mathlib.Algebra.Order.Archimedean.Real.Hom
+public import Mathlib.Probability.Distributions.Gaussian.Multivariate
+public import CoreLean.GaussComplex
+
+@[expose] public section
 
 open Matrix Complex MeasureTheory Real ProbabilityTheory WithLp
 open scoped RealInnerProductSpace

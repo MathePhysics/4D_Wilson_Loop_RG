@@ -1,4 +1,8 @@
-import CoreLean.CubeHoloReal
+module
+
+public import CoreLean.CubeHoloReal
+
+@[expose] public section
 
 /-! # `prop:cube-gauge`, CG8a: products of close bonds
 

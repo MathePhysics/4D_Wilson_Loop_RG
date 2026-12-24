@@ -1,5 +1,8 @@
-import CoreLean.LAJRD1
-import CoreLean.GridLocalRD
+module
+
+public import CoreLean.LAJRD1
+
+@[expose] public section
 
 /-! # The scalar Green function and `R_D` of a sequence under a grid map
 
@@ -76,13 +79,15 @@ theorem inBD_iff_seq [NeZero N] (τ : GridMap T T' n X) (hk : T'.k = T.k) (hL : 
       ((congrArg₂ (fun a b => cen a b x') hL hsc').symm.trans hx')
     have hw0 : ∀ i, |(-(τ.map y i - x' i).valMinAbs)| ≤ (half T.L j : ℤ) := fun i => by
       rw [abs_neg, ← hx'']; exact abs_vma_cen_sub T.L j hodd hhN' x' i
-    obtain ⟨w, hw_eq⟩ : ∃ w : Fin 4 → ℤ, w = fun i => -(τ.map y i - x' i).valMinAbs := ⟨_, rfl⟩
-    have hw : ∀ i, |w i| ≤ (half T.L j : ℤ) := by rw [hw_eq]; exact hw0
+    obtain ⟨w, hw_eq⟩ : ∃ w : Fin 4 → ℤ, w = (fun i => -(τ.map y i - x' i).valMinAbs) ∘ τ.σ := ⟨_, rfl⟩
+    have hw : ∀ i, |w i| ≤ (half T.L j : ℤ) := by rw [hw_eq]; exact fun i => hw0 _
     have hxw := hbox w fun i => (hw i).trans hhalfR
     have hs1 : ∀ i, 2 * |w i| < (SequenceAverages.N0 T : ℤ) := fun i => by have := hw i; omega
     have hs2 : ∀ i, 2 * |w i| < (SequenceAverages.N0 T' : ℤ) := fun i => by have := hw i; omega
     have hτw : τ.map (ofs y w) = x' := by
-      rw [τ.map_ofs hyX hxw.1 hs1 hs2, hw_eq]
+      have e3 : w ∘ τ.σ.symm = fun i => -(τ.map y i - x' i).valMinAbs := by
+        rw [hw_eq, Function.comp_assoc, Equiv.self_comp_symm, Function.comp_id]
+      rw [τ.map_ofs hyX hxw.1 hs1 hs2, e3]
       exact (ofs_neg_vma _ x').symm
     have hcw : cen T.L j (ofs y w) = y := by
       have hcX : cen T.L j (ofs y w) ∈ X := by

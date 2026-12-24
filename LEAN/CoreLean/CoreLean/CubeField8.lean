@@ -1,5 +1,9 @@
-import CoreLean.CubeField7
-import CoreLean.CovGaugeProof
+module
+
+public import CoreLean.CubeField7
+public import CoreLean.CovGaugeProof
+
+@[expose] public section
 
 /-! # `lem:cube-field`: A Field in the Gauge of a Cube
 

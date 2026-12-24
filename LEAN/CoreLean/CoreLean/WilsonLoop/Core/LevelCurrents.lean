@@ -1,9 +1,13 @@
-import CoreLean.WilsonLoop.Core.CurrentDeterminantGauge
-import CoreLean.WilsonLoop.Core.LandauBlochNormalisation
-import CoreLean.WilsonLoop.Core.LayerRowsTranslation
-import CoreLean.WilsonLoop.Core.LevelBlochAnalytic
-import CoreLean.WilsonLoop.Core.MeanTransportsOne
-import CoreLean.WilsonLoop.Core.WindowIdentity
+module
+
+public import CoreLean.WilsonLoop.Core.CurrentDeterminantGauge
+public import CoreLean.WilsonLoop.Core.LandauBlochNormalisation
+public import CoreLean.WilsonLoop.Core.LayerRowsTranslation
+public import CoreLean.WilsonLoop.Core.LevelBlochAnalytic
+public import CoreLean.WilsonLoop.Core.MeanTransportsOne
+public import CoreLean.WilsonLoop.Core.WindowIdentity
+
+@[expose] public section
 
 /-!
 # The currents of the levels of the chain and their invariant subspace

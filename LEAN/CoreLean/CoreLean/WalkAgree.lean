@@ -10,9 +10,13 @@ two operators have the same value there, for every argument.
 * `Wf_local_eq` (the transports of a point depend on the sequence only through its scale);
 * `DeltaS_local_eq`.
 -/
-import CoreLean.WalkCubeSeq
-import CoreLean.SFScalar
-import CoreLean.SFAvgBridge
+module
+
+public import CoreLean.WalkCubeSeq
+public import CoreLean.SFScalar
+public import CoreLean.SFAvgBridge
+
+@[expose] public section
 
 open Set
 

@@ -16,11 +16,15 @@ multiplication by the weight `ϖ`), `v` any function of the forms (`v(δ) = ‖�
   circle `|z| = ρ`, `1 < ρ < r/‖A‖`, sum to at most `κ'‖A‖v(δ)/(ρ - 1)` (`norm_taylor_two_le_ball`), and the
   limit `ρ → r/‖A‖` gives `κ'‖A‖v(δ)/(r/‖A‖ - 1) ≤ (2/r)κ'‖A‖²v(δ)`.
 -/
-import CoreLean.TacticBase
-import Mathlib.Analysis.Complex.TaylorSeries
-import Mathlib.Analysis.CStarAlgebra.Classes
-import Mathlib.Algebra.Order.Star.Real
-import Mathlib.Analysis.Complex.Liouville
+module
+
+public import CoreLean.TacticBase
+public import Mathlib.Analysis.Complex.TaylorSeries
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Algebra.Order.Star.Real
+public import Mathlib.Analysis.Complex.Liouville
+
+@[expose] public section
 
 open Filter Asymptotics Metric
 open scoped Topology Nat

@@ -1,7 +1,11 @@
-import CoreLean.WilsonLoop.Core.LabelNoLargeFields
-import CoreLean.WilsonLoop.Core.LayerCubes
-import CoreLean.WilsonLoop.Core.LocalisationLocality
-import CoreLean.WilsonLoop.Core.StepBlockField
+module
+
+public import CoreLean.WilsonLoop.Core.LabelNoLargeFields
+public import CoreLean.WilsonLoop.Core.LayerCubes
+public import CoreLean.WilsonLoop.Core.LocalisationLocality
+public import CoreLean.WilsonLoop.Core.StepBlockField
+
+@[expose] public section
 
 /-!
 # The field of the localisation expansion at the step `n`

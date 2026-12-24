@@ -1,5 +1,9 @@
-import CoreLean.SupW27
-import CoreLean.SupWalksStatementT
+module
+
+public import CoreLean.SupW27
+public import CoreLean.SupWalksStatementT
+
+@[expose] public section
 
 /-! # `lem:sup-walks` at `Ω_D = 𝕋`
 
@@ -205,7 +209,7 @@ theorem sup_walks_T (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput)
   have hθ2 : BbOf S N C₁ C₂ / (S.L : ℝ) ^ S.mM * S.toContSeq.c1 (3 / 16) (dsf0 S) ≤ Cw' / (S.L : ℝ) ^ S.mM := by
     rw [div_mul_eq_mul_div]
     refine div_le_div_of_nonneg_right ?_ hMpos.le
-    rw [BbOf_congr hSL, c1_congrL hSL, hds]
+    rw [BbOf_congr hSL, CoreLean.SFBounds.c1_congr hSL, hds]
     linarith only [hCw'def, hCst0]
   have hcvS : max 0 (scalarValueCoeff S N (dsf0 S)) = cv := by rw [hcvdef, hds, scalarValueCoeff_congr hSL]
   have hJS : JOf S N cw C₁ = J0 := JOf_congr hSL N cw C₁

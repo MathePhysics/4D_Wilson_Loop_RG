@@ -1,7 +1,11 @@
-import CoreLean.RemRestrictStar
-import CoreLean.RemVZero
-import CoreLean.RemVJLocal
-import CoreLean.RemVgLocal
+module
+
+public import CoreLean.RemRestrictStar
+public import CoreLean.RemVZero
+public import CoreLean.RemVJLocal
+public import CoreLean.RemVgLocal
+
+@[expose] public section
 
 /-! # The support statement of `lem:remainder-local`(ii)
 

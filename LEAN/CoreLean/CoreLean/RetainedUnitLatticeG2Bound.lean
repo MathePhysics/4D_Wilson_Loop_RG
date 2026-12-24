@@ -1,4 +1,8 @@
-import CoreLean.RetainedUnitLatticeCurBound
+module
+
+public import CoreLean.RetainedUnitLatticeCurBound
+
+@[expose] public section
 
 /-! # `thm:unit-lattice`(ii), (E2): the bound of `𝐆^{(2)}` on the fields of the coordinates
 
@@ -115,7 +119,7 @@ lemma sum_norm_restP_blocks_le {h m k j : ℕ} (hj : j < k) (B : Form1 N (nn h m
     refine norm_restP_le _ _ (Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => norm_nonneg _)
       fun ρ z hz _ => ?_
     obtain ⟨x, hx⟩ := exists_offP hz
-    have hzx : z = ofs (up h m k j y) (offP h x) := by rw [hx, ofs_rep]
+    have hzx : z = ofs (up h m k j y) (offP h x) := by rw [hx, CoreLean.StraightExtension.ofs_rep]
     rw [hzx]
     calc ‖B ρ (ofs (up h m k j y) (offP h x))‖
         ≤ ∑ x' : Pts h, ‖B ρ (ofs (up h m k j y) (offP h x'))‖ :=

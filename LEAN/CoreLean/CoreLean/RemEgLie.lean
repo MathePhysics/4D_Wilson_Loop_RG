@@ -1,6 +1,10 @@
-import CoreLean.RemLocalI
-import CoreLean.RemRealForms
-import CoreLean.NearDerivChart
+module
+
+public import CoreLean.RemLocalI
+public import CoreLean.RemRealForms
+public import CoreLean.NearDerivChart
+
+@[expose] public section
 
 /-! # `E_g = Ẽ` at the `𝔤^c`-valued `A`
 

@@ -1,5 +1,9 @@
-import CoreLean.WalkEnds0
-import CoreLean.WalkLemmaStatements
+module
+
+public import CoreLean.WalkEnds0
+public import CoreLean.WalkLemmaStatements
+
+@[expose] public section
 
 /-!
 # The values in `𝔤^c` of the operators with parameters

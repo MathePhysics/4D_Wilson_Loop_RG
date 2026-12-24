@@ -7,7 +7,11 @@ where the two operators agree (`agree`, `sc_local_eq`, `DeltaS_local_eq`).
 
 * `Zq`, `domain_diff_ii`, `Zq_zero_near`.
 -/
-import CoreLean.WalkKerC
+module
+
+public import CoreLean.WalkKerC
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

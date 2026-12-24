@@ -1,6 +1,10 @@
-import CoreLean.RetainedUnitLatticeStageC
-import CoreLean.RetainedPlaquetteFieldsUniform
-import CoreLean.SeqDomExponents
+module
+
+public import CoreLean.RetainedUnitLatticeStageC
+public import CoreLean.RetainedPlaquetteFieldsUniform
+public import CoreLean.SeqDomExponents
+
+@[expose] public section
 
 /-! # `thm:unit-lattice`(i): the positivity at the background, with every input discharged
 
@@ -30,18 +34,6 @@ local notation "logM" => fun W : (Matrix (Fin N) (Fin N) ℂ)ˣ => LogM (W : Mat
 omit [NeZero N] in
 lemma hS_eq_of_L {S R₀ : SeqDom} (h : S.L = R₀.L) : hS S = hS R₀ := by
   unfold SequenceAverages.hS; rw [h]
-
-omit [NeZero N] in
-lemma r1_eq_of_L {S R₀ : SeqDom} (h : S.L = R₀.L) (a b : ℝ) :
-    (S.toContSeq).r1 a b = (R₀.toContSeq).r1 a b := by
-  unfold Summation.ContSeq.r1
-  simp only [SeqDom.toContSeq, h]
-
-omit [NeZero N] in
-lemma c1_eq_of_L {S R₀ : SeqDom} (h : S.L = R₀.L) (a b : ℝ) :
-    (S.toContSeq).c1 a b = (R₀.toContSeq).c1 a b := by
-  unfold Summation.ContSeq.c1
-  simp only [SeqDom.toContSeq, h]
 
 open Classical in
 /-- **`thm:unit-lattice`(i) at the background, every input discharged**: there are `M₁, R₁, ϱ` (the setting's
@@ -314,17 +306,17 @@ theorem unit_lattice_i_bg (hGc : IsClosed G.mats)
   -- the summation bounds
   have hRMr : ∀ {t : ℝ}, (R₀.toContSeq).r1 1 t ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) →
       ((oldSeq S n).toContSeq).r1 1 t ≤ (((oldSeq S n).R * (oldSeq S n).L ^ (oldSeq S n).mM : ℕ) : ℝ) :=
-    fun ht => by rw [r1_eq_of_L (S := oldSeq S n) hSL]; exact ht
+    fun ht => by rw [CoreLean.SFBounds.r1_congr (S := oldSeq S n) hSL]; exact ht
   have hsumB : ∀ y : Bp (oldSeq S n), ∑ z : Bp (oldSeq S n), Real.exp (-(δ * dB (oldSeq S n) y z)) ≤ c₁ := by
     intro y
     have := sum_dB_le (oldSeq S n) hδ (hRMr ((le_max_left _ _).trans ((le_max_right _ _).trans
       ((le_max_right _ _).trans hϱ)))) y
-    rwa [c1_eq_of_L (S := oldSeq S n) hSL] at this
+    rwa [CoreLean.SFBounds.c1_congr (S := oldSeq S n) hSL] at this
   have hsumV : ∀ y : Bp (oldSeq S n), ∑ z : Bp (oldSeq S n), Real.exp (-(δ' * dB (oldSeq S n) y z)) ≤ cV := by
     intro y
     have := sum_dB_le (oldSeq S n) hδ' (hRMr ((le_max_left _ _).trans ((le_max_right _ _).trans
       ((le_max_right _ _).trans ((le_max_right _ _).trans hϱ))))) y
-    rwa [c1_eq_of_L (S := oldSeq S n) hSL] at this
+    rwa [CoreLean.SFBounds.c1_congr (S := oldSeq S n) hSL] at this
   have hRMpos : (0 : ℝ) < ((S.R * S.L ^ S.mM : ℕ) : ℝ) := by
     have : 0 < S.R * S.L ^ S.mM := by omega
     exact_mod_cast this
@@ -342,7 +334,7 @@ theorem unit_lattice_i_bg (hGc : IsClosed G.mats)
     intro q
     have := sum_dB_weighted_le (oldSeq S n) hδ' hlogRM (hRMr ((le_max_left _ _).trans ((le_max_right _ _).trans
       ((le_max_right _ _).trans ((le_max_right _ _).trans ((le_max_right _ _).trans hϱ)))))) q
-    rw [c1_eq_of_L (S := oldSeq S n) hSL] at this
+    rw [CoreLean.SFBounds.c1_congr (S := oldSeq S n) hSL] at this
     have e : ((oldSeq S n).L : ℝ) = Lr' := hLS
     rw [e] at this
     exact this

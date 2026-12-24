@@ -1,7 +1,11 @@
-import CoreLean.StepActForm
-import CoreLean.DomainSum
-import CoreLean.LAIII12
-import CoreLean.ClusterGrid
+module
+
+public import CoreLean.DomainSum
+public import CoreLean.ClusterGrid
+public import CoreLean.LAIII12
+public import CoreLean.StepActForm
+
+@[expose] public section
 
 /-! # The data of a fluctuation integral at a step (`def:fluctuation-data`) and the terms of the activities
 

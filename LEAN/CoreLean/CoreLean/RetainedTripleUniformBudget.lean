@@ -1,4 +1,8 @@
-import CoreLean.RetainedTripleRadius
+module
+
+public import CoreLean.RetainedTripleRadius
+
+@[expose] public section
 
 /-! Growth of the quantitative source constants in the operator budget. -/
 

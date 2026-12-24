@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.Core.CubeUnion
-import CoreLean.WilsonLoop.Core.Filling
-import CoreLean.WilsonLoop.Core.MinimalSequence
+module
+
+public import CoreLean.WilsonLoop.Core.CubeUnion
+public import CoreLean.WilsonLoop.Core.Filling
+public import CoreLean.WilsonLoop.Core.MinimalSequence
+
+@[expose] public section
 
 /-!
 # Boxes, layers and inner parts of unions of cubes

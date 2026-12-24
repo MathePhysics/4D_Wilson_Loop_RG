@@ -1,6 +1,10 @@
-import Mathlib.Analysis.Normed.Lp.PiLp
-import Mathlib.GroupTheory.Perm.Basic
-import Mathlib.GroupTheory.SemidirectProduct
+module
+
+public import Mathlib.Analysis.Normed.Lp.PiLp
+public import Mathlib.GroupTheory.Perm.Basic
+public import Mathlib.GroupTheory.SemidirectProduct
+
+@[expose] public section
 
 /-!
 # Signed permutations of the coordinates — hyperoctahedral group, reflections, `L^p` isometries
@@ -159,7 +163,7 @@ variable (p : ENNReal) [Fact (1 ≤ p)] (𝕜 : Type*) [NormedRing 𝕜]
   (W : Type*) [SeminormedAddCommGroup W] [Module 𝕜 W]
 
 /-- Multiplication by a sign `±1` as a linear isometry equivalence. -/
-private def signIsometry (u : ℤˣ) : W ≃ₗᵢ[𝕜] W where
+def signIsometry (u : ℤˣ) : W ≃ₗᵢ[𝕜] W where
   toFun x := (u : ℤ) • x
   invFun x := (u : ℤ) • x
   map_add' := smul_add _

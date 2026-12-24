@@ -1,5 +1,9 @@
-import CoreLean.UnitFormSite
-import CoreLean.LocalUnitsDiam
+module
+
+public import CoreLean.UnitFormSite
+public import CoreLean.LocalUnitsDiam
+
+@[expose] public section
 
 /-! # `lem:unit-form-walks`, (UF4e): the three families of terms of one cube
 
@@ -145,7 +149,7 @@ lemma walk_dist_box_le (S : SeqDom) {n : ℕ} (hn : n < S.k) (mw : ℕ) (hmw : m
     ω.dist x x' ≤ 12 * (S.L : ℝ) ^ 2 := by
   have hx4 := hbox hx
   have hx'4 := hbox hx'
-  have hx9 : x ∈ enl (S := walkSeq S n mw hmw hC) q 9 := enl_mono' q (show 4 ≤ 9 by norm_num) hx4
+  have hx9 : x ∈ enl (S := walkSeq S n mw hmw hC) q 9 := CoreLean.WalkFamilies.enl_mono q (show 4 ≤ 9 by norm_num) hx4
   obtain ⟨z₁, hz₁, hxz⟩ := Set.mem_iUnion₂.1 hx
   obtain ⟨z₂, hz₂, hxz'⟩ := Set.mem_iUnion₂.1 hx'
   have hd := box_dist_le S hn.le hz₁ hz₂ hxz hxz'
@@ -189,7 +193,7 @@ lemma termCU_blk_le [NeZero N] (S : SeqDom) {n : ℕ} (hn : n < S.k) (mw : ℕ) 
       ω.dist y.1 y'.1 ≤ 12 * (S.L : ℝ) ^ 2 → (dataKind (walkSeq S n mw hmw hC)).blk U f y' ≤ M) :
     (dataKind (walkSeq S n mw hmw hC)).blk U ((hMul (hsq hD q)).comp (chat S n V) f) y ≤
       (1 + 2 * Lr (hS S) ^ 3 * Cb) * M := by
-  have hy9 : y.1 ∈ enl (S := walkSeq S n mw hmw hC) q 9 := enl_mono' q (show 4 ≤ 9 by norm_num) hy
+  have hy9 : y.1 ∈ enl (S := walkSeq S n mw hmw hC) q 9 := CoreLean.WalkFamilies.enl_mono q (show 4 ≤ 9 by norm_num) hy
   have hM0 : 0 ≤ M := (dataKind_blk_nonneg _ U f y).trans
     (hMb y hy ((dist_single_self hω hy9).trans (by positivity)))
   have hK0 : 0 ≤ 1 + 2 * Lr (hS S) ^ 3 * Cb := by have := Lr_pos (hS S); positivity
@@ -222,7 +226,7 @@ lemma termCU_blk_le [NeZero N] (S : SeqDom) {n : ℕ} (hn : n < S.k) (mw : ℕ) 
         exact hfle c y hcy hy hd0
       · intro c' _ hcb
         have hbox := box_of_hW S hn mw hmw hC hD hlev hR2 hRM hML q hq c hW' hcB c' hcb
-        obtain ⟨hinv, hQ⟩ := hUBV hqn _ c'.1 (hbox.trans (enl_mono' q (show 4 ≤ 9 by norm_num)))
+        obtain ⟨hinv, hQ⟩ := hUBV hqn _ c'.1 (hbox.trans (CoreLean.WalkFamilies.enl_mono q (show 4 ≤ 9 by norm_num)))
         refine ⟨hinv, hQ, fun ν z hz => ?_⟩
         by_cases hbz : (ν, z) ∈ bO S n
         · have e := formOfDataL_of_mem hn subset_rfl f (b := (ν, z)) hbz
@@ -395,7 +399,7 @@ lemma termCT_blk_le [NeZero N] (S : SeqDom) {n : ℕ} (hn : n < S.k) (mw : ℕ) 
     (dataKind (walkSeq S n mw hmw hC)).blk U ((hMul (hsq hD q)).comp (chatT S n V) f) y ≤
       N * ((1 + 16 * Lr (hS S) ^ 3 * Cb) * M) := by
   have hroom : 4 * hS S + 2 ≤ nn (hS S) S.mT S.k n := by have := hlev n; omega
-  have hy9 : y.1 ∈ enl (S := walkSeq S n mw hmw hC) q 9 := enl_mono' q (show 4 ≤ 9 by norm_num) hy
+  have hy9 : y.1 ∈ enl (S := walkSeq S n mw hmw hC) q 9 := CoreLean.WalkFamilies.enl_mono q (show 4 ≤ 9 by norm_num) hy
   have hM0 : 0 ≤ M := (dataKind_blk_nonneg _ U f y).trans
     (hMb y hy ((dist_single_self hω hy9).trans (by positivity)))
   have hK0 : 0 ≤ (N : ℝ) * ((1 + 16 * Lr (hS S) ^ 3 * Cb) * M) := by have := Lr_pos (hS S); positivity
@@ -422,7 +426,7 @@ lemma termCT_blk_le [NeZero N] (S : SeqDom) {n : ℕ} (hn : n < S.k) (mw : ℕ) 
     · have hqn := index_eq_of_hW S hn mw hmw hC hD hR3 q hq c hc hW'
       have hbox := box_of_hW_at S hn mw hmw hC hD hR2 hRM hML q hq c hW' hc
         (RetainedUnit.cm (hS S) S.mT S.k n c') (inBc_deltaP hin.1)
-      exact hUBV hqn _ c'.1 (hbox.trans (enl_mono' q (show 4 ≤ 9 by norm_num)))
+      exact hUBV hqn _ c'.1 (hbox.trans (CoreLean.WalkFamilies.enl_mono q (show 4 ≤ 9 by norm_num)))
     · obtain ⟨hc1, hc''1, hcase⟩ := chat_single_support hn hroom V c c'' Z hZ
       rcases hcase with heq | ⟨c', _, hcb, hin⟩
       · rw [heq]
@@ -555,7 +559,7 @@ lemma termKU_blk_le [NeZero N] (S : SeqDom) {n : ℕ} (hn : n < S.k) (mw : ℕ) 
       ((hMul (hsq hD q)).comp (ghat S n V - restrS S n (bO S n)) f) y ≤
       (N * (8 * (Fintype.card (BlockPaths.Pts (hS S)) : ℝ) * Cb ^ 2) + 1) * M := by
   have hroom : 4 * hS S + 2 ≤ nn (hS S) S.mT S.k n := by have := hlev n; omega
-  have hy9 : y.1 ∈ enl (S := walkSeq S n mw hmw hC) q 9 := enl_mono' q (show 4 ≤ 9 by norm_num) hy
+  have hy9 : y.1 ∈ enl (S := walkSeq S n mw hmw hC) q 9 := CoreLean.WalkFamilies.enl_mono q (show 4 ≤ 9 by norm_num) hy
   have hM0 : 0 ≤ M := (dataKind_blk_nonneg _ U f y).trans
     (hMb y hy ((dist_single_self hω hy9).trans (by positivity)))
   have hK0 : 0 ≤ ((N : ℝ) * (8 * (Fintype.card (BlockPaths.Pts (hS S)) : ℝ) * Cb ^ 2) + 1) * M := by positivity
@@ -593,7 +597,7 @@ lemma termKU_blk_le [NeZero N] (S : SeqDom) {n : ℕ} (hn : n < S.k) (mw : ℕ) 
       have hz0 : hcB.choose.2 ∈ DeltaP (up (hS S) S.mT S.k n y'') (hS S) :=
         inBc_deltaP (μ := 0) (Or.inl hin1)
       have hbox := box_of_hW_at S hn mw hmw hC hD hR2 hRM hML q hq c hW' hcB (up (hS S) S.mT S.k n y'') hz0
-      refine ⟨hUBV hqn _ 0 (hbox.trans (enl_mono' q (show 4 ≤ 9 by norm_num))), fun ν z hz => ?_⟩
+      refine ⟨hUBV hqn _ 0 (hbox.trans (CoreLean.WalkFamilies.enl_mono q (show 4 ≤ 9 by norm_num))), fun ν z hz => ?_⟩
       by_cases hbz : (ν, z) ∈ bO S n
       · have e := formOfDataL_of_mem hn subset_rfl f (b := (ν, z)) hbz
         dsimp only at e

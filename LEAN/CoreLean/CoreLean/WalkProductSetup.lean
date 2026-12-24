@@ -1,4 +1,8 @@
-import CoreLean.WalkLinkCount
+module
+
+public import CoreLean.WalkLinkCount
+
+@[expose] public section
 
 /-! # `lem:walk-expansion-product`: the walks as abstract walks of `WalkProduct`
 

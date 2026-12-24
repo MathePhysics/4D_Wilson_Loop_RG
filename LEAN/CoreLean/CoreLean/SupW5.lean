@@ -1,5 +1,9 @@
-import CoreLean.SupW4
-import CoreLean.WalkAS5
+module
+
+public import CoreLean.SupW4
+public import CoreLean.WalkAS5
+
+@[expose] public section
 
 /-! # The family `𝒟G'_ω` in the supremum norms (`lem:sup-walks`, without averages)
 
@@ -77,7 +81,7 @@ lemma walk_profile_all (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.
         ((sourceKind_isBlockNorm (N := N) (S := S)).nonneg _ _ _))
   by_cases hy : y'.1 ∈ enl q 4
   · have h := fieldKind_bound_glue hM₃ Φ.U β _ f y' (WalksG.lastCube q l) (lastCube_inD q l hq hc) l.length
-      (fun z => (scalarWalk hD RW (wideDom_univ S) q l hq hc).dist y'.1 z.1) (fun z => rwalk_dist_nonneg _ _ _)
+      (fun z => (scalarWalk hD RW (wideDom_univ S) q l hq hc).dist y'.1 z.1) (fun z => CoreLean.WalkFamilies.RWalk.dist_nonneg _ _ _)
       (hBnd f y' hy) hF0 hF ht0 ht hδr
     rw [zpow_one] at h
     exact h

@@ -13,11 +13,15 @@ objects of each kind carry block norms `[·]_y`.
   `|p₂|ε ≤ αδ/2` and `Σ_z e^{-(αδ/2)d(y, z)} ≤ c`;
 * `BB_comp`: the unrestricted case.
 -/
-import Mathlib.Analysis.SpecialFunctions.Exp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.GCongr
-import Mathlib.Tactic.Ring
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Exp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.GCongr
+public import Mathlib.Tactic.Ring
+
+@[expose] public section
 
 open Finset
 

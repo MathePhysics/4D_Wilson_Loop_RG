@@ -9,7 +9,11 @@
   `|⟨f, Δ'f⟩| ≤ Σa₀⁴a_{j(b)}^{-2}|f(b)|²`, `⟨D^*f, RD^*f⟩ ≤ 4‖∇_Uf‖²`, `Σa_c²|Qf|² ≤ (9/4)𝗆`, and `cor:test-field`(i)
   (`Σa₀⁴a^{-2}|f|² ≤ 2C_φ²S`, `‖∇f‖² ≤ 128C_φ²S`, `S ≤ (1 + C_{1b})²𝗆`): `⟨f, Δ_𝖺f⟩ ≤ 2¹⁰C_φ²(1 + C_{1b})²𝗆 = C_⋆𝗆`.
 -/
-import CoreLean.BlockForm
+module
+
+public import CoreLean.BlockForm
+
+@[expose] public section
 
 open Finset
 

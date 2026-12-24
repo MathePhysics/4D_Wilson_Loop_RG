@@ -1,6 +1,10 @@
-import Mathlib.Analysis.InnerProductSpace.CanonicalTensor
-import Mathlib.Analysis.InnerProductSpace.Laplacian
-import Mathlib.LinearAlgebra.Matrix.Trace
+module
+
+public import Mathlib.Analysis.InnerProductSpace.CanonicalTensor
+public import Mathlib.Analysis.InnerProductSpace.Laplacian
+public import Mathlib.LinearAlgebra.Matrix.Trace
+
+@[expose] public section
 
 /-!
 # The trace of a vector-valued bilinear map on a real inner product space

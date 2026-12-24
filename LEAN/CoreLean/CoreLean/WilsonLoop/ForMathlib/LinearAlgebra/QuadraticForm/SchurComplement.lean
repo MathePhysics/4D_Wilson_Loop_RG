@@ -1,6 +1,10 @@
-import Mathlib.LinearAlgebra.BilinearForm.Properties
-import Mathlib.Tactic.LinearCombination
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.QuadraticForm.Basic
+module
+
+public import Mathlib.LinearAlgebra.BilinearForm.Properties
+public import Mathlib.Tactic.LinearCombination
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.QuadraticForm.Basic
+
+@[expose] public section
 
 /-!
 # The Schur complement of a quadratic form along a linear map — completing the square

@@ -1,4 +1,8 @@
-import CoreLean.CubeTerms1
+module
+
+public import CoreLean.CubeTerms1
+
+@[expose] public section
 
 /-! # `lem:cube-terms`(i): the term of a box, the bound
 

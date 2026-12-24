@@ -1,7 +1,11 @@
-import CoreLean.ActionAxialData
-import CoreLean.SFCovariance
-import CoreLean.RetainedUnitCircSum
-import CoreLean.RelativeAverageG
+module
+
+public import CoreLean.ActionAxialData
+public import CoreLean.SFCovariance
+public import CoreLean.RetainedUnitCircSum
+public import CoreLean.RelativeAverageG
+
+@[expose] public section
 
 /-! # The averages of `e^{iB₀}` up to gauge transformations
 
@@ -80,7 +84,7 @@ theorem Mpow_moveC_gauge (B0 : Form1 N (nn h m k 0)) (J : ℕ) (hJ : J ≤ k)
       rw [expU_val, smul_smul]
       simp only [one_div, mul_inv_cancel₀ Complex.I_ne_zero, one_smul]
       rw [exp_LogM hs]
-    simp only [Config.gauge, Function.comp_apply, h1, average_of_product, avgM_oneC, cPlus_up h m k l hlk, hR, wseq,
+    simp only [Config.gauge, Function.comp_apply, h1, average_of_product, avgM_oneC, CoreLean.RetainedUnit.cPlus_up h m k l hlk, hR, wseq,
       moveC, oneC, mul_one]
     group
 

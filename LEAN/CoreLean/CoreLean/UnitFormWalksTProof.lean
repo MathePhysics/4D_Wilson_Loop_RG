@@ -1,5 +1,9 @@
-import CoreLean.UnitFormWalksT
-import CoreLean.UnitFormWalksII
+module
+
+public import CoreLean.UnitFormWalksT
+public import CoreLean.UnitFormWalksII
+
+@[expose] public section
 
 /-! # `lem:unit-form-walks` (core l. 10673), on the torus: the proof
 
@@ -242,11 +246,11 @@ theorem unit_form_walks_T {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClosed G
   have h28T : 28 ≤ T.L := hTL ▸ hL28
   have hML : S.L ^ 3 ≤ S.L ^ mw' := Nat.pow_le_pow_right S.Lpos (by omega)
   have hr1 : (T.toContSeq).r1 (1 / 4) δ ≤ ((T.R * T.L ^ T.mM : ℕ) : ℝ) := by
-    rw [r1_congr hTL]
+    rw [CoreLean.SFBounds.r1_congr hTL]
     exact ((r1_anti R₀ (by norm_num) (by positivity) (half_le_self hδ.le)).trans (le_max_right _ _)).trans
       (hMstT.trans hMwRM)
   have hr2 : (T.toContSeq).r1 (1 / 4) (δ / 2) ≤ ((T.R * T.L ^ T.mM : ℕ) : ℝ) := by
-    rw [r1_congr hTL]
+    rw [CoreLean.SFBounds.r1_congr hTL]
     exact (le_max_right _ _).trans (hMstT.trans hMwRM)
   -- `lem:block-inverse-walks` at the walk sequence
   have hRX : 32 * T.L ≤ RX := by show 32 * T.L ≤ 50 * R₀.L; omega
@@ -276,7 +280,7 @@ theorem unit_form_walks_T {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClosed G
   rw [hSLr] at hFT' hFK' hFU'
   -- the family of `(Y + Σ𝒵)^{-1}` on `𝔔_Γ`
   have hKI' := hKI.mono h𝔔Y
-  rw [c1_congr hTL] at hKI'
+  rw [CoreLean.SFBounds.c1_congr hTL] at hKI'
   -- the family of `Γ_S(𝐔, 0)`
   obtain ⟨bg, hcub, hfam, hexpG⟩ := gamma_family hG S hn mw' hmw hC hD h28T hsep hRMT hRM1
     hδ hr1 hr2 Sb hFT' hFK' hFU' hKI'
@@ -286,7 +290,7 @@ theorem unit_form_walks_T {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClosed G
   let fM := fun ι : Ig => ι.1.2.1.1
   let fU := fun ι : Ig => ι.1.2.1.2
   -- the constant `C_U`
-  have hfamU := hfam.mono_const (B' := CU) (le_of_eq (by rw [c1_congr hTL, c1_congr hTL, hTL, hSLr]))
+  have hfamU := hfam.mono_const (B' := CU) (le_of_eq (by rw [CoreLean.SFBounds.c1_congr hTL, CoreLean.SFBounds.c1_congr hTL, hTL, hSLr]))
   -- the radii `0` and `R_X`
   have hradg : ∀ ι, ∀ c ∈ (ωg ι).cubes, c.2 = 0 ∨ c.2 = RX := by
     intro ι c hc

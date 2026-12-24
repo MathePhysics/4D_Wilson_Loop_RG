@@ -1,4 +1,8 @@
-import CoreLean.CubeTreeCov
+module
+
+public import CoreLean.CubeTreeCov
+
+@[expose] public section
 
 /-! # `prop:cube-gauge`, CG7b: `X` and `B''` of the transformed representative
 
@@ -50,7 +54,7 @@ theorem X_gaugePair (Q : PairSetting hG S) {n : ℕ} (hn : n + 1 ≤ S.k) (h10 :
   have e' : (((pairConfig S (gaugePair S u q)).gauge (cubeU S n k (gaugePair S u q)) b.val.1 b.val.2 : GLN) : Mat) =
       Ad (u (baseSite S n k)) (((pairConfig S q).gauge (cubeU S n k q) b.val.1 b.val.2 : GLN) : Mat) := by
     rw [e]; simp only [Units.val_mul, Ad]
-  rw [e', LogM_conj, Ad_smul]
+  rw [e', CoreLean.LogM_Ad, Ad_smul]
 
 /-- `e^{ia₀Ad_cX}·1` is the transform of `e^{ia₀X}·1` by the constant `c`. -/
 theorem supportMove_Ad (T : SeqDom) (W : Set (Site (SequenceAverages.N0 T))) (c : GLN)

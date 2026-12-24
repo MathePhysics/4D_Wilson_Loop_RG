@@ -1,6 +1,10 @@
-import CoreLean.LAScaleSmall
-import CoreLean.LAKCube12
-import CoreLean.LACubeScale2
+module
+
+public import CoreLean.LAScaleSmall
+public import CoreLean.LAKCube9
+public import CoreLean.LAKCube11
+
+@[expose] public section
 
 /-! # `𝖪_{□'} = 𝖪_□` for a cube of the fourth term and its image, at a small field
 
@@ -105,7 +109,7 @@ theorem KCube_cube_grid {Gg : GaugeGroup N} {hG : Gg.LieInput} (hGc : IsClosed G
     (hconn : IsConnected (Gg.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (R₀ : SeqDom)
     (P₀ : DerivedConstants hG R₀.L) (hP₀ : P₀.Good) :
     ∃ a Cct : ℝ, 0 < a ∧ 0 < Cct ∧
-    ∀ (G : WGrid) (hmM : G.S'.mM = G.S.mM)
+    ∀ (G : WGrid) [G.DirFixed] (hmM : G.S'.mM = G.S.mM)
       (hvd : G.τ.isId = false → ∀ μ, ((G.S.L ^ (G.S.mM + G.n) : ℕ) : ℤ) ∣ G.τ.v μ)
       (hdN : G.S.L ^ (G.S.mM + G.n) ∣ SequenceAverages.N0 G.T)
       (hdN' : G.S.L ^ (G.S.mM + G.n) ∣ SequenceAverages.N0 G.T')
@@ -160,7 +164,7 @@ theorem KCube_cube_grid {Gg : GaugeGroup N} {hG : Gg.LieInput} (hGc : IsClosed G
     have := P₀.one_le_C_d; have := P₀.C_d'_pos; have := P₀.aV1'_pos
     rw [hε₀def]; positivity
   refine ⟨a, 3 / c₀ + 3 * K₀ / c₂₀ + 6 * K₀ / ε₀ + 1, ha, by positivity, ?_⟩
-  intro G hmM hvd hdN hdN' h10 h10' hab hab' hMs hMs' h3s Y hR k hk hsub hkX hk' OD OD' hNt hR27 hΩ2 hL15 Q hmcS
+  intro G _ hmM hvd hdN hdN' h10 h10' hab hab' hMs hMs' h3s Y hR k hk hsub hkX hk' OD OD' hNt hR27 hΩ2 hL15 Q hmcS
     hSL hSame hϱ hM hβd α₀ α₁ hα₀ hα₁ hα₀a hα₁a E E' hE hreg cZ cZ' β β' hβ h Θ H h' Θ' H' hcar U βd η γ₀ hFS hGS
     hΘC' hhl' hHl' hη hC1 hC2
   set Cct := 3 / c₀ + 3 * K₀ / c₂₀ + 6 * K₀ / ε₀ + 1 with hCctdef

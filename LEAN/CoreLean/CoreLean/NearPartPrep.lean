@@ -1,5 +1,9 @@
-import CoreLean.NearDataDeriv
-import CoreLean.RetainedNearSetting
+module
+
+public import CoreLean.NearDataDeriv
+public import CoreLean.RetainedNearSetting
+
+@[expose] public section
 
 /-! # `lem:near-part-space`: two preparations
 

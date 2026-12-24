@@ -1,7 +1,11 @@
-import CoreLean.ActionReal
-import CoreLean.SFOneLayerFine
-import CoreLean.BlockFormBumpAverage
-import CoreLean.MomentumTorus
+module
+
+public import CoreLean.ActionReal
+public import CoreLean.SFOneLayerFine
+public import CoreLean.BlockFormBumpAverage
+public import CoreLean.MomentumTorus
+
+@[expose] public section
 
 /-! # The fields of the minimal form on the fine lattice
 

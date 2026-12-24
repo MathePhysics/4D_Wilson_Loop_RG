@@ -1,4 +1,8 @@
-import CoreLean.BRI2
+module
+
+public import CoreLean.BRI2
+
+@[expose] public section
 
 /-! # `Γ_□` at a pair admissible on `□̃^{R_X+9}`, for walks of `Y` with the radii at most `2`
 

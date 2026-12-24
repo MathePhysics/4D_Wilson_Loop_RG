@@ -1,5 +1,9 @@
-import CoreLean.WalkVectorDirichletHolderEllipticOriginal
-import CoreLean.WalkVectorDirichletProjectionCommTranspose
+module
+
+public import CoreLean.WalkVectorDirichletHolderEllipticOriginal
+public import CoreLean.WalkVectorDirichletProjectionCommTranspose
+
+@[expose] public section
 
 /-! The transposed projection commutator on original determining blocks. -/
 

@@ -1,4 +1,8 @@
-import CoreLean.GridU6
+module
+
+public import CoreLean.GridU6
+
+@[expose] public section
 
 /-! # The operator `𝒢` of the gauge fixing across lattices
 
@@ -64,6 +68,18 @@ lemma btilTG_corr {V : Config N n} {V' : Config N n'} {y : Site n} {y' : Site n'
   rw [btilTG_entry h V' y' x M (μ, ofs y' w) Z, btilTG_entry h V y x M (μ, ofs y w) Z,
     Btil_agree hV h hR hRn hRn' (deltaB_agree_ofs y y' μ w R hw hRn hRn' Z) x]
 
+/-- **`B̃ᵀ(y, x)M` at bonds which correspond along `σ`**, for `σ = 1` or if the transports from `y` do not depend on the first
+path. -/
+lemma btilTG_corrP {σ : Equiv.Perm (Fin 4)} {V : Config N n} {V' : Config N n'} {y : Site n} {y' : Site n'} {R : ℕ}
+    (hV : AgreeP σ V V' y y' R) (h : ℕ) (hR : 4 * h + 1 ≤ R) (hRn : 2 * (R : ℤ) < (n : ℤ))
+    (hRn' : 2 * (R : ℤ) < (n' : ℤ)) (hg : σ = 1 ∨ GoodAt V y h) (x : Pts h) (M : Matrix (Fin N) (Fin N) ℂ) (μ : Fin 4)
+    (w : Fin 4 → ℤ) (hw : ∀ i, |w i| ≤ (R : ℤ)) :
+    btilTG h V' y' (RetainedSmallField.SignedPerm.ptsP (dirP σ) x) M (σ μ) (ofs y' (w ∘ σ.symm)) =
+      btilTG h V y x M μ (ofs y w) := by
+  refine mat_eq_of_ntr fun Z => ?_
+  rw [btilTG_entry h V' y' _ M (σ μ, ofs y' (w ∘ σ.symm)) Z, btilTG_entry h V y x M (μ, ofs y w) Z,
+    Btil_agreeP hV h hR hRn hRn' (deltaB_agreeP_ofs σ y y' μ w R hw hRn hRn' Z) hg x]
+
 /-- **`B̃ᵀ(y, x)M` vanishes outside the box of the radius `4h + 1` of `y`.** -/
 lemma btilTG_far {V : Config N n} {y : Site n} (h : ℕ) (hRn : 2 * ((4 * h + 1 : ℕ) : ℤ) < (n : ℤ)) (x : Pts h)
     (M : Matrix (Fin N) (Fin N) ℂ) (μ : Fin 4) {w : Site n}
@@ -99,18 +115,21 @@ lemma g2op_eq_g2opG (S : SeqDom) (n : ℕ) (V : Config N (nn (SequenceAverages.h
       (fun y => RetainedGauge.levelPoint S (n + 1) y ∈ S.Γ (n + 1)) V := rfl
 
 /-- **`𝒢` at corresponding bonds of two lattices with equal `h`**: for configurations and forms agreeing on the box
-of the radius `R ≥ 8h + 2`, with the sites `y` of the coarse lattices whose first ends lie within `4h + 1` of the
-bond, in `P` and in `P'`, corresponding. -/
-theorem g2opG_corr (h : ℕ) {m k m' k' n : ℕ} [NeZero (nn h m k n)] [NeZero (nn h m' k' n)] (hk : n < k) (hk' : n < k')
+of the radius `R ≥ 8h + 2` along `σ`, with the sites `y` of the coarse lattices whose first ends lie within `4h + 1` of the
+bond, in `P` and in `P'`, corresponding, for `σ = 1` or if the transports from the sites within `4h + 1` do not depend on the
+first path. -/
+theorem g2opG_corr {σ : Equiv.Perm (Fin 4)} (h : ℕ) {m k m' k' n : ℕ} [NeZero (nn h m k n)] [NeZero (nn h m' k' n)] (hk : n < k) (hk' : n < k')
     (P : Site (nn h m k (n + 1)) → Prop) (P' : Site (nn h m' k' (n + 1)) → Prop)
     (V : Config N (nn h m k n)) (V' : Config N (nn h m' k' n)) (B : Form1 N (nn h m k n))
     (B' : Form1 N (nn h m' k' n)) (μ : Fin 4) (z : Site (nn h m k n)) (z' : Site (nn h m' k' n)) (R : ℕ)
     (hR : 8 * h + 2 ≤ R) (hRn : 2 * (R : ℤ) < (nn h m k n : ℤ)) (hRn' : 2 * (R : ℤ) < (nn h m' k' n : ℤ))
-    (hV : AgreeOn V V' z z' R)
-    (hB : ∀ v : Fin 4 → ℤ, (∀ i, |v i| ≤ (R : ℤ)) → ∀ ν, B' ν (ofs z' v) = B ν (ofs z v))
+    (hV : AgreeP σ V V' z z' R)
+    (hB : ∀ v : Fin 4 → ℤ, (∀ i, |v i| ≤ (R : ℤ)) → ∀ ν, B' (σ ν) (ofs z' (v ∘ σ.symm)) = B ν (ofs z v))
     (hcorr : ∀ w : Fin 4 → ℤ, (∀ i, |w i| ≤ ((4 * h + 1 : ℕ) : ℤ)) →
-      ((∃ y, up h m k n y = ofs z w ∧ P y) ↔ (∃ y', up h m' k' n y' = ofs z' w ∧ P' y'))) :
-    g2opG h m' k' n P' V' B' μ z' = g2opG h m k n P V B μ z := by
+      ((∃ y, up h m k n y = ofs z w ∧ P y) ↔ (∃ y', up h m' k' n y' = ofs z' (w ∘ σ.symm) ∧ P' y')))
+    (hg : σ = 1 ∨ ∀ w : Fin 4 → ℤ, (∀ i, |w i| ≤ ((4 * h + 1 : ℕ) : ℤ)) → (∃ y, up h m k n y = ofs z w ∧ P y) →
+      GoodAt V (ofs z w) h) :
+    g2opG h m' k' n P' V' B' (σ μ) z' = g2opG h m k n P V B μ z := by
   classical
   have hD : 2 * ((4 * h + 1 : ℕ) : ℤ) < (nn h m k n : ℤ) := by push_cast at hRn ⊢; omega
   have hD' : 2 * ((4 * h + 1 : ℕ) : ℤ) < (nn h m' k' n : ℤ) := by push_cast at hRn' ⊢; omega
@@ -118,11 +137,11 @@ theorem g2opG_corr (h : ℕ) {m k m' k' n : ℕ} [NeZero (nn h m k n)] [NeZero (
   set t := fun y : Site (nn h m k (n + 1)) => ∑ x ∈ Finset.univ.filter (fun x : Pts h => offP h x ≠ 0),
     btilTG h V (up h m k n y) x (Btil V (up h m k n y) h x B) μ z with ht
   set t' := fun y' : Site (nn h m' k' (n + 1)) => ∑ x ∈ Finset.univ.filter (fun x : Pts h => offP h x ≠ 0),
-    btilTG h V' (up h m' k' n y') x (Btil V' (up h m' k' n y') h x B') μ z' with ht'
+    btilTG h V' (up h m' k' n y') x (Btil V' (up h m' k' n y') h x B') (σ μ) z' with ht'
   have hL : g2opG h m k n P V B μ z = ∑ y ∈ Finset.univ.filter P, t y := by
     simp only [g2opG, LinearMap.sum_apply, LinearMap.comp_apply, Finset.sum_apply, ht]
     rfl
-  have hL' : g2opG h m' k' n P' V' B' μ z' = ∑ y' ∈ Finset.univ.filter P', t' y' := by
+  have hL' : g2opG h m' k' n P' V' B' (σ μ) z' = ∑ y' ∈ Finset.univ.filter P', t' y' := by
     simp only [g2opG, LinearMap.sum_apply, LinearMap.comp_apply, Finset.sum_apply, ht']
     rfl
   rw [hL, hL']
@@ -139,34 +158,45 @@ theorem g2opG_corr (h : ℕ) {m k m' k' n : ℕ} [NeZero (nn h m k n)] [NeZero (
     intro y hy
     by_contra hc
     push_neg at hc
-    refine hy (Finset.sum_eq_zero fun x _ => btilTG_far h hD' x _ μ fun v hv e => ?_)
+    refine hy (Finset.sum_eq_zero fun x _ => btilTG_far h hD' x _ (σ μ) fun v hv e => ?_)
     refine hc (-v) (fun i => by rw [Pi.neg_apply, abs_neg]; exact hv i) ?_
     rw [← e, ofs_ofs, add_neg_cancel, ofs_zero]
   -- the terms at corresponding coarse sites agree
   have hterm : ∀ (y : Site (nn h m k (n + 1))) (y' : Site (nn h m' k' (n + 1))) (w : Fin 4 → ℤ),
-      (∀ i, |w i| ≤ ((4 * h + 1 : ℕ) : ℤ)) → up h m k n y = ofs z w → up h m' k' n y' = ofs z' w → t' y' = t y := by
-    intro y y' w hw e e'
+      (∀ i, |w i| ≤ ((4 * h + 1 : ℕ) : ℤ)) → P y → up h m k n y = ofs z w → up h m' k' n y' = ofs z' (w ∘ σ.symm) → t' y' = t y := by
+    intro y y' w hw hPy e e'
     rw [ht, ht']
     dsimp only
     rw [e, e']
-    refine Finset.sum_congr rfl fun x _ => ?_
+    symm
+    refine Finset.sum_equiv ((dirP σ).ptsEquiv h) (fun x => ?_) (fun x _ => ?_)
+    · have e0 : offP h ((dirP σ).ptsEquiv h x) = offP h x ∘ σ.symm := by
+        show offP h (RetainedSmallField.SignedPerm.ptsP (dirP σ) x) = _
+        rw [RetainedSmallField.SignedPerm.offP_ptsP, dirP_intP]
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and, e0]
+      exact not_congr ⟨fun h => by rw [h]; rfl, fun h => σ.symm.surjective.injective_comp_right (h.trans rfl)⟩
+    symm
     have hwR : ∀ i, |w i| + ((4 * h + 1 : ℕ) : ℤ) ≤ (R : ℤ) := fun i => by
       have := hw i
       push_cast at this ⊢
       omega
     have hVs := hV.shift w (4 * h + 1) hwR
     have hBs : ∀ v : Fin 4 → ℤ, (∀ i, |v i| ≤ ((4 * h + 1 : ℕ) : ℤ)) → ∀ ν,
-        B' ν (ofs (ofs z' w) v) = B ν (ofs (ofs z w) v) := fun v hv ν => by
+        B' (σ ν) (ofs (ofs z' (w ∘ σ.symm)) (v ∘ σ.symm)) = B ν (ofs (ofs z w) v) := fun v hv ν => by
       rw [ofs_ofs, ofs_ofs]
-      refine hB _ (fun i => ?_) ν
+      refine hB (w + v) (fun i => ?_) ν
       have h1 := hwR i
       have h2 := hv i
       rw [Pi.add_apply]
       exact (abs_add_le _ _).trans (by omega)
-    rw [Btil_agree hVs h le_rfl hD hD' hBs x]
-    have key := btilTG_corr hVs h le_rfl hD hD' x (Btil V (ofs z w) h x B) μ (-w)
+    have hgw : σ = 1 ∨ GoodAt V (ofs z w) h := hg.imp id fun hg => hg w hw ⟨y, e, hPy⟩
+    show btilTG h V' (ofs z' (w ∘ σ.symm)) (RetainedSmallField.SignedPerm.ptsP (dirP σ) x)
+      (Btil V' (ofs z' (w ∘ σ.symm)) h (RetainedSmallField.SignedPerm.ptsP (dirP σ) x) B') (σ μ) z' = _
+    rw [Btil_agreeP hVs h le_rfl hD hD' hBs hgw x]
+    have key := btilTG_corrP hVs h le_rfl hD hD' hgw x (Btil V (ofs z w) h x B) μ (-w)
       (fun i => by rw [Pi.neg_apply, abs_neg]; exact hw i)
-    rw [ofs_ofs, ofs_ofs, add_neg_cancel, ofs_zero, ofs_zero] at key
+    have e2 : w ∘ σ.symm + (-w) ∘ σ.symm = 0 := by funext i; exact add_neg_cancel _
+    rw [ofs_ofs, ofs_ofs, e2, add_neg_cancel, ofs_zero, ofs_zero] at key
     exact key
   have hsmall : ∀ w : Fin 4 → ℤ, (∀ i, |w i| ≤ ((4 * h + 1 : ℕ) : ℤ)) → ∀ i, 2 * |w i| < (nn h m' k' n : ℤ) :=
     fun w hw i => by have := hw i; omega
@@ -185,15 +215,19 @@ theorem g2opG_corr (h : ℕ) {m k m' k' n : ℕ} [NeZero (nn h m k n)] [NeZero (
     have e₂ := ((hcorr _ (hnear y₂ hne₂).choose_spec.1).1 ⟨y₂, (hnear y₂ hne₂).choose_spec.2,
       (Finset.mem_filter.1 hy₂).2⟩).choose_spec.1
     rw [heq] at e₁
-    have hw : w₁ = w₂ := ofs_inj_small z' (hsmall _ (hnear y₁ hne₁).choose_spec.1)
-      (hsmall _ (hnear y₂ hne₂).choose_spec.1) (e₁.symm.trans e₂)
+    have hw : w₁ = w₂ := σ.symm.surjective.injective_comp_right
+      (ofs_inj_small z' (fun i => hsmall _ (hnear y₁ hne₁).choose_spec.1 (σ.symm i))
+        (fun i => hsmall _ (hnear y₂ hne₂).choose_spec.1 (σ.symm i)) (e₁.symm.trans e₂))
     apply up_injective h m k n hk
     rw [(hnear y₁ hne₁).choose_spec.2, (hnear y₂ hne₂).choose_spec.2]
     exact congrArg (ofs z) hw
   · -- surjective onto the contributing sites
-    obtain ⟨w, hw, e'⟩ := hnear' y' hne'
+    obtain ⟨w', hw'', e'⟩ := hnear' y' hne'
+    obtain ⟨w, rfl⟩ : ∃ w, w' = w ∘ σ.symm :=
+      ⟨w' ∘ σ, by rw [Function.comp_assoc, Equiv.self_comp_symm, Function.comp_id]⟩
+    have hw : ∀ i, |w i| ≤ ((4 * h + 1 : ℕ) : ℤ) := σ.symm.surjective.forall.2 hw''
     obtain ⟨y, e, hPy⟩ := (hcorr w hw).2 ⟨y', e', (Finset.mem_filter.1 hy').2⟩
-    have hty : t y ≠ 0 := by rw [← hterm y y' w hw e e']; exact hne'
+    have hty : t y ≠ 0 := by rw [← hterm y y' w hw hPy e e']; exact hne'
     refine ⟨y, Finset.mem_filter.2 ⟨Finset.mem_univ _, hPy⟩, hty, ?_⟩
     have hw' := (hnear y hty).choose_spec
     have hww : (hnear y hty).choose = w := by
@@ -207,7 +241,7 @@ theorem g2opG_corr (h : ℕ) {m k m' k' n : ℕ} [NeZero (nn h m k n)] [NeZero (
   · -- the terms agree
     have e₁ := ((hcorr _ (hnear y hne).choose_spec.1).1 ⟨y, (hnear y hne).choose_spec.2,
       (Finset.mem_filter.1 hy).2⟩).choose_spec.1
-    exact (hterm y _ _ (hnear y hne).choose_spec.1 (hnear y hne).choose_spec.2 e₁).symm
+    exact (hterm y _ _ (hnear y hne).choose_spec.1 (Finset.mem_filter.1 hy).2 (hnear y hne).choose_spec.2 e₁).symm
 
 end Op
 

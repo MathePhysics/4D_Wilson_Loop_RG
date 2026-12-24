@@ -1,5 +1,9 @@
-import CoreLean.RetainedFunctionalStatement
-import CoreLean.PotentialOrders
+module
+
+public import CoreLean.RetainedFunctionalStatement
+public import CoreLean.PotentialOrders
+
+@[expose] public section
 
 /-! The two physical potentials and their trace gradients on the complex Lie ball. -/
 

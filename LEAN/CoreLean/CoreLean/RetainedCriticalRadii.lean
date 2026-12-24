@@ -1,4 +1,9 @@
-import Mathlib
+module
+
+public import CoreLean.TacticBase
+public import Mathlib.Algebra.Order.Star.Real
+
+@[expose] public section
 
 /-! The two radii and the uniform linear estimate for the critical
 configuration, independent of the sequence and its reference field. -/

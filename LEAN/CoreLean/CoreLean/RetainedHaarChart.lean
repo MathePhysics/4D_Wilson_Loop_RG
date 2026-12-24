@@ -1,5 +1,9 @@
-import CoreLean.RetainedHaarDensity
-import HaarChartDensity
+module
+
+public import CoreLean.RetainedHaarDensity
+public import HaarChartDensity
+
+@[expose] public section
 
 /-!
 # `lem:haar-density`: the exponential chart of `G`
@@ -45,7 +49,7 @@ lemma mem_ball_iff (X : ↥(lieSub hG)) : X ∈ ball (0 : ↥(lieSub hG)) (Real.
 lemma chartG_near_one' {X : ↥(lieSub hG)} (hX : ‖(X : Mat)‖ < Real.log 2) :
     ‖(((chartG hG X : G.carrier) : GLN) : Mat) - 1‖ < 1 := by
   rw [chartG_val]
-  exact norm_exp_sub_one_lt_one (by rw [norm_I_smul']; exact hX)
+  exact norm_exp_sub_one_lt_one (by rw [CoreLean.norm_I_smul]; exact hX)
 
 /-- Near `id`, an element of `G` is `φ(A)` with a small `A ∈ 𝔤`. -/
 lemma near_one (hGc : IsClosed G.mats) {ε : ℝ} (hε : 0 < ε) :
@@ -140,7 +144,7 @@ def expChart : HaarChartDensity.ExpChart G.carrier ↥(lieSub hG) where
     have := congrArg (fun V : G.carrier => (((V : G.carrier) : GLN) : Mat)) hWe
     simp only [Subgroup.coe_mul, Units.val_mul, chartG_val] at this
     rw [← this]
-    exact norm_exp_sub_one_lt_one (by rw [norm_I_smul']; exact (mem_ball_iff hG W).1 hW)
+    exact norm_exp_sub_one_lt_one (by rw [CoreLean.norm_I_smul]; exact (mem_ball_iff hG W).1 hW)
   continuousOn_D := by
     refine (continuousOn_dPsi2_dom hG).mono ?_
     rintro ⟨X, Y⟩ ⟨-, -, W, hW, hWe⟩
@@ -148,7 +152,7 @@ def expChart : HaarChartDensity.ExpChart G.carrier ↥(lieSub hG) where
     have := congrArg (fun V : G.carrier => (((V : G.carrier) : GLN) : Mat)) hWe
     simp only [Subgroup.coe_mul, Units.val_mul, chartG_val] at this
     rw [← this]
-    exact norm_exp_sub_one_lt_one (by rw [norm_I_smul']; exact (mem_ball_iff hG W).1 hW)
+    exact norm_exp_sub_one_lt_one (by rw [CoreLean.norm_I_smul]; exact (mem_ball_iff hG W).1 hW)
 
 variable [CompactSpace G.carrier] [NeZero N]
 

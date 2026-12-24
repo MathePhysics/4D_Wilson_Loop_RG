@@ -1,8 +1,12 @@
-import CoreLean.WilsonLoop.Core.BlockAverageAnalytic
-import CoreLean.WilsonLoop.Core.UnitAverageCovariance
-import CoreLean.WilsonLoop.Core.UnitAverageTrivial
-import CoreLean.HolomorphicEstimates
-import CoreLean.UnitAverageQ
+module
+
+public import CoreLean.WilsonLoop.Core.BlockAverageAnalytic
+public import CoreLean.WilsonLoop.Core.UnitAverageCovariance
+public import CoreLean.WilsonLoop.Core.UnitAverageTrivial
+public import CoreLean.HolomorphicEstimates
+public import CoreLean.UnitAverageQ
+
+@[expose] public section
 
 /-!
 # The linear part of `eq:unit-average` near the trivial field: `q_c = L⁻⁴ (I + E_c) Ad_{u(z_c)}`

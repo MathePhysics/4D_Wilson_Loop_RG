@@ -1,4 +1,8 @@
-import CoreLean.GX3
+module
+
+public import CoreLean.GX3
+
+@[expose] public section
 
 /-! # `lem:g-walks`: the families of `𝒵^ρ_□` and `𝒵^ρ′_□` with uniform constants
 

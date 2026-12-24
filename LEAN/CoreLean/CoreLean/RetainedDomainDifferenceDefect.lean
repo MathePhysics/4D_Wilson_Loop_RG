@@ -1,5 +1,9 @@
-import CoreLean.RetainedDomainDifference
-import CoreLean.WalkDomDiffGlue
+module
+
+public import CoreLean.RetainedDomainDifference
+public import CoreLean.WalkDomDiffGlue
+
+@[expose] public section
 
 /-! The physical scalar defect on the two determining blocks and the
 boundary stencil. -/

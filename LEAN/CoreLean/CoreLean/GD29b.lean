@@ -1,4 +1,8 @@
-import CoreLean.GD29a
+module
+
+public import CoreLean.GD29a
+
+@[expose] public section
 
 /-! # `lem:g-walks`: the families of the scalar factors with normalised constants
 
@@ -179,7 +183,7 @@ theorem nfZR (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput)
     positivity
   intro S hSL hSh hM3 hRM hnn hM hR e m' hme heM he hm h21 hD RW hRW cw δ hcw hδ hre
   obtain ⟨ω, hcω, hf, -⟩ := hU S hSh hM3 hRM hnn hM hR hme heM he hm h21
-    (by rw [dBR_congrL hSL, r1_congrL hSL]; exact hre) hD RW hRW hcw
+    (by rw [CoreLean.WalkLocal.dirichletBlockRate_congr hSL, r1_congrL hSL]; exact hre) hD RW hRW hcw
   obtain rfl : ω = (cubeWalk hD RW 2 hRW) := funext fun q => RWalk.ext_cubes (hcω q)
   refine ⟨_, (hf.src_in.mono_rate (fun U f y => sourceKind_nonneg U f y) ?_).mono_const ?_⟩
   · rw [thetaC_congrL hSL]
@@ -214,7 +218,7 @@ theorem nfZR2 (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput)
     positivity
   intro S hSL hSh hM3 hRM hnn hM hR e m' hme heM he hm h21 hD RW hRW cw δ hcw hδ hre
   obtain ⟨ω, hcω, hf, -⟩ := hU S hSh hM3 hRM hnn hM hR hme heM he hm h21
-    (by rw [dBR_congrL hSL, r1_congrL hSL]; exact hre) hD RW hRW hcw
+    (by rw [CoreLean.WalkLocal.dirichletBlockRate_congr hSL, r1_congrL hSL]; exact hre) hD RW hRW hcw
   obtain rfl : ω = (cubeWalk hD RW 2 hRW) := funext fun q => RWalk.ext_cubes (hcω q)
   refine ⟨_, (hf.src_in.mono_rate (fun U f y => sourceKind_nonneg U f y) ?_).mono_const ?_⟩
   · rw [thetaC_congrL hSL]
@@ -248,7 +252,7 @@ theorem nfRho (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput)
     positivity
   intro S hSL hSh hM3 hRM hnn hM hR e m' hme heM he hm h21 hD RW hRW cw δ hcw hδ hre hlog
   obtain ⟨ω, hcω, hf, -⟩ := hU S hSh hRM hnn hM hR hme heM he hm h21
-    (by rw [dBR_congrL hSL, r1_congrL hSL]; exact hre) (by rw [thetaC_congrL hSL]; exact hlog) hD RW (le_refl c)
+    (by rw [CoreLean.WalkLocal.dirichletBlockRate_congr hSL, r1_congrL hSL]; exact hre) (by rw [thetaC_congrL hSL]; exact hlog) hD RW (le_refl c)
   obtain rfl : ω = (cubeWalk hD RW 0 (Nat.zero_le _)) := funext fun q => RWalk.ext_cubes (hcω q)
   refine ⟨_, (famC_src hf hcw ?_).mono_const ?_⟩
   · rw [thetaC_congrL hSL]

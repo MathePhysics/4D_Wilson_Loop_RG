@@ -1,7 +1,11 @@
-import CoreLean.SS7c
-import CoreLean.SA2d
-import CoreLean.SA2g
-import CoreLean.CubeCovGc
+module
+
+public import CoreLean.SS7c
+public import CoreLean.SA2d
+public import CoreLean.SA2g
+public import CoreLean.CubeCovGc
+
+@[expose] public section
 
 /-! # The moved pair of a real pair at a real form is real
 

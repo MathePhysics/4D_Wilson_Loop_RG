@@ -1,4 +1,8 @@
-import CoreLean.PropagatorsCorPhysicalAssembly
+module
+
+public import CoreLean.PropagatorsCorPhysicalAssembly
+
+@[expose] public section
 
 /-! The determining-block partition in the interface of the physical propagator. -/
 

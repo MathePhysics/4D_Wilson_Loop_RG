@@ -1,4 +1,8 @@
-import CoreLean.LP4i
+module
+
+public import CoreLean.LP4i
+
+@[expose] public section
 
 /-! # `lem:layer-pair`(iv), LP4j: the restriction of `𝐔^Y` to `□₀` is minimal for `𝖲_□`
 

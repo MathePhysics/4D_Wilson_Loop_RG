@@ -1,5 +1,9 @@
-import CoreLean.RemT2Cubic
-import CoreLean.RetainedSecondPart
+module
+
+public import CoreLean.RemT2Cubic
+public import CoreLean.RetainedSecondPart
+
+@[expose] public section
 
 /-! # The orders of vanishing at `0`
 

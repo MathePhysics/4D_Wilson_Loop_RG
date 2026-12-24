@@ -1,8 +1,12 @@
-import CoreLean.RetainedSupportedPlaquetteFields
-import CoreLean.RetainedCriticalSupportedReferenceWithResidual
-import CoreLean.RetainedCriticalSupportedReferenceAt
-import CoreLean.RetainedCriticalSupportedRadii
-import CoreLean.RetainedCriticalSupportedZeroUniform
+module
+
+public import CoreLean.RetainedSupportedPlaquetteFields
+public import CoreLean.RetainedCriticalSupportedReferenceWithResidual
+public import CoreLean.RetainedCriticalSupportedReferenceAt
+public import CoreLean.RetainedCriticalSupportedRadii
+public import CoreLean.RetainedCriticalSupportedZeroUniform
+
+@[expose] public section
 
 /-! Uniform nonlinear critical reconstruction on the selected physical grid. -/
 

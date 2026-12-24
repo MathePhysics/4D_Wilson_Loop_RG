@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.ActivityMarks
-import CoreLean.WilsonLoop.Core.ActivityParity
+module
+
+public import CoreLean.WilsonLoop.Core.ActivityMarks
+public import CoreLean.WilsonLoop.Core.ActivityParity
+
+@[expose] public section
 
 /-!
 # A single marked factor — the proof of `lem:odd-factors`

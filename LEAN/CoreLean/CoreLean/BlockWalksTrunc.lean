@@ -1,5 +1,9 @@
-import CoreLean.BlockWalksII
-import CoreLean.BlockWalksLong
+module
+
+public import CoreLean.BlockWalksII
+public import CoreLean.BlockWalksLong
+
+@[expose] public section
 
 /-! # `lem:block-walks`(ii): the bound `eq:block-truncation`
 

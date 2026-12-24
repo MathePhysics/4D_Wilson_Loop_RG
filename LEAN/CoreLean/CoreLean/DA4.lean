@@ -1,5 +1,9 @@
-import CoreLean.DA3
-import CoreLean.CubicGradient
+module
+
+public import CoreLean.DA3
+public import CoreLean.CubicGradient
+
+@[expose] public section
 
 /-! # `lem:direct-action`, DA4: vanishing, invariance, holomorphy, and the statement
 

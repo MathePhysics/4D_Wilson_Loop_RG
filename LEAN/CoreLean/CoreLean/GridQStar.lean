@@ -1,5 +1,9 @@
-import CoreLean.GridQData
-import CoreLean.LocalUnitsStar
+module
+
+public import CoreLean.LocalUnitsStar
+public import CoreLean.GridQData
+
+@[expose] public section
 
 /-! # `Q^*` on the bonds of the layers under grid maps
 
@@ -27,19 +31,20 @@ variable (G : WGrid)
 
 /-- **The transport of a form concentrated on one bond** is the form concentrated on the image bond. -/
 lemma sgl_transport (i : Fin 4) {x : Site (SequenceAverages.N0 G.T)} (hx : x ∈ G.X) (E : Mat) :
-    G.τ.transportF1 G.X (SFBounds.sgl G.T i x E) = SFBounds.sgl G.T' i (G.τ.map x) E := by
+    G.τ.transportF1 G.X (SFBounds.sgl G.T i x E) = SFBounds.sgl G.T' (G.τ.σ i) (G.τ.map x) E := by
   classical
-  funext μ y'
-  show G.τ.transportL G.X (SFBounds.sgl G.T i x E μ) y' = SFBounds.sgl G.T' i (G.τ.map x) E μ y'
+  funext μ' y'
+  obtain ⟨μ, rfl⟩ := G.τ.σ.surjective μ'
+  rw [GridMap.transportF1_apply]
   by_cases hy : ∃ z, z ∈ G.X ∩ G.X ∧ G.τ.map z = y'
   · obtain ⟨z, ⟨hz, -⟩, rfl⟩ := hy
     rw [G.τ.transportL_map_mem _ hz hz]
     simp only [SFBounds.sgl]
     have hiff : G.τ.map z = G.τ.map x ↔ z = x := ⟨fun h => G.τ.injOn hz hx h, fun h => by rw [h]⟩
-    simp only [hiff]
+    simp only [hiff, G.τ.σ.injective.eq_iff]
   · rw [G.τ.transportL_nmem _ hy]
     simp only [SFBounds.sgl]
-    have hne : ¬ (μ = i ∧ y' = G.τ.map x) := by
+    have hne : ¬ (G.τ.σ μ = G.τ.σ i ∧ y' = G.τ.map x) := by
       rintro ⟨-, rfl⟩
       exact hy ⟨x, ⟨hx, hx⟩, rfl⟩
     rw [ite_eq_right_of_eq_false _ _ (eq_false hne)]
@@ -117,7 +122,9 @@ theorem QseqStar_transport [NeZero N] {U : Config N (SequenceAverages.N0 G.T)}
       show 40 * G.S.L ^ (G.mw + (q.1 : ℕ)) < SequenceAverages.N0 (walkSeq G.S' G.n G.mw G.hmw' G.hC'); omega
     exact_mod_cast h
   have h9 := G.hρB9 _ hqn
-  funext i x'
+  funext i' x'
+  obtain ⟨i, rfl⟩ := G.τ.σ.surjective i'
+  rw [GridMap.transportF1_apply]
   ext a b
   rw [WalkFamilies.QseqStar_entry]
   show _ = G.τ.transportL G.X (SequenceAverages.QseqStar G.T (fun _ => True) (fun W => LogM (W : Mat)) U ν i) x' a b
@@ -130,7 +137,7 @@ theorem QseqStar_transport [NeZero N] {U : Config N (SequenceAverages.N0 G.T)}
   · rw [G.τ.transportL_nmem _ hx']
     have hp : SequenceIndex.pairLB G.T' N (G.transportD ν)
         (SequenceAverages.Qseq G.T' (fun _ => True) (fun W => LogM (W : Mat)) U'
-          (SFBounds.sgl G.T' i x' (Matrix.single b a 1))) = 0 := by
+          (SFBounds.sgl G.T' (G.τ.σ i) x' (Matrix.single b a 1))) = 0 := by
       rw [G.pairLB_transport hq ν 0 _ hν fun c hc hc0 => ?_, map_zero]
       -- `Q'` of the concentrated form vanishes at the images of the bonds near `q`
       have hlat' := G.lbond_inLat' c hc
@@ -149,10 +156,13 @@ theorem QseqStar_transport [NeZero N] {U : Config N (SequenceAverages.N0 G.T)}
       have hv0 : ∀ i, |v i| ≤ ((radL (SequenceAverages.hS G.T) c.1.1 0 : ℕ) : ℤ) := by rwa [← G.hS_eq]
       have hs : ∀ j, 2 * |v j| < (SequenceAverages.N0 G.T : ℤ) := fun j => by have := hv0 j; omega
       have hs' : ∀ j, 2 * |v j| < (SequenceAverages.N0 G.T' : ℤ) := fun j => by have := hv0 j; omega
-      have hwX := (hbox v hv0).1
-      rw [← G.τ.map_ofs (G.near2_X hq hc0.2) hwX hs hs']
+      have hwX := (hbox (v ∘ G.τ.σ) fun i => hv0 _).1
+      have e3 : (v ∘ G.τ.σ) ∘ G.τ.σ.symm = v := by rw [Function.comp_assoc, Equiv.self_comp_symm, Function.comp_id]
+      have e4 := G.τ.map_ofs (G.near2_X hq hc0.2) hwX (fun j => hs _) (fun j => hs' _)
+      rw [e3] at e4
+      rw [← e4]
       simp only [SFBounds.sgl]
-      have hne : ¬ (μ = i ∧ G.τ.map (ofs (initialFine G.T c) v) = x') := by
+      have hne : ¬ (μ = G.τ.σ i ∧ G.τ.map (ofs (initialFine G.T c) (v ∘ G.τ.σ)) = x') := by
         rintro ⟨-, h⟩
         exact hx' ⟨_, ⟨hwX, hwX⟩, h⟩
       rw [ite_eq_right_of_eq_false _ _ (eq_false hne)]

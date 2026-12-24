@@ -1,5 +1,9 @@
-import CoreLean.LAIII24
-import CoreLean.LAConsGoodBg
+module
+
+public import CoreLean.LAConsGoodBg
+public import CoreLean.LAIII24
+
+@[expose] public section
 
 /-! # `prop:localised-action`(iii): the bound of one term of a constituent from the data on `Y(σ)`
 

@@ -1,5 +1,9 @@
-import CoreLean.WalkVectorDirichletL2
-import CoreLean.WalkVectorDirichletGreenMixedL2
+module
+
+public import CoreLean.WalkVectorDirichletL2
+public import CoreLean.WalkVectorDirichletGreenMixedL2
+
+@[expose] public section
 
 /-! Interpolation of the concrete remainder and its transpose on a
 pair of original determining blocks. -/

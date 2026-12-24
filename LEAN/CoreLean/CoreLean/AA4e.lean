@@ -1,5 +1,9 @@
-import CoreLean.AA4d
-import CoreLean.SA2g
+module
+
+public import CoreLean.AA4d
+public import CoreLean.SA2g
+
+@[expose] public section
 
 /-! # `lem:argument-admissible`(ii), AA4e: the remainder `p''` with a local bound of the move
 

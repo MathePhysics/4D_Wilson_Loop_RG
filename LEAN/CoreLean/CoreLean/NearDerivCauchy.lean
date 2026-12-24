@@ -1,5 +1,9 @@
-import CoreLean.RetainedNearAnalytic
-import Mathlib.Analysis.Complex.Liouville
+module
+
+public import CoreLean.RetainedNearAnalytic
+public import Mathlib.Analysis.Complex.Liouville
+
+@[expose] public section
 
 /-! # `prop:near-derivatives`(ii): Cauchy's estimate for the iterated derivatives
 

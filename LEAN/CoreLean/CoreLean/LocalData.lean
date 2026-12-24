@@ -9,7 +9,11 @@
   `‖F_μ‖ ≤ ‖g_μ‖ + (11/2)S_*`, `‖ψ_μu‖ ≤ (9/2)‖u‖`.
 * `sup_F0_le`, `sup_Fm_le`, `sup_psiu_le`: the same with the maxima over `Q_{r+1}`, at every point of `εℤ⁴`.
 -/
-import CoreLean.LocalRepresentation
+module
+
+public import CoreLean.LocalRepresentation
+
+@[expose] public section
 
 open Finset
 

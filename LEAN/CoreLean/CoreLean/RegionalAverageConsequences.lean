@@ -1,5 +1,9 @@
-import CoreLean.RegionalAverageScaled
-import CoreLean.SFScalarTransportAnalytic
+module
+
+public import CoreLean.RegionalAverageScaled
+public import CoreLean.SFScalarTransportAnalytic
+
+@[expose] public section
 
 /-! Logarithm charts and block transports from an already constructed regional level chart. -/
 

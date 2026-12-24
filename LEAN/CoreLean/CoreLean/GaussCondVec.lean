@@ -3,7 +3,11 @@
 `lem:fluctuation-identity`(i) uses it: the variables are the disjoint union of two sets, and the conditioned integral is the one
 of `eq:conditioned-term` for the restriction `Q` of the form and the source `BX`, `B = Γ₁₂T`.
 -/
-import CoreLean.ActivityCond
+module
+
+public import CoreLean.ActivityCond
+
+@[expose] public section
 
 open MeasureTheory Filter ProbabilityTheory Complex WithLp
 open scoped Matrix Classical

@@ -5,9 +5,13 @@
 * `cfgX_move`: `e^{iX} = e^{iX}·id`; `plaq_cfgX`: the plaquettes of `𝐔 = e^{iX}` satisfy
   `|𝐔(∂p) - 1| ≤ 10α₁a_i^{-2}`, `i` the smallest scale of the corners (`cor:moved-plaquette` for the trivial field).
 -/
-import CoreLean.SFLapComp
-import CoreLean.SmallPlaquettes
-import CoreLean.HessianBound
+module
+
+public import CoreLean.SFLapComp
+public import CoreLean.SmallPlaquettes
+public import CoreLean.HessianBound
+
+@[expose] public section
 
 open Finset Matrix
 open scoped Matrix.Norms.L2Operator
@@ -55,14 +59,14 @@ lemma plaq_cfgX (G : GaugeGroup N) (hN : 1 ≤ N) {X : Fin 4 → Site NF → Mat
       ((S.L : ℝ) ^ i) ^ 2 * ‖Dcov (triv : Config N NF) X 1 σ ρ z‖ ≤ α₁ := by
     intro z ρ σ hz hz'
     have e : Dcov (triv : Config N NF) X 1 σ ρ z = X ρ (z + unit NF σ) - X ρ z := by
-      simp [Dcov, triv, Ad_one']
+      simp [Dcov, triv, CoreLean.Ad_one]
     rw [e]
     have h := hX.hdA i z ρ σ hz hz'
     calc ((S.L : ℝ) ^ i) ^ 2 * ‖X ρ (z + unit NF σ) - X ρ z‖
         ≤ ((S.L : ℝ) ^ i) ^ 2 * (α₁ * ((S.L : ℝ) ^ (2 * i))⁻¹) := mul_le_mul_of_nonneg_left h (by positivity)
       _ = α₁ := by rw [show (S.L : ℝ) ^ (2 * i) = ((S.L : ℝ) ^ i) ^ 2 by ring]; field_simp
   have hP : hs (((plaq (triv : Config N NF) μ ν y : GLN) : Mat) - 1) ≤ 0 * (1 / (S.L : ℝ) ^ i) ^ 2 := by
-    rw [plaq_triv]; simp [RegularAverages.hs_zero']
+    rw [plaq_triv]; simp [CoreLean.SupportCont.hs_zero]
   have h := (moved_plaquette G hN triv htrivG X μ ν y (η := 1) (a := (S.L : ℝ) ^ i) (ρ := α₁) (α₀ := 0)
     one_pos hLi1 le_rfl hα0 hP (hAi y μ h1 h2) (hAi _ ν h2 h4) (hAi _ μ h3 h4') (hAi y ν h1 h3)
     (hDi y ν μ h1 h2) (hDi y μ ν h1 h3) (by simp) hα).2

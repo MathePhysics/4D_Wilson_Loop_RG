@@ -1,8 +1,12 @@
-import CoreLean.WilsonLoop.Core.GaussianNormalisation
-import CoreLean.WilsonLoop.Core.MeanTransport
-import CoreLean.WilsonLoop.Core.Minimiser
-import CoreLean.WilsonLoop.Core.Polarisation
-import CoreLean.WilsonLoop.Core.TorusChain
+module
+
+public import CoreLean.WilsonLoop.Core.GaussianNormalisation
+public import CoreLean.WilsonLoop.Core.MeanTransport
+public import CoreLean.WilsonLoop.Core.Minimiser
+public import CoreLean.WilsonLoop.Core.Polarisation
+public import CoreLean.WilsonLoop.Core.TorusChain
+
+@[expose] public section
 
 /-!
 # The coefficients `b_{k+1}` at zero coupling

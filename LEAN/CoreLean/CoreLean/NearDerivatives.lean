@@ -1,9 +1,13 @@
-import CoreLean.NearDerivIIIComplex
-import CoreLean.NearDerivIV
-import CoreLean.NearDerivI
-import CoreLean.Logarithm
-import CoreLean.RetainedWard
-import CoreLean.NearDerivWard
+module
+
+public import CoreLean.NearDerivIIIComplex
+public import CoreLean.NearDerivIV
+public import CoreLean.NearDerivI
+public import CoreLean.Logarithm
+public import CoreLean.RetainedWard
+public import CoreLean.NearDerivWard
+
+@[expose] public section
 
 /-! # `prop:near-derivatives`
 

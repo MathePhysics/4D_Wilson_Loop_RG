@@ -1,5 +1,9 @@
-import CoreLean.RetainedSupportedInnerBackground
-import CoreLean.RetainedSupportedBackgroundFixedChart
+module
+
+public import CoreLean.RetainedSupportedInnerBackground
+public import CoreLean.RetainedSupportedBackgroundFixedChart
+
+@[expose] public section
 
 /-! Principal layer data and the supported weighted triple response. -/
 

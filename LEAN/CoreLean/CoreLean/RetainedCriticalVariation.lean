@@ -1,6 +1,10 @@
-import CoreLean.RetainedCriticalConverse
-import CoreLean.RetainedVariationalStationarity
-import CoreLean.RetainedLinearisingPairNorms
+module
+
+public import CoreLean.RetainedCriticalConverse
+public import CoreLean.RetainedVariationalStationarity
+public import CoreLean.RetainedLinearisingPairNorms
+
+@[expose] public section
 
 /-! Differentiating the exact fixed-data curve at a regular critical configuration. -/
 

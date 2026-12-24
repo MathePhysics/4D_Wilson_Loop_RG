@@ -1,5 +1,9 @@
-import CoreLean.RetainedTripleSetGradientBounds
-import CoreLean.RetainedTripleGradientJoint
+module
+
+public import CoreLean.RetainedTripleSetGradientBounds
+public import CoreLean.RetainedTripleGradientJoint
+
+@[expose] public section
 
 /-! Estimates for the moving cubic gradient in the supported triple. -/
 

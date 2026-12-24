@@ -5,8 +5,12 @@ instantiated with `V = 𝔤^c` (the subspace `lieCE` of `ℂ^{N×N}`, `Projectio
 The scalar product of `ℂ^{N×N}` is `N` times the core's `⟨X, Y⟩ = tr X^* Y`, on both sides of
 `Re⟨μ, T₀μ⟩ ≥ γ‖μ‖²`, so that the constant `γ` is the core's.
 -/
-import CoreLean.KernelInverse
-import CoreLean.Projection
+module
+
+public import CoreLean.KernelInverse
+public import CoreLean.Projection
+
+@[expose] public section
 
 open Matrix Complex
 

@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.Proof.BentPath
+module
+
+public import CoreLean.WilsonLoop.Proof.BentPath
+
+@[expose] public section
 
 /-!
 # The segments of the unfolding of a loop: periodicity and parametrisation

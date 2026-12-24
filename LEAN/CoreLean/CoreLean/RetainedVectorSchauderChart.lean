@@ -1,4 +1,8 @@
-import CoreLean.RetainedVectorSchauder
+module
+
+public import CoreLean.RetainedVectorSchauder
+
+@[expose] public section
 
 /-! Plaquette and one-bond bounds in the vector Schauder chart. -/
 

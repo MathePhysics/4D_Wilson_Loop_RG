@@ -1,5 +1,9 @@
-import CoreLean.RetainedComplexCurrentAnalytic
-import CoreLean.RetainedComplexCurrentInverse
+module
+
+public import CoreLean.RetainedComplexCurrentAnalytic
+public import CoreLean.RetainedComplexCurrentInverse
+
+@[expose] public section
 
 /-! Holomorphy of the inverse and transposes in the physical current formula. -/
 

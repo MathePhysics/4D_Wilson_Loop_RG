@@ -1,9 +1,13 @@
-import CoreLean.RetainedLandauOperatorsWardCoefficients
-import CoreLean.WilsonLoop.Core.HessianDifferenceForm
-import CoreLean.WilsonLoop.Core.LevelGaugeAverage
-import CoreLean.WilsonLoop.GaugeGroup.Connected
-import CoreLean.WilsonLoop.Lattice.TrivialPlaquettes
-import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PseudoInverse
+module
+
+public import CoreLean.RetainedLandauOperatorsWardCoefficients
+public import CoreLean.WilsonLoop.Core.HessianDifferenceForm
+public import CoreLean.WilsonLoop.Core.LevelGaugeAverage
+public import CoreLean.WilsonLoop.GaugeGroup.Connected
+public import CoreLean.WilsonLoop.Lattice.TrivialPlaquettes
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PseudoInverse
+
+@[expose] public section
 
 /-!
 # The Hessian difference with an independent current

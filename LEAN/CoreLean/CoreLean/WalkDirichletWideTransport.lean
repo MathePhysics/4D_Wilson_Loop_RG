@@ -1,5 +1,9 @@
-import CoreLean.WalkDirichletTransport
-import CoreLean.WalkVectorDirichletWideKernel
+module
+
+public import CoreLean.WalkDirichletTransport
+public import CoreLean.WalkVectorDirichletWideKernel
+
+@[expose] public section
 
 /-! Averaging transport data for the retained scalar projection kernels. -/
 
@@ -62,7 +66,7 @@ theorem retained_walk_average_transports_of_boundary
     · rw [truncD_of_mem hx]
       exact hAc μ x hx
     · rw [truncD_of_not_mem hx]
-      exact AverageHolo.lie_subset_lieC' G.zero_mem_lie
+      exact CoreLean.GaugeGroup.lie_subset_lieC G.zero_mem_lie
   have hα₀' : (S.L : ℝ) ^ S.mM * α₀ ≤ a_w := le_trans (le_add_of_nonneg_right hα₁) hSmall
   have hα₁' : α₁ ≤ a_w := le_trans (le_add_of_nonneg_left (by positivity)) hSmall
   have ha_w_mul : (L : ℝ) ^ 5 * a_w = c / 2 := by

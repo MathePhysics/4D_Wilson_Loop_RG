@@ -1,4 +1,8 @@
-import CoreLean.WalkBlockDirichletAssembly
+module
+
+public import CoreLean.WalkBlockDirichletAssembly
+
+@[expose] public section
 
 /-! Transfer of the series on site functions to the actual block inverse. -/
 

@@ -1,6 +1,10 @@
-import CoreLean.RetainedVertexGeometry
-import CoreLean.RetainedVertexNormalForm
-import CoreLean.VertexWeakBound2
+module
+
+public import CoreLean.RetainedVertexGeometry
+public import CoreLean.RetainedVertexNormalForm
+public import CoreLean.VertexWeakBound2
+
+@[expose] public section
 
 /-! Bounds with the physical sharp weights and the constant four hundred. -/
 

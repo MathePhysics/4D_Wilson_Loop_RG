@@ -1,6 +1,10 @@
-import CoreLean.WalkVectorDirichletSizeThreshold
-import CoreLean.WalkXKernel
-import CoreLean.HolderNorm
+module
+
+public import CoreLean.WalkVectorDirichletSizeThreshold
+public import CoreLean.WalkXKernel
+public import CoreLean.HolderNorm
+
+@[expose] public section
 
 /-! Size and decay conditions in the mixed walk estimate. -/
 

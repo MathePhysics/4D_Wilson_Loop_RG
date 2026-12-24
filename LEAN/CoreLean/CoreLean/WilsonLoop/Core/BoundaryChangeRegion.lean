@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.Core.BoundaryChangeProp
+module
+
+public import CoreLean.WilsonLoop.Core.BoundaryChangeProp
+
+@[expose] public section
 
 /-!
 # The change of variables per region `Λ_{n+1}` — `def:step-operation`, `prop:boundary-change`(iii)

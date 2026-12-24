@@ -1,8 +1,14 @@
-import CoreLean.GridLayerBonds
+module
+
+public import CoreLean.GridLocalUnits
+public import CoreLean.GridQLayer
+public import CoreLean.GridLayerBonds
+
+@[expose] public section
 
 /-! # `Q` on the bonds of the layers under grid maps
 
-`Qcomp_agree₂`: `Qcomp_agree` for two values of `h` known to be equal. `τ⁻¹` keeps the lattice of a scale
+`Qcomp_agreeP₂`: `Qcomp_agreeP` for two values of `h` known to be equal. `τ⁻¹` keeps the lattice of a scale
 (`GridMap.inLat_of_map`); a bond of the layers of the second walk sequence with its initial site in `τ(X)` has the scale
 `n` (`lbond_scale'`) and is the image of the bond with the preimage site (`mkBond`, `lbMap_mkBond`). -/
 
@@ -21,19 +27,21 @@ variable {N : ℕ}
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 
-/-- **`Qcomp_agree` for two equal values of `h`.** -/
-lemma Qcomp_agree₂ (hh hh' : ℕ) (hhh : hh' = hh) {m k m' k' : ℕ} (inN : GLN → Prop) (log : GLN → Mat)
+/-- **`Qcomp_agreeP` for two equal values of `h`.** -/
+lemma Qcomp_agreeP₂ {σ : Equiv.Perm (Fin 4)} (hh hh' : ℕ) (hhh : hh' = hh) {m k m' k' : ℕ}
     (U : Config N (nn hh m k 0)) (U' : Config N (nn hh' m' k' 0)) (A : Form1 N (nn hh m k 0))
     (A' : Form1 N (nn hh' m' k' 0)) (K₀ : ℕ) (hsm : ∀ j < K₀, 2 * ((7 * hh + 2 : ℕ) : ℤ) < (nn hh m k j : ℤ))
     (hsm' : ∀ j < K₀, 2 * ((7 * hh + 2 : ℕ) : ℤ) < (nn hh' m' k' j : ℤ)) (l : ℕ) (hl : l ≤ k) (hl' : l ≤ k')
     (hlK : l ≤ K₀) (y : Site (nn hh m k l)) (y' : Site (nn hh' m' k' l)) (R : ℕ)
-    (hU : AgreeOn U U' (upN hh m k l y) (upN hh' m' k' l y') (radL hh l R))
+    (hU : AgreeP σ U U' (upN hh m k l y) (upN hh' m' k' l y') (radL hh l R))
     (hA : ∀ v : Fin 4 → ℤ, (∀ i, |v i| ≤ (radL hh l R : ℤ)) → ∀ μ,
-      A' μ (ofs (upN hh' m' k' l y') v) = A μ (ofs (upN hh m k l y) v))
+      A' (σ μ) (ofs (upN hh' m' k' l y') (v ∘ σ.symm)) = A μ (ofs (upN hh m k l y) v))
+    (hg : σ = 1 ∨ ∀ v : Fin 4 → ℤ, (∀ i, |v i| ≤ (radL hh l R : ℤ)) → LevGood hh m k U (ofs (upN hh m k l y) v) l)
     (v : Fin 4 → ℤ) (hv : ∀ i, |v i| ≤ (R : ℤ)) (κ : Fin 4) :
-    Qcomp hh' m' k' inN log U' l A' κ (ofs y' v) = Qcomp hh m k inN log U l A κ (ofs y v) := by
+    Qcomp hh' m' k' (fun _ => True) (fun W => LogM (W : Mat)) U' l A' (σ κ) (ofs y' (v ∘ σ.symm)) =
+      Qcomp hh m k (fun _ => True) (fun W => LogM (W : Mat)) U l A κ (ofs y v) := by
   subst hh'
-  exact Qcomp_agree hh inN log U U' A A' K₀ hsm hsm' l hl hl' hlK y y' R hU hA v hv κ
+  exact Qcomp_agreeP hh U U' A A' K₀ hsm hsm' l hl hl' hlK y y' R hU hA hg v hv κ
 
 /-- **`τ⁻¹` keeps the lattice of a scale `j`**. -/
 lemma GridMap.inLat_of_map {T T' : SeqDom} {n : ℕ} {X : Set (Site (SequenceAverages.N0 T))} (τ : GridMap T T' n X)
@@ -42,10 +50,10 @@ lemma GridMap.inLat_of_map {T T' : SeqDom} {n : ℕ} {X : Set (Site (SequenceAve
     (hlat : InLat T'.L j (τ.map x)) : InLat T.L j x := by
   intro ν
   have h1 := τ.val_modEq hdM hdN hdN' hx ν
-  have h2 : d ∣ (τ.map x ν).val := by
-    have := dvd_val_of_isMul (show T'.L ^ j ∣ SequenceAverages.N0 T' by rw [hL, ← hd]; exact hdN') (hlat ν)
+  have h2 : d ∣ (τ.map x (τ.σ ν)).val := by
+    have := dvd_val_of_isMul (show T'.L ^ j ∣ SequenceAverages.N0 T' by rw [hL, ← hd]; exact hdN') (hlat (τ.σ ν))
     rwa [hL, ← hd] at this
-  have h3 : ((τ.map x ν).val : ℤ) ≡ 0 [ZMOD d] := Int.modEq_zero_iff_dvd.2 (Int.natCast_dvd_natCast.2 h2)
+  have h3 : ((τ.map x (τ.σ ν)).val : ℤ) ≡ 0 [ZMOD d] := Int.modEq_zero_iff_dvd.2 (Int.natCast_dvd_natCast.2 h2)
   obtain ⟨s, hs⟩ := Int.modEq_zero_iff_dvd.1 (h1.symm.trans h3)
   refine ⟨s, ?_⟩
   rw [← hd, ← ZMod.natCast_zmod_val (x ν)]
@@ -128,6 +136,108 @@ lemma norm_step_le (T : SeqDom) (j : ℕ) (μ : Fin 4) : ‖step T j μ‖ ≤ s
   · exact (Lattices.norm_coe_le _).trans (le_of_eq (abs_of_nonneg hs))
   · rw [norm_zero]; exact hs
 
+/-- **The sites of the averaging box of a bond of the scale `j` with an end in `Ω_j` have scales at least `j - 1`** (any step setting with
+`80L^{m_w+1} ≤ L^{m_M}`, `m_w ≥ 1`): the end lies within `5L^{j+1}a₀` of the site, against the separation
+`dist(Ω_{j-1}ᶜ, Ω_j) > RMa_{j-1}`. -/
+theorem box_scale_of_end (S : SeqDom) {n : ℕ} (hn : n < S.k) (mw : ℕ) (hmw : mw ≤ (oldSeq S n).mM)
+    (hC : RetainedBaseCells (oldSeq S n) mw) (hMw : 80 * S.L ^ (mw + 1) ≤ S.L ^ S.mM) (hmw1 : 1 ≤ mw)
+    {j : ℕ} (hjn : j ≤ n) {x₀ : Site (SequenceAverages.N0 (walkSeq S n mw hmw hC))} {μ : Fin 4}
+    (hΩ : (walkSeq S n mw hmw hC).ef x₀ ∈ (walkSeq S n mw hmw hC).Ω j ∨
+      (walkSeq S n mw hmw hC).ef x₀ + step (walkSeq S n mw hmw hC) j μ ∈ (walkSeq S n mw hmw hC).Ω j) {v : Fin 4 → ℤ}
+    (hv : ∀ i, |v i| ≤ ((radL (SequenceAverages.hS (walkSeq S n mw hmw hC)) j 0 : ℕ) : ℤ)) :
+    j ≤ (walkSeq S n mw hmw hC).toDomSeq.sc (ofs x₀ v) + 1 := by
+  have heta := eta_pos (k := S.k) S.Lpos
+  -- the radius of the averaging box
+  have hrad : radL (SequenceAverages.hS (walkSeq S n mw hmw hC)) j 0 ≤ 4 * S.L ^ (j + 1) := by
+    have h1 := radL_le (SequenceAverages.hS (walkSeq S n mw hmw hC)) (by have := SequenceAverages.L_eq (walkSeq S n mw hmw hC); have := (walkSeq S n mw hmw hC).three_le_L; omega) j 0
+    have hL := SequenceAverages.L_eq (walkSeq S n mw hmw hC)
+    have hLT : (walkSeq S n mw hmw hC).L = S.L := rfl
+    rw [← hL, hLT] at h1
+    have h7 : 0 + 7 * SequenceAverages.hS (walkSeq S n mw hmw hC) + 2 ≤ 4 * S.L := by rw [← hLT, hL]; omega
+    calc radL (SequenceAverages.hS (walkSeq S n mw hmw hC)) j 0 ≤ S.L ^ j * (0 + 7 * SequenceAverages.hS (walkSeq S n mw hmw hC) + 2) := h1
+      _ ≤ S.L ^ j * (4 * S.L) := Nat.mul_le_mul_left _ h7
+      _ = 4 * S.L ^ (j + 1) := by ring
+  have heT : eta (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).k = eta S.L S.k := rfl
+  -- the distance from `z` to the initial site
+  have hdz : dist ((walkSeq S n mw hmw hC).ef (ofs x₀ v)) ((walkSeq S n mw hmw hC).ef x₀) ≤ ((4 * S.L ^ (j + 1) : ℕ) : ℝ) * eta S.L S.k := by
+    rw [dist_ef_eq]
+    have h1 := dinf_ofs_le x₀ hv
+    have h2 : (Blocks.dinf (ofs x₀ v) x₀ : ℝ) ≤ ((4 * S.L ^ (j + 1) : ℕ) : ℝ) := by
+      exact_mod_cast h1.trans hrad
+    exact mul_le_mul_of_nonneg_right h2 heta.le
+  -- an end of the bond in `Ω_j`, within `a_j` of the initial site
+  have hspj : sp S.L S.k j = ((S.L ^ j : ℕ) : ℝ) * eta S.L S.k := by unfold sp; push_cast; ring
+  obtain ⟨e, he, hed⟩ : ∃ e, e ∈ (walkSeq S n mw hmw hC).Ω j ∧
+      dist e ((walkSeq S n mw hmw hC).ef x₀) ≤ ((S.L ^ j : ℕ) : ℝ) * eta S.L S.k := by
+    have hs0 : (0 : ℝ) ≤ ((S.L ^ j : ℕ) : ℝ) * eta S.L S.k := by positivity
+    rcases hΩ with h | h
+    · exact ⟨_, h, by rw [dist_self]; exact hs0⟩
+    · refine ⟨_, h, ?_⟩
+      rw [dist_eq_norm, add_sub_cancel_left, ← hspj]
+      exact norm_step_le (walkSeq S n mw hmw hC) j μ
+  have hze : dist ((walkSeq S n mw hmw hC).ef (ofs x₀ v)) e ≤ ((5 * S.L ^ (j + 1) : ℕ) : ℝ) * eta S.L S.k := by
+    have h1 := dist_triangle ((walkSeq S n mw hmw hC).ef (ofs x₀ v)) ((walkSeq S n mw hmw hC).ef x₀) e
+    rw [dist_comm ((walkSeq S n mw hmw hC).ef x₀) e] at h1
+    have h2 : ((S.L ^ j : ℕ) : ℝ) ≤ ((S.L ^ (j + 1) : ℕ) : ℝ) := by
+      exact_mod_cast Nat.pow_le_pow_right S.Lpos (Nat.le_succ j)
+    have h3 : ((S.L ^ j : ℕ) : ℝ) * eta S.L S.k ≤ ((S.L ^ (j + 1) : ℕ) : ℝ) * eta S.L S.k :=
+      mul_le_mul_of_nonneg_right h2 heta.le
+    push_cast at hdz h3 hed ⊢
+    linarith
+  have heS : e ∈ S.Ω j := by
+    have h : e ∈ (oldSeq S n).Ω j := he
+    rwa [oldSeq_Ω_le S hjn] at h
+  set z := ofs x₀ v
+  by_contra hlt
+  push Not at hlt
+  have hz' : S.ef z ∉ S.Ω (j - 1) := by
+    intro h
+    have hzT : z ∈ (walkSeq S n mw hmw hC).toDomSeq.Ω (j - 1) := by
+      show (walkSeq S n mw hmw hC).ef z ∈ (oldSeq S n).Ω (j - 1)
+      rw [oldSeq_Ω_le S (by omega)]
+      exact h
+    have := ((walkSeq S n mw hmw hC).toDomSeq.mem_iff z (j - 1)).1 hzT
+    omega
+  have heS' : e ∈ S.Ω (j - 1 + 1) := by rwa [show j - 1 + 1 = j by omega]
+  have hs := S.sep (j - 1) (by omega) (by omega) ⟨_, hz'⟩ ⟨e, heS'⟩
+  have hsd := setDist_le (A := (S.Ω (j - 1))ᶜ) (B := S.Ω (j - 1 + 1)) hz' heS'
+  have hze' : @dist (Tor (ellT S.L S.mT)) _ (S.ef z) e ≤ ((5 * S.L ^ (j + 1) : ℕ) : ℝ) * eta S.L S.k := hze
+  have hnat : 5 * S.L ^ (j + 1) ≤ S.R * S.L ^ S.mM * S.L ^ (j - 1) := by
+    have h1 : S.L ^ (j + 1) ≤ S.L ^ (mw + 1) * S.L ^ (j - 1) := by
+      rw [← pow_add]
+      exact Nat.pow_le_pow_right S.Lpos (by omega)
+    have h2 : 80 * S.L ^ (mw + 1) * S.L ^ (j - 1) ≤ S.L ^ S.mM * S.L ^ (j - 1) := Nat.mul_le_mul_right _ hMw
+    have h3 : S.L ^ S.mM * S.L ^ (j - 1) ≤ S.R * S.L ^ S.mM * S.L ^ (j - 1) := by
+      rw [mul_assoc]; exact Nat.le_mul_of_pos_left _ (by have := S.one_le_R; omega)
+    have h4 : 80 * S.L ^ (mw + 1) * S.L ^ (j - 1) = 80 * (S.L ^ (mw + 1) * S.L ^ (j - 1)) := mul_assoc _ _ _
+    omega
+  have hreal : ((5 * S.L ^ (j + 1) : ℕ) : ℝ) * eta S.L S.k ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) * sp S.L S.k (j - 1) := by
+    have e1 : ((S.R * S.L ^ S.mM : ℕ) : ℝ) * sp S.L S.k (j - 1) =
+        ((S.R * S.L ^ S.mM * S.L ^ (j - 1) : ℕ) : ℝ) * eta S.L S.k := by
+      unfold sp; push_cast; ring
+    rw [e1]
+    exact mul_le_mul_of_nonneg_right (by exact_mod_cast hnat) heta.le
+  linarith only [hs, hsd, hze', hreal]
+
+/-- `box_scale_of_end` for the bonds of the layers. -/
+theorem lbond_box_scale (S : SeqDom) {n : ℕ} (hn : n < S.k) (mw : ℕ) (hmw : mw ≤ (oldSeq S n).mM)
+    (hC : RetainedBaseCells (oldSeq S n) mw) (hMw : 80 * S.L ^ (mw + 1) ≤ S.L ^ S.mM) (hmw1 : 1 ≤ mw)
+    (c : LBond (walkSeq S n mw hmw hC)) {v : Fin 4 → ℤ}
+    (hv : ∀ i, |v i| ≤ ((radL (SequenceAverages.hS (walkSeq S n mw hmw hC)) c.1.1 0 : ℕ) : ℤ)) :
+    c.1.1 ≤ (walkSeq S n mw hmw hC).toDomSeq.sc (ofs (initialFine (walkSeq S n mw hmw hC) c) v) + 1 := by
+  have hjn : c.1.1 ≤ n := by
+    obtain ⟨-, -, hΩ, -, -⟩ := c.property
+    by_contra hgt
+    push Not at hgt
+    have e : (walkSeq S n mw hmw hC).Ω c.1.1 = ∅ := by
+      show (oldSeq S n).Ω _ = _
+      exact oldSeq_Ω_gt S hgt
+    rw [e] at hΩ
+    rcases hΩ with h | h <;> exact absurd h (Set.notMem_empty _)
+  refine box_scale_of_end S hn mw hmw hC hMw hmw1 hjn (μ := c.1.2.2) ?_ hv
+  rw [ef_initialFine]
+  exact c.property.2.2.1
+
 /-- **A bond of the layers whose averaging box meets `□̃⁰` of a cube of `𝒟` of the level `q` has a scale at most
 `q + 1`** (any step setting with `80L^{m_w+1} ≤ L^{m_M}`, `R ≥ 4`, `m_w ≥ 2`): an end `e` of the bond lies in `Ω_j` within
 `5L^{j+1}a₀` of the met site `z`, whose scale is at most `q + 1`. For `j ≥ q + 3`, `z ∉ Ω_{j-1}`, against the separation
@@ -196,43 +306,13 @@ theorem lbond_reach_scale_le_gen {N : ℕ} (S : SeqDom) {n : ℕ} (hn : n < S.k)
       mul_le_mul_of_nonneg_right h2 heta.le
     push_cast at hdz h3 hed ⊢
     linarith
-  have heS : e ∈ S.Ω j := by
-    have h : e ∈ (oldSeq S n).Ω j := he
-    rwa [oldSeq_Ω_le S hjn] at h
   by_contra hlt
   push Not at hlt
   rcases Nat.lt_or_ge ((q.1 : ℕ) + 2) j with h3 | h2
-  · -- `j ≥ q + 3`: the separation at the level `j - 1`
-    have hz' : S.ef z ∉ S.Ω (j - 1) := by
-      intro h
-      have hzT : z ∈ (walkSeq S n mw hmw hC).toDomSeq.Ω (j - 1) := by
-        show (walkSeq S n mw hmw hC).ef z ∈ (oldSeq S n).Ω (j - 1)
-        rw [oldSeq_Ω_le S (by omega)]
-        exact h
-      have := ((walkSeq S n mw hmw hC).toDomSeq.mem_iff z (j - 1)).1 hzT
-      omega
-    have heS' : e ∈ S.Ω (j - 1 + 1) := by rwa [show j - 1 + 1 = j by omega]
-    have hs := S.sep (j - 1) (by omega) (by have := hn; omega) ⟨_, hz'⟩ ⟨e, heS'⟩
-    have hsd := setDist_le (A := (S.Ω (j - 1))ᶜ) (B := S.Ω (j - 1 + 1)) hz' heS'
-    have hze' : @dist (Tor (ellT S.L S.mT)) _ (S.ef z) e ≤
-        ((5 * S.L ^ (j + 1) : ℕ) : ℝ) * eta S.L S.k := hze
-    have hnat : 5 * S.L ^ (j + 1) < S.R * S.L ^ S.mM * S.L ^ (j - 1) := by
-      have h1 : S.L ^ (j + 1) ≤ S.L ^ (mw + 1) * S.L ^ (j - 1) := by
-        rw [← pow_add]; exact Nat.pow_le_pow_right S.Lpos (by omega)
-      have h2 : 80 * S.L ^ (mw + 1) * S.L ^ (j - 1) ≤ S.L ^ S.mM * S.L ^ (j - 1) :=
-        Nat.mul_le_mul_right _ hMw
-      have hpos : 0 < S.L ^ (j + 1) := pow_pos S.Lpos _
-      have h3 : S.L ^ S.mM * S.L ^ (j - 1) ≤ S.R * S.L ^ S.mM * S.L ^ (j - 1) := by
-        rw [mul_assoc]; exact Nat.le_mul_of_pos_left _ (by omega)
-      nlinarith
-    have hreal : ((5 * S.L ^ (j + 1) : ℕ) : ℝ) * eta S.L S.k <
-        ((S.R * S.L ^ S.mM : ℕ) : ℝ) * sp S.L S.k (j - 1) := by
-      have e1 : ((S.R * S.L ^ S.mM : ℕ) : ℝ) * sp S.L S.k (j - 1) =
-          ((S.R * S.L ^ S.mM * S.L ^ (j - 1) : ℕ) : ℝ) * eta S.L S.k := by
-        unfold sp; push_cast; ring
-      rw [e1]
-      exact mul_lt_mul_of_pos_right (by exact_mod_cast hnat) heta
-    linarith
+  · -- `j ≥ q + 3`: `lbond_box_scale`
+    have h1 := lbond_box_scale S hn mw hmw hC hMw (by omega) c hv
+    rw [← hzv] at h1
+    omega
   · -- `j = q + 2`: `scale_le_of_near_cube` at the end `e`
     have hj2 : j = (q.1 : ℕ) + 2 := by omega
     have hzc : dist ((walkSeq S n mw hmw hC).ef z) (cubeC hM hR (q := q)) ≤ (((0 : ℕ) : ℝ) + 1) * sM (walkSeq S n mw hmw hC) q.1 := hz
@@ -309,10 +389,10 @@ lemma lbond_scale' (hO : G.InRegion) (c' : LBond G.T') {w : Site (SequenceAverag
     rw [e] at hΩ
     rcases hΩ with h | h <;> exact absurd h (Set.notMem_empty _)
 
-/-- **The preimage of a bond of the layers of `T'`** whose initial site is the image of `w ∈ X`: `(j, w, μ)`. -/
+/-- **The preimage of a bond of the layers of `T'`** whose initial site is the image of `w ∈ X`: `(j, w, σ⁻¹(μ))`. -/
 def mkBond (c' : LBond G.T') {w : Site (SequenceAverages.N0 G.T)} (hw : w ∈ G.X)
     (he : initialFine G.T' c' = G.τ.map w) : LBond G.T :=
-  ⟨(c'.1.1, G.T.ef w, c'.1.2.2), G.hlb' c' w hw he⟩
+  ⟨(c'.1.1, G.T.ef w, G.τ.σ.symm c'.1.2.2), G.hlb' c' w hw he⟩
 
 lemma initialFine_mkBond (c' : LBond G.T') {w : Site (SequenceAverages.N0 G.T)} (hw : w ∈ G.X)
     (he : initialFine G.T' c' = G.τ.map w) : initialFine G.T (G.mkBond c' hw he) = w :=
@@ -322,7 +402,7 @@ lemma initialFine_mkBond (c' : LBond G.T') {w : Site (SequenceAverages.N0 G.T)} 
 lemma lbMap_mkBond (c' : LBond G.T') {w : Site (SequenceAverages.N0 G.T)} (hw : w ∈ G.X)
     (he : initialFine G.T' c' = G.τ.map w) :
     G.lbMap (G.mkBond c' hw he) (by rw [G.initialFine_mkBond]; exact hw) = c' := by
-  refine Subtype.ext (Prod.ext rfl (Prod.ext ?_ rfl))
+  refine Subtype.ext (Prod.ext rfl (Prod.ext ?_ (G.τ.σ.apply_symm_apply c'.1.2.2)))
   show G.T'.ef (G.τ.map (initialFine G.T (G.mkBond c' hw he))) = c'.1.2.1
   rw [G.initialFine_mkBond, ← he]
   exact ef_initialFine G.T' c'
@@ -331,7 +411,7 @@ lemma lbMap_mkBond (c' : LBond G.T') {w : Site (SequenceAverages.N0 G.T)} (hw : 
 lemma box_gen {U : Config N (SequenceAverages.N0 G.T)} {U' : Config N (SequenceAverages.N0 G.T')}
     {q : Cube G.T G.hM G.hR} (hq : G.CubeOK U U' q) {z : Site (SequenceAverages.N0 G.T)} {a r : ℤ}
     (hz : ∀ i, |(z i - ciSite q i).valMinAbs| ≤ a) (har : a + r ≤ (G.ρB q.1 : ℤ)) :
-    ∀ w : Fin 4 → ℤ, (∀ i, |w i| ≤ r) → ofs z w ∈ G.X ∧ ∀ μ, U' μ (G.τ.map (ofs z w)) = U μ (ofs z w) := by
+    ∀ w : Fin 4 → ℤ, (∀ i, |w i| ≤ r) → ofs z w ∈ G.X ∧ G.τ.CorrAt U U' (ofs z w) := by
   obtain ⟨-, -, -, -, -, hbig⟩ := hq
   intro w hw
   have e : ofs z w = ofs (ciSite q) ((fun μ => (z μ - ciSite q μ).valMinAbs) + w) := by
@@ -411,6 +491,69 @@ lemma radL_le_Pq {j l : ℕ} (hl : l ≤ j + 1) :
     _ ≤ G.S.L ^ (j + 1) * (4 * G.S.L) := Nat.mul_le_mul (Nat.pow_le_pow_right G.S.Lpos hl) h7
     _ = 4 * G.S.L ^ (j + 2) := by ring
     _ ≤ 4 * G.S.L ^ (G.mw + j) := Nat.mul_le_mul_left _ (Nat.pow_le_pow_right G.S.Lpos (by omega))
+
+/-- **The averages are good on the boxes about a cube with `CubeOK`**, for permuted directions, if the boxes which they read lie in
+the box of the radius `ρ_B` about the cube. -/
+lemma box_good {U : Config N (SequenceAverages.N0 G.T)} {U' : Config N (SequenceAverages.N0 G.T')}
+    {q : Cube G.T G.hM G.hR} (hq : G.CubeOK U U' q) {z : Site (SequenceAverages.N0 G.T)} {a r ρ : ℤ}
+    (hz : ∀ i, |(z i - ciSite q i).valMinAbs| ≤ a) (hρ0 : 0 ≤ ρ) (har : a + r + ρ ≤ (G.ρB q.1 : ℤ)) (hσ : ¬G.τ.σ = 1) {J : ℕ}
+    (hρ : ∀ l < J, (radL (SequenceAverages.hS G.T) l (4 * SequenceAverages.hS G.T + 1) : ℤ) ≤ ρ)
+    {w : Fin 4 → ℤ} (hw : ∀ i, |w i| ≤ r) (hJ : J ≤ G.T.toDomSeq.sc (ofs z w) + 1) : SGood G.T U (ofs z w) J :=
+  (((G.box_gen hq hz (by linarith only [har, hρ0]) w hw).2.2).resolve_left hσ).sgood hJ fun l hl v hv => by
+    rw [ofs_ofs]
+    refine (G.box_gen hq hz (r := r + ρ) (by linarith only [har]) _ fun i => ?_).1
+    have h1 := abs_add_le (w i) (v i)
+    have h2 := hw i
+    have h3 := hv i
+    have h4 := hρ l hl
+    rw [Pi.add_apply]
+    linarith only [h1, h2, h3, h4]
+
+/-- The boxes which the averages of the levels up to `j` read have radii at most `L^{m_w+j}` (`M_w ≥ L⁴`). -/
+lemma radL_read_le {j l : ℕ} (hl : l < j + 1) :
+    ((radL (SequenceAverages.hS G.T) l (4 * SequenceAverages.hS G.T + 1) : ℕ) : ℤ) ≤ ((G.S.L ^ (G.mw + j) : ℕ) : ℤ) := by
+  have h1 := radL_le _ G.hS_pos l (4 * SequenceAverages.hS G.T + 1)
+  have hL := SequenceAverages.L_eq G.T
+  have hLT : G.T.L = G.S.L := rfl
+  rw [← hL, hLT] at h1
+  have h7 : 4 * SequenceAverages.hS G.T + 1 + 7 * SequenceAverages.hS G.T + 2 ≤ 9 * G.S.L := by rw [← hLT, hL]; omega
+  have hm4 := G.hmw4
+  have hL3 := G.S.three_le_L
+  have h9 : 9 * G.S.L ≤ G.S.L ^ 3 := by
+    have h2 : 3 * 3 ≤ G.S.L * G.S.L := Nat.mul_le_mul hL3 hL3
+    calc 9 * G.S.L ≤ G.S.L * G.S.L * G.S.L := Nat.mul_le_mul_right _ h2
+      _ = G.S.L ^ 3 := by ring
+  have e : G.S.L ^ l * G.S.L ^ 3 = G.S.L ^ (l + 3) := (pow_add _ _ _).symm
+  exact_mod_cast h1.trans ((Nat.mul_le_mul_left _ (h7.trans h9)).trans (e.le.trans
+    (Nat.pow_le_pow_right G.S.Lpos (by omega))))
+
+/-- The boxes about a bond of the level `c ≤ j + 1` and the boxes which the averages of the levels below `c` read have together
+radii at most `L^{m_w+j}` (`M_w ≥ L⁴`). -/
+lemma radL_read_add {j c l : ℕ} (hc : c ≤ j + 1) (hl : l < c) :
+    ((radL (SequenceAverages.hS G.T) l (4 * SequenceAverages.hS G.T + 1) : ℕ) : ℤ) +
+      ((radL (SequenceAverages.hS G.T) c 0 : ℕ) : ℤ) ≤ ((G.S.L ^ (G.mw + j) : ℕ) : ℤ) := by
+  have h1 := (radL_mono₂ (SequenceAverages.hS G.T) (Nat.le_of_lt_succ (hl.trans_le hc)) le_rfl).trans
+    (radL_le _ G.hS_pos j (4 * SequenceAverages.hS G.T + 1))
+  have h2 := (radL_mono₂ (SequenceAverages.hS G.T) hc le_rfl).trans (radL_le _ G.hS_pos (j + 1) 0)
+  have hL := SequenceAverages.L_eq G.T
+  have hLT : G.T.L = G.S.L := rfl
+  rw [← hL, hLT] at h1 h2
+  have h5 : 4 * SequenceAverages.hS G.T + 1 + 7 * SequenceAverages.hS G.T + 2 ≤ 6 * G.S.L := by rw [← hLT, hL]; omega
+  have h7 : 0 + 7 * SequenceAverages.hS G.T + 2 ≤ 4 * G.S.L := by rw [← hLT, hL]; omega
+  have hm4 := G.hmw4
+  have hL3 := G.S.three_le_L
+  have k1 := h1.trans (Nat.mul_le_mul_left _ h5)
+  have k2 := h2.trans (Nat.mul_le_mul_left _ h7)
+  have h3 : 9 * (G.S.L * G.S.L) ≤ G.S.L * G.S.L * (G.S.L * G.S.L) := Nat.mul_le_mul_right _ (Nat.mul_le_mul hL3 hL3)
+  have h4 : 3 * G.S.L ≤ G.S.L * G.S.L := Nat.mul_le_mul_right _ hL3
+  have h6 : 6 * G.S.L + 4 * (G.S.L * G.S.L) ≤ G.S.L * G.S.L * (G.S.L * G.S.L) := by omega
+  have h8 : G.S.L ^ j * (6 * G.S.L) + G.S.L ^ (j + 1) * (4 * G.S.L) ≤ G.S.L ^ (G.mw + j) := by
+    calc G.S.L ^ j * (6 * G.S.L) + G.S.L ^ (j + 1) * (4 * G.S.L)
+        = G.S.L ^ j * (6 * G.S.L + 4 * (G.S.L * G.S.L)) := by ring
+      _ ≤ G.S.L ^ j * (G.S.L * G.S.L * (G.S.L * G.S.L)) := Nat.mul_le_mul_left _ h6
+      _ = G.S.L ^ (4 + j) := by ring
+      _ ≤ _ := Nat.pow_le_pow_right G.S.Lpos (by omega)
+  exact_mod_cast (Nat.add_le_add k1 k2).trans h8
 
 /-- `radL` at the scales up to `j + 1` is at most `L^{m_w+j}` (`M_w ≥ L⁴`). -/
 lemma radL_le_Pq1 {j l : ℕ} (hl : l ≤ j + 1) :
@@ -585,20 +728,25 @@ theorem Q_near [NeZero N] {U : Config N (SequenceAverages.N0 G.T)} {U' : Config 
       (SequenceAverages.crd G.T' c.1.1 (G.T'.ef (G.τ.map (initialFine G.T c)))) = G.τ.map (initialFine G.T c) :=
     upN_crd G.T' c.1.1 hkT' _ hlat'
   rw [Qseq_bond, Qseq_bond, G.initialFine_lbMap]
-  show Qcomp (SequenceAverages.hS G.T') G.T'.mT G.T'.k _ _ U' c.1.1 (G.τ.transportF1 G.X B) c.1.2.2
+  show Qcomp (SequenceAverages.hS G.T') G.T'.mT G.T'.k _ _ U' c.1.1 (G.τ.transportF1 G.X B) (G.τ.σ c.1.2.2)
       (SequenceAverages.crd G.T' c.1.1 (G.T'.ef (G.τ.map (initialFine G.T c)))) = _
-  have key := Qcomp_agree₂ (SequenceAverages.hS G.T) (SequenceAverages.hS G.T') G.hS_eq (fun _ => True)
-    (fun W => LogM (W : Mat)) U U' B (G.τ.transportF1 G.X B) (G.n + 1) G.lev_small G.lev_small' c.1.1 hkT hkT'
+  have key := Qcomp_agreeP₂ (σ := G.τ.σ) (SequenceAverages.hS G.T) (SequenceAverages.hS G.T') G.hS_eq U U' B (G.τ.transportF1 G.X B) (G.n + 1) G.lev_small G.lev_small' c.1.1 hkT hkT'
     (by omega) (SequenceAverages.crd G.T c.1.1 (G.T.ef (initialFine G.T c)))
     (SequenceAverages.crd G.T' c.1.1 (G.T'.ef (G.τ.map (initialFine G.T c)))) 0 (by
       rw [e1, e2]
-      exact G.τ.agreeOn_of_box hc hbox (by omega) (by omega)) (fun v hv μ => by
+      exact G.τ.agreeP_of_box hc hbox (by omega) (by omega)) (fun v hv μ => by
       rw [e1, e2]
       have hs : ∀ i, 2 * |v i| < (SequenceAverages.N0 G.T : ℤ) := fun i => by have := hv i; omega
       have hs' : ∀ i, 2 * |v i| < (SequenceAverages.N0 G.T' : ℤ) := fun i => by have := hv i; omega
-      rw [← G.τ.map_ofs hc (hbox v hv).1 hs hs']
-      exact G.τ.transportL_map_mem (B μ) (hbox v hv).1 (hbox v hv).1) 0 (fun i => by simp) c.1.2.2
-  rwa [ofs_zero, ofs_zero] at key
+      rw [← G.τ.map_ofs hc (hbox v hv).1 hs hs', GridMap.transportF1_apply]
+      exact G.τ.transportL_map_mem (B μ) (hbox v hv).1 (hbox v hv).1) (by
+      rw [e1]
+      exact or_iff_not_imp_left.2 fun hσ v hv => G.box_good hq hnear
+        (ρ := ((G.S.L ^ (G.mw + (q.1 : ℕ)) : ℕ) : ℤ)) (Int.natCast_nonneg _)
+        (by have := G.radL_le_Pq1 hj; omega) hσ (fun l hl => G.radL_read_le (hl.trans_le hj)) hv
+        (lbond_box_scale G.S G.hn G.mw G.hmw G.hC G.hMw (by have := G.hmw4; omega) c hv)) 0 (fun i => by simp) c.1.2.2
+  have hz : (0 : Fin 4 → ℤ) ∘ G.τ.σ.symm = 0 := rfl
+  rwa [hz, ofs_zero, ofs_zero] at key
 
 end WGrid
 
@@ -650,7 +798,7 @@ theorem Qseq_transport [NeZero N] {U : Config N (SequenceAverages.N0 G.T)}
   have hX2 : ∀ z : Site (SequenceAverages.N0 G.T),
       (∀ i, |(z i - ciSite q i).valMinAbs| ≤ ((G.S.L ^ (G.mw + (q.1 : ℕ)) : ℕ) : ℤ)) →
       ∀ w : Fin 4 → ℤ, (∀ i, |w i| ≤ 4 * ((G.S.L ^ (G.mw + (q.1 : ℕ)) : ℕ) : ℤ)) → ofs z w ∈ G.X ∧
-        ∀ μ, U' μ (G.τ.map (ofs z w)) = U μ (ofs z w) := fun z hz => G.box_gen hq hz (by omega)
+        G.τ.CorrAt U U' (ofs z w) := fun z hz => G.box_gen hq hz (by omega)
   funext c'
   by_cases hcase : ∃ c, ∃ hc : initialFine G.T c ∈ G.X, G.lbMap c hc = c' ∧ c.1.1 ≤ (q.1 : ℕ) + 1 ∧
       ∀ i, |(initialFine G.T c i - ciSite q i).valMinAbs| ≤ 5 * ((G.S.L ^ (G.mw + (q.1 : ℕ)) : ℕ) : ℤ)
@@ -688,8 +836,9 @@ theorem Qseq_transport [NeZero N] {U : Config N (SequenceAverages.N0 G.T)}
   have hlat0 := initialFine_inLat G.T' c'
   have e1 := upN_crd G.T' c'.1.1 c'.property.1 _ hlat0
   refine Qcomp_zero_of_box (SequenceAverages.hS G.T') U' (G.τ.transportF1 G.X B) (G.n + 1) G.lev_small'' c'.1.1
-    c'.property.1 (by omega) _ (fun v hv μ => ?_) c'.1.2.2
-  rw [e1]
+    c'.property.1 (by omega) _ (fun v hv μ' => ?_) c'.1.2.2
+  obtain ⟨μ, rfl⟩ := G.τ.σ.surjective μ'
+  rw [e1, GridMap.transportF1_apply]
   by_contra hne
   have hex : ∃ z, z ∈ G.X ∩ G.X ∧ G.τ.map z = ofs (initialFine G.T' c') v := by
     by_contra hn
@@ -698,7 +847,7 @@ theorem Qseq_transport [NeZero N] {U : Config N (SequenceAverages.N0 G.T)}
   have hBz : B μ z ≠ 0 := by
     have := hne
     rw [← hzv] at this
-    rwa [GridMap.transportF1, G.τ.transportL_map_mem (B μ) hzX hzX] at this
+    rwa [G.τ.transportL_map_mem (B μ) hzX hzX] at this
   have hzq := hB μ z hBz
   have hz := G.enl0_near hq hzq
   -- the scale of `c'` is at most `q + 1`, in the second setting
@@ -714,14 +863,16 @@ theorem Qseq_transport [NeZero N] {U : Config N (SequenceAverages.N0 G.T)}
       rw [G.hS_eq]
       exact_mod_cast G.radL_le_Pq hj'
     omega
-  have hv' : ∀ i, |(-v) i| ≤ 4 * ((G.S.L ^ (G.mw + (q.1 : ℕ)) : ℕ) : ℤ) := fun i => by
-    rw [Pi.neg_apply, abs_neg]; exact hvP i
+  have hv' : ∀ i, |(-(v ∘ G.τ.σ)) i| ≤ 4 * ((G.S.L ^ (G.mw + (q.1 : ℕ)) : ℕ) : ℤ) := fun i => by
+    rw [Pi.neg_apply, abs_neg]; exact hvP _
   have hw2 := G.near_ofs q hz hv' (by omega)
-  have hwX := (hX2 z hz (-v) hv').1
-  have hs : ∀ i, 2 * |(-v) i| < (SequenceAverages.N0 G.T : ℤ) := fun i => by have := hv' i; omega
-  have hs' : ∀ i, 2 * |(-v) i| < (SequenceAverages.N0 G.T' : ℤ) := fun i => by have := hv' i; omega
-  have hτw : initialFine G.T' c' = G.τ.map (ofs z (-v)) := by
-    rw [G.τ.map_ofs hzX hwX hs hs', hzv, ofs_ofs, add_neg_cancel, ofs_zero]
+  have hwX := (hX2 z hz _ hv').1
+  have hs : ∀ i, 2 * |(-(v ∘ G.τ.σ)) i| < (SequenceAverages.N0 G.T : ℤ) := fun i => by have := hv' i; omega
+  have hs' : ∀ i, 2 * |(-(v ∘ G.τ.σ)) i| < (SequenceAverages.N0 G.T' : ℤ) := fun i => by have := hv' i; omega
+  have hτw : initialFine G.T' c' = G.τ.map (ofs z (-(v ∘ G.τ.σ))) := by
+    have e2 : (-(v ∘ G.τ.σ)) ∘ G.τ.σ.symm = -v := by
+      funext i; exact congrArg (fun j => -v j) (G.τ.σ.apply_symm_apply i)
+    rw [G.τ.map_ofs hzX hwX hs hs', e2, hzv, ofs_ofs, add_neg_cancel, ofs_zero]
   refine hcase ⟨G.mkBond c' hwX hτw, by rw [G.initialFine_mkBond]; exact hwX, G.lbMap_mkBond c' hwX hτw, hj', ?_⟩
   rw [G.initialFine_mkBond]
   exact fun i => (hw2 i).trans (by omega)
@@ -750,8 +901,11 @@ theorem famTransport_luQ [NeZero N] (𝔔 : DomFamily (S := G.T) (hM := G.hM) (h
     simp only [LinearMap.coe_toContinuousLinearMap', LinearMap.comp_apply]
     have hH : HL (fun x => hWDir _ G.hM' G.hR' G.hD' (G.cm q.1) x ^ 2) (G.τ.transportF1 G.X A) =
         G.τ.transportF1 G.X (HL (fun x => hWDir _ G.hM G.hR G.hD q.1 x ^ 2) A) := by
-      funext ν
-      exact G.h2_transport hok (A ν)
+      funext ν'
+      obtain ⟨ν, rfl⟩ := G.τ.σ.surjective ν'
+      rw [GridMap.transportF1_apply]
+      refine Eq.trans ?_ (G.h2_transport hok (A ν))
+      exact congrArg (hmulL fun x => hWDir _ G.hM' G.hR' G.hD' (G.cm q.1) x ^ 2) (GridMap.transportF1_apply G.τ G.X A ν)
     rw [hH]
     exact G.Qseq_transport hok _ fun μ x hx => G.h2_supp q.1 (A μ) x hx
 

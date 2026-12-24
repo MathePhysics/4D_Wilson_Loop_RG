@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.Core.LatticeTransport
+module
+
+public import CoreLean.WilsonLoop.Core.LatticeTransport
+
+@[expose] public section
 
 /-!
 # The symmetries of nested grids

@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.Core.AverageLatticeSymm
-import CoreLean.WilsonLoop.Core.CurrentLatticeSymm
-import CoreLean.WilsonLoop.Core.StepBackgroundCovariance
+module
+
+public import CoreLean.WilsonLoop.Core.AverageLatticeSymm
+public import CoreLean.WilsonLoop.Core.CurrentLatticeSymm
+public import CoreLean.WilsonLoop.Core.StepBackgroundCovariance
+
+@[expose] public section
 
 /-!
 # The minimiser of the torus sequence under the symmetries of the lattice

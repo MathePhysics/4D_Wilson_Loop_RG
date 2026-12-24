@@ -1,5 +1,9 @@
-import CoreLean.RAF1
-import CoreLean.RetainedCriticalRegularVariation
+module
+
+public import CoreLean.RAF1
+public import CoreLean.RetainedCriticalRegularVariation
+
+@[expose] public section
 
 /-! # `prop:action-fluctuation`, RAF2: `U_{n+1}` is critical for the old sequence (R1)
 

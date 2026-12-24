@@ -1,4 +1,8 @@
-import CoreLean.MW4b2b
+module
+
+public import CoreLean.MW4b2b
+
+@[expose] public section
 
 /-! # `lem:minimiser-walks`(iv): the constant `C'_Δ` in the core's form
 

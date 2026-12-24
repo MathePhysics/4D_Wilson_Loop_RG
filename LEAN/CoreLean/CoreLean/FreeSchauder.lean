@@ -4,7 +4,11 @@
 `G₁` is `CoreLean.resolvent`. That it is `(Δ + 1)⁻¹` on the bounded functions is the first sentence
 of the core's proof; it is proved in `CoreLean.ResolventEquation`.
 -/
-import CoreLean.FreeSchauderBasics
+module
+
+public import CoreLean.FreeSchauderBasics
+
+@[expose] public section
 
 open MeasureTheory Real Balaban.LatticeGreen Filter Topology Set
 
@@ -28,10 +32,6 @@ lemma aestronglyMeasurable_dif {g : ℝ → (Fin 4 → ℤ) → V}
     exact ((hg _).sub (hg _)).const_smul _
   · simp only [dif, ↓reduceIte, dfw]
     exact ((hg _).sub (hg _)).const_smul _
-
-lemma aestronglyMeasurable_heatOp_family {r : (Fin 4 → ℤ) → V} {M : ℝ} (hr : ∀ n, ‖r n‖ ≤ M) :
-    ∀ k, AEStronglyMeasurable (fun t => heatOp ε t r k) (volume.restrict (Ioi 0)) :=
-  fun k => aestronglyMeasurable_heatOp hr k
 
 /-- `l1 m = 0` only for `m = 0`. -/
 lemma l1_eq_zero {m : Fin 4 → ℤ} (h : l1 m = 0) : m = 0 := by
@@ -253,7 +253,7 @@ theorem norm_dif_resolvent_sub_le (hε : 0 < ε) {β : ℝ} (hβ0 : 0 < β) (hβ
 /-- `Γ(s) ≤ 1/s + 1` for `0 < s ≤ 1`, from `∫_0^1 t^{s-1} dt + ∫_1^∞ e^{-t} dt`. -/
 lemma Gamma_le_inv_add_one {s : ℝ} (hs : 0 < s) (hs1 : s ≤ 1) : Real.Gamma s ≤ 1 / s + 1 := by
   rw [← integral_exp_neg_rpow hs]
-  have hint := integrableOn_exp_neg_rpow hs
+  have hint := Real.GammaIntegral_convergent hs
   have hsplit : Ioi (0 : ℝ) = Ioc 0 1 ∪ Ioi 1 := (Ioc_union_Ioi_eq_Ioi zero_le_one).symm
   rw [hsplit, setIntegral_union (Ioc_disjoint_Ioi le_rfl) measurableSet_Ioi
     (hint.mono_set (by rw [hsplit]; exact subset_union_left))
@@ -288,7 +288,7 @@ lemma integrableOn_dif_dif_heatOp (hε : 0 < ε) {β F : ℝ} (hβ0 : 0 < β) (h
     (hhol : ∀ n m, ‖f (n + m) - f n‖ ≤ F * (ε * l1 m) ^ β) (b b' : Bool) (μ ν : Fin 4)
     (k : Fin 4 → ℤ) :
     IntegrableOn (fun t => Real.exp (-t) • dif ε b μ (dif ε b' ν (heatOp ε t f)) k) (Ioi 0) := by
-  refine Integrable.mono' ((integrableOn_exp_neg_rpow (s := β / 2) (by positivity)).mul_const
+  refine Integrable.mono' ((Real.GammaIntegral_convergent (s := β / 2) (by positivity)).mul_const
     (2 * c0 * m1 * F))
     ((Continuous.aestronglyMeasurable (by fun_prop)).smul
       (aestronglyMeasurable_dif (fun k => aestronglyMeasurable_dif_heatOp hf b' ν k) b μ k)) ?_
@@ -323,7 +323,7 @@ theorem norm_dif_dif_resolvent_le (hε : 0 < ε) {β F : ℝ} (hβ0 : 0 < β) (h
   rw [dif_dif_resolvent hε hf]
   calc ‖∫ t in Ioi 0, Real.exp (-t) • dif ε b μ (dif ε b' ν (heatOp ε t f)) n‖
       ≤ ∫ t in Ioi 0, Real.exp (-t) * t ^ (β / 2 - 1) * (2 * c0 * m1 * F) := by
-        refine norm_integral_le_of_norm_le ((integrableOn_exp_neg_rpow (s := β / 2)
+        refine norm_integral_le_of_norm_le ((Real.GammaIntegral_convergent (s := β / 2)
           (by positivity)).mul_const _) ?_
         refine (ae_restrict_iff' measurableSet_Ioi).mpr (Eventually.of_forall fun t ht => ?_)
         rw [norm_smul, Real.norm_of_nonneg (Real.exp_pos _).le]

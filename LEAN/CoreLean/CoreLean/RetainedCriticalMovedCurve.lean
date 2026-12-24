@@ -1,4 +1,8 @@
-import CoreLean.RetainedCriticalNearbyChart
+module
+
+public import CoreLean.RetainedCriticalNearbyChart
+
+@[expose] public section
 
 /-! Stationarity and local minimality at the small physical move and
 its admissible representative. -/

@@ -1,4 +1,8 @@
-import CoreLean.LP4w
+module
+
+public import CoreLean.LP4w
+
+@[expose] public section
 
 /-! # `lem:layer-pair`(iv), LP4x: the derived minimiser of `𝐔^Y` on `□₀` is `(𝐔^Y)^{W}`
 

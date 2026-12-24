@@ -1,4 +1,8 @@
-import CoreLean.US12b
+module
+
+public import CoreLean.US12b
+
+@[expose] public section
 
 /-! # `lem:unit-second-entry`, US12c: the family of `G𝒫^T`
 

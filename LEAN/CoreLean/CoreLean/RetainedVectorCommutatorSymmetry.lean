@@ -1,5 +1,9 @@
-import CoreLean.RetainedVectorCommutator
-import CoreLean.SFDirichletSymm
+module
+
+public import CoreLean.RetainedVectorCommutator
+public import CoreLean.SFDirichletSymm
+
+@[expose] public section
 
 /-! Transposes of the physical vector factors on a walk cube. -/
 

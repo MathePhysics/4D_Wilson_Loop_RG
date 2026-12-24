@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.Lattice
+module
+
+public import CoreLean.WilsonLoop.Lattice
+
+@[expose] public section
 
 /-!
 # The measure `dU` is a probability measure

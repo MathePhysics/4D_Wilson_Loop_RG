@@ -1,10 +1,14 @@
-import CoreLean.RetainedNearbyCriticalStatement
-import CoreLean.RetainedCriticalTorusData
-import CoreLean.RetainedLandauDivergenceInverse
-import CoreLean.RetainedVariationalAveraging
-import CoreLean.RetainedCriticalCurrentTorus
-import CoreLean.NearbyCriticalArith
-import CoreLean.RetainedCriticalMoveBounds
+module
+
+public import CoreLean.RetainedNearbyCriticalStatement
+public import CoreLean.RetainedCriticalTorusData
+public import CoreLean.RetainedLandauDivergenceInverse
+public import CoreLean.RetainedVariationalAveraging
+public import CoreLean.RetainedCriticalCurrentTorus
+public import CoreLean.NearbyCriticalArith
+public import CoreLean.RetainedCriticalMoveBounds
+
+@[expose] public section
 
 /-! The constraint and regularity of the critical configuration for nearby data. -/
 

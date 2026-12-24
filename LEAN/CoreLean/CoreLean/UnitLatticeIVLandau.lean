@@ -1,4 +1,8 @@
-import CoreLean.UnitLatticeIVIso
+module
+
+public import CoreLean.UnitLatticeIVIso
+
+@[expose] public section
 
 /-! # The proof of `thm:unit-lattice`(iv)(b): the Landau side under the isometries
 
@@ -153,7 +157,7 @@ lemma inBoxB_iff_ofs [NeZero n] {h : ℕ} (hn : 4 * h + 2 ≤ n) (y : Site n) (�
       ∃ v, (AxialReference.InM h v ∨ AxialReference.InP h μ v) ∧ ofs y v = x := by
   constructor
   · intro hx
-    exact ⟨AxialReference.rep y h x, hx, RetainedUnit.ofs_rep y h x⟩
+    exact ⟨AxialReference.rep y h x, hx, CoreLean.StraightExtension.ofs_rep y h x⟩
   · rintro ⟨v, hv, rfl⟩
     have hr : ∀ σ, -(h : ℤ) ≤ v σ ∧ v σ ≤ n - 1 - h := fun σ => by
       have hn' : (4 * h + 2 : ℤ) ≤ n := by exact_mod_cast hn
@@ -386,7 +390,7 @@ theorem relLog_config_neg [NeZero n] (t y : Site n) (V : Config N n) (μ : Fin 4
     rw [P.cPlus_cNeg, h1', h0, ← moveC_config, hMB, hM0]
     exact key _ _ _ _
   unfold relLog
-  rw [hrel, LogM_conj, LogM_inv hRB.le, Ad_neg, smul_neg, ← Ad_smul]
+  rw [hrel, CoreLean.LogM_Ad, LogM_inv hRB.le, Ad_neg, smul_neg, ← Ad_smul]
 
 end SignedPerm
 
@@ -848,7 +852,7 @@ lemma lbImg_injective (S : SeqDom) {J : ℕ} {t : Site (SequenceAverages.N0 S)} 
   obtain ⟨rfl, e2, e3⟩ := e1
   have hjk : j₁ ≤ S.k := (hd.lev _ hc₁).trans hd.le_k
   have hb : P.bondImg (levelTrans S j₁ t) (μ₁, crd S j₁ y₁) = P.bondImg (levelTrans S j₁ t) (μ₂, crd S j₁ y₂) :=
-    Prod.ext e3 (levelPoint_injective S hjk e2)
+    Prod.ext e3 (CoreLean.RetainedUnit.levelPoint_injective S hjk e2)
   have hb' := (P.bondEquiv (levelTrans S j₁ t)).injective hb
   simp only [Prod.mk.injEq] at hb'
   obtain ⟨rfl, hy⟩ := hb'
@@ -1204,7 +1208,7 @@ lemma bpImg_injective (S : SeqDom) {J : ℕ} {t : Site (SequenceAverages.N0 S)} 
   simp only [bpImg, Prod.mk.injEq] at e1
   obtain ⟨rfl, e2⟩ := e1
   have hjk : j₁ ≤ S.k := hy₁.1
-  have e3 := levelPoint_injective S hjk e2
+  have e3 := CoreLean.RetainedUnit.levelPoint_injective S hjk e2
   have e4 : crd S j₁ y₁ = crd S j₁ y₂ := (P.siteEquiv (levelTrans S j₁ t)).injective e3
   have : y₁ = y₂ := by
     rw [← levelPoint_crd S hjk (show y₁ ∈ S.TL j₁ from hy₁.2.1.2),
@@ -1865,31 +1869,6 @@ def hessBF [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) {n : ℕ} [NeZero n] 
     (B C : Form1 N n) : ℂ :=
   pair1 a C (hessOp a hG U B)
 
-lemma pair1_add_right {n : ℕ} [NeZero n] (a : ℂ) (C X Y : Form1 N n) :
-    pair1 a C (X + Y) = pair1 a C X + pair1 a C Y := by
-  unfold pair1 pair0
-  rw [← Finset.sum_add_distrib]
-  refine Finset.sum_congr rfl fun μ _ => ?_
-  rw [← Finset.sum_add_distrib]
-  refine Finset.sum_congr rfl fun x _ => ?_
-  rw [Pi.add_apply, Pi.add_apply, mul_add, ntr_add', mul_add]
-
-lemma pair1_add_left {n : ℕ} [NeZero n] (a : ℂ) (X Y C : Form1 N n) :
-    pair1 a (X + Y) C = pair1 a X C + pair1 a Y C := by
-  unfold pair1 pair0
-  rw [← Finset.sum_add_distrib]
-  refine Finset.sum_congr rfl fun μ _ => ?_
-  rw [← Finset.sum_add_distrib]
-  refine Finset.sum_congr rfl fun x _ => ?_
-  rw [Pi.add_apply, Pi.add_apply, add_mul, ntr_add', mul_add]
-
-lemma pair2_comm {n : ℕ} [NeZero n] (a : ℂ) (F F' : Form2 N n) : pair2 a F F' = pair2 a F' F := by
-  unfold pair2 pair0
-  refine Finset.sum_congr rfl fun μ _ => Finset.sum_congr rfl fun ν _ => ?_
-  split_ifs
-  · exact Finset.sum_congr rfl fun x _ => by rw [ntr_mul_comm]
-  · rfl
-
 lemma D1_anti {n : ℕ} [NeZero n] (a : ℂ) (U : Config N n) (B : Form1 N n) :
     ∀ μ ν, μ ≠ ν → D1 a U B ν μ = fun x => -D1 a U B μ ν x := by
   intro μ ν _
@@ -1901,25 +1880,25 @@ lemma hessBF_eq [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) {n : ℕ} [NeZer
     (U : Config N n) (B C : Form1 N n) (hC : ∀ μ x, C μ x ∈ G.lieC) :
     hessBF hG a U B C = pair2 a (D1 a U C) (D1 a U B) + hessBil a B C U := by
   unfold hessBF
-  rw [hessOp, pair1_add_right, pair1_hessOp' a hG ha U B hC, pair2_D1 a U C (D1 a U B) (D1_anti a U B)]
+  rw [hessOp, CoreLean.pair1_add_right, pair1_hessOp' a hG ha U B hC, pair2_D1 a U C (D1 a U B) (D1_anti a U B)]
 
 lemma hessBF_symm [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) {n : ℕ} [NeZero n] {a : ℂ} (ha : a ≠ 0)
     (U : Config N n) (B C : Form1 N n) (hB : ∀ μ x, B μ x ∈ G.lieC) (hC : ∀ μ x, C μ x ∈ G.lieC) :
     hessBF hG a U B C = hessBF hG a U C B := by
-  rw [hessBF_eq hG ha U B C hC, hessBF_eq hG ha U C B hB, pair2_comm, hessBil_comm]
+  rw [hessBF_eq hG ha U B C hC, hessBF_eq hG ha U C B hB, CoreLean.pair2_comm, hessBil_comm]
 
 lemma hessBF_add_left [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) {n : ℕ} [NeZero n] {a : ℂ} (ha : a ≠ 0)
     (U : Config N n) (B B' C : Form1 N n) :
     hessBF hG a U (B + B') C = hessBF hG a U B C + hessBF hG a U B' C := by
   unfold hessBF
   rw [show hessOp a hG U (B + B') = hessOp a hG U B + hessOp a hG U B' from (hessLin a hG ha U).map_add B B',
-    pair1_add_right]
+    CoreLean.pair1_add_right]
 
 lemma hessBF_add_right [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) {n : ℕ} [NeZero n] (a : ℂ)
     (U : Config N n) (B C C' : Form1 N n) :
     hessBF hG a U B (C + C') = hessBF hG a U B C + hessBF hG a U B C' := by
   unfold hessBF
-  rw [pair1_add_left]
+  rw [CoreLean.pair1_add_left]
 
 /-- **The bilinear form of the Hessian is transported** on the forms with values in `𝔤^c` (`hessQuad_config`, by
 polarisation, the form being symmetric there). -/
@@ -1973,29 +1952,6 @@ lemma single1_mem [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) {n : ℕ} [NeZ
     · simp only [single1, Pi.single_eq_same, Pi.single_eq_of_ne hy]; exact lieC_zero hG
   · simp only [single1, Pi.single_eq_of_ne hν, Pi.zero_apply]; exact lieC_zero hG
 
-lemma pair1_single1 {n : ℕ} [NeZero n] (a : ℂ) (μ : Fin 4) (x : Site n) (Z : Mat) (X : Form1 N n) :
-    pair1 a (single1 μ x Z) X = a ^ 4 * ntr (Z * X μ x) := by
-  unfold pair1 pair0
-  rw [Finset.sum_eq_single μ]
-  · rw [Finset.sum_eq_single x]
-    · simp only [single1, Pi.single_eq_same]
-    · intro y _ hy
-      simp only [single1, Pi.single_eq_same, Pi.single_eq_of_ne hy, zero_mul, ntr, Matrix.trace_zero, mul_zero]
-    · intro h; exact absurd (Finset.mem_univ x) h
-  · intro ν _ hν
-    simp only [single1, Pi.single_eq_of_ne hν, Pi.zero_apply, zero_mul, ntr, Matrix.trace_zero, mul_zero,
-      Finset.sum_const_zero]
-  · intro h; exact absurd (Finset.mem_univ μ) h
-
-lemma pair1_sub_right {n : ℕ} [NeZero n] (a : ℂ) (C X Y : Form1 N n) :
-    pair1 a C (X - Y) = pair1 a C X - pair1 a C Y := by
-  unfold pair1 pair0
-  rw [← Finset.sum_sub_distrib]
-  refine Finset.sum_congr rfl fun μ _ => ?_
-  rw [← Finset.sum_sub_distrib]
-  refine Finset.sum_congr rfl fun x _ => ?_
-  rw [Pi.sub_apply, Pi.sub_apply, Matrix.mul_sub, ntr_sub, mul_sub]
-
 /-- A matrix orthogonal to `𝔤^c` under `tr ZY` has no component in `𝔤^c` (`proj_eq`, `𝔤^c` closed under `*`). -/
 lemma proj_zero_of_orth [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (Y : Mat)
     (h : ∀ Z ∈ G.lieC, ntr (Z * Y) = 0) : piProj hG Y = 0 :=
@@ -2038,7 +1994,7 @@ theorem hessOp_compress_config [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) {
       rw [← ConcretePairing.pairForm1_apply, ← ConcretePairing.pairForm1_apply, P.pairForm1_isoForm]
     have e2 := P.hessBF_config hG ha t U hU B C hB hC
     unfold hessBF at e2
-    rw [pair1_sub_right, e2, e1, sub_self]
+    rw [CoreLean.pair1_sub_right, e2, e1, sub_self]
   have hX : SequenceOperators.piF1 hG D (hessOp a hG (P.config t U) (RetainedUnit.isoForm P t U B) -
       RetainedUnit.isoForm P t U (hessOp a hG U B)) = 0 := by
     funext μ x
@@ -2047,7 +2003,7 @@ theorem hessOp_compress_config [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) {
     · rw [Set.indicator_of_mem hx]
       refine proj_zero_of_orth hG _ fun Z hZ => ?_
       have h := horth (single1 μ x Z) (single1_mem hG μ x hZ)
-      rw [pair1_single1] at h
+      rw [CoreLean.pair1_single1] at h
       exact (mul_eq_zero.1 h).resolve_left (pow_ne_zero 4 ha)
     · rw [Set.indicator_of_notMem hx]
       rfl
@@ -2372,10 +2328,6 @@ theorem Gpi_config [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (S : SeqDom) 
 
 local notation "EN" => EuclideanSpace ℂ (Fin N × Fin N)
 
-lemma bend_eq_step (S : SeqDom) (j : ℕ) (y : Tor (ellT S.L S.mT)) (μ : Fin 4) : S.bend j y μ = y + step S j μ := by
-  funext ν
-  simp only [SeqDom.bend, step, Pi.add_apply, Pi.single_apply]
-
 /-- **The retained bonds of the layers (both ends in `Ω_D`) are preserved** when `Ω_D` is (`bondsOf_iso` at the level
 of the bond). -/
 lemma lbEquiv_retained (S : SeqDom) {J : ℕ} {t : Site (SequenceAverages.N0 S)} (hd : P.IsoData S J t)
@@ -2395,7 +2347,7 @@ lemma lbEquiv_retained (S : SeqDom) {J : ℕ} {t : Site (SequenceAverages.N0 S)}
       S.bend c.1.1 (levelPoint S c.1.1 (P.bondImg (levelTrans S c.1.1 t) (c.1.2.2, crd S c.1.1 c.1.2.1)).2)
         (P.bondImg (levelTrans S c.1.1 t) (c.1.2.2, crd S c.1.1 c.1.2.1)).1 ∈ ΩD) ↔
     (c.1.2.1 ∈ ΩD ∧ S.bend c.1.1 c.1.2.1 c.1.2.2 ∈ ΩD)
-  rw [bend_eq_step, bend_eq_step, ← RetainedInteriorStraddling.levelPoint_step S hjk]
+  rw [CoreLean.SFBounds.bend_eq_step, CoreLean.SFBounds.bend_eq_step, ← RetainedInteriorStraddling.levelPoint_step S hjk]
   conv_rhs => rw [hyx, ← RetainedInteriorStraddling.levelPoint_step S hjk]
   exact key
 
@@ -2500,16 +2452,13 @@ lemma coefL_val [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (S : SeqDom) (W 
   · simp only [LinearMap.neg_apply, Submodule.coe_neg, WalkLocal.adLie_val, map_neg]
   · simp only [LinearMap.id_apply, LinearEquiv.apply_symm_apply]
 
-lemma Ad_inv_Ad' (g : GLN) (X : Mat) : Ad g (Ad g⁻¹ X) = X := by
-  rw [← Ad_mul, mul_inv_cancel, Ad_one]
-
 lemma coefLi_coefL [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (S : SeqDom) (W : Config N (SequenceAverages.N0 S))
     (hM : ∀ c, mLB S W c ∈ G.complexified) (c : LBond S) (Z : lieCE hG) : P.coefLi hG S W hM c (P.coefL hG S W hM c Z) = Z := by
   unfold coefL coefLi negAdOrId
   split_ifs
   · apply Subtype.ext
     simp only [LinearMap.neg_apply, map_neg, neg_neg, Submodule.coe_neg, WalkLocal.adLie_val,
-      LinearEquiv.symm_apply_apply, Ad_neg, Ad_inv_Ad', LinearEquiv.apply_symm_apply]
+      LinearEquiv.symm_apply_apply, Ad_neg, CoreLean.RetainedUnit.Ad_Ad_inv', LinearEquiv.apply_symm_apply]
   · rfl
 
 lemma coefL_coefLi [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (S : SeqDom) (W : Config N (SequenceAverages.N0 S))

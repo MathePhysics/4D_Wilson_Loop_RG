@@ -1,5 +1,9 @@
-import CoreLean.RetainedWalkUnitsHolder
-import CoreLean.WalkVectorDirichletCutoff
+module
+
+public import CoreLean.RetainedWalkUnitsHolder
+public import CoreLean.WalkVectorDirichletCutoff
+
+@[expose] public section
 
 /-! Physical cutoff differences from the partition estimates. -/
 

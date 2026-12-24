@@ -1,4 +1,8 @@
-import CoreLean.BWL2
+module
+
+public import CoreLean.BWL2
+
+@[expose] public section
 
 /-! # `eq:block-truncation` for walks with the radii at most `2`
 

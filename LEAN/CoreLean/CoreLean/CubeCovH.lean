@@ -1,4 +1,8 @@
-import CoreLean.CubeCovGc
+module
+
+public import CoreLean.CubeCovGc
+
+@[expose] public section
 
 /-! # `prop:cube-gauge`, CG7c-d1: `𝓗(𝔟_{Ad_cB}) = Ad_c𝓗(𝔟_B)` at the trivial pair, `c ∈ G^c`
 
@@ -7,11 +11,11 @@ Proof of `prop:cube-gauge`, "The covariance (iii)": "At the trivial pair the fun
 `𝓗(𝔟_B)` is the moved form `φ(B − B_ext) + H_ext(B)` (`retainedSupportMovedForm`): the comparison solution at the
 inner data and the exterior form of the exterior data. The exterior data and the exterior form are read off `B`
 bond by bond, so that they commute with `Ad_c` (`exteriorData_Ad`, `exteriorForm_Ad`), and the inner data
-`B − B_ext` are `𝔤^c`-valued of norm at most `‖B‖` (`innerData_lieC`, `norm_innerData_le`). For `c ∈ G` the identity
+`B − B_ext` are `𝔤^c`-valued of norm at most `‖B‖` (`innerData_lieC`, `retained_support_inner_data_norm`). For `c ∈ G` the identity
 follows from `comparison_Ad_lieC_of_mem` (`movedForm_Ad_of_mem`); for `c ∈ G^c` from `cov_complexified`, the moved
 form being holomorphic on the ball (the moved minimiser) and `Ad` a holomorphic representation on the forms
 (`movedForm_Ad`).
-* `exteriorData_Ad`, `exteriorForm_Ad`, `innerData_lieC`, `norm_innerData_le`, `AdFormsCL`, `analyticAt_AdForms_expU`,
+* `exteriorData_Ad`, `exteriorForm_Ad`, `innerData_lieC`, `retained_support_inner_data_norm`, `AdFormsCL`, `analyticAt_AdForms_expU`,
   `movedForm_Ad_of_mem`, `movedForm_Ad`. -/
 
 open Set Filter Topology Metric
@@ -59,14 +63,6 @@ theorem innerData_lieC {G : GaugeGroup N} (hG : G.LieInput) (B : LBond T → Mat
   split_ifs
   · rw [sub_self]; exact (GaugeGroup.mem_lieCSubmodule hG).1 (Submodule.zero_mem _)
   · rw [sub_zero]; exact hB d
-
-/-- The inner data have norm at most `‖B‖`. -/
-theorem norm_innerData_le (B : LBond T → Mat) : ‖B - retainedSupportExteriorData W Ω B‖ ≤ ‖B‖ := by
-  refine (pi_norm_le_iff_of_nonneg (norm_nonneg _)).2 fun d => ?_
-  simp only [Pi.sub_apply, retainedSupportExteriorData]
-  split_ifs
-  · rw [sub_self, norm_zero]; exact norm_nonneg _
-  · rw [sub_zero]; exact norm_le_pi_norm B d
 
 end Exterior
 
@@ -120,7 +116,7 @@ theorem movedForm_Ad_of_mem {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClosed
   intro B hB hBr
   have hcov := comparison_Ad_lieC_of_mem hG hGc T hh hn hRM hComplex ΩD hWide hV₀ D F₀ F₁ ha₅ hr hC hInner hPhase
     hRows hcG (B - retainedSupportExteriorData W ΩD B) (innerData_lieC W ΩD hG B hB)
-    ((norm_innerData_le W ΩD B).trans_lt hBr)
+    ((CoreLean.RetainedVariational.retained_support_inner_data_norm W ΩD B).trans_lt hBr)
   have e : (fun d => Ad c (B d)) - retainedSupportExteriorData W ΩD (fun d => Ad c (B d)) =
       fun d => Ad c ((B - retainedSupportExteriorData W ΩD B) d) := by
     rw [exteriorData_Ad]

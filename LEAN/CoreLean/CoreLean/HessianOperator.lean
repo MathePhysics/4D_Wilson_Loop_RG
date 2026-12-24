@@ -8,7 +8,11 @@
 `a⁴ tr(Z (Δ'A)(b)) = β(A, δ_b Z)` for all `Z ∈ 𝔤^c`; then `⟨B, Δ'A⟩ = β(A, B)` for all `𝔤^c`-valued
 `B`, and with `action_expansion` the operator `Δ = D^*D + Δ'` satisfies `eq:action-expansion`.
 -/
-import CoreLean.HessianExpansion
+module
+
+public import CoreLean.HessianExpansion
+
+@[expose] public section
 
 open NormedSpace Complex
 open scoped Matrix.Norms.L2Operator

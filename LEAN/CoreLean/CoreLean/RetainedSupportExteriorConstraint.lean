@@ -1,5 +1,9 @@
-import CoreLean.RetainedSupportExteriorMove
-import CoreLean.RetainedBackgroundConstraint
+module
+
+public import CoreLean.RetainedSupportExteriorMove
+public import CoreLean.RetainedBackgroundConstraint
+
+@[expose] public section
 
 /-! The principal constraint of the two parts of a supported move. -/
 

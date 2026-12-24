@@ -5,7 +5,11 @@ the block bounds of the factors `AF_□` (in place of those of `F_□`), the ker
 
 * `AG0_kernel`, `inverse_kernel_op`.
 -/
-import CoreLean.WalksKer
+module
+
+public import CoreLean.WalksKer
+
+@[expose] public section
 
 open Finset Filter Topology
 

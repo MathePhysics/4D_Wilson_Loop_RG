@@ -1,4 +1,9 @@
-import Mathlib
+module
+
+public import CoreLean.TacticBase
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+
+@[expose] public section
 
 /-! # `prop:localised-action`(iii): the exponents of the constituents of the third kind
 

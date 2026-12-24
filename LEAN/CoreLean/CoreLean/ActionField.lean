@@ -1,5 +1,9 @@
-import CoreLean.ActionLowerBound
-import CoreLean.ActionCoefficients
+module
+
+public import CoreLean.ActionLowerBound
+public import CoreLean.ActionCoefficients
+
+@[expose] public section
 
 /-! # The polarisation of the action through the field of the chart
 

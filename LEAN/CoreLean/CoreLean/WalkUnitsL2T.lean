@@ -7,7 +7,11 @@ the rate `δ_sf`, and `walk_bound` applies.
 * `Ffac_FBound2`, `Efac_FBound2`: the block bounds of the factors;
 * `walks_Gp_L2`: `[G'_ωμ]_y ≤ C_*e^{4δ}L²a_{j(y)}²(C_*e^{4δ}K_E c₁)^{|ω|}Σ_{y'}e^{-(δ/2)d(ω, y, y')}[μ]_{y'}`.
 -/
-import CoreLean.WalkUnitsL2W
+module
+
+public import CoreLean.WalkUnitsL2W
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

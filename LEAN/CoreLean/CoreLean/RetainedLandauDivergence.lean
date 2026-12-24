@@ -1,6 +1,10 @@
-import CoreLean.RetainedLandauDivergenceStatement
-import CoreLean.BlockFormDirichletProjection
-import CoreLean.CubicGradient
+module
+
+public import CoreLean.RetainedLandauDivergenceStatement
+public import CoreLean.BlockFormDirichletProjection
+public import CoreLean.CubicGradient
+
+@[expose] public section
 
 /-! The scalar identities and analyticity for a retained divergence-form pair. -/
 

@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.BlockAverageLocality
-import CoreLean.WilsonLoop.Core.MinimalSequence
+module
+
+public import CoreLean.WilsonLoop.Core.BlockAverageLocality
+public import CoreLean.WilsonLoop.Core.MinimalSequence
+
+@[expose] public section
 
 /-!
 # The averages of the fine lattice and the domain read by the constraints of the layers

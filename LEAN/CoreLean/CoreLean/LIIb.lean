@@ -1,4 +1,8 @@
-import CoreLean.LIIa
+module
+
+public import CoreLean.LIIa
+
+@[expose] public section
 
 /-! # `lem:layer-pair`(ii), LIIb: a solution of the two correction equations is a fixed point
 

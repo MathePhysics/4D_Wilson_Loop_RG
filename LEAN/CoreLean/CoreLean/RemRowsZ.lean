@@ -1,5 +1,9 @@
-import CoreLean.RemRows
-import CoreLean.RemRowsAll
+module
+
+public import CoreLean.RemRows
+public import CoreLean.RemRowsAll
+
+@[expose] public section
 
 /-! # The layer norm of the data on the rows of `Z(σ)` from the field on those rows
 

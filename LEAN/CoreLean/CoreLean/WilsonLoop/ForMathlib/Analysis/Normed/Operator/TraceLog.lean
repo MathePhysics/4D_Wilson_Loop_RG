@@ -1,10 +1,14 @@
-import Mathlib.Analysis.Calculus.SmoothSeries
-import Mathlib.Analysis.SpecialFunctions.Exponential
-import Mathlib.Analysis.SpecialFunctions.Log.Deriv
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.Deriv.Det
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Algebra.MatrixExponential
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.Charpoly
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.Trace
+module
+
+public import Mathlib.Analysis.Calculus.SmoothSeries
+public import Mathlib.Analysis.SpecialFunctions.Exponential
+public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.Deriv.Det
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Algebra.MatrixExponential
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.Charpoly
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.Trace
+
+@[expose] public section
 
 /-!
 # The trace of the logarithm of `1 + T`, by its series
@@ -234,7 +238,7 @@ theorem exp_traceLogOneAdd {T : E →L[𝕜] E} (hT : ‖T‖ < 1) :
 
 /-- The power series `Σ_{n ≥ 1} (-1)^{n+1} x^n / n` of `log (1 + x)`, in the algebra of the
 operators. -/
-private def logSeries : FormalMultilinearSeries 𝕜 (E →L[𝕜] E) (E →L[𝕜] E) :=
+def logSeries : FormalMultilinearSeries 𝕜 (E →L[𝕜] E) (E →L[𝕜] E) :=
   FormalMultilinearSeries.ofScalars (E →L[𝕜] E) fun n ↦ (-1) ^ (n + 1) / n
 
 omit [FiniteDimensional 𝕜 E] in

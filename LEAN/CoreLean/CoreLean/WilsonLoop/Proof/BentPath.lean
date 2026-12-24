@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.Proof.FourCorners
+module
+
+public import CoreLean.WilsonLoop.Proof.FourCorners
+
+@[expose] public section
 
 /-!
 # Two adjacent segments of a loop

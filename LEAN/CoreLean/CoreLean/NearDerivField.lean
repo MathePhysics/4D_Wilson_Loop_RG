@@ -1,8 +1,12 @@
-import CoreLean.NearDerivTrivial
-import CoreLean.DT4c
-import CoreLean.FT4
-import CoreLean.DT4a
-import CoreLean.SS6p
+module
+
+public import CoreLean.NearDerivTrivial
+public import CoreLean.DT4c
+public import CoreLean.FT4
+public import CoreLean.DT4a
+public import CoreLean.SS6p
+
+@[expose] public section
 
 /-! # `prop:near-derivatives`: the function of the field
 

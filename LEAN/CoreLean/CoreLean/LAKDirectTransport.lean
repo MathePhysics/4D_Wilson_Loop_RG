@@ -1,5 +1,10 @@
-import CoreLean.LAMovedPairPush
-import CoreLean.LAConstituents
+module
+
+public import CoreLean.LAConstituents
+public import CoreLean.LASrcTransport
+public import CoreLean.LAMovedPairPush
+
+@[expose] public section
 
 /-! # The constituents of the first kind under a grid map
 
@@ -31,20 +36,20 @@ variable {G : WGrid} {N : ℕ} [NeZero N] {X : Set (Tor (ellT G.T.L G.T.mT))}
 include hXX hXX' in
 /-- **The restrictions to `X` and `X'` of forms agreeing on the bonds of `𝐞⁻¹X`** agree at the sites of `X̂`. -/
 lemma restrictH_push {H : Form1 N (SequenceAverages.N0 G.T)} {H' : Form1 N (SequenceAverages.N0 G.T')}
-    (hH : ∀ μ y, y ∈ bondsOf (fineSet G.T X) μ → H' μ (G.τ.map y) = H μ y) {y : Site (SequenceAverages.N0 G.T)}
+    (hH : ∀ μ y, y ∈ bondsOf (fineSet G.T X) μ → H' (G.τ.σ μ) (G.τ.map y) = H μ y) {y : Site (SequenceAverages.N0 G.T)}
     (hy : y ∈ G.X) (μ : Fin 4) :
-    restrictH (S := G.T') X' H' μ (G.τ.map y) = restrictH (S := G.T) X H μ y := by
+    restrictH (S := G.T') X' H' (G.τ.σ μ) (G.τ.map y) = restrictH (S := G.T) X H μ y := by
   unfold restrictH formValue restrictForm
   by_cases hb : (μ, y) ∈ supportBondSet G.T (fineSet G.T X)
-  · have hb' : (μ, G.τ.map y) ∈ supportBondSet G.T' (fineSet G.T' X') := by
-      show G.τ.map y ∈ bondsOf (fineSet G.T' X') μ
+  · have hb' : (G.τ.σ μ, G.τ.map y) ∈ supportBondSet G.T' (fineSet G.T' X') := by
+      show G.τ.map y ∈ bondsOf (fineSet G.T' X') (G.τ.σ μ)
       rw [← hXX']
       exact (supportBond_map_iff hXX hy μ).2 hb
     rw [dif_pos hb', dif_pos hb]
     exact hH μ y hb
-  · have hb' : (μ, G.τ.map y) ∉ supportBondSet G.T' (fineSet G.T' X') := fun h => by
+  · have hb' : (G.τ.σ μ, G.τ.map y) ∉ supportBondSet G.T' (fineSet G.T' X') := fun h => by
       apply hb
-      have h' : G.τ.map y ∈ bondsOf (G.τ.map '' fineSet G.T X) μ := by rw [hXX']; exact h
+      have h' : G.τ.map y ∈ bondsOf (G.τ.map '' fineSet G.T X) (G.τ.σ μ) := by rw [hXX']; exact h
       exact (supportBond_map_iff hXX hy μ).1 h'
     rw [dif_neg hb', dif_neg hb]
 
@@ -54,7 +59,7 @@ theorem KDirect_carried {GG : GaugeGroup N} (hG : GG.LieInput) {n : ℕ} (E : Te
     (hE : ∀ p : PairOn (N := N) G.T X, E' X' (pairPush hXX hXX' p) z' = E X p z)
     (i : GIdx G.T n) (i' : GIdx G.T' n) (q : PairOn (N := N) G.T X) (H : Form1 N (SequenceAverages.N0 G.T))
     (H' : Form1 N (SequenceAverages.N0 G.T'))
-    (hH : ∀ μ y, y ∈ bondsOf (fineSet G.T X) μ → H' μ (G.τ.map y) = H μ y)
+    (hH : ∀ μ y, y ∈ bondsOf (fineSet G.T X) μ → H' (G.τ.σ μ) (G.τ.map y) = H μ y)
     (hreg : ∀ x ∈ fineSet G.T X, ∀ w : Fin 4 → ℤ, (∀ k, |w k| ≤ 4) → ofs x w ∈ G.X)
     (hζ : ∀ y ∈ G.X, zetaSite i' (G.τ.map y) = zetaSite i y) :
     KDirect hG E' z' i' (pairPush hXX hXX' q) H' = KDirect hG E z i q H := by
@@ -65,7 +70,7 @@ theorem KDirect_carried {GG : GaugeGroup N} (hG : GG.LieInput) {n : ℕ} (E : Te
   funext τ
   -- the moved forms agree at the corresponding sites of `X̂`
   have hB : ∀ y ∈ G.X, ∀ μ, ((t : ℂ) • restrictH (S := G.T') X' H' + τ • zetaField G.T' (zetaSite i') (restrictH (S := G.T') X' H'))
-      μ (G.τ.map y) = ((t : ℂ) • restrictH (S := G.T) X H + τ • zetaField G.T (zetaSite i) (restrictH (S := G.T) X H)) μ y :=
+      (G.τ.σ μ) (G.τ.map y) = ((t : ℂ) • restrictH (S := G.T) X H + τ • zetaField G.T (zetaSite i) (restrictH (S := G.T) X H)) μ y :=
     fun y hy μ => by
       simp only [Pi.add_apply, Pi.smul_apply, zetaField]
       rw [restrictH_push hXX hXX' hH hy μ, hζ y hy]
@@ -79,7 +84,7 @@ theorem KDirect_carried_S {GG : GaugeGroup N} (hG : GG.LieInput) {n : ℕ} (E : 
     (hE : ∀ p : PairOn (N := N) G.T X, E' X' (pairPush hXX hXX' p) z' = E X p z)
     (i : GIdx G.S n) (i' : GIdx G.S' n) (q : PairOn (N := N) G.T X) (H : Form1 N (SequenceAverages.N0 G.T))
     (H' : Form1 N (SequenceAverages.N0 G.T'))
-    (hH : ∀ μ y, y ∈ bondsOf (fineSet G.T X) μ → H' μ (G.τ.map y) = H μ y)
+    (hH : ∀ μ y, y ∈ bondsOf (fineSet G.T X) μ → H' (G.τ.σ μ) (G.τ.map y) = H μ y)
     (hreg : ∀ x ∈ fineSet G.T X, ∀ w : Fin 4 → ℤ, (∀ k, |w k| ≤ 4) → ofs x w ∈ G.X)
     (hζ : ∀ x ∈ fineSet G.T X, ∀ w : Fin 4 → ℤ, (∀ k, |w k| ≤ 4) →
       zetaSite (S := G.S') i' (G.τ.map (ofs x w)) = zetaSite (S := G.S) i (ofs x w)) :
@@ -92,7 +97,7 @@ theorem KDirect_carried_S {GG : GaugeGroup N} (hG : GG.LieInput) {n : ℕ} (E : 
   -- the moved forms agree at the corresponding sites near `𝐞⁻¹X`
   have hB : ∀ x ∈ fineSet G.T X, ∀ w : Fin 4 → ℤ, (∀ k, |w k| ≤ 4) → ∀ μ,
       ((t : ℂ) • restrictH (S := G.T') X' H' + τ • zetaField G.T' (zetaSite (S := G.S') i') (restrictH (S := G.T') X' H'))
-        μ (G.τ.map (ofs x w)) = ((t : ℂ) • restrictH (S := G.T) X H + τ • zetaField G.T (zetaSite (S := G.S) i)
+        (G.τ.σ μ) (G.τ.map (ofs x w)) = ((t : ℂ) • restrictH (S := G.T) X H + τ • zetaField G.T (zetaSite (S := G.S) i)
           (restrictH (S := G.T) X H)) μ (ofs x w) :=
     fun x hx w hw μ => by
       simp only [Pi.add_apply, Pi.smul_apply, zetaField]

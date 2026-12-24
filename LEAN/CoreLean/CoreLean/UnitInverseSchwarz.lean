@@ -1,4 +1,8 @@
-import CoreLean.UnitInverseTransfer
+module
+
+public import CoreLean.UnitInverseTransfer
+
+@[expose] public section
 
 /-! # `lem:unit-inverse-walks`(i): the lemma of Schwarz along `𝐔_t = e^{ia₀t𝐁}`
 

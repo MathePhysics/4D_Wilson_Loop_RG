@@ -1,6 +1,10 @@
-import CoreLean.WalkVectorDirichletSecondApproxL2
-import CoreLean.WalkVectorDirichletZeroOrderL2Series
-import CoreLean.WalkVectorDirichletRemainderBlockL2
+module
+
+public import CoreLean.WalkVectorDirichletSecondApproxL2
+public import CoreLean.WalkVectorDirichletZeroOrderL2Series
+public import CoreLean.WalkVectorDirichletRemainderBlockL2
+
+@[expose] public section
 
 /-! Order-zero bounds for two output differences of the full compressed Green operator. -/
 

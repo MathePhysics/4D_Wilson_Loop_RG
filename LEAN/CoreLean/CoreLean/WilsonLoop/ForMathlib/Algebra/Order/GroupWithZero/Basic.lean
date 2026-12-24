@@ -1,4 +1,8 @@
-import Mathlib.Algebra.Order.GroupWithZero.Basic
+module
+
+public import Mathlib.Algebra.Order.GroupWithZero.Basic
+
+@[expose] public section
 
 /-!
 # Nonpositive integer powers are antitone

@@ -1,4 +1,8 @@
-import CoreLean.WalkVectorDirichletWideKernel
+module
+
+public import CoreLean.WalkVectorDirichletWideKernel
+
+@[expose] public section
 
 /-! Uniform retained-cube operator data from the wide-field hypotheses. -/
 

@@ -1,5 +1,9 @@
-import CoreLean.RemCubeLoc
-import CoreLean.RemCubeSigma
+module
+
+public import CoreLean.RemCubeLoc
+public import CoreLean.RemCubeSigma
+
+@[expose] public section
 
 /-! # The expansion of the function of a constituent
 

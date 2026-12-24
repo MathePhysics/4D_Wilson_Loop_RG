@@ -1,5 +1,9 @@
-import CoreLean.RetainedNearbyCriticalDataChart
-import CoreLean.RetainedNearbyCriticalCommonGrid
+module
+
+public import CoreLean.RetainedNearbyCriticalDataChart
+public import CoreLean.RetainedNearbyCriticalCommonGrid
+
+@[expose] public section
 
 /-! The actual nearby data and their constraint norm in one ascent. -/
 namespace CoreLean.RetainedVariational

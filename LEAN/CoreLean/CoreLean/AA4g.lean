@@ -1,4 +1,8 @@
-import CoreLean.AA4f2
+module
+
+public import CoreLean.AA4f2
+
+@[expose] public section
 
 /-! # `lem:argument-admissible`(ii), AA4g: the size of the quadruple in `𝔔^γ_v(□)`
 

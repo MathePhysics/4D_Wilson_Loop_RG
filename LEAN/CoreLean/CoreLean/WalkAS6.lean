@@ -1,6 +1,10 @@
-import CoreLean.WalkAS5
-import CoreLean.WalkTA7d
-import CoreLean.WalkTA8a
+module
+
+public import CoreLean.WalkAS5
+public import CoreLean.WalkTA7d
+public import CoreLean.WalkTA8a
+
+@[expose] public section
 
 /-! # The transposed walks form a family (the second statement of `lem:scalar-walk-expansion`, (W1)–(W3))
 

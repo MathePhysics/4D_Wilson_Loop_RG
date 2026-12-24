@@ -1,6 +1,10 @@
-import CoreLean.RetainedTripleSetStatement
-import CoreLean.RetainedTripleHessianSources
-import CoreLean.RetainedSupportGeometry
+module
+
+public import CoreLean.RetainedTripleSetStatement
+public import CoreLean.RetainedTripleHessianSources
+public import CoreLean.RetainedSupportGeometry
+
+@[expose] public section
 
 /-! Fine stencils and the exact supported divergence form of the triple Hessian. -/
 

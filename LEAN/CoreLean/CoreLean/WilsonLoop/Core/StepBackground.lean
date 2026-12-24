@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.AxialMinimiser
-import CoreLean.WilsonLoop.Core.UnitAverage
+module
+
+public import CoreLean.WilsonLoop.Core.AxialMinimiser
+public import CoreLean.WilsonLoop.Core.UnitAverage
+
+@[expose] public section
 
 /-!
 # The field about which a step expands

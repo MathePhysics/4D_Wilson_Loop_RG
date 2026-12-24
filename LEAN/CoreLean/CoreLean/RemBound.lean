@@ -1,4 +1,8 @@
-import CoreLean.RemainderTaylor
+module
+
+public import CoreLean.RemainderTaylor
+
+@[expose] public section
 
 /-! # `lem:remainder-local`(iii), RL6b: the bound of the form `𝒬(Y; A)`
 

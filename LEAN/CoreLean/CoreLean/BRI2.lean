@@ -1,5 +1,9 @@
-import CoreLean.BIP2
-import CoreLean.BWT2
+module
+
+public import CoreLean.BIP2
+public import CoreLean.BWT2
+
+@[expose] public section
 
 /-! # The inverse at the reference pair, for walks of `Y` with the radii at most `2`
 

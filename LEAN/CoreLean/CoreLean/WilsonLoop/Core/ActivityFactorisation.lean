@@ -1,8 +1,12 @@
-import CoreLean.WilsonLoop.Core.ActivityMarks
-import CoreLean.WilsonLoop.Core.ActivityPairUnion
-import CoreLean.WilsonLoop.Core.ConditionedDirectSum
-import CoreLean.WilsonLoop.Core.FluctuationIdentity
-import CoreLean.WilsonLoop.Core.ParameterCoefficientProd
+module
+
+public import CoreLean.WilsonLoop.Core.ActivityMarks
+public import CoreLean.WilsonLoop.Core.ActivityPairUnion
+public import CoreLean.WilsonLoop.Core.ConditionedDirectSum
+public import CoreLean.WilsonLoop.Core.FluctuationIdentity
+public import CoreLean.WilsonLoop.Core.ParameterCoefficientProd
+
+@[expose] public section
 
 /-!
 # The activity of a union of linked classes — `lem:fluctuation-identity`(iii)
@@ -173,16 +177,6 @@ theorem CubeGrid.mk_mem_activityDomain_compl_of_norm_le_one {n : ℕ} [NeZero n]
     (s, l) ∈ CubeGrid.activityDomain g G Z₀ (CubeGrid.activityCentre g G Z₀)ᶜ κ₁ 𝓛 :=
   CubeGrid.mk_mem_activityDomain.2 ⟨CubeGrid.mem_activityPolydisc.2 fun Δ hΔ ↦
     ⟨fun _ ↦ (hs Δ).trans_lt hR, fun h ↦ absurd (mem_compl.2 hΔ) h⟩, hl⟩
-
-/-- The points of the unit box at `0` lie in the closed unit polydisc. -/
-theorem ParamExp.norm_le_one_of_mem_unitBox {ι : Type*} {σ : Finset ι} {p : ι → ℂ}
-    (hp : p ∈ ParamExp.unitBox σ 0) (i : ι) : ‖p i‖ ≤ 1 := by
-  by_cases hi : i ∈ σ
-  · obtain ⟨t, ⟨ht₀, ht₁⟩, hpt⟩ := (ParamExp.mem_unitBox.1 hp).1 i hi
-    rw [hpt, Complex.norm_real, Real.norm_of_nonneg ht₀]
-    exact ht₁
-  · rw [(ParamExp.mem_unitBox.1 hp).2 i hi, Pi.zero_apply, norm_zero]
-    exact zero_le_one
 
 section Coefficients
 
@@ -422,7 +416,7 @@ theorem activity_union_of_separated (hc : IsActivityTermConstants.{u} c γf CB c
     hb.nonempty (fun i ↦ CubeGrid.disjoint_of_cover_subset_of_activityCentre_subset (he₁ i) hd hb')
     (fun j ↦ CubeGrid.disjoint_of_cover_subset_of_activityCentre_subset (he₂ j) hd.symm ha')
     hm hO hcl hl
-    (ParamExp.norm_le_one_of_mem_unitBox hp) (ParamExp.mem_unitBox.1 hp).2 ?_
+    (CoreLean.ParamExp.norm_apply_le_one_of_mem_unitBox_zero hp) (ParamExp.mem_unitBox.1 hp).2 ?_
   rwa [union_sdiff_of_subset ha', union_sdiff_of_subset hb']
 
 end IsActivityTermConstants

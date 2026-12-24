@@ -1,4 +1,8 @@
-import CoreLean.LAA2Final
+module
+
+public import CoreLean.LAA2Final
+
+@[expose] public section
 
 /-! # The first three terms under a grid map with the old families corresponding on the domains in `Y` only
 
@@ -43,7 +47,7 @@ theorem KDirect_carried_mem {GG : GaugeGroup N} (hG : GG.LieInput) {n : ℕ} (E 
     (hE : ∀ p : PairOn (N := N) G.T X, p ∈ PS → E' X' (pairPush hXX hXX' p) z' = E X p z)
     (i : GIdx G.S n) (i' : GIdx G.S' n) (q : PairOn (N := N) G.T X) (H : Form1 N (SequenceAverages.N0 G.T))
     (H' : Form1 N (SequenceAverages.N0 G.T'))
-    (hH : ∀ μ y, y ∈ SequenceOperators.bondsOf (fineSet G.T X) μ → H' μ (G.τ.map y) = H μ y)
+    (hH : ∀ μ y, y ∈ SequenceOperators.bondsOf (fineSet G.T X) μ → H' (G.τ.σ μ) (G.τ.map y) = H μ y)
     (hreg : ∀ x ∈ fineSet G.T X, ∀ w : Fin 4 → ℤ, (∀ k, |w k| ≤ 4) → ofs x w ∈ G.X)
     (hζ : ∀ x ∈ fineSet G.T X, ∀ w : Fin 4 → ℤ, (∀ k, |w k| ≤ 4) →
       zetaSite (S := G.S') i' (G.τ.map (ofs x w)) = zetaSite (S := G.S) i (ofs x w))
@@ -59,7 +63,7 @@ theorem KDirect_carried_mem {GG : GaugeGroup N} (hG : GG.LieInput) {n : ℕ} (E 
   -- the moved forms agree at the corresponding sites near `𝐞⁻¹X`
   have hB : ∀ x ∈ fineSet G.T X, ∀ w : Fin 4 → ℤ, (∀ k, |w k| ≤ 4) → ∀ μ,
       ((t : ℂ) • restrictH (S := G.T') X' H' + τ • zetaField G.T' (zetaSite (S := G.S') i') (restrictH (S := G.T') X' H'))
-        μ (G.τ.map (ofs x w)) = ((t : ℂ) • restrictH (S := G.T) X H + τ • zetaField G.T (zetaSite (S := G.S) i)
+        (G.τ.σ μ) (G.τ.map (ofs x w)) = ((t : ℂ) • restrictH (S := G.T) X H + τ • zetaField G.T (zetaSite (S := G.S) i)
           (restrictH (S := G.T) X H)) μ (ofs x w) :=
     fun x hx w hw μ => by
       simp only [Pi.add_apply, Pi.smul_apply, zetaField]
@@ -105,7 +109,7 @@ theorem KDirect_consMap_Y {GG : GaugeGroup N} (hG : GG.LieInput) {Y : Finset (To
     {j : ℕ} {X : Set (Tor (ellT G.T.L G.T.mT))} {z : Tor (ellT G.T.L G.T.mT)} {i : GIdx G.S G.n}
     (hk : (Sum.inl (OldTerm.triple j X z, i) : ConsIdx G.S G.n) ∈ F12 G.S G.n G.mw G.hmw G.hC hab OD T Y)
     (H : Form1 N (SequenceAverages.N0 G.T)) (H' : Form1 N (SequenceAverages.N0 G.T'))
-    (hH : ∀ y ∈ G.X, ∀ μ, H' μ (G.τ.map y) = H μ y)
+    (hH : ∀ y ∈ G.X, ∀ μ, H' (G.τ.σ μ) (G.τ.map y) = H μ y)
     (hmv : ∀ t : ℝ, t ∈ Icc (0 : ℝ) 1 → ∀ᶠ τ : ℂ in 𝓝 0,
       movedPair G.S hG (restrictPairTo G.T Z X q) ((t : ℂ) • restrictH (S := G.S) X (formProj hG H) +
         τ • zetaField G.S (zetaSite i) (restrictH (S := G.S) X (formProj hG H))) 0 ∈ PS j X) :
@@ -172,7 +176,7 @@ theorem consKfP_consMap_Y {GG : GaugeGroup N} (hG : GG.LieInput) {Y : Finset (To
     (hZZ' : G.τ.map '' fineSet G.T Z = fineSet G.T' Z') (q : PairOn (N := N) G.T Z)
     {k : ConsIdx G.S G.n} (hk : k ∈ F12 G.S G.n G.mw G.hmw G.hC hab OD T Y)
     (H : Form1 N (SequenceAverages.N0 G.T)) (H' : Form1 N (SequenceAverages.N0 G.T'))
-    (hH : ∀ y ∈ G.X, ∀ μ, H' μ (G.τ.map y) = H μ y)
+    (hH : ∀ y ∈ G.X, ∀ μ, H' (G.τ.σ μ) (G.τ.map y) = H μ y)
     (hmv : ∀ j X z i, k = Sum.inl (OldTerm.triple j X z, i) → ∀ t : ℝ, t ∈ Icc (0 : ℝ) 1 → ∀ᶠ τ : ℂ in 𝓝 0,
       movedPair G.S hG (restrictPairTo G.T Z X q) ((t : ℂ) • restrictH (S := G.S) X (formProj hG H) +
         τ • zetaField G.S (zetaSite i) (restrictH (S := G.S) X (formProj hG H))) 0 ∈ PS j X) :
@@ -235,13 +239,13 @@ theorem consTerm_F12_Y (hG : GG.LieInput) {RW : ℕ} {IH I0 IT IH' I0' IT' : Typ
     (hbset : ∀ (μ : Fin 4) (z : Site (MultiscaleAverages.nn (hS G.T) G.T.mT G.T.k G.n)),
       upN (hS G.T) G.T.mT G.T.k G.n z ∈ G.X →
         (((μ, z) : Fin 4 × FineL (hS G.S) G.S.mT G.S.k G.n) ∈ bset ↔
-          ((μ, G.τn z) : Fin 4 × FineL (hS G.S') G.S'.mT G.S'.k G.n) ∈ bset'))
+          ((G.τ.σ μ, G.τn z) : Fin 4 × FineL (hS G.S') G.S'.mT G.S'.k G.n) ∈ bset'))
     (hcset : ∀ (μ : Fin 4) (y : Site (MultiscaleAverages.nn (hS G.T) G.T.mT G.T.k (G.n + 1)))
       (y' : Site (MultiscaleAverages.nn (hS G.T') G.T'.mT G.T'.k (G.n + 1))),
       upN (hS G.T) G.T.mT G.T.k G.n (MultiscaleAverages.up (hS G.T) G.T.mT G.T.k G.n y) ∈ G.X →
       MultiscaleAverages.up (hS G.T') G.T'.mT G.T'.k G.n y' = G.τn (MultiscaleAverages.up (hS G.T) G.T.mT G.T.k G.n y) →
         (((μ, y) : Fin 4 × CoarseL (hS G.S) G.S.mT G.S.k G.n) ∈ cset ↔
-          ((μ, y') : Fin 4 × CoarseL (hS G.S') G.S'.mT G.S'.k G.n) ∈ cset'))
+          ((G.τ.σ μ, y') : Fin 4 × CoarseL (hS G.S') G.S'.mT G.S'.k G.n) ∈ cset'))
     (hsN : 2 * ((((2 * hS G.T + 1) ^ G.n : ℕ) : ℤ) * ((hS G.T : ℕ) : ℤ)) < (SequenceAverages.N0 G.T : ℤ))
     (hsN' : 2 * ((((2 * hS G.T + 1) ^ G.n : ℕ) : ℤ) * ((hS G.T : ℕ) : ℤ)) < (SequenceAverages.N0 G.T' : ℤ))
     (rM g : ℝ)
@@ -258,12 +262,13 @@ theorem consTerm_F12_Y (hG : GG.LieInput) {RW : ℕ} {IH I0 IT IH' I0' IT' : Typ
     (v' : Form1 N (SequenceAverages.N0 G.T') × Form2 N (SequenceAverages.N0 G.T') ×
       Form0 N (SequenceAverages.N0 G.T') × Form1 N (SequenceAverages.N0 G.T'))
     (hv' : LieCQuad GG v') (hs' : ∀ μ ν x, v'.2.1 μ ν x = -v'.2.1 ν μ x)
-    (hΦ : G.QuadCorr (Quad.move U v) (Quad.move U' v'))
-    {Y : Finset (Tor (ellT G.T.L G.T.mT))} (hR : YRegion G Y)
+    {Y : Finset (Tor (ellT G.T.L G.T.mT))}
+    (hΦ : G.QuadCorr (⋃ c ∈ Y, cell (piSide (S := G.T) G.S.mM G.n) c) (Quad.move U v) (Quad.move U' v'))
+    (hR : YRegion G Y)
     (hrowsY : ∀ c : LBond G.T, c.1.2.1 ∈ ⋃ c ∈ Y, cell (piSide (S := G.T) G.S.mM G.n) c → c.scale = G.n →
       (∀ w : Fin 4 → ℤ, (∀ i, |w i| ≤ (D : ℤ)) →
         upN (hS G.T) G.T.mT G.T.k G.n (ofs (crd G.T G.n c.1.2.1) w) ∈ G.X) ∧
-      AgreeOn (Quad.move U v).U (Quad.move U' v').U (upN (hS G.T) G.T.mT G.T.k G.n (crd G.T G.n c.1.2.1))
+      AgreeP G.τ.σ (Quad.move U v).U (Quad.move U' v').U (upN (hS G.T) G.T.mT G.T.k G.n (crd G.T G.n c.1.2.1))
         (G.τ.map (upN (hS G.T) G.T.mT G.T.k G.n (crd G.T G.n c.1.2.1))) (radL (hS G.T) G.n (16 * hS G.S + 4)))
     (hadmQ : WalkFamilies.Admissible G.hD RW (QXT (hM := G.hM) (hR := G.hR) (N := N) GG ccube cE RX γ βp)
       (G.T.ef ⁻¹' (⋃ c ∈ Y, cell (piSide (S := G.T) G.S.mM G.n) c)) (Quad.move U v))
@@ -435,13 +440,13 @@ theorem consTerm_F12_YR (hG : GG.LieInput) {RW : ℕ} {IH I0 IT IH' I0' IT' : Ty
     (hbset : ∀ (μ : Fin 4) (z : Site (MultiscaleAverages.nn (hS G.T) G.T.mT G.T.k G.n)),
       upN (hS G.T) G.T.mT G.T.k G.n z ∈ G.X →
         (((μ, z) : Fin 4 × FineL (hS G.S) G.S.mT G.S.k G.n) ∈ bset ↔
-          ((μ, G.τn z) : Fin 4 × FineL (hS G.S') G.S'.mT G.S'.k G.n) ∈ bset'))
+          ((G.τ.σ μ, G.τn z) : Fin 4 × FineL (hS G.S') G.S'.mT G.S'.k G.n) ∈ bset'))
     (hcset : ∀ (μ : Fin 4) (y : Site (MultiscaleAverages.nn (hS G.T) G.T.mT G.T.k (G.n + 1)))
       (y' : Site (MultiscaleAverages.nn (hS G.T') G.T'.mT G.T'.k (G.n + 1))),
       upN (hS G.T) G.T.mT G.T.k G.n (MultiscaleAverages.up (hS G.T) G.T.mT G.T.k G.n y) ∈ G.X →
       MultiscaleAverages.up (hS G.T') G.T'.mT G.T'.k G.n y' = G.τn (MultiscaleAverages.up (hS G.T) G.T.mT G.T.k G.n y) →
         (((μ, y) : Fin 4 × CoarseL (hS G.S) G.S.mT G.S.k G.n) ∈ cset ↔
-          ((μ, y') : Fin 4 × CoarseL (hS G.S') G.S'.mT G.S'.k G.n) ∈ cset'))
+          ((G.τ.σ μ, y') : Fin 4 × CoarseL (hS G.S') G.S'.mT G.S'.k G.n) ∈ cset'))
     (hsN : 2 * ((((2 * hS G.T + 1) ^ G.n : ℕ) : ℤ) * ((hS G.T : ℕ) : ℤ)) < (SequenceAverages.N0 G.T : ℤ))
     (hsN' : 2 * ((((2 * hS G.T + 1) ^ G.n : ℕ) : ℤ) * ((hS G.T : ℕ) : ℤ)) < (SequenceAverages.N0 G.T' : ℤ))
     (rM g : ℝ)
@@ -458,12 +463,13 @@ theorem consTerm_F12_YR (hG : GG.LieInput) {RW : ℕ} {IH I0 IT IH' I0' IT' : Ty
     (v' : Form1 N (SequenceAverages.N0 G.T') × Form2 N (SequenceAverages.N0 G.T') ×
       Form0 N (SequenceAverages.N0 G.T') × Form1 N (SequenceAverages.N0 G.T'))
     (hv' : LieCQuad GG v') (hs' : ∀ μ ν x, v'.2.1 μ ν x = -v'.2.1 ν μ x)
-    {R : Set (Site (SequenceAverages.N0 G.T))} (hΦ : G.QuadCorrR R (Quad.move U v) (Quad.move U' v'))
-    {Y : Finset (Tor (ellT G.T.L G.T.mT))} (hR : YRegion G Y)
+    {Y : Finset (Tor (ellT G.T.L G.T.mT))}
+    {R : Set (Site (SequenceAverages.N0 G.T))} (hΦ : G.QuadCorrR (⋃ c ∈ Y, cell (piSide (S := G.T) G.S.mM G.n) c) R (Quad.move U v) (Quad.move U' v'))
+    (hR : YRegion G Y)
     (hrowsY : ∀ c : LBond G.T, c.1.2.1 ∈ ⋃ c ∈ Y, cell (piSide (S := G.T) G.S.mM G.n) c → c.scale = G.n →
       (∀ w : Fin 4 → ℤ, (∀ i, |w i| ≤ (D : ℤ)) →
         upN (hS G.T) G.T.mT G.T.k G.n (ofs (crd G.T G.n c.1.2.1) w) ∈ G.X) ∧
-      AgreeOn (Quad.move U v).U (Quad.move U' v').U (upN (hS G.T) G.T.mT G.T.k G.n (crd G.T G.n c.1.2.1))
+      AgreeP G.τ.σ (Quad.move U v).U (Quad.move U' v').U (upN (hS G.T) G.T.mT G.T.k G.n (crd G.T G.n c.1.2.1))
         (G.τ.map (upN (hS G.T) G.T.mT G.T.k G.n (crd G.T G.n c.1.2.1))) (radL (hS G.T) G.n (16 * hS G.S + 4)))
     (hRY : ∀ x : Site (SequenceAverages.N0 G.T), G.T.ef x ∈ ⋃ c ∈ Y, cell (piSide (S := G.T) G.S.mM G.n) c →
       ∀ w : Fin 4 → ℤ, (∀ i, |w i| ≤ 4) → ofs x w ∈ R)
@@ -512,7 +518,7 @@ theorem consTerm_F12_YR (hG : GG.LieInput) {RW : ℕ} {IH I0 IT IH' I0' IT' : Ty
         (rowsQ G.S' G.n G.mw G.hmw' G.hC' hG cset' bset' rM g (Quad.move U' v') (G.transportNL A))) ≤ c₁₂)
     -- the functions of the constituents agree at the fields of the lifts
     (hKK : ∀ p : centreSigma0 G.S G.n G.mw G.hmw G.hC hmn (consCc G.S G.n G.mw G.hmw G.hC hmn k) → ℂ, (∀ i, ‖p i‖ < Real.exp κp) →
-      ∀ H' : Form1 N (SequenceAverages.N0 G.T'), (∀ y ∈ G.X, ∀ μ, H' μ (G.τ.map y) = (fieldQ G.S G.n G.mw G.hmw G.hC G.hD ωH KH ω0 K0 ωT KT (retainedLinearisingRadius G.T.L c₄ κ κ' Bc) a₅ hG hmn (consCc G.S G.n G.mw G.hmw G.hC hmn k) (liftF (centreSigma0 G.S G.n G.mw G.hmw G.hC hmn (consCc G.S G.n G.mw G.hmw G.hC hmn k)) (Y \ (consCc G.S G.n G.mw G.hmw G.hC hmn k)))
+      ∀ H' : Form1 N (SequenceAverages.N0 G.T'), (∀ y ∈ G.X, ∀ μ, H' (G.τ.σ μ) (G.τ.map y) = (fieldQ G.S G.n G.mw G.hmw G.hC G.hD ωH KH ω0 K0 ωT KT (retainedLinearisingRadius G.T.L c₄ κ κ' Bc) a₅ hG hmn (consCc G.S G.n G.mw G.hmw G.hC hmn k) (liftF (centreSigma0 G.S G.n G.mw G.hmw G.hC hmn (consCc G.S G.n G.mw G.hmw G.hC hmn k)) (Y \ (consCc G.S G.n G.mw G.hmw G.hC hmn k)))
           cset bset rM g (Quad.move U v) A p) μ y) →
         consKfP hG Q' OD' E' β' cZ' (fun X => restrictPairTo G.T' Zq' X (pairPush hZq hZq' q))
           (pairConfig G.T' (pairPush hZq hZq' q)) hc' Θc' (consMap hmM hvd hdN hdN' hMs hMs' hsm hsm' k) H' =
@@ -595,7 +601,7 @@ theorem consTerm_F12_YR (hG : GG.LieInput) {RW : ℕ} {IH I0 IT IH' I0' IT' : Ty
       hΦ hY hR.deepP hsmP hsmP' hR.marg11 hrowsY hRY hadmQ hadmQ' hadm𝔔 A (consCc G.S G.n G.mw G.hmw G.hC hmn k) hCY (fun H => if ∀ y ∈ G.X, ∀ μ, H μ y = (fieldQ G.S G.n G.mw G.hmw G.hC G.hD ωH KH ω0 K0 ωT KT (retainedLinearisingRadius G.T.L c₄ κ κ' Bc) a₅ hG hmn (consCc G.S G.n G.mw G.hmw G.hC hmn k) (liftF (centreSigma0 G.S G.n G.mw G.hmw G.hC hmn (consCc G.S G.n G.mw G.hmw G.hC hmn k)) (Y \ (consCc G.S G.n G.mw G.hmw G.hC hmn k)))
           cset bset rM g (Quad.move U v) A
           (extendSig (liftF (centreSigma0 G.S G.n G.mw G.hmw G.hC hmn (consCc G.S G.n G.mw G.hmw G.hC hmn k)) (Y \ (consCc G.S G.n G.mw G.hmw G.hC hmn k))) w)) μ y then 1 else 0)
-      (fun H' => if ∀ y ∈ G.X, ∀ μ, H' μ (G.τ.map y) = (fieldQ G.S G.n G.mw G.hmw G.hC G.hD ωH KH ω0 K0 ωT KT (retainedLinearisingRadius G.T.L c₄ κ κ' Bc) a₅ hG hmn (consCc G.S G.n G.mw G.hmw G.hC hmn k) (liftF (centreSigma0 G.S G.n G.mw G.hmw G.hC hmn (consCc G.S G.n G.mw G.hmw G.hC hmn k)) (Y \ (consCc G.S G.n G.mw G.hmw G.hC hmn k)))
+      (fun H' => if ∀ y ∈ G.X, ∀ μ, H' (G.τ.σ μ) (G.τ.map y) = (fieldQ G.S G.n G.mw G.hmw G.hC G.hD ωH KH ω0 K0 ωT KT (retainedLinearisingRadius G.T.L c₄ κ κ' Bc) a₅ hG hmn (consCc G.S G.n G.mw G.hmw G.hC hmn k) (liftF (centreSigma0 G.S G.n G.mw G.hmw G.hC hmn (consCc G.S G.n G.mw G.hmw G.hC hmn k)) (Y \ (consCc G.S G.n G.mw G.hmw G.hC hmn k)))
           cset bset rM g (Quad.move U v) A
           (extendSig (liftF (centreSigma0 G.S G.n G.mw G.hmw G.hC hmn (consCc G.S G.n G.mw G.hmw G.hC hmn k)) (Y \ (consCc G.S G.n G.mw G.hmw G.hC hmn k))) w)) μ y then 1 else 0)
       (fun H H' h => if_congr (forall₂_congr fun y hy => forall_congr' fun μ => by rw [h.1 y hy μ]) rfl rfl) w hw (hin w hw)
@@ -648,13 +654,13 @@ theorem VpairQ_three_grid_Y (hG : GG.LieInput) (hGc : IsClosed GG.mats) (hN : 1 
     (hbset : ∀ (μ : Fin 4) (z : Site (MultiscaleAverages.nn (hS G.T) G.T.mT G.T.k G.n)),
       upN (hS G.T) G.T.mT G.T.k G.n z ∈ G.X →
         (((μ, z) : Fin 4 × FineL (hS G.S) G.S.mT G.S.k G.n) ∈ bset ↔
-          ((μ, G.τn z) : Fin 4 × FineL (hS G.S') G.S'.mT G.S'.k G.n) ∈ bset'))
+          ((G.τ.σ μ, G.τn z) : Fin 4 × FineL (hS G.S') G.S'.mT G.S'.k G.n) ∈ bset'))
     (hcset : ∀ (μ : Fin 4) (y : Site (MultiscaleAverages.nn (hS G.T) G.T.mT G.T.k (G.n + 1)))
       (y' : Site (MultiscaleAverages.nn (hS G.T') G.T'.mT G.T'.k (G.n + 1))),
       upN (hS G.T) G.T.mT G.T.k G.n (MultiscaleAverages.up (hS G.T) G.T.mT G.T.k G.n y) ∈ G.X →
       MultiscaleAverages.up (hS G.T') G.T'.mT G.T'.k G.n y' = G.τn (MultiscaleAverages.up (hS G.T) G.T.mT G.T.k G.n y) →
         (((μ, y) : Fin 4 × CoarseL (hS G.S) G.S.mT G.S.k G.n) ∈ cset ↔
-          ((μ, y') : Fin 4 × CoarseL (hS G.S') G.S'.mT G.S'.k G.n) ∈ cset'))
+          ((G.τ.σ μ, y') : Fin 4 × CoarseL (hS G.S') G.S'.mT G.S'.k G.n) ∈ cset'))
     (rM g : ℝ) (hrM : 0 < rM)
     (hc₁₂ : 0 < c₁₂)
     -- the inputs of `lem:remainder-local`(ii) in the second setting
@@ -673,8 +679,9 @@ theorem VpairQ_three_grid_Y (hG : GG.LieInput) (hGc : IsClosed GG.mats) (hN : 1 
     (v' : Form1 N (SequenceAverages.N0 G.T') × Form2 N (SequenceAverages.N0 G.T') ×
       Form0 N (SequenceAverages.N0 G.T') × Form1 N (SequenceAverages.N0 G.T'))
     (hv' : LieCQuad GG v') (hs' : ∀ μ ν x, v'.2.1 μ ν x = -v'.2.1 ν μ x)
-    (hΦ : G.QuadCorr (Quad.move U v) (Quad.move U' v'))
-    {Y : Finset (Tor (ellT G.T.L G.T.mT))} (hR : YRegion G Y)
+    {Y : Finset (Tor (ellT G.T.L G.T.mT))}
+    (hΦ : G.QuadCorr (⋃ c ∈ Y, cell (piSide (S := G.T) G.S.mM G.n) c) (Quad.move U v) (Quad.move U' v'))
+    (hR : YRegion G Y)
     (hadmQ : WalkFamilies.Admissible G.hD RW (QXT (hM := G.hM) (hR := G.hR) (N := N) GG ccube cE RX γ βp)
       (G.T.ef ⁻¹' (⋃ c ∈ Y, cell (piSide (S := G.T) G.S.mM G.n) c)) (Quad.move U v))
     (hadm𝔔 : WalkFamilies.Admissible G.hD RW 𝔔 (G.T.ef ⁻¹' (⋃ c ∈ Y, cell (piSide (S := G.T) G.S.mM G.n) c))
@@ -711,6 +718,7 @@ theorem VpairQ_three_grid_Y (hG : GG.LieInput) (hGc : IsClosed GG.mats) (hN : 1 
     (hO2 : ∀ x ∈ G.X, (G.S.ef x ∈ G.S.Ω (G.n + 2) ↔ G.S'.ef (G.τ.map x) ∈ G.S'.Ω (G.n + 2)))
     (hDP : (((2 * hS G.T + 1) ^ G.n : ℕ) : ℤ) * ((28 * hS G.S + 7 : ℕ) : ℤ) ≤ 2 * ((G.S.L ^ (G.S.mM + G.n) : ℕ) : ℤ))
     {O : Set (Form1 N (MultiscaleAverages.nn (hS G.S) G.S.mT G.S.k G.n))} (hO : O ∈ 𝓝 0) (hA : A ∈ O)
+    (hgO : G.GaugeGood Y cset bset rM g (Quad.move U v).U O)
     -- the inputs at the constituents of the first two kinds
     (h𝔟K : ∀ k (hk : k ∈ F12 G.S G.n G.mw G.hmw G.hC hmn OD T Y), Real.exp (112 * κp) *
       retainedTripleSetLayerNorm (S := G.T)
@@ -800,8 +808,8 @@ theorem VpairQ_three_grid_Y (hG : GG.LieInput) (hGc : IsClosed GG.mats) (hN : 1 
   have hsm3' : 2 * (3 * G.S.L ^ (G.S.mM + G.n)) < SequenceAverages.N0 G.T' := natLt_of_eleven (by norm_num) hsm'
   have hreg : ∀ c ∈ Y, ∀ w : Fin 4 → ℤ, (∀ i, |w i| ≤ 3 * ((G.S.L ^ (G.S.mM + G.n) : ℕ) : ℤ)) →
       ofs (crd G.T 0 c) w ∈ G.X := fun c hc w hw => hR.deep c hc w fun i => by linarith only [hw i, hP0]
-  have hUτ : ∀ x ∈ G.X, ∀ μ, (Quad.move U' v').U μ (G.τ.map x) = (Quad.move U v).U μ x :=
-    fun x hx μ => (hΦ x hx).1 μ
+  have hUτ : ∀ x ∈ G.X, ∀ μ, (Quad.move U' v').U (G.τ.σ μ) (G.τ.map x) = (Quad.move U v).U μ x :=
+    fun x hx μ => (hΦ.1 x hx).1 μ
   have hDP24 : (((2 * hS G.T + 1) ^ G.n : ℕ) : ℤ) * ((24 * hS G.S + 6 : ℕ) : ℤ) ≤
       2 * ((G.S.L ^ (G.S.mM + G.n) : ℕ) : ℤ) := by
     have hQ0 : (0 : ℤ) ≤ (((2 * hS G.T + 1) ^ G.n : ℕ) : ℤ) := Int.natCast_nonneg _
@@ -895,7 +903,7 @@ theorem VpairQ_three_grid_Y (hG : GG.LieInput) (hGc : IsClosed GG.mats) (hN : 1 
   -- `𝐕_g`
   have hVg := VgQ_transport_Y hG ωH KH ω0 K0 ωT KT ωH' KH' ω0' K0' ωT' KT' (retainedLinearisingRadius G.T.L c₄ κ κ' Bc) a₅ hmM hmn hmn' hvd hdN hdN' hsm3 hsm3'
     hO2 Y hreg hR.lat hY cset bset cset' bset' hbset hcset hRn hRn' h1 hDP rM g (Quad.move U v) (Quad.move U' v') hUτ
-    hO hA (fun k hk B hB => stepTerm_grid hG ωH KH ω0 K0 ωT KT ωH' KH' ω0' K0' ωT' KT' hFH hF0 hFT hmM hvd hdN hdN'
+    hO hA hgO (fun k hk B hB => stepTerm_grid hG ωH KH ω0 K0 ωT KT ωH' KH' ω0' K0' ωT' KT' hFH hF0 hFT hmM hvd hdN hdN'
       hmn hmn' hXcell hsmw ha₅ h4 hκ hPF hPF' cset bset cset' bset' hbset hcset hsN hsN' rM g hRn hRn' (17 * hS G.S + 4) le_rfl hsD hsD'
       U v hv hs U' v' hv' hs' hΦ hY hR.deepP hsmP hsmP' hR.marg11 hrowsY hadmQ hadmQ' hadm𝔔 (h3s G.n le_rfl)
       (Nat.le_of_succ_le G.hjk) (natLt_of_eleven (by norm_num) hsm) (natLt_of_eleven (by norm_num) hsm') B k hk
@@ -976,13 +984,13 @@ theorem VpairQ_three_grid_YR (hG : GG.LieInput) (hGc : IsClosed GG.mats) (hN : 1
     (hbset : ∀ (μ : Fin 4) (z : Site (MultiscaleAverages.nn (hS G.T) G.T.mT G.T.k G.n)),
       upN (hS G.T) G.T.mT G.T.k G.n z ∈ G.X →
         (((μ, z) : Fin 4 × FineL (hS G.S) G.S.mT G.S.k G.n) ∈ bset ↔
-          ((μ, G.τn z) : Fin 4 × FineL (hS G.S') G.S'.mT G.S'.k G.n) ∈ bset'))
+          ((G.τ.σ μ, G.τn z) : Fin 4 × FineL (hS G.S') G.S'.mT G.S'.k G.n) ∈ bset'))
     (hcset : ∀ (μ : Fin 4) (y : Site (MultiscaleAverages.nn (hS G.T) G.T.mT G.T.k (G.n + 1)))
       (y' : Site (MultiscaleAverages.nn (hS G.T') G.T'.mT G.T'.k (G.n + 1))),
       upN (hS G.T) G.T.mT G.T.k G.n (MultiscaleAverages.up (hS G.T) G.T.mT G.T.k G.n y) ∈ G.X →
       MultiscaleAverages.up (hS G.T') G.T'.mT G.T'.k G.n y' = G.τn (MultiscaleAverages.up (hS G.T) G.T.mT G.T.k G.n y) →
         (((μ, y) : Fin 4 × CoarseL (hS G.S) G.S.mT G.S.k G.n) ∈ cset ↔
-          ((μ, y') : Fin 4 × CoarseL (hS G.S') G.S'.mT G.S'.k G.n) ∈ cset'))
+          ((G.τ.σ μ, y') : Fin 4 × CoarseL (hS G.S') G.S'.mT G.S'.k G.n) ∈ cset'))
     (rM g : ℝ) (hrM : 0 < rM)
     (hc₁₂ : 0 < c₁₂)
     -- the inputs of `lem:remainder-local`(ii) in the second setting
@@ -1001,8 +1009,9 @@ theorem VpairQ_three_grid_YR (hG : GG.LieInput) (hGc : IsClosed GG.mats) (hN : 1
     (v' : Form1 N (SequenceAverages.N0 G.T') × Form2 N (SequenceAverages.N0 G.T') ×
       Form0 N (SequenceAverages.N0 G.T') × Form1 N (SequenceAverages.N0 G.T'))
     (hv' : LieCQuad GG v') (hs' : ∀ μ ν x, v'.2.1 μ ν x = -v'.2.1 ν μ x)
-    {R : Set (Site (SequenceAverages.N0 G.T))} (hΦ : G.QuadCorrR R (Quad.move U v) (Quad.move U' v'))
-    {Y : Finset (Tor (ellT G.T.L G.T.mT))} (hR : YRegion G Y)
+    {Y : Finset (Tor (ellT G.T.L G.T.mT))}
+    {R : Set (Site (SequenceAverages.N0 G.T))} (hΦ : G.QuadCorrR (⋃ c ∈ Y, cell (piSide (S := G.T) G.S.mM G.n) c) R (Quad.move U v) (Quad.move U' v'))
+    (hR : YRegion G Y)
     (hRY : ∀ x : Site (SequenceAverages.N0 G.T), G.T.ef x ∈ ⋃ c ∈ Y, cell (piSide (S := G.T) G.S.mM G.n) c →
       ∀ w : Fin 4 → ℤ, (∀ i, |w i| ≤ 4) → ofs x w ∈ R)
     (hadmQ : WalkFamilies.Admissible G.hD RW (QXT (hM := G.hM) (hR := G.hR) (N := N) GG ccube cE RX γ βp)
@@ -1035,6 +1044,7 @@ theorem VpairQ_three_grid_YR (hG : GG.LieInput) (hGc : IsClosed GG.mats) (hN : 1
     (hO2 : ∀ x ∈ G.X, (G.S.ef x ∈ G.S.Ω (G.n + 2) ↔ G.S'.ef (G.τ.map x) ∈ G.S'.Ω (G.n + 2)))
     (hDP : (((2 * hS G.T + 1) ^ G.n : ℕ) : ℤ) * ((28 * hS G.S + 7 : ℕ) : ℤ) ≤ 2 * ((G.S.L ^ (G.S.mM + G.n) : ℕ) : ℤ))
     {O : Set (Form1 N (MultiscaleAverages.nn (hS G.S) G.S.mT G.S.k G.n))} (hO : O ∈ 𝓝 0) (hA : A ∈ O)
+    (hgO : G.GaugeGood Y cset bset rM g (Quad.move U v).U O)
     -- the inputs at the constituents of the first two kinds
     (h𝔟K : ∀ k (hk : k ∈ F12 G.S G.n G.mw G.hmw G.hC hmn OD T Y), Real.exp (112 * κp) *
       retainedTripleSetLayerNorm (S := G.T)
@@ -1050,7 +1060,7 @@ theorem VpairQ_three_grid_YR (hG : GG.LieInput) (hGc : IsClosed GG.mats) (hN : 1
           (rowsQ G.S' G.n G.mw G.hmw' G.hC' hG cset' bset' rM g (Quad.move U' v') (G.transportNL A))) ≤ c₁₂)
     -- the functions of the constituents of the first two kinds agree at the fields of the lifts
     (hKK : ∀ k (hk : k ∈ F12 G.S G.n G.mw G.hmw G.hC hmn OD T Y), ∀ p : centreSigma0 G.S G.n G.mw G.hmw G.hC hmn (consCc G.S G.n G.mw G.hmw G.hC hmn k) → ℂ, (∀ i, ‖p i‖ < Real.exp κp) →
-      ∀ H' : Form1 N (SequenceAverages.N0 G.T'), (∀ y ∈ G.X, ∀ μ, H' μ (G.τ.map y) = (fieldQ G.S G.n G.mw G.hmw G.hC G.hD ωH KH ω0 K0 ωT KT (retainedLinearisingRadius G.T.L c₄ κ κ' Bc) a₅ hG hmn (consCc G.S G.n G.mw G.hmw G.hC hmn k) (liftF (centreSigma0 G.S G.n G.mw G.hmw G.hC hmn (consCc G.S G.n G.mw G.hmw G.hC hmn k)) (Y \ (consCc G.S G.n G.mw G.hmw G.hC hmn k)))
+      ∀ H' : Form1 N (SequenceAverages.N0 G.T'), (∀ y ∈ G.X, ∀ μ, H' (G.τ.σ μ) (G.τ.map y) = (fieldQ G.S G.n G.mw G.hmw G.hC G.hD ωH KH ω0 K0 ωT KT (retainedLinearisingRadius G.T.L c₄ κ κ' Bc) a₅ hG hmn (consCc G.S G.n G.mw G.hmw G.hC hmn k) (liftF (centreSigma0 G.S G.n G.mw G.hmw G.hC hmn (consCc G.S G.n G.mw G.hmw G.hC hmn k)) (Y \ (consCc G.S G.n G.mw G.hmw G.hC hmn k)))
           cset bset rM g (Quad.move U v) A p) μ y) →
         consKfP hG Q' OD' E' β' cZ' (fun X => restrictPairTo G.T' Zq' X (pairPush hZq hZq' q))
           (pairConfig G.T' (pairPush hZq hZq' q)) hc' Θc' (consMap hmM hvd hdN hdN' hMs hMs' (hsm11_of G hTM) (hsm11_of' G hmM hTM') k) H' =
@@ -1134,8 +1144,8 @@ theorem VpairQ_three_grid_YR (hG : GG.LieInput) (hGc : IsClosed GG.mats) (hN : 1
   have hsm3' : 2 * (3 * G.S.L ^ (G.S.mM + G.n)) < SequenceAverages.N0 G.T' := natLt_of_eleven (by norm_num) hsm'
   have hreg : ∀ c ∈ Y, ∀ w : Fin 4 → ℤ, (∀ i, |w i| ≤ 3 * ((G.S.L ^ (G.S.mM + G.n) : ℕ) : ℤ)) →
       ofs (crd G.T 0 c) w ∈ G.X := fun c hc w hw => hR.deep c hc w fun i => by linarith only [hw i, hP0]
-  have hUτ : ∀ x ∈ G.X, ∀ μ, (Quad.move U' v').U μ (G.τ.map x) = (Quad.move U v).U μ x :=
-    fun x hx μ => (hΦ x hx).1 μ
+  have hUτ : ∀ x ∈ G.X, ∀ μ, (Quad.move U' v').U (G.τ.σ μ) (G.τ.map x) = (Quad.move U v).U μ x :=
+    fun x hx μ => (hΦ.1 x hx).1 μ
   have hDP24 : (((2 * hS G.T + 1) ^ G.n : ℕ) : ℤ) * ((24 * hS G.S + 6 : ℕ) : ℤ) ≤
       2 * ((G.S.L ^ (G.S.mM + G.n) : ℕ) : ℤ) := by
     have hQ0 : (0 : ℤ) ≤ (((2 * hS G.T + 1) ^ G.n : ℕ) : ℤ) := Int.natCast_nonneg _
@@ -1229,7 +1239,7 @@ theorem VpairQ_three_grid_YR (hG : GG.LieInput) (hGc : IsClosed GG.mats) (hN : 1
   -- `𝐕_g`
   have hVg := VgQ_transport_Y hG ωH KH ω0 K0 ωT KT ωH' KH' ω0' K0' ωT' KT' (retainedLinearisingRadius G.T.L c₄ κ κ' Bc) a₅ hmM hmn hmn' hvd hdN hdN' hsm3 hsm3'
     hO2 Y hreg hR.lat hY cset bset cset' bset' hbset hcset hRn hRn' h1 hDP rM g (Quad.move U v) (Quad.move U' v') hUτ
-    hO hA (fun k hk B hB => stepTerm_gridR hG ωH KH ω0 K0 ωT KT ωH' KH' ω0' K0' ωT' KT' hFH hF0 hFT hmM hvd hdN hdN'
+    hO hA hgO (fun k hk B hB => stepTerm_gridR hG ωH KH ω0 K0 ωT KT ωH' KH' ω0' K0' ωT' KT' hFH hF0 hFT hmM hvd hdN hdN'
       hmn hmn' hXcell hsmw ha₅ h4 hκ hPF hPF' cset bset cset' bset' hbset hcset hsN hsN' rM g hRn hRn' (17 * hS G.S + 4) le_rfl hsD hsD'
       U v hv hs U' v' hv' hs' hΦ hY hR.deepP hsmP hsmP' hR.marg11 hrowsY hRY hadmQ hadmQ' hadm𝔔 (h3s G.n le_rfl)
       (Nat.le_of_succ_le G.hjk) (natLt_of_eleven (by norm_num) hsm) (natLt_of_eleven (by norm_num) hsm') B k hk

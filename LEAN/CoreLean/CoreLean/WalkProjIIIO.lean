@@ -10,7 +10,11 @@ chain between the output and the point outside `□`. The right factor is `G'�
 * `T4ao_BB`, `T4bo_BB`: the fourth term with the gain at the output; `outPo_BB`: one point outside `□`, the output
   inner.
 -/
-import CoreLean.WalkProjIIIR
+module
+
+public import CoreLean.WalkProjIIIR
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

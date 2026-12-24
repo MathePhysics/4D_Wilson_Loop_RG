@@ -1,6 +1,10 @@
-import CoreLean.ConcreteAverageWeighted
-import CoreLean.RelativeAverageQuadratic
-import CoreLean.RemainderLink
+module
+
+public import CoreLean.ConcreteAverageWeighted
+public import CoreLean.RelativeAverageQuadratic
+public import CoreLean.RemainderLink
+
+@[expose] public section
 
 /-! Local quadratic probes for the concrete layer average. -/
 

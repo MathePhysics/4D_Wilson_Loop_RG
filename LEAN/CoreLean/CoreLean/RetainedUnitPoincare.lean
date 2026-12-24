@@ -1,7 +1,11 @@
-import CoreLean.RetainedUnitSchur
-import CoreLean.RetainedUnitLatticeFirst
-import CoreLean.RetainedLandauOperatorsStatement
-import CoreLean.RetainedFluctuationPropagatorReal
+module
+
+public import CoreLean.RetainedUnitSchur
+public import CoreLean.RetainedUnitLatticeFirst
+public import CoreLean.RetainedLandauOperatorsStatement
+public import CoreLean.RetainedFluctuationPropagatorReal
+
+@[expose] public section
 
 /-! # `thm:unit-lattice`(i), step 3: the bound of Poincaré (`eq:unit-poincare`)
 

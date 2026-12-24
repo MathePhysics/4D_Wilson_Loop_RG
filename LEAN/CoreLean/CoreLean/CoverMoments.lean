@@ -1,5 +1,9 @@
-import CoreLean.CoverFibreSum
-import CoreLean.PolTorusWard
+module
+
+public import CoreLean.CoverFibreSum
+public import CoreLean.PolTorusWard
+
+@[expose] public section
 
 /-! # The second moments on a covering lattice
 

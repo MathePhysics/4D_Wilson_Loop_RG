@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.Core.StageData
+module
+
+public import CoreLean.WilsonLoop.Core.StageData
+
+@[expose] public section
 
 /-!
 # The localised configurations of the stages and the cascade of test functions

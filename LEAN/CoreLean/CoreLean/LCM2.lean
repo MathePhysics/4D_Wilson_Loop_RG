@@ -1,5 +1,9 @@
-import CoreLean.LCM1
-import CoreLean.LP4y
+module
+
+public import CoreLean.LCM1
+public import CoreLean.LP4y
+
+@[expose] public section
 
 /-! # `lem:critical-membership`, LCM2: the plaquettes and the current of a real gauge transform on `X^{∼−2}`
 

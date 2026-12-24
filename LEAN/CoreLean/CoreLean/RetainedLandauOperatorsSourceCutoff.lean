@@ -1,5 +1,9 @@
-import CoreLean.RetainedLandauOperatorsRoughValueCutoff
-import CoreLean.RetainedLandauOperatorsGreenSourcePointwise
+module
+
+public import CoreLean.RetainedLandauOperatorsRoughValueCutoff
+public import CoreLean.RetainedLandauOperatorsGreenSourcePointwise
+
+@[expose] public section
 
 /-! Physical output cutoffs at the two kinds of divergence sources. -/
 
@@ -52,13 +56,6 @@ private theorem scalarCutoffHolderBound_add {U V : Config N (SequenceAverages.N0
   · rw [mul_add]
     exact (holderNorm_add_le' f g).trans (add_le_add hf.2 hg.2)
 
-omit [NeZero N] in
-private theorem scalarCutoffHolderBound_increase {U V : Config N (SequenceAverages.N0 S)}
-    {y : Bp S} {β M M' : ℝ} {f : Fine → Mat}
-    (h : ScalarCutoffHolderBound U V y β f M) (hM : M ≤ M') :
-    ScalarCutoffHolderBound U V y β f M' :=
-  ⟨h.1.trans hM, h.2.trans (mul_le_mul_of_nonneg_left hM
-    (Real.rpow_nonneg (mul_pos (a0_pos S) (aB_pos S y)).le _))⟩
 -- Add the smooth difference in each physical output norm and absorb the input spacing.
 /-- The weighted smooth differences give the full divergence-source
 output cutoff estimates of a corrected Green inverse. -/
@@ -128,7 +125,7 @@ theorem retained_landau_source_cutoff_of_differences {G : GaugeGroup N} (hG : G.
       hRM hρ hβ (hβmax.trans hβ₀) (by positivity : 0 ≤ C * spacing[p]^2 * M)
       hTrans y p i ζ hZ₀ hZβ hζ (hDiff p d f M hM hf hSupp)
     have hValue : ScalarCutoffHolderBound U V y β (cut e) (Cval * W * (spacing[y] * ((Z₀ + Zβ) * M))) := by
-      apply scalarCutoffHolderBound_increase hE
+      apply CoreLean.WalkLocal.cutoff_holder_mono hE
       dsimp only [Cval]
       rw [div_eq_mul_inv, mul_inv, ← Real.exp_neg]
       calc
@@ -138,17 +135,17 @@ theorem retained_landau_source_cutoff_of_differences {G : GaugeGroup N} (hG : G.
           dsimp only [W]
           field_simp [(a0_pos S).ne', (aB_pos S y).ne'] <;> ring)
     have hBase : ScalarCutoffHolderBound U V y β (cut a) (Bβ * W * (spacing[y] * ((Z₀ + Zβ) * M))) :=
-      scalarCutoffHolderBound_increase hBaseValue (mul_le_mul_of_nonneg_right
+      CoreLean.WalkLocal.cutoff_holder_mono hBaseValue (mul_le_mul_of_nonneg_right
         (mul_le_mul_of_nonneg_left hExp hBβ) (by positivity))
     change ScalarCutoffHolderBound U V y β (cut g) _
     rw [funext ha]
-    exact scalarCutoffHolderBound_increase (scalarCutoffHolderBound_add hBase hValue) (le_of_eq (by ring))
+    exact CoreLean.WalkLocal.cutoff_holder_mono (scalarCutoffHolderBound_add hBase hValue) (le_of_eq (by ring))
   · intro hβε H hH hF
     have hE := retained_landau_scalar_cutoff_of_determining hWide U V X hU hα hαs hReg hMove
       hRM hρ hβ (hβmax.trans hβ₀) (by positivity : 0 ≤ D * spacing[p]^2 * M)
       hTrans y p (der e i) ζ hZ₀ hZβ hζ (hGrad p b d i κ f M β hM hf hSupp hβ hβmax)
     have hGd : ScalarCutoffHolderBound U V y β (cut (der e)) (Cgrad * W * ((Z₀ + Zβ) * M)) := by
-      apply scalarCutoffHolderBound_increase hE
+      apply CoreLean.WalkLocal.cutoff_holder_mono hE
       dsimp only [Cgrad]
       have hLoss : 0 ≤ retainedLandauArbitraryCutoffLoss S ρ := by
         dsimp only [retainedLandauArbitraryCutoffLoss]; positivity
@@ -159,15 +156,15 @@ theorem retained_landau_source_cutoff_of_differences {G : GaugeGroup N} (hG : G.
           dsimp only [W]
           field_simp [(a0_pos S).ne', (aB_pos S y).ne'] <;> ring)
     have hCs : 0 ≤ Cgrad := by dsimp only [Cgrad, retainedLandauArbitraryCutoffLoss]; positivity
-    have hGd' := scalarCutoffHolderBound_increase hGd
+    have hGd' := CoreLean.WalkLocal.cutoff_holder_mono hGd
       (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left (le_add_of_nonneg_left hH) hZ)
         (mul_nonneg hCs (Real.exp_pos _).le))
     have hBase : ScalarCutoffHolderBound U V y β (cut (der a)) (B'β * W * ((Z₀ + Zβ) * (H + M))) :=
-      scalarCutoffHolderBound_increase (hBaseGradient hβε H hH hF) (mul_le_mul_of_nonneg_right
+      CoreLean.WalkLocal.cutoff_holder_mono (hBaseGradient hβε H hH hF) (mul_le_mul_of_nonneg_right
         (mul_le_mul_of_nonneg_left hExp hB'β) (by positivity))
     change ScalarCutoffHolderBound U V y β (cut (der g)) _
     rw [funext hder]
-    exact scalarCutoffHolderBound_increase (scalarCutoffHolderBound_add hBase hGd') (le_of_eq (by ring))
+    exact CoreLean.WalkLocal.cutoff_holder_mono (scalarCutoffHolderBound_add hBase hGd') (le_of_eq (by ring))
 
 end
 

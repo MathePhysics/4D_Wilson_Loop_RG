@@ -1,6 +1,10 @@
-import CoreLean.RetainedUnitCircCone
-import CoreLean.SFCovarianceLoc1
-import CoreLean.SmallPlaquettes
+module
+
+public import CoreLean.RetainedUnitCircCone
+public import CoreLean.SFCovarianceLoc1
+public import CoreLean.SmallPlaquettes
+
+@[expose] public section
 
 /-! # `thm:unit-lattice`(i), step 4: the circulation at a plaquette near the identity
 
@@ -274,7 +278,7 @@ theorem bond_flat (hh : 1 ≤ h) (j : ℕ) (hjk : j ≤ k) (hn : ∀ l, 4 * h + 
       Qcomp h m k (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) oneC l B)
     (fun _ => 0) (fun _ => 0) 0 (fun _ => LevelsBridge.oneC_gauge)
     (fun l _ ν x _ _ _ => by simp [moveC, oneC])
-    (fun l hl ρ x hx q0 q1 => ⟨fun μ' ν' z _ => by simp [LevelsBridge.plaq_oneC, RegularAverages.hs_zero'],
+    (fun l hl ρ x hx q0 q1 => ⟨fun μ' ν' z _ => by simp [LevelsBridge.plaq_oneC, CoreLean.SupportCont.hs_zero],
       fun ν z _ => by simp⟩)
     (fun l _ => ⟨le_rfl, le_rfl, by simp⟩) le_rfl hc.le (by simp)
     (fun l hl ρ x hx _ _ => by

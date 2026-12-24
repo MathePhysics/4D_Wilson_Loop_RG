@@ -10,7 +10,11 @@
 * `inQr_trans`: the box of the radius `ρ` about a point of `Q_{ρ'}` lies in `Q_{ρ+ρ'}`; `locNorm_of`, `gLip_of`: the
   hypotheses of `lem:local-laplacian` on the boxes about the points of `Q_8` which lie in `Q_8`.
 -/
-import CoreLean.SFLocalEq
+module
+
+public import CoreLean.SFLocalEq
+
+@[expose] public section
 
 open Finset Matrix
 open scoped Matrix.Norms.L2Operator

@@ -1,5 +1,9 @@
-import CoreLean.DomainPair1
-import CoreLean.LP4i
+module
+
+public import CoreLean.DomainPair1
+public import CoreLean.LP4i
+
+@[expose] public section
 
 /-! # `lem:domain-pair`: a representative restricted to `Y` satisfies the hypotheses of `lem:layer-pair`
 

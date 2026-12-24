@@ -1,6 +1,11 @@
-import CoreLean.LAFieldQBounds
-import CoreLean.LAA2FieldUniformReal
-import CoreLean.LAConsKinds
+module
+
+public import CoreLean.LAFieldQBounds
+public import CoreLean.LAIVBox
+public import CoreLean.LAConsKinds
+public import CoreLean.LAA2FieldUniformReal
+
+@[expose] public section
 
 /-! # The field of a lift with the bounds of `eq:direct-field` at the real part
 

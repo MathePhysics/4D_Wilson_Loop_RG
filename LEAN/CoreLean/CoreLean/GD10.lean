@@ -1,4 +1,8 @@
-import CoreLean.GD9
+module
+
+public import CoreLean.GD9
+
+@[expose] public section
 
 /-! # `lem:g-walks`: the restriction `1_{Y^h_□}` as a family of one cube
 

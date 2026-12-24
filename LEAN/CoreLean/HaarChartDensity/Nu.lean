@@ -1,7 +1,11 @@
-import HaarChartDensity.Basic
-import Mathlib.MeasureTheory.Constructions.Polish.Basic
-import Mathlib.MeasureTheory.Integral.Bochner.Set
-import Mathlib.MeasureTheory.Group.Integral
+module
+
+public import HaarChartDensity.Basic
+public import Mathlib.MeasureTheory.Constructions.Polish.Basic
+public import Mathlib.MeasureTheory.Integral.Bochner.Set
+public import Mathlib.MeasureTheory.Group.Integral
+
+@[expose] public section
 
 /-!
 # The image of the Haar measure under an exponential chart, and its invariance

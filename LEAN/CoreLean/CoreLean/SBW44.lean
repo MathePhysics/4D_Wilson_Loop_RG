@@ -1,4 +1,9 @@
-import Mathlib
+module
+
+public import CoreLean.TacticBase
+public import Mathlib.Topology.Algebra.InfiniteSum.Basic
+
+@[expose] public section
 
 /-! # `lem:scalar-block-inverse-walks`: sums over the fibres of the last index
 

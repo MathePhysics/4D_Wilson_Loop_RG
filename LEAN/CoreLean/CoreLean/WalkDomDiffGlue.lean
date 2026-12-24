@@ -6,7 +6,11 @@ sequence, whose weighted distance is at least the given one, `dF_cube_ge`).
 
 * `d1_add_unit_le`, `d1_sub_unit_le`, `dF_nbr_le`, `dF_bcT_le`.
 -/
-import CoreLean.WalkBondAd
+module
+
+public import CoreLean.WalkBondAd
+
+@[expose] public section
 
 open Set
 

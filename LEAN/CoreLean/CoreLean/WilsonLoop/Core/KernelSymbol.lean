@@ -1,7 +1,11 @@
-import CoreLean.VanishingMoments
-import CoreLean.WilsonLoop.Core.Polarisation
-import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Matrix.HilbertSchmidt
-import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
+module
+
+public import CoreLean.VanishingMoments
+public import CoreLean.WilsonLoop.Core.Polarisation
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Matrix.HilbertSchmidt
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
+
+@[expose] public section
 
 /-!
 # The symbols of decaying kernels at small momenta

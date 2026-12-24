@@ -1,6 +1,10 @@
-import CoreLean.CubeCovChart
-import CoreLean.CubeCovData
-import CoreLean.CubeFactor
+module
+
+public import CoreLean.CubeCovChart
+public import CoreLean.CubeCovData
+public import CoreLean.CubeFactor
+
+@[expose] public section
 
 /-! # `prop:cube-gauge`, CG7d2: the transformation `ū` of the covariance (iii)
 

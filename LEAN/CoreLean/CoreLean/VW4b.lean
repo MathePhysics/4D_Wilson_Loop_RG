@@ -1,4 +1,8 @@
-import CoreLean.VW4a
+module
+
+public import CoreLean.VW4a
+
+@[expose] public section
 
 /-! # `lem:vertex-walks`(ii): the `1`-form of `𝔰_A` is `Δ'_π(𝐔, 𝐉)A`
 

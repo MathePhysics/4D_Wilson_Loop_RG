@@ -1,6 +1,10 @@
-import CoreLean.LAJacTransport
-import CoreLean.LASumTransport
-import CoreLean.RemVQuadDef
+module
+
+public import CoreLean.LASumTransport
+public import CoreLean.RemVQuadDef
+public import CoreLean.LAJacTransport
+
+@[expose] public section
 
 /-! # The Jacobian part `𝐕_J(Y)` under a grid map
 
@@ -38,10 +42,10 @@ lemma mem_filter_inst {α : Type*} {s : Finset α} {p : α → Prop} (i : Decida
 
 /-- **Configurations corresponding on `X̂` agree on the boxes inside `X̂` about corresponding sites.** -/
 lemma agreeOn_of_map {U : Config N (SequenceAverages.N0 G.T)} {U' : Config N (SequenceAverages.N0 G.T')}
-    (hUτ : ∀ x ∈ G.X, ∀ μ, U' μ (G.τ.map x) = U μ x) {x : Site (SequenceAverages.N0 G.T)} (R : ℕ)
+    (hUτ : ∀ x ∈ G.X, ∀ μ, U' (G.τ.σ μ) (G.τ.map x) = U μ x) {x : Site (SequenceAverages.N0 G.T)} (R : ℕ)
     (hbox : ∀ w : Fin 4 → ℤ, (∀ i, |w i| ≤ (R : ℤ)) → ofs x w ∈ G.X)
     (hR : 2 * (R : ℤ) < (SequenceAverages.N0 G.T : ℤ)) (hR' : 2 * (R : ℤ) < (SequenceAverages.N0 G.T' : ℤ)) :
-    AgreeOn U U' x (G.τ.map x) R := by
+    AgreeP G.τ.σ U U' x (G.τ.map x) R := by
   have hx : x ∈ G.X := by
     have := hbox 0 (fun i => by rw [Pi.zero_apply, abs_zero]; exact Int.natCast_nonneg _)
     rwa [GridMaps.ofs_zero] at this
@@ -56,7 +60,7 @@ lemma agreeOn_of_map {U : Config N (SequenceAverages.N0 G.T)} {U' : Config N (Se
 agree on the box of the radius `radL_n(R)` about its fine site, when `(2h + 1)^n(h + D)` and `(2h + 1)^n(R + 8h + 2)`
 are at most `2L^{m_M+n}`. -/
 lemma base_props {U : Config N (SequenceAverages.N0 G.T)} {U' : Config N (SequenceAverages.N0 G.T')}
-    (hUτ : ∀ x ∈ G.X, ∀ μ, U' μ (G.τ.map x) = U μ x) (h1 : 1 ≤ hS G.T) (D R : ℕ)
+    (hUτ : ∀ x ∈ G.X, ∀ μ, U' (G.τ.σ μ) (G.τ.map x) = U μ x) (h1 : 1 ≤ hS G.T) (D R : ℕ)
     (hDb : (((2 * hS G.T + 1) ^ G.n : ℕ) : ℤ) * (((hS G.T : ℕ) : ℤ) + (D : ℤ)) ≤
       2 * ((G.S.L ^ (G.S.mM + G.n) : ℕ) : ℤ))
     (hRb : (((2 * hS G.T + 1) ^ G.n : ℕ) : ℤ) * ((R : ℤ) + 8 * ((hS G.T : ℕ) : ℤ) + 2) ≤
@@ -68,7 +72,7 @@ lemma base_props {U : Config N (SequenceAverages.N0 G.T)} {U' : Config N (Sequen
       ofs (upN (hS G.T) G.T.mT G.T.k G.n z₀) w ∈ G.X)
     (s : Fin 4 → ℤ) (hs : ∀ i, |s i| ≤ ((hS G.T : ℕ) : ℤ)) :
     (∀ v : Fin 4 → ℤ, (∀ i, |v i| ≤ (D : ℤ)) → upN (hS G.T) G.T.mT G.T.k G.n (ofs (ofs z₀ s) v) ∈ G.X) ∧
-    AgreeOn U U' (upN (hS G.T) G.T.mT G.T.k G.n (ofs z₀ s)) (G.τ.map (upN (hS G.T) G.T.mT G.T.k G.n (ofs z₀ s)))
+    AgreeP G.τ.σ U U' (upN (hS G.T) G.T.mT G.T.k G.n (ofs z₀ s)) (G.τ.map (upN (hS G.T) G.T.mT G.T.k G.n (ofs z₀ s)))
       (radL (hS G.T) G.n R) := by
   set Q : ℤ := (((2 * hS G.T + 1) ^ G.n : ℕ) : ℤ) with hQ
   set P : ℤ := ((G.S.L ^ (G.S.mM + G.n) : ℕ) : ℤ) with hP
@@ -123,19 +127,19 @@ theorem VJQ_transport {GG : GaugeGroup N} (hG : GG.LieInput) (hmM : G.S'.mM = G.
     (hbset : ∀ (μ : Fin 4) (z : Site (MultiscaleAverages.nn (hS G.T) G.T.mT G.T.k G.n)),
       upN (hS G.T) G.T.mT G.T.k G.n z ∈ G.X →
         (((μ, z) : Fin 4 × FineL (hS G.S) G.S.mT G.S.k G.n) ∈ bset ↔
-          ((μ, G.τn z) : Fin 4 × FineL (hS G.S') G.S'.mT G.S'.k G.n) ∈ bset'))
+          ((G.τ.σ μ, G.τn z) : Fin 4 × FineL (hS G.S') G.S'.mT G.S'.k G.n) ∈ bset'))
     (hcset : ∀ (μ : Fin 4) (y : Site (MultiscaleAverages.nn (hS G.T) G.T.mT G.T.k (G.n + 1)))
       (y' : Site (MultiscaleAverages.nn (hS G.T') G.T'.mT G.T'.k (G.n + 1))),
       upN (hS G.T) G.T.mT G.T.k G.n (MultiscaleAverages.up (hS G.T) G.T.mT G.T.k G.n y) ∈ G.X →
       MultiscaleAverages.up (hS G.T') G.T'.mT G.T'.k G.n y' = G.τn (MultiscaleAverages.up (hS G.T) G.T.mT G.T.k G.n y) →
         (((μ, y) : Fin 4 × CoarseL (hS G.S) G.S.mT G.S.k G.n) ∈ cset ↔
-          ((μ, y') : Fin 4 × CoarseL (hS G.S') G.S'.mT G.S'.k G.n) ∈ cset'))
+          ((G.τ.σ μ, y') : Fin 4 × CoarseL (hS G.S') G.S'.mT G.S'.k G.n) ∈ cset'))
     (hRn : 2 * ((7 * hS G.S + 2 : ℕ) : ℤ) < (MultiscaleAverages.nn (hS G.S) G.S.mT G.S.k G.n : ℤ))
     (hRn' : 2 * ((7 * hS G.S + 2 : ℕ) : ℤ) < (MultiscaleAverages.nn (hS G.S') G.S'.mT G.S'.k G.n : ℤ))
     (h1 : 1 ≤ hS G.T)
     (hDP : (((2 * hS G.T + 1) ^ G.n : ℕ) : ℤ) * ((24 * hS G.S + 6 : ℕ) : ℤ) ≤ 2 * ((G.S.L ^ (G.S.mM + G.n) : ℕ) : ℤ))
     (rM g : ℝ) (Φ : Quad G.T N) (Φ' : Quad G.T' N)
-    (hUτ : ∀ x ∈ G.X, ∀ μ, Φ'.U μ (G.τ.map x) = Φ.U μ x)
+    (hUτ : ∀ x ∈ G.X, ∀ μ, Φ'.U (G.τ.σ μ) (G.τ.map x) = Φ.U μ x)
     (A : Form1 N (MultiscaleAverages.nn (hS G.S) G.S.mT G.S.k G.n)) :
     VJQ G.S' G.n G.mw G.hmw' G.hC' hG cset' bset' rM g (rUnion G.S' G.n) Φ' (Y.image G.cellMap) (G.transportNL A) =
       VJQ G.S G.n G.mw G.hmw G.hC hG cset bset rM g (rUnion G.S G.n) Φ Y A := by

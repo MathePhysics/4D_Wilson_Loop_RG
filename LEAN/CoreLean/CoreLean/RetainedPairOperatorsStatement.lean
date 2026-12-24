@@ -1,10 +1,14 @@
-import CoreLean.PairDirichletSecondOperators
-import CoreLean.PairDirichletG1Layer
-import CoreLean.RetainedAverageWeightedStatement
-import CoreLean.RetainedLandauDivergenceStatement
-import CoreLean.RetainedGlobalBounds
-import CoreLean.RetainedTorusBlockForm
-import CoreLean.WideDomain
+module
+
+public import CoreLean.PairDirichletSecondOperators
+public import CoreLean.PairDirichletG1Layer
+public import CoreLean.RetainedAverageWeightedStatement
+public import CoreLean.RetainedLandauDivergenceStatement
+public import CoreLean.RetainedGlobalBounds
+public import CoreLean.RetainedTorusBlockForm
+public import CoreLean.WideDomain
+
+@[expose] public section
 
 /-! The operators at a regular pair on the physical retained spaces. -/
 

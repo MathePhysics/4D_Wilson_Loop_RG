@@ -1,6 +1,10 @@
-import CoreLean.ActionIdentity
-import CoreLean.CubicGradient
-import CoreLean.ZoneSelf
+module
+
+public import CoreLean.ActionIdentity
+public import CoreLean.CubicGradient
+public import CoreLean.ZoneSelf
+
+@[expose] public section
 
 /-! # The least action as a function of the data
 

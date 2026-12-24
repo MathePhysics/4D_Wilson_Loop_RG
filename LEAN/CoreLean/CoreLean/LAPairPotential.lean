@@ -1,6 +1,10 @@
-import CoreLean.LAVcons
-import CoreLean.RemUnions
-import CoreLean.RetainedUnitEnergyLocal
+module
+
+public import CoreLean.LAVcons
+public import CoreLean.RemUnions
+public import CoreLean.RetainedUnitEnergyLocal
+
+@[expose] public section
 
 /-! # The potential at a pair
 

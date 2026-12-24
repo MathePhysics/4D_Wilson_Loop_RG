@@ -1,4 +1,8 @@
-import CoreLean.GD2
+module
+
+public import CoreLean.GD2
+
+@[expose] public section
 
 /-! # `lem:g-walks`: the diagonal products cube by cube, and the factor `𝒢_□`
 

@@ -1,4 +1,11 @@
-import CoreLean.LAStepGridPV
+module
+
+public import CoreLean.LAIIFC12
+public import CoreLean.RefCoefBound
+public import CoreLean.LAStepGridRep
+public import CoreLean.LAIIFC2
+
+@[expose] public section
 
 /-! # The clause of the grid maps at the step
 
@@ -74,7 +81,7 @@ theorem site_pre (hYZ : Y ⊆ Z) (hYY : MapsOnto 𝒢 𝒢' D.τ Y Y') {z' : Sit
 /-- **A bond of `T'^{(n)}` in `τ(Y)` is the image of a bond of `T^{(n)}` in `Y`.** -/
 theorem bond_pre (hYZ : Y ⊆ Z) (hYY : MapsOnto 𝒢 𝒢' D.τ Y Y') {μ : Fin 4}
     {z' : Site (nn (hS 𝒢'.S) 𝒢'.S.mT 𝒢'.S.k n)} (h1 : levelPoint 𝒢'.S n z' ∈ Y')
-    (h2 : levelPoint 𝒢'.S n (z' + unit _ μ) ∈ Y') :
+    (h2 : levelPoint 𝒢'.S n (z' + unit _ (D.τ.σ μ)) ∈ Y') :
     ∃ z : Site (nn (hS D.W.T) D.W.T.mT D.W.T.k D.W.n), upN (hS D.W.T) D.W.T.mT D.W.T.k D.W.n z ∈ fineSet 𝒢.S Y ∧
       upN (hS D.W.T) D.W.T.mT D.W.T.k D.W.n (z + unit _ μ) ∈ fineSet 𝒢.S Y ∧ D.W.τn z = z' := by
   obtain ⟨z, hz, hze⟩ := D.site_pre hYZ hYY h1
@@ -112,11 +119,11 @@ theorem bond_pre (hYZ : Y ⊆ Z) (hYY : MapsOnto 𝒢 𝒢' D.τ Y Y') {μ : Fin
     have h2 : (2 : ℤ) * ((𝒢.S.L ^ n : ℕ) : ℤ) < (S₀ : ℤ) := by exact_mod_cast (by omega : 2 * 𝒢.S.L ^ n < S₀)
     linarith only [h1, h2]
   have hτ := D.W.τn_ofs (Pi.single μ 1) hzX hzu (hsm _ hN) (hsm _ hN')
-  have hu' : z' + unit _ μ = ofs z' (Pi.single μ 1) := by
-    rw [ofs_eq_add_sum, Finset.sum_eq_single μ (fun σ _ h => by rw [Pi.single_eq_of_ne h, zero_smul])
+  have hu' : z' + unit _ (D.τ.σ μ) = ofs z' (Pi.single (D.τ.σ μ) 1) := by
+    rw [ofs_eq_add_sum, Finset.sum_eq_single (D.τ.σ μ) (fun σ _ h => by rw [Pi.single_eq_of_ne h, zero_smul])
       (fun h => absurd (Finset.mem_univ _) h), Pi.single_eq_same, one_smul]
   have e : D.W.τn (ofs z (Pi.single μ 1)) = D.W.τn z₂ :=
-    hτ.trans ((congrArg (fun w => ofs w (Pi.single μ 1)) hze).trans (hu'.symm.trans hze₂.symm))
+    hτ.trans ((congrArg₂ ofs hze (GridMaps.single_comp_symm D.τ.σ μ 1)).trans (hu'.symm.trans hze₂.symm))
   have e2 := D.W.τn_inj hzu (D.sub_X (hYZ hz₂)) e
   rw [hu, e2]
   exact hz₂
@@ -125,7 +132,7 @@ theorem bond_pre (hYZ : Y ⊆ Z) (hYY : MapsOnto 𝒢 𝒢' D.τ Y Y') {μ : Fin
 theorem field_corr (hYZ : Y ⊆ Z) (hYY : MapsOnto 𝒢 𝒢' D.τ Y Y') {g εf : ℝ} (hg : 0 ≤ g) {A : 𝒢.Fld} {A'' : 𝒢'.Fld}
     (hA : 𝒢.IsField g εf A) (hA'' : 𝒢'.IsField g εf A'')
     (hAA : ∀ μ y y', levelPoint 𝒢.S n y ∈ Y → levelPoint 𝒢.S n (y + unit _ μ) ∈ Y →
-      D.τ.map (SFCov.ups (hS 𝒢.S) 𝒢.S.mT 𝒢.S.k n y) = SFCov.ups (hS 𝒢'.S) 𝒢'.S.mT 𝒢'.S.k n y' → A'' μ y' = A μ y) :
+      D.τ.map (SFCov.ups (hS 𝒢.S) 𝒢.S.mT 𝒢.S.k n y) = SFCov.ups (hS 𝒢'.S) 𝒢'.S.mT 𝒢'.S.k n y' → A'' (D.τ.σ μ) y' = A μ y) :
     ∃ A₁ : 𝒢.Fld, 𝒢.IsField g εf A₁ ∧ 𝒢.AgreeOn Y A A₁ ∧ 𝒢'.IsField g εf (D.W.transportNL A₁) ∧
       𝒢'.AgreeOn Y' (D.W.transportNL A₁) A'' := by
   obtain ⟨A₁, hA₁⟩ : ∃ A₁ : 𝒢.Fld, ∀ μ y,
@@ -142,7 +149,7 @@ theorem field_corr (hYZ : Y ⊆ Z) (hYY : MapsOnto 𝒢 𝒢' D.τ Y Y') {g εf 
       D.τ.map (SFCov.ups (hS 𝒢.S) 𝒢.S.mT 𝒢.S.k n z) = SFCov.ups (hS 𝒢'.S) 𝒢'.S.mT 𝒢'.S.k n (D.W.τn z) := fun z hz =>
     ((congrArg D.τ.map (ups_eq_upN 𝒢.S z)).trans (D.W.upN_τn hz).symm).trans (ups_eq_upN 𝒢'.S (D.W.τn z)).symm
   -- the value at the image of a site
-  have hval : ∀ μ z, upN (hS D.W.T) D.W.T.mT D.W.T.k D.W.n z ∈ D.W.X → A₁ μ z = 0 ∨ A₁ μ z = A'' μ (D.W.τn z) :=
+  have hval : ∀ μ z, upN (hS D.W.T) D.W.T.mT D.W.T.k D.W.n z ∈ D.W.X → A₁ μ z = 0 ∨ A₁ μ z = A'' (D.τ.σ μ) (D.W.τn z) :=
     fun μ z hz => by
       by_cases h : levelPoint 𝒢.S n z ∈ Y ∧ levelPoint 𝒢.S n (z + unit _ μ) ∈ Y
       · right
@@ -152,7 +159,7 @@ theorem field_corr (hYZ : Y ⊆ Z) (hYY : MapsOnto 𝒢 𝒢' D.τ Y Y') {g εf 
     rw [hA₁]
     split_ifs
     · exact hA.lieC μ y
-    · exact zero_mem_lieC hG
+    · exact CoreLean.RetainedSmallField.SignedPerm.lieC_zero hG
   refine ⟨A₁, ⟨fun μ y h => ?_, hA₁l, (mul_le_mul_of_nonneg_left hle hg).trans_lt hA.small⟩,
     fun μ y h1 h2 => ((hA₁ μ y).trans (ite_eq_left ⟨h1, h2⟩)).symm, ⟨fun μ z' h => ?_, transportNL_mem_lieC (G := D.W) hG (A := A₁) hA₁l,
       (mul_le_mul_of_nonneg_left ((norm_transportNL_le (G := D.W) A₁).trans hle) hg).trans_lt hA.small⟩, fun μ z' h1 h2 => ?_⟩
@@ -160,13 +167,16 @@ theorem field_corr (hYZ : Y ⊆ Z) (hYY : MapsOnto 𝒢 𝒢' D.τ Y Y') {g εf 
   · change D.W.transportN A₁ μ z' = 0
     by_cases hex : ∃ z, upN (hS D.W.T) D.W.T.mT D.W.T.k D.W.n z ∈ D.W.X ∧ D.W.τn z = z'
     · obtain ⟨z, hz, rfl⟩ := hex
+      obtain ⟨μ, rfl⟩ := D.τ.σ.surjective μ
+      change D.W.transportN A₁ (D.W.τ.σ μ) _ = 0
       rw [D.W.transportN_τn A₁ hz μ]
       rcases hval μ z hz with h0 | h0
       · exact h0
-      · exact h0.trans (hA''.supp μ _ h)
+      · exact h0.trans (hA''.supp _ _ h)
     · unfold transportN
       exact dite_eq_right hex
-  · obtain ⟨z, hz, hzu, rfl⟩ := D.bond_pre hYZ hYY h1 h2
+  · obtain ⟨μ, rfl⟩ := D.τ.σ.surjective μ
+    obtain ⟨z, hz, hzu, rfl⟩ := D.bond_pre hYZ hYY h1 h2
     have hzX := D.sub_X (hYZ hz)
     refine (D.W.transportN_τn A₁ hzX μ).trans (((hA₁ μ z).trans (ite_eq_left ⟨(hin z).2 hz, (hin _).2 hzu⟩)).trans
       (hAA μ z (D.W.τn z) ((hin z).2 hz) ((hin _).2 hzu) (hmap z hzX)).symm)

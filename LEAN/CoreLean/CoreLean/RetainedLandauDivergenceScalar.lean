@@ -1,5 +1,9 @@
-import CoreLean.RetainedLandauDivergenceVertexBounds
-import CoreLean.PropagatorsCorScalarProjectionWeighted
+module
+
+public import CoreLean.RetainedLandauDivergenceVertexBounds
+public import CoreLean.PropagatorsCorScalarProjectionWeighted
+
+@[expose] public section
 
 /-! Scalar Green and projection responses in arbitrary Landau weights. -/
 

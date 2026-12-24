@@ -1,6 +1,10 @@
-import CoreLean.GWB2f
-import CoreLean.SBW40
-import CoreLean.LocalUnitsCubeHolo
+module
+
+public import CoreLean.GWB2f
+public import CoreLean.SBW40
+public import CoreLean.LocalUnitsCubeHolo
+
+@[expose] public section
 
 /-! # `lem:g-walks`: the inputs of holomorphy and covariance of `𝒢_□`
 

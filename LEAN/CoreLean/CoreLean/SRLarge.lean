@@ -1,6 +1,10 @@
-import CoreLean.SRNeu
-import CoreLean.SRCore
-import CoreLean.UnitInverseIV8
+module
+
+public import CoreLean.SRNeu
+public import CoreLean.SRCore
+public import CoreLean.UnitInverseIV8
+
+@[expose] public section
 
 /-! # `lem:square-root-walks`: the family of `(1_S + sΓ_S(𝐔, 𝐉))^{-1}` for `s ∈ [0, 1/γ_r]`
 
@@ -47,10 +51,6 @@ lemma r1_le_r1 (S : SeqDom) {α δ α' δ' : ℝ} (h0 : 0 < α * δ) (h : α * �
     linarith
   exact max_le_max le_rfl (div_le_div_of_nonneg_left hc h0 h)
 
-lemma c1_nn (S : SeqDom) (α δ : ℝ) : 0 ≤ (S.toContSeq).c1 α δ := by
-  unfold Summation.ContSeq.c1
-  positivity
-
 open Classical in
 lemma restrBonds_eq_pi (Sset : Set (LBond S)) :
     restrBonds (N := N) Sset = ContinuousLinearMap.pi fun c => (if c ∈ Sset then (1 : ℂ) else 0) •
@@ -60,13 +60,6 @@ lemma restrBonds_eq_pi (Sset : Set (LBond S)) :
   rw [restr_apply]
   simp only [ContinuousLinearMap.pi_apply, smul_apply, ContinuousLinearMap.proj_apply]
   split_ifs <;> simp
-
-lemma restrBonds_idem (Sset : Set (LBond S)) :
-    (restrBonds (N := N) Sset).comp (restrBonds Sset) = restrBonds Sset := by
-  ext1 f
-  funext c
-  rw [ContinuousLinearMap.comp_apply, restr_apply, restr_apply]
-  split_ifs <;> simp_all
 
 lemma restrBonds_mem_lieC (Sset : Set (LBond S)) {μ : E} (hμ : ∀ c, μ c ∈ G.lieC) (c : LBond S) :
     restrBonds (N := N) Sset μ c ∈ G.lieC := by
@@ -188,9 +181,9 @@ theorem large_family (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S
   have hprod : 1 / γr * CIγ * C₀ ≤ CIγ * (1 + 2 * CU) := by
     have h1 : 1 / γr * CIγ ≤ CIγ := mul_le_of_le_one_left hCI hinv1
     exact mul_le_mul h1 hC₀le hC₀ hCI
-  have hq := c1_nn S (1 / 4) δI
-  have hh := c1_nn S (1 / 2) (δI / 4)
-  have hq4 := c1_nn S (1 / 4) (δI / 4)
+  have hq := CoreLean.WalkFamilies.c1_nonnegS S (1 / 4) δI
+  have hh := CoreLean.WalkFamilies.c1_nonnegS S (1 / 2) (δI / 4)
+  have hq4 := CoreLean.WalkFamilies.c1_nonnegS S (1 / 4) (δI / 4)
   have hθW : (S.toContSeq).c1 (1 / 4) δI * (S.L : ℝ) ^ (0 : ℤ).natAbs * N2 * (1 / γr * CIγ) * C₀ ≤
       (S.toContSeq).c1 (1 / 4) δI * N2 * CIγ * (1 + 2 * CU) := by
     have e1 : (S.toContSeq).c1 (1 / 4) δI * (S.L : ℝ) ^ (0 : ℤ).natAbs * N2 * (1 / γr * CIγ) * C₀ =
@@ -234,7 +227,7 @@ theorem large_family (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S
   · -- the expansion
     intro s hs Φ hΦ Γ0 ΓJ hR0l hR0r hRJl hRJr hL0 hLJ hΓe hΓ'e
     set R := restrBonds (N := N) Sset with hRdef
-    have hRR : R.comp R = R := restrBonds_idem Sset
+    have hRR : R.comp R = R := CoreLean.WalkFamilies.restr_idem Sset
     have hTe : IsWalkExpansion (fun q (_ : Quad S N) => idTerm hD Sset q) Φ R := by
       rw [hRdef, restrBonds_eq_pi]
       exact isWalkExpansion_id Sset (fun _ _ => Set.mem_univ _) Φ

@@ -1,6 +1,10 @@
-import CoreLean.RetainedFluctuationPropagatorLayer
-import CoreLean.RAF21
-import CoreLean.RelativeAverageG
+module
+
+public import CoreLean.RetainedFluctuationPropagatorLayer
+public import CoreLean.RAF21
+public import CoreLean.RelativeAverageG
+
+@[expose] public section
 
 /-! # `QH₁μ = μ` on the torus
 

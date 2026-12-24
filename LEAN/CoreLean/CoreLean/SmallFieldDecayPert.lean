@@ -14,9 +14,13 @@ The differences of the forms of `𝐔` and of `id` at `(μ, ν) = (e^φλ^*, e^{
 The constant `6L²` of the Laplacians replaces the core's `5L²`; under the core's choice `α₁ ≤ a_W` the condition holds
 (`ε = 8α₁`, `η = 2√NL⁴C₁C'₃α₁`), which is recorded where the constants are fixed.
 -/
-import CoreLean.SmallFieldDecay
-import CoreLean.RegularAverages
-import CoreLean.Hessian
+module
+
+public import CoreLean.SmallFieldDecay
+public import CoreLean.RegularAverages
+public import CoreLean.Hessian
+
+@[expose] public section
 
 open Finset
 open scoped Classical RealInnerProductSpace Matrix.Norms.L2Operator

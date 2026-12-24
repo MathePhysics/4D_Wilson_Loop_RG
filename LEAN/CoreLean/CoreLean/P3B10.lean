@@ -1,6 +1,10 @@
-import CoreLean.P3B8
-import CoreLean.P3B9
-import CoreLean.LayerPairMainStatement
+module
+
+public import CoreLean.P3B8
+public import CoreLean.P3B9
+public import CoreLean.LayerPairMainStatement
+
+@[expose] public section
 
 /-! # `lem:layer-pair`(i), P3B10: the deviation of the data of the moved configuration
 
@@ -214,7 +218,7 @@ theorem supported_deviation [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats
     have hScale : (T.L : ℝ) ^ 2 * α₀ * K ^ (d + 1) = α₀ * (a0 T / sp T.L T.k d) ^ 2 := by
       have hCancel : (T.L : ℝ) ^ 2 * K = 1 := by
         rw [hK, mul_inv_cancel₀ (pow_ne_zero 2 hLpos.ne')]
-      rw [fine_ratio_sq' T d, ← hK, pow_succ]
+      rw [CoreLean.RetainedStraddlingRegularity.fine_ratio_sq T d, ← hK, pow_succ]
       calc (T.L : ℝ) ^ 2 * α₀ * (K ^ d * K) = α₀ * K ^ d * ((T.L : ℝ) ^ 2 * K) := by ring
         _ = α₀ * K ^ d := by rw [hCancel, mul_one]
     have hPlR : ∀ ν' κ x, Lat (Lz (hS T)) 0 x → Rg (hS T) (d + 1) μ 0 x →
@@ -225,7 +229,7 @@ theorem supported_deviation [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats
       intro ν' κ x _ r₀ r₁ r₂ r₃
       by_cases hνκ : ν' = κ
       · subst κ
-        rw [plaq_self, Units.val_one, sub_self, hs_zero']
+        rw [plaq_self, Units.val_one, sub_self, CoreLean.SupportCont.hs_zero]
         have : (0 : ℝ) ≤ K := by positivity
         positivity
       · change _ ≤ (T.L : ℝ) ^ 2 * α₀ * K ^ (d + 1)

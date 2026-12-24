@@ -1,6 +1,10 @@
-import CoreLean.RetainedComparisonCritical
-import CoreLean.RetainedComparisonSegment
-import CoreLean.RetainedSupportInner
+module
+
+public import CoreLean.RetainedComparisonCritical
+public import CoreLean.RetainedComparisonSegment
+public import CoreLean.RetainedSupportInner
+
+@[expose] public section
 
 /-! The physical comparison of the minimisers of nested sequences. -/
 

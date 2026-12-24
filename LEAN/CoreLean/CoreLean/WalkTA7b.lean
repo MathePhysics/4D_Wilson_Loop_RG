@@ -1,6 +1,10 @@
-import CoreLean.WalkTA7a
-import CoreLean.WalkW2Holo
-import CoreLean.RelativeAverageAnalytic
+module
+
+public import CoreLean.WalkTA7a
+public import CoreLean.WalkW2Holo
+public import CoreLean.RelativeAverageAnalytic
+
+@[expose] public section
 
 /-! # Holomorphy of the transposed walk terms `k ↦ (0, a₀G'^T_ωD^*_{𝐔,μ}k, 0)`
 

@@ -6,7 +6,11 @@ invertibility of the compressed local block kernels at `𝐔` (`hX_cube`, `hY_cu
 
 * `hq_zero`, `XqA`, `YqA`, `CqA`, `first_remainder_block_fine`.
 -/
-import CoreLean.WalkBlockData
+module
+
+public import CoreLean.WalkBlockData
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

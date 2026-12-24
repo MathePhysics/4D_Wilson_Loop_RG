@@ -8,9 +8,13 @@ The `ℓ^∞`-distance of `y'` from `z` exceeds `¼Ma_j`, so its `ℓ¹`-distanc
 
 * `hinner_of`.
 -/
-import CoreLean.WalkCubeDistF
-import CoreLean.WalkFBound
-import CoreLean.WalkProjDiffBB
+module
+
+public import CoreLean.WalkCubeDistF
+public import CoreLean.WalkFBound
+public import CoreLean.WalkProjDiffBB
+
+@[expose] public section
 
 open Set
 

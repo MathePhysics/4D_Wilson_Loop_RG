@@ -1,5 +1,9 @@
-import CoreLean.RetainedPairSpaceLayers
-import CoreLean.UnitWalksStatement
+module
+
+public import CoreLean.RetainedPairSpaceLayers
+public import CoreLean.UnitWalksStatement
+
+@[expose] public section
 
 /-! # `def:layer-pair`(i) and the statement of `lem:layer-pair`(vi)
 

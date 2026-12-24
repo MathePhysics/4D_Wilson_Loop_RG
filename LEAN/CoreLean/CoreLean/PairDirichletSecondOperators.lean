@@ -1,4 +1,8 @@
-import CoreLean.PairDirichletBackgroundOperatorAnalytic
+module
+
+public import CoreLean.PairDirichletBackgroundOperatorAnalytic
+
+@[expose] public section
 
 /-! The supported operators for the second equation. -/
 

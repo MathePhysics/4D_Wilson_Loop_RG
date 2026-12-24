@@ -1,12 +1,16 @@
-import CoreLean.Hessian
-import CoreLean.RetainedUnitForm
-import CoreLean.WilsonLoop.Core.CoordinateSetting
-import CoreLean.WilsonLoop.Core.RegularDataBridge
-import CoreLean.WilsonLoop.Core.RegularFields
-import CoreLean.WilsonLoop.Core.SequenceTruncate
-import CoreLean.WilsonLoop.Core.StepBackground
-import CoreLean.WilsonLoop.Core.StepSetting
-import CoreLean.WilsonLoop.Core.UnitForm
+module
+
+public import CoreLean.Hessian
+public import CoreLean.RetainedUnitForm
+public import CoreLean.WilsonLoop.Core.CoordinateSetting
+public import CoreLean.WilsonLoop.Core.RegularDataBridge
+public import CoreLean.WilsonLoop.Core.RegularFields
+public import CoreLean.WilsonLoop.Core.SequenceTruncate
+public import CoreLean.WilsonLoop.Core.StepBackground
+public import CoreLean.WilsonLoop.Core.StepSetting
+public import CoreLean.WilsonLoop.Core.UnitForm
+
+@[expose] public section
 
 /-!
 # The data of the form of the unit lattice of a step

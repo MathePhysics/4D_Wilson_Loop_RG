@@ -13,8 +13,12 @@ The statement is made for the values of the forms at the two bonds `b = (z, z + 
 `b' = (z + e_μ, z + e_μ + e_ν)` which form one difference, with the bounds `eq:cube-setting` at `z` as
 hypotheses; the norm is the operator norm, and `v(z)`, `v(z + e_μ)` are unitary.
 -/
-import CoreLean.Psi
-import CoreLean.SupportContinuation
+module
+
+public import CoreLean.Psi
+public import CoreLean.SupportContinuation
+
+@[expose] public section
 
 open NormedSpace
 open scoped Matrix.Norms.L2Operator

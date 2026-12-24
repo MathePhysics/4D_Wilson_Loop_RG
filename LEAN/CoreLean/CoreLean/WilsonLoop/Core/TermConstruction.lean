@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.Core.Density
+module
+
+public import CoreLean.WilsonLoop.Core.Density
+
+@[expose] public section
 
 /-!
 # Building terms of a density — from the components of the state, and by changing the integrand

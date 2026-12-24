@@ -1,4 +1,8 @@
-import CoreLean.SA2i
+module
+
+public import CoreLean.SA2i
+
+@[expose] public section
 
 /-! # `lem:space-admissible`, SA2j: the size bound for `(e^{ia₀m(A')}U, m(K), m(ψ), m(p''))`
 

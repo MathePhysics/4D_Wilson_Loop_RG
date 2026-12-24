@@ -1,4 +1,8 @@
-import CoreLean.LAPairDefEq
+module
+
+public import CoreLean.LAPairDefEq
+
+@[expose] public section
 
 /-! # The transported function of a chart is at most three times the function
 

@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.Core.FamilyInsertions
+module
+
+public import CoreLean.WilsonLoop.Core.FamilyInsertions
+
+@[expose] public section
 
 /-!
 # The expansion of the word of a family in the localisation parameters, at its factors

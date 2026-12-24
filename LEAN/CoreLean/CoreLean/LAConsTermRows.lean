@@ -1,5 +1,9 @@
-import CoreLean.LAConsTermQuad
-import CoreLean.RemCubeTermRows
+module
+
+public import CoreLean.LAConsTermQuad
+public import CoreLean.RemCubeTermRows
+
+@[expose] public section
 
 /-! # The terms of the constituents at the quadruples of a family, with the rows
 

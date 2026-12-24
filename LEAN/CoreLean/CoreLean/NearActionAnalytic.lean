@@ -1,5 +1,9 @@
-import CoreLean.CubicGradient
-import CoreLean.NearActionTerm
+module
+
+public import CoreLean.CubicGradient
+public import CoreLean.NearActionTerm
+
+@[expose] public section
 
 /-! # The action terms are holomorphic
 

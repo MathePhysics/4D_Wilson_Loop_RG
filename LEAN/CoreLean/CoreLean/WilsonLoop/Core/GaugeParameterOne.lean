@@ -1,6 +1,10 @@
-import CoreLean.Norms
-import CoreLean.WilsonLoop.Core.HessianNearOne
-import CoreLean.WilsonLoop.Core.StepOperators
+module
+
+public import CoreLean.Norms
+public import CoreLean.WilsonLoop.Core.HessianNearOne
+public import CoreLean.WilsonLoop.Core.StepOperators
+
+@[expose] public section
 
 /-!
 # The gauge parameter at the trivial configuration

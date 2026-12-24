@@ -1,9 +1,13 @@
-import CoreLean.RetainedSupportMovedRealJoin
-import CoreLean.RetainedSupportMovedContinuation
-import CoreLean.RetainedSupportInner
-import CoreLean.RetainedBackgroundMovedDataRegular
-import CoreLean.RetainedSupportedInnerAssembly
-import CoreLean.RetainedBackgroundUniformBudgets
+module
+
+public import CoreLean.RetainedSupportMovedRealJoin
+public import CoreLean.RetainedSupportMovedContinuation
+public import CoreLean.RetainedSupportInner
+public import CoreLean.RetainedBackgroundMovedDataRegular
+public import CoreLean.RetainedSupportedInnerAssembly
+public import CoreLean.RetainedBackgroundUniformBudgets
+
+@[expose] public section
 
 /-! Uniform supported background reconstruction and its continuation identity. -/
 
@@ -758,7 +762,7 @@ theorem retained_support_moved_minimiser_uniform_of_charts_with (hG : G.LieInput
     intro x y hy hx
     exact retained_support_wide_contains T hWideW (T.ef x) y hy
       (hx.trans (mul_le_mul_of_nonneg_right (by norm_num) (Lattices.sp_pos T.Lpos 1).le))
-  have hSize := constraintRemainder_level_size T (show 2 ≤ T.mM from hm₁)
+  have hSize := CoreLean.SFBounds.hn_of_mM T (show 2 ≤ T.mM from hm₁)
   have hRegR := retained_supported_regularField_mono hG T Wf U₀ hBε hReg
   obtain ⟨hIn,hReal⟩ := hJoin T hTL hRM₅ Wf Ω hΩ hCollar U₀ V₀ D F₀ δ βb B₆'
     hRegR d.nearby d.inner d.phase d.rows

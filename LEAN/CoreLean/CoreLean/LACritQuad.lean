@@ -1,8 +1,14 @@
-import CoreLean.LAPairQY
-import CoreLean.GridDom1
-import CoreLean.RelativeAverageCov
-import CoreLean.AverageHoloLogRel
-import CoreLean.WalkProductI
+module
+
+public import CoreLean.LAPairQY
+public import CoreLean.RelativeAverageCov
+public import CoreLean.AverageHoloLogRel
+public import CoreLean.WalkProductI
+public import CoreLean.GridUIP
+public import CoreLean.GridReal
+public import CoreLean.GridDom1
+
+@[expose] public section
 
 /-! # The quadruple of the critical pair and its transform
 
@@ -45,9 +51,9 @@ theorem admissible_QXT_eqOn [NeZero N] {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L �
     Admissible hD RW (QXT (hM := hM) (hR := hR) (N := N) G ccube cE RX γ β) W Φ' := by
   intro q r hq hr hsub
   have hC : GridMaps.SiteCorr (enl q (r + 9)) (enl q (r + 9)) :=
-    ⟨id, fun _ hy => hy, fun _ _ _ _ => rfl, fun _ _ _ _ _ => rfl⟩
+    ⟨1, id, fun _ hy => hy, fun _ _ _ _ => rfl, fun _ _ _ _ _ => rfl⟩
   exact GridMaps.QXT_corr (S := S) (S' := S) rfl rfl G ccube cE RX γ β q q r rfl
-    ⟨id, fun _ hy => hy, fun _ _ _ _ => rfl, fun _ _ _ _ _ => rfl⟩ Φ Φ' (hE.mono hsub) (h q r hq hr hsub)
+    ⟨1, id, fun _ hy => hy, fun _ _ _ _ => rfl, fun _ _ _ _ _ => rfl⟩ Φ Φ' (hE.mono hsub) (h q r hq hr hsub)
 
 /-- **The quadruple `(𝐔, 0, 0, p)`.** -/
 theorem critQuad_move (U : Config N (SequenceAverages.N0 S)) (p : Form1 N (SequenceAverages.N0 S)) :

@@ -1,4 +1,8 @@
-import CoreLean.UnitLatticeIVIsoPairs
+module
+
+public import CoreLean.UnitLatticeIVIsoPairs
+
+@[expose] public section
 
 /-! # `thm:unit-lattice`(iv), Covariance
 

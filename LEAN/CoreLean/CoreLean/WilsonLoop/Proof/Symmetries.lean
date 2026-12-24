@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Proof.LoopSymmetry
-import CoreLean.WilsonLoop.RGConstruction
+module
+
+public import CoreLean.WilsonLoop.Proof.LoopSymmetry
+public import CoreLean.WilsonLoop.RGConstruction
+
+@[expose] public section
 
 /-!
 # Symmetries of the renormalised expectations

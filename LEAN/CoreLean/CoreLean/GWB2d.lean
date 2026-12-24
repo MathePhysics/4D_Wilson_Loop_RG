@@ -1,7 +1,11 @@
-import CoreLean.GWB2c
-import CoreLean.GWG2
-import CoreLean.SupW14
-import CoreLean.SBW9
+module
+
+public import CoreLean.GWB2c
+public import CoreLean.GWG2
+public import CoreLean.SupW14
+public import CoreLean.SBW9
+
+@[expose] public section
 
 /-! # `lem:g-walks`: `𝒢_□` as a block bound in `□̃⁴`
 

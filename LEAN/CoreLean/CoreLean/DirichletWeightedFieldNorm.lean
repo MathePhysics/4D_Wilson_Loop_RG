@@ -1,4 +1,8 @@
-import CoreLean.PropagatorsCorVectorPlainWeighted
+module
+
+public import CoreLean.PropagatorsCorVectorPlainWeighted
+
+@[expose] public section
 
 /-! The weighted field-and-gradient norm for the first-order correction. -/
 
@@ -19,15 +23,15 @@ local notation "weight[" ρ "," p "," z "]" => Real.exp (ρ * dB S p z)
 set_option quotPrecheck false in
 local notation "block[" p "]" => Blk S.toDomSeq (S.toDomSeq.sc (p : Bp S).1) p.1
 
-private abbrev FieldSample (S : SeqDom) :=
+abbrev FieldSample (S : SeqDom) :=
   ((Σ p : Bp S, {x : Site (SequenceAverages.N0 S) // x ∈ Blk S.toDomSeq (S.toDomSeq.sc p.1) p.1}) ×
     Fin 4) × Option (Bool × Fin 4)
 
-private def fieldSampleNonempty (S : SeqDom) : (Finset.univ : Finset (FieldSample S)).Nonempty := by
+def fieldSampleNonempty (S : SeqDom) : (Finset.univ : Finset (FieldSample S)).Nonempty := by
   let p : Bp S := ⟨bc S.toDomSeq 0, bc_mem_detB S 0⟩
   exact ⟨((⟨p, ⟨0, mem_blk_bc S 0⟩⟩, 0), none), Finset.mem_univ _⟩
 
-private def weightedFieldSample (V : Config N (SequenceAverages.N0 S)) (ρ : ℝ) (base : Bp S)
+def weightedFieldSample (V : Config N (SequenceAverages.N0 S)) (ρ : ℝ) (base : Bp S)
     (o : FieldSample S) : Forms →ₗ[ℂ] Mat :=
   let p := o.1.1.1
   let i := o.1.2

@@ -1,7 +1,11 @@
-import CoreLean.RetainedLandauOperatorsTransposed
-import CoreLean.RetainedLandauOperatorsLayerAlgebra
-import CoreLean.RetainedLandauOperatorsMinimiser
-import CoreLean.RetainedFluctuationPropagatorRealCurrent
+module
+
+public import CoreLean.RetainedLandauOperatorsTransposed
+public import CoreLean.RetainedLandauOperatorsLayerAlgebra
+public import CoreLean.RetainedLandauOperatorsMinimiser
+public import CoreLean.RetainedFluctuationPropagatorRealCurrent
+
+@[expose] public section
 
 /-! The gauge identities and the positive variational problem at the physical current. -/
 

@@ -1,4 +1,8 @@
-import CoreLean.RetainedCriticalSupportedEstimates
+module
+
+public import CoreLean.RetainedCriticalSupportedEstimates
+
+@[expose] public section
 
 /-! Uniform radii and linear bounds for the continued critical move. -/
 

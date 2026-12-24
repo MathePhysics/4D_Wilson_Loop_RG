@@ -1,7 +1,11 @@
-import CoreLean.SS6f
-import CoreLean.LP4l
-import CoreLean.LP5f
-import CoreLean.P3B21
+module
+
+public import CoreLean.SS6f
+public import CoreLean.LP4l
+public import CoreLean.LP5f
+public import CoreLean.P3B21
+
+@[expose] public section
 
 /-! # `prop:space-stability`(ii), SS6g: the plaquettes of `e^{ia₀𝓗_B}U₀` on `Z^{∼−1}`
 

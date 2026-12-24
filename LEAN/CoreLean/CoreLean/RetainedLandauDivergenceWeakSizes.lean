@@ -1,4 +1,8 @@
-import CoreLean.RetainedLandauDivergenceVertexBounds
+module
+
+public import CoreLean.RetainedLandauDivergenceVertexBounds
+
+@[expose] public section
 
 /-! Weighted normalization of the two quantitative weak vertex estimates. -/
 

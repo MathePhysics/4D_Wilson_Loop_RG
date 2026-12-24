@@ -1,5 +1,9 @@
-import CoreLean.SBW30
-import CoreLean.SBW18
+module
+
+public import CoreLean.SBW30
+public import CoreLean.SBW18
+
+@[expose] public section
 
 /-! # `lem:scalar-block-inverse-walks`: the block bound of `𝒵'_□` at the configurations small on `□̃⁹`
 
@@ -155,7 +159,7 @@ theorem Z2_HB_adm (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput)
       ∑ z : Bp (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM),
         Real.exp (-(thetaC S N / 2 * dB (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) y z)) ≤
           (S.toContSeq).c1 1 (dirichletBlockRate S N) := fun y =>
-    (block_sum_of_rate_le' (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) hη
+    (CoreLean.WalkLocal.block_sum_of_rate_le (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) hη
       (by unfold dirichletBlockRate; linarith) hTRM y).trans_eq
       (c1_cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM _ _)
   have hcT : 0 ≤ (S.toContSeq).c1 1 (dirichletBlockRate S N) := by unfold Summation.ContSeq.c1; positivity

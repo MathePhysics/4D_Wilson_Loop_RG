@@ -4,7 +4,11 @@ action of `GaugedCovariance.lean`. If `W = c^g` and `U_{Y'}(𝖵_W) = c^{ḡ}` (
 `lem:complex-minimisers`(iii), with `ḡ(x) = g(y)` on the block of `y ∈ 𝐁'`), then `W = U_{Y'}(𝖵_W)^{g₀}` with
 `g₀ = gḡ⁻¹` (`transform_base`), and `g₀` is trivial at the points of `𝐁'`, where `ḡ = g` (`g0_trivial`).
 -/
-import CoreLean.GaugedCovariance
+module
+
+public import CoreLean.GaugedCovariance
+
+@[expose] public section
 
 noncomputable section
 

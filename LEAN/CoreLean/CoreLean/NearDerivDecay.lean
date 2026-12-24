@@ -1,10 +1,14 @@
-import CoreLean.NearDerivGeom
-import CoreLean.NearDerivNorm
-import CoreLean.CubeHolder
-import CoreLean.SFShellDecay
-import CoreLean.LocalUnitsSource
-import CoreLean.SFFarTerm
-import CoreLean.SS4a
+module
+
+public import CoreLean.NearDerivGeom
+public import CoreLean.NearDerivNorm
+public import CoreLean.CubeHolder
+public import CoreLean.SFShellDecay
+public import CoreLean.LocalUnitsSource
+public import CoreLean.SFFarTerm
+public import CoreLean.SS4a
+
+@[expose] public section
 
 /-! # `prop:near-derivatives`: the field of the data, `eq:near-field-derivative`
 

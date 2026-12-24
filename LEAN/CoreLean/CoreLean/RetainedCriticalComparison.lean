@@ -1,6 +1,10 @@
-import CoreLean.RetainedCriticalComparisonStatement
-import CoreLean.RetainedCriticalNearbyChart
-import CoreLean.RetainedFunctional
+module
+
+public import CoreLean.RetainedCriticalComparisonStatement
+public import CoreLean.RetainedCriticalNearbyChart
+public import CoreLean.RetainedFunctional
+
+@[expose] public section
 
 /-! The uniform critical chart gives a real preimage for every small
 Landau competitor and the uniqueness of the zero-move representative. -/

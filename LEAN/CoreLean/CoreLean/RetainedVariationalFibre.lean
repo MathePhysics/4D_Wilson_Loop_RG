@@ -1,5 +1,9 @@
-import CoreLean.RetainedVariationalRepresentative
-import CoreLean.RetainedVariationalNeighbourhood
+module
+
+public import CoreLean.RetainedVariationalRepresentative
+public import CoreLean.RetainedVariationalNeighbourhood
+
+@[expose] public section
 
 /-! The relative average describes the fibres of the physical layer data. -/
 

@@ -1,6 +1,10 @@
-import CoreLean.BoxData3
-import CoreLean.ChartLog
-import CoreLean.NearZoneReal
+module
+
+public import CoreLean.BoxData3
+public import CoreLean.ChartLog
+public import CoreLean.NearZoneReal
+
+@[expose] public section
 
 /-! # `lem:nested-boxes`: the data of the larger box on the smaller one, the top layer
 

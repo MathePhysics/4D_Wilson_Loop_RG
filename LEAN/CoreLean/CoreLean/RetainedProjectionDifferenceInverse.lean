@@ -1,6 +1,10 @@
-import CoreLean.RetainedProjectionDifferenceBlockInverse
-import CoreLean.RetainedProjectionDifferenceInverseCoefficient
-import CoreLean.RetainedProjectionDifferenceKernel
+module
+
+public import CoreLean.RetainedProjectionDifferenceBlockInverse
+public import CoreLean.RetainedProjectionDifferenceInverseCoefficient
+public import CoreLean.RetainedProjectionDifferenceKernel
+
+@[expose] public section
 
 /-! The block inverse assertion with its physical coefficient and rate. -/
 

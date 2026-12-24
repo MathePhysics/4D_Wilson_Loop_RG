@@ -8,10 +8,14 @@
   `‖ϖA₀‖ ≤ B_g‖ϖJ‖`, `‖ϖλ_{A₀}‖ ≤ (B_g + B_g²)‖ϖA₀‖`, `‖ϖ∇λ_{A₀}‖ ≤ B_h(½)‖A₀‖_{½} + B_g²‖ϖA₀‖`, and
   `‖A₀‖_{½} ≤ B'_h(½)‖ϖJ‖`.
 -/
-import Mathlib.Analysis.SpecificLimits.Normed
-import Mathlib.Tactic.NoncommRing
-import Mathlib.Analysis.Complex.Basic
-import Mathlib.Analysis.Normed.Operator.Basic
+module
+
+public import Mathlib.Analysis.SpecificLimits.Normed
+public import Mathlib.Tactic.NoncommRing
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Analysis.Normed.Operator.Basic
+
+@[expose] public section
 
 noncomputable section
 

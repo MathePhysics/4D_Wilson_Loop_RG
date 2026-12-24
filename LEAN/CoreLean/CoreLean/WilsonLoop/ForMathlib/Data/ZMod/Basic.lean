@@ -1,4 +1,8 @@
-import Mathlib.Data.ZMod.Basic
+module
+
+public import Mathlib.Data.ZMod.Basic
+
+@[expose] public section
 
 /-!
 # The value of a predecessor in `ZMod`, the reflection of an initial segment, and countability

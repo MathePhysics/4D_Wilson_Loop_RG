@@ -1,6 +1,12 @@
-import CoreLean.LAKCube15
-import CoreLean.CubeAsm2
-import CoreLean.LAIIF16
+module
+
+public import CoreLean.CubeAsm2
+public import CoreLean.LAKCube12
+public import CoreLean.LAKCube15
+public import CoreLean.LAA2Final
+public import CoreLean.LAIIF6
+
+@[expose] public section
 
 /-! # The identity of the functions of corresponding cubes in the form asked by `VpairQ_grid_crit3`
 
@@ -66,7 +72,7 @@ theorem hKC_grid {Gg : GaugeGroup N} {hG : Gg.LieInput} (hGc : IsClosed Gg.mats)
     (hconn : IsConnected (Gg.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hN : 1 ≤ N) (R₀ : SeqDom)
     (hL11 : 11 ≤ R₀.L) (P₀ : DerivedConstants hG R₀.L) (hP₀ : P₀.Good) :
     ∃ a Cct c₀ : ℝ, 0 < a ∧ 0 < Cct ∧ 0 < c₀ ∧
-    ∀ (G : WGrid) (hmM : G.S'.mM = G.S.mM)
+    ∀ (G : WGrid) [G.DirFixed] (hmM : G.S'.mM = G.S.mM)
       (hvd : G.τ.isId = false → ∀ μ, ((G.S.L ^ (G.S.mM + G.n) : ℕ) : ℤ) ∣ G.τ.v μ)
       (hdN : G.S.L ^ (G.S.mM + G.n) ∣ SequenceAverages.N0 G.T)
       (hdN' : G.S.L ^ (G.S.mM + G.n) ∣ SequenceAverages.N0 G.T')
@@ -174,7 +180,7 @@ theorem hKC_grid {Gg : GaugeGroup N} {hG : Gg.LieInput} (hGc : IsClosed Gg.mats)
   obtain ⟨c₀S, Ccu, hc₀S, hCcu, hSet⟩ := cube_terms_setting Gg hG hGc hconn hN R₀ hL11 P₀ hP₀
   obtain ⟨c₀T, hc₀T, hTG⟩ := cube_theta_Gc Gg hG hGc hconn hN R₀ P₀ hP₀
   refine ⟨a, Cct, min c₀S c₀T, ha, hCct, lt_min hc₀S hc₀T, ?_⟩
-  intro G hmM hvd hdN hdN' hTM hTM' hmn hmn' hMs hMs' h3s Y hR OD OD' hNt hR27 hΩ2 hL15 hn1 Q hmcS Q' hQ' hSL hSame
+  intro G _ hmM hvd hdN hdN' hTM hTM' hmn hmn' hMs hMs' h3s Y hR OD OD' hNt hR27 hΩ2 hL15 hn1 Q hmcS Q' hQ' hSL hSame
     hϱ hM hβd αt₀ αt₁ hα₀ hα₁ hα₀a hα₁a α₀ α₁ hαg₀ hαg₁ hsmα E E' hE hreg β β' hβ cZ cZ' gg gg' Uc U₀ Fc Uc' U₀' Fc' ch ch' hgw hgh
     hgw' hgh' C₁₇ η hC₁₇ h16 hη hC1 hC2 hcube hcube'
   subst hQ'
@@ -192,7 +198,9 @@ theorem hKC_grid {Gg : GaugeGroup N} {hG : Gg.LieInput} (hGc : IsClosed Gg.mats)
   have hFS : CubeFieldSmall Gg G.S G.n c.1 (pairConfig G.S (cubeCritQ hG G.S G.n Uc c.1)) Q.βd η H := hPK
   rw [formProj_of_mem hG hFS.1]
   have hH : ∀ y ∈ G.X, ∀ ν, formProj hG H' ν (G.τ.map y) = H ν y := fun y hy ν => by
-    rw [formProj_apply, hC.1 y hy ν]
+    have e := hC.1 y hy ν
+    rw [G.σ_fix ν] at e
+    rw [formProj_apply, e]
     exact lieCProj_coe hG (hFS.1 ν y)
   -- the gauge of the cube in the first setting
   have hM6 : 6 ≤ G.S.L ^ G.S.mM := by

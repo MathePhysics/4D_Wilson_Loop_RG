@@ -1,5 +1,9 @@
-import CoreLean.RetainedComplexCurrent
-import CoreLean.UnitLocalField
+module
+
+public import CoreLean.RetainedComplexCurrent
+public import CoreLean.UnitLocalField
+
+@[expose] public section
 
 /-! The moved configurations enter each local averaging chart at the scale
 of that row. -/

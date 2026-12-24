@@ -1,5 +1,9 @@
-import CoreLean.RetainedBlockComposition
-import CoreLean.DeterminingBlockCutoff
+module
+
+public import CoreLean.RetainedBlockComposition
+public import CoreLean.DeterminingBlockCutoff
+
+@[expose] public section
 
 /-! # The field norm `N_y` from cut-up Hölder norms
 

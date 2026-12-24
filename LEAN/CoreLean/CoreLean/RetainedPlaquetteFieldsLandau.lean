@@ -1,5 +1,9 @@
-import CoreLean.RetainedPlaquetteFieldsGeneral
-import CoreLean.RetainedCriticalRegularSolution
+module
+
+public import CoreLean.RetainedPlaquetteFieldsGeneral
+public import CoreLean.RetainedCriticalRegularSolution
+
+@[expose] public section
 
 /-! The Landau induction for the physical continuation on a support. -/
 

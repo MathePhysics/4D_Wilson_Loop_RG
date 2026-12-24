@@ -11,7 +11,11 @@ positive for `J ≠ 0` with values in `𝔤` (`TU_pos_torus`). By polarisation a
 * `piF1_lie`, `lie_decomp_unique`, `lie_of_pair_real`;
 * `DeltaA_Gs_pos_torus`.
 -/
-import CoreLean.SFTUReal
+module
+
+public import CoreLean.SFTUReal
+
+@[expose] public section
 
 open Finset Matrix
 open scoped Matrix.Norms.L2Operator
@@ -164,7 +168,7 @@ theorem DeltaA_Gs_pos_torus (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : Ga
   have hΔpos : ∀ J, (∀ μ x, J μ x ∈ G.lie) → J ≠ 0 →
       (pairForm1 a (Δ J) J).im = 0 ∧ 0 < (pairForm1 a (Δ J) J).re := by
     intro J hJ hJ0
-    have hJc : ∀ μ x, J μ x ∈ G.lieC := fun μ x => AverageHolo.lie_subset_lieC' (hJ μ x)
+    have hJc : ∀ μ x, J μ x ∈ G.lieC := fun μ x => CoreLean.GaugeGroup.lie_subset_lieC (hJ μ x)
     have hJh : ∀ μ x, (J μ x)ᴴ = J μ x := fun μ x => (hJ μ x).1
     obtain ⟨him, hre⟩ := hpos hXr J hJ hJ0
     have e : pairForm1 a (Δ J) J = ((SequenceAverages.a0 S ^ 2 / N : ℝ) : ℂ) * pair1V S J (TU S hG X (Wf S (cfgX X)) (QOpc S X) J) := by
@@ -181,8 +185,8 @@ theorem DeltaA_Gs_pos_torus (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : Ga
     · exact (hΔpos Z hZ hZ0).1
   have hbil : ∀ J K, (∀ μ x, J μ x ∈ G.lie) → (∀ μ x, K μ x ∈ G.lie) → (pairForm1 a (Δ J) K).im = 0 := by
     intro J K hJ hK'
-    have hJc : ∀ μ x, J μ x ∈ G.lieC := fun μ x => AverageHolo.lie_subset_lieC' (hJ μ x)
-    have hKc : ∀ μ x, K μ x ∈ G.lieC := fun μ x => AverageHolo.lie_subset_lieC' (hK' μ x)
+    have hJc : ∀ μ x, J μ x ∈ G.lieC := fun μ x => CoreLean.GaugeGroup.lie_subset_lieC (hJ μ x)
+    have hKc : ∀ μ x, K μ x ∈ G.lieC := fun μ x => CoreLean.GaugeGroup.lie_subset_lieC (hK' μ x)
     have h1 := hq (J + K) (fun μ x => hG.add_mem _ (hJ μ x) _ (hK' μ x))
     have h2 := hq J hJ
     have h3 := hq K hK'
@@ -195,13 +199,13 @@ theorem DeltaA_Gs_pos_torus (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : Ga
   have hpres : ∀ J, (∀ μ x, J μ x ∈ G.lie) → ∀ μ x, piF1 hG Set.univ (Δ J) μ x ∈ G.lie := fun J hJ =>
     lie_of_pair_real S hG (fun μ x => QLieC.piF1_mem hG _ _ μ x) fun K hK => by
       rw [CriticalSequence.piF1_symm hG _ _ (Δ J) K,
-        piF1_lie S hG (fun μ x => AverageHolo.lie_subset_lieC' (hK μ x))]
+        piF1_lie S hG (fun μ x => CoreLean.GaugeGroup.lie_subset_lieC (hK μ x))]
       exact hbil J K hJ hK
   -- `G`
   have hKG : IsUnit (ckern (piF1 hG Set.univ) Δ) := Gs_exists S hG X hUc hW' hK hT hM ha hUu
   have hP := piF1_idem hG (Set.univ : Set (Site NF))
   intro J hJ hJ0
-  have hJc : ∀ μ x, J μ x ∈ G.lieC := fun μ x => AverageHolo.lie_subset_lieC' (hJ μ x)
+  have hJc : ∀ μ x, J μ x ∈ G.lieC := fun μ x => CoreLean.GaugeGroup.lie_subset_lieC (hJ μ x)
   set v := Gs S hG (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (cfgX X) 1 Set.univ ha J
   have hv : v = cinv (piF1 hG Set.univ) Δ J := rfl
   have hvP : piF1 hG Set.univ v = v := by rw [hv]; exact P_cinv hP J
@@ -210,7 +214,7 @@ theorem DeltaA_Gs_pos_torus (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : Ga
   choose A hA B hB hAB _ _ using fun μ x => RelativeAverage.lieC_parts (hvc μ x)
   have hvAB : v = (fun μ x => A μ x) + Complex.I • (fun μ x => B μ x) := by
     funext μ x; simp only [Pi.add_apply, Pi.smul_apply]; exact hAB μ x
-  have hBc : ∀ μ x, B μ x ∈ G.lieC := fun μ x => AverageHolo.lie_subset_lieC' (hB μ x)
+  have hBc : ∀ μ x, B μ x ∈ G.lieC := fun μ x => CoreLean.GaugeGroup.lie_subset_lieC (hB μ x)
   have hdec : ∀ μ x, J μ x = piF1 hG Set.univ (Δ (fun μ x => A μ x)) μ x +
       Complex.I • piF1 hG Set.univ (Δ (fun μ x => B μ x)) μ x := fun μ x => by
     rw [← hΔv, hvAB, map_add, map_smul, map_add, map_smul]

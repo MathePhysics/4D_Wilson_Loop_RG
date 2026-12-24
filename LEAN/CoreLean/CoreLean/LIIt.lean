@@ -1,5 +1,9 @@
-import CoreLean.LIIs
-import CoreLean.LP5p
+module
+
+public import CoreLean.LIIs
+public import CoreLean.LP5p
+
+@[expose] public section
 
 /-! # `lem:layer-pair`(ii) repaired, LIIt: the statement in the setting
 

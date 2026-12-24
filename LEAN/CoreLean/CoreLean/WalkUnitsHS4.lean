@@ -12,7 +12,11 @@ Hölder bound of `ζE'u` on the given sequence.
   `commE_gauge` within `3sM`, the vanishing outside);
 * `S_level_HP`: `S_level_H` with the locality on a set `P` of sites of the blocks of `ptsQ`.
 -/
-import CoreLean.WalkUnitsHE
+module
+
+public import CoreLean.WalkUnitsHE
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

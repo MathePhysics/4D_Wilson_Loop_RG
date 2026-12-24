@@ -1,4 +1,8 @@
-import CoreLean.DD1b
+module
+
+public import CoreLean.DD1b
+
+@[expose] public section
 
 /-! # `lem:direct-division` (part 3): the gauge covariance and the locality of the restricted pairs
 

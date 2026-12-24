@@ -16,7 +16,11 @@ expansion with `C_𝗆 = 2¹¹` (`expansion`) and the bounds of its proof (`expa
 Not formalised: the holomorphy of `Z`, the statements on `G` (`lem:chart`(ii), (iii)), and the
 inverses.
 -/
-import CoreLean.Psi
+module
+
+public import CoreLean.Psi
+
+@[expose] public section
 
 open NormedSpace
 open scoped Matrix.Norms.L2Operator

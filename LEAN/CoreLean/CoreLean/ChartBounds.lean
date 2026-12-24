@@ -11,11 +11,15 @@ is the supremum of its entries (`l2_opNorm_diagonal`), its Hilbert–Schmidt nor
 `hs_unitary_mul`). The scalar bounds are `norm_exp_I_mul_ofReal_sub_one` and Jordan's inequality
 `Real.mul_le_sin`.
 -/
-import Mathlib.Analysis.Matrix.Spectrum
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
-import Mathlib.Analysis.Normed.Algebra.MatrixExponential
-import CoreLean.OpNorm
-import CoreLean.Norms
+module
+
+public import Mathlib.Analysis.Matrix.Spectrum
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
+public import Mathlib.Analysis.Normed.Algebra.MatrixExponential
+public import CoreLean.OpNorm
+public import CoreLean.Norms
+
+@[expose] public section
 
 open NormedSpace Matrix
 open scoped Matrix.Norms.L2Operator

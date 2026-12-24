@@ -1,4 +1,8 @@
-import CoreLean.RetainedLandauGaugeRemainder
+module
+
+public import CoreLean.RetainedLandauGaugeRemainder
+
+@[expose] public section
 
 /-! A product-space representation of the weighted gauge correction norm. -/
 

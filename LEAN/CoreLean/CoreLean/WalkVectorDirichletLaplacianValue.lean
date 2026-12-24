@@ -1,7 +1,11 @@
-import CoreLean.WalkVectorDirichletEllipticRemainder
-import CoreLean.WalkVectorDirichletConstraintValue
-import CoreLean.WalkVectorDirichletCurvatureValue
-import CoreLean.WalkVectorDirichletProjectionValue
+module
+
+public import CoreLean.WalkVectorDirichletEllipticRemainder
+public import CoreLean.WalkVectorDirichletConstraintValue
+public import CoreLean.WalkVectorDirichletCurvatureValue
+public import CoreLean.WalkVectorDirichletProjectionValue
+
+@[expose] public section
 
 /-! The pointwise Laplacian of the retained vector inverse. -/
 

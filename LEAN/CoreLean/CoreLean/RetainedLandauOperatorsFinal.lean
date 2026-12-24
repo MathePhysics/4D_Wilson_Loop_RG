@@ -1,8 +1,12 @@
-import CoreLean.RetainedLandauOperatorsLargeTorus
-import CoreLean.RetainedLandauOperatorsLayerBounds
-import CoreLean.RetainedLandauOperatorsRoughGradient
-import CoreLean.RetainedLandauOperatorsGreenPointwise
-import CoreLean.WalkBlockInvSum
+module
+
+public import CoreLean.RetainedLandauOperatorsLargeTorus
+public import CoreLean.RetainedLandauOperatorsLayerBounds
+public import CoreLean.RetainedLandauOperatorsRoughGradient
+public import CoreLean.RetainedLandauOperatorsGreenPointwise
+public import CoreLean.WalkBlockInvSum
+
+@[expose] public section
 
 /-! The uniform analytic estimates and the Landau operator theorem. -/
 

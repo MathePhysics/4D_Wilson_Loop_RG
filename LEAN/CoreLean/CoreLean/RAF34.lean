@@ -1,7 +1,12 @@
-import CoreLean.RAF33
-import CoreLean.DD5
-import CoreLean.RetainedUnitLatticeFinal
-import CoreLean.RetainedUnitFormTrivialReblock
+module
+
+public import CoreLean.RAF33
+public import CoreLean.StepDataExist
+public import CoreLean.DD5
+public import CoreLean.RetainedUnitLatticeFinal
+public import CoreLean.RetainedUnitFormTrivialReblock
+
+@[expose] public section
 
 /-! # `prop:action-fluctuation`
 
@@ -16,6 +21,7 @@ setting `σ` of `prop:unit-linearising`(iv): there is a chart `d` of `thm:critic
   constraint field `𝔟 = ΛB'`);
 * the last statement: `‖⟨H₁𝔟(B̃), J⟩‖ ≤ C‖B̃‖²` for `B' = B'(B̃) = CB̃ − hD̃(CB̃)`, `B̃` with values in `𝔤^c`,
   `‖B̃‖ ≤ a₈`.
+For all regular data with a small regularity constant there are step data with these constants (`StepDataExist`).
 The range `ε_*` contains the repaired condition `4L²B₃ε₁ ≤ a^v₁` (FINDINGS, 10 Dec 2026).
 * `reblockOf`, `action_fluctuation`. -/
 
@@ -41,7 +47,7 @@ abbrev reblockOf (S : SeqDom) (m : ℕ) (hm : m ≤ S.mM) : SeqDom :=
 theorem action_fluctuation {G : GaugeGroup N} [NeZero N] (hG : G.LieInput) (hGc : IsClosed G.mats)
     (hconn : IsConnected (G.carrier : Set GLN)) (R₀ : SeqDom) {rM : ℝ} (hrM : 0 < rM) :
     ∃ (m₁ R₂ : ℕ) (aV0 aV1 B₃ εs a₈ Cpf a₄ B_H C₆ a₅ B₅ : ℝ), 0 < aV1 ∧ 1 ≤ B₃ ∧ 0 < εs ∧ 0 < a₈ ∧
-      0 < a₄ ∧ 0 ≤ B_H ∧ a₈ ≤ a₅ ∧ B_H * a₈ ≤ a₄ ∧
+      0 < a₄ ∧ 0 ≤ B_H ∧ a₈ ≤ a₅ ∧ B_H * a₈ ≤ a₄ ∧ StepDataExist hG R₀.L aV0 aV1 B₃ εs ∧
     ∀ (S : SeqDom) (n : ℕ) (hm : m₁ ≤ S.mM), S.L = R₀.L → n < S.k → R₂ ≤ (reblockOf S m₁ hm).R →
       10 * S.L ^ S.mM < S.L ^ S.mT → S.Ω (n + 2) = ∅ → (oldSeq S n).IsWide Set.univ →
     ∀ D : StepData hG S aV0 aV1 B₃ εs,
@@ -118,7 +124,8 @@ theorem action_fluctuation {G : GaugeGroup N} [NeZero N] (hG : G.LieInput) (hGc 
     have h := (le_div_iff₀ (by linarith only [hBH] : (0 : ℝ) < B_H + 1)).1 h1
     linarith only [h, ha₈0]
   refine ⟨m₁, R₂, aV0, aV1, B₃, εs, a₈, Cpf, a₄, B_H, C₆, a₅, B₅, haV1, hB₃, hεs0, ha₈0, ha₄, hBH.le,
-    (min_le_right _ _).trans ((min_le_right _ _).trans (min_le_left _ _)), hBa, ?_⟩
+    (min_le_right _ _).trans ((min_le_right _ _).trans (min_le_left _ _)), hBa,
+    stepDataExist_of_orbit hG hGc hconn R₀ haV0 haV1 hB₃ hεs0 hOrb, ?_⟩
   intro S n hm hSL hn hR₂ h10 hΩ2 hW D r hLog hrMG σ hσV hσc hσb hreal
   -- the sequence regarded with the block size `M₁`
   set S₁ := reblockOf S m₁ hm with hS₁

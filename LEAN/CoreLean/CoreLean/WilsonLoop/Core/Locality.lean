@@ -1,7 +1,11 @@
-import CoreLean.AverageLocality
-import CoreLean.DivergenceConversion
-import CoreLean.LatticePaths
-import CoreLean.WilsonLoop.Core.Pairs
+module
+
+public import CoreLean.AverageLocality
+public import CoreLean.DivergenceConversion
+public import CoreLean.LatticePaths
+public import CoreLean.WilsonLoop.Core.Pairs
+
+@[expose] public section
 
 /-!
 # Locality on a set of sites — configurations which agree on the bonds of a set

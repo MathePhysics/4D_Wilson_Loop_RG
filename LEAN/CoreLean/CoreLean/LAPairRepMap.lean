@@ -1,6 +1,10 @@
-import CoreLean.LADivMap
-import CoreLean.LAPairPush
-import CoreLean.GridTransport
+module
+
+public import CoreLean.LANormTransport
+public import CoreLean.LAPairPush
+public import CoreLean.LADivMap
+
+@[expose] public section
 
 /-! # The representatives of the space of pairs under a grid map
 
@@ -50,18 +54,19 @@ variable {G : WGrid}
 /-- **A bond of `X'` is the image of a bond of `X`.** -/
 lemma xbond_pre {X : Set (Tor (ellT G.T.L G.T.mT))} {X' : Set (Tor (ellT G.T'.L G.T'.mT))}
     (hXX : fineSet G.T X ⊆ G.X) (hXX' : G.τ.map '' fineSet G.T X = fineSet G.T' X') (b : XBonds G.T' X') :
-    ∃ x, x ∈ bondsOf (fineSet G.T X) b.val.1 ∧ G.τ.map x = b.val.2 := by
+    ∃ x, x ∈ bondsOf (fineSet G.T X) (G.τ.σ.symm b.val.1) ∧ G.τ.map x = b.val.2 := by
   have hy : b.val.2 ∈ bondsOf (G.τ.map '' fineSet G.T X) b.val.1 := by rw [hXX']; exact b.2
   obtain ⟨x, hx, hxe⟩ := hy.1
   refine ⟨x, ?_, hxe⟩
   rw [← hxe] at hy
-  exact (supportBond_map_iff hXX (hXX hx) _).1 hy
+  exact (supportBond_map_iff hXX (hXX hx) (G.τ.σ.symm b.val.1)).1 (by rw [Equiv.apply_symm_apply]; exact hy)
 
 /-- **The holonomies of corresponding plaquettes are equal** for configurations equal at the corresponding bonds of
 `X̂`. -/
 lemma plaq_push {W : Set (Site (SequenceAverages.N0 G.T))} (hW : W ⊆ G.X) {V : Config N (SequenceAverages.N0 G.T)}
-    {V' : Config N (SequenceAverages.N0 G.T')} (hV : ∀ μ y, y ∈ G.X → V' μ (G.τ.map y) = V μ y) {μ ν : Fin 4}
-    {x : Site (SequenceAverages.N0 G.T)} (hx : PlaqIn W μ ν x) : plaq V' μ ν (G.τ.map x) = plaq V μ ν x := by
+    {V' : Config N (SequenceAverages.N0 G.T')} (hV : ∀ μ y, y ∈ G.X → V' (G.τ.σ μ) (G.τ.map y) = V μ y) {μ ν : Fin 4}
+    {x : Site (SequenceAverages.N0 G.T)} (hx : PlaqIn W μ ν x) :
+    plaq V' (G.τ.σ μ) (G.τ.σ ν) (G.τ.map x) = plaq V μ ν x := by
   obtain ⟨h0, h1, h2, -⟩ := hx
   rw [plaq_eq, plaq_eq, ← G.τ.map_add_unit G.N3 G.N3' μ (hW h0) (hW h1),
     ← G.τ.map_add_unit G.N3 G.N3' ν (hW h0) (hW h2), hV μ x (hW h0), hV ν _ (hW h1), hV μ _ (hW h2),
@@ -71,13 +76,13 @@ lemma plaq_push {W : Set (Site (SequenceAverages.N0 G.T))} (hW : W ⊆ G.X) {V :
 lemma divForms_toT {GG : GaugeGroup N} {hG : GG.LieInput} {βd : ℝ} {X : Set (Tor (ellT G.S.L G.S.mT))}
     {U : Config N (SequenceAverages.N0 G.S)} {j : ℕ} {γ : ℝ} {J K ψ p}
     (hD : DivergenceFormsOn G.S hG βd X U j γ J K ψ p) : DivergenceFormsOn G.T hG βd X U j γ J K ψ p :=
-  ⟨hD.K_mem, hD.ψ_mem, hD.p_mem, hD.eq, hD.K_sup, hD.K_holder, hD.ψ_sup, hD.ψ_holder, hD.p_sup⟩
+  ⟨hD.K_mem, hD.ψ_mem, hD.p_mem, hD.eq, hD.K_sup, hD.K_holder, hD.ψ_sup, hD.ψ_holder, hD.p_sup, hD.K_skew⟩
 
 /-- The forms of a second entry on the walk lattice of the second setting are those on its step lattice. -/
 lemma divForms_toS' {GG : GaugeGroup N} {hG : GG.LieInput} {βd : ℝ} {X : Set (Tor (ellT G.T'.L G.T'.mT))}
     {U : Config N (SequenceAverages.N0 G.T')} {j : ℕ} {γ : ℝ} {J K ψ p}
     (hD : DivergenceFormsOn G.T' hG βd X U j γ J K ψ p) : DivergenceFormsOn G.S' hG βd X U j γ J K ψ p :=
-  ⟨hD.K_mem, hD.ψ_mem, hD.p_mem, hD.eq, hD.K_sup, hD.K_holder, hD.ψ_sup, hD.ψ_holder, hD.p_sup⟩
+  ⟨hD.K_mem, hD.ψ_mem, hD.p_mem, hD.eq, hD.K_sup, hD.K_holder, hD.ψ_sup, hD.ψ_holder, hD.p_sup, hD.K_skew⟩
 
 /-- **The representative of the transported pair** (see the module documentation). -/
 theorem pairSpaceRep_push {GG : GaugeGroup N} {hG : GG.LieInput} {Q : PairSetting hG G.S} {Q' : PairSetting hG G.S'}
@@ -107,7 +112,7 @@ theorem pairSpaceRep_push {GG : GaugeGroup N} {hG : GG.LieInput} {Q : PairSettin
   have hqf := fun x (hx : x ∈ G.X) μ => formValue_push hXX hXX' q hx μ
   have hrf := fun x (hx : x ∈ G.X) μ => formValue_push hXX hXX' r hx μ
   have hplaq : ∀ μ ν {x : Site (SequenceAverages.N0 G.T)}, x ∈ G.X →
-      (PlaqIn (fineSet G.T' X') μ ν (G.τ.map x) ↔ PlaqIn (fineSet G.T X) μ ν x) := fun μ ν x hx => by
+      (PlaqIn (fineSet G.T' X') (G.τ.σ μ) (G.τ.σ ν) (G.τ.map x) ↔ PlaqIn (fineSet G.T X) μ ν x) := fun μ ν x hx => by
     have := plaqIn_ofs_mapW_iff G.τ hN hN' hXX hx μ (c := 0) (by norm_num) μ ν
     simp only [Pi.single_zero, ofs_zero] at this
     rw [← hXX']; exact this
@@ -118,22 +123,22 @@ theorem pairSpaceRep_push {GG : GaugeGroup N} {hG : GG.LieInput} {Q : PairSettin
   · -- the second entry in `𝔤^c`
     obtain ⟨x, hx, hxe⟩ := xbond_pre hXX hXX' b
     have e := formValue_of_mem G.T' (pairPush hXX hXX' q).2 b
-    have e' := hqf x (hXX hx.1) b.val.1
-    rw [hxe, e] at e'
+    have e' := hqf x (hXX hx.1) (G.τ.σ.symm b.val.1)
+    rw [Equiv.apply_symm_apply, hxe, e] at e'
     rw [e']
     unfold formValue
-    have hb : (b.val.1, x) ∈ supportBondSet G.T (fineSet G.T X) := hx
+    have hb : (G.τ.σ.symm b.val.1, x) ∈ supportBondSet G.T (fineSet G.T X) := hx
     rw [dif_pos hb]
     exact hrep.second_mem _
   · -- `𝐔 = e^{ia₀A'}U`
     obtain ⟨x, hx, hxe⟩ := xbond_pre hXX hXX' b
-    have e1 := hq x (hXX hx.1) b.val.1
-    have e2 := hr x (hXX hx.1) b.val.1
-    have e3 := hrf x (hXX hx.1) b.val.1
-    rw [hxe, pairConfig, scv_of_mem G.T' (pairPush hXX hXX' q).1 b] at e1
-    rw [hxe, pairConfig, scv_of_mem G.T' (pairPush hXX hXX' r).1 b] at e2
-    rw [hxe, formValue_of_mem G.T' (pairPush hXX hXX' r).2 b] at e3
-    have hb : (b.val.1, x) ∈ supportBondSet G.T (fineSet G.T X) := hx
+    have e1 := hq x (hXX hx.1) (G.τ.σ.symm b.val.1)
+    have e2 := hr x (hXX hx.1) (G.τ.σ.symm b.val.1)
+    have e3 := hrf x (hXX hx.1) (G.τ.σ.symm b.val.1)
+    rw [Equiv.apply_symm_apply, hxe, pairConfig, scv_of_mem G.T' (pairPush hXX hXX' q).1 b] at e1
+    rw [Equiv.apply_symm_apply, hxe, pairConfig, scv_of_mem G.T' (pairPush hXX hXX' r).1 b] at e2
+    rw [Equiv.apply_symm_apply, hxe, formValue_of_mem G.T' (pairPush hXX hXX' r).2 b] at e3
+    have hb : (G.τ.σ.symm b.val.1, x) ∈ supportBondSet G.T (fineSet G.T X) := hx
     have hac : PairConcrete.aC G.S' = PairConcrete.aC G.S := G.aC_eq
     rw [e1, e2, e3, hac]
     unfold pairConfig formValue supportedConfigValue
@@ -141,27 +146,30 @@ theorem pairSpaceRep_push {GG : GaugeGroup N} {hG : GG.LieInput} {Q : PairSettin
     exact hrep.rep _
   · -- the real part in `G`
     obtain ⟨x, hx, hxe⟩ := xbond_pre hXX hXX' b
-    have e2 := hr x (hXX hx.1) b.val.1
-    rw [hxe, pairConfig, scv_of_mem G.T' (pairPush hXX hXX' r).1 b] at e2
-    have hb : (b.val.1, x) ∈ supportBondSet G.T (fineSet G.T X) := hx
+    have e2 := hr x (hXX hx.1) (G.τ.σ.symm b.val.1)
+    rw [Equiv.apply_symm_apply, hxe, pairConfig, scv_of_mem G.T' (pairPush hXX hXX' r).1 b] at e2
+    have hb : (G.τ.σ.symm b.val.1, x) ∈ supportBondSet G.T (fineSet G.T X) := hx
     rw [e2]
     unfold pairConfig supportedConfigValue
     rw [dif_pos hb]
     exact hrep.real_mem _
   · -- the plaquettes of the real part
     obtain ⟨x, hx, rfl⟩ := pre y hy.1
+    obtain ⟨μ, rfl⟩ := G.τ.σ.surjective μ
+    obtain ⟨ν, rfl⟩ := G.τ.σ.surjective ν
+    have hμν' : μ ≠ ν := fun h => hμν (congrArg G.τ.σ h)
     have hpx := (hplaq μ ν (hXX hx)).1 hy
-    change hs ((plaq (pairConfig G.T' (pairPush hXX hXX' r)) μ ν (G.τ.map x) : Matrix (Fin N) (Fin N) ℂ) - 1) ≤ _
+    change hs ((plaq (pairConfig G.T' (pairPush hXX hXX' r)) (G.τ.σ μ) (G.τ.σ ν) (G.τ.map x) : Matrix (Fin N) (Fin N) ℂ) - 1) ≤ _
     rw [plaq_push hXX (fun μ y hy => hr y hy μ) hpx, ha0, hsp]
-    exact hrep.real_plaq μ ν x hμν hpx
+    exact hrep.real_plaq μ ν x hμν' hpx
   · -- the form in `𝔤^c`
     obtain ⟨x, hx, hxe⟩ := xbond_pre hXX hXX' b
     have e := formValue_of_mem G.T' (pairPush hXX hXX' r).2 b
-    have e' := hrf x (hXX hx.1) b.val.1
-    rw [hxe, e] at e'
+    have e' := hrf x (hXX hx.1) (G.τ.σ.symm b.val.1)
+    rw [Equiv.apply_symm_apply, hxe, e] at e'
     rw [e']
     unfold formValue
-    have hb : (b.val.1, x) ∈ supportBondSet G.T (fineSet G.T X) := hx
+    have hb : (G.τ.σ.symm b.val.1, x) ∈ supportBondSet G.T (fineSet G.T X) := hx
     rw [dif_pos hb]
     exact hrep.form_mem _
   · -- the supremum of the form
@@ -182,20 +190,27 @@ theorem pairSpaceRep_push {GG : GaugeGroup N} {hG : GG.LieInput} {Q : PairSettin
     exact hrep.form_grad
   · -- the plaquettes of the pair
     obtain ⟨x, hx, rfl⟩ := pre y hy.1
+    obtain ⟨μ, rfl⟩ := G.τ.σ.surjective μ
+    obtain ⟨ν, rfl⟩ := G.τ.σ.surjective ν
+    have hμν' : μ ≠ ν := fun h => hμν (congrArg G.τ.σ h)
     have hpx := (hplaq μ ν (hXX hx)).1 hy
-    change hs ((plaq (pairConfig G.T' (pairPush hXX hXX' q)) μ ν (G.τ.map x) : Matrix (Fin N) (Fin N) ℂ) - 1) ≤ _
+    change hs ((plaq (pairConfig G.T' (pairPush hXX hXX' q)) (G.τ.σ μ) (G.τ.σ ν) (G.τ.map x) : Matrix (Fin N) (Fin N) ℂ) - 1) ≤ _
     rw [plaq_push hXX (fun μ y hy => hq y hy μ) hpx, ha0, hsp]
-    exact hrep.plaq_bound μ ν x hμν hpx
+    exact hrep.plaq_bound μ ν x hμν' hpx
   · -- the second entry is of the size `γ₀`
     obtain ⟨hγ, K, ψ, p, hD⟩ := hrep.second_size
-    refine ⟨hγ, fun μ ν => G.τ.transport (fineSet G.T X) 0 (K μ ν), G.τ.transport (fineSet G.T X) 0 ψ,
-      fun μ => G.τ.transport (fineSet G.T X) 0 (p μ), ?_⟩
+    refine ⟨hγ, fun μ ν => G.τ.transport (fineSet G.T X) 0 (K (G.τ.σ.symm μ) (G.τ.σ.symm ν)), G.τ.transport (fineSet G.T X) 0 ψ,
+      fun μ => G.τ.transport (fineSet G.T X) 0 (p (G.τ.σ.symm μ)), ?_⟩
     rw [hβ]
     subst hXc hXc'
     exact divForms_toS' (DivergenceFormsOn.map G.τ hG Q.βd G.hL G.hk G.aC_eq hC hC' hXX hXX' j hNj hNj' γ₀
       (fun μ y hy => hr y (hXX hy.1) μ) (fun μ y hy => hqf y (hXX hy.1.1) μ)
-      (fun μ ν y hy => G.τ.transport_map 0 (K μ ν) hy (hXX hy)) (fun y hy => G.τ.transport_map 0 ψ hy (hXX hy))
-      (fun μ y hy => G.τ.transport_map 0 (p μ) hy.1.1 (hXX hy.1.1)) (divForms_toT hD))
+      (fun μ ν y hy => by
+        simp only [Equiv.symm_apply_apply]
+        exact G.τ.transport_map 0 (K μ ν) hy (hXX hy)) (fun y hy => G.τ.transport_map 0 ψ hy (hXX hy))
+      (fun μ y hy => by
+        simp only [Equiv.symm_apply_apply]
+        exact G.τ.transport_map 0 (p μ) hy.1.1 (hXX hy.1.1)) (divForms_toT hD))
 
 end WGrid
 

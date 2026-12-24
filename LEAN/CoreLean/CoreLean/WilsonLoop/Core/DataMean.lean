@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.Core.ConditionedActivities
+module
+
+public import CoreLean.WilsonLoop.Core.ConditionedActivities
+
+@[expose] public section
 
 /-!
 # Fluctuation integrals with a mean — `def:data-mean`, `lem:data-mean`(i),(ii)

@@ -1,5 +1,9 @@
-import CoreLean.NearTermCompare2
-import CoreLean.NearActionInv
+module
+
+public import CoreLean.NearTermCompare2
+public import CoreLean.NearActionInv
+
+@[expose] public section
 
 /-! # The action terms of the torus and of the cube agree through the data map
 

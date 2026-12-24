@@ -1,4 +1,8 @@
-import CoreLean.WalkClippedVectorSourceHolder
+module
+
+public import CoreLean.WalkClippedVectorSourceHolder
+
+@[expose] public section
 
 /-! The two cutoff terms for a signed source difference in the Hölder norm. -/
 

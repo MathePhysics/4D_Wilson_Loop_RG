@@ -1,4 +1,8 @@
-import CoreLean.US2b
+module
+
+public import CoreLean.US2b
+
+@[expose] public section
 
 /-! # `lem:unit-second-entry`, US3a: the bound of a term `Δ^{(2)}_κ` on sources
 

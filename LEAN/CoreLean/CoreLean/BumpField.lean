@@ -10,10 +10,14 @@
 The proof is the core's: a bond at `ny_c + me_μ + n_⊥` enters the average of `(y', μ)` with the weight `n⁻⁵(m + h + 1)` if
 `y' = y_c`, `n⁻⁵(h - m)` if `y' + e_μ = y_c`, and `0` otherwise (`count_eq`).
 -/
-import Mathlib.Algebra.Ring.IsFormallyReal
-import CoreLean.BumpProfile
-import CoreLean.MomentumTorus
-import Mathlib.Order.Interval.Finset.Box
+module
+
+public import Mathlib.Algebra.Ring.IsFormallyReal
+public import CoreLean.BumpProfile
+public import CoreLean.MomentumTorus
+public import Mathlib.Order.Interval.Finset.Box
+
+@[expose] public section
 
 open Finset
 

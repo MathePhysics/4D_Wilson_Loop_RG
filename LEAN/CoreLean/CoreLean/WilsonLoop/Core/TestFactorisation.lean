@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.Core.History
+module
+
+public import CoreLean.WilsonLoop.Core.History
+
+@[expose] public section
 
 /-!
 # The factorisation of test functions along unions of cubes

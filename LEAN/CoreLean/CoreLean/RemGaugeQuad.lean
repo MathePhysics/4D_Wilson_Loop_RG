@@ -1,7 +1,11 @@
-import CoreLean.RemTransFrame
-import CoreLean.RemGoodMoved
-import CoreLean.RemRowsQuad
-import CoreLean.RemQuotMoved
+module
+
+public import CoreLean.RemTransFrame
+public import CoreLean.RemGoodMoved
+public import CoreLean.RemRowsQuad
+public import CoreLean.RemQuotMoved
+
+@[expose] public section
 
 /-! # The gauge-fixing terms at the quadruples of a family
 
@@ -85,7 +89,7 @@ theorem gaugeY_quad {N : ℕ} [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.ma
   have hαc5 : α + α₁ < c₅ := hαc'.trans_le (min_le_right _ _)
   rw [hqn] at hSW
   have hbox9 : (⋃ z ∈ DeltaP yl (hS S), blockN S n z) ⊆ enl (S := walkSeq S n mw hmw hC) q 9 :=
-    hbox.trans (enl_mono' q (by norm_num))
+    hbox.trans (CoreLean.WalkFamilies.enl_mono q (by norm_num))
   have h𝔔4 : ∀ q, 𝔔 q 0 ⊆ QSmall G c₄ 9 q := fun q _ hx =>
     qSmall_mono_c ((min_le_left _ _).trans ((min_le_right _ _).trans (min_le_right _ _))) (h𝔔 q hx)
   have HB' := HB S hSh hn mw hmw hC hD hlev hR2 hRM hML hR8 (RW := RW) 𝔔 h𝔔4 U (v + φ w₀) cset bset hcO q hq hΦ yl

@@ -1,4 +1,8 @@
-import CoreLean.UnitLatticeIVPairs
+module
+
+public import CoreLean.UnitLatticeIVPairs
+
+@[expose] public section
 
 /-! # The proof of `thm:unit-lattice`(iv)(b): the isometries of the torus, on a lattice
 
@@ -835,7 +839,7 @@ theorem unitLog_config_neg [NeZero n] (t y : Site n) (V : Config N n) (μ : Fin 
     rw [Ad, ← Units.val_mul, ← Units.val_mul]
     exact congrArg Units.val (by group)
   unfold RetainedUnit.unitLog
-  rw [← moveC_config, hMB, ← hA₀, hM0, inv_inv, key, LogM_conj, LogM_inv hW', Ad_neg, smul_neg, ← Ad_smul]
+  rw [← moveC_config, hMB, ← hA₀, hM0, inv_inv, key, CoreLean.LogM_Ad, LogM_inv hW', Ad_neg, smul_neg, ← Ad_smul]
 
 /-- **`Q̃` at a bond in a reflected direction**: `Q̃_{rV}(c')B' = -Ad_{M(V)(c)⁻¹}Q̃_V(c)B` (`unitLog_config_neg`, the
 derivatives through `isoFormCLE` and `negAdEquiv`). -/
@@ -1118,14 +1122,10 @@ lemma levelPoint_iso (S : SeqDom) {j J : ℕ} (hj : j ≤ J) (hJ : J ≤ S.k) (t
     levelPoint S j (P.apply x + levelTrans S j t) = P.applyT (levelPoint S j x) + S.ef t := by
   rw [P.levelPoint_config, levelPoint_levelTrans S hj hJ t ht]
 
-lemma levelPoint_injective (S : SeqDom) {j : ℕ} (hj : j ≤ S.k) : Function.Injective (levelPoint S j) :=
-  fun x y e => by
-    rw [← RetainedInteriorStraddling.levelCoordinates S hj x, e, RetainedInteriorStraddling.levelCoordinates S hj y]
-
 /-- `L t_{j+1} = t_j`. -/
 lemma up_levelTrans (S : SeqDom) {j J : ℕ} (hj : j < J) (hJ : J ≤ S.k) (t : Site (SequenceAverages.N0 S)) (ht : S.ef t ∈ S.TL J) :
     up (hS S) S.mT S.k j (levelTrans S (j + 1) t) = levelTrans S j t := by
-  apply levelPoint_injective S (by omega)
+  apply CoreLean.RetainedUnit.levelPoint_injective S (by omega)
   rw [levelPoint_up S (by omega), levelPoint_levelTrans S (by omega) hJ t ht, levelPoint_levelTrans S hj.le hJ t ht]
 
 /-- The isometry of the level `j + 1` lifted to the level `j`: `L(Py + t_{j+1}) = P(Ly) + t_j`. -/

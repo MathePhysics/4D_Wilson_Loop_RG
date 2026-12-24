@@ -1,5 +1,9 @@
-import CoreLean.RetainedLandauBoxAverages
-import CoreLean.RetainedCloseTransports
+module
+
+public import CoreLean.RetainedLandauBoxAverages
+public import CoreLean.RetainedCloseTransports
+
+@[expose] public section
 
 /-! Axial preparation of the extension without changing its layer data. -/
 

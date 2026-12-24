@@ -1,5 +1,9 @@
-import CoreLean.LARepFamily
-import CoreLean.LAFamilyLin
+module
+
+public import CoreLean.LAFamilyLin
+public import CoreLean.LARepFamily
+
+@[expose] public section
 
 /-! # Functions of the quadruples of a holomorphic family of representatives
 

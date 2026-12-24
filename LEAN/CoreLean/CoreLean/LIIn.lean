@@ -1,4 +1,8 @@
-import CoreLean.LIIm
+module
+
+public import CoreLean.LIIm
+
+@[expose] public section
 
 /-! # `lem:layer-pair`(ii), LIIn: the transports `W(y, x)` of a gauge transform
 

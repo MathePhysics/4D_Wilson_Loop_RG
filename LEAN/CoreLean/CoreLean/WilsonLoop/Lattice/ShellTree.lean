@@ -1,4 +1,8 @@
-import CoreLean.Lattice
+module
+
+public import CoreLean.Lattice
+
+@[expose] public section
 
 /-!
 # The tree of a pair of boxes

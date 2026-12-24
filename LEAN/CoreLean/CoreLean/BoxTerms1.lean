@@ -1,5 +1,9 @@
-import CoreLean.NestedBoxes10
-import CoreLean.BoxData3
+module
+
+public import CoreLean.NestedBoxes10
+public import CoreLean.BoxData3
+
+@[expose] public section
 
 /-! # `lem:box-terms`(i): the configuration of a box in the gauge of a cube is small
 

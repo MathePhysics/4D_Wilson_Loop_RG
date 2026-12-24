@@ -1,4 +1,8 @@
-import CoreLean.RetainedUnitLatticeAssembly
+module
+
+public import CoreLean.RetainedUnitLatticeAssembly
+
+@[expose] public section
 
 /-! # The operators of a sequence do not depend on its block size (F561, in Lean)
 

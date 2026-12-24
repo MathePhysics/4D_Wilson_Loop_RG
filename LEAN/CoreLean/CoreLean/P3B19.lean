@@ -1,5 +1,9 @@
-import CoreLean.P3B18
-import CoreLean.P3B11
+module
+
+public import CoreLean.P3B18
+public import CoreLean.P3B11
+
+@[expose] public section
 
 /-! # `lem:layer-pair`(i), P3B19: the deviation `B` with values in `𝔤^c`
 

@@ -1,4 +1,8 @@
-import CoreLean.NC4c
+module
+
+public import CoreLean.NC4c
+
+@[expose] public section
 
 /-! # `lem:near-cancellation`, Step 4 (part 4): the polynomial `𝗽_x` and its coefficients
 

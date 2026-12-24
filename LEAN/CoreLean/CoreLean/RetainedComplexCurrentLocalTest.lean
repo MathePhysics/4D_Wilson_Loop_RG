@@ -1,4 +1,8 @@
-import CoreLean.RetainedComplexCurrentLocalGeometry
+module
+
+public import CoreLean.RetainedComplexCurrentLocalGeometry
+
+@[expose] public section
 
 /-! The two local estimates supplying the transported curvature pairing. -/
 

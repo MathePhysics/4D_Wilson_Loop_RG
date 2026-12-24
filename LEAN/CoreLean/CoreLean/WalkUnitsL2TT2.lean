@@ -3,8 +3,12 @@
 `L²` norms (BALABAN_CORE.tex), by duality from `walks_Gp_L2_DDr` (`B_walkTerm`, `P0_Dd` twice, `P0_block_le`); the
 points which carry the argument are those of `ptsB2` of the first cube.
 -/
-import CoreLean.WalkUnitsL2TT
-import CoreLean.WalkUnitsL2WDDr
+module
+
+public import CoreLean.WalkUnitsL2TT
+public import CoreLean.WalkUnitsL2WDDr
+
+@[expose] public section
 
 open Set
 open scoped Matrix Matrix.Norms.L2Operator

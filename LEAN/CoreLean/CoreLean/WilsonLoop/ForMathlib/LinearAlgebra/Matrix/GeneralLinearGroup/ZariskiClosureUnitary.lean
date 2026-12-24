@@ -1,12 +1,16 @@
-import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Matrix
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.GeneralLinearGroup.ZariskiClosure
-import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Star.Unitary
-import Mathlib.LinearAlgebra.UnitaryGroup
-import Mathlib.MeasureTheory.Function.LocallyIntegrable
-import Mathlib.MeasureTheory.Group.Integral
-import Mathlib.MeasureTheory.Measure.Haar.Basic
-import Mathlib.Topology.ContinuousMap.StoneWeierstrass
-import Mathlib.Topology.LocallyConstant.Algebra
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Matrix
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.GeneralLinearGroup.ZariskiClosure
+public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Star.Unitary
+public import Mathlib.LinearAlgebra.UnitaryGroup
+public import Mathlib.MeasureTheory.Function.LocallyIntegrable
+public import Mathlib.MeasureTheory.Group.Integral
+public import Mathlib.MeasureTheory.Measure.Haar.Basic
+public import Mathlib.Topology.ContinuousMap.StoneWeierstrass
+public import Mathlib.Topology.LocallyConstant.Algebra
+
+@[expose] public section
 
 /-!
 # Compact groups of unitary matrices are algebraic

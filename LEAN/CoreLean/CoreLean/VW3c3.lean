@@ -1,4 +1,8 @@
-import CoreLean.VW3c2
+module
+
+public import CoreLean.VW3c2
+
+@[expose] public section
 
 /-! # `lem:vertex-walks`, terms (c), (d): the moduli of the second entry and of `h_□²λ` at `y`
 

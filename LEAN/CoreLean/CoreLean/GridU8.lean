@@ -1,4 +1,9 @@
-import CoreLean.GridU7
+module
+
+public import CoreLean.GridU5
+public import CoreLean.GridU7
+
+@[expose] public section
 
 /-! # The operator `𝒢` of the gauge fixing under grid maps
 
@@ -21,18 +26,20 @@ open Lattices LatticePaths RelativeAverage RetainedUnit BlockPaths MultiscaleAve
 variable {N : ℕ} [NeZero N]
 
 /-- `g2opG_corr` for two values of `h` known to be equal. -/
-theorem g2opG_corr₂ (h h' : ℕ) (e : h' = h) {m k m' k' n : ℕ} [NeZero (nn h m k n)] [NeZero (nn h' m' k' n)]
+theorem g2opG_corr₂ {σ : Equiv.Perm (Fin 4)} (h h' : ℕ) (e : h' = h) {m k m' k' n : ℕ} [NeZero (nn h m k n)] [NeZero (nn h' m' k' n)]
     (hk : n < k) (hk' : n < k') (P : Site (nn h m k (n + 1)) → Prop) (P' : Site (nn h' m' k' (n + 1)) → Prop)
     (V : Config N (nn h m k n)) (V' : Config N (nn h' m' k' n)) (B : Form1 N (nn h m k n))
     (B' : Form1 N (nn h' m' k' n)) (μ : Fin 4) (z : Site (nn h m k n)) (z' : Site (nn h' m' k' n)) (R : ℕ)
     (hR : 8 * h + 2 ≤ R) (hRn : 2 * (R : ℤ) < (nn h m k n : ℤ)) (hRn' : 2 * (R : ℤ) < (nn h' m' k' n : ℤ))
-    (hV : AgreeOn V V' z z' R)
-    (hB : ∀ v : Fin 4 → ℤ, (∀ i, |v i| ≤ (R : ℤ)) → ∀ ν, B' ν (ofs z' v) = B ν (ofs z v))
+    (hV : AgreeP σ V V' z z' R)
+    (hB : ∀ v : Fin 4 → ℤ, (∀ i, |v i| ≤ (R : ℤ)) → ∀ ν, B' (σ ν) (ofs z' (v ∘ σ.symm)) = B ν (ofs z v))
     (hcorr : ∀ w : Fin 4 → ℤ, (∀ i, |w i| ≤ ((4 * h + 1 : ℕ) : ℤ)) →
-      ((∃ y, up h m k n y = ofs z w ∧ P y) ↔ (∃ y', up h' m' k' n y' = ofs z' w ∧ P' y'))) :
-    g2opG h' m' k' n P' V' B' μ z' = g2opG h m k n P V B μ z := by
+      ((∃ y, up h m k n y = ofs z w ∧ P y) ↔ (∃ y', up h' m' k' n y' = ofs z' (w ∘ σ.symm) ∧ P' y')))
+    (hg : σ = 1 ∨ ∀ w : Fin 4 → ℤ, (∀ i, |w i| ≤ ((4 * h + 1 : ℕ) : ℤ)) → (∃ y, up h m k n y = ofs z w ∧ P y) →
+      GoodAt V (ofs z w) h) :
+    g2opG h' m' k' n P' V' B' (σ μ) z' = g2opG h m k n P V B μ z := by
   subst e
-  exact g2opG_corr h' hk hk' P P' V V' B B' μ z z' R hR hRn hRn' hV hB hcorr
+  exact g2opG_corr h' hk hk' P P' V V' B B' μ z z' R hR hRn hRn' hV hB hcorr hg
 
 namespace WGrid
 
@@ -48,7 +55,7 @@ lemma gamma_corr {z : Site (nn (hS G.T) G.T.mT G.T.k G.n)} (w : Fin 4 → ℤ)
     (hO2 : G.S.ef (upN (hS G.T) G.T.mT G.T.k G.n (ofs z w)) ∈ G.S.Ω (G.n + 2) ↔
       G.S'.ef (G.τ.map (upN (hS G.T) G.T.mT G.T.k G.n (ofs z w))) ∈ G.S'.Ω (G.n + 2)) :
     (∃ y, up (hS G.S) G.S.mT G.S.k G.n y = ofs z w ∧ RetainedGauge.levelPoint G.S (G.n + 1) y ∈ G.S.Γ (G.n + 1)) ↔
-      (∃ y', up (hS G.S') G.S'.mT G.S'.k G.n y' = ofs (G.τn z) w ∧
+      (∃ y', up (hS G.S') G.S'.mT G.S'.k G.n y' = ofs (G.τn z) (w ∘ G.τ.σ.symm) ∧
         RetainedGauge.levelPoint G.S' (G.n + 1) y' ∈ G.S'.Γ (G.n + 1)) := by
   have hk1 : G.n < G.S.k := G.hjk
   have hk1' : G.n < G.S'.k := by have := G.hjk; rw [G.hk]; exact this
@@ -58,13 +65,13 @@ lemma gamma_corr {z : Site (nn (hS G.T) G.T.mT G.T.k G.n)} (w : Fin 4 → ℤ)
       RetainedGauge.levelPoint G.S (G.n + 1) y = G.S.ef (upN (hS G.T) G.T.mT G.T.k G.n (ofs z w)) := fun y e => by
     rw [← RetainedGauge.levelPoint_up G.S hk1 y, levelPoint_eq_ef G.S (by omega)]
     exact congrArg (fun u => G.S.ef (upN (hS G.T) G.T.mT G.T.k G.n u)) e
-  have hpt' : ∀ y', up (hS G.S') G.S'.mT G.S'.k G.n y' = ofs (G.τn z) w →
+  have hpt' : ∀ y', up (hS G.S') G.S'.mT G.S'.k G.n y' = ofs (G.τn z) (w ∘ G.τ.σ.symm) →
       RetainedGauge.levelPoint G.S' (G.n + 1) y' =
         G.S'.ef (G.τ.map (upN (hS G.T) G.T.mT G.T.k G.n (ofs z w))) := fun y' e => by
     rw [← RetainedGauge.levelPoint_up G.S' hk1' y', levelPoint_eq_ef G.S' (by omega)]
     have e2 := congrArg (fun u => G.S'.ef (upN (hS G.T') G.T'.mT G.T'.k G.n u)) (e.trans hτ.symm)
     exact e2.trans (congrArg G.S'.ef (G.upN_τn hzw))
-  have hΓ : ∀ y y', up (hS G.S) G.S.mT G.S.k G.n y = ofs z w → up (hS G.S') G.S'.mT G.S'.k G.n y' = ofs (G.τn z) w →
+  have hΓ : ∀ y y', up (hS G.S) G.S.mT G.S.k G.n y = ofs z w → up (hS G.S') G.S'.mT G.S'.k G.n y' = ofs (G.τn z) (w ∘ G.τ.σ.symm) →
       (RetainedGauge.levelPoint G.S (G.n + 1) y ∈ G.S.Γ (G.n + 1) ↔
         RetainedGauge.levelPoint G.S' (G.n + 1) y' ∈ G.S'.Γ (G.n + 1)) := fun y y' e e' => by
     have hL := RetainedGauge.levelPoint_mem_lattice G.S (j := G.n + 1) hk1 y
@@ -82,7 +89,7 @@ lemma gamma_corr {z : Site (nn (hS G.T) G.T.mT G.T.k G.n)} (w : Fin 4 → ℤ)
   constructor
   · rintro ⟨y, e, hy⟩
     obtain ⟨y', e'⟩ := hR.1 ⟨y, e⟩
-    have e'' : up (hS G.S') G.S'.mT G.S'.k G.n y' = ofs (G.τn z) w := e'.trans hτ
+    have e'' : up (hS G.S') G.S'.mT G.S'.k G.n y' = ofs (G.τn z) (w ∘ G.τ.σ.symm) := e'.trans hτ
     exact ⟨y', e'', (hΓ y y' e e'').1 hy⟩
   · rintro ⟨y', e', hy'⟩
     obtain ⟨y, e⟩ := hR.2 ⟨y', e'.trans hτ.symm⟩
@@ -100,19 +107,31 @@ theorem g2op_tr {U : Config N (SequenceAverages.N0 G.T)} {U' : Config N (Sequenc
     (hO2 : ∀ v : Fin 4 → ℤ, (∀ i, |v i| ≤ (R : ℤ)) →
       (G.S.ef (upN (hS G.T) G.T.mT G.T.k G.n (ofs z v)) ∈ G.S.Ω (G.n + 2) ↔
         G.S'.ef (G.τ.map (upN (hS G.T) G.T.mT G.T.k G.n (ofs z v))) ∈ G.S'.Ω (G.n + 2)))
-    (hA : AgreeOn U U' (upN (hS G.T) G.T.mT G.T.k G.n z) (G.τ.map (upN (hS G.T) G.T.mT G.T.k G.n z))
+    (hA : AgreeP G.τ.σ U U' (upN (hS G.T) G.T.mT G.T.k G.n z) (G.τ.map (upN (hS G.T) G.T.mT G.T.k G.n z))
       (radL (hS G.T) G.n R))
     (hnn : 2 * (R : ℤ) < (nn (hS G.T) G.T.mT G.T.k G.n : ℤ))
     (hnn' : 2 * (R : ℤ) < (nn (hS G.T') G.T'.mT G.T'.k G.n : ℤ))
     (B : Form1 N (nn (hS G.T) G.T.mT G.T.k G.n)) (B' : Form1 N (nn (hS G.T') G.T'.mT G.T'.k G.n))
-    (hB : ∀ v : Fin 4 → ℤ, (∀ i, |v i| ≤ (R : ℤ)) → ∀ ν, B' ν (ofs (G.τn z) v) = B ν (ofs z v)) (μ : Fin 4) :
-    WalkFamilies.g2op G.S' G.n (Vq (hS G.T') G.T'.mT G.T'.k U' G.n) B' μ (G.τn z) =
+    (hB : ∀ v : Fin 4 → ℤ, (∀ i, |v i| ≤ (R : ℤ)) → ∀ ν, B' (G.τ.σ ν) (ofs (G.τn z) (v ∘ G.τ.σ.symm)) = B ν (ofs z v))
+    (hg : G.τ.σ = 1 ∨ ∀ v : Fin 4 → ℤ, (∀ i, |v i| ≤ (R : ℤ)) →
+      G.S.ef (upN (hS G.T) G.T.mT G.T.k G.n (ofs z v)) ∈ G.S.Ω (G.n + 1) →
+      LevGood (hS G.T) G.T.mT G.T.k U (upN (hS G.T) G.T.mT G.T.k G.n (ofs z v)) (G.n + 1)) (μ : Fin 4) :
+    WalkFamilies.g2op G.S' G.n (Vq (hS G.T') G.T'.mT G.T'.k U' G.n) B' (G.τ.σ μ) (G.τn z) =
       WalkFamilies.g2op G.S G.n (Vq (hS G.T) G.T.mT G.T.k U G.n) B μ z := by
   have hz : upN (hS G.T) G.T.mT G.T.k G.n z ∈ G.X := by
     have := hX 0 (fun i => by simp)
     rwa [ofs_zero] at this
   refine g2opG_corr₂ (hS G.T) (hS G.T') G.hS_eq G.hjk (by have := G.hjk; show G.n < G.S'.k; rw [G.hk]; exact this)
-    _ _ _ _ B B' μ z (G.τn z) R hR hnn hnn' (G.Vq_agree hz R hA) hB fun w hw => ?_
+    _ _ _ _ B B' μ z (G.τn z) R hR hnn hnn' (G.Vq_agree hz R hA) hB (fun w hw => ?_)
+    (hg.imp id fun hg w hw hy => by
+      obtain ⟨y, ey, hy⟩ := hy
+      have hk1 : G.n < G.S.k := G.hjk
+      have e1 : RetainedGauge.levelPoint G.S (G.n + 1) y = G.S.ef (upN (hS G.T) G.T.mT G.T.k G.n (ofs z w)) := by
+        rw [← RetainedGauge.levelPoint_up G.S hk1 y, levelPoint_eq_ef G.S (by omega)]
+        exact congrArg (fun u => G.S.ef (upN (hS G.T) G.T.mT G.T.k G.n u)) ey
+      have h2 : RetainedGauge.levelPoint G.S (G.n + 1) y ∈ G.S.Ω (G.n + 1) := hy.1.1
+      rw [e1] at h2
+      exact (hg w (fun i => (hw i).trans (by push_cast; omega)) h2 G.n (Nat.lt_succ_self _) _ rfl).1)
   have hwR : ∀ i, |w i| ≤ (R : ℤ) := fun i => by have := hw i; push_cast at this; omega
   exact G.gamma_corr w hz (hX w hwR) (hsm w hwR).1 (hsm w hwR).2 (hO2 w hwR)
 

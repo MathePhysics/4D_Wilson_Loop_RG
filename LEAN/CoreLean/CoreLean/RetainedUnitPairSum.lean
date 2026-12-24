@@ -1,5 +1,9 @@
-import CoreLean.RetainedUnitPairBox
-import CoreLean.RetainedUnitCurrent
+module
+
+public import CoreLean.RetainedUnitPairBox
+public import CoreLean.RetainedUnitCurrent
+
+@[expose] public section
 
 /-! # `thm:unit-lattice`(i), step 5: the inequality of a pair and its sum
 
@@ -73,7 +77,7 @@ lemma ofs_add_smul_unit (y : Site n) (k : ℕ) (κ : Fin 4) (m : Fin 4 → ℤ) 
 
 lemma inE_of_bm_plus {h : ℕ} (hn : 4 * h + 8 ≤ n) {y z : Site n} {κ : Fin 4}
     (hz : Bm (y + (2 * h + 1) • unit n κ) h z) : InE y h κ z := by
-  rw [← ofs_rep (y + (2 * h + 1) • unit n κ) h z, ofs_add_smul_unit]
+  rw [← CoreLean.StraightExtension.ofs_rep (y + (2 * h + 1) • unit n κ) h z, ofs_add_smul_unit]
   refine inE_ofs hn y κ fun σ => ?_
   have := hz σ
   simp only [loE, hiE, Pi.add_apply]
@@ -310,7 +314,7 @@ lemma inE_cover {h m k j : ℕ} (hj : j < k) (c2 : Site (nn h m k (j + 1))) (κ 
   have hd1 (σ : Fin 4) : -1 ≤ dd σ ∧ dd σ ≤ 2 := by simp only [hdd]; split_ifs <;> norm_num
   refine ⟨fun σ => ⟨(dd σ + 1).toNat, by have := hd1 σ; omega⟩, x, ?_⟩
   rw [up_shiftC hj, ofs_add_sum, hx]
-  conv_lhs => rw [← ofs_rep (up h m k j c2) (h + 1) z]
+  conv_lhs => rw [← CoreLean.StraightExtension.ofs_rep (up h m k j c2) (h + 1) z]
   congr 1
   funext σ
   have := hd1 σ
@@ -513,7 +517,7 @@ lemma trans_center {n : ℕ} [NeZero n] {h : ℕ} (V : Config N n) (w : Site n) 
     RelativeAverage.trans V w h x = 1 := by
   have hhol (Γ : Ords (offP h x)) : holG V w h x Γ = 1 := by
     unfold holG
-    rw [hx, stair_offP_zero]
+    rw [hx, CoreLean.RetainedGauge.stair_at_zero]
     rfl
   have hexps : expsG V w h x = 0 := by
     funext i

@@ -12,7 +12,11 @@ distance of the local sequence is at least the given one (`dF_cube_ge`).
 * `hmulDd_gauge`;
 * `units_iii_DFD_S`, `units_iii_EDp_S`.
 -/
-import CoreLean.WalkUnitsSecG
+module
+
+public import CoreLean.WalkUnitsSecG
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator
@@ -50,7 +54,7 @@ lemma hmulDd_gauge [NeZero N] (ΩD : Set (Site (SequenceAverages.N0 T))) (U V : 
   have hzD := hhD z hz
   have hl : lam = fun p => Ad (u p) (SFCov.AdL0 T (fun x => (u x)⁻¹) lam p) := by
     funext p; simp only [SFCov.AdL0_apply]; rw [← Ad_mul, mul_inv_cancel, Ad_one]
-  have hg := Dd_gauge_at b' U V u ν z (hbond ν z (mem_nearD_of_mem hzD)) (hbond ν _ (mem_nearD_sub hzD ν))
+  have hg := Dd_gauge_at b' U V u ν z (hbond ν z (mem_nearD_of_mem hzD)) (hbond ν _ (CoreLean.SFBounds.sub_unit_mem_nearD hzD ν))
     (SFCov.AdL0 T (fun x => (u x)⁻¹) lam)
   have e : Dd b' U ν lam z = Ad (u z) (Dd b' V ν (SFCov.AdL0 T (fun x => (u x)⁻¹) lam) z) :=
     (congrArg (fun l => Dd b' U ν l z) hl).trans hg
@@ -149,7 +153,7 @@ theorem units_iii_DFD_S [NeZero N] (hM3 : 3 ≤ S.mM) (U : Config N (SequenceAve
     have hF : FU hM hR hq hme heM U (Dd b' U ν lam) =
         SFCov.AdL0 T u (FL T V (Wf T V) ΩD h (Dd b' V ν lam')) :=
       hF1.trans (congrArg (SFCov.AdL0 T u) hF2)
-    have hx1 : x - unit _ κ ∈ nearD T ΩD := mem_nearD_sub hxD κ
+    have hx1 : x - unit _ κ ∈ nearD T ΩD := CoreLean.SFBounds.sub_unit_mem_nearD hxD κ
     calc hs (Dd b U κ (FU hM hR hq hme heM U (Dd b' U ν lam)) x)
         = hs (Dd b U κ (SFCov.AdL0 T u (FL T V (Wf T V) ΩD h (Dd b' V ν lam'))) x) :=
           congrArg (fun F => hs (Dd b U κ F x)) hF

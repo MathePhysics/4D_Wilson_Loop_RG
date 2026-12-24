@@ -1,8 +1,12 @@
-import CoreLean.PropagatorsCorScalarProjectionWeighted
-import CoreLean.PropagatorsCorVectorPlainWeighted
-import CoreLean.RetainedLandauDivergenceScalar
-import CoreLean.RetainedLandauDivergenceBounds
-import CoreLean.GlobalBoundsDir
+module
+
+public import CoreLean.PropagatorsCorScalarProjectionWeighted
+public import CoreLean.PropagatorsCorVectorPlainWeighted
+public import CoreLean.RetainedLandauDivergenceScalar
+public import CoreLean.RetainedLandauDivergenceBounds
+public import CoreLean.GlobalBoundsDir
+
+@[expose] public section
 
 /-! Global weighted estimates for the physical Dirichlet propagators. -/
 

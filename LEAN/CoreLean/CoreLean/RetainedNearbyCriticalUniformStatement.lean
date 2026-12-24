@@ -1,6 +1,10 @@
-import CoreLean.RetainedNearbyCriticalStatement
-import CoreLean.RetainedCriticalComparisonStatement
-import CoreLean.RetainedLandauBoxStatement
+module
+
+public import CoreLean.RetainedNearbyCriticalStatement
+public import CoreLean.RetainedCriticalComparisonStatement
+public import CoreLean.RetainedLandauBoxStatement
+
+@[expose] public section
 
 /-! The nearby-data result on the common block size of the base and
 critical theorems. -/

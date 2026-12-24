@@ -1,4 +1,10 @@
-import Mathlib
+module
+
+public import CoreLean.TacticBase
+public import Mathlib.Analysis.Analytic.Basic
+public import Mathlib.Analysis.CStarAlgebra.Classes
+
+@[expose] public section
 
 /-! # A function holomorphic on a polydisc is bounded on a smaller polydisc
 

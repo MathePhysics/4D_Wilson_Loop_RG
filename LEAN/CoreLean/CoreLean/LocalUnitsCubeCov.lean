@@ -1,11 +1,15 @@
-import CoreLean.LocalUnitsCovChart2
-import CoreLean.LocalUnitsAverages
-import CoreLean.LocalUnitsCommInputs
-import CoreLean.WalkCubeSF
-import CoreLean.WalkCubeOps
-import CoreLean.WalkVectorDirichletFactors
-import CoreLean.RetainedInteriorStraddling
-import CoreLean.RetainedUnitLatticeStageC
+module
+
+public import CoreLean.LocalUnitsCovChart2
+public import CoreLean.LocalUnitsAverages
+public import CoreLean.LocalUnitsCommInputs
+public import CoreLean.WalkCubeSF
+public import CoreLean.WalkCubeOps
+public import CoreLean.WalkVectorDirichletFactors
+public import CoreLean.RetainedInteriorStraddling
+public import CoreLean.RetainedUnitLatticeStageC
+
+@[expose] public section
 
 /-! # `lem:local-units`(iii): the covariance of `G_□`, `(DPD^*)_□` and `Asop` at the pairs of `𝔔_u`
 

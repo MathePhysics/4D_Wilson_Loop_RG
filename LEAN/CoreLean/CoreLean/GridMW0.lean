@@ -1,4 +1,10 @@
-import CoreLean.GridPB
+module
+
+public import CoreLean.WilsonLoop.Core.SignedPermRelativeAverage
+public import CoreLean.WilsonLoop.Proof.LatticeInvariance
+public import CoreLean.GridSupTFam
+
+@[expose] public section
 
 /-! # Three operations on transported families
 

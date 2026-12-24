@@ -1,6 +1,10 @@
-import CoreLean.GD29c
-import CoreLean.LieLeaves
-import CoreLean.GWalksStatementT
+module
+
+public import CoreLean.GD29c
+public import CoreLean.LieLeaves
+public import CoreLean.GWalksStatementT
+
+@[expose] public section
 
 /-! # `lem:g-walks` at `Ω_D = 𝕋`
 
@@ -60,8 +64,6 @@ lemma thZU_pos {N : ℕ} [NeZero N] (T : SeqDom) : 0 < thZU N T :=
 
 lemma rhoT_pos {N : ℕ} [NeZero N] (T : SeqDom) : 0 < rhoT N T := lt_min (thetaC_pos T N) (thZU_pos T)
 
-lemma gwr_d0 (T : SeqDom) : 0 < 7 / 8 * dsf0 T / 2 := half_pos (mul_pos (by norm_num) (dsf0_pos T))
-
 lemma gwr_th {N : ℕ} [NeZero N] (T : SeqDom) : 0 < thetaC T N / 4 := div_pos (thetaC_pos T N) (by norm_num)
 
 lemma gwr_d1 {N : ℕ} [NeZero N] (T : SeqDom) : 0 < 7 / 8 * dsf1 T N / 2 :=
@@ -79,7 +81,7 @@ lemma gwRate_pos {N : ℕ} [NeZero N] {δsf δss : ℝ} (h1 : 0 < δsf) (h2 : 0 
     0 < gwRate N δsf δss R₀ := by
   unfold gwRate
   simp only [lt_min_iff]
-  exact ⟨half_pos h1, div_pos h2 (by norm_num), gwr_d0 R₀, gwr_th (N := N) R₀, gwr_d1 (N := N) R₀,
+  exact ⟨half_pos h1, div_pos h2 (by norm_num), CoreLean.WalkLocal.rhoG_pos R₀, gwr_th (N := N) R₀, gwr_d1 (N := N) R₀,
     gwr_cr (N := N) R₀, gwr_zu (N := N) R₀, gwr_rt (N := N) R₀⟩
 
 lemma gwRate_le_g (N : ℕ) (δsf δss : ℝ) (R₀ : SeqDom) : gwRate N δsf δss R₀ ≤ δsf / 2 := by
@@ -702,13 +704,13 @@ theorem g_walks_seq
       gwKθ S N RW δ nK nCf (fun _ => Real.sqrt N * (48 * Cn * Bsf)) nZP (2 * Bss)
         (Real.sqrt N * (2 * (48 * Cn * Bsf))) nGG nA nRho (48 * Cn * Bsf) nZR nZR2 (Real.sqrt N * (48 * Cn * Bsf)) nQ
         nB nZU (fun _ => Real.sqrt N * (2 * (48 * Cn * Bsf))) 1 nT ≤ (S.L : ℝ) ^ S.mM := by
-    rw [c1_congrL hSL, show countN2 S.L RW = countN2 R₀.L RW by rw [hSL], gwKθ_congr hSL, ← hKθ]
+    rw [CoreLean.SFBounds.c1_congr hSL, show countN2 S.L RW = countN2 R₀.L RW by rw [hSL], gwKθ_congr hSL, ← hKθ]
     exact hx12
   have hX2 : 2 * ((S.toContSeq).c1 (1 / 4) (δ / 4 / 2 / 2) * countN2 S.L RW) *
       gwKθ S N RW δ nK nCf (fun _ => Real.sqrt N * (48 * Cn * Bsf)) nZP (2 * Bss)
         (Real.sqrt N * (2 * (48 * Cn * Bsf))) nGG nA nRho (48 * Cn * Bsf) nZR nZR2 (Real.sqrt N * (48 * Cn * Bsf)) nQ
         nB nZU (fun _ => Real.sqrt N * (2 * (48 * Cn * Bsf))) 1 nT ≤ (S.L : ℝ) ^ S.mM := by
-    rw [c1_congrL hSL, show countN2 S.L RW = countN2 R₀.L RW by rw [hSL], gwKθ_congr hSL, ← hKθ]
+    rw [CoreLean.SFBounds.c1_congr hSL, show countN2 S.L RW = countN2 R₀.L RW by rw [hSL], gwKθ_congr hSL, ← hKθ]
     exact hx13
   have hNn : 0 ≤ Real.sqrt N := Real.sqrt_nonneg _
   have hP0 : 0 ≤ 48 * Cn * Bsf := mul_nonneg (mul_nonneg (by norm_num) hCn.le) hBsf.le

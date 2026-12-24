@@ -8,8 +8,12 @@ difference along the path is the sum of the differences along its bonds (`telesc
 
 * `holder_vi_triv`.
 -/
-import CoreLean.WalkUnitsH
-import CoreLean.HolderTelescope
+module
+
+public import CoreLean.WalkUnitsH
+public import CoreLean.HolderTelescope
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

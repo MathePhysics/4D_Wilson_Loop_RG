@@ -1,4 +1,8 @@
-import CoreLean.RetainedPairGeometry
+module
+
+public import CoreLean.RetainedPairGeometry
+
+@[expose] public section
 
 /-! # The cubes `□^{∼k}` of a cube of the step
 

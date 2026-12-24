@@ -1,4 +1,8 @@
-import CoreLean.GA2
+module
+
+public import CoreLean.GA2
+
+@[expose] public section
 
 /-! # `lem:g-walks`: the block bound of `𝒜_{□,κ}` in `□̃⁶` at a configuration with the frame data
 
@@ -125,7 +129,7 @@ theorem gwA_HB_frame {G : GaugeGroup N} (hG : G.LieInput) (κ : Fin 4) (V : Conf
       obtain ⟨z, hz, hxz⟩ := hxN
       have h5 : x ∈ enl q 5 := nearD_cubeDir_mem hme heM hD hq S (x := x) (x' := x)
         ⟨z, by rwa [scalarCubeDir_univ hM hR hme heM hD hq], hxz⟩ (by rw [dinf_self'']; omega)
-      have h6 := bc_mem_enl6_of_enl5 hD hq h5
+      have h6 := CoreLean.WalkFamilies.bc_enl6 hD hq h5
       rw [hbx] at h6
       exact hy h6
     have h0 := Dfw_Gp'_off T V (Wf T V) (cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM) κ
@@ -157,7 +161,7 @@ theorem gwA_HB_frame {G : GaugeGroup N} (hG : G.LieInput) (κ : Fin 4) (V : Conf
       have hbx : bc S.toDomSeq x = y.1 := bc_of_mem_blk S.toDomSeq y.2 hx
       -- the spacing
       have hsc : (S.L : ℝ) ^ (T.toDomSeq.sc x) ≤ (S.L : ℝ) ^ 2 * (S.L : ℝ) ^ (S.toDomSeq.sc y.1) := by
-        have h1 : T.toDomSeq.sc x ≤ (q.1 : ℕ) + 1 := cubeT_sc_le hM hR (inD_of_inDdir S hM hR hD hq) hme heM x
+        have h1 : T.toDomSeq.sc x ≤ (q.1 : ℕ) + 1 := CoreLean.WalkLocal.sc_cube_le_succ hM hR (inD_of_inDdir S hM hR hD hq) hme heM x
         rw [← pow_add]
         exact pow_le_pow_right₀ hL1 (by omega)
       -- the distance

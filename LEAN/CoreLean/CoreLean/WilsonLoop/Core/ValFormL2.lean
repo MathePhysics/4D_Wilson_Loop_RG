@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.FieldAverageLinear
-import CoreLean.WilsonLoop.GaugeGroup.LieL2
+module
+
+public import CoreLean.WilsonLoop.Core.FieldAverageLinear
+public import CoreLean.WilsonLoop.GaugeGroup.LieL2
+
+@[expose] public section
 
 /-!
 # The `𝔤`-valued `ℓ²` forms and the `𝔤`-valued forms of the field averages

@@ -1,6 +1,10 @@
-import CoreLean.ZoneRegular
-import CoreLean.SupportUniv
-import CoreLean.NearDerivIIIOrbit
+module
+
+public import CoreLean.ZoneRegular
+public import CoreLean.SupportUniv
+public import CoreLean.NearDerivIIIOrbit
+
+@[expose] public section
 
 /-! # The orbit of the transport of a configuration of the polarisation
 

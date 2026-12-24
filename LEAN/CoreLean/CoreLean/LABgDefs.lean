@@ -1,7 +1,10 @@
-import CoreLean.LABgPot
-import CoreLean.LAVconsLocalA
-import CoreLean.LAIII38
-import CoreLean.LB1
+module
+
+public import CoreLean.LB1
+public import CoreLean.LABgPot
+public import CoreLean.LAVconsLocalA
+
+@[expose] public section
 
 /-! # The properties of the data and of the constituents at the background of a step
 

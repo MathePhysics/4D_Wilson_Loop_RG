@@ -1,5 +1,9 @@
-import CoreLean.KindsData
-import CoreLean.RetainedUnitPoincare
+module
+
+public import CoreLean.KindsData
+public import CoreLean.RetainedUnitPoincare
+
+@[expose] public section
 
 /-!
 # `lem:kinds-weighted`: `eq:kinds-norms` for sources in divergence form

@@ -1,4 +1,8 @@
-import CoreLean.ParamFieldO
+module
+
+public import CoreLean.ParamFieldO
+
+@[expose] public section
 
 /-!
 # `prop:parameter-field`(vi): the operators with parameters are conjugated

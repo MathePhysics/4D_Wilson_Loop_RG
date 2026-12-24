@@ -1,4 +1,8 @@
-import CoreLean.SRInt
+module
+
+public import CoreLean.SRInt
+
+@[expose] public section
 
 /-!
 # `lem:square-root-walks`: two elementary families

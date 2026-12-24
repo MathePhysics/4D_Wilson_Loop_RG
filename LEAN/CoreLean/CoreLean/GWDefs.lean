@@ -1,4 +1,8 @@
-import CoreLean.GD28
+module
+
+public import CoreLean.GD28
+
+@[expose] public section
 
 /-! # The family of `lem:g-walks`
 

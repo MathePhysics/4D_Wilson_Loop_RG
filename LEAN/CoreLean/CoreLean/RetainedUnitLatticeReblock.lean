@@ -1,5 +1,9 @@
-import CoreLean.RetainedUnitLatticeLandau
-import CoreLean.RetainedPlaquetteFieldsReblock
+module
+
+public import CoreLean.RetainedUnitLatticeLandau
+public import CoreLean.RetainedPlaquetteFieldsReblock
+
+@[expose] public section
 
 /-! # `thm:unit-lattice`(i), Stage B: the Landau theorem through the reblocked sequence (F561)
 

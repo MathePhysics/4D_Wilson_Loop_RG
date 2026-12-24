@@ -1,6 +1,12 @@
-import CoreLean.LADirectHolo
-import CoreLean.DA4
-import CoreLean.NearActionAnalytic
+module
+
+public import CoreLean.DA4
+public import CoreLean.NearActionAnalytic
+public import CoreLean.LACubeTerms
+public import CoreLean.HoloOsgood5
+public import CoreLean.LAKActionSum
+
+@[expose] public section
 
 /-! # The constituents of the second kind are holomorphic jointly in the configuration and the field
 

@@ -1,4 +1,8 @@
-import CoreLean.TorusFourier
+module
+
+public import CoreLean.TorusFourier
+
+@[expose] public section
 
 /-!
 # The transform of a correlation on the torus `(ℤ/N)^4`

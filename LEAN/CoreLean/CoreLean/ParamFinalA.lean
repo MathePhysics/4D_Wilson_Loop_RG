@@ -1,5 +1,9 @@
-import CoreLean.KindsNorms
-import CoreLean.ParamLocT
+module
+
+public import CoreLean.KindsNorms
+public import CoreLean.ParamLocT
+
+@[expose] public section
 
 /-!
 # `prop:parameter-field`: the norms at a point

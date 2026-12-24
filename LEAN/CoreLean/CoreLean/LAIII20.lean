@@ -1,5 +1,9 @@
-import CoreLean.LAIII4
-import CoreLean.LAPotentials
+module
+
+public import CoreLean.LAIII4
+public import CoreLean.LAPotentials
+
+@[expose] public section
 
 /-! # `prop:localised-action`(iii): the sum over the unions `Y₀` of the constituents of the third kind
 

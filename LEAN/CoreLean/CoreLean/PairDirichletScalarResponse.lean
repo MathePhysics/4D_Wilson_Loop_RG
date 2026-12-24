@@ -1,5 +1,9 @@
-import CoreLean.PairDirichletGauge
-import CoreLean.PropagatorsCorScalarProjectionWeighted
+module
+
+public import CoreLean.PairDirichletGauge
+public import CoreLean.PropagatorsCorScalarProjectionWeighted
+
+@[expose] public section
 
 /-! The supported scalar response to the value and divergence sources of a pair. -/
 
@@ -27,7 +31,7 @@ local notation "RD[" hG "," V "," ΩD "]" =>
 local notation "PD[" hG "," V "," ΩD "]" =>
   PsD S hG (fun _ => True) (fun W => LogM (W : Mat)) V 1 (S.ef ⁻¹' ΩD)
 
-private def scalarHolderSize (V : Config N (SequenceAverages.N0 S)) (y : Bp S) (β : ℝ) (f : Form) : ℝ :=
+def scalarHolderSize (V : Config N (SequenceAverages.N0 S)) (y : Bp S) (β : ℝ) (f : Form) : ℝ :=
   holderNorm S.L (S.toDomSeq.sc y.1) V β (fun (_ : Unit) => f) + ‖f‖
 
 /-- Local scalar cutoff norm, consisting of the transported seminorm

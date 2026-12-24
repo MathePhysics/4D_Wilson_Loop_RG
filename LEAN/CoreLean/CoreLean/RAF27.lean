@@ -1,4 +1,8 @@
-import CoreLean.RAF26
+module
+
+public import CoreLean.RAF26
+
+@[expose] public section
 
 /-! # `prop:action-fluctuation`, RAF27: the linear part vanishes at a minimum
 

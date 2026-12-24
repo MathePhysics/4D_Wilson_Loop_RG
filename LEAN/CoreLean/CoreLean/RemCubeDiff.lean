@@ -1,4 +1,8 @@
-import CoreLean.ParamLocalisationD
+module
+
+public import CoreLean.ParamLocalisationD
+
+@[expose] public section
 
 /-! # `eq:parameter-localisation` for the centred cube functions
 

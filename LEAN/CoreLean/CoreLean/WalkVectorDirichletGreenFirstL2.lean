@@ -1,5 +1,9 @@
-import CoreLean.WalkVectorDirichletSecondSourceL2
-import CoreLean.WalkVectorDirichletL2Series
+module
+
+public import CoreLean.WalkVectorDirichletSecondSourceL2
+public import CoreLean.WalkVectorDirichletL2Series
+
+@[expose] public section
 
 /-! Physical first-gradient bounds for the compressed vector inverse. -/
 

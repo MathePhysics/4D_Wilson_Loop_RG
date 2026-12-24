@@ -1,6 +1,10 @@
-import CoreLean.UnitFormTerms
-import CoreLean.RetainedUnitCircCone
-import CoreLean.UnitObjectsProof
+module
+
+public import CoreLean.UnitFormTerms
+public import CoreLean.RetainedUnitCircCone
+public import CoreLean.UnitObjectsProof
+
+@[expose] public section
 
 /-! # `lem:unit-form-walks`, (UF4b): locality
 
@@ -503,7 +507,7 @@ theorem termCU_local (S : SeqDom) {n : ℕ} (hn : n < S.k) (mw : ℕ) (hmw : mw 
     (hW : hWDir _ hM hR hD q (LayerBump.initialFine (oldSeq S n) c) ≠ 0) (f : LBond (oldSeq S n) → Mat) :
     chat S n (RetainedUnit.Vq (hS S) S.mT S.k U n) f c = chat S n (RetainedUnit.Vq (hS S) S.mT S.k U' n) f c :=
   chat_apply_local hn hlev (Q := enl (S := walkSeq S n mw hmw hC) q 9) hUU c (fun hc c' _ hb =>
-    (box_of_hW S hn mw hmw hC hD hlev hR2 hRM hML q hq c hW hc c' hb).trans (enl_mono' q (by norm_num))) f
+    (box_of_hW S hn mw hmw hC hD hlev hR2 hRM hML q hq c hW hc c' hb).trans (CoreLean.WalkFamilies.enl_mono q (by norm_num))) f
 
 omit [NeZero N] in
 open scoped Classical in
@@ -555,7 +559,7 @@ theorem termCT_local (S : SeqDom) {n : ℕ} (hn : n < S.k) (mw : ℕ) (hmw : mw 
       refine CmapV_deltaB_congr (by have := hlev n; omega) hc''.choose hc.choose Z
         fun c' _ _ hin ν z hbz => ?_
       have hbox := (box_of_hW_at S hn mw hmw hC hD hR2 hRM hML q hq c hW hc
-        (RetainedUnit.cm (hS S) S.mT S.k n c') (inBc_deltaP hin.1)).trans (enl_mono' q (show 4 ≤ 9 by norm_num))
+        (RetainedUnit.cm (hS S) S.mT S.k n c') (inBc_deltaP hin.1)).trans (CoreLean.WalkFamilies.enl_mono q (show 4 ≤ 9 by norm_num))
       exact Vq_local_blocks S hn.le hlev (Q := enl (S := walkSeq S n mw hmw hC) q 9) hUU
         (fun w hw => hbox (Set.mem_biUnion (inBc_deltaP hbz.1) hw))
         (fun w hw => hbox (Set.mem_biUnion (inBc_deltaP hbz.2) hw))
@@ -597,8 +601,8 @@ theorem termKU_local (S : SeqDom) {n : ℕ} (hn : n < S.k) (mw : ℕ) (hmw : mw 
       AxialReference.Bm w (hS S) (hc.choose.2 + unit _ hc.choose.1)
     · -- `V` and `V'` agree on the block of `w`, which lies in `□̃⁹`
       have hbox := (box_of_hW_at S hn mw hmw hC hD hR2 hRM hML q hq c hW hc w
-        (inBc_deltaP (μ := 0) (Or.inl hin.1))).trans (enl_mono' q (show 4 ≤ 9 by norm_num))
-      have hloc := Btil_local (N := N) hroom (y := w) (V := RetainedUnit.Vq (hS S) S.mT S.k U n)
+        (inBc_deltaP (μ := 0) (Or.inl hin.1))).trans (CoreLean.WalkFamilies.enl_mono q (show 4 ≤ 9 by norm_num))
+      have hloc := CoreLean.RetainedUnit.Btil_congr_cfg (N := N) hroom (y := w) (V := RetainedUnit.Vq (hS S) S.mT S.k U n)
         (V' := RetainedUnit.Vq (hS S) S.mT S.k U' n) (fun ρ z hz hz' =>
           Vq_local_blocks S hn.le hlev (Q := enl (S := walkSeq S n mw hmw hC) q 9) hUU
             (fun v hv => hbox (Set.mem_biUnion (inBc_deltaP (μ := 0) (Or.inl hz)) hv))

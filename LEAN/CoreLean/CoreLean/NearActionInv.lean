@@ -1,5 +1,9 @@
-import CoreLean.NearActionV
-import CoreLean.NearDerivIIIOrbit
+module
+
+public import CoreLean.NearActionV
+public import CoreLean.NearDerivIIIOrbit
+
+@[expose] public section
 
 /-! # The invariance of the action terms
 

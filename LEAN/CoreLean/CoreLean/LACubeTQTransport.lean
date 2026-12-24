@@ -1,6 +1,10 @@
-import CoreLean.LASumTransport
-import CoreLean.RemVCongr
-import CoreLean.RemCubeLift
+module
+
+public import CoreLean.LASumTransport
+public import CoreLean.RemVCongr
+public import CoreLean.RemCubeLift
+
+@[expose] public section
 
 /-! # The expansion terms of the cubes and the constituents under a correspondence of the cells
 

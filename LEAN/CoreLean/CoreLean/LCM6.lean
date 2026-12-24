@@ -1,4 +1,8 @@
-import CoreLean.LCM5
+module
+
+public import CoreLean.LCM5
+
+@[expose] public section
 
 /-! # `lem:critical-membership`, LCM6: the statement
 
@@ -197,7 +201,7 @@ theorem critical_derived_gauge {G : GaugeGroup N} {hG : G.LieInput} (hGc : IsClo
       · have e : (derivedReblock S hG Q.P Q.mc m hmk Q.mc_le Q.m₁_le Z).Ω j' =
             minimalDomain S Q.P.m₁ Q.mc Z j' := minimalSeq_Ω hmk Q.mc_le hj'm
         rw [e] at hx
-        exact S.Ω_anti (hj'm.trans hmj) (hXj (hZX (minimalDomain_subset S Q.P.m₁ Q.mc Z j' hj' hx)))
+        exact S.Ω_anti (hj'm.trans hmj) (hXj (hZX (CoreLean.RetainedSmallField.minimalDomain_subset_X S Q.P.m₁ Q.mc Z j' hj' hx)))
       · have e := hΩe j' (by omega)
         rw [show (derivedReblock S hG Q.P Q.mc m hmk Q.mc_le Q.m₁_le Z).Ω j' = ∅ from e] at hx
         exact hx.elim

@@ -1,7 +1,11 @@
-import CoreLean.RetainedNearbyCriticalCommonGrid
-import CoreLean.RetainedNearbyCriticalDataChart
-import CoreLean.RetainedPlaquetteFields
-import CoreLean.RetainedCriticalConfigurations
+module
+
+public import CoreLean.RetainedNearbyCriticalCommonGrid
+public import CoreLean.RetainedNearbyCriticalDataChart
+public import CoreLean.RetainedPlaquetteFields
+public import CoreLean.RetainedCriticalConfigurations
+
+@[expose] public section
 
 /-! The nearby critical configuration on a common physical torus grid. -/
 namespace CoreLean.RetainedVariational
@@ -15,7 +19,7 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N}
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "Cfg[" S "]" => Config N (SequenceAverages.N0 S)
 
-private theorem nearby_parameters_cast {L L' : ℕ} (e : L = L')
+theorem nearby_parameters_cast {L L' : ℕ} (e : L = L')
     (P : RetainedPropagatorCorollaryParameters L) :
     (e ▸ P).size.m₁ = P.size.m₁ ∧ (e ▸ P).size.R_sf = P.size.R_sf := by
   cases e

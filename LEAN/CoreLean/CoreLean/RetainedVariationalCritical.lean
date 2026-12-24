@@ -1,5 +1,9 @@
-import CoreLean.RetainedVariationalFibre
-import CoreLean.RetainedVariationalKernel
+module
+
+public import CoreLean.RetainedVariationalFibre
+public import CoreLean.RetainedVariationalKernel
+
+@[expose] public section
 
 /-! First variations along the actual real fibres of the retained lattice. -/
 

@@ -1,5 +1,9 @@
-import CoreLean.LAConsGood
-import CoreLean.LAFieldConfig
+module
+
+public import CoreLean.LAConsGood
+public import CoreLean.LAFieldConfig
+
+@[expose] public section
 
 /-! # The field of a lift: values in `𝔤^c` and the bounds `eq:cube-field`
 

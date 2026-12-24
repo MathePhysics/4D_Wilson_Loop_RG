@@ -6,7 +6,11 @@ decomposition of the variables on which the form is a direct sum (the proof of `
   variables;
 * `srcI_split`, `condI_split`: the inner integral; `gauss_fact`: both integrals.
 -/
-import CoreLean.ActivityCond
+module
+
+public import CoreLean.ActivityCond
+
+@[expose] public section
 
 open MeasureTheory Filter ProbabilityTheory
 open scoped Matrix Classical

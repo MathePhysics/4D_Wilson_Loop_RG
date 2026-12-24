@@ -1,5 +1,9 @@
-import CoreLean.RetainedDataExtension
-import CoreLean.RetainedMinimalOrbitStatement
+module
+
+public import CoreLean.RetainedDataExtension
+public import CoreLean.RetainedMinimalOrbitStatement
+
+@[expose] public section
 
 /-! The compatible data on the truncated sequences for the minimal-orbit induction. -/
 

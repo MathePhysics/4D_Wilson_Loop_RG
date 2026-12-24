@@ -1,8 +1,12 @@
-import CoreLean.WilsonLoop.Core.ConstraintLocality
-import CoreLean.WilsonLoop.Core.SupportedGaugeBridge
-import CoreLean.WilsonLoop.Core.SupportedTheorems
-import CoreLean.RetainedSupportCriticalCovariance
-import Mathlib.GroupTheory.GroupAction.Blocks
+module
+
+public import CoreLean.WilsonLoop.Core.ConstraintLocality
+public import CoreLean.WilsonLoop.Core.SupportedGaugeBridge
+public import CoreLean.WilsonLoop.Core.SupportedTheorems
+public import CoreLean.RetainedSupportCriticalCovariance
+public import Mathlib.GroupTheory.GroupAction.Blocks
+
+@[expose] public section
 
 /-!
 # Gauge covariance of the critical fields on a support — `lem:problem-covariance`

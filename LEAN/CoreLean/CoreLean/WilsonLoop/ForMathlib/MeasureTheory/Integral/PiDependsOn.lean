@@ -1,6 +1,10 @@
-import Mathlib.Logic.Function.DependsOn
-import Mathlib.MeasureTheory.Constructions.Pi
-import Mathlib.MeasureTheory.Integral.Prod
+module
+
+public import Mathlib.Logic.Function.DependsOn
+public import Mathlib.MeasureTheory.Constructions.Pi
+public import Mathlib.MeasureTheory.Integral.Prod
+
+@[expose] public section
 
 /-!
 # Integrals over a product measure of functions of disjoint sets of coordinates

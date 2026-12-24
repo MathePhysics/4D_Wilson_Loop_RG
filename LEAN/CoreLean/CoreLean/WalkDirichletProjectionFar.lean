@@ -1,6 +1,10 @@
-import CoreLean.WalkDirichletProjectionBounds
-import CoreLean.WalkProjIIIT4
-import CoreLean.CubeDistance2
+module
+
+public import CoreLean.WalkDirichletProjectionBounds
+public import CoreLean.WalkProjIIIT4
+public import CoreLean.CubeDistance2
+
+@[expose] public section
 
 /-! Separation of the inner stencil blocks from the complement of a walk cube. -/
 

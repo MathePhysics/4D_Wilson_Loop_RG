@@ -1,5 +1,9 @@
-import CoreLean.CubeRealHyps
-import CoreLean.LP5i
+module
+
+public import CoreLean.CubeRealHyps
+public import CoreLean.LP5i
+
+@[expose] public section
 
 /-! # `prop:cube-gauge`, CG6e-1: the derived minimiser through one fixed chart
 

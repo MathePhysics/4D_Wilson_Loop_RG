@@ -1,6 +1,10 @@
-import CoreLean.Psi
-import CoreLean.Algebra
-import CoreLean.LieAlgebra
+module
+
+public import CoreLean.Psi
+public import CoreLean.Algebra
+public import CoreLean.LieAlgebra
+
+@[expose] public section
 
 /-! # `e^{i(X+ε)}e^{-iX} = e^{iZ}` with `Z ∈ 𝔤^c` small
 
@@ -28,7 +32,7 @@ variable {G : GaugeGroup N}
 
 /-- `Ψ(x, -x) = 0`. -/
 lemma psi_neg_self {x : Mat} (hx : ‖x‖ < 1 / 8) : psi x (-x) = 0 := by
-  rw [psi, smul_neg, BakerCampbellHausdorff.bch_neg_right (by rwa [norm_I_smul']), smul_zero]
+  rw [psi, smul_neg, BakerCampbellHausdorff.bch_neg_right (by rwa [CoreLean.norm_I_smul]), smul_zero]
 
 /-- `‖Ψ(W, Z)‖ ≤ ‖Z‖ + 2‖W‖` for `‖W‖ ≤ 1/32`, `‖Z‖ ≤ 1/256`. -/
 lemma norm_psi_le_add {W Z : Mat} (hW : ‖W‖ ≤ 1 / 32) (hZ : ‖Z‖ ≤ 1 / 256) : ‖psi W Z‖ ≤ ‖Z‖ + 2 * ‖W‖ := by
@@ -133,7 +137,7 @@ theorem exp_perturb (hG : G.LieInput) {X ε : Mat} (hX : X ∈ G.lieC) (hε : ε
         rw [hWn', hgexp]
         exact GaugeGroup.Ad_expU_mem hG ((GaugeGroup.lieCSubmodule hG).smul_mem _ hlx') hWl
       have hnK : ↑n * ‖Complex.I • x'‖ ≤ ‖X‖ + 1 := by
-        rw [norm_I_smul', hx', norm_smul, hcn]
+        rw [CoreLean.norm_I_smul, hx', norm_smul, hcn]
         have hnm : (n : ℝ) ≤ m := by exact_mod_cast (by omega : n ≤ m)
         calc (n : ℝ) * ((m : ℝ)⁻¹ * ‖X + ε‖) ≤ m * ((m : ℝ)⁻¹ * ‖X + ε‖) :=
               mul_le_mul_of_nonneg_right hnm (by positivity)

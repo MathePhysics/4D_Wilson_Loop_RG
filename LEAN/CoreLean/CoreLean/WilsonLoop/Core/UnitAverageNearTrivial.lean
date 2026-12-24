@@ -1,7 +1,11 @@
-import CoreLean.WilsonLoop.Core.BlockAverageNearOne
-import CoreLean.WilsonLoop.Core.UnitAverageLoops
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Convex.Basic
-import CoreLean.WilsonLoop.GaugeGroup
+module
+
+public import CoreLean.WilsonLoop.Core.BlockAverageNearOne
+public import CoreLean.WilsonLoop.Core.UnitAverageLoops
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Convex.Basic
+public import CoreLean.WilsonLoop.GaugeGroup
+
+@[expose] public section
 
 /-!
 # The hypothesis of `lem:unit-average-bond`: a field near a gauge transform of the trivial field

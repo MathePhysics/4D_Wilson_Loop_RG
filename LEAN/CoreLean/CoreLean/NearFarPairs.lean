@@ -1,4 +1,8 @@
-import CoreLean.PolarisationDecay
+module
+
+public import CoreLean.PolarisationDecay
+
+@[expose] public section
 
 /-! # The far terms of the torus function
 

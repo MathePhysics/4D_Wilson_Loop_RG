@@ -1,5 +1,9 @@
-import CoreLean.WalkLocalDomains
-import CoreLean.LieCChart
+module
+
+public import CoreLean.WalkLocalDomains
+public import CoreLean.LieCChart
+
+@[expose] public section
 
 /-! # The openness of the local domains among the `𝔤^c`-valued quadruples
 
@@ -194,12 +198,6 @@ theorem qSmall_open (hG : G.LieInput) {c : ℝ} (hc : c ≤ 1 / 256) (m : ℕ) (
     have hDexp : D * zmax = 2 * Lj * zmax + Lj ^ 2 * (2 * CU * zmax) + Lj ^ 2 * (2 * zmax) := by rw [hD]; ring
     nlinarith
 
-/-- `e^{1/2} ≤ 2`. -/
-lemma exp_half_le_two : Real.exp (1 / 2) ≤ 2 := by
-  have h := Real.log_two_gt_d9
-  calc Real.exp (1 / 2) ≤ Real.exp (Real.log 2) := Real.exp_le_exp.2 (by linarith)
-    _ = 2 := Real.exp_log (by norm_num)
-
 /-- **The transports of a quadruple small on `□̃^m` at most double the norms** on the bonds of `□̃^m`, for `c ≤ 1/4`:
 `𝐔 = e^{iB}U₀` there, `U₀ = v⁻¹e^{iA}v'` unitary, `‖e^{±iB}‖ ≤ e^{‖B‖}`, `‖B‖ ≤ α₁ < c`, and `e^{1/2} ≤ 2`. -/
 lemma qSmall_Ad_le {c : ℝ} (hc : c ≤ 1 / 4) {m : ℕ} {q : Cube S hM hR} {Φ : Quad S N}
@@ -235,13 +233,13 @@ lemma qSmall_Ad_le {c : ℝ} (hc : c ≤ 1 / 4) {m : ℕ} {q : Cube S hM hR} {Φ
     rw [expU_val, expU_inv_val]
     have h1 := norm_exp_le_of_one norm_one_mat_le (Complex.I • B μ z)
     have h2 := norm_exp_le_of_one norm_one_mat_le (-(Complex.I • B μ z))
-    rw [norm_neg, norm_I_smul'] at h2
-    rw [norm_I_smul'] at h1
+    rw [norm_neg, CoreLean.norm_I_smul] at h2
+    rw [CoreLean.norm_I_smul] at h1
     calc ‖NormedSpace.exp (Complex.I • B μ z)‖ * ‖NormedSpace.exp (-(Complex.I • B μ z))‖
         ≤ Real.exp ‖B μ z‖ * Real.exp ‖B μ z‖ := mul_le_mul h1 h2 (norm_nonneg _) (Real.exp_pos _).le
       _ = Real.exp (2 * ‖B μ z‖) := by rw [← Real.exp_add]; ring_nf
       _ ≤ Real.exp (1 / 2) := Real.exp_le_exp.2 (by linarith)
-      _ ≤ 2 := exp_half_le_two
+      _ ≤ 2 := CoreLean.RelativeAverage.exp_half_le_two
   rw [hW]
   constructor
   · rw [Ad_mul]

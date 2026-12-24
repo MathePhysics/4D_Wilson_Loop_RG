@@ -1,6 +1,10 @@
-import Mathlib.Analysis.Normed.Module.Seminorm.Basic
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.Module
-import CoreLean.WilsonLoop.Lattice.Form1Single
+module
+
+public import Mathlib.Analysis.Normed.Module.Seminorm.Basic
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.Module
+public import CoreLean.WilsonLoop.Lattice.Form1Single
+
+@[expose] public section
 
 /-!
 # The supremum norm of a form on the bonds of a set of sites — `‖Y‖_{∞,X}`

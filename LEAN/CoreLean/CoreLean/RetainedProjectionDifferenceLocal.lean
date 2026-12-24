@@ -1,5 +1,9 @@
-import CoreLean.RetainedProjectionDifferenceExterior
-import CoreLean.RetainedProjectionDifferenceBlocks
+module
+
+public import CoreLean.RetainedProjectionDifferenceExterior
+public import CoreLean.RetainedProjectionDifferenceBlocks
+
+@[expose] public section
 
 /-! The local scalar factors in the projection comparison. -/
 

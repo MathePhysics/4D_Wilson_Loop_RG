@@ -1,8 +1,13 @@
-import CoreLean.AA2b
-import CoreLean.LABoxGeom
-import CoreLean.CubeGeometry
-import CoreLean.NearZoneReal
-import CoreLean.RemRowsSupport
+module
+
+public import CoreLean.AA2b
+public import CoreLean.CubeGeometry
+public import CoreLean.NearZoneReal
+public import CoreLean.RemRowsSupport
+public import CoreLean.LABoxGeom
+public import CoreLean.GridCellBase
+
+@[expose] public section
 
 /-! # `prop:localised-action`(v): a bond of `𝖻(𝒪)` with its initial point in a union of cubes
 
@@ -69,7 +74,7 @@ theorem meet_of_bL {n : ℕ} (hn : n ≤ S.k) (hM2 : 2 ≤ S.L ^ S.mM) {Λs : Se
         _ ≤ ((S.L ^ S.mM : ℕ) : ℝ) * sp S.L S.k n := mul_le_mul_of_nonneg_right h2 hsp.le
     have hmk : S.mM + n ≤ S.mT + S.k := by have := S.mM_le; omega
     exact cubeUnion_meet_of_near S (lt_trans hsp hs) (by have := S.Lpos; positivity) (ellT_eq_gridSide S hmk) hY
-      hΛ hbY h (lt_of_le_of_lt (RetainedUnit.dist_ends_le_n S hn b.2 b.1) hs)
+      hΛ hbY h (lt_of_le_of_lt (CoreLean.RetainedUnit.dist_levelPoint_succ S hn b.2 b.1) hs)
 
 /-- **A union of cubes of `π_n` which contains the initial point of a bond of `𝖻(𝒪)` meets `𝒪`.** -/
 theorem meet_of_bO {n : ℕ} (hn : n + 1 ≤ S.k) (hM2 : 2 ≤ S.L ^ S.mM) {Y : Set Torus}

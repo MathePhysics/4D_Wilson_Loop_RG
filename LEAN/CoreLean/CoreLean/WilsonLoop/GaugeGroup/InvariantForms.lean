@@ -1,9 +1,13 @@
-import Mathlib.Analysis.Calculus.Deriv.Mul
-import Mathlib.Analysis.Calculus.Deriv.Comp
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Analysis.LocallyConvex.SeparatingDual
-import Mathlib.Analysis.SpecialFunctions.Exponential
-import CoreLean.WilsonLoop.GaugeGroup.Killing
+module
+
+public import Mathlib.Analysis.Calculus.Deriv.Mul
+public import Mathlib.Analysis.Calculus.Deriv.Comp
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.Analysis.LocallyConvex.SeparatingDual
+public import Mathlib.Analysis.SpecialFunctions.Exponential
+public import CoreLean.WilsonLoop.GaugeGroup.Killing
+
+@[expose] public section
 
 /-!
 # `Ad(G)`-invariant bilinear forms on `𝔤`

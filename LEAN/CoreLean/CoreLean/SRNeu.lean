@@ -1,5 +1,9 @@
-import CoreLean.SRCore
-import CoreLean.SRFam
+module
+
+public import CoreLean.SRCore
+public import CoreLean.SRFam
+
+@[expose] public section
 
 /-! # `lem:square-root-walks`: the family of `(I + sΓ)^{-1}` on the functions on `S`
 

@@ -1,5 +1,9 @@
-import CoreLean.RetainedAdmissiblePairChartBounds
-import CoreLean.RetainedAdmissiblePairComplexGroup
+module
+
+public import CoreLean.RetainedAdmissiblePairChartBounds
+public import CoreLean.RetainedAdmissiblePairComplexGroup
+
+@[expose] public section
 
 /-! The admissible transformation over a small complex field. -/
 

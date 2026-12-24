@@ -1,4 +1,8 @@
-import CoreLean.LP5e
+module
+
+public import CoreLean.LP5e
+
+@[expose] public section
 
 /-! # `lem:layer-pair`(v), LP5f: values in `𝔤^c` from real points; the field at every `B`
 

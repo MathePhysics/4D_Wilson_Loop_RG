@@ -1,4 +1,8 @@
-import CoreLean.RetainedVectorCommutatorCurvature
+module
+
+public import CoreLean.RetainedVectorCommutatorCurvature
+
+@[expose] public section
 
 /-! The curvature row of `lem:vector-commutator` at a bond, with the hypotheses on the links, the field, and the
 variation of `h` only on the bonds of the plaquettes through the bond (`retained_vector_curvature_commutator_bound`

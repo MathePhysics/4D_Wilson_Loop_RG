@@ -1,4 +1,8 @@
-import CoreLean.RetainedLandauOperatorsGauge
+module
+
+public import CoreLean.RetainedLandauOperatorsGauge
+
+@[expose] public section
 
 /-! The average of a gauge direction in the retained Landau problem. -/
 

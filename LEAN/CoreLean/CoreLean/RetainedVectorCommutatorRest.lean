@@ -1,5 +1,9 @@
-import CoreLean.RetainedVectorCommutatorKappa
-import CoreLean.WalkVecDiv
+module
+
+public import CoreLean.RetainedVectorCommutatorKappa
+public import CoreLean.WalkVecDiv
+
+@[expose] public section
 
 /-! Quantitative two-difference remainder in the vector commutator. -/
 

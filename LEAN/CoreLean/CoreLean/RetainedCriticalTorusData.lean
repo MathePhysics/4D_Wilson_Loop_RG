@@ -1,6 +1,10 @@
-import CoreLean.RetainedDivergenceFixedReconstruction
-import CoreLean.RetainedCriticalConfigurationsStatement
-import CoreLean.RetainedLinearisingOperators
+module
+
+public import CoreLean.RetainedDivergenceFixedReconstruction
+public import CoreLean.RetainedCriticalConfigurationsStatement
+public import CoreLean.RetainedLinearisingOperators
+
+@[expose] public section
 
 /-! Transport between all torus bonds and the same bonds in the full
 Dirichlet chart. -/
@@ -50,7 +54,7 @@ theorem retained_critical_torus_constraint (U : Cfg) (A : Forms) (c : retainedLa
     retainedLinearisingConstraint Ω U A c = relativeAverage S U A c.val := rfl
 
 omit [NeZero N] in
-private theorem critical_value_only_current (V : Cfg) (p : Forms) :
+theorem critical_value_only_current (V : Cfg) (p : Forms) :
     landauDivergenceCurrent V 0 0 p = p := by
   funext i x
   simp [landauDivergenceCurrent, Ds2, Dbw, Dfw, Ad, D0]

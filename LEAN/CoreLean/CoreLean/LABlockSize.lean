@@ -1,4 +1,8 @@
-import CoreLean.RetainedBlockSize
+module
+
+public import CoreLean.RetainedBlockSize
+
+@[expose] public section
 
 /-! # The block size `M(κ, 𝗆)` of `prop:localised-action`
 

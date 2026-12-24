@@ -1,5 +1,9 @@
-import CoreLean.UnitInverseZ
-import CoreLean.BlockInverseGamFam
+module
+
+public import CoreLean.UnitInverseZ
+public import CoreLean.BlockInverseGamFam
+
+@[expose] public section
 
 /-! # `lem:unit-inverse-walks`(ii): the families `h̄_□Γ^U_□h̄_□` and `Γ^U_□h̄_□`
 
@@ -61,8 +65,8 @@ theorem gam_family_p (G : GaugeGroup N) (𝔔 : DomFamily (S := S) (hM := hM) (h
   have hfl := fun q => first_last_single_r (hω₁ q)
   have hX := fun q => X_single_r (hω₁ q)
   have h8 : (0 : ℝ) ≤ 8 * Cent := by positivity
-  have h04 : ∀ q : Cube S hM hR, enl q 0 ⊆ enl q (RX + 4) := fun q => enl_mono' q (by omega)
-  have h09 : ∀ q : Cube S hM hR, enl q 0 ⊆ enl q (RX + 9) := fun q => enl_mono' q (by omega)
+  have h04 : ∀ q : Cube S hM hR, enl q 0 ⊆ enl q (RX + 4) := fun q => CoreLean.WalkFamilies.enl_mono q (by omega)
+  have h09 : ∀ q : Cube S hM hR, enl q 0 ⊆ enl q (RX + 9) := fun q => CoreLean.WalkFamilies.enl_mono q (by omega)
   refine ⟨fun _ => h8, fun q Φ hΦ f => ?_, fun q Φ hΦ f y hy => ?_, fun q Φ hΦ f y hy => ?_,
     fun q Φ Φ' h => ?_, fun q U v W _ _ φ hv hΦ => ?_, fun q Φ u hu hΦ hΦu f => ?_, ?_⟩
   · -- (W1) the input is read on `□̃^{r+4}`

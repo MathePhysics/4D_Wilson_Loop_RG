@@ -1,8 +1,12 @@
-import CoreLean.NearPartLocal
-import CoreLean.NearDataStatement
-import CoreLean.NearDataDeriv
-import CoreLean.SFComponentsFine
-import CoreLean.TW12
+module
+
+public import CoreLean.NearPartLocal
+public import CoreLean.NearDataStatement
+public import CoreLean.NearDataDeriv
+public import CoreLean.SFComponentsFine
+public import CoreLean.TW12
+
+@[expose] public section
 
 /-! # `lem:near-part-space`: the bonds of `Q` as layer bonds
 

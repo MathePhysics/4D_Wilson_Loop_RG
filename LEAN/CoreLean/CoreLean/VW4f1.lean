@@ -1,4 +1,8 @@
-import CoreLean.VW4e2
+module
+
+public import CoreLean.VW4e2
+
+@[expose] public section
 
 /-! # `lem:vertex-walks`(ii): terms independent of the second entry; terms with the same index
 

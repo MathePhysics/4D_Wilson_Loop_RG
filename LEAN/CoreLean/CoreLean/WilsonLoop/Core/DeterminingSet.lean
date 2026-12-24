@@ -1,4 +1,8 @@
-import CoreLean.SmallFieldBlocks
+module
+
+public import CoreLean.SmallFieldBlocks
+
+@[expose] public section
 
 /-!
 # The sites outside the determining set — `def:sequence`

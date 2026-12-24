@@ -1,5 +1,9 @@
-import CoreLean.VanishingMoments
-import Mathlib.Analysis.Complex.Basic
+module
+
+public import CoreLean.VanishingMoments
+public import Mathlib.Analysis.Complex.Basic
+
+@[expose] public section
 
 /-! # The correction of the moments of a kernel on `ℤ⁴`
 

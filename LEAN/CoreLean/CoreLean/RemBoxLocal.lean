@@ -1,6 +1,10 @@
-import CoreLean.RemBprimeQLocal
-import CoreLean.RemBoxEnl
-import CoreLean.RemTransFrame
+module
+
+public import CoreLean.RemBprimeQLocal
+public import CoreLean.RemBoxEnl
+public import CoreLean.RemTransFrame
+
+@[expose] public section
 
 /-! # The locality of `B'` on the box of a site, and of the gauge-fixing term
 
@@ -74,20 +78,20 @@ theorem Bprime_box_local (hn : n < S.k) (hlev : ∀ l, 4 * hS S + 4 ≤ nn (hS S
       hB
     rcases hr with e' | hb
     · subst e'
-      exact hb2.trans (enl_mono' q (by norm_num))
+      exact hb2.trans (CoreLean.WalkFamilies.enl_mono q (by norm_num))
     · have hx2 : LayerBump.initialFine (oldSeq S n) (lbc hn ⟨c', hcO c' hc'⟩) ∈ enl (S := T) q 2 :=
         hb2 (bond_mem_boxR hn hb (central_mem_bO S hn c' (hcO c' hc')))
       exact (box_of_lbc_enl mw hmw hC hn hlev hD h3L (r := 2) (by omega) hq ⟨c', hcO c' hc'⟩ hx2).trans
-        (enl_mono' q (by norm_num))
+        (CoreLean.WalkFamilies.enl_mono q (by norm_num))
   · exact Bprime_not_central_local S cset bset rM _ _ hc
-      (hB ν z (fun x hx => enl_mono' q (by norm_num) (hbox (Set.mem_biUnion hz hx))) (by
+      (hB ν z (fun x hx => CoreLean.WalkFamilies.enl_mono q (by norm_num) (hbox (Set.mem_biUnion hz hx))) (by
         have hx : SFCov.ups (hS S) S.mT S.k n z ∈ blockN S n z := by
           show dist (S.ef (SFCov.ups (hS S) S.mT S.k n z)) (levelPoint S n z) ≤ sp S.L S.k n / 2
           have e : S.ef (SFCov.ups (hS S) S.mT S.k n z) = levelPoint S n z := levelPoint_ups S hn.le z
           rw [e, dist_self]
           exact div_nonneg (Lattices.sp_pos (k := S.k) S.Lpos n).le (by norm_num)
         exact (block_step_sub_enl (T) hn.le hqn h3L z ν hx (hbox (Set.mem_biUnion hz hx))).trans
-          (enl_mono' q (by norm_num))))
+          (CoreLean.WalkFamilies.enl_mono q (by norm_num))))
 
 end WalkFamilies
 end CoreLean

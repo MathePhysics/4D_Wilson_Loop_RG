@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.PairAction
-import CoreLean.WilsonLoop.Core.WordGauge
+module
+
+public import CoreLean.WilsonLoop.Core.PairAction
+public import CoreLean.WilsonLoop.Core.WordGauge
+
+@[expose] public section
 
 /-!
 # Covariant insertions and the gauge invariance of the word of a family

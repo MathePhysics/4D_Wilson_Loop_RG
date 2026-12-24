@@ -1,5 +1,9 @@
-import CoreLean.RetainedComplexCurrentFluxComparison
-import CoreLean.RetainedComplexCurrentAverageControl
+module
+
+public import CoreLean.RetainedComplexCurrentFluxComparison
+public import CoreLean.RetainedComplexCurrentAverageControl
+
+@[expose] public section
 
 /-! Weighted comparison of the two inversely averaged physical probes. -/
 

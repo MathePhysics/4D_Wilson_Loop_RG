@@ -1,4 +1,8 @@
-import CoreLean.P3B8
+module
+
+public import CoreLean.P3B8
+
+@[expose] public section
 
 /-! # `lem:critical-membership`, LCM1: the data of a field with uniformly small plaquettes are regular with `2α₀`
 

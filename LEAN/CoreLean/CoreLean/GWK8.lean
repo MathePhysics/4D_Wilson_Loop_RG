@@ -1,6 +1,10 @@
-import CoreLean.GWK7
-import CoreLean.GWB3c
-import CoreLean.WalkTA5
+module
+
+public import CoreLean.GWK7
+public import CoreLean.GWB3c
+public import CoreLean.WalkTA5
+
+@[expose] public section
 
 /-! # `lem:g-walks`: the family of `K(h_□)G_□h_□`
 

@@ -1,6 +1,10 @@
-import Mathlib.Analysis.Analytic.Uniqueness
-import Mathlib.Analysis.Normed.Group.Quotient
-import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.Quotient
+module
+
+public import Mathlib.Analysis.Analytic.Uniqueness
+public import Mathlib.Analysis.Normed.Group.Quotient
+public import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.Quotient
+
+@[expose] public section
 
 /-!
 # The identity theorem for values in a closed subspace, from a neighbourhood

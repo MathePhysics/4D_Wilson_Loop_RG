@@ -1,4 +1,8 @@
-import CoreLean.LB3
+module
+
+public import CoreLean.LB3
+
+@[expose] public section
 
 /-! # `lem:minimiser-walks`: the expanded operators are the actual ones
 

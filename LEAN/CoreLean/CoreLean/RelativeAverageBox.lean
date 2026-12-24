@@ -8,7 +8,11 @@ fixed box of `ℤ⁴`, which do not depend on `y` or on the torus.
 * `holI f γ`: the holonomy of the integer configuration `f`; `hol_map`: `𝐔(ib y γ) = holI f_{𝐔,y} γ`.
 * `irv`, `rv_map`: reversal commutes with the images.
 -/
-import CoreLean.RelativeAverageGaugeDir
+module
+
+public import CoreLean.RelativeAverageGaugeDir
+
+@[expose] public section
 
 open Matrix NormedSpace
 

@@ -1,5 +1,9 @@
-import CoreLean.P3B27b
-import CoreLean.SFWfReal
+module
+
+public import CoreLean.P3B27b
+public import CoreLean.SFWfReal
+
+@[expose] public section
 
 /-! # `lem:layer-pair`(i), P3B29a: the moved levels and their transports are `G`-valued for a real move
 
@@ -63,7 +67,7 @@ theorem box_field_real [NeZero N] (G : GaugeGroup N) {n : ℕ} [NeZero n] (Vl Ul
     simp only [U']
     split_ifs with hb
     · exact (hV ν z hb).2
-    · rw [sub_self, hs_zero']; exact he0
+    · rw [sub_self, CoreLean.SupportCont.hs_zero]; exact he0
   refine ⟨U', hU'G, fun ν z hb => if_pos hb, fun μ' ν' z hz => ?_⟩
   have hun : ∀ W ∈ [U' μ' z, U' ν' (z + unit _ μ'), U' μ' (z + unit _ ν'), U' ν' z],
       ((W : GLN) : Mat) ∈ unitaryGroup (Fin N) ℂ := by

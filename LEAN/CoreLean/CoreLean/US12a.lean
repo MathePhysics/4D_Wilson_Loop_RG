@@ -1,4 +1,8 @@
-import CoreLean.US11h
+module
+
+public import CoreLean.US11h
+
+@[expose] public section
 
 /-! # `lem:unit-second-entry`, US12a: the family of `Δ^{(2)}` from sources to sources
 
@@ -193,10 +197,10 @@ theorem delta_src_fam {G : GaugeGroup N} (hG : G.LieInput) {S : SeqDom} {hM : 12
       _ = δD / 2 ^ 4 / 4 := by ring
   have hr1' : (S.toContSeq).r1 (1 / 4) (δD / 2 ^ 4) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) := (hLD 4 (by norm_num)).1
   have hlastT : ∀ t, (ωT t).last.2 = 0 := fun t => by
-    rw [RWalk.last_of_append'' (hcT t)]
+    rw [CoreLean.WalkFamilies.rw_last_app (hcT t)]
     exact hWl _
   have hfirstT : ∀ t, (ωT t).first.2 = 0 ∨ (ωT t).first.2 = RX := fun t => by
-    rw [RWalk.first_of_append' (show (ωT t).cubes = (ωM t.1.1).cubes ++ ((ωQ t.1.2.1).cubes ++
+    rw [CoreLean.WalkFamilies.rw_first_app (show (ωT t).cubes = (ωM t.1.1).cubes ++ ((ωQ t.1.2.1).cubes ++
       (ωW t.1.2.2).cubes) by rw [hcT t, List.append_assoc])]
     exact hMr _
   obtain ⟨-, ⟨bΔ, hΔ⟩, -, hexp⟩ := delta_src_perS hD hLT hM3 hRM hn hKC2 hC2 hQG hcE2 hcEq hFr

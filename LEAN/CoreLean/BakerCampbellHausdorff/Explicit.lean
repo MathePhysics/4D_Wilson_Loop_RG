@@ -1,7 +1,11 @@
-import BakerCampbellHausdorff.Theorem
-import BakerCampbellHausdorff.GroupLaw
-import BakerCampbellHausdorff.ExpProdSeries
-import Mathlib.Analysis.Analytic.Uniqueness
+module
+
+public import BakerCampbellHausdorff.Theorem
+public import BakerCampbellHausdorff.GroupLaw
+public import BakerCampbellHausdorff.ExpProdSeries
+public import Mathlib.Analysis.Analytic.Uniqueness
+
+@[expose] public section
 
 /-!
 # Explicit, uniform constants for the BCH series

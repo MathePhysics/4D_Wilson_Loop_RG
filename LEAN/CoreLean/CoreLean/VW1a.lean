@@ -1,4 +1,8 @@
-import CoreLean.DW3
+module
+
+public import CoreLean.DW3
+
+@[expose] public section
 
 /-! # `lem:vertex-walks`: the local domains `𝔔^γ_v`
 
@@ -162,22 +166,15 @@ local notation "Vt" => Form1 N (SequenceAverages.N0 S) × Form2 N (SequenceAvera
   Form0 N (SequenceAverages.N0 S) × Form1 N (SequenceAverages.N0 S)
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 
-lemma vx_link_analyticAt (U : Config N (SequenceAverages.N0 S)) (v₀ : Vt) (μ : Fin 4) (z : Fine) :
-    AnalyticAt ℂ (fun v : Vt => (((Quad.move U v).U μ z : GLN) : Mat)) v₀ := by
-  have h1 : AnalyticAt ℂ (fun v : Vt => v.1) v₀ := analyticAt_fst
-  have hlin : AnalyticAt ℂ (fun v : Vt => ((SequenceAverages.a0 S : ℝ) : ℂ) • v.1) v₀ :=
-    h1.fun_const_smul (c := ((SequenceAverages.a0 S : ℝ) : ℂ))
-  exact (RelativeAverage.moveC_analyticAt U (((SequenceAverages.a0 S : ℝ) : ℂ) • v₀.1) μ z).comp_of_eq hlin rfl
-
 lemma move_hol_cont (U : Config N (SequenceAverages.N0 S)) (v₀ : Vt) (γ : List (Bond (SequenceAverages.N0 S))) :
     ContinuousAt (fun v : Vt => (((Quad.move U v).U.hol γ : GLN) : Mat)) v₀ :=
-  (RelativeAverage.hol_analyticAt (fun v : Vt => (Quad.move U v).U) (vx_link_analyticAt U v₀) γ).continuousAt
+  (RelativeAverage.hol_analyticAt (fun v : Vt => (Quad.move U v).U) (CoreLean.WalkFamilies.move_val_analyticAt U v₀) γ).continuousAt
 
 lemma move_holinv_cont (U : Config N (SequenceAverages.N0 S)) (v₀ : Vt)
     (γ : List (Bond (SequenceAverages.N0 S))) :
     ContinuousAt (fun v : Vt => ((((Quad.move U v).U.hol γ)⁻¹ : GLN) : Mat)) v₀ :=
   (RelativeAverage.inv_analyticAt
-    (RelativeAverage.hol_analyticAt (fun v : Vt => (Quad.move U v).U) (vx_link_analyticAt U v₀) γ)).continuousAt
+    (RelativeAverage.hol_analyticAt (fun v : Vt => (Quad.move U v).U) (CoreLean.WalkFamilies.move_val_analyticAt U v₀) γ)).continuousAt
 
 lemma holdTerm_cont {ι : Type*} (j : ℕ) (U : Config N (SequenceAverages.N0 S)) (β : ℝ) (v₀ : Vt)
     (F : Vt → ι → Fine → Mat) (hF : ∀ i x, ContinuousAt (fun v => F v i x) v₀)

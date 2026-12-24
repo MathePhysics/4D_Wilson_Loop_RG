@@ -1,6 +1,10 @@
-import CoreLean.BlockFormBumpEntries
-import CoreLean.SFTwoLayersFine
-import CoreLean.FunctionField
+module
+
+public import CoreLean.BlockFormBumpEntries
+public import CoreLean.SFTwoLayersFine
+public import CoreLean.FunctionField
+
+@[expose] public section
 
 /-! The weighted Schur bounds for the actual averaging error kernels.
 The source centre lies in the cell of an endpoint of the row bond. -/

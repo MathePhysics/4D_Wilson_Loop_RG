@@ -1,5 +1,9 @@
-import CoreLean.ParamLocT
-import CoreLean.ParamFinalH
+module
+
+public import CoreLean.ParamLocT
+public import CoreLean.ParamFinalH
+
+@[expose] public section
 
 /-!
 # The function with parameters does not depend on the set with which it is formed, A: the operators

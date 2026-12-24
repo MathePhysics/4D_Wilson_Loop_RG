@@ -1,7 +1,10 @@
-import CoreLean.LAChartDefs
-import CoreLean.LIIu
-import CoreLean.DPA1
-import CoreLean.LAConsts
+module
+
+public import CoreLean.LIIu
+public import CoreLean.LANormDefs
+public import CoreLean.LAConsts
+
+@[expose] public section
 
 /-! # The fourth term at the charts of two representatives and of a representative and its gauge transform
 

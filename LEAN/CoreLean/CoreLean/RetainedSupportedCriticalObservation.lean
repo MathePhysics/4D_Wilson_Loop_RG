@@ -1,5 +1,9 @@
-import CoreLean.RetainedSupportedCriticalCurrent
-import CoreLean.RetainedCriticalRegularObservation
+module
+
+public import CoreLean.RetainedSupportedCriticalCurrent
+public import CoreLean.RetainedCriticalRegularObservation
+
+@[expose] public section
 
 /-! The support contains every observation ball used for a non-prescribed plaquette. -/
 
@@ -104,7 +108,7 @@ theorem critical_regular_local_plaquettes_from_observations (S : SeqDom)
   intro j hj i k x hx
   by_cases hik : i = k
   · subst k
-    rw [plaq_self, Units.val_one, sub_self, RegularAverages.hs_zero']
+    rw [plaq_self, Units.val_one, sub_self, CoreLean.SupportCont.hs_zero]
     exact mul_nonneg hc (sq_nonneg _)
   have hZ : PlaqIn (S.ef ⁻¹' W) i k x := ⟨hx.1.1, hx.2.1.1, hx.2.2.1.1, hx.2.2.2.1⟩
   have hCorner (a b : Bool) : levelPoint S 0 (dataCorner S 0 i k x a b) ∈ S.Ω j := by

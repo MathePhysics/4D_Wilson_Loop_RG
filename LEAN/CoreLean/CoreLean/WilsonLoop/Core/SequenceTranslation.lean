@@ -1,7 +1,11 @@
-import CoreLean.CurrentIso
-import CoreLean.NearDataTrans
-import CoreLean.WilsonLoop.Core.AverageTranslation
-import CoreLean.WilsonLoop.Core.LatticeSymmSignedPerm
+module
+
+public import CoreLean.CurrentIso
+public import CoreLean.NearDataTrans
+public import CoreLean.WilsonLoop.Core.AverageTranslation
+public import CoreLean.WilsonLoop.Core.LatticeSymmSignedPerm
+
+@[expose] public section
 
 /-!
 # The operators of a sequence commute with its translations

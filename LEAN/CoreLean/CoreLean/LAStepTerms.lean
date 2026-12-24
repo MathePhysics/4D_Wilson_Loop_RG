@@ -1,5 +1,9 @@
-import CoreLean.LATermTransport
-import CoreLean.RemVQuadDef
+module
+
+public import CoreLean.LATermTransport
+public import CoreLean.RemVQuadDef
+
+@[expose] public section
 
 /-! # The terms of functions of the parameters which depend on those of `σ` only
 

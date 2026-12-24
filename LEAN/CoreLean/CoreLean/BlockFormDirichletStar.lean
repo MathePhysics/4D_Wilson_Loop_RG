@@ -1,4 +1,8 @@
-import CoreLean.BlockFormDirichletReal
+module
+
+public import CoreLean.BlockFormDirichletReal
+
+@[expose] public section
 
 /-! Reality of the scalar Dirichlet projection from the scalar average. -/
 

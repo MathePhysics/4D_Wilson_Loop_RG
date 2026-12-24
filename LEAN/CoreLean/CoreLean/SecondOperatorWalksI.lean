@@ -1,8 +1,12 @@
-import CoreLean.WalkSer
-import CoreLean.GD23
-import CoreLean.CinvPerturb
-import CoreLean.WalkFamilySum
-import CoreLean.WalkEnds0
+module
+
+public import CoreLean.WalkSer
+public import CoreLean.GD23
+public import CoreLean.CinvPerturb
+public import CoreLean.WalkFamilySum
+public import CoreLean.WalkEnds0
+
+@[expose] public section
 
 /-!
 # `lem:second-operator-walks`(i): the walks of `G_c`

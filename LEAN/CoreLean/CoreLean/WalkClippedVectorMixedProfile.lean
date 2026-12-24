@@ -1,5 +1,9 @@
-import CoreLean.WalkVectorDirichletHolderMixedCutoff
-import CoreLean.WalkVectorDirichletScaledWeight
+module
+
+public import CoreLean.WalkVectorDirichletHolderMixedCutoff
+public import CoreLean.WalkVectorDirichletScaledWeight
+
+@[expose] public section
 
 /-! Pointwise mixed profiles for the first differentiated remainder. -/
 

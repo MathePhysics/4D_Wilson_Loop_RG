@@ -1,4 +1,8 @@
-import CoreLean.GridDG34
+module
+
+public import CoreLean.GridDG29
+
+@[expose] public section
 
 /-! # `lem:derived-grid-maps`, DG13a: one derived configuration on corresponding sets
 
@@ -55,8 +59,8 @@ theorem derived_transport_Z (hZX : Yf ⊆ G.X) (hZZ : G.τ.map '' (Yf) = Yf')
     (hcol : SupportCollar (A) (Yf)) (hcol' : SupportCollar (A') (Yf'))
     (hRM : 2 * (A).L ≤ (A).R * (A).L ^ (A).mM) (hRM' : 2 * (A').L ≤ (A').R * (A').L ^ (A').mM)
     (U V : Config N (SequenceAverages.N0 G.T)) (U' V' : Config N (SequenceAverages.N0 G.T'))
-    (hU : ∀ μ x, x ∈ bondsOf (Yf) μ → U' μ (G.τ.map x) = U μ x)
-    (hV : ∀ μ x, x ∈ bondsOf (Yf) μ → V' μ (G.τ.map x) = V μ x)
+    (hU : ∀ μ x, x ∈ bondsOf (Yf) μ → U' (G.τ.σ μ) (G.τ.map x) = U μ x)
+    (hV : ∀ μ x, x ∈ bondsOf (Yf) μ → V' (G.τ.σ μ) (G.τ.map x) = V μ x)
     (hIff : Nonempty (DerivedChart G.T hG P mc m hm hmc hm₁ Z (restrictSupport (A) (Yf) U)
         (restrictSupport (A) (Yf) V)) ↔
       Nonempty (DerivedChart G.T' hG (P') mc m hm' hmc' hm₁ Z' (restrictSupport (A') (Yf') U')
@@ -64,22 +68,22 @@ theorem derived_transport_Z (hZX : Yf ⊆ G.X) (hZZ : G.τ.map '' (Yf) = Yf')
     (hEq : Nonempty (DerivedChart G.T hG P mc m hm hmc hm₁ Z (restrictSupport (A) (Yf) U)
         (restrictSupport (A) (Yf) V)) → ∀ μ x, x ∈ bondsOf (Yf) μ →
       derivedMinimiserOn G.T' hG (P') mc m hm' hmc' hm₁ Z' (restrictSupport (A') (Yf') U')
-          (restrictSupport (A') (Yf') V') μ (G.τ.map x) =
+          (restrictSupport (A') (Yf') V') (G.τ.σ μ) (G.τ.map x) =
         derivedMinimiserOn G.T hG P mc m hm hmc hm₁ Z (restrictSupport (A) (Yf) U) (restrictSupport (A) (Yf) V) μ x)
     (hD : DerivedHypotheses G.T hG P mc m hm hmc hm₁ Z U V) :
     DerivedHypotheses G.T' hG (P') mc m hm' hmc' hm₁ Z' U' V' ∧
       ∀ μ x, x ∈ bondsOf (Yf) μ →
-        derivedMinimiser G.T' hG (P') mc m hm' hmc' hm₁ Z' U' V' μ (G.τ.map x) =
+        derivedMinimiser G.T' hG (P') mc m hm' hmc' hm₁ Z' U' V' (G.τ.σ μ) (G.τ.map x) =
           derivedMinimiser G.T hG P mc m hm hmc hm₁ Z U V μ x := by
   -- the restrictions correspond
-  have hb : ∀ μ x, x ∈ bondsOf (Yf) μ → G.τ.map x ∈ bondsOf (Yf') μ := fun μ x hx => by
+  have hb : ∀ μ x, x ∈ bondsOf (Yf) μ → G.τ.map x ∈ bondsOf (Yf') (G.τ.σ μ) := fun μ x hx => by
     rw [← hZZ]; exact G.bondsOf_map hZX hx
   have hrel : ∀ (F : Config N (SequenceAverages.N0 G.T)) (F' : Config N (SequenceAverages.N0 G.T')),
-      (∀ μ x, x ∈ bondsOf (Yf) μ → F' μ (G.τ.map x) = F μ x) → ∀ μ x, x ∈ bondsOf (Yf) μ →
-      supportedConfigValue G.T' (Yf') (restrictSupport (A') (Yf') F') μ (G.τ.map x) =
+      (∀ μ x, x ∈ bondsOf (Yf) μ → F' (G.τ.σ μ) (G.τ.map x) = F μ x) → ∀ μ x, x ∈ bondsOf (Yf) μ →
+      supportedConfigValue G.T' (Yf') (restrictSupport (A') (Yf') F') (G.τ.σ μ) (G.τ.map x) =
         supportedConfigValue G.T (Yf) (restrictSupport (A) (Yf) F) μ x := by
     intro F F' hF μ x hx
-    exact (support_config_value_on (A') (Yf') F' μ _ (hb μ x hx)).trans
+    exact (support_config_value_on (A') (Yf') F' (G.τ.σ μ) _ (hb μ x hx)).trans
       ((hF μ x hx).trans (support_config_value_on (A) (Yf) F μ x hx).symm)
   refine ⟨?_, fun μ x hx => ?_⟩
   · exact (G.derivedHypotheses_iff P hm hm' hmc hmc' Z Z' hm₁ hZX hZZ hΩ hΩX hmM hsm hsm' hsz hsz' hrad hrad3 hcol
@@ -88,7 +92,7 @@ theorem derived_transport_Z (hZX : Yf ⊆ G.X) (hZZ : G.τ.map '' (Yf) = Yf')
         (restrictSupport (A) (Yf) V))
     · exact hEq hc μ x hx
     · have hc' := mt hIff.2 hc
-      show derivedMinimiserOn G.T' hG (P') mc m hm' hmc' hm₁ Z' _ _ μ (G.τ.map x) =
+      show derivedMinimiserOn G.T' hG (P') mc m hm' hmc' hm₁ Z' _ _ (G.τ.σ μ) (G.τ.map x) =
         derivedMinimiserOn G.T hG P mc m hm hmc hm₁ Z _ _ μ x
       unfold derivedMinimiserOn
       split_ifs

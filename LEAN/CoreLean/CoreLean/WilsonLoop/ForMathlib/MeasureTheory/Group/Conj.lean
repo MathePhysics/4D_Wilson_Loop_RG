@@ -1,4 +1,8 @@
-import Mathlib.MeasureTheory.Group.Integral
+module
+
+public import Mathlib.MeasureTheory.Group.Integral
+
+@[expose] public section
 
 /-!
 # Conjugation preserves a left and right invariant measure

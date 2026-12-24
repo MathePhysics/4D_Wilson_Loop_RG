@@ -1,4 +1,8 @@
-import HaarChartDensity.Density
+module
+
+public import HaarChartDensity.Density
+
+@[expose] public section
 
 /-!
 # The density through the derivative of the group law

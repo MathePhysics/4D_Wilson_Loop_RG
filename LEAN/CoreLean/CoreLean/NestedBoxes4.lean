@@ -1,5 +1,9 @@
-import CoreLean.NestedBoxes3
-import CoreLean.NearSum
+module
+
+public import CoreLean.NestedBoxes3
+public import CoreLean.NearSum
+
+@[expose] public section
 
 /-! # `lem:nested-boxes`(i): the data of `e^{ia₀𝓗(B)}` on the smaller box
 

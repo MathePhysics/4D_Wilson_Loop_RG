@@ -1,5 +1,9 @@
-import CoreLean.RetainedSupportedTripleSolution
-import CoreLean.RetainedDivergenceFixedPointStatement
+module
+
+public import CoreLean.RetainedSupportedTripleSolution
+public import CoreLean.RetainedDivergenceFixedPointStatement
+
+@[expose] public section
 
 /-! The physical point-24 chart at a supported real reference pair. -/
 

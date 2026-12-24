@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.GaugeGroup.ExpChartGenerates
-import CoreLean.WilsonLoop.GaugeGroup.LieDifferential
-import CoreLean.WilsonLoop.GaugeGroup.Schur
+module
+
+public import CoreLean.WilsonLoop.GaugeGroup.ExpChartGenerates
+public import CoreLean.WilsonLoop.GaugeGroup.LieDifferential
+public import CoreLean.WilsonLoop.GaugeGroup.Schur
+
+@[expose] public section
 
 /-!
 # The Casimir operator of a representation, and the Casimir number

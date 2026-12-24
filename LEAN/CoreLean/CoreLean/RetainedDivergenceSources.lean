@@ -1,5 +1,9 @@
-import CoreLean.RetainedLandauDivergenceCanonicalBounds
-import CoreLean.RetainedDivergenceSourcesLadder
+module
+
+public import CoreLean.RetainedLandauDivergenceCanonicalBounds
+public import CoreLean.RetainedDivergenceSourcesLadder
+
+@[expose] public section
 
 /-! Sources in divergence form on the physical retained lattice. -/
 

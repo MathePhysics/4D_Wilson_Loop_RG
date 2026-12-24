@@ -5,8 +5,12 @@ type `Q` of polymers with a symmetric incompatibility, weights `w : Q → R`, an
 `E_n = Σ_{k=1}^n C(n-1, k-1)C_kE_{n-k}` for `n ≥ 1`, by the decomposition of the graph `Π_{i<j}(1 + f_{ij})` by the
 component of the first index.
 -/
-import CoreLean.ClusterRelabel
-import Mathlib.Data.Fintype.BigOperators
+module
+
+public import CoreLean.ClusterRelabel
+public import Mathlib.Data.Fintype.BigOperators
+
+@[expose] public section
 
 open Finset
 

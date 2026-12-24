@@ -1,6 +1,10 @@
-import Mathlib.Analysis.Normed.Module.FiniteDimension
-import Mathlib.MeasureTheory.Function.LocallyIntegrable
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Transport
+module
+
+public import Mathlib.Analysis.Normed.Module.FiniteDimension
+public import Mathlib.MeasureTheory.Function.LocallyIntegrable
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Transport
+
+@[expose] public section
 
 /-!
 # Continuous representations of topological groups

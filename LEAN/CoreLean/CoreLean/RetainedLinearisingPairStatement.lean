@@ -1,4 +1,8 @@
-import CoreLean.RetainedConstraintRemainderStatement
+module
+
+public import CoreLean.RetainedConstraintRemainderStatement
+
+@[expose] public section
 
 /-! Physical statements for the retained linearising transformation. -/
 

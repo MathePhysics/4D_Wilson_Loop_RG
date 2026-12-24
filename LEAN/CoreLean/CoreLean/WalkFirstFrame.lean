@@ -1,4 +1,8 @@
-import CoreLean.WalkFirstFactor
+module
+
+public import CoreLean.WalkFirstFactor
+
+@[expose] public section
 
 /-!
 # The First Factor of a Walk at a Frame

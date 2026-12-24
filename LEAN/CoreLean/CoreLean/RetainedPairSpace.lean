@@ -1,5 +1,9 @@
-import CoreLean.RetainedDerivedMinimiser
-import CoreLean.RetainedMinimalOrbitStatement
+module
+
+public import CoreLean.RetainedDerivedMinimiser
+public import CoreLean.RetainedMinimalOrbitStatement
+
+@[expose] public section
 
 /-!
 # The space of pairs of a scale (`def:pair-space`)

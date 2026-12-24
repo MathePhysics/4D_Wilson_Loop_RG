@@ -1,4 +1,8 @@
-import CoreLean.GQ4
+module
+
+public import CoreLean.GQ4
+
+@[expose] public section
 
 /-! # `lem:g-walks`: the block bound of `𝒵^ρ_□ = Z_□G'_□𝒬¹_□` at a configuration with the frame data
 

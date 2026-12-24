@@ -1,10 +1,14 @@
-import CoreLean.WilsonLoop.Core.DeterminingSetBridge
-import CoreLean.WilsonLoop.Core.StepCoordinateSetting
-import CoreLean.WilsonLoop.Core.StepDataBridge
-import CoreLean.WilsonLoop.Core.UnitCovariance
-import CoreLean.WilsonLoop.Core.UnitFormCovariance
-import CoreLean.WilsonLoop.Core.UnitLatticeDecay
-import CoreLean.WilsonLoop.Core.UnitLatticeKernel
+module
+
+public import CoreLean.WilsonLoop.Core.DeterminingSetBridge
+public import CoreLean.WilsonLoop.Core.StepCoordinateSetting
+public import CoreLean.WilsonLoop.Core.StepDataBridge
+public import CoreLean.WilsonLoop.Core.UnitCovariance
+public import CoreLean.WilsonLoop.Core.UnitFormCovariance
+public import CoreLean.WilsonLoop.Core.UnitLatticeDecay
+public import CoreLean.WilsonLoop.Core.UnitLatticeKernel
+
+@[expose] public section
 
 /-!
 # The covariance of the unit lattice of a step: `thm:unit-lattice`(i), (ii), (iv)

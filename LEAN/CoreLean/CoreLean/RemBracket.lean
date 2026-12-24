@@ -1,6 +1,10 @@
-import CoreLean.RemDMap
-import CoreLean.RemGaugeCubic
-import CoreLean.RemWeight
+module
+
+public import CoreLean.RemDMap
+public import CoreLean.RemGaugeCubic
+public import CoreLean.RemWeight
+
+@[expose] public section
 
 /-! # The terms of `𝐏^{(n)}` with the factor `g⁻²` vanish to the third order
 

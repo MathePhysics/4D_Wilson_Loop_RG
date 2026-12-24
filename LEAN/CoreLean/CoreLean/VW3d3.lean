@@ -1,4 +1,8 @@
-import CoreLean.VW3d2
+module
+
+public import CoreLean.VW3d2
+
+@[expose] public section
 
 /-! # `lem:vertex-walks`, terms (e): the region, the site data, and the terms `ℒ^{μ,A}_□`, `ℒ^{0,A}_□`
 

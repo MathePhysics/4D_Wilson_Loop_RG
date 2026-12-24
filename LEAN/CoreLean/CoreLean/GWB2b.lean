@@ -1,4 +1,8 @@
-import CoreLean.GWB2a
+module
+
+public import CoreLean.GWB2a
+
+@[expose] public section
 
 /-! # `lem:g-walks`: the gradient of `h_□` against the local spacing
 
@@ -39,7 +43,7 @@ lemma hmC_cubeT {q : Cube S hM hR} (hq : (toDomainsDirichlet S hM hR hD).InD q) 
     have h := dinf_add_unit (z - unit _ μ) μ
     rw [sub_add_cancel, Blocks.dinf_comm] at h
     exact_mod_cast h
-  have hsc := cubeT_sc_le hM hR (inD_of_inDdir S hM hR hD hq) hme heM z
+  have hsc := CoreLean.WalkLocal.sc_cube_le_succ hM hR (inD_of_inDdir S hM hR hD hq) hme heM z
   have hpow : ((cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).L : ℝ) ^
       ((cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).toDomSeq).sc z ≤ (S.L : ℝ) ^ ((q.1 : ℕ) + 1) :=
     pow_le_pow_right₀ hL1 hsc

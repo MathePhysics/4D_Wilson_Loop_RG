@@ -1,5 +1,9 @@
-import CoreLean.RetainedMinimalOrbit
-import CoreLean.RetainedMinimalOrbitData
+module
+
+public import CoreLean.RetainedMinimalOrbit
+public import CoreLean.RetainedMinimalOrbitData
+
+@[expose] public section
 
 /-! The regularity and layer averages of the preceding truncation in the
 minimal-orbit induction. -/

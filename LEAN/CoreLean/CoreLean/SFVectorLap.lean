@@ -8,7 +8,11 @@
 * `VecHyp.lap`: the bound of `Δ_𝐔G J` under a pointwise bound of the constraint term (`hQpt`);
 * `hQpt_concrete`: that bound at the concrete constraint operator, `C = 6912NL²`.
 -/
-import CoreLean.SFVectorTorus
+module
+
+public import CoreLean.SFVectorTorus
+
+@[expose] public section
 
 open Finset Matrix
 open scoped Matrix.Norms.L2Operator
@@ -76,7 +80,7 @@ theorem Zop_pt (G : GaugeGroup N) [NeZero N] (hG : G.LieInput) (hRML : (S.L : �
     √(nsq fun k => Zop S hG X u k z) ≤ 81 * CZ N * α₁ * (S.L : ℝ) ^ 4 * ((S.L : ℝ) ^ (2 * jj z))⁻¹ * M := by
   have hN0 : (0 : ℝ) < N := by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne N)
   have hsN : 0 < Real.sqrt N := Real.sqrt_pos.2 hN0
-  have hM0 : 0 ≤ M := (Real.sqrt_nonneg _).trans (hM 0 zero_mem_Eoff)
+  have hM0 : 0 ≤ M := (Real.sqrt_nonneg _).trans (hM 0 CoreLean.LocalLaplacian.zero_mem_Eoff)
   have hrep := Zop_rep S hG X u z
   have h1 : ‖(vecOf fun k => Zop S hG X u k z : VS N 4)‖ ≤
       ∑ e ∈ (Eoff : Finset (Fin 4 → ℤ)), CZ N * α₁ * (S.L : ℝ) ^ 4 * ((S.L : ℝ) ^ (2 * jj z))⁻¹ *
@@ -95,7 +99,7 @@ theorem Zop_pt (G : GaugeGroup N) [NeZero N] (hG : G.LieInput) (hRML : (S.L : �
     have hc' : ‖Zc S hG X z e‖ ≤ CZ N * α₁ * (S.L : ℝ) ^ 4 * ((S.L : ℝ) ^ (2 * jj z))⁻¹ := by
       rw [← hpow]; unfold CZ; linarith
     exact mul_le_mul hc' hv (norm_nonneg _) (by unfold CZ; positivity)
-  rw [Finset.sum_const, card_Eoff, nsmul_eq_mul, norm_vecOf_eq] at h1
+  rw [Finset.sum_const, CoreLean.LocalLaplacian.card_Eoff, nsmul_eq_mul, norm_vecOf_eq] at h1
   have h2 : Real.sqrt N * √(nsq fun k => Zop S hG X u k z) ≤
       Real.sqrt N * (81 * CZ N * α₁ * (S.L : ℝ) ^ 4 * ((S.L : ℝ) ^ (2 * jj z))⁻¹ * M) := by
     calc Real.sqrt N * √(nsq fun k => Zop S hG X u k z)
@@ -202,7 +206,7 @@ theorem hQpt_concrete (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : GaugeGro
   have hN0 : (0 : ℝ) < N := by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne N)
   have hsN : 0 < Real.sqrt N := Real.sqrt_pos.2 hN0
   have hL1 : (1 : ℝ) ≤ S.L := by exact_mod_cast S.Lpos
-  have hM0 : 0 ≤ M := (Real.sqrt_nonneg _).trans (hM z (by rw [dinf_self'']; positivity))
+  have hM0 : 0 ≤ M := (Real.sqrt_nonneg _).trans (hM z (by rw [dinf_self'', Nat.cast_zero]; positivity))
   set ε := Real.exp (4 * (S.L : ℝ) ^ 3 * C * (Ko * (α₁ * S.L))) - 1
   set KQ := 2 + ε
   have hε0 : -1 < ε := by have := Real.exp_pos (4 * (S.L : ℝ) ^ 3 * C * (Ko * (α₁ * S.L))); simp only [ε]; linarith

@@ -1,4 +1,8 @@
-import CoreLean.US3a
+module
+
+public import CoreLean.US3a
+
+@[expose] public section
 
 /-! # `lem:unit-second-entry`, US3b: the terms `Δ^{(2)}_κ` on sources
 

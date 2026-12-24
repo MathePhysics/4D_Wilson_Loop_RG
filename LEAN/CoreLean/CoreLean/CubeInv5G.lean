@@ -1,4 +1,8 @@
-import CoreLean.CubeInv5
+module
+
+public import CoreLean.CubeInv5
+
+@[expose] public section
 
 /-! # `lem:cube-terms`(v) for the constants of `G`: the derivatives of the functions of the data
 

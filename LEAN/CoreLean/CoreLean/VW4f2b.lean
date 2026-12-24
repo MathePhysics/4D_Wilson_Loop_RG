@@ -1,4 +1,8 @@
-import CoreLean.VW4f2a
+module
+
+public import CoreLean.VW4f2a
+
+@[expose] public section
 
 /-! # `lem:vertex-walks`(ii): the family with the terms of the same index summed
 

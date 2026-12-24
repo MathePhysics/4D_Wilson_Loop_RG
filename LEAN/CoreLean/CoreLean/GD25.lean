@@ -1,5 +1,9 @@
-import CoreLean.GD24
-import CoreLean.SBU2
+module
+
+public import CoreLean.GD24
+public import CoreLean.SBU2
+
+@[expose] public section
 
 /-! # `lem:g-walks` for one sequence
 

@@ -1,5 +1,9 @@
-import Mathlib.Analysis.Normed.Lp.PiLp
-import Mathlib.Analysis.Complex.Norm
+module
+
+public import Mathlib.Analysis.Normed.Lp.PiLp
+public import Mathlib.Analysis.Complex.Norm
+
+@[expose] public section
 
 /-!
 # Two inequalities of finite `ℓ²` sums

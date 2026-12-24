@@ -1,5 +1,9 @@
-import CoreLean.GridSBI2
-import CoreLean.SBW4
+module
+
+public import CoreLean.SBW4
+public import CoreLean.GridSBI2
+
+@[expose] public section
 
 /-! # The terms of one cube of `lem:scalar-block-inverse-walks` under grid maps
 

@@ -1,4 +1,8 @@
-import Mathlib.Logic.Relation
+module
+
+public import Mathlib.Logic.Relation
+
+@[expose] public section
 
 /-!
 # A chain which leaves a set crosses its boundary

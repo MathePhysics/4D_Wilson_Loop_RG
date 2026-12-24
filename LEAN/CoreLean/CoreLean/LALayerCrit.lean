@@ -1,8 +1,9 @@
-import CoreLean.LAPairCrit
-import CoreLean.LALayerPot
-import CoreLean.LAVIk
-import CoreLean.LAVIf
-import CoreLean.LAVIh
+module
+
+public import CoreLean.LAPairCrit
+public import CoreLean.LALayerPot
+
+@[expose] public section
 
 /-! # The critical configuration of a pair in the layers of the step
 
@@ -69,14 +70,14 @@ theorem LayerChoice.lieCQuad {G : GaugeGroup N} {S : SeqDom} {n mw : ℕ} {hmw' 
     unfold formValue
     split_ifs with h
     · exact d.hA'l _ _
-    · exact zero_mem_lieC hG
+    · exact CoreLean.RetainedSmallField.SignedPerm.lieC_zero hG
   · show (if IsInteriorBond S (fineSet S (centreYc S n mw hmw' hC C)) μ x then _ else 0) ∈ G.lieC
     split_ifs with hI
     · exact (G.lieCSubmodule hG).add_mem ((G.lieCSubmodule hG).add_mem (d.hpl μ x)
         ((G.lieCSubmodule hG).sub_mem (Ds2_mem (aC S) hG hUc d.hKl μ x) (Ds2_mem (aC S) hG hPc d.hKl μ x)))
         ((G.lieCSubmodule hG).sub_mem (WalkFamilies.Dfw_mem_lieC hG (aC S) hUc d.hψl μ x)
           (WalkFamilies.Dfw_mem_lieC hG (aC S) hPc d.hψl μ x))
-    · exact zero_mem_lieC hG
+    · exact CoreLean.RetainedSmallField.SignedPerm.lieC_zero hG
 
 set_option hygiene false in
 local notation "TT" => WalkFamilies.walkSeq 𝒢.S n mw hmw' hC
@@ -285,14 +286,14 @@ theorem layer_terms {m₁ R₁ : ℕ} (hSize : 2 ≤ R₁ * R₀.L ^ m₁) (hBox
     ((hMt _ htc).trans hcsb)
     ((mul_le_mul_of_nonneg_left (show d.t ≤ cs' by linarith only [htc, hn0, hcm, hcs1]) hsN).trans hcsc)
     (by linarith only [htc, ht0, hcm, hcs1, hcsd])
-    d.U d.A' d.J d.K d.ψ d.p d.hU d.ha d.hA'l d.hb d.hKl d.hψl d.hpl d.hJ d.hc (restrictPairTo 𝒢.S Y Yc r₁)
+    d.U d.A' d.J d.K d.ψ d.p d.hU d.ha d.hA'l d.hb d.hKl d.skew d.hψl d.hpl d.hJ d.hc (restrictPairTo 𝒢.S Y Yc r₁)
     (restrictSupport 𝒢.S (fineSet 𝒢.S Yc) d.U) (fun b => d.A' b.val.1 b.val.2) (fun _ => rfl) (fun _ => rfl) d.hq2
     (fun b => by
       show formValue 𝒢.S Y r₁.2 b.val.1 b.val.2 ∈ G.lieC
       unfold formValue
       split_ifs with h
       · exact hr₁ _
-      · exact zero_mem_lieC hG) d.hq1 β₀ β₁
+      · exact CoreLean.RetainedSmallField.SignedPerm.lieC_zero hG) d.hq1 β₀ β₁
     (by
       have h1 := mul_le_mul_of_nonneg_left (htc.trans hcm) hCrm.le
       have h2 := mul_le_mul_of_nonneg_right hcse hmm.le
@@ -424,7 +425,7 @@ theorem LV_eq {F : WalkNums} {mw : ℕ} {hmw' : mw ≤ (oldSeq 𝒢.S n).mM} {hC
     add_nonneg zero_le_one (mul_nonneg (by positivity) hCbd)
   have hbr := mul_le_mul_of_nonneg_left hyx hbr0
   have hbd := mul_le_mul_of_nonneg_left hyx hbd0
-  have hc1 := (c1_pos R₀ (α := 1 / 2) (δ := F.δ / 4 / 2) (by norm_num) (by positivity)).le
+  have hc1 := (CoreLean.WalkFamilies.c1_pos R₀ (α := 1 / 2) (δ := F.δ / 4 / 2) (by norm_num) (by positivity)).le
   have hα₀m : 0 < min α₀ am := lt_min H.α₀_pos ham0
   have hα₁m : 0 < min α₁ am := lt_min H.α₁_pos ham0
   have hNtm : 1 ≤ (𝒢.S.L : ℝ) ^ 𝒢.OD.Nt * min (min α₀ am) (min α₁ am) := by
@@ -460,7 +461,7 @@ theorem LV_eq {F : WalkNums} {mw : ℕ} {hmw' : mw ≤ (oldSeq 𝒢.S n).mM} {hC
     (by rw [← hy, hSh]; exact hbd.trans hF.d1)
     (by
       rw [← hy, hSh]
-      exact (mul_le_mul_of_nonneg_left hrow (mul_nonneg (by norm_num) (Real.exp_pos _).le)).trans hF.d2)
+      exact (mul_le_mul_of_nonneg_left hrow (mul_nonneg (by norm_num) (Real.exp_pos _).le)).trans hF.d2) 
   clear k4
   have k6 := k5 hmc (Finset.mem_powerset.1 (cellsOf_mem_powerset hmn Y)) H.RWM H.Mw_eq H.RW_eq W.ϱs
     cΓ cΓ H.cΓ_pos le_rfl H.cΓ_le F.cE_le (hFc.trans (by norm_num)) H.γ_pos F.β_pos F.β_lt hr.pos₀ hr.pos₁

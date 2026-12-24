@@ -1,6 +1,10 @@
-import CoreLean.LocalUnitsProof
-import CoreLean.WalkLocalTransports
-import CoreLean.WalkAverageCharts
+module
+
+public import CoreLean.LocalUnitsProof
+public import CoreLean.WalkLocalTransports
+public import CoreLean.WalkAverageCharts
+
+@[expose] public section
 
 /-! # `lem:local-units`(ii): the averaging factors
 

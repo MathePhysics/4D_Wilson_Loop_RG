@@ -1,5 +1,9 @@
-import CoreLean.RetainedSupportExteriorMove
-import CoreLean.RetainedVariationalSupportedGeometry
+module
+
+public import CoreLean.RetainedSupportExteriorMove
+public import CoreLean.RetainedVariationalSupportedGeometry
+
+@[expose] public section
 
 /-! Real regularity of the exterior step on the support. -/
 

@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.FibreSymbol
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.StencilFibre
+module
+
+public import CoreLean.WilsonLoop.Core.FibreSymbol
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.StencilFibre
+
+@[expose] public section
 
 /-!
 # The symbols of stencils on the tori

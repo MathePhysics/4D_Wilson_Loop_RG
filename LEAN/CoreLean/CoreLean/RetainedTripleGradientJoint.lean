@@ -1,4 +1,8 @@
-import CoreLean.RetainedTripleHessianSources
+module
+
+public import CoreLean.RetainedTripleHessianSources
+
+@[expose] public section
 
 /-! Joint analytic dependence of the physical triple gradient sources. -/
 

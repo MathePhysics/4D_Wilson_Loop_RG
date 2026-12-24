@@ -1,4 +1,8 @@
-import CoreLean.VW4d1
+module
+
+public import CoreLean.VW4d1
+
+@[expose] public section
 
 /-! # `lem:vertex-walks`(ii): the products
 

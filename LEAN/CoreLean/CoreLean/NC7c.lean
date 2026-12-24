@@ -1,4 +1,8 @@
-import CoreLean.NC7b
+module
+
+public import CoreLean.NC7b
+
+@[expose] public section
 
 /-! # `lem:near-cancellation`, Step 7 (part 3): the bound of `T`
 

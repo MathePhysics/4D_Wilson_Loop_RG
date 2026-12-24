@@ -1,5 +1,9 @@
-import CoreLean.PropagatorsCorTheorem
-import CoreLean.SchauderInput
+module
+
+public import CoreLean.PropagatorsCorTheorem
+public import CoreLean.SchauderInput
+
+@[expose] public section
 
 /-! The scalar Schauder estimate on the concrete Dirichlet Green operator. -/
 

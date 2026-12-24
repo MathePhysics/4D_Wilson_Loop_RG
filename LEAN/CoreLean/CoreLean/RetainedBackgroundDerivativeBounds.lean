@@ -1,4 +1,8 @@
-import CoreLean.RetainedBackgroundHolder
+module
+
+public import CoreLean.RetainedBackgroundHolder
+
+@[expose] public section
 
 /-! All three pointwise bounds of the single-bond derivative. -/
 namespace CoreLean.RetainedVariational

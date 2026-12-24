@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.Core.OldTests
+module
+
+public import CoreLean.WilsonLoop.Core.OldTests
+
+@[expose] public section
 
 /-!
 # The constant `ε' = 2L²(1 + κ_s)ε̂` of `lem:old-tests`

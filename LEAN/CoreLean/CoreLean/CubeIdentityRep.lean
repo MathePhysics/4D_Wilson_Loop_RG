@@ -1,5 +1,9 @@
-import CoreLean.CubeSmallness
-import CoreLean.CubeIdentityAssembly
+module
+
+public import CoreLean.CubeSmallness
+public import CoreLean.CubeIdentityAssembly
+
+@[expose] public section
 
 /-! # `prop:cube-gauge`, CG10b: part (i) at the representatives
 

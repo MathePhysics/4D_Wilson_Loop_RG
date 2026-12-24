@@ -1,4 +1,8 @@
-import CoreLean.ParamMonoC
+module
+
+public import CoreLean.ParamMonoC
+
+@[expose] public section
 
 /-!
 # The function with parameters does not depend on the set with which it is formed, D: the map of the fixed point

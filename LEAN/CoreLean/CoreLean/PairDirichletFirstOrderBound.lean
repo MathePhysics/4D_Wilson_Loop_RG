@@ -1,5 +1,9 @@
-import CoreLean.PairDirichletVectorGradient
-import CoreLean.PropagatorsCorVectorPlainWeighted
+module
+
+public import CoreLean.PairDirichletVectorGradient
+public import CoreLean.PropagatorsCorVectorPlainWeighted
+
+@[expose] public section
 
 /-! The supported first-order Green correction in the weighted field norm. -/
 

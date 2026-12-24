@@ -1,4 +1,10 @@
-import CoreLean.LAKCube4
+module
+
+public import CoreLean.LAConsMapK3
+public import CoreLean.LAKCube1
+public import CoreLean.LAKCube4
+
+@[expose] public section
 
 /-! # The sets and the boxes of the contributing terms of `𝖪_□`
 
@@ -159,7 +165,7 @@ theorem box_cells_map {C : Set (Tor (ellT G.T.L G.T.mT))} (hCg : ∀ c ∈ C, Go
   have hs := stepSide_pos G.S G.n
   have hz : G.T.ef (crd G.T 0 (kPt G.S G.n k)) = kPt G.S G.n k := by
     have hkL := kPt_lat G.S G.n k
-    rw [stepSide_eq_Pa0] at hkL
+    rw [CoreLean.RetainedSmallField.stepSide_eq] at hkL
     exact ef_crd_of_lat G.T hkL
   -- the centres are fine sites of `□₀`, near centres of `Y`
   have hCY : ∀ c ∈ C, GoodCell (G := G) c ∧ ∃ cY ∈ Y, ‖c - cY‖ ≤ stepSide G.S G.n / 2 := by

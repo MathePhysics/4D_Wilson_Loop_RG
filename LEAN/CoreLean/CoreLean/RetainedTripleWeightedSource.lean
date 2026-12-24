@@ -1,5 +1,9 @@
-import CoreLean.RetainedTripleCubicSource
-import CoreLean.RetainedTripleWeightedTranspose
+module
+
+public import CoreLean.RetainedTripleCubicSource
+public import CoreLean.RetainedTripleWeightedTranspose
+
+@[expose] public section
 
 /-! The weighted derivative of the physical source triple. -/
 

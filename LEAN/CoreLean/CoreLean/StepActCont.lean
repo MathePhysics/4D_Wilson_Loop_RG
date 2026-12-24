@@ -7,8 +7,12 @@
 
 The uniform convergence of the functions `f(Z_0; s)` on compact sets is `activity_term_continuous`.
 -/
-import CoreLean.StepActLin
-import Mathlib.MeasureTheory.Measure.Haar.Disintegration
+module
+
+public import Mathlib.MeasureTheory.Measure.Haar.Disintegration
+public import CoreLean.StepActLin
+
+@[expose] public section
 
 open Set MeasureTheory Filter
 open scoped Classical Matrix Matrix.Norms.L2Operator Topology

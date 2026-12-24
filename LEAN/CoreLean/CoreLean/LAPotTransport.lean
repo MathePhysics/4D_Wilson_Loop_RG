@@ -1,7 +1,11 @@
-import CoreLean.LARemTransport
-import CoreLean.GridHess
-import CoreLean.GridDG13
-import CoreLean.ParamLocJ
+module
+
+public import CoreLean.ParamLocJ
+public import CoreLean.GridDG13
+public import CoreLean.LANormTransport
+public import CoreLean.LARemTransport
+
+@[expose] public section
 
 /-! # The potential of the triple under a grid map
 
@@ -54,7 +58,7 @@ lemma eight_lt_N0 : (2 * 4 : ℤ) < (SequenceAverages.N0 G.T : ℤ) ∧ (2 * 4 :
 variable (G) in
 /-- `τ` keeps the offsets of size at most `4` between sites of `X`. -/
 lemma map_ofs4 {x : Site (SequenceAverages.N0 G.T)} (hx : x ∈ G.X) {w : Fin 4 → ℤ} (hw : ∀ i, |w i| ≤ 4)
-    (hxw : ofs x w ∈ G.X) : G.τ.map (ofs x w) = ofs (G.τ.map x) w := by
+    (hxw : ofs x w ∈ G.X) : G.τ.map (ofs x w) = ofs (G.τ.map x) (w ∘ G.τ.σ.symm) := by
   have h1 : (2 * 4 : ℤ) < (SequenceAverages.N0 (walkSeq G.S G.n G.mw G.hmw G.hC) : ℤ) := (G.eight_lt_N0).1
   have h2 : (2 * 4 : ℤ) < (SequenceAverages.N0 (walkSeq G.S' G.n G.mw G.hmw' G.hC') : ℤ) := (G.eight_lt_N0).2
   exact G.τ.map_ofs hx hxw (fun i => by have := hw i; omega) (fun i => by have := hw i; omega)
@@ -64,13 +68,13 @@ variable (G) in
 `𝐞⁻¹Z` and its image. -/
 def Carried (Z : Set (Tor (ellT G.T.L G.T.mT))) (A : Form1 N (SequenceAverages.N0 G.T))
     (A' : Form1 N (SequenceAverages.N0 G.T')) : Prop :=
-  (∀ z ∈ G.X, ∀ μ, A' μ (G.τ.map z) = A μ z) ∧
+  (∀ z ∈ G.X, ∀ μ, A' (G.τ.σ μ) (G.τ.map z) = A μ z) ∧
     (∀ μ y, A' μ y ≠ 0 → ∃ z ∈ G.T.ef ⁻¹' Z, G.τ.map z = y) ∧ (∀ μ z, z ∉ G.T.ef ⁻¹' Z → A μ z = 0)
 
 lemma Carried.sub {A B : Form1 N (SequenceAverages.N0 G.T)} {A' B' : Form1 N (SequenceAverages.N0 G.T')}
     (hA : G.Carried Z A A') (hB : G.Carried Z B B') : G.Carried Z (A - B) (A' - B') := by
   refine ⟨fun z hz μ => ?_, fun μ y hy => ?_, fun μ z hz => ?_⟩
-  · show A' μ (G.τ.map z) - B' μ (G.τ.map z) = A μ z - B μ z
+  · show A' (G.τ.σ μ) (G.τ.map z) - B' (G.τ.σ μ) (G.τ.map z) = A μ z - B μ z
     rw [hA.1 z hz μ, hB.1 z hz μ]
   · by_cases h : A' μ y = 0
     · have hb : B' μ y ≠ 0 := by
@@ -95,38 +99,42 @@ lemma carried_spaceMap (hG : GG.LieInput) (hZX : G.T.ef ⁻¹' Z ⊆ G.X)
 /-- **The pairing of carried forms** with forms which agree at the sites of `𝐞⁻¹Z` and their images. -/
 lemma pair1_carried (a : ℂ) (hZX : G.T.ef ⁻¹' Z ⊆ G.X) {A B : Form1 N (SequenceAverages.N0 G.T)}
     {A' B' : Form1 N (SequenceAverages.N0 G.T')} (hA : G.Carried Z A A')
-    (hB : ∀ x ∈ G.T.ef ⁻¹' Z, ∀ μ, B' μ (G.τ.map x) = B μ x) :
+    (hB : ∀ x ∈ G.T.ef ⁻¹' Z, ∀ μ, B' (G.τ.σ μ) (G.τ.map x) = B μ x) :
     pair1 a A' B' = pair1 a A B := by
   unfold pair1 pair0
-  refine Finset.sum_congr rfl fun μ _ => ?_
-  refine G.sum_transport hZX (fun x => a ^ 4 * ntr (A μ x * B μ x)) (fun y => a ^ 4 * ntr (A' μ y * B' μ y))
+  refine (Equiv.sum_comp G.τ.σ _).symm.trans (Finset.sum_congr rfl fun μ _ => ?_)
+  refine G.sum_transport hZX (fun x => a ^ 4 * ntr (A μ x * B μ x))
+    (fun y => a ^ 4 * ntr (A' (G.τ.σ μ) y * B' (G.τ.σ μ) y))
     (fun x hx => ?_) (fun y hy => ?_) (fun x hx => ?_)
   · by_contra hc
     apply hx
     rw [hA.2.2 μ x hc, zero_mul]
     simp [ntr]
-  · have h : A' μ y ≠ 0 := by
+  · have h : A' (G.τ.σ μ) y ≠ 0 := by
       intro h0; apply hy; rw [h0, zero_mul]; simp [ntr]
-    obtain ⟨z, hz, rfl⟩ := hA.2.1 μ y h
+    obtain ⟨z, hz, rfl⟩ := hA.2.1 (G.τ.σ μ) y h
     exact ⟨z, hz, rfl⟩
-  · show a ^ 4 * ntr (A' μ (G.τ.map x) * B' μ (G.τ.map x)) = a ^ 4 * ntr (A μ x * B μ x)
+  · show a ^ 4 * ntr (A' (G.τ.σ μ) (G.τ.map x) * B' (G.τ.σ μ) (G.τ.map x)) = a ^ 4 * ntr (A μ x * B μ x)
     rw [hA.1 x (hZX hx) μ, hB x hx μ]
 
 /-- The configurations agree on the boxes of the radius `4` about the sites of `𝐞⁻¹Z`. -/
 def BoxAgree4 (G : WGrid) (Z : Set (Tor (ellT G.T.L G.T.mT))) (V : Config N (SequenceAverages.N0 G.T))
     (V' : Config N (SequenceAverages.N0 G.T')) : Prop :=
-  ∀ x ∈ G.T.ef ⁻¹' Z, ∀ w : Fin 4 → ℤ, (∀ i, |w i| ≤ 4) → ofs x w ∈ G.X ∧ ∀ μ, V' μ (G.τ.map (ofs x w)) = V μ (ofs x w)
+  ∀ x ∈ G.T.ef ⁻¹' Z, ∀ w : Fin 4 → ℤ, (∀ i, |w i| ≤ 4) → ofs x w ∈ G.X ∧
+    ∀ μ, V' (G.τ.σ μ) (G.τ.map (ofs x w)) = V μ (ofs x w)
 
 lemma BoxAgree4.agreeOn {V : Config N (SequenceAverages.N0 G.T)} {V' : Config N (SequenceAverages.N0 G.T')}
     (h : BoxAgree4 G Z V V') (hZX : G.T.ef ⁻¹' Z ⊆ G.X) {x : Site (SequenceAverages.N0 G.T)} (hx : x ∈ G.T.ef ⁻¹' Z) :
-    AgreeOn V V' x (G.τ.map x) 4 :=
-  G.τ.agreeOn_of_box (hZX hx) (h x hx) (G.eight_lt_N0).1 (G.eight_lt_N0).2
+    AgreeP G.τ.σ V V' x (G.τ.map x) 4 :=
+  fun v hv μ => by
+    rw [← G.map_ofs4 (hZX hx) hv (h x hx v hv).1]
+    exact (h x hx v hv).2 μ
 
 /-- Carried forms agree on the boxes of the radius `4` about the sites of `𝐞⁻¹Z`. -/
 lemma Carried.fagree {V : Config N (SequenceAverages.N0 G.T)} {V' : Config N (SequenceAverages.N0 G.T')}
     (h : BoxAgree4 G Z V V') (hZX : G.T.ef ⁻¹' Z ⊆ G.X) {A : Form1 N (SequenceAverages.N0 G.T)}
     {A' : Form1 N (SequenceAverages.N0 G.T')} (hA : G.Carried Z A A') {x : Site (SequenceAverages.N0 G.T)}
-    (hx : x ∈ G.T.ef ⁻¹' Z) : FAgree A A' x (G.τ.map x) 4 := fun v hv ρ => by
+    (hx : x ∈ G.T.ef ⁻¹' Z) : FAgreeP G.τ.σ A A' x (G.τ.map x) 4 := fun v hv ρ => by
   have hxv := (h x hx v hv).1
   rw [← G.map_ofs4 (hZX hx) hv hxv]
   exact hA.1 _ hxv ρ
@@ -137,14 +145,14 @@ lemma hess_carried (hG : GG.LieInput) (a : ℂ) (hZX : G.T.ef ⁻¹' Z ⊆ G.X) 
     {A' B' : Form1 N (SequenceAverages.N0 G.T')} (hA : G.Carried Z A A') (hB : G.Carried Z B B') :
     pair1 a A' (hessOp a hG V' B') = pair1 a A (hessOp a hG V B) :=
   pair1_carried a hZX hA fun x hx μ =>
-    hessOp_agree a hG (h.agreeOn hZX hx) ((hB.fagree h hZX hx).mono (by norm_num)) μ (G.eight_lt_N0).1
+    hessOp_agreeP a hG (h.agreeOn hZX hx) ((hB.fagree h hZX hx).mono (by norm_num)) μ (G.eight_lt_N0).1
       (G.eight_lt_N0).2
 
 /-- **The currents agree** at the sites of `𝐞⁻¹Z`. -/
 lemma current_carried (hG : GG.LieInput) (a : ℂ) (hZX : G.T.ef ⁻¹' Z ⊆ G.X) {V : Config N (SequenceAverages.N0 G.T)}
     {V' : Config N (SequenceAverages.N0 G.T')} (h : BoxAgree4 G Z V V') :
-    ∀ x ∈ G.T.ef ⁻¹' Z, ∀ μ, current a hG V' μ (G.τ.map x) = current a hG V μ x := fun x hx μ =>
-  current_agree hG a (h.agreeOn hZX hx) μ
+    ∀ x ∈ G.T.ef ⁻¹' Z, ∀ μ, current a hG V' (G.τ.σ μ) (G.τ.map x) = current a hG V μ x := fun x hx μ =>
+  current_agreeP hG a (h.agreeOn hZX hx) μ
 
 omit [NeZero N] in
 lemma expMul_zero_at {n : ℕ} (a : ℂ) (A : Form1 N n) (U : Config N n) {μ : Fin 4} {x : Site n} (h : A μ x = 0) :
@@ -189,20 +197,22 @@ lemma expMul_agreeOn (a : ℂ) {V : Config N (SequenceAverages.N0 G.T)} {V' : Co
     (h : BoxAgree4 G Z V V') {A : Form1 N (SequenceAverages.N0 G.T)} {A' : Form1 N (SequenceAverages.N0 G.T')}
     (hA : G.Carried Z A A') {z : Site (SequenceAverages.N0 G.T)} (hz : z ∈ G.T.ef ⁻¹' Z) {v : Fin 4 → ℤ}
     (hv : ∀ i, |v i| ≤ 1) :
-    AgreeOn (expMul a A V) (expMul a A' V') (ofs z v) (G.τ.map (ofs z v)) 3 ∧
-      AgreeOn V V' (ofs z v) (G.τ.map (ofs z v)) 3 := by
+    AgreeP G.τ.σ (expMul a A V) (expMul a A' V') (ofs z v) (G.τ.map (ofs z v)) 3 ∧
+      AgreeP G.τ.σ V V' (ofs z v) (G.τ.map (ofs z v)) 3 := by
   have h8a : (2 * 4 : ℤ) < (SequenceAverages.N0 (walkSeq G.S G.n G.mw G.hmw G.hC) : ℤ) := (G.eight_lt_N0).1
   have h8b : (2 * 4 : ℤ) < (SequenceAverages.N0 (walkSeq G.S' G.n G.mw G.hmw' G.hC') : ℤ) := (G.eight_lt_N0).2
   have hbox : ∀ w : Fin 4 → ℤ, (∀ i, |w i| ≤ 3) → ofs (ofs z v) w ∈ G.X ∧
-      ∀ μ, V' μ (G.τ.map (ofs (ofs z v) w)) = V μ (ofs (ofs z v) w) := fun w hw => by
+      ∀ μ, V' (G.τ.σ μ) (G.τ.map (ofs (ofs z v) w)) = V μ (ofs (ofs z v) w) := fun w hw => by
     rw [ofs_ofs]
     exact h z hz (v + w) (fun i => by
       rw [Pi.add_apply]; exact (abs_add_le _ _).trans (by have := hv i; have := hw i; omega))
   have hyX : ofs z v ∈ G.X := by
     have := (hbox 0 (fun i => by simp)).1; rwa [ofs_zero] at this
-  refine ⟨G.τ.agreeOn_of_box hyX (fun w hw => ⟨(hbox w hw).1, fun μ => ?_⟩) (by omega) (by omega),
-    G.τ.agreeOn_of_box hyX hbox (by omega) (by omega)⟩
-  show expU ((Complex.I * a) • A' μ (G.τ.map (ofs (ofs z v) w))) * V' μ (G.τ.map (ofs (ofs z v) w)) =
+  refine ⟨fun w hw μ => ?_, fun w hw μ => by
+    rw [← G.map_ofs4 hyX (fun i => (hw i).trans (by norm_num)) (hbox w hw).1]
+    exact (hbox w hw).2 μ⟩
+  rw [← G.map_ofs4 hyX (fun i => (hw i).trans (by norm_num)) (hbox w hw).1]
+  show expU ((Complex.I * a) • A' (G.τ.σ μ) (G.τ.map (ofs (ofs z v) w))) * V' (G.τ.σ μ) (G.τ.map (ofs (ofs z v) w)) =
     expU ((Complex.I * a) • A μ (ofs (ofs z v) w)) * V μ (ofs (ofs z v) w)
   rw [hA.1 _ (hbox w hw).1 μ, (hbox w hw).2 μ]
 
@@ -224,8 +234,10 @@ lemma actionDiff_carried (a : ℂ) (hZX : G.T.ef ⁻¹' Z ⊆ G.X) {V : Config N
     fun s hs w hw => ⟨s, hs, w, hw, rfl⟩
   -- their images lie in the image of `W1`
   have hin' : ∀ z ∈ G.T.ef ⁻¹' Z, ∀ (w : Fin 4 → ℤ), (∀ i, |w i| ≤ 1) → ofs (G.τ.map z) w ∈ G.τ.map '' W1 :=
-    fun z hz w hw => ⟨ofs z w, hin z hz w hw,
-      G.map_ofs4 (hZX hz) (fun i => (hw i).trans (by norm_num)) (h z hz w (fun i => (hw i).trans (by norm_num))).1⟩
+    fun z hz w hw => ⟨ofs z (w ∘ G.τ.σ), hin z hz _ fun i => hw _, 
+      (G.map_ofs4 (hZX hz) (w := w ∘ G.τ.σ) (fun i => (hw _).trans (by norm_num))
+        (h z hz _ (fun i => (hw _).trans (by norm_num))).1).trans (congrArg (ofs _) (by
+          rw [Function.comp_assoc, Equiv.self_comp_symm, Function.comp_id]))⟩
   refine G.sum_transport hW1X _ _ (fun y hy => ?_) (fun y hy => ?_) (fun y hy => ?_)
   · by_contra hW
     apply hy
@@ -256,10 +268,13 @@ lemma actionDiff_carried (a : ℂ) (hZX : G.T.ef ⁻¹' Z ⊆ G.X) {V : Config N
     · rfl
   · obtain ⟨z, hz, v, hv, rfl⟩ := hy
     obtain ⟨h1, h2⟩ := expMul_agreeOn a h hA hz hv
-    refine Finset.sum_congr rfl fun μ _ => Finset.sum_congr rfl fun ν _ => ?_
+    refine (sum_lt_comp_perm (fun μ ν => actionTerm (expMul a A' V') μ ν (G.τ.map (ofs z v)) -
+      actionTerm V' μ ν (G.τ.map (ofs z v))) (fun μ ν => by
+        rw [actionTerm_comm (expMul a A' V') μ ν, actionTerm_comm V' μ ν]) G.τ.σ).symm.trans
+      (Finset.sum_congr rfl fun μ _ => Finset.sum_congr rfl fun ν _ => ?_)
     split_ifs
     · unfold actionTerm
-      rw [plaq_agree h1 μ ν, plaq_agree h2 μ ν]
+      rw [plaq_agreeP h1 μ ν, plaq_agreeP h2 μ ν]
     · rfl
 
 /-- **`𝖵₀` of carried forms agrees.** -/
@@ -297,7 +312,7 @@ theorem potential_transport (hG : GG.LieInput) (hZX : G.T.ef ⁻¹' Z ⊆ G.X)
     {V' : Config N (SequenceAverages.N0 G.T')} (h : BoxAgree4 G Z V V')
     (hrow : ∀ c : retainedTripleSetRows (S := G.T) Z, ∃ q, G.CubeOK V V' q ∧ G.NearB q c.val)
     {J : Form1 N (SequenceAverages.N0 G.T)} {J' : Form1 N (SequenceAverages.N0 G.T')}
-    (hJ : ∀ x ∈ G.T.ef ⁻¹' Z, ∀ μ, J' μ (G.τ.map x) = J μ x)
+    (hJ : ∀ x ∈ G.T.ef ⁻¹' Z, ∀ μ, J' (G.τ.σ μ) (G.τ.map x) = J μ x)
     {op : RetainedTripleSetOperators (S := G.T) hG Z} {op' : RetainedTripleSetOperators (S := G.T') hG Z'}
     (hH : ∀ ν, op'.H (zRowMap (Z' := Z') ν) = spaceMap hG hZX hZZ (op.H ν))
     {D : Form1 N (SequenceAverages.N0 G.T) → retainedTripleSetRows (S := G.T) Z → Matrix (Fin N) (Fin N) ℂ}

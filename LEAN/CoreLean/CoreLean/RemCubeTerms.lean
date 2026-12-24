@@ -1,5 +1,9 @@
-import CoreLean.RemCubeLoc
-import CoreLean.RemCubeHolo
+module
+
+public import CoreLean.RemCubeLoc
+public import CoreLean.RemCubeHolo
+
+@[expose] public section
 
 /-! # The terms of a cube of the step as functions of the data
 

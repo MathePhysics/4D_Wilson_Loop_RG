@@ -11,8 +11,12 @@ This file: the analytic tools of the proof of (i).
   `t = |γ|a ≤ 1`: `‖V(γ) - 1 - iA(γ)‖ ≤ t²` and `‖V(γ) - 1‖ ≤ 2t`, `A(γ) = Σ_b A_b`.
 * `hol_gauge`: `U^u(γ) = u(γ₋)U(γ)u(γ₊)⁻¹` for a path.
 -/
-import CoreLean.AxialStraightLattice
-import CoreLean.Transports
+module
+
+public import CoreLean.AxialStraightLattice
+public import CoreLean.Transports
+
+@[expose] public section
 
 open Matrix NormedSpace BakerCampbellHausdorff
 open scoped Matrix.Norms.L2Operator
@@ -599,10 +603,8 @@ lemma hs2_smul (c : ℂ) (X : Mat) : hs2 (c • X) = ‖c‖ ^ 2 * hs2 X := by
 lemma hs_smul (c : ℂ) (X : Mat) : hs (c • X) = ‖c‖ * hs X := by
   rw [hs, hs2_smul, Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq (norm_nonneg _), hs]
 
-lemma hs_zero' : hs (0 : Mat) = 0 := by simp [hs, hs2, ntr]
-
 lemma hs_sum_le {α : Type*} (s : Finset α) (f : α → Mat) : hs (∑ i ∈ s, f i) ≤ ∑ i ∈ s, hs (f i) :=
-  Finset.le_sum_of_subadditive hs hs_zero'.le hs_add_le s f
+  Finset.le_sum_of_subadditive hs CoreLean.SupportCont.hs_zero.le hs_add_le s f
 
 /-! ### The box `Δ(p')` -/
 

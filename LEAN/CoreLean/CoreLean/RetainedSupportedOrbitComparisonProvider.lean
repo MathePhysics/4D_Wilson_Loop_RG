@@ -1,6 +1,10 @@
-import CoreLean.RetainedSupportedOrbitComparison
-import CoreLean.RetainedCriticalSupportedZeroSlice
-import CoreLean.RetainedSupportInner
+module
+
+public import CoreLean.RetainedSupportedOrbitComparison
+public import CoreLean.RetainedCriticalSupportedZeroSlice
+public import CoreLean.RetainedSupportInner
+
+@[expose] public section
 
 /-! The normalized supported comparison on the common physical grid. -/
 

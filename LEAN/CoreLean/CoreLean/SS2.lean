@@ -1,6 +1,10 @@
-import CoreLean.SS1
-import CoreLean.SpaceStability
-import CoreLean.LR5
+module
+
+public import CoreLean.SS1
+public import CoreLean.SpaceStability
+public import CoreLean.LR5
+
+@[expose] public section
 
 /-! # `prop:space-stability`, SS2: the complex part of the moved pair
 

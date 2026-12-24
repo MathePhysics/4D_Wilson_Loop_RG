@@ -1,5 +1,8 @@
-import CoreLean.LALayerPot
-import CoreLean.LAVIu
+module
+
+public import CoreLean.LALayerPot
+
+@[expose] public section
 
 /-! # The numbers of the pairs in the layers
 

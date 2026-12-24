@@ -1,4 +1,11 @@
-import CoreLean.GridOps
+module
+
+public import CoreLean.GridOps
+public import CoreLean.GridMaps
+public import CoreLean.GridPerm
+public import CoreLean.ParamLocR
+
+@[expose] public section
 
 /-! # Cells in balls, and the local sequences of the cubes under grid maps
 
@@ -346,24 +353,24 @@ lemma GridMap.rres_map {T T' : SeqDom} {n : ℕ} {X : Set (Site (SequenceAverage
     (hL : T'.L = T.L) {m i : ℕ} {x : Site (SequenceAverages.N0 T)} (hx : x ∈ X)
     (hd1 : T.L ^ (m + i) ∣ T.L ^ (T.mM + n + 1)) (hd2 : T.L ^ (m + i) ∣ SequenceAverages.N0 T)
     (hd3 : T.L ^ (m + i) ∣ SequenceAverages.N0 T') (μ : Fin 4) :
-    rres T' m i (τ.map x) μ = rres T m i x μ := by
+    rres T' m i (τ.map x) (τ.σ μ) = rres T m i x μ := by
   have hm := τ.val_modEq hd1 hd2 hd3 hx μ
-  have hm' : (τ.map x μ).val % T.L ^ (m + i) = (x μ).val % T.L ^ (m + i) := by
+  have hm' : (τ.map x (τ.σ μ)).val % T.L ^ (m + i) = (x μ).val % T.L ^ (m + i) := by
     unfold Int.ModEq at hm
     exact_mod_cast hm
   unfold rres
   rw [hL, Nat.add_mod, hm', ← Nat.add_mod]
 
-/-- **The domains of two local sequences with the same data correspond at matching sites.** -/
-theorem mem_Ωl_map {T T' : SeqDom} (hk : T'.k = T.k) (hL : T'.L = T.L) (D : LocalSpec T) (D' : LocalSpec T')
+/-- **The domains of two local sequences with the same data correspond at matching sites**, the coordinates permuted by `σ`. -/
+theorem mem_Ωl_map {T T' : SeqDom} (σ : Equiv.Perm (Fin 4)) (hk : T'.k = T.k) (hL : T'.L = T.L) (D : LocalSpec T) (D' : LocalSpec T')
     (hj : D'.j = D.j) (hm : D'.m' = D.m') (hrho : ∀ i, rhoI D' i = rhoI D i) (hjk : D.j + 1 ≤ T.k)
     (hmM : D.m' ≤ T.mM) (hmM' : D'.m' ≤ T'.mM) (x : Site (SequenceAverages.N0 T))
     (x' : Site (SequenceAverages.N0 T')) (cI cI' : Fin 4 → ℤ)
     (hc : ∀ μ, D.c μ = (((((cI μ : ℝ) + 1 / 2) * eta T.L T.k : ℝ)) : AddCircle _))
     (hc' : ∀ μ, D'.c μ = (((((cI' μ : ℝ) + 1 / 2) * eta T'.L T'.k : ℝ)) : AddCircle _))
-    (hd : ∀ μ, (x' μ - (cI' μ : ZMod (SequenceAverages.N0 T'))).valMinAbs =
+    (hd : ∀ μ, (x' (σ μ) - (cI' (σ μ) : ZMod (SequenceAverages.N0 T'))).valMinAbs =
       (x μ - (cI μ : ZMod (SequenceAverages.N0 T))).valMinAbs)
-    (hres : ∀ i, i ≤ D.j + 1 → ∀ μ, rres T' D'.m' i x' μ = rres T D.m' i x μ)
+    (hres : ∀ i, i ≤ D.j + 1 → ∀ μ, rres T' D'.m' i x' (σ μ) = rres T D.m' i x μ)
     (hΩ : ∀ i, D.j ≤ i → i ≤ D.j + 1 → (T'.ef x' ∈ T'.Ω i ↔ T.ef x ∈ T.Ω i))
     (hρ : ∀ i, i ≤ D.j + 1 → rhoI D i + ((T.L ^ D.m' : ℕ) : ℝ) * sp T.L T.k i / 2 ≤ ellT T.L T.mT / 2)
     (hρ' : ∀ i, i ≤ D.j + 1 → rhoI D i + ((T.L ^ D.m' : ℕ) : ℝ) * sp T.L T.k i / 2 ≤ ellT T'.L T'.mT / 2)
@@ -379,16 +386,16 @@ theorem mem_Ωl_map {T T' : SeqDom} (hk : T'.k = T.k) (hL : T'.L = T.L) (D : Loc
     rw [hL, hk, hm]
   have hjk' : D'.j + 1 ≤ T'.k := by omega
   rw [mem_Ωl_iff D' hjk' hmM' x' cI' hc' hi0 (fun hi => by rw [hrho, hs]; exact hρ' i (by omega))
-      (fun hi μ => by rw [hd, he, hres i (by omega)]; exact hsm' i (by omega) μ),
+      (fun hi => σ.forall_congr_right.1 fun μ => by rw [hd, he, hres i (by omega)]; exact hsm' i (by omega) μ),
     mem_Ωl_iff D hjk hmM x cI hc hi0 (fun hi => hρ i hi) (fun hi μ => hsm i hi μ)]
   constructor
   · rintro ⟨h1, h2, h3⟩
     refine ⟨by omega, fun μ => ?_, fun hji => ?_⟩
-    · have := h2 μ
+    · have := h2 (σ μ)
       rwa [hd, hres i (by omega), he, hs, hrho] at this
     · exact (hΩ i hji (by omega)).1 (h3 (by omega))
   · rintro ⟨h1, h2, h3⟩
-    refine ⟨by omega, fun μ => ?_, fun hji => ?_⟩
+    refine ⟨by omega, σ.forall_congr_right.1 fun μ => ?_, fun hji => ?_⟩
     · rw [hd, hres i (by omega), he, hs, hrho]
       exact h2 μ
     · exact (hΩ i (by omega) (by omega)).2 (h3 (by omega))

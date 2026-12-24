@@ -9,7 +9,11 @@ the `ℓ¹`-distance `1` of `x`, the first differences of `A₂` at most `Λ_{dA
 
 * `near1`, `sum_ne_three`; `norm_Xv`, `norm_Yv`, …; `kV_bound`, `k0V_bound`.
 -/
-import CoreLean.VertexWeak
+module
+
+public import CoreLean.VertexWeak
+
+@[expose] public section
 
 open Matrix Complex
 open scoped Matrix.Norms.L2Operator
@@ -77,8 +81,6 @@ section Bounds
 
 variable {U : Config N n} {A : Form1 N n} {l₂ : Form0 N n} {K : Form2 N n} {ψ : Form0 N n} {p : Form1 N n}
   {x : Site n} {P Kb Ψ ΛA Λ₀ Λ₁ ΛdA ΛR Φ : ℝ}
-
-lemma norm_brk_le'' (X Y : Mat) : ‖brk X Y‖ ≤ 2 * ‖X‖ * ‖Y‖ := norm_brk_le' X Y
 
 lemma VWHyp.norm_X (h : VWHyp a U A l₂ K ψ p x P Kb Ψ ΛA Λ₀ Λ₁ ΛdA ΛR Φ) (μ : Fin 4) {z : Site n}
     (hz : near1 x z) : ‖Xv a U A l₂ μ z‖ ≤ 2 * ΛA + Λ₁ := by

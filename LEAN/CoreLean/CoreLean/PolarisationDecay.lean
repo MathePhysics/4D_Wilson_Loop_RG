@@ -1,5 +1,9 @@
-import CoreLean.PolarisationPhiWard
-import CoreLean.PolarisationDecayGeom
+module
+
+public import CoreLean.PolarisationPhiWard
+public import CoreLean.PolarisationDecayGeom
+
+@[expose] public section
 
 /-! # `prop:polarisation`(i): the decay of the polarisation
 

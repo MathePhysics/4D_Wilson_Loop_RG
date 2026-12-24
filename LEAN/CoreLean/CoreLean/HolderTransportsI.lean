@@ -8,8 +8,12 @@ distance of at most `a_j`"), on the fine lattice `Fin 4 → ℤ/nℤ` with `2a_j
 * `sup_le_tilde` (`lem:holder-transports`(i)): a form supported in `Δ̃(y) = {|x - y|_∞ < a_j}` with the Hölder bound `H` at the
   scale `k` satisfies `‖f(x')‖ ≤ (a_j/a_k)^βH`, by `sup_le` along a shortest path from that site (`exists_shortest`).
 -/
-import CoreLean.HolderTransports
-import CoreLean.ShortestExists
+module
+
+public import CoreLean.HolderTransports
+public import CoreLean.ShortestExists
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 open Matrix

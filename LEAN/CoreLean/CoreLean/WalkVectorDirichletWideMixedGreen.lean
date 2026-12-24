@@ -1,6 +1,10 @@
-import CoreLean.WalkVectorDirichletWideFirstApproximation
-import CoreLean.WalkVectorDirichletWideContraction
-import CoreLean.WalkVectorDirichletHolderMixedGreen
+module
+
+public import CoreLean.WalkVectorDirichletWideFirstApproximation
+public import CoreLean.WalkVectorDirichletWideContraction
+public import CoreLean.WalkVectorDirichletHolderMixedGreen
+
+@[expose] public section
 
 /-! The mixed Hölder estimate for the actual retained vector Green series. -/
 

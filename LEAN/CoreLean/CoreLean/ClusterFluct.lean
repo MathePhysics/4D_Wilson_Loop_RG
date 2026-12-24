@@ -9,7 +9,11 @@ The proof is the core's: `#(Z) ≤ 2⁹(1 + d(Z))` gives `|H| ≤ e^{-4κ}e^{-λ
 `lem:cluster-bounds` with `h̄ = |H|`, `a = c#`, `d = 9 log 2 #`. (iii) uses the abstract theorem of `ClusterLogXi.lean`
 with the criterion (i) in place of the core's appeal to `thm:polymer-logarithm` at `ε = e^{-5κ}`.
 -/
-import CoreLean.ClusterGrid
+module
+
+public import CoreLean.ClusterGrid
+
+@[expose] public section
 
 open Finset
 

@@ -1,6 +1,10 @@
-import CoreLean.RemCubeDelta
-import CoreLean.RemCubePlaq
-import CoreLean.RemPhiCube
+module
+
+public import CoreLean.RemCubeDelta
+public import CoreLean.RemCubePlaq
+public import CoreLean.RemPhiCube
+
+@[expose] public section
 
 /-! # The bound of the cube functions on the polydisc of the parameters
 

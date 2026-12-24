@@ -1,5 +1,9 @@
-import Mathlib.MeasureTheory.Measure.Haar.MulEquivHaarChar
-import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.ContinuousMonoidHom
+module
+
+public import Mathlib.MeasureTheory.Measure.Haar.MulEquivHaarChar
+public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.ContinuousMonoidHom
+
+@[expose] public section
 
 /-!
 # The Haar scalar factor of a continuous isomorphism between two groups

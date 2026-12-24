@@ -1,10 +1,14 @@
-import CoreLean.RetainedSolutionHolder
-import CoreLean.RetainedSecondOperators
-import CoreLean.RetainedFluctuationPropagator
-import CoreLean.RetainedFluctuationPropagatorReal
-import CoreLean.RetainedFluctuationPropagatorGaugeBound
-import CoreLean.RetainedDivergenceSources
-import CoreLean.RetainedLinearisingOperators
+module
+
+public import CoreLean.RetainedSolutionHolder
+public import CoreLean.RetainedSecondOperators
+public import CoreLean.RetainedFluctuationPropagator
+public import CoreLean.RetainedFluctuationPropagatorReal
+public import CoreLean.RetainedFluctuationPropagatorGaugeBound
+public import CoreLean.RetainedDivergenceSources
+public import CoreLean.RetainedLinearisingOperators
+
+@[expose] public section
 
 /-! Physical Dirichlet operators at a current in divergence form. -/
 
@@ -1559,7 +1563,7 @@ def retainedDivergenceVertexTensorL {G : GaugeGroup N} (hG : G.LieInput)
     simp only [map_smul, Pi.smul_apply, brk_smul_right, RingHom.id_apply]
     exact smul_comm _ _ _
 
-private def retainedDivergenceMtildeL (V : Cfg) (K : Tensors) (ψ : Scalars) (p J : Forms) :
+def retainedDivergenceMtildeL (V : Cfg) (K : Tensors) (ψ : Scalars) (p J : Forms) :
     Scalars →ₗ[ℂ] Forms where
   toFun := mTilde (aC S) V K ψ p J
   map_add' l l' := by
@@ -1616,15 +1620,15 @@ def retainedDivergenceVertexValueL {G : GaugeGroup N} (hG : G.LieInput)
     (d : Data S N) (K : Tensors) (ψ : Scalars) (p : Forms) : Forms →ₗ[ℂ] Forms :=
   (1 / 2 : ℂ) • (retainedDivergenceMtildeL d.U K ψ p d.J ∘ₗ dirichletGaugeFunction S hG d)
 
-private def divergenceVertexFwL (V : Cfg) (i : Fin 4) : Module.End ℂ Scalars :=
+def divergenceVertexFwL (V : Cfg) (i : Fin 4) : Module.End ℂ Scalars :=
   LinearMap.proj i ∘ₗ D0L (aC S) V
 
-private def divergenceVertexBwL (V : Cfg) (i : Fin 4) : Module.End ℂ Scalars where
+def divergenceVertexBwL (V : Cfg) (i : Fin 4) : Module.End ℂ Scalars where
   toFun := Dbw (aC S) V i
   map_add' f g := funext fun x => Dbw_add' (aC S) V i f g x
   map_smul' c f := funext fun x => Dbw_smul' (aC S) V i c f x
 
-private def divergenceVertexBrkL (f : Scalars) (left : Bool) : Module.End ℂ Scalars where
+def divergenceVertexBrkL (f : Scalars) (left : Bool) : Module.End ℂ Scalars where
   toFun g x := if left then brk (f x) (g x) else brk (g x) (f x)
   map_add' g h := by
     funext x
@@ -1635,12 +1639,12 @@ private def divergenceVertexBrkL (f : Scalars) (left : Bool) : Module.End ℂ Sc
     cases left <;> simp only [Bool.false_eq_true, ite_false, ite_true, Pi.smul_apply,
       RingHom.id_apply, brk_smul_left, brk_smul_right]
 
-private def divergenceVertexTransportL (V : Cfg) (i : Fin 4) (positive : Bool) : Module.End ℂ Scalars where
+def divergenceVertexTransportL (V : Cfg) (i : Fin 4) (positive : Bool) : Module.End ℂ Scalars where
   toFun f x := Ad (V.val ⟨x, i, positive⟩) (f ((⟨x, i, positive⟩ : Bond (SequenceAverages.N0 S)).plus))
   map_add' f g := by funext x; simp only [Pi.add_apply, Ad_add]
   map_smul' c f := by funext x; simp only [Pi.smul_apply, RingHom.id_apply, Ad_smul]
 
-private def divergenceVertexCurvatureL (V : Cfg) (i j : Fin 4) : Module.End ℂ Scalars where
+def divergenceVertexCurvatureL (V : Cfg) (i j : Fin 4) : Module.End ℂ Scalars where
   toFun := kappaT (aC S) V i j
   map_add' f g := by
     funext x
@@ -1649,15 +1653,15 @@ private def divergenceVertexCurvatureL (V : Cfg) (i j : Fin 4) : Module.End ℂ 
     funext x
     simp only [kappaT, Pi.smul_apply, RingHom.id_apply, Ad_smul, ← smul_sub, smul_comm c]
 
-private def divergenceVertexXL (V : Cfg) (L : Forms →ₗ[ℂ] Scalars) (μ : Fin 4) :
+def divergenceVertexXL (V : Cfg) (L : Forms →ₗ[ℂ] Scalars) (μ : Fin 4) :
     Forms →ₗ[ℂ] Scalars :=
   (2 * Complex.I) • LinearMap.proj μ - Complex.I • (divergenceVertexFwL V μ ∘ₗ L)
 
-private def divergenceVertexYL (L : Forms →ₗ[ℂ] Scalars) (μ : Fin 4) :
+def divergenceVertexYL (L : Forms →ₗ[ℂ] Scalars) (μ : Fin 4) :
     Forms →ₗ[ℂ] Scalars :=
   (Complex.I * aC S) • LinearMap.proj μ + Complex.I • L
 
-private def divergenceVertexK₀L (V : Cfg) (L : Forms →ₗ[ℂ] Scalars)
+def divergenceVertexK₀L (V : Cfg) (L : Forms →ₗ[ℂ] Scalars)
     (K : Tensors) (ψ : Scalars) (p : Forms) : Forms →ₗ[ℂ] Scalars := by
   classical
   exact
@@ -1672,7 +1676,7 @@ private def divergenceVertexK₀L (V : Cfg) (L : Forms →ₗ[ℂ] Scalars)
     (∑ μ, divergenceVertexBrkL ψ false ∘ₗ divergenceVertexBwL V μ ∘ₗ divergenceVertexXL V L μ) +
     ∑ μ, divergenceVertexBrkL (p μ) false ∘ₗ divergenceVertexXL V L μ
 
-private def divergenceVertexKL (V : Cfg) (L : Forms →ₗ[ℂ] Scalars)
+def divergenceVertexKL (V : Cfg) (L : Forms →ₗ[ℂ] Scalars)
     (K : Tensors) (ψ : Scalars) (p : Forms) (κ : Fin 4) : Forms →ₗ[ℂ] Scalars := by
   classical
   exact
@@ -1782,7 +1786,7 @@ private theorem retained_divergence_value_only_source_norm (V : Cfg) (w : Bp S �
     landauLocalHolderNorm V w β (-2) (0 : Unit → Scalars) + landauValueNorm w (-3) p = _
   simp only [retained_divergence_local_norm_zero V w hw β (-2), zero_add]
 
-private theorem retained_divergence_value_only_current (V : Cfg) (p : Forms) :
+theorem retained_divergence_value_only_current (V : Cfg) (p : Forms) :
     landauDivergenceCurrent V 0 0 p = p := by
   funext i x
   simp [landauDivergenceCurrent, Ds2, Dbw, Dfw, Ad, D0]

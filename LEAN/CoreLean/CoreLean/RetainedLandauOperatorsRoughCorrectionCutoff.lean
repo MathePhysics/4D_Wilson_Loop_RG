@@ -1,6 +1,10 @@
-import CoreLean.RetainedFluctuationPropagatorC5
-import CoreLean.RetainedLandauOperatorsRoughFirst
-import CoreLean.PairWeightedInverse
+module
+
+public import CoreLean.RetainedFluctuationPropagatorC5
+public import CoreLean.RetainedLandauOperatorsRoughFirst
+public import CoreLean.PairWeightedInverse
+
+@[expose] public section
 
 /-! The signed cutoff Hölder output of the first correction on a rough input. -/
 

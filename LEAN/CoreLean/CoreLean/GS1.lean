@@ -1,5 +1,9 @@
-import CoreLean.GR3
-import CoreLean.SBW29
+module
+
+public import CoreLean.GR3
+public import CoreLean.SBW29
+
+@[expose] public section
 
 /-! # `lem:g-walks`: the block bound of `𝒵^{ρ′}_□ = Z_□G'_□G'_□𝒬¹_□` on single data
 
@@ -223,7 +227,7 @@ theorem gwZR2_single (hM3 : 3 ≤ S.mM) {G : GaugeGroup N} (hG : G.LieInput) {q 
       (cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM))
     _ S.dF (fun a b c => S.dF_triangle a b c)
     (fun a b => dF_cube_ge hM hR hme heM (inD_of_inDdir S hM hR hD hq) (r := 0) (by norm_num) a b)
-    (J := (q.1 : ℕ) + 1) (fun x => cubeT_sc_le hM hR (inD_of_inDdir S hM hR hD hq) hme heM x) (y' := y'.1)
+    (J := (q.1 : ℕ) + 1) (fun x => CoreLean.WalkLocal.sc_cube_le_succ hM hR (inD_of_inDdir S hM hR hD hq) hme heM x) (y' := y'.1)
     (Λ := (S.L : ℝ)) hL1 hBs0 hBl (by linarith : (0 : ℝ) ≤ θ / 2) (by linarith : 2 * (θ / 2) ≤ 7 / 8 * dsf0 S)
     (mul_nonneg hv' (norm_nonneg Z)) (fun x => hw x) hP hsumT
   -- `Z_□` on the second `G'_□`

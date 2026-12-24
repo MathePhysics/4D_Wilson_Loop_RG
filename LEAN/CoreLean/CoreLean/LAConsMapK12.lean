@@ -1,5 +1,11 @@
-import CoreLean.LATermMap
-import CoreLean.LAConsGoodBg
+module
+
+public import CoreLean.LAConsGoodBg
+public import CoreLean.LAConsZero
+public import CoreLean.LAHatCells
+public import CoreLean.LATermMap
+
+@[expose] public section
 
 /-! # The constituents of the first two kinds in `Y` under a grid map
 

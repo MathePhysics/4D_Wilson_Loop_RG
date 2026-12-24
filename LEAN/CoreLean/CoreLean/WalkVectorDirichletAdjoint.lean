@@ -1,5 +1,9 @@
-import CoreLean.WalkVectorDirichletProjectionTranspose
-import CoreLean.SFDirichletSymm
+module
+
+public import CoreLean.WalkVectorDirichletProjectionTranspose
+public import CoreLean.SFDirichletSymm
+
+@[expose] public section
 
 /-! Bilinear transposition of the compressed vector factors. -/
 

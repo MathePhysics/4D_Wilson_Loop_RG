@@ -1,6 +1,10 @@
-import CoreLean.WalkLemmaStatements
-import CoreLean.WalkOneCube
-import CoreLean.WalkLocalDomainsOpen
+module
+
+public import CoreLean.WalkLemmaStatements
+public import CoreLean.WalkOneCube
+public import CoreLean.WalkLocalDomainsOpen
+
+@[expose] public section
 
 /-! # `lem:local-units`
 
@@ -167,7 +171,9 @@ lemma blk_field_le (U : Config N (SequenceAverages.N0 S)) (β : ℝ) {k : ℕ}
         ‖fun j : Fin k × Fin 4 => Dfw ((SequenceAverages.a0 S : ℝ) : ℂ) U j.2 (u j.1) x‖ ≤
       WalkLocal.retainedBlockNorm U β (.field k) u y := by
   dsimp only [WalkLocal.retainedBlockNorm]
-  refine (le_csSup (blk_finite y _).bddAbove ⟨x, hx, rfl⟩).trans (le_add_of_nonneg_right ?_)
+  refine (le_csSup (blk_finite y fun x => (SequenceAverages.a0 S * WalkLocal.aB S y)⁻¹ * ‖fun i => u i x‖ +
+    ‖fun j : Fin k × Fin 4 => Dfw ((SequenceAverages.a0 S : ℝ) : ℂ) U j.2 (u j.1) x‖).bddAbove
+      ⟨x, hx, rfl⟩).trans (le_add_of_nonneg_right ?_)
   refine Real.sSup_nonneg fun t ht => ?_
   obtain ⟨j, x, x', γ, -, -, -, -, rfl⟩ := ht
   exact mul_nonneg (Real.rpow_nonneg (div_nonneg (Nat.cast_nonneg _) (by unfold WalkLocal.aB; positivity)) _)
@@ -214,7 +220,7 @@ lemma Dh2_le (hD : GridDirichlet S hM hR ΩD) {q : Cube S hM hR} (hq : (toDomain
     norm_le_pi_norm (fun j : Fin 1 × Fin 4 => Dfw ((SequenceAverages.a0 S : ℝ) : ℂ) U j.2 ((fun _ => f) j.1) x)
       ((0 : Fin 1), μ)
   have hnf : ‖fun _ : Fin 1 => f x‖ = ‖f x‖ := by
-    refine le_antisymm ((pi_norm_le_iff_of_nonneg (norm_nonneg _)).2 fun _ => le_rfl) (norm_le_pi_norm _ 0)
+    refine le_antisymm ((pi_norm_le_iff_of_nonneg (norm_nonneg _)).2 fun _ => le_rfl) (norm_le_pi_norm (fun _ : Fin 1 => f x) 0)
   have hval : (SequenceAverages.a0 S * WalkLocal.aB S y)⁻¹ * ‖f x‖ ≤ Nf := by
     rw [← hnf]
     have := norm_nonneg (fun j : Fin 1 × Fin 4 => Dfw ((SequenceAverages.a0 S : ℝ) : ℂ) U j.2 ((fun _ => f) j.1) x)

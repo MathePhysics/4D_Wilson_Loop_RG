@@ -1,7 +1,11 @@
-import CoreLean.RetainedLandauDivergenceVertex
-import CoreLean.RetainedLandauDivergenceBounds
-import CoreLean.RetainedLandauDivergenceCutoff
-import CoreLean.RetainedLandauDivergenceValue
+module
+
+public import CoreLean.RetainedLandauDivergenceVertex
+public import CoreLean.RetainedLandauDivergenceBounds
+public import CoreLean.RetainedLandauDivergenceCutoff
+public import CoreLean.RetainedLandauDivergenceValue
+
+@[expose] public section
 
 /-! The contraction estimate assembled from the three local vertex bounds. -/
 

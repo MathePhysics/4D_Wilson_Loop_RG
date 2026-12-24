@@ -1,5 +1,9 @@
-import CoreLean.RetainedCriticalReferenceReal
-import CoreLean.RetainedDivergenceFixedPoints
+module
+
+public import CoreLean.RetainedCriticalReferenceReal
+public import CoreLean.RetainedDivergenceFixedPoints
+
+@[expose] public section
 
 /-! The uniform full-sequence scalar correction from the same physical
 propagator chart selected by the fixed-point theorem. -/

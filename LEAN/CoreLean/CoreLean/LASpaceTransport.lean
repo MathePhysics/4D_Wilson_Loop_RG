@@ -1,8 +1,11 @@
-import CoreLean.GridDetLoc1
-import CoreLean.GridOps
-import CoreLean.GridLocalUnits
-import CoreLean.KindsData
-import CoreLean.LATripleTransport
+module
+
+public import CoreLean.GridOps
+public import CoreLean.KindsData
+public import CoreLean.LATripleTransport
+public import CoreLean.GridDetLoc1
+
+@[expose] public section
 
 /-! # The supported forms and the rows of a set under a grid map
 
@@ -57,13 +60,14 @@ lemma single_smallN (μ i : Fin 4) :
     · simp [Pi.single_apply, hi]
   constructor <;> omega
 
-/-- **`τ` keeps the steps `e_μ`** at sites of `X` whose neighbours lie in `X`. -/
+/-- **`τ` carries the steps `e_μ` to the steps `e_{σμ}`** at sites of `X` whose neighbours lie in `X`. -/
 lemma map_add_unitZ {x : Site (SequenceAverages.N0 G.T)} (hx : x ∈ G.X) {μ : Fin 4}
     (hx' : x + unit (SequenceAverages.N0 G.T) μ ∈ G.X) :
-    G.τ.map (x + unit (SequenceAverages.N0 G.T) μ) = G.τ.map x + unit (SequenceAverages.N0 G.T') μ := by
+    G.τ.map (x + unit (SequenceAverages.N0 G.T) μ) = G.τ.map x + unit (SequenceAverages.N0 G.T') (G.τ.σ μ) := by
   rw [add_unit_eq_ofs, add_unit_eq_ofs]
   rw [add_unit_eq_ofs] at hx'
-  exact G.τ.map_ofs hx hx' (fun i => (G.single_smallN μ i).1) (fun i => (G.single_smallN μ i).2)
+  exact (G.τ.map_ofs hx hx' (fun i => (G.single_smallN μ i).1) (fun i => (G.single_smallN μ i).2)).trans
+    (congrArg (ofs (G.τ.map x)) (single_comp_symm G.τ.σ μ 1))
 
 variable {G} {Z : Set (Tor (ellT G.T.L G.T.mT))} {Z' : Set (Tor (ellT G.T'.L G.T'.mT))}
 
@@ -77,10 +81,12 @@ lemma mem_Z_map_iff (hZX : G.T.ef ⁻¹' Z ⊆ G.X) (hZZ : G.τ.map '' (G.T.ef �
 /-- **The bonds of `Z` and of `Z'` correspond.** -/
 lemma bondsOf_map_iff (hZX : G.T.ef ⁻¹' Z ⊆ G.X) (hZZ : G.τ.map '' (G.T.ef ⁻¹' Z) = G.T'.ef ⁻¹' Z')
     {x : Site (SequenceAverages.N0 G.T)} (hx : x ∈ G.X) (μ : Fin 4) :
-    G.τ.map x ∈ bondsOf (G.T'.ef ⁻¹' Z') μ ↔ x ∈ bondsOf (G.T.ef ⁻¹' Z) μ := by
-  show (G.τ.map x ∈ G.T'.ef ⁻¹' Z' ∧ G.τ.map x + unit _ μ ∈ G.T'.ef ⁻¹' Z') ↔
+    G.τ.map x ∈ bondsOf (G.T'.ef ⁻¹' Z') (G.τ.σ μ) ↔ x ∈ bondsOf (G.T.ef ⁻¹' Z) μ := by
+  show (G.τ.map x ∈ G.T'.ef ⁻¹' Z' ∧ G.τ.map x + unit _ (G.τ.σ μ) ∈ G.T'.ef ⁻¹' Z') ↔
     (x ∈ G.T.ef ⁻¹' Z ∧ x + unit _ μ ∈ G.T.ef ⁻¹' Z)
-  rw [mem_Z_map_iff hZX hZZ hx, add_unit_eq_ofs, add_unit_eq_ofs, ← hZZ,
+  have e : ofs (G.τ.map x) (Pi.single (G.τ.σ μ) 1) = ofs (G.τ.map x) (Pi.single μ 1 ∘ G.τ.σ.symm) :=
+    congrArg (ofs (G.τ.map x)) (single_comp_symm G.τ.σ μ 1).symm
+  rw [mem_Z_map_iff hZX hZZ hx, add_unit_eq_ofs, add_unit_eq_ofs, e, ← hZZ,
     G.τ.ofs_mem_image_iff hZX hx (fun i => (G.single_smallN μ i).1) (fun i => (G.single_smallN μ i).2)]
 
 /-- A site of the image of `𝐞⁻¹Z` is the image of a site of `𝐞⁻¹Z`. -/
@@ -96,9 +102,12 @@ lemma transportF1_piF1 (hG : GG.LieInput) (hZX : G.T.ef ⁻¹' Z ⊆ G.X)
     (hA : piF1 hG (G.T.ef ⁻¹' Z) A = A) :
     piF1 hG (G.T'.ef ⁻¹' Z') (G.τ.transportF1 (G.T.ef ⁻¹' Z) A) = G.τ.transportF1 (G.T.ef ⁻¹' Z) A := by
   classical
-  funext μ y
-  show (bondsOf (G.T'.ef ⁻¹' Z') μ).indicator (fun x => piProj hG (G.τ.transportL (G.T.ef ⁻¹' Z) (A μ) x)) y =
-    G.τ.transportL (G.T.ef ⁻¹' Z) (A μ) y
+  funext μ' y
+  obtain ⟨μ, rfl⟩ := G.τ.σ.surjective μ'
+  show (bondsOf (G.T'.ef ⁻¹' Z') (G.τ.σ μ)).indicator
+      (fun x => piProj hG (G.τ.transportF1 (G.T.ef ⁻¹' Z) A (G.τ.σ μ) x)) y =
+    G.τ.transportF1 (G.T.ef ⁻¹' Z) A (G.τ.σ μ) y
+  rw [GridMap.transportF1_apply]
   by_cases hex : ∃ x, x ∈ G.T.ef ⁻¹' Z ∩ G.X ∧ G.τ.map x = y
   · obtain ⟨x, ⟨hxZ, hxX⟩, rfl⟩ := hex
     have hAx := congrFun (congrFun hA μ) x
@@ -110,13 +119,13 @@ lemma transportF1_piF1 (hG : GG.LieInput) (hZX : G.T.ef ⁻¹' Z ⊆ G.X)
       have e : piF1 hG (G.T.ef ⁻¹' Z) A μ x = piProj hG (A μ x) :=
         Set.indicator_of_mem (f := fun x => piProj hG (A μ x)) hb
       rw [← e, hAx]
-    · have hb' : G.τ.map x ∉ bondsOf (G.T'.ef ⁻¹' Z') μ := fun h => hb ((bondsOf_map_iff hZX hZZ hxX μ).1 h)
+    · have hb' : G.τ.map x ∉ bondsOf (G.T'.ef ⁻¹' Z') (G.τ.σ μ) := fun h => hb ((bondsOf_map_iff hZX hZZ hxX μ).1 h)
       rw [Set.indicator_of_notMem hb']
       have e : piF1 hG (G.T.ef ⁻¹' Z) A μ x = 0 :=
         Set.indicator_of_notMem (f := fun x => piProj hG (A μ x)) hb
       rw [← hAx, e]
   · rw [G.τ.transportL_nmem _ hex]
-    have hb' : y ∉ bondsOf (G.T'.ef ⁻¹' Z') μ := by
+    have hb' : y ∉ bondsOf (G.T'.ef ⁻¹' Z') (G.τ.σ μ) := by
       intro h
       obtain ⟨x, hxZ, hxy⟩ := exists_of_mem_Z' hZZ h.1
       exact hex ⟨x, ⟨hxZ, hZX hxZ⟩, hxy⟩
@@ -130,11 +139,11 @@ def spaceMap (hG : GG.LieInput) (hZX : G.T.ef ⁻¹' Z ⊆ G.X) (hZZ : G.τ.map 
   map_add' A B := by
     apply Subtype.ext
     funext μ
-    exact (G.τ.transportL (G.T.ef ⁻¹' Z)).map_add (A.val μ) (B.val μ)
+    exact (G.τ.transportL (G.T.ef ⁻¹' Z)).map_add (A.val (G.τ.σ.symm μ)) (B.val (G.τ.σ.symm μ))
   map_smul' c A := by
     apply Subtype.ext
     funext μ
-    exact (G.τ.transportL (G.T.ef ⁻¹' Z)).map_smul c (A.val μ)
+    exact (G.τ.transportL (G.T.ef ⁻¹' Z)).map_smul c (A.val (G.τ.σ.symm μ))
 
 lemma spaceMap_val (hG : GG.LieInput) (hZX : G.T.ef ⁻¹' Z ⊆ G.X)
     (hZZ : G.τ.map '' (G.T.ef ⁻¹' Z) = G.T'.ef ⁻¹' Z') (A : retainedTripleFineSpace (S := G.T) hG Z) :
@@ -144,8 +153,8 @@ lemma spaceMap_val (hG : GG.LieInput) (hZX : G.T.ef ⁻¹' Z ⊆ G.X)
 lemma spaceMap_apply (hG : GG.LieInput) (hZX : G.T.ef ⁻¹' Z ⊆ G.X)
     (hZZ : G.τ.map '' (G.T.ef ⁻¹' Z) = G.T'.ef ⁻¹' Z') (A : retainedTripleFineSpace (S := G.T) hG Z) (μ : Fin 4)
     {x : Site (SequenceAverages.N0 G.T)} (hx : x ∈ G.T.ef ⁻¹' Z) :
-    (spaceMap hG hZX hZZ A).val μ (G.τ.map x) = A.val μ x :=
-  G.τ.transportL_map_mem _ (hZX hx) hx
+    (spaceMap hG hZX hZZ A).val (G.τ.σ μ) (G.τ.map x) = A.val μ x :=
+  (congrFun (GridMap.transportF1_apply G.τ _ A.val μ) (G.τ.map x)).trans (G.τ.transportL_map_mem _ (hZX hx) hx)
 
 /-- The transported form vanishes at the sites which are not images of sites of `𝐞⁻¹Z`. -/
 lemma spaceMap_apply_nmem (hG : GG.LieInput) (hZX : G.T.ef ⁻¹' Z ⊆ G.X)

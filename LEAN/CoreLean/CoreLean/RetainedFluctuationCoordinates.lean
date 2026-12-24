@@ -1,5 +1,9 @@
-import CoreLean.RetainedUnitLinearising
-import CoreLean.FluctuationCoordinates
+module
+
+public import CoreLean.RetainedUnitLinearising
+public import CoreLean.FluctuationCoordinates
+
+@[expose] public section
 
 /-!
 # `thm:fluctuation-coordinates`(i), (ii)
@@ -206,8 +210,8 @@ end Inj
 /-- A small exponent is determined by its exponential: `e^{iX} = e^{iY}` with `‖X‖, ‖Y‖ < log 2` forces `X = Y`. -/
 lemma exp_I_inj {X Y : Mat} (hX : ‖X‖ < Real.log 2) (hY : ‖Y‖ < Real.log 2)
     (he : NormedSpace.exp (Complex.I • X) = NormedSpace.exp (Complex.I • Y)) : X = Y := by
-  have h1 := LogM_exp (Z := Complex.I • X) (by rwa [norm_I_smul'])
-  have h2 := LogM_exp (Z := Complex.I • Y) (by rwa [norm_I_smul'])
+  have h1 := LogM_exp (Z := Complex.I • X) (by rwa [CoreLean.norm_I_smul])
+  have h2 := LogM_exp (Z := Complex.I • Y) (by rwa [CoreLean.norm_I_smul])
   rw [he, h2] at h1
   have := congrArg (fun Z => (1 / Complex.I : ℂ) • Z) h1
   simpa [smul_smul, Complex.I_ne_zero] using this.symm
@@ -402,7 +406,7 @@ lemma norm_logDev_le {Vj : Config N (nn h m k j)} {a : ℝ} (ha : 0 ≤ a)
 lemma unitLog_of_avgM_eq {n : ℕ} {V : Config N n} {B : Form1 N n} {y : Site n} {μ : Fin 4}
     (e : avgM (moveC V B) y μ h = avgM V y μ h) : unitLog V B y μ h = 0 := by
   unfold unitLog
-  rw [e, mul_inv_cancel, Units.val_one, AxialReference.LogM_one, smul_zero]
+  rw [e, mul_inv_cancel, Units.val_one, CoreLean.LogM_one, smul_zero]
 
 lemma unitLog_logDev {Vj : Config N (nn h m k j)} (hfix : ∀ b ∈ fset σ.cset σ.bset, Vj b.1 b.2 = σ.Vref b.1 b.2)
     (hlog : ∀ b ∈ σ.bset, ‖((Vj b.1 b.2 * (σ.Vref b.1 b.2)⁻¹ : GLN) : Mat) - 1‖ < 1)

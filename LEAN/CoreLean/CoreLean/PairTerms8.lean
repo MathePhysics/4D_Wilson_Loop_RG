@@ -1,8 +1,12 @@
-import CoreLean.PairTerms7
-import CoreLean.SecondEntry25
-import CoreLean.LocalUnitsHolo
-import CoreLean.RemCubeQuad
-import CoreLean.LACritQuad
+module
+
+public import CoreLean.LocalUnitsHolo
+public import CoreLean.RemCubeQuad
+public import CoreLean.LACritQuad
+public import CoreLean.SecondEntry25
+public import CoreLean.PairTerms7
+
+@[expose] public section
 
 /-! # `lem:pair-terms`(ii): holomorphy of `𝖤^d(X; ·)` and `𝖹(X; ·)` at a fixed real part
 
@@ -88,7 +92,7 @@ lemma ev_supOn_le {α E : Type*} [Finite α] [TopologicalSpace E] {P : α → Pr
   have hall : ∀ᶠ z in 𝓝 z₀, ∀ a, P a → f z a ≤ B' := by
     refine Filter.eventually_all.2 fun a => ?_
     by_cases ha : P a
-    · have h1 : f z₀ a < B' := (le_supOn ha).trans_lt hlt
+    · have h1 : f z₀ a < B' := (le_supOn (f := f z₀) ha).trans_lt hlt
       filter_upwards [(hf a).eventually (gt_mem_nhds h1)] with z hz _
       exact hz.le
     · exact Filter.Eventually.of_forall fun z h => absurd h ha
@@ -321,7 +325,8 @@ theorem space_eventually (hGc : IsClosed G.mats) (hconn : IsConnected (G.carrier
       K_holder := C.r.div.K_holder.trans (by linarith)
       ψ_sup := C.r.div.ψ_sup.trans (by linarith)
       ψ_holder := C.r.div.ψ_holder.trans (by linarith)
-      p_sup := h4 }
+      p_sup := h4
+      K_skew := C.r.div.K_skew }
   let hrep : Rep hG P (C.α₀ + ε) (C.α₁ + ε) (C.γ₀ + ε) (mkPair hG P.S C.r.U z) :=
     { U := C.r.U
       A' := coordA hG P.S X z

@@ -1,5 +1,9 @@
-import CoreLean.WalkVectorDirichletHolderCommon
-import CoreLean.WalkScalarDirichletGlobalHolder
+module
+
+public import CoreLean.WalkVectorDirichletHolderCommon
+public import CoreLean.WalkScalarDirichletGlobalHolder
+
+@[expose] public section
 
 /-! Local and global cutoff Hölder norms of the vector Green operator. -/
 

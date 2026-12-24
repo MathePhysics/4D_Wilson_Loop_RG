@@ -7,8 +7,12 @@ their inverses at most double the norms.
 
 * `nrmD`; `avgW_norm_le`: `|(Q'g)(y)| ≤ 2[g]_y`; `QpStar_nrmB_le`: `[Q'^*(1_𝐁f)]_y ≤ 2|f(y)|`.
 -/
-import CoreLean.WalkCornerSeries
-import CoreLean.WalkBlockIdentityFine
+module
+
+public import CoreLean.WalkCornerSeries
+public import CoreLean.WalkBlockIdentityFine
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

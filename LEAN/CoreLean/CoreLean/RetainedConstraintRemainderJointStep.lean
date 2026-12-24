@@ -1,4 +1,8 @@
-import CoreLean.RelativeAverageCoreAnalytic
+module
+
+public import CoreLean.RelativeAverageCoreAnalytic
+
+@[expose] public section
 
 /-! The analytic normal coordinates of a moving background in one averaging box. -/
 
@@ -62,7 +66,7 @@ theorem relLog_core_joint_analyticAt (h : ℕ) (μ : Fin 4) :
     change ‖exp (Complex.I • X₀ ρ z) * (oneC (N := N) ρ z : Mat) - 1‖ < 1
     simp only [oneC, Units.val_one, mul_one]
     apply norm_exp_sub_one_lt_one
-    rw [norm_I_smul']
+    rw [CoreLean.norm_I_smul]
     have hx := (norm_le_pi_norm (X₀ ρ) z).trans (norm_le_pi_norm X₀ ρ)
     exact (hx.trans hXsmall).trans_lt (by linarith only [Real.log_two_gt_d9])
   have hW (ρ : Fin 4) (z : Site n) : AnalyticAt ℂ (fun p => W p ρ z) p₀ := by
@@ -151,7 +155,7 @@ theorem relLog_core_analyticAt_family (h : ℕ) (μ : Fin 4) :
     change (((expU (Complex.I • A₀ ρ z) * U ρ z) * (U ρ z)⁻¹ : GLN) : Mat) = _
     rw [mul_assoc, mul_inv_cancel, mul_one, expU_val]
   have hS (ρ : Fin 4) (z : Site n) (hz : BoxBond y h μ ρ z) : ‖Complex.I • A₀ ρ z‖ < Real.log 2 := by
-    rw [norm_I_smul']
+    rw [CoreLean.norm_I_smul]
     exact (hA₀ ρ z hz).trans_lt (hα₁c.trans_lt hclog)
   have hD (ρ : Fin 4) (z : Site n) (hz : BoxBond y h μ ρ z) : ‖W p₀ ρ z - 1‖ < 1 := by
     rw [hExp ρ z hz]

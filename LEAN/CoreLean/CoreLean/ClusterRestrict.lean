@@ -4,8 +4,12 @@ The logarithm of a polymer sum on the grid (`thm:polymer-logarithm` of BALABAN_C
 * `EX_analytic`: the terms are holomorphic in a parameter of a normed space;
 * `EX_restrict`: the term of `X` depends on the activities of the polymers contained in `X` only;
 -/
-import CoreLean.ClusterGrid
-import CoreLean.AnalyticSeries
+module
+
+public import CoreLean.ClusterGrid
+public import CoreLean.AnalyticSeries
+
+@[expose] public section
 
 open Finset
 open scoped Classical

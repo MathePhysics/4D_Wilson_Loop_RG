@@ -1,7 +1,11 @@
-import CoreLean.WilsonLoop.Core.BackgroundFieldContinuity
-import CoreLean.WilsonLoop.Core.MeanTransportTests
-import CoreLean.WilsonLoop.Core.StepCoordinateSetting
-import CoreLean.WilsonLoop.Core.StepField
+module
+
+public import CoreLean.WilsonLoop.Core.BackgroundFieldContinuity
+public import CoreLean.WilsonLoop.Core.MeanTransportTests
+public import CoreLean.WilsonLoop.Core.StepCoordinateSetting
+public import CoreLean.WilsonLoop.Core.StepField
+
+@[expose] public section
 
 /-!
 # The case of a step of `thm:fluctuation-coordinates`

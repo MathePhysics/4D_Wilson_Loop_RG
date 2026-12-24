@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormExtend
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormExtend
+
+@[expose] public section
 
 /-!
 # The complex linear extension of a real linear map between real forms

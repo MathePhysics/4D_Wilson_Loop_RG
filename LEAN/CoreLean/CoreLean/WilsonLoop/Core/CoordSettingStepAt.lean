@@ -1,5 +1,9 @@
-import CoreLean.RetainedUnitForm
-import CoreLean.WilsonLoop.GaugeGroup.Logarithm
+module
+
+public import CoreLean.RetainedUnitForm
+public import CoreLean.WilsonLoop.GaugeGroup.Logarithm
+
+@[expose] public section
 
 /-!
 # The setting of the coordinates of a step at a field

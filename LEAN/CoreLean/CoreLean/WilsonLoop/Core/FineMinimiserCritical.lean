@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.CurvaturePairing
-import CoreLean.WilsonLoop.Core.FineMinimiser
+module
+
+public import CoreLean.WilsonLoop.Core.CurvaturePairing
+public import CoreLean.WilsonLoop.Core.FineMinimiser
+
+@[expose] public section
 
 /-!
 # The critical points of `⟨∂A, ∂A⟩` under the constraint `Q_k A = B`

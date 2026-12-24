@@ -1,4 +1,8 @@
-import CoreLean.DomainPair3
+module
+
+public import CoreLean.DomainPair3
+
+@[expose] public section
 
 /-! # `lem:domain-pair`: the derived minimiser of `Y` is `(𝐔^Y)^{w_B}`
 

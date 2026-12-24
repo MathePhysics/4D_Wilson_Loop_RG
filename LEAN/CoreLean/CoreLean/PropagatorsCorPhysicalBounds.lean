@@ -1,5 +1,9 @@
-import CoreLean.PropagatorsCorProjection
-import CoreLean.SFVectorLap
+module
+
+public import CoreLean.PropagatorsCorProjection
+public import CoreLean.SFVectorLap
+
+@[expose] public section
 
 /-! Physical-unit estimates for the wide-field scalar propagator. -/
 
@@ -566,7 +570,7 @@ theorem retained_scalar_propagator_family_block_L2
     sqrt_sum_sq_le _ hH (fun ν => ⟨hpos y _, h ν⟩)
   have hcomponent {ι : Type} [Fintype ι] (f : ι → Form) (ν : ι) :
       physicalScalarBlockL2 p (f ν) ≤ physicalScalarFamilyBlockL2 p f :=
-    le_sqrt_sum_sq _ ν (hpos p _)
+    le_sqrt_sum_sq (fun κ => physicalScalarBlockL2 p (f κ)) ν (hpos p _)
   have hsum (f : Fin 4 → Form) {H : ℝ} (h : ∀ ν, out (f ν) ≤ H) :
       out (∑ ν, f ν) ≤ 4 * H := by
     calc

@@ -1,4 +1,8 @@
-import CoreLean.NC2a
+module
+
+public import CoreLean.NC2a
+
+@[expose] public section
 
 /-! # `lem:near-cancellation`, Step 2 (part 2): the gauged data and `ξ̂`
 

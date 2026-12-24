@@ -1,5 +1,9 @@
-import CoreLean.NearKernelCompare
-import CoreLean.CoverInfinite
+module
+
+public import CoreLean.NearKernelCompare
+public import CoreLean.CoverInfinite
+
+@[expose] public section
 
 /-! # The size of the coefficient `β(𝐄)`
 

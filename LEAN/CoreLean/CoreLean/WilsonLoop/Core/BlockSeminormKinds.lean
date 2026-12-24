@@ -1,9 +1,13 @@
-import CoreLean.KindsBlockNorm
-import CoreLean.LocalUnitsIIIFamily
-import CoreLean.WilsonLoop.Core.BlockNormParts
-import CoreLean.WilsonLoop.Core.BlockSeminorm
-import CoreLean.WilsonLoop.Core.DeterminingSet
-import CoreLean.WilsonLoop.Core.StepData
+module
+
+public import CoreLean.KindsBlockNorm
+public import CoreLean.LocalUnitsIIIFamily
+public import CoreLean.WilsonLoop.Core.BlockNormParts
+public import CoreLean.WilsonLoop.Core.BlockSeminorm
+public import CoreLean.WilsonLoop.Core.DeterminingSet
+public import CoreLean.WilsonLoop.Core.StepData
+
+@[expose] public section
 
 /-!
 # The block norms of the sources, the fields and the data — `def:block-bounds`
@@ -438,10 +442,10 @@ theorem divKind_isLocallyUniform (β : ℝ) : (divKind (N := N) (S := S) β).IsL
   (divKind_isBlockSeminorm β).isLocallyUniform_of_continuous
     (fun s y ↦ by
       simp only [divKind_blk]
-      have hK := continuous_localHolder β
+      have hK := continuous_localHolder_fun β
         (F := fun (_ : Config N (SequenceAverages.N0 S)) (i : Fin 4 × Fin 4) ↦ s.1 i.1 i.2)
         (fun _ _ ↦ continuous_const) y
-      have hψ := continuous_localHolder β
+      have hψ := continuous_localHolder_fun β
         (F := fun (_ : Config N (SequenceAverages.N0 S)) (_ : Unit) ↦ s.2.1)
         (fun _ _ ↦ continuous_const) y
       exact continuous_const.add (continuous_const.mul

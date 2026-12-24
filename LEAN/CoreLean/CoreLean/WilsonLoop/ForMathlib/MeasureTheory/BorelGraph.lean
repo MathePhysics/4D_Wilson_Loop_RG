@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.ForMathlib.Basic.Rel
-import Mathlib.MeasureTheory.Constructions.Polish.Basic
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.Basic.Rel
+public import Mathlib.MeasureTheory.Constructions.Polish.Basic
+
+@[expose] public section
 
 /-!
 # The Borel graph theorem

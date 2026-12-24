@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.Core.BlockAverageLocality
+module
+
+public import CoreLean.WilsonLoop.Core.BlockAverageLocality
+
+@[expose] public section
 
 /-!
 # The loops of every bond lie strictly inside the ball

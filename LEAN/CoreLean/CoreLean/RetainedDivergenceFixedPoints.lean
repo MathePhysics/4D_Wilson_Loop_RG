@@ -1,7 +1,11 @@
-import CoreLean.RetainedDivergenceFixedPointsAt
-import CoreLean.RetainedDivergenceFixedRadii
-import CoreLean.RetainedDivergenceFixedRemainderChart
-import CoreLean.RetainedDivergenceOperatorChart
+module
+
+public import CoreLean.RetainedDivergenceFixedPointsAt
+public import CoreLean.RetainedDivergenceFixedRadii
+public import CoreLean.RetainedDivergenceFixedRemainderChart
+public import CoreLean.RetainedDivergenceOperatorChart
+
+@[expose] public section
 
 /-! Uniform physical divergence-form fixed points and reconstructions. -/
 
@@ -21,7 +25,7 @@ local notation "Tensors[" S "]" => Form2 N (SequenceAverages.N0 S)
 local notation "Chart[" S "]" => Forms[S] × Tensors[S] × Scalars[S] × Forms[S]
 local notation "LogU" => (fun W : Matˣ => LogM (W : Mat))
 
-private theorem fixed_bg_ratio {S T : SeqDom} (hL : S.L = T.L) (δ B : ℝ) :
+theorem fixed_bg_ratio {S T : SeqDom} (hL : S.L = T.L) (δ B : ℝ) :
     retainedGlobalBoundConstant S δ B = retainedGlobalBoundConstant T δ B := by
   simp only [retainedGlobalBoundConstant,Summation.ContSeq.c1,
     show S.toContSeq.L = S.L from rfl,show T.toContSeq.L = T.L from rfl,hL]

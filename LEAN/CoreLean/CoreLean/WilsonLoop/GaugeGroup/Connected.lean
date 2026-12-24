@@ -1,5 +1,9 @@
-import CoreLean.AverageHolo
-import CoreLean.WilsonLoop.GaugeGroup.Logarithm
+module
+
+public import CoreLean.AverageHolo
+public import CoreLean.WilsonLoop.GaugeGroup.Logarithm
+
+@[expose] public section
 
 /-!
 # Connected gauge groups — `ConnectedSpace G.carrier`, connectedness, complexification

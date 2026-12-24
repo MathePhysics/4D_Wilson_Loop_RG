@@ -1,4 +1,8 @@
-import CoreLean.RetainedDivergenceFixedProjectedResponse
+module
+
+public import CoreLean.RetainedDivergenceFixedProjectedResponse
+
+@[expose] public section
 
 /-! The two actual fixed maps with the quadratic source estimates. -/
 

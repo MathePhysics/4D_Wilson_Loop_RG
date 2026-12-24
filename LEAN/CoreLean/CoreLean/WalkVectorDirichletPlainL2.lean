@@ -1,5 +1,9 @@
-import CoreLean.WalkVectorDirichletWideMixedL2
-import CoreLean.WalkVectorDirichletWideSecondL2
+module
+
+public import CoreLean.WalkVectorDirichletWideMixedL2
+public import CoreLean.WalkVectorDirichletWideSecondL2
+
+@[expose] public section
 
 /-! Common vector Green block Hilbert–Schmidt estimates. -/
 

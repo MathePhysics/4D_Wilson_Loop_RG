@@ -1,6 +1,10 @@
-import CoreLean.RetainedVectorCommutatorCurvature
-import CoreLean.RetainedDivergenceSourcesLadder
-import CoreLean.WalkVecKSite
+module
+
+public import CoreLean.RetainedVectorCommutatorCurvature
+public import CoreLean.RetainedDivergenceSourcesLadder
+public import CoreLean.WalkVecKSite
+
+@[expose] public section
 
 /-! The plaquette term in the two-difference remainder. -/
 

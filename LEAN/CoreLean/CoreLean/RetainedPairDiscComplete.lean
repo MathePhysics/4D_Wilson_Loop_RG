@@ -1,7 +1,11 @@
-import CoreLean.RetainedPairDiscGreenWeight
-import CoreLean.RetainedPairDiscLandau
-import CoreLean.RetainedAverageWeightedLie
-import CoreLean.RetainedLandauDivergenceSetup
+module
+
+public import CoreLean.RetainedPairDiscGreenWeight
+public import CoreLean.RetainedPairDiscLandau
+public import CoreLean.RetainedAverageWeightedLie
+public import CoreLean.RetainedLandauDivergenceSetup
+
+@[expose] public section
 
 /-! The pair-disc applications at a wide regular background. -/
 namespace CoreLean.WalkLocal

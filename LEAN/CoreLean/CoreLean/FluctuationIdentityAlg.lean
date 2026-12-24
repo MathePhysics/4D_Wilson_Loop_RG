@@ -7,9 +7,13 @@
 * `vanishing`: if `χ_b = 0` at a bond `b ∈ S`, the sum over `P` vanishes, so both sides of the identity of the proof
   vanish.
 -/
-import Mathlib.Basic.Real.Basic
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Algebra.BigOperators.Ring.Finset
+module
+
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Algebra.BigOperators.Ring.Finset
+
+@[expose] public section
 
 noncomputable section
 

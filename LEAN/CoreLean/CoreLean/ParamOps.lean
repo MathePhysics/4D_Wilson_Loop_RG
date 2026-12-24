@@ -1,4 +1,8 @@
-import CoreLean.ParamZ
+module
+
+public import CoreLean.ParamZ
+
+@[expose] public section
 
 /-!
 # The operators with parameters as maps into the space of `Z(σ)`

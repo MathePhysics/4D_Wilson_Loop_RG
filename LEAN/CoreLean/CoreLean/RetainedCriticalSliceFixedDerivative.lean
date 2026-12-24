@@ -1,5 +1,9 @@
-import CoreLean.RetainedCriticalSliceContractionDerivative
-import CoreLean.RetainedDivergenceFixedGreen
+module
+
+public import CoreLean.RetainedCriticalSliceContractionDerivative
+public import CoreLean.RetainedDivergenceFixedGreen
+
+@[expose] public section
 
 /-! The derivative identity for the physical first fixed map on its ball. -/
 

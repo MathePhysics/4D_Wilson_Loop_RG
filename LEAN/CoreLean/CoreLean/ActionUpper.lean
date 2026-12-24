@@ -1,7 +1,11 @@
-import CoreLean.ActionCompare
-import CoreLean.ZoneFull
-import CoreLean.ZoneSelf
-import CoreLean.LocalUnitsFrame
+module
+
+public import CoreLean.ActionCompare
+public import CoreLean.ZoneFull
+public import CoreLean.ZoneSelf
+public import CoreLean.LocalUnitsFrame
+
+@[expose] public section
 
 /-! # The minimality of the chart against the comparison configuration
 

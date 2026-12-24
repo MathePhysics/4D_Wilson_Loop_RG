@@ -1,6 +1,10 @@
-import CoreLean.RetainedLandauGaugeGreen
-import CoreLean.RetainedLandauGaugeInitialScale
-import CoreLean.RetainedLandauGaugeSecondOrder
+module
+
+public import CoreLean.RetainedLandauGaugeGreen
+public import CoreLean.RetainedLandauGaugeInitialScale
+public import CoreLean.RetainedLandauGaugeSecondOrder
+
+@[expose] public section
 
 /-! The Green estimate for a form with exterior Dirichlet bonds. -/
 

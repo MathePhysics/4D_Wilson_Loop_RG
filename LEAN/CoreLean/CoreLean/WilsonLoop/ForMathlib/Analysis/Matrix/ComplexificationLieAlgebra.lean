@@ -1,9 +1,13 @@
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.IsolatedZeros
-import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Exponential
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Algebra.ClosedSubgroup.LieAlgebra
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.GeneralLinearGroup.ZariskiClosureUnitary
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.Analysis.Complex.CauchyIntegral
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.IsolatedZeros
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Exponential
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Algebra.ClosedSubgroup.LieAlgebra
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.GeneralLinearGroup.ZariskiClosureUnitary
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Analysis.Complex.CauchyIntegral
+
+@[expose] public section
 
 /-!
 # The Lie algebra of the complexification of a compact group of unitary matrices

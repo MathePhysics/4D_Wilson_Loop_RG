@@ -1,7 +1,11 @@
-import CoreLean.RetainedLinearisingPairJoint
-import CoreLean.RetainedCriticalReference
-import CoreLean.RetainedFluctuationPropagatorRealCurrent
-import CoreLean.RetainedPotential
+module
+
+public import CoreLean.RetainedLinearisingPairJoint
+public import CoreLean.RetainedCriticalReference
+public import CoreLean.RetainedFluctuationPropagatorRealCurrent
+public import CoreLean.RetainedPotential
+
+@[expose] public section
 
 /-! The action and real operator inputs for the two critical solutions
 at the normalized physical reference pair. -/

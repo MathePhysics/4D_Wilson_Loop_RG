@@ -1,8 +1,12 @@
-import CoreLean.TW3
-import CoreLean.WalkScalarDirichlet
-import CoreLean.WalkKerDsrc
-import CoreLean.SFOpBridge
-import CoreLean.SFL2Dual
+module
+
+public import CoreLean.TW3
+public import CoreLean.WalkScalarDirichlet
+public import CoreLean.WalkKerDsrc
+public import CoreLean.SFOpBridge
+public import CoreLean.SFL2Dual
+
+@[expose] public section
 
 /-! # `lem:transposed-walks`(iii): the identity `eq:transposed-laplacian`
 
@@ -14,7 +18,7 @@ of `□` agrees with `Δ'` there (`scalar_cover`, `scalar_agree`, the steps of `
 (`DeltaS_symm`, `P0_hmul`, `cinv_symm`) also `h_□G'_□Δ'h_□ = h_□²` (`scalar_hloc_left`). Applying `h_□G'_□` gives
 `eq:transposed-laplacian` (`transposed_laplacian_identity`), at every configuration at which the compressed local
 operator of `□` is invertible.
-* `dist_dir_cutoff'`, `scalar_cover`, `scalar_agree`, `scalar_hloc_right`, `P0_piD`, `hloc_left_End`,
+* `dist_dir_cutoff`, `scalar_cover`, `scalar_agree`, `scalar_hloc_right`, `P0_piD`, `hloc_left_End`,
   `scalar_hloc_left`, `transposed_laplacian_identity`. -/
 
 namespace CoreLean
@@ -31,15 +35,6 @@ local notation "Fine" => Site (SequenceAverages.N0 S)
 set_option quotPrecheck false in
 local notation "Cube" => (WalkBridge.toScales S hM hR).Idx
 
-lemma dist_dir_cutoff' {q : Cube} {x : Fine} (hx : hWDir S hM hR hD q x ≠ 0) :
-    dist (S.ef x) (cubeC hM hR (q := q)) < 2 / 3 * sM S q.1 := by
-  apply lt_of_not_ge fun h => hx (hWDir_support S hM hR hD q ?_)
-  have heq : dT (WalkBridge.toScales S hM hR).hℓ (WalkBridge.lift S x)
-      (cen ((WalkBridge.toScales S hM hR).s q.1) q.2) = dist (S.ef x) (cubeC hM hR (q := q)) := by
-    rw [dT_eq, dist_eq_norm]
-    rfl
-  rwa [heq]
-
 variable {N : ℕ}
 
 local notation "Form" => Fine → Matrix (Fin N) (Fin N) ℂ
@@ -52,13 +47,14 @@ lemma scalar_cover (q : Cube) (x : Fine) (hx : S.ef x ∈ ΩD) (hn : hWDir S hM 
     exact hn (by simp [hWDir, Domains.hpu, hq])
   simp only [scalarCubeDir, dite_eq_left hq, Set.mem_inter_iff]
   refine ⟨hx, ?_⟩
-  have hd := dist_dir_cutoff' hM hR hD hn
+  have hd := CoreLean.WalkLocal.dist_dir_cutoff hM hR hD hn
   have hpos := sM_pos (S := S) q.1
   show dist (S.ef x) (cubeC hM hR (q := q)) ≤
-    (5 + 0 : ℝ) * sM S q.1 + 2 * ((S.L ^ e : ℕ) : ℝ) * ∑ i ∈ Finset.Ico 0 (q.1 : ℕ), sp S.L S.k i
+    (5 + ((0 : ℕ) : ℝ)) * sM S q.1 + 2 * ((S.L ^ e : ℕ) : ℝ) * ∑ i ∈ Finset.Ico 0 (q.1 : ℕ), sp S.L S.k i
   have hsum : 0 ≤ 2 * ((S.L ^ e : ℕ) : ℝ) * ∑ i ∈ Finset.Ico 0 (q.1 : ℕ), sp S.L S.k i :=
     mul_nonneg (by positivity) (Finset.sum_nonneg fun i _ => (sp_pos (k := S.k) S.Lpos i).le)
-  nlinarith
+  rw [Nat.cast_zero, add_zero]
+  linarith only [hd, hsum, hpos]
 
 -- Agreement uses the two dependent local-sequence bridges at a retained site (as in `scalar_first_remainder_cubes`).
 /-- The global and the local operator agree after `h_□` on the retained domain. -/
@@ -79,7 +75,7 @@ lemma scalar_agree (U : Config N (SequenceAverages.N0 S)) (q : Cube) :
       by_contra hq
       exact hn (by simp [hWDir, Domains.hpu, hq])
     let hq' := inD_of_inDdir S hM hR hD hq
-    have hd := dist_dir_cutoff' hM hR hD hn
+    have hd := CoreLean.WalkLocal.dist_dir_cutoff hM hR hD hn
     have hpos := sM_pos (S := S) q.1
     have hsc : (cubeDS hM hR hme heM (r := 0) hq').sc x = S.toDomSeq.sc x :=
       sc_local_eq (cubeLoc hM hR hme heM (r := 0) hq') fun n =>

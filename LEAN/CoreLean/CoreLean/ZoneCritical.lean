@@ -1,6 +1,10 @@
-import CoreLean.ZoneCone
-import CoreLean.CurrentIso
-import CoreLean.SFProjBridge
+module
+
+public import CoreLean.ZoneCone
+public import CoreLean.CurrentIso
+public import CoreLean.SFProjBridge
+
+@[expose] public section
 
 /-! # The critical configurations of the polarisation under the isometries
 

@@ -1,5 +1,9 @@
-import CoreLean.WalkVectorDirichletHolderProjectionOriginal
-import CoreLean.WalkVectorDirichletTransposedBound
+module
+
+public import CoreLean.WalkVectorDirichletHolderProjectionOriginal
+public import CoreLean.WalkVectorDirichletTransposedBound
+
+@[expose] public section
 
 /-! Assembly of transposed vector remainder rows in the cutoff Hölder norm. -/
 

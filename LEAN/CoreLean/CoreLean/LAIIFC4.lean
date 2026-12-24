@@ -1,5 +1,9 @@
-import CoreLean.LAIIFC3
-import CoreLean.LACritKFamily
+module
+
+public import CoreLean.LAIIFC3
+public import CoreLean.LACritKFamily
+
+@[expose] public section
 
 /-! # `𝖪_□` at a critical pair is holomorphic at every field with the bounds `eq:cube-field`
 

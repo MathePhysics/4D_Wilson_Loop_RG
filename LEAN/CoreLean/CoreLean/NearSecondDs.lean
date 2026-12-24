@@ -1,6 +1,10 @@
-import CoreLean.NearSecond
-import CoreLean.CubicGradient
-import CoreLean.CubicBound
+module
+
+public import CoreLean.NearSecond
+public import CoreLean.CubicGradient
+public import CoreLean.CubicBound
+
+@[expose] public section
 
 /-! # `prop:near-pairs`, NP23: the second derivative of `𝓗`, the operator `D^*D`
 

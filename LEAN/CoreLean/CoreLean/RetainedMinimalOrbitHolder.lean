@@ -1,6 +1,10 @@
-import CoreLean.RetainedMinimalOrbitCover
-import CoreLean.RetainedLandauBoxStencil
-import CoreLean.InteriorSchauder
+module
+
+public import CoreLean.RetainedMinimalOrbitCover
+public import CoreLean.RetainedLandauBoxStencil
+public import CoreLean.InteriorSchauder
+
+@[expose] public section
 
 /-! The Hölder estimate on the covering lattice in Theorem `thm:minimiser`. -/
 

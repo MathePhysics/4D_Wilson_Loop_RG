@@ -1,6 +1,13 @@
-import CoreLean.LAIII15
-import CoreLean.NearActionTerm
-import CoreLean.ParamLocR
+module
+
+public import CoreLean.NearActionTerm
+public import CoreLean.ParamLocR
+public import CoreLean.LAConstituents
+public import CoreLean.LAIII2
+public import CoreLean.LAIII12
+public import CoreLean.LAIII10
+
+@[expose] public section
 
 /-! # `prop:localised-action`(iii): the geometry of the constituents of the second kind
 

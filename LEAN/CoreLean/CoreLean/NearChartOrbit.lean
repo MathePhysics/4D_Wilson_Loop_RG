@@ -1,6 +1,10 @@
-import CoreLean.NearDerivIIIOrbit
-import CoreLean.PolarisationChart
-import CoreLean.PolarisationSeq
+module
+
+public import CoreLean.NearDerivIIIOrbit
+public import CoreLean.PolarisationChart
+public import CoreLean.PolarisationSeq
+
+@[expose] public section
 
 /-! # The minimal configurations of a chart at real data
 

@@ -1,4 +1,8 @@
-import CoreLean.RetainedLandauGaugeCorrectionAssembly
+module
+
+public import CoreLean.RetainedLandauGaugeCorrectionAssembly
+
+@[expose] public section
 
 /-! The field budgets for one prefix of the Landau induction. -/
 

@@ -1,8 +1,12 @@
-import CoreLean.RemStepCells
-import CoreLean.RemPhiLocal
-import CoreLean.ParamLocA
-import CoreLean.LocalUnitsProof
-import CoreLean.RAF14
+module
+
+public import CoreLean.RemStepCells
+public import CoreLean.RemPhiLocal
+public import CoreLean.ParamLocA
+public import CoreLean.LocalUnitsProof
+public import CoreLean.RAF14
+
+@[expose] public section
 
 /-! # `Φ_□` reads the field on `Y_c(□)`
 

@@ -1,5 +1,9 @@
-import CoreLean.RetainedNestedDirichlet
-import CoreLean.RetainedSupportStencils
+module
+
+public import CoreLean.RetainedNestedDirichlet
+public import CoreLean.RetainedSupportStencils
+
+@[expose] public section
 
 /-! Independence of the constrained retained operators from the continuation. -/
 
@@ -75,11 +79,11 @@ def RetainedContinuationOperatorsAt (hG : G.LieInput) (Ω : Set Torus)
   dirichletDelta2 hG Ω V J = dirichletDelta2 hG Ω V' J' ∧
   retainedSecondProjectedGreen hG Ω V J J = retainedSecondProjectedGreen hG Ω V' J' J'
 
-private def continuationTransform (hG : G.LieInput) (Ω : Set Torus) (V : Cfg) (J : Forms)
+def continuationTransform (hG : G.LieInput) (Ω : Set Torus) (V : Cfg) (J : Forms)
     (C : Forms → Rows[Ω]) (A : Forms) : Forms :=
   A - retainedLinearisingHpi hG Ω V J (C A)
 
-private def continuationGradient (hG : G.LieInput) (Ω : Set Torus) (V : Cfg) (J : Forms)
+def continuationGradient (hG : G.LieInput) (Ω : Set Torus) (V : Cfg) (J : Forms)
     (C : Forms → Rows[Ω]) (A : Forms) : Forms :=
   piF1 hG (D[Ω]) (retainedPotentialGradient hG
     (fun X => retainedPotential hG Ω V J C X.val) (retainedLieProjection hG A))
@@ -105,7 +109,7 @@ def RetainedContinuationFixedPointData (hG : G.LieInput) (Ω : Set Torus)
     ∀ A : Forms, P A = A → n A ≤ a₅ →
       retainedNestedDirichletFixedMap hG Ω V J C B f A = A → A = F B f
 
-private def continuationSolution (hG : G.LieInput) (Ω : Set Torus) (V : Cfg) (J : Forms)
+def continuationSolution (hG : G.LieInput) (Ω : Set Torus) (V : Cfg) (J : Forms)
     (C : Forms → Rows[Ω]) (F : Forms → Forms → Forms) (μ : LBond S → Mat) (f : Forms) : Forms :=
   let B := dirichletH0 hG Ω V μ
   continuationTransform hG Ω V J C (F B f + B)
@@ -165,14 +169,14 @@ private theorem continuation_support_collar (Ω : Set Torus) (hWide : S.IsWide �
   fun x y hy hdist => retained_nested_wide_margin Ω hWide y hy (S.ef x) hdist
 
 omit [NeZero N] in
-private theorem continuation_boundary_off_active (Ω : Set Torus) (hWide : S.IsWide Ω)
+theorem continuation_boundary_off_active (Ω : Set Torus) (hWide : S.IsWide Ω)
     (i : Fin 4) (x : Fine) (hx : (i, x) ∈ retainedContinuationBoundary Ω) :
     (i, x) ∉ supportInteriorBonds S := by
   obtain ⟨_, k, l, _, y, hy, hout⟩ := hx
   exact supportPlaquetteLinks_off_active S (continuation_support_collar Ω hWide) k l y hout _ hy
 
 omit [NeZero N] in
-private theorem continuation_exterior_off_active (Ω : Set Torus) (hWide : S.IsWide Ω)
+theorem continuation_exterior_off_active (Ω : Set Torus) (hWide : S.IsWide Ω)
     (i : Fin 4) (x : Fine) (hx : x ∉ bondsOf (D[Ω]) i) :
     (i, x) ∉ supportInteriorBonds S :=
   retained_nested_outside_scale_zero Ω (retained_landau_wide_domain_conditions Ω hWide).1 i x hx
@@ -1049,7 +1053,7 @@ private theorem continuation_linearising_equality (hG : G.LieInput) (Ω : Set To
   exact ⟨h, by unfold continuationTransform; rw [h, hH']⟩
 
 /-- The form which keeps just the possible boundary dependence. -/
-private def continuationBoundaryCutL (Ω : Set Torus) : Module.End ℂ Forms where
+def continuationBoundaryCutL (Ω : Set Torus) : Module.End ℂ Forms where
   toFun A i := ({x : Fine | (i, x) ∈ retainedContinuationBoundary Ω}).indicator (A i)
   map_add' A B := by
     funext i x

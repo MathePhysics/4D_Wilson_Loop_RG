@@ -1,5 +1,9 @@
-import CoreLean.PropagatorsCorPhysicalAssembly
-import CoreLean.GlobalBounds
+module
+
+public import CoreLean.PropagatorsCorPhysicalAssembly
+public import CoreLean.GlobalBounds
+
+@[expose] public section
 
 /-! Weighted scalar cutoff estimates from the retained physical propagator. -/
 

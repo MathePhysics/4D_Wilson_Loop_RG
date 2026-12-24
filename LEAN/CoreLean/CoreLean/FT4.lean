@@ -1,4 +1,8 @@
-import CoreLean.FT3
+module
+
+public import CoreLean.FT3
+
+@[expose] public section
 
 /-! # `prop:far-terms`, FT4: the second special case
 

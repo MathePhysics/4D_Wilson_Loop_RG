@@ -1,4 +1,21 @@
-import CoreLean.LAStepObjs
+module
+
+public import CoreLean.BGT1
+public import CoreLean.LADivRestrict
+public import CoreLean.LAFamilyLin
+public import CoreLean.LAIII1
+public import CoreLean.LAIII2
+public import CoreLean.LAIII20
+public import CoreLean.LAIII28
+public import CoreLean.LAIII3
+public import CoreLean.LAOneCentre
+public import CoreLean.LAPairHolo
+public import CoreLean.LASpaceLayer
+public import CoreLean.LAStepFamilies
+public import CoreLean.LAIII39
+public import CoreLean.LAConsts
+
+@[expose] public section
 
 /-! # The numbers of the background clauses
 
@@ -94,18 +111,13 @@ theorem c1_eq {T R₀ : SeqDom} (h : T.L = R₀.L) (α δ : ℝ) : T.toContSeq.c
     2 ^ 21 * (R₀.L : ℝ) ^ 8 * Real.exp (2 * (α * δ)) * (α * δ)⁻¹ ^ 4
   rw [h]
 
-theorem c1_pos (R₀ : SeqDom) {α δ : ℝ} (hα : 0 < α) (hδ : 0 < δ) : 0 < R₀.toContSeq.c1 α δ := by
-  have hL : (0 : ℝ) < R₀.L := by exact_mod_cast R₀.Lpos
-  change 0 < 2 ^ 21 * (R₀.L : ℝ) ^ 8 * Real.exp (2 * (α * δ)) * (α * δ)⁻¹ ^ 4
-  positivity
-
 theorem crl₀_pos {K cm : ℝ} (hK : 0 ≤ K) (hcm : 0 < cm) (hG : G.LieInput) {rM : ℝ} (hrM : 0 < rM) (R₀ : SeqDom)
     {c₁₂ C₁₉ θ β a₄ B_H : ℝ} (hc₁₂ : 0 < c₁₂) (hC₁₉ : 0 ≤ C₁₉) (hθ : 0 < θ) (ha₄ : 0 < a₄) (hBH : 0 ≤ B_H) :
     0 < crl₀ K cm hG rM R₀ c₁₂ C₁₉ θ β a₄ B_H := by
   have hCul : 0 ≤ Cul (hS R₀) rM := by unfold Cul; positivity
   have hLr : 0 ≤ Lr (hS R₀) := (Lr_pos (hS R₀)).le
   exact crlOf_pos hK (by positivity) hCul (a7_pos hrM) (norm_nonneg _) hc₁₂ hcm (detK_pos hG).le hC₁₉
-    (c1_pos R₀ (by norm_num) hθ).le (by positivity) ha₄ hBH
+    (CoreLean.WalkFamilies.c1_pos R₀ (by norm_num) hθ).le (by positivity) ha₄ hBH
 
 theorem crlRL_eq (K cm : ℝ) (hG : G.LieInput) (rM : ℝ) {S R₀ : SeqDom} (hSL : S.L = R₀.L) (n mw : ℕ)
     (hmw : mw ≤ (oldSeq S n).mM) (hC : RetainedBaseCells (oldSeq S n) mw) (c₁₂ C₁₉ θ β a₄ B_H : ℝ) :

@@ -1,4 +1,9 @@
-import Mathlib.Analysis.Calculus.FDeriv.Equiv
+module
+
+public import Mathlib.Analysis.Calculus.FDeriv.Equiv
+public import Mathlib.Analysis.Calculus.FDeriv.Congr
+
+@[expose] public section
 
 /-!
 # The derivatives of a function conjugated by continuous linear equivalences

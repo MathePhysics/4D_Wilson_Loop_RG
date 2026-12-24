@@ -14,8 +14,12 @@ operator `Q^*𝖺Q` (`eq:constraint-forms`).
   (`QseqStar_spec`); `constraintOp`: `Q^*𝖺Q = Q^* ∘ (𝖺a_c^{-2}) ∘ Q` with the constraint form of `eq:constraint-forms`
   (`constraintOp_form`).
 -/
-import CoreLean.SequenceIndex
-import CoreLean.MultiscaleAverages
+module
+
+public import CoreLean.SequenceIndex
+public import CoreLean.MultiscaleAverages
+
+@[expose] public section
 
 noncomputable section
 

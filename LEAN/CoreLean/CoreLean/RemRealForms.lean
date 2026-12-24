@@ -1,4 +1,8 @@
-import CoreLean.RealFormIdentity
+module
+
+public import CoreLean.RealFormIdentity
+
+@[expose] public section
 
 /-! # The identity of holomorphic functions of the `1`-forms from the `𝔤`-valued forms
 

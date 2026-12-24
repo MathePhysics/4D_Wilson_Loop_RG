@@ -1,4 +1,8 @@
-import CoreLean.RemRegroup
+module
+
+public import CoreLean.RemRegroup
+
+@[expose] public section
 
 /-! # The terms of the expansion of a cube as functions of the sets of cells
 

@@ -11,8 +11,12 @@ gauge fields which are close on the bonds of a block.
   every mean transport `T` of `V` and the mean transport `T₀` of `V₀`, `TT₀⁻¹ = e^{iZ}` with `Z ∈ 𝔤` and
   `‖Z‖ ≤ 8πLα ≤ 48πLα`.
 -/
-import CoreLean.LatticeKappa
-import CoreLean.GroupMeanII
+module
+
+public import CoreLean.LatticeKappa
+public import CoreLean.GroupMeanII
+
+@[expose] public section
 
 open Matrix NormedSpace
 open scoped Matrix.Norms.L2Operator
@@ -234,7 +238,7 @@ theorem close_transports (G : GaugeGroup N) (hG : IsClosed G.mats) :
       have e : ∀ Γ, LogM (((V0.hol (stair y m (l Γ) 0) * T0⁻¹ : GLN)) : Mat) = Complex.I • X Γ :=
         fun Γ => by
           rw [(hX Γ).1, mul_inv_cancel_right, expU_val]
-          exact LogM_exp (by rw [norm_I_smul']; linarith [hXn Γ])
+          exact LogM_exp (by rw [CoreLean.norm_I_smul]; linarith [hXn Γ])
       simp only [e] at hsum
       rw [← Finset.smul_sum, smul_eq_zero] at hsum
       exact hsum.resolve_left Complex.I_ne_zero
@@ -294,7 +298,7 @@ theorem close_transports (G : GaugeGroup N) (hG : IsClosed G.mats) :
       ‖((expU (Complex.I • A) * expU (Complex.I • -B) : GLN) : Mat) - 1‖ ≤ 2 * (‖A‖ + ‖B‖) := by
     intro A B hA hB
     have hT : (([Complex.I • A, Complex.I • -B]).map norm).sum ≤ ‖A‖ + ‖B‖ := by
-      simp [norm_I_smul']
+      simp [CoreLean.norm_I_smul]
     have := (RegularAverages.prod_exp_small _ hT (by linarith)).2
     simpa [Units.val_mul, expU_val] using this
   have hT0G : T0 ∈ G.carrier := by
@@ -338,7 +342,7 @@ theorem close_transports (G : GaugeGroup N) (hG : IsClosed G.mats) :
     have hWG : T' * T0⁻¹ ∈ G.carrier := G.carrier.mul_mem hT'G (G.carrier.inv_mem hT0G)
     have hWn : ‖((T' * T0⁻¹ : GLN) : Mat) - 1‖ ≤ r_c := by
       rw [hW]
-      have hT : (([Complex.I • meanV X']).map norm).sum ≤ ‖meanV X'‖ := by simp [norm_I_smul']
+      have hT : (([Complex.I • meanV X']).map norm).sum ≤ ‖meanV X'‖ := by simp [CoreLean.norm_I_smul]
       have := (RegularAverages.prod_exp_small _ hT (by linarith)).2
       simp only [List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, mul_one] at this
       rw [expU_val]
@@ -346,7 +350,7 @@ theorem close_transports (G : GaugeGroup N) (hG : IsClosed G.mats) :
     obtain ⟨A, hA, -, -, hlog, -⟩ := hch _ hWG hWn
     have h1 : LogM ((T' * T0⁻¹ : GLN) : Mat) = Complex.I • meanV X' := by
       rw [hW, expU_val]
-      exact LogM_exp (by rw [norm_I_smul']; linarith)
+      exact LogM_exp (by rw [CoreLean.norm_I_smul]; linarith)
     rw [h1] at hlog
     rw [smul_right_injective Mat Complex.I_ne_zero hlog]
     exact hA

@@ -1,8 +1,12 @@
-import CoreLean.BlockFormBumpEntries
-import CoreLean.BlockFormBumpGradient
-import CoreLean.SFCovDischarge
-import CoreLean.SFConstraintBound
-import CoreLean.SFQReal
+module
+
+public import CoreLean.BlockFormBumpEntries
+public import CoreLean.BlockFormBumpGradient
+public import CoreLean.SFCovDischarge
+public import CoreLean.SFConstraintBound
+public import CoreLean.SFQReal
+
+@[expose] public section
 
 /-! The gauge transform of the actual same-scale averaging error. -/
 

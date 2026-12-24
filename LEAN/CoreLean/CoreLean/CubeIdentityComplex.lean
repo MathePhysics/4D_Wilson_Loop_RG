@@ -1,4 +1,8 @@
-import CoreLean.CubeBallSet
+module
+
+public import CoreLean.CubeBallSet
+
+@[expose] public section
 
 /-! # `prop:cube-gauge`, CG6e-5: the identity `(𝐔₀^u)^ĝ = W` at a complex representative
 

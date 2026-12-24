@@ -1,6 +1,10 @@
-import CoreLean.NearDataField
-import CoreLean.NearDataGeom
-import CoreLean.NearDataPoint
+module
+
+public import CoreLean.NearDataField
+public import CoreLean.NearDataGeom
+public import CoreLean.NearDataPoint
+
+@[expose] public section
 
 /-! # `lem:near-data-differences`: the field on a rectangle
 

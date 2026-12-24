@@ -1,5 +1,9 @@
-import CoreLean.NearP1
-import CoreLean.NearIIIArith
+module
+
+public import CoreLean.NearP1
+public import CoreLean.NearIIIArith
+
+@[expose] public section
 
 /-! # `prop:near-pairs`, the condition (iii): steps 6, 7 and 8 combined
 

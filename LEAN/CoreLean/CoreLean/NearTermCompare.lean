@@ -1,10 +1,14 @@
-import CoreLean.NearDataMap
-import CoreLean.NearTorusCube2
-import CoreLean.NearActionV
-import CoreLean.P3B29e
-import CoreLean.P3B13a
-import CoreLean.LP3a
-import CoreLean.LP4i
+module
+
+public import CoreLean.NearDataMap
+public import CoreLean.NearTorusCube2
+public import CoreLean.NearActionV
+public import CoreLean.P3B29e
+public import CoreLean.P3B13a
+public import CoreLean.LP3a
+public import CoreLean.LP4i
+
+@[expose] public section
 
 /-! # The data map at the trivial data, on the retained bonds, and at real data
 

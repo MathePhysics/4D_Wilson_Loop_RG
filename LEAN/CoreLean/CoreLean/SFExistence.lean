@@ -6,7 +6,11 @@ kernels of `Δ'_𝖺` and `Δ_𝖺` are invertible, so that `G'` and `G` are the
 * `ckern_smul_isUnit`, `ckern_mulproj_isUnit`: the invertibility of `ckern` under scalars and a commuting projection;
 * `Gp_exists`, `Gs_exists`; `Gp_symm`.
 -/
-import CoreLean.SFHolder
+module
+
+public import CoreLean.SFHolder
+
+@[expose] public section
 
 open Finset Matrix
 open scoped Matrix.Norms.L2Operator

@@ -1,5 +1,11 @@
-import CoreLean.GridDG38
-import CoreLean.WalkLocalityFams
+module
+
+public import CoreLean.DetPolymers
+public import CoreLean.LGStmt
+public import CoreLean.RealWalkFamiliesII
+public import CoreLean.GridParam
+
+@[expose] public section
 
 /-! # `lem:second-entry`, SE1: the identity grid map
 
@@ -25,6 +31,7 @@ variable {N : ℕ}
 /-- **The identity grid map of a set `X`.** -/
 def GridMap.idMap (S : SeqDom) (n : ℕ) (X : Set (Site (SequenceAverages.N0 S))) : GridMap S S n X where
   map := id
+  σ := 1
   isId := true
   id_spec := fun _ => ⟨rfl, fun _ _ _ => rfl⟩
   lift := fun x μ => ((x μ).val : ℤ)
@@ -57,7 +64,7 @@ lemma GridMap.idMap_transport (S : SeqDom) (n : ℕ) (X Y : Set (Site (SequenceA
 lemma GridMap.idMap_transportQuad_eqOn (S : SeqDom) (n : ℕ) (X Y : Set (Site (SequenceAverages.N0 S)))
     (Φ : Quad S N) : ((GridMap.idMap S n X).transportQuad Y Φ).EqOn Φ (Y ∩ X) := by
   refine ⟨fun x hx => ?_, fun μ x hx _ => ⟨?_, ?_⟩, fun μ ν x hx _ _ _ => ?_⟩ <;>
-    simp only [GridMap.transportQuad, GridMap.idMap_transport, hx, ↓reduceIte]
+    simp only [GridMap.transportQuad, GridMap.idMap_transport, hx, ↓reduceIte] <;> rfl
 
 end GridMaps
 end CoreLean

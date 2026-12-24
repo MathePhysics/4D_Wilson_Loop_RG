@@ -1,6 +1,10 @@
-import CoreLean.RemPhiHolo
-import CoreLean.DA4
-import CoreLean.DD1a
+module
+
+public import CoreLean.RemPhiHolo
+public import CoreLean.DA4
+public import CoreLean.DD1a
+
+@[expose] public section
 
 /-! # `Φ_□` along holomorphic families
 

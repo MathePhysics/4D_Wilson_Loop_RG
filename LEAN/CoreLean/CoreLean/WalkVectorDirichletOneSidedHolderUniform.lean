@@ -1,4 +1,8 @@
-import CoreLean.WalkVectorDirichletOneSidedHolderConstants
+module
+
+public import CoreLean.WalkVectorDirichletOneSidedHolderConstants
+
+@[expose] public section
 
 /-! One-sided local Hölder estimates with uniform coefficients. -/
 

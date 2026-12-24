@@ -1,8 +1,12 @@
-import Mathlib.LinearAlgebra.FiniteDimensional.Basic
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.TraceCompression
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochFibre
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochLogDet
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Complexification
+module
+
+public import Mathlib.LinearAlgebra.FiniteDimensional.Basic
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.TraceCompression
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochFibre
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochLogDet
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Complexification
+
+@[expose] public section
 
 /-!
 # The traces of the real Bloch blocks as sums of complex fibre traces

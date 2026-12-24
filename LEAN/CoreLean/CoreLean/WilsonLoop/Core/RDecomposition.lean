@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.StageGaugeAction
-import CoreLean.WilsonLoop.Core.TermResample
+module
+
+public import CoreLean.WilsonLoop.Core.StageGaugeAction
+public import CoreLean.WilsonLoop.Core.TermResample
+
+@[expose] public section
 
 /-!
 # The decomposition of a term: `lem:r-decomposition`

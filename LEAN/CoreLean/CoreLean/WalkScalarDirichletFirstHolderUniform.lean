@@ -1,5 +1,9 @@
-import CoreLean.WalkHolderUniformProfile
-import CoreLean.WalkScalarHolderCoefficientUniform
+module
+
+public import CoreLean.WalkHolderUniformProfile
+public import CoreLean.WalkScalarHolderCoefficientUniform
+
+@[expose] public section
 
 /-! First-output scalar Hölder bounds uniform down to exponent zero. -/
 

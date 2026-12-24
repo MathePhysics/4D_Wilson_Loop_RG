@@ -1,4 +1,8 @@
-import CoreLean.VWL
+module
+
+public import CoreLean.VWL
+
+@[expose] public section
 
 /-! # `lem:vertex-walks`, terms of one cube: the region where `h_□` does not vanish
 

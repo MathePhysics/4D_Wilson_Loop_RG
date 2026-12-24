@@ -1,5 +1,9 @@
-import CoreLean.RetainedAdmissibleCauchy
-import CoreLean.BlockFormDirichletProjection
+module
+
+public import CoreLean.RetainedAdmissibleCauchy
+public import CoreLean.BlockFormDirichletProjection
+
+@[expose] public section
 
 /-! Algebraic and support properties for the admissibility remainder. -/
 

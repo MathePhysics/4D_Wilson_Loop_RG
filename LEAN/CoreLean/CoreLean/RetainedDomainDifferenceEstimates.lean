@@ -1,5 +1,9 @@
-import CoreLean.RetainedDomainDifferenceComposition
-import CoreLean.WalkDomDiffDsrc
+module
+
+public import CoreLean.RetainedDomainDifferenceComposition
+public import CoreLean.WalkDomDiffDsrc
+
+@[expose] public section
 
 /-! The four physical comparison estimates for the clipped scalar Green operator. -/
 
@@ -233,10 +237,12 @@ theorem retained_domain_difference_estimates
   have hEighth := retained_domain_difference_summation hδ hSep (by linarith only [hδ] : δ/128 ≤ δ/8)
   have hps : S.toDomSeq.sc p.1 ≤ q.1 + 1 := by
     apply sc_le_of_near hM hR hqt
-    change dist (S.ef p.1) c ≤ ((1 : ℝ) + 1) * sM S q.1 at hp
+    change dist (S.ef p.1) c ≤ (((1 : ℕ) : ℝ) + 1) * sM S q.1 at hp
+    rw [Nat.cast_one] at hp
     linarith only [hp, sM_pos (S := S) q.1]
   have hpC : dist (S.ef p.1) c ≤ 2 * sM S q.1 := by
-    change dist (S.ef p.1) c ≤ ((1 : ℝ) + 1) * sM S q.1 at hp
+    change dist (S.ef p.1) c ≤ (((1 : ℕ) : ℝ) + 1) * sM S q.1 at hp
+    rw [Nat.cast_one] at hp
     linarith only [hp]
   have hSrc : ∀ z ∉ Q, g z = 0 := fun z hz => hgs z fun hzB =>
     hz (blk_near_cubeD hM hR hqt hme heM hpC hzB)
@@ -279,7 +285,8 @@ theorem retained_domain_difference_estimates
     apply (div_le_iff₀ S.RMS_pos).mpr
     linarith only [h₁]
   have hyc : dist (S.ef y.1) c ≤ 10 * sM S q.1 := by
-    change dist (S.ef y.1) c ≤ ((3 : ℝ) + 1) * sM S q.1 at hy
+    change dist (S.ef y.1) c ≤ (((3 : ℕ) : ℝ) + 1) * sM S q.1 at hy
+    rw [Nat.cast_ofNat] at hy
     linarith only [hy, sM_pos (S := S) q.1]
   have hpc : dist (S.ef p.1) c ≤ 10 * sM S q.1 := by
     linarith only [hpC, sM_pos (S := S) q.1]

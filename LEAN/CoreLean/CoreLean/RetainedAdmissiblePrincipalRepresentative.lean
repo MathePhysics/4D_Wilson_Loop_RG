@@ -1,4 +1,8 @@
-import CoreLean.RetainedAdmissiblePrincipalLog
+module
+
+public import CoreLean.RetainedAdmissiblePrincipalLog
+
+@[expose] public section
 
 /-! The principal-log admissible representative on the physical determining blocks. -/
 

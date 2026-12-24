@@ -1,4 +1,8 @@
-import CoreLean.LocalUnitsVFamily
+module
+
+public import CoreLean.LocalUnitsVFamily
+
+@[expose] public section
 
 /-! # `lem:local-units`(iii): the locality of the units in the pair
 

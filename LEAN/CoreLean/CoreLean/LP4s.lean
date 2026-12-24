@@ -1,4 +1,8 @@
-import CoreLean.LP4r
+module
+
+public import CoreLean.LP4r
+
+@[expose] public section
 
 /-! # `lem:layer-pair`(iv), LP4s: the configuration of a chart at a real point, for a minimal configuration
 

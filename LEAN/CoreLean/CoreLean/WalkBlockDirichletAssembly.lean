@@ -1,6 +1,10 @@
-import CoreLean.WalkBlockDirichlet
-import CoreLean.WalkBlockIdentity
-import CoreLean.WalkDirichletRemainder
+module
+
+public import CoreLean.WalkBlockDirichlet
+public import CoreLean.WalkBlockIdentity
+public import CoreLean.WalkDirichletRemainder
+
+@[expose] public section
 
 /-! The first block remainder for the actual retained walk cubes. -/
 

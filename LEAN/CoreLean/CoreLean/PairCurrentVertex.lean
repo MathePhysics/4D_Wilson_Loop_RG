@@ -1,6 +1,10 @@
-import CoreLean.SequenceSymmetry
-import CoreLean.VertexWeakP
-import CoreLean.WalkVectorDirichletScaledWeight
+module
+
+public import CoreLean.SequenceSymmetry
+public import CoreLean.VertexWeakP
+public import CoreLean.WalkVectorDirichletScaledWeight
+
+@[expose] public section
 
 /-! The p-current case of the Landau gauge defect on the concrete forms. -/
 
@@ -20,11 +24,11 @@ def gaugeFunctionFor {G : GaugeGroup N} (hG : G.LieInput) (d : Data S N)
     (R : Module.End ℂ ZeroForm) : OneForm →ₗ[ℂ] ZeroForm :=
   Gp S hG d.inN d.log d.U d.aa d.ΩD ∘ₗ R ∘ₗ Ds1L (aC S) d.U
 
-private def gaugeDefectFor (d : Data S N) (Λ : OneForm →ₗ[ℂ] ZeroForm) :
+def gaugeDefectFor (d : Data S N) (Λ : OneForm →ₗ[ℂ] ZeroForm) :
     OneForm →ₗ[ℂ] OneForm →ₗ[ℂ] OneForm :=
   (defect1 d.U).compl₁₂ Λ LinearMap.id + (defect3 (aC S) d.U).compl₁₂ Λ Λ
 
-private def betaPiFor (d : Data S N) (Λ : OneForm →ₗ[ℂ] ZeroForm) :
+def betaPiFor (d : Data S N) (Λ : OneForm →ₗ[ℂ] ZeroForm) :
     LinearMap.BilinForm ℂ OneForm :=
   (gaugeDefectFor S d Λ).compr₂ ((pairForm1 (aC S)).flip d.J)
 

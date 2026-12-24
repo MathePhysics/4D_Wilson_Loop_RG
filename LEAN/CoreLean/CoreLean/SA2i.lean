@@ -1,4 +1,8 @@
-import CoreLean.SA2h
+module
+
+public import CoreLean.SA2h
+
+@[expose] public section
 
 /-! # `lem:space-admissible`, SA2i: the size of the second entry of `q_1` and of `q_t`
 

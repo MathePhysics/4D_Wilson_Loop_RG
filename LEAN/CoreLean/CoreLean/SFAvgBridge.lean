@@ -6,9 +6,13 @@ the average `avgW` of the fine model with the composite transports `W_𝐔(y, x)
 * `Wlev`: `W_𝐔(y, x) = WB(p)`, `p` the digits of the offset `psi(x)` of `x` in `B^j(y)` (`ptEquiv`);
 * `qpcomp_avg`: `Q'_j(𝐔)λ(y/a_j) = avgW(W_𝐔)(y)λ` (`block_composite`, `ptB_closed`, `Dg_ptEquiv`, `psi_phi`).
 -/
-import CoreLean.SFConstraintBound
-import CoreLean.BlockTransportsClose
-import CoreLean.SequenceOperators
+module
+
+public import CoreLean.SFConstraintBound
+public import CoreLean.BlockTransportsClose
+public import CoreLean.SequenceOperators
+
+@[expose] public section
 
 open Finset
 open scoped Matrix.Norms.L2Operator
@@ -312,7 +316,7 @@ theorem Wf_bounds (h₀ : ℕ) (hh₀ : 1 ≤ h₀) (G : GaugeGroup N) (hGc : Is
     have hb := hbd j 0 (MultiscaleAverages.nn h S.mT S.k) hn base (fun _ => RelativeAverage.oneC) V A'
       (fun _ => 0) (fun l => Ko * t' * ((((2 * h + 1 : ℕ) : ℝ)) ^ (j - l))⁻¹) (Ko * t')
       (fun _ _ _ => G.carrier.one_mem) hVU'
-      (fun l hl ρ x' hx q0 q1 => ⟨fun μ' ν' z _ => by simp [LevelsBridge.plaq_oneC, RegularAverages.hs_zero'],
+      (fun l hl ρ x' hx q0 q1 => ⟨fun μ' ν' z _ => by simp [LevelsBridge.plaq_oneC, CoreLean.SupportCont.hs_zero],
         hdat l hl ρ x' hx q0 q1⟩)
       (fun l _ => ⟨le_rfl, by positivity, hc2.le, le_rfl⟩) he0 (hKαc.trans ((min_le_right _ _).trans (min_le_left _ _)))
       (by linarith) j le_rfl 0 (fun σ => dvd_zero _) hR0 p Z

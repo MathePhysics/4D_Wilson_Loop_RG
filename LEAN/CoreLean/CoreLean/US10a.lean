@@ -1,4 +1,8 @@
-import CoreLean.US9c
+module
+
+public import CoreLean.US9c
+
+@[expose] public section
 
 /-! # `lem:unit-second-entry`, US10a: the inverse of `x + Γ_S(𝐔, 𝐉)` from that of `x + Γ_S(𝐔, 0)`
 

@@ -1,4 +1,8 @@
-import CoreLean.VW3a
+module
+
+public import CoreLean.VW3a
+
+@[expose] public section
 
 /-! # `lem:vertex-walks`, terms of one cube: the Hölder modulus of a field from its differences
 

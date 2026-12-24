@@ -4,7 +4,11 @@ class". A box of side `20Ma_i` aligned to the grid of side `Ma_i` which contains
 the wide class of the index `i` (side between `10Ma_i` and `20LMa_i`), or `i ≥ 1` and it is one of the index `i - 1` (side
 `20LMa_{i-1}`), by the separation `RM ≥ 21LM` (`wide_class_lift20`, the argument of `wide_class_lift` for the side `20Ma_i`).
 -/
-import CoreLean.WideClassCover
+module
+
+public import CoreLean.WideClassCover
+
+@[expose] public section
 
 open Finset
 open scoped Matrix.Norms.L2Operator

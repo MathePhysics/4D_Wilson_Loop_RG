@@ -1,5 +1,9 @@
-import CoreLean.SF3
-import CoreLean.BGA2
+module
+
+public import CoreLean.SF3
+public import CoreLean.BGA2
+
+@[expose] public section
 
 /-! # `lem:step-field`(ii)
 

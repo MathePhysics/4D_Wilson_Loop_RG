@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.Proof.SmallLoops
+module
+
+public import CoreLean.WilsonLoop.Proof.SmallLoops
+
+@[expose] public section
 
 /-!
 # The distance between two loops whose corners lie in a coarse lattice

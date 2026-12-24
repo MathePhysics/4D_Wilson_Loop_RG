@@ -1,4 +1,8 @@
-import CoreLean.AA2b
+module
+
+public import CoreLean.AA2b
+
+@[expose] public section
 
 /-! # The points of `Y` are at distance at least one side from the complement of `Z` when `Y^∼ ⊂ Z`
 

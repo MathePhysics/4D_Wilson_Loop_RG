@@ -12,7 +12,11 @@ at distances below `a_j` with one end in `Δ̃(y)` stay in the cube of the radiu
 * `SFBHyp.lip_X`: `|X_ν(z) - X_ν(z')| ≤ α₁L²a_j^{-1}(|z - z'|₁/a_j)` on the cube (`j ≥ 2`);
 * `Khb`, `SFBHyp.holder_Dbw`.
 -/
-import CoreLean.SFHolderFw
+module
+
+public import CoreLean.SFHolderFw
+
+@[expose] public section
 
 open Finset Matrix
 open scoped Matrix.Norms.L2Operator
@@ -344,7 +348,7 @@ theorem holder_Dbw [NeZero N] (hg0 : ∀ k μ x, g k μ x = 0) {β : ℝ} (hβ0 
       have hv : √(nsq fun k => Dbw 1 (cfgX X) ν (u k) z - Dbw 1 (cfgX X) ν (u k) z') ≤
           (8 * α₁ * (S.L : ℝ) ^ 2 * Sd + 2 * UDh) * ((d1 z z' : ℝ) / c) ^ β := by
         rw [hdec]
-        refine (sqrt_nsq_add_le _ _).trans ?_
+        refine (CoreLean.SFBounds.nsq_add_le _ _).trans ?_
         have := add_le_add hP hQ
         refine this.trans (le_of_eq ?_); ring
       have h1 := (hop (fun k => Dbw 1 (cfgX X) ν (u k) z - Dbw 1 (cfgX X) ν (u k) z')).trans

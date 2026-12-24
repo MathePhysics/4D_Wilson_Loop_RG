@@ -1,4 +1,8 @@
-import Mathlib.Analysis.Normed.Lp.PiLp
+module
+
+public import Mathlib.Analysis.Normed.Lp.PiLp
+
+@[expose] public section
 
 /-!
 # `PiLp` is spanned by the single vectors

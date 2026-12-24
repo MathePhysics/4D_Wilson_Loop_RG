@@ -1,10 +1,14 @@
-import CoreLean.DT4d
-import CoreLean.HoloOsgood5
-import CoreLean.LACubeHolo
-import CoreLean.DT6
-import CoreLean.SS7c
-import CoreLean.LAKBounds
-import CoreLean.LAKActionSum
+module
+
+public import CoreLean.DT4d
+public import CoreLean.HoloOsgood5
+public import CoreLean.DT6
+public import CoreLean.SS7c
+public import CoreLean.LAKBounds
+public import CoreLean.LAKActionSum
+public import CoreLean.LACubeHolo
+
+@[expose] public section
 
 /-! # The constituents of the first kind are holomorphic in the field
 

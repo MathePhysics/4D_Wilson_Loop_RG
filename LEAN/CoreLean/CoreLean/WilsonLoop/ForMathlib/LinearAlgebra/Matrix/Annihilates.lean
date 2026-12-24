@@ -1,6 +1,10 @@
-import Mathlib.Algebra.Star.Pi
-import Mathlib.Data.Matrix.Mul
-import Mathlib.LinearAlgebra.Matrix.ConjTranspose
+module
+
+public import Mathlib.Algebra.Star.Pi
+public import Mathlib.Data.Matrix.Mul
+public import Mathlib.LinearAlgebra.Matrix.ConjTranspose
+
+@[expose] public section
 
 /-!
 # Matrices which annihilate a vector on both sides

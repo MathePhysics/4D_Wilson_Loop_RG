@@ -9,8 +9,12 @@ operator `Π_DΔ'_𝖺Π_D` is invertible on the range of `Π_D`.
   and `DeltaP_eq`;
 * `hK_sfG`: at `(e^{iX})^u` for the gauge transformations `u` with values in `G` (`ckern_conj_isUnit`).
 -/
-import CoreLean.SFGaugeOps
-import CoreLean.SFOpBridge
+module
+
+public import CoreLean.SFGaugeOps
+public import CoreLean.SFOpBridge
+
+@[expose] public section
 
 open Finset Matrix
 open scoped Matrix.Norms.L2Operator

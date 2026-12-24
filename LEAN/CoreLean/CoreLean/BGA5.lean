@@ -1,5 +1,9 @@
-import CoreLean.BGA4
-import CoreLean.RetainedBasePairSetting
+module
+
+public import CoreLean.BGA4
+public import CoreLean.RetainedBasePairSetting
+
+@[expose] public section
 
 /-! # `lem:background-admissible`, BGA5: a cover box on a finer grid
 
@@ -90,7 +94,7 @@ theorem baseFieldBounds_of_regular {G : GaugeGroup N} (hG : G.LieInput) (S : Seq
   refine ⟨fun μ ν x hP => ?_, fun μ x hx hx' _ => ?_⟩
   · by_cases hμν : μ = ν
     · subst hμν
-      rw [LatticePaths.plaq_self, Units.val_one, sub_self, RegularAverages.hs_zero']
+      rw [LatticePaths.plaq_self, Units.val_one, sub_self, CoreLean.SupportCont.hs_zero]
       have := Lattices.sp_pos S.Lpos (k := S.k) j
       positivity
     exact (hreg.2 j hj).1 μ ν x hμν ⟨hP.1.2, hP.2.1.2, hP.2.2.1.2, hP.2.2.2.2⟩

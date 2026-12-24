@@ -1,5 +1,9 @@
-import CoreLean.RetainedTripleSetGradientBounds
-import CoreLean.RetainedTripleSetTangent
+module
+
+public import CoreLean.RetainedTripleSetGradientBounds
+public import CoreLean.RetainedTripleSetTangent
+
+@[expose] public section
 
 /-! The unweighted source budget on the supported triple. -/
 

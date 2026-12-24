@@ -1,4 +1,8 @@
-import CoreLean.RetainedAverageWeightedBounds
+module
+
+public import CoreLean.RetainedAverageWeightedBounds
+
+@[expose] public section
 
 /-! From the weighted response of the fine Green operator to the
 scaled physical layer kernel. -/

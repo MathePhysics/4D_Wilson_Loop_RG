@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.Core.History
-import CoreLean.WilsonLoop.Core.MinimiserLocality
-import CoreLean.WilsonLoop.Core.StepBonds
+module
+
+public import CoreLean.WilsonLoop.Core.History
+public import CoreLean.WilsonLoop.Core.MinimiserLocality
+public import CoreLean.WilsonLoop.Core.StepBonds
+
+@[expose] public section
 
 /-!
 # The plaquette test of a cube reads the field on `□^{∼4}` only

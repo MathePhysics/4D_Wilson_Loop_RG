@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.ConeAveragesCongr
-import CoreLean.WilsonLoop.Core.PairConcreteBridge
+module
+
+public import CoreLean.WilsonLoop.Core.ConeAveragesCongr
+public import CoreLean.WilsonLoop.Core.PairConcreteBridge
+
+@[expose] public section
 
 /-!
 # The operators of a pair depend on the averages only on the cones of the layers

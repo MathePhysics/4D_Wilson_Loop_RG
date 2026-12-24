@@ -1,5 +1,9 @@
-import Mathlib.Topology.Instances.Matrix
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.Annihilates
+module
+
+public import Mathlib.Topology.Instances.Matrix
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.Annihilates
+
+@[expose] public section
 
 /-!
 # The matrices which annihilate a vector form a closed set

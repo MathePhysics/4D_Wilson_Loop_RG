@@ -1,6 +1,10 @@
-import CoreLean.PairQuadraticProbe
-import CoreLean.LocalLevels
-import CoreLean.RegionalLevelData
+module
+
+public import CoreLean.PairQuadraticProbe
+public import CoreLean.LocalLevels
+public import CoreLean.RegionalLevelData
+
+@[expose] public section
 
 /-! The multiscale derivatives of the field in a layer chart. -/
 

@@ -1,4 +1,8 @@
-import CoreLean.SecondOperatorWalksPerS
+module
+
+public import CoreLean.SecondOperatorWalksPerS
+
+@[expose] public section
 
 /-! # `cor:landau-block-inverse` and `lem:second-operator-walks` on the torus
 
@@ -86,7 +90,7 @@ omit [NeZero N] in
 lemma sowZ_congr {S T : SeqDom} (h : S.L = T.L) (RW : ℕ) (δ₀ θΓ Cinv Clf Cπ CQ Bw : ℝ) :
     sowZ1 N S RW δ₀ θΓ Cinv Clf Cπ CQ Bw = sowZ1 N T RW δ₀ θΓ Cinv Clf Cπ CQ Bw ∧
     sowZ2 N S RW δ₀ θΓ Cinv Clf Cπ CQ Bw = sowZ2 N T RW δ₀ θΓ Cinv Clf Cπ CQ Bw := by
-  constructor <;> simp only [sowZ1, sowZ2, c1_congrL h, h]
+  constructor <;> simp only [sowZ1, sowZ2, CoreLean.SFBounds.c1_congr h, h]
 
 /-- **The first smallness condition of `lem:second-operator-walks`**, from `Z₁γ ≤ 1/2`. -/
 lemma sow_small1 {S : SeqDom} (R₀ : SeqDom) (hSL : S.L = R₀.L) (RW : ℕ) {δ₀ θΓ Cinv Clf Cπ CQ Bw γ Z : ℝ}
@@ -416,7 +420,7 @@ theorem second_operator_walks_T {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsCl
     (KG := gwsK hme heM hD G hG 2 two_le_two_nat) (KP := tKP hme heM hD G hG RW hRW) (KPd := tKPd hme heM hD G hG RW hRW)
     (KW := tKW hme heM hD G hG RW hRW) (ωG := gwsW hD 2 two_le_two_nat) (ωP := tωP hD RW hRW)
     (ωPd := tωPd hD RW hRW) (ωW := tωW hD RW hRW) hG hRW h28S hsep hLT hM3 hRM64 hnn hD RX hRXW hβ0.le hβ1.le hγ.le hδ₀ hδ₀1 hθΓ hθδ hCπ hClf hBw hKπ
-    hCent (le_of_eq (by rw [hCinvdef, c1_congrL hSL])) hKC2 (le_of_eq (by unfold cse; rw [hLS]))
+    hCent (le_of_eq (by rw [hCinvdef, CoreLean.SFBounds.c1_congr hSL])) hKC2 (le_of_eq (by unfold cse; rw [hLS]))
     (hC2 S hSh hnn) (hQG S hSh hnn) hFr hcE1 hcE2 hcE3 hc1 hc2 hc3 ha1 ha2 hδL' hδQ hδG hr1 hr2 hlog
     (hδDdef ▸ hLD) hLΓ hL0S hBr4 hBr8 hBlog hpar hsmall
     (fun Φ hWC x c => hQ5 S hSL hR21 hnn aw ha5 Φ.U hWC x c)

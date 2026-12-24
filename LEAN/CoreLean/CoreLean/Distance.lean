@@ -16,16 +16,20 @@ Modelling (as `Manifold.pathELength` of Mathlib, whose definition was checked: t
 * `|γ̇(t)|₁ = Σ_ν |γ̃_ν'(t)|`, with the derivative of each coordinate (which exists a.e.);
 * `ℓ(γ) = ∫⁻_{[0, T]} a_{j(γ(t))}⁻¹ |γ̇(t)|₁ dt` and `d(z, z') = inf ℓ(γ)` in `ℝ≥0∞`.
 -/
-import CoreLean.Tour
-import Mathlib.Analysis.Normed.Group.AddCircle
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
-import Mathlib.MeasureTheory.Function.AbsolutelyContinuous
-import Mathlib.MeasureTheory.Group.LIntegral
-import Mathlib.Analysis.Calculus.Deriv.Shift
-import Mathlib.Analysis.Calculus.FDeriv.Measurable
-import Mathlib.MeasureTheory.Constructions.BorelSpace.Real
-import Mathlib.MeasureTheory.Measure.Haar.Unique
-import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
+module
+
+public import CoreLean.Tour
+public import Mathlib.Analysis.Normed.Group.AddCircle
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
+public import Mathlib.MeasureTheory.Function.AbsolutelyContinuous
+public import Mathlib.MeasureTheory.Group.LIntegral
+public import Mathlib.Analysis.Calculus.Deriv.Shift
+public import Mathlib.Analysis.Calculus.FDeriv.Measurable
+public import Mathlib.MeasureTheory.Constructions.BorelSpace.Real
+public import Mathlib.MeasureTheory.Measure.Haar.Unique
+public import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
+
+@[expose] public section
 
 open Set MeasureTheory Filter Topology
 open scoped ENNReal NNReal

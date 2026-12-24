@@ -9,7 +9,11 @@ and the lattice), and the weighted distance of the local sequence is at least th
   satisfies a block `L²` bound for the arguments supported in one block of `ptsQ`, the bound
   `Σ_{z ∈ ptsQ} Ke^{-δd(y, z)}ν_z` for `μ` with `‖μ‖_{2,Δ(z)} ≤ ν_z`.
 -/
-import CoreLean.WalkUnitsL2
+module
+
+public import CoreLean.WalkUnitsL2
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

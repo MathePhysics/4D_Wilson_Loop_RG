@@ -1,5 +1,9 @@
-import CoreLean.RetainedAverageWeightedKernel
-import CoreLean.PairDirichletLevelData
+module
+
+public import CoreLean.RetainedAverageWeightedKernel
+public import CoreLean.PairDirichletLevelData
+
+@[expose] public section
 
 /-! Local analytic inputs for the actual physical layer averages. -/
 

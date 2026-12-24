@@ -1,5 +1,9 @@
-import Mathlib.Data.List.FinRange
-import Mathlib.Data.List.Rotate
+module
+
+public import Mathlib.Data.List.FinRange
+public import Mathlib.Data.List.Rotate
+
+@[expose] public section
 
 /-!
 # Rotating a list and replacing its elements by lists

@@ -1,5 +1,9 @@
-import CoreLean.WalkFirstFrame
-import CoreLean.WalkScalarDirichletLocality
+module
+
+public import CoreLean.WalkFirstFrame
+public import CoreLean.WalkScalarDirichletLocality
+
+@[expose] public section
 
 /-!
 # The First Factor of a Walk at a Configuration Small on the Walk Cubes

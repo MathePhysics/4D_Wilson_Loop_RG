@@ -1,6 +1,10 @@
-import CoreLean.RetainedBackgroundConstraint
-import CoreLean.CauchyBanach
-import CoreLean.SFVectorDecay
+module
+
+public import CoreLean.RetainedBackgroundConstraint
+public import CoreLean.CauchyBanach
+public import CoreLean.SFVectorDecay
+
+@[expose] public section
 
 /-! Directional derivatives, physical support, and the weighted layer bound. -/
 namespace CoreLean.RetainedVariational

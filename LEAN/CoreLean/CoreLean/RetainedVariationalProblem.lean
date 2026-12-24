@@ -1,6 +1,10 @@
-import CoreLean.RetainedAdmissibleIdentity
-import CoreLean.RetainedLandauGaugeRegularity
-import CoreLean.RetainedInteriorStraddling
+module
+
+public import CoreLean.RetainedAdmissibleIdentity
+public import CoreLean.RetainedLandauGaugeRegularity
+public import CoreLean.RetainedInteriorStraddling
+
+@[expose] public section
 
 /-! Data and the variational problem on the retained lattice. -/
 

@@ -1,4 +1,8 @@
-import CoreLean.BoxFunction4
+module
+
+public import CoreLean.BoxFunction4
+
+@[expose] public section
 
 /-! # `lem:box-function` for a term
 

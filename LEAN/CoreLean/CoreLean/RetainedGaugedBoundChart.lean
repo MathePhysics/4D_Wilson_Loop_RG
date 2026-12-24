@@ -1,6 +1,10 @@
-import CoreLean.RetainedGaugedBound
-import CoreLean.RetainedAdmissibleBlockChart
-import CoreLean.RetainedBlockAverageExtension
+module
+
+public import CoreLean.RetainedGaugedBound
+public import CoreLean.RetainedAdmissibleBlockChart
+public import CoreLean.RetainedBlockAverageExtension
+
+@[expose] public section
 
 /-! The quantitative one-block chart for the gauged-move bound. -/
 
@@ -147,7 +151,7 @@ theorem exists_move_chart_extension (G : GaugeGroup N) (S : SeqDom) (p : BPt S)
       hs ((plaq U μ ν x : Mat) - 1) ≤ β := by
     by_cases hμν : μ = ν
     · subst ν
-      simpa only [plaq_self, Units.val_one, sub_self, hs_zero'] using hβ
+      simpa only [plaq_self, Units.val_one, sub_self, CoreLean.SupportCont.hs_zero] using hβ
     exact hP μ ν x hμν
       ⟨(hBlock _).2 hx.1, (hBlock _).2 hx.2.1, (hBlock _).2 hx.2.2.1, (hBlock _).2 hx.2.2.2⟩
   obtain ⟨U', A', hU', hA', hAgree, hP'⟩ := exists_upperBlockExtension G y 0 H width

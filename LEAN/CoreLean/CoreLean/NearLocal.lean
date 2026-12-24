@@ -1,7 +1,11 @@
-import CoreLean.NearSecond
-import CoreLean.P3B26b
-import CoreLean.P3B18
-import CoreLean.P3B19
+module
+
+public import CoreLean.NearSecond
+public import CoreLean.P3B26b
+public import CoreLean.P3B18
+public import CoreLean.P3B19
+
+@[expose] public section
 
 /-! # `prop:near-pairs`, NP7: the deviation at a layer bond reads the form on the region of the bond
 
@@ -19,7 +23,7 @@ the form only on the bonds `𝖡_c` of the region of `c`.
   move has the same average at `cb` (`averaged_region_congr`).
 * `supportDeviation_local`: the deviation `B(cb)` of `lem:support-moved-minimiser` at a layer bond of the scale `⩾ 1` is
   at most `K·Lα_loc` (`deviation_local`; `(1/i)log e^{iA} = A` for `‖A‖ < log 2`, as in `supportDeviation_bound_lieC`).
-* `levels_size`, `averaged_region_congr`, `regionBonds`, `deviation_local`, `supportDeviation_local`. -/
+* `level_size_all`, `averaged_region_congr`, `regionBonds`, `deviation_local`, `supportDeviation_local`. -/
 
 open Set
 open scoped Matrix.Norms.L2Operator
@@ -40,17 +44,6 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "Fine[" T "]" => Site (SequenceAverages.N0 T)
 local notation "Level[" T ", " j "]" => Site (nn (hS T) (SeqDom.mT T) (SeqDom.k T) j)
 
-/-- The sizes of the levels. -/
-theorem levels_size (T : SeqDom) (hmT : 2 ≤ T.mT) : ∀ l, 4 * hS T + 4 ≤ nn (hS T) T.mT T.k l := by
-  intro l
-  have hExp : 2 ≤ T.mT + (T.k - l) := by omega
-  have hPow := Nat.pow_le_pow_right T.Lpos hExp
-  have hL := L_eq T
-  have h3 := T.three_le_L
-  change 4 * hS T + 4 ≤ nn (hS T) T.mT T.k l
-  rw [nn, ← L_eq]
-  nlinarith only [hL, h3, hPow]
-
 /-- **The average at a layer bond reads the configuration on the region of the bond.** -/
 theorem averaged_region_congr (T : SeqDom) (hmT : 2 ≤ T.mT) {d : ℕ} (hjk : d + 1 ≤ T.k) (μ : Fin 4) (y : Level[T, d + 1])
     (F F' : Config N (SequenceAverages.N0 T))
@@ -58,7 +51,7 @@ theorem averaged_region_congr (T : SeqDom) (hmT : 2 ≤ T.mT) {d : ℕ} (hjk : d
       F ρ (img (hS T) (baseOf (hS T) T.mT T.k (fun σ => (y σ).val) (d + 1) 0) 0 x) =
         F' ρ (img (hS T) (baseOf (hS T) T.mT T.k (fun σ => (y σ).val) (d + 1) 0) 0 x)) :
     averaged T F (d + 1) μ y = averaged T F' (d + 1) μ y := by
-  have hSizeAll := levels_size T hmT
+  have hSizeAll := CoreLean.RetainedSmallField.level_size_all T hmT
   have hCone := coneB_of_region (hS T) T.mT T.k (d + 1) μ hjk hSizeAll (fun σ => (y σ).val)
     (fun ν z => F ν z = F' ν z) (fun ρ x _ r₀ r₁ => by
       rw [pow_zero, one_smul] at r₁

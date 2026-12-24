@@ -1,5 +1,9 @@
-import CoreLean.NestedBoxes10
-import CoreLean.BoxFunction6
+module
+
+public import CoreLean.NestedBoxes10
+public import CoreLean.BoxFunction6
+
+@[expose] public section
 
 /-! # `lem:nested-boxes`(ii) for the action terms: the identity at real data
 

@@ -1,5 +1,9 @@
-import CoreLean.RetainedLandauGaugeData
-import CoreLean.RetainedAverageWeightedBounds
+module
+
+public import CoreLean.RetainedLandauGaugeData
+public import CoreLean.RetainedAverageWeightedBounds
+
+@[expose] public section
 
 /-! The constraint term of the a priori estimate, using the existing transpose bound. -/
 

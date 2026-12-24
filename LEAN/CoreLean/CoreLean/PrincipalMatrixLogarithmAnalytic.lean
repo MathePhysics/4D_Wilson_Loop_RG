@@ -1,5 +1,10 @@
-import CoreLean.PrincipalMatrixLogarithm
-import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
+module
+
+public import CoreLean.PrincipalMatrixLogarithm
+public import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
+public import Mathlib.Analysis.CStarAlgebra.Unitization
+
+@[expose] public section
 
 /-! Analyticity of the integral logarithm on its slit-plane spectral domain. -/
 
@@ -137,8 +142,10 @@ theorem principalLog_analyticAt {W : Mat} (hW : spectrum ℂ W ⊆ Complex.slitP
           using (P t).hasSum H
       have hInt := intervalIntegral.hasSum_integral_of_dominated_convergence
         (μ := volume) (a := 0) (b := 1) b
-        (fun n => (((ContinuousMultilinearMap.apply ℂ _ Mat (fun _ => X)).continuous.comp_continuousOn
-          (hCoeffCont n)).mono (Ioc_subset_Icc_self)).aestronglyMeasurable measurableSet_Ioc)
+        (fun n => by
+          rw [uIoc_of_le zero_le_one]
+          exact (((ContinuousMultilinearMap.apply ℂ _ Mat (fun _ => X)).continuous.comp_continuousOn
+            (hCoeffCont n)).mono (Ioc_subset_Icc_self)).aestronglyMeasurable measurableSet_Ioc)
         (fun n => ae_of_all _ (hNorm n)) (ae_of_all _ fun _ _ => hb)
         (intervalIntegrable_const (c := ∑' n, C * δ ^ n)) (ae_of_all _ hSum)
       have hEval (n : ℕ) : p n (fun _ => X) = ∫ t : ℝ in 0..1, f n t := by

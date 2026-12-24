@@ -1,6 +1,10 @@
-import Mathlib.MeasureTheory.Group.Integral
-import CoreLean.WilsonLoop.Core.InfiniteVolumeIntegrand
-import CoreLean.WilsonLoop.Core.TorusStep
+module
+
+public import Mathlib.MeasureTheory.Group.Integral
+public import CoreLean.WilsonLoop.Core.InfiniteVolumeIntegrand
+public import CoreLean.WilsonLoop.Core.TorusStep
+
+@[expose] public section
 
 /-!
 # Sums over the momenta of a torus and their limit in infinite volume

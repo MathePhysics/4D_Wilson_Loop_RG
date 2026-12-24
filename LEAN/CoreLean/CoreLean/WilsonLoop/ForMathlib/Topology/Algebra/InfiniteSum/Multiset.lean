@@ -1,6 +1,10 @@
-import Mathlib.Data.Sym.Card
-import Mathlib.Topology.Algebra.InfiniteSum.Real
-import CoreLean.WilsonLoop.ForMathlib.Data.Sym.Basic
+module
+
+public import Mathlib.Data.Sym.Card
+public import Mathlib.Topology.Algebra.InfiniteSum.Real
+public import CoreLean.WilsonLoop.ForMathlib.Data.Sym.Basic
+
+@[expose] public section
 
 /-!
 # Sums over multisets

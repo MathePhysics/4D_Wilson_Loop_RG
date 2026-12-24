@@ -1,7 +1,11 @@
-import CoreLean.WilsonLoop.Core.LocalisationField
-import CoreLean.WilsonLoop.Core.LoopWordIrrep
-import CoreLean.WilsonLoop.Core.LoopWordTransportC
-import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Function.StronglyMeasurable.ContinuousOn
+module
+
+public import CoreLean.WilsonLoop.Core.LocalisationField
+public import CoreLean.WilsonLoop.Core.LoopWordIrrep
+public import CoreLean.WilsonLoop.Core.LoopWordTransportC
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Function.StronglyMeasurable.ContinuousOn
+
+@[expose] public section
 
 /-!
 # The words of the loops of an ensemble at the configurations of the localisation expansion
@@ -79,7 +83,7 @@ namespace CoreLean.WilsonLoop
 namespace Ensemble
 
 variable {N n r : ℕ} {G : GaugeGroup N} (hG : G.LieInput) (E : Ensemble n G)
-  {k : Fin E.loops.length → ℕ} (S : ∀ c, ArcSplitting (refinePath r E.loops[c].1.bonds) (k c))
+  {k : Fin E.loops.length → ℕ} (S : ∀ c, ArcSplitting (refinePath r (E.loops[c]'c.2).1.bonds) (k c))
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 

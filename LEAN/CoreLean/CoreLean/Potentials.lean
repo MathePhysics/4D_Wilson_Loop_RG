@@ -18,7 +18,11 @@ functions on the bonds of the layers, a linear map `H : Fb → Ω¹` with values
 * `hessian_minimiser` is `eq:hessian-minimiser`, from `Δ(𝐔) = Δ_𝖺 - DRD^* - Q^*𝖺Q` and
   `(Δ_𝖺 - Δ'_π)H = Q^*(QG_πQ^*)^{-1}`.
 -/
-import CoreLean.CubicCauchy
+module
+
+public import CoreLean.CubicCauchy
+
+@[expose] public section
 
 open Matrix Complex
 open scoped Matrix.Norms.L2Operator

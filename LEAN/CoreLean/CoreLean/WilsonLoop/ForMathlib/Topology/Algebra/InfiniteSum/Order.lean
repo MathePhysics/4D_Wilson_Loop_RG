@@ -1,4 +1,8 @@
-import Mathlib.Topology.Algebra.InfiniteSum.Order
+module
+
+public import Mathlib.Topology.Algebra.InfiniteSum.Order
+
+@[expose] public section
 
 /-!
 # Finite sums over a subset bounded by the sum over the subset

@@ -1,8 +1,12 @@
-import CoreLean.RemVgY
-import CoreLean.RemCubeTermLocal
-import CoreLean.RemTermLocal
-import CoreLean.RemUnionCube
-import CoreLean.RemProjY
+module
+
+public import CoreLean.RemVgY
+public import CoreLean.RemCubeTermLocal
+public import CoreLean.RemTermLocal
+public import CoreLean.RemUnionCube
+public import CoreLean.RemProjY
+
+@[expose] public section
 
 /-! # `𝐕_g(Y)` depends on the quadruple and on `A` on `Y` only
 

@@ -9,9 +9,13 @@ on the block inverse: "for the first, `(1 - χ_□)Q'G'^2Q'^*·h_□C_□h_□`,
 * `farF`, `nearF`; `hCh_BB_near`: the block bound of `h_□C'_□h_□` from `ptsB(□)` to the support of `h_□`;
 * `RC_far`: the far part `(1 - χ_□)Xh_□C'_□h_□`.
 -/
-import CoreLean.TacticBase
-import CoreLean.WalkXConcrete
-import CoreLean.SFPosBlock
+module
+
+public import CoreLean.TacticBase
+public import CoreLean.WalkXConcrete
+public import CoreLean.SFPosBlock
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

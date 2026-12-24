@@ -7,8 +7,12 @@ distance: from the block bound `(B_G, 2, ρ)` of `G'` on the sources, the pointw
 
 * `aB`, `dB`, `aB_pos`, `aB_up`, `aB_dn`, `dB_nonneg`, `aB_zpow_neg_four`, `X_BB`.
 -/
-import CoreLean.BlockCalcDiag
-import CoreLean.WalkDataNorms
+module
+
+public import CoreLean.BlockCalcDiag
+public import CoreLean.WalkDataNorms
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

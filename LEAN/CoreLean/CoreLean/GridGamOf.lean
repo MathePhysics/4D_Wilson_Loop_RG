@@ -1,5 +1,9 @@
-import CoreLean.GridBW
-import CoreLean.BlockInverseIV
+module
+
+public import CoreLean.BlockInverseIV
+public import CoreLean.GridVWFam2
+
+@[expose] public section
 
 /-! # The local inverses `gamOf` under linear maps of the data
 

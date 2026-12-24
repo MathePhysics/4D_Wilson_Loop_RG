@@ -1,7 +1,10 @@
-import CoreLean.LAPairCrit
-import CoreLean.LAStepChoice
-import CoreLean.LARestrForms
-import CoreLean.LAIIF28
+module
+
+public import CoreLean.LAPairCrit
+public import CoreLean.LAStepChoice
+public import CoreLean.LAIIF28
+
+@[expose] public section
 
 /-! # The representatives of the pairs of the step, and the invariance of the pair potentials
 

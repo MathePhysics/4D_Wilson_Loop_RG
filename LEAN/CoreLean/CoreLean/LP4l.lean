@@ -1,4 +1,8 @@
-import CoreLean.LP4k
+module
+
+public import CoreLean.LP4k
+
+@[expose] public section
 
 /-! # `lem:layer-pair`(iv), LP4l: `𝐔^Y(B'')` at a real `B''` of the polydisc
 

@@ -1,7 +1,11 @@
-import CoreLean.KindsNorms
-import CoreLean.DataKindBlockNorm
-import CoreLean.LocalUnitsStar
-import CoreLean.RetainedTripleSetTransposeRows
+module
+
+public import CoreLean.KindsNorms
+public import CoreLean.DataKindBlockNorm
+public import CoreLean.LocalUnitsStar
+public import CoreLean.RetainedTripleSetTransposeRows
+
+@[expose] public section
 
 /-!
 # `lem:kinds-weighted`: `eq:kinds-norms` for data

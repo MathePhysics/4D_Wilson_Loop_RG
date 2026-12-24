@@ -1,5 +1,9 @@
-import CoreLean.PolarisationSeq
-import CoreLean.NearDerivTrivial
+module
+
+public import CoreLean.PolarisationSeq
+public import CoreLean.NearDerivTrivial
+
+@[expose] public section
 
 /-! # `def:polarisation`: the chart of `thm:background-field` at the trivial pair of `𝕋`
 

@@ -1,9 +1,13 @@
-import CoreLean.WilsonLoop.Core.BackgroundFieldAnalytic
-import CoreLean.WilsonLoop.Core.ChainPairSetting
-import CoreLean.WilsonLoop.Core.PolarisationDictionary
-import CoreLean.WilsonLoop.Core.SeqDomComparison
-import CoreLean.WilsonLoop.Core.ZeroCouplingStep
-import CoreLean.WilsonLoop.Core.ZoneChartOrbit
+module
+
+public import CoreLean.WilsonLoop.Core.BackgroundFieldAnalytic
+public import CoreLean.WilsonLoop.Core.ChainPairSetting
+public import CoreLean.WilsonLoop.Core.PolarisationDictionary
+public import CoreLean.WilsonLoop.Core.SeqDomComparison
+public import CoreLean.WilsonLoop.Core.ZeroCouplingStep
+public import CoreLean.WilsonLoop.Core.ZoneChartOrbit
+
+@[expose] public section
 
 /-!
 # The minimiser of a level is a gauge transform of upstream's chart — `thm:background-field`(iii)

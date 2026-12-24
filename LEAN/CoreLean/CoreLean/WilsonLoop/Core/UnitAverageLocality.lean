@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.Core.FluctuationCoordinates
+module
+
+public import CoreLean.WilsonLoop.Core.FluctuationCoordinates
+
+@[expose] public section
 
 /-!
 # The locality of the maps of the unit lattice in the configuration and in the form

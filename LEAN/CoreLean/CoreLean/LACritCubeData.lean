@@ -1,4 +1,8 @@
-import CoreLean.LACritKFamily
+module
+
+public import CoreLean.LACritKFamily
+
+@[expose] public section
 
 /-! # The data of the cube at a restricted critical pair
 

@@ -1,5 +1,9 @@
-import CoreLean.RemBracket
-import CoreLean.RemT2Weight
+module
+
+public import CoreLean.RemBracket
+public import CoreLean.RemT2Weight
+
+@[expose] public section
 
 /-! # The bracket of `g⁻²` is holomorphic at `0`
 

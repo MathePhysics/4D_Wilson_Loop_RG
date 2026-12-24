@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.FluctuationJacobianBound
-import CoreLean.WilsonLoop.Core.StepIdentity
+module
+
+public import CoreLean.WilsonLoop.Core.FluctuationJacobianBound
+public import CoreLean.WilsonLoop.Core.StepIdentity
+
+@[expose] public section
 
 /-!
 # The factor `𝒥 / 𝒥|_{A=0}` of the step identity is positive and bounded uniformly

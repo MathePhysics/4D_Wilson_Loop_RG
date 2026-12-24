@@ -1,4 +1,8 @@
-import CoreLean.NC6a
+module
+
+public import CoreLean.NC6a
+
+@[expose] public section
 
 /-! # `lem:near-cancellation`, Step 6 (part 2): grouped polynomials and the function `N`
 

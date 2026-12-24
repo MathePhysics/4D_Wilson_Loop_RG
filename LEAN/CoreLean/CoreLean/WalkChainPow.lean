@@ -7,7 +7,11 @@ BALABAN_CORE.tex: an operator with the block bound `(B_G, 2, ρ)` applied to a f
 
 * `chain_pow_bound`.
 -/
-import CoreLean.WalkLocalValueSq
+module
+
+public import CoreLean.WalkLocalValueSq
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

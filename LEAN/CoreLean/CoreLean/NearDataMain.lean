@@ -1,4 +1,8 @@
-import CoreLean.NearDataRet
+module
+
+public import CoreLean.NearDataRet
+
+@[expose] public section
 
 /-! # `lem:near-data-differences`: the assembly
 

@@ -1,5 +1,8 @@
-import CoreLean.LACritDefs
-import CoreLean.DPA1
+module
+
+public import CoreLean.LACritDefs
+
+@[expose] public section
 
 /-! # The admissibility of the critical quadruple in the form of the grid statements
 

@@ -1,8 +1,12 @@
-import CoreLean.RetainedCubePairSetting
-import CoreLean.RetainedDivergenceOperatorChart
-import CoreLean.SFLocalityOps
-import CoreLean.LocalLevels
-import CoreLean.RetainedFluctuationPropagatorGaugeBound
+module
+
+public import CoreLean.RetainedCubePairSetting
+public import CoreLean.RetainedDivergenceOperatorChart
+public import CoreLean.SFLocalityOps
+public import CoreLean.LocalLevels
+public import CoreLean.RetainedFluctuationPropagatorGaugeBound
+
+@[expose] public section
 
 /-! Dependence of the actual retained pair operators on the cube collar. -/
 

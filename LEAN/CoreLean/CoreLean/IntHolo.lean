@@ -1,4 +1,11 @@
-import Mathlib
+module
+
+public import CoreLean.TacticBase
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
+public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+
+@[expose] public section
 
 /-! # Holomorphy of an integral over `[0, 1]` with a parameter
 

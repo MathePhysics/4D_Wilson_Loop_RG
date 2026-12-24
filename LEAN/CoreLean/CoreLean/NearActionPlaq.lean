@@ -1,5 +1,9 @@
-import CoreLean.HessianExpansion
-import CoreLean.AverageHolo
+module
+
+public import CoreLean.HessianExpansion
+public import CoreLean.AverageHolo
+
+@[expose] public section
 
 /-! # The plaquettes of `e^{iaA}` and the summands of the action
 

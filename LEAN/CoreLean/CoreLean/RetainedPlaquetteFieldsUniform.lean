@@ -1,4 +1,8 @@
-import CoreLean.RetainedCriticalSupportedUniform
+module
+
+public import CoreLean.RetainedCriticalSupportedUniform
+
+@[expose] public section
 
 /-! Uniform Landau and critical plaquette fields on the torus and on supports. -/
 

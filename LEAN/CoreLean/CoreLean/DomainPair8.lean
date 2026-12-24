@@ -1,6 +1,10 @@
-import CoreLean.DomainPair7
-import CoreLean.DomainPair6
-import CoreLean.LCM3
+module
+
+public import CoreLean.DomainPair7
+public import CoreLean.DomainPair6
+public import CoreLean.LCM3
+
+@[expose] public section
 
 /-! # `lem:domain-pair`(iii)
 
@@ -45,7 +49,7 @@ theorem localisedSeq_of_subset (S : SeqDom) (n : ℕ) (hn : n + 1 ≤ S.k) (m₁
       congr 1
       ext c
       refine ⟨fun hc => ⟨⟨hc.1.1, subset_univ _⟩, hc.2⟩, fun hc => ⟨⟨hc.1.1, fun z hz => ?_⟩, hc.2⟩⟩
-      exact S.Ω_anti h (hYΩ (minimalDomain_subset S m₁ mc Y i (by omega) (hc.2.2 hz)))
+      exact S.Ω_anti h (hYΩ (CoreLean.RetainedSmallField.minimalDomain_subset_X S m₁ mc Y i (by omega) (hc.2.2 hz)))
     · rw [ite_eq_right_of_eq_false _ _ (eq_false h0), ite_eq_right_of_eq_false _ _ (eq_false h),
         ite_eq_right_of_eq_false _ _ (eq_false h0), ite_eq_right_of_eq_false _ _ (eq_false h)]
       rfl

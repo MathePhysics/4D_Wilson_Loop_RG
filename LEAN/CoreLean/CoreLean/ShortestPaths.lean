@@ -6,7 +6,11 @@ as `|x - x'|₁`. Each of its points `p` lies between `x` and `x'`: `|x - p|₁ 
 in each coordinate. Consequently a shortest path between two points of a cube `|z - y|_∞ ≤ r` runs in
 the cube (the core: "it runs in the cube"), if the torus is large enough.
 -/
-import CoreLean.Transports
+module
+
+public import CoreLean.Transports
+
+@[expose] public section
 
 open Finset
 

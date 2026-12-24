@@ -1,4 +1,8 @@
-import CoreLean.GridC2b
+module
+
+public import CoreLean.GridC2b
+
+@[expose] public section
 
 /-! # `Δ^{(2)}_w` under grid maps
 
@@ -58,7 +62,7 @@ lemma sgl_box_zero {U : Config N (SequenceAverages.N0 G.T)} {U' : Config N (Sequ
     (i : Fin 4) {x' : Site (SequenceAverages.N0 G.T')} (hx' : ¬ ∃ x, x ∈ G.X ∩ G.X ∧ G.τ.map x = x')
     (E : Matrix (Fin N) (Fin N) ℂ) :
     ∀ v : Fin 4 → ℤ, (∀ i, |v i| ≤ (radL (SequenceAverages.hS G.T) c.1.1 0 : ℤ)) → ∀ μ,
-      SFBounds.sgl G.T' i x' E μ (ofs (G.τ.map (initialFine G.T c)) v) =
+      SFBounds.sgl G.T' i x' E (G.τ.σ μ) (ofs (G.τ.map (initialFine G.T c)) (v ∘ G.τ.σ.symm)) =
         (0 : Form1 N (SequenceAverages.N0 G.T)) μ (ofs (initialFine G.T c) v) := by
   have hqn := hq.2.2.1
   have hrad := G.radL_le_Pq1 hcB.1
@@ -83,7 +87,7 @@ lemma sgl_box_zero {U : Config N (SequenceAverages.N0 G.T)} {U' : Config N (Sequ
   have hwX := (hbox v hv).1
   rw [← G.τ.map_ofs hc hwX hs hs']
   simp only [SFBounds.sgl]
-  have hne : ¬ (μ = i ∧ G.τ.map (ofs (initialFine G.T c) v) = x') := by
+  have hne : ¬ (G.τ.σ μ = i ∧ G.τ.map (ofs (initialFine G.T c) v) = x') := by
     rintro ⟨-, h⟩
     exact hx' ⟨_, ⟨hwX, hwX⟩, h⟩
   rw [ite_eq_right_of_eq_false _ _ (eq_false hne)]
@@ -101,7 +105,9 @@ theorem delta2w_transport {U : Config N (SequenceAverages.N0 G.T)} {U' : Config 
   have hwB : ∀ c, w c ≠ 0 → G.NearB q c := fun c hc => ⟨G.lbond_scale_near hq c (hw c hc), fun i =>
     (hw c hc i).trans (by have : (0 : ℤ) ≤ ((G.S.L ^ (G.mw + (q.1 : ℕ)) : ℕ) : ℤ) := by positivity
                           omega)⟩
-  funext i x'
+  funext i' x'
+  obtain ⟨i, rfl⟩ := G.τ.σ.surjective i'
+  rw [GridMap.transportF1_apply]
   ext a b
   rw [delta2w_entry]
   show _ = G.τ.transportL G.X (WalkFamilies.delta2w U w A i) x' a b
@@ -109,7 +115,7 @@ theorem delta2w_transport {U : Config N (SequenceAverages.N0 G.T)} {U' : Config 
   · obtain ⟨x, ⟨hx, -⟩, rfl⟩ := hx'
     have p1 : SequenceIndex.pairLB G.T' N (G.transportD w)
         (PairConcrete.C2 G.T' (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) U'
-          (G.τ.transportF1 G.X A) (SFBounds.sgl G.T' i (G.τ.map x) (Matrix.single b a 1))) =
+          (G.τ.transportF1 G.X A) (SFBounds.sgl G.T' (G.τ.σ i) (G.τ.map x) (Matrix.single b a 1))) =
         SequenceIndex.pairLB G.T N w
         (PairConcrete.C2 G.T (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) U A
           (SFBounds.sgl G.T i x (Matrix.single b a 1))) := by
@@ -118,7 +124,7 @@ theorem delta2w_transport {U : Config N (SequenceAverages.N0 G.T)} {U' : Config 
         G.C2_near hq c hc hc0 _ _ _ _ (G.tF_box hq c hc hc0 A) (G.tF_box hq c hc hc0 _)
     have p2 : SequenceIndex.pairLB G.T' N (G.transportD w)
         (PairConcrete.C2 G.T' (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) U'
-          (SFBounds.sgl G.T' i (G.τ.map x) (Matrix.single b a 1)) (G.τ.transportF1 G.X A)) =
+          (SFBounds.sgl G.T' (G.τ.σ i) (G.τ.map x) (Matrix.single b a 1)) (G.τ.transportF1 G.X A)) =
         SequenceIndex.pairLB G.T N w
         (PairConcrete.C2 G.T (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) U
           (SFBounds.sgl G.T i x (Matrix.single b a 1)) A) := by
@@ -130,14 +136,14 @@ theorem delta2w_transport {U : Config N (SequenceAverages.N0 G.T)} {U' : Config 
   · rw [G.τ.transportL_nmem _ hx']
     have p1 : SequenceIndex.pairLB G.T' N (G.transportD w)
         (PairConcrete.C2 G.T' (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) U'
-          (G.τ.transportF1 G.X A) (SFBounds.sgl G.T' i x' (Matrix.single b a 1))) = 0 := by
+          (G.τ.transportF1 G.X A) (SFBounds.sgl G.T' (G.τ.σ i) x' (Matrix.single b a 1))) = 0 := by
       rw [G.pairLB_transport hq w 0 _ hwB fun c hc hc0 => ?_, map_zero]
-      rw [G.C2_near hq c hc hc0 A 0 _ _ (G.tF_box hq c hc hc0 A) (G.sgl_box_zero hq c hc hc0 i hx' _), map_zero]
+      rw [G.C2_near hq c hc hc0 A 0 _ _ (G.tF_box hq c hc hc0 A) (G.sgl_box_zero hq c hc hc0 (G.τ.σ i) hx' _), map_zero]
     have p2 : SequenceIndex.pairLB G.T' N (G.transportD w)
         (PairConcrete.C2 G.T' (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) U'
-          (SFBounds.sgl G.T' i x' (Matrix.single b a 1)) (G.τ.transportF1 G.X A)) = 0 := by
+          (SFBounds.sgl G.T' (G.τ.σ i) x' (Matrix.single b a 1)) (G.τ.transportF1 G.X A)) = 0 := by
       rw [G.pairLB_transport hq w 0 _ hwB fun c hc hc0 => ?_, map_zero]
-      rw [G.C2_near hq c hc hc0 0 A _ _ (G.sgl_box_zero hq c hc hc0 i hx' _) (G.tF_box hq c hc hc0 A), map_zero]
+      rw [G.C2_near hq c hc hc0 0 A _ _ (G.sgl_box_zero hq c hc hc0 (G.τ.σ i) hx' _) (G.tF_box hq c hc hc0 A), map_zero]
       rfl
     simp only [WalkFamilies.dataFunctional_eq, p1, p2, mul_zero, add_zero]
     rfl

@@ -1,4 +1,8 @@
-import CoreLean.LP5p
+module
+
+public import CoreLean.LP5p
+
+@[expose] public section
 
 /-! # `lem:layer-pair`(iv), LP4a: the conditions of `def:pair-space` on `□₀`
 
@@ -139,7 +143,7 @@ theorem cube_second_size (hG : G.LieInput) (βd : ℝ) (hXW : fineSet S X ⊆ W)
   have hl3 : 0 < sp S.L S.k l ^ 3 := by positivity
   set p := formValue S X (restrictForm S X J) with hp
   refine ⟨hc₀, 0, 0, p, ⟨fun _ _ _ _ _ => (G.lieCSubmodule hG).zero_mem, fun _ _ => (G.lieCSubmodule hG).zero_mem,
-    fun μ x hI => ?_, fun μ x _ => ?_, ?_, ?_, ?_, ?_, ?_⟩⟩
+    fun μ x hI => ?_, fun μ x _ => ?_, ?_, ?_, ?_, ?_, ?_, fun _ _ _ _ _ => neg_zero.symm⟩⟩
   · have hb : (μ, x) ∈ supportBondSet S (fineSet S X) := hI.1
     simp only [p, formValue, dif_pos hb, restrictForm]
     exact hJl μ x

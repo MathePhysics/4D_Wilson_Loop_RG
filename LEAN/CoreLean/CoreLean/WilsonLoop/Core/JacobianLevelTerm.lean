@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.JacobianPolymer
-import CoreLean.WilsonLoop.Core.SequenceAveragesCovariance
+module
+
+public import CoreLean.WilsonLoop.Core.JacobianPolymer
+public import CoreLean.WilsonLoop.Core.SequenceAveragesCovariance
+
+@[expose] public section
 
 /-!
 # The Jacobian terms as functions of the fine configuration — `lem:pair-terms`

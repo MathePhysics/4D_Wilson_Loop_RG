@@ -1,7 +1,11 @@
-import CoreLean.LAIII33
-import CoreLean.LAIII34
-import CoreLean.LAIII35
-import CoreLean.LAIII36
+module
+
+public import CoreLean.LAIII36
+public import CoreLean.LAIII35
+public import CoreLean.LAIII33
+public import CoreLean.LAIII34
+
+@[expose] public section
 
 /-! # `prop:localised-action`(iii): the constituent part of the potential at the background
 

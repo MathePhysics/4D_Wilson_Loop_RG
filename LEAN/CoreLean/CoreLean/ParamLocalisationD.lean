@@ -1,5 +1,9 @@
-import CoreLean.ParamLocalisationC
-import CoreLean.ParamTermCongr
+module
+
+public import CoreLean.ParamLocalisationC
+public import CoreLean.ParamTermCongr
+
+@[expose] public section
 
 /-!
 # `eq:parameter-localisation`

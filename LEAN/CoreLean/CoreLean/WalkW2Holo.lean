@@ -1,7 +1,12 @@
-import CoreLean.WalkW2Local
-import CoreLean.WalkHoloRel
-import CoreLean.WalkScalarDirichletHolomorphy
-import CoreLean.LocalUnitsCommInputs
+module
+
+public import CoreLean.WalkW2Local
+public import CoreLean.WalkHoloRel
+public import CoreLean.WalkScalarDirichletHolomorphy
+public import CoreLean.LocalUnitsCommInputs
+public import Mathlib.Analysis.CStarAlgebra.ContinuousMap
+
+@[expose] public section
 
 /-! # (W2) holomorphy of the walk terms of `G′`
 

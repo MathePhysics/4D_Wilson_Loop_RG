@@ -1,4 +1,8 @@
-import CoreLean.RetainedVariationalSupportedGeometry
+module
+
+public import CoreLean.RetainedVariationalSupportedGeometry
+
+@[expose] public section
 
 /-! The action of the supported chart and its derivative. -/
 

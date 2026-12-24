@@ -1,5 +1,9 @@
-import CoreLean.RetainedVectorCommutatorFactorPointwise
-import CoreLean.RetainedWalkUnitsHolder
+module
+
+public import CoreLean.RetainedVectorCommutatorFactorPointwise
+public import CoreLean.RetainedWalkUnitsHolder
+
+@[expose] public section
 
 /-! Weighted block estimates for physical vector factor derivatives. -/
 namespace CoreLean.WalkLocal

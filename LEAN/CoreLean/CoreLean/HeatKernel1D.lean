@@ -11,7 +11,11 @@ The kernel, its positivity, its total mass, and the Gaussian bound of its symbol
 induction on `k`. The core proves the monotonicity by a differential equation for the differences
 `q_t(n) - q_t(n+1)` instead.
 -/
-import CoreLean.Vendor.HeatKernelBounds
+module
+
+public import CoreLean.Vendor.HeatKernelBounds
+
+@[expose] public section
 
 open MeasureTheory Real Balaban.LatticeGreen
 

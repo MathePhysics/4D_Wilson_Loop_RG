@@ -7,7 +7,11 @@ functions (`XgD`) factors as `Q'(πG')^2Q'^*` with `π = a₀²π_𝔤` (`Gp_eq`
 
 * `XgD`, `XgD_eq`, `X_BB_fine`, `X_kernel`.
 -/
-import CoreLean.WalkLocalCData
+module
+
+public import CoreLean.WalkLocalCData
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Equiv
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Equiv
+
+@[expose] public section
 
 /-!
 # The derivatives of two functions intertwined near a point

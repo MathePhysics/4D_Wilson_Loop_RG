@@ -1,5 +1,9 @@
-import CoreLean.LatticePaths
-import CoreLean.WilsonLoop.Core.Grid
+module
+
+public import CoreLean.LatticePaths
+public import CoreLean.WilsonLoop.Core.Grid
+
+@[expose] public section
 
 /-!
 # The index of the arc of an integer, and the lift of the sites near a point

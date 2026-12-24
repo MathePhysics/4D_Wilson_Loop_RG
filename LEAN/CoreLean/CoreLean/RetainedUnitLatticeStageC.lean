@@ -1,9 +1,13 @@
-import CoreLean.RetainedUnitFormTrivialReblock
-import CoreLean.RetainedFluctuationPropagatorChartData
-import CoreLean.RetainedFluctuationPropagatorRealCurrent
-import CoreLean.RetainedUnitCt2Lie
-import CoreLean.RetainedPlaqAverageStep
-import CoreLean.RetainedUnitLinearisingStep
+module
+
+public import CoreLean.RetainedUnitFormTrivialReblock
+public import CoreLean.RetainedFluctuationPropagatorChartData
+public import CoreLean.RetainedFluctuationPropagatorRealCurrent
+public import CoreLean.RetainedUnitCt2Lie
+public import CoreLean.RetainedPlaqAverageStep
+public import CoreLean.RetainedUnitLinearisingStep
+
+@[expose] public section
 
 /-! # `thm:unit-lattice`(i), Stage C: the background inputs at the reblock
 
@@ -361,7 +365,7 @@ lemma box_in_previous (S : SeqDom) (hRM : 4 * S.L ≤ S.R * S.L ^ S.mM) {n : ℕ
     simp only [LatticePaths.ofs, Pi.add_apply, add_sub_cancel_left]
     exact (Blocks.cd_intCast_le _).trans (hm ν)
   have hH : ((2 * Hs (hS S) n + 1 : ℕ) : ℝ) = (S.L : ℝ) ^ n := by
-    rw [two_Hs, Nat.cast_pow, Lcast S]
+    rw [two_Hs, Nat.cast_pow, CoreLean.SFBounds.Lr_hS S]
   have heta : 0 < eta S.L S.k := eta_pos S.Lpos
   have hd' : (Blocks.dinf (LatticePaths.ofs (SFCov.ups (hS S) S.mT S.k n y) m)
       (SFCov.ups (hS S) S.mT S.k n y) : ℝ) ≤ 3 * (Hs (hS S) n : ℝ) + 2 := by exact_mod_cast hd
@@ -434,7 +438,7 @@ lemma box_size_bound (S : SeqDom) (n : ℕ) :
   have hH : 2 * (Hs (hS S) n : ℝ) + 1 = (S.L : ℝ) ^ n := by
     have := two_Hs (hS S) n
     have h2 : ((2 * Hs (hS S) n + 1 : ℕ) : ℝ) = (((2 * hS S + 1) ^ n : ℕ) : ℝ) := by rw [this]
-    push_cast at h2; rw [h2, ← Lcast S]; push_cast; ring
+    push_cast at h2; rw [h2, ← CoreLean.SFBounds.Lr_hS S]; push_cast; ring
   have hpow : (S.L : ℝ) ^ n ≤ (S.L : ℝ) * (S.L : ℝ) ^ (n - 1) := by
     rcases Nat.eq_zero_or_pos n with h0 | hpos
     · subst h0; simp only [pow_zero, Nat.zero_sub, mul_one]; exact_mod_cast S.Lpos
@@ -488,7 +492,7 @@ theorem hcirc_step (h : ℕ) (hGc : IsClosed G.mats) (hN : 1 ≤ N) (hh1 : 1 ≤
     lt_min (by positivity) (by positivity), by positivity, ?_⟩
   intro S hSh n hn hnl hRM ΩD hΩD U α hα hU hαc hQG B A hB0 hQA hA
   subst hSh
-  have hLS : Lh = (S.L : ℝ) := by rw [hLh]; exact Lcast S
+  have hLS : Lh = (S.L : ℝ) := by rw [hLh]; exact CoreLean.SFBounds.Lr_hS S
   have hLS0 : (0 : ℝ) < S.L := by exact_mod_cast S.Lpos
   have hα1 : α ≤ c / (Ct + 1) := hαc.trans (min_le_left _ _)
   have hα2 : α ≤ rA / (4 * Real.sqrt N * Lh ^ 2 + 1) := hαc.trans (min_le_right _ _)
@@ -566,7 +570,7 @@ theorem hcirc_step (h : ℕ) (hGc : IsClosed G.mats) (hN : 1 ≤ N) (hh1 : 1 ≤
       rwa [e] at hq)
     (fun p hp q hq => by
       obtain ⟨h1, h2, h3, h4, -, -⟩ := (hX p hp).2.2 q hq
-      rw [Lcast S] at h3 h4
+      rw [CoreLean.SFBounds.Lr_hS S] at h3 h4
       exact ⟨h1, h2, h3, h4⟩)
     (by positivity) ht'c
   calc Pcirc S n (Vq (hS S) S.mT S.k U n) B / 2

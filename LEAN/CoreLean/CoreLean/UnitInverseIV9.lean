@@ -1,6 +1,10 @@
-import CoreLean.UnitInverseIV8
-import CoreLean.UnitInverseSums
-import CoreLean.DataKindBlockNorm
+module
+
+public import CoreLean.UnitInverseIV8
+public import CoreLean.UnitInverseSums
+public import CoreLean.DataKindBlockNorm
+
+@[expose] public section
 
 /-! # `lem:unit-inverse-walks`(iv): the norm of `Γ_S`
 

@@ -1,5 +1,9 @@
-import CoreLean.ActionCoefficientI
-import CoreLean.ActionDecay
+module
+
+public import CoreLean.ActionCoefficientI
+public import CoreLean.ActionDecay
+
+@[expose] public section
 
 /-! # `lem:action-coefficient`(ii): the kernel is real
 

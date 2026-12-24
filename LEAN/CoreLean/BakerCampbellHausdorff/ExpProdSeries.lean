@@ -1,7 +1,11 @@
-import BakerCampbellHausdorff.MulSeries
-import BakerCampbellHausdorff.Product
-import Mathlib.Analysis.Analytic.Constructions
-import Mathlib.Analysis.Normed.Algebra.Exponential
+module
+
+public import BakerCampbellHausdorff.MulSeries
+public import BakerCampbellHausdorff.Product
+public import Mathlib.Analysis.Analytic.Constructions
+public import Mathlib.Analysis.Normed.Algebra.Exponential
+
+@[expose] public section
 
 /-!
 # The explicit power series of a product of exponentials

@@ -1,6 +1,10 @@
-import CoreLean.NearDataF
-import CoreLean.NearDataLat
-import CoreLean.NearGraph
+module
+
+public import CoreLean.NearDataF
+public import CoreLean.NearDataLat
+public import CoreLean.NearGraph
+
+@[expose] public section
 
 /-! # `lem:near-part-space`: the locality of the data
 

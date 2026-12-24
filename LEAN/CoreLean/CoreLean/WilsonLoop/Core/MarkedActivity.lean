@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.Core.ActivitySum
-import CoreLean.WilsonLoop.Core.MarkedActivityConstants
-import CoreLean.WilsonLoop.Core.MarkedActivityGeometry
+module
+
+public import CoreLean.WilsonLoop.Core.ActivitySum
+public import CoreLean.WilsonLoop.Core.MarkedActivityConstants
+public import CoreLean.WilsonLoop.Core.MarkedActivityGeometry
+
+@[expose] public section
 
 /-!
 # The bound of the activity of a marked polymer — the summation of `lem:marked-activity`

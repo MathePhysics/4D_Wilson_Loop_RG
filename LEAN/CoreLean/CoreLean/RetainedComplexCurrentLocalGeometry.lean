@@ -1,5 +1,9 @@
-import CoreLean.RetainedComplexCurrentTestBounds
-import CoreLean.RetainedComplexCurrentWeightedRows
+module
+
+public import CoreLean.RetainedComplexCurrentTestBounds
+public import CoreLean.RetainedComplexCurrentWeightedRows
+
+@[expose] public section
 
 /-! The physical scales and determining-block weights at the plaquettes
 read by a transported test field. -/

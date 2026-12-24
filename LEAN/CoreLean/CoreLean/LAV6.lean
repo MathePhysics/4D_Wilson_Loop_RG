@@ -1,4 +1,9 @@
-import CoreLean.LAV5
+module
+
+public import CoreLean.LAV5
+public import CoreLean.LAV1
+
+@[expose] public section
 
 /-! # `prop:localised-action`(v): `𝐕_g(Y)` and `𝐕_J(Y)` vanish unless `Y` meets `𝒪`
 

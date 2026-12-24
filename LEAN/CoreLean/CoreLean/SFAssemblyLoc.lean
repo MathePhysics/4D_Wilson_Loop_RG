@@ -13,8 +13,12 @@ the bound of the differences is that of the values; so the truncation satisfies 
 * `nearD`, `truncD`, `RegFieldOn`, `regField_truncD`, `truncD_lieC`, `truncD_lie`, `WideDom`, `WideDom.hwide`;
 * the theorems `*_sfL`.
 -/
-import CoreLean.SFAssemblyDir
-import CoreLean.CubicNorms
+module
+
+public import CoreLean.SFAssemblyDir
+public import CoreLean.CubicNorms
+
+@[expose] public section
 
 open Finset Matrix
 open scoped Matrix.Norms.L2Operator
@@ -96,7 +100,7 @@ lemma truncD_lieC {S : SeqDom} {G : GaugeGroup N} {ΩD : Set (Site (SequenceAver
     ∀ μ x, truncD S ΩD X μ x ∈ G.lieC := fun μ x => by
   by_cases h : x ∈ nearD S ΩD
   · rw [truncD_of_mem h]; exact hX μ x
-  · rw [truncD_of_not_mem h]; exact AverageHolo.lie_subset_lieC' G.zero_mem_lie
+  · rw [truncD_of_not_mem h]; exact CoreLean.GaugeGroup.lie_subset_lieC G.zero_mem_lie
 
 lemma truncD_lie {S : SeqDom} {G : GaugeGroup N} {ΩD : Set (Site (SequenceAverages.N0 S))}
     {X : Fin 4 → Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin N) ℂ} (hX : ∀ μ x, X μ x ∈ G.lie) :

@@ -1,4 +1,8 @@
-import CoreLean.CubeTerms6
+module
+
+public import CoreLean.CubeTerms6
+
+@[expose] public section
 
 /-! # `lem:cube-terms`(ii): the configuration at a bond
 

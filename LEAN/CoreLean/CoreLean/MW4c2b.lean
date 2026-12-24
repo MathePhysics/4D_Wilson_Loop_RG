@@ -1,4 +1,8 @@
-import CoreLean.MW4c2a
+module
+
+public import CoreLean.MW4c2a
+
+@[expose] public section
 
 /-! # `lem:minimiser-walks` on one sequence from the families of the earlier lemmata
 

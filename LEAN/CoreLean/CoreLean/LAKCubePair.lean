@@ -1,5 +1,17 @@
-import CoreLean.LAKCubeHolo
-import CoreLean.LACubeHoloPair
+module
+
+public import CoreLean.LACubeHoloPair
+public import CoreLean.BGC1
+public import CoreLean.HoloOsgood5
+public import CoreLean.LAFieldNear
+public import CoreLean.LAIVReal
+public import CoreLean.LAKActionSum
+public import CoreLean.LAScaleSmall
+public import CoreLean.LASmallFamily
+public import CoreLean.ParameterContinuity
+public import CoreLean.LACubeScale2
+
+@[expose] public section
 
 /-! # `𝖪_□` is holomorphic in the field and in the form of the representative of the cube
 

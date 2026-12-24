@@ -9,12 +9,16 @@
 * `rate_steps`: `δ₆(R - 1) ≥ ½R/M` for `δ₆M ≥ 1`, `R ≥ 2`; `δR/64 ≥ c_*/(64h)` and `δℓ/8 ≥ 4c_*/h` for `δM ≥ c_*`,
   `R = M/h`, `ℓ ≥ 32R`.
 -/
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-import Mathlib.Analysis.Calculus.ContDiff.Comp
-import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.FieldSimp
+module
+
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+public import Mathlib.Analysis.Calculus.ContDiff.Comp
+public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.FieldSimp
+
+@[expose] public section
 
 open Set
 

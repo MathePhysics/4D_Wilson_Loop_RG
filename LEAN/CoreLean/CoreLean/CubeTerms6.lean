@@ -1,4 +1,8 @@
-import CoreLean.CubeTerms5
+module
+
+public import CoreLean.CubeTerms5
+
+@[expose] public section
 
 /-! # `lem:cube-terms`(i): the fields are holomorphic in `𝓗` and `A'`
 

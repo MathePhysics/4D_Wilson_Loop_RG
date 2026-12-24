@@ -1,5 +1,9 @@
-import CoreLean.WalkW1First
-import CoreLean.WalkScalarWalks
+module
+
+public import CoreLean.WalkW1First
+public import CoreLean.WalkScalarWalks
+
+@[expose] public section
 
 /-! # Frames of the cubes of an admissible walk
 

@@ -1,8 +1,12 @@
-import CoreLean.LieAlgebra
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.ExtendSelfAdjoint
-import CoreLean.WilsonLoop.GaugeGroup.LieSpace
-import CoreLean.WilsonLoop.GaugeGroup.OneParamProduct
-import CoreLean.WilsonLoop.GaugeGroup.Representation
+module
+
+public import CoreLean.LieAlgebra
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.ExtendSelfAdjoint
+public import CoreLean.WilsonLoop.GaugeGroup.LieSpace
+public import CoreLean.WilsonLoop.GaugeGroup.OneParamProduct
+public import CoreLean.WilsonLoop.GaugeGroup.Representation
+
+@[expose] public section
 
 /-!
 # The complexified differential of a representation and its exponential

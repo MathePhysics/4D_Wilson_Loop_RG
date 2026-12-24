@@ -1,5 +1,9 @@
-import Mathlib.Order.Filter.AtTopBot.Basic
-import CoreLean.WilsonLoop.Core.MinimalSequence
+module
+
+public import Mathlib.Order.Filter.AtTopBot.Basic
+public import CoreLean.WilsonLoop.Core.MinimalSequence
+
+@[expose] public section
 
 /-!
 # The torus chain `𝔗_∞` and the tori which admit a step

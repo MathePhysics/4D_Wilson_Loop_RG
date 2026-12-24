@@ -4,9 +4,13 @@ operators of the domain (`PsD`, `GsD`, `RsD`, `DeltaAD`, the block inverse on `�
 domain `Ω_D`, and `Ω_1 ⊂ Ω_D⁻` (`hwide`); the proofs are those of the torus with the bridges `ops_bridge_dir` and
 `vecHyp_dir`.
 -/
-import CoreLean.SFDirichletTorus7
-import CoreLean.SFDirichletExist
-import CoreLean.SFAnalyticGs
+module
+
+public import CoreLean.SFDirichletTorus7
+public import CoreLean.SFDirichletExist
+public import CoreLean.SFAnalyticGs
+
+@[expose] public section
 
 open Finset Matrix
 open scoped Matrix.Norms.L2Operator

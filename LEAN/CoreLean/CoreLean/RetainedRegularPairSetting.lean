@@ -1,8 +1,12 @@
-import CoreLean.RetainedSecondOperators
-import CoreLean.WalkDirichletWidePlaquettes
-import CoreLean.DivergenceConversion
-import CoreLean.RegularSetting
-import CoreLean.WalkSmall
+module
+
+public import CoreLean.RetainedSecondOperators
+public import CoreLean.WalkDirichletWidePlaquettes
+public import CoreLean.DivergenceConversion
+public import CoreLean.RegularSetting
+public import CoreLean.WalkSmall
+
+@[expose] public section
 
 /-! The six conditions on a pair in the variational problem. -/
 

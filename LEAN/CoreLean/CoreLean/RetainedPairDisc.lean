@@ -1,7 +1,11 @@
-import CoreLean.PairDisc
-import CoreLean.PairDirichletBackgroundDisc
-import CoreLean.RetainedAverageWeightedStatement
-import CoreLean.WalkVectorDirichletHolderValue
+module
+
+public import CoreLean.PairDisc
+public import CoreLean.PairDirichletBackgroundDisc
+public import CoreLean.RetainedAverageWeightedStatement
+public import CoreLean.WalkVectorDirichletHolderValue
+
+@[expose] public section
 
 /-! The exact configuration and local hypotheses on the pair disc. -/
 namespace CoreLean.WalkLocal

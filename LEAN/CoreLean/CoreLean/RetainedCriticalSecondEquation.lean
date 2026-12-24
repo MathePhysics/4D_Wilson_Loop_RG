@@ -1,5 +1,9 @@
-import CoreLean.RetainedCriticalKernel
-import CoreLean.RetainedNestedDirichlet
+module
+
+public import CoreLean.RetainedCriticalKernel
+public import CoreLean.RetainedNestedDirichlet
+
+@[expose] public section
 
 /-! The second fixed-point equation from stationarity of the physical action. -/
 

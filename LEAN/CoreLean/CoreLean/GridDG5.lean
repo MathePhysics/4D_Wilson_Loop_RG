@@ -1,4 +1,9 @@
-import CoreLean.GridDG4
+module
+
+public import CoreLean.DetPolymers
+public import CoreLean.GridDom1
+
+@[expose] public section
 
 /-! # `lem:derived-grid-maps`, DG4: the layer bonds of the minimal sequences
 
@@ -87,7 +92,7 @@ def minLbMap
     (hend : ofs (initialFine (minimalSeq G.T m₁ mc Z m hm hmc) c) (Pi.single c.1.2.2 ((G.S.L ^ c.1.1 : ℕ) : ℤ)) ∈
       G.X) :
     LBond (minimalSeq G.T' m₁ mc Z' m hm' hmc') :=
-  ⟨(c.1.1, G.T'.ef (G.τ.map (initialFine (minimalSeq G.T m₁ mc Z m hm hmc) c)), c.1.2.2), by
+  ⟨(c.1.1, G.T'.ef (G.τ.map (initialFine (minimalSeq G.T m₁ mc Z m hm hmc) c)), G.τ.σ c.1.2.2), by
     have hj := G.minSeq_scale_le hm hmc Z c
     set x := initialFine (minimalSeq G.T m₁ mc Z m hm hmc) c with hx_def
     have hLj : G.S.L ^ c.1.1 ≤ G.S.L ^ m := Nat.pow_le_pow_right G.S.Lpos hj
@@ -101,9 +106,9 @@ def minLbMap
       by_cases hi : i = c.1.2.2
       · subst hi; rw [Pi.single_eq_same, abs_of_nonneg (by positivity)]; exact_mod_cast (by omega)
       · rw [Pi.single_eq_of_ne hi, abs_zero, mul_zero]; exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne _)
-    have hme := G.τ.map_ofs hc hend hw hw'
+    have hme := (G.τ.map_ofs hc hend hw hw').trans (congrArg (ofs _) (single_comp_symm G.τ.σ c.1.2.2 _))
     have hendef : G.T'.ef (G.τ.map (ofs x (Pi.single c.1.2.2 ((G.S.L ^ c.1.1 : ℕ) : ℤ)))) =
-        G.T'.ef (G.τ.map x) + step G.T' c.1.1 c.1.2.2 := by
+        G.T'.ef (G.τ.map x) + step G.T' c.1.1 (G.τ.σ c.1.2.2) := by
       rw [hme]; exact ef_ofs_single G.T' G.hL _ _ _
     obtain ⟨hk, hlat, hor, hn1, hn2⟩ := c.property
     have hx0 : (minimalSeq G.T m₁ mc Z m hm hmc).ef x = c.1.2.1 := ef_initialFine _ c

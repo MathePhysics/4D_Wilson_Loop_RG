@@ -1,6 +1,10 @@
-import CoreLean.WalkVectorDirichletWideLeftL2
-import CoreLean.WalkVectorDirichletForwardSourceSeries
-import CoreLean.WalkClippedVectorSignedSecondL2
+module
+
+public import CoreLean.WalkVectorDirichletWideLeftL2
+public import CoreLean.WalkVectorDirichletForwardSourceSeries
+public import CoreLean.WalkClippedVectorSignedSecondL2
+
+@[expose] public section
 
 /-! Weighted pointwise estimates for a source difference of Green. -/
 

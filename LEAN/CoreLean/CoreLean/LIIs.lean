@@ -1,4 +1,8 @@
-import CoreLean.LIIr
+module
+
+public import CoreLean.LIIr
+
+@[expose] public section
 
 /-! # `lem:layer-pair`(ii) repaired, LIIs: the clauses for two charts
 

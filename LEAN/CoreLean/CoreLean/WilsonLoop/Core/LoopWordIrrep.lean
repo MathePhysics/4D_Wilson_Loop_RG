@@ -1,8 +1,12 @@
-import CoreLean.WilsonLoop.Core.LoopArcs
-import CoreLean.WilsonLoop.Core.LoopWord
-import CoreLean.WilsonLoop.GaugeGroup.Representation
-import CoreLean.WilsonLoop.GaugeGroup.TraceOpNorm
-import CoreLean.WilsonLoop.Lattice.GField
+module
+
+public import CoreLean.WilsonLoop.Core.LoopArcs
+public import CoreLean.WilsonLoop.Core.LoopWord
+public import CoreLean.WilsonLoop.GaugeGroup.Representation
+public import CoreLean.WilsonLoop.GaugeGroup.TraceOpNorm
+public import CoreLean.WilsonLoop.Lattice.GField
+
+@[expose] public section
 
 /-!
 # The words of the loops at the data of [WL]: normalised traces and unitary transports
@@ -191,7 +195,7 @@ theorem norm_familyLoopsWord_hol_apply_le_of_le (V : GField G m) {k : Fin E.loop
 section Arcs
 
 variable {r : ℕ} {k : Fin E.loops.length → ℕ}
-  (S : ∀ c, ArcSplitting (refinePath r E.loops[c].1.bonds) (k c)) (V : GField G (r * n))
+  (S : ∀ c, ArcSplitting (refinePath r (E.loops[c]'c.2).1.bonds) (k c)) (V : GField G (r * n))
 
 /-- **The transports along the arcs outside the intervals** ([WL] Section `sec:dressed-loops`(c)):
 for a splitting `S c` of each loop `C_c`, read on the lattice of the field, at `k c` intervals,

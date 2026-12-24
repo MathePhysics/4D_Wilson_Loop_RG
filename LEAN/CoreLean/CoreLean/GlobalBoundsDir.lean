@@ -9,8 +9,12 @@ otherwise, and `‖ϖb_μ‖_{∞,(σ-1)} ≤ 2e^{δ₀}‖ϖλ‖_{∞,(σ)}`."
   `a₀^{-(σ-1)}a₀^{-1} = a₀^{-σ}`);
 * `dir_constant` (the two parts give the constant `(1 + 2e^{δ₀})B_g⁰ = B_g`).
 -/
-import CoreLean.Differences
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
+module
+
+public import CoreLean.Differences
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+
+@[expose] public section
 
 open Set
 

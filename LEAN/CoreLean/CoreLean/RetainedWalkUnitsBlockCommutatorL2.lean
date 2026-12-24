@@ -1,6 +1,10 @@
-import CoreLean.RetainedWalkUnitsBlockL2
-import CoreLean.RetainedWalkUnitsCommutator
-import CoreLean.WalkUnitsL2
+module
+
+public import CoreLean.RetainedWalkUnitsBlockL2
+public import CoreLean.RetainedWalkUnitsCommutator
+public import CoreLean.WalkUnitsL2
+
+@[expose] public section
 
 /-! The physical scalar precision commutator on one output block. -/
 namespace CoreLean.WalkLocal

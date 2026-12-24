@@ -1,11 +1,14 @@
-import CoreLean.LAScaleSmall
-import CoreLean.LACubeHolo
-import CoreLean.LABoxTermBg
-import CoreLean.LACubeSplit
-import CoreLean.LACubeGeom
-import CoreLean.LAFieldNear
-import CoreLean.HoloOsgood5
-import CoreLean.LAIVBox
+module
+
+public import CoreLean.LAScaleSmall
+public import CoreLean.LACubeSplit
+public import CoreLean.LAFieldNear
+public import CoreLean.HoloOsgood5
+public import CoreLean.LAIVBox
+public import CoreLean.LASmallFamily
+public import CoreLean.LACubeBg
+
+@[expose] public section
 
 /-! # The constituent of the third kind is complex differentiable in the field
 

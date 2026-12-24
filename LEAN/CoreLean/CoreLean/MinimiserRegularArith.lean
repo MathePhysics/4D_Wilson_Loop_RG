@@ -9,10 +9,14 @@
 * `second_case_condition`: `24(M/L)ε₁ ≤ 2a^v₁R₂M₁` (the second condition of `eq:minimiser-cube` at `j + 1`).
 * `ratio`: `½(7/5)L^{-1-p} ≤ (7/10)L⁻² ≤ 1` for `p ≥ 1`.
 -/
-import Mathlib.Basic.Real.Basic
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
+module
+
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
+
+@[expose] public section
 
 noncomputable section
 

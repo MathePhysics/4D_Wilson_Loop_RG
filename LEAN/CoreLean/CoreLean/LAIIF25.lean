@@ -1,7 +1,12 @@
-import CoreLean.LAIIF23
-import CoreLean.LAIIF17
-import CoreLean.LAIIF24
-import CoreLean.LAGeom1
+module
+
+public import CoreLean.LAGeom1
+public import CoreLean.LAA2ConsTerm
+public import CoreLean.LAIIF21
+public import CoreLean.LAIIF17
+public import CoreLean.LAIIF24
+
+@[expose] public section
 
 /-! # The data of a cube of the step at the transported critical data
 
@@ -82,7 +87,7 @@ theorem cube_inputs_transported (Gg : GaugeGroup N) (hG : Gg.LieInput) (hGc : Is
             (supportedConfigValue G.T' (fineSet G.T' (cube0 G.S' G.n (imgIdx hmM hvd hdN hdN' k hkX)))
               (restrictSupport G.T' (fineSet G.T' (cube0 G.S' G.n (imgIdx hmM hvd hdN hdN' k hkX))) (G.cfgT U₀)))
             (pairConfig G.T' (restrictPair G.T' (cube0 G.S' G.n (imgIdx hmM hvd hdN hdN' k hkX)) (G.cfgT UY)
-              (current (aC G.T') hG (G.cfgT UY)))) μ (G.τ.map x) =
+              (current (aC G.T') hG (G.cfgT UY)))) (G.τ.σ μ) (G.τ.map x) =
           derivedMinimiser G.S hG Q.P Q.mc (G.n + 1) G.hjk Q.mc_le Q.m₁_le (cube0 G.S G.n k)
             (supportedConfigValue G.T (fineSet G.T (cube0 G.S G.n k))
               (restrictSupport G.T (fineSet G.T (cube0 G.S G.n k)) U₀))
@@ -119,22 +124,22 @@ theorem cube_inputs_transported (Gg : GaugeGroup N) (hG : Gg.LieInput) (hGc : Is
       G.τ.map '' (G.T.ef ⁻¹' cubesOf G.T (piSide (S := G.T) G.S.mM G.n) Cs) := by
     rw [← hCe, ← hCe']; exact hWW.symm
   -- the data and their transports agree at the bonds of `□₀`
-  have hbond : ∀ μ x, x ∈ bondsOf (G.T.ef ⁻¹' (cubesOf G.T (piSide (S := G.T) G.S.mM G.n) Cs)) μ → G.τ.map x ∈ bondsOf (G.T'.ef ⁻¹' (cubesOf G.T' (piSide (S := G.T') G.S.mM G.n) Cs')) μ :=
+  have hbond : ∀ μ x, x ∈ bondsOf (G.T.ef ⁻¹' (cubesOf G.T (piSide (S := G.T) G.S.mM G.n) Cs)) μ → G.τ.map x ∈ bondsOf (G.T'.ef ⁻¹' (cubesOf G.T' (piSide (S := G.T') G.S.mM G.n) Cs')) (G.τ.σ μ) :=
     fun μ x hx => by rw [hZZ]; exact (supportBond_map_iff hZX (hZX hx.1) μ).2 hx
   have hUZ : ∀ μ x, x ∈ bondsOf (G.T.ef ⁻¹' (cubesOf G.T (piSide (S := G.T) G.S.mM G.n) Cs)) μ →
-      supportedConfigValue G.T' (fineSet G.T' (cubesOf G.T' (piSide (S := G.T') G.S.mM G.n) Cs')) (restrictSupport G.T' (fineSet G.T' (cubesOf G.T' (piSide (S := G.T') G.S.mM G.n) Cs')) (G.cfgT U₀)) μ
+      supportedConfigValue G.T' (fineSet G.T' (cubesOf G.T' (piSide (S := G.T') G.S.mM G.n) Cs')) (restrictSupport G.T' (fineSet G.T' (cubesOf G.T' (piSide (S := G.T') G.S.mM G.n) Cs')) (G.cfgT U₀)) (G.τ.σ μ)
         (G.τ.map x) =
       supportedConfigValue G.T (fineSet G.T (cubesOf G.T (piSide (S := G.T) G.S.mM G.n) Cs)) (restrictSupport G.T (fineSet G.T (cubesOf G.T (piSide (S := G.T) G.S.mM G.n) Cs)) U₀) μ x := by
     intro μ x hx
-    rw [support_config_value_on _ _ _ μ _ (hbond μ x hx), support_config_value_on _ _ _ μ _ hx,
+    rw [support_config_value_on _ _ _ (G.τ.σ μ) _ (hbond μ x hx), support_config_value_on _ _ _ μ _ hx,
       cfgT_map U₀ (hZX hx.1)]
   have hVZ : ∀ μ x, x ∈ bondsOf (G.T.ef ⁻¹' (cubesOf G.T (piSide (S := G.T) G.S.mM G.n) Cs)) μ →
-      pairConfig G.T' (restrictPair G.T' (cubesOf G.T' (piSide (S := G.T') G.S.mM G.n) Cs') (G.cfgT UY) (current (aC G.T') hG (G.cfgT UY))) μ (G.τ.map x) =
+      pairConfig G.T' (restrictPair G.T' (cubesOf G.T' (piSide (S := G.T') G.S.mM G.n) Cs') (G.cfgT UY) (current (aC G.T') hG (G.cfgT UY))) (G.τ.σ μ) (G.τ.map x) =
       pairConfig G.T (restrictPair G.T (cubesOf G.T (piSide (S := G.T) G.S.mM G.n) Cs) UY (current (aC G.T) hG UY)) μ x := by
     intro μ x hx
-    show supportedConfigValue G.T' (fineSet G.T' (cubesOf G.T' (piSide (S := G.T') G.S.mM G.n) Cs')) (restrictSupport G.T' (fineSet G.T' (cubesOf G.T' (piSide (S := G.T') G.S.mM G.n) Cs')) (G.cfgT UY)) μ
+    show supportedConfigValue G.T' (fineSet G.T' (cubesOf G.T' (piSide (S := G.T') G.S.mM G.n) Cs')) (restrictSupport G.T' (fineSet G.T' (cubesOf G.T' (piSide (S := G.T') G.S.mM G.n) Cs')) (G.cfgT UY)) (G.τ.σ μ)
         (G.τ.map x) = supportedConfigValue G.T (fineSet G.T (cubesOf G.T (piSide (S := G.T) G.S.mM G.n) Cs)) (restrictSupport G.T (fineSet G.T (cubesOf G.T (piSide (S := G.T) G.S.mM G.n) Cs)) UY) μ x
-    rw [support_config_value_on _ _ _ μ _ (hbond μ x hx), support_config_value_on _ _ _ μ _ hx,
+    rw [support_config_value_on _ _ _ (G.τ.σ μ) _ (hbond μ x hx), support_config_value_on _ _ _ μ _ hx,
       cfgT_map UY (hZX hx.1)]
   rw [hCe] at hBl₀
   have hD0 := hrep.derived_def
@@ -165,7 +170,7 @@ theorem cube_inputs_transported (Gg : GaugeGroup N) (hG : Gg.LieInput) (hGc : Is
     have : 3 ≤ 2 * hZ + 1 := by
       rw [hZo]; exact le_trans G.S.three_le_L (Nat.le_self_pow (by omega) _)
     exact_mod_cast this
-  have ha0 := a0_pos' G.T
+  have ha0 := CoreLean.SequenceAverages.a0_pos G.T
   have h5 : 5 * SequenceAverages.a0 G.T ≤ 2 * piSide (S := G.T) G.S.mM G.n := by
     rw [hside]
     have : (6 : ℝ) * SequenceAverages.a0 G.T ≤ 2 * (((2 * hZ + 1 : ℕ) : ℝ) * SequenceAverages.a0 G.T) := by

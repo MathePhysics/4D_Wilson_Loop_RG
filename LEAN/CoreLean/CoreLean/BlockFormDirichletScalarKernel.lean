@@ -1,5 +1,9 @@
-import CoreLean.SFProjBridge
-import CoreLean.LayerBonds2
+module
+
+public import CoreLean.SFProjBridge
+public import CoreLean.LayerBonds2
+
+@[expose] public section
 
 /-! The support of the scalar projection range at the Dirichlet margin. -/
 

@@ -1,5 +1,9 @@
-import CoreLean.RemWeight
-import CoreLean.RemLinZero
+module
+
+public import CoreLean.RemWeight
+public import CoreLean.RemLinZero
+
+@[expose] public section
 
 /-! # `⟨H₁ΛCB̃, 𝐉⟩ = 0`
 

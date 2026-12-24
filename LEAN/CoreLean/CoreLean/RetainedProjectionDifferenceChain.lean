@@ -1,4 +1,8 @@
-import CoreLean.RetainedProjectionDifferenceBlocks
+module
+
+public import CoreLean.RetainedProjectionDifferenceBlocks
+
+@[expose] public section
 
 /-! A separated three-factor chain with both an endpoint and a gap gain. -/
 

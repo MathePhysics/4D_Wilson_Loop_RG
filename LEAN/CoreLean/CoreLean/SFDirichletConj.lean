@@ -6,8 +6,12 @@ and the bounds of the projection term (`P_conjU`, `Pcomp`), which hold for every
 * `formUD`, `conj_U_dir`;
 * `TUD`, `pair_TUD`, `decay_U_comp_dir` (the compressed inverse with `π₁ = piF1 hG Ω_D`).
 -/
-import CoreLean.SFVectorConj
-import CoreLean.SFDirichlet
+module
+
+public import CoreLean.SFVectorConj
+public import CoreLean.SFDirichlet
+
+@[expose] public section
 
 open Finset Matrix
 open scoped Matrix.Norms.L2Operator

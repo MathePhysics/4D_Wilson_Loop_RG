@@ -9,7 +9,11 @@ with the given sequence `S`. This is the hypothesis `hloc` of `block_inverse_par
 * `thetaC`, `KcC`; `L_cubeT`, `dsf0_cubeT`, `a0_cubeT`, `c1_cubeT`, `kappaB_cubeT`: the constants of the local
   sequence are those of the given one; `local_C_kernel_unif`.
 -/
-import CoreLean.WalkLocalC
+module
+
+public import CoreLean.WalkLocalC
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

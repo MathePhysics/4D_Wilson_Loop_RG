@@ -1,6 +1,10 @@
-import CoreLean.US6b
-import CoreLean.SecondOperatorWalksIII
-import CoreLean.RetainedSecondOperators
+module
+
+public import CoreLean.US6b
+public import CoreLean.SecondOperatorWalksIII
+public import CoreLean.RetainedSecondOperators
+
+@[expose] public section
 
 /-! # `lem:remainder-local`(i), RL3-1: the operators of the walk layer are those of `thm:critical`
 

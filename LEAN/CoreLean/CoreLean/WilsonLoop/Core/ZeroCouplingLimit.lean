@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.LevelFunctionDilation
-import CoreLean.WilsonLoop.Core.LevelRegularTerms
+module
+
+public import CoreLean.WilsonLoop.Core.LevelFunctionDilation
+public import CoreLean.WilsonLoop.Core.LevelRegularTerms
+
+@[expose] public section
 
 /-!
 # The coefficients at zero coupling in infinite volume

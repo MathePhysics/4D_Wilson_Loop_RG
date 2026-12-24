@@ -1,7 +1,11 @@
-import CoreLean.RemVgIII
-import CoreLean.RemCubeTermGauge
-import CoreLean.RemGaugeYGauge
-import CoreLean.RemGaugeY
+module
+
+public import CoreLean.RemVgIII
+public import CoreLean.RemCubeTermGauge
+public import CoreLean.RemGaugeYGauge
+public import CoreLean.RemGaugeY
+
+@[expose] public section
 
 /-! # The invariance of the terms of `𝐕_g(Y)`
 
@@ -146,7 +150,7 @@ theorem VgQ_terms_gauge {N : ℕ} [NeZero N] (G : GaugeGroup N) (hGc : IsClosed 
     have a4 := mul_le_mul_of_nonneg_left a3 (show 0 ≤ 2 * Lr (hS S) ^ 3 by positivity)
     exact add_le_add a1 a4
   have hsmul : ∀ A₀ : Form1 N (nn (hS S) S.mT S.k n), (g : ℂ) • AdF (u ∘ SFCov.ups (hS S) S.mT S.k n) A₀ = AdF (u ∘ SFCov.ups (hS S) S.mT S.k n) ((g : ℂ) • A₀) :=
-    fun A₀ => (AdF_smul _ _ _).symm
+    fun A₀ => (CoreLean.RetainedUnit.AdF_smul_form _ _ _).symm
   refine ⟨fun k hk A₀ hA₀ hgA => ?_, fun y hy A₀ hA₀ hgA => ?_⟩
   · -- the cube terms
     have hkY : stepCellsW S n mw hmw hC k ⊆ Y := (Finset.mem_filter.1 hk).2

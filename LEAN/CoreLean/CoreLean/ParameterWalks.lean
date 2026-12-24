@@ -17,8 +17,12 @@ grouped by their cumulative `ℓ¹`-length in buckets of length `M/2`, at most `
 of `X(ω)` attached to a bucket lie within `ε + M/2` of one point, hence in at most `3⁴` cubes of `π_n`. This
 gives `m(ω) ≤ 81(2ℓ/M + 1)`, which is at most the core's `3⁴·2⁴(2ℓ/M + 1)`.
 -/
-import CoreLean.ParameterExpansion
-import CoreLean.Distance
+module
+
+public import CoreLean.ParameterExpansion
+public import CoreLean.Distance
+
+@[expose] public section
 
 open Finset
 open scoped ENNReal Classical

@@ -1,9 +1,20 @@
-import CoreLean.LAStepBg
-import CoreLean.BGA6
-import CoreLean.RAF2
-import CoreLean.RAF3
-import CoreLean.RetainedCriticalConfigurations
-import CoreLean.RetainedPlaquetteFields
+module
+
+public import CoreLean.BGA6
+public import CoreLean.RAF2
+public import CoreLean.RAF3
+public import CoreLean.RetainedCriticalConfigurations
+public import CoreLean.RetainedPlaquetteFields
+public import CoreLean.CubeAsm7
+public import CoreLean.LAFieldCongrLocal
+public import CoreLean.LAIVReal
+public import CoreLean.LAPairQY
+public import CoreLean.LAStepFamilies
+public import CoreLean.LAVgCongr
+public import CoreLean.LAZGeom
+public import CoreLean.SecondEntry10
+
+@[expose] public section
 
 /-! # The second equation at the background of a step
 

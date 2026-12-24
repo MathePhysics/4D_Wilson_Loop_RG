@@ -1,4 +1,8 @@
-import CoreLean.MinSums7
+module
+
+public import CoreLean.MinSums7
+
+@[expose] public section
 
 /-! # `lem:minimal-sums`(ii), MS8: `e^{ia₀𝓗_m(B_m)}` is a minimal configuration of `𝖲_i`
 

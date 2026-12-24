@@ -1,6 +1,10 @@
-import CoreLean.ChartLog
-import CoreLean.SFAnalytic
-import CoreLean.WilsonLoop.Core.RegularStepNearOne
+module
+
+public import CoreLean.ChartLog
+public import CoreLean.SFAnalytic
+public import CoreLean.WilsonLoop.Core.RegularStepNearOne
+
+@[expose] public section
 
 /-!
 # The linear part of the relative average is continuous in the configuration

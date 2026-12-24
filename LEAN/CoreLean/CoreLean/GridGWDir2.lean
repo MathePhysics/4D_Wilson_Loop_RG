@@ -1,4 +1,10 @@
-import CoreLean.GridGWDir
+module
+
+public import CoreLean.GridGWFam3
+public import CoreLean.GridPW
+public import CoreLean.GridGWDir
+
+@[expose] public section
 
 /-! # The products of the directions of the family of `G` under grid maps
 
@@ -119,6 +125,65 @@ end Tup
 
 variable {N : ℕ}
 
+/-- The sum of four types, as in the families of the four directions, is the type of the pairs of a direction and an element. -/
+def sum4Equiv (I : Fin 4 → Type) : ((I 0 ⊕ I 1) ⊕ I 2) ⊕ I 3 ≃ Σ κ, I κ where
+  toFun := Sum.elim (Sum.elim (Sum.elim (Sigma.mk 0) (Sigma.mk 1)) (Sigma.mk 2)) (Sigma.mk 3)
+  invFun p := match p with
+    | ⟨0, i⟩ => Sum.inl (Sum.inl (Sum.inl i))
+    | ⟨1, i⟩ => Sum.inl (Sum.inl (Sum.inr i))
+    | ⟨2, i⟩ => Sum.inl (Sum.inr i)
+    | ⟨3, i⟩ => Sum.inr i
+  left_inv := by rintro (((i | i) | i) | i) <;> rfl
+  right_inv := by rintro ⟨κ, i⟩; fin_cases κ <;> rfl
+
+/-- **The union of the families of the four directions**, if the family of the direction `κ` goes to the family of `σ(κ)`. -/
+theorem FamTransport.dirs {n RW : ℕ} {T T' : SeqDom} {hM : 12 ≤ T.L ^ T.mM} {hR : 12 * T.L ≤ T.R} {hM' : 12 ≤ T'.L ^ T'.mM}
+    {hR' : 12 * T'.L ≤ T'.R} {X : Set (Site (SequenceAverages.N0 T))} {ΩD : Set (Tor (ellT T.L T.mT))}
+    {ΩD' : Set (Tor (ellT T'.L T'.mT))} {hD : GridDirichlet T hM hR ΩD} {hD' : GridDirichlet T' hM' hR' ΩD'}
+    {τ : GridMap T T' n X} {hk : T'.k = T.k} {E₁ E₂ E₁' E₂' : Type*} [NormedAddCommGroup E₁]
+    [NormedSpace ℂ E₁] [NormedAddCommGroup E₂] [NormedSpace ℂ E₂] [NormedAddCommGroup E₁'] [NormedSpace ℂ E₁']
+    [NormedAddCommGroup E₂'] [NormedSpace ℂ E₂'] {T₁ : E₁ → E₁'} {T₂ : E₂ → E₂'}
+    {𝔔 : DomFamily (S := T) (hM := hM) (hR := hR) (N := N)} {supp : RWalk hD RW → Set (Site (SequenceAverages.N0 T))}
+    {supp' : RWalk hD' RW → Set (Site (SequenceAverages.N0 T'))} {I I' : Fin 4 → Type} {ω : ∀ κ, I κ → RWalk hD RW}
+    {K : ∀ κ, I κ → Quad T N → E₁ →L[ℂ] E₂} {ω' : ∀ κ, I' κ → RWalk hD' RW} {K' : ∀ κ, I' κ → Quad T' N → E₁' →L[ℂ] E₂'}
+    (σ : Equiv.Perm (Fin 4))
+    (h : ∀ κ, FamTransport τ hk T₁ T₂ 𝔔 supp supp' (ω κ) (K κ) (ω' (σ κ)) (K' (σ κ))) :
+    FamTransport τ hk T₁ T₂ 𝔔 supp supp' (Sum.elim (Sum.elim (Sum.elim (ω 0) (ω 1)) (ω 2)) (ω 3))
+      (Sum.elim (Sum.elim (Sum.elim (K 0) (K 1)) (K 2)) (K 3))
+      (Sum.elim (Sum.elim (Sum.elim (ω' 0) (ω' 1)) (ω' 2)) (ω' 3))
+      (Sum.elim (Sum.elim (Sum.elim (K' 0) (K' 1)) (K' 2)) (K' 3)) := by
+  choose e he using h
+  -- the union over the pairs of a direction and an index
+  have hS : FamTransport τ hk T₁ T₂ 𝔔 supp supp' (fun p : Σ κ, I κ => ω p.1 p.2) (fun p => K p.1 p.2)
+      (fun p : Σ κ, I' κ => ω' p.1 p.2) (fun p => K' p.1 p.2) := by
+    refine ⟨Equiv.ofBijective (fun p => ⟨⟨σ p.1.1, (e p.1.1 ⟨p.1.2, p.2⟩).1⟩, (e p.1.1 ⟨p.1.2, p.2⟩).2⟩) ⟨?_, ?_⟩,
+      fun p => he p.1.1 ⟨p.1.2, p.2⟩⟩
+    · rintro ⟨⟨κ, i⟩, hi⟩ ⟨⟨κ₂, i₂⟩, hi₂⟩ h
+      have h1 := congrArg Subtype.val h
+      obtain ⟨hκ, hi'⟩ := Sigma.mk.inj_iff.1 h1
+      obtain rfl := σ.injective hκ
+      have h2 := (e κ).injective (Subtype.ext (eq_of_heq hi'))
+      obtain rfl := congrArg Subtype.val h2
+      rfl
+    · rintro ⟨⟨κ', i'⟩, hi'⟩
+      obtain ⟨κ, rfl⟩ := σ.surjective κ'
+      refine ⟨⟨⟨κ, ((e κ).symm ⟨i', hi'⟩).1⟩, ((e κ).symm ⟨i', hi'⟩).2⟩, ?_⟩
+      apply Subtype.ext
+      exact congrArg (Sigma.mk (σ κ)) (congrArg Subtype.val ((e κ).apply_symm_apply ⟨i', hi'⟩))
+  have h4 := hS.equiv (sum4Equiv I) (sum4Equiv I')
+  have e1 : (fun p : Σ κ, I κ => ω p.1 p.2) ∘ sum4Equiv I = Sum.elim (Sum.elim (Sum.elim (ω 0) (ω 1)) (ω 2)) (ω 3) := by
+    funext i; rcases i with ((i | i) | i) | i <;> rfl
+  have e2 : (fun j => K (sum4Equiv I j).1 (sum4Equiv I j).2) = Sum.elim (Sum.elim (Sum.elim (K 0) (K 1)) (K 2)) (K 3) := by
+    funext i; rcases i with ((i | i) | i) | i <;> rfl
+  have e3 : (fun p : Σ κ, I' κ => ω' p.1 p.2) ∘ sum4Equiv I' =
+      Sum.elim (Sum.elim (Sum.elim (ω' 0) (ω' 1)) (ω' 2)) (ω' 3) := by
+    funext i; rcases i with ((i | i) | i) | i <;> rfl
+  have e4 : (fun j => K' (sum4Equiv I' j).1 (sum4Equiv I' j).2) =
+      Sum.elim (Sum.elim (Sum.elim (K' 0) (K' 1)) (K' 2)) (K' 3) := by
+    funext i; rcases i with ((i | i) | i) | i <;> rfl
+  rw [e1, e2, e3, e4] at h4
+  exact h4
+
 namespace WGrid
 
 variable (G : WGrid)
@@ -126,11 +191,14 @@ variable (G : WGrid)
 /-- **`cι_κ` under the transports**, for coefficients `c'`, `c` which agree. -/
 lemma ciota_transport {c c' : ℂ} (hc : c' = c) (κ : Fin 4)
     (g : Site (SequenceAverages.N0 G.T) → Matrix (Fin N) (Fin N) ℂ) :
-    (c' • iotaL G.T' N κ) (G.τ.transportL G.X g) = G.τ.transportF1 G.X ((c • iotaL G.T N κ) g) := by
+    (c' • iotaL G.T' N (G.τ.σ κ)) (G.τ.transportL G.X g) = G.τ.transportF1 G.X ((c • iotaL G.T N κ) g) := by
   classical
-  funext ν y
-  show (c' • (if ν = κ then G.τ.transportL G.X g else 0)) y =
+  funext ν' y
+  obtain ⟨ν, rfl⟩ := G.τ.σ.surjective ν'
+  rw [GridMap.transportF1_apply]
+  show (c' • (if G.τ.σ ν = G.τ.σ κ then G.τ.transportL G.X g else 0)) y =
     G.τ.transportL G.X (c • (if ν = κ then g else 0)) y
+  simp only [EmbeddingLike.apply_eq_iff_eq]
   rw [hc]
   split_ifs
   · rw [Pi.smul_apply, map_smul, Pi.smul_apply]
@@ -143,10 +211,12 @@ lemma piL1_transport [NeZero N] {GG : GaugeGroup N} (hG : GG.LieInput) (A : Form
   have hF1 : ∀ {m : ℕ} [NeZero m] (B : Form1 N m) (μ : Fin 4) (y : Site m),
       SequenceOperators.piF1 hG Set.univ B μ y = piProj hG (B μ y) := fun B μ y => by
     rw [piF1_apply, if_pos ⟨Set.mem_univ _, Set.mem_univ _⟩]
-  funext μ y
-  show SequenceOperators.piF1 hG Set.univ (G.τ.transportF1 G.X A) μ y =
+  funext μ' y
+  obtain ⟨μ, rfl⟩ := G.τ.σ.surjective μ'
+  rw [GridMap.transportF1_apply]
+  show SequenceOperators.piF1 hG Set.univ (G.τ.transportF1 G.X A) (G.τ.σ μ) y =
     G.τ.transportL G.X (SequenceOperators.piF1 hG Set.univ A μ) y
-  rw [hF1]
+  rw [hF1, GridMap.transportF1_apply]
   by_cases hy : ∃ x, x ∈ G.X ∩ G.X ∧ G.τ.map x = y
   · obtain ⟨x, ⟨hxX, -⟩, rfl⟩ := hy
     show piProj hG (G.τ.transportL G.X (A μ) (G.τ.map x)) = _
@@ -727,7 +797,7 @@ theorem famTransport_rg [NeZero N] {GG : GaugeGroup N} (hG : GG.LieInput)
     {Kd' : ∀ κ, Id' κ → Quad G.T' N → Form1 N (SequenceAverages.N0 G.T') →L[ℂ]
       (Site (SequenceAverages.N0 G.T') → Matrix (Fin N) (Fin N) ℂ)}
     (hdir : ∀ κ, FamTransport G.τ G.hk (G.τ.transportF1 (N := N) G.X) (fun f => G.τ.transportL (N := N) G.X f) 𝔔
-      (fun w => w.X) (fun w => w.X) (ωd κ) (Kd κ) (ωd' κ) (Kd' κ)) :
+      (fun w => w.X) (fun w => w.X) (ωd κ) (Kd κ) (ωd' (G.τ.σ κ)) (Kd' (G.τ.σ κ))) :
     FamTransport G.τ G.hk (G.τ.transportF1 (N := N) G.X) (G.τ.transportF1 (N := N) G.X) 𝔔 (fun w => w.X)
       (fun w => w.X) (rgW (hD' := G.hD) (RW := RW) ωd (cubeWalk G.hD RW 0 (Nat.zero_le RW)) (cubeWalk G.hD RW 2 hRW))
       (rgK (G := GG) (hme := G.hme) (heM := G.heM) (hD' := G.hD) (hG := hG) Kd)
@@ -735,11 +805,12 @@ theorem famTransport_rg [NeZero N] {GG : GaugeGroup N} (hG : GG.LieInput)
       (rgK (G := GG) (hme := G.hme) (heM := G.heM') (hD' := G.hD') (hG := hG) Kd') := by
   have hd : ∀ κ, FamTransport G.τ G.hk (G.τ.transportF1 (N := N) G.X) (G.τ.transportF1 (N := N) G.X) 𝔔
       (fun w => w.X) (fun w => w.X) (ωd κ)
-      (fun ι Φ => ((((SequenceAverages.a0 G.T : ℝ) : ℂ))⁻¹ • iotaL G.T N κ).comp (Kd κ ι Φ)) (ωd' κ)
-      (fun ι Φ => ((((SequenceAverages.a0 G.T' : ℝ) : ℂ))⁻¹ • iotaL G.T' N κ).comp (Kd' κ ι Φ)) := fun κ =>
+      (fun ι Φ => ((((SequenceAverages.a0 G.T : ℝ) : ℂ))⁻¹ • iotaL G.T N κ).comp (Kd κ ι Φ)) (ωd' (G.τ.σ κ))
+      (fun ι Φ => ((((SequenceAverages.a0 G.T' : ℝ) : ℂ))⁻¹ • iotaL G.T' N (G.τ.σ κ)).comp (Kd' (G.τ.σ κ) ι Φ)) := fun κ =>
     (hdir κ).comp_left _ _ fun g => G.ciota_transport (by rw [G.a0_eq]) κ g
   exact ((G.famTransport_gwK hG hρd 𝔔 RW).sumElim (G.famTransport_gwC hG hρd 𝔔 RW hRW)).sumElim
-    ((((hd 0).sumElim (hd 1)).sumElim (hd 2)).sumElim (hd 3))
+    (FamTransport.dirs (ω' := ωd')
+      (K' := fun κ ι Φ => ((((SequenceAverages.a0 G.T' : ℝ) : ℂ))⁻¹ • iotaL G.T' N κ).comp (Kd' κ ι Φ)) G.τ.σ hd)
 
 /-- **`eq:walk-locality` for the family of `G`** (`gw_G_of_dir`): `G₀` and its products with the chains of the family
 of `πR_Gπ`, from the transports of the directions. -/
@@ -752,7 +823,7 @@ theorem famTransport_god [NeZero N] {GG : GaugeGroup N} (hG : GG.LieInput)
     {Kd' : ∀ κ, Id' κ → Quad G.T' N → Form1 N (SequenceAverages.N0 G.T') →L[ℂ]
       (Site (SequenceAverages.N0 G.T') → Matrix (Fin N) (Fin N) ℂ)}
     (hdir : ∀ κ, FamTransport G.τ G.hk (G.τ.transportF1 (N := N) G.X) (fun f => G.τ.transportL (N := N) G.X f) 𝔔
-      (fun w => w.X) (fun w => w.X) (ωd κ) (Kd κ) (ωd' κ) (Kd' κ)) :
+      (fun w => w.X) (fun w => w.X) (ωd κ) (Kd κ) (ωd' (G.τ.σ κ)) (Kd' (G.τ.σ κ))) :
     FamTransport G.τ G.hk (G.τ.transportF1 (N := N) G.X) (G.τ.transportF1 (N := N) G.X) 𝔔 (fun w => w.X)
       (fun w => w.X)
       (godW G.hD (cubeWalk G.hD RW 0 (Nat.zero_le RW)) ωd (cubeWalk G.hD RW 0 (Nat.zero_le RW))
@@ -781,10 +852,26 @@ theorem famTransport_god [NeZero N] {GG : GaugeGroup N} (hG : GG.LieInput)
   -- `G₀` and its products with the chains
   exact (G.famTransport_gwF hG hρd 𝔔 RW).sumElim (G.famTransport_prodW (G.famTransport_gwF hG hρd 𝔔 RW) hS)
 
+/-- The averages of the constant configuration are good at every level. -/
+lemma sgood_one (T : SeqDom) (x : Site (SequenceAverages.N0 T)) (J : ℕ) :
+    SGood T (fun _ _ => (1 : (Matrix (Fin N) (Fin N) ℂ)ˣ)) x J := fun l _ w _ => by
+  have h := LevelsBridge.mpow_oneC (N := N) (h := SequenceAverages.hS T) (m := T.mT) (k := T.k) l
+  exact ⟨(congrArg (fun V => RelativeAverage.GoodAt V w (SequenceAverages.hS T)) h).mpr (RelativeAverage.goodAt_oneC w _),
+    fun κ => (congrArg (fun V => RelativeAverage.LoopsGood V w κ (SequenceAverages.hS T)) h).mpr
+      (RelativeAverage.loopsGood_oneC w κ _)⟩
+
+/-- The averages of the constant configuration and of its conjugate are good at every level. -/
+lemma sgoodC_one (T : SeqDom) (x : Site (SequenceAverages.N0 T)) (J : ℕ) :
+    SGoodC T (fun _ _ => (1 : (Matrix (Fin N) (Fin N) ℂ)ˣ)) x J := by
+  have e : conjCfg (S := T) (fun _ _ => (1 : (Matrix (Fin N) (Fin N) ℂ)ˣ)) = fun _ _ => 1 := by
+    funext μ y
+    simp [conjCfg]
+  exact ⟨sgood_one T x J, by rw [e]; exact sgood_one T x J⟩
+
 /-- A good cube has `CubeOK` for the constant configurations. -/
 lemma cubeOK_one {q : Cube G.T G.hM G.hR} (hq : G.Good q) :
     G.CubeOK (N := N) (fun _ _ => 1) (fun _ _ => 1) q :=
-  G.cubeOK_of_region _ _ q hq.1 hq.2 fun _ _ _ _ => rfl
+  G.cubeOK_of_region _ _ q hq.1 hq.2 (fun _ _ _ _ => rfl) (Or.inr fun z _ => (sgoodC_one G.T z _).on)
 
 /-- **The restrictions to the blocks of `Y_in`, `Y_out`, `Y^h`, `{χ_□ ≠ 0}`, `{χ_□ = 0}`** at corresponding good cubes. -/
 lemma restY_good {q : {q : Cube G.T G.hM G.hR // (toDomainsDirichlet _ G.hM G.hR G.hD).InD q}}
@@ -837,8 +924,26 @@ theorem famTransport_gwsDir [NeZero N] {GG : GaugeGroup N} (hG : GG.LieInput)
     (𝔔 : DomFamily (S := G.T) (hM := G.hM) (hR := G.hR) (N := N)) {RW : ℕ} (hRW : 2 ≤ RW) (κ : Fin 4) :
     FamTransport G.τ G.hk (G.τ.transportF1 (N := N) G.X) (fun f => G.τ.transportL (N := N) G.X f) 𝔔
       (fun w => w.X) (fun w => w.X) (gwsWd G.hD RW hRW κ) (gwsKd G.hme G.heM G.hD GG hG RW hRW κ)
-      (gwsWd G.hD' RW hRW κ) (gwsKd G.hme G.heM' G.hD' GG hG RW hRW κ) := by
+      (gwsWd G.hD' RW hRW (G.τ.σ κ)) (gwsKd G.hme G.heM' G.hD' GG hG RW hRW (G.τ.σ κ)) := by
   have z0 := Nat.zero_le RW
+  -- the restrictions at one index, without unfolding the transport
+  have hn : ∀ {m : ℕ} (Y : Fin (m + 1) → Option (Set (WalkLocal.Bp G.T))) (Y' : Fin (m + 1) → Option (Set (WalkLocal.Bp G.T')))
+      (l : Fin (m + 1)), Y l = none → Y' l = none → ∀ f : Site (SequenceAverages.N0 G.T) → Matrix (Fin N) (Fin N) ℂ,
+      restA (fun _ => restCLM G.T' N) Y' l (G.τ.transportL G.X f) =
+        G.τ.transportL G.X (restA (fun _ => restCLM G.T N) Y l f) := fun Y Y' l h h' f => by
+    unfold restA
+    rw [h, h']
+    simp only [ContinuousLinearMap.id_apply]
+  have hs : ∀ {m : ℕ} (Y : Fin (m + 1) → Option (Set (WalkLocal.Bp G.T))) (Y' : Fin (m + 1) → Option (Set (WalkLocal.Bp G.T')))
+      (l : Fin (m + 1)) {A : Set (WalkLocal.Bp G.T)} {A' : Set (WalkLocal.Bp G.T')}, Y l = some A → Y' l = some A' →
+      ∀ f : Site (SequenceAverages.N0 G.T) → Matrix (Fin N) (Fin N) ℂ,
+      restCLM G.T' N (⋃ y ∈ A', (blockOf y : Set (Site (SequenceAverages.N0 G.T')))) (G.τ.transportL G.X f) =
+        G.τ.transportL G.X (restCLM G.T N (⋃ y ∈ A, (blockOf y : Set (Site (SequenceAverages.N0 G.T)))) f) →
+      restA (fun _ => restCLM G.T' N) Y' l (G.τ.transportL G.X f) =
+        G.τ.transportL G.X (restA (fun _ => restCLM G.T N) Y l f) := fun Y Y' l A A' h h' f e => by
+    unfold restA
+    rw [h, h']
+    exact e
   have hD := G.famTransport_supKDpi hG 𝔔 RW κ false
   have hE := G.famTransport_supKDpi hG 𝔔 RW κ true
   have hC := G.famTransport_pwC 𝔔 RW hG hρd hRW
@@ -861,43 +966,54 @@ theorem famTransport_gwsDir [NeZero N] {GG : GaugeGroup N} (hG : GG.LieInput)
   have s2 := G.famTransport_s2 𝔔 hRW z0 z0 hA hC hRho hW hGG
   have s3a := G.famTransport_s3a 𝔔 hRW hRW z0 hA hC hW hGa hZR hW hGG
     (fun q => {y : WalkLocal.Bp G.T | WalkLocal.chiC G.hM G.hR (q := q.1) y.1 ≠ 0})
-    (fun q => {y : WalkLocal.Bp G.T' | WalkLocal.chiC G.hM' G.hR' (q := q.1) y.1 ≠ 0}) fun q q' hg hq' l f => by
-      fin_cases l
-      all_goals first
-        | rfl
-        | exact (G.restY_good hg hq' f).2.2.2.1
+    (fun q => {y : WalkLocal.Bp G.T' | WalkLocal.chiC G.hM' G.hR' (q := q.1) y.1 ≠ 0}) fun q q' hg hq' l f =>
+      match l with
+      | 0 => hn _ _ 0 rfl rfl f
+      | 1 => hn _ _ 1 rfl rfl f
+      | 2 => hs _ _ 2 rfl rfl f (G.restY_good hg hq' f).2.2.2.1
+      | 3 => hn _ _ 3 rfl rfl f
+      | 4 => hn _ _ 4 rfl rfl f
+      | 5 => hn _ _ 5 rfl rfl f
+      | 6 => hn _ _ 6 rfl rfl f
   have s3b := G.famTransport_s3b 𝔔 hRW hRW z0 hA hC hW hZR2 hW hGG
     (fun q => {y : WalkLocal.Bp G.T | WalkLocal.chiC G.hM G.hR (q := q.1) y.1 ≠ 0})
-    (fun q => {y : WalkLocal.Bp G.T' | WalkLocal.chiC G.hM' G.hR' (q := q.1) y.1 ≠ 0}) fun q q' hg hq' l f => by
-      fin_cases l
-      all_goals first
-        | rfl
-        | exact (G.restY_good hg hq' f).2.2.2.1
+    (fun q => {y : WalkLocal.Bp G.T' | WalkLocal.chiC G.hM' G.hR' (q := q.1) y.1 ≠ 0}) fun q q' hg hq' l f =>
+      match l with
+      | 0 => hn _ _ 0 rfl rfl f
+      | 1 => hn _ _ 1 rfl rfl f
+      | 2 => hs _ _ 2 rfl rfl f (G.restY_good hg hq' f).2.2.2.1
+      | 3 => hn _ _ 3 rfl rfl f
+      | 4 => hn _ _ 4 rfl rfl f
+      | 5 => hn _ _ 5 rfl rfl f
   have s4 := G.famTransport_s4 𝔔 hRW z0 z0 hA hC hW hPG hQ1 hW hGG (fun q => YinC q.1) (fun q => YinC q.1)
     (fun q => {y : WalkLocal.Bp G.T | WalkLocal.chiC G.hM G.hR (q := q.1) y.1 = 0})
-    (fun q => {y : WalkLocal.Bp G.T' | WalkLocal.chiC G.hM' G.hR' (q := q.1) y.1 = 0}) fun q q' hg hq' l f => by
-      fin_cases l
-      all_goals first
-        | rfl
-        | exact (G.restY_good hg hq' f).1
-        | exact (G.restY_good hg hq' f).2.2.2.2
+    (fun q => {y : WalkLocal.Bp G.T' | WalkLocal.chiC G.hM' G.hR' (q := q.1) y.1 = 0}) fun q q' hg hq' l f =>
+      match l with
+      | 0 => hn _ _ 0 rfl rfl f
+      | 1 => hs _ _ 1 rfl rfl f (G.restY_good hg hq' f).1
+      | 2 => hs _ _ 2 rfl rfl f (G.restY_good hg hq' f).2.2.2.2
+      | 3 => hn _ _ 3 rfl rfl f
+      | 4 => hn _ _ 4 rfl rfl f
+      | 5 => hn _ _ 5 rfl rfl f
+      | 6 => hn _ _ 6 rfl rfl f
   have s5 := G.famTransport_s5 𝔔 hRW hRW hB hPG hZU
   have s6a := G.famTransport_s6 𝔔 z0 z0 hE hC hW hI hGG (fun q => some (YoutC q.1)) (fun q => some (YoutC q.1))
-    (fun _ => none) (fun _ => none) (fun q => YhG q.1) (fun q => YhG q.1) fun q q' hg hq' l f => by
-      fin_cases l
-      all_goals first
-        | rfl
-        | exact (G.restY_good hg hq' f).2.1
-        | exact (G.restY_good hg hq' f).2.2.1
+    (fun _ => none) (fun _ => none) (fun q => YhG q.1) (fun q => YhG q.1) fun q q' hg hq' l f =>
+      match l with
+      | 0 => hn _ _ 0 rfl rfl f
+      | 1 => hs _ _ 1 rfl rfl f (G.restY_good hg hq' f).2.1
+      | 2 => hn _ _ 2 rfl rfl f
+      | 3 => hs _ _ 3 rfl rfl f (G.restY_good hg hq' f).2.2.1
+      | 4 => hn _ _ 4 rfl rfl f
   have s6b := G.famTransport_s6 𝔔 z0 z0 hE hC hW hI hGG (fun q => some (YinC q.1)) (fun q => some (YinC q.1))
     (fun q => some (YoutC q.1)) (fun q => some (YoutC q.1)) (fun q => YhG q.1) (fun q => YhG q.1)
-    fun q q' hg hq' l f => by
-      fin_cases l
-      all_goals first
-        | rfl
-        | exact (G.restY_good hg hq' f).1
-        | exact (G.restY_good hg hq' f).2.1
-        | exact (G.restY_good hg hq' f).2.2.1
+    fun q q' hg hq' l f =>
+      match l with
+      | 0 => hn _ _ 0 rfl rfl f
+      | 1 => hs _ _ 1 rfl rfl f (G.restY_good hg hq' f).1
+      | 2 => hs _ _ 2 rfl rfl f (G.restY_good hg hq' f).2.1
+      | 3 => hs _ _ 3 rfl rfl f (G.restY_good hg hq' f).2.2.1
+      | 4 => hn _ _ 4 rfl rfl f
   refine FamTransport.sumElim (FamTransport.sumElim (FamTransport.sumElim (FamTransport.sumElim
     (FamTransport.sumElim (FamTransport.sumElim (FamTransport.sumElim (FamTransport.sumElim ?_ ?_) ?_) ?_) ?_) ?_)
     ?_) ?_) ?_

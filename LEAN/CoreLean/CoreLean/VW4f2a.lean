@@ -1,4 +1,8 @@
-import CoreLean.VW4f1
+module
+
+public import CoreLean.VW4f1
+
+@[expose] public section
 
 /-! # `lem:vertex-walks`(ii): `π` on the `0`-form of a source in divergence form
 
@@ -207,14 +211,14 @@ theorem Np_family (hGc : IsClosed G.mats) (hconn : IsConnected (G.carrier : Set 
         (0 : Form1 N (SequenceAverages.N0 S)))) v
     exact analyticAt_const.prod ((analyticAt_pi_iff.2 fun x =>
       ((RelativeAverage.piL hG).analyticAt _).comp
-        ((vxa_bracket (hψ x) analyticAt_const).const_smul (c := cN))).prod analyticAt_const)
+        ((CoreLean.SFAnalytic.brk_analyticAt (hψ x) analyticAt_const).const_smul (c := cN))).prod analyticAt_const)
   · rw [NpL_apply, NpL_apply]
     refine Prod.ext (funext fun μ => funext fun ν => funext fun x =>
         show (0 : Mat) = Ad (u x) 0 by simp [Ad])
       (Prod.ext (funext fun x => ?_) (funext fun μ => funext fun x => show (0 : Mat) = Ad (u x) 0 by simp [Ad]))
     show piL hG S (fun x => cN • brk (Ad (u x) (Φ.ψ x)) (hhL hD q.1 ((fieldKind β).act u f) x)) x =
       Ad (u x) (piL hG S (fun x => cN • brk (Φ.ψ x) (hhL hD q.1 f x)) x)
-    rw [piL_apply, piL_apply, hhF_gauge, ← proj_Ad hG (hu x), Ad_smul, Ad_brk']
+    rw [piL_apply, piL_apply, hhF_gauge, ← proj_Ad hG (hu x), Ad_smul, CoreLean.Ad_brk]
     rfl
 
 end Np

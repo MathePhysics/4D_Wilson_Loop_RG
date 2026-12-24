@@ -19,7 +19,11 @@ distance `> r` from `D` and `G ∪ D` is connected, every value `ρ ∈ [0, r]` 
 `B(x, r)` has a length of at least `r`; at most `81` of the balls `B(x_Q, a/2)` of the cubes `Q` far from `D` contain a
 given point, and the far cubes are therefore at most `162|G \ D|/a`, which gives (v) with `162` in the place of `324`.
 -/
-import CoreLean.ContractedGrid
+module
+
+public import CoreLean.ContractedGrid
+
+@[expose] public section
 
 open Set Real MeasureTheory
 open scoped ENNReal NNReal

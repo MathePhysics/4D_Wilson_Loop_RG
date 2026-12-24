@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.Core.CoordinateSetting
-import CoreLean.WilsonLoop.GaugeGroup.LieSpace
-import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PiCongr
+module
+
+public import CoreLean.WilsonLoop.Core.CoordinateSetting
+public import CoreLean.WilsonLoop.GaugeGroup.LieSpace
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PiCongr
+
+@[expose] public section
 
 /-!
 # Functions on sets of bonds with values in `𝔤`

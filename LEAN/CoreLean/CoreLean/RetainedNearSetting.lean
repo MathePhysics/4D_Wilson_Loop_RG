@@ -13,10 +13,14 @@ Functions on the edges take values in `𝔤^c` (`V`), with the supremum of the o
 vertices is a function on `ℝ⁴` with values in `𝔤^c`, of which only the values at the ends of the edges enter;
 `T_vB(c) = i⁻¹log(e^{iλ(c₋)}e^{iB(c)}e^{-iλ(c₊)})` (`Tv`) and `dλ(c) = λ(c₊) - λ(c₋)` (`dl`).
 -/
-import CoreLean.Psi
-import CoreLean.VanishingMoments
-import CoreLean.OpNorm
-import CoreLean.Norms
+module
+
+public import CoreLean.Psi
+public import CoreLean.VanishingMoments
+public import CoreLean.OpNorm
+public import CoreLean.Norms
+
+@[expose] public section
 
 open Matrix NormedSpace
 open scoped Matrix.Norms.L2Operator

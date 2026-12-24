@@ -9,7 +9,11 @@ sources on the local blocks bounded by `g_s` at `y'` and by `0` elsewhere: near 
 
 * `dist_blk_le`, `local_value`.
 -/
-import CoreLean.WalkZBound
+module
+
+public import CoreLean.WalkZBound
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

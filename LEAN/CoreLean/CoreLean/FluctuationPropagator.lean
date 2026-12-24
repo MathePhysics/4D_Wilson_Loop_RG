@@ -12,9 +12,13 @@
   `(A, w)₁ - ½(A, A)₁ = ½(w, w)₁ - ½(A - w, A - w)₁` gives `eq:fluctuation-covariance`"): on a finite-dimensional real inner
   product space, `∫e^{⟨A, w⟩ - ½⟨A, A⟩}dA = e^{½⟨w, w⟩}∫e^{-½⟨A, A⟩}dA`.
 -/
-import Mathlib.Analysis.InnerProductSpace.EuclideanDist
-import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
-import Mathlib.MeasureTheory.Group.Integral
+module
+
+public import Mathlib.Analysis.InnerProductSpace.EuclideanDist
+public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
+public import Mathlib.MeasureTheory.Group.Integral
+
+@[expose] public section
 
 open scoped InnerProductSpace
 open MeasureTheory

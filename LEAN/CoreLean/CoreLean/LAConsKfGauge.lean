@@ -1,7 +1,10 @@
-import CoreLean.LAConsKfCongr
-import CoreLean.LAKBounds
-import CoreLean.LAKActionU
-import CoreLean.DT4b
+module
+
+public import CoreLean.LAKBounds
+public import CoreLean.DT4b
+public import CoreLean.LAOldConstituents
+
+@[expose] public section
 
 /-! # The functions of the constituents at a gauge transform
 

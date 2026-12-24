@@ -1,6 +1,11 @@
-import CoreLean.WilsonLoop.Core.StepDataMeasurability
-import CoreLean.WilsonLoop.Core.StepInnerOuterIntegral
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.MeasurableParam
+module
+
+public import CoreLean.WilsonLoop.Core.StepDataMeasurability
+public import CoreLean.WilsonLoop.Core.StepInnerOuterIntegral
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.MeasurableParam
+public import Mathlib.MeasureTheory.Order.Group.Lattice
+
+@[expose] public section
 
 /-!
 # The change of variables of a step is Borel in its data

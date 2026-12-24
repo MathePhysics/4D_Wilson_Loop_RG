@@ -14,7 +14,11 @@
 * `dir_holder_constants`: the forms on `T^{(0)}` add `2e^{δ₀}B_g` to `eq:global-holder` and
   `2E_L(2e^{δ₀}B_g + 2e^{δ₀}B_g) = 8e^{δ₀}E_LB_g` to the first bound of `eq:global-holder-first`.
 -/
-import CoreLean.GlobalHolder
+module
+
+public import CoreLean.GlobalHolder
+
+@[expose] public section
 
 open Real
 

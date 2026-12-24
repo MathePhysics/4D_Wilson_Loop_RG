@@ -1,5 +1,9 @@
-import Mathlib.MeasureTheory.Integral.TorusIntegral
-import Mathlib.Analysis.Complex.CauchyIntegral
+module
+
+public import Mathlib.MeasureTheory.Integral.TorusIntegral
+public import Mathlib.Analysis.Complex.CauchyIntegral
+
+@[expose] public section
 
 /-! # Holomorphic maps of several variables are analytic, I: the Cauchy formula on the torus
 

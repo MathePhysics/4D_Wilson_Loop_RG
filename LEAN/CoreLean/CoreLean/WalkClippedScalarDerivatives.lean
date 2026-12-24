@@ -1,7 +1,11 @@
-import CoreLean.WalkScalarDirichletWeightedSeries
-import CoreLean.WalkProjInstG
-import CoreLean.WalkGpTKerD
-import CoreLean.WalkDirichletProjectionDiff
+module
+
+public import CoreLean.WalkScalarDirichletWeightedSeries
+public import CoreLean.WalkProjInstG
+public import CoreLean.WalkGpTKerD
+public import CoreLean.WalkDirichletProjectionDiff
+
+@[expose] public section
 
 /-! Physical scalar derivative kernels on clipped walk cubes. -/
 

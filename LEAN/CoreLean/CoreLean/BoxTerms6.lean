@@ -1,4 +1,8 @@
-import CoreLean.BoxTerms5
+module
+
+public import CoreLean.BoxTerms5
+
+@[expose] public section
 
 /-! # `lem:box-terms`(iii): the comparison of the terms of two nested boxes
 

@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.StepTermDensity
-import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.Lebesgue.Add
+module
+
+public import CoreLean.WilsonLoop.Core.StepTermDensity
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.Lebesgue.Add
+
+@[expose] public section
 
 /-!
 # The integrand of a new term is integrable — `lem:step-term`

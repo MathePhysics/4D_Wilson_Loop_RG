@@ -1,6 +1,10 @@
-import CoreLean.WalkClippedScalarMixed
-import CoreLean.WalkClippedVectorMixedHolder
-import CoreLean.WalkSecFac
+module
+
+public import CoreLean.WalkClippedScalarMixed
+public import CoreLean.WalkClippedVectorMixedHolder
+public import CoreLean.WalkSecFac
+
+@[expose] public section
 
 /-! Source Hölder moduli for the retained scalar walk factors. -/
 
@@ -54,7 +58,7 @@ theorem clipped_scalar_source_frame_modulus (D : Set Fine) (hW : WideDom T D)
   have hj₀ : j = 0 := by omega
   have hcoef : 0 ≤ B + (12 * (T.L : ℝ) * α + 2) * A := by positivity
   by_cases he : x = z
-  · rw [he, sub_self, RegularAverages.hs_zero']
+  · rw [he, sub_self, CoreLean.SupportCont.hs_zero]
     exact mul_nonneg hcoef (Real.rpow_nonneg (by positivity) _)
   have hd : Blocks.d1 x z = 1 := by
     have hp := Transports.d1_pos he

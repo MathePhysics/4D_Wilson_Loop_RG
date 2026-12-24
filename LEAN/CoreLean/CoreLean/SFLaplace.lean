@@ -8,7 +8,11 @@
 * `ZN_bound`: with the pointwise hypothesis on `𝒵` and `𝒩` of `(H2)`, `|𝒵u(z)| + |𝒩u(z)| ≤ C_*C₂Le^La_j⁻³e^{-φ(z)}M₀`.
 * `lap_bound`: the bound of `Δ_𝐔u`.
 -/
-import CoreLean.SFGradient
+module
+
+public import CoreLean.SFGradient
+
+@[expose] public section
 
 open Finset Matrix
 open scoped Matrix.Norms.L2Operator

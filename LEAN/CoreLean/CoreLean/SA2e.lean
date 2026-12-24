@@ -1,4 +1,8 @@
-import CoreLean.SA2d
+module
+
+public import CoreLean.SA2d
+
+@[expose] public section
 
 /-! # `lem:space-admissible`, SA2e: the Hölder numbers with the transports of the moved configuration
 

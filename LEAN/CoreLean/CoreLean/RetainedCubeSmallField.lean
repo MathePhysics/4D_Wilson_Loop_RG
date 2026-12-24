@@ -1,6 +1,10 @@
-import CoreLean.WalkCubeOps
-import CoreLean.PropagatorsCorGaugeTrivialAssembly
-import CoreLean.RetainedFluctuationPropagatorRegionalPlaquettes
+module
+
+public import CoreLean.WalkCubeOps
+public import CoreLean.PropagatorsCorGaugeTrivialAssembly
+public import CoreLean.RetainedFluctuationPropagatorRegionalPlaquettes
+
+@[expose] public section
 
 /-! The local sequence of a walk cube at a small field. -/
 

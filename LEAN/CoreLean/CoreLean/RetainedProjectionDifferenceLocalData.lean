@@ -1,5 +1,9 @@
-import CoreLean.RetainedProjectionDifferenceLocal
-import CoreLean.WalkBlockDirichletMiddle
+module
+
+public import CoreLean.RetainedProjectionDifferenceLocal
+public import CoreLean.WalkBlockDirichletMiddle
+
+@[expose] public section
 
 /-! Recover the local projection inputs from the small-field completion. -/
 

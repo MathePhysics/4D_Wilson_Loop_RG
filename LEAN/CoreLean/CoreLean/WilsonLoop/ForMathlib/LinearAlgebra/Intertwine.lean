@@ -1,4 +1,8 @@
-import Mathlib.Algebra.Module.Submodule.Equiv
+module
+
+public import Mathlib.Algebra.Module.Submodule.Equiv
+
+@[expose] public section
 
 /-!
 # Linear maps carried to one another by linear equivalences

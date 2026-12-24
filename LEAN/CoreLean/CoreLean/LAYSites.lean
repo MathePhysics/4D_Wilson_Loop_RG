@@ -1,10 +1,11 @@
-import CoreLean.LABallCells
-import CoreLean.GridU8
-import CoreLean.GridU10
-import CoreLean.GridU4
-import CoreLean.RemUnions
-import CoreLean.GridDG32
-import CoreLean.LACellEquiv
+module
+
+public import CoreLean.RemUnions
+public import CoreLean.GridDG32
+public import CoreLean.LACellEquiv
+public import CoreLean.LABallCells
+
+@[expose] public section
 
 /-! # The sites of the gauge-fixing terms with a given union, and their images
 
@@ -68,7 +69,7 @@ lemma near_first_cell (T : SeqDom) (P : ℕ) (hP0 : 0 < P) (hP : 2 * P < Sequenc
     c₀ ∈ StepCubes.ballCells a (T.ef x₀) ∧ T.ef (crd T 0 c₀) = c₀ ∧
       ∀ ν, |(x₀ ν - crd T 0 c₀ ν).valMinAbs| ≤ (P : ℤ) := by
   intro a c₀
-  have ha0 := a0_pos' T
+  have ha0 := CoreLean.SequenceAverages.a0_pos T
   have hapos : 0 < a := by positivity
   have hl : ellT T.L T.mT = (SequenceAverages.N0 T : ℝ) * SequenceAverages.a0 T :=
     ellT_eq_N T.Lpos (SequenceAverages.N0_eq T)
@@ -192,7 +193,8 @@ lemma ysite_exists (y : Site (MultiscaleAverages.nn (hS G.S) G.S.mT G.S.k (G.n +
   have hgc := G.gamma_corr (z := z) 0 hzX hzX0 (fun i => by simp; omega) (fun i => by simp; omega)
     (by rw [GridMaps.ofs_zero]; exact hO2 _ hzX)
   obtain ⟨y', hy'1, hy'2⟩ := hgc.1 ⟨y, by rw [GridMaps.ofs_zero], hyΓ⟩
-  exact ⟨y', by rw [hy'1, GridMaps.ofs_zero], hy'2⟩
+  have hz0 : (0 : Fin 4 → ℤ) ∘ G.τ.σ.symm = 0 := rfl
+  exact ⟨y', by rw [hy'1, hz0, GridMaps.ofs_zero], hy'2⟩
 
 include hn hn' hvd hsm hsm' in
 /-- **The fine sites of the cells about a fine site deep in `X̂` lie in `X̂`.** -/
@@ -287,9 +289,12 @@ lemma site_pre (hYL : ∀ c ∈ Y, c ∈ Lat (ellT G.T.L G.T.mT) (piSide (S := G
   have hcrd' : crd G.T' 0 c₀' = G.τ.map (crd G.T 0 c₀) := by
     rw [← hc₀e]; unfold cellMap; exact crd_ef0 _
   -- the fine site of `y'` is the image of a fine site deep in `X̂`
-  set w : Fin 4 → ℤ := fun i => (x₀' i - crd G.T' 0 c₀' i).valMinAbs with hw
+  set w' : Fin 4 → ℤ := fun i => (x₀' i - crd G.T' 0 c₀' i).valMinAbs with hw'
+  obtain ⟨w, hw⟩ : ∃ w : Fin 4 → ℤ, w = w' ∘ G.τ.σ := ⟨_, rfl⟩
+  have hww : w ∘ G.τ.σ.symm = w' := by
+    rw [hw, Function.comp_assoc, Equiv.self_comp_symm, Function.comp_id]
   set x₀ := ofs (crd G.T 0 c₀) w with hx₀
-  have hwP : ∀ i, |w i| ≤ (P : ℤ) := hnear'
+  have hwP : ∀ i, |w i| ≤ (P : ℤ) := fun i => by rw [hw]; exact hnear' _
   have hP3 : (0 : ℤ) ≤ (P : ℤ) := Int.natCast_nonneg _
   have hx₀X : ∀ v : Fin 4 → ℤ, (∀ i, |v i| ≤ 2 * (P : ℤ)) → ofs x₀ v ∈ G.X := fun v hv => by
     rw [hx₀, ofs_ofs]
@@ -305,7 +310,7 @@ lemma site_pre (hYL : ∀ c ∈ Y, c ∈ Lat (ellT G.T.L G.T.mT) (piSide (S := G
         have h3 : 2 * (3 * (P : ℤ)) < (SequenceAverages.N0 G.T : ℤ) := by exact_mod_cast hsm
         have h4 : 2 * (3 * (P : ℤ)) < (SequenceAverages.N0 G.T' : ℤ) := by exact_mod_cast hsm'
         constructor <;> linarith only [hwP i, h3, h4, hP3]
-    rw [hx₀, G.τ.map_ofs hcX hx₀in (fun i => (hsmall i).1) (fun i => (hsmall i).2), ← hcrd']
+    rw [hx₀, G.τ.map_ofs hcX hx₀in (fun i => (hsmall i).1) (fun i => (hsmall i).2), ← hcrd', hww]
     exact (ofs_vma (crd G.T' 0 c₀') x₀').symm
   -- the site of level `n` below `x₀`
   have hvdn : G.τ.isId = false → ∀ μ, ((G.S.L ^ (G.n + 0) : ℕ) : ℤ) ∣ G.τ.v μ := fun h μ =>
@@ -353,7 +358,7 @@ lemma ysite_pre (hYL : ∀ c ∈ Y, c ∈ Lat (ellT G.T.L G.T.mT) (piSide (S := 
   have hzX0 : upN (hS G.T) G.T.mT G.T.k G.n (ofs z 0) ∈ G.X := by rwa [GridMaps.ofs_zero]
   have hgc := G.gamma_corr (z := z) 0 hzX hzX0 (fun i => by simp; omega) (fun i => by simp; omega)
     (by rw [GridMaps.ofs_zero]; exact hO2 _ hzX)
-  obtain ⟨y, hy1, hy2⟩ := hgc.2 ⟨y', by rw [GridMaps.ofs_zero, hτz], hy'Γ⟩
+  obtain ⟨y, hy1, hy2⟩ := hgc.2 ⟨y', by rw [show (0 : Fin 4 → ℤ) ∘ G.τ.σ.symm = 0 from rfl, GridMaps.ofs_zero, hτz], hy'Γ⟩
   rw [GridMaps.ofs_zero] at hy1
   have hyz : MultiscaleAverages.up (hS G.S) G.S.mT G.S.k G.n y = z := hy1
   refine ⟨y, hy2, ?_, by rw [hyz]; exact hτz.symm⟩

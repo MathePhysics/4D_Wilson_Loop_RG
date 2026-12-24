@@ -1,8 +1,12 @@
-import CoreLean.RetainedCriticalRegularObservation
-import CoreLean.RetainedLandauBoxAuxiliary
-import CoreLean.RetainedLandauBoxRegular
-import CoreLean.RetainedBasePairSetting
-import CoreLean.RetainedSupportGeometry
+module
+
+public import CoreLean.RetainedCriticalRegularObservation
+public import CoreLean.RetainedLandauBoxAuxiliary
+public import CoreLean.RetainedLandauBoxRegular
+public import CoreLean.RetainedBasePairSetting
+public import CoreLean.RetainedSupportGeometry
+
+@[expose] public section
 
 /-! The auxiliary observation sequence with its terminal domain clipped
 to the inherited cells of the original sequence. -/

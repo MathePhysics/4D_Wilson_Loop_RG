@@ -1,4 +1,8 @@
-import CoreLean.LocalUnitsHoloV2
+module
+
+public import CoreLean.LocalUnitsHoloV2
+
+@[expose] public section
 
 /-! # `lem:local-units`(iii): the covariance of the units
 

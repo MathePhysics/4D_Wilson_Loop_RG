@@ -1,5 +1,9 @@
-import CoreLean.AA4a
-import CoreLean.SmallPlaquettes
+module
+
+public import CoreLean.AA4a
+public import CoreLean.SmallPlaquettes
+
+@[expose] public section
 
 /-! # `lem:argument-admissible`(ii), AA4b: one Hölder quotient of a family on the lattice
 

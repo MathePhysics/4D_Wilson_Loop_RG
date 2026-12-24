@@ -1,6 +1,10 @@
-import CoreLean.StepUnitParam
-import CoreLean.RetainedUnitLatticeDecay
-import CoreLean.ActivityCond
+module
+
+public import CoreLean.StepUnitParam
+public import CoreLean.RetainedUnitLatticeDecay
+public import CoreLean.ActivityCond
+
+@[expose] public section
 
 /-! # Operators on the `𝔤`-valued data as matrices (for the Gaussian integrals of `def:fluctuation-activities`)
 
@@ -92,7 +96,7 @@ lemma sum_eb_lie {X : Mat} (hX : X ∈ G.lie) : ∑ a, ntr (eb hG a * X) • eb 
 
 /-- An element of `𝔤^c` is the combination of the basis with its coordinates. -/
 lemma sum_eb_lieC {X : Mat} (hX : X ∈ G.lieC) : ∑ a, ntr (eb hG a * X) • eb hG a = X := by
-  have hXs : Xᴴ ∈ G.lieC := conjTranspose_mem_lieC' hX
+  have hXs : Xᴴ ∈ G.lieC := CoreLean.GaugeGroup.conjTranspose_mem_lieC hX
   have h1 : (1 / 2 : ℂ) • (X + Xᴴ) ∈ G.lie := GaugeGroup.mem_lie_iff.2
     ⟨(G.lieCSubmodule hG).smul_mem _ ((G.lieCSubmodule hG).add_mem hX hXs), by
       rw [conjTranspose_smul, conjTranspose_add, conjTranspose_conjTranspose, add_comm]; congr 1; simp⟩

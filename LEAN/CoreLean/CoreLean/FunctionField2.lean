@@ -10,13 +10,17 @@ most `(3/2)a_j` from the end of `c` in `Ω_j`. Then the distance of `Ω_j` from 
 * `E1_sq_zero`: an operator whose entries vanish unless a relation `P(c, c')` holds, with no chain `P(c, c')`, `P(c', c'')`,
   has the square zero (in the entries: `Σ_{c'}𝓔₁[c, c']𝓔₁[c', c''] = 0`).
 -/
-import Mathlib.Topology.MetricSpace.Pseudo.Defs
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Algebra.Group.Basic
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Linarith
-import Mathlib.Data.Real.Basic
+module
+
+public import Mathlib.Topology.MetricSpace.Pseudo.Defs
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Algebra.Group.Basic
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Data.Real.Basic
+
+@[expose] public section
 
 noncomputable section
 

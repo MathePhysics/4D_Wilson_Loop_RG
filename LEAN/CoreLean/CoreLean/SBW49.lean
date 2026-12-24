@@ -1,5 +1,9 @@
-import CoreLean.SBW48
-import CoreLean.WalkCalculusFinal
+module
+
+public import CoreLean.SBW48
+public import CoreLean.WalkCalculusFinal
+
+@[expose] public section
 
 /-! # `lem:scalar-block-inverse-walks`: products of three families with restrictions
 

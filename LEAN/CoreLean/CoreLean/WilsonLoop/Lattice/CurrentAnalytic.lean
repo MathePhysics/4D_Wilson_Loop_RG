@@ -1,5 +1,9 @@
-import CoreLean.CubicCauchy
-import CoreLean.SFAnalyticG
+module
+
+public import CoreLean.CubicCauchy
+public import CoreLean.SFAnalyticG
+
+@[expose] public section
 
 /-!
 # The current of an analytic family of configurations is analytic

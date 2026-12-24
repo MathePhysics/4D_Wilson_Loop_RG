@@ -1,6 +1,10 @@
-import CoreLean.ULPD
-import CoreLean.ParametrixTerms
-import CoreLean.UnitInverseAt
+module
+
+public import CoreLean.ULPD
+public import CoreLean.ParametrixTerms
+public import CoreLean.UnitInverseAt
+
+@[expose] public section
 
 /-!
 # `lem:unit-localised-positivity`(i): the three bounds

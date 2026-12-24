@@ -1,5 +1,9 @@
-import CoreLean.RetainedTripleFixedContraction
-import CoreLean.RetainedDivergenceFixedChart
+module
+
+public import CoreLean.RetainedTripleFixedContraction
+public import CoreLean.RetainedDivergenceFixedChart
+
+@[expose] public section
 
 /-! Analytic selection of the actual supported triple fixed point. -/
 

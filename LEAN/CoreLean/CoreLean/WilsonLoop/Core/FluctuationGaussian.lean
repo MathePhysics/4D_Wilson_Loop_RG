@@ -1,8 +1,12 @@
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import CoreLean.WilsonLoop.Core.GaussianFormBridge
-import CoreLean.WilsonLoop.ForMathlib.Algebra.GroupWithZero.Units.Basic
-import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.HilbertSchmidt
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.BilinearForm.Properties
+module
+
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import CoreLean.WilsonLoop.Core.GaussianFormBridge
+public import CoreLean.WilsonLoop.ForMathlib.Algebra.GroupWithZero.Units.Basic
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.HilbertSchmidt
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.BilinearForm.Properties
+
+@[expose] public section
 
 /-!
 # Fluctuation fields, the covariance of a form, and its Gaussian measure

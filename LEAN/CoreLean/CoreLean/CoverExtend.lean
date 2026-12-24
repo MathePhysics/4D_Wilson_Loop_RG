@@ -1,5 +1,9 @@
-import CoreLean.CoverTerms
-import CoreLean.PolarisationIso
+module
+
+public import CoreLean.CoverTerms
+public import CoreLean.PolarisationIso
+
+@[expose] public section
 
 /-! # The second derivatives of the small parts
 

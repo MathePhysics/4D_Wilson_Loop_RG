@@ -1,4 +1,8 @@
-import CoreLean.US10b
+module
+
+public import CoreLean.US10b
+
+@[expose] public section
 
 /-! # `lem:unit-second-entry`, US11a: the inverses of the block forms at `𝐉` and at `0`
 

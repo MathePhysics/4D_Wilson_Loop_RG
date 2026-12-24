@@ -1,5 +1,9 @@
-import CoreLean.LAFourthSpace2
-import CoreLean.LAPairTwoStep
+module
+
+public import CoreLean.LAPairTwoStep
+public import CoreLean.LAFourthSpace2
+
+@[expose] public section
 
 /-! # The potential at representatives of two pairs with one restriction to `Y`
 

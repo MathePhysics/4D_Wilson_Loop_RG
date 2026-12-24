@@ -1,5 +1,9 @@
-import CoreLean.RetainedVectorCommutatorGeometry
-import CoreLean.WalkVecCurv
+module
+
+public import CoreLean.RetainedVectorCommutatorGeometry
+public import CoreLean.WalkVecCurv
+
+@[expose] public section
 
 /-! The scaled plaquette bound and the curvature row of the vector commutator. -/
 

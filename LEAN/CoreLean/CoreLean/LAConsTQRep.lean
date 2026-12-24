@@ -1,4 +1,8 @@
-import CoreLean.LAPairRepCongr
+module
+
+public import CoreLean.LAPairRepCongr
+
+@[expose] public section
 
 /-! # The term of a constituent at two quadruples with one configuration and one second entry
 

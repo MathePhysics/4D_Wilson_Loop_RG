@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.LinearSize
-import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.Round
+module
+
+public import CoreLean.WilsonLoop.Core.LinearSize
+public import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.Round
+
+@[expose] public section
 
 /-!
 # The linear size under the contraction of `l` layers — `lem:contracted-geometry`(iii)

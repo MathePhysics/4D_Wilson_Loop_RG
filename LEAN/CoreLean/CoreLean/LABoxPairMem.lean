@@ -1,4 +1,8 @@
-import CoreLean.BoxFunction5
+module
+
+public import CoreLean.BoxFunction5
+
+@[expose] public section
 
 /-! # The pairs at which the box functions read their terms
 

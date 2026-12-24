@@ -1,7 +1,11 @@
-import CoreLean.LAVgFamily
-import CoreLean.LAConsMoveFamily
-import CoreLean.LACritQuadFamily
-import CoreLean.LATransFamily
+module
+
+public import CoreLean.LAVgFamily
+public import CoreLean.LAConsMoveFamily
+public import CoreLean.LACritQuadFamily
+public import CoreLean.LATransFamily
+
+@[expose] public section
 
 /-! # The potential at a pair along a holomorphic family of representatives and critical pairs
 

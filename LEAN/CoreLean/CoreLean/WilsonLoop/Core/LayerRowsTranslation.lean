@@ -1,7 +1,11 @@
-import CoreLean.WilsonLoop.Core.BackgroundFieldAnalytic
-import CoreLean.WilsonLoop.Core.FormPullback
-import CoreLean.WilsonLoop.Core.SequenceTranslation
-import CoreLean.WilsonLoop.Core.TorusSequenceIsoData
+module
+
+public import CoreLean.WilsonLoop.Core.BackgroundFieldAnalytic
+public import CoreLean.WilsonLoop.Core.FormPullback
+public import CoreLean.WilsonLoop.Core.SequenceTranslation
+public import CoreLean.WilsonLoop.Core.TorusSequenceIsoData
+
+@[expose] public section
 
 /-!
 # The translations of the torus sequence on the rows of the layers

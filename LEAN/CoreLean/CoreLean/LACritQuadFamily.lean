@@ -1,8 +1,12 @@
-import CoreLean.LAQuadSub
-import CoreLean.LACritDefs
-import CoreLean.SS6c
-import CoreLean.CubicCauchy
-import CoreLean.AverageHoloLogRel
+module
+
+public import CoreLean.LAQuadSub
+public import CoreLean.SS6c
+public import CoreLean.CubicCauchy
+public import CoreLean.AverageHoloLogRel
+public import CoreLean.LACritDefs
+
+@[expose] public section
 
 /-! # The quadruples of the critical pairs along a holomorphic family
 

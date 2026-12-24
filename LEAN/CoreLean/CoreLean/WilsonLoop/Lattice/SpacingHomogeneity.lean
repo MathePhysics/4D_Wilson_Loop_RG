@@ -1,5 +1,9 @@
-import CoreLean.CubicBound
-import CoreLean.PairConcrete
+module
+
+public import CoreLean.CubicBound
+public import CoreLean.PairConcrete
+
+@[expose] public section
 
 /-!
 # Homogeneity of the lattice operators in the spacing — dilation, physical dimension

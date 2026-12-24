@@ -1,7 +1,11 @@
-import CoreLean.WalkProductDist
-import CoreLean.LocalUnitsProof
-import CoreLean.WalkFieldNorm
-import CoreLean.WalkUnitsS
+module
+
+public import CoreLean.WalkProductDist
+public import CoreLean.LocalUnitsProof
+public import CoreLean.WalkFieldNorm
+public import CoreLean.WalkUnitsS
+
+@[expose] public section
 
 /-! # Supremum norms from the field norm `N_y`
 

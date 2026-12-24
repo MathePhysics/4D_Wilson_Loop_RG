@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.ActivitySumGeometry
-import CoreLean.WilsonLoop.Core.MarkedFamilies
+module
+
+public import CoreLean.WilsonLoop.Core.ActivitySumGeometry
+public import CoreLean.WilsonLoop.Core.MarkedFamilies
+
+@[expose] public section
 
 /-!
 # The geometry of the activity of a marked polymer — `eq:marked-activity-geometry`
@@ -192,9 +196,9 @@ theorem IsMarkedFamily.inter_biUnion_marksIn_nonempty (h𝔐 : IsMarkedFamily D 
 /-! ### The hypothesis on the sets `D_G` cannot be dropped -/
 
 /- The cubes `a = 0`, `b = 5 e₀` and `c = 2 e₀` of `(ℤ / 10 ℤ)⁴`. -/
-private def cxA : Fin 4 → ZMod 10 := 0
-private def cxB : Fin 4 → ZMod 10 := Pi.single 0 5
-private def cxC : Fin 4 → ZMod 10 := Pi.single 0 2
+def cxA : Fin 4 → ZMod 10 := 0
+def cxB : Fin 4 → ZMod 10 := Pi.single 0 5
+def cxC : Fin 4 → ZMod 10 := Pi.single 0 2
 
 /-- **A marked polymer with a component which meets no set `D_G ⊆ M`**: the hypothesis of
 `IsMarkedPolymer.inter_biUnion_marksIn_nonempty` that every set `D_G` with cubes in `M` lies in `M`

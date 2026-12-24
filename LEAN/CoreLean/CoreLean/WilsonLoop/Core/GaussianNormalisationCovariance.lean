@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.Core.GaussianNormalisation
+module
+
+public import CoreLean.WilsonLoop.Core.GaussianNormalisation
+
+@[expose] public section
 
 /-!
 # The gauge invariance of the Gaussian normalisation `Z^{(k)}(U)`

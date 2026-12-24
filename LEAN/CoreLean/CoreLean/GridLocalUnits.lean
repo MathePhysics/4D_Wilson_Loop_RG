@@ -1,5 +1,9 @@
-import CoreLean.GridSupQ
-import CoreLean.BlockInverseInst
+module
+
+public import CoreLean.BlockInverseInst
+public import CoreLean.GridSupQ
+
+@[expose] public section
 
 /-! # The families of one cube under grid maps (`lem:local-units`(ii))
 
@@ -17,10 +21,15 @@ open Lattices WalkLocal WalkFamilies WalkBridge PartitionUnity RetainedUnit Latt
 
 variable {N : ℕ}
 
-/-- **The transport of `1`-forms** on `Y`, componentwise. -/
+/-- **The transport of `1`-forms** on `Y`, the component of the direction `μ` to that of `σ(μ)`. -/
 def GridMap.transportF1 {T T' : SeqDom} {n : ℕ} {X : Set (Site (SequenceAverages.N0 T))} (τ : GridMap T T' n X)
     (Y : Set (Site (SequenceAverages.N0 T))) (A : Form1 N (SequenceAverages.N0 T)) : Form1 N (SequenceAverages.N0 T') :=
-  fun μ => τ.transportL Y (A μ)
+  fun μ => τ.transportL Y (A (τ.σ.symm μ))
+
+lemma GridMap.transportF1_apply {T T' : SeqDom} {n : ℕ} {X : Set (Site (SequenceAverages.N0 T))} (τ : GridMap T T' n X)
+    (Y : Set (Site (SequenceAverages.N0 T))) (A : Form1 N (SequenceAverages.N0 T)) (μ : Fin 4) :
+    τ.transportF1 Y A (τ.σ μ) = τ.transportL Y (A μ) :=
+  congrArg (fun ν => τ.transportL Y (A ν)) (τ.σ.symm_apply_apply μ)
 
 namespace WGrid
 
@@ -185,12 +194,13 @@ theorem famTransport_oner {E₁ E₂ E₁' E₂' : Type*} [NormedAddCommGroup E�
     rw [ω1r_X]
     exact enl_mono _ (by omega)
   have hok : G.CubeOK Φ.U Φ'.U ι.1.1 := by
-    refine G.cubeOK_of_region Φ.U Φ'.U ι.1.1 ι.1.2 hX fun z hz μ hzμ => ?_
+    refine G.cubeOK_of_region Φ.U Φ'.U ι.1.1 ι.1.2 hX (fun z hz μ hzμ => ?_)
+      (hEq.2.imp id fun hg z hz => hg z (hωX hz))
     have hz1 := hωX hz
     have hz2 := hωX hzμ
     have hzX := ι.2 hz1
     have hzX' := ι.2 hz2
-    have h1 := hEq.2.1 μ (G.τ.map z) ⟨z, hz1, rfl⟩
+    have h1 := hEq.1.2.1 (G.τ.σ μ) (G.τ.map z) ⟨z, hz1, rfl⟩
       (by rw [← G.τ.map_add_unit hN3 hN3' μ hzX hzX']; exact ⟨_, hz2, rfl⟩)
     rw [h1.1, (G.τ.transportQuad_map Φ hz1 hzX).1 μ]
   exact hK ι.1 _ rfl Φ Φ' hok f
@@ -344,14 +354,16 @@ theorem Qsd_transport [NeZero N] {U : Config N (SequenceAverages.N0 G.T)}
       have hw : ∀ i, |(-(bc G.T'.toDomSeq y' i - y' i).valMinAbs)| ≤ ((G.S.L ^ (G.mw + (q.1 : ℕ)) : ℕ) : ℤ) := fun i => by
         rw [abs_neg]
         exact (abs_vma_cen_sub G.T'.L _ hodd' hhN y' i).trans hh'
-      have hxw := G.near_ofs q hx1 hw (by omega)
+      have hxw := G.near_ofs q hx1 (v := (fun i => -(bc G.T'.toDomSeq y' i - y' i).valMinAbs) ∘ G.τ.σ) (fun i => hw _)
+        (by omega)
       have hxwX := hnearX _ fun i => (hxw i).trans (by omega)
       have hs : ∀ i, 2 * |(-(bc G.T'.toDomSeq y' i - y' i).valMinAbs)| < (SequenceAverages.N0 G.T : ℤ) :=
         fun i => by have := hw i; omega
       have hs' : ∀ i, 2 * |(-(bc G.T'.toDomSeq y' i - y' i).valMinAbs)| < (SequenceAverages.N0 G.T' : ℤ) :=
         fun i => by have := hw i; omega
       refine hy ⟨_, fun i => (hxw i).trans (by omega), ?_⟩
-      rw [G.τ.map_ofs hxX hxwX hs hs', hxb]
+      rw [G.τ.map_ofs hxX hxwX (fun i => hs _) (fun i => hs' _), hxb, Function.comp_assoc, Equiv.self_comp_symm,
+        Function.comp_id]
       exact (ofs_neg_vma _ y').symm
     rw [hL0]
     by_cases hy' : ∃ x, x ∈ G.X ∩ G.X ∧ G.τ.map x = y'
@@ -394,9 +406,11 @@ theorem famTransport_luD [NeZero N] (𝔔 : DomFamily (S := G.T) (hM := G.hM) (h
     subst hq'
     simp only [LinearMap.coe_toContinuousLinearMap', LinearMap.comp_apply]
     rw [G.h2_transport hok f]
-    funext μ
-    show Dfw (PairConcrete.aC G.T') Φ'.U μ _ = G.τ.transportL G.X (Dfw (PairConcrete.aC G.T) Φ.U μ _)
-    rw [Dfw_eq, Dfw_eq, G.diffSel_transport hok _ (G.h2_supp q.1 f) _, map_smul]
+    funext μ'
+    obtain ⟨μ, rfl⟩ := G.τ.σ.surjective μ'
+    rw [GridMap.transportF1_apply]
+    show Dfw (PairConcrete.aC G.T') Φ'.U (G.τ.σ μ) _ = G.τ.transportL G.X (Dfw (PairConcrete.aC G.T) Φ.U μ _)
+    rw [Dfw_eq, Dfw_eq, ← permSel_some, G.diffSel_transport hok _ (G.h2_supp q.1 f) _, map_smul]
     show ((SequenceAverages.a0 G.T' : ℝ) : ℂ)⁻¹ • _ = ((SequenceAverages.a0 G.T : ℝ) : ℂ)⁻¹ • _
     rw [G.a0_eq]
 
@@ -416,14 +430,17 @@ theorem famTransport_luDs [NeZero N] (𝔔 : DomFamily (S := G.T) (hM := G.hM) (
     simp only [LinearMap.coe_toContinuousLinearMap', LinearMap.comp_apply]
     have hH : HL (fun x => hWDir _ G.hM' G.hR' G.hD' (G.cm q.1) x ^ 2) (G.τ.transportF1 G.X A) =
         G.τ.transportF1 G.X (HL (fun x => hWDir _ G.hM G.hR G.hD q.1 x ^ 2) A) := by
-      funext ν
-      exact G.h2_transport hok (A ν)
+      funext ν'
+      obtain ⟨ν, rfl⟩ := G.τ.σ.surjective ν'
+      rw [GridMap.transportF1_apply]
+      refine Eq.trans ?_ (G.h2_transport hok (A ν))
+      exact congrArg (hmulL fun x => hWDir _ G.hM' G.hR' G.hD' (G.cm q.1) x ^ 2) (GridMap.transportF1_apply G.τ G.X A ν)
     rw [hH]
     show Ds1 (PairConcrete.aC G.T') Φ'.U _ = G.τ.transportL G.X (Ds1 (PairConcrete.aC G.T) Φ.U _)
     rw [Ds1_eq, Ds1_eq, map_sum]
-    refine Finset.sum_congr rfl fun μ _ => ?_
-    rw [map_smul]
-    show ((SequenceAverages.a0 G.T' : ℝ) : ℂ)⁻¹ • diffSel Φ'.U (some (true, μ))
+    refine (Equiv.sum_comp G.τ.σ _).symm.trans (Finset.sum_congr rfl fun μ _ => ?_)
+    rw [map_smul, GridMap.transportF1_apply]
+    show ((SequenceAverages.a0 G.T' : ℝ) : ℂ)⁻¹ • diffSel Φ'.U (permSel G.τ.σ (some (true, μ)))
         (G.τ.transportL G.X (hmulL (fun x => hWDir _ G.hM G.hR G.hD q.1 x ^ 2) (A μ))) =
       ((SequenceAverages.a0 G.T : ℝ) : ℂ)⁻¹ • G.τ.transportL G.X (diffSel Φ.U (some (true, μ))
         (hmulL (fun x => hWDir _ G.hM G.hR G.hD q.1 x ^ 2) (A μ)))

@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.InfiniteVolume
-import CoreLean.WilsonLoop.Core.TorusChain
+module
+
+public import CoreLean.WilsonLoop.Core.InfiniteVolume
+public import CoreLean.WilsonLoop.Core.TorusChain
+
+@[expose] public section
 
 /-!
 # The tori of the chain through the momenta of one torus

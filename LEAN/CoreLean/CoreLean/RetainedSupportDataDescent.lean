@@ -1,5 +1,9 @@
-import CoreLean.RetainedMinimalOrbitData
-import CoreLean.RetainedSupportCovariance
+module
+
+public import CoreLean.RetainedMinimalOrbitData
+public import CoreLean.RetainedSupportCovariance
+
+@[expose] public section
 
 /-! The data plaquettes needed by the truncation descent on a support. -/
 

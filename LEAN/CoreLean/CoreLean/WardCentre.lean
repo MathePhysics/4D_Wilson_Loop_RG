@@ -9,14 +9,18 @@ of `𝔤` is trivial, so is that of `𝔤^c`, and the commutators span `𝔤^c`:
 `WardIdentities.lean` uses the hypothesis (the core: "the value of `E^{(1)}` at each bond commutes with
 `𝔤^c` and vanishes when the centre is trivial").
 -/
-import Mathlib.RingTheory.Flat.TorsionFree
-import Mathlib.RingTheory.TotallySplit
-import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
-import Mathlib.RingTheory.HopfAlgebra.Basic
-import Mathlib.RingTheory.Coalgebra.IsFrobenius
-import Mathlib.Analysis.Complex.Polynomial.Basic
-import Mathlib.RingTheory.SimpleRing.Principal
-import CoreLean.WardIdentities
+module
+
+public import Mathlib.RingTheory.Flat.TorsionFree
+public import Mathlib.RingTheory.TotallySplit
+public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+public import Mathlib.RingTheory.HopfAlgebra.Basic
+public import Mathlib.RingTheory.Coalgebra.IsFrobenius
+public import Mathlib.Analysis.Complex.Polynomial.Basic
+public import Mathlib.RingTheory.SimpleRing.Principal
+public import CoreLean.WardIdentities
+
+@[expose] public section
 
 open Matrix
 open scoped ComplexOrder

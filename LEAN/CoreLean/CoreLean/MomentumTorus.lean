@@ -6,8 +6,12 @@ embedded by `y ↦ ny`. By part (i) (`Q_trivial_levels`, `Qprime_trivial`), `Q_k
 `p' = 2πq̃/K` with `q̃` the centred representative of `q ∈ (ℤ/K)⁴`, and those of `T^{(0)}` are `p' + 2πm`, `|m_μ| ≤ r`: the
 map `(q, m) ↦ q̃ + Km` is a bijection `(ℤ/K)⁴ × box(r) → (ℤ/nK)⁴` (`Phi_bij`).
 -/
-import CoreLean.TorusFourier
-import CoreLean.MomentumFibre
+module
+
+public import CoreLean.TorusFourier
+public import CoreLean.MomentumFibre
+
+@[expose] public section
 
 open Real Complex
 

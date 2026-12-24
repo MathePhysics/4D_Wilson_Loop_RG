@@ -1,5 +1,9 @@
-import CoreLean.PairDirichletG1
-import CoreLean.PairDirichletLayerComparison
+module
+
+public import CoreLean.PairDirichletG1
+public import CoreLean.PairDirichletLayerComparison
+
+@[expose] public section
 
 /-! The retained layer inverse for the supported fluctuation Green operator. -/
 

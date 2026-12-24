@@ -1,5 +1,9 @@
-import CoreLean.LR5
-import CoreLean.RetainedRegularTerms
+module
+
+public import CoreLean.LR5
+public import CoreLean.RetainedRegularTerms
+
+@[expose] public section
 
 /-! # The restrictions of a holomorphic family of pairs
 

@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.HilbertSchmidt
-import Mathlib.Analysis.CStarAlgebra.Matrix
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.HilbertSchmidt
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+
+@[expose] public section
 
 /-!
 # The `L²` operator norm of a matrix is at most its Frobenius norm

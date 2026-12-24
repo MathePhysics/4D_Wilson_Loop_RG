@@ -1,4 +1,8 @@
-import CoreLean.AverageHolo
+module
+
+public import CoreLean.AverageHolo
+
+@[expose] public section
 
 /-!
 # The exponent of a configuration relative to a reference configuration
@@ -58,7 +62,7 @@ def logRel (V₀ V : Config N n) : Form1 N n := fun ν z =>
 
 /-- The exponent of `V₀` relative to itself vanishes. -/
 lemma logRel_self (V₀ : Config N n) : logRel V₀ V₀ = 0 := funext fun ν => funext fun z => by
-  simp only [logRel, mul_inv_cancel, Units.val_one, AxialReference.LogM_one, smul_zero,
+  simp only [logRel, mul_inv_cancel, Units.val_one, CoreLean.LogM_one, smul_zero,
     Pi.zero_apply]
 
 /-- The exponent relative to `V₀` is continuous at `V₀`. -/

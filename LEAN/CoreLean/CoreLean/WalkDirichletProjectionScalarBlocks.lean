@@ -1,5 +1,9 @@
-import CoreLean.WalkBlockDirichletFar
-import CoreLean.WalkBlockDirichletComm
+module
+
+public import CoreLean.WalkBlockDirichletFar
+public import CoreLean.WalkBlockDirichletComm
+
+@[expose] public section
 
 /-! Order-four block kernels for the scalar projection comparison. -/
 

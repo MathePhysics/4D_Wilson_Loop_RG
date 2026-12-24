@@ -1,4 +1,8 @@
-import CoreLean.PB2
+module
+
+public import CoreLean.PB2
+
+@[expose] public section
 
 /-! # `lem:unit-second-entry`, US6a: the layer inverse of a compressed inverse on the torus
 

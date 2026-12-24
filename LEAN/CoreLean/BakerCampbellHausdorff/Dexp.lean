@@ -1,8 +1,12 @@
-import BakerCampbellHausdorff.Operators
-import Mathlib.Analysis.Calculus.Deriv.Mul
-import Mathlib.Analysis.Calculus.SmoothSeries
-import Mathlib.Analysis.Normed.Ring.InfiniteSum
-import Mathlib.Data.Nat.Choose.Sum
+module
+
+public import BakerCampbellHausdorff.Operators
+public import Mathlib.Analysis.Calculus.Deriv.Mul
+public import Mathlib.Analysis.Calculus.SmoothSeries
+public import Mathlib.Analysis.Normed.Ring.InfiniteSum
+public import Mathlib.Data.Nat.Choose.Sum
+
+@[expose] public section
 
 /-!
 # The derivative of the exponential map of a Banach algebra

@@ -1,5 +1,9 @@
-import CoreLean.LDR1
-import CoreLean.LP5n
+module
+
+public import CoreLean.LDR1
+public import CoreLean.LP5n
+
+@[expose] public section
 
 /-! # `lem:derived-real-part`, LDR2: the statement on a sequence with the support `Y`
 

@@ -1,4 +1,8 @@
-import CoreLean.PhiBox
+module
+
+public import CoreLean.PhiBox
+
+@[expose] public section
 
 /-! # `Φ_□` reads the field on the plaquettes of its weight only
 

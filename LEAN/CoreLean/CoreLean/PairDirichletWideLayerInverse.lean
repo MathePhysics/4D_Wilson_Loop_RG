@@ -1,5 +1,9 @@
-import CoreLean.PairDirichletReferenceLayer
-import CoreLean.PairDirichletBackgroundDisc
+module
+
+public import CoreLean.PairDirichletReferenceLayer
+public import CoreLean.PairDirichletBackgroundDisc
+
+@[expose] public section
 
 /-! The layer inverse with the real reference and background disc supplied by wide-field regularity. -/
 

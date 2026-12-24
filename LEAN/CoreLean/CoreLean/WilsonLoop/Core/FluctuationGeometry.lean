@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.Core.FluctuationIntegral
-import CoreLean.WilsonLoop.Core.RegularFields
-import CoreLean.WilsonLoop.Core.StepRegions
+module
+
+public import CoreLean.WilsonLoop.Core.FluctuationIntegral
+public import CoreLean.WilsonLoop.Core.RegularFields
+public import CoreLean.WilsonLoop.Core.StepRegions
+
+@[expose] public section
 
 /-!
 # The cube geometry of the data of a fluctuation integral — `def:fluctuation-activities`(ii),(iii)

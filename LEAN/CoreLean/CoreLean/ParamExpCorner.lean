@@ -1,4 +1,8 @@
-import CoreLean.ParamExpFace
+module
+
+public import CoreLean.ParamExpFace
+
+@[expose] public section
 
 /-! # The terms of the parameter expansion from the corner values
 

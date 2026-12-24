@@ -3,8 +3,12 @@
 `Q'G'²Q'^*` at the concrete operator (`blockInv_isUnit`), and the symmetry of `G` with respect to the pairing of
 `1`-forms (`Gs_symm_of`, from `SequenceSymmetry.Gs_symm` with `Gp_exists`, `blockInv_isUnit`, `Gs_exists`).
 -/
-import CoreLean.SFL2Dual
-import CoreLean.SequenceSymmetry
+module
+
+public import CoreLean.SFL2Dual
+public import CoreLean.SequenceSymmetry
+
+@[expose] public section
 
 open Matrix Complex
 open scoped Matrix.Norms.L2Operator
@@ -73,9 +77,9 @@ theorem blockInv_isUnit [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (X : Fin
   have hWi : ∀ y ∈ detB S.toDomSeq, ∀ x ∈ Blk S.toDomSeq (jj y) y, ∀ Z,
       piProj hG (Ad (W y x)⁻¹ Z) = Ad (W y x)⁻¹ (piProj hG Z) := fun y hy x hx Z => by
     have h := hW y hy x hx (Ad (W y x)⁻¹ Z)
-    rw [← Ad_mul, mul_inv_cancel, BlockAverageTransports.Ad_one] at h
+    rw [← Ad_mul, mul_inv_cancel, CoreLean.Ad_one] at h
     have h2 := congrArg (Ad (W y x)⁻¹) h
-    rw [← Ad_mul, inv_mul_cancel, BlockAverageTransports.Ad_one] at h2
+    rw [← Ad_mul, inv_mul_cancel, CoreLean.Ad_one] at h2
     exact h2.symm
   have hE : ∀ μ, QpL S W (extBL S (πB μ)) = π (QpL S W (extBL S μ)) := fun μ => by
     funext x

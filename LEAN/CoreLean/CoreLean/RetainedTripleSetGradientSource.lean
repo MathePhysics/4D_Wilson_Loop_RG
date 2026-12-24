@@ -1,6 +1,10 @@
-import CoreLean.RetainedTripleSetWeightedCorrections
-import CoreLean.RetainedTripleSetCubicBounds
-import CoreLean.RetainedPotentialFormula
+module
+
+public import CoreLean.RetainedTripleSetWeightedCorrections
+public import CoreLean.RetainedTripleSetCubicBounds
+public import CoreLean.RetainedPotentialFormula
+
+@[expose] public section
 
 /-! The physical gradient and its three source parts on the supported triple. -/
 

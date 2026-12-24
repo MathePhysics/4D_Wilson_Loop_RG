@@ -1,4 +1,8 @@
-import CoreLean.TermGeometry2
+module
+
+public import CoreLean.TermGeometry2
+
+@[expose] public section
 
 /-! # `lem:term-geometry`(iv)
 

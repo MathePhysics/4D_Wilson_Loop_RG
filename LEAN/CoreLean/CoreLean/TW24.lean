@@ -1,6 +1,10 @@
-import CoreLean.TW23
-import CoreLean.TW2
-import CoreLean.SupW22
+module
+
+public import CoreLean.TW23
+public import CoreLean.TW2
+public import CoreLean.SupW22
+
+@[expose] public section
 
 /-! # `lem:transposed-walks` at `Ω_D = 𝕋`
 
@@ -125,7 +129,7 @@ theorem transposed_walks_T (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.Li
   set Ct := max (max 1 Cw2) (max (2 * BiL) (max (2 * BId) (2 * B3))) with hCtdef
   have hCwS : CwOf S N C₁ C₂ = CwOf R₀ N C₁ C₂ := CwOf_congr hSL N C₁ C₂
   have hCw2S : Cw2 = CwOf S N C₁ C₂ + BbOf S N C₁ C₂ * S.toContSeq.c1 (3 / 16) (dsf0 S) := by
-    rw [hCw2, hCwS, BbOf_congr hSL, c1_congrL hSL, hds]
+    rw [hCw2, hCwS, BbOf_congr hSL, CoreLean.SFBounds.c1_congr hSL, hds]
   have hCw2Ct : Cw2 ≤ Ct := le_trans (le_max_right _ _) (le_max_left _ _)
   have hcondS : 2 * (((5 ^ 4 + 3 ^ 4 + (2 * S.L + 3) ^ 4 : ℕ)) : ℝ) * Cw2 ≤ (S.L : ℝ) ^ S.mM := by
     have e : (((5 ^ 4 + 3 ^ 4 + (2 * S.L + 3) ^ 4 : ℕ)) : ℝ) = (5 : ℝ) ^ 4 + 3 ^ 4 + (2 * (S.L : ℝ) + 3) ^ 4 := by

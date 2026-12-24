@@ -7,8 +7,12 @@ norm `eq:holder`, formed with the transports of the configuration, satisfies `�
 (`holderNorm_gauge_unitary`: along a shortest path `γ` from `x` to `x'`, `U^u(γ) = u(x)U(γ)u(x')⁻¹`); and `D^*_𝐔K` of
 a family of `1`-forms is covariant (`DsUc_gauge`).
 -/
-import CoreLean.SFAssemblyLoc
-import CoreLean.HolderNorm
+module
+
+public import CoreLean.SFAssemblyLoc
+public import CoreLean.HolderNorm
+
+@[expose] public section
 
 open Finset Matrix
 open scoped Matrix.Norms.L2Operator
@@ -137,32 +141,19 @@ lemma Ds1_gauge' (a : ℂ) (U : Config N n) (u : Site n → GLN) (A : Fin 4 → 
 
 /-! ### The pairings, the compressed kernels, and the compressions -/
 
-lemma ntr_Ad_mul (W : GLN) (X Y : Mat) : ntr (Ad W X * Ad W Y) = ntr (X * Y) := by
-  unfold Ad
-  have e : ((W : Mat) * X * ((W⁻¹ : GLN) : Mat)) * ((W : Mat) * Y * ((W⁻¹ : GLN) : Mat)) =
-      (W : Mat) * (X * Y) * ((W⁻¹ : GLN) : Mat) := by
-    simp only [Matrix.mul_assoc]
-    rw [← Matrix.mul_assoc ((W⁻¹ : GLN) : Mat) (W : Mat), Units.inv_mul, Matrix.one_mul]
-  rw [e, ntr_mul_comm, ← Matrix.mul_assoc, Units.inv_mul, Matrix.one_mul]
-
-/-- The pairings `Σ w tr(fg)` are invariant under a pointwise conjugation. -/
-lemma wpair_Ad {ι : Type*} [Fintype ι] (w : ι → ℂ) (v : ι → GLN) (f g : ι → Mat) :
-    ConcretePairing.wpair w (fun i => Ad (v i) (f i)) (fun i => Ad (v i) (g i)) = ConcretePairing.wpair w f g := by
-  simp only [ConcretePairing.wpair_apply, ntr_Ad_mul]
-
 lemma pairForm0_AdF0 (a : ℂ) (u : Site n → GLN) (f g : Site n → Mat) :
     SequenceOperators.pairForm0 a (AdF0 u f) (AdF0 u g) = SequenceOperators.pairForm0 a f g :=
-  wpair_Ad _ u f g
+  CoreLean.SFCov.wpair_Ad _ u f g
 
 lemma pairForm1_AdF1 (a : ℂ) (u : Site n → GLN) (A B : Fin 4 → Site n → Mat) :
     ConcretePairing.pairForm1 a (AdF1 u A) (AdF1 u B) = ConcretePairing.pairForm1 a A B := by
   simp only [ConcretePairing.pairForm1_apply']
-  exact Finset.sum_congr rfl fun μ _ => wpair_Ad _ u (A μ) (B μ)
+  exact Finset.sum_congr rfl fun μ _ => CoreLean.SFCov.wpair_Ad _ u (A μ) (B μ)
 
 lemma pairB_Ad (S : SeqDom) (u : Site (SequenceAverages.N0 S) → GLN) (μ ν : SequenceIndex.BPt S → Mat) :
     SequenceIndex.pairB S N (fun y => Ad (SFCov.uB S u y) (μ y)) (fun y => Ad (SFCov.uB S u y) (ν y)) =
       SequenceIndex.pairB S N μ ν :=
-  wpair_Ad _ _ μ ν
+  CoreLean.SFCov.wpair_Ad _ _ μ ν
 
 /-- **The compressed kernel of a conjugate**: if `A` is invertible with inverse `B` and commutes with `P`, and
 `T'A = AT`, then `ckern P T' = A ckern P T B`, a unit with `ckern P T`. -/

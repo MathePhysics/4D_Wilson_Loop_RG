@@ -1,7 +1,11 @@
-import CoreLean.CubeInv4
-import CoreLean.NearStep6
-import CoreLean.CubeHRep
-import CoreLean.CubeGaugeChartStatement
+module
+
+public import CoreLean.CubeInv4
+public import CoreLean.NearStep6
+public import CoreLean.CubeHRep
+public import CoreLean.CubeGaugeChartStatement
+
+@[expose] public section
 
 /-! # `lem:cube-terms`: the gauge of the cube has its values in `G^c`
 

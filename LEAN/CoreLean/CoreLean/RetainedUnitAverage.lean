@@ -1,5 +1,9 @@
-import CoreLean.RelativeAverageParts
-import CoreLean.RelativeAverageLocal
+module
+
+public import CoreLean.RelativeAverageParts
+public import CoreLean.RelativeAverageLocal
+
+@[expose] public section
 
 /-!
 # The average on the unit lattice at one coarse bond

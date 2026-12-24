@@ -1,5 +1,9 @@
-import CoreLean.WalkDirichletWideHolderTransport
-import CoreLean.HolderCube
+module
+
+public import CoreLean.WalkDirichletWideHolderTransport
+public import CoreLean.HolderCube
+
+@[expose] public section
 
 /-! Change of gauge transports in the local Hölder norms. -/
 

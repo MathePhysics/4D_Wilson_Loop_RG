@@ -1,7 +1,11 @@
-import CoreLean.WilsonLoop.Core.BlockAverageAnalytic
-import CoreLean.WilsonLoop.Core.RealUnitAverage
-import CoreLean.WilsonLoop.Core.StepUnitData
-import CoreLean.WilsonLoop.Lattice.ConfigAnalytic
+module
+
+public import CoreLean.WilsonLoop.Core.BlockAverageAnalytic
+public import CoreLean.WilsonLoop.Core.RealUnitAverage
+public import CoreLean.WilsonLoop.Core.StepUnitData
+public import CoreLean.WilsonLoop.Lattice.ConfigAnalytic
+
+@[expose] public section
 
 /-!
 # The averages `M^j` and the maps `L q_c` are holomorphic in the configuration

@@ -1,11 +1,15 @@
-import CoreLean.CubeGaugeParts
-import CoreLean.CubeGaugeChartStatement
-import CoreLean.CubeHolder
-import CoreLean.CubeFieldNorm
-import CoreLean.CubeBlockClause
-import CoreLean.CubeIdentityRep
-import CoreLean.CubeHRep
-import CoreLean.CubeFactor
+module
+
+public import CoreLean.CubeGaugeParts
+public import CoreLean.CubeGaugeChartStatement
+public import CoreLean.CubeHolder
+public import CoreLean.CubeFieldNorm
+public import CoreLean.CubeBlockClause
+public import CoreLean.CubeIdentityRep
+public import CoreLean.CubeHRep
+public import CoreLean.CubeFactor
+
+@[expose] public section
 
 /-! # `prop:cube-gauge`, CG11: the proposition
 

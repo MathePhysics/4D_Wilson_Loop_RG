@@ -1,4 +1,8 @@
-import CoreLean.RetainedWalkCube
+module
+
+public import CoreLean.RetainedWalkCube
+
+@[expose] public section
 
 /-! The signed product identities on the physical walk cube. -/
 
@@ -56,8 +60,10 @@ theorem retained_walk_cube_leibniz
       exact (mul_le_mul_of_nonneg_right (by exact_mod_cast hdist : (Blocks.dinf e.plus x : ℝ) ≤ 1)
         (eta_pos S.Lpos).le).trans_eq (one_mul _)
     have hplus : e.plus ∈ tcube S j c 5 := by
-      change dist (S.ef x) c ≤ ((1 : ℝ) + 1) * sM S j at hx
-      change dist (S.ef e.plus) c ≤ ((5 : ℝ) + 1) * sM S j
+      change dist (S.ef x) c ≤ (((1 : ℕ) : ℝ) + 1) * sM S j at hx
+      rw [Nat.cast_one] at hx
+      change dist (S.ef e.plus) c ≤ (((5 : ℕ) : ℝ) + 1) * sM S j
+      rw [Nat.cast_ofNat]
       linarith only [dist_triangle (S.ef e.plus) (S.ef x) c, hx, he, hη, sM_pos (S := S) j]
     have hEnds : ∀ d ∈ [e], d.site ∈ tcube S j c 5 ∧ d.plus ∈ tcube S j c 5 := by
       intro d hd

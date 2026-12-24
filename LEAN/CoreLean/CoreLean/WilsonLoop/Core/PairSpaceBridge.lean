@@ -1,6 +1,10 @@
-import CoreLean.WideClassCover
-import CoreLean.WilsonLoop.Core.LayerPairSpace
-import CoreLean.WilsonLoop.Core.SequenceNorms
+module
+
+public import CoreLean.WideClassCover
+public import CoreLean.WilsonLoop.Core.LayerPairSpace
+public import CoreLean.WilsonLoop.Core.SequenceNorms
+
+@[expose] public section
 
 /-!
 # The spaces of pairs and upstream's cubes of the classes — bridges

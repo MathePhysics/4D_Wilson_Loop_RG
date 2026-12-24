@@ -1,6 +1,9 @@
-import CoreLean.LABox7
-import CoreLean.LACubeMoved
-import CoreLean.LABoxPairMem
+module
+
+public import CoreLean.LABoxPairMem
+public import CoreLean.LABox7
+
+@[expose] public section
 
 /-! # The numbers `𝖼^Z` of corresponding boxes, in the divisibility form
 
@@ -83,11 +86,13 @@ theorem zoneH_mapN (hGc : IsClosed Gg.mats) {j : ℕ}
       2 * ((7 * SequenceAverages.hS (minimalSeq G.T Q.P.m₁ Q.mc (Z) j hj Q.mc_le) + 2 : ℕ) : ℤ) <
       (MultiscaleAverages.nn (SequenceAverages.hS (minimalSeq G.T' Q.P.m₁ Q.mc (Z') j hj' hmcS))
         G.T'.mT G.T'.k i : ℤ))
+    -- for permuted directions: the tori are larger than the averaging paths
+    (hnn : G.τ.σ = 1 ∨ ∀ l, 4 * SequenceAverages.hS G.T + 4 ≤ MultiscaleAverages.nn (SequenceAverages.hS G.T) G.T.mT G.T.k l)
     -- the data
     (B : LBond (zoneT G.S Q Z j hj) → Mat) (hB : ‖B‖ < Q.P.C_d * cubeEps G.S Q) (hBl : ∀ d, B d ∈ Gg.lieC)
     (hBz : zeroOff (minimalSeq G.T Q.P.m₁ Q.mc Z j hj Q.mc_le) (G.T.ef ⁻¹' Z) B = B)
     {x : Site (SequenceAverages.N0 G.T)} (hx : x ∈ G.X) (μ : Fin 4) :
-    zoneH c' (G.rowMap (m₁ := Q.P.m₁) (mc := Q.mc) hj hj' Q.mc_le hmcS Z Z' hW hΩ hΩX hmM hsm hsm' B) μ
+    zoneH c' (G.rowMap (m₁ := Q.P.m₁) (mc := Q.mc) hj hj' Q.mc_le hmcS Z Z' hW hΩ hΩX hmM hsm hsm' B) (G.τ.σ μ)
       (G.τ.map x) = zoneH c B μ x := by
   -- the bases and the data of the trivial configurations
   have hbase : supportedConfigValue (zoneT G.S Q Z j hj) (SeqDom.ef (zoneT G.S Q Z j hj) ⁻¹' Z)
@@ -98,7 +103,16 @@ theorem zoneH_mapN (hGc : IsClosed Gg.mats) {j : ℕ}
     scv_restrict_one _ _
   have hV₀ := fun d hd hend => G.layerData_push' hj hj' Q.mc_le hmcS (Z) (Z') hW hΩ hΩX
     hmM hsm hsm' hrad (zoneOne G.S Q Z j hj) hWW (zoneOne G.S' (Q.transport G.S' G.hL hSmM hmcS) Z' j hj')
-    (fun μ x _ => G.zoneOne_map Q _ hj hj' Z Z' μ x) d hd hend
+    (fun μ x _ => G.zoneOne_map Q _ hj hj' Z Z' (G.τ.σ μ) μ x) d hd hend
+  have hgd : G.τ.σ = 1 ∨ DataGood (minimalSeq G.T Q.P.m₁ Q.mc Z j hj Q.mc_le) (zoneV0 G.S Q Z j hj) ∧
+      ∀ l, 4 * SequenceAverages.hS (minimalSeq G.T Q.P.m₁ Q.mc Z j hj Q.mc_le) + 4 ≤
+        MultiscaleAverages.nn (SequenceAverages.hS (minimalSeq G.T Q.P.m₁ Q.mc Z j hj Q.mc_le))
+          (minimalSeq G.T Q.P.m₁ Q.mc Z j hj Q.mc_le).mT (minimalSeq G.T Q.P.m₁ Q.mc Z j hj Q.mc_le).k l :=
+    hnn.imp_right fun h => ⟨by
+      have e := dataGood_one (N := N) (minimalSeq G.T Q.P.m₁ Q.mc Z j hj Q.mc_le)
+      have e0 : zoneV0 G.S Q Z j hj = layerData (minimalSeq G.T Q.P.m₁ Q.mc Z j hj Q.mc_le) oneC :=
+        congrArg (layerData (minimalSeq G.T Q.P.m₁ Q.mc Z j hj Q.mc_le)) hbase
+      rw [e0]; exact e, h⟩
   have hInner₁ := c.inner
   have hInner₂ := c'.inner
   have hCov₁ := c.cov
@@ -107,7 +121,7 @@ theorem zoneH_mapN (hGc : IsClosed Gg.mats) {j : ℕ}
   rw [hbase'] at hInner₂ hCov₂
   have key := G.movedForm_transportN Q.P hj hj' Q.mc_le hmcS (Z) (Z') Q.m₁_le hΩ hΩX hmM
     hsm hsm' hGc n' hvdN hmn' hW hWW.symm (zoneΩ G.S Q Z j hj) (zoneΩ G.S' (Q.transport G.S' G.hL hSmM hmcS) Z' j hj')
-    hRM c.hΩ c'.hΩ hΩDX hΩDD R hR1 hbox hRN hRN' hRR hRrad hRb hRs hRs' hNbig hNbig' _ _ hV₀ c.D c.F₀ c'.D c'.F₀
+    hRM c.hΩ c'.hΩ hΩDX hΩDD R hR1 hbox hRN hRN' hRR hRrad hRb hRs hRs' hNbig hNbig' _ _ hV₀ hgd c.D c.F₀ c'.D c'.F₀
     hInner₁ hInner₂ hCov₁ hCov₂ hW hΩW B (lt_min hB hB) hBl
     hBz hx μ
   erw [hWW] at key
@@ -166,6 +180,8 @@ theorem boxFn_triple_rowMapN (hGc : IsClosed Gg.mats) {j : ℕ}
       2 * ((7 * SequenceAverages.hS (minimalSeq G.T Q.P.m₁ Q.mc (Z) j hj Q.mc_le) + 2 : ℕ) : ℤ) <
       (MultiscaleAverages.nn (SequenceAverages.hS (minimalSeq G.T' Q.P.m₁ Q.mc (Z') j hj' hmcS))
         G.T'.mT G.T'.k i : ℤ))
+    -- for permuted directions: the tori are larger than the averaging paths
+    (hnn : G.τ.σ = 1 ∨ ∀ l, 4 * SequenceAverages.hS G.T + 4 ≤ MultiscaleAverages.nn (SequenceAverages.hS G.T) G.T.mT G.T.k l)
     (E : ℕ → TermFamily (N := N) G.S) (E' : ℕ → TermFamily (N := N) G.S')
     {X : Set (Tor (ellT G.S.L G.S.mT))} {X' : Set (Tor (ellT G.S'.L G.S'.mT))} (hXX : fineSet G.T X ⊆ G.X)
     (hXX' : G.τ.map '' fineSet G.T X = fineSet G.T' X') (z : Tor (ellT G.S.L G.S.mT)) (z' : Tor (ellT G.S'.L G.S'.mT))
@@ -185,9 +201,9 @@ theorem boxFn_triple_rowMapN (hGc : IsClosed Gg.mats) {j : ℕ}
   refine nearTerm_map c c' (E j) (E' j) hXX hXX' z z' y _ hE fun x hx w hw => ⟨hX4 x hx w hw, fun μ => ?_⟩
   refine zoneE_map c c' _ _ ?_
   have e := G.dataL_projL_rowMap (m₁ := Q.P.m₁) (mc := Q.mc) hj hj' Q.mc_le hmcS Z Z' hW hΩ hΩX hmM hsm hsm' y
-  refine (congrArg (fun B => zoneH c' B μ (G.τ.map (ofs x w))) e).trans ?_
+  refine (congrArg (fun B => zoneH c' B (G.τ.σ μ) (G.τ.map (ofs x w))) e).trans ?_
   exact G.zoneH_mapN hGc Q hj hj' hSmM hmcS Z Z' c c' hW hWW hΩ hΩX hmM n' hvdN hmn' hsm hsm' hrad hRM hΩDX hΩDD hΩW R hR1 hbox hRN
-        hRN' hRR hRrad hRb hRs hRs' hNbig hNbig' (dataL hG _ y) hy (fun d => (y d).2) hyz
+        hRN' hRR hRrad hRb hRs hRs' hNbig hNbig' hnn (dataL hG _ y) hy (fun d => (y d).2) hyz
     (hX4 x hx w hw) μ
 
 /-- **The action terms of corresponding base sites at carried data agree** (`actionW_hBase_map`, `zoneE_map`,
@@ -242,6 +258,8 @@ theorem boxFn_pair_rowMapN (hGc : IsClosed Gg.mats) {j : ℕ}
       2 * ((7 * SequenceAverages.hS (minimalSeq G.T Q.P.m₁ Q.mc (Z) j hj Q.mc_le) + 2 : ℕ) : ℤ) <
       (MultiscaleAverages.nn (SequenceAverages.hS (minimalSeq G.T' Q.P.m₁ Q.mc (Z') j hj' hmcS))
         G.T'.mT G.T'.k i : ℤ))
+    -- for permuted directions: the tori are larger than the averaging paths
+    (hnn : G.τ.σ = 1 ∨ ∀ l, 4 * SequenceAverages.hS G.T + 4 ≤ MultiscaleAverages.nn (SequenceAverages.hS G.T) G.T.mT G.T.k l)
     (E : ℕ → TermFamily (N := N) G.S) (E' : ℕ → TermFamily (N := N) G.S')
     (z : Site (SequenceAverages.N0 G.T))
     (hdeep : ∀ w : Fin 4 → ℤ, (∀ ν, |w ν| ≤ ((G.S.L ^ j : ℕ) : ℤ) + 1) → ofs z w ∈ G.X)
@@ -260,9 +278,9 @@ theorem boxFn_pair_rowMapN (hGc : IsClosed Gg.mats) {j : ℕ}
   refine G.actionW_hBase_map j z hdeep hcs hcs' _ _ fun x hx w hw => ⟨hX3 x hx w hw, fun μ => ?_⟩
   refine zoneE_map c c' _ _ ?_
   have e := G.dataL_projL_rowMap (m₁ := Q.P.m₁) (mc := Q.mc) hj hj' Q.mc_le hmcS Z Z' hW hΩ hΩX hmM hsm hsm' y
-  refine (congrArg (fun B => zoneH c' B μ (G.τ.map (ofs x w))) e).trans ?_
+  refine (congrArg (fun B => zoneH c' B (G.τ.σ μ) (G.τ.map (ofs x w))) e).trans ?_
   exact G.zoneH_mapN hGc Q hj hj' hSmM hmcS Z Z' c c' hW hWW hΩ hΩX hmM n' hvdN hmn' hsm hsm' hrad hRM hΩDX hΩDD hΩW R hR1 hbox hRN
-        hRN' hRR hRrad hRb hRs hRs' hNbig hNbig' (dataL hG _ y) hy (fun d => (y d).2) hyz
+        hRN' hRR hRrad hRb hRs hRs' hNbig hNbig' hnn (dataL hG _ y) hy (fun d => (y d).2) hyz
     (hX3 x hx w hw) μ
 
 end A
@@ -275,7 +293,7 @@ variable {Gg : GaugeGroup N} {hG : Gg.LieInput}
 theorem boxInt_map_full_tripleN (hGc : IsClosed Gg.mats) (hconn : IsConnected (Gg.carrier : Set Matˣ)) (R₀ : SeqDom)
     (P₀ : DerivedConstants hG R₀.L) (hP₀ : P₀.Good) :
     ∃ a c₂₀ c₀ K₀ : ℝ, 0 < a ∧ 0 < c₂₀ ∧ 0 < c₀ ∧ 0 ≤ K₀ ∧
-    ∀ (G : WGrid) {j : ℕ}
+    ∀ (G : WGrid) [G.DirFixed] {j : ℕ}
     (Q : PairSetting hG G.S) (hj : j ≤ G.S.k) (hj' : j ≤ G.S'.k) (hSmM : G.S'.mM = G.S.mM)
     (hmcS : Q.mc ≤ G.S'.mT)
     (Z : Set (Tor (ellT G.S.L G.S.mT))) (Z' : Set (Tor (ellT G.S'.L G.S'.mT)))
@@ -362,7 +380,7 @@ theorem boxInt_map_full_tripleN (hGc : IsClosed Gg.mats) (hconn : IsConnected (G
   obtain ⟨aZ, cZ, haZ, hcZ, hZP⟩ := zone_pair_mem Gg hG hGc hconn R₀ P₀ hP₀
   obtain ⟨c₀, K₀, hc₀, hK₀, hBS⟩ := boxB_line_sizes Gg hG hGc R₀ P₀ hP₀
   refine ⟨min a aZ, min c₂₀ cZ, c₀, K₀, lt_min ha haZ, lt_min hc₂₀ hcZ, hc₀, hK₀, ?_⟩
-  intro G j Q hj hj' hSmM hmcS Z Z' c c' hW hWW hΩ hΩX hmM n' hvdN hmn' hsm hsm' hrad hRM hΩDX hΩDD hΩW R hR1 hbox hRN hRN'
+  intro G _ j Q hj hj' hSmM hmcS Z Z' c c' hW hWW hΩ hΩX hmM n' hvdN hmn' hsm hsm' hrad hRM hΩDX hΩDD hΩW R hR1 hbox hRN hRN'
     hRR hRrad hRb hRs hRs' hNbig hNbig' hSL hSame hϱ hM hβd nd hnk hnk' hj1 hjn hZ hZ' α₀ α₁ hα₀ hα₁ hα₀a hα₁a E₀ κ
     T T' E E' hET hET' X X' hXl hXl' hfar hfar' z z' hz hz' hXX hXX' hE hX4 h A δA h' A' δA' hhA hAl hhl hAl' hhl' α
     γ hγ hα hαγ hAb hhb hρ2 hρr
@@ -385,7 +403,7 @@ theorem boxInt_map_full_tripleN (hGc : IsClosed Gg.mats) (hconn : IsConnected (G
     fun μ x' hx' => by
       have hx'' : x' ∈ bondsOf (G.τ.map '' (G.T.ef ⁻¹' Z)) μ := by rw [hWW]; exact hx'
       obtain ⟨x, hxZ, rfl⟩ := hx''.1
-      exact ⟨x, (supportBond_map_iff (G := G) hW (hW hxZ) μ).1 hx'', rfl⟩
+      exact ⟨x, (supportBond_map_iff (G := G) hW (hW hxZ) μ).1 (by rw [G.σ_fix μ]; exact hx''), rfl⟩
   have hAb' : ∀ μ x', x' ∈ bondsOf (fineSet G.S' Z') μ → sp G.S'.L G.S'.k j * ‖A' μ x'‖ ≤ α := fun μ x' hx' => by
     obtain ⟨x, hx, rfl⟩ := hpre μ x' hx'
     rw [hsp, (hhA μ x hx).2.1]
@@ -409,7 +427,7 @@ theorem boxInt_map_full_tripleN (hGc : IsClosed Gg.mats) (hconn : IsConnected (G
     exact ((hBF G.S' (Q.transport G.S' G.hL hSmM hmcS) hSL' hSame hϱ hM' hβd hnk' hj1 hjn hZ' c' hXl' hfar' hα₀ hα₁ hα₀a
         hα₁a T' z' hz').1 y (lt_of_le_of_lt hy hρ2)).1.differentiableAt
   exact G.boxInt_map_sized Q hj hj' hSmM hmcS Z Z' hW hWW hΩ hΩX hmM hsm hsm' hrad _ _ (min (Q.P.C_d * cubeEps G.S Q) (2 * cZ * min α₀ α₁))
-    (fun y hy hyz => G.boxFn_triple_rowMapN hGc Q hj hj' hSmM hmcS Z Z' c c' hW hWW hΩ hΩX hmM n' hvdN hmn' hsm hsm' hrad hRM hΩDX hΩDD hΩW R hR1 hbox hRN hRN' hRR hRrad hRb hRs hRs' hNbig hNbig' E E' hXX hXX' z z' hX4 y (hy.trans_le (min_le_left _ _)) hyz
+    (fun y hy hyz => G.boxFn_triple_rowMapN hGc Q hj hj' hSmM hmcS Z Z' c c' hW hWW hΩ hΩX hmM n' hvdN hmn' hsm hsm' hrad hRM hΩDX hΩDD hΩW R hR1 hbox hRN hRN' hRR hRrad hRb hRs hRs' hNbig hNbig' (Or.inl DirFixed.σ_eq) E E' hXX hXX' z z' hX4 y (hy.trans_le (min_le_left _ _)) hyz
       (hE _ (hZP G.S Q hSL hSame hϱ hM hβd hnk hj1 hjn hZ c hXl hfar hα₀ hα₁ hα₀Z hα₁Z T z hz y
         (by rw [← norm_dataL]; exact hy.trans_le (min_le_right _ _))
         (by rw [← norm_dataL]; exact hy.trans_le (min_le_left _ _)))))
@@ -420,7 +438,7 @@ theorem boxInt_map_full_tripleN (hGc : IsClosed Gg.mats) (hconn : IsConnected (G
 theorem boxInt_map_full_pairN (hGc : IsClosed Gg.mats) (hconn : IsConnected (Gg.carrier : Set Matˣ)) (R₀ : SeqDom)
     (P₀ : DerivedConstants hG R₀.L) (hP₀ : P₀.Good) :
     ∃ a c₂₀ c₀ K₀ : ℝ, 0 < a ∧ 0 < c₂₀ ∧ 0 < c₀ ∧ 0 ≤ K₀ ∧
-    ∀ (G : WGrid) {j : ℕ}
+    ∀ (G : WGrid) [G.DirFixed] {j : ℕ}
     (Q : PairSetting hG G.S) (hj : j ≤ G.S.k) (hj' : j ≤ G.S'.k) (hSmM : G.S'.mM = G.S.mM)
     (hmcS : Q.mc ≤ G.S'.mT)
     (Z : Set (Tor (ellT G.S.L G.S.mT))) (Z' : Set (Tor (ellT G.S'.L G.S'.mT)))
@@ -502,7 +520,7 @@ theorem boxInt_map_full_pairN (hGc : IsClosed Gg.mats) (hconn : IsConnected (Gg.
   obtain ⟨a, c₁₅, c₂₀, C₂₀, rB, ha, -, hc₂₀, -, -, hBF⟩ := box_function_action Gg hG hGc hconn R₀ P₀ hP₀
   obtain ⟨c₀, K₀, hc₀, hK₀, hBS⟩ := boxB_line_sizes Gg hG hGc R₀ P₀ hP₀
   refine ⟨a, c₂₀, c₀, K₀, ha, hc₂₀, hc₀, hK₀, ?_⟩
-  intro G j Q hj hj' hSmM hmcS Z Z' c c' hW hWW hΩ hΩX hmM n' hvdN hmn' hsm hsm' hrad hRM hΩDX hΩDD hΩW R hR1 hbox hRN hRN'
+  intro G _ j Q hj hj' hSmM hmcS Z Z' c c' hW hWW hΩ hΩX hmM n' hvdN hmn' hsm hsm' hrad hRM hΩDX hΩDD hΩW R hR1 hbox hRN hRN'
     hRR hRrad hRb hRs hRs' hNbig hNbig' hSL hSame hϱ hM hβd nd hnk hnk' hj1 hjn hZ hZ' α₀ α₁ hα₀ hα₁ hα₀a hα₁a E E'
     z hfar hfar' hdeep hcs hcs' hX3 h A δA h' A' δA' hhA hAl hhl hAl' hhl' α γ hγ hα hαγ hAb hhb hρ2 hρr
   -- the second setting
@@ -514,7 +532,7 @@ theorem boxInt_map_full_pairN (hGc : IsClosed Gg.mats) (hconn : IsConnected (Gg.
     fun μ x' hx' => by
       have hx'' : x' ∈ bondsOf (G.τ.map '' (G.T.ef ⁻¹' Z)) μ := by rw [hWW]; exact hx'
       obtain ⟨x, hxZ, rfl⟩ := hx''.1
-      exact ⟨x, (supportBond_map_iff (G := G) hW (hW hxZ) μ).1 hx'', rfl⟩
+      exact ⟨x, (supportBond_map_iff (G := G) hW (hW hxZ) μ).1 (by rw [G.σ_fix μ]; exact hx''), rfl⟩
   have hAb' : ∀ μ x', x' ∈ bondsOf (fineSet G.S' Z') μ → sp G.S'.L G.S'.k j * ‖A' μ x'‖ ≤ α := fun μ x' hx' => by
     obtain ⟨x, hx, rfl⟩ := hpre μ x' hx'
     rw [hsp, (hhA μ x hx).2.1]
@@ -534,7 +552,7 @@ theorem boxInt_map_full_pairN (hGc : IsClosed Gg.mats) (hconn : IsConnected (Gg.
     ((hBF G.S' (Q.transport G.S' G.hL hSmM hmcS) hSL' hSame hϱ hM' hβd hnk' hj1 hjn hZ' c' (G.τ.map z) hfar' hα₀ hα₁
         hα₀a hα₁a).1 y (lt_of_le_of_lt hy hρ2)).1.differentiableAt
   exact G.boxInt_map_sized Q hj hj' hSmM hmcS Z Z' hW hWW hΩ hΩX hmM hsm hsm' hrad _ _ (Q.P.C_d * cubeEps G.S Q)
-    (fun y hy hyz => G.boxFn_pair_rowMapN hGc Q hj hj' hSmM hmcS Z Z' c c' hW hWW hΩ hΩX hmM n' hvdN hmn' hsm hsm' hrad hRM hΩDX hΩDD hΩW R hR1 hbox hRN hRN' hRR hRrad hRb hRs hRs' hNbig hNbig' E E' z hdeep hcs hcs' hX3 y hy hyz)
+    (fun y hy hyz => G.boxFn_pair_rowMapN hGc Q hj hj' hSmM hmcS Z Z' c c' hW hWW hΩ hΩX hmM n' hvdN hmn' hsm hsm' hrad hRM hΩDX hΩDD hΩW R hR1 hbox hRN hRN' hRR hRrad hRb hRs hRs' hNbig hNbig' (Or.inl DirFixed.σ_eq) E E' z hdeep hcs hcs' hX3 y hy hyz)
     h A δA h' A' δA' hhA (K₀ * (α + γ)) hρr hB1 hB2 hFd hFd'
 
 

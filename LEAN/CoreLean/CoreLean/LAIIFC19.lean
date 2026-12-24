@@ -1,4 +1,8 @@
-import CoreLean.LAIIFC17
+module
+
+public import CoreLean.LAIIFC17
+
+@[expose] public section
 
 /-! # `𝖪_□` along a family of critical pairs, at the fields with bounds read at a nearby configuration
 

@@ -7,7 +7,11 @@ with an index which occurs once vanish exactly, `|m_{aa;aa}| ≤ ε/3` and `|m_{
 the other patterns equal `±β` or `0` exactly. This is the exact `second_moments` (`PolarisationMoments.lean`) with the
 error carried through.
 -/
-import CoreLean.PolarisationMoments
+module
+
+public import CoreLean.PolarisationMoments
+
+@[expose] public section
 
 noncomputable section
 

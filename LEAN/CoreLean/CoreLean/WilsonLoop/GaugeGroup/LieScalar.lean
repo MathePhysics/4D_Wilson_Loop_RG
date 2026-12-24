@@ -1,4 +1,8 @@
-import CoreLean.Algebra
+module
+
+public import CoreLean.Algebra
+
+@[expose] public section
 
 /-!
 # `𝔤` is stable under the natural numbers and their inverses as complex scalars

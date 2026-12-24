@@ -13,7 +13,11 @@ this kernel; that identification is `HeatExponential.Pexp_eq_heatOp`. The kernel
 (`Balaban.LatticeGreen.hasDerivAt_heatKernel`), `P_0 = 1`, and the semigroup law
 (`CoreLean.hasSum_heatKernel_conv`).
 -/
-import CoreLean.HeatKernelSums
+module
+
+public import CoreLean.HeatKernelSums
+
+@[expose] public section
 
 open MeasureTheory Real Balaban.LatticeGreen Filter Topology
 

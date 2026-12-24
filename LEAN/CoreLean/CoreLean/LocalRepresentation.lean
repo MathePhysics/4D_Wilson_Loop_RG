@@ -13,8 +13,12 @@ coefficients `T n e`, `e ∈ E = {|e|_∞ ≤ 1}` (`locApp`); its norm condition
   `eq:local-equation` at the points of `Q_{R-2/3}`.
 * `bounded_of_supp`: a function which vanishes outside a box is bounded; `representation`: `eq:local-representation`.
 -/
-import CoreLean.LocalCutoff
-import CoreLean.ResolventEquation
+module
+
+public import CoreLean.LocalCutoff
+public import CoreLean.ResolventEquation
+
+@[expose] public section
 
 open Finset
 

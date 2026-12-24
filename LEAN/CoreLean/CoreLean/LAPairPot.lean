@@ -1,6 +1,10 @@
-import CoreLean.LABgPot
-import CoreLean.LAPairGaugeZ
-import CoreLean.LAPairCubes
+module
+
+public import CoreLean.LACubeGaugeMono
+public import CoreLean.LABgPot
+public import CoreLean.LAPairGaugeZ
+
+@[expose] public section
 
 /-! # The potential of a pair of a step
 

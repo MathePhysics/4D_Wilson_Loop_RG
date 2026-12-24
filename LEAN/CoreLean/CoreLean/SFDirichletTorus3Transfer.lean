@@ -5,24 +5,28 @@ fine-model inverse (`Gs_decay_dir`, `Gs_values_of_dir`, …, `Gs_second_of_dir`)
 hypotheses (`VecHypD`), and the Hölder norms of `G` (`Gs_holder_transfer_dir`, …); the block-`L²` estimates and the
 assembled theorems are in `SFDirichletTorus3`.
 -/
-import CoreLean.SFDirichletOps
-import CoreLean.SFDirichletVec
-import CoreLean.SFDirichletTorus2
-import CoreLean.SFHolderBw
-import CoreLean.SFHolderFw
-import CoreLean.SFHolderSecondBw
-import CoreLean.SFL2Second
-import CoreLean.SFL2SecondG
-import CoreLean.SFL2SecondShiftT
-import CoreLean.SFL2Tilde
-import CoreLean.SFL2TildeG
-import CoreLean.SFL2Torus
-import CoreLean.SFSecondBw
-import CoreLean.SFSecondFwG
-import CoreLean.SFVecBridge
-import CoreLean.SFVectorHolder
-import CoreLean.SFVectorInterchange
-import CoreLean.SFVectorTorus
+module
+
+public import CoreLean.SFDirichletOps
+public import CoreLean.SFDirichletVec
+public import CoreLean.SFDirichletTorus2
+public import CoreLean.SFHolderBw
+public import CoreLean.SFHolderFw
+public import CoreLean.SFHolderSecondBw
+public import CoreLean.SFL2Second
+public import CoreLean.SFL2SecondG
+public import CoreLean.SFL2SecondShiftT
+public import CoreLean.SFL2Tilde
+public import CoreLean.SFL2TildeG
+public import CoreLean.SFL2Torus
+public import CoreLean.SFSecondBw
+public import CoreLean.SFSecondFwG
+public import CoreLean.SFVecBridge
+public import CoreLean.SFVectorHolder
+public import CoreLean.SFVectorInterchange
+public import CoreLean.SFVectorTorus
+
+@[expose] public section
 
 open Finset Matrix
 open scoped Matrix.Norms.L2Operator

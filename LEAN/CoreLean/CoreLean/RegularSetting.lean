@@ -11,9 +11,13 @@
 * `psi_size`: `‖Ψ(X, Y)‖ ≤ 9‖X‖ + ‖Y‖` from `Ψ(0, Y) = Y` and the Lipschitz bound `9` of `eq:product-lipschitz`.
 * `transported_derivative`: `‖∂Ã‖ ≤ ‖∇_UA''‖ + 8‖A‖‖A''‖` from the formula for `Ad_u∇_UA''` and `eq:adjoint-lipschitz`.
 -/
-import CoreLean.TacticBase
-import Mathlib.Algebra.Order.Star.Real
-import Mathlib.Analysis.Normed.Module.Basic
+module
+
+public import CoreLean.TacticBase
+public import Mathlib.Algebra.Order.Star.Real
+public import Mathlib.Analysis.Normed.Module.Basic
+
+@[expose] public section
 
 noncomputable section
 

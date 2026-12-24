@@ -1,4 +1,8 @@
-import Mathlib.Analysis.Analytic.Constructions
+module
+
+public import Mathlib.Analysis.Analytic.Constructions
+
+@[expose] public section
 
 /-!
 # The inverses of an analytic family of units are analytic

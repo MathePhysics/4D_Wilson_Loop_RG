@@ -1,4 +1,8 @@
-import CoreLean.RetainedLandauDivergenceK
+module
+
+public import CoreLean.RetainedLandauDivergenceK
+
+@[expose] public section
 
 /-! The actual order-minus-three value term of the divergence-form vertex. -/
 

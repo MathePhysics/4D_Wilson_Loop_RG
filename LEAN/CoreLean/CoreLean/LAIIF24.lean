@@ -1,5 +1,9 @@
-import CoreLean.LAIIF18
-import CoreLean.LP4u
+module
+
+public import CoreLean.LP4u
+public import CoreLean.LAIIF18
+
+@[expose] public section
 
 /-! # The derived configuration on the torus of the walk sequence
 
@@ -157,8 +161,8 @@ theorem derived_cube_map_S [NeZero N] (Gg : GaugeGroup N) (hG : Gg.LieInput) (hG
       (hZX : G.T.ef ⁻¹' cubesOf G.T (piSide (S := G.T) a (m - 1)) C ⊆ G.X)
       (hZZ : G.T'.ef ⁻¹' cubesOf G.T' (piSide (S := G.T') a (m - 1)) C' = G.τ.map '' (G.T.ef ⁻¹' cubesOf G.T (piSide (S := G.T) a (m - 1)) C))
       (U V : Config N (SequenceAverages.N0 G.T)) (U' V' : Config N (SequenceAverages.N0 G.T'))
-      (hUZ : ∀ μ x, x ∈ bondsOf (G.T.ef ⁻¹' cubesOf G.T (piSide (S := G.T) a (m - 1)) C) μ → U' μ (G.τ.map x) = U μ x)
-      (hVZ : ∀ μ x, x ∈ bondsOf (G.T.ef ⁻¹' cubesOf G.T (piSide (S := G.T) a (m - 1)) C) μ → V' μ (G.τ.map x) = V μ x)
+      (hUZ : ∀ μ x, x ∈ bondsOf (G.T.ef ⁻¹' cubesOf G.T (piSide (S := G.T) a (m - 1)) C) μ → U' (G.τ.σ μ) (G.τ.map x) = U μ x)
+      (hVZ : ∀ μ x, x ∈ bondsOf (G.T.ef ⁻¹' cubesOf G.T (piSide (S := G.T) a (m - 1)) C) μ → V' (G.τ.σ μ) (G.τ.map x) = V μ x)
       (hBl₀ : ∀ c, derivedDeviation G.T hG P mc m hmk hmc hm₁ (cubesOf G.T (piSide (S := G.T) a (m - 1)) C)
         (restrictSupport (derivedReblock G.T hG P mc m hmk hmc hm₁ (cubesOf G.T (piSide (S := G.T) a (m - 1)) C))
           (SeqDom.ef (derivedReblock G.T hG P mc m hmk hmc hm₁ (cubesOf G.T (piSide (S := G.T) a (m - 1)) C)) ⁻¹' (cubesOf G.T (piSide (S := G.T) a (m - 1)) C)) U)
@@ -167,7 +171,7 @@ theorem derived_cube_map_S [NeZero N] (Gg : GaugeGroup N) (hG : Gg.LieInput) (hG
       (hD : DerivedHypotheses G.T hG P mc m hmk hmc hm₁ (cubesOf G.T (piSide (S := G.T) a (m - 1)) C) U V),
       DerivedHypotheses G.S' hG (P.recast G.hL) mc m hmk' hmc' hm₁ (cubesOf G.T' (piSide (S := G.T') a (m - 1)) C') U' V' ∧
         ∀ μ x, x ∈ bondsOf (G.T.ef ⁻¹' (cubesOf G.T (piSide (S := G.T) a (m - 1)) C)) μ →
-          derivedMinimiser G.S' hG (P.recast G.hL) mc m hmk' hmc' hm₁ (cubesOf G.T' (piSide (S := G.T') a (m - 1)) C') U' V' μ (G.τ.map x) =
+          derivedMinimiser G.S' hG (P.recast G.hL) mc m hmk' hmc' hm₁ (cubesOf G.T' (piSide (S := G.T') a (m - 1)) C') U' V' (G.τ.σ μ) (G.τ.map x) =
             derivedMinimiser G.S hG P mc m hmk hmc hm₁ (cubesOf G.T (piSide (S := G.T) a (m - 1)) C) U V μ x := by
   obtain ⟨c₁, C₁, r₁, hc₁, hC₁, hr₁, hDCM⟩ := derived_cube_map Gg hG hGc hconn h hh
   obtain ⟨c₂, C₂, r₂, hc₂, hC₂, hr₂, hWE⟩ := derived_walk_eq Gg hG hGc hconn h hh
@@ -192,18 +196,18 @@ theorem derived_cube_map_S [NeZero N] (Gg : GaugeGroup N) (hG : Gg.LieInput) (hG
     hSzm.hm0 hSzm.hm0' hSzm.hszD hSzm.hszD' hMesh hC hC' hZX hZZ
   have hMesh' : G.S'.L * P.R₂ * G.S'.L ^ P.m₁ ≤ G.S'.L ^ mc := by rw [G.hL]; exact hMesh
   have hTor'' : 10 * G.S'.L ^ mc < G.S'.L ^ G.S'.mT := by rw [G.hL]; exact hTor'
-  have hbZ : ∀ μ x, x ∈ bondsOf (G.T.ef ⁻¹' (cubesOf G.T (piSide (S := G.T) a (m - 1)) C)) μ → G.τ.map x ∈ bondsOf (G.T'.ef ⁻¹' (cubesOf G.T' (piSide (S := G.T') a (m - 1)) C')) μ :=
+  have hbZ : ∀ μ x, x ∈ bondsOf (G.T.ef ⁻¹' (cubesOf G.T (piSide (S := G.T) a (m - 1)) C)) μ → G.τ.map x ∈ bondsOf (G.T'.ef ⁻¹' (cubesOf G.T' (piSide (S := G.T') a (m - 1)) C')) (G.τ.σ μ) :=
     fun μ x hx => by rw [hZZ]; exact G.bondsOf_map hZX hx
   have hrel : ∀ (F : Config N (SequenceAverages.N0 G.T)) (F' : Config N (SequenceAverages.N0 G.T')),
-      (∀ μ x, x ∈ bondsOf (G.T.ef ⁻¹' (cubesOf G.T (piSide (S := G.T) a (m - 1)) C)) μ → F' μ (G.τ.map x) = F μ x) →
+      (∀ μ x, x ∈ bondsOf (G.T.ef ⁻¹' (cubesOf G.T (piSide (S := G.T) a (m - 1)) C)) μ → F' (G.τ.σ μ) (G.τ.map x) = F μ x) →
       ∀ μ x, x ∈ bondsOf (G.T.ef ⁻¹' (cubesOf G.T (piSide (S := G.T) a (m - 1)) C)) μ →
       supportedConfigValue G.T' (G.T'.ef ⁻¹' (cubesOf G.T' (piSide (S := G.T') a (m - 1)) C'))
           (restrictSupport (derivedReblock G.T' hG (P.recast G.hL) mc m hmk' hmc' hm₁ (cubesOf G.T' (piSide (S := G.T') a (m - 1)) C'))
-            (G.T'.ef ⁻¹' (cubesOf G.T' (piSide (S := G.T') a (m - 1)) C')) F') μ (G.τ.map x) =
+            (G.T'.ef ⁻¹' (cubesOf G.T' (piSide (S := G.T') a (m - 1)) C')) F') (G.τ.σ μ) (G.τ.map x) =
         supportedConfigValue G.T (G.T.ef ⁻¹' (cubesOf G.T (piSide (S := G.T) a (m - 1)) C))
           (restrictSupport (derivedReblock G.T hG P mc m hmk hmc hm₁ (cubesOf G.T (piSide (S := G.T) a (m - 1)) C)) (G.T.ef ⁻¹' (cubesOf G.T (piSide (S := G.T) a (m - 1)) C)) F) μ x := by
     intro F F' hF μ x hx
-    exact (support_config_value_on _ _ F' μ _ (hbZ μ x hx)).trans
+    exact (support_config_value_on _ _ F' (G.τ.σ μ) _ (hbZ μ x hx)).trans
       ((hF μ x hx).trans (support_config_value_on _ _ F μ x hx).symm)
   -- the deviation of the second setting is the carried deviation, with values in `𝔤^c`
   have hBl'T : ∀ c, derivedDeviation G.T' hG (P.recast G.hL) mc m hmk' hmc' hm₁ (cubesOf G.T' (piSide (S := G.T') a (m - 1)) C')
@@ -236,7 +240,7 @@ theorem derived_cube_map_S [NeZero N] (Gg : GaugeGroup N) (hG : Gg.LieInput) (hG
   have hW2 := hWE G.S' G.n G.mw G.hmw' G.hC' hGh' (P.recast G.hL) (P.recast_good G.hL hP) hPC1₂ hPC2₂' hmk' hmc' hm₁
     (cubesOf G.T' (piSide (S := G.T') a (m - 1)) C') hMesh' hTor'' hWide' U' V' hBl'T hDH'
   intro μ x hx
-  exact ((hW2 μ (G.τ.map x) (hbZ μ x hx)).symm.trans (hDM μ x hx)).trans (hW1 μ x hx)
+  exact ((hW2 (G.τ.σ μ) (G.τ.map x) (hbZ μ x hx)).symm.trans (hDM μ x hx)).trans (hW1 μ x hx)
 
 end WGrid
 

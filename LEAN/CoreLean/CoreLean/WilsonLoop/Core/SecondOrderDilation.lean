@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.Core.PairOperatorsDilation
-import CoreLean.WilsonLoop.Core.PairConcreteBridge
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Equiv
+module
+
+public import CoreLean.WilsonLoop.Core.PairOperatorsDilation
+public import CoreLean.WilsonLoop.Core.PairConcreteBridge
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Equiv
+
+@[expose] public section
 
 /-!
 # The operators of the second order under a dilation — covariance of `𝖢^{(2)}`, `Δ^{(2)}`, `G_1`

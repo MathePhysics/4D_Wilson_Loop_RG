@@ -1,9 +1,13 @@
-import CoreLean.BlockLattice
-import CoreLean.MomentumTorus
-import CoreLean.WilsonLoop.Core.AliasMinimiser
-import CoreLean.WilsonLoop.Core.SymbolForm
-import CoreLean.WilsonLoop.Core.MinimalSequence
-import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.Round
+module
+
+public import CoreLean.BlockLattice
+public import CoreLean.MomentumTorus
+public import CoreLean.WilsonLoop.Core.AliasMinimiser
+public import CoreLean.WilsonLoop.Core.SymbolForm
+public import CoreLean.WilsonLoop.Core.MinimalSequence
+public import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.Round
+
+@[expose] public section
 
 /-!
 # The minimiser at the trivial background, its lifts to the levels, and the sums over the levels

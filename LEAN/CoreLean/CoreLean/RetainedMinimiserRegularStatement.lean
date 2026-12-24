@@ -1,5 +1,9 @@
-import CoreLean.RetainedMinimalOrbitStatement
-import CoreLean.WideClassCover
+module
+
+public import CoreLean.RetainedMinimalOrbitStatement
+public import CoreLean.WideClassCover
+
+@[expose] public section
 
 /-! The second-order class regularity of the physical minimiser. -/
 

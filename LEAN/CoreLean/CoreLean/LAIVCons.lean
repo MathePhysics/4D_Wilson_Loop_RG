@@ -1,5 +1,9 @@
-import CoreLean.LAIVTerm
-import CoreLean.LAIII39
+module
+
+public import CoreLean.LAIVTerm
+public import CoreLean.LAIII39
+
+@[expose] public section
 
 /-! # `prop:localised-action`(iv): the continuity of one term of a constituent
 

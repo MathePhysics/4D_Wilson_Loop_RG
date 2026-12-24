@@ -1,8 +1,12 @@
-import CoreLean.RetainedLandauGaugeField
-import CoreLean.RetainedLandauGaugeStepOperators
-import CoreLean.RetainedLandauGaugeDiamond
-import CoreLean.RetainedFluctuationPropagatorReal
-import CoreLean.FixedPointBall
+module
+
+public import CoreLean.RetainedLandauGaugeField
+public import CoreLean.RetainedLandauGaugeStepOperators
+public import CoreLean.RetainedLandauGaugeDiamond
+public import CoreLean.RetainedFluctuationPropagatorReal
+public import CoreLean.FixedPointBall
+
+@[expose] public section
 
 /-! The fixed point that restores the Landau equation and averaged admissibility. -/
 

@@ -14,7 +14,11 @@ kind (`id` inside the blocks of the order `j - i`, `V(c')` between them) has an 
 * `straight_extension_averages`: `M^i(Q^{s*}_jV)(b) = s(b)` for `0 ≤ i ≤ j` and the positive bonds `b` of
   `T^{(i)}` in `𝖡`: `V(⟨y₋, y₊⟩)` between the blocks, `id` inside one.
 -/
-import CoreLean.AxialRegular
+module
+
+public import CoreLean.AxialRegular
+
+@[expose] public section
 
 open Matrix NormedSpace
 open scoped Matrix.Norms.L2Operator
@@ -160,7 +164,7 @@ theorem level_step (G : GaugeGroup N) {h j i : ℕ} (hij : i < j) {μ : Fin 4} {
   have hz : Lat (Lz h) (i + 1) z := ct.2.1
   have hzi : Lat (Lz h) i z := lat_le hz
   have hev : ev (Lz h) (i + 1) ρ = Lz h ^ i • (Pi.single ρ ((2 * h + 1 : ℕ) : ℤ) : Fin 4 → ℤ) := by
-    rw [shift_eq, ev_eq_smul']
+    rw [shift_eq, CoreLean.AxialStraightLattice.ev_eq_smul]
   -- the blocks of `c̃` from the offsets
   have blkM : ∀ v, InM h v → Blk (Lz h) (i + 1) z (z + Lz h ^ i • v) := fun v hv => blk_of_inM z hv
   have blkP : ∀ v, InP h ρ v → Blk (Lz h) (i + 1) (z + ev (Lz h) (i + 1) ρ) (z + Lz h ^ i • v) := by
@@ -188,7 +192,7 @@ theorem level_step (G : GaugeGroup N) {h j i : ℕ} (hij : i < j) {μ : Fin 4} {
       · exact Or.inl (blkM _ hu)
       · exact Or.inr (blkP _ hu)
     have hp1 : z + Lz h ^ i • v + ev (Lz h) i σ = z + Lz h ^ i • rep y h (w + unit (nn i) σ) := by
-      rw [hv', smul_add, ev_eq_smul', add_assoc]
+      rw [hv', smul_add, CoreLean.AxialStraightLattice.ev_eq_smul, add_assoc]
     have hB0 : InB (Lz h) j μ (z + Lz h ^ i • v) := blocks_sub_B hLo hL1 hij ct _ (inMP w hw)
     have hB1 : InB (Lz h) j μ (z + Lz h ^ i • v + ev (Lz h) i σ) := by
       rw [hp1]; exact blocks_sub_B hLo hL1 hij ct _ (inMP _ hw')

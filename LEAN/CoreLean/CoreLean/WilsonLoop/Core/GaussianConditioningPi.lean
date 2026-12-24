@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.GaussianConditioning
-import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PiSumSplitInl
+module
+
+public import CoreLean.WilsonLoop.Core.GaussianConditioning
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PiSumSplitInl
+
+@[expose] public section
 
 /-!
 # Conditioning a Gaussian measure on the functions on a set — `lem:gaussian-conditioning`

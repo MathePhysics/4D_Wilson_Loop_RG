@@ -8,7 +8,11 @@ configuration `𝐔` from those in the frame of `ScalarHyp`.
 * `Dfw_gauge_at`, `Dbw_gauge_at`, `Lap_gauge_at`: `D_{𝐔,ν}(Ad_u w)(x) = Ad_{u(x)}(D_{V,ν}w)(x)` where `𝐔 = V^u` on the bonds
   concerned, and the same for `D^*` and `Δ`.
 -/
-import CoreLean.WalkUnits
+module
+
+public import CoreLean.WalkUnits
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator
@@ -128,10 +132,6 @@ variable [NeZero N]
 
 variable {T : SeqDom}
 
-lemma mem_nearD_sub {ΩD : Set (Site (SequenceAverages.N0 T))} {x : Site (SequenceAverages.N0 T)} (hx : x ∈ ΩD)
-    (ν : Fin 4) : x - unit _ ν ∈ nearD T ΩD :=
-  ⟨x, hx, by have := SFBounds.dinf_add_unit' T (x - unit _ ν) ν; rwa [sub_add_cancel, Blocks.dinf_comm] at this⟩
-
 /-- `F_𝐔 = Ad_uF_VAd_u⁻¹` for `G'_𝐔 = Ad_uG'_VAd_u⁻¹`. -/
 lemma FL_gauge (ΩD : Set (Site (SequenceAverages.N0 T))) (U V : Config N (SequenceAverages.N0 T))
     (u : Site (SequenceAverages.N0 T) → GLN)
@@ -194,7 +194,7 @@ theorem units_i_gauge (ΩD : Set (Site (SequenceAverages.N0 T))) (U V : Config N
     · simp only [hmul, hfg z hz]
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · rw [hF, SFCov.AdL0_apply, Dfw_gauge_at U V u ν x (hbond ν x hxN), hs_Ad_unitary (hu x)]
-  · rw [hF, SFCov.AdL0_apply, Dbw_gauge_at U V u ν x (hbond ν _ (mem_nearD_sub hxD ν)), hs_Ad_unitary (hu x)]
+  · rw [hF, SFCov.AdL0_apply, Dbw_gauge_at U V u ν x (hbond ν _ (CoreLean.SFBounds.sub_unit_mem_nearD hxD ν)), hs_Ad_unitary (hu x)]
   · rw [hF, SFCov.AdL0_apply, hs_Ad_unitary (hu x)]
     congr 1
     refine congrFun (hh _ _ fun z hz => ?_) x
@@ -204,8 +204,8 @@ theorem units_i_gauge (ΩD : Set (Site (SequenceAverages.N0 T))) (U V : Config N
     congr 1
     refine congrFun (hh _ _ fun z hz => ?_) x
     simp only [SFCov.AdL0_apply]
-    exact AdInv_Dbw U V u ν z (hbond ν _ (mem_nearD_sub (hhD z hz) ν)) lam
-  · rw [hF, SFCov.AdL0_apply, Lap_gauge_at U V u x (fun μ => ⟨hbond μ x hxN, hbond μ _ (mem_nearD_sub hxD μ)⟩),
+    exact AdInv_Dbw U V u ν z (hbond ν _ (CoreLean.SFBounds.sub_unit_mem_nearD (hhD z hz) ν)) lam
+  · rw [hF, SFCov.AdL0_apply, Lap_gauge_at U V u x (fun μ => ⟨hbond μ x hxN, hbond μ _ (CoreLean.SFBounds.sub_unit_mem_nearD hxD μ)⟩),
       hs_Ad_unitary (hu x)]
 
 end Transfer

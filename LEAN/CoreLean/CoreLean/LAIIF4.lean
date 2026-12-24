@@ -1,5 +1,8 @@
-import CoreLean.LAIIF3
-import CoreLean.LAPairKf3
+module
+
+public import CoreLean.LAIIF3
+
+@[expose] public section
 
 /-! # `eq:potentials-transported` with the functions of the cubes at the critical pairs
 
@@ -83,13 +86,13 @@ theorem VpairQ_grid_crit (hG : GG.LieInput)
     (hbset : ∀ (μ : Fin 4) (z : Site (MultiscaleAverages.nn (hS G.T) G.T.mT G.T.k G.n)),
       upN (hS G.T) G.T.mT G.T.k G.n z ∈ G.X →
         (((μ, z) : Fin 4 × FineL (hS G.S) G.S.mT G.S.k G.n) ∈ bset ↔
-          ((μ, G.τn z) : Fin 4 × FineL (hS G.S') G.S'.mT G.S'.k G.n) ∈ bset'))
+          ((G.τ.σ μ, G.τn z) : Fin 4 × FineL (hS G.S') G.S'.mT G.S'.k G.n) ∈ bset'))
     (hcset : ∀ (μ : Fin 4) (y : Site (MultiscaleAverages.nn (hS G.T) G.T.mT G.T.k (G.n + 1)))
       (y' : Site (MultiscaleAverages.nn (hS G.T') G.T'.mT G.T'.k (G.n + 1))),
       upN (hS G.T) G.T.mT G.T.k G.n (MultiscaleAverages.up (hS G.T) G.T.mT G.T.k G.n y) ∈ G.X →
       MultiscaleAverages.up (hS G.T') G.T'.mT G.T'.k G.n y' = G.τn (MultiscaleAverages.up (hS G.T) G.T.mT G.T.k G.n y) →
         (((μ, y) : Fin 4 × CoarseL (hS G.S) G.S.mT G.S.k G.n) ∈ cset ↔
-          ((μ, y') : Fin 4 × CoarseL (hS G.S') G.S'.mT G.S'.k G.n) ∈ cset'))
+          ((G.τ.σ μ, y') : Fin 4 × CoarseL (hS G.S') G.S'.mT G.S'.k G.n) ∈ cset'))
     (rM g : ℝ)
     (hrM : 0 < rM)
     (hc₁₂ : 0 < c₁₂)
@@ -111,8 +114,8 @@ theorem VpairQ_grid_crit (hG : GG.LieInput)
       Form0 N (SequenceAverages.N0 G.T') × Form1 N (SequenceAverages.N0 G.T'))
     (hv' : LieCQuad GG v')
     (hs' : ∀ μ ν x, v'.2.1 μ ν x = -v'.2.1 ν μ x)
-    (hΦ : G.QuadCorr (Quad.move U v) (Quad.move U' v'))
     {Y : Finset (Tor (ellT G.T.L G.T.mT))}
+    (hΦ : G.QuadCorr (⋃ c ∈ Y, cell (piSide (S := G.T) G.S.mM G.n) c) (Quad.move U v) (Quad.move U' v'))
     (hR : YRegion G Y)
     (hadmQ : WalkFamilies.Admissible G.hD RW (QXT (hM := G.hM) (hR := G.hR) (N := N) GG ccube cE RX γ βp)
       (G.T.ef ⁻¹' (⋃ c ∈ Y, cell (piSide (S := G.T) G.S.mM G.n) c)) (Quad.move U v))
@@ -159,6 +162,7 @@ theorem VpairQ_grid_crit (hG : GG.LieInput)
     {O : Set (Form1 N (MultiscaleAverages.nn (hS G.S) G.S.mT G.S.k G.n))}
     (hO : O ∈ 𝓝 0)
     (hA : A ∈ O)
+    (hgO : G.GaugeGood Y cset bset rM g (Quad.move U v).U O)
     (h𝔟K : ∀ k (hk : k ∈ F12 G.S G.n G.mw G.hmw G.hC hmn OD T Y), Real.exp (112 * κp) *
       retainedTripleSetLayerNorm (S := G.T)
         (ZSigma G.hD G.S.mM G.n (centreYc G.S G.n G.mw G.hmw G.hC (consCc G.S G.n G.mw G.hmw G.hC hmn k)) (finT (liftF (centreSigma0 G.S G.n G.mw G.hmw G.hC hmn (consCc G.S G.n G.mw G.hmw G.hC hmn k)) (Y \ (consCc G.S G.n G.mw G.hmw G.hC hmn k))))) (fun _ => 1)
@@ -224,7 +228,7 @@ theorem VpairQ_grid_crit (hG : GG.LieInput)
       Form0 N (SequenceAverages.N0 G.T') × Form1 N (SequenceAverages.N0 G.T'))
     (hvY' : LieCQuad GG vY')
     (hsY' : ∀ μ ν x, vY'.2.1 μ ν x = -vY'.2.1 ν μ x)
-    (hΦY : G.QuadCorr (Quad.move UY vY) (Quad.move UY' vY'))
+    (hΦY : G.QuadCorr (⋃ c ∈ Y, cell (piSide (S := G.T) G.S.mM G.n) c) (Quad.move UY vY) (Quad.move UY' vY'))
     (hadmQY : WalkFamilies.Admissible G.hD RW (QXT (hM := G.hM) (hR := G.hR) (N := N) GG ccube cE RX γ βp)
       (G.T.ef ⁻¹' (⋃ c ∈ Y, cell (piSide (S := G.T) G.S.mM G.n) c)) (Quad.move UY vY))
     (hadmQY' : WalkFamilies.Admissible G.hD' RW (QXT (hM := G.hM') (hR := G.hR') (N := N) GG ccube cE RX γ βp)
@@ -306,7 +310,7 @@ theorem VpairQ_grid_crit (hG : GG.LieInput)
     hG hGc hN h28 ωH KH ω0 K0 ωT KT ωH' KH' ω0' K0' ωT' KT' hFH hF0 hFT hmM hvd hdN hdN' hmn hmn' hXcell hsz hTM hsz'
       hTM' ha₅ h4 hκ hPF hPF' cset bset cset' bset' hbset hcset rM g hrM hc₁₂ hlev' hR8' h𝔔' hloc' hcO' hRn hRn' U v
       hv hs U' v' hv' hs' hΦ hR hadmQ hadm𝔔 hMs hMs' h3s OD OD' hNt T T' hT hT' Q Q' E E' hE β β' hβ cZ cZ' hc Θc hc'
-      Θc' hZq hZq' q A hO2 hDP hO hA h𝔟K h𝔟K' hKan₁ hKan₁' hinK h𝔟S h𝔟S' hinS UY vY hvY hsY UY' vY' hvY' hsY' hΦY
+      Θc' hZq hZq' q A hO2 hDP hO hA hgO h𝔟K h𝔟K' hKan₁ hKan₁' hinK h𝔟S h𝔟S' hinS UY vY hvY hsY UY' vY' hvY' hsY' hΦY
       hadmQY hadmQY' hadm𝔔Y (critKf G.hn Q OD E β cZ gg Uc U₀ Fc) (critKf G.hn' Q' OD' E' β' cZ' gg' Uc' U₀' Fc') AT
       ?_ h𝔟 h𝔟' hKan hKan' hin
   intro Y₀ hY₀ k hk H H' hC

@@ -1,5 +1,9 @@
-import CoreLean.WalkVectorDirichletMixedCutoff
-import CoreLean.VecWalkUnitsOp
+module
+
+public import CoreLean.WalkVectorDirichletMixedCutoff
+public import CoreLean.VecWalkUnitsOp
+
+@[expose] public section
 
 /-! Block Hilbert–Schmidt estimates for mixed differences of a retained
 vector Green factor. -/

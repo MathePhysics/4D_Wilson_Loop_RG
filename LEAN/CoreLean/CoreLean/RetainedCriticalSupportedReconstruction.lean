@@ -1,8 +1,12 @@
-import CoreLean.RetainedCriticalCurrentContinuation
-import CoreLean.RetainedCriticalSupportedCharts
-import CoreLean.RetainedCriticalSupportedLandau
-import CoreLean.RetainedCriticalZero
-import CoreLean.RetainedMinimalOrbitUniqueness
+module
+
+public import CoreLean.RetainedCriticalCurrentContinuation
+public import CoreLean.RetainedCriticalSupportedCharts
+public import CoreLean.RetainedCriticalSupportedLandau
+public import CoreLean.RetainedCriticalZero
+public import CoreLean.RetainedMinimalOrbitUniqueness
+
+@[expose] public section
 
 /-! The real first reconstruction and its comparison with the second fixed map. -/
 

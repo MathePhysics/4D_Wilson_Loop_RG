@@ -1,4 +1,8 @@
-import CoreLean.SBW27
+module
+
+public import CoreLean.SBW27
+
+@[expose] public section
 
 /-! # `lem:scalar-block-inverse-walks`: `𝒵'_□` and the kernel of the second `G'_□`
 
@@ -126,7 +130,7 @@ theorem Gp'_kernel_pi {q : Cube S hM hR} (hq : (toDomainsDirichlet S hM hR hD).I
     (scalarCubeDir (S := S) hM hR hme heM hD q) hframe.some hcommT hK w y
   dsimp only at hFT
   have ha0 := SequenceAverages.a0_pos S
-  have hvT := scalarValueCoeff_cubeT' hM hR (inD_of_inDdir S hM hR hD hq) hme heM N (dsf0 S)
+  have hvT := CoreLean.WalkLocal.scalarValueCoeff_cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM N (dsf0 S)
   set X := Gp' (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).toDomSeq U
     (Wf (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) U)
     (cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM) w with hX

@@ -8,8 +8,12 @@ values in `𝔤` (`D_one_sub_pi_univ`), and `G_□D(I - π_D)D^*(h_□u) = 0`, s
 
 * `piD_D0L_one_sub`; `WfacT_vec`.
 -/
-import CoreLean.WalkVFacT
-import CoreLean.WalkVFacDecomp
+module
+
+public import CoreLean.WalkVFacT
+public import CoreLean.WalkVFacDecomp
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

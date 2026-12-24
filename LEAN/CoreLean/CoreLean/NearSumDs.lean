@@ -1,6 +1,10 @@
-import CoreLean.NearSum
-import CoreLean.NearSecondDs
-import CoreLean.NearTaylor
+module
+
+public import CoreLean.NearSum
+public import CoreLean.NearSecondDs
+public import CoreLean.NearTaylor
+
+@[expose] public section
 
 /-! # `prop:near-pairs`, NP24: `eq:near-linear-quadratic`, the operator `D^*D`
 

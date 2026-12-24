@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.TorusUnitDataLatticeSymm
-import CoreLean.WilsonLoop.Core.UnitDataDilation
+module
+
+public import CoreLean.WilsonLoop.Core.TorusUnitDataLatticeSymm
+public import CoreLean.WilsonLoop.Core.UnitDataDilation
+
+@[expose] public section
 
 /-!
 # `Z^{(n)}` and the symmetries of `T^{(n+1)}`

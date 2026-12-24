@@ -1,5 +1,9 @@
-import CoreLean.CoverPair
-import CoreLean.DomainSum
+module
+
+public import CoreLean.CoverPair
+public import CoreLean.DomainSum
+
+@[expose] public section
 
 /-! # Small domains and their size
 

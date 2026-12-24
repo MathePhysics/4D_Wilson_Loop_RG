@@ -1,11 +1,15 @@
-import CoreLean.Hessian
-import CoreLean.WilsonLoop.Lattice.CurrentLie
-import CoreLean.WilsonLoop.Lattice.GField
-import CoreLean.WilsonLoop.Lattice.Glue
-import CoreLean.WilsonLoop.Lattice.TrivialPlaquettes
-import CoreLean.WilsonLoop.Proof.PlaquetteTest
-import CoreLean.WilsonLoop.Core.MinimalSequence
-import Mathlib.Algebra.Group.Action.Pointwise.Finset
+module
+
+public import CoreLean.Hessian
+public import CoreLean.WilsonLoop.Lattice.CurrentLie
+public import CoreLean.WilsonLoop.Lattice.GField
+public import CoreLean.WilsonLoop.Lattice.Glue
+public import CoreLean.WilsonLoop.Lattice.TrivialPlaquettes
+public import CoreLean.WilsonLoop.Proof.PlaquetteTest
+public import CoreLean.WilsonLoop.Core.MinimalSequence
+public import Mathlib.Algebra.Group.Action.Pointwise.Finset
+
+@[expose] public section
 
 /-!
 # Gauge fields on a support and the regular fields
@@ -673,7 +677,7 @@ theorem one_mem_regularFields [NeZero N] (hα : 0 ≤ α) : (1 : SupportField G 
     regularFields D W hG α := by
   refine ⟨fun j _ p _ ↦ ?_, fun j _ b _ _ ↦ ?_⟩
   · simp only [coe_plaqDev, SupportField.toConfig_extend_one_one, plaq_one, Units.val_one,
-      sub_self, RegularAverages.hs_zero']
+      sub_self, CoreLean.SupportCont.hs_zero]
     positivity
   · rw [SupportField.toConfig_extend_one_one, current_one, Pi.zero_apply, Pi.zero_apply,
       norm_zero]

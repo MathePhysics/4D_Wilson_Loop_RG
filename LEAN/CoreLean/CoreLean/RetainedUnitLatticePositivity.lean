@@ -1,4 +1,9 @@
-import Mathlib
+module
+
+public import CoreLean.TacticBase
+public import Mathlib.Algebra.Order.Star.Real
+
+@[expose] public section
 
 /-! # `thm:unit-lattice`(i): the conclusion of the proof (A6, step 7 of `SECTION10_PLAN.md`)
 

@@ -1,5 +1,9 @@
-import CoreLean.WalkTA4b
-import CoreLean.WalkFieldLocal
+module
+
+public import CoreLean.WalkTA4b
+public import CoreLean.WalkFieldLocal
+
+@[expose] public section
 
 /-! # The output stage of a transposed walk in the block norm of sources in divergence form
 

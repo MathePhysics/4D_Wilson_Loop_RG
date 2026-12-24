@@ -1,4 +1,8 @@
-import CoreLean.CubeHolder
+module
+
+public import CoreLean.CubeHolder
+
+@[expose] public section
 
 /-! # `prop:cube-gauge`, CG5a: the objects of the proof as functions of the representative
 

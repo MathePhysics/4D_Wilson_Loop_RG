@@ -1,8 +1,12 @@
-import Mathlib.MeasureTheory.Measure.Haar.Unique
-import Mathlib.MeasureTheory.Group.ModularCharacter
-import Mathlib.Analysis.Normed.Module.FiniteDimension
-import Mathlib.Topology.MetricSpace.Thickening
-import Mathlib.Analysis.Calculus.FDeriv.Basic
+module
+
+public import Mathlib.MeasureTheory.Measure.Haar.Unique
+public import Mathlib.MeasureTheory.Group.ModularCharacter
+public import Mathlib.Analysis.Normed.Module.FiniteDimension
+public import Mathlib.Topology.MetricSpace.Thickening
+public import Mathlib.Analysis.Calculus.FDeriv.Basic
+
+@[expose] public section
 
 /-!
 # Exponential charts of compact groups

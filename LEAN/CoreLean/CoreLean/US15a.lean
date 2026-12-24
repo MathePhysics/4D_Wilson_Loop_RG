@@ -1,4 +1,8 @@
-import CoreLean.US13
+module
+
+public import CoreLean.US13
+
+@[expose] public section
 
 /-! # `lem:unit-second-entry`, US15a: part (i) on one sequence from the families of the earlier lemmata
 

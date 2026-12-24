@@ -15,7 +15,11 @@ one complex variable, and the proof here uses the inverse function theorem over 
   `meanV` near `Y₀` by the uniqueness in the ball.
 * `meanV_differentiableOn`: `meanV` is holomorphic on the ball `‖Y‖ < 1/512`.
 -/
-import CoreLean.MeanTransports
+module
+
+public import CoreLean.MeanTransports
+
+@[expose] public section
 
 open NormedSpace Filter Topology
 open scoped Matrix.Norms.L2Operator NNReal

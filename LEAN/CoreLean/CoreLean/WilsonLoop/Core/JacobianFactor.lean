@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.Core.RealNearTrivial
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.Charpoly
-import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.Determinant
+module
+
+public import CoreLean.WilsonLoop.Core.RealNearTrivial
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.Charpoly
+public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.Determinant
+
+@[expose] public section
 
 /-!
 # The first factor of the Jacobian at a real configuration — `lem:jacobian-factor`(ii), (iv)

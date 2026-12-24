@@ -1,6 +1,10 @@
-import CoreLean.SupW21
-import CoreLean.LocalUnitsII
-import CoreLean.WalkAS3
+module
+
+public import CoreLean.SupW21
+public import CoreLean.LocalUnitsII
+public import CoreLean.WalkAS3
+
+@[expose] public section
 
 /-! # The inputs of the averages for the families of `lem:sup-walks`
 

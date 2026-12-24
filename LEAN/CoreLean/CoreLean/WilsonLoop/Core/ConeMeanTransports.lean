@@ -1,6 +1,10 @@
-import CoreLean.SFCovariance
-import CoreLean.WilsonLoop.Core.BlockMeanTransports
-import CoreLean.WilsonLoop.Core.SequenceMeanTransports
+module
+
+public import CoreLean.SFCovariance
+public import CoreLean.WilsonLoop.Core.BlockMeanTransports
+public import CoreLean.WilsonLoop.Core.SequenceMeanTransports
+
+@[expose] public section
 
 /-!
 # The cone conditions from the blocks: mean transports below a set of sites

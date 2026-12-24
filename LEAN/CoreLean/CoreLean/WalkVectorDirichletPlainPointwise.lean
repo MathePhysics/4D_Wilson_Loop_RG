@@ -1,8 +1,12 @@
-import CoreLean.WalkVectorDirichletWideLaplacian
-import CoreLean.WalkVectorDirichletWideSourceGradient
-import CoreLean.WalkVectorDirichletWideMixedGreenPointwise
-import CoreLean.WalkDirichletWideHolderCompare
-import CoreLean.WalkScalarDirichletMixedSupWalk
+module
+
+public import CoreLean.WalkVectorDirichletWideLaplacian
+public import CoreLean.WalkVectorDirichletWideSourceGradient
+public import CoreLean.WalkVectorDirichletWideMixedGreenPointwise
+public import CoreLean.WalkDirichletWideHolderCompare
+public import CoreLean.WalkScalarDirichletMixedSupWalk
+
+@[expose] public section
 
 /-! Common pointwise estimates for the concrete vector Green operator. -/
 

@@ -1,7 +1,11 @@
-import CoreLean.WilsonLoop.Core.CoordinateSetting
-import CoreLean.WilsonLoop.Core.PairConcreteBridge
-import CoreLean.WilsonLoop.Core.SequenceMeanTransports
-import CoreLean.WilsonLoop.Core.UnitGaugeFixing
+module
+
+public import CoreLean.WilsonLoop.Core.CoordinateSetting
+public import CoreLean.WilsonLoop.Core.PairConcreteBridge
+public import CoreLean.WilsonLoop.Core.SequenceMeanTransports
+public import CoreLean.WilsonLoop.Core.UnitGaugeFixing
+
+@[expose] public section
 
 /-!
 # The form of the unit lattice at a pair

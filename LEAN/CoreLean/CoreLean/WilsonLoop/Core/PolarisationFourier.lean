@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.TorusFourierCorrelation
-import CoreLean.WilsonLoop.Core.SymbolForm
+module
+
+public import CoreLean.WilsonLoop.Core.TorusFourierCorrelation
+public import CoreLean.WilsonLoop.Core.SymbolForm
+
+@[expose] public section
 
 /-!
 # The polarisation read on the Fourier transforms of the fields

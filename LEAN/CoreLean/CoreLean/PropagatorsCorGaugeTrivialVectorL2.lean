@@ -1,5 +1,9 @@
-import CoreLean.PropagatorsCorGaugeTrivial
-import CoreLean.WalkClippedVectorSignedGradientL2
+module
+
+public import CoreLean.PropagatorsCorGaugeTrivial
+public import CoreLean.WalkClippedVectorSignedGradientL2
+
+@[expose] public section
 
 /-! The vector Green estimates at a gauge-trivial background. -/
 
@@ -34,13 +38,13 @@ theorem vector_l2_kernel_of_gauge_trivial (R : SeqDom) (G : GaugeGroup N)
   obtain ⟨m, hm, c, hc, KoW, CW', Koₜ, Cₜ, hLocal⟩ :=
     Gs_l2_sfG G hGc hG (NeZero.pos N) hconn R.L R.three_le_L
   refine ⟨m, hm, c / (R.L : ℝ) ^ 2, c, KoW, CW', Koₜ, Cₜ,
-    div_pos hc (pow_pos (L_pos R) _), hc, ?_⟩
+    div_pos hc (pow_pos (CoreLean.SFBox.SeqDomBox.L_pos' R) _), hc, ?_⟩
   intro S hSL hm hR ΩD hWide u hu A α hα hSmall hAc hA D V F ρ Cs
   let X := truncD S D (AdF1 (fun x => (u x)⁻¹) A)
   obtain ⟨hX, hXc, hV⟩ := gauge_trivial_relative_field G hGc hG hconn D u hu A hα hAc hA
   have hα' : (S.L : ℝ) ^ 2 * α ≤ c := by
     rw [hSL, mul_comm]
-    exact (le_div_iff₀ (pow_pos (L_pos R) _)).mp hSmall
+    exact (le_div_iff₀ (pow_pos (CoreLean.SFBox.SeqDomBox.L_pos' R) _)).mp hSmall
   have hXr : RegFieldOn S D X c := ⟨fun j x i hx h₀ h₁ =>
     (hX.hA j x i hx h₀ h₁).trans (mul_le_mul_of_nonneg_right hα' (by positivity)),
     fun j x i k hx hx' h₀ h₁ =>

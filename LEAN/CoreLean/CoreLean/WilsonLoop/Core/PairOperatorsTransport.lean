@@ -1,6 +1,10 @@
-import CoreLean.UnitLatticeIVLandau
-import CoreLean.WilsonLoop.Core.CompressedInverseConj
-import CoreLean.WilsonLoop.Core.PairConcreteBridge
+module
+
+public import CoreLean.UnitLatticeIVLandau
+public import CoreLean.WilsonLoop.Core.CompressedInverseConj
+public import CoreLean.WilsonLoop.Core.PairConcreteBridge
+
+@[expose] public section
 
 /-!
 # The operators of a pair along linear equivalences: `def:landau-operators` transported

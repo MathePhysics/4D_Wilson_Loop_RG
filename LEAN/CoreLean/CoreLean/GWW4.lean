@@ -1,4 +1,8 @@
-import CoreLean.GWW3
+module
+
+public import CoreLean.GWW3
+
+@[expose] public section
 
 /-! # `lem:g-walks`: the five terms of `D(P - P_□)𝒢_□` in the operators of the families
 

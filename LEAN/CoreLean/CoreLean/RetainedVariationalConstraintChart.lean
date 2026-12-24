@@ -1,6 +1,10 @@
-import CoreLean.RetainedVariationalProblem
-import CoreLean.RetainedPrincipalLayerConstraintIdentity
-import CoreLean.CubicGradient
+module
+
+public import CoreLean.RetainedVariationalProblem
+public import CoreLean.RetainedPrincipalLayerConstraintIdentity
+public import CoreLean.CubicGradient
+
+@[expose] public section
 
 /-! The action and prescribed data on the principal representative chart. -/
 

@@ -1,5 +1,10 @@
-import CoreLean.GridDG28
-import CoreLean.LACriticalGrid
+module
+
+public import CoreLean.GridAxGood
+public import CoreLean.GridDG28
+public import CoreLean.LACriticalGrid
+
+@[expose] public section
 
 /-! # The critical pairs of two charts under a grid map, with the constants of the theorems used
 
@@ -77,13 +82,13 @@ theorem critical_grid_chart [NeZero N] (Gg : GaugeGroup N) (hG : Gg.LieInput) (h
       (_hU' : ∀ μ x, x ∈ bondsOf (SeqDom.ef (retainedBaseReblock (minimalSeq G.T P.m₁ mc Z m hm hmc) P.m₁ hm₁
           (retained_base_cells hm₁)) ⁻¹' Z) μ →
         supportedConfigValue G.T' (SeqDom.ef (retainedBaseReblock (minimalSeq G.T' P.m₁ mc Z' m hm' hmc') P.m₁ hm₁
-            (retained_base_cells hm₁)) ⁻¹' Z') U' μ (G.τ.map x) = supportedConfigValue G.T (SeqDom.ef
+            (retained_base_cells hm₁)) ⁻¹' Z') U' (G.τ.σ μ) (G.τ.map x) = supportedConfigValue G.T (SeqDom.ef
                 (retainedBaseReblock (minimalSeq G.T P.m₁ mc Z m hm hmc) P.m₁ hm₁ (retained_base_cells hm₁)) ⁻¹' Z) U
                     μ x)
       (_hV' : ∀ μ x, x ∈ bondsOf (SeqDom.ef (retainedBaseReblock (minimalSeq G.T P.m₁ mc Z m hm hmc) P.m₁ hm₁
           (retained_base_cells hm₁)) ⁻¹' Z) μ →
         supportedConfigValue G.T' (SeqDom.ef (retainedBaseReblock (minimalSeq G.T' P.m₁ mc Z' m hm' hmc') P.m₁ hm₁
-            (retained_base_cells hm₁)) ⁻¹' Z') V' μ (G.τ.map x) = supportedConfigValue G.T (SeqDom.ef
+            (retained_base_cells hm₁)) ⁻¹' Z') V' (G.τ.σ μ) (G.τ.map x) = supportedConfigValue G.T (SeqDom.ef
                 (retainedBaseReblock (minimalSeq G.T P.m₁ mc Z m hm hmc) P.m₁ hm₁ (retained_base_cells hm₁)) ⁻¹' Z) V
                     μ x)
       (d : SupportChart hG (minimalSeq G.T P.m₁ mc Z m hm hmc) P hm₁ Z U V) (d' : SupportChart hG (minimalSeq G.T' P.m₁ mc Z' m hm' hmc') (P.recast G.hL) hm₁ Z' U' V'),
@@ -91,8 +96,8 @@ theorem critical_grid_chart [NeZero N] (Gg : GaugeGroup N) (hG : Gg.LieInput) (h
       SupportedRegularData (retainedBaseReblock (minimalSeq G.T P.m₁ mc Z m hm hmc) P.m₁ hm₁ (retained_base_cells hm₁)) (SeqDom.ef (retainedBaseReblock (minimalSeq G.T P.m₁ mc Z m hm hmc) P.m₁ hm₁ (retained_base_cells hm₁)) ⁻¹' Z) (supportData hG (minimalSeq G.T P.m₁ mc Z m hm hmc) P hm₁ Z U) ε₁ →
       ‖supportDeviation hG (minimalSeq G.T P.m₁ mc Z m hm hmc) P hm₁ Z U V‖ < P.C_d * ε₁ →
       (∀ c, supportDeviation hG (minimalSeq G.T P.m₁ mc Z m hm hmc) P hm₁ Z U V c ∈ Gg.lieC) →
-      ∀ μ x, x ∈ bondsOf (SeqDom.ef (retainedBaseReblock (minimalSeq G.T P.m₁ mc Z m hm hmc) P.m₁ hm₁ (retained_base_cells hm₁)) ⁻¹' Z) μ → (d'.critical.gauge d'.wB) μ (G.τ.map x) = (d.critical.gauge d.wB) μ x := by
-  obtain ⟨cax, hcax, hAxC⟩ := retained_support_axial_chart Gg hG hGc h hh
+      ∀ μ x, x ∈ bondsOf (SeqDom.ef (retainedBaseReblock (minimalSeq G.T P.m₁ mc Z m hm hmc) P.m₁ hm₁ (retained_base_cells hm₁)) ⁻¹' Z) μ → (d'.critical.gauge d'.wB) (G.τ.σ μ) (G.τ.map x) = (d.critical.gauge d.wB) μ x := by
+  obtain ⟨cax, hcax, hAxC⟩ := retained_support_axial_good Gg hG hGc h hh
   obtain ⟨rMD, CMD, hrMD, hCMD, hMD⟩ := retained_background_moved_supported_regular Gg hGc (2 * h + 1)
   have hComplex := AverageHolo.carrier_le_complexified Gg hGc hconn
   refine ⟨cax, CMD, rMD, hcax, by linarith, hrMD, ?_⟩
@@ -117,7 +122,7 @@ theorem critical_grid_chart [NeZero N] (Gg : GaugeGroup N) (hG : Gg.LieInput) (h
   -- the data of `U'`, carried from those of `U` (`data_mem_iff'`, `supportedRegularData_iff`)
   have hmem' : ∀ c, supportData hG (minimalSeq G.T' P.m₁ mc Z' m hm' hmc') (P.recast G.hL) hm₁ Z' U' c ∈ Gg.carrier :=
     (G.data_mem_iff' hm hm' hmc hmc' Z Z' hm₁ hZX hΩ hΩX hmM hsm hsm' hrad hcol hRM hRM' U hZZ hcol' U' hU').1 d.data_mem
-  have hagr : ∀ j, j ≤ m → ∀ x₀ ∈ G.X, AgreeOn (supportedConfigValue (retainedBaseReblock (minimalSeq G.T P.m₁ mc Z m hm hmc) P.m₁ hm₁ (retained_base_cells hm₁)) (SeqDom.ef (retainedBaseReblock (minimalSeq G.T P.m₁ mc Z m hm hmc) P.m₁ hm₁ (retained_base_cells hm₁)) ⁻¹' Z) U) (supportedConfigValue (retainedBaseReblock (minimalSeq G.T' P.m₁ mc Z' m hm' hmc') P.m₁ hm₁ (retained_base_cells hm₁)) (SeqDom.ef (retainedBaseReblock (minimalSeq G.T' P.m₁ mc Z' m hm' hmc') P.m₁ hm₁ (retained_base_cells hm₁)) ⁻¹' Z') U') x₀
+  have hagr : ∀ j, j ≤ m → ∀ x₀ ∈ G.X, AgreeP G.τ.σ (supportedConfigValue (retainedBaseReblock (minimalSeq G.T P.m₁ mc Z m hm hmc) P.m₁ hm₁ (retained_base_cells hm₁)) (SeqDom.ef (retainedBaseReblock (minimalSeq G.T P.m₁ mc Z m hm hmc) P.m₁ hm₁ (retained_base_cells hm₁)) ⁻¹' Z) U) (supportedConfigValue (retainedBaseReblock (minimalSeq G.T' P.m₁ mc Z' m hm' hmc') P.m₁ hm₁ (retained_base_cells hm₁)) (SeqDom.ef (retainedBaseReblock (minimalSeq G.T' P.m₁ mc Z' m hm' hmc') P.m₁ hm₁ (retained_base_cells hm₁)) ⁻¹' Z') U') x₀
       (G.τ.map x₀) (radL (SequenceAverages.hS (minimalSeq G.T P.m₁ mc Z m hm hmc)) j 3) :=
     fun j hj x₀ hx₀ => G.supported_agree' hZX U hZZ U' hU' hx₀ (hrad3 j hj).1 (hrad3 j hj).2
   have hdata' : SupportedRegularData (retainedBaseReblock (minimalSeq G.T' P.m₁ mc Z' m hm' hmc') P.m₁ hm₁ (retained_base_cells hm₁)) (SeqDom.ef (retainedBaseReblock (minimalSeq G.T' P.m₁ mc Z' m hm' hmc') P.m₁ hm₁ (retained_base_cells hm₁)) ⁻¹' Z') (supportData hG (minimalSeq G.T' P.m₁ mc Z' m hm' hmc') (P.recast G.hL) hm₁ Z' U') ε₁ :=
@@ -139,7 +144,9 @@ theorem critical_grid_chart [NeZero N] (Gg : GaugeGroup N) (hG : Gg.LieInput) (h
     exact congrArg norm e2.symm
   refine G.critical_grid P hm hm' hmc hmc' Z Z' hm₁ hGc hZX hZZ hΩ hΩX hmM hsm hsm' hrad hr hcol hcol' hRM hRM'
     (cax := cax)
-    (fun X α hα hαc hX => hAxC (retainedBaseReblock (minimalSeq G.T' P.m₁ mc Z' m hm' hmc') P.m₁ hm₁ (retained_base_cells hm₁)) hA'h hRM' (SeqDom.ef (retainedBaseReblock (minimalSeq G.T' P.m₁ mc Z' m hm' hmc') P.m₁ hm₁ (retained_base_cells hm₁)) ⁻¹' Z') hcol' X α hα hαc hX) hComplex U V U' V' hU' hV' d d'
+    (fun X α hα hαc hX => (hAxC (retainedBaseReblock (minimalSeq G.T' P.m₁ mc Z' m hm' hmc') P.m₁ hm₁ (retained_base_cells hm₁)) hA'h hRM' (SeqDom.ef (retainedBaseReblock (minimalSeq G.T' P.m₁ mc Z' m hm' hmc') P.m₁ hm₁ (retained_base_cells hm₁)) ⁻¹' Z') hcol' X α hα hαc hX).1)
+    (Or.inr fun X α hα hαc hX => (hAxC (retainedBaseReblock (minimalSeq G.T P.m₁ mc Z m hm hmc) P.m₁ hm₁ (retained_base_cells hm₁)) hGh hRM _ hcol X α hα
+      (le_of_eq_of_le (congrArg (fun t : ℝ => t ^ 2 * α) (by exact_mod_cast eL.symm)) hαc) hX).2) hComplex U V U' V' hU' hV' d d'
     (r₀ := P.C_d * ε₁) (fun B hB0 _ _ hBr => ?_) hdev0 hdev' hBl
   have hB'n := (G.norm_rowMap_le hm hm' hmc hmc' Z Z' hZX hΩ hΩX hmM hsm hsm' B).trans hB0.le
   have hB'r := G.rowMap_mem hm hm' hmc hmc' Z Z' hZX hΩ hΩX hmM hsm hsm' B (fun Y => Y ∈ Gg.lie) Gg.zero_mem_lie hBr

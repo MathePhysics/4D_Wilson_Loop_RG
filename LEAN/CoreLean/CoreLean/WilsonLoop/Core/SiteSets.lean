@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.Core.Localisation
+module
+
+public import CoreLean.WilsonLoop.Core.Localisation
+
+@[expose] public section
 
 /-!
 # Unions of cubes as sets of sites, and their distances

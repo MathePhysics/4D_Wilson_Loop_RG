@@ -1,11 +1,15 @@
-import CoreLean.NearLocal
-import CoreLean.P3B10
-import CoreLean.AA2b
-import CoreLean.SA1c
-import CoreLean.LP4b
-import CoreLean.SFShellDecay
-import CoreLean.LocalUnitsCubeGeom
-import CoreLean.BlockFormBumpAverage
+module
+
+public import CoreLean.NearLocal
+public import CoreLean.P3B10
+public import CoreLean.AA2b
+public import CoreLean.SA1c
+public import CoreLean.LP4b
+public import CoreLean.SFShellDecay
+public import CoreLean.LocalUnitsCubeGeom
+public import CoreLean.BlockFormBumpAverage
+
+@[expose] public section
 
 /-! # `prop:near-pairs`, NP9: the bonds of `𝖲_j` whose region lies in `□^{∼4}`
 

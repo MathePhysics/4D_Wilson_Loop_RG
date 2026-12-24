@@ -1,7 +1,11 @@
-import Mathlib.LinearAlgebra.Complex.FiniteDimensional
-import Mathlib.LinearAlgebra.FreeModule.Finite.Matrix
-import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.Invertible
-import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianForm
+module
+
+public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+public import Mathlib.LinearAlgebra.FreeModule.Finite.Matrix
+public import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.Invertible
+public import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianForm
+
+@[expose] public section
 
 /-!
 # Gaussian integrals with a complex form

@@ -1,6 +1,10 @@
-import CoreLean.PairTerms1
-import CoreLean.DomainSum
-import CoreLean.RetainedRegularTerms
+module
+
+public import CoreLean.PairTerms1
+public import CoreLean.DomainSum
+public import CoreLean.RetainedRegularTerms
+
+@[expose] public section
 
 /-! # `lem:pair-terms`(i): the sets `X_c`
 

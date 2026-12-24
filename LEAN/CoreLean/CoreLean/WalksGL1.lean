@@ -9,7 +9,11 @@ the last factor applied to the argument is bounded at the single points `z` of i
 * `IsLow_mono`, `IsLow_nonpos`, `IsLow_append`: the lower bounds of the walk distance;
 * `walk_bound_last1`: `walk_bound` for the weighted norm, the last points summed with `eq:summation`.
 -/
-import CoreLean.WalksG
+module
+
+public import CoreLean.WalksG
+
+@[expose] public section
 
 open Finset
 

@@ -1,5 +1,9 @@
-import CoreLean.WalkVectorDirichletGradient
-import CoreLean.NeumannSeries
+module
+
+public import CoreLean.WalkVectorDirichletGradient
+public import CoreLean.NeumannSeries
+
+@[expose] public section
 
 /-! Weighted first derivatives of the retained vector Neumann inverse. -/
 

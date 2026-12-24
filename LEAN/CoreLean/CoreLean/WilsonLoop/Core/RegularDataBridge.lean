@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.Core.LayerBondBridge
-import CoreLean.WilsonLoop.Core.RetainedSupportUniv
-import CoreLean.WilsonLoop.Core.RetainedVariationalData
+module
+
+public import CoreLean.WilsonLoop.Core.LayerBondBridge
+public import CoreLean.WilsonLoop.Core.RetainedSupportUniv
+public import CoreLean.WilsonLoop.Core.RetainedVariationalData
+
+@[expose] public section
 
 /-!
 # Regular data on a support and on the torus as upstream's regular data
@@ -323,7 +327,7 @@ theorem isInteriorRegular_of_forall_lt {V : Data G S} {α : ℝ} (hα : 0 ≤ α
   rintro j hj ⟨y, μ, ν⟩ hp hpW
   rcases lt_trichotomy μ ν with hμν | rfl | hμν
   · exact h j hj y μ ν hμν hp hpW
-  · simpa [coe_plaqDev, LatticePaths.plaq_self, RegularAverages.hs_zero'] using hα
+  · simpa [coe_plaqDev, LatticePaths.plaq_self, CoreLean.SupportCont.hs_zero] using hα
   · rw [← plaqDev_swap]
     rw [← DomainSeq.plaqCornerSites_swap] at hp hpW
     exact h j hj y ν μ hμν hp hpW

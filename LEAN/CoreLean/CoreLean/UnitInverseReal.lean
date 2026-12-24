@@ -1,5 +1,9 @@
-import CoreLean.UnitInverseShift
-import CoreLean.UnitInverseForm
+module
+
+public import CoreLean.UnitInverseShift
+public import CoreLean.UnitInverseForm
+
+@[expose] public section
 
 /-! # `lem:unit-inverse-walks`(i): `Γ_S(1, 0)` is real
 
@@ -37,7 +41,7 @@ lemma btil_oneC_mem_lie {n : ℕ} [NeZero n] (y : Site n) (h : ℕ) (x : BlockPa
   rw [Btil_oneC, ContinuousLinearMap.smul_apply, ContinuousLinearMap.sum_apply]
   have e : ((RelativeAverage.nG h x : ℂ))⁻¹ = (((RelativeAverage.nG h x : ℝ))⁻¹ : ℝ) := by push_cast; rfl
   rw [e]
-  exact G.smul_mem_lie (sum_mem_lie hG _ fun i _ => BsumL_mem_lie hG _ hB) _
+  exact G.smul_mem_lie (CoreLean.GaugeGroup.LieInput.sum_mem hG _ fun i _ => BsumL_mem_lie hG _ hB) _
 
 include hG in
 /-- **`𝐆^{(2)}(X, Y)` is real at `V = 1`** for `X, Y` with values in `𝔤`. -/
@@ -73,7 +77,7 @@ theorem unitBil_oneC_im (S : SeqDom) (n : ℕ) (hTL : TrivLandau hG (oldSeq S n)
   have hfirst : (pairLB (oldSeq S n) N (embB S n X) (firstOp hG S n Set.univ RelativeAverage.oneC 0
       (embB S n Y))).im = 0 := by
     change (wpair (fun c : LBond (oldSeq S n) => ((c.ac ^ 4 : ℝ) : ℂ)) _ _).im = 0
-    exact wpair_herm_im _ _ _ (fun c => herm_of_lie (hX' c)) (fun c => herm_of_lie (hF c))
+    exact CoreLean.BlockFormDirichlet.wpair_real _ _ _ (fun c => herm_of_lie (hX' c)) (fun c => herm_of_lie (hF c))
   unfold unitBil
   simp only [map_zero, mul_zero, sub_zero]
   rw [Complex.add_im, hfirst, zero_add, hV]
@@ -114,7 +118,7 @@ theorem gammaS_oneC_mem_lie (hGc : IsClosed G.mats) (S : SeqDom) (n : ℕ) (hn :
   simp only [LinearMap.pi_apply]
   split_ifs with hc
   · rw [LinearMap.sum_apply]
-    refine sum_mem_lie hG _ fun a _ => ?_
+    refine CoreLean.GaugeGroup.LieInput.sum_mem hG _ fun a _ => ?_
     rw [LinearMap.smulRight_apply, LinearMap.comp_apply, LinearMap.comp_apply]
     have hea : ((hsBasis hG a : ↥(lieSub hG)) : Mat) ∈ G.lie := (hsBasis hG a : ↥(lieSub hG)).2
     have hX : ∀ ν z, σ.Cmap (deltaB hc.choose ((hsBasis hG a : ↥(lieSub hG)) : Mat)) ν z ∈ G.lie :=

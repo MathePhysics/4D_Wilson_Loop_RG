@@ -1,4 +1,8 @@
-import CoreLean.StepActInt
+module
+
+public import CoreLean.StepActInt
+
+@[expose] public section
 
 /-! # The bound of a term of an activity (`lem:activity-term`)
 

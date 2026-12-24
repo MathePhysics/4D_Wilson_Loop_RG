@@ -1,5 +1,10 @@
-import CoreLean.LAConsSurj
-import CoreLean.LACentreTerms
+module
+
+public import CoreLean.LACubeTQTransport
+public import CoreLean.LAStepTerms
+public import CoreLean.LAConsSurj
+
+@[expose] public section
 
 /-! # The sums of the constituents of the first two kinds under a grid map
 

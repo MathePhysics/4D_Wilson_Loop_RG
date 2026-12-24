@@ -1,5 +1,9 @@
-import CoreLean.RetainedVectorSchauder
-import CoreLean.WalkVectorDirichletLaplacianValue
+module
+
+public import CoreLean.RetainedVectorSchauder
+public import CoreLean.WalkVectorDirichletLaplacianValue
+
+@[expose] public section
 
 /-! The component equations for the vector Schauder corollary. -/
 

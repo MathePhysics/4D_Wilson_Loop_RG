@@ -1,8 +1,12 @@
-import CoreLean.RetainedBasePairSetting
-import CoreLean.RetainedSupportInner
-import CoreLean.WilsonLoop.Core.FittingSequences
-import CoreLean.WilsonLoop.Core.MinimalOrbit
-import CoreLean.WilsonLoop.Core.RegularDataBridge
+module
+
+public import CoreLean.RetainedBasePairSetting
+public import CoreLean.RetainedSupportInner
+public import CoreLean.WilsonLoop.Core.FittingSequences
+public import CoreLean.WilsonLoop.Core.MinimalOrbit
+public import CoreLean.WilsonLoop.Core.RegularDataBridge
+
+@[expose] public section
 
 /-!
 # Our supports as upstream's supports — reblocking, the wide collar, regular data

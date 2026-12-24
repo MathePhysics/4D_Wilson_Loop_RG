@@ -1,8 +1,12 @@
-import CoreLean.RetainedComparison
-import CoreLean.RetainedSupportMovedAssembly
-import CoreLean.RetainedSupportExteriorConstraint
-import CoreLean.RetainedSupportExteriorBounds
-import CoreLean.RetainedBackgroundHolomorphicIdentity
+module
+
+public import CoreLean.RetainedComparison
+public import CoreLean.RetainedSupportMovedAssembly
+public import CoreLean.RetainedSupportExteriorConstraint
+public import CoreLean.RetainedSupportExteriorBounds
+public import CoreLean.RetainedBackgroundHolomorphicIdentity
+
+@[expose] public section
 
 /-! The moved fluctuation built from the physical inner fixed point and the exterior data. -/
 

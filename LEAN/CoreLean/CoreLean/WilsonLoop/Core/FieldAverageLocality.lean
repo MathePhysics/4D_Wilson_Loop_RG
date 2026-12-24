@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.Core.LocalAverages
+module
+
+public import CoreLean.WilsonLoop.Core.LocalAverages
+
+@[expose] public section
 
 /-!
 # The locality of the iterated average — `M^i(U)(c)` reads `U` on the cone of `c` only

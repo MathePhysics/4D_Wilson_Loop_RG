@@ -1,9 +1,13 @@
-import CoreLean.RetainedPlaquetteFieldsUniform
-import CoreLean.RetainedSupportedPlaquetteFields
-import CoreLean.RetainedCriticalSupportedZeroUniform
-import CoreLean.RetainedSupportedOrbitProvider
-import CoreLean.RetainedSupportedOrbitComparisonProvider
-import CoreLean.RetainedSupportedMinimalOrbitTorus
+module
+
+public import CoreLean.RetainedPlaquetteFieldsUniform
+public import CoreLean.RetainedSupportedPlaquetteFields
+public import CoreLean.RetainedCriticalSupportedZeroUniform
+public import CoreLean.RetainedSupportedOrbitProvider
+public import CoreLean.RetainedSupportedOrbitComparisonProvider
+public import CoreLean.RetainedSupportedMinimalOrbitTorus
+
+@[expose] public section
 
 /-! The real supported minimiser from the common point-36 charts. -/
 

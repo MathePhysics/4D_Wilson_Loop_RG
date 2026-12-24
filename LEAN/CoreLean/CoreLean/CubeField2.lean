@@ -1,8 +1,12 @@
-import CoreLean.CubeField1
-import CoreLean.LocalUnitsCubeGeom
-import CoreLean.ProductExp
-import CoreLean.CubicNorms
-import CoreLean.RetainedUnitLatticeKernel
+module
+
+public import CoreLean.CubeField1
+public import CoreLean.LocalUnitsCubeGeom
+public import CoreLean.ProductExp
+public import CoreLean.CubicNorms
+public import CoreLean.RetainedUnitLatticeKernel
+
+@[expose] public section
 
 /-! # `lem:cube-field`: the field `𝐀 = Ad_Θ(ζ𝓗)` and its first differences at the trivial gauge field
 

@@ -1,4 +1,8 @@
-import CoreLean.UnitInverseFinal
+module
+
+public import CoreLean.UnitInverseFinal
+
+@[expose] public section
 
 /-! # `lem:unit-inverse-walks` (core l. 10740) on the torus, for the family of `Γ_S(𝐔, 0)` with the radii at most `2`
 or `R_X`
@@ -207,28 +211,28 @@ theorem unit_inverse_walks_T2 {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClos
     exact h
   have hsmT : 4 * ((walkSeq S n mw' hmw hC).toContSeq).c1 (1 / 2) δU *
       (Real.sqrt N * (2 * (countND RW * CU) / uiwT0 N R₀ CU δU)) ≤ γf / 8 := by
-    rw [c1_congr hTL]
+    rw [CoreLean.SFBounds.c1_congr hTL]
     exact hsmT0
   have hsmE' : 4 * ((walkSeq S n mw' hmw hC).toContSeq).c1 (1 / 2) (δU / 2) * (Real.sqrt N * (countND RW * CU *
       Real.exp (-(11 * δU * ((walkSeq S n mw' hmw hC).L : ℝ) ^ (walkSeq S n mw' hmw hC).mM)))) ≤ γf / 8 := by
-    rw [c1_congr hTL]
+    rw [CoreLean.SFBounds.c1_congr hTL]
     have h := hsmE
     convert h using 1
     ring
   -- the conditions on `M`
   have hr1 : ((walkSeq S n mw' hmw hC).toContSeq).r1 (1 / 2) (δU / 2) ≤
       (((walkSeq S n mw' hmw hC).R * (walkSeq S n mw' hmw hC).L ^ (walkSeq S n mw' hmw hC).mM : ℕ) : ℝ) := by
-    rw [r1_congr hTL]
+    rw [CoreLean.SFBounds.r1_congr hTL]
     exact (r1_anti R₀ (by norm_num) (div_pos hθU0 (by norm_num)) hθ8a).trans
       ((le_max_right _ _).trans (hMstT.trans hMwRM))
   have hr2 : ((walkSeq S n mw' hmw hC).toContSeq).r1 (1 / 2) δU ≤
       (((walkSeq S n mw' hmw hC).R * (walkSeq S n mw' hmw hC).L ^ (walkSeq S n mw' hmw hC).mM : ℕ) : ℝ) := by
-    rw [r1_congr hTL]
+    rw [CoreLean.SFBounds.r1_congr hTL]
     exact (r1_anti R₀ (by norm_num) (div_pos hθU0 (by norm_num)) hθ8b).trans
       ((le_max_right _ _).trans (hMstT.trans hMwRM))
   have hr3 : ((walkSeq S n mw' hmw hC).toContSeq).r1 (1 / 2) (2 * δU) ≤
       (((walkSeq S n mw' hmw hC).R * (walkSeq S n mw' hmw hC).L ^ (walkSeq S n mw' hmw hC).mM : ℕ) : ℝ) := by
-    rw [r1_congr hTL]
+    rw [CoreLean.SFBounds.r1_congr hTL]
     exact (r1_anti R₀ (by norm_num) (div_pos hθU0 (by norm_num)) hθ8c).trans
       ((le_max_right _ _).trans (hMstT.trans hMwRM))
   -- the facts of (i) at the pairs of the statement
@@ -242,27 +246,27 @@ theorem unit_inverse_walks_T2 {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClos
     exact uip_facts hG hGc hcomp S n hn hmw hC hD hRW0 hRWX hKW hsep hcG'0 hc32 hCU hδU haw h𝔔 hK hind hπK Sb hSb
       hexpU q (fun ι h Φ' hΦ' c hc c' hc' Z => hlongK q hq hqn hne ι h Φ' hΦ' c hc c' hc' Z) hTriv' hh hmT hLog
       hrM hrMG hγf0' hγf1' hlow ht₀' hthr hsmT hsmE' hr1 hr2 hq hqn hx0 Φ hΦ
-      (by rw [c1_congr hTL]; exact hθx x hx0 hxr)
+      (by rw [CoreLean.SFBounds.c1_congr hTL]; exact hθx x hx0 hxr)
   have h𝔔' : IsLocalDomains G 𝔔' := qGam'_localDomains (n := n) hG hc256 RX RW h𝔔
   have hMc : ∀ k : ℕ, k ≤ 3 → (T.toContSeq).r1 (1 / 4) (θU / 2 ^ k) ≤ ((T.R * T.L ^ T.mM : ℕ) : ℝ) ∧
       (T.toContSeq).r1 (1 / 2) (θU / 2 ^ k) ≤ ((T.R * T.L ^ T.mM : ℕ) : ℝ) ∧
       4 * |((0 : ℤ) : ℝ)| * Real.log T.L ≤ θU / 2 ^ k * ((T.R * T.L ^ T.mM : ℕ) : ℝ) := fun k hk => by
     refine ⟨?_, ?_, ?_⟩
-    · rw [r1_congr hTL]
+    · rw [CoreLean.SFBounds.r1_congr hTL]
       exact (r1_anti R₀ (by norm_num) (div_pos hθU0 (by norm_num)) (hpow k hk)).trans
         ((le_max_left _ _).trans (hMstT.trans hMwRM))
-    · rw [r1_congr hTL]
+    · rw [CoreLean.SFBounds.r1_congr hTL]
       exact (r1_anti R₀ (by norm_num) (div_pos hθU0 (by norm_num)) (hpow k hk)).trans
         ((le_max_right _ _).trans (hMstT.trans hMwRM))
     · simp only [Int.cast_zero, abs_zero, mul_zero, zero_mul]
       positivity
   have hγr' : 4 * Real.sqrt N * countND RW * CU * ((walkSeq S n mw' hmw hC).toContSeq).c1 (1 / 2) (2 * δU) + 1 ≤
       γr := by
-    rw [c1_congr hTL]
+    rw [CoreLean.SFBounds.c1_congr hTL]
     exact le_max_left _ _
   have hCinv : CinvU = 8 * (2 * Real.sqrt N / γf) *
       (1 + ((walkSeq S n mw' hmw hC).toContSeq).c1 (1 / 4) (θU / 4)) := by
-    rw [c1_congr hTL]
+    rw [CoreLean.SFBounds.c1_congr hTL]
     show 16 * Real.sqrt N / γf * (1 + (R₀.toContSeq).c1 (1 / 4) (θU / 4)) = _
     ring
   -- (i) and (ii)
@@ -282,7 +286,7 @@ theorem unit_inverse_walks_T2 {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClos
     have hc1a := c1_pos T (α := 1 / 2) (δ := θU / 4) (by norm_num) (div_pos hθU0' (by norm_num))
     have hc1b := c1_pos T (α := 1 / 4) (δ := θU) (by norm_num) hθU0'
     have hCpu := three_le_Cpu T.L
-    exact aux_small (by rw [c1_congr hTL]) (by rw [c1_congr hTL]) (by rw [hTL]) (by ring) (by rw [hTL]) hTLr
+    exact aux_small (by rw [CoreLean.SFBounds.c1_congr hTL]) (by rw [CoreLean.SFBounds.c1_congr hTL]) (by rw [hTL]) (by ring) (by rw [hTL]) hTLr
       (by simp) hA hc1a.le hc1b.le hN2 (by positivity) (by positivity) (by positivity) (by positivity) hsmall
   exact uip_iv hG S n hn hmw hC hD hRW0 hRWX hsep h32 hKW9 hR4 hc256 hCU hδU h𝔔 hK hπK Sb hSb hRK goodσ hexpU hlongK
     hγf0' hθU0' hθU4' hθ1' hCent1' hPF hMc hsm hr3 hγr' hCinv

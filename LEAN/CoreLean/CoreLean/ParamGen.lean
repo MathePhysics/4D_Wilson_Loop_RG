@@ -1,4 +1,8 @@
-import CoreLean.WalkExpansionParameters
+module
+
+public import CoreLean.WalkExpansionParameters
+
+@[expose] public section
 
 /-!
 # Operators with parameters for general coefficients

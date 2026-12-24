@@ -1,5 +1,9 @@
-import CoreLean.BlockFormBumpAverage
-import CoreLean.WalkConstrLocal
+module
+
+public import CoreLean.BlockFormBumpAverage
+public import CoreLean.WalkConstrLocal
+
+@[expose] public section
 
 /-! Support of the entries of the average of the concrete transported bump
 field. An entry can only preserve scale or raise it by one. -/
@@ -286,12 +290,12 @@ theorem averagedBump_two_raises_zero [NeZero N]
   exact averagedBump_two_raises_zero_active S hRM (fun l _ => hn l) U b c d hbc hcd Z
 
 open scoped Matrix.Norms.L2Operator in
-private noncomputable def singleBumpLinear (U : Config N (SequenceAverages.N0 S)) (c : LBond S) :
+noncomputable def singleBumpLinear (U : Config N (SequenceAverages.N0 S)) (c : LBond S) :
     Mat →ₗ[ℂ] Form1 N (SequenceAverages.N0 S) :=
   LinearMap.pi fun i => LinearMap.pi fun x =>
     (coefficient S c i x : ℂ) • (RelativeAverage.AdL (U.hol (transportPath S c x))).toLinearMap
 
-private noncomputable def averagedEntry (U : Config N (SequenceAverages.N0 S)) (b c : LBond S) :
+noncomputable def averagedEntry (U : Config N (SequenceAverages.N0 S)) (b c : LBond S) :
     Mat →ₗ[ℂ] Mat :=
   LinearMap.proj b ∘ₗ
     (Qseq S (fun _ => True) (fun W => LogM (W : Mat)) U) ∘ₗ singleBumpLinear S U c

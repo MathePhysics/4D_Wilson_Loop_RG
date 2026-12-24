@@ -1,4 +1,9 @@
-import CoreLean.GridDG2
+module
+
+public import CoreLean.GridCellsPi
+public import CoreLean.GridDG2
+
+@[expose] public section
 
 /-! # `lem:derived-grid-maps`, DG3: `τ(Ω_l(Z)) = Ω_l(τ(Z))`
 
@@ -29,10 +34,6 @@ def ballCubes (a b R : ℕ) (A : Set (Tor (ellT S.L S.mT))) : Set (Tor (ellT S.L
 lemma piSide_odd (a b : ℕ) :
     piSide (S := S) a b = ((2 * (S.L ^ (a + b) / 2) + 1 : ℕ) : ℝ) * SequenceAverages.a0 S := by
   rw [WalkFamilies.piSide_eq, Nat.two_mul_div_two_add_one_of_odd (S.L_odd.pow)]
-
-lemma dinf_self_le {N0 : ℕ} [NeZero N0] (x : Site N0) (R : ℕ) : Blocks.dinf x x ≤ R := by
-  have : Blocks.dinf x x = 0 := Nat.le_zero.1 (Finset.sup_le fun ν _ => by rw [sub_self, Blocks.cd_zero])
-  omega
 
 lemma gridSide_eq_piSide (mc j : ℕ) : gridSide S (S.L ^ mc) j = piSide (S := S) mc j := by
   rw [WalkFamilies.piSide_eq]
@@ -91,9 +92,9 @@ lemma lat_of_map {a b : ℕ} (hv : G.τ.isId = false → ∀ μ, ((G.S.L ^ (a + 
   have hin := inLat_of_mem_lat G.T' h
   refine mem_lat_of_inLat G.T fun μ => ?_
   have hmod := G.τ.val_modEq' hv hdN hdN' hx₀ μ
-  have hl := hin μ
+  have hl := hin (G.τ.σ μ)
   rw [show G.T'.L = G.S.L from G.hL] at hl
-  have h0 : ((G.S.L ^ (a + b) : ℕ) : ℤ) ∣ ((G.τ.map x₀ μ).val : ℤ) :=
+  have h0 : ((G.S.L ^ (a + b) : ℕ) : ℤ) ∣ ((G.τ.map x₀ (G.τ.σ μ)).val : ℤ) :=
     Int.natCast_dvd_natCast.2 (dvd_val_of_isMul hdN' hl)
   exact isMul_of_dvd_val ((Int.ModEq.dvd_iff hmod).1 h0)
 
@@ -111,7 +112,7 @@ theorem ballCubes_map {a b R : ℕ} (hv : G.τ.isId = false → ∀ μ, ((G.S.L 
     rw [piSide_odd] at hc hx
     have h1 := mem_cell.1 hx
     rw [norm_ef_sub_lat hc] at h1
-    have ha := a0_pos' G.T
+    have ha := CoreLean.SequenceAverages.a0_pos G.T
     have h2 : (Blocks.dinf x (crd G.T 0 c) : ℝ) < (G.T.L ^ (a + b) / 2 : ℕ) + 1 := by
       have : (Blocks.dinf x (crd G.T 0 c) : ℝ) * SequenceAverages.a0 G.T <
           (((G.T.L ^ (a + b) / 2 : ℕ) : ℝ) + 1) * SequenceAverages.a0 G.T := by push_cast at h1 ⊢; nlinarith
@@ -125,7 +126,7 @@ theorem ballCubes_map {a b R : ℕ} (hv : G.τ.isId = false → ∀ μ, ((G.S.L 
     rw [piSide_odd] at hc hx
     have h1 := mem_cell.1 hx
     rw [norm_ef_sub_lat hc] at h1
-    have ha := a0_pos' G.T'
+    have ha := CoreLean.SequenceAverages.a0_pos G.T'
     have h2 : (Blocks.dinf x (crd G.T' 0 c) : ℝ) < (G.T'.L ^ (a + b) / 2 : ℕ) + 1 := by
       have : (Blocks.dinf x (crd G.T' 0 c) : ℝ) * SequenceAverages.a0 G.T' <
           (((G.T'.L ^ (a + b) / 2 : ℕ) : ℝ) + 1) * SequenceAverages.a0 G.T' := by push_cast at h1 ⊢; nlinarith
@@ -152,7 +153,7 @@ theorem ballCubes_map {a b R : ℕ} (hv : G.τ.isId = false → ∀ μ, ((G.S.L 
   · rintro hy'
     obtain ⟨c', ⟨hc'L, hc'b⟩, hyc'⟩ := Set.mem_iUnion₂.1 hy'
     obtain ⟨x₀, hx₀A, hx₀e⟩ : crd G.T' 0 c' ∈ G.τ.map '' (G.T.ef ⁻¹' A) := by
-      rw [← hAA]; exact hc'b _ (dinf_self_le _ _)
+      rw [← hAA]; exact hc'b _ (CoreLean.WalkFamilies.dinf_self_le' _ _)
     have hx₀ := hAX hx₀A
     have hc'L1 := hc'L
     rw [piSide_odd] at hc'L1
@@ -176,7 +177,7 @@ theorem ballCubes_map {a b R : ℕ} (hv : G.τ.isId = false → ∀ μ, ((G.S.L 
     exact ⟨x, Set.mem_iUnion₂.2 ⟨_, ⟨hcL, hb⟩, hxc⟩, rfl⟩
   · rintro ⟨x, hx, rfl⟩
     obtain ⟨c, ⟨hcL, hcb⟩, hxc⟩ := Set.mem_iUnion₂.1 hx
-    have hcX : crd G.T 0 c ∈ G.X := hAX (hcb _ (dinf_self_le _ _))
+    have hcX : crd G.T 0 c ∈ G.X := hAX (hcb _ (CoreLean.WalkFamilies.dinf_self_le' _ _))
     have hxX : x ∈ G.X := hAX (hcb _ (hcellT hcL x hxc))
     have hc'L : G.cellMap c ∈ Lat (ellT G.T'.L G.T'.mT) (piSide (S := G.T') a b) := G.cellMap_lat hv hdN hdN' hcL hcX
     refine Set.mem_iUnion₂.2 ⟨G.cellMap c, ⟨hc'L, (hball hcX).1 hcb⟩, ?_⟩

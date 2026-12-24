@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.StepTermSum
-import CoreLean.WilsonLoop.Core.TestFactorisation
+module
+
+public import CoreLean.WilsonLoop.Core.StepTermSum
+public import CoreLean.WilsonLoop.Core.TestFactorisation
+
+@[expose] public section
 
 /-!
 # The tests of `Ω^{∼2}_{n+1}` pass where the step's integrand does not vanish — `lem:old-tests`(i)

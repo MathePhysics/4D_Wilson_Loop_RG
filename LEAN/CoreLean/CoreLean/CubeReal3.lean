@@ -1,4 +1,8 @@
-import CoreLean.CubeReal2
+module
+
+public import CoreLean.CubeReal2
+
+@[expose] public section
 
 /-! # `lem:cube-terms`(ii): the term of a box at real data
 

@@ -1,5 +1,9 @@
-import CoreLean.NearCubeGeom
-import CoreLean.NearStep6
+module
+
+public import CoreLean.NearCubeGeom
+public import CoreLean.NearStep6
+
+@[expose] public section
 
 /-! # `prop:near-pairs`, "The plaquettes and the current at `τ = 1`"
 

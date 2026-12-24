@@ -7,7 +7,11 @@ every complex-linear map `φ` of `M_N(ℂ)` applied pointwise (fine lattice, `a�
 * `D0L_pw`, `Ds1L_pw`, `avgW_pw`, `Ncon_pw`, `DeltaS_pw`, `Gp_pw`, `QpL_pw`, `blk_pw`, `unblk_pw`, `That_pw`, `Tinv_pw`,
   `Pop_pw`: the commutations.
 -/
-import CoreLean.SFTwoLayers
+module
+
+public import CoreLean.SFTwoLayers
+
+@[expose] public section
 
 open Finset Matrix
 
@@ -40,27 +44,25 @@ lemma cfgX_X0 (μ : Fin 4) (x : Site NF) : cfgX (N := N) (X0 S) μ x = 1 := by
 lemma val_X0 (b : CoreLean.Bond NF) : (cfgX (N := N) (X0 S)).val b = 1 := by
   unfold Config.val; split_ifs <;> simp [cfgX_X0]
 
-lemma Ad_one' (X : Mat) : Ad (1 : GLN) X = X := by simp [Ad]
-
 lemma D0L_pw (φ : Mat →ₗ[ℂ] Mat) (f : Site NF → Mat) (μ : Fin 4) :
     D0L a1 (cfgX (X0 S)) (pw S φ f) μ = pw S φ (D0L a1 (cfgX (X0 S)) f μ) := by
   funext x
-  simp only [D0L_apply, D0, Dfw, pw, cfgX_X0, Ad_one', map_smul, map_sub]
+  simp only [D0L_apply, D0, Dfw, pw, cfgX_X0, CoreLean.Ad_one, map_smul, map_sub]
 
 lemma Ds1L_pw (φ : Mat →ₗ[ℂ] Mat) (A : Fin 4 → Site NF → Mat) :
     Ds1L a1 (cfgX (X0 S)) (fun μ => pw S φ (A μ)) = pw S φ (Ds1L a1 (cfgX (X0 S)) A) := by
   funext x
-  simp only [Ds1L_apply, Ds1, Dbw, pw, val_X0, Ad_one', map_sum, map_smul, map_sub]
+  simp only [Ds1L_apply, Ds1, Dbw, pw, val_X0, CoreLean.Ad_one, map_sum, map_smul, map_sub]
 
 lemma avgW_pw (φ : Mat →ₗ[ℂ] Mat) (y : Site NF) (f : Site NF → Mat) :
     avgW S.toDomSeq (W1 S) y (pw S φ f) = φ (avgW S.toDomSeq (W1 S) y f) := by
-  simp only [avgW, pw, W1, Ad_one', map_smul, map_sum]
+  simp only [avgW, pw, W1, CoreLean.Ad_one, map_smul, map_sum]
 
 lemma Ncon_pw (φ : Mat →ₗ[ℂ] Mat) (f : Site NF → Mat) :
     Ncon S.toDomSeq (W1 S) (pw S φ f) = pw S φ (Ncon S.toDomSeq (W1 S) f) := by
   funext x
   unfold Ncon
-  simp only [pw, avgW_pw, W1, inv_one, Ad_one', map_smul]
+  simp only [pw, avgW_pw, W1, inv_one, CoreLean.Ad_one, map_smul]
 
 lemma DeltaS_pw (φ : Mat →ₗ[ℂ] Mat) (f : Site NF → Mat) :
     DeltaS S.toDomSeq (cfgX (X0 S)) (W1 S) (pw S φ f) = pw S φ (DeltaS S.toDomSeq (cfgX (X0 S)) (W1 S) f) := by
@@ -221,7 +223,7 @@ def Qs (D : DomSeq NF) (c : Site NF → ℂ) (y : Site NF) : ℂ :=
 
 lemma avgW_E00 [NeZero N] (D : DomSeq NF) (c : Site NF → ℂ) (y : Site NF) :
     avgW D (W1 S) y (fun x => c x • (E00 : Mat)) = Qs S D c y • (E00 : Mat) := by
-  simp only [avgW, W1, Ad_one', Qs, ← Finset.sum_smul, smul_smul]
+  simp only [avgW, W1, CoreLean.Ad_one, Qs, ← Finset.sum_smul, smul_smul]
 
 lemma Qs_conj (D : DomSeq NF) (c : Site NF → ℂ) (y : Site NF) :
     Qs S D (fun x => starRingEnd ℂ (c x)) y = starRingEnd ℂ (Qs S D c y) := by
@@ -229,7 +231,7 @@ lemma Qs_conj (D : DomSeq NF) (c : Site NF → ℂ) (y : Site NF) :
 
 lemma DU_E00 [NeZero N] (c : Site NF → ℂ) (μ : Fin 4) (x : Site NF) :
     DU (cfgX (X0 S)) (fun y => c y • (E00 : Mat)) μ x = (c (x + unit NF μ) - c x) • (E00 : Mat) := by
-  simp only [DU, cfgX_X0, Ad_one', sub_smul]
+  simp only [DU, cfgX_X0, CoreLean.Ad_one, sub_smul]
 
 /-- **The weak equation of `p`** (torus as the Dirichlet domain): with `v = p(φ)` there is `m` on `𝐁` with
 `Σ_{x,μ}\overline{∂_μλ}∂_μv + Σ_y𝖺_{j(y)}a_y²\overline{Q'λ(y)}Q'v(y) = Σ_ya_y⁴\overline{Q'λ(y)}m(y)` for every `λ`. -/

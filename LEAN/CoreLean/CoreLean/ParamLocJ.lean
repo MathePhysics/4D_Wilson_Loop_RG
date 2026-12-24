@@ -1,4 +1,8 @@
-import CoreLean.ParamLocI
+module
+
+public import CoreLean.ParamLocI
+
+@[expose] public section
 
 /-!
 # `prop:parameter-field`(iv): the action and `𝖵₀` on forms with separated supports

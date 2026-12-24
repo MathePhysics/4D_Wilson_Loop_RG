@@ -1,5 +1,9 @@
-import CoreLean.RetainedCriticalSupportedReference
-import CoreLean.RetainedCriticalSupportedResidual
+module
+
+public import CoreLean.RetainedCriticalSupportedReference
+public import CoreLean.RetainedCriticalSupportedResidual
+
+@[expose] public section
 
 /-! Common constants for a supported reference and its full-depth Landau correction. -/
 

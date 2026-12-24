@@ -1,15 +1,19 @@
-import CoreLean.RemLocalIBall
-import CoreLean.RemRStar
-import CoreLean.RemUnions
-import CoreLean.RemVgIII
-import CoreLean.RemVJIII
-import CoreLean.RemVJY
-import CoreLean.RemVgY
-import CoreLean.RemVZero
-import CoreLean.RemVgGauge
-import CoreLean.RemVJGauge
-import CoreLean.RemVScaling
-import CoreLean.RemGaugeY
+module
+
+public import CoreLean.RemLocalIBall
+public import CoreLean.RemRStar
+public import CoreLean.RemUnions
+public import CoreLean.RemVgIII
+public import CoreLean.RemVJIII
+public import CoreLean.RemVJY
+public import CoreLean.RemVgY
+public import CoreLean.RemVZero
+public import CoreLean.RemVgGauge
+public import CoreLean.RemVJGauge
+public import CoreLean.RemVScaling
+public import CoreLean.RemGaugeY
+
+@[expose] public section
 
 /-! # `lem:remainder-local` in the form of the core
 

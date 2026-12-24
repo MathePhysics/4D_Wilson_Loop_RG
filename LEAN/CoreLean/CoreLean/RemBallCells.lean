@@ -1,4 +1,8 @@
-import CoreLean.RemStepCells
+module
+
+public import CoreLean.RemStepCells
+
+@[expose] public section
 
 /-! # The cells which carry the ball of the radius `½a` about a point
 

@@ -6,7 +6,11 @@ which the later steps (first differences, Hölder moduli, second differences) us
 * `theta_at`: there are bounds `Fb`, `Gb` of the data on `Q_{8+2L}` such that `SFHyp` holds on the box about `z` with
   `√N a²Fb`, `√N aGb`, and `Θ ≤ √N C_Θ a⁻¹e^{-φ(z)}M₀`.
 -/
-import CoreLean.SFValues
+module
+
+public import CoreLean.SFValues
+
+@[expose] public section
 
 open Finset Matrix
 open scoped Matrix.Norms.L2Operator

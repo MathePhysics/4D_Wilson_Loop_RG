@@ -1,6 +1,10 @@
-import CoreLean.RetainedMinimalOrbitCover
-import CoreLean.RetainedInteriorAveragesTruncation
-import CoreLean.RetainedNearbyCritical
+module
+
+public import CoreLean.RetainedMinimalOrbitCover
+public import CoreLean.RetainedInteriorAveragesTruncation
+public import CoreLean.RetainedNearbyCritical
+
+@[expose] public section
 
 /-! Second-order regularity of the real variational class at the common
 grid of the box and propagator estimates. -/

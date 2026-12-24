@@ -1,5 +1,9 @@
-import CoreLean.WalkDirichletProjectionScalarConstants
-import CoreLean.WalkClippedScalarDerivatives
+module
+
+public import CoreLean.WalkDirichletProjectionScalarConstants
+public import CoreLean.WalkClippedScalarDerivatives
+
+@[expose] public section
 
 /-! Uniform block kernels for the mixed derivatives of the scalar projection. -/
 

@@ -1,4 +1,8 @@
-import CoreLean.StepActData
+module
+
+public import CoreLean.StepActData
+
+@[expose] public section
 
 /-! # The conditioned Gaussian integrals of the activities at a step
 

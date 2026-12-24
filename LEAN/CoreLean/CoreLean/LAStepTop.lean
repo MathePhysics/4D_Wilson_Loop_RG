@@ -1,8 +1,10 @@
-import CoreLean.LocalisedActionStatement
-import CoreLean.RegularTermsMono
-import CoreLean.LARestrForms
-import CoreLean.LADivRestrict
-import CoreLean.LAPairDef
+module
+
+public import CoreLean.RegularTermsMono
+public import CoreLean.LADivRestrict
+public import CoreLean.LocalisedActionStatement
+
+@[expose] public section
 
 /-! # The representatives of (ii) at one triple of radii
 
@@ -48,7 +50,7 @@ theorem DivergenceFormsOn.mono_size {βd : ℝ} {X : Set (Tor (ellT S.L S.mT))} 
     {ψ : Form0 N (SequenceAverages.N0 S)} {p : Form1 N (SequenceAverages.N0 S)}
     (hD : DivergenceFormsOn S hG βd X U j γ J K ψ p) (hγ : γ ≤ γ') : DivergenceFormsOn S hG βd X U j γ' J K ψ p :=
   ⟨hD.K_mem, hD.ψ_mem, hD.p_mem, hD.eq, hD.K_sup.trans hγ, hD.K_holder.trans hγ, hD.ψ_sup.trans hγ,
-    hD.ψ_holder.trans hγ, hD.p_sup.trans hγ⟩
+    hD.ψ_holder.trans hγ, hD.p_sup.trans hγ, hD.K_skew⟩
 
 /-- The bound of the gauge of a box grows with `B_rα₀`. -/
 theorem boxBound_mono (S : SeqDom) (j : ℕ) (B : CoverGridBox) {Br Br' α₀ α₀' : ℝ} (h : Br * α₀ ≤ Br' * α₀') :
@@ -94,8 +96,8 @@ def RegularTerms.withBr {Q : PairSetting hG S} {Br : ℝ} (hBr : 1 ≤ Br) (hle 
       (fun X hXd => pairSpace_withBr_sub hle (hrX X hXd))⟩
   grid_covariant t ht X hX hsm z hz q hq htq :=
     T.grid_covariant t ht X hX hsm z hz q (pairSpace_withBr_sub hle hq) (pairSpace_withBr_sub hle htq)
-  perm_covariant P X hX z hz q hq hq1 hq2 hPq :=
-    T.perm_covariant P X hX z hz q (pairSpace_withBr_sub hle hq) hq1 hq2 (pairSpace_withBr_sub hle hPq)
+  perm_covariant P hP X hX z hz q hq hq1 hq2 hPq :=
+    T.perm_covariant P hP X hX z hz q (pairSpace_withBr_sub hle hq) hq1 hq2 (pairSpace_withBr_sub hle hPq)
   interior_local X hX z hz q hq q' hq' he hi :=
     T.interior_local X hX z hz q (pairSpace_withBr_sub hle hq) q' (pairSpace_withBr_sub hle hq') he hi
 

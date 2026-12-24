@@ -1,4 +1,8 @@
-import CoreLean.RetainedBlockAverageLocality
+module
+
+public import CoreLean.RetainedBlockAverageLocality
+
+@[expose] public section
 
 /-! Quantitative bounds for the transports of the block averages. -/
 
@@ -49,7 +53,7 @@ private theorem WB_pair_estimates (G : GaugeGroup N) (h nl : ℕ)
     let w₀ := WB h nn base U l y' (Fin.tail p)
     let s := ∑ k ∈ Finset.range l, ε k
     obtain ⟨hu, hNear⟩ := hStep l hlt y hy hR (p 0)
-    obtain ⟨hw₀, hPrev⟩ := ih hlt.le y' (lat_add_smul (lat_succ_le hy) _) (rg_site hR (p 0)) (Fin.tail p)
+    obtain ⟨hw₀, hPrev⟩ := ih hlt.le y' (lat_add_smul (CoreLean.AxialStraightLattice.lat_le hy) _) (rg_site hR (p 0)) (Fin.tail p)
     have stepIso (Z : Mat) : ‖Ad u Z‖ = ‖Z‖ := SupportCont.opNorm_Ad_unitary (G.unitary u hu) Z
     have prevIso (Z : Mat) : ‖Ad w₀ Z‖ = ‖Z‖ := SupportCont.opNorm_Ad_unitary (G.unitary w₀ hw₀) Z
     have hV := BlockAverageTransports.near_iso (hε l hlt).1 (hε l hlt).2 stepIso hNear
@@ -209,7 +213,7 @@ theorem twoBlockAverageTransportEstimates (G : GaugeGroup N) (hGc : IsClosed G.m
       intro j k z hz
       by_cases he : j = k
       · subst k
-        rw [plaq_self, Units.val_one, sub_self, hs_zero']
+        rw [plaq_self, Units.val_one, sub_self, CoreLean.SupportCont.hs_zero]
         dsimp only [a₀, K]
         positivity
       · obtain ⟨x', hx', hR, hRi, hRj, rfl⟩ := box_plaq (hSize l) (b l) hx h₀ h₁ hz

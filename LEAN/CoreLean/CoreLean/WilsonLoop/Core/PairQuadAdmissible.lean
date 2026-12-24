@@ -1,9 +1,13 @@
-import CoreLean.SA2l
-import CoreLean.WilsonLoop.Core.DomainTerms
-import CoreLean.WilsonLoop.Core.MinimalSequenceBridge
-import CoreLean.WilsonLoop.Core.PairBoxHull
-import CoreLean.WilsonLoop.Core.PairQuad
-import CoreLean.WilsonLoop.Core.StepWalksExistence
+module
+
+public import CoreLean.SA2l
+public import CoreLean.WilsonLoop.Core.DomainTerms
+public import CoreLean.WilsonLoop.Core.MinimalSequenceBridge
+public import CoreLean.WilsonLoop.Core.PairBoxHull
+public import CoreLean.WilsonLoop.Core.PairQuad
+public import CoreLean.WilsonLoop.Core.StepWalksExistence
+
+@[expose] public section
 
 /-!
 # The admissibility of the quadruple of a pair — `lem:space-admissible`
@@ -566,7 +570,7 @@ theorem SecondEntryForms.IsFormOf.divergenceFormsOn (hG : G.LieInput) {V : Confi
       ∃ x : Site C.size, x.cast D.size_eq_N0 = y :=
     ⟨y.cast D.size_eq_N0.symm, Site.cast_cast_symm _ y⟩
   refine ⟨fun μ ν y _ hy ↦ ?_, fun y hy ↦ ?_, fun μ y hy ↦ ?_, fun μ y hy ↦ ?_, ?_, ?_, ?_, ?_,
-    ?_⟩
+    ?_, fun μ ν y _ hy ↦ ?_⟩
   · obtain ⟨x, rfl⟩ := hcast y
     rw [SecondEntryForms.cast_K_apply_cast]
     exact hF.K_mem x μ ν ((plaqIn_fineSet_cast_iff hX).1 hy)
@@ -600,6 +604,9 @@ theorem SecondEntryForms.IsFormOf.divergenceFormsOn (hG : G.LieInput) {V : Confi
     refine supInteriorOn_cast_le hX (by positivity) fun b hb ↦ ?_
     rw [le_div_iff₀' hj₃]
     exact hs.p_le b hb (mem_bondsIn.1 (innerBondsIn_subset_bondsIn X hb)).1
+  · obtain ⟨x, rfl⟩ := hcast y
+    rw [SecondEntryForms.cast_K_apply_cast, SecondEntryForms.cast_K_apply_cast]
+    exact hF.K_antisymm x μ ν ((plaqIn_fineSet_cast_iff hX).1 hy)
 
 end Bridge
 

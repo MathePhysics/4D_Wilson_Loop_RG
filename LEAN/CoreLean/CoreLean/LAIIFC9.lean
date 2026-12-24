@@ -1,6 +1,10 @@
-import CoreLean.LAHatCube
-import CoreLean.LAGoodCubes
-import CoreLean.RetainedMinimalSequence
+module
+
+public import CoreLean.RetainedMinimalSequence
+public import CoreLean.LAGoodCubes
+public import CoreLean.LAHatCube
+
+@[expose] public section
 
 /-! # A union of cubes of `π_j`, `j ⩽ n`, lies in the union of its hat cells
 

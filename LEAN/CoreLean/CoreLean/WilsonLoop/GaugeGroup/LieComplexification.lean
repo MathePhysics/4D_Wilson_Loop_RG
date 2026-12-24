@@ -1,6 +1,10 @@
-import Mathlib.LinearAlgebra.Complex.FiniteDimensional
-import CoreLean.WilsonLoop.GaugeGroup.LieSpace
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealForm
+module
+
+public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+public import CoreLean.WilsonLoop.GaugeGroup.LieSpace
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealForm
+
+@[expose] public section
 
 /-!
 # `𝔤^c = 𝔤 ⊕ i𝔤` as real vector spaces, and `dim_ℂ 𝔤^c = dim_ℝ 𝔤`

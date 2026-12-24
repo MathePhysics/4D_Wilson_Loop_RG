@@ -1,8 +1,12 @@
-import CoreLean.WilsonLoop.Core.CubeTest
-import CoreLean.BlockHolonomiesII
-import CoreLean.RelativeAverageLinear
-import CoreLean.WilsonLoop.Lattice.PlaqIn
-import CoreLean.WilsonLoop.ForMathlib.Algebra.Ring.Parity
+module
+
+public import CoreLean.WilsonLoop.Core.CubeTest
+public import CoreLean.BlockHolonomiesII
+public import CoreLean.RelativeAverageLinear
+public import CoreLean.WilsonLoop.Lattice.PlaqIn
+public import CoreLean.WilsonLoop.ForMathlib.Algebra.Ring.Parity
+
+@[expose] public section
 
 /-!
 # The domain of the average for fields with small plaquettes

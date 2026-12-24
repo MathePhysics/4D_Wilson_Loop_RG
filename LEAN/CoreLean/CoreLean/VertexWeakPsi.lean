@@ -8,7 +8,11 @@ and the products `aD^*_μD_μλ₁` as differences of two values of `D_μλ₁`,
 
 * `pair0_brk_left`, `pair0_add_left'`, `Dbw_add'`, `Dbw_XiW`; `k0psi`, `kpsi`; `vertex_psi`.
 -/
-import CoreLean.VertexWeakP
+module
+
+public import CoreLean.VertexWeakP
+
+@[expose] public section
 
 open Matrix Complex
 open scoped Matrix.Norms.L2Operator
@@ -48,12 +52,6 @@ lemma Dbw_add' (U : Config N n) (μ : Fin 4) (f g : Form0 N n) (x : Site n) :
     Dbw a U μ (fun y => f y + g y) x = Dbw a U μ f x + Dbw a U μ g x := by
   simp only [Dbw, Ad_add, smul_sub, smul_add]; abel
 
-lemma brk_smul_left'' (c : ℂ) (X Y : Mat) : brk (c • X) Y = c • brk X Y := by
-  simp only [brk, Matrix.mul_smul, Matrix.smul_mul, smul_sub]
-
-lemma brk_smul_right'' (c : ℂ) (X Y : Mat) : brk X (c • Y) = c • brk X Y := by
-  simp only [brk, Matrix.mul_smul, Matrix.smul_mul, smul_sub]
-
 /-- **`D^*_μΞ_μ` as seven commutators.** -/
 lemma Dbw_XiW (ha : a ≠ 0) (U : Config N n) (A : Form1 N n) (l₁ l₂ : Form0 N n) (μ : Fin 4) (x : Site n) :
     Dbw a U μ (XiW a U A l₁ l₂ μ) x =
@@ -66,7 +64,7 @@ lemma Dbw_XiW (ha : a ≠ 0) (U : Config N n) (A : Form1 N n) (l₁ l₂ : Form0
   rw [e, Dbw_add', leibniz_bw a ha, leibniz_bw a ha]
   have hY : Yv a A l₂ μ x = (I * a) • A μ x + I • l₂ x := rfl
   rw [hY]
-  simp only [brk_add_right, brk_smul_right'', brk_smul_left'', smul_smul]
+  simp only [brk_add_right, CoreLean.brk_smul_right, CoreLean.brk_smul_left, smul_smul]
   module
 
 /-- The contributions of `Dψ` to `k₀`. -/

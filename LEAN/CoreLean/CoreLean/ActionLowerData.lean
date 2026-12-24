@@ -1,6 +1,10 @@
-import CoreLean.ActionZoneAxial
-import CoreLean.ZoneSelf
-import CoreLean.ZoneIso
+module
+
+public import CoreLean.ActionZoneAxial
+public import CoreLean.ZoneSelf
+public import CoreLean.ZoneIso
+
+@[expose] public section
 
 /-! # The data of the configuration of the chart as relative averages
 

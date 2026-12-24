@@ -10,8 +10,12 @@ near `0`) are discharged.
 * `C2_symm_of_levels`, `Delta2_polar_of_levels`, `C2_eq_remainder_of_levels`: `𝖢^{(2)}` symmetric, the polarisation of
   `Δ^{(2)}`, and `𝖢^{(2)} = (2a_c)^{-1}D²C_j(0)`, under `AnLevel` at the levels `j < k`.
 -/
-import CoreLean.RemainderLink
-import CoreLean.RelativeAverageAnalytic
+module
+
+public import CoreLean.RemainderLink
+public import CoreLean.RelativeAverageAnalytic
+
+@[expose] public section
 
 open Filter Topology
 open scoped Matrix.Norms.L2Operator

@@ -1,11 +1,9 @@
-import CoreLean.LAChartDefs
-import CoreLean.LIIu
-import CoreLean.DPA1
-import CoreLean.LAConsts
-import CoreLean.LAFourthLayer
-import CoreLean.LAVIf
-import CoreLean.LAVIh
-import CoreLean.LAIII23
+module
+
+public import CoreLean.LIIu
+public import CoreLean.LAVIh
+
+@[expose] public section
 
 /-! # The fourth term at the critical pairs in the layers of two gauge fields
 
@@ -167,7 +165,7 @@ theorem VpairQ_fourth_layer_vi (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClo
  (hbO : ∀ b ∈ bset, b ∈ bO S n)
  (hηB : 20 * C₁₉ * (TT).toContSeq.c1 (1 / 2) (θ / 2) * Real.exp (112 * κ₁) * ((lieCProjNorm hG) * ((1 + 2 * Lr (hS S) ^ (3 : ℕ) * Cbd) * gFormNorm S n g AT + 2 * Lr (hS S) ^ (3 : ℕ) * (Cul (hS S) rM * ((1 + 2 * Lr (hS S) ^ (3 : ℕ) * Cbd) * gFormNorm S n g AT) ^ (2 : ℕ)))) ≤ η)
  (hR2 : 2 * S.L ≤ (TT).R) (hRMr : 2 * (S.L : ℝ) ≤ (((TT).R * S.L ^ mw : ℕ) : ℝ)) (hML : S.L ^ (3 : ℕ) ≤ S.L ^ mw)
- (hcc : ccube ≤ min cr cd)
+ (hcc : ccube ≤ min cr cd) 
  (hs1 : 16 * ((1 + 2 * Lr (hS S) ^ (3 : ℕ) * Cbr) * gFormNorm S n g (AT)) ≤ a7 (hS S) rM)
  (hs2 : 16 * (Cul (hS S) rM * ((1 + 2 * Lr (hS S) ^ (3 : ℕ) * Cbr) * gFormNorm S n g (AT)) ^ (2 : ℕ)) ≤ a7 (hS S) rM)
  (hd1 : (1 + 2 * Lr (hS S) ^ (3 : ℕ) * Cbd) * gFormNorm S n g (AT) ≤ a7 (hS S) rM)

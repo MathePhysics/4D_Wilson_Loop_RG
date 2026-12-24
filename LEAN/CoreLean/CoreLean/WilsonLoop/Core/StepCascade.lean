@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.Core.AxialTransport
-import CoreLean.WilsonLoop.Core.DeviationTest
-import CoreLean.WilsonLoop.Core.StepRegions
+module
+
+public import CoreLean.WilsonLoop.Core.AxialTransport
+public import CoreLean.WilsonLoop.Core.DeviationTest
+public import CoreLean.WilsonLoop.Core.StepRegions
+
+@[expose] public section
 
 /-!
 # The region of small fields of a step as a function of the fluctuation field

@@ -1,6 +1,10 @@
-import Mathlib.RepresentationTheory.Character
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Irreducible
-import CoreLean.WilsonLoop.GaugeGroup.UnitaryRep
+module
+
+public import Mathlib.RepresentationTheory.Character
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Irreducible
+public import CoreLean.WilsonLoop.GaugeGroup.UnitaryRep
+
+@[expose] public section
 
 /-!
 # An irreducible unitary representation as a Mathlib representation

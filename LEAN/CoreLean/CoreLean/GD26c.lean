@@ -1,4 +1,8 @@
-import CoreLean.GD26b
+module
+
+public import CoreLean.GD26b
+
+@[expose] public section
 
 /-! # `lem:g-walks`: the constants of the families of the factors
 

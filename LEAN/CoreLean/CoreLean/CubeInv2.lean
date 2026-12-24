@@ -1,6 +1,10 @@
-import CoreLean.CubeInv1
-import CoreLean.CubeCovW
-import CoreLean.CubeCovData
+module
+
+public import CoreLean.CubeInv1
+public import CoreLean.CubeCovW
+public import CoreLean.CubeCovData
+
+@[expose] public section
 
 /-! # `lem:cube-terms`(v): the data of a box under constant conjugations
 

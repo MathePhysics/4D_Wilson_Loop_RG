@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.LatticeTransport
-import CoreLean.WilsonLoop.Core.Polarisation
+module
+
+public import CoreLean.WilsonLoop.Core.LatticeTransport
+public import CoreLean.WilsonLoop.Core.Polarisation
+
+@[expose] public section
 
 /-!
 # The symmetries of the lattice on the unit fields, and the polarisation

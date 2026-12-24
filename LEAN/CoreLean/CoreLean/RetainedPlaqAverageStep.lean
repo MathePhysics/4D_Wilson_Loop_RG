@@ -1,5 +1,9 @@
-import CoreLean.RegionalPlaqAverages
-import CoreLean.RetainedStraddlingRegularity
+module
+
+public import CoreLean.RegionalPlaqAverages
+public import CoreLean.RetainedStraddlingRegularity
+
+@[expose] public section
 
 /-! # The plaquettes of `V^{(n)} = M^n(U)` at an arbitrary plaquette of `T^{(n)}`
 
@@ -29,12 +33,6 @@ local notation "Cfg[" S "]" => Config N (SequenceAverages.N0 S)
 def plaqRegionSite (S : SeqDom) (n : ℕ) (y : Level[S,n]) (x : Fin 4 → ℤ) : Site (SequenceAverages.N0 S) :=
   img (hS S) (baseOf (hS S) S.mT S.k (fun ν => (y ν).val) n 0) 0 x
 
-lemma ratio_sq_eq (S : SeqDom) (j : ℕ) : (a0 S / sp S.L S.k j) ^ 2 = (((S.L : ℝ) ^ 2)⁻¹) ^ j := by
-  have hL : (0 : ℝ) < S.L := by exact_mod_cast S.Lpos
-  have heta : 0 < eta S.L S.k := eta_pos S.Lpos
-  change (eta S.L S.k / ((S.L : ℝ) ^ j * eta S.L S.k)) ^ 2 = _
-  rw [div_mul_cancel_right₀ heta.ne', inv_pow, inv_pow, ← pow_mul, ← pow_mul, mul_comm]
-
 /-- **`prop:regular-averages`(ii) at a plaquette of `T^{(n)}`**: the plaquette `p_{μν}(y)` of `M^n(U)` is at most
 `2α₀` when the plaquettes of `U` in a set `Z` containing the blocks of order `n` of its corners are at most
 `α₀(a₀/a_n)²`. -/
@@ -48,7 +46,7 @@ theorem plaq_average_at [NeZero N] {G : GaugeGroup N} (S : SeqDom) (U : Cfg[S]) 
     hs ((plaq (averaged S U n) μ ν y : Mat) - 1) ≤ 2 * α₀ := by
   by_cases hμν : μ = ν
   · subst hμν
-    rw [plaq_self, Units.val_one, sub_self, hs_zero']
+    rw [plaq_self, Units.val_one, sub_self, CoreLean.SupportCont.hs_zero]
     positivity
   let h := hS S
   let c : Fin 4 → ℤ := fun ν => (y ν).val
@@ -69,7 +67,7 @@ theorem plaq_average_at [NeZero N] {G : GaugeGroup N} (S : SeqDom) (U : Cfg[S]) 
   have hK : K = (((S.L : ℝ)) ^ 2)⁻¹ := by
     change (((2 * hS S + 1 : ℕ) : ℝ) ^ 2)⁻¹ = _
     rw [← L_eq]
-  have hScale : α₀ * K ^ n = α₀ * (a0 S / sp S.L S.k n) ^ 2 := by rw [ratio_sq_eq, hK]
+  have hScale : α₀ * K ^ n = α₀ * (a0 S / sp S.L S.k n) ^ 2 := by rw [CoreLean.RetainedStraddlingRegularity.fine_ratio_sq, hK]
   have hShift0 (x : Fin 4 → ℤ) (ν : Fin 4) : img h (base 0) 0 (x + Pi.single ν 1) =
       img h (base 0) 0 x + unit _ ν := by
     simpa only [pow_zero, one_smul] using (img_unit (base 0) (AxialRegular.lat_zero' x) ν).symm
@@ -79,7 +77,7 @@ theorem plaq_average_at [NeZero N] {G : GaugeGroup N} (S : SeqDom) (U : Cfg[S]) 
       hs (((plaq U ν' κ (img h (base 0) 0 x) : GLN) : Mat) - 1) ≤ α₀ * K ^ n := by
     intro ν' κ x hx r₀ r₁ r₂ r₃
     by_cases hνκ : ν' = κ
-    · subst κ; rw [plaq_self, Units.val_one, sub_self, hs_zero']
+    · subst κ; rw [plaq_self, Units.val_one, sub_self, CoreLean.SupportCont.hs_zero]
       positivity
     · rw [hScale]
       apply hPlaquettes ν' κ (img h (base 0) 0 x) hνκ
@@ -109,17 +107,6 @@ theorem plaq_average_at [NeZero N] {G : GaugeGroup N} (S : SeqDom) (U : Cfg[S]) 
   rw [he, Nat.sub_self, pow_zero, mul_one] at H
   exact H
 
-lemma base_same_point_q (S : SeqDom) (c : Fin 4 → ℤ) {nl : ℕ}
-    (hnl : nl ≤ S.k) {l : ℕ} (hl : l ≤ nl) :
-    levelPoint S l (baseOf (hS S) S.mT S.k c nl l) =
-      levelPoint S nl (baseOf (hS S) S.mT S.k c nl nl) := by
-  refine Nat.decreasingInduction' (motive := fun q =>
-    levelPoint S q (baseOf (hS S) S.mT S.k c nl q) =
-      levelPoint S nl (baseOf (hS S) S.mT S.k c nl nl)) ?_ hl rfl
-  intro q hq _ ih
-  rw [← base_up (hS S) S.mT S.k c nl q hq (hq.trans_le hnl),
-    RetainedGauge.levelPoint_up S (hq.trans_le hnl), ih]
-
 lemma offset_bound_q {h nl : ℕ} {μ ν : Fin 4} {x : Fin 4 → ℤ}
     (hx : Rq h nl μ ν 0 x) (σ : Fin 4) :
     |(x σ : ℝ)| ≤ 3 / 2 * ((Lz h : ℤ) : ℝ) ^ nl := by
@@ -146,7 +133,7 @@ theorem plaqRegion_dist (S : SeqDom) {n : ℕ} (hn : n ≤ S.k) (y : Level[S,n])
   let base := baseOf (hS S) S.mT S.k (fun ν => (y ν).val) n
   have hTop : base n = y := by funext ν; simp [base, baseOf]
   have hBase : levelPoint S 0 (base 0) = levelPoint S n y := by
-    rw [base_same_point_q S _ hn (Nat.zero_le _)]
+    rw [CoreLean.RetainedStraddlingRegularity.base_same_point S _ hn (Nat.zero_le _)]
     exact congrArg (levelPoint S n) hTop
   have hImg : img (hS S) (base 0) 0 x = ofs (base 0) x := by
     unfold img qt

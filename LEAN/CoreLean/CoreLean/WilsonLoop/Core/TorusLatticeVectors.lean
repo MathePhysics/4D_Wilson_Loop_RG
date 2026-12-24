@@ -1,4 +1,8 @@
-import CoreLean.LatticesTorus
+module
+
+public import CoreLean.LatticesTorus
+
+@[expose] public section
 
 /-!
 # The lattice vectors of the continuum torus

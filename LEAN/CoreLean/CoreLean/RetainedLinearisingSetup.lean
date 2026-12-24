@@ -1,6 +1,10 @@
-import CoreLean.RetainedLinearisingOperators
-import CoreLean.RetainedConstraintRemainder
-import CoreLean.RetainedLandauOperatorsLayerWide
+module
+
+public import CoreLean.RetainedLinearisingOperators
+public import CoreLean.RetainedConstraintRemainder
+public import CoreLean.RetainedLandauOperatorsLayerWide
+
+@[expose] public section
 
 /-! The uniform regular-pair cutoffs needed to apply the linearising-pair theorem. -/
 
@@ -164,7 +168,7 @@ theorem retainedLinearising_select_setup (R : SeqDom) (G : GaugeGroup N) (hGc : 
   have hPair' := hPair S hSL hR hRM ΩD hWide U hU α₀ hα₀ hReg' (h₀.trans hCut')
     (Or.inl ⟨hm₁,hTor,hGrid⟩) εp hεp hεpPair hPlaq X (fun i x _ => hXc i x) α₁ hα₁ hα₁Pair hCov
     J hJc ((S.L : ℝ)^3 * γ) (mul_nonneg (pow_nonneg hL₀.le 3) hγ) hγc hJn
-  have hQ' := hQ S hSL hR' (constraintRemainder_level_size S hm) (retainedFluctuation_wideDom_of_isWide hWide)
+  have hQ' := hQ S hSL hR' (CoreLean.SFBounds.hn_of_mM S hm) (retainedFluctuation_wideDom_of_isWide hWide)
     U α₀ hα₀ hU hReg' X α₁ hα₁ hCov (fun i x _ => hXc i x) hQsmall
   exact retainedLinearisingSetupAt_of_pair hG ΩD U X J hm hR' hRM' hθ.le hθπ' hReg' hCov
     ⟨hεp,hεpc,hα₁c,hPlaq⟩ hPair' (fun A hA c => hQ' A hA c.val)

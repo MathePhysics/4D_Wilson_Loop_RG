@@ -1,5 +1,9 @@
-import CoreLean.CubeInv6
-import CoreLean.CubeInv5G
+module
+
+public import CoreLean.CubeInv6
+public import CoreLean.CubeInv5G
+
+@[expose] public section
 
 /-! # `lem:cube-terms`(v) on the set with two radii, for the constants of `G`
 

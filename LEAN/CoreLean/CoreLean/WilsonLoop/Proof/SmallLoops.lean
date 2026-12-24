@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.Proof.LoopsOnTorus
+module
+
+public import CoreLean.WilsonLoop.Proof.LoopsOnTorus
+
+@[expose] public section
 
 /-!
 # Loops of small diameter: the lengths of the loop in `ℤ⁴`

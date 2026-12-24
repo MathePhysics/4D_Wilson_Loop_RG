@@ -1,5 +1,9 @@
-import CoreLean.RelativeAverageAnalytic
-import CoreLean.DA1
+module
+
+public import CoreLean.RelativeAverageAnalytic
+public import CoreLean.DA1
+
+@[expose] public section
 
 /-! # `lem:remainder-local`, RL5c: the term `G_y` of the gauge fixing
 

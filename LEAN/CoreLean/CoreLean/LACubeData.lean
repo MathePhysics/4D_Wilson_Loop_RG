@@ -1,6 +1,9 @@
-import CoreLean.LACubeRows
-import CoreLean.GridDG8
-import CoreLean.GridDG21
+module
+
+public import CoreLean.LACubeRows
+public import CoreLean.LADirFixed
+
+@[expose] public section
 
 /-! # The layer configurations of corresponding data on coarse boxes
 
@@ -51,7 +54,12 @@ variable (G : WGrid) {m₁ mc m : ℕ} (hm : m ≤ G.T.k) (hm' : m ≤ G.T'.k) (
 local notation "M" => minimalSeq G.T m₁ mc Z m hm hmc
 local notation "M'" => minimalSeq G.T' m₁ mc Z' m hm' hmc'
 
-/-- **The layer configurations of corresponding data agree on coarse boxes** (see the module documentation). -/
+/-- **The layer configurations of the data `V` are good at every point**: their mean transports do not depend on the first path. -/
+def DataGood (S : SeqDom) (V : LBond S → (Matrix (Fin N) (Fin N) ℂ)ˣ) : Prop :=
+  ∀ n ≤ S.k, ∀ y, RelativeAverage.GoodAt (layerConfig S V n) y (SequenceAverages.hS S)
+
+/-- **The layer configurations of corresponding data agree on coarse boxes** (see the module documentation), along the permutation
+of the directions. -/
 theorem layerConfig_agree_data
     (hZX : G.T.ef ⁻¹' Z ⊆ G.X) (hZZ : G.T'.ef ⁻¹' Z' = G.τ.map '' (G.T.ef ⁻¹' Z))
     (hΩ : ∀ i, 1 ≤ i → i ≤ m → G.T'.ef ⁻¹' minimalDomain G.T' m₁ mc Z' i =
@@ -70,7 +78,7 @@ theorem layerConfig_agree_data
     {R : ℕ} (hRs : 2 * (G.S.L ^ j * (R + 1)) < SequenceAverages.N0 G.T)
     (hRs' : 2 * (G.S.L ^ j * (R + 1)) < SequenceAverages.N0 G.T')
     (hbox : ∀ u : Fin 4 → ℤ, (∀ i, |u i| ≤ (G.S.L : ℤ) ^ j * ((R : ℤ) + 1)) → ofs x₀ u ∈ G.X) :
-    AgreeOn (layerConfig (M) V j) (layerConfig (M') V' j) y y' R := by
+    AgreeP G.τ.σ (layerConfig (M) V j) (layerConfig (M') V' j) y y' R := by
   intro v hv μ
   have hL : (2 * SequenceAverages.hS (M) + 1) = G.S.L := by
     show 2 * ((G.S.L - 1) / 2) + 1 = G.S.L
@@ -84,16 +92,16 @@ theorem layerConfig_agree_data
       ofs (upN (SequenceAverages.hS (M)) (M).mT (M).k j y) w := by
     rw [upN_ofs (SequenceAverages.hS (M)) (M).mT (M).k j hjk y v]
     all_goals rw [hL]
-  have hu' : upN (SequenceAverages.hS (M')) (M').mT (M').k j (ofs y' v) =
-      ofs (upN (SequenceAverages.hS (M')) (M').mT (M').k j y') w := by
-    rw [upN_ofs (SequenceAverages.hS (M')) (M').mT (M').k j hjk' y' v]
-    all_goals rw [hL']
+  have hu' : upN (SequenceAverages.hS (M')) (M').mT (M').k j (ofs y' (v ∘ G.τ.σ.symm)) =
+      ofs (upN (SequenceAverages.hS (M')) (M').mT (M').k j y') (w ∘ G.τ.σ.symm) := by
+    rw [upN_ofs (SequenceAverages.hS (M')) (M').mT (M').k j hjk' y' (v ∘ G.τ.σ.symm)]
+    all_goals (rw [hL']; try rfl)
   have hpt : levelPoint (M) j (ofs y v) = (M).ef (ofs x₀ w) :=
     (levelPoint_eq_ef (M) hjk (ofs y v)).trans ((congrArg (M).ef hu).trans
       (congrArg (fun t => (M).ef (ofs t w)) hy))
-  have hpt' : levelPoint (M') j (ofs y' v) = (M').ef (ofs (G.τ.map x₀) w) :=
-    (levelPoint_eq_ef (M') hjk' (ofs y' v)).trans ((congrArg (M').ef hu').trans
-      (congrArg (fun t => (M').ef (ofs t w)) hy'))
+  have hpt' : levelPoint (M') j (ofs y' (v ∘ G.τ.σ.symm)) = (M').ef (ofs (G.τ.map x₀) (w ∘ G.τ.σ.symm)) :=
+    (levelPoint_eq_ef (M') hjk' (ofs y' (v ∘ G.τ.σ.symm))).trans ((congrArg (M').ef hu').trans
+      (congrArg (fun t => (M').ef (ofs t (w ∘ G.τ.σ.symm))) hy'))
   have hLj' : ((G.S.L ^ j : ℕ) : ℤ) = (G.S.L : ℤ) ^ j := by push_cast; rfl
   have hP0 : (0 : ℤ) ≤ (G.S.L : ℤ) ^ j := by positivity
   have hsmall : ∀ u : Fin 4 → ℤ, (∀ i, |u i| ≤ (G.S.L : ℤ) ^ j * ((R : ℤ) + 1)) →
@@ -134,7 +142,7 @@ theorem layerConfig_agree_data
   obtain ⟨hs2, hs2'⟩ := hsmall _ hw2
   have hiff := G.isLayerBond_ofs_iff hm hm' hmc hmc' Z Z' hZX hZZ hΩ hΩX hx₀ hjM hjk hjk' μ hs1 hs1' hs2 hs2'
   rw [← hpt, ← hpt'] at hiff
-  show (if hq : IsLayerBond (M') (j, levelPoint (M') j (ofs y' v), μ) then V' ⟨_, hq⟩ else 1) =
+  show (if hq : IsLayerBond (M') (j, levelPoint (M') j (ofs y' (v ∘ G.τ.σ.symm)), G.τ.σ μ) then V' ⟨_, hq⟩ else 1) =
     (if hq : IsLayerBond (M) (j, levelPoint (M) j (ofs y v), μ) then V ⟨_, hq⟩ else 1)
   by_cases h : IsLayerBond (M) (j, levelPoint (M) j (ofs y v), μ)
   · rw [dif_pos (hiff.1 h), dif_pos h]
@@ -151,9 +159,9 @@ theorem layerConfig_agree_data
       have h2 := hbox _ hw2
       rwa [← GridMaps.ofs_ofs] at h2
     have hmin : G.minLbMap hm hm' hmc hmc' Z Z' hΩ hΩX hmM hsm hsm' d hc hend =
-        ⟨(j, levelPoint (M') j (ofs y' v), μ), hiff.1 h⟩ := by
+        ⟨(j, levelPoint (M') j (ofs y' (v ∘ G.τ.σ.symm)), G.τ.σ μ), hiff.1 h⟩ := by
       refine Subtype.ext ?_
-      show (j, G.T'.ef (G.τ.map (initialFine (M) d)), μ) = (j, levelPoint (M') j (ofs y' v), μ)
+      show (j, G.T'.ef (G.τ.map (initialFine (M) d)), G.τ.σ μ) = (j, levelPoint (M') j (ofs y' (v ∘ G.τ.σ.symm)), G.τ.σ μ)
       rw [hinit, G.τ.map_ofs hx₀ hxw hs1 hs1', hpt']
       rfl
     rw [← hmin, hV]
@@ -173,6 +181,8 @@ theorem constraintFactor_minimal
     (V V₀ : LBond (M) → (Matrix (Fin N) (Fin N) ℂ)ˣ) (V' V₀' : LBond (M') → (Matrix (Fin N) (Fin N) ℂ)ˣ)
     (hV : ∀ c hc hend, V' (G.minLbMap hm hm' hmc hmc' Z Z' hΩ hΩX hmM hsm hsm' c hc hend) = V c)
     (hV₀ : ∀ c hc hend, V₀' (G.minLbMap hm hm' hmc hmc' Z Z' hΩ hΩX hmM hsm hsm' c hc hend) = V₀ c)
+    -- for permuted directions the mean transports of the data do not depend on the first path
+    (hgV : G.τ.σ = 1 ∨ DataGood (M) V ∧ DataGood (M) V₀)
     {n : ℕ} (hnM : n + 1 ≤ G.T.mM + G.n + 1) (hnk : n + 1 ≤ G.T.k) (hnk' : n + 1 ≤ G.T'.k)
     {x : Site (SequenceAverages.N0 G.T)} (hx : x ∈ G.X) (hlat : Blocks.InLat G.T.L (n + 1) x)
     (hRs : 2 * (G.S.L ^ n * (4 * SequenceAverages.hS (M) + 1 + 1)) < SequenceAverages.N0 G.T)
@@ -184,7 +194,7 @@ theorem constraintFactor_minimal
   have hmem := (G.minSeq_Ω_iff hm hm' hmc hmc' Z Z' hΩ hΩX hx (n + 1)).symm
   have hlat' : Blocks.InLat G.T'.L (n + 1) (G.τ.map x) := by
     have h := (G.inLat_ofs_iff (by omega) hnk hnk' hx 0).1 (by rwa [GridMaps.ofs_zero])
-    rwa [GridMaps.ofs_zero] at h
+    rwa [show (0 : Fin 4 → ℤ) ∘ G.τ.σ.symm = 0 from rfl, GridMaps.ofs_zero] at h
   have hz : upN (SequenceAverages.hS (M)) (M).mT (M).k n
       (up (SequenceAverages.hS (M)) (M).mT (M).k n (SequenceAverages.crd (M) (n + 1) (G.T.ef x))) = x :=
     upN_crd (M) (n + 1) hnk x hlat
@@ -205,16 +215,13 @@ theorem constraintFactor_minimal
   · have hLc : ((M').L : ℂ) = ((M).L : ℂ) := by exact_mod_cast (G.hL : G.T'.L = G.T.L)
     rw [hLc]
     refine congrArg expU (congrArg (fun s => (((M).L : ℂ) ^ 4)⁻¹ • s) ?_)
-    refine Fintype.sum_equiv (Equiv.cast (congrArg BlockPaths.Pts G.hS_eq)) _ _ fun x' => ?_
-    show _ = Logarithm.principalLog (((RetainedGauge.blockTransport .mean (layerConfig (M) V n) _
-      (SequenceAverages.hS (M)) (cast (congrArg BlockPaths.Pts G.hS_eq) x') *
-        (RetainedGauge.blockTransport .mean (layerConfig (M) V₀ n) _
-          (SequenceAverages.hS (M)) (cast (congrArg BlockPaths.Pts G.hS_eq) x'))⁻¹ : (Matrix (Fin N) (Fin N) ℂ)ˣ) :
-          Matrix (Fin N) (Fin N) ℂ))
-    simp only [RetainedGauge.blockTransport]
-    rw [trans_agree₂ (SequenceAverages.hS (M)) (SequenceAverages.hS (M')) G.hS_eq hA (le_refl _) x',
-      trans_agree₂ (SequenceAverages.hS (M)) (SequenceAverages.hS (M')) G.hS_eq hA₀ (le_refl _) x']
-    rfl
+    refine (Fintype.sum_equiv (((dirP G.τ.σ).ptsEquiv (SequenceAverages.hS (M))).trans (Equiv.cast (congrArg BlockPaths.Pts G.hS_eq).symm)) _ _ fun x' => ?_).symm
+    have h1 := trans_agreeP₂ (SequenceAverages.hS (M)) (SequenceAverages.hS (M')) G.hS_eq hA (le_refl _)
+      (hgV.imp_right fun g => g.1 _ (show n ≤ G.T.k by omega) _) x'
+    have h2 := trans_agreeP₂ (SequenceAverages.hS (M)) (SequenceAverages.hS (M')) G.hS_eq hA₀ (le_refl _)
+      (hgV.imp_right fun g => g.2 _ (show n ≤ G.T.k by omega) _) x'
+    exact (congrArg₂ (fun a b : (Matrix (Fin N) (Fin N) ℂ)ˣ =>
+      Logarithm.principalLog ((a * b⁻¹ : (Matrix (Fin N) (Fin N) ℂ)ˣ) : Matrix (Fin N) (Fin N) ℂ)) h1 h2).symm
 
 /-- **The constraint fields of corresponding data at corresponding bonds of the layers agree**:
 `𝔟(V, V₀)(c) = (ia_c)⁻¹ log(m_j(c₋)⁻¹V(c)m_j(c₊)V₀(c)⁻¹)`, with the data (`hV`, `hV₀`), the spacings, and the factors at
@@ -229,6 +236,7 @@ theorem constraintField_minimal
     (V V₀ : LBond (M) → (Matrix (Fin N) (Fin N) ℂ)ˣ) (V' V₀' : LBond (M') → (Matrix (Fin N) (Fin N) ℂ)ˣ)
     (hV : ∀ c hc hend, V' (G.minLbMap hm hm' hmc hmc' Z Z' hΩ hΩX hmM hsm hsm' c hc hend) = V c)
     (hV₀ : ∀ c hc hend, V₀' (G.minLbMap hm hm' hmc hmc' Z Z' hΩ hΩX hmM hsm hsm' c hc hend) = V₀ c)
+    (hgV : G.τ.σ = 1 ∨ DataGood (M) V ∧ DataGood (M) V₀)
     (c : LBond (M)) (hc : initialFine (M) c ∈ G.X)
     (hend : ofs (initialFine (M) c) (Pi.single c.1.2.2 ((G.S.L ^ c.1.1 : ℕ) : ℤ)) ∈ G.X)
     (hcM : c.1.1 ≤ G.T.mM + G.n + 1)
@@ -251,17 +259,19 @@ theorem constraintField_minimal
   have e1 : c.1.2.1 = G.T.ef x₁ := (ef_initialFine (M) c).symm
   have hofs := ef_ofs_single (M) (rfl : (M).L = G.S.L) x₁ c.1.1 c.1.2.2
   have e2 : (M).bend c.scale c.1.2.1 c.1.2.2 = G.T.ef x₂ := by
-    rw [bend_eq_step, e1]; exact hofs.symm
+    rw [CoreLean.SFBounds.bend_eq_step, e1]; exact hofs.symm
   have hsing : ∀ i, 2 * |(Pi.single c.1.2.2 ((G.S.L ^ c.1.1 : ℕ) : ℤ) : Fin 4 → ℤ) i| <
       (SequenceAverages.N0 G.T : ℤ) ∧ 2 * |(Pi.single c.1.2.2 ((G.S.L ^ c.1.1 : ℕ) : ℤ) : Fin 4 → ℤ) i| <
       (SequenceAverages.N0 G.T' : ℤ) := fun i =>
     G.singleL_small hsm hsm' c.1.2.2 (G.minSeq_scale_le hm hmc Z c) i
-  have hτ₂ : G.τ.map x₂ = ofs (G.τ.map x₁) (Pi.single c.1.2.2 ((G.S.L ^ c.1.1 : ℕ) : ℤ)) :=
-    G.τ.map_ofs hc hend (fun i => (hsing i).1) (fun i => (hsing i).2)
+  have hτ₂ : G.τ.map x₂ = ofs (G.τ.map x₁) (Pi.single (G.τ.σ c.1.2.2) ((G.S.L ^ c.1.1 : ℕ) : ℤ)) :=
+    (G.τ.map_ofs hc hend (fun i => (hsing i).1) (fun i => (hsing i).2)).trans
+      (congrArg (ofs _) (GridMaps.single_comp_symm G.τ.σ c.1.2.2 _))
   have e1' : c'.1.2.1 = G.T'.ef (G.τ.map x₁) := rfl
-  have hofs' := ef_ofs_single (M') (show (M').L = G.S.L from G.hL) (G.τ.map x₁) c.1.1 c.1.2.2
+  have e3' : c'.1.2.2 = G.τ.σ c.1.2.2 := rfl
+  have hofs' := ef_ofs_single (M') (show (M').L = G.S.L from G.hL) (G.τ.map x₁) c.1.1 (G.τ.σ c.1.2.2)
   have e2' : (M').bend c'.scale c'.1.2.1 c'.1.2.2 = G.T'.ef (G.τ.map x₂) := by
-    rw [bend_eq_step, e1', hτ₂]; exact hofs'.symm
+    rw [CoreLean.SFBounds.bend_eq_step, e1', e3', hτ₂]; exact hofs'.symm
   -- the spacings
   have hac : ((c'.ac : ℝ) : ℂ) = ((c.ac : ℝ) : ℂ) := by
     show ((sp G.T'.L G.T'.k c.1.1 : ℝ) : ℂ) = ((sp G.T.L G.T.k c.1.1 : ℝ) : ℂ)
@@ -279,7 +289,7 @@ theorem constraintField_minimal
       have hn1 : c.1.1 - 1 = n := by omega
       rw [hn1] at hRs hRs' hb
       rw [hn] at hlat ⊢
-      exact G.constraintFactor_minimal hm hm' hmc hmc' Z Z' hZX hZZ hΩ hΩX hmM hsm hsm' V V₀ V' V₀' hV hV₀
+      exact G.constraintFactor_minimal hm hm' hmc hmc' Z Z' hZX hZZ hΩ hΩX hmM hsm hsm' V V₀ V' V₀' hV hV₀ hgV
         (by omega) (by omega) (by omega) hx hlat hRs hRs' hb
   have hlat₁ : Blocks.InLat G.T.L c.1.1 x₁ := initialFine_inLat (M) c
   have hlat₂ : Blocks.InLat G.T.L c.1.1 x₂ := inLat_ofs_single G.T.L c.1.1 x₁ hlat₁ c.1.2.2

@@ -1,5 +1,9 @@
-import CoreLean.RetainedContinuationIndependence
-import CoreLean.RetainedBackgroundFieldStatement
+module
+
+public import CoreLean.RetainedContinuationIndependence
+public import CoreLean.RetainedBackgroundFieldStatement
+
+@[expose] public section
 
 /-! The explicit scale-zero part of a move on a support. -/
 
@@ -26,10 +30,6 @@ def retainedSupportExteriorData (W : Set Fine) (Ω : Set TorS) (B : Rows) : Rows
   classical
   exact fun c => if c ∈ retainedLayerBonds S (S.ef '' W) \ retainedLayerBonds S Ω then B c else 0
 
-private theorem support_exterior_off_active (Ω : Set TorS) (hΩ : S.IsWide Ω)
-    (i : Fin 4) (x : Fine) (hx : x ∉ bondsOf (S.ef ⁻¹' Ω) i) : (i, x) ∉ supportInteriorBonds S :=
-  retained_nested_outside_scale_zero Ω (retained_landau_wide_domain_conditions Ω hΩ).1 i x hx
-
 /-- Two configurations in the same supported data fibre agree on every
 exterior bond of a wide inner domain. -/
 theorem retained_support_fibre_exterior_agrees [NeZero N] (W : Set Fine) (Ω : Set TorS) (hΩ : S.IsWide Ω)
@@ -39,7 +39,7 @@ theorem retained_support_fibre_exterior_agrees [NeZero N] (W : Set Fine) (Ω : S
   classical
   intro i x hx
   by_cases hw : (i, x) ∈ supportBondSet S W
-  · have ho := support_exterior_off_active Ω hΩ i x hx
+  · have ho := CoreLean.WalkLocal.continuation_exterior_off_active Ω hΩ i x hx
     let c := supportZeroBond S i x ho
     have hi : initialFine S c = x := crd_zero_emb S x
     have hd : c.val.2.2 = i := rfl
@@ -55,7 +55,7 @@ def retainedSupportExteriorForm (W : Set Fine) (Ω : Set TorS) (hΩ : S.IsWide �
   classical
   exact fun i x =>
     if hx : x ∈ bondsOf W i ∧ x ∉ bondsOf (S.ef ⁻¹' Ω) i then
-      (aC S)⁻¹ • B (supportZeroBond S i x (support_exterior_off_active Ω hΩ i x hx.2))
+      (aC S)⁻¹ • B (supportZeroBond S i x (CoreLean.WalkLocal.continuation_exterior_off_active Ω hΩ i x hx.2))
     else 0
 
 /-- The exterior form at a fine site reads only data starting at that site. -/
@@ -65,7 +65,7 @@ theorem retained_support_exterior_form_local (W : Set Fine) (Ω : Set TorS) (hΩ
   classical
   simp only [retainedSupportExteriorForm]
   split_ifs with hx
-  · let c := supportZeroBond S i x (support_exterior_off_active Ω hΩ i x hx.2)
+  · let c := supportZeroBond S i x (CoreLean.WalkLocal.continuation_exterior_off_active Ω hΩ i x hx.2)
     change (aC S)⁻¹ • B c = (aC S)⁻¹ • B' c
     rw [h c (crd_zero_emb S x)]
   · rfl
@@ -85,7 +85,7 @@ theorem retained_support_exterior_form_analytic (W : Set Fine) (Ω : Set TorS) (
   simp only [retainedSupportExteriorForm]
   split_ifs with hx
   · exact ((ContinuousLinearMap.proj (R := ℂ) (φ := fun _ : LBond S => Mat)
-      (supportZeroBond S i x (support_exterior_off_active Ω hΩ i x hx.2))).analyticAt B).fun_const_smul
+      (supportZeroBond S i x (CoreLean.WalkLocal.continuation_exterior_off_active Ω hΩ i x hx.2))).analyticAt B).fun_const_smul
   · exact analyticAt_const
 
 /-- After multiplication by the fine spacing, the explicit exterior form
@@ -117,7 +117,7 @@ theorem retained_support_exterior_form_lie (G : GaugeGroup N) (hG : G.LieInput)
     unfold retainedSupportExteriorForm
     split_ifs with hx
     · simpa only [aC, Complex.ofReal_inv] using
-        G.smul_mem_lie (hB (supportZeroBond S i x (support_exterior_off_active Ω hΩ i x hx.2))) (a0 S)⁻¹
+        G.smul_mem_lie (hB (supportZeroBond S i x (CoreLean.WalkLocal.continuation_exterior_off_active Ω hΩ i x hx.2))) (a0 S)⁻¹
     · exact G.zero_mem_lie
 
 private theorem support_exterior_zero_row_inner (Ω : Set TorS) (c : LBond S) (hc : c.scale = 0) :
@@ -188,7 +188,7 @@ theorem retained_support_exterior_form_zero_of (W : Set Fine) (Ω : Set TorS) (h
   funext i x
   simp only [retainedSupportExteriorForm, Pi.zero_apply]
   split_ifs with hx
-  · let c := supportZeroBond S i x (support_exterior_off_active Ω hΩ i x hx.2)
+  · let c := supportZeroBond S i x (CoreLean.WalkLocal.continuation_exterior_off_active Ω hΩ i x hx.2)
     have hStart : initialFine S c = x := crd_zero_emb S x
     have hDir : c.val.2.2 = i := rfl
     have hZero : c.scale = 0 := rfl

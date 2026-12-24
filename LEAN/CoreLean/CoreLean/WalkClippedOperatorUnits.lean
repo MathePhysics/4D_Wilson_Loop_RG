@@ -1,5 +1,9 @@
-import CoreLean.WalkScalarDirichletFrame
-import CoreLean.SFGaugeOps
+module
+
+public import CoreLean.WalkScalarDirichletFrame
+public import CoreLean.SFGaugeOps
+
+@[expose] public section
 
 /-! Invertibility of the block and vector operators on clipped walk cubes. -/
 

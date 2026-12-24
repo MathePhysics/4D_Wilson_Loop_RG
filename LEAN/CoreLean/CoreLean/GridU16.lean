@@ -1,5 +1,9 @@
-import CoreLean.GridU15
-import CoreLean.UFW2b
+module
+
+public import CoreLean.UFW2b
+public import CoreLean.GridU15
+
+@[expose] public section
 
 /-! # The family of `lem:unit-form-walks`(i) under grid maps
 

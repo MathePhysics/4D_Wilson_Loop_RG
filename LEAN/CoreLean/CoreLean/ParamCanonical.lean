@@ -1,9 +1,13 @@
 /-
 Copyright (c) 2026. All rights reserved.
 -/
-import CoreLean.RetainedTripleSet
-import CoreLean.WalkVFacAssembly
-import CoreLean.KindSeminorm
+module
+
+public import CoreLean.RetainedTripleSet
+public import CoreLean.WalkVFacAssembly
+public import CoreLean.KindSeminorm
+
+@[expose] public section
 
 /-!
 # The functions of a triple at one point

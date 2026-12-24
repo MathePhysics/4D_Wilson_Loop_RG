@@ -1,4 +1,8 @@
-import CoreLean.UnitInverseFinA
+module
+
+public import CoreLean.UnitInverseFinA
+
+@[expose] public section
 
 /-! # `lem:unit-inverse-walks`(iv)
 

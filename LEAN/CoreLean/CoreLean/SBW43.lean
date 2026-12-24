@@ -1,4 +1,8 @@
-import CoreLean.SBW42
+module
+
+public import CoreLean.SBW42
+
+@[expose] public section
 
 /-! # `lem:scalar-block-inverse-walks`: the families of `𝒬_□`, `ℰ_□`, `𝒵_□` and `𝒵'_□`
 

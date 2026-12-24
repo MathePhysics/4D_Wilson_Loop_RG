@@ -1,6 +1,10 @@
-import CoreLean.RetainedCriticalSupportedEstimates
-import CoreLean.RetainedCriticalNearbyChart
-import CoreLean.RetainedNestedDirichlet
+module
+
+public import CoreLean.RetainedCriticalSupportedEstimates
+public import CoreLean.RetainedCriticalNearbyChart
+public import CoreLean.RetainedNestedDirichlet
+
+@[expose] public section
 
 /-! Local minimisation at the real supported fixed reconstruction. -/
 

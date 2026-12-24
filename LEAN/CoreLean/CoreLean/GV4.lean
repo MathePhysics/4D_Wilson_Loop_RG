@@ -1,5 +1,9 @@
-import CoreLean.GV3
-import CoreLean.SBW43
+module
+
+public import CoreLean.GV3
+public import CoreLean.SBW43
+
+@[expose] public section
 
 /-! # `lem:g-walks`: `ρ₁` at the configurations small on `□̃⁹`, and its family
 

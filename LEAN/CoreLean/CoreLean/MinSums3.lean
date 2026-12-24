@@ -1,4 +1,8 @@
-import CoreLean.MinSums2
+module
+
+public import CoreLean.MinSums2
+
+@[expose] public section
 
 /-! # `lem:minimal-sums`: the parts (i), (iii) on `𝗌`, and (iv) with one radius
 

@@ -1,7 +1,11 @@
-import CoreLean.WilsonLoop.Core.StepUnitData
-import CoreLean.WilsonLoop.Core.UnitCovarianceBridge
-import CoreLean.WilsonLoop.Core.UnitFormBridge
-import CoreLean.WilsonLoop.Core.UnitFormDataCast
+module
+
+public import CoreLean.WilsonLoop.Core.StepUnitData
+public import CoreLean.WilsonLoop.Core.UnitCovarianceBridge
+public import CoreLean.WilsonLoop.Core.UnitFormBridge
+public import CoreLean.WilsonLoop.Core.UnitFormDataCast
+
+@[expose] public section
 
 /-!
 # The data of the form of a step are upstream's data of the step

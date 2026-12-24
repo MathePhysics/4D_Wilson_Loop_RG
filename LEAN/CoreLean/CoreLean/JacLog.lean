@@ -1,5 +1,16 @@
-import Mathlib
-import CoreLean.AnalyticSeries
+module
+
+public import CoreLean.AnalyticSeries
+public import CoreLean.TacticBase
+public import Mathlib.Analysis.Calculus.SmoothSeries
+public import Mathlib.Analysis.Complex.Polynomial.Basic
+public import Mathlib.LinearAlgebra.Eigenspace.Charpoly
+public import Mathlib.LinearAlgebra.FreeModule.PID
+public import Mathlib.RingTheory.Flat.TorsionFree
+public import Mathlib.RingTheory.RegularLocalRing.Defs
+public import Mathlib.RingTheory.SimpleRing.Principal
+
+@[expose] public section
 
 /-!
 # `lem:jacobian-factor`: the logarithm of a map near the identity

@@ -1,13 +1,16 @@
-import CoreLean.LABgDefs
-import CoreLean.LABgNumbers
-import CoreLean.LABgSmall
-import CoreLean.LAStepSizes
-import CoreLean.LAStepChart
-import CoreLean.LAStepSupport
-import CoreLean.LAStepIdentityAt
-import CoreLean.RegularTermsMono
-import CoreLean.RemSmallRows
-import CoreLean.RAF34
+module
+
+public import CoreLean.LAStepChart
+public import CoreLean.RegularTermsMono
+public import CoreLean.RemSmallRows
+public import CoreLean.RAF34
+public import CoreLean.LABgDefs
+public import CoreLean.LABgNumbers
+public import CoreLean.LABgSmall
+public import CoreLean.LAStepSupport
+public import CoreLean.LAStepIdentityAt
+
+@[expose] public section
 
 /-! # The identity (i) of `prop:localised-action` at the background of a step
 
@@ -42,7 +45,7 @@ theorem bg_identity (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)
     (hLog : ∀ W : Matˣ, W ∈ G.carrier → ‖(W : Mat) - 1‖ ≤ rL → (1 / Complex.I : ℂ) • LogM (W : Mat) ∈ G.lie)
     (hrMG : rM ≤ rL / (16 * Lr (hS R₀))) :
     ∃ (md R₂ : ℕ) (aV0 aV1 B₃ εs a₈ : ℝ) (cu : ℝ) (m₁ R₁ : ℕ) (a : ℝ), 0 < aV1 ∧ 1 ≤ B₃ ∧ 0 < εs ∧ 0 < a₈ ∧
-      0 < cu ∧ 0 < a ∧
+      0 < cu ∧ 0 < a ∧ StepDataExist hG R₀.L aV0 aV1 B₃ εs ∧
     ∀ F : WalkNums, F.ccube ≤ cu → F.ccube ≤ 1 / 256 → ∀ c₁₂ C₁₉ C₁₇ : ℝ, 0 < c₁₂ → 0 ≤ C₁₉ → 0 ≤ C₁₇ →
     ∃ crl cα : ℝ, 0 < crl ∧ 0 < cα ∧ ∀ κ₁ : ℝ, 2 ≤ κ₁ → ∀ mm : ℝ, 0 < mm → mm ≤ a → mm ≤ 1 →
     ∀ a₃ a₅ : ℝ, 0 < a₃ → 0 < a₅ → ∀ γ : ℝ, 0 < γ → γ ≤ crl * Real.exp (-(128 * κ₁)) →
@@ -63,7 +66,7 @@ theorem bg_identity (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)
   have hLp := R₀.Lpos
   have hL1 : (1 : ℝ) < (R₀.L : ℝ) := by exact_mod_cast (show 1 < R₀.L by omega)
   have hh28 : 28 ≤ 2 * hS R₀ + 1 := by change 28 ≤ 2 * ((R₀.L - 1) / 2) + 1; obtain ⟨r, hr⟩ := R₀.L_odd; omega
-  obtain ⟨md, R₂, aV0, aV1, B₃, εs, a₈, Cpf, a₄, B_H, C₆, a₅', B₅, haV1, hB₃, hεs, ha₈, ha₄, hBH, ha₈5, -, HAF⟩ :=
+  obtain ⟨md, R₂, aV0, aV1, B₃, εs, a₈, Cpf, a₄, B_H, C₆, a₅', B₅, haV1, hB₃, hεs, ha₈, ha₄, hBH, ha₈5, -, hSD, HAF⟩ :=
     action_fluctuation hG hGc hconn R₀ hrM
   obtain ⟨m₁, hBox⟩ := retained_landau_box R₀ G hG hGc hconn
   have hSize : 2 ≤ 21 * R₀.L * R₀.L ^ m₁ := by
@@ -73,7 +76,7 @@ theorem bg_identity (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)
   obtain ⟨c₀r, Krl, cm, c₀, a, Cg, ρg, Cct, c₅, B₂, cbt, c₁₅, hc₀r, hK1, hcm, hc₀, ha, hCg, hρg, hCct, hc₅, hB₂, hcbt, hc₁₅,
     HI⟩ := step_identity G hG hGc hconn hN (hS R₀) hh28 rM hrM R₀ h28 P₀ hP₀ hSize hBox
   obtain ⟨-, -, -, haV0', -⟩ := id hP₀
-  refine ⟨md, R₂, aV0, aV1, B₃, εs, a₈, c₀r, m₁, 21 * R₀.L, a, haV1, hB₃, hεs, ha₈, hc₀r, ha, ?_⟩
+  refine ⟨md, R₂, aV0, aV1, B₃, εs, a₈, c₀r, m₁, 21 * R₀.L, a, haV1, hB₃, hεs, ha₈, hc₀r, ha, hSD, ?_⟩
   intro F hFc hF256 c₁₂ C₁₉ C₁₇ hc₁₂ hC₁₉ hC₁₇
   have hθ : 0 < F.δ / 4 := by have := F.δ_pos; positivity
   obtain ⟨cA, hcA, HA⟩ := exists_alphaCond P₀ hP₀ (B₂ := B₂) hc₀ hc₅ hcbt hC₁₇
@@ -100,7 +103,7 @@ theorem bg_identity (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)
   have hbV : 16 * B₃ * b ≤ P₀.aV0 := by
     have h : b ≤ P₀.aV0 / (16 * B₃) := by rw [hb]; exact min_le_right _ _
     rw [le_div_iff₀ (by positivity)] at h; linarith only [h]
-  have hc1 := c1_pos R₀ (α := 1 / 2) (δ := F.δ / 4 / 2) (by norm_num) (by positivity)
+  have hc1 := CoreLean.WalkFamilies.c1_pos R₀ (α := 1 / 2) (δ := F.δ / 4 / 2) (by norm_num) (by positivity)
   obtain ⟨Kr, hKr⟩ : ∃ K, K = 20 * C₁₉ * R₀.toContSeq.c1 (1 / 2) (F.δ / 4 / 2) * Real.exp (112 * (κ₁ + 1 / 2)) := ⟨_, rfl⟩
   have hKr0 : 0 ≤ Kr := by rw [hKr]; positivity
   obtain ⟨η, hη⟩ : ∃ η, η = min η₀ (min b (εT / (Kr + 1))) := ⟨_, rfl⟩
@@ -153,9 +156,22 @@ theorem bg_identity (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)
   have hcO := fun c hc => (O.σ_c c).1 hc
   obtain ⟨hW, hcritA, hreal⟩ := hd.fluct_inputs hGc ha₄ (ha₈.trans_le ha₈5) hBH hrM hhS hmT hj O.σ O.σ_real hbO hLog hrMG' ha₈
     hdA 𝒞.g
-  refine ⟨md, hmd, O.σ, Cpf * (B₃ * 𝒢.D.ε₁), a₄, B_H, C₆, d, O.σ_ref, O.σ_c, O.σ_b, O.σ_real, ?_, ?_⟩
+  refine ⟨md, hmd, O.σ, Cpf * (B₃ * 𝒢.D.ε₁), a₄, B_H, C₆, d, O.σ_ref, O.σ_c, O.σ_b, O.σ_real, ?_, ?_, ?_⟩
   · intro B' h1 h2 h3 Un hUn
     exact hdC B' h1 h2 (fun μ x h => h3 μ x h) Un hUn
+  · intro A hA Un hUn
+    have hgA : ‖((𝒞.g : ℝ) : ℂ) • A‖ < εf := by
+      rw [norm_smul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos 𝒞.g_pos]; exact hA.1.small
+    obtain ⟨r1, r2, -⟩ := Hr 𝒢.S hSh hmT hj O.σ (((𝒞.g : ℝ) : ℂ) • A) (hgA.trans_le (hεf.trans (min_le_left _ _)))
+    have hBl : ∀ μ x, Bprime O.σ (((𝒞.g : ℝ) : ℂ) • A) μ x ∈ G.lie := Bprime_mem_lie O.σ hhS hmT hj hG hGc O.σ_real hLog hrM
+      hrMG' (a8 := ‖((𝒞.g : ℝ) : ℂ) • A‖) r1 (fun ν z => G.smul_mem_lie (hA.2 ν z) 𝒞.g) le_rfl
+    have hB8 : ∀ μ x, ‖Bprime O.σ (((𝒞.g : ℝ) : ℂ) • A) μ x‖ ≤ a₈ := fun μ x =>
+      ((norm_le_pi_norm (Bprime O.σ (((𝒞.g : ℝ) : ℂ) • A) μ) x).trans
+        (norm_le_pi_norm (Bprime O.σ (((𝒞.g : ℝ) : ℂ) • A)) μ)).trans (r2.le.trans (hη2.trans hb8))
+    have hB0 : ∀ μ x, (μ, x) ∉ bO 𝒢.S n → Bprime O.σ (((𝒞.g : ℝ) : ℂ) • A) μ x = 0 := fun μ x h =>
+      Bprime_support O.σ _ fun h' => h (hbO _ h')
+    exact hd.weight hGc hrM hhS hmT hj O.σ O.σ_real hbO hLog hrMG' ha₈ hdA 𝒞.g A hA.2 Un
+      (hdC _ hBl hB8 (fun μ x h => hB0 μ x h) Un hUn).2.1
   intro A hA Un hUn
   have hgn : ‖((𝒞.g : ℝ) : ℂ)‖ = 𝒞.g := by rw [Complex.norm_real, Real.norm_eq_abs, abs_of_pos 𝒞.g_pos]
   have hgA : ‖((𝒞.g : ℝ) : ℂ) • A‖ < εf := by rw [norm_smul, hgn]; exact hA.1.small

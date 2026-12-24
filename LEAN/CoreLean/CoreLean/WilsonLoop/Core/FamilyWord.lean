@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.FamilyPlaces
-import CoreLean.WilsonLoop.Core.LoopWordIrrep
+module
+
+public import CoreLean.WilsonLoop.Core.FamilyPlaces
+public import CoreLean.WilsonLoop.Core.LoopWordIrrep
+
+@[expose] public section
 
 /-!
 # The word of a family at the transports: the collapsed loops and the splitting of the loops
@@ -575,7 +579,7 @@ open CyclicArc
 open scoped Matrix.Norms.L2Operator
 
 variable {N n r : ℕ} {G : GaugeGroup N} (E : Ensemble n G) (V : GField G (r * n))
-  {𝓘 : Finset (Σ c : Fin E.loops.length, CyclicArc (refinePath r E.loops[c].1.bonds).length)}
+  {𝓘 : Finset (Σ c : Fin E.loops.length, CyclicArc (refinePath r (E.loops[c]'c.2).1.bonds).length)}
   (h : IsDisjointArcs 𝓘)
 
 /-- **The word of the collapsed loops of an ensemble is the word at the transports along the

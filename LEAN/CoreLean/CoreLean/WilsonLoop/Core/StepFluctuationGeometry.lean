@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.DomainSum
-import CoreLean.WilsonLoop.Core.FluctuationGeometry
+module
+
+public import CoreLean.WilsonLoop.Core.DomainSum
+public import CoreLean.WilsonLoop.Core.FluctuationGeometry
+
+@[expose] public section
 
 /-!
 # The geometry of the fluctuation integral of a step — domains, `eq:domain-sum`, bond count

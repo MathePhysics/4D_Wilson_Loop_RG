@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.SiteSets
-import CoreLean.WilsonLoop.Core.WallGraph
+module
+
+public import CoreLean.WilsonLoop.Core.SiteSets
+public import CoreLean.WilsonLoop.Core.WallGraph
+
+@[expose] public section
 
 /-!
 # Neighbourhoods of sets of sites, and the cubes which meet a set or a bond

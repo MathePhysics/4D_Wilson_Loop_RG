@@ -1,4 +1,8 @@
-import CoreLean.PairDirichletMinimiser
+module
+
+public import CoreLean.PairDirichletMinimiser
+
+@[expose] public section
 
 /-! Physical right inverses, symmetry and positivity of the retained layer response. -/
 

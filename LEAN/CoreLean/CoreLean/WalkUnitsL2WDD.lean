@@ -10,8 +10,12 @@ the term is the single factor `𝒟F𝒟'` (`units_iv_DFD`).
 * `applyE_comp_last`: `E_{q₁}⋯E_{q_n}T = applyEL E (E·T)`;
 * `walks_Gp_L2_DD`, `walks_Gp_L2_DD0`.
 -/
-import CoreLean.WalkUnitsL2SW2
-import CoreLean.WalksGL
+module
+
+public import CoreLean.WalkUnitsL2SW2
+public import CoreLean.WalksGL
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

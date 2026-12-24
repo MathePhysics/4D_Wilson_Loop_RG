@@ -1,4 +1,8 @@
-import Mathlib.Algebra.Group.Action.Defs
+module
+
+public import Mathlib.Algebra.Group.Action.Defs
+
+@[expose] public section
 
 /-!
 # The action on a product through its second factor

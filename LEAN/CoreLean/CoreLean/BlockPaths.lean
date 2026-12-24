@@ -10,7 +10,11 @@ of a block to its points, and the results on the averages for this family.
 * `regular_averages_i_G`, `regular_averages_ii_G`, `axial_regular_G`: `prop:regular-averages`(i), (ii) and
   `cor:axial-straight` for this family, with the mean `L⁻⁴Σ_{x ∈ B(y₀)}`.
 -/
-import CoreLean.AxialRegular
+module
+
+public import CoreLean.AxialRegular
+
+@[expose] public section
 
 open Matrix NormedSpace
 open scoped Matrix.Norms.L2Operator

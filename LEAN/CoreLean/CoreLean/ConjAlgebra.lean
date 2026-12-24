@@ -1,5 +1,9 @@
-import CoreLean.AverageHolo
-import CoreLean.Algebra
+module
+
+public import CoreLean.AverageHolo
+public import CoreLean.Algebra
+
+@[expose] public section
 
 /-!
 # The conjugation `W ↦ W̄ = (W^*)^{-1}` of configurations and gauge transformations
@@ -11,7 +15,7 @@ The identities of the proof of `lem:real-walk-families`(i) (BALABAN_CORE.tex, l.
 * `Ad_{W̄}X^* = (Ad_WX)^*` (`Ad_conjU`);
 * the configuration `Ū(b) = \overline{U(b)}`: `Ū` on every bond and along every path (`val_conjC`, `hol_conjC`),
   `\overline{e^{iB}U} = e^{iB^*}Ū` (`conjC_moveC`), `\overline{U^u} = Ū^{ū}` (`conjC_gauge`);
-* `𝔤^c` is closed under the adjoint (`conjTranspose_mem_lieC'`) and `G^c` under `u ↦ ū` (`conjU_mem_complexified`).
+* `𝔤^c` is closed under the adjoint (`conjTranspose_mem_lieC`) and `G^c` under `u ↦ ū` (`conjU_mem_complexified`).
 -/
 
 open scoped Matrix
@@ -106,13 +110,6 @@ lemma conjC_gauge (U : Config N n) (u : Site n → GLN) :
   funext μ x
   simp only [conjC, Config.gauge, conjU_mul, conjU_inv]
 
-/-- `𝔤^c` is closed under the adjoint. -/
-lemma conjTranspose_mem_lieC' {G : GaugeGroup N} {X : Mat} (hX : X ∈ G.lieC) : Xᴴ ∈ G.lieC := by
-  obtain ⟨A, hA, B, hB, rfl⟩ := hX
-  refine ⟨A, hA, ((-1 : ℝ) : ℂ) • B, G.smul_mem_lie hB (-1), ?_⟩
-  rw [Matrix.conjTranspose_add, Matrix.conjTranspose_smul, hA.1, hB.1]
-  simp
-
 /-- `G^c` is closed under `u ↦ ū`: the map is a group homomorphism which maps the generators `e^{iA}`, `A ∈ 𝔤^c`, to
 the generators `e^{iA^*}`. -/
 lemma conjU_mem_complexified {G : GaugeGroup N} {u : GLN} (hu : u ∈ G.complexified) : conjU u ∈ G.complexified := by
@@ -122,7 +119,7 @@ lemma conjU_mem_complexified {G : GaugeGroup N} {u : GLN} (hu : u ∈ G.complexi
     rintro _ ⟨A, hA, rfl⟩
     show conjU (expU (Complex.I • A)) ∈ G.complexified
     rw [conjU_expU]
-    exact Subgroup.subset_closure ⟨Aᴴ, conjTranspose_mem_lieC' hA, rfl⟩
+    exact Subgroup.subset_closure ⟨Aᴴ, CoreLean.GaugeGroup.conjTranspose_mem_lieC hA, rfl⟩
   exact hle hu
 
 end ConjAlgebra

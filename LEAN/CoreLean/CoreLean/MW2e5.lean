@@ -1,4 +1,8 @@
-import CoreLean.MW2e4
+module
+
+public import CoreLean.MW2e4
+
+@[expose] public section
 
 /-! # `lem:minimiser-walks`(iv): the scales and the exponentials of a term
 

@@ -1,7 +1,11 @@
-import CoreLean.UnitLatticeStatements
-import CoreLean.WilsonLoop.Core.ArcIndex
-import CoreLean.WilsonLoop.Core.PairSpace
-import CoreLean.WilsonLoop.GaugeGroup.LieSubspace
+module
+
+public import CoreLean.UnitLatticeStatements
+public import CoreLean.WilsonLoop.Core.ArcIndex
+public import CoreLean.WilsonLoop.Core.PairSpace
+public import CoreLean.WilsonLoop.GaugeGroup.LieSubspace
+
+@[expose] public section
 
 /-!
 # Configurations small on a set of the torus, and the gauges of the boxes of the covering space

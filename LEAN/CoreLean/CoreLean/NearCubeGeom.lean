@@ -1,5 +1,9 @@
-import CoreLean.NearDataDiff
-import CoreLean.WilsonLoop.Core.TorusLatticeVectors
+module
+
+public import CoreLean.NearDataDiff
+public import CoreLean.WilsonLoop.Core.TorusLatticeVectors
+
+@[expose] public section
 
 /-! # `prop:near-pairs`: `□^{∼3} ⊂ □₀^{∼−2}`
 

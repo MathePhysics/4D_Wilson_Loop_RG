@@ -1,10 +1,14 @@
-import CoreLean.FF6
-import CoreLean.GWK2
-import CoreLean.GWB2c
-import CoreLean.SBW20
-import CoreLean.SBW42
-import CoreLean.WalkScalarFrameData
-import CoreLean.WalkVectorDirichletHolderFactor
+module
+
+public import CoreLean.FF6
+public import CoreLean.GWK2
+public import CoreLean.GWB2c
+public import CoreLean.SBW20
+public import CoreLean.SBW42
+public import CoreLean.WalkScalarFrameData
+public import CoreLean.WalkVectorDirichletHolderFactor
+
+@[expose] public section
 
 /-! # `lem:g-walks`: the block bound of `𝓕_□` at the configurations small on `□̃⁹`
 

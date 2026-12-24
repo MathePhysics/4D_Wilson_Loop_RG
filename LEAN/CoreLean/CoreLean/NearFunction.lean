@@ -1,13 +1,17 @@
-import CoreLean.NearFunctionArith2
-import CoreLean.NearFunctionKernelField
-import CoreLean.NearFunctionTermsIV
-import CoreLean.NearFunctionFields
-import CoreLean.NearKernelCompare
-import CoreLean.ActionCoefficient3
-import CoreLean.NearFunctionA
-import CoreLean.NearFunctionBnd
-import CoreLean.NearFnSum2
-import CoreLean.CoverConstants
+module
+
+public import CoreLean.NearFunctionArith2
+public import CoreLean.NearFunctionKernelField
+public import CoreLean.NearFunctionTermsIV
+public import CoreLean.NearFunctionFields
+public import CoreLean.NearKernelCompare
+public import CoreLean.ActionCoefficient3
+public import CoreLean.NearFunctionA
+public import CoreLean.NearFunctionBnd
+public import CoreLean.NearFnSum2
+public import CoreLean.CoverConstants
+
+@[expose] public section
 
 /-! # `lem:near-function`
 

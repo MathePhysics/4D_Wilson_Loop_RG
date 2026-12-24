@@ -1,6 +1,10 @@
-import CoreLean.RemVgTermsGauge
-import CoreLean.RemT2Gauge
-import CoreLean.RemFormProj
+module
+
+public import CoreLean.RemVgTermsGauge
+public import CoreLean.RemT2Gauge
+public import CoreLean.RemFormProj
+
+@[expose] public section
 
 /-! # The invariance of `𝐕_g(Y)`
 

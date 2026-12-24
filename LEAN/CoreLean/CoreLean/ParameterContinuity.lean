@@ -1,7 +1,11 @@
-import CoreLean.CauchyBanach
-import CoreLean.RealPoints
-import Mathlib.Analysis.Calculus.UniformLimitsDeriv
-import Mathlib.Topology.UniformSpace.Ascoli
+module
+
+public import CoreLean.CauchyBanach
+public import CoreLean.RealPoints
+public import Mathlib.Analysis.Calculus.UniformLimitsDeriv
+public import Mathlib.Topology.UniformSpace.Ascoli
+
+@[expose] public section
 
 /-! `lem:parameter-continuity` of `BALABAN_CORE.tex`. Compactness in the pointwise topology,
 equicontinuity, and the identity theorem give compact convergence. Cauchy's estimate gives

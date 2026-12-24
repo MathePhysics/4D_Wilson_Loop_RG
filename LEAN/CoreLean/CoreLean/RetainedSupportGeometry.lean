@@ -1,5 +1,9 @@
-import CoreLean.RetainedSupportRestriction
-import CoreLean.RetainedInteriorAveragesStep
+module
+
+public import CoreLean.RetainedSupportRestriction
+public import CoreLean.RetainedInteriorAveragesStep
+
+@[expose] public section
 
 /-! Locality and the two-scale collar for the supported variational problem. -/
 

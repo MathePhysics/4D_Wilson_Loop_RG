@@ -1,5 +1,10 @@
-import CoreLean.WalkW1Chain
-import CoreLean.WalkFirstLocal
+module
+
+public import CoreLean.WalkW1Chain
+public import CoreLean.WalkFirstLocal
+public import Mathlib.Tactic.Monotonicity.Lemmas
+
+@[expose] public section
 
 /-! # The first factor reads its input on the blocks of its cube
 
@@ -27,15 +32,6 @@ open Classical in
 noncomputable def cubeRestrict (q : Cube) (f : Fine → Mat) : Fine → Mat :=
   fun x => if (⟨bc S.toDomSeq x, bc_mem_detB S x⟩ : Bp S) ∈ ptsB hM hR q then f x else 0
 
-include hD in
-/-- A site where the cutoff of `q` does not vanish has its block point in `ptsB q`. -/
-lemma bc_mem_ptsB_of_cutoff {q : Cube} {x : Fine} (hx : hWDir S hM hR hD q x ≠ 0) :
-    (⟨bc S.toDomSeq x, bc_mem_detB S x⟩ : Bp S) ∈ ptsB hM hR q := by
-  classical
-  apply (mem_ptsB hM hR).mpr
-  exact Finset.mem_filter.mpr ⟨bc_mem_detB S x, x, rfl, x,
-    by rw [dinf_self'' S]; omega, dir_cutoff_ne_zero hM hR hD hx⟩
-
 /-- **`h_□f = h_□f′`.** -/
 lemma hCDir_cubeRestrict (q : Cube) (f : Fine → Mat) :
     hCDir (N := N) S hM hR hD q (cubeRestrict hM hR q f) = hCDir (N := N) S hM hR hD q f := by
@@ -44,7 +40,7 @@ lemma hCDir_cubeRestrict (q : Cube) (f : Fine → Mat) :
   show (hWDir S hM hR hD q x : ℂ) • cubeRestrict hM hR q f x = (hWDir S hM hR hD q x : ℂ) • f x
   by_cases hx : hWDir S hM hR hD q x = 0
   · rw [hx]; simp
-  · simp only [cubeRestrict, if_pos (bc_mem_ptsB_of_cutoff hM hR hD hx)]
+  · simp only [cubeRestrict, if_pos (CoreLean.WalkLocal.dir_cutoff_block_mem hM hR hD hx)]
 
 /-- **`[f′]_z ≤ [f]_z` on `ptsB □`, and `[f′]_z = 0` elsewhere.** -/
 lemma nrmB_cubeRestrict (q : Cube) (f : Fine → Mat) (z : Bp S) :

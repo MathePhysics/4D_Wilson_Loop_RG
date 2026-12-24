@@ -1,5 +1,9 @@
-import CoreLean.GridLocalRD
-import CoreLean.SFDirichletOps
+module
+
+public import CoreLean.SFDirichletOps
+public import CoreLean.GridLocalOp
+
+@[expose] public section
 
 /-! # The projection `R_D` on site functions
 

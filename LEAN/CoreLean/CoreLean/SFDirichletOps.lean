@@ -9,10 +9,14 @@ these are the points of `𝐁` in `Ω_D`). The operators `P`, `R`, `Δ_𝖺`, `G
 * `cinv_eq_of`, `ckern_isUnit_of`, `PsD_eq` (bridge (B3) for the projection with the domain `Ω_D`);
 * `piF1_D0L_mask`, `GsD_eq` (bridge (B3) for `G` with the domain `Ω_D`), `ops_bridge_dir`.
 -/
-import CoreLean.SFProjBridge
-import CoreLean.SFDirichletConj
-import CoreLean.SFVecBridge
-import CoreLean.SFDirichletVec
+module
+
+public import CoreLean.SFProjBridge
+public import CoreLean.SFDirichletConj
+public import CoreLean.SFVecBridge
+public import CoreLean.SFDirichletVec
+
+@[expose] public section
 
 open Finset Matrix
 open scoped Matrix.Norms.L2Operator
@@ -202,9 +206,9 @@ theorem PsD_eq [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (X : Fin 4 → Si
   have hWi : ∀ y ∈ detB S.toDomSeq, ∀ x ∈ Blk S.toDomSeq ((S.toDomSeq).sc y) y, ∀ Z,
       piProj hG (Ad (W y x)⁻¹ Z) = Ad (W y x)⁻¹ (piProj hG Z) := fun y hy x hx Z => by
     have h := hW y hy x hx (Ad (W y x)⁻¹ Z)
-    rw [← Ad_mul, mul_inv_cancel, BlockAverageTransports.Ad_one] at h
+    rw [← Ad_mul, mul_inv_cancel, CoreLean.Ad_one] at h
     have h2 := congrArg (Ad (W y x)⁻¹) h
-    rw [← Ad_mul, inv_mul_cancel, BlockAverageTransports.Ad_one] at h2
+    rw [← Ad_mul, inv_mul_cancel, CoreLean.Ad_one] at h2
     exact h2.symm
   have hE : ∀ μ, QpL S W (extBL S (πF μ)) = π (QpL S W (extBL S μ)) := fun μ => by
     funext x

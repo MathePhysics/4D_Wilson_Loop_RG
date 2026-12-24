@@ -12,9 +12,13 @@ For `|ω| ≥ 1` the term is `𝒟F_{□₀}E_{□₁}⋯E_{□_{n-1}}(E_{□_n}
 * `applyE_snoc`;
 * `walks_Gp_DD`, `walks_Gp_DD0`.
 -/
-import CoreLean.WalkSecFac
-import CoreLean.WalksGL1
-import CoreLean.WalkTransT
+module
+
+public import CoreLean.WalkSecFac
+public import CoreLean.WalksGL1
+public import CoreLean.WalkTransT
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator
@@ -255,7 +259,7 @@ theorem walks_Gp_DD0 [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG :
           KDu S S N (dsf0 S) (18 * (S.L : ℝ) ^ 2 * (α + α₁)) β C1 := rfl
       have hdsf : dsf0 (cubeT hM hR hq hme heM) = dsf0 S := rfl
       rw [hdsf, hKD'] at h1
-      refine (norm_le_sqrt_hs _).trans ?_
+      refine (CoreLean.opNorm_le_sqrt_mul_hs _).trans ?_
       calc Real.sqrt N * hs (Dd b U κ (FU hM hR hq hme heM U (Dd b' U ν lam)) x)
           ≤ Real.sqrt N * (KDu S S N (dsf0 S) (18 * (S.L : ℝ) ^ 2 * (α + α₁)) β C1 *
             (F + Hl) * Real.exp (-(7 / 8 * dsf0 S * S.dF y.1 y'.1))) := mul_le_mul_of_nonneg_left h1 hsN

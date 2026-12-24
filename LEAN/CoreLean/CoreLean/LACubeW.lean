@@ -1,5 +1,9 @@
-import CoreLean.LACubeH
-import CoreLean.LAWpp2
+module
+
+public import CoreLean.LACubeB
+public import CoreLean.LAWpp2
+
+@[expose] public section
 
 /-! # The configurations `Z`, `W` and the gauges `ĝ`, `w` of the charts of corresponding cubes
 
@@ -29,7 +33,7 @@ variable {N : ℕ}
 
 namespace WGrid
 
-variable (G : WGrid) {Gg : GaugeGroup N} {hG : Gg.LieInput} [NeZero N] {n : ℕ}
+variable (G : WGrid) [G.DirFixed] {Gg : GaugeGroup N} {hG : Gg.LieInput} [NeZero N] {n : ℕ}
   {k : Fin 4 → Fin (stepQ G.S n)} {k' : Fin 4 → Fin (stepQ G.S' n)}
   {Q : PairSetting hG G.S} {Q' : PairSetting hG G.S'} {hn : n + 1 ≤ G.S.k} {hn' : n + 1 ≤ G.S'.k}
   (c : CubeChart Q n hn k) (c' : CubeChart Q' n hn' k')
@@ -53,7 +57,7 @@ lemma W_map_of {x : Site (SequenceAverages.N0 G.T)} (hx : x ∈ G.X) (μ : Fin 4
   show c'.w'' q' (G.τ.map x) * c'.Z q' μ (G.τ.map x) *
       (c'.w'' q' (G.τ.map x + CoreLean.unit (SequenceAverages.N0 G.T') μ))⁻¹ =
     c.w'' q x * c.Z q μ x * (c.w'' q (x + CoreLean.unit (SequenceAverages.N0 G.T) μ))⁻¹
-  rw [← G.map_add_unit hx hx', hw₀, hZ, hw₁]
+  rw [← G.map_add_unit₁ hx hx', hw₀, hZ, hw₁]
   rfl
 
 /-- **`ĝ = ūu⁻¹` is carried** where the gauge of contours and its value at the determining point are. -/

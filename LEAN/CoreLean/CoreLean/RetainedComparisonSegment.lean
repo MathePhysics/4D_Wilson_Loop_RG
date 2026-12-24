@@ -1,9 +1,13 @@
-import CoreLean.RetainedBackgroundDirection
-import CoreLean.CubicGradient
-import CoreLean.SFVectorLap
-import Mathlib.Analysis.Normed.Lp.ProdLp
-import Mathlib.Analysis.Calculus.MeanValue
-import Mathlib.Analysis.Calculus.FDeriv.RestrictScalars
+module
+
+public import CoreLean.RetainedBackgroundDirection
+public import CoreLean.CubicGradient
+public import CoreLean.SFVectorLap
+public import Mathlib.Analysis.Normed.Lp.ProdLp
+public import Mathlib.Analysis.Calculus.MeanValue
+public import Mathlib.Analysis.Calculus.FDeriv.RestrictScalars
+
+@[expose] public section
 
 /-! Bounds along the physical background-field segment. -/
 

@@ -1,4 +1,8 @@
-import CoreLean.GD13
+module
+
+public import CoreLean.GD13
+
+@[expose] public section
 
 /-! # `lem:g-walks`: the families of the global factors
 

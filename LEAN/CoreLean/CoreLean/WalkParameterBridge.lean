@@ -8,11 +8,15 @@ of `ParamWalks.CubeSys` (`closedSys`): a box of the half-side `ρ` with `2ρ < j
 since in each coordinate the centres of the cells which meet it lie within `ρ + a/2` of the centre of the box, and an
 interval of the length `2ρ + a < (j + 1)a` contains at most `j + 1` multiples of `a` (`closed_ball_card`).
 -/
-import CoreLean.ParameterWalks
-import CoreLean.SequencesTorus
-import CoreLean.WalkProductDist
-import CoreLean.BlockWalksLong
-import CoreLean.SeqDomFine
+module
+
+public import CoreLean.ParameterWalks
+public import CoreLean.SequencesTorus
+public import CoreLean.WalkProductDist
+public import CoreLean.BlockWalksLong
+public import CoreLean.SeqDomFine
+
+@[expose] public section
 
 open Finset
 open scoped Classical ENNReal

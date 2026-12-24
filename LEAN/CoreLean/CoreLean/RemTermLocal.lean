@@ -1,6 +1,10 @@
-import CoreLean.RemBoxLocal
-import CoreLean.RemJacQuad
-import CoreLean.RemDtBound
+module
+
+public import CoreLean.RemBoxLocal
+public import CoreLean.RemJacQuad
+public import CoreLean.RemDtBound
+
+@[expose] public section
 
 /-! # The locality of the gauge-fixing and Jacobian terms at a quadruple
 
@@ -68,7 +72,7 @@ theorem gaugeYW_local (hn : n < S.k) (hlev : ∀ l, 4 * hS S + 4 ≤ nn (hS S) S
   classical
   have hroom : 4 * hS S + 2 ≤ nn (hS S) S.mT S.k n := le_trans (by omega) (hlev n)
   have hbl : ∀ z, Bm (up (hS S) S.mT S.k n y) (hS S) z → blockN S n z ⊆ enl (S := T) q 9 := fun z hz x hx =>
-    enl_mono' q (by norm_num) (hbox (Set.mem_biUnion (inBc_deltaP (μ := 0) (Or.inl hz)) hx))
+    CoreLean.WalkFamilies.enl_mono q (by norm_num) (hbox (Set.mem_biUnion (inBc_deltaP (μ := 0) (Or.inl hz)) hx))
   unfold gaugeYW
   split_ifs
   · refine gaugeTerm_local hroom (fun μ z h1 h2 => Vq_local_blocks (T) hn.le hlev hU (hbl z h1) (hbl _ h2))
@@ -125,11 +129,11 @@ theorem jacC_local (hG : G.LieInput) (hn : n < S.k) (hlev : ∀ l, 4 * hS S + 4 
       (⋃ z ∈ DeltaP (RetainedUnit.cm (hS S) S.mT S.k n c') (hS S), blockN S n z) ⊆ enl (S := T) q 9 := by
     intro c' hc' hr
     rcases hr with e | hb
-    · subst e; exact hbox.trans (enl_mono' q (by norm_num))
+    · subst e; exact hbox.trans (CoreLean.WalkFamilies.enl_mono q (by norm_num))
     · have hx' : LayerBump.initialFine (oldSeq S n) (lbc hn ⟨c', hcO c' hc'⟩) ∈ enl (S := T) q 1 :=
         hbox (bond_mem_boxR hn hb (central_mem_bO S hn c' (hcO c' hc')))
       exact (box_of_lbc_enl mw hmw hC hn hlev hD h3L (r := 1) (by omega) hq ⟨c', hcO c' hc'⟩ hx').trans
-        (enl_mono' q (by norm_num))
+        (CoreLean.WalkFamilies.enl_mono q (by norm_num))
   have hWc : ∀ c' ∈ cset, (c' = c₀ ∨ BondBc (RetainedUnit.cm (hS S) S.mT S.k n c₀) (hS S) c₀.1
       (cb (hS S) S.mT S.k n c').1 (cb (hS S) S.mT S.k n c').2) →
       ∀ ν z, BondBc (RetainedUnit.cm (hS S) S.mT S.k n c') (hS S) c'.1 ν z → W₁ ν z = W₂ ν z :=

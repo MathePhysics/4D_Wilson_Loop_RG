@@ -1,6 +1,10 @@
-import CoreLean.PairConcrete
-import CoreLean.SFOpBridge
-import CoreLean.WilsonLoop.Lattice.SpacingHomogeneity
+module
+
+public import CoreLean.PairConcrete
+public import CoreLean.SFOpBridge
+public import CoreLean.WilsonLoop.Lattice.SpacingHomogeneity
+
+@[expose] public section
 
 /-!
 # The compressed inverses and the transposes along linear equivalences — conjugation, scaling

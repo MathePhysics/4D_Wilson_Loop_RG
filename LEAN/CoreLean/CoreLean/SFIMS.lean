@@ -6,7 +6,11 @@ kernel (the formula of Ismagilov, Morgan, and Simon).
 * `norm_comb_sq`: `Σ_□‖h_□(x')a' - h_□(x)a‖² = ‖a' - a‖² + Σ_□(h_□(x') - h_□(x))²Re⟨a', a⟩`.
 * `ims_grad`: `Σ_□‖∇(h_□A)‖² = ‖∇A‖² + Σ_{μ,x,ν}Σ_□(h_□(x + e_ν) - h_□(x))²Re⟨A_μ(x + e_ν), A_μ(x)⟩`.
 -/
-import CoreLean.SFCutoffCube
+module
+
+public import CoreLean.SFCutoffCube
+
+@[expose] public section
 
 open Finset Matrix
 

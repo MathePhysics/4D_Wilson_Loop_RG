@@ -1,6 +1,10 @@
-import CoreLean.UnitFormCov
-import CoreLean.UnitMapsProof
-import CoreLean.WalkBlockInterp
+module
+
+public import CoreLean.UnitFormCov
+public import CoreLean.UnitMapsProof
+public import CoreLean.WalkBlockInterp
+
+@[expose] public section
 
 /-! # `lem:unit-form-walks`, (UF4e): the bounds of the unit maps at the small pairs
 

@@ -1,5 +1,8 @@
-import CoreLean.LABadFn
-import CoreLean.LAReach
+module
+
+public import CoreLean.LABadFn
+
+@[expose] public section
 
 /-! # The unions of cubes of `π_j` under a grid map
 
@@ -100,7 +103,7 @@ lemma fineSet_domMap {j : ℕ} (hmj : G.S.mM + j ≤ G.T.mT + G.T.k) {C : Set (T
       ‖T.ef x - T.ef (crd T 0 c)‖ ≤ (P : ℝ) * SequenceAverages.a0 T / 2 →
       x = ofs (crd T 0 c) (fun ν => (x ν - crd T 0 c ν).valMinAbs) ∧
         ∀ ν, |(x ν - crd T 0 c ν).valMinAbs| ≤ (P : ℤ) := fun T c x h =>
-    fine_near T (h.trans (hhalf _ (a0_pos' T)))
+    fine_near T (h.trans (hhalf _ (CoreLean.SequenceAverages.a0_pos T)))
   ext x'
   constructor
   · rintro ⟨x, hx, rfl⟩
@@ -118,16 +121,18 @@ lemma fineSet_domMap {j : ℕ} (hmj : G.S.mM + j ≤ G.T.mT + G.T.k) {C : Set (T
     have hxc' : ‖G.T'.ef x' - G.T'.ef (G.τ.map (crd G.T 0 c))‖ ≤ (P : ℝ) * SequenceAverages.a0 G.T' := by
       have h := mem_cell.1 hxc
       rw [hs'] at h
-      exact h.trans (hhalf _ (a0_pos' G.T'))
+      exact h.trans (hhalf _ (CoreLean.SequenceAverages.a0_pos G.T'))
     obtain ⟨e, hw⟩ := fine_near G.T' hxc'
     set w : Fin 4 → ℤ := fun ν => (x' ν - G.τ.map (crd G.T 0 c) ν).valMinAbs with hwdef
-    have hx₁ : ofs (crd G.T 0 c) w ∈ G.X := hdeep c hcC w hw
-    have hτ : G.τ.map (ofs (crd G.T 0 c) w) = x' := by
-      rw [G.τ.map_ofs (hCX c hcC) hx₁ (fun i => by linarith only [hw i, hsm, abs_nonneg (w i)])
-        (fun i => by linarith only [hw i, hsm', abs_nonneg (w i)])]
+    have hx₁ : ofs (crd G.T 0 c) (w ∘ G.τ.σ) ∈ G.X := hdeep c hcC _ fun ν => hw (G.τ.σ ν)
+    have hτ : G.τ.map (ofs (crd G.T 0 c) (w ∘ G.τ.σ)) = x' := by
+      have hwσ : ∀ i, |(w ∘ G.τ.σ) i| ≤ (P : ℤ) := fun i => hw (G.τ.σ i)
+      refine (G.τ.map_ofs (hCX c hcC) hx₁ (fun i => by linarith only [hwσ i, hsm, abs_nonneg ((w ∘ G.τ.σ) i)])
+        (fun i => by linarith only [hwσ i, hsm', abs_nonneg ((w ∘ G.τ.σ) i)])).trans ?_
+      rw [Function.comp_assoc, Equiv.self_comp_symm, Function.comp_id]
       exact e.symm
-    refine ⟨ofs (crd G.T 0 c) w, ?_, hτ⟩
-    show G.T.ef (ofs (crd G.T 0 c) w) ∈ ⋃ c ∈ C, cell (piSide (S := G.T) G.S.mM j) c
+    refine ⟨ofs (crd G.T 0 c) (w ∘ G.τ.σ), ?_, hτ⟩
+    show G.T.ef (ofs (crd G.T 0 c) (w ∘ G.τ.σ)) ∈ ⋃ c ∈ C, cell (piSide (S := G.T) G.S.mM j) c
     refine (mem_domMap hmj hC hCX hx₁).1 ?_
     rw [hτ]
     exact hx'

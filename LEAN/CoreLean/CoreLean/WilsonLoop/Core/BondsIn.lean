@@ -1,6 +1,10 @@
-import CoreLean.SequenceOperators
-import CoreLean.WilsonLoop.Core.RegularFields
-import CoreLean.WilsonLoop.Lattice.Form1SupNorm
+module
+
+public import CoreLean.SequenceOperators
+public import CoreLean.WilsonLoop.Core.RegularFields
+public import CoreLean.WilsonLoop.Lattice.Form1SupNorm
+
+@[expose] public section
 
 /-!
 # The bonds of a set of sites: the three descriptions

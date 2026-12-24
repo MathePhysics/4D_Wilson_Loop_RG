@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.Core.DeviationTest
-import CoreLean.WilsonLoop.GaugeGroup.LieSpace
-import CoreLean.WilsonLoop.Proof.PlaquetteTest
+module
+
+public import CoreLean.WilsonLoop.Core.DeviationTest
+public import CoreLean.WilsonLoop.GaugeGroup.LieSpace
+public import CoreLean.WilsonLoop.Proof.PlaquetteTest
+
+@[expose] public section
 
 /-!
 # The local test of the deviation — `def:boundary-field`(v), `eq:local-deviation-test`

@@ -1,4 +1,8 @@
-import CoreLean.WalkVectorDirichletMixedHolderConstants
+module
+
+public import CoreLean.WalkVectorDirichletMixedHolderConstants
+
+@[expose] public section
 
 /-! Uniform mixed Hölder estimates for regular clipped cube kernels. -/
 

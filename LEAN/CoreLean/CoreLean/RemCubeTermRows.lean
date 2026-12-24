@@ -1,5 +1,9 @@
-import CoreLean.RemCubeTermQuad
-import CoreLean.RemRowsData
+module
+
+public import CoreLean.RemCubeTermQuad
+public import CoreLean.RemRowsData
+
+@[expose] public section
 
 /-! # The cube terms of the remainder at the quadruples of a family
 

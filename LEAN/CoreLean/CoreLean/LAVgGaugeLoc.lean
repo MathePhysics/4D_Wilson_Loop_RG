@@ -1,6 +1,10 @@
-import CoreLean.RemVgGauge
-import CoreLean.RemVgLocal
-import CoreLean.LAGFormGauge
+module
+
+public import CoreLean.RemVgGauge
+public import CoreLean.RemVgLocal
+public import CoreLean.LAGFormGauge
+
+@[expose] public section
 
 /-! # `𝐕_g(Y)` at a quadruple which agrees on `Y` with a gauge transform
 

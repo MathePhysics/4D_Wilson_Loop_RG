@@ -1,4 +1,8 @@
-import CoreLean.SBW31
+module
+
+public import CoreLean.SBW31
+
+@[expose] public section
 
 /-! # `lem:scalar-block-inverse-walks`: the block bounds of `𝓘_□` and `𝒬_□` at the configurations small on `□̃⁹`
 

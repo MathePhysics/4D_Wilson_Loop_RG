@@ -1,5 +1,9 @@
-import CoreLean.LAConsSum
-import CoreLean.LAPotentials
+module
+
+public import CoreLean.LAConsSum
+public import CoreLean.LAPotentials
+
+@[expose] public section
 
 /-! # The constituent part of the potentials at a quadruple
 

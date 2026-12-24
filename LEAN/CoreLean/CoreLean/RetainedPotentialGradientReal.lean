@@ -1,6 +1,10 @@
-import CoreLean.RetainedPotentialGradient
-import CoreLean.RetainedLandauOperatorsReal
-import Mathlib.Analysis.Complex.RealDeriv
+module
+
+public import CoreLean.RetainedPotentialGradient
+public import CoreLean.RetainedLandauOperatorsReal
+public import Mathlib.Analysis.Complex.RealDeriv
+
+@[expose] public section
 
 /-! Reality of the physical gradient of a real scalar potential. -/
 

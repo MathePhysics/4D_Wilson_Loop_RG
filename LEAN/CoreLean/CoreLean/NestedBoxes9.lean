@@ -1,5 +1,9 @@
-import CoreLean.NestedBoxes8
-import CoreLean.LP4i
+module
+
+public import CoreLean.NestedBoxes8
+public import CoreLean.LP4i
+
+@[expose] public section
 
 /-! # `lem:nested-boxes`(ii): the identity at real data
 

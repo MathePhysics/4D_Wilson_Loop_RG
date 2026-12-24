@@ -1,10 +1,14 @@
-import CoreLean.MinSums4
-import CoreLean.SFGaugeTransfer
-import CoreLean.FieldBoundsCongr
-import CoreLean.LR3
-import CoreLean.DT4b
-import CoreLean.FieldPairMem
-import CoreLean.CovGaugeIIIb
+module
+
+public import CoreLean.MinSums4
+public import CoreLean.SFGaugeTransfer
+public import CoreLean.FieldBoundsCongr
+public import CoreLean.LR3
+public import CoreLean.DT4b
+public import CoreLean.FieldPairMem
+public import CoreLean.CovGaugeIIIb
+
+@[expose] public section
 
 /-! # `lem:minimal-sums`, MS5: the transforms of the moved pairs by `G`-valued gauge transformations
 

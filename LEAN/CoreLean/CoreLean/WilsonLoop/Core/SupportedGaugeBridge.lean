@@ -1,5 +1,9 @@
-import CoreLean.RetainedSupportCovariance
-import CoreLean.WilsonLoop.Core.SupportedConfigBridge
+module
+
+public import CoreLean.RetainedSupportCovariance
+public import CoreLean.WilsonLoop.Core.SupportedConfigBridge
+
+@[expose] public section
 
 /-!
 # The gauge action on the fields on a support as upstream's `gaugeSupportedConfig`

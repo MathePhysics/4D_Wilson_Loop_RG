@@ -1,6 +1,10 @@
-import CoreLean.RetainedWalkCube
-import CoreLean.WalkCommutatorFine
-import CoreLean.SFVectorLap
+module
+
+public import CoreLean.RetainedWalkCube
+public import CoreLean.WalkCommutatorFine
+public import CoreLean.SFVectorLap
+
+@[expose] public section
 
 /-! Physical divergence and remainder sources of the scalar commutator. -/
 

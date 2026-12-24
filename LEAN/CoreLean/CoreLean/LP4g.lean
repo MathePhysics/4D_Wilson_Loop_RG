@@ -1,4 +1,8 @@
-import CoreLean.LP4f
+module
+
+public import CoreLean.LP4f
+
+@[expose] public section
 
 /-! # `lem:layer-pair`(iv), LP4g: the derived configuration at a real point
 

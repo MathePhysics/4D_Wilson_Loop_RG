@@ -11,7 +11,11 @@ The norm with the transports of `𝐔` is that with the transports of `id^u` up 
 * `HDFDc`: the constant of `holder_DFD` without its exponential;
 * `units_iii_HDFD_S`.
 -/
-import CoreLean.WalkSecFac
+module
+
+public import CoreLean.WalkSecFac
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

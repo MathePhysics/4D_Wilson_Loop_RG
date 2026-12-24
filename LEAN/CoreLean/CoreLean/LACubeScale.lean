@@ -1,5 +1,9 @@
-import CoreLean.LACubeParts
-import CoreLean.LACubeBound
+module
+
+public import CoreLean.LACubeBound
+public import CoreLean.LACubeCount
+
+@[expose] public section
 
 /-! # A cube constituent at one scale
 

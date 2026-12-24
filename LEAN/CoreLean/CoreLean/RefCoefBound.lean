@@ -1,6 +1,10 @@
-import CoreLean.CoverPolarisation
-import CoreLean.NearFunctionArith2
-import CoreLean.NearBeta
+module
+
+public import CoreLean.CoverPolarisation
+public import CoreLean.NearFunctionArith2
+public import CoreLean.NearBeta
+
+@[expose] public section
 
 /-! # The size of a reference coefficient
 

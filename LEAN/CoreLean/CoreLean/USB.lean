@@ -1,4 +1,8 @@
-import CoreLean.US9a
+module
+
+public import CoreLean.US9a
+
+@[expose] public section
 
 /-! # `lem:unit-second-entry`: the operators of the first renormalisation step on the walk sequence and the old sequence
 

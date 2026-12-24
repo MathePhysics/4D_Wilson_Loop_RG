@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.Core.FieldAverageAnalytic
-import CoreLean.WilsonLoop.Core.ZeroCouplingAnalytic
-import CoreLean.WilsonLoop.GaugeGroup.LogChartAnalytic
+module
+
+public import CoreLean.WilsonLoop.Core.FieldAverageAnalytic
+public import CoreLean.WilsonLoop.Core.ZeroCouplingAnalytic
+public import CoreLean.WilsonLoop.GaugeGroup.LogChartAnalytic
+
+@[expose] public section
 
 /-!
 # The lifts of the fields of `T^{(n+1)}` to the levels

@@ -1,6 +1,10 @@
-import CoreLean.SeqDomFine
-import CoreLean.BlockHolonomiesII
-import CoreLean.SupportContinuation
+module
+
+public import CoreLean.SeqDomFine
+public import CoreLean.BlockHolonomiesII
+public import CoreLean.SupportContinuation
+
+@[expose] public section
 
 /-! Local plaquette and current bounds for the real gauge field. -/
 

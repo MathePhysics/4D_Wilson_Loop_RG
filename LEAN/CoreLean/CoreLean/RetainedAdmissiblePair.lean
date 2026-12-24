@@ -1,7 +1,11 @@
-import CoreLean.RetainedAdmissibleSize
-import CoreLean.RetainedAdmissibleTransformationReal
-import CoreLean.RetainedAdmissiblePrincipalSeries
-import CoreLean.RetainedAxialRepresentative
+module
+
+public import CoreLean.RetainedAdmissibleSize
+public import CoreLean.RetainedAdmissibleTransformationReal
+public import CoreLean.RetainedAdmissiblePrincipalSeries
+public import CoreLean.RetainedAxialRepresentative
+
+@[expose] public section
 
 /-! The admissible transformation of a move over a complex configuration. -/
 
@@ -126,7 +130,7 @@ theorem pairTransformation_local (S : SeqDom) (U₀ U₀' : Cfg[S])
 private theorem admissibleStepFactor_refl (S : SeqDom) (t : TransportRule) (U : Cfg[S]) (j : ℕ)
     (y : Site (nn (hS S) S.mT S.k (j + 1))) :
     admissibleStepFactor S t U j (averaged S U j) y = 1 := by
-  simp only [admissibleStepFactor, expMeanLog, mul_inv_cancel, Units.val_one, AxialReference.LogM_one,
+  simp only [admissibleStepFactor, expMeanLog, mul_inv_cancel, Units.val_one, CoreLean.LogM_one,
     Finset.sum_const_zero, smul_zero, expU_zero]
 
 private theorem admissibleFactorData_identity (S : SeqDom) (t : TransportRule) (U : Cfg[S]) :
@@ -203,7 +207,7 @@ theorem pairTransformation_analyticAt_of_chart (S : SeqDom) (U₀ : Cfg[S])
 private theorem expMeanLog_conj (S : SeqDom) (g : GLN) (T : Pts (hS S) → GLN) :
     expMeanLog S (fun q => g * T q * g⁻¹) = g * expMeanLog S T * g⁻¹ := by
   have e (q : Pts (hS S)) : LogM ((g * T q * g⁻¹ : GLN) : Mat) = Ad g (LogM (T q : Mat)) :=
-    LogM_conj g (T q : Mat)
+    CoreLean.LogM_Ad g (T q : Mat)
   unfold expMeanLog
   rw [Finset.sum_congr rfl (fun q _ => e q), ← Ad_sum, ← Ad_smul, expU_Ad]
 -- Elaborate the restrictions of the fine transformation on the two lattices.

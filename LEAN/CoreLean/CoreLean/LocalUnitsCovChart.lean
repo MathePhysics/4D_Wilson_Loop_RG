@@ -1,5 +1,9 @@
-import CoreLean.LocalUnitsCovOps
-import CoreLean.SFDirichletCov
+module
+
+public import CoreLean.LocalUnitsCovOps
+public import CoreLean.SFDirichletCov
+
+@[expose] public section
 
 /-! # `thm:propagators`(iii) with the cone conditions at both configurations
 

@@ -1,5 +1,9 @@
-import CoreLean.RetainedCriticalRegularLinkBounds
-import CoreLean.RetainedCriticalRegularData
+module
+
+public import CoreLean.RetainedCriticalRegularLinkBounds
+public import CoreLean.RetainedCriticalRegularData
+
+@[expose] public section
 
 /-! The top and axial gauges on the same periodic observation field. -/
 

@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.GaugeGroup.Killing
-import CoreLean.WilsonLoop.RGConstruction
+module
+
+public import CoreLean.WilsonLoop.GaugeGroup.Killing
+public import CoreLean.WilsonLoop.RGConstruction
+
+@[expose] public section
 
 /-!
 # The statement of Theorem 1.5 of [WL] ("Uniform Bound and Limit")

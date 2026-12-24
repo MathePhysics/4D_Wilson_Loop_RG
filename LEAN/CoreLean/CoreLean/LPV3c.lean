@@ -1,4 +1,8 @@
-import CoreLean.LPV3b
+module
+
+public import CoreLean.LPV3b
+
+@[expose] public section
 
 /-! # `lem:layer-pair`(vi), LPV3c: the numbers
 

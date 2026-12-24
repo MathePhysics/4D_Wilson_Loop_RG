@@ -1,4 +1,8 @@
-import CoreLean.RetainedPotentialCubic
+module
+
+public import CoreLean.RetainedPotentialCubic
+
+@[expose] public section
 
 /-! The Taylor orders transported through the physical linearising equation. -/
 

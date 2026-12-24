@@ -12,9 +12,13 @@ scalar form, its invertibility on the forms which vanish outside the Dirichlet d
 * `deltaS_isUnit`: `Π_DΔ'Π_D` is invertible on the range of `Π_D` (`ckern` is a unit), from `eq:sf-conjugated` at `φ = 0`
   (the form is positive on the nonzero forms, `‖λ‖_w > 0`); `Gp'_symm`: `G'` is symmetric.
 -/
-import CoreLean.SmallFieldDecayPert
-import CoreLean.PairConcrete
-import CoreLean.CompressedInverse
+module
+
+public import CoreLean.SmallFieldDecayPert
+public import CoreLean.PairConcrete
+public import CoreLean.CompressedInverse
+
+@[expose] public section
 
 open Finset
 open scoped Classical RealInnerProductSpace Matrix.Norms.L2Operator

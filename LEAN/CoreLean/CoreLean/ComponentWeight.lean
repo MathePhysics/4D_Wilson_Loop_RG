@@ -13,10 +13,14 @@
 * `cross_factor`: the factor `e^{½δ}e^{-2δm_nML}` of the walks between two components.
 * `rate_le`: `e^{-¾δ_Γ m_nML}`, `e^{-2δ_Γ m_nML}` and `e^{-½δ₂m_nM}` are at most `e^{-κ₂m_n}`.
 -/
-import CoreLean.TacticBase
-import Mathlib.Analysis.Complex.Schwarz
-import Mathlib.Analysis.CStarAlgebra.Classes
-import Mathlib.Algebra.Order.Star.Real
+module
+
+public import CoreLean.TacticBase
+public import Mathlib.Analysis.Complex.Schwarz
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Algebra.Order.Star.Real
+
+@[expose] public section
 
 open Metric Set
 

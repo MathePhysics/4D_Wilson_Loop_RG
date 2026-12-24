@@ -1,12 +1,16 @@
-import CoreLean.GWC2
-import CoreLean.WalkVectorDirichletProjectionCommGlobal
-import CoreLean.WalkVectorDirichletProjectionUniformForward
-import CoreLean.WalkDirichletProjectionScalarMixed
-import CoreLean.WalkBlockDirichletComm
-import CoreLean.WalkClippedBlockKernel
-import CoreLean.WalkScalarDirichletFrame
-import CoreLean.SBW18
-import CoreLean.SBW31
+module
+
+public import CoreLean.GWC2
+public import CoreLean.WalkVectorDirichletProjectionCommGlobal
+public import CoreLean.WalkVectorDirichletProjectionUniformForward
+public import CoreLean.WalkDirichletProjectionScalarMixed
+public import CoreLean.WalkBlockDirichletComm
+public import CoreLean.WalkClippedBlockKernel
+public import CoreLean.WalkScalarDirichletFrame
+public import CoreLean.SBW18
+public import CoreLean.SBW31
+
+@[expose] public section
 
 /-! # `lem:g-walks`: `P_{□,1}(h_□)G_□h_□` on a single block at a configuration small on `□̃⁵`
 
@@ -131,14 +135,14 @@ theorem gwC_single_small (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieI
     have h1 : S.L ^ e ≤ S.L ^ S.mM := Nat.pow_le_pow_right S.Lpos (by omega)
     have h2 : S.L ^ S.mM ≤ S.R * S.L ^ S.mM := Nat.le_mul_of_pos_left _ (by omega)
     exact_mod_cast h1.trans h2
-  have hspT := spacing_of_r1' (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) hη hTRM
-  have hspS := spacing_of_r1' S hη hSRM
+  have hspT := CoreLean.WalkLocal.spacing_of_r1 (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) hη hTRM
+  have hspS := CoreLean.WalkLocal.spacing_of_r1 S hη hSRM
   have hcc : 0 ≤ (S.toContSeq).c1 1 (gwCrate S N / 64) := by unfold Summation.ContSeq.c1; positivity
   have hsumT : ∀ r, gwCrate S N / 64 ≤ r → ∀ y : Bp (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM),
       ∑ z : Bp (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM),
         Real.exp (-(r * dB (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) y z)) ≤
           (S.toContSeq).c1 1 (gwCrate S N / 64) := fun r hr y =>
-    (block_sum_of_rate_le' (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) hη hr hTRM y).trans_eq
+    (CoreLean.WalkLocal.block_sum_of_rate_le (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) hη hr hTRM y).trans_eq
       (c1_cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM _ _)
   -- the block inverse `C_□`
   have hloc := hBlk S hSL hM hR hme heM he hmK' hRe' hD (wideDom_univ S) V V (fun _ _ _ => rfl) α₀ α₁ hα₀ hα₁ h32

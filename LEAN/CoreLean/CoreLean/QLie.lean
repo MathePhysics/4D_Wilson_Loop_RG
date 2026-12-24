@@ -9,9 +9,13 @@ The averages of `1`-forms preserve the values in `𝔤` at real configurations (
 * `rayLie_of_regular`: `RayLie` at one bond for a configuration which agrees on the box with `e^{iaA'}U`, `U` with values
   in `G`, `A'` with values in `𝔤`, from `relative_average_lie`.
 -/
-import CoreLean.RelAvgLie
-import CoreLean.RelativeAverageCoreAnalytic
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.Deriv.Slope
+module
+
+public import CoreLean.RelAvgLie
+public import CoreLean.RelativeAverageCoreAnalytic
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.Deriv.Slope
+
+@[expose] public section
 
 open Filter Topology
 open scoped Matrix.Norms.L2Operator
@@ -81,7 +85,7 @@ theorem Qcomp_mem_lie (hG : G.LieInput) (hGc : IsClosed G.mats) (U : Config N (n
       Qcomp h m k (fun _ => True) (fun W => LogM (W : Mat)) U j B κ y ∈ G.lie
   | 0, _ => fun κ y _ => by rw [Qcomp_zero]; exact hB κ y
   | j + 1, hj => fun κ y hy => by
-      rw [Qcomp_succ, LinearMap.comp_apply, Qstep_apply, Qlin_restrict (nn_ge h m k j (by omega))]
+      rw [Qcomp_succ, LinearMap.comp_apply, Qstep_apply, Qlin_restrict (CoreLean.MultiscaleAverages.four_mul_add_two_le_nn h m k j (by omega))]
       refine Qlin_mem_lie hG hGc hy.1 fun ρ z => ?_
       simp only [restrictF]
       split_ifs with hz

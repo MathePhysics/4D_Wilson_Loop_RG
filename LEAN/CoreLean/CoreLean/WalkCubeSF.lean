@@ -5,8 +5,12 @@ the fine model, part (ii): the Dirichlet domain `cubeDir` of the local sequence 
 * `rho_zero_ge`: the points of the domain of the index `1` of the local sequence lie within `ρ₀ - 5La₀` of the centre;
 * `cubeDir_wide`: `WideDom` for the local sequence (for `R₀M₀ = L^e`, `e ≥ 2`).
 -/
-import CoreLean.WalkHloc
-import CoreLean.SFFineLocal
+module
+
+public import CoreLean.WalkHloc
+public import CoreLean.SFFineLocal
+
+@[expose] public section
 
 open Set
 

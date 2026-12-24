@@ -1,5 +1,9 @@
-import CoreLean.NearStep7
-import CoreLean.QLieC
+module
+
+public import CoreLean.NearStep7
+public import CoreLean.QLieC
+
+@[expose] public section
 
 /-! # `prop:near-pairs`, NP26: the bounds of `ℓ` and `𝐫_τ` near `□^{∼2}`
 

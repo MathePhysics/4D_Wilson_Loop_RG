@@ -11,7 +11,11 @@
   gives `ϖ(y)‖(∇G'∇^*λ)(x)‖ ≤ L⁴(2C_ζ + 2)B'_0(ε, 0)c a_j^σ‖λ‖_{ε,(σ),ϖ}` (`global_holder_sum`), the first term of
   `B_h(ε)`.
 -/
-import CoreLean.GlobalBounds
+module
+
+public import CoreLean.GlobalBounds
+
+@[expose] public section
 
 noncomputable section
 

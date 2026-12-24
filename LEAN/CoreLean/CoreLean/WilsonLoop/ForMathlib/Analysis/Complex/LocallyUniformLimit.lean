@@ -1,6 +1,10 @@
-import Mathlib.Analysis.Calculus.SmoothSeries
-import Mathlib.Analysis.Calculus.UniformLimitsDeriv
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.CauchyEstimates
+module
+
+public import Mathlib.Analysis.Calculus.SmoothSeries
+public import Mathlib.Analysis.Calculus.UniformLimitsDeriv
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.CauchyEstimates
+
+@[expose] public section
 
 /-!
 # Limits and series of holomorphic maps of several variables

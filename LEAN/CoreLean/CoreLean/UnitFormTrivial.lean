@@ -12,12 +12,16 @@
 The kernel argument of (ii) (`q_c(B) = 0` forces `B = 0`, through the closed paths in a box) is the hypothesis of
 positive definiteness here.
 -/
-import CoreLean.TacticBase
-import Mathlib.Analysis.InnerProductSpace.Basic
-import Mathlib.Analysis.Normed.Module.FiniteDimension
-import Mathlib.Algebra.Order.Chebyshev
-import Mathlib.Algebra.Order.Star.Real
-import Mathlib.Analysis.Normed.Operator.BoundedLinearMaps
+module
+
+public import CoreLean.TacticBase
+public import Mathlib.Analysis.InnerProductSpace.Basic
+public import Mathlib.Analysis.Normed.Module.FiniteDimension
+public import Mathlib.Algebra.Order.Chebyshev
+public import Mathlib.Algebra.Order.Star.Real
+public import Mathlib.Analysis.Normed.Operator.BoundedLinearMaps
+
+@[expose] public section
 
 open Finset Metric
 

@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.Determinant
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.Line
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochTrace
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.Determinant
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.Line
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochTrace
+
+@[expose] public section
 
 /-!
 # The one-loop form of a fibre

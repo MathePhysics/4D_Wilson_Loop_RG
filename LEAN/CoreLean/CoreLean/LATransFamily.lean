@@ -1,5 +1,9 @@
-import CoreLean.LACritDefs
-import CoreLean.SS6c
+module
+
+public import CoreLean.SS6c
+public import CoreLean.LACritDefs
+
+@[expose] public section
 
 /-! # The transported function along a holomorphic family of transports
 
@@ -36,7 +40,7 @@ theorem transA_family_analyticAt (S : SeqDom) (n : ℕ) {E : Type*} [NormedAddCo
     AnalyticAt.comp_of_eq (g := fun t => ((Trf t x : GLN) : Mat)) (hT x) analyticAt_fst rfl
   have h2 : AnalyticAt ℂ (fun p : E × Form1 N (nn (hS S) S.mT S.k n) => (((Trf p.1 x)⁻¹ : GLN) : Mat)) (t₀, A₀) :=
     AnalyticAt.comp_of_eq (g := fun t => (((Trf t x)⁻¹ : GLN) : Mat))
-      (RetainedSmallField.inv_family_analyticAt (fun t => Trf t x) (hT x)) analyticAt_fst rfl
+      (CoreLean.RetainedUnit.units_inv_analyticAt (fun t => Trf t x) (hT x)) analyticAt_fst rfl
   have h3 : AnalyticAt ℂ (fun p : E × Form1 N (nn (hS S) S.mT S.k n) => p.2 μ z) (t₀, A₀) :=
     ((ContinuousLinearMap.proj (R := ℂ) (φ := fun _ : Site (nn (hS S) S.mT S.k n) => Mat) z).comp
       (ContinuousLinearMap.proj (R := ℂ) (φ := fun _ : Fin 4 => Site (nn (hS S) S.mT S.k n) → Mat) μ)).analyticAt _

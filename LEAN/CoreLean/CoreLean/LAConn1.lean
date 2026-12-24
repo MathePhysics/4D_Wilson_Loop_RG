@@ -1,4 +1,8 @@
-import CoreLean.WalkConn
+module
+
+public import CoreLean.WalkConn
+
+@[expose] public section
 
 /-! # Wall-connected sets of cells
 

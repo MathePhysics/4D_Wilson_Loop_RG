@@ -1,6 +1,10 @@
-import CoreLean.RetainedWalkCube
-import CoreLean.WalkVecDiv
-import CoreLean.WalkVecKSite
+module
+
+public import CoreLean.RetainedWalkCube
+public import CoreLean.WalkVecDiv
+public import CoreLean.WalkVecKSite
+
+@[expose] public section
 
 /-! Boundary correction for divergence terms of the vector commutator. -/
 

@@ -8,8 +8,12 @@ BALABAN_CORE.tex (`615c66b253fe`) with the concrete pairings. The `1`-forms are 
 (`critical_ii_concrete`, `Gtilde_J_concrete`); the remaining hypotheses are those on the operators and the cited
 analytic results.
 -/
-import CoreLean.CriticalTheorem
-import CoreLean.ConcretePairing
+module
+
+public import CoreLean.CriticalTheorem
+public import CoreLean.ConcretePairing
+
+@[expose] public section
 
 open LinearMap (BilinForm)
 

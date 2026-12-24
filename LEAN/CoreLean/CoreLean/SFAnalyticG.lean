@@ -5,7 +5,11 @@ nondegenerate pairing (by a dual basis), and the constraint term `Q^*𝖺Q` of `
 * `ntr_analyticAt`, `wpair_analyticAt`, `transpose_analyticAt`;
 * `constraintOp_analyticAt_torus`.
 -/
-import CoreLean.SFAnalyticGp
+module
+
+public import CoreLean.SFAnalyticGp
+
+@[expose] public section
 
 open Finset Matrix
 open scoped Matrix.Norms.L2Operator

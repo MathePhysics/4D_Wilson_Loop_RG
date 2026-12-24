@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.CubeProblem
-import CoreLean.StraightExtension
+module
+
+public import CoreLean.WilsonLoop.Core.CubeProblem
+public import CoreLean.StraightExtension
+
+@[expose] public section
 
 /-!
 # The averages of a straight extension

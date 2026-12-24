@@ -1,7 +1,10 @@
-import CoreLean.LAIIF29
-import CoreLean.LASpaceChart
-import CoreLean.LAPairPush
-import CoreLean.LACubeSeqBridge
+module
+
+public import CoreLean.LACubeSeqBridge
+public import CoreLean.LAIIF29
+public import CoreLean.LASpaceChart
+
+@[expose] public section
 
 /-! # The critical pairs of the charts of the restrictions to `Y` of corresponding configurations
 
@@ -71,7 +74,7 @@ theorem critical_grid_space [NeZero N] (Gg : GaugeGroup N) (hG : Gg.LieInput) (h
       (_hWide : RetainedSupportWideCollar (minimalSeq G.T Q.P.m₁ Q.mc Yc (G.n + 1) hm hmc) Q.P.m₁ Q.P.R₂ Yc) (_hWide' :
           RetainedSupportWideCollar (minimalSeq G.T' Q.P.m₁ Q.mc Yc' (G.n + 1) hm' hmc') Q.P.m₁ Q.P.R₂ Yc')
       (Ux Vx : Config N (SequenceAverages.N0 G.S)) (Ux' Vx' : Config N (SequenceAverages.N0 G.S'))
-      (hUx : ∀ x ∈ G.X, ∀ μ, Ux' μ (G.τ.map x) = Ux μ x) (hVx : ∀ x ∈ G.X, ∀ μ, Vx' μ (G.τ.map x) = Vx μ x)
+      (hUx : ∀ x ∈ G.X, ∀ μ, Ux' (G.τ.σ μ) (G.τ.map x) = Ux μ x) (hVx : ∀ x ∈ G.X, ∀ μ, Vx' (G.τ.σ μ) (G.τ.map x) = Vx μ x)
       (d : SupportChart hG (localisedSeq G.S Q.P.m₁ Q.mc (G.n + 1) Yc G.hn hmcM hRS) Q.P Q.m₁_le Yc (restrictSupport (retainedBaseReblock (localisedSeq G.S Q.P.m₁ Q.mc (G.n + 1) Yc G.hn hmcM hRS) Q.P.m₁ Q.m₁_le (retained_base_cells (S := (localisedSeq G.S Q.P.m₁ Q.mc (G.n + 1) Yc G.hn hmcM hRS)) Q.m₁_le)) (SeqDom.ef (retainedBaseReblock (localisedSeq G.S Q.P.m₁ Q.mc (G.n + 1) Yc G.hn hmcM hRS) Q.P.m₁ Q.m₁_le (retained_base_cells (S := (localisedSeq G.S Q.P.m₁ Q.mc (G.n + 1) Yc G.hn hmcM hRS)) Q.m₁_le)) ⁻¹' Yc) Ux)
         (restrictSupport (retainedBaseReblock (localisedSeq G.S Q.P.m₁ Q.mc (G.n + 1) Yc G.hn hmcM hRS) Q.P.m₁ Q.m₁_le (retained_base_cells (S := (localisedSeq G.S Q.P.m₁ Q.mc (G.n + 1) Yc G.hn hmcM hRS)) Q.m₁_le)) (SeqDom.ef (retainedBaseReblock (localisedSeq G.S Q.P.m₁ Q.mc (G.n + 1) Yc G.hn hmcM hRS) Q.P.m₁ Q.m₁_le (retained_base_cells (S := (localisedSeq G.S Q.P.m₁ Q.mc (G.n + 1) Yc G.hn hmcM hRS)) Q.m₁_le)) ⁻¹' Yc) Vx))
       (d' : SupportChart hG (localisedSeq G.S' Q.P.m₁ Q.mc (G.n + 1) Yc' G.hn' hmcM' hRS') (Q.P.recast G.hL) Q.m₁_le Yc' (restrictSupport (retainedBaseReblock (localisedSeq G.S' Q.P.m₁ Q.mc (G.n + 1) Yc' G.hn' hmcM' hRS') Q.P.m₁ Q.m₁_le (retained_base_cells (S := (localisedSeq G.S' Q.P.m₁ Q.mc (G.n + 1) Yc' G.hn' hmcM' hRS')) Q.m₁_le)) (SeqDom.ef (retainedBaseReblock (localisedSeq G.S' Q.P.m₁ Q.mc (G.n + 1) Yc' G.hn' hmcM' hRS') Q.P.m₁ Q.m₁_le (retained_base_cells (S := (localisedSeq G.S' Q.P.m₁ Q.mc (G.n + 1) Yc' G.hn' hmcM' hRS')) Q.m₁_le)) ⁻¹' Yc') Ux')
@@ -81,7 +84,7 @@ theorem critical_grid_space [NeZero N] (Gg : GaugeGroup N) (hG : Gg.LieInput) (h
       ‖supportDeviation hG (minimalSeq G.T Q.P.m₁ Q.mc Yc (G.n + 1) hm hmc) Q.P hm₁ Yc (restrictSupport (retainedBaseReblock (minimalSeq G.T Q.P.m₁ Q.mc Yc (G.n + 1) hm hmc) Q.P.m₁ hm₁ (retained_base_cells hm₁)) (SeqDom.ef (retainedBaseReblock (minimalSeq G.T Q.P.m₁ Q.mc Yc (G.n + 1) hm hmc) Q.P.m₁ hm₁ (retained_base_cells hm₁)) ⁻¹' Yc) Ux) (restrictSupport (retainedBaseReblock (minimalSeq G.T Q.P.m₁ Q.mc Yc (G.n + 1) hm hmc) Q.P.m₁ hm₁ (retained_base_cells hm₁)) (SeqDom.ef (retainedBaseReblock (minimalSeq G.T Q.P.m₁ Q.mc Yc (G.n + 1) hm hmc) Q.P.m₁ hm₁ (retained_base_cells hm₁)) ⁻¹' Yc) Vx)‖ < Q.P.C_d * ε₁ →
       (∀ c, supportDeviation hG (minimalSeq G.T Q.P.m₁ Q.mc Yc (G.n + 1) hm hmc) Q.P hm₁ Yc (restrictSupport (retainedBaseReblock (minimalSeq G.T Q.P.m₁ Q.mc Yc (G.n + 1) hm hmc) Q.P.m₁ hm₁ (retained_base_cells hm₁)) (SeqDom.ef (retainedBaseReblock (minimalSeq G.T Q.P.m₁ Q.mc Yc (G.n + 1) hm hmc) Q.P.m₁ hm₁ (retained_base_cells hm₁)) ⁻¹' Yc) Ux) (restrictSupport (retainedBaseReblock (minimalSeq G.T Q.P.m₁ Q.mc Yc (G.n + 1) hm hmc) Q.P.m₁ hm₁ (retained_base_cells hm₁)) (SeqDom.ef (retainedBaseReblock (minimalSeq G.T Q.P.m₁ Q.mc Yc (G.n + 1) hm hmc) Q.P.m₁ hm₁ (retained_base_cells hm₁)) ⁻¹' Yc) Vx) c ∈ Gg.lieC) →
       ∀ μ x, x ∈ bondsOf (G.T.ef ⁻¹' Yc) μ →
-        (d'.critical.gauge d'.wB) μ (G.τ.map x) = (d.critical.gauge d.wB) μ x := by
+        (d'.critical.gauge d'.wB) (G.τ.σ μ) (G.τ.map x) = (d.critical.gauge d.wB) μ x := by
   obtain ⟨c, C, r, hc, hC, hr, H⟩ := critical_grid_chart Gg hG hGc hconn h hh
   refine ⟨c, C, r, hc, hC, hr, ?_⟩
   intro G hGh Q hP hmcM hmcM' hRS hRS' hm hm' hmc hmc' hm₁ Yc Yc' hYΩ hYΩ' hZX hZZ hΩ hΩX hmM hsm hsm' hsz hsz'
@@ -117,9 +120,9 @@ theorem critical_grid_space [NeZero N] (Gg : GaugeGroup N) (hG : Gg.LieInput) (h
   have hH := H G hGh Q.P hP hm hm' hmc hmc' Yc Yc' hm₁ hZX hZZ hΩ hΩX hmM hsm hsm' hsz hsz' hrad hrad3 hr' hMesh hϱ hTor
     hTor' hWide hWide' (restrictSupport (retainedBaseReblock (minimalSeq G.T Q.P.m₁ Q.mc Yc (G.n + 1) hm hmc) Q.P.m₁ hm₁ (retained_base_cells hm₁)) (SeqDom.ef (retainedBaseReblock (minimalSeq G.T Q.P.m₁ Q.mc Yc (G.n + 1) hm hmc) Q.P.m₁ hm₁ (retained_base_cells hm₁)) ⁻¹' Yc) Ux) (restrictSupport (retainedBaseReblock (minimalSeq G.T Q.P.m₁ Q.mc Yc (G.n + 1) hm hmc) Q.P.m₁ hm₁ (retained_base_cells hm₁)) (SeqDom.ef (retainedBaseReblock (minimalSeq G.T Q.P.m₁ Q.mc Yc (G.n + 1) hm hmc) Q.P.m₁ hm₁ (retained_base_cells hm₁)) ⁻¹' Yc) Vx)
     (restrictSupport (retainedBaseReblock (minimalSeq G.T' Q.P.m₁ Q.mc Yc' (G.n + 1) hm' hmc') Q.P.m₁ hm₁ (retained_base_cells hm₁)) (SeqDom.ef (retainedBaseReblock (minimalSeq G.T' Q.P.m₁ Q.mc Yc' (G.n + 1) hm' hmc') Q.P.m₁ hm₁ (retained_base_cells hm₁)) ⁻¹' Yc') Ux') (restrictSupport (retainedBaseReblock (minimalSeq G.T' Q.P.m₁ Q.mc Yc' (G.n + 1) hm' hmc') Q.P.m₁ hm₁ (retained_base_cells hm₁)) (SeqDom.ef (retainedBaseReblock (minimalSeq G.T' Q.P.m₁ Q.mc Yc' (G.n + 1) hm' hmc') Q.P.m₁ hm₁ (retained_base_cells hm₁)) ⁻¹' Yc') Vx')
-    (fun μ x hx => (support_config_value_on _ _ Ux' μ _ (hZZ ▸ G.bondsOf_map hZX hx)).trans
+    (fun μ x hx => (support_config_value_on _ _ Ux' (G.τ.σ μ) _ (hZZ ▸ G.bondsOf_map hZX hx)).trans
       ((hUx x (hZX hx.1) μ).trans (support_config_value_on _ _ Ux μ x hx).symm))
-    (fun μ x hx => (support_config_value_on _ _ Vx' μ _ (hZZ ▸ G.bondsOf_map hZX hx)).trans
+    (fun μ x hx => (support_config_value_on _ _ Vx' (G.τ.σ μ) _ (hZZ ▸ G.bondsOf_map hZX hx)).trans
       ((hVx x (hZX hx.1) μ).trans (support_config_value_on _ _ Vx μ x hx).symm)) d₁ d₁' hε₁ hCa hcs hdata hdev0 hBl μ x hx
   have e1 : d₁.critical = d.critical := eq_of_heq hc1
   have e2 : d₁.wB = d.wB := eq_of_heq hw1

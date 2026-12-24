@@ -1,6 +1,10 @@
-import CoreLean.LASrcTransport
-import CoreLean.GridDG22
-import CoreLean.SS5
+module
+
+public import CoreLean.SS5
+public import CoreLean.GridDG22
+public import CoreLean.LAGradTransport
+
+@[expose] public section
 
 /-! # The transport of pairs on a set under a grid map
 
@@ -30,9 +34,9 @@ variable {G : WGrid} {N : ℕ} [NeZero N]
 /-- **The bonds of a set and of its image correspond** at the sites of `X̂`. -/
 lemma supportBond_map_iff {W : Set (Site (SequenceAverages.N0 G.T))} (hW : W ⊆ G.X)
     {x : Site (SequenceAverages.N0 G.T)} (hx : x ∈ G.X) (μ : Fin 4) :
-    G.τ.map x ∈ bondsOf (G.τ.map '' W) μ ↔ x ∈ bondsOf W μ := by
-  show (G.τ.map x ∈ G.τ.map '' W ∧ G.τ.map x + unit _ μ ∈ G.τ.map '' W) ↔ (x ∈ W ∧ x + unit _ μ ∈ W)
-  rw [G.τ.injOn.mem_image_iff hW hx, add_unit_eq_ofs, add_unit_eq_ofs,
+    G.τ.map x ∈ bondsOf (G.τ.map '' W) (G.τ.σ μ) ↔ x ∈ bondsOf W μ := by
+  show (G.τ.map x ∈ G.τ.map '' W ∧ G.τ.map x + unit _ (G.τ.σ μ) ∈ G.τ.map '' W) ↔ (x ∈ W ∧ x + unit _ μ ∈ W)
+  rw [G.τ.injOn.mem_image_iff hW hx, add_unit_eq_ofs, add_unit_eq_ofs, ← single_comp_symm G.τ.σ μ 1,
     G.τ.ofs_mem_image_iff hW hx (fun i => (G.single_smallN μ i).1) (fun i => (G.single_smallN μ i).2)]
 
 variable {X : Set (Tor (ellT G.T.L G.T.mT))} {X' : Set (Tor (ellT G.T'.L G.T'.mT))}
@@ -44,36 +48,36 @@ def pairPush (q : PairOn (N := N) G.T X) : PairOn (N := N) G.T' X' :=
 
 /-- **The configuration of the transported pair** at the image of a site of `X̂`. -/
 lemma pairConfig_push (q : PairOn (N := N) G.T X) {x : Site (SequenceAverages.N0 G.T)} (hx : x ∈ G.X) (μ : Fin 4) :
-    pairConfig G.T' (pairPush hXX hXX' q) μ (G.τ.map x) = pairConfig G.T q μ x := by
+    pairConfig G.T' (pairPush hXX hXX' q) (G.τ.σ μ) (G.τ.map x) = pairConfig G.T q μ x := by
   by_cases hb : x ∈ bondsOf (fineSet G.T X) μ
   · exact G.scv_pushTo hXX hXX' q.1 μ x hb
-  · have hb' : (μ, G.τ.map x) ∉ supportBondSet G.T' (fineSet G.T' X') := fun h => by
+  · have hb' : (G.τ.σ μ, G.τ.map x) ∉ supportBondSet G.T' (fineSet G.T' X') := fun h => by
       apply hb
-      have h' : G.τ.map x ∈ bondsOf (G.τ.map '' fineSet G.T X) μ := by rw [hXX']; exact h
+      have h' : G.τ.map x ∈ bondsOf (G.τ.map '' fineSet G.T X) (G.τ.σ μ) := by rw [hXX']; exact h
       exact (supportBond_map_iff hXX hx μ).1 h'
     have hb0 : (μ, x) ∉ supportBondSet G.T (fineSet G.T X) := hb
-    show supportedConfigValue G.T' (fineSet G.T' X') _ μ (G.τ.map x) =
+    show supportedConfigValue G.T' (fineSet G.T' X') _ (G.τ.σ μ) (G.τ.map x) =
       supportedConfigValue G.T (fineSet G.T X) q.1 μ x
     unfold supportedConfigValue
     rw [dif_neg hb', dif_neg hb0]
 
 /-- **The second entry of the transported pair** at the image of a site of `X̂`. -/
 lemma formValue_push (q : PairOn (N := N) G.T X) {x : Site (SequenceAverages.N0 G.T)} (hx : x ∈ G.X) (μ : Fin 4) :
-    formValue G.T' X' (pairPush hXX hXX' q).2 μ (G.τ.map x) = formValue G.T X q.2 μ x := by
+    formValue G.T' X' (pairPush hXX hXX' q).2 (G.τ.σ μ) (G.τ.map x) = formValue G.T X q.2 μ x := by
   unfold formValue
   by_cases hb : (μ, x) ∈ supportBondSet G.T (fineSet G.T X)
-  · have hb' : (μ, G.τ.map x) ∈ supportBondSet G.T' (fineSet G.T' X') := by
-      show G.τ.map x ∈ bondsOf (fineSet G.T' X') μ
+  · have hb' : (G.τ.σ μ, G.τ.map x) ∈ supportBondSet G.T' (fineSet G.T' X') := by
+      show G.τ.map x ∈ bondsOf (fineSet G.T' X') (G.τ.σ μ)
       rw [← hXX']
       exact (supportBond_map_iff hXX hx μ).2 hb
     rw [dif_pos hb', dif_pos hb]
-    show G.τ.transportF1 (fineSet G.T X) (formValue G.T X q.2) μ (G.τ.map x) = _
+    show G.τ.transportF1 (fineSet G.T X) (formValue G.T X q.2) (G.τ.σ μ) (G.τ.map x) = _
     rw [transportF1_apply_map hx hb.1]
     unfold formValue
     rw [dif_pos hb]
-  · have hb' : (μ, G.τ.map x) ∉ supportBondSet G.T' (fineSet G.T' X') := fun h => by
+  · have hb' : (G.τ.σ μ, G.τ.map x) ∉ supportBondSet G.T' (fineSet G.T' X') := fun h => by
       apply hb
-      have h' : G.τ.map x ∈ bondsOf (G.τ.map '' fineSet G.T X) μ := by rw [hXX']; exact h
+      have h' : G.τ.map x ∈ bondsOf (G.τ.map '' fineSet G.T X) (G.τ.σ μ) := by rw [hXX']; exact h
       exact (supportBond_map_iff hXX hx μ).1 h'
     rw [dif_neg hb', dif_neg hb]
 

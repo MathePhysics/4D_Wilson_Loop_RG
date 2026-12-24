@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.Core.StepInnerOuterIntegral
+module
+
+public import CoreLean.WilsonLoop.Core.StepInnerOuterIntegral
+
+@[expose] public section
 
 /-!
 # The Gaussian weight of a step as a split Gaussian — `lem:gaussian-splitting` at a step

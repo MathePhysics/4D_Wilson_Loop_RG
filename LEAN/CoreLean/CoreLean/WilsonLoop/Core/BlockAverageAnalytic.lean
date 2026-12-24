@@ -1,7 +1,11 @@
-import CoreLean.WilsonLoop.Core.UnitAverageBridge
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.Constructions
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Analytic
-import CoreLean.RelativeAverageAnalytic
+module
+
+public import CoreLean.WilsonLoop.Core.UnitAverageBridge
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.Constructions
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Analytic
+public import CoreLean.RelativeAverageAnalytic
+
+@[expose] public section
 
 /-!
 # The analyticity of the block average and of the left side of `eq:unit-average`

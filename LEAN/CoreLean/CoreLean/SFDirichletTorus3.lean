@@ -5,25 +5,29 @@ domain `Ω_D`, and `Ω_1 ⊂ Ω_D⁻` (`hwide`); the proofs are those of the tor
 `vecHyp_dir`. The pointwise and Hölder transfers are in `SFDirichletTorus3Transfer`; this module has the
 block-`L²` estimates of `G` and the assembled theorems.
 -/
-import CoreLean.SFDirichletOps
-import CoreLean.SFDirichletVec
-import CoreLean.SFDirichletTorus2
-import CoreLean.SFHolderBw
-import CoreLean.SFHolderFw
-import CoreLean.SFHolderSecondBw
-import CoreLean.SFL2Second
-import CoreLean.SFL2SecondG
-import CoreLean.SFL2SecondShiftT
-import CoreLean.SFL2Tilde
-import CoreLean.SFL2TildeG
-import CoreLean.SFL2Torus
-import CoreLean.SFSecondBw
-import CoreLean.SFSecondFwG
-import CoreLean.SFVecBridge
-import CoreLean.SFVectorHolder
-import CoreLean.SFVectorInterchange
-import CoreLean.SFVectorTorus
-import CoreLean.SFDirichletTorus3Transfer
+module
+
+public import CoreLean.SFDirichletOps
+public import CoreLean.SFDirichletVec
+public import CoreLean.SFDirichletTorus2
+public import CoreLean.SFHolderBw
+public import CoreLean.SFHolderFw
+public import CoreLean.SFHolderSecondBw
+public import CoreLean.SFL2Second
+public import CoreLean.SFL2SecondG
+public import CoreLean.SFL2SecondShiftT
+public import CoreLean.SFL2Tilde
+public import CoreLean.SFL2TildeG
+public import CoreLean.SFL2Torus
+public import CoreLean.SFSecondBw
+public import CoreLean.SFSecondFwG
+public import CoreLean.SFVecBridge
+public import CoreLean.SFVectorHolder
+public import CoreLean.SFVectorInterchange
+public import CoreLean.SFVectorTorus
+public import CoreLean.SFDirichletTorus3Transfer
+
+@[expose] public section
 
 open Finset Matrix
 open scoped Matrix.Norms.L2Operator

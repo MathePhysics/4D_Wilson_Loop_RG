@@ -1,5 +1,9 @@
-import CoreLean.DeterminingBlockCutoff
-import CoreLean.PairDirichletVertexWeighted
+module
+
+public import CoreLean.DeterminingBlockCutoff
+public import CoreLean.PairDirichletVertexWeighted
+
+@[expose] public section
 
 /-! The vector Green response to a covariant scalar gradient. -/
 

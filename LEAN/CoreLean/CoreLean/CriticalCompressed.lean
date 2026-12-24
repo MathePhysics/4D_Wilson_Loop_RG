@@ -16,7 +16,11 @@ factors", and its composites), and the weight `𝖺` preserves the range of `Π_
 Main results: `second_equation_c` (`A₀ = A' - H₀𝔟` is a fixed point of `Φ₀`), `critical_ii_c` (`A = 𝓗(𝖷(A))`). For
 `Π = 1`, `Π_F = 1` the hypotheses are those of `critical_ii`.
 -/
-import CoreLean.CriticalTheorem
+module
+
+public import CoreLean.CriticalTheorem
+
+@[expose] public section
 
 open LinearMap (BilinForm)
 

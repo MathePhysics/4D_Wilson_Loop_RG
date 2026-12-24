@@ -1,5 +1,9 @@
-import CoreLean.SFDirichletSymm
-import CoreLean.PairCurrentVertex
+module
+
+public import CoreLean.SFDirichletSymm
+public import CoreLean.PairCurrentVertex
+
+@[expose] public section
 
 /-! The scalar gauge function and its coarse compression on a Dirichlet domain. -/
 

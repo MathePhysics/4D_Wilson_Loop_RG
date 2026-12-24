@@ -1,6 +1,10 @@
-import CoreLean.RemBondSmall
-import CoreLean.RemBprimeBound
-import CoreLean.RemRowGeom
+module
+
+public import CoreLean.RemBondSmall
+public import CoreLean.RemBprimeBound
+public import CoreLean.RemRowGeom
+
+@[expose] public section
 
 /-! # `B'` at the central bonds of the rows of `Z(σ)` at an admissible quadruple
 
@@ -203,10 +207,10 @@ theorem box_Bprime_cube {N : ℕ} [NeZero N] (G : GaugeGroup N) (hGc : IsClosed 
       intro c' hc' hr
       rcases hr with e' | hb
       · subst e'
-        exact enl_mono' q (by norm_num) hx1
+        exact CoreLean.WalkFamilies.enl_mono q (by norm_num) hx1
       · have h2 := box_of_lbc_enl mw hmw hC hn hlev hD (three_L_le S hML) (r := 1) (by omega) hq
           ⟨c₀, hcO c₀ hc₀⟩ hx1
-        exact enl_mono' q (by norm_num) (h2 (bond_mem_boxR hn hb (central_mem_bO S hn c' hc')))
+        exact CoreLean.WalkFamilies.enl_mono q (by norm_num) (h2 (bond_mem_boxR hn hb (central_mem_bO S hn c' hc')))
     have H' := H S hSh hn mw hmw hC hD hlev hR2 hRM hML hR8 (RW := RW) 𝔔 h𝔔 U v cset bset hcO c₀ hc₀ q hq hΦ hfe
     exact ⟨fun Bt => (H'.1 Bt).2, H'.2⟩
   · refine ⟨fun Bt _ => ?_, fun φ Bf hBf _ => ?_⟩

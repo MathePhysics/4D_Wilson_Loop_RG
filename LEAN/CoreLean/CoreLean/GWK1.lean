@@ -1,7 +1,11 @@
-import CoreLean.GWB3c
-import CoreLean.WalkVectorDirichletElliptic
-import CoreLean.WalkVectorDirichletContraction
-import CoreLean.GWW2
+module
+
+public import CoreLean.GWB3c
+public import CoreLean.WalkVectorDirichletElliptic
+public import CoreLean.WalkVectorDirichletContraction
+public import CoreLean.GWW2
+
+@[expose] public section
 
 /-! # `lem:g-walks`: `K(h_□)G_□h_□` on a single block
 

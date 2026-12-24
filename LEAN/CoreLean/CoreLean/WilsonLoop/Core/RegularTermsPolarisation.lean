@@ -1,6 +1,10 @@
-import CoreLean.CoverInfinite
-import CoreLean.WilsonLoop.Core.KernelSymbol
-import CoreLean.WilsonLoop.Core.PolarisationDictionary
+module
+
+public import CoreLean.CoverInfinite
+public import CoreLean.WilsonLoop.Core.KernelSymbol
+public import CoreLean.WilsonLoop.Core.PolarisationDictionary
+
+@[expose] public section
 
 /-!
 # Core `prop:polarisation` for the functions given by regular terms

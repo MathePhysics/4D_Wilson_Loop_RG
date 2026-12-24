@@ -1,5 +1,9 @@
-import CoreLean.RetainedDivergenceFixedSourceChart
-import CoreLean.SFDirichletAnalytic
+module
+
+public import CoreLean.RetainedDivergenceFixedSourceChart
+public import CoreLean.SFDirichletAnalytic
+
+@[expose] public section
 
 /-! Analyticity of the actual scalar and tensor weak vertex sources. -/
 
@@ -13,12 +17,7 @@ noncomputable section
 variable {N n : ℕ} [NeZero n] {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
-private theorem vertex_bracket {f g : E → Mat} {q : E}
-    (hf : AnalyticAt ℂ f q) (hg : AnalyticAt ℂ g q) :
-    AnalyticAt ℂ (fun z => brk (f z) (g z)) q :=
-  (hf.fun_mul hg).sub (hg.fun_mul hf)
-
-private theorem vertex_Xv (a : ℂ) {q : E} {V : E → Config N n} {A : E → Form1 N n}
+theorem vertex_Xv (a : ℂ) {q : E} {V : E → Config N n} {A : E → Form1 N n}
     {l : E → Form0 N n} (hV : ∀ i x, AnalyticAt ℂ (fun z => (V z i x : Mat)) q)
     (hA : ∀ i x, AnalyticAt ℂ (fun z => A z i x) q)
     (hl : ∀ x, AnalyticAt ℂ (fun z => l z x) q) (i : Fin 4) (x : Site n) :
@@ -26,13 +25,13 @@ private theorem vertex_Xv (a : ℂ) {q : E} {V : E → Config N n} {A : E → Fo
   ((hA i x).fun_const_smul (c := 2 * Complex.I)).sub
     ((Dfw_analyticAt_of_links a hV hl i x).fun_const_smul (c := Complex.I))
 
-private theorem vertex_Yv (a : ℂ) {q : E} {A : E → Form1 N n} {l : E → Form0 N n}
+theorem vertex_Yv (a : ℂ) {q : E} {A : E → Form1 N n} {l : E → Form0 N n}
     (hA : ∀ i x, AnalyticAt ℂ (fun z => A z i x) q)
     (hl : ∀ x, AnalyticAt ℂ (fun z => l z x) q) (i : Fin 4) (x : Site n) :
     AnalyticAt ℂ (fun z => Yv a (A z) (l z) i x) q :=
   ((hA i x).fun_const_smul (c := Complex.I * a)).add ((hl x).fun_const_smul (c := Complex.I))
 
-private theorem vertex_kappaT (a : ℂ) {q : E} {V : E → Config N n} {Z : E → Form0 N n}
+theorem vertex_kappaT (a : ℂ) {q : E} {V : E → Config N n} {Z : E → Form0 N n}
     (hV : ∀ i x, AnalyticAt ℂ (fun z => (V z i x : Mat)) q)
     (hZ : ∀ x, AnalyticAt ℂ (fun z => Z z x) q) (i j : Fin 4) (x : Site n) :
     AnalyticAt ℂ (fun z => kappaT a (V z) i j (Z z) x) q := by
@@ -44,7 +43,7 @@ private theorem vertex_kappaT (a : ℂ) {q : E} {V : E → Config N n} {Z : E �
   have hSub := (Ad_analyticAt (inv_analyticAt hP) (hZ y)).sub (hZ y)
   exact (Ad_analyticAt (inv_analyticAt hW) hSub).fun_const_smul (c := (a ^ 2)⁻¹)
 
-private theorem vertex_k0K (a : ℂ) {q : E} {V : E → Config N n} {A : E → Form1 N n}
+theorem vertex_k0K (a : ℂ) {q : E} {V : E → Config N n} {A : E → Form1 N n}
     {l : E → Form0 N n} {K : E → Form2 N n}
     (hV : ∀ i x, AnalyticAt ℂ (fun z => (V z i x : Mat)) q)
     (hA : ∀ i x, AnalyticAt ℂ (fun z => A z i x) q)
@@ -63,12 +62,12 @@ private theorem vertex_k0K (a : ℂ) {q : E} {V : E → Config N n} {A : E → F
   have hCurv : AnalyticAt ℂ (fun z => D1 a (V z) (D0 a (V z) (l z)) i j x) q :=
     (hDD i j).sub (hDD j i)
   have hκ := vertex_kappaT a hV
-    (fun y => vertex_bracket ((hl y).fun_const_smul (c := Complex.I)) (hK i j y)) i j x
-  exact ((vertex_bracket (hD.fun_const_smul (c := 2 * Complex.I)) (hK i j x)).add
-    ((vertex_bracket (hCurv.fun_const_smul (c := -Complex.I)) (hK i j x)).fun_const_smul (c := (1 / 2 : ℂ)))).add
+    (fun y => CoreLean.SFAnalytic.brk_analyticAt ((hl y).fun_const_smul (c := Complex.I)) (hK i j y)) i j x
+  exact ((CoreLean.SFAnalytic.brk_analyticAt (hD.fun_const_smul (c := 2 * Complex.I)) (hK i j x)).add
+    ((CoreLean.SFAnalytic.brk_analyticAt (hCurv.fun_const_smul (c := -Complex.I)) (hK i j x)).fun_const_smul (c := (1 / 2 : ℂ)))).add
     (hκ.fun_const_smul (c := (1 / 2 : ℂ)))
 
-private theorem vertex_kK1 (a : ℂ) {q : E} {V : E → Config N n} {A : E → Form1 N n}
+theorem vertex_kK1 (a : ℂ) {q : E} {V : E → Config N n} {A : E → Form1 N n}
     {l : E → Form0 N n} {K : E → Form2 N n}
     (hV : ∀ i x, AnalyticAt ℂ (fun z => (V z i x : Mat)) q)
     (hA : ∀ i x, AnalyticAt ℂ (fun z => A z i x) q)
@@ -81,11 +80,11 @@ private theorem vertex_kK1 (a : ℂ) {q : E} {V : E → Config N n} {A : E → F
   · simp only [hij, ne_self_iff_false, ite_false]
     exact analyticAt_const
   simp only [if_pos hij]
-  exact (vertex_bracket (vertex_Xv a hV hA hl j x) (hK i j x)).add
-    (vertex_bracket ((Dfw_analyticAt_of_links a hV (vertex_Xv a hV hA hl j) i x).fun_const_smul
+  exact (CoreLean.SFAnalytic.brk_analyticAt (vertex_Xv a hV hA hl j x) (hK i j x)).add
+    (CoreLean.SFAnalytic.brk_analyticAt ((Dfw_analyticAt_of_links a hV (vertex_Xv a hV hA hl j) i x).fun_const_smul
       (c := a)) (hK i j x))
 
-private theorem vertex_kK2 (a : ℂ) {q : E} {V : E → Config N n} {A : E → Form1 N n}
+theorem vertex_kK2 (a : ℂ) {q : E} {V : E → Config N n} {A : E → Form1 N n}
     {l : E → Form0 N n} {K : E → Form2 N n}
     (hV : ∀ i x, AnalyticAt ℂ (fun z => (V z i x : Mat)) q)
     (hA : ∀ i x, AnalyticAt ℂ (fun z => A z i x) q)
@@ -99,13 +98,13 @@ private theorem vertex_kK2 (a : ℂ) {q : E} {V : E → Config N n} {A : E → F
     exact analyticAt_const
   simp only [if_pos hij]
   let y := x - unit n i
-  have hC (z : Site n) := vertex_bracket ((hA j z).fun_const_smul (c := Complex.I)) (hK i j z)
-  have hD (z : Site n) := vertex_bracket (Dfw_analyticAt_of_links a hV (vertex_Yv a hA hl j) i z) (hK i j z)
+  have hC (z : Site n) := CoreLean.SFAnalytic.brk_analyticAt ((hA j z).fun_const_smul (c := Complex.I)) (hK i j z)
+  have hD (z : Site n) := CoreLean.SFAnalytic.brk_analyticAt (Dfw_analyticAt_of_links a hV (vertex_Yv a hA hl j) i z) (hK i j z)
   have hW := inv_analyticAt (hV i y)
   exact ((hD x).add ((Ad_analyticAt hW (hC y)).sub (hC x))).add
     ((Ad_analyticAt hW (hD y)).sub (hD x))
 
-private theorem vertex_kpsi (a : ℂ) {q : E} {V : E → Config N n} {A : E → Form1 N n}
+theorem vertex_kpsi (a : ℂ) {q : E} {V : E → Config N n} {A : E → Form1 N n}
     {l ψ : E → Form0 N n} (hV : ∀ i x, AnalyticAt ℂ (fun z => (V z i x : Mat)) q)
     (hA : ∀ i x, AnalyticAt ℂ (fun z => A z i x) q)
     (hl : ∀ x, AnalyticAt ℂ (fun z => l z x) q)
@@ -114,15 +113,15 @@ private theorem vertex_kpsi (a : ℂ) {q : E} {V : E → Config N n} {A : E → 
   let y := x + unit n i
   have hX := vertex_Xv a hV hA hl i
   have hW := hV i x
-  have h₁ := (Ad_analyticAt hW (vertex_bracket (hX y) (hψ y))).neg
-  have h₂ := (Ad_analyticAt hW (vertex_bracket
+  have h₁ := (Ad_analyticAt hW (CoreLean.SFAnalytic.brk_analyticAt (hX y) (hψ y))).neg
+  have h₂ := (Ad_analyticAt hW (CoreLean.SFAnalytic.brk_analyticAt
     ((Dbw_analyticAt_of_links a hV hX i y).fun_const_smul (c := a)) (hψ y))).neg
-  have hC (z : Site n) := vertex_bracket ((hA i z).fun_const_smul (c := Complex.I)) (hψ z)
-  have hD (z : Site n) := vertex_bracket (Dbw_analyticAt_of_links a hV (vertex_Yv a hA hl i) i z) (hψ z)
+  have hC (z : Site n) := CoreLean.SFAnalytic.brk_analyticAt ((hA i z).fun_const_smul (c := Complex.I)) (hψ z)
+  have hD (z : Site n) := CoreLean.SFAnalytic.brk_analyticAt (Dbw_analyticAt_of_links a hV (vertex_Yv a hA hl i) i z) (hψ z)
   exact (((h₁.add h₂).add ((Ad_analyticAt hW (hC y)).sub (hC x))).add (hD x)).add
     ((Ad_analyticAt hW (hD y)).sub (hD x))
 
-private theorem vertex_weak_analytic (a : ℂ) {q : E} {V : E → Config N n} {A : E → Form1 N n}
+theorem vertex_weak_analytic (a : ℂ) {q : E} {V : E → Config N n} {A : E → Form1 N n}
     {l ψ : E → Form0 N n} {K : E → Form2 N n} {p : E → Form1 N n}
     (hV : ∀ i x, AnalyticAt ℂ (fun z => (V z i x : Mat)) q)
     (hA : ∀ i x, AnalyticAt ℂ (fun z => A z i x) q)
@@ -136,13 +135,13 @@ private theorem vertex_weak_analytic (a : ℂ) {q : E} {V : E → Config N n} {A
   · refine analyticAt_pi_iff.2 fun x => ?_
     have hψ₀ : AnalyticAt ℂ (fun z => k0psi a (V z) (A z) (l z) (ψ z) x) q :=
       Finset.analyticAt_fun_sum _ fun i _ =>
-        vertex_bracket (Dbw_analyticAt_of_links a hV (vertex_Xv a hV hA hl i) i x) (hψ x)
+        CoreLean.SFAnalytic.brk_analyticAt (Dbw_analyticAt_of_links a hV (vertex_Xv a hV hA hl i) i x) (hψ x)
     have hp₀ : AnalyticAt ℂ (fun z => ∑ i, brk (Xv a (V z) (A z) (l z) i x) (p z i x)) q :=
-      Finset.analyticAt_fun_sum _ fun i _ => vertex_bracket (vertex_Xv a hV hA hl i x) (hp i x)
+      Finset.analyticAt_fun_sum _ fun i _ => CoreLean.SFAnalytic.brk_analyticAt (vertex_Xv a hV hA hl i x) (hp i x)
     exact ((vertex_k0K a hV hA hl hK x).add hψ₀).add hp₀
   · refine analyticAt_pi_iff.2 fun i => analyticAt_pi_iff.2 fun x => ?_
     exact (((vertex_kK1 a hV hA hl hK i x).add (vertex_kK2 a hV hA hl hK i x)).add
-      (vertex_kpsi a hV hA hl hψ i x)).add (vertex_bracket (vertex_Yv a hA hl i x) (hp i x))
+      (vertex_kpsi a hV hA hl hψ i x)).add (CoreLean.SFAnalytic.brk_analyticAt (vertex_Yv a hA hl i x) (hp i x))
 
 section Physical
 
@@ -186,14 +185,14 @@ theorem retainedDivergence_fixed_vertex_sources_analytic (hG : G.LieInput) (ΩD 
   have hψc := analyticAt_pi_iff.1 hψ
   refine ⟨hga,?_,?_⟩
   · refine analyticAt_pi_iff.2 (fun i => analyticAt_pi_iff.2 (fun j => analyticAt_pi_iff.2 (fun x => ?_)))
-    exact (vertex_bracket (hKc i j x) (hlc x)).fun_const_smul (c := Complex.I)
+    exact (CoreLean.SFAnalytic.brk_analyticAt (hKc i j x) (hlc x)).fun_const_smul (c := Complex.I)
   have hk := vertex_weak_analytic (aC S) hV (fun i x => analyticAt_pi_iff.1 (analyticAt_pi_iff.1 hv i) x)
     hlc hKc hψc (fun i x => analyticAt_pi_iff.1 (analyticAt_pi_iff.1 hp i) x)
   let b (z : E) : Scalars := fun x => brk (ψ z x) (l z x)
   let k (z : E) : Scalars :=
     k0V (aC S) (V z) (v z) (l z) (K z) (ψ z) (p z) +
       Ds1L (aC S) (V z) (kV (aC S) (V z) (v z) (l z) (K z) (ψ z) (p z))
-  have hb : AnalyticAt ℂ b q := analyticAt_pi_iff.2 fun x => vertex_bracket (hψc x) (hlc x)
+  have hb : AnalyticAt ℂ b q := analyticAt_pi_iff.2 fun x => CoreLean.SFAnalytic.brk_analyticAt (hψc x) (hlc x)
   have hka : AnalyticAt ℂ k q := hk.1.add (Ds1L_background_analyticAt hV hk.2)
   have hPb := analyticAt_linearMap_apply (T := P) hP hb
   have hFk := analyticAt_linearMap_apply (T := F) hg hka

@@ -9,8 +9,12 @@
   `Σ_{c' ∈ S} e^{-δ₂d'(y, c'_-)}‖B(c')‖ ≤ 8c₁(½, δ₂)e^{-½δ₂d'(y, S)}‖B‖_∞`, and with the factor `2B₆` of the two pairs
   of terms this is the last line of `eq:comparison` (`comparison_bound`).
 -/
-import Mathlib.Analysis.SpecialFunctions.Exp
-import Mathlib.Analysis.Calculus.MeanValue
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Exp
+public import Mathlib.Analysis.Calculus.MeanValue
+
+@[expose] public section
 
 open Set
 

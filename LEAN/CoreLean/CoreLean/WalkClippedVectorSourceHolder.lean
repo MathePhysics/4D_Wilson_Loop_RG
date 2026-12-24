@@ -1,4 +1,8 @@
-import CoreLean.WalkVectorDirichletHolderSourceOps
+module
+
+public import CoreLean.WalkVectorDirichletHolderSourceOps
+
+@[expose] public section
 
 /-! The small-field Hölder bounds for a differentiated source. -/
 

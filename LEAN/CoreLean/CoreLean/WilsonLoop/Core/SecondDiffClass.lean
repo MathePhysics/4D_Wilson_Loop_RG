@@ -1,7 +1,11 @@
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.MeanValue
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.MulAction
-import Mathlib.Analysis.Calculus.ContDiff.Operations
-import Mathlib.Analysis.InnerProductSpace.LinearMap
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.MeanValue
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.MulAction
+public import Mathlib.Analysis.Calculus.ContDiff.Operations
+public import Mathlib.Analysis.InnerProductSpace.LinearMap
+
+@[expose] public section
 
 /-!
 # The calculus of second differences `DC(m)`

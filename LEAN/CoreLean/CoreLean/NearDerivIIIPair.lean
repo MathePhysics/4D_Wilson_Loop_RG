@@ -1,7 +1,11 @@
-import CoreLean.NearDerivIV
-import CoreLean.DD2
-import CoreLean.DT4a
-import CoreLean.Hessian
+module
+
+public import CoreLean.NearDerivIV
+public import CoreLean.DD2
+public import CoreLean.DT4a
+public import CoreLean.Hessian
+
+@[expose] public section
 
 /-! # `prop:near-derivatives`(iii): gauge-related configurations give gauge-related pairs
 

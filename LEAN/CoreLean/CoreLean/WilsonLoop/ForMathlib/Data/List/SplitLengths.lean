@@ -1,4 +1,8 @@
-import Mathlib.Data.List.SplitLengths
+module
+
+public import Mathlib.Data.List.SplitLengths
+
+@[expose] public section
 
 /-!
 # The pieces of `List.splitLengths`

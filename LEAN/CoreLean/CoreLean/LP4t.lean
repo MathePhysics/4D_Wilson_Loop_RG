@@ -1,4 +1,8 @@
-import CoreLean.LP4s
+module
+
+public import CoreLean.LP4s
+
+@[expose] public section
 
 /-! # `lem:layer-pair`(iv), LP4t: `U(B) = 𝐕^{W}` along a holomorphic family covered by one chart
 

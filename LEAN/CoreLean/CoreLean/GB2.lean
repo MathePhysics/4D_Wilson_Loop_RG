@@ -1,4 +1,8 @@
-import CoreLean.GB1
+module
+
+public import CoreLean.GB1
+
+@[expose] public section
 
 /-! # `lem:g-walks`: the block bound of `ℬ_{□,κ}` at a configuration with the frame data
 

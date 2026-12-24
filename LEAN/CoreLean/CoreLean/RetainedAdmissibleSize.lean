@@ -1,8 +1,12 @@
-import CoreLean.RetainedAdmissibleBlockChart
-import CoreLean.RetainedInteriorAveragesStep
-import CoreLean.RetainedGaugedBoundChart
-import CoreLean.MovedTransports
-import CoreLean.CubeGaugeArith
+module
+
+public import CoreLean.RetainedAdmissibleBlockChart
+public import CoreLean.RetainedInteriorAveragesStep
+public import CoreLean.RetainedGaugedBoundChart
+public import CoreLean.MovedTransports
+public import CoreLean.CubeGaugeArith
+
+@[expose] public section
 
 /-! The quantitative bound for the admissible transformation of a small field. -/
 
@@ -181,7 +185,7 @@ private theorem admissibleTransformation_near_one_of_step_data (S : SeqDom) (U�
         rw [hv, hQ, expU_inv, Units.val_mul, expU_val, expU_val]
         have h := norm_prod_exp_sub_one_le [-(Complex.I • Y), Complex.I • Z]
         simp only [List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, mul_one,
-          List.sum_cons, List.sum_nil, add_zero, norm_neg, norm_I_smul'] at h
+          List.sum_cons, List.sum_nil, add_zero, norm_neg, CoreLean.norm_I_smul] at h
         refine h.trans (sub_le_sub_right (Real.exp_le_exp.2 ?_) 1)
         change ‖Y‖ + ‖Z‖ ≤ 10 * C₁ * t * ((S.L : ℝ) ^ j / (S.L : ℝ) ^ p.val.1)
         linarith
@@ -355,7 +359,7 @@ theorem determiningBlock_chart_plaquettes_local (S : SeqDom) (p : BPt S) (hj : 1
   · intro n' h' b' μ ν z _ hz hzμ hzν hzμν
     by_cases hDiag : μ = ν
     · subst ν
-      rw [plaq_self, Units.val_one, sub_self, hs_zero']
+      rw [plaq_self, Units.val_one, sub_self, CoreLean.SupportCont.hs_zero]
       positivity
     have hOn (w : Fin 4 → ℤ) (hw : Rg h n 0 0 w) :
         img h (b 0) 0 w ∈ W ∩ (S.ef ⁻¹' S.Ω (n - 1)) := by

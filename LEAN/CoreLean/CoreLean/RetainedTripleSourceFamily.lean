@@ -1,4 +1,8 @@
-import CoreLean.RetainedTripleLinearisingChart
+module
+
+public import CoreLean.RetainedTripleLinearisingChart
+
+@[expose] public section
 
 /-! The actual analytic gradient source on the supported triple chart. -/
 

@@ -1,6 +1,10 @@
-import CoreLean.RAF8
-import CoreLean.RAF9
-import CoreLean.RetainedUnitLatticeStageC
+module
+
+public import CoreLean.RAF8
+public import CoreLean.RAF9
+public import CoreLean.RetainedUnitLatticeStageC
+
+@[expose] public section
 
 /-! # `prop:action-fluctuation`, RAF10: the minimiser
 

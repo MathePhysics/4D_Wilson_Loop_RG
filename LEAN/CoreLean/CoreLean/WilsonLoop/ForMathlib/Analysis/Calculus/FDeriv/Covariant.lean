@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.EquivGerm
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.ContinuousLinearEquiv
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.EquivGerm
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.ContinuousLinearEquiv
+
+@[expose] public section
 
 /-!
 # The derivatives of a covariant family of operators

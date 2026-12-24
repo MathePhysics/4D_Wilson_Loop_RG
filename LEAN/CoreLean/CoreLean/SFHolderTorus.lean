@@ -8,7 +8,11 @@ supported in `Δ̃(y)` with `|ζ| ≤ Z_∞` and the modulus `Z_β` at the scale
 * `scale_shift_exp`: `a_j^{-2}a_{j'}³e^{-δd} ≤ L³a_je^{-(7/8)δd}` for `RM ≥ 32 log L/δ`;
 * `Gp_holder_grad_torus`.
 -/
-import CoreLean.SFHolderGrad
+module
+
+public import CoreLean.SFHolderGrad
+
+@[expose] public section
 
 open Finset Matrix
 open scoped Matrix.Norms.L2Operator

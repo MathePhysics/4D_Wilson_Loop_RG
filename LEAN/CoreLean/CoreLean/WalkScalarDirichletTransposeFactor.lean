@@ -1,10 +1,14 @@
-import CoreLean.WalkScalarDirichletTranspose
-import CoreLean.WalkUnitsHS4
-import CoreLean.WalkUnitsHE2
-import CoreLean.WalkHolderTE2
-import CoreLean.WalkVectorDirichletCutoff
-import CoreLean.WalkScalarDirichletMixedHolderOutput
-import CoreLean.WalkScalarDirichletHolderZero
+module
+
+public import CoreLean.WalkScalarDirichletTranspose
+public import CoreLean.WalkUnitsHS4
+public import CoreLean.WalkUnitsHE2
+public import CoreLean.WalkHolderTE2
+public import CoreLean.WalkVectorDirichletCutoff
+public import CoreLean.WalkScalarDirichletMixedHolderOutput
+public import CoreLean.WalkScalarDirichletHolderZero
+
+@[expose] public section
 
 /-! The scalar transposed commutator factor in the local Dirichlet frame. -/
 
@@ -45,7 +49,7 @@ private theorem transpose_factor_source_data (T : SeqDom) (D : Set (Site (Sequen
     rw [hs_Ad_unitary (SupportCont.unitary_inv (hu x)), piD_apply]
     split_ifs
     · exact (hs_le_opNorm (NeZero.pos N) _).trans (hAf x)
-    · simpa only [RegularAverages.hs_zero'] using hA
+    · simpa only [CoreLean.SupportCont.hs_zero] using hA
 
 private theorem dir_cutoff_centered_second {q : Cube} {C₁ C₂ : ℝ} (hC₁ : 0 ≤ C₁)
     (hLip : ∀ a b, |prof a - prof b| ≤ C₁ * |a - b|) (hC₂ : 0 ≤ C₂)

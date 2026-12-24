@@ -11,8 +11,12 @@ For a configuration `𝐔`, a `1`-form `B = aA`, and a path `γ = (b_1, …, b_n
 `|U(∂p) - id| ≤ α`, a move replacing `γ₁σγ₂` by `γ₁σ'γ₂` with `σσ'⁻¹ = ∂p` read from the first point of `σ`, and the
 cancellation of a backtrack free); then `|U(γ) - id| ≤ mα` and `‖U(γ) - id‖ ≤ √N mα` (`block_holonomies_i`).
 -/
-import CoreLean.AverageHolo
-import CoreLean.RegularAverages
+module
+
+public import CoreLean.AverageHolo
+public import CoreLean.RegularAverages
+
+@[expose] public section
 
 open Matrix NormedSpace
 open scoped Matrix.Norms.L2Operator
@@ -226,7 +230,7 @@ theorem block_holonomies_i {U : Config N n} (hU : U.IsGaugeField) {α : ℝ} {m 
     hs (((U.hol γ : GLN) : Mat) - 1) ≤ m * α ∧ ‖((U.hol γ : GLN) : Mat) - 1‖ ≤ Real.sqrt N * (m * α) := by
   have key : hs (((U.hol γ : GLN) : Mat) - 1) ≤ m * α := by
     induction h with
-    | nil => simp [Config.hol, hs_zero']
+    | nil => simp [Config.hol, CoreLean.SupportCont.hs_zero]
     | cancel γ₁ γ₂ b _ ih =>
       have e : U.hol (γ₁ ++ [b, b.rev] ++ γ₂) = U.hol (γ₁ ++ γ₂) := by
         simp only [LatticePaths.hol_append, LatticePaths.hol_cons, LatticePaths.hol_nil, Config.val_rev]

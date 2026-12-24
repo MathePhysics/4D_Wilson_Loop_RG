@@ -1,4 +1,8 @@
-import CoreLean.VW4g1
+module
+
+public import CoreLean.VW4g1
+
+@[expose] public section
 
 /-! # `lem:vertex-walks`(i) on one sequence
 

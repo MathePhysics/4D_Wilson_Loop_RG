@@ -9,8 +9,12 @@ transformations as `G'` is"), in abstract form for a product of factors dependin
 * `prod_analytic`: if each factor is analytic in a parameter, so is the product (the local operators `G'_□` are inverses of
   analytic families, `analyticAt_inverse_comp`, and `K'(h_□)` is a polynomial in the entries of the configuration).
 -/
-import Mathlib.Analysis.Analytic.Constructions
-import Mathlib.Algebra.BigOperators.Group.List.Basic
+module
+
+public import Mathlib.Analysis.Analytic.Constructions
+public import Mathlib.Algebra.BigOperators.Group.List.Basic
+
+@[expose] public section
 
 noncomputable section
 

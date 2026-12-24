@@ -1,6 +1,10 @@
-import Mathlib.Analysis.Normed.Module.Basic
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Module
+module
+
+public import Mathlib.Analysis.Normed.Module.Basic
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Module
+
+@[expose] public section
 
 /-!
 # The difference of two quotients

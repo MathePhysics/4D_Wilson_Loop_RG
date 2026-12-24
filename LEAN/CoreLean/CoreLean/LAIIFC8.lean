@@ -1,6 +1,11 @@
-import CoreLean.LR5
-import CoreLean.DT1
-import CoreLean.GridDetLoc1
+module
+
+public import CoreLean.LR5
+public import CoreLean.DT1
+public import CoreLean.PermAvg
+public import CoreLean.GridDetLoc1
+
+@[expose] public section
 
 /-! # The restriction of a representative of the space to the domain of a term
 

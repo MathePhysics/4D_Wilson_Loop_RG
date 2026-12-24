@@ -1,4 +1,8 @@
-import CoreLean.UnitFormBound
+module
+
+public import CoreLean.UnitFormBound
+
+@[expose] public section
 
 /-! # `lem:unit-form-walks`, (UF4e): the site bounds of the three terms of one cube
 

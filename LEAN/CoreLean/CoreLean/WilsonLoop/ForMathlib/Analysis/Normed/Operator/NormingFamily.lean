@@ -1,5 +1,9 @@
-import Mathlib.Analysis.InnerProductSpace.LinearMap
-import Mathlib.Analysis.Normed.Module.DoubleDual
+module
+
+public import Mathlib.Analysis.InnerProductSpace.LinearMap
+public import Mathlib.Analysis.Normed.Module.DoubleDual
+
+@[expose] public section
 
 /-!
 # Norming families of continuous linear maps

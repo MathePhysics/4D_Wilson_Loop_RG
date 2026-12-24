@@ -1,6 +1,10 @@
-import CoreLean.RAF33
-import CoreLean.MO2
-import CoreLean.DD4
+module
+
+public import CoreLean.RAF33
+public import CoreLean.MO2
+public import CoreLean.DD4
+
+@[expose] public section
 
 /-! # `lem:direct-division` (part 5): the minimal configuration of the old sequence
 

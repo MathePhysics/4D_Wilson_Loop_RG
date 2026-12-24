@@ -1,4 +1,8 @@
-import CoreLean.RetainedUnitBondMaps
+module
+
+public import CoreLean.RetainedUnitBondMaps
+
+@[expose] public section
 
 /-!
 # `lem:unit-average-bond`(iii): the fixed point `D̃`

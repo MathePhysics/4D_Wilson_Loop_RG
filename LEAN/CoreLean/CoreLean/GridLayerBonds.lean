@@ -1,6 +1,11 @@
-import CoreLean.GridQLayer
-import CoreLean.SA1a
-import CoreLean.SeqDomFine
+module
+
+public import CoreLean.SA1a
+public import CoreLean.SeqDomFine
+public import CoreLean.GridScalarFam
+public import CoreLean.WilsonLoop.Core.SignedPermRelativeAverage
+
+@[expose] public section
 
 /-! # The bonds of the layers under grid maps
 
@@ -26,7 +31,8 @@ lemma GridMap.inLat_map {T T' : SeqDom} {n : ℕ} {X : Set (Site (SequenceAverag
     {d j : ℕ} (hd : d = T.L ^ j) (hdM : d ∣ T.L ^ (T.mM + n + 1)) (hdN : d ∣ SequenceAverages.N0 T)
     (hdN' : d ∣ SequenceAverages.N0 T') (hL : T'.L = T.L) {x : Site (SequenceAverages.N0 T)} (hx : x ∈ X)
     (hlat : InLat T.L j x) : InLat T'.L j (τ.map x) := by
-  intro ν
+  intro ν'
+  obtain ⟨ν, rfl⟩ := τ.σ.surjective ν'
   obtain ⟨r, hr⟩ := hlat ν
   have h1 := τ.val_modEq hdM hdN hdN' hx ν
   have h2 : ((x ν).val : ℤ) ≡ 0 [ZMOD d] := by
@@ -40,8 +46,8 @@ lemma GridMap.inLat_map {T T' : SeqDom} {n : ℕ} {X : Set (Site (SequenceAverag
   obtain ⟨s, hs⟩ := Int.modEq_zero_iff_dvd.1 h4
   refine ⟨s, ?_⟩
   rw [hL, ← hd]
-  rw [← ZMod.natCast_zmod_val (τ.map x ν)]
-  have : ((τ.map x ν).val : ℤ) = (d : ℤ) * s := hs
+  rw [← ZMod.natCast_zmod_val (τ.map x (τ.σ ν))]
+  have : ((τ.map x (τ.σ ν)).val : ℤ) = (d : ℤ) * s := hs
   exact_mod_cast congrArg (fun t : ℤ => (t : ZMod (SequenceAverages.N0 T'))) this
 
 namespace WGrid
@@ -99,9 +105,9 @@ lemma lbond_inLat' (c : LBond G.T) (hc : initialFine G.T c ∈ G.X) :
     rw [SequenceAverages.N0_eq, show G.T'.L = G.T.L from G.hL]
     exact Dvd.dvd.mul_left (pow_dvd_pow _ (h1.trans (Nat.le_add_left _ _))) _
 
-/-- **The image of a bond of the layers**: `(j, τ(c₋), μ)`, `j` its scale. -/
+/-- **The image of a bond of the layers**: `(j, τ(c₋), σ(μ))`, `j` its scale. -/
 def lbMap (c : LBond G.T) (hc : initialFine G.T c ∈ G.X) : LBond G.T' :=
-  ⟨(c.1.1, G.T'.ef (G.τ.map (initialFine G.T c)), c.1.2.2), G.hlb c hc⟩
+  ⟨(c.1.1, G.T'.ef (G.τ.map (initialFine G.T c)), G.τ.σ c.1.2.2), G.hlb c hc⟩
 
 /-- The initial site of the image bond is the image of the initial site. -/
 lemma initialFine_lbMap (c : LBond G.T) (hc : initialFine G.T c ∈ G.X) :
@@ -172,12 +178,12 @@ lemma lbMap_inj {c d : LBond G.T} (hc : initialFine G.T c ∈ G.X) (hd : initial
   rw [G.initialFine_lbMap, G.initialFine_lbMap] at h1
   have h2 := G.τ.injOn hc hd h1
   have hy : c.1.2.1 = d.1.2.1 := by rw [← ef_initialFine G.T c, ← ef_initialFine G.T d, h2]
-  have hμ : c.1.2.2 = d.1.2.2 := congrArg (fun c' : LBond G.T' => c'.1.2.2) h
+  have hμ : c.1.2.2 = d.1.2.2 := G.τ.σ.injective (congrArg (fun c' : LBond G.T' => c'.1.2.2) h)
   have hj : c.1.1 = d.1.1 := congrArg (fun c' : LBond G.T' => c'.1.1) h
   exact Subtype.ext (Prod.ext hj (Prod.ext hy hμ))
 
 open Classical in
-/-- **The transport of data on the bonds of the layers**: the value of `c` at `(j, τ(c₋), μ)`, `0` elsewhere. -/
+/-- **The transport of data on the bonds of the layers**: the value of `c` at `(j, τ(c₋), σ(μ))`, `0` elsewhere. -/
 def transportD (ν : LBond G.T → Matrix (Fin N) (Fin N) ℂ) : LBond G.T' → Matrix (Fin N) (Fin N) ℂ := fun c' =>
   if h : ∃ c, ∃ hc : initialFine G.T c ∈ G.X, G.lbMap c hc = c' then ν h.choose else 0
 

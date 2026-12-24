@@ -1,15 +1,14 @@
-import CoreLean.LALayerHolo
-import CoreLean.LAStepRep
-import CoreLean.BGT1
-import CoreLean.LAPairBg
-import CoreLean.LAPairBgCube
-import CoreLean.LAPairBounds
-import CoreLean.LABgCons
-import CoreLean.LAK3Top
-import CoreLean.LAVIl
-import CoreLean.LAIIFC1
-import CoreLean.RetainedStepMinimiser
-import CoreLean.P3B2
+module
+
+public import CoreLean.BGT1
+public import CoreLean.RetainedStepMinimiser
+public import CoreLean.P3B2
+public import CoreLean.LAStepRep
+public import CoreLean.LABgCons
+public import CoreLean.LAK3Top
+public import CoreLean.LALayerHolo
+
+@[expose] public section
 
 /-! # The background as a pair in the layers of the step
 
@@ -350,8 +349,8 @@ theorem layer_rep_bg (hGc : IsClosed G.mats) (hconn : IsConnected (G.carrier : S
     (fun x _ μ hI => (WalkFamilies.baseBounds_argument_regular hG 𝒢.S hR2 hBε hB).2 μ x hI)
   subst hV
   subst hX
-  refine ⟨fun b => hreg.1 _ _, fun _ => zero_mem_lieC hG, fun b => hc _ _, fun b => ?_, ha, fun x _ => ?_,
-    fun _ _ _ => zero_mem_lieC hG, fun _ => zero_mem_lieC hG, hc, fun _ _ _ => by simp, fun b _ => ?_, hcs⟩
+  refine ⟨fun b => hreg.1 _ _, fun _ => CoreLean.RetainedSmallField.SignedPerm.lieC_zero hG, fun b => hc _ _, fun b => ?_, ha, fun x _ => ?_,
+    fun _ _ _ => CoreLean.RetainedSmallField.SignedPerm.lieC_zero hG, fun _ => CoreLean.RetainedSmallField.SignedPerm.lieC_zero hG, hc, fun _ _ _ => by simp, fun b _ => ?_, hcs⟩
   · show 𝒢.D.U b.val.1 b.val.2 = expU ((Complex.I * aC 𝒢.S) • (0 : Mat)) * 𝒢.D.U b.val.1 b.val.2
     rw [smul_zero, expU_zero, one_mul]
   · have e : ∀ W : Config N (SequenceAverages.N0 𝒢.S),

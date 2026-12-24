@@ -1,8 +1,12 @@
-import CoreLean.RetainedLandauGaugeRemainder
-import CoreLean.RetainedGlobalBounds
-import CoreLean.RetainedLandauOperatorsGauge
-import CoreLean.RetainedLandauOperatorsReal
-import CoreLean.RetainedFluctuationPropagatorGaugeBound
+module
+
+public import CoreLean.RetainedLandauGaugeRemainder
+public import CoreLean.RetainedGlobalBounds
+public import CoreLean.RetainedLandauOperatorsGauge
+public import CoreLean.RetainedLandauOperatorsReal
+public import CoreLean.RetainedFluctuationPropagatorGaugeBound
+
+@[expose] public section
 
 /-! The scalar operators in the Landau correction, with Dirichlet support. -/
 

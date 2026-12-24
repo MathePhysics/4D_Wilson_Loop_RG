@@ -1,5 +1,9 @@
-import CoreLean.ConcretePairing
-import CoreLean.WilsonLoop.GaugeGroup.LieL2
+module
+
+public import CoreLean.ConcretePairing
+public import CoreLean.WilsonLoop.GaugeGroup.LieL2
+
+@[expose] public section
 
 /-!
 # The pairing of the `𝔤`-valued `1`-forms at a spacing

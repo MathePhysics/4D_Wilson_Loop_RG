@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.Core.ParameterCoefficient
+module
+
+public import CoreLean.WilsonLoop.Core.ParameterCoefficient
+
+@[expose] public section
 
 /-!
 # The coefficients of the expansion in parameters in an outer holomorphic variable

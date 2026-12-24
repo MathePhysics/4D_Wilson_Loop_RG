@@ -1,5 +1,10 @@
-import CoreLean.LADomLocIff
-import CoreLean.NearActionV
+module
+
+public import CoreLean.NearActionV
+public import CoreLean.LALevelTop
+public import CoreLean.LADomLocIff
+
+@[expose] public section
 
 /-! # The old terms of the first kind in the region under a grid map
 
@@ -54,7 +59,7 @@ variable {G : WGrid}
 
 /-- `Ma_m` is the same number in the two settings. -/
 lemma stepSide_corr (hmM : G.S'.mM = G.S.mM) (m : ℕ) : stepSide G.S' m = stepSide G.S m := by
-  rw [stepSide_eq_Pa0, stepSide_eq_Pa0, hmM, G.hL]
+  rw [CoreLean.RetainedSmallField.stepSide_eq, CoreLean.RetainedSmallField.stepSide_eq, hmM, G.hL]
   congr 1
   exact a0_eq_real
 

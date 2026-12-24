@@ -7,7 +7,11 @@ which `Δ`, the multiplications `h_□` and the local operators `G'_□` are sym
 * `Epfac`, `walkTermT`, `applyE_append`;
 * `B_Kp`, `B_Ffac`, `B_Efac`, `B_applyE`, **`B_walkTerm`**: `B(G'_ωv, w) = B(v, G'^T_ωw)`.
 -/
-import CoreLean.WalksGL
+module
+
+public import CoreLean.WalksGL
+
+@[expose] public section
 
 open Finset
 

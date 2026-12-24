@@ -1,5 +1,9 @@
-import CoreLean.RemCubeTermLocal
-import CoreLean.RemRowsSupport
+module
+
+public import CoreLean.RemCubeTermLocal
+public import CoreLean.RemRowsSupport
+
+@[expose] public section
 
 /-! # The increment of the field with parameters on the blocks
 

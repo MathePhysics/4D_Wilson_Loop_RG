@@ -1,4 +1,8 @@
-import CoreLean.ProjectionWalksStatementT
+module
+
+public import CoreLean.ProjectionWalksStatementT
+
+@[expose] public section
 
 /-! # `lem:projection-walks`: the projection as a product
 

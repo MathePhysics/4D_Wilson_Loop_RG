@@ -1,5 +1,9 @@
-import CoreLean.ParameterContinuity
-import CoreLean.LADirectHolo
+module
+
+public import CoreLean.ParameterContinuity
+public import CoreLean.LADirectHolo
+
+@[expose] public section
 
 /-! # `lem:parameter-continuity` on the `𝔤^c`-valued data, and the constituents of the second kind
 

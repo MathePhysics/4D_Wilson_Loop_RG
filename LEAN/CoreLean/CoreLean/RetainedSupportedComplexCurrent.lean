@@ -1,5 +1,9 @@
-import CoreLean.RetainedComplexCurrentProjectionAnalytic
-import CoreLean.RetainedNestedDirichlet
+module
+
+public import CoreLean.RetainedComplexCurrentProjectionAnalytic
+public import CoreLean.RetainedNestedDirichlet
+
+@[expose] public section
 
 /-! The transported test map and the complex current on the inner domain. -/
 

@@ -1,5 +1,10 @@
-import Mathlib.Analysis.Calculus.MeanValue
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
+module
+
+public import Mathlib.Analysis.Calculus.MeanValue
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
+public import Mathlib.Analysis.Calculus.Deriv.Pow
+
+@[expose] public section
 
 /-!
 # The Taylor polynomials of `x ↦ e^{ix}`, and the chord `‖e^{ix} - 1‖`
@@ -33,7 +38,7 @@ open Complex Finset
 namespace Real
 
 /-- The remainder `e^{ix} - Σ_{k<n} (ix)^k / k!` of the Taylor polynomial of `x ↦ e^{ix}`. -/
-private noncomputable def expIRemainder (n : ℕ) (x : ℝ) : ℂ :=
+noncomputable def expIRemainder (n : ℕ) (x : ℝ) : ℂ :=
   cexp (I * x) - ∑ k ∈ range n, (I * x) ^ k / k.factorial
 
 private theorem hasDerivAt_expIRemainder (n : ℕ) (x : ℝ) :

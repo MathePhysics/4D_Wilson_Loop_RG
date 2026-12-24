@@ -1,4 +1,8 @@
-import CoreLean.ParamLocD
+module
+
+public import CoreLean.ParamLocD
+
+@[expose] public section
 
 /-!
 # `prop:parameter-field`(iv): the walks and the operators with parameters on a component

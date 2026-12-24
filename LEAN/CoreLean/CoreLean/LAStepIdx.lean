@@ -1,5 +1,18 @@
-import CoreLean.LAStepZeta
-import CoreLean.RemCountCubes
+module
+
+public import CoreLean.RemCountCubes
+public import CoreLean.DetPolymers
+public import CoreLean.LAFieldCongrLocal
+public import CoreLean.LATripleTransport
+public import CoreLean.LGStmt
+public import CoreLean.RealWalkFamiliesII
+public import CoreLean.UFW2b
+public import CoreLean.WilsonLoop.Core.SignedPermRelativeAverage
+public import CoreLean.WilsonLoop.Core.UnitGaugeFormSymm
+public import CoreLean.GridBox
+public import CoreLean.GridSupTFam
+
+@[expose] public section
 
 /-! # The corner index of a cube of the step from a point of the lattice of `π_n`
 

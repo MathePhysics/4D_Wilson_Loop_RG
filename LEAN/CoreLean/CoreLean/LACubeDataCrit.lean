@@ -1,6 +1,10 @@
-import CoreLean.LACubeDataRep
-import CoreLean.LACritPair
-import CoreLean.LP4Rep
+module
+
+public import CoreLean.LP4Rep
+public import CoreLean.LACubeDataRep
+public import CoreLean.LACritPair
+
+@[expose] public section
 
 /-! # The restriction of the critical pair to a cube
 

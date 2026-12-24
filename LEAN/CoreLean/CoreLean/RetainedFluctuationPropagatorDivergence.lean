@@ -1,4 +1,8 @@
-import CoreLean.RetainedFluctuationPropagatorBounds
+module
+
+public import CoreLean.RetainedFluctuationPropagatorBounds
+
+@[expose] public section
 
 /-! The weighted scalar cutoff estimate for the fluctuation gauge term. -/
 

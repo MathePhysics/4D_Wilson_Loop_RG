@@ -1,5 +1,9 @@
-import CoreLean.CubeChartData
-import CoreLean.RetainedSupportedBackgroundDirection
+module
+
+public import CoreLean.CubeChartData
+public import CoreLean.RetainedSupportedBackgroundDirection
+
+@[expose] public section
 
 /-! # `prop:cube-gauge`, CG4e: the Hölder bound of the comparison solution at the trivial configuration
 

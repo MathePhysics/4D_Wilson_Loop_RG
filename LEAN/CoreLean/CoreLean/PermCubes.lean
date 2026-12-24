@@ -1,4 +1,8 @@
-import CoreLean.PermSeq
+module
+
+public import CoreLean.PermSeq
+
+@[expose] public section
 
 /-! # The cubes of the walk grid and the partition of unity under `θ_σ`
 

@@ -1,4 +1,8 @@
-import CoreLean.RetainedUnitReblockTransfer
+module
+
+public import CoreLean.RetainedUnitReblockTransfer
+
+@[expose] public section
 
 /-! # `thm:unit-lattice`(i): the Landau theorem at the background
 

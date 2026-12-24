@@ -1,4 +1,8 @@
-import CoreLean.US8b
+module
+
+public import CoreLean.US8b
+
+@[expose] public section
 
 /-! # `lem:unit-second-entry`, US8c: the entries of the operator of the term of the current
 

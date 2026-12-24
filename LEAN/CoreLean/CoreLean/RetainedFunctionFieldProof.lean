@@ -1,4 +1,8 @@
-import CoreLean.RetainedFunctionField
+module
+
+public import CoreLean.RetainedFunctionField
+
+@[expose] public section
 
 /-! Assembly of the concrete function-field estimates. -/
 

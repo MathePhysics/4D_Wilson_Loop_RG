@@ -1,5 +1,9 @@
-import CoreLean.WalkDirichletBlockDifference
-import CoreLean.WalkProjDiffRho
+module
+
+public import CoreLean.WalkDirichletBlockDifference
+public import CoreLean.WalkProjDiffRho
+
+@[expose] public section
 
 /-! Quantitative comparison of the retained block inverses near a cube. -/
 

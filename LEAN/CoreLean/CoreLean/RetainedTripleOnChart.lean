@@ -1,7 +1,11 @@
-import CoreLean.RetainedTripleSourceEstimates
-import CoreLean.RetainedTripleFixedConsequences
-import CoreLean.RetainedTripleSolutionConsequences
-import CoreLean.RetainedTripleUniformBudget
+module
+
+public import CoreLean.RetainedTripleSourceEstimates
+public import CoreLean.RetainedTripleFixedConsequences
+public import CoreLean.RetainedTripleSolutionConsequences
+public import CoreLean.RetainedTripleUniformBudget
+
+@[expose] public section
 
 /-! The complete physical conclusion of point 25 on its regional chart. -/
 

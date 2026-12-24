@@ -1,6 +1,10 @@
-import CoreLean.LACubeReal
-import CoreLean.BGC1
-import CoreLean.CubeGaugeProof
+module
+
+public import CoreLean.BGC1
+public import CoreLean.CubeGaugeProof
+public import CoreLean.LACubeTerms
+
+@[expose] public section
 
 /-! # The data of a cube at the background
 

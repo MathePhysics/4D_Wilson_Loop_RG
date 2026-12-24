@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.ForMathlib.Data.ZMod.ValMinAbs
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochKernel
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Stencil
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.Data.ZMod.ValMinAbs
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochKernel
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Stencil
+
+@[expose] public section
 
 /-!
 # Limit kernels, and the kernels of stencils on tori in fundamental charts

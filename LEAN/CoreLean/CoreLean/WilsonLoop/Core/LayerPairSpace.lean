@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.Core.PairSpace
+module
+
+public import CoreLean.WilsonLoop.Core.PairSpace
+
+@[expose] public section
 
 /-!
 # The space of pairs of several scales

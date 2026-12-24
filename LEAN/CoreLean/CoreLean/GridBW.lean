@@ -1,6 +1,10 @@
-import CoreLean.GridLW
-import CoreLean.BlockWalksFinal
-import CoreLean.WalkTrip3
+module
+
+public import CoreLean.BlockWalksFinal
+public import CoreLean.WalkTrip3
+public import CoreLean.GridGWDir2
+
+@[expose] public section
 
 /-! # Products of three families under grid maps
 

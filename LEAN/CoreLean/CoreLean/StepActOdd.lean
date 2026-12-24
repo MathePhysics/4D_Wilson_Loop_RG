@@ -8,9 +8,13 @@
   potentials for `|u| < R'`, `R' > R ≥ 1`, then the bound of `lem:marked-activity` holds with `‖𝒳^ev‖ + R⁻¹‖𝒳^od‖` in the place of
   `‖𝒳_{𝔊'}‖`.
 -/
-import CoreLean.StepActLin
-import CoreLean.StepActMeanW
-import CoreLean.OddFactors
+module
+
+public import CoreLean.OddFactors
+public import CoreLean.StepActLin
+public import CoreLean.StepActMeanW
+
+@[expose] public section
 
 open Set MeasureTheory Filter
 open scoped Classical Matrix Matrix.Norms.L2Operator Topology

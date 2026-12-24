@@ -1,7 +1,11 @@
-import Mathlib.Algebra.MonoidAlgebra.MapDomain
-import Mathlib.Analysis.Fourier.FiniteAbelian.PontryaginDuality
-import Mathlib.RepresentationTheory.Invariants
-import CoreLean.WilsonLoop.ForMathlib.RingTheory.Idempotents
+module
+
+public import Mathlib.Algebra.MonoidAlgebra.MapDomain
+public import Mathlib.Analysis.Fourier.FiniteAbelian.PontryaginDuality
+public import Mathlib.RepresentationTheory.Invariants
+public import CoreLean.WilsonLoop.ForMathlib.RingTheory.Idempotents
+
+@[expose] public section
 
 /-!
 # The character idempotents of the group algebra of a finite abelian group

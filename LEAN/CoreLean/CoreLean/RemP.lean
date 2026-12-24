@@ -1,7 +1,11 @@
-import CoreLean.ReblockOps
-import CoreLean.RemJac2
-import CoreLean.RemGauge
-import CoreLean.RetainedHaarHolo
+module
+
+public import CoreLean.ReblockOps
+public import CoreLean.RemJac2
+public import CoreLean.RemGauge
+public import CoreLean.RetainedHaarHolo
+
+@[expose] public section
 
 /-! # `def:fluctuation-remainder`: the remainder `𝐏^{(n)}(g; A)` of the fluctuation
 

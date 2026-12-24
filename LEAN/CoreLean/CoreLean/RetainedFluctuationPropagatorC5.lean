@@ -1,5 +1,9 @@
-import CoreLean.RetainedFluctuationPropagatorFirstCorrectionCutoff
-import CoreLean.RetainedFluctuationPropagatorSecondCorrectionCutoff
+module
+
+public import CoreLean.RetainedFluctuationPropagatorFirstCorrectionCutoff
+public import CoreLean.RetainedFluctuationPropagatorSecondCorrectionCutoff
+
+@[expose] public section
 
 /-! The weighted cutoff estimate of the corrected Green function. -/
 

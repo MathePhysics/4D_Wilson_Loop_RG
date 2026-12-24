@@ -1,4 +1,8 @@
-import CoreLean.SecondEntry3
+module
+
+public import CoreLean.SecondEntry1
+
+@[expose] public section
 
 /-! # `lem:second-entry`, SE4: the units read the source through its `1`-form on the cube
 

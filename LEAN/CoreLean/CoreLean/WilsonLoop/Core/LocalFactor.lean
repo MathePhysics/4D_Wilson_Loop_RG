@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.Core.ActivityMarks
-import CoreLean.WilsonLoop.Core.ActivitySumBounds
-import CoreLean.WilsonLoop.Core.FurtherPotentials
+module
+
+public import CoreLean.WilsonLoop.Core.ActivityMarks
+public import CoreLean.WilsonLoop.Core.ActivitySumBounds
+public import CoreLean.WilsonLoop.Core.FurtherPotentials
+
+@[expose] public section
 
 /-!
 # Local factors and data with other potentials and marked factors

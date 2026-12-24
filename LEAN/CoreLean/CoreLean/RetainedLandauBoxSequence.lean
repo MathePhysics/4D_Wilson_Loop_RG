@@ -1,5 +1,9 @@
-import CoreLean.RetainedLandauBoxGeometry
-import CoreLean.LocalSeq
+module
+
+public import CoreLean.RetainedLandauBoxGeometry
+public import CoreLean.LocalSeq
+
+@[expose] public section
 
 /-! The separated sequence of domains for the box gauge. -/
 

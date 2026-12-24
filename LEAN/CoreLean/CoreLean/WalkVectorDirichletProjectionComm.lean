@@ -1,6 +1,10 @@
-import CoreLean.WalkVectorDirichletCutoff
-import CoreLean.WalkVectorDirichletFactors
-import CoreLean.WalkBBSingle
+module
+
+public import CoreLean.WalkVectorDirichletCutoff
+public import CoreLean.WalkVectorDirichletFactors
+public import CoreLean.WalkBBSingle
+
+@[expose] public section
 
 /-! The local projection commutator with a retained walk cutoff. -/
 

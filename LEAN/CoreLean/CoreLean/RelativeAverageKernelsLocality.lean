@@ -4,7 +4,11 @@
 Part 7 of the declarations of `RelativeAverageKernels`, which imports all parts; the parts are a linear chain in the
 original order.
 -/
-import CoreLean.RelativeAverageKernelsTransports
+module
+
+public import CoreLean.RelativeAverageKernelsTransports
+
+@[expose] public section
 
 open Matrix NormedSpace Filter Topology Metric
 open scoped Matrix.Norms.L2Operator
@@ -110,7 +114,7 @@ theorem forms_local (h nl : ℕ) (μ : Fin 4) (nn : ℕ → ℕ) [∀ l, NeZero 
       obtain ⟨hm, hm'⟩ := box_bond (hn l) hb
       obtain ⟨x'', hx'', r0, r1, rfl⟩ := box_site (hn l) (base l) hx q0 q1 hb
       -- the bond `(x'', ν)` of the box is `x + Lˡm` with `m = rep(img x, z)`; its blocks lie in those of `c'`
-      have hxl := lat_succ_le hx
+      have hxl := CoreLean.AxialStraightLattice.lat_le hx
       set m := rep (img h (base l) l x) h (img h (base l) l x'')
       have hx''eq : img h (base l) l x'' = img h (base l) l (x + Lz h ^ l • m) := by
         rw [← img_add (base l) hxl, StraightExtension.ofs_rep]
@@ -302,7 +306,7 @@ theorem background_lip (h : ℕ) (hh : 1 ≤ h) :
       (fun l hl ρ x hx q0 q1 => ((hdat l hl ρ x hx q0 q1).2.2 a₃).2) (fun l hl x hx q0 => hgr l hl x hx q0 a₃)
       (hg0 a₃) ha ht.le he (hec.trans (k4.trans (by linarith))) (by linarith) hCEb hC₁bt (hB0 a₃ ha₃) l hl ρ x hx q0 q1
     have hBt8 : ‖Complex.I • Bt‖ ≤ 1 / 4 := by
-      rw [norm_I_smul']
+      rw [CoreLean.norm_I_smul]
       have h1 : (4 * C₁b + 4) * t * (Lr ^ (nl - l))⁻¹ ≤ (4 * C₁b + 4) * t :=
         mul_le_of_le_one_right (by positivity) (hp1 (nl - l))
       linarith only [hBtn, h1, hC₁bt]
@@ -477,7 +481,7 @@ theorem fluct_holo (h : ℕ) (hh : 1 ≤ h) :
       (fun l hl ρ x hx q0 q1 => ((hdat l hl ρ x hx q0 q1).2.2 a₃).2) (fun l hl x hx q0 => hgr l hl x hx q0 a₃)
       (hg0 a₃) ha ht.le he (hec.trans (k4.trans (by linarith))) (by linarith) hCEb hC₁bt (hB0 a₃ ha₃) l hl ρ x hx q0 q1
     have hBt8 : ‖Complex.I • Bt‖ ≤ 1 / 4 := by
-      rw [norm_I_smul']
+      rw [CoreLean.norm_I_smul]
       have h1 : (4 * C₁b + 4) * t * (Lr ^ (nl - l))⁻¹ ≤ (4 * C₁b + 4) * t :=
         mul_le_of_le_one_right (by positivity) (hp1 (nl - l))
       nlinarith

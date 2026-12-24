@@ -1,4 +1,8 @@
-import CoreLean.WalkCount
+module
+
+public import CoreLean.WalkCount
+
+@[expose] public section
 
 /-! The degree of the scalar walk graph. -/
 

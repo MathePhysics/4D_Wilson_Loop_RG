@@ -1,6 +1,10 @@
-import CoreLean.LASeqZeta
-import CoreLean.LAHatCells
-import CoreLean.LAConstituents
+module
+
+public import CoreLean.LAConstituents
+public import CoreLean.LACentres
+public import CoreLean.LASeqZeta
+
+@[expose] public section
 
 /-! # The indices of the partition under a grid map
 

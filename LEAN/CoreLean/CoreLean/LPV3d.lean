@@ -1,4 +1,8 @@
-import CoreLean.LPV3c
+module
+
+public import CoreLean.LPV3c
+
+@[expose] public section
 
 /-! # `lem:layer-pair`(vi), LPV3d: the statement
 

@@ -1,6 +1,11 @@
-import Mathlib.Analysis.Complex.Polynomial.Basic
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Average
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Unitary
+module
+
+public import Mathlib.Analysis.Complex.Polynomial.Basic
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Average
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Unitary
+public import Mathlib.RingTheory.DedekindDomain.Basic
+
+@[expose] public section
 
 /-!
 # Schur orthogonality for representations of compact groups

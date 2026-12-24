@@ -1,4 +1,8 @@
-import CoreLean.MW2f3a
+module
+
+public import CoreLean.MW2f3a
+
+@[expose] public section
 
 /-! # `lem:minimiser-walks`(iv): the covariance (W2) of a term `Δ^{(2)}_κ`
 

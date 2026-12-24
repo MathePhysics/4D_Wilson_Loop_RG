@@ -1,4 +1,8 @@
-import CoreLean.BlockHolonomiesII
+module
+
+public import CoreLean.BlockHolonomiesII
+
+@[expose] public section
 
 /-! The Hilbert–Schmidt strip comparison for neighbouring staircase paths
 that end at the same site. Only the coordinates traversed before the step

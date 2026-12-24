@@ -8,9 +8,13 @@
 * `Zc`: the coefficients of `𝒵` (`coeffOf`), with `hZrep` (`Zop_rep`) and the bound `Zc_norm_le`:
   `‖𝒵_e(z)‖ ≤ C_𝒵α₁L⁴a_{j(z)}^{-2}`, `C_𝒵 = 4√N(1451520N√N + 600)`.
 -/
-import CoreLean.SFInterchange
-import CoreLean.SFLocalCoeff
-import CoreLean.CurrentExpansion
+module
+
+public import CoreLean.SFInterchange
+public import CoreLean.SFLocalCoeff
+public import CoreLean.CurrentExpansion
+
+@[expose] public section
 
 open Finset Matrix
 open scoped Matrix.Norms.L2Operator
@@ -139,10 +143,6 @@ lemma castS_sub (w w' : Fin 4 → ℤ) : castS (n := NF) (w - w') = castS w - ca
 
 lemma castS_zero' : castS (n := NF) (0 : Fin 4 → ℤ) = 0 := by funext ν; simp [castS]
 
-lemma e4_mem_Eoff (a : Fin 4) : e4 a ∈ Eoff := by
-  refine Fintype.mem_piFinset.2 fun κ => ?_
-  simp only [e4, Pi.single_apply, Finset.mem_Icc]; split_ifs <;> norm_num
-
 lemma neg_e4_mem_Eoff (a : Fin 4) : -e4 a ∈ Eoff := by
   refine Fintype.mem_piFinset.2 fun κ => ?_
   simp only [e4, Pi.neg_apply, Pi.single_apply, Finset.mem_Icc]; split_ifs <;> norm_num
@@ -152,9 +152,6 @@ lemma e4_sub_mem_Eoff {a b : Fin 4} (hab : a ≠ b) : e4 a - e4 b ∈ Eoff := by
   simp only [e4, Pi.sub_apply, Pi.single_apply, Finset.mem_Icc]
   split_ifs with h1 h2 <;> first | norm_num | exact absurd (h1.symm.trans h2) hab
 
-lemma zero_mem_Eoff : (0 : Fin 4 → ℤ) ∈ Eoff := by
-  refine Fintype.mem_piFinset.2 fun κ => ?_; simp
-
 section Agree
 
 variable {S}
@@ -162,14 +159,14 @@ variable {S}
 lemma agree0 {u u' : Fin 4 → Site NF → Mat} {z : Site NF}
     (hag : ∀ e ∈ (Eoff : Finset (Fin 4 → ℤ)), ∀ k, u k (z + castS (n := NF) e) = u' k (z + castS (n := NF) e))
     (k : Fin 4) : u k z = u' k z := by
-  have h := hag 0 zero_mem_Eoff k
+  have h := hag 0 CoreLean.LocalLaplacian.zero_mem_Eoff k
   rw [castS_zero', add_zero] at h
   exact h
 
 lemma agreeP {u u' : Fin 4 → Site NF → Mat} {z : Site NF}
     (hag : ∀ e ∈ (Eoff : Finset (Fin 4 → ℤ)), ∀ k, u k (z + castS (n := NF) e) = u' k (z + castS (n := NF) e))
     (a k : Fin 4) : u k (z + unit NF a) = u' k (z + unit NF a) := by
-  have h := hag (e4 a) (e4_mem_Eoff a) k
+  have h := hag (e4 a) (CoreLean.LocalLaplacian.e4_mem a) k
   rw [castS_e4] at h
   exact h
 
@@ -285,9 +282,6 @@ theorem Zc_norm_le (G : GaugeGroup N) [NeZero N] (hG : G.LieInput) (hRML : (S.L 
 /-- The number `C_𝒵 = 23040√N(252N√N + 60)`. -/
 def CZ (N : ℕ) : ℝ := 23040 * Real.sqrt N * (252 * N * Real.sqrt N + 60)
 
-lemma card_Eoff : (Eoff : Finset (Fin 4 → ℤ)).card = 81 := by
-  simp [Eoff, Fintype.card_piFinset]
-
 /-- **The hypothesis `hZs` of `lem:sf-local` for `𝒵`**: on the box `Q₈` about a site of a scale `j ≥ 2`,
 `a_j²Σ_e‖𝒵_e‖ ≤ 81C_𝒵α₁L⁶ ≤ 1/4`. -/
 theorem hZs_Zc (G : GaugeGroup N) [NeZero N] (hG : G.LieInput) (hRML : (S.L : ℝ) < RMS)
@@ -317,7 +311,7 @@ theorem hZs_Zc (G : GaugeGroup N) [NeZero N] (hG : G.LieInput) (hRML : (S.L : �
         unfold CZ; linarith
     _ = 81 * CZ N * α₁ * (S.L : ℝ) ^ 4 *
           (((S.L : ℝ) ^ jj x) ^ 2 * (((S.L : ℝ) ^ jj (castS (n := NF) z))⁻¹) ^ 2) := by
-        rw [Finset.sum_const, card_Eoff, nsmul_eq_mul]; push_cast; ring
+        rw [Finset.sum_const, CoreLean.LocalLaplacian.card_Eoff, nsmul_eq_mul]; push_cast; ring
     _ ≤ 81 * CZ N * α₁ * (S.L : ℝ) ^ 4 * (S.L : ℝ) ^ 2 := by gcongr
     _ ≤ 1 / 4 := by nlinarith
 

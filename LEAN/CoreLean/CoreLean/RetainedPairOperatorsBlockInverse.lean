@@ -1,5 +1,9 @@
-import CoreLean.RetainedPairOperatorsStatement
-import CoreLean.PairDirichletLayerSolve
+module
+
+public import CoreLean.RetainedPairOperatorsStatement
+public import CoreLean.PairDirichletLayerSolve
+
+@[expose] public section
 
 /-! Physical entries and weighted bounds for the four layer inverses. -/
 

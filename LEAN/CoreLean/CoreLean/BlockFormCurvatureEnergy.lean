@@ -1,5 +1,9 @@
-import CoreLean.BlockFormBumpTest
-import CoreLean.SFHessComp
+module
+
+public import CoreLean.BlockFormBumpTest
+public import CoreLean.SFHessComp
+
+@[expose] public section
 
 /-! The curvature contribution to the test-field energy from the scaled
 plaquette bound on the actual fine lattice. -/
@@ -145,7 +149,7 @@ private theorem hessian_row_le [NeZero N] {G : GaugeGroup N} (hG : G.LieInput)
         neighborMass S f x
       field_simp
 
-private noncomputable def fineSiteWeight (x : Fine) : ℝ :=
+noncomputable def fineSiteWeight (x : Fine) : ℝ :=
   a ^ 4 * (sp S.L S.k (jₓ x) ^ 2)⁻¹
 
 /-- The scale-weighted squared norm of a fine `1`-form. -/
@@ -248,7 +252,7 @@ theorem curvature_energy_le_weighted_on [NeZero N] {G : GaugeGroup N} (hG : G.Li
       K * (fineSiteWeight S x * hs (f i x) * neighborMass S f x) := by
     by_cases hx : x ∈ bondsOf D i
     swap
-    · simp [hfD i x hx, ntr, RegularAverages.hs_zero']
+    · simp [hfD i x hx, ntr, CoreLean.SupportCont.hs_zero]
     rw [norm_mul, norm_pow, Complex.norm_real, Real.norm_of_nonneg ha.le]
     have hh := (hs_le_opNorm (NeZero.pos N) (H i x)).trans
       (hessian_row_le S hG hRM U hU hε hsmall hP f i x hx)

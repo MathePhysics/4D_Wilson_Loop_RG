@@ -10,7 +10,11 @@ and `Δ_𝐔 F λ` at `x`.
   `y(y' - v)`; `j(y') ≥ 1`: `Δ̃(y')`);
 * `DF_fw`, `DF_bw`, `FD_fw`, `FD_bw`, `LapF`: the bounds of `lem:walk-units`(i) in the frame.
 -/
-import CoreLean.WalkOps
+module
+
+public import CoreLean.WalkOps
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator
@@ -235,7 +239,7 @@ lemma single_supp_bd {y' : Site (SequenceAverages.N0 T)} (ν : Fin 4) {w : Site 
     · rw [Pi.single_eq_of_ne hne]; rfl
   · rcases eq_or_ne μ ν with rfl | hne
     · rw [Pi.single_eq_same]; exact hbd x'
-    · rw [Pi.single_eq_of_ne hne]; simp only [Pi.zero_apply, RegularAverages.hs_zero']; exact hΛ
+    · rw [Pi.single_eq_of_ne hne]; simp only [Pi.zero_apply, CoreLean.SupportCont.hs_zero]; exact hΛ
 /-- **`lem:walk-units`(i), `FD_{𝐔,ν}λ`**: with `|∂_νh| ≤ m₁` everywhere,
 `|(hG'(hD_{𝐔,ν}λ))(x)| ≤ 8e^{(7/8)δ(L+2)}C_va_je^{-(7/8)δd}Λ + e^{(7/8)δ(L+2)}C_va_j²e^{-(7/8)δd}2m₁Λ`. -/
 theorem FD_fw (H : ScalarHyp T X α₁ W η ΩD δ) (h : Site (SequenceAverages.N0 T) → ℝ) (hh1 : ∀ z, |h z| ≤ 1)
@@ -352,7 +356,7 @@ theorem LapF {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.N0 T) 
   refine (RegularAverages.hs_sub_le' _ _).trans (add_le_add ?_ ?_)
   · have := hs_real_smul_le (h x) 1 (hh1 x) _ hl
     linarith
-  · refine (hs_sum_le _ _).trans ?_
+  · refine (CoreLean.RegularAverages.hs_sum_le _ _).trans ?_
     refine (Finset.sum_le_sum (g := fun _ : Fin 4 => m1 * G1 + m1 * G2 + m2 * G3) fun μ _ => ?_).trans
       (le_of_eq ?_)
     · refine (hs_add_le _ _).trans (add_le_add ((hs_add_le _ _).trans (add_le_add ?_ ?_)) ?_)
@@ -382,7 +386,7 @@ theorem frame_sum (S : Blocks.DomSeq n) (A : Module.End ℂ (Site n → Mat)) (x
   split_ifs with hb
   · refine hbd z hz x' ?_
     rw [← hb]; exact Finset.mem_filter.2 ⟨Finset.mem_univ _, by rw [sc_bc]; rfl⟩
-  · rw [RegularAverages.hs_zero']; exact hΛ z
+  · rw [CoreLean.SupportCont.hs_zero]; exact hΛ z
 
 end Sum
 

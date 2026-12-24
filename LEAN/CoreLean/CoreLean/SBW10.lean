@@ -1,6 +1,10 @@
-import CoreLean.SBW9
-import CoreLean.LocalUnitsLoc
-import CoreLean.WalkW1Bound
+module
+
+public import CoreLean.SBW9
+public import CoreLean.LocalUnitsLoc
+public import CoreLean.WalkW1Bound
+
+@[expose] public section
 
 /-! # `lem:scalar-block-inverse-walks`: the locality of the local block inverse
 

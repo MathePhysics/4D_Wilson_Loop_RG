@@ -1,5 +1,9 @@
-import CoreLean.RetainedLandauBoxRegular
-import CoreLean.RelativeAverageG
+module
+
+public import CoreLean.RetainedLandauBoxRegular
+public import CoreLean.RelativeAverageG
+
+@[expose] public section
 
 /-! The small G-valued field on the auxiliary torus prior to axial gauging. -/
 

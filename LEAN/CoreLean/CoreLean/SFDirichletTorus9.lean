@@ -4,8 +4,12 @@ operators of the domain (`PsD`, `GsD`, `RsD`, `DeltaAD`, the block inverse on `�
 domain `Ω_D`, and `Ω_1 ⊂ Ω_D⁻` (`hwide`); the proofs are those of the torus with the bridges `ops_bridge_dir` and
 `vecHyp_dir`.
 -/
-import CoreLean.SFDirichletTorus8
-import CoreLean.SFTUReal
+module
+
+public import CoreLean.SFDirichletTorus8
+public import CoreLean.SFTUReal
+
+@[expose] public section
 
 open Finset Matrix
 open scoped Matrix.Norms.L2Operator
@@ -181,7 +185,7 @@ theorem TU_pos_dir (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : GaugeGroup 
       SequenceAverages.Qseq S (fun _ => True) (fun W => LogM (W : Mat)) (cfgX X) J cb := fun cb =>
     (hQr S rfl hRM2' hn H.hX H.hα0 hXr (lt_of_lt_of_le hαc ((min_le_right _ _).trans (min_le_right _ _))) J hJ cb).1
   have him := TU_pair_im_dir S hG X (Wf S (cfgX X)) hU hW (H.hK (N := N)) hb J hJh
-    (fun μ x => AverageHolo.lie_subset_lieC' (hJ μ x)) hQh
+    (fun μ x => CoreLean.GaugeGroup.lie_subset_lieC (hJ μ x)) hQh
   rw [pair1V_eq_pair1 S hJh]
   refine ⟨by rw [Complex.mul_im, him, Complex.natCast_im]; ring, ?_⟩
   rw [← pair1V_eq_pair1 S hJh]

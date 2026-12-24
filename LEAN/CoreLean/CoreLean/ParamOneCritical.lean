@@ -1,7 +1,11 @@
-import CoreLean.ParamZUniv
-import CoreLean.ParamMatch
-import CoreLean.TripleZBridge
-import CoreLean.ParamFinalJ
+module
+
+public import CoreLean.ParamZUniv
+public import CoreLean.ParamMatch
+public import CoreLean.TripleZBridge
+public import CoreLean.ParamFinalJ
+
+@[expose] public section
 
 /-! # `lem:remainder-local`(i), RL3-4: `ℋ_n((1, …, 1); 𝔟)` is the field of `prop:action-fluctuation`
 

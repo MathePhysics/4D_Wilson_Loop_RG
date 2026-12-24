@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.Core.GaussianNormalisationLatticeSymm
-import CoreLean.WilsonLoop.Core.TorusSequenceDilation
-import CoreLean.WilsonLoop.Core.UnitDataDilation
+module
+
+public import CoreLean.WilsonLoop.Core.GaussianNormalisationLatticeSymm
+public import CoreLean.WilsonLoop.Core.TorusSequenceDilation
+public import CoreLean.WilsonLoop.Core.UnitDataDilation
+
+@[expose] public section
 
 /-!
 # `Z^{(n)}` of a torus in two readings of its lattices

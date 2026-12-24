@@ -1,4 +1,8 @@
-import CoreLean.GridU1
+module
+
+public import CoreLean.GridU1
+
+@[expose] public section
 
 /-! # The map `C` of the unit form at corresponding bonds of two sequences
 
@@ -90,37 +94,38 @@ variable [NeZero N]
 /-- **`C` at corresponding bonds of two sequences**: for configurations and forms agreeing on the box of the radius
 `R ≥ 8h + 2` around the sites, with the bonds of `𝖻^*(𝒪)` in the box corresponding, the bond central for `𝖼(𝒪)` in
 both sequences or in neither, and `2(7h + 2) < N`. -/
-theorem CmapV_corr (S S' : SeqDom) (n : ℕ) (hn : n < S.k) (hn' : n < S'.k) (hhh : hS S' = hS S)
+theorem CmapV_corr {σ : Equiv.Perm (Fin 4)} (S S' : SeqDom) (n : ℕ) (hn : n < S.k) (hn' : n < S'.k) (hhh : hS S' = hS S)
     (V : Config N (nn (hS S) S.mT S.k n)) (V' : Config N (nn (hS S') S'.mT S'.k n))
     (B : Form1 N (nn (hS S) S.mT S.k n)) (B' : Form1 N (nn (hS S') S'.mT S'.k n)) (μ : Fin 4)
     (z : Site (nn (hS S) S.mT S.k n)) (z' : Site (nn (hS S') S'.mT S'.k n)) (R : ℕ) (hR : 8 * hS S + 2 ≤ R)
     (hRn : 2 * ((7 * hS S + 2 : ℕ) : ℤ) < (nn (hS S) S.mT S.k n : ℤ))
     (hRn' : 2 * ((7 * hS S + 2 : ℕ) : ℤ) < (nn (hS S') S'.mT S'.k n : ℤ))
-    (hV : AgreeOn V V' z z' R)
-    (hB : ∀ v : Fin 4 → ℤ, (∀ i, |v i| ≤ (R : ℤ)) → ∀ ν, B' ν (ofs z' v) = B ν (ofs z v))
+    (hV : AgreeP σ V V' z z' R)
+    (hB : ∀ v : Fin 4 → ℤ, (∀ i, |v i| ≤ (R : ℤ)) → ∀ ν, B' (σ ν) (ofs z' (v ∘ σ.symm)) = B ν (ofs z v))
     (hstar : ∀ v : Fin 4 → ℤ, (∀ i, |v i| ≤ (R : ℤ)) → ∀ ν,
-      ((ν, ofs z' v) ∈ bStarO S' n ↔ (ν, ofs z v) ∈ bStarO S n))
-    (hcO : (∃ c ∈ cO S n, cb (hS S) S.mT S.k n c = (μ, z)) ↔ (∃ c' ∈ cO S' n, cb (hS S') S'.mT S'.k n c' = (μ, z'))) :
-    CmapV S' n V' B' μ z' = CmapV S n V B μ z := by
+      ((σ ν, ofs z' (v ∘ σ.symm)) ∈ bStarO S' n ↔ (ν, ofs z v) ∈ bStarO S n))
+    (hcO : (∃ c ∈ cO S n, cb (hS S) S.mT S.k n c = (μ, z)) ↔ (∃ c' ∈ cO S' n, cb (hS S') S'.mT S'.k n c' = (σ μ, z'))) :
+    CmapV S' n V' B' (σ μ) z' = CmapV S n V B μ z := by
   classical
   -- the restrictions to `𝖻^*(𝒪)` agree on the box
   have hBs : ∀ v : Fin 4 → ℤ, (∀ i, |v i| ≤ (R : ℤ)) → ∀ ν,
-      restrictStarV S' n B' ν (ofs z' v) = restrictStarV S n B ν (ofs z v) := fun v hv ν => by
-    show (if (ν, ofs z' v) ∈ bStarO S' n then B' ν (ofs z' v) else 0) =
+      restrictStarV S' n B' (σ ν) (ofs z' (v ∘ σ.symm)) = restrictStarV S n B ν (ofs z v) := fun v hv ν => by
+    show (if (σ ν, ofs z' (v ∘ σ.symm)) ∈ bStarO S' n then B' (σ ν) (ofs z' (v ∘ σ.symm)) else 0) =
       (if (ν, ofs z v) ∈ bStarO S n then B ν (ofs z v) else 0)
     by_cases h : (ν, ofs z v) ∈ bStarO S n
     · rw [if_pos ((hstar v hv ν).2 h), if_pos h, hB v hv ν]
     · rw [if_neg (fun h' => h ((hstar v hv ν).1 h')), if_neg h]
-  show (restrictStarV S' n B' - hmapV S' n V' _) μ z' = (restrictStarV S n B - hmapV S n V _) μ z
+  show (restrictStarV S' n B' - hmapV S' n V' _) (σ μ) z' = (restrictStarV S n B - hmapV S n V _) μ z
   rw [Pi.sub_apply, Pi.sub_apply, Pi.sub_apply, Pi.sub_apply]
   have h0 := hBs 0 (fun i => by simp) μ
-  rw [ofs_zero, ofs_zero] at h0
+  have hz0 : (0 : Fin 4 → ℤ) ∘ σ.symm = 0 := rfl
+  rw [hz0, ofs_zero, ofs_zero] at h0
   rw [h0]
   congr 1
   by_cases hex : ∃ c ∈ cO S n, cb (hS S) S.mT S.k n c = (μ, z)
   · obtain ⟨c, hc, hcb⟩ := hex
     obtain ⟨c', hc', hcb'⟩ := hcO.1 ⟨c, hc, hcb⟩
-    rw [hmapV_at_of S' n V' _ hn' hc' (b := (μ, z')) hcb', hmapV_at_of S n V _ hn hc (b := (μ, z)) hcb]
+    rw [hmapV_at_of S' n V' _ hn' hc' (b := (σ μ, z')) hcb', hmapV_at_of S n V _ hn hc (b := (μ, z)) hcb]
     obtain ⟨ec, e1⟩ := cm_of_cb S n hcb
     obtain ⟨ec', e2⟩ := cm_of_cb S' n hcb'
     have hhz : ((hS S' : ℕ) : ℤ) = ((hS S : ℕ) : ℤ) := by rw [hhh]
@@ -134,31 +139,33 @@ theorem CmapV_corr (S S' : SeqDom) (n : ℕ) (hn : n < S.k) (hn' : n < S'.k) (hh
         · rw [Pi.single_eq_of_ne hi, abs_zero]; positivity
       push_cast
       omega
+    have hw₀' : -(Pi.single (σ μ) ((hS S : ℕ) : ℤ)) = w₀ ∘ σ.symm := (neg_single_comp_symm σ μ _).symm
+    rw [hw₀'] at e2
     have hVs := hV.shift w₀ (7 * hS S + 2) hw
     have hBs' : ∀ v : Fin 4 → ℤ, (∀ i, |v i| ≤ ((7 * hS S + 2 : ℕ) : ℤ)) → ∀ ν,
-        restrictStarV S' n B' ν (ofs (ofs z' w₀) v) = restrictStarV S n B ν (ofs (ofs z w₀) v) := fun v hv ν => by
+        restrictStarV S' n B' (σ ν) (ofs (ofs z' (w₀ ∘ σ.symm)) (v ∘ σ.symm)) = restrictStarV S n B ν (ofs (ofs z w₀) v) := fun v hv ν => by
       rw [ofs_ofs, ofs_ofs]
-      refine hBs _ (fun i => ?_) ν
+      refine hBs (w₀ + v) (fun i => ?_) ν
       have h1 := hw i
       have h2 := hv i
       rw [Pi.add_apply]
       exact (abs_add_le _ _).trans (by omega)
     have hq : qc V' (cm (hS S') S'.mT S'.k n c') c'.1 (hS S') = qc V (cm (hS S) S.mT S.k n c) c.1 (hS S) := by
       rw [e1, e2, ec, ec']
-      exact (congrArg (qc V' (ofs z' w₀) μ) hhh).trans (qc_agree hVs (hS S) le_rfl hRn hRn' μ)
+      exact (congrArg (qc V' (ofs z' (w₀ ∘ σ.symm)) (σ μ)) hhh).trans (qc_agreeP hVs (hS S) le_rfl hRn hRn' μ)
     have hQ : Qt V' (cm (hS S') S'.mT S'.k n c') c'.1 (hS S') (restrictStarV S' n B') =
         Qt V (cm (hS S) S.mT S.k n c) c.1 (hS S) (restrictStarV S n B) := by
       rw [e1, e2, ec, ec']
-      exact (congrArg (fun h => Qt V' (ofs z' w₀) μ h (restrictStarV S' n B')) hhh).trans
-        (Qpl_agree hVs (hS S) le_rfl hRn hRn' hBs' μ)
+      exact (congrArg (fun h => Qt V' (ofs z' (w₀ ∘ σ.symm)) (σ μ) h (restrictStarV S' n B')) hhh).trans
+        (Qpl_agreeP hVs (hS S) le_rfl hRn hRn' hBs' μ)
     show Ring.inverse (((2 * hS S' + 1 : ℕ) : ℂ) • qc V' (cm (hS S') S'.mT S'.k n c') c'.1 (hS S'))
         ((((2 * hS S' + 1 : ℕ) : ℂ)) • Qt V' (cm (hS S') S'.mT S'.k n c') c'.1 (hS S') (restrictStarV S' n B')) =
       Ring.inverse (((2 * hS S + 1 : ℕ) : ℂ) • qc V (cm (hS S) S.mT S.k n c) c.1 (hS S))
         ((((2 * hS S + 1 : ℕ) : ℂ)) • Qt V (cm (hS S) S.mT S.k n c) c.1 (hS S) (restrictStarV S n B))
     rw [hq, hQ, hhh]
-  · have hex' : ¬ ∃ c' ∈ cO S' n, cb (hS S') S'.mT S'.k n c' = (μ, z') := fun h => hex (hcO.2 h)
-    push_neg at hex hex'
-    rw [hmapV_at_none S' n V' _ (b := (μ, z')) hex', hmapV_at_none S n V _ (b := (μ, z)) hex]
+  · have hex' : ¬ ∃ c' ∈ cO S' n, cb (hS S') S'.mT S'.k n c' = (σ μ, z') := fun h => hex (hcO.2 h)
+    push Not at hex hex'
+    rw [hmapV_at_none S' n V' _ (b := (σ μ, z')) hex', hmapV_at_none S n V _ (b := (μ, z)) hex]
 
 end Corr
 

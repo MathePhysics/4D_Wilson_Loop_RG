@@ -1,4 +1,8 @@
-import CoreLean.GT1
+module
+
+public import CoreLean.GT1
+
+@[expose] public section
 
 /-! # `lem:g-walks`: the two parts of `T₅` as block bounds in the local sequence, all outputs
 

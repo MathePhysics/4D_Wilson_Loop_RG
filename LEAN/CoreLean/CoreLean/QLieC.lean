@@ -12,7 +12,11 @@ The averages of a sequence preserve the values in `𝔤^c` (BALABAN_CORE.tex `61
   `M^i(U)`, `i < j`, map forms with values in `𝔤^c` to forms with values in `𝔤^c`.
 * `hQpres_of_rays`: `Π_FQΠ = QΠ` for the compressions of a sequence, from `RayLieC` at the levels `j < k`.
 -/
-import CoreLean.SequenceOperators
+module
+
+public import CoreLean.SequenceOperators
+
+@[expose] public section
 
 open Filter Topology
 open scoped Matrix.Norms.L2Operator

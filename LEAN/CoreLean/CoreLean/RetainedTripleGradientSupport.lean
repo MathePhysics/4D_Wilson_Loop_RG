@@ -1,4 +1,8 @@
-import CoreLean.RetainedTripleGradientResponse
+module
+
+public import CoreLean.RetainedTripleGradientResponse
+
+@[expose] public section
 
 /-! The physical gradient depends only on the support restriction of the correction. -/
 

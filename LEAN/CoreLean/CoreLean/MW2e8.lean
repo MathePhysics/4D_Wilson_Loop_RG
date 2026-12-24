@@ -1,4 +1,8 @@
-import CoreLean.MW2e7
+module
+
+public import CoreLean.MW2e7
+
+@[expose] public section
 
 /-! # `lem:minimiser-walks`(iv): the data of a term at the bonds near its first cube
 

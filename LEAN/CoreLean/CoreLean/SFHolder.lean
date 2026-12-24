@@ -5,8 +5,12 @@ for `ζ` supported in `Δ̃(y)` with `|ζ| ≤ Z_∞` and the modulus `Z_β` at 
 modulus `Υ_v` at the scale `j` on the cube of the radius `2a_j` about `y`,
 `‖ζv‖^{(k)}_β ≤ (a_k/a_j)^β(Z_β + Z_∞)(2S_v + Υ_v)`.
 -/
-import CoreLean.SFSecond
-import CoreLean.HolderNorm
+module
+
+public import CoreLean.SFSecond
+public import CoreLean.HolderNorm
+
+@[expose] public section
 
 open Finset Matrix
 open scoped Matrix.Norms.L2Operator

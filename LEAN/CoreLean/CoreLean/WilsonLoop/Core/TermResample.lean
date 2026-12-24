@@ -1,9 +1,14 @@
-import CoreLean.WilsonLoop.Core.BoxWeight
-import CoreLean.WilsonLoop.Core.TermExpansion
-import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.WithDensityMap
-import CoreLean.WilsonLoop.ForMathlib.Probability.Kernel.Composition.MeasureCompProd
-import CoreLean.WilsonLoop.Lattice.ResampleComm
-import Mathlib.Probability.Kernel.Composition.WithDensity
+module
+
+public import CoreLean.WilsonLoop.Core.BoxWeight
+public import CoreLean.WilsonLoop.Core.TermExpansion
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.WithDensityMap
+public import CoreLean.WilsonLoop.ForMathlib.Probability.Kernel.Composition.MeasureCompProd
+public import CoreLean.WilsonLoop.Lattice.ResampleComm
+public import Mathlib.Probability.Kernel.Composition.WithDensity
+public import Mathlib.Probability.Kernel.Composition.IntegralCompProd
+
+@[expose] public section
 
 /-!
 # The operation `𝐑'_X` on the terms of an expansion

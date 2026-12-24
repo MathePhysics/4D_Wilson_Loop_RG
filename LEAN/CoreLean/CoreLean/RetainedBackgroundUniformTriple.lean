@@ -1,7 +1,11 @@
-import CoreLean.RetainedBackgroundTripleSolution
-import CoreLean.RetainedCriticalReference
-import CoreLean.RetainedDivergenceFixedPoints
-import CoreLean.RetainedNearbyCriticalUniform
+module
+
+public import CoreLean.RetainedBackgroundTripleSolution
+public import CoreLean.RetainedCriticalReference
+public import CoreLean.RetainedDivergenceFixedPoints
+public import CoreLean.RetainedNearbyCriticalUniform
+
+@[expose] public section
 
 /-! The uniform triple constants at the actual reference current. -/
 namespace CoreLean.RetainedVariational

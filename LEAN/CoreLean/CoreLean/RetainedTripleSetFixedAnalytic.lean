@@ -1,4 +1,8 @@
-import CoreLean.RetainedTripleSetGradientResponse
+module
+
+public import CoreLean.RetainedTripleSetGradientResponse
+
+@[expose] public section
 
 /-! Analytic selection for the physical forced triple on the selected rows. -/
 

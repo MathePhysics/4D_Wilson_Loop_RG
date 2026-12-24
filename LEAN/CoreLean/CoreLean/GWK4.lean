@@ -1,5 +1,9 @@
-import CoreLean.GWK3
-import CoreLean.LocalUnitsVLoc
+module
+
+public import CoreLean.GWK3
+public import CoreLean.LocalUnitsVLoc
+
+@[expose] public section
 
 /-! # `lem:g-walks`: the block bound and the locality of `K(h_□)G_□h_□`
 

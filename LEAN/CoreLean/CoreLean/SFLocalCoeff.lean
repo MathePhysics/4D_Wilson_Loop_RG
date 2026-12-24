@@ -8,7 +8,11 @@ The coefficients of a local operator of order zero on families of matrix fields,
 * `coeff_rep`: the representation; `coeffOf_norm_le`: the operator norm of a coefficient;
 * `norm_matOf_le`, `norm_vecOf_le`: `‖v_k‖ ≤ ‖v‖` (operator norm) and `‖v‖ ≤ √NΣ_k|v_k|`.
 -/
-import CoreLean.SFValueHigh
+module
+
+public import CoreLean.SFValueHigh
+
+@[expose] public section
 
 open Finset Matrix
 open scoped Matrix.Norms.L2Operator

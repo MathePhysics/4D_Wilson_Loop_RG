@@ -9,10 +9,14 @@ of the cube (`ScalarHyp` of `cube_fine_ops_U`).
 
 * `truncD_lieC`, `local_C_kernel`.
 -/
-import CoreLean.WalkBlockCoinc
-import CoreLean.SFDirichletBlock
-import CoreLean.SFDirichletCov
-import CoreLean.SFCovDischarge
+module
+
+public import CoreLean.WalkBlockCoinc
+public import CoreLean.SFDirichletBlock
+public import CoreLean.SFDirichletCov
+public import CoreLean.SFCovDischarge
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

@@ -1,6 +1,10 @@
-import CoreLean.NearDataF
-import CoreLean.NearDataTrans
-import CoreLean.RetainedLandauBoxAverages
+module
+
+public import CoreLean.NearDataF
+public import CoreLean.NearDataTrans
+public import CoreLean.RetainedLandauBoxAverages
+
+@[expose] public section
 
 /-! # `lem:near-data-differences`: `B(c + e) = F_c(τ_eA)`
 
@@ -57,7 +61,7 @@ theorem nearF_translate {hG : G.LieInput} {S : SeqDom} (Q : PairSetting hG S) (n
     nearF Q n k j hj Y cb' = nearF Q n k j hj Y' cb := by
   obtain ⟨d, hd⟩ : ∃ d, cb.scale = d + 1 := ⟨cb.scale - 1, by omega⟩
   have hjk : d + 1 ≤ (nearT S Q n k j hj).k := hd ▸ cb.2.1
-  have hsize := levels_size (nearT S Q n k j hj) hmT
+  have hsize := CoreLean.RetainedSmallField.level_size_all (nearT S Q n k j hj) hmT
   have hn2 : ∀ l, 4 * hS (nearT S Q n k j hj) + 2 ≤ nn (hS (nearT S Q n k j hj)) (nearT S Q n k j hj).mT
       (nearT S Q n k j hj).k l := fun l => le_trans (by omega) (hsize l)
   -- the trivial configuration has the average `id`

@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.DirichletTorus
-import CoreLean.WilsonLoop.Core.PairConeAverages
+module
+
+public import CoreLean.WilsonLoop.Core.DirichletTorus
+public import CoreLean.WilsonLoop.Core.PairConeAverages
+
+@[expose] public section
 
 /-!
 # Upstream's Dirichlet operators at the Core's pairs on the torus

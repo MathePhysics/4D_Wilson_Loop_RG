@@ -1,5 +1,9 @@
-import CoreLean.LAPairPush
-import CoreLean.LR5
+module
+
+public import CoreLean.LR5
+public import CoreLean.LAPairPush
+
+@[expose] public section
 
 /-! # The restriction of a transported pair
 
@@ -41,32 +45,33 @@ theorem restrictPairTo_push {Z X : Set (Tor (ellT G.T.L G.T.mT))} {Z' X' : Set (
     (hXX : fineSet G.T X ⊆ G.X) (hXX' : G.τ.map '' fineSet G.T X = fineSet G.T' X') (q : PairOn (N := N) G.T Z) :
     restrictPairTo G.T' Z' X' (pairPush hZZ hZZ' q) = pairPush hXX hXX' (restrictPairTo G.T Z X q) := by
   -- a bond of `X'` is the image of a bond of `X`
-  have hbond : ∀ b : XBonds G.T' X', ∃ y : Site (SequenceAverages.N0 G.T), y ∈ G.X ∧
-      G.τ.map y = b.1.2 ∧ y ∈ bondsOf (fineSet G.T X) b.1.1 := fun b => by
+  have hbond : ∀ b : XBonds G.T' X', ∃ (μ : Fin 4) (y : Site (SequenceAverages.N0 G.T)), y ∈ G.X ∧
+      G.τ.σ μ = b.1.1 ∧ G.τ.map y = b.1.2 ∧ y ∈ bondsOf (fineSet G.T X) μ := fun b => by
     have hb : b.1.2 ∈ bondsOf (fineSet G.T' X') b.1.1 := b.2
     have hb1 : b.1.2 ∈ fineSet G.T' X' := hb.1
     rw [← hXX'] at hb1
     obtain ⟨y, hyX, hy⟩ := hb1
-    refine ⟨y, hXX hyX, hy, ?_⟩
-    have h' : G.τ.map y ∈ bondsOf (G.τ.map '' fineSet G.T X) b.1.1 := by rw [hXX', hy]; exact hb
-    exact (supportBond_map_iff hXX (hXX hyX) b.1.1).1 h'
+    obtain ⟨μ, hμ⟩ := G.τ.σ.surjective b.1.1
+    refine ⟨μ, y, hXX hyX, hμ, hy, ?_⟩
+    have h' : G.τ.map y ∈ bondsOf (G.τ.map '' fineSet G.T X) (G.τ.σ μ) := by rw [hXX', hy, hμ]; exact hb
+    exact (supportBond_map_iff hXX (hXX hyX) μ).1 h'
   refine Prod.ext (funext fun b => ?_) (funext fun b => ?_)
-  · obtain ⟨y, hyG, hy, hyb⟩ := hbond b
+  · obtain ⟨μ, y, hyG, hμ, hy, hyb⟩ := hbond b
     rw [val_eq_scv (pairPush hXX hXX' (restrictPairTo G.T Z X q)).1 b]
     show pairConfig G.T' (pairPush hZZ hZZ' q) b.1.1 b.1.2 =
       pairConfig G.T' (pairPush hXX hXX' (restrictPairTo G.T Z X q)) b.1.1 b.1.2
-    rw [← hy, pairConfig_push hZZ hZZ' q hyG, pairConfig_push hXX hXX' _ hyG]
-    show _ = supportedConfigValue G.T (fineSet G.T X) (restrictSupport G.T (fineSet G.T X) (pairConfig G.T q)) b.1.1 y
+    rw [← hy, ← hμ, pairConfig_push hZZ hZZ' q hyG, pairConfig_push hXX hXX' _ hyG]
+    show _ = supportedConfigValue G.T (fineSet G.T X) (restrictSupport G.T (fineSet G.T X) (pairConfig G.T q)) μ y
     unfold supportedConfigValue
-    rw [dif_pos (show (b.1.1, y) ∈ supportBondSet G.T (fineSet G.T X) from hyb)]
+    rw [dif_pos (show (μ, y) ∈ supportBondSet G.T (fineSet G.T X) from hyb)]
     rfl
-  · obtain ⟨y, hyG, hy, hyb⟩ := hbond b
+  · obtain ⟨μ, y, hyG, hμ, hy, hyb⟩ := hbond b
     rw [val_eq_formValue (pairPush hXX hXX' (restrictPairTo G.T Z X q)).2 b]
     show formValue G.T' Z' (pairPush hZZ hZZ' q).2 b.1.1 b.1.2 = _
-    rw [← hy, formValue_push hZZ hZZ' q hyG, formValue_push hXX hXX' _ hyG]
-    show _ = formValue G.T X (restrictForm G.T X (formValue G.T Z q.2)) b.1.1 y
+    rw [← hy, ← hμ, formValue_push hZZ hZZ' q hyG, formValue_push hXX hXX' _ hyG]
+    show _ = formValue G.T X (restrictForm G.T X (formValue G.T Z q.2)) μ y
     unfold formValue
-    rw [dif_pos (show (b.1.1, y) ∈ supportBondSet G.T (fineSet G.T X) from hyb)]
+    rw [dif_pos (show (μ, y) ∈ supportBondSet G.T (fineSet G.T X) from hyb)]
     rfl
 
 end WGrid

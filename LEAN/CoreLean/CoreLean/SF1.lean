@@ -1,6 +1,10 @@
-import CoreLean.ParametrixEntries
-import CoreLean.WalkUnitsL2WDD
-import CoreLean.RetainedUnitCurrent
+module
+
+public import CoreLean.ParametrixEntries
+public import CoreLean.WalkUnitsL2WDD
+public import CoreLean.RetainedUnitCurrent
+
+@[expose] public section
 
 /-! # `lem:step-field`, SF1: the bound of (i)
 

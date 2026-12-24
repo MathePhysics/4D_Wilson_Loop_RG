@@ -1,4 +1,8 @@
-import CoreLean.LP4Iv
+module
+
+public import CoreLean.LP4Iv
+
+@[expose] public section
 
 /-! # `lem:layer-pair`(ii), LIIa: the admissibility equation from admissibility
 
@@ -44,7 +48,7 @@ theorem admissibilityRemainder_eq_of_admissible (S : SeqDom) (U₀ : Cfg[S]) (A 
     (admissibilityProduct_eq_averagedGauge S U₀ A lam u₁ y hGauge hAdmissible hAx (hDomain y)
       (hDomain' y)).trans (hAdm' y)
   have hLog : admissibilityLog S U₀ A lam y = 0 := by
-    simp only [admissibilityLog, hP, Units.val_one, AxialReference.LogM_one, smul_zero]
+    simp only [admissibilityLog, hP, Units.val_one, CoreLean.LogM_one, smul_zero]
   change Qpseq S (fun _ => True) logUnit U₀ lam y +
     (admissibilityLog S U₀ A lam y - Qpseq S (fun _ => True) logUnit U₀ lam y) = 0
   rw [hLog]

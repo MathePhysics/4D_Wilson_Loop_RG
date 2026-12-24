@@ -1,6 +1,10 @@
-import CoreLean.GV2
-import CoreLean.SBW36
-import CoreLean.SBW38
+module
+
+public import CoreLean.GV2
+public import CoreLean.SBW36
+public import CoreLean.SBW38
+
+@[expose] public section
 
 /-! # `lem:g-walks`: `ρ₁` at a configuration with the frame data, and its (W2)
 
@@ -94,7 +98,7 @@ theorem gwRho1_HB_frame (U : Config N (SequenceAverages.N0 S)) (q : Cube S hM hR
       ∑ z : Bp (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM),
         Real.exp (-(thetaC S N / 8 * dB (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) y z)) ≤
           (S.toContSeq).c1 1 (dirichletBlockRate S N) := fun y =>
-    (block_sum_of_rate_le' (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) hη (le_of_eq rfl) hTRM y).trans_eq
+    (CoreLean.WalkLocal.block_sum_of_rate_le (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) hη (le_of_eq rfl) hTRM y).trans_eq
       (c1_cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM _ _)
   have hδq : thetaC S N / 2 ≤ 7 / 16 * dsf0 S := by
     have h1 : thetaC S N ≤ 1 / 64 * dsf0 S := by unfold thetaC; exact min_le_left _ _

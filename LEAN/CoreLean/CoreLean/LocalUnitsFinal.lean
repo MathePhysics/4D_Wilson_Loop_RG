@@ -1,10 +1,14 @@
-import CoreLean.LocalUnitsII
-import CoreLean.WalkLocalTransports
-import CoreLean.WalkLocalDomainsOpen
-import CoreLean.PartitionTorus
-import CoreLean.RetainedLandauDivergenceCanonical
-import CoreLean.RetainedDivergenceOperatorChart
-import CoreLean.RetainedDivergenceOperatorsUniform
+module
+
+public import CoreLean.LocalUnitsII
+public import CoreLean.WalkLocalTransports
+public import CoreLean.WalkLocalDomainsOpen
+public import CoreLean.PartitionTorus
+public import CoreLean.RetainedLandauDivergenceCanonical
+public import CoreLean.RetainedDivergenceOperatorChart
+public import CoreLean.RetainedDivergenceOperatorsUniform
+
+@[expose] public section
 
 /-! # `lem:local-units`
 
@@ -24,7 +28,7 @@ BALABAN_CORE.tex, l. 10025–10055. The constants are fixed by `L = R₀.L`, `G`
 
 Every sequence of the setting has `L = R₀.L`; the parameters `P` are carried to it along this equality
 (`param_cast`, `cubePairCutoff_cast`), and the constants which depend on the sequence through `L` only are equal
-(`r1_eq`, `gbc_eq`). -/
+(`r1_eq`, `fixed_bg_ratio`). -/
 
 open scoped Matrix.Norms.L2Operator
 
@@ -69,14 +73,6 @@ omit [NeZero N] in
 lemma r1_eq {S T : SeqDom} (h : S.L = T.L) (α δ : ℝ) : S.toContSeq.r1 α δ = T.toContSeq.r1 α δ := by
   show max 1 ((16 * Real.log (S.L : ℝ) + 4) / (α * δ)) = max 1 ((16 * Real.log (T.L : ℝ) + 4) / (α * δ))
   rw [h]
-
-omit [NeZero N] in
-/-- The constant of `lem:global-bounds` depends on the sequence through `L` only. -/
-lemma gbc_eq {S T : SeqDom} (h : S.L = T.L) (r B : ℝ) :
-    retainedGlobalBoundConstant S r B = retainedGlobalBoundConstant T r B := by
-  have e : ∀ U : SeqDom, retainedGlobalBoundConstant U r B = (1 + 2 * Real.exp r) * ((U.L : ℝ) ^ 4 * B *
-      (2 ^ 21 * (U.L : ℝ) ^ 8 * Real.exp (2 * (1 / 2 * (r / 2))) * (1 / 2 * (r / 2))⁻¹ ^ 4)) := fun U => rfl
-  rw [e S, e T, h]
 
 omit [NeZero N] in
 /-- The constant of `lem:global-bounds` is nonnegative for a positive rate and a nonnegative coefficient. -/
@@ -249,7 +245,7 @@ theorem local_units {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClosed G.mats)
           max (unitCf C1 C2 R₀.L * Bd * (R₀.L : ℝ) ^ 6 * (21 + 27 * unitKh C1 R₀.L))
             (unitCv C1 C2 (252 * (N * Real.sqrt N)) 16 (retainedGlobalBoundConstant R₀ P₀.rate (P₀.coefficient N))
               Bd R₀.L N)) Clf := by
-      rw [gbc_eq hSL, hSL]
+      rw [CoreLean.WalkLocal.fixed_bg_ratio hSL, hSL]
       exact le_max_left _ _
     exact ⟨⟨_, IsWalkFamily.mono_B hD hUf hle⟩, ⟨_, IsWalkFamily.mono_B hD hVf hle⟩⟩
 

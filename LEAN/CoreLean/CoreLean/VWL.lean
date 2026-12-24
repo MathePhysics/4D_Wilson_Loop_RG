@@ -5,7 +5,11 @@ configuration small near a cube provides. The proofs are those of `VertexWeakBou
 uses of the transport bound are all at such links.
 * `VWHypL`, `kV_boundL`, `k0V_boundL`.
 -/
-import CoreLean.VW3b2
+module
+
+public import CoreLean.VW3b2
+
+@[expose] public section
 
 open Matrix Complex
 open scoped Matrix.Norms.L2Operator

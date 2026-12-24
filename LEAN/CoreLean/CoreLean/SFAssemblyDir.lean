@@ -6,20 +6,24 @@ hypotheses (`small_field_setting`; the scalar hypotheses depend on the domain on
 of the Dirichlet theorem or the size `η` of the transports, it is stated with that number, which depends on `L`, `N`,
 `G` only.
 -/
-import CoreLean.SFAssembly
-import CoreLean.SFDirichletBlock
-import CoreLean.SFDirichletBlockPos
-import CoreLean.SFDirichletCov
-import CoreLean.SFDirichletTorus1
-import CoreLean.SFDirichletTorus10
-import CoreLean.SFDirichletTorus2
-import CoreLean.SFDirichletTorus3
-import CoreLean.SFDirichletTorus4
-import CoreLean.SFDirichletTorus5
-import CoreLean.SFDirichletTorus6
-import CoreLean.SFDirichletTorus7
-import CoreLean.SFDirichletTorus8
-import CoreLean.SFDirichletTorus9
+module
+
+public import CoreLean.SFAssembly
+public import CoreLean.SFDirichletBlock
+public import CoreLean.SFDirichletBlockPos
+public import CoreLean.SFDirichletCov
+public import CoreLean.SFDirichletTorus1
+public import CoreLean.SFDirichletTorus10
+public import CoreLean.SFDirichletTorus2
+public import CoreLean.SFDirichletTorus3
+public import CoreLean.SFDirichletTorus4
+public import CoreLean.SFDirichletTorus5
+public import CoreLean.SFDirichletTorus6
+public import CoreLean.SFDirichletTorus7
+public import CoreLean.SFDirichletTorus8
+public import CoreLean.SFDirichletTorus9
+
+@[expose] public section
 
 open Finset Matrix
 open scoped Matrix.Norms.L2Operator

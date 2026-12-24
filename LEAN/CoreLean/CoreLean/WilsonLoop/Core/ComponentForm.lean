@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.DensityExpansion
-import CoreLean.WilsonLoop.Core.LinearSize
+module
+
+public import CoreLean.WilsonLoop.Core.DensityExpansion
+public import CoreLean.WilsonLoop.Core.LinearSize
+
+@[expose] public section
 
 /-!
 # The product of the measures of a term over the components of its region of large fields

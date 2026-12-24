@@ -1,4 +1,8 @@
-import CoreLean.RemRowsSmall
+module
+
+public import CoreLean.RemRowsSmall
+
+@[expose] public section
 
 /-! # The data of the step are small on a ball about `A = 0`
 

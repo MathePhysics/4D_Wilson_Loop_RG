@@ -1,6 +1,10 @@
-import CoreLean.UnitInverseIV5
-import CoreLean.BlockInverseIV
-import CoreLean.PresLieBase
+module
+
+public import CoreLean.UnitInverseIV5
+public import CoreLean.BlockInverseIV
+public import CoreLean.PresLieBase
+
+@[expose] public section
 
 /-!
 # The operators of the family of `(x + Γ_S(𝐔, 0))^{-1}` are operators of data

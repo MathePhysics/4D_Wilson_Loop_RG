@@ -1,10 +1,14 @@
-import CoreLean.LAStepFamilies
-import CoreLean.LAChartReblock
-import CoreLean.LAFirstBg
-import CoreLean.BGA7
-import CoreLean.BGA4
-import CoreLean.RAF2
-import CoreLean.LAIVReal
+module
+
+public import CoreLean.LAStepFamilies
+public import CoreLean.LAChartReblock
+public import CoreLean.BGA7
+public import CoreLean.BGA4
+public import CoreLean.RAF2
+public import CoreLean.LAIVReal
+public import CoreLean.LAFirstBg
+
+@[expose] public section
 
 /-! # The background quadruple of a step
 
@@ -129,17 +133,20 @@ private lemma mul_lt_of_le_div_succ {X t α : ℝ} (hX : 0 ≤ X) (ht : 0 < t) (
 set_option hygiene false in
 local notation "TT" => WalkFamilies.walkSeq S n mw hmw' hC
 
-/-- **The background is admissible for the walk sequence** and a configuration of the walks, if its constant is at most
-`c min{1, γ}` and the block size is large. -/
-theorem step_background_adm (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)
+/-- **The background is admissible for the walk sequence**, for the spaces of the walks with and without the conditions of
+the step `n + 1`, and a configuration of the walks, if its constant is at most `c min{1, γ}` and the block size is large. -/
+theorem step_background_admΓ (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (R₀ : SeqDom) (h28 : 28 ≤ R₀.L) (RW : ℕ) :
-    ∃ mw₁ : ℕ, ∀ mw : ℕ, mw₁ ≤ mw → ∃ M₁ : ℝ, ∀ aw ccube cE : ℝ, 0 < aw → 0 < cE → cE ≤ ccube →
+    ∃ mw₁ : ℕ, ∀ mw : ℕ, mw₁ ≤ mw → ∃ M₁ : ℝ, ∀ aw ccube cE cGam cGam' : ℝ, 0 < aw → 0 < cGam' →
+      cGam' ≤ cGam → cGam ≤ cE → cE ≤ ccube →
     ∃ c : ℝ, 0 < c ∧ ∀ γ : ℝ, 0 < γ →
     ∀ (S : SeqDom) (n : ℕ), S.L = R₀.L → n < S.k → 10 * S.L ^ S.mM < S.L ^ S.mT → M₁ ≤ (S.L : ℝ) ^ S.mM →
     ∀ (hmw' : mw ≤ (oldSeq S n).mM) (hC : RetainedBaseCells (oldSeq S n) mw)
       (hM : 12 ≤ (TT).L ^ (TT).mM) (hR : 12 * (TT).L ≤ (TT).R)
       (hD : GridDirichlet (TT) hM hR (Set.univ : Set (Tor (ellT (TT).L (TT).mT)))) (β : ℝ) (RX : ℕ)
       (U : Config N (SequenceAverages.N0 S)) (α : ℝ), 0 ≤ α → RegularField S hG U α → α ≤ c * min 1 γ →
+      WalkFamilies.Admissible hD RW (QGamXT (hM := hM) (hR := hR) (N := N) G ccube cE RX cGam RW n cGam' γ β) Set.univ
+        (⟨U, 0, 0, current (PairConcrete.aC S) hG U⟩ : Quad (TT) N) ∧
       WalkFamilies.Admissible hD RW (QXT (hM := hM) (hR := hR) (N := N) G ccube cE RX γ β) Set.univ
         (⟨U, 0, 0, current (PairConcrete.aC S) hG U⟩ : Quad (TT) N) ∧
       WalkConfig G (TT) Set.univ aw U := by
@@ -150,7 +157,7 @@ theorem step_background_adm (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed
     ⟨6 * R₀.L * (21 * R₀.L) * R₀.L ^ m₁, (Nat.lt_pow_self (by omega)).le⟩
   refine ⟨max m₂ m₃, fun mw hmw => ?_⟩
   refine ⟨(((20 + 2 * RW) * R₀.L * R₀.L ^ mw + 6 * R₀.L * (21 * R₀.L) * R₀.L ^ mw : ℕ) : ℝ),
-    fun aw ccube cE haw hcE hcEc => ?_⟩
+    fun aw ccube cE cGam cGam' haw hcG' hcGG hcGE hcEc => ?_⟩
   -- the coefficients of `α` in the conditions
   have hL0 : (0 : ℝ) ≤ (R₀.L : ℝ) := Nat.cast_nonneg _
   have hMs : (0 : ℝ) ≤ (2 * RW + 20) * R₀.L * (R₀.L : ℝ) ^ mw + 2 * (R₀.L : ℝ) ^ m₁ := by positivity
@@ -162,7 +169,7 @@ theorem step_background_adm (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed
   have hX4 : (0 : ℝ) ≤ 20 * (R₀.L : ℝ) * (R₀.L : ℝ) ^ mw * (R₀.L : ℝ) ^ 3 := by positivity
   have hX5 : (0 : ℝ) ≤ (R₀.L : ℝ) ^ mw * (B₂ * (R₀.L : ℝ) ^ 3) := by positivity
   refine ⟨min (c5' / (((2 * RW + 20) * R₀.L * (R₀.L : ℝ) ^ mw + 2 * (R₀.L : ℝ) ^ m₁) * (R₀.L : ℝ) ^ 3 + 1))
-    (min (cE / (2 * (R₀.L : ℝ) ^ 2 * B2' * ((2 * RW + 20) * R₀.L * (R₀.L : ℝ) ^ mw + 2 * (R₀.L : ℝ) ^ m₁) *
+    (min (cGam' / (2 * (R₀.L : ℝ) ^ 2 * B2' * ((2 * RW + 20) * R₀.L * (R₀.L : ℝ) ^ mw + 2 * (R₀.L : ℝ) ^ m₁) *
       (R₀.L : ℝ) ^ 3 + 1)) (min (1 / ((R₀.L : ℝ) ^ 3 + 1)) (min (c₅ / (20 * (R₀.L : ℝ) * (R₀.L : ℝ) ^ mw *
         (R₀.L : ℝ) ^ 3 + 1)) (aw / ((R₀.L : ℝ) ^ mw * (B₂ * (R₀.L : ℝ) ^ 3) + 1))))),
     lt_min (by positivity) (lt_min (by positivity) (lt_min (by positivity) (lt_min (by positivity) (by positivity)))),
@@ -185,7 +192,7 @@ theorem step_background_adm (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed
     exact_mod_cast h1
   -- the conditions on `α`
   set c := min (c5' / (((2 * RW + 20) * R₀.L * (R₀.L : ℝ) ^ mw + 2 * (R₀.L : ℝ) ^ m₁) * (R₀.L : ℝ) ^ 3 + 1))
-    (min (cE / (2 * (R₀.L : ℝ) ^ 2 * B2' * ((2 * RW + 20) * R₀.L * (R₀.L : ℝ) ^ mw + 2 * (R₀.L : ℝ) ^ m₁) *
+    (min (cGam' / (2 * (R₀.L : ℝ) ^ 2 * B2' * ((2 * RW + 20) * R₀.L * (R₀.L : ℝ) ^ mw + 2 * (R₀.L : ℝ) ^ m₁) *
       (R₀.L : ℝ) ^ 3 + 1)) (min (1 / ((R₀.L : ℝ) ^ 3 + 1)) (min (c₅ / (20 * (R₀.L : ℝ) * (R₀.L : ℝ) ^ mw *
         (R₀.L : ℝ) ^ 3 + 1)) (aw / ((R₀.L : ℝ) ^ mw * (B₂ * (R₀.L : ℝ) ^ 3) + 1))))) with hcdef
   have hc0 : 0 ≤ c := le_min (by positivity) (le_min (by positivity) (le_min (by positivity)
@@ -201,18 +208,41 @@ theorem step_background_adm (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed
       _ ≤ 1 / ((R₀.L : ℝ) ^ 3 + 1) * γ := mul_le_mul_of_nonneg_right h1 hγ.le
       _ = γ / ((R₀.L : ℝ) ^ 3 + 1) := by ring
   have b1 := mul_lt_of_le_div_succ hX1 hc5' a1
-  have b2 := mul_lt_of_le_div_succ hX2 hcE a2
+  have b2 := mul_lt_of_le_div_succ hX2 hcG' a2
   have b3 := mul_lt_of_le_div_succ hX3 hγ a3
   have b4 := mul_lt_of_le_div_succ hX4 hc₅ a4
   have b5 := mul_lt_of_le_div_succ hX5 haw a5
-  refine ⟨(HA S n hSL hnk h10 mw RW hmw' ((Nat.le_add_right _ _).trans hM₁') hm₃' hC hM hR hD ccube cE cE cE γ β RX
-    le_rfl le_rfl hcEc U α hα hreg ?_ ?_ ?_).2, HW S n hSL mw hmw' hC ((le_max_left _ _).trans hmw) hR6 U α aw hα
+  rw [← and_assoc]
+  refine ⟨HA S n hSL hnk h10 mw RW hmw' ((Nat.le_add_right _ _).trans hM₁') hm₃' hC hM hR hD ccube cE cGam cGam' γ β RX
+    hcGG hcGE hcEc U α hα hreg ?_ ?_ ?_, HW S n hSL mw hmw' hC ((le_max_left _ _).trans hmw) hR6 U α aw hα
     hreg ?_ ?_⟩
   · rw [hLr]; linarith only [b1]
   · rw [hLr]; linarith only [b2]
   · rw [hLr]; exact b3
   · rw [hLr]; linarith only [b4]
   · rw [hLr]; linarith only [b5]
+
+/-- **The background is admissible for the walk sequence** and a configuration of the walks, if its constant is at most
+`c min{1, γ}` and the block size is large. -/
+theorem step_background_adm (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)
+    (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (R₀ : SeqDom) (h28 : 28 ≤ R₀.L) (RW : ℕ) :
+    ∃ mw₁ : ℕ, ∀ mw : ℕ, mw₁ ≤ mw → ∃ M₁ : ℝ, ∀ aw ccube cE : ℝ, 0 < aw → 0 < cE → cE ≤ ccube →
+    ∃ c : ℝ, 0 < c ∧ ∀ γ : ℝ, 0 < γ →
+    ∀ (S : SeqDom) (n : ℕ), S.L = R₀.L → n < S.k → 10 * S.L ^ S.mM < S.L ^ S.mT → M₁ ≤ (S.L : ℝ) ^ S.mM →
+    ∀ (hmw' : mw ≤ (oldSeq S n).mM) (hC : RetainedBaseCells (oldSeq S n) mw)
+      (hM : 12 ≤ (TT).L ^ (TT).mM) (hR : 12 * (TT).L ≤ (TT).R)
+      (hD : GridDirichlet (TT) hM hR (Set.univ : Set (Tor (ellT (TT).L (TT).mT)))) (β : ℝ) (RX : ℕ)
+      (U : Config N (SequenceAverages.N0 S)) (α : ℝ), 0 ≤ α → RegularField S hG U α → α ≤ c * min 1 γ →
+      WalkFamilies.Admissible hD RW (QXT (hM := hM) (hR := hR) (N := N) G ccube cE RX γ β) Set.univ
+        (⟨U, 0, 0, current (PairConcrete.aC S) hG U⟩ : Quad (TT) N) ∧
+      WalkConfig G (TT) Set.univ aw U := by
+  obtain ⟨mw₁, H⟩ := step_background_admΓ G hG hGc hconn R₀ h28 RW
+  refine ⟨mw₁, fun mw hmw => ?_⟩
+  obtain ⟨M₁, H1⟩ := H mw hmw
+  refine ⟨M₁, fun aw ccube cE haw hcE hcEc => ?_⟩
+  obtain ⟨c, hc, H2⟩ := H1 aw ccube cE cE cE haw hcE le_rfl le_rfl hcEc
+  exact ⟨c, hc, fun γ hγ S n hSL hn h10 hM₁ hmw' hC hM hR hD β RX U α hα hreg hαc =>
+    (H2 γ hγ S n hSL hn h10 hM₁ hmw' hC hM hR hD β RX U α hα hreg hαc).2⟩
 
 /-- **`G̃(J)J = 0` at the background** for the walk sequence, from a chart of the old sequence with any block size. -/
 theorem crit_of_chart {G : GaugeGroup N} {hG : G.LieInput} {S : SeqDom} {n mw : ℕ} (hmw' : mw ≤ (oldSeq S n).mM)

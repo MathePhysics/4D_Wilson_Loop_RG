@@ -21,7 +21,11 @@ The logarithm enters as a named input: a function `log` on a set `N_G` of group 
   `avg_reverse_of_loop` asks the properties of the logarithm at these loops only;
   `LogInput.conj_inv_iff`, `LogInput.log_conj_inv` give them from `LogInput`.
 -/
-import CoreLean.Differences
+module
+
+public import CoreLean.Differences
+
+@[expose] public section
 
 open Matrix Complex
 open scoped Classical
@@ -56,10 +60,6 @@ def beta (log : GLN → Mat) (g : ∀ x, P x → GLN) (h : ι → GLN) (g' : ∀
 def avg (inN : GLN → Prop) (log : GLN → Mat) (g : ∀ x, P x → GLN) (h : ι → GLN)
     (g' : ∀ x, P' x → GLN) (k : GLN) : GLN :=
   if ∀ x Γ Γ', inN (loop g h g' k x Γ Γ') then expU (I • beta log g h g' k) * k else k
-
-lemma Ad_sum {α : Type*} (s : Finset α) (W : GLN) (f : α → Mat) :
-    Ad W (∑ a ∈ s, f a) = ∑ a ∈ s, Ad W (f a) := by
-  simp only [Ad, Finset.mul_sum, Finset.sum_mul]
 
 /-- The named input on the logarithm. -/
 structure LogInput (S : Subgroup GLN) (inN : GLN → Prop) (log : GLN → Mat) : Prop where
@@ -112,7 +112,7 @@ theorem avg_covariant (hL : LogInput S inN log) (g : ∀ x, P x → GLN) (h : ι
   · -- `β_c(U^u) = Ad_{u(c₋)}β_c(U)`
     have hb : beta log (fun x Γ => um * g x Γ * (ux x)⁻¹) (fun x => ux x * h x * (ux' x)⁻¹)
         (fun x Γ' => up * g' x Γ' * (ux' x)⁻¹) (um * k * up⁻¹) = Ad um (beta log g h g' k) := by
-      simp only [beta, hloop, Ad_sum, Ad_smul]
+      simp only [beta, hloop, CoreLean.Ad_sum, Ad_smul]
       refine Finset.sum_congr rfl fun x _ => Finset.sum_congr rfl fun Γ _ =>
         Finset.sum_congr rfl fun Γ' _ => ?_
       rw [(hL.conj um hum _ (hN x Γ Γ')).2]
@@ -145,7 +145,7 @@ theorem avg_reverse_of_loop (g : ∀ x, P x → GLN) (h : ι → GLN) (g' : ∀ 
   · -- `β_{c⁻¹} = -Ad_{U([c])⁻¹}β_c`
     have hw : ∀ x, wt P' P x = wt P P' x := fun x => by simp only [wt]; ring
     have hb : beta log g' (fun x => (h x)⁻¹) g k⁻¹ = -Ad k⁻¹ (beta log g h g' k) := by
-      simp only [beta, hloop, hw, Ad_sum, Ad_smul, ← Finset.sum_neg_distrib]
+      simp only [beta, hloop, hw, CoreLean.Ad_sum, Ad_smul, ← Finset.sum_neg_distrib]
       refine Finset.sum_congr rfl fun x _ => ?_
       rw [Finset.sum_comm]
       refine Finset.sum_congr rfl fun Γ _ => Finset.sum_congr rfl fun Γ' _ => ?_

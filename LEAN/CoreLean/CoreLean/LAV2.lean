@@ -1,5 +1,9 @@
-import CoreLean.LAConsTermLocal
-import CoreLean.LAConsZero
+module
+
+public import CoreLean.LAConsTermLocal
+public import CoreLean.LAConsZero
+
+@[expose] public section
 
 /-! # `prop:localised-action`(v): the terms of a constituent vanish where the rows vanish
 

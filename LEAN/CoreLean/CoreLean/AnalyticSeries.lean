@@ -1,7 +1,11 @@
-import CoreLean.CauchyBanach
-import Mathlib.Analysis.Calculus.FDeriv.Analytic
-import Mathlib.Analysis.Analytic.Uniqueness
-import Mathlib.Analysis.SpecialFunctions.Exp
+module
+
+public import CoreLean.CauchyBanach
+public import Mathlib.Analysis.Calculus.FDeriv.Analytic
+public import Mathlib.Analysis.Analytic.Uniqueness
+public import Mathlib.Analysis.SpecialFunctions.Exp
+
+@[expose] public section
 
 /-! # Series of holomorphic maps in several complex variables
 

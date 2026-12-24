@@ -1,4 +1,8 @@
-import CoreLean.RetainedCriticalCurrentSupportedRows
+module
+
+public import CoreLean.RetainedCriticalCurrentSupportedRows
+
+@[expose] public section
 
 /-! Estimates for the actual retained entries of the critical-current inverse. -/
 
@@ -18,7 +22,7 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => Matˣ
 local notation "logUnit" => (fun W : GLN => LogM (W : Mat))
 local notation "Q[" V "]" => Qseq S (fun _ => True) logUnit V
-private abbrev averagingBox (c : LBond S) := Xc S c.scale (initialFine S c) c.val.2.2
+abbrev averagingBox (c : LBond S) := Xc S c.scale (initialFine S c) c.val.2.2
 local notation "Box[" c "]" => averagingBox S c
 
 private theorem ad_isometry_of_mem {A : GLN} (hA : A ∈ G.carrier) (Z : Mat) :

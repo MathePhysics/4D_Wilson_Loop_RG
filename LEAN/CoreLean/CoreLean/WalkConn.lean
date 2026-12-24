@@ -1,5 +1,9 @@
-import CoreLean.XPlus
-import CoreLean.CellBox
+module
+
+public import CoreLean.XPlus
+public import CoreLean.CellBox
+
+@[expose] public section
 
 /-!
 # The cells which meet `X⁺(ω)` form a connected union

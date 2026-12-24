@@ -1,5 +1,9 @@
-import CoreLean.RetainedBackgroundTripleApplication
-import CoreLean.RetainedDivergenceFixedFieldNorm
+module
+
+public import CoreLean.RetainedBackgroundTripleApplication
+public import CoreLean.RetainedDivergenceFixedFieldNorm
+
+@[expose] public section
 
 /-! The common physical background solution selected by points 25 and 27. -/
 namespace CoreLean.RetainedVariational
@@ -26,7 +30,7 @@ private theorem background_triple_compress_lie (hG : G.LieInput) (A : Forms)
   change piF1 hG (S.ef ⁻¹' Ω) A i x = A i x
   rw [Set.preimage_univ, piF1_univ_apply S, RelativeAverage.piProj_self hG (hA i x)]
 
-private theorem background_triple_zero_norm (U : Cfg) (w : Bp S → ℝ) (hw : ∀ y, 0 < w y)
+theorem background_triple_zero_norm (U : Cfg) (w : Bp S → ℝ) (hw : ∀ y, 0 < w y)
     (β : ℝ) : retainedTripleResponseNorm U w β (0 : Forms) = 0 := by
   have h₀ (σ : ℝ) (ι : Type) [Finite ι] [Nonempty ι] :
       landauValueNorm w σ (0 : ι → Site (SequenceAverages.N0 S) → Mat) = 0 := by

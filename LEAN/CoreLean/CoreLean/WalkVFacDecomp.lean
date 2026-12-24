@@ -9,8 +9,12 @@ the bonds of the support of `h_□` lie in `Ω_D^□` (`hW_bond_cubeD`). Hence
 * `As_sub_Delta`, `Ds1L_scale_pi`, `D_one_sub_pi_univ`, `hD_one_sub_pi_D`; `PPop`, `PsDT`, `PTop`; `Wfac_vec`;
 * `PsD_univ`, `PPop_apply`, `PTop_apply` (the components with the spacing `1`, the factor `a₀^{-2}`).
 -/
-import CoreLean.WalkVecFirstRem
-import CoreLean.SFVecBridge
+module
+
+public import CoreLean.WalkVecFirstRem
+public import CoreLean.SFVecBridge
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

@@ -1,7 +1,11 @@
-import CoreLean.LocalUnitsSource
-import CoreLean.WalkUnitsL2SDD
-import CoreLean.WalkVecLocalD
-import CoreLean.HolderTelescope
+module
+
+public import CoreLean.LocalUnitsSource
+public import CoreLean.WalkUnitsL2SDD
+public import CoreLean.WalkVecLocalD
+public import CoreLean.HolderTelescope
+
+@[expose] public section
 
 /-! # `lem:local-units`(iii): the field norm of `h_□v`
 
@@ -143,7 +147,7 @@ lemma frame_defect_gen {q : Cube S hM hR} (hLT : 10 < S.L ^ S.mT) (U V : Config 
   have hγQ : ∀ b ∈ γ, b.site ∈ enl q 5 ∧ b.plus ∈ enl q 5 := fun b hb =>
     ⟨hcube _ (hball b hb).1, hcube _ (hball b hb).2⟩
   have hfr := RetainedUnit.norm_Ad_hol_frame_sub U V u hu (enl q 5) B B' hε hB hB' hU hV γ x
-    (RetainedUnit.chain_of_isPath γ x hp.1) hγQ Z
+    (CoreLean.SFBounds.chain_of_isPath γ x hp.1) hγQ Z
   rw [norm_sub_rev]
   have hlen : (γ.length : ℝ) = Blocks.d1 x x' := by exact_mod_cast hp.2.2
   rw [hlen] at hfr
@@ -181,7 +185,7 @@ lemma hol_frame_le_gen {q : Cube S hM hR} (hLT : 10 < S.L ^ S.mT) (U : Config N 
   have hγQ : ∀ b ∈ γ, b.site ∈ enl q 5 ∧ b.plus ∈ enl q 5 := fun b hb =>
     ⟨hcube _ (hball b hb).1, hcube _ (hball b hb).2⟩
   have h := RetainedUnit.norm_Ad_hol_frame_le U u hu (enl q 5) B hε hB hU γ x
-    (RetainedUnit.chain_of_isPath γ x hp.1) hγQ Z
+    (CoreLean.SFBounds.chain_of_isPath γ x hp.1) hγQ Z
   have hlen : (γ.length : ℝ) = Blocks.d1 x x' := by exact_mod_cast hp.2.2
   rwa [hlen] at h
 
@@ -531,7 +535,7 @@ lemma tele_gv_le {q : Cube S hM hR} (hLT : 10 < S.L ^ S.mT) (V : Config N (Seque
       have hbγ : b ∈ γ := by rw [← ht]; exact List.mem_append_left _ hb
       exact ⟨mem_enl5_of_le (hnear _ (hball b hbγ).1), mem_enl5_of_le (hnear _ (hball b hbγ).2)⟩
     have h1 := RetainedUnit.norm_Ad_hol_frame_le V u hu (enl q 5) B' hε hB' hV π x
-      (RetainedUnit.chain_of_isPath π x hpath) hπQ Z
+      (CoreLean.SFBounds.chain_of_isPath π x hpath) hπQ Z
     have hlen : (π.length : ℝ) ≤ (S.L : ℝ) ^ ((q.1 : ℕ) + 1) := by
       have h1 : π.length ≤ γ.length := by rw [← ht, List.length_append]; omega
       have h2 : γ.length ≤ S.L ^ ((q.1 : ℕ) + 1) := by

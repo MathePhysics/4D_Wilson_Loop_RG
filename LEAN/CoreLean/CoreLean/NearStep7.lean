@@ -1,10 +1,14 @@
-import CoreLean.NearStep6
-import CoreLean.NearSumDs
-import CoreLean.RegularAverages
-import CoreLean.CurrentRemainder
-import CoreLean.WilsonLoop.Lattice.TrivialPlaquettes
-import CoreLean.GU1
-import CoreLean.AA2b
+module
+
+public import CoreLean.NearStep6
+public import CoreLean.NearSumDs
+public import CoreLean.RegularAverages
+public import CoreLean.CurrentRemainder
+public import CoreLean.WilsonLoop.Lattice.TrivialPlaquettes
+public import CoreLean.GU1
+public import CoreLean.AA2b
+
+@[expose] public section
 
 /-! # `prop:near-pairs`, NP25: the plaquettes of `e^{ia₀𝐗}` to the first order
 
@@ -261,7 +265,7 @@ theorem interp_current_abstract {m : ℕ} [NeZero m] (hG : G.LieInput) {a₀ aj 
       ‖current a hG (AverageHolo.moveC U1 (a • h t)) μ x - Ds2 a U1 (D1 a U1 (h t)) μ x‖ ≤
         512 * N * ((M₀ + a₀ * M₁) * M₁ + M₀ ^ 3) := fun t ht0 ht1 => by
     have hP : ∀ ν, ν ≠ μ → ∀ y ∈ ({x, x - unit m ν} : Finset (Site m)), hs (((plaq U1 ν μ y : GLN) : Mat) - 1) ≤ 0 :=
-      fun ν _ y _ => by rw [hplaq1, Units.val_one, sub_self, RegularAverages.hs_zero']
+      fun ν _ y _ => by rw [hplaq1, Units.val_one, sub_self, CoreLean.SupportCont.hs_zero]
     have h0 : (0 : ℝ) ≤ 1 / (48 * Real.sqrt N) := by positivity
     have R := current_remainder a hG ha U1 hU1c (h t) (hlie t ht0 ht1) μ x hM₀ hM₁ h0 (by rw [hna]; exact hsm)
       hP (hAm t ht0 ht1) (fun ν _ y _ Z => ⟨hAd1 Z, hAd1 Z⟩) (fun ν _ Z => by

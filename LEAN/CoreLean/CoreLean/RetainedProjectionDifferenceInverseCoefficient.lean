@@ -1,4 +1,8 @@
-import CoreLean.RetainedProjectionDifferenceBlocks
+module
+
+public import CoreLean.RetainedProjectionDifferenceBlocks
+
+@[expose] public section
 
 /-! The physical coefficient in the three-term block inverse estimate. -/
 

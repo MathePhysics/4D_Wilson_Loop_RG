@@ -1,12 +1,15 @@
-import CoreLean.LAPairDefGauge
-import CoreLean.LAPairLocalA
-import CoreLean.LAFirstGauge
-import CoreLean.LAGaugeJ
-import CoreLean.LAVIe
-import CoreLean.LAConsKfCongr
-import CoreLean.LAPairCurrent
-import CoreLean.LAJLocal
-import CoreLean.LAConsKfGauge
+module
+
+public import CoreLean.LAPairCurrent
+public import CoreLean.LAJLocal
+public import CoreLean.LAVIe
+public import CoreLean.LAGaugeJ
+public import CoreLean.LAPairDefGauge
+public import CoreLean.LAPairLocalA
+public import CoreLean.LAFirstGauge
+public import CoreLean.LAConsKfGauge
+
+@[expose] public section
 /-! # The potential of a pair depends on the restriction of the pair to `Y` only
 
 BALABAN_CORE.tex, `prop:localised-action`(ii): the value of `𝐕(Y; ·)` at the restriction of a pair of the space "depends
@@ -180,7 +183,7 @@ theorem VspaceDef_indepZ (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.
  (hbO : ∀ b ∈ bset, b ∈ bO S n)
  (hηB : 20 * C₁₉ * (TT).toContSeq.c1 (1 / 2) (θ / 2) * Real.exp (112 * κ₁) * ((lieCProjNorm hG) * ((1 + 2 * Lr (hS S) ^ (3 : ℕ) * Cbd) * (3 * gFormNorm S n g A) + 2 * Lr (hS S) ^ (3 : ℕ) * (Cul (hS S) rM * ((1 + 2 * Lr (hS S) ^ (3 : ℕ) * Cbd) * (3 * gFormNorm S n g A)) ^ (2 : ℕ)))) ≤ η)
  (hR2 : 2 * S.L ≤ (TT).R) (hRMr : 2 * (S.L : ℝ) ≤ (((TT).R * S.L ^ mw : ℕ) : ℝ)) (hML : S.L ^ (3 : ℕ) ≤ S.L ^ mw)
- (hcc : ccube ≤ min cr cd)
+ (hcc : ccube ≤ min cr cd) 
  (hs1A : 16 * ((1 + 2 * Lr (hS S) ^ (3 : ℕ) * Cbr) * (3 * gFormNorm S n g A)) ≤ a7 (hS S) rM)
  (hs2A : 16 * (Cul (hS S) rM * ((1 + 2 * Lr (hS S) ^ (3 : ℕ) * Cbr) * (3 * gFormNorm S n g A)) ^ (2 : ℕ)) ≤ a7 (hS S) rM)
  (hd1A : (1 + 2 * Lr (hS S) ^ (3 : ℕ) * Cbd) * (3 * gFormNorm S n g A) ≤ a7 (hS S) rM)
@@ -212,7 +215,7 @@ theorem VspaceDef_indepZ (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.
     -- the first three terms (`VpairQ_rep_indep`)
     (hSEH : GridMaps.SEProper (QGamXT (hM := hM) (hR := hR) (N := N) G ccube cE RX cGam RW n cGam' γ β) (VOk G) ωH KH) (hSE0 : GridMaps.SEProper (QGamXT (hM := hM) (hR := hR) (N := N) G ccube cE RX cGam RW n cGam' γ β) (VOk G) ω0 K0)
     (hSET : GridMaps.SEProper (QGamXT (hM := hM) (hR := hR) (N := N) G ccube cE RX cGam RW n cGam' γ β) (VOk G) ωT KT) (hM3 : 3 ≤ (TT).mM)
-
+    
     (hdisj : ∀ i ∈ RetainedSmallField.consK3top S n, i ∉ K₁₂)
     {sz : ℝ} {Mz : ℕ} (hsz : 0 < sz) (hMz : 0 < Mz) (hpz : ellT S.L S.mT = Mz * sz) (haz : SequenceAverages.a0 S ≤ sz)
     (hYc : RetainedSmallField.IsCubeUnion S sz (centreYc S n mw hmw' hC Y))
@@ -294,13 +297,13 @@ theorem VspaceDef_indepZ (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.
   have hJ : ∀ μ x, RetainedSmallField.IsInteriorBond (TT) ((TT).ef ⁻¹' (centreYc S n mw hmw' hC Y)) μ x → (repQuad S n mw hmw' hC q' c'.Ux c'.K c'.ψ c'.p).J μ x = (⟨(repQuad S n mw hmw' hC q' c'.Ux c'.K c'.ψ c'.p).U, ((repQuad S n mw hmw' hC q c.Ux c.K c.ψ c.p).gauge (fun _ => 1)).K, ((repQuad S n mw hmw' hC q c.Ux c.K c.ψ c.p).gauge (fun _ => 1)).ψ, ((repQuad S n mw hmw' hC q c.Ux c.K c.ψ c.p).gauge (fun _ => 1)).p⟩ : Quad (TT) N).J μ x := by
     intro μ x hx
     have h1 := WalkFamilies.q1_current_interior hG S q' c'.Ux c'.K c'.ψ c'.p c'.div μ x
-      (RetainedSmallField.isInteriorBond_mono S (fun y hy => hYZ' hy) hx)
+      (CoreLean.RetainedSmallField.interior_mono S (fun y hy => hYZ' hy) hx)
     have h2 := WalkFamilies.q1_current_interior hG S q c.Ux c.K c.ψ c.p c.div μ x
-      (RetainedSmallField.isInteriorBond_mono S (fun y hy => hYZ hy) hx)
+      (CoreLean.RetainedSmallField.interior_mono S (fun y hy => hYZ hy) hx)
     have h3 : (⟨(repQuad S n mw hmw' hC q' c'.Ux c'.K c'.ψ c'.p).U, ((repQuad S n mw hmw' hC q c.Ux c.K c.ψ c.p).gauge (fun _ => 1)).K, ((repQuad S n mw hmw' hC q c.Ux c.K c.ψ c.p).gauge (fun _ => 1)).ψ, ((repQuad S n mw hmw' hC q c.Ux c.K c.ψ c.p).gauge (fun _ => 1)).p⟩ : Quad (TT) N).J μ x = ((repQuad S n mw hmw' hC q c.Ux c.K c.ψ c.p).gauge (fun _ => 1)).J μ x := WalkFamilies.quadJ_congr_interior hx
       (fun ν y hy hy' => (hEq.2.1 ν y hy hy').1) rfl rfl rfl
     have h4 : ((repQuad S n mw hmw' hC q c.Ux c.K c.ψ c.p).gauge (fun _ => 1)).J μ x = (repQuad S n mw hmw' hC q c.Ux c.K c.ψ c.p).J μ x :=
-      (congrFun (congrFun (quad_J_gauge (repQuad S n mw hmw' hC q c.Ux c.K c.ψ c.p) (fun _ => 1)) μ) x).trans (Ad_one _)
+      (congrFun (congrFun (CoreLean.WalkFamilies.J_gauge (repQuad S n mw hmw' hC q c.Ux c.K c.ψ c.p) (fun _ => 1)) μ) x).trans (Ad_one _)
     exact h1.trans ((hfo μ x hx.1.1 hx.1.2).symm.trans (h2.symm.trans (h3.trans h4).symm))
   have hskΦ : ∀ μ ν x, (repQuad S n mw hmw' hC q c.Ux c.K c.ψ c.p).K μ ν x = -(repQuad S n mw hmw' hC q c.Ux c.K c.ψ c.p).K ν μ x := fun μ ν x => c.skew ν μ x
   have hvΨ : LieCQuad G ((0 : Form1 N (SequenceAverages.N0 (TT))), (⟨(repQuad S n mw hmw' hC q' c'.Ux c'.K c'.ψ c'.p).U, ((repQuad S n mw hmw' hC q c.Ux c.K c.ψ c.p).gauge (fun _ => 1)).K, ((repQuad S n mw hmw' hC q c.Ux c.K c.ψ c.p).gauge (fun _ => 1)).ψ, ((repQuad S n mw hmw' hC q c.Ux c.K c.ψ c.p).gauge (fun _ => 1)).p⟩ : Quad (TT) N).K, (⟨(repQuad S n mw hmw' hC q' c'.Ux c'.K c'.ψ c'.p).U, ((repQuad S n mw hmw' hC q c.Ux c.K c.ψ c.p).gauge (fun _ => 1)).K, ((repQuad S n mw hmw' hC q c.Ux c.K c.ψ c.p).gauge (fun _ => 1)).ψ, ((repQuad S n mw hmw' hC q c.Ux c.K c.ψ c.p).gauge (fun _ => 1)).p⟩ : Quad (TT) N).ψ, (⟨(repQuad S n mw hmw' hC q' c'.Ux c'.K c'.ψ c'.p).U, ((repQuad S n mw hmw' hC q c.Ux c.K c.ψ c.p).gauge (fun _ => 1)).K, ((repQuad S n mw hmw' hC q c.Ux c.K c.ψ c.p).gauge (fun _ => 1)).ψ, ((repQuad S n mw hmw' hC q c.Ux c.K c.ψ c.p).gauge (fun _ => 1)).p⟩ : Quad (TT) N).p) :=

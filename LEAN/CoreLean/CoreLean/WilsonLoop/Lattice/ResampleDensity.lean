@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.WithDensityBind
-import CoreLean.WilsonLoop.Lattice.Resample
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.WithDensityBind
+public import CoreLean.WilsonLoop.Lattice.Resample
+
+@[expose] public section
 
 /-!
 # The resampling of a gauge field and densities

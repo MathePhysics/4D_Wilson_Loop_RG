@@ -1,5 +1,10 @@
-import CoreLean.GridC2c
-import CoreLean.ParamBackground
+module
+
+public import CoreLean.ParamBackground
+public import CoreLean.GridBIW3
+public import CoreLean.GridC2c
+
+@[expose] public section
 
 /-! # The family `Δ^{(2)}` of `lem:minimiser-walks`(iv) under grid maps
 
@@ -29,18 +34,6 @@ section Double
 
 variable {S : SeqDom} {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R} {ΩD : Set (Tor (ellT S.L S.mT))}
   {hD : GridDirichlet S hM hR ΩD} {RW : ℕ}
-
-/-- **The doubled walk has the support of the walk.** -/
-lemma RWalk.double_X (ω : RWalk hD RW) : ω.double.X = ω.X := by
-  ext y
-  simp only [RWalk.X, Set.mem_iUnion]
-  constructor
-  · rintro ⟨c, hc, hy⟩
-    rcases List.mem_append.1 hc with h | h
-    · exact ⟨c, h, hy⟩
-    · exact ⟨c, List.dropLast_subset _ (List.mem_reverse.1 h), hy⟩
-  · rintro ⟨c, hc, hy⟩
-    exact ⟨c, List.mem_append_left _ hc, hy⟩
 
 /-- **The doubled walk of the image is the image of the doubled walk.** -/
 lemma walkImage_double {T' : SeqDom} {hM' : 12 ≤ T'.L ^ T'.mM} {hR' : 12 * T'.L ≤ T'.R}
@@ -77,7 +70,7 @@ for `□̃^{a+2}` of a good cube inside a region `Y ⊆ X`, `2(a + 1)L^{m_w+n} �
 lemma secondRest_transport {c : Cube G.T G.hM G.hR} (hc : G.Good c) {a : ℕ}
     (hsm : 2 * (a + 1) * G.S.L ^ (G.mw + G.n) ≤ SequenceAverages.N0 G.T) {Y : Set (Site (SequenceAverages.N0 G.T))}
     (hY : Y ⊆ G.X) (hsub : enl c (a + 2) ⊆ Y) {Φ : Quad G.T N} {Φ' : Quad G.T' N}
-    (hE : Φ'.EqOn (G.τ.transportQuad Y Φ) (G.τ.map '' Y)) :
+    (hE : G.τ.QuadCorr Y Φ Φ') :
     secondRest (enl (G.cm c) a) Φ' = G.τ.transportSrc G.X (secondRest (enl c a) Φ) := by
   classical
   have hlev := G.good_level hc
@@ -111,24 +104,29 @@ lemma secondRest_transport {c : Cube G.T G.hM G.hR} (hc : G.Good c) {a : ℕ}
   have hY2 : ∀ x ∈ enl c a, ∀ μ ν, x + CoreLean.unit _ μ + CoreLean.unit _ ν ∈ Y := fun x hx μ ν =>
     hsub (enl_add_unit (enl_add_unit hx μ) ν)
   have hYa : ∀ x ∈ enl c a, x ∈ Y := fun x hx => hsub (enl_mono c (by omega) hx)
-  have hmap1 : ∀ x ∈ enl c a, ∀ μ, G.τ.map x + CoreLean.unit _ μ ∈ G.τ.map '' Y := fun x hx μ => by
+  have hmap1 : ∀ x ∈ enl c a, ∀ μ, G.τ.map x + CoreLean.unit _ (G.τ.σ μ) ∈ G.τ.map '' Y := fun x hx μ => by
     rw [← G.τ.map_add_unit G.N3 G.N3' μ (hY (hYa x hx)) (hY (hY1 x hx μ))]
     exact ⟨_, hY1 x hx μ, rfl⟩
   have hmap2 : ∀ x ∈ enl c a, ∀ μ ν,
-      G.τ.map x + CoreLean.unit _ μ + CoreLean.unit _ ν ∈ G.τ.map '' Y := fun x hx μ ν => by
+      G.τ.map x + CoreLean.unit _ (G.τ.σ μ) + CoreLean.unit _ (G.τ.σ ν) ∈ G.τ.map '' Y := fun x hx μ ν => by
     rw [← G.τ.map_add_unit G.N3 G.N3' μ (hY (hYa x hx)) (hY (hY1 x hx μ)),
       ← G.τ.map_add_unit G.N3 G.N3' ν (hY (hY1 x hx μ)) (hY (hY2 x hx μ ν))]
     exact ⟨_, hY2 x hx μ ν, rfl⟩
   refine Prod.ext ?_ (Prod.ext ?_ ?_)
-  · funext μ ν
+  · funext μ' ν'
+    obtain ⟨μ, rfl⟩ := G.τ.σ.surjective μ'
+    obtain ⟨ν, rfl⟩ := G.τ.σ.surjective ν'
+    refine Eq.trans ?_ (G.transportSrc_fst _ μ ν).symm
     refine key _ _ fun x hx => ?_
-    rw [hE.2.2 μ ν (G.τ.map x) ⟨x, hYa x hx, rfl⟩ (hmap1 x hx μ) (hmap1 x hx ν) (hmap2 x hx μ ν),
+    rw [hE.1.2.2 (G.τ.σ μ) (G.τ.σ ν) (G.τ.map x) ⟨x, hYa x hx, rfl⟩ (hmap1 x hx μ) (hmap1 x hx ν) (hmap2 x hx μ ν),
       (G.τ.transportQuad_map Φ (hYa x hx) (hY (hYa x hx))).2.1 μ ν]
   · refine key _ _ fun x hx => ?_
-    rw [hE.1 (G.τ.map x) ⟨x, hYa x hx, rfl⟩, (G.τ.transportQuad_map Φ (hYa x hx) (hY (hYa x hx))).2.2.1]
-  · funext μ
+    rw [hE.1.1 (G.τ.map x) ⟨x, hYa x hx, rfl⟩, (G.τ.transportQuad_map Φ (hYa x hx) (hY (hYa x hx))).2.2.1]
+  · funext μ'
+    obtain ⟨μ, rfl⟩ := G.τ.σ.surjective μ'
+    refine Eq.trans ?_ (G.transportSrc_snd _ μ).symm
     refine key _ _ fun x hx => ?_
-    rw [(hE.2.1 μ (G.τ.map x) ⟨x, hYa x hx, rfl⟩ (hmap1 x hx μ)).2,
+    rw [(hE.1.2.1 (G.τ.σ μ) (G.τ.map x) ⟨x, hYa x hx, rfl⟩ (hmap1 x hx μ)).2,
       (G.τ.transportQuad_map Φ (hYa x hx) (hY (hYa x hx))).2.2.2 μ]
 
 variable [NeZero N]
@@ -150,14 +148,14 @@ theorem famTransport_delta {RW : ℕ} {I I' : Type*} {ω : I → RWalk G.hD RW} 
       (fun ι Φ => deltaTerm (ω' ι) (K' ι) Φ) := by
   obtain ⟨e, he⟩ := hT
   let a : {ι // (ω ι).double.X ⊆ G.X} ≃ {ι // (ω ι).X ⊆ G.X} :=
-    Equiv.subtypeEquivRight fun ι => by rw [RWalk.double_X]
+    Equiv.subtypeEquivRight fun ι => by rw [CoreLean.WalkFamilies.RWalk.double_X]
   let a' : {ι' // (ω' ι').double.X ⊆ G.τ.map '' G.X} ≃ {ι' // (ω' ι').X ⊆ G.τ.map '' G.X} :=
-    Equiv.subtypeEquivRight fun ι => by rw [RWalk.double_X]
+    Equiv.subtypeEquivRight fun ι => by rw [CoreLean.WalkFamilies.RWalk.double_X]
   refine ⟨(a.trans e).trans a'.symm, fun ι => ⟨walkImage_double (he (a ι)).1, fun Φ Φ' hΦ hE f => ?_⟩⟩
   obtain ⟨hW₀, hK⟩ := he (a ι)
   have hW : WalkImage G.τ G.hk (ω ι.1) (ω' (e (a ι)).1) := hW₀
   have hXι : (ω ι.1).X ⊆ G.X := (a ι).2
-  rw [RWalk.double_X] at hΦ hE
+  rw [CoreLean.WalkFamilies.RWalk.double_X] at hΦ hE
   show deltaTerm (ω' (e (a ι)).1) (K' (e (a ι)).1) Φ' (G.τ.transportF1 G.X f) =
     G.τ.transportF1 G.X (deltaTerm (ω ι.1) (K ι.1) Φ f)
   -- the cubes of the walk are good
@@ -176,12 +174,13 @@ theorem famTransport_delta {RW : ℕ} {I I' : Type*} {ω : I → RWalk G.hD RW} 
   -- `CubeOK` at the first cube
   have hωX : enl (ω ι.1).first.1 9 ⊆ (ω ι.1).X := fun x hx => hsubf (enl_mono _ (by omega) hx)
   have hok : G.CubeOK Φ.U Φ'.U (ω ι.1).first.1 := by
-    refine G.cubeOK_of_region Φ.U Φ'.U _ hgf.1 hgf.2 fun z hz μ hzμ => ?_
+    refine G.cubeOK_of_region Φ.U Φ'.U _ hgf.1 hgf.2 (fun z hz μ hzμ => ?_)
+      (hE.2.imp id fun hg z hz => hg z (hωX hz))
     have hz1 := hωX hz
     have hz2 := hωX hzμ
     have hzX := hXι hz1
     have hzX' := hXι hz2
-    have h1 := hE.2.1 μ (G.τ.map z) ⟨z, hz1, rfl⟩
+    have h1 := hE.1.2.1 (G.τ.σ μ) (G.τ.map z) ⟨z, hz1, rfl⟩
       (by rw [← G.τ.map_add_unit G.N3 G.N3' μ hzX hzX']; exact ⟨_, hz2, rfl⟩)
     rw [h1.1, (G.τ.transportQuad_map Φ hz1 hzX).1 μ]
   unfold deltaTerm

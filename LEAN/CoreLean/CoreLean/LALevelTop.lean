@@ -1,5 +1,9 @@
-import CoreLean.LADomLoc
-import CoreLean.TermGeometry2
+module
+
+public import CoreLean.TermGeometry2
+public import CoreLean.LADomLoc
+
+@[expose] public section
 
 /-! # The level and the diameter of the old terms in the region
 

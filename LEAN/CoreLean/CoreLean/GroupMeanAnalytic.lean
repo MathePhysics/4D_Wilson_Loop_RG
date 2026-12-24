@@ -10,7 +10,11 @@ analytic with an invertible derivative at `(Y₀, meanV Y₀)`, so its local inv
 
 * `meanV_analyticAt`, `meanV_analyticOnNhd`.
 -/
-import CoreLean.GroupMeanHolo
+module
+
+public import CoreLean.GroupMeanHolo
+
+@[expose] public section
 
 open NormedSpace Filter Topology
 open scoped Matrix.Norms.L2Operator NNReal

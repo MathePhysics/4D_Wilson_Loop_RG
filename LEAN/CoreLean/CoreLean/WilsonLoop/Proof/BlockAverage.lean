@@ -1,11 +1,15 @@
-import CoreLean.AverageCanonical
-import CoreLean.ChartLocal
-import CoreLean.WilsonLoop.GaugeGroup.Logarithm
-import CoreLean.WilsonLoop.Proof.Expectation
-import CoreLean.WilsonLoop.Lattice.ConfigHol
-import CoreLean.WilsonLoop.Lattice.GFieldConfig
-import Mathlib.MeasureTheory.Measure.Complex
-import Mathlib.MeasureTheory.VectorMeasure.WithDensity
+module
+
+public import CoreLean.AverageCanonical
+public import CoreLean.ChartLocal
+public import CoreLean.WilsonLoop.GaugeGroup.Logarithm
+public import CoreLean.WilsonLoop.Proof.Expectation
+public import CoreLean.WilsonLoop.Lattice.ConfigHol
+public import CoreLean.WilsonLoop.Lattice.GFieldConfig
+public import Mathlib.MeasureTheory.Measure.Complex
+public import Mathlib.MeasureTheory.VectorMeasure.WithDensity
+
+@[expose] public section
 
 /-!
 # The average of a gauge field and the renormalisation transformation

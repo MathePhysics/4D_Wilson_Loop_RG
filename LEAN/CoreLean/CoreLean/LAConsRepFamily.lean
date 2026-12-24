@@ -1,4 +1,8 @@
-import CoreLean.LARepFamily2
+module
+
+public import CoreLean.LARepFamily2
+
+@[expose] public section
 
 /-! # Functions of a quadruple and of a constituent function along a holomorphic family of representatives
 

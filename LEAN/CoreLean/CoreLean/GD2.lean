@@ -1,5 +1,9 @@
-import CoreLean.GD1
-import CoreLean.SBW65
+module
+
+public import CoreLean.GD1
+public import CoreLean.SBW65
+
+@[expose] public section
 
 /-! # `lem:g-walks`: the block inverse on sources, and `D_κπ = πD_κ`
 

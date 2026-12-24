@@ -1,5 +1,9 @@
-import CoreLean.WalkVectorDirichletAdjoint
-import CoreLean.WalkVectorDirichletContraction
+module
+
+public import CoreLean.WalkVectorDirichletAdjoint
+public import CoreLean.WalkVectorDirichletContraction
+
+@[expose] public section
 
 /-! The single-block bound for a transposed retained vector factor. -/
 

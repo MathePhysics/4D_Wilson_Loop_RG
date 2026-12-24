@@ -1,5 +1,9 @@
-import CoreLean.WalkAverageCharts
-import CoreLean.WilsonLoop.Core.SequenceMeanTransports
+module
+
+public import CoreLean.WalkAverageCharts
+public import CoreLean.WilsonLoop.Core.SequenceMeanTransports
+
+@[expose] public section
 
 /-!
 # The cone conditions of the transports as upstream's

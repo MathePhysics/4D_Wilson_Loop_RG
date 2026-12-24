@@ -1,4 +1,8 @@
-import CoreLean.ParametrixIII
+module
+
+public import CoreLean.ParametrixIII
+
+@[expose] public section
 
 /-! # `lem:parametrix-walks` (core l. 9851)
 

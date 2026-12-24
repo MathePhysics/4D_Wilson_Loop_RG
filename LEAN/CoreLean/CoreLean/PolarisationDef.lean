@@ -1,5 +1,9 @@
-import CoreLean.PolarisationSeq
-import CoreLean.NearDerivII
+module
+
+public import CoreLean.PolarisationSeq
+public import CoreLean.NearDerivII
+
+@[expose] public section
 
 /-! # `def:polarisation`: the function `Φ` and the polarisation
 

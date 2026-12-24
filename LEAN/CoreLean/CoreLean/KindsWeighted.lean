@@ -7,7 +7,11 @@ for `y ∈ X` and `[𝒯f]_y = 0` outside `X`. For a weight `ϖ` of a rate at mo
 point (`kinds_weighted`), which is `eq:kinds-weighted`, `‖𝒯f‖_{(τ+p),ϖ} ≤ L^Sc₁(¼, δ)b‖f‖_{(τ),ϖ}`. The proof is the
 core's. The consequences (T1), (T3) are not formalised.
 -/
-import CoreLean.Composition
+module
+
+public import CoreLean.Composition
+
+@[expose] public section
 
 open Finset
 

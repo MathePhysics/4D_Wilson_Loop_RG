@@ -1,4 +1,8 @@
-import CoreLean.GridSupT
+module
+
+public import CoreLean.GridSupT
+
+@[expose] public section
 
 /-! # The adjacency of the cubes under grid maps
 
@@ -116,10 +120,10 @@ theorem GridMap.dist_cubeC_cubeC_map (τ : GridMap T T' n X) (hk : T'.k = T.k) (
   have hc := τ.ciSite_cubeMap (hM' := hM') (hR' := hR') hk hL hmM q hq href hci
   have hc' := τ.ciSite_cubeMap (hM' := hM') (hR' := hR') hk hL hmM q' hq' href' hci'
   rw [dist_eq_norm, dist_eq_norm]
-  refine norm_eq_of_coord fun μ => ?_
+  refine norm_eq_of_coord τ.σ fun μ => ?_
   rw [Pi.sub_apply, Pi.sub_apply, cubeC_sub_cubeC, cubeC_sub_cubeC, norm_int_eta_vma, norm_int_eta_vma]
-  have e1 : ((cubeCI hM' hR' (τ.cubeMap hk q) μ - cubeCI hM' hR' (τ.cubeMap hk q') μ : ℤ) :
-      ZMod (SequenceAverages.N0 T')) = τ.map (ciSite q) μ - τ.map (ciSite q') μ := by
+  have e1 : ((cubeCI hM' hR' (τ.cubeMap hk q) (τ.σ μ) - cubeCI hM' hR' (τ.cubeMap hk q') (τ.σ μ) : ℤ) :
+      ZMod (SequenceAverages.N0 T')) = τ.map (ciSite q) (τ.σ μ) - τ.map (ciSite q') (τ.σ μ) := by
     rw [← hc, ← hc', ciSite_apply, ciSite_apply]; push_cast; rfl
   have e2 : ((cubeCI hM hR q μ - cubeCI hM hR q' μ : ℤ) : ZMod (SequenceAverages.N0 T)) =
       ciSite q μ - ciSite q' μ := by
@@ -154,12 +158,13 @@ lemma GridMap.box_pre (τ : GridMap T T' n X) {y : Site (SequenceAverages.N0 T)}
     (hlo' : -(SequenceAverages.N0 T' : ℤ) < 2 * lo) (hhi' : 2 * hi < (SequenceAverages.N0 T' : ℤ))
     (himg : ∀ w : Fin 4 → ℤ, (∀ i, lo ≤ w i ∧ w i ≤ hi) → LatticePaths.ofs (τ.map y) w ∈ τ.map '' X)
     (w : Fin 4 → ℤ) (hw : ∀ i, lo ≤ w i ∧ w i ≤ hi) : LatticePaths.ofs y w ∈ X := by
-  obtain ⟨x, hx, hxy⟩ := himg w hw
+  obtain ⟨x, hx, hxy⟩ := himg (w ∘ τ.σ.symm) fun i => hw _
   have hs' : ∀ i, 2 * |w i| < (SequenceAverages.N0 T' : ℤ) := fun i => by
     obtain ⟨h1, h2⟩ := hw i
     rcases abs_cases (w i) with ⟨h, -⟩ | ⟨h, -⟩ <;> rw [h] <;> omega
   have hv : ∀ i, (x i - y i).valMinAbs = w i := fun i => by
-    rw [← τ.valMinAbs_sub hx hy i, hxy, vma_ofs_sub _ w hs' i]
+    rw [← τ.valMinAbs_sub hx hy i, hxy]
+    exact (vma_ofs_sub _ (w ∘ τ.σ.symm) (fun i => hs' _) (τ.σ i)).trans (congrArg w (τ.σ.symm_apply_apply i))
   have : x = LatticePaths.ofs y w := by
     rw [ofs_vma y x]
     congr 1
@@ -175,7 +180,8 @@ variable (G : WGrid)
 /-- **A cube of `𝒟` whose `□̃⁹` lies in `X`, with the configurations related there, has `CubeOK`.** -/
 theorem cubeOK_of_region {N : ℕ} (U : Config N (SequenceAverages.N0 G.T)) (U' : Config N (SequenceAverages.N0 G.T'))
     (c : Cube G.T G.hM G.hR) (hc : (toDomainsDirichlet _ G.hM G.hR G.hD).InD c) (hsub : enl c 9 ⊆ G.X)
-    (hU : ∀ z ∈ enl c 9, ∀ μ, z + CoreLean.unit _ μ ∈ enl c 9 → U' μ (G.τ.map z) = U μ z) :
+    (hU : ∀ z ∈ enl c 9, ∀ μ, z + CoreLean.unit _ μ ∈ enl c 9 → U' (G.τ.σ μ) (G.τ.map z) = U μ z)
+    (hg : G.τ.σ = 1 ∨ ∀ z ∈ enl c 9, SGoodCOn G.X U z (G.T.toDomSeq.sc z + 1)) :
     G.CubeOK U U' c := by
   have h0 : enl c 0 ⊆ G.X := fun x hx => hsub (enl_mono c (by norm_num) hx)
   have hlev : (c.1 : ℕ) ≤ G.n := index_le_of_InD G.S G.mw G.hmw G.hC G.hD c hc
@@ -199,7 +205,7 @@ theorem cubeOK_of_region {N : ℕ} (U : Config N (SequenceAverages.N0 G.T)) (U' 
     have e10 : ((9 + 1 : ℕ) : ℤ) = 10 := by norm_num
     rw [e10]
     constructor <;> omega
-  refine ⟨hsub hmem, fun μ => hU _ hmem μ ?_⟩
+  refine ⟨hsub hmem, fun μ => hU _ hmem μ ?_, hg.imp id fun hg => (hg _ hmem).1⟩
   rw [add_unit_eq_ofs, ofs_ofs, mem_enl_iff_vma]
   intro ν
   have hs1 : ∀ i, 2 * |(w + (Pi.single μ (1 : ℤ) : Fin 4 → ℤ)) i| < (SequenceAverages.N0 G.T : ℤ) := fun i => by

@@ -1,5 +1,9 @@
-import CoreLean.RetainedCriticalCurrentFlux
-import CoreLean.ConcreteAverageWeighted
+module
+
+public import CoreLean.RetainedCriticalCurrentFlux
+public import CoreLean.ConcreteAverageWeighted
+
+@[expose] public section
 
 /-! The physical one-bond test for the critical-current estimate. -/
 
@@ -32,7 +36,7 @@ theorem supportCurrent_mem_lie (hG : G.LieInput) (W : Set Fine)
       apply retained_lie_of_hermitian
       · exact (G.lieCSubmodule hG).smul_mem _ (proj_mem hG _)
       · rw [Matrix.conjTranspose_smul, ← proj_conjTranspose,
-          imW_herm (plaq_unitary (fun κ z => G.unitary _ (hU κ z)) μ ν y)]
+          imW_herm (CoreLean.plaq_mem_unitary (fun κ z => G.unitary _ (hU κ z)) μ ν y)]
         simp [aC]
     · simpa [supportCurvature, hy] using G.zero_mem_lie
   have hterm (ν : Fin 4) :
@@ -228,7 +232,7 @@ theorem supportCurrent_bound_of_local_tests (hG : G.LieInput) (W : Set Fine) (U 
     (fun c μ κ y hy => by
       by_cases hc : c ∈ D
       · exact hGrad c hc μ κ y hy (v c)
-      · simp [gradientTerm, hvD c hc, Ad, Dfw, RegularAverages.hs_zero'])
+      · simp [gradientTerm, hvD c hc, Ad, Dfw, CoreLean.SupportCont.hs_zero])
   have hR := current_single_layer_bound D U (by omega) hK hRow i x hx.1.2 Z
   have hR' : aj ^ 3 * currentDataNorm ξ ≤ C₃ * a ^ 4 * ‖Z‖ := by
     calc

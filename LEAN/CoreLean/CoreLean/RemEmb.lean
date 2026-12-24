@@ -1,4 +1,8 @@
-import CoreLean.RemUnitGamma
+module
+
+public import CoreLean.RemUnitGamma
+
+@[expose] public section
 
 /-! # The two embeddings of the functions on `𝖻(𝒪)` agree
 

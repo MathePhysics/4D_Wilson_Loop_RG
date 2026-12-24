@@ -1,4 +1,8 @@
-import CoreLean.UnitInverseII2
+module
+
+public import CoreLean.UnitInverseII2
+
+@[expose] public section
 
 /-! # `lem:unit-inverse-walks`(iii), (iv): the family of the parametrix
 
@@ -55,7 +59,7 @@ lemma zopU_off (hsepR : (27 * ((20 + 2 * RW) * S.L) : ℝ) ≤ S.R) (Sbs : Set (
     (f : LBond S → Matrix (Fin N) (Fin N) ℂ) : zopU hG hD Sbs q' f c = 0 := by
   have h0 : hWDir S hM hR hD q' (cm c) = 0 := by
     by_contra hne
-    exact hout (zopU_walk_sub hD (RW := RW) hsepR hq hq' hc hne)
+    exact hout (CoreLean.WalkFamilies.zop_walk_sub hD (RW := RW) hsepR hq hq' hc hne)
   rw [zopU_apply, h0]
   simp
 

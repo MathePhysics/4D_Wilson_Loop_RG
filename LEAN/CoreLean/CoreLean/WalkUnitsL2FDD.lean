@@ -6,7 +6,11 @@ proof: `‖w‖₂² = Re P₀(gw^*, F𝒟𝒟'λ) = Re P₀(𝒟'^T𝒟^TF(gw^*
 * `P0_hmul`, `P0_Dd`: the symmetry of the multiplications and the adjoint of `Dd b · κ` (`Dd (!b) · κ`);
 * `L2_FDD`: `‖gF𝒟𝒟'λ‖₂ ≤ G_ge^{-(7/8)δd(y, y')}(K₂ + (24Lm₁ + m₂a_{j'})e^{2δ}C_*e^{2δ}a_j)‖λ‖₂`.
 -/
-import CoreLean.WalkUnitsL2DD
+module
+
+public import CoreLean.WalkUnitsL2DD
+
+@[expose] public section
 
 open Set
 open scoped Matrix Matrix.Norms.L2Operator

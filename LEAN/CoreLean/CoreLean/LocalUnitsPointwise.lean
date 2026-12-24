@@ -1,4 +1,8 @@
-import CoreLean.LocalUnitsCommutatorLoc
+module
+
+public import CoreLean.LocalUnitsCommutatorLoc
+
+@[expose] public section
 
 /-! # `lem:local-units`(iii): `lem:vector-commutator`(i) at one bond, with the configuration near the bond
 
@@ -19,45 +23,6 @@ local notation "Fine" => Site (SequenceAverages.N0 S)
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "Forms" => Form1 N (SequenceAverages.N0 S)
 local notation "Rphys" => ((S.R * S.L ^ S.mM : ℕ) : ℝ)
-
-omit [NeZero N] in
-theorem region_derivative_value_loc (U : Config N (SequenceAverages.N0 S))
-    (A : Forms) (X : Set Fine) (b : Bool) (κ ν : Fin 4) {z : Fine} (hz : z ∈ X) :
-    ‖signedDiff b (aC S) U κ (A ν) z‖ ≤ retainedVectorRegionDerivativeNorm U A X := by
-  apply le_csSup
-  · apply (Set.finite_range
-      (fun p : Bool × Fin 4 × Fin 4 × Fine =>
-        ‖signedDiff p.1 (aC S) U p.2.1 (A p.2.2.1) p.2.2.2‖)).bddAbove.mono
-    rintro _ ⟨b, κ, ν, z, _, rfl⟩
-    exact ⟨(b, κ, ν, z), rfl⟩
-  · exact ⟨b, κ, ν, z, hz, rfl⟩
-
-omit [NeZero N] in
-theorem active_site_scale_loc {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R}
-    {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD)
-    {q : (WalkBridge.toScales S hM hR).Idx} (hq : (toDomainsDirichlet S hM hR hD).InD q)
-    (hML : 12 * S.L ^ 2 ≤ S.L ^ S.mM) {x z : Fine} (hz : z ∈ retainedVectorStencil q.1 x)
-    (hh : hWDir S hM hR hD q z ≠ 0) :
-    (q.1 : ℕ) ≤ S.toDomSeq.sc x + 1 := by
-  let c := cubeC hM hR (q := q)
-  have hη := a0_pos S
-  have hL : (1 : ℝ) ≤ S.L := by exact_mod_cast S.Lpos
-  have hs := sM_pos (S := S) q.1
-  have hSp : 0 ≤ sp S.L S.k q.1 := (Lattices.sp_pos S.Lpos _).le
-  have hMLr : (12 : ℝ) * (S.L : ℝ)^2 ≤ (S.L : ℝ)^S.mM := by exact_mod_cast hML
-  have hSz : 2 * S.L * sp S.L S.k q.1 ≤ sM S q.1 := by
-    unfold sM
-    push_cast
-    exact mul_le_mul_of_nonneg_right (by nlinarith [sq_nonneg ((S.L : ℝ) - 1)]) hSp
-  have hDist : dist (S.ef x) (S.ef z) ≤ 2 * S.L * sp S.L S.k q.1 := by
-    rw [dist_comm, dist_eq_norm, norm_emb_sub S.Lpos (N0_eq S)]
-    change Blocks.dinf z x ≤ 2 * S.L * S.L ^ (q.1 : ℕ) at hz
-    have hZ : (Blocks.dinf z x : ℝ) ≤ 2 * S.L * (S.L : ℝ)^(q.1 : ℕ) := by exact_mod_cast hz
-    exact (mul_le_mul_of_nonneg_right hZ hη.le).trans_eq (by rw [sp, mul_assoc])
-  have hInside : dist (S.ef x) c ≤ 10 * sM S q.1 := by
-    linarith only [hDist, hSz, hs, dist_triangle (S.ef x) (S.ef z) c,
-      retained_vector_cutoff_active hD hh]
-  exact sc_ge_of_near hM hR (inD_of_inDdir S hM hR hD hq) hInside
 
 /-- **`lem:vector-commutator`(i) at the bond `(x, μ)` of the Dirichlet domain, with the configuration near the bond**:
 `‖(K(h_□)A)(x, μ)‖ ≤ C_cm m_h(sup‖𝒟A‖ + a_j^{-1}sup‖A‖)` over the stencil of `x`, given the first differences of `h_□`,
@@ -135,7 +100,7 @@ theorem retained_vector_commutator_pointwise_loc {G : GaugeGroup N} (hG : G.LieI
       have hZ : z ∈ X := hz.trans ((by decide : 2 ≤ 3).trans hRad)
       have hx1 := dinf_add_unit_le S z x κ
       have hZ' : z + unit _ κ ∈ X := (show Blocks.dinf (z + unit _ κ) x ≤ 3 by omega).trans hRad
-      have hB := region_derivative_value_loc U A X true κ ν hZ
+      have hB := CoreLean.WalkLocal.retained_vector_region_derivative_value U A X true κ ν hZ
       change ‖Dfw (aC S) U κ (A ν) z‖ ≤ M' at hB
       simpa only [Dfw, hVeq ν z hZ, hVeq ν _ hZ'] using hB
     have hFirst (b : Bool) (κ : Fin 4) (z : Fine) : |h (z + sh b κ) - h z| ≤ a * m := by
@@ -156,7 +121,7 @@ theorem retained_vector_commutator_pointwise_loc {G : GaugeGroup N} (hG : G.LieI
       hC hQb
     change ‖retainedVectorCommutator hG U h V μ x‖ ≤ _ at hB
     obtain ⟨z, hz, hh⟩ := ha
-    have hSc := active_site_scale_loc hD hq hML hz hh
+    have hSc := CoreLean.WalkLocal.retained_vector_active_site_scale hD hq hML hz hh
     have hL : (1 : ℝ) ≤ S.L := by exact_mod_cast S.Lpos
     have hScl : aj ≤ (S.L : ℝ) * sp S.L S.k (S.toDomSeq.sc x) := by
       have hp := pow_le_pow_right₀ hL hSc
@@ -172,7 +137,7 @@ theorem retained_vector_commutator_pointwise_loc {G : GaugeGroup N} (hG : G.LieI
       rw [← div_eq_mul_inv]
       exact div_le_div_of_nonneg_left hm haj hsaj
     have hM' : 0 ≤ M' := by
-      have hp := region_derivative_value_loc U A X true 0 0
+      have hp := CoreLean.WalkLocal.retained_vector_region_derivative_value U A X true 0 0
         (z := x) (by change Blocks.dinf x x ≤ _; rw [dinf_self'']; omega)
       exact (norm_nonneg _).trans hp
     have hN : (0 : ℝ) ≤ N := Nat.cast_nonneg _
@@ -202,7 +167,7 @@ theorem retained_vector_commutator_pointwise_loc {G : GaugeGroup N} (hG : G.LieI
     have hC : 0 ≤ C := by dsimp only [C, retainedVectorCommutatorConstant]; positivity
     have hVal := retained_vector_region_norm_nonneg A X
     have hM' : 0 ≤ M' := by
-      have hp := region_derivative_value_loc U A X true 0 0
+      have hp := CoreLean.WalkLocal.retained_vector_region_derivative_value U A X true 0 0
         (z := x) (by change Blocks.dinf x x ≤ _; rw [dinf_self'']; omega)
       exact (norm_nonneg _).trans hp
     exact mul_nonneg (mul_nonneg hC hm)

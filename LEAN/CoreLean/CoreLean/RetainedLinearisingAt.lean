@@ -1,6 +1,10 @@
-import CoreLean.RetainedLinearisingStatement
-import CoreLean.RetainedLinearisingOperators
-import CoreLean.RetainedLinearisingLieFixedPoint
+module
+
+public import CoreLean.RetainedLinearisingStatement
+public import CoreLean.RetainedLinearisingOperators
+public import CoreLean.RetainedLinearisingLieFixedPoint
+
+@[expose] public section
 
 /-! The linearising conclusions at the actual supported first Landau lift. -/
 

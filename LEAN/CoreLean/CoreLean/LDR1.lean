@@ -1,4 +1,8 @@
-import CoreLean.LP5l
+module
+
+public import CoreLean.LP5l
+
+@[expose] public section
 
 /-! # `lem:derived-real-part`, LDR1: the comparison of two charts with the radius `C_dε₁`
 

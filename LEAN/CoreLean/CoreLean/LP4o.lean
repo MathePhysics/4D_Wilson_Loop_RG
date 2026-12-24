@@ -1,4 +1,8 @@
-import CoreLean.LP4n
+module
+
+public import CoreLean.LP4n
+
+@[expose] public section
 
 /-! # `lem:layer-pair`(iv), LP4o: the transports of `𝖲_□` and the determining points
 

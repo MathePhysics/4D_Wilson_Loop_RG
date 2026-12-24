@@ -1,5 +1,9 @@
-import CoreLean.TacticBase
-import Mathlib.Analysis.Normed.Group.Basic
+module
+
+public import CoreLean.TacticBase
+public import Mathlib.Analysis.Normed.Group.Basic
+
+@[expose] public section
 
 /-! # `lem:near-data-differences`: the straight paths
 

@@ -1,5 +1,9 @@
-import Mathlib.Analysis.Calculus.Deriv.Pi
-import Mathlib.Analysis.Complex.Schwarz
+module
+
+public import Mathlib.Analysis.Calculus.Deriv.Pi
+public import Mathlib.Analysis.Complex.Schwarz
+
+@[expose] public section
 
 /-!
 # The lemma of Schwarz up to the boundary of the ball

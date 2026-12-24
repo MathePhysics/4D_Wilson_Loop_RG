@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.Proof.Adjacency
+module
+
+public import CoreLean.WilsonLoop.Proof.Adjacency
+
+@[expose] public section
 
 /-!
 # The upper bound on the chord–arc constant

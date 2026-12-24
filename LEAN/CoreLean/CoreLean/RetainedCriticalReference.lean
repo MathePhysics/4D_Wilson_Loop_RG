@@ -1,6 +1,10 @@
-import CoreLean.RetainedDivergenceFixedLinearising
-import CoreLean.RetainedCriticalConfigurationsAt
-import CoreLean.RetainedLandauGaugeApriori
+module
+
+public import CoreLean.RetainedDivergenceFixedLinearising
+public import CoreLean.RetainedCriticalConfigurationsAt
+public import CoreLean.RetainedLandauGaugeApriori
+
+@[expose] public section
 
 /-! The actual regular torus pair with zero complex perturbation. -/
 

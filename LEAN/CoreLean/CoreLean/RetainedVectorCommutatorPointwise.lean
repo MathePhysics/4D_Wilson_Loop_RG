@@ -1,5 +1,9 @@
-import CoreLean.RetainedVectorCommutatorDivergence
-import CoreLean.RetainedVectorCommutatorConstraint
+module
+
+public import CoreLean.RetainedVectorCommutatorDivergence
+public import CoreLean.RetainedVectorCommutatorConstraint
+
+@[expose] public section
 
 /-! The pointwise estimate on the original physical stencil. -/
 
@@ -18,7 +22,7 @@ local notation "Forms" => Form1 N (SequenceAverages.N0 S)
 local notation "Rphys" => ((S.R * S.L ^ S.mM : ℕ) : ℝ)
 
 omit [NeZero N] in
-private theorem retained_vector_region_derivative_value (U : Config N (SequenceAverages.N0 S))
+theorem retained_vector_region_derivative_value (U : Config N (SequenceAverages.N0 S))
     (A : Forms) (X : Set Fine) (b : Bool) (κ ν : Fin 4) {z : Fine} (hz : z ∈ X) :
     ‖signedDiff b (aC S) U κ (A ν) z‖ ≤ retainedVectorRegionDerivativeNorm U A X := by
   apply le_csSup
@@ -30,7 +34,7 @@ private theorem retained_vector_region_derivative_value (U : Config N (SequenceA
   · exact ⟨b, κ, ν, z, hz, rfl⟩
 
 omit [NeZero N] in
-private theorem retained_vector_active_site_scale {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R}
+theorem retained_vector_active_site_scale {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R}
     {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD)
     {q : (WalkBridge.toScales S hM hR).Idx} (hq : (toDomainsDirichlet S hM hR hD).InD q)
     (hML : 12 * S.L ^ 2 ≤ S.L ^ S.mM) {x z : Fine} (hz : z ∈ retainedVectorStencil q.1 x)

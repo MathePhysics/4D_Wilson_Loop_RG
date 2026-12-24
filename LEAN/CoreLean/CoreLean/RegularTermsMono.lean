@@ -1,5 +1,9 @@
-import CoreLean.DT1
-import CoreLean.RetainedRegularTerms
+module
+
+public import CoreLean.DT1
+public import CoreLean.RetainedRegularTerms
+
+@[expose] public section
 
 /-! # A family of regular terms is one for smaller constants `α₀`, `α₁`
 
@@ -43,8 +47,8 @@ def RegularTerms.mono {Q : PairSetting hG S} {j : ℕ} {α₀ α₁ α₀' α₁
         (fun X hXd => pairSpace_mono h0 h1 (hrX X hXd))⟩
   grid_covariant t ht X hX hsm z hz q hq htq :=
     T.grid_covariant t ht X hX hsm z hz q (pairSpace_mono h0 h1 hq) (pairSpace_mono h0 h1 htq)
-  perm_covariant P X hX z hz q hq hq1 hq2 hPq :=
-    T.perm_covariant P X hX z hz q (pairSpace_mono h0 h1 hq) hq1 hq2 (pairSpace_mono h0 h1 hPq)
+  perm_covariant P hP X hX z hz q hq hq1 hq2 hPq :=
+    T.perm_covariant P hP X hX z hz q (pairSpace_mono h0 h1 hq) hq1 hq2 (pairSpace_mono h0 h1 hPq)
   interior_local X hX z hz q hq q' hq' he hi :=
     T.interior_local X hX z hz q (pairSpace_mono h0 h1 hq) q' (pairSpace_mono h0 h1 hq') he hi
 

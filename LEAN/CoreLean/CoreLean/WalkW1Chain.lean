@@ -1,4 +1,8 @@
-import CoreLean.WalkScalarLocalSup
+module
+
+public import CoreLean.WalkScalarLocalSup
+
+@[expose] public section
 
 /-! # The chain of the factors `E_{q₁}⋯E_{q_n}` of a walk at a smaller rate
 
@@ -84,7 +88,7 @@ theorem chain_rate (U : Config N (SequenceAverages.N0 S))
       rw [h0]
       exact mul_nonneg hb (Finset.sum_nonneg fun z _ => mul_nonneg (Real.exp_pos _).le (nrmB_nonneg _ _))
   have hEq : WalksG.applyE E (q1 :: l) f = WalksG.applyE E' (q1 :: l) f :=
-    applyE_congr_mem _ _ _ f fun q hq => by simp only [E', if_pos hq]
+    CoreLean.WalkLocal.applyE_eq_of_mem _ _ _ f fun q hq => by simp only [E', if_pos hq]
   rw [hEq]
   -- the values vanish outside the points of `q₁`
   have hsub : ∑ z : Bp S, Real.exp (-(r * S.dF y.1 z.1)) * nrmB S (WalksG.applyE E' (q1 :: l) f) z =

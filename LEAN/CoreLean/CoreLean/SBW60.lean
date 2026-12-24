@@ -1,5 +1,9 @@
-import CoreLean.SBW59
-import CoreLean.SupWalksStatementT
+module
+
+public import CoreLean.SBW59
+public import CoreLean.SupWalksStatementT
+
+@[expose] public section
 
 /-! # `lem:scalar-block-inverse-walks`: the families `𝒜 = Q'G_a` and `𝒢 = G_a` on sources
 

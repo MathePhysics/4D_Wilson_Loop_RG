@@ -1,6 +1,10 @@
-import CoreLean.LIIt
-import CoreLean.LP4Iv
-import CoreLean.LP3g
+module
+
+public import CoreLean.LIIt
+public import CoreLean.LP4Iv
+public import CoreLean.LP3g
+
+@[expose] public section
 
 /-! # `lem:layer-pair`(i)–(v), LIIu: the statement with (ii) repaired, and its proof
 

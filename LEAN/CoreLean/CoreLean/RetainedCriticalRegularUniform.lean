@@ -1,7 +1,11 @@
-import CoreLean.RetainedSupportedCriticalObservation
-import CoreLean.RetainedCriticalRegularObservationField
-import CoreLean.RetainedCriticalRegularObservation
-import CoreLean.RetainedCriticalRegularInnerData
+module
+
+public import CoreLean.RetainedSupportedCriticalObservation
+public import CoreLean.RetainedCriticalRegularObservationField
+public import CoreLean.RetainedCriticalRegularObservation
+public import CoreLean.RetainedCriticalRegularInnerData
+
+@[expose] public section
 
 /-! Uniform critical regularity in the physical variational problem. -/
 
@@ -178,7 +182,7 @@ theorem retained_critical_plaquette_improvement_at_least (R : SeqDom) (hG : G.Li
     intro j hj i k x hx
     by_cases hik : i = k
     · subst k
-      rw [plaq_self, Units.val_one, sub_self, RegularAverages.hs_zero']
+      rw [plaq_self, Units.val_one, sub_self, CoreLean.SupportCont.hs_zero]
       exact mul_nonneg hεp₀ (sq_nonneg _)
     · exact ((hUα j hj).1 i k x hx).trans (mul_le_mul_of_nonneg_right hεp₀ (sq_nonneg _))
   have hαPos : 0 < α := lt_of_le_of_ne hα (Ne.symm hα₀)

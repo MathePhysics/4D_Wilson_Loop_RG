@@ -1,6 +1,10 @@
-import CoreLean.WalkVectorDirichletFirstGradientL2
-import CoreLean.WalkVectorDirichletL2Series
-import CoreLean.NeumannSeries
+module
+
+public import CoreLean.WalkVectorDirichletFirstGradientL2
+public import CoreLean.WalkVectorDirichletL2Series
+public import CoreLean.NeumannSeries
+
+@[expose] public section
 
 /-! The mixed Hilbert–Schmidt bound for the full compressed vector Green
 operator, from the corresponding estimate on the differentiated remainder. -/

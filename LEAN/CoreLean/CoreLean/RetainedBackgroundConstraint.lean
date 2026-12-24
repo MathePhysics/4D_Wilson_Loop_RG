@@ -1,5 +1,9 @@
-import CoreLean.RetainedBackgroundConstraintTransport
-import CoreLean.PrincipalMatrixLogarithmAnalytic
+module
+
+public import CoreLean.RetainedBackgroundConstraintTransport
+public import CoreLean.PrincipalMatrixLogarithmAnalytic
+
+@[expose] public section
 
 /-! The principal constraint of the moved layer data on its uniform chart. -/
 namespace CoreLean.RetainedVariational

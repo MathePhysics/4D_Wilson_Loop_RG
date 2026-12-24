@@ -8,10 +8,14 @@ The block bounds of `G'`, `G'𝒟`, and `𝒟G'` on the fine model (the hypothes
 * `BB_univ_of`, `nrmB_Gp_le`, `Dd_comm_pi`, `Dd_smul'`;
 * `Gp_BB_of`, `GpD_BB_of`, `DGp_BB_of`.
 -/
-import CoreLean.WalkProjIIIOut
-import CoreLean.WalkKerDsrc
-import CoreLean.WalkPiFacts
-import CoreLean.WalkUnitsL2SW2
+module
+
+public import CoreLean.WalkProjIIIOut
+public import CoreLean.WalkKerDsrc
+public import CoreLean.WalkPiFacts
+public import CoreLean.WalkUnitsL2SW2
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

@@ -1,4 +1,8 @@
-import CoreLean.Algebra
+module
+
+public import CoreLean.Algebra
+
+@[expose] public section
 
 /-! # The identity theorem on a real form (F598)
 

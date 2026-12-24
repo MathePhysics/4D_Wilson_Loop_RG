@@ -1,8 +1,10 @@
-import CoreLean.LAReach
-import CoreLean.LAStepEquiv
-import CoreLean.RemCubeLift
-import CoreLean.RemLocalIFinal
-import CoreLean.GridCellsMeet
+module
+
+public import CoreLean.RemCubeLift
+public import CoreLean.RemLocalIFinal
+public import CoreLean.LAReach
+
+@[expose] public section
 
 /-! # The parameter cells of the step cubes under a grid map
 

@@ -1,6 +1,10 @@
-import CoreLean.CubeCovData
-import CoreLean.RetainedMeanTransportCovariance
-import CoreLean.LP3c
+module
+
+public import CoreLean.CubeCovData
+public import CoreLean.RetainedMeanTransportCovariance
+public import CoreLean.LP3c
+
+@[expose] public section
 
 /-! # `prop:cube-gauge`, CG9a: the characterisation of the axial normalisation for complex transformations
 

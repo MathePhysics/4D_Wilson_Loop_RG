@@ -1,4 +1,8 @@
-import CoreLean.P3S1
+module
+
+public import CoreLean.P3S1
+
+@[expose] public section
 
 /-!
 # Pair settings from numbers that do not depend on the torus

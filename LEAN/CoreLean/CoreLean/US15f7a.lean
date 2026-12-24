@@ -1,4 +1,8 @@
-import CoreLean.US15f6
+module
+
+public import CoreLean.US15f6
+
+@[expose] public section
 
 /-! # `lem:unit-second-entry`, US15f7a: the bodies of the statements of the lemmata of the proof
 

@@ -1,5 +1,9 @@
-import CoreLean.BGA3
-import CoreLean.PolarisationChart
+module
+
+public import CoreLean.BGA3
+public import CoreLean.PolarisationChart
+
+@[expose] public section
 
 /-! # `lem:background-admissible`, BGA4: the background quadruple is admissible
 

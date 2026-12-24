@@ -1,4 +1,8 @@
-import CoreLean.WalkTA4
+module
+
+public import CoreLean.WalkTA4
+
+@[expose] public section
 
 /-! # The terminal factor `h_□G'_□h_□D^*` of a transposed walk of length `0` at a configuration with a frame
 

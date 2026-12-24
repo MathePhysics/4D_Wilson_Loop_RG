@@ -1,5 +1,9 @@
-import CoreLean.RetainedDivergenceFixedAnalytic
-import CoreLean.RetainedDivergenceFixedFieldNorm
+module
+
+public import CoreLean.RetainedDivergenceFixedAnalytic
+public import CoreLean.RetainedDivergenceFixedFieldNorm
+
+@[expose] public section
 
 /-! Joint analytic fixed points in the exact retained field norm. -/
 

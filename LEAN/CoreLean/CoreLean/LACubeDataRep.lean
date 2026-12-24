@@ -1,5 +1,9 @@
-import CoreLean.LACubeDataBg
-import CoreLean.CovGaugeProof
+module
+
+public import CoreLean.CovGaugeProof
+public import CoreLean.LACubeDataBg
+
+@[expose] public section
 
 /-! # The data of a cube at a representative whose derived configuration is a transform
 

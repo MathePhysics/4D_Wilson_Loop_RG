@@ -1,4 +1,8 @@
-import CoreLean.RAF34
+module
+
+public import CoreLean.RAF34
+
+@[expose] public section
 
 /-! # `lem:direct-division` at the step, with the constants
 
@@ -63,7 +67,7 @@ theorem direct_division_top {G : GaugeGroup N} [NeZero N] (hG : G.LieInput) (hGc
           ∀ t : ℝ, deriv (fun r : ℝ => F (RetainedSmallField.currentPair (oldSeq (reblockOf S m₁ hm) n) hG X
             (expMul (aC (oldSeq (reblockOf S m₁ hm) n)) (fun μ y => ((t + r * ζ i y : ℝ) : ℂ) •
               retainedCriticalSolution d (constraintRowL (reblockOf S m₁ hm) n B') μ y) D.U))) 0 = 0 := by
-  obtain ⟨m₁, R₂, aV0, aV1, B₃, εs, a₈, Cpf, a₄, B_H, C₆, a₅, B₅, haV1, hB₃, hεs, ha₈, -, -, -, -, hAF⟩ :=
+  obtain ⟨m₁, R₂, aV0, aV1, B₃, εs, a₈, Cpf, a₄, B_H, C₆, a₅, B₅, haV1, hB₃, hεs, ha₈, -, -, -, -, -, hAF⟩ :=
     action_fluctuation hG hGc hconn R₀ hrM
   refine ⟨m₁, R₂, aV0, aV1, B₃, εs, a₈, Cpf, a₄, B_H, C₆, haV1, hB₃, hεs, ha₈, ?_⟩
   intro S n hm hL hn hR hT hΩ hW D r hr hrr σ hσV hσc hσb hreal

@@ -1,4 +1,8 @@
-import CoreLean.RemSumLocal
+module
+
+public import CoreLean.RemSumLocal
+
+@[expose] public section
 
 /-! # `lem:remainder-local`(iv): the dependence on `gA` only
 

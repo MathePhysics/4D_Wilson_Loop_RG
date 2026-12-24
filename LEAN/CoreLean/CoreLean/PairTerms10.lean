@@ -1,6 +1,14 @@
-import CoreLean.PairTerms9
-import CoreLean.GridDetLoc5
-import CoreLean.LAStepCells
+module
+
+public import CoreLean.LAPairGeom
+public import CoreLean.LAPairQY
+public import CoreLean.LAVgCongr
+public import CoreLean.PairTerms6
+public import CoreLean.LAFieldRepCongr
+public import CoreLean.LAStepCells
+public import CoreLean.PairTerms5
+
+@[expose] public section
 
 /-! # `lem:pair-terms`(iii): the cubes of `π_{n+1}` and the set `X⁻` under a grid map
 
@@ -45,7 +53,7 @@ lemma mem_cell_iff_dinf {c : Torus} (hc : c ∈ Lat (ellT S.L S.mT) (piSide (S :
     S.ef z ∈ cell (piSide (S := S) m n) c ↔ Blocks.dinf z (crd S 0 c) ≤ Blocks.half S.L (m + n) := by
   have hps : piSide (S := S) m n = ((S.L ^ (m + n) : ℕ) : ℝ) * SequenceAverages.a0 S := piSide_eq m n
   have hc' : c ∈ Lat (ellT S.L S.mT) (((S.L ^ (m + n) : ℕ) : ℝ) * SequenceAverages.a0 S) := by rw [← hps]; exact hc
-  have ha : 0 < SequenceAverages.a0 S := a0_pos' S
+  have ha : 0 < SequenceAverages.a0 S := CoreLean.SequenceAverages.a0_pos S
   have hh : 2 * Blocks.half S.L (m + n) + 1 = S.L ^ (m + n) := Blocks.two_half_add_one S.L_odd _
   rw [mem_cell, norm_ef_sub_lat hc' z, hps]
   rw [show ((S.L ^ (m + n) : ℕ) : ℝ) * SequenceAverages.a0 S / 2 =
@@ -82,7 +90,7 @@ theorem mem_Xminus_iff {C : Set Torus} (hC : ∀ c ∈ C, c ∈ Lat (ellT S.L S.
     (hN : 3 ≤ SequenceAverages.N0 S) (x : Site (SequenceAverages.N0 S)) :
     x ∈ Xminus S (⋃ c ∈ C, cell (piSide (S := S) m n) c) ↔
       ∀ w : Fin 4 → ℤ, (∀ i, |w i| ≤ 1) → S.ef (ofs x w) ∈ ⋃ c ∈ C, cell (piSide (S := S) m n) c := by
-  have ha : 0 < SequenceAverages.a0 S := a0_pos' S
+  have ha : 0 < SequenceAverages.a0 S := CoreLean.SequenceAverages.a0_pos S
   have hsmall : ∀ w : Fin 4 → ℤ, (∀ i, |w i| ≤ 1) → ∀ i, 2 * |w i| < (SequenceAverages.N0 S : ℤ) := fun w hw i => by
     have := hw i
     have : (3 : ℤ) ≤ (SequenceAverages.N0 S : ℤ) := by exact_mod_cast hN
@@ -256,7 +264,7 @@ theorem image_Xminus {C : Set (Tor (ellT G.T.L G.T.mT))}
       exact ⟨fun i => by have := hw i; omega, fun i => by have := hw i; omega⟩
   -- the neighbours of `x ∈ X̂` and of `τx` correspond
   have hnb : ∀ x ∈ G.X, ∀ w : Fin 4 → ℤ, (∀ i, |w i| ≤ 1) →
-      (G.T'.ef (ofs (G.τ.map x) w) ∈ ⋃ c' ∈ C', cell (piSide (S := G.T') m G.n) c' ↔
+      (G.T'.ef (ofs (G.τ.map x) (w ∘ G.τ.σ.symm)) ∈ ⋃ c' ∈ C', cell (piSide (S := G.T') m G.n) c' ↔
         G.T.ef (ofs x w) ∈ ⋃ c ∈ C, cell (piSide (S := G.T) m G.n) c) := fun x hx w hw => by
     have h := G.τ.ofs_mem_image_iff (A := G.X) subset_rfl hx (hsm w hw).1 (hsm w hw).2
     rw [hX'] at h
@@ -268,12 +276,13 @@ theorem image_Xminus {C : Set (Tor (ellT G.T.L G.T.mT))}
   · rintro ⟨x, hx, rfl⟩
     have hxX : x ∈ G.X := by rw [hXX]; exact hx.1
     refine (mem_Xminus_iff hC'L hN' _).2 fun w hw => ?_
-    exact (hnb x hxX w hw).2 ((mem_Xminus_iff hCL hN x).1 hx w hw)
+    have h := (hnb x hxX (w ∘ G.τ.σ) fun i => hw _).2 ((mem_Xminus_iff hCL hN x).1 hx _ fun i => hw _)
+    rwa [Function.comp_assoc, Equiv.self_comp_symm, Function.comp_id] at h
   · intro hy'
     have hy0 : y' ∈ G.τ.map '' G.X := by rw [hX']; exact hy'.1
     obtain ⟨x, hxX, rfl⟩ := hy0
     refine ⟨x, (mem_Xminus_iff hCL hN x).2 fun w hw => ?_, rfl⟩
-    exact (hnb x hxX w hw).1 ((mem_Xminus_iff hC'L hN' _).1 hy' w hw)
+    exact (hnb x hxX w hw).1 ((mem_Xminus_iff hC'L hN' _).1 hy' (w ∘ G.τ.σ.symm) fun i => hw _)
 
 end WGrid
 

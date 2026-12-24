@@ -1,8 +1,12 @@
-import CoreLean.RetainedPairSpace
-import CoreLean.WilsonLoop.Core.CoverGridBox
-import CoreLean.WilsonLoop.Core.SupportedConfigBridge
-import CoreLean.WilsonLoop.GaugeGroup.Logarithm
-import CoreLean.WilsonLoop.Lattice.Form1SupNorm
+module
+
+public import CoreLean.RetainedPairSpace
+public import CoreLean.WilsonLoop.Core.CoverGridBox
+public import CoreLean.WilsonLoop.Core.SupportedConfigBridge
+public import CoreLean.WilsonLoop.GaugeGroup.Logarithm
+public import CoreLean.WilsonLoop.Lattice.Form1SupNorm
+
+@[expose] public section
 
 /-!
 # Upstream's representatives of the space of pairs as ours
@@ -56,11 +60,10 @@ their values in `𝔤` once `e^{20 L M B_r α₀} - 1 ≤ r_G`.
 * **Upstream's `BoxGauge` does not ask `A ∈ 𝔤`**, which `def:regular-pairs`(ii) asks and our
   `HasGaugeOn` keeps.  It follows from `U^v = e^{i a₀ A}` with `U^v ∈ G`, when
   `a₀ ‖A‖ ≤ 20 L M B_r α₀` is small: `e^{20 L M B_r α₀} - 1 ≤ r_G`.
-* **The second entry** is not transferred from upstream's to ours: upstream's
-  `DivergenceFormsOn` does not ask the form `K` of `𝐉 = D^*_U K + D_U ψ + p` to be antisymmetric,
-  which the Core's `2`-forms are
-  (`def:local-divergence-form`), so upstream's condition (iii) on `𝐉` is weaker than ours
-  (`HasDivergenceSize`).  From ours to upstream's it is, in `Core/PairQuadAdmissible.lean`
+* **The second entry** is not transferred here from upstream's to ours.  Upstream's
+  `DivergenceFormsOn` asks the form `K` of `𝐉 = D^*_U K + D_U ψ + p` to be antisymmetric on the
+  plaquettes of `X` (the field `K_skew`), as the Core's `2`-forms are
+  (`def:local-divergence-form`).  From ours to upstream's it is, in `Core/PairQuadAdmissible.lean`
   (`SecondEntryForms.IsFormOf.divergenceFormsOn`), which has the transport of the forms.
 * The boxes of upstream's (i) are the grid boxes `CoverGridBox` of cells of side
   `L^{m_M} L^j`, and their image is asked to lie in `X'` as a set of real points; ours are boxes of
@@ -541,7 +544,9 @@ theorem _root_.CoreLean.RetainedSmallField.PairSpaceRep.isPairSpaceConfigRep
       (cast_mem_supportBondSet_of_eq (D.ef_preimage_toTorus X)).2 hb
     have hle : ‖formValue D.toSeqDom (C.toTorus X) A' b.1 (b.2.cast D.size_eq_N0)‖ ≤
         sup1On D.toSeqDom (C.toTorus X) (formValue D.toSeqDom (C.toTorus X) A') :=
-      le_supOn (a := (b.1, b.2.cast D.size_eq_N0)) hmem
+      le_supOn (P := fun q : Fin 4 × Site (SequenceAverages.N0 D.toSeqDom) =>
+          q.2 ∈ bondsOf (fineSet D.toSeqDom (C.toTorus X)) q.1)
+        (f := fun q => ‖formValue D.toSeqDom (C.toTorus X) A' q.1 q.2‖) (a := (b.1, b.2.cast D.size_eq_N0)) hmem
     have hform := hrep.form_sup
     rw [D.sp_toSeqDom] at hform
     rw [Form1.cast_apply_eq]

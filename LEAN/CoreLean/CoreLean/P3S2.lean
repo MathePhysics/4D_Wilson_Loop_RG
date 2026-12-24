@@ -1,5 +1,9 @@
-import CoreLean.P3S1
-import CoreLean.AA0
+module
+
+public import CoreLean.P3S1
+public import CoreLean.AA0
+
+@[expose] public section
 
 /-! # `lem:layer-pair`(vi): the repaired statement `LayerPairVIStatementT`
 

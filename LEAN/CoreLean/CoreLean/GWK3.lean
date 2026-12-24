@@ -1,6 +1,10 @@
-import CoreLean.GWK2
-import CoreLean.LocalUnitsProof
-import CoreLean.WalkFirstFactor
+module
+
+public import CoreLean.GWK2
+public import CoreLean.LocalUnitsProof
+public import CoreLean.WalkFirstFactor
+
+@[expose] public section
 
 /-! # Single-block bounds of maps of `1`-forms as block bounds
 

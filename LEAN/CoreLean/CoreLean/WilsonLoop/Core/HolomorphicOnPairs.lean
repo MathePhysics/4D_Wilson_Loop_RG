@@ -1,6 +1,11 @@
-import CoreLean.RetainedRegularTerms
-import CoreLean.WilsonLoop.Core.PairFamilies
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.HolomorphicAnalytic
+module
+
+public import CoreLean.RetainedRegularTerms
+public import CoreLean.WilsonLoop.Core.PairFamilies
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.HolomorphicAnalytic
+public import Mathlib.RingTheory.PicardGroup
+
+@[expose] public section
 
 /-!
 # Holomorphy on upstream's sets of pairs — the API of `HolomorphicOnPairs`

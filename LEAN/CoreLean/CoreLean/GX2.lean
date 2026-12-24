@@ -1,4 +1,8 @@
-import CoreLean.GX1
+module
+
+public import CoreLean.GX1
+
+@[expose] public section
 
 /-! # `lem:g-walks`: the family of `𝒵^P_□` with uniform constants
 

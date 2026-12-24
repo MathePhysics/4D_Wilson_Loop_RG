@@ -1,5 +1,8 @@
-import CoreLean.LABoxTermBg
-import CoreLean.LATermMap
+module
+
+public import CoreLean.LATermMap
+
+@[expose] public section
 
 /-! # The constituents `𝖪_□` of corresponding cubes: the sum over the old terms
 

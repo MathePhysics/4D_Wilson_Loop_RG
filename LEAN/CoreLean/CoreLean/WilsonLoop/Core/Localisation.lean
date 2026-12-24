@@ -1,5 +1,9 @@
-import CoreLean.CubeCount
-import CoreLean.WilsonLoop.Core.Grid
+module
+
+public import CoreLean.CubeCount
+public import CoreLean.WilsonLoop.Core.Grid
+
+@[expose] public section
 
 /-!
 # Unions of cubes: touching, enlargements, connectedness

@@ -9,7 +9,11 @@ the pairs `p = (X, B)`. All the conditions under which the transports, the site 
 between functions continuous at `0`; so they hold on a ball about `0` (`eventually_cond`), whose radius depends on `h`
 and `N` only. On it `p ↦ (1/i) Log 𝓜_{𝐔_X}(B)(c)` is holomorphic (`relLog_differentiableAt_pair`).
 -/
-import CoreLean.RelativeAverageTransfer
+module
+
+public import CoreLean.RelativeAverageTransfer
+
+@[expose] public section
 
 open Matrix NormedSpace Filter Topology
 open scoped Matrix.Norms.L2Operator

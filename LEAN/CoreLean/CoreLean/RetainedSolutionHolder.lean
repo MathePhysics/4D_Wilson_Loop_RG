@@ -1,7 +1,11 @@
-import CoreLean.RetainedRegularPairSetting
-import CoreLean.RetainedGlobalBounds
-import CoreLean.RetainedGlobalHolder
-import CoreLean.RetainedVectorSchauderComplete
+module
+
+public import CoreLean.RetainedRegularPairSetting
+public import CoreLean.RetainedGlobalBounds
+public import CoreLean.RetainedGlobalHolder
+public import CoreLean.RetainedVectorSchauderComplete
+
+@[expose] public section
 
 /-! Weighted Hölder regularity for physical solutions on a Dirichlet domain. -/
 

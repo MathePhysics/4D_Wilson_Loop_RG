@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.Core.Locality
+module
+
+public import CoreLean.WilsonLoop.Core.Locality
+
+@[expose] public section
 
 /-!
 # Second entries on a domain — local Hölder norms and the divergence form on a set of sites

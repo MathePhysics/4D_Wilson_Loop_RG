@@ -1,5 +1,9 @@
-import CoreLean.RemBoxEnl
-import CoreLean.ParamZ
+module
+
+public import CoreLean.RemBoxEnl
+public import CoreLean.ParamZ
+
+@[expose] public section
 
 /-! # The cubes of the rows of `Z(σ)`
 
@@ -63,7 +67,7 @@ lemma central_row_cube (hn : n < S.k) (hlev : ∀ l, 4 * hS S + 4 ≤ nn (hS S) 
   refine ⟨q, hq, h9, fun c' hc' hr => ?_⟩
   rcases hr with e | hb
   · subst e
-    exact enl_mono' q (by norm_num) hx4'
+    exact CoreLean.WalkFamilies.enl_mono q (by norm_num) hx4'
   · have hbox := box_of_lbc_enl mw hmw hC hn hlev hD h3L (r := 4) (by omega) hq c₀ hx4'
     exact hbox (bond_mem_boxR hn hb (central_mem_bO S hn c' hc'))
 

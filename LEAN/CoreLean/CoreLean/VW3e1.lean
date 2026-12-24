@@ -1,4 +1,8 @@
-import CoreLean.VW3d4
+module
+
+public import CoreLean.VW3d4
+
+@[expose] public section
 
 /-! # `lem:vertex-walks`, (W2) of the terms of one cube: locality of the vertex forms
 
@@ -87,9 +91,6 @@ lemma Yv_gauge : Yv a (AdF1 u A) (AdF0 u l) = AdF1 u (Yv a A l) := by
   funext μ x
   simp only [Yv, AdF1, AdF0, Ad_add, Ad_smul]
 
-lemma Ad_brk' (W : (Matrix (Fin N) (Fin N) ℂ)ˣ) (X Y : Mat) : Ad W (brk X Y) = brk (Ad W X) (Ad W Y) := by
-  simp only [brk, Ad_sub, Ad_mul_mul]
-
 lemma AdF1_comp (X : Form1 N n) (μ : Fin 4) : AdF1 u X μ = AdF0 u (X μ) := rfl
 
 lemma Ad_ite (W : (Matrix (Fin N) (Fin N) ℂ)ˣ) (c : Prop) [Decidable c] (X : Mat) :
@@ -101,11 +102,8 @@ theorem kV_gauge (μ : Fin 4) (x : Site n) :
     kV a (U.gauge u) (AdF1 u A) (AdF0 u l) (AdF2 u K) (AdF0 u ψ) (AdF1 u p) μ x =
       Ad (u x) (kV a U A l K ψ p μ x) := by
   simp only [kV, kK1, kK2, kpsi, Xv_gauge, Yv_gauge, AdF1_comp, Dfw_gauge, Dbw_gauge]
-  simp only [AdF0, AdF1, AdF2, Config.gauge, sub_add_cancel, Ad_mul, mul_inv_rev, inv_inv, Ad_brk', Ad_add, Ad_sub,
+  simp only [AdF0, AdF1, AdF2, Config.gauge, sub_add_cancel, Ad_mul, mul_inv_rev, inv_inv, CoreLean.Ad_brk, Ad_add, Ad_sub,
     Ad_neg, Ad_smul, Ad_sum, Ad_ite, Ad_inv_Ad]
-
-lemma Ad_Ad_inv (W : (Matrix (Fin N) (Fin N) ℂ)ˣ) (X : Mat) : Ad W (Ad W⁻¹ X) = X := by
-  simpa using Ad_inv_Ad W⁻¹ X
 
 lemma site_cancel2 (z b c : Site n) : z - b - c + b + c = z := by abel
 
@@ -116,15 +114,15 @@ theorem k0V_gauge (x : Site n) :
     k0V a (U.gauge u) (AdF1 u A) (AdF0 u l) (AdF2 u K) (AdF0 u ψ) (AdF1 u p) x =
       Ad (u x) (k0V a U A l K ψ p x) := by
   simp only [k0V, k0K, k0psi, Xv_gauge, AdF1_comp, Dfw_gauge, Dbw_gauge, D0_gauge, D1_gauge, kappaT, plaq_eq]
-  simp only [AdF0, AdF1, AdF2, Config.gauge, sub_add_cancel, site_cancel2, Ad_mul, mul_inv_rev, inv_inv, Ad_brk',
-    Ad_add, Ad_sub, Ad_neg, Ad_smul, Ad_sum, Ad_ite, Ad_inv_Ad, Ad_Ad_inv]
+  simp only [AdF0, AdF1, AdF2, Config.gauge, sub_add_cancel, site_cancel2, Ad_mul, mul_inv_rev, inv_inv, CoreLean.Ad_brk,
+    Ad_add, Ad_sub, Ad_neg, Ad_smul, Ad_sum, Ad_ite, Ad_inv_Ad, CoreLean.RetainedUnit.Ad_Ad_inv']
 
 /-- **Covariance of `m̃`**. -/
 theorem mTilde_gauge {J : Form1 N n} (μ : Fin 4) (x : Site n) :
     mTilde a (U.gauge u) (AdF2 u K) (AdF0 u ψ) (AdF1 u p) (AdF1 u J) (AdF0 u l) μ x =
       Ad (u x) (mTilde a U K ψ p J l μ x) := by
   simp only [mTilde, AdF2_comp, Dfw_gauge, Dbw_gauge]
-  simp only [AdF0, AdF1, AdF2, Config.gauge, sub_add_cancel, Ad_mul, mul_inv_rev, inv_inv, Ad_brk', Ad_add, Ad_sub,
+  simp only [AdF0, AdF1, AdF2, Config.gauge, sub_add_cancel, Ad_mul, mul_inv_rev, inv_inv, CoreLean.Ad_brk, Ad_add, Ad_sub,
     Ad_neg, Ad_smul, Ad_sum, Ad_ite, Ad_inv_Ad]
 
 end Gauge

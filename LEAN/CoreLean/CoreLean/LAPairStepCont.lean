@@ -1,6 +1,10 @@
-import CoreLean.LAPairBounds
-import CoreLean.LAStepRep
-import CoreLean.LAIVPair
+module
+
+public import CoreLean.LAStepRep
+public import CoreLean.LAPairBounds
+public import CoreLean.LAIVPair
+
+@[expose] public section
 
 /-! # The continuity in the couplings of the potentials of the pairs of the step
 
@@ -51,7 +55,7 @@ local notation "wT" => tωGt O.hD F.hRW F.hRXW
 set_option hygiene false in
 local notation "fT" => tKGt F.hme O.heM O.hD G hG F.hRW F.hRXW F.γb
 
-/-- **The continuity in the couplings of the potential of a pair** (see the module documentation), for `n ≥ 1`. -/
+/-- **The continuity in the couplings of the potential of a pair** (see the module documentation). -/
 theorem pair_cont (hsimple : SimpleLie hG) (ρ : RefNumbers) (hρ₆ : 0 < ρ.a₆) (hρC : 0 < ρ.C₂₀) (hρδ : 0 < ρ.δ₆)
     (hρt : 0 < ρ.Ct) (hρs : 1 ≤ ρ.Cs) (hPol : Cover.PolarisationProperty G hG R₀ P₀ ρ.a₆ ρ.C₂₀ ρ.δ₆ ρ.Ct) {βd : ℝ}
     (hβ0 : 0 < βd) (hβb : βd ≤ P₀.βb) (hβ1 : βd ≤ 1) :
@@ -153,7 +157,7 @@ theorem pair_cont (hsimple : SimpleLie hG) (ρ : RefNumbers) (hρ₆ : 0 < ρ.a�
   obtain ⟨W, hW⟩ : ∃ W : ℝ, W = ‖(G.lieCSubmodule hG).subtypeL.comp (lieCProj hG)‖ * (1 + 2 * Lr (hS R₀) ^ 3 * Cb₀) *
     (1 + 2 * Lr (hS R₀) ^ 3 * Cul (hS R₀) rM * a7 (hS R₀) rM) := ⟨_, rfl⟩
   have hW0 : 0 ≤ W := by rw [hW]; positivity
-  have hc1 := c1_pos R₀ (α := 1 / 2) (δ := F.δ / 4 / 2) (by norm_num) (by positivity)
+  have hc1 := CoreLean.WalkFamilies.c1_pos R₀ (α := 1 / 2) (δ := F.δ / 4 / 2) (by norm_num) (by positivity)
   obtain ⟨X, hX⟩ : ∃ X : ℝ, X = 20 * C₁₉ * R₀.toContSeq.c1 (1 / 2) (F.δ / 4 / 2) *
     Real.exp (112 * (2 ^ (10 : ℕ) * κ + 1 / 2)) := ⟨_, rfl⟩
   have hX0 : 0 ≤ X := by rw [hX]; positivity

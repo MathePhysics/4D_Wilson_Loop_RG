@@ -1,5 +1,9 @@
-import CoreLean.RetainedVariationalCritical
-import Mathlib.Analysis.Calculus.Deriv.Slope
+module
+
+public import CoreLean.RetainedVariationalCritical
+public import Mathlib.Analysis.Calculus.Deriv.Slope
+
+@[expose] public section
 
 /-! First variations of arbitrary curves in a retained data fibre. -/
 

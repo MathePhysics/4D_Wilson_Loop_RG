@@ -1,6 +1,10 @@
-import CoreLean.RetainedCriticalSecondEquation
-import CoreLean.RetainedRealPreimage
-import CoreLean.RetainedDivergenceFixedFieldNorm
+module
+
+public import CoreLean.RetainedCriticalSecondEquation
+public import CoreLean.RetainedRealPreimage
+public import CoreLean.RetainedDivergenceFixedFieldNorm
+
+@[expose] public section
 
 /-! The exact real preimage and uniqueness part of the critical converse. -/
 

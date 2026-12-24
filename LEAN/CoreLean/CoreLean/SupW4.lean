@@ -1,7 +1,11 @@
-import CoreLean.SupW3
-import CoreLean.WalkTA6f
-import CoreLean.WalkTA7b
-import CoreLean.SupWalksStatementT
+module
+
+public import CoreLean.SupW3
+public import CoreLean.WalkTA6f
+public import CoreLean.WalkTA7b
+public import CoreLean.SupWalksStatementT
+
+@[expose] public section
 
 /-! # The operators `𝒟 ∈ {1, D_μ, D^*_μ}` after a walk term
 

@@ -1,5 +1,9 @@
-import CoreLean.LAKBounds
-import CoreLean.NearActionAnalytic
+module
+
+public import CoreLean.LAKBounds
+public import CoreLean.NearActionAnalytic
+
+@[expose] public section
 
 /-! # The constituents of the second kind sum to the change of the action
 

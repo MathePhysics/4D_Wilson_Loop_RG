@@ -1,7 +1,11 @@
-import CoreLean.RetainedCriticalStationarity
-import CoreLean.RetainedVariationalCritical
-import CoreLean.RetainedSupportGeometry
-import Mathlib.Analysis.Calculus.LocalExtr.Basic
+module
+
+public import CoreLean.RetainedCriticalStationarity
+public import CoreLean.RetainedVariationalCritical
+public import CoreLean.RetainedSupportGeometry
+public import Mathlib.Analysis.Calculus.LocalExtr.Basic
+
+@[expose] public section
 
 /-! From the first fixed point's minimum to criticality on its entire
 physical data fibre. -/

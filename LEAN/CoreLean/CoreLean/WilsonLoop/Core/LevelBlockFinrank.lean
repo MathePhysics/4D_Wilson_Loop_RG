@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.LevelBlockOperators
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockFinrank
+module
+
+public import CoreLean.WilsonLoop.Core.LevelBlockOperators
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockFinrank
+
+@[expose] public section
 
 /-!
 # The dimensions of the blocks of the cosets `ℤp` of the levels

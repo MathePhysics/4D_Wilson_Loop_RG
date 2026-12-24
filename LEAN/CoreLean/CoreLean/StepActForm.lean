@@ -1,5 +1,12 @@
-import CoreLean.StepActHolo
-import CoreLean.CauchyBanach
+module
+
+public import CoreLean.CauchyBanach
+public import Mathlib.Algebra.Order.Star.Real
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Analysis.CStarAlgebra.Module.Constructions
+public import CoreLean.StepActHolo
+
+@[expose] public section
 
 /-! # Steps A–C of the proof of `lem:activity-term`: the forms `Q(s)`, `B(s)` at a step
 
@@ -74,6 +81,7 @@ lemma re_qf_ge (M : Matrix ι ι ℂ) (x : ι → ℝ) : -(‖M‖ * nsq x) ≤ 
     have h4 : qf M x = inner ℂ (WithLp.toLp 2 (cV x) : EuclideanSpace ℂ ι) (WithLp.toLp 2 (M *ᵥ cV x)) := by
       rw [EuclideanSpace.inner_toLp_toLp, qf, dotProduct_comm]
       congr 1
+      exact funext fun i => (Complex.conj_ofReal (x i)).symm
     rw [h4]
     refine (norm_inner_le_norm _ _).trans ?_
     have h5 := mul_le_mul_of_nonneg_left h2 (norm_nonneg (WithLp.toLp 2 (cV x) : EuclideanSpace ℂ ι))

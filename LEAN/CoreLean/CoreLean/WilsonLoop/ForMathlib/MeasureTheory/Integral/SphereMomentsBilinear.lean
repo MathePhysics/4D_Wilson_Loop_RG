@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.BilinTrace
-import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.SphereMoments
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.BilinTrace
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.SphereMoments
+
+@[expose] public section
 
 /-!
 # Spherical moments of linear and bilinear maps — vector-valued moments, trace

@@ -1,4 +1,8 @@
-import CoreLean.SecondEntry22
+module
+
+public import CoreLean.SecondEntry19
+
+@[expose] public section
 
 /-! # `lem:second-entry`, SE23: the leaf families
 

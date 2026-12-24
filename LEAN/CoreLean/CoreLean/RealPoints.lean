@@ -9,7 +9,11 @@
 The domain `D` is an open convex subset of `ι → M_N(ℂ)`, and the conclusions are stated at its points with values in
 `𝔤^c`, which is the core's `D ⊂ (𝔤^c)^n` for `D` relatively open in `(𝔤^c)^n`.
 -/
-import CoreLean.RelativeAverageG
+module
+
+public import CoreLean.RelativeAverageG
+
+@[expose] public section
 
 open Matrix NormedSpace Filter Topology Metric
 open scoped Matrix.Norms.L2Operator

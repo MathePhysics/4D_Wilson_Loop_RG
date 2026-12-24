@@ -1,4 +1,8 @@
-import CoreLean.UnitInverseIV2
+module
+
+public import CoreLean.UnitInverseIV2
+
+@[expose] public section
 
 /-! # `lem:unit-inverse-walks`(iv): the local operator of the parametrix and its inverse
 

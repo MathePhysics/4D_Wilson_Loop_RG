@@ -1,4 +1,8 @@
-import CoreLean.LATermPerm
+module
+
+public import CoreLean.LATermPerm
+
+@[expose] public section
 
 /-! # The terms of two parameter expansions related by a bijection of the cells
 

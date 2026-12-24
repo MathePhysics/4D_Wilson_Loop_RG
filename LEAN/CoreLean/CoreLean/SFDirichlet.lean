@@ -10,8 +10,12 @@ the blocks are single sites, and so outside `Ω_1 ⊂ Ω_D`; and `g = D^*Dλ`, s
 * `cen_zero`, `null_vanish`, `blk_zero_of_null`;
 * `Pop_dir_le`, `formAD`, `vector_lower_dir`.
 -/
-import CoreLean.SFCubeData
-import CoreLean.SFTwoLayers
+module
+
+public import CoreLean.SFCubeData
+public import CoreLean.SFTwoLayers
+
+@[expose] public section
 
 open Finset Matrix
 

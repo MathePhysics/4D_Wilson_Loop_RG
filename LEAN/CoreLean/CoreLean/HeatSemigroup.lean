@@ -7,9 +7,13 @@ The Fourier series of `q_s` is computed from the lazy expansion of `CoreLean.Hea
 finite sums `Σ_m (L^k δ₀)(m) cos(mθ) = ((1 + cos θ)/2)^k` give `Σ_m q_s(m) cos(mθ) = e^{-2s(1-cos θ)}`,
 and the convolution is the Fourier integral of the product of the two symbols.
 -/
-import CoreLean.HeatKernel1D
-import CoreLean.Vendor.Green
-import CoreLean.Vendor.PiProd
+module
+
+public import CoreLean.HeatKernel1D
+public import CoreLean.Vendor.Green
+public import CoreLean.Vendor.PiProd
+
+@[expose] public section
 
 open MeasureTheory Real Balaban.LatticeGreen
 

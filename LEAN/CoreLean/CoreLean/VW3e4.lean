@@ -1,4 +1,8 @@
-import CoreLean.VW3e3
+module
+
+public import CoreLean.VW3e3
+
+@[expose] public section
 
 /-! # `lem:vertex-walks`, terms (e): the families `ℒ^{μ,A}_□`, `ℒ^{0,A}_□`
 
@@ -202,30 +206,6 @@ lemma an_comp {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] {ι₁ ι�
   analyticAt_pi_iff.1 (analyticAt_pi_iff.1 h i) j
 
 omit [NeZero N] in
-/-- **The moved links are analytic** in the move. -/
-lemma move_links_analytic (U : Config N (SequenceAverages.N0 S))
-    (v : Form1 N (SequenceAverages.N0 S) × Form2 N (SequenceAverages.N0 S) × Form0 N (SequenceAverages.N0 S) ×
-      Form1 N (SequenceAverages.N0 S)) (i : Fin 4) (x : Fine) :
-    AnalyticAt ℂ (fun z => ((Quad.move U z).U i x : Mat)) v := by
-  have hlin : AnalyticAt ℂ (fun z : Form1 N (SequenceAverages.N0 S) × Form2 N (SequenceAverages.N0 S) ×
-      Form0 N (SequenceAverages.N0 S) × Form1 N (SequenceAverages.N0 S) =>
-        Complex.I • ((((SequenceAverages.a0 S : ℝ) : ℂ) • z.1) i x)) v := by
-    have hf : AnalyticAt ℂ (fun z : Form1 N (SequenceAverages.N0 S) × Form2 N (SequenceAverages.N0 S) ×
-        Form0 N (SequenceAverages.N0 S) × Form1 N (SequenceAverages.N0 S) => z.1) v :=
-      (ContinuousLinearMap.fst ℂ _ _).analyticAt v
-    have h0 := an_comp hf i x
-    exact ((h0.const_smul (c := ((SequenceAverages.a0 S : ℝ) : ℂ))).const_smul (c := Complex.I))
-  have e : ∀ z : Form1 N (SequenceAverages.N0 S) × Form2 N (SequenceAverages.N0 S) ×
-      Form0 N (SequenceAverages.N0 S) × Form1 N (SequenceAverages.N0 S),
-      ((Quad.move U z).U i x : Mat) =
-        NormedSpace.exp (Complex.I • ((((SequenceAverages.a0 S : ℝ) : ℂ) • z.1) i x)) * ((U i x : GLN) : Mat) :=
-    fun z => by
-      show ((expU (Complex.I • ((((SequenceAverages.a0 S : ℝ) : ℂ) • z.1) i x)) * U i x : GLN) : Mat) = _
-      rw [Units.val_mul, expU_val]
-  simp only [e]
-  exact ((NormedSpace.exp_analytic _).comp hlin).mul analyticAt_const
-
-omit [NeZero N] in
 lemma an_comp3 {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] {ι₁ ι₂ ι₃ : Type*} [Fintype ι₁] [Fintype ι₂]
     [Fintype ι₃] {g : E → ι₁ → ι₂ → ι₃ → Mat} {v : E} (h : AnalyticAt ℂ g v) (i : ι₁) (j : ι₂) (k : ι₃) :
     AnalyticAt ℂ (fun z => g z i j k) v :=
@@ -294,9 +274,9 @@ theorem LmuA_family {G : GaugeGroup N} (hG : G.LieInput) {c : ℝ} (hc : 640 * c
       rw [(kV_k0V_zero_near _ Φ.U _ Φ.K Φ.ψ Φ.p x hA).1 μ, (kV_k0V_zero_near _ Φ'.U _ Φ'.K Φ'.ψ Φ'.p x hA).1 μ]
   · refine WalkLocal.triple_linear_family_analyticAt fun f => ?_
     obtain ⟨hK, hψ, hp⟩ := move_data_analytic v
-    have h := (vxa_weak_analytic (PairConcrete.aC S) (V := fun z => (Quad.move U z).U)
+    have h := (CoreLean.WalkLocal.vertex_weak_analytic (PairConcrete.aC S) (V := fun z => (Quad.move U z).U)
       (A := fun _ => hhA hD q.1 f) (l := fun _ => 0) (K := fun z => z.2.1) (ψ := fun z => z.2.2.1)
-      (p := fun z => z.2.2.2) (q := v) (move_links_analytic U v) (fun _ _ => analyticAt_const)
+      (p := fun z => z.2.2.2) (q := v) (CoreLean.WalkFamilies.move_val_analyticAt U v) (fun _ _ => analyticAt_const)
       (fun _ => analyticAt_const) hK hψ hp).2
     exact (analyticAt_pi_iff.1 h μ).const_smul (c := (1 / 2 : ℂ))
   · funext x
@@ -349,9 +329,9 @@ theorem L0A_family {G : GaugeGroup N} (hG : G.LieInput) {c : ℝ} (hc : 640 * c 
       rw [(kV_k0V_zero_near _ Φ.U _ Φ.K Φ.ψ Φ.p x hA).2, (kV_k0V_zero_near _ Φ'.U _ Φ'.K Φ'.ψ Φ'.p x hA).2]
   · refine WalkLocal.triple_linear_family_analyticAt fun f => ?_
     obtain ⟨hK, hψ, hp⟩ := move_data_analytic v
-    have h := (vxa_weak_analytic (PairConcrete.aC S) (V := fun z => (Quad.move U z).U)
+    have h := (CoreLean.WalkLocal.vertex_weak_analytic (PairConcrete.aC S) (V := fun z => (Quad.move U z).U)
       (A := fun _ => hhA hD q.1 f) (l := fun _ => 0) (K := fun z => z.2.1) (ψ := fun z => z.2.2.1)
-      (p := fun z => z.2.2.2) (q := v) (move_links_analytic U v) (fun _ _ => analyticAt_const)
+      (p := fun z => z.2.2.2) (q := v) (CoreLean.WalkFamilies.move_val_analyticAt U v) (fun _ _ => analyticAt_const)
       (fun _ => analyticAt_const) hK hψ hp).1
     exact h.const_smul (c := (1 / 2 : ℂ))
   · funext x

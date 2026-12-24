@@ -1,7 +1,11 @@
-import CoreLean.RetainedCloseTransports
-import CoreLean.RelativeAverageLevels
-import CoreLean.StraightExtension
-import CoreLean.RetainedLandauGaugeData
+module
+
+public import CoreLean.RetainedCloseTransports
+public import CoreLean.RelativeAverageLevels
+public import CoreLean.StraightExtension
+public import CoreLean.RetainedLandauGaugeData
+
+@[expose] public section
 
 /-! Both transport rules in the axial smallness lemma on the retained lattice. -/
 

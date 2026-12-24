@@ -1,4 +1,8 @@
-import CoreLean.MW2f1
+module
+
+public import CoreLean.MW2f1
+
+@[expose] public section
 
 /-! # `lem:minimiser-walks`(iv): the holomorphy (W2) of a term `Δ^{(2)}_κ`
 

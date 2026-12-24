@@ -1,5 +1,9 @@
-import CoreLean.WalkVectorDirichletHolderSeries
-import CoreLean.WalkVectorDirichletHolderFactor
+module
+
+public import CoreLean.WalkVectorDirichletHolderSeries
+public import CoreLean.WalkVectorDirichletHolderFactor
+
+@[expose] public section
 
 /-! Block summation for the first approximation in the transported Hölder norm. -/
 

@@ -1,7 +1,11 @@
-import Mathlib.Topology.MetricSpace.Pseudo.Pi
-import Mathlib.Topology.Instances.Real.Lemmas
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Push
+module
+
+public import Mathlib.Topology.MetricSpace.Pseudo.Pi
+public import Mathlib.Topology.Instances.Real.Lemmas
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Push
+
+@[expose] public section
 
 /-!
 # Axis-parallel intervals with end points in a coarse lattice

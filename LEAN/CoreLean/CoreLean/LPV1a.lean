@@ -1,5 +1,9 @@
-import CoreLean.P3S2
-import CoreLean.P3B14a
+module
+
+public import CoreLean.P3S2
+public import CoreLean.P3B14a
+
+@[expose] public section
 
 /-! # `lem:layer-pair`(vi), LPV1a: the neighbourhood of `Y^{∼−2}` lies in `Y^{∼−1}`
 

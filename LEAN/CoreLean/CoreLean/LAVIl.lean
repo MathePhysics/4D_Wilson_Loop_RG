@@ -1,6 +1,10 @@
-import CoreLean.LAVIk
-import CoreLean.LAPairBg
-import CoreLean.LAPairBgCube
+module
+
+public import CoreLean.LAVIk
+public import CoreLean.LAPairBg
+public import CoreLean.LAPairBgCube
+
+@[expose] public section
 
 /-! # The data of the pairs in the layers exist
 
@@ -141,8 +145,8 @@ theorem layerChoice_bg (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.ma
   have hcs := localSize_of_p (X := tilde S (gridSide S (S.L ^ S.mM) n) (centreYc S n mw hmw' hC Y)) U Q.βd
     (mul_pos hL3 ht).le (current (aC S) hG U) (fun x _ μ hI => hcur μ x hI)
   refine hLC S n mw hmw' hC Q hSL hSame hϱ hn hΩ2 hRS hmc hMQ hmn Y hYL c hc q t n' ((S.L : ℝ) ^ 3 * t) ht hn'
-    (mul_pos hL3 ht) hsum U 0 (current (aC S) hG U) 0 0 (current (aC S) hG U) hU hB (fun _ _ => zero_mem_lieC hG)
-    (fun x _ => ?_) (fun _ _ _ => zero_mem_lieC hG) (fun _ => zero_mem_lieC hG)
+    (mul_pos hL3 ht) hsum U 0 (current (aC S) hG U) 0 0 (current (aC S) hG U) hU hB (fun _ _ => CoreLean.RetainedSmallField.SignedPerm.lieC_zero hG)
+    (fun x _ => ?_) (fun _ _ _ => CoreLean.RetainedSmallField.SignedPerm.lieC_zero hG) (fun _ => CoreLean.RetainedSmallField.SignedPerm.lieC_zero hG)
     (fun μ x => current_mem _ hG hUc μ x) (fun _ _ _ => by simp) (fun μ x _ => ?_) hcs
     (fun b => ?_) hq2
   · -- (b) for `A' = 0`
@@ -258,7 +262,7 @@ theorem VlayerDef_bg_of (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.m
  (hbO : ∀ b ∈ bset, b ∈ bO S n)
  (hηB : 20 * C₁₉ * (TT).toContSeq.c1 (1 / 2) (θ / 2) * Real.exp (112 * κ₁) * ((lieCProjNorm hG) * ((1 + 2 * Lr (hS S) ^ (3 : ℕ) * Cbd) * gFormNorm S n g AT + 2 * Lr (hS S) ^ (3 : ℕ) * (Cul (hS S) rM * ((1 + 2 * Lr (hS S) ^ (3 : ℕ) * Cbd) * gFormNorm S n g AT) ^ (2 : ℕ)))) ≤ η)
  (hR2 : 2 * S.L ≤ (TT).R) (hRMr : 2 * (S.L : ℝ) ≤ (((TT).R * S.L ^ mw : ℕ) : ℝ)) (hML : S.L ^ (3 : ℕ) ≤ S.L ^ mw)
- (hcc : ccube ≤ min cr cd)
+ (hcc : ccube ≤ min cr cd) 
  (hs1 : 16 * ((1 + 2 * Lr (hS S) ^ (3 : ℕ) * Cbr) * gFormNorm S n g (AT)) ≤ a7 (hS S) rM)
  (hs2 : 16 * (Cul (hS S) rM * ((1 + 2 * Lr (hS S) ^ (3 : ℕ) * Cbr) * gFormNorm S n g (AT)) ^ (2 : ℕ)) ≤ a7 (hS S) rM)
  (hd1 : (1 + 2 * Lr (hS S) ^ (3 : ℕ) * Cbd) * gFormNorm S n g (AT) ≤ a7 (hS S) rM)
@@ -517,7 +521,7 @@ theorem VlayerDef_background (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClose
  (hbO : ∀ b ∈ bset, b ∈ bO S n)
  (hηB : 20 * C₁₉ * (TT).toContSeq.c1 (1 / 2) (θ / 2) * Real.exp (112 * κ₁) * ((lieCProjNorm hG) * ((1 + 2 * Lr (hS S) ^ (3 : ℕ) * Cbd) * gFormNorm S n g AT + 2 * Lr (hS S) ^ (3 : ℕ) * (Cul (hS S) rM * ((1 + 2 * Lr (hS S) ^ (3 : ℕ) * Cbd) * gFormNorm S n g AT) ^ (2 : ℕ)))) ≤ η)
  (hR2 : 2 * S.L ≤ (TT).R) (hRMr : 2 * (S.L : ℝ) ≤ (((TT).R * S.L ^ mw : ℕ) : ℝ)) (hML : S.L ^ (3 : ℕ) ≤ S.L ^ mw)
- (hcc : ccube ≤ min cr cd)
+ (hcc : ccube ≤ min cr cd) 
  (hs1 : 16 * ((1 + 2 * Lr (hS S) ^ (3 : ℕ) * Cbr) * gFormNorm S n g (AT)) ≤ a7 (hS S) rM)
  (hs2 : 16 * (Cul (hS S) rM * ((1 + 2 * Lr (hS S) ^ (3 : ℕ) * Cbr) * gFormNorm S n g (AT)) ^ (2 : ℕ)) ≤ a7 (hS S) rM)
  (hd1 : (1 + 2 * Lr (hS S) ^ (3 : ℕ) * Cbd) * gFormNorm S n g (AT) ≤ a7 (hS S) rM)

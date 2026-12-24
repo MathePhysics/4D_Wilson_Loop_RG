@@ -1,4 +1,10 @@
-import CoreLean.GridUE2
+module
+
+public import CoreLean.UFW2b
+public import CoreLean.WilsonLoop.Core.UnitGaugeFormSymm
+public import CoreLean.GridU1
+
+@[expose] public section
 
 /-! # `C̃^{(2)}` of the unit form across lattices
 
@@ -69,6 +75,17 @@ lemma Ct2bil_agree {V : Config N n} {V' : Config N n'} {y : Site n} {y' : Site n
   have e₂ : ρ b' = π b := by rw [hρ, hπ]; exact locPull_congr y y' R hb
   show (2 : ℂ)⁻¹ • fderiv ℂ (fderiv ℂ g) 0 a' b' = (2 : ℂ)⁻¹ • fderiv ℂ (fderiv ℂ f) 0 a b
   rw [d2, e₁, e₂, ← d3]
+
+/-- **`C̃^{(2)}` along `σ`.** -/
+lemma Ct2bil_agreeP {σ : Equiv.Perm (Fin 4)} {V : Config N n} {V' : Config N n'} {y : Site n} {y' : Site n'} {R : ℕ}
+    (h : AgreeP σ V V' y y' R) (hh : ℕ) (hR : 7 * hh + 2 ≤ R) (hRn : 2 * (R : ℤ) < (n : ℤ))
+    (hRn' : 2 * (R : ℤ) < (n' : ℤ)) {a b : Form1 N n} {a' b' : Form1 N n'}
+    (ha : ∀ v : Fin 4 → ℤ, (∀ i, |v i| ≤ (R : ℤ)) → ∀ μ, a' (σ μ) (ofs y' (v ∘ σ.symm)) = a μ (ofs y v))
+    (hb : ∀ v : Fin 4 → ℤ, (∀ i, |v i| ≤ (R : ℤ)) → ∀ μ, b' (σ μ) (ofs y' (v ∘ σ.symm)) = b μ (ofs y v)) (μ : Fin 4) :
+    Ct2bil V' a' b' y' (σ μ) hh = Ct2bil V a b y μ hh := by
+  have e := (dirP σ).Ct2bil_config 0 y V μ hh rfl a b
+  rw [add_zero] at e
+  exact (Ct2bil_agree h.toOn hh hR hRn hRn' (isoForm_agreeP V ha) (isoForm_agreeP V hb) (σ μ)).trans e
 
 end Unit
 

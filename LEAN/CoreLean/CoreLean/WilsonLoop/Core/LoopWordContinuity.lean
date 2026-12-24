@@ -1,7 +1,11 @@
-import CoreLean.WilsonLoop.Core.LoopWordIrrep
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.Multilinear.Continuity
-import CoreLean.WilsonLoop.Lattice.GField
-import Mathlib.MeasureTheory.Function.StronglyMeasurable.AEStronglyMeasurable
+module
+
+public import CoreLean.WilsonLoop.Core.LoopWordIrrep
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.Multilinear.Continuity
+public import CoreLean.WilsonLoop.Lattice.GField
+public import Mathlib.MeasureTheory.Function.StronglyMeasurable.AEStronglyMeasurable
+
+@[expose] public section
 
 /-!
 # Continuity and smoothness of the words of the loops in the transports and the insertions
@@ -240,7 +244,7 @@ theorem measurable_familyLoopsWord_hol [OpensMeasurableSpace (GField G m)]
 
 /-! #### The arcs of the loops between the intervals -/
 
-variable {r : ℕ} (S : ∀ c, ArcSplitting (refinePath r E.loops[c].1.bonds) (k c))
+variable {r : ℕ} (S : ∀ c, ArcSplitting (refinePath r (E.loops[c]'c.2).1.bonds) (k c))
 
 /-- **The transports along the arcs depend continuously on the gauge field.** -/
 @[continuity, fun_prop]

@@ -1,6 +1,10 @@
-import CoreLean.RetainedVectorCommutatorSymmetry
-import CoreLean.RetainedWalkUnitsPointwise
-import CoreLean.VecWalkUnits
+module
+
+public import CoreLean.RetainedVectorCommutatorSymmetry
+public import CoreLean.RetainedWalkUnitsPointwise
+public import CoreLean.VecWalkUnits
+
+@[expose] public section
 
 /-! Factor norms for families of one-forms. -/
 

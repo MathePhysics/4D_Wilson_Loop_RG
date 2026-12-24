@@ -1,5 +1,9 @@
-import CoreLean.CubeChartBase
-import CoreLean.P3B14b
+module
+
+public import CoreLean.CubeChartBase
+public import CoreLean.P3B14b
+
+@[expose] public section
 
 /-! # `prop:cube-gauge`: the points of `□^{∼4}` lie in the top layer of `𝖲`
 

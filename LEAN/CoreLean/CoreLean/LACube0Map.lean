@@ -1,9 +1,10 @@
-import CoreLean.LAGIdxMap
-import CoreLean.LATermCorr
-import CoreLean.LAHatCells
-import CoreLean.LAStepZeta
-import CoreLean.LANormTransport
-import CoreLean.LAStepCells
+module
+
+public import CoreLean.LAConstituents
+public import CoreLean.LATermCorr
+public import CoreLean.LAHatCells
+
+@[expose] public section
 
 /-! # The cube `□₀` of a cube of the step under a grid map
 
@@ -54,7 +55,8 @@ lemma mem_cell_offset_map {z x : Site (SequenceAverages.N0 G.T)} (hz : z ∈ G.X
     (v : Fin 4 → ℝ) {a : ℝ} (ha : 0 ≤ a)
     (hsm : ∀ ν, 2 * |(((x ν - z ν).valMinAbs : ℤ) : ℝ) * SequenceAverages.a0 G.T - v ν| ≤ ellT G.T.L G.T.mT)
     (hsm' : ∀ ν, 2 * |(((x ν - z ν).valMinAbs : ℤ) : ℝ) * SequenceAverages.a0 G.T - v ν| ≤ ellT G.T'.L G.T'.mT) :
-    G.T'.ef (G.τ.map x) ∈ cell a (fun ν => G.T'.ef (G.τ.map z) ν + ((v ν : ℝ) : AddCircle (ellT G.T'.L G.T'.mT))) ↔
+    G.T'.ef (G.τ.map x) ∈ cell a (fun ν => G.T'.ef (G.τ.map z) ν +
+        ((v (G.τ.σ.symm ν) : ℝ) : AddCircle (ellT G.T'.L G.T'.mT))) ↔
       G.T.ef x ∈ cell a (fun ν => G.T.ef z ν + ((v ν : ℝ) : AddCircle (ellT G.T.L G.T.mT))) := by
   have hp : (0 : ℝ) < ellT G.T.L G.T.mT := Fact.out
   have hp' : (0 : ℝ) < ellT G.T'.L G.T'.mT := Fact.out
@@ -62,14 +64,14 @@ lemma mem_cell_offset_map {z x : Site (SequenceAverages.N0 G.T)} (hz : z ∈ G.X
   have hd : ∀ ν, G.T.ef x ν - (G.T.ef z ν + ((v ν : ℝ) : AddCircle (ellT G.T.L G.T.mT))) =
       (((((x ν - z ν).valMinAbs : ℤ) : ℝ) * SequenceAverages.a0 G.T - v ν : ℝ) : AddCircle (ellT G.T.L G.T.mT)) :=
     fun ν => by rw [← sub_sub, ef_sub_vma G.T x z ν, ← AddCircle.coe_sub]
-  have hd' : ∀ ν, G.T'.ef (G.τ.map x) ν -
-      (G.T'.ef (G.τ.map z) ν + ((v ν : ℝ) : AddCircle (ellT G.T'.L G.T'.mT))) =
+  have hd' : ∀ ν, G.T'.ef (G.τ.map x) (G.τ.σ ν) -
+      (G.T'.ef (G.τ.map z) (G.τ.σ ν) + ((v ν : ℝ) : AddCircle (ellT G.T'.L G.T'.mT))) =
       (((((x ν - z ν).valMinAbs : ℤ) : ℝ) * SequenceAverages.a0 G.T - v ν : ℝ) : AddCircle (ellT G.T'.L G.T'.mT)) :=
-    fun ν => by rw [← sub_sub, ef_sub_vma G.T' _ _ ν, G.τ.valMinAbs_sub hx hz ν, a0_eq_real, ← AddCircle.coe_sub]
+    fun ν => by rw [← sub_sub, ef_sub_vma G.T' _ _ (G.τ.σ ν), G.τ.valMinAbs_sub hx hz ν, a0_eq_real, ← AddCircle.coe_sub]
   have ha2 : (0 : ℝ) ≤ a / 2 := by linarith only [ha]
   rw [mem_cell, mem_cell, pi_norm_le_iff_of_nonneg ha2, pi_norm_le_iff_of_nonneg ha2]
-  refine forall_congr' fun ν => ?_
-  simp only [Pi.sub_apply]
+  refine Iff.trans (Iff.symm G.τ.σ.forall_congr_right) (forall_congr' fun ν => ?_)
+  simp only [Pi.sub_apply, Equiv.symm_apply_apply]
   -- below half of either period the norm on the circle is the modulus
   rw [hd ν, hd' ν, (AddCircle.norm_coe_eq_abs_iff _ hp'.ne').2 (by rw [abs_of_pos hp']; linarith only [hsm' ν]),
     (AddCircle.norm_coe_eq_abs_iff _ hp.ne').2 (by rw [abs_of_pos hp]; linarith only [hsm ν])]
@@ -78,7 +80,7 @@ lemma mem_cell_offset_map {z x : Site (SequenceAverages.N0 G.T)} (hz : z ∈ G.X
 lemma vma_le_of_norm (T : SeqDom) (P : ℕ) {x z : Site (SequenceAverages.N0 T)}
     (h : ‖T.ef x - T.ef z‖ ≤ 7 * ((P : ℝ) * SequenceAverages.a0 T)) (ν : Fin 4) :
     |(x ν - z ν).valMinAbs| ≤ 7 * (P : ℤ) := by
-  have ha := a0_pos' T
+  have ha := CoreLean.SequenceAverages.a0_pos T
   rw [norm_ef_sub, ← mul_assoc] at h
   have h1 : (Blocks.dinf x z : ℝ) ≤ 7 * (P : ℝ) := le_of_mul_le_mul_right h ha
   have h2 : Blocks.dinf x z ≤ 7 * P := by exact_mod_cast h1
@@ -94,7 +96,7 @@ lemma cube0_site_near (T : SeqDom) (P : ℕ) {s : ℝ} (hs : s = (P : ℝ) * Seq
     {x z : Site (SequenceAverages.N0 T)}
     (hx : T.ef x ∈ cell (2 * (6 * s)) (fun ν => T.ef z ν + ((s / 2 : ℝ) : AddCircle (ellT T.L T.mT)))) (ν : Fin 4) :
     |(x ν - z ν).valMinAbs| ≤ 7 * (P : ℤ) := by
-  have ha := a0_pos' T
+  have ha := CoreLean.SequenceAverages.a0_pos T
   have hs0 : 0 ≤ s := by rw [hs]; positivity
   set w0 : Tor (ellT T.L T.mT) := fun _ => ((s / 2 : ℝ) : AddCircle (ellT T.L T.mT)) with hw0
   have h0 : ‖w0‖ ≤ s / 2 := (pi_norm_le_iff_of_nonneg (by linarith only [hs0])).2 fun μ =>
@@ -122,10 +124,10 @@ theorem fineSet_cube0_map (hmk : m ≤ G.S.k) (hmk' : m ≤ G.S'.k) (k : Fin 4 �
   set P : ℕ := G.S.L ^ (G.S.mM + m) with hP
   set z : Site (SequenceAverages.N0 G.T) := crd G.T 0 (kPt G.S m k) with hzdef
   set s : ℝ := stepSide G.S m with hsdef
-  have ha := a0_pos' G.T
+  have ha := CoreLean.SequenceAverages.a0_pos G.T
   have hP0 : (0 : ℤ) ≤ (P : ℤ) := Int.natCast_nonneg _
   have hPa : (0 : ℝ) ≤ (P : ℝ) * SequenceAverages.a0 G.T := by positivity
-  have hs : s = (P : ℝ) * SequenceAverages.a0 G.T := stepSide_eq_Pa0 G.S m
+  have hs : s = (P : ℝ) * SequenceAverages.a0 G.T := CoreLean.RetainedSmallField.stepSide_eq G.S m
   have hs' : stepSide G.S' m = s := stepSide_corr hmM m
   have hs0 : 0 ≤ s := by rw [hs]; exact hPa
   -- the periods are at least `16s`
@@ -186,17 +188,19 @@ theorem fineSet_cube0_map (hmk : m ≤ G.S.k) (hmk' : m ≤ G.S'.k) (k : Fin 4 �
     have hb : ∀ ν, |(x' ν - G.τ.map z ν).valMinAbs| ≤ 7 * (P : ℤ) :=
       cube0_site_near G.T' P (s := s) (by rw [hs, a0_eq_real]) hx'
     set w : Fin 4 → ℤ := fun ν => (x' ν - G.τ.map z ν).valMinAbs with hw
-    have hxX : ofs z w ∈ G.X := hdeep w hb
-    have hτ : G.τ.map (ofs z w) = x' := by
-      rw [G.τ.map_ofs hzX hxX (fun i => by linarith only [hb i, hsm, hP0, abs_nonneg (w i)])
-        (fun i => by linarith only [hb i, hsm', hP0, abs_nonneg (w i)])]
+    have hbσ : ∀ i, |(w ∘ G.τ.σ) i| ≤ 7 * (P : ℤ) := fun i => hb (G.τ.σ i)
+    have hxX : ofs z (w ∘ G.τ.σ) ∈ G.X := hdeep _ hbσ
+    have hτ : G.τ.map (ofs z (w ∘ G.τ.σ)) = x' := by
+      refine (G.τ.map_ofs hzX hxX (fun i => by linarith only [hbσ i, hsm, hP0])
+        (fun i => by linarith only [hbσ i, hsm', hP0])).trans ?_
+      rw [Function.comp_assoc, Equiv.self_comp_symm, Function.comp_id]
       exact (ofs_vma (G.τ.map z) x').symm
-    have hv : ∀ ν, (ofs z w ν - z ν).valMinAbs = w ν := fun ν => by
+    have hv : ∀ ν, (ofs z (w ∘ G.τ.σ) ν - z ν).valMinAbs = w (G.τ.σ ν) := fun ν => by
       rw [← G.τ.valMinAbs_sub hxX hzX ν, hτ]
-    refine ⟨ofs z w, ?_, hτ⟩
+    refine ⟨ofs z (w ∘ G.τ.σ), ?_, hτ⟩
     refine (mem_cell_offset_map hzX hxX (fun _ => s / 2) hA (fun ν => ?_) (fun ν => ?_)).1 ?_
-    · rw [hv ν]; exact (hbound _ (hb ν)).trans hsmR
-    · rw [hv ν]; exact (hbound _ (hb ν)).trans hsmR'
+    · rw [hv ν]; exact (hbound _ (hb _)).trans hsmR
+    · rw [hv ν]; exact (hbound _ (hb _)).trans hsmR'
     · rw [hτ]; exact hx'
 
 include hmM hvd hdN hdN' in
@@ -215,7 +219,7 @@ theorem hatCells_cube0_map (hmn : G.S.mM + G.n ≤ G.T.mT + G.T.k) (hmn' : G.S'.
   set P : ℕ := G.S.L ^ (G.S.mM + G.n) with hP
   set z : Site (SequenceAverages.N0 G.T) := crd G.T 0 (kPt G.S G.n k) with hzdef
   have hP0 : (0 : ℤ) ≤ (P : ℤ) := Int.natCast_nonneg _
-  have hs : stepSide G.S G.n = (P : ℝ) * SequenceAverages.a0 G.T := stepSide_eq_Pa0 G.S G.n
+  have hs : stepSide G.S G.n = (P : ℝ) * SequenceAverages.a0 G.T := CoreLean.RetainedSmallField.stepSide_eq G.S G.n
   have hz : G.T.ef z = kPt G.S G.n k := by
     have hkL := kPt_lat G.S G.n k
     rw [hs] at hkL

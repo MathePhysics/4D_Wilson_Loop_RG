@@ -1,7 +1,11 @@
-import Mathlib.Analysis.Calculus.ParametricIntegral
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.MeasurableParam
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.CauchyEstimates
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.HolomorphicAnalytic
+module
+
+public import Mathlib.Analysis.Calculus.ParametricIntegral
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.MeasurableParam
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.CauchyEstimates
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.HolomorphicAnalytic
+
+@[expose] public section
 
 /-!
 # Holomorphy of parametric integrals

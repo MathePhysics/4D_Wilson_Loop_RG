@@ -1,4 +1,8 @@
-import Mathlib.Basic.Complex.BigOperators
+module
+
+public import Mathlib.Basic.Complex.BigOperators
+
+@[expose] public section
 
 /-!
 # The cast `ℝ → ℂ` and sums over multisets

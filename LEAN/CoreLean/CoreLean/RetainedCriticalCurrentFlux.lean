@@ -1,6 +1,10 @@
-import CoreLean.RetainedCriticalCurrentInverse
-import CoreLean.CurrentPlaquettes
-import CoreLean.RetainedFluctuationPropagatorRealCurrent
+module
+
+public import CoreLean.RetainedCriticalCurrentInverse
+public import CoreLean.CurrentPlaquettes
+public import CoreLean.RetainedFluctuationPropagatorRealCurrent
+
+@[expose] public section
 
 /-! The curvature pairing of the transported test field and a supported current. -/
 
@@ -76,7 +80,7 @@ private theorem supportCurvature_hs_at (hG : G.LieInput) (W : Set Fine) (U : Cfg
       ((hs_imW_le (LatticePaths.hol_isU (fun i y => G.unitary _ (hU i y)) _)).trans
         (h hx))) (by positivity)).trans_eq ?_
     field_simp [(a0_pos S).ne']
-  · simpa [supportCurvature, hx, RegularAverages.hs_zero'] using hC
+  · simpa [supportCurvature, hx, CoreLean.SupportCont.hs_zero] using hC
 
 private theorem supportCurvature_of_bump (hG : G.LieInput) (W : Set Fine) (U : Cfg)
     (hU : LatticeKappa.IsGField G U)

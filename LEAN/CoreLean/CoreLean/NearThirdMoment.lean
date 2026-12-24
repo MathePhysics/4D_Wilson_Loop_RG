@@ -1,6 +1,10 @@
-import CoreLean.NearKernelZ4
-import CoreLean.BlockLattice
-import CoreLean.PolTorusMoments
+module
+
+public import CoreLean.NearKernelZ4
+public import CoreLean.BlockLattice
+public import CoreLean.PolTorusMoments
+
+@[expose] public section
 
 /-! # The third moments of a reflection-symmetric kernel
 

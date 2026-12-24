@@ -1,5 +1,9 @@
-import CoreLean.RetainedKernelInverseCore
-import CoreLean.RetainedKernelInverseLayer
+module
+
+public import CoreLean.RetainedKernelInverseCore
+public import CoreLean.RetainedKernelInverseLayer
+
+@[expose] public section
 
 /-! The two physical instances of the inverse-entry lemma. -/
 

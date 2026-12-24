@@ -10,7 +10,11 @@ scale `j(y')` and the exponent `β ≤ 1/2`, the output norm at the same exponen
 * `cut1_mod`, `cut2_mod`: the moduli of `ζh(· + s)` and `ζ(h(· + s) - h)`;
 * `holder_DFD`.
 -/
-import CoreLean.WalkUnitsSec4
+module
+
+public import CoreLean.WalkUnitsSec4
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

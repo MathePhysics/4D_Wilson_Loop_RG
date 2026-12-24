@@ -1,5 +1,9 @@
-import CoreLean.BlockInverseRef
-import CoreLean.WalkLinkCount
+module
+
+public import CoreLean.BlockInverseRef
+public import CoreLean.WalkLinkCount
+
+@[expose] public section
 
 /-! # `lem:block-inverse-walks`, (P4e): the spacings at the bonds of `𝐁_□`
 

@@ -1,7 +1,11 @@
-import CoreLean.RetainedCriticalSliceStationary
-import CoreLean.RetainedFunctional
-import CoreLean.RetainedPotentialGradient
-import Mathlib.Analysis.Complex.RealDeriv
+module
+
+public import CoreLean.RetainedCriticalSliceStationary
+public import CoreLean.RetainedFunctional
+public import CoreLean.RetainedPotentialGradient
+public import Mathlib.Analysis.Complex.RealDeriv
+
+@[expose] public section
 
 /-! The exact first variation on the affine Landau slice. -/
 

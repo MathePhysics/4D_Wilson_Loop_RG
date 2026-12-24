@@ -15,8 +15,12 @@
 * `schauder_vector_constant`: `C_I(β)(V + Λ₀)` with `V = W₂θ'Λ`, `Λ₀ ≤ 3LW₂θ'Λ`, and the multiplication by `ζ` give
   `B'_S(β, q_Q) = (C_I(β)(1 + 3L) + 2)W₂`.
 -/
-import CoreLean.ProductExp
-import CoreLean.SchauderInput
+module
+
+public import CoreLean.ProductExp
+public import CoreLean.SchauderInput
+
+@[expose] public section
 
 open NormedSpace
 open scoped Matrix.Norms.L2Operator

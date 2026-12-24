@@ -1,10 +1,14 @@
-import CoreLean.RetainedCriticalReference
-import CoreLean.RetainedGaugeFixing
-import CoreLean.RetainedLandauOperatorsFinal
-import CoreLean.RetainedPlaquetteFieldsUniform
-import CoreLean.WilsonLoop.Core.BlocksPatches
-import CoreLean.WilsonLoop.Core.LandauOperatorsReal
-import CoreLean.WilsonLoop.Lattice.CurrentLie
+module
+
+public import CoreLean.RetainedCriticalReference
+public import CoreLean.RetainedGaugeFixing
+public import CoreLean.RetainedLandauOperatorsFinal
+public import CoreLean.RetainedPlaquetteFieldsUniform
+public import CoreLean.WilsonLoop.Core.BlocksPatches
+public import CoreLean.WilsonLoop.Core.LandauOperatorsReal
+public import CoreLean.WilsonLoop.Lattice.CurrentLie
+
+@[expose] public section
 
 /-!
 # `thm:landau-operators` and its realness at the regular fields of a sequence

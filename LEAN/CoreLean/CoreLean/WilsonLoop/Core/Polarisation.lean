@@ -1,15 +1,19 @@
-import Mathlib.Analysis.Calculus.Deriv.Comp
-import Mathlib.Analysis.Calculus.FDeriv.Symmetric
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Analysis.SpecialFunctions.Complex.CircleAddChar
-import Mathlib.Data.ZMod.ValMinAbs
-import CoreLean.PolarisationWard
-import CoreLean.WilsonLoop.Core.LieForm
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.Annihilates
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.Differentiable
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Equiv
-import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.PiCongr
-import CoreLean.WilsonLoop.GaugeGroup.InvariantForms
+module
+
+public import Mathlib.Analysis.Calculus.Deriv.Comp
+public import Mathlib.Analysis.Calculus.FDeriv.Symmetric
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.Analysis.SpecialFunctions.Complex.CircleAddChar
+public import Mathlib.Data.ZMod.ValMinAbs
+public import CoreLean.PolarisationWard
+public import CoreLean.WilsonLoop.Core.LieForm
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.Annihilates
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.Differentiable
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Equiv
+public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.PiCongr
+public import CoreLean.WilsonLoop.GaugeGroup.InvariantForms
+
+@[expose] public section
 
 /-!
 # The polarisation of a function of the unit fields, and its coefficient

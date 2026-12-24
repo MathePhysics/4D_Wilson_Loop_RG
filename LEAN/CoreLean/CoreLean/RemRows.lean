@@ -1,4 +1,8 @@
-import CoreLean.RemEf
+module
+
+public import CoreLean.RemEf
+
+@[expose] public section
 
 /-! # The rows `ΛB` of a form at scale `n`
 

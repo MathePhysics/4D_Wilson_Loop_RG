@@ -1,7 +1,11 @@
-import CoreLean.WilsonLoop.Core.BoundaryField
-import CoreLean.WilsonLoop.Core.Density
-import CoreLean.WilsonLoop.Core.StepWeights
-import CoreLean.WilsonLoop.Core.SuccessiveSequences
+module
+
+public import CoreLean.WilsonLoop.Core.BoundaryField
+public import CoreLean.WilsonLoop.Core.Density
+public import CoreLean.WilsonLoop.Core.StepWeights
+public import CoreLean.WilsonLoop.Core.SuccessiveSequences
+
+@[expose] public section
 
 /-!
 # The data of the operation, the bonds of the stages and the successive data

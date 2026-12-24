@@ -7,9 +7,13 @@ layer at `𝖺 = 1` is `a₀^{-2}` times the operator `Δ'_𝖺(𝐔)` of the fi
 * `pairForm0_DeltaP`: `⟨Δ'_𝖺λ, λ'⟩_{a₀} = a₀²Φ(λ, λ')` at `𝖺 = 1` (`D0L_transpose`, `QpseqStar_spec`, `a_y = L^{j(y)}a₀`);
 * `DeltaP_eq`: `Δ'_𝖺 = a₀^{-2}DeltaS(𝐔, W_𝐔)` (`DeltaS_spec`, nondegeneracy of the pairing).
 -/
-import CoreLean.SFAvgBridge
-import CoreLean.SmallFieldOperator
-import CoreLean.RelativeAverageLevelsG
+module
+
+public import CoreLean.SFAvgBridge
+public import CoreLean.SmallFieldOperator
+public import CoreLean.RelativeAverageLevelsG
+
+@[expose] public section
 
 open Finset
 open scoped Matrix.Norms.L2Operator
@@ -416,7 +420,7 @@ theorem Wf_mem_Gc (h₀ : ℕ) (hh₀ : 1 ≤ h₀) (G : GaugeGroup N) (hGc : Is
   have hW := hmem j 0 (MultiscaleAverages.nn h S.mT S.k) hn base (fun _ => RelativeAverage.oneC)
     (fun a => LevelsBridge.Bchain h S.mT S.k a) (fun a => LevelsBridge.gchain h S.mT S.k a) Wfa (fun _ => 0) c 0
     (fun _ _ _ => G.carrier.one_mem)
-    (fun l hl ρ x' hx' _ _ => ⟨fun μ' ν' z _ => by simp [LevelsBridge.plaq_oneC, RegularAverages.hs_zero'],
+    (fun l hl ρ x' hx' _ _ => ⟨fun μ' ν' z _ => by simp [LevelsBridge.plaq_oneC, CoreLean.SupportCont.hs_zero],
       (RelativeAverage.avgM_oneC _ _ _).symm, fun a =>
         ⟨LevelsBridge.mpow_level h S.mT S.k _ (c0Of S hlat) j l hl (hlt l hl) ρ x' hx', by
           show RelativeAverage.relLog RelativeAverage.oneC (LevelsBridge.Bchain h S.mT S.k a l)

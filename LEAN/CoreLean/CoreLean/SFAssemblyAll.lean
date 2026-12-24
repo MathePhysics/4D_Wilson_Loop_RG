@@ -4,40 +4,44 @@
 conclusion contains a constant of the torus theorem or the size `η` of the transports, it is stated with that number,
 which depends on `L`, `N`, `G` only.
 -/
-import CoreLean.SFAssembly
-import CoreLean.SFAnalyticG
-import CoreLean.SFAnalyticGp
-import CoreLean.SFAnalyticGs
-import CoreLean.SFCovDischarge
-import CoreLean.SFHolderBw
-import CoreLean.SFHolderFw
-import CoreLean.SFHolderSecond
-import CoreLean.SFHolderSecondBw
-import CoreLean.SFHolderTorus
-import CoreLean.SFInterchange
-import CoreLean.SFL2Dual
-import CoreLean.SFL2DualB
-import CoreLean.SFL2DualG
-import CoreLean.SFL2DualGB
-import CoreLean.SFL2Second
-import CoreLean.SFL2SecondG
-import CoreLean.SFL2SecondShiftT
-import CoreLean.SFL2Tilde
-import CoreLean.SFL2TildeG
-import CoreLean.SFL2Torus
-import CoreLean.SFPosBlock
-import CoreLean.SFPosVec
-import CoreLean.SFSecond
-import CoreLean.SFSecondBw
-import CoreLean.SFSecondFw
-import CoreLean.SFSecondFwG
-import CoreLean.SFTUReal
-import CoreLean.SFVecBridge
-import CoreLean.SFVectorHolder
-import CoreLean.SFVectorInterchange
-import CoreLean.SFVectorLap
-import CoreLean.SFVectorTorus
-import CoreLean.SFWfReal
+module
+
+public import CoreLean.SFAssembly
+public import CoreLean.SFAnalyticG
+public import CoreLean.SFAnalyticGp
+public import CoreLean.SFAnalyticGs
+public import CoreLean.SFCovDischarge
+public import CoreLean.SFHolderBw
+public import CoreLean.SFHolderFw
+public import CoreLean.SFHolderSecond
+public import CoreLean.SFHolderSecondBw
+public import CoreLean.SFHolderTorus
+public import CoreLean.SFInterchange
+public import CoreLean.SFL2Dual
+public import CoreLean.SFL2DualB
+public import CoreLean.SFL2DualG
+public import CoreLean.SFL2DualGB
+public import CoreLean.SFL2Second
+public import CoreLean.SFL2SecondG
+public import CoreLean.SFL2SecondShiftT
+public import CoreLean.SFL2Tilde
+public import CoreLean.SFL2TildeG
+public import CoreLean.SFL2Torus
+public import CoreLean.SFPosBlock
+public import CoreLean.SFPosVec
+public import CoreLean.SFSecond
+public import CoreLean.SFSecondBw
+public import CoreLean.SFSecondFw
+public import CoreLean.SFSecondFwG
+public import CoreLean.SFTUReal
+public import CoreLean.SFVecBridge
+public import CoreLean.SFVectorHolder
+public import CoreLean.SFVectorInterchange
+public import CoreLean.SFVectorLap
+public import CoreLean.SFVectorTorus
+public import CoreLean.SFWfReal
+
+@[expose] public section
 
 open Finset Matrix
 open scoped Matrix.Norms.L2Operator

@@ -1,4 +1,8 @@
-import CoreLean.WalkScalarHolderCoefficientUniform
+module
+
+public import CoreLean.WalkScalarHolderCoefficientUniform
+
+@[expose] public section
 
 /-! Bounds on the mixed scalar units over compact positive exponent intervals. -/
 

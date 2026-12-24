@@ -1,4 +1,8 @@
-import CoreLean.SBW46
+module
+
+public import CoreLean.SBW46
+
+@[expose] public section
 
 /-! # `lem:scalar-block-inverse-walks`: the distance of the first part of `R_C`
 

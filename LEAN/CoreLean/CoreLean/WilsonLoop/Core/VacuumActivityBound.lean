@@ -1,6 +1,10 @@
-import CoreLean.StepKP
-import CoreLean.WilsonLoop.Core.ActivitySumFactors
-import CoreLean.WilsonLoop.Core.MarkedExpansion
+module
+
+public import CoreLean.StepKP
+public import CoreLean.WilsonLoop.Core.ActivitySumFactors
+public import CoreLean.WilsonLoop.Core.MarkedExpansion
+
+@[expose] public section
 
 /-!
 # The activities of `lem:activity-sum` satisfy the vacuum bound — the mechanism of `cor:step-kp`

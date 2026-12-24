@@ -1,9 +1,11 @@
-import CoreLean.GridUI2
-import CoreLean.GridSOW
-import CoreLean.GridPW
-import CoreLean.GridTW
-import CoreLean.GridVWFam2
-import CoreLean.US15f6
+module
+
+public import CoreLean.US15f6
+public import CoreLean.UFW2b
+public import CoreLean.WilsonLoop.Core.UnitGaugeFormSymm
+public import CoreLean.GridSOW
+
+@[expose] public section
 
 /-! # The family of `G𝒫^T` of `lem:unit-second-entry` under grid maps
 
@@ -42,31 +44,32 @@ theorem famTransport_gptT (μ : Fin 4) :
         (aC G.T • uaW3 G.hD G.hme G.heM j Φ.U * DbwL G.T Φ.U μ)))
       (supWalkRev G.hD' RW)
       (fun j Φ => embC (LinearMap.toContinuousLinearMap
-        (aC G.T' • uaW3 G.hD' G.hme G.heM' j Φ.U * DbwL G.T' Φ.U μ))) := by
+        (aC G.T' • uaW3 G.hD' G.hme G.heM' j Φ.U * DbwL G.T' Φ.U (G.τ.σ μ)))) := by
   have h := (G.famTransport_supT 𝔔 RW (some (true, μ))).comp_left (embS G.T N) (embS G.T' N)
     fun g => G.embS_transport g
   refine h.congr (fun j Φ => ContinuousLinearMap.ext fun f => ?_) (fun j Φ => ContinuousLinearMap.ext fun f => ?_)
   · have hd : DbwL G.T Φ.U μ f = DbwM Φ.U μ f := funext fun x => DbwL_apply _ _ _ _ _
     simp only [embC, embS, ContinuousLinearMap.comp_apply, ContinuousLinearMap.prod_apply,
       ContinuousLinearMap.zero_apply, ContinuousLinearMap.id_apply, LinearMap.coe_toContinuousLinearMap',
-      Module.End.mul_apply, LinearMap.smul_apply, hd, supFac, diffSel, reduceCtorEq, if_false, smul_mul_assoc]
-  · have hd : DbwL G.T' Φ.U μ f = DbwM Φ.U μ f := funext fun x => DbwL_apply _ _ _ _ _
+      Module.End.mul_apply, LinearMap.smul_apply, hd, permSel_some, supFac, diffSel, reduceCtorEq, if_false, smul_mul_assoc]
+  · have hd : DbwL G.T' Φ.U (G.τ.σ μ) f = DbwM Φ.U (G.τ.σ μ) f := funext fun x => DbwL_apply _ _ _ _ _
     simp only [embC, embS, ContinuousLinearMap.comp_apply, ContinuousLinearMap.prod_apply,
       ContinuousLinearMap.zero_apply, ContinuousLinearMap.id_apply, LinearMap.coe_toContinuousLinearMap',
-      Module.End.mul_apply, LinearMap.smul_apply, hd, supFac, diffSel, reduceCtorEq, if_false, smul_mul_assoc]
+      Module.End.mul_apply, LinearMap.smul_apply, hd, permSel_some, supFac, diffSel, reduceCtorEq, if_false, smul_mul_assoc]
 
 /-- **`eq:walk-locality` for the factors `H_μ = πh²_□(·)_μ`** of one cube. -/
 theorem famTransport_gptH (μ : Fin 4) :
     FamTransport G.τ G.hk (G.τ.transportF1 (N := N) G.X) (fun f => G.τ.transportL (N := N) G.X f) 𝔔 (fun ω => ω.X)
       (fun ω => ω.X) (walkZ G.hD RW) (fun q (_ : Quad G.T N) => ((1 : ℂ) • piL hG G.T).comp (hprojL G.hD q.1 μ))
-      (walkZ G.hD' RW) (fun q (_ : Quad G.T' N) => ((1 : ℂ) • piL hG G.T').comp (hprojL G.hD' q.1 μ)) :=
+      (walkZ G.hD' RW) (fun q (_ : Quad G.T' N) => ((1 : ℂ) • piL hG G.T').comp (hprojL G.hD' q.1 (G.τ.σ μ))) :=
   G.famTransport_onerQ _ _ 𝔔 RW 0 (Nat.zero_le _) (by norm_num) _ _ fun q q' hq' Φ Φ' hok _ _ f => by
     obtain ⟨c', hc'⟩ := q'
     simp only at hq'
     subst hq'
-    have hH : hprojL G.hD' (G.cm q.1) μ (G.τ.transportF1 G.X f) = G.τ.transportL G.X (hprojL G.hD q.1 μ f) :=
-      G.h2_transport hok (f μ)
-    show ((1 : ℂ) • piL hG G.T') (hprojL G.hD' (G.cm q.1) μ (G.τ.transportF1 G.X f)) =
+    have hH : hprojL G.hD' (G.cm q.1) (G.τ.σ μ) (G.τ.transportF1 G.X f) = G.τ.transportL G.X (hprojL G.hD q.1 μ f) := by
+      refine Eq.trans ?_ (G.h2_transport hok (f μ))
+      exact congrArg (hmulL (h2D G.hD' (G.cm q.1))) (GridMap.transportF1_apply G.τ G.X f μ)
+    show ((1 : ℂ) • piL hG G.T') (hprojL G.hD' (G.cm q.1) (G.τ.σ μ) (G.τ.transportF1 G.X f)) =
       G.τ.transportL G.X (((1 : ℂ) • piL hG G.T) (hprojL G.hD q.1 μ f))
     rw [one_smul, one_smul, hH, G.piL_transport hG]
 
@@ -75,10 +78,12 @@ theorem famTransport_gptA :
     FamTransport G.τ G.hk (G.τ.transportF1 (N := N) G.X) (G.τ.transportSrc G.X) 𝔔 (fun ω => ω.X) (fun ω => ω.X)
       (gptAW G.hD (supWalkRev G.hD RW)) (gptAK hG G.hD (ωT := supWalkRev G.hD RW) (uaW3 G.hD G.hme G.heM))
       (gptAW G.hD' (supWalkRev G.hD' RW)) (gptAK hG G.hD' (ωT := supWalkRev G.hD' RW) (uaW3 G.hD' G.hme G.heM')) :=
-  (((G.famTransport_prodW (G.famTransport_gptT 𝔔 0) (G.famTransport_gptH hG 𝔔 0)).sumElim
-    (G.famTransport_prodW (G.famTransport_gptT 𝔔 1) (G.famTransport_gptH hG 𝔔 1))).sumElim
-      (G.famTransport_prodW (G.famTransport_gptT 𝔔 2) (G.famTransport_gptH hG 𝔔 2))).sumElim
-        (G.famTransport_prodW (G.famTransport_gptT 𝔔 3) (G.famTransport_gptH hG 𝔔 3))
+  FamTransport.dirs G.τ.σ
+    (ω' := fun _ => prodW (supWalkRev G.hD' RW) (walkZ G.hD' RW))
+    (K' := fun κ => prodK (fun j Φ => embC (LinearMap.toContinuousLinearMap
+        (aC G.T' • uaW3 G.hD' G.hme G.heM' j Φ.U * DbwL G.T' Φ.U κ)))
+      (fun q (_ : Quad G.T' N) => ((1 : ℂ) • piL hG G.T').comp (hprojL G.hD' q.1 κ)))
+    fun μ => G.famTransport_prodW (G.famTransport_gptT 𝔔 μ) (G.famTransport_gptH hG 𝔔 μ)
 
 /-- **`eq:walk-locality` for the family of `𝔡 = A - 𝒞P𝒮A`**, for `R_d + 2P ≤ ρ_B` and `2 ≤ R_W`. -/
 theorem famTransport_gptd (hρd : ∀ j ≤ G.n, (G.Rd j : ℤ) + 2 * ((G.S.L ^ (G.mw + j) : ℕ) : ℤ) ≤ G.ρB j) (hRW : 2 ≤ RW) :

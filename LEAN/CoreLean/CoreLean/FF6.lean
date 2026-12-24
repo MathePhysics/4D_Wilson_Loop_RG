@@ -1,6 +1,10 @@
-import CoreLean.FF5
-import CoreLean.WalkFirstLocal
-import CoreLean.GWB2e
+module
+
+public import CoreLean.FF5
+public import CoreLean.WalkFirstLocal
+public import CoreLean.GWB2e
+
+@[expose] public section
 
 /-! # `lem:g-walks`: the block bound of `𝓕_□ = h_□G_□h_□` from sources to fields
 

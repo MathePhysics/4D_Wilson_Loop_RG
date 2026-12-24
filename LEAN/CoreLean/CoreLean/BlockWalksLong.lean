@@ -1,7 +1,11 @@
-import CoreLean.WalkLinkCount
-import CoreLean.WalkCubeDistF
-import CoreLean.SFIMSBounds
-import CoreLean.LocalUnitsFinal
+module
+
+public import CoreLean.WalkLinkCount
+public import CoreLean.WalkCubeDistF
+public import CoreLean.SFIMSBounds
+public import CoreLean.LocalUnitsFinal
+
+@[expose] public section
 
 /-! # `lem:block-walks`(ii): the terms left out are long; the count `N_𝒟`
 

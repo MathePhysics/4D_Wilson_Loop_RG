@@ -1,8 +1,12 @@
-import Mathlib.MeasureTheory.Integral.Prod
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.FiberChart
-import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Group.Prod
-import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Haar.MulEquivHaarChar
-import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Lebesgue.EqHaar
+module
+
+public import Mathlib.MeasureTheory.Integral.Prod
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.FiberChart
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Group.Prod
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Haar.MulEquivHaarChar
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Lebesgue.EqHaar
+
+@[expose] public section
 
 /-!
 # Integrals over the fibres of a linear surjection: `∫ δ(Tx − y) f(x) dx`
@@ -100,12 +104,12 @@ section Chart
 variable {T : E →ₗ[ℝ] F}
 
 /-- The chart of a right inverse as a continuous additive isomorphism. -/
-private abbrev chart (s : F →ₗ[ℝ] E) (hs : T ∘ₗ s = id) : (ker T × F) ≃ₜ+ E :=
+abbrev chart (s : F →ₗ[ℝ] E) (hs : T ∘ₗ s = id) : (ker T × F) ≃ₜ+ E :=
   (T.fiberChart s hs).toContinuousLinearEquiv.toContinuousAddEquiv
 
 /-- The kernel part `x' ↦ Φ (x', 0)` of a chart `Φ` adapted to `T`, as an isomorphism onto
 `ker T`. -/
-private def chartKer (Φ : (E' × F) ≃ₜ+ E) (hΦ : ∀ p, T (Φ p) = p.2) : E' ≃ₜ+ ker T where
+def chartKer (Φ : (E' × F) ≃ₜ+ E) (hΦ : ∀ p, T (Φ p) = p.2) : E' ≃ₜ+ ker T where
   toFun x := ⟨Φ (x, 0), hΦ (x, 0)⟩
   invFun z := (Φ.symm z).1
   left_inv x := by simp
@@ -120,7 +124,7 @@ private def chartKer (Φ : (E' × F) ≃ₜ+ E) (hΦ : ∀ p, T (Φ p) = p.2) : 
   continuous_invFun := continuous_fst.comp ((map_continuous Φ.symm).comp continuous_subtype_val)
 
 /-- The shear `(z, y) ↦ (z + D y, y)` of `ker T × F`, for `D` additive and continuous. -/
-private def shear (D : F →+ ker T) (hD : Continuous D) : (ker T × F) ≃ₜ+ (ker T × F) where
+def shear (D : F →+ ker T) (hD : Continuous D) : (ker T × F) ≃ₜ+ (ker T × F) where
   toFun p := (p.1 + D p.2, p.2)
   invFun p := (p.1 - D p.2, p.2)
   left_inv p := by simp
@@ -135,7 +139,7 @@ variable (μ : Measure E) (ν : Measure F) [μ.IsAddHaarMeasure] [ν.IsAddHaarMe
 
 /-- The measure `μ'` pushed to the fibre `T⁻¹(y)` by a chart adapted to `T`, scaled by the Haar
 scalar factor of the chart. -/
-private abbrev chartMeasure (μ' : Measure E') [μ'.IsAddHaarMeasure] (Φ : (E' × F) ≃ₜ+ E)
+abbrev chartMeasure (μ' : Measure E') [μ'.IsAddHaarMeasure] (Φ : (E' × F) ≃ₜ+ E)
     (y : F) : Measure E :=
   Φ.addHaarScalarFactor (μ'.prod ν) μ • μ'.map fun x ↦ Φ (x, y)
 

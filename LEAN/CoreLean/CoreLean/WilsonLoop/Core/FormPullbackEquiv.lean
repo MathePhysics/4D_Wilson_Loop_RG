@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.AverageLatticeSymmComplex
-import CoreLean.WilsonLoop.Core.FormPullback
+module
+
+public import CoreLean.WilsonLoop.Core.AverageLatticeSymmComplex
+public import CoreLean.WilsonLoop.Core.FormPullback
+
+@[expose] public section
 
 /-!
 # The pull-back of the complex `1`-forms is an equivalence

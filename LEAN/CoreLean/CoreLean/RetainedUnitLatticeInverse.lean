@@ -1,4 +1,8 @@
-import CoreLean.RetainedUnitLatticeEntry
+module
+
+public import CoreLean.RetainedUnitLatticeEntry
+
+@[expose] public section
 
 /-! # `thm:unit-lattice`(ii): the decay of the covariance from the entries of the matrix
 

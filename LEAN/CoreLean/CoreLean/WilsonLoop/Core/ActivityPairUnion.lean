@@ -1,7 +1,11 @@
-import CoreLean.WilsonLoop.Core.ActivitySumGeometry
-import CoreLean.WilsonLoop.Core.ConditionedActivities
-import CoreLean.WilsonLoop.Core.ResummedTermUnion
-import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.Separated
+module
+
+public import CoreLean.WilsonLoop.Core.ActivitySumGeometry
+public import CoreLean.WilsonLoop.Core.ConditionedActivities
+public import CoreLean.WilsonLoop.Core.ResummedTermUnion
+public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.Separated
+
+@[expose] public section
 
 /-!
 # The pairs `(Z, Z₀)` of a union of separated parts — `lem:fluctuation-identity`(iii)

@@ -1,5 +1,9 @@
-import CoreLean.UnitAverageBond
-import CoreLean.UnitRemainder
+module
+
+public import CoreLean.UnitAverageBond
+public import CoreLean.UnitRemainder
+
+@[expose] public section
 
 /-!
 # `lem:unit-average-bond`(ii)–(iii) for a holomorphic remainder

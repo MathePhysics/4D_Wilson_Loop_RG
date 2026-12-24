@@ -1,5 +1,9 @@
-import CoreLean.CoverCrit
-import CoreLean.ZoneSelf
+module
+
+public import CoreLean.CoverCrit
+public import CoreLean.ZoneSelf
+
+@[expose] public section
 
 /-! # The lifted minimisers
 

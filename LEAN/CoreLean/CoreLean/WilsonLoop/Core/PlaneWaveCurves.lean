@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.PlaneWaveSymbol
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.Line
+module
+
+public import CoreLean.WilsonLoop.Core.PlaneWaveSymbol
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.Line
+
+@[expose] public section
 
 /-!
 # The symbol at a plane wave as second derivatives along real curves

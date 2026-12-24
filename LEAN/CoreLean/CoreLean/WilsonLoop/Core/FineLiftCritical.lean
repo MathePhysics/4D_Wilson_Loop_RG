@@ -1,7 +1,11 @@
-import CoreLean.WilsonLoop.Core.CriticalPathLinear
-import CoreLean.WilsonLoop.Core.FineMinimiserCritical
-import CoreLean.WilsonLoop.Core.LevelLiftDerivative
-import CoreLean.WilsonLoop.Core.LinearAverageOne
+module
+
+public import CoreLean.WilsonLoop.Core.CriticalPathLinear
+public import CoreLean.WilsonLoop.Core.FineMinimiserCritical
+public import CoreLean.WilsonLoop.Core.LevelLiftDerivative
+public import CoreLean.WilsonLoop.Core.LinearAverageOne
+
+@[expose] public section
 
 /-!
 # The derivative of the fine lift: the constraint and the criticality

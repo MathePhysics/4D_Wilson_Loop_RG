@@ -1,13 +1,17 @@
-import CoreLean.WilsonLoop.Core.AverageLatticeSymm
-import CoreLean.WilsonLoop.Core.GaussianNormalisationCovariance
-import CoreLean.WilsonLoop.Core.GaussianNormalisationLatticeSymm
-import CoreLean.WilsonLoop.Core.MeanTransportsGauge
-import CoreLean.WilsonLoop.Core.MinimiserLatticeSymm
-import CoreLean.WilsonLoop.Core.PolarisationSymmetry
-import CoreLean.WilsonLoop.Core.StepBackgroundCovariance
-import CoreLean.WilsonLoop.Core.StepMeanTransports
-import CoreLean.WilsonLoop.Core.ZeroCoupling
-import CoreLean.WilsonLoop.Core.ZeroCouplingStep
+module
+
+public import CoreLean.WilsonLoop.Core.AverageLatticeSymm
+public import CoreLean.WilsonLoop.Core.GaussianNormalisationCovariance
+public import CoreLean.WilsonLoop.Core.GaussianNormalisationLatticeSymm
+public import CoreLean.WilsonLoop.Core.MeanTransportsGauge
+public import CoreLean.WilsonLoop.Core.MinimiserLatticeSymm
+public import CoreLean.WilsonLoop.Core.PolarisationSymmetry
+public import CoreLean.WilsonLoop.Core.StepBackgroundCovariance
+public import CoreLean.WilsonLoop.Core.StepMeanTransports
+public import CoreLean.WilsonLoop.Core.ZeroCoupling
+public import CoreLean.WilsonLoop.Core.ZeroCouplingStep
+
+@[expose] public section
 
 /-!
 # The symmetries of the functionals `B ↦ log Z^{(j)}(U_{j+1}(e^{iB}))` of the levels

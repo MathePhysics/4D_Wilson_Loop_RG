@@ -1,4 +1,8 @@
-import CoreLean.VW4f2b
+module
+
+public import CoreLean.VW4f2b
+
+@[expose] public section
 
 /-! # `lem:vertex-walks`(ii): the `0`-form of a term of the second and third items depends on `𝐉` only
 

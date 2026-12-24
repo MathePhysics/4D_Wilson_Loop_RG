@@ -1,5 +1,9 @@
-import Mathlib.Algebra.Order.Sub.Basic
-import Mathlib.Data.Nat.Dist
+module
+
+public import Mathlib.Algebra.Order.Sub.Basic
+public import Mathlib.Data.Nat.Dist
+
+@[expose] public section
 
 /-!
 # The absolute difference in a canonically ordered monoid

@@ -1,6 +1,10 @@
-import CoreLean.P3B23
-import CoreLean.RetainedChainTransport
-import CoreLean.RelativeAverageKernelsTransports
+module
+
+public import CoreLean.P3B23
+public import CoreLean.RetainedChainTransport
+public import CoreLean.RelativeAverageKernelsTransports
+
+@[expose] public section
 
 /-! # `lem:layer-pair`(i), P3B24a: the chain transports of a sequence are the composite transports of the levels
 

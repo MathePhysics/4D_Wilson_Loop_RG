@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ProjCompress
-import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.SchurDeterminant
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.QuadraticForm.SchurComplement
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ProjCompress
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.SchurDeterminant
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.QuadraticForm.SchurComplement
+
+@[expose] public section
 
 /-!
 # The Schur complement of a compression, and the determinant of a form completed on a range

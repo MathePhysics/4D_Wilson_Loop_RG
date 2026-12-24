@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.Core.ActivitySumConstants
-import CoreLean.WilsonLoop.Core.ActivitySumGeometry
-import CoreLean.WilsonLoop.Core.ActivityTerm
+module
+
+public import CoreLean.WilsonLoop.Core.ActivitySumConstants
+public import CoreLean.WilsonLoop.Core.ActivitySumGeometry
+public import CoreLean.WilsonLoop.Core.ActivityTerm
+
+@[expose] public section
 
 /-!
 # The numbers of the summation of `lem:activity-sum`

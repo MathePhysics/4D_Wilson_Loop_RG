@@ -1,4 +1,8 @@
-import CoreLean.MW4c1d
+module
+
+public import CoreLean.MW4c1d
+
+@[expose] public section
 
 /-! # The assembly of `lem:minimiser-walks`: walks with a bound on the radii, and the local domains
 

@@ -1,7 +1,12 @@
-import CoreLean.DetPolymers
-import CoreLean.SecondEntry2
-import CoreLean.LAZGeom
-import CoreLean.LASELocal
+module
+
+public import CoreLean.DetPolymers
+public import CoreLean.LAZGeom
+public import CoreLean.GridDG38
+public import CoreLean.PermCubes
+public import CoreLean.LASELocal
+
+@[expose] public section
 
 /-! # `lem:pair-terms`(ii): the term of the determinant depends on the configuration and on the second entry only
 

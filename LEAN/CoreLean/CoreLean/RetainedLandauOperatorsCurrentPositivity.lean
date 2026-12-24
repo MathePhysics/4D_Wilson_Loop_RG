@@ -1,5 +1,9 @@
-import CoreLean.RetainedFluctuationPropagatorRealCurrent
-import CoreLean.RetainedFluctuationPropagatorPositivityPath
+module
+
+public import CoreLean.RetainedFluctuationPropagatorRealCurrent
+public import CoreLean.RetainedFluctuationPropagatorPositivityPath
+
+@[expose] public section
 
 /-! Positivity of the two real Landau precisions from their weighted contractions. -/
 

@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.Core.DensityAxialBackground
-import CoreLean.WilsonLoop.Core.StepGaussianWeight
-import CoreLean.WilsonLoop.Core.TermExponent
+module
+
+public import CoreLean.WilsonLoop.Core.DensityAxialBackground
+public import CoreLean.WilsonLoop.Core.StepGaussianWeight
+public import CoreLean.WilsonLoop.Core.TermExponent
+
+@[expose] public section
 
 /-!
 # The inner exponent and the inner integral of a step — `def:inner-integral`

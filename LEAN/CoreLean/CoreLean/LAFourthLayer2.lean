@@ -1,5 +1,8 @@
-import CoreLean.LAFourthLayer
-import CoreLean.LAChartLie
+module
+
+public import CoreLean.LAFourthLayer
+
+@[expose] public section
 
 /-! # The fourth term at the critical pairs of two representatives, with the charts in `G^c`
 

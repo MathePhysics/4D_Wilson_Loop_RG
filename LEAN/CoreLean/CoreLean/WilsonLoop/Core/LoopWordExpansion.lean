@@ -1,7 +1,11 @@
-import CoreLean.WilsonLoop.Core.LocalisationGroups
-import CoreLean.WilsonLoop.Core.LoopWord
-import CoreLean.WilsonLoop.Core.SiteNeighbourhood
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.PiTensorProduct.FiniteDimensional
+module
+
+public import CoreLean.WilsonLoop.Core.LocalisationGroups
+public import CoreLean.WilsonLoop.Core.LoopWord
+public import CoreLean.WilsonLoop.Core.SiteNeighbourhood
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.PiTensorProduct.FiniteDimensional
+
+@[expose] public section
 
 /-!
 # The expansion of the word of a family in the localisation parameters

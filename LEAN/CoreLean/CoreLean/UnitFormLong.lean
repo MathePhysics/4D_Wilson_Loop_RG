@@ -1,4 +1,8 @@
-import CoreLean.BlockWalksTrunc
+module
+
+public import CoreLean.BlockWalksTrunc
+
+@[expose] public section
 
 /-! # `lem:unit-form-walks`(ii): the terms left out are long
 

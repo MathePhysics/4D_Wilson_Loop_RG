@@ -1,7 +1,11 @@
-import CoreLean.RetainedVariationalDataCovariance
-import CoreLean.RetainedInteriorAveragesStep
-import CoreLean.PropagatorsCorCovarianceCone
-import CoreLean.RetainedLandauBoxAxial
+module
+
+public import CoreLean.RetainedVariationalDataCovariance
+public import CoreLean.RetainedInteriorAveragesStep
+public import CoreLean.PropagatorsCorCovarianceCone
+public import CoreLean.RetainedLandauBoxAxial
+
+@[expose] public section
 
 /-! Averaging charts and gauge covariance for the retained variational problem. -/
 

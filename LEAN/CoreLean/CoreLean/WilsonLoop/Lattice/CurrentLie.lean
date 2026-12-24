@@ -1,5 +1,9 @@
-import CoreLean.Hessian
-import CoreLean.LatticeKappa
+module
+
+public import CoreLean.Hessian
+public import CoreLean.LatticeKappa
+
+@[expose] public section
 
 /-!
 # The curvature and the current of a gauge field lie in `𝔤`

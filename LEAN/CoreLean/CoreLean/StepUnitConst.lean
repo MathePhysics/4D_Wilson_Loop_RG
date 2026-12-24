@@ -1,5 +1,9 @@
-import CoreLean.StepUnitRoot
-import CoreLean.P3V3b
+module
+
+public import CoreLean.StepUnitRoot
+public import CoreLean.P3V3b
+
+@[expose] public section
 
 /-! # The walk families of the unit lattice at a step: the constants
 
@@ -44,9 +48,10 @@ theorem unit_step {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClosed G.mats)
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (R₀ : SeqDom)
     (h28 : 28 ≤ R₀.L) :
     ∃ rMax : ℝ, 0 < rMax ∧ ∀ β : ℝ, 0 < β → β < 1 → ∀ rM : ℝ, 0 < rM → rM ≤ rMax →
-    ∃ (m₀ e₀ mw M₁ R₁ : ℕ) (Mst ϱb ccube cE cGam cGam' cGam'U aw γr γb γbU CU δU δI CinvU CT : ℝ),
+    ∀ cJ : ℝ, 0 < cJ →
+    ∃ (m₀ e₀ mw M₁ R₁ : ℕ) (Mst ϱb ccube cE cGam cGam' cGam'U aw γr γb γbU CU δU δI CinvU CT CL : ℝ),
       0 < ccube ∧ 0 < cE ∧ 0 < cGam ∧ 0 < cGam' ∧ 0 < aw ∧ 1 ≤ γr ∧ cGam' ≤ cGam ∧ cGam ≤ cE ∧ cE ≤ ccube ∧
-      ccube ≤ 1 / 256 ∧ 0 ≤ CU ∧ 0 < δI ∧ δI ≤ δU / 2 ∧ 0 ≤ CinvU ∧ 0 ≤ CT ∧
+      ccube ≤ 1 / 256 ∧ 0 ≤ CU ∧ 0 < δI ∧ δI ≤ δU / 2 ∧ 0 ≤ CinvU ∧ 0 ≤ CT ∧ 0 ≤ CL ∧ cGam ≤ cJ ∧
     ∀ mM : ℕ, ∃ CI γU : ℝ, 0 ≤ CI ∧ 0 < γU ∧ ∀ γ : ℝ, 0 < γ → γ ≤ γU →
     ∀ (S : SeqDom) (n : ℕ), S.L = R₀.L → n < S.k → 27 ≤ S.R → M₁ ≤ S.L ^ S.mM →
       6 * S.L * R₁ * M₁ ≤ S.R * S.L ^ S.mM → ϱb ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) → 10 * S.L ^ S.mM < S.L ^ S.mT →
@@ -65,12 +70,12 @@ theorem unit_step {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClosed G.mats)
       UnitPieces hG hD hme heM (200 * R₀.L) (50 * R₀.L) (two_le_200L R₀) (by omega) ccube cE cGam cGam' cGam'U γ β aw rM
         γr γb γbU CU δU (CI * γ) δI CinvU ((120 : ℝ) * 2 ^ 17 * (R₀.L : ℝ) ^ 16)⁻¹ Sb ∧
       UnitRoot hG hD hme heM (200 * R₀.L) (50 * R₀.L) (two_le_200L R₀) (by omega) ccube cE cGam cGam' cGam'U γ β aw rM
-        γr γb γbU δI CT Sb := by
+        γr γb γbU δI CT CL Sb := by
   have hL1' : 1 < R₀.L := by omega
   have hL0 : (0 : ℝ) < R₀.L := by exact_mod_cast (by omega : 0 < R₀.L)
   obtain ⟨rMaxI, hrMaxI, hUIW⟩ := unit_inverse_walks_T3 hG hGc hconn R₀ h28
   obtain ⟨rMaxP, hrMaxP, hULP⟩ := ulpi_body hG hGc hconn R₀ h28
-  refine ⟨min rMaxI rMaxP, lt_min hrMaxI hrMaxP, fun β hβ0 hβ1 rM hrM hrMmax' => ?_⟩
+  refine ⟨min rMaxI rMaxP, lt_min hrMaxI hrMaxP, fun β hβ0 hβ1 rM hrM hrMmax' cJ hcJ => ?_⟩
   have hrMmax : rM ≤ rMaxI := hrMmax'.trans (min_le_left _ _)
   have hrMP : rM ≤ rMaxP := hrMmax'.trans (min_le_right _ _)
   obtain ⟨cc₀, cE₀, cG₀, aw₀, δD, hcc₀, hcE₀, hcG₀, haw₀, hδD, hUSE⟩ :=
@@ -111,10 +116,11 @@ theorem unit_step {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClosed G.mats)
   have hcE1 : cE ≤ cEF := hcEdef ▸ (min_le_left _ _).trans (min_le_left _ _)
   have hcE2 : cE ≤ cE₀ := hcEdef ▸ (min_le_left _ _).trans (min_le_right _ _)
   have hcE3 : cE ≤ ccube := hcEdef ▸ min_le_right _ _
-  obtain ⟨cGam, hcGdef⟩ : ∃ c : ℝ, c = min (min cGamF cG₀) cE := ⟨_, rfl⟩
-  have hcGam : 0 < cGam := hcGdef ▸ lt_min (lt_min hcGamF hcG₀) hcE
+  obtain ⟨cGam, hcGdef⟩ : ∃ c : ℝ, c = min (min cGamF (min cG₀ cJ)) cE := ⟨_, rfl⟩
+  have hcGam : 0 < cGam := hcGdef ▸ lt_min (lt_min hcGamF (lt_min hcG₀ hcJ)) hcE
   have hcG1 : cGam ≤ cGamF := hcGdef ▸ (min_le_left _ _).trans (min_le_left _ _)
-  have hcG2 : cGam ≤ cG₀ := hcGdef ▸ (min_le_left _ _).trans (min_le_right _ _)
+  have hcG2 : cGam ≤ cG₀ := hcGdef ▸ (min_le_left _ _).trans ((min_le_right _ _).trans (min_le_left _ _))
+  have hcGJ : cGam ≤ cJ := hcGdef ▸ (min_le_left _ _).trans ((min_le_right _ _).trans (min_le_right _ _))
   have hcG3 : cGam ≤ cE := hcGdef ▸ min_le_right _ _
   -- `lem:unit-inverse-walks`
   obtain ⟨m₀I, e₀I, mwI, M₁, R₁, MstI, ϱb, Ch, cGam'U, hCh, hcG'U, hI⟩ :=
@@ -204,8 +210,9 @@ theorem unit_step {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClosed G.mats)
     mw₁ + mw₃ + mwF + mwI + mwU + n0 + nBs + nBp + nI1 + nI2 + nI0 + nP + mwP, M₁ + M₁P, R₁ + R₁P,
     max (max (max MstF MstI) (max MstU Mst₃)) MstP, max ϱb ϱbP,
     ccube, cE, cGam, cGam', cGam'U, aw, γr, γb, γbU, CU, δU, δI, CinvU,
-    4 / Real.pi * γr ^ (1 / 2 : ℝ) * CinvU + 2 / Real.pi * γr ^ (-(1 / 2 : ℝ)) * ((1 + 2 * CU) * 2), hccube, hcE, hcGam,
-    hcGam', haw, hγr1, hcG'2, hcG3, hcE3, hcc4, hCU, hδI, hIU, hCinvU, by positivity, ?_⟩
+    4 / Real.pi * γr ^ (1 / 2 : ℝ) * CinvU + 2 / Real.pi * γr ^ (-(1 / 2 : ℝ)) * ((1 + 2 * CU) * 2),
+    2 * γr * CinvU + γr⁻¹ * (1 + 4 * CU), hccube, hcE, hcGam,
+    hcGam', haw, hγr1, hcG'2, hcG3, hcE3, hcc4, hCU, hδI, hIU, hCinvU, by positivity, by positivity, hcGJ, ?_⟩
   intro mM
   rw [hδIdef] at hδI hDθ hnI0
   obtain ⟨CI, γU₀, hCI, hγU₀, hUm⟩ := hU ccube cE cGam cGam' aw hccube hcc1 hcE hcE2 hcGam hcG2 hcGam' hcG'2 haw ha3 mM

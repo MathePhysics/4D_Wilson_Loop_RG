@@ -8,7 +8,11 @@ coincide near the cube), `X'_□C_□h_□ = h_□` (`C_□` inverts `X_□` on 
 
 * `RCterm'`, `first_remainder_block_cube'`, `first_remainder_block'`.
 -/
-import CoreLean.WalkIdentities
+module
+
+public import CoreLean.WalkIdentities
+
+@[expose] public section
 
 open Finset
 

@@ -1,5 +1,9 @@
-import CoreLean.RetainedLandauGaugeFirstOrder
-import CoreLean.RetainedLandauGaugeRemainder
+module
+
+public import CoreLean.RetainedLandauGaugeFirstOrder
+public import CoreLean.RetainedLandauGaugeRemainder
+
+@[expose] public section
 
 /-! The projected divergence in the second-order Landau estimate. -/
 

@@ -1,17 +1,18 @@
-import CoreLean.LAIIF16
-import CoreLean.LAIIF33
-import CoreLean.LAIIF28
-import CoreLean.LAIIF38
-import CoreLean.LAIIFC7
-import CoreLean.LAIIFC11
-import CoreLean.LAIIFC14
-import CoreLean.LAKCube20
-import CoreLean.LAFieldQCrit
-import CoreLean.LAEnl2Geom
-import CoreLean.LAA2Lift
-import CoreLean.LAFourthConcrete4
-import CoreLean.LATransBound
-import CoreLean.LAIIFC2
+module
+
+public import CoreLean.LAIIFC6
+public import CoreLean.LAIIFC10
+public import CoreLean.LAIIF28
+public import CoreLean.LAIIF38
+public import CoreLean.LAIIF33
+public import CoreLean.LAIIF16
+public import CoreLean.LAIIFC2
+public import CoreLean.LAIIFC7
+public import CoreLean.LAIIFC11
+public import CoreLean.LAIIFC14
+public import CoreLean.LADirectAgree
+
+@[expose] public section
 
 /-! # The comparison at the transported critical data with the rows and the fields of the cubes discharged
 
@@ -103,13 +104,13 @@ theorem VpairQ_grid_crit3R_KR (hG : GG.LieInput)
     (hbset : ∀ (μ : Fin 4) (z : Site (MultiscaleAverages.nn (hS G.T) G.T.mT G.T.k G.n)),
       upN (hS G.T) G.T.mT G.T.k G.n z ∈ G.X →
         (((μ, z) : Fin 4 × FineL (hS G.S) G.S.mT G.S.k G.n) ∈ bset ↔
-          ((μ, G.τn z) : Fin 4 × FineL (hS G.S') G.S'.mT G.S'.k G.n) ∈ bset'))
+          ((G.τ.σ μ, G.τn z) : Fin 4 × FineL (hS G.S') G.S'.mT G.S'.k G.n) ∈ bset'))
     (hcset : ∀ (μ : Fin 4) (y : Site (MultiscaleAverages.nn (hS G.T) G.T.mT G.T.k (G.n + 1)))
       (y' : Site (MultiscaleAverages.nn (hS G.T') G.T'.mT G.T'.k (G.n + 1))),
       upN (hS G.T) G.T.mT G.T.k G.n (MultiscaleAverages.up (hS G.T) G.T.mT G.T.k G.n y) ∈ G.X →
       MultiscaleAverages.up (hS G.T') G.T'.mT G.T'.k G.n y' = G.τn (MultiscaleAverages.up (hS G.T) G.T.mT G.T.k G.n y) →
         (((μ, y) : Fin 4 × CoarseL (hS G.S) G.S.mT G.S.k G.n) ∈ cset ↔
-          ((μ, y') : Fin 4 × CoarseL (hS G.S') G.S'.mT G.S'.k G.n) ∈ cset'))
+          ((G.τ.σ μ, y') : Fin 4 × CoarseL (hS G.S') G.S'.mT G.S'.k G.n) ∈ cset'))
     (rM g : ℝ)
     (hrM : 0 < rM)
     (h : ℕ) (hh28 : 28 ≤ 2 * h + 1) (hSh : hS G.S = h)
@@ -140,8 +141,8 @@ theorem VpairQ_grid_crit3R_KR (hG : GG.LieInput)
     (hv' : LieCQuad GG v')
     (hs' : ∀ μ ν x, v'.2.1 μ ν x = -v'.2.1 ν μ x)
     {R : Set (Site (SequenceAverages.N0 G.T))}
-    (hΦ : G.QuadCorrR R (Quad.move U v) (Quad.move U' v'))
     {Y : Finset (Tor (ellT G.T.L G.T.mT))}
+    (hΦ : G.QuadCorrR (⋃ c ∈ Y, cell (piSide (S := G.T) G.S.mM G.n) c) R (Quad.move U v) (Quad.move U' v'))
     (hR : YRegion G Y)
     (hRY : ∀ x : Site (SequenceAverages.N0 G.T), G.T.ef x ∈ ⋃ c ∈ Y, cell (piSide (S := G.T) G.S.mM G.n) c →
       ∀ w : Fin 4 → ℤ, (∀ i, |w i| ≤ 4) → ofs x w ∈ R)
@@ -165,7 +166,7 @@ theorem VpairQ_grid_crit3R_KR (hG : GG.LieInput)
     (E : ℕ → TermFamily (N := N) G.S)
     (E' : ℕ → TermFamily (N := N) G.S')
     {αr₀ αr₁ : ℝ}
-    (hE : ∀ (j : ℕ) (X : Set (Tor (ellT G.T.L G.T.mT))) (z : Tor (ellT G.T.L G.T.mT)),
+    (hE : G.τ.σ = 1 → ∀ (j : ℕ) (X : Set (Tor (ellT G.T.L G.T.mT))) (z : Tor (ellT G.T.L G.T.mT)),
       (OldTerm.triple j X z : OldTerm G.S).Mem OD →
       (∀ x : Site (SequenceAverages.N0 G.T), G.T.ef x ∈ X → G.T.ef x ∈ centreYc G.S G.n G.mw G.hmw G.hC Y) →
       ∀ (hXX : fineSet G.T X ⊆ G.X) (hXX' : G.τ.map '' fineSet G.T X = fineSet G.T' (G.domMap j X))
@@ -193,7 +194,7 @@ theorem VpairQ_grid_crit3R_KR (hG : GG.LieInput)
     (hDP : (((2 * hS G.T + 1) ^ G.n : ℕ) : ℤ) * ((28 * hS G.S + 7 : ℕ) : ℤ) ≤ 2 * ((G.S.L ^ (G.S.mM + G.n) : ℕ) : ℤ))
     (UY : Config N (SequenceAverages.N0 G.T))
     (UY' : Config N (SequenceAverages.N0 G.T'))
-    (hΦY : G.QuadCorr (Quad.move UY ((0 : Form1 N (SequenceAverages.N0 G.T)), (0 : Form2 N (SequenceAverages.N0 G.T)), (0 : Form0 N (SequenceAverages.N0 G.T)), RetainedUnit.critP G.T hG (G.T.ef ⁻¹' (centreYc G.S G.n G.mw G.hmw G.hC Y)) UY)) (Quad.move UY' ((0 : Form1 N (SequenceAverages.N0 G.T')), (0 : Form2 N (SequenceAverages.N0 G.T')), (0 : Form0 N (SequenceAverages.N0 G.T')), RetainedUnit.critP G.T' hG (G.T'.ef ⁻¹' (centreYc G.S' G.n G.mw G.hmw' G.hC' (Y.image G.cellMap))) UY')))
+    (hΦY : G.QuadCorr (tildeNeg G.T (piSide (S := G.T) G.S.mM G.n) 2 (centreYc G.S G.n G.mw G.hmw G.hC Y)) (Quad.move UY ((0 : Form1 N (SequenceAverages.N0 G.T)), (0 : Form2 N (SequenceAverages.N0 G.T)), (0 : Form0 N (SequenceAverages.N0 G.T)), RetainedUnit.critP G.T hG (G.T.ef ⁻¹' (centreYc G.S G.n G.mw G.hmw G.hC Y)) UY)) (Quad.move UY' ((0 : Form1 N (SequenceAverages.N0 G.T')), (0 : Form2 N (SequenceAverages.N0 G.T')), (0 : Form0 N (SequenceAverages.N0 G.T')), RetainedUnit.critP G.T' hG (G.T'.ef ⁻¹' (centreYc G.S' G.n G.mw G.hmw' G.hC' (Y.image G.cellMap))) UY')))
     (hadmQY : WalkFamilies.Admissible G.hD RW (QXT (hM := G.hM) (hR := G.hR) (N := N) GG ccube cE RX γ βp)
       (G.T.ef ⁻¹' tildeNeg G.T (piSide (S := G.T) G.S.mM G.n) 2 (centreYc G.S G.n G.mw G.hmw G.hC Y)) (Quad.move UY ((0 : Form1 N (SequenceAverages.N0 G.T)), (0 : Form2 N (SequenceAverages.N0 G.T)), (0 : Form0 N (SequenceAverages.N0 G.T)), RetainedUnit.critP G.T hG (G.T.ef ⁻¹' (centreYc G.S G.n G.mw G.hmw G.hC Y)) UY)))
     (hadmQY' : WalkFamilies.Admissible G.hD' RW (QXT (hM := G.hM') (hR := G.hR') (N := N) GG ccube cE RX γ βp)
@@ -369,8 +370,15 @@ theorem VpairQ_grid_crit3R_KR (hG : GG.LieInput)
     (hA0c : ∀ i ≤ G.n + 1, ∀ b, b.val ∈ supportBondSet (retainedBaseReblock (localisedSeq G.S Q.P.m₁ Q.mc (G.n + 1) (centreYc G.S G.n G.mw G.hmw G.hC Y) G.hn hmc hRS) Q.P.m₁ Q.m₁_le (retained_base_cells (S := localisedSeq G.S Q.P.m₁ Q.mc (G.n + 1) (centreYc G.S G.n G.mw G.hmw G.hC Y) G.hn hmc hRS) Q.m₁_le)) (SeqDom.ef (retainedBaseReblock (localisedSeq G.S Q.P.m₁ Q.mc (G.n + 1) (centreYc G.S G.n G.mw G.hmw G.hC Y) G.hn hmc hRS) Q.P.m₁ Q.m₁_le (retained_base_cells (S := localisedSeq G.S Q.P.m₁ Q.mc (G.n + 1) (centreYc G.S G.n G.mw G.hmw G.hC Y) G.hn hmc hRS) Q.m₁_le)) ⁻¹' (centreYc G.S G.n G.mw G.hmw G.hC Y ∩ G.S.Ω i)) → sp G.S.L G.S.k i * ‖A'ch b‖ ≤ αl₁)
     (d : SupportChart hG (localisedSeq G.S Q.P.m₁ Q.mc (G.n + 1) (centreYc G.S G.n G.mw G.hmw G.hC Y) G.hn hmc hRS) Q.P Q.m₁_le (centreYc G.S G.n G.mw G.hmw G.hC Y) Uch Vch)
     (hUd : UY = d.critical) (hU₀d : U₀ = supportedConfigValue _ _ d.U₀) (hFd : Fc = d.field)
-    (hUcX : ∀ y ∈ G.X, ∀ μ, UY' μ (G.τ.map y) = UY μ y) (hU₀X : ∀ y ∈ G.X, ∀ μ, U₀' μ (G.τ.map y) = U₀ μ y)
-    (hFX : ∀ y ∈ G.X, ∀ μ, Fc' μ (G.τ.map y) = Fc μ y)
+    (hUcX : ∀ y ∈ G.X, ∀ μ, UY' (G.τ.σ μ) (G.τ.map y) = UY μ y)
+    (hU₀X : ∀ y ∈ G.X, ∀ μ, U₀' (G.τ.σ μ) (G.τ.map y) = U₀ μ y)
+    (hFX : ∀ y ∈ G.X, ∀ μ, Fc' (G.τ.σ μ) (G.τ.map y) = Fc μ y)
+    -- the functions of corresponding cubes agree also for permuted directions
+    (hKσ : 1 ≤ G.n → G.τ.σ = 1 ∨ G.CubeFnsAgree hG hmM hvd hdN hdN' hTM hTM' hmn hMs hMs' Y OD OD' Q Q' E E' β β' cZ cZ'
+      gg gg' UY U₀ Fc UY' U₀' Fc' η)
+    -- the functions of corresponding constituents of the first kind agree also for permuted directions
+    (hK1σ : G.τ.σ = 1 ∨ G.DirectFnsAgree hG hmM hvd hdN hdN' hmn hMs hMs' (hsm11_of G hTM) (hsm11_of' G hmM hTM') Y OD T E E'
+      hZq hZq' q U Q.βd (2 * η))
     -- the rows of the lifts (`rowsBounds_gridR`)
     (hlev : ∀ l, 4 * hS G.S + 4 ≤ MultiscaleAverages.nn (hS G.S) G.S.mT G.S.k l) (hR8 : 8 ≤ G.S.R)
     (hR2 : 2 * G.S.L ≤ G.T.R) (hR2' : 2 * G.S'.L ≤ G.T'.R)
@@ -389,6 +397,12 @@ theorem VpairQ_grid_crit3R_KR (hG : GG.LieInput)
     (hT2 : G.T'.ef ⁻¹' tildeNeg G.T' (piSide (S := G.T') G.S'.mM G.n) 2 (centreYc G.S' G.n G.mw G.hmw' G.hC' (Y.image G.cellMap)) =
       G.τ.map '' (G.T.ef ⁻¹' tildeNeg G.T (piSide (S := G.T) G.S.mM G.n) 2 (centreYc G.S G.n G.mw G.hmw G.hC Y)))
     (hT2X : G.T.ef ⁻¹' tildeNeg G.T (piSide (S := G.T) G.S.mM G.n) 2 (centreYc G.S G.n G.mw G.hmw G.hC Y) ⊆ G.X)
+    -- the averages near the field are good (for permuted directions)
+    {εg : ℝ} (hεg : 0 < εg) (hAg : ‖(g : ℂ) • A‖ ≤ εg)
+    (hgO : G.GaugeGood Y cset bset rM g (Quad.move U v).U
+      {B : Form1 N
+    (MultiscaleAverages.nn (hS G.S) G.S.mT G.S.k G.n) | (1 + 2 * Lr (hS G.S) ^ 3 * Cb) * ‖(g : ℂ) • B‖ ≤ a7
+    (hS G.S) rM ∧ Real.exp (112 * κp) * rowF hG (hS G.S) rM Cb ‖(g : ℂ) • B‖ ≤ c₁₂ ∧ ‖(g : ℂ) • B‖ ≤ εg})
     (hAs : (1 + 2 * Lr (hS G.S) ^ 3 * Cb) * ‖(g : ℂ) • A‖ ≤ a7 (hS G.S) rM ∧
       Real.exp (112 * κp) * rowF hG (hS G.S) rM Cb ‖(g : ℂ) • A‖ ≤ c₁₂)
     (hATs : (1 + 2 * Lr (hS G.S) ^ 3 * Cb) * ‖(g : ℂ) • AT‖ ≤ a7 (hS G.S) rM ∧
@@ -406,11 +420,18 @@ theorem VpairQ_grid_crit3R_KR (hG : GG.LieInput)
   subst hqa hqb hATb
   subst hcFE haFE hCctFE ha₆E hc₁₅E
   have hRBS := LAc.choose2' (rowsBounds_gridR (GG := GG) hGc hN h hh28 rM hrM) hcbE hCbE
-  have hO := rowSmall_nhds (n := MultiscaleAverages.nn (hS G.S) G.S.mT G.S.k G.n) hG (hS G.S) (rM := rM)
+  have hO1 := rowSmall_nhds (n := MultiscaleAverages.nn (hS G.S) G.S.mT G.S.k G.n) hG (hS G.S) (rM := rM)
     (Cb := Cb) (κ := κp) (g := g) (a7_pos (h := hS G.S) hrM) hc₁₂
+  have hO : {B : Form1 N (MultiscaleAverages.nn (hS G.S) G.S.mT G.S.k G.n) | (1 + 2 * Lr (hS G.S) ^ 3 * Cb) * ‖(g : ℂ) • B‖ ≤ a7
+      (hS G.S) rM ∧ Real.exp (112 * κp) * rowF hG (hS G.S) rM Cb ‖(g : ℂ) • B‖ ≤ c₁₂ ∧ ‖(g : ℂ) • B‖ ≤ εg} ∈ 𝓝 0 := by
+    have h2 : ∀ᶠ B : Form1 N (MultiscaleAverages.nn (hS G.S) G.S.mT G.S.k G.n) in 𝓝 0, ‖(g : ℂ) • B‖ < εg :=
+      (by fun_prop : Continuous fun B : Form1 N (MultiscaleAverages.nn (hS G.S) G.S.mT G.S.k G.n) => ‖(g : ℂ) • B‖).continuousAt.eventually_lt
+        continuousAt_const (by simpa using hεg)
+    filter_upwards [hO1, h2] with B h1 h2
+    exact ⟨h1.1, h1.2, h2.le⟩
   have hRBo := hRBS.2.2 G hSh hG hmM hvd hdN hdN' hmn hmn' hTM hTM' hR hlev hR2 hRMr hML hR8 hlev' hR2' hRMr' hML'
     hR8' cset bset cset' bset' hcO hcO' h𝔔b h𝔔b' hsmP hsmP' hsmw hsmw' _ _ _ _ hΦ hYRR hadmQ _ _ _ _ hΦY hadmQY OD T
-    κp c₁₂ g A AT {B : Form1 N (MultiscaleAverages.nn (hS G.S) G.S.mT G.S.k G.n) | (1 + 2 * Lr (hS G.S) ^ 3 * Cb) * ‖(g : ℂ) • B‖ ≤ a7 (hS G.S) rM ∧ Real.exp (112 * κp) * rowF hG (hS G.S) rM Cb ‖(g : ℂ) • B‖ ≤ c₁₂} hAs hATs (fun _ hB => hB)
+    κp c₁₂ g A AT {B : Form1 N (MultiscaleAverages.nn (hS G.S) G.S.mT G.S.k G.n) | (1 + 2 * Lr (hS G.S) ^ 3 * Cb) * ‖(g : ℂ) • B‖ ≤ a7 (hS G.S) rM ∧ Real.exp (112 * κp) * rowF hG (hS G.S) rM Cb ‖(g : ℂ) • B‖ ≤ c₁₂ ∧ ‖(g : ℂ) • B‖ ≤ εg} hAs hATs (fun _ hB => ⟨hB.1, hB.2.1⟩)
   have hadmY1 := hadmQY
   rw [critQuad_move] at hadmY1
   -- the rows in the two settings on the local domains (`RowsLocalBound`), at most `Bb`
@@ -506,13 +527,17 @@ theorem VpairQ_grid_crit3R_KR (hG : GG.LieInput)
   obtain ⟨cdl₃, Cdl₃, -, -, -, -, -, hcdl₃, hCdl₃, HKS⟩ := LAc.choose5_3' (hKC_grid_gauge (Gg := GG) (hG := hG) hGc hconn hN R₀ hR₀ P₀ hP₀) haKE hCctKE hc₀KE
   have eC : Cdl = Cdl₃ := hCdlE.trans hCdl₃.symm
   subst eC
-  have hKCp := fun hn : 1 ≤ G.n => HKS G hmM hvd hdN hdN' hTM hTM' hmn (by rw [← hmM]; exact hmn') hMs hMs' h3s hR OD OD'
-    hNt hRS hΩ2 hLS hn Q hmcS Q' hQ' hSL hSame hϱ hMQ hβd hmc hαr₀ hαr₁ hαr₀K hαr₁K hαl₀ hαl₁
-    (hsml.trans_eq (hcdlE.trans hcdl₃.symm)) hα₀e hα₁e E E' hE
-    (fun j _ _ => ⟨E₀, κr, TR j, TR' j, hET j, hET' j⟩) β β' hβ cZ cZ' gg gg' UY U₀ Fc UY' U₀' Fc' hC₁₇ hη
-    hx hηs hC2 hgg hgg' Uch Vch A'ch hUGc hA'c hVc hPlc hA0c d hUd hU₀d hFd hUcX hU₀X hFX hT2
-    (fun c' h0 => (hqd' c' h0).1.derived_def) (fun c' h0 => (hqd' c' h0).1.derived_plaq)
-    (fun c' h0 => (hqd' c' h0).1.derived_current)
+  have hKCp := fun hn : 1 ≤ G.n => (hKσ hn).elim (fun hσ => by
+    haveI : G.DirFixed := ⟨hσ⟩
+    exact HKS G hmM hvd hdN hdN' hTM hTM' hmn (by rw [← hmM]; exact hmn') hMs hMs' h3s hR OD OD'
+      hNt hRS hΩ2 hLS hn Q hmcS Q' hQ' hSL hSame hϱ hMQ hβd hmc hαr₀ hαr₁ hαr₀K hαr₁K hαl₀ hαl₁
+      (hsml.trans_eq (hcdlE.trans hcdl₃.symm)) hα₀e hα₁e E E' (hE hσ)
+      (fun j _ _ => ⟨E₀, κr, TR j, TR' j, hET j, hET' j⟩) β β' hβ cZ cZ' gg gg' UY U₀ Fc UY' U₀' Fc' hC₁₇ hη
+      hx hηs hC2 hgg hgg' Uch Vch A'ch hUGc hA'c hVc hPlc hA0c d hUd hU₀d hFd (fun y hy μ => (congrArg (fun a => UY' a (G.τ.map y)) (G.σ_fix μ)).symm.trans (hUcX y hy μ))
+      (fun y hy μ => (congrArg (fun a => U₀' a (G.τ.map y)) (G.σ_fix μ)).symm.trans (hU₀X y hy μ))
+      (fun y hy μ => (congrArg (fun a => Fc' a (G.τ.map y)) (G.σ_fix μ)).symm.trans (hFX y hy μ)) hT2
+      (fun c' h0 => (hqd' c' h0).1.derived_def) (fun c' h0 => (hqd' c' h0).1.derived_plaq)
+      (fun c' h0 => (hqd' c' h0).1.derived_current)) (fun h => h)
   -- the inputs of the lifts (`hin_gridR`)
   have hIN := hin_gridR hG ωH KH ω0 K0 ωT KT ωH' KH' ω0' K0' ωT' KT' hmM hvd hdN hdN' hmn hmn' hTM hTM' hPF cset bset
     cset' bset' rM g hc₁₂ U v hv hs U' v' hv' hs' hΦ hYRR hR hadmQ OD T A hRBo.1 hRBo.2.2.1 UY ((0 : Form1 N (SequenceAverages.N0 G.T)), (0 : Form2 N (SequenceAverages.N0 G.T)), (0 : Form0 N (SequenceAverages.N0 G.T)), RetainedUnit.critP G.T hG (G.T.ef ⁻¹' (centreYc G.S G.n G.mw G.hmw G.hC Y)) UY)
@@ -545,12 +570,17 @@ theorem VpairQ_grid_crit3R_KR (hG : GG.LieInput)
   -- the functions of the constituents agree at the fields of the lifts: the moved pairs lie in the spaces of the terms
   have hKKp := fun (k : ConsIdx G.S G.n) (hk : k ∈ F12 G.S G.n G.mw G.hmw G.hC hmn OD T Y)
       (p : centreSigma0 G.S G.n G.mw G.hmw G.hC hmn (consCc G.S G.n G.mw G.hmw G.hC hmn k) → ℂ)
-      (hp : ∀ i, ‖p i‖ < Real.exp κp) (H' : Form1 N (SequenceAverages.N0 G.T')) hH' =>
+      (hp : ∀ i, ‖p i‖ < Real.exp κp) (H' : Form1 N (SequenceAverages.N0 G.T')) hH' => hK1σ.elim (fun hσ =>
     consKfP_consMap_Y hmM hvd hdN hdN' hmn (by rw [← hmM]; exact hmn') hMs hMs' (hsm11_of G hTM) (hsm11_of' G hmM hTM')
-      h3s hG hR OD OD' hNt T hT Q Q' E E' (fun j X => pairSpace₂ Q j X αr₀ αr₁) hE β β' hβ cZ cZ' hc Θc hc' Θc' hZq hZq'
+      h3s hG hR OD OD' hNt T hT Q Q' E E' (fun j X => pairSpace₂ Q j X αr₀ αr₁) (hE hσ) β β' hβ cZ cZ' hc Θc hc' Θc' hZq hZq'
       q hk _ H' hH' fun j X z i he => (hG1 k hk (fun j' z' i' h => absurd (he.symm.trans h) (by simp)) _ rfl
         (hRBo.1 k hk) (hRA (ySigma_sub_cells (T := G.T) G.S.mM G.n (Finset.mem_filter.1 hk).2
-          (finT_liftF_sub.trans Finset.sdiff_subset))) p hp).2.2 j X z i he
+          (finT_liftF_sub.trans Finset.sdiff_subset))) p hp).2.2 j X z i he |>.1)
+    (fun hD => consKfP_consMap_D hmM hvd hdN hdN' hmn (by rw [← hmM]; exact hmn') hMs hMs' (hsm11_of G hTM) (hsm11_of' G hmM hTM')
+      h3s hG hR OD OD' hNt T hT Q Q' E E' β β' hβ cZ cZ' hc Θc hc' Θc' hZq hZq'
+      q hk _ H' hH' U Q.βd (2 * η) hD fun j X z i he => (hG1 k hk (fun j' z' i' h => absurd (he.symm.trans h) (by simp)) _ rfl
+        (hRBo.1 k hk) (hRA (ySigma_sub_cells (T := G.T) G.S.mM G.n (Finset.mem_filter.1 hk).2
+          (finT_liftF_sub.trans Finset.sdiff_subset))) p hp).2.2 j X z i he |>.2)
   -- the holomorphy of the functions of the cubes at the fields of the lifts (`critKf_analyticAt_F3`, `hKan_grid`)
   have hF3S := (critKf_analyticAt_F3 hG hGc hconn hN R₀ (Nat.le_trans (Nat.le_of_ble_eq_true rfl) hR₀) P₀ hP₀).choose_spec.choose_spec.choose_spec.2.2.2
   have hadmY2 := hadmQY'
@@ -600,7 +630,7 @@ theorem VpairQ_grid_crit3R_KR (hG : GG.LieInput)
     (hβ := hβ) (cZ := cZ) (cZ' := cZ') (hc := hc) (Θc := Θc) (hc' := hc') (Θc' := Θc') (Zq := Zq) (Zq' := Zq')
     (hZq := hZq) (hZq' := hZq') (q := q) (A := A) (hO2 := hO2) (hDP := hDP) (O := {B : Form1 N
     (MultiscaleAverages.nn (hS G.S) G.S.mT G.S.k G.n) | (1 + 2 * Lr (hS G.S) ^ 3 * Cb) * ‖(g : ℂ) • B‖ ≤ a7
-    (hS G.S) rM ∧ Real.exp (112 * κp) * rowF hG (hS G.S) rM Cb ‖(g : ℂ) • B‖ ≤ c₁₂}) (hO := hO) (hA := hAs)
+    (hS G.S) rM ∧ Real.exp (112 * κp) * rowF hG (hS G.S) rM Cb ‖(g : ℂ) • B‖ ≤ c₁₂ ∧ ‖(g : ℂ) • B‖ ≤ εg}) (hO := hO) (hA := ⟨hAs.1, hAs.2, hAg⟩) (hgO := hgO)
     (h𝔟K := hRBo.1) (h𝔟K' := hRBo.2.1) (hKK := hKKp) (hKan₁ := hK1.1) (hKan₁' := hK1.2) (hinK := hIN.2.1) (h𝔟S :=
     hRBo.2.2.1) (h𝔟S' := hRBo.2.2.2.1) (hinS := hIN.2.2) (UY := UY) (vY := ((0 : Form1 N (SequenceAverages.N0
     G.T)), (0 : Form2 N (SequenceAverages.N0 G.T)), (0 : Form0 N (SequenceAverages.N0 G.T)),

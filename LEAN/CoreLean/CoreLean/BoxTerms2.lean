@@ -1,4 +1,8 @@
-import CoreLean.BoxTerms1
+module
+
+public import CoreLean.BoxTerms1
+
+@[expose] public section
 
 /-! # `lem:box-data`(ii) at the bonds of the scale `0`
 

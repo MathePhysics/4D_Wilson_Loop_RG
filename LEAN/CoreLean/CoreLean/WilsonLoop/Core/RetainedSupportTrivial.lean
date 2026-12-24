@@ -1,10 +1,14 @@
-import CoreLean.RetainedDerivedMinimiser
-import CoreLean.RetainedLandauBoxAverages
-import CoreLean.RetainedSupportCovariance
-import CoreLean.RetainedSupportRestriction
-import CoreLean.RetainedVariationalSupportedGeometry
-import CoreLean.WilsonLoop.Lattice.PlaqIn
-import CoreLean.WilsonLoop.Lattice.TrivialPlaquettes
+module
+
+public import CoreLean.RetainedDerivedMinimiser
+public import CoreLean.RetainedLandauBoxAverages
+public import CoreLean.RetainedSupportCovariance
+public import CoreLean.RetainedSupportRestriction
+public import CoreLean.RetainedVariationalSupportedGeometry
+public import CoreLean.WilsonLoop.Lattice.PlaqIn
+public import CoreLean.WilsonLoop.Lattice.TrivialPlaquettes
+
+@[expose] public section
 
 /-!
 # The trivial configuration in the supported variational problem

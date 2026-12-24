@@ -1,4 +1,8 @@
-import CoreLean.RetainedRegionalRegularAverages
+module
+
+public import CoreLean.RetainedRegionalRegularAverages
+
+@[expose] public section
 
 /-! # `prop:regular-averages`(ii) for the actual averages at an arbitrary plaquette
 
@@ -72,7 +76,7 @@ lemma rq_box_site {n : ℕ} [NeZero n] {h nl l : ℕ} (hn : 4 * h + 4 ≤ n) {μ
       z = img h y l x' := by
   obtain ⟨hm, hm'⟩ := box_bond hn hb
   set m := rep (img h y l x) h z
-  have hxl := lat_succ_le hx
+  have hxl := CoreLean.AxialStraightLattice.lat_le hx
   refine ⟨x + Lz h ^ l • m, lat_add_smul hxl m, rq_of_bond h0 h1 hm, ?_, ?_⟩
   · have e : x + Lz h ^ l • m + Lz h ^ l • Pi.single κ 1 = x + Lz h ^ l • (m + Pi.single κ 1) := by
       rw [smul_add, add_assoc]
@@ -88,7 +92,7 @@ lemma rq_box_plaq {n : ℕ} [NeZero n] {h nl l : ℕ} (hn : 4 * h + 4 ≤ n) {μ
     ∃ x', Lat (Lz h) l x' ∧ Rq h nl μ ν l x' ∧ Rq h nl μ ν l (x' + Lz h ^ l • Pi.single μ' 1) ∧
       Rq h nl μ ν l (x' + Lz h ^ l • Pi.single ν' 1) ∧ z = img h y l x' := by
   obtain ⟨m, hm, hm1, hm2, -, rfl⟩ := plaqIn_box hn (img h y l x) ρ ρ μ' ν' z hz
-  have hxl := lat_succ_le hx
+  have hxl := CoreLean.AxialStraightLattice.lat_le hx
   have e : ∀ w : Fin 4 → ℤ, x + Lz h ^ l • m + Lz h ^ l • w = x + Lz h ^ l • (m + w) := fun w => by
     rw [smul_add, add_assoc]
   refine ⟨x + Lz h ^ l • m, lat_add_smul hxl m, rq_of_bond h0 h1 hm, ?_, ?_, ?_⟩
@@ -159,7 +163,7 @@ theorem plaq_levels_active_q (G : GaugeGroup N) (hG : IsClosed G.mats) (hN : 1 �
   · intro m hm ρ x' hx' q0 q1
     have hm1 : m + 1 ≤ l := hm
     simp only [hbase']
-    rw [img_img (base (m + 1)) (hxm (m + 1) hm1) hx', img_img (base m) (hxm m (by omega)) (lat_succ_le hx')]
+    rw [CoreLean.AxialRegular.img_img (base (m + 1)) (hxm (m + 1) hm1) hx', CoreLean.AxialRegular.img_img (base m) (hxm m (by omega)) (CoreLean.AxialStraightLattice.lat_le hx')]
     have e : x + (x' + Lz h ^ (m + 1) • Pi.single ρ 1) = x + x' + Lz h ^ (m + 1) • Pi.single ρ 1 := by
       rw [add_assoc]
     refine hrel m (by omega) ρ (x + x') ?_ (rq_sub hm1 hl r0 r1 r2 q0) ?_
@@ -167,7 +171,7 @@ theorem plaq_levels_active_q (G : GaugeGroup N) (hG : IsClosed G.mats) (hN : 1 �
     · rw [← e]; exact rq_sub hm1 hl r0 r1 r2 q1
   · intro μ'' ν'' x' ⟨hx', q0, q1, q2, q3⟩
     simp only [hbase']
-    rw [img_img (base 0) (hxm 0 (Nat.zero_le _)) hx']
+    rw [CoreLean.AxialRegular.img_img (base 0) (hxm 0 (Nat.zero_le _)) hx']
     have hb := hbase μ'' ν'' (x + x') (fun σ => dvd_add (hxm 0 (Nat.zero_le _) σ) (hx' σ))
       (rq_sub (Nat.zero_le _) hl r0 r1 r2 q0)
       (by have := rq_sub (Nat.zero_le _) hl r0 r1 r2 q1; simpa [add_assoc] using this)
@@ -237,7 +241,7 @@ theorem retained_regional_plaq_averages [NeZero N] (G : GaugeGroup N)
       hs (((plaq (W j) ν κ (img h (base j) j x) : GLN) : Mat) - 1) ≤ 2 * α * K ^ (nl - j) := by
     by_cases hνκ : ν = κ
     · subst κ
-      rw [plaq_self, Units.val_one, sub_self, hs_zero']
+      rw [plaq_self, Units.val_one, sub_self, CoreLean.SupportCont.hs_zero]
       positivity
     have H := hPL h hh nl μ ν₀ (nn h m k) hSize base W (fun i _ => chartLevels_real hG h m k U hU i)
       (offP h) (ordG h) (by simp [Pts]) (fun p => card_ords_pos _)

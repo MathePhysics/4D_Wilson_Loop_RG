@@ -9,7 +9,11 @@ its mass `m`, `G(u) = m⁻¹Σ_{k ≤ h, k + c₀ < u}τ_h(k)` rises from `0` to
 * `chi1_one`, `chi1_zero`: `χ₁ = 1` for `|t| ≤ D + 1`, `χ₁ = 0` for `|t| ≥ D + 2h + 2`; `chi1_mem`: `0 ≤ χ₁ ≤ 1`.
 * `chi1_first`: `|χ₁(t + 1) - χ₁(t)| ≤ 16/(9(h + 1))`; `chi1_second`: `|χ₁(t + 1) - 2χ₁(t) + χ₁(t - 1)| ≤ 32/(3(h + 1)²)`.
 -/
-import CoreLean.SFBump
+module
+
+public import CoreLean.SFBump
+
+@[expose] public section
 
 open Finset
 

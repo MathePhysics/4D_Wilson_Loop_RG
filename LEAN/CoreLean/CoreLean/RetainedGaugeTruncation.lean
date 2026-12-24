@@ -1,4 +1,8 @@
-import CoreLean.SequenceAverages
+module
+
+public import CoreLean.SequenceAverages
+
+@[expose] public section
 
 /-! Truncated sequences for the induction in `thm:landau-gauge`. -/
 

@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.ForMathlib.Data.List.CyclicTurns
-import CoreLean.WilsonLoop.ForMathlib.Data.ZMod.ValMinAbs
-import CoreLean.WilsonLoop.Proof.RefineLift
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.Data.List.CyclicTurns
+public import CoreLean.WilsonLoop.ForMathlib.Data.ZMod.ValMinAbs
+public import CoreLean.WilsonLoop.Proof.RefineLift
+
+@[expose] public section
 
 /-!
 # Elementary loops: squares and axis circuits — [WL] `eq:recover-step`

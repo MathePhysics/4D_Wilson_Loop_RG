@@ -1,4 +1,8 @@
-import CoreLean.ParamLocalisationA
+module
+
+public import CoreLean.ParamLocalisationA
+
+@[expose] public section
 
 /-!
 # `eq:parameter-localisation`, B: the union of the components of `Y(σ)` which meet `Y_c` splits `Y(σ)`

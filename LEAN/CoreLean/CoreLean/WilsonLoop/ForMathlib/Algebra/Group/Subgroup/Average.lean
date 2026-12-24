@@ -1,8 +1,12 @@
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Algebra.Module.NatInt
-import Mathlib.Algebra.Group.Subgroup.Finite
-import Mathlib.Algebra.CharZero.Defs
-import Mathlib.Algebra.Field.Defs
+module
+
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Algebra.Module.NatInt
+public import Mathlib.Algebra.Group.Subgroup.Finite
+public import Mathlib.Algebra.CharZero.Defs
+public import Mathlib.Algebra.Field.Defs
+
+@[expose] public section
 
 /-!
 # The average of a function over the translations of a finite subgroup

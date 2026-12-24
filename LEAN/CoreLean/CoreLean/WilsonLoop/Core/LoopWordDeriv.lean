@@ -1,7 +1,11 @@
-import CoreLean.WilsonLoop.Core.LoopWordContinuity
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.MultilinearApply
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.ParametricIntegral
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.PiTensorProduct.FiniteDimensional
+module
+
+public import CoreLean.WilsonLoop.Core.LoopWordContinuity
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.MultilinearApply
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.ParametricIntegral
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.PiTensorProduct.FiniteDimensional
+
+@[expose] public section
 
 /-!
 # Holomorphy of the words of the loops and of their integrals in parameters

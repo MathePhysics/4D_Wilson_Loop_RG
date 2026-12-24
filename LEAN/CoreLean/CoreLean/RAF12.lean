@@ -1,9 +1,13 @@
-import CoreLean.RetainedNearbyCriticalCommonGrid
-import CoreLean.RetainedNearbyCriticalDataChart
-import CoreLean.RetainedPlaquetteFields
-import CoreLean.RetainedCriticalConfigurations
-import CoreLean.RAF11
-import CoreLean.RetainedNearbyCriticalUniform
+module
+
+public import CoreLean.RetainedNearbyCriticalCommonGrid
+public import CoreLean.RetainedNearbyCriticalDataChart
+public import CoreLean.RetainedPlaquetteFields
+public import CoreLean.RetainedCriticalConfigurations
+public import CoreLean.RAF11
+public import CoreLean.RetainedNearbyCriticalUniform
+
+@[expose] public section
 
 /-! # `prop:action-fluctuation`, RAF12: `lem:nearby-critical` with the functional at its chart
 
@@ -25,12 +29,6 @@ noncomputable section
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N}
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "Cfg[" S "]" => Config N (SequenceAverages.N0 S)
-
-private theorem nearby_parameters_cast {L L' : ℕ} (e : L = L')
-    (P : RetainedPropagatorCorollaryParameters L) :
-    (e ▸ P).size.m₁ = P.size.m₁ ∧ (e ▸ P).size.R_sf = P.size.R_sf := by
-  cases e
-  exact ⟨rfl, rfl⟩
 
 /-- `RetainedNearbyCriticalPairAt` with the functional and `𝖵_π` at the chart. -/
 def RetainedNearbyCriticalPairFAt (hG : G.LieInput) (S : SeqDom) (U : Cfg[S])
@@ -180,7 +178,7 @@ theorem retained_background_common_starting_chart_F (T : SeqDom) (hG : G.LieInpu
       R₁ ≤ S.R ∧ S.toDomSeq.RegWide G S.mM U (Cpf * α) Set.univ true ∧
       ∀ n, (S.truncate n).toDomSeq.RegWide G S.mM U (Cpf * α) Set.univ true := by
     let Qs : RetainedPropagatorCorollaryParameters S.L := hSL.symm ▸ Q
-    obtain ⟨hMs, hRs'⟩ := nearby_parameters_cast hSL.symm Q
+    obtain ⟨hMs, hRs'⟩ := CoreLean.RetainedVariational.nearby_parameters_cast hSL.symm Q
     have hRs : Qs.size.R_sf = R₁ := hRs'.trans hRQ
     have hMs' : S.mM = Qs.size.m₁ := hM.trans hMs.symm
     have hGaugeS : RetainedBaseBoxGaugeAt hG S.L Qs.size.m₁ Qs.size.R_sf cBox BBox := by

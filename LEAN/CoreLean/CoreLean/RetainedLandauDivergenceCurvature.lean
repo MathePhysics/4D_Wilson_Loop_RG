@@ -1,5 +1,9 @@
-import CoreLean.RetainedLandauDivergenceVertexBounds
-import CoreLean.VecCommutatorIII
+module
+
+public import CoreLean.RetainedLandauDivergenceVertexBounds
+public import CoreLean.VecCommutatorIII
+
+@[expose] public section
 
 /-! The two curvature factors in the weak divergence-form vertex. -/
 

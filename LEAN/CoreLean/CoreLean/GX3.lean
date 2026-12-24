@@ -1,4 +1,8 @@
-import CoreLean.GX2
+module
+
+public import CoreLean.GX2
+
+@[expose] public section
 
 /-! # `lem:g-walks`: the family of `𝒬¹_E` with uniform constants
 

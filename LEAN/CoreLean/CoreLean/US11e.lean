@@ -1,4 +1,8 @@
-import CoreLean.US11d
+module
+
+public import CoreLean.US11d
+
+@[expose] public section
 
 /-! # `lem:unit-second-entry`, US11e: families ending with the radius `0`
 

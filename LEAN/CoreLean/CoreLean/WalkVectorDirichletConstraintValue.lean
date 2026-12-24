@@ -1,5 +1,9 @@
-import CoreLean.WalkVecConstr
-import CoreLean.WalkVectorDirichletScaledWeight
+module
+
+public import CoreLean.WalkVecConstr
+public import CoreLean.WalkVectorDirichletScaledWeight
+
+@[expose] public section
 
 /-! The constraint operator at a weighted vector Green profile. -/
 

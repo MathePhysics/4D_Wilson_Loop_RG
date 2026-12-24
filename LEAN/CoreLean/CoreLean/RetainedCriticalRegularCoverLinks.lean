@@ -1,4 +1,8 @@
-import CoreLean.RetainedCriticalRegularPeriodicGauge
+module
+
+public import CoreLean.RetainedCriticalRegularPeriodicGauge
+
+@[expose] public section
 
 /-! The two top blocks containing a finer bond of the observation box. -/
 

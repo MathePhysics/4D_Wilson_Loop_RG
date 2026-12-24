@@ -1,6 +1,10 @@
-import CoreLean.ZoneFull
-import CoreLean.WilsonLoop.Core.DeterminingSetBridge
-import CoreLean.WilsonLoop.Core.SequenceTruncate
+module
+
+public import CoreLean.ZoneFull
+public import CoreLean.WilsonLoop.Core.DeterminingSetBridge
+public import CoreLean.WilsonLoop.Core.SequenceTruncate
+
+@[expose] public section
 
 /-!
 # The determining set of the torus sequence

@@ -1,4 +1,8 @@
-import CoreLean.NearStep8
+module
+
+public import CoreLean.NearStep8
+
+@[expose] public section
 
 /-! # `prop:near-pairs`, step 9: the derived minimisers on a union of cubes
 

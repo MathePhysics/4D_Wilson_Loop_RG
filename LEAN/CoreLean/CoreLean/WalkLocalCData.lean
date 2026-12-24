@@ -8,7 +8,11 @@ configuration (`local_C_kernel`) gives one for `h_□C'_□h_□` on the site fu
 * `sum_BPtT_le`: a sum over the local points of a function supported near the cube is at most the sum over `𝐁`;
 * `hCh_kernel`.
 -/
-import CoreLean.WalkXKernel
+module
+
+public import CoreLean.WalkXKernel
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator
@@ -123,7 +127,7 @@ theorem hCh_kernel [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (U : Config N
       linarith
     have hν : hs (ν b') ≤ ‖g (ptOfBP T b')‖ := hs_le_opNorm (Nat.pos_of_ne_zero (NeZero.ne N)) _
     have hLi : (0 : ℝ) ≤ ((S.L : ℝ) ^ (4 * (S.toDomSeq).sc y.1))⁻¹ := by positivity
-    calc ‖C (Pi.single b' (ν b')) b‖ ≤ Real.sqrt N * hs (C (Pi.single b' (ν b')) b) := norm_le_sqrt_hs _
+    calc ‖C (Pi.single b' (ν b')) b‖ ≤ Real.sqrt N * hs (C (Pi.single b' (ν b')) b) := CoreLean.opNorm_le_sqrt_mul_hs _
       _ ≤ Real.sqrt N * (Kc * ((S.L : ℝ) ^ (4 * (S.toDomSeq).sc y.1))⁻¹ *
             (Real.exp (-(θ * T.dF (ptOfBP T b) (ptOfBP T b'))) * hs (ν b'))) :=
           mul_le_mul_of_nonneg_left h1 hsN

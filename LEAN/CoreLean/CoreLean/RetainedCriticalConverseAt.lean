@@ -1,5 +1,9 @@
-import CoreLean.RetainedCriticalMovedCurve
-import CoreLean.RetainedFunctional
+module
+
+public import CoreLean.RetainedCriticalMovedCurve
+public import CoreLean.RetainedFunctional
+
+@[expose] public section
 
 /-! The physical critical converse obtained from the actual
 linearisation, the real constraint chart, and the second inverse. -/

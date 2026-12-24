@@ -1,7 +1,11 @@
-import HaarChartDensity.Charts
-import Mathlib.MeasureTheory.Function.Jacobian
-import Mathlib.MeasureTheory.Constructions.Polish.Basic
-import Mathlib.Analysis.Calculus.FDeriv.Prod
+module
+
+public import HaarChartDensity.Charts
+public import Mathlib.MeasureTheory.Function.Jacobian
+public import Mathlib.MeasureTheory.Constructions.Polish.Basic
+public import Mathlib.Analysis.Calculus.FDeriv.Prod
+
+@[expose] public section
 
 /-!
 # A change of variables on `K^ι` in exponential charts

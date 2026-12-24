@@ -4,7 +4,11 @@ a modulus of continuity off a Hölder norm, whose supremum runs over the shortes
 
 * `exists_shortest`: by induction on `d₁(x, x')`, one step towards `x'` at a time (`cd_step`, `d1_step`).
 -/
-import CoreLean.LipSteps
+module
+
+public import CoreLean.LipSteps
+
+@[expose] public section
 
 noncomputable section
 

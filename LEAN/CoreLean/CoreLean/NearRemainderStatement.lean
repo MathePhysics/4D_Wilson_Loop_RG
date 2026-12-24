@@ -1,5 +1,9 @@
-import CoreLean.NearPairsStatement
-import CoreLean.RetainedRegularTerms
+module
+
+public import CoreLean.NearPairsStatement
+public import CoreLean.RetainedRegularTerms
+
+@[expose] public section
 
 /-! # `prop:near-remainder`: the statement
 

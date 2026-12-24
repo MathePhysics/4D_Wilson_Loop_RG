@@ -1,6 +1,10 @@
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.Topology.Algebra.Star.Unitary
-import Mathlib.Topology.Instances.Matrix
+module
+
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Topology.Algebra.Star.Unitary
+public import Mathlib.Topology.Instances.Matrix
+
+@[expose] public section
 
 /-!
 # The unitary and special unitary groups of matrices are compact

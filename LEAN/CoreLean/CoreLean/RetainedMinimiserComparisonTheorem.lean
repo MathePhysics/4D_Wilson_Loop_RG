@@ -1,6 +1,10 @@
-import CoreLean.RetainedSupportMovedMinimiserTheorem
-import CoreLean.RetainedSupportTwoMovesUniform
-import CoreLean.RetainedSupportDataLocality
+module
+
+public import CoreLean.RetainedSupportMovedMinimiserTheorem
+public import CoreLean.RetainedSupportTwoMovesUniform
+public import CoreLean.RetainedSupportDataLocality
+
+@[expose] public section
 
 /-! Uniform comparison of nested minimisers and of two moves at the selected base. -/
 

@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.Charpoly
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.TraceCompression
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.Charpoly
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.TraceCompression
+
+@[expose] public section
 
 /-!
 # The norm of the trace of the compression of an endomorphism

@@ -1,7 +1,11 @@
-import CoreLean.CubeCovClause
-import CoreLean.CubeGaugeStatement
-import CoreLean.CubeChartData
-import CoreLean.CubeHoloReal
+module
+
+public import CoreLean.CubeCovClause
+public import CoreLean.CubeGaugeStatement
+public import CoreLean.CubeChartData
+public import CoreLean.CubeHoloReal
+
+@[expose] public section
 
 /-! # `prop:cube-gauge`, CG11a: the chart of `□₀`, the identity (i), and the domain of holomorphy
 

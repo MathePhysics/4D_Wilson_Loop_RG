@@ -1,7 +1,11 @@
-import CoreLean.RetainedTripleFixedPointStatement
-import CoreLean.RetainedDivergenceFixedRemainderChart
-import CoreLean.RetainedDivergenceFixedRadii
-import CoreLean.RetainedLandauDivergenceSetup
+module
+
+public import CoreLean.RetainedTripleFixedPointStatement
+public import CoreLean.RetainedDivergenceFixedRemainderChart
+public import CoreLean.RetainedDivergenceFixedRadii
+public import CoreLean.RetainedLandauDivergenceSetup
+
+@[expose] public section
 
 /-! The regional chart needed by the functions of a supported triple. -/
 
@@ -164,7 +168,7 @@ theorem retained_triple_regional_uniform (G : GaugeGroup N) (hGc : IsClosed G.ma
         ((min_le_right _ _).trans (min_le_left _ _))))) A
       (hAT.trans ((min_le_right _ _).trans (min_le_right _ _)))
   · intro A B
-    have hN := constraintRemainder_level_size S hM
+    have hN := CoreLean.SFBounds.hn_of_mM S hM
     apply analyticAt_pi_iff.2
     intro b
     exact hQuadratic S hSL hR hN hWide' U α₀ hα₀ hU hReg X α₁ hα₁ hCov

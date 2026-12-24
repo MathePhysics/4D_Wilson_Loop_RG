@@ -8,8 +8,12 @@ with `Ω_{j+1}`), and `ρ_n = ρ_j + 2R₀M₀(a_n + … + a_{j-1})` for `n < j`
 
 * `cubeSpec`.
 -/
-import CoreLean.LocalSeq
-import CoreLean.WalkBridge
+module
+
+public import CoreLean.LocalSeq
+public import CoreLean.WalkBridge
+
+@[expose] public section
 
 open Set
 

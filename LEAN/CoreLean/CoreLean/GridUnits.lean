@@ -1,4 +1,8 @@
-import CoreLean.GridVecGreen
+module
+
+public import CoreLean.GridVecGreen
+
+@[expose] public section
 
 /-! # The units `𝒰_□` and `𝒱_□` under grid maps (`lem:local-units`(iii))
 
@@ -48,9 +52,9 @@ lemma HL_transport {U : Config N (SequenceAverages.N0 G.T)} {U' : Config N (Sequ
     HL (hWDir _ G.hM' G.hR' G.hD' (G.cm q)) (G.τ.transportF1 G.X u) =
       G.τ.transportF1 G.X (HL (hWDir _ G.hM G.hR G.hD q) u) := by
   obtain ⟨hs, hs'⟩ := G.hsuppX hq
-  funext ν
+  funext ν'
   exact mul_transport G.τ _ _ (fun z hz => ⟨hs z hz, hs z hz, hs z hz⟩) hs'
-    (fun z hz h1 => G.hmapH hq z hz h1) (u ν)
+    (fun z hz h1 => G.hmapH hq z hz h1) (u _)
 
 /-- **`f_𝔰` at matching sites**: at a site whose box of the radius `2` lies in `X` with the configurations related,
 `f_𝔰` of the transported source at `τ(z)` is `f_𝔰` at `z`. -/
@@ -59,8 +63,8 @@ lemma fSource_pt [NeZero N] {U : Config N (SequenceAverages.N0 G.T)} {U' : Confi
       Form1 N (SequenceAverages.N0 G.T)))
     {z : Site (SequenceAverages.N0 G.T)} (hzX : z ∈ G.X)
     (hbox : ∀ w : Fin 4 → ℤ, (∀ i, |w i| ≤ ((2 : ℕ) : ℤ)) → ofs z w ∈ G.X ∧
-      ∀ μ, U' μ (G.τ.map (ofs z w)) = U μ (ofs z w)) (μ : Fin 4) :
-    fSource U' (G.τ.transportSrc G.X s) μ (G.τ.map z) = fSource U s μ z := by
+      G.τ.CorrAt U U' (ofs z w)) (μ : Fin 4) :
+    fSource U' (G.τ.transportSrc G.X s) (G.τ.σ μ) (G.τ.map z) = fSource U s μ z := by
   have hN := G.hsm40
   have hN' := G.hsm40'
   have hL1 := Nat.one_le_pow (G.mw + G.n) G.S.L G.S.Lpos
@@ -72,42 +76,44 @@ lemma fSource_pt [NeZero N] {U : Config N (SequenceAverages.N0 G.T)} {U' : Confi
     have : 40 ≤ SequenceAverages.N0 (walkSeq G.S' G.n G.mw G.hmw' G.hC') := by omega
     show 2 * ((2 : ℕ) : ℤ) < ((SequenceAverages.N0 (walkSeq G.S' G.n G.mw G.hmw' G.hC') : ℕ) : ℤ)
     omega
-  have hA := G.τ.agreeOn_of_box hzX hbox hN5 hN5'
+  have hA := G.τ.agreeP_of_box hzX hbox hN5 hN5'
   have hJ : ∀ (f : Site (SequenceAverages.N0 G.T) → Matrix (Fin N) (Fin N) ℂ) (w : Fin 4 → ℤ),
-      (∀ i, |w i| ≤ ((2 : ℕ) : ℤ)) → G.τ.transportL G.X f (ofs (G.τ.map z) w) = f (ofs z w) := fun f w hw => by
+      (∀ i, |w i| ≤ ((2 : ℕ) : ℤ)) → G.τ.transportL G.X f (ofs (G.τ.map z) (w ∘ G.τ.σ.symm)) = f (ofs z w) := fun f w hw => by
     rw [← G.τ.map_ofs hzX (hbox w hw).1 (fun i => by have := hw i; omega) (fun i => by have := hw i; omega)]
     exact G.τ.transportL_map_mem f (hbox w hw).1 (hbox w hw).1
   have ha : PairConcrete.aC G.T' = PairConcrete.aC G.T := G.a0_eq
-  show Ds2Lin (PairConcrete.aC G.T') U' (G.τ.transportSrc G.X s).1 μ (G.τ.map z) +
-      D0 (PairConcrete.aC G.T') U' (G.τ.transportSrc G.X s).2.1 μ (G.τ.map z) +
-      (G.τ.transportSrc G.X s).2.2 μ (G.τ.map z) =
+  show Ds2Lin (PairConcrete.aC G.T') U' (G.τ.transportSrc G.X s).1 (G.τ.σ μ) (G.τ.map z) +
+      D0 (PairConcrete.aC G.T') U' (G.τ.transportSrc G.X s).2.1 (G.τ.σ μ) (G.τ.map z) +
+      (G.τ.transportSrc G.X s).2.2 (G.τ.σ μ) (G.τ.map z) =
     Ds2Lin (PairConcrete.aC G.T) U s.1 μ z + D0 (PairConcrete.aC G.T) U s.2.1 μ z + s.2.2 μ z
   rw [ha]
-  have e3 : (G.τ.transportSrc G.X s).2.2 μ (G.τ.map z) = s.2.2 μ z := G.τ.transportL_map_mem _ hzX hzX
-  have e2 : D0 (PairConcrete.aC G.T) U' (G.τ.transportSrc G.X s).2.1 μ (G.τ.map z) =
+  have e3 : (G.τ.transportSrc G.X s).2.2 (G.τ.σ μ) (G.τ.map z) = s.2.2 μ z :=
+    (G.τ.transportL_map_mem _ hzX hzX).trans (congrArg (fun ν => s.2.2 ν z) (G.τ.σ.symm_apply_apply μ))
+  have e2 : D0 (PairConcrete.aC G.T) U' (G.τ.transportSrc G.X s).2.1 (G.τ.σ μ) (G.τ.map z) =
       D0 (PairConcrete.aC G.T) U s.2.1 μ z := by
     have hw : ∀ i, |(Pi.single μ (1 : ℤ) : Fin 4 → ℤ) i| ≤ ((2 : ℕ) : ℤ) := fun i =>
       (abs_single_le_one μ i (c := 1) (by simp)).trans (by norm_num)
     unfold D0 Dfw
     rw [hA.zero μ, add_unit_eq_ofs, add_unit_eq_ofs]
-    show _ • (Ad _ (G.τ.transportL G.X s.2.1 (ofs (G.τ.map z) (Pi.single μ 1))) -
+    show _ • (Ad _ (G.τ.transportL G.X s.2.1 (ofs (G.τ.map z) (Pi.single (G.τ.σ μ) 1))) -
       G.τ.transportL G.X s.2.1 (G.τ.map z)) = _
-    rw [hJ s.2.1 _ hw, G.τ.transportL_map_mem _ hzX hzX]
-  have e1 : Ds2Lin (PairConcrete.aC G.T) U' (G.τ.transportSrc G.X s).1 μ (G.τ.map z) =
+    rw [← single_comp_symm, hJ s.2.1 _ hw, G.τ.transportL_map_mem _ hzX hzX]
+  have e1 : Ds2Lin (PairConcrete.aC G.T) U' (G.τ.transportSrc G.X s).1 (G.τ.σ μ) (G.τ.map z) =
       Ds2Lin (PairConcrete.aC G.T) U s.1 μ z := by
     rw [Ds2Lin_apply, Ds2Lin_apply, Finset.sum_apply, Finset.sum_apply]
-    refine Finset.sum_congr rfl fun ν _ => ?_
+    refine (Equiv.sum_comp G.τ.σ _).symm.trans (Finset.sum_congr rfl fun ν _ => ?_)
     by_cases h : ν ≠ μ
-    · rw [ite_eq_left_of_eq_true _ _ (eq_true h), ite_eq_left_of_eq_true _ _ (eq_true h)]
-      refine Ds1_agree _ hA fun w hw ρ => ?_
+    · rw [ite_eq_left_of_eq_true _ _ (eq_true (G.τ.σ.injective.ne h)), ite_eq_left_of_eq_true _ _ (eq_true h)]
+      refine Ds1_agreeP _ hA fun w hw ρ => ?_
       have hw2 : ∀ i, |w i| ≤ ((2 : ℕ) : ℤ) := fun i => (hw i).trans (by norm_num)
       by_cases hρ : ρ = ν
       · subst hρ
         rw [Pi.single_eq_same, Pi.single_eq_same]
-        exact hJ (s.1 ρ μ) w hw2
-      · rw [Pi.single_eq_of_ne hρ, Pi.single_eq_of_ne hρ]
+        refine (hJ _ w hw2).trans ?_
+        rw [Equiv.symm_apply_apply, Equiv.symm_apply_apply]
+      · rw [Pi.single_eq_of_ne (G.τ.σ.injective.ne hρ), Pi.single_eq_of_ne hρ]
         rfl
-    · rw [ite_eq_right_of_eq_false _ _ (eq_false h), ite_eq_right_of_eq_false _ _ (eq_false h)]
+    · rw [ite_eq_right_of_eq_false _ _ (eq_false fun h' => h fun h2 => h' (congrArg G.τ.σ h2)), ite_eq_right_of_eq_false _ _ (eq_false h)]
       rfl
   rw [e1, e2, e3]
 
@@ -151,23 +157,25 @@ theorem famTransport_luU [NeZero N] {GG : GaugeGroup N} (hG : GG.LieInput)
     -- the inner factor `h_□f_𝔰`
     have hin : HL (hWDir _ G.hM' G.hR' G.hD' (G.cm q.1)) (fSource Φ'.U (G.τ.transportSrc G.X s)) =
         G.τ.transportF1 G.X (HL (hWDir _ G.hM G.hR G.hD q.1) (fSource Φ.U s)) := by
-      funext ν
+      funext ν'
+      obtain ⟨ν, rfl⟩ := G.τ.σ.surjective ν'
+      rw [GridMap.transportF1_apply]
       refine mul_transport' G.τ _ _ (fun z hz => ⟨hs z hz, hs z hz⟩) hs' (fun z hz h1 => G.hmapH hok z hz h1)
-        (fSource Φ.U s ν) (fSource Φ'.U (G.τ.transportSrc G.X s) ν) fun z hzX hz => ?_
+        (fSource Φ.U s ν) (fSource Φ'.U (G.τ.transportSrc G.X s) (G.τ.σ ν)) fun z hzX hz => ?_
       have hzc := G.enl0_near hok (hWDir_ne_enl G.hD q.1 hz)
       exact G.fSource_pt s hzX (G.box_gen hok hzc (r := ((2 : ℕ) : ℤ)) (by omega)) ν
     set w := HL (hWDir _ G.hM G.hR G.hD q.1) (fSource Φ.U s) with hwdef
     have hwΩ : G.τ.transportF1 G.X w = G.τ.transportF1L Ω w := by
       funext ν
-      refine (G.τ.transportL_eq_X (w ν) fun z hz => ?_).symm
-      show ((hWDir _ G.hM G.hR G.hD q.1 z : ℝ) : ℂ) • fSource Φ.U s ν z = 0
+      refine (G.τ.transportL_eq_X (w _) fun z hz => ?_).symm
+      show ((hWDir _ G.hM G.hR G.hD q.1 z : ℝ) : ℂ) • fSource Φ.U s _ z = 0
       by_cases h0 : hWDir _ G.hM G.hR G.hD q.1 z = 0
       · rw [h0]; simp
       · exact absurd (hΩsub z h0) hz
     have hGΩ : G.τ.transportF1L Ω (vectorCubeGreen G.hM G.hR G.hme G.heM G.hD hG Φ.U q.1 w) =
         G.τ.transportF1 G.X (vectorCubeGreen G.hM G.hR G.hme G.heM G.hD hG Φ.U q.1 w) := by
       funext ν
-      exact G.τ.transportL_eq_X _ fun z hz => G.vectorCubeGreen_supp hG hok w ν hz
+      exact G.τ.transportL_eq_X _ fun z hz => G.vectorCubeGreen_supp hG hok w _ hz
     show HL (hWDir _ G.hM' G.hR' G.hD' (G.cm q.1))
         (vectorCubeGreen G.hM' G.hR' G.hme G.heM' G.hD' hG Φ'.U (G.cm q.1)
           (HL (hWDir _ G.hM' G.hR' G.hD' (G.cm q.1)) (fSource Φ'.U (G.τ.transportSrc G.X s)))) =

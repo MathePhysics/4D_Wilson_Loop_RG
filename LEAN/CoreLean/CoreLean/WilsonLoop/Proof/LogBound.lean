@@ -1,6 +1,10 @@
-import Mathlib.Analysis.Real.Pi.Bounds
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
-import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Exponential
+module
+
+public import Mathlib.Analysis.Real.Pi.Bounds
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Exponential
+
+@[expose] public section
 
 /-!
 # The size of a logarithm of a unitary close to `1` — [WL] `eq:log-bound`

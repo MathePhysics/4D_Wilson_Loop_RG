@@ -1,7 +1,11 @@
-import CoreLean.RetainedTripleSetRemainder
-import CoreLean.RetainedConstraintRemainderJoint
-import CoreLean.RetainedCubePairOperatorLocality
-import CoreLean.PairDirichletQuadraticAnalytic
+module
+
+public import CoreLean.RetainedTripleSetRemainder
+public import CoreLean.RetainedConstraintRemainderJoint
+public import CoreLean.RetainedCubePairOperatorLocality
+public import CoreLean.PairDirichletQuadraticAnalytic
+
+@[expose] public section
 
 /-! Joint holomorphy of the physical remainder for a pair given on a set. -/
 
@@ -86,7 +90,7 @@ theorem retainedTripleSet_row_joint (G : GaugeGroup N)
     by_cases hx : x ∈ bondsOf (S.ef ⁻¹' Y) i
     · simpa only [W,ite_eq_left hx] using hV i x hx
     · simpa only [W,ite_eq_right hx] using (analyticAt_const (v := (V q₀ i x : Mat)) (x := q₀))
-  have hn := constraintRemainder_level_size S hm
+  have hn := CoreLean.SFBounds.hn_of_mM S hm
   have hRM' : 2*S.L ≤ S.R*S.L^S.mM :=
     (Nat.mul_le_mul_right S.L (show 2 ≤ 4 by decide)).trans hRM
   have hCone (q : E) : ConeB (hS S) S.mT S.k (fun i x => W q i x = V q i x)

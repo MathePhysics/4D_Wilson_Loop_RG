@@ -1,5 +1,9 @@
-import CoreLean.LP3d
-import CoreLean.RetainedSupportMinimiserComparison
+module
+
+public import CoreLean.LP3d
+public import CoreLean.RetainedSupportMinimiserComparison
+
+@[expose] public section
 
 /-! # `lem:layer-pair`(iii), LP3e: the restriction of `U'` is minimal for `𝖲_Y`
 
@@ -57,7 +61,7 @@ theorem regularField_baseBounds {hG : G.LieInput} (S : SeqDom) (U : Cfg[S]) {α 
   refine ⟨fun μ ν x hP => ?_, fun μ x hx hx' _ => ?_⟩
   · by_cases hμν : μ = ν
     · subst hμν
-      rw [LatticePaths.plaq_self, Units.val_one, sub_self, RegularAverages.hs_zero']
+      rw [LatticePaths.plaq_self, Units.val_one, sub_self, CoreLean.SupportCont.hs_zero]
       positivity
     · exact (hU.2 j hj).1 μ ν x hμν ⟨hP.1.2, hP.2.1.2, hP.2.2.1.2, hP.2.2.2.2⟩
   · exact (hU.2 j hj).2 μ x hx.2 hx'.2

@@ -10,7 +10,11 @@ function `Ψ` of `lem:product` (`Psi.lean`, `C_Ψ = 256`).
 * The condition (ii) for the moved pair: with `a₀ ≤ a`, `a‖𝐀‖, a²‖∇𝐀‖ ≤ ρ`, `a‖𝔷‖, a²‖∇𝔷‖ ≤ α₁` and `2C_Ψα₁ ≤ 1`,
   `a‖𝔷'‖ ≤ α₁ + 2ρ` and `a²‖∇𝔷'‖ ≤ α₁ + 2ρ` (`moved_field`, `moved_difference`).
 -/
-import CoreLean.Psi
+module
+
+public import CoreLean.Psi
+
+@[expose] public section
 
 open Matrix NormedSpace
 open scoped Matrix.Norms.L2Operator

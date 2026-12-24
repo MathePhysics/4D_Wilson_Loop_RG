@@ -10,7 +10,11 @@ is `tr(U(∂p)V)` with `V = e^{iY₃}e^{iY₄}e^{iY₁}e^{iY₂}`, and similarly
 `eq:four-exponentials` (`norm_four_exp_sub_le`, `norm_four_exp_inv_sub_le`) expands `V` to the second
 order with the remainder `e^t - 1 - t - t²/2 ≤ t³ e^t`.
 -/
-import CoreLean.Hessian
+module
+
+public import CoreLean.Hessian
+
+@[expose] public section
 
 open NormedSpace Complex
 open scoped Matrix.Norms.L2Operator Nat

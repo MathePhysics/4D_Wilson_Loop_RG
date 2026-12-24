@@ -1,6 +1,10 @@
-import CoreLean.NearDerivIIIOrbit
-import CoreLean.RealPoints
-import CoreLean.ChartLog
+module
+
+public import CoreLean.NearDerivIIIOrbit
+public import CoreLean.RealPoints
+public import CoreLean.ChartLog
+
+@[expose] public section
 
 /-! # `prop:near-derivatives`(iii): the complex gauge transformations
 

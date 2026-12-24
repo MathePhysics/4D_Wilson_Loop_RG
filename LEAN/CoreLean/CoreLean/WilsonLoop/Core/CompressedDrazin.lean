@@ -1,5 +1,9 @@
-import CoreLean.CompressedInverse
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.DrazinInverse
+module
+
+public import CoreLean.CompressedInverse
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.DrazinInverse
+
+@[expose] public section
 
 /-!
 # The compressed Drazin inverse: inverses taken block by block

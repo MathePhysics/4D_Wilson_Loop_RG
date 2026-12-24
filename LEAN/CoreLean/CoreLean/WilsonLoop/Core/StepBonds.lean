@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.Core.MinimalSequence
+module
+
+public import CoreLean.WilsonLoop.Core.MinimalSequence
+
+@[expose] public section
 
 /-!
 # The bonds `𝖻(Ω_{n+1})` of a step to a region

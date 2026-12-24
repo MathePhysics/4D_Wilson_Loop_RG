@@ -1,5 +1,9 @@
-import CoreLean.UnitFormCov
-import CoreLean.CloseTransports
+module
+
+public import CoreLean.UnitFormCov
+public import CoreLean.CloseTransports
+
+@[expose] public section
 
 /-! # The transports of `e^{iB'}Mⁿ(𝐔)` are good for a small `B'`
 

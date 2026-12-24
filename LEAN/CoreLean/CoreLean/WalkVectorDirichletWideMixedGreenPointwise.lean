@@ -1,6 +1,10 @@
-import CoreLean.WalkVectorDirichletWideFirstPointwise
-import CoreLean.WalkVectorDirichletWideContraction
-import CoreLean.WalkVectorDirichletMixedGreenPointwise
+module
+
+public import CoreLean.WalkVectorDirichletWideFirstPointwise
+public import CoreLean.WalkVectorDirichletWideContraction
+public import CoreLean.WalkVectorDirichletMixedGreenPointwise
+
+@[expose] public section
 
 /-! The mixed pointwise Green bound on all scales. -/
 

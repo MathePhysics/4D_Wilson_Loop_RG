@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.Core.InfiniteVolume
-import CoreLean.WilsonLoop.Core.PlaneWaveSymbol
-import CoreLean.WilsonLoop.Core.TorusMomentumPolarisation
+module
+
+public import CoreLean.WilsonLoop.Core.InfiniteVolume
+public import CoreLean.WilsonLoop.Core.PlaneWaveSymbol
+public import CoreLean.WilsonLoop.Core.TorusMomentumPolarisation
+
+@[expose] public section
 
 /-!
 # The infinite-volume limit of the coset sums read at a momentum

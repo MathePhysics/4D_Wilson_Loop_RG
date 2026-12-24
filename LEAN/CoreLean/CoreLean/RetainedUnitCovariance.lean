@@ -1,5 +1,9 @@
-import CoreLean.RetainedUnitForm
-import CoreLean.GaussDensity
+module
+
+public import CoreLean.RetainedUnitForm
+public import CoreLean.GaussDensity
+
+@[expose] public section
 
 noncomputable section
 

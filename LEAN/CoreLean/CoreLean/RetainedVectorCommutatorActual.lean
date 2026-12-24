@@ -1,7 +1,11 @@
-import CoreLean.RetainedVectorCommutatorFrame
-import CoreLean.RetainedVectorCommutatorCutoff
-import CoreLean.RetainedVectorCommutatorPointwise
-import CoreLean.PairDirichletLevelData
+module
+
+public import CoreLean.RetainedVectorCommutatorFrame
+public import CoreLean.RetainedVectorCommutatorCutoff
+public import CoreLean.RetainedVectorCommutatorPointwise
+public import CoreLean.PairDirichletLevelData
+
+@[expose] public section
 
 /-! The pointwise vector commutator at a regular walk field. -/
 

@@ -1,5 +1,9 @@
-import CoreLean.TW18
-import CoreLean.TW10
+module
+
+public import CoreLean.TW18
+public import CoreLean.TW10
+
+@[expose] public section
 
 /-! # `lem:transposed-walks`(iii): (W1) on the reversed walks
 
@@ -122,7 +126,7 @@ theorem transposed_bound_iii (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (e
     -- the term at `y`
     have hyF : y ∈ Fq := Finset.mem_filter.2 ⟨Finset.mem_univ _, hy⟩
     have hd0 : ω.dist y.1 y.1 = 0 :=
-      le_antisymm ((hdist y).trans (le_of_eq (S.dF_self _))) (rwalk_dist_nonneg _ _ _)
+      le_antisymm ((hdist y).trans (le_of_eq (S.dF_self _))) (CoreLean.WalkFamilies.RWalk.dist_nonneg _ _ _)
     have h1 : (divKind (N := N) (S := S) β).blk U s y ≤
         ∑ y' ∈ Fq, Real.exp (-(δ * ω.dist y.1 y'.1)) * (divKind (N := N) (S := S) β).blk U s y' := by
       have := Finset.single_le_sum (f := fun y' => Real.exp (-(δ * ω.dist y.1 y'.1)) *
@@ -204,7 +208,7 @@ theorem transposed_bound_iii (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (e
         (divKind (N := N) (S := S) β).blk U s z ≤
         ∑ y' ∈ Fq, Real.exp (-(δ * ω.dist y.1 y'.1)) * (divKind (N := N) (S := S) β).blk U s y' :=
       (Finset.sum_le_sum fun z _ => mul_le_mul_of_nonneg_right (Real.exp_le_exp.2 (neg_le_neg
-        (mul_le_mul_of_nonneg_right hδσ (rwalk_dist_nonneg _ _ _)))) (hb z)).trans
+        (mul_le_mul_of_nonneg_right hδσ (CoreLean.WalkFamilies.RWalk.dist_nonneg _ _ _)))) (hb z)).trans
         (Finset.sum_le_sum_of_subset_of_nonneg hsub fun z _ _ => mul_nonneg (Real.exp_pos _).le (hb z))
     have hS1 : 0 ≤ ∑ z ∈ ptsB hM hR q, Real.exp (-((ρ - ε) / 2 * ω.dist y.1 z.1)) *
         (divKind (N := N) (S := S) β).blk U s z :=

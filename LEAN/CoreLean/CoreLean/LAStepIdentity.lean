@@ -1,9 +1,12 @@
-import CoreLean.LAStepSum
-import CoreLean.LAV3
-import CoreLean.LAV4
-import CoreLean.LAConn6
-import CoreLean.RemRowsLocal
-import CoreLean.RemDMap
+module
+
+public import CoreLean.RemRowsLocal
+public import CoreLean.RemDMap
+public import CoreLean.LAVIh
+public import CoreLean.LAConn6
+public import CoreLean.LAStepSum
+
+@[expose] public section
 
 /-! # The potentials of the background as a sum over the domains which meet `Λ`
 
@@ -48,9 +51,8 @@ theorem rowsQ_zero (hG : G.LieInput) {rM : ℝ} (σ : CoordSetting G (r0 (hS S) 
     show σ.Cmap 0 - σ.hmap (Dset σ (a7 (hS S) rM) (σ.Cmap 0)) = 0
     rw [hC0, h, sub_zero]
   unfold rowsQ
-  rw [h0]
-  funext c
-  simp [rowsAll, rowsProj]
+  rw [h0, map_zero, map_zero]
+  rfl
 
 omit [NeZero N] in
 /-- The sum of three functions of the unions of cubes of `π_n` which vanish at the unions which are not wall-connected

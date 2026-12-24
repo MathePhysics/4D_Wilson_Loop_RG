@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.DetExp
-import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.Determinant
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.DetExp
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.Determinant
+
+@[expose] public section
 
 /-!
 # The logarithm of a Gaussian integral: `(n/2) log(2π/γ) - ½ tr log(A/γ)`

@@ -1,8 +1,9 @@
-import CoreLean.LAIIF28
-import CoreLean.LAIIF38
-import CoreLean.LAIIF39
-import CoreLean.LAIIF37
-import CoreLean.LAIIFC7
+module
+
+public import CoreLean.LAIIF20
+public import CoreLean.LAIIF39
+
+@[expose] public section
 
 /-! # The comparison of the two settings at the transported critical data
 
@@ -95,7 +96,7 @@ theorem VspaceDef_grid_c (Gg : GaugeGroup N) (hG : Gg.LieInput) (hGc : IsClosed 
     (hMQ' : 2 * (27 + G.S'.L) * G.S'.L ^ Q'.mc ≤ G.S'.L ^ G.S'.mM)
     (h10 : 10 * G.S.L ^ G.S.mM < G.S.L ^ G.S.mT) (h10' : 10 * G.S'.L ^ G.S'.mM < G.S'.L ^ G.S'.mT)
       (hRS : 27 ≤ G.S.R) (hRS' : 27 ≤ G.S'.R)
-    (hΩ2 : G.S.Ω (G.n + 2) = ∅) (hΩ2' : G.S'.Ω (G.n + 2) = ∅) (hLS : 15 ≤ G.S.L)
+    (hΩ2 : G.S.Ω (G.n + 2) = ∅) (hΩ2' : G.S'.Ω (G.n + 2) = ∅) (hLS : 15 ≤ G.S.L) 
     (OD : OldTermData G.S G.n) (OD' : OldTermData G.S' G.n)
     (Tc : Finset (OldTerm G.S)) (Tc' : Finset (OldTerm G.S')) (hTc : ∀ τ, τ ∈ Tc ↔ τ.Mem OD)
     (hTc' : ∀ τ, τ ∈ Tc' ↔ τ.Mem OD')
@@ -111,9 +112,9 @@ theorem VspaceDef_grid_c (Gg : GaugeGroup N) (hG : Gg.LieInput) (hGc : IsClosed 
         (baseSite G.S' m k.1))
     -- the old terms are regular terms
     {α₀ α₁ E₀ κr : ℝ}
-    (T : ∀ j : ℕ, RegularTerms (S := G.S) Q j α₀ α₁ E₀ κr)
+    (T : ∀ j : ℕ, RegularTerms (S := G.S) Q j α₀ α₁ E₀ κr) 
     (T' : ∀ j : ℕ, RegularTerms (S := G.S') Q' j α₀ α₁ E₀ κr)
-    (hββ : β = Q.βd)
+    (hββ : β = Q.βd)    
     -- the smallness of the function `A` in the two settings
     (hmc : Q.mc ≤ G.S.mM) (hmc' : Q'.mc ≤ G.S'.mM)
     (hYL : Y ⊆ (lat_piSide_finite (S := G.T) hmn).toFinset)
@@ -144,7 +145,7 @@ theorem VspaceDef_grid_c (Gg : GaugeGroup N) (hG : Gg.LieInput) (hGc : IsClosed 
     (hYZt : tilde G.S sz (centreYc G.S G.n G.mw G.hmw G.hC Y) ⊆ Z)
     (hRWM : (20 + 2 * RW) * G.S.L * G.S.L ^ G.mw ≤ G.S.L ^ G.S.mM)
     (hRWM' : (20 + 2 * RW) * G.S'.L * G.S'.L ^ G.mw ≤ G.S'.L ^ G.S'.mM)
-    (hZΩ : Z ⊆ G.S.Ω (G.n + 1))
+    (hZΩ : Z ⊆ G.S.Ω (G.n + 1)) 
     (hZc : IsCubeUnion G.S (gridSide G.S (G.S.L ^ G.S.mM) (G.n + 1)) Z)
     (hsa1 : 4 * (G.S.L : ℝ) ^ G.S.mM * Q.Br * αl₀ + 2 * αl₁ < G.S.L * cGam')
      (hsa2 : 7 * αl₀ < γ)
@@ -163,13 +164,13 @@ theorem VspaceDef_grid_c (Gg : GaugeGroup N) (hG : Gg.LieInput) (hGc : IsClosed 
     (hbset : ∀ (μ : Fin 4) (z : Site (MultiscaleAverages.nn (hS G.T) G.T.mT G.T.k G.n)),
       upN (hS G.T) G.T.mT G.T.k G.n z ∈ G.X →
         (((μ, z) : Fin 4 × FineL (hS G.S) G.S.mT G.S.k G.n) ∈ bset ↔
-          ((μ, G.τn z) : Fin 4 × FineL (hS G.S') G.S'.mT G.S'.k G.n) ∈ bset'))
+          ((G.τ.σ μ, G.τn z) : Fin 4 × FineL (hS G.S') G.S'.mT G.S'.k G.n) ∈ bset'))
     (hcset : ∀ (μ : Fin 4) (y : Site (MultiscaleAverages.nn (hS G.T) G.T.mT G.T.k (G.n + 1)))
       (y' : Site (MultiscaleAverages.nn (hS G.T') G.T'.mT G.T'.k (G.n + 1))),
       upN (hS G.T) G.T.mT G.T.k G.n (MultiscaleAverages.up (hS G.T) G.T.mT G.T.k G.n y) ∈ G.X →
       MultiscaleAverages.up (hS G.T') G.T'.mT G.T'.k G.n y' = G.τn (MultiscaleAverages.up (hS G.T) G.T.mT G.T.k G.n y) →
         (((μ, y) : Fin 4 × CoarseL (hS G.S) G.S.mT G.S.k G.n) ∈ cset ↔
-          ((μ, y') : Fin 4 × CoarseL (hS G.S') G.S'.mT G.S'.k G.n) ∈ cset'))
+          ((G.τ.σ μ, y') : Fin 4 × CoarseL (hS G.S') G.S'.mT G.S'.k G.n) ∈ cset'))
     (h𝔔' : ∀ q, QXT (hM := G.hM') (hR := G.hR') (N := N) Gg ccube cE RX γ β q 0 ⊆
       QSmall Gg (vgHoloConst Gg hGc hN (hS G.S') (Eq.mpr (congrArg (fun t => 28 ≤ 2 * t + 1) hSh') h28) rM hrM) 9 q)
     (hloc' : IsLocalDomains Gg (QXT (hM := G.hM') (hR := G.hR') (N := N) Gg ccube cE RX γ β))
@@ -180,7 +181,7 @@ theorem VspaceDef_grid_c (Gg : GaugeGroup N) (hG : Gg.LieInput) (hGc : IsClosed 
     (h3s : ∀ m ≤ G.n, 3 * stepSide (oldSeq G.S G.n) m ≤ ellT G.T.L G.T.mT ∧
       3 * stepSide (oldSeq G.S G.n) m ≤ ellT G.T'.L G.T'.mT)
     (hNt : OD'.Nt = OD.Nt)
-    (hE : ∀ (j : ℕ) (X : Set (Tor (ellT G.T.L G.T.mT))) (z : Tor (ellT G.T.L G.T.mT)),
+    (hE : G.τ.σ = 1 → ∀ (j : ℕ) (X : Set (Tor (ellT G.T.L G.T.mT))) (z : Tor (ellT G.T.L G.T.mT)),
       (OldTerm.triple j X z : OldTerm G.S).Mem OD →
       (∀ x : Site (SequenceAverages.N0 G.T), G.T.ef x ∈ X → G.T.ef x ∈ centreYc G.S G.n G.mw G.hmw G.hC Y) →
       ∀ (hXX : fineSet G.T X ⊆ G.X) (hXX' : G.τ.map '' fineSet G.T X = fineSet G.T' (G.domMap j X))
@@ -285,8 +286,8 @@ theorem VspaceDef_grid_c (Gg : GaugeGroup N) (hG : Gg.LieInput) (hGc : IsClosed 
     (c' : SpaceChoice hG G.S' G.n Q' G.hn' hmc' hRS' (centreYc G.S' G.n G.mw G.hmw' G.hC' (Y.image G.cellMap))
       (pairPush hZq hZq' q) αl₀ αl₁)
     (hc'U : c'.Ux = (pairPush hZq hZq' ((c.Ux, c.A'X) : PairOn (N := N) G.T Z)).1)
-    (hc'K : c'.K = (fun μ ν => G.τ.transport (fineSet G.T Z) 0 (c.K μ ν)))
-    (hc'ψ : c'.ψ = G.τ.transport (fineSet G.T Z) 0 c.ψ) (hc'p : c'.p = (fun μ => G.τ.transport (fineSet G.T Z) 0 (c.p μ)))
+    (hc'K : c'.K = (fun μ ν => G.τ.transport (fineSet G.T Z) 0 (c.K (G.τ.σ.symm μ) (G.τ.σ.symm ν))))
+    (hc'ψ : c'.ψ = G.τ.transport (fineSet G.T Z) 0 c.ψ) (hc'p : c'.p = (fun μ => G.τ.transport (fineSet G.T Z) 0 (c.p (G.τ.σ.symm μ))))
     -- the holomorphy of the functions of the constituents of the first kind (`consKfP_analyticAt_F12`): the radii, the
     -- size `ηh` of the fields of the lifts, and the bounds of the rows at the quadruples of the representatives
     (hα₀6 : α₀ ≤ a₆) (hα₁6 : α₁ ≤ a₆) (hα88 : α₁ / 2 ≤ 1 / 88) {ηh : ℝ} (hηh0 : 0 < ηh)
@@ -333,7 +334,27 @@ theorem VspaceDef_grid_c (Gg : GaugeGroup N) (hG : Gg.LieInput) (hGc : IsClosed 
     (hα₀K : α₀ ≤ aK) (hα₁K : α₁ ≤ aK)
     (hx : (G.S.L : ℝ) ^ G.S.mM * (αl₀ + αl₁) ≤ min (c₀K / (3 * Cdl)) (min (1 / (48 * Cdl * (C₁₇ + 1)))
       (1 / (4 * CctK * Cdl * (C₁₇ + 1)))))
-    (hηs : η ≤ 1 / (2 * CctK)) :
+    (hηs : η ≤ 1 / (2 * CctK))
+    -- for permuted directions: the averages of the critical configuration and of the pair are good
+    (hgC : G.BgGood (tildeNeg G.T (piSide (S := G.T) G.S.mM G.n) 2 (centreYc G.S G.n G.mw G.hmw G.hC Y))
+      (chartCritical G.S G.n G.mw G.hmw G.hC Q G.hn hmc hRS (centreYc G.S G.n G.mw G.hmw G.hC Y) c.chart))
+    (hgAx : G.τ.σ = 1 ∨ AxGood (retainedBaseReblock (minimalSeq G.T Q.P.m₁ Q.mc (centreYc G.S G.n G.mw G.hmw G.hC Y) (G.n + 1)
+      G.hjk (hmc.trans G.S.mM_le)) Q.P.m₁ Q.m₁_le (retained_base_cells Q.m₁_le)) (pairConfig G.T q))
+    (hgq : G.BgGood (⋃ c ∈ Y, cell (piSide (S := G.T) G.S.mM G.n) c) (pairConfig G.S q))
+    (εg : ℝ) (hεg : 0 < εg) (hAg : 3 * gFormNorm G.S G.n g A ≤ εg)
+    (hgO : G.GaugeGood Y cset bset rM g (pairConfig G.S q)
+      {B : Form1 N (MultiscaleAverages.nn (hS G.S) G.S.mT G.S.k G.n) | (1 + 2 * Lr (hS G.S) ^ 3 * Cb) * ‖(g : ℂ) • B‖ ≤ a7
+        (hS G.S) rM ∧ Real.exp (112 * κ₁) * rowF hG (hS G.S) rM Cb ‖(g : ℂ) • B‖ ≤ c₁₂ ∧ ‖(g : ℂ) • B‖ ≤ εg})
+    -- for permuted directions: the functions of corresponding cubes agree
+    (hKσ : 1 ≤ G.n → G.τ.σ = 1 ∨ G.CubeFnsAgree hG hmM hvd hdN hdN' h10 h10' hmn hMs hMs' Y OD OD' Q Q' E E' βo βo' cZ cZ'
+      gg gg' (chartCritical G.S G.n G.mw G.hmw G.hC Q G.hn hmc hRS (centreYc G.S G.n G.mw G.hmw G.hC Y) c.chart)
+      (chartReal G.S G.n Q G.hn hmc hRS (centreYc G.S G.n G.mw G.hmw G.hC Y) c.chart)
+      (chartField G.S G.n Q G.hn hmc hRS (centreYc G.S G.n G.mw G.hmw G.hC Y) c.chart)
+      (G.cfgT (chartCritical G.S G.n G.mw G.hmw G.hC Q G.hn hmc hRS (centreYc G.S G.n G.mw G.hmw G.hC Y) c.chart))
+      (G.cfgT (chartReal G.S G.n Q G.hn hmc hRS (centreYc G.S G.n G.mw G.hmw G.hC Y) c.chart))
+      (G.τ.transportF1 G.X (chartField G.S G.n Q G.hn hmc hRS (centreYc G.S G.n G.mw G.hmw G.hC Y) c.chart)) η)
+    (hK1σ : G.τ.σ = 1 ∨ G.DirectFnsAgree hG hmM hvd hdN hdN' hmn hMs hMs' (hsm11_of G h10) (hsm11_of' G hmM h10') Y OD Tc E E'
+      hZq hZq' q (supportedConfigValue G.S (fineSet G.S Z) c.Ux) Q.βd (2 * η)) :
     VpairQ G.S' G.n G.mw G.hmw' G.hC' G.hD' ωH' KH' ω0' K0' ωT' KT' (retainedLinearisingRadius G.T.L c₄ κ κ' Bc) a₅ hG
         hmn' cset' bset' rM g (repQuad G.S' G.n G.mw G.hmw' G.hC' (pairPush hZq hZq' q) c'.Ux c'.K c'.ψ c'.p)
         (Quad.move (G.cfgT (chartCritical G.S G.n G.mw G.hmw G.hC Q G.hn hmc hRS (centreYc G.S G.n G.mw G.hmw G.hC Y) c.chart)) ((0 : Form1 N (SequenceAverages.N0 G.T')), (0 : Form2 N (SequenceAverages.N0 G.T')),
@@ -399,7 +420,7 @@ theorem VspaceDef_grid_c (Gg : GaugeGroup N) (hG : Gg.LieInput) (hGc : IsClosed 
   have hmM1 : 1 ≤ G.S.mM := Nat.one_le_iff_ne_zero.2 fun h0 => by rw [h0, pow_zero] at hM6; omega
   have hΦY := quadCorr_crit (G := G) hG (ySites_X hYR.marg11) (cells_image hmM hmn hYR.lat hYR.deepP hsmP hsmP').symm
     (chartCritical G.S G.n G.mw G.hmw G.hC Q G.hn hmc hRS (centreYc G.S G.n G.mw G.hmw G.hC Y) c.chart)
-    (fun x hx w hw => hYR.deep2 x hx w (fun i => le_trans (hw i) (LAc.four_le_two_mul_pow hLS (hmM1.trans (Nat.le_add_right _ _)))))
+    (fun x hx w hw => hYR.deep2 x hx w (fun i => le_trans (hw i) (LAc.four_le_two_mul_pow hLS (hmM1.trans (Nat.le_add_right _ _))))) hgC
   -- the admissibility of the quadruple of `c` on the cells of `Y` (`lem:space-admissible`)
   have hSA := space_adm_grid hG c (hSL ▸ hR₀) hΩ2 (RX := RX) hRWM hcG0 hcG1 hcG2 hcE hc48 hγ0 hβp hββ hZΩ hZc hαl₀ hαl₁ hsa1 hsa2
     hsz hMz hpz haz hYc hYZt
@@ -414,18 +435,18 @@ theorem VspaceDef_grid_c (Gg : GaugeGroup N) (hG : Gg.LieInput) (hGc : IsClosed 
   have hqG' := c'.pair_mem_complexified hComplex
   have hcK' : ∀ μ ν x, c'.K μ ν x ∈ Gg.lieC := fun μ ν x => by
     rw [hc'K]
-    show G.τ.transport (fineSet G.T Z) 0 (c.K μ ν) x ∈ Gg.lieC
+    show G.τ.transport (fineSet G.T Z) 0 (c.K (G.τ.σ.symm μ) (G.τ.σ.symm ν)) x ∈ Gg.lieC
     unfold GridMap.transport
     split_ifs
     · exact hcK _ _ _
-    · exact zero_mem_lieC hG
+    · exact CoreLean.RetainedSmallField.SignedPerm.lieC_zero hG
   have hcψ' : ∀ x, c'.ψ x ∈ Gg.lieC := fun x => by
     rw [hc'ψ]
     show G.τ.transport (fineSet G.T Z) 0 c.ψ x ∈ Gg.lieC
     unfold GridMap.transport
     split_ifs
     · exact hcψ _
-    · exact zero_mem_lieC hG
+    · exact CoreLean.RetainedSmallField.SignedPerm.lieC_zero hG
   -- the rows of the lifts are small on a neighbourhood `O` of `0` containing `A` (`rowsBounds_gridR`, `rowSmall_nhds`)
   have hTB := (LAc.choose1' (chart_Ad_bound Gg hG hGc hconn R₀ P₀ hP₀) hctE).2
   have hgA := norm_nonneg ((g : ℂ) • A)
@@ -435,7 +456,9 @@ theorem VspaceDef_grid_c (Gg : GaugeGroup N) (hG : Gg.LieInput) (hGc : IsClosed 
     norm_transA_le G.S G.n (fun x W => (hTB G.S G.n Q hSL hSame hϱ G.hn hΩ2 hRS hmc hMQ _ hYcube αl₀ αl₁ hαl₀ hαl₁
       hsmT q hYZ c x W).1) g A
   have hATs := rowSmall_mono hG (hS G.S) hrM hRBS.2.1 (norm_nonneg _) hATn hRB
+  have eU := (congrArg Quad.U (repQuad_eq_move G.S G.n G.mw G.hmw G.hC q c.Ux c.A'X c.rep.rep c.K c.ψ c.p)).symm
   have hΦr := quadCorrR_rep hZq hZq' (c.Ux, c.A'X) c.rep.rep hc'U hc'K hc'ψ hc'p c'.rep.rep
+    (Eq.mpr (congrArg (G.BgGood _) eU) hgq)
   -- the holomorphy of the functions of the cubes of the step at the fields of the lifts, in each setting
   -- (`critKf_analyticAt_F3`; the cubes of the second setting by `cube_inputs_grid`), compared by `hKan_grid`
   have hCQS := (LAc.choose3' (cube_inputs_grid Gg hG hGc hconn h h1h R₀ P₀ hP₀) hcqE hCqE hrqE).2.2.2
@@ -488,7 +511,7 @@ theorem VspaceDef_grid_c (Gg : GaugeGroup N) (hG : Gg.LieInput) (hGc : IsClosed 
   -- the transports `T_t` of the transported data are carried (`chartTransport_grid`), so `(τ_*A)^{T_t} = τ_*A^T`
   -- (`transA_map`)
   have hTrG := chartTransport_grid Q Q' hmM hmc hmc' hRS hRS' hQ' hmn hYR hYO hYO' hsmP hsmP' hvd hdN hdN' hSz hMeshQ
-    hMQ hZq hZq' q c c'
+    hMQ hZq hZq' q c c' hgAx
   -- (c): the comparison at the transported critical data, with the rows of the lifts and the holomorphy of the
   -- functions of the cubes discharged (`VpairQ_grid_crit3R_KR`); the quadruples of the representatives are their
   -- moves (`repQuad_eq_move`)
@@ -551,7 +574,9 @@ theorem VspaceDef_grid_c (Gg : GaugeGroup N) (hG : Gg.LieInput) (hGc : IsClosed 
     (hAZa := fun _ _ _ => rfl) (hZqb := hZc') (hYZb := hYZ') (Uxb := c'.Ux) (A'b := c'.A'X) (h6b := h6b) (h2b := h2b)
     (hrepb := c'.rep) (hUGb := hUGx') (hUZb := fun _ _ _ => rfl) (hAZb := fun _ _ _ => rfl)
     -- the fixed points of the lifts
-    (hH1 := hH1) (hH2 := hH2)
+    (hH1 := hH1) (hH2 := hH2) (hKσ := hKσ) (hK1σ := hK1σ) (hεg := hεg)
+    (hAg := (le_mul_of_one_le_left hgA (by norm_num : (1 : ℝ) ≤ 3)).trans hAg)
+    (hgO := Eq.mpr (congrArg (fun U => G.GaugeGood Y cset bset rM g U _) eU) hgO)
     -- the functions of corresponding cubes (`hKC_grid_gauge`)
     (cdl := cdl) (Cdl := Cdl) (aK := aK) (CctK := CctK) (c₀K := c₀K) (hcdlE := hcdlE) (hCdlE := hCdlE) (haKE := haKE)
     (hCctKE := hCctKE) (hc₀KE := hc₀KE) (hmcS := hmc.trans (hmM.symm.le.trans G.S'.mM_le)) (hQ' := hQ') (hmc := hmc)

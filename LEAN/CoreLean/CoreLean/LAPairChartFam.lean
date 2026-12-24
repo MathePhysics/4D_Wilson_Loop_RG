@@ -1,7 +1,11 @@
-import CoreLean.LAStepChoice
-import CoreLean.P3B26c
-import CoreLean.SS6b
-import CoreLean.LASpaceLayer
+module
+
+public import CoreLean.P3B26c
+public import CoreLean.SS6b
+public import CoreLean.LASpaceLayer
+public import CoreLean.LAStepChoice
+
+@[expose] public section
 
 /-! # One chart for the representatives of a pair of the step near a given one
 

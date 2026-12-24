@@ -1,5 +1,9 @@
-import CoreLean.WalkVectorDirichletGradientSeries
-import CoreLean.NeumannSeries
+module
+
+public import CoreLean.WalkVectorDirichletGradientSeries
+public import CoreLean.NeumannSeries
+
+@[expose] public section
 
 /-! Weighted supremum estimates for the undifferentiated vector Green series. -/
 
@@ -56,7 +60,7 @@ theorem vector_dirichlet_first_approx_value_single (U : Config N (SequenceAverag
       by_cases hq : (toDomainsDirichlet S hM hR hD).InD q
       · have he₁ := norm_le_nrmB (S := S) (((H q * F q * H q) J) i) y (mem_blk_bc S x)
         have he₂ : nrmB S (((H q * F q * H q) J) i) y ≤ nrmB1 S ((H q * F q * H q) J) y :=
-          Finset.single_le_sum (fun _ _ => nrmB_nonneg _ _) (Finset.mem_univ i)
+          Finset.single_le_sum (f := fun j => nrmB S (((H q * F q * H q) J) j) y) (fun _ _ => nrmB_nonneg _ _) (Finset.mem_univ i)
         have hk := hKernel q hq
         have key := vector_cutoff_green_block_profile hM hR hme heM hD hG U hM3 q hq
           hBv hρ hk.1 hk.2 p J hm hJ hsrc y

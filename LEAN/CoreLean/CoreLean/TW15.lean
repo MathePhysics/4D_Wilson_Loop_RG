@@ -1,4 +1,8 @@
-import CoreLean.TW14
+module
+
+public import CoreLean.TW14
+
+@[expose] public section
 
 /-! # `lem:transposed-walks`(iii): the bound of a term of positive length
 

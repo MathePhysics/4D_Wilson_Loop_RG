@@ -1,4 +1,8 @@
-import CoreLean.LAPairRepInst
+module
+
+public import CoreLean.LAPairRepInst
+
+@[expose] public section
 
 /-! # The quadruple of a representative is a moved quadruple
 

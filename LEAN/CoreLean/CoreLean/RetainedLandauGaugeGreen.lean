@@ -1,5 +1,9 @@
-import CoreLean.RetainedLandauGaugeStatement
-import CoreLean.RetainedPairOperatorsDisc
+module
+
+public import CoreLean.RetainedLandauGaugeStatement
+public import CoreLean.RetainedPairOperatorsDisc
+
+@[expose] public section
 
 /-! Absorbing the first-difference term using the physical Green bound. -/
 

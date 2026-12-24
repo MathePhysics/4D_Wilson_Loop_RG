@@ -1,4 +1,8 @@
-import CoreLean.SecondEntry2
+module
+
+public import CoreLean.SecondEntry2
+
+@[expose] public section
 
 /-! # `lem:second-entry`, SE3: chains and sums of proper families
 

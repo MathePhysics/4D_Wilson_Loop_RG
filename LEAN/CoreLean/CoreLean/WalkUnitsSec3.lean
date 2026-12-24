@@ -9,7 +9,11 @@ The first-order Hölder bounds of `G'` for sources supported near `y'`, in the f
   `holder_grad`/`holder_Dbw` for sources in one block;
 * `hol_near_val`, `hol_near_grad`, `hol_near_Dstar`: the same for sources supported within `2a_{j(y')}` of `y'`.
 -/
-import CoreLean.WalkUnitsSec2
+module
+
+public import CoreLean.WalkUnitsSec2
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator
@@ -191,7 +195,7 @@ theorem hol_blk_valD {W : Site (SequenceAverages.N0 T) → Site (SequenceAverage
     fun μ x => by
     rcases eq_or_ne μ ν with rfl | hne
     · rw [Pi.single_eq_same]; exact hlb x
-    · rw [Pi.single_eq_of_ne hne]; simp only [Pi.zero_apply, RegularAverages.hs_zero']; exact hΛ
+    · rw [Pi.single_eq_of_ne hne]; simp only [Pi.zero_apply, CoreLean.SupportCont.hs_zero]; exact hΛ
   have Hb := H.sfbHyp hw (f := 0) (F := 0) (G := Λ) le_rfl hΛ (fun x _ => rfl) hgs
     (fun x => by simp [hs, hs2, ntr]) hgb
   have ev : Gp' T.toDomSeq (cfgX X) W ΩD (0 + Ds1L a1 (cfgX X)

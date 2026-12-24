@@ -1,5 +1,9 @@
-import CoreLean.ULPI
-import CoreLean.UIW3
+module
+
+public import CoreLean.ULPI
+public import CoreLean.UIW3
+
+@[expose] public section
 
 /-!
 # `lem:unit-localised-positivity` in the setting of `lem:unit-inverse-walks`
@@ -161,7 +165,7 @@ theorem unit_localised_positivity_T {G : GaugeGroup N} (hG : G.LieInput) (hGc : 
   have hTL : T.L = R₀.L := hWS.1
   have hL0 : (0 : ℝ) < R₀.L := by exact_mod_cast (show 0 < R₀.L by omega)
   have hγf : 0 < γf := by show 0 < ((120 : ℝ) * 2 ^ 17 * (R₀.L : ℝ) ^ 16)⁻¹; positivity
-  have hc1T : ∀ α δ, c1 α δ = (T.toContSeq).c1 α δ := fun α δ => c1_congrL hTL.symm α δ
+  have hc1T : ∀ α δ, c1 α δ = (T.toContSeq).c1 α δ := fun α δ => CoreLean.SFBounds.c1_congr hTL.symm α δ
   have hγr0 : 0 ≤ γr := le_max_of_le_left (by
     have := c1_nonnegS R₀ (1 / 2) (2 * δU)
     have hN := Real.sqrt_nonneg (N : ℝ)

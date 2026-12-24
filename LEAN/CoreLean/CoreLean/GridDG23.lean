@@ -1,4 +1,8 @@
-import CoreLean.GridDG22
+module
+
+public import CoreLean.GridDG22
+
+@[expose] public section
 
 /-! # `lem:derived-grid-maps`, DG8b: the moved configurations at a real point
 
@@ -63,6 +67,8 @@ theorem moved_real_point_gen (hZX : Yf ⊆ G.X) (hZZ : G.τ.map '' (Yf) = Yf')
     (hRM : 2 * (A).L ≤ (A).R * (A).L ^ (A).mM) (hRM' : 2 * (A').L ≤ (A').R * (A').L ^ (A').mM)
     {cax : ℝ} (hAxC : ∀ (X : SupportedConfig (A') (Yf') N) (α : ℝ), 0 ≤ α → (((A').L : ℕ) : ℝ) ^ 2 * α ≤ cax →
       SupportedRegularField (A') hG (Yf') X α → AxialTransportData Gg (A') .mean (supportedConfigValue (A') (Yf') X))
+    (hAxG : G.τ.σ = 1 ∨ ∀ (X : SupportedConfig (A) (Yf) N) (α : ℝ), 0 ≤ α → (((A').L : ℕ) : ℝ) ^ 2 * α ≤ cax →
+      SupportedRegularField (A) hG (Yf) X α → AxGood (A) (supportedConfigValue (A) (Yf) X))
     (hComplex : Gg.carrier ≤ Gg.complexified)
     {Ω₁ : Set (Tor (ellT (A).L (A).mT))} {Ω₂ : Set (Tor (ellT (A').L (A').mT))}
     (hΩ₁ : (A).IsWide Ω₁) (hΩ₂ : (A').IsWide Ω₂)
@@ -86,7 +92,7 @@ theorem moved_real_point_gen (hZX : Yf ⊆ G.X) (hZZ : G.τ.map '' (Yf) = Yf')
       (retainedBackgroundMovedData V₀' (G.rowMap hm hm' hmc hmc' Z Z' hZX hΩ hΩX hmM hsm hsm' B)) a α) :
     ∀ μ x, x ∈ bondsOf (Yf) μ →
       supportMovedConfig hG (Yf') Ω₂ hΩ₂ (supportedConfigValue (A') (Yf') U₀') V₀' D₂ F₂
-          (G.rowMap hm hm' hmc hmc' Z Z' hZX hΩ hΩX hmM hsm hsm' B) μ (G.τ.map x) =
+          (G.rowMap hm hm' hmc hmc' Z Z' hZX hΩ hΩX hmM hsm hsm' B) (G.τ.σ μ) (G.τ.map x) =
         supportMovedConfig hG (Yf) Ω₁ hΩ₁ (supportedConfigValue (A) (Yf) U₀) V₀ D₁ F₁ B μ x := by
   set rB := G.rowMap hm hm' hmc hmc' Z Z' hZX hΩ hΩX hmM hsm hsm' B with hrB_def
   set W₁ := supportMovedConfig hG (Yf) Ω₁ hΩ₁ (supportedConfigValue (A) (Yf) U₀) V₀ D₁ F₁ B with hW₁
@@ -112,12 +118,16 @@ theorem moved_real_point_gen (hZX : Yf ⊆ G.X) (hZZ : G.τ.map '' (Yf) = Yf')
     (G.minimalField_iff' hm hm' hmc hmc' Z Z' hZX hΩ hΩX hmM hsm hsm' hG hrad _ _
       (G.movedData_push hm hm' hmc hmc' Z Z' hZX hΩ hΩX hmM hsm hsm' _ _ hV₀ B) a X hZZ X'
       (G.scv_pushTo hZX hZZ X)).1 h₂z
+  -- `X` is as regular as the field of the orbit, so it is good on the chains
+  have hgX : G.τ.σ = 1 ∨ AxGood (A) (supportedConfigValue (A) (Yf) X) := hAxG.imp id fun hA =>
+    hA X α hα hαc ((G.regularField_iff' hm hm' hmc hmc' Z Z' hZX hΩ hΩX hG α X hZZ X'
+      (G.scv_pushTo hZX hZZ X)).2 (regular_of_orbit hComplex hOrbit h₂'))
   -- both are in the axial gauge of `1`
   have hAx₂ : InAxialGauge (A') .mean (RelativeAverage.oneC : Config N (SequenceAverages.N0 (A')))
       (supportedConfigValue (A') (Yf') X') := by
     refine (inAxial_oneC_iff (A') _).2 ?_
     refine (G.axial_iff' hm hm' hmc hmc' Z Z' hm₁ hZX hΩ hΩX hmM hcol hRM hRM' hr X hZZ hcol' X'
-      (G.scv_pushTo hZX hZZ X)).1 ?_
+      (G.scv_pushTo hZX hZZ X) hgX).1 ?_
     refine (inAxial_oneC_iff (A) _).1 ?_
     exact retained_support_axial_congr (Yf) hcol hRM RelativeAverage.oneC RelativeAverage.oneC W₁
       (supportedConfigValue (A) (Yf) X) rfl (support_config_restrict (A) (Yf) X).symm
@@ -141,12 +151,12 @@ theorem moved_real_point_gen (hZX : Yf ⊆ G.X) (hZZ : G.τ.map '' (Yf) = Yf')
     h₂'' hAx₁ hAx₂
   rw [support_config_restrict (A') (Yf') X'] at key
   intro μ x hx
-  have hτx : G.τ.map x ∈ bondsOf (Yf') μ := by
+  have hτx : G.τ.map x ∈ bondsOf (Yf') (G.τ.σ μ) := by
     rw [← hZZ]; exact G.bondsOf_map hZX hx
-  calc W₂ μ (G.τ.map x)
-      = supportedConfigValue (A') (Yf') (restrictSupport (A') (Yf') W₂) μ (G.τ.map x) :=
-        (support_config_value_on (A') (Yf') _ μ _ hτx).symm
-    _ = supportedConfigValue (A') (Yf') X' μ (G.τ.map x) := by rw [key]
+  calc W₂ (G.τ.σ μ) (G.τ.map x)
+      = supportedConfigValue (A') (Yf') (restrictSupport (A') (Yf') W₂) (G.τ.σ μ) (G.τ.map x) :=
+        (support_config_value_on (A') (Yf') _ (G.τ.σ μ) _ hτx).symm
+    _ = supportedConfigValue (A') (Yf') X' (G.τ.σ μ) (G.τ.map x) := by rw [key]
     _ = supportedConfigValue (A) (Yf) X μ x := G.scv_pushTo hZX hZZ X μ x hx
     _ = W₁ μ x := support_config_value_on (A) (Yf) _ μ x hx
 
@@ -166,10 +176,12 @@ theorem moved_real_point (hZX : Yf ⊆ G.X) (hZZ : G.τ.map '' (Yf) = Yf')
     (hRM : 2 * (A).L ≤ (A).R * (A).L ^ (A).mM) (hRM' : 2 * (A').L ≤ (A').R * (A').L ^ (A').mM)
     {cax : ℝ} (hAxC : ∀ (X : SupportedConfig (A') (Yf') N) (α : ℝ), 0 ≤ α → (((A').L : ℕ) : ℝ) ^ 2 * α ≤ cax →
       SupportedRegularField (A') hG (Yf') X α → AxialTransportData Gg (A') .mean (supportedConfigValue (A') (Yf') X))
+    (hAxG : G.τ.σ = 1 ∨ ∀ (X : SupportedConfig (A) (Yf) N) (α : ℝ), 0 ≤ α → (((A').L : ℕ) : ℝ) ^ 2 * α ≤ cax →
+      SupportedRegularField (A) hG (Yf) X α → AxGood (A) (supportedConfigValue (A) (Yf) X))
     (hComplex : Gg.carrier ≤ Gg.complexified)
     (U V : SupportedConfig (A) (Yf) N) (U' V' : SupportedConfig (A') (Yf') N)
     (hU' : ∀ μ x, x ∈ bondsOf (Yf) μ →
-      supportedConfigValue G.T' (Yf') U' μ (G.τ.map x) = supportedConfigValue G.T (Yf) U μ x)
+      supportedConfigValue G.T' (Yf') U' (G.τ.σ μ) (G.τ.map x) = supportedConfigValue G.T (Yf) U μ x)
     (d : SupportChart hG (M) P hm₁ Z U V) (d' : SupportChart hG (M') (P') hm₁ Z' U' V')
     (B : LBond (A) → Mat) (hB : ‖B‖ < P.C_d * d.ε₁) (hB' : ‖B‖ < P.C_d * d'.ε₁) (hBr : ∀ c, B c ∈ Gg.lie)
     {α : ℝ} (hα : 0 ≤ α) (hαc : (((A').L : ℕ) : ℝ) ^ 2 * α ≤ cax)
@@ -177,8 +189,8 @@ theorem moved_real_point (hZX : Yf ⊆ G.X) (hZZ : G.τ.map '' (Yf) = Yf')
       (retainedBackgroundMovedData (supportData hG (M') (P') hm₁ Z' U')
         (G.rowMap hm hm' hmc hmc' Z Z' hZX hΩ hΩX hmM hsm hsm' B)) P.aV0 α) :
     ∀ μ x, x ∈ bondsOf (Yf) μ →
-      d'.moved (G.rowMap hm hm' hmc hmc' Z Z' hZX hΩ hΩX hmM hsm hsm' B) μ (G.τ.map x) = d.moved B μ x :=
-  G.moved_real_point_gen P hm hm' hmc hmc' Z Z' hm₁ hZX hZZ hΩ hΩX hmM hsm hsm' hrad hr hcol hcol' hRM hRM' hAxC
+      d'.moved (G.rowMap hm hm' hmc hmc' Z Z' hZX hΩ hΩX hmM hsm hsm' B) (G.τ.σ μ) (G.τ.map x) = d.moved B μ x :=
+  G.moved_real_point_gen P hm hm' hmc hmc' Z Z' hm₁ hZX hZZ hΩ hΩX hmM hsm hsm' hrad hr hcol hcol' hRM hRM' hAxC hAxG
     hComplex d.hΩ d'.hΩ d.U₀ d'.U₀ d.axial d'.axial _ _
     (fun c hc hend => G.layerData_push' hm hm' hmc hmc' Z Z' hZX hΩ hΩX hmM hsm hsm' hrad U hZZ U' hU' c hc hend)
     d.D d.F₀ d'.D d'.F₀ d.move d'.move B hB hB' hBr hα hαc hOrbit

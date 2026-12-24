@@ -1,7 +1,11 @@
-import CoreLean.WilsonLoop.Core.CurrentDeterminant
-import CoreLean.WilsonLoop.Core.StepFormCovariance
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockIsometry
-import CoreLean.WilsonLoop.GaugeGroup.AdFixedVectors
+module
+
+public import CoreLean.WilsonLoop.Core.CurrentDeterminant
+public import CoreLean.WilsonLoop.Core.StepFormCovariance
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockIsometry
+public import CoreLean.WilsonLoop.GaugeGroup.AdFixedVectors
+
+@[expose] public section
 
 /-!
 # The determinant of a step with an independent current is gauge invariant

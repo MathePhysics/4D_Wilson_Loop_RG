@@ -1,6 +1,10 @@
-import CoreLean.RetainedSupportDataDescent
-import CoreLean.RetainedSupportExteriorMove
-import CoreLean.RetainedMinimalOrbitAscent
+module
+
+public import CoreLean.RetainedSupportDataDescent
+public import CoreLean.RetainedSupportExteriorMove
+public import CoreLean.RetainedMinimalOrbitAscent
+
+@[expose] public section
 
 /-! The physical reference and neighbouring data for a supported successor step. -/
 

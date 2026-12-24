@@ -7,8 +7,12 @@ On the region of a bond (`levels_expX`) the levels are `M^l(e^{iX}) = e^{iA'_l}`
 they lie in `G` there (`levels_real_G`, as in `Wf_mem_G`), so that `A'_l ∈ 𝔤` (`log_mem_lie`, `LogM_exp`), and
 `rayLie_of_regular` gives `RayLie` at the boxes of the cone.
 -/
-import CoreLean.QLie
-import CoreLean.SFPosBlock
+module
+
+public import CoreLean.QLie
+public import CoreLean.SFPosBlock
+
+@[expose] public section
 
 open Finset Matrix
 open scoped Matrix.Norms.L2Operator
@@ -152,7 +156,7 @@ theorem QGoodLie_of_region_active (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (
   have hW := hmem j κ0 (MultiscaleAverages.nn h S.mT S.k) (fun l hl => hn l (hl.trans_le hjk)) base (fun _ => RelativeAverage.oneC)
     (fun a => LevelsBridge.Bchain h S.mT S.k a) (fun a => LevelsBridge.gchain h S.mT S.k a) Wfa (fun _ => 0) c 0
     (fun _ _ _ => G.carrier.one_mem)
-    (fun l hl ρ x' hx' _ _ => ⟨fun μ' ν' z _ => by simp [LevelsBridge.plaq_oneC, RegularAverages.hs_zero'],
+    (fun l hl ρ x' hx' _ _ => ⟨fun μ' ν' z _ => by simp [LevelsBridge.plaq_oneC, CoreLean.SupportCont.hs_zero],
       (RelativeAverage.avgM_oneC _ _ _).symm, fun a =>
         ⟨LevelsBridge.mpow_level h S.mT S.k _ (c0Of S hlat) j l hl (hlt l hl) ρ x' hx', by
           show RelativeAverage.relLog RelativeAverage.oneC (LevelsBridge.Bchain h S.mT S.k a l)
@@ -308,7 +312,7 @@ theorem QGoodLie_of_region_active (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (
         · rw [hup]
           refine hcgf κ oneC (fun _ _ => G.carrier.one_mem) (hn l hlk) (img h (base l) l x') 0 _ le_rfl
             (by positivity) (hc2f κ).le hα'c
-            (fun μ' ν' z _ => by simp [LevelsBridge.plaq_oneC, RegularAverages.hs_zero']) A' hA'l
+            (fun μ' ν' z _ => by simp [LevelsBridge.plaq_oneC, CoreLean.SupportCont.hs_zero]) A' hA'l
             (fun ρ z _ => hA'b ρ z) _ (fun ν z hz hz' => ?_)
           rw [himg l x' z hx'l]
           refine hA'eq ν _ (hlatv l x' _ hx'l) (rg_box h1 h2 hz) ?_

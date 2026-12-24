@@ -1,5 +1,9 @@
-import CoreLean.ParamFieldG
-import CoreLean.WalkExpansionParameters
+module
+
+public import CoreLean.ParamFieldG
+public import CoreLean.WalkExpansionParameters
+
+@[expose] public section
 
 /-! # The inputs of the lifts in one setting: the fixed points and the summability of the walk sums
 
@@ -122,7 +126,7 @@ theorem pf_lift_half (h28 : 28 ≤ S.L)
   obtain ⟨D, -, hD'⟩ := pf_fixedPoints_at hG h4L hM3 hsep hRM4 hMw hn hmn hκp hβ hδ hδM hlog hr hθ0 hθ h12 h10 hc0 hHf
     hHL hHV hHr h0f h0L h0V h0r hTf hTL hTV hTr hTl hTfac (walk_expansion_parameters G) h28 hloc hinst hBpos hBT P hGeo
     hPm hR' hc512 hc2 hcP1 hcP2 hcA1 hcA2 hc6 hγ0 hγC hσ hv hskew hadm ht
-  have dk := dataKind_isBlockNorm (N := N) S (dataKind_hRM hR)
+  have dk := dataKind_isBlockNorm (N := N) S (CoreLean.WalkFamilies.L_le_RM hR)
   have fk := fieldKind1_isBlockNorm (N := N) (S := S) β
   have dvk := divKind_isBlockNorm (N := N) (S := S) β
   refine ⟨⟨D, hD'⟩, fun ν => ?_, fun ν => ?_, fun g => ?_⟩

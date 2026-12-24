@@ -1,6 +1,10 @@
-import CoreLean.CubeField6
-import CoreLean.ContourGauge
-import CoreLean.NCPoly
+module
+
+public import CoreLean.CubeField6
+public import CoreLean.ContourGauge
+public import CoreLean.NCPoly
+
+@[expose] public section
 
 /-! # `lem:cube-field`: the transports of the pair and the restriction of the bounds of `ζ`
 
@@ -124,7 +128,7 @@ theorem pair_transport_two {G : GaugeGroup N} {X : Set (Tor (ellT S.L S.mT))} (q
       field_simp; ring]
     have := (div_le_one hLn).2 hlr
     linarith only [this]
-  exact (Real.exp_le_exp.2 this).trans RetainedNear.exp_half_le_two
+  exact (Real.exp_le_exp.2 this).trans CoreLean.RelativeAverage.exp_half_le_two
 
 end RetainedSmallField
 end CoreLean

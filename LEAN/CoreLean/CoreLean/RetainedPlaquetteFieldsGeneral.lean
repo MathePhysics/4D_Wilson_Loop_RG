@@ -1,12 +1,16 @@
-import CoreLean.RetainedPlaquetteFields
-import CoreLean.RetainedPlaquetteFieldsReblock
-import CoreLean.RetainedSupportContinuation
-import CoreLean.RetainedSupportRestrictionProof
-import CoreLean.RetainedInteriorAveragesComplete
-import CoreLean.RetainedLandauGaugeFirstOrder
-import CoreLean.RetainedLandauGaugeSecondOrder
-import CoreLean.RetainedLandauGaugeConstraintFactory
-import CoreLean.RetainedLandauConstraintDataBound
+module
+
+public import CoreLean.RetainedPlaquetteFields
+public import CoreLean.RetainedPlaquetteFieldsReblock
+public import CoreLean.RetainedSupportContinuation
+public import CoreLean.RetainedSupportRestrictionProof
+public import CoreLean.RetainedInteriorAveragesComplete
+public import CoreLean.RetainedLandauGaugeFirstOrder
+public import CoreLean.RetainedLandauGaugeSecondOrder
+public import CoreLean.RetainedLandauGaugeConstraintFactory
+public import CoreLean.RetainedLandauConstraintDataBound
+
+@[expose] public section
 
 /-! The plaquette-field applications on a rebased sequence or a support. -/
 
@@ -70,7 +74,7 @@ theorem retained_plaquette_representative_support {W : Set Fine} (hW : SupportCo
     have hSmall' : ‖Complex.I • (aC S • A μ x)‖ < Real.log 2 := by
       simpa only [norm_smul,Complex.norm_I,one_mul] using hSmall μ x
     have hLog := LogM_exp hSmall'
-    rw [hMat,AxialReference.LogM_one] at hLog
+    rw [hMat,CoreLean.LogM_one] at hLog
     exact (smul_eq_zero.mp ((smul_eq_zero.mp hLog.symm).resolve_left Complex.I_ne_zero)).resolve_left (aC_ne S)
 
 omit [NeZero N] in
@@ -442,7 +446,7 @@ theorem retained_plaquette_reference_transports (G : GaugeGroup N) (hGc : IsClos
     intro μ ν x hx
     by_cases hμν : μ = ν
     · subst ν
-      rw [plaq_self,Units.val_one,sub_self,RegularAverages.hs_zero']
+      rw [plaq_self,Units.val_one,sub_self,CoreLean.SupportCont.hs_zero]
       positivity
     · have hMem (y : Site (SequenceAverages.N0 T)) (hy : y ∈ T.toDomSeq.Ω j ∩ W) :
           y ∈ (W ∩ (T.ef ⁻¹' T.Ω j)) := ⟨hy.2,T.mem_toDomSeq_Ω.1 hy.1⟩
@@ -802,7 +806,7 @@ theorem retained_plaquette_landau_supported_initial {G : GaugeGroup N} (hG : G.L
       layerData_scale_zero (S := T) U' c rfl,layerData_scale_zero (S := T) U₀' c rfl] at h
     change A μ (crd S 0 (S.ef x)) =
       (Complex.I*aC S)⁻¹ • LogM ((U' μ (crd S 0 (S.ef x)) * (U₀' μ (crd S 0 (S.ef x)))⁻¹ : Matˣ) : Mat) at h
-    simpa only [crd_zero_emb,hOff μ x hx,mul_inv_cancel,Units.val_one,AxialReference.LogM_one,smul_zero] using h
+    simpa only [crd_zero_emb,hOff μ x hx,mul_inv_cancel,Units.val_one,CoreLean.LogM_one,smul_zero] using h
   have hReg : RegionalGaugeBounds T U₀' A (18*Real.pi*δ) := by
     have h := zero_depth_regional_bound S U₀' hU₀' A (by positivity : 0 ≤ Real.pi/2*δ) hVal
     convert h using 1

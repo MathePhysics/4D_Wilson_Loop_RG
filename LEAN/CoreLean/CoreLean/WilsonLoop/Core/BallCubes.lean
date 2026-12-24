@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.LinearSizeCard
-import CoreLean.WilsonLoop.Core.WallConnectedSets
+module
+
+public import CoreLean.WilsonLoop.Core.LinearSizeCard
+public import CoreLean.WilsonLoop.Core.WallConnectedSets
+
+@[expose] public section
 
 /-!
 # The cubes of a grid which meet a small ball — `lem:pair-terms`, the sets `X_c`

@@ -1,6 +1,10 @@
-import CoreLean.RetainedUnitAverageBond
-import CoreLean.RetainedUnitLinearisingGauge
-import CoreLean.WilsonLoop.Core.UnitAverageFixedPoint
+module
+
+public import CoreLean.RetainedUnitAverageBond
+public import CoreLean.RetainedUnitLinearisingGauge
+public import CoreLean.WilsonLoop.Core.UnitAverageFixedPoint
+
+@[expose] public section
 
 /-!
 # Upstream's `lem:unit-average-bond` setting and ours: `BondHyp`, `normC`, `C̃`, `q_c`, `D̃`, `h`
@@ -368,7 +372,7 @@ fine site `scaleSite L y` agree on a neighbourhood of `0`, for odd `L`: the loop
 in the open ball for `B` near `0` (`Config.eventually_avgLoopsLtAt`). -/
 theorem unitC_apply_eventuallyEq_Ct (hL : Odd L) (hV : V.AvgLoopsLtAt r L c.1 c.2) :
     (fun B ↦ unitC r L V B c.1 c.2) =ᶠ[nhds 0] fun B ↦ Ct V B (scaleSite L c.2) c.1 (L / 2) :=
-  (Config.eventually_avgLoopsLtAt (fun σ w ↦ (RelativeAverage.moveC_hV V 0 σ w).continuousAt)
+  (Config.eventually_avgLoopsLtAt (fun σ w ↦ (CoreLean.RelativeAverage.moveC_differentiableAt V 0 σ w).continuousAt)
     (by rwa [moveC_zero])).mono fun _ hB ↦ unitC_apply_eq_Ct hL hV hB.avgLoopsAt
 
 /-- **`C̃^{(2)}` is upstream's `Ct2`** (Core, `def:unit-average`(i)): where the loops of the bond

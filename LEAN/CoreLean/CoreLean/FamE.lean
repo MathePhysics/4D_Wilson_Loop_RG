@@ -1,5 +1,9 @@
-import CoreLean.US4a
-import CoreLean.WalkSer
+module
+
+public import CoreLean.US4a
+public import CoreLean.WalkSer
+
+@[expose] public section
 
 /-! # Families of walk terms with given walks and terms, with the operators they expand
 

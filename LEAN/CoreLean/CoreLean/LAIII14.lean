@@ -1,4 +1,9 @@
-import CoreLean.LAIII13
+module
+
+public import CoreLean.LAIII11
+public import CoreLean.LAIII13
+
+@[expose] public section
 
 /-! # `prop:localised-action`(iii): the sum over the terms treated directly
 

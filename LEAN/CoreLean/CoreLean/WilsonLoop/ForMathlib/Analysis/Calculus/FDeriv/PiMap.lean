@@ -1,7 +1,12 @@
-import Mathlib.Analysis.Calculus.FDeriv.Pi
-import Mathlib.Topology.Algebra.Module.FiniteDimension
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Determinant.PiMap
+module
+
+public import Mathlib.Analysis.Calculus.FDeriv.Pi
+public import Mathlib.Topology.Algebra.Module.FiniteDimension
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Determinant.PiMap
+public import Mathlib.Analysis.Calculus.FDeriv.Const
+
+@[expose] public section
 
 /-!
 # The derivative of a coordinatewise map and its determinant

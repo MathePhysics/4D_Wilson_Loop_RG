@@ -1,5 +1,9 @@
-import CoreLean.LAIIFC16
-import CoreLean.LAIIFC4
+module
+
+public import CoreLean.LAIIFC16
+public import CoreLean.LAIIFC4
+
+@[expose] public section
 
 /-! # `FieldBounds` on a neighbourhood of configurations and fields
 

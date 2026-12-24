@@ -9,13 +9,17 @@ matrix `Γ^{in}` the identity itself, `½log det (Γ^{in})⁻¹ = -(N/2)log λ�
 (`det_resolvent_matrix`, by the spectral theorem). Finally `eq:characteristic-interpolation` as the fundamental
 theorem of calculus along the diagonal (`characteristic_interpolation`), with the regularity of `F` as hypothesis.
 -/
-import CoreLean.TacticBase
-import Mathlib.Algebra.Order.Archimedean.Real.Hom
-import Mathlib.Analysis.Matrix.PosDef
-import Mathlib.Analysis.LocallyConvex.AbsConvexOpen
-import Mathlib.MeasureTheory.Integral.IntegralEqImproper
-import Mathlib.Analysis.Calculus.Deriv.Prod
-import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+module
+
+public import CoreLean.TacticBase
+public import Mathlib.Algebra.Order.Archimedean.Real.Hom
+public import Mathlib.Analysis.Matrix.PosDef
+public import Mathlib.Analysis.LocallyConvex.AbsConvexOpen
+public import Mathlib.MeasureTheory.Integral.IntegralEqImproper
+public import Mathlib.Analysis.Calculus.Deriv.Prod
+public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+
+@[expose] public section
 
 open MeasureTheory Set Filter Topology
 

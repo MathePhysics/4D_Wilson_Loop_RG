@@ -1,7 +1,11 @@
-import CoreLean.WilsonLoop.Core.LoopWord
-import CoreLean.WilsonLoop.ForMathlib.Algebra.BigOperators.Group.List.Telescope
-import CoreLean.WilsonLoop.ForMathlib.Algebra.Group.ClassFunction
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.PiTensorProduct.UnitsConj
+module
+
+public import CoreLean.WilsonLoop.Core.LoopWord
+public import CoreLean.WilsonLoop.ForMathlib.Algebra.BigOperators.Group.List.Telescope
+public import CoreLean.WilsonLoop.ForMathlib.Algebra.Group.ClassFunction
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.PiTensorProduct.UnitsConj
+
+@[expose] public section
 
 /-!
 # The words of the loops are invariant under conjugations with matching endpoints

@@ -1,5 +1,9 @@
-import CoreLean.Differences
-import CoreLean.WilsonLoop.GaugeGroup.LieSpace
+module
+
+public import CoreLean.Differences
+public import CoreLean.WilsonLoop.GaugeGroup.LieSpace
+
+@[expose] public section
 
 /-!
 # The `ℓ²` spaces of functions with values in `𝔤`, and the real compressions of matrix operators

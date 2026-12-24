@@ -1,9 +1,13 @@
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.Determinant
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.QuadraticForm
-import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.Determinant
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.PosDef
-import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Lebesgue.EqHaar
-import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.Determinant
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.QuadraticForm
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.Determinant
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.PosDef
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Lebesgue.EqHaar
+public import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
+
+@[expose] public section
 
 /-!
 # The Gaussian integral in coordinates, and its analytic dependence on the form

@@ -1,4 +1,8 @@
-import CoreLean.ParamCanonical3
+module
+
+public import CoreLean.ParamCanonical3
+
+@[expose] public section
 
 /-!
 # `prop:parameter-field`(iii), (v), (vii): the function at one quadruple

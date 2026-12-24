@@ -1,4 +1,8 @@
-import CoreLean.GWB2e
+module
+
+public import CoreLean.GWB2e
+
+@[expose] public section
 
 /-! # `lem:g-walks`: the block bound of `𝒢_□` at the configurations small on `□̃⁹`
 

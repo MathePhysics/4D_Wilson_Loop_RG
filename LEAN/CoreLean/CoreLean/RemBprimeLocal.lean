@@ -1,5 +1,9 @@
-import CoreLean.RemChartW
-import CoreLean.UnitFormLocal
+module
+
+public import CoreLean.RemChartW
+public import CoreLean.UnitFormLocal
+
+@[expose] public section
 
 /-! # The locality of `B'` at a configuration
 

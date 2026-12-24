@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.Proof.ChordBelowArc
-import CoreLean.WilsonLoop.Proof.CornerCount
-import CoreLean.WilsonLoop.Proof.Separation
+module
+
+public import CoreLean.WilsonLoop.Proof.ChordBelowArc
+public import CoreLean.WilsonLoop.Proof.CornerCount
+public import CoreLean.WilsonLoop.Proof.Separation
+
+@[expose] public section
 
 /-!
 # A loop with corners has at least four

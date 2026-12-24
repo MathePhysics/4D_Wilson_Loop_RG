@@ -1,5 +1,9 @@
-import CoreLean.WalkVectorDirichletHolderTransposeProjection
-import CoreLean.WalkVectorDirichletHolderSourceOriginal
+module
+
+public import CoreLean.WalkVectorDirichletHolderTransposeProjection
+public import CoreLean.WalkVectorDirichletHolderSourceOriginal
+
+@[expose] public section
 
 /-! Original-block value Hölder rows for transposed projection inputs. -/
 
@@ -315,7 +319,7 @@ theorem vector_dirichlet_transposed_projection_holder_of_BB
     let z : Bp S := ⟨bc S.toDomSeq x, bc_mem_detB S x⟩
     have hN : ‖W i x‖ ≤ nrmB1 S W z :=
       (norm_le_nrmB (W i) z (mem_blk_bc S x)).trans
-        (Finset.single_le_sum (fun _ _ => nrmB_nonneg _ _) (Finset.mem_univ i))
+        (Finset.single_le_sum (f := fun j => nrmB S (W j) z) (fun _ _ => nrmB_nonneg _ _) (Finset.mem_univ i))
     refine hN.trans ?_
     have hsx : vectorBlockSpacing S x = a * aB S z := by
       unfold vectorBlockSpacing aB

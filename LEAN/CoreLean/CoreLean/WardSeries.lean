@@ -9,11 +9,15 @@ solves `φ(X)H = e^Xa - c` up to `O(‖X‖⁴)`. Applied with `X = -ad(iB)`, `a
 the expansion `-dλ + ½i[λ(b₋) + λ(b₊), B] + (1/12)[B, [B, dλ]] + O(B⁴)` of the proof of `lem:ward`
 (`ψ(z) = z/(1 - e^{-z}) = 1 + z/2 + z²/12 + O(z⁴)`).
 -/
-import Mathlib.Algebra.Order.Ring.Star
-import Mathlib.Analysis.CStarAlgebra.Classes
-import Mathlib.Analysis.Complex.ExponentialBounds
-import Mathlib.Algebra.Order.Star.Real
-import BakerCampbellHausdorff.Dexp
+module
+
+public import Mathlib.Algebra.Order.Ring.Star
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.Complex.ExponentialBounds
+public import Mathlib.Algebra.Order.Star.Real
+public import BakerCampbellHausdorff.Dexp
+
+@[expose] public section
 
 open NormedSpace BakerCampbellHausdorff Finset
 open scoped Nat

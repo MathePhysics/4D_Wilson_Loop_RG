@@ -1,5 +1,9 @@
-import CoreLean.RetainedRegionalRegularAverages
-import CoreLean.RetainedInteriorStraddling
+module
+
+public import CoreLean.RetainedRegionalRegularAverages
+public import CoreLean.RetainedInteriorStraddling
+
+@[expose] public section
 
 /-! The fine regularity hypotheses imply the two level inputs of the straddling estimate. -/
 
@@ -21,7 +25,7 @@ local notation "GLN" => Matˣ
 local notation "Level[" S "," j "]" => Site (nn (hS S) (SeqDom.mT S) (SeqDom.k S) j)
 local notation "Cfg[" S "]" => Config N (SequenceAverages.N0 S)
 
-private theorem base_same_point (S : SeqDom) (c : Fin 4 → ℤ) {nl : ℕ}
+theorem base_same_point (S : SeqDom) (c : Fin 4 → ℤ) {nl : ℕ}
     (hnl : nl ≤ S.k) {l : ℕ} (hl : l ≤ nl) :
     levelPoint S l (baseOf (hS S) S.mT S.k c nl l) =
       levelPoint S nl (baseOf (hS S) S.mT S.k c nl nl) := by
@@ -115,7 +119,7 @@ private theorem parent_region_distance (S : SeqDom)
   have H := mul_le_mul_of_nonneg_right hν hs₀.le
   simpa only [Lattices.sp, pow_zero, one_mul, mul_assoc] using H
 
-private theorem fine_ratio_sq (S : SeqDom) (j : ℕ) :
+theorem fine_ratio_sq (S : SeqDom) (j : ℕ) :
     (a0 S / sp S.L S.k j) ^ 2 = (((S.L : ℝ) ^ 2)⁻¹) ^ j := by
   have hsp : a0 S / sp S.L S.k j = ((S.L : ℝ) ^ j)⁻¹ := by
     change eta S.L S.k / ((S.L : ℝ) ^ j * eta S.L S.k) = _
@@ -210,7 +214,7 @@ theorem retained_parent_region_regular_at_scale_of_local_plaquettes [NeZero N] {
       hs (((plaq U ν κ (img h (base 0) 0 x) : GLN) : Mat) - 1) ≤ α * K ^ (j + 1) := by
     intro ν κ x hx r₀ r₁ r₂ r₃
     by_cases hνκ : ν = κ
-    · subst κ; rw [plaq_self, Units.val_one, sub_self, hs_zero']
+    · subst κ; rw [plaq_self, Units.val_one, sub_self, CoreLean.SupportCont.hs_zero]
       positivity
     · rw [hScale]
       apply hPlaquettes ν κ (img h (base 0) 0 x) hνκ
@@ -293,7 +297,7 @@ theorem retained_parent_region_regular_at_scale_of_local_plaquettes [NeZero N] {
   · intro ν κ x hx
     by_cases hνκ : ν = κ
     · subst κ
-      rw [plaq_self, Units.val_one, sub_self, hs_zero']
+      rw [plaq_self, Units.val_one, sub_self, CoreLean.SupportCont.hs_zero]
       positivity
     · obtain ⟨v, hv, rfl⟩ := hx.1
       have h1 : LatticePaths.InBox (loB h) (hiB h μ) (v + Pi.single ν 1) := by

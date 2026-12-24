@@ -11,7 +11,11 @@ holomorphic in `p` (for `𝐔 = e^{iaA'}U` and `𝐔_A = e^{iaA}𝐔` the parame
   `𝐔(y, x) = e^{iV(Y)}𝐔(Γ₀)` is holomorphic (`lem:group-mean`: `meanV_differentiableAt`).
 * `moveC2_differentiableAt`: the family `(A', B) ↦ e^{iB}e^{iA'}U` has holomorphic values.
 -/
-import CoreLean.RelativeAverageDefs
+module
+
+public import CoreLean.RelativeAverageDefs
+
+@[expose] public section
 
 open Matrix NormedSpace
 open scoped Matrix.Norms.L2Operator

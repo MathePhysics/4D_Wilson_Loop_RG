@@ -1,4 +1,8 @@
-import CoreLean.LP4p
+module
+
+public import CoreLean.LP4p
+
+@[expose] public section
 
 /-! # `lem:layer-pair`(iv), LP4q: the facts of the minimal sequence of `□₀`
 

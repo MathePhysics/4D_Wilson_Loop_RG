@@ -1,5 +1,9 @@
-import CoreLean.NC4e
-import CoreLean.HessianExpansion
+module
+
+public import CoreLean.NC4e
+public import CoreLean.HessianExpansion
+
+@[expose] public section
 
 /-! # `lem:near-cancellation`, Step 5 (part 1): the moments of `K` over the bonds of `Q`
 

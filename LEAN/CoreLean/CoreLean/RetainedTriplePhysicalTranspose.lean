@@ -1,6 +1,10 @@
-import CoreLean.RetainedTripleQuadraticResponse
-import CoreLean.RetainedTripleCurvature
-import CoreLean.RetainedLandauDivergenceMtilde
+module
+
+public import CoreLean.RetainedTripleQuadraticResponse
+public import CoreLean.RetainedTripleCurvature
+public import CoreLean.RetainedLandauDivergenceMtilde
+
+@[expose] public section
 
 /-! The layer transposes of the physical value, current and Hessian inputs. -/
 

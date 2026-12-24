@@ -1,5 +1,9 @@
-import CoreLean.DT2
-import CoreLean.WalkUnitsH
+module
+
+public import CoreLean.DT2
+public import CoreLean.WalkUnitsH
+
+@[expose] public section
 
 /-! # `cor:direct-terms`: the field `ζ𝓗`
 

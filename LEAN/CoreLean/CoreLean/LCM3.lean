@@ -1,5 +1,9 @@
-import CoreLean.LCM2
-import CoreLean.LP3g
+module
+
+public import CoreLean.LCM2
+public import CoreLean.LP3g
+
+@[expose] public section
 
 /-! # `lem:critical-membership`, LCM3: a critical configuration is its own derived configuration
 
@@ -10,7 +14,7 @@ the deviation of the data of `U` from itself vanishes, `U_{m,Z}(U; U)` is the co
 `B = 0`, which is `U_0`." At a chart `d` at `(U|_Z, U|_Z)`: `d.moved 0 = U₀` (`chart_critical_self`,
 `chart_wB_self`); `U|_Z` is minimal (`restrict_minimal_of_critical`, with the data of `U` and of `U|_Z` equal on the
 layer bonds of the support, `supportSetting_restricted_data`); `minimal_gauge_rel` relates `U₀` and `U|_Z`.
-* `minimalDomain_subset`, `chart_moved_self_base`, `critical_derived_self`. -/
+* `minimalDomain_subset_X`, `chart_moved_self_base`, `critical_derived_self`. -/
 
 open Set
 open scoped Matrix.Norms.L2Operator
@@ -27,13 +31,6 @@ open Lattices SeqDom SequenceAverages SequenceIndex SequenceOperators LatticePat
 variable {N : ℕ} [NeZero N]
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => Matˣ
-
-/-- `Ω_i(X) ⊂ X` for `i ≥ 1`. -/
-theorem minimalDomain_subset (S : SeqDom) (m₁ mc : ℕ) (X : Set (Tor (ellT S.L S.mT))) :
-    ∀ i, 1 ≤ i → minimalDomain S m₁ mc X i ⊆ X
-  | 0, h => absurd h (by norm_num)
-  | 1, _ => minimalDomain_one_subset S m₁ mc X
-  | i + 2, _ => (minimalDomain_succ_subset S m₁ mc X (i + 1)).trans (minimalDomain_subset S m₁ mc X (i + 1) (by omega))
 
 variable {G : GaugeGroup N} {hG : G.LieInput} {Q : SeqDom} {P : DerivedConstants hG Q.L} {hm : P.m₁ ≤ Q.mM}
   {Y : Set (Tor (ellT Q.L Q.mT))}

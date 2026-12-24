@@ -1,4 +1,8 @@
-import CoreLean.CubeFieldNorm
+module
+
+public import CoreLean.CubeFieldNorm
+
+@[expose] public section
 
 /-! # `prop:cube-gauge`, CG4c: `‖𝔥‖_{∞,*} ≤ C_mm‖B''‖`
 

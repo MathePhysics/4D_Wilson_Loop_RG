@@ -1,4 +1,8 @@
-import CoreLean.RetainedCriticalTorusData
+module
+
+public import CoreLean.RetainedCriticalTorusData
+
+@[expose] public section
 
 /-! # `prop:action-fluctuation`, RAF11a: the first fixed point is analytic, with its equation near each point
 
@@ -24,12 +28,6 @@ local notation "Cfg" => Config N (SequenceAverages.N0 S)
 local notation "Ω" => (Set.univ : Set (Tor (ellT S.L S.mT)))
 local notation "Rows" => (retainedLayerBonds S Ω → Mat)
 local notation "Lie[" hG "]" => lieForms (n := SequenceAverages.N0 S) hG
-
-omit [NeZero N] in
-private theorem critical_value_only_current' (V : Cfg) (p : Forms) :
-    landauDivergenceCurrent V 0 0 p = p := by
-  funext i x
-  simp [landauDivergenceCurrent, Ds2, Dbw, Dfw, Ad, D0]
 
 /-- The first fixed point is analytic on the ball, with its equation near each point. -/
 def RetainedFixedOneAnalytic {hG : G.LieInput} {U : Cfg} {α₀ a₄ B_H C₆ : ℝ}
@@ -64,7 +62,7 @@ theorem retained_critical_solution_data_with_fixed_analytic (hG : G.LieInput) (U
   dsimp only at hFixed
   obtain ⟨D, hLin, hBase, _, s₀, s₁, _, hF⟩ := hFixed
   have hJ : landauDivergenceCurrent (AverageHolo.moveC U (truncD S (S.ef ⁻¹' Ω) (0 : Forms))) 0 0 J = J :=
-    critical_value_only_current' _ _
+    CoreLean.WalkLocal.critical_value_only_current _ _
   obtain ⟨F₀, F₁, hBalls, hRec⟩ := hF hγ
   rw [hJ, hMove] at hLin hBalls hRec
   rw [hJ] at hBase
@@ -88,10 +86,10 @@ theorem retained_critical_solution_data_with_fixed_analytic (hG : G.LieInput) (U
       analyticAt_const.prod analyticAt_id
     constructor
     · have hSlice := h₀.comp hParam
-      simp only [Function.comp_def, hMove, critical_value_only_current'] at hSlice
+      simp only [Function.comp_def, hMove, CoreLean.WalkLocal.critical_value_only_current] at hSlice
       exact hSlice
     · have hSlice := h₁.comp hParam
-      simp only [Function.comp_def, hMove, critical_value_only_current'] at hSlice
+      simp only [Function.comp_def, hMove, CoreLean.WalkLocal.critical_value_only_current] at hSlice
       exact hSlice
   · intro A hA
     obtain ⟨_, _, _, hAn1, _, hEv1, _, _, _⟩ := hBalls A hA
@@ -102,7 +100,7 @@ theorem retained_critical_solution_data_with_fixed_analytic (hG : G.LieInput) (U
     have hT : Tendsto (fun B : lieForms (n := SequenceAverages.N0 S) hG => (q₀, B)) (𝓝 A) (𝓝 (q₀, A)) :=
       hParam.continuousAt.tendsto
     filter_upwards [hT.eventually hEv1] with B hB
-    rw [hMove, critical_value_only_current'] at hB
+    rw [hMove, CoreLean.WalkLocal.critical_value_only_current] at hB
     exact hB
 
 

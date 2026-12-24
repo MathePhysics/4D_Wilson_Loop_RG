@@ -1,4 +1,8 @@
-import CoreLean.NC7c
+module
+
+public import CoreLean.NC7c
+
+@[expose] public section
 
 /-! # `lem:near-cancellation`, Step 7 (part 4): the bilinear term as `T` plus the errors
 

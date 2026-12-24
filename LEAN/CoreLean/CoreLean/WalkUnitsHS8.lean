@@ -6,7 +6,11 @@ transposed walk terms `G'^T_ω`).
   `S_level_VP` with the locality on the sites of the blocks of `ptsQ` (`commE_transfer`, `commE_T_zero_off`, `sup_Ep`,
   `conv_Ep`, as in `units_ii_Ep_S`).
 -/
-import CoreLean.WalkUnitsHS7
+module
+
+public import CoreLean.WalkUnitsHS7
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

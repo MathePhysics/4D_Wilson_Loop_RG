@@ -1,4 +1,8 @@
-import CoreLean.WalkVectorDirichletGradientSeries
+module
+
+public import CoreLean.WalkVectorDirichletGradientSeries
+
+@[expose] public section
 
 /-! Weighted profiles with powers of the physical block spacing. -/
 

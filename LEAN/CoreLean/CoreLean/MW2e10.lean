@@ -1,4 +1,8 @@
-import CoreLean.MW2e9
+module
+
+public import CoreLean.MW2e9
+
+@[expose] public section
 
 /-! # `lem:minimiser-walks`(iv): the bound of a term `Δ^{(2)}_κ`
 

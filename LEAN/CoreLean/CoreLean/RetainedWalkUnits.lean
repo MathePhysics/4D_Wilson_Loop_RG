@@ -1,5 +1,9 @@
-import CoreLean.RetainedWalkCube
-import CoreLean.WalkScalarDirichletPropagatorBounds
+module
+
+public import CoreLean.RetainedWalkCube
+public import CoreLean.WalkScalarDirichletPropagatorBounds
+
+@[expose] public section
 
 /-! The four norm estimates of the retained scalar walk factors. -/
 

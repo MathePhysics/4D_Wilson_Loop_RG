@@ -1,7 +1,11 @@
-import CoreLean.CubeDirection
-import CoreLean.CubeInner
-import CoreLean.SS4a
-import CoreLean.LocalUnitsProof
+module
+
+public import CoreLean.CubeDirection
+public import CoreLean.CubeInner
+public import CoreLean.SS4a
+public import CoreLean.LocalUnitsProof
+
+@[expose] public section
 
 /-! # `prop:cube-gauge`, CG4f: the Hölder bound of `∇𝔥` on `□^{∼4}`
 

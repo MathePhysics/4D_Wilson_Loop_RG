@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Proof.LatticeSymmetry
-import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.ProductPi
+module
+
+public import CoreLean.WilsonLoop.Proof.LatticeSymmetry
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.ProductPi
+
+@[expose] public section
 
 /-!
 # The lattice theory is invariant under the symmetries of the lattice

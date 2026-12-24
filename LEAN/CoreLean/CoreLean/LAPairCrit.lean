@@ -1,5 +1,8 @@
-import CoreLean.LAPairStep
-import CoreLean.LAIIFC5
+module
+
+public import CoreLean.LAPairStep
+
+@[expose] public section
 
 /-! # The critical configuration of a pair of the step
 

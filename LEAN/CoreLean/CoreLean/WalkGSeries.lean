@@ -14,9 +14,13 @@
 
 The form `Rπ` of the remainder is the core's `R_G` acting on the forms with values in `𝔤`.
 -/
-import CoreLean.WalkBlockInterp
-import CoreLean.WalksG
-import CoreLean.CompressedInverse
+module
+
+public import CoreLean.WalkBlockInterp
+public import CoreLean.WalksG
+public import CoreLean.CompressedInverse
+
+@[expose] public section
 
 open Matrix
 open scoped Matrix.Norms.L2Operator

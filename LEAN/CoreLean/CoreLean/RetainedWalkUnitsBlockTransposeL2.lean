@@ -1,6 +1,10 @@
-import CoreLean.RetainedWalkUnitsBlockL2
-import CoreLean.WalkUnitsL2TT
-import CoreLean.PropagatorsCorRightKernel
+module
+
+public import CoreLean.RetainedWalkUnitsBlockL2
+public import CoreLean.WalkUnitsL2TT
+public import CoreLean.PropagatorsCorRightKernel
+
+@[expose] public section
 
 /-! Trace transposition in physical block Hilbert–Schmidt norms. -/
 namespace CoreLean.WalkLocal

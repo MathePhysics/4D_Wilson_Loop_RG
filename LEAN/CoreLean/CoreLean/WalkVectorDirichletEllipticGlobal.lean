@@ -1,4 +1,8 @@
-import CoreLean.WalkVectorDirichletEllipticTranspose
+module
+
+public import CoreLean.WalkVectorDirichletEllipticTranspose
+
+@[expose] public section
 
 /-! Transfer of the transposed elliptic bound to the original walk blocks. -/
 

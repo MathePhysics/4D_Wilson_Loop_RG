@@ -1,6 +1,10 @@
-import CoreLean.Algebra
-import CoreLean.OpNorm
-import CoreLean.WalkProjI
+module
+
+public import CoreLean.Algebra
+public import CoreLean.OpNorm
+public import CoreLean.WalkProjI
+
+@[expose] public section
 
 /-! The operator norm loss for transposition in the trace pairing. -/
 

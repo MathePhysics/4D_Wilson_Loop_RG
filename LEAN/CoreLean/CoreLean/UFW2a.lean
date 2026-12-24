@@ -1,4 +1,8 @@
-import CoreLean.UnitFormWalksII
+module
+
+public import CoreLean.UnitFormWalksII
+
+@[expose] public section
 
 /-! # `lem:unit-form-walks`(ii) for the radii at most `R_X`
 

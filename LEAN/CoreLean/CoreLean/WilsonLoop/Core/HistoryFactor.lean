@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.Core.TermConstruction
+module
+
+public import CoreLean.WilsonLoop.Core.TermConstruction
+
+@[expose] public section
 
 /-!
 # The factor of a history — `exp(c A(φ_n, U_n))` times the function under the operation

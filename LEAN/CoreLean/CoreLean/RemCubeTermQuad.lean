@@ -1,5 +1,9 @@
-import CoreLean.RemCubeQuad
-import CoreLean.DetHolo
+module
+
+public import CoreLean.RemCubeQuad
+public import CoreLean.DetHolo
+
+@[expose] public section
 
 /-! # The cube terms are holomorphic at the quadruples of a family
 

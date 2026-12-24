@@ -1,5 +1,9 @@
-import CoreLean.KindsWeightedT
-import CoreLean.SFShellDecay
+module
+
+public import CoreLean.KindsWeightedT
+public import CoreLean.SFShellDecay
+
+@[expose] public section
 
 /-!
 # `lem:kinds-weighted`: the comparisons `eq:kinds-norms`

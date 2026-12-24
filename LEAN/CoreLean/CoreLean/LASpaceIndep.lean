@@ -1,5 +1,8 @@
-import CoreLean.LAFourthSpace
-import CoreLean.LAPairRepInst
+module
+
+public import CoreLean.LAFourthSpace
+
+@[expose] public section
 
 /-! # The potential at a pair does not depend on the real part or the forms of its representative
 

@@ -1,5 +1,8 @@
-import CoreLean.GridCellsPi
-import CoreLean.GridCellBase
+module
+
+public import CoreLean.GridCellsPi
+
+@[expose] public section
 
 /-! # The cells of `π_n` and their images under a grid map
 

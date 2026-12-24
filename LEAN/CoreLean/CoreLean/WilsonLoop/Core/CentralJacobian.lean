@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.Core.RealUnitAverage
-import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.Determinant
-import Mathlib.Analysis.Calculus.LineDeriv.Basic
+module
+
+public import CoreLean.WilsonLoop.Core.RealUnitAverage
+public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.Determinant
+public import Mathlib.Analysis.Calculus.LineDeriv.Basic
+
+@[expose] public section
 
 /-!
 # The central bond of one coarse bond — the factor `det(I - (L q_c)⁻¹ K_c)`

@@ -1,7 +1,11 @@
-import CoreLean.NearDerivIIIPair
-import CoreLean.NearDerivTrivial
-import CoreLean.RetainedSupportCovariance
-import CoreLean.RetainedSupportMovedMinimiserUniform
+module
+
+public import CoreLean.NearDerivIIIPair
+public import CoreLean.NearDerivTrivial
+public import CoreLean.RetainedSupportCovariance
+public import CoreLean.RetainedSupportMovedMinimiserUniform
+
+@[expose] public section
 
 /-! # `prop:near-derivatives`(iii): the configurations of gauge-related real data
 

@@ -1,6 +1,10 @@
-import CoreLean.WalkVectorDirichletEllipticTranspose
-import CoreLean.WalkVectorDirichletHolderTransposeProjection
-import CoreLean.WalkVectorDirichletHolderSourceFactor
+module
+
+public import CoreLean.WalkVectorDirichletEllipticTranspose
+public import CoreLean.WalkVectorDirichletHolderTransposeProjection
+public import CoreLean.WalkVectorDirichletHolderSourceFactor
+
+@[expose] public section
 
 /-! Hölder estimates for the transposed elliptic commutator. -/
 

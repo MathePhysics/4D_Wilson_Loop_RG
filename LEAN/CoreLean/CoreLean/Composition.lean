@@ -16,7 +16,11 @@ proof. The core's `|p_i + ⋯ + p_n| ≤ S` for `2 ≤ i ≤ n` are the partial 
 none); `W ≤ e^{-(1-α)δD}` for every lower bound `D` of the lengths of the chains, in particular for the
 core's infimum `d_𝐗`.
 -/
-import CoreLean.ParameterWalks
+module
+
+public import CoreLean.ParameterWalks
+
+@[expose] public section
 
 open Finset
 

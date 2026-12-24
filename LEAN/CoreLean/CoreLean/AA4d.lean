@@ -1,5 +1,9 @@
-import CoreLean.AA4c
-import CoreLean.SA2j
+module
+
+public import CoreLean.AA4c
+public import CoreLean.SA2j
+
+@[expose] public section
 
 /-! # `lem:argument-admissible`(ii), AA4d: the bounds of `K`, `ψ`, `p` in the unit `a_j`
 

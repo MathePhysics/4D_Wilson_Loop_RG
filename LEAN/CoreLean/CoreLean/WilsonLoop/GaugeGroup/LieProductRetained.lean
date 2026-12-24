@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.GaugeGroup.HaarDensity
-import CoreLean.WilsonLoop.GaugeGroup.LieProduct
+module
+
+public import CoreLean.WilsonLoop.GaugeGroup.HaarDensity
+public import CoreLean.WilsonLoop.GaugeGroup.LieProduct
+
+@[expose] public section
 
 /-!
 # The function `Ψ` on `𝔤` and upstream's `RetainedUnit.psiL` — derivative and inverse

@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.Statement
+module
+
+public import CoreLean.WilsonLoop.Statement
+
+@[expose] public section
 
 /-!
 # Theorem 1.5 of [WL] from the three theorems on which its proof rests

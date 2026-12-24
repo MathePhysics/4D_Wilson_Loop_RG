@@ -1,4 +1,9 @@
-import CoreLean.LACubeScale7
+module
+
+public import CoreLean.GridFam
+public import CoreLean.LACubeScale2
+
+@[expose] public section
 
 /-! # The constituent of a cube reads the field on its cube
 

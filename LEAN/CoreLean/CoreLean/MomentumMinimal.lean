@@ -9,9 +9,14 @@ The proof is by a dual vector instead of the core's limit `ε → 0`: for `c ⊥
 `∂(l)`, and `a*H₀a ≥ 2 Re v*a - |v|²/Δ` gives `F(a) ≥ 2 Re c*b - c*Φc`; with `c = Φ⁻¹(b - τ∂¹)`, `τ = (∂¹)*Φ⁻¹b/S`, this is the
 value. It is attained at `a(l) = v(l)/Δ(l) + α(l)∂(l)`, `α(l₀)u(l₀) = τ`, on which `F` does not see the multiples of `∂(l)`.
 -/
-import CoreLean.TacticBase
-import Mathlib.Analysis.CStarAlgebra.Classes
-import Mathlib.Algebra.BigOperators.Field
+module
+
+public import Mathlib.Analysis.Complex.Basic
+public import CoreLean.TacticBase
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Algebra.BigOperators.Field
+
+@[expose] public section
 
 open Complex
 
@@ -38,12 +43,6 @@ def nsq (x : Fin 4 → ℂ) : ℝ := ∑ μ, ‖x μ‖ ^ 2
 def ip (x y : Fin 4 → ℂ) : ℂ := ∑ μ, starRingEnd ℂ (x μ) * y μ
 
 lemma nsq_nonneg (x : Fin 4 → ℂ) : 0 ≤ nsq x := Finset.sum_nonneg fun _ _ => by positivity
-
-lemma conj_mul_self' (z : ℂ) : starRingEnd ℂ z * z = (‖z‖ : ℂ) ^ 2 := by
-  rw [← Complex.ofReal_pow, Complex.sq_norm, Complex.normSq_eq_conj_mul_self]
-
-lemma mul_conj' (z : ℂ) : z * starRingEnd ℂ z = (‖z‖ : ℂ) ^ 2 := by
-  rw [mul_comm, conj_mul_self']
 
 /-- The Lagrange identity. -/
 lemma lagrange (x y : Fin 4 → ℂ) :
@@ -155,7 +154,7 @@ theorem fibre_min (D w : ι → Fin 4 → ℂ) (d b : Fin 4 → ℂ) (u : ι →
   have hdc : ip d c = 0 := by
     have hS' : (S : ℂ) = ∑ μ, starRingEnd ℂ (d μ) * d μ / (φ μ : ℂ) := by
       rw [hSdef]; unfold SF; push_cast
-      exact Finset.sum_congr rfl fun μ _ => by rw [conj_mul_self']
+      exact Finset.sum_congr rfl fun μ _ => by rw [Complex.conj_mul']
     have e : ip d c = P - τ * S := by
       rw [hS', Finset.mul_sum, hP, ← Finset.sum_sub_distrib]
       unfold ip
@@ -187,7 +186,7 @@ theorem fibre_min (D w : ι → Fin 4 → ℂ) (d b : Fin 4 → ℂ) (u : ι →
       ring
     rw [e, hdc, map_zero, mul_zero, add_zero, hQ]
     push_cast
-    exact Finset.sum_congr rfl fun μ _ => by rw [conj_mul_self']
+    exact Finset.sum_congr rfl fun μ _ => by rw [Complex.conj_mul']
   -- `Q = V`
   have hQV : Q = VF D w d b := by
     rw [VF_eq D w d b hφ hS]
@@ -198,12 +197,12 @@ theorem fibre_min (D w : ι → Fin 4 → ℂ) (d b : Fin 4 → ℂ) (u : ι →
       refine Finset.sum_congr rfl fun μ _ => ?_
       simp only [hc, map_div₀, map_sub, map_mul, Complex.conj_ofReal]
       have := hφC μ
-      rw [← conj_mul_self' (b μ)]
+      rw [← Complex.conj_mul' (b μ)]
       field_simp
     have e2 : starRingEnd ℂ τ * P = ((‖P‖ ^ 2 / S : ℝ) : ℂ) := by
       rw [hτ, map_div₀, Complex.conj_ofReal]
       push_cast
-      rw [← conj_mul_self' P]
+      rw [← Complex.conj_mul' P]
       field_simp
     rw [e2, hcb] at e
     exact_mod_cast e
@@ -239,7 +238,7 @@ theorem fibre_min (D w : ι → Fin 4 → ℂ) (d b : Fin 4 → ℂ) (u : ι →
         · rw [hφdef]; unfold phiF; push_cast; rw [Finset.mul_sum]
           refine Finset.sum_congr rfl fun l _ => ?_
           simp only [hv]
-          rw [← mul_conj' (w l μ)]
+          rw [← Complex.mul_conj' (w l μ)]
           have := hΔC l
           field_simp
         · exact Finset.sum_congr rfl fun l _ => by ring

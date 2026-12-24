@@ -1,7 +1,11 @@
-import CoreLean.RetainedConstraintRemainder
-import CoreLean.RetainedConstraintRemainderJoint
-import CoreLean.RetainedLinearisingLieRemainder
-import CoreLean.RetainedLinearisingPairJoint
+module
+
+public import CoreLean.RetainedConstraintRemainder
+public import CoreLean.RetainedConstraintRemainderJoint
+public import CoreLean.RetainedLinearisingLieRemainder
+public import CoreLean.RetainedLinearisingPairJoint
+
+@[expose] public section
 
 /-! Common constraint remainder data on the retained pair chart. -/
 

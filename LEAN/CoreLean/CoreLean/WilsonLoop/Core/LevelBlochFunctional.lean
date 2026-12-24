@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.BlochNormalisation
-import CoreLean.WilsonLoop.Core.LevelOperators
+module
+
+public import CoreLean.WilsonLoop.Core.BlochNormalisation
+public import CoreLean.WilsonLoop.Core.LevelOperators
+
+@[expose] public section
 
 /-!
 # The functionals of the levels of the chain on the Bloch cosets

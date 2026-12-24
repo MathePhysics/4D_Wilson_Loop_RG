@@ -1,7 +1,11 @@
-import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Compression
-import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ProjCompress
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Determinant
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Intertwine
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Compression
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ProjCompress
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Determinant
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Intertwine
+
+@[expose] public section
 
 /-!
 # Compressions transported by a linear isometry

@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Pow.Integral
-import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.CubicLattice
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Pow.Integral
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.CubicLattice
+
+@[expose] public section
 
 /-!
 # The distance of a momentum to the lattice `2π ℤ^d` of the periods

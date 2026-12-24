@@ -1,6 +1,10 @@
-import CoreLean.RetainedSupportComparison
-import CoreLean.RetainedTwoMovesGauge
-import CoreLean.RetainedSupportMovedMinimiser
+module
+
+public import CoreLean.RetainedSupportComparison
+public import CoreLean.RetainedTwoMovesGauge
+public import CoreLean.RetainedSupportMovedMinimiser
+
+@[expose] public section
 
 /-! Two moves on a support, including the exterior data. -/
 
@@ -19,12 +23,6 @@ local notation "Cfg[" S "]" => Config N (SequenceAverages.N0 S)
 local notation "Forms[" S "]" => Form1 N (SequenceAverages.N0 S)
 local notation "Rows[" S "]" => LBond S → Mat
 local notation "Torus[" S "]" => Tor (ellT (SeqDom.L S) (SeqDom.mT S))
-
-private theorem support_two_moves_spacing_bound (S : SeqDom) (U : Cfg[S]) (A : Forms[S]) {t : ℝ}
-    (hA : landauFieldNorm U (fun _ => 1) A ≤ t) (i : Fin 4) (x : Fine[S]) :
-    vectorBlockSpacing S x * ‖A i x‖ ≤ t := by
-  have h := (landauValue_sample_le (fun _ => 1) (-1) A i x).trans ((le_max_left _ _).trans hA)
-  simpa only [landauSiteWeight, one_mul, neg_neg, Real.rpow_one] using h
 
 /-- Two joined supported moves obey the quantitative difference bound and
 the local relative-gauge estimate on each determining block. -/
@@ -104,12 +102,12 @@ theorem retained_support_two_moves (G : GaugeGroup N) (hGc : IsClosed G.mats) (h
         S.sp_mono (i := 0) (Nat.zero_le (S.toDomSeq.sc x))
     rw [norm_smul, aC, Complex.norm_real, Real.norm_of_nonneg (a0_pos S).le]
     exact (mul_le_mul_of_nonneg_right hSpacing (norm_nonneg _)).trans
-      ((support_two_moves_spacing_bound S U K hK i x).trans (min_le_left _ _))
+      ((CoreLean.RetainedVariational.complexCurrent_value_le_of_fieldNorm S U K hK i x).trans (min_le_left _ _))
   have hScaled (i : Fin 4) (x : Fine[S]) (hx : S.ef x ∈ S.Δy p.val) :
       a * ‖K₁ i x‖ ≤ rGauge / 2 ∧ a * ‖K₂ i x‖ ≤ rGauge / 2 := by
     rw [show a = vectorBlockSpacing S x from (determiningBlock_local_spacing S p x hx).symm]
-    exact ⟨(support_two_moves_spacing_bound S U K₁ hK₁ i x).trans (min_le_right _ _),
-      (support_two_moves_spacing_bound S U K₂ hK₂ i x).trans (min_le_right _ _)⟩
+    exact ⟨(CoreLean.RetainedVariational.complexCurrent_value_le_of_fieldNorm S U K₁ hK₁ i x).trans (min_le_right _ _),
+      (CoreLean.RetainedVariational.complexCurrent_value_le_of_fieldNorm S U K₂ hK₂ i x).trans (min_le_right _ _)⟩
   have hGeo := hGeometry S hS U α hα hα' hU hPla p K₁ K₂ η hη
     (hFine K₁ hK₁) (hFine K₂ hK₂) (fun i x hx _ => hScaled i x hx) hValue
   exact ⟨(hSegment z hz).2.2, hGeo.1, fun x hx => ⟨hFirst x hx, hGeo.2 x hx⟩⟩

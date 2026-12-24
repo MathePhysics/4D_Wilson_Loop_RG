@@ -1,4 +1,8 @@
-import CoreLean.SS7b
+module
+
+public import CoreLean.SS7b
+
+@[expose] public section
 
 /-! # `prop:space-stability`(ii), SS7c: the shifted term
 

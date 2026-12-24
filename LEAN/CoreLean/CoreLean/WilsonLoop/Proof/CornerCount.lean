@@ -1,5 +1,9 @@
-import Mathlib.Data.List.GetD
-import CoreLean.WilsonLoop.Proof.Segments
+module
+
+public import Mathlib.Data.List.GetD
+public import CoreLean.WilsonLoop.Proof.Segments
+
+@[expose] public section
 
 /-!
 # The number of corners of a loop

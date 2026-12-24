@@ -9,7 +9,11 @@ the radius `R - 1 ≥ R/2` about the points of `[0, 1]` bounds the derivative. `
 the core, with `κ' = (11/10)κ`, `ε = 2^{12}ε'_H`, and `Rε_Δ = ε'_H`; its hypotheses on `H'` and `H'' - H'` are those
 which `lem:activity-sum`(i) and `lem:threshold-differences`(i) give.
 -/
-import CoreLean.ClusterGrid
+module
+
+public import CoreLean.ClusterGrid
+
+@[expose] public section
 
 open Finset Metric
 

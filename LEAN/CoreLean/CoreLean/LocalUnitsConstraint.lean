@@ -1,5 +1,9 @@
-import CoreLean.WalkVecConstr
-import CoreLean.WalkConstrLocal
+module
+
+public import CoreLean.WalkVecConstr
+public import CoreLean.WalkConstrLocal
+
+@[expose] public section
 
 /-! # `lem:local-units`(iii): the constraint term of `lem:vector-commutator` with the kernel bound near the bond
 

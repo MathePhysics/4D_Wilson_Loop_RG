@@ -8,7 +8,11 @@ differences of `h_□` along the bonds, in the form used by `lem:walk-factor`(ii
 * `hW_first`: `|h_□(x ± e_μ) - h_□(x)| ≤ C₁a₀/(Ma_j)`; `hW_second`: `|h_□(x + e_μ) + h_□(x - e_μ) - 2h_□(x)| ≤
   C₂a₀²/(Ma_j)²`, with `C₁`, `C₂` depending on `L` only (`pu_lip`, `pu_second`, `prof_lip`, `prof_second`).
 -/
-import CoreLean.WalkCommutatorFine
+module
+
+public import CoreLean.WalkCommutatorFine
+
+@[expose] public section
 
 open Set
 

@@ -1,4 +1,8 @@
-import CoreLean.RetainedWalkUnitsHolder
+module
+
+public import CoreLean.RetainedWalkUnitsHolder
+
+@[expose] public section
 
 /-! Block Hilbert–Schmidt estimates for the scalar walk factors. -/
 
@@ -150,7 +154,7 @@ theorem retained_walk_unit_blockL2_sum {ι : Type*} (s : Finset ι) (y : Bp S) (
 
 theorem retained_walk_unit_blockL2_le_family {ι : Type*} [Fintype ι]
     (y : Bp S) (u : ι → J) (i : ι) : physicalScalarBlockL2 y (u i) ≤ physicalScalarFamilyBlockL2 y u :=
-  le_sqrt_sum_sq _ i (retained_walk_unit_blockL2_nonneg y (u i))
+  le_sqrt_sum_sq (fun κ => physicalScalarBlockL2 y (u κ)) i (retained_walk_unit_blockL2_nonneg y (u i))
 
 theorem retained_walk_unit_blockL2_of_pointwise (y : Bp S) (u v : J) {C : ℝ} (hC : 0 ≤ C)
     (h : ∀ z ∈ block[y], hs (u z) ≤ C * hs (v z)) :

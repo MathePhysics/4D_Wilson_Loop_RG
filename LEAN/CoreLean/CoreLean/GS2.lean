@@ -1,4 +1,8 @@
-import CoreLean.GS1
+module
+
+public import CoreLean.GS1
+
+@[expose] public section
 
 /-! # `lem:g-walks`: the block bound of `𝒵^{ρ′}_□` in `□̃⁶` and its locality
 

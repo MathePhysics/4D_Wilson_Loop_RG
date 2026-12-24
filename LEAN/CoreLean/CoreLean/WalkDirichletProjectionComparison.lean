@@ -1,6 +1,10 @@
-import CoreLean.WalkDirichletProjectionExteriorChain
-import CoreLean.WalkDirichletProjectionMiddle
-import CoreLean.WalkProjIII
+module
+
+public import CoreLean.WalkDirichletProjectionExteriorChain
+public import CoreLean.WalkDirichletProjectionMiddle
+public import CoreLean.WalkProjIII
+
+@[expose] public section
 
 /-! The five-term differentiated projection comparison. -/
 

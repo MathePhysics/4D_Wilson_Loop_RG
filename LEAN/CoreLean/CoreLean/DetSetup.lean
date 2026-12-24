@@ -1,4 +1,8 @@
-import CoreLean.WalkConn
+module
+
+public import CoreLean.WalkConn
+
+@[expose] public section
 
 /-!
 # `lem:determinant-polymers`: the cubes of the grid and of the bonds

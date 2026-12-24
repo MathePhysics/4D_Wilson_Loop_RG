@@ -1,4 +1,8 @@
-import CoreLean.MW2e1
+module
+
+public import CoreLean.MW2e1
+
+@[expose] public section
 
 /-! # `lem:minimiser-walks`(iv): the region of a layer bond near a cube
 

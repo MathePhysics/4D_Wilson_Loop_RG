@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.Core.CentralJacobian
-import CoreLean.WilsonLoop.Core.FluctuationChart
-import CoreLean.WilsonLoop.GaugeGroup.HaarDensityGroupLaw
+module
+
+public import CoreLean.WilsonLoop.Core.CentralJacobian
+public import CoreLean.WilsonLoop.Core.FluctuationChart
+public import CoreLean.WilsonLoop.GaugeGroup.HaarDensityGroupLaw
+
+@[expose] public section
 
 /-!
 # The Jacobian of the coordinates of the fluctuation

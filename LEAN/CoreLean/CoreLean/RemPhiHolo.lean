@@ -1,5 +1,9 @@
-import CoreLean.NearActionAnalytic
-import CoreLean.RemPhiLocal
+module
+
+public import CoreLean.NearActionAnalytic
+public import CoreLean.RemPhiLocal
+
+@[expose] public section
 
 /-! # `Φ_□` is holomorphic in the field
 

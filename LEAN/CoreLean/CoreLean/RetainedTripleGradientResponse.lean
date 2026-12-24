@@ -1,5 +1,9 @@
-import CoreLean.RetainedTripleGradientJoint
-import CoreLean.RetainedTripleFixedDecay
+module
+
+public import CoreLean.RetainedTripleGradientJoint
+public import CoreLean.RetainedTripleFixedDecay
+
+@[expose] public section
 
 /-! The physical Green bounds transferred from the exact gradient sources. -/
 

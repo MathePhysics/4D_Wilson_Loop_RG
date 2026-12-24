@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Compression
-import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.NormDet
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Compression
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.NormDet
+
+@[expose] public section
 
 /-!
 # The minimum of a positive definite form under a linear constraint

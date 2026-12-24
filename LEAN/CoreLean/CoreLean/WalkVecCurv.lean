@@ -7,8 +7,12 @@ into `Δ'(𝐔)A_b`, and `norm_hessOp'_le` bounds it with `m₀ = 2|a|m sup‖A�
 
 * `hessOp'_zero`, `hessOp'_smul`; `comm_hessOp'_eq`; `comm_curv_bound`.
 -/
-import CoreLean.HessianBound
-import CoreLean.CubicGradient
+module
+
+public import CoreLean.HessianBound
+public import CoreLean.CubicGradient
+
+@[expose] public section
 
 open Matrix Complex
 open scoped Matrix.Norms.L2Operator

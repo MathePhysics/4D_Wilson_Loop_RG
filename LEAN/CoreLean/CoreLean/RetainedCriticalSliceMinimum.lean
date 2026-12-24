@@ -1,6 +1,10 @@
-import CoreLean.RetainedCriticalSliceDerivative
-import CoreLean.RetainedCriticalSliceMembership
-import CoreLean.RetainedCriticalSliceHessian
+module
+
+public import CoreLean.RetainedCriticalSliceDerivative
+public import CoreLean.RetainedCriticalSliceMembership
+public import CoreLean.RetainedCriticalSliceHessian
+
+@[expose] public section
 
 /-! Integrating the positive Hessian gives the strict minimum on the physical slice. -/
 

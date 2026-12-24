@@ -1,5 +1,9 @@
-import CoreLean.BlockInverseProj
-import CoreLean.BlockWalksFinal
+module
+
+public import CoreLean.BlockInverseProj
+public import CoreLean.BlockWalksFinal
+
+@[expose] public section
 
 /-! # `lem:block-inverse-walks`, (P2), (P3): the complement terms
 

@@ -9,7 +9,11 @@ of `e^{isηA}U` is `E₁E₂ U(∂p) E₃E₄` with `E_k = e^{isηB_k}`, whose d
 the derivative of `1 - tr Re U(∂p)` is `η² tr((D_U A)(p) Im U(∂p))`; since `(D_U A)(p) ∈ 𝔤^c`,
 `Im` may be replaced by `π Im`, and `lem:covariance`(i) gives `⟨A, D^*_U F(U)⟩`.
 -/
-import CoreLean.Psi
+module
+
+public import CoreLean.Psi
+
+@[expose] public section
 
 open NormedSpace Complex
 open scoped Matrix.Norms.L2Operator

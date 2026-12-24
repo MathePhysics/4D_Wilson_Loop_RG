@@ -1,6 +1,10 @@
-import CoreLean.LACubeZeta
-import CoreLean.CubeAsm10
-import CoreLean.DomainSum
+module
+
+public import CoreLean.LACubeZeta
+public import CoreLean.CubeAsm10
+public import CoreLean.DomainSum
+
+@[expose] public section
 
 /-! # The sum of a cube constituent: finiteness and the split
 

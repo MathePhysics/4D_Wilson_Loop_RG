@@ -1,5 +1,9 @@
-import CoreLean.ParamOps
-import CoreLean.LocalUnitsUnits
+module
+
+public import CoreLean.ParamOps
+public import CoreLean.LocalUnitsUnits
+
+@[expose] public section
 
 /-!
 # `prop:parameter-field`(ii): the triple of the operators with parameters

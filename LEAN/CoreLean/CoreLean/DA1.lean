@@ -1,8 +1,12 @@
-import CoreLean.SS1
-import CoreLean.NearActionAnalytic
-import CoreLean.NearActionTerm
-import CoreLean.HessianExpansion
-import CoreLean.WalkBondAd
+module
+
+public import CoreLean.SS1
+public import CoreLean.NearActionAnalytic
+public import CoreLean.NearActionTerm
+public import CoreLean.HessianExpansion
+public import CoreLean.WalkBondAd
+
+@[expose] public section
 
 /-! # `lem:direct-action`, DA1: the summand of a plaquette near the identity
 

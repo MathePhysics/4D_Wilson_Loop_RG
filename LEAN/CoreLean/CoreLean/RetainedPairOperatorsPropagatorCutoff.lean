@@ -1,4 +1,8 @@
-import CoreLean.RetainedPropagatorCorollary
+module
+
+public import CoreLean.RetainedPropagatorCorollary
+
+@[expose] public section
 
 /-! Preserve the propagator witnesses while reducing the common cutoff. -/
 namespace CoreLean.WalkLocal

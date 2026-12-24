@@ -1,5 +1,9 @@
-import Mathlib.MeasureTheory.Function.Jacobian
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.DiffeomorphOn
+module
+
+public import Mathlib.MeasureTheory.Function.Jacobian
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.DiffeomorphOn
+
+@[expose] public section
 
 /-!
 # The change of variables under a diffeomorphism of open sets

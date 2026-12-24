@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Compression
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Unitary
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Compression
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Unitary
+
+@[expose] public section
 
 /-!
 # The compression of an operator by an orthogonal projection, as an operator of the whole space

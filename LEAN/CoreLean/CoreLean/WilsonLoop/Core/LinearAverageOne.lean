@@ -1,7 +1,11 @@
-import CoreLean.ActionTorus
-import CoreLean.WilsonLoop.Core.LayerBondBridge
-import CoreLean.WilsonLoop.Core.LevelAverage
-import CoreLean.WilsonLoop.Lattice.ConfigCastGroup
+module
+
+public import CoreLean.ActionTorus
+public import CoreLean.WilsonLoop.Core.LayerBondBridge
+public import CoreLean.WilsonLoop.Core.LevelAverage
+public import CoreLean.WilsonLoop.Lattice.ConfigCastGroup
+
+@[expose] public section
 
 /-!
 # The linear average at the trivial configuration is the average `Q_j`

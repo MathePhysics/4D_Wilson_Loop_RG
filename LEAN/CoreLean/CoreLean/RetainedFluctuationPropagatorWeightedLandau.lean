@@ -1,6 +1,10 @@
-import CoreLean.RetainedFluctuationPropagatorFromLandau
-import CoreLean.RetainedFluctuationPropagatorUniformConstant
-import CoreLean.RetainedLandauOperatorsWeightedPair
+module
+
+public import CoreLean.RetainedFluctuationPropagatorFromLandau
+public import CoreLean.RetainedFluctuationPropagatorUniformConstant
+public import CoreLean.RetainedLandauOperatorsWeightedPair
+
+@[expose] public section
 
 /-! The fluctuation theorem from the common Landau pair data. -/
 

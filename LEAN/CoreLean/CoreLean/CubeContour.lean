@@ -1,5 +1,9 @@
-import CoreLean.CubeSites
-import CoreLean.ContourGauge
+module
+
+public import CoreLean.CubeSites
+public import CoreLean.ContourGauge
+
+@[expose] public section
 
 /-! # `prop:cube-gauge`, CG1: the gauge of contours at a representative
 
@@ -125,7 +129,7 @@ theorem pairConfig_norm_le {hG : G.LieInput} {Q : PairSetting hG S} {j : ℕ} {h
     rw [hn] at h1 h2
     exact ⟨h1.trans (hc _), h2.trans (hc _)⟩
   · simp only [inv_one, Units.val_one]
-    exact ⟨opNorm_one_le'.trans hc1, opNorm_one_le'.trans hc1⟩
+    exact ⟨CoreLean.norm_one_mat_le.trans hc1, CoreLean.norm_one_mat_le.trans hc1⟩
 
 /-- **CG1 at a representative**: in the gauge of the contours of the tree from the corner site of `□₀`,
 `1 + ‖𝐔^u(b) − id‖ ≤ (1 + c^{8ℓ}ε)^{3ℓ}` on the bonds of `□₀`, `ℓ = 12L^{m_M+n}`, `ε = √Nα'₀(a₀/a_{n+1})²`. -/

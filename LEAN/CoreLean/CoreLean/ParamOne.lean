@@ -1,4 +1,8 @@
-import CoreLean.ParamLocalisationD
+module
+
+public import CoreLean.ParamLocalisationD
+
+@[expose] public section
 
 /-! # `lem:remainder-local`(i), RL3-2: the operators with parameters at `s = (1, …, 1)`
 

@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.Core.RegularFields
+module
+
+public import CoreLean.WilsonLoop.Core.RegularFields
+
+@[expose] public section
 
 /-!
 # No bonds or plaquettes in the empty set

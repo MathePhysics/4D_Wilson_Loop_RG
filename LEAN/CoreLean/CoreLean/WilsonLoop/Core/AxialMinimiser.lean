@@ -1,8 +1,12 @@
-import CoreLean.WilsonLoop.Core.AxialGauge
-import CoreLean.WilsonLoop.Core.CriticalCovariance
-import CoreLean.WilsonLoop.Core.CubeTest
-import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.MeasurableOrConst
-import CoreLean.WilsonLoop.GaugeGroup.Polish
+module
+
+public import CoreLean.WilsonLoop.Core.AxialGauge
+public import CoreLean.WilsonLoop.Core.CriticalCovariance
+public import CoreLean.WilsonLoop.Core.CubeTest
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.MeasurableOrConst
+public import CoreLean.WilsonLoop.GaugeGroup.Polish
+
+@[expose] public section
 
 /-!
 # The minimiser in the axial gauge, as a measurable function of the data

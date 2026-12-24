@@ -12,8 +12,12 @@ identity-theorem step is the hypothesis `hC` here, stated for all arguments; the
   of `T` (`real_preimage`);
 * `RD^*A' = RD^*A + RD^*H𝖣(A') = 0` if `RD^*A = 0` and `RD^*H = 0` (`gauge_condition`).
 -/
-import CoreLean.TacticBase
-import Mathlib.Analysis.Normed.Group.Defs
+module
+
+public import CoreLean.TacticBase
+public import Mathlib.Analysis.Normed.Group.Defs
+
+@[expose] public section
 
 noncomputable section
 

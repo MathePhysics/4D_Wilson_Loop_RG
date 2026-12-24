@@ -1,4 +1,8 @@
-import CoreLean.PropagatorsCorGaugeTrivialVectorHolder
+module
+
+public import CoreLean.PropagatorsCorGaugeTrivialVectorHolder
+
+@[expose] public section
 
 /-! Common physical vector bounds in the gauge-trivial alternative. -/
 

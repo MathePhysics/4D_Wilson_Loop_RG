@@ -1,4 +1,8 @@
-import CoreLean.RetainedLandauBoxSequence
+module
+
+public import CoreLean.RetainedLandauBoxSequence
+
+@[expose] public section
 
 /-! The auxiliary sequence with enough room for the fine current stencil. -/
 

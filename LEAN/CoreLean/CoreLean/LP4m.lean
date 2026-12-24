@@ -1,4 +1,8 @@
-import CoreLean.LP4l
+module
+
+public import CoreLean.LP4l
+
+@[expose] public section
 
 /-! # `lem:layer-pair`(iv), LP4m: holomorphy on `𝖲_□` in a parameter
 

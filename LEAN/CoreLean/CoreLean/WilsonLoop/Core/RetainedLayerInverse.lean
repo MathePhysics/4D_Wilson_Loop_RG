@@ -1,5 +1,9 @@
-import CoreLean.PairDirichletMinimiser
-import CoreLean.WilsonLoop.Core.CompressedInverseRetract
+module
+
+public import CoreLean.PairDirichletMinimiser
+public import CoreLean.WilsonLoop.Core.CompressedInverseRetract
+
+@[expose] public section
 
 /-!
 # Upstream's retained layer inverse is the compressed inverse on the retained bonds
@@ -188,7 +192,7 @@ theorem retainedLayerExtendL_eq_extendLayerData (ν : retainedLayerBonds S ΩD �
 /-- The multiplication of `L²(retained bonds; 𝔤^c)` by the square of the spacing `a_c²` of each
 bond, which converts the two rescalings of the retained layer problem into a model of the range of
 the compression. -/
-private def spacingSqUnit : (Module.End ℂ (L2 (retainedLayerBonds S ΩD) (lieCE hG)))ˣ where
+def spacingSqUnit : (Module.End ℂ (L2 (retainedLayerBonds S ΩD) (lieCE hG)))ˣ where
   val :=
     { toFun := fun μ ↦ WithLp.toLp 2 fun c ↦ (((c.val.ac ^ 2 : ℝ)) : ℂ) • μ.ofLp c
       map_add' := fun μ ν ↦ by ext c; simp [smul_add]

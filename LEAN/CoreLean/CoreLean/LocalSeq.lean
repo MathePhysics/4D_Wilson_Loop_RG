@@ -13,7 +13,11 @@ cells (`cellUnion_subset`, `mem_cellUnion`) and the triangle inequality.
 * `cellUnion`, `cellUnion_subset`, `mem_cellUnion`, `exists_out_of_not_mem_cellUnion`;
 * `LocalSpec` (the data and the margins), `LocalSpec.toSeqDom`.
 -/
-import CoreLean.SequencesTorus
+module
+
+public import CoreLean.SequencesTorus
+
+@[expose] public section
 
 open Set
 

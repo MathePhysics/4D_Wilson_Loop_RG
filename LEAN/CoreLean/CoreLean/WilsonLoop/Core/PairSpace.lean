@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.DerivedCondition
-import CoreLean.WilsonLoop.Core.DivergenceForm
+module
+
+public import CoreLean.WilsonLoop.Core.DerivedCondition
+public import CoreLean.WilsonLoop.Core.DivergenceForm
+
+@[expose] public section
 
 /-!
 # The space of pairs of a scale

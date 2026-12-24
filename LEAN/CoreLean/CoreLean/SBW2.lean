@@ -1,5 +1,9 @@
-import CoreLean.SBW1
-import CoreLean.WalkPiFacts
+module
+
+public import CoreLean.SBW1
+public import CoreLean.WalkPiFacts
+
+@[expose] public section
 
 /-! # `lem:scalar-block-inverse-walks`: the identity of `R_C`, the algebra
 

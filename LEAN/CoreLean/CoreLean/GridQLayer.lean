@@ -1,12 +1,19 @@
-import CoreLean.GridLocalUnits
-import CoreLean.RelativeAverageLinear
-import CoreLean.MultiscaleAverages
+module
+
+public import CoreLean.WilsonLoop.Core.SignedPermRelativeAverage
+public import CoreLean.RelativeAverageLinear
+public import CoreLean.MultiscaleAverages
+public import CoreLean.GridSupTFam
+
+@[expose] public section
 
 /-! # The averages `Q` of `1`-forms across lattices
 
 `relLog_agree`: the relative average of configurations and `1`-forms which agree on boxes agrees, hence (by
 `fderiv_eq_comp`, which needs no differentiability) its linear part `Q(𝐔)` does (`Qlin_agree`), and by induction on the
-levels the composite averages `Q_j(𝐔)` do (`Qcomp_agree`). -/
+levels the composite averages `Q_j(𝐔)` do (`Qcomp_agree`). `Qlin_agreeP`, `Qcomp_agreeP`: the same for configurations and
+`1`-forms which agree along a permutation `σ` of the directions, for `σ = 1` or if the transports from the ends of the bonds do
+not depend on the first path. -/
 
 open scoped Matrix.Norms.L2Operator
 
@@ -228,6 +235,45 @@ lemma Qlin_agree {n n' : ℕ} [NeZero n] [NeZero n'] {V : Config N n} {V' : Conf
   unfold Qlin
   rw [smul_apply, smul_apply, key]
 
+/-- **The linear parts `Q(𝐔)` of the relative averages along `σ`**: configurations and `1`-forms which agree along `σ` have the
+same `Q` at corresponding bonds, for `σ = 1` or if the transports from the two ends of the bond do not depend on the first
+path. -/
+lemma Qlin_agreeP {σ : Equiv.Perm (Fin 4)} {n n' : ℕ} [NeZero n] [NeZero n'] {V : Config N n} {V' : Config N n'} {y : Site n}
+    {y' : Site n'} {R : ℕ} (h : AgreeP σ V V' y y' R) (hh : ℕ) (hR : 7 * hh + 2 ≤ R) (hRn : 2 * (R : ℤ) < (n : ℤ))
+    (hRn' : 2 * (R : ℤ) < (n' : ℤ)) {B : Fin 4 → Site n → Mat} {B' : Fin 4 → Site n' → Mat}
+    (hB : ∀ v : Fin 4 → ℤ, (∀ i, |v i| ≤ (R : ℤ)) → ∀ μ, B' (σ μ) (ofs y' (v ∘ σ.symm)) = B μ (ofs y v)) (κ : Fin 4)
+    (hg : σ = 1 ∨ GoodAt V y hh ∧ GoodAt V (cPlus y κ hh) hh) :
+    Qlin V' y' (σ κ) hh B' = Qlin V y κ hh B := by
+  rcases hg with rfl | ⟨hg₀, hg₁⟩
+  · exact Qlin_agree h hh hR hRn hRn' hB κ
+  -- the permuted configuration and `1`-form agree with `V'` and `B'` on the box
+  have hBiso : ∀ w : Fin 4 → ℤ, (∀ i, |w i| ≤ (R : ℤ)) → ∀ μ,
+      B' μ (ofs y' w) = RetainedUnit.isoForm (dirP σ) 0 V B μ (ofs ((dirP σ).apply y) w) := by
+    intro w hw ν
+    obtain ⟨μ, rfl⟩ := σ.surjective ν
+    have hv : w = (w ∘ σ) ∘ σ.symm := by rw [Function.comp_assoc, Equiv.self_comp_symm, Function.comp_id]
+    have e : (dirP σ).inv (ofs ((dirP σ).apply y) w - 0) = ofs y (w ∘ σ) := by
+      rw [sub_zero, dirP_inv, dirP_apply]
+      funext i
+      simp [ofs]
+    have e1 : RetainedUnit.isoForm (dirP σ) 0 V B (σ μ) (ofs ((dirP σ).apply y) w) =
+        B (σ.symm (σ μ)) ((dirP σ).inv (ofs ((dirP σ).apply y) w - 0)) := rfl
+    rw [e1, e, Equiv.symm_apply_apply, ← hB (w ∘ σ) (fun i => hw _) μ, ← hv]
+  refine (Qlin_agree h.toOn hh hR hRn hRn' hBiso (σ κ)).trans ?_
+  -- the relative average of the permuted data near `B = 0`
+  have hev : (fun B' => relLog ((dirP σ).config 0 V) B' ((dirP σ).apply y) (σ κ) hh) ∘ (dirP σ).isoFormCLE 0 V =ᶠ[nhds 0]
+      fun B => relLog V B y κ hh := by
+    filter_upwards [(dirP σ).relLog_config_of_goodAt 0 y V κ hh rfl hg₀ hg₁] with B hB
+    rw [add_zero] at hB
+    exact hB
+  have h1 := ((dirP σ).isoFormCLE 0 V).comp_right_fderiv (𝕜 := ℂ)
+    (f := fun B' => relLog ((dirP σ).config 0 V) B' ((dirP σ).apply y) (σ κ) hh) (x := 0)
+  rw [map_zero] at h1
+  have e := congrArg (fun F : Form1 N n →L[ℂ] Mat => F B) (h1.symm.trans hev.fderiv_eq)
+  unfold Qlin
+  rw [smul_apply, smul_apply]
+  exact congrArg _ e
+
 end Lin
 
 section Comp
@@ -272,6 +318,76 @@ lemma Qcomp_agree (inN : GLN → Prop) (log : GLN → Mat) (U : Config N (nn hh 
     have h2 := hw' i
     show |Lz hh * v i + w i| ≤ _
     exact (abs_add_le _ _).trans (by omega)
+
+/-- `L^l R ≤ radL_l R`: the fine box of the radius `radL_l R` contains the points of the level `l` within `R`. -/
+lemma pow_mul_le_radL : ∀ (l R : ℕ), (2 * hh + 1) ^ l * R ≤ radL hh l R
+  | 0, R => by simp [radL]
+  | l + 1, R => by
+    refine le_trans ?_ (pow_mul_le_radL l ((2 * hh + 1) * R + 5 * hh + (2 * hh + 1) + 1))
+    rw [pow_succ, mul_assoc]
+    exact Nat.mul_le_mul_left _ (by omega)
+
+/-- **The composite averages `Q_l(𝐔)` along `σ`**: `Qcomp_agree` for configurations and `1`-forms which agree along `σ` on fine
+boxes, for `σ = 1` or if the transports of the averages of the levels below `l` from the sites of the fine box do not depend on
+the first path. -/
+lemma Qcomp_agreeP {σ : Equiv.Perm (Fin 4)} (U : Config N (nn hh m k 0))
+    (U' : Config N (nn hh m' k' 0)) (A : Form1 N (nn hh m k 0)) (A' : Form1 N (nn hh m' k' 0))
+    (K₀ : ℕ) (hsm : ∀ j < K₀, 2 * ((7 * hh + 2 : ℕ) : ℤ) < (nn hh m k j : ℤ))
+    (hsm' : ∀ j < K₀, 2 * ((7 * hh + 2 : ℕ) : ℤ) < (nn hh m' k' j : ℤ)) :
+    ∀ (l : ℕ), l ≤ k → l ≤ k' → l ≤ K₀ → ∀ (y : Site (nn hh m k l)) (y' : Site (nn hh m' k' l)) (R : ℕ),
+      AgreeP σ U U' (upN hh m k l y) (upN hh m' k' l y') (radL hh l R) →
+      (∀ v : Fin 4 → ℤ, (∀ i, |v i| ≤ (radL hh l R : ℤ)) → ∀ μ,
+        A' (σ μ) (ofs (upN hh m' k' l y') (v ∘ σ.symm)) = A μ (ofs (upN hh m k l y) v)) →
+      (σ = 1 ∨ ∀ v : Fin 4 → ℤ, (∀ i, |v i| ≤ (radL hh l R : ℤ)) → LevGood hh m k U (ofs (upN hh m k l y) v) l) →
+      ∀ v : Fin 4 → ℤ, (∀ i, |v i| ≤ (R : ℤ)) → ∀ κ,
+        Qcomp hh m' k' (fun _ => True) (fun W => LogM (W : Mat)) U' l A' (σ κ) (ofs y' (v ∘ σ.symm)) =
+          Qcomp hh m k (fun _ => True) (fun W => LogM (W : Mat)) U l A κ (ofs y v)
+  | 0, _, _, _, y, y', R, _, hA, _, v, hv, κ => hA v hv κ
+  | l + 1, hl, hl', hlK, y, y', R, hU, hA, hg, v, hv, κ => by
+    set R₂ := (2 * hh + 1) * R + 5 * hh + (2 * hh + 1) + 1 with hR₂
+    have hQ := Qcomp_agreeP U U' A A' K₀ hsm hsm' l (by omega) (by omega) (by omega) (up hh m k l y)
+      (up hh m' k' l y') R₂ hU hA (hg.imp id fun hg v hv => (hg v hv).mono (Nat.le_succ l))
+    have hM := Mpow_agreeP hh (fun _ => True) (fun W => LogM (W : Mat)) U U' l (by omega) (by omega) (up hh m k l y)
+      (up hh m' k' l y') R₂ hU
+    rw [Qcomp_succ, Qcomp_succ, LinearMap.comp_apply, LinearMap.comp_apply, Qstep_apply, Qstep_apply,
+      up_ofs hh m' k' l (by omega), up_ofs hh m k l (by omega)]
+    have hL : (0 : ℤ) ≤ Lz hh := by unfold Lz; omega
+    have hw : ∀ i, |Lz hh * v i| + ((7 * hh + 2 : ℕ) : ℤ) ≤ (R₂ : ℤ) := fun i => by
+      have := hv i
+      have h2 : Lz hh * |v i| ≤ Lz hh * (R : ℤ) := mul_le_mul_of_nonneg_left this hL
+      have h3 : (R₂ : ℤ) = Lz hh * (R : ℤ) + (7 * hh + 2 : ℕ) := by rw [hR₂]; unfold Lz; push_cast; ring
+      rw [abs_mul, abs_of_nonneg hL, h3]
+      exact add_le_add_left h2 _
+    -- the transports from the points of the level `l` in the box
+    have hgw : σ = 1 ∨ ∀ w : Fin 4 → ℤ, (∀ i, |w i| ≤ (R₂ : ℤ)) →
+        GoodAt (Mpow hh m k (fun _ => True) (fun W => LogM (W : Mat)) U l) (ofs (up hh m k l y) w) hh := by
+      refine hg.imp id fun hg w hw => (hg (fun i => Lz hh ^ l * w i) (fun i => ?_) l (Nat.lt_succ_self l) _
+        (upN_ofs_Lz hh m k l (by omega) _ _)).1
+      have h1 := pow_mul_le_radL hh l R₂
+      have h2 : (0 : ℤ) ≤ Lz hh ^ l := pow_nonneg hL l
+      rw [abs_mul, abs_of_nonneg h2]
+      refine (mul_le_mul_of_nonneg_left (hw i) h2).trans ?_
+      have h3 : Lz hh ^ l * (R₂ : ℤ) = (((2 * hh + 1) ^ l * R₂ : ℕ) : ℤ) := by unfold Lz; push_cast; ring
+      rw [h3]
+      exact_mod_cast h1
+    refine Qlin_agreeP (hM.shift (fun i => Lz hh * v i) _ hw) hh le_rfl (hsm l (by omega)) (hsm' l (by omega))
+      (fun w hw' μ => ?_) κ (hgw.imp id fun hg => ⟨hg _ fun i => ?_, ?_⟩)
+    · rw [ofs_ofs, ofs_ofs]
+      refine hQ (fun i => Lz hh * v i + w i) (fun i => ?_) μ
+      have h1 := hw i
+      have h2 := hw' i
+      exact (abs_add_le _ _).trans (by omega)
+    · unfold cPlus
+      rw [ofs_ofs]
+      refine hg _ fun i => ?_
+      have h1 := hw i
+      have hc : |(Pi.single κ ((2 * hh + 1 : ℕ) : ℤ) : Fin 4 → ℤ) i| ≤ ((2 * hh + 1 : ℕ) : ℤ) := by
+        by_cases hi : i = κ
+        · subst hi; rw [Pi.single_eq_same, abs_of_nonneg (Int.natCast_nonneg _)]
+        · rw [Pi.single_eq_of_ne hi, abs_zero]; positivity
+      rw [Pi.add_apply]
+      exact (abs_add_le _ _).trans (by push_cast at h1 hc ⊢; omega)
+    · have := hw i; omega
 
 end Comp
 

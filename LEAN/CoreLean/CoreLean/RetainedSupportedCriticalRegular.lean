@@ -1,5 +1,9 @@
-import CoreLean.RetainedCriticalRegularUniform
-import CoreLean.RetainedSupportDataLocality
+module
+
+public import CoreLean.RetainedCriticalRegularUniform
+public import CoreLean.RetainedSupportDataLocality
+
+@[expose] public section
 
 /-! Uniform critical regularity on the support of the physical variational problem. -/
 

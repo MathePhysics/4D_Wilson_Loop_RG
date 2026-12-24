@@ -1,5 +1,9 @@
-import CoreLean.UnitInverseSchwarz
-import CoreLean.BlockInverseZ
+module
+
+public import CoreLean.UnitInverseSchwarz
+public import CoreLean.BlockInverseZ
+
+@[expose] public section
 
 /-! # `lem:unit-inverse-walks`, the shift off the `𝔤^c`-valued functions on `S`
 
@@ -11,7 +15,7 @@ operator `x + Γ_S` is shifted by `1 − π1_S`, written through the partition o
   exponent `0`: the term is pointwise, `‖X − [c ∈ S]πX‖ ≤ (1 + √N)‖X‖`, it vanishes off `□̃⁴`, and `π` commutes with
   `Ad_u`, `u ∈ G^c`);
 * `zsumU_apply`: `Σ_□𝒵^U_□ = 1 − π1_S` on the torus (`Σ_□h_□² = 1`), and `zopU_expansion`;
-* `zopU_walk_sub`: a term with a nonzero coefficient at a bond with the first end in `□̃⁰` has its walk inside
+* `zop_walk_sub`: a term with a nonzero coefficient at a bond with the first end in `□̃⁰` has its walk inside
   `□̃^{32L}` (`zop_walk_sub`). -/
 
 open scoped Matrix.Norms.L2Operator
@@ -145,13 +149,6 @@ lemma zsumU_apply (hD : GridDirichlet S hM hR ΩD) (Sbs : Set (LBond S)) (f : LB
   rw [zsumU, ContinuousLinearMap.sum_apply, Finset.sum_apply]
   simp only [zopU_apply, ← Finset.sum_smul]
   rw [← Complex.ofReal_sum, hWDir_sum_D hD hc, Complex.ofReal_one, one_smul]
-
-/-- **A shift term with a nonzero coefficient at a bond with `c₋ ∈ □̃⁰`** has `□̃'⁹ ⊂ □̃^{32L}`. -/
-lemma zopU_walk_sub (hD : GridDirichlet S hM hR ΩD) (hsepR : (27 * ((20 + 2 * RW) * S.L) : ℝ) ≤ S.R)
-    {q q' : Cube S hM hR} (hq : (toDomainsDirichlet S hM hR hD).InD q)
-    (hq' : (toDomainsDirichlet S hM hR hD).InD q') {c : LBond S} (hc : cm c ∈ enl q 0)
-    (hne : hWDir S hM hR hD q' (cm c) ≠ 0) : enl q' 9 ⊆ enl q (32 * S.L) :=
-  zop_walk_sub hD hsepR hq hq' hc hne
 
 end WalkFamilies
 end CoreLean

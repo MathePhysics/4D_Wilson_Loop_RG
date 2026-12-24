@@ -10,8 +10,12 @@
   proof uses `κ''d(y, y'') ≤ κ''(d(y, y') + d(y', y''))`, which needs `κ'' ≥ 0`. All uses of `eq:sum-composition` in
   the core have `κ ≥ 5/4`, so that only the statement is affected.
 -/
-import CoreLean.TacticBase
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
+module
+
+public import CoreLean.TacticBase
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+
+@[expose] public section
 
 noncomputable section
 

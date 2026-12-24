@@ -1,5 +1,9 @@
-import CoreLean.RetainedUnitBondFixed
-import CoreLean.UnitLatticeIVUnit
+module
+
+public import CoreLean.RetainedUnitBondFixed
+public import CoreLean.UnitLatticeIVUnit
+
+@[expose] public section
 
 /-!
 # The covariance of `D̃`

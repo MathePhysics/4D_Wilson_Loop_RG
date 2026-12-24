@@ -1,6 +1,11 @@
-import CoreLean.LACritKJ
-import CoreLean.LAKCubePair
-import CoreLean.LAKCubeHolo
+module
+
+public import CoreLean.LACubeChartConfig
+public import CoreLean.LACritK
+public import CoreLean.LAKCubeHolo
+public import CoreLean.LAKCubePair
+
+@[expose] public section
 
 /-! # `𝖪_□` at the restricted critical pair is holomorphic in the field and the form
 

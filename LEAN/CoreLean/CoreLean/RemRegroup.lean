@@ -1,4 +1,9 @@
-import Mathlib
+module
+
+public import CoreLean.TacticBase
+public import Mathlib.Data.Fintype.Powerset
+
+@[expose] public section
 
 /-! # `lem:remainder-local`(i), RL6c-1: the terms of the expansions regrouped by their unions
 

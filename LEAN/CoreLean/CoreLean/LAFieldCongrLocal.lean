@@ -1,4 +1,8 @@
-import CoreLean.ParamFieldF
+module
+
+public import CoreLean.ParamFieldF
+
+@[expose] public section
 
 /-! # The solution of the triple reads the current on the bonds of its set only
 

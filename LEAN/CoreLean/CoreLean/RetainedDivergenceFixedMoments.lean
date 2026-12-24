@@ -1,6 +1,10 @@
-import CoreLean.RetainedDivergenceFixedAdjointHessian
-import CoreLean.RetainedDivergenceFixedAdjointCorrection
-import CoreLean.RetainedDivergenceFixedInputBounds
+module
+
+public import CoreLean.RetainedDivergenceFixedAdjointHessian
+public import CoreLean.RetainedDivergenceFixedAdjointCorrection
+public import CoreLean.RetainedDivergenceFixedInputBounds
+
+@[expose] public section
 
 /-! The two Hessian inputs of the transposed linearising derivative. -/
 

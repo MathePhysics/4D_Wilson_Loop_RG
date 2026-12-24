@@ -1,5 +1,9 @@
-import CoreLean.SequenceIndex
-import CoreLean.Algebra
+module
+
+public import CoreLean.SequenceIndex
+public import CoreLean.Algebra
+
+@[expose] public section
 
 /-!
 # Operators of data: the maps which send `𝔤^c`-valued data to `𝔤^c`-valued data (the definition)

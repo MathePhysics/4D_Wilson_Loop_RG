@@ -1,6 +1,10 @@
-import CoreLean.RetainedVariationalSupportedChartProof
-import CoreLean.RetainedCriticalCurrentProof
-import CoreLean.RetainedComplexCurrentTransport
+module
+
+public import CoreLean.RetainedVariationalSupportedChartProof
+public import CoreLean.RetainedCriticalCurrentProof
+public import CoreLean.RetainedComplexCurrentTransport
+
+@[expose] public section
 
 /-! The supported right inverse and analytic constraint curves. -/
 
@@ -164,7 +168,7 @@ theorem retained_supported_constraint_tangents (hG : G.LieInput) (hGc : IsClosed
     intro μ ν x hx
     by_cases he : μ = ν
     · subst ν
-      rw [plaq_self, Units.val_one, sub_self, RegularAverages.hs_zero']
+      rw [plaq_self, Units.val_one, sub_self, CoreLean.SupportCont.hs_zero]
       exact mul_nonneg hα (sq_nonneg _)
     exact hP j hj μ ν x he (by
       simpa only [PlaqIn, Set.mem_inter_iff, Set.mem_preimage, T.mem_toDomSeq_Ω] using hx)

@@ -1,6 +1,10 @@
-import CoreLean.NestedBoxes2
-import CoreLean.NearActionBound
-import CoreLean.LP5a
+module
+
+public import CoreLean.NestedBoxes2
+public import CoreLean.NearActionBound
+public import CoreLean.LP5a
+
+@[expose] public section
 
 /-! # `lem:nested-boxes`(i): the bound of `𝓡(B)` at the lower layers
 

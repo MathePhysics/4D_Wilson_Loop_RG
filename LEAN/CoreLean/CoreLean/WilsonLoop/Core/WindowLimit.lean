@@ -1,7 +1,11 @@
-import CoreLean.WilsonLoop.Core.BarePolarisation
-import CoreLean.WilsonLoop.Core.CurrentSplit
-import CoreLean.WilsonLoop.Core.CurrentDeterminant
-import CoreLean.WilsonLoop.Core.WindowCosetTerm
+module
+
+public import CoreLean.WilsonLoop.Core.BarePolarisation
+public import CoreLean.WilsonLoop.Core.CurrentSplit
+public import CoreLean.WilsonLoop.Core.CurrentDeterminant
+public import CoreLean.WilsonLoop.Core.WindowCosetTerm
+
+@[expose] public section
 
 /-!
 # The limit of the window identity along the chain

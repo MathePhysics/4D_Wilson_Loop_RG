@@ -1,4 +1,8 @@
-import CoreLean.DW2a
+module
+
+public import CoreLean.DW2a
+
+@[expose] public section
 
 /-! # `lem:divergence-walks`: the three families and their union
 

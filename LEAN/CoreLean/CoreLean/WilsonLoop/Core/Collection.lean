@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.EffectiveAction
-import CoreLean.WilsonLoop.Core.CubeUnion
+module
+
+public import CoreLean.WilsonLoop.Core.EffectiveAction
+public import CoreLean.WilsonLoop.Core.CubeUnion
+
+@[expose] public section
 
 /-!
 # The collection of the terms of the operation — the depth `D_j`, `X^{(D_j)}`, collected domains

@@ -1,6 +1,8 @@
-import CoreLean.PairTerms10
-import CoreLean.LATermMap
-import CoreLean.LocalisedActionStatement
+module
+
+public import CoreLean.LocalisedActionStatement
+
+@[expose] public section
 
 /-! # The extension of a grid map of the step to a neighbourhood
 
@@ -28,11 +30,8 @@ open Lattices SeqDom SequenceAverages LatticePaths WalkFamilies RetainedSmallFie
 def nearZ (S : SeqDom) (n : ℕ) (Z : Set (Tor (ellT S.L S.mT))) : Set (Site (SequenceAverages.N0 S)) :=
   {x | ∃ z ∈ fineSet S Z, Blocks.dinf x z ≤ 12 * S.L ^ (S.mM + n) - 1}
 
-lemma dinf_self0 {N₀ : ℕ} [NeZero N₀] (x : Site N₀) : Blocks.dinf x x = 0 :=
-  Nat.le_zero.1 (Finset.sup_le fun ν _ => by rw [sub_self, Blocks.cd_zero])
-
 lemma sub_nearZ (S : SeqDom) (n : ℕ) (Z : Set (Tor (ellT S.L S.mT))) : fineSet S Z ⊆ nearZ S n Z :=
-  fun x hx => ⟨x, hx, by rw [dinf_self0]; exact Nat.zero_le _⟩
+  fun x hx => ⟨x, hx, by rw [CoreLean.RetainedUnit.dinf_self_zero]; exact Nat.zero_le _⟩
 
 lemma dinf_le_iff_vma {N₀ : ℕ} [NeZero N₀] {x y : Site N₀} {r : ℕ} :
     Blocks.dinf x y ≤ r ↔ ∀ μ, |(x μ - y μ).valMinAbs| ≤ (r : ℤ) := by
@@ -86,12 +85,12 @@ theorem GridMap.exists_extend {S S' : SeqDom} {n h r q q' : ℕ} {X : Set (Site 
     (hN' : SequenceAverages.N0 S' = 2 * q' * (2 * h + 1)) (hr : 2 * r < 2 * h + 1)
     (hX : ∀ x ∈ X, ∃ c : Site (SequenceAverages.N0 S), (∀ μ, ((2 * h + 1 : ℕ) : ℤ) ∣ ((c μ).val : ℤ)) ∧
       Blocks.dinf x c ≤ h ∧ ∀ y, Blocks.dinf y c ≤ h → y ∈ X) :
-    ∃ τ' : GridMap S S' n {x | ∃ z ∈ X, Blocks.dinf x z ≤ r}, ∀ x ∈ X, τ'.map x = τ.map x := by
+    ∃ τ' : GridMap S S' n {x | ∃ z ∈ X, Blocks.dinf x z ≤ r}, τ'.σ = τ.σ ∧ ∀ x ∈ X, τ'.map x = τ.map x := by
   -- a site of `X` within `r` of every site of the neighbourhood, the site itself on `X`
   have hp : ∀ x : Site (SequenceAverages.N0 S), ∃ p : Site (SequenceAverages.N0 S),
       ((∃ z ∈ X, Blocks.dinf x z ≤ r) → p ∈ X ∧ Blocks.dinf x p ≤ r) ∧ (x ∈ X → p = x) := fun x => by
     by_cases hx : x ∈ X
-    · exact ⟨x, fun _ => ⟨hx, by rw [dinf_self0]; exact Nat.zero_le _⟩, fun _ => rfl⟩
+    · exact ⟨x, fun _ => ⟨hx, by rw [CoreLean.RetainedUnit.dinf_self_zero]; exact Nat.zero_le _⟩, fun _ => rfl⟩
     · by_cases hz : ∃ z ∈ X, Blocks.dinf x z ≤ r
       · obtain ⟨z, hz, hzr⟩ := hz
         exact ⟨z, fun _ => ⟨hz, hzr⟩, fun h => absurd h hx⟩
@@ -101,6 +100,7 @@ theorem GridMap.exists_extend {S S' : SeqDom} {n h r q q' : ℕ} {X : Set (Site 
   · rcases X.eq_empty_or_nonempty with hX0 | hXne
     · have h0 : ∀ x ∈ {x | ∃ z ∈ X, Blocks.dinf x z ≤ r}, False := fun x ⟨z, hz, _⟩ => by rw [hX0] at hz; exact hz
       exact ⟨{ map := τ.map
+               σ := τ.σ
                isId := false
                id_spec := fun h => absurd h (by decide)
                lift := τ.lift
@@ -111,7 +111,7 @@ theorem GridMap.exists_extend {S S' : SeqDom} {n h r q q' : ℕ} {X : Set (Site 
                lift_box := fun _ x hx => (h0 x hx).elim
                side_lt := fun _ => τ.side_lt hτ
                v_dvd := fun _ => τ.v_dvd hτ
-               map_spec := fun _ x hx => (h0 x hx).elim }, fun x _ => rfl⟩
+               map_spec := fun _ x hx => (h0 x hx).elim }, rfl, fun x _ => rfl⟩
     -- the extreme lifts of `X`
     have hlo : ∀ μ, ∃ x ∈ X, ∀ y ∈ X, τ.lift x μ ≤ τ.lift y μ := fun μ =>
       Set.exists_min_image X (fun x => τ.lift x μ) (Set.toFinite X) hXne
@@ -135,7 +135,7 @@ theorem GridMap.exists_extend {S S' : SeqDom} {n h r q q' : ℕ} {X : Set (Site 
         (∃ y ∈ X, τ.lift y μ = (2 * h + 1 : ℕ) * a - h) ∧ ∃ y ∈ X, τ.lift y μ = (2 * h + 1 : ℕ) * a + h := by
       intro x hx μ
       obtain ⟨c, hcd, hxc, hbox⟩ := hX x hx
-      have hcX : c ∈ X := hbox c (by rw [dinf_self0]; exact Nat.zero_le _)
+      have hcX : c ∈ X := hbox c (by rw [CoreLean.RetainedUnit.dinf_self_zero]; exact Nat.zero_le _)
       obtain ⟨a, ha⟩ := hcen c hcX hcd μ
       have hoff : ∀ s : ℤ, |s| ≤ h → ∃ y ∈ X, τ.lift y μ = (2 * h + 1 : ℕ) * a + s := by
         intro s hs
@@ -211,7 +211,8 @@ theorem GridMap.exists_extend {S S' : SeqDom} {n h r q q' : ℕ} {X : Set (Site 
         _ = 2 * ((Q - 1 + 1) * (2 * h + 1)) := by ring
         _ = 2 * Q * (2 * h + 1) := by rw [Nat.sub_add_cancel (by omega)]; ring
         _ ≤ 2 * t * (2 * h + 1) := Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ ht)
-    refine ⟨{ map := fun x μ => ((τ.lift (p x) μ + (x μ - p x μ).valMinAbs + τ.v μ : ℤ) : ZMod (SequenceAverages.N0 S'))
+    refine ⟨{ map := fun x ν => ((τ.lift (p x) (τ.σ.symm ν) + (x (τ.σ.symm ν) - p x (τ.σ.symm ν)).valMinAbs + τ.v ν : ℤ) : ZMod (SequenceAverages.N0 S'))
+              σ := τ.σ
               isId := false
               id_spec := fun h => absurd h (by decide)
               lift := fun x μ => τ.lift (p x) μ + (x μ - p x μ).valMinAbs
@@ -222,7 +223,7 @@ theorem GridMap.exists_extend {S S' : SeqDom} {n h r q q' : ℕ} {X : Set (Site 
               lift_box := fun _ x hx μ => ?_
               side_lt := fun _ => ⟨hN ▸ hside q (hQ ▸ min_le_left _ _), hN' ▸ hside q' (hQ ▸ min_le_right _ _)⟩
               v_dvd := fun _ => τ.v_dvd hτ
-              map_spec := fun _ _ _ _ => rfl }, fun x hx => ?_⟩
+              map_spec := fun _ x _ μ => by beta_reduce; rw [Equiv.symm_apply_apply] }, rfl, fun x hx => ?_⟩
     · rw [Int.cast_add, τ.lift_spec hτ _ (hp1 x hx).1 μ, ZMod.coe_valMinAbs, add_sub_cancel]
     · obtain ⟨hpX, hpr⟩ := hp1 x hx
       have h1 := abs_le.1 (dinf_le_iff_vma.1 hpr μ)
@@ -230,14 +231,18 @@ theorem GridMap.exists_extend {S S' : SeqDom} {n h r q q' : ℕ} {X : Set (Site 
       have h3 := hxh' μ _ hpX
       have h4 := (hext μ).2
       exact ⟨by linarith only [h1.1, h2], by linarith only [h1.2, h3, h4]⟩
-    · funext μ
-      show ((τ.lift (p x) μ + (x μ - p x μ).valMinAbs + τ.v μ : ℤ) : ZMod (SequenceAverages.N0 S')) = τ.map x μ
+    · funext ν
+      obtain ⟨μ, rfl⟩ := τ.σ.surjective ν
+      show ((τ.lift (p x) (τ.σ.symm (τ.σ μ)) + (x (τ.σ.symm (τ.σ μ)) - p x (τ.σ.symm (τ.σ μ))).valMinAbs + τ.v (τ.σ μ) : ℤ) :
+        ZMod (SequenceAverages.N0 S')) = τ.map x (τ.σ μ)
+      rw [Equiv.symm_apply_apply]
       rw [hp2 x hx, sub_self, ZMod.valMinAbs_zero, add_zero, τ.map_spec hτ x hx μ]
   · obtain ⟨hNN, hval⟩ := τ.id_spec hτ
-    refine ⟨{ map := fun x μ => (((x μ).val : ℕ) : ZMod (SequenceAverages.N0 S'))
+    refine ⟨{ map := fun x ν => (((x (τ.σ.symm ν)).val : ℕ) : ZMod (SequenceAverages.N0 S'))
+              σ := τ.σ
               isId := true
               id_spec := fun _ => ⟨hNN, fun x _ μ => by
-                rw [ZMod.val_natCast, Nat.mod_eq_of_lt]; rw [← hNN]; exact ZMod.val_lt _⟩
+                beta_reduce; rw [Equiv.symm_apply_apply, ZMod.val_natCast, Nat.mod_eq_of_lt]; rw [← hNN]; exact ZMod.val_lt _⟩
               lift := τ.lift
               v := τ.v
               corner := τ.corner
@@ -246,9 +251,11 @@ theorem GridMap.exists_extend {S S' : SeqDom} {n h r q q' : ℕ} {X : Set (Site 
               lift_box := fun h => absurd h (by decide)
               side_lt := fun h => absurd h (by decide)
               v_dvd := fun h => absurd h (by decide)
-              map_spec := fun h => absurd h (by decide) }, fun x hx => ?_⟩
-    funext μ
-    show (((x μ).val : ℕ) : ZMod (SequenceAverages.N0 S')) = τ.map x μ
+              map_spec := fun h => absurd h (by decide) }, rfl, fun x hx => ?_⟩
+    funext ν
+    obtain ⟨μ, rfl⟩ := τ.σ.surjective ν
+    show (((x (τ.σ.symm (τ.σ μ))).val : ℕ) : ZMod (SequenceAverages.N0 S')) = τ.map x (τ.σ μ)
+    rw [Equiv.symm_apply_apply]
     rw [← hval x hx μ, ZMod.natCast_zmod_val]
 
 /-- **A bounded offset is the sum of offsets of two bounds.** -/
@@ -291,7 +298,7 @@ theorem nearZ_sub_stepO (hM : 5 ≤ S.L ^ S.mM) (hZ : IsInner S n Z) {x : Site (
     (hx : x ∈ nearZ S n Z) : S.ef x ∈ stepO S n := by
   obtain ⟨z, hz, hxz⟩ := hx
   obtain ⟨-, hP⟩ := cell_nums (S := S) (n := n) hM
-  have ha := a0_pos' S
+  have ha := CoreLean.SequenceAverages.a0_pos S
   have hside : gridSide S (S.L ^ S.mM) n = ((S.L ^ (S.mM + n) : ℕ) : ℝ) * SequenceAverages.a0 S := by
     rw [GridMaps.gridSide_eq_piSide, piSide_eq_a0]
   obtain ⟨u, hu, hu'⟩ := exists_clamp (w := fun ν => (x ν - z ν).valMinAbs) (A := 2 * S.L ^ (S.mM + n))
@@ -375,7 +382,7 @@ theorem nearZ_deep (hM : 5 ≤ S.L ^ S.mM) (hk : n + 1 ≤ S.k) {Y : Set (Tor (e
     (hw : ∀ ν, |w ν| ≤ 13 * ((S.L ^ (S.mM + n) : ℕ) : ℤ)) : ofs (crd S 0 c) w ∈ nearZ S n Z := by
   obtain ⟨hh, hP⟩ := cell_nums (S := S) (n := n) hM
   have hmn : S.mM + n ≤ S.mT + S.k := by have := S.mM_le; omega
-  have ha := a0_pos' S
+  have ha := CoreLean.SequenceAverages.a0_pos S
   have hside : gridSide S (S.L ^ S.mM) n = ((S.L ^ (S.mM + n) : ℕ) : ℝ) * SequenceAverages.a0 S := by
     rw [GridMaps.gridSide_eq_piSide, piSide_eq_a0]
   obtain ⟨u, hu, hu'⟩ := exists_clamp (w := w) (A := Blocks.half S.L (S.mM + n) + (S.L ^ (S.mM + n) - 1))

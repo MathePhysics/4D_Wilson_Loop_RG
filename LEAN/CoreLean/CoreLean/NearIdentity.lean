@@ -1,10 +1,14 @@
-import CoreLean.NearReal
-import CoreLean.CubeFactsExplicit
-import CoreLean.LIIk
-import CoreLean.RetainedSupportCriticalCovariance
-import CoreLean.LP4r
-import CoreLean.CubeAnalyticB
-import CoreLean.RealPointsConvex
+module
+
+public import CoreLean.NearReal
+public import CoreLean.CubeFactsExplicit
+public import CoreLean.LIIk
+public import CoreLean.RetainedSupportCriticalCovariance
+public import CoreLean.LP4r
+public import CoreLean.CubeAnalyticB
+public import CoreLean.RealPointsConvex
+
+@[expose] public section
 
 /-! # `prop:near-pairs`, NP20: the field of the cube chart at real data is critical on `□₀`
 
@@ -104,7 +108,7 @@ theorem cube_field_critical_real (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsC
   have hPlOne : ∀ μ ν y, μ ≠ ν → PlaqIn (fineSet S (cube0 S n k)) μ ν y →
       hs ((plaq (fun _ _ => (1 : GLN) : Config N (SequenceAverages.N0 S)) μ ν y : Mat) - 1) ≤
         0 * (a0 S / sp S.L S.k (n + 1)) ^ 2 := fun μ ν y _ _ => by
-    rw [plaq_one, Units.val_one, sub_self, zero_mul, RegularAverages.hs_zero']
+    rw [plaq_one, Units.val_one, sub_self, zero_mul, CoreLean.SupportCont.hs_zero]
   obtain ⟨-, hOrbB⟩ := hCh S Q hSL hSame hϱ hM n hn k (fun _ _ => 1) hOneG 0 (cC / S.L) le_rfl
     (div_pos hcC hSL0) (by rw [mul_zero]; exact hcC.le) (by rw [mul_div_cancel₀ _ hSL0.ne']) hPlOne
   have hBε : ‖B‖ ≤ 2 * ((S.L : ℝ) ^ 2 * 0) + 2 * (0 + 1) * ((S.L : ℝ) * (cC / S.L)) := by
@@ -311,7 +315,7 @@ theorem near_dev_facts (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.ma
       hs ((plaq (supportedConfigValue (nearT S Q n k j hj) (SeqDom.ef (nearT S Q n k j hj) ⁻¹' cube0 S n k)
         (nearOne S Q n k j hj)) μ ν x : Mat) - 1) ≤ 0 * (a0 (nearT S Q n k j hj) /
           sp (nearT S Q n k j hj).L (nearT S Q n k j hj).k i) ^ 2 := fun i μ ν x _ _ => by
-    rw [hone, LevelsBridge.plaq_oneC, Units.val_one, sub_self, RegularAverages.hs_zero', zero_mul]
+    rw [hone, LevelsBridge.plaq_oneC, Units.val_one, sub_self, CoreLean.SupportCont.hs_zero, zero_mul]
   have hTL : (((nearT S Q n k j hj).L : ℕ) : ℝ) = S.L := rfl
   have hmem := hMem (nearT S Q n k j hj) hTh _ hcol hRM _ hFG 0 le_rfl (by rw [mul_zero]; exact hcmem.le) hPl
   have hK1c : K * ((S.L : ℝ) * c₁) ≤ (K + 1) * c :=
@@ -566,7 +570,7 @@ theorem near_identity (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mat
       rw [e]
       exact ((NormedSpace.exp_analytic _).comp_of_eq (hc.fun_const_smul (c := Complex.I * aC S)) rfl).fun_mul
         analyticAt_const
-    exact (hT1.mul hZ).mul (units_inv_analyticAt hT2)
+    exact (hT1.mul hZ).mul (CoreLean.RelativeAverage.inv_analyticAt hT2)
   have hR : ∀ X ∈ Metric.ball (0 : LBond (cubeT S Q n hn k) → Mat) r, (∀ i, X i ∈ G.lie) → F X = H X := by
     intro X hX hXr
     rw [mem_ball_zero_iff] at hX

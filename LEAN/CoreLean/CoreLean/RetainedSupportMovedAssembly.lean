@@ -1,6 +1,10 @@
-import CoreLean.RetainedSupportExteriorMove
-import CoreLean.RetainedAdmissiblePrincipalHolomorphy
-import CoreLean.RetainedVariationalConstraintChart
+module
+
+public import CoreLean.RetainedSupportExteriorMove
+public import CoreLean.RetainedAdmissiblePrincipalHolomorphy
+public import CoreLean.RetainedVariationalConstraintChart
+
+@[expose] public section
 
 /-! Reassemble the supported interior and exterior moves in the principal axial gauge. -/
 

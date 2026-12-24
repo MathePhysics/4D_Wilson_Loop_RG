@@ -1,5 +1,8 @@
-import CoreLean.LAConsMapK3
-import CoreLean.LATilde
+module
+
+public import CoreLean.LAConsMapK3
+
+@[expose] public section
 
 /-! # The double sum of the fourth term under a grid map
 

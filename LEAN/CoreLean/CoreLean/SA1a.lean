@@ -1,4 +1,8 @@
-import CoreLean.SA1b
+module
+
+public import CoreLean.SA1b
+
+@[expose] public section
 
 /-! # `lem:space-admissible`, SA1a: the scales of the cubes of the walks
 

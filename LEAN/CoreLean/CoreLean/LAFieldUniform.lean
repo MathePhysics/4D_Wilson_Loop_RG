@@ -1,4 +1,8 @@
-import CoreLean.LAFieldDecay
+module
+
+public import CoreLean.LAFieldDecay
+
+@[expose] public section
 
 /-! # The uniform bounds of the field with parameters on a set
 

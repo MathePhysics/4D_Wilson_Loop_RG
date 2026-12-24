@@ -1,4 +1,8 @@
-import CoreLean.GD20
+module
+
+public import CoreLean.GD20
+
+@[expose] public section
 
 /-! # `lem:g-walks`: the family of the compressed remainder `πR_Gπ`
 

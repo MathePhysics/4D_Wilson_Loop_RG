@@ -1,4 +1,8 @@
-import CoreLean.RetainedSupportTheorem
+module
+
+public import CoreLean.RetainedSupportTheorem
+
+@[expose] public section
 
 /-! Tightening the common supported cutoffs for a continued background chart. -/
 

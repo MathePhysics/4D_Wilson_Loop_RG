@@ -1,5 +1,9 @@
-import CoreLean.ParamFinalC
-import CoreLean.ParamFinalB
+module
+
+public import CoreLean.ParamFinalC
+public import CoreLean.ParamFinalB
+
+@[expose] public section
 
 /-!
 # `prop:parameter-field`(vii): the locality and the covariance for an arbitrary force
@@ -153,7 +157,7 @@ theorem paramFieldSrc_covariant (hwep : WalkExpansionParametersStatement G hD RW
   obtain ⟨hQ2, hR2⟩ := pf_rows_at hLev hRow hrJ hM3 hRM4 hR' h12 hc512 hc0 hcL1 hcL2 hcJ1 hcJ2 hadm''
   rw [hVU] at hQ2 hR2
   have hm : 2 ≤ S.mM := by omega
-  have hnl := constraintRemainder_level_size S hm
+  have hnl := CoreLean.SFBounds.hn_of_mM S hm
   have hRM : 2 * (S.L : ℝ) ≤ RM := by linarith only [hRM4]
   -- the bound of `H`
   have hw : landauWeightOfRate θ (fun _ : Bp S => (1 : ℝ)) :=
@@ -248,7 +252,7 @@ theorem paramFieldSrc_local (hwep : WalkExpansionParametersStatement G hD RW) (h
   have hV : ∀ i x, S.ef x ∈ C → S.ef (x + unit _ i) ∈ C → Φ'.U i x = Φ.U i x :=
     fun i x h1 h2 => (hΦ.2.1 i x h1 h2).1.symm
   have hm : 2 ≤ S.mM := by omega
-  have hnl := constraintRemainder_level_size S hm
+  have hnl := CoreLean.SFBounds.hn_of_mM S hm
   have hRMn : 2 * S.L ≤ S.R * S.L ^ S.mM := by
     have h : (2 * S.L : ℝ) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) := by push_cast at hRM4 ⊢; linarith only [hRM4]
     exact_mod_cast h

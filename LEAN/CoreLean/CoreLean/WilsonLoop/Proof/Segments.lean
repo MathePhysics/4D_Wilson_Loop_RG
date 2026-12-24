@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Sanity.Square
-import CoreLean.WilsonLoop.Proof.Corners
+module
+
+public import CoreLean.WilsonLoop.Sanity.Square
+public import CoreLean.WilsonLoop.Proof.Corners
+
+@[expose] public section
 
 /-!
 # The segments of a loop whose corners lie in a coarse lattice

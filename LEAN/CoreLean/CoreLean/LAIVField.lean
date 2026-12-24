@@ -1,7 +1,10 @@
-import CoreLean.LAIII39
-import CoreLean.LAField
-import CoreLean.LAIIFC22
-import CoreLean.LAStepSigma
+module
+
+public import CoreLean.LAField
+public import CoreLean.LAIII39
+public import CoreLean.LAIIFC22
+
+@[expose] public section
 
 /-! # A property at the fields of the lifts holds at the fields with parameters
 

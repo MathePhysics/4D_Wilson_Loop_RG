@@ -1,4 +1,8 @@
-import CoreLean.LAYSites
+module
+
+public import CoreLean.LAYSites
+
+@[expose] public section
 
 /-! # The bonds of the Jacobian terms with a given union, and their images
 
@@ -106,7 +110,7 @@ lemma τn_central (hsN : 2 * ((((2 * hS G.T + 1) ^ G.n : ℕ) : ℤ) * ((hS G.T 
     (μ : Fin 4) (s : ℤ) (hs : |s| ≤ ((hS G.T : ℕ) : ℤ)) {u : Site (MultiscaleAverages.nn (hS G.T) G.T.mT G.T.k G.n)}
     (hu : upN (hS G.T) G.T.mT G.T.k G.n u ∈ G.X)
     (hus : upN (hS G.T) G.T.mT G.T.k G.n (ofs u (Pi.single μ s)) ∈ G.X) :
-    G.τn (ofs u (Pi.single μ s)) = ofs (G.τn u) (Pi.single μ s) := by
+    G.τn (ofs u (Pi.single μ s)) = ofs (G.τn u) (Pi.single (G.τ.σ μ) s) := by
   have hp : (0 : ℤ) ≤ (((2 * hS G.T + 1) ^ G.n : ℕ) : ℤ) := Int.natCast_nonneg _
   have hb : ∀ i, |(((2 * hS G.T + 1) ^ G.n : ℕ) : ℤ) * (Pi.single μ s : Fin 4 → ℤ) i| ≤
       (((2 * hS G.T + 1) ^ G.n : ℕ) : ℤ) * ((hS G.T : ℕ) : ℤ) := fun i => by
@@ -115,7 +119,8 @@ lemma τn_central (hsN : 2 * ((((2 * hS G.T + 1) ^ G.n : ℕ) : ℤ) * ((hS G.T 
     by_cases hi : i = μ
     · subst hi; rw [Pi.single_eq_same]; exact hs
     · rw [Pi.single_eq_of_ne hi, abs_zero]; exact Int.natCast_nonneg _
-  exact G.τn_ofs _ hu hus (fun i => by linarith only [hb i, hsN]) (fun i => by linarith only [hb i, hsN'])
+  exact (G.τn_ofs _ hu hus (fun i => by linarith only [hb i, hsN]) (fun i => by linarith only [hb i, hsN'])).trans
+    (congrArg (ofs _) (single_comp_symm G.τ.σ μ s))
 
 /-- The first end of the central bond of `(μ, y)` is `up y + h e_μ`. -/
 lemma cb_snd {S : SeqDom} {n : ℕ} (c : Fin 4 × CoarseL (hS S) S.mT S.k n) :
@@ -157,28 +162,28 @@ variable (cset : Finset (Fin 4 × CoarseL (hS G.S) G.S.mT G.S.k G.n))
   (hbset : ∀ (μ : Fin 4) (z : Site (MultiscaleAverages.nn (hS G.T) G.T.mT G.T.k G.n)),
     upN (hS G.T) G.T.mT G.T.k G.n z ∈ G.X →
       (((μ, z) : Fin 4 × FineL (hS G.S) G.S.mT G.S.k G.n) ∈ bset ↔
-        ((μ, G.τn z) : Fin 4 × FineL (hS G.S') G.S'.mT G.S'.k G.n) ∈ bset'))
+        ((G.τ.σ μ, G.τn z) : Fin 4 × FineL (hS G.S') G.S'.mT G.S'.k G.n) ∈ bset'))
   (hcset : ∀ (μ : Fin 4) (y : Site (MultiscaleAverages.nn (hS G.T) G.T.mT G.T.k (G.n + 1)))
     (y' : Site (MultiscaleAverages.nn (hS G.T') G.T'.mT G.T'.k (G.n + 1))),
     upN (hS G.T) G.T.mT G.T.k G.n (MultiscaleAverages.up (hS G.T) G.T.mT G.T.k G.n y) ∈ G.X →
     MultiscaleAverages.up (hS G.T') G.T'.mT G.T'.k G.n y' = G.τn (MultiscaleAverages.up (hS G.T) G.T.mT G.T.k G.n y) →
       (((μ, y) : Fin 4 × CoarseL (hS G.S) G.S.mT G.S.k G.n) ∈ cset ↔
-        ((μ, y') : Fin 4 × CoarseL (hS G.S') G.S'.mT G.S'.k G.n) ∈ cset'))
+        ((G.τ.σ μ, y') : Fin 4 × CoarseL (hS G.S') G.S'.mT G.S'.k G.n) ∈ cset'))
   (hhP : (((2 * hS G.T + 1) ^ G.n : ℕ) : ℤ) * ((hS G.T : ℕ) : ℤ) ≤ 2 * ((G.S.L ^ (G.S.mM + G.n) : ℕ) : ℤ))
   (hsN : 2 * ((((2 * hS G.T + 1) ^ G.n : ℕ) : ℤ) * ((hS G.T : ℕ) : ℤ)) < (SequenceAverages.N0 G.T : ℤ))
   (hsN' : 2 * ((((2 * hS G.T + 1) ^ G.n : ℕ) : ℤ) * ((hS G.T : ℕ) : ℤ)) < (SequenceAverages.N0 G.T' : ℤ))
   (hYL : ∀ c ∈ Y, c ∈ Lat (ellT G.T.L G.T.mT) (piSide (S := G.T) G.S.mM G.n))
 
 variable (G) in
-/-- **The map of the bonds**: `(μ, y) ↦ (μ, y')`, `up y' = τ_n(up y)`, and `(μ, z) ↦ (μ, τ_n z)`. -/
+/-- **The map of the bonds**: `(μ, y) ↦ (σμ, y')`, `up y' = τ_n(up y)`, and `(μ, z) ↦ (σμ, τ_n z)`. -/
 def rbMap : (Fin 4 × CoarseL (hS G.S) G.S.mT G.S.k G.n) ⊕ (Fin 4 × FineL (hS G.S) G.S.mT G.S.k G.n) →
     (Fin 4 × CoarseL (hS G.S') G.S'.mT G.S'.k G.n) ⊕ (Fin 4 × FineL (hS G.S') G.S'.mT G.S'.k G.n) :=
-  Sum.map (fun c => (c.1, G.coarseImg c.2)) (fun b => (b.1, G.τn b.2))
+  Sum.map (fun c => (G.τ.σ c.1, G.coarseImg c.2)) (fun b => (G.τ.σ b.1, G.τn b.2))
 
 include hmM hn hn' hvd hsm hsm' hreg hbset in
 lemma rb_inr_fwd {b : Fin 4 × FineL (hS G.S) G.S.mT G.S.k G.n} (hb : b ∈ bset) (hbY : rUnion G.S G.n (Sum.inr b) = Y) :
-    ((b.1, G.τn b.2) : Fin 4 × FineL (hS G.S') G.S'.mT G.S'.k G.n) ∈ bset' ∧
-      rUnion G.S' G.n (Sum.inr ((b.1, G.τn b.2) : Fin 4 × FineL (hS G.S') G.S'.mT G.S'.k G.n)) = Y.image G.cellMap ∧
+    ((G.τ.σ b.1, G.τn b.2) : Fin 4 × FineL (hS G.S') G.S'.mT G.S'.k G.n) ∈ bset' ∧
+      rUnion G.S' G.n (Sum.inr ((G.τ.σ b.1, G.τn b.2) : Fin 4 × FineL (hS G.S') G.S'.mT G.S'.k G.n)) = Y.image G.cellMap ∧
       upN (hS G.T) G.T.mT G.T.k G.n b.2 ∈ G.X := by
   have hY2 : StepCubes.ballCells (((G.S.L ^ G.S.mM : ℕ) : ℝ) * sp G.S.L G.S.k G.n)
       (G.T.ef (upN (hS G.T) G.T.mT G.T.k G.n b.2)) = Y := (union_eq b.2).symm.trans hbY
@@ -192,8 +197,8 @@ lemma rb_inr_fwd {b : Fin 4 × FineL (hS G.S) G.S.mT G.S.k G.n} (hb : b ∈ bset
 
 include hmM hn hn' hvd hsm hsm' hreg hcset hhP hsN hsN' in
 lemma rb_inl_fwd {c : Fin 4 × CoarseL (hS G.S) G.S.mT G.S.k G.n} (hc : c ∈ cset) (hcY : rUnion G.S G.n (Sum.inl c) = Y) :
-    ((c.1, G.coarseImg c.2) : Fin 4 × CoarseL (hS G.S') G.S'.mT G.S'.k G.n) ∈ cset' ∧
-      rUnion G.S' G.n (Sum.inl ((c.1, G.coarseImg c.2) : Fin 4 × CoarseL (hS G.S') G.S'.mT G.S'.k G.n)) =
+    ((G.τ.σ c.1, G.coarseImg c.2) : Fin 4 × CoarseL (hS G.S') G.S'.mT G.S'.k G.n) ∈ cset' ∧
+      rUnion G.S' G.n (Sum.inl ((G.τ.σ c.1, G.coarseImg c.2) : Fin 4 × CoarseL (hS G.S') G.S'.mT G.S'.k G.n)) =
         Y.image G.cellMap ∧
       upN (hS G.T) G.T.mT G.T.k G.n (MultiscaleAverages.up (hS G.T) G.T.mT G.T.k G.n c.2) ∈ G.X := by
   set u : Site (MultiscaleAverages.nn (hS G.T) G.T.mT G.T.k G.n) :=
@@ -209,7 +214,7 @@ lemma rb_inl_fwd {c : Fin 4 × CoarseL (hS G.S) G.S.mT G.S.k G.n} (hc : c ∈ cs
   have hspec := G.coarseImg_spec c.2 huX
   refine ⟨(hcset c.1 c.2 _ huX hspec).1 hc, ?_, huX⟩
   have e1 : (ofs (MultiscaleAverages.up (hS G.T') G.T'.mT G.T'.k G.n (G.coarseImg c.2))
-      (Pi.single c.1 ((hS G.S' : ℕ) : ℤ)) : Site (MultiscaleAverages.nn (hS G.T') G.T'.mT G.T'.k G.n)) = G.τn z₀ := by
+      (Pi.single (G.τ.σ c.1) ((hS G.S' : ℕ) : ℤ)) : Site (MultiscaleAverages.nn (hS G.T') G.T'.mT G.T'.k G.n)) = G.τn z₀ := by
     rw [hS_int, hspec]
     exact (τn_central hsN hsN' c.1 _ (by rw [abs_of_nonneg (Int.natCast_nonneg _)]) huX hz₀X).symm
   exact (congrArg (fun w => StepCubes.ballCells (((G.S'.L ^ G.S'.mM : ℕ) : ℝ) * sp G.S'.L G.S'.k G.n)
@@ -220,29 +225,29 @@ include hmM hn hn' hvd hsm hsm' hreg hbset hYL in
 lemma rb_inr_pre {b' : Fin 4 × FineL (hS G.S') G.S'.mT G.S'.k G.n} (hb' : b' ∈ bset')
     (hb'Y : rUnion G.S' G.n (Sum.inr b') = Y.image G.cellMap) :
     ∃ b ∈ bset, rUnion G.S G.n (Sum.inr b) = Y ∧
-      ((b.1, G.τn b.2) : Fin 4 × FineL (hS G.S') G.S'.mT G.S'.k G.n) = b' := by
+      ((G.τ.σ b.1, G.τn b.2) : Fin 4 × FineL (hS G.S') G.S'.mT G.S'.k G.n) = b' := by
   obtain ⟨z, hτz, hd, hY2⟩ := site_pre hmM hn hn' hvd hsm hsm' Y hreg hYL b'.2 ((union_eq' b'.2).symm.trans hb'Y)
   have hzX : upN (hS G.T) G.T.mT G.T.k G.n z ∈ G.X := by
     have := hd 0 (fun i => by simp)
     rwa [GridMaps.ofs_zero] at this
-  refine ⟨(b'.1, z), (hbset b'.1 z hzX).2 (by rw [hτz]; exact hb'), ?_, ?_⟩
+  refine ⟨(G.τ.σ.symm b'.1, z), (hbset _ z hzX).2 (by rw [Equiv.apply_symm_apply, hτz]; exact hb'), ?_, ?_⟩
   · exact (union_eq z).trans hY2
-  · show ((b'.1, G.τn z) : Fin 4 × FineL (hS G.S') G.S'.mT G.S'.k G.n) = b'
-    rw [hτz]
+  · show ((G.τ.σ (G.τ.σ.symm b'.1), G.τn z) : Fin 4 × FineL (hS G.S') G.S'.mT G.S'.k G.n) = b'
+    rw [Equiv.apply_symm_apply, hτz]
 
 include hmM hn hn' hvd hsm hsm' hreg hcset hhP hsN hsN' hYL in
 lemma rb_inl_pre {c' : Fin 4 × CoarseL (hS G.S') G.S'.mT G.S'.k G.n} (hc' : c' ∈ cset')
     (hc'Y : rUnion G.S' G.n (Sum.inl c') = Y.image G.cellMap) :
     ∃ c ∈ cset, rUnion G.S G.n (Sum.inl c) = Y ∧
-      ((c.1, G.coarseImg c.2) : Fin 4 × CoarseL (hS G.S') G.S'.mT G.S'.k G.n) = c' := by
-  set μ := c'.1
+      ((G.τ.σ c.1, G.coarseImg c.2) : Fin 4 × CoarseL (hS G.S') G.S'.mT G.S'.k G.n) = c' := by
+  obtain ⟨μ, hμ⟩ := G.τ.σ.surjective c'.1
   set hT : ℤ := ((hS G.T : ℕ) : ℤ) with hhT
   set z₀' : Site (MultiscaleAverages.nn (hS G.T') G.T'.mT G.T'.k G.n) :=
-    ofs (MultiscaleAverages.up (hS G.T') G.T'.mT G.T'.k G.n c'.2) (Pi.single μ hT) with hz₀'
+    ofs (MultiscaleAverages.up (hS G.T') G.T'.mT G.T'.k G.n c'.2) (Pi.single (G.τ.σ μ) hT) with hz₀'
   have hY' : StepCubes.ballCells (((G.S'.L ^ G.S'.mM : ℕ) : ℝ) * sp G.S'.L G.S'.k G.n)
       (G.T'.ef (upN (hS G.T') G.T'.mT G.T'.k G.n z₀')) = Y.image G.cellMap := by
     have h1 := hc'Y
-    rw [rUnion_inl, hS_int] at h1
+    rw [rUnion_inl, hS_int, ← hμ] at h1
     exact (union_eq' z₀').symm.trans h1
   obtain ⟨z₀, hτz, hd, hY2⟩ := site_pre hmM hn hn' hvd hsm hsm' Y hreg hYL z₀' hY'
   have hz₀X : upN (hS G.T) G.T.mT G.T.k G.n z₀ ∈ G.X := by
@@ -260,7 +265,7 @@ lemma rb_inl_pre {c' : Fin 4 × CoarseL (hS G.S') G.S'.mT G.S'.k G.n} (hc' : c' 
     rw [hy]; exact huX
   have hyy : MultiscaleAverages.up (hS G.T') G.T'.mT G.T'.k G.n c'.2 =
       G.τn (MultiscaleAverages.up (hS G.T) G.T.mT G.T.k G.n y) := by rw [hy, hτu]
-  refine ⟨(μ, y), (hcset μ y c'.2 hyX hyy).2 hc', ?_, ?_⟩
+  refine ⟨(μ, y), (hcset μ y c'.2 hyX hyy).2 (by rw [hμ]; exact hc'), ?_, ?_⟩
   · rw [rUnion_inl]
     show StepCubes.ballCells (((G.S.L ^ G.S.mM : ℕ) : ℝ) * sp G.S.L G.S.k G.n)
       (RetainedGauge.levelPoint G.S G.n (ofs (MultiscaleAverages.up (hS G.T) G.T.mT G.T.k G.n y) (Pi.single μ hT))) = Y
@@ -270,8 +275,8 @@ lemma rb_inl_pre {c' : Fin 4 × CoarseL (hS G.S') G.S'.mT G.S'.k G.n} (hc' : c' 
   · have e : G.coarseImg y = c'.2 :=
       MultiscaleAverages.up_injective _ _ _ _ (by show G.n < G.S'.k; rw [G.hk]; exact G.hjk)
         ((G.coarseImg_spec y hyX).trans hyy.symm)
-    show ((μ, G.coarseImg y) : Fin 4 × CoarseL (hS G.S') G.S'.mT G.S'.k G.n) = c'
-    rw [e]
+    show ((G.τ.σ μ, G.coarseImg y) : Fin 4 × CoarseL (hS G.S') G.S'.mT G.S'.k G.n) = c'
+    rw [e, hμ]
 
 include hmM hn hn' hvd hsm hsm' hreg hbset hcset hhP hsN hsN' in
 lemma rbMap_mem {r} (hr : r ∈ (cset.disjSum bset).filter (fun r => rUnion G.S G.n r = Y)) :
@@ -297,13 +302,13 @@ lemma rbMap_inj {r₁ r₂} (hr₁ : r₁ ∈ (cset.disjSum bset).filter (fun r 
   | inl c₁ =>
     cases r₂ with
     | inl c₂ =>
-      have h' : ((c₁.1, G.coarseImg c₁.2) : Fin 4 × CoarseL (hS G.S') G.S'.mT G.S'.k G.n) =
-          (c₂.1, G.coarseImg c₂.2) := Sum.inl.inj h
+      have h' : ((G.τ.σ c₁.1, G.coarseImg c₁.2) : Fin 4 × CoarseL (hS G.S') G.S'.mT G.S'.k G.n) =
+          (G.τ.σ c₂.1, G.coarseImg c₂.2) := Sum.inl.inj h
       obtain ⟨-, -, hX₁⟩ := rb_inl_fwd hmM hn hn' hvd hsm hsm' Y hreg cset cset' hcset hhP hsN hsN'
         (Finset.inl_mem_disjSum.1 hR₁) hY₁
       obtain ⟨-, -, hX₂⟩ := rb_inl_fwd hmM hn hn' hvd hsm hsm' Y hreg cset cset' hcset hhP hsN hsN'
         (Finset.inl_mem_disjSum.1 hR₂) hY₂
-      have e1 : c₁.1 = c₂.1 := (Prod.ext_iff.1 h').1
+      have e1 : c₁.1 = c₂.1 := G.τ.σ.injective (Prod.ext_iff.1 h').1
       have e2 : G.τn (MultiscaleAverages.up (hS G.T) G.T.mT G.T.k G.n c₁.2) =
           G.τn (MultiscaleAverages.up (hS G.T) G.T.mT G.T.k G.n c₂.2) := by
         rw [← G.coarseImg_spec c₁.2 hX₁, ← G.coarseImg_spec c₂.2 hX₂]
@@ -315,13 +320,14 @@ lemma rbMap_inj {r₁ r₂} (hr₁ : r₁ ∈ (cset.disjSum bset).filter (fun r 
     cases r₂ with
     | inl c₂ => exact absurd h Sum.inr_ne_inl
     | inr b₂ =>
-      have h' : ((b₁.1, G.τn b₁.2) : Fin 4 × FineL (hS G.S') G.S'.mT G.S'.k G.n) = (b₂.1, G.τn b₂.2) :=
+      have h' : ((G.τ.σ b₁.1, G.τn b₁.2) : Fin 4 × FineL (hS G.S') G.S'.mT G.S'.k G.n) =
+          (G.τ.σ b₂.1, G.τn b₂.2) :=
         Sum.inr.inj h
       obtain ⟨-, -, hX₁⟩ := rb_inr_fwd hmM hn hn' hvd hsm hsm' Y hreg bset bset' hbset
         (Finset.inr_mem_disjSum.1 hR₁) hY₁
       obtain ⟨-, -, hX₂⟩ := rb_inr_fwd hmM hn hn' hvd hsm hsm' Y hreg bset bset' hbset
         (Finset.inr_mem_disjSum.1 hR₂) hY₂
-      exact congrArg Sum.inr (Prod.ext (Prod.ext_iff.1 h').1 (G.τn_inj hX₁ hX₂ (Prod.ext_iff.1 h').2))
+      exact congrArg Sum.inr (Prod.ext (G.τ.σ.injective (Prod.ext_iff.1 h').1) (G.τn_inj hX₁ hX₂ (Prod.ext_iff.1 h').2))
 
 include hmM hn hn' hvd hsm hsm' hreg hbset hcset hhP hsN hsN' hYL in
 lemma rbMap_surj {r'} (hr' : r' ∈ (cset'.disjSum bset').filter (fun r' => rUnion G.S' G.n r' = Y.image G.cellMap)) :

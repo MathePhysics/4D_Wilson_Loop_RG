@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.JacobianLevelUnitLocalField
-import CoreLean.WilsonLoop.Core.StepCoordinateSetting
+module
+
+public import CoreLean.WilsonLoop.Core.JacobianLevelUnitLocalField
+public import CoreLean.WilsonLoop.Core.StepCoordinateSetting
+
+@[expose] public section
 
 /-!
 # The passage of the pairs to the hypotheses of `lem:jacobian-factor` — `lem:pair-terms`(i)

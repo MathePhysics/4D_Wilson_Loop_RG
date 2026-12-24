@@ -1,12 +1,16 @@
-import CoreLean.WilsonLoop.Core.FaceSpread
-import CoreLean.WilsonLoop.Core.HessianNearOne
-import CoreLean.WilsonLoop.Core.LevelOperatorsNearOne
-import CoreLean.WilsonLoop.Core.LevelBlochTranslations
-import CoreLean.WilsonLoop.Core.LevelGaugeAverage
-import CoreLean.WilsonLoop.Core.LevelStepLie
-import CoreLean.WilsonLoop.Core.RegularStepNearOne
-import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PositiveOpen
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.OpenConditions
+module
+
+public import CoreLean.WilsonLoop.Core.FaceSpread
+public import CoreLean.WilsonLoop.Core.HessianNearOne
+public import CoreLean.WilsonLoop.Core.LevelOperatorsNearOne
+public import CoreLean.WilsonLoop.Core.LevelBlochTranslations
+public import CoreLean.WilsonLoop.Core.LevelGaugeAverage
+public import CoreLean.WilsonLoop.Core.LevelStepLie
+public import CoreLean.WilsonLoop.Core.RegularStepNearOne
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PositiveOpen
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.OpenConditions
+
+@[expose] public section
 
 /-!
 # The hypotheses of the exact decomposition on the cosets at `U(B)`

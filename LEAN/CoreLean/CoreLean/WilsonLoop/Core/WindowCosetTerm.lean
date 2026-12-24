@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.Core.LevelBlockFinrank
-import CoreLean.WilsonLoop.Core.WindowIdentity
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockNorm
+module
+
+public import CoreLean.WilsonLoop.Core.LevelBlockFinrank
+public import CoreLean.WilsonLoop.Core.WindowIdentity
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockNorm
+
+@[expose] public section
 
 /-!
 # The term of the cosets `ℤp` of the window identity

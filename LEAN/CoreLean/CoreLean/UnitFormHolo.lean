@@ -1,6 +1,10 @@
-import CoreLean.UnitFormLocal
-import CoreLean.UnitLatticeIIIHolo
-import CoreLean.WalkLocalTransports
+module
+
+public import CoreLean.UnitFormLocal
+public import CoreLean.UnitLatticeIIIHolo
+public import CoreLean.WalkLocalTransports
+
+@[expose] public section
 
 /-! # `lem:unit-form-walks`, (UF4c): the unit maps are holomorphic at the small pairs
 
@@ -136,7 +140,7 @@ theorem moved_bond_analytic_small [NeZero N] (G : GaugeGroup N) (hGc : IsClosed 
     rw [hloc, e, hWd, gExt_eq hG]
   have hXs : ∀ ν z, blockN S n z ⊆ Q → blockN S n (z + unit _ ν) ⊆ Q →
       ‖Complex.I • X0 ν z‖ < Real.log 2 := fun ν z h1 h2 => by
-    rw [norm_I_smul']
+    rw [CoreLean.norm_I_smul]
     linarith [(hdec ν z h1 h2).2.1, Real.log_two_gt_d9]
   have hratio : ∀ ν z, blockN S n z ⊆ Q → blockN S n (z + unit _ ν) ⊆ Q →
       ((Vq (hS S) S.mT S.k (P p₀) n ν z : GLN) : Mat) * (((W ν z)⁻¹ : GLN) : Mat) =
@@ -346,7 +350,7 @@ theorem termCU_holo [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hN : 
       hcB.choose (formOfDataL S n (bO S n) f) (fun c' _ hb => Or.inr ?_)).congr
       (Filter.Eventually.of_forall fun v' => ?_)
     · have hbox := (box_of_hW S hn mw hmw hC hD hlev hR2 hRM hML q hq c0 hW' hcB c' hb).trans
-        (enl_mono' q (show 4 ≤ 9 by norm_num))
+        (CoreLean.WalkFamilies.enl_mono q (show 4 ≤ 9 by norm_num))
       have hres := hMB (walkSeq S n mw hmw hC) hSh hlev (n := n) hn.le hα hα₁ hαc hSW
         (fun v' => (Quad.move U v').U) v (move_val_analyticAt U v) hUB
         (RetainedUnit.cm (hS S) S.mT S.k n c') c'.1 hbox
@@ -391,11 +395,6 @@ lemma analyticAt_of_ntr_mul [NeZero N] {E : Type*} [NormedAddCommGroup E] [Norme
     field_simp
   rw [e]
   exact analyticAt_sum_single _ fun a b => analyticAt_const.mul (hM _)
-
-/-- `p ↦ ntr(g(p))` is analytic where `g` is. -/
-lemma ntr_analyticAt {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] {g : E → Mat} {p₀ : E}
-    (hg : AnalyticAt ℂ g p₀) : AnalyticAt ℂ (fun p => ntr (g p)) p₀ :=
-  (((ntrL (N := N)).analyticAt (g p₀)).comp hg).congr (Filter.Eventually.of_forall fun p => ntrL_apply (g p))
 
 open scoped Classical in
 /-- **(W2) holomorphy of `𝒞^T_□ = h̄_□²Ĉᵀ`** at the pairs small on `□̃⁹` with `α + α₁ < c`: at a bond `c` with
@@ -451,7 +450,7 @@ theorem termCT_holo [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hN : 
           · refine Or.inr ?_
             have hbox := (box_of_hW_at S hn mw hmw hC hD hR2 hRM hML q hq c0 hW' hc
               (RetainedUnit.cm (hS S) S.mT S.k n c') (inBc_deltaP hin.1)).trans
-              (enl_mono' q (show 4 ≤ 9 by norm_num))
+              (CoreLean.WalkFamilies.enl_mono q (show 4 ≤ 9 by norm_num))
             have hres := hMB (walkSeq S n mw hmw hC) hSh hlev (n := n) hn.le hα hα₁ hαc hSW
               (fun v' => (Quad.move U v').U) v (move_val_analyticAt U v) hUB
               (RetainedUnit.cm (hS S) S.mT S.k n c') c'.1 hbox
@@ -475,7 +474,7 @@ theorem termCT_holo [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hN : 
       ∑ c'', (1 : ℂ) * ntr (μ c'' * chat S n V (Pi.single c0 Z) c'') := fun V => by
     rw [← wpair_single, wpair_symm, chatT_spec, wpair_apply]
   refine (Finset.analyticAt_fun_sum _ fun c'' _ => ?_).congr (Filter.Eventually.of_forall fun v' => (hpair _).symm)
-  exact analyticAt_const.mul (ntr_analyticAt (analyticAt_const.mul (hchat Z c'')))
+  exact analyticAt_const.mul (CoreLean.SFAnalytic.ntr_analyticAt (analyticAt_const.mul (hchat Z c'')))
 
 open scoped Classical in
 /-- **`𝒢` on the data**: `liftF ∘ 𝒢 ∘ R_{𝖻(𝒪)}`. -/
@@ -540,10 +539,10 @@ theorem termKU_holo [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hN : 
       set w := up (hS S) S.mT S.k n y
       by_cases hin : AxialReference.Bm w (hS S) b.2 ∧ AxialReference.Bm w (hS S) (b.2 + unit _ b.1)
       · have hbox := (box_of_hW_at S hn mw hmw hC hD hR2 hRM hML q hq c0 hW' hcB w
-          (inBc_deltaP (μ := 0) (Or.inl hin.1))).trans (enl_mono' q (show 4 ≤ 9 by norm_num))
+          (inBc_deltaP (μ := 0) (Or.inl hin.1))).trans (CoreLean.WalkFamilies.enl_mono q (show 4 ≤ 9 by norm_num))
         have hres := hMB (walkSeq S n mw hmw hC) hSh hlev (n := n) hn.le hα hα₁ hαc hSW
           (fun v' => (Quad.move U v').U) v (move_val_analyticAt U v) hUB w 0 hbox
-        exact ntr_analyticAt ((hres.2.2.2.1 x (fun _ => deltaB b Z) analyticAt_const).mul
+        exact CoreLean.SFAnalytic.ntr_analyticAt ((hres.2.2.2.1 x (fun _ => deltaB b Z) analyticAt_const).mul
           (hres.2.2.2.1 x (fun _ => X) analyticAt_const))
       · have h0 : ∀ V : Config N (nn (hS S) S.mT S.k n), Btil V w (hS S) x (deltaB b Z) = 0 :=
           fun V => Btil_zero_of_block hroom V w x _ fun ρ z hz hz' => by

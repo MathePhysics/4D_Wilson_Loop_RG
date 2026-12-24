@@ -1,10 +1,14 @@
-import CoreLean.RetainedCubePairOperatorLocality
-import CoreLean.RetainedDivergenceFixedPointStatement
-import CoreLean.RetainedDivergenceFixedAdjointInput
-import CoreLean.RetainedFixedPointsSupport
-import CoreLean.RetainedBasePairSetting
-import CoreLean.RetainedCriticalCurrentTorus
-import CoreLean.RetainedLandauGaugeApriori
+module
+
+public import CoreLean.RetainedCubePairOperatorLocality
+public import CoreLean.RetainedDivergenceFixedPointStatement
+public import CoreLean.RetainedDivergenceFixedAdjointInput
+public import CoreLean.RetainedFixedPointsSupport
+public import CoreLean.RetainedBasePairSetting
+public import CoreLean.RetainedCriticalCurrentTorus
+public import CoreLean.RetainedLandauGaugeApriori
+
+@[expose] public section
 
 /-! The two fixed maps at the physical current read only its retained collar. -/
 
@@ -265,8 +269,8 @@ theorem retained_critical_supported_fixed_reference (hG : G.LieInput) (ΩD : Set
   let f₀ (A : Lie[hG]) := F₀ (q₀,A)
   let f₁ (A : Lie[hG]) := F₁ (q₀,A)
   have hMove : AverageHolo.moveC U (truncD S (S.ef ⁻¹' ΩD) (0 : Forms)) = U := hV
-  simp only [retained_value_only_current,hMove] at hPair hBalls hRec
-  rw [retained_value_only_current] at hBase
+  simp only [CoreLean.WalkLocal.retained_divergence_value_only_current,hMove] at hPair hBalls hRec
+  rw [CoreLean.WalkLocal.retained_divergence_value_only_current] at hBase
   obtain ⟨hOp,_,hMap₀,hMap₁,hSol⟩ :=
     retained_critical_fixed_maps_current_local hG ΩD U J p D₀ hWide hm hRM hp
   have hH := hOp.2.2.2.2.2.1
@@ -297,7 +301,7 @@ theorem retained_critical_supported_fixed_reference (hG : G.LieInput) (ΩD : Set
     have hParam : AnalyticAt ℂ (fun v : Rows[ΩD] => (q₀,v)) b := analyticAt_const.prod analyticAt_id
     have ha₀ := hAn₀.comp hParam
     have ha₁ := hAn₁.comp hParam
-    simp only [Function.comp_def,hMove,retained_value_only_current] at ha₀ ha₁
+    simp only [Function.comp_def,hMove,CoreLean.WalkLocal.retained_divergence_value_only_current] at ha₀ ha₁
     exact ⟨hQ,(retainedDivergenceFixedResponse_field_le U β _).trans hBound₀,
       (retainedDivergenceFixedResponse_field_le U β _).trans hBound₁,ha₀,ha₁⟩
 
@@ -325,7 +329,7 @@ private theorem retained_critical_supported_lift_bounds_at_value (hG : G.LieInpu
       landauFieldNorm U (fun _ => 1) (dirichletH1 hG ΩD U p (retainedLayerExtendL ΩD b)) ≤ nb := by
   let V := AverageHolo.moveC U (truncD S (S.ef ⁻¹' ΩD) (0 : Forms))
   have hV : V = U := retained_critical_supported_moved_zero ΩD U
-  have hJ : landauDivergenceCurrent V 0 0 p = p := retained_value_only_current V p
+  have hJ : landauDivergenceCurrent V 0 0 p = p := CoreLean.WalkLocal.retained_divergence_value_only_current V p
   have hH := (retainedDivergence_linearising_lift_from_operators hG ΩD U 0 0 0 p hθ hOp).1
   change RetainedLinearisingHBound ΩD V
     (retainedLinearisingHpi hG ΩD V (landauDivergenceCurrent V 0 0 p)) (max 1 Bd) (θ / 2) at hH

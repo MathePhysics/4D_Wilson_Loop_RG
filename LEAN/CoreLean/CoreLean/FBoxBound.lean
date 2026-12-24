@@ -1,9 +1,13 @@
-import CoreLean.PhiBox
-import CoreLean.ParamLocalisationD
-import CoreLean.MW2e3
-import CoreLean.SFDiffPre
-import CoreLean.ScaleCubes
-import CoreLean.NearActionTerm
+module
+
+public import CoreLean.PhiBox
+public import CoreLean.ParamLocalisationD
+public import CoreLean.MW2e3
+public import CoreLean.SFDiffPre
+public import CoreLean.ScaleCubes
+public import CoreLean.NearActionTerm
+
+@[expose] public section
 
 /-! # `lem:remainder-local`, RL4b-2a: the field on the bonds of a plaquette in the unit of its layer
 

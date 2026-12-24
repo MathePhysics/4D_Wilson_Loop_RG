@@ -1,4 +1,8 @@
-import CoreLean.DetAnal
+module
+
+public import CoreLean.DetAnal
+
+@[expose] public section
 
 /-!
 # `lem:determinant-polymers`(ii): the bound of `E^d(X)`

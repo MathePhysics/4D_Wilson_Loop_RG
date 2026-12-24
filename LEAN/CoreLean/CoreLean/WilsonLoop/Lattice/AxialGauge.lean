@@ -1,5 +1,9 @@
-import CoreLean.LatticePaths
-import CoreLean.WilsonLoop.Lattice.GField
+module
+
+public import CoreLean.LatticePaths
+public import CoreLean.WilsonLoop.Lattice.GField
+
+@[expose] public section
 
 /-!
 # The axial gauge in a box — boxes, axial paths, the axial gauge transformation, strips

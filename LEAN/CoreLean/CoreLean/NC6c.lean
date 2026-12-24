@@ -1,4 +1,8 @@
-import CoreLean.NC6b
+module
+
+public import CoreLean.NC6b
+
+@[expose] public section
 
 /-! # `lem:near-cancellation`, Step 6 (part 3): the term `D²𝔚(0)[η1_b, B]`
 

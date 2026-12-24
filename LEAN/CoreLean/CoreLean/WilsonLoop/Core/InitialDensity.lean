@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.Core.Density
+module
+
+public import CoreLean.WilsonLoop.Core.Density
+
+@[expose] public section
 
 /-!
 # The density `ϱ₀` of the order `0` — the first density of the Core

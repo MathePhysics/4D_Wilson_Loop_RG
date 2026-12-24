@@ -1,5 +1,9 @@
-import CoreLean.GridDetLoc2
-import CoreLean.ParamExpCorner
+module
+
+public import CoreLean.ParamExpFace
+public import CoreLean.GridDetLoc2
+
+@[expose] public section
 
 /-! # The determinant terms under grid maps (`cor:determinant-locality`, D6)
 
@@ -209,7 +213,8 @@ lemma bondEnd_lbMap (hO : G.InRegion) (b : LBond G.T) (hb : initialFine G.T b �
     WGrid.bondEnd G.T' (G.lbMap b hb) = G.τ.map (WGrid.bondEnd G.T b) := by
   rw [G.bondEnd_eq' _ (G.lbond_scale hO b hb), G.initialFine_lbMap, G.bondEnd_eq hO b hb]
   rw [G.bondEnd_eq hO b hb] at hend
-  exact (G.τ.map_ofs hb hend (G.single_small _) (G.single_small' _)).symm
+  exact ((G.τ.map_ofs hb hend (G.single_small _) (G.single_small' _)).trans
+    (congrArg (ofs _) (single_comp_symm G.τ.σ _ _))).symm
 
 omit [NeZero N] in
 /-- **A site of `X` whose image is the second end of the image bond is the second end.** -/
@@ -219,8 +224,9 @@ lemma bondEnd_of_map (hO : G.InRegion) (b : LBond G.T) (hb : initialFine G.T b �
   rw [G.bondEnd_eq' _ (G.lbond_scale hO b hb), G.initialFine_lbMap] at he
   have e1 : (fun i => (y i - initialFine G.T b i).valMinAbs) = Pi.single b.1.2.2 ((G.S.L ^ G.n : ℕ) : ℤ) := by
     funext i
-    rw [← G.τ.valMinAbs_sub hy hb i, ← he, vma_ofs_sub _ _ (G.single_small' _) i]
-    rfl
+    rw [← G.τ.valMinAbs_sub hy hb i, ← he, vma_ofs_sub _ _ (G.single_small' _) (G.τ.σ i)]
+    show (Pi.single (G.τ.σ b.1.2.2) ((G.S.L ^ G.n : ℕ) : ℤ) : Fin 4 → ℤ) (G.τ.σ i) = _
+    rw [← single_comp_symm, Function.comp_apply, Equiv.symm_apply_apply]
   rw [G.bondEnd_eq hO b hb, ← e1]
   exact (ofs_vma _ y).symm
 

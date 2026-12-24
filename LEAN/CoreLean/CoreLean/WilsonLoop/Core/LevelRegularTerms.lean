@@ -1,9 +1,13 @@
-import CoreLean.CoverInfinite
-import CoreLean.WilsonLoop.Core.ChainPairSetting
-import CoreLean.WilsonLoop.Core.RegularTermsPolarisation
-import CoreLean.WilsonLoop.Core.SeqDomLevelSide
-import CoreLean.WilsonLoop.Core.ZeroCoupling
-import CoreLean.WilsonLoop.Core.LevelOrderZeroFamily
+module
+
+public import CoreLean.CoverInfinite
+public import CoreLean.WilsonLoop.Core.ChainPairSetting
+public import CoreLean.WilsonLoop.Core.RegularTermsPolarisation
+public import CoreLean.WilsonLoop.Core.SeqDomLevelSide
+public import CoreLean.WilsonLoop.Core.ZeroCoupling
+public import CoreLean.WilsonLoop.Core.LevelOrderZeroFamily
+
+@[expose] public section
 
 /-!
 # The functionals of the levels are given by regular terms

@@ -1,5 +1,9 @@
-import CoreLean.MO1
-import CoreLean.RetainedMinimalOrbitFinish
+module
+
+public import CoreLean.MO1
+public import CoreLean.RetainedMinimalOrbitFinish
+
+@[expose] public section
 
 /-! # `thm:minimiser`(ii): the minimal configurations form the orbit
 

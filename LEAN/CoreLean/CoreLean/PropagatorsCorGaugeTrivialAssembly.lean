@@ -1,6 +1,10 @@
-import CoreLean.PropagatorsCorParameterOrder
-import CoreLean.PropagatorsCorGaugeTrivialVector
-import CoreLean.PropagatorsCorGaugeTrivialL2
+module
+
+public import CoreLean.PropagatorsCorParameterOrder
+public import CoreLean.PropagatorsCorGaugeTrivialVector
+public import CoreLean.PropagatorsCorGaugeTrivialL2
+
+@[expose] public section
 
 /-! Assembly of the gauge-trivial propagator alternative. -/
 
@@ -101,7 +105,7 @@ theorem retained_propagators_of_gauge_trivial (R : SeqDom) (G : GaugeGroup N)
   have hScale (y p : Bp S) {r' C C' t : ℝ} (hr' : r ≤ r') (hC : C ≤ C') (hC' : 0 ≤ C')
       (ht : 0 ≤ t) :
       C * Real.exp (-(r' * dB S y p)) * t ≤ C' * Real.exp (-(r * dB S y p)) * t :=
-    mul_le_mul_of_nonneg_right (propagatorWeight_le y p hr' hC hC') ht
+    mul_le_mul_of_nonneg_right (CoreLean.WalkLocal.weight_mul_le y p hr' hC hC') ht
   have hs (y : Bp S) : 0 ≤ a0 S * aB S y := mul_nonneg (a0_pos S).le (aB_pos S y).le
   constructor
   · intro y p x hx f M hM _ hSupp hBound F E
@@ -117,20 +121,20 @@ theorem retained_propagators_of_gauge_trivial (R : SeqDom) (G : GaugeGroup N)
           (hScale y p hrX (le_max_left _ _) hB'₀ (add_nonneg hH hM))⟩
   · intro y p β hb hb' ζ Z₀ Zβ hZ₀ hZβ hζ b κ f M hM _ hSupp hBound
     have h := (firstH y p β hb hb' ζ Z₀ Zβ hZ₀ hZβ hζ b κ M hM).1 f hBound hSupp
-    refine propagatorCutoff_mono h ?_
+    refine CoreLean.WalkLocal.cutoff_holder_mono h ?_
     have h' := hScale y p hrH (le_max_left CH CVβ) hBβ
       (mul_nonneg (hs y) (mul_nonneg (add_nonneg hZ₀ hZβ) hM))
     convert h' using 1 <;> ring
   · intro y p β hb hb' ζ Z₀ Zβ hZ₀ hZβ hζ b d κ f M hM _ hSupp hBound g cut
     refine ⟨?_, ?_⟩
     · have h := (firstH y p β hb hb' ζ Z₀ Zβ hZ₀ hZβ hζ d κ M hM).2 f hBound hSupp
-      refine propagatorCutoff_mono h ?_
+      refine CoreLean.WalkLocal.cutoff_holder_mono h ?_
       have h' := hScale y p hrH (le_max_left CH CVβ) hBβ
         (mul_nonneg (hs y) (mul_nonneg (add_nonneg hZ₀ hZβ) hM))
       convert h' using 1 <;> ring
     · intro hβε H hH hMod
       have h := mixedH y p β hb hb' hβε ζ Z₀ Zβ hZ₀ hZβ hζ b d κ f M H hM hH hBound hSupp hMod
-      refine propagatorCutoff_mono h ?_
+      refine CoreLean.WalkLocal.cutoff_holder_mono h ?_
       have h' := hScale y p hrM (le_max_left CM CV'β) hB'β
         (mul_nonneg (add_nonneg hZ₀ hZβ) (add_nonneg hH hM))
       convert h' using 1 <;> ring

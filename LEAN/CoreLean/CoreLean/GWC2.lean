@@ -1,4 +1,8 @@
-import CoreLean.GWC1
+module
+
+public import CoreLean.GWC1
+
+@[expose] public section
 
 /-! # `lem:g-walks`: `P_{□,1}(h_□)G_□h_□` reads `𝐔` on `□̃⁵`
 

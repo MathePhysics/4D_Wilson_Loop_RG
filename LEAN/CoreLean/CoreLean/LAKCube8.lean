@@ -1,4 +1,8 @@
-import CoreLean.LAKCube7
+module
+
+public import CoreLean.LAKCube6
+
+@[expose] public section
 
 /-! # Every contributing term of `𝖪_{□'}` is an image
 
@@ -61,12 +65,14 @@ lemma lat_pre_gen {a b : ℕ} (hab0 : a + b ≤ G.S.mM + G.n) {d : Tor (ellT G.T
       (R : ℝ) * SequenceAverages.a0 G.T' := by
     rw [latPt_spec G.T' hd', a0_eq_real, ← hzm]; exact hnear
   obtain ⟨e, hw⟩ := fine_near G.T' h1
-  have hxw : ofs (crd G.T 0 (kPt G.S G.n k)) (fun ν => (crd G.T' 0 d ν - G.τ.map (crd G.T 0 (kPt G.S G.n k)) ν).valMinAbs)
-      ∈ G.X := hd _ fun ν => (hw ν).trans hR'
+  have hxw : ofs (crd G.T 0 (kPt G.S G.n k)) ((fun ν => (crd G.T' 0 d ν - G.τ.map (crd G.T 0 (kPt G.S G.n k)) ν).valMinAbs) ∘ G.τ.σ)
+      ∈ G.X := hd _ fun ν => (hw (G.τ.σ ν)).trans hR'
   have hpd : G.S.L ^ (a + b) ∣ P := pow_dvd_pow _ hab0
   obtain ⟨c, hcL, hcc, hcm⟩ := cellMap_pre (a := a) (b := b) (by omega) (by omega)
     (fun h μ => (Int.natCast_dvd_natCast.2 hpd).trans (hvd h μ)) hkX
-    (fun i => by linarith only [hw i, hR', h60, hP0]) (fun i => by linarith only [hw i, hR', h60', hP0]) hxw hd' e
+    (fun i => by have := hw (G.τ.σ i); rw [Function.comp_apply]; linarith only [this, hR', h60, hP0])
+    (fun i => by have := hw (G.τ.σ i); rw [Function.comp_apply]; linarith only [this, hR', h60', hP0]) hxw hd'
+    (e.trans (by rw [Function.comp_assoc, Equiv.self_comp_symm, Function.comp_id]))
   have hgc : GoodCell (G := G) c := ⟨latPt_spec G.T hcL, by rw [hcc]; exact hxw⟩
   refine ⟨c, hcL, hgc, hcm, ?_⟩
   rw [← norm_cellMap_sub hkg hgc, hcm]
@@ -90,8 +96,15 @@ lemma site_pre_k {x' : Site (SequenceAverages.N0 G.T')} {R : ℕ} (hR12 : R ≤ 
   have hR' : (R : ℤ) ≤ 12 * (P : ℤ) := by exact_mod_cast hR12
   have h1 : ‖G.T'.ef x' - G.T'.ef (G.τ.map (crd G.T 0 (kPt G.S G.n k)))‖ ≤ (R : ℝ) * SequenceAverages.a0 G.T' := by
     rw [a0_eq_real, ← hzm]; exact hnear
-  obtain ⟨e, hw⟩ := fine_near G.T' h1
-  set w : Fin 4 → ℤ := fun ν => (x' ν - G.τ.map (crd G.T 0 (kPt G.S G.n k)) ν).valMinAbs with hwdef
+  obtain ⟨e, hw₀⟩ := fine_near G.T' h1
+  set w₀ : Fin 4 → ℤ := fun ν => (x' ν - G.τ.map (crd G.T 0 (kPt G.S G.n k)) ν).valMinAbs with hwdef
+  obtain ⟨w, hww⟩ : ∃ w : Fin 4 → ℤ, w₀ = w ∘ G.τ.σ.symm :=
+    ⟨w₀ ∘ G.τ.σ, by rw [Function.comp_assoc, Equiv.self_comp_symm, Function.comp_id]⟩
+  have hw₁ : ∀ ν, |w₀ ν| ≤ (R : ℤ) := hw₀
+  replace e : x' = ofs (G.τ.map (crd G.T 0 (kPt G.S G.n k))) w₀ := e
+  rw [hww] at e hw₁
+  have hw : ∀ ν, |w ν| ≤ (R : ℤ) := fun ν => by
+    have := hw₁ (G.τ.σ ν); rwa [Function.comp_apply, Equiv.symm_apply_apply] at this
   have hxw : ofs (crd G.T 0 (kPt G.S G.n k)) w ∈ G.X := hd w fun ν => (hw ν).trans hR'
   have hτ : G.τ.map (ofs (crd G.T 0 (kPt G.S G.n k)) w) = x' := by
     rw [G.τ.map_ofs hkX hxw (fun i => by linarith only [hw i, hR', h60, hP0])
@@ -110,8 +123,8 @@ theorem surj_triple {j : ℕ} {X' : Set (Tor (ellT G.T'.L G.T'.mT))} {z' : Tor (
   have hmk : G.n ≤ G.S.k := by have := G.hjk; omega
   have hmk' : G.n ≤ G.S'.k := by have := G.hjk; rw [G.hk]; omega
   have hs := stepSide_pos G.S G.n
-  have ha0 := a0_pos' G.T
-  have hsP : stepSide G.S G.n = (P : ℝ) * SequenceAverages.a0 G.T := stepSide_eq_Pa0 G.S G.n
+  have ha0 := CoreLean.SequenceAverages.a0_pos G.T
+  have hsP : stepSide G.S G.n = (P : ℝ) * SequenceAverages.a0 G.T := CoreLean.RetainedSmallField.stepSide_eq G.S G.n
   have h5 : ((5 * P : ℕ) : ℝ) * SequenceAverages.a0 G.T = 5 * stepSide G.S G.n := by rw [hsP]; push_cast; ring
   have hsm := cube_hsm11 (G := G) h10
   have hsm' := cube_hsm11' (G := G) hmM h10'
@@ -119,7 +132,7 @@ theorem surj_triple {j : ℕ} {X' : Set (Tor (ellT G.T'.L G.T'.mT))} {z' : Tor (
   have hd := deep_of_F3 hab hR k hsub
   have hz : G.T.ef (crd G.T 0 (kPt G.S G.n k)) = kPt G.S G.n k := by
     have hkL := kPt_lat G.S G.n k
-    rw [stepSide_eq_Pa0] at hkL
+    rw [CoreLean.RetainedSmallField.stepSide_eq] at hkL
     exact ef_crd_of_lat G.T hkL
   have hkk : kPt G.S' G.n (imgIdx hmM hvd hdN hdN' k hkX) = G.cellMap (G.T.ef (crd G.T 0 (kPt G.S G.n k))) := by
     rw [kPt_imgIdx hmM hvd hdN hdN' hmk' k hkX]; unfold cellMap; rw [crd_ef0]
@@ -222,8 +235,8 @@ theorem surj_pair {j : ℕ} {z' : Site (SequenceAverages.N0 G.T')}
   have hmk : G.n ≤ G.S.k := by have := G.hjk; omega
   have hmk' : G.n ≤ G.S'.k := by have := G.hjk; rw [G.hk]; omega
   have hs := stepSide_pos G.S G.n
-  have ha0 := a0_pos' G.T
-  have hsP : stepSide G.S G.n = (P : ℝ) * SequenceAverages.a0 G.T := stepSide_eq_Pa0 G.S G.n
+  have ha0 := CoreLean.SequenceAverages.a0_pos G.T
+  have hsP : stepSide G.S G.n = (P : ℝ) * SequenceAverages.a0 G.T := CoreLean.RetainedSmallField.stepSide_eq G.S G.n
   have h5 : ((5 * P : ℕ) : ℝ) * SequenceAverages.a0 G.T = 5 * stepSide G.S G.n := by rw [hsP]; push_cast; ring
   have hsm := cube_hsm11 (G := G) h10
   have hsm' := cube_hsm11' (G := G) hmM h10'
@@ -231,7 +244,7 @@ theorem surj_pair {j : ℕ} {z' : Site (SequenceAverages.N0 G.T')}
   have hd := deep_of_F3 hab hR k hsub
   have hz : G.T.ef (crd G.T 0 (kPt G.S G.n k)) = kPt G.S G.n k := by
     have hkL := kPt_lat G.S G.n k
-    rw [stepSide_eq_Pa0] at hkL
+    rw [CoreLean.RetainedSmallField.stepSide_eq] at hkL
     exact ef_crd_of_lat G.T hkL
   have hkk : kPt G.S' G.n (imgIdx hmM hvd hdN hdN' k hkX) = G.cellMap (G.T.ef (crd G.T 0 (kPt G.S G.n k))) := by
     rw [kPt_imgIdx hmM hvd hdN hdN' hmk' k hkX]; unfold cellMap; rw [crd_ef0]

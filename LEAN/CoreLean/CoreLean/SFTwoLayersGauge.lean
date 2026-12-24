@@ -7,7 +7,11 @@ configuration with the torus as the Dirichlet domain: for a sequence `S` with th
 * `curl_grad`: `∂∂λ = 0` (the differences of the trivial configuration commute).
 * `two_layers_gauge`: eq:sf-two-layers-gauge.
 -/
-import CoreLean.SFOneLayerFine
+module
+
+public import CoreLean.SFOneLayerFine
+
+@[expose] public section
 
 open Finset Matrix
 
@@ -33,7 +37,7 @@ theorem Pop_DsD_null [NeZero N] {lam : Site NF → Mat} (hlam : ∀ y ∈ detB S
 
 lemma D0L_triv (lam : Site NF → Mat) (ν : Fin 4) (x : Site NF) :
     D0L a1 (cfgX (X0 S)) lam ν x = lam (x + unit NF ν) - lam x := by
-  simp only [D0L_apply, D0, Dfw, cfgX_X0, Ad_one', a1, Complex.ofReal_one, inv_one, one_smul]
+  simp only [D0L_apply, D0, Dfw, cfgX_X0, CoreLean.Ad_one, a1, Complex.ofReal_one, inv_one, one_smul]
 
 /-- **`∂∂λ = 0`**. -/
 lemma curl_grad (lam : Site NF → Mat) (μ ν : Fin 4) (x : Site NF) :

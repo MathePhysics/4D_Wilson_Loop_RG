@@ -1,5 +1,9 @@
-import CoreLean.RegMem2
-import CoreLean.DomainPair2
+module
+
+public import CoreLean.RegMem2
+public import CoreLean.DomainPair2
+
+@[expose] public section
 
 /-! # `lem:regular-membership`(iv): the condition (iv) of `def:pair-space`
 

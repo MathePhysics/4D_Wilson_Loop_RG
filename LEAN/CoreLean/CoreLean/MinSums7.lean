@@ -1,8 +1,12 @@
-import CoreLean.MinSums6
-import CoreLean.P3B19
-import CoreLean.LP5l
-import CoreLean.P3B13a
-import CoreLean.NestedBoxes2
+module
+
+public import CoreLean.MinSums6
+public import CoreLean.P3B19
+public import CoreLean.LP5l
+public import CoreLean.P3B13a
+public import CoreLean.NestedBoxes2
+
+@[expose] public section
 
 /-! # `lem:minimal-sums`(ii), MS7: the configuration `e^{ia₀𝓗_m(B_m)}` is critical and regular
 
@@ -298,7 +302,7 @@ theorem zone_data_exp (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mat
         0 * (a0 (zoneT S Q univ i hi) / sp (zoneT S Q univ i hi).L (zoneT S Q univ i hi).k i') ^ 2 := by
     intro i' μ ν x _ _
     rw [zoneOne_value S Q univ hi, zero_mul]
-    exact le_of_eq (by rw [LevelsBridge.plaq_oneC, Units.val_one, sub_self, RegularAverages.hs_zero'])
+    exact le_of_eq (by rw [LevelsBridge.plaq_oneC, Units.val_one, sub_self, CoreLean.SupportCont.hs_zero])
   have hone : ∀ b, zoneOne S Q univ i hi b ∈ G.carrier := fun b => by
     rw [show zoneOne S Q univ i hi b = 1 from rfl]; exact G.carrier.one_mem
   have hKdLC : Kd * (R₀.L * C) ≤ D := by
@@ -389,15 +393,15 @@ theorem zone_data_exp (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mat
       linarith only [h1, hbound, h2, hρd2]
     have hmin1 : min rG (1 / 2) ≤ rG := min_le_left _ _
     have hmin2 : min rG (1 / 2) ≤ 1 / 2 := min_le_right _ _
-    have hx : ‖Complex.I • Bdev cb‖ ≤ 1 := by rw [norm_I_smul']; linarith only [hn, hmin2]
+    have hx : ‖Complex.I • Bdev cb‖ ≤ 1 := by rw [CoreLean.norm_I_smul]; linarith only [hn, hmin2]
     have hnear : ‖((layerData (zoneT S Q univ i hi) E cb : Matˣ) : Mat) - 1‖ ≤ rG := by
       rw [hexp cb, expU_val]
       have := norm_exp_sub_one_le_two hx
-      rw [norm_I_smul'] at this
+      rw [CoreLean.norm_I_smul] at this
       linarith only [this, hn, hmin1]
     obtain ⟨A, hA, -, -, hLog⟩ := hlog _ (hdG cb) hnear
     have h3 : LogM (NormedSpace.exp (Complex.I • Bdev cb)) = Complex.I • Bdev cb :=
-      LogM_exp (by rw [norm_I_smul']; linarith only [hn, hmin2, hl2])
+      LogM_exp (by rw [CoreLean.norm_I_smul]; linarith only [hn, hmin2, hl2])
     rw [← expU_val, ← hexp cb, hLog] at h3
     have : Bdev cb = A := smul_right_injective Mat Complex.I_ne_zero h3.symm
     rw [this]; exact hA

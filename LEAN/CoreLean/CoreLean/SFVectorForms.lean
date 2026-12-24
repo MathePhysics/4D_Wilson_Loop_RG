@@ -10,7 +10,11 @@ comparison sequences, on the fine lattice (`a₀ = 1`) at the trivial configurat
 * `ims`: the formula of Ismagilov, Morgan, and Simon for a form with a kernel: if `Σ_□h_□² = 1`, then
   `Σ_□q(h_□A) = q(A) - ½Re Σ_{x,x'}Σ_□(h_□(x) - h_□(x'))²⟨A(x), K(x, x')A(x')⟩`.
 -/
-import CoreLean.SFTwoLayersBounds
+module
+
+public import CoreLean.SFTwoLayersBounds
+
+@[expose] public section
 
 open Finset Matrix
 

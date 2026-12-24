@@ -1,5 +1,14 @@
-import CoreLean.LACubeMoved
-import CoreLean.CubeBase
+module
+
+public import CoreLean.CubeBase
+public import CoreLean.DetPolymers
+public import CoreLean.LAChartTransport
+public import CoreLean.LAFieldCongrLocal
+public import CoreLean.LATripleTransport
+public import CoreLean.GridDom1
+public import CoreLean.LADirFixed
+
+@[expose] public section
 
 /-! # The gauges of contours under a grid map
 
@@ -32,7 +41,7 @@ lemma pt_eq_ofs {n : ℕ} [NeZero n] (x₀ : Site n) (m : Fin 4 → ℕ) :
 
 namespace WGrid
 
-variable (G : WGrid)
+variable (G : WGrid) [G.DirFixed]
 
 /-- **The points of the box from a corner are carried.** -/
 lemma map_pt {x₀ : Site (SequenceAverages.N0 G.T)} (hx₀ : x₀ ∈ G.X) {m : Fin 4 → ℕ}
@@ -41,7 +50,7 @@ lemma map_pt {x₀ : Site (SequenceAverages.N0 G.T)} (hx₀ : x₀ ∈ G.X) {m :
     G.τ.map (CoreLean.pt x₀ m) = CoreLean.pt (G.τ.map x₀) m := by
   rw [pt_eq_ofs] at hm ⊢
   rw [pt_eq_ofs]
-  exact G.τ.map_ofs hx₀ hm (fun i => by rw [abs_of_nonneg (Nat.cast_nonneg _)]; exact hs i)
+  exact G.map_ofs₁ hx₀ hm (fun i => by rw [abs_of_nonneg (Nat.cast_nonneg _)]; exact hs i)
     (fun i => by rw [abs_of_nonneg (Nat.cast_nonneg _)]; exact hs' i)
 
 variable {U : Config N (SequenceAverages.N0 G.T)} {U' : Config N (SequenceAverages.N0 G.T')}

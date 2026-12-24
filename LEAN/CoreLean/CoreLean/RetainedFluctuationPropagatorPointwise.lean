@@ -1,4 +1,8 @@
-import CoreLean.RetainedFluctuationPropagatorGaugeBound
+module
+
+public import CoreLean.RetainedFluctuationPropagatorGaugeBound
+
+@[expose] public section
 
 /-! Weighted estimates for the complete fluctuation propagator. -/
 

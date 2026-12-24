@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochKernel
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Stencil
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochKernel
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Stencil
+
+@[expose] public section
 
 /-!
 # The Bloch fibres of stencils

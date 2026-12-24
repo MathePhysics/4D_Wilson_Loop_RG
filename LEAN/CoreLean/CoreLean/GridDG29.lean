@@ -1,4 +1,8 @@
-import CoreLean.GridDG28
+module
+
+public import CoreLean.GridDG28
+
+@[expose] public section
 
 /-! # `lem:derived-grid-maps`, DG12a: the hypotheses of `def:derived-minimiser` hold together
 
@@ -71,12 +75,12 @@ theorem derivedHypotheses_iff (hZX : Yf ⊆ G.X) (hZZ : G.τ.map '' (Yf) = Yf')
     (hRM : 2 * (A).L ≤ (A).R * (A).L ^ (A).mM) (hRM' : 2 * (A').L ≤ (A').R * (A').L ^ (A').mM)
     (U V : SupportedConfig (A) (Yf) N) (U' V' : SupportedConfig (A') (Yf') N)
     (hU' : ∀ μ x, x ∈ bondsOf (Yf) μ →
-      supportedConfigValue G.T' (Yf') U' μ (G.τ.map x) = supportedConfigValue G.T (Yf) U μ x)
+      supportedConfigValue G.T' (Yf') U' (G.τ.σ μ) (G.τ.map x) = supportedConfigValue G.T (Yf) U μ x)
     (hV' : ∀ μ x, x ∈ bondsOf (Yf) μ →
-      supportedConfigValue G.T' (Yf') V' μ (G.τ.map x) = supportedConfigValue G.T (Yf) V μ x) :
+      supportedConfigValue G.T' (Yf') V' (G.τ.σ μ) (G.τ.map x) = supportedConfigValue G.T (Yf) V μ x) :
     DerivedHypothesesOn G.T hG P mc m hm hmc hm₁ Z U V ↔
       DerivedHypothesesOn G.T' hG (P') mc m hm' hmc' hm₁ Z' U' V' := by
-  have hagr : ∀ j, j ≤ m → ∀ x₀ ∈ G.X, AgreeOn (supportedConfigValue (A) (Yf) U)
+  have hagr : ∀ j, j ≤ m → ∀ x₀ ∈ G.X, AgreeP G.τ.σ (supportedConfigValue (A) (Yf) U)
       (supportedConfigValue (A') (Yf') U') x₀ (G.τ.map x₀) (radL (SequenceAverages.hS (M)) j 3) :=
     fun j hj x₀ hx₀ => G.supported_agree' hZX U hZZ U' hU' hx₀ (hrad3 j hj).1 (hrad3 j hj).2
   have hmemI := G.data_mem_iff' (Gg := Gg) hm hm' hmc hmc' Z Z' hm₁ hZX hΩ hΩX hmM hsm hsm' hrad hcol hRM hRM' U

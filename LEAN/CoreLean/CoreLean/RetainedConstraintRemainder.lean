@@ -1,5 +1,9 @@
-import CoreLean.RetainedConstraintRemainderBounds
-import CoreLean.RetainedFluctuationPropagatorRegionalPlaquettes
+module
+
+public import CoreLean.RetainedConstraintRemainderBounds
+public import CoreLean.RetainedFluctuationPropagatorRegionalPlaquettes
+
+@[expose] public section
 
 /-! The retained constraint-remainder lemma for a physical regular pair. -/
 
@@ -36,7 +40,7 @@ theorem retained_constraint_remainder_of_wide_row_chart (G : GaugeGroup N) (hGc 
   refine ⟨a, ε, ε / 4, C₂, C₃, C_Q, C_K, ha, hε, by positivity, by linarith,
     hC₂, hC₃, hC_Q, hC_K, ?_⟩
   intro S hSL hm hR hRM ΩD hWide U α₀ hα₀ hU hReg X α₁ δ hα₁ hδ hXc hX hα
-  have hn := constraintRemainder_level_size S hm
+  have hn := CoreLean.SFBounds.hn_of_mM S hm
   have hWide' := retainedFluctuation_wideDom_of_isWide hWide
   let d (c : LBond S) := Classical.choice (hData S hSL hR hn hWide' U α₀ hα₀ hU hReg
     X hXc α₁ hα₁ hX hα c)

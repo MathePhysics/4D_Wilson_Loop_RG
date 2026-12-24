@@ -8,8 +8,12 @@ analytic (`cinv_analyticAt`).
 
 * `Gs_analyticAt_torus`, `ops_exist_torus`.
 -/
-import CoreLean.SFAnalyticG
-import CoreLean.SFPosVec
+module
+
+public import CoreLean.SFAnalyticG
+public import CoreLean.SFPosVec
+
+@[expose] public section
 
 open Finset Matrix
 open scoped Matrix.Norms.L2Operator

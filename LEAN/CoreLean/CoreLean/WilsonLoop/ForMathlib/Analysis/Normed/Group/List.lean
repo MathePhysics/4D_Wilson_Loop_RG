@@ -1,4 +1,8 @@
-import Mathlib.Analysis.Normed.Group.Basic
+module
+
+public import Mathlib.Analysis.Normed.Group.Basic
+
+@[expose] public section
 
 /-!
 # The norm of the sum of a list

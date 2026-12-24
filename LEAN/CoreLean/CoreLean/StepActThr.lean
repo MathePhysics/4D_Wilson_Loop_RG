@@ -9,9 +9,13 @@
 
 The rate `(5/4)κ` contains the core's `(11/10)κ`. The lower bound `½𝗍'' ≤ 𝗍'` of the core is not needed.
 -/
-import CoreLean.StepActLin
-import CoreLean.StepActMeanW
-import CoreLean.ThresholdCutoff
+module
+
+public import CoreLean.ThresholdCutoff
+public import CoreLean.StepActLin
+public import CoreLean.StepActMeanW
+
+@[expose] public section
 
 open Set MeasureTheory Filter
 open scoped Classical Matrix Matrix.Norms.L2Operator Topology

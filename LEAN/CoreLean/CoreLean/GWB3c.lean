@@ -1,4 +1,8 @@
-import CoreLean.GWB3b
+module
+
+public import CoreLean.GWB3b
+
+@[expose] public section
 
 /-! # `lem:g-walks`: the family of `𝒢_□` with uniform constants
 

@@ -1,5 +1,9 @@
-import CoreLean.RemLocalIFinal
-import CoreLean.LAField
+module
+
+public import CoreLean.RemLocalIFinal
+public import CoreLean.LAField
+
+@[expose] public section
 
 /-! # The field with parameters of a centre at the parameters `1`
 

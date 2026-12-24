@@ -1,7 +1,11 @@
-import CoreLean.SecondEntry2
-import CoreLean.LAJLocal
-import CoreLean.LAZGeom
-import CoreLean.WalkProductI
+module
+
+public import CoreLean.LAJLocal
+public import CoreLean.LAZGeom
+public import CoreLean.WalkProductI
+public import CoreLean.SecondEntry2
+
+@[expose] public section
 
 /-! # `lem:second-entry` with the configurations agreeing on the set of the walk only
 

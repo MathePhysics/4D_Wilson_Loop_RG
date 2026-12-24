@@ -1,5 +1,9 @@
-import CoreLean.RetainedLandauOperatorsRealRays
-import CoreLean.BlockFormBumpCube
+module
+
+public import CoreLean.RetainedLandauOperatorsRealRays
+public import CoreLean.BlockFormBumpCube
+
+@[expose] public section
 
 /-! Transfer the real averaging-cone condition from local real
 logarithm charts to the physical gauge field. -/

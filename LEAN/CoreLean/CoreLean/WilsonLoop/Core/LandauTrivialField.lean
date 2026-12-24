@@ -1,5 +1,9 @@
-import CoreLean.RetainedDivergenceFixedFieldNorm
-import CoreLean.WilsonLoop.Core.TrivialBackgroundField
+module
+
+public import CoreLean.RetainedDivergenceFixedFieldNorm
+public import CoreLean.WilsonLoop.Core.TrivialBackgroundField
+
+@[expose] public section
 
 /-!
 # The Landau-gauge background field at the trivial base — `thm:background-field`(ii)

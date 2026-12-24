@@ -1,5 +1,9 @@
-import CoreLean.RetainedSupportMovedGauge
-import CoreLean.RetainedBackgroundLayerAnalytic
+module
+
+public import CoreLean.RetainedSupportMovedGauge
+public import CoreLean.RetainedBackgroundLayerAnalytic
+
+@[expose] public section
 
 /-! Holomorphy of the moved layer data on a support. -/
 

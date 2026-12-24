@@ -1,4 +1,10 @@
-import CoreLean.GridVWFam
+module
+
+public import CoreLean.GridPW
+public import CoreLean.GridReset
+public import CoreLean.GridVWFam
+
+@[expose] public section
 
 /-! # The families of `lem:vertex-walks` under grid maps
 

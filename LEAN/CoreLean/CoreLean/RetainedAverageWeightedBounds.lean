@@ -1,4 +1,8 @@
-import CoreLean.RetainedAverageWeightedGeometry
+module
+
+public import CoreLean.RetainedAverageWeightedGeometry
+
+@[expose] public section
 
 /-! Weighted transfer through the two physical layer averages. -/
 

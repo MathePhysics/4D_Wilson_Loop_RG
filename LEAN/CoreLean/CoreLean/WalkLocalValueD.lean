@@ -9,9 +9,13 @@ the sites near `Ω_D^□`, where `𝐔 = V^u`; both sides vanish elsewhere), and
 
 * `local_value_D`.
 -/
-import CoreLean.WalkDomDiffInst
-import CoreLean.WalkUnitsL2DD
-import CoreLean.WalkUnitsL2WDD
+module
+
+public import CoreLean.WalkDomDiffInst
+public import CoreLean.WalkUnitsL2DD
+public import CoreLean.WalkUnitsL2WDD
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator
@@ -200,7 +204,7 @@ theorem local_value_D [NeZero N] (hM3 : 3 ≤ S.mM) (U : Config N (SequenceAvera
   have hP2 : (0 : ℝ) ≤ (S.L : ℝ) ^ (2 * T.toDomSeq.sc z') := by positivity
   calc ‖Gp' T.toDomSeq V (Wf T V) (cubeD (S := S) hM hR hq hme heM) (Dd b V κ lam) z'‖
       ≤ Real.sqrt N * hs (Gp' T.toDomSeq V (Wf T V) (cubeD (S := S) hM hR hq hme heM) (Dd b V κ lam) z') :=
-        norm_le_sqrt_hs _
+        CoreLean.opNorm_le_sqrt_mul_hs _
     _ ≤ Real.sqrt N * (K * Real.exp (-(7 / 8 * δ * T.dF x' y')) *
           ((S.L : ℝ) ^ (2 * T.toDomSeq.sc z') * ((S.L : ℝ) ^ T.toDomSeq.sc x')⁻¹ * gs)) :=
         mul_le_mul_of_nonneg_left hF (Real.sqrt_nonneg _)

@@ -1,5 +1,9 @@
-import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
-import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.ProductPi
+module
+
+public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.ProductPi
+
+@[expose] public section
 
 /-!
 # The volume of `PiLp 2 E` is the product of the volumes of the factors

@@ -1,5 +1,9 @@
-import CoreLean.SFDirichletSymm
-import CoreLean.SFAnalyticG
+module
+
+public import CoreLean.SFDirichletSymm
+public import CoreLean.SFAnalyticG
+
+@[expose] public section
 
 /-! Analyticity of the retained operators from their links, averages and inverse witnesses. -/
 

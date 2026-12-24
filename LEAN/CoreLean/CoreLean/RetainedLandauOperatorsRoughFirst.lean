@@ -1,7 +1,11 @@
-import CoreLean.RetainedLandauOperatorsRoughGaugeNorm
-import CoreLean.RetainedLandauOperatorsRoughVectorInput
-import CoreLean.RetainedLandauOperatorsRoughVertex
-import CoreLean.RetainedLandauOperatorsWeightedPair
+module
+
+public import CoreLean.RetainedLandauOperatorsRoughGaugeNorm
+public import CoreLean.RetainedLandauOperatorsRoughVectorInput
+public import CoreLean.RetainedLandauOperatorsRoughVertex
+public import CoreLean.RetainedLandauOperatorsWeightedPair
+
+@[expose] public section
 
 /-! The first Landau correction on the uncorrected rough divergence response. -/
 

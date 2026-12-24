@@ -11,8 +11,13 @@
 * `psi_mem_lie`, `group_mean_lie`: for `Y_i ∈ 𝔤` the map `T` preserves the ball of `𝔤`, the solution lies in
   `𝔤`, and the mean `e^{iZ}W_1` lies in `G`.
 -/
-import CoreLean.GroupMean
-import CoreLean.RegularAverages
+module
+
+public import Mathlib.Analysis.Complex.ExponentialBounds
+public import CoreLean.GroupMean
+public import CoreLean.RegularAverages
+
+@[expose] public section
 
 open NormedSpace
 open scoped Matrix.Norms.L2Operator
@@ -29,8 +34,6 @@ variable {N : ℕ}
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 
-lemma log2_gt : (0.6931471803 : ℝ) < Real.log 2 := Real.log_two_gt_d9
-
 theorem exp_small_le {x : ℝ} (hx0 : 0 ≤ x) (hx : x ≤ 1) : Real.exp x ≤ 1 + 2 * x := by
   have := Real.abs_exp_sub_one_le (x := x) (by rw [abs_of_nonneg hx0]; exact hx)
   rw [abs_of_nonneg hx0] at this
@@ -44,7 +47,7 @@ lemma norm_Ad_le (g : GLN) (X : Mat) : ‖Ad g X‖ ≤ ‖(g : Mat)‖ * ‖X�
 /-- `Ψ(-Y, Z) = -Ad_{e^{-iZ}}Ψ(Y, -Z)` for `‖Y‖, ‖Z‖ ≤ 1/16`. -/
 theorem psi_neg_left {Y Z : Mat} (hY : ‖Y‖ ≤ 1 / 16) (hZ : ‖Z‖ ≤ 1 / 16) :
     psi (-Y) Z = -Ad (expU (Complex.I • -Z)) (psi Y (-Z)) := by
-  have hl := log2_gt
+  have hl := Real.log_two_gt_d9
   set A := psi Y (-Z) with hAd
   set g := expU (Complex.I • -Z) with hg
   have hA : expU (Complex.I • A) = expU (Complex.I • Y) * expU (Complex.I • -Z) :=
@@ -69,22 +72,22 @@ theorem psi_neg_left {Y Z : Mat} (hY : ‖Y‖ ≤ 1 / 16) (hZ : ‖Z‖ ≤ 1 /
   have hgn : ‖(g : Mat)‖ ≤ 1 + 2 * (1 / 16) := by
     rw [hg, expU_val]
     refine (norm_exp_le' _).trans (exp_small_le (norm_nonneg _) ?_ |>.trans ?_)
-    · rw [norm_I_smul', norm_neg]; linarith
-    · rw [norm_I_smul', norm_neg]; linarith
+    · rw [CoreLean.norm_I_smul, norm_neg]; linarith
+    · rw [CoreLean.norm_I_smul, norm_neg]; linarith
   have hgi : ‖((g⁻¹ : GLN) : Mat)‖ ≤ 1 + 2 * (1 / 16) := by
     rw [hg, expU_inv, expU_val]
     refine (norm_exp_le' _).trans (exp_small_le (norm_nonneg _) ?_ |>.trans ?_)
-    · rw [norm_neg, norm_I_smul', norm_neg]; linarith
-    · rw [norm_neg, norm_I_smul', norm_neg]; linarith
+    · rw [norm_neg, CoreLean.norm_I_smul, norm_neg]; linarith
+    · rw [norm_neg, CoreLean.norm_I_smul, norm_neg]; linarith
   have hAdn : ‖Ad g A‖ ≤ 1 / 3 := by
     refine (norm_Ad_le g A).trans ?_
     have := mul_le_mul (mul_le_mul hgn hAn (norm_nonneg _) (by norm_num)) hgi (norm_nonneg _)
       (by norm_num)
     linarith
   have k1 : LogM (exp (Complex.I • psi (-Y) Z)) = Complex.I • psi (-Y) Z :=
-    LogM_exp (by rw [norm_I_smul']; linarith)
+    LogM_exp (by rw [CoreLean.norm_I_smul]; linarith)
   have k2 : LogM (exp (Complex.I • -Ad g A)) = Complex.I • -Ad g A :=
-    LogM_exp (by rw [norm_I_smul', norm_neg]; linarith)
+    LogM_exp (by rw [CoreLean.norm_I_smul, norm_neg]; linarith)
   have heq : exp (Complex.I • psi (-Y) Z) = exp (Complex.I • -Ad g A) := by
     have := congrArg (fun u : GLN => (u : Mat)) (hB.trans hC.symm)
     simpa only [expU_val] using this
@@ -162,7 +165,7 @@ theorem psi_mem_lie (G : GaugeGroup N) (hG : IsClosed G.mats) :
   have hWv : (W : Mat) = ([Complex.I • Y, Complex.I • -Z].map exp).prod := by
     simp [hW]
   have hT : (([Complex.I • Y, Complex.I • -Z]).map norm).sum ≤ ‖Y‖ + ‖Z‖ := by
-    simp [norm_I_smul']
+    simp [CoreLean.norm_I_smul]
   have hsm := (prod_exp_small _ hT (by linarith)).2
   rw [← hWv] at hsm
   obtain ⟨A, hA, -, -, hlog, -⟩ := hch W hWG (hsm.trans (by linarith))

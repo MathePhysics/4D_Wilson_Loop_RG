@@ -1,8 +1,12 @@
-import CoreLean.CovGaugeCharts
-import CoreLean.CovariantGaugeStatement
-import CoreLean.P3B24d
-import CoreLean.P3B27c
-import CoreLean.P3B29d
+module
+
+public import CoreLean.CovGaugeCharts
+public import CoreLean.CovariantGaugeStatement
+public import CoreLean.P3B24d
+public import CoreLean.P3B27c
+public import CoreLean.P3B29d
+
+@[expose] public section
 
 /-! # `lem:covariant-gauge`, CVG5: the part (i)
 

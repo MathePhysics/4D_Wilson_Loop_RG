@@ -1,5 +1,9 @@
-import CoreLean.LAA2Final
-import CoreLean.LAIIFC11
+module
+
+public import CoreLean.LAIIFC10
+public import CoreLean.LAIIFC11
+
+@[expose] public section
 
 /-! # The comparison of the three terms across the grid maps with the constituents of the first kind discharged
 
@@ -78,13 +82,13 @@ theorem VpairQ_three_grid_K (hG : GG.LieInput) (hGc : IsClosed GG.mats)
     (hbset : ∀ (μ : Fin 4) (z : Site (MultiscaleAverages.nn (hS G.T) G.T.mT G.T.k G.n)),
       upN (hS G.T) G.T.mT G.T.k G.n z ∈ G.X →
         (((μ, z) : Fin 4 × FineL (hS G.S) G.S.mT G.S.k G.n) ∈ bset ↔
-          ((μ, G.τn z) : Fin 4 × FineL (hS G.S') G.S'.mT G.S'.k G.n) ∈ bset'))
+          ((G.τ.σ μ, G.τn z) : Fin 4 × FineL (hS G.S') G.S'.mT G.S'.k G.n) ∈ bset'))
     (hcset : ∀ (μ : Fin 4) (y : Site (MultiscaleAverages.nn (hS G.T) G.T.mT G.T.k (G.n + 1)))
       (y' : Site (MultiscaleAverages.nn (hS G.T') G.T'.mT G.T'.k (G.n + 1))),
       upN (hS G.T) G.T.mT G.T.k G.n (MultiscaleAverages.up (hS G.T) G.T.mT G.T.k G.n y) ∈ G.X →
       MultiscaleAverages.up (hS G.T') G.T'.mT G.T'.k G.n y' = G.τn (MultiscaleAverages.up (hS G.T) G.T.mT G.T.k G.n y) →
         (((μ, y) : Fin 4 × CoarseL (hS G.S) G.S.mT G.S.k G.n) ∈ cset ↔
-          ((μ, y') : Fin 4 × CoarseL (hS G.S') G.S'.mT G.S'.k G.n) ∈ cset'))
+          ((G.τ.σ μ, y') : Fin 4 × CoarseL (hS G.S') G.S'.mT G.S'.k G.n) ∈ cset'))
     (rM g : ℝ) (hrM : 0 < rM)
     (hc₁₂ : 0 < c₁₂)
     -- the inputs of `lem:remainder-local`(ii) in the second setting
@@ -103,8 +107,9 @@ theorem VpairQ_three_grid_K (hG : GG.LieInput) (hGc : IsClosed GG.mats)
     (v' : Form1 N (SequenceAverages.N0 G.T') × Form2 N (SequenceAverages.N0 G.T') ×
       Form0 N (SequenceAverages.N0 G.T') × Form1 N (SequenceAverages.N0 G.T'))
     (hv' : LieCQuad GG v') (hs' : ∀ μ ν x, v'.2.1 μ ν x = -v'.2.1 ν μ x)
-    (hΦ : G.QuadCorr (Quad.move U v) (Quad.move U' v'))
-    {Y : Finset (Tor (ellT G.T.L G.T.mT))} (hR : YRegion G Y)
+    {Y : Finset (Tor (ellT G.T.L G.T.mT))}
+    (hΦ : G.QuadCorr (⋃ c ∈ Y, cell (piSide (S := G.T) G.S.mM G.n) c) (Quad.move U v) (Quad.move U' v'))
+    (hR : YRegion G Y)
     (hadmQ : WalkFamilies.Admissible G.hD RW (QXT (hM := G.hM) (hR := G.hR) (N := N) GG ccube cE RX γ βp)
       (G.T.ef ⁻¹' (⋃ c ∈ Y, cell (piSide (S := G.T) G.S.mM G.n) c)) (Quad.move U v))
     (hadm𝔔 : WalkFamilies.Admissible G.hD RW 𝔔 (G.T.ef ⁻¹' (⋃ c ∈ Y, cell (piSide (S := G.T) G.S.mM G.n) c))
@@ -138,6 +143,7 @@ theorem VpairQ_three_grid_K (hG : GG.LieInput) (hGc : IsClosed GG.mats)
     (hO2 : ∀ x ∈ G.X, (G.S.ef x ∈ G.S.Ω (G.n + 2) ↔ G.S'.ef (G.τ.map x) ∈ G.S'.Ω (G.n + 2)))
     (hDP : (((2 * hS G.T + 1) ^ G.n : ℕ) : ℤ) * ((28 * hS G.S + 7 : ℕ) : ℤ) ≤ 2 * ((G.S.L ^ (G.S.mM + G.n) : ℕ) : ℤ))
     {O : Set (Form1 N (MultiscaleAverages.nn (hS G.S) G.S.mT G.S.k G.n))} (hO : O ∈ 𝓝 0) (hA : A ∈ O)
+    (hgO : G.GaugeGood Y cset bset rM g (Quad.move U v).U O)
     -- the inputs at the constituents of the first two kinds
     (h𝔟K : ∀ k (hk : k ∈ F12 G.S G.n G.mw G.hmw G.hC hmn OD T Y), Real.exp (112 * κp) *
       retainedTripleSetLayerNorm (S := G.T)
@@ -151,8 +157,6 @@ theorem VpairQ_three_grid_K (hG : GG.LieInput) (hGc : IsClosed GG.mats)
         (rowsOf (ZSigma G.hD' G.S'.mM G.n (centreYc G.S' G.n G.mw G.hmw' G.hC' ((consCc G.S G.n G.mw G.hmw G.hC hmn k).image G.cellMap)) (finT (liftF (centreSigma0 G.S' G.n G.mw G.hmw' G.hC' hmn' ((consCc G.S G.n G.mw G.hmw G.hC hmn k).image G.cellMap))
           (Y.image G.cellMap \ ((consCc G.S G.n G.mw G.hmw G.hC hmn k).image G.cellMap)))))
           (rowsQ G.S' G.n G.mw G.hmw' G.hC' hG cset' bset' rM g (Quad.move U' v') (G.transportNL A))) ≤ c₁₂)
-
-
     -- the inputs of `consKfP_analyticAt_F12` in the first setting
     (hC₁₉_a : 0 ≤ C₁₉)
     (hL_a : 2 ≤ G.T.L)
@@ -321,7 +325,7 @@ theorem VpairQ_three_grid_K (hG : GG.LieInput) (hGc : IsClosed GG.mats)
           cset bset rM g (Quad.move U v) ((consKfP hG Q OD E β cZ (fun X => restrictPairTo G.T Zq X q) (pairConfig G.T q) hc Θc) k) (Y \ consCc G.S G.n G.mw G.hmw G.hC hmn k) A := by
   obtain ⟨a₆, c₁₅, ha₆, hc₁₅, HF⟩ := RetainedUnit.consKfP_analyticAt_F12 hG hGc hconn R₀ P₀ hP₀
   refine ⟨a₆, c₁₅, ha₆, hc₁₅, ?_⟩
-  intro G hN h28 RW IH I0 IT IH' I0' IT' ωH KH ω0 K0 ωT KT ωH' KH' ω0' K0' ωT' KT' 𝔔 hFH hF0 hFT hmM hvd hdN hdN' hmn hmn' hXcell hsz hTM hsz' hTM' c₄ κ κ' Bc a₅ ha₅ h4 κp βp Bp δ θ ccube cE γ RX c₁₂ C₁₉ hκ hPF hPF' cset bset cset' bset' hbset hcset rM g hrM hc₁₂ hlev' hR8' h𝔔' hloc' hcO' hRn hRn' U v hv hs U' v' hv' hs' hΦ Y hR hadmQ hadm𝔔 hMs hMs' h3s OD OD' hNt T T' hT hT' Q Q' E E' hE β β' hβ cZ cZ' hc Θc hc' Θc' Zq Zq' hZq hZq' q A hO2 hDP O hO hA h𝔟K h𝔟K' hC₁₉_a hL_a h27_a hθ_a hr_a hc1_a hL9_a hβ_a hβ1_a hRM_a hRMT_a hcO_a hbO_a η_a hη_a hN4n_a hN2n_a hSL_a hSame_a hϱ_a hM'_a hn_a hR27_a hΩ2_a hML_a hβd_a hββ_a α₀_a α₁_a E₀_a κ_a hα₀_a hα₁_a hα₀a_a hα₁a_a hα₁88_a T'_a hET_a h_a hh_a hhα_a hηh_a hZq_a hYZ_a Ux_a A'_a α₀'_a α₁'_a hα₀'_a hα₁'_a h6_a h2_a hrep_a hUG_a hUZ_a hAZ_a hC₁₉_b hL_b h27_b hθ_b hr_b hc1_b hL9_b hβ_b hβ1_b hRM_b hRMT_b hbO_b η_b hη_b hN4n_b hN2n_b hSL_b hSame_b hϱ_b hM'_b hn_b hR27_b hΩ2_b hML_b hβd_b hββ_b α₀_b α₁_b E₀_b κ_b hα₀_b hα₁_b hα₀a_b hα₁a_b hα₁88_b T'_b hET_b h_b hh_b hhα_b hηh_b hZq_b hYZ_b Ux_b A'_b α₀'_b α₁'_b hα₀'_b hα₁'_b h6_b h2_b hrep_b hUG_b hUZ_b hAZ_b hinK h𝔟S h𝔟S' hinS
+  intro G hN h28 RW IH I0 IT IH' I0' IT' ωH KH ω0 K0 ωT KT ωH' KH' ω0' K0' ωT' KT' 𝔔 hFH hF0 hFT hmM hvd hdN hdN' hmn hmn' hXcell hsz hTM hsz' hTM' c₄ κ κ' Bc a₅ ha₅ h4 κp βp Bp δ θ ccube cE γ RX c₁₂ C₁₉ hκ hPF hPF' cset bset cset' bset' hbset hcset rM g hrM hc₁₂ hlev' hR8' h𝔔' hloc' hcO' hRn hRn' U v hv hs U' v' hv' hs' Y hΦ hR hadmQ hadm𝔔 hMs hMs' h3s OD OD' hNt T T' hT hT' Q Q' E E' hE β β' hβ cZ cZ' hc Θc hc' Θc' Zq Zq' hZq hZq' q A hO2 hDP O hO hA hgO h𝔟K h𝔟K' hC₁₉_a hL_a h27_a hθ_a hr_a hc1_a hL9_a hβ_a hβ1_a hRM_a hRMT_a hcO_a hbO_a η_a hη_a hN4n_a hN2n_a hSL_a hSame_a hϱ_a hM'_a hn_a hR27_a hΩ2_a hML_a hβd_a hββ_a α₀_a α₁_a E₀_a κ_a hα₀_a hα₁_a hα₀a_a hα₁a_a hα₁88_a T'_a hET_a h_a hh_a hhα_a hηh_a hZq_a hYZ_a Ux_a A'_a α₀'_a α₁'_a hα₀'_a hα₁'_a h6_a h2_a hrep_a hUG_a hUZ_a hAZ_a hC₁₉_b hL_b h27_b hθ_b hr_b hc1_b hL9_b hβ_b hβ1_b hRM_b hRMT_b hbO_b η_b hη_b hN4n_b hN2n_b hSL_b hSame_b hϱ_b hM'_b hn_b hR27_b hΩ2_b hML_b hβd_b hββ_b α₀_b α₁_b E₀_b κ_b hα₀_b hα₁_b hα₀a_b hα₁a_b hα₁88_b T'_b hET_b h_b hh_b hhα_b hηh_b hZq_b hYZ_b Ux_b A'_b α₀'_b α₁'_b hα₀'_b hα₁'_b h6_b h2_b hrep_b hUG_b hUZ_b hAZ_b hinK h𝔟S h𝔟S' hinS
   have hsm := hsm11_of G hTM
   have hsm' := hsm11_of' G hmM hTM'
   have hsmw := G.hsm_of hsz hTM
@@ -342,7 +346,7 @@ theorem VpairQ_three_grid_K (hG : GG.LieInput) (hGc : IsClosed GG.mats)
   replace hF2 := fun k hk hnp Cc hCc h𝔟 p hp => (hF2 k hk hnp Cc hCc h𝔟
     (fun c => (layerNorm_ge _ _ c).trans (tripleLayerNorm_rowsOf_le _ _)) p hp).1
   obtain ⟨H1, H2⟩ := hKan₁_grid hG ωH KH ω0 K0 ωT KT ωH' KH' ω0' K0' ωT' KT' hmM hvd hdN hdN' hmn hmn' hTM hTM' cset bset cset' bset' rM g U v U' v' hR hMs hMs' h3s OD OD' hNt T T' hT hT' Q Q' E E' β β' cZ cZ' hc Θc hc' Θc' hZq hZq' q A hF1 hF2 h𝔟K h𝔟K'
-  exact VpairQ_three_grid hG hGc hN h28 ωH KH ω0 K0 ωT KT ωH' KH' ω0' K0' ωT' KT' hFH hF0 hFT hmM hvd hdN hdN' hmn hmn' hXcell hsz hTM hsz' hTM' ha₅ h4 hκ hPF hPF' cset bset cset' bset' hbset hcset rM g hrM hc₁₂ hlev' hR8' h𝔔' hloc' hcO' hRn hRn' U v hv hs U' v' hv' hs' hΦ hR hadmQ hadm𝔔 hMs hMs' h3s OD OD' hNt T T' hT hT' Q Q' E E' hE β β' hβ cZ cZ' hc Θc hc' Θc' hZq hZq' q A hO2 hDP hO hA h𝔟K h𝔟K' H1 H2 hinK h𝔟S h𝔟S' hinS
+  exact VpairQ_three_grid hG hGc hN h28 ωH KH ω0 K0 ωT KT ωH' KH' ω0' K0' ωT' KT' hFH hF0 hFT hmM hvd hdN hdN' hmn hmn' hXcell hsz hTM hsz' hTM' ha₅ h4 hκ hPF hPF' cset bset cset' bset' hbset hcset rM g hrM hc₁₂ hlev' hR8' h𝔔' hloc' hcO' hRn hRn' U v hv hs U' v' hv' hs' hΦ hR hadmQ hadm𝔔 hMs hMs' h3s OD OD' hNt T T' hT hT' Q Q' E E' hE β β' hβ cZ cZ' hc Θc hc' Θc' hZq hZq' q A hO2 hDP hO hA hgO h𝔟K h𝔟K' H1 H2 hinK h𝔟S h𝔟S' hinS
 
 end WGrid
 end GridMaps

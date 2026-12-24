@@ -1,5 +1,9 @@
-import CoreLean.RetainedBasePairSetting
-import CoreLean.RetainedDivergenceOperatorChart
+module
+
+public import CoreLean.RetainedBasePairSetting
+public import CoreLean.RetainedDivergenceOperatorChart
+
+@[expose] public section
 
 /-! Uniform application of the pair and divergence operators in the physical base setting. -/
 

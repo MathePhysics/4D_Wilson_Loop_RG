@@ -1,4 +1,8 @@
-import CoreLean.UnitLatticeIVUnit
+module
+
+public import CoreLean.UnitLatticeIVUnit
+
+@[expose] public section
 
 /-! # The proof of `thm:unit-lattice`(iv)(a): the covariance of the kernel of the form
 
@@ -51,9 +55,6 @@ lemma hsInner_Ad {g : GLN} (hg : (g : Mat) ∈ Matrix.unitaryGroup (Fin N) ℂ) 
   unfold hsInner
   rw [SmallFieldDecay.Ad_conjTranspose hg, trace_Ad_mul, Ad_inv_Ad]
 
-lemma Ad_Ad_inv_self (g : GLN) (X : Mat) : Ad g (Ad g⁻¹ X) = X := by
-  rw [← Ad_mul, mul_inv_cancel, Ad_one]
-
 lemma AdF_smul_form {n : ℕ} (w : Site n → GLN) (c : ℂ) (B : Form1 N n) : AdF w (c • B) = c • AdF w B := by
   funext μ z
   simp only [AdF, Pi.smul_apply, Ad_smul]
@@ -93,7 +94,7 @@ lemma sum_ntr_Ad_smul_hsBasis {g : GLN} (hg : g ∈ G.carrier) (c : Fin (Module.
     rw [ntr_conjTranspose_mul_of_lie (hsBasis hG c).2 (GaugeGroup.Ad_mem_lie hg (hsBasis hG a).2),
       ntr_conjTranspose_mul_of_lie (hsBasis hG a).2 hY,
       ← hsInner_Ad (G.unitary g hg) ((hsBasis hG a : ↥(lieSub hG)) : Mat)
-        (Ad g⁻¹ ((hsBasis hG c : ↥(lieSub hG)) : Mat)), Ad_Ad_inv_self, hsInner_comm]
+        (Ad g⁻¹ ((hsBasis hG c : ↥(lieSub hG)) : Mat)), CoreLean.RetainedUnit.Ad_Ad_inv', hsInner_comm]
   exact (Finset.sum_congr rfl fun a _ => by rw [key a]).trans (sum_ntr_smul_hsBasis hG hY)
 
 open Lattices SeqDom SequenceAverages MultiscaleAverages
@@ -304,16 +305,11 @@ section Invariance
 
 open Lattices SeqDom SequenceAverages MultiscaleAverages RetainedGauge
 
-/-- `L^jx` is the site of `T^{(0)}` at the point of `x`. -/
-lemma ups_eq_crd_levelPoint (S : SeqDom) {j : ℕ} (hj : j ≤ S.k) (x : Site (nn (hS S) S.mT S.k j)) :
-    SFCov.ups (hS S) S.mT S.k j x = crd S 0 (levelPoint S j x) := by
-  rw [← RetainedGauge.levelPoint_ups S hj x, RetainedInteriorStraddling.levelCoordinates S (Nat.zero_le _)]
-
 /-- **The values of `u` at the sites of `T^{(n)}`** are `u ∘ L^n`. -/
 lemma levelGauge_eq (S : SeqDom) {n : ℕ} (hn : n ≤ S.k) (u : Site (SequenceAverages.N0 S) → GLN) :
     levelGauge S n u = u ∘ SFCov.ups (hS S) S.mT S.k n := by
   funext z
-  simp only [levelGauge, Function.comp_apply, ups_eq_crd_levelPoint S hn]
+  simp only [levelGauge, Function.comp_apply, CoreLean.RetainedVariational.fineAtLevel S hn]
 
 /-- **The gauge transformation at a bond of the layers which carries a bond of `T^{(n)}`** is the value of `u` at its
 first end. -/
@@ -325,7 +321,7 @@ lemma uC_layer (S : SeqDom) (n : ℕ) (hn : n ≤ S.k) (u : Site (SequenceAverag
   change ((n, levelPoint S n z, ν) : ℕ × Tor (ellT S.L S.mT) × Fin 4) = q at hc
   subst hc
   show u (SFCov.ups (hS S) S.mT S.k n (crd S n (levelPoint S n z))) = u (crd S 0 (levelPoint S n z))
-  rw [RetainedInteriorStraddling.levelCoordinates S hn, ups_eq_crd_levelPoint S hn]
+  rw [RetainedInteriorStraddling.levelCoordinates S hn, CoreLean.RetainedVariational.fineAtLevel S hn]
 
 open Classical in
 /-- **`B` as a function on the bonds of the layers is covariant**: `embB(Ad_ūB) = Ad_{u_c}embB(B)`. -/

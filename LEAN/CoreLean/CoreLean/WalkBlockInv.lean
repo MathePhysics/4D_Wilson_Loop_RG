@@ -12,10 +12,14 @@ supported on `𝐁`); `corner_series` inverts `A' = XE + 1 - E`, `corner_inverse
 * `EB_idem`, `EB_XgD`, `EB_hCh`, `EB_C0`, `norm_le_of_detB`;
 * `C0_kernel`, `toCLM`, `Acorner`, `block_inverse_walk`.
 -/
-import CoreLean.WalkRCSum
-import CoreLean.WalksSeriesKer
-import CoreLean.WalkCornerSeries
-import CoreLean.NeumannSeries
+module
+
+public import CoreLean.WalkRCSum
+public import CoreLean.WalksSeriesKer
+public import CoreLean.WalkCornerSeries
+public import CoreLean.NeumannSeries
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

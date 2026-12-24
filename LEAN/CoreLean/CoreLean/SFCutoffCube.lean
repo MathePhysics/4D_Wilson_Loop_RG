@@ -6,8 +6,12 @@ on the fine lattice, `χ(x) = Π_μχ₁(t_μ)` with the representative `t_μ` o
 * `chiC`, `chiC_mem`, `chiC_one`, `chiC_zero`: the cut-off; `chiC_first`: `|χ(x ± e_μ) - χ(x)| ≤ 16/(9(h + 1))`;
   `chiC_lap`: `|Δχ| ≤ 128/(3(h + 1)²)`.
 -/
-import CoreLean.SFShellDecay
-import CoreLean.SFCutoffProfile
+module
+
+public import CoreLean.SFShellDecay
+public import CoreLean.SFCutoffProfile
+
+@[expose] public section
 
 open Finset
 

@@ -1,4 +1,8 @@
-import CoreLean.ParamExpCont
+module
+
+public import CoreLean.ParamExpCont
+
+@[expose] public section
 
 /-! # The terms of the parameter expansion of a jointly continuous family
 

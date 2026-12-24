@@ -1,6 +1,10 @@
-import CoreLean.BGA2
-import CoreLean.AA2a
-import CoreLean.CubeBall
+module
+
+public import CoreLean.BGA2
+public import CoreLean.AA2a
+public import CoreLean.CubeBall
+
+@[expose] public section
 
 /-! # `prop:localised-action`(vi), the hypothesis (a) in the units at a point
 

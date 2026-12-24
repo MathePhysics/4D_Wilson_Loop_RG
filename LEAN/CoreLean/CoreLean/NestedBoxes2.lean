@@ -1,5 +1,9 @@
-import CoreLean.NestedBoxes1
-import CoreLean.CubeWBound
+module
+
+public import CoreLean.NestedBoxes1
+public import CoreLean.CubeWBound
+
+@[expose] public section
 
 /-! # `lem:nested-boxes`: the gauge transformation of the chart near the smaller box
 
@@ -113,7 +117,7 @@ theorem zoneGauge_bound (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.m
   have hP := (hField (zoneT S Q Z' j hj) hSh hRMr (fun _ _ => 1) 0 (zoneH c' B) 0 le_rfl
     (by rw [mul_zero]; exact hcS.le) (fun μ x => G.carrier.one_mem) (fun i _ μ ν y _ _ => by
       rw [show plaq ((fun _ _ => 1) : Config N (SequenceAverages.N0 (zoneT S Q Z' j hj))) μ ν y = 1 from
-        plaq_one μ ν y, Units.val_one, sub_self, RegularAverages.hs_zero']
+        plaq_one μ ν y, Units.val_one, sub_self, CoreLean.SupportCont.hs_zero]
       positivity) hsz).1
   have ht0 : admissibleBlockFieldSize (zoneT S Q Z' j hj) p (0 : Form1 N (SequenceAverages.N0 (zoneT S Q Z' j hj))) =
       0 := by

@@ -1,4 +1,8 @@
-import CoreLean.LAChartFamily
+module
+
+public import CoreLean.LAChartFamily
+
+@[expose] public section
 
 /-! # The transports of one chart along a holomorphic family of forms
 

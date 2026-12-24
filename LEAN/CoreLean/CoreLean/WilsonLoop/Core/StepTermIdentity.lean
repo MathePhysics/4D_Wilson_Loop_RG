@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.Core.StepTermIntegrable
+module
+
+public import CoreLean.WilsonLoop.Core.StepTermIntegrable
+
+@[expose] public section
 
 /-!
 # `eq:step-term`: the step of a term is the sum of the new terms — `lem:step-term`

@@ -6,8 +6,12 @@
   its neighbourhood of radius `(20 + 5R₁)M₁a_j ≤ (20 + 5R₁)M₁a_n` within `(21 + 5R₁)M₁a_n ≤ M_ca_n` of `Y'`, for
   `M₁ ≥ 4`, `a₀ ≤ a_j ≤ a_n`.
 -/
-import Mathlib.Basic.Real.Basic
-import Mathlib.Tactic.Linarith
+module
+
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Tactic.Linarith
+
+@[expose] public section
 
 noncomputable section
 

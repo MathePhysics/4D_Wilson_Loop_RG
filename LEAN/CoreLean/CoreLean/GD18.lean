@@ -1,4 +1,8 @@
-import CoreLean.GD17
+module
+
+public import CoreLean.GD17
+
+@[expose] public section
 
 /-! # `lem:g-walks`: the products (G4)–(G12) of one direction as families with expansions
 

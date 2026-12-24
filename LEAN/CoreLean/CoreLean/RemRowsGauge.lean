@@ -1,6 +1,10 @@
-import CoreLean.RemVQuadDef
-import CoreLean.RemChartWGauge
-import CoreLean.BlockFormBumpSameScale
+module
+
+public import CoreLean.RemVQuadDef
+public import CoreLean.RemChartWGauge
+public import CoreLean.BlockFormBumpSameScale
+
+@[expose] public section
 
 /-! # The covariance of the data at a quadruple
 

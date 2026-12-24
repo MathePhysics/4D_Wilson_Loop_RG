@@ -1,6 +1,10 @@
-import CoreLean.LAConsTermRows
-import CoreLean.LAField
-import CoreLean.RemCubeSigma
+module
+
+public import CoreLean.LAConsTermRows
+public import CoreLean.LAField
+public import CoreLean.RemCubeSigma
+
+@[expose] public section
 
 /-! # The terms of the constituents along a linear family of quadruples
 

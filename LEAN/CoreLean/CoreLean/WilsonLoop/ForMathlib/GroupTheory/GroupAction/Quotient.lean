@@ -1,4 +1,8 @@
-import Mathlib.GroupTheory.GroupAction.Quotient
+module
+
+public import Mathlib.GroupTheory.GroupAction.Quotient
+
+@[expose] public section
 
 /-!
 # The inverse of the decomposition of a free action into orbits

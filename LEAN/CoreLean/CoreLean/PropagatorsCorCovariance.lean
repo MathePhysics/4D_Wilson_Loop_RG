@@ -1,7 +1,11 @@
-import CoreLean.PropagatorsCorWideAverages
-import CoreLean.PropagatorsCorKernelEstimate
-import CoreLean.SFDirichletCov
-import CoreLean.SFGaugeTransfer
+module
+
+public import CoreLean.PropagatorsCorWideAverages
+public import CoreLean.PropagatorsCorKernelEstimate
+public import CoreLean.SFDirichletCov
+public import CoreLean.SFGaugeTransfer
+
+@[expose] public section
 
 /-! Gauge covariance on the retained wide-field regime. -/
 

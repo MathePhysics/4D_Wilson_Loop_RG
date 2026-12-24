@@ -1,4 +1,8 @@
-import CoreLean.SupW13
+module
+
+public import CoreLean.SupW13
+
+@[expose] public section
 
 /-! # The supremum of a transposed walk term on a block
 

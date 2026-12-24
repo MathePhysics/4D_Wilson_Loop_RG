@@ -1,4 +1,8 @@
-import CoreLean.WalkDirichletProjectionLocalOutside
+module
+
+public import CoreLean.WalkDirichletProjectionLocalOutside
+
+@[expose] public section
 
 /-! Reading the clipped projection on the inner stencil for sources
 on original blocks outside the cube. -/

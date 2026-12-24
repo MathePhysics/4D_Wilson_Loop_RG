@@ -1,5 +1,9 @@
-import CoreLean.RetainedStepSetting
-import CoreLean.LocalLevels
+module
+
+public import CoreLean.RetainedStepSetting
+public import CoreLean.LocalLevels
+
+@[expose] public section
 
 /-!
 # The central bonds and the decoupling of the fixed-point equation

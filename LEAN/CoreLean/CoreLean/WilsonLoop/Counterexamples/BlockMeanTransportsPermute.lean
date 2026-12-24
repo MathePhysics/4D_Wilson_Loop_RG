@@ -1,7 +1,11 @@
-import CoreLean.ChartLog
-import CoreLean.LatticeKappa
-import CoreLean.WilsonLoop.Core.AverageLatticeSymm
-import CoreLean.WilsonLoop.Core.UnitGaugeFixing
+module
+
+public import CoreLean.ChartLog
+public import CoreLean.LatticeKappa
+public import CoreLean.WilsonLoop.Core.AverageLatticeSymm
+public import CoreLean.WilsonLoop.Core.UnitGaugeFixing
+
+@[expose] public section
 
 /-!
 # The cone condition of the transports is not invariant under the permutations of the axes
@@ -109,7 +113,7 @@ section Config
 variable {n : ℕ} [NeZero n]
 
 /-- The corner `(1, 1, 1, 1)` of the block of radius `1`, as a point of `Pts 1`. -/
-private def blockCorner : Pts 1 := fun _ ↦ 2
+def blockCorner : Pts 1 := fun _ ↦ 2
 
 /-- The offset of the corner from the centre of its block is `(1, 1, 1, 1)`. -/
 @[simp]
@@ -119,7 +123,7 @@ private theorem offP_blockCorner : offP 1 blockCorner = 1 := by
 
 /-- The configuration with the values `u μ` on the four bonds `(1 - e_μ, 1)` which end at the
 site `1 = (1, 1, 1, 1)`, and `1` elsewhere. -/
-private def cornerConfig (u : Fin 4 → GLN) : Config N n :=
+def cornerConfig (u : Fin 4 → GLN) : Config N n :=
   fun μ z ↦ if z + unit n μ = 1 then u μ else 1
 
 omit [NeZero n] in
@@ -264,7 +268,7 @@ private theorem perm_ords_blockCorner (Γ : Ords (offP 1 blockCorner)) : Γ.1.Pe
   (ords_perm Γ).trans (by simp only [offP_blockCorner]; decide)
 
 /-- The last axis of an ordering of the paths to the corner: the direction of the last bond. -/
-private def lastAxis (Γ : Ords (offP 1 blockCorner)) : Fin 4 :=
+def lastAxis (Γ : Ords (offP 1 blockCorner)) : Fin 4 :=
   Γ.1.getLast fun h ↦ by simpa [h] using (perm_ords_blockCorner Γ).length_eq
 
 /-- An ordering of the paths to the corner is its ordering without the last axis, followed by the

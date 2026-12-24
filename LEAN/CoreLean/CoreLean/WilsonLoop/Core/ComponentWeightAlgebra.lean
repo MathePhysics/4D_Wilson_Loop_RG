@@ -1,6 +1,10 @@
-import CoreLean.ComponentWeight
-import Mathlib.LinearAlgebra.QuadraticForm.Prod
-import Mathlib.Analysis.Complex.Exponential
+module
+
+public import CoreLean.ComponentWeight
+public import Mathlib.LinearAlgebra.QuadraticForm.Prod
+public import Mathlib.Analysis.Complex.Exponential
+
+@[expose] public section
 
 /-!
 # The algebra of the weights of the components — `eq:weight-remainder`, `eq:component-weight`,

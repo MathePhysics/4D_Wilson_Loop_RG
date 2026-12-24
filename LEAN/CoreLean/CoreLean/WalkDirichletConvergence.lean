@@ -1,7 +1,11 @@
-import CoreLean.WalkScalarDirichletTerms
-import CoreLean.WalkBlockDirichletUniformSeries
-import CoreLean.WalkVectorDirichletWideContraction
-import Mathlib.Analysis.Normed.Module.Seminorm.Norm
+module
+
+public import CoreLean.WalkScalarDirichletTerms
+public import CoreLean.WalkBlockDirichletUniformSeries
+public import CoreLean.WalkVectorDirichletWideContraction
+public import Mathlib.Analysis.Normed.Module.Seminorm.Norm
+
+@[expose] public section
 
 /-! Convergence of the three Dirichlet Neumann series in finite-dimensional operator norms. -/
 

@@ -1,5 +1,9 @@
-import CoreLean.WalkScalarDirichletFrame
-import CoreLean.WalkBlockCoinc
+module
+
+public import CoreLean.WalkScalarDirichletFrame
+public import CoreLean.WalkBlockCoinc
+
+@[expose] public section
 
 /-! Pointwise exponential estimates for the clipped scalar walk factors. -/
 

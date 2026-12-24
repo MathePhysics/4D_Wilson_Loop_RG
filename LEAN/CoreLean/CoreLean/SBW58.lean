@@ -1,7 +1,11 @@
-import CoreLean.SBW57
-import CoreLean.RetainedPlaquetteFields
-import CoreLean.WalkSmallThm
-import CoreLean.WalkDirichletTransport
+module
+
+public import CoreLean.SBW57
+public import CoreLean.RetainedPlaquetteFields
+public import CoreLean.WalkSmallThm
+public import CoreLean.WalkDirichletTransport
+
+@[expose] public section
 
 /-! # `lem:scalar-block-inverse-walks`: the hypotheses of the identity at the configurations of `thm:walks`
 

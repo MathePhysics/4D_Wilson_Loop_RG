@@ -1,8 +1,12 @@
-import CoreLean.ActionGaugeAverages
-import CoreLean.ActionLowerRem
-import CoreLean.NearDerivIIIOrbit
-import CoreLean.SS6c
-import CoreLean.OpNorm
+module
+
+public import CoreLean.ActionGaugeAverages
+public import CoreLean.ActionLowerRem
+public import CoreLean.NearDerivIIIOrbit
+public import CoreLean.SS6c
+public import CoreLean.OpNorm
+
+@[expose] public section
 
 /-! # The comparison configuration of the upper bound
 

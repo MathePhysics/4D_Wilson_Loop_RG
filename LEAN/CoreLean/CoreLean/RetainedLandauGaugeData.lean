@@ -1,7 +1,11 @@
-import CoreLean.AxialFamilies
-import CoreLean.RemainderLink
-import CoreLean.RetainedGaugeTruncation
-import CoreLean.RetainedLandauOperatorsManuscript
+module
+
+public import CoreLean.AxialFamilies
+public import CoreLean.RemainderLink
+public import CoreLean.RetainedGaugeTruncation
+public import CoreLean.RetainedLandauOperatorsManuscript
+
+@[expose] public section
 
 /-! The fields, transformations, and equations of Section 8 on the retained lattice. -/
 

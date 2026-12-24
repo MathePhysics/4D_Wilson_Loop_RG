@@ -1,5 +1,9 @@
-import CoreLean.TW20
-import CoreLean.WalkW1Frames
+module
+
+public import CoreLean.TW20
+public import CoreLean.WalkW1Frames
+
+@[expose] public section
 
 /-! # `lem:transposed-walks`(iii): the identity at the quadruples of `𝔔_w(□, 0)`
 

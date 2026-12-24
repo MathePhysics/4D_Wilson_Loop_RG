@@ -1,7 +1,11 @@
-import CoreLean.RemCubeTermLocal
-import CoreLean.RemCubeGauge
-import CoreLean.RemCentralGauge
-import CoreLean.ParamFieldS
+module
+
+public import CoreLean.RemCubeTermLocal
+public import CoreLean.RemCubeGauge
+public import CoreLean.RemCentralGauge
+public import CoreLean.ParamFieldS
+
+@[expose] public section
 
 /-! # The invariance of the terms of the lifts
 

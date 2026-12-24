@@ -1,4 +1,8 @@
-import CoreLean.P3B29e
+module
+
+public import CoreLean.P3B29e
+
+@[expose] public section
 
 /-! # `lem:layer-pair`(i), P3B29f: `𝐔^Y` and `T` are `G`-valued for real `B` and `W`
 

@@ -5,7 +5,11 @@ constants uniform in the cube, of the size `M^{-1}`).
 * `bHE`, `HEpfac_bound`: for `y ∈ ptsB`, `‖ζE'_□w‖^{(j(y))}_β ≤ b_{HE}Σ_{z ∈ ptsB} e^{-(7/8)δd(y, z)}[w]_z`, from
   `units_ii_Ep_S` with `QV·a_j = (Z_β' + Z_∞)Q_c` (`QV_mul`), `QS·a_j = C₂Le^{8Lδ}` (`QS_mul`), `m₁a_y ≤ K₁`, `m₂a_y² ≤ K₂`.
 -/
-import CoreLean.WalkTransT
+module
+
+public import CoreLean.WalkTransT
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

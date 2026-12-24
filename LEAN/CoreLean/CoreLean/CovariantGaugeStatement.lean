@@ -1,5 +1,9 @@
-import CoreLean.CubeGaugeProof
-import CoreLean.LCM6
+module
+
+public import CoreLean.CubeGaugeProof
+public import CoreLean.LCM6
+
+@[expose] public section
 
 /-! # `def:covariant-gauge`, `lem:covariant-gauge`: the statement
 

@@ -1,8 +1,10 @@
-import CoreLean.LAStepGridGeo
-import CoreLean.LAStepRep
-import CoreLean.LAPairRepMap
-import CoreLean.LADomLoc
-import CoreLean.LAIIFC9
+module
+
+public import CoreLean.DomainPair13
+public import CoreLean.LABgPot
+public import CoreLean.LAStepGridGeo
+
+@[expose] public section
 
 /-! # The old terms of the two settings of a grid map of the step
 
@@ -31,17 +33,17 @@ variable {N : ℕ} [NeZero N]
 theorem _root_.CoreLean.GridMaps.WGrid.pairPush_corr {G : WGrid} {X : Set (Tor (ellT G.T.L G.T.mT))}
     {X' : Set (Tor (ellT G.T'.L G.T'.mT))} (hXX : fineSet G.T X ⊆ G.X) (hXX' : G.τ.map '' fineSet G.T X = fineSet G.T' X')
     (q : PairOn (N := N) G.T X) (μ : Fin 4) (x : Site (SequenceAverages.N0 G.T))
-    (h : (μ, x) ∈ supportBondSet G.T (fineSet G.T X)) (h' : (μ, G.τ.map x) ∈ supportBondSet G.T' (fineSet G.T' X')) :
-    (pairPush hXX hXX' q).1 ⟨(μ, G.τ.map x), h'⟩ = q.1 ⟨(μ, x), h⟩ ∧
-      (pairPush hXX hXX' q).2 ⟨(μ, G.τ.map x), h'⟩ = q.2 ⟨(μ, x), h⟩ := by
+    (h : (μ, x) ∈ supportBondSet G.T (fineSet G.T X)) (h' : (G.τ.σ μ, G.τ.map x) ∈ supportBondSet G.T' (fineSet G.T' X')) :
+    (pairPush hXX hXX' q).1 ⟨(G.τ.σ μ, G.τ.map x), h'⟩ = q.1 ⟨(μ, x), h⟩ ∧
+      (pairPush hXX hXX' q).2 ⟨(G.τ.σ μ, G.τ.map x), h'⟩ = q.2 ⟨(μ, x), h⟩ := by
   have hx : x ∈ G.X := hXX h.1
   have e1 := pairConfig_push hXX hXX' q hx μ
   have e2 := formValue_push hXX hXX' q hx μ
   constructor
-  · have a := scv_of_mem G.T' (pairPush hXX hXX' q).1 ⟨(μ, G.τ.map x), h'⟩
+  · have a := scv_of_mem G.T' (pairPush hXX hXX' q).1 ⟨(G.τ.σ μ, G.τ.map x), h'⟩
     have b := scv_of_mem G.T q.1 ⟨(μ, x), h⟩
     exact a.symm.trans (e1.trans b)
-  · have a := formValue_of_mem G.T' (pairPush hXX hXX' q).2 ⟨(μ, G.τ.map x), h'⟩
+  · have a := formValue_of_mem G.T' (pairPush hXX hXX' q).2 ⟨(G.τ.σ μ, G.τ.map x), h'⟩
     have b := formValue_of_mem G.T q.2 ⟨(μ, x), h⟩
     exact a.symm.trans (e2.trans b)
 
@@ -74,10 +76,12 @@ theorem sub_of_sites (hY : IsLocDomain 𝒢.S n Y) (hmn : 𝒢.S.mM + n ≤ 𝒢
 theorem cut_terms (D : StepGrid 𝒢 𝒢' O O' Z Z') (hY : 𝒢.YIn Y Z) (hmn : 𝒢.S.mM + n ≤ 𝒢.S.mT + 𝒢.S.k)
     {ρ : RefNumbers} {α₀ α₁ E₀ : ℝ} (𝒞 : StepCouplings ρ 𝒢 α₀ α₁ E₀) (𝒞' : StepCouplings ρ 𝒢' α₀ α₁ E₀) (hE₀ : 0 ≤ E₀)
     (τ : GridMaps.GridMap 𝒢.S 𝒢'.S n (fineSet 𝒢.S Z)) (hτ : ∀ x ∈ fineSet 𝒢.S Z, D.τ.map x = τ.map x)
+    (hσ : D.τ.σ = τ.σ)
     (hT : TermsCorr 𝒢 𝒢' 𝒞 𝒞' τ Y) (j : ℕ) (X : Set 𝒢.Tr) (z : 𝒢.Tr) (hτm : (OldTerm.triple j X z : OldTerm 𝒢.S).Mem 𝒢.OD)
     (hsub : ∀ x, 𝒢.S.ef x ∈ X → 𝒢.S.ef x ∈ Y)
     (hXX : fineSet D.W.T X ⊆ D.W.X) (hXX' : D.W.τ.map '' fineSet D.W.T X = fineSet D.W.T' (D.W.domMap j X))
-    (p : PairOn (N := N) D.W.T X) (hp : p ∈ pairSpace₂ 𝒢.Q j X α₀ α₁) :
+    (p : PairOn (N := N) D.W.T X) (hp : p ∈ pairSpace₂ 𝒢.Q j X α₀ α₁)
+    (hr : τ.σ = 1 ∨ 𝒢.PairReal p) :
     (𝒞'.cutT hE₀ j).E (D.W.domMap j X) (pairPush (G := D.W) hXX hXX' p) (D.W.cellMap z) = (𝒞.cutT hE₀ j).E X p z := by
   obtain ⟨h1, h2, hz, hX, hzX, -⟩ := hτm
   have hXY : X ⊆ Y := sub_of_sites hY.1 hmn hmw hC h2 hX.isCubeUnion hsub
@@ -102,14 +106,35 @@ theorem cut_terms (D : StepGrid 𝒢 𝒢' O O' Z Z') (hY : 𝒢.YIn Y Z) (hmn :
   have hq : PairCorr 𝒢 𝒢' τ p (pairPush (G := D.W) hXX hXX' p) := by
     intro μ y h h'
     have hy : D.τ.map y = τ.map y := hτ y (hYZ (hXY h.1))
-    have key : ∀ y' (_ : y' = D.τ.map y) (h' : (μ, y') ∈ supportBondSet 𝒢'.S (fineSet 𝒢'.S (D.W.domMap j X))),
-        (pairPush (G := D.W) hXX hXX' p).1 ⟨(μ, y'), h'⟩ = p.1 ⟨(μ, y), h⟩ ∧
-          (pairPush (G := D.W) hXX hXX' p).2 ⟨(μ, y'), h'⟩ = p.2 ⟨(μ, y), h⟩ := by
-      rintro _ rfl h'
+    have key : ∀ y' (_ : y' = D.τ.map y) (μ' : Fin 4) (_ : μ' = D.τ.σ μ) (h' : (μ', y') ∈ supportBondSet 𝒢'.S (fineSet 𝒢'.S (D.W.domMap j X))),
+        (pairPush (G := D.W) hXX hXX' p).1 ⟨(μ', y'), h'⟩ = p.1 ⟨(μ, y), h⟩ ∧
+          (pairPush (G := D.W) hXX hXX' p).2 ⟨(μ', y'), h'⟩ = p.2 ⟨(μ, y), h⟩ := by
+      rintro _ rfl _ rfl h'
       exact pairPush_corr hXX hXX' p μ y h h'
-    exact key _ hy.symm h'
+    exact key _ hy.symm _ (congrArg (fun s : Equiv.Perm (Fin 4) => s μ) hσ.symm) h'
   have hxz : 𝒢.S.ef x = z := by rw [hx]; exact hz0
-  have hmain := hT j h1 h2 X hXY hX _ hon x hxX (by rw [hxz]; exact hzT) p hp _ hq
+  -- the image of the domain is a domain
+  have hdom : IsLocDomain 𝒢'.S j (D.W.domMap j X) := by
+    have hmj : 𝒢.S.mM + j ≤ 𝒢.S.mM + n + 1 := by omega
+    have hpw : 𝒢.S.L ^ (𝒢.S.mM + j) ≤ 𝒢.S.L ^ (𝒢.S.mM + n + 1) := Nat.pow_le_pow_right 𝒢.S.Lpos hmj
+    refine WGrid.isLocDomain_domMap (G := D.W) (mM_same 𝒢 𝒢')
+      (fun h μ => (Int.natCast_dvd_natCast.2 (pow_dvd_pow 𝒢.S.L hmj)).trans (D.τ.v_dvd h μ))
+      (pow_dvd_N0 𝒢.S hj hmj) (L_same 𝒢 𝒢' ▸ pow_dvd_N0 𝒢'.S hj' (by rw [mM_same 𝒢 𝒢']; exact hmj))
+      (by
+        have h := N0_large 𝒢.wide hj
+        have h' : 2 * 𝒢.S.L ^ (𝒢.S.mM + j) < SequenceAverages.N0 𝒢.S := by omega
+        exact_mod_cast h')
+      (by
+        have h := N0_large 𝒢'.wide hj'
+        rw [L_same 𝒢 𝒢', mM_same 𝒢 𝒢'] at h
+        have h' : 2 * 𝒢.S.L ^ (𝒢.S.mM + j) < SequenceAverages.N0 𝒢'.S := by omega
+        exact_mod_cast h')
+      (by show 𝒢.S.mM + j ≤ 𝒢.S.mT + 𝒢.S.k; omega) hX fun c hc => hXX ?_
+    obtain ⟨hcL, hcX⟩ := hc
+    show 𝒢.S.ef (crd 𝒢.S 0 c) ∈ X
+    rw [latPt_spec 𝒢.S (m := 𝒢.S.mM) (n := j) hcL]
+    exact hcX (Metric.mem_closedBall_self (div_nonneg (piSide_pos (S := 𝒢.S) 𝒢.S.mM j).le zero_le_two))
+  have hmain := hT j h1 h2 X hXY hX _ hdom hon x hxX (by rw [hxz]; exact hzT) p hp _ hq hr
   rw [hxz, ← hxm, ← ez] at hmain
   have e1 : (𝒞'.cutT hE₀ j).E (D.W.domMap j X) (pairPush (G := D.W) hXX hXX' p) (D.W.cellMap z) =
       (𝒞'.T j).E (D.W.domMap j X) (pairPush (G := D.W) hXX hXX' p) (D.W.cellMap z) :=

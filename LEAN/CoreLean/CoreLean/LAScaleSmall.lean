@@ -1,4 +1,8 @@
-import CoreLean.DT2
+module
+
+public import CoreLean.DT2
+
+@[expose] public section
 
 /-! # The smallness of a term of a box at its scale
 

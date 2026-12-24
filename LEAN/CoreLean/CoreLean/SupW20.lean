@@ -1,4 +1,8 @@
-import CoreLean.SupW19
+module
+
+public import CoreLean.SupW19
+
+@[expose] public section
 
 /-! # (W2) of `fac·G'^T_ω𝒟'`: locality, holomorphy, covariance
 

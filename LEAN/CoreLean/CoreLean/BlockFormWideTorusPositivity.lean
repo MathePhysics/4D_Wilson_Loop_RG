@@ -1,8 +1,12 @@
-import CoreLean.BlockFormTorusOperatorPositivity
-import CoreLean.PropagatorsCorScalarPositivity
-import CoreLean.WalkClippedVectorPositivity
-import CoreLean.WalkVectorDirichletWideLeftL2
-import CoreLean.WideRealBlockTransports
+module
+
+public import CoreLean.BlockFormTorusOperatorPositivity
+public import CoreLean.PropagatorsCorScalarPositivity
+public import CoreLean.WalkClippedVectorPositivity
+public import CoreLean.WalkVectorDirichletWideLeftL2
+public import CoreLean.WideRealBlockTransports
+
+@[expose] public section
 
 /-! Positivity with the real wide-field walk inputs discharged. -/
 

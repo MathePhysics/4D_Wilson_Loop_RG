@@ -1,4 +1,8 @@
-import CoreLean.RetainedTripleFixedDecay
+module
+
+public import CoreLean.RetainedTripleFixedDecay
+
+@[expose] public section
 
 /-! The size of the solved forced fixed point. -/
 

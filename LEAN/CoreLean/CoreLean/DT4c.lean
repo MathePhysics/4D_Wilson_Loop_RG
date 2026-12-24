@@ -1,4 +1,8 @@
-import CoreLean.DT4b
+module
+
+public import CoreLean.DT4b
+
+@[expose] public section
 
 /-! # `cor:direct-terms`(i): the term `D_{X,ζ}(t)` and the hypotheses of `prop:far-terms`
 

@@ -1,6 +1,10 @@
-import CoreLean.RetainedUnitAverageBond
-import CoreLean.SFAnalytic
-import CoreLean.PairDirichletQuadraticAnalytic
+module
+
+public import CoreLean.RetainedUnitAverageBond
+public import CoreLean.SFAnalytic
+public import CoreLean.PairDirichletQuadraticAnalytic
+
+@[expose] public section
 
 /-!
 # `lem:unit-average-bond`(i), (iii): holomorphy in `A` at a fixed `u`

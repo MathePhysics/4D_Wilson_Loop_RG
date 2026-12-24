@@ -1,6 +1,10 @@
-import CoreLean.LAVcons
-import CoreLean.GridDG31
-import CoreLean.NearCubeGeom
+module
+
+public import CoreLean.LAVcons
+public import CoreLean.NearCubeGeom
+public import CoreLean.GridDG31
+
+@[expose] public section
 
 /-! # A union `Y₀` lies in `(Y₀^{∼2})^{∼−2}`
 

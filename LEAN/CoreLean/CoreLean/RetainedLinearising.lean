@@ -1,7 +1,11 @@
-import CoreLean.RetainedLinearisingAt
-import CoreLean.RetainedLinearisingSetup
-import CoreLean.RetainedLinearisingLieRemainder
-import CoreLean.RetainedLinearisingPairJoint
+module
+
+public import CoreLean.RetainedLinearisingAt
+public import CoreLean.RetainedLinearisingSetup
+public import CoreLean.RetainedLinearisingLieRemainder
+public import CoreLean.RetainedLinearisingPairJoint
+
+@[expose] public section
 
 /-! The manuscript linearising transformation at every sufficiently small regular Landau pair. -/
 

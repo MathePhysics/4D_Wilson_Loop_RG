@@ -1,6 +1,10 @@
-import CoreLean.MinSums5
-import CoreLean.PolarisationIso
-import CoreLean.NearDerivIIIOrbit
+module
+
+public import CoreLean.MinSums5
+public import CoreLean.PolarisationIso
+public import CoreLean.NearDerivIIIOrbit
+
+@[expose] public section
 
 /-! # `lem:minimal-sums`(i): the sum of the terms at the minimal configurations of the torus
 

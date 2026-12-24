@@ -1,6 +1,11 @@
-import CoreLean.LAOldSum
-import CoreLean.LAKActionSum
-import CoreLean.LAKDirectFull
+module
+
+public import CoreLean.LAKActionSum
+public import CoreLean.LAKDirectFull
+public import CoreLean.LABoxTermBg
+public import CoreLean.LAOldSum
+
+@[expose] public section
 
 /-! # The difference of the old terms at the background as the sum of the constituents
 

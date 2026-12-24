@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.Core.SeqDomComparison
-import CoreLean.RetainedMinimalOrbitGauge
-import CoreLean.WilsonLoop.Core.LevelLiftDerivative
+module
+
+public import CoreLean.WilsonLoop.Core.SeqDomComparison
+public import CoreLean.RetainedMinimalOrbitGauge
+public import CoreLean.WilsonLoop.Core.LevelLiftDerivative
+
+@[expose] public section
 
 /-!
 # The moved minimiser of the chain is a gauge transform of the minimiser of each level
@@ -94,13 +98,6 @@ theorem regularField_of_Ω_subset (hG : G.LieInput) (hΩ : ∀ j, D'.Ω j ⊆ D.
     (fun j _ hx ↦ Scales.toTorus_mono (hΩ j) hx) hα hU
 
 /-! ### The torus sequences -/
-
-omit [NeZero N] [NeZero R] in
-/-- The domains of the torus sequences grow with the order. -/
-theorem torus_Ω_subset_torus_Ω {p q : ℕ} {hp : p ≤ S.k} {hq : q ≤ S.k} (h : p ≤ q) (j : ℕ) :
-    (torus S e he R p hp).Ω j ⊆ (torus S e he R q hq).Ω j := by
-  simp only [torus_Ω]
-  split_ifs <;> first | exact Finset.Subset.rfl | exact Finset.empty_subset _ | omega
 
 omit [NeZero N] [NeZero R] in
 /-- **The torus sequence of the order `p` has the single layer `p`**: its layer `Γ_i` is empty for
@@ -224,7 +221,7 @@ theorem eventually_exists_chainMinimiser_eq_gauge_levelMinimiser [ConnectedSpace
   set Dj := DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R ((j : ℕ) + 1)
     (Nat.succ_le_succ j.is_le)
   have hΩ : ∀ i, Dj.Ω i ⊆ Dn.Ω i :=
-    DomainSeq.torus_Ω_subset_torus_Ω (Nat.succ_le_succ j.is_le)
+    CoreLean.WilsonLoop.DomainSeq.torus_Ω_subset_of_le (Nat.succ_le_succ j.is_le)
   -- `2 L ≤ R L^e`
   have hRM : 2 * L ≤ P.R * L ^ P.e := by nlinarith
   -- the axial charts of the torus sequence of the order `j + 1`

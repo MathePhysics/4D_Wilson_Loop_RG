@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.Core.BoundaryChangeRegion
+module
+
+public import CoreLean.WilsonLoop.Core.BoundaryChangeRegion
+
+@[expose] public section
 
 /-!
 # The inner and outer bonds of a step

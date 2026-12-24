@@ -1,5 +1,9 @@
-import CoreLean.P3B28b
-import CoreLean.SS6b
+module
+
+public import CoreLean.P3B28b
+public import CoreLean.SS6b
+
+@[expose] public section
 
 /-! # One chart along a holomorphic family of forms
 

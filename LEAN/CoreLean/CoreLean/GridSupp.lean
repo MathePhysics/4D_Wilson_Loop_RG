@@ -1,4 +1,11 @@
-import CoreLean.GridWalksIII
+module
+
+public import CoreLean.LGStmt
+public import CoreLean.RealWalkFamiliesII
+public import CoreLean.GridParam
+public import CoreLean.GridUE2
+
+@[expose] public section
 
 /-! # The data of `(𝒯_κ)` lie near the first cube
 

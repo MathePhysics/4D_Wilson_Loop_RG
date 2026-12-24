@@ -1,4 +1,9 @@
-import CoreLean.GridBIW2
+module
+
+public import CoreLean.GridBig
+public import CoreLean.GridBIW2
+
+@[expose] public section
 
 /-! # The error terms of `lem:block-inverse-walks` under grid maps
 
@@ -140,7 +145,7 @@ theorem famTransport_biErr (hsm : 2 * (RW + 9 + 1) * G.S.L ^ (G.mw + G.n) ≤ Se
       Summable fun ι : Isq G.hD RW ωY q => Aterm G.hD hG m KY ι.1 Φ)
     (hs' : ∀ (q : Cube G.T G.hM G.hR) (Φ : Quad G.T N) (Φ' : Quad G.T' N), G.Good q → enl q (32 * G.T.L) ⊆ G.X →
       WalkFamilies.Admissible G.hD RW 𝔔 (enl q (32 * G.T.L)) Φ →
-      Φ'.EqOn (G.τ.transportQuad (enl q (32 * G.T.L)) Φ) (G.τ.map '' enl q (32 * G.T.L)) →
+      G.τ.QuadCorr (enl q (32 * G.T.L)) Φ Φ' →
       Summable fun ι' : Isq G.hD' RW ωY' (G.cm q) => Aterm G.hD' hG m KY' ι'.1 Φ') :
     FamTransport G.τ G.hk G.transportD G.transportD 𝔔 (fun ω => ω.X) (fun ω => ω.X) (biErrW G.hD hRXW ωY)
       (biErrK hG G.hD hRXW m KY ωY) (biErrW G.hD' hRXW ωY') (biErrK hG G.hD' hRXW m KY' ωY') := by
@@ -223,20 +228,19 @@ theorem famTransport_biErr (hsm : 2 * (RW + 9 + 1) * G.S.L ^ (G.mw + G.n) ≤ Se
     have hsub2 : enl k.1.1.2.1.1 (RX + 9) ⊆ (biErrW G.hD hRXW ωY k.1).X := by
       rw [hregX]; exact Set.subset_union_right
     have h32 : enl k.1.1.2.1.1 (32 * G.T.L) ⊆ enl k.1.1.2.1.1 (RX + 9) := enl_mono _ (by omega)
-    have hE32 : Φ'.EqOn (G.τ.transportQuad (enl k.1.1.2.1.1 (32 * G.T.L)) Φ)
-        (G.τ.map '' enl k.1.1.2.1.1 (32 * G.T.L)) :=
-      Quad.EqOn.trans' (hE.mono (Set.image_mono (h32.trans hsub2)))
-        (G.τ.transportQuad_eqOn (h32.trans hsub2) (h32.trans hsqX) Φ)
+    have hE32 : G.τ.QuadCorr (enl k.1.1.2.1.1 (32 * G.T.L)) Φ Φ' :=
+      hE.mono (h32.trans hsub2) (h32.trans hsqX)
     have hΦ32 := admissible_mono hΦ (h32.trans hsub2)
     -- `CubeOK` at the cube of the index
     have hok : G.CubeOK Φ.U Φ'.U k.1.1.2.1.1 := by
       have hωX : enl k.1.1.2.1.1 9 ⊆ (biErrW G.hD hRXW ωY k.1).X := (enl_mono _ (by omega)).trans hsub2
-      refine G.cubeOK_of_region Φ.U Φ'.U k.1.1.2.1.1 hsq.1 hsq.2 fun z hz μ hzμ => ?_
+      refine G.cubeOK_of_region Φ.U Φ'.U k.1.1.2.1.1 hsq.1 hsq.2 (fun z hz μ hzμ => ?_)
+        (hE.2.imp id fun hg z hz => hg z (hωX hz))
       have hz1 := hωX hz
       have hz2 := hωX hzμ
       have hzX := k.2 hz1
       have hzX' := k.2 hz2
-      have h1 := hE.2.1 μ (G.τ.map z) ⟨z, hz1, rfl⟩
+      have h1 := hE.1.2.1 (G.τ.σ μ) (G.τ.map z) ⟨z, hz1, rfl⟩
         (by rw [← G.τ.map_add_unit G.N3 G.N3' μ hzX hzX']; exact ⟨_, hz2, rfl⟩)
       rw [h1.1, (G.τ.transportQuad_map Φ hz1 hzX).1 μ]
     have hsq' : enl (G.cm k.1.1.2.1.1) (32 * G.T.L) ⊆ G.τ.map '' G.X :=
@@ -248,7 +252,7 @@ theorem famTransport_biErr (hsm : 2 * (RW + 9 + 1) * G.S.L ^ (G.mw + G.n) ≤ Se
     have hAι : ∀ v, Aterm G.hD' hG m KY' (e ⟨k.1.1.1, (fd k).1⟩).1 Φ' (G.transportD v) =
         G.transportD (Aterm G.hD hG m KY k.1.1.1 Φ v) := fun v =>
       (he ⟨k.1.1.1, (fd k).1⟩).2 Φ Φ' (admissible_mono hΦ hsub1)
-        (Quad.EqOn.trans' (hE.mono (Set.image_mono hsub1)) (G.τ.transportQuad_eqOn hsub1 (fd k).1 Φ)) v
+        (hE.mono hsub1 (fd k).1) v
     have hgam : biGam hG G.hD' RW m KY' ωY' (G.cm k.1.1.2.1.1) Φ' = Γsh G.hD' RW hG m KY' ωY' (G.cm k.1.1.2.1.1) Φ' :=
       if_pos hok.2.1
     have hgam0 : biGam hG G.hD RW m KY ωY k.1.1.2.1.1 Φ = Γsh G.hD RW hG m KY ωY k.1.1.2.1.1 Φ := if_pos hok.1

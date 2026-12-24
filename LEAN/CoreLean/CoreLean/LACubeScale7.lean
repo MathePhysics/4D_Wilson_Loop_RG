@@ -1,4 +1,8 @@
-import CoreLean.LACubeScale6
+module
+
+public import CoreLean.LACubeScale6
+
+@[expose] public section
 
 /-! # The constituent of a cube: the sum over the scales
 

@@ -1,5 +1,9 @@
-import CoreLean.LP5i
-import CoreLean.P3B13b
+module
+
+public import CoreLean.LP5i
+public import CoreLean.P3B13b
+
+@[expose] public section
 
 /-! # `lem:layer-pair`(v), LP5j: the wide charts
 

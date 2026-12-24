@@ -1,4 +1,8 @@
-import CoreLean.RetainedUnitLatticeLandauKernels
+module
+
+public import CoreLean.RetainedUnitLatticeLandauKernels
+
+@[expose] public section
 
 /-! # `thm:unit-lattice`(ii) for the complex matrix of the form and for `C^{(n)}(Λ) = Γ_C⁻¹`
 

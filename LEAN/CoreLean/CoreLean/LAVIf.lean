@@ -1,7 +1,10 @@
-import CoreLean.LAVIe
-import CoreLean.LACubeScaleSites
-import CoreLean.NearDataGeom
-import CoreLean.GridDG3
+module
+
+public import CoreLean.LACubeScaleSites
+public import CoreLean.NearDataGeom
+public import CoreLean.LAVIe
+
+@[expose] public section
 
 /-! # `prop:localised-action`(vi), the transports of the critical pair on the cubes of the step
 

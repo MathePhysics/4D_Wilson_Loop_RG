@@ -1,9 +1,13 @@
-import CoreLean.LAIVReal
-import CoreLean.LADirectHolo
-import CoreLean.LAKBounds
-import CoreLean.LAFieldNear
-import CoreLean.FT1
-import CoreLean.ParameterContinuity
+module
+
+public import CoreLean.LAIVReal
+public import CoreLean.LAKBounds
+public import CoreLean.LAFieldNear
+public import CoreLean.FT1
+public import CoreLean.ParameterContinuity
+public import CoreLean.LADirectHolo
+
+@[expose] public section
 
 /-! # `prop:localised-action`(iv): the constituents of the first kind are continuous in the parameter
 

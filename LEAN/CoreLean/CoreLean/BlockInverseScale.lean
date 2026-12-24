@@ -1,5 +1,9 @@
-import CoreLean.BlockInverseKernel
-import CoreLean.ParametrixIII
+module
+
+public import CoreLean.BlockInverseKernel
+public import CoreLean.ParametrixIII
+
+@[expose] public section
 
 /-! # `lem:block-inverse-walks`, (P4): an operator on the data on a set of bonds and its scaled kernel
 

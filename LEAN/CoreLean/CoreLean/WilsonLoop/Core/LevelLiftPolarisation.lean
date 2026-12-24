@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.Core.FineLiftCritical
-import CoreLean.WilsonLoop.Core.LevelLiftOrbit
-import CoreLean.WilsonLoop.Core.PolarisationComp
+module
+
+public import CoreLean.WilsonLoop.Core.FineLiftCritical
+public import CoreLean.WilsonLoop.Core.LevelLiftOrbit
+public import CoreLean.WilsonLoop.Core.PolarisationComp
+
+@[expose] public section
 
 /-!
 # The polarisations of the functions of the gauge fields, read on the levels

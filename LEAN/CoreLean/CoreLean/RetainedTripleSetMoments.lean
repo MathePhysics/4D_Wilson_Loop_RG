@@ -1,4 +1,8 @@
-import CoreLean.RetainedTripleSetTransposeBounds
+module
+
+public import CoreLean.RetainedTripleSetTransposeBounds
+
+@[expose] public section
 
 /-! The current, curvature and value moments of the restricted transpose. -/
 

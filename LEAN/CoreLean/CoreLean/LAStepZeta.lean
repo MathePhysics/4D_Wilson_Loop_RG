@@ -1,7 +1,12 @@
-import CoreLean.LACoarseTerms2
-import CoreLean.LANormTransport
-import CoreLean.StepCubeZeta
-import CoreLean.GridDG31
+module
+
+public import CoreLean.StepCubeZeta
+public import CoreLean.RemJacQuad
+public import CoreLean.GridReal
+public import CoreLean.GridDG31
+public import CoreLean.LANormTransport
+
+@[expose] public section
 
 /-! # The functions `ζ_□` of the cubes of the step under a grid map
 
@@ -108,9 +113,9 @@ theorem stepZeta_map (hmM : G.S'.mM = G.S.mM) {m : ℕ} (k : Fin 4 → Fin (step
     ellT_eq_N G.T.Lpos hN
   have hl' : ellT G.T'.L G.T'.mT = (SequenceAverages.N0 G.T' : ℝ) * SequenceAverages.a0 G.T' :=
     ellT_eq_N G.T'.Lpos hN'
-  have hapos : 0 < SequenceAverages.a0 G.T := a0_pos' G.T
+  have hapos : 0 < SequenceAverages.a0 G.T := CoreLean.SequenceAverages.a0_pos G.T
   unfold stepZeta cubeZeta
-  refine Finset.prod_congr rfl fun ν _ => ?_
+  refine (Equiv.prod_comp G.τ.σ _).symm.trans (Finset.prod_congr rfl fun ν _ => ?_)
   set a : ℤ := (x ν - crd G.T 0 c₀ ν).valMinAbs with ha
   set t : ℝ := (a : ℝ) * SequenceAverages.a0 G.T - stepSide (oldSeq G.S G.n) m / 2 with ht
   -- the argument in the first torus
@@ -123,14 +128,14 @@ theorem stepZeta_map (hmM : G.S'.mM = G.S.mM) {m : ℕ} (k : Fin 4 → Fin (step
     rw [hh, AddCircle.coe_add, ht, AddCircle.coe_sub, ← this]
     abel
   -- the argument in the second torus
-  have e2 : G.T'.ef (G.τ.map x) ν - ((stepSide (oldSeq G.S' G.n) m * (((k' ν : ℕ) : ℝ) + 1 / 2) : ℝ) :
+  have e2 : G.T'.ef (G.τ.map x) (G.τ.σ ν) - ((stepSide (oldSeq G.S' G.n) m * (((k' (G.τ.σ ν) : ℕ) : ℝ) + 1 / 2) : ℝ) :
       AddCircle (ellT G.T'.L G.T'.mT)) = (t : AddCircle (ellT G.T'.L G.T'.mT)) := by
-    have := ef_sub_vma G.T' (G.τ.map x) (G.τ.map (crd G.T 0 c₀)) ν
+    have := ef_sub_vma G.T' (G.τ.map x) (G.τ.map (crd G.T 0 c₀)) (G.τ.σ ν)
     rw [G.τ.valMinAbs_sub hx hc₀X ν, ha0] at this
-    have hcm : G.T'.ef (G.τ.map (crd G.T 0 c₀)) ν = G.cellMap c₀ ν := rfl
-    rw [hcm, hk' ν, hs] at this
-    have hh : stepSide (oldSeq G.S' G.n) m * (((k' ν : ℕ) : ℝ) + 1 / 2) =
-        stepSide (oldSeq G.S G.n) m * ((k' ν : ℕ) : ℝ) + stepSide (oldSeq G.S G.n) m / 2 := by rw [hs]; ring
+    have hcm : G.T'.ef (G.τ.map (crd G.T 0 c₀)) (G.τ.σ ν) = G.cellMap c₀ (G.τ.σ ν) := rfl
+    rw [hcm, hk' (G.τ.σ ν), hs] at this
+    have hh : stepSide (oldSeq G.S' G.n) m * (((k' (G.τ.σ ν) : ℕ) : ℝ) + 1 / 2) =
+        stepSide (oldSeq G.S G.n) m * ((k' (G.τ.σ ν) : ℕ) : ℝ) + stepSide (oldSeq G.S G.n) m / 2 := by rw [hs]; ring
     rw [hh, AddCircle.coe_add, ht, AddCircle.coe_sub, ← this]
     abel
   -- the bound of `t`
@@ -141,7 +146,7 @@ theorem stepZeta_map (hmM : G.S'.mM = G.S.mM) {m : ℕ} (k : Fin 4 → Fin (step
       exact_mod_cast (Nat.mul_le_mul_right 2 this).trans (Nat.div_mul_le_self _ 2)
     rwa [Nat.cast_natAbs, Int.cast_abs] at h'
   have hab' : |(a : ℝ)| * 2 ≤ (SequenceAverages.N0 G.T' : ℝ) := by
-    have := ZMod.natAbs_valMinAbs_le (G.τ.map x ν - G.τ.map (crd G.T 0 c₀) ν)
+    have := ZMod.natAbs_valMinAbs_le (G.τ.map x (G.τ.σ ν) - G.τ.map (crd G.T 0 c₀) (G.τ.σ ν))
     rw [G.τ.valMinAbs_sub hx hc₀X ν, ← ha] at this
     have h' : ((a.natAbs : ℕ) : ℝ) * 2 ≤ (SequenceAverages.N0 G.T' : ℝ) := by
       exact_mod_cast (Nat.mul_le_mul_right 2 this).trans (Nat.div_mul_le_self _ 2)
@@ -163,8 +168,8 @@ theorem stepZeta_map (hmM : G.S'.mM = G.S.mM) {m : ℕ} (k : Fin 4 → Fin (step
     rw [hl', ha0, mul_div_assoc, div_self hapos.ne', mul_one]; exact hab'
   have ht1 := htb _ (Or.inl hl) hb1
   have ht2 := htb _ (Or.inr (by rw [hl', ha0])) hb2
-  show zeta0 (rep (ellT G.T'.L G.T'.mT) (G.T'.ef (G.τ.map x) ν -
-      ((stepSide (oldSeq G.S' G.n) m * (((k' ν : ℕ) : ℝ) + 1 / 2) : ℝ) : AddCircle (ellT G.T'.L G.T'.mT))) /
+  show zeta0 (rep (ellT G.T'.L G.T'.mT) (G.T'.ef (G.τ.map x) (G.τ.σ ν) -
+      ((stepSide (oldSeq G.S' G.n) m * (((k' (G.τ.σ ν) : ℕ) : ℝ) + 1 / 2) : ℝ) : AddCircle (ellT G.T'.L G.T'.mT))) /
       stepSide (oldSeq G.S' G.n) m) =
     zeta0 (rep (ellT G.T.L G.T.mT) (G.T.ef x ν -
       ((stepSide (oldSeq G.S G.n) m * (((k ν : ℕ) : ℝ) + 1 / 2) : ℝ) : AddCircle (ellT G.T.L G.T.mT))) /

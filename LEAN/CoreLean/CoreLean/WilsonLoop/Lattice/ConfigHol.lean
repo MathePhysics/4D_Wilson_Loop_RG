@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Lattice.GField
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Ring.Basic
+module
+
+public import CoreLean.WilsonLoop.Lattice.GField
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Ring.Basic
+
+@[expose] public section
 
 /-!
 # Parallel transport of configurations — continuity in a parameter, paths near the identity

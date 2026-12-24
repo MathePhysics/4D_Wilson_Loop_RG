@@ -8,7 +8,12 @@ them.
 * `actHc_term`: the bound and the holomorphy in `(s, λ)` of one term, `actHc_analytic`: the holomorphy in `λ`.
 * `actHc_le`: `lem:activity-sum`(ii), (iii), and `actH_le`: (i), with the rate `5κ/4` (see `actSum_le`).
 -/
-import CoreLean.StepActSum
+module
+
+public import CoreLean.StepActTerm
+public import CoreLean.StepActSum
+
+@[expose] public section
 
 open Set MeasureTheory Filter
 open scoped Classical Matrix Matrix.Norms.L2Operator Topology

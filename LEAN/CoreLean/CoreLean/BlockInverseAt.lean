@@ -1,4 +1,8 @@
-import CoreLean.BlockInverseGamFam
+module
+
+public import CoreLean.BlockInverseGamFam
+
+@[expose] public section
 
 /-! # `lem:block-inverse-walks`(i): the local inverse at a given pair
 

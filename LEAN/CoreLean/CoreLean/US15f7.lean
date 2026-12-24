@@ -1,4 +1,8 @@
-import CoreLean.US15f7a
+module
+
+public import CoreLean.US15f7a
+
+@[expose] public section
 
 /-! # `lem:unit-second-entry` (core l. 10780) on the torus: the proof
 
@@ -388,7 +392,7 @@ theorem use_perS_final {G : GaugeGroup N} (hG : G.LieInput) (R₀ : SeqDom) (h28
     (KD := uaKD hD) (ωL := vwTLW hD (200 * R₀.L) hRW) (KL := vwTLK hG hme heM hD (200 * R₀.L) hRW)
     (ωPP := pwPW (supWalk hD (200 * R₀.L)) (sbiWT hD (200 * R₀.L) hRW)) (KPP := uaKPP hG hD hme heM (200 * R₀.L) hRW) (ωGW := dwTW hD (200 * R₀.L) hRW)
     (KGW := dwTK hme heM hD G hG (200 * R₀.L) hRW) (ωTc := walkZ hD (200 * R₀.L)) (ωUc := walkZ hD (200 * R₀.L)) mw' hmw hC hG hRW h28T hsep hLT hM3 hRM64 hnn hD (50 * R₀.L) hRXW hβ0.le hβ1.le hγ.le hδ₀ hδ₀1 hθΓ hθδ hCπ hClf hBw
-    hKπ hCent (le_of_eq (by rw [hCinvdef, c1_congrL hTL])) hKC2 (le_of_eq (by unfold cse; rw [hLS]))
+    hKπ hCent (le_of_eq (by rw [hCinvdef, CoreLean.SFBounds.c1_congr hTL])) hKC2 (le_of_eq (by unfold cse; rw [hLS]))
     (hC2 _ hTSh hnn) (hQG _ hTSh hnn) hFr hcE1 hcE2 hcE3 hc1 hc2 hc3 ha1 ha2 hδL' hδQ hδG hr1 hr2 hlog
     (hδDdef ▸ hLD) hLΓ hL0S hBr4 hBr8 hBlog hpar hsmall
     (fun Φ hWC x c => hQ5 _ hTL hR21 hnn aw₀ ha5 Φ.U hWC x c)

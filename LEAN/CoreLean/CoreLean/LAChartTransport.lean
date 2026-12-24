@@ -1,4 +1,8 @@
-import CoreLean.LACubeSeqBridge
+module
+
+public import CoreLean.LACubeSeqBridge
+
+@[expose] public section
 
 /-! # The comparison solutions of two inner charts related by a transport of forms
 
@@ -56,11 +60,11 @@ theorem comparison_transport_real {G : GaugeGroup N} (hG : G.LieInput) (T T' : S
     (hJn : ∀ A, piF1 hG (T.ef ⁻¹' ΩD) A = A →
       landauFieldNorm (S := T') (oneC : Config N (SequenceAverages.N0 T')) (fun _ => 1) (J A) ≤
         landauFieldNorm (S := T) (oneC : Config N (SequenceAverages.N0 T)) (fun _ => 1) A)
-    (hJcrit : ∀ A, piF1 hG (T.ef ⁻¹' ΩD) A = A → (∀ μ x, A μ x ∈ G.lie) →
-      SupportedCriticalField T hG (T.ef ⁻¹' ΩD) (restrictSupport T (T.ef ⁻¹' ΩD) (moveC oneC (aC T • A))) →
-      SupportedCriticalField T' hG (T'.ef ⁻¹' ΩD')
-        (restrictSupport T' (T'.ef ⁻¹' ΩD') (moveC oneC (aC T' • J A))))
     (B : LBond T → Mat) (B' : LBond T' → Mat)
+    (hJcrit : SupportedCriticalField T hG (T.ef ⁻¹' ΩD) (restrictSupport T (T.ef ⁻¹' ΩD)
+        (moveC oneC (aC T • retainedSupportedComparisonSolution hG ΩD oneC V₀ D₁ F₁ B))) →
+      SupportedCriticalField T' hG (T'.ef ⁻¹' ΩD') (restrictSupport T' (T'.ef ⁻¹' ΩD')
+        (moveC oneC (aC T' • J (retainedSupportedComparisonSolution hG ΩD oneC V₀ D₁ F₁ B)))))
     (hJQ : retainedLinearisingConstraint (S := T') ΩD' oneC
         (J (retainedSupportedComparisonSolution hG ΩD oneC V₀ D₁ F₁ B)) =
       retainedLayerRestrictL (S := T') ΩD' (retainedBackgroundConstraint V₀' B'))
@@ -94,7 +98,7 @@ theorem comparison_transport_real {G : GaugeGroup N} (hG : G.LieInput) (T T' : S
     exact (retained_support_critical_iff T hG _ hcol hRM _).1 hCrit
   -- the uniqueness clause of the second chart at `J(φ₁(B))`
   have hU := hC₂.2.1 (J (φ B)) (hJP _ hP) (hJreal _ hLie) (hJRD _ hP hRD) ((hJn _ hP).trans hnorm)
-    (hJcrit _ hP hLie hCrit')
+    (hJcrit hCrit')
   rw [hJQ] at hU
   exact hU
 

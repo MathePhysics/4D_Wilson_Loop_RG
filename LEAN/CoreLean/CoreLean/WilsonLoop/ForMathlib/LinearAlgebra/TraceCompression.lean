@@ -1,7 +1,11 @@
-import Mathlib.LinearAlgebra.Trace
-import Mathlib.LinearAlgebra.Projection
-import Mathlib.Topology.Algebra.InfiniteSum.Module
-import Mathlib.Topology.Algebra.Module.FiniteDimension
+module
+
+public import Mathlib.LinearAlgebra.Trace
+public import Mathlib.LinearAlgebra.Projection
+public import Mathlib.Topology.Algebra.InfiniteSum.Module
+public import Mathlib.Topology.Algebra.Module.FiniteDimension
+
+@[expose] public section
 
 /-!
 # The trace of the compression of an endomorphism to a subspace

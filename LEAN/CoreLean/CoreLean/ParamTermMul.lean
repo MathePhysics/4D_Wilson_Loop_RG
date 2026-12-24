@@ -2,7 +2,11 @@
 The terms of the expansion in parameters of a product of functions of disjoint groups of parameters (the proof of
 `lem:fluctuation-identity`(iii) of BALABAN_CORE.tex: "the derivatives in the parameters of `σ` factorise").
 -/
-import CoreLean.ParamTermCongr
+module
+
+public import CoreLean.ParamTermCongr
+
+@[expose] public section
 
 open MeasureTheory Set Metric
 open scoped Interval

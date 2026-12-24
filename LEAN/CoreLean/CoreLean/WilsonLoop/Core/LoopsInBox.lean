@@ -1,7 +1,11 @@
-import CoreLean.RelativeAverageLevels
-import CoreLean.WilsonLoop.Core.BondLoops
-import CoreLean.WilsonLoop.Lattice.ConfigHol
-import CoreLean.WilsonLoop.Proof.BlockAverage
+module
+
+public import CoreLean.RelativeAverageLevels
+public import CoreLean.WilsonLoop.Core.BondLoops
+public import CoreLean.WilsonLoop.Lattice.ConfigHol
+public import CoreLean.WilsonLoop.Proof.BlockAverage
+
+@[expose] public section
 
 /-!
 # The loops of a bond read the box only, and lie in a ball near a small field

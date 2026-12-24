@@ -1,4 +1,10 @@
-import Mathlib
+module
+
+public import CoreLean.TacticBase
+public import Mathlib.Algebra.Order.Star.Real
+public import Mathlib.Analysis.CStarAlgebra.Classes
+
+@[expose] public section
 
 /-! # A linear functional of the second order vanishes
 

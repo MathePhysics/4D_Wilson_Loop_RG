@@ -9,7 +9,11 @@ real function `h` with a product of two differences is bounded at a site by the 
 * `norm_D_le`: `‖(𝒟w)(x)‖ ≤ a⁻¹(2‖w(σx)‖ + ‖w(x)‖)` when the transports at most double the norms;
 * `comm_DD_bound`.
 -/
-import CoreLean.WalkCommutators
+module
+
+public import CoreLean.WalkCommutators
+
+@[expose] public section
 
 open Matrix Complex
 open scoped Matrix.Norms.L2Operator

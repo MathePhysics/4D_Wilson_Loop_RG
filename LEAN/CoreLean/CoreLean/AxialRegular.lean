@@ -9,8 +9,12 @@ applied to each plaquette of `T^{(i)}` with corners in `𝖡`, whose blocks of o
 * `plaq_levels`: the plaquette bounds `√N·2αL^{-2(j-i)}` of `axial_straight_lattice`.
 * `axial_regular`: `cor:axial-straight` with `|U(∂p) - id| ≤ α(η/a_j)²` on `T^{(0)}` as the plaquette hypothesis.
 -/
-import CoreLean.RegularAveragesII
-import CoreLean.AxialStraightLattice
+module
+
+public import CoreLean.RegularAveragesII
+public import CoreLean.AxialStraightLattice
+
+@[expose] public section
 
 open Matrix NormedSpace
 open scoped Matrix.Norms.L2Operator
@@ -41,11 +45,6 @@ lemma img_img {n : ℕ} [NeZero n] {h m : ℕ} (y : Site n) {x x' : Fin 4 → �
     (hx' : Lat (Lz h) m x') : img h (img h y m x) m x' = img h y m (x + x') := by
   conv_lhs => rw [img]
   rw [img_add y hx, ← qt_spec hx']
-
-lemma ev_eq_smul' (h l : ℕ) (ρ : Fin 4) : ev (Lz h) l ρ = Lz h ^ l • Pi.single ρ 1 := by
-  funext σ
-  simp only [ev, Pi.smul_apply, Pi.single_apply, smul_eq_mul]
-  split_ifs <;> simp
 
 /-- Two vectors whose sites agree and which differ by less than `n` in each coordinate are equal. -/
 lemma ofs_inj_lt {n : ℕ} [NeZero n] (y : Site n) {a b : Fin 4 → ℤ} (e : ofs y a = ofs y b)
@@ -182,7 +181,7 @@ lemma corners_inB {h i j : ℕ} {μ μ' ν' : Fin 4} (hμν' : μ' ≠ ν') {x :
     · subst e2; simp [Pi.single_eq_of_ne e1]
     · simp [Pi.single_eq_of_ne e1, Pi.single_eq_of_ne e2, hc3 σ e1 e2]
   have hs : ∀ ρ, (Pi.single ρ (Lz h ^ i) : Fin 4 → ℤ) = Lz h ^ i • Pi.single ρ 1 := fun ρ => by
-    rw [← ev, ev_eq_smul']
+    rw [← ev, CoreLean.AxialStraightLattice.ev_eq_smul]
   rw [hce]
   rcases hc1 with a | a <;> rcases hc2 with b | b <;> rw [a, b] <;>
     simp only [Pi.single_zero, add_zero, zero_add, hs, ← add_assoc]
@@ -247,7 +246,7 @@ theorem plaq_levels (G : GaugeGroup N) (hG : IsClosed G.mats) (hN : 1 ≤ N) :
     rw [img_img _ (hxm (l + 1) (by omega)) hx', img_img _ (hxm l (by omega)) (lat_le hx')]
     have hB1 := inB_of_inR hi.le (by omega) hμν' hxl hcorn hx' hR1
     have hB2 : InB (Lz h) j μ (x + x' + ev (Lz h) (l + 1) ρ) := by
-      rw [ev_eq_smul', add_assoc]
+      rw [CoreLean.AxialStraightLattice.ev_eq_smul, add_assoc]
       exact inB_of_inR hi.le (by omega) hμν' hxl hcorn (fun σ => dvd_add (hx' σ) (lat_smul _ σ)) hR2
     have := hrel l (by omega) ⟨(x + x', ρ), fun σ => dvd_add (hxm (l + 1) (by omega) σ) (hx' σ), hB1, hB2⟩
     rw [← this]

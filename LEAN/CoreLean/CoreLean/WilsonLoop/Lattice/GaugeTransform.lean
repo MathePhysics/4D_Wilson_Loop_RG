@@ -1,7 +1,11 @@
-import Mathlib.MeasureTheory.Group.Arithmetic
-import Mathlib.Topology.Algebra.Group.Basic
-import CoreLean.Lattice
-import CoreLean.WilsonLoop.ForMathlib.Data.ZMod.Basic
+module
+
+public import Mathlib.MeasureTheory.Group.Arithmetic
+public import Mathlib.Topology.Algebra.Group.Basic
+public import CoreLean.Lattice
+public import CoreLean.WilsonLoop.ForMathlib.Data.ZMod.Basic
+
+@[expose] public section
 
 /-!
 # Gauge transformations of the lattice — gauge group, group action, `Config.gauge`

@@ -8,7 +8,11 @@ the `1`-forms being the families of their components.
 * `piF1_src_pi`: `π(πJ + D^*_𝐔πK) = π(J + D^*_𝐔K)` for links in `G^c`;
 * `H1_of_decay`: (H1) with `C_* = 6Lc⁻¹ + 1` from the decay bound with the constant `c⁻¹`.
 -/
-import CoreLean.SFVectorH2
+module
+
+public import CoreLean.SFVectorH2
+
+@[expose] public section
 
 open Finset Matrix
 open scoped Matrix.Norms.L2Operator

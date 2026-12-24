@@ -1,7 +1,11 @@
-import CoreLean.P3B23
-import CoreLean.P3B26c
-import CoreLean.P3B27c
-import CoreLean.P3B28a
+module
+
+public import CoreLean.P3B23
+public import CoreLean.P3B26c
+public import CoreLean.P3B27c
+public import CoreLean.P3B28a
+
+@[expose] public section
 
 /-! # `lem:layer-pair`(i), P3B28b: `w_B` and `T = w_B⁻¹W` are holomorphic in `A'`
 

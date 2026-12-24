@@ -1,5 +1,9 @@
-import CoreLean.RemBprimeLocal
-import CoreLean.RetainedUnitAverageComplex
+module
+
+public import CoreLean.RemBprimeLocal
+public import CoreLean.RetainedUnitAverageComplex
+
+@[expose] public section
 
 /-! # The values of `CB̃` and `B'` in `𝔤^c`, locally
 

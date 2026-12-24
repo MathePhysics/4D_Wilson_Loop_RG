@@ -1,5 +1,14 @@
-import CoreLean.LAIIF32
-import CoreLean.LAFourthGeom
+module
+
+public import CoreLean.DomainPair8
+public import CoreLean.LAChartTransport
+public import CoreLean.LASpaceLayer
+public import CoreLean.PairTerms6
+public import CoreLean.LAConsts
+public import CoreLean.PairTerms5
+public import CoreLean.LAA2Final
+
+@[expose] public section
 
 /-! # The rows of the second setting at transported data
 
@@ -22,16 +31,6 @@ namespace GridMaps
 open Lattices WalkFamilies WalkBridge SequenceAverages SequenceIndex RetainedUnit RemainderLocal RetainedSmallField
   PartitionUnity WalkLocal SequenceOperators LatticePaths
 
-/-- **The fine sites of `Z(σ)` lie in `Y(σ)`**: a point of `Z(σ)` is a site of a cube `□̃⁴ ⊂ □̃⁹ ⊂ Y(σ)`. -/
-lemma ef_ZSigma_sub {S : SeqDom} {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R} {ΩD : Set (Tor (ellT S.L S.mT))}
-    (hD : GridDirichlet S hM hR ΩD) (m n : ℕ) (Yc σ : Set (Tor (ellT S.L S.mT))) :
-    S.ef ⁻¹' ZSigma hD m n Yc σ ⊆ YSigma (S := S) m n Yc σ := by
-  rintro y ⟨q, -, h9, x, hx4, hxe⟩
-  have hx : x ∈ YSigma (S := S) m n Yc σ := h9 (enl_mono q (by norm_num) hx4)
-  simp only [YSigma, Set.mem_preimage] at hx ⊢
-  rw [← hxe]
-  exact hx
-
 namespace WGrid
 
 variable {G : WGrid} {N : ℕ} [NeZero N] {GG : GaugeGroup N}
@@ -40,7 +39,7 @@ variable {G : WGrid} {N : ℕ} [NeZero N] {GG : GaugeGroup N}
 documentation). -/
 theorem rows_bound_grid (hG : GG.LieInput) {Y : Finset (Tor (ellT G.T.L G.T.mT))} (hR : YRegion G Y)
     (hmn : G.S.mM + G.n ≤ G.T.mT + G.T.k)
-    {Φ : Quad G.T N} {Φ' : Quad G.T' N} (hUτ : ∀ x ∈ G.X, ∀ μ, Φ'.U μ (G.τ.map x) = Φ.U μ x)
+    {Φ : Quad G.T N} {Φ' : Quad G.T' N} (hUτ : ∀ x ∈ G.X, ∀ μ, Φ'.U (G.τ.σ μ) (G.τ.map x) = Φ.U μ x)
     (hDP : (((2 * hS G.T + 1) ^ G.n : ℕ) : ℤ) * ((28 * hS G.S + 7 : ℕ) : ℤ) ≤ 2 * ((G.S.L ^ (G.S.mM + G.n) : ℕ) : ℤ))
     (hsm3 : 2 * (3 * G.S.L ^ (G.S.mM + G.n)) < SequenceAverages.N0 G.T)
     (hsm3' : 2 * (3 * G.S.L ^ (G.S.mM + G.n)) < SequenceAverages.N0 G.T')
@@ -55,13 +54,13 @@ theorem rows_bound_grid (hG : GG.LieInput) {Y : Finset (Tor (ellT G.T.L G.T.mT))
     (hbset : ∀ (μ : Fin 4) (z : Site (MultiscaleAverages.nn (hS G.T) G.T.mT G.T.k G.n)),
       upN (hS G.T) G.T.mT G.T.k G.n z ∈ G.X →
         (((μ, z) : Fin 4 × FineL (hS G.S) G.S.mT G.S.k G.n) ∈ bset ↔
-          ((μ, G.τn z) : Fin 4 × FineL (hS G.S') G.S'.mT G.S'.k G.n) ∈ bset'))
+          ((G.τ.σ μ, G.τn z) : Fin 4 × FineL (hS G.S') G.S'.mT G.S'.k G.n) ∈ bset'))
     (hcset : ∀ (μ : Fin 4) (y : Site (MultiscaleAverages.nn (hS G.T) G.T.mT G.T.k (G.n + 1)))
       (y' : Site (MultiscaleAverages.nn (hS G.T') G.T'.mT G.T'.k (G.n + 1))),
       upN (hS G.T) G.T.mT G.T.k G.n (MultiscaleAverages.up (hS G.T) G.T.mT G.T.k G.n y) ∈ G.X →
       MultiscaleAverages.up (hS G.T') G.T'.mT G.T'.k G.n y' = G.τn (MultiscaleAverages.up (hS G.T) G.T.mT G.T.k G.n y) →
         (((μ, y) : Fin 4 × CoarseL (hS G.S) G.S.mT G.S.k G.n) ∈ cset ↔
-          ((μ, y') : Fin 4 × CoarseL (hS G.S') G.S'.mT G.S'.k G.n) ∈ cset'))
+          ((G.τ.σ μ, y') : Fin 4 × CoarseL (hS G.S') G.S'.mT G.S'.k G.n) ∈ cset'))
     (rM g : ℝ)
     (hRn : 2 * ((7 * hS G.S + 2 : ℕ) : ℤ) < (MultiscaleAverages.nn (hS G.S) G.S.mT G.S.k G.n : ℤ))
     (hRn' : 2 * ((7 * hS G.S + 2 : ℕ) : ℤ) < (MultiscaleAverages.nn (hS G.S') G.S'.mT G.S'.k G.n : ℤ))
@@ -124,7 +123,7 @@ theorem rows_bound_grid (hG : GG.LieInput) {Y : Finset (Tor (ellT G.T.L G.T.mT))
       c.val.scale = G.n →
       (∀ v : Fin 4 → ℤ, (∀ i, |v i| ≤ (((17 * hS G.S + 4 : ℕ) : ℕ) : ℤ)) →
         upN (hS G.T) G.T.mT G.T.k G.n (ofs (crd G.T G.n c.val.1.2.1) v) ∈ G.X) ∧
-      AgreeOn Φ.U Φ'.U (upN (hS G.T) G.T.mT G.T.k G.n (crd G.T G.n c.val.1.2.1))
+      AgreeP G.τ.σ Φ.U Φ'.U (upN (hS G.T) G.T.mT G.T.k G.n (crd G.T G.n c.val.1.2.1))
         (G.τ.map (upN (hS G.T) G.T.mT G.T.k G.n (crd G.T G.n c.val.1.2.1))) (radL (hS G.T) G.n (16 * hS G.S + 4)) := by
     intro c hc
     obtain ⟨y, hy, he⟩ := c.property

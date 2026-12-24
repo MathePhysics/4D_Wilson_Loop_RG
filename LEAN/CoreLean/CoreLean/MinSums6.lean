@@ -1,4 +1,8 @@
-import CoreLean.MinSums1
+module
+
+public import CoreLean.MinSums1
+
+@[expose] public section
 
 /-! # `lem:minimal-sums`(i), MS6: the pairs of every minimal configuration lie in the spaces
 

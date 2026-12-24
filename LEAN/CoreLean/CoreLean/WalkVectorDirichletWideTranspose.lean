@@ -1,10 +1,14 @@
-import CoreLean.WalkVectorDirichletWideProjection
-import CoreLean.WalkVectorDirichletWideElliptic
-import CoreLean.WalkVectorDirichletMixedSummation
-import CoreLean.WalkVectorDirichletTransposedBound
-import CoreLean.WalkVectorDirichletProjectionTranspose
-import CoreLean.WalkVectorDirichletProjectionCommTranspose
-import CoreLean.WalkVectorDirichletEllipticGlobal
+module
+
+public import CoreLean.WalkVectorDirichletWideProjection
+public import CoreLean.WalkVectorDirichletWideElliptic
+public import CoreLean.WalkVectorDirichletMixedSummation
+public import CoreLean.WalkVectorDirichletTransposedBound
+public import CoreLean.WalkVectorDirichletProjectionTranspose
+public import CoreLean.WalkVectorDirichletProjectionCommTranspose
+public import CoreLean.WalkVectorDirichletEllipticGlobal
+
+@[expose] public section
 
 /-! Uniform transposed vector factors on wide Dirichlet domains. -/
 

@@ -1,4 +1,8 @@
-import CoreLean.GB3
+module
+
+public import CoreLean.GB3
+
+@[expose] public section
 
 /-! # `lem:g-walks`: `ℬ_{□,κ}` at the configurations small on `□̃⁹`, and its family
 

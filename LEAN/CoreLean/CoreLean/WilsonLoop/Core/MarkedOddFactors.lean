@@ -1,7 +1,11 @@
-import CoreLean.OddFactors
-import CoreLean.WilsonLoop.Core.LocalFactor
-import CoreLean.WilsonLoop.Core.MarkedActivityCases
-import CoreLean.WilsonLoop.Core.SingleMark
+module
+
+public import CoreLean.OddFactors
+public import CoreLean.WilsonLoop.Core.LocalFactor
+public import CoreLean.WilsonLoop.Core.MarkedActivityCases
+public import CoreLean.WilsonLoop.Core.SingleMark
+
+@[expose] public section
 
 /-!
 # Odd marked factors — `lem:odd-factors`

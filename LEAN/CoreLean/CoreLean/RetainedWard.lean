@@ -11,10 +11,14 @@ the two notions agree by the Cauchy formula in several variables, which Mathlib 
 are functions on a finite set of bonds `Bd` with ends `b₋ = mn b`, `b₊ = pl b` in a finite set `St`, which contains
 the bonds of a finite subset of `T^{(j)}` and the graphs of `prop:near-derivatives`(iii).
 -/
-import CoreLean.WardCentre
-import CoreLean.WardComplex
-import CoreLean.Algebra
-import CoreLean.OpNorm
+module
+
+public import CoreLean.WardCentre
+public import CoreLean.WardComplex
+public import CoreLean.Algebra
+public import CoreLean.OpNorm
+
+@[expose] public section
 
 open Matrix NormedSpace
 open scoped Matrix.Norms.L2Operator

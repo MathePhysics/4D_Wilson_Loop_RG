@@ -1,4 +1,8 @@
-import CoreLean.CubeFactor
+module
+
+public import CoreLean.CubeFactor
+
+@[expose] public section
 
 /-! # `prop:cube-gauge`, CG7c-a1: the operators at the trivial configuration under a constant transformation
 

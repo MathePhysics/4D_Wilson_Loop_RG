@@ -27,9 +27,13 @@ constants `α₁^{(l)} = 2C'₃α₁L^{-(n-l)}` of the proof of `lem:average-ker
 fields are isometries, which the core derives from `lem:group-mean` (they are means of elements of `G`).
 Not formalised: that `W(y, x) ∈ G^c`.
 -/
-import Mathlib.Analysis.Complex.ExponentialBounds
-import CoreLean.Differences
-import CoreLean.OpNorm
+module
+
+public import Mathlib.Analysis.Complex.ExponentialBounds
+public import CoreLean.Differences
+public import CoreLean.OpNorm
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 open Finset
@@ -65,8 +69,6 @@ def W (V : ∀ l, X (l + 1) → X l → GLN) : (n : ℕ) → X 0 → GLN
   | 0, _ => 1
   | n + 1, x => V n (anc p (n + 1) x) (anc p n x) * W V n x
 
-lemma Ad_one (Z : Mat) : Ad (1 : GLN) Z = Z := by simp [Ad]
-
 lemma Ad_zero (V : GLN) : Ad V (0 : Mat) = 0 := by simp [Ad]
 
 /-- The composite average: `(Q'_nλ)(y) = c^n Σ_{x ∈ B^n(y)} Ad_{W(y,x)} λ(x)`. -/
@@ -77,7 +79,7 @@ theorem composite (c : ℂ) (V : ∀ l, X (l + 1) → X l → GLN) (n : ℕ) (la
     have hf : univ.filter (fun x => anc p 0 x = y) = {y} := by
       ext x; rw [Finset.mem_filter, Finset.mem_singleton]; simp [anc]
     simp only [Qn, pow_zero, one_smul, W]
-    rw [hf, Finset.sum_singleton, Ad_one]
+    rw [hf, Finset.sum_singleton, CoreLean.Ad_one]
   | succ n ih =>
     simp only [Qn, blockAvg, ih, Ad_smul, Ad_sum, ← Finset.smul_sum, smul_smul, pow_succ]
     rw [mul_comm c (c ^ n)]
@@ -136,7 +138,7 @@ theorem near_iso {V U : GLN} {ε : ℝ} (hε0 : 0 ≤ ε) (hε : ε ≤ 1 / 2) (
     rw [hU] at h1
     nlinarith [h Z, norm_nonneg Z]
   · have hVY : Ad V (Ad V⁻¹ Z) = Z := by
-      rw [← Ad_mul, mul_inv_cancel, Ad_one]
+      rw [← Ad_mul, mul_inv_cancel, CoreLean.Ad_one]
     have h2 : ‖Ad U (Ad V⁻¹ Z)‖ ≤ ‖Ad V (Ad V⁻¹ Z)‖ + ‖Ad V (Ad V⁻¹ Z) - Ad U (Ad V⁻¹ Z)‖ := by
       have := norm_sub_le (Ad V (Ad V⁻¹ Z)) (Ad V (Ad V⁻¹ Z) - Ad U (Ad V⁻¹ Z))
       rwa [sub_sub_cancel] at this

@@ -1,10 +1,14 @@
-import Mathlib.Algebra.Field.Basic
-import Mathlib.Data.Matrix.Mul
-import Mathlib.LinearAlgebra.Matrix.ConjTranspose
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Ring
-import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Lagrange
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.Annihilates
+module
+
+public import Mathlib.Algebra.Field.Basic
+public import Mathlib.Data.Matrix.Mul
+public import Mathlib.LinearAlgebra.Matrix.ConjTranspose
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Ring
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Lagrange
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.Annihilates
+
+@[expose] public section
 
 /-!
 # The curl matrix of a vector and the factorisation of the forms transverse to it

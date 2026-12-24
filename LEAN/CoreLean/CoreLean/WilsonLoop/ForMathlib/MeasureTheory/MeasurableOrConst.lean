@@ -1,4 +1,8 @@
-import Mathlib.MeasureTheory.MeasurableSpace.Defs
+module
+
+public import Mathlib.MeasureTheory.MeasurableSpace.Defs
+
+@[expose] public section
 
 /-!
 # A map made measurable by a junk value

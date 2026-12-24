@@ -1,10 +1,11 @@
-import CoreLean.LAGoodCubes
-import CoreLean.StepCubeZeta
-import CoreLean.ScaleCubes
-import CoreLean.LAStepIdx
-import CoreLean.LAStepZeta
-import CoreLean.GridDG32
-import CoreLean.GridCellsPi
+module
+
+public import CoreLean.StepCubeZeta
+public import CoreLean.ScaleCubes
+public import CoreLean.LAGoodCubes
+public import CoreLean.LAStepIdx
+
+@[expose] public section
 
 /-! # The bad functions under a grid map: the cubes about a point
 
@@ -57,7 +58,7 @@ lemma fine_near (T : SeqDom) {x z : Site (SequenceAverages.N0 T)} {r : ℕ}
     z = ofs x (fun ν => (z ν - x ν).valMinAbs) ∧ ∀ ν, |(z ν - x ν).valMinAbs| ≤ (r : ℤ) := by
   refine ⟨ofs_vma x z, fun ν => ?_⟩
   rw [norm_ef_sub] at h
-  have ha := a0_pos' T
+  have ha := CoreLean.SequenceAverages.a0_pos T
   have hd : Blocks.dinf z x ≤ r := by
     have : (Blocks.dinf z x : ℝ) ≤ r := le_of_mul_le_mul_right h ha
     exact_mod_cast this
@@ -73,14 +74,14 @@ lemma corner_fine_near (S : SeqDom) {m : ℕ} (k : Fin 4 → Fin (stepQ S m)) {x
     (h : scaleZeta S m k (S.ef x) ≠ 0) :
     ∃ w : Fin 4 → ℤ, (∀ ν, |w ν| ≤ 2 * ((S.L ^ (S.mM + m) : ℕ) : ℤ)) ∧ crd S 0 (kPt S m k) = ofs x w := by
   set P : ℕ := S.L ^ (S.mM + m) with hPdef
-  have hs : stepSide S m = (P : ℝ) * SequenceAverages.a0 S := stepSide_eq_Pa0 S m
+  have hs : stepSide S m = (P : ℝ) * SequenceAverages.a0 S := CoreLean.RetainedSmallField.stepSide_eq S m
   have hkL : kPt S m k ∈ Lat (ellT S.L S.mT) ((P : ℝ) * SequenceAverages.a0 S) := by
     rw [← hs]; exact kPt_lat S m k
   have hy₀ : S.ef (crd S 0 (kPt S m k)) = kPt S m k := ef_crd_of_lat S hkL
   have hn : ∀ ν, ‖S.ef x ν - kPt S m k ν‖ ≤ 2 * stepSide S m := near_of_scaleZeta_ne S k h
   have hnorm : ‖S.ef (crd S 0 (kPt S m k)) - S.ef x‖ ≤ ((2 * P : ℕ) : ℝ) * SequenceAverages.a0 S := by
     rw [hy₀]
-    refine (pi_norm_le_iff_of_nonneg (by have := a0_pos' S; positivity)).2 fun ν => ?_
+    refine (pi_norm_le_iff_of_nonneg (by have := CoreLean.SequenceAverages.a0_pos S; positivity)).2 fun ν => ?_
     have := hn ν
     rw [hs] at this
     have e : ‖(kPt S m k - S.ef x) ν‖ = ‖S.ef x ν - kPt S m k ν‖ := norm_sub_rev (kPt S m k ν) (S.ef x ν)
@@ -242,29 +243,33 @@ theorem badFn_map : badFn G.S' m (G.T'.ef (G.τ.map x)) = badFn G.S m (G.T.ef x)
     have hkw'' : crd G.T' 0 (kPt G.S' m k') = ofs (G.τ.map x) w' := hkw'
     have hP' : ((G.S'.L ^ (G.S'.mM + m) : ℕ) : ℤ) = (P : ℤ) := by rw [hmM, show G.S'.L = G.S.L from G.hL]
     rw [hP'] at hw'
-    have hx₁ : ofs x w' ∈ G.X := hdeep w' fun ν => by linarith only [hw' ν, hP0]
-    have hsmall : ∀ i, 2 * |w' i| < (SequenceAverages.N0 G.T : ℤ) ∧ 2 * |w' i| < (SequenceAverages.N0 G.T' : ℤ) :=
-      fun i => ⟨by linarith only [hw' i, hsm, hP0], by linarith only [hw' i, hsm', hP0]⟩
-    have hτx₁ : G.τ.map (ofs x w') = crd G.T' 0 (kPt G.S' m k') := by
-      rw [G.τ.map_ofs hx hx₁ (fun i => (hsmall i).1) (fun i => (hsmall i).2), hkw'']
+    have hx₁ : ofs x (w' ∘ G.τ.σ) ∈ G.X := hdeep _ fun ν =>
+      (hw' (G.τ.σ ν)).trans (by linarith only [hP0])
+    have hsmall : ∀ i, 2 * |(w' ∘ G.τ.σ) i| < (SequenceAverages.N0 G.T : ℤ) ∧
+        2 * |(w' ∘ G.τ.σ) i| < (SequenceAverages.N0 G.T' : ℤ) := fun i => by
+      have h : |(w' ∘ G.τ.σ) i| ≤ 2 * (P : ℤ) := hw' (G.τ.σ i)
+      exact ⟨by linarith only [h, hsm, hP0], by linarith only [h, hsm', hP0]⟩
+    have hτx₁ : G.τ.map (ofs x (w' ∘ G.τ.σ)) = crd G.T' 0 (kPt G.S' m k') := by
+      refine (G.τ.map_ofs hx hx₁ (fun i => (hsmall i).1) (fun i => (hsmall i).2)).trans ?_
+      rw [Function.comp_assoc, Equiv.self_comp_symm, Function.comp_id, hkw'']
     -- the fine site `x + w'` lies on the lattice of `π_m`
     have hlat' : kPt G.S' m k' ∈ Lat (ellT G.T'.L G.T'.mT) (piSide (S := G.T') G.S.mM m) := by
       have e : piSide (S := G.T') G.S.mM m = stepSide G.S' m := by
         unfold piSide gridSide stepSide; rw [hmM]; push_cast; rfl
       rw [e]; exact kPt_lat G.S' m k'
     have hy' : G.T'.ef (crd G.T' 0 (kPt G.S' m k')) = kPt G.S' m k' := latPt_spec G.T' hlat'
-    have hin' : Blocks.InLat G.T'.L (G.S.mM + m) (G.τ.map (ofs x w')) := by
+    have hin' : Blocks.InLat G.T'.L (G.S.mM + m) (G.τ.map (ofs x (w' ∘ G.τ.σ))) := by
       rw [hτx₁]; exact inLat_of_mem_lat G.T' (by rw [hy']; exact hlat')
-    have hin : Blocks.InLat G.T.L (G.S.mM + m) (ofs x w') :=
+    have hin : Blocks.InLat G.T.L (G.S.mM + m) (ofs x (w' ∘ G.τ.σ)) :=
       (G.inLat_map_iff (a := G.S.mM) (b := m) hab hab' hvd hx₁).2 hin'
-    have hcL : G.T.ef (ofs x w') ∈ Lat (ellT G.T.L G.T.mT) (piSide (S := G.T) G.S.mM m) := mem_lat_of_inLat G.T hin
-    have hcL' : G.T.ef (ofs x w') ∈ Lat (ellT G.S.L G.S.mT) (stepSide G.S m) := by
+    have hcL : G.T.ef (ofs x (w' ∘ G.τ.σ)) ∈ Lat (ellT G.T.L G.T.mT) (piSide (S := G.T) G.S.mM m) := mem_lat_of_inLat G.T hin
+    have hcL' : G.T.ef (ofs x (w' ∘ G.τ.σ)) ∈ Lat (ellT G.S.L G.S.mT) (stepSide G.S m) := by
       have e : piSide (S := G.T) G.S.mM m = stepSide G.S m := by unfold piSide gridSide stepSide; push_cast; rfl
       rw [e] at hcL; exact hcL
-    set k := stepIdxOf G.S (G.T.ef (ofs x w')) hcL' with hkdef
-    have hkP : kPt G.S m k = G.T.ef (ofs x w') := by
+    set k := stepIdxOf G.S (G.T.ef (ofs x (w' ∘ G.τ.σ))) hcL' with hkdef
+    have hkP : kPt G.S m k = G.T.ef (ofs x (w' ∘ G.τ.σ)) := by
       funext ν; exact (stepIdxOf_spec G.S hm _ hcL' ν).symm
-    have hkw : crd G.T 0 (kPt G.S m k) = ofs x w' := by rw [hkP, crd_ef0]
+    have hkw : crd G.T 0 (kPt G.S m k) = ofs x (w' ∘ G.τ.σ) := by rw [hkP, crd_ef0]
     have hkX' : crd G.T 0 (kPt G.S m k) ∈ G.X := by rw [hkw]; exact hx₁
     have himg : imgIdx hmM hvd hdN hdN' k hkX' = k' := by
       refine stepIdx_unique G.S' hm' _ _ fun ν => ?_
@@ -272,7 +277,7 @@ theorem badFn_map : badFn G.S' m (G.T'.ef (G.τ.map x)) = badFn G.S m (G.T.ef x)
       have e2 : G.cellMap (kPt G.S m k) = kPt G.S' m k' := by
         unfold cellMap; rw [hkw, hτx₁, hy']
       exact congrFun (e.trans e2) ν
-    have hterm := badTerm_map hmM hmn hvd hdN hdN' hM hMe hp hM' hMe' hp' hsm hsm' h3 h3' hdeep k hw' hkw hkX'
+    have hterm := badTerm_map hmM hmn hvd hdN hdN' hM hMe hp hM' hMe' hp' hsm hsm' h3 h3' hdeep k (fun ν => hw' (G.τ.σ ν)) hkw hkX'
     rw [himg] at hterm
     have hfk : (if IsGood G.S m k then scaleZeta G.S m k (G.T.ef x) else 0) ≠ 0 := hterm ▸ hk'
     refine ⟨k, Finset.mem_univ _, hfk, ?_⟩

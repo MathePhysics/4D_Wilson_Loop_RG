@@ -1,6 +1,10 @@
-import CoreLean.RemJacQuad
-import CoreLean.RemJacSmall
-import CoreLean.RemRowsQuad
+module
+
+public import CoreLean.RemJacQuad
+public import CoreLean.RemJacSmall
+public import CoreLean.RemRowsQuad
+
+@[expose] public section
 
 /-! # The Jacobian terms `J_c` at the quadruples of a family
 
@@ -93,12 +97,12 @@ theorem jacC_quad {N : ℕ} [NeZero N] (G : GaugeGroup N) (hG : G.LieInput) (hGc
     intro c' hc' hr
     rcases hr with e | hb
     · subst e
-      exact hbox.trans (enl_mono' q (by norm_num))
+      exact hbox.trans (CoreLean.WalkFamilies.enl_mono q (by norm_num))
     · have hx' : LayerBump.initialFine (oldSeq S n) (lbc hn ⟨c', hcO c' hc'⟩) ∈
           enl (S := walkSeq S n mw hmw hC) q 1 :=
         hbox (bond_mem_boxR hn hb (central_mem_bO S hn c' (hcO c' hc')))
       exact (box_of_lbc_enl mw hmw hC hn hlev hD (three_L_le S hML) (r := 1) (by omega) hq ⟨c', hcO c' hc'⟩
-        hx').trans (enl_mono' q (by norm_num))
+        hx').trans (CoreLean.WalkFamilies.enl_mono q (by norm_num))
   -- the family of configurations
   set P : W × Form1 N (nn (hS S) S.mT S.k n) → Config N (SequenceAverages.N0 (walkSeq S n mw hmw hC)) :=
     fun p => (Quad.move U (v + φ p.1)).U with hPd

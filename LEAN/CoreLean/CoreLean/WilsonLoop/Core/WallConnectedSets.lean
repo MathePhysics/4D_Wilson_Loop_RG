@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.Core.LinearSize
-import CoreLean.WilsonLoop.Core.SiteNeighbourhood
-import CoreLean.WilsonLoop.ForMathlib.Data.ZMod.ValMinAbs
+module
+
+public import CoreLean.WilsonLoop.Core.LinearSize
+public import CoreLean.WilsonLoop.Core.SiteNeighbourhood
+public import CoreLean.WilsonLoop.ForMathlib.Data.ZMod.ValMinAbs
+
+@[expose] public section
 
 /-!
 # Sets of cubes connected through their walls

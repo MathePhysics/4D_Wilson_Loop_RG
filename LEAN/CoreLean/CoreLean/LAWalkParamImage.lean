@@ -1,7 +1,10 @@
-import CoreLean.LACellEquiv
-import CoreLean.GridBIW2
-import CoreLean.GridDG31
-import CoreLean.LANormTransport
+module
+
+public import CoreLean.GridDG31
+public import CoreLean.LANormTransport
+public import CoreLean.LACellEquiv
+
+@[expose] public section
 
 /-! # The parameter of an image walk
 

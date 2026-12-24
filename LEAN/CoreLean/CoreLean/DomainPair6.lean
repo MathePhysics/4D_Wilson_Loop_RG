@@ -1,5 +1,9 @@
-import CoreLean.DomainPair5
-import CoreLean.LP3a
+module
+
+public import CoreLean.DomainPair5
+public import CoreLean.LP3a
+
+@[expose] public section
 
 /-! # `lem:domain-pair`(i): the plaquettes and the current of `U₀`
 

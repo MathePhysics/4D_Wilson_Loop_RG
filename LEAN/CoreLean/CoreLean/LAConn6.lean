@@ -1,7 +1,10 @@
-import CoreLean.LAConn5
-import CoreLean.LAV5
-import CoreLean.LAConsGoodBg
-import CoreLean.LAVcons
+module
+
+public import CoreLean.LAVcons
+public import CoreLean.LAConn5
+public import CoreLean.LAV5
+
+@[expose] public section
 
 /-! # The potentials vanish at the unions which are not domains
 

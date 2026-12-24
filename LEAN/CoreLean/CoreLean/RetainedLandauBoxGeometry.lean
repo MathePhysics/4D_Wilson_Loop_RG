@@ -1,5 +1,9 @@
-import CoreLean.RetainedLandauBoxStatement
-import CoreLean.CubeGauge
+module
+
+public import CoreLean.RetainedLandauBoxStatement
+public import CoreLean.CubeGauge
+
+@[expose] public section
 
 /-! Fine rectangular boxes and their embedding into the auxiliary torus. -/
 

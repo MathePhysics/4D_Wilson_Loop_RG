@@ -1,6 +1,10 @@
-import CoreLean.LPV1a
-import CoreLean.AA6c
-import CoreLean.P3B22a
+module
+
+public import CoreLean.LPV1a
+public import CoreLean.AA6c
+public import CoreLean.P3B22a
+
+@[expose] public section
 
 /-! # `lem:layer-pair`(vi), LPV1b: the units of a plaquette and of a bond, and the quadruple with `K = ψ = 0`
 

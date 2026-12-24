@@ -1,5 +1,9 @@
-import CoreLean.DA1
-import CoreLean.OpNorm
+module
+
+public import CoreLean.DA1
+public import CoreLean.OpNorm
+
+@[expose] public section
 
 /-! # `lem:direct-action`, DA2: one plaquette along the disc
 

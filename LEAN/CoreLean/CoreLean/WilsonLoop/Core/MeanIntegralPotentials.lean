@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.FurtherPotentials
-import CoreLean.WilsonLoop.Core.MeanIntegral
+module
+
+public import CoreLean.WilsonLoop.Core.FurtherPotentials
+public import CoreLean.WilsonLoop.Core.MeanIntegral
+
+@[expose] public section
 
 /-!
 # The fluctuation integral with a mean on a union of polymers, and further potentials —

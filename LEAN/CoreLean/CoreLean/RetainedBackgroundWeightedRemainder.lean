@@ -1,6 +1,10 @@
-import CoreLean.RetainedBackgroundCurrentRemainder
-import CoreLean.RetainedBackgroundCurrentDerivative
-import CoreLean.RetainedBackgroundDivergence
+module
+
+public import CoreLean.RetainedBackgroundCurrentRemainder
+public import CoreLean.RetainedBackgroundCurrentDerivative
+public import CoreLean.RetainedBackgroundDivergence
+
+@[expose] public section
 
 /-! Weighted current remainder and curvature estimates on the whole torus. -/
 namespace CoreLean.RetainedVariational

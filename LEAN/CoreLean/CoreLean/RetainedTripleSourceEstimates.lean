@@ -1,4 +1,8 @@
-import CoreLean.RetainedTripleSourceFamily
+module
+
+public import CoreLean.RetainedTripleSourceFamily
+
+@[expose] public section
 
 /-! Quantitative bounds for the canonical sources on the physical chart. -/
 

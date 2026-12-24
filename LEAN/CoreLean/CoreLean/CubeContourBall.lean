@@ -1,5 +1,9 @@
-import CoreLean.CubeBase
-import CoreLean.LP5a
+module
+
+public import CoreLean.CubeBase
+public import CoreLean.LP5a
+
+@[expose] public section
 
 /-! # `prop:cube-gauge`, CG2b: the gauge of contours on a ball of forms
 
@@ -214,7 +218,7 @@ theorem moved_bond_dev (n : ℕ) (k : Fin 4 → Fin (stepQ S n)) {U : SupportedC
         _ ≤ 1 * (2 * (a0 S * ‖A' b‖)) := mul_le_mul hui he' (norm_nonneg _) zero_le_one
         _ ≤ 2 * r := by linarith only [hA b]
   · simp only [pairConfig, supportedConfigValue, dif_neg h, sub_self, norm_zero, inv_one, Units.val_one]
-    have h1 : ‖(1 : Mat)‖ ≤ Real.exp r := opNorm_one_le'.trans (Real.one_le_exp hr0)
+    have h1 : ‖(1 : Mat)‖ ≤ Real.exp r := CoreLean.norm_one_mat_le.trans (Real.one_le_exp hr0)
     exact ⟨by linarith only [hr0], by linarith only [hr0], h1, h1⟩
 
 end RetainedSmallField

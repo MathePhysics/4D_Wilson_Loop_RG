@@ -9,9 +9,13 @@ and a value `V₀(b)` of the reference field, which is either `s(b)` (both ends 
 `‖M^i(U)(b) - V₀(b)‖ ≤ C_ax α₀` with `α₀ = 2αL^{-2(j-i-1)}`. Then `‖M^i(U)(b) - s(b)‖ ≤ σ_i α ≤ 4C_ax α`
 with `σ_j = 0`, `σ_i = σ_{i+1} + 2C_ax L^{-2(j-i-1)}`.
 -/
-import Mathlib.Tactic.Positivity
-import Mathlib.Algebra.Order.Field.GeomSum
-import Mathlib.Analysis.Normed.Group.Basic
+module
+
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Algebra.Order.Field.GeomSum
+public import Mathlib.Analysis.Normed.Group.Basic
+
+@[expose] public section
 
 noncomputable section
 

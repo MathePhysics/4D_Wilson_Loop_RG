@@ -7,7 +7,11 @@ spacing `a₀`:
 `‖hG'∇^*λ‖₂ ≤ a₀L^je^{4δ}C_*e^{-δd}‖h‖_∞‖λ‖₂`, `‖h∇G'∇^*λ‖₂ ≤ 3Le^{4δ}C_*e^{-δd}‖h‖_∞‖λ‖₂`
 (`SFBHyp.l2_bounds` for `ScalarHyp.sfbHyp`, `ops_bridge_torus`).
 -/
-import CoreLean.SFL2
+module
+
+public import CoreLean.SFL2
+
+@[expose] public section
 
 open Finset Matrix
 open scoped Matrix.Norms.L2Operator

@@ -1,5 +1,9 @@
-import CoreLean.RetainedBaseFieldBounds
-import CoreLean.CubicNorms
+module
+
+public import CoreLean.RetainedBaseFieldBounds
+public import CoreLean.CubicNorms
+
+@[expose] public section
 
 /-! Continuation to the neighbourhood used by the retained base setting. -/
 

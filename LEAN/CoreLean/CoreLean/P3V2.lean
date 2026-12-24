@@ -1,4 +1,8 @@
-import CoreLean.P3V1
+module
+
+public import CoreLean.P3V1
+
+@[expose] public section
 
 /-! # `thm:unit-lattice`(v), P3V2: (a) and (b) from the families of the lemmata
 

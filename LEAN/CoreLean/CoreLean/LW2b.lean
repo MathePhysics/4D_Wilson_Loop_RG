@@ -1,4 +1,8 @@
-import CoreLean.LW2a
+module
+
+public import CoreLean.LW2a
+
+@[expose] public section
 
 /-! # `lem:landau-walks` at `Ω_D = 𝕋`
 
@@ -189,12 +193,12 @@ theorem landau_walks_T (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInp
     (fun Φ hΦ => hW'x Φ ⟨admissible_sub (QvT_sub_Qw G hc2 γ β) hΦ.1, walkConfig_mono ha2 hΦ.2.1⟩)
     (fun Φ hΦ => ⟨vwSAop hG D Φ (vwPsi hG hD Φ) (vwMt hG hD Φ), fun A => hVx Φ (hgV Φ hΦ) A, fun A => hVid Φ (hgV Φ hΦ) A⟩)
     (by
-      rw [c1_congrL hSL, c1_congrL hSL, hLS, hSL]
+      rw [CoreLean.SFBounds.c1_congr hSL, CoreLean.SFBounds.c1_congr hSL, hLS, hSL]
       calc _ = c2 * countN2 R₀.L RW * (Kθ * γ) := by rw [hc2def, hKθ]
         _ ≤ 1 / 2 := by rw [hc2def]; exact hθ)
   -- the constants
   have hθγ : (S.toContSeq).c1 (1 / 4) (δ₀ / 2 ^ 15) * S.L * countN2 S.L RW * CG' * Cvx * γ = Kθ * γ := by
-    rw [c1_congrL hSL, hLS, hSL, hKθ]
+    rw [CoreLean.SFBounds.c1_congr hSL, hLS, hSL, hKθ]
   have hθ' : c2 * countN2 R₀.L RW * (Kθ * γ) ≤ 1 / 2 := by rw [hc2def]; exact hθ
   have hKγ : 0 ≤ Kθ * γ := mul_nonneg hKθ0 hγ.le
   have hBw0 : 0 ≤ 2 * Bw := by linarith
@@ -204,7 +208,7 @@ theorem landau_walks_T (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInp
     exact ⟨b, h.congr_params hθγ rfl rfl, x⟩
   · obtain ⟨b, h, x⟩ := hII
     refine ⟨b, h.mono_const ?_, x⟩
-    rw [hθγ, c1_congrL hSL, hLS, hN2S]
+    rw [hθγ, CoreLean.SFBounds.c1_congr hSL, hLS, hN2S]
     have := lw_theta_pi_le hc4p.le hc2p hL0 hBw0 hθ'
     have h2 : c4 * R₀.L * (2 * Bw) / c2 ≤ c4 * R₀.L * B / c2 :=
       div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hBw (by positivity)) hc2p.le
@@ -212,14 +216,14 @@ theorem landau_walks_T (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInp
     linarith
   · obtain ⟨b, h, x⟩ := hII'
     refine ⟨b, h.mono_const ?_, x⟩
-    rw [hθγ, c1_congrL hSL, hLS, hN2S, ← hc4def]
+    rw [hθγ, CoreLean.SFBounds.c1_congr hSL, hLS, hN2S, ← hc4def]
     calc 2 * c4 * R₀.L * countN2 R₀.L RW * (Kθ * γ) * (2 * Bw) ≤
         2 * c4 * R₀.L * countN2 R₀.L RW * (Kθ * γ) * B :=
           mul_le_mul_of_nonneg_left hBw (by positivity)
       _ = 2 * c4 * R₀.L * countN2 R₀.L RW * Kθ * B * γ := by ring
   · obtain ⟨b, h, x⟩ := hII''
     refine ⟨b, h.mono_const ?_, x⟩
-    rw [hθγ, c1_congrL hSL, hLS, hN2S]
+    rw [hθγ, CoreLean.SFBounds.c1_congr hSL, hLS, hN2S]
     have := lw_theta_pi_le hc4p.le hc2p hL0 hCG0 hθ'
     have h2 : c4 * R₀.L * CG' / c2 ≤ c4 * R₀.L * B / c2 :=
       div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hCG (by positivity)) hc2p.le

@@ -1,5 +1,9 @@
-import CoreLean.RetainedDivergenceFixedReconstruction
-import CoreLean.RetainedDivergenceFixedAnalytic
+module
+
+public import CoreLean.RetainedDivergenceFixedReconstruction
+public import CoreLean.RetainedDivergenceFixedAnalytic
+
+@[expose] public section
 
 /-! Fixed points from the order-star and Hölder response estimates. -/
 

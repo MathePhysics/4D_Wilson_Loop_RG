@@ -1,7 +1,11 @@
-import CoreLean.RetainedAdmissiblePairLevels
-import CoreLean.RetainedAdmissiblePairChain
-import CoreLean.RetainedAdmissibleBlockBond
-import CoreLean.RelativeAverageG
+module
+
+public import CoreLean.RetainedAdmissiblePairLevels
+public import CoreLean.RetainedAdmissiblePairChain
+public import CoreLean.RetainedAdmissibleBlockBond
+public import CoreLean.RelativeAverageG
+
+@[expose] public section
 
 /-! Logarithm and mean domains of the complex-pair chart. -/
 
@@ -365,7 +369,7 @@ theorem pairChainStepData_of_order_levels [NeZero N]
     obtain ⟨T, hT, hTn⟩ := (hAt j hj y hy).2.1 q
     rw [hT, expU_val]
     have he : ‖Complex.I • T‖ ≤ 384 * (S.L : ℝ) * t :=
-      (by simpa only [norm_I_smul'] using hTn :
+      (by simpa only [CoreLean.norm_I_smul] using hTn :
         ‖Complex.I • T‖ ≤ 384 * (S.L : ℝ) * t * decay S p j).trans
           (mul_le_of_le_one_right (by positivity) (hD₁ j))
     have he' : 384 * (S.L : ℝ) * t ≤ 1 := by linarith

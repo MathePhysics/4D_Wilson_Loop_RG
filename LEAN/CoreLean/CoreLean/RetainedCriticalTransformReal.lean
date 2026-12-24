@@ -1,6 +1,10 @@
-import Mathlib.Analysis.Analytic.Uniqueness
-import CoreLean.RetainedCriticalConverse
-import CoreLean.RetainedLinearisingLieFixedPoint
+module
+
+public import Mathlib.Analysis.Analytic.Uniqueness
+public import CoreLean.RetainedCriticalConverse
+public import CoreLean.RetainedLinearisingLieFixedPoint
+
+@[expose] public section
 
 /-! Reality of the actual linearising transformation at a real pair. -/
 

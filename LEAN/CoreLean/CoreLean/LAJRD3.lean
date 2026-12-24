@@ -1,7 +1,11 @@
-import CoreLean.LAJRD2
-import CoreLean.LAJTransport
-import CoreLean.GridDG5
-import CoreLean.RetainedFluctuationPropagator
+module
+
+public import CoreLean.RetainedFluctuationPropagator
+public import CoreLean.DetPolymers
+public import CoreLean.GridDom1
+public import CoreLean.LAJTransport
+
+@[expose] public section
 
 /-! # The divergence at the trivial base under a grid map
 
@@ -68,18 +72,19 @@ theorem Ds1_oneC_transport [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (τ :
       CoreLean.Ds1 (PairConcrete.aC T) RelativeAverage.oneC A x
     unfold CoreLean.Ds1 CoreLean.Dbw
     rw [ha]
-    refine Finset.sum_congr rfl fun μ _ => ?_
+    refine (Equiv.sum_comp τ.σ _).symm.trans (Finset.sum_congr rfl fun μ _ => ?_)
+    beta_reduce
     rw [oneC_val, oneC_val, Ad_one, Ad_one]
     -- the values at the bond of `τ(x)` and at the bond before it
-    have h1 : τ.transportF1L Ω A μ (τ.map x) = A μ x := by
+    have h1 : τ.transportF1L Ω A (τ.σ μ) (τ.map x) = A μ x := by
       rw [GridMap.transportF1L_apply, τ.transportL_map_mem _ (hΩX hx) hx]
     have hz := hnb x hx μ
     have hzx : x - unit _ μ + unit _ μ = x := sub_add_cancel _ _
-    have hmz : τ.map (x - unit _ μ) + unit _ μ = τ.map x := by
+    have hmz : τ.map (x - unit _ μ) + unit _ (τ.σ μ) = τ.map x := by
       rw [← τ.map_add_unit hN hN' μ hz (by rw [hzx]; exact hΩX hx), hzx]
-    have hτz : τ.map x - unit _ μ = τ.map (x - unit _ μ) := by
+    have hτz : τ.map x - unit _ (τ.σ μ) = τ.map (x - unit _ μ) := by
       rw [← hmz, add_sub_cancel_right]
-    have h2 : τ.transportF1L Ω A μ (τ.map x - unit _ μ) = A μ (x - unit _ μ) := by
+    have h2 : τ.transportF1L Ω A (τ.σ μ) (τ.map x - unit _ (τ.σ μ)) = A μ (x - unit _ μ) := by
       rw [hτz, GridMap.transportF1L_apply]
       by_cases hzΩ : x - unit _ μ ∈ Ω
       · exact τ.transportL_map_mem _ hz hzΩ

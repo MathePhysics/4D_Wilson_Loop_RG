@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.Core.CubeTestLocality
-import CoreLean.WilsonLoop.Core.RComponent
-import CoreLean.WilsonLoop.Lattice.ResampleDensity
+module
+
+public import CoreLean.WilsonLoop.Core.CubeTestLocality
+public import CoreLean.WilsonLoop.Core.RComponent
+public import CoreLean.WilsonLoop.Lattice.ResampleDensity
+
+@[expose] public section
 
 /-!
 # The operations `𝐑_X` of different components commute

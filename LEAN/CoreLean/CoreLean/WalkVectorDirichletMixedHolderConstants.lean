@@ -1,4 +1,8 @@
-import CoreLean.WalkVectorDirichletHolderMixedCutoff
+module
+
+public import CoreLean.WalkVectorDirichletHolderMixedCutoff
+
+@[expose] public section
 
 /-! Uniform local mixed Hölder coefficients on an interior exponent interval. -/
 

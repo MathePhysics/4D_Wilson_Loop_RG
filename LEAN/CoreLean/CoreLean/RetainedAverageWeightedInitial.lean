@@ -1,4 +1,8 @@
-import CoreLean.RetainedAverageWeightedTheorem
+module
+
+public import CoreLean.RetainedAverageWeightedTheorem
+
+@[expose] public section
 
 /-! Initial local hypotheses for the relative-average order theorem. -/
 

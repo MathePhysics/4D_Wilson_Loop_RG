@@ -1,5 +1,9 @@
-import CoreLean.PrincipalMatrixLogarithm
-import CoreLean.RetainedLandauConstraintInjectivity
+module
+
+public import CoreLean.PrincipalMatrixLogarithm
+public import CoreLean.RetainedLandauConstraintInjectivity
+
+@[expose] public section
 
 /-! Constraint fields on the slit-plane domain of the matrix logarithm. -/
 

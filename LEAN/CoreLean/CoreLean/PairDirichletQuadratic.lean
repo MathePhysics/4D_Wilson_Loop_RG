@@ -1,7 +1,11 @@
-import CoreLean.PairDirichletMinimiser
-import CoreLean.PairDirichletLayerSolve
-import CoreLean.PairQuadraticWeighted
-import CoreLean.PairQuadraticProbeLevels
+module
+
+public import CoreLean.PairDirichletMinimiser
+public import CoreLean.PairDirichletLayerSolve
+public import CoreLean.PairQuadraticWeighted
+public import CoreLean.PairQuadraticProbeLevels
+
+@[expose] public section
 
 /-! The quadratic correction with the supported minimiser. -/
 

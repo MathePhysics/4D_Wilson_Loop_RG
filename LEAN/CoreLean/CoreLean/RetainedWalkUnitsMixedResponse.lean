@@ -1,4 +1,8 @@
-import CoreLean.RetainedWalkUnitsMixed
+module
+
+public import CoreLean.RetainedWalkUnitsMixed
+
+@[expose] public section
 
 /-! Local profiles for the principal signed source of a mixed walk factor. -/
 

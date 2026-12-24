@@ -10,7 +10,11 @@ The projection of the concrete layer and the block inverse on the corner (BALABA
 * `ckern_unit_of_Acorner`: the compressed kernel `ΠMΠ + 1 - Π` is invertible when `A'` is;
 * `cinv_eq_CB`, `Ps_eq_CB`.
 -/
-import CoreLean.WalkProjDiffAlg
+module
+
+public import CoreLean.WalkProjDiffAlg
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

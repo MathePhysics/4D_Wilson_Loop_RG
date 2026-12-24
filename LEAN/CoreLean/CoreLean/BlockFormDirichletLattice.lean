@@ -1,4 +1,8 @@
-import CoreLean.SFDirichletSymm
+module
+
+public import CoreLean.SFDirichletSymm
+
+@[expose] public section
 
 /-! The variational lower bound of `cor:block-form-dirichlet` for the actual compressed
 fine-lattice propagator and the weighted pairing of layer bonds. -/

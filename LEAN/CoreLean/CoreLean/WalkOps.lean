@@ -9,7 +9,11 @@ The operators of the walk expansion of `G'` of the fine model as continuous line
 * `ptsB`: the points of `ptsQ` as points of `𝐁`;
 * `Efac_apply`: the factor `K'(h_□)G'_□h_□` at a site is `commE`.
 -/
-import CoreLean.WalkInstance
+module
+
+public import CoreLean.WalkInstance
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator NNReal

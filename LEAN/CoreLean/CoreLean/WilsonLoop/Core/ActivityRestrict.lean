@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.Core.ActivitySumFactors
-import CoreLean.WilsonLoop.Core.FluctuationIdentity
-import CoreLean.WilsonLoop.Core.ParameterCoefficientProd
+module
+
+public import CoreLean.WilsonLoop.Core.ActivitySumFactors
+public import CoreLean.WilsonLoop.Core.FluctuationIdentity
+public import CoreLean.WilsonLoop.Core.ParameterCoefficientProd
+
+@[expose] public section
 
 /-!
 # The activities of the case (b) — `lem:activity-term`(b), `lem:activity-sum`(i)–(iii)(b)

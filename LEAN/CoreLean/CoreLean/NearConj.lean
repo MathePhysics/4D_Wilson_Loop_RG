@@ -1,5 +1,9 @@
-import CoreLean.Hessian
-import CoreLean.ProductExp
+module
+
+public import CoreLean.Hessian
+public import CoreLean.ProductExp
+
+@[expose] public section
 
 /-! # `prop:near-pairs`, NP16: plaquettes and currents of a transform
 

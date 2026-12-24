@@ -1,4 +1,8 @@
-import CoreLean.UnitInverseAtAux
+module
+
+public import CoreLean.UnitInverseAtAux
+
+@[expose] public section
 
 /-! # `lem:unit-inverse-walks`(i) at a given pair
 

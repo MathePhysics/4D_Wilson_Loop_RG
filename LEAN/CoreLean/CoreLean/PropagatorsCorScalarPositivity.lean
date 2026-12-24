@@ -1,4 +1,8 @@
-import CoreLean.BlockFormDirichletScalarUnits
+module
+
+public import CoreLean.BlockFormDirichletScalarUnits
+
+@[expose] public section
 
 /-! Real positivity of the retained scalar inverse and block form. -/
 

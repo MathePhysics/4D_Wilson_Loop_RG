@@ -1,4 +1,8 @@
-import CoreLean.CauchyBanach
+module
+
+public import CoreLean.CauchyBanach
+
+@[expose] public section
 
 /-! # `lem:near-data-differences`: the second differences and the derivative
 

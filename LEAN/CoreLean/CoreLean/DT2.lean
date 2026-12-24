@@ -1,4 +1,8 @@
-import CoreLean.DT1
+module
+
+public import CoreLean.DT1
+
+@[expose] public section
 
 /-! # `cor:direct-terms`(ii): the change of the scale
 

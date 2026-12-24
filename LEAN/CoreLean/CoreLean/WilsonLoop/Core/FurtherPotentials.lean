@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.Core.MeanActivityTerm
+module
+
+public import CoreLean.WilsonLoop.Core.MeanActivityTerm
+
+@[expose] public section
 
 /-!
 # Data at pulled-back parameters and with further potentials — `prop:mean-integral`(iv)

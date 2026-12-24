@@ -1,4 +1,8 @@
-import CoreLean.WalkVectorDirichletHolderOriginal
+module
+
+public import CoreLean.WalkVectorDirichletHolderOriginal
+
+@[expose] public section
 
 /-! Input transport and cutoff identities for source Hölder estimates. -/
 

@@ -1,5 +1,9 @@
-import CoreLean.WalkVectorDirichletHolderValue
-import CoreLean.WalkUnitsH
+module
+
+public import CoreLean.WalkVectorDirichletHolderValue
+public import CoreLean.WalkUnitsH
+
+@[expose] public section
 
 /-! The first cutoff derivative in the transported Hölder norm. -/
 

@@ -1,5 +1,11 @@
-import CoreLean.LACubeNorm
-import CoreLean.LAMinSeqGrid
+module
+
+public import CoreLean.LADirFixed
+public import CoreLean.LANormTransport
+public import CoreLean.LACubeNorm
+public import CoreLean.LAMinSeqGrid
+
+@[expose] public section
 
 /-! # The norm of a transported form in the settings of corresponding minimal sequences
 
@@ -71,13 +77,14 @@ theorem fieldNorm_cube_le
     have := hY x hx 0 h0
     rwa [ofs_zero] at this
   -- the values of the transport at the image of a site of `X`
-  have hJx : ∀ x ∈ G.X, ∀ μ, J μ (G.τ.map x) = A₀ μ x := fun x hx μ => by
+  have hJx : ∀ x ∈ G.X, ∀ μ, J (G.τ.σ μ) (G.τ.map x) = A₀ μ x := fun x hx μ => by
     rw [hJdef, GridMap.transportF1L_apply]
     by_cases hxY : x ∈ Y
     · exact G.τ.transportL_map_mem _ hx hxY
     · rw [G.τ.transportL_map_nmem _ hx hxY, hA₀ μ x hxY]
   -- a site where the transport does not vanish is the image of a site of `Y`
   have hJn : ∀ μ y, J μ y ≠ 0 → ∃ x ∈ Y, G.τ.map x = y := fun μ y hy => by
+    obtain ⟨μ, rfl⟩ := G.τ.σ.surjective μ
     by_contra hc
     apply hy
     rw [hJdef, GridMap.transportF1L_apply]
@@ -86,8 +93,12 @@ theorem fieldNorm_cube_le
   refine max_le_max ?_ ?_
   · refine valueNorm_transport_gen (T₁ := A) (T₂ := A') (-1) A₀ J fun μ y hy => ?_
     obtain ⟨x, hxY, rfl⟩ := hJn μ y hy
-    exact ⟨x, G.minimal_spacing_map P hm hm' hmc hmc' Z Z' hm₁ hΩ hΩX (hYX x hxY), hJx x (hYX x hxY) μ⟩
+    obtain ⟨μ, rfl⟩ := G.τ.σ.surjective μ
+    exact ⟨μ, x, G.minimal_spacing_map P hm hm' hmc hmc' Z Z' hm₁ hΩ hΩX (hYX x hxY), hJx x (hYX x hxY) μ⟩
   · refine valueNorm_transport_gen (T₁ := A) (T₂ := A') (-2) _ _ fun i y hy => ?_
+    obtain ⟨i, rfl⟩ : ∃ i₀ : Fin 4 × Fin 4, (G.τ.σ i₀.1, G.τ.σ i₀.2) = i :=
+      ⟨(G.τ.σ.symm i.1, G.τ.σ.symm i.2), by simp⟩
+    beta_reduce at hy ⊢
     have hs1 : ∀ j, |(Pi.single i.1 (1 : ℤ) : Fin 4 → ℤ) j| ≤ 1 := fun j => by
       by_cases hj : j = i.1
       · subst hj; simp
@@ -98,7 +109,7 @@ theorem fieldNorm_cube_le
       · simp [hj]
     -- the difference at the image of a site `x` with `x`, `x + e_μ` in `X`
     have hval : ∀ x, x ∈ G.X → x + unit _ i.1 ∈ G.X →
-        Dfw (PairConcrete.aC (A')) (RelativeAverage.oneC : Config N (SequenceAverages.N0 G.T')) i.1 (J i.2)
+        Dfw (PairConcrete.aC (A')) (RelativeAverage.oneC : Config N (SequenceAverages.N0 G.T')) (G.τ.σ i.1) (J (G.τ.σ i.2))
             (G.τ.map x) =
           Dfw (PairConcrete.aC (A)) (RelativeAverage.oneC : Config N (SequenceAverages.N0 G.T)) i.1 (A₀ i.2) x :=
       fun x hx hx' => by
@@ -111,19 +122,19 @@ theorem fieldNorm_cube_le
     · obtain ⟨x, hxY, rfl⟩ := hex
       have hb1 := hY x hxY _ hs1
       rw [← add_unit_eq_ofs] at hb1
-      exact ⟨x, G.minimal_spacing_map P hm hm' hmc hmc' Z Z' hm₁ hΩ hΩX (hYX x hxY), hval x (hYX x hxY) hb1⟩
+      exact ⟨i, x, G.minimal_spacing_map P hm hm' hmc hmc' Z Z' hm₁ hΩ hΩX (hYX x hxY), hval x (hYX x hxY) hb1⟩
     · -- then `y + e_μ` is the image of a site `x'` of `Y`, and `y` that of `x' - e_μ`
-      have hy0 : J i.2 y = 0 := by
+      have hy0 : J (G.τ.σ i.2) y = 0 := by
         by_contra h
-        exact hex (hJn i.2 y h)
-      have hy1 : J i.2 (y + unit _ i.1) ≠ 0 := by
+        exact hex (hJn _ y h)
+      have hy1 : J (G.τ.σ i.2) (y + unit _ (G.τ.σ i.1)) ≠ 0 := by
         intro h1
         apply hy
-        show (PairConcrete.aC (A'))⁻¹ • (Ad ((RelativeAverage.oneC : Config N (SequenceAverages.N0 G.T')) i.1 y)
-          (J i.2 (y + unit _ i.1)) - J i.2 y) = 0
+        show (PairConcrete.aC (A'))⁻¹ • (Ad ((RelativeAverage.oneC : Config N (SequenceAverages.N0 G.T')) (G.τ.σ i.1) y)
+          (J (G.τ.σ i.2) (y + unit _ (G.τ.σ i.1))) - J (G.τ.σ i.2) y) = 0
         rw [h1, hy0]
         simp [Ad]
-      obtain ⟨x', hx'Y, hx'y⟩ := hJn i.2 _ hy1
+      obtain ⟨x', hx'Y, hx'y⟩ := hJn _ _ hy1
       have hbm := hY x' hx'Y _ hs1'
       rw [← sub_unit_eq_ofs] at hbm
       have hxe : x' - unit _ i.1 + unit _ i.1 = x' := sub_add_cancel _ _
@@ -131,7 +142,7 @@ theorem fieldNorm_cube_le
         have e := G.map_add_unitZ hbm (by rw [hxe]; exact hYX x' hx'Y)
         rw [hxe, hx'y] at e
         exact (site_add_right_cancel e).symm
-      refine ⟨x' - unit _ i.1, ?_, ?_⟩
+      refine ⟨i, x' - unit _ i.1, ?_, ?_⟩
       · rw [← hyx]; exact G.minimal_spacing_map P hm hm' hmc hmc' Z Z' hm₁ hΩ hΩX hbm
       · rw [← hyx]
         exact hval _ hbm (by rw [hxe]; exact hYX x' hx'Y)

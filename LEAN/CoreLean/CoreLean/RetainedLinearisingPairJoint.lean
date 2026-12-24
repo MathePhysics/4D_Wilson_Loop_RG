@@ -1,7 +1,11 @@
-import CoreLean.RetainedLinearisingPair
-import CoreLean.RetainedLinearisingPairJointStatement
-import CoreLean.RetainedLinearisingPairFamilyExtension
-import CoreLean.RetainedConstraintRemainderJoint
+module
+
+public import CoreLean.RetainedLinearisingPair
+public import CoreLean.RetainedLinearisingPairJointStatement
+public import CoreLean.RetainedLinearisingPairFamilyExtension
+public import CoreLean.RetainedConstraintRemainderJoint
+
+@[expose] public section
 
 /-! Joint holomorphy of the linearising transformation in the physical pair. -/
 

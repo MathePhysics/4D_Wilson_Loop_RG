@@ -1,6 +1,10 @@
-import CoreLean.JacLog
-import CoreLean.RelativeAverageLinear
-import CoreLean.OpNorm
+module
+
+public import CoreLean.JacLog
+public import CoreLean.RelativeAverageLinear
+public import CoreLean.OpNorm
+
+@[expose] public section
 
 /-!
 # `lem:jacobian-factor`: the maps of `𝔤^c` which preserve `𝔤`

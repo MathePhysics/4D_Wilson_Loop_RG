@@ -11,8 +11,12 @@ its local operators.
   `norm_c_le`, `norm_G_le`, `lip_G`: the norms of the local operators at the points of `Q_8` (at most `1`) and the
   Lipschitz constant of `𝒢'_μ` on `Q_8` (at most `1`), when `Σ_e‖Z_e‖ ≤ 1/4`.
 -/
-import CoreLean.SFLocalOps
-import CoreLean.InteriorRemainder
+module
+
+public import CoreLean.SFLocalOps
+public import CoreLean.InteriorRemainder
+
+@[expose] public section
 
 open Finset Matrix
 open scoped Matrix.Norms.L2Operator

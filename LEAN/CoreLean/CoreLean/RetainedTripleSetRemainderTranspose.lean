@@ -1,6 +1,10 @@
-import CoreLean.RetainedTripleSetMoments
-import CoreLean.RetainedTripleSetRemainderJoint
-import CoreLean.RetainedTripleRemainderBounds
+module
+
+public import CoreLean.RetainedTripleSetMoments
+public import CoreLean.RetainedTripleSetRemainderJoint
+public import CoreLean.RetainedTripleRemainderBounds
+
+@[expose] public section
 
 /-! Weighted constraint transposes on the actual rows of the supported triple. -/
 

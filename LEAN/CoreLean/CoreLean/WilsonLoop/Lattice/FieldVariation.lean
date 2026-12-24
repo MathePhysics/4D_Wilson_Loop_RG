@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.GaugeGroup
-import CoreLean.WilsonLoop.Lattice.Glue
+module
+
+public import CoreLean.WilsonLoop.GaugeGroup
+public import CoreLean.WilsonLoop.Lattice.Glue
+
+@[expose] public section
 
 /-!
 # Variations of a gauge field on a set of bonds and their critical points

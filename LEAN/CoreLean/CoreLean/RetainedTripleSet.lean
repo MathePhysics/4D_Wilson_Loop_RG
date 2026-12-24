@@ -1,5 +1,9 @@
-import CoreLean.RetainedTripleSetEstimates
-import CoreLean.RetainedTripleRadius
+module
+
+public import CoreLean.RetainedTripleSetEstimates
+public import CoreLean.RetainedTripleRadius
+
+@[expose] public section
 
 /-! The uniform physical triple proposition for a pair given on a set. -/
 
@@ -300,7 +304,7 @@ theorem retained_triple_set (hG : G.LieInput)
     simpa only [one_mul] using (Nat.mul_le_mul_right S.L (by decide : 1 ≤ 2)).trans hR₂
   have hR₁' : 1 ≤ S.R*S.L^S.mM := (Nat.succ_le_of_lt S.Lpos).trans hR₁
   have hR₈' : 8*(S.L : ℝ)^2 ≤ ((S.R*S.L^S.mM : ℕ) : ℝ) := by exact_mod_cast hR₈
-  have hnn := constraintRemainder_level_size S hm
+  have hnn := CoreLean.SFBounds.hn_of_mM S hm
   have hW : ∀ c : Bp S, (∑ y : Bp S, Real.exp (-((θ/2)*dB S y c))) ≤ Csum := by
     simpa only [Csum,hSL] using retainedTriple_regional_block_sum hθ hGeo.2.2.2.1
   have hBg := hData.mono (fun _ h => h.1)

@@ -1,6 +1,10 @@
-import CoreLean.WalkBlockDirichlet
-import CoreLean.WalkLocalCUnif
-import CoreLean.WalkUnitsL2WDD
+module
+
+public import CoreLean.WalkBlockDirichlet
+public import CoreLean.WalkLocalCUnif
+public import CoreLean.WalkUnitsL2WDD
+
+@[expose] public section
 
 /-! Physical spacings and common decay rates for the walk estimates. -/
 

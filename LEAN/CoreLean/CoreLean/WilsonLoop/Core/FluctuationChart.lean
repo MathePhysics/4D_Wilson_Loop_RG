@@ -1,8 +1,12 @@
-import CoreLean.WilsonLoop.Core.BlockAverageAnalytic
-import CoreLean.WilsonLoop.Core.FluctuationCoordinates
-import CoreLean.WilsonLoop.GaugeGroup.AdaptedChart
-import CoreLean.WilsonLoop.Core.UnitAverageContinuity
-import CoreLean.WilsonLoop.Core.RealNearTrivial
+module
+
+public import CoreLean.WilsonLoop.Core.BlockAverageAnalytic
+public import CoreLean.WilsonLoop.Core.FluctuationCoordinates
+public import CoreLean.WilsonLoop.GaugeGroup.AdaptedChart
+public import CoreLean.WilsonLoop.Core.UnitAverageContinuity
+public import CoreLean.WilsonLoop.Core.RealNearTrivial
+
+@[expose] public section
 
 /-!
 # The coordinates of the fluctuation are a chart adapted to the averages

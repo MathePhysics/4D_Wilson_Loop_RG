@@ -7,10 +7,14 @@
 * `higher_index`: `½L⁻¹·24M ≤ s_□/a_i` for `s_□ ≥ 10Ma_i`, `L ≥ 3`.
 * `condition`: `24Ma·ε₁ ≤ 2a^v₁R₂M₁a` for `ε₁ ≤ a^v₁R₂M₁/(12M)`.
 -/
-import Mathlib.Basic.Real.Basic
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
+module
+
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
+
+@[expose] public section
 
 noncomputable section
 

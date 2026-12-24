@@ -1,6 +1,9 @@
-import CoreLean.LADirectBg
-import CoreLean.LAConsKinds
-import CoreLean.LAIVDirectP
+module
+
+public import CoreLean.LADirectBg
+public import CoreLean.LAIVDirectP
+
+@[expose] public section
 
 /-! # A term treated directly at the background: the identity and the holomorphy
 

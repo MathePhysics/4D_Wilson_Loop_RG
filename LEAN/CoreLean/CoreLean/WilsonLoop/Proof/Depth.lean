@@ -1,5 +1,9 @@
-import Mathlib.Analysis.SpecialFunctions.Log.Base
-import CoreLean.WilsonLoop.Proof.TubeCubes
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Log.Base
+public import CoreLean.WilsonLoop.Proof.TubeCubes
+
+@[expose] public section
 
 /-!
 # The depth of the `R`-operation

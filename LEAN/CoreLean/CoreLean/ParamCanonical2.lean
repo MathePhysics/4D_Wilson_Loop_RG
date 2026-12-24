@@ -1,4 +1,8 @@
-import CoreLean.ParamFieldF
+module
+
+public import CoreLean.ParamFieldF
+
+@[expose] public section
 
 /-!
 # The homogeneity of the norms of a triple
@@ -113,14 +117,5 @@ theorem retainedTripleResponseNorm_real_smul (V : Cfg) (w : Bp S → ℝ) (β : 
     have := mul_le_mul_of_nonneg_left h2 hc.le
     rwa [← mul_assoc, mul_inv_cancel₀ hc.ne', one_mul] at this
   exact le_antisymm h1 h3
-
-/-- The response norm of `0` is `0`. -/
-theorem retainedTripleResponseNorm_zero (V : Cfg) (w : Bp S → ℝ) (hw : ∀ y, 0 < w y) (β : ℝ) :
-    retainedTripleResponseNorm V w β 0 = 0 := by
-  have h1 := retainedTripleResponseNorm_smul_le V w β 0 (0 : Forms)
-  rw [zero_smul, norm_zero, zero_mul] at h1
-  have h2 := retainedTripleResponseNorm_add_le V w hw β 0 0
-  rw [add_zero] at h2
-  linarith only [h1, h2]
 
 end CoreLean.WalkLocal

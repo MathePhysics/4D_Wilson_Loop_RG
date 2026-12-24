@@ -1,9 +1,13 @@
-import CoreLean.WalkVectorDirichletHolderMixedOriginal
-import CoreLean.WalkVectorDirichletDifferentiatedRemainderL2
-import CoreLean.WalkVectorDirichletMixedElliptic
-import CoreLean.WalkVectorDirichletMixedProjection
-import CoreLean.WalkClippedVectorMixedProfile
-import CoreLean.WalkVectorDirichletProjectionCommutatorL2
+module
+
+public import CoreLean.WalkVectorDirichletHolderMixedOriginal
+public import CoreLean.WalkVectorDirichletDifferentiatedRemainderL2
+public import CoreLean.WalkVectorDirichletMixedElliptic
+public import CoreLean.WalkVectorDirichletMixedProjection
+public import CoreLean.WalkClippedVectorMixedProfile
+public import CoreLean.WalkVectorDirichletProjectionCommutatorL2
+
+@[expose] public section
 
 /-! The source-block sum for the first differentiated remainder. -/
 

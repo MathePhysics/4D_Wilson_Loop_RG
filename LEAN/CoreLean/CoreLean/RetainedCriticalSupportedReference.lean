@@ -1,6 +1,10 @@
-import CoreLean.RetainedBaseDivergenceSetting
-import CoreLean.RetainedDivergenceFixedPoints
-import CoreLean.RetainedCriticalCurrentContinuation
+module
+
+public import CoreLean.RetainedBaseDivergenceSetting
+public import CoreLean.RetainedDivergenceFixedPoints
+public import CoreLean.RetainedCriticalCurrentContinuation
+
+@[expose] public section
 
 /-! The point-19 chart and the point-24 fixed points at the actual supported reference. -/
 

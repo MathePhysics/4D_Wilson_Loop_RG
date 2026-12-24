@@ -1,5 +1,9 @@
-import CoreLean.RetainedLandauGaugeAverageRemainder
-import CoreLean.RetainedLandauGaugeAmbientGreen
+module
+
+public import CoreLean.RetainedLandauGaugeAverageRemainder
+public import CoreLean.RetainedLandauGaugeAmbientGreen
+
+@[expose] public section
 
 /-! Assembly of the a priori Landau estimate on the full fine lattice. -/
 

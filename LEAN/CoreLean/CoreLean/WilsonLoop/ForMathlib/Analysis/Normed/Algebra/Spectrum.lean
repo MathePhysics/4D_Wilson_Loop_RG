@@ -1,4 +1,8 @@
-import Mathlib.Analysis.Normed.Algebra.Spectrum
+module
+
+public import Mathlib.Analysis.Normed.Algebra.Spectrum
+
+@[expose] public section
 
 /-!
 # The spectrum lies within `‖a - c‖` of `c`

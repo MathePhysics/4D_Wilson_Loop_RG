@@ -1,4 +1,8 @@
-import CoreLean.GridGWFam2
+module
+
+public import CoreLean.GridGWFam2
+
+@[expose] public section
 
 /-! # The one-cube families of the family of `G` under grid maps
 
@@ -71,7 +75,7 @@ theorem famTransport_gwT5 (hRW : 2 ≤ RW) (κ : Fin 4) :
         oneCubeG G.hD (fun q hq U => gwT5 G.hme G.heM G.hD hG κ U hq) q.1 Φ)
       (cubeWalk G.hD' RW 2 hRW)
       (fun (q : {q : Cube G.T' G.hM' G.hR' // (toDomainsDirichlet _ G.hM' G.hR' G.hD').InD q}) Φ =>
-        oneCubeG G.hD' (fun q hq U => gwT5 G.hme G.heM' G.hD' hG κ U hq) q.1 Φ) :=
+        oneCubeG G.hD' (fun q hq U => gwT5 G.hme G.heM' G.hD' hG (G.τ.σ κ) U hq) q.1 Φ) :=
   G.famTransport_oner _ _ 𝔔 RW 2 hRW (by norm_num) _ _ fun q q' hq' Φ Φ' hok f => by
     obtain ⟨c', hc'⟩ := q'
     simp only at hq'
@@ -105,7 +109,7 @@ theorem famTransport_gwA (hRW : 2 ≤ RW) (κ : Fin 4) :
         oneCubeT (hD := G.hD) (fun q hq U => gwA G.hme G.heM G.hD hG κ U hq) q.1 Φ)
       (cubeWalk G.hD' RW 2 hRW)
       (fun (q : {q : Cube G.T' G.hM' G.hR' // (toDomainsDirichlet _ G.hM' G.hR' G.hD').InD q}) Φ =>
-        oneCubeT (hD := G.hD') (fun q hq U => gwA G.hme G.heM' G.hD' hG κ U hq) q.1 Φ) :=
+        oneCubeT (hD := G.hD') (fun q hq U => gwA G.hme G.heM' G.hD' hG (G.τ.σ κ) U hq) q.1 Φ) :=
   G.famTransport_oner _ _ 𝔔 RW 2 hRW (by norm_num) _ _ fun q q' hq' Φ Φ' hok f => by
     obtain ⟨c', hc'⟩ := q'
     simp only at hq'
@@ -122,7 +126,7 @@ theorem famTransport_gwB (hRW : 2 ≤ RW) (κ : Fin 4) :
         oneCubeT (hD := G.hD) (fun q hq U => gwB G.hme G.heM G.hD hG κ U hq) q.1 Φ)
       (cubeWalk G.hD' RW 2 hRW)
       (fun (q : {q : Cube G.T' G.hM' G.hR' // (toDomainsDirichlet _ G.hM' G.hR' G.hD').InD q}) Φ =>
-        oneCubeT (hD := G.hD') (fun q hq U => gwB G.hme G.heM' G.hD' hG κ U hq) q.1 Φ) :=
+        oneCubeT (hD := G.hD') (fun q hq U => gwB G.hme G.heM' G.hD' hG (G.τ.σ κ) U hq) q.1 Φ) :=
   G.famTransport_oner _ _ 𝔔 RW 2 hRW (by norm_num) _ _ fun q q' hq' Φ Φ' hok f => by
     obtain ⟨c', hc'⟩ := q'
     simp only at hq'

@@ -1,7 +1,11 @@
-import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.Sub.AbsDiff
-import Mathlib.Basic.ENNReal.Inv
-import Mathlib.Basic.ENNReal.Real
-import Mathlib.Topology.MetricSpace.Pseudo.Constructions
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.Sub.AbsDiff
+public import Mathlib.Basic.ENNReal.Inv
+public import Mathlib.Basic.ENNReal.Real
+public import Mathlib.Topology.MetricSpace.Pseudo.Constructions
+
+@[expose] public section
 
 /-!
 # The absolute difference of two extended nonnegative reals

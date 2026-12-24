@@ -1,5 +1,9 @@
-import CoreLean.RetainedGlobalHolder
-import CoreLean.RetainedLandauDivergenceConclusion
+module
+
+public import CoreLean.RetainedGlobalHolder
+public import CoreLean.RetainedLandauDivergenceConclusion
+
+@[expose] public section
 
 /-! The manuscript coefficients for the divergence-form tensor and gradient responses. -/
 

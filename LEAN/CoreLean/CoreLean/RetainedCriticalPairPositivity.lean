@@ -1,5 +1,9 @@
-import CoreLean.RetainedCriticalCurrentContinuation
-import CoreLean.RetainedFluctuationPropagatorCurrentGaussian
+module
+
+public import CoreLean.RetainedCriticalCurrentContinuation
+public import CoreLean.RetainedFluctuationPropagatorCurrentGaussian
+
+@[expose] public section
 
 /-! Positivity of the actual supported inverse from its checked Neumann series. -/
 

@@ -24,7 +24,11 @@ transformation is a family `u n : X n → Gp` with `u n (ι n y) = u (n+1) y`. T
 * `admissible_unique` (`lem:admissible-explicit`(iii)): exactly one `u_A` with `W^{u_A}` in the axial gauge
   of `𝐔₀` and `N^j(u_A)(y) = 1`, given by `u_A(y) = v_j(y)⁻¹` and `eq:chain-recursion`.
 -/
-import CoreLean.ChartLog
+module
+
+public import CoreLean.ChartLog
+
+@[expose] public section
 
 open NormedSpace
 open scoped Matrix.Norms.L2Operator

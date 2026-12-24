@@ -8,11 +8,15 @@ passage from the local form of the Hölder norms), are at most
 
 * `BG_bounds`, `BGb_bounds`, `BGp_bounds`, `BG_lower`.
 -/
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
-import Mathlib.Tactic.Linarith
-import Mathlib.Data.Real.Basic
-import Mathlib.Algebra.Order.Field.Basic
+module
+
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Data.Real.Basic
+public import Mathlib.Algebra.Order.Field.Basic
+
+@[expose] public section
 
 noncomputable section
 

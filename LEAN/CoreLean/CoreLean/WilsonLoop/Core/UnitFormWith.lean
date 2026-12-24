@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.Core.UnitForm
+module
+
+public import CoreLean.WilsonLoop.Core.UnitForm
+
+@[expose] public section
 
 /-!
 # The form of the unit lattice for given operators and a given current

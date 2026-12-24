@@ -10,7 +10,11 @@ where the chain leaves `□` (`BB_gain`).
 * `one_sub_hmulL`; `T4a_BB`: `1_□𝒟G'Q'^*(1 - χ)CQ'G'1_Y`; `T4b_BB`: `1_□𝒟G'Q'^*χC(1 - χ)Q'G'1_Y`;
 * `outP_BB`: `1_{𝐁∖□}𝒟P1_Y`.
 -/
-import CoreLean.WalkProjIIIT123
+module
+
+public import CoreLean.WalkProjIIIT123
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

@@ -1,4 +1,8 @@
-import CoreLean.BWL2
+module
+
+public import CoreLean.BWL2
+
+@[expose] public section
 
 /-! # Hypothesis (b) of `lem:parametrix-walks` for walks with the radii at most `2`
 

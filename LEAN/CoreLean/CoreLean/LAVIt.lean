@@ -1,11 +1,12 @@
-import CoreLean.LAVIp
-import CoreLean.LAVIr
-import CoreLean.LAVIs
-import CoreLean.LAGaugeJ
-import CoreLean.LARepMove
-import CoreLean.LACritQuad
-import CoreLean.CubeRealIdentity
-import CoreLean.NearTheta
+module
+
+public import CoreLean.CubeRealIdentity
+public import CoreLean.NearTheta
+public import CoreLean.LAVIr
+public import CoreLean.LAVIp
+public import CoreLean.LAVIs
+
+@[expose] public section
 /-! # `prop:localised-action`(vi): the potential in the layers is invariant under the gauge transformations
 
 BALABAN_CORE.tex, proof of `prop:localised-action`(vi), "(vi): the function": "Let `w` be a gauge transformation of the
@@ -143,7 +144,7 @@ theorem VlayerDef_invariant (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed
  (hbO : ∀ b ∈ bset, b ∈ bO S n)
  (hηB : 20 * C₁₉ * (TT).toContSeq.c1 (1 / 2) (θ / 2) * Real.exp (112 * κ₁) * ((lieCProjNorm hG) * ((1 + 2 * Lr (hS S) ^ (3 : ℕ) * Cbd) * (3 * gFormNorm S n g A) + 2 * Lr (hS S) ^ (3 : ℕ) * (Cul (hS S) rM * ((1 + 2 * Lr (hS S) ^ (3 : ℕ) * Cbd) * (3 * gFormNorm S n g A)) ^ (2 : ℕ)))) ≤ η)
  (hR2 : 2 * S.L ≤ (TT).R) (hRMr : 2 * (S.L : ℝ) ≤ (((TT).R * S.L ^ mw : ℕ) : ℝ)) (hML : S.L ^ (3 : ℕ) ≤ S.L ^ mw)
- (hcc : ccube ≤ min cr cd)
+ (hcc : ccube ≤ min cr cd) 
  (hs1A : 16 * ((1 + 2 * Lr (hS S) ^ (3 : ℕ) * Cbr) * (3 * gFormNorm S n g A)) ≤ a7 (hS S) rM)
  (hs2A : 16 * (Cul (hS S) rM * ((1 + 2 * Lr (hS S) ^ (3 : ℕ) * Cbr) * (3 * gFormNorm S n g A)) ^ (2 : ℕ)) ≤ a7 (hS S) rM)
  (hd1A : (1 + 2 * Lr (hS S) ^ (3 : ℕ) * Cbd) * (3 * gFormNorm S n g A) ≤ a7 (hS S) rM)
@@ -221,7 +222,7 @@ theorem VlayerDef_invariant (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed
       ∀ c, c.val.ac * ‖rowsOf (ZSigma hD S.mM n (centreYc S n mw hmw' hC (consCc S n mw hmw' hC hmn i)) (finT (liftF (centreSigma0 S n mw hmw' hC hmn (consCc S n mw hmw' hC hmn i)) (Y \ consCc S n mw hmw' hC hmn i)))) (rowsQ S n mw hmw' hC hG cset bset rM g (repQuad S n mw hmw' hC q (restrictSupport S (RetainedSmallField.fineSet S (centreYc S n mw hmw' hC Y)) c₁.U) c₁.K c₁.ψ c₁.p) A) c‖ ≤ Bb),
     VlayerDef S n mw hmw' hC hD ωH KH ω0 K0 ωT KT a₃ a₅ hG hmn cset bset rM g Q hn hmc hRS OD E βo cZ gg K₁₂ c Y (RetainedSmallField.gaugePair S k q)
         (RelativeAverage.AdF (k ∘ SFCov.ups (hS S) S.mT S.k n) A) =
-      VlayerDef S n mw hmw' hC hD ωH KH ω0 K0 ωT KT a₃ a₅ hG hmn cset bset rM g Q hn hmc hRS OD E βo cZ gg K₁₂ c Y q A
+      VlayerDef S n mw hmw' hC hD ωH KH ω0 K0 ωT KT a₃ a₅ hG hmn cset bset rM g Q hn hmc hRS OD E βo cZ gg K₁₂ c Y q A 
 := by
   obtain ⟨cdlg, hcdlg, HLC⟩ := layerChoice_gauge G hG hGc hconn R₀ hR₀ P₀ hP₀
   obtain ⟨c₀f, Kf, cmf, hc₀f, hcmf, hKf, HF2⟩ := first_two_gauge G hG hGc hconn hN1 h h28 rM hrM
@@ -312,7 +313,7 @@ theorem VlayerDef_invariant (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed
       rw [e]
       rfl
     exact h1.trans (hJJ.trans ((congrArg (Ad (k x)) h2.symm).trans
-      ((congrFun (congrFun (quad_J_gauge (repQuad S n mw hmw' hC q (restrictSupport S (RetainedSmallField.fineSet S (centreYc S n mw hmw' hC Y)) c₁.U) c₁.K c₁.ψ c₁.p) k) μ) x).symm.trans h3.symm)))
+      ((congrFun (congrFun (CoreLean.WalkFamilies.J_gauge (repQuad S n mw hmw' hC q (restrictSupport S (RetainedSmallField.fineSet S (centreYc S n mw hmw' hC Y)) c₁.U) c₁.K c₁.ψ c₁.p) k) μ) x).symm.trans h3.symm)))
   -- the first two terms (`first_two_gauge`)
   have hvΦ : LieCQuad G ((0 : Form1 N (SequenceAverages.N0 (TT))), (repQuad S n mw hmw' hC q (restrictSupport S (RetainedSmallField.fineSet S (centreYc S n mw hmw' hC Y)) c₁.U) c₁.K c₁.ψ c₁.p).K, (repQuad S n mw hmw' hC q (restrictSupport S (RetainedSmallField.fineSet S (centreYc S n mw hmw' hC Y)) c₁.U) c₁.K c₁.ψ c₁.p).ψ, (repQuad S n mw hmw' hC q (restrictSupport S (RetainedSmallField.fineSet S (centreYc S n mw hmw' hC Y)) c₁.U) c₁.K c₁.ψ c₁.p).p) :=
     ⟨fun _ _ => (G.lieCSubmodule hG).zero_mem, hvl.2.1, hvl.2.2.1, hvl.2.2.2⟩

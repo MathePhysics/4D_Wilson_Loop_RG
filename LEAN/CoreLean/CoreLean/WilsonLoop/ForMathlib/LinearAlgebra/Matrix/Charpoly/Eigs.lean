@@ -1,4 +1,8 @@
-import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
+module
+
+public import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
+
+@[expose] public section
 
 /-!
 # The number of eigenvalues of a matrix over an algebraically closed field

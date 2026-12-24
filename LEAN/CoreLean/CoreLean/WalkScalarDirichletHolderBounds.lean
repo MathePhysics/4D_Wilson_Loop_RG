@@ -1,8 +1,12 @@
-import CoreLean.WalkScalarDirichletUniformData
-import CoreLean.WalkScalarHolderCatalogue
-import CoreLean.WalkScalarDirichletFirstHolderUniform
-import CoreLean.WalkScalarDirichletMixedHolderUniform
-import CoreLean.WalkScalarDirichletTransposeHolderUniform
+module
+
+public import CoreLean.WalkScalarDirichletUniformData
+public import CoreLean.WalkScalarHolderCatalogue
+public import CoreLean.WalkScalarDirichletFirstHolderUniform
+public import CoreLean.WalkScalarDirichletMixedHolderUniform
+public import CoreLean.WalkScalarDirichletTransposeHolderUniform
+
+@[expose] public section
 
 /-! The common local Hölder bounds on the actual scalar walks. -/
 

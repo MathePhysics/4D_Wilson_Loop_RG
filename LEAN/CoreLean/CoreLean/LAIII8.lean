@@ -1,5 +1,9 @@
-import CoreLean.LAIII7
-import CoreLean.ContractedCoarse
+module
+
+public import CoreLean.ContractedCoarse
+public import CoreLean.LAIII7
+
+@[expose] public section
 
 /-! # `prop:localised-action`(iii): the linear size of a domain containing one domain
 

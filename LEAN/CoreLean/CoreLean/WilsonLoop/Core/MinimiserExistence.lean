@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.Core.Variational
+module
+
+public import CoreLean.WilsonLoop.Core.Variational
+
+@[expose] public section
 
 /-!
 # Closedness of the constraint sets and existence of minimal fields on a support

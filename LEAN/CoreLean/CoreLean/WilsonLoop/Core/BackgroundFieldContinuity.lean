@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.Core.AxialMinimiser
-import CoreLean.WilsonLoop.Core.MeanTransport
-import CoreLean.WilsonLoop.Core.Minimiser
+module
+
+public import CoreLean.WilsonLoop.Core.AxialMinimiser
+public import CoreLean.WilsonLoop.Core.MeanTransport
+public import CoreLean.WilsonLoop.Core.Minimiser
+
+@[expose] public section
 
 /-!
 # The minimiser is continuous in the data — `thm:background-field`(iii)

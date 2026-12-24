@@ -1,4 +1,8 @@
-import CoreLean.SecondEntry5
+module
+
+public import CoreLean.SecondEntry5
+
+@[expose] public section
 
 /-! # `lem:second-entry`, SE6: the `1`-forms of the vertex terms depend on `𝐉` near their cubes only
 

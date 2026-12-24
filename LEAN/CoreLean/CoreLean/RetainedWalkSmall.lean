@@ -1,7 +1,11 @@
-import CoreLean.WalkSmallThm
-import CoreLean.WalkDistance
-import CoreLean.WalkConstants
-import CoreLean.RetainedCubeSmallField
+module
+
+public import CoreLean.WalkSmallThm
+public import CoreLean.WalkDistance
+public import CoreLean.WalkConstants
+public import CoreLean.RetainedCubeSmallField
+
+@[expose] public section
 
 /-! The retained walk cubes and the averaging hypotheses of `lem:walk-small`. -/
 
@@ -244,7 +248,7 @@ private theorem plaqBound_of_two_sites (U : Config N (SequenceAverages.N0 S))
   intro μ ν x hx
   by_cases hm : μ = ν
   · subst ν
-    simpa [plaq_self, hs_zero'] using hβ
+    simpa [plaq_self, CoreLean.SupportCont.hs_zero] using hβ
   · have he : x + unit _ μ ≠ x + unit _ ν := by
       intro h
       have : Fact (1 < SequenceAverages.N0 S) := ⟨hf⟩

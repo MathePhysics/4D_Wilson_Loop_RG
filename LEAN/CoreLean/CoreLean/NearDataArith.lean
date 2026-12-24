@@ -1,5 +1,9 @@
-import CoreLean.TacticBase
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
+module
+
+public import CoreLean.TacticBase
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+
+@[expose] public section
 
 /-! # `lem:near-data-differences`: the arithmetic of the three bounds
 

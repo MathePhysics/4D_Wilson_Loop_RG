@@ -1,4 +1,8 @@
-import CoreLean.LP5d
+module
+
+public import CoreLean.LP5d
+
+@[expose] public section
 
 /-! # `lem:layer-pair`(v), LP5e: the transformation `v` between two charts
 

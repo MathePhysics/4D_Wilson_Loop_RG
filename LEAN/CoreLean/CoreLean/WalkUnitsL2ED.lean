@@ -6,7 +6,11 @@
   `‖wv‖₂ ≤ a_j‖w‖_∞Q` and `‖w𝒟v‖₂ ≤ 12L‖w‖_∞Q` for the weights `w` supported in `Δ(y)`;
 * `L2_ED`: `‖gE𝒟'λ‖₂ ≤ (4(24Lm₁ + m₂a_j) + 4Nm₃a_j^{-1})G_ge^{2δ}e^{δ(L+2)}e^{-δd(y, y')}4C_*(1 + m₁L²a_{j'})‖λ‖₂`.
 -/
-import CoreLean.WalkUnitsL2DFD
+module
+
+public import CoreLean.WalkUnitsL2DFD
+
+@[expose] public section
 
 open Set
 open scoped Matrix Matrix.Norms.L2Operator

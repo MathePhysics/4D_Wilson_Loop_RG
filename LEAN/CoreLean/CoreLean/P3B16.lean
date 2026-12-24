@@ -1,4 +1,8 @@
-import CoreLean.P3B15
+module
+
+public import CoreLean.P3B15
+
+@[expose] public section
 
 /-! # `lem:layer-pair`(i), P3B16: the current of `U₀` at the bonds of `Y^{∼-1}`
 

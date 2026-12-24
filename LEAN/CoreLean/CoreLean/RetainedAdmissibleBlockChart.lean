@@ -1,5 +1,9 @@
-import CoreLean.RetainedAdmissibleTransformation
-import CoreLean.RetainedBlockAverageTransports
+module
+
+public import CoreLean.RetainedAdmissibleTransformation
+public import CoreLean.RetainedBlockAverageTransports
+
+@[expose] public section
 
 /-! Coordinates of the sites of a determining block in the relative-average chart. -/
 
@@ -36,7 +40,7 @@ theorem determiningBlock_img (S : SeqDom) (p : BPt S) (c : Fin 4 → ℤ)
       let w := parent S j y
       let d := offP h (parentCoordinate S j y)
       obtain ⟨z, hz, hzB, hzw⟩ := ih w (parent_mem_determining_block S p hj y hy)
-      refine ⟨z + Lz h ^ j • d, lat_add_smul (lat_succ_le hz) d, ?_, ?_⟩
+      refine ⟨z + Lz h ^ j • d, lat_add_smul (CoreLean.AxialStraightLattice.lat_le hz) d, ?_, ?_⟩
       · intro i
         have hdz := offP_inM h (parentCoordinate S j y) i
         change -(h : ℤ) ≤ d i ∧ d i ≤ h at hdz
@@ -45,7 +49,7 @@ theorem determiningBlock_img (S : SeqDom) (p : BPt S) (c : Fin 4 → ℤ)
         have hHi := mul_le_mul_of_nonneg_left hdz.2 hp
         simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, Hw_step (l := j)]
         constructor <;> nlinarith only [hLo, hHi, (hzB i).1, (hzB i).2]
-      · rw [← img_add (b j) (lat_succ_le hz)]
+      · rw [← img_add (b j) (CoreLean.AxialStraightLattice.lat_le hz)]
         have hUp : embedSite[S] j w = img h (b j) j z := by
           rw [hzw]
           exact LevelsBridge.up_img h S.mT S.k b j hjk

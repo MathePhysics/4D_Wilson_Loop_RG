@@ -1,5 +1,10 @@
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.Deriv.Det
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlock
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.Deriv.Det
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlock
+public import Mathlib.RingTheory.DedekindDomain.Basic
+
+@[expose] public section
 
 /-!
 # The one-loop coefficient of a coset sum of `log det`

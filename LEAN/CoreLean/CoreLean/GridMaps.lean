@@ -1,4 +1,8 @@
-import CoreLean.BGA7
+module
+
+public import CoreLean.BGA7
+
+@[expose] public section
 
 /-! # `def:grid-maps`: grid maps between two settings
 
@@ -16,12 +20,15 @@ namespace GridMaps
 open Lattices
 
 /-- **A grid map** of a set `X` of fine sites of the first setting into the fine sites of the second
-(`def:grid-maps`(i)). The flag `isId` selects the identity of a common torus. -/
+(`def:grid-maps`(i), (iii) with all signs positive): `τ(x)_{σ(μ)} = x_μ + v_{σ(μ)}` on the lifts, with a permutation `σ` of the
+directions; `σ = 1` is the case (i). The flag `isId` selects a common torus, on which `τ(x)_{σ(μ)} = x_μ` for all sites of `X`. -/
 structure GridMap (S S' : SeqDom) (n : ℕ) (X : Set (Site (SequenceAverages.N0 S))) where
   map : Site (SequenceAverages.N0 S) → Site (SequenceAverages.N0 S')
+  /-- the permutation of the directions -/
+  σ : Equiv.Perm (Fin 4)
   isId : Bool
-  /-- the identity: the tori agree and the coordinates are kept -/
-  id_spec : isId = true → SequenceAverages.N0 S = SequenceAverages.N0 S' ∧ ∀ x ∈ X, ∀ μ, (map x μ).val = (x μ).val
+  /-- the common torus: the tori agree and the coordinates are permuted -/
+  id_spec : isId = true → SequenceAverages.N0 S = SequenceAverages.N0 S' ∧ ∀ x ∈ X, ∀ μ, (map x (σ μ)).val = (x μ).val
   /-- the translation: lifts in a box of the side `side`, and the vector `v` -/
   lift : Site (SequenceAverages.N0 S) → (Fin 4 → ℤ)
   v : Fin 4 → ℤ
@@ -31,7 +38,7 @@ structure GridMap (S S' : SeqDom) (n : ℕ) (X : Set (Site (SequenceAverages.N0 
   lift_box : isId = false → ∀ x ∈ X, ∀ μ, corner μ ≤ lift x μ ∧ lift x μ < corner μ + side
   side_lt : isId = false → 2 * side < SequenceAverages.N0 S ∧ 2 * side < SequenceAverages.N0 S'
   v_dvd : isId = false → ∀ μ, ((S.L ^ (S.mM + n + 1) : ℕ) : ℤ) ∣ v μ
-  map_spec : isId = false → ∀ x ∈ X, ∀ μ, map x μ = ((lift x μ + v μ : ℤ) : ZMod (SequenceAverages.N0 S'))
+  map_spec : isId = false → ∀ x ∈ X, ∀ μ, map x (σ μ) = ((lift x μ + v (σ μ) : ℤ) : ZMod (SequenceAverages.N0 S'))
 
 variable {S S' : SeqDom} {n : ℕ} {X : Set (Site (SequenceAverages.N0 S))}
 
@@ -47,7 +54,7 @@ theorem GridMap.injOn (τ : GridMap S S' n X) : Set.InjOn τ.map X := by
   intro x hx y hy hxy
   cases hτ : τ.isId
   · refine τ.lift_injOn hτ hx hy (funext fun μ => ?_)
-    have e := congrFun hxy μ
+    have e := congrFun hxy (τ.σ μ)
     rw [τ.map_spec hτ x hx μ, τ.map_spec hτ y hy μ] at e
     have hd : ((τ.lift x μ - τ.lift y μ : ℤ) : ZMod (SequenceAverages.N0 S')) = 0 := by
       have := sub_eq_zero.2 e
@@ -74,7 +81,7 @@ theorem GridMap.injOn (τ : GridMap S S' n X) : Set.InjOn τ.map X := by
     linarith
   · obtain ⟨hN, hval⟩ := τ.id_spec hτ
     funext μ
-    have e := congrArg ZMod.val (congrFun hxy μ)
+    have e := congrArg ZMod.val (congrFun hxy (τ.σ μ))
     rw [hval x hx μ, hval y hy μ] at e
     exact ZMod.val_injective _ e
 
@@ -82,7 +89,7 @@ theorem GridMap.injOn (τ : GridMap S S' n X) : Set.InjOn τ.map X := by
 lemma GridMap.cd_sub_eq (τ : GridMap S S' n X) (h : τ.isId = false) {x y : Site (SequenceAverages.N0 S)}
     (hx : x ∈ X) (hy : y ∈ X) (μ : Fin 4) :
     Blocks.cd (x μ - y μ) = (τ.lift x μ - τ.lift y μ).natAbs ∧
-      Blocks.cd (τ.map x μ - τ.map y μ) = (τ.lift x μ - τ.lift y μ).natAbs := by
+      Blocks.cd (τ.map x (τ.σ μ) - τ.map y (τ.σ μ)) = (τ.lift x μ - τ.lift y μ).natAbs := by
   have hbx := τ.lift_box h x hx μ
   have hby := τ.lift_box h y hy μ
   obtain ⟨hs, hs'⟩ := τ.side_lt h
@@ -91,18 +98,23 @@ lemma GridMap.cd_sub_eq (τ : GridMap S S' n X) (h : τ.isId = false) {x y : Sit
   · rw [← τ.lift_spec h x hx μ, ← τ.lift_spec h y hy μ, ← Int.cast_sub]
     exact Blocks.cd_intCast_eq (by omega)
   · rw [τ.map_spec h x hx μ, τ.map_spec h y hy μ, ← Int.cast_sub,
-      show τ.lift x μ + τ.v μ - (τ.lift y μ + τ.v μ) = τ.lift x μ - τ.lift y μ by ring]
+      show τ.lift x μ + τ.v (τ.σ μ) - (τ.lift y μ + τ.v (τ.σ μ)) = τ.lift x μ - τ.lift y μ by ring]
     exact Blocks.cd_intCast_eq (by omega)
 
 /-- **A grid map preserves the `ℓ^∞`-distances of the points of `X`.** -/
 theorem GridMap.dinf_map (τ : GridMap S S' n X) {x y : Site (SequenceAverages.N0 S)} (hx : x ∈ X) (hy : y ∈ X) :
     Blocks.dinf (τ.map x) (τ.map y) = Blocks.dinf x y := by
   unfold Blocks.dinf
+  have hσ : (Finset.univ.sup fun ν => Blocks.cd (τ.map x ν - τ.map y ν)) =
+      Finset.univ.sup fun μ => Blocks.cd (τ.map x (τ.σ μ) - τ.map y (τ.σ μ)) := by
+    conv_lhs => rw [← Finset.map_univ_equiv τ.σ, Finset.sup_map]
+    rfl
+  rw [hσ]
   refine Finset.sup_congr rfl fun μ _ => ?_
   cases hτ : τ.isId
   · rw [(τ.cd_sub_eq hτ hx hy μ).1, (τ.cd_sub_eq hτ hx hy μ).2]
   · obtain ⟨hN, hval⟩ := τ.id_spec hτ
-    have e1 : τ.map x μ - τ.map y μ = (((x μ).val : ℤ) - ((y μ).val : ℤ) : ℤ) := by
+    have e1 : τ.map x (τ.σ μ) - τ.map y (τ.σ μ) = (((x μ).val : ℤ) - ((y μ).val : ℤ) : ℤ) := by
       push_cast
       rw [← hval x hx μ, ← hval y hy μ, ZMod.natCast_zmod_val, ZMod.natCast_zmod_val]
     have e2 : x μ - y μ = (((x μ).val : ℤ) - ((y μ).val : ℤ) : ℤ) := by
@@ -119,17 +131,17 @@ theorem GridMap.dinf_map (τ : GridMap S S' n X) {x y : Site (SequenceAverages.N
 carries the points of the lattices `T^{(j)}`, `j ≤ n + 1`, and the cubes of the grids whose sides divide `Ma_{n+1}`. -/
 theorem GridMap.val_modEq (τ : GridMap S S' n X) {d : ℕ} (hdM : d ∣ S.L ^ (S.mM + n + 1))
     (hdN : d ∣ SequenceAverages.N0 S) (hdN' : d ∣ SequenceAverages.N0 S') {x : Site (SequenceAverages.N0 S)}
-    (hx : x ∈ X) (μ : Fin 4) : ((τ.map x μ).val : ℤ) ≡ ((x μ).val : ℤ) [ZMOD d] := by
+    (hx : x ∈ X) (μ : Fin 4) : ((τ.map x (τ.σ μ)).val : ℤ) ≡ ((x μ).val : ℤ) [ZMOD d] := by
   cases hτ : τ.isId
-  · have h1 : ((τ.map x μ).val : ℤ) ≡ τ.lift x μ + τ.v μ [ZMOD d] := by
+  · have h1 : ((τ.map x (τ.σ μ)).val : ℤ) ≡ τ.lift x μ + τ.v (τ.σ μ) [ZMOD d] := by
       rw [τ.map_spec hτ x hx μ, ZMod.val_intCast]
       exact Int.emod_emod_of_dvd _ (Int.natCast_dvd_natCast.2 hdN')
     have h2 : ((x μ).val : ℤ) ≡ τ.lift x μ [ZMOD d] := by
       rw [← τ.lift_spec hτ x hx μ, ZMod.val_intCast]
       exact Int.emod_emod_of_dvd _ (Int.natCast_dvd_natCast.2 hdN)
-    have h3 : τ.lift x μ + τ.v μ ≡ τ.lift x μ [ZMOD d] := by
-      have hv : (d : ℤ) ∣ τ.v μ := (Int.natCast_dvd_natCast.2 hdM).trans (τ.v_dvd hτ μ)
-      calc τ.lift x μ + τ.v μ ≡ τ.lift x μ + 0 [ZMOD d] :=
+    have h3 : τ.lift x μ + τ.v (τ.σ μ) ≡ τ.lift x μ [ZMOD d] := by
+      have hv : (d : ℤ) ∣ τ.v (τ.σ μ) := (Int.natCast_dvd_natCast.2 hdM).trans (τ.v_dvd hτ (τ.σ μ))
+      calc τ.lift x μ + τ.v (τ.σ μ) ≡ τ.lift x μ + 0 [ZMOD d] :=
             Int.ModEq.add_left _ ((Int.modEq_zero_iff_dvd).2 hv)
         _ = τ.lift x μ := add_zero _
     exact h1.trans (h3.trans h2.symm)
@@ -138,18 +150,18 @@ theorem GridMap.val_modEq (τ : GridMap S S' n X) {d : ℕ} (hdM : d ∣ S.L ^ (
 /-- **A grid map preserves the differences of the points of `X`**: in the translation case both differences are the
 difference of the lifts, of a modulus less than half of either period. -/
 theorem GridMap.valMinAbs_sub (τ : GridMap S S' n X) {x y : Site (SequenceAverages.N0 S)} (hx : x ∈ X) (hy : y ∈ X)
-    (μ : Fin 4) : (τ.map x μ - τ.map y μ).valMinAbs = (x μ - y μ).valMinAbs := by
+    (μ : Fin 4) : (τ.map x (τ.σ μ) - τ.map y (τ.σ μ)).valMinAbs = (x μ - y μ).valMinAbs := by
   cases hτ : τ.isId
   · have hbx := τ.lift_box hτ x hx μ
     have hby := τ.lift_box hτ y hy μ
     obtain ⟨hs, hs'⟩ := τ.side_lt hτ
-    have e1 : τ.map x μ - τ.map y μ = ((τ.lift x μ - τ.lift y μ : ℤ) : ZMod (SequenceAverages.N0 S')) := by
+    have e1 : τ.map x (τ.σ μ) - τ.map y (τ.σ μ) = ((τ.lift x μ - τ.lift y μ : ℤ) : ZMod (SequenceAverages.N0 S')) := by
       rw [τ.map_spec hτ x hx μ, τ.map_spec hτ y hy μ]; push_cast; ring
     have e2 : x μ - y μ = ((τ.lift x μ - τ.lift y μ : ℤ) : ZMod (SequenceAverages.N0 S)) := by
       rw [← τ.lift_spec hτ x hx μ, ← τ.lift_spec hτ y hy μ]; push_cast; ring
     rw [e1, e2, Blocks.valMinAbs_intCast (by omega) (by omega), Blocks.valMinAbs_intCast (by omega) (by omega)]
   · obtain ⟨hN, hval⟩ := τ.id_spec hτ
-    have e1 : τ.map x μ - τ.map y μ = (((x μ).val : ℤ) - ((y μ).val : ℤ) : ℤ) := by
+    have e1 : τ.map x (τ.σ μ) - τ.map y (τ.σ μ) = (((x μ).val : ℤ) - ((y μ).val : ℤ) : ℤ) := by
       push_cast
       rw [← hval x hx μ, ← hval y hy μ, ZMod.natCast_zmod_val, ZMod.natCast_zmod_val]
     have e2 : x μ - y μ = (((x μ).val : ℤ) - ((y μ).val : ℤ) : ℤ) := by
@@ -161,6 +173,12 @@ theorem GridMap.valMinAbs_sub (τ : GridMap S S' n X) {x y : Site (SequenceAvera
     generalize SequenceAverages.N0 S' = N'
     rintro rfl
     rfl
+
+/-- The same at the direction `ν = σ(μ)` of the image. -/
+theorem GridMap.valMinAbs_sub' (τ : GridMap S S' n X) {x y : Site (SequenceAverages.N0 S)} (hx : x ∈ X) (hy : y ∈ X)
+    (ν : Fin 4) : (τ.map x ν - τ.map y ν).valMinAbs = (x (τ.σ.symm ν) - y (τ.σ.symm ν)).valMinAbs := by
+  have h := τ.valMinAbs_sub hx hy (τ.σ.symm ν)
+  rwa [Equiv.apply_symm_apply] at h
 
 end GridMaps
 end CoreLean

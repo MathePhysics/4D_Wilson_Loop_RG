@@ -1,5 +1,9 @@
-import CoreLean.PropagatorsCorGaugeTrivialMixed
-import CoreLean.WalkHolderUniformProfile
+module
+
+public import CoreLean.PropagatorsCorGaugeTrivialMixed
+public import CoreLean.WalkHolderUniformProfile
+
+@[expose] public section
 
 /-! Uniform cutoff Hölder bounds at a gauge-trivial background. -/
 
@@ -22,7 +26,7 @@ private theorem local_holder_of_global_profile
       (((S.L : ℝ) ^ S.k) / aB S z) ^ β * H) :
     holderNorm S.L (S.toDomSeq.sc z.1) U β (fun (_ : Unit) x => f x) ≤ H := by
   have ha := aB_pos S z
-  have hb : 0 < (S.L : ℝ) ^ S.k := pow_pos (L_pos S) _
+  have hb : 0 < (S.L : ℝ) ^ S.k := pow_pos (CoreLean.SFBox.SeqDomBox.L_pos' S) _
   have he : (aB S z / (S.L : ℝ) ^ S.k) ^ β *
       ((S.L : ℝ) ^ S.k / aB S z) ^ β = 1 := by
     rw [← Real.mul_rpow (by positivity) (by positivity),
@@ -124,7 +128,7 @@ theorem gauge_trivial_cutoff_of_stronger_local (G : GaugeGroup N)
   have hSupp (x : Site[S]) (hx : S.L ^ S.toDomSeq.sc y.1 ≤ Blocks.dinf x y.1) : v x = 0 := by
     simp [v, hζ.supported x hx]
   have hRM' : 3 * (S.L : ℝ) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) := by
-    have hL := L_pos S
+    have hL := CoreLean.SFBox.SeqDomBox.L_pos' S
     have hL3 : (3 : ℝ) ≤ S.L := by exact_mod_cast S.three_le_L
     exact (show 3 * (S.L : ℝ) ≤ 8 * (S.L : ℝ) ^ 2 by nlinarith).trans hRM
   have hTransfer := retained_walk_holder_transfer S G hWide hRM' U hU A hα hαs hReg
@@ -203,7 +207,7 @@ theorem scalar_propagator_first_holder_of_gauge_trivial (R : SeqDom) (G : GaugeG
   let αmax := min (c / (R.L : ℝ) ^ 2) (1 / (32 * (R.L : ℝ)))
   let r := (7 / 8 : ℝ) * dsf0 R
   have hr : 0 < r := mul_pos (by norm_num) (dsf0_pos R)
-  have hαmax : 0 < αmax := lt_min (div_pos hc (pow_pos (L_pos R) _)) (by have := L_pos R; positivity)
+  have hαmax : 0 < αmax := lt_min (div_pos hc (pow_pos (CoreLean.SFBox.SeqDomBox.L_pos' R) _)) (by have := CoreLean.SFBox.SeqDomBox.L_pos' R; positivity)
   refine ⟨m, hm₁.trans (le_max_left _ _), αmax, r, hαmax, hr, ?_⟩
   intro β₀ hβ₀ hβ₀'
   let αCN := 4 * N * (R.L : ℝ) ^ 4
@@ -245,14 +249,14 @@ theorem scalar_propagator_first_holder_of_gauge_trivial (R : SeqDom) (G : GaugeG
   have hSmall' : α ≤ c / (R.L : ℝ) ^ 2 := hSmall.trans (min_le_left _ _)
   have hα' : (S.L : ℝ) ^ 2 * α ≤ c := by
     rw [hSL, mul_comm]
-    exact (le_div_iff₀ (pow_pos (L_pos R) _)).1 hSmall'
+    exact (le_div_iff₀ (pow_pos (CoreLean.SFBox.SeqDomBox.L_pos' R) _)).1 hSmall'
   have hXr : RegFieldOn S D X c := ⟨fun j z i hz h₀ h₁ =>
     (hX.hA j z i hz h₀ h₁).trans (mul_le_mul_of_nonneg_right hα' (by positivity)),
     fun j z i k hz hz' h₀ h₁ =>
       (hX.hdA j z i k hz hz' h₀ h₁).trans (mul_le_mul_of_nonneg_right hα' (by positivity))⟩
   have hα32 : 32 * (S.L : ℝ) * α ≤ 1 := by
     rw [hSL, mul_comm]
-    exact (le_div_iff₀ (by have := L_pos R; positivity)).1 (hSmall.trans (min_le_right _ _))
+    exact (le_div_iff₀ (by have := CoreLean.SFBox.SeqDomBox.L_pos' R; positivity)).1 (hSmall.trans (min_le_right _ _))
   have hU : LatticeKappa.IsGField G U := by
     intro i x
     change u x * oneC i x * (u (x + unit _ i))⁻¹ ∈ G.carrier
@@ -374,7 +378,7 @@ theorem scalar_propagator_first_holder_of_gauge_trivial (R : SeqDom) (G : GaugeG
         (by norm_num : (0 : ℝ) ≤ 1) (hSupp z w hw) hw.norm_le (hMod z w hw)
       rw [hCfg, hg, hrS] at h
       have hKn : 0 ≤ K₃ γ := by
-        have hL0 := (L_pos R).le
+        have hL0 := (CoreLean.SFBox.SeqDomBox.L_pos' R).le
         have hCs : 0 ≤ Csc R N := by unfold Csc; positivity
         have hC2 : 0 ≤ C2 R (dsf0 R) (Csc R N) αCN := by
           unfold C2 CTh CF Ksf Summation.ContSeq.c1
@@ -440,7 +444,7 @@ theorem scalar_propagator_mixed_holder_of_gauge_trivial (R : SeqDom) (G : GaugeG
   let αmax := min (c / (R.L : ℝ) ^ 2) (1 / (32 * (R.L : ℝ)))
   let r := (7 / 8 : ℝ) * dsf0 R
   have hr : 0 < r := mul_pos (by norm_num) (dsf0_pos R)
-  have hαmax : 0 < αmax := lt_min (div_pos hc (pow_pos (L_pos R) _)) (by have := L_pos R; positivity)
+  have hαmax : 0 < αmax := lt_min (div_pos hc (pow_pos (CoreLean.SFBox.SeqDomBox.L_pos' R) _)) (by have := CoreLean.SFBox.SeqDomBox.L_pos' R; positivity)
   refine ⟨m, hm₁.trans (le_max_left _ _), αmax, r, hαmax, hr, ?_⟩
   intro β₀ hβ₀ hβ₀' ε hε hε₁
   let η := min ε (1 / 2)
@@ -490,14 +494,14 @@ theorem scalar_propagator_mixed_holder_of_gauge_trivial (R : SeqDom) (G : GaugeG
   have hSmall' : α ≤ c / (R.L : ℝ) ^ 2 := hSmall.trans (min_le_left _ _)
   have hα' : (S.L : ℝ) ^ 2 * α ≤ c := by
     rw [hSL, mul_comm]
-    exact (le_div_iff₀ (pow_pos (L_pos R) _)).1 hSmall'
+    exact (le_div_iff₀ (pow_pos (CoreLean.SFBox.SeqDomBox.L_pos' R) _)).1 hSmall'
   have hXr : RegFieldOn S D X c := ⟨fun j z i hz h₀ h₁ =>
     (hX.hA j z i hz h₀ h₁).trans (mul_le_mul_of_nonneg_right hα' (by positivity)),
     fun j z i k hz hz' h₀ h₁ =>
       (hX.hdA j z i k hz hz' h₀ h₁).trans (mul_le_mul_of_nonneg_right hα' (by positivity))⟩
   have hα32 : 32 * (S.L : ℝ) * α ≤ 1 := by
     rw [hSL, mul_comm]
-    exact (le_div_iff₀ (by have := L_pos R; positivity)).1 (hSmall.trans (min_le_right _ _))
+    exact (le_div_iff₀ (by have := CoreLean.SFBox.SeqDomBox.L_pos' R; positivity)).1 (hSmall.trans (min_le_right _ _))
   have hU : LatticeKappa.IsGField G U := by
     intro i x
     change u x * oneC i x * (u (x + unit _ i))⁻¹ ∈ G.carrier

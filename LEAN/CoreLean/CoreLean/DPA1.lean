@@ -1,10 +1,15 @@
-import CoreLean.LPV3d
-import CoreLean.GridRegion
-import CoreLean.BGA3
-import CoreLean.UnitFormDomains
-import CoreLean.BlockExtensionFinal
-import CoreLean.LP4a
-import CoreLean.WalkBondAd
+module
+
+public import CoreLean.LPV3d
+public import CoreLean.BGA3
+public import CoreLean.UnitFormDomains
+public import CoreLean.BlockExtensionFinal
+public import CoreLean.LP4a
+public import CoreLean.WalkBondAd
+public import CoreLean.GridTransport
+public import CoreLean.GridRegion
+
+@[expose] public section
 
 /-! # `lem:domain-pair-admissible`: the critical pair of a domain is admissible for the walks
 
@@ -99,11 +104,11 @@ lemma Ad_bond_exp_le {U0 : GLN} (hU0 : (U0 : Mat) ∈ Matrix.unitaryGroup (Fin N
     have hY := norm_nonneg Y
     have he0 := Real.exp_pos ‖A‖
     constructor
-    · refine (norm_Ad_le _ Y).trans ?_
+    · refine (CoreLean.GroupMean.norm_Ad_le _ Y).trans ?_
       calc ‖((expU (Complex.I • A) : GLN) : Mat)‖ * ‖Y‖ * ‖(((expU (Complex.I • A))⁻¹ : GLN) : Mat)‖
           ≤ Real.exp ‖A‖ * ‖Y‖ * Real.exp ‖A‖ := by gcongr
         _ = Real.exp (2 * ‖A‖) * ‖Y‖ := by rw [← hE]; ring
-    · refine (norm_Ad_le _ Y).trans ?_
+    · refine (CoreLean.GroupMean.norm_Ad_le _ Y).trans ?_
       rw [inv_inv]
       calc ‖(((expU (Complex.I • A))⁻¹ : GLN) : Mat)‖ * ‖Y‖ * ‖((expU (Complex.I • A) : GLN) : Mat)‖
           ≤ Real.exp ‖A‖ * ‖Y‖ * Real.exp ‖A‖ := by gcongr

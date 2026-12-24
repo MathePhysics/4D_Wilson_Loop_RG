@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.StepOuterFactors
-import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral
+module
+
+public import CoreLean.WilsonLoop.Core.StepOuterFactors
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral
+
+@[expose] public section
 
 /-!
 # The term of a region as an integral over the outer variable — `lem:step-term`

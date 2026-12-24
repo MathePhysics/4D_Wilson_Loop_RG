@@ -8,9 +8,13 @@ gives `d(y', z) ≥ M/L³`; the site is at a weighted distance of at most `2` fr
 
 * `dist_le_dist1`, `dF_far_cube`.
 -/
-import CoreLean.WalkZBound
-import CoreLean.CubeDistance2
-import CoreLean.SFIMSBounds
+module
+
+public import CoreLean.WalkZBound
+public import CoreLean.CubeDistance2
+public import CoreLean.SFIMSBounds
+
+@[expose] public section
 
 open Set
 
@@ -25,7 +29,7 @@ open Lattices SeqDom SmallFieldBlocks SFBounds
 lemma dist_le_dist1 {p : ℝ} [Fact (0 < p)] (z z' : Tor p) : dist z z' ≤ dist1 z z' := by
   refine (dist_pi_le_iff (dist1_nonneg z z')).2 fun ν => ?_
   rw [dist_eq_norm]
-  exact Summation.ContSeq.dist1_ge z z' ν
+  exact CoreLean.ParamWalks.norm_le_dist1 z z' ν
 
 /-- **`lem:cube-distance`(i) on the fine model.** -/
 theorem dF_far_cube {S : SeqDom} (hR1 : 1 ≤ S.R) {j : ℕ} {c : Tor (ellT S.L S.mT)}

@@ -1,6 +1,10 @@
-import CoreLean.MovedPlaquette
-import CoreLean.CubeGaugeArith
-import CoreLean.CurrentExpansion
+module
+
+public import CoreLean.MovedPlaquette
+public import CoreLean.CubeGaugeArith
+public import CoreLean.CurrentExpansion
+
+@[expose] public section
 
 /-! # `prop:space-stability`, SS1: `cor:moved-plaquette` for a configuration
 

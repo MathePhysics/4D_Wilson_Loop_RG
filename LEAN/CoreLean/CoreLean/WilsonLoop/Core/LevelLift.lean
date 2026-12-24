@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.Core.FibreMinimiser
-import CoreLean.WilsonLoop.Core.LevelSums
-import CoreLean.WilsonLoop.Core.MomentumScales
+module
+
+public import CoreLean.WilsonLoop.Core.FibreMinimiser
+public import CoreLean.WilsonLoop.Core.LevelSums
+public import CoreLean.WilsonLoop.Core.MomentumScales
+
+@[expose] public section
 
 /-!
 # The minimal form read on a level

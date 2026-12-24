@@ -1,5 +1,9 @@
-import CoreLean.CubeCovB4
-import CoreLean.RetainedBackgroundHolomorphicIdentity
+module
+
+public import CoreLean.CubeCovB4
+public import CoreLean.RetainedBackgroundHolomorphicIdentity
+
+@[expose] public section
 
 /-! # Two inner charts at the same trivial base have the same comparison solution
 

@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.Core.Label
+module
+
+public import CoreLean.WilsonLoop.Core.Label
+
+@[expose] public section
 
 /-!
 # The labels without large-field regions

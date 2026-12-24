@@ -1,4 +1,8 @@
-import CoreLean.LAPairBgTerm
+module
+
+public import CoreLean.LAPairBgTerm
+
+@[expose] public section
 
 /-! # The terms of the first two kinds at two configurations which agree on `Y`
 

@@ -1,5 +1,9 @@
-import CoreLean.WalkClippedVectorSignedSecondL2
-import CoreLean.WalkVectorDirichletSignedMixedL2
+module
+
+public import CoreLean.WalkClippedVectorSignedSecondL2
+public import CoreLean.WalkVectorDirichletSignedMixedL2
+
+@[expose] public section
 
 /-! Unit-stencil gradient rows used by the signed cutoff estimates. -/
 

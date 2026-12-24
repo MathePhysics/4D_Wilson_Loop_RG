@@ -1,5 +1,9 @@
-import CoreLean.LAIII31
-import CoreLean.LAIII6
+module
+
+public import CoreLean.LAIII31
+public import CoreLean.LAIII6
+
+@[expose] public section
 
 /-! # `prop:localised-action`(iii) at a pair: the constituents of the first kind
 

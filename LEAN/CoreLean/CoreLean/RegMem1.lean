@@ -1,4 +1,8 @@
-import CoreLean.DomainPair6
+module
+
+public import CoreLean.DomainPair6
+
+@[expose] public section
 
 /-! # `lem:regular-membership`: the units of `univSeq`
 

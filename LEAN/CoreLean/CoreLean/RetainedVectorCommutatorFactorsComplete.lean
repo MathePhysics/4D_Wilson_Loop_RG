@@ -1,7 +1,11 @@
-import CoreLean.RetainedVectorCommutatorFactorAllL2
-import CoreLean.RetainedVectorCommutatorFactorFDHolder
-import CoreLean.RetainedVectorCommutatorFactorMixedHolder
-import CoreLean.RetainedWalkUnitsCutoff
+module
+
+public import CoreLean.RetainedVectorCommutatorFactorAllL2
+public import CoreLean.RetainedVectorCommutatorFactorFDHolder
+public import CoreLean.RetainedVectorCommutatorFactorMixedHolder
+public import CoreLean.RetainedWalkUnitsCutoff
+
+@[expose] public section
 
 /-! Clause (iii) of the vector commutator lemma at the physical cube. -/
 namespace CoreLean.WalkLocal

@@ -1,4 +1,8 @@
-import CoreLean.RemT2Sub
+module
+
+public import CoreLean.RemT2Sub
+
+@[expose] public section
 
 /-! # `E_g = −½g⁻²⟨B, Δ^{(n)}B⟩ + g⁻²·gBracket(B)` at the field with parameters `1`
 

@@ -1,8 +1,12 @@
-import CoreLean.WilsonLoop.Core.GaussianNormalisation
-import CoreLean.WilsonLoop.Core.SecondOrderDilation
-import CoreLean.WilsonLoop.Core.SequenceOperatorsCast
-import CoreLean.WilsonLoop.Core.UnitFormDataCast
-import CoreLean.WilsonLoop.Core.UnitFormWith
+module
+
+public import CoreLean.WilsonLoop.Core.GaussianNormalisation
+public import CoreLean.WilsonLoop.Core.SecondOrderDilation
+public import CoreLean.WilsonLoop.Core.SequenceOperatorsCast
+public import CoreLean.WilsonLoop.Core.UnitFormDataCast
+public import CoreLean.WilsonLoop.Core.UnitFormWith
+
+@[expose] public section
 
 /-!
 # The form of the unit lattice under a change of units

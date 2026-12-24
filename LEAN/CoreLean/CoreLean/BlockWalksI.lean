@@ -1,5 +1,9 @@
-import CoreLean.ParametrixFinal
-import CoreLean.KindsBlockNorm
+module
+
+public import CoreLean.ParametrixFinal
+public import CoreLean.KindsBlockNorm
+
+@[expose] public section
 
 /-! # `lem:block-walks`(i): the products `Qh²·G·Q^*h̄²`
 

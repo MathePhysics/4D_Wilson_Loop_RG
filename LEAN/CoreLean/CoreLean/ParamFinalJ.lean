@@ -1,6 +1,10 @@
-import CoreLean.ParamFinalI
-import CoreLean.SecondOperatorWalksT
-import CoreLean.ParamMatch
+module
+
+public import CoreLean.ParamFinalI
+public import CoreLean.SecondOperatorWalksT
+public import CoreLean.ParamMatch
+
+@[expose] public section
 
 /-!
 # `prop:parameter-field`
@@ -211,7 +215,7 @@ theorem parameter_field {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClosed G.m
     rw [hs] at h1 h2
     exact gtD_eq_secondGreen hG γb hD Φ (delta2D_eq_dirichlet hG Φ (hHid Φ hΦ)) (hQg Φ hΦ) Inv h1 h2
   have hBS : sowB (N := N) S RW γ₀ δ₀ θΓ CQ Cπ Clf Cinv Bw' CG = B := sowB_congr hSL _ _ _ _ _ _ _ _ _ _
-  have dkn := (dataKind_isBlockNorm (N := N) S (dataKind_hRM hR)).nonneg
+  have dkn := (dataKind_isBlockNorm (N := N) S (CoreLean.WalkFamilies.L_le_RM hR)).nonneg
   have dvn := (divKind_isBlockNorm (N := N) (S := S) β).nonneg
   have hrH : δ ≤ δD / 2 ^ 5 := by rw [hδdef]; exact div_le_div_of_nonneg_left hδD0.le (by norm_num) (by norm_num)
   have hr0 : δ ≤ θΓ / 2 ^ 5 := by

@@ -1,4 +1,8 @@
-import CoreLean.US6b
+module
+
+public import CoreLean.US6b
+
+@[expose] public section
 
 /-! # `lem:unit-second-entry`, US6c: the inverse of the block form `QFQ^*`
 
@@ -122,7 +126,7 @@ theorem block_famx (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R
       ((S.toContSeq).c1 (1 / 4) (δD / 4) * (S.L : ℝ) ^ (0 : ℤ).natAbs * countN2 S.L RW * Cinv * (2 * θZY))
       (-2) (δD / 8) P (pbJPW ωY ωZ) (fun w Φ => pbK (ωY := ωY) (ωZ := ωZ) KY KZ (Sum.inr w) Φ) (fun Φ => Ring.inverse (B0 Φ + Zop Φ) - Ring.inverse (B0 Φ)) := by
   intro θZ δD θZY Zop B0 ωZ KZ hpar hsmall
-  have dk := dataKind_isBlockNorm (N := N) S (dataKind_hRM hR)
+  have dk := dataKind_isBlockNorm (N := N) S (CoreLean.WalkFamilies.L_le_RM hR)
   have fk1 := fieldKind1_isBlockNorm (N := N) (S := S) β'
   have sk1 := sourceKind1_isBlockNorm (N := N) (S := S)
   have r0 := hr 0 (by norm_num)

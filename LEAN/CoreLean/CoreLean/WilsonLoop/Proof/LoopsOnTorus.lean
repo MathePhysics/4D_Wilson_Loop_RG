@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.Proof.CornerIsolation
+module
+
+public import CoreLean.WilsonLoop.Proof.CornerIsolation
+
+@[expose] public section
 
 /-!
 # Loops on a torus: segments, separation, and corner isolation

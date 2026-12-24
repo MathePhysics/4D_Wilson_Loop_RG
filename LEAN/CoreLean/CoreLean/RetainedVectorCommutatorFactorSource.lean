@@ -1,5 +1,9 @@
-import CoreLean.RetainedVectorCommutator
-import CoreLean.RetainedWalkUnitsPointwise
+module
+
+public import CoreLean.RetainedVectorCommutator
+public import CoreLean.RetainedWalkUnitsPointwise
+
+@[expose] public section
 
 /-! The signed input source of the localized vector Green factor. -/
 

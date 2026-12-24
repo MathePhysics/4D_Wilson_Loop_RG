@@ -1,5 +1,9 @@
-import CoreLean.LAIII9
-import CoreLean.TermGeometry2
+module
+
+public import CoreLean.TermGeometry2
+public import CoreLean.LAIII9
+
+@[expose] public section
 
 /-! # `prop:localised-action`(iii): the indices whose functions do not vanish on a cube
 

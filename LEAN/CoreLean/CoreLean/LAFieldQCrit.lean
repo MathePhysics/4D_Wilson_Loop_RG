@@ -1,6 +1,10 @@
-import CoreLean.LAFieldQBounds
-import CoreLean.LAFourthGeom
-import CoreLean.LACritDefs
+module
+
+public import CoreLean.LAFieldQBounds
+public import CoreLean.LACritDefs
+public import CoreLean.LAFourthGeom
+
+@[expose] public section
 
 /-! # The fields at the critical quadruple on the cubes of the fourth term
 

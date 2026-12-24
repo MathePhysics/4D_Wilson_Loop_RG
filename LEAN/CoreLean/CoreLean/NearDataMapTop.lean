@@ -1,7 +1,11 @@
-import CoreLean.NearTermCompare
-import CoreLean.NearTorusGauge
-import CoreLean.NearFunctionA
-import CoreLean.RelativeAverageReduce
+module
+
+public import CoreLean.NearTermCompare
+public import CoreLean.NearTorusGauge
+public import CoreLean.NearFunctionA
+public import CoreLean.RelativeAverageReduce
+
+@[expose] public section
 
 /-! # The data map on the layer `j`
 

@@ -1,7 +1,11 @@
-import CoreLean.RetainedCriticalSupportedConfigurations
-import CoreLean.RetainedCriticalSecondEquation
-import CoreLean.CubicCauchy
-import CoreLean.WalkVFacDecomp
+module
+
+public import CoreLean.RetainedCriticalSupportedConfigurations
+public import CoreLean.RetainedCriticalSecondEquation
+public import CoreLean.CubicCauchy
+public import CoreLean.WalkVFacDecomp
+
+@[expose] public section
 
 /-! The supported critical reconstruction on the full torus. -/
 

@@ -1,6 +1,10 @@
-import CoreLean.WalkVectorDirichletFactors
-import CoreLean.WalkGRemainder
-import CoreLean.WalkCount
+module
+
+public import CoreLean.WalkVectorDirichletFactors
+public import CoreLean.WalkGRemainder
+public import CoreLean.WalkCount
+
+@[expose] public section
 
 /-! Summation of the vector factors over the retained walk cubes. -/
 

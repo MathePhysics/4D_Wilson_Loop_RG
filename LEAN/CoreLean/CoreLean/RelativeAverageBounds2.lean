@@ -11,7 +11,11 @@
 * `relLog_lip_UX`: `X ↦ (1/i) Log 𝓜_{𝐔_X}(B)(c)` is Lipschitz on the polydisc of radius `r/2` (Cauchy's estimate and
   the mean value inequality); `Qlin_lip_UX`: `‖L(Q(𝐔_{X₁}) - Q(𝐔_{X₂}))B‖ ≤ (4K/r²)‖X₁ - X₂‖‖B‖`, (vii) for `Q`.
 -/
-import CoreLean.RelativeAverageUniform
+module
+
+public import CoreLean.RelativeAverageUniform
+
+@[expose] public section
 
 open Matrix NormedSpace Filter Topology Metric
 open scoped Matrix.Norms.L2Operator
@@ -138,7 +142,7 @@ lemma sExp_UX_differentiableOn {y : Site n} {μ : Fin 4} {h : ℕ} {r : ℝ}
   have hcB := hc X B hX hB.le
   have htA : ∀ x : Pts h, DifferentiableAt ℂ (fun B' : Fin 4 → Site n → Mat =>
       ((trans (moveC (UX (N := N) X) B') y h x : GLN) : Mat)) B := fun x =>
-    trans_differentiableAt (fun B' => moveC (UX (N := N) X) B') (moveC_hV _ B) y h x (hcB.gA0.1 x)
+    trans_differentiableAt (fun B' => moveC (UX (N := N) X) B') (CoreLean.RelativeAverage.moveC_differentiableAt _ B) y h x (hcB.gA0.1 x)
       ((hcB.gA0.2 x).trans (by norm_num))
   refine (DifferentiableAt.fun_const_smul ?_ _).differentiableWithinAt
   refine DifferentiableAt.fun_sum fun x _ => ?_

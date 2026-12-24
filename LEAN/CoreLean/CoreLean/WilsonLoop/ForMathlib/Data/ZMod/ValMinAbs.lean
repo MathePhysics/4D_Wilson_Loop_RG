@@ -1,4 +1,8 @@
-import Mathlib.Data.ZMod.ValMinAbs
+module
+
+public import Mathlib.Data.ZMod.ValMinAbs
+
+@[expose] public section
 
 /-!
 # The signed representative in `ZMod`: steps towards `0` and sums

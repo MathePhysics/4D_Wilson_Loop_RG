@@ -1,7 +1,11 @@
-import CoreLean.NearPartSplitBound
-import CoreLean.NearPartBound
-import CoreLean.RetainedJetCancellation
-import CoreLean.NearFunction
+module
+
+public import CoreLean.NearPartSplitBound
+public import CoreLean.NearPartBound
+public import CoreLean.RetainedJetCancellation
+public import CoreLean.NearFunction
+
+@[expose] public section
 
 /-! # `lem:near-part-space`: the three parts at one point
 

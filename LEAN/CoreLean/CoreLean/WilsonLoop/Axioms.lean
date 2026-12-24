@@ -1,11 +1,15 @@
-import CoreLean.WilsonLoop.GaugeGroup.Representation
-import CoreLean.WilsonLoop.MainTheorem
-import CoreLean.WilsonLoop.NegativeControl
-import CoreLean.WilsonLoop.Sanity.Gauge
-import CoreLean.WilsonLoop.Sanity.Limit
-import CoreLean.WilsonLoop.Sanity.Measure
-import CoreLean.WilsonLoop.Sanity.Square
-import CoreLean.WilsonLoop.Sanity.SpecialUnitary
+module
+
+public import CoreLean.WilsonLoop.GaugeGroup.Representation
+public import CoreLean.WilsonLoop.MainTheorem
+public import CoreLean.WilsonLoop.NegativeControl
+public import CoreLean.WilsonLoop.Sanity.Gauge
+public import CoreLean.WilsonLoop.Sanity.Limit
+public import CoreLean.WilsonLoop.Sanity.Measure
+public import CoreLean.WilsonLoop.Sanity.Square
+public import CoreLean.WilsonLoop.Sanity.SpecialUnitary
+
+@[expose] public section
 
 /-!
 # Axioms used

@@ -10,12 +10,16 @@ compression keeps the components of `T_D(𝐔)u` at those bonds only). For a wid
 * `piF1_expA_dir`, `piF1_pair1V_dir`, `vecHyp_dir` (at the concrete operator);
 * `piF1_src_pi_dir`, `H1_of_decay_dir` (the hypothesis (H1) from the decay of `decay_U_comp_dir`).
 -/
-import CoreLean.SFVectorH2
-import CoreLean.SFVectorH1
-import CoreLean.SFVectorF
-import CoreLean.SFVectorBounds
-import CoreLean.SFVectorTorus
-import CoreLean.SFDirichletConj
+module
+
+public import CoreLean.SFVectorH2
+public import CoreLean.SFVectorH1
+public import CoreLean.SFVectorF
+public import CoreLean.SFVectorBounds
+public import CoreLean.SFVectorTorus
+public import CoreLean.SFDirichletConj
+
+@[expose] public section
 
 open Finset Matrix
 open scoped Matrix.Norms.L2Operator

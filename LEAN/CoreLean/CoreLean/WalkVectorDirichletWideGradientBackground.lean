@@ -1,6 +1,10 @@
-import CoreLean.WalkVectorDirichletWideValueGradient
-import CoreLean.WalkVectorDirichletWideGradientHolder
-import CoreLean.WalkVectorDirichletWideMixedBackground
+module
+
+public import CoreLean.WalkVectorDirichletWideValueGradient
+public import CoreLean.WalkVectorDirichletWideGradientHolder
+public import CoreLean.WalkVectorDirichletWideMixedBackground
+
+@[expose] public section
 
 /-! Output-gradient cutoff estimates in the real background. -/
 

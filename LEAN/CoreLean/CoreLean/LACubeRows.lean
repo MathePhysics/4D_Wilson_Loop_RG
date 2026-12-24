@@ -1,7 +1,10 @@
-import CoreLean.LACubeNorm2
-import CoreLean.GridC2b
-import CoreLean.GridQData
-import CoreLean.GridDG18
+module
+
+public import CoreLean.LAChartTransport
+public import CoreLean.GridDG23
+public import CoreLean.LACubeNorm
+
+@[expose] public section
 
 /-! # The relative averages at corresponding bonds of the layers of minimal sequences
 
@@ -48,7 +51,9 @@ theorem remMap_minimal [NeZero N]
     (hend : ofs (initialFine (M) c) (Pi.single c.1.2.2 ((G.S.L ^ c.1.1 : ℕ) : ℤ)) ∈ G.X)
     (A : Form1 N (SequenceAverages.N0 G.T)) (A' : Form1 N (SequenceAverages.N0 G.T'))
     (hA : ∀ v : Fin 4 → ℤ, (∀ i, |v i| ≤ (radL (SequenceAverages.hS G.T) c.1.1 0 : ℤ)) → ∀ μ,
-      A' μ (ofs (G.τ.map (initialFine (M) c)) v) = A μ (ofs (initialFine (M) c) v)) :
+      A' (G.τ.σ μ) (ofs (G.τ.map (initialFine (M) c)) (v ∘ G.τ.σ.symm)) = A μ (ofs (initialFine (M) c) v))
+    (hrem : G.τ.σ = 1 ∨ RemBox (SequenceAverages.hS (M)) (M).mT (M).k (oneC : Config N (SequenceAverages.N0 G.T))
+      (PairConcrete.aC (M) • A) c.1.1 (SequenceAverages.crd (M) c.1.1 ((M).ef (initialFine (M) c))) 0) :
     PairConcrete.remMap (M') (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ))
         (oneC : Config N (SequenceAverages.N0 G.T')) (G.minLbMap hm hm' hmc hmc' Z Z' hΩ hΩX hmM hsm hsm' c hc hend)
         A' =
@@ -72,21 +77,26 @@ theorem remMap_minimal [NeZero N]
   refine (remMap_bond (M') _ _ _ _ _).trans (Eq.trans ?_ (remMap_bond (M) _ _ _ _ _).symm)
   rw [G.initialFine_minLbMap]
   show PairConcrete.Bseq (SequenceAverages.hS (M')) (M').mT (M').k _ _ (oneC : Config N (SequenceAverages.N0 G.T'))
-      (PairConcrete.aC (M') • A') c.1.1 c.1.2.2
+      (PairConcrete.aC (M') • A') c.1.1 (G.τ.σ c.1.2.2)
       (SequenceAverages.crd (M') c.1.1 ((M').ef (G.τ.map (initialFine (M) c)))) = _
-  have key := Bseq_agree₂ (SequenceAverages.hS (M)) (SequenceAverages.hS (M')) G.hS_eq (fun _ => True)
-    (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (oneC : Config N (SequenceAverages.N0 G.T))
+  have key := Bseq_agreeP₂ (σ := G.τ.σ) (SequenceAverages.hS (M)) (SequenceAverages.hS (M')) G.hS_eq (oneC : Config N (SequenceAverages.N0 G.T))
     (oneC : Config N (SequenceAverages.N0 G.T')) (PairConcrete.aC (M) • A) (PairConcrete.aC (M') • A') c.1.1
     hkT hkT' (SequenceAverages.crd (M) c.1.1 ((M).ef (initialFine (M) c)))
     (SequenceAverages.crd (M') c.1.1 ((M').ef (G.τ.map (initialFine (M) c)))) 0 (fun _ _ _ => rfl) (fun v hv μ => by
       rw [e1, e2]
       have hac : PairConcrete.aC (M') = PairConcrete.aC (M) := G.aC_eq
       rw [hac]
-      show PairConcrete.aC (M) • A' μ (ofs (G.τ.map (initialFine (M) c)) v) =
+      show PairConcrete.aC (M) • A' (G.τ.σ μ) (ofs (G.τ.map (initialFine (M) c)) (v ∘ G.τ.σ.symm)) =
         PairConcrete.aC (M) • A μ (ofs (initialFine (M) c) v)
-      rw [hA v hv μ]) 0 (fun i => by simp) c.1.2.2
-  convert key using 1 <;>
-    (congr 1; funext σ; exact (ofs_zero_apply _ σ).symm)
+      rw [hA v hv μ]) hrem 0 (fun i => by simp) c.1.2.2
+  have h1 : SequenceAverages.crd (M') c.1.1 ((M').ef (G.τ.map (initialFine (M) c))) =
+      LatticePaths.ofs (SequenceAverages.crd (M') c.1.1 ((M').ef (G.τ.map (initialFine (M) c)))) 0 :=
+    (funext (ofs_zero_apply _)).symm
+  have h2 : SequenceAverages.crd (M) c.1.1 ((M).ef (initialFine (M) c)) =
+      LatticePaths.ofs (SequenceAverages.crd (M) c.1.1 ((M).ef (initialFine (M) c))) 0 :=
+    (funext (ofs_zero_apply _)).symm
+  rw [h1, h2]
+  exact key
 
 /-- **The linearised relative averages at corresponding bonds of the layers of minimal sequences agree**: `Qcomp_agree₂`
 at the trivial base, the coarse lattices of the levels below the scale of the bond being large (`hNbig`, `hNbig'`). -/
@@ -104,7 +114,7 @@ theorem Qseq_minimal [NeZero N]
       (MultiscaleAverages.nn (SequenceAverages.hS (M')) (M').mT (M').k j : ℤ))
     (A : Form1 N (SequenceAverages.N0 G.T)) (A' : Form1 N (SequenceAverages.N0 G.T'))
     (hA : ∀ v : Fin 4 → ℤ, (∀ i, |v i| ≤ (radL (SequenceAverages.hS G.T) c.1.1 0 : ℤ)) → ∀ μ,
-      A' μ (ofs (G.τ.map (initialFine (M) c)) v) = A μ (ofs (initialFine (M) c) v)) :
+      A' (G.τ.σ μ) (ofs (G.τ.map (initialFine (M) c)) (v ∘ G.τ.σ.symm)) = A μ (ofs (initialFine (M) c) v)) :
     SequenceAverages.Qseq (M') (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ))
         (oneC : Config N (SequenceAverages.N0 G.T')) A'
         (G.minLbMap hm hm' hmc hmc' Z Z' hΩ hΩX hmM hsm hsm' c hc hend) =
@@ -127,16 +137,15 @@ theorem Qseq_minimal [NeZero N]
     upN_crd (M') c.1.1 hkT' _ hlat'
   have hc1 : c.1.2.1 = (M).ef (initialFine (M) c) := (ef_initialFine (M) c).symm
   show MultiscaleAverages.Qcomp (SequenceAverages.hS (M')) G.T'.mT G.T'.k _ _ (oneC : Config N (SequenceAverages.N0 G.T')) c.1.1 A'
-      c.1.2.2 (SequenceAverages.crd (M') c.1.1 ((M').ef (G.τ.map (initialFine (M) c)))) =
+      (G.τ.σ c.1.2.2) (SequenceAverages.crd (M') c.1.1 ((M').ef (G.τ.map (initialFine (M) c)))) =
     MultiscaleAverages.Qcomp (SequenceAverages.hS (M)) G.T.mT G.T.k _ _ (oneC : Config N (SequenceAverages.N0 G.T)) c.1.1 A
       c.1.2.2 (SequenceAverages.crd (M) c.1.1 c.1.2.1)
   rw [hc1]
-  have key := Qcomp_agree₂ (SequenceAverages.hS (M)) (SequenceAverages.hS (M')) G.hS_eq (fun _ => True)
-    (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (oneC : Config N (SequenceAverages.N0 G.T))
+  have key := Qcomp_agreeP₂ (σ := G.τ.σ) (SequenceAverages.hS (M)) (SequenceAverages.hS (M')) G.hS_eq (oneC : Config N (SequenceAverages.N0 G.T))
     (oneC : Config N (SequenceAverages.N0 G.T')) A A' c.1.1 hNbig hNbig' c.1.1 hkT hkT' le_rfl
     (SequenceAverages.crd (M) c.1.1 ((M).ef (initialFine (M) c)))
     (SequenceAverages.crd (M') c.1.1 ((M').ef (G.τ.map (initialFine (M) c)))) 0 (fun _ _ _ => rfl)
-    (fun v hv μ => by rw [e1, e2]; exact hA v hv μ) 0 (fun i => by simp) c.1.2.2
+    (fun v hv μ => by rw [e1, e2]; exact hA v hv μ) (Or.inr fun v _ => sgood_one (N := N) (M) _ _) 0 (fun i => by simp) c.1.2.2
   have h1 : SequenceAverages.crd (M') c.1.1 ((M').ef (G.τ.map (initialFine (M) c))) =
       LatticePaths.ofs (SequenceAverages.crd (M') c.1.1 ((M').ef (G.τ.map (initialFine (M) c)))) 0 :=
     (funext (ofs_zero_apply _)).symm
@@ -168,14 +177,16 @@ theorem constraint_minimal [NeZero N] (hm₁ : m₁ ≤ mc)
       (retainedBaseReblock (M') m₁ hm₁ (retained_base_cells hm₁)) ΩD')
     (A : Form1 N (SequenceAverages.N0 G.T)) (A' : Form1 N (SequenceAverages.N0 G.T'))
     (hA : ∀ v : Fin 4 → ℤ, (∀ i, |v i| ≤ (radL (SequenceAverages.hS G.T) c.1.1 0 : ℤ)) → ∀ μ,
-      A' μ (ofs (G.τ.map (initialFine (M) c)) v) = A μ (ofs (initialFine (M) c) v)) :
+      A' (G.τ.σ μ) (ofs (G.τ.map (initialFine (M) c)) (v ∘ G.τ.σ.symm)) = A μ (ofs (initialFine (M) c) v))
+    (hrem : G.τ.σ = 1 ∨ RemBox (SequenceAverages.hS (M)) (M).mT (M).k (oneC : Config N (SequenceAverages.N0 G.T))
+      (PairConcrete.aC (M) • A) c.1.1 (SequenceAverages.crd (M) c.1.1 ((M).ef (initialFine (M) c))) 0) :
     WalkLocal.retainedLinearisingConstraint (S := retainedBaseReblock (M') m₁ hm₁ (retained_base_cells hm₁)) ΩD'
         (oneC : Config N (SequenceAverages.N0 G.T')) A'
         ⟨G.minLbMap hm hm' hmc hmc' Z Z' hΩ hΩX hmM hsm hsm' c hc hend, hcR'⟩ =
       WalkLocal.retainedLinearisingConstraint (S := retainedBaseReblock (M) m₁ hm₁ (retained_base_cells hm₁)) ΩD
         (oneC : Config N (SequenceAverages.N0 G.T)) A ⟨c, hcR⟩ := by
   have hQ := G.Qseq_minimal hm hm' hmc hmc' Z Z' hΩ hΩX hmM hsm hsm' c hc hend hNbig hNbig' A A' hA
-  have hR := G.remMap_minimal hm hm' hmc hmc' Z Z' hΩ hΩX hmM hsm hsm' c hc hend A A' hA
+  have hR := G.remMap_minimal hm hm' hmc hmc' Z Z' hΩ hΩX hmM hsm hsm' c hc hend A A' hA hrem
   have hac : (((G.minLbMap hm hm' hmc hmc' Z Z' hΩ hΩX hmM hsm hsm' c hc hend).ac : ℝ) : ℂ) = ((c.ac : ℝ) : ℂ) := by
     show ((sp G.T'.L G.T'.k c.1.1 : ℝ) : ℂ) = ((sp G.T.L G.T.k c.1.1 : ℝ) : ℂ)
     rw [show G.T'.L = G.T.L from G.hL, show G.T'.k = G.T.k from G.hk]

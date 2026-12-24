@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.Core.LinkedClasses
+module
+
+public import CoreLean.WilsonLoop.Core.LinkedClasses
+
+@[expose] public section
 
 /-!
 # Families of marked polymers — the bijection behind `eq:marked-polymer-sum`

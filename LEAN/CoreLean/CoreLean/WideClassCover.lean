@@ -8,8 +8,12 @@ fields. Here all the cubes of the wide class are taken there: points of `ℤ⁴`
 `j + m`) and `L^{j+m} ∣ s`, and its membership in the domains is that of its projection. The projection
 does not increase `|·|_∞`, so the separation holds for the lifts.
 -/
-import CoreLean.WideClass
-import Mathlib.Algebra.GroupWithZero.Action.Pointwise.Finset
+module
+
+public import CoreLean.WideClass
+public import Mathlib.Algebra.GroupWithZero.Action.Pointwise.Finset
+
+@[expose] public section
 
 open Finset
 open scoped Matrix.Norms.L2Operator

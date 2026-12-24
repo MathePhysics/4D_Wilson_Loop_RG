@@ -1,4 +1,9 @@
-import Mathlib.Analysis.Calculus.FDeriv.Prod
+module
+
+public import Mathlib.Analysis.Calculus.FDeriv.Prod
+public import Mathlib.Analysis.Calculus.FDeriv.Const
+
+@[expose] public section
 
 /-!
 # Differentiability in each variable of a map on a product

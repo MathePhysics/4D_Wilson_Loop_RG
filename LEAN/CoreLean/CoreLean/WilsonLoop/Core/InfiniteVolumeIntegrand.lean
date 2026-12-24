@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.MomentumDist
-import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Pow.Real
+module
+
+public import CoreLean.WilsonLoop.Core.MomentumDist
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Pow.Real
+
+@[expose] public section
 
 /-!
 # The integrands of the infinite-volume limit

@@ -1,4 +1,8 @@
-import CoreLean.SBW65
+module
+
+public import CoreLean.SBW65
+
+@[expose] public section
 
 /-! # `lem:scalar-block-inverse-walks`: the global block kernel is invertible at the good quadruples
 

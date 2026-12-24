@@ -1,5 +1,9 @@
-import CoreLean.RetainedLandauDivergenceVertex
-import CoreLean.Transports
+module
+
+public import CoreLean.RetainedLandauDivergenceVertex
+public import CoreLean.Transports
+
+@[expose] public section
 
 /-! The physical vertex at a second entry in divergence form. -/
 

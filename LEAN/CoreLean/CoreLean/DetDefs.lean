@@ -1,6 +1,10 @@
-import CoreLean.DetSetup
-import CoreLean.JacZ
-import CoreLean.ParameterExpansion
+module
+
+public import CoreLean.DetSetup
+public import CoreLean.JacZ
+public import CoreLean.ParameterExpansion
+
+@[expose] public section
 
 /-!
 # `lem:determinant-polymers`: the functions `l_b` and the terms `E^d(X)`

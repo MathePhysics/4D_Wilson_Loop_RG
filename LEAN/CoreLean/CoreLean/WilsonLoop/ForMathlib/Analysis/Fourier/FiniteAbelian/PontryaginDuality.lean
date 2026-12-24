@@ -1,4 +1,8 @@
-import Mathlib.Analysis.Fourier.FiniteAbelian.PontryaginDuality
+module
+
+public import Mathlib.Analysis.Fourier.FiniteAbelian.PontryaginDuality
+
+@[expose] public section
 
 /-!
 # Annihilators in the Pontryagin duality of finite abelian groups

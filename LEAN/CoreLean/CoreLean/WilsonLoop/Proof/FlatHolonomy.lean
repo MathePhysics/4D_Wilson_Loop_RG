@@ -1,7 +1,11 @@
-import CoreLean.WilsonLoop.GaugeGroup.Logarithm
-import CoreLean.WilsonLoop.GaugeGroup.Representation
-import CoreLean.WilsonLoop.Lattice.AxialGauge
-import CoreLean.WilsonLoop.Proof.LogBound
+module
+
+public import CoreLean.WilsonLoop.GaugeGroup.Logarithm
+public import CoreLean.WilsonLoop.GaugeGroup.Representation
+public import CoreLean.WilsonLoop.Lattice.AxialGauge
+public import CoreLean.WilsonLoop.Proof.LogBound
+
+@[expose] public section
 
 /-!
 # The holonomy of a nearly flat field — [WL] `lem:flat-holonomy`

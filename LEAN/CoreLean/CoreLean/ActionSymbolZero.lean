@@ -1,5 +1,9 @@
-import CoreLean.MomentumFibre
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Sinc
+module
+
+public import CoreLean.MomentumFibre
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Sinc
+
+@[expose] public section
 
 /-! # The symbol of the action near zero
 

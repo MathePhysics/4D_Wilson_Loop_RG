@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.Core.CubeUnion
-import CoreLean.WilsonLoop.Core.Label
-import CoreLean.WilsonLoop.Core.StepSetting
+module
+
+public import CoreLean.WilsonLoop.Core.CubeUnion
+public import CoreLean.WilsonLoop.Core.Label
+public import CoreLean.WilsonLoop.Core.StepSetting
+
+@[expose] public section
 
 /-!
 # The regions of a step

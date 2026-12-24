@@ -8,7 +8,11 @@ outer ones); `Γ` is a real symmetric matrix on `ι ⊕ κ` whose inner block is
 `dA^in` is the Lebesgue measure of these coordinates. `C^in` is the inverse of the inner block,
 extended by zero; `det(2π C^in)` is its determinant on the inner coordinates.
 -/
-import CoreLean.Vendor.GaussianIntegral
+module
+
+public import CoreLean.Vendor.GaussianIntegral
+
+@[expose] public section
 
 open Matrix MeasureTheory Complex
 open scoped Real

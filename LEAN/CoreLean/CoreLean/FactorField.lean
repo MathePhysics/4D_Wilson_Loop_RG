@@ -7,9 +7,13 @@
   distinct scales `s ≥ n - i` is at most `2^{-(n-i)}Σ_{s ≥ 0}(s + 1)^{1/2}(2/L)^s` (`tail_sum`), the series converging
   for `L ≥ 3` (`summable_hat`); this is the factor `ĉ/(8(1 + β₀))` of `eq:factor-field`.
 -/
-import CoreLean.TacticBase
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Algebra.Order.Star.Real
+module
+
+public import CoreLean.TacticBase
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Algebra.Order.Star.Real
+
+@[expose] public section
 
 open Finset
 

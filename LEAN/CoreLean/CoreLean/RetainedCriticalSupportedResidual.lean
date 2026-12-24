@@ -1,4 +1,8 @@
-import CoreLean.RetainedPlaquetteFieldsLandau
+module
+
+public import CoreLean.RetainedPlaquetteFieldsLandau
+
+@[expose] public section
 
 /-! The full-depth Landau correction at the supported critical reference. -/
 

@@ -1,5 +1,9 @@
-import CoreLean.ClusterGrid
-import CoreLean.WilsonLoop.Core.ConditionedActivities
+module
+
+public import CoreLean.ClusterGrid
+public import CoreLean.WilsonLoop.Core.ConditionedActivities
+
+@[expose] public section
 
 /-!
 # The bound of a term of an activity — `lem:activity-term`

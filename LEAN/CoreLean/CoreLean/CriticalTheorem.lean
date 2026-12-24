@@ -23,9 +23,13 @@ Main results: `mem_range_transpose` (a form which annihilates `ker Q` lies in th
 (the identity `A₀ = Φ₀(A₀)` for `A₀ = A' - H₀𝔟`), `critical_ii` (`A = 𝓗(𝖷(A))`), `frakG_J`, `Gtilde_J` (`𝔊J = 0`,
 `G̃J = 0` at a critical `U₀`), `H_zero` (`𝓗(0) = 0`), `ball_arith`.
 -/
-import CoreLean.TacticBase
-import Mathlib.Analysis.Complex.Basic
-import Mathlib.LinearAlgebra.BilinearForm.Properties
+module
+
+public import CoreLean.TacticBase
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.LinearAlgebra.BilinearForm.Properties
+
+@[expose] public section
 
 open LinearMap (BilinForm)
 

@@ -1,6 +1,10 @@
-import CoreLean.CubeReal2
-import CoreLean.BoxData2
-import CoreLean.BoxDivision2
+module
+
+public import CoreLean.CubeReal2
+public import CoreLean.BoxData2
+public import CoreLean.BoxDivision2
+
+@[expose] public section
 
 /-! # The configurations of the division of a box are small in the gauge of a cube
 

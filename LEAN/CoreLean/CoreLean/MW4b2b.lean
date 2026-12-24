@@ -1,4 +1,8 @@
-import CoreLean.MW4b2a
+module
+
+public import CoreLean.MW4b2a
+
+@[expose] public section
 
 /-! # `lem:minimiser-walks`: `H` and `(QG_πQ^*)^{-1}QG_π` through the shifted inverse
 

@@ -1,4 +1,8 @@
-import CoreLean.SBW15
+module
+
+public import CoreLean.SBW15
+
+@[expose] public section
 
 /-! # `lem:scalar-block-inverse-walks`: the locality of `𝒵_□` and `𝒵'_□`
 

@@ -8,9 +8,14 @@ pairs `(𝐃, P)`.
   `lem:contracted-geometry`(iv), which gives smaller constants than the core's `15`, `314`.
 * `pair_sum_le`, `pair_sum_sub_le`: the sum over the pairs of the products of the weights.
 -/
-import CoreLean.StepActTerm
-import CoreLean.ContractedThree
-import CoreLean.ActivitySumArith
+module
+
+public import CoreLean.ContractedThree
+public import CoreLean.ActivitySumArith
+public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Finite
+public import CoreLean.StepActData
+
+@[expose] public section
 
 open Set Real MeasureTheory
 open scoped Classical

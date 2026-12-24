@@ -1,7 +1,11 @@
-import CoreLean.RetainedLandauBoxPreparation
-import CoreLean.RetainedLandauBoxAxial
-import CoreLean.RetainedLandauBoxRestriction
-import CoreLean.RetainedLandauGaugeTorus
+module
+
+public import CoreLean.RetainedLandauBoxPreparation
+public import CoreLean.RetainedLandauBoxAxial
+public import CoreLean.RetainedLandauBoxRestriction
+public import CoreLean.RetainedLandauGaugeTorus
+
+@[expose] public section
 
 /-! The Landau gauge of a box, by passage to the auxiliary torus. -/
 
@@ -24,7 +28,7 @@ theorem regular_oneC (S : SeqDom) {G : GaugeGroup N} (hG : G.LieInput) (α : ℝ
     RegularField S hG (oneC : Cfg[S]) α := by
   refine ⟨fun _ _ => G.carrier.one_mem, fun j _ => ⟨?_, ?_⟩⟩
   · intro μ ν x _ _
-    rw [plaq_oneC, Units.val_one, sub_self, hs_zero']
+    rw [plaq_oneC, Units.val_one, sub_self, CoreLean.SupportCont.hs_zero]
     positivity
   · intro μ x _ _
     have H : current (aC S) hG oneC μ x = 0 := by

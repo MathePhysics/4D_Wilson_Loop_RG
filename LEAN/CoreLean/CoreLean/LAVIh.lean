@@ -1,11 +1,13 @@
-import CoreLean.LAVIg
-import CoreLean.AA2b
-import CoreLean.AA3b
-import CoreLean.LAVIa
-import CoreLean.LAVIc
-import CoreLean.LAVId
-import CoreLean.LAVIe
-import CoreLean.LAVIf
+module
+
+public import CoreLean.AA2b
+public import CoreLean.AA3b
+public import CoreLean.LAVIa
+public import CoreLean.LAVIc
+public import CoreLean.LAVIf
+public import CoreLean.LAVIg
+
+@[expose] public section
 
 /-! # `prop:localised-action`(vi), the geometry of the data
 
@@ -145,7 +147,7 @@ theorem vi_terms_data (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mat
       (∀ x ∈ fineSet S (centreYc S n mw hmw' hC Y), vectorBlockSpacing S x * ‖fun μ => A' μ x‖ +
         vectorBlockSpacing S x ^ 2 * ‖fun q : Fin 4 × Fin 4 => Transports.gradU (aC S) U A' q x‖ ≤ n') →
       -- (c)
-      (∀ μ ν x, K μ ν x ∈ G.lieC) → (∀ x, ψ x ∈ G.lieC) → (∀ μ x, p μ x ∈ G.lieC) →
+      (∀ μ ν x, K μ ν x ∈ G.lieC) → (∀ μ ν x, K ν μ x = -K μ ν x) → (∀ x, ψ x ∈ G.lieC) → (∀ μ x, p μ x ∈ G.lieC) →
       (∀ μ x, IsInteriorBond S (fineSet S (centreYc S n mw hmw' hC Y)) μ x →
         J μ x = Ds2 (aC S) U K μ x + D0 (aC S) U ψ μ x + p μ x) →
       LocalSizeAt (tilde S (gridSide S (S.L ^ S.mM) n) (centreYc S n mw hmw' hC Y)) U Q.βd γ₀ K ψ p →
@@ -170,7 +172,7 @@ theorem vi_terms_data (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mat
   obtain ⟨c₅, cdl, Crm, hc₅, hcdl, hCrm, hTR⟩ := layer_term_rep G hG hGc hconn R₀ hR₀ P₀ hP₀ hSize hBox
   refine ⟨c₅, cdl, Crm, hc₅, hcdl, hCrm, ?_⟩
   intro S Q hSL hSame hϱ h27 hmc hMQ hm1 hR1 hML n hn mw hmw' hC hmn OD Y hYL t n' γ₀ ht hn' hγ₀ hc5 hcd hsN hn5
-    U A' J K ψ p hUG hB hA'G hb hKG hψG hpG hJ hLS q Ux Ax hUx hAx hqJ hqG hrep α₀ α₁ hα₀ hα₁ hγα
+    U A' J K ψ p hUG hB hA'G hb hKG hKs hψG hpG hJ hLS q Ux Ax hUx hAx hqJ hqG hrep α₀ α₁ hα₀ hα₁ hγα
   -- `Y^♯ ⊂ Y^{♯∼}`
   have hYt : centreYc S n mw hmw' hC Y ⊆ tilde S (gridSide S (S.L ^ S.mM) n) (centreYc S n mw hmw' hC Y) :=
     (subset_extSet S _ le_rfl).trans
@@ -194,7 +196,7 @@ theorem vi_terms_data (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mat
             mul_lt_mul_of_pos_right (by exact_mod_cast hx) (Lattices.sp_pos (k := S.k) S.Lpos n)
     exact ⟨hXY, hTR S Q hSL hSame hϱ h27 hmc hMQ hm1 hR1 ht hn' hγ₀ hc5 hcd hsN hn5 (centreYc S n mw hmw' hC Y)
       (tilde S (gridSide S (S.L ^ S.mM) n) (centreYc S n mw hmw' hC Y)) (centreYc S n mw hmw' hC Y) U A' J K ψ p
-      hUG hB hA'G hb hKG hψG hpG hJ hLS q Ux Ax hUx hAx hqJ hqG hrep (by omega) X hXΩ hXY hXY
+      hUG hB hA'G hb hKG hKs hψG hpG hJ hLS q Ux Ax hUx hAx hqJ hqG hrep (by omega) X hXΩ hXY hXY
       (extSet_sub_tilde_centre S n mw hmw' hC hn.le hmn hYL hXY hd) (α₀ / 2) (α₁ / 2) (α₀ / 2) hα₀ hα₁ hγα⟩
   · have hcube := actCube_sub_centre S n mw hmw' hC hmn hsub
     exact layer_action_bounds hG S hn h27 hML OD U hUG A' ht.le hn'.le (by linarith only [hn5]) hsN hn5 hB hb q Ux

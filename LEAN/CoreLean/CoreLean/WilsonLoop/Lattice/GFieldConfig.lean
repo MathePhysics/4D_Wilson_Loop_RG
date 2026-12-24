@@ -1,5 +1,9 @@
-import CoreLean.LatticeKappa
-import CoreLean.WilsonLoop.Lattice.GFieldCast
+module
+
+public import CoreLean.LatticeKappa
+public import CoreLean.WilsonLoop.Lattice.GFieldCast
+
+@[expose] public section
 
 /-!
 # Gauge fields as configurations with values in `G` — `GField G n ≃ {U // IsGField G U}`

@@ -10,8 +10,12 @@
   `pair1V_constraintOp_QBUc` against the form of a single bond);
 * `hQloc_concrete`: the hypothesis `hQloc` of `VecHyp`, with `C_𝒩 = 864√8NL⁸`.
 -/
-import CoreLean.SFVectorBounds
-import CoreLean.SFConstraintBound
+module
+
+public import CoreLean.SFVectorBounds
+public import CoreLean.SFConstraintBound
+
+@[expose] public section
 
 open Finset Matrix
 open scoped Matrix.Norms.L2Operator

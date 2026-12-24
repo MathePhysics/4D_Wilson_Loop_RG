@@ -1,6 +1,10 @@
-import CoreLean.WalkVectorDirichletWideMixedGain
-import CoreLean.WalkDirichletWideHolderCompare
-import CoreLean.WalkDirichletHolderGlobalScale
+module
+
+public import CoreLean.WalkVectorDirichletWideMixedGain
+public import CoreLean.WalkDirichletWideHolderCompare
+public import CoreLean.WalkDirichletHolderGlobalScale
+
+@[expose] public section
 
 /-! The mixed Green bound in the background-field Hölder norms. -/
 

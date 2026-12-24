@@ -8,10 +8,14 @@
   `ϑ_n ≤ 1/64`.
 * `dpsi_bound`: `(C_Ψ + 11‖φ'₁‖/(5ϑ_n))h ≤ ½` for `h ≤ ϑ_n/C₁₃`, `C₁₃ ≥ 2C_Ψ + 5‖φ'₁‖`, `0 < ϑ_n ≤ 1/64`.
 -/
-import Mathlib.Basic.Real.Basic
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
+module
+
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
+
+@[expose] public section
 
 noncomputable section
 

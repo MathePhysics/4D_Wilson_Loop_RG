@@ -1,7 +1,11 @@
-import CoreLean.WalkScalarDirichletHolderZero
-import CoreLean.WalkScalarDirichletMixedHolderWalk
-import CoreLean.WalkScalarDirichletLaplacian
-import CoreLean.WalkTransposeDistance
+module
+
+public import CoreLean.WalkScalarDirichletHolderZero
+public import CoreLean.WalkScalarDirichletMixedHolderWalk
+public import CoreLean.WalkScalarDirichletLaplacian
+public import CoreLean.WalkTransposeDistance
+
+@[expose] public section
 
 /-! The mixed scalar Hölder estimate throughout the Dirichlet geometry. -/
 

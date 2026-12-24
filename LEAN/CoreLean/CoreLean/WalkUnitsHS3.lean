@@ -10,7 +10,11 @@ of the given sequence.
   Dirichlet domain by `tilde_mem_cubeD`);
 * `units_ii_FD_S`: `‖ζF𝒟μ‖^{(j(y))}_β` with the transports of `𝐔`, from `holder_FD` and `units_i_S`.
 -/
-import CoreLean.WalkUnitsHF
+module
+
+public import CoreLean.WalkUnitsHF
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator
@@ -229,7 +233,7 @@ theorem units_ii_FD_S [NeZero N] (hM3 : 3 ≤ S.mM) (U : Config N (SequenceAvera
         congr 1
         rw [SFCov.AdL0_apply]
         exact AdInv_Dd b U V u κ z (hbond κ z (mem_nearD_of_mem (hhD z hz)))
-          (hbond κ _ (mem_nearD_sub (hhD z hz) κ)) μ'
+          (hbond κ _ (CoreLean.SFBounds.sub_unit_mem_nearD (hhD z hz) κ)) μ'
     have e2 : FV (SFCov.AdL0 T (fun z => (u z)⁻¹) (Dd b U κ μ')) = FV (Dd b V κ (SFCov.AdL0 T (fun z => (u z)⁻¹) μ')) := by
       show hmul h (Gp' T.toDomSeq V (Wf T V) ΩD (hmul h (SFCov.AdL0 T (fun z => (u z)⁻¹) (Dd b U κ μ')))) =
         hmul h (Gp' T.toDomSeq V (Wf T V) ΩD (hmul h (Dd b V κ (SFCov.AdL0 T (fun z => (u z)⁻¹) μ'))))

@@ -1,4 +1,8 @@
-import CoreLean.RetainedKernelInverseStatement
+module
+
+public import CoreLean.RetainedKernelInverseStatement
+
+@[expose] public section
 
 /-! First endpoints and their multiplicity in the positive layer bonds. -/
 

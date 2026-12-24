@@ -1,5 +1,9 @@
-import CoreLean.AA2a
-import CoreLean.P3B14a
+module
+
+public import CoreLean.AA2a
+public import CoreLean.P3B14a
+
+@[expose] public section
 
 /-! # `lem:argument-admissible`(ii), AA2b: points near a union of cubes lie in its neighbourhood
 

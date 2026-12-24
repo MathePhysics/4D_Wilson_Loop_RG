@@ -1,7 +1,11 @@
-import CoreLean.LCM6
-import CoreLean.RetainedRegularTerms
-import CoreLean.WilsonLoop.Lattice.TrivialPlaquettes
-import CoreLean.LR4
+module
+
+public import CoreLean.LCM6
+public import CoreLean.RetainedRegularTerms
+public import CoreLean.WilsonLoop.Lattice.TrivialPlaquettes
+public import CoreLean.LR4
+
+@[expose] public section
 
 /-! # `lem:minimal-sums`, MS4: the pure gauges in the spaces
 
@@ -283,7 +287,7 @@ theorem pureGauge_regular {G : GaugeGroup N} (hG : G.LieInput) (T : SeqDom) {w :
     (hw : ∀ x, w x ∈ G.carrier) {α : ℝ} (hα : 0 ≤ α) : RegularField T hG (pureGauge w) α := by
   obtain ⟨hGw, hP, hJ⟩ := pureGauge_facts hG (aC T) hw
   refine ⟨hGw, fun i _ => ⟨fun μ ν x _ _ => ?_, fun μ x _ _ => ?_⟩⟩
-  · rw [hP, Units.val_one, sub_self, RegularAverages.hs_zero']
+  · rw [hP, Units.val_one, sub_self, CoreLean.SupportCont.hs_zero]
     have := Lattices.sp_pos (k := T.k) T.Lpos i
     positivity
   · rw [hJ, Pi.zero_apply, Pi.zero_apply, norm_zero]
@@ -329,7 +333,7 @@ theorem pureGauge_rep (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mat
   have hspj := Lattices.sp_pos (k := S.k) S.Lpos j
   have hPl : ∀ μ ν x, μ ≠ ν → PlaqIn (fineSet S X) μ ν x →
       hs ((plaq (pureGauge w) μ ν x : Mat) - 1) ≤ α₀ * (a0 S / sp S.L S.k j) ^ 2 := fun μ ν x _ _ => by
-    rw [hPlq, Units.val_one, sub_self, RegularAverages.hs_zero']
+    rw [hPlq, Units.val_one, sub_self, CoreLean.SupportCont.hs_zero]
     positivity
   have hJ : ∀ μ x, x ∈ bondsOf (fineSet S X) μ →
       sp S.L S.k j ^ 3 * ‖current (aC S) hG (pureGauge w) μ x‖ ≤ α₀ := fun μ x _ => by

@@ -1,4 +1,8 @@
-import CoreLean.VW3e5
+module
+
+public import CoreLean.VW3e5
+
+@[expose] public section
 
 /-! # `lem:vertex-walks`, terms (a), (c), (d): the families `𝒞_□`, `𝓜_□`, `𝒩_□`
 
@@ -115,7 +119,7 @@ lemma J_move_analytic (U : Config N (SequenceAverages.N0 S))
       Form1 N (SequenceAverages.N0 S)) (i : Fin 4) (x : Fine) :
     AnalyticAt ℂ (fun z => (Quad.move U z).J i x) v := by
   obtain ⟨hK, hψ, hp⟩ := move_data_analytic v
-  have hV := move_links_analytic U v
+  have hV := CoreLean.WalkFamilies.move_val_analyticAt U v
   change AnalyticAt ℂ (fun z => (∑ ν, if ν ≠ i then Dbw (PairConcrete.aC S) (Quad.move U z).U ν (z.2.1 ν i) x else 0) +
     Dfw (PairConcrete.aC S) (Quad.move U z).U i z.2.2.1 x + z.2.2.2 i x) v
   refine ((Finset.analyticAt_fun_sum _ fun ν _ => ?_).add
@@ -359,14 +363,14 @@ theorem N_family {G : GaugeGroup N} {c : ℝ} (hM3 : 3 ≤ S.mM) (hLT : 10 < S.L
       ((0 : Form2 N (SequenceAverages.N0 S)), (fun x => cN • brk (v'.2.2.1 x) (hhL hD q.1 f x)),
         (0 : Form1 N (SequenceAverages.N0 S)))) v
     exact analyticAt_const.prod ((analyticAt_pi_iff.2 fun x =>
-      (vxa_bracket (hψ x) analyticAt_const).const_smul (c := cN)).prod analyticAt_const)
+      (CoreLean.SFAnalytic.brk_analyticAt (hψ x) analyticAt_const).const_smul (c := cN)).prod analyticAt_const)
   · rw [NopL_apply, NopL_apply]
     refine Prod.ext (funext fun μ => funext fun ν => funext fun x =>
         show (0 : Mat) = Ad (u x) 0 by simp [Ad])
       (Prod.ext (funext fun x => ?_) (funext fun μ => funext fun x => show (0 : Mat) = Ad (u x) 0 by simp [Ad]))
     show cN • brk (Ad (u x) (Φ.ψ x)) (hhL hD q.1 ((fieldKind β).act u f) x) =
       Ad (u x) (cN • brk (Φ.ψ x) (hhL hD q.1 f x))
-    rw [hhF_gauge, Ad_smul, Ad_brk']
+    rw [hhF_gauge, Ad_smul, CoreLean.Ad_brk]
     rfl
 
 include hD in
@@ -445,22 +449,22 @@ theorem M_family {G : GaugeGroup N} {c : ℝ} (hM3 : 3 ≤ S.mM) (hLT : 10 < S.L
           (hhL hD q.1 f))) v
     refine (analyticAt_pi_iff.2 fun μ => analyticAt_pi_iff.2 fun ν => analyticAt_pi_iff.2 fun x => ?_).prod
       ((analyticAt_pi_iff.2 fun x => ?_).prod ?_)
-    · exact (vxa_bracket (hK μ ν x) analyticAt_const).const_smul (c := I)
-    · exact (vxa_bracket (hψ x) analyticAt_const).const_smul (c := I)
+    · exact (CoreLean.SFAnalytic.brk_analyticAt (hK μ ν x) analyticAt_const).const_smul (c := I)
+    · exact (CoreLean.SFAnalytic.brk_analyticAt (hψ x) analyticAt_const).const_smul (c := I)
     · exact (vxa_mTilde (PairConcrete.aC S) (V := fun z => (Quad.move U z).U) (l := fun _ => hhL hD q.1 f)
         (K := fun z => z.2.1) (ψ := fun z => z.2.2.1) (p := fun z => z.2.2.2) (J := fun z => (Quad.move U z).J)
-        (q := v) (move_links_analytic U v) (fun _ => analyticAt_const) hK hψ hp
+        (q := v) (CoreLean.WalkFamilies.move_val_analyticAt U v) (fun _ => analyticAt_const) hK hψ hp
         (fun i x => J_move_analytic U v i x)).const_smul (c := (1 / 2 : ℂ))
   · rw [MopL_apply, MopL_apply]
     refine Prod.ext (funext fun μ => funext fun ν => funext fun x => ?_)
       (Prod.ext (funext fun x => ?_) (funext fun μ => funext fun x => ?_))
     · show I • brk (Ad (u x) (Φ.K μ ν x)) (hhL hD q.1 ((fieldKind β).act u f) x) =
         Ad (u x) (I • brk (Φ.K μ ν x) (hhL hD q.1 f x))
-      rw [hhF_gauge, Ad_smul, Ad_brk']
+      rw [hhF_gauge, Ad_smul, CoreLean.Ad_brk]
       rfl
     · show I • brk (Ad (u x) (Φ.ψ x)) (hhL hD q.1 ((fieldKind β).act u f) x) =
         Ad (u x) (I • brk (Φ.ψ x) (hhL hD q.1 f x))
-      rw [hhF_gauge, Ad_smul, Ad_brk']
+      rw [hhF_gauge, Ad_smul, CoreLean.Ad_brk]
       rfl
     · show (1 / 2 : ℂ) • mTilde (PairConcrete.aC S) (Φ.U.gauge u) (AdF2 u Φ.K) (AdF0 u Φ.ψ) (AdF1 u Φ.p)
           (Φ.gauge u).J (hhL hD q.1 ((fieldKind β).act u f)) μ x =

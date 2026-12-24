@@ -1,8 +1,12 @@
-import CoreLean.ULPG
-import CoreLean.WalkParameterBridge
-import CoreLean.WalkExpansionParameters
-import CoreLean.KindSeminorm
-import CoreLean.DataKindBlockNorm
+module
+
+public import CoreLean.ULPG
+public import CoreLean.WalkParameterBridge
+public import CoreLean.WalkExpansionParameters
+public import CoreLean.KindSeminorm
+public import CoreLean.DataKindBlockNorm
+
+@[expose] public section
 
 /-!
 # `lem:unit-localised-positivity`(ii): the operators with parameters

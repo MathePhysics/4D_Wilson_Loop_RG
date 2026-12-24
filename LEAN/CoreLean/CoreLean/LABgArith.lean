@@ -1,4 +1,8 @@
-import CoreLean.LAIII36
+module
+
+public import CoreLean.LAIII36
+
+@[expose] public section
 
 /-! # The bound of `𝐕''` as a power of `M`
 

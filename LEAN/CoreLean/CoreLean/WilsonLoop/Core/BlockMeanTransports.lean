@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.Core.AverageDomain
-import CoreLean.WilsonLoop.Core.UnitAverageNearTrivial
-import CoreLean.WilsonLoop.Core.UnitGaugeFixing
+module
+
+public import CoreLean.WilsonLoop.Core.AverageDomain
+public import CoreLean.WilsonLoop.Core.UnitAverageNearTrivial
+public import CoreLean.WilsonLoop.Core.UnitGaugeFixing
+
+@[expose] public section
 
 /-!
 # The transports of a block are means: near-trivial fields and fields with small plaquettes
@@ -228,7 +232,7 @@ theorem goodAt_congr_conj {V V' : Config N n} {y : Site n} {h : ℕ} {W : GLN}
   have hY (x : Pts h) (i : Fin (nG h x)) : ‖expsG V' y h x i‖ = ‖expsG V y h x i‖ := by
     have e : ((W * quotG V y h x i * W⁻¹ : GLN) : Mat) = Ad W ((quotG V y h x i : GLN) : Mat) := by
       simp only [Ad, Units.val_mul]
-    rw [expsG_apply, expsG_apply, hVV, e, LogM_conj, ← Ad_smul, SupportCont.opNorm_Ad_unitary hW]
+    rw [expsG_apply, expsG_apply, hVV, e, CoreLean.LogM_Ad, ← Ad_smul, SupportCont.opNorm_Ad_unitary hW]
   have he (x : Pts h) : ‖expsG V' y h x‖ = ‖expsG V y h x‖ := by
     refine le_antisymm ((pi_norm_le_iff_of_nonneg (norm_nonneg _)).2 fun i ↦ ?_)
       ((pi_norm_le_iff_of_nonneg (norm_nonneg _)).2 fun i ↦ ?_)

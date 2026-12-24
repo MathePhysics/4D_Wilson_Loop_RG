@@ -1,4 +1,8 @@
-import CoreLean.GD29b
+module
+
+public import CoreLean.GD29b
+
+@[expose] public section
 
 /-! # `lem:g-walks`: the families of the vector factors with normalised constants
 

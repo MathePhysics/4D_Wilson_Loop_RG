@@ -24,11 +24,15 @@ the remainder `𝖢 : X → Y` with `‖𝖢(A)‖ ≤ κ‖A‖²` and a deriva
   `eq:linearising-hypothesis` hold: `w(𝔡) ≤ 6κ'‖A₀‖v(δ)`, `v(δ - H𝔡) ≤ 4v(δ)`, and for `𝖣₃ = 𝖣 - 𝖢⁽²⁾`
   `w(𝔡₃) ≤ κ'(2κB + 18κ'B + 36q)‖A₀‖²v(δ)`, `q = 2L/c'₄`, the core's bracket of `C₅`.
 -/
-import CoreLean.TacticBase
-import Mathlib.Topology.MetricSpace.Contracting
-import Mathlib.Analysis.Calculus.MeanValue
-import Mathlib.Analysis.CStarAlgebra.Classes
-import Mathlib.Algebra.Order.Star.Real
+module
+
+public import CoreLean.TacticBase
+public import Mathlib.Topology.MetricSpace.Contracting
+public import Mathlib.Analysis.Calculus.MeanValue
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Algebra.Order.Star.Real
+
+@[expose] public section
 
 noncomputable section
 

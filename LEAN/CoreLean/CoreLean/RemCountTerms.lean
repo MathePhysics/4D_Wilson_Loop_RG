@@ -1,6 +1,10 @@
-import CoreLean.RemBallCells
-import CoreLean.RemVJY
-import CoreLean.RetainedUnitDecouple
+module
+
+public import CoreLean.RemBallCells
+public import CoreLean.RemVJY
+public import CoreLean.RetainedUnitDecouple
+
+@[expose] public section
 
 /-! # The number of the Jacobian terms with a given union
 

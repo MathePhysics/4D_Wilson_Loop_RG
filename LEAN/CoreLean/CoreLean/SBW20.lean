@@ -1,6 +1,10 @@
-import CoreLean.SBW19
-import CoreLean.WalkClippedBlockKernel
-import CoreLean.SFOpBridge
+module
+
+public import CoreLean.SBW19
+public import CoreLean.WalkClippedBlockKernel
+public import CoreLean.SFOpBridge
+
+@[expose] public section
 
 /-! # `lem:scalar-block-inverse-walks`: the block bound of `ℰ_□` at the quadruples small on `□̃⁹`
 

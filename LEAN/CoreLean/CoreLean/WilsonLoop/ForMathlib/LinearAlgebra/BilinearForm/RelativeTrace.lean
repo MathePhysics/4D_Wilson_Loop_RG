@@ -1,5 +1,9 @@
-import Mathlib.LinearAlgebra.BilinearForm.Properties
-import Mathlib.LinearAlgebra.Trace
+module
+
+public import Mathlib.LinearAlgebra.BilinearForm.Properties
+public import Mathlib.LinearAlgebra.Trace
+
+@[expose] public section
 
 /-!
 # The trace of a bilinear form relative to a nondegenerate one

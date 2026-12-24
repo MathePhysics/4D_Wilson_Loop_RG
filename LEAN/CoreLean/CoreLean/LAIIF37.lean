@@ -1,11 +1,17 @@
-import CoreLean.LAIIF33
-import CoreLean.LAConsSurj
-import CoreLean.LAConsMapK3
-import CoreLean.LAGeom1
-import CoreLean.NearCubeGeom
-import CoreLean.LAIIF26
-import CoreLean.LAIIF22
-import CoreLean.LP4Rep
+module
+
+public import CoreLean.NearCubeGeom
+public import CoreLean.LP4Rep
+public import CoreLean.DomainPair8
+public import CoreLean.LASpaceLayer
+public import CoreLean.PairTerms6
+public import CoreLean.LAConsts
+public import CoreLean.LACellPre
+public import CoreLean.PairTerms5
+public import CoreLean.LAIIF22
+public import CoreLean.LAIIF26
+
+@[expose] public section
 
 /-! # The cubes of the step in `τ(Y)^{∼−2}` are the images of the cubes in `Y^{∼−2}`
 
@@ -94,7 +100,7 @@ theorem cube_pre_two (hab : G.S.mM + G.n ≤ G.T.mT + G.T.k) (hab' : G.S.mM + G.
         cube0 G.S G.n k ⊆ tildeNeg G.T (piSide (S := G.T) G.S.mM G.n) 2 (centreYc G.S G.n G.mw G.hmw G.hC Y) := by
   set P : ℕ := G.S.L ^ (G.S.mM + G.n) with hPdef
   have hP0 : (0 : ℤ) ≤ (P : ℤ) := Int.natCast_nonneg _
-  have ha := a0_pos' G.T
+  have ha := CoreLean.SequenceAverages.a0_pos G.T
   have hPa : (0 : ℝ) ≤ (P : ℝ) * SequenceAverages.a0 G.T := mul_nonneg (Nat.cast_nonneg _) ha.le
   have hmk : G.n ≤ G.S.k := by have := G.hjk; omega
   have hmk' : G.n ≤ G.S'.k := by have := G.hjk; rw [G.hk]; omega
@@ -117,7 +123,7 @@ theorem cube_pre_two (hab : G.S.mM + G.n ≤ G.T.mT + G.T.k) (hab' : G.S.mM + G.
     rw [← hstep']; exact kPt_lat G.S' G.n k'
   have hz' : G.T'.ef (crd G.T' 0 (kPt G.S' G.n k')) = kPt G.S' G.n k' := by
     have hkL := kPt_lat G.S' G.n k'
-    rw [stepSide_eq_Pa0 G.S' G.n] at hkL
+    rw [CoreLean.RetainedSmallField.stepSide_eq G.S' G.n] at hkL
     exact ef_crd_of_lat G.T' hkL
   -- it is the image of a fine site of `Y^{∼−2}`
   have hy' : crd G.T' 0 (kPt G.S' G.n k') ∈ G.T'.ef ⁻¹' tildeNeg G.T' (piSide (S := G.T') G.S'.mM G.n) 2
@@ -354,12 +360,12 @@ theorem cube_inputs_grid [NeZero N] (Gg : GaugeGroup N) (hG : Gg.LieInput) (hGc 
   have hm' : G.n + 1 ≤ G.T'.k := by rw [show G.T'.k = G.S'.k from rfl, G.hk]; exact G.hjk
   have hDM' : ∀ μ x, x ∈ bondsOf (G.T.ef ⁻¹' cube0 G.S G.n k) μ →
       derivedMinimiser G.S' hG (Q.P.recast G.hL) Q.mc (G.n + 1) hm' hmcS Q.m₁_le
-          (cube0 G.S' G.n (imgIdx hmM hvd hdN hdN' k hkX)) (G.cfgT U₀) (G.cfgT UY) μ (G.τ.map x) =
+          (cube0 G.S' G.n (imgIdx hmM hvd hdN hdN' k hkX)) (G.cfgT U₀) (G.cfgT UY) (G.τ.σ μ) (G.τ.map x) =
         derivedMinimiser G.S hG Q.P Q.mc (G.n + 1) G.hjk Q.mc_le Q.m₁_le (cube0 G.S G.n k) U₀ UY μ x := by
     intro μ x hx
     have e := hCIk.2 μ x hx
     have e1 := congrFun (congrFun (derivedMinimiser_restrict G.S' (Q.P.recast G.hL) Q.mc (G.n + 1) hm' hmcS Q.m₁_le
-      (cube0 G.S' G.n (imgIdx hmM hvd hdN hdN' k hkX)) (G.cfgT U₀) (G.cfgT UY)) μ) (G.τ.map x)
+      (cube0 G.S' G.n (imgIdx hmM hvd hdN hdN' k hkX)) (G.cfgT U₀) (G.cfgT UY)) (G.τ.σ μ)) (G.τ.map x)
     have e2 := congrFun (congrFun (derivedMinimiser_restrict G.S Q.P Q.mc (G.n + 1) G.hjk Q.mc_le Q.m₁_le
       (cube0 G.S G.n k) U₀ UY) μ) x
     exact e1.symm.trans (e.trans e2)

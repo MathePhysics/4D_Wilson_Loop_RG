@@ -1,4 +1,8 @@
-import CoreLean.RetainedVariationalSupportedInverse
+module
+
+public import CoreLean.RetainedVariationalSupportedInverse
+
+@[expose] public section
 
 /-! Differentiation of arbitrary curves in the supported data fibre. -/
 

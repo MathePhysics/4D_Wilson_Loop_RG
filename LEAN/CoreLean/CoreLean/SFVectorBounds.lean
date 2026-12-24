@@ -13,7 +13,11 @@ a hypothesis on `Q_op` here; it is discharged at the concrete constraint operato
 * `VecHyp.values`, `VecHyp.gradient`: `|u(z)| ≤ C_v e^{-(7/8)δ₁d(y, y')}(a_j²F + a_jΓ)` and, for `K = 0`,
   `|D_{𝐔,ν}u(z)| ≤ C_g e^{-(7/8)δ₁d(y, y')}a_jF`, `z ∈ Δ(y)`, `J`, `K` supported in `Δ̃(y')`.
 -/
-import CoreLean.SFVectorF
+module
+
+public import CoreLean.SFVectorF
+
+@[expose] public section
 
 open Finset Matrix
 open scoped Matrix.Norms.L2Operator

@@ -1,4 +1,8 @@
-import CoreLean.US7b
+module
+
+public import CoreLean.US7b
+
+@[expose] public section
 
 /-! # `lem:unit-second-entry`, US8a: the term of the current, and `Γ_S(𝐔, 𝐉) - Γ_S(𝐔, 0)` as a product
 

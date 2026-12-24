@@ -1,11 +1,15 @@
-import CoreLean.CoverEps
-import CoreLean.CoverMoments
-import CoreLean.CoverConstants
-import CoreLean.CoverDecay
-import CoreLean.CoverExtend
-import CoreLean.PolarisationProp
-import CoreLean.DT1
-import CoreLean.RegularTermsMono
+module
+
+public import CoreLean.CoverEps
+public import CoreLean.CoverMoments
+public import CoreLean.CoverConstants
+public import CoreLean.CoverDecay
+public import CoreLean.CoverExtend
+public import CoreLean.PolarisationProp
+public import CoreLean.DT1
+public import CoreLean.RegularTermsMono
+
+@[expose] public section
 
 /-! # `lem:polarisation-covering`
 

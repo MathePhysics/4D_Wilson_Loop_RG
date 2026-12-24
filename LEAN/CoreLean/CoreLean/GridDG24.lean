@@ -1,4 +1,8 @@
-import CoreLean.GridDG23
+module
+
+public import CoreLean.GridDG23
+
+@[expose] public section
 
 /-! # `lem:derived-grid-maps`, DG8c: the moved configurations at complex points
 
@@ -57,6 +61,8 @@ theorem moved_identity_gen (hGc : IsClosed Gg.mats) (hZX : Yf ⊆ G.X) (hZZ : G.
     (hRM : 2 * (A).L ≤ (A).R * (A).L ^ (A).mM) (hRM' : 2 * (A').L ≤ (A').R * (A').L ^ (A').mM)
     {cax : ℝ} (hAxC : ∀ (X : SupportedConfig (A') (Yf') N) (α : ℝ), 0 ≤ α → (((A').L : ℕ) : ℝ) ^ 2 * α ≤ cax →
       SupportedRegularField (A') hG (Yf') X α → AxialTransportData Gg (A') .mean (supportedConfigValue (A') (Yf') X))
+    (hAxG : G.τ.σ = 1 ∨ ∀ (X : SupportedConfig (A) (Yf) N) (α : ℝ), 0 ≤ α → (((A').L : ℕ) : ℝ) ^ 2 * α ≤ cax →
+      SupportedRegularField (A) hG (Yf) X α → AxGood (A) (supportedConfigValue (A) (Yf) X))
     (hComplex : Gg.carrier ≤ Gg.complexified)
     {Ω₁ : Set (Tor (ellT (A).L (A).mT))} {Ω₂ : Set (Tor (ellT (A').L (A').mT))}
     (hΩ₁ : (A).IsWide Ω₁) (hΩ₂ : (A').IsWide Ω₂)
@@ -82,7 +88,7 @@ theorem moved_identity_gen (hGc : IsClosed Gg.mats) (hZX : Yf ⊆ G.X) (hZZ : G.
     (hBl : ∀ c, B c ∈ Gg.lieC) :
     ∀ μ x, x ∈ bondsOf (Yf) μ →
       supportMovedConfig hG (Yf') Ω₂ hΩ₂ (supportedConfigValue (A') (Yf') U₀') V₀' D₂ F₂
-          (G.rowMap hm hm' hmc hmc' Z Z' hZX hΩ hΩX hmM hsm hsm' B) μ (G.τ.map x) =
+          (G.rowMap hm hm' hmc hmc' Z Z' hZX hΩ hΩX hmM hsm hsm' B) (G.τ.σ μ) (G.τ.map x) =
         supportMovedConfig hG (Yf) Ω₁ hΩ₁ (supportedConfigValue (A) (Yf) U₀) V₀ D₁ F₁ B μ x := by
   intro μ x hx
   set r := min r₀ (min r₁ r₂) with hr_def
@@ -98,7 +104,7 @@ theorem moved_identity_gen (hGc : IsClosed Gg.mats) (hZX : Yf ⊆ G.X) (hZZ : G.
   apply Units.ext
   refine extend_real_identity_weighted (G := Gg) hG hGc (fun _ => (1 : ℝ)) (fun _ => zero_le_one) hr0
     (fun X => ((supportMovedConfig hG (Yf') Ω₂ hΩ₂ (supportedConfigValue (A') (Yf') U₀') V₀' D₂ F₂
-      (G.rowMap hm hm' hmc hmc' Z Z' hZX hΩ hΩX hmM hsm hsm' X) μ (G.τ.map x) : Matˣ) : Mat))
+      (G.rowMap hm hm' hmc hmc' Z Z' hZX hΩ hΩX hmM hsm hsm' X) (G.τ.σ μ) (G.τ.map x) : Matˣ) : Mat))
     (fun X => ((supportMovedConfig hG (Yf) Ω₁ hΩ₁ (supportedConfigValue (A) (Yf) U₀) V₀ D₁ F₁ X μ x : Matˣ) : Mat))
     ?_ ?_ ?_ B ?_ hBl
   · intro X hX hXl
@@ -107,7 +113,7 @@ theorem moved_identity_gen (hGc : IsClosed Gg.mats) (hZX : Yf ⊆ G.X) (hZZ : G.
       lt_of_le_of_lt (G.norm_rowMap_le hm hm' hmc hmc' Z Z' hZX hΩ hΩX hmM hsm hsm' X) hX'
     have hrXl : ∀ c', G.rowMap hm hm' hmc hmc' Z Z' hZX hΩ hΩX hmM hsm hsm' X c' ∈ Gg.lieC := fun c' =>
       G.rowMap_mem hm hm' hmc hmc' Z Z' hZX hΩ hΩX hmM hsm hsm' X (fun Y => Y ∈ Gg.lieC) h0C hXl c'
-    exact (supportMovedConfig_analyticAt (Yf') Ω₂ hΩ₂ _ V₀' D₂ F₂ hmv' _ hrX hrXl μ (G.τ.map x)).comp
+    exact (supportMovedConfig_analyticAt (Yf') Ω₂ hΩ₂ _ V₀' D₂ F₂ hmv' _ hrX hrXl (G.τ.σ μ) (G.τ.map x)).comp
       (G.rowMap_analyticAt hm hm' hmc hmc' Z Z' hZX hΩ hΩX hmM hsm hsm' X)
   · intro X hX hXl
     obtain ⟨-, hX, -⟩ := hbox X hX
@@ -116,7 +122,7 @@ theorem moved_identity_gen (hGc : IsClosed Gg.mats) (hZX : Yf ⊆ G.X) (hZZ : G.
     obtain ⟨hX0, hX1, hX2⟩ := hbox X hX
     obtain ⟨α, hα, hαc, hOrb⟩ := hOrbAll X hX0 hX1 hX2 hXr
     exact congrArg Units.val (G.moved_real_point_gen P hm hm' hmc hmc' Z Z' hm₁ hZX hZZ hΩ hΩX hmM hsm hsm' hrad hr
-      hcol hcol' hRM hRM' hAxC hComplex hΩ₁ hΩ₂ U₀ U₀' hax hax' V₀ V₀' hV₀ D₁ F₁ D₂ F₂ hmv hmv' X hX1 hX2 hXr hα
+      hcol hcol' hRM hRM' hAxC hAxG hComplex hΩ₁ hΩ₂ U₀ U₀' hax hax' V₀ V₀' hV₀ D₁ F₁ D₂ F₂ hmv hmv' X hX1 hX2 hXr hα
       hαc hOrb μ x hx)
   · intro i
     exact lt_of_le_of_lt (by simpa using norm_le_pi_norm B i) (lt_min hB0 (lt_min hB hB'))
@@ -138,10 +144,12 @@ theorem moved_identity (hGc : IsClosed Gg.mats) (hZX : Yf ⊆ G.X) (hZZ : G.τ.m
     (hRM : 2 * (A).L ≤ (A).R * (A).L ^ (A).mM) (hRM' : 2 * (A').L ≤ (A').R * (A').L ^ (A').mM)
     {cax : ℝ} (hAxC : ∀ (X : SupportedConfig (A') (Yf') N) (α : ℝ), 0 ≤ α → (((A').L : ℕ) : ℝ) ^ 2 * α ≤ cax →
       SupportedRegularField (A') hG (Yf') X α → AxialTransportData Gg (A') .mean (supportedConfigValue (A') (Yf') X))
+    (hAxG : G.τ.σ = 1 ∨ ∀ (X : SupportedConfig (A) (Yf) N) (α : ℝ), 0 ≤ α → (((A').L : ℕ) : ℝ) ^ 2 * α ≤ cax →
+      SupportedRegularField (A) hG (Yf) X α → AxGood (A) (supportedConfigValue (A) (Yf) X))
     (hComplex : Gg.carrier ≤ Gg.complexified)
     (U V : SupportedConfig (A) (Yf) N) (U' V' : SupportedConfig (A') (Yf') N)
     (hU' : ∀ μ x, x ∈ bondsOf (Yf) μ →
-      supportedConfigValue G.T' (Yf') U' μ (G.τ.map x) = supportedConfigValue G.T (Yf) U μ x)
+      supportedConfigValue G.T' (Yf') U' (G.τ.σ μ) (G.τ.map x) = supportedConfigValue G.T (Yf) U μ x)
     (d : SupportChart hG (M) P hm₁ Z U V) (d' : SupportChart hG (M') (P') hm₁ Z' U' V')
     {r₀ : ℝ} (hOrbAll : ∀ B : LBond (A) → Mat, ‖B‖ < r₀ → ‖B‖ < P.C_d * d.ε₁ → ‖B‖ < P.C_d * d'.ε₁ →
       (∀ c, B c ∈ Gg.lie) →
@@ -152,8 +160,8 @@ theorem moved_identity (hGc : IsClosed Gg.mats) (hZX : Yf ⊆ G.X) (hZZ : G.τ.m
     (B : LBond (A) → Mat) (hB0 : ‖B‖ < r₀) (hB : ‖B‖ < P.C_d * d.ε₁) (hB' : ‖B‖ < P.C_d * d'.ε₁)
     (hBl : ∀ c, B c ∈ Gg.lieC) :
     ∀ μ x, x ∈ bondsOf (Yf) μ →
-      d'.moved (G.rowMap hm hm' hmc hmc' Z Z' hZX hΩ hΩX hmM hsm hsm' B) μ (G.τ.map x) = d.moved B μ x :=
-  G.moved_identity_gen P hm hm' hmc hmc' Z Z' hm₁ hGc hZX hZZ hΩ hΩX hmM hsm hsm' hrad hr hcol hcol' hRM hRM' hAxC
+      d'.moved (G.rowMap hm hm' hmc hmc' Z Z' hZX hΩ hΩX hmM hsm hsm' B) (G.τ.σ μ) (G.τ.map x) = d.moved B μ x :=
+  G.moved_identity_gen P hm hm' hmc hmc' Z Z' hm₁ hGc hZX hZZ hΩ hΩX hmM hsm hsm' hrad hr hcol hcol' hRM hRM' hAxC hAxG
     hComplex d.hΩ d'.hΩ d.U₀ d'.U₀ d.axial d'.axial _ _
     (fun c hc hend => G.layerData_push' hm hm' hmc hmc' Z Z' hZX hΩ hΩX hmM hsm hsm' hrad U hZZ U' hU' c hc hend)
     d.D d.F₀ d'.D d'.F₀ d.move d'.move hOrbAll B hB0 hB hB' hBl

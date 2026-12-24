@@ -1,4 +1,8 @@
-import CoreLean.SBW56
+module
+
+public import CoreLean.SBW56
+
+@[expose] public section
 
 /-! # `lem:scalar-block-inverse-walks`: the series and the block inverse, for one sequence
 

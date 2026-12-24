@@ -1,7 +1,11 @@
-import CoreLean.RemJacGauge
-import CoreLean.RemBprimeMem
-import CoreLean.RetainedUnitCt2Lie
-import CoreLean.RetainedUnitLatticeCmap
+module
+
+public import CoreLean.RemJacGauge
+public import CoreLean.RemBprimeMem
+public import CoreLean.RetainedUnitCt2Lie
+public import CoreLean.RetainedUnitLatticeCmap
+
+@[expose] public section
 
 /-! # `J_c` at a configuration under a gauge transformation with values in `G`
 

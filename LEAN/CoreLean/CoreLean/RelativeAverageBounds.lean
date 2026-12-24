@@ -11,9 +11,13 @@ On a torus, for the bond `(y, y + Le_μ)`:
   radius `‖B‖` about `B`).
 On the reference torus of (viii) the numbers depend on `L` and `N` only.
 -/
-import CoreLean.RelativeAverageRef
-import CoreLean.SchwarzCauchy
-import Mathlib.Analysis.Complex.CauchyIntegral
+module
+
+public import CoreLean.RelativeAverageRef
+public import CoreLean.SchwarzCauchy
+public import Mathlib.Analysis.Complex.CauchyIntegral
+
+@[expose] public section
 
 open Matrix NormedSpace Filter Topology Metric
 open scoped Matrix.Norms.L2Operator

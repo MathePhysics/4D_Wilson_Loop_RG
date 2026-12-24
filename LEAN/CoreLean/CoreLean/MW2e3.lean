@@ -1,4 +1,8 @@
-import CoreLean.MW2e2
+module
+
+public import CoreLean.MW2e2
+
+@[expose] public section
 
 /-! # `lem:minimiser-walks`(iv): the geometry near the first cube of a term
 

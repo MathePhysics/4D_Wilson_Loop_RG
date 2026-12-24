@@ -1,4 +1,8 @@
-import CoreLean.RetainedUnitLatticeFirstBound
+module
+
+public import CoreLean.RetainedUnitLatticeFirstBound
+
+@[expose] public section
 
 /-! # `thm:unit-lattice`(ii), (E6): the entries of the matrix of the form
 

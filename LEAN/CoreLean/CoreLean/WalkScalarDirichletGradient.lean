@@ -1,6 +1,10 @@
-import CoreLean.WalkClippedScalarDerivatives
-import CoreLean.WalkScalarDirichletWeightedSeries
-import CoreLean.WalkUnits
+module
+
+public import CoreLean.WalkClippedScalarDerivatives
+public import CoreLean.WalkScalarDirichletWeightedSeries
+public import CoreLean.WalkUnits
+
+@[expose] public section
 
 /-! The forward derivative of the retained scalar walk series. -/
 

@@ -1,5 +1,9 @@
-import CoreLean.PairDirichletG1Layer
-import CoreLean.RetainedLandauOperatorsStatement
+module
+
+public import CoreLean.PairDirichletG1Layer
+public import CoreLean.RetainedLandauOperatorsStatement
+
+@[expose] public section
 
 /-! Conversion of the weighted layer response to physical minimiser kernels. -/
 

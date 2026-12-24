@@ -1,4 +1,8 @@
-import CoreLean.RetainedWalkUnitsHolder
+module
+
+public import CoreLean.RetainedWalkUnitsHolder
+
+@[expose] public section
 
 /-! The input signed difference in the scalar walk-factor Hölder estimate. -/
 

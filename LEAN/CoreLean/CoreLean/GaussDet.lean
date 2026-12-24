@@ -1,5 +1,9 @@
-import CoreLean.SRSpec
-import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.Determinant
+module
+
+public import CoreLean.SRSpec
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.Determinant
+
+@[expose] public section
 
 /-!
 # The Gaussian integral and the logarithm of the determinant of a form

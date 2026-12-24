@@ -1,5 +1,9 @@
-import CoreLean.LATermRestrict
-import Mathlib.Analysis.Calculus.FDeriv.Symmetric
+module
+
+public import CoreLean.LATermRestrict
+public import Mathlib.Analysis.Calculus.FDeriv.Symmetric
+
+@[expose] public section
 
 /-! # The terms of the parameter expansion do not depend on the order of the variables
 

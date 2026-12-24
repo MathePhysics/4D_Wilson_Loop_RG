@@ -1,7 +1,11 @@
-import CoreLean.WilsonLoop.Core.KernelSymbol
-import CoreLean.WilsonLoop.Core.MinimalSymbol
-import CoreLean.WilsonLoop.Core.MomentumSigma
-import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Pow.Real
+module
+
+public import CoreLean.WilsonLoop.Core.KernelSymbol
+public import CoreLean.WilsonLoop.Core.MinimalSymbol
+public import CoreLean.WilsonLoop.Core.MomentumSigma
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Pow.Real
+
+@[expose] public section
 
 /-!
 # The symbol of the action at small momenta

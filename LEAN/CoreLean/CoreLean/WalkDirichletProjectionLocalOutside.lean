@@ -1,7 +1,11 @@
-import CoreLean.WalkDirichletProjectionFar
-import CoreLean.WalkProjIII
-import CoreLean.WalkProjIIIHelp
-import CoreLean.WalkProjIIIT5
+module
+
+public import CoreLean.WalkDirichletProjectionFar
+public import CoreLean.WalkProjIII
+public import CoreLean.WalkProjIIIHelp
+public import CoreLean.WalkProjIIIT5
+
+@[expose] public section
 
 /-! Reading a clipped projection at blocks outside the inner cube. -/
 

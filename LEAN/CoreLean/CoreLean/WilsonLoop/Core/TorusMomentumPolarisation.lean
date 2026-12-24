@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.Polarisation
-import CoreLean.WilsonLoop.Core.TorusStep
+module
+
+public import CoreLean.WilsonLoop.Core.Polarisation
+public import CoreLean.WilsonLoop.Core.TorusStep
+
+@[expose] public section
 
 /-!
 # The momenta of the torus of `Core/Polarisation.lean` as points of the Euclidean space

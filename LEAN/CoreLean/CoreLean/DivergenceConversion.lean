@@ -10,7 +10,11 @@ weight `1` is the bound `a_{j(y)}²(‖f‖_{∞,Δ̃(y)} + [f]_{β;y}) ≤ c` a
 the seminorm over the pairs of sites of `Δ̃(y)`), and `‖p̃‖_{∞,(-3)} ≤ c`. The configuration is
 `𝐔 = e^{iA'}U` with a gauge field `U` and `eq:regular-complex` (first bound) for `A'`.
 -/
-import CoreLean.ShortestPaths
+module
+
+public import CoreLean.ShortestPaths
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 open Matrix Finset
@@ -71,7 +75,7 @@ lemma six_le_n {j : ℕ} (hj : j ≤ S.k) : 6 * S.L ^ j ≤ n := by
 /-- `a_{j-1}⁻² ≤ L²a_j⁻²`. -/
 lemma inv_sq_prev (j : ℕ) {γ : ℝ} (hγ : 0 ≤ γ) :
     γ / (S.L : ℝ) ^ (2 * (j - 1)) ≤ S.L ^ 2 * γ / (S.L : ℝ) ^ (2 * j) := by
-  have hL := L_pos' S
+  have hL := CoreLean.Blocks.DomSeq.L_pos S
   have hL1 : (1 : ℝ) ≤ S.L := by have := S.three_le_L; exact_mod_cast (by omega : 1 ≤ S.L)
   rw [div_le_div_iff₀ (pow_pos hL _) (pow_pos hL _)]
   have : (S.L : ℝ) ^ (2 * j) ≤ (S.L : ℝ) ^ 2 * (S.L : ℝ) ^ (2 * (j - 1)) := by
@@ -88,7 +92,7 @@ theorem local_holder (hRM : (S.L : ℝ) ≤ S.RM) (A' : Form1 N n) (U : Config N
     (hhol : ∀ j ≤ S.k, HolderAt S U j f (γ / (S.L : ℝ) ^ (2 * j)) β) (y : Site n) :
     LocalHolder S (expMul 1 A' U) y f β (4 * S.L ^ 3 * γ) := by
   have hα0 := alpha_nonneg S hreg
-  have hL := L_pos' S
+  have hL := CoreLean.Blocks.DomSeq.L_pos S
   have hL1 : (1 : ℝ) ≤ S.L := by have := S.three_le_L; exact_mod_cast (by omega : 1 ≤ S.L)
   unfold LocalHolder
   have hy : y ∈ S.Ω (S.sc y) := S.mem_sc y
@@ -253,7 +257,7 @@ theorem ptilde_bound (hRM : (S.L : ℝ) ≤ S.RM) (A' : Form1 N n) (U : Config N
     (hp : ∀ j ≤ S.k, ∀ x ∈ S.Ω j, ∀ μ, ‖p μ x‖ ≤ γ / (S.L : ℝ) ^ (3 * j)) (x : Site n) (μ : Fin 4) :
     (S.L : ℝ) ^ (3 * S.sc x) * ‖ptilde U (expMul 1 A' U) K ψ p μ x‖ ≤ S.L ^ 3 * γ := by
   have hα0 := alpha_nonneg S hreg
-  have hL := L_pos' S
+  have hL := CoreLean.Blocks.DomSeq.L_pos S
   have hL1 : (1 : ℝ) ≤ S.L := by have := S.three_le_L; exact_mod_cast (by omega : 1 ≤ S.L)
   have hx : x ∈ S.Ω (S.sc x) := S.mem_sc x
   have hj : S.sc x ≤ S.k := S.sc_le x
@@ -371,7 +375,7 @@ theorem divergence_conversion (hRM : (S.L : ℝ) ≤ S.RM) (A' : Form1 N n) (U :
     fun x μ => ?_⟩
   have := ptilde_bound S hRM A' U hU hα hreg hγ K ψ p hJ.K_sup (fun j hj x hx => hJ.ψ_sup j hj x hx ())
     hJ.p_sup x μ
-  have hL := L_pos' S
+  have hL := CoreLean.Blocks.DomSeq.L_pos S
   nlinarith [pow_pos hL 3]
 
 end Transports

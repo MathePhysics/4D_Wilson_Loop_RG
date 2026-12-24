@@ -1,4 +1,8 @@
-import Mathlib.Topology.Algebra.Module.Multilinear.Basic
+module
+
+public import Mathlib.Topology.Algebra.Module.Multilinear.Basic
+
+@[expose] public section
 
 /-!
 # Composition of continuous multilinear maps

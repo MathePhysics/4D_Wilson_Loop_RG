@@ -7,8 +7,12 @@ bond `b` of `𝖲` the boundary field is `𝐇(𝐔)(b) = Ad_{τ_{b₋}(𝐔)}�
 (`lem:chain-transport`(i)), and `log(gWg⁻¹) = Ad_g log W`. Then `𝐇(𝐔^w)(b) = Ad_{w(b₋)}𝐇(𝐔)(b)`
 (`boundary_covariance`). The adjoint action is a `MulAction` of the group on the Lie algebra.
 -/
-import Mathlib.Basic.Real.Basic
-import Mathlib.Tactic.Group
+module
+
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Tactic.Group
+
+@[expose] public section
 
 noncomputable section
 

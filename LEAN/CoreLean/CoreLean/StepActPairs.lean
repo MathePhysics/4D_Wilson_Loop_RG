@@ -7,7 +7,11 @@ The factorisation of the activities over a union `Z = Z¹ ∪ Z²` of two sets o
   `Z¹` and of `Z²`, each in one way;
 * `actH_mul`: `𝖧_{𝔊¹ ∪ 𝔊²}(Z¹ ∪ Z²) = 𝖧_{𝔊¹}(Z¹)𝖧_{𝔊²}(Z²)`; `actH_fam`: the product over the components.
 -/
-import CoreLean.StepActProd
+module
+
+public import CoreLean.StepActProd
+
+@[expose] public section
 
 open Set MeasureTheory Filter
 open scoped Classical Matrix Matrix.Norms.L2Operator Topology

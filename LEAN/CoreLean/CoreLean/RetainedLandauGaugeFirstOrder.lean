@@ -1,5 +1,9 @@
-import CoreLean.RetainedLandauGaugeSource
-import CoreLean.RetainedLandauGaugeGreen
+module
+
+public import CoreLean.RetainedLandauGaugeSource
+public import CoreLean.RetainedLandauGaugeGreen
+
+@[expose] public section
 
 /-! The first-order improvement in the a priori Landau bound. -/
 

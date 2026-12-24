@@ -1,5 +1,9 @@
-import CoreLean.RetainedLandauOperatorsFinal
-import CoreLean.RetainedFluctuationPropagatorTheorem
+module
+
+public import CoreLean.RetainedLandauOperatorsFinal
+public import CoreLean.RetainedFluctuationPropagatorTheorem
+
+@[expose] public section
 
 /-! The common constants for the Landau operators and the fluctuation propagator. -/
 
@@ -19,12 +23,6 @@ private theorem decay_le (y p : Bp S) {δ δ' : ℝ} (hδ : δ' ≤ δ) :
     Real.exp (-(δ * dB S y p)) ≤ Real.exp (-(δ' * dB S y p)) :=
   Real.exp_le_exp.mpr (neg_le_neg (mul_le_mul_of_nonneg_right hδ (dB_nonneg S y p)))
 
-omit [NeZero N] in
-private theorem cutoff_le {U V : Config N (SequenceAverages.N0 S)} {y : Bp S} {β M M' : ℝ}
-    {v : Site (SequenceAverages.N0 S) → Mat} (hv : ScalarCutoffHolderBound U V y β v M)
-    (hM : M ≤ M') : ScalarCutoffHolderBound U V y β v M' :=
-  ⟨hv.1.trans hM, hv.2.trans
-    (mul_le_mul_of_nonneg_left hM (Real.rpow_nonneg (mul_pos (a0_pos S) (aB_pos S y)).le _))⟩
 private theorem green_bounds_mono {U V : Config N (SequenceAverages.N0 S)} {F : Module.End ℂ Forms}
     {δ δ' B B' β₀ ε Bβ B'₀ B'β : ℝ} (hδ : δ' ≤ δ) (hB : 0 ≤ B) (hBB' : B ≤ B')
     (hBβ : 0 ≤ Bβ) (hB'₀ : 0 ≤ B'₀) (hB'β : 0 ≤ B'β)
@@ -44,15 +42,15 @@ private theorem green_bounds_mono {U V : Config N (SequenceAverages.N0 S)} {F : 
       fun hs H hH hF => (hg hs H hH hF).trans
         (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left (hExp y p) hB'₀) (add_nonneg hH hM))⟩
   · intro y p β hβ hβ' ζ Z₀ Zβ hZ₀ hZβ hζ b i κ f M hM hs hf
-    exact cutoff_le (h.outputHolder y p β hβ hβ' ζ Z₀ Zβ hZ₀ hZβ hζ b i κ f M hM hs hf)
+    exact CoreLean.WalkLocal.cutoff_holder_mono (h.outputHolder y p β hβ hβ' ζ Z₀ Zβ hZ₀ hZβ hζ b i κ f M hM hs hf)
       (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left (hExp y p) hBβ)
         (mul_nonneg (ha y) (mul_nonneg (add_nonneg hZ₀ hZβ) hM)))
   · intro y p β hβ hβ' ζ Z₀ Zβ hZ₀ hZβ hζ b d i κ f M hM hs hf
     obtain ⟨hv, hg⟩ := h.sourceHolder y p β hβ hβ' ζ Z₀ Zβ hZ₀ hZβ hζ b d i κ f M hM hs hf
-    refine ⟨cutoff_le hv (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left (hExp y p) hBβ)
+    refine ⟨CoreLean.WalkLocal.cutoff_holder_mono hv (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left (hExp y p) hBβ)
       (mul_nonneg (ha y) (mul_nonneg (add_nonneg hZ₀ hZβ) hM))), ?_⟩
     intro hs H hH hF
-    exact cutoff_le (hg hs H hH hF)
+    exact CoreLean.WalkLocal.cutoff_holder_mono (hg hs H hH hF)
       (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left (hExp y p) hB'β)
         (mul_nonneg (add_nonneg hZ₀ hZβ) (add_nonneg hH hM)))
 
@@ -82,7 +80,7 @@ private theorem minimiser_bounds_mono {G : GaugeGroup N} {ΩD : Set (Tor (ellT S
   refine ⟨fun x hx i κ b => (hv x hx i κ b).trans (by gcongr), ?_⟩
   intro β β₀ hb hb' hβ₀ ζ Z₀ Zβ hZ₀ hZβ hζ i κ b
   have hK := hBβ β₀ (hb.trans hb') hβ₀
-  apply cutoff_le (hg β β₀ hb hb' hβ₀ ζ Z₀ Zβ hZ₀ hZβ hζ i κ b)
+  apply CoreLean.WalkLocal.cutoff_holder_mono (hg β β₀ hb hb' hβ₀ ζ Z₀ Zβ hZ₀ hZβ hζ i κ b)
   gcongr
 -- Only the estimates in the four-clause conjunction depend on the two constants.
 theorem retained_landau_operators_at_mono {G : GaugeGroup N} (hG : G.LieInput)

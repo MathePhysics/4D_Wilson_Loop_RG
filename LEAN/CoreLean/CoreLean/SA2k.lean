@@ -1,4 +1,8 @@
-import CoreLean.SA2j
+module
+
+public import CoreLean.SA2j
+
+@[expose] public section
 
 /-! # `lem:space-admissible`, SA2k: the smallness of `q_t`
 

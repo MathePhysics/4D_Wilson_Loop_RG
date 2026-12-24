@@ -1,6 +1,10 @@
-import CoreLean.RetainedTripleFixedPointStatement
-import CoreLean.RetainedDivergenceFixedTranspose
-import CoreLean.RetainedPotentialFormula
+module
+
+public import CoreLean.RetainedTripleFixedPointStatement
+public import CoreLean.RetainedDivergenceFixedTranspose
+public import CoreLean.RetainedPotentialFormula
+
+@[expose] public section
 
 /-! The Lie-valued lifts and their trace bounds in the supported triple. -/
 

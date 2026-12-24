@@ -1,5 +1,9 @@
-import CoreLean.RetainedLandauOperatorsLocal
-import CoreLean.RetainedLandauOperatorsWeightedPair
+module
+
+public import CoreLean.RetainedLandauOperatorsLocal
+public import CoreLean.RetainedLandauOperatorsWeightedPair
+
+@[expose] public section
 
 /-! The transposed-current bound feeds the local quadratic estimate. -/
 

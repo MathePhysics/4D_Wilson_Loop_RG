@@ -1,4 +1,8 @@
-import CoreLean.US15a
+module
+
+public import CoreLean.US15a
+
+@[expose] public section
 
 /-! # `lem:unit-second-entry`, US15b: part (ii) at the walk sequence
 

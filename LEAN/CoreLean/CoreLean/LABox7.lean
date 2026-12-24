@@ -1,6 +1,10 @@
-import CoreLean.LABox6
-import CoreLean.BoxFunction5
-import CoreLean.BoxFunction6
+module
+
+public import CoreLean.BoxFunction5
+public import CoreLean.BoxFunction6
+public import CoreLean.LABox6
+
+@[expose] public section
 
 /-! # The numbers `𝖼^Z` of corresponding boxes, with the sizes and the differentiabilities discharged
 
@@ -46,7 +50,7 @@ variable {Gg : GaugeGroup N} {hG : Gg.LieInput}
 theorem boxInt_map_full_triple (hGc : IsClosed Gg.mats) (hconn : IsConnected (Gg.carrier : Set Matˣ)) (R₀ : SeqDom)
     (P₀ : DerivedConstants hG R₀.L) (hP₀ : P₀.Good) :
     ∃ a c₂₀ c₀ K₀ : ℝ, 0 < a ∧ 0 < c₂₀ ∧ 0 < c₀ ∧ 0 ≤ K₀ ∧
-    ∀ (G : WGrid) {j : ℕ}
+    ∀ (G : WGrid) [G.DirFixed] {j : ℕ}
     (Q : PairSetting hG G.S) (hj : j ≤ G.S.k) (hj' : j ≤ G.S'.k) (hSmM : G.S'.mM = G.S.mM)
     (hmcS : Q.mc ≤ G.S'.mT)
     (Z : Set (Tor (ellT G.S.L G.S.mT))) (Z' : Set (Tor (ellT G.S'.L G.S'.mT)))
@@ -131,7 +135,7 @@ theorem boxInt_map_full_triple (hGc : IsClosed Gg.mats) (hconn : IsConnected (Gg
   obtain ⟨a, c₂₀, C₂₀, c', rB, ha, hc₂₀, -, -, -, hBF⟩ := box_function_term Gg hG hGc hconn R₀ P₀ hP₀
   obtain ⟨c₀, K₀, hc₀, hK₀, hBS⟩ := boxB_line_sizes Gg hG hGc R₀ P₀ hP₀
   refine ⟨a, c₂₀, c₀, K₀, ha, hc₂₀, hc₀, hK₀, ?_⟩
-  intro G j Q hj hj' hSmM hmcS Z Z' c c' hW hWW hΩ hΩX hmM hm₁n hsm hsm' hrad hRM hΩDX hΩDD hΩW R hR1 hbox hRN hRN'
+  intro G _ j Q hj hj' hSmM hmcS Z Z' c c' hW hWW hΩ hΩX hmM hm₁n hsm hsm' hrad hRM hΩDX hΩDD hΩW R hR1 hbox hRN hRN'
     hRR hRrad hRb hRs hRs' hNbig hNbig' hSL hSame hϱ hM hβd nd hnk hnk' hj1 hjn hZ hZ' α₀ α₁ hα₀ hα₁ hα₀a hα₁a E₀ κ
     T T' E E' hET hET' X X' hXl hXl' hfar hfar' z z' hz hz' hXX hXX' hE hX4 h A δA h' A' δA' hhA hAl hhl hAl' hhl' α
     γ hγ hα hαγ hAb hhb hρ2 hρr
@@ -144,7 +148,7 @@ theorem boxInt_map_full_triple (hGc : IsClosed Gg.mats) (hconn : IsConnected (Gg
     fun μ x' hx' => by
       have hx'' : x' ∈ bondsOf (G.τ.map '' (G.T.ef ⁻¹' Z)) μ := by rw [hWW]; exact hx'
       obtain ⟨x, hxZ, rfl⟩ := hx''.1
-      exact ⟨x, (supportBond_map_iff (G := G) hW (hW hxZ) μ).1 hx'', rfl⟩
+      exact ⟨x, (supportBond_map_iff (G := G) hW (hW hxZ) μ).1 (by rw [G.σ_fix μ]; exact hx''), rfl⟩
   have hAb' : ∀ μ x', x' ∈ bondsOf (fineSet G.S' Z') μ → sp G.S'.L G.S'.k j * ‖A' μ x'‖ ≤ α := fun μ x' hx' => by
     obtain ⟨x, hx, rfl⟩ := hpre μ x' hx'
     rw [hsp, (hhA μ x hx).2.1]
@@ -176,7 +180,7 @@ theorem boxInt_map_full_triple (hGc : IsClosed Gg.mats) (hconn : IsConnected (Gg
 theorem boxInt_map_full_pair (hGc : IsClosed Gg.mats) (hconn : IsConnected (Gg.carrier : Set Matˣ)) (R₀ : SeqDom)
     (P₀ : DerivedConstants hG R₀.L) (hP₀ : P₀.Good) :
     ∃ a c₂₀ c₀ K₀ : ℝ, 0 < a ∧ 0 < c₂₀ ∧ 0 < c₀ ∧ 0 ≤ K₀ ∧
-    ∀ (G : WGrid) {j : ℕ}
+    ∀ (G : WGrid) [G.DirFixed] {j : ℕ}
     (Q : PairSetting hG G.S) (hj : j ≤ G.S.k) (hj' : j ≤ G.S'.k) (hSmM : G.S'.mM = G.S.mM)
     (hmcS : Q.mc ≤ G.S'.mT)
     (Z : Set (Tor (ellT G.S.L G.S.mT))) (Z' : Set (Tor (ellT G.S'.L G.S'.mT)))
@@ -257,7 +261,7 @@ theorem boxInt_map_full_pair (hGc : IsClosed Gg.mats) (hconn : IsConnected (Gg.c
   obtain ⟨a, c₁₅, c₂₀, C₂₀, rB, ha, -, hc₂₀, -, -, hBF⟩ := box_function_action Gg hG hGc hconn R₀ P₀ hP₀
   obtain ⟨c₀, K₀, hc₀, hK₀, hBS⟩ := boxB_line_sizes Gg hG hGc R₀ P₀ hP₀
   refine ⟨a, c₂₀, c₀, K₀, ha, hc₂₀, hc₀, hK₀, ?_⟩
-  intro G j Q hj hj' hSmM hmcS Z Z' c c' hW hWW hΩ hΩX hmM hm₁n hsm hsm' hrad hRM hΩDX hΩDD hΩW R hR1 hbox hRN hRN'
+  intro G _ j Q hj hj' hSmM hmcS Z Z' c c' hW hWW hΩ hΩX hmM hm₁n hsm hsm' hrad hRM hΩDX hΩDD hΩW R hR1 hbox hRN hRN'
     hRR hRrad hRb hRs hRs' hNbig hNbig' hSL hSame hϱ hM hβd nd hnk hnk' hj1 hjn hZ hZ' α₀ α₁ hα₀ hα₁ hα₀a hα₁a E E'
     z hfar hfar' hdeep hcs hcs' hX3 h A δA h' A' δA' hhA hAl hhl hAl' hhl' α γ hγ hα hαγ hAb hhb hρ2 hρr
   -- the second setting
@@ -269,7 +273,7 @@ theorem boxInt_map_full_pair (hGc : IsClosed Gg.mats) (hconn : IsConnected (Gg.c
     fun μ x' hx' => by
       have hx'' : x' ∈ bondsOf (G.τ.map '' (G.T.ef ⁻¹' Z)) μ := by rw [hWW]; exact hx'
       obtain ⟨x, hxZ, rfl⟩ := hx''.1
-      exact ⟨x, (supportBond_map_iff (G := G) hW (hW hxZ) μ).1 hx'', rfl⟩
+      exact ⟨x, (supportBond_map_iff (G := G) hW (hW hxZ) μ).1 (by rw [G.σ_fix μ]; exact hx''), rfl⟩
   have hAb' : ∀ μ x', x' ∈ bondsOf (fineSet G.S' Z') μ → sp G.S'.L G.S'.k j * ‖A' μ x'‖ ≤ α := fun μ x' hx' => by
     obtain ⟨x, hx, rfl⟩ := hpre μ x' hx'
     rw [hsp, (hhA μ x hx).2.1]

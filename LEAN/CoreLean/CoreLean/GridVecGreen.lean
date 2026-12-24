@@ -1,4 +1,9 @@
-import CoreLean.GridLocalLayer
+module
+
+public import CoreLean.GridRDtrans
+public import CoreLean.GridLocalLayer
+
+@[expose] public section
 
 /-! # The vector Green function of the local sequence of a cube under grid maps
 
@@ -24,13 +29,14 @@ def GridMap.transportF1L (τ : GridMap T T' n X) (Y : Set (Site (SequenceAverage
   toFun A := τ.transportF1 Y A
   map_add' A B := by
     funext μ
-    exact map_add (τ.transportL Y) (A μ) (B μ)
+    exact map_add (τ.transportL Y) (A _) (B _)
   map_smul' c A := by
     funext μ
-    exact map_smul (τ.transportL Y) c (A μ)
+    exact map_smul (τ.transportL Y) c (A _)
 
 lemma GridMap.transportF1L_apply (τ : GridMap T T' n X) (Y : Set (Site (SequenceAverages.N0 T)))
-    (A : Form1 N (SequenceAverages.N0 T)) (μ : Fin 4) : τ.transportF1L Y A μ = τ.transportL Y (A μ) := rfl
+    (A : Form1 N (SequenceAverages.N0 T)) (μ : Fin 4) : τ.transportF1L Y A (τ.σ μ) = τ.transportL Y (A μ) :=
+  GridMap.transportF1_apply τ Y A μ
 
 /-- The transport on `Ω ⊆ X` of a function supported in `Ω` is its transport on `X`. -/
 lemma GridMap.transportL_eq_X (τ : GridMap T T' n X) {Ω : Set (Site (SequenceAverages.N0 T))}
@@ -66,10 +72,10 @@ theorem GridMap.cinv_map_F1 [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (τ 
     {Ω : Set (Site (SequenceAverages.N0 T))} {Ω' : Set (Site (SequenceAverages.N0 T'))} (hΩX : Ω ⊆ X)
     (hΩmap : ∀ x ∈ Ω, τ.map x ∈ Ω') (hΩ' : ∀ y ∈ Ω', ∃ x ∈ Ω, τ.map x = y)
     (hstep : ∀ x ∈ Ω, ∀ μ, x + unit (SequenceAverages.N0 T) μ ∈ X ∧
-      τ.map (x + unit (SequenceAverages.N0 T) μ) = τ.map x + unit (SequenceAverages.N0 T') μ)
+      τ.map (x + unit (SequenceAverages.N0 T) μ) = τ.map x + unit (SequenceAverages.N0 T') (τ.σ μ))
     {Top : Module.End ℂ (Form1 N (SequenceAverages.N0 T))} {Top' : Module.End ℂ (Form1 N (SequenceAverages.N0 T'))}
     (hpt : ∀ x ∈ Ω, ∀ v μ, x + unit (SequenceAverages.N0 T) μ ∈ Ω →
-      Top' (τ.transportF1L Ω (SequenceOperators.piF1 hG Ω v)) μ (τ.map x) =
+      Top' (τ.transportF1L Ω (SequenceOperators.piF1 hG Ω v)) (τ.σ μ) (τ.map x) =
         Top (SequenceOperators.piF1 hG Ω v) μ x)
     (g : Form1 N (SequenceAverages.N0 T)) :
     τ.transportF1L Ω (cinv (SequenceOperators.piF1 hG Ω) Top g) =
@@ -79,7 +85,7 @@ theorem GridMap.cinv_map_F1 [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (τ 
       y ∉ Ω' → τ.transportL Ω f y = 0 := fun f y hy =>
     τ.transportL_nmem f fun ⟨x, ⟨hxΩ, _⟩, hxy⟩ => hy (hxy ▸ hΩmap x hxΩ)
   -- the bonds of `Ω` and of `Ω'` correspond
-  have hbond : ∀ x ∈ Ω, ∀ μ, (τ.map x ∈ Ω' ∧ τ.map x + unit (SequenceAverages.N0 T') μ ∈ Ω' ↔
+  have hbond : ∀ x ∈ Ω, ∀ μ, (τ.map x ∈ Ω' ∧ τ.map x + unit (SequenceAverages.N0 T') (τ.σ μ) ∈ Ω' ↔
       x ∈ Ω ∧ x + unit (SequenceAverages.N0 T) μ ∈ Ω) := fun x hx μ => by
     obtain ⟨hxe, hτe⟩ := hstep x hx μ
     constructor
@@ -97,7 +103,8 @@ theorem GridMap.cinv_map_F1 [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (τ 
       SequenceOperators.piF1 hG Ω' v := SequenceOperators.piF1_idem hG Ω'
   refine cinv_transport_gen (τ.transportF1L Ω) hP hP' (fun v => ?_) (fun v => ?_) (fun w hw => ?_)
     (fun u hu h0 => ?_) g
-  · funext μ y
+  · funext μ' y
+    obtain ⟨μ, rfl⟩ := τ.σ.surjective μ'
     rw [τ.transportF1L_apply, piF1_apply]
     by_cases hy : y ∈ Ω'
     · obtain ⟨x, hx, rfl⟩ := hΩ' y hy
@@ -106,8 +113,9 @@ theorem GridMap.cinv_map_F1 [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (τ 
       · rw [ite_eq_left_of_eq_true _ _ (eq_true hb), ite_eq_left_of_eq_true _ _ (eq_true ((hbond x hx μ).2 hb))]
       · rw [ite_eq_right_of_eq_false _ _ (eq_false hb),
           ite_eq_right_of_eq_false _ _ (eq_false fun h => hb ((hbond x hx μ).1 h))]
-    · rw [hoff _ y hy, ite_eq_right_of_eq_false _ _ (eq_false (hoffb y hy μ))]
-  · funext μ y
+    · rw [hoff _ y hy, ite_eq_right_of_eq_false _ _ (eq_false (hoffb y hy _))]
+  · funext μ' y
+    obtain ⟨μ, rfl⟩ := τ.σ.surjective μ'
     rw [piF1_apply, τ.transportF1L_apply]
     by_cases hy : y ∈ Ω'
     · obtain ⟨x, hx, rfl⟩ := hΩ' y hy
@@ -117,9 +125,10 @@ theorem GridMap.cinv_map_F1 [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (τ 
           hpt x hx v μ hb.2]
       · rw [ite_eq_right_of_eq_false _ _ (eq_false hb),
           ite_eq_right_of_eq_false _ _ (eq_false fun h => hb ((hbond x hx μ).1 h))]
-    · rw [hoff _ y hy, ite_eq_right_of_eq_false _ _ (eq_false (hoffb y hy μ))]
-  · refine ⟨SequenceOperators.piF1 hG Ω (fun μ x => w μ (τ.map x)), hP _, ?_⟩
-    funext μ y
+    · rw [hoff _ y hy, ite_eq_right_of_eq_false _ _ (eq_false (hoffb y hy _))]
+  · refine ⟨SequenceOperators.piF1 hG Ω (fun μ x => w (τ.σ μ) (τ.map x)), hP _, ?_⟩
+    funext μ' y
+    obtain ⟨μ, rfl⟩ := τ.σ.surjective μ'
     rw [τ.transportF1L_apply]
     by_cases hy : y ∈ Ω'
     · obtain ⟨x, hx, rfl⟩ := hΩ' y hy
@@ -130,10 +139,11 @@ theorem GridMap.cinv_map_F1 [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (τ 
       · rw [ite_eq_left_of_eq_true _ _ (eq_true hb), ite_eq_left_of_eq_true _ _ (eq_true ((hbond x hx μ).2 hb))]
       · rw [ite_eq_right_of_eq_false _ _ (eq_false hb),
           ite_eq_right_of_eq_false _ _ (eq_false fun h => hb ((hbond x hx μ).1 h))]
-    · rw [hoff _ y hy, ← hw, piF1_apply, ite_eq_right_of_eq_false _ _ (eq_false (hoffb y hy μ))]
+    · rw [hoff _ y hy, ← hw, piF1_apply, ite_eq_right_of_eq_false _ _ (eq_false (hoffb y hy _))]
   · funext μ x
     by_cases hx : x ∈ Ω
-    · have h1 : τ.transportF1L Ω u μ (τ.map x) = u μ x := τ.transportL_map_mem _ (hΩX hx) hx
+    · have h1 : τ.transportF1L Ω u (τ.σ μ) (τ.map x) = u μ x := by
+        rw [τ.transportF1L_apply]; exact τ.transportL_map_mem _ (hΩX hx) hx
       rw [← h1, h0]
       rfl
     · rw [← hu, piF1_apply, ite_eq_right_of_eq_false _ _
@@ -224,7 +234,7 @@ theorem deltaAD_pt [NeZero N] {GG : GaugeGroup N} (hG : GG.LieInput) {U : Config
         (Complex.ofReal_ne_zero.2 (SequenceAverages.a0_pos (G.DL' q (G.hjT' hq)).toSeqDom).ne')
         (G.τ.transportF1L (ballC (T := G.T) (hM := G.hM) (hR := G.hR) q ((G.DL q (G.hjT hq)).ρ 0))
           (SequenceOperators.piF1 hG (ballC (T := G.T) (hM := G.hM) (hR := G.hR) q ((G.DL q (G.hjT hq)).ρ 0)) v))
-        μ (G.τ.map x) =
+        (G.τ.σ μ) (G.τ.map x) =
       SFBounds.DeltaAD (G.DL q (G.hjT hq)).toSeqDom hG (fun _ => True)
         (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) U 1
         (ballC (T := G.T) (hM := G.hM) (hR := G.hR) q ((G.DL q (G.hjT hq)).ρ 0))
@@ -251,43 +261,47 @@ theorem deltaAD_pt [NeZero N] {GG : GaugeGroup N} (hG : GG.LieInput) {U : Config
     (G.ball_facts hq (hAΩ ρ z hz)).2.2.2.1
   have hJ : G.τ.transportF1L Ω A = G.τ.transportF1 G.X A := by
     funext ρ
-    exact G.τ.transportL_eq_X (A ρ) fun z hz => by
+    exact G.τ.transportL_eq_X (A _) fun z hz => by
       by_contra h0
-      exact hz (hAΩ ρ z h0)
+      exact hz (hAΩ _ z h0)
   have hxX := hΩX hx
   have hxeX := hΩX hxe
   obtain ⟨-, -, -, hxc, hboxx⟩ := G.ball_facts hq hx
-  have hU : U' μ (G.τ.map x) = U μ x := by
-    have := (hboxx 0 (fun i => by simp)).2 μ
+  have hU : U' (G.τ.σ μ) (G.τ.map x) = U μ x := by
+    have := (hboxx 0 (fun i => by simp)).2.1 μ
     rwa [ofs_zero] at this
-  have hτe : G.τ.map (x + unit (SequenceAverages.N0 G.T) μ) = G.τ.map x + unit (SequenceAverages.N0 G.T') μ := by
+  have hτe : G.τ.map (x + unit (SequenceAverages.N0 G.T) μ) = G.τ.map x + unit (SequenceAverages.N0 G.T') (G.τ.σ μ) := by
     have hw : ∀ i, |(Pi.single μ (1 : ℤ) : Fin 4 → ℤ) i| ≤ 1 := fun i => abs_single_le_one μ i (c := 1) (by simp)
     rw [add_unit_eq_ofs, add_unit_eq_ofs]
     have hbx := G.box_gen hq hxc (r := 1) (by omega)
-    exact G.τ.map_ofs hxX (hbx _ hw).1 (fun i => by have := hw i; omega) (fun i => by have := hw i; omega)
+    exact (G.τ.map_ofs hxX (hbx _ hw).1 (fun i => by have := hw i; omega) (fun i => by have := hw i; omega)).trans
+      (congrArg (ofs (G.τ.map x)) (single_comp_symm G.τ.σ μ 1))
   have ha0 : ((SequenceAverages.a0 (G.DL' q (G.hjT' hq)).toSeqDom : ℝ) : ℂ) =
       ((SequenceAverages.a0 (G.DL q (G.hjT hq)).toSeqDom : ℝ) : ℂ) := G.a0_eq
   set a : ℂ := ((SequenceAverages.a0 (G.DL q (G.hjT hq)).toSeqDom : ℝ) : ℂ) with hadef
   have ha : a ≠ 0 := Complex.ofReal_ne_zero.2 (SequenceAverages.a0_pos (G.DL q (G.hjT hq)).toSeqDom).ne'
   -- the Hessian
-  have e1 : hessOp a hG U' (G.τ.transportF1 G.X A) μ (G.τ.map x) = hessOp a hG U A μ x := by
+  have e1 : hessOp a hG U' (G.τ.transportF1 G.X A) (G.τ.σ μ) (G.τ.map x) = hessOp a hG U A μ x := by
     have h := G.hessOp_transport hG a ha hq (G.Rd q.1 : ℤ) hRd0 (by omega) (by omega) (by omega) A
       (fun ρ y hy => hAn ρ y hy)
-    exact (congrFun (congrFun h μ) (G.τ.map x)).trans (G.τ.transportL_map_mem _ hxX hxX)
+    exact (congrFun (congrFun h (G.τ.σ μ)) (G.τ.map x)).trans
+      ((congrFun (GridMap.transportF1_apply G.τ G.X _ μ) (G.τ.map x)).trans (G.τ.transportL_map_mem _ hxX hxX))
   -- the constraint operator
   have e3 : SequenceAverages.constraintOp (G.DL' q (G.hjT' hq)).toSeqDom (fun _ => True)
-        (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) U' ((1 : ℝ) : ℂ) (G.τ.transportF1 G.X A) μ (G.τ.map x) =
+        (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) U' ((1 : ℝ) : ℂ) (G.τ.transportF1 G.X A) (G.τ.σ μ) (G.τ.map x) =
       SequenceAverages.constraintOp (G.DL q (G.hjT hq)).toSeqDom (fun _ => True)
         (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) U ((1 : ℝ) : ℂ) A μ x := by
     have h := G.constraintOpL_transport hq hρd ((1 : ℝ) : ℂ) A hAn
-    exact (congrFun (congrFun h μ) (G.τ.map x)).trans (G.τ.transportL_map_mem _ hxX hxX)
+    exact (congrFun (congrFun h (G.τ.σ μ)) (G.τ.map x)).trans
+      ((congrFun (GridMap.transportF1_apply G.τ G.X _ μ) (G.τ.map x)).trans (G.τ.transportL_map_mem _ hxX hxX))
   -- `D^*` at the sites of the ball
   have hDs : ∀ z ∈ Ω, Ds1 a U' (G.τ.transportF1 G.X A) (G.τ.map z) = Ds1 a U A z := fun z hz => by
     obtain ⟨hzX, -, -, hzc, -⟩ := G.ball_facts hq hz
     have hbz := G.box_gen hq hzc (r := ((2 : ℕ) : ℤ)) (by omega)
-    refine Ds1_agree a (G.τ.agreeOn_of_box hzX hbz (by omega) (by omega)) fun w hw ρ => ?_
+    refine Ds1_agreeP a (G.τ.agreeP_of_box hzX hbz (by omega) (by omega)) fun w hw ρ => ?_
     have hw2 : ∀ i, |w i| ≤ ((2 : ℕ) : ℤ) := fun i => (hw i).trans (by norm_num)
-    rw [← G.τ.map_ofs hzX (hbz w hw2).1 (fun i => by have := hw2 i; omega) (fun i => by have := hw2 i; omega)]
+    rw [← G.τ.map_ofs hzX (hbz w hw2).1 (fun i => by have := hw2 i; omega) (fun i => by have := hw2 i; omega),
+      GridMap.transportF1_apply]
     exact G.τ.transportL_map_mem (A ρ) (hbz w hw2).1 (hbz w hw2).1
   have hP0 : SequenceOperators.piF0 hG Ω' (Ds1 a U' (G.τ.transportF1 G.X A)) =
       G.τ.transportL Ω (SequenceOperators.piF0 hG Ω (Ds1 a U A)) := by
@@ -309,27 +323,27 @@ theorem deltaAD_pt [NeZero N] {GG : GaugeGroup N} (hG : GG.LieInput) {U : Config
         (RsD_P0 (G.DL q (G.hjT hq)).toSeqDom hG _ _ U 1 Ω _).symm)))
   -- `D R_D D^*`
   have e2 : D0 a U' (SFBounds.RsD (G.DL' q (G.hjT' hq)).toSeqDom hG (fun _ => True)
-        (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) U' 1 Ω' (Ds1 a U' (G.τ.transportF1 G.X A))) μ (G.τ.map x) =
+        (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) U' 1 Ω' (Ds1 a U' (G.τ.transportF1 G.X A))) (G.τ.σ μ) (G.τ.map x) =
       D0 a U (SFBounds.RsD (G.DL q (G.hjT hq)).toSeqDom hG (fun _ => True)
         (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) U 1 Ω (Ds1 a U A)) μ x := by
     rw [hR]
     set h := SFBounds.RsD (G.DL q (G.hjT hq)).toSeqDom hG (fun _ => True)
       (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) U 1 Ω (Ds1 a U A) with hhdef
-    show a⁻¹ • (Ad (U' μ (G.τ.map x)) (G.τ.transportL Ω h (G.τ.map x + unit (SequenceAverages.N0 G.T') μ)) -
+    show a⁻¹ • (Ad (U' (G.τ.σ μ) (G.τ.map x)) (G.τ.transportL Ω h (G.τ.map x + unit (SequenceAverages.N0 G.T') (G.τ.σ μ))) -
         G.τ.transportL Ω h (G.τ.map x)) = a⁻¹ • (Ad (U μ x) (h (x + unit (SequenceAverages.N0 G.T) μ)) - h x)
     rw [hU, ← hτe, G.τ.transportL_map_mem h hxeX hxe, G.τ.transportL_map_mem h hxX hx]
   have hsplit : ∀ (S : SeqDom) (U₀ : Config N (SequenceAverages.N0 S)) (Ω₀ : Set (Site (SequenceAverages.N0 S)))
-      (ha₀ : ((SequenceAverages.a0 S : ℝ) : ℂ) ≠ 0) (B : Form1 N (SequenceAverages.N0 S)) (y : Site (SequenceAverages.N0 S)),
+      (ha₀ : ((SequenceAverages.a0 S : ℝ) : ℂ) ≠ 0) (B : Form1 N (SequenceAverages.N0 S)) (μ : Fin 4) (y : Site (SequenceAverages.N0 S)),
       SFBounds.DeltaAD S hG (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) U₀ 1 Ω₀ ha₀ B μ y =
         hessOp ((SequenceAverages.a0 S : ℝ) : ℂ) hG U₀ B μ y +
           D0 ((SequenceAverages.a0 S : ℝ) : ℂ) U₀ (SFBounds.RsD S hG (fun _ => True)
             (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) U₀ 1 Ω₀ (Ds1 ((SequenceAverages.a0 S : ℝ) : ℂ) U₀ B)) μ y +
           SequenceAverages.constraintOp S (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) U₀
-            ((1 : ℝ) : ℂ) B μ y := fun _ _ _ _ _ _ => rfl
+            ((1 : ℝ) : ℂ) B μ y := fun _ _ _ _ _ _ _ => rfl
   refine (hsplit (G.DL' q (G.hjT' hq)).toSeqDom U' Ω'
     (Complex.ofReal_ne_zero.2 (SequenceAverages.a0_pos (G.DL' q (G.hjT' hq)).toSeqDom).ne')
-    (G.τ.transportF1L Ω A) (G.τ.map x)).trans (Eq.trans ?_ (hsplit (G.DL q (G.hjT hq)).toSeqDom U Ω
-      (Complex.ofReal_ne_zero.2 (SequenceAverages.a0_pos (G.DL q (G.hjT hq)).toSeqDom).ne') A x).symm)
+    (G.τ.transportF1L Ω A) (G.τ.σ μ) (G.τ.map x)).trans (Eq.trans ?_ (hsplit (G.DL q (G.hjT hq)).toSeqDom U Ω
+      (Complex.ofReal_ne_zero.2 (SequenceAverages.a0_pos (G.DL q (G.hjT hq)).toSeqDom).ne') A μ x).symm)
   rw [ha0, hJ]
   exact congrArg₂ (· + ·) (congrArg₂ (· + ·) e1 e2) e3
 
@@ -345,7 +359,7 @@ lemma ball_step {U : Config N (SequenceAverages.N0 G.T)} {U' : Config N (Sequenc
     (hρd : (G.Rd q.1 : ℤ) + 2 * ((G.S.L ^ (G.mw + (q.1 : ℕ)) : ℕ) : ℤ) ≤ G.ρB q.1) {x : Site (SequenceAverages.N0 G.T)}
     (hx : x ∈ ballC (T := G.T) (hM := G.hM) (hR := G.hR) q ((G.DL q (G.hjT hq)).ρ 0)) (μ : Fin 4) :
     x + unit (SequenceAverages.N0 G.T) μ ∈ G.X ∧
-      G.τ.map (x + unit (SequenceAverages.N0 G.T) μ) = G.τ.map x + unit (SequenceAverages.N0 G.T') μ := by
+      G.τ.map (x + unit (SequenceAverages.N0 G.T) μ) = G.τ.map x + unit (SequenceAverages.N0 G.T') (G.τ.σ μ) := by
   have hNB := G.hNB _ hq.2.2.1
   have hNB' := G.hNB' _ hq.2.2.1
   have hP12 := G.P_ge_12 q.1
@@ -356,7 +370,8 @@ lemma ball_step {U : Config N (SequenceAverages.N0 G.T)} {U' : Config N (Sequenc
   have hbx := G.box_gen hq hxc (r := 1) (by omega)
   rw [add_unit_eq_ofs, add_unit_eq_ofs]
   exact ⟨(hbx _ hw).1,
-    G.τ.map_ofs hxX (hbx _ hw).1 (fun i => by have := hw i; omega) (fun i => by have := hw i; omega)⟩
+    (G.τ.map_ofs hxX (hbx _ hw).1 (fun i => by have := hw i; omega) (fun i => by have := hw i; omega)).trans
+      (congrArg (ofs (G.τ.map x)) (single_comp_symm G.τ.σ μ 1))⟩
 
 /-- **The vector Green function `G_□` of a cube with `CubeOK` under the transport on its ball**:
 `J_Ω G_□ = G_{τ□} J_Ω`, in both invertibility cases. -/

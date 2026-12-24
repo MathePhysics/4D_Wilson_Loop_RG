@@ -6,8 +6,12 @@ uniform form `HDFD2_le` (`m₁a_j ≤ K₁`, `m₂a_j² ≤ K₂`, `j(y') ≤ j(
 
 * `HDFD_fac`.
 -/
-import CoreLean.WalkSecH2
-import CoreLean.WalkUnitsSecH
+module
+
+public import CoreLean.WalkSecH2
+public import CoreLean.WalkUnitsSecH
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

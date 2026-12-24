@@ -1,6 +1,10 @@
-import CoreLean.PropagatorsCorGaugeTrivialVectorSecondL2
-import CoreLean.WalkClippedVectorSourceHolder
-import CoreLean.PropagatorsCorGaugeTrivialMixed
+module
+
+public import CoreLean.PropagatorsCorGaugeTrivialVectorSecondL2
+public import CoreLean.WalkClippedVectorSourceHolder
+public import CoreLean.PropagatorsCorGaugeTrivialMixed
+
+@[expose] public section
 
 /-! Physical pointwise vector Green estimates at a gauge-trivial background. -/
 
@@ -140,7 +144,7 @@ theorem retained_vector_plain_pointwise_of_gauge_trivial (R : SeqDom) (G : Gauge
   have hC : 0 ≤ C := by exact mul_nonneg (by positivity) (le_max_left _ _)
   have hCB : C ≤ B := le_max_left _ _
   refine ⟨m, hmB.trans (le_max_left _ _), c / (R.L : ℝ) ^ 2, r, B,
-    div_pos hc (pow_pos (L_pos R) _), hr, hC.trans hCB, ?_⟩
+    div_pos hc (pow_pos (CoreLean.SFBox.SeqDomBox.L_pos' R) _), hr, hC.trans hCB, ?_⟩
   intro S hSL hm hR ΩD hWide u hu A α hα hSmall hAc hA Ω V F
   obtain ⟨hmB, hmI, hmL⟩ : mB ≤ S.mM ∧ mI ≤ S.mM ∧ mL ≤ S.mM := by
     simpa only [m, max_le_iff] using hm
@@ -153,7 +157,7 @@ theorem retained_vector_plain_pointwise_of_gauge_trivial (R : SeqDom) (G : Gauge
   obtain ⟨hX, hXc, hCfg⟩ := gauge_trivial_relative_field G hGc hG hconn Ω u hu A hα hAc hA
   have hα' : (S.L : ℝ) ^ 2 * α ≤ c := by
     rw [hSL, mul_comm]
-    exact (le_div_iff₀ (pow_pos (L_pos R) _)).mp hSmall
+    exact (le_div_iff₀ (pow_pos (CoreLean.SFBox.SeqDomBox.L_pos' R) _)).mp hSmall
   have hReg : RegFieldOn S Ω X c := ⟨fun j x i hx h₀ h₁ =>
     (hX.hA j x i hx h₀ h₁).trans (mul_le_mul_of_nonneg_right hα' (by positivity)),
     fun j x i k hx hx' h₀ h₁ =>
@@ -398,7 +402,7 @@ theorem retained_vector_mixed_pointwise_of_gauge_trivial (R : SeqDom) (G : Gauge
   let r := (7 / 8 : ℝ) * ρ
   have hr : 0 < r := mul_pos (by norm_num) (dsf1_pos R N)
   refine ⟨m, hmB.trans (le_max_left _ _), c / (R.L : ℝ) ^ 2, r,
-    div_pos hc (pow_pos (L_pos R) _), hr, ?_⟩
+    div_pos hc (pow_pos (CoreLean.SFBox.SeqDomBox.L_pos' R) _), hr, ?_⟩
   intro ε hε _
   let β := min ε (1 / 2)
   have hβ : 0 < β := lt_min hε (by norm_num)
@@ -428,7 +432,7 @@ theorem retained_vector_mixed_pointwise_of_gauge_trivial (R : SeqDom) (G : Gauge
   obtain ⟨hX, hXc, hCfg⟩ := gauge_trivial_relative_field G hGc hG hconn Ω u hu A hα hAc hA
   have hα' : (S.L : ℝ) ^ 2 * α ≤ c := by
     rw [hSL, mul_comm]
-    exact (le_div_iff₀ (pow_pos (L_pos R) _)).mp hSmall
+    exact (le_div_iff₀ (pow_pos (CoreLean.SFBox.SeqDomBox.L_pos' R) _)).mp hSmall
   have hReg : RegFieldOn S Ω X c := ⟨fun j x i hx h₀ h₁ =>
     (hX.hA j x i hx h₀ h₁).trans (mul_le_mul_of_nonneg_right hα' (by positivity)),
     fun j x i k hx hx' h₀ h₁ =>
@@ -470,7 +474,7 @@ theorem retained_vector_mixed_pointwise_of_gauge_trivial (R : SeqDom) (G : Gauge
       change ‖Ad (u z)⁻¹ (K ν k z)‖ ≤ M
       rw [SupportCont.opNorm_Ad_unitary (G.unitary _ (G.carrier.inv_mem (hu z)))]
       simpa only [K, Pi.single_eq_same] using hJ k z
-    · simpa [Kg, K, Pi.single_eq_of_ne hj, AdF1, Ad, hs_zero'] using hM
+    · simpa [Kg, K, Pi.single_eq_of_ne hj, AdF1, Ad, CoreLean.SupportCont.hs_zero] using hM
   have hKgMod (j k : Fin 4) (z z' : Site[S]) (hzz' : (Blocks.d1 z z' : ℝ) ≤ aB S p) :
       hs (Kg j k z - Kg j k z') ≤ H * ((Blocks.d1 z z' : ℝ) / aB S p) ^ β := by
     by_cases hj : j = ν
@@ -480,7 +484,7 @@ theorem retained_vector_mixed_pointwise_of_gauge_trivial (R : SeqDom) (G : Gauge
       exact gauge_trivial_source_modulus G u hu p (J k) (min_le_left _ _) hβ hH
         (hHolder k) z z' hzz'
     · have hz (q : Site[S]) : Kg j k q = 0 := by simp [Kg, K, Pi.single_eq_of_ne hj, AdF1, Ad]
-      simp only [hz, sub_self, hs_zero']
+      simp only [hz, sub_self, CoreLean.SupportCont.hs_zero]
       exact mul_nonneg hH (Real.rpow_nonneg
         (div_nonneg (Nat.cast_nonneg _) (aB_pos S p).le) _)
   have hΓ : 0 ≤ 2 * M := mul_nonneg (by norm_num) hM

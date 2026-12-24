@@ -11,7 +11,11 @@ box, and then `φ(z) ≤ L`).
 * `d1_castS_le`: `|castS n - castS n'|₁ ≤ |n - n'|₁`;
 * `SFBHyp.diff_bound_g`, `SFBHyp.cov_bound_g` (with the covariant difference).
 -/
-import CoreLean.SFL2Torus
+module
+
+public import CoreLean.SFL2Torus
+
+@[expose] public section
 
 open Finset Matrix
 open scoped Matrix.Norms.L2Operator

@@ -1,5 +1,9 @@
-import CoreLean.RemVQuadDef
-import CoreLean.RemVCongr
+module
+
+public import CoreLean.RemVQuadDef
+public import CoreLean.RemVCongr
+
+@[expose] public section
 
 /-! # The local terms read `A` on the bonds of `𝖻'^*` only
 

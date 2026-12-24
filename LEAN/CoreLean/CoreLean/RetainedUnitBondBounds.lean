@@ -1,4 +1,8 @@
-import CoreLean.RetainedUnitBondTrivial
+module
+
+public import CoreLean.RetainedUnitBondTrivial
+
+@[expose] public section
 
 /-!
 # A bounded holomorphic function of the field and of the fluctuation

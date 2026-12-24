@@ -1,4 +1,8 @@
-import CoreLean.MW4c1b
+module
+
+public import CoreLean.MW4c1b
+
+@[expose] public section
 
 /-! # `lem:minimiser-walks`(iv) on one sequence, with the frames at the cubes of `𝒟`
 

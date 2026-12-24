@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.Core.LinearSize
+module
+
+public import CoreLean.WilsonLoop.Core.LinearSize
+
+@[expose] public section
 
 /-!
 # Boxes of cubes, the filling of a union of cubes, and the cascade of a step

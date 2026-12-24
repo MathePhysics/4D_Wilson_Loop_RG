@@ -1,5 +1,9 @@
-import CoreLean.P3B20
-import CoreLean.MovedPlaquette
+module
+
+public import CoreLean.P3B20
+public import CoreLean.MovedPlaquette
+
+@[expose] public section
 
 /-! # `lem:layer-pair`(i), P3B21: the plaquettes of `𝐔^Y` at the plaquettes of `Y^{∼-1}`
 
@@ -23,18 +27,11 @@ open Lattices SeqDom SequenceAverages SequenceIndex SequenceOperators LatticePat
 variable {N : ℕ} [NeZero N]
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
-theorem a0_le_vectorBlockSpacing (S : SeqDom) (x : Site (SequenceAverages.N0 S)) :
-    SequenceAverages.a0 S ≤ vectorBlockSpacing S x := by
-  unfold vectorBlockSpacing
-  have : (1 : ℝ) ≤ (S.L : ℝ) ^ S.toDomSeq.sc x := one_le_pow₀ (by exact_mod_cast S.Lpos)
-  have h := SequenceAverages.a0_pos S
-  nlinarith
-
 theorem a0_le_plaqUnit (S : SeqDom) (μ ν : Fin 4) (x : Site (SequenceAverages.N0 S)) :
     SequenceAverages.a0 S ≤ plaqUnit S μ ν x := by
   unfold plaqUnit
-  exact le_min (le_min (a0_le_vectorBlockSpacing S _) (a0_le_vectorBlockSpacing S _))
-    (le_min (a0_le_vectorBlockSpacing S _) (a0_le_vectorBlockSpacing S _))
+  exact le_min (le_min (CoreLean.RetainedGauge.a0_le_correctionSpacing S _) (CoreLean.RetainedGauge.a0_le_correctionSpacing S _))
+    (le_min (CoreLean.RetainedGauge.a0_le_correctionSpacing S _) (CoreLean.RetainedGauge.a0_le_correctionSpacing S _))
 
 /-- **The plaquettes of `𝐔^Y` on `Y^{∼-1}`** (see the module documentation). -/
 theorem layerPair_critical_plaq (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)

@@ -1,5 +1,9 @@
-import CoreLean.TW15
-import CoreLean.WalkTA5
+module
+
+public import CoreLean.TW15
+public import CoreLean.WalkTA5
+
+@[expose] public section
 
 /-! # `lem:transposed-walks`(iii): the norms of `(0, ψ, 0)` and the term `h_□²f`
 

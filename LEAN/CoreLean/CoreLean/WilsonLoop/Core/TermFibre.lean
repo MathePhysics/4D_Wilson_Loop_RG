@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.Core.InitialDensity
-import CoreLean.WilsonLoop.Core.TermExponent
-import CoreLean.WilsonLoop.Core.TermResample
+module
+
+public import CoreLean.WilsonLoop.Core.InitialDensity
+public import CoreLean.WilsonLoop.Core.TermExponent
+public import CoreLean.WilsonLoop.Core.TermResample
+
+@[expose] public section
 
 /-!
 # The integrand of a term of a density as a function of the block field

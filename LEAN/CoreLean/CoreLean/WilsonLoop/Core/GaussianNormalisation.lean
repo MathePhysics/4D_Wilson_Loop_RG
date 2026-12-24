@@ -1,9 +1,13 @@
-import CoreLean.WilsonLoop.Core.LieForm
-import CoreLean.WilsonLoop.Core.RealUnitAverage
-import CoreLean.WilsonLoop.Core.StepCoordinateSetting
-import CoreLean.WilsonLoop.Core.UnitLattice
-import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.Constrained
-import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.ProductPi
+module
+
+public import CoreLean.WilsonLoop.Core.LieForm
+public import CoreLean.WilsonLoop.Core.RealUnitAverage
+public import CoreLean.WilsonLoop.Core.StepCoordinateSetting
+public import CoreLean.WilsonLoop.Core.UnitLattice
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.Constrained
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.ProductPi
+
+@[expose] public section
 
 /-!
 # The Gaussian normalisation `Z^{(k)}(U)` of a step

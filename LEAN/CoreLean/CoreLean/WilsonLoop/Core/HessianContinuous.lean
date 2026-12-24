@@ -1,5 +1,9 @@
-import CoreLean.AverageHoloLogRel
-import CoreLean.SFAnalyticG
+module
+
+public import CoreLean.AverageHoloLogRel
+public import CoreLean.SFAnalyticG
+
+@[expose] public section
 
 /-!
 # The covariant differences and the Hessian are continuous in the configuration

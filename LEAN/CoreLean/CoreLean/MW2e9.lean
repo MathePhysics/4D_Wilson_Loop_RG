@@ -1,4 +1,8 @@
-import CoreLean.MW2e8
+module
+
+public import CoreLean.MW2e8
+
+@[expose] public section
 
 /-! # `lem:minimiser-walks`(iv): the blocks of the support of a bond near the first cube
 

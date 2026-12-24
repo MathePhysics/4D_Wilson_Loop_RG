@@ -7,146 +7,150 @@ The modules of the area ("Random walks and block kernels" in `LEAN_REFACTOR_INVE
 order of the default umbrella `CoreLean`, which is unchanged; build with `lake build
 CoreLean.Entry.Walks`.
 -/
-import CoreLean.ParameterWalks
-import CoreLean.WalkProduct
-import CoreLean.WalksG
-import CoreLean.WalkCommutators
-import CoreLean.WalkIdentities
-import CoreLean.WalkConstants
-import CoreLean.WalksProjection
-import CoreLean.WalksLandauBlock
-import CoreLean.WalksDivergence
-import CoreLean.WalkCalculus
-import CoreLean.ScalarWalkExpansion
-import CoreLean.WalkBridge
-import CoreLean.WalkCubeSeq
-import CoreLean.WalkAgree
-import CoreLean.WalkHloc
-import CoreLean.WalkCubeSF
-import CoreLean.WalkSmall
-import CoreLean.WalkCubeOps
-import CoreLean.WalkCommutatorFine
-import CoreLean.WalkHBounds
-import CoreLean.WalkDistance
-import CoreLean.WalkFactor
-import CoreLean.WalkFBound
-import CoreLean.WalkInstance
-import CoreLean.WalkOps
-import CoreLean.WalkCount
-import CoreLean.WalkTheorem
-import CoreLean.WalkSmallWide
-import CoreLean.WalkSmallSite
-import CoreLean.WalkLift
-import CoreLean.WalkSmallThm
-import CoreLean.WalkConcrete
-import CoreLean.WalkTransports
-import CoreLean.WalkUnits
-import CoreLean.WalkUnitsU
-import CoreLean.WalkUnitsS
-import CoreLean.WalkUnitsW
-import CoreLean.WalkUnitsL2
-import CoreLean.WalkUnitsL2S
-import CoreLean.WalkUnitsL2W
-import CoreLean.WalkUnitsL2T
-import CoreLean.WalkUnitsL2D
-import CoreLean.WalkUnitsL2FD
-import CoreLean.WalkUnitsL2FB
-import CoreLean.WalkUnitsL2DD
-import CoreLean.WalkUnitsL2FDD
-import CoreLean.WalkUnitsL2DFD
-import CoreLean.WalkUnitsL2ED
-import CoreLean.WalksGL
-import CoreLean.WalkUnitsL2G
-import CoreLean.WalkUnitsL2SW
-import CoreLean.WalkUnitsL2WD
-import CoreLean.WalkUnitsL2SW2
-import CoreLean.WalkUnitsL2WDD
-import CoreLean.WalksGT
-import CoreLean.WalkUnitsL2TT
-import CoreLean.WalkPts2
-import CoreLean.WalkUnitsL2SDD
-import CoreLean.WalkUnitsL2WDDr
-import CoreLean.WalkUnitsL2TT2
-import CoreLean.WalkUnitsH
-import CoreLean.WalkUnitsH2
-import CoreLean.WalkUnitsH3
-import CoreLean.WalkUnitsHS
-import CoreLean.WalkUnitsHS2
-import CoreLean.WalkUnitsHF
-import CoreLean.WalkUnitsHS3
-import CoreLean.WalkUnitsHE
-import CoreLean.WalkUnitsHS4
-import CoreLean.WalkUnitsHE2
-import CoreLean.WalkUnitsHS5
-import CoreLean.WalkUnitsHS6
-import CoreLean.WalksGH
-import CoreLean.WalkUnitsHS7
-import CoreLean.WalkHolderW
-import CoreLean.WalkHolderT
-import CoreLean.WalkTransS
-import CoreLean.WalkUnitsHS8
-import CoreLean.WalkHolderTE
-import CoreLean.WalkTransT
-import CoreLean.WalkHolderTE2
-import CoreLean.WalkTransH
-import CoreLean.WalkHolderFD
-import CoreLean.WalkUnitsSec
-import CoreLean.WalkUnitsSec2
-import CoreLean.WalkUnitsSec3
-import CoreLean.WalkUnitsSec4
-import CoreLean.WalkUnitsSec5
-import CoreLean.WalkUnitsSecG
-import CoreLean.WalkUnitsSecS
-import CoreLean.WalksGL1
-import CoreLean.WalkSecFac
-import CoreLean.WalkDDw
-import CoreLean.WalkUnitsSecH
-import CoreLean.WalksGL2
-import CoreLean.WalkUnitsSec6
-import CoreLean.WalkSecH2
-import CoreLean.WalkSecH3
-import CoreLean.WalkHDDw
-import CoreLean.WalksKer
-import CoreLean.WalkKerC
-import CoreLean.WalkDomDiff
-import CoreLean.BlockCalc
-import CoreLean.WalkTransportsB
-import CoreLean.WalkZBound
-import CoreLean.WalkCubeDistF
-import CoreLean.WalkDomDiff3
-import CoreLean.WalkLocalValue
-import CoreLean.WalkTransportsC
-import CoreLean.WalksKerOp
-import CoreLean.WalkKerD
-import CoreLean.WalkTransLoc
-import CoreLean.WalkDomDiffOp
-import CoreLean.WalkBondAd
-import CoreLean.WalkDomDiffGlue
-import CoreLean.WalkDomDiffInst
-import CoreLean.WalkDomDiffD
-import CoreLean.WalkLocalValueD
-import CoreLean.WalkDomDiffDsrc
-import CoreLean.WalkLocalValueSq
-import CoreLean.WalkChainPow
-import CoreLean.WalkDomDiffSq
-import CoreLean.WalkBlockCoinc
-import CoreLean.WalkBlockIdentity
-import CoreLean.WalkLocalC
-import CoreLean.WalkBlockOps
-import CoreLean.WalkBlockData
-import CoreLean.WalkBlockIdentityFine
-import CoreLean.WalkCornerSeries
-import CoreLean.WalkDataNorms
-import CoreLean.BlockCalcDiag
-import CoreLean.WalkXKernel
-import CoreLean.WalkLocalCData
-import CoreLean.WalkXConcrete
-import CoreLean.WalkRCFar
-import CoreLean.BlockCalcOn
-import CoreLean.WalkRCMid
-import CoreLean.WalkRCComm
-import CoreLean.WalkRCComm2
-import CoreLean.WalkRCSum
-import CoreLean.WalksSeriesKer
-import CoreLean.WalkBlockInv
-import CoreLean.WalkLocalUnit
+module
+
+public import CoreLean.ParameterWalks
+public import CoreLean.WalkProduct
+public import CoreLean.WalksG
+public import CoreLean.WalkCommutators
+public import CoreLean.WalkIdentities
+public import CoreLean.WalkConstants
+public import CoreLean.WalksProjection
+public import CoreLean.WalksLandauBlock
+public import CoreLean.WalksDivergence
+public import CoreLean.WalkCalculus
+public import CoreLean.ScalarWalkExpansion
+public import CoreLean.WalkBridge
+public import CoreLean.WalkCubeSeq
+public import CoreLean.WalkAgree
+public import CoreLean.WalkHloc
+public import CoreLean.WalkCubeSF
+public import CoreLean.WalkSmall
+public import CoreLean.WalkCubeOps
+public import CoreLean.WalkCommutatorFine
+public import CoreLean.WalkHBounds
+public import CoreLean.WalkDistance
+public import CoreLean.WalkFactor
+public import CoreLean.WalkFBound
+public import CoreLean.WalkInstance
+public import CoreLean.WalkOps
+public import CoreLean.WalkCount
+public import CoreLean.WalkTheorem
+public import CoreLean.WalkSmallWide
+public import CoreLean.WalkSmallSite
+public import CoreLean.WalkLift
+public import CoreLean.WalkSmallThm
+public import CoreLean.WalkConcrete
+public import CoreLean.WalkTransports
+public import CoreLean.WalkUnits
+public import CoreLean.WalkUnitsU
+public import CoreLean.WalkUnitsS
+public import CoreLean.WalkUnitsW
+public import CoreLean.WalkUnitsL2
+public import CoreLean.WalkUnitsL2S
+public import CoreLean.WalkUnitsL2W
+public import CoreLean.WalkUnitsL2T
+public import CoreLean.WalkUnitsL2D
+public import CoreLean.WalkUnitsL2FD
+public import CoreLean.WalkUnitsL2FB
+public import CoreLean.WalkUnitsL2DD
+public import CoreLean.WalkUnitsL2FDD
+public import CoreLean.WalkUnitsL2DFD
+public import CoreLean.WalkUnitsL2ED
+public import CoreLean.WalksGL
+public import CoreLean.WalkUnitsL2G
+public import CoreLean.WalkUnitsL2SW
+public import CoreLean.WalkUnitsL2WD
+public import CoreLean.WalkUnitsL2SW2
+public import CoreLean.WalkUnitsL2WDD
+public import CoreLean.WalksGT
+public import CoreLean.WalkUnitsL2TT
+public import CoreLean.WalkPts2
+public import CoreLean.WalkUnitsL2SDD
+public import CoreLean.WalkUnitsL2WDDr
+public import CoreLean.WalkUnitsL2TT2
+public import CoreLean.WalkUnitsH
+public import CoreLean.WalkUnitsH2
+public import CoreLean.WalkUnitsH3
+public import CoreLean.WalkUnitsHS
+public import CoreLean.WalkUnitsHS2
+public import CoreLean.WalkUnitsHF
+public import CoreLean.WalkUnitsHS3
+public import CoreLean.WalkUnitsHE
+public import CoreLean.WalkUnitsHS4
+public import CoreLean.WalkUnitsHE2
+public import CoreLean.WalkUnitsHS5
+public import CoreLean.WalkUnitsHS6
+public import CoreLean.WalksGH
+public import CoreLean.WalkUnitsHS7
+public import CoreLean.WalkHolderW
+public import CoreLean.WalkHolderT
+public import CoreLean.WalkTransS
+public import CoreLean.WalkUnitsHS8
+public import CoreLean.WalkHolderTE
+public import CoreLean.WalkTransT
+public import CoreLean.WalkHolderTE2
+public import CoreLean.WalkTransH
+public import CoreLean.WalkHolderFD
+public import CoreLean.WalkUnitsSec
+public import CoreLean.WalkUnitsSec2
+public import CoreLean.WalkUnitsSec3
+public import CoreLean.WalkUnitsSec4
+public import CoreLean.WalkUnitsSec5
+public import CoreLean.WalkUnitsSecG
+public import CoreLean.WalkUnitsSecS
+public import CoreLean.WalksGL1
+public import CoreLean.WalkSecFac
+public import CoreLean.WalkDDw
+public import CoreLean.WalkUnitsSecH
+public import CoreLean.WalksGL2
+public import CoreLean.WalkUnitsSec6
+public import CoreLean.WalkSecH2
+public import CoreLean.WalkSecH3
+public import CoreLean.WalkHDDw
+public import CoreLean.WalksKer
+public import CoreLean.WalkKerC
+public import CoreLean.WalkDomDiff
+public import CoreLean.BlockCalc
+public import CoreLean.WalkTransportsB
+public import CoreLean.WalkZBound
+public import CoreLean.WalkCubeDistF
+public import CoreLean.WalkDomDiff3
+public import CoreLean.WalkLocalValue
+public import CoreLean.WalkTransportsC
+public import CoreLean.WalksKerOp
+public import CoreLean.WalkKerD
+public import CoreLean.WalkTransLoc
+public import CoreLean.WalkDomDiffOp
+public import CoreLean.WalkBondAd
+public import CoreLean.WalkDomDiffGlue
+public import CoreLean.WalkDomDiffInst
+public import CoreLean.WalkDomDiffD
+public import CoreLean.WalkLocalValueD
+public import CoreLean.WalkDomDiffDsrc
+public import CoreLean.WalkLocalValueSq
+public import CoreLean.WalkChainPow
+public import CoreLean.WalkDomDiffSq
+public import CoreLean.WalkBlockCoinc
+public import CoreLean.WalkBlockIdentity
+public import CoreLean.WalkLocalC
+public import CoreLean.WalkBlockOps
+public import CoreLean.WalkBlockData
+public import CoreLean.WalkBlockIdentityFine
+public import CoreLean.WalkCornerSeries
+public import CoreLean.WalkDataNorms
+public import CoreLean.BlockCalcDiag
+public import CoreLean.WalkXKernel
+public import CoreLean.WalkLocalCData
+public import CoreLean.WalkXConcrete
+public import CoreLean.WalkRCFar
+public import CoreLean.BlockCalcOn
+public import CoreLean.WalkRCMid
+public import CoreLean.WalkRCComm
+public import CoreLean.WalkRCComm2
+public import CoreLean.WalkRCSum
+public import CoreLean.WalksSeriesKer
+public import CoreLean.WalkBlockInv
+public import CoreLean.WalkLocalUnit
+
+@[expose] public section

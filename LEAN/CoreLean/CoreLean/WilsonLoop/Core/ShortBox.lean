@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.Core.CubeLayers
+module
+
+public import CoreLean.WilsonLoop.Core.CubeLayers
+
+@[expose] public section
 
 /-!
 # Inner parts of the enlargements of a short box

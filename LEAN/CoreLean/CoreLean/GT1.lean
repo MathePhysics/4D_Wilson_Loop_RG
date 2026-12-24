@@ -1,5 +1,9 @@
-import CoreLean.GV4
-import CoreLean.WalkProjIIIT5
+module
+
+public import CoreLean.GV4
+public import CoreLean.WalkProjIIIT5
+
+@[expose] public section
 
 /-! # `lem:g-walks`: the inner points of `𝒢_□J` and their distance to the points outside `□`
 

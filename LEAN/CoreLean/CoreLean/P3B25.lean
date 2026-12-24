@@ -1,4 +1,8 @@
-import CoreLean.P3B24d
+module
+
+public import CoreLean.P3B24d
+
+@[expose] public section
 
 /-! # `lem:layer-pair`(i), P3B25: `‖Ad_{T(x)}^{±1}Z‖ ≤ 3‖Z‖`
 

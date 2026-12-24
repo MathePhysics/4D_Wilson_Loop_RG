@@ -1,6 +1,10 @@
-import CoreLean.RetainedSupportedMinimiserClass
-import CoreLean.RetainedSupportMovedMinimiserUniform
-import CoreLean.RetainedSupportRestrictionProof
+module
+
+public import CoreLean.RetainedSupportedMinimiserClass
+public import CoreLean.RetainedSupportMovedMinimiserUniform
+public import CoreLean.RetainedSupportRestrictionProof
+
+@[expose] public section
 
 /-! The physical variational statements on a support at the common grid. -/
 

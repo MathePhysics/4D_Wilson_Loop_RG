@@ -1,7 +1,11 @@
-import CoreLean.LAFourthConcrete3
-import CoreLean.LARowsGaugeC
-import CoreLean.RemRowsData
-import CoreLean.BlockExtensionFinal
+module
+
+public import CoreLean.LARowsGaugeC
+public import CoreLean.RemRowsData
+public import CoreLean.BlockExtensionFinal
+public import CoreLean.LAFourthConcrete3
+
+@[expose] public section
 
 /-! # The fourth term at the critical pairs of two charts, with the rows of the constraint field
 

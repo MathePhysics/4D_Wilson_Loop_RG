@@ -13,8 +13,12 @@ At the scale `j' = 0` the block `Δ(y')` is the single site `y'` and `Δ̃(y') =
 it is supported in the block of `y(y' - e_μ)`, at a weighted distance of at most `L + 2` from `y'`, and the bound is
 applied there.
 -/
-import CoreLean.SFVecBridge
-import CoreLean.SFResolvent
+module
+
+public import CoreLean.SFVecBridge
+public import CoreLean.SFResolvent
+
+@[expose] public section
 
 open Finset Matrix
 open scoped Matrix.Norms.L2Operator
@@ -267,7 +271,7 @@ theorem Gp_grad_values [NeZero N] {y y' x : Site NF} (hy : y ∈ detB S.toDomSeq
           ((S.L : ℝ) ^ jj y * (2 * Λ)) := by positivity
       nlinarith
   rw [hsrc, map_sum, Finset.sum_apply]
-  refine (hs_sum_le _ _).trans ?_
+  refine (CoreLean.RegularAverages.hs_sum_le _ _).trans ?_
   refine (Finset.sum_le_sum fun μ _ => hone μ).trans ?_
   rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
   push_cast

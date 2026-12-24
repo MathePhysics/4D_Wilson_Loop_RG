@@ -1,7 +1,11 @@
-import CoreLean.RetainedAdmissiblePair
-import CoreLean.RetainedAxialRepresentative
-import CoreLean.RetainedLandauBoxAverages
-import CoreLean.RetainedDerivedMinimiser
+module
+
+public import CoreLean.RetainedAdmissiblePair
+public import CoreLean.RetainedAxialRepresentative
+public import CoreLean.RetainedLandauBoxAverages
+public import CoreLean.RetainedDerivedMinimiser
+
+@[expose] public section
 
 /-! # `lem:layer-pair`(i), P3B1: the representative in the axial gauge
 

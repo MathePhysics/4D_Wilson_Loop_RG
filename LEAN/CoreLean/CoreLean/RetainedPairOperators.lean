@@ -1,12 +1,16 @@
-import CoreLean.RetainedPairOperatorsAssembly
-import CoreLean.RetainedPairOperatorsDisc
-import CoreLean.RetainedPairOperatorsPropagatorCutoff
-import CoreLean.RetainedPairOperatorsProjection
-import CoreLean.RetainedPairOperatorsReference
-import CoreLean.RetainedAverageWeightedTheorem
-import CoreLean.RetainedPairDiscTransport
-import CoreLean.RetainedLandauDivergenceCanonical
-import CoreLean.RetainedLandauOperatorsLayerWide
+module
+
+public import CoreLean.RetainedPairOperatorsAssembly
+public import CoreLean.RetainedPairOperatorsDisc
+public import CoreLean.RetainedPairOperatorsPropagatorCutoff
+public import CoreLean.RetainedPairOperatorsProjection
+public import CoreLean.RetainedPairOperatorsReference
+public import CoreLean.RetainedAverageWeightedTheorem
+public import CoreLean.RetainedPairDiscTransport
+public import CoreLean.RetainedLandauDivergenceCanonical
+public import CoreLean.RetainedLandauOperatorsLayerWide
+
+@[expose] public section
 
 /-! The uniform proposition on the operators at a pair. -/
 
@@ -35,14 +39,9 @@ private def retainedPairCurrentConstant (S : SeqDom) (L : ℕ) (r B₀ Bβ B'₀
   let Cψ := (1 + 4 * E * Bg) * (5 + 6 * E * Bg * 400 + 6 * Bph * 400)
   Θ * (Bg + Bh) * (30 + 80 * (L : ℝ)^2 * E * Cψ + 2 * 400)
 
-private theorem retainedPair_r1_eq (hL : S.L = T.L) (t : ℝ) :
+theorem retainedPair_r1_eq (hL : S.L = T.L) (t : ℝ) :
     S.toContSeq.r1 (1 / 2) t = T.toContSeq.r1 (1 / 2) t := by
   simp only [Summation.ContSeq.r1, show S.toContSeq.L = S.L from rfl,
-    show T.toContSeq.L = T.L from rfl, hL]
-
-private theorem retainedPair_c1_eq (hL : S.L = T.L) (a t : ℝ) :
-    S.toContSeq.c1 a t = T.toContSeq.c1 a t := by
-  simp only [Summation.ContSeq.c1, show S.toContSeq.L = S.L from rfl,
     show T.toContSeq.L = T.L from rfl, hL]
 
 omit [NeZero N] in
@@ -62,7 +61,7 @@ private theorem retainedPair_zero_local {ι : Type*} (V : Config N (SequenceAver
   simp
 
 omit [NeZero N] in
-private theorem retainedPair_probe_mono {V : Config N (SequenceAverages.N0 S)} {C C' : ℝ}
+theorem retainedPair_probe_mono {V : Config N (SequenceAverages.N0 S)} {C C' : ℝ}
     (hC : C ≤ C') (h : RetainedPairQuadraticProbe V C) : RetainedPairQuadraticProbe V C' := by
   refine ⟨h.regularity, fun A i x Z c m hm hA => (h.bound A i x Z c m hm hA).trans ?_⟩
   split_ifs
@@ -330,14 +329,14 @@ theorem retained_pair_operators (T : SeqDom) (G : GaugeGroup N) (hGc : IsClosed 
     have hAn1 := hAnZ 1 h1
     simp only [one_smul] at hAn1
     have hBgS : retainedGlobalBoundConstant S r B₀ = Bg := by
-      simp only [Bg, retainedGlobalBoundConstant, hSL, retainedPair_c1_eq hSL]
+      simp only [Bg, retainedGlobalBoundConstant, hSL, CoreLean.SFBounds.c1_congr hSL]
     have hAverageGreenZ (z : ℂ) (hz : ‖z‖ * α ≤ cz) :
         RetainedAverageGreenBound S r (GsD S hG (fun _ => True) logM (V z) 1 D (aC_ne S)) Bg := by
       rw [← hBgS]
       exact retained_pair_disc_weighted_green hG (by rw [hBgS]; exact hBg) (hGlobalZ z hz)
     have hCSS : retainedPairSchurConstant S N r CQ = CS := by
       simp only [CS, retainedPairSchurConstant, retainedAverageEntryConstant, retainedAverageWeightLoss,
-        hSL, retainedPair_c1_eq hSL]
+        hSL, CoreLean.SFBounds.c1_congr hSL]
     have hκS : κ = max 1 (Real.sqrt N * retainedAverageEntryConstant (N := N) S r CQ * Bg) := by
       simp only [hκdef, retainedAverageEntryConstant, retainedAverageWeightLoss, hSL]
     have hScaleAnalytic (z₀ : ℂ) : AnalyticAt ℂ (fun z : ℂ => z • X) z₀ :=
@@ -399,11 +398,11 @@ theorem retained_pair_operators (T : SeqDom) (G : GaugeGroup N) (hGc : IsClosed 
       hProp1.invertible.1 hProp1.invertible.2.1 hProp1.invertible.2.2
     have hCPS : retainedPairProjectionValueConstant S r B₀ = CP := by
       simp only [CP, retainedPairProjectionValueConstant, retainedGlobalBoundConstant,
-        retainedHolderNeighbourConstant, retainedPair_c1_eq hSL, hSL]
+        retainedHolderNeighbourConstant, CoreLean.SFBounds.c1_congr hSL, hSL]
     have hCTS : Real.sqrt N * retainedPairProjectionLieResponseConstant S r B₀ Bβ B'₀ = CT := by
       simp only [CT, retainedPairProjectionLieResponseConstant, retainedGlobalBoundConstant,
         retainedGlobalMixedHolderConstant, retainedGlobalSourceHolderConstant, retainedHolderNeighbourConstant,
-        retainedPair_c1_eq hSL, hSL]
+        CoreLean.SFBounds.c1_congr hSL, hSL]
     rw [hCPS, hCTS] at hProjection
     have hSL' : S.L = L := hSL
     have hRMDiv : max (S.toContSeq.r1 (1 / 2) (r / 2))
@@ -418,7 +417,7 @@ theorem retained_pair_operators (T : SeqDom) (G : GaugeGroup N) (hGc : IsClosed 
       simp [landauDivergenceCurrent, Ds2, D0, Dfw, Dbw, Ad]
     have hCKS : retainedPairCurrentConstant S L r B₀ Bβ B'₀ = CK := by
       simp only [CK, retainedPairCurrentConstant, retainedHolderNeighbourConstant, retainedGlobalBoundConstant,
-        retainedGlobalMixedHolderConstant, retainedGlobalSourceHolderConstant, retainedPair_c1_eq hSL, hSL]
+        retainedGlobalMixedHolderConstant, retainedGlobalSourceHolderConstant, CoreLean.SFBounds.c1_congr hSL, hSL]
     have hDivergence : ∀ (w : Bp S → ℝ), landauWeightOfRate (r / 8) w →
         ∀ A : Form1 N (SequenceAverages.N0 S), piF1 hG D A = A →
         landauFieldNorm W w (F (dirichletDeltaPi S hG
@@ -446,7 +445,7 @@ theorem retained_pair_operators (T : SeqDom) (G : GaugeGroup N) (hGc : IsClosed 
     have hEYS : retainedAverageWeightLoss S r = E := by simp only [E, retainedAverageWeightLoss, hSL]
     have hInvS : scS.BInv = sc.BInv := by
       change 4 * S.toContSeq.c1 (1 / 2) θ * _ = 4 * T.toContSeq.c1 (1 / 2) θ * _
-      rw [retainedPair_c1_eq hSL]
+      rw [CoreLean.SFBounds.c1_congr hSL]
     have hCmS : scS.Cm = sc.Cm := by
       change 4 * retainedAverageWeightLoss S r * Bg * scS.BInv = 4 * E * Bg * sc.BInv
       rw [hEYS, hInvS]
@@ -461,7 +460,7 @@ theorem retained_pair_operators (T : SeqDom) (G : GaugeGroup N) (hGc : IsClosed 
       change max scS.BInv (max scS.CH (max (2 * scS.Cm) (max scS.CD (2 * scS.C1 * Bg)))) = _
       rw [hInvS, hCHS, hCmS, hCDS, hC1S]
     have hθS : θ ≤ min (r / 16) (min (δ / 2) (γb * δ / (24 * κ * S.toContSeq.c1 (1 / 2) (δ / 2)))) := by
-      rw [retainedPair_c1_eq hSL]
+      rw [CoreLean.SFBounds.c1_congr hSL]
     have hγcap : γ ≤ cγ := hγc.trans hcPγ
     have hαcap : α ≤ cγ := hαc.trans hcPγ
     have hSmallγ : scS.C1 * γ ≤ 1 / 2 := by

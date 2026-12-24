@@ -1,4 +1,8 @@
-import CoreLean.ActionKernelSum
+module
+
+public import CoreLean.ActionKernelSum
+
+@[expose] public section
 
 /-! # The kernel of the polarisation of the action
 

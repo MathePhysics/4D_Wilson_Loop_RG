@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.CubeLayers
-import CoreLean.WilsonLoop.Core.RLabel
+module
+
+public import CoreLean.WilsonLoop.Core.CubeLayers
+public import CoreLean.WilsonLoop.Core.RLabel
+
+@[expose] public section
 
 /-!
 # The data of the operation and the small and old components

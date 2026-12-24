@@ -13,9 +13,13 @@ The bridge between the sequences of domains on the torus (`SeqDom`, `SequencesTo
   `Ω_{j_-}`, so that the weight is at most `a_{j_-}⁻¹` along it.
 * `sc_sub_le`: the scales of neighbouring sites differ by at most one once `RM ≥ 1` (from `eq:separation`).
 -/
-import CoreLean.SequenceAverages
-import CoreLean.SmallFieldBlocks
-import CoreLean.LayerBonds
+module
+
+public import CoreLean.SequenceAverages
+public import CoreLean.SmallFieldBlocks
+public import CoreLean.LayerBonds
+
+@[expose] public section
 
 open Set MeasureTheory
 

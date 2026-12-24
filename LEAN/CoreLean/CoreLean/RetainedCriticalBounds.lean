@@ -1,7 +1,11 @@
-import CoreLean.RetainedCriticalMoveBounds
-import CoreLean.RetainedLandauGaugeSecondOrder
-import CoreLean.RetainedPlaquetteFields
-import CoreLean.RetainedFunctionalStatement
+module
+
+public import CoreLean.RetainedCriticalMoveBounds
+public import CoreLean.RetainedLandauGaugeSecondOrder
+public import CoreLean.RetainedPlaquetteFields
+public import CoreLean.RetainedFunctionalStatement
+
+@[expose] public section
 
 /-! The three physical bounds of the critical configuration theorem. -/
 

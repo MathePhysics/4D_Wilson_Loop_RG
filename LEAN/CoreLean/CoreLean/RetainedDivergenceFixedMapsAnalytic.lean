@@ -1,6 +1,10 @@
-import CoreLean.RetainedDivergenceFixedChart
-import CoreLean.RetainedDivergenceFixedGreenAnalytic
-import CoreLean.RetainedPotentialJoint
+module
+
+public import CoreLean.RetainedDivergenceFixedChart
+public import CoreLean.RetainedDivergenceFixedGreenAnalytic
+public import CoreLean.RetainedPotentialJoint
+
+@[expose] public section
 
 /-! Analyticity of the expressions in the two physical fixed-point maps. -/
 

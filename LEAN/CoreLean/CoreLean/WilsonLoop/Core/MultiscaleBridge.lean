@@ -1,6 +1,10 @@
-import CoreLean.MultiscaleAverages
-import CoreLean.WilsonLoop.Core.AverageCovariance
-import CoreLean.WilsonLoop.ForMathlib.Algebra.Ring.Parity
+module
+
+public import CoreLean.MultiscaleAverages
+public import CoreLean.WilsonLoop.Core.AverageCovariance
+public import CoreLean.WilsonLoop.ForMathlib.Algebra.Ring.Parity
+
+@[expose] public section
 
 /-!
 # The block averages and upstream's multiscale averages — `M = Mcfg`, `M^j = Mpow`, `𝒪`

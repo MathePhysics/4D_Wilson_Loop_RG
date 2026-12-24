@@ -1,5 +1,9 @@
-import CoreLean.NearMomentCorrection
-import CoreLean.PolTorusWard
+module
+
+public import CoreLean.NearMomentCorrection
+public import CoreLean.PolTorusWard
+
+@[expose] public section
 
 /-! # The kernel on `ℤ⁴`
 
@@ -25,18 +29,12 @@ open Polarisation
 
 variable {n : ℕ} [NeZero n]
 
-omit [NeZero n] in
-lemma nc_injective : Function.Injective (nc : (Fin 4 → ZMod n) → Z4) := fun x y h => by
-  funext i
-  have := congrArg (fun m : ℤ => (m : ZMod n)) (congrFun h i)
-  simpa [nc, ZMod.coe_valMinAbs] using this
-
 /-- `K̃`: `K_𝕋` at the representatives, `0` elsewhere. -/
 def ktilde (KT : (Fin 4 → ZMod n) → ℂ) (z : Z4) : ℂ := ∑ x, if nc x = z then KT x else 0
 
 lemma ktilde_nc (KT : (Fin 4 → ZMod n) → ℂ) (x : Fin 4 → ZMod n) : ktilde KT (nc x) = KT x := by
   unfold ktilde
-  rw [Finset.sum_eq_single x (fun y _ hy => by simp only [ite_eq_right_iff]; exact fun h => absurd (nc_injective h) hy)
+  rw [Finset.sum_eq_single x (fun y _ hy => by simp only [ite_eq_right_iff]; exact fun h => absurd (CoreLean.Polarisation.nc_injective h) hy)
     (by simp)]
   simp
 

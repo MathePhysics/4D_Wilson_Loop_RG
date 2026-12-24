@@ -1,4 +1,8 @@
-import CoreLean.RetainedTripleGradientDerivative
+module
+
+public import CoreLean.RetainedTripleGradientDerivative
+
+@[expose] public section
 
 /-! The first and second trace derivatives for the actual relative constraint. -/
 

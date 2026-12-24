@@ -1,6 +1,10 @@
-import CoreLean.WalkBlockDirichletSeries
-import CoreLean.WalkBlockDirichletComm
-import CoreLean.WalkProjDiffBB
+module
+
+public import CoreLean.WalkBlockDirichletSeries
+public import CoreLean.WalkBlockDirichletComm
+public import CoreLean.WalkProjDiffBB
+
+@[expose] public section
 
 /-! A resolvent identity for the retained block inverses near a cube. -/
 

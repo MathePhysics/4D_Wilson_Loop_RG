@@ -1,6 +1,11 @@
-import CoreLean.ParamExpFace
-import CoreLean.DetPolymers
-import CoreLean.ParamLocR
+module
+
+public import CoreLean.DetPolymers
+public import CoreLean.ParamLocR
+public import CoreLean.GridDom1
+public import CoreLean.PermCov
+
+@[expose] public section
 
 /-! # The cells of `π_{n+1}` under a grid map (`cor:determinant-locality`, D1)
 
@@ -26,17 +31,17 @@ periods. -/
 theorem GridMap.val_modEq' {S S' : SeqDom} {n : ℕ} {X : Set (Site (SequenceAverages.N0 S))} (τ : GridMap S S' n X)
     {d : ℕ} (hv : τ.isId = false → ∀ μ, (d : ℤ) ∣ τ.v μ) (hdN : d ∣ SequenceAverages.N0 S)
     (hdN' : d ∣ SequenceAverages.N0 S') {x : Site (SequenceAverages.N0 S)} (hx : x ∈ X) (μ : Fin 4) :
-    ((τ.map x μ).val : ℤ) ≡ ((x μ).val : ℤ) [ZMOD d] := by
+    ((τ.map x (τ.σ μ)).val : ℤ) ≡ ((x μ).val : ℤ) [ZMOD d] := by
   cases hτ : τ.isId
-  · have h1 : ((τ.map x μ).val : ℤ) ≡ τ.lift x μ + τ.v μ [ZMOD d] := by
+  · have h1 : ((τ.map x (τ.σ μ)).val : ℤ) ≡ τ.lift x μ + τ.v (τ.σ μ) [ZMOD d] := by
       rw [τ.map_spec hτ x hx μ, ZMod.val_intCast]
       exact Int.emod_emod_of_dvd _ (Int.natCast_dvd_natCast.2 hdN')
     have h2 : ((x μ).val : ℤ) ≡ τ.lift x μ [ZMOD d] := by
       rw [← τ.lift_spec hτ x hx μ, ZMod.val_intCast]
       exact Int.emod_emod_of_dvd _ (Int.natCast_dvd_natCast.2 hdN)
-    have h3 : τ.lift x μ + τ.v μ ≡ τ.lift x μ [ZMOD d] := by
-      calc τ.lift x μ + τ.v μ ≡ τ.lift x μ + 0 [ZMOD d] :=
-            Int.ModEq.add_left _ ((Int.modEq_zero_iff_dvd).2 (hv hτ μ))
+    have h3 : τ.lift x μ + τ.v (τ.σ μ) ≡ τ.lift x μ [ZMOD d] := by
+      calc τ.lift x μ + τ.v (τ.σ μ) ≡ τ.lift x μ + 0 [ZMOD d] :=
+            Int.ModEq.add_left _ ((Int.modEq_zero_iff_dvd).2 (hv hτ _))
         _ = τ.lift x μ := add_zero _
     exact h1.trans (h3.trans h2.symm)
   · rw [(τ.id_spec hτ).2 x hx μ]
@@ -113,10 +118,11 @@ theorem cellMap_lat {m n : ℕ} (hv : G.τ.isId = false → ∀ μ, ((G.S.L ^ (m
     {c : Tor (ellT G.T.L G.T.mT)} (hc : c ∈ Lat (ellT G.T.L G.T.mT) (piSide (S := G.T) m n))
     (hcX : crd G.T 0 c ∈ G.X) : G.cellMap c ∈ Lat (ellT G.T'.L G.T'.mT) (piSide (S := G.T') m n) := by
   have hin := inLat_of_mem_lat G.T (by rw [latPt_spec G.T hc]; exact hc)
-  refine mem_lat_of_inLat G.T' fun μ => ?_
+  refine mem_lat_of_inLat G.T' fun μ' => ?_
+  obtain ⟨μ, rfl⟩ := G.τ.σ.surjective μ'
   have hmod := G.τ.val_modEq' hv hdN hdN' hcX μ
   have h0 : ((G.S.L ^ (m + n) : ℕ) : ℤ) ∣ ((crd G.T 0 c μ).val : ℤ) := Int.natCast_dvd_natCast.2 (dvd_val_of_isMul hdN (hin μ))
-  have h1 : ((G.S.L ^ (m + n) : ℕ) : ℤ) ∣ ((G.τ.map (crd G.T 0 c) μ).val : ℤ) :=
+  have h1 : ((G.S.L ^ (m + n) : ℕ) : ℤ) ∣ ((G.τ.map (crd G.T 0 c) (G.τ.σ μ)).val : ℤ) :=
     (Int.ModEq.dvd_iff hmod).2 h0
   have hL : G.T'.L = G.S.L := G.hL
   rw [hL]

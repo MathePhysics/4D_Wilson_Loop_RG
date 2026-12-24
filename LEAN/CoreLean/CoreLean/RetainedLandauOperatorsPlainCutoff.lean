@@ -1,6 +1,10 @@
-import CoreLean.RetainedLandauOperatorsSourceCutoff
-import CoreLean.RetainedFluctuationPropagatorUniformConstant
-import CoreLean.RetainedLandauOperatorsRoughTensorInput
+module
+
+public import CoreLean.RetainedLandauOperatorsSourceCutoff
+public import CoreLean.RetainedFluctuationPropagatorUniformConstant
+public import CoreLean.RetainedLandauOperatorsRoughTensorInput
+
+@[expose] public section
 
 /-! Determining cutoffs for plain sources in both corrected Greens. -/
 

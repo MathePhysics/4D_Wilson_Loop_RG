@@ -1,5 +1,9 @@
-import CoreLean.RetainedBackgroundFieldAssembly
-import CoreLean.RetainedBackgroundUniformBudgets
+module
+
+public import CoreLean.RetainedBackgroundFieldAssembly
+public import CoreLean.RetainedBackgroundUniformBudgets
+
+@[expose] public section
 
 /-! The real nearby-data application at the common background chart. -/
 namespace CoreLean.RetainedVariational

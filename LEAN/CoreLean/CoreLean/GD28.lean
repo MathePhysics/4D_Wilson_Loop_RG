@@ -1,4 +1,8 @@
-import CoreLean.GD27
+module
+
+public import CoreLean.GD27
+
+@[expose] public section
 
 /-! # `lem:g-walks` for one sequence, with the constants of the factors normalised
 

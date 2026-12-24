@@ -1,8 +1,12 @@
-import CoreLean.RetainedAdmissibleCorrectionCertificate
-import CoreLean.RetainedAdmissibleChartDomain
-import CoreLean.RetainedAdmissibleReal
-import CoreLean.RetainedLandauGaugeCorrectionStep
-import CoreLean.RetainedLandauGaugePrefixAdmissible
+module
+
+public import CoreLean.RetainedAdmissibleCorrectionCertificate
+public import CoreLean.RetainedAdmissibleChartDomain
+public import CoreLean.RetainedAdmissibleReal
+public import CoreLean.RetainedLandauGaugeCorrectionStep
+public import CoreLean.RetainedLandauGaugePrefixAdmissible
+
+@[expose] public section
 
 /-! The admissibility remainder used by the retained Landau correction. -/
 

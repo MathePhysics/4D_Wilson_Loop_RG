@@ -1,4 +1,8 @@
-import CoreLean.WalkVectorDirichletProjectionL2
+module
+
+public import CoreLean.WalkVectorDirichletProjectionL2
+
+@[expose] public section
 
 /-! Exponential block bounds for the adjoint pair formed by the local
 projection cutoff commutator and its negative. -/

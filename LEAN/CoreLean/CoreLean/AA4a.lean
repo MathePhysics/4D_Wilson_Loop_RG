@@ -1,5 +1,9 @@
-import CoreLean.AA3d
-import CoreLean.SA2f
+module
+
+public import CoreLean.AA3d
+public import CoreLean.SA2f
+
+@[expose] public section
 
 /-! # `lem:argument-admissible`(ii), AA4a: one Hölder quotient in the unit `a_j`
 

@@ -17,7 +17,11 @@
   with the factors `a_{y(x)}^{-1}`, `a_{y(x')}^{-1}`, `a_{y(x)}^{-1}a_{y(x')}^{-1}` (the core moves `a_{y(x')}^{-1}` to
   `a_{y(x)}^{-1}` with `eq:sf-scale-shift`; here it stays on the side where it arises).
 -/
-import CoreLean.SFBlockKernel
+module
+
+public import CoreLean.SFBlockKernel
+
+@[expose] public section
 
 open Finset Matrix
 open scoped Matrix.Norms.L2Operator

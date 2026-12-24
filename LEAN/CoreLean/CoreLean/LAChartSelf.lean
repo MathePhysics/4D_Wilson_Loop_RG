@@ -1,4 +1,8 @@
-import CoreLean.LP3a
+module
+
+public import CoreLean.LP3a
+
+@[expose] public section
 
 /-! # The chart of a pair whose configuration equals its real part
 

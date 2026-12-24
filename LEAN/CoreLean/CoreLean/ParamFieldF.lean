@@ -1,4 +1,8 @@
-import CoreLean.ParamFieldE
+module
+
+public import CoreLean.ParamFieldE
+
+@[expose] public section
 
 /-!
 # `prop:parameter-field`(iii): the function of the fluctuation with parameters and its holomorphy

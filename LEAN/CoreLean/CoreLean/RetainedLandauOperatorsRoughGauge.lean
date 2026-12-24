@@ -1,6 +1,10 @@
-import CoreLean.PropagatorsCorScalarProjectionWeighted
-import CoreLean.PairDirichletVertexWeighted
-import CoreLean.DeterminingBlockCutoff
+module
+
+public import CoreLean.PropagatorsCorScalarProjectionWeighted
+public import CoreLean.PairDirichletVertexWeighted
+public import CoreLean.DeterminingBlockCutoff
+
+@[expose] public section
 
 /-! The gauge function at a bounded divergence source. -/
 

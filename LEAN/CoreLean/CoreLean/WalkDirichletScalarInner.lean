@@ -1,5 +1,9 @@
-import CoreLean.WalkDirichletScalarSourceDiff
-import CoreLean.WalkProjIIIT5
+module
+
+public import CoreLean.WalkDirichletScalarSourceDiff
+public import CoreLean.WalkProjIIIT5
+
+@[expose] public section
 
 /-! Localized scalar derivative bounds for the projection comparison. -/
 

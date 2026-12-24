@@ -1,8 +1,12 @@
-import CoreLean.WalkScalarDirichletGradient
-import CoreLean.WalkDirichletGreenDifference
-import CoreLean.WalkZBound
-import CoreLean.WalkCubeDistF
-import CoreLean.WalkDomDiffInst
+module
+
+public import CoreLean.WalkScalarDirichletGradient
+public import CoreLean.WalkDirichletGreenDifference
+public import CoreLean.WalkZBound
+public import CoreLean.WalkCubeDistF
+public import CoreLean.WalkDomDiffInst
+
+@[expose] public section
 
 /-! Quantitative comparison of the scalar Green operators of the given
 and clipped sequences. -/

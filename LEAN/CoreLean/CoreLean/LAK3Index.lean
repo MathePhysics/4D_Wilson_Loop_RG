@@ -1,5 +1,14 @@
-import CoreLean.LAPairKf3
-import CoreLean.LAConsMapK12
+module
+
+public import CoreLean.DetPolymers
+public import CoreLean.LACentres
+public import CoreLean.LACubeChartConfig
+public import CoreLean.LACubeScaleSites
+public import CoreLean.LAFieldCongrLocal
+public import CoreLean.LATripleTransport
+public import CoreLean.LAPairKf3
+
+@[expose] public section
 
 /-! # The constituents of the third kind of the step
 
@@ -9,7 +18,7 @@ kind at the pairs of (ii) are the good cubes `□` of the step `𝒢_{n+1}` (`co
 `n < m' ⩽ n` being empty), and it equals `1` at the fine site `s k + η⌊q/2⌋`, `q = L^{m_M + n} ⩾ 2`, which lies within `s/4` of the centre of
 the cube, where `ζ₀ = 1` (`scaleZeta_near_centre`); so every good cube of the step is a constituent when `n ⩾ 1`
 (`mem_consK3top_iff`).
-* `rep_coe_small`, `scaleZeta_near_centre`, `mem_consK3top_iff`. -/
+* `rep_eq_self`, `scaleZeta_near_centre`, `mem_consK3top_iff`. -/
 
 open Set
 open scoped Classical
@@ -19,12 +28,6 @@ noncomputable section
 namespace CoreLean
 
 namespace StepCubes
-
-/-- The representative of a real number in `[−p/2, p/2)` is the number. -/
-lemma rep_coe_small {p : ℝ} [Fact (0 < p)] {x : ℝ} (h1 : -(p / 2) ≤ x) (h2 : x < p / 2) :
-    rep p (x : AddCircle p) = x := by
-  unfold rep
-  rw [AddCircle.equivIco_coe_eq (show x ∈ Set.Ico (-(p / 2)) (-(p / 2) + p) from ⟨h1, by linarith only [h2]⟩)]
 
 end StepCubes
 
@@ -64,7 +67,7 @@ lemma scaleZeta_near_centre (S : SeqDom) (hM2 : 2 ≤ S.L ^ S.mM) (m : ℕ) (k :
   have hx2 : x ≤ 0 := by
     rw [hx']
     exact mul_nonpos_of_nonneg_of_nonpos he.le (by linarith only [ht1])
-  rw [rep_coe_small (by linarith only [hx1, he1, hT]) (by linarith only [hx2, hp])]
+  rw [CoreLean.RetainedSmallField.rep_eq_self (by linarith only [hx1, he1, hT]) (by linarith only [hx2, hp])]
   refine zeta0_eq_one ?_
   have hsp : 0 < stepSide S m := stepSide_pos S m
   rw [abs_div, abs_of_pos hsp, div_le_iff₀ hsp, abs_of_nonpos hx2, hs]

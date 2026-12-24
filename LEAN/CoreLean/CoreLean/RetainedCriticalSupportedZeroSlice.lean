@@ -1,5 +1,9 @@
-import CoreLean.RetainedSupportInner
-import CoreLean.RetainedCriticalSupportedSliceReference
+module
+
+public import CoreLean.RetainedSupportInner
+public import CoreLean.RetainedCriticalSupportedSliceReference
+
+@[expose] public section
 
 /-! The strict real zero-data slice at a supported critical reference. -/
 

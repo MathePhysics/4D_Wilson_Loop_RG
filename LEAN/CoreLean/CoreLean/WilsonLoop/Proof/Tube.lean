@@ -1,5 +1,9 @@
-import CoreLean.CascadeFactor
-import CoreLean.WilsonLoop.Proof.InverseSquare
+module
+
+public import CoreLean.CascadeFactor
+public import CoreLean.WilsonLoop.Proof.InverseSquare
+
+@[expose] public section
 
 /-!
 # The tube of a target

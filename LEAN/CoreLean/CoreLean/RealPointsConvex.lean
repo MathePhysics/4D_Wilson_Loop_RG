@@ -1,4 +1,8 @@
-import CoreLean.LIIo
+module
+
+public import CoreLean.LIIo
+
+@[expose] public section
 
 /-! # `lem:real-points`(i) on an open convex set
 

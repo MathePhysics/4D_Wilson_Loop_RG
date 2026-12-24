@@ -1,5 +1,9 @@
-import CoreLean.RetainedCriticalLocalMinimum
-import CoreLean.RetainedDivergenceFixedFieldNorm
+module
+
+public import CoreLean.RetainedCriticalLocalMinimum
+public import CoreLean.RetainedDivergenceFixedFieldNorm
+
+@[expose] public section
 
 /-! The corrected nearby field gives a representative in the
 first fixed point's real Landau slice. -/

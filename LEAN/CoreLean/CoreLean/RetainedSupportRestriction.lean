@@ -1,7 +1,11 @@
-import CoreLean.RetainedVariationalProblem
-import CoreLean.RetainedBaseFieldBounds
-import CoreLean.RetainedCriticalCurrentSupportLocality
-import CoreLean.SupportRestriction
+module
+
+public import CoreLean.RetainedVariationalProblem
+public import CoreLean.RetainedBaseFieldBounds
+public import CoreLean.RetainedCriticalCurrentSupportLocality
+public import CoreLean.SupportRestriction
+
+@[expose] public section
 
 /-! The variational problem restricted to the physical bonds of a support. -/
 

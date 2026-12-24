@@ -1,7 +1,11 @@
-import CoreLean.RemCentralGauge
-import CoreLean.RemJcGauge
-import CoreLean.RemJacY
-import CoreLean.RemGaugeYGauge
+module
+
+public import CoreLean.RemCentralGauge
+public import CoreLean.RemJcGauge
+public import CoreLean.RemJacY
+public import CoreLean.RemGaugeYGauge
+
+@[expose] public section
 
 /-! # The invariance of the Jacobian terms of a union
 
@@ -73,10 +77,10 @@ theorem box_Bprime_gauge {N : ℕ} [NeZero N] (G : GaugeGroup N) (hGc : IsClosed
       intro c' hc' hr
       rcases hr with e' | hb
       · subst e'
-        exact enl_mono' q (by norm_num) hx1
+        exact CoreLean.WalkFamilies.enl_mono q (by norm_num) hx1
       · have h2 := box_of_lbc_enl mw hmw hC hn hlev hD (three_L_le S hML) (r := 1) (by omega) hq
           ⟨c₀, hcO c₀ hc₀⟩ hx1
-        exact enl_mono' q (by norm_num) (h2 (bond_mem_boxR hn hb (central_mem_bO S hn c' hc')))
+        exact CoreLean.WalkFamilies.enl_mono q (by norm_num) (h2 (bond_mem_boxR hn hb (central_mem_bO S hn c' hc')))
     exact HC S hSh hn mw hmw hC hD hlev hR2 hRM hML hR8 (RW := RW) 𝔔 h𝔔 hG U v u hu cset bset hcO c₀ hc₀ q hq
       hΦ hΦu hfe Bt hBt hBa
   · refine ⟨BprimeW_mem_not_central hG cset bset _ hBt hz, ?_⟩
@@ -134,7 +138,7 @@ theorem jacC_Y_gauge {N : ℕ} [NeZero N] (G : GaugeGroup N) (hG : G.LieInput) (
     intro c' hc' hr
     rcases hr with e' | hb
     · subst e'
-      exact enl_mono' q (by norm_num) hx0
+      exact CoreLean.WalkFamilies.enl_mono q (by norm_num) hx0
     · exact hbox (bond_mem_boxR hn hb (central_mem_bO S hn c' (hcO c' hc')))
   have hQ3 : ∀ Ψ ∈ 𝔔 q 0, Ψ ∈ QSmall G c₃ 9 q := fun Ψ hΨ => qSmall_mono_c (min_le_right _ _) (h𝔔 q hΨ)
   have hH : ∀ Ψ ∈ 𝔔 q 0, ∀ c' ∈ cset, (c' = c₀ ∨ BondBc (RetainedUnit.cm (hS S) S.mT S.k n c₀) (hS S) c₀.1
@@ -166,7 +170,7 @@ theorem jacC_Y_gauge {N : ℕ} [NeZero N] (G : GaugeGroup N) (hG : G.LieInput) (
       hH _ hΦ c' hc' (Or.inr (by rw [he]; exact hb))
   have hV : (Vq (hS S) S.mT S.k ((Quad.move U v).gauge u).U n) = (Vq (hS S) S.mT S.k (Quad.move U v).U n).gauge (u ∘ SFCov.ups (hS S) S.mT S.k n) := Vq_gauge (hS S) S.mT S.k (Quad.move U v).U u hn.le
   rw [hV] at H₂ ⊢
-  rw [← AdF_smul, CmapW_gauge cset bset hn4]
+  rw [← CoreLean.RetainedUnit.AdF_smul_form, CmapW_gauge cset bset hn4]
   exact JcW_gauge_G hG hGc hrl hLog hrM hn4 cset _ (fun z => hu _)
     (fun z => AverageHolo.carrier_le_complexified G hGc hconn (hu _)) _ hc₀ H₁ H₂ hCs hCm
 
@@ -212,7 +216,7 @@ theorem jacB_Y_gauge {N : ℕ} [NeZero N] (G : GaugeGroup N) (hG : G.LieInput) (
   have hbox := box_sub_enl_succ (walkSeq S n mw hmw hC) hn.le hqn (three_L_le S hML) b.2 hself (cm_lbOf_mem hn hbO) hx0
   obtain ⟨hm, hcov⟩ := HB S hSh hn mw hmw hC hD hlev hR2 hRM hML hR8 (RW := RW) 𝔔 h𝔔 hG U v u hu cset bset hcO q hq
     (hadm q 0 hq (Nat.zero_le _) h9) (hadmu q 0 hq (Nat.zero_le _) h9) b.2 hbox ((g : ℂ) • A) hgA hAs b.1 b.2 hself
-  rw [← AdF_smul, hcov]
+  rw [← CoreLean.RetainedUnit.AdF_smul_form, hcov]
   exact congrArg Complex.log
     (detC_Ad hG (AverageHolo.carrier_le_complexified G hGc hconn (hu (SFCov.ups (hS S) S.mT S.k n b.2))) hm)
 

@@ -1,5 +1,9 @@
-import CoreLean.LocalUnitsAverages
-import CoreLean.ConcreteAverageWeighted
+module
+
+public import CoreLean.LocalUnitsAverages
+public import CoreLean.ConcreteAverageWeighted
+
+@[expose] public section
 
 /-! # `lem:local-units`(ii): the factor `Q^*h̄²_□`
 

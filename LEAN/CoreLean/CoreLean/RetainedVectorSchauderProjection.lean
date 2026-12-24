@@ -1,5 +1,9 @@
-import CoreLean.RetainedVectorSchauder
-import CoreLean.RetainedGlobalBounds
+module
+
+public import CoreLean.RetainedVectorSchauder
+public import CoreLean.RetainedGlobalBounds
+
+@[expose] public section
 
 /-! The projection term of the vector Schauder remainder at quarter decay rate. -/
 

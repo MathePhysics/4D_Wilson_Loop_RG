@@ -4,7 +4,11 @@ exponential of a matrix of `𝔤^c`, controlled by the sum of their norms. With 
 `psi_lipschitz` (the core's `C_Ψ = 64`), for `s = Σ‖Z_k‖ ≤ 2^{-10}`: `e^{iZ_1}⋯e^{iZ_m} = e^{iZ}`, `Z ∈ 𝔤^c`, `‖Z‖ ≤ 2s`,
 and `‖Z - ΣZ_k‖ ≤ 2C_Ψs² = 512s²`.
 -/
-import CoreLean.CloseTransports
+module
+
+public import CoreLean.CloseTransports
+
+@[expose] public section
 
 open Matrix NormedSpace
 open scoped Matrix.Norms.L2Operator

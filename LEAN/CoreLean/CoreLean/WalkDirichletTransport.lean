@@ -1,8 +1,12 @@
-import CoreLean.RegionalAverageLevels
-import CoreLean.WalkDirichletWidePlaquettes
-import CoreLean.WalkTransLoc
-import CoreLean.WalkDirichletBridge
-import CoreLean.RegionalLevelData
+module
+
+public import CoreLean.RegionalAverageLevels
+public import CoreLean.WalkDirichletWidePlaquettes
+public import CoreLean.WalkTransLoc
+public import CoreLean.WalkDirichletBridge
+public import CoreLean.RegionalLevelData
+
+@[expose] public section
 
 /-! The block-average transports in a wide Dirichlet domain. -/
 

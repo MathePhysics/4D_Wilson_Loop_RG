@@ -11,7 +11,11 @@ on the fine model:
 
 * `K_far`, `K_near_eq`.
 -/
-import CoreLean.WalkAsLocal
+module
+
+public import CoreLean.WalkAsLocal
+
+@[expose] public section
 
 open Set Finset
 open scoped Matrix.Norms.L2Operator

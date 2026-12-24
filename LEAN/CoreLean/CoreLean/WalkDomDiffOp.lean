@@ -6,7 +6,11 @@ of an assembly from the inputs: the proof of `diff_value_of`, with `A(G'g - G'_â
 
 * `diff_value_op_of`.
 -/
-import CoreLean.WalkDomDiff3
+module
+
+public import CoreLean.WalkDomDiff3
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

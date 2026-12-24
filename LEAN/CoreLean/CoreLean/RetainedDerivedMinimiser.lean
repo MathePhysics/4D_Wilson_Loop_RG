@@ -1,5 +1,9 @@
-import CoreLean.RetainedMinimalSequence
-import CoreLean.RetainedSupportMovedMinimiserTheorem
+module
+
+public import CoreLean.RetainedMinimalSequence
+public import CoreLean.RetainedSupportMovedMinimiserTheorem
+
+@[expose] public section
 
 /-!
 # The minimiser of the averages (`def:derived-minimiser`)

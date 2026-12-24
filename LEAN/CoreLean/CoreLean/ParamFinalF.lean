@@ -1,6 +1,10 @@
-import CoreLean.ParamFinalE
-import CoreLean.ParamFieldM
-import CoreLean.ParamFieldL
+module
+
+public import CoreLean.ParamFinalE
+public import CoreLean.ParamFieldM
+public import CoreLean.ParamFieldL
+
+@[expose] public section
 
 /-!
 # `prop:parameter-field`(viii): the transpose of `H₀(s)` at the quadruple

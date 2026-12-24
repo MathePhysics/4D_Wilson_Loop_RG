@@ -1,5 +1,9 @@
-import CoreLean.WalkFamilies
-import CoreLean.RetainedPairGeometry
+module
+
+public import CoreLean.WalkFamilies
+public import CoreLean.RetainedPairGeometry
+
+@[expose] public section
 
 /-! # The local domains of the §11 walk families
 

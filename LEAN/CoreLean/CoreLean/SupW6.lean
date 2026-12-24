@@ -1,5 +1,9 @@
-import CoreLean.SupW5
-import CoreLean.WalkAS6
+module
+
+public import CoreLean.SupW5
+public import CoreLean.WalkAS6
+
+@[expose] public section
 
 /-! # The bound of `𝒟T` in the supremum norm, for the three operators `𝒟`
 

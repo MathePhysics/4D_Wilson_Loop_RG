@@ -1,8 +1,12 @@
-import CoreLean.WalkVectorDirichletWideContraction
-import CoreLean.WalkVectorDirichletBackwardSeries
-import CoreLean.WalkVectorDirichletScaledWeight
-import CoreLean.WalkClippedVectorSignedSecondL2
-import CoreLean.WalkVectorDirichletValueWeighted
+module
+
+public import CoreLean.WalkVectorDirichletWideContraction
+public import CoreLean.WalkVectorDirichletBackwardSeries
+public import CoreLean.WalkVectorDirichletScaledWeight
+public import CoreLean.WalkClippedVectorSignedSecondL2
+public import CoreLean.WalkVectorDirichletValueWeighted
+
+@[expose] public section
 
 /-! The undifferentiated and signed-output Green estimates under wide-field regularity. -/
 

@@ -1,5 +1,9 @@
-import CoreLean.RetainedVectorCommutatorFactorMixedL2
-import CoreLean.RetainedVectorCommutatorFactorSecondL2
+module
+
+public import CoreLean.RetainedVectorCommutatorFactorMixedL2
+public import CoreLean.RetainedVectorCommutatorFactorSecondL2
+
+@[expose] public section
 
 /-! All six block L² inequalities of the physical vector factor. -/
 namespace CoreLean.WalkLocal

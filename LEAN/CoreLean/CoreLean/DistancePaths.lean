@@ -16,13 +16,17 @@ derivative in the circle, and `|γ̇(t)|₁ = Σ_ν |γ̇_ν(t)|`; the weighted 
 * `ulen_lift`: `ℓ(π ∘ γ̃) = ∫_0^1 a_{j}⁻¹ |γ̃'|₁` (Rademacher's theorem for the coordinates of `γ̃`).
 * `wlen_rescale`: the weighted length of a lift on `[0, T]` is that of `t ↦ γ̃(Tt)` on `[0, 1]`.
 -/
-import CoreLean.Distance
-import Mathlib.Topology.Homotopy.Lifting
-import Mathlib.Topology.Covering.AddCircle
-import Mathlib.Topology.Instances.ZMultiples
-import Mathlib.MeasureTheory.Function.JacobianOneDim
-import Mathlib.Analysis.Calculus.Rademacher
-import Mathlib.Analysis.Calculus.Deriv.CompMul
+module
+
+public import CoreLean.Distance
+public import Mathlib.Topology.Homotopy.Lifting
+public import Mathlib.Topology.Covering.AddCircle
+public import Mathlib.Topology.Instances.ZMultiples
+public import Mathlib.MeasureTheory.Function.JacobianOneDim
+public import Mathlib.Analysis.Calculus.Rademacher
+public import Mathlib.Analysis.Calculus.Deriv.CompMul
+
+@[expose] public section
 
 open Set MeasureTheory Filter Topology
 open scoped ENNReal NNReal unitInterval

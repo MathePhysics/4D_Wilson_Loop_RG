@@ -1,5 +1,9 @@
-import Mathlib.Algebra.Order.Round
-import Mathlib.Tactic.Linarith
+module
+
+public import Mathlib.Algebra.Order.Round
+public import Mathlib.Tactic.Linarith
+
+@[expose] public section
 
 /-!
 # Nearest integers and representatives of least absolute value

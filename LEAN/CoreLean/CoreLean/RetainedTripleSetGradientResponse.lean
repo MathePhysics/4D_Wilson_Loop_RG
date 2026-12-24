@@ -1,6 +1,10 @@
-import CoreLean.RetainedTripleSetGradientWeighted
-import CoreLean.RetainedTripleGradientResponse
-import CoreLean.RetainedTripleFixedAnalytic
+module
+
+public import CoreLean.RetainedTripleSetGradientWeighted
+public import CoreLean.RetainedTripleGradientResponse
+public import CoreLean.RetainedTripleFixedAnalytic
+
+@[expose] public section
 
 /-! Green response and the supported fixed-point selector on the enlarged set. -/
 

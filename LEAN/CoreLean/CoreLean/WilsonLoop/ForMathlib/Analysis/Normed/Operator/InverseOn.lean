@@ -1,5 +1,10 @@
-import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.SymmetricEigenspaces
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.Exponential
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.SymmetricEigenspaces
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.Exponential
+public import Mathlib.Combinatorics.Derangements.Basic
+
+@[expose] public section
 
 /-!
 # Inverses, inverse square roots and logarithms of an operator on a part of a space

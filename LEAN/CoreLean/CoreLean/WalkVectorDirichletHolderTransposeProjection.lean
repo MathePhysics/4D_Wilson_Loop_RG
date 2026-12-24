@@ -1,6 +1,10 @@
-import CoreLean.WalkVectorDirichletHolderScaled
-import CoreLean.WalkVectorDirichletScaledWeight
-import CoreLean.WalkVectorDirichletProjectionCommTranspose
+module
+
+public import CoreLean.WalkVectorDirichletHolderScaled
+public import CoreLean.WalkVectorDirichletScaledWeight
+public import CoreLean.WalkVectorDirichletProjectionCommTranspose
+
+@[expose] public section
 
 /-! The inverse-square input profiles of transposed projection terms. -/
 

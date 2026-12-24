@@ -1,4 +1,8 @@
-import CoreLean.ParamFieldA
+module
+
+public import CoreLean.ParamFieldA
+
+@[expose] public section
 
 /-! # The subspace of the `𝔤^c`-valued quadruples and holomorphic families in it
 

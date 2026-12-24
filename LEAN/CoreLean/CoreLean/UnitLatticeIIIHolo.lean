@@ -1,4 +1,8 @@
-import CoreLean.UnitLatticeIIIProof
+module
+
+public import CoreLean.UnitLatticeIIIProof
+
+@[expose] public section
 
 /-! # The proof of `thm:unit-lattice`(iii): the holomorphy of the form at the pairs (S3)
 

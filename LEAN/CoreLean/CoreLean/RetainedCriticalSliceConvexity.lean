@@ -1,6 +1,10 @@
-import CoreLean.RetainedCriticalSliceMinimum
-import CoreLean.RetainedCriticalSlicePositive
-import CoreLean.RetainedCriticalCurrentTorus
+module
+
+public import CoreLean.RetainedCriticalSliceMinimum
+public import CoreLean.RetainedCriticalSlicePositive
+public import CoreLean.RetainedCriticalCurrentTorus
+
+@[expose] public section
 
 /-! The first divergence fixed point is the strict minimum of the physical slice. -/
 

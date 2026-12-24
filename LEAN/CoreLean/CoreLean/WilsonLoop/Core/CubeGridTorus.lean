@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.Grid
-import CoreLean.WilsonLoop.Core.WalkParameterBound
+module
+
+public import CoreLean.WilsonLoop.Core.Grid
+public import CoreLean.WilsonLoop.Core.WalkParameterBound
+
+@[expose] public section
 
 /-!
 # The cubes of a grid of the fine lattice as the cubes of a grid of the torus

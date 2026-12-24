@@ -1,12 +1,16 @@
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.Analysis.Matrix.MeasurableSpace
-import Mathlib.MeasureTheory.Group.Arithmetic
-import Mathlib.MeasureTheory.Constructions.Pi
-import Mathlib.MeasureTheory.Integral.Bochner.Basic
-import Mathlib.MeasureTheory.Measure.Haar.Basic
-import Mathlib.Topology.Algebra.Group.Units
-import CoreLean.Lattice
-import CoreLean.Algebra
+module
+
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Analysis.Matrix.MeasurableSpace
+public import Mathlib.MeasureTheory.Group.Arithmetic
+public import Mathlib.MeasureTheory.Constructions.Pi
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import Mathlib.MeasureTheory.Measure.Haar.Basic
+public import Mathlib.Topology.Algebra.Group.Units
+public import CoreLean.Lattice
+public import CoreLean.Algebra
+
+@[expose] public section
 
 /-!
 # The lattice theory, loops, and loop ensembles

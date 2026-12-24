@@ -1,7 +1,11 @@
-import CoreLean.P3B29f
-import CoreLean.P3B28b
-import CoreLean.P3B27c
-import CoreLean.P3B29c
+module
+
+public import CoreLean.P3B29f
+public import CoreLean.P3B28b
+public import CoreLean.P3B27c
+public import CoreLean.P3B29c
+
+@[expose] public section
 
 /-! # `lem:layer-pair`(i), P3B30a: the holomorphy and the real clause at a chart
 

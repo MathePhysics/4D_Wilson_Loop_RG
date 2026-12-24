@@ -1,5 +1,9 @@
-import CoreLean.WalkVectorDirichletMixedFactor
-import CoreLean.WalkVectorDirichletProjectionCommutatorL2
+module
+
+public import CoreLean.WalkVectorDirichletMixedFactor
+public import CoreLean.WalkVectorDirichletProjectionCommutatorL2
+
+@[expose] public section
 
 /-! Hilbert–Schmidt value and gradient profiles for the local vector
 Green field with a cutoff differentiated source. -/

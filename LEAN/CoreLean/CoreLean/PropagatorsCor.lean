@@ -18,10 +18,14 @@
   L^{10}a_j^{p+p'-4}a_{j'}^{-4}e^{6ε(d(y, y₁) + d(y₁, y₂) + d(y₂, y'))}` from the three bounds of the ratios of the spacings
   with `ε = 2^{-20}δ` (`6ε ≤ 2^{-17}δ`), for `p' ≤ 2`; `chain3`: the chain of the three kernels.
 -/
-import Mathlib.Analysis.InnerProductSpace.Spectrum
-import Mathlib.Analysis.Analytic.Constructions
-import Mathlib.Analysis.SpecificLimits.Basic
-import Mathlib.Analysis.SpecialFunctions.Exp
+module
+
+public import Mathlib.Analysis.InnerProductSpace.Spectrum
+public import Mathlib.Analysis.Analytic.Constructions
+public import Mathlib.Analysis.SpecificLimits.Basic
+public import Mathlib.Analysis.SpecialFunctions.Exp
+
+@[expose] public section
 
 open scoped InnerProductSpace
 

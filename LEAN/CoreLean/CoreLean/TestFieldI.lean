@@ -10,14 +10,18 @@ given `c` and `κ` happens for at most `2(a_c/a₀)⁴` sites, and at most four 
 * `field_grad` (`m = 4`, per-term bound `2C_φa_c^{-1}|ν(c)|`, `2(a_c/a₀)⁴` sites, four directions `κ`):
   `‖∇_U𝓕ν‖₂² ≤ 128C_φ²Σ_ca_c²|ν(c)|²`.
 -/
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Algebra.Order.BigOperators.Ring.Finset
-import Mathlib.Data.Real.Basic
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Ring
-import Mathlib.Algebra.Order.Chebyshev
+module
+
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+public import Mathlib.Data.Real.Basic
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Ring
+public import Mathlib.Algebra.Order.Chebyshev
+
+@[expose] public section
 
 open Finset
 

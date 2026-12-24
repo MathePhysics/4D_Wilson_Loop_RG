@@ -1,9 +1,12 @@
-import CoreLean.LAKCube16
-import CoreLean.LAHatCube
-import CoreLean.LACubeDataCrit
-import CoreLean.CubeHRep
-import CoreLean.LAIIF17
-import CoreLean.LAIIF37
+module
+
+public import CoreLean.CubeHRep
+public import CoreLean.LAKCube16
+public import CoreLean.LAIIF32
+public import CoreLean.LAIIF23
+public import CoreLean.LAIIF37
+
+@[expose] public section
 
 /-! # The hypothesis `hKC` of `VpairQ_grid_crit3` from the data of the cubes at the critical pairs
 
@@ -43,7 +46,7 @@ theorem hKC_grid_cube {Gg : GaugeGroup N} {hG : Gg.LieInput} (hGc : IsClosed Gg.
     (hconn : IsConnected (Gg.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hN : 1 ≤ N) (R₀ : SeqDom)
     (hL11 : 11 ≤ R₀.L) (P₀ : DerivedConstants hG R₀.L) (hP₀ : P₀.Good) :
     ∃ a Cct c₀ : ℝ, 0 < a ∧ 0 < Cct ∧ 0 < c₀ ∧
-    ∀ (G : WGrid) (hmM : G.S'.mM = G.S.mM)
+    ∀ (G : WGrid) [G.DirFixed] (hmM : G.S'.mM = G.S.mM)
       (hvd : G.τ.isId = false → ∀ μ, ((G.S.L ^ (G.S.mM + G.n) : ℕ) : ℤ) ∣ G.τ.v μ)
       (hdN : G.S.L ^ (G.S.mM + G.n) ∣ SequenceAverages.N0 G.T)
       (hdN' : G.S.L ^ (G.S.mM + G.n) ∣ SequenceAverages.N0 G.T')
@@ -173,7 +176,7 @@ theorem hKC_grid_cube {Gg : GaugeGroup N} {hG : Gg.LieInput} (hGc : IsClosed Gg.
   obtain ⟨a, Cct, c₀, ha, hCct, hc₀, hK⟩ := hKC_grid (hG := hG) hGc hconn hN R₀ hL11 P₀ hP₀
   obtain ⟨c₀B, CB, hc₀B, hCB, hRep⟩ := cube_h_rep Gg hG hGc hN R₀ P₀ hP₀
   refine ⟨a, Cct, min c₀ c₀B, ha, hCct, lt_min hc₀ hc₀B, ?_⟩
-  intro G hmM hvd hdN hdN' hTM hTM' hmn hmn' hMs hMs' h3s Y hR OD OD' hNt hR27 hΩ2 hL15 hn1 Q hmcS Q' hQ' hSL hSame
+  intro G _ hmM hvd hdN hdN' hTM hTM' hmn hmn' hMs hMs' h3s Y hR OD OD' hNt hR27 hΩ2 hL15 hn1 Q hmcS Q' hQ' hSL hSame
     hϱ hM hβd αt₀ αt₁ hα₀ hα₁ hα₀a hα₁a α₀ α₁ hαg₀ hαg₁ hsmα E E' hE hreg β β' hβ cZ cZ' gg gg' Uc U₀ Fc Uc' U₀' Fc'
     ch ch' hgw hgh hgw' hgh' C₁₇ η hC₁₇ h16 hη hC1 hC2 hdec hb hq hder hUcX hU₀X hFX hT2 hdd hdp hdc
   subst hQ'
@@ -210,15 +213,17 @@ theorem hKC_grid_cube {Gg : GaugeGroup N} {hG : Gg.LieInput} (hGc : IsClosed Gg.
     obtain ⟨hWX, hWW⟩ := cube0_map hmM hvd hdN hdN' hTM hTM' c.1 hd hkX
     have hP1 : (1 : ℤ) ≤ ((G.S.L ^ (G.S.mM + G.n) : ℕ) : ℤ) := by exact_mod_cast Nat.one_le_pow _ _ G.S.Lpos
     have hbox : ∀ x ∈ fineSet G.T (cube0 G.S G.n c.1), ∀ w : Fin 4 → ℤ, (∀ i, |w i| ≤ 4) →
-        ofs x w ∈ G.X ∧ ∀ μ, Uc' μ (G.τ.map (ofs x w)) = Uc μ (ofs x w) := fun x hx w hw => by
+        ofs x w ∈ G.X ∧ ∀ μ, Uc' (G.τ.σ μ) (G.τ.map (ofs x w)) = Uc μ (ofs x w) := fun x hx w hw => by
       have hxw : ofs x w ∈ G.X := deep_of_hat hmn hR₀ hsub hx w fun ν => (hw ν).trans (by linarith only [hP1])
-      exact ⟨hxw, fun μ => hUcX _ hxw μ⟩
+      exact ⟨hxw, fun μ => by rw [G.σ_fix μ]; exact hUcX _ hxw μ⟩
     have e1 := currentPair_push hG hWX hWW Uc Uc' hbox
     have hU : ∀ y ∈ G.X, ∀ ν, pairConfig G.S' (cubeCritQ hG G.S' G.n Uc' (imgIdx hmM hvd hdN hdN' c.1 hkX)) ν (G.τ.map y) =
         pairConfig G.S (cubeCritQ hG G.S G.n Uc c.1) ν y := fun y hy ν => by
       show pairConfig G.T' (restrictPair G.T' (cube0 G.S' G.n (imgIdx hmM hvd hdN hdN' c.1 hkX)) Uc' (current (aC G.T') hG Uc')) ν (G.τ.map y) = _
       rw [e1]
-      exact pairConfig_push hWX hWW _ hy ν
+      have e := pairConfig_push hWX hWW (restrictPair G.T (cube0 G.S G.n c.1) Uc (current (aC G.T) hG Uc)) hy ν
+      rw [G.σ_fix ν] at e
+      exact e
     -- `□₀` and `□'₀` as unions of cubes of an odd side
     have hY : IsCubeUnion G.S (gridSide G.S (G.S.L ^ G.S.mM) G.n) (stepCube G.S G.n c.1) := by
       obtain ⟨y, hy, e⟩ := isScaleCube_stepCube G.S G.n c.1
@@ -268,8 +273,8 @@ theorem hKC_grid_cube {Gg : GaugeGroup N} {hG : Gg.LieInput} (hGc : IsClosed Gg.
       rw [henl] at h
       exact h)
     have hq' := cubeRep_transported (Q := Q) (Q' := Q.transport G.S' G.hL hmM hmcS) (α₀ := α₀) (α₁ := α₁) rfl hC hC'
-      hCe hCe' hWX hWW G.hjk hjk' hNj hNj' Uc U₀ Fc Uc' U₀' Fc' hbox (fun μ x hx => hU₀X x (hWX hx.1) μ)
-      (fun μ x hx => hFX x (hWX hx.1) μ) hqc (hdd ⟨imgIdx hmM hvd hdN hdN' c.1 hkX, hc'1⟩ hc0') (hdp ⟨imgIdx hmM hvd hdN hdN' c.1 hkX, hc'1⟩ hc0')
+      hCe hCe' hWX hWW G.hjk hjk' hNj hNj' Uc U₀ Fc Uc' U₀' Fc' hbox (fun μ x hx => by rw [G.σ_fix μ]; exact hU₀X x (hWX hx.1) μ)
+      (fun μ x hx => by rw [G.σ_fix μ]; exact hFX x (hWX hx.1) μ) hqc (hdd ⟨imgIdx hmM hvd hdN hdN' c.1 hkX, hc'1⟩ hc0') (hdp ⟨imgIdx hmM hvd hdN hdN' c.1 hkX, hc'1⟩ hc0')
       (hdc ⟨imgIdx hmM hvd hdN hdN' c.1 hkX, hc'1⟩ hc0')
     exact ⟨hq', hU⟩
 

@@ -1,4 +1,8 @@
-import CoreLean.LP4o
+module
+
+public import CoreLean.LP4o
+
+@[expose] public section
 
 /-! # `lem:layer-pair`(iv), LP4p: the transports `W(y, x)` are local on a support containing the domains
 

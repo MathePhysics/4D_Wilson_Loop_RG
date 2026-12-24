@@ -1,8 +1,12 @@
-import CoreLean.WilsonLoop.Core.JacobianFactor
-import CoreLean.WilsonLoop.Core.UnitDataTranslation
-import CoreLean.WilsonLoop.Core.ZeroCoupling
-import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.LogDeterminant
-import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Haar.PiLp
+module
+
+public import CoreLean.WilsonLoop.Core.JacobianFactor
+public import CoreLean.WilsonLoop.Core.UnitDataTranslation
+public import CoreLean.WilsonLoop.Core.ZeroCoupling
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.LogDeterminant
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Haar.PiLp
+
+@[expose] public section
 
 /-!
 # The logarithm of the normalisation of a step — the proof of [WL] `lem:zero-coupling-family`

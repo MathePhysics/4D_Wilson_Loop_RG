@@ -1,4 +1,14 @@
-import CoreLean.LAKCube3
+module
+
+public import CoreLean.LAPairGeom
+public import CoreLean.LAVgCongr
+public import CoreLean.PairTerms6
+public import CoreLean.SecondEntry22
+public import CoreLean.LACellPre
+public import CoreLean.PairTerms5
+public import CoreLean.LAGeom1
+
+@[expose] public section
 
 /-! # The boxes `Z^{(l)}_X` of corresponding sets: cells and their centres
 
@@ -142,7 +152,7 @@ lemma good_near_k {a b : ℕ} {c : Tor (ellT G.T.L G.T.mT)} (hc : c ∈ Lat (ell
     GoodCell (G := G) c ∧ ∃ u : Fin 4 → ℤ, (∀ ν, |u ν| ≤ (R : ℤ)) ∧ crd G.T 0 c = ofs (crd G.T 0 (kPt G.S G.n k)) u := by
   have hz : G.T.ef (crd G.T 0 (kPt G.S G.n k)) = kPt G.S G.n k := by
     have hkL := kPt_lat G.S G.n k
-    rw [stepSide_eq_Pa0] at hkL
+    rw [CoreLean.RetainedSmallField.stepSide_eq] at hkL
     exact ef_crd_of_lat G.T hkL
   have e := latPt_spec G.T hc
   have h1 : ‖G.T.ef (crd G.T 0 c) - G.T.ef (crd G.T 0 (kPt G.S G.n k))‖ ≤ (R : ℝ) * SequenceAverages.a0 G.T := by
@@ -180,10 +190,12 @@ lemma lat_pre_k {d : Tor (ellT G.T'.L G.T'.mT)}
       (R : ℝ) * SequenceAverages.a0 G.T' := by
     rw [latPt_spec G.T' hd', a0_eq_real, ← hzm]; exact hnear
   obtain ⟨e, hw⟩ := fine_near G.T' h1
-  have hxw : ofs (crd G.T 0 (kPt G.S G.n k)) (fun ν => (crd G.T' 0 d ν - G.τ.map (crd G.T 0 (kPt G.S G.n k)) ν).valMinAbs)
-      ∈ G.X := hd _ fun ν => (hw ν).trans hR'
+  have hxw : ofs (crd G.T 0 (kPt G.S G.n k)) ((fun ν => (crd G.T' 0 d ν - G.τ.map (crd G.T 0 (kPt G.S G.n k)) ν).valMinAbs) ∘ G.τ.σ)
+      ∈ G.X := hd _ fun ν => (hw (G.τ.σ ν)).trans hR'
   obtain ⟨c, hcL, hcc, hcm⟩ := cellMap_pre (a := G.S.mM) (b := G.n) hab hab' hvd hkX
-    (fun i => by linarith only [hw i, hR', h60, hP0]) (fun i => by linarith only [hw i, hR', h60', hP0]) hxw hd' e
+    (fun i => by have := hw (G.τ.σ i); rw [Function.comp_apply]; linarith only [this, hR', h60, hP0])
+    (fun i => by have := hw (G.τ.σ i); rw [Function.comp_apply]; linarith only [this, hR', h60', hP0]) hxw hd'
+    (e.trans (by rw [Function.comp_assoc, Equiv.self_comp_symm, Function.comp_id]))
   have hgc : GoodCell (G := G) c := ⟨latPt_spec G.T hcL, by rw [hcc]; exact hxw⟩
   refine ⟨c, hcL, hgc, hcm, ?_⟩
   rw [← norm_cellMap_sub hkg hgc, hcm]
@@ -204,8 +216,8 @@ theorem DZ_map {C : Set (Tor (ellT G.T.L G.T.mT))} (hCg : ∀ c ∈ C, GoodCell 
   set P : ℕ := G.S.L ^ (G.S.mM + G.n) with hP
   set s := stepSide G.S G.n with hsdef
   set zp : Tor (ellT G.T.L G.T.mT) := G.T.ef (crd G.T 0 (kPt G.S G.n k)) with hzp
-  have ha0 := a0_pos' G.T
-  have hs : s = (P : ℝ) * SequenceAverages.a0 G.T := stepSide_eq_Pa0 G.S G.n
+  have ha0 := CoreLean.SequenceAverages.a0_pos G.T
+  have hs : s = (P : ℝ) * SequenceAverages.a0 G.T := CoreLean.RetainedSmallField.stepSide_eq G.S G.n
   have hs' : stepSide G.S' G.n = s := stepSide_corr hmM G.n
   have hsP : s = piSide (S := G.T) G.S.mM G.n := stepSide_eq_piSideS
   have hsP' : stepSide G.S' G.n = piSide (S := G.T') G.S.mM G.n := stepSide_eq_piSideS' hmM
@@ -310,8 +322,8 @@ theorem Zl_map {C : Set (Tor (ellT G.T.L G.T.mT))} (hCg : ∀ c ∈ C, GoodCell 
         (∀ ν, |u ν| ≤ 8 * ((G.S.L ^ (G.S.mM + G.n) : ℕ) : ℤ)) ∧ x = ofs (crd G.T 0 (kPt G.S G.n k)) u := by
   set P : ℕ := G.S.L ^ (G.S.mM + G.n) with hP
   set s := stepSide G.S G.n with hsdef
-  have ha0 := a0_pos' G.T
-  have hs : s = (P : ℝ) * SequenceAverages.a0 G.T := stepSide_eq_Pa0 G.S G.n
+  have ha0 := CoreLean.SequenceAverages.a0_pos G.T
+  have hs : s = (P : ℝ) * SequenceAverages.a0 G.T := CoreLean.RetainedSmallField.stepSide_eq G.S G.n
   have hs' : stepSide G.S' G.n = s := stepSide_corr hmM G.n
   have hsP : s = piSide (S := G.T) G.S.mM G.n := stepSide_eq_piSideS
   have hsP' : stepSide G.S' G.n = piSide (S := G.T') G.S.mM G.n := stepSide_eq_piSideS' hmM

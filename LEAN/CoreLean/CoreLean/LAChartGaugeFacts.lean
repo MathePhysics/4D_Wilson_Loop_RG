@@ -1,4 +1,8 @@
-import CoreLean.LIIu
+module
+
+public import CoreLean.LIIu
+
+@[expose] public section
 
 /-! # Charts of a restriction and of its gauge transform: existence, the transports
 

@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.Core.StepFibre
-import CoreLean.WilsonLoop.Core.StepMoveField
-import CoreLean.WilsonLoop.Core.StepReferenceFamily
+module
+
+public import CoreLean.WilsonLoop.Core.StepFibre
+public import CoreLean.WilsonLoop.Core.StepMoveField
+public import CoreLean.WilsonLoop.Core.StepReferenceFamily
+
+@[expose] public section
 
 /-!
 # The coordinate setting of a step at `a_8`: congruences and constructors

@@ -1,4 +1,8 @@
-import CoreLean.LocalUnitsLoc
+module
+
+public import CoreLean.LocalUnitsLoc
+
+@[expose] public section
 
 /-! # `lem:local-units`(iii): the locality of `Δ(𝐔) + DD^* + Q^*𝖺Q` at a bond
 

@@ -1,5 +1,9 @@
-import CoreLean.RemCubicGen
-import CoreLean.RAF28
+module
+
+public import CoreLean.RemCubicGen
+public import CoreLean.RAF28
+
+@[expose] public section
 
 /-! # The map `B ↦ hD̃(B)` at `0`
 

@@ -1,6 +1,10 @@
-import CoreLean.RemJacQuad
-import CoreLean.RemDetConj
-import CoreLean.RemChartWGauge
+module
+
+public import CoreLean.RemJacQuad
+public import CoreLean.RemDetConj
+public import CoreLean.RemChartWGauge
+
+@[expose] public section
 
 /-! # The invariance of the Jacobian terms
 

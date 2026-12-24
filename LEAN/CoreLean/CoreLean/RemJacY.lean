@@ -1,6 +1,10 @@
-import CoreLean.RemJacCQuad
-import CoreLean.RemJacBQuad
-import CoreLean.RemUnionCube
+module
+
+public import CoreLean.RemJacCQuad
+public import CoreLean.RemJacBQuad
+public import CoreLean.RemUnionCube
+
+@[expose] public section
 
 /-! # The Jacobian terms of a union at a quadruple admissible on it
 

@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.GaugeGroup.LieSpace
+module
+
+public import CoreLean.WilsonLoop.GaugeGroup.LieSpace
+
+@[expose] public section
 
 /-!
 # Products of exponentials on `𝔤` — `lem:product` read on the Euclidean space `𝔤`
@@ -92,7 +96,7 @@ theorem psi_mem_lie (hG : G.LieInput) {X Y : Mat} (hX : X ∈ G.lie) (hY : Y ∈
   have hcl : IsClosed (lieI hG : Set Mat) := Submodule.isClosed_of_finiteDimensional _
   have hb := BakerCampbellHausdorff.bch_mem_of_isScalarTower (𝕂 := ℂ) hcl
     (fun _ hx _ hy ↦ lieI_commutator_mem hG hx hy) (mem_lieI.2 ⟨X, hX, rfl⟩)
-    (mem_lieI.2 ⟨Y, hY, rfl⟩) (by rwa [norm_I_smul', norm_I_smul'])
+    (mem_lieI.2 ⟨Y, hY, rfl⟩) (by rwa [CoreLean.norm_I_smul, CoreLean.norm_I_smul])
   obtain ⟨C, hC, hCb⟩ := mem_lieI.1 hb
   rw [psi, ← hCb, smul_smul, neg_mul, Complex.I_mul_I, neg_neg, one_smul]
   exact hC

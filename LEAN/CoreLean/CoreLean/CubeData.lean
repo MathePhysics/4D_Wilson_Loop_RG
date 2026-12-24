@@ -1,5 +1,9 @@
-import CoreLean.CubeContourHolo
-import CoreLean.LP4r
+module
+
+public import CoreLean.CubeContourHolo
+public import CoreLean.LP4r
+
+@[expose] public section
 
 /-! # `prop:cube-gauge`, CG3: the data of `e^{ia₀X}`
 

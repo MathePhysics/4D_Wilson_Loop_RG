@@ -1,5 +1,9 @@
-import CoreLean.RetainedAdmissiblePrincipalLog
-import CoreLean.RetainedAdmissibleTransformationReal
+module
+
+public import CoreLean.RetainedAdmissiblePrincipalLog
+public import CoreLean.RetainedAdmissibleTransformationReal
+
+@[expose] public section
 
 /-! Agreement of the two representative formulas on the quantitative charts. -/
 

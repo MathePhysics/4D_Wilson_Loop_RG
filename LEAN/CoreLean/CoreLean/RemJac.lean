@@ -1,9 +1,13 @@
-import CoreLean.RetainedHaarHolo
-import CoreLean.RetainedCentralJacobian
-import Mathlib.Analysis.SpecialFunctions.Complex.LogBounds
-import Mathlib.Analysis.Complex.Schwarz
-import Mathlib.LinearAlgebra.Matrix.AbsoluteValue
-import Mathlib.Analysis.Normed.Unbundled.RingSeminorm
+module
+
+public import CoreLean.RetainedHaarHolo
+public import CoreLean.RetainedCentralJacobian
+public import Mathlib.Analysis.SpecialFunctions.Complex.LogBounds
+public import Mathlib.Analysis.Complex.Schwarz
+public import Mathlib.LinearAlgebra.Matrix.AbsoluteValue
+public import Mathlib.Analysis.Normed.Unbundled.RingSeminorm
+
+@[expose] public section
 
 /-! # `lem:remainder-local`, RL5a: the determinants of the Jacobian at complex fields
 

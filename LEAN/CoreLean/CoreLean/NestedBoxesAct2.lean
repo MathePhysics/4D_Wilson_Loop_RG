@@ -1,4 +1,8 @@
-import CoreLean.NestedBoxesAct1
+module
+
+public import CoreLean.NestedBoxesAct1
+
+@[expose] public section
 
 /-! # `lem:nested-boxes`(ii) for the action terms
 

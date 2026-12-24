@@ -1,5 +1,9 @@
-import CoreLean.LABox5
-import CoreLean.BoxData2
+module
+
+public import CoreLean.BoxData2
+public import CoreLean.LABox5
+
+@[expose] public section
 
 /-! # The sizes of the box data along the lines `t𝐀'`, and `boxInt_map` from them
 
@@ -73,6 +77,8 @@ lemma norm_projL_of_mem {Gg : GaugeGroup N} (hG : Gg.LieInput) (T : SeqDom) (B :
 namespace WGrid
 
 variable (G : WGrid) {Gg : GaugeGroup N} {hG : Gg.LieInput}
+
+variable [G.DirFixed]
 
 /-- **`boxInt_map` from the sizes of the box data** (see the module documentation). -/
 theorem boxInt_map_sized {j : ℕ} (Q : PairSetting hG G.S) (hj : j ≤ G.S.k) (hj' : j ≤ G.S'.k) (hSmM : G.S'.mM = G.S.mM)

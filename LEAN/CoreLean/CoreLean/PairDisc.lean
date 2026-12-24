@@ -5,7 +5,11 @@ of `Ω_j` with `|U(∂p) - id| ≤ ε_p(a₀/a_j)²`, a form with `a_j‖zA'‖ 
 `‖𝐔_z(∂p) - id‖ ≤ (√Nε_p + 10L²|z|α₁)(a₀/a_j)² ≤ ¼(a₀/a_j)²` (`pair_disc_plaquette`), by `cor:moved-plaquette`
 (`moved_plaquette`) and `‖·‖ ≤ √N|·|` (`lem:norms`(i)).
 -/
-import CoreLean.MovedPlaquette
+module
+
+public import CoreLean.MovedPlaquette
+
+@[expose] public section
 
 open Matrix NormedSpace
 open scoped Matrix.Norms.L2Operator

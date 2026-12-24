@@ -1,5 +1,9 @@
-import CoreLean.RetainedFluctuationPropagatorGauge
-import CoreLean.RetainedLandauOperatorsHessian
+module
+
+public import CoreLean.RetainedFluctuationPropagatorGauge
+public import CoreLean.RetainedLandauOperatorsHessian
+
+@[expose] public section
 
 /-! Clause (ii) at the current of the configuration. -/
 

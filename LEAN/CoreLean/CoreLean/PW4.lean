@@ -1,4 +1,8 @@
-import CoreLean.PW3
+module
+
+public import CoreLean.PW3
+
+@[expose] public section
 
 /-! # `lem:projection-walks` at `Ω_D = 𝕋`
 
@@ -36,13 +40,13 @@ def pwCDPD (T : SeqDom) (RW N : ℕ) (δ BG BC Clf : ℝ) : ℝ :=
 lemma pwCP_congr {S T : SeqDom} (h : S.L = T.L) (RW N : ℕ) (δ BG BC Clf : ℝ) :
     pwCP S RW N δ BG BC Clf = pwCP T RW N δ BG BC Clf := by
   unfold pwCP
-  simp only [c1_congrL h, h]
+  simp only [CoreLean.SFBounds.c1_congr h, h]
 
 lemma pwCDPD_congr {S T : SeqDom} (h : S.L = T.L) (RW N : ℕ) (δ BG BC Clf : ℝ) :
     pwCDPD S RW N δ BG BC Clf = pwCDPD T RW N δ BG BC Clf := by
   unfold pwCDPD
   rw [pwCP_congr h]
-  simp only [c1_congrL h, h]
+  simp only [CoreLean.SFBounds.c1_congr h, h]
 
 variable {N : ℕ} [NeZero N]
 

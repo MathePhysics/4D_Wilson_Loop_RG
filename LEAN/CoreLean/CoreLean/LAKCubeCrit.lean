@@ -1,5 +1,9 @@
-import CoreLean.LAKCubeV
-import CoreLean.LACritPair
+module
+
+public import CoreLean.LAKCubeV
+public import CoreLean.LACritPair
+
+@[expose] public section
 
 /-! # `𝖪_□` at two representatives for an arbitrary field of the cube
 

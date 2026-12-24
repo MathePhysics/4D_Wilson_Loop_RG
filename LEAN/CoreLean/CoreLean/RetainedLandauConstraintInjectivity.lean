@@ -1,5 +1,9 @@
-import CoreLean.RetainedLandauGaugeData
-import CoreLean.LandauConstraint
+module
+
+public import CoreLean.RetainedLandauGaugeData
+public import CoreLean.LandauConstraint
+
+@[expose] public section
 
 /-! The dependence of the layer data on their constraint field. -/
 

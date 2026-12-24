@@ -1,6 +1,10 @@
-import CoreLean.P3B1
-import CoreLean.RetainedAdmissibleTransformationReal
-import CoreLean.RelativeAverageTrivial
+module
+
+public import CoreLean.P3B1
+public import CoreLean.RetainedAdmissibleTransformationReal
+public import CoreLean.RelativeAverageTrivial
+
+@[expose] public section
 
 /-! # `lem:layer-pair`(i), P3B2: the axial representative with values in `G`
 

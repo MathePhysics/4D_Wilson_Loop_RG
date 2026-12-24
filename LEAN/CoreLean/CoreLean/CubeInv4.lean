@@ -1,7 +1,11 @@
-import CoreLean.CubeInv3
-import CoreLean.CovGaugeII
-import CoreLean.CovGaugeIII
-import CoreLean.CubeAxialChar
+module
+
+public import CoreLean.CubeInv3
+public import CoreLean.CovGaugeII
+public import CoreLean.CovGaugeIII
+public import CoreLean.CubeAxialChar
+
+@[expose] public section
 
 /-! # `lem:cube-terms`(v): the gauge of the cube under complex gauge transformations
 

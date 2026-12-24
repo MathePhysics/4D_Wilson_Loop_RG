@@ -6,81 +6,85 @@ The modules of the area ("Averaging and transports" in `LEAN_REFACTOR_INVENTORY.
 the default umbrella `CoreLean`, which is unchanged; build with `lake build
 CoreLean.Entry.Averaging`.
 -/
-import CoreLean.Transports
-import CoreLean.AverageAlgebra
-import CoreLean.GroupMean
-import CoreLean.BlockAverageTransports
-import CoreLean.AxialGauge
-import CoreLean.MovedTransports
-import CoreLean.AxialStraight
-import CoreLean.MovedTransportsII
-import CoreLean.AxialSmallness
-import CoreLean.MeanTransports
-import CoreLean.AxialReference
-import CoreLean.AxialStraightLattice
-import CoreLean.RegularAverages
-import CoreLean.RegularAveragesII
-import CoreLean.AxialRegular
-import CoreLean.MovedPlaquette
-import CoreLean.GroupMeanII
-import CoreLean.AxialGaugeII
-import CoreLean.AverageDomain
-import CoreLean.AverageLocality
-import CoreLean.CloseTransports
-import CoreLean.GroupMeanHolo
-import CoreLean.AverageHolo
-import CoreLean.AverageReverse
-import CoreLean.AverageSymmetry
-import CoreLean.AverageCanonical
-import CoreLean.RelativeAverageDefs
-import CoreLean.RelativeAverageHolo
-import CoreLean.RelativeAverageLocal
-import CoreLean.RelativeAverageCov
-import CoreLean.RelativeAverageLinear
-import CoreLean.RelativeAverageParts
-import CoreLean.RelativeAverageGauge
-import CoreLean.RelativeAverageGaugeDir
-import CoreLean.RelativeAverageBox
-import CoreLean.RelativeAverageTransfer
-import CoreLean.RelativeAverageRef
-import CoreLean.RelativeAverageBounds
-import CoreLean.RelativeAverageUniform
-import CoreLean.RelativeAverageBounds2
-import CoreLean.RelativeAverageTrivial
-import CoreLean.RelativeAverageStraight
-import CoreLean.RelativeAverageReduce
-import CoreLean.RelativeAverageG
-import CoreLean.RelativeAverageOrder
-import CoreLean.RelativeAverageLevels
-import CoreLean.RelativeAverageKernels
-import CoreLean.BlockHolonomies
-import CoreLean.RelativeAverageGc
-import CoreLean.RelativeAverageLevelsLocal
-import CoreLean.RelativeAverageBackground
-import CoreLean.RelativeAverageLevelsLieC
-import CoreLean.RelativeAverageQuadratic
-import CoreLean.BlockHolonomiesII
-import CoreLean.RelativeAverageLevelsG
-import CoreLean.AxialGaugeHolo
-import CoreLean.AxialFamilies
-import CoreLean.AxialBox
-import CoreLean.AxialPoincare
-import CoreLean.AverageWeighted
-import CoreLean.InteriorAverages
-import CoreLean.UnitAverageBond
-import CoreLean.UnitRemainder
-import CoreLean.UnitAverageAssembly
-import CoreLean.UnitAverageQ
-import CoreLean.MultiscaleAverages
-import CoreLean.SequenceAverages
-import CoreLean.QLieC
-import CoreLean.RemainderLink
-import CoreLean.GroupMeanAnalytic
-import CoreLean.RelativeAverageAnalytic
-import CoreLean.RemainderAnalytic
-import CoreLean.RelativeAverageCoreAnalytic
-import CoreLean.AverageKernelsDiff
-import CoreLean.QTrivialBridge
-import CoreLean.BlockTransportsClose
-import CoreLean.RelAvgLie
-import CoreLean.QLie
+module
+
+public import CoreLean.Transports
+public import CoreLean.AverageAlgebra
+public import CoreLean.GroupMean
+public import CoreLean.BlockAverageTransports
+public import CoreLean.AxialGauge
+public import CoreLean.MovedTransports
+public import CoreLean.AxialStraight
+public import CoreLean.MovedTransportsII
+public import CoreLean.AxialSmallness
+public import CoreLean.MeanTransports
+public import CoreLean.AxialReference
+public import CoreLean.AxialStraightLattice
+public import CoreLean.RegularAverages
+public import CoreLean.RegularAveragesII
+public import CoreLean.AxialRegular
+public import CoreLean.MovedPlaquette
+public import CoreLean.GroupMeanII
+public import CoreLean.AxialGaugeII
+public import CoreLean.AverageDomain
+public import CoreLean.AverageLocality
+public import CoreLean.CloseTransports
+public import CoreLean.GroupMeanHolo
+public import CoreLean.AverageHolo
+public import CoreLean.AverageReverse
+public import CoreLean.AverageSymmetry
+public import CoreLean.AverageCanonical
+public import CoreLean.RelativeAverageDefs
+public import CoreLean.RelativeAverageHolo
+public import CoreLean.RelativeAverageLocal
+public import CoreLean.RelativeAverageCov
+public import CoreLean.RelativeAverageLinear
+public import CoreLean.RelativeAverageParts
+public import CoreLean.RelativeAverageGauge
+public import CoreLean.RelativeAverageGaugeDir
+public import CoreLean.RelativeAverageBox
+public import CoreLean.RelativeAverageTransfer
+public import CoreLean.RelativeAverageRef
+public import CoreLean.RelativeAverageBounds
+public import CoreLean.RelativeAverageUniform
+public import CoreLean.RelativeAverageBounds2
+public import CoreLean.RelativeAverageTrivial
+public import CoreLean.RelativeAverageStraight
+public import CoreLean.RelativeAverageReduce
+public import CoreLean.RelativeAverageG
+public import CoreLean.RelativeAverageOrder
+public import CoreLean.RelativeAverageLevels
+public import CoreLean.RelativeAverageKernels
+public import CoreLean.BlockHolonomies
+public import CoreLean.RelativeAverageGc
+public import CoreLean.RelativeAverageLevelsLocal
+public import CoreLean.RelativeAverageBackground
+public import CoreLean.RelativeAverageLevelsLieC
+public import CoreLean.RelativeAverageQuadratic
+public import CoreLean.BlockHolonomiesII
+public import CoreLean.RelativeAverageLevelsG
+public import CoreLean.AxialGaugeHolo
+public import CoreLean.AxialFamilies
+public import CoreLean.AxialBox
+public import CoreLean.AxialPoincare
+public import CoreLean.AverageWeighted
+public import CoreLean.InteriorAverages
+public import CoreLean.UnitAverageBond
+public import CoreLean.UnitRemainder
+public import CoreLean.UnitAverageAssembly
+public import CoreLean.UnitAverageQ
+public import CoreLean.MultiscaleAverages
+public import CoreLean.SequenceAverages
+public import CoreLean.QLieC
+public import CoreLean.RemainderLink
+public import CoreLean.GroupMeanAnalytic
+public import CoreLean.RelativeAverageAnalytic
+public import CoreLean.RemainderAnalytic
+public import CoreLean.RelativeAverageCoreAnalytic
+public import CoreLean.AverageKernelsDiff
+public import CoreLean.QTrivialBridge
+public import CoreLean.BlockTransportsClose
+public import CoreLean.RelAvgLie
+public import CoreLean.QLie
+
+@[expose] public section

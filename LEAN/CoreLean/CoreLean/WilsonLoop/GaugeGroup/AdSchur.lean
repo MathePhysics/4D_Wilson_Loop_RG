@@ -1,5 +1,9 @@
-import Mathlib.Analysis.InnerProductSpace.Trace
-import CoreLean.WilsonLoop.GaugeGroup.InvariantForms
+module
+
+public import Mathlib.Analysis.InnerProductSpace.Trace
+public import CoreLean.WilsonLoop.GaugeGroup.InvariantForms
+
+@[expose] public section
 
 /-!
 # Schur's lemma for the adjoint representation of a simple group

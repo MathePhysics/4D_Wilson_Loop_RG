@@ -1,6 +1,10 @@
-import CoreLean.RetainedBackgroundTripleMatch
-import CoreLean.RetainedTripleHessianSources
-import CoreLean.RetainedNestedDirichlet
+module
+
+public import CoreLean.RetainedBackgroundTripleMatch
+public import CoreLean.RetainedTripleHessianSources
+public import CoreLean.RetainedNestedDirichlet
+
+@[expose] public section
 
 /-! The canonical operator triple of the background current. -/
 namespace CoreLean.RetainedVariational

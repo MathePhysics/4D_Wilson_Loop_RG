@@ -1,5 +1,9 @@
-import CoreLean.GA4
-import CoreLean.SBW43
+module
+
+public import CoreLean.GA4
+public import CoreLean.SBW43
+
+@[expose] public section
 
 /-! # `lem:g-walks`: (W2) and the family of `𝒜_{□,κ}`
 

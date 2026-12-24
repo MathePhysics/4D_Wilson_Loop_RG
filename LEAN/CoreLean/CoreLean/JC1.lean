@@ -1,5 +1,9 @@
-import CoreLean.NC3
-import CoreLean.JetCancellation
+module
+
+public import CoreLean.NC3
+public import CoreLean.JetCancellation
+
+@[expose] public section
 
 /-! # `lem:jet-cancellation` (part 1): the coefficients of the function of the factor
 

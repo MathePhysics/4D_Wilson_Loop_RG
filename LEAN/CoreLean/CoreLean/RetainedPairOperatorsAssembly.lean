@@ -1,8 +1,12 @@
-import CoreLean.RetainedPairOperatorsCoerciveInverse
-import CoreLean.RetainedPairOperatorsGreen
-import CoreLean.RetainedPairOperatorsMinimiser
-import CoreLean.RetainedPairOperatorsQuadratic
-import CoreLean.RetainedPairOperatorsAnalytic
+module
+
+public import CoreLean.RetainedPairOperatorsCoerciveInverse
+public import CoreLean.RetainedPairOperatorsGreen
+public import CoreLean.RetainedPairOperatorsMinimiser
+public import CoreLean.RetainedPairOperatorsQuadratic
+public import CoreLean.RetainedPairOperatorsAnalytic
+
+@[expose] public section
 
 /-! The four pair-operator estimates with a common choice of constants. -/
 

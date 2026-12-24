@@ -1,5 +1,9 @@
-import CoreLean.GS3
-import CoreLean.GWB3c
+module
+
+public import CoreLean.GS3
+public import CoreLean.GWB3c
+
+@[expose] public section
 
 /-! # `lem:g-walks`: supports of `𝒢_□J` near `□` and the local bound of `G'_□` from bounds of block pieces
 

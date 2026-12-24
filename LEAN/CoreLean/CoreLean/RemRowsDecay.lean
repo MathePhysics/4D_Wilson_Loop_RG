@@ -1,6 +1,10 @@
-import CoreLean.SF1
-import CoreLean.GD29b
-import CoreLean.RetainedTripleSetTransposeRows
+module
+
+public import CoreLean.SF1
+public import CoreLean.GD29b
+public import CoreLean.RetainedTripleSetTransposeRows
+
+@[expose] public section
 
 /-! # The decay of the field of the data of one layer
 

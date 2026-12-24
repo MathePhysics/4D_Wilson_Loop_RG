@@ -1,5 +1,9 @@
-import CoreLean.SBW20
-import CoreLean.WalkDomDiff3
+module
+
+public import CoreLean.SBW20
+public import CoreLean.WalkDomDiff3
+
+@[expose] public section
 
 /-! # `lem:scalar-block-inverse-walks`: the values of `Z_□w`
 

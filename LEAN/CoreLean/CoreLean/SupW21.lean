@@ -1,5 +1,9 @@
-import CoreLean.SupW20
-import CoreLean.WalkAS6
+module
+
+public import CoreLean.SupW20
+public import CoreLean.WalkAS6
+
+@[expose] public section
 
 /-! # The family `G'^T_ω𝒟'` in the supremum norms
 

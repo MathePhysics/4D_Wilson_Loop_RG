@@ -1,5 +1,9 @@
-import CoreLean.ActivitySumArith
-import CoreLean.WilsonLoop.Core.DomainSum
+module
+
+public import CoreLean.ActivitySumArith
+public import CoreLean.WilsonLoop.Core.DomainSum
+
+@[expose] public section
 
 /-!
 # The constants and the rates of the bound of the activities — `eq:activity-sum-constant`

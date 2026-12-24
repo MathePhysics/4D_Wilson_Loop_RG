@@ -1,4 +1,8 @@
-import CoreLean.SBW38
+module
+
+public import CoreLean.SBW38
+
+@[expose] public section
 
 /-! # `lem:scalar-block-inverse-walks`: covariance of `Z_□`, `𝒵_□` and `𝒵'_□`
 
@@ -115,7 +119,7 @@ lemma Zq_case {q : Cube S hM hR} (hq : (toDomainsDirichlet S hM hR hD).InD q) (h
     have hy := bc_mem_detB S x
     have hbz : bc S.toDomSeq z = bc S.toDomSeq x := bc_of_mem_blk S.toDomSeq hy hzB
     have hy5 : bc S.toDomSeq x ∈ enl q 5 := by
-      have h5 := cubeD_ball hme heM hD (by omega) hq hzC (bc S.toDomSeq z) (by rw [dinf_self'']; positivity)
+      have h5 := cubeD_ball hme heM hD (by omega) hq hzC (bc S.toDomSeq z) (by rw [dinf_self'']; exact Nat.zero_le _)
       rwa [hbz] at h5
     exact Or.inr ⟨SFCov.QChart_of_QGood1 _ _ _ hn2 U _ _ _ (qgood_pts_of_cone5 hD hq hQU hy hy5),
       SFCov.QChart_of_QGood1 _ _ _ hn2 (U.gauge u) _ _ _ (qgood_pts_of_cone5 hD hq hQV hy hy5)⟩

@@ -1,7 +1,11 @@
-import CoreLean.RetainedSupportRestriction
-import CoreLean.WilsonLoop.Core.RegularFields
-import CoreLean.WilsonLoop.Core.SeqDomBridge
-import CoreLean.WilsonLoop.Lattice.ConfigCastSupport
+module
+
+public import CoreLean.RetainedSupportRestriction
+public import CoreLean.WilsonLoop.Core.RegularFields
+public import CoreLean.WilsonLoop.Core.SeqDomBridge
+public import CoreLean.WilsonLoop.Lattice.ConfigCastSupport
+
+@[expose] public section
 
 /-!
 # Fields on a support as upstream's supported configurations

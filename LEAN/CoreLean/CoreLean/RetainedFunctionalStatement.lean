@@ -1,7 +1,11 @@
-import CoreLean.Potentials
-import CoreLean.RetainedFunctionalData
-import CoreLean.RetainedRealPreimageStatement
-import CoreLean.RetainedLandauOperatorsStatement
+module
+
+public import CoreLean.Potentials
+public import CoreLean.RetainedFunctionalData
+public import CoreLean.RetainedRealPreimageStatement
+public import CoreLean.RetainedLandauOperatorsStatement
+
+@[expose] public section
 
 /-! The action and the two potentials in the retained linearising variable. -/
 

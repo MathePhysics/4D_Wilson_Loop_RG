@@ -1,6 +1,13 @@
-import CoreLean.LACube0Map
-import CoreLean.LAK3Index
-import CoreLean.LAK12Sum
+module
+
+public import CoreLean.LACubeTQTransport
+public import CoreLean.LAStepTerms
+public import CoreLean.LACube0Map
+public import CoreLean.LAK3Index
+public import CoreLean.LAConsSurj
+public import CoreLean.LASrcTransport
+
+@[expose] public section
 
 /-! # The constituents of the third kind under a grid map
 
@@ -82,9 +89,9 @@ lemma deep_of_F3 {Y : Finset (Tor (ellT G.T.L G.T.mT))} (hR : YRegion G Y) (k : 
       ofs (crd G.T 0 (kPt G.S G.n k)) w ∈ G.X := by
   set P : ℕ := G.S.L ^ (G.S.mM + G.n) with hP
   have hmk : G.n ≤ G.S.k := by have := G.hjk; omega
-  have ha := a0_pos' G.T
+  have ha := CoreLean.SequenceAverages.a0_pos G.T
   have hPa : (0 : ℝ) ≤ (P : ℝ) * SequenceAverages.a0 G.T := by positivity
-  have hs : stepSide G.S G.n = (P : ℝ) * SequenceAverages.a0 G.T := stepSide_eq_Pa0 G.S G.n
+  have hs : stepSide G.S G.n = (P : ℝ) * SequenceAverages.a0 G.T := CoreLean.RetainedSmallField.stepSide_eq G.S G.n
   have hsp := stepSide_pos G.S G.n
   have hz : G.T.ef (crd G.T 0 (kPt G.S G.n k)) = kPt G.S G.n k := by
     have hkL := kPt_lat G.S G.n k
@@ -117,9 +124,9 @@ lemma hatCells_cube0_good (k : Fin 4 → Fin (stepQ G.S G.n))
   set P : ℕ := G.S.L ^ (G.S.mM + G.n) with hP
   set z : Site (SequenceAverages.N0 G.T) := crd G.T 0 (kPt G.S G.n k) with hzdef
   have hmk : G.n ≤ G.S.k := by have := G.hjk; omega
-  have ha := a0_pos' G.T
+  have ha := CoreLean.SequenceAverages.a0_pos G.T
   have hPa : (0 : ℝ) ≤ (P : ℝ) * SequenceAverages.a0 G.T := by positivity
-  have hs : stepSide G.S G.n = (P : ℝ) * SequenceAverages.a0 G.T := stepSide_eq_Pa0 G.S G.n
+  have hs : stepSide G.S G.n = (P : ℝ) * SequenceAverages.a0 G.T := CoreLean.RetainedSmallField.stepSide_eq G.S G.n
   have hz : G.T.ef z = kPt G.S G.n k := by
     have hkL := kPt_lat G.S G.n k
     rw [hs] at hkL
@@ -253,7 +260,7 @@ theorem consMap3_surj (hmn' : G.S'.mM + G.n ≤ G.T'.mT + G.T'.k)
     (hi' : i' ∈ F3 G.S' G.n G.mw G.hmw' G.hC' hmn' (Y.image G.cellMap)) :
     ∃ i ∈ F3 G.S G.n G.mw G.hmw G.hC hab Y, consMap3 hmM hvd hdN hdN' hMs hMs' hsm hsm' i = i' := by
   have hP0 : (0 : ℤ) ≤ ((G.S.L ^ (G.S.mM + G.n) : ℕ) : ℤ) := Int.natCast_nonneg _
-  have ha := a0_pos' G.T
+  have ha := CoreLean.SequenceAverages.a0_pos G.T
   have hPa : (0 : ℝ) ≤ ((G.S.L ^ (G.S.mM + G.n) : ℕ) : ℝ) * SequenceAverages.a0 G.T := by positivity
   have hmk' : G.n ≤ G.S'.k := by have := G.hjk; rw [G.hk]; omega
   obtain ⟨hiK', hsub'⟩ := Finset.mem_filter.1 hi'

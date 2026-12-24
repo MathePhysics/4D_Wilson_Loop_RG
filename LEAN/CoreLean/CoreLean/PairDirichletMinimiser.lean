@@ -1,6 +1,10 @@
-import CoreLean.PairDirichletLayerBlock
-import CoreLean.PairDirichletGauge
-import CoreLean.SequenceSymmetry
+module
+
+public import CoreLean.PairDirichletLayerBlock
+public import CoreLean.PairDirichletGauge
+public import CoreLean.SequenceSymmetry
+
+@[expose] public section
 
 /-! The supported Dirichlet minimiser and its physical transpose. -/
 

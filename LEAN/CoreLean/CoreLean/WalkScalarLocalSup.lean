@@ -1,5 +1,9 @@
-import CoreLean.WalkScalarDirichletTermBounds
-import CoreLean.WalkScalarDirichletLocality
+module
+
+public import CoreLean.WalkScalarDirichletTermBounds
+public import CoreLean.WalkScalarDirichletLocality
+
+@[expose] public section
 
 /-! # The block bound of a walk of `G'` from frames of the cubes of the walk only
 
@@ -27,16 +31,6 @@ set_option quotPrecheck false in
 local notation "Cube" => (WalkBridge.toScales S hM hR).Idx
 local notation "Fine" => Site (SequenceAverages.N0 S)
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
-
-omit [NeZero N] in
-/-- `applyE` reads its factors at the cubes of the list only. -/
-lemma applyE_congr_mem {D V : Type*} (E F : D → V → V) (l : List D) (v : V)
-    (h : ∀ q ∈ l, E q = F q) : WalksG.applyE E l v = WalksG.applyE F l v := by
-  induction l with
-  | nil => rfl
-  | cons q l ih =>
-      simp only [WalksG.applyE]
-      rw [h q List.mem_cons_self, ih (fun z hz => h z (List.mem_cons_of_mem _ hz))]
 
 /-- **A frame of a cube** for the configuration `U`: a configuration agreeing with `U` on the bonds of `□̃⁵` with the
 clipped scalar frames of all the cubes of the Dirichlet domain. -/
@@ -148,7 +142,7 @@ theorem walk_term_block_bound_loc (U : Config N (SequenceAverages.N0 S))
   have hEq : WalksG.walkTerm Δ H G q l f = F q (WalksG.applyE E l f) := by
     rw [scalar_dirichlet_walk_apply_with_compression hM hR hme heM hD U q l f]
     have hl : WalksG.applyE (fun r g => (P * (WalksG.Kp Δ (H r) * G r * H r)) g) l f = WalksG.applyE E l f :=
-      applyE_congr_mem _ _ l f fun r hr => by simp only [E, if_pos (List.mem_cons_of_mem q hr)]
+      CoreLean.WalkLocal.applyE_eq_of_mem _ _ l f fun r hr => by simp only [E, if_pos (List.mem_cons_of_mem q hr)]
     change (H q * G q * H q) (WalksG.applyE (fun r g => (P * (WalksG.Kp Δ (H r) * G r * H r)) g) l f) = _
     rw [hl]
     simp only [F, if_pos (List.mem_cons_self : q ∈ q :: l)]

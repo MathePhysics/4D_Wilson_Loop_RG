@@ -1,4 +1,8 @@
-import CoreLean.RetainedDivergenceFixedAdjointInput
+module
+
+public import CoreLean.RetainedDivergenceFixedAdjointInput
+
+@[expose] public section
 
 /-! Instantiate the two transpose estimates with the actual relative averages. -/
 

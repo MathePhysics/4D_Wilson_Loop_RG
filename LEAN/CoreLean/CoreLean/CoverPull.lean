@@ -1,5 +1,9 @@
-import CoreLean.RetainedCriticalRegularAverages
-import CoreLean.Hessian
+module
+
+public import CoreLean.RetainedCriticalRegularAverages
+public import CoreLean.Hessian
+
+@[expose] public section
 
 /-! # Configurations pulled back to a covering torus
 

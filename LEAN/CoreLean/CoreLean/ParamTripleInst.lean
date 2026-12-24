@@ -1,7 +1,11 @@
-import CoreLean.ParamTriple
-import CoreLean.KindSeminorm
-import CoreLean.WalkExpansionParameters
-import CoreLean.KindsBlockNorm
+module
+
+public import CoreLean.ParamTriple
+public import CoreLean.KindSeminorm
+public import CoreLean.WalkExpansionParameters
+public import CoreLean.KindsBlockNorm
+
+@[expose] public section
 
 /-!
 # `prop:parameter-field`(ii): the triple from the families of the operators
@@ -87,7 +91,7 @@ theorem parameter_triple_of_families {G : GaugeGroup N} (hG : G.LieInput) (h4L :
     exact mul_pos (by positivity) (Lattices.sp_pos (k := S.k) S.Lpos n)
   have hB : 0 ≤ B := majorant_nonneg hHf
   have hb : 0 ≤ b := mul_nonneg (mul_nonneg (Real.exp_pos _).le (by unfold countND; positivity)) hB
-  have dk := dataKind_isBlockNorm (N := N) S (dataKind_hRM hR)
+  have dk := dataKind_isBlockNorm (N := N) S (CoreLean.WalkFamilies.L_le_RM hR)
   have fk := fieldKind1_isBlockNorm (N := N) (S := S) β
   have dvk := divKind_isBlockNorm (N := N) (S := S) β
   -- the terms with `s_ι ≠ 0` lie in `Y(σ)`, and the parameters are bounded
@@ -105,7 +109,7 @@ theorem parameter_triple_of_families {G : GaugeGroup N} (hG : G.LieInput) (h4L :
     hδ (hpw ωT) (show ParamDefined (S := S) m n Yc 𝔔 ωT s _ Φ from ⟨hΦ, hX ωT⟩)
     (X := S.ef ⁻¹' Zs) (fun ι h0 => walk_first_enl4_sub_Z (ωT ι) (hTr ι) (hX ωT ι h0))
     (fun ι h0 => walk_last_enl4_sub_Z (ωT ι) (hTl ι) (hX ωT ι h0))
-  exact parameter_triple hG hM3 hRM4 (dataKind_hRM hR) Φ β hβ hb (half_pos hδ) hlog hr hθ0 hθ
+  exact parameter_triple hG hM3 hRM4 (CoreLean.WalkFamilies.L_le_RM hR) Φ β hβ hb (half_pos hδ) hlog hr hθ0 hθ
     hHL hHV hHr (hX ωH) hHs hHb h0L h0V h0r (hX ω0) h0s h0b hTL hTV hTr hTl hTfac (hX ωT) hTs hTb hΓ0 hΓ
 
 end WalkFamilies

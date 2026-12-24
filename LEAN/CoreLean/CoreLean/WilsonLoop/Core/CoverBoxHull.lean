@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.ArcIndex
-import CoreLean.WilsonLoop.Core.PairSpace
+module
+
+public import CoreLean.WilsonLoop.Core.ArcIndex
+public import CoreLean.WilsonLoop.Core.PairSpace
+
+@[expose] public section
 
 /-!
 # The cube hull of a box of the covering space

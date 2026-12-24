@@ -1,5 +1,9 @@
-import CoreLean.SRAsm
-import CoreLean.USE2
+module
+
+public import CoreLean.SRAsm
+public import CoreLean.USE2
+
+@[expose] public section
 
 /-! # `lem:square-root-walks` on one walk sequence
 

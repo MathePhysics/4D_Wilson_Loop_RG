@@ -1,5 +1,10 @@
-import CoreLean.GridRDsite
-import CoreLean.GridSupD
+module
+
+public import CoreLean.GridSupTFam
+public import CoreLean.WilsonLoop.Core.SignedPermRelativeAverage
+public import CoreLean.WilsonLoop.Proof.LatticeInvariance
+
+@[expose] public section
 
 /-! # The sites of the ball of a cube with `CubeOK`
 
@@ -36,7 +41,7 @@ theorem ball_facts {U : Config N (SequenceAverages.N0 G.T)} {U' : Config N (Sequ
         (q.1 : ℕ) + 1 ∧
       (∀ i, |(x i - ciSite q i).valMinAbs| ≤ (G.Rd q.1 : ℤ)) ∧
       (∀ w : Fin 4 → ℤ, (∀ i, |w i| ≤ (G.R q.1 : ℤ)) → ofs x w ∈ G.X ∧
-        ∀ μ, U' μ (G.τ.map (ofs x w)) = U μ (ofs x w)) := by
+        G.τ.CorrAt U U' (ofs x w)) := by
   have hq' := hq
   have hqn := hq.2.2.1
   have href := hq.2.2.2.1

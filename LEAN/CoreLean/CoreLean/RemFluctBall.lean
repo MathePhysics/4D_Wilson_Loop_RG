@@ -1,6 +1,10 @@
-import CoreLean.RemBracketHolo
-import CoreLean.RemLocalFamilies
-import CoreLean.RemRowsSmall
+module
+
+public import CoreLean.RemBracketHolo
+public import CoreLean.RemLocalFamilies
+public import CoreLean.RemRowsSmall
+
+@[expose] public section
 
 /-! # `𝐏^{(n)}` is holomorphic at a point of the ball
 

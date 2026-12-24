@@ -1,4 +1,8 @@
-import CoreLean.RetainedComplexCurrentRow
+module
+
+public import CoreLean.RetainedComplexCurrentRow
+
+@[expose] public section
 
 /-! Analyticity of the actual average on the plaquette-only background
 hypothesis of the complex-current lemma. -/

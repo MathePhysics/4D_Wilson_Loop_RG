@@ -1,5 +1,9 @@
-import CoreLean.LAConn2
-import CoreLean.LAConstituents
+module
+
+public import CoreLean.LAConstituents
+public import CoreLean.LAConn2
+
+@[expose] public section
 
 /-! # The centres `□̂₀`, `X̂'`, and `X̂` are wall-connected
 

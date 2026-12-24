@@ -1,4 +1,8 @@
-import CoreLean.P3V2b
+module
+
+public import CoreLean.P3V2b
+
+@[expose] public section
 
 /-! # `thm:unit-lattice`(v), P3V3a: the assembly on one sequence
 

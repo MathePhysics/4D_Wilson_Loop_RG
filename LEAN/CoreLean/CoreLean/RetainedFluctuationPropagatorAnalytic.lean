@@ -1,4 +1,8 @@
-import CoreLean.RetainedFluctuationPropagator
+module
+
+public import CoreLean.RetainedFluctuationPropagator
+
+@[expose] public section
 
 /-! Holomorphy of the concrete retained fluctuation projection and covariance. -/
 

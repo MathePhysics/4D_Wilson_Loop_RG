@@ -1,4 +1,9 @@
-import CoreLean.GridDG33
+module
+
+public import CoreLean.GridDG32
+public import CoreLean.GridDG29
+
+@[expose] public section
 
 /-! # `lem:derived-grid-maps`, DG12f: the bounds at `Z^{∼-2}` are carried
 
@@ -61,8 +66,8 @@ theorem tildeNeg_fine_map {a b hZ : ℕ} (hZo : 2 * hZ + 1 = G.S.L ^ (a + b))
     rw [piSide_eq_a0, hZo]; rfl
   have hs' : piSide (S := G.T') a b = ((2 * hZ + 1 : ℕ) : ℝ) * SequenceAverages.a0 G.T' := by
     rw [piSide_eq_a0, hZo, show G.T'.L = G.S.L from G.hL]
-  have hpos : 0 < piSide (S := G.T) a b := by rw [hs]; have := a0_pos' G.T; positivity
-  have hpos' : 0 < piSide (S := G.T') a b := by rw [hs']; have := a0_pos' G.T'; positivity
+  have hpos : 0 < piSide (S := G.T) a b := by rw [hs]; have := CoreLean.SequenceAverages.a0_pos G.T; positivity
+  have hpos' : 0 < piSide (S := G.T') a b := by rw [hs']; have := CoreLean.SequenceAverages.a0_pos G.T'; positivity
   have hM : 0 < 2 * G.T.L ^ (G.T.mT + G.T.k - (a + b)) := by have := G.T.Lpos; positivity
   have hM' : 0 < 2 * G.T'.L ^ (G.T'.mT + G.T'.k - (a + b)) := by have := G.T'.Lpos; positivity
   have hp := ellT_eq_piSide G.T hab
@@ -86,14 +91,14 @@ theorem tildeNeg_fine_map {a b hZ : ℕ} (hZo : 2 * hZ + 1 = G.S.L ^ (a + b))
 theorem agree_of_tildeNeg {a b : ℕ} (hab : a + b ≤ G.T.mT + G.T.k)
     {C : Set (Tor (ellT G.T.L G.T.mT))} (hZX : G.T.ef ⁻¹' cubesOf G.T (piSide (S := G.T) a b) C ⊆ G.X)
     (W : Config N (SequenceAverages.N0 G.T)) (W' : Config N (SequenceAverages.N0 G.T'))
-    (hWW' : ∀ μ y, y ∈ bondsOf (G.T.ef ⁻¹' cubesOf G.T (piSide (S := G.T) a b) C) μ → W' μ (G.τ.map y) = W μ y)
+    (hWW' : ∀ μ y, y ∈ bondsOf (G.T.ef ⁻¹' cubesOf G.T (piSide (S := G.T) a b) C) μ → W' (G.τ.σ μ) (G.τ.map y) = W μ y)
     (h5 : 5 * SequenceAverages.a0 G.T ≤ 2 * piSide (S := G.T) a b)
     (hN : 2 * 5 < SequenceAverages.N0 G.T) (hN' : 2 * 5 < SequenceAverages.N0 G.T')
     {x : Site (SequenceAverages.N0 G.T)}
     (hx : G.T.ef x ∈ tildeNeg G.T (piSide (S := G.T) a b) 2 (cubesOf G.T (piSide (S := G.T) a b) C)) :
-    AgreeOn W W' x (G.τ.map x) 4 := by
+    AgreeP G.τ.σ W W' x (G.τ.map x) 4 := by
   have hpos : 0 < piSide (S := G.T) a b := by
-    rw [piSide_eq_a0]; have := a0_pos' G.T; have := pow_pos G.T.Lpos (a + b); positivity
+    rw [piSide_eq_a0]; have := CoreLean.SequenceAverages.a0_pos G.T; have := pow_pos G.T.Lpos (a + b); positivity
   have hM : 0 < 2 * G.T.L ^ (G.T.mT + G.T.k - (a + b)) := by have := G.T.Lpos; positivity
   have hp := ellT_eq_piSide G.T hab
   -- the sites within `5` of `x` lie in `Z`
@@ -103,7 +108,7 @@ theorem agree_of_tildeNeg {a b : ℕ} (hab : a + b ≤ G.T.mT + G.T.k)
     rw [norm_ef_sub]
     have h1 := dinf_ofs_le (S := G.T) x (r := 5) (fun i => by exact_mod_cast hw i)
     have h2 : (Blocks.dinf (ofs x w) x : ℝ) ≤ 5 := by exact_mod_cast h1
-    have := a0_pos' G.T
+    have := CoreLean.SequenceAverages.a0_pos G.T
     push_cast
     nlinarith
   have hx0 : x ∈ G.X := hZX (by have := hin 0 (fun i => by simp); rwa [GridMaps.ofs_zero] at this)
@@ -146,7 +151,7 @@ theorem bounds_transfer [NeZero N] {Gg : GaugeGroup N} (hG : Gg.LieInput) {a b h
     (hR : 2 * ((2 * hZ + 1) * 2 + hZ) < SequenceAverages.N0 G.T)
     (hR' : 2 * ((2 * hZ + 1) * 2 + hZ) < SequenceAverages.N0 G.T')
     (W : Config N (SequenceAverages.N0 G.T)) (W' : Config N (SequenceAverages.N0 G.T'))
-    (hWW' : ∀ μ y, y ∈ bondsOf (G.T.ef ⁻¹' cubesOf G.T (piSide (S := G.T) a b) C) μ → W' μ (G.τ.map y) = W μ y)
+    (hWW' : ∀ μ y, y ∈ bondsOf (G.T.ef ⁻¹' cubesOf G.T (piSide (S := G.T) a b) C) μ → W' (G.τ.σ μ) (G.τ.map y) = W μ y)
     (h5 : 5 * SequenceAverages.a0 G.T ≤ 2 * piSide (S := G.T) a b)
     (hN : 2 * 5 < SequenceAverages.N0 G.T) (hN' : 2 * 5 < SequenceAverages.N0 G.T')
     (aC : ℂ) (Kp Kc B : ℝ)
@@ -159,26 +164,29 @@ theorem bounds_transfer [NeZero N] {Gg : GaugeGroup N} (hG : Gg.LieInput) {a b h
     (∀ μ x', x' ∈ bondsOf (G.T'.ef ⁻¹' tildeNeg G.T' (piSide (S := G.T') a b) 2
       (cubesOf G.T' (piSide (S := G.T') a b) C')) μ → B * ‖current aC hG W' μ x'‖ ≤ Kc) := by
   have hpos : 0 < piSide (S := G.T) a b := by
-    rw [piSide_eq_a0]; have := a0_pos' G.T; have := pow_pos G.T.Lpos (a + b); positivity
+    rw [piSide_eq_a0]; have := CoreLean.SequenceAverages.a0_pos G.T; have := pow_pos G.T.Lpos (a + b); positivity
   have hM : 0 < 2 * G.T.L ^ (G.T.mT + G.T.k - (a + b)) := by have := G.T.Lpos; positivity
   have hp := ellT_eq_piSide G.T hab
   set A := G.T.ef ⁻¹' tildeNeg G.T (piSide (S := G.T) a b) 2 (cubesOf G.T (piSide (S := G.T) a b) C) with hA_def
   have hA : A ⊆ G.X := fun x hx =>
     hZX (mem_of_dist_tildeNeg G.T hpos hM hp hx (by rw [sub_self, norm_zero]; positivity))
   have hAA' := G.tildeNeg_fine_map hZo hab hab' hvd hC hC' hZX hZZ 2 hR hR'
-  have hag : ∀ x ∈ A, AgreeOn W W' x (G.τ.map x) 4 := fun x hx =>
+  have hag : ∀ x ∈ A, AgreeP G.τ.σ W W' x (G.τ.map x) 4 := fun x hx =>
     G.agree_of_tildeNeg hab hZX W W' hWW' h5 hN hN' hx
   constructor
-  · intro μ ν x' hμν hP'
+  · intro μ' ν' x' hμν hP'
+    obtain ⟨μ, rfl⟩ := G.τ.σ.surjective μ'
+    obtain ⟨ν, rfl⟩ := G.τ.σ.surjective ν'
     rw [← hAA'] at hP'
     obtain ⟨x, hxA, rfl⟩ := hP'.1
     have hPA := (G.plaqIn_map hA (hA hxA) μ ν).2 hP'
-    rw [plaq_agree ((hag x hxA).mono (by norm_num)) μ ν]
-    exact hP μ ν x hμν hPA
-  · intro μ x' hb'
+    rw [plaq_agreeP ((hag x hxA).mono (by norm_num)) μ ν]
+    exact hP μ ν x (fun h => hμν (congrArg G.τ.σ h)) hPA
+  · intro μ' x' hb'
+    obtain ⟨μ, rfl⟩ := G.τ.σ.surjective μ'
     rw [← hAA'] at hb'
     obtain ⟨x, hxb, rfl⟩ := G.bondsOf_pre hA hb'
-    rw [current_agree hG aC (hag x hxb.1) μ]
+    rw [current_agreeP hG aC (hag x hxb.1) μ]
     exact hJ μ x hxb
 
 end WGrid

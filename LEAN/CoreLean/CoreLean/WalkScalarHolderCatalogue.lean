@@ -1,5 +1,9 @@
-import CoreLean.WalkScalarMixedCoefficientUniform
-import CoreLean.WalkScalarTransposeCoefficientUniform
+module
+
+public import CoreLean.WalkScalarMixedCoefficientUniform
+public import CoreLean.WalkScalarTransposeCoefficientUniform
+
+@[expose] public section
 
 /-! Common coefficients for the three scalar Hölder profiles. -/
 

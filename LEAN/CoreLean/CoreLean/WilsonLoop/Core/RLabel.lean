@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.Label
-import CoreLean.WilsonLoop.Core.SiteGraph
+module
+
+public import CoreLean.WilsonLoop.Core.Label
+public import CoreLean.WilsonLoop.Core.SiteGraph
+
+@[expose] public section
 
 /-!
 # The new label of the operation on small regions of large fields

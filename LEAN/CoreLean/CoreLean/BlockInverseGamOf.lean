@@ -1,4 +1,8 @@
-import CoreLean.BlockInverseParam
+module
+
+public import CoreLean.BlockInverseParam
+
+@[expose] public section
 
 /-! # `lem:block-inverse-walks`(ii): the inverse on a set of bonds as a function of the operator
 

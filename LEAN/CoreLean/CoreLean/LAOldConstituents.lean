@@ -1,5 +1,9 @@
-import CoreLean.LAOldDiv
-import CoreLean.LAConsKinds
+module
+
+public import CoreLean.LAOldDiv
+public import CoreLean.LAConsKinds
+
+@[expose] public section
 
 /-! # The constituents of the old terms as one family
 

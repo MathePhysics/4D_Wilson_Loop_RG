@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.DeterminingSetBridge
-import CoreLean.WilsonLoop.Core.SupportedTheorems
+module
+
+public import CoreLean.WilsonLoop.Core.DeterminingSetBridge
+public import CoreLean.WilsonLoop.Core.SupportedTheorems
+
+@[expose] public section
 
 /-!
 # A critical configuration with small plaquettes is the strict minimum up to `𝒢_𝐁`

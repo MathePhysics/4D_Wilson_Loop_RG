@@ -1,5 +1,9 @@
-import CoreLean.RemGauge
-import CoreLean.RelativeAverageCov
+module
+
+public import CoreLean.RemGauge
+public import CoreLean.RelativeAverageCov
+
+@[expose] public section
 
 /-! # The invariance of the gauge-fixing terms
 

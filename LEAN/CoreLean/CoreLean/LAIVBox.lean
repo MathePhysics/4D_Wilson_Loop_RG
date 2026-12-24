@@ -1,5 +1,9 @@
-import CoreLean.LAIVNear
-import CoreLean.CubeTerms5
+module
+
+public import CoreLean.CubeTerms5
+public import CoreLean.LAIVNear
+
+@[expose] public section
 
 /-! # `prop:localised-action`(iv): the box integrals are continuous in the parameter
 

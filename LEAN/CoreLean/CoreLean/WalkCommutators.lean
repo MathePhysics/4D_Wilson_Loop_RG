@@ -22,7 +22,11 @@ of `thm:small-field`; and the compression to a Dirichlet domain, which commutes 
 multiplications and enters only through the symmetry of the operator, a hypothesis of the abstract
 statements.
 -/
-import CoreLean.Differences
+module
+
+public import CoreLean.Differences
+
+@[expose] public section
 
 open Matrix Complex
 

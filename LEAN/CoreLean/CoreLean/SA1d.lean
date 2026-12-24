@@ -1,4 +1,8 @@
-import CoreLean.SA1c
+module
+
+public import CoreLean.SA1c
+
+@[expose] public section
 
 /-! # `lem:space-admissible`, SA1d: the lift of a cube `□̃^m` of the walks to a box of `ℤ⁴`
 

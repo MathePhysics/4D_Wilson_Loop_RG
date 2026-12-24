@@ -1,5 +1,9 @@
-import CoreLean.LAVIg
-import CoreLean.LAIVPair
+module
+
+public import CoreLean.LAVIg
+public import CoreLean.LAIVPair
+
+@[expose] public section
 
 /-! # `prop:localised-action`(vi): the continuity of the potential at a real pair in the layers
 

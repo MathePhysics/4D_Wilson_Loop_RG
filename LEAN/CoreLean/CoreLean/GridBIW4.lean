@@ -1,4 +1,8 @@
-import CoreLean.GridBIW3
+module
+
+public import CoreLean.GridBIW3
+
+@[expose] public section
 
 /-! # The family of `(Y + 𝒵)^{-1}` of `lem:block-inverse-walks` under grid maps
 
@@ -43,7 +47,7 @@ theorem famTransport_biHead (hsm : 2 * (RW + 9 + 1) * G.S.L ^ (G.mw + G.n) ≤ S
       Summable fun ι : Isq G.hD RW ωY q => Aterm G.hD hG m KY ι.1 Φ)
     (hs' : ∀ (q : Cube G.T G.hM G.hR) (Φ : Quad G.T N) (Φ' : Quad G.T' N), G.Good q → enl q (32 * G.T.L) ⊆ G.X →
       WalkFamilies.Admissible G.hD RW 𝔔 (enl q (32 * G.T.L)) Φ →
-      Φ'.EqOn (G.τ.transportQuad (enl q (32 * G.T.L)) Φ) (G.τ.map '' enl q (32 * G.T.L)) →
+      G.τ.QuadCorr (enl q (32 * G.T.L)) Φ Φ' →
       Summable fun ι' : Isq G.hD' RW ωY' (G.cm q) => Aterm G.hD' hG m KY' ι'.1 Φ') :
     FamTransport G.τ G.hk G.transportD G.transportD 𝔔 (fun ω => ω.X) (fun ω => ω.X) (biW1 G.hD RW RX hRXW)
       (fun q Φ => (biHop G.hD q.1).comp ((biGam hG G.hD RW m KY ωY q.1 Φ).comp (biHop G.hD q.1)))
@@ -58,8 +62,8 @@ theorem famTransport_biHead (hsm : 2 * (RW + 9 + 1) * G.S.L ^ (G.mw + G.n) ≤ S
   simp only at hq'
   subst hq'
   have h32 : enl q.1 (32 * G.T.L) ⊆ enl q.1 (RX + 9) := enl_mono _ (by omega)
-  have hE32 : Φ'.EqOn (G.τ.transportQuad (enl q.1 (32 * G.T.L)) Φ) (G.τ.map '' enl q.1 (32 * G.T.L)) :=
-    Quad.EqOn.trans' (hE.mono (Set.image_mono h32)) (G.τ.transportQuad_eqOn h32 (h32.trans hsub) Φ)
+  have hE32 : G.τ.QuadCorr (enl q.1 (32 * G.T.L)) Φ Φ' :=
+    hE.mono h32 (h32.trans hsub)
   have hΦ32 := admissible_mono hΦ h32
   have hsq' : enl (G.cm q.1) (32 * G.T.L) ⊆ G.τ.map '' G.X :=
     (enl_mono _ (by omega)).trans (G.enl_img_big hg hsmR hsub)
@@ -82,7 +86,7 @@ theorem famTransport_biP (hsm : 2 * (RW + 9 + 1) * G.S.L ^ (G.mw + G.n) ≤ Sequ
       Summable fun ι : Isq G.hD RW ωY q => Aterm G.hD hG m KY ι.1 Φ)
     (hs' : ∀ (q : Cube G.T G.hM G.hR) (Φ : Quad G.T N) (Φ' : Quad G.T' N), G.Good q → enl q (32 * G.T.L) ⊆ G.X →
       WalkFamilies.Admissible G.hD RW 𝔔 (enl q (32 * G.T.L)) Φ →
-      Φ'.EqOn (G.τ.transportQuad (enl q (32 * G.T.L)) Φ) (G.τ.map '' enl q (32 * G.T.L)) →
+      G.τ.QuadCorr (enl q (32 * G.T.L)) Φ Φ' →
       Summable fun ι' : Isq G.hD' RW ωY' (G.cm q) => Aterm G.hD' hG m KY' ι'.1 Φ') :
     FamTransport G.τ G.hk G.transportD G.transportD 𝔔 (fun ω => ω.X) (fun ω => ω.X) (biPW G.hD hRXW ωY)
       (biPK hG G.hD hRXW m KY ωY) (biPW G.hD' hRXW ωY') (biPK hG G.hD' hRXW m KY' ωY') := by

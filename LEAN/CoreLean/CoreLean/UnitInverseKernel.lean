@@ -1,5 +1,9 @@
-import CoreLean.BlockInverseLocalRef
-import CoreLean.UnitInverseExt
+module
+
+public import CoreLean.BlockInverseLocalRef
+public import CoreLean.UnitInverseExt
+
+@[expose] public section
 
 /-! # `lem:unit-inverse-walks`(i): an operator on the data on a set of bonds and its kernel
 

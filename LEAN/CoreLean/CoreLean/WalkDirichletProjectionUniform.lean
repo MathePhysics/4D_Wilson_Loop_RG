@@ -1,6 +1,10 @@
-import CoreLean.WalkDirichletProjectionComparison
-import CoreLean.WalkBlockDirichletUniform
-import CoreLean.WalkVectorDirichletProjectionTranspose
+module
+
+public import CoreLean.WalkDirichletProjectionComparison
+public import CoreLean.WalkBlockDirichletUniform
+public import CoreLean.WalkVectorDirichletProjectionTranspose
+
+@[expose] public section
 
 /-! Uniform size of the five terms in the interior projection comparison. -/
 
@@ -55,7 +59,7 @@ private theorem scalarGradientCoeff_congr {S T : SeqDom} (h : T.L = S.L) (N : �
 /-- The same five terms in units where the fine spacing is one. The
 last four exponential factors record the separation of the blocks.
 `sourceDecay` appears in the bound for the global source gradient. -/
-private noncomputable def projectionDifferenceNormalized (S : SeqDom) (N : ℕ)
+noncomputable def projectionDifferenceNormalized (S : SeqDom) (N : ℕ)
     (α C1 x xl k kl cSigma cT inverseRemaining sourceDecay e eHalf eSixteenth eExterior : ℝ) : ℝ :=
   let L := (S.L : ℝ)
   let δs := dsf0 S

@@ -1,5 +1,9 @@
-import CoreLean.ParameterExpansion
-import CoreLean.ParameterContinuity
+module
+
+public import CoreLean.ParameterExpansion
+public import CoreLean.ParameterContinuity
+
+@[expose] public section
 
 /-! # The terms of the parameter expansion of a family which depends on a parameter
 

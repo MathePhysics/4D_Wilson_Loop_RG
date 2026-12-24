@@ -1,7 +1,11 @@
-import CoreLean.NearActionCompare
-import CoreLean.NearFunctionDef
-import CoreLean.PolarisationSum
-import CoreLean.NearTorusIdent
+module
+
+public import CoreLean.NearActionCompare
+public import CoreLean.NearFunctionDef
+public import CoreLean.PolarisationSum
+public import CoreLean.NearTorusIdent
+
+@[expose] public section
 
 /-! # The near function through the data map, and the near part of the torus function
 

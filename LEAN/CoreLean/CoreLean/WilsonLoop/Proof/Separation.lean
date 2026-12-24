@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Proof.AxisIntervals
-import CoreLean.WilsonLoop.Proof.Lift
+module
+
+public import CoreLean.WilsonLoop.Proof.AxisIntervals
+public import CoreLean.WilsonLoop.Proof.Lift
+
+@[expose] public section
 
 /-!
 # The separation of a loop whose corners lie in a coarse lattice

@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.Core.GaussianNormalisationLatticeSymm
-import CoreLean.WilsonLoop.Core.ScaleSite
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochGaussian
+module
+
+public import CoreLean.WilsonLoop.Core.GaussianNormalisationLatticeSymm
+public import CoreLean.WilsonLoop.Core.ScaleSite
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochGaussian
+
+@[expose] public section
 
 /-!
 # The translations of the block lattice on the coordinates of a step

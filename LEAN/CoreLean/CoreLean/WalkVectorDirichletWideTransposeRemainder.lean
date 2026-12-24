@@ -1,5 +1,9 @@
-import CoreLean.WalkVectorDirichletWideTranspose
-import CoreLean.WalkVectorDirichletTransposeSum
+module
+
+public import CoreLean.WalkVectorDirichletWideTranspose
+public import CoreLean.WalkVectorDirichletTransposeSum
+
+@[expose] public section
 
 /-! The transposed remainder norm and its uniform weighted profile. -/
 

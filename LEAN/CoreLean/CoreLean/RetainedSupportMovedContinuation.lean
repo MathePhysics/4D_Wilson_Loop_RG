@@ -1,5 +1,9 @@
-import CoreLean.RetainedSupportAxialLocality
-import CoreLean.RetainedSupportMovedMinimiser
+module
+
+public import CoreLean.RetainedSupportAxialLocality
+public import CoreLean.RetainedSupportMovedMinimiser
+
+@[expose] public section
 
 /-! The complex moved minimiser is independent of the choice of continuation. -/
 

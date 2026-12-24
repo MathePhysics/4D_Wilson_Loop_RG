@@ -1,9 +1,13 @@
-import CoreLean.WilsonLoop.Core.HessianNearOne
-import CoreLean.WilsonLoop.Core.LevelOperatorsAnalytic
-import CoreLean.WilsonLoop.Core.LevelOperatorsNearOne
-import CoreLean.WilsonLoop.Core.OneLoopCosets
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochAnalytic
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochInvariants
+module
+
+public import CoreLean.WilsonLoop.Core.HessianNearOne
+public import CoreLean.WilsonLoop.Core.LevelOperatorsAnalytic
+public import CoreLean.WilsonLoop.Core.LevelOperatorsNearOne
+public import CoreLean.WilsonLoop.Core.OneLoopCosets
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochAnalytic
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochInvariants
+
+@[expose] public section
 
 /-!
 # The functional of the level `0` on the Bloch cosets is analytic near `U = 1`

@@ -1,5 +1,8 @@
-import CoreLean.LALevelTop
-import CoreLean.GridDG32
+module
+
+public import CoreLean.LADomLoc
+
+@[expose] public section
 
 /-! # Preimages of the lattice points under a grid map
 
@@ -31,9 +34,9 @@ lemma cellMap_pre {a b : ℕ} (hab : a + b ≤ G.T.mT + G.T.k) (hab' : a + b ≤
     (hvd : G.τ.isId = false → ∀ μ, ((G.S.L ^ (a + b) : ℕ) : ℤ) ∣ G.τ.v μ) {x₀ : Site (SequenceAverages.N0 G.T)}
     (hx₀ : x₀ ∈ G.X) {w : Fin 4 → ℤ} (hw : ∀ i, 2 * |w i| < (SequenceAverages.N0 G.T : ℤ))
     (hw' : ∀ i, 2 * |w i| < (SequenceAverages.N0 G.T' : ℤ)) (hxw : ofs x₀ w ∈ G.X) {c' : Tor (ellT G.T'.L G.T'.mT)}
-    (hc' : c' ∈ Lat (ellT G.T'.L G.T'.mT) (piSide (S := G.T') a b)) (hcrd : crd G.T' 0 c' = ofs (G.τ.map x₀) w) :
+    (hc' : c' ∈ Lat (ellT G.T'.L G.T'.mT) (piSide (S := G.T') a b)) (hcrd : crd G.T' 0 c' = ofs (G.τ.map x₀) (w ∘ G.τ.σ.symm)) :
     ∃ c ∈ Lat (ellT G.T.L G.T.mT) (piSide (S := G.T) a b), crd G.T 0 c = ofs x₀ w ∧ G.cellMap c = c' := by
-  have hτ : G.τ.map (ofs x₀ w) = crd G.T' 0 c' := by rw [G.τ.map_ofs hx₀ hxw hw hw', hcrd]
+  have hτ : G.τ.map (ofs x₀ w) = crd G.T' 0 c' := (G.τ.map_ofs hx₀ hxw hw hw').trans hcrd.symm
   have hin' : Blocks.InLat G.T'.L (a + b) (G.τ.map (ofs x₀ w)) := by
     rw [hτ]; exact inLat_of_mem_lat G.T' (by rw [latPt_spec G.T' hc']; exact hc')
   have hin : Blocks.InLat G.T.L (a + b) (ofs x₀ w) := (G.inLat_map_iff hab hab' hvd hxw).2 hin'
@@ -47,7 +50,7 @@ lemma domMap_pre {j : ℕ} (hmj : G.S.mM + j ≤ G.T.mT + G.T.k) (hmj' : G.S.mM 
     (hvd : G.τ.isId = false → ∀ μ, ((G.S.L ^ (G.S.mM + j) : ℕ) : ℤ) ∣ G.τ.v μ)
     {C' : Set (Tor (ellT G.T'.L G.T'.mT))} (hC' : C' ⊆ Lat (ellT G.T'.L G.T'.mT) (piSide (S := G.T') G.S.mM j))
     (hpre : ∀ c' ∈ C', ∃ x₀ ∈ G.X, ∃ w : Fin 4 → ℤ, (∀ i, 2 * |w i| < (SequenceAverages.N0 G.T : ℤ)) ∧
-      (∀ i, 2 * |w i| < (SequenceAverages.N0 G.T' : ℤ)) ∧ ofs x₀ w ∈ G.X ∧ crd G.T' 0 c' = ofs (G.τ.map x₀) w) :
+      (∀ i, 2 * |w i| < (SequenceAverages.N0 G.T' : ℤ)) ∧ ofs x₀ w ∈ G.X ∧ crd G.T' 0 c' = ofs (G.τ.map x₀) (w ∘ G.τ.σ.symm)) :
     ∃ C : Set (Tor (ellT G.T.L G.T.mT)), C ⊆ Lat (ellT G.T.L G.T.mT) (piSide (S := G.T) G.S.mM j) ∧
       (∀ c ∈ C, crd G.T 0 c ∈ G.X) ∧ G.cellMap '' C = C' ∧
       G.domMap j (⋃ c ∈ C, cell (piSide (S := G.T) G.S.mM j) c) =

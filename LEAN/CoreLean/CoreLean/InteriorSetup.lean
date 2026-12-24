@@ -12,8 +12,12 @@ value by a transport.
 * `norm_Ad_pathT_sub_le`: if every bond of the path changes a value by at most `δ` times its norm, the path
   changes it by at most `((1 + δ)^m - 1)` times its norm, `m` the number of steps.
 -/
-import CoreLean.FreeSchauder
-import CoreLean.ProductExp
+module
+
+public import CoreLean.FreeSchauder
+public import CoreLean.ProductExp
+
+@[expose] public section
 
 open Matrix NormedSpace
 open scoped Matrix.Norms.L2Operator

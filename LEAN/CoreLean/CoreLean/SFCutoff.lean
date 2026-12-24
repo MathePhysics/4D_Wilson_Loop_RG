@@ -8,8 +8,12 @@ correction `λ̃ = χλ - Σ_yc_yb_y` lies in `N(Q')` of the given sequence.
 * `bfun`: `b_y = a_y⁴ζ_y/Σ_{Δ(y)}ζ_y`, with the bump `ζ_y` of `SFBlockBump.lean`, supported in `Δ(y)` with the mean `1`.
 * `corr`, `corr_null`: `g - Σ_y(Q'g)(y)b_y` has the block means zero.
 -/
-import CoreLean.SFComparison
-import CoreLean.SFBlockBump
+module
+
+public import CoreLean.SFComparison
+public import CoreLean.SFBlockBump
+
+@[expose] public section
 
 open Finset Matrix
 

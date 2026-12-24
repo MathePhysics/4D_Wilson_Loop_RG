@@ -1,4 +1,8 @@
-import CoreLean.RetainedComplexCurrentLocalTest
+module
+
+public import CoreLean.RetainedComplexCurrentLocalTest
+
+@[expose] public section
 
 /-! Summing the curvature pairings of the transported test fields. -/
 

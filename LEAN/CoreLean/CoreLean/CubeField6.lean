@@ -1,6 +1,10 @@
-import CoreLean.CubeField5
-import CoreLean.NearGeom
-import CoreLean.TermGeometry2
+module
+
+public import CoreLean.CubeField5
+public import CoreLean.NearGeom
+public import CoreLean.TermGeometry2
+
+@[expose] public section
 
 /-! # `lem:cube-field`: the two functions
 

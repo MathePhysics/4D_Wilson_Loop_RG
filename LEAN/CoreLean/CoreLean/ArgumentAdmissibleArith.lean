@@ -8,10 +8,14 @@ part of the core takes `L ≥ 28`).
 * `unit_change`: `a_j ≤ La` turns `a‖A‖, a²‖∇A‖ ≤ x` into `a_j‖A‖, a_j²‖∇A‖ ≤ L²x` (for `α = 2L²B'₂M^F_⋆t` and
   `α₁ = L²n'`).
 -/
-import Mathlib.Basic.Real.Basic
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
+module
+
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
+
+@[expose] public section
 
 noncomputable section
 

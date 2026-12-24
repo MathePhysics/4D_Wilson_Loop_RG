@@ -13,7 +13,11 @@
 * `pf_constant`: `C_pf = max{1, C_reg}` gives `C_regα₀ ≤ C_pfα₀` and `α₀ ≤ C_pfα₀`, so that
   `𝔘(α₀) ⊂ 𝔘(C_pfα₀)` (monotonicity of the class in the constant).
 -/
-import Mathlib.Analysis.Complex.ExponentialBounds
+module
+
+public import Mathlib.Analysis.Complex.ExponentialBounds
+
+@[expose] public section
 
 noncomputable section
 

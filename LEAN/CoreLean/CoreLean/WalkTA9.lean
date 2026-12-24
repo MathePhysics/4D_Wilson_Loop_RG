@@ -1,7 +1,11 @@
-import CoreLean.WalkTA6d
-import CoreLean.WalkTA6f
-import CoreLean.WalkTA7c
-import CoreLean.WalkW1Bound
+module
+
+public import CoreLean.WalkTA6d
+public import CoreLean.WalkTA6f
+public import CoreLean.WalkTA7c
+public import CoreLean.WalkW1Bound
+
+@[expose] public section
 
 /-! # (W1) for the transposed walks of `G'^T`
 
@@ -24,14 +28,6 @@ variable {N : ℕ} [NeZero N] {S : SeqDom} {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S
 
 local notation "Fine" => Site (SequenceAverages.N0 S)
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
-
-omit [NeZero N] in
-/-- The walk distance is nonnegative. -/
-lemma rwalk_dist_nonneg {ΩD : Set (Tor (ellT S.L S.mT))} {hD : GridDirichlet S hM hR ΩD} {RW : ℕ}
-    (ω : RWalk hD RW) (y y' : Fine) : 0 ≤ ω.dist y y' := by
-  apply Real.sInf_nonneg
-  rintro d ⟨z, -, hl, rfl⟩
-  exact add_nonneg (add_nonneg (S.dF_nonneg _ _) (Finset.sum_nonneg fun l _ => S.dF_nonneg _ _)) (S.dF_nonneg _ _)
 
 variable {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM)
 
@@ -223,7 +219,7 @@ theorem transposed_bound (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT 
           Real.exp (-(δ * (scalarWalkRev hD RW (wideDom_univ S) q l hq hc).dist y.1 y'.1)) *
             (sourceKind (N := N) (S := S)).blk U f y' := by
       refine le_trans (Finset.sum_le_sum fun z _ => mul_le_mul_of_nonneg_right (Real.exp_le_exp.2 (neg_le_neg
-        (mul_le_mul_of_nonneg_right hδσ (rwalk_dist_nonneg _ _ _)))) (nrmB_nonneg _ _)) ?_
+        (mul_le_mul_of_nonneg_right hδσ (CoreLean.WalkFamilies.RWalk.dist_nonneg _ _ _)))) (nrmB_nonneg _ _)) ?_
       exact sum_ptsB_le_enl hM₃ hq U f (fun z => δ * (scalarWalkRev hD RW (wideDom_univ S) q l hq hc).dist y.1 z.1)
     have hS1 : 0 ≤ ∑ z ∈ ptsB hM hR q, Real.exp (-((7 / 8 * dsf0 S -
         Real.log S.L / ((S.R * S.L ^ S.mM : ℕ) : ℝ)) / 2 * (scalarWalkRev hD RW (wideDom_univ S) q l hq hc).dist y.1 z.1)) *

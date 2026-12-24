@@ -1,8 +1,12 @@
-import CoreLean.WilsonLoop.Core.UnitAverageLieC
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.CauchyEstimates
-import CoreLean.WilsonLoop.GaugeGroup.Adjoint
-import CoreLean.UnitAverageQ
-import CoreLean.UnitRemainder
+module
+
+public import CoreLean.WilsonLoop.Core.UnitAverageLieC
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.CauchyEstimates
+public import CoreLean.WilsonLoop.GaugeGroup.Adjoint
+public import CoreLean.UnitAverageQ
+public import CoreLean.UnitRemainder
+
+@[expose] public section
 
 /-!
 # The average on the unit lattice at one bond: `lem:unit-average-bond`(i), (ii), (iv)

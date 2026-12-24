@@ -1,8 +1,12 @@
-import CoreLean.WilsonLoop.Core.StepGaussian
-import CoreLean.WilsonLoop.Core.StepInnerOuter
-import CoreLean.WilsonLoop.Core.StepTestsPass
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Add
-import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PiSumSplitInl
+module
+
+public import CoreLean.WilsonLoop.Core.StepGaussian
+public import CoreLean.WilsonLoop.Core.StepInnerOuter
+public import CoreLean.WilsonLoop.Core.StepTestsPass
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Add
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PiSumSplitInl
+
+@[expose] public section
 
 /-!
 # The factors of a step as functions of the outer variable

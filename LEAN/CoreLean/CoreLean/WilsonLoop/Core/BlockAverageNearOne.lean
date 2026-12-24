@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.BlockAverageLocality
-import BakerCampbellHausdorff.ExpBounds
+module
+
+public import CoreLean.WilsonLoop.Core.BlockAverageLocality
+public import BakerCampbellHausdorff.ExpBounds
+
+@[expose] public section
 
 /-!
 # The average of a field near the trivial field

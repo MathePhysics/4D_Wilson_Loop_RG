@@ -1,5 +1,9 @@
-import CoreLean.RetainedCriticalRegularDomain
-import CoreLean.RetainedCriticalRegularLocalEstimate
+module
+
+public import CoreLean.RetainedCriticalRegularDomain
+public import CoreLean.RetainedCriticalRegularLocalEstimate
+
+@[expose] public section
 
 /-! Observation plaquette and its value and difference stencils. -/
 

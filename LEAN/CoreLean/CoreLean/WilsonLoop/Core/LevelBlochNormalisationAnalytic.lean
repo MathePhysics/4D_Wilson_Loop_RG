@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.Core.LandauBlochNormalisation
-import CoreLean.WilsonLoop.Core.LevelBlochAnalytic
-import CoreLean.WilsonLoop.Core.ZeroCouplingAnalytic
+module
+
+public import CoreLean.WilsonLoop.Core.LandauBlochNormalisation
+public import CoreLean.WilsonLoop.Core.LevelBlochAnalytic
+public import CoreLean.WilsonLoop.Core.ZeroCouplingAnalytic
+
+@[expose] public section
 
 /-!
 # The normalisations of the levels on the Bloch cosets are analytic at `U(B)`

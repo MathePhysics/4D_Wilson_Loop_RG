@@ -1,4 +1,8 @@
-import CoreLean.AA6b
+module
+
+public import CoreLean.AA6b
+
+@[expose] public section
 
 /-! # `lem:argument-admissible`(ii), AA6c: the statement
 

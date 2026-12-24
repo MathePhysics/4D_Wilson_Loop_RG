@@ -1,4 +1,8 @@
-import CoreLean.LP3g
+module
+
+public import CoreLean.LP3g
+
+@[expose] public section
 
 /-! # `lem:layer-pair`(v), LP5a: the real change of the data (`lem:derived-real-part`, first step)
 
@@ -54,15 +58,15 @@ theorem derived_R (G : GaugeGroup N) (hGc : IsClosed G.mats) :
     linarith only [this, hsum]
   refine ⟨hE, hR, ?_⟩
   have hmem : V₀' * V₀⁻¹ ∈ G.carrier := G.carrier.mul_mem hV₀' (G.carrier.inv_mem hV₀)
-  have hx : ‖Complex.I • psi (-B') B‖ ≤ 1 := by rw [norm_I_smul']; linarith only [hR, hρ64]
+  have hx : ‖Complex.I • psi (-B') B‖ ≤ 1 := by rw [CoreLean.norm_I_smul]; linarith only [hR, hρ64]
   have hnear : ‖((V₀' * V₀⁻¹ : GLN) : Mat) - 1‖ ≤ rG := by
     rw [← hE]
     have := norm_exp_sub_one_le_two hx
-    rw [norm_I_smul'] at this
+    rw [CoreLean.norm_I_smul] at this
     linarith only [this, hR, hρr, hrG0]
   obtain ⟨A, hA, -, -, hLog⟩ := hlog _ hmem hnear
   have h3 : LogM (exp (Complex.I • psi (-B') B)) = Complex.I • psi (-B') B :=
-    LogM_exp (by rw [norm_I_smul']; linarith only [hR, hρ64, hl2])
+    LogM_exp (by rw [CoreLean.norm_I_smul]; linarith only [hR, hρ64, hl2])
   rw [hE, hLog] at h3
   have : psi (-B') B = A := smul_right_injective Mat Complex.I_ne_zero h3.symm
   rw [this]
@@ -84,9 +88,9 @@ theorem derived_beta_at {B B' R : Mat} {ρ : ℝ} (hBn : ‖B‖ ≤ ρ) (hB'n :
   have hl2 := log_two_gt_eighth
   obtain ⟨hb, hbn⟩ := derived_beta hR (by linarith only [hB'n, norm_nonneg B'] : ‖B'‖ ≤ 2 * ρ) hρ
   have h1 : LogM (exp (Complex.I • psi B' R)) = Complex.I • psi B' R :=
-    LogM_exp (by rw [norm_I_smul']; linarith only [hbn, hρ, hl2])
+    LogM_exp (by rw [CoreLean.norm_I_smul]; linarith only [hbn, hρ, hl2])
   have h2 : LogM (exp (Complex.I • B)) = Complex.I • B :=
-    LogM_exp (by rw [norm_I_smul']; linarith only [hBn, hρ, hl2])
+    LogM_exp (by rw [CoreLean.norm_I_smul]; linarith only [hBn, hρ, hl2])
   rw [hb, hE, h2] at h1
   exact smul_right_injective Mat Complex.I_ne_zero h1.symm
 

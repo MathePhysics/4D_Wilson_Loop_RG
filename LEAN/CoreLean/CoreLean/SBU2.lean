@@ -1,4 +1,8 @@
-import CoreLean.SBU1
+module
+
+public import CoreLean.SBU1
+
+@[expose] public section
 
 /-! # `lem:scalar-block-inverse-walks` with the invertibility of the global block kernel
 
@@ -209,7 +213,7 @@ theorem scalar_block_inverse_walks_unit_T (G : GaugeGroup N) (hGc : IsClosed G.m
     rw [hSL]
     exact pow_le_pow_right₀ hL1.le (by omega)
   have hr1e : (S.toContSeq).r1 1 (dirichletBlockRate S N) ≤ ((S.L ^ e : ℕ) : ℝ) := by
-    rw [dBR_congrL hSL, r1_congrL hSL]
+    rw [CoreLean.WalkLocal.dirichletBlockRate_congr hSL, r1_congrL hSL]
     refine hne.le.trans ?_
     push_cast
     rw [hSL]
@@ -222,9 +226,9 @@ theorem scalar_block_inverse_walks_unit_T (G : GaugeGroup N) (hGc : IsClosed G.m
     (by rw [r1_congrL hSL]; exact hT2.trans hX) (by rw [r1_congrL hSL]; exact hT3.trans hX)
     (by rw [r1_congrL hSL]; exact hT4.trans hX)
     (by rw [show (S.L : ℝ) = R₀.L by rw [hSL]] at hX ⊢; exact hT5.trans hX)
-    (by rw [c1_congrL hSL, Ktheta_congr hSL, show countN2 S.L RW = countN2 R₀.L RW by rw [hSL]]
+    (by rw [CoreLean.SFBounds.c1_congr hSL, Ktheta_congr hSL, show countN2 S.L RW = countN2 R₀.L RW by rw [hSL]]
         exact hT6.trans hX)
-    (by rw [c1_congrL hSL, Ktheta_congr hSL, show countN2 S.L RW = countN2 R₀.L RW by rw [hSL]]
+    (by rw [CoreLean.SFBounds.c1_congr hSL, Ktheta_congr hSL, show countN2 S.L RW = countN2 R₀.L RW by rw [hSL]]
         exact hT7.trans hX)
   have hδθ : δ ≤ thetaC S N / 2 / 2 := by rw [thetaC_congrL hSL]; exact hδθ0
   have hK0 := KcC_nonneg S N

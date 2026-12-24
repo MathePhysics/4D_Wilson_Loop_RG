@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.ComponentFamilies
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.ComponentFamilies
+
+@[expose] public section
 
 /-!
 # The families of components which meet a set

@@ -1,4 +1,8 @@
-import CoreLean.NC6d
+module
+
+public import CoreLean.NC6d
+
+@[expose] public section
 
 /-! # `lem:near-cancellation`, Step 6 (part 5): the terms bounded by `eq:near-cancellation-weighted`
 

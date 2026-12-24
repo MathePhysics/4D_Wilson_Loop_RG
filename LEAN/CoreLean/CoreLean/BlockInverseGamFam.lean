@@ -1,4 +1,8 @@
-import CoreLean.BlockInverseGamOf
+module
+
+public import CoreLean.BlockInverseGamOf
+
+@[expose] public section
 
 /-! # `lem:block-inverse-walks`(ii): the families `h̄_□Γ_□h̄_□` and `Γ_□h̄_□`
 
@@ -64,10 +68,6 @@ lemma dist_single_le_r {ω : RWalk hD RW} {q : Cube S hM hR} {r : ℕ} (hω : ω
     exact hy
   · simp [S.dF_self]
 
-omit [NeZero N] in
-lemma enl_mono' (q : Cube S hM hR) {m n : ℕ} (h : m ≤ n) : enl q m ⊆ enl q n :=
-  tcube_mono S _ _ (by exact_mod_cast h)
-
 lemma entry_zero_of_not_mem {T : Set (LBond S)} {A : Dat} (hA : A.comp (restrBonds T) = A) {c c' : LBond S}
     (hc' : c' ∉ T) (Z : Mat) : entry A c c' Z = 0 := by
   unfold entry
@@ -124,8 +124,8 @@ theorem gam_family (G : GaugeGroup N) (𝔔 : DomFamily (S := S) (hM := hM) (hR 
   have hfl := fun q => first_last_single_r (hω₁ q)
   have hX := fun q => X_single_r (hω₁ q)
   have h8 : (0 : ℝ) ≤ 8 * Cent := by positivity
-  have h04 : ∀ q : Cube S hM hR, enl q 0 ⊆ enl q (RX + 4) := fun q => enl_mono' q (by omega)
-  have h09 : ∀ q : Cube S hM hR, enl q 0 ⊆ enl q (RX + 9) := fun q => enl_mono' q (by omega)
+  have h04 : ∀ q : Cube S hM hR, enl q 0 ⊆ enl q (RX + 4) := fun q => CoreLean.WalkFamilies.enl_mono q (by omega)
+  have h09 : ∀ q : Cube S hM hR, enl q 0 ⊆ enl q (RX + 9) := fun q => CoreLean.WalkFamilies.enl_mono q (by omega)
   refine ⟨fun _ => h8, fun q Φ hΦ f => ?_, fun q Φ hΦ f y hy => ?_, fun q Φ hΦ f y hy => ?_,
     fun q Φ Φ' h => ?_, fun q U v W _ _ φ hv hΦ => ?_, fun q Φ u hu hΦ hΦu f => ?_, ?_⟩
   · -- (W1) the input is read on `□̃^{R_X+4}`

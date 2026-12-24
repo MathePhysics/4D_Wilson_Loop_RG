@@ -1,5 +1,10 @@
-import CoreLean.LAIIF34
-import CoreLean.LAIIF35
+module
+
+public import CoreLean.LAIIF11
+public import CoreLean.LAIIF34
+public import CoreLean.LAIIF35
+
+@[expose] public section
 
 /-! # `eq:potentials-transported` for the potentials of the space
 
@@ -11,6 +16,9 @@ and (d)): in the first setting at a representative `c` of `q` with its chart, in
 representative `c'` (`spaceChoice_push_spec`). The step (b) replaces the critical data of the chart of `c'` by the
 transported critical data of `c` (`VspaceDef_grid_b`), and the step (c) compares the two settings there
 (`VspaceDef_grid_c`).
+For a grid map with permuted directions the terms, the cubes, and the averages correspond at the real pairs only,
+and the statement has the agreement of these objects and the goodness of the averages among its hypotheses (`hgC` to `hK1σ`,
+`lem:permuted-grid-maps`); they are proved in `perm_step_inputs`.
 * `VspaceDef_grid`. -/
 
 open Set Filter Topology
@@ -263,13 +271,13 @@ theorem VspaceDef_grid (Gg : GaugeGroup N) (hG : Gg.LieInput) (hGc : IsClosed Gg
     (hbset : ∀ (μ : Fin 4) (z : Site (MultiscaleAverages.nn (hS G.T) G.T.mT G.T.k G.n)),
       upN (hS G.T) G.T.mT G.T.k G.n z ∈ G.X →
         (((μ, z) : Fin 4 × FineL (hS G.S) G.S.mT G.S.k G.n) ∈ bset ↔
-          ((μ, G.τn z) : Fin 4 × FineL (hS G.S') G.S'.mT G.S'.k G.n) ∈ bset'))
+          ((G.τ.σ μ, G.τn z) : Fin 4 × FineL (hS G.S') G.S'.mT G.S'.k G.n) ∈ bset'))
     (hcset : ∀ (μ : Fin 4) (y : Site (MultiscaleAverages.nn (hS G.T) G.T.mT G.T.k (G.n + 1)))
       (y' : Site (MultiscaleAverages.nn (hS G.T') G.T'.mT G.T'.k (G.n + 1))),
       upN (hS G.T) G.T.mT G.T.k G.n (MultiscaleAverages.up (hS G.T) G.T.mT G.T.k G.n y) ∈ G.X →
       MultiscaleAverages.up (hS G.T') G.T'.mT G.T'.k G.n y' = G.τn (MultiscaleAverages.up (hS G.T) G.T.mT G.T.k G.n y) →
         (((μ, y) : Fin 4 × CoarseL (hS G.S) G.S.mT G.S.k G.n) ∈ cset ↔
-          ((μ, y') : Fin 4 × CoarseL (hS G.S') G.S'.mT G.S'.k G.n) ∈ cset'))
+          ((G.τ.σ μ, y') : Fin 4 × CoarseL (hS G.S') G.S'.mT G.S'.k G.n) ∈ cset'))
     (h𝔔' : ∀ q, QXT (hM := G.hM') (hR := G.hR') (N := N) Gg ccube cE RX γ β q 0 ⊆
       QSmall Gg (vgHoloConst Gg hGc hN (hS G.S') (Eq.mpr (congrArg (fun t => 28 ≤ 2 * t + 1) hSh') h28) rM hrM) 9 q)
     (hloc' : IsLocalDomains Gg (QXT (hM := G.hM') (hR := G.hR') (N := N) Gg ccube cE RX γ β))
@@ -280,7 +288,7 @@ theorem VspaceDef_grid (Gg : GaugeGroup N) (hG : Gg.LieInput) (hGc : IsClosed Gg
     (h3s : ∀ m ≤ G.n, 3 * stepSide (oldSeq G.S G.n) m ≤ ellT G.T.L G.T.mT ∧
       3 * stepSide (oldSeq G.S G.n) m ≤ ellT G.T'.L G.T'.mT)
     (hNt : OD'.Nt = OD.Nt)
-    (hE : ∀ (j : ℕ) (X : Set (Tor (ellT G.T.L G.T.mT))) (z : Tor (ellT G.T.L G.T.mT)),
+    (hE : G.τ.σ = 1 → ∀ (j : ℕ) (X : Set (Tor (ellT G.T.L G.T.mT))) (z : Tor (ellT G.T.L G.T.mT)),
       (OldTerm.triple j X z : OldTerm G.S).Mem OD →
       (∀ x : Site (SequenceAverages.N0 G.T), G.T.ef x ∈ X → G.T.ef x ∈ centreYc G.S G.n G.mw G.hmw G.hC Y) →
       ∀ (hXX : fineSet G.T X ⊆ G.X) (hXX' : G.τ.map '' fineSet G.T X = fineSet G.T' (G.domMap j X))
@@ -381,7 +389,27 @@ theorem VspaceDef_grid (Gg : GaugeGroup N) (hG : Gg.LieInput) (hGc : IsClosed Gg
     (hα₀K : α₀ ≤ aK) (hα₁K : α₁ ≤ aK)
     (hx : (G.S.L : ℝ) ^ G.S.mM * (αl₀ + αl₁) ≤ min (c₀K / (3 * Cdl)) (min (1 / (48 * Cdl * (C₁₇ + 1)))
       (1 / (4 * CctK * Cdl * (C₁₇ + 1)))))
-    (hηs : η ≤ 1 / (2 * CctK)),
+    (hηs : η ≤ 1 / (2 * CctK))
+    -- for permuted directions: the averages of the critical configuration and of the pair are good
+    (hgC : G.BgGood (tildeNeg G.T (piSide (S := G.T) G.S.mM G.n) 2 (centreYc G.S G.n G.mw G.hmw G.hC Y))
+      (chartCritical G.S G.n G.mw G.hmw G.hC Q G.hn hmc hRS (centreYc G.S G.n G.mw G.hmw G.hC Y) c.chart))
+    (hgAx : G.τ.σ = 1 ∨ AxGood (retainedBaseReblock (minimalSeq G.T Q.P.m₁ Q.mc (centreYc G.S G.n G.mw G.hmw G.hC Y) (G.n + 1)
+      G.hjk (hmc.trans G.S.mM_le)) Q.P.m₁ Q.m₁_le (retained_base_cells Q.m₁_le)) (pairConfig G.T q))
+    (hgq : G.BgGood (⋃ c ∈ Y, cell (piSide (S := G.T) G.S.mM G.n) c) (pairConfig G.S q))
+    (εg : ℝ) (hεg : 0 < εg) (hAg : 3 * gFormNorm G.S G.n g A ≤ εg)
+    (hgO : G.GaugeGood Y cset bset rM g (pairConfig G.S q)
+      {B : Form1 N (MultiscaleAverages.nn (hS G.S) G.S.mT G.S.k G.n) | (1 + 2 * Lr (hS G.S) ^ 3 * Cb) * ‖(g : ℂ) • B‖ ≤ a7
+        (hS G.S) rM ∧ Real.exp (112 * κ₁) * rowF hG (hS G.S) rM Cb ‖(g : ℂ) • B‖ ≤ c₁₂ ∧ ‖(g : ℂ) • B‖ ≤ εg})
+    -- for permuted directions: the functions of corresponding cubes agree
+    (hKσ : 1 ≤ G.n → G.τ.σ = 1 ∨ G.CubeFnsAgree hG hmM hvd hdN hdN' h10 h10' hmn hMs hMs' Y OD OD' Q Q' E E' βo βo' cZ cZ'
+      gg gg' (chartCritical G.S G.n G.mw G.hmw G.hC Q G.hn hmc hRS (centreYc G.S G.n G.mw G.hmw G.hC Y) c.chart)
+      (chartReal G.S G.n Q G.hn hmc hRS (centreYc G.S G.n G.mw G.hmw G.hC Y) c.chart)
+      (chartField G.S G.n Q G.hn hmc hRS (centreYc G.S G.n G.mw G.hmw G.hC Y) c.chart)
+      (G.cfgT (chartCritical G.S G.n G.mw G.hmw G.hC Q G.hn hmc hRS (centreYc G.S G.n G.mw G.hmw G.hC Y) c.chart))
+      (G.cfgT (chartReal G.S G.n Q G.hn hmc hRS (centreYc G.S G.n G.mw G.hmw G.hC Y) c.chart))
+      (G.τ.transportF1 G.X (chartField G.S G.n Q G.hn hmc hRS (centreYc G.S G.n G.mw G.hmw G.hC Y) c.chart)) η)
+    (hK1σ : G.τ.σ = 1 ∨ G.DirectFnsAgree hG hmM hvd hdN hdN' hmn hMs hMs' (hsm11_of G h10) (hsm11_of' G hmM h10') Y OD Tc E E'
+      hZq hZq' q (supportedConfigValue G.S (fineSet G.S Z) c.Ux) Q.βd (2 * η)),
     VspaceDef G.S' G.n G.mw G.hmw' G.hC' G.hD' ωH' KH' ω0' K0' ωT' KT' (retainedLinearisingRadius G.T.L c₄ κ κ' Bc) a₅
         hG hmn' cset' bset' rM g Q' G.hn' hmc' hRS' OD' E' βo' cZ' gg' (consK12 OD' Tc')
         (Y.image G.cellMap) (pairPush hZq hZq' q) αl₀ αl₁ (G.transportNL A) =
@@ -426,7 +454,7 @@ theorem VspaceDef_grid (Gg : GaugeGroup N) (hG : Gg.LieInput) (hGc : IsClosed Gg
     hZh CZ CZ' hCZ hCZ' hZcub hZcub' hNj hNj' hbw' hbwo hbwN' hblat hbside hderP hneP hFH hF0 hFT
     hmM hvd hdN hdN' hXcell hbset hcset h𝔔' hloc' hRn hRn' hMs hMs' h3s hNt hE hO2 hDP hYR hβo ha₅ h4 hcK hcψ hηB hηB' hsmA hsmA' h128 hN6 hN6' hsmw hsmw' hQ' hSz hMeshQ hϱ27 hTorQ hTorQ' hPC1 hPC2 hPCq1 hPCq2 hcq0 hcq1 hsz4
     h𝔔b h𝔔b' hRB hsmF hsmF' hα₀F hα₁F hC1F hC2F hC1F' hC2F' hα₀6 hα₁6 hα88 ηh hηh0 hηhα hηh h6a h2a β₂ θ₂ γ₂ C₇
-    hH1 hH2 hα₀K hα₁K hx hηs
+    hH1 hH2 hα₀K hα₁K hx hηs hgC hgAx hgq εg hεg hAg hgO hKσ hK1σ
   have hK3 := VspaceDef_eq3 Gg hG hGc hconn hN R₀ hR₀ P₀ hP₀ h h28 rM hrM ct cG cdl Cdl cdl₂ Cdl₂ c5' B2' ϱs Cj c₀ a
     Cct cr Cbr cd Cbd hctE hcGE hcdlE hCdlE hcdl₂E hCdl₂E hc5E hB2E hϱsE hCjE hc₀E haE hCctE hcrE hCbrE hcdE hCbdE
   obtain ⟨-, -, -, -, -, -, hCbd0, hRL, -⟩ := LAc.choose7' (VpairQ_fourth_concrete4 Gg hG hGc hconn hN R₀
@@ -487,7 +515,7 @@ theorem VspaceDef_grid (Gg : GaugeGroup N) (hG : Gg.LieInput) (hGc : IsClosed Gg
       hcG2 hcE hc48 hγ0 hβp hβ1 hαl₀ hαl₁ hsmall hsmall' Z Z' hZq hZq' hYZ hYZ' q c hz1 hz1' hz2 hz2' hz3 hz3' hJγ
       hAl hsmG hsmG' sz Mz hsz hMz hpz haz hYc hYZt hsmT hsmT' hRWM hZΩ hZc hsa1 hsa2 hmM hvd hdN hdN' hbset hcset
       hRn hRn' hDP hYR hηB hsmA hsmA' h128 hN6 hN6' hsmw hsmw' hQ' hSz hMeshQ hϱ27 hTorQ hTorQ' hPC1 hPC2 hNj hNj' hMs hMs' hPCq1 hPCq2 hcq0 hcq1
-      c' hc'U
+      hgC hgAx c' hc'U
   have hc := @VspaceDef_grid_c N _ Gg hG hGc hconn hN R₀ hR₀ P₀ hP₀ h h28 rM hrM _ _ rfl rfl _ _ _ rfl hCqE hrqE _ _ _
       rfl rfl rfl _ _ rfl rfl _ _ _ rfl rfl rfl ct cG cdl Cdl cdl₂ Cdl₂ c5' B2' ϱs Cj hctE hcGE hcdlE hCdlE hcdl₂E
       hCdl₂E hc5E hB2E hϱsE hCjE G hSh hSh' αl₀ αl₁ RW IH I0 IT IH' I0' IT' ωH KH ω0 K0 ωT KT ωH' KH' ω0' K0' ωT' KT'
@@ -500,7 +528,7 @@ theorem VspaceDef_grid (Gg : GaugeGroup N) (hG : Gg.LieInput) (hGc : IsClosed Gg
       hRMr' hML hML' hR8 hlev hcO h𝔔b h𝔔b' hRB hβd hβd' hM6 hM6' hLS' C₁₇ hC₁₇ h16 h16' hgg hgg' hα₀ hα₁ hET hET' hββ'
       η hη hC₁₉ hLT hLT' h27T h27T' hθ hr hr' hc1 hc1' hL9 hL9' hβ0 hN0 hN0' hN4 hN4' hjY hjY' hRMS hRMS' hRMT hRMT'
       hbO hbO' _ _ hRL hCbd0 (hcc.trans (min_le_right _ _)) hd1A hηB hNj hNj' hPCq1 hPCq2 hcq0 hcq1 hsmF hsmF' hα₀F hα₁F hC1F hC2F hC1F' hC2F' c' hc'U hc'K hc'ψ hc'p
-      hα₀6 hα₁6 hα88 ηh hηh0 hηhα hηh hZc' h6a h2a β₂ θ₂ γ₂ C₇ hH1 hH2 hα₀K hα₁K hx hηs
+      hα₀6 hα₁6 hα88 ηh hηh0 hηhα hηh hZc' h6a h2a β₂ θ₂ γ₂ C₇ hH1 hH2 hα₀K hα₁K hx hηs hgC hgAx hgq εg hεg hAg hgO hKσ hK1σ
   exact ha.trans (hb.trans (hc.trans hd.symm))
 
 end WGrid

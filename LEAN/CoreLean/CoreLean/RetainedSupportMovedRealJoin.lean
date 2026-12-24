@@ -1,7 +1,11 @@
-import CoreLean.RetainedSupportMovedRealRegular
-import CoreLean.RetainedSupportedInnerRows
-import CoreLean.RetainedSupportCovariance
-import CoreLean.RetainedSupportedOrbitStep
+module
+
+public import CoreLean.RetainedSupportMovedRealRegular
+public import CoreLean.RetainedSupportedInnerRows
+public import CoreLean.RetainedSupportCovariance
+public import CoreLean.RetainedSupportedOrbitStep
+
+@[expose] public section
 
 /-! The real inner and exterior branches of the supported moved minimiser. -/
 

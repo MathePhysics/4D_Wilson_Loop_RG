@@ -1,5 +1,9 @@
-import CoreLean.RetainedPotentialFormulaStatement
-import CoreLean.RetainedPotential
+module
+
+public import CoreLean.RetainedPotentialFormulaStatement
+public import CoreLean.RetainedPotential
+
+@[expose] public section
 
 /-! The gradient identities and Hessian of the actual retained minimiser. -/
 

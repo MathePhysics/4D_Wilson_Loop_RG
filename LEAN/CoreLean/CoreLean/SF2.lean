@@ -1,5 +1,9 @@
-import CoreLean.SF1
-import CoreLean.ParamFinalJ
+module
+
+public import CoreLean.SF1
+public import CoreLean.ParamFinalJ
+
+@[expose] public section
 
 /-! # `lem:step-field`(i)
 

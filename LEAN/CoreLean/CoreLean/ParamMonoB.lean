@@ -1,4 +1,8 @@
-import CoreLean.ParamMonoA
+module
+
+public import CoreLean.ParamMonoA
+
+@[expose] public section
 
 /-!
 # The function with parameters does not depend on the set with which it is formed, B: the linearising step

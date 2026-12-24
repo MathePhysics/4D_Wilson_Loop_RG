@@ -1,4 +1,8 @@
-import CoreLean.BlockInverseIV
+module
+
+public import CoreLean.BlockInverseIV
+
+@[expose] public section
 
 /-! # `lem:block-inverse-walks` (core l. 10322), repaired
 
@@ -92,19 +96,6 @@ def BlockInverseWalksStatementT (G : GaugeGroup N) (hG : G.LieInput) : Prop :=
           (yop S hG D Φ.U + zsum hG γb hD).comp Inv = ContinuousLinearMap.id ℂ _ ∧
           Inv.comp (yop S hG D Φ.U + zsum hG γb hD) = ContinuousLinearMap.id ℂ _ ∧ IsWalkExpansion (biPK hG hD hRXW γb KY ωY) Φ Inv)
 
-/-- `c₁` and `r₁` depend on the sequence through `L` only. -/
-lemma c1_congr {S R₀ : SeqDom} (h : S.L = R₀.L) (α δ : ℝ) :
-    (S.toContSeq).c1 α δ = (R₀.toContSeq).c1 α δ := by
-  have hL : (S.toContSeq).L = (R₀.toContSeq).L := h
-  unfold Summation.ContSeq.c1
-  rw [hL]
-
-lemma r1_congr {S R₀ : SeqDom} (h : S.L = R₀.L) (α δ : ℝ) :
-    (S.toContSeq).r1 α δ = (R₀.toContSeq).r1 α δ := by
-  have hL : (S.toContSeq).L = (R₀.toContSeq).L := h
-  unfold Summation.ContSeq.r1
-  rw [hL]
-
 /-- `r₁` decreases in the rate. -/
 lemma r1_anti (R₀ : SeqDom) {α δ δ' : ℝ} (hα : 0 < α) (hδ : 0 < δ) (hδδ : δ ≤ δ') :
     (R₀.toContSeq).r1 α δ' ≤ (R₀.toContSeq).r1 α δ := by
@@ -163,10 +154,10 @@ theorem block_inverse_walks_T {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClos
   have hδY : 0 < δY := by positivity
   have hδY1 : δY ≤ 1 := by show δ₀ / 16 ≤ 1; linarith
   have hr1 : S.toContSeq.r1 (1 / 2) (P.rate / 8 / 2) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) := by
-    rw [r1_congr hSL]
+    rw [CoreLean.SFBounds.r1_congr hSL]
     exact ((le_max_left _ _).trans (le_max_right _ _)).trans hMstRM
   have hr1' : S.toContSeq.r1 (1 / 2) (δY / 2) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) := by
-    rw [r1_congr hSL]
+    rw [CoreLean.SFBounds.r1_congr hSL]
     exact ((le_max_left _ _).trans ((le_max_right _ _).trans (le_max_right _ _))).trans hMstRM
   -- (i) at every admissible pair
   have hspecS : ∀ q Φ, (toDomainsDirichlet S hM hR hD).InD q → Admissible hD RW 𝔔 (enl q (RX + 9)) Φ →
@@ -185,11 +176,11 @@ theorem block_inverse_walks_T {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClos
     obtain ⟨v, B, hv, -, hB, -, hadm₀, hWC, hm, chart⟩ := hpairs q hq Φ hΦ
     have hvc : ∀ x, v x ∈ G.complexified := fun x => AverageHolo.carrier_le_complexified G hGc hconn (hv x)
     have hΦu : Admissible hD RW 𝔔u (enl q (32 * S.L)) Φ :=
-      (admissible_Qu_of_QY G hΦ).mono (enl_mono' q (by omega))
+      (admissible_Qu_of_QY G hΦ).mono (CoreLean.WalkFamilies.enl_mono q (by omega))
     have hspec := Γsh_spec hG hD hsep hRM2 hn hWide P hm (retained_base_cells hm) B chart hγb hrate ccube hCY hδY
       hY hrad hindep hadm₀ (hexp _ hadm₀ hWC) hq (θ₀ := δY / 2 / 2) (by positivity) le_rfl
       (by show δ₀ / 16 / 2 / 2 ≤ P.rate / 16; linarith) hr1 hr1' hsmallE Φ hΦu v hv hvc hB
-    simp only [c1_congr hSL] at hspec
+    simp only [CoreLean.SFBounds.c1_congr hSL] at hspec
     exact hspec
   -- (i) in the form of `lem:parametrix-walks`
   have hspec' : ∀ q Φ, (toDomainsDirichlet S hM hR hD).InD q → Admissible hD RW 𝔔 (enl q (RX + 9)) Φ →
@@ -239,11 +230,11 @@ theorem block_inverse_walks_T {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClos
     have hθk : θΓ / 2 ^ 3 ≤ θΓ / 2 ^ k := div_le_div_of_nonneg_left hθΓ0.le (by positivity) h2k
     have hθ8 : 0 < θΓ / 2 ^ 3 := by positivity
     refine ⟨?_, ?_, ?_⟩
-    · rw [r1_congr hSL]
+    · rw [CoreLean.SFBounds.r1_congr hSL]
       refine (r1_anti R₀ (by norm_num) hθ8 hθk).trans ?_
       exact ((le_max_left _ _).trans ((le_max_right _ _).trans ((le_max_right _ _).trans
         (le_max_right _ _)))).trans hMstRM
-    · rw [r1_congr hSL]
+    · rw [CoreLean.SFBounds.r1_congr hSL]
       refine (r1_anti R₀ (by norm_num) hθ8 hθk).trans ?_
       exact ((le_max_left _ _).trans ((le_max_right _ _).trans ((le_max_right _ _).trans
         ((le_max_right _ _).trans (le_max_right _ _))))).trans hMstRM

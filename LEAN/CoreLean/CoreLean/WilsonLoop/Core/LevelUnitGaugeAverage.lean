@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.Core.LevelUnitLattice
-import CoreLean.WilsonLoop.Core.UnitGaugeFixingMap
-import CoreLean.WilsonLoop.Core.WindowIdentity
+module
+
+public import CoreLean.WilsonLoop.Core.LevelUnitLattice
+public import CoreLean.WilsonLoop.Core.UnitGaugeFixingMap
+public import CoreLean.WilsonLoop.Core.WindowIdentity
+
+@[expose] public section
 
 /-!
 # The coarse gauge average of a level on its unit lattice

@@ -1,8 +1,12 @@
-import CoreLean.RetainedPlaquetteFields
-import CoreLean.RetainedRegionalRegularAverages
-import CoreLean.RetainedStraddlingRegularity
-import CoreLean.RetainedUnitLatticeFinal
-import CoreLean.WilsonLoop.Core.CoordSettingStepAt
+module
+
+public import CoreLean.RetainedPlaquetteFields
+public import CoreLean.RetainedRegionalRegularAverages
+public import CoreLean.RetainedStraddlingRegularity
+public import CoreLean.RetainedUnitLatticeFinal
+public import CoreLean.WilsonLoop.Core.CoordSettingStepAt
+
+@[expose] public section
 
 /-!
 # Upstream's conditions on a step for `thm:unit-lattice`

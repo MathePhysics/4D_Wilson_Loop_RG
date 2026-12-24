@@ -1,5 +1,9 @@
-import CoreLean.RetainedLandauDivergenceInverse
-import CoreLean.LandauConstants
+module
+
+public import CoreLean.RetainedLandauDivergenceInverse
+public import CoreLean.LandauConstants
+
+@[expose] public section
 
 /-! The weighted local value part of the divergence-form vertex. -/
 

@@ -1,10 +1,14 @@
-import CoreLean.RetainedInteriorParentChain
-import CoreLean.RetainedAdmissibleReal
-import CoreLean.AxialGaugeHolo
-import CoreLean.AxialGaugeII
-import CoreLean.RelativeAverageLevelsLocal
-import CoreLean.RelativeAverageLocal
-import CoreLean.SFAnalytic
+module
+
+public import CoreLean.RetainedInteriorParentChain
+public import CoreLean.RetainedAdmissibleReal
+public import CoreLean.AxialGaugeHolo
+public import CoreLean.AxialGaugeII
+public import CoreLean.RelativeAverageLevelsLocal
+public import CoreLean.RelativeAverageLocal
+public import CoreLean.SFAnalytic
+
+@[expose] public section
 
 /-! The fine-lattice admissible representative of a field in Section 8. -/
 
@@ -41,7 +45,7 @@ lemma determiningBlockOfFine_eq (S : SeqDom) (x : Fine[S]) (p : BPt S)
   exact (hq _ ⟨(determiningBlockOfFine S x).property, mem_determiningBlockOfFine S x⟩).trans
     (hq _ ⟨p.property, hp⟩).symm
 
-private lemma levelPoint_injective (S : SeqDom) (j : ℕ) :
+lemma levelPoint_injective (S : SeqDom) (j : ℕ) :
     Function.Injective (levelPoint S j) := by
   apply emb_injective S.Lpos
   simp only [nn, ← L_eq]
@@ -99,7 +103,7 @@ lemma parentCoordinate_child (S : SeqDom) {j : ℕ} (hj : j < S.k) (y : Level[S,
       (rep_ofs z (hS S) (hOK _)).symm
     _ = _ := by rw [← he, rep_ofs z (hS S) (hOK x)]
 
-private lemma stair_at_zero {n : ℕ} [NeZero n] (z : Site n) (l : List (Fin 4)) (v : Fin 4 → ℤ) :
+lemma stair_at_zero {n : ℕ} [NeZero n] (z : Site n) (l : List (Fin 4)) (v : Fin 4 → ℤ) :
     stair z 0 l v = [] := by
   induction l generalizing v with
   | nil => rfl
@@ -116,7 +120,7 @@ lemma blockTransport_at_centre (t : TransportRule) {n : ℕ} [NeZero n]
   | mean =>
     have he : expsG V y h (ctr h) = 0 := by
       funext i
-      simp [expsG, hHol, AxialReference.LogM_one]
+      simp [expsG, hHol, CoreLean.LogM_one]
     change MeanTransports.mean (expsG V y h (ctr h)) (holG V y h (ctr h) (firstG h (ctr h))) = 1
     rw [he, hHol (firstG h (ctr h))]
     have hm : MeanTransports.meanV (0 : Fin (nG h (ctr h)) → Matrix (Fin N) (Fin N) ℂ) = 0 :=
@@ -165,11 +169,6 @@ def IsAdmissibleRepresentative (S : SeqDom) (t : TransportRule) (U₀ W : Cfg[S]
   InAxialGauge S t U₀ (W.gauge u) ∧ Admissible S t U₀ u ∧
     AdmissibleTransformationDomain S t U₀ W u
 
-private lemma cell_self (S : SeqDom) (j : ℕ) (x : Tor (ellT S.L S.mT)) :
-    x ∈ Δ S.L S.k S.mT j x := by
-  rw [Δ, mem_cell, sub_self, norm_zero]
-  exact div_nonneg (Lattices.sp_pos S.Lpos _).le (by norm_num)
-
 private lemma cell_refinement_at (S : SeqDom) {j J : ℕ} (hj : j ≤ J) (hJ : J ≤ S.k)
     {x y : Tor (ellT S.L S.mT)} (hy : y ∈ S.TL J) (hxy : x ∈ Δ S.L S.k S.mT J y) :
     ∃ z ∈ S.TL j, x ∈ Δ S.L S.k S.mT j z ∧ Δ S.L S.k S.mT j z ⊆ Δ S.L S.k S.mT J y := by
@@ -198,7 +197,7 @@ lemma block_contains_cell (S : SeqDom) (p : BPt S) {j : ℕ} (hj : j ≤ p.val.1
   obtain ⟨z, hz, hxz, hSub⟩ :=
     cell_refinement_at S hj p.property.1 p.property.2.1.2 (S.mem_Δy.mp hx).1
   obtain ⟨w, _, hUnique⟩ := S.unique_cell hjk (fine_point_mem_lattice S hjk x)
-  have h₁ := hUnique (levelPoint S j x) ⟨levelPoint_mem_lattice S hjk x, cell_self S _ _⟩
+  have h₁ := hUnique (levelPoint S j x) ⟨levelPoint_mem_lattice S hjk x, CoreLean.RetainedGauge.cell_self S _ _⟩
   have h₂ := hUnique z ⟨hz, hxz⟩
   rwa [h₁.trans h₂.symm]
 
@@ -215,7 +214,7 @@ lemma parent_mem_determining_block (S : SeqDom) (p : BPt S) {j : ℕ} (hj : j < 
     ⟨levelPoint_mem_lattice S hjk.succ_le _, hA⟩
   refine S.mem_Δy.mpr ⟨?_, fine_point_mem_lattice S hjk.succ_le _⟩
   rw [hPar.trans hZ.symm]
-  exact hSub (cell_self S _ _)
+  exact hSub (CoreLean.RetainedGauge.cell_self S _ _)
 
 /-- Agreement of the positive bond values with both endpoints inside
 one determining block, at the specified lattice level. -/
@@ -413,7 +412,7 @@ theorem admissibleTransformation_on_block (S : SeqDom) (t : TransportRule) (U₀
 lemma determining_centre_mem (S : SeqDom) (p : BPt S) :
     levelPoint S p.val.1 (crd S p.val.1 p.val.2) ∈ S.Δy p.val := by
   rw [levelPoint_crd S p.property.1 p.property.2.1.2]
-  exact S.mem_Δy.mpr ⟨cell_self S _ _, SFBounds.T_zero_of_mem S p.property.2.1.2⟩
+  exact S.mem_Δy.mpr ⟨CoreLean.RetainedGauge.cell_self S _ _, SFBounds.T_zero_of_mem S p.property.2.1.2⟩
 
 /-- The value of the transformation at a determining point is the
 inverse of the accumulated site factor. -/
@@ -505,7 +504,7 @@ lemma at_top_eq_centre (S : SeqDom) (p : BPt S) (y : Level[S,p.val.1])
     (hy : levelPoint S p.val.1 y ∈ S.Δy p.val) : y = crd S p.val.1 p.val.2 := by
   obtain ⟨_, _, hUnique⟩ := S.unique_cell p.property.1 (S.mem_Δy.mp hy).2
   have h₁ := hUnique (levelPoint S p.val.1 y)
-    ⟨levelPoint_mem_lattice S p.property.1 y, cell_self S _ _⟩
+    ⟨levelPoint_mem_lattice S p.property.1 y, CoreLean.RetainedGauge.cell_self S _ _⟩
   have h₂ := hUnique p.val.2 ⟨p.property.2.1.2, (S.mem_Δy.mp hy).1⟩
   apply levelPoint_injective S p.val.1
   rw [levelPoint_crd S p.property.1 p.property.2.1.2]

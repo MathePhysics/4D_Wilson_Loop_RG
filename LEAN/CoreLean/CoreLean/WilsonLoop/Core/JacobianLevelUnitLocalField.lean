@@ -1,11 +1,15 @@
-import CoreLean.RelativeAverageG
-import CoreLean.UnitLocalFieldProof
-import CoreLean.WilsonLoop.Core.CellCentreDistance
-import CoreLean.WilsonLoop.Core.CubeSystemSeqDom
-import CoreLean.WilsonLoop.Core.JacobianBallSmall
-import CoreLean.WilsonLoop.Core.JacobianLevelLocality
-import CoreLean.WilsonLoop.Core.SmallCubeAverages
-import CoreLean.WilsonLoop.Lattice.ConfigCastMove
+module
+
+public import CoreLean.RelativeAverageG
+public import CoreLean.UnitLocalFieldProof
+public import CoreLean.WilsonLoop.Core.CellCentreDistance
+public import CoreLean.WilsonLoop.Core.CubeSystemSeqDom
+public import CoreLean.WilsonLoop.Core.JacobianBallSmall
+public import CoreLean.WilsonLoop.Core.JacobianLevelLocality
+public import CoreLean.WilsonLoop.Core.SmallCubeAverages
+public import CoreLean.WilsonLoop.Lattice.ConfigCastMove
+
+@[expose] public section
 
 /-!
 # The complex part of `lem:pair-terms`(i) from upstream's `unitLocalField`, for `28 ≤ L`

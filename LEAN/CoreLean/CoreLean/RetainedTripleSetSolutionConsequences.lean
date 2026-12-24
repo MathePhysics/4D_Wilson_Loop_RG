@@ -1,5 +1,9 @@
-import CoreLean.RetainedTripleSetFixedConsequences
-import CoreLean.RetainedTripleReconstruction
+module
+
+public import CoreLean.RetainedTripleSetFixedConsequences
+public import CoreLean.RetainedTripleReconstruction
+
+@[expose] public section
 
 /-! Reconstruction on the physical supported fine space from selected layer data. -/
 

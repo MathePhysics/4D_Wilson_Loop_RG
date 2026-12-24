@@ -1,4 +1,8 @@
-import CoreLean.NC7a
+module
+
+public import CoreLean.NC7a
+
+@[expose] public section
 
 /-! # `lem:near-cancellation`, Step 7 (part 2): the second differences of the data
 

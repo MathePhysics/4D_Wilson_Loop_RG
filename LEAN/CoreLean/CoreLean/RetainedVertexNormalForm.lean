@@ -1,4 +1,8 @@
-import CoreLean.RetainedVertexIdentity
+module
+
+public import CoreLean.RetainedVertexIdentity
+
+@[expose] public section
 
 /-! Local formulas after expanding the differences of the source factors. -/
 

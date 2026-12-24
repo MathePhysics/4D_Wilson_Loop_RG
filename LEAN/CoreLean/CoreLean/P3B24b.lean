@@ -1,5 +1,9 @@
-import CoreLean.P3B24a
-import CoreLean.P3B17
+module
+
+public import CoreLean.P3B24a
+public import CoreLean.P3B17
+
+@[expose] public section
 
 /-! # `lem:layer-pair`(i), P3B24b: the bounds of the composite transports of the moved levels
 

@@ -1,5 +1,9 @@
-import CoreLean.RetainedLandauOperatorsStatement
-import CoreLean.WideDomain
+module
+
+public import CoreLean.RetainedLandauOperatorsStatement
+public import CoreLean.WideDomain
+
+@[expose] public section
 
 /-! The Landau theorem on the global wide class and a continuously wide domain. -/
 

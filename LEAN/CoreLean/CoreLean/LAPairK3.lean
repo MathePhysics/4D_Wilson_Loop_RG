@@ -1,4 +1,8 @@
-import CoreLean.LAPairPotential
+module
+
+public import CoreLean.LAPairPotential
+
+@[expose] public section
 
 /-! # The potential at a pair with two sets of constituents of the third kind
 

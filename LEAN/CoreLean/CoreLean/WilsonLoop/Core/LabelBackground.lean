@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.AxialMinimiser
-import CoreLean.WilsonLoop.Core.Label
+module
+
+public import CoreLean.WilsonLoop.Core.AxialMinimiser
+public import CoreLean.WilsonLoop.Core.Label
+
+@[expose] public section
 
 /-!
 # The background of a label at data

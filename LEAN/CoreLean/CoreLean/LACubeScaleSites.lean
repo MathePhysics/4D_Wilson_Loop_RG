@@ -1,6 +1,10 @@
-import CoreLean.OldTerms
-import CoreLean.NearDataGeom
-import CoreLean.SeqDomFine
+module
+
+public import CoreLean.OldTerms
+public import CoreLean.NearDataGeom
+public import CoreLean.SeqDomFine
+
+@[expose] public section
 
 /-! # The scales of the sites of `□^{∼4}`
 

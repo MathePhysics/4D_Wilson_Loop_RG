@@ -1,5 +1,9 @@
-import CoreLean.GridU2
-import CoreLean.RemChartW
+module
+
+public import CoreLean.RemChartW
+public import CoreLean.GridU1
+
+@[expose] public section
 
 /-! # The map `C` of the unit form with a frame at corresponding bonds of two lattices
 
@@ -88,40 +92,43 @@ section Corr
 variable [NeZero N] {h m k j m' k' : ℕ}
 
 /-- **`C` of the frame at corresponding bonds of two lattices** (see the module documentation). -/
-theorem CmapW_corr (hj : j < k) (hj' : j < k') (cset : Finset (Fin 4 × CoarseL h m k j))
+theorem CmapW_corr {σ : Equiv.Perm (Fin 4)} (hj : j < k) (hj' : j < k') (cset : Finset (Fin 4 × CoarseL h m k j))
     (bset : Finset (Fin 4 × FineL h m k j)) (cset' : Finset (Fin 4 × CoarseL h m' k' j))
     (bset' : Finset (Fin 4 × FineL h m' k' j)) (W : Config N (nn h m k j)) (W' : Config N (nn h m' k' j))
     (B : Form1 N (nn h m k j)) (B' : Form1 N (nn h m' k' j)) (μ : Fin 4) (z : Site (nn h m k j))
     (z' : Site (nn h m' k' j)) (R : ℕ) (hR : 8 * h + 2 ≤ R)
     (hRn : 2 * ((7 * h + 2 : ℕ) : ℤ) < (nn h m k j : ℤ)) (hRn' : 2 * ((7 * h + 2 : ℕ) : ℤ) < (nn h m' k' j : ℤ))
-    (hV : AgreeOn W W' z z' R)
-    (hB : ∀ v : Fin 4 → ℤ, (∀ i, |v i| ≤ (R : ℤ)) → ∀ ν, B' ν (ofs z' v) = B ν (ofs z v))
+    (hV : AgreeP σ W W' z z' R)
+    (hB : ∀ v : Fin 4 → ℤ, (∀ i, |v i| ≤ (R : ℤ)) → ∀ ν, B' (σ ν) (ofs z' (v ∘ σ.symm)) = B ν (ofs z v))
     (hstar : ∀ v : Fin 4 → ℤ, (∀ i, |v i| ≤ (R : ℤ)) → ∀ ν,
-      ((ν, ofs z' v) ∈ bStarW cset' bset' ↔ (ν, ofs z v) ∈ bStarW cset bset))
-    (hcO : (∃ c ∈ cset, cb h m k j c = (μ, z)) ↔ (∃ c' ∈ cset', cb h m' k' j c' = (μ, z'))) :
-    CmapW cset' bset' W' B' μ z' = CmapW cset bset W B μ z := by
+      ((σ ν, ofs z' (v ∘ σ.symm)) ∈ bStarW cset' bset' ↔ (ν, ofs z v) ∈ bStarW cset bset))
+    (hcO : (∃ c ∈ cset, cb h m k j c = (μ, z)) ↔ (∃ c' ∈ cset', cb h m' k' j c' = (σ μ, z'))) :
+    CmapW cset' bset' W' B' (σ μ) z' = CmapW cset bset W B μ z := by
   classical
   -- the restrictions to `𝖻'^*` agree on the box
   have hBs : ∀ v : Fin 4 → ℤ, (∀ i, |v i| ≤ (R : ℤ)) → ∀ ν,
-      restrictStarW cset' bset' B' ν (ofs z' v) = restrictStarW cset bset B ν (ofs z v) := fun v hv ν => by
-    show (if (ν, ofs z' v) ∈ bStarW cset' bset' then B' ν (ofs z' v) else 0) =
+      restrictStarW cset' bset' B' (σ ν) (ofs z' (v ∘ σ.symm)) = restrictStarW cset bset B ν (ofs z v) := fun v hv ν => by
+    show (if (σ ν, ofs z' (v ∘ σ.symm)) ∈ bStarW cset' bset' then B' (σ ν) (ofs z' (v ∘ σ.symm)) else 0) =
       (if (ν, ofs z v) ∈ bStarW cset bset then B ν (ofs z v) else 0)
     by_cases hb : (ν, ofs z v) ∈ bStarW cset bset
     · rw [if_pos ((hstar v hv ν).2 hb), if_pos hb, hB v hv ν]
     · rw [if_neg (fun h' => hb ((hstar v hv ν).1 h')), if_neg hb]
-  show (restrictStarW cset' bset' B' - hmapW cset' W' _) μ z' = (restrictStarW cset bset B - hmapW cset W _) μ z
+  show (restrictStarW cset' bset' B' - hmapW cset' W' _) (σ μ) z' = (restrictStarW cset bset B - hmapW cset W _) μ z
   rw [Pi.sub_apply, Pi.sub_apply, Pi.sub_apply, Pi.sub_apply]
   have h0 := hBs 0 (fun i => by simp) μ
-  rw [ofs_zero, ofs_zero] at h0
+  have hz0 : (0 : Fin 4 → ℤ) ∘ σ.symm = 0 := rfl
+  rw [hz0, ofs_zero, ofs_zero] at h0
   rw [h0]
   congr 1
   by_cases hex : ∃ c ∈ cset, cb h m k j c = (μ, z)
   · obtain ⟨c, hc, hcb⟩ := hex
     obtain ⟨c', hc', hcb'⟩ := hcO.1 ⟨c, hc, hcb⟩
-    rw [hmapW_at_of cset' W' _ hj' hc' (b := (μ, z')) hcb', hmapW_at_of cset W _ hj hc (b := (μ, z)) hcb]
+    rw [hmapW_at_of cset' W' _ hj' hc' (b := (σ μ, z')) hcb', hmapW_at_of cset W _ hj hc (b := (μ, z)) hcb]
     obtain ⟨ec, e1⟩ := cmW_of_cb hcb
     obtain ⟨ec', e2⟩ := cmW_of_cb hcb'
     set w₀ : Fin 4 → ℤ := -(Pi.single μ ((h : ℕ) : ℤ)) with hw₀
+    have hw₀' : -(Pi.single (σ μ) ((h : ℕ) : ℤ)) = w₀ ∘ σ.symm := (neg_single_comp_symm σ μ _).symm
+    rw [hw₀'] at e2
     have hw : ∀ i, |w₀ i| + ((7 * h + 2 : ℕ) : ℤ) ≤ (R : ℤ) := fun i => by
       have : |w₀ i| ≤ ((h : ℕ) : ℤ) := by
         rw [hw₀, Pi.neg_apply, abs_neg]
@@ -132,28 +139,29 @@ theorem CmapW_corr (hj : j < k) (hj' : j < k') (cset : Finset (Fin 4 × CoarseL 
       omega
     have hVs := hV.shift w₀ (7 * h + 2) hw
     have hBs' : ∀ v : Fin 4 → ℤ, (∀ i, |v i| ≤ ((7 * h + 2 : ℕ) : ℤ)) → ∀ ν,
-        restrictStarW cset' bset' B' ν (ofs (ofs z' w₀) v) = restrictStarW cset bset B ν (ofs (ofs z w₀) v) :=
+        restrictStarW cset' bset' B' (σ ν) (ofs (ofs z' (w₀ ∘ σ.symm)) (v ∘ σ.symm)) =
+          restrictStarW cset bset B ν (ofs (ofs z w₀) v) :=
       fun v hv ν => by
         rw [ofs_ofs, ofs_ofs]
-        refine hBs _ (fun i => ?_) ν
+        refine hBs (w₀ + v) (fun i => ?_) ν
         have h1 := hw i
         have h2 := hv i
         rw [Pi.add_apply]
         exact (abs_add_le _ _).trans (by omega)
     have hq : qc W' (cm h m' k' j c') c'.1 h = qc W (cm h m k j c) c.1 h := by
       rw [e1, e2, ec, ec']
-      exact qc_agree hVs h le_rfl hRn hRn' μ
+      exact qc_agreeP hVs h le_rfl hRn hRn' μ
     have hQ : Qt W' (cm h m' k' j c') c'.1 h (restrictStarW cset' bset' B') =
         Qt W (cm h m k j c) c.1 h (restrictStarW cset bset B) := by
       rw [e1, e2, ec, ec']
-      exact Qpl_agree hVs h le_rfl hRn hRn' hBs' μ
+      exact Qpl_agreeP hVs h le_rfl hRn hRn' hBs' μ
     show qinvW W' c' ((((2 * h + 1 : ℕ) : ℂ)) • Qt W' (cm h m' k' j c') c'.1 h (restrictStarW cset' bset' B')) =
       qinvW W c ((((2 * h + 1 : ℕ) : ℂ)) • Qt W (cm h m k j c) c.1 h (restrictStarW cset bset B))
     unfold qinvW
     rw [hq, hQ]
-  · have hex' : ¬ ∃ c' ∈ cset', cb h m' k' j c' = (μ, z') := fun h' => hex (hcO.2 h')
+  · have hex' : ¬ ∃ c' ∈ cset', cb h m' k' j c' = (σ μ, z') := fun h' => hex (hcO.2 h')
     push_neg at hex hex'
-    rw [hmapW_at_none cset' W' _ (b := (μ, z')) hex', hmapW_at_none cset W _ (b := (μ, z)) hex]
+    rw [hmapW_at_none cset' W' _ (b := (σ μ, z')) hex', hmapW_at_none cset W _ (b := (μ, z)) hex]
 
 end Corr
 

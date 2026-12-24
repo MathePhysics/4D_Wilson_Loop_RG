@@ -1,4 +1,8 @@
-import CoreLean.PairDirichletMinimiser
+module
+
+public import CoreLean.PairDirichletMinimiser
+
+@[expose] public section
 
 /-! The constrained minimisation statement for the first supported lift. -/
 

@@ -1,5 +1,9 @@
-import CoreLean.ActionLowerRem
-import CoreLean.SFOneLayerFine
+module
+
+public import CoreLean.ActionLowerRem
+public import CoreLean.SFOneLayerFine
+
+@[expose] public section
 
 /-! # The minimal form on the torus of the zone, transported to momentum space
 

@@ -1,10 +1,14 @@
-import CoreLean.WilsonLoop.Core.GaugeFixedParametrisation
-import CoreLean.WilsonLoop.Core.LevelOperatorsCast
-import CoreLean.WilsonLoop.Core.StepHessianBridge
-import CoreLean.WilsonLoop.Core.LevelCurrents
-import CoreLean.WilsonLoop.Core.LevelUnitGaugeAverage
-import CoreLean.WilsonLoop.Core.LevelUnitLattice
-import CoreLean.WilsonLoop.Core.UnitGaugeFixingMap
+module
+
+public import CoreLean.WilsonLoop.Core.GaugeFixedParametrisation
+public import CoreLean.WilsonLoop.Core.LevelOperatorsCast
+public import CoreLean.WilsonLoop.Core.StepHessianBridge
+public import CoreLean.WilsonLoop.Core.LevelCurrents
+public import CoreLean.WilsonLoop.Core.LevelUnitGaugeAverage
+public import CoreLean.WilsonLoop.Core.LevelUnitLattice
+public import CoreLean.WilsonLoop.Core.UnitGaugeFixingMap
+
+@[expose] public section
 
 /-!
 # The term of the current as a determinant, at the levels of the chain

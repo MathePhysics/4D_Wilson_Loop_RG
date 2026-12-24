@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Fourier.FiniteAbelian.PontryaginDuality
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Isotypic
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Fourier.FiniteAbelian.PontryaginDuality
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Isotypic
+
+@[expose] public section
 
 /-!
 # Bloch cosets: the decomposition along the translations which fix a character

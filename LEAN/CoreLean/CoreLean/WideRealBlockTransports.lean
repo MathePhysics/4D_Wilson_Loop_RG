@@ -1,5 +1,9 @@
-import CoreLean.WalkTransports
-import CoreLean.SFWfReal
+module
+
+public import CoreLean.WalkTransports
+public import CoreLean.SFWfReal
+
+@[expose] public section
 
 /-! Real averaging transports under the block-form plaquette hypothesis. -/
 
@@ -150,7 +154,7 @@ theorem Wf_mem_G_of_scaled_plaquettes_on (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZe
     obtain ⟨x'', hx'', s0, s1, s2, rfl⟩ := RelativeAverage.box_plaq (hn l) (base l) hx' q0 q1 hz
     by_cases hμν : μ' = ν'
     · subst hμν
-      rw [LatticePaths.plaq_self, Units.val_one, sub_self, show hs (0 : Matrix (Fin N) (Fin N) ℂ) = 0 from hs_zero']
+      rw [LatticePaths.plaq_self, Units.val_one, sub_self, show hs (0 : Matrix (Fin N) (Fin N) ℂ) = 0 from CoreLean.SupportCont.hs_zero]
       positivity
     · exact hPLb l hl.le μ' ν' hμν x'' hx'' s0 s1 s2
   let V (l : ℕ) := MultiscaleAverages.Mpow h S.mT S.k (fun _ => True)

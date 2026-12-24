@@ -1,4 +1,9 @@
-import CoreLean.SecondEntry18
+module
+
+public import CoreLean.SecondEntry16
+public import CoreLean.SecondEntry18
+
+@[expose] public section
 
 /-! # `lem:second-entry`, SE19: the families of `lem:unit-second-entry`
 

@@ -1,7 +1,11 @@
-import CoreLean.TW2
-import CoreLean.WalkAS5
-import CoreLean.WalkAS7
-import CoreLean.WalkTA6e
+module
+
+public import CoreLean.TW2
+public import CoreLean.WalkAS5
+public import CoreLean.WalkAS7
+public import CoreLean.WalkTA6e
+
+@[expose] public section
 
 /-! # `lem:transposed-walks`(i): the walks of `G′` with their Laplacians form a family
 
@@ -259,7 +263,7 @@ theorem family_iL (G : GaugeGroup N) (hD : GridDirichlet S hM hR (Set.univ : Set
     exact fieldLapKind_bound_glue hM₃ Φ.U β _ f y (WalksG.lastCube j.1.1 j.1.2)
       (lastCube_inD j.1.1 j.1.2 j.2.1 j.2.2) j.1.2.length
       (fun z => (scalarWalk hD RW (wideDom_univ S) j.1.1 j.1.2 j.2.1 j.2.2).dist y.1 z.1)
-      (fun z => rwalk_dist_nonneg _ _ _) (hBnd j.1.1 j.1.2 j.2.1 j.2.2 Φ hΦ f y hy)
+      (fun z => CoreLean.WalkFamilies.RWalk.dist_nonneg _ _ _) (hBnd j.1.1 j.1.2 j.2.1 j.2.2 Φ hΦ f y hy)
       (hLap j.1.1 j.1.2 j.2.1 j.2.2 Φ hΦ f y hy) hF0 hFl0 hF ht0 ht hr
   · -- local_quad
     intro j Φ Φ' h

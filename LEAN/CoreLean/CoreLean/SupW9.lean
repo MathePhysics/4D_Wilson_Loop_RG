@@ -1,6 +1,10 @@
-import CoreLean.SupW8
-import CoreLean.LocalUnitsAverages
-import CoreLean.WalkTA6e
+module
+
+public import CoreLean.SupW8
+public import CoreLean.LocalUnitsAverages
+public import CoreLean.WalkTA6e
+
+@[expose] public section
 
 /-! # A family of walk terms into sources followed by the average `Q'`
 

@@ -1,7 +1,11 @@
-import CoreLean.LAConsSurj
-import CoreLean.LAPairRestrictPush
-import CoreLean.LAKDirectTransport
-import CoreLean.LAKActionTransport
+module
+
+public import CoreLean.LAConsMapK12
+public import CoreLean.LAPairRestrictPush
+public import CoreLean.LAKDirectTransport
+public import CoreLean.LAKActionTransport
+
+@[expose] public section
 
 /-! # The functions of the constituents of the first kind under a grid map
 
@@ -67,7 +71,7 @@ theorem KDirect_consMap {GG : GaugeGroup N} (hG : GG.LieInput) {Y : Finset (Tor 
     {j : ℕ} {X : Set (Tor (ellT G.T.L G.T.mT))} {z : Tor (ellT G.T.L G.T.mT)} {i : GIdx G.S G.n}
     (hk : (Sum.inl (OldTerm.triple j X z, i) : ConsIdx G.S G.n) ∈ F12 G.S G.n G.mw G.hmw G.hC hab OD T Y)
     (H : Form1 N (SequenceAverages.N0 G.T)) (H' : Form1 N (SequenceAverages.N0 G.T'))
-    (hH : ∀ y ∈ G.X, ∀ μ, H' μ (G.τ.map y) = H μ y) :
+    (hH : ∀ y ∈ G.X, ∀ μ, H' (G.τ.σ μ) (G.τ.map y) = H μ y) :
     KDirect (S := G.S') (n := G.n) hG (E' j) (G.cellMap z) (gidxMap hmM hvd hdN hdN' hMs hMs' hsm hsm' i)
         (restrictPairTo G.T' Z' (G.domMap j X) (pairPush hZZ hZZ' q)) (formProj hG H') =
       KDirect (S := G.S) (n := G.n) hG (E j) z i (restrictPairTo G.T Z X q) (formProj hG H) := by
@@ -113,14 +117,14 @@ theorem KAction_consMap {Y : Finset (Tor (ellT G.T.L G.T.mT))} (hR : YRegion G Y
     {j : ℕ} {z : Site (SequenceAverages.N0 G.T)} {i : GIdx G.S G.n}
     (hk : (Sum.inl (OldTerm.pair j z, i) : ConsIdx G.S G.n) ∈ F12 G.S G.n G.mw G.hmw G.hC hab OD T Y)
     (H : Form1 N (SequenceAverages.N0 G.T)) (H' : Form1 N (SequenceAverages.N0 G.T'))
-    (hH : ∀ y ∈ G.X, ∀ μ, H' μ (G.τ.map y) = H μ y) :
+    (hH : ∀ y ∈ G.X, ∀ μ, H' (G.τ.σ μ) (G.τ.map y) = H μ y) :
     KAction (S := G.S') (n := G.n) (β' j) (OD'.φ j) j (G.τ.map z) (gidxMap hmM hvd hdN hdN' hMs hMs' hsm hsm' i)
         (pairConfig G.T' (pairPush hZZ hZZ' q)) H' =
       KAction (S := G.S) (n := G.n) (β j) (OD.φ j) j z i (pairConfig G.T q) H := by
   set P : ℕ := G.S.L ^ (G.S.mM + G.n) with hPdef
   have hP0 : (0 : ℤ) ≤ (P : ℤ) := Int.natCast_nonneg _
   have hP4 : (4 : ℤ) ≤ (P : ℤ) := by exact_mod_cast four_le_P (G := G)
-  have ha := a0_pos' G.T
+  have ha := CoreLean.SequenceAverages.a0_pos G.T
   have hPa : (0 : ℝ) ≤ (P : ℝ) * SequenceAverages.a0 G.T := by positivity
   obtain ⟨⟨hk12, -⟩, hcc⟩ := Finset.mem_filter.1 hk |>.imp_left Finset.mem_filter.1
   obtain ⟨hτT, -⟩ := (mem_consK12 OD T _ i).1 hk12
@@ -145,7 +149,7 @@ theorem KAction_consMap {Y : Finset (Tor (ellT G.T.L G.T.mT))} (hR : YRegion G Y
       rw [WalkFamilies.piSide_eq]; rfl
     have h1 := mem_cell.1 hyc
     rw [hs] at h1
-    have hstep : stepSide G.S G.n = (P : ℝ) * SequenceAverages.a0 G.T := stepSide_eq_Pa0 G.S G.n
+    have hstep : stepSide G.S G.n = (P : ℝ) * SequenceAverages.a0 G.T := CoreLean.RetainedSmallField.stepSide_eq G.S G.n
     have hstep' : stepSide G.S' G.n = (P : ℝ) * SequenceAverages.a0 G.T := by rw [stepSide_corr hmM, hstep]
     have hYg : GoodCell (G := G) cY := by
       refine ⟨latPt_spec G.T (hR.lat cY hcY), ?_⟩
@@ -178,7 +182,7 @@ theorem KAction_consMap {Y : Finset (Tor (ellT G.T.L G.T.mT))} (hR : YRegion G Y
     exact ⟨hxw, fun μ => pairConfig_push hZZ hZZ' q hxw μ⟩
   · -- the restricted forms are carried
     refine ⟨fun y hy μ => ?_, fun μ y' hy' => ?_, fun μ y hy => ?_⟩
-    · show (if G.T'.ef (G.τ.map y) ∈ actCube G.S' j (G.τ.map z) then H' μ (G.τ.map y) else 0) =
+    · show (if G.T'.ef (G.τ.map y) ∈ actCube G.S' j (G.τ.map z) then H' (G.τ.σ μ) (G.τ.map y) else 0) =
         (if G.T.ef y ∈ actCube G.S j z then H μ y else 0)
       have hiff : G.T'.ef (G.τ.map y) ∈ actCube G.S' j (G.τ.map z) ↔ G.T.ef y ∈ actCube G.S j z := by
         have e1 : G.T'.ef (G.τ.map y) ∈ actCube G.S' j (G.τ.map z) ↔
@@ -188,10 +192,11 @@ theorem KAction_consMap {Y : Finset (Tor (ellT G.T.L G.T.mT))} (hR : YRegion G Y
         have hLL : G.T'.L = G.T.L := G.hL
         constructor
         · intro h μ'
-          have := h μ'
+          have := h (G.τ.σ μ')
           rw [cd_map hy hzX μ', hLL] at this
           exact this
-        · intro h μ'
+        · intro h ν'
+          obtain ⟨μ', rfl⟩ := G.τ.σ.surjective ν'
           rw [cd_map hy hzX μ', hLL]
           exact h μ'
       by_cases hm : G.T.ef y ∈ actCube G.S j z
@@ -250,7 +255,7 @@ theorem consKfP_consMap {GG : GaugeGroup N} (hG : GG.LieInput) {Y : Finset (Tor 
     (hZZ' : G.τ.map '' fineSet G.T Z = fineSet G.T' Z') (q : PairOn (N := N) G.T Z)
     {k : ConsIdx G.S G.n} (hk : k ∈ F12 G.S G.n G.mw G.hmw G.hC hab OD T Y)
     (H : Form1 N (SequenceAverages.N0 G.T)) (H' : Form1 N (SequenceAverages.N0 G.T'))
-    (hH : ∀ y ∈ G.X, ∀ μ, H' μ (G.τ.map y) = H μ y) :
+    (hH : ∀ y ∈ G.X, ∀ μ, H' (G.τ.σ μ) (G.τ.map y) = H μ y) :
     consKfP hG Q' OD' E' β' cZ' (fun X => restrictPairTo G.T' Z' X (pairPush hZZ hZZ' q))
         (pairConfig G.T' (pairPush hZZ hZZ' q)) hc' Θc' (consMap hmM hvd hdN hdN' hMs hMs' hsm hsm' k) H' =
       consKfP hG Q OD E β cZ (fun X => restrictPairTo G.T Z X q) (pairConfig G.T q) hc Θc k H := by

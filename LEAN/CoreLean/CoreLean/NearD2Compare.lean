@@ -1,6 +1,10 @@
-import CoreLean.NearDataMapDecomp
-import CoreLean.NearChainTwo
-import CoreLean.NC3
+module
+
+public import CoreLean.NearDataMapDecomp
+public import CoreLean.NearChainTwo
+public import CoreLean.NC3
+
+@[expose] public section
 
 /-! # The second derivative of the near function through the data map
 

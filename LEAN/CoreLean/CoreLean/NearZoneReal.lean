@@ -1,6 +1,10 @@
-import CoreLean.NearZone
-import CoreLean.NearIdentity
-import CoreLean.NearRep
+module
+
+public import CoreLean.NearZone
+public import CoreLean.NearIdentity
+public import CoreLean.NearRep
+
+@[expose] public section
 
 /-! # `prop:near-pairs`, step 9b: the real points on a union of cubes
 
@@ -146,7 +150,7 @@ theorem near_field_critical_real (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsC
   have hPlOne : ∀ μ ν y, μ ≠ ν → PlaqIn (fineSet S (cube0 S n k)) μ ν y →
       hs ((plaq (fun _ _ => (1 : Matˣ) : Config N (SequenceAverages.N0 S)) μ ν y : Mat) - 1) ≤
         0 * (a0 S / sp S.L S.k j) ^ 2 := fun μ ν y _ _ => by
-    rw [plaq_one, Units.val_one, sub_self, zero_mul, RegularAverages.hs_zero']
+    rw [plaq_one, Units.val_one, sub_self, zero_mul, CoreLean.SupportCont.hs_zero]
   obtain ⟨-, hOrbB⟩ := hCh S Q hSL hSame hϱ hM j hj1 hj (cube0 S n k) (cube0_isCubeUnion_lower S hn k hj1 hjn)
     (fun _ _ => 1) hOneG 0 (cC / S.L) le_rfl (div_pos hcC hSL0) (by rw [mul_zero]; exact hcC.le)
     (by rw [mul_div_cancel₀ _ hSL0.ne']) hPlOne

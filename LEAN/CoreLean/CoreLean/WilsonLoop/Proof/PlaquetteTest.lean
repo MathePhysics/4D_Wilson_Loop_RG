@@ -1,8 +1,12 @@
-import CoreLean.WilsonLoop.Core.LinfDist
-import CoreLean.WilsonLoop.Proof.BlockAverage
-import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.SoftPartition
-import CoreLean.WilsonLoop.Proof.SoftTestFunction
-import CoreLean.WilsonLoop.Core.TermExpansion
+module
+
+public import CoreLean.WilsonLoop.Core.LinfDist
+public import CoreLean.WilsonLoop.Proof.BlockAverage
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.SoftPartition
+public import CoreLean.WilsonLoop.Proof.SoftTestFunction
+public import CoreLean.WilsonLoop.Core.TermExpansion
+
+@[expose] public section
 
 /-!
 # The plaquette test of the fine field and the soft decomposition of the bare density
@@ -199,7 +203,7 @@ omit [NeZero n] in
 @[simp]
 theorem plaqDev_one (p : Site n × Fin 4 × Fin 4) : plaqDev (1 : GField G n) p = 0 := by
   ext
-  simp [coe_plaqDev, plaq, RegularAverages.hs_zero']
+  simp [coe_plaqDev, plaq, CoreLean.SupportCont.hs_zero]
 
 /-- `|V(∂p_{νμ}(x)) - 1| = |V(∂p_{μν}(x)) - 1|`: the plaquette of the opposite orientation is the
 inverse, and the plaquettes of a gauge field are unitary. -/
@@ -223,7 +227,7 @@ theorem plaqDev_le_of_forall_mem_plaquettesIn {D : Finset (Site n)} {V : GField 
   rcases lt_trichotomy μ ν with hμν | rfl | hμν
   · exact hV _ (mem_plaquettesIn.2 ⟨hμν, hx⟩)
   · simpa only [coe_plaqDev, LatticePaths.plaq_self, Units.val_one, sub_self,
-      RegularAverages.hs_zero'] using hc
+      CoreLean.SupportCont.hs_zero] using hc
   · rw [plaqDev_swap]
     exact hV _ (mem_plaquettesIn.2 ⟨hμν, by rwa [plaqCorners_comm]⟩)
 

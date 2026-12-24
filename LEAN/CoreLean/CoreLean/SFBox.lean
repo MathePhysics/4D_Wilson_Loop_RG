@@ -12,9 +12,13 @@ For a scale `j`, `ε = L^{-j}` and a field `X` on the fine lattice in the units 
   and the covariant Laplacian of the layer is `L^{2j}` times that of the fine lattice (the differences of the
   rescaled lattice are `a` times those of `a₀ℤ⁴`).
 -/
-import CoreLean.SFLocal
-import CoreLean.SFDecaySeq
-import Mathlib.Algebra.GroupWithZero.Action.Pointwise.Finset
+module
+
+public import CoreLean.SFLocal
+public import CoreLean.SFDecaySeq
+public import Mathlib.Algebra.GroupWithZero.Action.Pointwise.Finset
+
+@[expose] public section
 
 open Finset Matrix
 open scoped Matrix.Norms.L2Operator

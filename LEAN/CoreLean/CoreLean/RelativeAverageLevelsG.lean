@@ -7,8 +7,12 @@ levels `W(a)_l = M^l(e^{ia}U)` of a real form `a`.
   (`background_levels`) and in `𝔤` (by induction and `log_mem_lie`); the loops of `U_l` are close to `id`
   (`loop_close`); so the average is the average with the chart of `G` (`average_analytic`(3)), an element of `G` (`avg_mem`).
 -/
-import CoreLean.RelativeAverageLevelsLieC
-import CoreLean.BlockHolonomiesII
+module
+
+public import CoreLean.RelativeAverageLevelsLieC
+public import CoreLean.BlockHolonomiesII
+
+@[expose] public section
 
 open Matrix NormedSpace Filter Topology Metric
 open scoped Matrix.Norms.L2Operator
@@ -133,7 +137,7 @@ theorem levels_real_G_active (G : GaugeGroup N) (hG : IsClosed G.mats) (h : ℕ)
         rw [hW] at h1
         have := G.carrier.mul_mem h1 (G.carrier.inv_mem (hUG l ν (img h (base l) l x'')))
         rwa [mul_inv_cancel_right] at this
-      have hn8 : ‖Complex.I • Bt‖ ≤ rl / 8 := by rw [norm_I_smul']; linarith
+      have hn8 : ‖Complex.I • Bt‖ ≤ rl / 8 := by rw [CoreLean.norm_I_smul]; linarith
       have hcl : ‖((expU (Complex.I • Bt) : GLN) : Mat) - 1‖ ≤ 2 * (rl / 8) := by
         rw [expU_val]
         exact (BakerCampbellHausdorff.norm_exp_sub_one_le ℂ (Complex.I • Bt)).trans

@@ -1,4 +1,8 @@
-import CoreLean.SupW11
+module
+
+public import CoreLean.SupW11
+
+@[expose] public section
 
 /-! # A family of walk terms from sources preceded by `Q'^*` is a family from data
 

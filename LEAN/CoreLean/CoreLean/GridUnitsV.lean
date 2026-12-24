@@ -1,4 +1,8 @@
-import CoreLean.GridUnits
+module
+
+public import CoreLean.GridUnits
+
+@[expose] public section
 
 /-! # The unit `𝒱_□` under grid maps (`lem:local-units`(iii))
 
@@ -35,7 +39,7 @@ theorem constraintOp_pt [NeZero N] {U : Config N (SequenceAverages.N0 G.T)}
     {U' : Config N (SequenceAverages.N0 G.T')} {q : Cube G.T G.hM G.hR} (hq : G.CubeOK U U' q) (aa : ℂ)
     (B : Form1 N (SequenceAverages.N0 G.T)) {x : Site (SequenceAverages.N0 G.T)} (hx : x ∈ enl q 0) (μ : Fin 4) :
     SequenceAverages.constraintOp G.T' (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) U' aa
-        (G.τ.transportF1 G.X B) μ (G.τ.map x) =
+        (G.τ.transportF1 G.X B) (G.τ.σ μ) (G.τ.map x) =
       SequenceAverages.constraintOp G.T (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) U aa B μ x := by
   have hP := G.hρB3 _ hq.2.2.1
   have hxX : x ∈ G.X := G.near2_X hq fun i => (G.enl0_near hq hx i).trans (by
@@ -46,7 +50,7 @@ theorem constraintOp_pt [NeZero N] {U : Config N (SequenceAverages.N0 G.T)}
   set w' : LBond G.T' → ℂ := fun c => aa * (((c.ac : ℝ) : ℂ) ^ 2)⁻¹ with hw'def
   show SequenceAverages.QseqStar G.T' (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) U'
       (ConcretePairing.mulW w' (SequenceAverages.Qseq G.T' (fun _ => True)
-        (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) U' (G.τ.transportF1 G.X B))) μ (G.τ.map x) a b =
+        (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) U' (G.τ.transportF1 G.X B))) (G.τ.σ μ) (G.τ.map x) a b =
     SequenceAverages.QseqStar G.T (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) U
       (ConcretePairing.mulW w (SequenceAverages.Qseq G.T (fun _ => True)
         (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) U B)) μ x a b
@@ -70,7 +74,7 @@ theorem constraintOp_pt [NeZero N] {U : Config N (SequenceAverages.N0 G.T)}
 theorem Asop_pt [NeZero N] {GG : GaugeGroup N} (hG : GG.LieInput) {U : Config N (SequenceAverages.N0 G.T)}
     {U' : Config N (SequenceAverages.N0 G.T')} {q : Cube G.T G.hM G.hR} (hq : G.CubeOK U U' q)
     (B : Form1 N (SequenceAverages.N0 G.T)) {x : Site (SequenceAverages.N0 G.T)} (hx : x ∈ enl q 0) (μ : Fin 4) :
-    Asop G.T' hG U' (G.τ.transportF1 G.X B) μ (G.τ.map x) = Asop G.T hG U B μ x := by
+    Asop G.T' hG U' (G.τ.transportF1 G.X B) (G.τ.σ μ) (G.τ.map x) = Asop G.T hG U B μ x := by
   have hP := G.hρB3 _ hq.2.2.1
   have hP12 := G.P_ge_12 q.1
   have hNB := G.hNB _ hq.2.2.1
@@ -80,31 +84,25 @@ theorem Asop_pt [NeZero N] {GG : GaugeGroup N} (hG : GG.LieInput) {U : Config N 
   have hxc := G.enl0_near hq hx
   have hbox := G.box_gen hq hxc (r := ((4 : ℕ) : ℤ)) (by omega)
   have hxX : x ∈ G.X := by have := (hbox 0 (fun i => by simp)).1; rwa [ofs_zero] at this
-  have hA := G.τ.agreeOn_of_box hxX hbox (by omega) (by omega)
-  have hF : FAgree B (G.τ.transportF1 G.X B) x (G.τ.map x) 2 := fun v hv ρ => by
+  have hA := G.τ.agreeP_of_box hxX hbox (by omega) (by omega)
+  have hF : FAgreeP G.τ.σ B (G.τ.transportF1 G.X B) x (G.τ.map x) 2 := fun v hv ρ => by
     have hv4 : ∀ i, |v i| ≤ ((4 : ℕ) : ℤ) := fun i => (hv i).trans (by norm_num)
-    rw [← G.τ.map_ofs hxX (hbox v hv4).1 (fun i => by have := hv4 i; omega) (fun i => by have := hv4 i; omega)]
+    rw [← G.τ.map_ofs hxX (hbox v hv4).1 (fun i => by have := hv4 i; omega) (fun i => by have := hv4 i; omega),
+      GridMap.transportF1_apply]
     exact G.τ.transportL_map_mem (B ρ) (hbox v hv4).1 (hbox v hv4).1
-  show hessOp ((SequenceAverages.a0 G.T' : ℝ) : ℂ) hG U' (G.τ.transportF1 G.X B) μ (G.τ.map x) +
+  show hessOp ((SequenceAverages.a0 G.T' : ℝ) : ℂ) hG U' (G.τ.transportF1 G.X B) (G.τ.σ μ) (G.τ.map x) +
       D0 ((SequenceAverages.a0 G.T' : ℝ) : ℂ) U' (Ds1 ((SequenceAverages.a0 G.T' : ℝ) : ℂ) U'
-        (G.τ.transportF1 G.X B)) μ (G.τ.map x) +
+        (G.τ.transportF1 G.X B)) (G.τ.σ μ) (G.τ.map x) +
       SequenceAverages.constraintOp G.T' (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) U'
-        ((1 : ℝ) : ℂ) (G.τ.transportF1 G.X B) μ (G.τ.map x) =
+        ((1 : ℝ) : ℂ) (G.τ.transportF1 G.X B) (G.τ.σ μ) (G.τ.map x) =
     hessOp ((SequenceAverages.a0 G.T : ℝ) : ℂ) hG U B μ x +
       D0 ((SequenceAverages.a0 G.T : ℝ) : ℂ) U (Ds1 ((SequenceAverages.a0 G.T : ℝ) : ℂ) U B) μ x +
       SequenceAverages.constraintOp G.T (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) U
         ((1 : ℝ) : ℂ) B μ x
-  rw [G.a0_eq, hessOp_agree _ hG hA hF μ (by omega) (by omega), D0Ds1_agree _ (hA.mono (by norm_num)) hF μ,
+  rw [G.a0_eq, hessOp_agreeP _ hG hA hF μ (by omega) (by omega), D0Ds1_agreeP _ (hA.mono (by norm_num)) hF μ,
     G.constraintOp_pt hq _ B hx μ]
 
 end WGrid
-
-/-- The restriction to the bonds of the whole torus is the identity. -/
-lemma restrictBondsL_univ {S : SeqDom} (A : Form1 N (SequenceAverages.N0 S)) :
-    restrictBondsL (S.ef ⁻¹' (Set.univ : Set (Tor (ellT S.L S.mT)))) A = A := by
-  funext μ x
-  show (SequenceOperators.bondsOf (S.ef ⁻¹' Set.univ) μ).indicator (A μ) x = A μ x
-  exact Set.indicator_of_mem (show x ∈ SequenceOperators.bondsOf (S.ef ⁻¹' Set.univ) μ from ⟨trivial, trivial⟩) _
 
 namespace WGrid
 
@@ -113,7 +111,7 @@ variable (G : WGrid)
 lemma transportF1_sub (A B : Form1 N (SequenceAverages.N0 G.T)) :
     G.τ.transportF1 G.X (A - B) = G.τ.transportF1 G.X A - G.τ.transportF1 G.X B := by
   funext μ
-  exact map_sub (G.τ.transportL G.X) (A μ) (B μ)
+  exact map_sub (G.τ.transportL G.X) (A _) (B _)
 
 /-- **`Δ(𝐔) + DD^* + Q^*𝖺Q` of the local sequences commutes with the transport on `X`** on the `1`-forms within
 `R_d` of the centre of a cube with `CubeOK`. -/
@@ -216,7 +214,7 @@ lemma vcg_props [NeZero N] {GG : GaugeGroup N} (hG : GG.LieInput) {U : Config N 
     rw [h1]
     exact P_cinv (SequenceOperators.piF1_idem hG _) g
   · funext ν
-    exact G.τ.transportL_eq_X _ fun z hz => G.vectorCubeGreen_supp hG hq g ν hz
+    exact G.τ.transportL_eq_X _ fun z hz => G.vectorCubeGreen_supp hG hq g _ hz
   · by_contra hfar
     apply hx
     refine G.vectorCubeGreen_supp hG hq g ν fun hxΩ => hfar ?_
@@ -228,7 +226,7 @@ lemma projPart_pt [NeZero N] {GG : GaugeGroup N} (hG : GG.LieInput) {U : Config 
     (hρd : (G.Rd q.1 : ℤ) + 2 * ((G.S.L ^ (G.mw + (q.1 : ℕ)) : ℕ) : ℤ) ≤ G.ρB q.1)
     (g : Form1 N (SequenceAverages.N0 G.T)) {z : Site (SequenceAverages.N0 G.T)} (hz : z ∈ enl q 0) (ν : Fin 4) :
     vectorCubeProjectionPart G.hM' G.hR' G.hme G.heM' G.hD' hG U' (G.cm q)
-        (G.τ.transportF1 G.X (vectorCubeGreen G.hM G.hR G.hme G.heM G.hD hG U q g)) ν (G.τ.map z) =
+        (G.τ.transportF1 G.X (vectorCubeGreen G.hM G.hR G.hme G.heM G.hD hG U q g)) (G.τ.σ ν) (G.τ.map z) =
       vectorCubeProjectionPart G.hM G.hR G.hme G.heM G.hD hG U q
         (vectorCubeGreen G.hM G.hR G.hme G.heM G.hD hG U q g) ν z := by
   obtain ⟨hpi, hJΩ, hnear⟩ := G.vcg_props hG hq g
@@ -239,14 +237,14 @@ lemma projPart_pt [NeZero N] {GG : GaugeGroup N} (hG : GG.LieInput) {U : Config 
   have hzX := hΩX hzΩ
   set u := vectorCubeGreen G.hM G.hR G.hme G.heM G.hD hG U q g with hudef
   rw [pp, pp']
-  show Asop (G.DL' q (G.hjT' hq)).toSeqDom hG U' (G.τ.transportF1 G.X u) ν (G.τ.map z) -
-      vectorCubeOp G.hM' G.hR' G.hme G.heM' G.hD' hG U' (G.cm q) (G.τ.transportF1 G.X u) ν (G.τ.map z) =
+  show Asop (G.DL' q (G.hjT' hq)).toSeqDom hG U' (G.τ.transportF1 G.X u) (G.τ.σ ν) (G.τ.map z) -
+      vectorCubeOp G.hM' G.hR' G.hme G.heM' G.hD' hG U' (G.cm q) (G.τ.transportF1 G.X u) (G.τ.σ ν) (G.τ.map z) =
     Asop (G.DL q (G.hjT hq)).toSeqDom hG U u ν z - vectorCubeOp G.hM G.hR G.hme G.heM G.hD hG U q u ν z
-  have eA : Asop (G.DL' q (G.hjT' hq)).toSeqDom hG U' (G.τ.transportF1 G.X u) ν (G.τ.map z) =
+  have eA : Asop (G.DL' q (G.hjT' hq)).toSeqDom hG U' (G.τ.transportF1 G.X u) (G.τ.σ ν) (G.τ.map z) =
       Asop (G.DL q (G.hjT hq)).toSeqDom hG U u ν z :=
-    (congrFun (congrFun (G.AsopL_transport hG hq hρd u hnear) ν) (G.τ.map z)).trans
-      (G.τ.transportL_map_mem _ hzX hzX)
-  have eD : vectorCubeOp G.hM' G.hR' G.hme G.heM' G.hD' hG U' (G.cm q) (G.τ.transportF1 G.X u) ν (G.τ.map z) =
+    (congrFun (congrFun (G.AsopL_transport hG hq hρd u hnear) (G.τ.σ ν)) (G.τ.map z)).trans
+      ((congrFun (GridMap.transportF1_apply G.τ G.X _ ν) (G.τ.map z)).trans (G.τ.transportL_map_mem _ hzX hzX))
+  have eD : vectorCubeOp G.hM' G.hR' G.hme G.heM' G.hD' hG U' (G.cm q) (G.τ.transportF1 G.X u) (G.τ.σ ν) (G.τ.map z) =
       vectorCubeOp G.hM G.hR G.hme G.heM G.hD hG U q u ν z := by
     rw [o1, o2]
     have hJ : G.τ.transportF1 G.X u = G.τ.transportF1L
@@ -256,7 +254,7 @@ lemma projPart_pt [NeZero N] {GG : GaugeGroup N} (hG : GG.LieInput) {U : Config 
     refine (congrArg (fun B => SFBounds.DeltaAD (G.DL' q (G.hjT' hq)).toSeqDom hG (fun _ => True)
       (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) U' 1
       (ballC (T := G.T') (hM := G.hM') (hR := G.hR') (G.cm q) ((G.DL q (G.hjT hq)).ρ 0))
-      (Complex.ofReal_ne_zero.2 (SequenceAverages.a0_pos (G.DL' q (G.hjT' hq)).toSeqDom).ne') B ν (G.τ.map z))
+      (Complex.ofReal_ne_zero.2 (SequenceAverages.a0_pos (G.DL' q (G.hjT' hq)).toSeqDom).ne') B (G.τ.σ ν) (G.τ.map z))
         hJ).trans ((G.deltaAD_pt hG hq hρd hzΩ u ν hzeΩ).trans ?_)
     exact congrArg (fun B => SFBounds.DeltaAD (G.DL q (G.hjT hq)).toSeqDom hG (fun _ => True)
       (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) U 1
@@ -288,16 +286,18 @@ lemma inner_transport [NeZero N] {GG : GaugeGroup N} (hG : GG.LieInput) {U : Con
     enl_zero_subset_ballC G.hme G.heM q (G.hjT hq) (hWDir_ne_enl G.hD q hz)
   have hin : HL (hWDir _ G.hM' G.hR' G.hD' (G.cm q)) (fSource U' (G.τ.transportSrc G.X s)) =
       G.τ.transportF1 G.X (HL (hWDir _ G.hM G.hR G.hD q) (fSource U s)) := by
-    funext ν
+    funext ν'
+    obtain ⟨ν, rfl⟩ := G.τ.σ.surjective ν'
+    rw [GridMap.transportF1_apply]
     refine mul_transport' G.τ _ _ (fun z hz => ⟨hs z hz, hs z hz⟩) hs' (fun z hz h1 => G.hmapH hq z hz h1)
-      (fSource U s ν) (fSource U' (G.τ.transportSrc G.X s) ν) fun z hzX hz => ?_
+      (fSource U s ν) (fSource U' (G.τ.transportSrc G.X s) (G.τ.σ ν)) fun z hzX hz => ?_
     have hzc := G.enl0_near hq (hWDir_ne_enl G.hD q hz)
     exact G.fSource_pt s hzX (G.box_gen hq hzc (r := ((2 : ℕ) : ℤ)) (by omega)) ν
   set w := HL (hWDir _ G.hM G.hR G.hD q) (fSource U s) with hwdef
   have hwΩ : G.τ.transportF1 G.X w = G.τ.transportF1L Ω w := by
     funext ν
-    refine (G.τ.transportL_eq_X (w ν) fun z hz => ?_).symm
-    show ((hWDir _ G.hM G.hR G.hD q z : ℝ) : ℂ) • fSource U s ν z = 0
+    refine (G.τ.transportL_eq_X (w _) fun z hz => ?_).symm
+    show ((hWDir _ G.hM G.hR G.hD q z : ℝ) : ℂ) • fSource U s _ z = 0
     by_cases h0 : hWDir _ G.hM G.hR G.hD q z = 0
     · rw [h0]; simp
     · exact absurd (hΩsub z h0) hz
@@ -334,13 +334,15 @@ theorem famTransport_luV [NeZero N] {GG : GaugeGroup N} (hG : GG.LieInput)
         ((((HL h * Asop G.T hG Φ.U - Asop G.T hG Φ.U * HL h) -
           HL h * vectorCubeProjectionPart G.hM G.hR G.hme G.heM G.hD hG Φ.U q.1 :
             Module.End ℂ (Form1 N (SequenceAverages.N0 G.T)))) u))
-    rw [restrictBondsL_univ, restrictBondsL_univ, hin]
+    rw [CoreLean.WalkFamilies.restrictBondsL_univ, CoreLean.WalkFamilies.restrictBondsL_univ, hin]
     simp only [LinearMap.sub_apply, mul_apply_eq_comp]
     rw [G.transportF1_sub, G.transportF1_sub]
     have hsupp : ∀ z, h z ≠ 0 → z ∈ G.X ∧ z ∈ G.X := fun z hz => ⟨hs z hz, hs z hz⟩
     have e1 : HL h' (Asop G.T' hG Φ'.U (G.τ.transportF1 G.X u)) =
         G.τ.transportF1 G.X (HL h (Asop G.T hG Φ.U u)) := by
-      funext ν
+      funext ν'
+      obtain ⟨ν, rfl⟩ := G.τ.σ.surjective ν'
+      rw [GridMap.transportF1_apply]
       exact mul_transport' G.τ _ _ hsupp hs' (fun z hz h1 => G.hmapH hok z hz h1) _ _
         fun z hzX hz => G.Asop_pt hG hok u (hWDir_ne_enl G.hD q.1 hz) ν
     have e2 : Asop G.T' hG Φ'.U (HL h' (G.τ.transportF1 G.X u)) =
@@ -352,7 +354,9 @@ theorem famTransport_luV [NeZero N] {GG : GaugeGroup N} (hG : GG.LieInput)
     have e3 : HL h' (vectorCubeProjectionPart G.hM' G.hR' G.hme G.heM' G.hD' hG Φ'.U (G.cm q.1)
         (G.τ.transportF1 G.X u)) =
         G.τ.transportF1 G.X (HL h (vectorCubeProjectionPart G.hM G.hR G.hme G.heM G.hD hG Φ.U q.1 u)) := by
-      funext ν
+      funext ν'
+      obtain ⟨ν, rfl⟩ := G.τ.σ.surjective ν'
+      rw [GridMap.transportF1_apply]
       exact mul_transport' G.τ _ _ hsupp hs' (fun z hz h1 => G.hmapH hok z hz h1) _ _
         fun z hzX hz => G.projPart_pt hG hok (hρd _ hok.2.2.1) _ (hWDir_ne_enl G.hD q.1 hz) ν
     rw [e1, e2, e3]

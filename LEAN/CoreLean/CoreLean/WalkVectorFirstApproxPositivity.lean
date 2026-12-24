@@ -1,4 +1,8 @@
-import CoreLean.WalkVectorDirichletAdjoint
+module
+
+public import CoreLean.WalkVectorDirichletAdjoint
+
+@[expose] public section
 
 /-! Positivity of the cutoff sum of local vector inverses on the retained domain. -/
 

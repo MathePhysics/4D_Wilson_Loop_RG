@@ -1,5 +1,9 @@
-import CoreLean.RetainedSupportedInnerBackground
-import CoreLean.RetainedBackgroundDirection
+module
+
+public import CoreLean.RetainedSupportedInnerBackground
+public import CoreLean.RetainedBackgroundDirection
+
+@[expose] public section
 
 /-! Directional estimates for the supported physical background. -/
 

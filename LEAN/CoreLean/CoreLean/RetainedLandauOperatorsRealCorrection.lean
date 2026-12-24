@@ -1,6 +1,10 @@
-import CoreLean.RetainedLandauOperatorsReal
-import CoreLean.RetainedLandauOperatorsRealQuadratic
-import CoreLean.BlockFormBumpAssembly
+module
+
+public import CoreLean.RetainedLandauOperatorsReal
+public import CoreLean.RetainedLandauOperatorsRealQuadratic
+public import CoreLean.BlockFormBumpAssembly
+
+@[expose] public section
 
 /-! Reality of the second correction from the local quadratic
 coefficient and the first-order minimiser. -/

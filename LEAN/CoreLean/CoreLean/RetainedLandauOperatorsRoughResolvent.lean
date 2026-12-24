@@ -1,4 +1,8 @@
-import CoreLean.CompressedInverse
+module
+
+public import CoreLean.CompressedInverse
+
+@[expose] public section
 
 /-! The right resolvent identity on a retained fine space. -/
 

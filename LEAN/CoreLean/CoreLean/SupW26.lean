@@ -1,4 +1,8 @@
-import CoreLean.SupW25
+module
+
+public import CoreLean.SupW25
+
+@[expose] public section
 
 /-! # `lem:sup-walks` at one sequence: the terms `G'^T_ω𝒟'` with the averages
 

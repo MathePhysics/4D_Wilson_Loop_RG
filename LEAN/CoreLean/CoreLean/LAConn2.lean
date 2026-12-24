@@ -1,6 +1,10 @@
-import CoreLean.LAConn1
-import CoreLean.LAIII7
-import CoreLean.ParamLocR
+module
+
+public import CoreLean.LAConn1
+public import CoreLean.ParamLocR
+public import CoreLean.LAIII7
+
+@[expose] public section
 
 /-! # The centres of the constituents are connected unions of cubes of `π_n`
 

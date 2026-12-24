@@ -1,8 +1,12 @@
-import BakerCampbellHausdorff.ExpBounds
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.InvSMul
-import CoreLean.WilsonLoop.ForMathlib.Analysis.PSeries
-import CoreLean.WilsonLoop.Proof.Reduction
-import Mathlib.Analysis.SpecificLimits.Basic
+module
+
+public import BakerCampbellHausdorff.ExpBounds
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.InvSMul
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.PSeries
+public import CoreLean.WilsonLoop.Proof.Reduction
+public import Mathlib.Analysis.SpecificLimits.Basic
+
+@[expose] public section
 
 /-!
 # The physical quotient: the comparison of two cutoffs from the bounds on two runs

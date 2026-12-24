@@ -9,7 +9,11 @@ output and the point outside `□` (the local distance being at least the given 
 * `BB_blk_out_local`, `hfar_local_out`, `QsdT_ptI_out`;
 * `Qsd_congr2`, `CqD_congr2`, `blkI_idem`; `T5ao_BB`, `T5bo_BB`.
 -/
-import CoreLean.WalkProjIIIO
+module
+
+public import CoreLean.WalkProjIIIO
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

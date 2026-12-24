@@ -1,5 +1,9 @@
-import CoreLean.MarkedActivityArith
-import CoreLean.WilsonLoop.Core.ActivitySumConstants
+module
+
+public import CoreLean.MarkedActivityArith
+public import CoreLean.WilsonLoop.Core.ActivitySumConstants
+
+@[expose] public section
 
 /-!
 # The constant `ε_M` of the activity of a marked polymer

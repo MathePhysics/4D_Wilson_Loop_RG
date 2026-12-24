@@ -1,6 +1,10 @@
-import CoreLean.LocalUnitsFrame
-import CoreLean.LocalUnitsUnits
-import CoreLean.RetainedGlobalHolder
+module
+
+public import CoreLean.LocalUnitsFrame
+public import CoreLean.LocalUnitsUnits
+public import CoreLean.RetainedGlobalHolder
+
+@[expose] public section
 
 /-! # `lem:local-units`(iii): the configurations of the cube frame
 

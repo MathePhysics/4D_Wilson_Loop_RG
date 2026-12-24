@@ -15,10 +15,14 @@ sources:
   `𝒩(G_♯J) ≤ 2(1 + B_gΛ_R)B_g‖ϖJ‖` and `𝒩(G_♯∇^*J) ≤ (C₃ + 2(1 + B_gΛ_R)C_vC₃)‖ϖJ‖`:
   `𝒯(F_i) ≤ C₄γ‖ϖJ‖`, `C₄ = C_v(2(1 + B_gΛ_R)B_g + C₃ + 2(1 + B_gΛ_R)C_vC₃)`.
 -/
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
-import Mathlib.Data.Real.Basic
+module
+
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
+public import Mathlib.Data.Real.Basic
+
+@[expose] public section
 
 noncomputable section
 

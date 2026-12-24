@@ -1,8 +1,13 @@
-import CoreLean.LACubeScale7
-import CoreLean.LACubeDataBg
-import CoreLean.LAFieldConfig
-import CoreLean.LACubeZeta
-import CoreLean.NearDataGeom
+module
+
+public import CoreLean.LAFieldConfig
+public import CoreLean.LACubeZeta
+public import CoreLean.NearDataGeom
+public import CoreLean.LACubeDataBg
+public import CoreLean.GridFam
+public import CoreLean.LACubeScale7
+
+@[expose] public section
 
 /-! # The constituents of the third kind at the background
 

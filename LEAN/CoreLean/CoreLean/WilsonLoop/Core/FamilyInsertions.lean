@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.FamilyWord
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.PiTensorProduct.ReindexOver
+module
+
+public import CoreLean.WilsonLoop.Core.FamilyWord
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.PiTensorProduct.ReindexOver
+
+@[expose] public section
 
 /-!
 # The word of a family with arbitrary insertions: the collapsed loops and the splitting
@@ -335,7 +339,7 @@ place, the transport `u` of the bond there; at a member `W`, its insertion
 noncomputable def IsArcFamily.factorTensor (h : IsArcFamily ints 𝔅) (u : ∀ c, β → 𝒜 c)
     (Y : ∀ W : 𝔅, ⨂[𝕜] I : ints W, 𝒜 I.1.1) :
     ∀ a : familyFactors ints 𝔅, ⨂[𝕜] i : familyFactorPlaces ints 𝔅 a, 𝒜 i.1.1
-  | ⟨.inl _, _⟩ => ⨂ₜ[𝕜] i, u i.1.1 ((γ i.1.1).get (heads _ i.1.1)[i.1.2])
+  | ⟨.inl _, _⟩ => ⨂ₜ[𝕜] i, u i.1.1 ((γ i.1.1).get (heads (𝔅.biUnion ints) i.1.1)[i.1.2])
   | ⟨.inr _, hW⟩ => h.collapsedInsertion 𝕜 𝒜 (inr_mem_familyFactors.1 hW)
       (Y ⟨_, inr_mem_familyFactors.1 hW⟩)
 
@@ -345,7 +349,7 @@ theorem IsArcFamily.factorTensor_inl (h : IsArcFamily ints 𝔅) (u : ∀ c, β 
     (hx : .inl x ∈ familyFactors ints 𝔅) :
     h.factorTensor u Y ⟨.inl x, hx⟩ =
       ⨂ₜ[𝕜] i : familyFactorPlaces ints 𝔅 (.inl x),
-        u i.1.1 ((γ i.1.1).get (heads _ i.1.1)[i.1.2]) :=
+        u i.1.1 ((γ i.1.1).get (heads (𝔅.biUnion ints) i.1.1)[i.1.2]) :=
   rfl
 
 /-- At a member, the factor is its insertion, on its places on the collapsed loops. -/
@@ -543,7 +547,7 @@ open CyclicArc
 open scoped Matrix.Norms.L2Operator
 
 variable {N n r : ℕ} {G : GaugeGroup N} (E : Ensemble n G) (V : GField G (r * n)) {Q : Type*}
-  {ints : Q → Finset (Σ c : Fin E.loops.length, CyclicArc (refinePath r E.loops[c].1.bonds).length)}
+  {ints : Q → Finset (Σ c : Fin E.loops.length, CyclicArc (refinePath r (E.loops[c]'c.2).1.bonds).length)}
 
 /-- **The observable is the product of the leading words** ([WL] `eq:ensemble-observable`,
 `sec:dressed-loops`(c)): `W_𝒞(U) = Π_c ntr π_c(U(C_c))`, the loops read on the lattice of the

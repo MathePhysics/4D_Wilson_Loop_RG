@@ -1,4 +1,8 @@
-import CoreLean.CubeDerivedRep
+module
+
+public import CoreLean.CubeDerivedRep
+
+@[expose] public section
 
 /-! # `prop:cube-gauge`, CG9e: the charts of the averages of `𝐔₀` at a representative
 

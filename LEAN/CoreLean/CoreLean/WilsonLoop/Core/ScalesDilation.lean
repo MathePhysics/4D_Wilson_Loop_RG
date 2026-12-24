@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.Core.SupportFieldCast
-import CoreLean.WilsonLoop.Core.TorusChain
-import CoreLean.WilsonLoop.Core.Variational
+module
+
+public import CoreLean.WilsonLoop.Core.SupportFieldCast
+public import CoreLean.WilsonLoop.Core.TorusChain
+public import CoreLean.WilsonLoop.Core.Variational
+
+@[expose] public section
 
 /-!
 # Two readings of the same lattices: `Scales.IsDilation`

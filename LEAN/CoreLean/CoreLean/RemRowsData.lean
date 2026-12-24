@@ -1,5 +1,9 @@
-import CoreLean.RemRowsQuad
-import CoreLean.RemRowsZ
+module
+
+public import CoreLean.RemRowsQuad
+public import CoreLean.RemRowsZ
+
+@[expose] public section
 
 /-! # The data on the rows of `Z(σ)` at an admissible quadruple
 

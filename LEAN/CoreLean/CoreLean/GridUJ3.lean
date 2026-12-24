@@ -1,4 +1,12 @@
-import CoreLean.GridUJ2
+module
+
+public import CoreLean.GridUnitsV
+public import CoreLean.GridU11
+public import CoreLean.GridU12
+public import CoreLean.GridU13
+public import CoreLean.GridUJ2
+
+@[expose] public section
 
 /-! # The current `𝒥_w = liftF ∘ 𝒥(w) ∘ R_{𝖻(𝒪)}` under grid maps
 
@@ -11,7 +19,7 @@ and on the forms concentrated on corresponding bonds (`deltaB_tr`); at a bond of
 image, the concentrated form vanishes on the boxes of the image bonds (`deltaB_far`), so `C̃^{(2)}` there is
 `C̃^{(2)}(0, ·) = 0` (`Ct2bil_zero_left`, `hmapV_zero`) and the value is `0` (`curW_far`). So the current commutes with
 the transports (`jop_tr`).
-* `pairLB_symm`, `Ct2bil_zero_left`, `hmapV_zero`, `embB_lbOf`, `curOpW_ext`, `curOpW_zero`,
+* `pairLB_comm`, `Ct2bil_zero_left`, `hmapV_zero`, `embB_lbOf`, `curOpW_ext`, `curOpW_zero`,
   `WGrid.pairLB_transport_supp`, `WGrid.deltaB_tr`, `WGrid.deltaB_far`, `WGrid.supp_geom`, `WGrid.curW_tr`,
   `WGrid.curW_far`, `WGrid.jop_tr`. -/
 
@@ -36,13 +44,6 @@ lemma Ct2bil_zero_left {n : ℕ} [NeZero n] (V : Config N n) (b : Form1 N n) (y 
   rw [map_zero, ContinuousLinearMap.zero_apply, smul_zero]
 
 variable [NeZero N]
-
-/-- The pairing of the data is symmetric. -/
-lemma pairLB_symm (S : SeqDom) (μ ν : LBond S → Matrix (Fin N) (Fin N) ℂ) :
-    pairLB S N μ ν = pairLB S N ν μ := by
-  rw [WalkFamilies.pairLB_apply', WalkFamilies.pairLB_apply']
-  refine Finset.sum_congr rfl fun c _ => ?_
-  rw [ntr, ntr, Matrix.trace_mul_comm]
 
 /-- `hL 0 = 0`. -/
 lemma hmapV_zero (S : SeqDom) (n : ℕ) (V : Config N (nn (hS S) S.mT S.k n)) :
@@ -178,13 +179,13 @@ lemma deltaB_tr {z z'' : Site (nn (hS G.T) G.T.mT G.T.k G.n)} (hz : upN (hS G.T)
       (∀ i, 2 * |(((2 * hS G.T + 1) ^ G.n : ℕ) : ℤ) * v i| < (SequenceAverages.N0 G.T' : ℤ)))
     (μ : Fin 4) (Z : Matrix (Fin N) (Fin N) ℂ) :
     ∀ v : Fin 4 → ℤ, (∀ i, |v i| ≤ (R : ℤ)) → ∀ ν,
-      deltaB (μ, G.τn z) Z ν (ofs (G.τn z'') v) = deltaB (μ, z) Z ν (ofs z'' v) := by
+      deltaB (G.τ.σ μ, G.τn z) Z (G.τ.σ ν) (ofs (G.τn z'') (v ∘ G.τ.σ.symm)) = deltaB (μ, z) Z ν (ofs z'' v) := by
   intro v hv ν
   have hw := hX v hv
   rw [← G.τn_ofs v hz'' hw (hsm v hv).1 (hsm v hv).2, deltaB_apply, deltaB_apply]
   have e : (G.τn (ofs z'' v) = G.τn z) ↔ (ofs z'' v = z) :=
     ⟨fun h => G.τn_inj hw hz h, fun h => by rw [h]⟩
-  simp only [e]
+  simp only [e, EmbeddingLike.apply_eq_iff_eq]
 
 /-- **A form concentrated on a bond of the second setting whose site is not an image vanishes on the boxes of the
 images.** -/
@@ -197,7 +198,7 @@ lemma deltaB_far {z'' : Site (nn (hS G.T) G.T.mT G.T.k G.n)} (hz'' : upN (hS G.T
       (∀ i, 2 * |(((2 * hS G.T + 1) ^ G.n : ℕ) : ℤ) * v i| < (SequenceAverages.N0 G.T' : ℤ)))
     (μ : Fin 4) (Z : Matrix (Fin N) (Fin N) ℂ) :
     ∀ v : Fin 4 → ℤ, (∀ i, |v i| ≤ (R : ℤ)) → ∀ ν,
-      deltaB (μ, z') Z ν (ofs (G.τn z'') v) = (0 : Form1 N (nn (hS G.T) G.T.mT G.T.k G.n)) ν (ofs z'' v) := by
+      deltaB (μ, z') Z (G.τ.σ ν) (ofs (G.τn z'') (v ∘ G.τ.σ.symm)) = (0 : Form1 N (nn (hS G.T) G.T.mT G.T.k G.n)) ν (ofs z'' v) := by
   intro v hv ν
   have hw := hX v hv
   rw [← G.τn_ofs v hz'' hw (hsm v hv).1 (hsm v hv).2, deltaB_apply, if_neg]
@@ -216,7 +217,7 @@ lemma supp_geom (hL5 : 2 ≤ hS G.T) {U : Config N (SequenceAverages.N0 G.T)}
     (∀ v : Fin 4 → ℤ, (∀ i, |v i| ≤ ((8 * hS G.T + 2 + hS G.T + 1 : ℕ) : ℤ)) →
       (∀ i, 2 * |(((2 * hS G.T + 1) ^ G.n : ℕ) : ℤ) * v i| < (SequenceAverages.N0 G.T : ℤ)) ∧
       (∀ i, 2 * |(((2 * hS G.T + 1) ^ G.n : ℕ) : ℤ) * v i| < (SequenceAverages.N0 G.T' : ℤ))) ∧
-    AgreeOn U U' (upN (hS G.T) G.T.mT G.T.k G.n z) (G.τ.map (upN (hS G.T) G.T.mT G.T.k G.n z))
+    AgreeP G.τ.σ U U' (upN (hS G.T) G.T.mT G.T.k G.n z) (G.τ.map (upN (hS G.T) G.T.mT G.T.k G.n z))
       (radL (hS G.T) G.n (8 * hS G.T + 2)) ∧
     2 * ((7 * hS G.T + 2 : ℕ) : ℤ) < (nn (hS G.T) G.T.mT G.T.k G.n : ℤ) ∧
     2 * ((7 * hS G.T + 2 : ℕ) : ℤ) < (nn (hS G.T') G.T'.mT G.T'.k G.n : ℤ) := by
@@ -241,24 +242,24 @@ lemma supp_geom (hL5 : 2 ≤ hS G.T) {U : Config N (SequenceAverages.N0 G.T)}
 at `c` when `B'(ν, τₙz) = B(ν, z)`. -/
 lemma embB_tr_at (c : LBond G.T) (hc : initialFine G.T c ∈ G.X) {z : Site (nn (hS G.T) G.T.mT G.T.k G.n)}
     (hzX : upN (hS G.T) G.T.mT G.T.k G.n z ∈ G.X)
-    (hb : (c.1.2.2, z) ∈ bO G.S G.n) (hb' : (c.1.2.2, G.τn z) ∈ bO G.S' G.n)
+    (hb : (c.1.2.2, z) ∈ bO G.S G.n) (hb' : (G.τ.σ c.1.2.2, G.τn z) ∈ bO G.S' G.n)
     (hcz : WalkFamilies.lbOf G.hn (c.1.2.2, z) hb = c)
     (B : Form1 N (nn (hS G.S) G.S.mT G.S.k G.n)) (B' : Form1 N (nn (hS G.S') G.S'.mT G.S'.k G.n))
-    (hB : B' c.1.2.2 (G.τn z) = B c.1.2.2 z) :
+    (hB : B' (G.τ.σ c.1.2.2) (G.τn z) = B c.1.2.2 z) :
     embB G.S' G.n B' (G.lbMap c hc) = embB G.S G.n B c := by
-  have hmap : G.lbMap c hc = WalkFamilies.lbOf G.hn' (c.1.2.2, G.τn z) (hb') := by
+  have hmap : G.lbMap c hc = WalkFamilies.lbOf G.hn' (G.τ.σ c.1.2.2, G.τn z) (hb') := by
     have := G.lbMap_lbOf hzX c.1.2.2 hb hb' (G.initialFine_lbOf_mem hzX c.1.2.2 hb)
     rw [← this]
     congr 1
     exact hcz.symm
-  have hac : ((WalkFamilies.lbOf G.hn' (c.1.2.2, G.τn z) (hb')).ac : ℝ) =
+  have hac : ((WalkFamilies.lbOf G.hn' (G.τ.σ c.1.2.2, G.τn z) (hb')).ac : ℝ) =
       (WalkFamilies.lbOf G.hn (c.1.2.2, z) (hb)).ac := by
     show sp G.S'.L G.S'.k G.n = sp G.S.L G.S.k G.n
     rw [G.hL, G.hk]
   calc embB G.S' G.n B' (G.lbMap c hc)
-      = embB G.S' G.n B' (WalkFamilies.lbOf G.hn' (c.1.2.2, G.τn z) (hb')) := congrArg _ hmap
-    _ = (((WalkFamilies.lbOf G.hn' (c.1.2.2, G.τn z) (hb')).ac : ℝ) : ℂ)⁻¹ •
-          B' c.1.2.2 (G.τn z) := embB_lbOf G.S' G.hn' B' (hb')
+      = embB G.S' G.n B' (WalkFamilies.lbOf G.hn' (G.τ.σ c.1.2.2, G.τn z) (hb')) := congrArg _ hmap
+    _ = (((WalkFamilies.lbOf G.hn' (G.τ.σ c.1.2.2, G.τn z) (hb')).ac : ℝ) : ℂ)⁻¹ •
+          B' (G.τ.σ c.1.2.2) (G.τn z) := embB_lbOf G.S' G.hn' B' (hb')
     _ = (((WalkFamilies.lbOf G.hn (c.1.2.2, z) (hb)).ac : ℝ) : ℂ)⁻¹ • B c.1.2.2 z := by
           rw [hac, hB]
     _ = embB G.S G.n B (WalkFamilies.lbOf G.hn (c.1.2.2, z) (hb)) :=
@@ -272,15 +273,15 @@ theorem curW_tr (hL5 : 2 ≤ hS G.T) {U : Config N (SequenceAverages.N0 G.T)}
     (w : LBond G.T → Matrix (Fin N) (Fin N) ℂ) (hw : ∀ c, w c ≠ 0 → initialFine G.T c ∈ WalkFamilies.enl q 0)
     (f : LBond G.T → Matrix (Fin N) (Fin N) ℂ) {z : Site (nn (hS G.T) G.T.mT G.T.k G.n)}
     (hz : upN (hS G.T) G.T.mT G.T.k G.n z ∈ G.X) (μ : Fin 4) (Z : Matrix (Fin N) (Fin N) ℂ) :
-    WalkFamilies.curW G.S' G.n (Vq (hS G.T') G.T'.mT G.T'.k U' G.n) (G.transportD w) (deltaB (μ, G.τn z) Z)
+    WalkFamilies.curW G.S' G.n (Vq (hS G.T') G.T'.mT G.T'.k U' G.n) (G.transportD w) (deltaB (G.τ.σ μ, G.τn z) Z)
         (WalkFamilies.formOfDataL G.S' G.n (bO G.S' G.n) (G.transportD f)) =
       WalkFamilies.curW G.S G.n (Vq (hS G.T) G.T.mT G.T.k U G.n) w (deltaB (μ, z) Z)
         (WalkFamilies.formOfDataL G.S G.n (bO G.S G.n) f) := by
   have hP0 : (0 : ℤ) ≤ ((G.S.L ^ (G.mw + (q.1 : ℕ)) : ℕ) : ℤ) := by positivity
   unfold WalkFamilies.curW
   congr 2
-  refine (pairLB_symm _ _ _).trans ((G.pairLB_transport_supp hq w _ _ (fun c hc0 i => ?_)
-    (fun c hc hc0 => ?_)).trans (pairLB_symm _ _ _))
+  refine (CoreLean.GridMaps.pairLB_comm _ _ _).trans ((G.pairLB_transport_supp hq w _ _ (fun c hc0 i => ?_)
+    (fun c hc hc0 => ?_)).trans (CoreLean.GridMaps.pairLB_comm _ _ _))
   · have := G.enl0_near hq (hw c hc0) i
     linarith
   · -- the bond `c` near the cube carries a bond of `𝖻(𝒪)` exactly when its image does
@@ -299,8 +300,8 @@ theorem curW_tr (hL5 : 2 ≤ hS G.T) {U : Config N (SequenceAverages.N0 G.T)}
     have hz''X : upN (hS G.T) G.T.mT G.T.k G.n z'' ∈ G.X := by rw [hz'']; exact hc
     have hb : (c.1.2.2, z'') ∈ bO G.S G.n :=
       (fromBO_iff (S := G.S) (n := G.n) (c := c) (b := (c.1.2.2, z'')) hcz1).1 hcB
-    have hb' : (c.1.2.2, G.τn z'') ∈ bO G.S' G.n :=
-      (fromBO_iff (S := G.S') (n := G.n) (c := G.lbMap c hc) (b := (c.1.2.2, G.τn z'')) hcz1').1 (hcmap.2 hcB)
+    have hb' : (G.τ.σ c.1.2.2, G.τn z'') ∈ bO G.S' G.n :=
+      (fromBO_iff (S := G.S') (n := G.n) (c := G.lbMap c hc) (b := (G.τ.σ c.1.2.2, G.τn z'')) hcz1').1 (hcmap.2 hcB)
     have hcz : WalkFamilies.lbOf G.hn (c.1.2.2, z'') hb = c := Subtype.ext hcz1
     obtain ⟨hX9, hsm9, hA, hnn, hnn'⟩ := G.supp_geom hL5 hq hqn1 (z := z'') (by rw [hz'']; exact hc0X)
     have hR' : ∀ v : Fin 4 → ℤ, (∀ i, |v i| ≤ ((8 * hS G.T + 2 : ℕ) : ℤ)) →
@@ -311,7 +312,7 @@ theorem curW_tr (hL5 : 2 ≤ hS G.T) {U : Config N (SequenceAverages.N0 G.T)}
       have := hv i; push_cast at this ⊢; omega
     have hH := G.hmapV_Ct2_tr z'' (8 * hS G.T + 2) le_rfl
       (fun v hv => hX9 v fun i => (hv i).trans (by push_cast; omega)) hA hnn hnn' (deltaB (μ, z) Z)
-      (WalkFamilies.formOfDataL G.S G.n (bO G.S G.n) f) (deltaB (μ, G.τn z) Z)
+      (WalkFamilies.formOfDataL G.S G.n (bO G.S G.n) f) (deltaB (G.τ.σ μ, G.τn z) Z)
       (WalkFamilies.formOfDataL G.S' G.n (bO G.S' G.n) (G.transportD f))
       (G.deltaB_tr hz hz''X (8 * hS G.T + 2) (fun v hv => hX9 v (hR' v hv)) (fun v hv => hsm9 v (hR' v hv)) μ Z)
       (G.formOfData_corr f (8 * hS G.T + 2) (fun v hv => hX9 v (hR1 v hv)) (fun v hv => hsm9 v (hR1 v hv)))
@@ -334,7 +335,7 @@ theorem curW_far (hL5 : 2 ≤ hS G.T) {U : Config N (SequenceAverages.N0 G.T)}
   have key : ∀ P' : LBond (oldSeq G.S' G.n) → Matrix (Fin N) (Fin N) ℂ,
       (∀ c (hc : initialFine G.T c ∈ G.X), w c ≠ 0 → P' (G.lbMap c hc) = 0) →
       SequenceIndex.pairLB (oldSeq G.S' G.n) N P' (G.transportD w) = 0 := fun P' hP' =>
-    (pairLB_symm _ _ _).trans ((G.pairLB_transport_supp hq w 0 P' (fun c hc0 i => by
+    (CoreLean.GridMaps.pairLB_comm _ _ _).trans ((G.pairLB_transport_supp hq w 0 P' (fun c hc0 i => by
       have := G.enl0_near hq (hw c hc0) i
       linarith) hP').trans h0)
   unfold WalkFamilies.curW
@@ -355,8 +356,8 @@ theorem curW_far (hL5 : 2 ≤ hS G.T) {U : Config N (SequenceAverages.N0 G.T)}
     have hz''X : upN (hS G.T) G.T.mT G.T.k G.n z'' ∈ G.X := by rw [hz'']; exact hc
     have hb : (c.1.2.2, z'') ∈ bO G.S G.n :=
       (fromBO_iff (S := G.S) (n := G.n) (c := c) (b := (c.1.2.2, z'')) hcz1).1 hcB
-    have hb' : (c.1.2.2, G.τn z'') ∈ bO G.S' G.n :=
-      (fromBO_iff (S := G.S') (n := G.n) (c := G.lbMap c hc) (b := (c.1.2.2, G.τn z'')) hcz1').1 (hcmap.2 hcB)
+    have hb' : (G.τ.σ c.1.2.2, G.τn z'') ∈ bO G.S' G.n :=
+      (fromBO_iff (S := G.S') (n := G.n) (c := G.lbMap c hc) (b := (G.τ.σ c.1.2.2, G.τn z'')) hcz1').1 (hcmap.2 hcB)
     have hcz : WalkFamilies.lbOf G.hn (c.1.2.2, z'') hb = c := Subtype.ext hcz1
     obtain ⟨hX9, hsm9, hA, hnn, hnn'⟩ := G.supp_geom hL5 hq hqn1 (z := z'') (by rw [hz'']; exact hc0X)
     have hR' : ∀ v : Fin 4 → ℤ, (∀ i, |v i| ≤ ((8 * hS G.T + 2 : ℕ) : ℤ)) →
@@ -432,23 +433,23 @@ theorem jop_tr (hL5 : 2 ≤ hS G.T) {U : Config N (SequenceAverages.N0 G.T)}
     have hzX : upN (hS G.T) G.T.mT G.T.k G.n z ∈ G.X := by rw [hz]; exact hc
     have hb : (c.1.2.2, z) ∈ bO G.S G.n :=
       (fromBO_iff (S := G.S) (n := G.n) (c := c) (b := (c.1.2.2, z)) hcz1).1 hcB
-    have hb' : (c.1.2.2, G.τn z) ∈ bO G.S' G.n :=
-      (fromBO_iff (S := G.S') (n := G.n) (c := G.lbMap c hc) (b := (c.1.2.2, G.τn z)) hcz1').1 ((hbO c hc).2 hcB)
+    have hb' : (G.τ.σ c.1.2.2, G.τn z) ∈ bO G.S' G.n :=
+      (fromBO_iff (S := G.S') (n := G.n) (c := G.lbMap c hc) (b := (G.τ.σ c.1.2.2, G.τn z)) hcz1').1 ((hbO c hc).2 hcB)
     have hcz : WalkFamilies.lbOf G.hn (c.1.2.2, z) hb = c := Subtype.ext hcz1
-    have hmap : G.lbMap c hc = WalkFamilies.lbOf G.hn' (c.1.2.2, G.τn z) hb' := Subtype.ext hcz1'.symm
+    have hmap : G.lbMap c hc = WalkFamilies.lbOf G.hn' (G.τ.σ c.1.2.2, G.τn z) hb' := Subtype.ext hcz1'.symm
     calc WalkFamilies.jop G.S' G.n (Vq (hS G.T') G.T'.mT G.T'.k U' G.n) (G.transportD w) (G.transportD f)
           (G.lbMap c hc)
         = WalkFamilies.jop G.S' G.n (Vq (hS G.T') G.T'.mT G.T'.k U' G.n) (G.transportD w) (G.transportD f)
-          (WalkFamilies.lbOf G.hn' (c.1.2.2, G.τn z) hb') := congrArg _ hmap
+          (WalkFamilies.lbOf G.hn' (G.τ.σ c.1.2.2, G.τn z) hb') := congrArg _ hmap
       _ = WalkFamilies.curOpW G.S' G.n (Vq (hS G.T') G.T'.mT G.T'.k U' G.n) (G.transportD w)
-          (WalkFamilies.formOfDataL G.S' G.n (bO G.S' G.n) (G.transportD f)) c.1.2.2 (G.τn z) :=
+          (WalkFamilies.formOfDataL G.S' G.n (bO G.S' G.n) (G.transportD f)) (G.τ.σ c.1.2.2) (G.τn z) :=
           WalkFamilies.liftFL_lbOf G.hn' hb' _
       _ = WalkFamilies.curOpW G.S G.n (Vq (hS G.T) G.T.mT G.T.k U G.n) w
           (WalkFamilies.formOfDataL G.S G.n (bO G.S G.n) f) c.1.2.2 z :=
           curOpW_ext (S := G.S) (S' := G.S') (n := G.n) (V := Vq (hS G.T) G.T.mT G.T.k U G.n)
             (V' := Vq (hS G.T') G.T'.mT G.T'.k U' G.n) (w := w) (w' := G.transportD w)
             (X := WalkFamilies.formOfDataL G.S G.n (bO G.S G.n) f)
-            (X' := WalkFamilies.formOfDataL G.S' G.n (bO G.S' G.n) (G.transportD f)) (c.1.2.2, z) (c.1.2.2, G.τn z)
+            (X' := WalkFamilies.formOfDataL G.S' G.n (bO G.S' G.n) (G.transportD f)) (c.1.2.2, z) (G.τ.σ c.1.2.2, G.τn z)
             fun Z => G.curW_tr hL5 hq hqn1 w hw f hzX c.1.2.2 Z
       _ = WalkFamilies.jop G.S G.n (Vq (hS G.T) G.T.mT G.T.k U G.n) w f
           (WalkFamilies.lbOf G.hn (c.1.2.2, z) hb) :=

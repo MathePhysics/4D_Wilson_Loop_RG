@@ -1,8 +1,12 @@
-import CoreLean.BoxFunction1
-import CoreLean.BoxRetainedOrbit
-import CoreLean.NearActionInv
-import CoreLean.NearFunctionDef
-import CoreLean.NearTermCompare2
+module
+
+public import CoreLean.BoxFunction1
+public import CoreLean.BoxRetainedOrbit
+public import CoreLean.NearActionInv
+public import CoreLean.NearFunctionDef
+public import CoreLean.NearTermCompare2
+
+@[expose] public section
 
 /-! # `lem:box-function`: the invariance of the two kinds of `𝖥̃`
 

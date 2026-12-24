@@ -1,7 +1,11 @@
-import CoreLean.LAFourthRep
-import CoreLean.LAFourthTermLoc
-import CoreLean.LAConsTQRep
-import CoreLean.SecondEntry12
+module
+
+public import CoreLean.LAFourthTermLoc
+public import CoreLean.SecondEntry12
+public import CoreLean.LAFourthRep
+public import CoreLean.LAConsTQRep
+
+@[expose] public section
 
 /-! # The term of a constituent of the third kind at the critical pair and at the background
 

@@ -1,4 +1,8 @@
-import CoreLean.LAFieldBounds
+module
+
+public import CoreLean.LAFieldBounds
+
+@[expose] public section
 
 /-! # The bounds of a field on a domain read the configuration on the bonds of the domain
 

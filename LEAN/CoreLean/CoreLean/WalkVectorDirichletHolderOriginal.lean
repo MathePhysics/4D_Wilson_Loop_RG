@@ -1,4 +1,8 @@
-import CoreLean.WalkVectorDirichletHolderSum
+module
+
+public import CoreLean.WalkVectorDirichletHolderSum
+
+@[expose] public section
 
 /-! Uniform forward-gradient Hölder rows on original determining blocks. -/
 

@@ -1,6 +1,10 @@
-import CoreLean.RemUnitBack
-import CoreLean.RemActionReal
-import CoreLean.RemLinCurrent
+module
+
+public import CoreLean.RemUnitBack
+public import CoreLean.RemActionReal
+public import CoreLean.RemLinCurrent
+
+@[expose] public section
 
 /-! # `E_f = Ẽ` at the `𝔤`-valued `A`
 
@@ -10,7 +14,7 @@ The input `hreal` of `EfF_eq_Et`: at a `𝔤`-valued `A` with `g‖A‖` small, 
 layer norm of `ΛB'` at most `‖B'‖`), the unit form at the background (`unitForm_eq_uQuad`, `CB` supported on `𝖻'` and
 `𝔤`-valued), `⟨H₁ΛCgA, 𝐉⟩ = 0` (`lin_current_zero`) and the symmetry of `Δ₁` on the lifts (`gammaOp_symm`,
 `lift_lieC`).
-* `Cmap_mem_lie`, `EfF_real`. -/
+* `Cmap_mem_lie`, `ChartFacts.forms`, `EfF_real`. -/
 
 open scoped Matrix.Norms.L2Operator
 
@@ -29,30 +33,19 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 local notation "logM" => (fun W : Matˣ => LogM (W : Mat))
 
-/-- **`E_f = Ẽ` at a `𝔤`-valued `A`** with `g‖A‖ ≤ a₈`, `‖B'‖ ≤ a₅` and `B_H‖B'‖ ≤ a₄`. -/
-theorem EfF_real (hG : G.LieInput) (hGc : IsClosed G.mats) (S : SeqDom) (n m₁ : ℕ) (hm : m₁ ≤ S.mM) {rM : ℝ}
-    (σ : CoordSetting G (r0 (hS S) rM) (hS S) S.mT S.k n)
-    (U : Config N (SequenceAverages.N0 (oldSeq S n))) {α₀ a₄ B_H C₆ a₅ B₅ : ℝ}
-    (d : RetainedCriticalSolutionData (S := oldSeq (reblockOf S m₁ hm) n) hG U α₀ a₄ B_H C₆)
-    (hh : 1 ≤ hS S) (hmT : 1 ≤ S.mT) (hj : n < S.k) (hrM : 0 < rM)
-    -- the chart of `prop:action-fluctuation` at the old sequence with the block size `M₁`
-    (hd : ChartFacts d a₅ B₅)
-    -- the real setting
-    (hreal : σ.IsReal) {r : ℝ}
-    (hLog : ∀ W : GLN, W ∈ G.carrier → ‖(W : Mat) - 1‖ ≤ r → (1 / Complex.I : ℂ) • LogM (W : Mat) ∈ G.lie)
-    (hrMG : rM ≤ r / (16 * Lr (hS S))) {a8 : ℝ} (ha8 : (2 + 4 * Lr (hS S) ^ 3 * Cul (hS S) rM) * a8 ≤ a7 (hS S) rM)
-    -- the background on the torus
-    (hbO : ∀ b ∈ σ.bset, b ∈ bO S n)
-    -- `⟨H₁ΛB', 𝐉⟩ = O(‖B̃‖²)` (`prop:action-fluctuation`, the last statement)
-    {C a₈' : ℝ} (ha₈' : 0 < a₈') (ha₈7 : (1 + 2 * Lr (hS S) ^ 3 * Cul (hS S) rM) * a₈' ≤ a7 (hS S) rM)
-    (hRAF : ∀ B : Form1 N (nn (hS S) S.mT S.k n), (∀ ν z, B ν z ∈ G.lieC) → ‖B‖ ≤ a₈' →
-      ‖pairForm1 (aC (oldSeq S n)) (retainedCriticalLiftOne (S := oldSeq (reblockOf S m₁ hm) n) hG U
-        (constraintRowL S n (Bprime σ B))) (current (aC (oldSeq S n)) hG U)‖ ≤ C * ‖B‖ ^ (2 : ℕ))
-    (g : ℝ) (A : Form1 N (nn (hS S) S.mT S.k n)) (hA : ∀ μ x, A μ x ∈ G.lie) (hAn : ‖(g : ℂ) • A‖ ≤ a8)
-    (hBH : 0 ≤ B_H) (hb5 : ‖Bprime σ ((g : ℂ) • A)‖ ≤ a₅) (hb4 : B_H * ‖Bprime σ ((g : ℂ) • A)‖ ≤ a₄) :
-    EfF hG S n m₁ hm σ U d g A = -(1 / 2) * ((g : ℂ) ^ 2)⁻¹ * uQuad hG S n σ U (σ.Cmap ((g : ℂ) • A)) +
-      ((g : ℂ) ^ 2)⁻¹ * gBracket hG S n m₁ hm σ U d (σ.Cmap ((g : ℂ) • A)) := by
-  obtain ⟨hConf, hCrit, hFunc, hPot, hUnits, hCurrentR, hFine, hLayerR, -, ⟨B₁, δ₁, hFl⟩, hQcR, hOne, hΔ₂⟩ := hd
+/-- **The forms at the background** from the facts at a chart for the block size `M₁`: the unit form is `uQuad` on the `𝔤^c`-valued
+functions on the bonds of the setting, and `Δ₁` is symmetric on the lifts. -/
+theorem ChartFacts.forms {hG : G.LieInput} {S : SeqDom} {n m₁ : ℕ} {hm : m₁ ≤ S.mM}
+    {U : Config N (SequenceAverages.N0 (oldSeq S n))} {α₀ a₄ B_H C₆ a₅ B₅ : ℝ}
+    {d : RetainedCriticalSolutionData (S := oldSeq (reblockOf S m₁ hm) n) hG U α₀ a₄ B_H C₆} (hd : ChartFacts d a₅ B₅)
+    (hj : n < S.k) {rM : ℝ} (σ : CoordSetting G (r0 (hS S) rM) (hS S) S.mT S.k n) (hbO : ∀ b ∈ σ.bset, b ∈ bO S n) :
+    (∀ B : Form1 N (nn (hS S) S.mT S.k n), (∀ ν z, (ν, z) ∉ σ.bset → B ν z = 0) → (∀ ν z, B ν z ∈ G.lieC) →
+      unitForm hG S n Set.univ U (current (PairConcrete.aC (oldSeq S n)) hG U) σ B = uQuad hG S n σ U B) ∧
+    ∀ x y, pairForm1 (aC (oldSeq S n)) (retainedCriticalLiftOne (S := oldSeq S n) hG U x)
+        (GammaOp (S := oldSeq S n) hG U (retainedCriticalLiftOne (S := oldSeq S n) hG U y)) =
+      pairForm1 (aC (oldSeq S n)) (retainedCriticalLiftOne (S := oldSeq S n) hG U y)
+        (GammaOp (S := oldSeq S n) hG U (retainedCriticalLiftOne (S := oldSeq S n) hG U x)) := by
+  obtain ⟨-, -, -, -, hUnits, hCurrentR, hFine, hLayerR, -, -, hQcR, -, hΔ₂⟩ := hd
   -- the same facts at the block size of `S`
   have hK : IsUnit (CompressedInverse.ckern (SequenceOperators.piF1 hG ((oldSeq S n).ef ⁻¹' Set.univ))
       (WalkLocal.dirichletG1Operator hG Set.univ U (current (PairConcrete.aC (oldSeq S n)) hG U))) :=
@@ -78,6 +71,34 @@ theorem EfF_real (hG : G.LieInput) (hGc : IsClosed G.mats) (S : SeqDom) (n m₁ 
     (congrArg (fun T : Module.End ℂ (Form1 N (SequenceAverages.N0 (oldSeq S n))) =>
       pairForm1 (aC (oldSeq S n)) (T A) C = pairForm1 (aC (oldSeq S n)) A (T C))
       (delta2_reblock hG S n m₁ hm U (current (aC (oldSeq S n)) hG U))).mp (hΔ₂ A C)
+  exact ⟨fun B h1 h2 => unitForm_eq_uQuad hG S hj.le σ U hbO B h1 h2 hK hL hRD hQcR,
+    fun x y => gammaOp_symm hG (oldSeq S n) U hUnits.1 hUnits.2.1 hΔ (lift_lieC hG U x) (lift_lieC hG U y)⟩
+
+/-- **`E_f = Ẽ` at a `𝔤`-valued `A`** with `g‖A‖ ≤ a₈`, `‖B'‖ ≤ a₅` and `B_H‖B'‖ ≤ a₄`. -/
+theorem EfF_real (hG : G.LieInput) (hGc : IsClosed G.mats) (S : SeqDom) (n m₁ : ℕ) (hm : m₁ ≤ S.mM) {rM : ℝ}
+    (σ : CoordSetting G (r0 (hS S) rM) (hS S) S.mT S.k n)
+    (U : Config N (SequenceAverages.N0 (oldSeq S n))) {α₀ a₄ B_H C₆ a₅ B₅ : ℝ}
+    (d : RetainedCriticalSolutionData (S := oldSeq (reblockOf S m₁ hm) n) hG U α₀ a₄ B_H C₆)
+    (hh : 1 ≤ hS S) (hmT : 1 ≤ S.mT) (hj : n < S.k) (hrM : 0 < rM)
+    -- the chart of `prop:action-fluctuation` at the old sequence with the block size `M₁`
+    (hd : ChartFacts d a₅ B₅)
+    -- the real setting
+    (hreal : σ.IsReal) {r : ℝ}
+    (hLog : ∀ W : GLN, W ∈ G.carrier → ‖(W : Mat) - 1‖ ≤ r → (1 / Complex.I : ℂ) • LogM (W : Mat) ∈ G.lie)
+    (hrMG : rM ≤ r / (16 * Lr (hS S))) {a8 : ℝ} (ha8 : (2 + 4 * Lr (hS S) ^ 3 * Cul (hS S) rM) * a8 ≤ a7 (hS S) rM)
+    -- the background on the torus
+    (hbO : ∀ b ∈ σ.bset, b ∈ bO S n)
+    -- `⟨H₁ΛB', 𝐉⟩ = O(‖B̃‖²)` (`prop:action-fluctuation`, the last statement)
+    {C a₈' : ℝ} (ha₈' : 0 < a₈') (ha₈7 : (1 + 2 * Lr (hS S) ^ 3 * Cul (hS S) rM) * a₈' ≤ a7 (hS S) rM)
+    (hRAF : ∀ B : Form1 N (nn (hS S) S.mT S.k n), (∀ ν z, B ν z ∈ G.lieC) → ‖B‖ ≤ a₈' →
+      ‖pairForm1 (aC (oldSeq S n)) (retainedCriticalLiftOne (S := oldSeq (reblockOf S m₁ hm) n) hG U
+        (constraintRowL S n (Bprime σ B))) (current (aC (oldSeq S n)) hG U)‖ ≤ C * ‖B‖ ^ (2 : ℕ))
+    (g : ℝ) (A : Form1 N (nn (hS S) S.mT S.k n)) (hA : ∀ μ x, A μ x ∈ G.lie) (hAn : ‖(g : ℂ) • A‖ ≤ a8)
+    (hBH : 0 ≤ B_H) (hb5 : ‖Bprime σ ((g : ℂ) • A)‖ ≤ a₅) (hb4 : B_H * ‖Bprime σ ((g : ℂ) • A)‖ ≤ a₄) :
+    EfF hG S n m₁ hm σ U d g A = -(1 / 2) * ((g : ℂ) ^ 2)⁻¹ * uQuad hG S n σ U (σ.Cmap ((g : ℂ) • A)) +
+      ((g : ℂ) ^ 2)⁻¹ * gBracket hG S n m₁ hm σ U d (σ.Cmap ((g : ℂ) • A)) := by
+  obtain ⟨hU, hsymm⟩ := hd.forms hj σ hbO
+  obtain ⟨hConf, hCrit, hFunc, hPot, hUnits, hCurrentR, hFine, hLayerR, -, ⟨B₁, δ₁, hFl⟩, hQcR, hOne, hΔ₂⟩ := hd
   rw [liftOne_reblock hG S n m₁ hm U] at hRAF
   have hgA : ∀ ν z, ((g : ℂ) • A) ν z ∈ G.lie := fun ν z => by
     simpa only [Pi.smul_apply] using G.smul_mem_lie (hA ν z) g
@@ -92,12 +113,10 @@ theorem EfF_real (hG : G.LieInput) (hGc : IsClosed G.mats) (S : SeqDom) (n m₁ 
     hLayerR hFl hQcR hΔ₂ (constraintRowL S n (Bprime σ ((g : ℂ) • A))) hrow (hlay.trans hb5)
     ((mul_le_mul_of_nonneg_left hlay hBH).trans hb4)
   have hCg : ∀ ν z, σ.Cmap ((g : ℂ) • A) ν z ∈ G.lie := Cmap_mem_lie σ hh hmT hj hG hGc hreal hLog hrM hrMG hgA
-  have hunit := unitForm_eq_uQuad hG S hj.le σ U hbO (σ.Cmap ((g : ℂ) • A))
-    (fun ν z hb => Cmap_support σ _ hb) (fun ν z => G.lie_subset_lieC (hCg ν z)) hK hL hRD hQcR
+  have hunit := hU (σ.Cmap ((g : ℂ) • A)) (fun ν z hb => Cmap_support σ _ hb) (fun ν z => G.lie_subset_lieC (hCg ν z))
   have hzero := lin_current_zero hG S σ hh hmT hj hrM U ha₈' ha₈7 hRAF ((g : ℂ) • A)
     (fun ν z => G.lie_subset_lieC (hgA ν z))
-  exact EgF_eq hG S n m₁ hm σ U d g A hAF hunit hzero
-    (fun x y => gammaOp_symm hG (oldSeq S n) U hUnits.1 hUnits.2.1 hΔ (lift_lieC hG U x) (lift_lieC hG U y))
+  exact EgF_eq hG S n m₁ hm σ U d g A hAF hunit hzero hsymm
 
 end RetainedUnit
 end CoreLean

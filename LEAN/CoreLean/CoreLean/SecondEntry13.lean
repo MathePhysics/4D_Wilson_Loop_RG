@@ -1,4 +1,8 @@
-import CoreLean.SecondEntry12
+module
+
+public import CoreLean.SecondEntry12
+
+@[expose] public section
 
 /-! # `lem:second-entry`, SE13: triple products, the perturbed block inverse, and the block inverse
 

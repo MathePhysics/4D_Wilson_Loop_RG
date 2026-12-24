@@ -11,8 +11,12 @@ same way, with `lem:domain-difference`(iii), `ν ↦ ρ₂` has the block bound 
   support of `h_□`);
 * `chiCq_BB`: `χ₁C_□ψ` from `□` to `□̃¹`; `rho1_BB`, `rho2_BB`, `rho3_BB`.
 -/
-import CoreLean.WalkProjDiffBB
-import CoreLean.WalkLocalCUnif
+module
+
+public import CoreLean.WalkProjDiffBB
+public import CoreLean.WalkLocalCUnif
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

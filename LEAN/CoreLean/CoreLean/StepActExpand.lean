@@ -6,9 +6,12 @@ BALABAN_CORE.tex, at the step).
 * `full_eq`: it is the sum over the pairs `(𝐃, P)` of `(-1)^{|P|}` times the integrands of the pairs;
 * `actTerm_cut`: the integrand of a pair is a function of the field on `S₀(Z_0(𝐃, P))`; `actTerm_bdd`: it is bounded.
 -/
-import CoreLean.StepActPairs
-import CoreLean.StepActMean
-import CoreLean.FluctuationIdentityAlg
+module
+
+public import CoreLean.FluctuationIdentityAlg
+public import CoreLean.StepActProd
+
+@[expose] public section
 
 open Set MeasureTheory Filter
 open scoped Classical Matrix Matrix.Norms.L2Operator Topology

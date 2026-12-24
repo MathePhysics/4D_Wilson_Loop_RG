@@ -12,8 +12,12 @@ So `‖R‖_{L²} ≤ c_Ic_Σb_R ≤ ½`"), in abstract form:
 * `remainder_small`, `remainder_L2`: `‖Rπ‖ ≤ 48√Nbc < 1` and `‖Rf‖₂² ≤ N³(48bc)²‖f‖₂²` (`≤ ¼‖f‖₂²` when
   `48N^{3/2}bc ≤ ½`, which the core's choice `c_Ic_Σb_R ≤ ½`, `c_I = 2¹²N⁶`, gives).
 -/
-import CoreLean.WalkGSeries
-import CoreLean.Projection
+module
+
+public import CoreLean.WalkGSeries
+public import CoreLean.Projection
+
+@[expose] public section
 
 open Matrix
 open scoped Matrix.Norms.L2Operator

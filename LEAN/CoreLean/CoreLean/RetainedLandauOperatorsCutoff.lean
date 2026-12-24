@@ -1,8 +1,12 @@
-import CoreLean.RetainedLandauOperatorsMinimiserBounds
-import CoreLean.PropagatorsCorScalarWeighted
-import CoreLean.QLieC
-import CoreLean.RetainedLandauDivergenceRecoverHolder
-import CoreLean.RetainedFluctuationPropagatorC5
+module
+
+public import CoreLean.RetainedLandauOperatorsMinimiserBounds
+public import CoreLean.PropagatorsCorScalarWeighted
+public import CoreLean.QLieC
+public import CoreLean.RetainedLandauDivergenceRecoverHolder
+public import CoreLean.RetainedFluctuationPropagatorC5
+
+@[expose] public section
 
 /-! The physical cutoff estimates for the two retained minimisers. -/
 

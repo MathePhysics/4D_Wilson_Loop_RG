@@ -1,4 +1,8 @@
-import CoreLean.LAFourthSpace
+module
+
+public import CoreLean.LAFourthSpace
+
+@[expose] public section
 
 /-! # The fourth term at the critical pairs of representatives of two pairs with one restriction to `Y`
 

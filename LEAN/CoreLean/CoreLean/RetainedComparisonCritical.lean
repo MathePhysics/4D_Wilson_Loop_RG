@@ -1,5 +1,9 @@
-import CoreLean.RetainedCriticalRegularUniform
-import CoreLean.RetainedSupportRestrictionProof
+module
+
+public import CoreLean.RetainedCriticalRegularUniform
+public import CoreLean.RetainedSupportRestrictionProof
+
+@[expose] public section
 
 /-! Transfer of the physical critical equation to a nested sequence. -/
 

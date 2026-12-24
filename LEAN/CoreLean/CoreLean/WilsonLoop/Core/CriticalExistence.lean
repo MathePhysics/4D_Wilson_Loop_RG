@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.Core.SupportedTheorems
+module
+
+public import CoreLean.WilsonLoop.Core.SupportedTheorems
+
+@[expose] public section
 
 /-!
 # A critical configuration for regular data — the induction in the proof of `thm:minimiser`

@@ -1,6 +1,10 @@
-import CoreLean.FF3
-import CoreLean.WalkVectorDirichletHolderOriginal
-import CoreLean.DeterminingBlockCutoff
+module
+
+public import CoreLean.FF3
+public import CoreLean.WalkVectorDirichletHolderOriginal
+public import CoreLean.DeterminingBlockCutoff
+
+@[expose] public section
 
 /-! # `lem:g-walks`: Hölder bounds of the cut-off differences of `h_□G_□h_□J`
 

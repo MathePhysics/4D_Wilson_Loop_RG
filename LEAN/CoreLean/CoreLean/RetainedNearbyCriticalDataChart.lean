@@ -1,6 +1,10 @@
-import CoreLean.RetainedNearbyCriticalUniformStatement
-import CoreLean.RetainedNearbyCritical
-import CoreLean.RetainedLandauConstraintDataBound
+module
+
+public import CoreLean.RetainedNearbyCriticalUniformStatement
+public import CoreLean.RetainedNearbyCritical
+public import CoreLean.RetainedLandauConstraintDataBound
+
+@[expose] public section
 
 /-! Real nearby layer data in the principal logarithm chart. -/
 namespace CoreLean.RetainedVariational

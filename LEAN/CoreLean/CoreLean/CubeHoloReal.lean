@@ -1,4 +1,8 @@
-import CoreLean.CubeBlockClause
+module
+
+public import CoreLean.CubeBlockClause
+
+@[expose] public section
 
 /-! # `prop:cube-gauge`, CG10e: (ii), holomorphy and reality of `w` and `𝔥`
 
@@ -97,8 +101,8 @@ theorem cube_point_analytic (c : CubeChart Q n hn k) (U : SupportedConfig S (fin
     funext A'
     simp only [CubeChart.w, CubeChart.ghat, blockConst, Units.val_mul, mul_assoc]
   rw [e]
-  exact (((units_inv_analyticAt hw'').mul (cubeU_analyticAt n k U J _ A₀)).mul
-    (units_inv_analyticAt (cubeU_analyticAt n k U J x A₀))).mul (cubeU_analyticAt n k U J x A₀)
+  exact (((CoreLean.RelativeAverage.inv_analyticAt hw'').mul (cubeU_analyticAt n k U J _ A₀)).mul
+    (CoreLean.RelativeAverage.inv_analyticAt (cubeU_analyticAt n k U J x A₀))).mul (cubeU_analyticAt n k U J x A₀)
 
 open Classical in
 /-- **The reality of `𝔥` and `w` at a real point.** -/

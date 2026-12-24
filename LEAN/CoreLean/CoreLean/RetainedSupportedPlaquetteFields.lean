@@ -1,6 +1,10 @@
-import CoreLean.RetainedSupportedCriticalTorus
-import CoreLean.RetainedPlaquetteFieldsLandau
-import CoreLean.RetainedMinimalOrbitCover
+module
+
+public import CoreLean.RetainedSupportedCriticalTorus
+public import CoreLean.RetainedPlaquetteFieldsLandau
+public import CoreLean.RetainedMinimalOrbitCover
+
+@[expose] public section
 
 /-! The Landau and critical plaquette conclusions on one physical grid. -/
 

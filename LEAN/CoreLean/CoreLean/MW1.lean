@@ -1,5 +1,9 @@
-import CoreLean.BIS1
-import CoreLean.WalkTrip3
+module
+
+public import CoreLean.BIS1
+public import CoreLean.WalkTrip3
+
+@[expose] public section
 
 /-! # `lem:minimiser-walks`(i)–(iii) on one sequence
 
@@ -34,12 +38,6 @@ local notation "F1" => Form1 N (SequenceAverages.N0 S)
 local notation "E" => LBond S → Mat
 local notation "E3" => Form2 N (SequenceAverages.N0 S) × Form0 N (SequenceAverages.N0 S) × Form1 N (SequenceAverages.N0 S)
 local notation "RM" => ((S.R * S.L ^ S.mM : ℕ) : ℝ)
-
-lemma RWalk.first_of_append' {ω a : RWalk hD RW} {l : List (Cube S hM hR × ℕ)} (h : ω.cubes = a.cubes ++ l) :
-    ω.first = a.first := by
-  unfold RWalk.first
-  simp only [h]
-  exact List.head_append_of_ne_nil a.ne
 
 variable [NeZero N] {G : GaugeGroup N}
 
@@ -104,7 +102,7 @@ lemma pb_supp {IY JP : Type} {ωY : IY → RWalk hD RW} {KY : IY → Quad S N �
       simp only [hc0 κ]
     rw [h] at hcm
     exact hYs κ Φ f c hcm
-  · rw [RWalk.first_of_append' (hc w)] at hcm
+  · rw [CoreLean.WalkFamilies.rw_first_app (hc w)] at hcm
     exact hYs (w₁ w) Φ _ c hcm
 
 /-- The conditions of `prod3` from `M` large for a rate (`LargeFor`). -/
@@ -140,7 +138,7 @@ theorem minimiser_walks_i (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L) 
         IsWalkExpansion KP Φ Pop → IsWalkExpansion KQs Φ Qsop → IsWalkExpansion KM Φ Mop' →
         IsWalkExpansion KH Φ (Pop.comp (Qsop.comp Mop')) := by
   intro δD CH JH KH
-  have dk := dataKind_isBlockNorm (N := N) S (dataKind_hRM hR)
+  have dk := dataKind_isBlockNorm (N := N) S (CoreLean.WalkFamilies.L_le_RM hR)
   have fk1 := fieldKind1_isBlockNorm (N := N) (S := S) β
   have sk1 := sourceKind1_isBlockNorm (N := N) (S := S)
   have hδD : 0 < δD := lt_min (by positivity) (by positivity)
@@ -188,7 +186,7 @@ theorem minimiser_walks_ii (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L)
         IsWalkExpansion KG Φ Gop → IsWalkExpansion KQsY Φ Qsop → IsWalkExpansion KYi Φ Yiop →
         IsWalkExpansion KH0 Φ (Gop.comp (Qsop.comp Yiop)) := by
   intro CH0 JH0 KH0
-  have dk := dataKind_isBlockNorm (N := N) S (dataKind_hRM hR)
+  have dk := dataKind_isBlockNorm (N := N) S (CoreLean.WalkFamilies.L_le_RM hR)
   have fk1 := fieldKind1_isBlockNorm (N := N) (S := S) β
   have sk1 := sourceKind1_isBlockNorm (N := N) (S := S)
   have hG'' := hG'.mono_rate sk1.nonneg (show θΓ / 2 ^ 4 ≤ δ₀ / 4 by linarith)
@@ -233,7 +231,7 @@ theorem minimiser_walks_iii (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L
         IsWalkExpansion KM Φ Mop' → IsWalkExpansion KQ Φ Qop → IsWalkExpansion KW Φ Wop →
         IsWalkExpansion KT Φ (Mop'.comp (Qop.comp Wop)) := by
   intro δD CT' JT KT
-  have dk := dataKind_isBlockNorm (N := N) S (dataKind_hRM hR)
+  have dk := dataKind_isBlockNorm (N := N) S (CoreLean.WalkFamilies.L_le_RM hR)
   have fk1 := fieldKind1_isBlockNorm (N := N) (S := S) β
   have vk := divKind_isBlockNorm (N := N) (S := S) β
   have hδD : 0 < δD := lt_min (by positivity) (by positivity)
@@ -250,7 +248,7 @@ theorem minimiser_walks_iii (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L
   · simp only [CT', Int.reduceAdd, Int.reduceAbs]
     norm_num
     ring
-  · rw [RWalk.first_of_append' (a := ωM t.1.1) (l := (ωQ t.1.2.1).cubes ++ (ωW t.1.2.2).cubes)
+  · rw [CoreLean.WalkFamilies.rw_first_app (a := ωM t.1.1) (l := (ωQ t.1.2.1).cubes ++ (ωW t.1.2.2).cubes)
       (trip3W_cubes ωM ωQ ωW t)] at hc
     exact hMs _ Φ _ c hc
 

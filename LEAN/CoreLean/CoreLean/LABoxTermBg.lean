@@ -1,9 +1,10 @@
-import CoreLean.LACubeBoxBg
-import CoreLean.LASmallFamily
-import CoreLean.LABoxGeom
-import CoreLean.LACubeParts
-import CoreLean.LACubeGeom
-import CoreLean.RAF2
+module
+
+public import CoreLean.LASmallFamily
+public import CoreLean.RAF2
+public import CoreLean.LACubeBoxBg
+
+@[expose] public section
 
 /-! # The division of a term treated by its box, at the background
 

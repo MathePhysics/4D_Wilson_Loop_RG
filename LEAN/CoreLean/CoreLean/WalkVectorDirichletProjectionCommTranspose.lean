@@ -1,5 +1,9 @@
-import CoreLean.WalkVectorDirichletProjectionComm
-import CoreLean.WalkVectorDirichletEllipticRemainder
+module
+
+public import CoreLean.WalkVectorDirichletProjectionComm
+public import CoreLean.WalkVectorDirichletEllipticRemainder
+
+@[expose] public section
 
 /-! The local projection commutator applied before the clipped Green operator. -/
 

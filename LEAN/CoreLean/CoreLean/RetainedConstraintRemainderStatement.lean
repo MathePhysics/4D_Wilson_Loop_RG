@@ -1,6 +1,10 @@
-import CoreLean.RetainedPairOperatorsStatement
-import CoreLean.RetainedLandauGaugeAverageRemainder
-import CoreLean.LinearisingCauchy
+module
+
+public import CoreLean.RetainedPairOperatorsStatement
+public import CoreLean.RetainedLandauGaugeAverageRemainder
+public import CoreLean.LinearisingCauchy
+
+@[expose] public section
 
 /-! The physical relative-average remainder of the variational problem. -/
 

@@ -8,8 +8,12 @@ with the torus as the Dirichlet domain: the transport of `CoarseTwoLayers.coarse
 * `c0h`, `Yc`, `cen_fineOf_pt`: the blocks of `T^{(j+1)}` (`pt c0h w o`, `o ∈ [0, L)⁴`) have the centres `Yc w`.
 * `sum_coarse`: the fine lattice is the union of the blocks `B^j(fineOf z)`.
 -/
-import CoreLean.CoarseTwoLayers
-import CoreLean.SFTwoLayersGauge
+module
+
+public import CoreLean.CoarseTwoLayers
+public import CoreLean.SFTwoLayersGauge
+
+@[expose] public section
 
 open Finset Matrix
 

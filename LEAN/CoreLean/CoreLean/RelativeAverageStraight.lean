@@ -8,7 +8,11 @@
 * `Q_sub_Q0_UX`: `‖L(Q(𝐔_X) - Q₀(𝐔_X))B‖ ≤ ((4K/r²) + K₀/r)‖X‖‖B‖` on the polydisc of radius `r/2`, from (vii)
   (`Qlin_lip_UX`) and the lemma of Schwarz for `X ↦ Q₀(𝐔_X)` (`exists_Q0_bound`, compactness).
 -/
-import CoreLean.RelativeAverageTrivial
+module
+
+public import CoreLean.RelativeAverageTrivial
+
+@[expose] public section
 
 open Matrix NormedSpace Filter Topology Metric
 open scoped Matrix.Norms.L2Operator
@@ -67,7 +71,7 @@ lemma Q0L_UX_differentiable (y : Site n) (μ : Fin 4) (h : ℕ) (B : Fin 4 → S
     Differentiable ℂ (fun X : Fin 4 → Site n → Mat => Q0L (UX (N := N) X) y μ h B) := fun X₀ => by
   have hterm : ∀ (x : Pts h) (Γ : Ords (offP h x)) (j : ℕ), DifferentiableAt ℂ (fun X : Fin 4 → Site n → Mat =>
       Ad ((UX (N := N) X).hol (pathGb y μ h x Γ j)) (B μ (ofs y (offP h x) + j • unit n μ))) X₀ := fun x Γ j => by
-    have hW := hol_differentiableAt (fun X : Fin 4 → Site n → Mat => UX (N := N) X) (moveC_hV oneC X₀)
+    have hW := hol_differentiableAt (fun X : Fin 4 → Site n → Mat => UX (N := N) X) (CoreLean.RelativeAverage.moveC_differentiableAt oneC X₀)
       (pathGb y μ h x Γ j)
     simp only [Ad]
     exact (hW.mul (differentiableAt_const _)).mul (inv_differentiableAt hW)

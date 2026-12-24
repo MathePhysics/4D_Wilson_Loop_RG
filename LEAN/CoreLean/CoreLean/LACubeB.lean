@@ -1,6 +1,10 @@
-import CoreLean.LACubeU
-import CoreLean.CubeObjects
-import CoreLean.GridDG25
+module
+
+public import CoreLean.CubeObjects
+public import CoreLean.LACubeMoved
+public import CoreLean.LACubeU
+
+@[expose] public section
 
 /-! # The form `X(q)` and the deviation `B''(q)` of corresponding cubes
 
@@ -29,7 +33,7 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
 namespace WGrid
 
-variable (G : WGrid) {Gg : GaugeGroup N} {hG : Gg.LieInput} [NeZero N]
+variable (G : WGrid) [G.DirFixed] {Gg : GaugeGroup N} {hG : Gg.LieInput} [NeZero N]
 
 /-- **The pair setting of a second sequence with the same constants**: the constants of a pair setting depend on `L`,
 `m_M`, and `G` only (`def:pair-space`, the constants of the theorems used), so a sequence `S'` with the same `L` and
@@ -104,8 +108,8 @@ lemma scv_restrict_one (T : SeqDom) (W : Set (Site (SequenceAverages.N0 T))) :
 /-- **The trivial configurations of corresponding cubes correspond** at the bonds of the supports. -/
 lemma cubeOne_map {n : ℕ} {k : Fin 4 → Fin (stepQ G.S n)} {k' : Fin 4 → Fin (stepQ G.S' n)}
     (Q : PairSetting hG G.S) (Q' : PairSetting hG G.S') (hn : n + 1 ≤ G.S.k) (hn' : n + 1 ≤ G.S'.k)
-    (μ : Fin 4) (x : Site (SequenceAverages.N0 G.T)) :
-    supportedConfigValue G.T' (G.T'.ef ⁻¹' cube0 G.S' n k') (cubeOne G.S' Q' n hn' k') μ (G.τ.map x) =
+    (μ' μ : Fin 4) (x : Site (SequenceAverages.N0 G.T)) :
+    supportedConfigValue G.T' (G.T'.ef ⁻¹' cube0 G.S' n k') (cubeOne G.S' Q' n hn' k') μ' (G.τ.map x) =
       supportedConfigValue G.T (G.T.ef ⁻¹' cube0 G.S n k) (cubeOne G.S Q n hn k) μ x := by
   unfold cubeOne supportedConfigValue restrictSupport
   split_ifs <;> rfl
@@ -146,7 +150,7 @@ theorem B_map {n : ℕ} {k : Fin 4 → Fin (stepQ G.S n)} {k' : Fin 4 → Fin (s
         supportedConfigValue G.T (G.T.ef ⁻¹' cube0 G.S n k)
           (supportMove (cubeOne G.S Q n hn k) (CubeChart.X Q n hn k q)) μ x := by
     intro μ x hx
-    have hx' : G.τ.map x ∈ bondsOf (G.T'.ef ⁻¹' cube0 G.S' n k') μ := hWW ▸ G.bondsOf_map hW hx
+    have hx' : G.τ.map x ∈ bondsOf (G.T'.ef ⁻¹' cube0 G.S' n k') μ := hWW ▸ G.bondsOf_map₁ hW hx
     have hX := G.X_map Q (Q.transport G.S' G.hL hSmM hmcS) hn hn' q q' hcX hcorner hLL hbox hK hK' h6 hU hcube μ x
       hx hx'
     unfold supportedConfigValue
@@ -157,15 +161,15 @@ theorem B_map {n : ℕ} {k : Fin 4 → Fin (stepQ G.S n)} {k' : Fin 4 → Fin (s
     rw [hX, show aC G.S' = aC G.S from G.aC_eq]
   have hO : ∀ μ x, x ∈ bondsOf (G.T.ef ⁻¹' cube0 G.S n k) μ →
       supportedConfigValue G.T' (G.T'.ef ⁻¹' cube0 G.S' n k')
-          (cubeOne G.S' (Q.transport G.S' G.hL hSmM hmcS) n hn' k') μ (G.τ.map x) =
+          (cubeOne G.S' (Q.transport G.S' G.hL hSmM hmcS) n hn' k') (G.τ.σ μ) (G.τ.map x) =
         supportedConfigValue G.T (G.T.ef ⁻¹' cube0 G.S n k) (cubeOne G.S Q n hn k) μ x := fun μ x _ =>
-    G.cubeOne_map Q _ hn hn' μ x
+    G.cubeOne_map Q _ hn hn' (G.τ.σ μ) μ x
   unfold CubeChart.B
   exact (supportDeviation_eq (Q := cubeDQ G.S' (Q.transport G.S' G.hL hSmM hmcS) n hn' k')
       (P := (Q.transport G.S' G.hL hSmM hmcS).P) (hm := (Q.transport G.S' G.hL hSmM hmcS).m₁_le)
       (Y := cube0 G.S' n k') _ _).trans
     ((G.devRow_push' hn hn' Q.mc_le hmcS (cube0 G.S n k) (cube0 G.S' n k') hW hΩ hΩX hmM hsm hsm' hrad _ _ hWW _ _
-      hO hV).trans (congrArg (G.rowMap hn hn' Q.mc_le hmcS (cube0 G.S n k) (cube0 G.S' n k') hW hΩ hΩX hmM hsm hsm')
+      hO (fun μ x hx => by rw [G.σ_fix]; exact hV μ x hx)).trans (congrArg (G.rowMap hn hn' Q.mc_le hmcS (cube0 G.S n k) (cube0 G.S' n k') hW hΩ hΩX hmM hsm hsm')
         (supportDeviation_eq (Q := cubeDQ G.S Q n hn k) (P := Q.P) (hm := Q.m₁_le) (Y := cube0 G.S n k) _ _).symm))
 
 end WGrid

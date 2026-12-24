@@ -1,5 +1,10 @@
-import Mathlib.Analysis.Calculus.FDeriv.Analytic
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Prod
+module
+
+public import Mathlib.Analysis.Calculus.FDeriv.Analytic
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Prod
+public import Mathlib.Analysis.Analytic.Constructions
+
+@[expose] public section
 
 /-!
 # Partial derivatives of analytic maps are analytic

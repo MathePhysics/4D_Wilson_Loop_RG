@@ -1,6 +1,10 @@
-import CoreLean.RetainedBackgroundGauge
-import CoreLean.RetainedComplexCurrentRow
-import CoreLean.PropagatorsCorWideAverages
+module
+
+public import CoreLean.RetainedBackgroundGauge
+public import CoreLean.RetainedComplexCurrentRow
+public import CoreLean.PropagatorsCorWideAverages
+
+@[expose] public section
 
 /-! The iterated physical averages of the complex background. -/
 namespace CoreLean.RetainedVariational

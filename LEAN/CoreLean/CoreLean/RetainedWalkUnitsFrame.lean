@@ -1,6 +1,10 @@
-import CoreLean.RetainedWalkUnitsMixedOutput
-import CoreLean.RetainedWalkUnitsMixedHolderComplete
-import CoreLean.RetainedWalkCubeComplete
+module
+
+public import CoreLean.RetainedWalkUnitsMixedOutput
+public import CoreLean.RetainedWalkUnitsMixedHolderComplete
+public import CoreLean.RetainedWalkCubeComplete
+
+@[expose] public section
 
 /-! The clipped small-field configuration used by the scalar walk factors. -/
 namespace CoreLean.WalkLocal

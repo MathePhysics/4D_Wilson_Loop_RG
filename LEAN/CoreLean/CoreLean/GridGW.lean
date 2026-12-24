@@ -1,9 +1,12 @@
-import CoreLean.GridUnits
-import CoreLean.GridSBI3
-import CoreLean.GQ4
-import CoreLean.GridDiag
-import CoreLean.FF6
-import CoreLean.GWW1
+module
+
+public import CoreLean.GQ4
+public import CoreLean.FF6
+public import CoreLean.GWW1
+public import CoreLean.GridUnits
+public import CoreLean.GridSBI3
+
+@[expose] public section
 
 /-! # The one-cube terms of the family of `G` under grid maps
 
@@ -45,8 +48,8 @@ theorem gwF_transport [NeZero N] {GG : GaugeGroup N} (hG : GG.LieInput)
   set w := HL (hWDir _ G.hM G.hR G.hD q) u with hwdef
   have hwΩ : G.τ.transportF1 G.X w = G.τ.transportF1L Ω w := by
     funext ν
-    refine (G.τ.transportL_eq_X (w ν) fun z hz => ?_).symm
-    show ((hWDir _ G.hM G.hR G.hD q z : ℝ) : ℂ) • u ν z = 0
+    refine (G.τ.transportL_eq_X (w _) fun z hz => ?_).symm
+    show ((hWDir _ G.hM G.hR G.hD q z : ℝ) : ℂ) • u _ z = 0
     by_cases h0 : hWDir _ G.hM G.hR G.hD q z = 0
     · rw [h0]; simp
     · exact absurd (hΩsub z h0) hz
@@ -54,7 +57,7 @@ theorem gwF_transport [NeZero N] {GG : GaugeGroup N} (hG : GG.LieInput)
   have hGΩ : G.τ.transportF1L Ω (vectorCubeGreen G.hM G.hR G.hme G.heM G.hD hG U q w) =
       G.τ.transportF1 G.X (vectorCubeGreen G.hM G.hR G.hme G.heM G.hD hG U q w) := by
     funext ν
-    exact G.τ.transportL_eq_X _ fun z hz => G.vectorCubeGreen_supp hG hq w ν hz
+    exact G.τ.transportL_eq_X _ fun z hz => G.vectorCubeGreen_supp hG hq w _ hz
   show HL (hWDir _ G.hM' G.hR' G.hD' (G.cm q))
       (vectorCubeGreen G.hM' G.hR' G.hme G.heM' G.hD' hG U' (G.cm q)
         (HL (hWDir _ G.hM' G.hR' G.hD' (G.cm q)) (G.τ.transportF1 G.X u))) =

@@ -1,6 +1,10 @@
-import CoreLean.RetainedLandauDivergenceScalar
-import CoreLean.DeterminingBlockCutoff
-import CoreLean.PairDirichletScalarResponse
+module
+
+public import CoreLean.RetainedLandauDivergenceScalar
+public import CoreLean.DeterminingBlockCutoff
+public import CoreLean.PairDirichletScalarResponse
+
+@[expose] public section
 
 /-! Scalar divergence responses in the cutoff Hölder norms and arbitrary weights. -/
 

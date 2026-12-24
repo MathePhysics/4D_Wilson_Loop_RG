@@ -1,13 +1,17 @@
-import CoreLean.ParamTripleInst
-import CoreLean.BlockInverseSpacing
-import CoreLean.MovedPlaquette
-import CoreLean.LB1
-import CoreLean.CubeField7
-import CoreLean.LocalUnitsField
-import CoreLean.ShortestPaths
-import CoreLean.VW1a
-import CoreLean.LocalUnitsProof
-import CoreLean.VW3b2
+module
+
+public import CoreLean.ParamTripleInst
+public import CoreLean.BlockInverseSpacing
+public import CoreLean.MovedPlaquette
+public import CoreLean.LB1
+public import CoreLean.CubeField7
+public import CoreLean.LocalUnitsField
+public import CoreLean.ShortestPaths
+public import CoreLean.VW1a
+public import CoreLean.LocalUnitsProof
+public import CoreLean.VW3b2
+
+@[expose] public section
 
 /-!
 # `prop:parameter-field`: the background of the triple on `Z̃(σ)`
@@ -53,7 +57,7 @@ lemma scale_of_enl {q : Cube S hM hR} (hq : (toDomainsDirichlet S hM hR hD).InD 
     have hR4 : (r : ℝ) + 4 ≤ (S.R : ℝ) := by
       have : ((r + 4 : ℕ) : ℝ) ≤ (S.R : ℝ) := by exact_mod_cast hR2
       push_cast at this; linarith
-    exact not_mem_Ω2_of_enl hD hq (K := r) hR4 (enl_mono' q (Nat.le_succ r) hx) (S.mem_toDomSeq_Ω.1 hmem)
+    exact not_mem_Ω2_of_enl hD hq (K := r) hR4 (CoreLean.WalkFamilies.enl_mono q (Nat.le_succ r) hx) (S.mem_toDomSeq_Ω.1 hmem)
 
 omit hD in
 /-- A torus point outside `Ω_{j+2}` has a scale at most `j + 1`. -/
@@ -206,7 +210,7 @@ lemma background_on_cube {N : ℕ} [NeZero N] {G : GaugeGroup N} {q : Cube S hM 
   have hS' := hS
   obtain ⟨A, v, hv, hAl, hBl, hgauge, hsmall, hdiff⟩ := hS'
   have hL1 : (1 : ℝ) ≤ S.L := by exact_mod_cast S.Lpos
-  have h59 : enl q 5 ⊆ enl q 9 := enl_mono' q (by norm_num)
+  have h59 : enl q 5 ⊆ enl q 9 := CoreLean.WalkFamilies.enl_mono q (by norm_num)
   have hCQ : ∀ z ∈ C, z ∈ enl q 9 := fun z hz => h59 (hC hz)
   -- the scales of the points of `C`
   have hsc : ∀ z ∈ C, S.toDomSeq.sc z ≤ q.1 + 1 := fun z hz =>

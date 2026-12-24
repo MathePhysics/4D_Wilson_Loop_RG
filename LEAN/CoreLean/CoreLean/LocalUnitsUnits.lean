@@ -1,5 +1,9 @@
-import CoreLean.LocalUnitsCubeGreen
-import CoreLean.LocalUnitsStar
+module
+
+public import CoreLean.LocalUnitsCubeGreen
+public import CoreLean.LocalUnitsStar
+
+@[expose] public section
 
 /-! # `lem:local-units`(iii): the units `𝒰_□` and `𝒱_□`
 

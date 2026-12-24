@@ -1,4 +1,8 @@
-import CoreLean.US15e3
+module
+
+public import CoreLean.US15e3
+
+@[expose] public section
 
 /-! # `lem:unit-second-entry`, US15e4: parts (ii) and (iii) on one walk sequence, rates from `LargeFor`
 

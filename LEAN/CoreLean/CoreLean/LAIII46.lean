@@ -1,15 +1,13 @@
-import CoreLean.LAIII32
-import CoreLean.LAIII40
-import CoreLean.LAIII41
-import CoreLean.LAIII42
-import CoreLean.LAIII43
-import CoreLean.LAIII44
-import CoreLean.LAIII45
-import CoreLean.LAIIFC10
-import CoreLean.LAA2Three
-import CoreLean.LARepMove
-import CoreLean.LAIVPi
-import CoreLean.LAIVField
+module
+
+public import CoreLean.LAIII32
+public import CoreLean.LAIII40
+public import CoreLean.LAIII42
+public import CoreLean.LAIII43
+public import CoreLean.LAIII44
+public import CoreLean.LAIII45
+
+@[expose] public section
 
 /-! # `prop:localised-action`(iii) at a pair: the constituent part of the potential
 

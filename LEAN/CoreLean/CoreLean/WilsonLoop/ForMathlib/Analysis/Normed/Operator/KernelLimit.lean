@@ -1,6 +1,10 @@
-import Mathlib.Analysis.Calculus.Deriv.Slope
-import Mathlib.Analysis.Normed.Module.ContinuousInverse
-import Mathlib.Analysis.Normed.Ring.Units
+module
+
+public import Mathlib.Analysis.Calculus.Deriv.Slope
+public import Mathlib.Analysis.Normed.Module.ContinuousInverse
+public import Mathlib.Analysis.Normed.Ring.Units
+
+@[expose] public section
 
 /-!
 # Inclusions of kernels in the limit

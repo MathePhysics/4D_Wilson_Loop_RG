@@ -1,5 +1,9 @@
-import CoreLean.FieldBoundsCongr
-import CoreLean.CubeBall
+module
+
+public import CoreLean.FieldBoundsCongr
+public import CoreLean.CubeBall
+
+@[expose] public section
 
 /-! # The forms of the second entry are read on the domain only
 
@@ -112,7 +116,9 @@ theorem DivergenceFormsOn.congr_forms {G : GaugeGroup N} {hG : G.LieInput} {βd 
     (hψψ : ∀ x ∈ fineSet S X, ψ x = ψ' x) : DivergenceFormsOn S hG βd X U j γ J K' ψ' p := by
   refine ⟨fun μ ν x hμν hP => (hKK μ ν x hμν hP) ▸ hdiv.K_mem μ ν x hμν hP, fun x hx => (hψψ x hx) ▸ hdiv.ψ_mem x hx,
     hdiv.p_mem, fun μ x hI => ?_, (sup2On_congr hKK) ▸ hdiv.K_sup, (holder2On_congr hN hKK) ▸ hdiv.K_holder,
-    (sup0On_congr hψψ) ▸ hdiv.ψ_sup, (holder0On_congr hN hψψ) ▸ hdiv.ψ_holder, hdiv.p_sup⟩
+    (sup0On_congr hψψ) ▸ hdiv.ψ_sup, (holder0On_congr hN hψψ) ▸ hdiv.ψ_holder, hdiv.p_sup,
+    fun μ ν x hμν hP => by
+      rw [← hKK μ ν x hμν hP, ← hKK ν μ x hμν.symm (plaqIn_swap hP)]; exact hdiv.K_skew μ ν x hμν hP⟩
   rw [hdiv.eq μ x hI]
   have hD : Ds2 (aC S) U K μ x = Ds2 (aC S) U K' μ x := by
     unfold Ds2

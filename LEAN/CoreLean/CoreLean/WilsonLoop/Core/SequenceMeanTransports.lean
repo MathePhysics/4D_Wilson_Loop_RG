@@ -1,7 +1,11 @@
-import CoreLean.PairConcrete
-import CoreLean.WilsonLoop.Core.BondLoops
-import CoreLean.RelativeAverageLinear
-import CoreLean.RelativeAverageReduce
+module
+
+public import CoreLean.PairConcrete
+public import CoreLean.WilsonLoop.Core.BondLoops
+public import CoreLean.RelativeAverageLinear
+public import CoreLean.RelativeAverageReduce
+
+@[expose] public section
 
 /-!
 # The transports read by the operators of a sequence

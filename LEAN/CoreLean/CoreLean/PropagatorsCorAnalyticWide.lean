@@ -1,6 +1,10 @@
-import CoreLean.PropagatorsCorWideAverages
-import CoreLean.SFDirichletAnalytic
-import CoreLean.WalkDirichletSharedBounds
+module
+
+public import CoreLean.PropagatorsCorWideAverages
+public import CoreLean.SFDirichletAnalytic
+public import CoreLean.WalkDirichletSharedBounds
+
+@[expose] public section
 
 /-! Holomorphy of the retained propagators in the wide-field regime. -/
 

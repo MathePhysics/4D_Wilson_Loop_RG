@@ -1,6 +1,25 @@
-import CoreLean.LAPFOps
-import CoreLean.LAParamFieldTransport
-import CoreLean.LAStepField
+module
+
+public import CoreLean.BGC1
+public import CoreLean.HoloOsgood5
+public import CoreLean.LACentres
+public import CoreLean.LACubeChartConfig
+public import CoreLean.LACubeScaleSites
+public import CoreLean.LACubeSplit
+public import CoreLean.LAFieldNear
+public import CoreLean.LAIVReal
+public import CoreLean.LAKActionSum
+public import CoreLean.LAKDirectFull
+public import CoreLean.LAPairQY
+public import CoreLean.LAScaleSmall
+public import CoreLean.LASmallFamily
+public import CoreLean.ParameterContinuity
+public import CoreLean.SecondEntry1
+public import CoreLean.LAParamFieldTransport
+public import CoreLean.LAStepField
+public import CoreLean.LACentreTerms
+
+@[expose] public section
 
 /-! # The constituent functions of a lift under a grid map, from the transport of the field
 

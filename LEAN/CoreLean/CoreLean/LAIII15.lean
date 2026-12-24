@@ -1,5 +1,11 @@
-import CoreLean.LAIII14
-import CoreLean.LAConstituents
+module
+
+public import CoreLean.LAConstituents
+public import CoreLean.LAIII2
+public import CoreLean.LAIII3
+public import CoreLean.LAIII10
+
+@[expose] public section
 
 /-! # `prop:localised-action`(iii): the sum over the indices of a term treated directly
 

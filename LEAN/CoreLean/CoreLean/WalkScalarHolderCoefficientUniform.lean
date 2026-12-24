@@ -1,5 +1,9 @@
-import CoreLean.WalkScalarDirichletHolderAll
-import CoreLean.WalkVectorDirichletMixedHolderConstants
+module
+
+public import CoreLean.WalkScalarDirichletHolderAll
+public import CoreLean.WalkVectorDirichletMixedHolderConstants
+
+@[expose] public section
 
 /-! Uniform scalar Holder coefficients on closed positive-exponent intervals. -/
 

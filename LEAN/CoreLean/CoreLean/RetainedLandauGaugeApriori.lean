@@ -1,6 +1,10 @@
-import CoreLean.RetainedLandauGaugeStatement
-import CoreLean.CurrentRemainder
-import CoreLean.SFComponentsFine
+module
+
+public import CoreLean.RetainedLandauGaugeStatement
+public import CoreLean.CurrentRemainder
+public import CoreLean.SFComponentsFine
+
+@[expose] public section
 
 /-! The weighted current estimate for the a priori part of the Landau induction. -/
 

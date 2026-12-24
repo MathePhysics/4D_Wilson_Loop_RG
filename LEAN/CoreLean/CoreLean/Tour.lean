@@ -10,10 +10,14 @@ connected, without the Euler walk: the tour is built by adding one curve at a ti
 meeting the curves already traversed (by connectedness), and inserting the detour
 `p → c(0) → c(ℓ) → p` of length `2ℓ` at a time at which the tour passes through a common point `p`.
 -/
-import Mathlib.Topology.MetricSpace.Lipschitz
-import Mathlib.Topology.Connected.Basic
-import Mathlib.Topology.Order.Compact
-import Mathlib.Topology.MetricSpace.Pseudo.Real
+module
+
+public import Mathlib.Topology.MetricSpace.Lipschitz
+public import Mathlib.Topology.Connected.Basic
+public import Mathlib.Topology.Order.Compact
+public import Mathlib.Topology.MetricSpace.Pseudo.Real
+
+@[expose] public section
 
 open Set
 

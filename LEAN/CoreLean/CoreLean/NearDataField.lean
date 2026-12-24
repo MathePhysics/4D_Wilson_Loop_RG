@@ -1,5 +1,9 @@
-import CoreLean.NearDataPsi
-import CoreLean.NearDataLattice
+module
+
+public import CoreLean.NearDataPsi
+public import CoreLean.NearDataLattice
+
+@[expose] public section
 
 /-! # `lem:near-data-differences`: the field `A = a₀^{−1}Ψ(a₀𝐀, a₀𝔥)` along straight paths
 

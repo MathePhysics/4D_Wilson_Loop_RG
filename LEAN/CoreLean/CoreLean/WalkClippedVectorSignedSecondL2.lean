@@ -1,5 +1,9 @@
-import CoreLean.WalkClippedVectorSecondL2
-import CoreLean.WalkSignedDiff
+module
+
+public import CoreLean.WalkClippedVectorSecondL2
+public import CoreLean.WalkSignedDiff
+
+@[expose] public section
 
 /-! Covariant second differences of either sign across a retained boundary. -/
 

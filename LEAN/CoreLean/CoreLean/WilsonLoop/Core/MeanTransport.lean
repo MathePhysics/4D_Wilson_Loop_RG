@@ -1,8 +1,12 @@
-import CoreLean.WilsonLoop.Core.AxialTransport
-import CoreLean.WilsonLoop.Core.MeanDomain
-import CoreLean.GroupMeanHolo
-import CoreLean.WilsonLoop.GaugeGroup.GroupMean
-import CoreLean.RetainedAdmissibleTransformation
+module
+
+public import CoreLean.WilsonLoop.Core.AxialTransport
+public import CoreLean.WilsonLoop.Core.MeanDomain
+public import CoreLean.GroupMeanHolo
+public import CoreLean.WilsonLoop.GaugeGroup.GroupMean
+public import CoreLean.RetainedAdmissibleTransformation
+
+@[expose] public section
 
 /-!
 # The mean transport rule — `def:transports`, the rule `m`
@@ -465,7 +469,7 @@ variable (S) in
 open scoped Classical in
 /-- The transport of `TransportRule.meanOfRadius`: the mean transport on the domain of the mean of
 a radius `ρ` of `G`, the axial transport off it. -/
-private def meanOfRadiusTransport (hρ : G.IsMeanRadius ρ) (n : ℕ) (hn : n + 1 ≤ S.k)
+def meanOfRadiusTransport (hρ : G.IsMeanRadius ρ) (n : ℕ) (hn : n + 1 ≤ S.k)
     (V : GField G (S.cellNum n)) (z : Site (S.cellNum n)) : G.carrier :=
   if hV : S.MeanDomain hn ρ V.toConfig z then
     ⟨S.meanTrans hn V.toConfig z, S.meanTrans_mem hn hρ hV⟩

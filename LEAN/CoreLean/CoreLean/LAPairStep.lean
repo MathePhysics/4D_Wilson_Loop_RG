@@ -1,13 +1,13 @@
-import CoreLean.LAPairPot
-import CoreLean.LAPairNums
-import CoreLean.LAPairGeom
-import CoreLean.LABgDefs
-import CoreLean.LABgNumbers
-import CoreLean.LAStepSizes
-import CoreLean.LAStepSum
-import CoreLean.LAA2Lift
-import CoreLean.RegularTermsMono
-import CoreLean.SecondEntry16
+module
+
+public import CoreLean.LAPairGeom
+public import CoreLean.RegularTermsMono
+public import CoreLean.LAPairPot
+public import CoreLean.LAPairNums
+public import CoreLean.LABgDefs
+public import CoreLean.LABgNumbers
+
+@[expose] public section
 
 /-! # The potential of a pair of the step at every representative
 
@@ -83,7 +83,7 @@ structure PairStep {F : WalkNums} {mw : ℕ} {hmw' : mw ≤ (oldSeq 𝒢.S n).mM
   gp_w : ∀ (m : Fin (n + 1)) (k : {k : Fin 4 → Fin (StepCubes.stepQ 𝒢.S m) // IsGood 𝒢.S m k}) q U A', (gp m k).w q U A' = (O.cc m k).w q U
   gp_of : ∀ (m : Fin (n + 1)) (k : {k : Fin 4 → Fin (StepCubes.stepQ 𝒢.S m) // IsGood 𝒢.S m k}), IsCubeGaugeOf 𝒢.Q m (Nat.lt_of_lt_of_le m.2 (Nat.succ_le_of_lt hj)) k.1 C₁₇ (gp m k)
 
-/-- **The potential of `Y` at every representative** (see the module documentation), for `n ≥ 1`. -/
+/-- **The potential of `Y` at every representative** (see the module documentation). -/
 theorem pairPot_rep :
     ∃ cQ Kf cmf am c₁₅ Cbc Cb : ℝ, 0 < cQ ∧ 1 ≤ Kf ∧ 0 < cmf ∧ 0 < am ∧ 0 < c₁₅ ∧ 0 ≤ Cbc ∧ 0 ≤ Cb ∧
     ∀ {ν : SettingNumbers} {κ mm aV0 aV1 B₃ εBF cloc : ℝ} {k n mM : ℕ}

@@ -1,4 +1,8 @@
-import CoreLean.RetainedDivergenceFixedPointStatement
+module
+
+public import CoreLean.RetainedDivergenceFixedPointStatement
+
+@[expose] public section
 
 /-! Support and the linear constraint for the two physical response operators. -/
 

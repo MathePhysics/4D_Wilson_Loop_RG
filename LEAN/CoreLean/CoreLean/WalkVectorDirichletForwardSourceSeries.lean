@@ -1,4 +1,8 @@
-import CoreLean.WalkVectorDirichletSourceSeries
+module
+
+public import CoreLean.WalkVectorDirichletSourceSeries
+
+@[expose] public section
 
 /-! The forward source difference of the retained vector inverse. -/
 

@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.Cluster.HardCoreGas
-import CoreLean.WilsonLoop.Cluster.TreeGraph
-import CoreLean.WilsonLoop.ForMathlib.Logic.Relation
+module
+
+public import CoreLean.WilsonLoop.Cluster.HardCoreGas
+public import CoreLean.WilsonLoop.Cluster.TreeGraph
+public import CoreLean.WilsonLoop.ForMathlib.Logic.Relation
+
+@[expose] public section
 
 /-!
 # Clusters of a hard-core gas and their Ursell weights

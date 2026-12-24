@@ -1,5 +1,9 @@
-import CoreLean.RetainedSupportedComplexCurrent
-import CoreLean.RetainedComplexCurrentTestDataComparison
+module
+
+public import CoreLean.RetainedSupportedComplexCurrent
+public import CoreLean.RetainedComplexCurrentTestDataComparison
+
+@[expose] public section
 
 /-! Pointwise recovery of the weighted current bound from its physical probes. -/
 
@@ -140,7 +144,10 @@ theorem complexCurrent_weighted_pointwise
     dsimp only [Cpair, p]
     ring
   have h := complexCurrent_probe_recovery S hw.1 (J' - J) i x hPair₀ hPair
-  exact h.trans_eq (by dsimp [Cpair]; ring)
+  rw [neg_neg]
+  refine h.trans_eq ?_
+  dsimp only [Cpair]
+  ring
 
 /-- Recover the weighted bound using only probes and transported tests supported on the Dirichlet domain. -/
 theorem complexCurrent_weighted_pointwise_on_domain
@@ -254,7 +261,10 @@ theorem complexCurrent_weighted_pointwise_on_domain
     dsimp only [Cpair, p]
     ring
   have h := complexCurrent_probe_recovery S hw.1 (P (J' - J)) i x hPair₀ hPair
-  exact h.trans_eq (by dsimp [Cpair]; ring)
+  rw [neg_neg]
+  refine h.trans_eq ?_
+  dsimp only [Cpair]
+  ring
 
 end
 

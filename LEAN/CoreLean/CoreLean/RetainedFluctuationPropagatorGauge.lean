@@ -1,5 +1,9 @@
-import CoreLean.RetainedFluctuationPropagatorProjection
-import CoreLean.RetainedLandauOperatorsGauge
+module
+
+public import CoreLean.RetainedFluctuationPropagatorProjection
+public import CoreLean.RetainedLandauOperatorsGauge
+
+@[expose] public section
 
 /-! Physical transposes and gauge directions of the retained fluctuation operators. -/
 

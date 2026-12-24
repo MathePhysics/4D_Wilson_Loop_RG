@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.ForMathlib.Algebra.Lie.InvariantInner
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.Algebra.Lie.InvariantInner
+
+@[expose] public section
 
 /-!
 # Schur's lemma for a simple real Lie algebra with an invariant inner product

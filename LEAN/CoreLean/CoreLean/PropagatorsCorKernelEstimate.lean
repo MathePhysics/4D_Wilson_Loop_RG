@@ -1,4 +1,8 @@
-import CoreLean.PropagatorsCorKernelProduct
+module
+
+public import CoreLean.PropagatorsCorKernelProduct
+
+@[expose] public section
 
 /-! The physical decay estimate for the three-factor projection kernel. -/
 

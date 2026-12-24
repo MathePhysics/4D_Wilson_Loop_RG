@@ -1,5 +1,9 @@
-import CoreLean.DomainPair2
-import CoreLean.LP4f
+module
+
+public import CoreLean.DomainPair2
+public import CoreLean.LP4f
+
+@[expose] public section
 
 /-! # `lem:domain-pair`: charts of equal sequences
 

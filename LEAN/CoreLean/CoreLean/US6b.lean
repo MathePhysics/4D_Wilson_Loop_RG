@@ -1,4 +1,8 @@
-import CoreLean.US6a
+module
+
+public import CoreLean.US6a
+
+@[expose] public section
 
 /-! # `lem:unit-second-entry`, US6b: `H`, `Δ^{(2)}` and `G₁` of the unit lattice are those of the statement
 

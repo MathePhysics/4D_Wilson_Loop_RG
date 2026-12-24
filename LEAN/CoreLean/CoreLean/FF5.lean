@@ -1,6 +1,10 @@
-import CoreLean.FF4
-import CoreLean.GWK3
-import CoreLean.KindsBlockNorm
+module
+
+public import CoreLean.FF4
+public import CoreLean.GWK3
+public import CoreLean.KindsBlockNorm
+
+@[expose] public section
 
 /-! # Block bounds from sources to fields of `1`-forms
 

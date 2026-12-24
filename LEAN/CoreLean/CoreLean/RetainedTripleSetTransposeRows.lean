@@ -1,5 +1,9 @@
-import CoreLean.RetainedTripleSetLinearisingJoint
-import CoreLean.RetainedDivergenceFixedTranspose
+module
+
+public import CoreLean.RetainedTripleSetLinearisingJoint
+public import CoreLean.RetainedDivergenceFixedTranspose
+
+@[expose] public section
 
 /-! The weighted transpose on the rows with first endpoint in the support. -/
 

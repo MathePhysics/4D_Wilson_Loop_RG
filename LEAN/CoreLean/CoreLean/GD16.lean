@@ -1,4 +1,8 @@
-import CoreLean.GD15
+module
+
+public import CoreLean.GD15
+
+@[expose] public section
 
 /-! # `lem:g-walks`: exponents, and `ρ₁` through `P_𝐁`
 

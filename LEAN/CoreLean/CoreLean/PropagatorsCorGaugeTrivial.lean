@@ -1,6 +1,10 @@
-import CoreLean.PropagatorsCorTheorem
-import CoreLean.SFGaugeOps
-import CoreLean.SFAssemblyGauge
+module
+
+public import CoreLean.PropagatorsCorTheorem
+public import CoreLean.SFGaugeOps
+public import CoreLean.SFAssemblyGauge
+
+@[expose] public section
 
 /-! The small-field hypotheses after removing a gauge-trivial background. -/
 
@@ -248,7 +252,7 @@ theorem retained_propagator_positivity_of_gauge_trivial
   have hPlaq (j : ℕ) (_ : j ≤ S.k) :
       BlockHolonomies.PlaqBoundHS U (S.toDomSeq.Ω j) (0 * (a0 S / sp S.L S.k j) ^ 2) := by
     intro i k x _
-    simp [U, plaq_gauge, LevelsBridge.plaq_oneC, RegularAverages.hs_zero']
+    simp [U, plaq_gauge, LevelsBridge.plaq_oneC, CoreLean.SupportCont.hs_zero]
   have hTrans := hTransports S hHalf hRM (small_field_averaging_grid (hmK.trans hmK')) U hU
     0 le_rfl (by simpa using hc.le) hPlaq
   have hW := fun y hy x (_ : x ∈ Blk S.toDomSeq (S.toDomSeq.sc y) y) =>

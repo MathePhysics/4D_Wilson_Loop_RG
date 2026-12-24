@@ -1,5 +1,9 @@
-import CoreLean.WalkTA7b
-import CoreLean.WalkTA7c
+module
+
+public import CoreLean.WalkTA7b
+public import CoreLean.WalkTA7c
+
+@[expose] public section
 
 /-! # Holomorphy of the transposed walk terms along the moved quadruples
 

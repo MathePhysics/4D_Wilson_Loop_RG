@@ -1,5 +1,9 @@
-import CoreLean.RetainedNearWeighted
-import CoreLean.NearCancellationR
+module
+
+public import CoreLean.RetainedNearWeighted
+public import CoreLean.NearCancellationR
+
+@[expose] public section
 
 /-! # `lem:near-cancellation`, Step 2 (part 1): the gauge of a bond
 

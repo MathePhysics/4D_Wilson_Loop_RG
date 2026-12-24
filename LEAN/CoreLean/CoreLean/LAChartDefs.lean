@@ -1,5 +1,9 @@
-import CoreLean.LANormDefs
-import CoreLean.LIIu
+module
+
+public import CoreLean.LIIu
+public import CoreLean.LAFourthConcrete4
+
+@[expose] public section
 
 /-! # The objects of a chart of `lem:layer-pair`, read in the walk sequence of the step
 

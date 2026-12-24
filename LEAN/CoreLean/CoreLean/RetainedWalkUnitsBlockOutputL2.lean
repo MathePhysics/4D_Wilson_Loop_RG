@@ -1,5 +1,9 @@
-import CoreLean.RetainedWalkUnitsBlockL2
-import CoreLean.RetainedWalkUnitsCutoff
+module
+
+public import CoreLean.RetainedWalkUnitsBlockL2
+public import CoreLean.RetainedWalkUnitsCutoff
+
+@[expose] public section
 
 /-! Physical block estimates for signed differences of the scalar cutoff factor. -/
 namespace CoreLean.WalkLocal

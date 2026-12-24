@@ -1,9 +1,13 @@
-import CoreLean.WilsonLoop.Core.CubeTest
-import CoreLean.WilsonLoop.Core.DeviationTest
-import CoreLean.WilsonLoop.Core.FieldAverageDomain
-import CoreLean.WilsonLoop.Core.RLabel
-import CoreLean.WilsonLoop.Core.StepRegions
-import CoreLean.WilsonLoop.Core.VariationalCovariance
+module
+
+public import CoreLean.WilsonLoop.Core.CubeTest
+public import CoreLean.WilsonLoop.Core.DeviationTest
+public import CoreLean.WilsonLoop.Core.FieldAverageDomain
+public import CoreLean.WilsonLoop.Core.RLabel
+public import CoreLean.WilsonLoop.Core.StepRegions
+public import CoreLean.WilsonLoop.Core.VariationalCovariance
+
+@[expose] public section
 
 /-!
 # Data with a history

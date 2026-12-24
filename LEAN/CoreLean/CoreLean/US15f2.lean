@@ -1,4 +1,8 @@
-import CoreLean.US15f1
+module
+
+public import CoreLean.US15f1
+
+@[expose] public section
 
 /-! # `lem:unit-second-entry`, US15f2: the numbers
 

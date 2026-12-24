@@ -1,7 +1,11 @@
-import CoreLean.WilsonLoop.Core.BondCurvature
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.BilinearForm.IsMinOn
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.PiScalarPart
-import Mathlib.Analysis.InnerProductSpace.Trace
+module
+
+public import CoreLean.WilsonLoop.Core.BondCurvature
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.BilinearForm.IsMinOn
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.PiScalarPart
+public import Mathlib.Analysis.InnerProductSpace.Trace
+
+@[expose] public section
 
 /-!
 # The pairing `⟨∂A, ∂A'⟩` of the fields on the bonds of the torus

@@ -1,4 +1,8 @@
-import CoreLean.SA2a
+module
+
+public import CoreLean.SA2a
+
+@[expose] public section
 
 /-! # `lem:space-admissible`, SA2b: the closed `a₀`-cube about a site of `Z⁻` lies in `Z`
 
@@ -34,18 +38,11 @@ lemma latC_finite {p a : ℝ} {M : ℕ} (hM : 0 < M) (hp : p = M * a) : (Lattice
     rw [hp, h3']; ring
   rw [e2, AddCircle.coe_add, coe_int_mul_period, add_zero]
 
-/-- The lattice of the torus of period `Ma` is finite. -/
-lemma lat_finite {p a : ℝ} {M : ℕ} (hM : 0 < M) (hp : p = M * a) : (Lattices.Lat p a).Finite := by
-  have e : Lattices.Lat p a = Set.pi Set.univ (fun _ : Fin 4 => LatC p a) := by
-    ext z; simp [Lattices.Lat]
-  rw [e]
-  exact Set.Finite.pi fun _ => latC_finite hM hp
-
 /-- **A union of cubes of a grid is closed.** -/
 lemma isClosed_of_cubeUnion (S : SeqDom) {s : ℝ} {M : ℕ} (hM : 0 < M) (hp : ellT S.L S.mT = M * s)
     {Z : Set (Tor (ellT S.L S.mT))} (hZ : IsCubeUnion S s Z) : IsClosed Z := by
   obtain ⟨C, hC, rfl⟩ := hZ
-  exact ((lat_finite hM hp).subset hC).isClosed_biUnion fun c _ => Metric.isClosed_closedBall
+  exact ((CoreLean.Lattices.lat_finite hM hp).subset hC).isClosed_biUnion fun c _ => Metric.isClosed_closedBall
 
 /-- **The closed ball about a point at a distance of at least `r` from the complement of a closed set lies in it.** -/
 lemma closedBall_sub_of_far {p : ℝ} {Z : Set (Tor p)} (hZ : IsClosed Z) {P : Tor p} {r : ℝ} (hr : 0 < r)

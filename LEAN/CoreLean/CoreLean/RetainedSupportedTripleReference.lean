@@ -1,9 +1,13 @@
-import CoreLean.RetainedSupportedTripleApplication
-import CoreLean.RetainedBaseFieldBounds
-import CoreLean.RetainedLandauGaugeApriori
-import CoreLean.RetainedCubePairOperatorLocality
-import CoreLean.RetainedLandauOperatorsLayerWide
-import CoreLean.RetainedBasePairSetting
+module
+
+public import CoreLean.RetainedSupportedTripleApplication
+public import CoreLean.RetainedBaseFieldBounds
+public import CoreLean.RetainedLandauGaugeApriori
+public import CoreLean.RetainedCubePairOperatorLocality
+public import CoreLean.RetainedLandauOperatorsLayerWide
+public import CoreLean.RetainedBasePairSetting
+
+@[expose] public section
 
 /-! Local plaquette and value data for the supported reference triple. -/
 

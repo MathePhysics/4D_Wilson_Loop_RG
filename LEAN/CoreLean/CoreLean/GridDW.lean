@@ -1,5 +1,9 @@
-import CoreLean.GridGWDir2
-import CoreLean.DW3
+module
+
+public import CoreLean.DW3
+public import CoreLean.GridGWDir2
+
+@[expose] public section
 
 /-! # The family of `lem:divergence-walks` under grid maps
 

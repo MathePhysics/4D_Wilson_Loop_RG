@@ -1,4 +1,9 @@
-import Mathlib
+module
+
+public import CoreLean.TacticBase
+public import Mathlib.Algebra.Order.Star.Real
+
+@[expose] public section
 
 /-! # `prop:near-pairs`, the arithmetic of the plaquettes and the current of `(iii)`
 

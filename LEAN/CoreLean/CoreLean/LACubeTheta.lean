@@ -1,7 +1,11 @@
-import CoreLean.LACubeW
-import CoreLean.LAChain1
-import CoreLean.CovariantGaugeStatement
-import CoreLean.CubeTerms1
+module
+
+public import CoreLean.CovariantGaugeStatement
+public import CoreLean.CubeTerms1
+public import CoreLean.LACubeH
+public import CoreLean.PairTerms9
+
+@[expose] public section
 
 /-! # The transformations `Θ` and the forms `𝐀'` of corresponding cubes
 

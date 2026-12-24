@@ -1,13 +1,17 @@
-import CoreLean.SFAnalytic
-import CoreLean.SFAnalyticG
-import CoreLean.WilsonLoop.Core.LevelFunctionalClosedForm
-import CoreLean.WilsonLoop.Core.LevelOperators
-import CoreLean.WilsonLoop.Core.UnitConfigAnalytic
-import CoreLean.WilsonLoop.Core.UnitAverageTrivial
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.Determinant
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.LinearMap
-import CoreLean.WilsonLoop.Lattice.ConfigAnalytic
-import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
+module
+
+public import CoreLean.SFAnalytic
+public import CoreLean.SFAnalyticG
+public import CoreLean.WilsonLoop.Core.LevelFunctionalClosedForm
+public import CoreLean.WilsonLoop.Core.LevelOperators
+public import CoreLean.WilsonLoop.Core.UnitConfigAnalytic
+public import CoreLean.WilsonLoop.Core.UnitAverageTrivial
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.Determinant
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.LinearMap
+public import CoreLean.WilsonLoop.Lattice.ConfigAnalytic
+public import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
+
+@[expose] public section
 
 /-!
 # The operators and the functionals of the levels are analytic in the configuration

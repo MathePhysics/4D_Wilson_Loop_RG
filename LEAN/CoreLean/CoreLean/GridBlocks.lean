@@ -1,5 +1,9 @@
-import CoreLean.GridFam
-import CoreLean.GridLayerInD
+module
+
+public import CoreLean.GridFam
+public import CoreLean.GridLayerInD
+
+@[expose] public section
 
 /-! # The blocks of the walk sequence near the region of the step
 
@@ -66,11 +70,12 @@ theorem GridMap.map_cen {S S' : SeqDom} {n : ℕ} {X : Set (Site (SequenceAverag
     (hodd : 2 * Blocks.half S.L j + 1 = S.L ^ j)
     {x : Site (SequenceAverages.N0 S)} (hx : x ∈ X) (hcx : Blocks.cen S.L j x ∈ X) :
     τ.map (Blocks.cen S.L j x) = Blocks.cen S.L j (τ.map x) := by
-  funext μ
+  funext ν
+  obtain ⟨μ, rfl⟩ := τ.σ.surjective ν
   -- the two offsets agree
   have hmod := τ.val_modEq hjM hjN hjN' hx μ
-  have hr : ((τ.map x μ).val + Blocks.half S.L j) % S.L ^ j = ((x μ).val + Blocks.half S.L j) % S.L ^ j := by
-    have h1 : (((τ.map x μ).val + Blocks.half S.L j : ℕ) : ℤ) ≡ (((x μ).val + Blocks.half S.L j : ℕ) : ℤ)
+  have hr : ((τ.map x (τ.σ μ)).val + Blocks.half S.L j) % S.L ^ j = ((x μ).val + Blocks.half S.L j) % S.L ^ j := by
+    have h1 : (((τ.map x (τ.σ μ)).val + Blocks.half S.L j : ℕ) : ℤ) ≡ (((x μ).val + Blocks.half S.L j : ℕ) : ℤ)
         [ZMOD (S.L ^ j : ℕ)] := by
       push_cast
       exact Int.ModEq.add_right _ hmod
@@ -87,16 +92,16 @@ theorem GridMap.map_cen {S S' : SeqDom} {n : ℕ} {X : Set (Site (SequenceAverag
     rw [cen1_eq_add, ← hrd, htd]
     push_cast
     ring
-  have hcen' : Blocks.cen S.L j (τ.map x) μ = τ.map x μ + (t : ZMod (SequenceAverages.N0 S')) := by
-    show Blocks.cen1 S.L j (τ.map x μ) = _
+  have hcen' : Blocks.cen S.L j (τ.map x) (τ.σ μ) = τ.map x (τ.σ μ) + (t : ZMod (SequenceAverages.N0 S')) := by
+    show Blocks.cen1 S.L j (τ.map x (τ.σ μ)) = _
     rw [cen1_eq_add, hr, ← hrd, htd]
     push_cast
     ring
   -- the grid map keeps the difference
   have hd := τ.valMinAbs_sub hcx hx μ
   rw [hcen, add_sub_cancel_left, Blocks.valMinAbs_intCast (by omega) (by omega)] at hd
-  have he : τ.map (Blocks.cen S.L j x) μ - τ.map x μ = (t : ZMod (SequenceAverages.N0 S')) := by
-    rw [← ZMod.coe_valMinAbs (τ.map (Blocks.cen S.L j x) μ - τ.map x μ), hd]
+  have he : τ.map (Blocks.cen S.L j x) (τ.σ μ) - τ.map x (τ.σ μ) = (t : ZMod (SequenceAverages.N0 S')) := by
+    rw [← ZMod.coe_valMinAbs (τ.map (Blocks.cen S.L j x) (τ.σ μ) - τ.map x (τ.σ μ)), hd]
   rw [hcen', ← he]
   ring
 
@@ -138,18 +143,19 @@ theorem GridMap.mem_detB_iff (S S' : SeqDom) {n : ℕ} (hn : n ≤ S.k) (hn' : n
   rw [hLe, ← hcen]
   exact ⟨fun h => by rw [h], fun h => τ.injOn hcy hy h⟩
 
-/-- **A grid map commutes with the unit steps in `X`**: `τ(x + e_μ) = τ(x) + e_μ` for `x, x + e_μ ∈ X`, both tori of
+/-- **A grid map carries the unit steps in `X`**: `τ(x + e_μ) = τ(x) + e_{σ(μ)}` for `x, x + e_μ ∈ X`, both tori of
 side at least `3`. -/
 theorem GridMap.map_add_unit {S S' : SeqDom} {n : ℕ} {X : Set (Site (SequenceAverages.N0 S))} (τ : GridMap S S' n X)
     (hN : 3 ≤ SequenceAverages.N0 S) (hN' : 3 ≤ SequenceAverages.N0 S') {x : Site (SequenceAverages.N0 S)} (μ : Fin 4)
     (hx : x ∈ X) (hxe : x + CoreLean.unit _ μ ∈ X) :
-    τ.map (x + CoreLean.unit _ μ) = τ.map x + CoreLean.unit _ μ := by
-  funext ν
+    τ.map (x + CoreLean.unit _ μ) = τ.map x + CoreLean.unit _ (τ.σ μ) := by
+  funext ν'
+  obtain ⟨ν, rfl⟩ := τ.σ.surjective ν'
   have hd := τ.valMinAbs_sub hxe hx ν
   rw [Pi.add_apply, add_sub_cancel_left] at hd
   -- the value of a unit vector and its minimal representative
-  have hu : ∀ {m : ℕ}, 3 ≤ m → ((CoreLean.unit m μ ν : ZMod m)).valMinAbs = if ν = μ then 1 else 0 := by
-    intro m hm
+  have hu : ∀ {m : ℕ} (μ ν : Fin 4), 3 ≤ m → ((CoreLean.unit m μ ν : ZMod m)).valMinAbs = if ν = μ then 1 else 0 := by
+    intro m μ ν hm
     have : NeZero m := ⟨by omega⟩
     by_cases hνμ : ν = μ
     · subst hνμ
@@ -157,9 +163,10 @@ theorem GridMap.map_add_unit {S S' : SeqDom} {n : ℕ} {X : Set (Site (SequenceA
       have : ((1 : ℤ) : ZMod m).valMinAbs = 1 := Blocks.valMinAbs_intCast (by omega) (by omega)
       simpa using this
     · simp only [CoreLean.unit, Pi.single_eq_of_ne hνμ, hνμ, ite_false, ZMod.valMinAbs_zero]
-  have he : τ.map (x + CoreLean.unit _ μ) ν - τ.map x ν = CoreLean.unit (SequenceAverages.N0 S') μ ν := by
-    rw [← ZMod.coe_valMinAbs (τ.map (x + CoreLean.unit _ μ) ν - τ.map x ν), hd, hu hN,
-      ← ZMod.coe_valMinAbs (CoreLean.unit (SequenceAverages.N0 S') μ ν), hu hN']
+  have he : τ.map (x + CoreLean.unit _ μ) (τ.σ ν) - τ.map x (τ.σ ν) = CoreLean.unit (SequenceAverages.N0 S') (τ.σ μ) (τ.σ ν) := by
+    rw [← ZMod.coe_valMinAbs (τ.map (x + CoreLean.unit _ μ) (τ.σ ν) - τ.map x (τ.σ ν)), hd, hu μ ν hN,
+      ← ZMod.coe_valMinAbs (CoreLean.unit (SequenceAverages.N0 S') (τ.σ μ) (τ.σ ν)), hu (τ.σ μ) (τ.σ ν) hN']
+    simp only [τ.σ.injective.eq_iff]
   rw [Pi.add_apply, ← he]
   ring
 

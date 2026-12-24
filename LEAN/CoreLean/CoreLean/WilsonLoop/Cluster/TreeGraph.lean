@@ -1,4 +1,8 @@
-import CoreLean.ClusterGrid
+module
+
+public import CoreLean.ClusterGrid
+
+@[expose] public section
 
 /-!
 # The truncated function and the incompatibility graph of a sequence of polymers

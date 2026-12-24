@@ -1,9 +1,13 @@
-import CoreLean.RetainedBackgroundFieldAssembly
-import CoreLean.RetainedBackgroundNearbyApplication
-import CoreLean.RetainedBackgroundUniformBudgets
-import CoreLean.RetainedBackgroundOriginalOrbit
-import CoreLean.RetainedBackgroundReferenceAnalytic
-import CoreLean.RetainedStepMinimiser
+module
+
+public import CoreLean.RetainedBackgroundFieldAssembly
+public import CoreLean.RetainedBackgroundNearbyApplication
+public import CoreLean.RetainedBackgroundUniformBudgets
+public import CoreLean.RetainedBackgroundOriginalOrbit
+public import CoreLean.RetainedBackgroundReferenceAnalytic
+public import CoreLean.RetainedStepMinimiser
+
+@[expose] public section
 
 /-! The background field on the physical sequence of the minimiser, with the existence of the minimiser for the same
 constants (J7.3 of `SECTION10_PLAN.md`). -/

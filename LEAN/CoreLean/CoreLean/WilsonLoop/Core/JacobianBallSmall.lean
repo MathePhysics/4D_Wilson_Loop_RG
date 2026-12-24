@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.JacobianCubesBox
-import CoreLean.WilsonLoop.Core.SmallOn
+module
+
+public import CoreLean.WilsonLoop.Core.JacobianCubesBox
+public import CoreLean.WilsonLoop.Core.SmallOn
+
+@[expose] public section
 
 /-!
 # The pairs of the space of `X_c` are small on the ball about `c_-`

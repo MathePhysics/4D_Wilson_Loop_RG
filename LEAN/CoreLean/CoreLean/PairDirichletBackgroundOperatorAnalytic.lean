@@ -1,6 +1,10 @@
-import CoreLean.PairDirichletQuadraticAnalytic
-import CoreLean.PairDirichletG1Analytic
-import CoreLean.PropagatorsCorAnalyticWide
+module
+
+public import CoreLean.PairDirichletQuadraticAnalytic
+public import CoreLean.PairDirichletG1Analytic
+public import CoreLean.PropagatorsCorAnalyticWide
+
+@[expose] public section
 
 /-! Holomorphy of the supported corrections with a varying background. -/
 
@@ -107,7 +111,7 @@ theorem retainedLayerInverseL_background_analyticAt {G : GaugeGroup N} (hG : G.L
   have hCorner : IsUnit (ckern (1 : Module.End ℂ H) (T p₀)) := by
     simpa only [ckern, one_mul, mul_one, sub_self, add_zero] using hUnit
   have hInv := cinv_analyticAt (1 : Module.End ℂ H) hT hCorner (toH ν)
-  simp only [cinv_one] at hInv
+  simp only [CoreLean.CompressedInverse.cinv_one] at hInv
   exact (fromH.toContinuousLinearMap.analyticAt _).comp_of_eq hInv rfl
 
 /-- The layer response of an analytic fine Green operator is analytic

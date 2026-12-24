@@ -1,6 +1,10 @@
-import CoreLean.RetainedRegionalRegularAverages
-import CoreLean.RetainedInteriorStraddling
-import CoreLean.RelativeAverageKernelsTransports
+module
+
+public import CoreLean.RetainedRegionalRegularAverages
+public import CoreLean.RetainedInteriorStraddling
+public import CoreLean.RelativeAverageKernelsTransports
+
+@[expose] public section
 
 /-! The straight-extension estimate for the two transport rules on the retained tori. -/
 
@@ -229,7 +233,7 @@ theorem retained_axial_straight [NeZero N] (G : GaugeGroup N) (hG : IsClosed G.m
       (hzB : InB (Lz h) j μ z) (v : Fin 4 → ℤ) (hv : InM h v) :
       Lat (Lz h) l (z + Lz h ^ l • v) ∧ Rg h j μ l (z + Lz h ^ l • v) ∧
         img h (base l) l (z + Lz h ^ l • v) = ofs (img h (base l) l z) v := by
-    refine ⟨lat_add_smul (lat_succ_le hz) v, ?_, (img_add (base l) (lat_succ_le hz) v).symm⟩
+    refine ⟨lat_add_smul (CoreLean.AxialStraightLattice.lat_le hz) v, ?_, (img_add (base l) (CoreLean.AxialStraightLattice.lat_le hz) v).symm⟩
     obtain ⟨p, hp⟩ := offP_surj h hv
     rw [← hp]
     exact rg_site ((region_iff (Nat.succ_le_of_lt hl) hz).2 hzB) p

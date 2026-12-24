@@ -1,6 +1,10 @@
-import CoreLean.RetainedUnitLatticeIIFinal
-import CoreLean.WilsonLoop.Core.UnitLatticeConditions
-import CoreLean.WilsonLoop.GaugeGroup.Connected
+module
+
+public import CoreLean.RetainedUnitLatticeIIFinal
+public import CoreLean.WilsonLoop.Core.UnitLatticeConditions
+public import CoreLean.WilsonLoop.GaugeGroup.Connected
+
+@[expose] public section
 
 /-!
 # The decay of the matrix of the unit lattice of a step, in upstream's terms

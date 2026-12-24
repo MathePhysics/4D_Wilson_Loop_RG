@@ -1,4 +1,8 @@
-import Mathlib.LinearAlgebra.Complex.Module
+module
+
+public import Mathlib.LinearAlgebra.Complex.Module
+
+@[expose] public section
 
 /-!
 # The real and imaginary parts: of `a + i b`, of a function, and of a complex span

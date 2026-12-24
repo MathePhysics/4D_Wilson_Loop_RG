@@ -1,7 +1,11 @@
-import CoreLean.WalkDirichletProjectionScalarMixed
-import CoreLean.WalkDirichletProjectionScalarBlocks
-import CoreLean.WalkVectorDirichletProjectionDirected
-import CoreLean.WalkVectorDirichletProjectionUniformForward
+module
+
+public import CoreLean.WalkDirichletProjectionScalarMixed
+public import CoreLean.WalkDirichletProjectionScalarBlocks
+public import CoreLean.WalkVectorDirichletProjectionDirected
+public import CoreLean.WalkVectorDirichletProjectionUniformForward
+
+@[expose] public section
 
 /-! The directed projection kernels in the forward and transposed vector remainders. -/
 

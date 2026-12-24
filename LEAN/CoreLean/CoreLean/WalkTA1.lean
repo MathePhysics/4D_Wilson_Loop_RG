@@ -1,6 +1,10 @@
-import CoreLean.WalkScalarLocalSup
-import CoreLean.WalkScalarDirichletTransposeFactor
-import CoreLean.WalkUnitsL2FDD
+module
+
+public import CoreLean.WalkScalarLocalSup
+public import CoreLean.WalkScalarDirichletTransposeFactor
+public import CoreLean.WalkUnitsL2FDD
+
+@[expose] public section
 
 /-! # The transposed factor of a cube with a frame
 

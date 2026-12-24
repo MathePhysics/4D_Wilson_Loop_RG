@@ -1,4 +1,8 @@
-import CoreLean.RetainedStepFamily
+module
+
+public import CoreLean.RetainedStepFamily
+
+@[expose] public section
 
 /-! # `prop:action-fluctuation`, RAF1: the data of the old sequence
 

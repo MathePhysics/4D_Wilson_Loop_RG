@@ -1,5 +1,9 @@
-import CoreLean.SFLocalityGeom
-import CoreLean.RetainedUnitCircBox
+module
+
+public import CoreLean.SFLocalityGeom
+public import CoreLean.RetainedUnitCircBox
+
+@[expose] public section
 
 /-! # `thm:unit-lattice`(i), step 4: the cone of a bond of `T^{(j)}` lies in its region
 

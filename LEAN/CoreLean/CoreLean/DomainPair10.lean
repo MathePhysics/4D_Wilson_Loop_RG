@@ -1,4 +1,8 @@
-import CoreLean.DomainPair9
+module
+
+public import CoreLean.DomainPair9
+
+@[expose] public section
 
 /-! # `lem:domain-pair`(iv): the derived minimiser of `𝐔^Y` on `□₀`, on the given sequence
 

@@ -1,14 +1,18 @@
-import CoreLean.WilsonLoop.Core.FibreSymbol
-import CoreLean.WilsonLoop.Core.LevelOperatorsComplex
-import CoreLean.WilsonLoop.Core.TorusCharacters
-import CoreLean.WilsonLoop.Core.ChainTorusSides
-import CoreLean.WilsonLoop.Core.HessianDifference
-import CoreLean.WilsonLoop.Core.TowerChart
-import CoreLean.WilsonLoop.ForMathlib.Data.ZMod.ValMinAbs
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochKernel
-import CoreLean.WilsonLoop.Core.HessianStencil
-import CoreLean.WilsonLoop.Core.LevelOperatorsOne
-import CoreLean.WilsonLoop.Core.StepStencil
+module
+
+public import CoreLean.WilsonLoop.Core.FibreSymbol
+public import CoreLean.WilsonLoop.Core.LevelOperatorsComplex
+public import CoreLean.WilsonLoop.Core.TorusCharacters
+public import CoreLean.WilsonLoop.Core.ChainTorusSides
+public import CoreLean.WilsonLoop.Core.HessianDifference
+public import CoreLean.WilsonLoop.Core.TowerChart
+public import CoreLean.WilsonLoop.ForMathlib.Data.ZMod.ValMinAbs
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochKernel
+public import CoreLean.WilsonLoop.Core.HessianStencil
+public import CoreLean.WilsonLoop.Core.LevelOperatorsOne
+public import CoreLean.WilsonLoop.Core.StepStencil
+
+@[expose] public section
 
 /-!
 # The fibres of the operators of the levels do not depend on the torus

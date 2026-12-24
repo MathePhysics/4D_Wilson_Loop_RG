@@ -1,6 +1,10 @@
-import CoreLean.RetainedVectorCommutatorDivergenceActual
-import CoreLean.RetainedVectorCommutatorFactorsComplete
-import CoreLean.RetainedWalkUnitsFrame
+module
+
+public import CoreLean.RetainedVectorCommutatorDivergenceActual
+public import CoreLean.RetainedVectorCommutatorFactorsComplete
+public import CoreLean.RetainedWalkUnitsFrame
+
+@[expose] public section
 
 /-! The three vector commutator clauses on a regular retained walk cube. -/
 namespace CoreLean.WalkLocal

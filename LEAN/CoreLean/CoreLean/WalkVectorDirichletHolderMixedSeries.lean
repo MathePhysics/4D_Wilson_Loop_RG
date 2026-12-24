@@ -1,6 +1,10 @@
-import CoreLean.WalkVectorDirichletHolderSourceLeft
-import CoreLean.WalkVectorDirichletHolderScaled
-import CoreLean.NeumannSeries
+module
+
+public import CoreLean.WalkVectorDirichletHolderSourceLeft
+public import CoreLean.WalkVectorDirichletHolderScaled
+public import CoreLean.NeumannSeries
+
+@[expose] public section
 
 /-! Right Neumann summation in the mixed vector Hölder estimate. -/
 

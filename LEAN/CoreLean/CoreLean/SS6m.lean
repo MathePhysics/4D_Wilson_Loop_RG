@@ -1,4 +1,8 @@
-import CoreLean.SS6l
+module
+
+public import CoreLean.SS6l
+
+@[expose] public section
 
 /-! # `prop:space-stability`(ii), SS6m: the change of the derived configuration along a disc
 

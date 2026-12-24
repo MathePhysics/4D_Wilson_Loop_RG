@@ -1,5 +1,9 @@
-import CoreLean.RAF5
-import CoreLean.RetainedStraddlingRegularity
+module
+
+public import CoreLean.RAF5
+public import CoreLean.RetainedStraddlingRegularity
+
+@[expose] public section
 
 /-! # `prop:action-fluctuation`, RAF6: the moved data of the old sequence are regular
 
@@ -144,7 +148,7 @@ theorem regularData_moved {G : GaugeGroup N} [NeZero N] (hG : G.LieInput) (S : S
           rw [dist_self]; exact hs0.le
         have hn1 : dist (levelPoint S j (z + unit _ ρ)) (levelPoint S j z) ≤ sp S.L S.k j := by
           rw [dist_comm]; exact dist_levelPoint_succ S hnk z ρ
-        have e := data_edge_eq_averaged (oldSeq S j) U hRM2 hnk ρ z (hO z) (hO _) hy hn0 hn1
+        have e := CoreLean.RetainedVariational.criticalRegular_near_data_edge (oldSeq S j) U hRM2 hnk ρ z (hO z) (hO _) hy hn0 hn1
         have hm := RetainedStraddlingRegularity.retained_average_mem_G_on_domain_bond S hG U hRegional hU hα₀ hαε
           hRM hnk z ρ (Or.inl hz')
         have hDz : D ρ z = averaged S U j ρ z := e

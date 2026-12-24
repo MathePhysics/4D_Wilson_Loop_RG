@@ -1,5 +1,9 @@
-import CoreLean.AA4e
-import CoreLean.SA2b
+module
+
+public import CoreLean.AA4e
+public import CoreLean.SA2b
+
+@[expose] public section
 
 /-! # `lem:argument-admissible`(ii), AA4f: the remainder `p''` on `□̃⁹` in the unit `a_j`
 

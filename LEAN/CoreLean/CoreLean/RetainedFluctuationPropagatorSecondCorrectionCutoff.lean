@@ -1,4 +1,8 @@
-import CoreLean.RetainedFluctuationPropagatorGradientAssembly
+module
+
+public import CoreLean.RetainedFluctuationPropagatorGradientAssembly
+
+@[expose] public section
 
 /-! Cutoff estimates for the projected quadratic Landau response. -/
 

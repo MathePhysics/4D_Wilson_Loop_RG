@@ -1,9 +1,13 @@
-import CoreLean.LATouch
-import CoreLean.LAStepSigma
-import CoreLean.LAVcons
-import CoreLean.LAYSites
-import CoreLean.NearCubeGeom
-import CoreLean.WilsonLoop.Core.TorusLatticeVectors
+module
+
+public import CoreLean.LAVcons
+public import CoreLean.NearCubeGeom
+public import CoreLean.WilsonLoop.Core.TorusLatticeVectors
+public import CoreLean.LATouch
+public import CoreLean.LAStepSigma
+public import CoreLean.LAYSites
+
+@[expose] public section
 
 /-! # The enlargement `∼` of a union of cells of the lattice
 
@@ -163,8 +167,12 @@ theorem touchFin_image (hmM : G.S'.mM = G.S.mM) {j : ℕ}
       rcases Nat.eq_zero_or_pos q with h | h
       · rw [h, mul_zero] at hq; exact absurd hq (NeZero.ne _)
       · exact h
-    obtain ⟨t, ht, rfl⟩ := RetainedSmallField.lat_touch G.T' (piSide_pos (S := G.T') G.S'.mM j) hq0 hp'
+    obtain ⟨t', ht', rfl⟩ := RetainedSmallField.lat_touch G.T' (piSide_pos (S := G.T') G.S'.mM j) hq0 hp'
       (hlat' c hcW) hc'L' hT'
+    obtain ⟨t, rfl⟩ : ∃ t : Fin 4 → ℤ, t' = t ∘ G.τ.σ.symm :=
+      ⟨t' ∘ G.τ.σ, by rw [Function.comp_assoc, Equiv.self_comp_symm, Function.comp_id]⟩
+    have ht := fun ν => ht' (G.τ.σ ν)
+    simp only [Function.comp_apply, Equiv.symm_apply_apply] at ht
     -- the cell of the first setting at the same lattice vector
     set d := c + (latVec (piSide (S := G.T) G.S.mM j) t : Tor (ellT G.T.L G.T.mT)) with hd
     have hdL : d ∈ Lat (ellT G.T.L G.T.mT) (piSide (S := G.T) G.S.mM j) := add_latVec_mem_lat (hW c hcW) t
@@ -192,7 +200,9 @@ theorem touchFin_image (hmM : G.S'.mM = G.S.mM) {j : ℕ}
     have hcrd : crd G.T 0 d = ofs (crd G.T 0 c) (fun ν => (P : ℤ) * t ν) := by rw [hdef, crd_ef0]
     have hdX : ofs (crd G.T 0 c) (fun ν => (P : ℤ) * t ν) ∈ G.X := hcrd ▸ hgd.2
     show G.T'.ef (G.τ.map (crd G.T 0 d)) = _
-    rw [hcrd, G.τ.map_ofs hgc.2 hdX (fun i => hw i) (fun i => hw' i), ef_add_latVec G.T' _ P t hw', hs', a0_eq_real]
+    rw [hcrd, G.τ.map_ofs hgc.2 hdX (fun i => hw i) (fun i => hw' i)]
+    refine (ef_add_latVec G.T' _ P (t ∘ G.τ.σ.symm) fun i => hw' _).trans ?_
+    rw [hs', a0_eq_real]
     rfl
   · intro hc'
     obtain ⟨d, hdF, rfl⟩ := Finset.mem_image.1 hc'

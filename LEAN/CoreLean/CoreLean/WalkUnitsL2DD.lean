@@ -11,7 +11,11 @@ and the frame bounds of `v`, `∇v`, `∇^*v` (`l2_bounds`, `l2_grad_bw`) and of
 * `fr_vals`, `fr_grad`, `fr_second`: the frame bounds of `G'f`, `𝒟G'f`, `𝒟𝒟'G'f` for `f` supported in `Δ(y')`;
 * `L2_DDF`: `‖g𝒟𝒟'Fλ‖₂ ≤ G_ge^{-(7/8)δd(y, y')}(K₂ + (24Lm₁ + m₂a_j)e^{2δ}C_*e^{2δ}a_{j'})‖λ‖₂`.
 -/
-import CoreLean.WalkUnitsL2FB
+module
+
+public import CoreLean.WalkUnitsL2FB
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

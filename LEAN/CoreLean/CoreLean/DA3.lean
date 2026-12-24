@@ -1,4 +1,8 @@
-import CoreLean.DA2
+module
+
+public import CoreLean.DA2
+
+@[expose] public section
 
 /-! # `lem:direct-action`, DA3: the bound
 

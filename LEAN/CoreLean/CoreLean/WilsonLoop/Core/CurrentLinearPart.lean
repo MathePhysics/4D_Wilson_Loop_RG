@@ -1,7 +1,11 @@
-import CoreLean.ActionTorus
-import CoreLean.WilsonLoop.Core.CurvaturePairing
-import CoreLean.WilsonLoop.Core.FieldAverageLinear
-import CoreLean.WilsonLoop.GaugeGroup.LieDifferential
+module
+
+public import CoreLean.ActionTorus
+public import CoreLean.WilsonLoop.Core.CurvaturePairing
+public import CoreLean.WilsonLoop.Core.FieldAverageLinear
+public import CoreLean.WilsonLoop.GaugeGroup.LieDifferential
+
+@[expose] public section
 
 /-!
 # The linear part of the current at the trivial configuration
@@ -73,15 +77,12 @@ variable {G : GaugeGroup N} (hG : G.LieInput)
 
 /-! ### The expansion of the current at `1` -/
 
-private theorem norm_apply_le (A : Form1 N n) (μ : Fin 4) (x : Site n) : ‖A μ x‖ ≤ ‖A‖ :=
-  (norm_le_pi_norm (A μ) x).trans (norm_le_pi_norm A μ)
-
 private theorem norm_Dfw_oneC_le (A : Form1 N n) (ν μ : Fin 4) (y : Site n) :
     ‖Dfw a oneC ν (A μ) y‖ ≤ 2 * ‖a‖⁻¹ * ‖A‖ := by
   simp only [Dfw, oneC, Ad_one, norm_smul, norm_inv]
   have h := norm_sub_le (A μ (y + unit n ν)) (A μ y)
-  have h₁ := norm_apply_le A μ (y + unit n ν)
-  have h₂ := norm_apply_le A μ y
+  have h₁ := CoreLean.Form1.norm_apply_le A μ (y + unit n ν)
+  have h₂ := CoreLean.Form1.norm_apply_le A μ y
   have : 0 ≤ ‖a‖⁻¹ := by positivity
   nlinarith
 
@@ -103,9 +104,9 @@ theorem norm_current_expMul_oneC_sub_le (ha : a ≠ 0) {A : Form1 N n}
   have h := current_remainder a hG ha oneC (fun _ _ ↦ G.complexified.one_mem) A hA μ x
     (m₀ := ‖A‖) (m₁ := 2 * ‖a‖⁻¹ * ‖A‖) (h := 0) (norm_nonneg _) (by positivity)
     (by positivity) hsmall
-    (fun ν _ y _ ↦ by simp [plaq_oneC, RegularAverages.hs_zero'])
-    (fun ν _ y _ ↦ ⟨norm_apply_le A ν y, norm_apply_le A μ y, norm_apply_le A μ _,
-      norm_apply_le A ν _⟩)
+    (fun ν _ y _ ↦ by simp [plaq_oneC, CoreLean.SupportCont.hs_zero])
+    (fun ν _ y _ ↦ ⟨CoreLean.Form1.norm_apply_le A ν y, CoreLean.Form1.norm_apply_le A μ y, CoreLean.Form1.norm_apply_le A μ _,
+      CoreLean.Form1.norm_apply_le A ν _⟩)
     (fun ν _ y _ Z ↦ ⟨hTr Z, hTr Z⟩)
     (fun ν _ Z ↦ by simpa [Config.val, oneC] using hTr Z)
     (fun ν _ y _ ↦ ⟨norm_Dfw_oneC_le a A ν μ y, norm_Dfw_oneC_le a A μ ν y⟩)

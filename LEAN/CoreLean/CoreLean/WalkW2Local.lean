@@ -1,4 +1,8 @@
-import CoreLean.WalkW1Fields
+module
+
+public import CoreLean.WalkW1Fields
+
+@[expose] public section
 
 /-! # (W2) locality of the walk terms of `G′`
 

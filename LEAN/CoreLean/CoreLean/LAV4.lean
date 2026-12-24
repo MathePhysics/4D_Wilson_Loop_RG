@@ -1,6 +1,21 @@
-import CoreLean.LAV3
-import CoreLean.LAOldConstituents
-import CoreLean.LAKBounds
+module
+
+public import CoreLean.LAKBounds
+public import CoreLean.LAA2Holo
+public import CoreLean.LACentres
+public import CoreLean.LAConsTermLocal
+public import CoreLean.LACubeChartConfig
+public import CoreLean.LACubeScaleSites
+public import CoreLean.LACubeTQTransport
+public import CoreLean.LAPairQY
+public import CoreLean.LAStepTerms
+public import CoreLean.LAVpairSplit
+public import CoreLean.SecondEntry1
+public import CoreLean.LAOldConstituents
+public import CoreLean.LASrcTransport
+public import CoreLean.LAV1
+
+@[expose] public section
 
 /-! # `prop:localised-action`(v): the functions of the constituents vanish at the zero field, and no bond of `𝖻(𝒪)`
 has its point in a union which does not meet `𝒪`

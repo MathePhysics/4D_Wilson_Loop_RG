@@ -1,6 +1,10 @@
-import CoreLean.RetainedVariationalProblem
-import CoreLean.RetainedGaugeTruncation
-import CoreLean.RetainedChainTransport
+module
+
+public import CoreLean.RetainedVariationalProblem
+public import CoreLean.RetainedGaugeTruncation
+public import CoreLean.RetainedChainTransport
+
+@[expose] public section
 
 /-! The data extension across one step of the retained domain sequence. -/
 

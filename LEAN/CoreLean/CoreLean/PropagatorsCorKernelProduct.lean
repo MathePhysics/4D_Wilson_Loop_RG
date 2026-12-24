@@ -1,5 +1,9 @@
-import CoreLean.PropagatorsCorRightKernel
-import CoreLean.WalkDirichletProjectionDiff
+module
+
+public import CoreLean.PropagatorsCorRightKernel
+public import CoreLean.WalkDirichletProjectionDiff
+
+@[expose] public section
 
 /-! Physical kernels for the three factors of the Dirichlet projection. -/
 

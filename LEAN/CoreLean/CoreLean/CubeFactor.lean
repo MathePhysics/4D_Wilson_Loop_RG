@@ -1,4 +1,8 @@
-import CoreLean.CubeProdClose
+module
+
+public import CoreLean.CubeProdClose
+
+@[expose] public section
 
 /-! # `prop:cube-gauge`, CG8b: the factorisation `w = w_rw_c`
 
@@ -97,7 +101,7 @@ theorem cube_w_inv (G : GaugeGroup N) (hGc : IsClosed G.mats) (h : ℕ) (hh : 1 
   have hP := (hField T hTh hL hRM (fun _ _ => 1) 0 𝔥 0 le_rfl (by rw [mul_zero]; exact hcS.le)
     (fun μ x => G.carrier.one_mem) (fun j _ μ ν y _ _ => by
       rw [show plaq ((fun _ _ => 1) : Config N (SequenceAverages.N0 T)) μ ν y = 1 from plaq_one μ ν y,
-        Units.val_one, sub_self, RegularAverages.hs_zero']
+        Units.val_one, sub_self, CoreLean.SupportCont.hs_zero]
       positivity) hsz).1
   have hprin := hP.principal x
   simp only [smul_zero, AverageHolo.moveC_zero] at hprin

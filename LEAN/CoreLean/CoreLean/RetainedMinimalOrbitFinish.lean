@@ -1,5 +1,9 @@
-import CoreLean.RetainedMinimalOrbitInduction
-import CoreLean.RetainedMinimalOrbitUniqueness
+module
+
+public import CoreLean.RetainedMinimalOrbitInduction
+public import CoreLean.RetainedMinimalOrbitUniqueness
+
+@[expose] public section
 
 /-! The action comparison and uniqueness at the last ascent. -/
 namespace CoreLean.RetainedVariational

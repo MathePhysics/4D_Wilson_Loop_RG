@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.Lattice
+module
+
+public import CoreLean.WilsonLoop.Lattice
+
+@[expose] public section
 
 /-!
 # The assumptions on the gauge group and the representation constant

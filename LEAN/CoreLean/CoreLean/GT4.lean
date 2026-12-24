@@ -1,4 +1,8 @@
-import CoreLean.GT3
+module
+
+public import CoreLean.GT3
+
+@[expose] public section
 
 /-! # `lem:g-walks`: `𝒯⁵_{□,κ} = D_κT₅𝒢_□`, the read-out in the given blocks and the sum against `𝒢_□`
 

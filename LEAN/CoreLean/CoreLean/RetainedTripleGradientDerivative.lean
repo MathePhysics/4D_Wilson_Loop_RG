@@ -1,4 +1,8 @@
-import CoreLean.RetainedTripleGradientBounds
+module
+
+public import CoreLean.RetainedTripleGradientBounds
+
+@[expose] public section
 
 /-! Differentiation of the retained layer traces in the triple gradient. -/
 

@@ -1,4 +1,8 @@
-import CoreLean.RegionalAverageFluctuation
+module
+
+public import CoreLean.RegionalAverageFluctuation
+
+@[expose] public section
 
 /-! Passing the fine row bounds to the multiscale averaging chart. -/
 

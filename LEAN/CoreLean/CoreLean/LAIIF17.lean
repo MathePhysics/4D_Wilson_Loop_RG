@@ -1,5 +1,9 @@
-import CoreLean.LAIIF12
-import CoreLean.LABox3
+module
+
+public import CoreLean.LABox3
+public import CoreLean.LAIIF12
+
+@[expose] public section
 
 /-! # The representatives of the cubes at transported critical data
 
@@ -36,11 +40,11 @@ theorem restrictRep_push {X : Set (Tor (ellT G.T.L G.T.mT))} {X' : Set (Tor (ell
     (hXX : fineSet G.T X ⊆ G.X) (hXX' : G.τ.map '' fineSet G.T X = fineSet G.T' X')
     (U₀ : Config N (SequenceAverages.N0 G.T)) (F : Form1 N (SequenceAverages.N0 G.T))
     (U₀t : Config N (SequenceAverages.N0 G.T')) (Ft : Form1 N (SequenceAverages.N0 G.T'))
-    (hU : ∀ μ x, x ∈ bondsOf (fineSet G.T X) μ → U₀t μ (G.τ.map x) = U₀ μ x)
-    (hF : ∀ μ x, x ∈ bondsOf (fineSet G.T X) μ → Ft μ (G.τ.map x) = F μ x) :
+    (hU : ∀ μ x, x ∈ bondsOf (fineSet G.T X) μ → U₀t (G.τ.σ μ) (G.τ.map x) = U₀ μ x)
+    (hF : ∀ μ x, x ∈ bondsOf (fineSet G.T X) μ → Ft (G.τ.σ μ) (G.τ.map x) = F μ x) :
     ((restrictSupport G.T' (fineSet G.T' X') U₀t, restrictForm G.T' X' Ft) : PairOn (N := N) G.T' X') =
       pairPush hXX hXX' ((restrictSupport G.T (fineSet G.T X) U₀, restrictForm G.T X F) : PairOn (N := N) G.T X) := by
-  have hpre : ∀ (μ : Fin 4) (y : Site (SequenceAverages.N0 G.T')), y ∈ bondsOf (fineSet G.T' X') μ →
+  have hpre : ∀ (μ : Fin 4) (y : Site (SequenceAverages.N0 G.T')), y ∈ bondsOf (fineSet G.T' X') (G.τ.σ μ) →
       ∃ x, x ∈ bondsOf (fineSet G.T X) μ ∧ G.τ.map x = y := fun μ y hy => by
     rw [← hXX'] at hy
     obtain ⟨x, hx, rfl⟩ := hy.1
@@ -48,22 +52,24 @@ theorem restrictRep_push {X : Set (Tor (ellT G.T.L G.T.mT))} {X' : Set (Tor (ell
   refine Prod.ext ?_ ?_
   · funext b'
     obtain ⟨⟨μ, y⟩, hy⟩ := b'
+    obtain ⟨μ, rfl⟩ := G.τ.σ.surjective μ
     obtain ⟨x, hxb, rfl⟩ := hpre μ y hy
     have hv := G.scv_pushTo hXX hXX' (restrictSupport G.T (fineSet G.T X) U₀) μ x hxb
-    have hb' : (μ, G.τ.map x) ∈ supportBondSet G.T' (fineSet G.T' X') := hy
+    have hb' : (G.τ.σ μ, G.τ.map x) ∈ supportBondSet G.T' (fineSet G.T' X') := hy
     have hb : (μ, x) ∈ supportBondSet G.T (fineSet G.T X) := hxb
     unfold supportedConfigValue at hv
     rw [dif_pos hb', dif_pos hb] at hv
-    show restrictSupport G.T' (fineSet G.T' X') U₀t ⟨(μ, G.τ.map x), hy⟩ =
-      G.pushTo hXX hXX' (restrictSupport G.T (fineSet G.T X) U₀) ⟨(μ, G.τ.map x), hb'⟩
+    show restrictSupport G.T' (fineSet G.T' X') U₀t ⟨(G.τ.σ μ, G.τ.map x), hy⟩ =
+      G.pushTo hXX hXX' (restrictSupport G.T (fineSet G.T X) U₀) ⟨(G.τ.σ μ, G.τ.map x), hb'⟩
     rw [hv]
     exact hU μ x hxb
   · funext b'
     obtain ⟨⟨μ, y⟩, hy⟩ := b'
+    obtain ⟨μ, rfl⟩ := G.τ.σ.surjective μ
     obtain ⟨x, hxb, rfl⟩ := hpre μ y hy
     have hxX := hXX hxb.1
-    show Ft μ (G.τ.map x) =
-      G.τ.transportF1 (fineSet G.T X) (formValue G.T X (restrictForm G.T X F)) μ (G.τ.map x)
+    show Ft (G.τ.σ μ) (G.τ.map x) =
+      G.τ.transportF1 (fineSet G.T X) (formValue G.T X (restrictForm G.T X F)) (G.τ.σ μ) (G.τ.map x)
     rw [transportF1_apply_map hxX hxb.1]
     have hb : (μ, x) ∈ supportBondSet G.T (fineSet G.T X) := hxb
     unfold formValue
@@ -85,9 +91,9 @@ theorem cubeRep_transported {GG : GaugeGroup N} {hG : GG.LieInput} {Q : PairSett
     (UY U₀ : Config N (SequenceAverages.N0 G.T)) (F : Form1 N (SequenceAverages.N0 G.T))
     (UYt U₀t : Config N (SequenceAverages.N0 G.T')) (Ft : Form1 N (SequenceAverages.N0 G.T'))
     (hUY : ∀ x ∈ fineSet G.T X, ∀ w : Fin 4 → ℤ, (∀ i, |w i| ≤ 4) →
-      ofs x w ∈ G.X ∧ ∀ μ, UYt μ (G.τ.map (ofs x w)) = UY μ (ofs x w))
-    (hU₀ : ∀ μ x, x ∈ bondsOf (fineSet G.T X) μ → U₀t μ (G.τ.map x) = U₀ μ x)
-    (hF : ∀ μ x, x ∈ bondsOf (fineSet G.T X) μ → Ft μ (G.τ.map x) = F μ x)
+      ofs x w ∈ G.X ∧ ∀ μ, UYt (G.τ.σ μ) (G.τ.map (ofs x w)) = UY μ (ofs x w))
+    (hU₀ : ∀ μ x, x ∈ bondsOf (fineSet G.T X) μ → U₀t (G.τ.σ μ) (G.τ.map x) = U₀ μ x)
+    (hF : ∀ μ x, x ∈ bondsOf (fineSet G.T X) μ → Ft (G.τ.σ μ) (G.τ.map x) = F μ x)
     (hrep : CubePairRep Q j hjk X α₀ α₁ (restrictPair G.T X UY (current (aC G.T) hG UY))
       (restrictSupport G.T (fineSet G.T X) U₀) (restrictForm G.T X F))
     (hdd : DerivedHypotheses G.S' hG Q'.P Q'.mc j hjk' Q'.mc_le Q'.m₁_le X'

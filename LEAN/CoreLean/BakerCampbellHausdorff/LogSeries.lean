@@ -1,5 +1,9 @@
-import Mathlib.Analysis.Analytic.OfScalars
-import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+module
+
+public import Mathlib.Analysis.Analytic.OfScalars
+public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+
+@[expose] public section
 
 /-!
 # The logarithm series in a Banach algebra

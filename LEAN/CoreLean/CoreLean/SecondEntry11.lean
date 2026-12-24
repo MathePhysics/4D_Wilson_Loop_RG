@@ -1,4 +1,8 @@
-import CoreLean.SecondEntry10
+module
+
+public import CoreLean.SecondEntry10
+
+@[expose] public section
 
 /-! # `lem:second-entry`, SE11: the families of `G` and of the divergence walks read the configuration only
 

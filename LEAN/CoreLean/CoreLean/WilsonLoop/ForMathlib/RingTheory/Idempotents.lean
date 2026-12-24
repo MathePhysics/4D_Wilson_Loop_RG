@@ -1,5 +1,9 @@
-import Mathlib.RingTheory.Idempotents
-import CoreLean.WilsonLoop.ForMathlib.Algebra.DirectSum.LinearMap
+module
+
+public import Mathlib.RingTheory.Idempotents
+public import CoreLean.WilsonLoop.ForMathlib.Algebra.DirectSum.LinearMap
+
+@[expose] public section
 
 /-!
 # Complete orthogonal idempotents: sums over fibres, and the decomposition of a module

@@ -1,8 +1,12 @@
-import CoreLean.RetainedMinimalOrbitCover
-import CoreLean.RetainedDataExtensionStatement
-import CoreLean.RetainedCriticalRegularVariation
-import CoreLean.RetainedVariationalDataCovariance
-import CoreLean.RetainedStraddlingRegularity
+module
+
+public import CoreLean.RetainedMinimalOrbitCover
+public import CoreLean.RetainedDataExtensionStatement
+public import CoreLean.RetainedCriticalRegularVariation
+public import CoreLean.RetainedVariationalDataCovariance
+public import CoreLean.RetainedStraddlingRegularity
+
+@[expose] public section
 
 /-! The top-scale plaquettes of the critical field that are represented
 by the prescribed data. -/
@@ -64,7 +68,7 @@ theorem critical_regular_exterior_data_bond_layer (S : SeqDom)
   · exact hChild (x + unit _ i) hOut' hNear' p
       (bp_is_next_bm S hn hRoom x i p right)
 
-private theorem criticalRegular_near_data_edge (S : SeqDom) (U : Cfg[S])
+theorem criticalRegular_near_data_edge (S : SeqDom) (U : Cfg[S])
     (hRM : 2 * S.L ≤ S.R * S.L ^ S.mM)
     {j : ℕ} (hj : j ≤ S.k) (i : Fin 4) (x : Level[S, j])
     (hOut : levelPoint S j x ∉ S.Ω (j + 1))
@@ -182,7 +186,7 @@ theorem critical_regular_layer_data_plaquette_on (S : SeqDom) (V : LBond S → M
   classical
   by_cases hDir : i = k
   · subst k
-    rw [plaq_self, Units.val_one, sub_self, hs_zero']
+    rw [plaq_self, Units.val_one, sub_self, CoreLean.SupportCont.hs_zero]
     exact hε
   have hCorner (a b : Bool) : levelPoint S j (dataCorner S j i k x a b) ∈ S.Γ j := by
     apply fun h => (hP _ h).1
@@ -470,7 +474,7 @@ theorem critical_regular_top_plaquettes_on [NeZero N] (G : GaugeGroup N)
   intro i k x hP
   by_cases hik : i = k
   · subst k
-    rw [plaq_self, Units.val_one, sub_self, hs_zero']
+    rw [plaq_self, Units.val_one, sub_self, CoreLean.SupportCont.hs_zero]
     exact mul_nonneg (by positivity) hε
   have hCorner (a b : Bool) : dataCorner S (n + 1) i k x a b ∈ P := by
     cases a <;> cases b

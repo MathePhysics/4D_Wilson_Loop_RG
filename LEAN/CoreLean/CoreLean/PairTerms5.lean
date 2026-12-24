@@ -1,5 +1,9 @@
-import CoreLean.PairTerms4
-import CoreLean.BlockHolonomies
+module
+
+public import CoreLean.BlockHolonomies
+public import CoreLean.PairTerms4
+
+@[expose] public section
 
 /-! # `lem:pair-terms`(i): the number `𝗓_c` of a bond as a function of the pair
 

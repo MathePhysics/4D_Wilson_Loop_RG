@@ -1,13 +1,17 @@
-import CoreLean.TW11
-import CoreLean.BlockInverseIV
-import CoreLean.BlockWalksIII
-import CoreLean.WalkScalarDirichletLocality
-import CoreLean.SFFineLocal
-import CoreLean.LocalUnitsAverages
-import CoreLean.WalkUnitsL2WDD
-import CoreLean.SFHolderGrad
-import CoreLean.FF3
-import CoreLean.SFFarTerm
+module
+
+public import CoreLean.TW11
+public import CoreLean.BlockInverseIV
+public import CoreLean.BlockWalksIII
+public import CoreLean.WalkScalarDirichletLocality
+public import CoreLean.SFFineLocal
+public import CoreLean.LocalUnitsAverages
+public import CoreLean.WalkUnitsL2WDD
+public import CoreLean.SFHolderGrad
+public import CoreLean.FF3
+public import CoreLean.SFFarTerm
+
+@[expose] public section
 
 /-! # `lem:transposed-walks`(iii): the unit at a configuration, the constraint pieces, the Hölder modulus of `h_□²`
 

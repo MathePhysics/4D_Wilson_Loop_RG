@@ -1,6 +1,10 @@
-import Mathlib.MeasureTheory.Integral.Prod
-import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral
-import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.ProductPi
+module
+
+public import Mathlib.MeasureTheory.Integral.Prod
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.ProductPi
+
+@[expose] public section
 
 /-!
 # Reflection positivity for a product of probability measures

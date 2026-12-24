@@ -7,7 +7,11 @@ three terms of `eq:local-representation` change by at most `2‖F₀‖_∞|z - 
 shortest path: `norm_sub_le_l1`) and `C'_S(β)‖F_μ‖_∞|z - z'|₁^β`, `C'_S(β)‖ψ_μu‖_∞|z - z'|₁^β` (`eq:free-first`, third
 bound), with `eq:local-data` (`sup_F0_le`, `sup_Fm_le`, `sup_psiu_le`).
 -/
-import CoreLean.LocalData
+module
+
+public import CoreLean.LocalData
+
+@[expose] public section
 
 open Finset
 

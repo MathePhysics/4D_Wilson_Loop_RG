@@ -1,6 +1,10 @@
-import Mathlib.MeasureTheory.Constructions.BorelSpace.Basic
-import Mathlib.Topology.GDelta.MetrizableSpace
-import Mathlib.Topology.Maps.Proper.Basic
+module
+
+public import Mathlib.MeasureTheory.Constructions.BorelSpace.Basic
+public import Mathlib.Topology.GDelta.MetrizableSpace
+public import Mathlib.Topology.Maps.Proper.Basic
+
+@[expose] public section
 
 /-!
 # The unique points of the sections of a closed relation

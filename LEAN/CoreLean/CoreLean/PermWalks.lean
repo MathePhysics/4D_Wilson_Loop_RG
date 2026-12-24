@@ -1,4 +1,8 @@
-import CoreLean.PermCubes
+module
+
+public import CoreLean.PermCubes
+
+@[expose] public section
 
 /-! # The walks under `θ_σ`
 

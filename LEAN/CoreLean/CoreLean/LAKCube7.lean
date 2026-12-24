@@ -1,4 +1,8 @@
-import CoreLean.LAKCube6
+module
+
+public import CoreLean.LAKCube6
+
+@[expose] public section
 
 /-! # The map of the contributing terms of `𝖪_□` is injective
 
@@ -83,7 +87,7 @@ theorem cube_pair_data {j : ℕ} {z : Site (SequenceAverages.N0 G.T)}
     show G.S.ef z ∈ cell (2 * sp G.S.L G.S.k j) (G.S.ef z)
     have hsp0 : 0 < sp G.S.L G.S.k j := by
       have e := WalkFamilies.sp_eq_a0 (S := G.S) j
-      rw [e]; exact mul_pos (pow_pos (by exact_mod_cast G.S.Lpos) _) (a0_pos' G.S)
+      rw [e]; exact mul_pos (pow_pos (by exact_mod_cast G.S.Lpos) _) (CoreLean.SequenceAverages.a0_pos G.S)
     exact mem_cell.2 (by rw [sub_self, norm_zero]; linarith only [hsp0])
   have hz0 : G.T.ef z ∈ cube0 G.S G.n k :=
     near_cube0 G.S hmk k ((set_near_corner G.S OD k hk hτ _ hzc).trans (by linarith only [hs]))

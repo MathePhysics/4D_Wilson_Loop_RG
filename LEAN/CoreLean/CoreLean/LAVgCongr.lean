@@ -1,4 +1,8 @@
-import CoreLean.RemVQuadDef
+module
+
+public import CoreLean.RemVQuadDef
+
+@[expose] public section
 
 /-! # The gauge-fixing part of the potential reads the cube functions at the parameters inside `Y`
 

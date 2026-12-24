@@ -6,10 +6,14 @@
 * `HT_bound` ("`‖H^T𝐉‖_{∞,(-3)} ≤ C_mγ` with `C_m ≔ 4E_QB_gC_inv`"): `H^T𝐉 = 𝒴^{-1}QG_π𝐉` with `‖QG_π𝐉‖ ≤ 2E_Q·2B_gγ`;
 * `Bb_def`, `Bb_ge`: `B_b` the largest of `2√Nγ_b^{-1}`, `C_inv`, `C_H`, `2C_m`, `C_Δ^{(2)}`, `2(C_𝒦 + C₂)B_g`.
 -/
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Linarith
-import Mathlib.Data.Real.Basic
-import Mathlib.Order.MinMax
+module
+
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Data.Real.Basic
+public import Mathlib.Order.MinMax
+
+@[expose] public section
 
 noncomputable section
 

@@ -1,6 +1,10 @@
-import CoreLean.LAHatCube
-import CoreLean.LP4y
-import CoreLean.P3B15
+module
+
+public import CoreLean.LP4y
+public import CoreLean.P3B15
+public import CoreLean.LAHatCube
+
+@[expose] public section
 
 /-! # The geometry of the cubes of the fourth term
 

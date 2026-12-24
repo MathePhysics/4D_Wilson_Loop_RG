@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.Core.RDecomposition
-import CoreLean.WilsonLoop.Core.ROperation
-import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Sum
+module
+
+public import CoreLean.WilsonLoop.Core.RDecomposition
+public import CoreLean.WilsonLoop.Core.ROperation
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Sum
+
+@[expose] public section
 
 /-!
 # The operation `𝐑ϱ` on a density

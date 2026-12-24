@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.Core.StepChangeMeasurability
-import CoreLean.WilsonLoop.Core.StepTermIntegrand
-import CoreLean.WilsonLoop.Core.TermConstruction
+module
+
+public import CoreLean.WilsonLoop.Core.StepChangeMeasurability
+public import CoreLean.WilsonLoop.Core.StepTermIntegrand
+public import CoreLean.WilsonLoop.Core.TermConstruction
+
+@[expose] public section
 
 /-!
 # The new term `T^{(n+1)}` of a region of the step — `lem:step-term`

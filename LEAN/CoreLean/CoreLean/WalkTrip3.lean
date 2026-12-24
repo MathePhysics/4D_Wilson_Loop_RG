@@ -1,4 +1,8 @@
-import CoreLean.WalkProdIdx
+module
+
+public import CoreLean.WalkProdIdx
+
+@[expose] public section
 
 /-! # The products of three families of walks, as explicit objects
 

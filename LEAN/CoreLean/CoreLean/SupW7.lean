@@ -1,4 +1,8 @@
-import CoreLean.SupW6
+module
+
+public import CoreLean.SupW6
+
+@[expose] public section
 
 /-! # The fields of the family `𝒟G'_ω` in the supremum norms
 

@@ -1,4 +1,8 @@
-import CoreLean.ParamMonoB
+module
+
+public import CoreLean.ParamMonoB
+
+@[expose] public section
 
 /-!
 # The function with parameters does not depend on the set with which it is formed, C: the gradient

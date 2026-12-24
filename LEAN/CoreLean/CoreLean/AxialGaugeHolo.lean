@@ -10,7 +10,11 @@ BALABAN_CORE.tex (`7374c382ba1b`), in the abstract form of `AxialGauge.lean`.
   transports; `admissible_holo`: the admissible transformation `u_A` (`lem:admissible-explicit`(iii)) is holomorphic in
   the transports and the site factor `v_j`.
 -/
-import CoreLean.AxialGauge
+module
+
+public import CoreLean.AxialGauge
+
+@[expose] public section
 
 open NormedSpace
 open scoped Matrix.Norms.L2Operator

@@ -13,8 +13,12 @@ components are. So the proof applies word for word"). The proof of `lem:walk-uni
   and `1 + C_h + 5LE_u + 16N_cC_h²L²E_u`); (iii) `vec_units_iii` (`8N_cC_hL + 3N_cC_h²L²`); (iv) `vec_units_iv`
   (`2C_h`, `4C_h`, `6N_cC_h²`); and `consts_le_Cn`: these constants are at most `C_n = 2¹⁰NN_cC_h²L⁶E_u`.
 -/
-import CoreLean.WalkUnitsL2DFD
-import CoreLean.WalkVFacG3
+module
+
+public import CoreLean.WalkUnitsL2DFD
+public import CoreLean.WalkVFacG3
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

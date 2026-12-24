@@ -1,4 +1,8 @@
-import CoreLean.DA4
+module
+
+public import CoreLean.DA4
+
+@[expose] public section
 
 /-! # `lem:remainder-local`, RL4a: the action of a plaquette is Lipschitz in the moving field
 

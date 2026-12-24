@@ -1,9 +1,13 @@
-import Mathlib.Probability.Distributions.Gaussian.Multivariate
-import CoreLean.GaussDensity
-import CoreLean.Vendor.GaussianIntegral
-import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.Analytic
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.QuadraticForm.Basic
-import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianForm
+module
+
+public import Mathlib.Probability.Distributions.Gaussian.Multivariate
+public import CoreLean.GaussDensity
+public import CoreLean.Vendor.GaussianIntegral
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.Analytic
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.QuadraticForm.Basic
+public import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianForm
+
+@[expose] public section
 
 /-!
 # The Gaussian measure of a form: bridges to upstream and to `multivariateGaussian`

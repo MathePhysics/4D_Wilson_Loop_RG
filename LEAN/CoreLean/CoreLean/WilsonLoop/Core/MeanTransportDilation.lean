@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.MeanTransport
-import CoreLean.WilsonLoop.Core.MinimiserDilation
+module
+
+public import CoreLean.WilsonLoop.Core.MeanTransport
+public import CoreLean.WilsonLoop.Core.MinimiserDilation
+
+@[expose] public section
 
 /-!
 # The transport rules in two readings of the lattices

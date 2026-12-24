@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.AdEquivariant
-import CoreLean.WilsonLoop.Core.PolarisationFourier
+module
+
+public import CoreLean.WilsonLoop.Core.AdEquivariant
+public import CoreLean.WilsonLoop.Core.PolarisationFourier
+
+@[expose] public section
 
 /-!
 # The polarisation of a composite

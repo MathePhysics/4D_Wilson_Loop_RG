@@ -1,8 +1,12 @@
-import CoreLean.RetainedFluctuationPropagatorPositivityPath
-import CoreLean.RetainedFluctuationPropagatorRealCurrent
-import CoreLean.RetainedFluctuationPropagatorRealChart
-import CoreLean.RetainedLandauOperatorsMovedPlaquettes
-import Mathlib.Topology.Algebra.Module.FiniteDimensionBilinear
+module
+
+public import CoreLean.RetainedFluctuationPropagatorPositivityPath
+public import CoreLean.RetainedFluctuationPropagatorRealCurrent
+public import CoreLean.RetainedFluctuationPropagatorRealChart
+public import CoreLean.RetainedLandauOperatorsMovedPlaquettes
+public import Mathlib.Topology.Algebra.Module.FiniteDimensionBilinear
+
+@[expose] public section
 
 /-! Positivity transported from the real background along the admissible field chart. -/
 

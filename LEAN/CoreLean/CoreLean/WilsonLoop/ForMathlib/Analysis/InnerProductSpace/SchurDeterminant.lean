@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Compression
-import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.NormDet
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Determinant
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Compression
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.NormDet
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Determinant
+
+@[expose] public section
 
 /-!
 # The Schur determinant formula along a surjection — Gaussian integrals in stages

@@ -12,8 +12,12 @@ theorem). Several complex variables enter only through these compositions; no th
   `siteFactor_analyticAt`, `relAvg_analyticAt`, `trans_moveC_analyticAt`.
 * `relLog_analyticAt`: the analyticity of `B ↦ (1/i)log𝓜_𝐔(B)(c)` at `0`.
 -/
-import CoreLean.RelativeAverageLinear
-import CoreLean.GroupMeanAnalytic
+module
+
+public import CoreLean.RelativeAverageLinear
+public import CoreLean.GroupMeanAnalytic
+
+@[expose] public section
 
 open Matrix NormedSpace Filter Topology
 open scoped Matrix.Norms.L2Operator
@@ -69,10 +73,6 @@ lemma moveC_analyticAt (V : Config N n) (B₀ : Fin 4 → Site n → Mat) (μ : 
       (ContinuousLinearMap.proj (R := ℂ) (φ := fun _ : Fin 4 => Site n → Mat) μ)).analyticAt B₀
   simp only [moveC, Units.val_mul, expU_val]
   exact ((exp_analytic _).comp_of_eq (h1.fun_const_smul (c := Complex.I)) rfl).fun_mul analyticAt_const
-
-lemma moveC_hVa (V : Config N n) (B₀ : Fin 4 → Site n → Mat) :
-    ∀ μ z, AnalyticAt ℂ (fun B : Fin 4 → Site n → Mat => (((moveC V B) μ z : GLN) : Mat)) B₀ :=
-  fun μ z => moveC_analyticAt V B₀ μ z
 
 /-- The exponents of the transports are analytic where the quotients lie in the domain of `Log`. -/
 theorem expsG_analyticAt (V : E → Config N n) {p₀ : E}
@@ -156,7 +156,7 @@ theorem relAvg_analyticAt (V : E → Config N n) (B : E → Fin 4 → Site n →
 lemma trans_moveC_analyticAt {V : Config N n} {y : Site n} {h : ℕ} {B₀ : Fin 4 → Site n → Mat}
     (hg : GoodAt (moveC V B₀) y h) (x : Pts h) :
     AnalyticAt ℂ (fun B => ((trans (moveC V B) y h x : GLN) : Mat)) B₀ :=
-  trans_analyticAt (fun B => moveC V B) (moveC_hVa V B₀) y h x (hg.1 x) ((hg.2 x).trans (by norm_num))
+  trans_analyticAt (fun B => moveC V B) (CoreLean.RelativeAverage.moveC_analyticAt V B₀) y h x (hg.1 x) ((hg.2 x).trans (by norm_num))
 
 /-- **`prop:relative-average`(i): `B ↦ (1/i)log𝓜_𝐔(B)(c)` is analytic at `0`**, at a background which satisfies the
 conditions at both ends of the bond and on its loops. -/
@@ -168,7 +168,7 @@ theorem relLog_analyticAt {V : Config N n} {y : Site n} {μ : Fin 4} {h : ℕ} (
       (fun x => analyticAt_const) (fun x => by simp [moveC_zero])
     exact trans_moveC_analyticAt (B₀ := 0) (by rw [moveC_zero]; exact hy') x
   have hMA : AnalyticAt ℂ (fun B => ((avgM (moveC V B) y μ h : GLN) : Mat)) 0 :=
-    avgM_analyticAt (fun B => moveC V B) (moveC_hVa V 0) y μ h (by rw [moveC_zero]; exact hl)
+    avgM_analyticAt (fun B => moveC V B) (CoreLean.RelativeAverage.moveC_analyticAt V 0) y μ h (by rw [moveC_zero]; exact hl)
   have hR := relAvg_analyticAt (fun _ => V) (fun B => B) y μ h (hv y hg) (hv _ hg') hMA analyticAt_const
   have hdom : ‖((relAvg V 0 y μ h : GLN) : Mat) - 1‖ < 1 := by simp [relAvg_zero]
   have hL := analyticOnNhd_LogM (N := N) _ hdom

@@ -1,6 +1,10 @@
-import CoreLean.WalkVectorDirichletWideOneSidedHolder
-import CoreLean.WalkVectorDirichletWideMixedRemainder
-import CoreLean.WalkVectorDirichletHolderSum
+module
+
+public import CoreLean.WalkVectorDirichletWideOneSidedHolder
+public import CoreLean.WalkVectorDirichletWideMixedRemainder
+public import CoreLean.WalkVectorDirichletHolderSum
+
+@[expose] public section
 
 /-! The mixed first approximation from the wide-field hypotheses. -/
 

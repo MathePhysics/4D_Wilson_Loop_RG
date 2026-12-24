@@ -1,4 +1,8 @@
-import CoreLean.NearTorusCube
+module
+
+public import CoreLean.NearTorusCube
+
+@[expose] public section
 
 /-! # The configurations of the two charts at the data of the torus configuration
 

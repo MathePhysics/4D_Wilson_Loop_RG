@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.Cluster.ClusterGas
-import CoreLean.WilsonLoop.ForMathlib.Algebra.Periodic
-import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecificLimits.Normed
+module
+
+public import CoreLean.WilsonLoop.Cluster.ClusterGas
+public import CoreLean.WilsonLoop.ForMathlib.Algebra.Periodic
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecificLimits.Normed
+
+@[expose] public section
 
 /-!
 # The line and corner coefficients

@@ -1,4 +1,8 @@
-import CoreLean.LP4x
+module
+
+public import CoreLean.LP4x
+
+@[expose] public section
 
 /-! # `lem:layer-pair`(iv), LP4Ga: the transports of the moved levels lie in `G^c`
 

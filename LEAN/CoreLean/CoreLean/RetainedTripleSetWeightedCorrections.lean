@@ -1,7 +1,11 @@
-import CoreLean.RetainedTripleSetRemainderTranspose
-import CoreLean.RetainedTripleGradientDerivative
-import CoreLean.RetainedTripleLinearisingTranspose
-import CoreLean.RetainedDivergenceFixedCubicTranspose
+module
+
+public import CoreLean.RetainedTripleSetRemainderTranspose
+public import CoreLean.RetainedTripleGradientDerivative
+public import CoreLean.RetainedTripleLinearisingTranspose
+public import CoreLean.RetainedDivergenceFixedCubicTranspose
+
+@[expose] public section
 
 /-! Inversion of the transposed linearising equation on the selected rows. -/
 

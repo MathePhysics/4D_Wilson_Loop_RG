@@ -1,6 +1,10 @@
-import CoreLean.AnalyticSeries
-import CoreLean.AverageHoloLogRel
-import CoreLean.WilsonLoop.Core.WalkParameters
+module
+
+public import CoreLean.AnalyticSeries
+public import CoreLean.AverageHoloLogRel
+public import CoreLean.WilsonLoop.Core.WalkParameters
+
+@[expose] public section
 
 /-!
 # The holomorphy and the covariance of an operator with parameters —
@@ -163,7 +167,7 @@ theorem analyticAt_walkParam {X : Type*} [NormedAddCommGroup X] [NormedSpace ℂ
     {s : X → Tor (ellT S.L S.mT) → ℂ} {x : X} (hs : ∀ c, AnalyticAt ℂ (fun x ↦ s x c) x)
     (m n : ℕ) (Yc : Set (Tor (ellT S.L S.mT))) (ω : RWalk hD RW) :
     AnalyticAt ℂ (fun x ↦ walkParam m n Yc (s x) ω) x := by
-  simp_rw [walkParam_eq_prod]
+  simp_rw [walkParam_eq_prod_cubes]
   exact Finset.analyticAt_fun_prod _ fun c _ ↦ hs c
 
 end CoreLean.WalkFamilies

@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.Core.StepUnitData
+module
+
+public import CoreLean.WilsonLoop.Core.StepUnitData
+
+@[expose] public section
 
 /-!
 # The setting of a step and the points of a step

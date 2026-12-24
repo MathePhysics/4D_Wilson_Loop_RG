@@ -1,5 +1,9 @@
-import CoreLean.ContractedCoarse
-import CoreLean.WilsonLoop.Core.Localisation
+module
+
+public import CoreLean.ContractedCoarse
+public import CoreLean.WilsonLoop.Core.Localisation
+
+@[expose] public section
 
 /-!
 # Connected components and the linear size of a union of cubes
@@ -49,7 +53,7 @@ components, as in the Core.
 * `CoreLean.WilsonLoop.CubeGrid.linSizeRel_of_isConn`: for a connected union the linear size is
   the infimum `CoreLean.Contracted.Grid.d` of `CoreLean`; `CubeGrid.linSize_eq_size`: it is then
   upstream's `CoreLean.size` of `lem:cube-count`.
-* `CoreLean.Contracted.Grid.d_congr`: the linear size of a grid depends only on the side of its
+* `CoreLean.Contracted.Grid.d_congr_grid`: the linear size of a grid depends only on the side of its
   cubes and their number per direction.
 -/
 
@@ -236,8 +240,8 @@ end Cubes
 torus `(ℝ / s N ℤ)⁴` in the place of the pair `(s, N)`: the definition unfolded, with the cubes
 of side `a` centred at the points `a c`.  It mirrors `CoreLean.Contracted.Grid.d`
 (`ContractedGrid.lean:581`, with `cost`, `Adm`, `seg` and `ball` there) and is used only to see
-that `d` depends on `(s, N)` through `s N` (`CoreLean.Contracted.Grid.d_congr`). -/
-private noncomputable def dOfPeriod (p a : ℝ) {m : ℕ} (X D : Finset (Fin 4 → ZMod m)) : ℝ :=
+that `d` depends on `(s, N)` through `s N` (`CoreLean.Contracted.Grid.d_congr_grid`). -/
+noncomputable def dOfPeriod (p a : ℝ) {m : ℕ} (X D : Finset (Fin 4 → ZMod m)) : ℝ :=
   let ball : (Fin 4 → ZMod m) → Set (Fin 4 → AddCircle p) := fun c ↦
     Metric.closedBall (fun ν ↦ ((a * ((c ν).val : ℝ) : ℝ) : AddCircle p)) (a / 2)
   let seg : Contracted.Seg → Set (Fin 4 → AddCircle p) := fun σ ↦
@@ -252,7 +256,7 @@ private noncomputable def dOfPeriod (p a : ℝ) {m : ℕ} (X D : Finset (Fin 4 �
 `(s, N, a, m)` and `(s', N', a', m)` of the tori `(ℝ / s N ℤ)⁴` and `(ℝ / s' N' ℤ)⁴` with the same
 number `m` of cubes per direction and the same side `a = a'` have the same
 `CoreLean.Contracted.Grid.d`; the periods agree, `s N = a m = s' N'`. -/
-theorem _root_.CoreLean.Contracted.Grid.d_congr {s s' : ℝ} {N N' m : ℕ} {a a' : ℝ}
+theorem _root_.CoreLean.Contracted.Grid.d_congr_grid {s s' : ℝ} {N N' m : ℕ} {a a' : ℝ}
     {ha : 0 < a} {ha' : 0 < a'} {hP : a * m = s * N} {hP' : a' * m = s' * N'}
     {hm hm' : NeZero m} (e : a = a') (X D : Finset (Fin 4 → ZMod m)) :
     (⟨s, N, a, m, ha, hP, hm⟩ : Contracted.Grid).d X D =
@@ -308,7 +312,7 @@ variable (g) in
 theorem linSize_eq_size {X : Finset g.Idx} (hX : Cubes.IsConn X) :
     g.linSize X = size g.side g.num X := by
   rw [linSize_of_isConn hX, ← Contracted.Grid.d_empty_eq_size _ _ (by exact_mod_cast g.side_pos)]
-  exact Contracted.Grid.d_congr rfl X ∅
+  exact Contracted.Grid.d_congr_grid rfl X ∅
 
 end CubeGrid
 

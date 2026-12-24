@@ -10,9 +10,13 @@ contribute `0`; and the sum over the cubes counts each source point at most `48`
 
 * `nrmD_EB_le`, `RCterm_eq`, `RC_term_E`, `RCtot`, `RC_E_total`.
 -/
-import CoreLean.WalkRCComm2
-import CoreLean.WalkBlockIdentityFine
-import CoreLean.WalkCount
+module
+
+public import CoreLean.WalkRCComm2
+public import CoreLean.WalkBlockIdentityFine
+public import CoreLean.WalkCount
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

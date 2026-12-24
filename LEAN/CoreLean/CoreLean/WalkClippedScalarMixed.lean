@@ -1,6 +1,10 @@
-import CoreLean.WalkScalarRemainderNorm
-import CoreLean.WalkGpTKerD
-import CoreLean.WalkUnitsL2SW2
+module
+
+public import CoreLean.WalkScalarRemainderNorm
+public import CoreLean.WalkGpTKerD
+public import CoreLean.WalkUnitsL2SW2
+
+@[expose] public section
 
 /-! The mixed derivative of a scalar factor on a clipped cube. -/
 
@@ -19,7 +23,7 @@ private theorem Dd_gauge_of_support (D : Set Fine) (U V : Config N (SequenceAver
     Dd b U κ (fun z => Ad (u z) (w z)) x = Ad (u x) (Dd b V κ w x) := by
   by_cases hx : x ∈ D
   · exact Dd_gauge_at b U V u κ x (hbond κ x (mem_nearD_of_mem hx))
-      (hbond κ _ (mem_nearD_sub hx κ)) w
+      (hbond κ _ (CoreLean.SFBounds.sub_unit_mem_nearD hx κ)) w
   by_cases hs : x + sh b κ ∈ D
   · cases b
     · have hsub : x - unit _ κ ∈ D := by simpa [sh, sub_eq_add_neg] using hs
@@ -58,7 +62,7 @@ theorem clipped_scalar_source_in_frame (D : Set Fine)
     intro z hz
     exact congrArg (fun Z : Mat => (h z : ℂ) • Z)
       (AdInv_Dd (T := T) b U V u ν z (hbond ν z (mem_nearD_of_mem hz))
-        (hbond ν _ (mem_nearD_sub hz ν)) f)
+        (hbond ν _ (CoreLean.SFBounds.sub_unit_mem_nearD hz ν)) f)
   have hG (w : Fine → Mat) : G (piD D w) = G w := cinv_P (piD_idem D) w
   exact (hG (hmul h a)).symm.trans ((congrArg G hsrc).trans (hG (hmul h a')))
 

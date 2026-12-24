@@ -1,6 +1,10 @@
-import CoreLean.ParameterWalks
-import CoreLean.SummationMeasure
-import CoreLean.WilsonLoop.Core.WalkParameterCubes
+module
+
+public import CoreLean.ParameterWalks
+public import CoreLean.SummationMeasure
+public import CoreLean.WilsonLoop.Core.WalkParameterCubes
+
+@[expose] public section
 
 /-!
 # The bound of the parameter of a walk — `lem:parameter-walks`, `eq:parameter-walks`
@@ -275,9 +279,9 @@ theorem norm_ef_sub_lt {m n : ℕ} {c : Tor (ellT S.L S.mT)}
     ‖S.ef x ν - c ν‖ < piSide (S := S) m n / 2 := by
   have hle := mem_cell.1 hx
   have hne : ‖S.ef x - c‖ ≠ piSide (S := S) m n / 2 := by
-    rw [piSide_eq]
+    rw [piSide_eq_sp]
     exact not_mem_boundary (Lattices.sp_pos S.Lpos 0) (M_pos S.Lpos 0)
-      (ellT_eq S.Lpos (Nat.zero_le _)) S.L_odd.pow rfl (S.ef_mem_TL0 x) (by rwa [piSide_eq] at hc)
+      (ellT_eq S.Lpos (Nat.zero_le _)) S.L_odd.pow rfl (S.ef_mem_TL0 x) (by rwa [piSide_eq_sp] at hc)
   exact (coord_le (S.ef x - c) ν).trans_lt (lt_of_le_of_ne hle hne)
 
 /-- If the side `Ma_n` is larger than the torus, the points of the lattice of `π_n` have the
@@ -330,7 +334,7 @@ theorem norm_walkParam_le {m n : ℕ} (hL : 28 ≤ S.L)
   · -- the grid `π_n` of side `Ma_n`, in the units of the torus
     have hside : ellT S.L S.mT =
         ((2 * S.L ^ (S.mT + S.k - (m + n)) : ℕ) : ℝ) * piSide (S := S) m n := by
-      rw [ellT_eq (m := S.mT) S.Lpos (Nat.zero_le S.k), piSide_eq, ← mul_assoc]
+      rw [ellT_eq (m := S.mT) S.Lpos (Nat.zero_le S.k), piSide_eq_sp, ← mul_assoc]
       congr 1
       norm_cast
       rw [mul_assoc, ← pow_add]

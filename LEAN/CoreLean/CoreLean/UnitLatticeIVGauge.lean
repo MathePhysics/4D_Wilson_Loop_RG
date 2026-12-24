@@ -1,4 +1,8 @@
-import CoreLean.UnitLatticeIIIFinal
+module
+
+public import CoreLean.UnitLatticeIIIFinal
+
+@[expose] public section
 
 /-! # The proof of `thm:unit-lattice`(iv)(a): the covariance of the Landau operators
 
@@ -396,7 +400,7 @@ lemma dirichletHpi_gauge {V : Config N (SequenceAverages.N0 S)} {u : Site (Seque
 /-- `Ad_{u(c₋)}` preserves the pairing of the layer data. -/
 lemma pairLB_Ad (u : Site (SequenceAverages.N0 S) → GLN) (μ ν : LBond S → Mat) :
     pairLB S N (fun c => Ad (SFCov.uC S u c) (μ c)) (fun c => Ad (SFCov.uC S u c) (ν c)) = pairLB S N μ ν :=
-  SFBounds.wpair_Ad _ _ μ ν
+  CoreLean.SFCov.wpair_Ad _ _ μ ν
 
 /-- **The transposed current is covariant**: `(H_π^T J)(V^u, Ad_uJ) = Ad_{u(c₋)}(H_π^TJ)(V, J)` (`transpose_spec`,
 `dirichletHpi_gauge`, the invariance of both pairings). -/

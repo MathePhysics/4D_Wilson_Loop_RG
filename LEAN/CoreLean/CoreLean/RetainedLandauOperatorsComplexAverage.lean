@@ -1,6 +1,10 @@
-import CoreLean.PairQuadraticProbeLevels
-import CoreLean.RelativeAverageCoreAnalytic
-import CoreLean.PairDirichletLevelData
+module
+
+public import CoreLean.PairQuadraticProbeLevels
+public import CoreLean.RelativeAverageCoreAnalytic
+public import CoreLean.PairDirichletLevelData
+
+@[expose] public section
 
 /-! The complex Lie structure of layer averages at regular relative fields. -/
 

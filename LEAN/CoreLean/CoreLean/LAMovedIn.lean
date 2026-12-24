@@ -1,8 +1,13 @@
-import CoreLean.LADirectHolo
-import CoreLean.LAFieldConfig
-import CoreLean.LAKBounds
-import CoreLean.LACubeHolo
-import CoreLean.DT4d
+module
+
+public import CoreLean.LAFieldConfig
+public import CoreLean.LAKBounds
+public import CoreLean.DT4d
+public import CoreLean.LACubeHolo
+public import CoreLean.HoloOsgood5
+public import CoreLean.LAKActionSum
+
+@[expose] public section
 
 /-! # The pairs at which a constituent of the first kind reads its term
 

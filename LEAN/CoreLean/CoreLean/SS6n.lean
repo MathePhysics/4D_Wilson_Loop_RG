@@ -1,4 +1,8 @@
-import CoreLean.SS6m
+module
+
+public import CoreLean.SS6m
+
+@[expose] public section
 
 /-! # `prop:space-stability`(ii), SS6n: the disc of the moved configuration
 

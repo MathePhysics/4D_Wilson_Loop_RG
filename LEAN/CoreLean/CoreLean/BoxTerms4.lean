@@ -1,4 +1,8 @@
-import CoreLean.BoxTerms3
+module
+
+public import CoreLean.BoxTerms3
+
+@[expose] public section
 
 /-! # `lem:box-terms`(iii): the bonds below the top layer of a box are far from the set of a term
 

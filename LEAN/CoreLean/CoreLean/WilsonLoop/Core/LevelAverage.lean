@@ -1,7 +1,11 @@
-import CoreLean.MomentumTorus
-import CoreLean.WilsonLoop.Core.BlockLineAverage
-import CoreLean.WilsonLoop.Core.MinimalSequence
-import CoreLean.WilsonLoop.Core.PolarisationFourier
+module
+
+public import CoreLean.MomentumTorus
+public import CoreLean.WilsonLoop.Core.BlockLineAverage
+public import CoreLean.WilsonLoop.Core.MinimalSequence
+public import CoreLean.WilsonLoop.Core.PolarisationFourier
+
+@[expose] public section
 
 /-!
 # The average `Q_i = Q_i(id)` of the `1`-forms at the trivial background

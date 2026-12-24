@@ -1,8 +1,12 @@
-import CoreLean.BlockHolonomiesII
-import CoreLean.Hessian
-import CoreLean.SequenceOperators
-import CoreLean.SupportContinuation
-import CoreLean.WilsonLoop.Lattice.ConfigCast
+module
+
+public import CoreLean.BlockHolonomiesII
+public import CoreLean.Hessian
+public import CoreLean.SequenceOperators
+public import CoreLean.SupportContinuation
+public import CoreLean.WilsonLoop.Lattice.ConfigCast
+
+@[expose] public section
 
 /-!
 # Upstream's local predicates along an equality of sizes

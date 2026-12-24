@@ -1,4 +1,8 @@
-import CoreLean.ParamLocF
+module
+
+public import CoreLean.ParamLocF
+
+@[expose] public section
 
 /-!
 # `prop:parameter-field`(iv): the quadratic average on a component

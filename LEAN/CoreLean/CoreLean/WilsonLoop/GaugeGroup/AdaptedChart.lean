@@ -1,8 +1,12 @@
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Determinant
-import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PiSumSplit
-import CoreLean.WilsonLoop.GaugeGroup.HaarDensity
-import CoreLean.WilsonLoop.GaugeGroup.Polish
-import HaarChartDensity.ChangeOfVariables
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Determinant
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PiSumSplit
+public import CoreLean.WilsonLoop.GaugeGroup.HaarDensity
+public import CoreLean.WilsonLoop.GaugeGroup.Polish
+public import HaarChartDensity.ChangeOfVariables
+
+@[expose] public section
 
 /-!
 # The Haar measure in coordinates adapted to a map — change of variables, exponential charts
@@ -206,7 +210,7 @@ theorem measurable_det_of_continuousOn [Finite β] [Finite κ]
 
 /-- The functions on `β` with values in upstream's copy `RetainedUnit.lieSub hG` of `𝔤`, read as
 pairs of functions on `σ` and on `κ` with values in `LieSpace hG`. -/
-private def liftSplit :
+def liftSplit :
     (β → RetainedUnit.lieSub hG) ≃L[ℝ] (σ → LieSpace hG) × (κ → LieSpace hG) :=
   (ContinuousLinearEquiv.piCongrRight fun _ : β ↦ (LieSpace.equivLieSub hG).symm).trans
     (ContinuousLinearEquiv.piSumSplit e ℝ (LieSpace hG))
@@ -224,13 +228,13 @@ private theorem liftSplit_symm_apply_inr (p : (σ → LieSpace hG) × (κ → Li
   simp [liftSplit]
 
 /-- The block-triangular map `(x, y) ↦ (x, T(x, y))`. -/
-private def blockMap (T : (β → LieSpace hG) →L[ℝ] (κ → LieSpace hG)) :
+def blockMap (T : (β → LieSpace hG) →L[ℝ] (κ → LieSpace hG)) :
     ((σ → LieSpace hG) × (κ → LieSpace hG)) →L[ℝ] (σ → LieSpace hG) × (κ → LieSpace hG) :=
   (ContinuousLinearMap.fst ℝ _ _).prod
     (T ∘L (ContinuousLinearEquiv.piSumSplit e ℝ (LieSpace hG)).symm.toContinuousLinearMap)
 
 /-- The derivative of `Φ` in the charts of the library, from the derivative `T` of `M`. -/
-private def chartDeriv (T : (β → LieSpace hG) →L[ℝ] (κ → LieSpace hG)) :
+def chartDeriv (T : (β → LieSpace hG) →L[ℝ] (κ → LieSpace hG)) :
     (β → RetainedUnit.lieSub hG) →L[ℝ] (β → RetainedUnit.lieSub hG) :=
   (liftSplit hG e).symm.toContinuousLinearMap ∘L blockMap hG e T ∘L
     (liftSplit hG e).toContinuousLinearMap

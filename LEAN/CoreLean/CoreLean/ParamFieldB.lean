@@ -1,4 +1,8 @@
-import CoreLean.ParamFieldA
+module
+
+public import CoreLean.ParamFieldA
+
+@[expose] public section
 
 /-!
 # `prop:parameter-field`: the triple along a family of parameters and quadruples

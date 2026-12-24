@@ -1,4 +1,9 @@
-import CoreLean.GridDG30
+module
+
+public import CoreLean.GridCellsPi
+public import CoreLean.GridDG30
+
+@[expose] public section
 
 /-! # `lem:derived-grid-maps`, DG12c: the grid map carries the cubes of `Z^{∼-n}`
 
@@ -65,9 +70,9 @@ theorem cell_tildeNeg_map {a b hZ : ℕ} (hZo : 2 * hZ + 1 = G.S.L ^ (a + b))
   have hs' : piSide (S := G.T') a b = ((2 * hZ + 1 : ℕ) : ℝ) * SequenceAverages.a0 G.T' := by
     rw [piSide_eq_a0, hZo, show G.T'.L = G.S.L from G.hL]
   have hpos : 0 < piSide (S := G.T) a b := by
-    rw [hs]; have := a0_pos' G.T; positivity
+    rw [hs]; have := CoreLean.SequenceAverages.a0_pos G.T; positivity
   have hpos' : 0 < piSide (S := G.T') a b := by
-    rw [hs']; have := a0_pos' G.T'; positivity
+    rw [hs']; have := CoreLean.SequenceAverages.a0_pos G.T'; positivity
   have hM : 0 < 2 * G.T.L ^ (G.T.mT + G.T.k - (a + b)) := by have := G.T.Lpos; positivity
   have hM' : 0 < 2 * G.T'.L ^ (G.T'.mT + G.T'.k - (a + b)) := by have := G.T'.Lpos; positivity
   have hc' : G.cellMap c ∈ Lat (ellT G.T'.L G.T'.mT) (piSide (S := G.T') a b) := by

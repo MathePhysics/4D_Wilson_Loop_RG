@@ -1,4 +1,8 @@
-import CoreLean.RetainedFluctuationPropagatorGauge
+module
+
+public import CoreLean.RetainedFluctuationPropagatorGauge
+
+@[expose] public section
 
 /-! The real range and precision of the retained covariance. -/
 

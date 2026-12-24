@@ -1,5 +1,9 @@
-import CoreLean.CubeTerms2
-import CoreLean.BoxTermsAct1
+module
+
+public import CoreLean.CubeTerms2
+public import CoreLean.BoxTermsAct1
+
+@[expose] public section
 
 /-! # `lem:cube-terms`(i): the bound `eq:cube-box-term`
 

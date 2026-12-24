@@ -1,6 +1,10 @@
-import CoreLean.ActionMoments3
-import CoreLean.ActionIso
-import CoreLean.ActionCoefficientI
+module
+
+public import CoreLean.ActionMoments3
+public import CoreLean.ActionIso
+public import CoreLean.ActionCoefficientI
+
+@[expose] public section
 
 /-! # The coefficient of the action
 

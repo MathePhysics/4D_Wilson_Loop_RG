@@ -1,7 +1,11 @@
-import CoreLean.LAV3
-import CoreLean.LAConsTermLocal
-import CoreLean.RemRowsLocal
-import CoreLean.LAIII39
+module
+
+public import CoreLean.LAConsTermLocal
+public import CoreLean.RemRowsLocal
+public import CoreLean.LAIII39
+public import CoreLean.LAV3
+
+@[expose] public section
 
 /-! # The constituent part of the potential depends on `A` on the bonds of `Y` only
 

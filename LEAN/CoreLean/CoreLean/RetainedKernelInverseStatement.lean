@@ -1,5 +1,9 @@
-import CoreLean.GaugeCoercive
-import CoreLean.PairDirichletLayerGeometry
+module
+
+public import CoreLean.GaugeCoercive
+public import CoreLean.PairDirichletLayerGeometry
+
+@[expose] public section
 
 /-! The physical inverse-entry theorem on determining sites and positive layer bonds. -/
 

@@ -1,8 +1,12 @@
-import CoreLean.DomainSum
-import CoreLean.NearDerivDecay
-import CoreLean.LatticeExpCount
-import CoreLean.RetainedUnitLatticeInverse
-import CoreLean.LocalUnitsCubeGeom
+module
+
+public import CoreLean.DomainSum
+public import CoreLean.NearDerivDecay
+public import CoreLean.LatticeExpCount
+public import CoreLean.RetainedUnitLatticeInverse
+public import CoreLean.LocalUnitsCubeGeom
+
+@[expose] public section
 
 /-! # `prop:polarisation`(i): the geometry of the decay
 

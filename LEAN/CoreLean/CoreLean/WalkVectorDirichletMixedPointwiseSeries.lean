@@ -1,5 +1,9 @@
-import CoreLean.WalkVectorDirichletHolderMixedSeries
-import CoreLean.NeumannSeries
+module
+
+public import CoreLean.WalkVectorDirichletHolderMixedSeries
+public import CoreLean.NeumannSeries
+
+@[expose] public section
 
 /-! Pointwise convergence of the mixed right series. -/
 

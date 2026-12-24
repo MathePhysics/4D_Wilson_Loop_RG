@@ -1,6 +1,8 @@
-import CoreLean.LAIIF21
-import CoreLean.GridDG16
-import CoreLean.GridCellBase
+module
+
+public import CoreLean.LAIIF21
+
+@[expose] public section
 
 /-! # The determining points of corresponding minimal sequences, and the derived minimiser at transported data
 
@@ -52,7 +54,7 @@ theorem Γ_map_iff_M
   by_cases hi : i ≤ m
   · have h1 : InLat G.T.L i x ↔ InLat G.T'.L i (G.τ.map x) := by
       have := G.inLat_ofs_iff (j := i) (by omega) (by omega) (by omega) hx 0
-      rwa [GridMaps.ofs_zero, GridMaps.ofs_zero] at this
+      rwa [show (0 : Fin 4 → ℤ) ∘ G.τ.σ.symm = 0 from rfl, GridMaps.ofs_zero, GridMaps.ofs_zero] at this
     have h2 := inLat_iff (M).Lpos (SequenceAverages.N0_eq (M)) (j := i) x
     have h3 := inLat_iff (M').Lpos (SequenceAverages.N0_eq (M')) (j := i) (G.τ.map x)
     have hT : (M).ef x ∈ (M).TL i ↔ (M').ef (G.τ.map x) ∈ (M').TL i := h2.symm.trans (h1.trans h3)
@@ -74,7 +76,7 @@ theorem hder_transported [NeZero N]
     (hg1 : ∀ y : BPt (M), g (crd G.T 0 y.val.2) = 1)
     (DM : Config N (SequenceAverages.N0 G.T)) (DM' : Config N (SequenceAverages.N0 G.T'))
     (hDM : ∀ μ x, x ∈ bondsOf (G.T.ef ⁻¹' Z) μ → DM μ x = (UY.gauge g) μ x)
-    (hDM' : ∀ μ x, x ∈ bondsOf (G.T.ef ⁻¹' Z) μ → DM' μ (G.τ.map x) = DM μ x) :
+    (hDM' : ∀ μ x, x ∈ bondsOf (G.T.ef ⁻¹' Z) μ → DM' (G.τ.σ μ) (G.τ.map x) = DM μ x) :
     ∃ g' : Site (SequenceAverages.N0 G.T') → (Matrix (Fin N) (Fin N) ℂ)ˣ,
       (∀ y : BPt (M'), g' (crd G.T' 0 y.val.2) = 1) ∧
       ∀ μ x', x' ∈ bondsOf (G.T'.ef ⁻¹' Z') μ → DM' μ x' = ((G.cfgT UY).gauge g') μ x' := by
@@ -85,7 +87,7 @@ theorem hder_transported [NeZero N]
       have hp : y'.val.2 ∈ (M').TL 0 := by
         have := y'.2.2
         exact SFBounds.T_zero_of_mem (M') this.1.2
-      have hef : (M').ef (G.τ.map x) = y'.val.2 := by rw [hxe]; exact ef_crd_zero (M') hp
+      have hef : (M').ef (G.τ.map x) = y'.val.2 := by rw [hxe]; exact CoreLean.BlockFormDirichlet.LayerBump.ef_crd0 (M') hp
       have hΓ' : (M').ef (G.τ.map x) ∈ (M').Γ y'.val.1 := by rw [hef]; exact y'.2.2
       have hΓ := (G.Γ_map_iff_M hm hm' hmc hmc' Z Z' hΩ hΩX hmM hx.1 y'.val.1).2 hΓ'
       let y : BPt (M) := ⟨(y'.val.1, (M).ef x), by
@@ -101,8 +103,9 @@ theorem hder_transported [NeZero N]
   · -- the bonds of `Z'` are the images of those of `Z`
     rw [← hZZ] at hx'
     obtain ⟨x, hx, rfl⟩ := hx'.1
+    obtain ⟨μ, rfl⟩ := G.τ.σ.surjective μ
     have hxb : x ∈ bondsOf (G.T.ef ⁻¹' Z) μ := (supportBond_map_iff hZX (hZX hx) μ).1 (by rw [← hZZ] at *; exact hx')
-    have hplus : G.τ.map (x + unit _ μ) = G.τ.map x + unit _ μ := G.map_add_unitZ (hZX hxb.1) (hZX hxb.2)
+    have hplus : G.τ.map (x + unit _ μ) = G.τ.map x + unit _ (G.τ.σ μ) := G.map_add_unitZ (hZX hxb.1) (hZX hxb.2)
     rw [hDM' μ x hxb, hDM μ x hxb]
     simp only [Config.gauge]
     rw [← hplus, cfgT_map UY (hZX hxb.1), unitT_map g (hZX hxb.1), unitT_map g (hZX hxb.2)]

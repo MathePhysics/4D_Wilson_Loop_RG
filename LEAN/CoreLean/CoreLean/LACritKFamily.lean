@@ -1,5 +1,10 @@
-import CoreLean.LACritKPair
-import CoreLean.HoloOsgood5
+module
+
+public import CoreLean.HoloOsgood5
+public import CoreLean.LACritKJ
+public import CoreLean.LACritKPair
+
+@[expose] public section
 
 /-! # `𝖪_□` at the critical pairs of a holomorphic family is holomorphic
 

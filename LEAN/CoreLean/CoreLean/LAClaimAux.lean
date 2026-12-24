@@ -1,5 +1,8 @@
-import CoreLean.LAClaimBg
-import CoreLean.LAPairGaugeZ
+module
+
+public import CoreLean.LAClaimBg
+
+@[expose] public section
 
 /-! # The conditions on the field for finitely many constants
 

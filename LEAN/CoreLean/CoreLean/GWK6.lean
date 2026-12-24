@@ -1,5 +1,9 @@
-import CoreLean.GWK5
-import CoreLean.LocalUnitsStar
+module
+
+public import CoreLean.GWK5
+public import CoreLean.LocalUnitsStar
+
+@[expose] public section
 
 /-! # `lem:g-walks`: `K(h_□)G_□h_□` reads `𝐔` on `□̃⁵`
 

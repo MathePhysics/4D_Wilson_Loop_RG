@@ -1,5 +1,9 @@
-import CoreLean.RetainedSupportedInnerBackground
-import CoreLean.RetainedSupportedComplexCurrentBounds
+module
+
+public import CoreLean.RetainedSupportedInnerBackground
+public import CoreLean.RetainedSupportedComplexCurrentBounds
+
+@[expose] public section
 
 /-! The current in the complex interior estimates is the physical current. -/
 

@@ -1,4 +1,8 @@
-import CoreLean.VW2a
+module
+
+public import CoreLean.VW2a
+
+@[expose] public section
 
 /-! # `lem:vertex-walks`(i): the families of `RD^*_𝐔` and of `λ_A = G'RD^*_𝐔A`
 

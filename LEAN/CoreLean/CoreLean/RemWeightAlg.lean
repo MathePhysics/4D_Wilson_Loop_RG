@@ -1,4 +1,11 @@
-import Mathlib
+module
+
+public import CoreLean.TacticBase
+public import Mathlib.Algebra.Algebra.Basic
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.Tactic.LinearCombination
+
+@[expose] public section
 
 /-! # The algebra of `eq:fluctuation-weight`
 

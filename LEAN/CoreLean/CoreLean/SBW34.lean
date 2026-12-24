@@ -1,6 +1,10 @@
-import CoreLean.SBW33
-import CoreLean.LocalUnitsII
-import CoreLean.SupW11
+module
+
+public import CoreLean.SBW33
+public import CoreLean.LocalUnitsII
+public import CoreLean.SupW11
+
+@[expose] public section
 
 /-! # `lem:scalar-block-inverse-walks`: `𝒬_□` along the moves
 

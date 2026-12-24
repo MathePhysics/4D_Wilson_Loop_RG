@@ -7,11 +7,15 @@ The bridge from the chain of averages of `MultiscaleAverages` (the tori `T^{(j)}
 * `up_ofs`: `up (ofs y v) = ofs (up y) (Lv)`.
 * `up_img`: for base points with `up (base (l+1)) = base l`, `up (img (l+1) x) = img l x` on `L^{l+1}ℤ⁴`.
 -/
-import CoreLean.MultiscaleAverages
-import CoreLean.AxialStraightLattice
-import CoreLean.RelativeAverageTrivial
-import CoreLean.RelativeAverageLevels
-import CoreLean.AverageKernelsDiff
+module
+
+public import CoreLean.MultiscaleAverages
+public import CoreLean.AxialStraightLattice
+public import CoreLean.RelativeAverageTrivial
+public import CoreLean.RelativeAverageLevels
+public import CoreLean.AverageKernelsDiff
+
+@[expose] public section
 
 open Finset
 open scoped Matrix.Norms.L2Operator
@@ -144,7 +148,7 @@ def gchain (A0 : Fin 4 → Site (nn h m k 0) → Matrix (Fin N) (Fin N) ℂ) :
 
 lemma relLog_zero' {n : ℕ} [NeZero n] (V : Config N n) (y : Site n) (μ : Fin 4) :
     relLog V 0 y μ h = 0 := by
-  simp [relLog, relAvg_zero, AxialReference.LogM_one]
+  simp [relLog, relAvg_zero, CoreLean.LogM_one]
 
 lemma plaq_oneC {n : ℕ} [NeZero n] (μ ν : Fin 4) (y : Site n) : plaq (oneC (N := N)) μ ν y = 1 := by
   unfold plaq
@@ -189,7 +193,7 @@ theorem levels_expX_active (G : GaugeGroup N) (hGc : IsClosed G.mats) (hN : 1 �
       rw [hup])
     (fun _ => rfl) (fun _ => rfl)
     (fun ρ x _ _ _ => ⟨rfl, by simp [V, moveC_zero], hX ρ x ‹_› ‹_› ‹_›, by simp⟩)
-    (fun μ' ν' x _ _ _ _ _ => by simp [plaq_oneC, RegularAverages.hs_zero'])
+    (fun μ' ν' x _ _ _ _ _ => by simp [plaq_oneC, CoreLean.SupportCont.hs_zero])
     le_rfl ht0 le_rfl hc.le htc hc.le l hl
   obtain ⟨⟨A'l, hA, hAn⟩, -, -⟩ := hlev.1 ρ x hx1 hx2 hx3
   exact ⟨A'l, by simpa [oneC] using hA, hAn⟩
@@ -283,7 +287,7 @@ theorem qcomp_diff_active (G : GaugeGroup N) (hGc : IsClosed G.mats) (hN : 1 ≤
     (fun l hl ν x hx1 hx2 hx3 => by
       rw [(hreg l hl.le ν x hx1 hx2 hx3).1]
       simp [moveC, oneC])
-    (fun l hl ρ x hx q0 q1 => ⟨fun μ' ν' z _ => by simp [plaq_oneC, RegularAverages.hs_zero'],
+    (fun l hl ρ x hx q0 q1 => ⟨fun μ' ν' z _ => by simp [plaq_oneC, CoreLean.SupportCont.hs_zero],
       fun ν z hb => by
         obtain ⟨x', hx', r0, r1, rfl⟩ := box_site (hn l (hl.trans_le hnl)) (base l) hx q0 q1 hb
         exact (hreg l hl.le ν x' hx' r0 r1).2⟩)

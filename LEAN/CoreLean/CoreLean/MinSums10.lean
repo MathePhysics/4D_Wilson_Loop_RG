@@ -1,6 +1,10 @@
-import CoreLean.MinSums9
-import CoreLean.MinSums2
-import CoreLean.ZoneSumIso
+module
+
+public import CoreLean.MinSums9
+public import CoreLean.MinSums2
+public import CoreLean.ZoneSumIso
+
+@[expose] public section
 
 /-! # `lem:minimal-sums`(iii), the last statement
 

@@ -1,6 +1,10 @@
-import CoreLean.LALayerCrit
-import CoreLean.LAStepRep
-import CoreLean.LAVIt
+module
+
+public import CoreLean.LAStepRep
+public import CoreLean.LALayerCrit
+public import CoreLean.LAVIt
+
+@[expose] public section
 
 /-! # The invariance of the potentials of the pairs in the layers of the step
 

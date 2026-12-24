@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Proof.Lift
-import CoreLean.WilsonLoop.Proof.TorusDist
+module
+
+public import CoreLean.WilsonLoop.Proof.Lift
+public import CoreLean.WilsonLoop.Proof.TorusDist
+
+@[expose] public section
 
 /-!
 # The distance on the torus is at most the distance along the loop

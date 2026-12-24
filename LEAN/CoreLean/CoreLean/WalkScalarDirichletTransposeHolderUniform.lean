@@ -1,5 +1,9 @@
-import CoreLean.WalkHolderUniformProfile
-import CoreLean.WalkScalarDirichletTransposeHolder
+module
+
+public import CoreLean.WalkHolderUniformProfile
+public import CoreLean.WalkScalarDirichletTransposeHolder
+
+@[expose] public section
 
 /-! Uniform smaller-exponent bounds for the transposed scalar walk. -/
 

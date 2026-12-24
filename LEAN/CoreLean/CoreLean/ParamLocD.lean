@@ -1,4 +1,8 @@
-import CoreLean.ParamLocC
+module
+
+public import CoreLean.ParamLocC
+
+@[expose] public section
 
 /-!
 # `prop:parameter-field`(iv): the fixed point and the solution are local

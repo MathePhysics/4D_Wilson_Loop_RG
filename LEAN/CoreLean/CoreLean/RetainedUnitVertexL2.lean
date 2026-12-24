@@ -1,5 +1,9 @@
-import CoreLean.RetainedUnitPoincare
-import CoreLean.SFHessComp
+module
+
+public import CoreLean.RetainedUnitPoincare
+public import CoreLean.SFHessComp
+
+@[expose] public section
 
 /-! # `thm:unit-lattice`(i), step 3: the terms `Δ'(U)` and `Δ^{(2)}` in `ℓ²`
 

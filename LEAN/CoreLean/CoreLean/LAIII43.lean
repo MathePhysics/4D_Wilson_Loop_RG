@@ -1,7 +1,10 @@
-import CoreLean.LAIII42
-import CoreLean.LAIII35
-import CoreLean.LAIIFC28
-import CoreLean.CubeField1
+module
+
+public import CoreLean.CubeField1
+public import CoreLean.LAIII29
+public import CoreLean.LAIIFC28
+
+@[expose] public section
 
 /-! # The constituents of the second kind at a pair: `eq:constituent-action`
 

@@ -1,5 +1,9 @@
-import CoreLean.RetainedCriticalSupportedZeroReference
-import CoreLean.RetainedSupportedCriticalCurrent
+module
+
+public import CoreLean.RetainedCriticalSupportedZeroReference
+public import CoreLean.RetainedSupportedCriticalCurrent
+
+@[expose] public section
 
 /-! Uniform zero-slice comparison on the inner domain of a supported orbit. -/
 

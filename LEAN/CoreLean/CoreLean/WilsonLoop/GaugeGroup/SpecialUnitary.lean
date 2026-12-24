@@ -1,11 +1,15 @@
-import CoreLean.WilsonLoop.ForMathlib.Algebra.Lie.Classical
-import CoreLean.WilsonLoop.ForMathlib.Algebra.Lie.SpecialLinear
-import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Matrix
-import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Unitary.Connected
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Algebra.MatrixExponential
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.Module
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.Trace
-import CoreLean.WilsonLoop.GaugeGroup.Killing
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.Algebra.Lie.Classical
+public import CoreLean.WilsonLoop.ForMathlib.Algebra.Lie.SpecialLinear
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Matrix
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Unitary.Connected
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Algebra.MatrixExponential
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.Module
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.Trace
+public import CoreLean.WilsonLoop.GaugeGroup.Killing
+
+@[expose] public section
 
 /-!
 # The gauge group `SU(N)`: compact, connected, simple, with Killing constant `κ = 2N²`

@@ -1,5 +1,9 @@
-import CoreLean.ParametrixTerms
-import CoreLean.WalkProductII
+module
+
+public import CoreLean.ParametrixTerms
+public import CoreLean.WalkProductII
+
+@[expose] public section
 
 /-! # `lem:parametrix-walks`(i): the family `(Θ_κ)` of the errors of the parametrix
 

@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.Core.LevelBlochTranslations
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochFibre
-import CoreLean.WilsonLoop.Core.TorusStencil
+module
+
+public import CoreLean.WilsonLoop.Core.LevelBlochTranslations
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochFibre
+public import CoreLean.WilsonLoop.Core.TorusStencil
+
+@[expose] public section
 
 /-!
 # The cells of the levels as fundamental domains of the top lattice
@@ -50,12 +54,6 @@ Core `def:grids`), on the indices of the cubes, from the arcs of `ℤ / s m ℤ`
 open AddAction
 
 namespace CoreLean.WilsonLoop
-
-/-- The transport of the sites along `n = n'` keeps the integer coordinates. -/
-theorem Site.cast_intCast {n n' : ℕ} (h : n = n') (z : Fin 4 → ℤ) :
-    Site.cast h (fun μ ↦ (z μ : ZMod n)) = fun μ ↦ (z μ : ZMod n') := by
-  subst h
-  rfl
 
 /-! ### The points of an arc -/
 
@@ -301,7 +299,7 @@ theorem towerChart_isAffineIntChart (n m j : ℕ) (hj : j ≤ n + 1) :
         ZMod ((P.chainScales n m).cellNum j)) :=
     (P.chainScales n m).cellChart_equiv_apply_eq_intCast hj hk a t
   rw [towerChart_equiv_apply, P.towerTranslationHom_apply hj, ← Site.cast_add, hc,
-    Site.cast_intCast]
+    CoreLean.Site.cast_intCast]
   push_cast
   rfl
 

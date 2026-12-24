@@ -1,5 +1,10 @@
-import CoreLean.RetainedComparison
-import CoreLean.RetainedTwoMovesGauge
+module
+
+public import CoreLean.RetainedComparison
+public import CoreLean.RetainedTwoMovesGauge
+public import Mathlib.Tactic.Monotonicity.Lemmas
+
+@[expose] public section
 
 /-! The quantitative comparison of two moves of the physical supported background. -/
 

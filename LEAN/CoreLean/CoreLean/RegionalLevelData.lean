@@ -1,4 +1,8 @@
-import CoreLean.SFScalarTransportAnalytic
+module
+
+public import CoreLean.SFScalarTransportAnalytic
+
+@[expose] public section
 
 /-! Small reference and relative fields on a multiscale averaging region. -/
 

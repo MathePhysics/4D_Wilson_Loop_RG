@@ -1,4 +1,8 @@
-import CoreLean.RetainedUnitForm
+module
+
+public import CoreLean.RetainedUnitForm
+
+@[expose] public section
 
 /-! # `thm:unit-lattice`(i), step 4 (4e): the energy of the line averages, localised
 

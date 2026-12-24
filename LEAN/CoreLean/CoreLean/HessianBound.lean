@@ -9,7 +9,11 @@ With `Z = Y^*`, `|Y|² ≤ 252 |a|⁻² m₀ ω ‖Y‖`, and `‖Y‖ ≤ √N 
 The lattice is assumed to have at least two sites in each direction (`1 < n`), so that a bond occurs
 at most once in the boundary of a plaquette.
 -/
-import CoreLean.HessianOperator
+module
+
+public import CoreLean.HessianOperator
+
+@[expose] public section
 
 open NormedSpace Complex
 open scoped Matrix.Norms.L2Operator

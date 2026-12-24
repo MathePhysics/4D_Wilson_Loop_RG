@@ -8,8 +8,12 @@ differences are carried to `V` by `Dfw_gauge_at`, `AdInv_Dbw`, the source of `G'
 
 * `grad_frame`, `dstar_frame`, `piD_congr'`, `Gp'_out`; `GpT_ker_Dfw`, `GpT_ker_Dbw`.
 -/
-import CoreLean.WalkGpTKer
-import CoreLean.WalkUnitsU
+module
+
+public import CoreLean.WalkGpTKer
+public import CoreLean.WalkUnitsU
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator
@@ -54,7 +58,7 @@ theorem grad_frame [NeZero N] {T : SeqDom} {X : Fin 4 → Site (SequenceAverages
       rw [← hb]; exact Finset.mem_filter.2 ⟨Finset.mem_univ _, by rw [sc_bc]; rfl⟩
     · simp [hs, hs2, ntr, hΛ z]
   have h1 := H.gradient hy hz hx (hΛ z) hsupp hbd' κ
-  refine (norm_le_sqrt_hs _).trans ((mul_le_mul_of_nonneg_left h1 (Real.sqrt_nonneg _)).trans (le_of_eq ?_))
+  refine (CoreLean.opNorm_le_sqrt_mul_hs _).trans ((mul_le_mul_of_nonneg_left h1 (Real.sqrt_nonneg _)).trans (le_of_eq ?_))
   ring
 /-- **`G'D^*_νλ` at a site for every argument**, in the frame of `ScalarHyp`. -/
 theorem dstar_frame [NeZero N] {T : SeqDom} {X : Fin 4 → Site (SequenceAverages.N0 T) → Mat} {α₁ : ℝ}
@@ -102,7 +106,7 @@ theorem dstar_frame [NeZero N] {T : SeqDom} {X : Fin 4 → Site (SequenceAverage
       · simp [hs, hs2, ntr, hΛ z]
     · rw [Pi.single_eq_of_ne hμ]; simp [hs, hs2, ntr, hΛ z]
   have h1 := H.Dstar_values hy hz hx (hΛ z) hsupp hbd'
-  refine (norm_le_sqrt_hs _).trans ((mul_le_mul_of_nonneg_left h1 (Real.sqrt_nonneg _)).trans (le_of_eq ?_))
+  refine (CoreLean.opNorm_le_sqrt_mul_hs _).trans ((mul_le_mul_of_nonneg_left h1 (Real.sqrt_nonneg _)).trans (le_of_eq ?_))
   ring
 
 lemma piD_congr' {n : ℕ} [NeZero n] (ΩD : Set (Site n)) {f g : Site n → Mat} (h : ∀ z ∈ ΩD, f z = g z) :
@@ -243,7 +247,7 @@ theorem Gp_clip_ker_Dbw [NeZero N] (T : SeqDom)
   -- the source at `V` agrees with the transformed one on the Dirichlet domain
   have hsrc : piD D (SFCov.AdL0 T (fun x => (u x)⁻¹) (Dbw 1 U ν μ)) =
       piD D (Dbw 1 V ν (SFCov.AdL0 T (fun x => (u x)⁻¹) μ)) :=
-    piD_congr' _ fun z hz => AdInv_Dbw (T := T) U V u ν z (hbond ν _ (mem_nearD_sub hz ν)) μ
+    piD_congr' _ fun z hz => AdInv_Dbw (T := T) U V u ν z (hbond ν _ (CoreLean.SFBounds.sub_unit_mem_nearD hz ν)) μ
   have key : Gp' T.toDomSeq V (Wf T V) D
         (SFCov.AdL0 T (fun x => (u x)⁻¹) (Dbw 1 U ν μ)) =
       Gp' T.toDomSeq V (Wf T V) D

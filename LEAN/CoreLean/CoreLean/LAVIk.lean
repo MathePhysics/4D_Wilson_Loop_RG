@@ -1,11 +1,9 @@
-import CoreLean.LAVIj
-import CoreLean.LAVIu
-import CoreLean.LAFourthLayer2
-import CoreLean.LAChartLie
-import CoreLean.LAIVReal
-import CoreLean.LAPairRepCongr
-import CoreLean.LAPairRepInst
-import CoreLean.LAPairHoloFinal
+module
+
+public import CoreLean.LAIVReal
+public import CoreLean.LAVIu
+
+@[expose] public section
 
 /-! # The potential of a domain at a pair in the layers is formed with any gauge field
 
@@ -142,7 +140,7 @@ theorem VlayerDef_eq (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats
  (hbO : ∀ b ∈ bset, b ∈ bO S n)
  (hηB : 20 * C₁₉ * (TT).toContSeq.c1 (1 / 2) (θ / 2) * Real.exp (112 * κ₁) * ((lieCProjNorm hG) * ((1 + 2 * Lr (hS S) ^ (3 : ℕ) * Cbd) * gFormNorm S n g AT + 2 * Lr (hS S) ^ (3 : ℕ) * (Cul (hS S) rM * ((1 + 2 * Lr (hS S) ^ (3 : ℕ) * Cbd) * gFormNorm S n g AT) ^ (2 : ℕ)))) ≤ η)
  (hR2 : 2 * S.L ≤ (TT).R) (hRMr : 2 * (S.L : ℝ) ≤ (((TT).R * S.L ^ mw : ℕ) : ℝ)) (hML : S.L ^ (3 : ℕ) ≤ S.L ^ mw)
- (hcc : ccube ≤ min cr cd)
+ (hcc : ccube ≤ min cr cd) 
  (hs1 : 16 * ((1 + 2 * Lr (hS S) ^ (3 : ℕ) * Cbr) * gFormNorm S n g (AT)) ≤ a7 (hS S) rM)
  (hs2 : 16 * (Cul (hS S) rM * ((1 + 2 * Lr (hS S) ^ (3 : ℕ) * Cbr) * gFormNorm S n g (AT)) ^ (2 : ℕ)) ≤ a7 (hS S) rM)
  (hd1 : (1 + 2 * Lr (hS S) ^ (3 : ℕ) * Cbd) * gFormNorm S n g (AT) ≤ a7 (hS S) rM)
@@ -360,7 +358,7 @@ theorem VlayerDef_family_analyticAt_Y (G : GaugeGroup N) (hG : G.LieInput) (hGc 
  (Y : Finset (Tor (ellT (TT).L (TT).mT)))
 
 
-
+   
  (K₁₂ : Finset (RetainedSmallField.ConsIdx S n))
 
 
@@ -413,7 +411,7 @@ theorem VlayerDef_family_analyticAt_Y (G : GaugeGroup N) (hG : G.LieInput) (hGc 
  (hbO : ∀ b ∈ bset, b ∈ bO S n)
 
  (hR2 : 2 * S.L ≤ (TT).R) (hRMr : 2 * (S.L : ℝ) ≤ (((TT).R * S.L ^ mw : ℕ) : ℝ)) (hML : S.L ^ (3 : ℕ) ≤ S.L ^ mw)
- (hcc : ccube ≤ min cr cd)
+ (hcc : ccube ≤ min cr cd) 
 
 
 
@@ -456,16 +454,16 @@ theorem VlayerDef_family_analyticAt_Y (G : GaugeGroup N) (hG : G.LieInput) (hGc 
     (hz3 : 2 * (S.L : ℝ) ^ (2 : ℕ) * B2' * ((2 * RW + 20) * S.L * (S.L : ℝ) ^ mw + 2 * (S.L : ℝ) ^ Q.P.m₁) * Cdl₂ *
       (αl₀ + αl₁) + (S.L : ℝ) ^ (2 : ℕ) * Cdl₂ * αl₁ < cGam')
     (hJγ : Cj * (S.L : ℝ) ^ 3 * (αl₀ + αl₁) < γ)
-
-
-
-
+   
+   
+   
+   
     (hsmG : (S.L : ℝ) ^ S.mM * (αl₀ + αl₁) ≤ cG)
     -- the first three terms (`VpairQ_congr_rep`)
     {𝔔 : DomFamily (S := TT) (hM := hM) (hR := hR) (N := N)}
     (hSEH : GridMaps.SEProper 𝔔 (VOk G) ωH KH) (hSE0 : GridMaps.SEProper 𝔔 (VOk G) ω0 K0)
     (hSET : GridMaps.SEProper 𝔔 (VOk G) ωT KT) (hM3 : 3 ≤ (TT).mM)
-
+   
     (hdisj : ∀ i ∈ RetainedSmallField.consK3 S n, i ∉ K₁₂)
     (h𝔔 : 𝔔 = QXT (hM := hM) (hR := hR) (N := N) G ccube cE RX γ β)
     -- the sizes of `layer_hall`: the quadruples of all the data are admissible and their transported fields small
@@ -487,7 +485,7 @@ theorem VlayerDef_family_analyticAt_Y (G : GaugeGroup N) (hG : G.LieInput) (hGc 
       Real.exp (112 * κ₁) * ((lieCProjNorm hG) * ((1 + 2 * Lr (hS S) ^ (3 : ℕ) * Cbd) * (3 * gFormNorm S n g A) +
         2 * Lr (hS S) ^ (3 : ℕ) * (Cul (hS S) rM * ((1 + 2 * Lr (hS S) ^ (3 : ℕ) * Cbd) *
           (3 * gFormNorm S n g A)) ^ (2 : ℕ)))) ≤ c₁₂))
-
+   
     -- the holomorphy of `V_g`, `V_J` along linear families (`remainder_local`(ii))
     (Adm : Quad (TT) N → Prop) (r : ℝ)
     (hHol : ∀ (U : Config N (SequenceAverages.N0 (TT))) (v : Form1 N (SequenceAverages.N0 (TT)) × Form2 N (SequenceAverages.N0 (TT)) × Form0 N (SequenceAverages.N0 (TT)) × Form1 N (SequenceAverages.N0 (TT)))

@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.Core.StepInnerIntegral
+module
+
+public import CoreLean.WilsonLoop.Core.StepInnerIntegral
+
+@[expose] public section
 
 /-!
 # The objects of a step on the fibres of the step identity

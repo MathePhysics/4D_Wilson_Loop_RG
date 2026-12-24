@@ -1,4 +1,9 @@
-import CoreLean.GridSBI
+module
+
+public import CoreLean.GridVecGreen
+public import CoreLean.GridSBI
+
+@[expose] public section
 
 /-! # The one-cube operators of `lem:scalar-block-inverse-walks` under grid maps
 
@@ -258,21 +263,6 @@ lemma rad_le_Pq {j s : ℕ} (hs : s ≤ j + 1) :
 
 end WGrid
 
-/-- **The scales of the walk sequence are at most `n`.** -/
-theorem sc_walkSeq_le (S : SeqDom) {n : ℕ} (mw : ℕ) (hmw : mw ≤ (oldSeq S n).mM)
-    (hC : RetainedBaseCells (oldSeq S n) mw) (x : Site (SequenceAverages.N0 (walkSeq S n mw hmw hC))) :
-    (walkSeq S n mw hmw hC).toDomSeq.sc x ≤ n := by
-  classical
-  by_contra h
-  push Not at h
-  have hne : (walkSeq S n mw hmw hC).toDomSeq.sc x ≠ 0 := by omega
-  have hP := Nat.findGreatest_of_ne_zero (P := fun m => (walkSeq S n mw hmw hC).ef x ∈
-    (walkSeq S n mw hmw hC).Ω m) rfl hne
-  have h2 : (walkSeq S n mw hmw hC).ef x ∈ (if (walkSeq S n mw hmw hC).toDomSeq.sc x ≤ n then
-      S.Ω ((walkSeq S n mw hmw hC).toDomSeq.sc x) else ∅) := hP
-  rw [ite_eq_right_of_eq_false _ _ (eq_false (by omega))] at h2
-  exact h2
-
 /-- **A site of the walk sequence whose box of the radius `L^s`, `s` its scale, meets a site of the scale at most `j`
 has the scale at most `j + 1`**: for `s ≥ j + 2` the met site lies outside `Ω_{s-1}`, against the separation
 `dist(Ω_{s-1}ᶜ, Ω_s) > RMa_{s-1} ≥ L^s a₀` (`eq:separation`). -/
@@ -284,7 +274,7 @@ theorem delta_reach_scale_le (S : SeqDom) {n : ℕ} (hn : n < S.k) (mw : ℕ) (h
     (walkSeq S n mw hmw hC).toDomSeq.sc x ≤ j + 1 := by
   classical
   have heta := eta_pos (k := S.k) S.Lpos
-  have hsn := sc_walkSeq_le S mw hmw hC x
+  have hsn := CoreLean.GridMaps.walkSeq_sc_le S mw hmw hC x
   set s := (walkSeq S n mw hmw hC).toDomSeq.sc x with hsdef
   by_contra hlt
   push Not at hlt
@@ -340,7 +330,7 @@ lemma DeltaT_zero (U : Config N (SequenceAverages.N0 G.T))
     (f : Site (SequenceAverages.N0 G.T) → Matrix (Fin N) (Fin N) ℂ) (z : Site (SequenceAverages.N0 G.T))
     (hf : ∀ w : Fin 4 → ℤ, (∀ i, |w i| ≤ ((G.S.L ^ (G.mw + G.n) : ℕ) : ℤ)) → f (ofs z w) = 0) :
     DeltaS G.T.toDomSeq U (SFBounds.Wf G.T U) f z = 0 := by
-  have hsc := sc_walkSeq_le G.S G.mw G.hmw G.hC z
+  have hsc := CoreLean.GridMaps.walkSeq_sc_le G.S G.mw G.hmw G.hC z
   have hP := G.radn_le_P
   have hN := G.hsm40
   have hhalf : half G.T.L (G.T.toDomSeq.sc z) ≤ half G.T.L G.n := by
@@ -366,7 +356,7 @@ lemma DeltaT'_zero (U' : Config N (SequenceAverages.N0 G.T'))
     (f : Site (SequenceAverages.N0 G.T') → Matrix (Fin N) (Fin N) ℂ) (z : Site (SequenceAverages.N0 G.T'))
     (hf : ∀ w : Fin 4 → ℤ, (∀ i, |w i| ≤ ((G.S.L ^ (G.mw + G.n) : ℕ) : ℤ)) → f (ofs z w) = 0) :
     DeltaS G.T'.toDomSeq U' (SFBounds.Wf G.T' U') f z = 0 := by
-  have hsc := sc_walkSeq_le G.S' G.mw G.hmw' G.hC' z
+  have hsc := CoreLean.GridMaps.walkSeq_sc_le G.S' G.mw G.hmw' G.hC' z
   have hP := G.radn_le_P
   have hN := G.hsm40'
   have hLT : G.T'.L = G.T.L := G.hL
@@ -443,7 +433,8 @@ theorem ZqL_transport [NeZero N] {U : Config N (SequenceAverages.N0 G.T)}
       obtain ⟨-, hsc, hscj, -, hbox⟩ := G.ball_facts hq hxΩ
       have hR0 : (0 : ℤ) ≤ (G.R q.1 : ℤ) := by positivity
       exact local_DeltaS_pt_gen G.τ G.hk G.hL (G.DL q (G.hjT hq)) (G.DL' q (G.hjT' hq)) U U' u (G.τ.transportL G.X u)
-        hxX hsc (by show _ ≤ G.mw + G.n + 1; exact hscj.trans (by omega)) (G.R q.1) hbox
+        hxX hsc (by show _ ≤ G.mw + G.n + 1; exact hscj.trans (by omega)) (G.R q.1)
+        (cubeSpec_sc_le G.hD G.hme G.heM hq.1 (G.hjT hq)) hbox
         (fun w hw => G.τ.transportL_map_mem u (hbox w hw).1 (hbox w hw).1) (G.hRR _ hqn _ hscj) (by omega) (by omega)
     · have hxΩ' : G.τ.map x ∉ ballC (T := G.T') (hM := G.hM') (hR := G.hR') (G.cm q) ((G.DL q (G.hjT hq)).ρ 0) :=
         fun h => by
@@ -464,7 +455,7 @@ theorem ZqL_transport [NeZero N] {U : Config N (SequenceAverages.N0 G.T)}
         refine (congrArg (fun t => DeltaS G.T.toDomSeq U (SFBounds.Wf G.T U) u x - t)
           (Set.indicator_of_notMem hxΩ _)).trans ?_
         rw [sub_zero]
-        have hscn : G.T.toDomSeq.sc x ≤ G.n := sc_walkSeq_le G.S G.mw G.hmw G.hC x
+        have hscn : G.T.toDomSeq.sc x ≤ G.n := CoreLean.GridMaps.walkSeq_sc_le G.S G.mw G.hmw G.hC x
         have hLs : ((G.S.L ^ G.T.toDomSeq.sc x : ℕ) : ℤ) ≤ ((G.S.L ^ (G.mw + G.n) : ℕ) : ℤ) := by
           exact_mod_cast Nat.pow_le_pow_right G.S.Lpos (by omega)
         have hodd : 2 * half G.T.L (G.T.toDomSeq.sc x) + 1 = G.S.L ^ G.T.toDomSeq.sc x :=
@@ -502,7 +493,7 @@ theorem ZqL_transport [NeZero N] {U : Config N (SequenceAverages.N0 G.T)}
     refine (congrArg (fun t => DeltaS G.T'.toDomSeq U' (SFBounds.Wf G.T' U') (G.τ.transportL G.X u) y' - t)
       (Set.indicator_of_notMem hy'Ω _)).trans ?_
     rw [sub_zero]
-    have hscn' : G.T'.toDomSeq.sc y' ≤ G.n := sc_walkSeq_le G.S' G.mw G.hmw' G.hC' y'
+    have hscn' : G.T'.toDomSeq.sc y' ≤ G.n := CoreLean.GridMaps.walkSeq_sc_le G.S' G.mw G.hmw' G.hC' y'
     have hLs' : ((G.S.L ^ G.T'.toDomSeq.sc y' : ℕ) : ℤ) ≤ ((G.S.L ^ (G.mw + G.n) : ℕ) : ℤ) := by
       exact_mod_cast Nat.pow_le_pow_right G.S.Lpos (by omega)
     have hodd' : 2 * half G.T'.L (G.T'.toDomSeq.sc y') + 1 = G.S.L ^ G.T'.toDomSeq.sc y' := by
@@ -537,10 +528,12 @@ theorem ZqL_transport [NeZero N] {U : Config N (SequenceAverages.N0 G.T)}
     obtain ⟨z, ⟨hzX, -⟩, hzw⟩ := hex
     have huz : u z ≠ 0 := fun h0 => hne (by rw [← hzw, G.τ.transportL_map_mem u hzX hzX, h0])
     have hzc := hu z huz
-    have hv' : ∀ i, |(-w) i| ≤ P := fun i => by rw [Pi.neg_apply, abs_neg]; exact hw i
-    have hwX := (G.box_gen hq hzc (r := P) (by omega) (-w) hv').1
-    refine hy ⟨ofs z (-w), G.near_ofs q hzc hv' (by omega), ?_⟩
-    rw [G.τ.map_ofs hzX hwX (fun i => by have := hv' i; omega) (fun i => by have := hv' i; omega), hzw]
+    have hv' : ∀ i, |(-(w ∘ G.τ.σ)) i| ≤ P := fun i => by rw [Pi.neg_apply, abs_neg]; exact hw _
+    have hwX := (G.box_gen hq hzc (r := P) (by omega) (-(w ∘ G.τ.σ)) hv').1
+    have e2 : (-(w ∘ G.τ.σ)) ∘ G.τ.σ.symm = -w := by
+      funext i; exact congrArg (fun j => -w j) (G.τ.σ.apply_symm_apply i)
+    refine hy ⟨ofs z (-(w ∘ G.τ.σ)), G.near_ofs q hzc hv' (by omega), ?_⟩
+    rw [G.τ.map_ofs hzX hwX (fun i => by have := hv' i; omega) (fun i => by have := hv' i; omega), e2, hzw]
     exact GridMaps.WGrid.ofs_ofs_neg' _ _
 
 end WGrid

@@ -1,7 +1,11 @@
-import CoreLean.NearFnSum2
-import CoreLean.PolarisationCoeff
-import CoreLean.PolarisationCoefficients
-import CoreLean.NearDerivWard
+module
+
+public import CoreLean.NearFnSum2
+public import CoreLean.PolarisationCoeff
+public import CoreLean.PolarisationCoefficients
+public import CoreLean.NearDerivWard
+
+@[expose] public section
 
 /-! # The hypothesis (a) of `lem:near-cancellation` on the graph of the near function
 

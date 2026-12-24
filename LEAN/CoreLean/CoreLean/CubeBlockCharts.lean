@@ -1,4 +1,8 @@
-import CoreLean.CubeBlockChar
+module
+
+public import CoreLean.CubeBlockChar
+
+@[expose] public section
 
 /-! # `prop:cube-gauge`, CG9c-2: the charts of the averages of the derived minimiser
 

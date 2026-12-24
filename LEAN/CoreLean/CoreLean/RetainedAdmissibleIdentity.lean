@@ -1,6 +1,10 @@
-import CoreLean.RetainedLandauGaugeData
-import CoreLean.SFCovariance
-import CoreLean.LevelsBridge
+module
+
+public import CoreLean.RetainedLandauGaugeData
+public import CoreLean.SFCovariance
+public import CoreLean.LevelsBridge
+
+@[expose] public section
 
 /-! The site factors and the averaged admissibility identity on the retained lattice. -/
 

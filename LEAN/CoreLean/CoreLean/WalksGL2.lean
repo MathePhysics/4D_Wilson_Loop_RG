@@ -5,8 +5,12 @@
 
 * `walk_bound_phi_last1`.
 -/
-import CoreLean.WalksGL1
-import CoreLean.WalksGH
+module
+
+public import CoreLean.WalksGL1
+public import CoreLean.WalksGH
+
+@[expose] public section
 
 open Finset
 

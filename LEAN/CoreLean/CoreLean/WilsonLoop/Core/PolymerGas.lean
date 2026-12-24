@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Cluster.Expansion
-import CoreLean.WilsonLoop.Core.PolymerExpansion
+module
+
+public import CoreLean.WilsonLoop.Cluster.Expansion
+public import CoreLean.WilsonLoop.Core.PolymerExpansion
+
+@[expose] public section
 
 /-!
 # The polymers of a grid of cubes as a hard-core gas

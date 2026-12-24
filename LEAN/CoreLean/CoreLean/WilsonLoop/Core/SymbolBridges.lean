@@ -1,7 +1,11 @@
-import CoreLean.MomentumFibre
-import CoreLean.RetainedRegularTerms
-import CoreLean.WilsonLoop.Core.LatticeSymmLinearPart
-import CoreLean.WilsonLoop.Core.SecondOrderVanishing
+module
+
+public import CoreLean.MomentumFibre
+public import CoreLean.RetainedRegularTerms
+public import CoreLean.WilsonLoop.Core.LatticeSymmLinearPart
+public import CoreLean.WilsonLoop.Core.SecondOrderVanishing
+
+@[expose] public section
 
 /-!
 # Bridges from the symbols to upstream's momenta and signed permutations

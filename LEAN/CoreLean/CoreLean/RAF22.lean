@@ -1,4 +1,8 @@
-import CoreLean.RAF21
+module
+
+public import CoreLean.RAF21
+
+@[expose] public section
 
 /-! # `prop:action-fluctuation`, RAF22: `eq:action-fluctuation` at a critical background
 

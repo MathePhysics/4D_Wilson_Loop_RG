@@ -11,7 +11,11 @@
 * `local_derivative`, `local_derivative_holder`: the two bounds of (iii), by `∂_ν` of `eq:local-representation`,
   `eq:free-first` and `eq:free-second`.
 -/
-import CoreLean.LocalHolder
+module
+
+public import CoreLean.LocalHolder
+
+@[expose] public section
 
 open Finset
 
@@ -214,11 +218,6 @@ lemma dfw_sub' (f g : (Fin 4 → ℤ) → V) (ν : Fin 4) (n : Fin 4 → ℤ) :
   simp only [dfw]; module
 
 omit hε hε3 in
-lemma dfw_add' (f g : (Fin 4 → ℤ) → V) (ν : Fin 4) (n : Fin 4 → ℤ) :
-    dfw ε ν (fun m => f m + g m) n = dfw ε ν f n + dfw ε ν g n := by
-  simp only [dfw]; module
-
-omit hε hε3 in
 lemma dfw_sum' (f : Fin 4 → (Fin 4 → ℤ) → V) (ν : Fin 4) (n : Fin 4 → ℤ) :
     dfw ε ν (fun m => ∑ μ, f μ m) n = ∑ μ, dfw ε ν (f μ) n := by
   simp only [dfw, ← smul_sum, ← sum_sub_distrib]
@@ -229,7 +228,7 @@ lemma dfw_rep {R : ℝ} (hrR : r ≤ R - 1) (hE : Eqn D ε n₀ R) (ν : Fin 4) 
       ∑ μ, dfw ε ν (dbw ε μ (resolvent ε (Fm D ε r n₀ μ))) n -
       ∑ μ, dfw ε ν (dfw ε μ (resolvent ε (psiu D ε r n₀ μ))) n := by
   rw [representation D hε hε3 (r := r) (R := R) (by linarith) hE]
-  simp only [dfw_sub', dfw_add', dfw_sum']
+  simp only [dfw_sub', CoreLean.LocalLaplacian.dfw_add, dfw_sum']
 
 omit hε hε3 in
 /-- `∂_νu = ∂_ν(χu)` at the points `z` with `z, z + εe_ν ∈ Q_r`. -/

@@ -1,5 +1,9 @@
-import CoreLean.TW24
-import CoreLean.PW4
+module
+
+public import CoreLean.TW24
+public import CoreLean.PW4
+
+@[expose] public section
 
 /-! # `lem:divergence-walks`: the identity of the first approximation
 
@@ -52,7 +56,7 @@ lemma HL_zero_of_not_InD {q : Cube S hM hR} (hq : ¬ (toDomainsDirichlet S hM hR
     HL (hWDir S hM hR hD q) v = 0 := by
   funext μ x
   show ((hWDir S hM hR hD q x : ℝ) : ℂ) • v μ x = 0
-  rw [hWDir_zero_of_not_InD hD hq x]
+  rw [CoreLean.WalkFamilies.hWDir_eq_zero hD hq x]
   simp
 
 omit [NeZero N] in

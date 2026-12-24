@@ -1,6 +1,10 @@
-import CoreLean.WalkTA9
-import CoreLean.WalkW1Bound
-import CoreLean.WalkTheorem
+module
+
+public import CoreLean.WalkTA9
+public import CoreLean.WalkW1Bound
+public import CoreLean.WalkTheorem
+
+@[expose] public section
 
 /-! # The constants of `lem:scalar-walk-expansion`, uniform in the sequence
 
@@ -22,16 +26,11 @@ variable {S S' : SeqDom}
 
 lemma Csc_congr (h : S.L = S'.L) (N : ℕ) : Csc S N = Csc S' N := by unfold Csc; rw [h]
 
-lemma c1_congrL (h : S.L = S'.L) (a δ : ℝ) : S.toContSeq.c1 a δ = S'.toContSeq.c1 a δ := by
-  change 2 ^ 21 * (S.L : ℝ) ^ 8 * Real.exp (2 * (a * δ)) * (a * δ)⁻¹ ^ 4 =
-    2 ^ 21 * (S'.L : ℝ) ^ 8 * Real.exp (2 * (a * δ)) * (a * δ)⁻¹ ^ 4
-  rw [h]
-
 lemma r1_congrL (h : S.L = S'.L) (a δ : ℝ) : S.toContSeq.r1 a δ = S'.toContSeq.r1 a δ := by
   change max 1 ((16 * Real.log S.L + 4) / (a * δ)) = max 1 ((16 * Real.log S'.L + 4) / (a * δ))
   rw [h]
 
-lemma CF_congr (h : S.L = S'.L) (δ : ℝ) : CF S δ = CF S' δ := by unfold CF; rw [c1_congrL h, h]
+lemma CF_congr (h : S.L = S'.L) (δ : ℝ) : CF S δ = CF S' δ := by unfold CF; rw [CoreLean.SFBounds.c1_congr h, h]
 
 lemma CTh_congr (h : S.L = S'.L) (δ Cs : ℝ) : CTh S δ Cs = CTh S' δ Cs := by unfold CTh; rw [CF_congr h, h]
 

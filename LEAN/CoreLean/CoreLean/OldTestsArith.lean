@@ -19,8 +19,12 @@
 * `new_data`, `setting_condition`: (ii), `2(1 + κ_s)ε_{n+1} ≤ 2L²(1 + κ_s)ε_n` and
   `4B₃ε' = 8B₃L²(1 + κ_s)ε̂ ≤ 10B₃L²c₈` for `ε̂ ≤ c₈`.
 -/
-import Mathlib.Analysis.SpecialFunctions.Exp
-import Mathlib.Tactic.Positivity
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Exp
+public import Mathlib.Tactic.Positivity
+
+@[expose] public section
 
 noncomputable section
 

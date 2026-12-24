@@ -1,5 +1,9 @@
-import CoreLean.SBW39
-import CoreLean.SBW6
+module
+
+public import CoreLean.SBW39
+public import CoreLean.SBW6
+
+@[expose] public section
 
 /-! # `lem:scalar-block-inverse-walks`: the inputs of holomorphy and covariance at the small configurations
 

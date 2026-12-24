@@ -1,6 +1,10 @@
-import CoreLean.P3B7
-import CoreLean.RetainedCriticalRegularData
-import CoreLean.RetainedSupportCovariance
+module
+
+public import CoreLean.P3B7
+public import CoreLean.RetainedCriticalRegularData
+public import CoreLean.RetainedSupportCovariance
+
+@[expose] public section
 
 /-! # `lem:layer-pair`(i), P3B8: the data of a field on a support are regular (`lem:two-minimisers`(i))
 
@@ -12,7 +16,7 @@ end in `Ω_J` are layer bonds, the others the averages of the preceding layer, w
 in `Ω_{J-1}`, and in `W` by the collar (for `J = 1` the distance is at most `2a_1`, for `J ≥ 2` they lie in `Ω_1`).
 `averaged_plaq_of_local` with `d = J - 1` gives the bound `2L²α₀`. For `J = 0` the data plaquette is a plaquette of `U`
 with corners in `W`.
-* `data_edge_eq_averaged`, `data_plaq_eq_averaged`, `plaq_region_corner_distance`, `supported_regular_data_of_plaq`. -/
+* `criticalRegular_near_data_edge`, `data_plaq_eq_averaged`, `plaq_region_corner_distance`, `supported_regular_data_of_plaq`. -/
 
 namespace CoreLean.RetainedVariational
 
@@ -33,59 +37,6 @@ local notation "Level[" S ", " j "]" => Site (nn (hS S) (SeqDom.mT S) (SeqDom.k 
 local notation "Torus[" S "]" => Tor (ellT (SeqDom.L S) (SeqDom.mT S))
 local notation "logUnit" => fun g : Matˣ => LogM (g : Mat)
 
-/-- A data bond near the domain of its layer is the bond of the averages. -/
-theorem data_edge_eq_averaged (S : SeqDom) (U : Cfg[S])
-    (hRM : 2 * S.L ≤ S.R * S.L ^ S.mM)
-    {j : ℕ} (hj : j ≤ S.k) (i : Fin 4) (x : Level[S, j])
-    (hOut : levelPoint S j x ∉ S.Ω (j + 1))
-    (hOut' : levelPoint S j (x + unit _ i) ∉ S.Ω (j + 1))
-    {y : Torus[S]} (hy : y ∈ S.Ω j)
-    (hNear : dist (levelPoint S j x) y ≤ sp S.L S.k j)
-    (hNear' : dist (levelPoint S j (x + unit _ i)) y ≤ sp S.L S.k j) :
-    dataAtLevel S (layerData S U) j i x = averaged S U j i x := by
-  classical
-  have hc (hIn : levelPoint S j x ∈ S.Ω j ∨ levelPoint S j (x + unit _ i) ∈ S.Ω j) :
-      IsLayerBond S (j, levelPoint S j x, i) := by
-    unfold SequenceIndex.IsLayerBond
-    rw [← levelPoint_step S hj]
-    exact ⟨hj, levelPoint_mem_lattice S hj x, hIn, hOut, hOut'⟩
-  cases j with
-  | zero =>
-    have hIn : levelPoint S 0 x ∈ S.Ω 0 := by rw [S.Ω_zero]; trivial
-    exact criticalRegular_layer_read S U i x (hc (Or.inl hIn))
-  | succ n =>
-    by_cases hIn : levelPoint S (n + 1) x ∈ S.Ω (n + 1) ∨
-        levelPoint S (n + 1) (x + unit _ i) ∈ S.Ω (n + 1)
-    · have h := criticalRegular_layer_read S U i x (hc hIn)
-      simpa only [layerConfig, dataAtLevel, dite_eq_left (hc hIn)] using h
-    have hn : n < S.k := hj
-    have hNo : ¬ IsLayerBond S (n + 1, levelPoint S (n + 1) x, i) := by
-      intro h
-      apply hIn
-      rw [levelPoint_step S hj]
-      exact h.2.2.1
-    let z := up (hS S) S.mT S.k n x
-    have hSize := RetainedInteriorAveragesStep.level_size S hn
-    have hRoom : 4 * hS S + 2 ≤ nn (hS S) S.mT S.k n := by omega
-    have hBoth := critical_regular_exterior_data_bond_layer S hRM hn x i
-      (not_or.mp hIn).1 (not_or.mp hIn).2 hy hNear hNear'
-    have hLocal (ν : Fin 4) (p : Level[S, n])
-        (hp : Bm z (hS S) p ∨ Bp z (hS S) i p)
-        (hp' : Bm z (hS S) (p + unit _ ν) ∨ Bp z (hS S) i (p + unit _ ν)) :
-        layerConfig S (layerData S U) n ν p = averaged S U n ν p := by
-      have hp₀ := hBoth p hp
-      have hp₁ := hBoth _ hp'
-      apply criticalRegular_layer_read S U
-      unfold SequenceIndex.IsLayerBond
-      rw [← levelPoint_step S hn.le]
-      exact ⟨hn.le, hp₀.1.2, Or.inl hp₀.1.1, hp₀.2, hp₁.2⟩
-    change (if hc' : IsLayerBond S (n + 1, levelPoint S (n + 1) x, i) then
-      layerData S U ⟨_, hc'⟩ else Mcfg (hS S) S.mT S.k (fun _ => True) logUnit n
-        (layerConfig S (layerData S U) n) i x) =
-      Mcfg (hS S) S.mT S.k (fun _ => True) logUnit n (averaged S U n) i x
-    rw [dite_eq_right hNo, Mcfg_LogM, Mcfg_LogM]
-    exact avgM_local hRoom hLocal
-
 /-- **A data plaquette is the plaquette of the averages.** -/
 theorem data_plaq_eq_averaged (S : SeqDom) (U : Cfg[S])
     (hRM : 2 * S.L ≤ S.R * S.L ^ S.mM)
@@ -96,7 +47,7 @@ theorem data_plaq_eq_averaged (S : SeqDom) (U : Cfg[S])
   have hNear (u v : Bool) :
       dist (levelPoint S j (dataCorner S j i k x u v)) y ≤ sp S.L S.k j :=
     dist_dataCorners_le S hj hik x u v a b
-  have h := data_edge_eq_averaged S U hRM hj
+  have h := CoreLean.RetainedVariational.criticalRegular_near_data_edge S U hRM hj
   have h00 : levelPoint S j x ∉ S.Ω (j + 1) := by simpa [dataCorner] using hOut false false
   have h10 : levelPoint S j (x + unit _ i) ∉ S.Ω (j + 1) := by simpa [dataCorner] using hOut true false
   have h01 : levelPoint S j (x + unit _ k) ∉ S.Ω (j + 1) := by simpa [dataCorner] using hOut false true
@@ -126,7 +77,7 @@ theorem plaq_region_corner_distance (S : SeqDom) {J : ℕ} (hJ : J ≤ S.k) {μ 
     funext σ
     simp [base, baseOf, c]
   have hBase : levelPoint S 0 (base 0) = levelPoint S J y := by
-    rw [base_same_point' S c hJ (Nat.zero_le _)]
+    rw [CoreLean.RetainedStraddlingRegularity.base_same_point S c hJ (Nat.zero_le _)]
     exact congrArg (levelPoint S J) hc
   have hImg : img (hS S) (base 0) 0 x = ofs (base 0) x := by
     unfold img qt

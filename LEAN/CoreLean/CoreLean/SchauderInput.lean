@@ -11,7 +11,11 @@
 * `lambda_step`: the difference of the values of `λ` at the two ends is at most the transported difference plus the
   change by the transport, `H(|z|₁/a')^β + (|z|₁/a)‖λ‖_∞`, which `modulus_near` turns into `L(H + S)(|z|₁/a)^β`.
 -/
-import CoreLean.SchauderStep
+module
+
+public import CoreLean.SchauderStep
+
+@[expose] public section
 
 open Real
 open scoped Matrix.Norms.L2Operator

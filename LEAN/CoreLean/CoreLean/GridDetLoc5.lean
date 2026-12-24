@@ -1,4 +1,9 @@
-import CoreLean.GridDetLoc4
+module
+
+public import CoreLean.GridReal
+public import CoreLean.GridDetLoc4
+
+@[expose] public section
 
 /-! # `cor:determinant-locality` in the core's hypotheses
 
@@ -126,7 +131,7 @@ theorem determinant_locality_coreW {Gg : GaugeGroup N} (hG : Gg.LieInput) (hO : 
     (hW' : ∀ ω₁ : RWalk G.hD' RW, Xplus G.n ω₁ ⊆ ⋃ c' ∈ X.image G.cellMap, cell (piSide (S := G.T') m G.n) c' →
       ω₁.X ⊆ G.τ.map '' W)
     {Φ : Quad G.T N} {Φ' : Quad G.T' N} (hΦ : WalkFamilies.Admissible G.hD RW 𝔔 W Φ)
-    (hE : Φ'.EqOn (G.τ.transportQuad G.X Φ) (G.τ.map '' G.X)) :
+    (hE : G.τ.QuadCorr W Φ Φ') :
     Ed hG hmn' ω' K' Sset' (X.image G.cellMap) Φ' = Ed hG hmn ω K Sset X Φ := by
   have hN0 : SequenceAverages.N0 G.T = 2 * G.S.L ^ (G.T.mT + G.T.k) := SequenceAverages.N0_eq G.T
   have hN0' : SequenceAverages.N0 G.T' = 2 * G.S.L ^ (G.T'.mT + G.T'.k) := by
@@ -165,9 +170,7 @@ theorem determinant_locality_coreW {Gg : GaugeGroup N} (hG : Gg.LieInput) (hO : 
     rw [hN0]; exact (hs 0 (Nat.zero_le _)).2.2.le
   have hsa' : 2 * (RW + 9 + 1) * G.S.L ^ (G.mw + G.n) < SequenceAverages.N0 G.T' := by
     rw [hN0']; exact (hs' 0 (Nat.zero_le _)).2.2
-  have hE' : Φ'.EqOn (G.τ.transportQuad W Φ) (G.τ.map '' W) :=
-    Quad.EqOn.trans' (hE.mono (Set.image_mono hWX)) (G.τ.transportQuad_eqOn hWX hWX Φ)
-  have hΦ' := G.admissible_push hC hWX hsa hsa' hΦ hE'
+  have hΦ' := G.admissible_push hC hWX hsa hsa' hΦ hE
   exact G.determinant_localityW hG hO hmn hmn' hv h4L hMw G.Ω_succ_empty hsep hRM h4L' hMw' G.Ω_succ_empty' hsep' hRM'
     hK hK' hδ hδ' hloc X hXL hXX hN hN' hsm Sset Sset' hSn hSn' hS hW hW' hΦ hΦ' hE
 
@@ -201,7 +204,7 @@ theorem determinant_locality_core {Gg : GaugeGroup N} (hG : Gg.LieInput) (hO : G
     (hS : ∀ (c : LBond G.T) (hc : initialFine G.T c ∈ G.X), WGrid.bondEnd G.T c ∈ G.X →
       (G.lbMap c hc ∈ Sset' ↔ c ∈ Sset))
     {Φ : Quad G.T N} {Φ' : Quad G.T' N} (hΦ : WalkFamilies.Admissible G.hD RW 𝔔 G.X Φ)
-    (hE : Φ'.EqOn (G.τ.transportQuad G.X Φ) (G.τ.map '' G.X)) :
+    (hE : G.τ.QuadCorr G.X Φ Φ') :
     Ed hG hmn' ω' K' Sset' (X.image G.cellMap) Φ' = Ed hG hmn ω K Sset X Φ := by
   have hN0 : SequenceAverages.N0 G.T = 2 * G.S.L ^ (G.T.mT + G.T.k) := SequenceAverages.N0_eq G.T
   have hN0' : SequenceAverages.N0 G.T' = 2 * G.S.L ^ (G.T'.mT + G.T'.k) := by

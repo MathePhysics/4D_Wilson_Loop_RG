@@ -1,5 +1,9 @@
-import CoreLean.PolarisationKernel
-import CoreLean.PolTorusComplex
+module
+
+public import CoreLean.PolarisationKernel
+public import CoreLean.PolTorusComplex
+
+@[expose] public section
 
 /-! # `prop:polarisation`
 

@@ -1,7 +1,11 @@
-import CoreLean.CubeGauge
-import CoreLean.WilsonLoop.Core.Filling
-import CoreLean.WilsonLoop.Core.RegularFields
-import CoreLean.WilsonLoop.Lattice.RootedForest
+module
+
+public import CoreLean.CubeGauge
+public import CoreLean.WilsonLoop.Core.Filling
+public import CoreLean.WilsonLoop.Core.RegularFields
+public import CoreLean.WilsonLoop.Lattice.RootedForest
+
+@[expose] public section
 
 /-!
 # The tree of `lem:axial-poincare` of a set of sites, and the gauge of a box

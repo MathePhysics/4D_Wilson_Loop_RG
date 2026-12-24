@@ -1,7 +1,11 @@
-import CoreLean.WilsonLoop.Core.PairOperatorsCovariance
-import CoreLean.WilsonLoop.Core.UnitCovariance
-import CoreLean.WilsonLoop.Core.UnitMapsCovariance
-import CoreLean.WilsonLoop.Core.UnitFormWith
+module
+
+public import CoreLean.WilsonLoop.Core.PairOperatorsCovariance
+public import CoreLean.WilsonLoop.Core.UnitCovariance
+public import CoreLean.WilsonLoop.Core.UnitMapsCovariance
+public import CoreLean.WilsonLoop.Core.UnitFormWith
+
+@[expose] public section
 
 /-!
 # Gauge covariance of the form of the unit lattice, `Γ_T` and `C^{(n)}`: `thm:unit-lattice`(iv)

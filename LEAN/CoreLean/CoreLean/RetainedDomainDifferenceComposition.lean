@@ -1,5 +1,9 @@
-import CoreLean.RetainedDomainDifferenceDefect
-import CoreLean.WalkDomDiff3
+module
+
+public import CoreLean.RetainedDomainDifferenceDefect
+public import CoreLean.WalkDomDiff3
+
+@[expose] public section
 
 /-! Sharp exponential summation for the three exterior resolvent terms. -/
 
@@ -55,11 +59,13 @@ theorem retained_domain_difference_exterior_sum
     · push Not at h
       obtain ⟨x, hx, hfar⟩ := h
       have hpx : dist (S.ef p.1) c ≤ 2 * sM S j := by
-        change dist (S.ef p.1) c ≤ ((1 : ℝ) + 1) * sM S j at hp
+        change dist (S.ef p.1) c ≤ (((1 : ℕ) : ℝ) + 1) * sM S j at hp
+        rw [Nat.cast_one] at hp
         convert hp using 1
         norm_num
       have hxf : 3 * sM S j < dist (S.ef x) c := by
-        change ¬dist (S.ef x) c ≤ ((2 : ℝ) + 1) * sM S j at hfar
+        change ¬dist (S.ef x) c ≤ (((2 : ℕ) : ℝ) + 1) * sM S j at hfar
+        rw [Nat.cast_ofNat] at hfar
         exact lt_of_not_ge (by convert hfar using 1; norm_num)
       have hDistance : gap - 2 ≤ dB S z p := dF_far_cube S.one_le_R hps hpx z.2 hx hxf
       have hterm : nrmB S f z ≤ A * Real.exp (-(ρ' * dB S z p)) :=

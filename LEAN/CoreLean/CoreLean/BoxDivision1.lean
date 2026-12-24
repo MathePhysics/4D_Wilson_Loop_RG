@@ -1,5 +1,9 @@
-import CoreLean.BoxFunction6
-import CoreLean.DD1b
+module
+
+public import CoreLean.BoxFunction6
+public import CoreLean.DD1b
+
+@[expose] public section
 
 /-! # `lem:box-division`: the division of `F^Z` along the path over a partition of unity
 

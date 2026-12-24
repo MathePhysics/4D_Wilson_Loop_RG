@@ -1,5 +1,9 @@
-import CoreLean.P3B4
-import CoreLean.LayerPairStatement
+module
+
+public import CoreLean.P3B4
+public import CoreLean.LayerPairStatement
+
+@[expose] public section
 
 /-! # `lem:layer-pair`(i), P3B5: a chart of the configurations of `def:derived-minimiser` exists
 

@@ -1,4 +1,8 @@
-import CoreLean.UnitInverseIV7
+module
+
+public import CoreLean.UnitInverseIV7
+
+@[expose] public section
 
 /-! # `lem:unit-inverse-walks`(iv): the family on `S`
 

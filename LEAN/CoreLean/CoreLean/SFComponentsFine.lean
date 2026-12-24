@@ -15,9 +15,13 @@
 * `sf_components`: **`lem:sf-components`**, `‖∇A‖² + ‖A‖_w² ≤ 2^{12}(‖∇A‖² + Σ_ca_c²|(QA)(c)|²)` (here `3073` in place of
   the core's `3841`), for `RM ≥ 2L`.
 -/
-import CoreLean.SFComponents
-import CoreLean.SFComponentsGeom
-import CoreLean.SFBlockKernel
+module
+
+public import CoreLean.SFComponents
+public import CoreLean.SFComponentsGeom
+public import CoreLean.SFBlockKernel
+
+@[expose] public section
 
 open Finset
 

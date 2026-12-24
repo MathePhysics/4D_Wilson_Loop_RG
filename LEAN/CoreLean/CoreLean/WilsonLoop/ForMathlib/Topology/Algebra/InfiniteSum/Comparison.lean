@@ -1,5 +1,9 @@
-import Mathlib.Topology.Algebra.InfiniteSum.Real
-import Mathlib.Order.Filter.AtTopBot.Finset
+module
+
+public import Mathlib.Topology.Algebra.InfiniteSum.Real
+public import Mathlib.Order.Filter.AtTopBot.Finset
+
+@[expose] public section
 
 /-!
 # Comparison of series of nonnegative reals

@@ -1,6 +1,10 @@
-import Mathlib.Algebra.DirectSum.LinearMap
-import Mathlib.LinearAlgebra.Determinant
-import Mathlib.LinearAlgebra.Matrix.Block
+module
+
+public import Mathlib.Algebra.DirectSum.LinearMap
+public import Mathlib.LinearAlgebra.Determinant
+public import Mathlib.LinearAlgebra.Matrix.Block
+
+@[expose] public section
 
 /-!
 # The determinant of a linear map which respects a direct sum decomposition

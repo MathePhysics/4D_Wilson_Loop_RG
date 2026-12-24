@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.LevelFunctionalClosedForm
-import CoreLean.WilsonLoop.Core.LevelLinearSetting
+module
+
+public import CoreLean.WilsonLoop.Core.LevelFunctionalClosedForm
+public import CoreLean.WilsonLoop.Core.LevelLinearSetting
+
+@[expose] public section
 
 /-!
 # The functionals of the levels of the chain on the Bloch cosets in closed form

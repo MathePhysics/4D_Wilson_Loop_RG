@@ -1,7 +1,11 @@
-import CoreLean.WalkScalarDirichletMixedHolderOutput
-import CoreLean.WalkScalarDirichletMixedChain
-import CoreLean.WalkHolderW
-import CoreLean.WalksGH
+module
+
+public import CoreLean.WalkScalarDirichletMixedHolderOutput
+public import CoreLean.WalkScalarDirichletMixedChain
+public import CoreLean.WalkHolderW
+public import CoreLean.WalksGH
+
+@[expose] public section
 
 /-! The first output Hölder bound for the clipped scalar inverse factor. -/
 

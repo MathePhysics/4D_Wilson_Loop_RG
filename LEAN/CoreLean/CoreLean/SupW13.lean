@@ -1,7 +1,11 @@
-import CoreLean.SupW12
-import CoreLean.WalkTA6d
-import CoreLean.WalkTA9
-import CoreLean.WalkFirstFrame
+module
+
+public import CoreLean.SupW12
+public import CoreLean.WalkTA6d
+public import CoreLean.WalkTA9
+public import CoreLean.WalkFirstFrame
+
+@[expose] public section
 
 /-! # The input factors of the transposed walks in the supremum norms
 

@@ -1,5 +1,9 @@
-import CoreLean.RetainedFluctuationPropagatorC5
-import CoreLean.RetainedFluctuationPropagatorPointwise
+module
+
+public import CoreLean.RetainedFluctuationPropagatorC5
+public import CoreLean.RetainedFluctuationPropagatorPointwise
+
+@[expose] public section
 
 /-! The common-coefficient pointwise bound for the fluctuation propagator. -/
 

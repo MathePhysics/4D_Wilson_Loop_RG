@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.PairFamilies
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.HolomorphicAnalytic
+module
+
+public import CoreLean.WilsonLoop.Core.PairFamilies
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.HolomorphicAnalytic
+
+@[expose] public section
 
 /-!
 # Functions holomorphic on pairs are analytic along holomorphic families

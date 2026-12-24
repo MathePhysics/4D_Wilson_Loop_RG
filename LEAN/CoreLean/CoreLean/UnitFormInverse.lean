@@ -1,5 +1,9 @@
-import CoreLean.UnitFormFamilies
-import CoreLean.BlockInverseWalksFinal
+module
+
+public import CoreLean.UnitFormFamilies
+public import CoreLean.BlockInverseWalksFinal
+
+@[expose] public section
 
 /-! # `lem:unit-form-walks`, (UF5): the block inverse on the unit lattice
 

@@ -1,8 +1,13 @@
-import CoreLean.RetainedCubePairOperatorLocality
-import CoreLean.RetainedPotential
-import CoreLean.RetainedSupportGeometry
-import CoreLean.BlockFormDirichletProjection
-import CoreLean.RetainedTripleFixedPointStatement
+module
+
+public import CoreLean.RetainedCubePairOperatorLocality
+public import CoreLean.RetainedPotential
+public import CoreLean.RetainedSupportGeometry
+public import CoreLean.BlockFormDirichletProjection
+public import CoreLean.RetainedTripleFixedPointStatement
+public import Mathlib.Analysis.RCLike.TangentCone
+
+@[expose] public section
 
 /-! The operators of two nested wide Dirichlet domains at one pair. -/
 
@@ -60,7 +65,7 @@ structure RetainedNestedDirichletPairData (hG : G.LieInput) (Ω : Set Torus) (V 
 
 /-- The transposes are formed with the physical fine and layer
 pairings. The same notation applies to the two minimisers. -/
-private def retainedNestedLayerTranspose
+def retainedNestedLayerTranspose
     (H : (LBond S → Mat) →ₗ[ℂ] Forms) (f : Forms) : LBond S → Mat :=
   transpose (pairLB S N) (pairForm1 (aC S)) (pairLB_nondegenerate S N) H f
 
@@ -1170,7 +1175,7 @@ theorem retained_nested_layer_cut_eq (Ω : Set Torus) (μ : LBond S → Mat)
   · rw [retainedDirichletLayerCut, extendLayerData_zero S _ hc, hμ c hc]
 
 omit [NeZero N] in
-private theorem retained_nested_mem_fine_space (hG : G.LieInput) (Ω : Set Torus) (A : Forms)
+theorem retained_nested_mem_fine_space (hG : G.LieInput) (Ω : Set Torus) (A : Forms)
     (hA : piF1 hG (D[Ω]) A = A) : A ∈ Space[hG,Ω] :=
   ⟨A, hA⟩
 

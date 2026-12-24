@@ -1,8 +1,12 @@
-import CoreLean.RetainedConstraintRemainderLocal
-import CoreLean.RetainedConstraintRemainderJointStep
-import CoreLean.RetainedConstraintRemainderBounds
-import CoreLean.RetainedFluctuationPropagatorRegionalPlaquettes
-import CoreLean.PairDirichletQuadraticAnalytic
+module
+
+public import CoreLean.RetainedConstraintRemainderLocal
+public import CoreLean.RetainedConstraintRemainderJointStep
+public import CoreLean.RetainedConstraintRemainderBounds
+public import CoreLean.RetainedFluctuationPropagatorRegionalPlaquettes
+public import CoreLean.PairDirichletQuadraticAnalytic
+
+@[expose] public section
 
 /-! Joint analyticity of the physical perturbation and background through the layer recursion. -/
 
@@ -174,7 +178,7 @@ theorem retained_constraint_remainder_joint_chart (G : GaugeGroup N) (hGc : IsCl
   obtain ⟨aQ, haQ, hGood⟩ := Qseq_analyticAt_and_good_of_wide_regular G hGc L hL
   refine ⟨min aD aQ, ε, lt_min haD haQ, hε, ?_⟩
   intro S hSL hm hR hRM ΩD hWide U α₀ hα₀ hU hReg X α₁ hα₁ hXc hX hSmall A hA
-  have hn := constraintRemainder_level_size S hm
+  have hn := CoreLean.SFBounds.hn_of_mM S hm
   have hWide' := retainedFluctuation_wideDom_of_isWide hWide
   let V (p : Form1 N (SequenceAverages.N0 S)) := moveC U (truncD S (S.ef ⁻¹' ΩD) p)
   have hv := truncated_moveC_analyticAt S (S.ef ⁻¹' ΩD) U X

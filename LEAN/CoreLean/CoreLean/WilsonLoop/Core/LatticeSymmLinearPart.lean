@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Lp.SignedPerm
-import CoreLean.WilsonLoop.Proof.LatticeSymmetry
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Lp.SignedPerm
+public import CoreLean.WilsonLoop.Proof.LatticeSymmetry
+
+@[expose] public section
 
 /-!
 # The linear part of a symmetry of the lattice

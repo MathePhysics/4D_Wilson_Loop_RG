@@ -1,5 +1,9 @@
-import Mathlib.Algebra.Exact.Basic
-import Mathlib.Algebra.Module.Projective
+module
+
+public import Mathlib.Algebra.Exact.Basic
+public import Mathlib.Algebra.Module.Projective
+
+@[expose] public section
 
 /-!
 # The chart `ker T × F ≃ E` of a right inverse of `T : E → F`

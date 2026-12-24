@@ -1,6 +1,10 @@
-import CoreLean.RetainedSupportMovedLayer
-import CoreLean.RetainedSupportAscent
-import CoreLean.RetainedSupportedInnerBackground
+module
+
+public import CoreLean.RetainedSupportMovedLayer
+public import CoreLean.RetainedSupportAscent
+public import CoreLean.RetainedSupportedInnerBackground
+
+@[expose] public section
 
 /-! The supported moved minimiser assembled at the physical inner chart. -/
 

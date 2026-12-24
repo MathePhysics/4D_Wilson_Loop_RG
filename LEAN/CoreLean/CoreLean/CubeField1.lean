@@ -1,5 +1,9 @@
-import CoreLean.DT3
-import CoreLean.SS4a
+module
+
+public import CoreLean.DT3
+public import CoreLean.SS4a
+
+@[expose] public section
 
 /-! # `lem:cube-field`: the field `ζ𝓗` at a complex configuration
 

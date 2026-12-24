@@ -1,5 +1,9 @@
-import CoreLean.RemVJGauge
-import CoreLean.RemVJLocal
+module
+
+public import CoreLean.RemVJGauge
+public import CoreLean.RemVJLocal
+
+@[expose] public section
 
 /-! # `𝐕_J(Y)` at a quadruple which agrees on `Y` with a gauge transform
 

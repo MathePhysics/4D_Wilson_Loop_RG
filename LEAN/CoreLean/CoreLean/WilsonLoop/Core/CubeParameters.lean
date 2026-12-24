@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.Core.CubeGridTorus
-import CoreLean.WilsonLoop.Core.WallConnectedSets
-import CoreLean.WilsonLoop.Core.WalkParameters
+module
+
+public import CoreLean.WilsonLoop.Core.CubeGridTorus
+public import CoreLean.WilsonLoop.Core.WallConnectedSets
+public import CoreLean.WilsonLoop.Core.WalkParameters
+
+@[expose] public section
 
 /-!
 # The parameters of the cubes meeting `X⁺(ω)` — `eq:parameter-walks` for `π_{n+1}`

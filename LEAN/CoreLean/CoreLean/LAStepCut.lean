@@ -1,4 +1,8 @@
-import CoreLean.CoverInfinite
+module
+
+public import CoreLean.CoverInfinite
+
+@[expose] public section
 
 /-! # Families of terms at all scales with the values of a step at the scales `1 ≤ j ≤ n`
 
@@ -92,11 +96,11 @@ def cutTerms {S : SeqDom} {Q : PairSetting hG S} {j : ℕ} {α₀ α₁ E₀ κ 
       simp only [hp, hz, hz', and_self, ite_true]
       exact T.grid_covariant t ht X hX hs z hz q hq hq'
     · simp only [hp, false_and, ite_false]
-  perm_covariant := fun P X hX z hz q hq h₁ h₂ hq' => by
+  perm_covariant := fun P hP X hX z hz q hq h₁ h₂ hq' => by
     by_cases hp : p
     · have hz' : P.applyT z ∈ S.TL j ∩ P.applyT '' X := ⟨applyT_mem_TL S P hz.1, z, hz.2, rfl⟩
       simp only [hp, hz, hz', and_self, ite_true]
-      exact T.perm_covariant P X hX z hz q hq h₁ h₂ hq'
+      exact T.perm_covariant P hP X hX z hz q hq h₁ h₂ hq'
     · simp only [hp, false_and, ite_false]
   interior_local := fun X hX z hz q hq q' hq' h₁ h₂ => by
     by_cases hp : p

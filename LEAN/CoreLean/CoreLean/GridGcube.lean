@@ -1,4 +1,9 @@
-import CoreLean.GridLocal
+module
+
+public import CoreLean.GridPU
+public import CoreLean.GridLocal
+
+@[expose] public section
 
 /-! # The local Green functions of the cubes under grid maps
 
@@ -142,8 +147,9 @@ theorem Gcube_map {N : ℕ} (τ : GridMap T T' n X) (hk : T'.k = T.k) (hL : T'.L
       Rd * eta T.L T.k)
     (hRR : ∀ j', j' ≤ (q.1 : ℕ) + 1 →
       2 * (Blocks.half T.L j' : ℤ) + (radW (SequenceAverages.hS T) j' : ℤ) + 1 ≤ (R : ℤ))
+    (hscT : ∀ z, ((cubeSpec T e m' r hme heM q.1 hj (cubeC hM hR (q := q))).toSeqDom).toDomSeq.sc z ≤ T.toDomSeq.sc z)
     (hbig : ∀ w : Fin 4 → ℤ, (∀ i, |w i| ≤ (Rd : ℤ) + R) →
-      ofs (ciSite q) w ∈ X ∧ ∀ μ, U' μ (τ.map (ofs (ciSite q) w)) = U μ (ofs (ciSite q) w))
+      ofs (ciSite q) w ∈ X ∧ τ.CorrAt U U' (ofs (ciSite q) w))
     (hN : 4 * ((Rd : ℤ) + R) < (SequenceAverages.N0 T : ℤ))
     (hN' : 4 * ((Rd : ℤ) + R) < (SequenceAverages.N0 T' : ℤ))
     (hK : IsUnit (ckern (piD (ballC q ((cubeSpec T e m' r hme heM q.1 hj (cubeC hM hR (q := q))).ρ 0)))
@@ -180,7 +186,7 @@ theorem Gcube_map {N : ℕ} (τ : GridMap T T' n X) (hk : T'.k = T.k) (hL : T'.L
       (q.1 : ℕ) + 1 := hsc1
   have hox : ∀ μ, |(x μ - ciSite q μ).valMinAbs| ≤ (Rd : ℤ) := fun μ => abs_vma_le_of_dist q hx hRd μ
   have hR0 : (0 : ℤ) ≤ (R : ℤ) := by positivity
-  refine local_DeltaS_pt τ hk hL _ _ U U' _ v hxX hsc (by omega) R (fun w hw => ?_)
+  refine local_DeltaS_pt τ hk hL _ _ U U' _ v hxX hsc (by omega) R hscT (fun w hw => ?_)
     (hRR _ hscj) (by omega) (by omega)
   have e : ofs x w = ofs (ciSite q) ((fun μ => (x μ - ciSite q μ).valMinAbs) + w) := by
     conv_lhs => rw [ofs_vma (ciSite q) x]

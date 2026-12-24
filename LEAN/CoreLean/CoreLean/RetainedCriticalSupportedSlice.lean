@@ -1,8 +1,12 @@
-import CoreLean.RetainedCriticalSliceDerivative
-import CoreLean.RetainedCriticalSlicePositive
-import CoreLean.RetainedCriticalSupportedVariation
-import CoreLean.RetainedDivergenceFixedReal
-import CoreLean.RetainedCriticalSliceMinimum
+module
+
+public import CoreLean.RetainedCriticalSliceDerivative
+public import CoreLean.RetainedCriticalSlicePositive
+public import CoreLean.RetainedCriticalSupportedVariation
+public import CoreLean.RetainedDivergenceFixedReal
+public import CoreLean.RetainedCriticalSliceMinimum
+
+@[expose] public section
 
 /-! The first fixed solution on the supported affine Landau slice. -/
 

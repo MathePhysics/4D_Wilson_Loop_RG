@@ -1,4 +1,8 @@
-import CoreLean.DPA1
+module
+
+public import CoreLean.DPA1
+
+@[expose] public section
 
 /-! # The transports of a moved configuration stay below `2` near a form with room
 

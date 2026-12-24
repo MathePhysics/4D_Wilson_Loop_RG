@@ -1,4 +1,8 @@
-import CoreLean.RetainedTripleSetCurvature
+module
+
+public import CoreLean.RetainedTripleSetCurvature
+
+@[expose] public section
 
 /-! The weighted regional operator estimate (T2). -/
 

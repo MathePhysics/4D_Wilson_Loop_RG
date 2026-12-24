@@ -1,7 +1,11 @@
-import CoreLean.WalkScalarDirichletUniformData
-import CoreLean.WalkScalarDirichletTransposeL2
-import CoreLean.WalkPhysicalBlockBounds
-import CoreLean.WalkTransposeDistance
+module
+
+public import CoreLean.WalkScalarDirichletUniformData
+public import CoreLean.WalkScalarDirichletTransposeL2
+public import CoreLean.WalkPhysicalBlockBounds
+public import CoreLean.WalkTransposeDistance
+
+@[expose] public section
 
 /-! The scalar block Hilbert–Schmidt bounds with output-spacing powers. -/
 

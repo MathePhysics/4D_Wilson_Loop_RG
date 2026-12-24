@@ -1,4 +1,8 @@
-import BakerCampbellHausdorff.ExpLog
+module
+
+public import BakerCampbellHausdorff.ExpLog
+
+@[expose] public section
 
 /-!
 # `log (exp Z) = Z` near `0`

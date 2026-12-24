@@ -1,4 +1,8 @@
-import CoreLean.RetainedVariationalSupportedChart
+module
+
+public import CoreLean.RetainedVariationalSupportedChart
+
+@[expose] public section
 
 /-! Locality of the physical constraint chart at the scale-zero boundary. -/
 

@@ -1,5 +1,9 @@
-import CoreLean.RetainedLinearisingPairJoint
-import CoreLean.RetainedDivergenceFixedAnalytic
+module
+
+public import CoreLean.RetainedLinearisingPairJoint
+public import CoreLean.RetainedDivergenceFixedAnalytic
+
+@[expose] public section
 
 /-! Its analytic germ for the moving physical linearising map. -/
 

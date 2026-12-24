@@ -1,4 +1,8 @@
-import CoreLean.LP4j
+module
+
+public import CoreLean.LP4j
+
+@[expose] public section
 
 /-! # `lem:layer-pair`(iv), LP4k: a critical configuration of `𝖲_Y` is minimal for `𝖲_□` on `□₀`
 

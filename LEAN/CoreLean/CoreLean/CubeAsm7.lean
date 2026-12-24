@@ -1,5 +1,9 @@
-import CoreLean.CubeAsm6
-import CoreLean.RetainedAdmissiblePairTransports
+module
+
+public import CoreLean.CubeAsm6
+public import CoreLean.RetainedAdmissiblePairTransports
+
+@[expose] public section
 
 /-! # `lem:cube-terms`(v) at two representatives: the term of a box
 

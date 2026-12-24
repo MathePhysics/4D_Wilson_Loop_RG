@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.Core.ReducedRegions
+module
+
+public import CoreLean.WilsonLoop.Core.ReducedRegions
+
+@[expose] public section
 
 /-!
 # The successive sequences of the stages of the operation

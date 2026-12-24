@@ -1,4 +1,8 @@
-import CoreLean.RAF7
+module
+
+public import CoreLean.RAF7
+
+@[expose] public section
 
 /-! # `prop:action-fluctuation`, RAF8: the hypotheses of `lem:nearby-critical` for the moved data, and the action
 

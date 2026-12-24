@@ -1,5 +1,9 @@
-import CoreLean.RetainedDivergenceFixedGreen
-import CoreLean.RetainedDivergenceFixedContraction
+module
+
+public import CoreLean.RetainedDivergenceFixedGreen
+public import CoreLean.RetainedDivergenceFixedContraction
+
+@[expose] public section
 
 /-! Recover the two physical nonlinear fields from the bounded fixed points. -/
 

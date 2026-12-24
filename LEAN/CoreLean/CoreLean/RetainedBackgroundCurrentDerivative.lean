@@ -1,7 +1,11 @@
-import CoreLean.RetainedComplexCurrentProof
-import CoreLean.RetainedBackgroundHolomorphicIdentity
-import CoreLean.RetainedDivergenceFixedFieldNorm
-import CoreLean.RetainedCriticalKernel
+module
+
+public import CoreLean.RetainedComplexCurrentProof
+public import CoreLean.RetainedBackgroundHolomorphicIdentity
+public import CoreLean.RetainedDivergenceFixedFieldNorm
+public import CoreLean.RetainedCriticalKernel
+
+@[expose] public section
 
 /-! The actual current and its derivative along the background chart. -/
 namespace CoreLean.RetainedVariational

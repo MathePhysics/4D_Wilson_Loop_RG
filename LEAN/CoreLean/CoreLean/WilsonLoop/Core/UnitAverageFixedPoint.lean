@@ -1,8 +1,12 @@
-import CoreLean.WilsonLoop.Core.UnitAverageEstimates
-import CoreLean.UnitAverageBond
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.ImplicitFunction
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.FiniteDimensional.Basic
-import CoreLean.WilsonLoop.ForMathlib.Topology.MetricSpace.Contracting
+module
+
+public import CoreLean.WilsonLoop.Core.UnitAverageEstimates
+public import CoreLean.UnitAverageBond
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.ImplicitFunction
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.FiniteDimensional.Basic
+public import CoreLean.WilsonLoop.ForMathlib.Topology.MetricSpace.Contracting
+
+@[expose] public section
 
 /-!
 # The fixed point `D̃` of `lem:unit-average-bond`(iii)

@@ -1,6 +1,10 @@
-import CoreLean.RetainedPairSpace
-import CoreLean.WilsonLoop.Core.RetainedSupportTrivial
-import CoreLean.WilsonLoop.Core.RetainedTildeNeg
+module
+
+public import CoreLean.RetainedPairSpace
+public import CoreLean.WilsonLoop.Core.RetainedSupportTrivial
+public import CoreLean.WilsonLoop.Core.RetainedTildeNeg
+
+@[expose] public section
 
 /-!
 # The derived configurations are defined — charts, and the trivial configuration

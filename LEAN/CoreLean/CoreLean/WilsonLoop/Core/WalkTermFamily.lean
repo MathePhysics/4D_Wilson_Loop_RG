@@ -1,5 +1,9 @@
-import CoreLean.WalkFamilySum
-import CoreLean.WalkLemmaStatements
+module
+
+public import CoreLean.WalkFamilySum
+public import CoreLean.WalkLemmaStatements
+
+@[expose] public section
 
 /-!
 # Families of walk terms as data — `def:walk-expansion`, `lem:real-walk-families`,

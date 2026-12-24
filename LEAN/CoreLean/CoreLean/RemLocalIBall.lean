@@ -1,7 +1,11 @@
-import CoreLean.RemVQuadDef
-import CoreLean.RemWfunBall
-import CoreLean.RemRowsMemBall
-import CoreLean.RemFluctBall
+module
+
+public import CoreLean.RemVQuadDef
+public import CoreLean.RemWfunBall
+public import CoreLean.RemRowsMemBall
+public import CoreLean.RemFluctBall
+
+@[expose] public section
 
 /-! # `lem:remainder-local`(i) on the whole polydisc
 

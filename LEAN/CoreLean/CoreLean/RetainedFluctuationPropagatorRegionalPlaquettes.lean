@@ -1,5 +1,9 @@
-import CoreLean.BlockFormWideTorusPositivity
-import CoreLean.WideDomain
+module
+
+public import CoreLean.BlockFormWideTorusPositivity
+public import CoreLean.WideDomain
+
+@[expose] public section
 
 /-! Geometric hypotheses for the supported fluctuation estimates. -/
 

@@ -1,9 +1,13 @@
-import CoreLean.WilsonLoop.Core.BlochNormalisation
-import CoreLean.WilsonLoop.Core.LevelLandauConfig
-import CoreLean.WilsonLoop.Core.LevelLiftPolarisation
-import CoreLean.WilsonLoop.Core.RealRegimeGauge
-import CoreLean.WilsonLoop.Core.ScalesCellCentres
-import CoreLean.WilsonLoop.Core.ZeroCouplingStep
+module
+
+public import CoreLean.WilsonLoop.Core.BlochNormalisation
+public import CoreLean.WilsonLoop.Core.LevelLandauConfig
+public import CoreLean.WilsonLoop.Core.LevelLiftPolarisation
+public import CoreLean.WilsonLoop.Core.RealRegimeGauge
+public import CoreLean.WilsonLoop.Core.ScalesCellCentres
+public import CoreLean.WilsonLoop.Core.ZeroCouplingStep
+
+@[expose] public section
 
 /-!
 # The normalisations at the configuration in the Landau gauge, on the Bloch cosets

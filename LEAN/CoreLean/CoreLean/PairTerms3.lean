@@ -1,9 +1,15 @@
-import CoreLean.PairTerms2
-import CoreLean.SA2l
-import CoreLean.LAPairCurrent
-import CoreLean.DomainPair1
-import CoreLean.LAStepSigma
-import CoreLean.SecondEntry12
+module
+
+public import CoreLean.SA2l
+public import CoreLean.LAPairCurrent
+public import CoreLean.DomainPair1
+public import CoreLean.LAFieldCongrLocal
+public import CoreLean.LATripleTransport
+public import CoreLean.RemCountCubes
+public import CoreLean.SecondEntry12
+public import CoreLean.PairTerms2
+
+@[expose] public section
 
 /-! # `lem:pair-terms`: the setting, the set `𝔓_X`, and the term of the determinant as a function of the pair
 

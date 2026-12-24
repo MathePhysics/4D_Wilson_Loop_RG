@@ -1,4 +1,8 @@
-import CoreLean.CoverPolarisation
+module
+
+public import CoreLean.CoverPolarisation
+
+@[expose] public section
 
 /-! # `def:reference-coefficient` and `cor:infinite-volume-coefficient`
 

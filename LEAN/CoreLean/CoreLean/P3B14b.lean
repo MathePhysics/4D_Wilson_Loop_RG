@@ -1,4 +1,8 @@
-import CoreLean.P3B14a
+module
+
+public import CoreLean.P3B14a
+
+@[expose] public section
 
 /-! # `lem:layer-pair`, P3B14b: the layers of the localised sequence at the points of `Y^{∼-1}`
 

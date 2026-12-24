@@ -1,4 +1,9 @@
-import CoreLean.GridDG36
+module
+
+public import CoreLean.DetPolymers
+public import CoreLean.GridReal
+
+@[expose] public section
 
 /-! # `lem:derived-grid-maps`, DG14a: the deviation of the real part, and the range of `ε₁`
 

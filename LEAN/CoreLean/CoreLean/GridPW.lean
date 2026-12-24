@@ -1,5 +1,9 @@
-import CoreLean.GridRC
-import CoreLean.PW3
+module
+
+public import CoreLean.PW3
+public import CoreLean.GridRC
+
+@[expose] public section
 
 /-! # `eq:walk-locality` for the families of `lem:projection-walks`
 

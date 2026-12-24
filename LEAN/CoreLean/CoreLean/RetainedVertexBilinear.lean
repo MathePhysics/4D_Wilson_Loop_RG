@@ -1,5 +1,9 @@
-import CoreLean.RetainedVertexNormalForm
-import CoreLean.SFLocalSetup
+module
+
+public import CoreLean.RetainedVertexNormalForm
+public import CoreLean.SFLocalSetup
+
+@[expose] public section
 
 /-! Bilinear dependence of the physical vertex coefficients. -/
 
@@ -21,16 +25,16 @@ local notation "Coefficient" => Sources →ₗ[ℂ] Forms →ₗ[ℂ] Mat
 local notation "a" => aC S
 local notation "ad" => SFLocal.AdL
 
-private def brk₂ : Mat →ₗ[ℂ] Mat →ₗ[ℂ] Mat :=
+def brk₂ : Mat →ₗ[ℂ] Mat →ₗ[ℂ] Mat :=
   LinearMap.mk₂ ℂ brk brk_add_left brk_smul_left brk_add_right brk_smul_right
 
-private abbrev leftBrk (s : Sources →ₗ[ℂ] Mat) (f : Forms →ₗ[ℂ] Mat) : Coefficient :=
+abbrev leftBrk (s : Sources →ₗ[ℂ] Mat) (f : Forms →ₗ[ℂ] Mat) : Coefficient :=
   (brk₂ (N := N)).compl₁₂ s f
 
-private abbrev rightBrk (f : Forms →ₗ[ℂ] Mat) (s : Sources →ₗ[ℂ] Mat) : Coefficient :=
+abbrev rightBrk (f : Forms →ₗ[ℂ] Mat) (s : Sources →ₗ[ℂ] Mat) : Coefficient :=
   (brk₂ (N := N)).flip.compl₁₂ s f
 
-private def sourceAt (u : RetainedVertexInputKind) (i j : Fin 4) (x : Fine) : Sources →ₗ[ℂ] Mat where
+def sourceAt (u : RetainedVertexInputKind) (i j : Fin 4) (x : Fine) : Sources →ₗ[ℂ] Mat where
   toFun q := retainedVertexInput q.1 q.2.1 q.2.2 u i j x
   map_add' q q' := by cases u <;> rfl
   map_smul' t q := by cases u <;> rfl
@@ -43,7 +47,7 @@ private theorem vertex_smul_fw (V : Config N (SequenceAverages.N0 S)) (i : Fin 4
     (t : ℂ) (f : Scalars) (x : Fine) : Dfw a V i (t • f) x = t • Dfw a V i f x :=
   Dfw_smul' a V i t f x
 
-private def fieldAt {G : GaugeGroup N} (hG : G.LieInput) (d : Data S N)
+def fieldAt {G : GaugeGroup N} (hG : G.LieInput) (d : Data S N)
     (v : RetainedVertexFieldKind) (i j : Fin 4) (x : Fine) : Forms →ₗ[ℂ] Mat where
   toFun A := retainedVertexField d.U A (dirichletGaugeFunction S hG d A)
     (RsD S hG d.inN d.log d.U d.aa d.ΩD (Ds1L a d.U A)) v i j x
@@ -52,17 +56,17 @@ private def fieldAt {G : GaugeGroup N} (hG : G.LieInput) (d : Data S N)
   map_smul' t A := by
     cases v <;> simp only [retainedVertexField, map_smul, Pi.smul_apply, vertex_smul_fw, smul_comm a t, RingHom.id_apply]
 
-private def curvatureAt {G : GaugeGroup N} (hG : G.LieInput) (d : Data S N)
+def curvatureAt {G : GaugeGroup N} (hG : G.LieInput) (d : Data S N)
     (i j : Fin 4) (x : Fine) : Forms →ₗ[ℂ] Mat where
   toFun A := D1 a d.U (D0L a d.U (dirichletGaugeFunction S hG d A)) i j x
   map_add' A B := by simp only [map_add, D1_add]
   map_smul' t A := by simp only [map_smul, D1_smul, RingHom.id_apply]
 
-private def kappaAt (V : Config N (SequenceAverages.N0 S)) (i j : Fin 4) (x : Fine) : Mat →ₗ[ℂ] Mat :=
+def kappaAt (V : Config N (SequenceAverages.N0 S)) (i j : Fin 4) (x : Fine) : Mat →ₗ[ℂ] Mat :=
   let z := x - unit _ i - unit _ j
   (a ^ 2)⁻¹ • (ad (V j z * V i (z + unit _ j))⁻¹ ∘ₗ (ad (plaq V i j z)⁻¹ - LinearMap.id))
 
-private def vertexVector {G : GaugeGroup N} (hG : G.LieInput) (d : Data S N)
+def vertexVector {G : GaugeGroup N} (hG : G.LieInput) (d : Data S N)
     (i : Fin 4) (x : Fine) : Coefficient :=
   let z := x + unit _ i
   let L := fieldAt hG d
@@ -78,7 +82,7 @@ private def vertexVector {G : GaugeGroup N} (hG : G.LieInput) (d : Data S N)
     leftBrk (ad (d.U i x) ∘ₗ sourceAt .potential 0 0 z) D -
     leftBrk (sourceAt .potential 0 0 x) D)
 
-private def vertexGradient {G : GaugeGroup N} (hG : G.LieInput) (d : Data S N)
+def vertexGradient {G : GaugeGroup N} (hG : G.LieInput) (d : Data S N)
     (i : Fin 4) (x : Fine) : Coefficient :=
   let z := x + unit _ i
   let L := fieldAt hG d
@@ -96,7 +100,7 @@ private def vertexGradient {G : GaugeGroup N} (hG : G.LieInput) (d : Data S N)
     leftBrk (ad (d.U i x) ∘ₗ sourceAt .potential 0 0 z) A) +
   rightBrk ((I * a) • A + I • L .gauge 0 0 x) (sourceAt .vector i 0 x)
 
-private def vertexValue {G : GaugeGroup N} (hG : G.LieInput) (d : Data S N)
+def vertexValue {G : GaugeGroup N} (hG : G.LieInput) (d : Data S N)
     (x : Fine) : Coefficient :=
   let L := fieldAt hG d
   (∑ i, ∑ j, if i ≠ j then

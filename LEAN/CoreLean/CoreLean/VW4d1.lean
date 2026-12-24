@@ -1,4 +1,8 @@
-import CoreLean.VW4c
+module
+
+public import CoreLean.VW4c
+
+@[expose] public section
 
 /-! # Families with their expansions
 

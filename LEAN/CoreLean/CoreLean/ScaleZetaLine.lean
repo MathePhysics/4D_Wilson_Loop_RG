@@ -1,4 +1,8 @@
-import CoreLean.ScaleCubes
+module
+
+public import CoreLean.ScaleCubes
+
+@[expose] public section
 
 /-! # `lem:scale-partition`(iv): the function `ζ₀` on the line
 

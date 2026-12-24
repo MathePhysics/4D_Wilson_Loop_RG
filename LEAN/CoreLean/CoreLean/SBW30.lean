@@ -1,4 +1,8 @@
-import CoreLean.SBW29
+module
+
+public import CoreLean.SBW29
+
+@[expose] public section
 
 /-! # `lem:scalar-block-inverse-walks`: `𝒵'_□` as a block bound in `□̃⁶` at a configuration with the global data
 

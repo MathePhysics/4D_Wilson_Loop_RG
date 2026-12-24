@@ -1,5 +1,9 @@
-import CoreLean.NearDerivIIIComplex
-import CoreLean.WardIdentities
+module
+
+public import CoreLean.NearDerivIIIComplex
+public import CoreLean.WardIdentities
+
+@[expose] public section
 
 /-! # `prop:near-derivatives`(iii): Lemma `lem:ward` applies to `E^{(m)}`
 

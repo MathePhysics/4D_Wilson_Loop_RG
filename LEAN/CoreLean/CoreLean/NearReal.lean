@@ -1,9 +1,13 @@
-import CoreLean.NearOrbit
-import CoreLean.CubeRealHyps
-import CoreLean.CubeChartData
-import CoreLean.LP4s
-import CoreLean.CubeReal
-import CoreLean.LP4k
+module
+
+public import CoreLean.NearOrbit
+public import CoreLean.CubeRealHyps
+public import CoreLean.CubeChartData
+public import CoreLean.LP4s
+public import CoreLean.CubeReal
+public import CoreLean.LP4k
+
+@[expose] public section
 
 /-! # `prop:near-pairs`, NP18: the real points of the identity of step 6
 
@@ -115,7 +119,7 @@ theorem near_trivial_facts (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed 
       hs ((plaq (supportedConfigValue (nearT S Q n k j hj) (SeqDom.ef (nearT S Q n k j hj) ⁻¹' cube0 S n k)
         (nearOne S Q n k j hj)) μ ν x : Mat) - 1) ≤ 0 * (a0 (nearT S Q n k j hj) /
           sp (nearT S Q n k j hj).L (nearT S Q n k j hj).k i) ^ 2 := fun i μ ν x _ _ => by
-    rw [hone, LevelsBridge.plaq_oneC, Units.val_one, sub_self, RegularAverages.hs_zero', zero_mul]
+    rw [hone, LevelsBridge.plaq_oneC, Units.val_one, sub_self, CoreLean.SupportCont.hs_zero, zero_mul]
   have hmem := hMem (nearT S Q n k j hj) hTh _ hcol hRM _ hFG 0 le_rfl (by rw [mul_zero]; exact hcmem.le) hPl
   have hreg0 := hReg (nearT S Q n k j hj) hTh _ hcol hRM _ hFG 0 le_rfl (by rw [mul_zero]; exact hc8.le) hPl
   rw [mul_zero, mul_zero] at hreg0

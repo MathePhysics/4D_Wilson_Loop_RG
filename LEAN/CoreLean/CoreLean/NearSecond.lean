@@ -1,5 +1,9 @@
-import CoreLean.NearRep
-import CoreLean.NearCauchy
+module
+
+public import CoreLean.NearRep
+public import CoreLean.NearCauchy
+
+@[expose] public section
 
 /-! # `prop:near-pairs`, NP6: the second derivative of the inner background field
 

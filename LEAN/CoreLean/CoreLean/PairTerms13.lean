@@ -1,4 +1,13 @@
-import CoreLean.PairTerms12
+module
+
+public import CoreLean.LAPairGeom
+public import CoreLean.LAPairQY
+public import CoreLean.LAVgCongr
+public import CoreLean.PairTerms6
+public import CoreLean.PairTerms5
+public import CoreLean.GridMk
+
+@[expose] public section
 
 /-! # `lem:pair-terms`(iii): the grid-map setting
 

@@ -1,8 +1,12 @@
-import CoreLean.WalkAverageCharts
-import CoreLean.WilsonLoop.Core.SequenceAveragesCovariance
-import CoreLean.WilsonLoop.Core.SignedPermPairTransport
-import CoreLean.WilsonLoop.Core.SignedPermRelativeAverage
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.EquivGerm
+module
+
+public import CoreLean.WalkAverageCharts
+public import CoreLean.WilsonLoop.Core.SequenceAveragesCovariance
+public import CoreLean.WilsonLoop.Core.SignedPermPairTransport
+public import CoreLean.WilsonLoop.Core.SignedPermRelativeAverage
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.EquivGerm
+
+@[expose] public section
 
 /-!
 # The averages of a sequence under the isometries: `M^j`, `Q'`, `Q` and `𝖢^{(2)}`

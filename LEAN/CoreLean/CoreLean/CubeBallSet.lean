@@ -1,4 +1,8 @@
-import CoreLean.CubeBall
+module
+
+public import CoreLean.CubeBall
+
+@[expose] public section
 
 /-! # `prop:cube-gauge`, CG6e-4c: the ball `𝒜` of forms
 
@@ -31,7 +35,7 @@ theorem supOn_lt_iff {α : Type*} [Finite α] {P : α → Prop} {f : α → ℝ}
     supOn P f < γ ↔ ∀ a, P a → f a < γ := by
   constructor
   · intro h a ha
-    exact (le_supOn ha).trans_lt h
+    exact (le_supOn (f := f) ha).trans_lt h
   · intro h
     rcases (f '' {a | P a}).eq_empty_or_nonempty with he | hne
     · unfold supOn; rw [he, Real.sSup_empty]; exact hγ

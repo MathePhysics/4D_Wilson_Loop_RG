@@ -5,8 +5,12 @@ model: the identity (`P1_eq`) and the bound through `P1_site` on the local block
 
 * `Ds1_hmul_sub`, `P1_eq`; `T3_site`.
 -/
-import CoreLean.WalkVFacSite
-import CoreLean.WalkVFacP2
+module
+
+public import CoreLean.WalkVFacSite
+public import CoreLean.WalkVFacP2
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

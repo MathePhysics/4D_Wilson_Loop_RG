@@ -4,7 +4,7 @@
 
 * `analyticOnNhd_LogM`: `Log` is holomorphic on `{‖W - 1‖ < 1}`.
 * `exp_LogM`: `e^{Log W} = W` there (`exp_log1p` of the library `BakerCampbellHausdorff`).
-* `LogM_conj`: `Log(uWu⁻¹) = Ad_u Log W` for every invertible `u` (`LogM_Ad` of `Psi.lean`; the core
+* `LogM_Ad`: `Log(uWu⁻¹) = Ad_u Log W` for every invertible `u` (`LogM_Ad` of `Psi.lean`; the core
   states it under `‖uWu⁻¹ - 1‖ < 1`, which is not needed for the series identity).
 * `LogM_exp`: `Log e^Z = Z` for `‖Z‖ < log 2`. The library gives it for `‖Z‖ < 1/4`
   (`log1p_exp_sub_one`); both sides are holomorphic on the ball of radius `log 2`, where
@@ -12,9 +12,13 @@
   argues with the substituted double series.)
 * `LogM_exp_I_mem`: `Log W ∈ i𝔤^c` for `W = e^{iX}`, `X ∈ 𝔤^c`, `‖X‖ < log 2`.
 -/
-import CoreLean.Psi
-import BakerCampbellHausdorff.LogExp
-import BakerCampbellHausdorff.AnalyticLog
+module
+
+public import CoreLean.Psi
+public import BakerCampbellHausdorff.LogExp
+public import BakerCampbellHausdorff.AnalyticLog
+
+@[expose] public section
 
 open NormedSpace Filter BakerCampbellHausdorff
 open scoped Matrix.Norms.L2Operator Topology
@@ -35,9 +39,6 @@ theorem analyticOnNhd_LogM : AnalyticOnNhd ℂ (LogM (N := N)) {W | ‖W - 1‖ 
 /-- `lem:chart`(iv): `e^{Log W} = W` for `‖W - 1‖ < 1`. -/
 theorem exp_LogM {W : Mat} (hW : ‖W - 1‖ < 1) : exp (LogM W) = W := by
   rw [LogM, exp_log1p ℂ hW, add_sub_cancel]
-
-/-- `lem:chart`(iv): `Log(uWu⁻¹) = Ad_u Log W` for every invertible `u`. -/
-theorem LogM_conj (u : GLN) (W : Mat) : LogM (Ad u W) = Ad u (LogM W) := LogM_Ad u W
 
 lemma norm_exp_sub_one_lt_one {Z : Mat} (hZ : ‖Z‖ < Real.log 2) : ‖exp Z - 1‖ < 1 := by
   have h := norm_exp_sub_one_le ℂ Z
@@ -64,7 +65,7 @@ theorem LogM_exp {Z : Mat} (hZ : ‖Z‖ < Real.log 2) : LogM (exp Z) = Z := by
 `Log W = iX`. -/
 theorem LogM_exp_I_mem {G : GaugeGroup N} {X : Mat} (hX : X ∈ G.lieC) (h : ‖X‖ < Real.log 2) :
     LogM (exp (Complex.I • X)) = Complex.I • X ∧ ∃ Y ∈ G.lieC, LogM (exp (Complex.I • X)) = Complex.I • Y :=
-  have e : LogM (exp (Complex.I • X)) = Complex.I • X := LogM_exp (by rwa [norm_I_smul'])
+  have e : LogM (exp (Complex.I • X)) = Complex.I • X := LogM_exp (by rwa [CoreLean.norm_I_smul])
   ⟨e, X, hX, e⟩
 
 end CoreLean

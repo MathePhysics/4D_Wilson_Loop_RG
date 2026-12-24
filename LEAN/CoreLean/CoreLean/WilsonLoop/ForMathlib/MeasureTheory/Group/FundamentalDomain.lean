@@ -1,4 +1,8 @@
-import Mathlib.MeasureTheory.Group.FundamentalDomain
+module
+
+public import Mathlib.MeasureTheory.Group.FundamentalDomain
+
+@[expose] public section
 
 /-!
 # Translates of periodic functions on a fundamental domain of a subgroup of translations

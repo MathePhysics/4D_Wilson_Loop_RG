@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.Core.MeanTransportDilation
-import CoreLean.WilsonLoop.Core.TorusSequenceDilation
-import CoreLean.WilsonLoop.Core.ZeroCoupling
+module
+
+public import CoreLean.WilsonLoop.Core.MeanTransportDilation
+public import CoreLean.WilsonLoop.Core.TorusSequenceDilation
+public import CoreLean.WilsonLoop.Core.ZeroCoupling
+
+@[expose] public section
 
 /-!
 # The minimiser of a level is the same field in the two readings of the torus

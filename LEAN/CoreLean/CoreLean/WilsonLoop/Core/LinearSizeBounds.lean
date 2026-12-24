@@ -1,9 +1,13 @@
-import CoreLean.WilsonLoop.Core.ContractedLayers
-import CoreLean.WilsonLoop.Core.CubeUnion
-import CoreLean.WilsonLoop.Core.LinkedClasses
-import CoreLean.WilsonLoop.Core.WallGraph
-import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.ComponentsInCount
-import CoreLean.WilsonLoop.ForMathlib.Order.Partition.Finpartition
+module
+
+public import CoreLean.WilsonLoop.Core.ContractedLayers
+public import CoreLean.WilsonLoop.Core.CubeUnion
+public import CoreLean.WilsonLoop.Core.LinkedClasses
+public import CoreLean.WilsonLoop.Core.WallGraph
+public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.ComponentsInCount
+public import CoreLean.WilsonLoop.ForMathlib.Order.Partition.Finpartition
+
+@[expose] public section
 
 /-!
 # The five geometric inequalities for the linear size — `lem:contracted-geometry`
@@ -413,7 +417,7 @@ theorem card_le_two_pow_nine_mul {X : Finset g.Idx} (hX : IsConn X) :
 theorem card_le_linSizeRel {X D : Finset g.Idx} (hX : IsConn X) (hDX : D ⊆ X)
     (hD : D.Nonempty) : (#X : ℝ) ≤ 81 * #D + 324 * g.linSizeRel X D := by
   rw [linSizeRel_of_isConn hX, inter_eq_left.2 hDX]
-  exact Contracted.Grid.contracted_v hX hDX hD
+  exact Contracted.Grid.contracted_v (g := g.toContracted) hX hDX hD
 
 /-- **The linear size relative to `D` is antitone in `D`**: `d(X; D') ≤ d(X; D)` for `D ⊆ D'`,
 on each component of `X` (`CoreLean.Contracted.Grid.d_le_d_of_subset`). -/
@@ -512,7 +516,7 @@ theorem cover_eq_image_K (h : g.side ∣ G.side) {hh : ℕ}
 theorem d_coarse_eq (h : g.side ∣ G.side) {hh : ℕ} (hs : 2 * hh + 1 = G.side / g.side)
     (hn : g.toContracted.n = (2 * hh + 1) * G.num) (A B : Finset G.Idx) :
     (Contracted.Grid.coarse g.toContracted hh G.num hn).d A B = G.toContracted.d A B :=
-  Contracted.Grid.d_congr (by rw [← side_mul_div_side h, ← hs]; push_cast; ring) A B
+  Contracted.Grid.d_congr_grid (by rw [← side_mul_div_side h, ← hs]; push_cast; ring) A B
 
 /-- **`lem:contracted-geometry`(iii) for `l` layers, the absolute form**: for nested grids of the
 ratio `L = G.side / g.side`, an integer `l` with `2l < L`, and a connected union `Z` of cubes of

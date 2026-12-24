@@ -1,7 +1,11 @@
-import CoreLean.CubeChartField
-import CoreLean.LP4q
-import CoreLean.P3B8
-import CoreLean.P3B13a
+module
+
+public import CoreLean.CubeChartField
+public import CoreLean.LP4q
+public import CoreLean.P3B8
+public import CoreLean.P3B13a
+
+@[expose] public section
 
 /-! # `prop:cube-gauge`, CG4d: the background field at the trivial pair of `□₀`
 
@@ -86,7 +90,7 @@ theorem cube_trivial_facts (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed 
       hs ((plaq (supportedConfigValue (cubeT S Q n hn k) (SeqDom.ef (cubeT S Q n hn k) ⁻¹' cube0 S n k)
         (cubeOne S Q n hn k)) μ ν x : Mat) - 1) ≤ 0 * (a0 (cubeT S Q n hn k) /
           sp (cubeT S Q n hn k).L (cubeT S Q n hn k).k i) ^ 2 := fun i μ ν x _ _ => by
-    rw [hone, LevelsBridge.plaq_oneC, Units.val_one, sub_self, RegularAverages.hs_zero', zero_mul]
+    rw [hone, LevelsBridge.plaq_oneC, Units.val_one, sub_self, CoreLean.SupportCont.hs_zero, zero_mul]
   have hmem := hMem (cubeT S Q n hn k) hTh _ hcol hRM _ hFG 0 le_rfl (by rw [mul_zero]; exact hcmem.le) hPl
   have hreg0 := hReg (cubeT S Q n hn k) hTh _ hcol hRM _ hFG 0 le_rfl (by rw [mul_zero]; exact hc8.le) hPl
   rw [mul_zero, mul_zero] at hreg0

@@ -1,4 +1,8 @@
-import CoreLean.WalkVectorDirichletGreenFirstL2
+module
+
+public import CoreLean.WalkVectorDirichletGreenFirstL2
+
+@[expose] public section
 
 /-! Undifferentiated Hilbert–Schmidt bounds on the original blocks. -/
 

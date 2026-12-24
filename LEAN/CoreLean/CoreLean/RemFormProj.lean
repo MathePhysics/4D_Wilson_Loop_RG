@@ -1,5 +1,9 @@
-import CoreLean.RemEf
-import CoreLean.UnitLatticeIVSecond
+module
+
+public import CoreLean.RemEf
+public import CoreLean.UnitLatticeIVSecond
+
+@[expose] public section
 
 /-! # The projection onto the forms with values in `𝔤^c`, and `Ad` on forms
 

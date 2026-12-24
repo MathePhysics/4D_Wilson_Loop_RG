@@ -8,7 +8,11 @@ block, by `lem:sf-local`(iv) about the centre of the block for the scales `j ≥
 * `lift_blk`, `sum_blk_le_QF`: the block of `y` lifts into the box `Q₁` about `y` with room for two steps;
 * `SFBHyp.box_second`: the second differences on the block of `y`, `j(y) ≥ 2`, in the fine units.
 -/
-import CoreLean.SFVectorHolder
+module
+
+public import CoreLean.SFVectorHolder
+
+@[expose] public section
 
 open Finset Matrix
 open scoped Matrix.Norms.L2Operator Classical
@@ -943,9 +947,9 @@ theorem DD_pt [NeZero N] {y x : Site NF} (hy : y ∈ detB S.toDomSeq) (hx : x �
     simp only [T3, T1, T2, Zκ, d2, Dfw, inv_one, one_smul, Ad_sub, hcomm]
     abel
   rw [hdec]
-  refine (sqrt_nsq_add_le _ _).trans ?_
-  refine (add_le_add (sqrt_nsq_add_le _ _) le_rfl).trans ?_
-  refine (add_le_add (add_le_add (sqrt_nsq_add_le _ _) le_rfl) le_rfl).trans ?_
+  refine (CoreLean.SFBounds.nsq_add_le _ _).trans ?_
+  refine (add_le_add (CoreLean.SFBounds.nsq_add_le _ _) le_rfl).trans ?_
+  refine (add_le_add (add_le_add (CoreLean.SFBounds.nsq_add_le _ _) le_rfl) le_rfl).trans ?_
   -- the bound of `T3`
   have hT3 : √(nsq T3) ≤ S.L * c⁻¹ * E *
       (√(nsq fun k => v k (x + unit NF κ + unit NF ν) - v k (x + unit NF κ)) +

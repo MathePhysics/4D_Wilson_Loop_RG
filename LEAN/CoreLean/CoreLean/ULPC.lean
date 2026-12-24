@@ -1,6 +1,10 @@
-import CoreLean.ULPB
-import CoreLean.UnitInverseSums
-import CoreLean.BlockWalksTrunc
+module
+
+public import CoreLean.ULPB
+public import CoreLean.UnitInverseSums
+public import CoreLean.BlockWalksTrunc
+
+@[expose] public section
 
 /-!
 # `lem:unit-localised-positivity`: the entries of the partial sums

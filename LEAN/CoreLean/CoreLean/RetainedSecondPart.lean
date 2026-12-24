@@ -1,5 +1,9 @@
-import CoreLean.RetainedUnitAverage
-import CoreLean.CauchyBanach
+module
+
+public import CoreLean.RetainedUnitAverage
+public import CoreLean.CauchyBanach
+
+@[expose] public section
 
 /-!
 # The part of the second order of a holomorphic function

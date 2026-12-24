@@ -11,8 +11,12 @@ and the block Cauchy–Schwarz inequality with `walks_Gp_L2_Db` gives the bound.
 * `walks_GpT_L2_D`: `[G'^T_ω𝒟'μ]_y ≤ Σ_{y' ∈ □₀} C_*e^{4δ}K_{DF}a_{j(y')}(C_*e^{4δ}K_Ec₁)^{|ω|}e^{-(δ/2)D(y')}[μ]_{y'}`
   for every lower bound `D(y')` of the lengths of the chains from `y'` through `ω` to `y`.
 -/
-import CoreLean.WalkUnitsL2WD
-import CoreLean.WalksGT
+module
+
+public import CoreLean.WalkUnitsL2WD
+public import CoreLean.WalksGT
+
+@[expose] public section
 
 open Set
 open scoped Matrix Matrix.Norms.L2Operator

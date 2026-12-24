@@ -1,4 +1,8 @@
-import CoreLean.GridDG26
+module
+
+public import CoreLean.GridDG17
+
+@[expose] public section
 
 /-! # `lem:derived-grid-maps`, DG11a: the reblocked sequence of a wide support, and the recast constants
 

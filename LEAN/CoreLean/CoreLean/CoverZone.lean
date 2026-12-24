@@ -1,5 +1,9 @@
-import CoreLean.CoverSetting
-import CoreLean.PolarisationKernel
+module
+
+public import CoreLean.CoverSetting
+public import CoreLean.PolarisationKernel
+
+@[expose] public section
 
 /-! # The sequences of the polarisation on a covering torus
 

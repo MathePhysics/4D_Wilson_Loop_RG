@@ -1,6 +1,10 @@
-import CoreLean.RetainedUnitLatticeIIFinal
-import CoreLean.WalkSmall
-import CoreLean.RetainedRegularTerms
+module
+
+public import CoreLean.RetainedUnitLatticeIIFinal
+public import CoreLean.WalkSmall
+public import CoreLean.RetainedRegularTerms
+
+@[expose] public section
 
 /-! # The statements of `thm:unit-lattice`(iii)–(v), `lem:layer-pair`(vi) and their §11 inputs
 

@@ -1,4 +1,8 @@
-import CoreLean.ParamLocR
+module
+
+public import CoreLean.ParamLocR
+
+@[expose] public section
 
 /-!
 # `prop:parameter-field`(iv): the projections of the inputs of the operators

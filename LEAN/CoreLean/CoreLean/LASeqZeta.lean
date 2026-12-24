@@ -1,4 +1,8 @@
-import CoreLean.LABadFn
+module
+
+public import CoreLean.LABadFn
+
+@[expose] public section
 
 /-! # The functions `ζ_i` of the constituents under a grid map
 

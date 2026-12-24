@@ -1,5 +1,9 @@
-import CoreLean.LGInt
-import CoreLean.SRAsm
+module
+
+public import CoreLean.LGInt
+public import CoreLean.SRAsm
+
+@[expose] public section
 
 /-! # `lem:logarithm-walks`: the family of `log(Γ_S(𝐔, 𝐉)/γ_r)`
 
@@ -107,7 +111,7 @@ theorem log_core (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R)
     hc_ex).neg_of_blockNorm dk hact
   have hU := (hSn.mono_rate dk0 (by linarith : δI / 8 ≤ δI)).sumElim hL
   have hfin := isWalkFamily_restr Sset hU
-  have hRR : (restrBonds (N := N) Sset).comp (restrBonds Sset) = restrBonds Sset := restrBonds_idem Sset
+  have hRR : (restrBonds (N := N) Sset).comp (restrBonds Sset) = restrBonds Sset := CoreLean.WalkFamilies.restr_idem Sset
   have hRf : ∀ f, restrBonds (N := N) Sset (restrBonds Sset f) = restrBonds Sset f := fun f => by
     rw [← ContinuousLinearMap.comp_apply, hRR]
   refine ⟨Sum.elim b₁' (fun l => 1 * bL l), hfin.mono_const (le_of_eq ?_), ?_,

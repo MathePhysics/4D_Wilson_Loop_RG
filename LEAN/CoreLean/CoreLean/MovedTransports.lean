@@ -17,8 +17,12 @@
   and `g(x_n) = h(x_n)v_n(x_n)⁻¹` with `‖(1/i) Log v_n(x_n)‖ ≤ C'_2 a_n‖A‖`, `a_n ≤ a_j`; then
   `‖g(x_n) - 1‖ ≤ C_gm a_j‖A‖` with `C_gm = 2^{16} + 4C'_2`, for `2^{14}a_j‖A‖ ≤ 1` and `C'_2a_j‖A‖ ≤ 1/2`.
 -/
-import Mathlib.Algebra.Ring.IsFormallyReal
-import CoreLean.ChartLocal
+module
+
+public import Mathlib.Algebra.Ring.IsFormallyReal
+public import CoreLean.ChartLocal
+
+@[expose] public section
 
 open NormedSpace Metric Filter
 open scoped Matrix.Norms.L2Operator
@@ -197,7 +201,7 @@ theorem gauged_bound (L ε C2 : ℝ) (hL : 2 ≤ L) (hε : 0 ≤ ε) (hC2 : 0 �
       have hjk1 : j - (k + 1) + 1 = j - k := by omega
       refine ⟨l ++ [-(Complex.I • V (j - (k + 1))), Complex.I • T (j - (k + 1))], ?_, ?_⟩
       · rw [hrec _ hjk, hjk1, hl]; simp [mul_assoc]
-      · have hI : ∀ W : Mat, ‖Complex.I • W‖ = ‖W‖ := fun W => norm_I_smul' W
+      · have hI : ∀ W : Mat, ‖Complex.I • W‖ = ‖W‖ := fun W => CoreLean.norm_I_smul W
         simp only [List.map_append, List.sum_append, List.map_cons, List.map_nil, List.sum_cons,
           List.sum_nil, norm_neg, hI, add_zero]
         rw [show Finset.Ico (j - (k + 1)) j = insert (j - (k + 1)) (Finset.Ico (j - k) j) by
@@ -233,7 +237,7 @@ theorem gauged_bound (L ε C2 : ℝ) (hL : 2 ≤ L) (hε : 0 ≤ ε) (hC2 : 0 �
     linarith
   -- `g = h e^{-iZ}`
   set E := exp (-(Complex.I • Z n))
-  have hZn : ‖-(Complex.I • Z n)‖ ≤ C2 * ε := by rw [norm_neg, norm_I_smul']; exact hZ n
+  have hZn : ‖-(Complex.I • Z n)‖ ≤ C2 * ε := by rw [norm_neg, CoreLean.norm_I_smul]; exact hZ n
   have hE1 : ‖E - 1‖ ≤ 2 * (C2 * ε) := by
     have := BakerCampbellHausdorff.norm_exp_sub_one_le ℂ (-(Complex.I • Z n))
     have h0 : 0 ≤ ‖-(Complex.I • Z n)‖ := norm_nonneg _

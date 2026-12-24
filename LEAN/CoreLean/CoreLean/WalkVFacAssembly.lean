@@ -9,8 +9,12 @@ outside `□`.
 
 * `piF1_univ_piF1`, `hW_zero_of_out`; `Vfac_site`.
 -/
-import CoreLean.WalkVFacK
-import CoreLean.WalkVFacSite2
+module
+
+public import CoreLean.WalkVFacK
+public import CoreLean.WalkVFacSite2
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

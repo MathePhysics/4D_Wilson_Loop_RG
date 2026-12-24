@@ -1,8 +1,12 @@
-import CoreLean.WalkVectorDirichletWideProjection
-import CoreLean.WalkVectorDirichletWideElliptic
-import CoreLean.WalkVectorDirichletWideOneSidedHolder
-import CoreLean.WalkVectorDirichletMixedSummation
-import CoreLean.WalkVectorDirichletHolderRemainderConcrete
+module
+
+public import CoreLean.WalkVectorDirichletWideProjection
+public import CoreLean.WalkVectorDirichletWideElliptic
+public import CoreLean.WalkVectorDirichletWideOneSidedHolder
+public import CoreLean.WalkVectorDirichletMixedSummation
+public import CoreLean.WalkVectorDirichletHolderRemainderConcrete
+
+@[expose] public section
 
 /-! The transposed Hölder row under wide-field regularity. -/
 

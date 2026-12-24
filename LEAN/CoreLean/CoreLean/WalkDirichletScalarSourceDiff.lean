@@ -1,5 +1,9 @@
-import CoreLean.WalkDirichletScalarSquare
-import CoreLean.WalkUnitsL2WDD
+module
+
+public import CoreLean.WalkDirichletScalarSquare
+public import CoreLean.WalkUnitsL2WDD
+
+@[expose] public section
 
 /-! The scalar resolvent comparison for a derivative on the source. -/
 
@@ -404,10 +408,11 @@ theorem dirichlet_cube_of_source_stencil (hM3 : 3 ≤ S.mM) (y : Bp S)
     simp only [C, scalarCubeDir, dite_eq_left hq, Set.mem_inter_iff]
     refine ⟨hwD, ?_⟩
     show dist (S.ef w) (cubeC (S := S) hM hR (q := q)) ≤
-      (5 + 0 : ℝ) * sM S q.1 + 2 * ((S.L ^ e : ℕ) : ℝ) * ∑ i ∈ Finset.Ico 0 (q.1 : ℕ), sp S.L S.k i
+      (5 + ((0 : ℕ) : ℝ)) * sM S q.1 + 2 * ((S.L ^ e : ℕ) : ℝ) * ∑ i ∈ Finset.Ico 0 (q.1 : ℕ), sp S.L S.k i
     have hsum₀ : 0 ≤ 2 * ((S.L ^ e : ℕ) : ℝ) * ∑ i ∈ Finset.Ico 0 (q.1 : ℕ), sp S.L S.k i :=
       mul_nonneg (by positivity) (Finset.sum_nonneg fun i _ => (sp_pos (k := S.k) S.Lpos i).le)
-    linarith
+    rw [Nat.cast_zero, add_zero]
+    linarith only [hn, hsum₀, hηs, hs]
 
 noncomputable def scalarSourceGradientCoeff (S : SeqDom) (N : ℕ) (α C1 C2 : ℝ) : ℝ :=
   let δ := dsf0 S

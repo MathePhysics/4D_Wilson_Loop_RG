@@ -1,6 +1,16 @@
-import CoreLean.LAStepCubeTerm
-import CoreLean.LAField
-import CoreLean.LAPotTransport
+module
+
+public import CoreLean.LAField
+public import CoreLean.LACubeTQTransport
+public import CoreLean.LAStepTerms
+public import CoreLean.RemRowsGauge
+public import CoreLean.RemUnions
+public import CoreLean.LAStepSigma
+public import CoreLean.LACellEquiv
+public import CoreLean.LAPotTransport
+public import CoreLean.LALevelTransport
+
+@[expose] public section
 
 /-! # The parameter cells and the reach predicates of a centre under a grid map
 

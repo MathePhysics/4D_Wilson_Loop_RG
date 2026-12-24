@@ -1,5 +1,9 @@
-import CoreLean.WalkFamilies
-import CoreLean.RetainedPairGeometry
+module
+
+public import CoreLean.WalkFamilies
+public import CoreLean.RetainedPairGeometry
+
+@[expose] public section
 
 /-! # The second entry of a quadruple at an interior bond reads the configuration on the bonds of the set
 

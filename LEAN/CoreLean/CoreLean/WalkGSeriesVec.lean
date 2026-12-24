@@ -7,8 +7,12 @@ which `sup_of_blocks` bounds by `bc` from `eq:vector-factor`), the compressed ke
 
 * `piF1_D_univ`, `piF1_univ_mul`, `Gfam_P_left`, `Gfam_P_right`, `P_G0`, `G0_P`; `G_series_vec`.
 -/
-import CoreLean.WalkGSeries
-import CoreLean.WalkVFacAssembly
+module
+
+public import CoreLean.WalkGSeries
+public import CoreLean.WalkVFacAssembly
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

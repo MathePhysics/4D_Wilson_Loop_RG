@@ -4,14 +4,18 @@ imports: the tactics of `Mathlib.Tactic.Common` and `linarith`, `positivity`, `g
 `norm_num`, `abel`, `noncomm_ring`, `fun_prop`, `bound`. Their common closure is about 1,400 Mathlib modules, against
 about 8,700 for `import Mathlib`.
 -/
-import Mathlib.Tactic.Common
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.GCongr
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Ring
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Abel
-import Mathlib.Tactic.NoncommRing
-import Mathlib.Tactic.FunProp
-import Mathlib.Tactic.Bound
+module
+
+public import Mathlib.Tactic.Common
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.GCongr
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Abel
+public import Mathlib.Tactic.NoncommRing
+public import Mathlib.Tactic.FunProp
+public import Mathlib.Tactic.Bound
+
+@[expose] public section

@@ -1,5 +1,10 @@
-import CoreLean.GridMW2
-import CoreLean.SOWFamilies
+module
+
+public import CoreLean.SOWFamilies
+public import CoreLean.GridMW1
+public import CoreLean.GridMW2
+
+@[expose] public section
 
 /-! # The families of `lem:second-operator-walks` under grid maps
 
@@ -59,7 +64,7 @@ def BIWConv (RX : ℕ) (ccube cE : ℝ) : Prop :=
     Summable fun ι : Isq G.hD RW (tωYB G.hD hRW) q => Aterm G.hD hG γb (tKYB G.hme G.heM G.hD GG hG hRW) ι.1 Φ) ∧
   ∀ (q : Cube G.T G.hM G.hR) (Φ : Quad G.T N) (Φ' : Quad G.T' N), G.Good q → enl q (32 * G.T.L) ⊆ G.X →
     WalkFamilies.Admissible G.hD RW (QY (hM := G.hM) (hR := G.hR) (N := N) GG ccube cE RX) (enl q (32 * G.T.L)) Φ →
-    Φ'.EqOn (G.τ.transportQuad (enl q (32 * G.T.L)) Φ) (G.τ.map '' enl q (32 * G.T.L)) →
+    G.τ.QuadCorr (enl q (32 * G.T.L)) Φ Φ' →
     Summable fun ι' : Isq G.hD' RW (tωYB G.hD' hRW) (G.cm q) =>
       Aterm G.hD' hG γb (tKYB G.hme G.heM' G.hD' GG hG hRW) ι'.1 Φ'
 

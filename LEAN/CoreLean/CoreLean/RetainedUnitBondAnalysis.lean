@@ -1,8 +1,12 @@
-import CoreLean.RetainedUnitBondLocal
-import CoreLean.UnitAverageQ
-import CoreLean.UnitAverageAssembly
-import CoreLean.SchwarzCauchy
-import CoreLean.RetainedDivergenceFixedAnalytic
+module
+
+public import CoreLean.RetainedUnitBondLocal
+public import CoreLean.UnitAverageQ
+public import CoreLean.UnitAverageAssembly
+public import CoreLean.SchwarzCauchy
+public import CoreLean.RetainedDivergenceFixedAnalytic
+
+@[expose] public section
 
 /-!
 # `lem:unit-average-bond`(i), (ii): the analysis

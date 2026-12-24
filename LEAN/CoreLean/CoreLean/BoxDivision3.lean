@@ -1,4 +1,8 @@
-import CoreLean.BoxDivision2
+module
+
+public import CoreLean.BoxDivision2
+
+@[expose] public section
 
 /-! # `lem:box-division` for a term of the second kind
 

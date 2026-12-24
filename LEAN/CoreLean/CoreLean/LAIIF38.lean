@@ -1,5 +1,10 @@
-import CoreLean.LAIIFC2
-import CoreLean.LATransBound
+module
+
+public import CoreLean.LASpaceLayer
+public import CoreLean.LAConsts
+public import CoreLean.LAIIFC1
+
+@[expose] public section
 
 /-! # The neighbourhood `O` of the comparison at the transported critical data
 

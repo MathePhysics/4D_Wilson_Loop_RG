@@ -1,4 +1,8 @@
-import CoreLean.CubeInv5
+module
+
+public import CoreLean.CubeInv5
+
+@[expose] public section
 
 /-! # `lem:cube-terms`(v): the invariance of the numbers on the set with two radii
 

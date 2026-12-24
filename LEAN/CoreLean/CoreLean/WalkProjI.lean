@@ -10,7 +10,11 @@ pointwise factors with the constant `2` (`Qd_le`, `Qsd_le`, the transports at mo
 * `Qd`, `Qsd`: the averages carried to the site functions; `Qd_le`, `Qsd_le`;
 * `P_BB`; `Ps_eq_site`.
 -/
-import CoreLean.WalkProjBridge
+module
+
+public import CoreLean.WalkProjBridge
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

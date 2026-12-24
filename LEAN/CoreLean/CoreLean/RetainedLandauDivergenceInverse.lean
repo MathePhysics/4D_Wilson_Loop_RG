@@ -1,5 +1,9 @@
-import CoreLean.RetainedLandauDivergence
-import CoreLean.PairWeightedInverse
+module
+
+public import CoreLean.RetainedLandauDivergence
+public import CoreLean.PairWeightedInverse
+
+@[expose] public section
 
 /-! The supported inverse and series in the arbitrary determining-block weight. -/
 

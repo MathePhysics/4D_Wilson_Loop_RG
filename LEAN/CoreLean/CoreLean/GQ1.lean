@@ -1,6 +1,10 @@
-import CoreLean.FF8
-import CoreLean.WalkProjDiffRho
-import CoreLean.SBW32
+module
+
+public import CoreLean.FF8
+public import CoreLean.WalkProjDiffRho
+public import CoreLean.SBW32
+
+@[expose] public section
 
 /-! # `lem:g-walks`: the block bound of `𝒬¹_□ = Q'^*χ_□C_□χ`
 

@@ -1,5 +1,9 @@
-import CoreLean.WalkScalarDirichletL2Walk
-import CoreLean.WalkHolderTE
+module
+
+public import CoreLean.WalkScalarDirichletL2Walk
+public import CoreLean.WalkHolderTE
+
+@[expose] public section
 
 /-! Uniform scalar step coefficients for the forward and reversed chains. -/
 

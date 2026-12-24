@@ -1,5 +1,9 @@
-import CoreLean.LAClaimPair
-import CoreLean.LAStepGridPair
+module
+
+public import CoreLean.LAClaimPair
+public import CoreLean.LAStepGridPair
+
+@[expose] public section
 
 /-! # The clause of the grid maps
 
@@ -40,7 +44,7 @@ def gridClause (aV0 aV1 B₃ εBF : ℝ) :
     ∀ {Y Z : Set 𝒢.Tr} {Y' Z' : Set 𝒢'.Tr}, 𝒢.ZCond Z → 𝒢'.ZCond Z' → 𝒢.YIn Y Z → 𝒢'.YIn Y' Z' →
     ∀ (τ : GridMaps.GridMap 𝒢.S 𝒢'.S n (fineSet 𝒢.S Z)), MapsOnto 𝒢 𝒢' τ Z Z' → MapsOnto 𝒢 𝒢' τ Y Y' →
       TermsCorr 𝒢 𝒢' 𝒞 𝒞' τ Y →
-    ∀ {q : PairOn (N := N) 𝒢.S Z} {q'' : PairOn (N := N) 𝒢'.S Z'}, PairCorr 𝒢 𝒢' τ q q'' →
+    ∀ {q : PairOn (N := N) 𝒢.S Z} {q'' : PairOn (N := N) 𝒢'.S Z'}, τ.σ = 1 ∨ 𝒢.PairReal q → PairCorr 𝒢 𝒢' τ q q'' →
     ∀ {U : SupportedConfig 𝒢.S (fineSet 𝒢.S Z) N} {A' : XBonds 𝒢.S Z → Mat} {K : Form2 N (SequenceAverages.N0 𝒢.S)}
       {ψ : Form0 N (SequenceAverages.N0 𝒢.S)} {p : Form1 N (SequenceAverages.N0 𝒢.S)},
       𝒢.StepRep 𝒢.Q.Br 𝒢.Q.one_le_Br Z αp₀ αp₁ q U A' K ψ p →
@@ -72,7 +76,7 @@ theorem grid_claim (hh : 1 ≤ hS R₀) (hPG : GridGood G hG hGc hconn (hS R₀)
     (aV0 aV1 B₃ εBF : ℝ) :
     StepClaim G hG hGc hconn hN R₀ hR₀ P₀ hP₀ h28 rM hrM βd mB RB aV0 aV1 B₃ εBF
       (gridClause G hG hGc hconn hN R₀ hR₀ P₀ hP₀ h28 rM hrM ρ mB RB aV0 aV1 B₃ εBF) := by
-  obtain ⟨a₀, ha₀, HH⟩ := pair_grid G hG hGc hconn hN R₀ hR₀ P₀ hP₀ h28 rM hrM hh hPG βd hβ0 hβ1
+  obtain ⟨a₀, εg, ha₀, hεg, HH⟩ := pair_grid G hG hGc hconn hN R₀ hR₀ P₀ hP₀ h28 rM hrM hh hPG βd hβ0 hβ1
   refine ⟨a₀, 1, 1, 0, 30, ha₀, one_pos, one_pos, fun RW hRW => ?_⟩
   obtain ⟨mlow, mwY, cu, cdp', c₁₅, Cη, Kf, cmf, Cbc, Cb, Cb', hcu, hcdp', hc₁₅, -, hKf, hcmf, -, -, -, HH⟩ := HH RW hRW
   refine ⟨cu, mlow, hcu, fun F hFW hFβ hFe hFm hFX hFne _ => ⟨max mwY 4, fun mw hmw c₁₂ C₁₉ C₁₇ h12 h19 h17 => ?_⟩⟩
@@ -87,9 +91,11 @@ theorem grid_claim (hh : 1 ≤ hS R₀) (hPG : GridGood G hG hGc hconn (hS R₀)
   refine ⟨0, fun q _ C₁₀ _ mM _ _ a₃ a₅ γ _ _ _ _ => ?_⟩
   obtain ⟨ρ₁, hρ₁, HF⟩ := exists_stepField_finset G hG hGc hconn hN R₀ hR₀ P₀ hP₀ h28 rM hrM (K.F.δ / 4) K.C₁₉
     (2 ^ (10 : ℕ) * κ + 1 / 2) Cbc h12 hη (mul_pos hcrl0 hexp) {Cb, Cb'}
-  refine ⟨ρ₁ / 3, by positivity, ?_⟩
-  intro εf hεf hεfl E₀ hE₀ ν cloc k n 𝒢 cΓ c αp₀ αp₁ α₀ α₁ D 𝒢' D' 𝒞 𝒞' hE₀' hg hβ hBr Y Z Y' Z' hZ hZ' hY hY' τ hτZ hτY hT
-    q₁ q'' hq U A' Kq ψ p hr hloc hloc' A A'' hA hA'' hAA
+  refine ⟨min (ρ₁ / 3) (εg / 3), by positivity, ?_⟩
+  intro εf hεf hεfl0 E₀ hE₀ ν cloc k n 𝒢 cΓ c αp₀ αp₁ α₀ α₁ D 𝒢' D' 𝒞 𝒞' hE₀' hg hβ hBr Y Z Y' Z' hZ hZ' hY hY' τ hτZ hτY hT
+    q₁ q'' hσ hq U A' Kq ψ p hr hloc hloc' A A'' hA hA'' hAA
+  have hεfl := hεfl0.trans (min_le_left _ _)
+  have hεf3 := hεfl0.trans (min_le_right _ _)
   by_cases hYn : Y.Nonempty
   · have hYn' : Y'.Nonempty := by
       obtain ⟨x, hx⟩ := fineSet_nonempty hY.1 hYn
@@ -100,7 +106,8 @@ theorem grid_claim (hh : 1 ≤ hS R₀) (hPG : GridGood G hG hGc hconn (hS R₀)
     exact HH D.step D'.step hcQ hcrl ham ham0 hcdp hc₁₁ ((le_max_left _ _).trans hmw) ((le_max_right _ _).trans hmw) 𝒞 𝒞' hE₀'
       hg hβ hBr η hη hη2 hη1 εf
       (fun x h0 hx => ⟨HF x h0 (by linarith only [hx, hεfl]) Cb (by simp), HF x h0 (by linarith only [hx, hεfl]) Cb' (by simp)⟩)
-      D.hmc D.hRS D.hmn D'.hmc D'.hRS D'.hmn hZ hZ' hY hY' τ hτZ hτY hT hq hr hloc hloc' hA hA'' hAA
+      D.hmc D.hRS D.hmn D'.hmc D'.hRS D'.hmn hZ hZ' hY hY' τ hτZ hτY hT
+      (hσ.imp_right fun h => ⟨h, by linarith only [hεf3]⟩) hq hr hloc hloc' hA hA'' hAA
   · have hYn' : ¬ Y'.Nonempty := fun h => by
       obtain ⟨x, hx⟩ := fineSet_nonempty hY'.1 h
       rw [← hτY] at hx

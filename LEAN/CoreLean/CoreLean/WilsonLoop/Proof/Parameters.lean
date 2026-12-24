@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Proof.LevelThreshold
-import CoreLean.WilsonLoop.Proof.StoppingIndex
+module
+
+public import CoreLean.WilsonLoop.Proof.LevelThreshold
+public import CoreLean.WilsonLoop.Proof.StoppingIndex
+
+@[expose] public section
 
 /-!
 # The parameters of the construction which enter the statement

@@ -7,7 +7,11 @@ units `a₀ = 1`; the case `m = 1` is `SFBox.lean`.
 * `DfwV_liftM`, `DbwV_liftM`, `covLapV_liftM`, `sum_DbwV_liftM`: the differences of the layer are `Lʲ` times those of
   the fine lattice, acting on the members, and the covariant Laplacian is `L^{2j}` times that of the fine lattice.
 -/
-import CoreLean.SFBox
+module
+
+public import CoreLean.SFBox
+
+@[expose] public section
 
 open Finset Matrix
 open scoped Matrix.Norms.L2Operator

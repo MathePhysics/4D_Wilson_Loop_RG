@@ -1,5 +1,9 @@
-import CoreLean.GridHol
-import CoreLean.WalkAgree
+module
+
+public import CoreLean.GridHol
+public import CoreLean.WalkAgree
+
+@[expose] public section
 
 /-! # The operator `Δ'_𝖺(𝐔)` at matching sites of two tori
 

@@ -20,7 +20,11 @@ differences, `δ₀/2` for `P`, which leaves the rate `δ₀/4` in the sum): `c 
 proof and enter as the hypothesis on `v`; the bound for forms which do not vanish outside the Dirichlet
 domain is not formalised.
 -/
-import CoreLean.SummationBound
+module
+
+public import CoreLean.SummationBound
+
+@[expose] public section
 
 open Real
 

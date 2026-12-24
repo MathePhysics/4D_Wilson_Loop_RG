@@ -1,4 +1,8 @@
-import CoreLean.UnitLatticeIVIsoGam
+module
+
+public import CoreLean.UnitLatticeIVIsoGam
+
+@[expose] public section
 
 /-! # The proof of `thm:unit-lattice`(iv)(b): the conditions of the transports at the pairs of (iii)
 
@@ -384,7 +388,7 @@ variable (P : SignedPerm) (h m k : ℕ)
 lemma bm_iff_ofs [NeZero n] (hn : 4 * h + 2 ≤ n) (y x : Site n) : Bm y h x ↔ ∃ v, InM h v ∧ ofs y v = x := by
   constructor
   · intro hx
-    exact ⟨rep y h x, hx, RetainedUnit.ofs_rep y h x⟩
+    exact ⟨rep y h x, hx, CoreLean.StraightExtension.ofs_rep y h x⟩
   · rintro ⟨v, hv, rfl⟩
     have hr : ∀ σ, -(h : ℤ) ≤ v σ ∧ v σ ≤ n - 1 - h := fun σ => by
       have hn' : (4 * h + 2 : ℤ) ≤ n := by exact_mod_cast hn
@@ -840,7 +844,7 @@ theorem coneIsoP_of_averagingBoxesIso (P : RetainedSmallField.SignedPerm) {j : �
       intro hl y hy hR
       have hlt : l < j := by omega
       have hup := LevelsBridge.up_img h m k base l (hlt.trans_le hj) (hbase l hlt) y hy
-      have hyl := lat_succ_le hy
+      have hyl := CoreLean.AxialStraightLattice.lat_le hy
       have hGood : GoodAt (Mpow h m k (fun _ => True) (fun W => LogM (W : Mat)) U l) (img h (base l) l y) h ∧
           GoodAt (P.config (t l) (Mpow h m k (fun _ => True) (fun W => LogM (W : Mat)) U l))
             (P.apply (img h (base l) l y) + t l) h := by
@@ -1386,7 +1390,7 @@ lemma plaqWith_prev [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (S : SeqDom)
   · by_cases hμν : μ = ν
     · subst hμν
       have e : plaq U μ μ x = 1 := by rw [plaq_eq]; group
-      rw [e, Units.val_one, sub_self, hs_zero']
+      rw [e, Units.val_one, sub_self, CoreLean.SupportCont.hs_zero]
       exact mul_nonneg (mul_nonneg (by norm_num) (div_nonneg (mul_nonneg (pow_nonneg hL0.le 2) hα₀)
         (by norm_num))) (by positivity)
     · have := (hU.2 (j - 1) (by omega)).1 μ ν x hμν ⟨h0, h1, h2, h3⟩

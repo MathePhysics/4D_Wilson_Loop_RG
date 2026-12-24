@@ -3,7 +3,11 @@
 from the symmetry of `G` (`Gs_symm_of`), the adjointness of the differences (`pair0_Dfw`), and the bound
 `Gs_l2_second_of` with the roles of `y` and `y'` exchanged.
 -/
-import CoreLean.SFSymmetry
+module
+
+public import CoreLean.SFSymmetry
+
+@[expose] public section
 
 open Finset Matrix
 open scoped Matrix.Norms.L2Operator

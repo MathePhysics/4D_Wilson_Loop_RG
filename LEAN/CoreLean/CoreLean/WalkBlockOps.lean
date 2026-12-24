@@ -6,8 +6,12 @@ supported in `𝐁`, the corner `E = 1_𝐁`): the multiplications `h_□` and `
 * `hW_zero_of_not_InD`: `h_□` vanishes for the indices which are not cubes of `𝒟`;
 * `hq`, `chiq`: `h_□`, `χ_□` as linear maps; `chiq_hq`: `χ_□h_□ = h_□`; `hpart_End`: `Σ_□h_□² = 1`.
 -/
-import CoreLean.WalkLocalC
-import CoreLean.WalkBlockIdentity
+module
+
+public import CoreLean.WalkLocalC
+public import CoreLean.WalkBlockIdentity
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

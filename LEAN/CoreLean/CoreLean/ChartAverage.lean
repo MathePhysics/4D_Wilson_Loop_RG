@@ -18,9 +18,13 @@ which rest on `lem:chart`.
   `average_domain_constants`: with the geometric bound `‖U(ℓ) - 1‖ ≤ 4√N L²α` of the core's proof and
   `α ≤ α_M = r_G/(8√N L²)`, this is `‖U(ℓ) - 1‖ ≤ r_G/2` and `‖β_c(U)‖ ≤ C_Mα`, `C_M = 7√N L²`.
 -/
-import CoreLean.ChartLocal
-import CoreLean.ChartBounds
-import CoreLean.AverageAlgebra
+module
+
+public import CoreLean.ChartLocal
+public import CoreLean.ChartBounds
+public import CoreLean.AverageAlgebra
+
+@[expose] public section
 
 open NormedSpace Matrix
 open scoped Matrix.Norms.L2Operator Classical

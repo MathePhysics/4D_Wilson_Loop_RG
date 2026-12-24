@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.Proof.ChordBelowArc
+module
+
+public import CoreLean.WilsonLoop.Proof.ChordBelowArc
+
+@[expose] public section
 
 /-!
 # Counting the sites of a loop in a small set

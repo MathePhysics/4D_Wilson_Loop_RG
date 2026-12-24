@@ -1,5 +1,9 @@
-import CoreLean.RetainedPairGeometry
-import CoreLean.RetainedSupportInner
+module
+
+public import CoreLean.RetainedPairGeometry
+public import CoreLean.RetainedSupportInner
+
+@[expose] public section
 
 /-!
 # The minimal sequences of a domain (`def:minimal-sequence`)

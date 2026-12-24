@@ -1,5 +1,9 @@
-import CoreLean.RetainedPotentialGradient
-import CoreLean.RetainedConstraintRemainder
+module
+
+public import CoreLean.RetainedPotentialGradient
+public import CoreLean.RetainedConstraintRemainder
+
+@[expose] public section
 
 /-! The cubic local norm estimate for the physical relative-average remainder. -/
 

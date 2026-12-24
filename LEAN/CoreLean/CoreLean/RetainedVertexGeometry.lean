@@ -1,5 +1,9 @@
-import CoreLean.RetainedVertexStatement
-import CoreLean.RetainedLandauDivergenceCurvature
+module
+
+public import CoreLean.RetainedVertexStatement
+public import CoreLean.RetainedLandauDivergenceCurvature
+
+@[expose] public section
 
 /-! Fine-lattice locality and the two curvature factors of the vertex. -/
 

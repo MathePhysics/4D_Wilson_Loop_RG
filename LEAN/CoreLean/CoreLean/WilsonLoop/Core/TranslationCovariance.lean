@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.CosetFeynmanGauge
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.LinHom
+module
+
+public import CoreLean.WilsonLoop.Core.CosetFeynmanGauge
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.LinHom
+
+@[expose] public section
 
 /-!
 # The covariance of the operators of the configurations under all the translations

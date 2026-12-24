@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.Differentiable
-import Mathlib.Analysis.Calculus.FDeriv.Symmetric
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.Differentiable
+public import Mathlib.Analysis.Calculus.FDeriv.Symmetric
+
+@[expose] public section
 
 /-!
 # Second derivatives of compositions and applications

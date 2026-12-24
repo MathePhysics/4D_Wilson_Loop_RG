@@ -1,4 +1,8 @@
-import Mathlib.MeasureTheory.Measure.Haar.Unique
+module
+
+public import Mathlib.MeasureTheory.Measure.Haar.Unique
+
+@[expose] public section
 
 /-!
 # Haar measures on compact groups are bi-invariant and inversion invariant

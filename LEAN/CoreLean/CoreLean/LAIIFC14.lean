@@ -1,7 +1,11 @@
-import CoreLean.LAIIFC13
-import CoreLean.LAIIFC1
-import CoreLean.LAIIF16
-import CoreLean.LAA2Final
+module
+
+public import CoreLean.LAA2Final
+public import CoreLean.LAIIF6
+public import CoreLean.LAIIFC1
+public import CoreLean.LAIIFC13
+
+@[expose] public section
 
 /-! # The hypotheses `hin`, `hinK`, `hinS` of `VpairQ_grid_crit3`
 
@@ -77,8 +81,8 @@ theorem hin_grid (hG : GG.LieInput)
       Form0 N (SequenceAverages.N0 G.T') × Form1 N (SequenceAverages.N0 G.T'))
     (hv' : LieCQuad GG v')
     (hs' : ∀ μ ν x, v'.2.1 μ ν x = -v'.2.1 ν μ x)
-    (hΦ : G.QuadCorr (Quad.move U v) (Quad.move U' v'))
     {Y : Finset (Tor (ellT G.T.L G.T.mT))}
+    (hΦ : G.QuadCorr (⋃ c ∈ Y, cell (piSide (S := G.T) G.S.mM G.n) c) (Quad.move U v) (Quad.move U' v'))
     (hR : YRegion G Y)
     (hadmQ : WalkFamilies.Admissible G.hD RW (QXT (hM := G.hM) (hR := G.hR) (N := N) GG ccube cE RX γ βp)
       (G.T.ef ⁻¹' (⋃ c ∈ Y, cell (piSide (S := G.T) G.S.mM G.n) c)) (Quad.move U v))
@@ -106,7 +110,7 @@ theorem hin_grid (hG : GG.LieInput)
       Form0 N (SequenceAverages.N0 G.T') × Form1 N (SequenceAverages.N0 G.T'))
     (hvY' : LieCQuad GG vY')
     (hsY' : ∀ μ ν x, vY'.2.1 μ ν x = -vY'.2.1 ν μ x)
-    (hΦY : G.QuadCorr (Quad.move UY vY) (Quad.move UY' vY'))
+    (hΦY : G.QuadCorr (tildeNeg G.T (piSide (S := G.T) G.S.mM G.n) 2 (centreYc G.S G.n G.mw G.hmw G.hC Y)) (Quad.move UY vY) (Quad.move UY' vY'))
     (hadmQY : WalkFamilies.Admissible G.hD RW (QXT (hM := G.hM) (hR := G.hR) (N := N) GG ccube cE RX γ βp)
       (G.T.ef ⁻¹' tildeNeg G.T (piSide (S := G.T) G.S.mM G.n) 2 (centreYc G.S G.n G.mw G.hmw G.hC Y)) (Quad.move UY vY))
     (AT : Form1 N (MultiscaleAverages.nn (hS G.S) G.S.mT G.S.k G.n))
@@ -211,7 +215,8 @@ theorem hin_grid (hG : GG.LieInput)
     have ht := norm_restrLift_extendSig_lt _ hR0 hw
     -- the second setting
     have hR₀ := YRegion.mono hR (enl_sub hmn hY₀)
-    have hadm2Y := admissible_cells_push hmM hmn hR₀ hsmP hsmP' hsmw hsmw' hΦY (admissible_mono hadmQY hcells)
+    have hadm2Y := admissible_cells_push hmM hmn hR₀ hsmP hsmP' hsmw hsmw' (hΦY.mono_set (by
+      have h1 := centre_sub_tildeNeg_enl2 G.S G.n G.mw G.hmw G.hC hmn Y₀ hY₀L; rwa [henl] at h1)) (admissible_mono hadmQY hcells)
     have hσY' := (finT_liftF_sub (T := G.T')
       (σ₀ := centreSigma0 G.S' G.n G.mw G.hmw' G.hC' hmn' ((consCc G.S G.n G.mw G.hmw G.hC hmn k).image G.cellMap))
       (σ := Y₀.image G.cellMap \ (consCc G.S G.n G.mw G.hmw G.hC hmn k).image G.cellMap)).trans Finset.sdiff_subset
@@ -342,8 +347,8 @@ theorem hin_gridR (hG : GG.LieInput)
       Form0 N (SequenceAverages.N0 G.T') × Form1 N (SequenceAverages.N0 G.T'))
     (hv' : LieCQuad GG v')
     (hs' : ∀ μ ν x, v'.2.1 μ ν x = -v'.2.1 ν μ x)
-    {R : Set (Site (SequenceAverages.N0 G.T))} (hΦ : G.QuadCorrR R (Quad.move U v) (Quad.move U' v'))
     {Y : Finset (Tor (ellT G.T.L G.T.mT))}
+    {R : Set (Site (SequenceAverages.N0 G.T))} (hΦ : G.QuadCorrR (⋃ c ∈ Y, cell (piSide (S := G.T) G.S.mM G.n) c) R (Quad.move U v) (Quad.move U' v'))
     (hYR : G.T.ef ⁻¹' (⋃ c ∈ Y, cell (piSide (S := G.T) G.S.mM G.n) c) ⊆ R)
     (hR : YRegion G Y)
     (hadmQ : WalkFamilies.Admissible G.hD RW (QXT (hM := G.hM) (hR := G.hR) (N := N) GG ccube cE RX γ βp)
@@ -372,7 +377,7 @@ theorem hin_gridR (hG : GG.LieInput)
       Form0 N (SequenceAverages.N0 G.T') × Form1 N (SequenceAverages.N0 G.T'))
     (hvY' : LieCQuad GG vY')
     (hsY' : ∀ μ ν x, vY'.2.1 μ ν x = -vY'.2.1 ν μ x)
-    (hΦY : G.QuadCorr (Quad.move UY vY) (Quad.move UY' vY'))
+    (hΦY : G.QuadCorr (tildeNeg G.T (piSide (S := G.T) G.S.mM G.n) 2 (centreYc G.S G.n G.mw G.hmw G.hC Y)) (Quad.move UY vY) (Quad.move UY' vY'))
     (hadmQY : WalkFamilies.Admissible G.hD RW (QXT (hM := G.hM) (hR := G.hR) (N := N) GG ccube cE RX γ βp)
       (G.T.ef ⁻¹' tildeNeg G.T (piSide (S := G.T) G.S.mM G.n) 2 (centreYc G.S G.n G.mw G.hmw G.hC Y)) (Quad.move UY vY))
     (AT : Form1 N (MultiscaleAverages.nn (hS G.S) G.S.mT G.S.k G.n))
@@ -477,7 +482,8 @@ theorem hin_gridR (hG : GG.LieInput)
     have ht := norm_restrLift_extendSig_lt _ hR0 hw
     -- the second setting
     have hR₀ := YRegion.mono hR (enl_sub hmn hY₀)
-    have hadm2Y := admissible_cells_push hmM hmn hR₀ hsmP hsmP' hsmw hsmw' hΦY (admissible_mono hadmQY hcells)
+    have hadm2Y := admissible_cells_push hmM hmn hR₀ hsmP hsmP' hsmw hsmw' (hΦY.mono_set (by
+      have h1 := centre_sub_tildeNeg_enl2 G.S G.n G.mw G.hmw G.hC hmn Y₀ hY₀L; rwa [henl] at h1)) (admissible_mono hadmQY hcells)
     have hσY' := (finT_liftF_sub (T := G.T')
       (σ₀ := centreSigma0 G.S' G.n G.mw G.hmw' G.hC' hmn' ((consCc G.S G.n G.mw G.hmw G.hC hmn k).image G.cellMap))
       (σ := Y₀.image G.cellMap \ (consCc G.S G.n G.mw G.hmw G.hC hmn k).image G.cellMap)).trans Finset.sdiff_subset

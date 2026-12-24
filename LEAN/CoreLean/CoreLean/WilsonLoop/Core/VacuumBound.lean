@@ -1,5 +1,9 @@
-import CoreLean.ClusterMarked
-import CoreLean.WilsonLoop.Core.LinearSize
+module
+
+public import CoreLean.ClusterMarked
+public import CoreLean.WilsonLoop.Core.LinearSize
+
+@[expose] public section
 
 /-!
 # Small activities and the clusters which meet a union of cubes — `lem:fluctuation-kp`

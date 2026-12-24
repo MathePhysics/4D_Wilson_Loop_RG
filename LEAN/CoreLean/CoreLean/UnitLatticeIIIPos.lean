@@ -1,7 +1,11 @@
-import CoreLean.UnitLatticeIIIHolo
-import CoreLean.RetainedUnitLatticeDecay
-import CoreLean.RetainedStraddlingRegularity
-import CoreLean.BlockFormLayerBump
+module
+
+public import CoreLean.UnitLatticeIIIHolo
+public import CoreLean.RetainedUnitLatticeDecay
+public import CoreLean.RetainedStraddlingRegularity
+public import CoreLean.BlockFormLayerBump
+
+@[expose] public section
 
 /-! # The proof of `thm:unit-lattice`(iii): positivity at the pairs (S5)
 

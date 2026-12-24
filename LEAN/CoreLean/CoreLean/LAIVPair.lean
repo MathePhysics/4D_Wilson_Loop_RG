@@ -1,5 +1,9 @@
-import CoreLean.LAIII47
-import CoreLean.LAIVCons
+module
+
+public import CoreLean.LAIVCons
+public import CoreLean.LAIII47
+
+@[expose] public section
 
 /-! # `prop:localised-action`(iv) at a pair
 

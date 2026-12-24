@@ -1,8 +1,10 @@
-import CoreLean.LAFourthConcrete4
-import CoreLean.LIIu
-import CoreLean.DPA1
-import CoreLean.LAChartLie
-import CoreLean.LAChartGaugeFacts
+module
+
+public import CoreLean.LIIu
+public import CoreLean.LAChartGaugeFacts
+public import CoreLean.LAChartLie
+
+@[expose] public section
 
 /-! # The constants of `prop:localised-action`, chosen once
 

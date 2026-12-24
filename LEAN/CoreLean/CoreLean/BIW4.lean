@@ -1,4 +1,8 @@
-import CoreLean.BIS2
+module
+
+public import CoreLean.BIS2
+
+@[expose] public section
 
 /-! # `lem:block-inverse-walks` on the torus for walks of `Y` with the radii at most `2`
 
@@ -194,10 +198,10 @@ theorem block_inverse_walks_T3' {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsCl
   have hδY : 0 < δY := by positivity
   have hδY1 : δY ≤ 1 := by show δ₀ / 16 ≤ 1; linarith
   have hr1 : S.toContSeq.r1 (1 / 2) (P.rate / 8 / 2) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) := by
-    rw [r1_congr hSL]
+    rw [CoreLean.SFBounds.r1_congr hSL]
     exact ((le_max_left _ _).trans (le_max_right _ _)).trans hMstRM
   have hr1' : S.toContSeq.r1 (1 / 2) (δY / 2) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) := by
-    rw [r1_congr hSL]
+    rw [CoreLean.SFBounds.r1_congr hSL]
     exact ((le_max_left _ _).trans ((le_max_right _ _).trans (le_max_right _ _))).trans hMstRM
   -- (i) at every admissible pair
   have hspecS : ∀ q Φ, (toDomainsDirichlet S hM hR hD).InD q → Admissible hD RW 𝔔 (enl q (RX + 9)) Φ →
@@ -216,11 +220,11 @@ theorem block_inverse_walks_T3' {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsCl
     obtain ⟨v, B, hv, -, hB, -, hadm₀, hWC, hm, chart⟩ := hpairs q hq Φ hΦ
     have hvc : ∀ x, v x ∈ G.complexified := fun x => AverageHolo.carrier_le_complexified G hGc hconn (hv x)
     have hΦu : Admissible hD RW 𝔔u (enl q (32 * S.L)) Φ :=
-      (admissible_Qu_of_QY G hΦ).mono (enl_mono' q (by omega))
+      (admissible_Qu_of_QY G hΦ).mono (CoreLean.WalkFamilies.enl_mono q (by omega))
     have hspec := Γsh_spec2 hG hD hsep hRM2 hn hWide P hm (retained_base_cells hm) B chart hγb hrate ccube hCY hδY
       hY hrad hindep hadm₀ (hexp _ hadm₀ hWC) hq (θ₀ := δY / 2 / 2) (by positivity) le_rfl
       (by show δ₀ / 16 / 2 / 2 ≤ P.rate / 16; linarith) hr1 hr1' hsmallE Φ hΦu v hv hvc hB
-    simp only [c1_congr hSL] at hspec
+    simp only [CoreLean.SFBounds.c1_congr hSL] at hspec
     exact hspec
   -- (i) in the form of `lem:parametrix-walks`
   have hspec' : ∀ q Φ, (toDomainsDirichlet S hM hR hD).InD q → Admissible hD RW 𝔔 (enl q (RX + 9)) Φ →
@@ -270,11 +274,11 @@ theorem block_inverse_walks_T3' {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsCl
     have hθk : θΓ / 2 ^ 3 ≤ θΓ / 2 ^ k := div_le_div_of_nonneg_left hθΓ0.le (by positivity) h2k
     have hθ8 : 0 < θΓ / 2 ^ 3 := by positivity
     refine ⟨?_, ?_, ?_⟩
-    · rw [r1_congr hSL]
+    · rw [CoreLean.SFBounds.r1_congr hSL]
       refine (r1_anti R₀ (by norm_num) hθ8 hθk).trans ?_
       exact ((le_max_left _ _).trans ((le_max_right _ _).trans ((le_max_right _ _).trans
         (le_max_right _ _)))).trans hMstRM
-    · rw [r1_congr hSL]
+    · rw [CoreLean.SFBounds.r1_congr hSL]
       refine (r1_anti R₀ (by norm_num) hθ8 hθk).trans ?_
       exact ((le_max_left _ _).trans ((le_max_right _ _).trans ((le_max_right _ _).trans
         ((le_max_right _ _).trans (le_max_right _ _))))).trans hMstRM

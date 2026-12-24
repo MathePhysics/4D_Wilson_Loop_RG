@@ -1,5 +1,9 @@
-import CoreLean.SBW36
-import CoreLean.SBW11
+module
+
+public import CoreLean.SBW36
+public import CoreLean.SBW11
+
+@[expose] public section
 
 /-! # `lem:scalar-block-inverse-walks`: covariance of `E`, `h_□`, `χ_□`, `𝓘_□E`, `𝒬_□` and `G'_□`
 

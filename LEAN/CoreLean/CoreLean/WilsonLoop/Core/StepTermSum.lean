@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.StepBoundaryChange
-import CoreLean.WilsonLoop.Core.StepJacobianBound
+module
+
+public import CoreLean.WilsonLoop.Core.StepBoundaryChange
+public import CoreLean.WilsonLoop.Core.StepJacobianBound
+
+@[expose] public section
 
 /-!
 # The terms of the step summed over the regions `Λ_{n+1}` — `lem:step-term`, `def:step-operation`

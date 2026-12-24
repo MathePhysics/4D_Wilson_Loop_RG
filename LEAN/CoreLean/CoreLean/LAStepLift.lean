@@ -1,5 +1,9 @@
-import CoreLean.LAStepObjs
-import CoreLean.LAIIFC12
+module
+
+public import CoreLean.LAIIFC12
+public import CoreLean.LAStepObjs
+
+@[expose] public section
 
 /-! # The fixed points of the families of a step with one choice of constants
 
@@ -140,7 +144,7 @@ theorem StepObjs.lift {hG : G.LieInput} {rM : ℝ} {F : WalkNums} {S : SeqDom} {
   have hΩ : (TT).Ω (n + 1) = ∅ := by
     change (if n + 1 ≤ n then S.Ω (n + 1) else ∅) = ∅
     rw [ite_eq_right (by omega)]
-  have dk := dataKind_isBlockNorm (N := N) (TT) (dataKind_hRM O.hR)
+  have dk := dataKind_isBlockNorm (N := N) (TT) (CoreLean.WalkFamilies.L_le_RM O.hR)
   have fk := fieldKind1_isBlockNorm (N := N) (S := TT) F.β
   have dvk := divKind_isBlockNorm (N := N) (S := TT) F.β
   have hpf := O.pf Yc σ hσ U₁ t v₁ hv hsk hadm ht

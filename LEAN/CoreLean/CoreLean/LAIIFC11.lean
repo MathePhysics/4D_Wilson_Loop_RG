@@ -1,5 +1,11 @@
-import CoreLean.LAIIFC10
-import CoreLean.LAIIF16
+module
+
+public import CoreLean.BGT1
+public import CoreLean.LAA2StepIII
+public import CoreLean.LAFieldQBounds
+public import CoreLean.LAA2Final
+
+@[expose] public section
 
 /-! # The hypotheses `hKan₁`, `hKan₁'` of `VpairQ_grid_crit3`
 

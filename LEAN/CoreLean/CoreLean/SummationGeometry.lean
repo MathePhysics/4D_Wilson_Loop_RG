@@ -7,7 +7,11 @@ its interior `|z - y|_∞ < a/2` (`cellOpen`). When `p` is a multiple of `a`, tw
 an `ℓ^∞`-distance of less than `a` coincide (`eq_of_lt`), and, for `L` odd, a cell of side `La` is covered
 by the cells of side `a` of the points of its block (`cell_nest`).
 -/
-import CoreLean.DivergenceConversion
+module
+
+public import CoreLean.DivergenceConversion
+
+@[expose] public section
 
 open Set Finset MeasureTheory
 

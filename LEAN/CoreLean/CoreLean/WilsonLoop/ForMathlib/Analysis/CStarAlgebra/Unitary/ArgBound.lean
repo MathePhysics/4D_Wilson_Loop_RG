@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Algebra.Spectrum
-import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Trigonometric.Chord
-import Mathlib.Analysis.CStarAlgebra.Unitary.Connected
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Algebra.Spectrum
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Trigonometric.Chord
+public import Mathlib.Analysis.CStarAlgebra.Unitary.Connected
+
+@[expose] public section
 
 /-!
 # The spectral angles and the argument of a unitary near `1`

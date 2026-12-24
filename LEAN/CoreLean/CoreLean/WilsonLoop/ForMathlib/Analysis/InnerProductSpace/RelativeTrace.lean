@@ -1,5 +1,9 @@
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.BilinearForm.RelativeTrace
+module
+
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.BilinearForm.RelativeTrace
+
+@[expose] public section
 
 /-!
 # Traces relative to the inner product, in an orthonormal basis

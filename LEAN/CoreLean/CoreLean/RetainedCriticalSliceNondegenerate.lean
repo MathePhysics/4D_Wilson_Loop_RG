@@ -1,6 +1,10 @@
-import CoreLean.RetainedCriticalSliceHessian
-import CoreLean.RetainedCriticalSliceFixedDerivative
-import CoreLean.PropagatorsCorDirichletPositivity
+module
+
+public import CoreLean.RetainedCriticalSliceHessian
+public import CoreLean.RetainedCriticalSliceFixedDerivative
+public import CoreLean.PropagatorsCorDirichletPositivity
+
+@[expose] public section
 
 /-! A kernel vector of the physical Hessian would be fixed by the differentiated contraction. -/
 

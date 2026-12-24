@@ -1,4 +1,8 @@
-import CoreLean.LocalUnitsHoloV
+module
+
+public import CoreLean.LocalUnitsHoloV
+
+@[expose] public section
 
 /-! # `lem:local-units`(iii): the holomorphy of `𝒱_□`
 

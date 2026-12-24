@@ -7,7 +7,11 @@ and (b) of the core are `twoLayer S j Λ` and `twoLayer S (j - 1) Λ`, the case 
 * `twoLayer`, `twoLayer_low`, `twoLayer_mid`, `twoLayer_high`: the sequence and its domains.
 * `twoLayer_N0`: the same fine lattice (definitionally).
 -/
-import CoreLean.SFVectorForms
+module
+
+public import CoreLean.SFVectorForms
+
+@[expose] public section
 
 open Finset Matrix
 

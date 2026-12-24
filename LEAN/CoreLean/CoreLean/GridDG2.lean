@@ -1,4 +1,8 @@
-import CoreLean.GridDG1
+module
+
+public import CoreLean.GridDG1
+
+@[expose] public section
 
 /-! # `lem:derived-grid-maps`, DG3: the domains of the minimal sequences under a grid map
 

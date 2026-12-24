@@ -1,8 +1,12 @@
-import Mathlib.Algebra.Module.Projective
-import Mathlib.LinearAlgebra.Determinant
-import Mathlib.LinearAlgebra.Isomorphisms
-import Mathlib.LinearAlgebra.Matrix.Block
-import Mathlib.LinearAlgebra.Matrix.SchurComplement
+module
+
+public import Mathlib.Algebra.Module.Projective
+public import Mathlib.LinearAlgebra.Determinant
+public import Mathlib.LinearAlgebra.Isomorphisms
+public import Mathlib.LinearAlgebra.Matrix.Block
+public import Mathlib.LinearAlgebra.Matrix.SchurComplement
+
+@[expose] public section
 
 /-!
 # Block-triangular determinants, descent along a surjection, and Sylvester's identity

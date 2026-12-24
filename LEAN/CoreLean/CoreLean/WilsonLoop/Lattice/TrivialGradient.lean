@@ -1,4 +1,8 @@
-import CoreLean.Differences
+module
+
+public import CoreLean.Differences
+
+@[expose] public section
 
 /-!
 # The curvature of a gradient vanishes at the trivial configuration

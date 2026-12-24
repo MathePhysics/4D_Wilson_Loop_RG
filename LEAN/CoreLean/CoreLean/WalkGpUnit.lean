@@ -6,7 +6,11 @@ is the hypothesis `hΔ` of `X_kernel` and `pi_facts_univ`.
 
 * `inverse_unit`, `Gp_unit`.
 -/
-import CoreLean.WalkKerC
+module
+
+public import CoreLean.WalkKerC
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

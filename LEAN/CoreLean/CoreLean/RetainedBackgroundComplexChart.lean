@@ -1,5 +1,9 @@
-import CoreLean.RetainedBackgroundFluctuationIdentity
-import CoreLean.RetainedBackgroundLayerAnalytic
+module
+
+public import CoreLean.RetainedBackgroundFluctuationIdentity
+public import CoreLean.RetainedBackgroundLayerAnalytic
+
+@[expose] public section
 
 /-! Holomorphic extension on the physical Lie-valued data chart. -/
 namespace CoreLean.RetainedVariational

@@ -1,5 +1,9 @@
-import CoreLean.BlockExtensionScales
-import CoreLean.LocalUnitsFinal
+module
+
+public import CoreLean.BlockExtensionScales
+public import CoreLean.LocalUnitsFinal
+
+@[expose] public section
 
 /-! # `lem:block-extension`
 

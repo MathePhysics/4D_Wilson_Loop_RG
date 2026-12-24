@@ -12,7 +12,11 @@ whose transports and averages lie in `G`, so that `Δ_𝖺(𝐔)` preserves the 
 
 `reW_herm` and `imW_herm` are in `CoreLean.Lattice`.
 -/
-import CoreLean.SFQReal
+module
+
+public import CoreLean.SFQReal
+
+@[expose] public section
 
 open Finset Matrix
 open scoped Matrix.Norms.L2Operator
@@ -47,10 +51,6 @@ lemma ntr_skew_re {K H : Mat} (hK : Kᴴ = -K) (hH : Hᴴ = H) : (ntr (K * H)).r
 lemma Ad_herm {W : GLN} (hW : (W : Mat) ∈ unitaryGroup (Fin N) ℂ) {X : Mat} (hX : Xᴴ = X) : (Ad W X)ᴴ = Ad W X := by
   rw [Ad_conjTranspose hW, hX]
 
-lemma inv_unitary {W : GLN} (hW : (W : Mat) ∈ unitaryGroup (Fin N) ℂ) :
-    ((W⁻¹ : GLN) : Mat) ∈ unitaryGroup (Fin N) ℂ := by
-  rw [inv_coe_unitary hW, ← Matrix.star_eq_conjTranspose]; exact Unitary.star_mem hW
-
 lemma Dfw1_herm {U : Config N n} (hU : U.IsGaugeField) {f : Site n → Mat} (hf : ∀ x, (f x)ᴴ = f x) (μ : Fin 4)
     (x : Site n) : (Dfw 1 U μ f x)ᴴ = Dfw 1 U μ f x := by
   simp only [Dfw, inv_one, one_smul, conjTranspose_sub, Ad_herm (hU μ x) (hf _), hf]
@@ -58,7 +58,7 @@ lemma Dfw1_herm {U : Config N n} (hU : U.IsGaugeField) {f : Site n → Mat} (hf 
 lemma Dbw1_herm {U : Config N n} (hU : U.IsGaugeField) {f : Site n → Mat} (hf : ∀ x, (f x)ᴴ = f x) (μ : Fin 4)
     (x : Site n) : (Dbw 1 U μ f x)ᴴ = Dbw 1 U μ f x := by
   have hv : U.val ⟨x, μ, false⟩ = (U μ (x - unit n μ))⁻¹ := rfl
-  simp only [Dbw, inv_one, one_smul, conjTranspose_sub, hv, Ad_herm (inv_unitary (hU μ _)) (hf _), hf]
+  simp only [Dbw, inv_one, one_smul, conjTranspose_sub, hv, Ad_herm (CoreLean.SupportCont.unitary_inv (hU μ _)) (hf _), hf]
 
 lemma D1_herm {U : Config N n} (hU : U.IsGaugeField) {A : Form1 N n} (hA : ∀ μ x, (A μ x)ᴴ = A μ x)
     (μ ν : Fin 4) (x : Site n) : (D1 1 U A μ ν x)ᴴ = D1 1 U A μ ν x := by
@@ -81,10 +81,6 @@ lemma commP_skew {B : Fin 4 → Mat} (hB : ∀ k, (B k)ᴴ = B k) : (commP B)ᴴ
   simp only [commP, conjTranspose_add, conjTranspose_sub, conjTranspose_mul, hB]
   abel
 
-lemma plaq_unitary {U : Config N n} (hU : U.IsGaugeField) (μ ν : Fin 4) (x : Site n) :
-    ((plaq U μ ν x : GLN) : Mat) ∈ unitaryGroup (Fin N) ℂ :=
-  RelativeAverage.hol_unitary' U hU _
-
 /-- **The summand of `β(A, A)` is real** at a gauge field for hermitian `A`. -/
 lemma hessTerm_im {U : Config N n} (hU : U.IsGaugeField) {A : Form1 N n} (hA : ∀ μ x, (A μ x)ᴴ = A μ x)
     (μ ν : Fin 4) (x : Site n) : (hessTerm 1 A U μ ν x).im = 0 := by
@@ -92,9 +88,9 @@ lemma hessTerm_im {U : Config N n} (hU : U.IsGaugeField) {A : Form1 N n} (hA : �
   have h1 : (ntr (D1 1 U A μ ν x ^ 2 * (reW (plaq U μ ν x) - 1))).im = 0 := by
     refine ntr_herm_im ?_ ?_
     · rw [sq, conjTranspose_mul, D1_herm hU hA]
-    · rw [conjTranspose_sub, reW_herm (plaq_unitary hU μ ν x), conjTranspose_one]
+    · rw [conjTranspose_sub, reW_herm (CoreLean.plaq_mem_unitary hU μ ν x), conjTranspose_one]
   have h2 : (ntr (commP (pexp A U μ ν x) * imW (plaq U μ ν x))).re = 0 :=
-    ntr_skew_re (commP_skew (pexp_herm hU hA μ ν x)) (imW_herm (plaq_unitary hU μ ν x))
+    ntr_skew_re (commP_skew (pexp_herm hU hA μ ν x)) (imW_herm (CoreLean.plaq_mem_unitary hU μ ν x))
   simp only [one_pow, one_mul, Complex.add_im, Complex.mul_im, Complex.I_re, Complex.I_im, h1, h2,
     Complex.mul_re, Complex.one_re, Complex.one_im]
   ring
@@ -364,7 +360,7 @@ theorem TU_pos_torus (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : GaugeGrou
       SequenceAverages.Qseq S (fun _ => True) (fun W => LogM (W : Mat)) (cfgX X) J cb := fun cb =>
     (hQr S rfl hRM2' hn H.hX H.hα0 hXr (lt_of_lt_of_le hαc ((min_le_right _ _).trans (min_le_right _ _))) J hJ cb).1
   have him := TU_pair_im S hG X (Wf S (cfgX X)) hU hW (H.hK (N := N)) hb J hJh
-    (fun μ x => AverageHolo.lie_subset_lieC' (hJ μ x)) hQh
+    (fun μ x => CoreLean.GaugeGroup.lie_subset_lieC (hJ μ x)) hQh
   rw [pair1V_eq_pair1 S hJh]
   refine ⟨by rw [Complex.mul_im, him, Complex.natCast_im]; ring, ?_⟩
   rw [← pair1V_eq_pair1 S hJh]

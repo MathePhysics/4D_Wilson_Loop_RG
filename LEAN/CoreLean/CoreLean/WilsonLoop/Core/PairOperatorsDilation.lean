@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.SequenceOperatorsDilation
-import CoreLean.WilsonLoop.Lattice.ConfigCastSupport
+module
+
+public import CoreLean.WilsonLoop.Core.SequenceOperatorsDilation
+public import CoreLean.WilsonLoop.Lattice.ConfigCastSupport
+
+@[expose] public section
 
 /-!
 # The operators at a pair under a dilation — covariance of `λ_A`, `X`, `Δ'_π`, `G_π`, `H`, `𝒫`

@@ -9,8 +9,12 @@ of `lem:fluctuation-identity`(iii) of BALABAN_CORE.tex, at the step).
 * `gen_zero`, `gen_eq`: the consequences for the operators with parameters of a family of walk terms;
 * `KΓ_sub`: the family of `Γ_{S'}` for `S' ⊆ S` is the restriction of the family of `Γ_S`, term by term.
 -/
-import CoreLean.StepActMean
-import CoreLean.WalkConn
+module
+
+public import CoreLean.WalkConn
+public import CoreLean.StepActMean
+
+@[expose] public section
 
 open Set MeasureTheory Filter
 open scoped Classical Matrix Matrix.Norms.L2Operator Topology

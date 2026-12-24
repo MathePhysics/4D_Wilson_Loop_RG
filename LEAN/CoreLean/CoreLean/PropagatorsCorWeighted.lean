@@ -1,5 +1,9 @@
-import CoreLean.ConcreteAverageWeighted
-import CoreLean.PropagatorsCorComplete
+module
+
+public import CoreLean.ConcreteAverageWeighted
+public import CoreLean.PropagatorsCorComplete
+
+@[expose] public section
 
 /-! Weighted order of the concrete retained vector Green operator. -/
 

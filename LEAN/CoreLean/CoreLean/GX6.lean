@@ -1,4 +1,8 @@
-import CoreLean.GX5
+module
+
+public import CoreLean.GX5
+
+@[expose] public section
 
 /-! # `lem:g-walks`: the family of `ρ₁` with uniform constants
 

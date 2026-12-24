@@ -1,7 +1,11 @@
-import CoreLean.LAPairRepCongr
-import CoreLean.LAPairCurrent
-import CoreLean.LAPairGeom
-import CoreLean.SecondEntry12
+module
+
+public import CoreLean.LAPairCurrent
+public import CoreLean.LAPairGeom
+public import CoreLean.LAPairRepCongr
+public import CoreLean.SecondEntry12
+
+@[expose] public section
 
 /-! # The first three terms of the potential at two representatives of one pair
 

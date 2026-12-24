@@ -1,5 +1,9 @@
-import CoreLean.LAIII38
-import CoreLean.LAIVCons
+module
+
+public import CoreLean.LAIII38
+public import CoreLean.LAIVCons
+
+@[expose] public section
 
 /-! # `prop:localised-action`(iv) at the background
 

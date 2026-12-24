@@ -1,4 +1,8 @@
-import CoreLean.SS6p
+module
+
+public import CoreLean.SS6p
+
+@[expose] public section
 
 /-! # `prop:space-stability`(ii), SS7a: the moved pair is holomorphic
 
@@ -49,7 +53,7 @@ theorem Dbw_family_analyticAt (a : ℂ) (U : E → Config N n) (l : E → Form0 
   show AnalyticAt ℂ (fun w' => a⁻¹ • (Ad ((U w').val ⟨x, μ, false⟩) (l w' (x - unit n μ)) - l w' x)) w
   simp only [hv]
   exact (analyticAt_const (v := a⁻¹)).smul ((Ad_family_analyticAt (fun w' => (U w' μ (x - unit n μ))⁻¹) _
-    (inv_family_analyticAt (fun w' => U w' μ (x - unit n μ)) (hU μ _)) (hl _)).sub (hl x))
+    (CoreLean.RetainedUnit.units_inv_analyticAt (fun w' => U w' μ (x - unit n μ)) (hU μ _)) (hl _)).sub (hl x))
 
 omit [NeZero n] in
 theorem Ds2_family_analyticAt (a : ℂ) (U : E → Config N n) (F : E → Form2 N n) {w : E}

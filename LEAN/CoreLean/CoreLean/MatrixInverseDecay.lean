@@ -1,5 +1,9 @@
-import CoreLean.KernelInverse
-import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+module
+
+public import CoreLean.KernelInverse
+public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+
+@[expose] public section
 
 /-! # The inverse of a coercive real matrix with exponentially decaying entries
 

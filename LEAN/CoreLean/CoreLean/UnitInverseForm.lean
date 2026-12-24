@@ -1,6 +1,10 @@
-import CoreLean.UnitFormAhat
-import CoreLean.UnitLatticeIIIPos
-import CoreLean.RetainedUnitFormTrivialReblock
+module
+
+public import CoreLean.UnitFormAhat
+public import CoreLean.UnitLatticeIIIPos
+public import CoreLean.RetainedUnitFormTrivialReblock
+
+@[expose] public section
 
 /-! # `lem:unit-inverse-walks`, (UI3a): the quadratic form of `Γ_S(𝐔, 0)`
 

@@ -1,4 +1,8 @@
-import CoreLean.USE0
+module
+
+public import CoreLean.USE0
+
+@[expose] public section
 
 /-! # `lem:unit-second-entry`, US1: the local domains `𝔔_{ΓX}`
 

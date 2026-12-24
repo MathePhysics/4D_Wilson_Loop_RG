@@ -1,5 +1,9 @@
-import CoreLean.NearPartGeom
-import CoreLean.NearPartSplit
+module
+
+public import CoreLean.NearPartGeom
+public import CoreLean.NearPartSplit
+
+@[expose] public section
 
 /-! # `lem:near-part-space`: the two far terms of the split
 

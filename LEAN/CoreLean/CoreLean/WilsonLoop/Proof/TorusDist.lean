@@ -1,7 +1,11 @@
-import CoreLean.Distance
-import CoreLean.WilsonLoop.Core.LinfDist
-import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.Round
-import CoreLean.WilsonLoop.Geometry
+module
+
+public import CoreLean.Distance
+public import CoreLean.WilsonLoop.Core.LinfDist
+public import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.Round
+public import CoreLean.WilsonLoop.Geometry
+
+@[expose] public section
 
 /-!
 # The periodic distance of the torus `ℝ⁴ / N ℤ⁴`

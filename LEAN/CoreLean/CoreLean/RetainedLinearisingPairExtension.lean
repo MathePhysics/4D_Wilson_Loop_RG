@@ -1,7 +1,12 @@
-import CoreLean.Linearising
-import Mathlib.Analysis.Analytic.Inverse
-import Mathlib.Analysis.Calculus.InverseFunctionTheorem.FDeriv
-import Mathlib.Topology.Algebra.Module.FiniteDimension
+module
+
+public import CoreLean.Linearising
+public import Mathlib.Analysis.Analytic.Inverse
+public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.FDeriv
+public import Mathlib.Topology.Algebra.Module.FiniteDimension
+public import Mathlib.Analysis.Analytic.Constructions
+
+@[expose] public section
 
 /-! Analytic extension of the contraction solution across the boundary of its parameter ball. -/
 

@@ -1,6 +1,10 @@
-import CoreLean.WalkSer
-import CoreLean.US10a
-import CoreLean.PresLieBase
+module
+
+public import CoreLean.WalkSer
+public import CoreLean.US10a
+public import CoreLean.PresLieBase
+
+@[expose] public section
 
 /-! # `lem:unit-second-entry`, US10b: the family of `(x + Γ_S(𝐔, 𝐉))^{-1}`, uniformly in `x`
 

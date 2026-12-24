@@ -1,4 +1,8 @@
-import CoreLean.ParamFieldU
+module
+
+public import CoreLean.ParamFieldU
+
+@[expose] public section
 
 /-!
 # `prop:parameter-field`(vi) at one pair

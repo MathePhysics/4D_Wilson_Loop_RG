@@ -1,4 +1,8 @@
-import CoreLean.RetainedFluctuationPropagatorGradient
+module
+
+public import CoreLean.RetainedFluctuationPropagatorGradient
+
+@[expose] public section
 
 /-! Assemble the direct and corrected terms of the fine gradient bound. -/
 

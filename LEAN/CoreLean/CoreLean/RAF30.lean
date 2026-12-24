@@ -1,4 +1,8 @@
-import CoreLean.RAF29
+module
+
+public import CoreLean.RAF29
+
+@[expose] public section
 
 /-! # `prop:action-fluctuation`, RAF30: the linear part vanishes on the real coordinates
 

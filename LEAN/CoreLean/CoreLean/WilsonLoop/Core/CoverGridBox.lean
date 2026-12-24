@@ -1,7 +1,11 @@
-import CoreLean.RetainedMinimalOrbitStatement
-import CoreLean.WilsonLoop.Core.PairSpace
-import CoreLean.WilsonLoop.Core.SeqDomBridge
-import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.Round
+module
+
+public import CoreLean.RetainedMinimalOrbitStatement
+public import CoreLean.WilsonLoop.Core.PairSpace
+public import CoreLean.WilsonLoop.Core.SeqDomBridge
+public import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.Round
+
+@[expose] public section
 
 /-!
 # Boxes of the covering space as upstream's grid boxes

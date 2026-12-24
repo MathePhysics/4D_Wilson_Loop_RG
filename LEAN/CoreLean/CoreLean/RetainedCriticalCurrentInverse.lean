@@ -1,4 +1,8 @@
-import CoreLean.RetainedCriticalCurrent
+module
+
+public import CoreLean.RetainedCriticalCurrent
+
+@[expose] public section
 
 /-! The restricted test-field inverse in the physical weighted sum norm. -/
 

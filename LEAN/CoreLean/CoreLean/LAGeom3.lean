@@ -1,4 +1,10 @@
-import CoreLean.LAGeom2
+module
+
+public import CoreLean.LACubeB
+public import CoreLean.LAGeom1
+public import CoreLean.LAGeom2
+
+@[expose] public section
 
 /-! # The inner domains of corresponding cubes under a grid map
 
@@ -78,10 +84,10 @@ theorem cubeΩ_map {N : ℕ} [NeZero N] {Gg : GaugeGroup N} {hG : Gg.LieInput} (
   set A : ℝ := 2 * (6 * s - (21 + 5 * (Q.P.R₁ : ℝ)) * ((G.S.L : ℝ) ^ Q.P.m₁ * SequenceAverages.a0 G.T)) with hAdef
   have hmk : G.n ≤ G.S.k := by omega
   have hmk' : G.n ≤ G.S'.k := by omega
-  have ha := a0_pos' G.T
+  have ha := CoreLean.SequenceAverages.a0_pos G.T
   have hP0 : (0 : ℤ) ≤ (P : ℤ) := Int.natCast_nonneg _
   have hPa : (0 : ℝ) ≤ (P : ℝ) * SequenceAverages.a0 G.T := by positivity
-  have hs : s = (P : ℝ) * SequenceAverages.a0 G.T := stepSide_eq_Pa0 G.S G.n
+  have hs : s = (P : ℝ) * SequenceAverages.a0 G.T := CoreLean.RetainedSmallField.stepSide_eq G.S G.n
   have hs' : stepSide G.S' G.n = s := stepSide_corr hmM G.n
   have h60 : 60 * P < SequenceAverages.N0 G.T := sixtyP_lt h10
   have h60' : 60 * P < SequenceAverages.N0 G.T' := sixtyP_lt' hmM h10'
@@ -117,7 +123,7 @@ theorem cubeΩ_map {N : ℕ} [NeZero N] {Gg : GaugeGroup N} {hG : Gg.LieInput} (
   -- the centres
   have hz : G.T.ef z = kPt G.S G.n k := by
     have hkL := kPt_lat G.S G.n k
-    rw [stepSide_eq_Pa0] at hkL
+    rw [CoreLean.RetainedSmallField.stepSide_eq] at hkL
     exact ef_crd_of_lat G.T hkL
   have hz' : G.T'.ef (G.τ.map z) = kPt G.S' G.n k' := (kPt_imgIdx hmM hvd hdN hdN' hmk' k hkX).symm
   have hp : cornerPt G.S G.n k = fun ν => G.T.ef z ν + ((s / 2 : ℝ) : AddCircle (ellT G.T.L G.T.mT)) := by

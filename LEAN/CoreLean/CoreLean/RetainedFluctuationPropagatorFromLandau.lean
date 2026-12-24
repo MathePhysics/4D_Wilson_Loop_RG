@@ -1,5 +1,9 @@
-import CoreLean.RetainedFluctuationPropagatorConclusion
-import CoreLean.RetainedLandauOperatorsStatement
+module
+
+public import CoreLean.RetainedFluctuationPropagatorConclusion
+public import CoreLean.RetainedLandauOperatorsStatement
+
+@[expose] public section
 
 /-! Dependence of the fluctuation conclusion on the Landau operators. -/
 

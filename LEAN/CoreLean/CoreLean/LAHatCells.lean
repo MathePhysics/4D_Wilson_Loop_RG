@@ -1,5 +1,10 @@
-import CoreLean.LATermCorr
-import CoreLean.LACentres
+module
+
+public import CoreLean.LACentres
+public import CoreLean.NearActionV
+public import CoreLean.LADomMap
+
+@[expose] public section
 
 /-! # The centres of the constituents under a grid map
 
@@ -50,7 +55,7 @@ theorem hatCells_map (hmM : G.S'.mM = G.S.mM)
       rw [latPt_spec G.T hcL, norm_sub_rev]
       have hm := mem_cell.1 hxc
       rw [hs] at hm
-      have ha := a0_pos' G.T
+      have ha := CoreLean.SequenceAverages.a0_pos G.T
       have hpa : (0 : ℝ) ≤ (P : ℝ) * SequenceAverages.a0 G.T := by positivity
       linarith only [hm, hpa]
     obtain ⟨e, hw⟩ := fine_near G.T h1

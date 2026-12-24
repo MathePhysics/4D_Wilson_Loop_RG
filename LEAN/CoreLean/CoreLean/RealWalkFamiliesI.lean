@@ -1,7 +1,11 @@
-import CoreLean.ConjAlgebra
-import CoreLean.USE0
-import CoreLean.LB1
-import CoreLean.WalkLemmaStatements
+module
+
+public import CoreLean.ConjAlgebra
+public import CoreLean.USE0
+public import CoreLean.LB1
+public import CoreLean.WalkLemmaStatements
+
+@[expose] public section
 
 /-!
 # `lem:real-walk-families`(i): the conjugate of a quadruple and the conjugation invariance of the local domains
@@ -94,7 +98,7 @@ lemma smallCfg_conj {j : ℕ} {Q : Set Fine} {U : Config N (SequenceAverages.N0 
     (h : smallCfg G j Q U α α₁) : smallCfg G j Q (conjCfg U) α α₁ := by
   obtain ⟨U0, B, hUB, A, v, hv, hA, hB, hgauge, hbd, hdiff⟩ := h
   refine ⟨conjCfg U0, fun μ x => (B μ x)ᴴ, fun μ x hx hx' => ?_, A, v, hv, hA,
-    fun μ x => conjTranspose_mem_lieC' (hB μ x), fun μ x hx hx' => ?_, fun μ x hx hx' => ?_,
+    fun μ x => CoreLean.GaugeGroup.conjTranspose_mem_lieC (hB μ x), fun μ x hx hx' => ?_, fun μ x hx hx' => ?_,
     fun μ μ' ν x h1 h2 h3 h4 h5 => ?_⟩
   · show conjU (U μ x) = _
     rw [hUB μ x hx hx']

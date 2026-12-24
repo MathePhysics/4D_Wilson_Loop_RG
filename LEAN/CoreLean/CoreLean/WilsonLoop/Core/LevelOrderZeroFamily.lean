@@ -1,13 +1,17 @@
-import CoreLean.ZoneFull
-import CoreLean.WilsonLoop.Core.JacobianLevelPassage
-import CoreLean.WilsonLoop.Core.LevelMinimalOrbit
-import CoreLean.WilsonLoop.Core.DeterminantPolymerTerms
-import CoreLean.WilsonLoop.Core.LevelRegularFamily
-import CoreLean.WilsonLoop.Core.LogNormalisation
-import CoreLean.WilsonLoop.Core.LevelCubeSystem
-import CoreLean.WilsonLoop.Core.PairSpaceUpstreamBridge
-import CoreLean.WilsonLoop.Core.JacobianDomainTerms
-import CoreLean.WilsonLoop.Core.PairQuadAdmissible
+module
+
+public import CoreLean.ZoneFull
+public import CoreLean.WilsonLoop.Core.JacobianLevelPassage
+public import CoreLean.WilsonLoop.Core.LevelMinimalOrbit
+public import CoreLean.WilsonLoop.Core.DeterminantPolymerTerms
+public import CoreLean.WilsonLoop.Core.LevelRegularFamily
+public import CoreLean.WilsonLoop.Core.LogNormalisation
+public import CoreLean.WilsonLoop.Core.LevelCubeSystem
+public import CoreLean.WilsonLoop.Core.PairSpaceUpstreamBridge
+public import CoreLean.WilsonLoop.Core.JacobianDomainTerms
+public import CoreLean.WilsonLoop.Core.PairQuadAdmissible
+
+@[expose] public section
 
 /-!
 # The family of order zero of a level — `lem:zero-coupling-family`

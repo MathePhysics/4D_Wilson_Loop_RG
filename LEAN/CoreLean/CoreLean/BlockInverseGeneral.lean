@@ -1,5 +1,9 @@
-import CoreLean.LB2
-import CoreLean.WalkEnds0
+module
+
+public import CoreLean.LB2
+public import CoreLean.WalkEnds0
+
+@[expose] public section
 
 /-! # The block inverse `(QFQ^*)^{-1}` for a compressed inverse `F`
 

@@ -14,7 +14,11 @@ Hessian at a bond of `Ω_D` reads the plaquettes through it; the compressed inve
   through it), `Ds1_piF1_local`, `piF1_D0_local`, `DeltaAD_local`, `GsD_local`;
 * **`ops_local`**, **`ops_truncD`**.
 -/
-import CoreLean.SFLocalityGeom
+module
+
+public import CoreLean.SFLocalityGeom
+
+@[expose] public section
 
 open Finset Matrix
 open scoped Matrix.Norms.L2Operator

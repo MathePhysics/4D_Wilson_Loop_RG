@@ -1,8 +1,12 @@
-import CoreLean.WalkClippedVectorProfiles
-import CoreLean.WalkVecKTerm
-import CoreLean.WalkVFacK
-import CoreLean.WalkVectorDirichletCutoff
-import CoreLean.WalkVectorDirichletProjectionContribution
+module
+
+public import CoreLean.WalkClippedVectorProfiles
+public import CoreLean.WalkVecKTerm
+public import CoreLean.WalkVFacK
+public import CoreLean.WalkVectorDirichletCutoff
+public import CoreLean.WalkVectorDirichletProjectionContribution
+
+@[expose] public section
 
 /-! The elliptic commutator of a retained walk cutoff. -/
 

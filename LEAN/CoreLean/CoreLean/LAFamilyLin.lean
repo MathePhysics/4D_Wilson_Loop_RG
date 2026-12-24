@@ -1,4 +1,8 @@
-import CoreLean.LAQuadSub
+module
+
+public import CoreLean.LAQuadSub
+
+@[expose] public section
 
 /-! # From linear families of quadruples to holomorphic families
 

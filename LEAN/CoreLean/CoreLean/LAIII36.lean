@@ -1,5 +1,8 @@
-import CoreLean.LACubeBg
-import CoreLean.LALocalI
+module
+
+public import CoreLean.LALocalI
+
+@[expose] public section
 
 /-! # The constituents of the third kind at the background: `eq:constituent-cube`
 

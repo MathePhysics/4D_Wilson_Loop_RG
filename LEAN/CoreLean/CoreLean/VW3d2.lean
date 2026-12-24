@@ -1,4 +1,8 @@
-import CoreLean.VW3d1
+module
+
+public import CoreLean.VW3d1
+
+@[expose] public section
 
 /-! # `lem:vertex-walks`, terms (e): the hypotheses of `eq:vertex-weights` at a site
 

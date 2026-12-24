@@ -1,4 +1,8 @@
-import CoreLean.GridDG32
+module
+
+public import CoreLean.GridDG32
+
+@[expose] public section
 
 /-! # `lem:derived-grid-maps`, DG12e: a union of cubes of `τ(X)` is the image of a union of cubes of `X`
 
@@ -42,7 +46,7 @@ theorem cubeUnion_pull {a b hZ : ℕ} (hZo : 2 * hZ + 1 = G.S.L ^ (a + b))
       G.T'.ef ⁻¹' cubesOf G.T' (piSide (S := G.T') a b) C' =
         G.τ.map '' (G.T.ef ⁻¹' cubesOf G.T (piSide (S := G.T) a b) C) := by
   set XcF := G.T.ef ⁻¹' cubesOf G.T (((2 * hX + 1 : ℕ) : ℝ) * SequenceAverages.a0 G.T) CX with hXcF
-  have ha0 := a0_pos' G.T
+  have ha0 := CoreLean.SequenceAverages.a0_pos G.T
   have hs : piSide (S := G.T) a b = ((2 * hZ + 1 : ℕ) : ℝ) * SequenceAverages.a0 G.T := by
     rw [piSide_eq_a0, hZo]; rfl
   have hs' : piSide (S := G.T') a b = ((2 * hZ + 1 : ℕ) : ℝ) * SequenceAverages.a0 G.T' := by
@@ -74,7 +78,7 @@ theorem cubeUnion_pull {a b hZ : ℕ} (hZo : 2 * hZ + 1 = G.S.L ^ (a + b))
       refine Set.mem_preimage.2 (hZ'X (mem_biUnion hcC' (mem_cell.2 ?_)))
       rw [norm_ef_sub_lat hc'L0, hx0, hs']
       have : (Blocks.dinf y' (G.τ.map (crd G.T 0 c)) : ℝ) ≤ hZ := by exact_mod_cast hy'
-      have := a0_pos' G.T'
+      have := CoreLean.SequenceAverages.a0_pos G.T'
       push_cast
       nlinarith
     have hball := (G.τ.ball_iff hXX hcX hRZ hRZ').2 hball'
@@ -114,7 +118,7 @@ theorem cubeUnion_pull {a b hZ : ℕ} (hZo : 2 * hZ + 1 = G.S.L ^ (a + b))
       have hc'L0 : c' ∈ Lat (ellT G.T'.L G.T'.mT) (((2 * hZ + 1 : ℕ) : ℝ) * SequenceAverages.a0 G.T') :=
         hs' ▸ hC' hc'C
       have hc'e : G.T'.ef (crd G.T' 0 c') = c' := ef_crd_of_lat G.T' hc'L0
-      have hpos' : 0 < piSide (S := G.T') a b := by rw [hs']; have := a0_pos' G.T'; positivity
+      have hpos' : 0 < piSide (S := G.T') a b := by rw [hs']; have := CoreLean.SequenceAverages.a0_pos G.T'; positivity
       have hc'X : crd G.T' 0 c' ∈ G.τ.map '' XcF := by
         rw [← hXX']
         refine Set.mem_preimage.2 ?_

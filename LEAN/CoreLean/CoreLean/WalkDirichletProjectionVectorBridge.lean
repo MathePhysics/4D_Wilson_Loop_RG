@@ -1,6 +1,10 @@
-import CoreLean.WalkVectorDirichletFactors
-import CoreLean.WalkBBSingle
-import CoreLean.WalkProjIIIBB
+module
+
+public import CoreLean.WalkVectorDirichletFactors
+public import CoreLean.WalkBBSingle
+public import CoreLean.WalkProjIIIBB
+
+@[expose] public section
 
 /-! Taking the gradient and divergence around a scalar projection. -/
 

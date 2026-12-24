@@ -1,5 +1,9 @@
-import CoreLean.LAIII18
-import CoreLean.CubeGeometry
+module
+
+public import CoreLean.CubeGeometry
+public import CoreLean.LAIII18
+
+@[expose] public section
 
 /-! # `prop:localised-action`(iii): `#(Y) ⩽ 5⁴#(Y₀)` for `Y = Y₀^{∼2}`
 

@@ -1,5 +1,9 @@
-import CoreLean.SS6c
-import CoreLean.LP4r
+module
+
+public import CoreLean.SS6c
+public import CoreLean.LP4r
+
+@[expose] public section
 
 /-! # `prop:space-stability`(ii), SS6d: the minimal sequence of a union of cubes
 

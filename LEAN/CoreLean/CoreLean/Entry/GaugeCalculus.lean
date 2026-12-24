@@ -6,36 +6,40 @@ The modules of the area ("Matrix analysis and gauge calculus" in `LEAN_REFACTOR_
 the order of the default umbrella `CoreLean`, which is unchanged; build with `lake build
 CoreLean.Entry.GaugeCalculus`.
 -/
-import CoreLean.Basic
-import CoreLean.Norms
-import CoreLean.OpNorm
-import CoreLean.Lattice
-import CoreLean.Differences
-import CoreLean.Hadamard
-import CoreLean.Algebra
-import CoreLean.Projection
-import CoreLean.ProductExp
-import CoreLean.Psi
-import CoreLean.Hessian
-import CoreLean.HessianExpansion
-import CoreLean.HessianOperator
-import CoreLean.HessianBound
-import CoreLean.CurrentExpansion
-import CoreLean.CurvatureProduct
-import CoreLean.CurrentRemainder
-import CoreLean.ActionGradient
-import CoreLean.VertexAlgebra
-import CoreLean.LieAlgebra
-import CoreLean.ChartLog
-import CoreLean.ChartBounds
-import CoreLean.ChartInjective
-import CoreLean.ChartLocal
-import CoreLean.ChartAverage
-import CoreLean.RealPoints
-import CoreLean.Logarithm
-import CoreLean.ExpProducts
-import CoreLean.CurrentPlaquettes
-import CoreLean.SmallPlaquettes
-import CoreLean.LinkProduct
-import CoreLean.ComplexCurrent
-import CoreLean.RealPreimage
+module
+
+public import CoreLean.Basic
+public import CoreLean.Norms
+public import CoreLean.OpNorm
+public import CoreLean.Lattice
+public import CoreLean.Differences
+public import CoreLean.Hadamard
+public import CoreLean.Algebra
+public import CoreLean.Projection
+public import CoreLean.ProductExp
+public import CoreLean.Psi
+public import CoreLean.Hessian
+public import CoreLean.HessianExpansion
+public import CoreLean.HessianOperator
+public import CoreLean.HessianBound
+public import CoreLean.CurrentExpansion
+public import CoreLean.CurvatureProduct
+public import CoreLean.CurrentRemainder
+public import CoreLean.ActionGradient
+public import CoreLean.VertexAlgebra
+public import CoreLean.LieAlgebra
+public import CoreLean.ChartLog
+public import CoreLean.ChartBounds
+public import CoreLean.ChartInjective
+public import CoreLean.ChartLocal
+public import CoreLean.ChartAverage
+public import CoreLean.RealPoints
+public import CoreLean.Logarithm
+public import CoreLean.ExpProducts
+public import CoreLean.CurrentPlaquettes
+public import CoreLean.SmallPlaquettes
+public import CoreLean.LinkProduct
+public import CoreLean.ComplexCurrent
+public import CoreLean.RealPreimage
+
+@[expose] public section

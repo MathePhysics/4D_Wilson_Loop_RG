@@ -1,7 +1,11 @@
-import CoreLean.RetainedCriticalSliceStationary
-import CoreLean.RetainedPotentialGradient
-import CoreLean.SliceConvexity
-import Mathlib.Analysis.Calculus.FDeriv.Symmetric
+module
+
+public import CoreLean.RetainedCriticalSliceStationary
+public import CoreLean.RetainedPotentialGradient
+public import CoreLean.SliceConvexity
+public import Mathlib.Analysis.Calculus.FDeriv.Symmetric
+
+@[expose] public section
 
 /-! The real Hessian on the actual retained fluctuation space. -/
 
@@ -31,7 +35,7 @@ theorem retainedCriticalSliceTangentLieOn_value (hG : G.LieInput) (ΩD : Set (To
   congrArg Subtype.val (retainedLieProjection_self hG
     ⟨Z.val,fun i x => GaugeGroup.lie_subset_lieC (Z.property.1.1.2 i x)⟩)
 
-private def criticalSlice_real_trace : Forms →L[ℝ] Forms →L[ℝ] ℝ :=
+def criticalSlice_real_trace : Forms →L[ℝ] Forms →L[ℝ] ℝ :=
   let B : Forms →L[ℂ] Forms →L[ℂ] ℂ := (pairForm1 (aC S)).toContinuousBilinearMap
   (ContinuousLinearMap.compL ℝ Forms ℂ ℝ Complex.reCLM).comp (B.bilinearRestrictScalars ℝ)
 

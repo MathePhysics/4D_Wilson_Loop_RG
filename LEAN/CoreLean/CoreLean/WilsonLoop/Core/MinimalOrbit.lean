@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.Core.CriticalFields
+module
+
+public import CoreLean.WilsonLoop.Core.CriticalFields
+
+@[expose] public section
 
 /-!
 # The minimal orbit on a support, and the plaquette test of a cube at a minimiser

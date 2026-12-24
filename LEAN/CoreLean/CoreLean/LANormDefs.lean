@@ -1,4 +1,29 @@
-import CoreLean.LAFourthConcrete4
+module
+
+public import CoreLean.BGC1
+public import CoreLean.HoloOsgood5
+public import CoreLean.LACentres
+public import CoreLean.LACubeChartConfig
+public import CoreLean.LACubeScaleSites
+public import CoreLean.LACubeSplit
+public import CoreLean.LAFieldCongrLocal
+public import CoreLean.LAFieldNear
+public import CoreLean.LAFieldQBounds
+public import CoreLean.LAIVReal
+public import CoreLean.LAKActionSum
+public import CoreLean.LAKDirectFull
+public import CoreLean.LAPairCurrent
+public import CoreLean.LAPairGeom
+public import CoreLean.LAPairQY
+public import CoreLean.LAScaleSmall
+public import CoreLean.LASmallFamily
+public import CoreLean.LATripleTransport
+public import CoreLean.LAVgCongr
+public import CoreLean.LAZGeom
+public import CoreLean.ParameterContinuity
+public import CoreLean.SecondEntry10
+
+@[expose] public section
 
 /-! # Named numbers of the smallness conditions of the potential at a pair
 

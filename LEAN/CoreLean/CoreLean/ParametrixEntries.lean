@@ -1,4 +1,8 @@
-import CoreLean.DataKindBlockNorm
+module
+
+public import CoreLean.DataKindBlockNorm
+
+@[expose] public section
 
 /-! # `lem:parametrix-walks`, (P2): from the entries to the block norms of the data
 

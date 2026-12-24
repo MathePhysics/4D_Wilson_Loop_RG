@@ -1,4 +1,8 @@
-import CoreLean.GridUE1
+module
+
+public import CoreLean.GridUE1
+
+@[expose] public section
 
 /-! # The families of `lem:unit-second-entry`(i) and of `𝒯^{(1)}` under grid maps
 
@@ -50,8 +54,10 @@ theorem famTransport_hmul1 (𝔔 : DomFamily (S := G.T) (hM := G.hM) (hR := G.hR
     obtain ⟨c', hc'⟩ := q'
     simp only at hq'
     subst hq'
-    funext μ
-    exact G.h2_transport hok (f μ)
+    funext μ'
+    obtain ⟨μ, rfl⟩ := G.τ.σ.surjective μ'
+    refine Eq.trans ?_ ((G.h2_transport hok (f μ)).trans (GridMap.transportF1_apply G.τ G.X (hmul1L (h2D G.hD q.1) f) μ).symm)
+    exact congrArg (hmulL (h2D G.hD' (G.cm q.1))) (GridMap.transportF1_apply G.τ G.X f μ)
 
 /-- **`eq:walk-locality` for the family of `𝒫 = h² − Dh²Λ`.** -/
 theorem famTransport_uPc (𝔔 : DomFamily (S := G.T) (hM := G.hM) (hR := G.hR) (N := N))

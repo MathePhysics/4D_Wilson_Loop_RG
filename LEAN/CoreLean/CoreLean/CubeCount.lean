@@ -11,10 +11,14 @@ bound of `eq:cube-count`, `#(X) ≤ 2⁸(2 + d(X))`; the proof is the core's: th
 cubes containing a given cube number at most `8^{2(n-1)}` (`Balaban.Polymer.card_animals_le`), and for
 `n ≥ 2¹⁰` the first bound gives `d(X) ≥ 2⁻⁹n`.
 -/
-import CoreLean.Vendor.Animals
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Analysis.SpecificLimits.Basic
-import Mathlib.Data.ZMod.Defs
+module
+
+public import CoreLean.Vendor.Animals
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Analysis.SpecificLimits.Basic
+public import Mathlib.Data.ZMod.Defs
+
+@[expose] public section
 
 open SimpleGraph Real Balaban.Polymer
 

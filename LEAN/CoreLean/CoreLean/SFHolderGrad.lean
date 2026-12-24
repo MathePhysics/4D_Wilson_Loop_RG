@@ -9,7 +9,11 @@
   `Υ_D = (K_sf(β)C_Θ(1 + 6α₁L) + 16α₁L⁴C₂e^{8Lδ₁})a_j^{-2}e^{-φ(y)}M₀` (the plain differences by `mod_du`, the
   transports by the Lipschitz bound of the field and `lem:sf-local`(ii) at the shifted points).
 -/
-import CoreLean.SFModuli
+module
+
+public import CoreLean.SFModuli
+
+@[expose] public section
 
 open Finset Matrix
 open scoped Matrix.Norms.L2Operator
@@ -248,8 +252,8 @@ theorem mod_Du [NeZero N] (hg0 : ∀ k μ x, g k μ x = 0) {β : ℝ} (hβ0 : 0 
     simp only [Dfw, inv_one, one_smul, Ad_sub]
     abel
   rw [hdec]
-  refine (sqrt_nsq_add_le _ _).trans ?_
-  refine (add_le_add (sqrt_nsq_add_le _ _) le_rfl).trans ?_
+  refine (CoreLean.SFBounds.nsq_add_le _ _).trans ?_
+  refine (add_le_add (CoreLean.SFBounds.nsq_add_le _ _) le_rfl).trans ?_
   calc √(nsq fun k => (u k (z + unit _ ν) - u k z) - (u k (z' + unit _ ν) - u k z')) +
         √(nsq fun k => Ad (cfgX X ν z) (u k (z + unit _ ν)) - Ad (cfgX X ν z') (u k (z + unit _ ν))) +
         √(nsq fun k => Ad (cfgX X ν z') (u k (z + unit _ ν) - u k (z' + unit _ ν)) -

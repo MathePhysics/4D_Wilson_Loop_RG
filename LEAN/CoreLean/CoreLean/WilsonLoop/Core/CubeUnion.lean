@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.Core.LinearSize
+module
+
+public import CoreLean.WilsonLoop.Core.LinearSize
+
+@[expose] public section
 
 /-!
 # Unions of cubes of nested grids and their enlargements
@@ -294,7 +298,7 @@ theorem linSizeRel_meet_le (h : g.side ∣ G.side) (hlt : g.side < G.side) {Z D 
     meet_eq_prime h hn
   have hcoarse : ∀ A B : Finset G.Idx,
       (Contracted.Grid.coarse g.toContracted hh G.num hn).d A B = G.toContracted.d A B :=
-    fun A B ↦ Contracted.Grid.d_congr (by
+    fun A B ↦ Contracted.Grid.d_congr_grid (by
       rw [← side_mul_div_side h, ← hs]
       push_cast
       ring) A B

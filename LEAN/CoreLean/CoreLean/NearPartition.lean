@@ -1,5 +1,9 @@
-import CoreLean.NearActionTerm
-import CoreLean.BlockLattice
+module
+
+public import CoreLean.NearActionTerm
+public import CoreLean.BlockLattice
+
+@[expose] public section
 
 /-! # The partition of unity of the base points
 

@@ -1,4 +1,8 @@
-import CoreLean.SA2g
+module
+
+public import CoreLean.SA2g
+
+@[expose] public section
 
 /-! # `lem:space-admissible`, SA2h: admissibility from the smallness and the size of the second entry
 

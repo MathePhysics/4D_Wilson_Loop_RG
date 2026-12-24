@@ -1,7 +1,10 @@
-import CoreLean.LocalisedActionStatement
-import CoreLean.BGT1
-import CoreLean.RAF3
-import CoreLean.LAIIF31
+module
+
+public import CoreLean.BGT1
+public import CoreLean.RAF3
+public import CoreLean.LocalisedActionStatement
+
+@[expose] public section
 
 /-! # The background is a representative on the domains of the layers
 

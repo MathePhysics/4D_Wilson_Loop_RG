@@ -7,7 +7,11 @@ configuration, `eq:complex-test-inverse`, in abstract form. With `Q_𝐀ℱ = I 
 The constant of the columns of `ℰ₂`: `24·2L·√N·2(c''₄)⁻¹C_QC_φ·4L⁴·L ≤ C_{2b} = 400√N(c''₄)⁻¹C_QC_φL⁶`
 (`constant_two`).
 -/
-import CoreLean.CriticalCurrent
+module
+
+public import CoreLean.CriticalCurrent
+
+@[expose] public section
 
 noncomputable section
 

@@ -1,6 +1,10 @@
-import CoreLean.NearZoneDerived
-import CoreLean.SchwarzCauchy
-import CoreLean.HolomorphicEstimates
+module
+
+public import CoreLean.NearZoneDerived
+public import CoreLean.SchwarzCauchy
+public import CoreLean.HolomorphicEstimates
+
+@[expose] public section
 
 /-! # `prop:near-pairs`, the data: `‖B(𝐀) − B(0)‖ ⩽ Cα₂`
 
@@ -111,7 +115,7 @@ theorem nearB_param_analyticAt (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClo
     intro i μ ν x _ _
     rw [hone, zero_mul]
     exact le_of_eq (by rw [show (fun _ _ => (1 : Matˣ)) = (RelativeAverage.oneC (N := N)) from rfl,
-      LevelsBridge.plaq_oneC, Units.val_one, sub_self, RegularAverages.hs_zero'])
+      LevelsBridge.plaq_oneC, Units.val_one, sub_self, CoreLean.SupportCont.hs_zero])
   have hLA : ((nearT S Q n k j hj).L : ℝ) * (9 * α + β) ≤ cA := hLc
   have hD := hDA (nearT S Q n k j hj) hSh hmT _ hcol hRM (nearOne S Q n k j hj)
     (fun b => by rw [show nearOne S Q n k j hj b = 1 from rfl]; exact G.carrier.one_mem)

@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PiSumSplit
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PiSumSplit
+
+@[expose] public section
 
 /-!
 # The extension by zero of the functions on the first part of `β ≃ σ ⊕ κ`

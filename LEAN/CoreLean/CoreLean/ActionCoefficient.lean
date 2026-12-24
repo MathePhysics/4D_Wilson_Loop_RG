@@ -8,8 +8,12 @@
   (`decay_sum`), and `Σ_{n ∈ ℤ}e^{-c|n|} = (1 + e^{-c})/(1 - e^{-c}) = coth(c/2)` (`two_sided_geometric`); the core's
   `coth(δ₂/4)^4` is the product over the four coordinates.
 -/
-import Mathlib.Analysis.SpecialFunctions.Exp
-import Mathlib.Tactic.Positivity
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Exp
+public import Mathlib.Tactic.Positivity
+
+@[expose] public section
 
 noncomputable section
 

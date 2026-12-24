@@ -8,11 +8,15 @@ for `G`, the step "the factor `V_□`"): by `eq:unit-leibniz` with `𝒟 = D^*_�
 * `Ds1_hmul_le`, `Ds1_hmul_site` (with the bounds of `v` and `Dv` at the sites, decaying from `y'`, the neighbour
   `x - e_ν` at the weighted distance at most `1` (`dF_nbr_le`), its scale by `pow_sc_le_dF`).
 -/
-import CoreLean.WalkVecLocalD
-import CoreLean.WalkDomDiffGlue
-import CoreLean.WalkUnitsL2WDD
-import CoreLean.WalkUnitsL2DD
-import CoreLean.SFInterchange
+module
+
+public import CoreLean.WalkVecLocalD
+public import CoreLean.WalkDomDiffGlue
+public import CoreLean.WalkUnitsL2WDD
+public import CoreLean.WalkUnitsL2DD
+public import CoreLean.SFInterchange
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

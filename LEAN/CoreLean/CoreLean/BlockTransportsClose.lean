@@ -7,8 +7,12 @@ when the configurations of the levels are `e^{iA'_l}` (the background `U_l = id`
 * `block_transports_close`: by induction over the levels as in `block_transports_bound`, with the transports of the
   trivial configuration equal to `1` (`trans_oneC`) and `1 + ε ≤ e^ε`.
 -/
-import CoreLean.RelativeAverageKernels
-import CoreLean.LevelsBridge
+module
+
+public import CoreLean.RelativeAverageKernels
+public import CoreLean.LevelsBridge
+
+@[expose] public section
 
 open Matrix NormedSpace Filter Topology Metric
 open scoped Matrix.Norms.L2Operator
@@ -92,13 +96,13 @@ theorem block_transports_close (h : ℕ) :
       have hclose : ∀ W : Mat, ‖Ad (trans (moveC oneC (A' l)) z₀ h (p 0)) W - W‖ ≤ ε l * ‖W‖ := fun W => by
         have h0 := hni μ (oneC : Config N (nn l)) LevelsBridge.oneC_gauge (hn l) (img h (base l) l x') 0 (a₁ l)
           le_rfl ha1 (hcn μ).le ((ha1c.trans hec).trans (hcn' μ))
-          (fun μ' ν' z _ => by simp [LevelsBridge.plaq_oneC, RegularAverages.hs_zero'])
+          (fun μ' ν' z _ => by simp [LevelsBridge.plaq_oneC, CoreLean.SupportCont.hs_zero])
           (A' l) hA b (p 0) W
-        rw [trans_oneC, BlockAverageTransports.Ad_one] at h0
+        rw [trans_oneC, CoreLean.Ad_one] at h0
         refine h0.trans ?_
         rw [hεl]
         exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (hCn' μ) ha1) (norm_nonneg _)
-      have hih := ih hll.le (y + Lz h ^ l • offP h (p 0)) (lat_add_smul (lat_succ_le hy) _) (rg_site hR (p 0))
+      have hih := ih hll.le (y + Lz h ^ l • offP h (p 0)) (lat_add_smul (CoreLean.AxialStraightLattice.lat_le hy) _) (rg_site hR (p 0))
         (Fin.tail p)
       have hWdef : WB h nn base V (l + 1) y p =
           trans (moveC oneC (A' l)) z₀ h (p 0) * WB h nn base V l (y + Lz h ^ l • offP h (p 0)) (Fin.tail p) := by

@@ -3,8 +3,12 @@
 `|U(∂p) - id| ≤ ε` for the plaquettes `p_{νμ}(x)` and `p_{νμ}(x - ae_ν)`, `ν ≠ μ`, then `‖J(U)(b)‖ ≤ 6√N ε|a|⁻³` for the
 bond `b = (x, x + ae_μ)`.
 -/
-import CoreLean.CubicBound
-import CoreLean.BlockHolonomies
+module
+
+public import CoreLean.CubicBound
+public import CoreLean.BlockHolonomies
+
+@[expose] public section
 
 open Matrix Complex
 open scoped Matrix.Norms.L2Operator

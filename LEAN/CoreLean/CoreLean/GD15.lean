@@ -1,4 +1,8 @@
-import CoreLean.GD14
+module
+
+public import CoreLean.GD14
+
+@[expose] public section
 
 /-! # `lem:g-walks`: `D_κ gwTerms 𝒢_□` as the sum of the products (G4)–(G12)
 

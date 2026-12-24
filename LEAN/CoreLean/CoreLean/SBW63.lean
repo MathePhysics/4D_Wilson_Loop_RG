@@ -1,4 +1,8 @@
-import CoreLean.SBW62
+module
+
+public import CoreLean.SBW62
+
+@[expose] public section
 
 /-! # `lem:scalar-block-inverse-walks`: `c₁N''θ_C ≤ ½` for `M_w` large
 
@@ -78,7 +82,7 @@ def Ktheta (S : SeqDom) (N RW : ℕ) (δ BA BG C₁ : ℝ) : ℝ :=
 lemma Ktheta_congr {S T : SeqDom} (h : S.L = T.L) (N RW : ℕ) (δ BA BG C₁ : ℝ) :
     Ktheta S N RW δ BA BG C₁ = Ktheta T N RW δ BA BG C₁ := by
   simp only [Ktheta]
-  rw [ecommConst_mul_congr h, thetaC_congrL h, dBR_congrL h, c1_congrL h, c1_congrL h, c1_congrL h,
+  rw [ecommConst_mul_congr h, thetaC_congrL h, CoreLean.WalkLocal.dirichletBlockRate_congr h, CoreLean.SFBounds.c1_congr h, CoreLean.SFBounds.c1_congr h, CoreLean.SFBounds.c1_congr h,
     Cv_congr h, dsf0_congr h, Csc_congr h, scalarValueCoeff_congr h, h]
 
 /-- **`θ_C ≤ K_θ/M_w`** with the constants of the terms of one cube. -/

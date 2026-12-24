@@ -1,7 +1,11 @@
-import CoreLean.WalkFieldLocal
-import CoreLean.WalkScalarFrameData
-import CoreLean.WalkScalarDirichletHolderBounds
-import CoreLean.WalkScalarDirichletLaplacian
+module
+
+public import CoreLean.WalkFieldLocal
+public import CoreLean.WalkScalarFrameData
+public import CoreLean.WalkScalarDirichletHolderBounds
+public import CoreLean.WalkScalarDirichletLaplacian
+
+@[expose] public section
 
 /-! # The field norm of the first factor of a walk of `G'`
 

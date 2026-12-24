@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Proof.EnsembleDistance
-import CoreLean.WilsonLoop.Proof.StoppingIndex
+module
+
+public import CoreLean.WilsonLoop.Proof.EnsembleDistance
+public import CoreLean.WilsonLoop.Proof.StoppingIndex
+
+@[expose] public section
 
 /-!
 # The lengths of a loop at a step of the construction

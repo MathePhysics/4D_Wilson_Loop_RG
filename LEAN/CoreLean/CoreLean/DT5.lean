@@ -1,4 +1,8 @@
-import CoreLean.DT4d
+module
+
+public import CoreLean.DT4d
+
+@[expose] public section
 
 /-! # `cor:direct-terms`: the last statement
 

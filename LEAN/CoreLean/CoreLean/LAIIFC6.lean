@@ -1,9 +1,9 @@
-import CoreLean.LAIIFC5
-import CoreLean.LAConsMapK3
-import CoreLean.LAEnl2Geom
-import CoreLean.LAHatCube
-import CoreLean.LAA2Lift
-import CoreLean.LAIIFC1
+module
+
+public import CoreLean.LAIIFC5
+public import CoreLean.LAIIFC1
+
+@[expose] public section
 
 /-! # The hypothesis `hKan` of `VpairQ_grid_crit3` in one setting
 

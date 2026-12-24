@@ -1,5 +1,10 @@
-import Mathlib.Topology.Semicontinuity.Defs
-import Mathlib.Order.Filter.Basic
+module
+
+public import Mathlib.Topology.Semicontinuity.Defs
+public import Mathlib.Order.Filter.Basic
+public import Mathlib.Topology.NhdsWithin
+
+@[expose] public section
 
 /-!
 # A function lower semicontinuous on a closed set, extended by `⊤`

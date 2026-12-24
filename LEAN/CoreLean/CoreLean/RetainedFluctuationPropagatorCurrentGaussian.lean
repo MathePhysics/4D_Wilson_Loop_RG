@@ -1,7 +1,11 @@
-import CoreLean.RetainedFluctuationPropagatorMeasureAssembly
-import CoreLean.RetainedFluctuationPropagatorPositivityPath
-import CoreLean.RetainedFluctuationPropagatorRealCurrent
-import CoreLean.RetainedFluctuationPropagatorLandau
+module
+
+public import CoreLean.RetainedFluctuationPropagatorMeasureAssembly
+public import CoreLean.RetainedFluctuationPropagatorPositivityPath
+public import CoreLean.RetainedFluctuationPropagatorRealCurrent
+public import CoreLean.RetainedFluctuationPropagatorLandau
+
+@[expose] public section
 
 /-! The probability measure and real covariance at the physical current. -/
 

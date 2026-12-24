@@ -1,5 +1,9 @@
-import Mathlib.Analysis.InnerProductSpace.NormDet
-import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Spectrum
+module
+
+public import Mathlib.Analysis.InnerProductSpace.NormDet
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Spectrum
+
+@[expose] public section
 
 /-!
 # Determinants of adjoints, and the Gram operators `T T^*` and `T^* T`

@@ -1,4 +1,9 @@
-import CoreLean.GridU5
+module
+
+public import CoreLean.WilsonLoop.Core.UnitGaugeFormSymm
+public import CoreLean.GridU1
+
+@[expose] public section
 
 /-! # The forms `B̃(y, x)` of the gauge fixing across lattices
 
@@ -34,12 +39,14 @@ lemma pairForm1_deltaB (b : Fin 4 × Site n) (Z : Matrix (Fin N) (Fin N) ℂ) (F
   · rw [ConcretePairing.wpair_apply, Finset.sum_eq_single b.2]
     · simp [deltaB_apply]
     · intro z _ hz
-      simp [deltaB_apply, hz, ntr]
+      rw [deltaB_apply, if_neg (fun h => hz h.2)]
+      simp [ntr]
     · simp
   · intro μ _ hμ
     rw [ConcretePairing.wpair_apply]
     refine Finset.sum_eq_zero fun z _ => ?_
-    simp [deltaB_apply, hμ, ntr]
+    rw [deltaB_apply, if_neg (fun h => hμ h.1)]
+    simp [ntr]
   · simp
 
 /-- **The left sides of `def:unit-form`(i) of agreeing configurations and `1`-forms agree.** -/
@@ -81,6 +88,19 @@ lemma Btil_agree {V : Config N n} {V' : Config N n'} {y : Site n} {y' : Site n'}
   rw [d1, ContinuousLinearMap.comp_apply, d2]
   simp only [ContinuousLinearMap.comp_apply, LinearMap.coe_toContinuousLinearMap']
   rw [hpp]
+
+/-- **The forms `B̃(y, x)` along `σ`**, for `σ = 1` or if the transports from `y` do not depend on the first path. -/
+lemma Btil_agreeP {σ : Equiv.Perm (Fin 4)} {V : Config N n} {V' : Config N n'} {y : Site n} {y' : Site n'} {R : ℕ}
+    (h : AgreeP σ V V' y y' R) (hh : ℕ) (hR : 4 * hh + 1 ≤ R) (hRn : 2 * (R : ℤ) < (n : ℤ))
+    (hRn' : 2 * (R : ℤ) < (n' : ℤ)) {B : Form1 N n} {B' : Form1 N n'}
+    (hB : ∀ v : Fin 4 → ℤ, (∀ i, |v i| ≤ (R : ℤ)) → ∀ μ, B' (σ μ) (ofs y' (v ∘ σ.symm)) = B μ (ofs y v))
+    (hg : σ = 1 ∨ GoodAt V y hh) (x : Pts hh) :
+    Btil V' y' hh ((RetainedSmallField.SignedPerm.ptsP (dirP σ)) x) B' = Btil V y hh x B := by
+  rcases hg with rfl | hg
+  · exact Btil_agree h hh hR hRn hRn' hB x
+  · have e := (dirP σ).Btil_config_of_goodAt 0 y V hh x hg B
+    rw [add_zero] at e
+    exact (Btil_agree h.toOn hh hR hRn hRn' (isoForm_agreeP V hB) _).trans e
 
 /-- **The forms concentrated on corresponding bonds agree on the boxes.** -/
 lemma deltaB_agree_ofs (y : Site n) (y' : Site n') (μ : Fin 4) (w : Fin 4 → ℤ) (R : ℕ)

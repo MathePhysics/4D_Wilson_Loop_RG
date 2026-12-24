@@ -1,5 +1,9 @@
-import CoreLean.GB4
-import CoreLean.SBW25
+module
+
+public import CoreLean.GB4
+public import CoreLean.SBW25
+
+@[expose] public section
 
 /-! # `lem:g-walks`: the block bound of `𝒵^P_□ = Z_□G'_□Q'^*χ` at a configuration with the frame data
 

@@ -1,4 +1,8 @@
-import CoreLean.RetainedSupportedInnerReal
+module
+
+public import CoreLean.RetainedSupportedInnerReal
+
+@[expose] public section
 
 /-! Equality of the two physical background reconstructions on a support. -/
 

@@ -1,5 +1,9 @@
-import CoreLean.UnitFormHolo
-import CoreLean.UnitLatticeIIIProof
+module
+
+public import CoreLean.UnitFormHolo
+public import CoreLean.UnitLatticeIIIProof
+
+@[expose] public section
 
 /-! # `lem:unit-form-walks`(i): the objects of `def:unit-form` exist at the admissible pairs
 
@@ -174,7 +178,7 @@ theorem setting_exists [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hN
       have hcB : FromBO S n (lbOf hn (centralBond S n c') hb) := fromBO_lbOf hn hb
       have hcb : cb (hS S) S.mT S.k n c' = hcB.choose := (fromBO_choose_eq hcB rfl).symm
       have hbox := (box_of_hW S hn mw hmw hC hD hlev hR2 hRM hML q.1 q.2 _ hW hcB c' hcb).trans
-        (enl_mono' q.1 (show 4 ≤ 9 by norm_num))
+        (CoreLean.WalkFamilies.enl_mono q.1 (show 4 ≤ 9 by norm_num))
       have hqn := index_eq_of_hW S hn mw hmw hC hD hR3 q.1 q.2 _ hcB hW
       obtain ⟨α, α₁, hα, hα₁, hαc, U0, B, hUB, hSW⟩ :=
         h𝔔 q.1 (hΦ q.1 0 q.2 (Nat.zero_le _) (Set.subset_univ _))

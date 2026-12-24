@@ -1,6 +1,12 @@
-import CoreLean.LAKDirectFull
-import CoreLean.LADirectFamily
-import CoreLean.UnitInverseIV7
+module
+
+public import CoreLean.LAKDirectFull
+public import CoreLean.UnitInverseIV7
+public import CoreLean.LACubeTerms
+public import CoreLean.HoloOsgood5
+public import CoreLean.LAKActionSum
+
+@[expose] public section
 
 /-! # The terms treated directly do not read the second entry at the bonds which are not interior
 
@@ -48,7 +54,7 @@ theorem PairSpaceRep.cutSecond {G : GaugeGroup N} {hG : G.LieInput} {S : SeqDom}
     show (if IsInteriorBond S (fineSet S X) b.val.1 b.val.2 then q.2 b else 0) ∈ G.lieC
     split_ifs
     · exact h.second_mem b
-    · exact WalkFamilies.zero_mem_lieC hG
+    · exact CoreLean.RetainedSmallField.SignedPerm.lieC_zero hG
   rep := h.rep
   real_mem := h.real_mem
   real_plaq := h.real_plaq
@@ -60,7 +66,7 @@ theorem PairSpaceRep.cutSecond {G : GaugeGroup N} {hG : G.LieInput} {S : SeqDom}
   second_size := by
     obtain ⟨h0, K, ψ, p, hD⟩ := h.second_size
     exact ⟨h0, K, ψ, p, hD.K_mem, hD.ψ_mem, hD.p_mem, fun μ x hx => (formValue_cutSecond S q hx).trans (hD.eq μ x hx),
-      hD.K_sup, hD.K_holder, hD.ψ_sup, hD.ψ_holder, hD.p_sup⟩
+      hD.K_sup, hD.K_holder, hD.ψ_sup, hD.ψ_holder, hD.p_sup, hD.K_skew⟩
   derived := h.derived
 
 omit [NeZero N] in

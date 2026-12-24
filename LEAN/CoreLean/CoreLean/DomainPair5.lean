@@ -1,6 +1,10 @@
-import CoreLean.DomainPair4
-import CoreLean.NearZoneDerived
-import CoreLean.LP5o
+module
+
+public import CoreLean.DomainPair4
+public import CoreLean.NearZoneDerived
+public import CoreLean.LP5o
+
+@[expose] public section
 
 /-! # `lem:domain-pair`(i): the plaquettes and the current of `𝐔^Y`
 

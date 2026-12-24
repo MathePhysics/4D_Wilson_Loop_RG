@@ -1,4 +1,8 @@
-import CoreLean.WalkVectorDirichletAdjoint
+module
+
+public import CoreLean.WalkVectorDirichletAdjoint
+
+@[expose] public section
 
 /-! The Hilbert–Schmidt contraction of the compressed vector remainder. -/
 

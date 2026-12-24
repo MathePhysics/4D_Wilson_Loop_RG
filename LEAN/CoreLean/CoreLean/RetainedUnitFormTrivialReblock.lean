@@ -1,4 +1,9 @@
-import CoreLean.RetainedUnitLatticeReblock
+module
+
+public import CoreLean.RetainedUnitLatticeReblock
+public import Mathlib.RingTheory.PicardGroup
+
+@[expose] public section
 
 /-! # `lem:unit-form-trivial`(iii) through the reblocked sequence (F561 for #8)
 

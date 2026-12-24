@@ -1,5 +1,9 @@
-import CoreLean.RetainedTripleSetOnChart
-import CoreLean.RetainedTripleLinearisingChart
+module
+
+public import CoreLean.RetainedTripleSetOnChart
+public import CoreLean.RetainedTripleLinearisingChart
+
+@[expose] public section
 
 /-! Joint selection and physical assembly of the triple on its local chart. -/
 

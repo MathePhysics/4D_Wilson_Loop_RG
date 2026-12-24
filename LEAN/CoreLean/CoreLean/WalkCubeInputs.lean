@@ -10,11 +10,15 @@ given sequence (`Cv_cubeT`, `CTd_cubeT`, …), so that they are the same for all
 
 * `Csc_cubeT`, `Cv_cubeT`, `CTd_cubeT`, `etaW_cubeT`, `cube_inputs`.
 -/
-import CoreLean.WalkLocalCUnif
-import CoreLean.WalkGpTKer
-import CoreLean.WalkPiFacts
-import CoreLean.WalkLocalUnit
-import CoreLean.WalkUnitsU
+module
+
+public import CoreLean.WalkLocalCUnif
+public import CoreLean.WalkGpTKer
+public import CoreLean.WalkPiFacts
+public import CoreLean.WalkLocalUnit
+public import CoreLean.WalkUnitsU
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

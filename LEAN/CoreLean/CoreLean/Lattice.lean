@@ -11,7 +11,11 @@ given by its values on the positive bonds and is extended to the negative ones b
 statements proved here for all such configurations contain those of the core for configurations
 with values in `G^c ⊂ GL(N, ℂ)`.
 -/
-import CoreLean.OpNorm
+module
+
+public import CoreLean.OpNorm
+
+@[expose] public section
 
 open Matrix Complex
 

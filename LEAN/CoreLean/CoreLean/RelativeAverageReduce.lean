@@ -11,9 +11,13 @@
   for the logarithm, the linear part, and the remainder (`u(c₋) = id`).
 * `relative_average_vi`: (vi) for the core's `𝐔 = e^{iaA'}U`, with constants which depend on `L` and `G` only.
 -/
-import CoreLean.RelativeAverageStraight
-import CoreLean.AverageDomain
-import CoreLean.Transports
+module
+
+public import CoreLean.RelativeAverageStraight
+public import CoreLean.AverageDomain
+public import CoreLean.Transports
+
+@[expose] public section
 
 open Matrix NormedSpace Filter Topology Metric
 open scoped Matrix.Norms.L2Operator
@@ -200,7 +204,7 @@ theorem reduce_box (U : Config N n) (hU : U.IsGaugeField) {h : ℕ} (hn : 4 * h 
     rw [CStarRing.norm_mul_mem_unitary _ (hUg ρ z)]
     have hA := hA' ρ z hb
     have hn' : ‖Complex.I • Ad (u z) (A' ρ z)‖ ≤ α₁ := by
-      rw [norm_I_smul', SupportCont.opNorm_Ad_unitary (hu z)]; exact hA
+      rw [CoreLean.norm_I_smul, SupportCont.opNorm_Ad_unitary (hu z)]; exact hA
     exact (BakerCampbellHausdorff.norm_exp_sub_one_le ℂ _).trans
       (exp_sub_one_le_two_mul (norm_nonneg _) hn' (by linarith))
   let X : Fin 4 → Site n → Mat := fun ρ z =>
@@ -429,7 +433,7 @@ theorem sExp_gauge (V : Config N n) (u : Site n → GLN) (B : Fin 4 → Site n �
         u y * (trans (moveC V B) y h x * (trans V y h x)⁻¹) * (u y)⁻¹ by group]
     rw [show ((u y * (trans (moveC V B) y h x * (trans V y h x)⁻¹) * (u y)⁻¹ : GLN) : Mat) =
         Ad (u y) ((trans (moveC V B) y h x * (trans V y h x)⁻¹ : GLN) : Mat) by
-      simp only [Ad, Units.val_mul], LogM_conj]
+      simp only [Ad, Units.val_mul], CoreLean.LogM_Ad]
   simp only [sExp, e, ← Ad_sum, ← Ad_smul]
 
 /-- The exponent of the site factor depends only on the data on the box, not on the torus. -/
@@ -737,9 +741,6 @@ theorem Q0L_local {h : ℕ} (hn : 4 * h + 2 ≤ n) {y : Site n} {μ : Fin 4} {V 
     Finset.sum_congr rfl fun Γ _ => Finset.sum_congr rfl fun j hj => by rw [hp x Γ j hj]
   simp only [Q0L, hx]
 
-lemma Ad_mul' (W W' : GLN) (Z : Mat) : Ad (W * W') Z = Ad W (Ad W' Z) := by
-  simp only [Ad, Units.val_mul, _root_.mul_inv_rev]; noncomm_ring
-
 /-- **Covariance of `Q₀`**: `Q₀(𝐔^u)Ad_uB = Ad_{u(c₋)}Q₀(𝐔)B`. -/
 theorem Q0L_gauge (V : Config N n) (u : Site n → GLN) (y : Site n) (μ : Fin 4) (h : ℕ)
     (B : Fin 4 → Site n → Mat) : Q0L (V.gauge u) y μ h (AdF u B) = Ad (u y) (Q0L V y μ h B) := by
@@ -756,7 +757,7 @@ theorem Q0L_gauge (V : Config N n) (u : Site n → GLN) (y : Site n) (μ : Fin 4
   have e : ∀ x Γ j, Ad (u y * V.hol (pathGb y μ h x Γ j) * (u (ofs y (offP h x) + j • unit n μ))⁻¹)
       (Ad (u (ofs y (offP h x) + j • unit n μ)) (B μ (ofs y (offP h x) + j • unit n μ))) =
       Ad (u y) (Ad (V.hol (pathGb y μ h x Γ j)) (B μ (ofs y (offP h x) + j • unit n μ))) := fun x Γ j => by
-    rw [← Ad_mul', ← Ad_mul']; congr 1; group
+    rw [← CoreLean.Ad_mul, ← CoreLean.Ad_mul]; congr 1; group
   simp only [e, ← Ad_sum, ← Ad_smul]
 
 /-- The integer path of `Γ_b`. -/
@@ -969,7 +970,7 @@ theorem reduce_box_supp {h : ℕ} {U : Config N n} (hU : U.IsGaugeField) (hn : 4
     show restrictF X (InBoxB y h μ) ρ z = _
     rw [restrictF_box_apply X hb]
     have hXs : ‖Complex.I • X ρ z‖ < Real.log 2 := by
-      rw [norm_I_smul']
+      rw [CoreLean.norm_I_smul]
       have := (norm_le_pi_norm (X ρ) z).trans (norm_le_pi_norm X ρ)
       have hl := Real.log_two_gt_d9
       linarith
@@ -1028,7 +1029,7 @@ theorem X_lip {h : ℕ} {U : Config N n} (hU : U.IsGaugeField) (y : Site n) (μ 
     show ‖((expU (Complex.I • X ρ z) * oneC (N := N) ρ z : GLN) : Mat) - 1‖ ≤ 1 / 2
     simp only [oneC, mul_one]
     have hXz : ‖Complex.I • X ρ z‖ ≤ 1 / 8 := by
-      rw [norm_I_smul']; exact ((norm_le_pi_norm (X ρ) z).trans (norm_le_pi_norm X ρ)).trans hX
+      rw [CoreLean.norm_I_smul]; exact ((norm_le_pi_norm (X ρ) z).trans (norm_le_pi_norm X ρ)).trans hX
     have := (BakerCampbellHausdorff.norm_exp_sub_one_le ℂ (Complex.I • X ρ z)).trans
       (exp_sub_one_le_two_mul (norm_nonneg _) hXz (by norm_num))
     show ‖exp (Complex.I • X ρ z) - 1‖ ≤ 1 / 2
@@ -1045,11 +1046,11 @@ theorem X_lip {h : ℕ} {U : Config N n} (hU : U.IsGaugeField) (y : Site n) (μ 
     refine (LogM_lip hW1 hW2).trans ?_
     rw [gauged_val, gauged_val, ← sub_mul, CStarRing.norm_mul_mem_unitary _ (hUg ρ z)]
     have ha1 : ‖Complex.I • Ad (u z) (A'₁ ρ z)‖ ≤ 1 / 8 := by
-      rw [norm_I_smul', SupportCont.opNorm_Ad_unitary (hu z)]; exact hA₁ ρ z hb
+      rw [CoreLean.norm_I_smul, SupportCont.opNorm_Ad_unitary (hu z)]; exact hA₁ ρ z hb
     have ha2 : ‖Complex.I • Ad (u z) (A'₂ ρ z)‖ ≤ 1 / 8 := by
-      rw [norm_I_smul', SupportCont.opNorm_Ad_unitary (hu z)]; exact hA₂ ρ z hb
+      rw [CoreLean.norm_I_smul, SupportCont.opNorm_Ad_unitary (hu z)]; exact hA₂ ρ z hb
     have hE := norm_exp_sub_exp_le norm_one_mat_le ha1 ha2
-    rw [← smul_sub, norm_I_smul', ← Ad_sub, SupportCont.opNorm_Ad_unitary (hu z)] at hE
+    rw [← smul_sub, CoreLean.norm_I_smul, ← Ad_sub, SupportCont.opNorm_Ad_unitary (hu z)] at hE
     have hexp : Real.exp (1 / 8) ≤ 2 := by
       have := exp_sub_one_le_two_mul (a := 1 / 8) (t := 1 / 8) (by norm_num) le_rfl (by norm_num)
       linarith
@@ -1489,7 +1490,7 @@ theorem blockAvg_reduce {U : Config N n} {h : ℕ} {y : Site n} {μ : Fin 4} {A'
   have hb := blockAvg_gauge W (fun z => (u z)⁻¹) (fun z => Ad (u z) (lam z)) y h hw hY
   rw [gauge_gauge_inv] at hb
   have e : (fun z => Ad (u z)⁻¹ (Ad (u z) (lam z))) = lam := by
-    funext z; rw [← Ad_mul', inv_mul_cancel, Ad_one]
+    funext z; rw [← CoreLean.Ad_mul, inv_mul_cancel, Ad_one]
   simp only [e] at hb
   rw [hb]
   have hw0 : (u y)⁻¹ = 1 := by simp only [u, uG_base U hn y, _root_.inv_one]

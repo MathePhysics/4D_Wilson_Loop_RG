@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.Proof.ChordArcBound
+module
+
+public import CoreLean.WilsonLoop.Proof.ChordArcBound
+
+@[expose] public section
 
 /-!
 # The neighbourhood of a corner

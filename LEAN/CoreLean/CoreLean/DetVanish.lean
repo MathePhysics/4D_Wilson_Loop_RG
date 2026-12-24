@@ -1,4 +1,8 @@
-import CoreLean.DetBound
+module
+
+public import CoreLean.DetBound
+
+@[expose] public section
 
 /-!
 # `lem:determinant-polymers`(i): `E^d(X) = 0` unless `X` is a polymer which contains a cube of `Λ`

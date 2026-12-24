@@ -1,4 +1,8 @@
-import CoreLean.ScaleZetaLine
+module
+
+public import CoreLean.ScaleZetaLine
+
+@[expose] public section
 
 /-! # `lem:scale-partition`(iv): the one-dimensional factors on the circle
 
@@ -8,7 +12,7 @@ containing at most two points of a lattice of the spacing `Ma_m`". Here this is 
 the circle of the length `p = qs`, `q ⩾ 2`, the factors `ψ_j(t) = ζ₀(rep(t − c_j)/s)`, `c_j = s(j + ½)`, of the
 functions `ζ^{(m)}_□` (`s = Ma_m`).
 
-* `rep_of_mem`: `rep(x) = x` for `x ∈ [−p/2, p/2)`;
+* `rep_eq_self`: `rep(x) = x` for `x ∈ [−p/2, p/2)`;
 * `zeta0_rep_shift`: for `|u| ⩽ s/3`, `ζ₀(rep(z + u)/s) = ζ₀((rep z + u)/s)` (where the representative wraps around the
   circle both vanish, `p ⩾ 2s`);
 * `active_card`: at most two `j` have `|rep(t − c_j)| < s`;
@@ -24,21 +28,6 @@ namespace StepCubes
 
 variable {p : ℝ} [Fact (0 < p)]
 
-/-- `rep(x) = x` for `x ∈ [−p/2, p/2)`. -/
-theorem rep_of_mem {x : ℝ} (h1 : -(p / 2) ≤ x) (h2 : x < p / 2) : rep p (x : AddCircle p) = x := by
-  have hp : 0 < p := Fact.out
-  obtain ⟨n, hn⟩ := rep_coe p x
-  obtain ⟨r1, r2⟩ := rep_mem p (x : AddCircle p)
-  rw [hn] at r1 r2
-  have a1 : (n : ℝ) * p < p := by linarith
-  have a2 : -p < (n : ℝ) * p := by linarith
-  have b1 : (n : ℝ) < 1 := by nlinarith
-  have b2 : (-1 : ℝ) < n := by nlinarith
-  have c1 : n < 1 := by exact_mod_cast b1
-  have c2 : -1 < n := by exact_mod_cast b2
-  have : n = 0 := by omega
-  rw [hn, this]; simp
-
 /-- **The local lift** (see the module documentation). -/
 theorem zeta0_rep_shift {s : ℝ} (hs : 0 < s) (hp : 2 * s ≤ p) (z : AddCircle p) {u : ℝ} (hu : |u| ≤ s / 3) :
     zeta0 (rep p (z + (u : AddCircle p)) / s) = zeta0 ((rep p z + u) / s) := by
@@ -48,13 +37,13 @@ theorem zeta0_rep_shift {s : ℝ} (hs : 0 < s) (hp : 2 * s ≤ p) (z : AddCircle
     rw [AddCircle.coe_add, coe_rep]
   rw [hz]
   by_cases hA : -(p / 2) ≤ rep p z + u ∧ rep p z + u < p / 2
-  · rw [rep_of_mem hA.1 hA.2]
+  · rw [CoreLean.RetainedSmallField.rep_eq_self hA.1 hA.2]
   · rcases not_and_or.1 hA with hB | hB
     · -- `rep z + u < −p/2`: the representative is `rep z + u + p`
       push Not at hB
       have e : ((rep p z + u : ℝ) : AddCircle p) = ((rep p z + u + p : ℝ) : AddCircle p) :=
         (AddCircle.coe_add_period p (rep p z + u)).symm
-      rw [e, rep_of_mem (by linarith) (by linarith)]
+      rw [e, CoreLean.RetainedSmallField.rep_eq_self (by linarith) (by linarith)]
       rw [zeta0_eq_zero, zeta0_eq_zero]
       · rw [abs_div, abs_of_pos hs, le_div_iff₀ hs, abs_of_neg (by linarith)]; linarith
       · rw [abs_div, abs_of_pos hs, le_div_iff₀ hs, abs_of_pos (by linarith)]; linarith
@@ -62,7 +51,7 @@ theorem zeta0_rep_shift {s : ℝ} (hs : 0 < s) (hp : 2 * s ≤ p) (z : AddCircle
       push Not at hB
       have e : ((rep p z + u : ℝ) : AddCircle p) = ((rep p z + u - p : ℝ) : AddCircle p) := by
         rw [← AddCircle.coe_add_period p (rep p z + u - p), sub_add_cancel]
-      rw [e, rep_of_mem (by linarith) (by linarith)]
+      rw [e, CoreLean.RetainedSmallField.rep_eq_self (by linarith) (by linarith)]
       rw [zeta0_eq_zero, zeta0_eq_zero]
       · rw [abs_div, abs_of_pos hs, le_div_iff₀ hs, abs_of_pos (by linarith)]; linarith
       · rw [abs_div, abs_of_pos hs, le_div_iff₀ hs, abs_of_neg (by linarith)]; linarith

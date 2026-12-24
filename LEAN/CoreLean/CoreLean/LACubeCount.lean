@@ -1,10 +1,14 @@
-import CoreLean.LACubeTerms
-import CoreLean.RemCountTerms
-import CoreLean.DomainSum
-import CoreLean.GridCellBase
-import CoreLean.NearActionField
-import CoreLean.CubeGeometry
-import CoreLean.GridCells
+module
+
+public import CoreLean.RemCountTerms
+public import CoreLean.DomainSum
+public import CoreLean.NearActionField
+public import CoreLean.CubeGeometry
+public import CoreLean.LACubeTerms
+public import CoreLean.GridCellBase
+public import CoreLean.GridCells
+
+@[expose] public section
 
 /-! # The cube `□^{∼4}` as a union of cubes of `π_m`
 

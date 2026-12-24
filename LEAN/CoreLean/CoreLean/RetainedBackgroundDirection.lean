@@ -1,5 +1,9 @@
-import CoreLean.RetainedBackgroundFieldStatement
-import CoreLean.SFGeometry
+module
+
+public import CoreLean.RetainedBackgroundFieldStatement
+public import CoreLean.SFGeometry
+
+@[expose] public section
 
 /-! Summation of the background-field derivative over layer bonds. -/
 

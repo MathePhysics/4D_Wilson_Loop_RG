@@ -9,9 +9,13 @@ components), each component in the operator norm (`‖Z‖ ≤ √N|Z|`), at a s
 * `Ds1_hmul_le'`, `Ds1_hmul_site'`: the bounds of `D^*(hv)` with `|h(x - e_ν) - h(x)|a_x ≤ C_h` at every site in place of a
   global `m_h` (the differences of `h` vanish where the spacings are large).
 -/
-import CoreLean.WalkVFacG
-import CoreLean.SFShellDecay
-import CoreLean.SFFarTerm
+module
+
+public import CoreLean.WalkVFacG
+public import CoreLean.SFShellDecay
+public import CoreLean.SFFarTerm
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator
@@ -65,7 +69,7 @@ lemma vec_site_of [NeZero N] (T : SeqDom) (U : Config N (SequenceAverages.N0 T))
   refine ⟨fun ν z => ?_, fun ν z => ?_⟩
   · have h := hval _ z (bc_mem_detB T z) (mem_blk_bc T z)
     rw [sc_bc] at h
-    calc ‖v ν z‖ ≤ Real.sqrt N * hs (v ν z) := norm_le_sqrt_hs _
+    calc ‖v ν z‖ ≤ Real.sqrt N * hs (v ν z) := CoreLean.opNorm_le_sqrt_mul_hs _
       _ ≤ Real.sqrt N * √(nsq fun k => v k z) := by gcongr; exact hs_le_sqrt_nsq (fun k => v k z) ν
       _ ≤ Real.sqrt N * (A * Real.exp (-(κ * T.dF (bc T.toDomSeq z) y')) *
             ((T.L : ℝ) ^ (2 * (T.toDomSeq).sc z) * F + (T.L : ℝ) ^ (T.toDomSeq).sc z * 0)) := by gcongr
@@ -79,7 +83,7 @@ lemma vec_site_of [NeZero N] (T : SeqDom) (U : Config N (SequenceAverages.N0 T))
     rw [Dfw_one_eq ha, norm_smul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos ha0]
     calc SequenceAverages.a0 T * ‖Dfw (((SequenceAverages.a0 T : ℝ) : ℂ)) U ν (v ν) z‖
         ≤ SequenceAverages.a0 T * (Real.sqrt N * hs (Dfw (((SequenceAverages.a0 T : ℝ) : ℂ)) U ν (v ν) z)) := by
-          gcongr; exact norm_le_sqrt_hs _
+          gcongr; exact CoreLean.opNorm_le_sqrt_mul_hs _
       _ ≤ SequenceAverages.a0 T * (Real.sqrt N *
             √(nsq fun k => Dfw (((SequenceAverages.a0 T : ℝ) : ℂ)) U ν (v k) z)) := by
           gcongr; exact hs_le_sqrt_nsq (fun k => Dfw (((SequenceAverages.a0 T : ℝ) : ℂ)) U ν (v k) z) ν

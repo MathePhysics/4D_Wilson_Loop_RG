@@ -1,8 +1,12 @@
-import CoreLean.WilsonLoop.Core.CubeTestLocality
-import CoreLean.WilsonLoop.Core.StageLocality
-import CoreLean.WilsonLoop.Core.StepIdentity
-import CoreLean.WilsonLoop.Core.StepOuterFactors
-import CoreLean.WilsonLoop.Core.StepMoveFieldLocality
+module
+
+public import CoreLean.WilsonLoop.Core.CubeTestLocality
+public import CoreLean.WilsonLoop.Core.StageLocality
+public import CoreLean.WilsonLoop.Core.StepIdentity
+public import CoreLean.WilsonLoop.Core.StepOuterFactors
+public import CoreLean.WilsonLoop.Core.StepMoveFieldLocality
+
+@[expose] public section
 
 /-!
 # The field `eq:step-field` near a union `Λ`, and the factors of the step which do not see it

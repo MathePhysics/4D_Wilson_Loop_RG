@@ -1,4 +1,8 @@
-import CoreLean.LAChartUnique
+module
+
+public import CoreLean.LAChartUnique
+
+@[expose] public section
 
 /-! # The minimal sequences of a set over a sequence and over its walk sequence
 

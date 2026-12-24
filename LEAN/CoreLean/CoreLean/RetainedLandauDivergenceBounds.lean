@@ -1,5 +1,9 @@
-import CoreLean.RetainedLandauDivergenceInverse
-import CoreLean.PairDirichletVectorGradient
+module
+
+public import CoreLean.RetainedLandauDivergenceInverse
+public import CoreLean.PairDirichletVectorGradient
+
+@[expose] public section
 
 /-! Weighted Green responses for the two derivative terms of the Landau vertex. -/
 

@@ -1,4 +1,8 @@
-import CoreLean.NC6f
+module
+
+public import CoreLean.NC6f
+
+@[expose] public section
 
 /-! # `lem:near-cancellation`, Step 6 (part 7): the bound at a bond
 

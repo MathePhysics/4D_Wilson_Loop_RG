@@ -1,6 +1,10 @@
-import CoreLean.FF1
-import CoreLean.WalkFirstFactor
-import CoreLean.WalkUnitsL2SW2
+module
+
+public import CoreLean.FF1
+public import CoreLean.WalkFirstFactor
+public import CoreLean.WalkUnitsL2SW2
+
+@[expose] public section
 
 /-! # The field norm of a factor of one cube on `1`-forms
 

@@ -1,5 +1,9 @@
-import CoreLean.RetainedFluctuationPropagatorGauge
-import Mathlib.Analysis.SpecialFunctions.JapaneseBracket
+module
+
+public import CoreLean.RetainedFluctuationPropagatorGauge
+public import Mathlib.Analysis.SpecialFunctions.JapaneseBracket
+
+@[expose] public section
 
 /-! Normalization and completion of the square for the fluctuation density. -/
 

@@ -1,5 +1,10 @@
-import CoreLean.LAVcons
-import CoreLean.LAOldConstituents
+module
+
+public import CoreLean.LAVcons
+public import CoreLean.LAIVBox
+public import CoreLean.LAOldConstituents
+
+@[expose] public section
 
 /-! # The constituents whose functions vanish on their domains
 

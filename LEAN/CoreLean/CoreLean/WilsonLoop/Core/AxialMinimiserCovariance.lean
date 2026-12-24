@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.AxialMinimiser
-import CoreLean.WilsonLoop.Core.VariationalCovariance
+module
+
+public import CoreLean.WilsonLoop.Core.AxialMinimiser
+public import CoreLean.WilsonLoop.Core.VariationalCovariance
+
+@[expose] public section
 
 /-!
 # What the axial minimiser reads, and its gauge covariance

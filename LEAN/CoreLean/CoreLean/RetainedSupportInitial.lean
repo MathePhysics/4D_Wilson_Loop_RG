@@ -1,5 +1,9 @@
-import CoreLean.RetainedSupportDataDescent
-import CoreLean.RetainedMinimalOrbit
+module
+
+public import CoreLean.RetainedSupportDataDescent
+public import CoreLean.RetainedMinimalOrbit
+
+@[expose] public section
 
 /-! The initial supported minimiser is the prescribed fine field. -/
 

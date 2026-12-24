@@ -1,4 +1,8 @@
-import CoreLean.ParamFieldV
+module
+
+public import CoreLean.ParamFieldV
+
+@[expose] public section
 
 /-!
 # `prop:parameter-field`(vi): the inputs at an admissible quadruple
@@ -119,7 +123,7 @@ theorem pf_rows_at {G : GaugeGroup N} {cL cJ rJ : ℝ} (hLev : PFLevelConsts G S
   have hR4 : 4 * S.L ≤ S.R * S.L ^ S.mM := by
     have h : (4 * S.L : ℝ) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) := by push_cast at hRM4 ⊢; linarith only [hRM4]
     exact_mod_cast h
-  have hn := constraintRemainder_level_size S hm
+  have hn := CoreLean.SFBounds.hn_of_mM S hm
   have hBg := triple_background hD hR' h12 hc512 hadm False not_false
   have h0 : (0 : ℝ) ≤ 10 * (S.L : ℝ) ^ 2 * ccube := by positivity
   have h0' : (0 : ℝ) ≤ (S.L : ℝ) ^ 2 * ccube := by positivity

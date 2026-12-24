@@ -1,5 +1,9 @@
-import CoreLean.UnitFormFirstOp
-import CoreLean.UnitLatticeIVIsoGam
+module
+
+public import CoreLean.UnitFormFirstOp
+public import CoreLean.UnitLatticeIVIsoGam
+
+@[expose] public section
 
 /-! # `lem:unit-form-walks`, (UF3): `eq:unit-form-zero`
 

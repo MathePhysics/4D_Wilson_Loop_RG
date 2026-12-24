@@ -1,6 +1,10 @@
-import CoreLean.RetainedVariationalRepresentative
-import CoreLean.RetainedLandauConstraintIdentity
-import CoreLean.RetainedLandauDivergenceStatement
+module
+
+public import CoreLean.RetainedVariationalRepresentative
+public import CoreLean.RetainedLandauConstraintIdentity
+public import CoreLean.RetainedLandauDivergenceStatement
+
+@[expose] public section
 
 /-! Nearby prescribed data for the actual critical solutions. -/
 

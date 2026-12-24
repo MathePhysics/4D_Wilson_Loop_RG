@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.Core.BareFamilyCovariance
-import CoreLean.WilsonLoop.Core.BlochFibreIntegrandFibres
-import CoreLean.WilsonLoop.Core.StencilSymbol
+module
+
+public import CoreLean.WilsonLoop.Core.BareFamilyCovariance
+public import CoreLean.WilsonLoop.Core.BlochFibreIntegrandFibres
+public import CoreLean.WilsonLoop.Core.StencilSymbol
+
+@[expose] public section
 
 /-!
 # The integrand of the bare functional through the Feynman gauge determinant

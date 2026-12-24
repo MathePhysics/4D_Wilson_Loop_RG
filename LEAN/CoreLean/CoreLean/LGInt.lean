@@ -1,5 +1,9 @@
-import CoreLean.SREig
-import CoreLean.LGCon
+module
+
+public import CoreLean.SREig
+public import CoreLean.LGCon
+
+@[expose] public section
 
 /-! # `lem:logarithm-walks`: the integrals
 

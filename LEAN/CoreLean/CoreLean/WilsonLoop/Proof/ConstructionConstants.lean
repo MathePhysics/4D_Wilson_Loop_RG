@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Proof.Depth
-import CoreLean.WilsonLoop.Proof.Parameters
+module
+
+public import CoreLean.WilsonLoop.Proof.Depth
+public import CoreLean.WilsonLoop.Proof.Parameters
+
+@[expose] public section
 
 /-!
 # The constants of the construction

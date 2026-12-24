@@ -1,4 +1,8 @@
-import CoreLean.RetainedLandauDivergence
+module
+
+public import CoreLean.RetainedLandauDivergence
+
+@[expose] public section
 
 /-! The vertex for a retained divergence-form pair. -/
 

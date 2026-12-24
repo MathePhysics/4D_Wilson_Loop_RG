@@ -1,8 +1,12 @@
-import CoreLean.RetainedCriticalRegularKernel
-import CoreLean.RetainedCriticalRegular
-import CoreLean.MovedPlaquette
-import CoreLean.RetainedLinearisingPairNorms
-import CoreLean.SFShellDecay
+module
+
+public import CoreLean.RetainedCriticalRegularKernel
+public import CoreLean.RetainedCriticalRegular
+public import CoreLean.MovedPlaquette
+public import CoreLean.RetainedLinearisingPairNorms
+public import CoreLean.SFShellDecay
+
+@[expose] public section
 
 /-! The local plaquette estimate of the critical field in the auxiliary
 Landau representation. -/
@@ -71,7 +75,7 @@ theorem critical_regular_local_plaquette_from_gauge {G : GaugeGroup N}
   have hU₀ : LatticeKappa.IsGField G U₀ := fun _ _ => G.carrier.one_mem
   have hP : plaq U₀ i ν x = 1 := by simp [U₀, plaq_eq, oneC]
   have hPsmall : hs ((plaq U₀ i ν x : Mat) - 1) ≤ 0 * (a0 T / a)^2 := by
-    rw [hP, Units.val_one, sub_self, RegularAverages.hs_zero', zero_mul]
+    rw [hP, Units.val_one, sub_self, CoreLean.SupportCont.hs_zero, zero_mul]
   obtain ⟨hA₁, hA₂, hA₃, hA₄, hD₁, hD₂⟩ := hA
   have hDiff := MovedPlaquette.moved_plaquette G (NeZero.pos N) U₀ hU₀ A i ν x
     (a0_pos T) hη le_rfl hρ hPsmall hA₁ hA₂ hA₃ hA₄ hD₁ hD₂
@@ -129,15 +133,17 @@ theorem critical_regular_weighted_local_bounds (S : SeqDom) (U : Cfg[S]) (A H₀
   have hOne : 1 ≤ landauSiteWeight (fun _ => 1) x := le_rfl
   constructor
   · intro i
-    have hC := critical_regular_weighted_sample S w 1 H₀b ha hwMin hValB i x hScale hWeight
-    have hE := critical_regular_weighted_sample S (fun _ => 1) 1 (A - H₀b)
-      ha zero_lt_one hValA i x hScale hOne
+    have hC := critical_regular_weighted_sample (C := C) S w 1 H₀b ha hwMin
+      (by rw [Nat.cast_one]; exact hValB) i x hScale hWeight
+    have hE := critical_regular_weighted_sample (C := E) S (fun _ => 1) 1 (A - H₀b)
+      ha zero_lt_one (by rw [Nat.cast_one]; exact hValA) i x hScale hOne
     simp only [pow_one, div_one, Pi.sub_apply] at hC hE
     exact critical_regular_local_sum (A i x) (H₀b i x) ha hC hE
   · intro i ν
-    have hC := critical_regular_weighted_sample S w 2 (Grad H₀b) ha hwMin hGradB (i, ν) x hScale hWeight
-    have hE := critical_regular_weighted_sample S (fun _ => 1) 2 (Grad (A - H₀b))
-      ha zero_lt_one hGradA (i, ν) x hScale hOne
+    have hC := critical_regular_weighted_sample (C := C) S w 2 (Grad H₀b) ha hwMin
+      (by rw [Nat.cast_ofNat]; exact hGradB) (i, ν) x hScale hWeight
+    have hE := critical_regular_weighted_sample (C := E) S (fun _ => 1) 2 (Grad (A - H₀b))
+      ha zero_lt_one (by rw [Nat.cast_ofNat]; exact hGradA) (i, ν) x hScale hOne
     change a ^ 2 * ‖Dfw (aC S) U i (fun z => A ν z - H₀b ν z) x‖ ≤ E / 1 at hE
     rw [Dfw_sub', div_one] at hE
     exact critical_regular_local_sum _ _ (sq_nonneg a) hC hE

@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.Core.RComponentComm
+module
+
+public import CoreLean.WilsonLoop.Core.RComponentComm
+
+@[expose] public section
 
 /-!
 # The product `Π_{X ∈ 𝒳} 𝐑_X` of the operations of the components, and `lem:r-integrals`

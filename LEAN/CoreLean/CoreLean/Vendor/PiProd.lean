@@ -7,9 +7,13 @@ https://github.com/scottnarmstrong/balaban-lean at commit `493e9eb`, Apache Lice
 (`LICENSE-balaban-lean`); the imports are the Mathlib imports of that file, and
 `piProdStmt_option` is given a larger heartbeat budget, which it needs outside the module system.
 -/
-import Mathlib.Analysis.Normed.Ring.InfiniteSum
-import Mathlib.Analysis.SpecificLimits.Normed
-import Mathlib.Analysis.RCLike.Basic
+module
+
+public import Mathlib.Analysis.Normed.Ring.InfiniteSum
+public import Mathlib.Analysis.SpecificLimits.Normed
+public import Mathlib.Analysis.RCLike.Basic
+
+@[expose] public section
 
 namespace Balaban.Green
 

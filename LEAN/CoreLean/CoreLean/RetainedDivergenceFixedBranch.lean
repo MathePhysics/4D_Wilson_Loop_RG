@@ -1,5 +1,9 @@
-import CoreLean.RetainedDivergenceFixedMapsAnalytic
-import CoreLean.RetainedDivergenceFixedActual
+module
+
+public import CoreLean.RetainedDivergenceFixedMapsAnalytic
+public import CoreLean.RetainedDivergenceFixedActual
+
+@[expose] public section
 
 /-! Identify the analytic chart selections with the two physical fixed points. -/
 

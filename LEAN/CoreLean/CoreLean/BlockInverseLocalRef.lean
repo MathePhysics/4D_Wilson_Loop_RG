@@ -1,5 +1,9 @@
-import CoreLean.BlockInverseSpacing
-import CoreLean.LocalInverseFinal
+module
+
+public import CoreLean.BlockInverseSpacing
+public import CoreLean.LocalInverseFinal
+
+@[expose] public section
 
 /-! # `lem:block-inverse-walks`, (P4f): the local inverse of the shifted block form at the reference pair
 

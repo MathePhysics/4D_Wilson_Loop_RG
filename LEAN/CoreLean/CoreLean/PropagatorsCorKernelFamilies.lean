@@ -1,4 +1,8 @@
-import CoreLean.PropagatorsCorKernelEstimate
+module
+
+public import CoreLean.PropagatorsCorKernelEstimate
+
+@[expose] public section
 
 /-! The gradient and divergence bounds for the physical projection kernels. -/
 

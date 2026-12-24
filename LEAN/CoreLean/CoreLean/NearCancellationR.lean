@@ -8,9 +8,13 @@
 * `Ψ(Y, -Y) = 0` (`psi_neg_self`), so that `(L, Y₀) ↦ 𝗋(L, Y₀, L + Y₀)` vanishes for `L = 0` and for `Y₀ = 0`
   (`r_axes`), the property behind the core's Cauchy estimate for the mixed derivative.
 -/
-import CoreLean.UnitLocalField
-import CoreLean.SpaceStability
-import CoreLean.RelativeAverageKernels
+module
+
+public import CoreLean.UnitLocalField
+public import CoreLean.SpaceStability
+public import CoreLean.RelativeAverageKernels
+
+@[expose] public section
 
 open Matrix NormedSpace BakerCampbellHausdorff
 open scoped Matrix.Norms.L2Operator

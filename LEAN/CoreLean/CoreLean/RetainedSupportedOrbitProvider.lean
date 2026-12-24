@@ -1,5 +1,9 @@
-import CoreLean.RetainedSupportedOrbitStep
-import CoreLean.RetainedSupportInner
+module
+
+public import CoreLean.RetainedSupportedOrbitStep
+public import CoreLean.RetainedSupportInner
+
+@[expose] public section
 
 /-! The nearby induction step on the common grid of the supported critical theorem. -/
 

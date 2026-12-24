@@ -1,5 +1,9 @@
-import CoreLean.ParamFieldQ
-import CoreLean.DT4b
+module
+
+public import CoreLean.ParamFieldQ
+public import CoreLean.DT4b
+
+@[expose] public section
 
 /-!
 # `prop:parameter-field`(vi): the covariance of the maps of a triple
@@ -64,7 +68,7 @@ theorem tripleSetQuadratic_gauge (Z : Set Torus) (V : Config N (SequenceAverages
   funext c
   show C2 S (fun _ => True) logM (V.gauge u) (AdF1 u A) (AdF1 u B) c.val =
     Ad (u (BlockFormDirichlet.LayerBump.initialFine S c.val)) (C2 S (fun _ => True) logM V A B c.val)
-  rw [C2_gauge_chart V u hn c.val (hQ c).1 (hQ c).2 A B, uC_eq_initial]
+  rw [C2_gauge_chart V u hn c.val (hQ c).1 (hQ c).2 A B, CoreLean.WalkFamilies.uC_initialFine]
 
 /-- The bilinear form of `Δ^{(2)}` of a triple: `(A, A') ↦ 2⟨H R 𝖢^{(2)}(A, A'), 𝐉⟩`. -/
 def tripleSetQuadBilin (hG : G.LieInput) (Z : Set Torus) (V : Config N (SequenceAverages.N0 S)) (J : Forms)

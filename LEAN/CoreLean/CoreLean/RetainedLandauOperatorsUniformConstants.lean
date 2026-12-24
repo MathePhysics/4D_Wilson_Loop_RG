@@ -1,4 +1,8 @@
-import CoreLean.PairDirichletG1
+module
+
+public import CoreLean.PairDirichletG1
+
+@[expose] public section
 
 /-! Bounds on the correction coefficients independent of the domain sequence. -/
 

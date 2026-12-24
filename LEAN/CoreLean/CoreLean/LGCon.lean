@@ -1,7 +1,11 @@
-import CoreLean.SRLarge
-import CoreLean.PresLie
-import CoreLean.LGScale
-import CoreLean.US10a
+module
+
+public import CoreLean.SRLarge
+public import CoreLean.PresLie
+public import CoreLean.LGScale
+public import CoreLean.US10a
+
+@[expose] public section
 
 /-! # `lem:logarithm-walks`: the family of `(x + Γ)^{-1} - x^{-1}` for `x ≥ γ_r`, after `s = 1/x`
 
@@ -131,10 +135,10 @@ theorem log_large_core (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L) ≤
   have hp0 : ∀ δ' : ℝ, 0 < δ' → 4 * |((0 : ℤ) : ℝ)| * Real.log S.L ≤ δ' * RM := fun δ' h => by
     simp only [Int.cast_zero, abs_zero, mul_zero, zero_mul]
     exact mul_nonneg h.le (Nat.cast_nonneg _)
-  have hq := c1_nn S (1 / 4) δI
-  have hh := c1_nn S (1 / 2) (δI / 4)
-  have hq4 := c1_nn S (1 / 4) (δI / 4)
-  have hhU := c1_nn S (1 / 2) (δU / 2)
+  have hq := CoreLean.WalkFamilies.c1_nonnegS S (1 / 4) δI
+  have hh := CoreLean.WalkFamilies.c1_nonnegS S (1 / 2) (δI / 4)
+  have hq4 := CoreLean.WalkFamilies.c1_nonnegS S (1 / 4) (δI / 4)
+  have hhU := CoreLean.WalkFamilies.c1_nonnegS S (1 / 2) (δU / 2)
   have hpos4 : (0 : ℝ) < 1 / 4 * (δI / 4) := by positivity
   have hr1 : (S.toContSeq).r1 (1 / 4) δI ≤ RM := (r1_le_r1 S hpos4 (by linarith)).trans hr
   have hr2 : (S.toContSeq).r1 (1 / 2) (δI / 2 / 2) ≤ RM := (r1_le_r1 S hpos4 (by linarith)).trans hr
@@ -318,7 +322,7 @@ theorem log_large_core (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L) ≤
   · -- the expansions at `s`
     intro s hs Φ hΦ Γ0 ΓJ hR0l hR0r hRJl hRJr hL0 hLJ hΓe hΓ'e
     set R := restrBonds (N := N) Sset with hRdef
-    have hRR : R.comp R = R := restrBonds_idem Sset
+    have hRR : R.comp R = R := CoreLean.WalkFamilies.restr_idem Sset
     have hid : (1 : E →L[ℂ] E) = ContinuousLinearMap.id ℂ E := rfl
     -- `P_s`
     have hGe : IsWalkExpansion (fun ι Φ => (-(s : ℂ)) • Γf ι Φ) Φ ((-(s : ℂ)) • Γ0) := fun f => by

@@ -1,5 +1,9 @@
-import CoreLean.RetainedPlaquetteFields
-import CoreLean.RetainedSupportContinuation
+module
+
+public import CoreLean.RetainedPlaquetteFields
+public import CoreLean.RetainedSupportContinuation
+
+@[expose] public section
 
 /-! Reblocking and inherited prefix bounds for the plaquette-field setting. -/
 

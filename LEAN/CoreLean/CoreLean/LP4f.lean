@@ -1,4 +1,8 @@
-import CoreLean.LP4e
+module
+
+public import CoreLean.LP4e
+
+@[expose] public section
 
 /-! # `lem:layer-pair`(iv), LP4f: derived charts are support charts
 

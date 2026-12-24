@@ -1,5 +1,9 @@
-import CoreLean.RAF32
-import CoreLean.RemEgLie
+module
+
+public import CoreLean.RAF32
+public import CoreLean.RemEgLie
+
+@[expose] public section
 
 /-! # The action expansion at the critical solution in the form of `g(𝔟)`
 

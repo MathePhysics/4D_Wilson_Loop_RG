@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.AxialGauge
-import CoreLean.WilsonLoop.Lattice.AxialGauge
+module
+
+public import CoreLean.WilsonLoop.Core.AxialGauge
+public import CoreLean.WilsonLoop.Lattice.AxialGauge
+
+@[expose] public section
 
 /-!
 # The axial transport rule — `def:transports`, the rule `ax`

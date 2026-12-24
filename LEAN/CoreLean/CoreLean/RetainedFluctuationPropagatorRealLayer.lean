@@ -1,5 +1,9 @@
-import CoreLean.RetainedFluctuationPropagatorReal
-import CoreLean.RetainedLandauOperatorsReal
+module
+
+public import CoreLean.RetainedFluctuationPropagatorReal
+public import CoreLean.RetainedLandauOperatorsReal
+
+@[expose] public section
 
 /-! Reality of the layer solve and the supported fluctuation minimiser. -/
 

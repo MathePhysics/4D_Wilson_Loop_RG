@@ -1,5 +1,9 @@
-import CoreLean.RelativeAverageLocal
-import CoreLean.WilsonLoop.Core.UnitForm
+module
+
+public import CoreLean.RelativeAverageLocal
+public import CoreLean.WilsonLoop.Core.UnitForm
+
+@[expose] public section
 
 /-!
 # Where the operators read means, the averages are upstream's holomorphic averages

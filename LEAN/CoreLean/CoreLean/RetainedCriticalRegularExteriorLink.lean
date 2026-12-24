@@ -1,5 +1,9 @@
-import CoreLean.RetainedCriticalRegularInnerLinks
-import CoreLean.RetainedInteriorAverages
+module
+
+public import CoreLean.RetainedCriticalRegularInnerLinks
+public import CoreLean.RetainedInteriorAverages
+
+@[expose] public section
 
 /-! The sharper prescribed-data link bound in the penultimate observation layer. -/
 namespace CoreLean.RetainedVariational

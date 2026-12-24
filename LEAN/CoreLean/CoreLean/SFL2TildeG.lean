@@ -2,7 +2,11 @@
 `thm:small-field`(viii) with the interchange of (vi): `‖hG∇K‖₂`, `‖h∇G∇K‖₂`, `‖h∇^*G∇K‖₂` for the operator `G` on
 the torus (`Gs_fw_torus`), from `Gs_fw_of` and `vecHyp_torus`.
 -/
-import CoreLean.SFL2Tilde
+module
+
+public import CoreLean.SFL2Tilde
+
+@[expose] public section
 
 open Finset Matrix
 open scoped Matrix.Norms.L2Operator

@@ -1,4 +1,8 @@
-import CoreLean.US15f5
+module
+
+public import CoreLean.US15f5
+
+@[expose] public section
 
 /-! # `lem:unit-second-entry` (core l. 10780) on the torus: the statement and its proof
 

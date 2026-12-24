@@ -11,8 +11,12 @@ the `e^{iλ}` with `λ` in a complex subspace `𝔤^c` whose elements decompose 
 constant (the identity theorem in one variable), and its value at `z = i` is `E(U^{e^{iλ}})`: this is the
 core's argument ("holomorphic in the values of `u` and constant on the real form `G`").
 -/
-import CoreLean.WardIdentities
-import Mathlib.Analysis.Convex.Gauge
+module
+
+public import CoreLean.WardIdentities
+public import Mathlib.Analysis.Convex.Gauge
+
+@[expose] public section
 
 open NormedSpace Filter Asymptotics
 open scoped Topology

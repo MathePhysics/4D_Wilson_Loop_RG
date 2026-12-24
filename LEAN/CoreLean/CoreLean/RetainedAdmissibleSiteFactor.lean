@@ -1,7 +1,11 @@
-import CoreLean.RetainedAdmissibleIdentity
-import CoreLean.WalkTransports
-import CoreLean.WalkTransportsC
-import CoreLean.RelativeAverageKernelsLocality
+module
+
+public import CoreLean.RetainedAdmissibleIdentity
+public import CoreLean.WalkTransports
+public import CoreLean.WalkTransportsC
+public import CoreLean.RelativeAverageKernelsLocality
+
+@[expose] public section
 
 /-! The relative-average charts for the canonical admissible site factors. -/
 
@@ -98,7 +102,7 @@ theorem admissibleFactorData_eq_gchainV (S : SeqDom) (U₀ W : Cfg[S]) (A : Form
         admissibleStepFactor S .mean U₀ l (F l).1 (img h (base (l + 1)) (l + 1) x) =
       g l (up h S.mT S.k l (img h (base (l + 1)) (l + 1) x)) *
         siteFactor (V l) (B l) (up h S.mT S.k l (img h (base (l + 1)) (l + 1) x)) h
-    rw [hStep, hUp, ih hlt.le x (lat_succ_le hx) (rg_mono hR)]
+    rw [hStep, hUp, ih hlt.le x (CoreLean.AxialStraightLattice.lat_le hx) (rg_mono hR)]
 
 section GaugeChart
 
@@ -159,7 +163,7 @@ theorem vbchain_chart_reference (G : GaugeGroup N) (hGc : IsClosed G.mats)
     intro μ ν z hz
     by_cases he : μ = ν
     · subst ν
-      rw [plaq_self, Units.val_one, sub_self, hs_zero']
+      rw [plaq_self, Units.val_one, sub_self, CoreLean.SupportCont.hs_zero]
       dsimp [a, K]
       positivity
     · obtain ⟨x', hx', r₀, r₁, r₂, rfl⟩ :=
@@ -582,7 +586,7 @@ theorem admissibleFactorData_weighted_chart_at_of_local_plaquettes (G : GaugeGro
         ((S.L : ℝ) ^ 2 * α) * ((Lreal[hS₀] ^ 2)⁻¹) ^ n := by
     by_cases hEq : μ = ν
     · subst ν
-      rw [plaq_self, Units.val_one, sub_self, hs_zero']
+      rw [plaq_self, Units.val_one, sub_self, CoreLean.SupportCont.hs_zero]
       positivity
     · have hn₀ : 0 < n := by
         by_contra! hn₀

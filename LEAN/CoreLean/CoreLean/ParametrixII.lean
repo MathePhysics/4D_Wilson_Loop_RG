@@ -1,4 +1,8 @@
-import CoreLean.ParametrixI
+module
+
+public import CoreLean.ParametrixI
+
+@[expose] public section
 
 /-! # `lem:parametrix-walks`(ii): the products `h̄_□Γ_□h̄_□Θ_{κ₁}⋯Θ_{κₙ}`
 
@@ -30,12 +34,6 @@ variable {E₁ E₂ : Type*} [NormedAddCommGroup E₁] [NormedSpace ℂ E₁] [N
 variable {κ₁ : ObjKind (S := S) E₁} {κ₂ : ObjKind (S := S) E₂}
 variable {B B' : ℝ} {p : ℤ} {δ : ℝ} {I J : Type*} {ω : I → RWalk hD RW} {b : I → ℝ}
   {K : I → Quad S N → E₁ →L[ℂ] E₂}
-
-lemma RWalk.ext' {ω ω' : RWalk hD RW} (h : ω.cubes = ω'.cubes) : ω = ω' := by
-  cases ω
-  cases ω'
-  subst h
-  rfl
 
 open Classical in
 /-- A family with the rate `δ` is a family with every smaller rate. -/
@@ -152,10 +150,10 @@ lemma parSplit_bijective : Function.Bijective (parSplit ω₁ ωΘ) := by
       exact (linked_chainRW_iff (ω₁ d) (k :: l') (List.cons_ne_nil _ _) hch).mpr hl
 
 lemma parWalk_inl (d : D) : parWalk ω₁ ωΘ (parSplit ω₁ ωΘ (Sum.inl d)) = ω₁ d :=
-  RWalk.ext' (by simp [parWalk, parSplit])
+  CoreLean.WalkFamilies.RWalk.ext_cubes (by simp [parWalk, parSplit])
 
 lemma parWalk_inr (x : ParProdIdx ω₁ ωΘ) : parWalk ω₁ ωΘ (parSplit ω₁ ωΘ (Sum.inr x)) = RWalk.compose x.2 :=
-  RWalk.ext' rfl
+  CoreLean.WalkFamilies.RWalk.ext_cubes rfl
 
 end Chains2
 

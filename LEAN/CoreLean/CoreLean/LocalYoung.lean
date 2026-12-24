@@ -8,7 +8,11 @@ finite form used in the proof: for `1 < s < q`, `1 < p < q` with `s⁻¹ + p⁻�
 The proof is the classical one: `Kf = (K^sf^p)^{1/q}·K^{1-s/q}·f^{1-p/q}`, Hölder's inequality with the exponents
 `q`, `sq/(q - s)`, `pq/(q - p)`, and the sum over `n`.
 -/
-import Mathlib.Analysis.MeanInequalities
+module
+
+public import Mathlib.Analysis.MeanInequalities
+
+@[expose] public section
 
 open Finset NNReal
 

@@ -1,9 +1,13 @@
-import CoreLean.RetainedCriticalKernel
-import CoreLean.RetainedDivergenceFixedGreen
-import CoreLean.RetainedDivergenceFixedFieldNorm
-import CoreLean.RetainedFluctuationPropagatorReal
-import CoreLean.RetainedLinearisingPairNorms
-import CoreLean.RetainedSupportRestrictionProof
+module
+
+public import CoreLean.RetainedCriticalKernel
+public import CoreLean.RetainedDivergenceFixedGreen
+public import CoreLean.RetainedDivergenceFixedFieldNorm
+public import CoreLean.RetainedFluctuationPropagatorReal
+public import CoreLean.RetainedLinearisingPairNorms
+public import CoreLean.RetainedSupportRestrictionProof
+
+@[expose] public section
 
 /-! The two projected currents and the zero-data solution at a critical base. -/
 

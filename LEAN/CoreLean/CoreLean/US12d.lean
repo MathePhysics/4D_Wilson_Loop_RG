@@ -1,4 +1,8 @@
-import CoreLean.US12c
+module
+
+public import CoreLean.US12c
+
+@[expose] public section
 
 /-! # `lem:unit-second-entry`, US12d: part (i) on one sequence
 

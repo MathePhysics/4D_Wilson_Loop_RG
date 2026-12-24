@@ -1,6 +1,10 @@
-import CoreLean.RetainedBackgroundTripleOperators
-import CoreLean.RetainedTripleSet
-import CoreLean.RetainedLandauGaugeInitialScale
+module
+
+public import CoreLean.RetainedBackgroundTripleOperators
+public import CoreLean.RetainedTripleSet
+public import CoreLean.RetainedLandauGaugeInitialScale
+
+@[expose] public section
 
 /-! The actual Dirichlet operators in the selected-row triple. -/
 

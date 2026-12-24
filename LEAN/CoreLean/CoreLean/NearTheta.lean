@@ -1,11 +1,15 @@
-import CoreLean.NearIdentity
-import CoreLean.RetainedAdmissiblePairComplete
-import CoreLean.NearConj
-import CoreLean.CubePointHelpers
-import CoreLean.CubeContourHolo
-import CoreLean.SupportContinuation
-import CoreLean.CubeZGood
-import CoreLean.P3B20
+module
+
+public import CoreLean.NearIdentity
+public import CoreLean.RetainedAdmissiblePairComplete
+public import CoreLean.NearConj
+public import CoreLean.CubePointHelpers
+public import CoreLean.CubeContourHolo
+public import CoreLean.SupportContinuation
+public import CoreLean.CubeZGood
+public import CoreLean.P3B20
+
+@[expose] public section
 
 /-! # `prop:near-pairs`, NP21: the transformation `θ` of step 6 and its size
 
@@ -128,7 +132,7 @@ theorem admissible_oneC_size (G : GaugeGroup N) (hGc : IsClosed G.mats) (h : ℕ
   have hPl : ∀ j ≤ T.k, ∀ μ ν x, μ ≠ ν → PlaqIn (T.ef ⁻¹' T.Ω j) μ ν x →
       hs ((plaq (RelativeAverage.oneC : Cfg[T]) μ ν x : Mat) - 1) ≤ 0 * (a0 T / sp T.L T.k j) ^ 2 :=
     fun _ _ _ _ _ _ _ => by
-      rw [LevelsBridge.plaq_oneC, Units.val_one, sub_self, RegularAverages.hs_zero', zero_mul]
+      rw [LevelsBridge.plaq_oneC, Units.val_one, sub_self, CoreLean.SupportCont.hs_zero, zero_mul]
   obtain ⟨hAP, -⟩ := hP T hTh hRM RelativeAverage.oneC 0 H 0 le_rfl (by rw [mul_zero]; exact hcS.le) hOneG hPl
     (fun μ y => ⟨by rw [Pi.zero_apply, Pi.zero_apply, norm_zero, mul_zero]; positivity,
       (hH μ y).trans hρS⟩)

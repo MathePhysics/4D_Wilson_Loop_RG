@@ -1,4 +1,8 @@
-import CoreLean.LAFieldDecay
+module
+
+public import CoreLean.LAFieldDecay
+
+@[expose] public section
 
 /-! # The bounds of the field with parameters on a set with the decay `ω_M^{n−i_X−1}`
 

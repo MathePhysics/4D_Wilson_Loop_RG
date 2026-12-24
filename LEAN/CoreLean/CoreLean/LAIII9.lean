@@ -1,4 +1,8 @@
-import CoreLean.LAIII8
+module
+
+public import CoreLean.LAIII8
+
+@[expose] public section
 
 /-! # `prop:localised-action`(iii): the counts
 

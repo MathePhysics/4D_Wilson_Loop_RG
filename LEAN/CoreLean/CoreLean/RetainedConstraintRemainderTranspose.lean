@@ -1,6 +1,10 @@
-import CoreLean.RetainedConstraintRemainderStatement
-import CoreLean.RetainedLandauDivergenceInverse
-import CoreLean.RetainedAverageWeightedGeometry
+module
+
+public import CoreLean.RetainedConstraintRemainderStatement
+public import CoreLean.RetainedLandauDivergenceInverse
+public import CoreLean.RetainedAverageWeightedGeometry
+
+@[expose] public section
 
 /-! The trace transpose estimate from the actual support of a layer row. -/
 

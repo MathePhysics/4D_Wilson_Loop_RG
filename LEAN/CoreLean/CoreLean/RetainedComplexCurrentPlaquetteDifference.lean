@@ -1,6 +1,10 @@
-import CoreLean.RetainedComplexCurrentProjectionAnalytic
-import CoreLean.MovedPlaquette
-import CoreLean.CauchyBanach
+module
+
+public import CoreLean.RetainedComplexCurrentProjectionAnalytic
+public import CoreLean.MovedPlaquette
+public import CoreLean.CauchyBanach
+
+@[expose] public section
 
 /-! Local Lipschitz control of the moved curvature at the scale of a plaquette. -/
 

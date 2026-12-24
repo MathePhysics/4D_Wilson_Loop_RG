@@ -1,4 +1,8 @@
-import CoreLean.WalkFamilies
+module
+
+public import CoreLean.WalkFamilies
+
+@[expose] public section
 
 /-! # The union of two families of walk terms
 

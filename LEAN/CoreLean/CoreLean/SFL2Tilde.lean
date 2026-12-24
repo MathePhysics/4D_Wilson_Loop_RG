@@ -3,7 +3,11 @@
 `eF_src_le_l2t`) and the first group in the fine model (`SFBHyp.l2_bounds_t`). These are the bounds which the
 interchanges of `∇` and `∇^*` use, the interchanged sources being supported in `Δ̃(y')`.
 -/
-import CoreLean.SFCovariance
+module
+
+public import CoreLean.SFCovariance
+
+@[expose] public section
 
 open Finset Matrix
 open scoped Matrix.Norms.L2Operator

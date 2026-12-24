@@ -1,4 +1,8 @@
-import CoreLean.RetainedSupportGeometry
+module
+
+public import CoreLean.RetainedSupportGeometry
+
+@[expose] public section
 
 /-! The exact link stencils of the physical plaquettes and currents. -/
 

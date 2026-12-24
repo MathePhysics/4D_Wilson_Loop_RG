@@ -5,8 +5,12 @@ from the kernel of `T̂⁻¹` on `𝐁_D` in `block_inverse`).
 
 * `blockInvD_apply`, `blkL_extB_single_dir`, `blkL_extB_single_out`, `blockInv_kernel_dir`.
 -/
-import CoreLean.SFDirichletOps
-import CoreLean.SFVecBridge
+module
+
+public import CoreLean.SFDirichletOps
+public import CoreLean.SFVecBridge
+
+@[expose] public section
 
 open Finset Matrix
 open scoped Matrix.Norms.L2Operator
@@ -79,9 +83,9 @@ theorem blockInvD_apply [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (X : Fin
   have hWi : ∀ y ∈ detB S.toDomSeq, ∀ x ∈ Blk S.toDomSeq ((S.toDomSeq).sc y) y, ∀ Z,
       piProj hG (Ad (W y x)⁻¹ Z) = Ad (W y x)⁻¹ (piProj hG Z) := fun y hy x hx Z => by
     have h := hW y hy x hx (Ad (W y x)⁻¹ Z)
-    rw [← Ad_mul, mul_inv_cancel, BlockAverageTransports.Ad_one] at h
+    rw [← Ad_mul, mul_inv_cancel, CoreLean.Ad_one] at h
     have h2 := congrArg (Ad (W y x)⁻¹) h
-    rw [← Ad_mul, inv_mul_cancel, BlockAverageTransports.Ad_one] at h2
+    rw [← Ad_mul, inv_mul_cancel, CoreLean.Ad_one] at h2
     exact h2.symm
   have hE : ∀ μ, QpL S W (extBL S (πF μ)) = π (QpL S W (extBL S μ)) := fun μ => by
     funext x
@@ -223,12 +227,12 @@ theorem blockInv_kernel_dir (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : Ga
   rw [piB_apply]
   by_cases hbD : ptOfBP S b ∈ BD S ΩD
   swap
-  · rw [if_neg hbD, smul_zero, hs_zero']; exact hR0
+  · rw [if_neg hbD, smul_zero, CoreLean.SupportCont.hs_zero]; exact hR0
   rw [if_pos hbD]
   by_cases hb'D : ptOfBP S b' ∈ BD S ΩD
   swap
   · rw [blkL_extB_single_out S ΩD b' Z hb'D, map_zero, map_zero]
-    simp only [RpL, LinearMap.coe_mk, AddHom.coe_mk, Pi.zero_apply, hp0, smul_zero, hs_zero']
+    simp only [RpL, LinearMap.coe_mk, AddHom.coe_mk, Pi.zero_apply, hp0, smul_zero, CoreLean.SupportCont.hs_zero]
     exact hR0
   rw [blkL_extB_single_dir S ΩD b' Z hb'D]
   set u := Tinv S X (Wf S (cfgX X)) ΩD (CoreLean.single ⟨ptOfBP S b', hb'D⟩ (emb (N := N) Z))

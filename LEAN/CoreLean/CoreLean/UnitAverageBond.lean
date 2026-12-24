@@ -8,7 +8,11 @@ With `a₇ = r₀²/(192L⁶)`, `L ≥ 1`, `0 < r₀ ≤ 1` and `‖B‖ ≤ a�
 `a₇` into itself with the Lipschitz constant `½` (`maps_ball`, `lipschitz_ball`), so that `z = 𝒞(B - ιz)` has exactly
 one solution `D̃(B)(c)` there (`unit_fixed_point`), and `‖D̃(B)(c)‖ ≤ 16‖B‖²/r₀² = C_ul‖B‖²` (`unit_fixed_bound`).
 -/
-import CoreLean.FixedPointBall
+module
+
+public import CoreLean.FixedPointBall
+
+@[expose] public section
 
 noncomputable section
 

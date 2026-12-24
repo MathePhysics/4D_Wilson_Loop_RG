@@ -1,8 +1,12 @@
-import CoreLean.WilsonLoop.Core.ParameterBoxDiff
-import CoreLean.WilsonLoop.Core.ParameterExpansion
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.Piecewise
-import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.Marginal
-import CoreLean.WilsonLoop.ForMathlib.Topology.Constructions
+module
+
+public import CoreLean.WilsonLoop.Core.ParameterBoxDiff
+public import CoreLean.WilsonLoop.Core.ParameterExpansion
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.Piecewise
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.Marginal
+public import CoreLean.WilsonLoop.ForMathlib.Topology.Constructions
+
+@[expose] public section
 
 /-!
 # The coefficients of the expansion in parameters — Core `lem:parameter-expansion`

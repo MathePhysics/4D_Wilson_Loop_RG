@@ -1,5 +1,9 @@
-import CoreLean.RetainedMinimalOrbitGauge
-import CoreLean.RetainedCriticalRegularSolution
+module
+
+public import CoreLean.RetainedMinimalOrbitGauge
+public import CoreLean.RetainedCriticalRegularSolution
+
+@[expose] public section
 
 /-! The zero solution and admissible axial uniqueness on the regular fibre. -/
 namespace CoreLean.RetainedVariational

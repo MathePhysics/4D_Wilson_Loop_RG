@@ -5,7 +5,11 @@ projection onto the forms with values in `𝔤^c` of the concrete layer): the co
 compressed solutions satisfy eq:sf-vector-decay with the same constant (the conjugated form at `u ∈ ran π₁` sees only
 `π₁T`).
 -/
-import CoreLean.SFVectorConj
+module
+
+public import CoreLean.SFVectorConj
+
+@[expose] public section
 
 open Finset Matrix
 open scoped Matrix.Norms.L2Operator

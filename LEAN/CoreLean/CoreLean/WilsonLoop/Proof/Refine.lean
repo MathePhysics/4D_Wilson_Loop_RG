@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.Core.ScaleSite
-import CoreLean.WilsonLoop.Proof.Corners
-import CoreLean.WilsonLoop.Sanity.Gauge
+module
+
+public import CoreLean.WilsonLoop.Core.ScaleSite
+public import CoreLean.WilsonLoop.Proof.Corners
+public import CoreLean.WilsonLoop.Sanity.Gauge
+
+@[expose] public section
 
 /-!
 # A loop read on a finer lattice

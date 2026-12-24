@@ -1,8 +1,12 @@
-import CoreLean.WilsonLoop.Core.CubeParameters
-import CoreLean.WilsonLoop.Core.DeterminantPolymers
-import CoreLean.WilsonLoop.Core.StepWalks
-import CoreLean.WilsonLoop.Core.WalkParametersHolomorphy
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.TraceCompression
+module
+
+public import CoreLean.WilsonLoop.Core.CubeParameters
+public import CoreLean.WilsonLoop.Core.DeterminantPolymers
+public import CoreLean.WilsonLoop.Core.StepWalks
+public import CoreLean.WilsonLoop.Core.WalkParametersHolomorphy
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.TraceCompression
+
+@[expose] public section
 
 /-!
 # The determinant terms of a step — `lem:determinant-polymers`, `eq:determinant-term`

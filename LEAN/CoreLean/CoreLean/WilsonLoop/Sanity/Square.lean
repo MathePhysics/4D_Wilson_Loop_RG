@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.Geometry
+module
+
+public import CoreLean.WilsonLoop.Geometry
+
+@[expose] public section
 
 /-!
 # Sanity check: the geometry of the unit square

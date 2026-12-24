@@ -1,5 +1,9 @@
-import CoreLean.WalkClippedVectorKernel
-import CoreLean.WalkVectorDirichletFirstGradientL2
+module
+
+public import CoreLean.WalkClippedVectorKernel
+public import CoreLean.WalkVectorDirichletFirstGradientL2
+
+@[expose] public section
 
 /-! Second forward differences of a clipped vector Green operator in
 the physical Hilbert–Schmidt block norm. -/

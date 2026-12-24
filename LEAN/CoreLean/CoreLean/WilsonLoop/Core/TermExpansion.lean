@@ -1,9 +1,14 @@
-import CoreLean.WilsonLoop.Proof.ConvexBound
-import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
-import Mathlib.MeasureTheory.Measure.Complex
-import Mathlib.MeasureTheory.Measure.WithDensity
-import Mathlib.MeasureTheory.VectorMeasure.WithDensity
-import Mathlib.Probability.ConditionalProbability
+module
+
+public import CoreLean.WilsonLoop.Proof.ConvexBound
+public import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
+public import Mathlib.MeasureTheory.Measure.Complex
+public import Mathlib.MeasureTheory.Measure.WithDensity
+public import Mathlib.MeasureTheory.VectorMeasure.WithDensity
+public import Mathlib.Probability.ConditionalProbability
+public import Mathlib.Algebra.Order.Ring.Star
+
+@[expose] public section
 
 /-!
 # Expansions of a measure into terms: masses, weights, term expectations

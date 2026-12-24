@@ -1,4 +1,8 @@
-import CoreLean.Differences
+module
+
+public import CoreLean.Differences
+
+@[expose] public section
 
 /-!
 # Configurations along an equality of sizes

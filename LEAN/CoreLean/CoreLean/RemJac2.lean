@@ -1,5 +1,9 @@
-import CoreLean.RemJac
-import CoreLean.AnalyticSeries
+module
+
+public import CoreLean.RemJac
+public import CoreLean.AnalyticSeries
+
+@[expose] public section
 
 /-! # `lem:remainder-local`, RL5b: the term `J_c` of the Jacobian
 

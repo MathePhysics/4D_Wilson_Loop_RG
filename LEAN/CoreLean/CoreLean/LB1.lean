@@ -1,6 +1,10 @@
-import CoreLean.PB1
-import CoreLean.WalkTrip3
-import CoreLean.UnitFormFirstOp
+module
+
+public import CoreLean.PB1
+public import CoreLean.WalkTrip3
+public import CoreLean.UnitFormFirstOp
+
+@[expose] public section
 
 /-! # `cor:landau-block-inverse`: the family of `Q(G_π - G)Q^*`, `𝔔_X` on the torus, and the compressed inverse
 
@@ -64,7 +68,7 @@ theorem lb_Z (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R) (β'
         IsWalkExpansion KQ Φ Qop → IsWalkExpansion KP Φ Pop → IsWalkExpansion KQs Φ Qsop →
         IsWalkExpansion KZ Φ (Qop.comp (Pop.comp Qsop)) := by
   intro δπ θZ J KZ
-  have dk := dataKind_isBlockNorm (N := N) S (dataKind_hRM hR)
+  have dk := dataKind_isBlockNorm (N := N) S (CoreLean.WalkFamilies.L_le_RM hR)
   have fk1 := fieldKind1_isBlockNorm (N := N) (S := S) β'
   have sk1 := sourceKind1_isBlockNorm (N := N) (S := S)
   have hδπ : 0 < δπ := by positivity

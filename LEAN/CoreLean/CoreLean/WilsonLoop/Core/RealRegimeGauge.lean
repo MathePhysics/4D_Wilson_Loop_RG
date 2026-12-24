@@ -1,8 +1,12 @@
-import CoreLean.WilsonLoop.Core.AvgLoopsLtIn
-import CoreLean.WilsonLoop.Core.MeanTransportsGauge
-import CoreLean.WilsonLoop.Core.UnitAverageCovariance
-import CoreLean.WilsonLoop.Core.UnitFormCovariance
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.QuadraticForm.Basic
+module
+
+public import CoreLean.WilsonLoop.Core.AvgLoopsLtIn
+public import CoreLean.WilsonLoop.Core.MeanTransportsGauge
+public import CoreLean.WilsonLoop.Core.UnitAverageCovariance
+public import CoreLean.WilsonLoop.Core.UnitFormCovariance
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.QuadraticForm.Basic
+
+@[expose] public section
 
 /-!
 # The real regime of the data of a step is gauge invariant

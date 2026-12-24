@@ -11,7 +11,11 @@ and of `𝒟G'_□` read in the given sequence on `□`, are hypotheses (`hD1`, 
 * `BB_congr`, `Qsd_congr`, `hmul_hmul`, `ptI_inF`, `inC_idem`, `inC_Qd_blkI`; `inCq_BB`;
 * `T1_BB`, `T2_BB`, `T3_BB`.
 -/
-import CoreLean.WalkProjIIIHelp
+module
+
+public import CoreLean.WalkProjIIIHelp
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

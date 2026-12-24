@@ -1,5 +1,9 @@
-import CoreLean.RetainedComplexCurrentTransport
-import CoreLean.RetainedLandauDivergenceInverse
+module
+
+public import CoreLean.RetainedComplexCurrentTransport
+public import CoreLean.RetainedLandauDivergenceInverse
+
+@[expose] public section
 
 /-! Weighted inversion of the actual averaged test field near a gauge field. -/
 

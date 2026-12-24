@@ -1,6 +1,10 @@
-import CoreLean.SS6e
-import CoreLean.P3B15
-import CoreLean.P3B16
+module
+
+public import CoreLean.SS6e
+public import CoreLean.P3B15
+public import CoreLean.P3B16
+
+@[expose] public section
 
 /-! # `prop:space-stability`(ii), SS6f: the base `U₀` of a chart on `Z^{∼−1}`
 

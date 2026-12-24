@@ -1,5 +1,9 @@
-import CoreLean.PairDirichletG1Layer
-import CoreLean.BlockFormWideDirichlet
+module
+
+public import CoreLean.PairDirichletG1Layer
+public import CoreLean.BlockFormWideDirichlet
+
+@[expose] public section
 
 /-! The real reference block for the retained layer inverse. -/
 

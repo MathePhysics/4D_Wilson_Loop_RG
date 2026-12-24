@@ -1,6 +1,10 @@
-import CoreLean.RetainedSupportedRegularityStatement
-import CoreLean.RetainedMinimalOrbitHolder
-import CoreLean.RetainedMinimiserRegular
+module
+
+public import CoreLean.RetainedSupportedRegularityStatement
+public import CoreLean.RetainedMinimalOrbitHolder
+public import CoreLean.RetainedMinimiserRegular
+
+@[expose] public section
 
 /-! Covering-cube and class regularity bounds on the physical support. -/
 

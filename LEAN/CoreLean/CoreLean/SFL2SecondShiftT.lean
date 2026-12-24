@@ -3,7 +3,11 @@
 `‖h∇^*∇G'λ‖₂`, `‖h∇∇^*G'λ‖₂`, `‖h∇^*∇^*G'λ‖₂` on the torus (`Gp_l2_second_bw_torus`), and the same for `G` from
 `VecHyp` (`Gs_l2_second_bw_of`), from `SFBHyp.l2_second_bw_f`.
 -/
-import CoreLean.SFL2SecondShift
+module
+
+public import CoreLean.SFL2SecondShift
+
+@[expose] public section
 
 open Finset Matrix
 open scoped Matrix.Norms.L2Operator

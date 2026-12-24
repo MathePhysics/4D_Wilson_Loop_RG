@@ -1,4 +1,8 @@
-import CoreLean.LocalUnitsCov
+module
+
+public import CoreLean.LocalUnitsCov
+
+@[expose] public section
 
 /-! # `lem:local-units`(iii): the covariance of `Asop` at a bond
 

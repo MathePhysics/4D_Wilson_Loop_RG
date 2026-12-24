@@ -1,4 +1,9 @@
-import CoreLean.LAConsMapK12
+module
+
+public import CoreLean.LACellPre
+public import CoreLean.LAConsMapK12
+
+@[expose] public section
 
 /-! # The constituents of the first two kinds in `Y`: the surjectivity
 
@@ -71,7 +76,11 @@ theorem gidx_pre {x : Site (SequenceAverages.N0 G.T)}
     have hs' : scaleZeta G.S' m k' (G.S'.ef (G.τ.map x)) ≠ 0 := fun h0 => hζ' (by
       show scaleZeta G.S' m k' (G.S'.ef (G.τ.map x)) * _ = 0
       rw [h0, zero_mul])
-    obtain ⟨w, hw, hkw⟩ := corner_fine_near G.S' k' hs'
+    obtain ⟨w₁, hw₁, hkw₁⟩ := corner_fine_near G.S' k' hs'
+    obtain ⟨w, rfl⟩ : ∃ w : Fin 4 → ℤ, w₁ = w ∘ G.τ.σ.symm :=
+      ⟨w₁ ∘ G.τ.σ, by rw [Function.comp_assoc, Equiv.self_comp_symm, Function.comp_id]⟩
+    have hw : ∀ ν, |w ν| ≤ 2 * ((G.S'.L ^ (G.S'.mM + m) : ℕ) : ℤ) := fun ν => by
+      have := hw₁ (G.τ.σ ν); rwa [Function.comp_apply, Equiv.symm_apply_apply] at this
     have hPm' : ((G.S'.L ^ (G.S'.mM + (m : ℕ)) : ℕ) : ℤ) = (Pm : ℤ) := by
       rw [hmM, show G.S'.L = G.S.L from G.hL]
     rw [hPm'] at hw
@@ -85,7 +94,7 @@ theorem gidx_pre {x : Site (SequenceAverages.N0 G.T)}
       unfold piSide gridSide stepSide; push_cast; rfl
     have hlat' : kPt G.S' m k' ∈ Lat (ellT G.T'.L G.T'.mT) (piSide (S := G.T') G.S.mM m) := by
       rw [← hstep']; exact kPt_lat G.S' m k'
-    have hcrd' : crd G.T' 0 (kPt G.S' m k') = ofs (G.τ.map x) w := hkw
+    have hcrd' : crd G.T' 0 (kPt G.S' m k') = ofs (G.τ.map x) (w ∘ G.τ.σ.symm) := hkw₁
     have hvdm : G.τ.isId = false → ∀ μ, ((G.S.L ^ (G.S.mM + (m : ℕ)) : ℕ) : ℤ) ∣ G.τ.v μ := fun h μ =>
       (Int.natCast_dvd_natCast.2 hpd).trans (hvd h μ)
     obtain ⟨c, hcL, hcc, hcm⟩ := cellMap_pre (a := G.S.mM) (b := m) (by omega) (by omega) hvdm hx hsmw hsmw' hxw
@@ -168,7 +177,7 @@ lemma hat_sub_of_image (hab : G.S.mM + G.n ≤ G.T.mT + G.T.k) {Y : Finset (Tor 
     hatCells G.S G.n G.mw G.hmw G.hC hab Xs ⊆ Y := by
   set P : ℕ := G.S.L ^ (G.S.mM + G.n) with hPdef
   have hP0 : (0 : ℤ) ≤ (P : ℤ) := Int.natCast_nonneg _
-  have ha := a0_pos' G.T
+  have ha := CoreLean.SequenceAverages.a0_pos G.T
   intro c hc
   obtain ⟨hcL, x, hxX, hxc⟩ := Finset.mem_filter.1 hc
   have hcL' := (lat_piSide_finite hab).mem_toFinset.1 hcL
@@ -207,7 +216,7 @@ lemma lat_pre {Y : Finset (Tor (ellT G.T.L G.T.mT))} (hR : YRegion G Y) {a b : �
       ‖c - cY‖ ≤ ((G.S.L ^ (G.S.mM + G.n) : ℕ) : ℝ) * SequenceAverages.a0 G.T / 2 := by
   set P : ℕ := G.S.L ^ (G.S.mM + G.n) with hPdef
   have hP0 : (0 : ℤ) ≤ (P : ℤ) := Int.natCast_nonneg _
-  have ha := a0_pos' G.T
+  have ha := CoreLean.SequenceAverages.a0_pos G.T
   have hYg : GoodCell (G := G) cY := by
     refine ⟨latPt_spec G.T (hR.lat cY hcY), ?_⟩
     have := hR.deep cY hcY 0 fun ν => by rw [Pi.zero_apply, abs_zero]; positivity
@@ -219,11 +228,14 @@ lemma lat_pre {Y : Finset (Tor (ellT G.T.L G.T.mT))} (hR : YRegion G Y) {a b : �
     rw [this]; linarith only [hnear, hpa]
   obtain ⟨e, hw⟩ := fine_near G.T' h1
   set w : Fin 4 → ℤ := fun ν => (crd G.T' 0 c' ν - G.τ.map (crd G.T 0 cY) ν).valMinAbs with hwdef
-  have hxw : ofs (crd G.T 0 cY) w ∈ G.X := hR.deep cY hcY w fun ν => (hw ν).trans (by linarith only [hP0])
+  have hxw : ofs (crd G.T 0 cY) (w ∘ G.τ.σ) ∈ G.X :=
+    hR.deep cY hcY (w ∘ G.τ.σ) fun ν => (hw (G.τ.σ ν)).trans (by linarith only [hP0])
   have hpd : G.S.L ^ (a + b) ∣ P := pow_dvd_pow _ hab0
   obtain ⟨c, hcL, hcc, hcm⟩ := cellMap_pre (a := a) (b := b) (by omega) (by omega)
     (fun h μ => (Int.natCast_dvd_natCast.2 hpd).trans (hvd h μ)) hYg.2
-    (fun i => by linarith only [hw i, hsm, hP0]) (fun i => by linarith only [hw i, hsm', hP0]) hxw hc' e
+    (fun i => by show 2 * |w (G.τ.σ i)| < _; linarith only [hw (G.τ.σ i), hsm, hP0])
+    (fun i => by show 2 * |w (G.τ.σ i)| < _; linarith only [hw (G.τ.σ i), hsm', hP0]) hxw hc'
+    (by rw [Function.comp_assoc, Equiv.self_comp_symm, Function.comp_id]; exact e)
   have hgc : GoodCell (G := G) c := ⟨latPt_spec G.T hcL, by rw [hcc]; exact hxw⟩
   refine ⟨c, hcL, hgc, hcm, ?_⟩
   rw [← norm_cellMap_sub hYg hgc, hcm]
@@ -240,7 +252,7 @@ lemma site_pre_Y {Y : Finset (Tor (ellT G.T.L G.T.mT))} (hR : YRegion G Y)
       ‖G.T.ef x - cY‖ ≤ ((G.S.L ^ (G.S.mM + G.n) : ℕ) : ℝ) * SequenceAverages.a0 G.T / 2 := by
   set P : ℕ := G.S.L ^ (G.S.mM + G.n) with hPdef
   have hP0 : (0 : ℤ) ≤ (P : ℤ) := Int.natCast_nonneg _
-  have ha := a0_pos' G.T
+  have ha := CoreLean.SequenceAverages.a0_pos G.T
   have hYg : GoodCell (G := G) cY := by
     refine ⟨latPt_spec G.T (hR.lat cY hcY), ?_⟩
     have := hR.deep cY hcY 0 fun ν => by rw [Pi.zero_apply, abs_zero]; positivity
@@ -252,11 +264,14 @@ lemma site_pre_Y {Y : Finset (Tor (ellT G.T.L G.T.mT))} (hR : YRegion G Y)
     rw [this]; linarith only [hnear, hpa]
   obtain ⟨e, hw⟩ := fine_near G.T' h1
   set w : Fin 4 → ℤ := fun ν => (x' ν - G.τ.map (crd G.T 0 cY) ν).valMinAbs with hwdef
-  have hxw : ofs (crd G.T 0 cY) w ∈ G.X := hR.deep cY hcY w fun ν => (hw ν).trans (by linarith only [hP0])
-  have hτ : G.τ.map (ofs (crd G.T 0 cY) w) = x' := by
-    rw [G.τ.map_ofs hYg.2 hxw (fun i => by linarith only [hw i, hsm, hP0]) (fun i => by linarith only [hw i, hsm', hP0])]
+  have hxw : ofs (crd G.T 0 cY) (w ∘ G.τ.σ) ∈ G.X :=
+    hR.deep cY hcY (w ∘ G.τ.σ) fun ν => (hw (G.τ.σ ν)).trans (by linarith only [hP0])
+  have hτ : G.τ.map (ofs (crd G.T 0 cY) (w ∘ G.τ.σ)) = x' := by
+    refine (G.τ.map_ofs hYg.2 hxw (fun i => by show 2 * |w (G.τ.σ i)| < _; linarith only [hw (G.τ.σ i), hsm, hP0])
+      (fun i => by show 2 * |w (G.τ.σ i)| < _; linarith only [hw (G.τ.σ i), hsm', hP0])).trans ?_
+    rw [Function.comp_assoc, Equiv.self_comp_symm, Function.comp_id]
     exact e.symm
-  refine ⟨ofs (crd G.T 0 cY) w, hxw, hτ, ?_⟩
+  refine ⟨ofs (crd G.T 0 cY) (w ∘ G.τ.σ), hxw, hτ, ?_⟩
   rw [← norm_map_sub hxw hYg, hτ]
   exact hnear
 
@@ -272,7 +287,7 @@ theorem consMap_surj (hmn' : G.S'.mM + G.n ≤ G.T'.mT + G.T'.k) {Y : Finset (To
     ∃ k ∈ F12 G.S G.n G.mw G.hmw G.hC hab OD T Y, consMap hmM hvd hdN hdN' hMs hMs' hsm hsm' k = k' := by
   set P : ℕ := G.S.L ^ (G.S.mM + G.n) with hPdef
   have hP0 : (0 : ℤ) ≤ (P : ℤ) := Int.natCast_nonneg _
-  have ha := a0_pos' G.T
+  have ha := CoreLean.SequenceAverages.a0_pos G.T
   have hsm2 : 2 * (P : ℤ) < (SequenceAverages.N0 G.T : ℤ) := by linarith only [hsm, hP0]
   have hsm2' : 2 * (P : ℤ) < (SequenceAverages.N0 G.T' : ℤ) := by linarith only [hsm', hP0]
   have hsn' : piSide (S := G.T') G.S'.mM G.n = (P : ℝ) * SequenceAverages.a0 G.T := by

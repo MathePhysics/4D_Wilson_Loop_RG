@@ -5,8 +5,12 @@ over the families `a` with `Σ_lu_k(p' + l)v_μ(p' + l)a_μ(l) = b_μ` is `½Σ_
 This is the computation of the core's proof of (iv) at a fixed `p' ≠ 0`; `fibre_min` with `w_μ∂_μ = u_k∂¹_μ`
 (`vs_mul_diff_shift`), `φ_μ > 0` (`phi_bounds`), and `u_k(p') ≠ 0` (`uf_lower`).
 -/
-import CoreLean.MomentumSums
-import CoreLean.MomentumMinimal
+module
+
+public import CoreLean.MomentumSums
+public import CoreLean.MomentumMinimal
+
+@[expose] public section
 
 open Real Complex
 

@@ -1,4 +1,8 @@
-import CoreLean.ParamLocA
+module
+
+public import CoreLean.ParamLocA
+
+@[expose] public section
 
 /-!
 # `prop:parameter-field`(iv): the linearising step is local

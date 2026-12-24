@@ -1,4 +1,8 @@
-import CoreLean.ParamCanonical2
+module
+
+public import CoreLean.ParamCanonical2
+
+@[expose] public section
 
 /-!
 # The Lipschitz bound of the canonical solution

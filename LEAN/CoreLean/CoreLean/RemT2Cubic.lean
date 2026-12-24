@@ -1,4 +1,8 @@
-import CoreLean.RemainderTaylor
+module
+
+public import CoreLean.RemainderTaylor
+
+@[expose] public section
 
 /-! # A function of the third order has no Taylor polynomial of the degree `2`
 

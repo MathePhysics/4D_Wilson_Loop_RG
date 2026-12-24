@@ -1,6 +1,11 @@
-import CoreLean.RemJac2
-import CoreLean.RemChartW
-import CoreLean.PairDirichletQuadraticAnalytic
+module
+
+public import CoreLean.RemJac2
+public import CoreLean.RemChartW
+public import CoreLean.PairDirichletQuadraticAnalytic
+public import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
+
+@[expose] public section
 
 /-! # The Jacobian terms at a configuration
 

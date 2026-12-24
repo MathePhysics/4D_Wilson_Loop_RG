@@ -1,4 +1,10 @@
-import CoreLean.LACubeGeom
+module
+
+public import CoreLean.BGA7
+public import CoreLean.LACubeSplit
+public import CoreLean.ParamLocR
+
+@[expose] public section
 
 /-! # The box of a term: a union of cubes, at a distance from the term
 

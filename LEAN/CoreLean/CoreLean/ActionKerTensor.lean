@@ -1,4 +1,8 @@
-import CoreLean.ActionKerMoments
+module
+
+public import CoreLean.ActionKerMoments
+
+@[expose] public section
 
 /-! # The moments of the kernel of the minimal form, componentwise
 

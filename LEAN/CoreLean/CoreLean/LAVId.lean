@@ -1,7 +1,12 @@
-import CoreLean.LAVIc
-import CoreLean.CubeBall
-import CoreLean.LAA2FieldReal
-import CoreLean.LAIII16
+module
+
+public import CoreLean.LAVIc
+public import CoreLean.CubeBall
+public import CoreLean.GridDG29
+public import CoreLean.LAA2FieldReal
+public import CoreLean.LAIII16
+
+@[expose] public section
 
 /-! # `prop:localised-action`(vi), the action terms
 
@@ -93,7 +98,7 @@ theorem action_cube_bounds {G : GaugeGroup N} (hG : G.LieInput) (S : SeqDom) {Ys
     have hA1 : ∀ κ w, w ∈ fineSet S Ysh → w + unit _ κ ∈ fineSet S Ysh → sp S.L S.k 0 * ‖A' κ w‖ ≤ n' :=
       fun κ w hw _ => by
         have h0 : sp S.L S.k 0 ≤ vectorBlockSpacing S w := by
-          rw [WalkFamilies.sp_eq_a0 0, pow_zero, one_mul]; exact a0_le_vectorBlockSpacing S w
+          rw [WalkFamilies.sp_eq_a0 0, pow_zero, one_mul]; exact CoreLean.RetainedGauge.a0_le_correctionSpacing S w
         exact (mul_le_mul_of_nonneg_right h0 (norm_nonneg _)).trans ((b_components S hb hw).1 κ)
     have h2 := moved_hol_le_two (S := S) (X := Ysh) (i := 0) hU hn' hn88 hA1 [⟨y, μ, true⟩]
       (fun b hb' => by

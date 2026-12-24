@@ -17,10 +17,14 @@ of domains of BALABAN_CORE.tex (`615c66b253fe`, `def:operators`, `def:dirichlet-
   of `Δ_𝖺` on the compressed `1`-forms whenever the inverse exists. `DeltaA_eq` identifies `Δ_𝖺` with the operator
   `Delta_a` of `CriticalTheorem`.
 -/
-import CoreLean.SequenceAverages
-import CoreLean.CompressedInverse
-import CoreLean.CubicGradient
-import CoreLean.RelativeAverageG
+module
+
+public import CoreLean.SequenceAverages
+public import CoreLean.CompressedInverse
+public import CoreLean.CubicGradient
+public import CoreLean.RelativeAverageG
+
+@[expose] public section
 
 noncomputable section
 

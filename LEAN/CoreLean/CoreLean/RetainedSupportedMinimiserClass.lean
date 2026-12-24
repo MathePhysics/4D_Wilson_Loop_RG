@@ -1,5 +1,9 @@
-import CoreLean.RetainedSupportedMinimalOrbit
-import CoreLean.RetainedBackgroundUniformBudgets
+module
+
+public import CoreLean.RetainedSupportedMinimalOrbit
+public import CoreLean.RetainedBackgroundUniformBudgets
+
+@[expose] public section
 
 /-! Regularity of the supported minimiser on the cubes of the original sequence. -/
 

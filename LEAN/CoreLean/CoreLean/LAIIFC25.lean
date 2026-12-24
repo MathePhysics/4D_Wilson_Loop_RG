@@ -1,6 +1,10 @@
-import CoreLean.LAIIFC28
-import CoreLean.SA2l
-import CoreLean.LAPairGeom
+module
+
+public import CoreLean.SA2l
+public import CoreLean.LAPairGeom
+public import CoreLean.LAIIFC28
+
+@[expose] public section
 
 /-! # The potential at the pairs of the space is holomorphic, with the constituents of all kinds discharged
 
@@ -129,7 +133,7 @@ theorem VspaceDef_family_analyticAt_h13 (G : GaugeGroup N) (hG : G.LieInput) (hG
  (hRMS : 2 * S.L ≤ S.R * S.L ^ S.mM) (hRMT : (TT).L ≤ (TT).R * (TT).L ^ (TT).mM)
  (hbO : ∀ b ∈ bset, b ∈ bO S n)
  (hR2 : 2 * S.L ≤ (TT).R) (hRMr : 2 * (S.L : ℝ) ≤ (((TT).R * S.L ^ mw : ℕ) : ℝ)) (hML : S.L ^ (3 : ℕ) ≤ S.L ^ mw)
- (hcc : ccube ≤ min cr cd)
+ (hcc : ccube ≤ min cr cd) 
  (hmc : Q.mc ≤ S.mM),
     let SY := RetainedSmallField.localisedSeq S Q.P.m₁ Q.mc (n + 1) (centreYc S n mw hmw' hC Y) hn hmc hRS
     let TY := retainedBaseReblock SY Q.P.m₁ Q.m₁_le (retained_base_cells (S := SY) Q.m₁_le)
@@ -182,8 +186,8 @@ theorem VspaceDef_family_analyticAt_h13 (G : GaugeGroup N) (hG : G.LieInput) (hG
         (Quad.move U (v + φ p.1)) Y p.2) (w₀, A₁))
     (hadm : Adm (repQuad S n mw hmw' hC (qf t₀) Ux (Kf t₀) (ψf t₀) (pf t₀))) (hAr : ‖(g : ℂ) • (A₀ : Form1 N (nn (hS S) S.mT S.k n))‖ < r)
     -- the holomorphy of the terms `f_{𝔠,σ}` along linear families (`consTQ_family_analyticAt`)
-    {r₁ : ℝ}
-
+    {r₁ : ℝ}  
+     
     (hT : ∀ (C σ : Finset (Tor (ellT (TT).L (TT).mT))) (U₁ : Config N (SequenceAverages.N0 (TT))) {W : Type} [NormedAddCommGroup W]
       [NormedSpace ℂ W] [FiniteDimensional ℂ W] (φ : W →L[ℂ] Form1 N (SequenceAverages.N0 (TT)) × Form2 N (SequenceAverages.N0 (TT)) × Form0 N (SequenceAverages.N0 (TT)) × Form1 N (SequenceAverages.N0 (TT))),
       (∀ w, LieCQuad G (0 + φ w)) → (∀ w μ ν x, (0 + φ w).2.1 μ ν x = -(0 + φ w).2.1 ν μ x) →
@@ -194,8 +198,8 @@ theorem VspaceDef_family_analyticAt_h13 (G : GaugeGroup N) (hG : G.LieInput) (hG
       AnalyticAt ℂ (fun p : W × Form1 N (nn (hS S) S.mT S.k n) => consTQ S n mw hmw' hC hD ωH KH ω0 K0 ωT KT a₃ a₅ hG hmn C cset bset rM g
         (Quad.move U₁ (0 + φ p.1)) (F' p) σ p.2) (w₀, A₁))
     -- the functions of the constituents on products of open sets of parameters and of fields
-
-
+    
+    
     (hz1 : ((2 * RW + 20) * S.L * (S.L : ℝ) ^ mw + 2 * (S.L : ℝ) ^ Q.P.m₁) * Cdl₂ * (αl₀ + αl₁) ≤ c5')
     (hz2 : 16 * (S.L : ℝ) ^ (3 : ℕ) * Cdl₂ * (αl₀ + αl₁) < γ)
     (hz3 : 2 * (S.L : ℝ) ^ (2 : ℕ) * B2' * ((2 * RW + 20) * S.L * (S.L : ℝ) ^ mw + 2 * (S.L : ℝ) ^ Q.P.m₁) * Cdl₂ *
@@ -205,7 +209,7 @@ theorem VspaceDef_family_analyticAt_h13 (G : GaugeGroup N) (hG : G.LieInput) (hG
     -- the first three terms (`VpairQ_rep_indep`)
     (hSEH : GridMaps.SEProper (QGamXT (hM := hM) (hR := hR) (N := N) G ccube cE RX cGam RW n cGam' γ β) (VOk G) ωH KH) (hSE0 : GridMaps.SEProper (QGamXT (hM := hM) (hR := hR) (N := N) G ccube cE RX cGam RW n cGam' γ β) (VOk G) ω0 K0)
     (hSET : GridMaps.SEProper (QGamXT (hM := hM) (hR := hR) (N := N) G ccube cE RX cGam RW n cGam' γ β) (VOk G) ωT KT) (hM3 : 3 ≤ (TT).mM)
-
+    
     (hdisj : ∀ i ∈ RetainedSmallField.consK3top S n, i ∉ K₁₂)
     {sz : ℝ} {Mz : ℕ} (hsz : 0 < sz) (hMz : 0 < Mz) (hpz : ellT S.L S.mT = Mz * sz) (haz : SequenceAverages.a0 S ≤ sz)
     (hYc : RetainedSmallField.IsCubeUnion S sz (centreYc S n mw hmw' hC Y))

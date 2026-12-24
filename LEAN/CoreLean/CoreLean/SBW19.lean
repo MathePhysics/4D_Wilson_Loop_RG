@@ -1,5 +1,9 @@
-import CoreLean.SBW18
-import CoreLean.SBW12
+module
+
+public import CoreLean.SBW18
+public import CoreLean.SBW12
+
+@[expose] public section
 
 /-! # `lem:scalar-block-inverse-walks`: `ℰ_□` as a block bound in `□̃⁴`
 

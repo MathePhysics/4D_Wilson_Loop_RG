@@ -1,5 +1,9 @@
-import CoreLean.LAIIF6
-import CoreLean.LAIIF13
+module
+
+public import CoreLean.LAIIF6
+public import CoreLean.LAIIF13
+
+@[expose] public section
 
 /-! # The fourth term under a grid map, with the identity of the functions of the cubes at the fields of the lifts
 
@@ -72,13 +76,13 @@ theorem fourth_grid3 (hG : GG.LieInput)
     (hbset : ∀ (μ : Fin 4) (z : Site (MultiscaleAverages.nn (hS G.T) G.T.mT G.T.k G.n)),
       upN (hS G.T) G.T.mT G.T.k G.n z ∈ G.X →
         (((μ, z) : Fin 4 × FineL (hS G.S) G.S.mT G.S.k G.n) ∈ bset ↔
-          ((μ, G.τn z) : Fin 4 × FineL (hS G.S') G.S'.mT G.S'.k G.n) ∈ bset'))
+          ((G.τ.σ μ, G.τn z) : Fin 4 × FineL (hS G.S') G.S'.mT G.S'.k G.n) ∈ bset'))
     (hcset : ∀ (μ : Fin 4) (y : Site (MultiscaleAverages.nn (hS G.T) G.T.mT G.T.k (G.n + 1)))
       (y' : Site (MultiscaleAverages.nn (hS G.T') G.T'.mT G.T'.k (G.n + 1))),
       upN (hS G.T) G.T.mT G.T.k G.n (MultiscaleAverages.up (hS G.T) G.T.mT G.T.k G.n y) ∈ G.X →
       MultiscaleAverages.up (hS G.T') G.T'.mT G.T'.k G.n y' = G.τn (MultiscaleAverages.up (hS G.T) G.T.mT G.T.k G.n y) →
         (((μ, y) : Fin 4 × CoarseL (hS G.S) G.S.mT G.S.k G.n) ∈ cset ↔
-          ((μ, y') : Fin 4 × CoarseL (hS G.S') G.S'.mT G.S'.k G.n) ∈ cset'))
+          ((G.τ.σ μ, y') : Fin 4 × CoarseL (hS G.S') G.S'.mT G.S'.k G.n) ∈ cset'))
     (hsN : 2 * ((((2 * hS G.T + 1) ^ G.n : ℕ) : ℤ) * ((hS G.T : ℕ) : ℤ)) < (SequenceAverages.N0 G.T : ℤ))
     (hsN' : 2 * ((((2 * hS G.T + 1) ^ G.n : ℕ) : ℤ) * ((hS G.T : ℕ) : ℤ)) < (SequenceAverages.N0 G.T' : ℤ))
     (rM g : ℝ)
@@ -98,13 +102,13 @@ theorem fourth_grid3 (hG : GG.LieInput)
       Form0 N (SequenceAverages.N0 G.T') × Form1 N (SequenceAverages.N0 G.T'))
     (hv' : LieCQuad GG v')
     (hs' : ∀ μ ν x, v'.2.1 μ ν x = -v'.2.1 ν μ x)
-    (hΦ : G.QuadCorr (Quad.move U v) (Quad.move U' v'))
     {Y : Finset (Tor (ellT G.T.L G.T.mT))}
+    (hΦ : G.QuadCorr (tildeNeg G.T (piSide (S := G.T) G.S.mM G.n) 2 (centreYc G.S G.n G.mw G.hmw G.hC Y)) (Quad.move U v) (Quad.move U' v'))
     (hR : YRegion G Y)
     (hrowsY : ∀ c : LBond G.T, c.1.2.1 ∈ ⋃ c ∈ Y, cell (piSide (S := G.T) G.S.mM G.n) c → c.scale = G.n →
       (∀ w : Fin 4 → ℤ, (∀ i, |w i| ≤ (D : ℤ)) →
         upN (hS G.T) G.T.mT G.T.k G.n (ofs (crd G.T G.n c.1.2.1) w) ∈ G.X) ∧
-      AgreeOn (Quad.move U v).U (Quad.move U' v').U (upN (hS G.T) G.T.mT G.T.k G.n (crd G.T G.n c.1.2.1))
+      AgreeP G.τ.σ (Quad.move U v).U (Quad.move U' v').U (upN (hS G.T) G.T.mT G.T.k G.n (crd G.T G.n c.1.2.1))
         (G.τ.map (upN (hS G.T) G.T.mT G.T.k G.n (crd G.T G.n c.1.2.1))) (radL (hS G.T) G.n (16 * hS G.S + 4)))
     (hadmQ : WalkFamilies.Admissible G.hD RW (QXT (hM := G.hM) (hR := G.hR) (N := N) GG ccube cE RX γ βp)
       (G.T.ef ⁻¹' tildeNeg G.T (piSide (S := G.T) G.S.mM G.n) 2 (centreYc G.S G.n G.mw G.hmw G.hC Y)) (Quad.move U v))
@@ -205,7 +209,7 @@ theorem fourth_grid3 (hG : GG.LieInput)
     fun Y₀ hY₀ i hi =>
       consTerm_F3_at hG ωH KH ω0 K0 ωT KT ωH' KH' ω0' K0' ωT' KT' hFH hF0 hFT hmM hvd hdN hdN' hmn hmn' hXcell hsmw ha₅
         h4 hκ hPF hPF' cset bset cset' bset' hbset hcset hsN hsN' rM g hRn hRn' D hD hsD hsD' U v hv hs U' v' hv' hs'
-        hΦ (YRegion.mono hR (enl_sub hmn hY₀)) (fun c hc => hrowsY c (hcellsY (enl_sub hmn hY₀) hc)) (admissible_mono hadmQ (Set.preimage_mono
+        (hΦ.mono_set (hcells hY₀)) (YRegion.mono hR (enl_sub hmn hY₀)) (fun c hc => hrowsY c (hcellsY (enl_sub hmn hY₀) hc)) (admissible_mono hadmQ (Set.preimage_mono
         (hcells hY₀))) (admissible_mono hadmQ' (Set.preimage_mono (hcells' hY₀))) (admissible_mono hadm𝔔
         (Set.preimage_mono (hcells hY₀))) hMs hMs' hsm hsm' Kf3 Kf3' A hi (hK3 Y₀ hY₀ i hi) (h𝔟 Y₀ hY₀ i hi) (h𝔟'
         Y₀ hY₀ i hi) (hKan Y₀ hY₀ i hi) (hKan' Y₀ hY₀ i hi) (hin Y₀ hY₀ i hi)

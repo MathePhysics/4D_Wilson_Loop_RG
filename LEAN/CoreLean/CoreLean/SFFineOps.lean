@@ -9,7 +9,11 @@ a configuration `𝐔` with `𝐔 = (e^{iB})^u` on the bonds based within the di
 * the scalar hypotheses `ScalarHyp` hold at `truncD B` (`small_field_setting`), which give the bounds (iv) of `G'` at
   `e^{i truncD B}` (`ScalarHyp.values`, `gradient`, `Dstar_values`, `lap`).
 -/
-import CoreLean.SFFineLocal
+module
+
+public import CoreLean.SFFineLocal
+
+@[expose] public section
 
 open Finset Matrix
 open scoped Matrix.Norms.L2Operator

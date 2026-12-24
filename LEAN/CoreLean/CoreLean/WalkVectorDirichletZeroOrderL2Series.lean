@@ -1,5 +1,9 @@
-import CoreLean.WalkVectorDirichletL2Series
-import CoreLean.NeumannSeries
+module
+
+public import CoreLean.WalkVectorDirichletL2Series
+public import CoreLean.NeumannSeries
+
+@[expose] public section
 
 /-! Order-zero weighted block convolution and the corresponding Neumann bound. -/
 

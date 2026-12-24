@@ -11,7 +11,11 @@ points.
 
 * `sum_exp_rate_le`, `block_inverse_parts`.
 -/
-import CoreLean.WalkBlockInv
+module
+
+public import CoreLean.WalkBlockInv
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

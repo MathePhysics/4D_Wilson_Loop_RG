@@ -1,5 +1,9 @@
-import CoreLean.CubeNear1
-import CoreLean.NearPartPrep
+module
+
+public import CoreLean.CubeNear1
+public import CoreLean.NearPartPrep
+
+@[expose] public section
 
 /-! # `lem:cube-terms`(iii): the term of the near function
 

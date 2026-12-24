@@ -3,8 +3,12 @@
 numbering (`ChartLog.lean`, `ChartLocal.lean`, `ChartBounds.lean`), the logarithm series of the BCH library, and
 `carrier_le_complexified`.
 -/
-import CoreLean.AverageHolo
-import CoreLean.ChartBounds
+module
+
+public import CoreLean.AverageHolo
+public import CoreLean.ChartBounds
+
+@[expose] public section
 
 open Matrix NormedSpace Filter Topology Metric
 open scoped Matrix.Norms.L2Operator
@@ -35,7 +39,7 @@ theorem logarithm (G : GaugeGroup N) (hG : IsClosed G.mats) :
     (∀ X : Mat, X.IsHermitian → ‖X‖ ≤ Real.pi →
       ‖exp (Complex.I • X) - 1‖ ≤ ‖X‖ ∧ ‖X‖ ≤ Real.pi / 2 * ‖exp (Complex.I • X) - 1‖ ∧
         hs (exp (Complex.I • X) - 1) ≤ hs X ∧ hs X ≤ Real.pi / 2 * hs (exp (Complex.I • X) - 1)) := by
-  refine ⟨⟨analyticOnNhd_LogM, fun W hW => ⟨?_, exp_LogM hW⟩, fun X hX => ?_, fun u W => LogM_conj u W⟩, ?_,
+  refine ⟨⟨analyticOnNhd_LogM, fun W hW => ⟨?_, exp_LogM hW⟩, fun X hX => ?_, fun u W => CoreLean.LogM_Ad u W⟩, ?_,
     AverageHolo.carrier_le_complexified G hG, fun X hX hXn => ChartBounds.chart_iii hX hXn⟩
   · exact BakerCampbellHausdorff.norm_log1p_le hW
   · refine LogM_exp ?_

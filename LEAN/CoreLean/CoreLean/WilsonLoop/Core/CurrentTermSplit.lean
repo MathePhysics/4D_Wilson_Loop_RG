@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.Core.MinimalSymbolBound
-import CoreLean.WilsonLoop.Core.OneLoopTotal
-import CoreLean.WilsonLoop.Core.SecondOrderVanishingMatrix
+module
+
+public import CoreLean.WilsonLoop.Core.MinimalSymbolBound
+public import CoreLean.WilsonLoop.Core.OneLoopTotal
+public import CoreLean.WilsonLoop.Core.SecondOrderVanishingMatrix
+
+@[expose] public section
 
 /-!
 # The bounds of the symbol of a term of the current from a split

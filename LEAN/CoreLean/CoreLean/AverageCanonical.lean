@@ -22,8 +22,12 @@ Both averages are `Average.avg inN log` applied to the transports along the four
   in the direction of the bond, `M(RU)(c') = M(U)(c)⁻¹` with `c' = (Ry - Le_μ, Ry)` the positive bond of `Rc`.
 * `average_refl_self_complex`: the same for `𝐔_B`, `B` complex, as in `average_analytic`.
 -/
-import CoreLean.AverageSymmetry
-import CoreLean.BlockPaths
+module
+
+public import CoreLean.AverageSymmetry
+public import CoreLean.BlockPaths
+
+@[expose] public section
 
 open Matrix NormedSpace
 open scoped Matrix.Norms.L2Operator

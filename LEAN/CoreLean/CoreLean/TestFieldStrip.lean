@@ -9,7 +9,11 @@ and `|U(λ) - id| ≤ 9L²ε_pa₀/a_c`. Since `|(Ad_W - 1)Z| ≤ 2√N|W - id||
 * `term_bound`: `|φ(b') - φ(b)|/a₀·|ν| + |φ(b)|/a₀·2√N·9L²ε_p(a₀/a_c)|ν| ≤ 2C_φa_c^{-1}|ν|` from `lem:bumps`(ii)
   (`|φ| ≤ C_φ`, `|φ(b') - φ(b)| ≤ C_φa₀/a_c`) and `18√NL²ε_p ≤ 1`.
 -/
-import CoreLean.CubeGauge
+module
+
+public import CoreLean.CubeGauge
+
+@[expose] public section
 
 open Matrix
 

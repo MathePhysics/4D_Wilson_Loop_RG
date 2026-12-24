@@ -1,8 +1,12 @@
-import CoreLean.WilsonLoop.ForMathlib.Algebra.Group.SecondCentralDiff
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.CauchyEstimates
-import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Constructions.HaarToSphere
-import Mathlib.Analysis.Calculus.Deriv.Inv
-import Mathlib.Analysis.InnerProductSpace.Calculus
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.Algebra.Group.SecondCentralDiff
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.CauchyEstimates
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Constructions.HaarToSphere
+public import Mathlib.Analysis.Calculus.Deriv.Inv
+public import Mathlib.Analysis.InnerProductSpace.Calculus
+
+@[expose] public section
 
 /-!
 # The homogeneous bubble integrand — Taylor coefficient, second difference, homogeneity

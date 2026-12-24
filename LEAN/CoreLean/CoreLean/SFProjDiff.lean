@@ -6,7 +6,11 @@ the lemma of Schwarz.
 * `ScalarHyp.PgenR`: `Pgen` with a general outer rate `ρ ≥ (9/8)θ_B` (for the differences, whose rates are smaller
   than `(7/8)δ`).
 -/
-import CoreLean.SFVectorDecay
+module
+
+public import CoreLean.SFVectorDecay
+
+@[expose] public section
 
 open Finset Matrix
 open scoped Matrix.Norms.L2Operator

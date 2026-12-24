@@ -15,7 +15,11 @@ field `U`, enters through the inequalities it stands for (`HolderU f U β H`: ev
 * (iii) `holder_transports_iii`: for `0 < ε ≤ 1` the transported differences formed with `𝐔` and with
   `U`, divided by `(d₁/a_j)^ε`, differ by at most `12Lα₁‖f‖_∞` at every pair which contributes.
 -/
-import CoreLean.DivergenceConversion
+module
+
+public import CoreLean.DivergenceConversion
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 open Matrix
@@ -63,7 +67,7 @@ theorem sup_le {f : Site n → Mat} {U : Config N n} {β H : ℝ} (hβ : 0 ≤ �
     (hxx : x ≠ x') (hγ : IsShortest x x' γ) (hlen : Blocks.d1 x x' ≤ S.L ^ j) (hf : f x = 0)
     (hU : ∀ μ x, ((U μ x : (Matrix (Fin N) (Fin N) ℂ)ˣ) : Mat) ∈ unitaryGroup (Fin N) ℂ) :
     ‖f x'‖ ≤ ((S.L : ℝ) ^ j / (S.L : ℝ) ^ S.k) ^ β * H := by
-  have hL := L_pos' S
+  have hL := CoreLean.Blocks.DomSeq.L_pos S
   have hLk : S.L ^ j ≤ S.L ^ S.k := Nat.pow_le_pow_right (by have := S.three_le_L; omega) hj
   have h := hhol x x' γ hxx (hlen.trans hLk) hγ
   rw [hf, sub_zero, (normLike_opNorm).ad_unitary _ (hol_unitary U hU γ)] at h
@@ -100,7 +104,7 @@ theorem holder_transports_ii (hRM : 3 * (S.L : ℝ) ≤ S.RM) (A' : Form1 N n) (
     ‖Ad ((expMul 1 A' U).hol γ) (f x') - f x‖ ≤
       (1 + 12 * S.L * α₁ * ((S.L : ℝ) ^ j / (S.L : ℝ) ^ i) ^ β) *
         ((Blocks.d1 x x' : ℝ) / (S.L : ℝ) ^ S.k) ^ β * H := by
-  have hL := L_pos' S
+  have hL := CoreLean.Blocks.DomSeq.L_pos S
   have hα0 := alpha_nonneg S hreg
   obtain ⟨hpath, hend, hglen⟩ := hγ
   have hne : γ ≠ [] := by
@@ -159,7 +163,7 @@ theorem holder_transports_iii (hRM : 3 * (S.L : ℝ) ≤ S.RM) (A' : Form1 N n) 
     |((Blocks.d1 x x' : ℝ) / (S.L : ℝ) ^ j) ^ (-ε) * ‖Ad ((expMul 1 A' U).hol γ) (f x') - f x‖ -
         ((Blocks.d1 x x' : ℝ) / (S.L : ℝ) ^ j) ^ (-ε) * ‖Ad (U.hol γ) (f x') - f x‖| ≤
       12 * S.L * α₁ * M := by
-  have hL := L_pos' S
+  have hL := CoreLean.Blocks.DomSeq.L_pos S
   have hα0 := alpha_nonneg S hreg
   have hM0 : 0 ≤ M := (norm_nonneg _).trans (hM x)
   obtain ⟨hpath, hend, hglen⟩ := hγ

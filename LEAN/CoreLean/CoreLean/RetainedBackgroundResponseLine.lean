@@ -1,5 +1,9 @@
-import CoreLean.RetainedBackgroundFluctuationIdentity
-import CoreLean.RetainedBackgroundTripleSolution
+module
+
+public import CoreLean.RetainedBackgroundFluctuationIdentity
+public import CoreLean.RetainedBackgroundTripleSolution
+
+@[expose] public section
 
 /-! The response on an actual complex line of prescribed data. -/
 namespace CoreLean.RetainedVariational

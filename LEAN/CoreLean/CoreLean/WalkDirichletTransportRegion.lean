@@ -1,6 +1,10 @@
-import CoreLean.WalkDirichletRegularity
-import CoreLean.WalkLocalValue
-import CoreLean.WalkTransportsC
+module
+
+public import CoreLean.WalkDirichletRegularity
+public import CoreLean.WalkLocalValue
+public import CoreLean.WalkTransportsC
+
+@[expose] public section
 
 /-! Coverage of the boxes used to estimate the boundary transports. -/
 

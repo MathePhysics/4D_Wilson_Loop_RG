@@ -1,4 +1,8 @@
-import CoreLean.GX7
+module
+
+public import CoreLean.GX7
+
+@[expose] public section
 
 /-! # `lem:g-walks`: the family of `𝒯⁵_{□,κ}` with uniform constants
 

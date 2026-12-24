@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.StepInnerIntegral
-import CoreLean.WilsonLoop.Core.UnitLattice
+module
+
+public import CoreLean.WilsonLoop.Core.StepInnerIntegral
+public import CoreLean.WilsonLoop.Core.UnitLattice
+
+@[expose] public section
 
 /-!
 # The integral over the inner fluctuation of a step — `lem:step-term`, "The Gaussian weight"

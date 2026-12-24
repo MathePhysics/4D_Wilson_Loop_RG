@@ -1,5 +1,9 @@
-import CoreLean.RetainedTripleWeightedSource
-import CoreLean.RetainedPotentialJoint
+module
+
+public import CoreLean.RetainedTripleWeightedSource
+public import CoreLean.RetainedPotentialJoint
+
+@[expose] public section
 
 /-! The canonical analytic Hessian decomposition on the supported fine space. -/
 

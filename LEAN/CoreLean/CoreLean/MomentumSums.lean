@@ -7,8 +7,12 @@ of `σ_{μν}` in (iv). With `n = L^k = 2r + 1` and `a₀ = 1/n`:
 * `vs_mul_diff`, `vs_mul_diff_shift`: `v_μ(p)∂_μ(p) = e^{ip} - 1 = ∂¹_μ(p')` for `p = p' + 2πm`, `∂_μ(p) = (e^{ia₀p} - 1)/a₀`;
 * `sigma_bounds`: `γ₀γ₁⁻² ≤ σ_{μν}(p') ≤ γ₁γ₀⁻²` with `σ_{μν}` of `eq:minimal-form`, from `phi_bounds`.
 -/
-import Mathlib.RingTheory.SimpleRing.Principal
-import CoreLean.MomentumPhi
+module
+
+public import Mathlib.RingTheory.SimpleRing.Principal
+public import CoreLean.MomentumPhi
+
+@[expose] public section
 
 open Real Complex
 

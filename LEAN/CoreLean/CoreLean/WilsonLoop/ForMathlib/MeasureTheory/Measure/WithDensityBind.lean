@@ -1,4 +1,8 @@
-import Mathlib.Probability.Kernel.Composition.MeasureComp
+module
+
+public import Mathlib.Probability.Kernel.Composition.MeasureComp
+
+@[expose] public section
 
 /-!
 # The composition with a kernel which keeps a density

@@ -1,11 +1,15 @@
-import CoreLean.ActionIdentity
-import CoreLean.RetainedBackgroundField
-import CoreLean.RetainedLandauBox
-import CoreLean.RetainedMinimalOrbitGauge
-import CoreLean.SeqDomExponents
-import CoreLean.WilsonLoop.Core.BlockAverageAnalytic
-import CoreLean.WilsonLoop.Core.RetainedSupportTrivial
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.Units
+module
+
+public import CoreLean.ActionIdentity
+public import CoreLean.RetainedBackgroundField
+public import CoreLean.RetainedLandauBox
+public import CoreLean.RetainedMinimalOrbitGauge
+public import CoreLean.SeqDomExponents
+public import CoreLean.WilsonLoop.Core.BlockAverageAnalytic
+public import CoreLean.WilsonLoop.Core.RetainedSupportTrivial
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.Units
+
+@[expose] public section
 
 /-!
 # The background field at the trivial base — `thm:background-field`(iii), `thm:minimiser`(ii)

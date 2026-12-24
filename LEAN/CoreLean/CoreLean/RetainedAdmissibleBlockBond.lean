@@ -1,5 +1,9 @@
-import CoreLean.RetainedAdmissibleBlockChart
-import CoreLean.AxialRegular
+module
+
+public import CoreLean.RetainedAdmissibleBlockChart
+public import CoreLean.AxialRegular
+
+@[expose] public section
 
 /-! Bond coordinates in a determining block. -/
 

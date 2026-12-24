@@ -1,6 +1,10 @@
-import CoreLean.RetainedUnitBondMaps
-import CoreLean.RetainedUnitAverageComplex
-import CoreLean.RetainedCentralJacobian
+module
+
+public import CoreLean.RetainedUnitBondMaps
+public import CoreLean.RetainedUnitAverageComplex
+public import CoreLean.RetainedCentralJacobian
+
+@[expose] public section
 
 /-! # `C̃^{(2)}` has values in `𝔤^c`
 

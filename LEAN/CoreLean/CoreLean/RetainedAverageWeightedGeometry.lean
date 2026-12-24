@@ -1,4 +1,8 @@
-import CoreLean.RetainedAverageWeightedStatement
+module
+
+public import CoreLean.RetainedAverageWeightedStatement
+
+@[expose] public section
 
 /-! The two support scales and the distance across one layer-average box. -/
 
@@ -93,14 +97,6 @@ theorem retainedAverage_support_card (hRM : 2 * (S.L : ℝ) ≤ RM) (x : Fine) (
     refine Finset.mem_image.2 ⟨(⟨c.scale - j, hFin⟩, c.val.2.2, true), Finset.mem_univ _, ?_⟩
     simp [f, hK, he, rowIndex, ynext]
 
-private theorem retainedAverage_ynext_d1 (j : ℕ) (z : Fine) (i : Fin 4) :
-    d1 (ynext S j z i) z ≤ S.L ^ j := by
-  unfold d1
-  rw [Finset.sum_eq_single_of_mem i (Finset.mem_univ _)]
-  · have h := cd_intCast_le (N := SequenceAverages.N0 S) ((S.L ^ j : ℕ) : ℤ)
-    simpa [ynext, unit, smul_eq_mul] using h
-  · intro k _ hk
-    simp [ynext, unit, hk, smul_eq_mul, cd_zero]
 /-- The physical block center of a support bond is within weighted
 distance 8L of the initial end of its layer bond. -/
 theorem retainedAverage_support_distance
@@ -139,8 +135,8 @@ theorem retainedAverage_support_distance
     rcases hu with rfl | rfl <;> rcases hv with rfl | rfl
     · simp [d1, cd_zero]
     · rw [d1_comm]
-      exact retainedAverage_ynext_d1 j z c.val.2.2
-    · exact retainedAverage_ynext_d1 j z c.val.2.2
+      exact CoreLean.WalkLocal.d1_ynext_le j z c.val.2.2
+    · exact CoreLean.WalkLocal.d1_ynext_le j z c.val.2.2
     · simp [d1, cd_zero]
   have hx : x ∈ Xc S j z c.val.2.2 := (Finset.mem_filter.1 hb).2.1
   have hpd (v : Fine) (hv : v = z ∨ v = z') (h : x ∈ Blk S.toDomSeq j v) :

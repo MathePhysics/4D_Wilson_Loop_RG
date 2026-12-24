@@ -1,4 +1,8 @@
-import CoreLean.LocalUnitsCubePair
+module
+
+public import CoreLean.LocalUnitsCubePair
+
+@[expose] public section
 
 /-! # `lem:local-units`(iii): the units form families of walk terms
 

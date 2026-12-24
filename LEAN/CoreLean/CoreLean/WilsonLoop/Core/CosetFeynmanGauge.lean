@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.Core.CosetOperators
-import CoreLean.WilsonLoop.Lattice.TrivialGradient
-import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.SchurComplementOperator
+module
+
+public import CoreLean.WilsonLoop.Core.CosetOperators
+public import CoreLean.WilsonLoop.Lattice.TrivialGradient
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.SchurComplementOperator
+
+@[expose] public section
 
 /-!
 # The Feynman gauge operator of the cosets and the factor on the `0`-forms

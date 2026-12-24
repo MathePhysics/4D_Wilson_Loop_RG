@@ -1,4 +1,8 @@
-import CoreLean.RetainedVariationalSupportedStationarity
+module
+
+public import CoreLean.RetainedVariationalSupportedStationarity
+
+@[expose] public section
 
 /-! The real supported chart and arbitrary-curve first variation. -/
 

@@ -1,6 +1,10 @@
-import CoreLean.RetainedCriticalPairAssembly
-import CoreLean.RetainedLandauOperatorsCommonConstants
-import CoreLean.RetainedCriticalComparison
+module
+
+public import CoreLean.RetainedCriticalPairAssembly
+public import CoreLean.RetainedLandauOperatorsCommonConstants
+public import CoreLean.RetainedCriticalComparison
+
+@[expose] public section
 
 /-! Critical configurations near a regular reference field. -/
 

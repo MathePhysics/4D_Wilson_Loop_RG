@@ -1,7 +1,11 @@
-import CoreLean.RetainedVectorCommutatorFactorMixedPointwise
-import CoreLean.RetainedVectorCommutatorFactorInputHolder
-import CoreLean.RetainedVectorCommutatorFactorOutputHolder
-import CoreLean.RetainedWalkUnitsMixedHolder
+module
+
+public import CoreLean.RetainedVectorCommutatorFactorMixedPointwise
+public import CoreLean.RetainedVectorCommutatorFactorInputHolder
+public import CoreLean.RetainedVectorCommutatorFactorOutputHolder
+public import CoreLean.RetainedWalkUnitsMixedHolder
+
+@[expose] public section
 
 /-! Mixed Hölder bounds on the physical localized vector factor. -/
 namespace CoreLean.WalkLocal

@@ -1,6 +1,10 @@
-import CoreLean.TW10
-import CoreLean.WalkAS6
-import CoreLean.SupW21
+module
+
+public import CoreLean.TW10
+public import CoreLean.WalkAS6
+public import CoreLean.SupW21
+
+@[expose] public section
 
 /-! # `lem:transposed-walks`(ii): the terms `k ↦ (0, a₀²G'^T_ωk, 0)` form a family
 

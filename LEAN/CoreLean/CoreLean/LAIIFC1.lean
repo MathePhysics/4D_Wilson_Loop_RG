@@ -1,6 +1,30 @@
-import CoreLean.LAIIF16
-import CoreLean.RemRowsData
-import CoreLean.LAEnl2Geom
+module
+
+public import CoreLean.RemRowsData
+public import CoreLean.LACubeTerms
+public import CoreLean.BGC1
+public import CoreLean.HoloOsgood5
+public import CoreLean.LAA2Holo
+public import CoreLean.LACentres
+public import CoreLean.LAConsTermLocal
+public import CoreLean.LACubeChartConfig
+public import CoreLean.LACubeScaleSites
+public import CoreLean.LACubeTQTransport
+public import CoreLean.LAFieldCongrLocal
+public import CoreLean.LAFieldNear
+public import CoreLean.LAIVReal
+public import CoreLean.LAKActionSum
+public import CoreLean.LAKDirectFull
+public import CoreLean.LAPairQY
+public import CoreLean.LAScaleSmall
+public import CoreLean.LASmallFamily
+public import CoreLean.LAStepTerms
+public import CoreLean.LATripleTransport
+public import CoreLean.LAVpairSplit
+public import CoreLean.ParameterContinuity
+public import CoreLean.SecondEntry1
+
+@[expose] public section
 
 /-! # The bounds of the data at the rows of the lifts, in both settings
 
@@ -75,7 +99,7 @@ theorem rows_bound (G : GaugeGroup N) (hGc : IsClosed G.mats) (hN : 1 ≤ N) (h 
       Real.exp (112 * κp) * retainedTripleSetLayerNorm (S := walkSeq S n mw hmw hC)
         (ZSigma hD m n Yc ↑σ) (fun _ => 1)
         (rowsOf (ZSigma hD m n Yc ↑σ) (rowsQ S n mw hmw hC hG cset bset rM g (Quad.move U v) A)) ≤ c₁₂ := by
-
+  
   obtain ⟨c, Cb, hc, hCb, H⟩ := rows_quad_data G hGc hN h h28 rM hrM
   refine ⟨c, Cb, hc, hCb, ?_⟩
   intro S hSh n hn mw hmw hC hM hR hD hlev hR2 hRM hML hR8 RW 𝔔 h𝔔 m Yc σ U v hadm cset bset hcO hG g κp c₁₂ A hA1 hA2

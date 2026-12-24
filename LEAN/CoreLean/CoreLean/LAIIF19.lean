@@ -1,5 +1,9 @@
-import CoreLean.LALevelTransport
-import CoreLean.LACritDefs
+module
+
+public import CoreLean.LACritDefs
+public import CoreLean.LALevelTransport
+
+@[expose] public section
 
 /-! # The size of the transported function `A^T`
 
@@ -35,16 +39,17 @@ theorem norm_transA_transport_le (g : ℝ) (Tr : Site (SequenceAverages.N0 G.S) 
       Trt (SFCov.ups (hS G.S') G.S'.mT G.S'.k G.n (G.τn z)) = Tr (SFCov.ups (hS G.S) G.S.mT G.S.k G.n z))
     (A : Form1 N (nn (hS G.S) G.S.mT G.S.k G.n)) :
     ‖(g : ℂ) • transA G.S' G.n Trt (G.transportNL A)‖ ≤ ‖(g : ℂ) • transA G.S G.n Tr A‖ := by
-  refine (pi_norm_le_iff_of_nonneg (norm_nonneg _)).2 fun μ => (pi_norm_le_iff_of_nonneg (norm_nonneg _)).2
+  refine (pi_norm_le_iff_of_nonneg (norm_nonneg _)).2 fun μ' => (pi_norm_le_iff_of_nonneg (norm_nonneg _)).2
     fun z' => ?_
-  show ‖(g : ℂ) • Ad (Trt (SFCov.ups (hS G.S') G.S'.mT G.S'.k G.n z')) (G.transportN A μ z')‖ ≤ _
+  obtain ⟨μ, rfl⟩ := G.τ.σ.surjective μ'
+  show ‖(g : ℂ) • Ad (Trt (SFCov.ups (hS G.S') G.S'.mT G.S'.k G.n z')) (G.transportN A (G.τ.σ μ) z')‖ ≤ _
   by_cases hz : ∃ z, upN (hS G.T) G.T.mT G.T.k G.n z ∈ G.X ∧ G.τn z = z'
   · obtain ⟨z, hzX, rfl⟩ := hz
     rw [G.transportN_τn A hzX μ, hTr z hzX]
     have h1 := norm_le_pi_norm (((g : ℂ) • transA G.S G.n Tr A) μ) z
     have h2 := norm_le_pi_norm ((g : ℂ) • transA G.S G.n Tr A) μ
     exact h1.trans h2
-  · have e : G.transportN A μ z' = 0 := by
+  · have e : G.transportN A (G.τ.σ μ) z' = 0 := by
       unfold transportN
       rw [dif_neg hz]
     rw [e, BlockAverageTransports.Ad_zero, smul_zero, norm_zero]

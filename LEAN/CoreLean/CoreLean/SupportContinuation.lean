@@ -16,9 +16,13 @@ of `𝒩` all of whose plaquettes are plaquettes of `𝒩` the current of `Ũ` i
 plaquettes are plaquettes of `W`, and otherwise none of them has a corner in `Ω₁` (the bond lies in the
 layer `0`) and `‖J(Ũ)(b)‖ ≤ 6N(α + 4α')η⁻³`.
 -/
-import CoreLean.BlockPartition
-import CoreLean.HessianBound
-import Mathlib.Algebra.Ring.Action.Pointwise.Finset
+module
+
+public import CoreLean.BlockPartition
+public import CoreLean.HessianBound
+public import Mathlib.Algebra.Ring.Action.Pointwise.Finset
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator Classical
 open Matrix Finset

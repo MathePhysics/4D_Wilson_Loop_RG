@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.GaugeGroup.Schur
+module
+
+public import CoreLean.WilsonLoop.GaugeGroup.Schur
+
+@[expose] public section
 
 /-!
 # The normalised characters of irreducible unitary representations

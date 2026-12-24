@@ -1,4 +1,8 @@
-import CoreLean.RetainedLinearisingPairExtension
+module
+
+public import CoreLean.RetainedLinearisingPairExtension
+
+@[expose] public section
 
 namespace CoreLean.Linearising.Data
 

@@ -1,7 +1,11 @@
-import CoreLean.SupW2
-import CoreLean.KindsBlockNorm0
-import CoreLean.WalkTA2
-import CoreLean.WalkW1Fields
+module
+
+public import CoreLean.SupW2
+public import CoreLean.KindsBlockNorm0
+public import CoreLean.WalkTA2
+public import CoreLean.WalkW1Fields
+
+@[expose] public section
 
 /-! # The supremum bounds of a walk term and of its differences
 

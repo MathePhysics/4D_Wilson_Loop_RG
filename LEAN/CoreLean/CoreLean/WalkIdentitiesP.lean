@@ -7,7 +7,11 @@ Lie algebra): with the projection `π` of the compression (the indicator of the 
 
 * `first_remainder_cube_P`, `first_remainder_G_P`.
 -/
-import CoreLean.WalkIdentities
+module
+
+public import CoreLean.WalkIdentities
+
+@[expose] public section
 
 open Finset
 

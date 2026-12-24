@@ -1,7 +1,11 @@
-import CoreLean.RetainedGlobalBounds
-import CoreLean.RetainedLandauDivergenceCutoff
-import CoreLean.HolderTransports
-import CoreLean.DeterminingBlockCutoff
+module
+
+public import CoreLean.RetainedGlobalBounds
+public import CoreLean.RetainedLandauDivergenceCutoff
+public import CoreLean.HolderTransports
+public import CoreLean.DeterminingBlockCutoff
+
+@[expose] public section
 
 /-! Global Hölder estimates for physical Dirichlet propagators. -/
 

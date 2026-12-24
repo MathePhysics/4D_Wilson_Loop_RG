@@ -1,7 +1,11 @@
-import CoreLean.WalkScalarDirichletMixedChain
-import CoreLean.WalkSignedDiff
-import CoreLean.WalkVectorDirichletCutoff
-import CoreLean.WalksGH
+module
+
+public import CoreLean.WalkScalarDirichletMixedChain
+public import CoreLean.WalkSignedDiff
+public import CoreLean.WalkVectorDirichletCutoff
+public import CoreLean.WalksGH
+
+@[expose] public section
 
 /-! Scalar walks in the block Hilbert–Schmidt norms. -/
 

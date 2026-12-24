@@ -1,8 +1,12 @@
-import CoreLean.WilsonLoop.Core.BlockAverageAnalytic
-import CoreLean.WilsonLoop.Core.FieldAverageAnalytic
-import CoreLean.WilsonLoop.Core.LevelAverage
-import CoreLean.WilsonLoop.Core.UnitAverageTrivial
-import CoreLean.WilsonLoop.GaugeGroup.LogChartAnalytic
+module
+
+public import CoreLean.WilsonLoop.Core.BlockAverageAnalytic
+public import CoreLean.WilsonLoop.Core.FieldAverageAnalytic
+public import CoreLean.WilsonLoop.Core.LevelAverage
+public import CoreLean.WilsonLoop.Core.UnitAverageTrivial
+public import CoreLean.WilsonLoop.GaugeGroup.LogChartAnalytic
+
+@[expose] public section
 
 /-!
 # The linear part of the averages at the trivial field

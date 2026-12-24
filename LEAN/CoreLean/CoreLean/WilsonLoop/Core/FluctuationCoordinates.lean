@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.Core.LieForm
-import CoreLean.WilsonLoop.Core.RealUnitAverage
-import CoreLean.WilsonLoop.Lattice.Glue
+module
+
+public import CoreLean.WilsonLoop.Core.LieForm
+public import CoreLean.WilsonLoop.Core.RealUnitAverage
+public import CoreLean.WilsonLoop.Lattice.Glue
+
+@[expose] public section
 
 /-!
 # The coordinates of the fluctuation

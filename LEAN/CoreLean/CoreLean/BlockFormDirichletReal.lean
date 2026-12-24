@@ -1,5 +1,9 @@
-import CoreLean.BlockFormDirichletLattice
-import CoreLean.SFTUReal
+module
+
+public import CoreLean.BlockFormDirichletLattice
+public import CoreLean.SFTUReal
+
+@[expose] public section
 
 /-! Reality of the Dirichlet block-form source follows from reality of the average on
 the compressed real fields. The transpose may be formed on the ambient complex space,
@@ -24,7 +28,7 @@ local notation "Gd" => GsD S hG d.inN d.log d.U d.aa d.ΩD (aC_ne S)
 local notation "Δ" => DeltaAD S hG d.inN d.log d.U d.aa d.ΩD (aC_ne S)
 
 omit [NeZero N] in
-private theorem wpair_real {ι : Type*} [Fintype ι] (r : ι → ℝ) (u v : ι → Mat)
+theorem wpair_real {ι : Type*} [Fintype ι] (r : ι → ℝ) (u v : ι → Mat)
     (hu : ∀ i, (u i).conjTranspose = u i) (hv : ∀ i, (v i).conjTranspose = v i) :
     (wpair (fun i => (r i : ℂ)) u v).im = 0 := by
   simp only [wpair_apply, Complex.im_sum, Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im,

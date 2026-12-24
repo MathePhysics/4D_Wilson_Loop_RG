@@ -1,5 +1,9 @@
-import CoreLean.LocalUnitsField
-import CoreLean.RetainedLandauDivergenceCommutator
+module
+
+public import CoreLean.LocalUnitsField
+public import CoreLean.RetainedLandauDivergenceCommutator
+
+@[expose] public section
 
 /-! # `lem:local-units`(iii): the bound of the unit `𝒰_□`
 

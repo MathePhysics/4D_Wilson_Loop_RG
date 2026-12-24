@@ -12,7 +12,11 @@ which reaches outside `□̃^2` has `d(y'', y') ≥ M/L³ - 2` (`dF_far_cube`); 
 
 * `exp_chain_far`, `diff_value_of`.
 -/
-import CoreLean.WalkCubeDistF
+module
+
+public import CoreLean.WalkCubeDistF
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

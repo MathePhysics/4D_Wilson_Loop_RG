@@ -1,5 +1,9 @@
-import CoreLean.WalkVectorDirichletHolderMixedUniform
-import CoreLean.WalkVectorDirichletMixedThreshold
+module
+
+public import CoreLean.WalkVectorDirichletHolderMixedUniform
+public import CoreLean.WalkVectorDirichletMixedThreshold
+
+@[expose] public section
 
 /-! The mixed clipped Green kernel at different input and output exponents. -/
 

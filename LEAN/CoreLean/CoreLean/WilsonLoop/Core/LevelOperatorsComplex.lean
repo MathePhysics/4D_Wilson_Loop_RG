@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.FieldComplexification
-import CoreLean.WilsonLoop.Core.LevelBlochTranslations
+module
+
+public import CoreLean.WilsonLoop.Core.FieldComplexification
+public import CoreLean.WilsonLoop.Core.LevelBlochTranslations
+
+@[expose] public section
 
 /-!
 # The operators of the levels at `U = 1` on the complex fields

@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.TraceHom
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.SchurOrthogonality
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.TraceHom
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.SchurOrthogonality
+
+@[expose] public section
 
 /-!
 # Haar integrals of traces: the convolution of characters

@@ -1,6 +1,9 @@
-import CoreLean.LABgArith
-import CoreLean.LAIII14
-import CoreLean.LAIII35
+module
+
+public import CoreLean.LAIII14
+public import CoreLean.LABgArith
+
+@[expose] public section
 
 /-! # The numbers of the background clauses of `prop:localised-action`
 

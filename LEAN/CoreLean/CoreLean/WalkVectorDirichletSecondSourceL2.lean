@@ -1,5 +1,9 @@
-import CoreLean.WalkVectorDirichletGreenSecondL2
-import CoreLean.SFL2DualGB
+module
+
+public import CoreLean.WalkVectorDirichletGreenSecondL2
+public import CoreLean.SFL2DualGB
+
+@[expose] public section
 
 /-! Transpose of an order-zero vector Green block row. -/
 

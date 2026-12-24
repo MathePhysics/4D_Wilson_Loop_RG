@@ -5,8 +5,12 @@ applies `JetCancellation` to `g(ε) = D𝔚(εB)[δB]` on the disc of the radius
 are the `p_m` (`cf_eq_jet`), `|g| ≤ 2^{12}(C_Φ/r)Φ⁰R⁴hα'` there (`D1_bound`), and `|g(ε)| ≤ εA` for
 `0 < ε ≤ min{1, r/(2^{12}Rhα)}` by `lem:near-cancellation` at `εB` (`DataBounds.smul`).
 -/
-import CoreLean.RetainedNearCancellation
-import CoreLean.JC3
+module
+
+public import CoreLean.RetainedNearCancellation
+public import CoreLean.JC3
+
+@[expose] public section
 
 open Matrix NormedSpace
 open scoped Matrix.Norms.L2Operator NNReal

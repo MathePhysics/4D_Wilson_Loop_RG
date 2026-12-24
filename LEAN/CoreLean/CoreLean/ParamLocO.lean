@@ -1,4 +1,8 @@
-import CoreLean.ParamLocN
+module
+
+public import CoreLean.ParamLocN
+
+@[expose] public section
 
 /-!
 # `prop:parameter-field`(iv): the geometry of a component

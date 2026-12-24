@@ -1,6 +1,10 @@
-import CoreLean.ParamFieldN
-import CoreLean.MW2f3a
-import CoreLean.WalkAverageCharts
+module
+
+public import CoreLean.ParamFieldN
+public import CoreLean.MW2f3a
+public import CoreLean.WalkAverageCharts
+
+@[expose] public section
 
 /-!
 # `prop:parameter-field`(vi): the covariance of the remainder of the constraint
@@ -31,12 +35,6 @@ local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 local notation "Fine" => Site (SequenceAverages.N0 S)
 local notation "logM" => fun W : (Matrix (Fin N) (Fin N) ℂ)ˣ => LogM (W : Matrix (Fin N) (Fin N) ℂ)
 
-omit [NeZero N] in
-/-- The site of the covariance of a layer average is the initial point of the bond. -/
-lemma uC_eq_initial (u : Fine → GLN) (b : SequenceIndex.LBond S) : SFCov.uC S u b = u (initialFine S b) := by
-  unfold SFCov.uC
-  rw [← ef_initialFine S b, ups_crd_ef S b.property.1 (initialFine_inLat S b)]
-
 /-- `Ad_W` is holomorphic. -/
 lemma analyticAt_Ad {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] {f : E → Mat} {x : E}
     (W : GLN) (hf : AnalyticAt ℂ f x) : AnalyticAt ℂ (fun y => Ad W (f y)) x := by
@@ -63,11 +61,11 @@ theorem Cseq_gauge_near (V : Config N (SequenceAverages.N0 S)) (u : Fine → GLN
         (crd S c.1.1 c.1.2.1) =
       Ad (u (initialFine S c)) (Bseq (hS S) S.mT S.k (fun _ => True) logM V (aC S • A) c.1.1 c.1.2.2
         (crd S c.1.1 c.1.2.1))
-    have hu := uC_eq_initial u c
+    have hu := CoreLean.WalkFamilies.uC_initialFine u c
     unfold SFCov.uC at hu
     rw [e, hA, hu]
   have hQ := SFCov.Qseq_gauge_chart S V u (fun l _ => hn l) A c hg hg'
-  rw [uC_eq_initial] at hQ
+  rw [CoreLean.WalkFamilies.uC_initialFine] at hQ
   simp only [RemainderLink.Cseq, RemainderLink.Lseq_apply, hR, hQ, Ad_sub, Ad_smul]
 
 /-- **The remainder on the rows of a set is covariant** on a preconnected set containing `0` on which both sides are

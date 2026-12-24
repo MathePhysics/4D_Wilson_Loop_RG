@@ -1,4 +1,8 @@
-import CoreLean.BGA1
+module
+
+public import CoreLean.BGA1
+
+@[expose] public section
 
 /-! # `lem:background-admissible`, BGA2: a regular field satisfies `eq:argument-regular`
 

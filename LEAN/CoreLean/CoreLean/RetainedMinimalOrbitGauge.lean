@@ -1,5 +1,9 @@
-import CoreLean.RetainedMinimalOrbitComparisonStatement
-import CoreLean.RetainedVariationalAveraging
+module
+
+public import CoreLean.RetainedMinimalOrbitComparisonStatement
+public import CoreLean.RetainedVariationalAveraging
+
+@[expose] public section
 
 /-! The common axial and covariance chart used in the global proof. -/
 namespace CoreLean.RetainedVariational

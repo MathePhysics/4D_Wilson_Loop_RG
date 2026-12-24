@@ -1,6 +1,10 @@
-import CoreLean.RetainedAdmissibleChartDomain
-import CoreLean.RetainedCloseTransports
-import CoreLean.RelAvgLie
+module
+
+public import CoreLean.RetainedAdmissibleChartDomain
+public import CoreLean.RetainedCloseTransports
+public import CoreLean.RelAvgLie
+
+@[expose] public section
 
 /-! Real admissible factors, obtained from the close transport theorem. -/
 
@@ -262,7 +266,7 @@ theorem gchainV_real_of_local_chart (G : GaugeGroup N) (hGc : IsClosed G.mats) (
       change g l (up h m k l (img h (base (l + 1)) (l + 1) x)) *
         siteFactor (V l) (B l) (up h m k l (img h (base (l + 1)) (l + 1) x)) h ∈ _
       rw [hUp l hlt x hx]
-      exact G.carrier.mul_mem (ihg x (lat_succ_le hx) (rg_mono hR)) hStep
+      exact G.carrier.mul_mem (ihg x (CoreLean.AxialStraightLattice.lat_le hx) (rg_mono hR)) hStep
 
 private lemma chart_anchor (h n : ℕ) : RB h n 0 n 0 0 := by
   have hH : Hw h n n = 0 := by simp [Hw]
@@ -382,7 +386,7 @@ theorem admissibleFactors_and_domains_of_real_of_local_plaquettes (G : GaugeGrou
       rw [img, show qt h j 0 = 0 by funext σ; simp [qt], ofs_zero, hBasej]
     have hAnchor : RB h n 0 (j + 1) 0 0 := chart_anchor h n
     have hGFactor : (F j).2 z ∈ G.carrier := by
-      have hx₀ := lat_succ_le hAnchor.1
+      have hx₀ := CoreLean.AxialStraightLattice.lat_le hAnchor.1
       have hx₁ := rg_mono hAnchor.2.1
       have he := hp.2.2.2 j (Nat.le_succ _) 0 hx₀ hx₁
       change (F j).2 (img h (base j) j 0) = _ at he

@@ -1,8 +1,12 @@
-import CoreLean.BlockExtensionCut
-import CoreLean.WalkScalarDirichletFrame
-import CoreLean.RetainedAdmissiblePairTransports
-import CoreLean.WalkUnitsL2W
-import CoreLean.WalkFBound
+module
+
+public import CoreLean.BlockExtensionCut
+public import CoreLean.WalkScalarDirichletFrame
+public import CoreLean.RetainedAdmissiblePairTransports
+public import CoreLean.WalkUnitsL2W
+public import CoreLean.WalkFBound
+
+@[expose] public section
 
 /-! # The frame of a cube of a walk of `G'`
 
@@ -133,9 +137,9 @@ theorem cut_extension2 (G : GaugeGroup N) (hG : G.LieInput) (hM4 : 4 ≤ S.L ^ S
   · -- the values in `𝔤^c`
     intro μ x
     have hXm : X μ x ∈ G.lieC := by
-      rw [hX]; exact (G.lieCSubmodule hG).smul_mem _ (AverageHolo.Ad_lieC (hv x) (hA'' μ x))
+      rw [hX]; exact (G.lieCSubmodule hG).smul_mem _ (CoreLean.GaugeGroup.Ad_mem_lieC_of_mem (hv x) (hA'' μ x))
     have hYm : Y μ x ∈ G.lieC := by
-      rw [hY]; exact (G.lieCSubmodule hG).smul_mem _ (AverageHolo.lie_subset_lieC' (hA μ x))
+      rw [hY]; exact (G.lieCSubmodule hG).smul_mem _ (CoreLean.GaugeGroup.lie_subset_lieC (hA μ x))
     exact psi_mem hG hXm hYm (by linarith [(hsmall μ x).1, (hsmall μ x).2])
   · -- the vanishing outside `□̃^{K+1}`
     intro μ x hx
@@ -346,7 +350,7 @@ theorem frame_cfg (G : GaugeGroup N) (hG : G.LieInput) (hM4 : 4 ≤ S.L ^ S.mM) 
       have h6 : dist (S.ef x) c ≤ (((5 + 1 : ℕ) : ℝ) + 1) * sM S j := hx6
       push_cast at h6; linarith
     refine ⟨(1 : Config N (SequenceAverages.N0 S)).gauge w, fun μ x => Ad (w x) (B μ x), 0, v, hv,
-      fun μ x => G.zero_mem_lie, fun μ x => AverageHolo.Ad_lieC (hw x) (hB μ x), ?_, ?_, ?_, ?_⟩
+      fun μ x => G.zero_mem_lie, fun μ x => CoreLean.GaugeGroup.Ad_mem_lieC_of_mem (hw x) (hB μ x), ?_, ?_, ?_, ?_⟩
     · intro μ x _ _
       rw [hV]
       show _ = _ * (w x * 1 * (w (x + unit _ μ))⁻¹)
@@ -402,7 +406,7 @@ theorem frame_cfg (G : GaugeGroup N) (hG : G.LieInput) (hM4 : 4 ≤ S.L ^ S.mM) 
           _ = 27 * (S.L : ℝ) ^ 4 * (α + α₁) := by ring
   · -- the structure `V = e^{ia₀A}U₀`
     refine ⟨(1 : Config N (SequenceAverages.N0 S)).gauge w, fun μ x => Ad (w x) (B μ x),
-      fun μ x => ?_, fun μ x => AverageHolo.Ad_lieC (hw x) (hB μ x), fun μ x => ?_, fun μ x => ?_,
+      fun μ x => ?_, fun μ x => CoreLean.GaugeGroup.Ad_mem_lieC_of_mem (hw x) (hB μ x), fun μ x => ?_, fun μ x => ?_,
       fun μ ν x => ?_, fun μ x hx => ?_⟩
     · show w x * 1 * (w (x + unit _ μ))⁻¹ ∈ G.carrier
       exact G.carrier.mul_mem (G.carrier.mul_mem (hw x) G.carrier.one_mem) (G.carrier.inv_mem (hw _))

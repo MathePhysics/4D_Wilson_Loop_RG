@@ -1,4 +1,8 @@
-import CoreLean.SA2e
+module
+
+public import CoreLean.SA2e
+
+@[expose] public section
 
 /-! # `lem:space-admissible`, SA2f: the size of the second entry on `□̃⁹`
 

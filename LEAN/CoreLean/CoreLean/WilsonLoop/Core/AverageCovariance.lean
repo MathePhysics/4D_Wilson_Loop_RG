@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.Core.FieldAverageDomain
+module
+
+public import CoreLean.WilsonLoop.Core.FieldAverageDomain
+
+@[expose] public section
 
 /-!
 # The gauge covariance of the average
@@ -90,11 +94,11 @@ theorem avg_covariant_of_conj {S : Subgroup GLN} {inN : GLN → Prop} {log : GLN
     have hb : beta log (fun x Γ ↦ um * g x Γ * (ux x)⁻¹) (fun x ↦ ux x * h x * (ux' x)⁻¹)
         (fun x Γ' ↦ up * g' x Γ' * (ux' x)⁻¹) (um * k * up⁻¹) = Ad um (beta log g h g' k) := by
       unfold beta
-      rw [Ad_sum]
+      rw [CoreLean.Ad_sum]
       refine Finset.sum_congr rfl fun x _ ↦ ?_
-      rw [Ad_sum]
+      rw [CoreLean.Ad_sum]
       refine Finset.sum_congr rfl fun Γ _ ↦ ?_
-      rw [Ad_sum]
+      rw [CoreLean.Ad_sum]
       refine Finset.sum_congr rfl fun Γ' _ ↦ ?_
       rw [hloop, hlog um hum _ (hin x Γ Γ'), Ad_smul, Ad_smul]
     rw [hb, ← Ad_smul, ← expU_conj]
@@ -120,7 +124,7 @@ theorem inBall_conj {g : GLN} (hg : (g : Mat) ∈ unitaryGroup (Fin N) ℂ)
 (`CoreLean.LogM_conj`). -/
 theorem logU_conj (g W : GLN) : logU (g * W * g⁻¹) = Ad g (logU W) := by
   unfold logU
-  rw [Units.val_mul, Units.val_mul, ← LogM_conj]
+  rw [Units.val_mul, Units.val_mul, ← CoreLean.LogM_Ad]
   rfl
 
 /-- **The ball `‖W - 1‖ ≤ r` is invariant under the inversion of a unitary matrix**

@@ -1,4 +1,8 @@
-import CoreLean.ParamMonoD
+module
+
+public import CoreLean.ParamMonoD
+
+@[expose] public section
 
 /-!
 # The function with parameters does not depend on the set with which it is formed, E: the fixed point and the solution

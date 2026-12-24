@@ -1,5 +1,9 @@
-import CoreLean.RetainedMinimalOrbitUniform
-import CoreLean.RetainedCriticalRegularUniform
+module
+
+public import CoreLean.RetainedMinimalOrbitUniform
+public import CoreLean.RetainedCriticalRegularUniform
+
+@[expose] public section
 
 /-! The minimal orbit on the common grid. -/
 

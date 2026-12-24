@@ -1,6 +1,10 @@
-import CoreLean.RetainedDivergenceOperators
-import CoreLean.RetainedPotentialFormula
-import CoreLean.RetainedLinearisingStatement
+module
+
+public import CoreLean.RetainedDivergenceOperators
+public import CoreLean.RetainedPotentialFormula
+public import CoreLean.RetainedLinearisingStatement
+
+@[expose] public section
 
 /-! Fixed points for the two retained potentials at a divergence-form pair. -/
 

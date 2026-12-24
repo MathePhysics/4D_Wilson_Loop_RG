@@ -1,4 +1,8 @@
-import CoreLean.ParameterExpansion
+module
+
+public import CoreLean.ParameterExpansion
+
+@[expose] public section
 
 /-!
 # The term `f_σ` depends only on `f` at the points which vanish outside `σ`

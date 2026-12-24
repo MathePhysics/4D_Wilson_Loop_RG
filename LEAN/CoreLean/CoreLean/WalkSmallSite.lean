@@ -5,8 +5,12 @@ closed cells of the grid of the scale `j + 1` and no site lies on the boundary o
 
 * `site_of_walkCube`.
 -/
-import CoreLean.WalkTheorem
-import CoreLean.WalkSmallWide
+module
+
+public import CoreLean.WalkTheorem
+public import CoreLean.WalkSmallWide
+
+@[expose] public section
 
 open Set
 

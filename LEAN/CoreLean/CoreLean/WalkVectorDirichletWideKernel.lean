@@ -1,6 +1,10 @@
-import CoreLean.WalkDirichletRegularity
-import CoreLean.WalkBondAd
-import CoreLean.WalkVectorDirichletProjectionContribution
+module
+
+public import CoreLean.WalkDirichletRegularity
+public import CoreLean.WalkBondAd
+public import CoreLean.WalkVectorDirichletProjectionContribution
+
+@[expose] public section
 
 /-! Wide-field data for the retained vector walk kernels. -/
 
@@ -67,7 +71,7 @@ theorem retained_vector_walk_frame_of_boundary
       exact hAc μ x hx
     · change truncD S D A μ x ∈ G.lieC
       rw [truncD_of_not_mem hx]
-      exact AverageHolo.lie_subset_lieC' G.zero_mem_lie
+      exact CoreLean.GaugeGroup.lie_subset_lieC G.zero_mem_lie
   have hAgree (μ : Fin 4) (x : Site (SequenceAverages.N0 S)) (hx : x ∈ nearD S D) :
       U μ x = V μ x := by
     change U μ x = expU (Complex.I • truncD S D A μ x) * U₀ μ x

@@ -1,5 +1,9 @@
-import CoreLean.RetainedAdmissiblePrincipalRepresentative
-import CoreLean.RetainedAdmissiblePrincipalGroup
+module
+
+public import CoreLean.RetainedAdmissiblePrincipalRepresentative
+public import CoreLean.RetainedAdmissiblePrincipalGroup
+
+@[expose] public section
 
 /-! Real and complexified group membership of the principal-log representative. -/
 

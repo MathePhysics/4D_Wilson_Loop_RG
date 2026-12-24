@@ -16,7 +16,11 @@ constraint forms at `𝐔 = e^{iX}` and at `id` (the input `hQ` of `SFVectorConj
   `pair1V_constraintOp`, `pair1V_constraintOp_QBUc` (`⟨B^*, Q^*𝖺Q C⟩ = 𝖺a₀^{-2}QBUc(B, C)`), and
   **`constraintOp_hQ`**: the inputs `hQ`, `hQ0` of `decay_U` for `Q_𝖺 = a₀²𝖺^{-1}·constraintOp(e^{iX}, 𝖺)`.
 -/
-import CoreLean.SFConstraintComp
+module
+
+public import CoreLean.SFConstraintComp
+
+@[expose] public section
 
 open Finset
 open scoped Matrix.Norms.L2Operator

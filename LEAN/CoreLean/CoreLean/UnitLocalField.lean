@@ -8,7 +8,11 @@
   `X(c) = Ψ(Ψ(ζ(c₋), X_n(c)), -Ad_{V(c)}ζ(c₊))` satisfies `‖X(c)‖ ≤ (6C'₂ + 8)α₁ = C_avα₁` (`average_exponent`), the
   adjoint action of the unitary `V(c)` preserving the norm (here: any `Z` with `‖Z‖ ≤ C'₂α₁` in its place).
 -/
-import CoreLean.Psi
+module
+
+public import CoreLean.Psi
+
+@[expose] public section
 
 open Matrix NormedSpace
 open scoped Matrix.Norms.L2Operator

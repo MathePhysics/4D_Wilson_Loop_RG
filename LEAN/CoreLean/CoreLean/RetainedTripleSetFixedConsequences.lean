@@ -1,5 +1,9 @@
-import CoreLean.RetainedTripleSetFixedAnalytic
-import CoreLean.RetainedTripleFixedValues
+module
+
+public import CoreLean.RetainedTripleSetFixedAnalytic
+public import CoreLean.RetainedTripleFixedValues
+
+@[expose] public section
 
 /-! The forced fixed point and its analytic response to both inputs. -/
 

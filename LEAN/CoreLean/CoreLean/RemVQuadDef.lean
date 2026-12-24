@@ -1,7 +1,11 @@
-import CoreLean.RemLocalIFinal
-import CoreLean.RemCubeSigma
-import CoreLean.RemVCongr
-import CoreLean.RemJacQuad
+module
+
+public import CoreLean.RemLocalIFinal
+public import CoreLean.RemCubeSigma
+public import CoreLean.RemVCongr
+public import CoreLean.RemJacQuad
+
+@[expose] public section
 
 /-! # The local terms of the remainder at a quadruple
 

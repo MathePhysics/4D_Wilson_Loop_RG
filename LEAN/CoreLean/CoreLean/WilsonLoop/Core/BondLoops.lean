@@ -1,6 +1,10 @@
-import CoreLean.AverageCanonical
-import CoreLean.RelativeAverageDefs
-import CoreLean.RelativeAverageLinear
+module
+
+public import CoreLean.AverageCanonical
+public import CoreLean.RelativeAverageDefs
+public import CoreLean.RelativeAverageLinear
+
+@[expose] public section
 
 /-!
 # The loops of a bond lie in a set

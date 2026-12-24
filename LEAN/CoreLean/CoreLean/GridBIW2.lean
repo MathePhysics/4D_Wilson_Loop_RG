@@ -1,4 +1,8 @@
-import CoreLean.GridBIW1
+module
+
+public import CoreLean.GridBIW1
+
+@[expose] public section
 
 /-! # The local operators `F_□` and the local inverses `Γ_□` of `lem:block-inverse-walks` under grid maps
 
@@ -102,7 +106,7 @@ theorem Fsh_transport (hsm : 2 * (RW + 9 + 1) * G.S.L ^ (G.mw + G.n) ≤ Sequenc
     {Φ : Quad G.T N} {Φ' : Quad G.T' N} {q : Cube G.T G.hM G.hR} (hq : G.CubeOK Φ.U Φ'.U q) (hg : G.Good q)
     (h32 : enl q (32 * G.T.L) ⊆ G.X) (h32' : enl (G.cm q) (32 * G.T.L) ⊆ G.τ.map '' G.X)
     (hΦ : WalkFamilies.Admissible G.hD RW 𝔔 (enl q (32 * G.T.L)) Φ)
-    (hE : Φ'.EqOn (G.τ.transportQuad (enl q (32 * G.T.L)) Φ) (G.τ.map '' enl q (32 * G.T.L)))
+    (hE : G.τ.QuadCorr (enl q (32 * G.T.L)) Φ Φ')
     (hs : Summable fun ι : Isq G.hD RW ωY q => Aterm G.hD hG m KY ι.1 Φ)
     (hs' : Summable fun ι' : Isq G.hD' RW ωY' (G.cm q) => Aterm G.hD' hG m KY' ι'.1 Φ') (f : LBond G.T → Mat) :
     Fsh G.hD' RW hG m KY' ωY' (G.cm q) Φ' (G.transportD f) = G.transportD (Fsh G.hD RW hG m KY ωY q Φ f) := by
@@ -138,7 +142,7 @@ theorem Fsh_transport (hsm : 2 * (RW + 9 + 1) * G.S.L ^ (G.mw + G.n) ≤ Sequenc
       Aterm G.hD' hG m KY' (eI ι).1 Φ' (G.transportD g) = G.transportD (Aterm G.hD hG m KY ι.1 Φ g) := fun ι g => by
     have hsub : (Awalk G.hD RW ωY ι.1).X ⊆ enl q (32 * G.T.L) := ι.2
     refine (he ⟨ι.1, hdom ι⟩).2 Φ Φ' (admissible_mono hΦ hsub) ?_ g
-    exact Quad.EqOn.trans' (hE.mono (Set.image_mono hsub)) (G.τ.transportQuad_eqOn hsub (hsub.trans h32) Φ)
+    exact hE.mono hsub (hsub.trans h32)
   -- the series
   set g := restrBonds (biSsq G.hD q) f with hgdef
   have hq1 := hq.1
@@ -168,7 +172,7 @@ theorem Γsh_transport (hsm : 2 * (RW + 9 + 1) * G.S.L ^ (G.mw + G.n) ≤ Sequen
     {Φ : Quad G.T N} {Φ' : Quad G.T' N} {q : Cube G.T G.hM G.hR} (hq : G.CubeOK Φ.U Φ'.U q) (hg : G.Good q)
     (h32 : enl q (32 * G.T.L) ⊆ G.X) (h32' : enl (G.cm q) (32 * G.T.L) ⊆ G.τ.map '' G.X)
     (hΦ : WalkFamilies.Admissible G.hD RW 𝔔 (enl q (32 * G.T.L)) Φ)
-    (hE : Φ'.EqOn (G.τ.transportQuad (enl q (32 * G.T.L)) Φ) (G.τ.map '' enl q (32 * G.T.L)))
+    (hE : G.τ.QuadCorr (enl q (32 * G.T.L)) Φ Φ')
     (hs : Summable fun ι : Isq G.hD RW ωY q => Aterm G.hD hG m KY ι.1 Φ)
     (hs' : Summable fun ι' : Isq G.hD' RW ωY' (G.cm q) => Aterm G.hD' hG m KY' ι'.1 Φ') (f : LBond G.T → Mat) :
     Γsh G.hD' RW hG m KY' ωY' (G.cm q) Φ' (G.transportD f) = G.transportD (Γsh G.hD RW hG m KY ωY q Φ f) := by

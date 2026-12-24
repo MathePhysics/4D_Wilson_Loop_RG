@@ -1,5 +1,9 @@
-import CoreLean.PairDirichletQuadratic
-import CoreLean.SFVectorN
+module
+
+public import CoreLean.PairDirichletQuadratic
+public import CoreLean.SFVectorN
+
+@[expose] public section
 
 /-! The block neighbourhood of the quadratic Landau correction. -/
 

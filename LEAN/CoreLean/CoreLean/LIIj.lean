@@ -1,4 +1,8 @@
-import CoreLean.LIIi
+module
+
+public import CoreLean.LIIi
+
+@[expose] public section
 
 /-! # `lem:layer-pair`(ii), LIIj: `k̄` agrees with `k` on the determining set
 
@@ -22,11 +26,6 @@ open Lattices SeqDom SequenceAverages SequenceIndex SequenceOperators LatticePat
 variable {N : ℕ} [NeZero N]
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
-private theorem cell_self' (S : SeqDom) (j : ℕ) (x : Tor (ellT S.L S.mT)) :
-    x ∈ Δ S.L S.k S.mT j x := by
-  rw [Δ, mem_cell, sub_self, norm_zero]
-  exact div_nonneg (Lattices.sp_pos S.Lpos _).le (by norm_num)
-
 /-- **`k̄(y) = k(y)` at a point of `T^{(j)}` outside `Ω_{j+1}`.** -/
 theorem blockConst_layer_point (T : SeqDom) (k : Site (SequenceAverages.N0 T) → Matˣ) {j : ℕ} (hjk : j ≤ T.k)
     {y : Tor (ellT T.L T.mT)} (hy : y ∈ T.TL j) (hnot : y ∉ T.Ω (j + 1)) :
@@ -46,7 +45,7 @@ theorem blockConst_layer_point (T : SeqDom) (k : Site (SequenceAverages.N0 T) �
     rw [← hex]; exact T.toDomSeq.not_mem_sc_succ x
   have hdet : (j0, y) ∈ T.detSet := ⟨hj0.trans hjk, ⟨⟨hΩ, hTL⟩, hnot0⟩⟩
   have hp : T.ef x ∈ T.Δy (j0, y) := by
-    rw [hex]; exact T.mem_Δy.mpr ⟨cell_self' T j0 y, hy0⟩
+    rw [hex]; exact T.mem_Δy.mpr ⟨CoreLean.RetainedGauge.cell_self T j0 y, hy0⟩
   unfold blockConst
   rw [determiningBlockOfFine_eq T x ⟨(j0, y), hdet⟩ hp]
 

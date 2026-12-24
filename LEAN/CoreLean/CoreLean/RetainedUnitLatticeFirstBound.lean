@@ -1,4 +1,8 @@
-import CoreLean.RetainedUnitLatticeG2Bound
+module
+
+public import CoreLean.RetainedUnitLatticeG2Bound
+
+@[expose] public section
 
 /-! # `thm:unit-lattice`(ii), (E4): the first term of the matrix
 

@@ -9,8 +9,12 @@
   the cochain on it; `circ_boxC`, `Bsum_boxC`, `cross_boxC`: its circulations, its bonds inside the blocks, and its
   crossing bonds as sums over `T`.
 -/
-import CoreLean.CochainPair
-import CoreLean.SFComponentsFine
+module
+
+public import CoreLean.CochainPair
+public import CoreLean.SFComponentsFine
+
+@[expose] public section
 
 open Finset
 

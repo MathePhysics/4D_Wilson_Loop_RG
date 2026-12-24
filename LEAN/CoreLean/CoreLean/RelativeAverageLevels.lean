@@ -11,7 +11,11 @@ The proof's paragraph "The gauge fields `U_l`": the plaquettes of `U_l = M^l(U)`
   regions of the bond.
 * `plaq_levels`: the plaquette bound of the levels.
 -/
-import CoreLean.RelativeAverageOrder
+module
+
+public import CoreLean.RelativeAverageOrder
+
+@[expose] public section
 
 open Matrix NormedSpace Filter Topology Metric
 open scoped Matrix.Norms.L2Operator
@@ -35,14 +39,6 @@ lemma Hw_add (h nl l m : ℕ) : Hw h nl m = Hw h nl l + Hw h l m := by
   have e2 := two_Hw h nl l
   have e3 := two_Hw h l m
   omega
-
-/-- The sites of the sub-hierarchy based at the site of a point `x` of the level `l`: for `m ≤ l`,
-`img (img x) x' = img (x + x')` on the torus of the level `m`. -/
-lemma img_img {n : ℕ} [NeZero n] {h m : ℕ} (y : Site n) {x x' : Fin 4 → ℤ} (hx : Lat (Lz h) m x)
-    (hx' : Lat (Lz h) m x') : img h (img h y m x) m x' = img h y m (x + x') := by
-  conv_rhs => rw [qt_spec hx']
-  rw [← img_add y hx]
-  rfl
 
 /-- The region of the level `m` of the sub-hierarchy of the plaquette `p_{μ'ν'}(x)` of the level `l`, whose corners
 lie in the region of the level `l`, lies in the region of the level `m` of the bond. -/
@@ -111,7 +107,7 @@ theorem plaq_levels_active (G : GaugeGroup N) (hG : IsClosed G.mats) (hN : 1 ≤
     intro m hm ρ x' hx' q0 q1
     have hm1 : m + 1 ≤ l := hm
     simp only [hbase']
-    rw [img_img (base (m + 1)) (hxm (m + 1) hm1) hx', img_img (base m) (hxm m (by omega)) (lat_succ_le hx')]
+    rw [CoreLean.AxialRegular.img_img (base (m + 1)) (hxm (m + 1) hm1) hx', CoreLean.AxialRegular.img_img (base m) (hxm m (by omega)) (CoreLean.AxialStraightLattice.lat_le hx')]
     have e : x + (x' + Lz h ^ (m + 1) • Pi.single ρ 1) = x + x' + Lz h ^ (m + 1) • Pi.single ρ 1 := by
       rw [add_assoc]
     refine hrel m (by omega) ρ (x + x') ?_ (rg_sub hm1 hl r0 r1 r2 q0) ?_
@@ -120,7 +116,7 @@ theorem plaq_levels_active (G : GaugeGroup N) (hG : IsClosed G.mats) (hN : 1 ≤
   · -- the plaquettes of the level `0` of the sub-hierarchy
     intro μ'' ν'' x' ⟨hx', q0, q1, q2, q3⟩
     simp only [hbase']
-    rw [img_img (base 0) (hxm 0 (Nat.zero_le _)) hx']
+    rw [CoreLean.AxialRegular.img_img (base 0) (hxm 0 (Nat.zero_le _)) hx']
     have hb := hbase μ'' ν'' (x + x') (fun σ => dvd_add (hxm 0 (Nat.zero_le _) σ) (hx' σ))
       (rg_sub (Nat.zero_le _) hl r0 r1 r2 q0)
       (by have := rg_sub (Nat.zero_le _) hl r0 r1 r2 q1; simpa [add_assoc] using this)
@@ -232,7 +228,7 @@ theorem avgM_eq_avgB (G : GaugeGroup N) (hG : IsClosed G.mats) (h : ℕ) (μ : F
         show ‖((expU (Complex.I • X ρ z) * oneC (N := N) ρ z : GLN) : Mat) - 1‖ ≤ rl
         simp only [oneC, mul_one]
         have hXz : ‖Complex.I • X ρ z‖ ≤ ‖X‖ := by
-          rw [norm_I_smul']; exact (norm_le_pi_norm (X ρ) z).trans (norm_le_pi_norm X ρ)
+          rw [CoreLean.norm_I_smul]; exact (norm_le_pi_norm (X ρ) z).trans (norm_le_pi_norm X ρ)
         have h1 := (BakerCampbellHausdorff.norm_exp_sub_one_le ℂ (Complex.I • X ρ z)).trans
           (exp_sub_one_le_two_mul (norm_nonneg _) hXz (hX8.trans (by norm_num)))
         have hKcl := hKc rl hc3
@@ -275,7 +271,7 @@ lemma box_plaq {n : ℕ} [NeZero n] {h nl l : ℕ} (hn : 4 * h + 4 ≤ n) {μ ρ
     ∃ x', Lat (Lz h) l x' ∧ Rg h nl μ l x' ∧ Rg h nl μ l (x' + Lz h ^ l • Pi.single μ' 1) ∧
       Rg h nl μ l (x' + Lz h ^ l • Pi.single ν' 1) ∧ z = img h y l x' := by
   obtain ⟨m, hm, hm1, hm2, -, rfl⟩ := plaqIn_box hn (img h y l x) ρ ρ μ' ν' z hz
-  have hxl := lat_succ_le hx
+  have hxl := CoreLean.AxialStraightLattice.lat_le hx
   have e : ∀ w : Fin 4 → ℤ, x + Lz h ^ l • m + Lz h ^ l • w = x + Lz h ^ l • (m + w) := fun w => by
     rw [smul_add, add_assoc]
   refine ⟨x + Lz h ^ l • m, lat_add_smul hxl m, rg_of_bond h0 h1 hm, ?_, ?_, ?_⟩
@@ -323,7 +319,7 @@ theorem levels_plaq_active (G : GaugeGroup N) (hG : IsClosed G.mats) (hN : 1 ≤
     by_cases hμν : μ' = ν'
     · subst hμν
       rw [plaq_self, Units.val_one, sub_self]
-      have : hs (0 : Mat) = 0 := hs_zero'
+      have : hs (0 : Mat) = 0 := CoreLean.SupportCont.hs_zero
       rw [this]; positivity
     -- the averages below the level `l` agree
     refine hPL h hh nl μ nn hn base U hU (offP h) (ordG h) (by simp [Pts]) (fun x => card_ords_pos _)
@@ -921,7 +917,7 @@ theorem order_v_gauge (h : ℕ) :
     obtain ⟨hpl, hA⟩ := hdat l hll ρ x hx q0 q1
     obtain ⟨hV, hD⟩ := hVD l hll ρ x hx q0 q1
     set y := img h (base l) l x
-    have hxl := lat_succ_le hx
+    have hxl := CoreLean.AxialStraightLattice.lat_le hx
     -- `V_l = 𝐔` on the box
     have hbox : ∀ ν z, (Bm y h z ∨ Bp y h ρ z) → (Bm y h (z + unit (nn l) ν) ∨ Bp y h ρ (z + unit (nn l) ν)) →
         V l ν z = moveC (U l) (A' l) ν z := fun ν z h1 h2 => by
@@ -1702,7 +1698,7 @@ theorem relLog_cov_core (h : ℕ) (μ : Fin 4) :
   rw [hcov]
   have e : ((u y * relAvg W B y μ h * (u y)⁻¹ : GLN) : Mat) = Ad (u y) ((relAvg W B y μ h : GLN) : Mat) := by
     simp only [Ad, Units.val_mul]
-  rw [e, LogM_conj, Ad_smul]
+  rw [e, CoreLean.LogM_Ad, Ad_smul]
 
 
 /-- **`prop:relative-average-order`(v), the covariance of the forms and of `C_n`**: under the per-level hypotheses,

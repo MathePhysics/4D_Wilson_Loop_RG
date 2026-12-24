@@ -1,6 +1,10 @@
-import CoreLean.RetainedDivergenceOperators
-import CoreLean.RetainedPairMovedPlaquettes
-import CoreLean.RetainedLandauOperatorsComplexAverage
+module
+
+public import CoreLean.RetainedDivergenceOperators
+public import CoreLean.RetainedPairMovedPlaquettes
+public import CoreLean.RetainedLandauOperatorsComplexAverage
+
+@[expose] public section
 
 /-! Uniform choices for the retained divergence-form pair operators. -/
 

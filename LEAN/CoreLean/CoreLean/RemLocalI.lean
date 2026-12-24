@@ -1,5 +1,9 @@
-import CoreLean.RemEgT2
-import CoreLean.RemCubeLift
+module
+
+public import CoreLean.RemEgT2
+public import CoreLean.RemCubeLift
+
+@[expose] public section
 
 /-! # `lem:remainder-local`(i): `𝐏^{(n)}(g; A) = Σ_Y(𝐕_g(Y; A) + 𝐕_J(Y; A))`
 

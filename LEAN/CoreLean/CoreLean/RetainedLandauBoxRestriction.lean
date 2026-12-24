@@ -1,4 +1,8 @@
-import CoreLean.RetainedLandauBoxRegular
+module
+
+public import CoreLean.RetainedLandauBoxRegular
+
+@[expose] public section
 
 /-! Restrict the auxiliary torus gauge and its estimates to the covering box. -/
 

@@ -5,7 +5,11 @@ levels take values in `G` on the regions and have small plaquettes there (`block
 `𝐔 = e^{iX}` for a regular field `X` with values in `𝔤` (`Wf_mem_G`). This is the input of the positivity in
 `thm:small-field`(i): the transports are unitary.
 -/
-import CoreLean.SFCovDischarge
+module
+
+public import CoreLean.SFCovDischarge
+
+@[expose] public section
 
 open Finset Matrix
 open scoped Matrix.Norms.L2Operator
@@ -58,7 +62,7 @@ theorem block_transports_mem_G_region (G : GaugeGroup N) (hG : IsClosed G.mats) 
         trans (V l) z₀ h (p 0) * WB h nn base V l (y + Lz h ^ l • offP h (p 0)) (Fin.tail p) := by
       simp only [WB, hb]
     rw [hWdef]
-    exact G.carrier.mul_mem hstep (ih hll.le (y + Lz h ^ l • offP h (p 0)) (lat_add_smul (lat_succ_le hy) _)
+    exact G.carrier.mul_mem hstep (ih hll.le (y + Lz h ^ l • offP h (p 0)) (lat_add_smul (CoreLean.AxialStraightLattice.lat_le hy) _)
       (rg_site hR (p 0)) (Fin.tail p))
 
 end RelativeAverage
@@ -127,7 +131,7 @@ theorem Wf_mem_G (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : GaugeGroup N)
   have hW := hmem j 0 (MultiscaleAverages.nn h S.mT S.k) hn base (fun _ => RelativeAverage.oneC)
     (fun a => LevelsBridge.Bchain h S.mT S.k a) (fun a => LevelsBridge.gchain h S.mT S.k a) Wfa (fun _ => 0) c 0
     (fun _ _ _ => G.carrier.one_mem)
-    (fun l hl ρ x' hx' _ _ => ⟨fun μ' ν' z _ => by simp [LevelsBridge.plaq_oneC, RegularAverages.hs_zero'],
+    (fun l hl ρ x' hx' _ _ => ⟨fun μ' ν' z _ => by simp [LevelsBridge.plaq_oneC, CoreLean.SupportCont.hs_zero],
       (RelativeAverage.avgM_oneC _ _ _).symm, fun a =>
         ⟨LevelsBridge.mpow_level h S.mT S.k _ (c0Of S hlat) j l hl (hlt l hl) ρ x' hx', by
           show RelativeAverage.relLog RelativeAverage.oneC (LevelsBridge.Bchain h S.mT S.k a l)
@@ -246,7 +250,7 @@ theorem Wf_mem_G (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : GaugeGroup N)
       · obtain ⟨x'', hx'', s0, s1, rfl⟩ := RelativeAverage.box_site (hn l) (base l) hx h0 h1 hb
         exact hexp l hl.le ν x'' hx'' s0 s1
       · simp only [Units.val_one, sub_self]
-        rw [RegularAverages.hs_zero']
+        rw [CoreLean.SupportCont.hs_zero]
         have := Real.add_one_le_exp (Ko * t')
         have : 0 ≤ Ko * t' := by positivity
         linarith
@@ -381,7 +385,7 @@ theorem Gp_pos_torus (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : GaugeGrou
   refine ⟨min c c', lt_min hc hc', fun S hSL hRM hn hGG X α₁ η δ H hRMb hRMs4 hsmallT hXr hαc lam hl hl0 => ?_⟩
   subst hSL
   have ha : ((SequenceAverages.a0 S : ℝ) : ℂ) ≠ 0 := Complex.ofReal_ne_zero.2 (SequenceAverages.a0_pos S).ne'
-  have hXc : ∀ μ x, X μ x ∈ G.lieC := fun μ x => AverageHolo.lie_subset_lieC' (hXr μ x)
+  have hXc : ∀ μ x, X μ x ∈ G.lieC := fun μ x => CoreLean.GaugeGroup.lie_subset_lieC (hXr μ x)
   obtain ⟨hGp, -, -⟩ := hB S rfl hRM hn hGG H hRMb hRMs4 hsmallT hXc (lt_of_lt_of_le hαc (min_le_right _ _)) ha
   have hWU := hWu S rfl hRM hn H.hX H.hα0 hXr (lt_of_lt_of_le hαc (min_le_left _ _))
   have hU : ∀ μ x, ((cfgX X μ x : (Matrix (Fin N) (Fin N) ℂ)ˣ) : Matrix (Fin N) (Fin N) ℂ) ∈ unitaryGroup (Fin N) ℂ :=
@@ -403,7 +407,7 @@ theorem Gp_pos_torus (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : GaugeGrou
       rw [P0_apply', P0_apply']
       refine Finset.sum_congr rfl fun x _ => ?_
       have hx : SequenceOperators.piF0 hG Set.univ v x = piProj hG (v x) := by simp [SequenceOperators.piF0]
-      rw [hx, ntr_proj_symm hG, RelativeAverage.piProj_self hG (AverageHolo.lie_subset_lieC' (hl x))]
+      rw [hx, ntr_proj_symm hG, RelativeAverage.piProj_self hG (CoreLean.GaugeGroup.lie_subset_lieC (hl x))]
   rw [pairForm0_eq_P0, hGp, LinearMap.smul_apply, P0_smul_left, Module.End.mul_apply, hpi]
   set a : ℂ := ((SequenceAverages.a0 S : ℝ) : ℂ)
   set z := P0 (Gp' S.toDomSeq (cfgX X) (Wf S (cfgX X)) Set.univ lam) lam

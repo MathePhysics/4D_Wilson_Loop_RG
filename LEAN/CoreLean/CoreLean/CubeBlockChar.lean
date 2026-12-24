@@ -1,4 +1,8 @@
-import CoreLean.CubeWBound
+module
+
+public import CoreLean.CubeWBound
+
+@[expose] public section
 
 /-! # `prop:cube-gauge`, CG9c-1: the block characterisation from the charts
 

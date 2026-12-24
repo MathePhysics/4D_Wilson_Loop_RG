@@ -10,8 +10,12 @@ abstract form with the block-bound calculus:
   `Σ_R = I + (Σ_R - I)` with `Σ_R - I` of the kernel bound `(2b, δ/2)` (`KB_series`), then `EΣ_R` has the block bound
   `(b_E + cb_E·2b, p, δ/4)` (`lem:composition` with `α = ½`; the core halves the rate at each of these steps).
 -/
-import CoreLean.WalkGPowers
-import CoreLean.BlockCalcDiag
+module
+
+public import CoreLean.WalkGPowers
+public import CoreLean.BlockCalcDiag
+
+@[expose] public section
 
 open Finset
 

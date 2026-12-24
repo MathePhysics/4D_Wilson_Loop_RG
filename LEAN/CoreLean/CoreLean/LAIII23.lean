@@ -1,5 +1,8 @@
-import CoreLean.LAConsGoodBg
-import CoreLean.GridSBI2
+module
+
+public import CoreLean.LAConsGoodBg
+
+@[expose] public section
 
 /-! # `prop:localised-action`(iii): the scales of the sites of `□^{∼4}` in the walk sequence
 
@@ -31,7 +34,7 @@ theorem sc_walk_le_sc (x : Site (SequenceAverages.N0 (TT))) :
     ((TT).toDomSeq).sc x ≤ (S.toDomSeq).sc x := by
   rcases Nat.eq_zero_or_pos (((TT).toDomSeq).sc x) with h0 | hpos
   · rw [h0]; exact Nat.zero_le _
-  have hle := GridMaps.sc_walkSeq_le S mw hmw' hC x
+  have hle := CoreLean.GridMaps.walkSeq_sc_le S mw hmw' hC x
   have hP := Nat.findGreatest_of_ne_zero (P := fun m => (TT).ef x ∈ (TT).Ω m) rfl hpos.ne'
   have h2 : (TT).ef x ∈ (if ((TT).toDomSeq).sc x ≤ n then S.Ω (((TT).toDomSeq).sc x) else ∅) := hP
   rw [ite_eq_left_iff.2 (fun h => absurd hle h)] at h2

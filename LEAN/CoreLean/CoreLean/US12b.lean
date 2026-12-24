@@ -1,4 +1,8 @@
-import CoreLean.US12a
+module
+
+public import CoreLean.US12a
+
+@[expose] public section
 
 /-! # `lem:unit-second-entry`, US12b: the family of `𝒫 = I - D_𝐔λ`
 

@@ -5,7 +5,11 @@ pairwise disjoint, have `a_j⁴` sites, and lie in a cube of side `2(L + 3)a_{j(
 `16(L + 3)⁴L⁴` of them (`card_blocks_near`). A form supported in the cube is the sum of its restrictions to these
 blocks (`sum_blk_restrict`).
 -/
-import CoreLean.SFWfReal
+module
+
+public import CoreLean.SFWfReal
+
+@[expose] public section
 
 open Finset Matrix
 open scoped Matrix.Norms.L2Operator

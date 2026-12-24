@@ -1,4 +1,8 @@
-import CoreLean.SBW34
+module
+
+public import CoreLean.SBW34
+
+@[expose] public section
 
 /-! # `lem:scalar-block-inverse-walks`: `Z_□` along the moves
 
@@ -182,7 +186,7 @@ theorem Zq_analyticAt {q : Cube S hM hR} (hq : (toDomainsDirichlet S hM hR hD).I
       obtain ⟨z, hzB, hzC⟩ := hmeet
       have hbz : bc S.toDomSeq z = y := bc_of_mem_blk S.toDomSeq hy hzB
       have hy5 : y ∈ enl q 5 := by
-        have h5 := cubeD_ball hme heM hD (by omega) hq hzC (bc S.toDomSeq z) (by rw [dinf_self'']; positivity)
+        have h5 := cubeD_ball hme heM hD (by omega) hq hzC (bc S.toDomSeq z) (by rw [dinf_self'']; exact Nat.zero_le _)
         rwa [hbz] at h5
       have hQ := qgood_pts_of_cone5 hD hq hQG hy hy5
       have hAd : ∀ z' ∈ Blk S.toDomSeq (S.toDomSeq.sc y) y, ∀ Z : Mat,

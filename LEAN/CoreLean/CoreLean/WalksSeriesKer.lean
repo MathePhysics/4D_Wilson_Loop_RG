@@ -7,7 +7,11 @@ each term is a walk (`walk_bound`), and the geometric series is summed under the
 
 * `series_kernel`.
 -/
-import CoreLean.WalksKer
+module
+
+public import CoreLean.WalksKer
+
+@[expose] public section
 
 open Finset Filter Topology
 

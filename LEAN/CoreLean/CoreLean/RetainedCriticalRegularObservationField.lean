@@ -1,6 +1,10 @@
-import CoreLean.RetainedCriticalRegularContinuedData
-import CoreLean.RetainedCriticalRegularExteriorLink
-import CoreLean.RetainedCriticalRegularObservationEstimate
+module
+
+public import CoreLean.RetainedCriticalRegularContinuedData
+public import CoreLean.RetainedCriticalRegularExteriorLink
+public import CoreLean.RetainedCriticalRegularObservationEstimate
+
+@[expose] public section
 
 /-! The continued critical field of a physical observation box. -/
 

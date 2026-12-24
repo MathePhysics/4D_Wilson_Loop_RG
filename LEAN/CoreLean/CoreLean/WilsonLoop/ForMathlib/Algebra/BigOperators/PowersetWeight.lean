@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.BigOperators.Ring.Finset
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.BigOperators.Ring.Finset
+
+@[expose] public section
 
 /-!
 # The partition of unity of a powerset

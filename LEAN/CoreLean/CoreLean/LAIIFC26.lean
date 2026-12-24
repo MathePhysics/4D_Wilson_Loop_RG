@@ -1,6 +1,10 @@
-import CoreLean.LAA2FieldQReal
-import CoreLean.LADirectFamily
-import CoreLean.LADirectCut
+module
+
+public import CoreLean.LADirectFamily
+public import CoreLean.LADirectCut
+public import CoreLean.LAA2FieldQReal
+
+@[expose] public section
 
 /-! # The constituents of the first kind along a family of pairs, at the fields of the lifts
 

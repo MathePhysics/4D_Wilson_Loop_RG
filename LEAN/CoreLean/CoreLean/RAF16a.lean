@@ -1,4 +1,8 @@
-import CoreLean.RAF15
+module
+
+public import CoreLean.RAF15
+
+@[expose] public section
 
 /-! # `prop:action-fluctuation`, RAF16a: `Q𝔊 = 0` and `⟨𝔊X, Q^*μ⟩ = 0`
 

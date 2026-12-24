@@ -1,5 +1,9 @@
-import CoreLean.RetainedInteriorAverages
-import CoreLean.RetainedInteriorStraddlingMirror
+module
+
+public import CoreLean.RetainedInteriorAverages
+public import CoreLean.RetainedInteriorStraddlingMirror
+
+@[expose] public section
 
 /-! The interior-averages lemma with common constants and both orientations. -/
 

@@ -1,8 +1,12 @@
-import CoreLean.BlockFormBumpSameScale
-import CoreLean.BlockFormWideTorusPositivity
-import CoreLean.SFAnalyticGp
-import CoreLean.PropagatorsCorCovarianceCone
-import CoreLean.UnitLocalField
+module
+
+public import CoreLean.BlockFormBumpSameScale
+public import CoreLean.BlockFormWideTorusPositivity
+public import CoreLean.SFAnalyticGp
+public import CoreLean.PropagatorsCorCovarianceCone
+public import CoreLean.UnitLocalField
+
+@[expose] public section
 
 /-! Analyticity of the vector average in a fixed gauge on one averaging box. -/
 

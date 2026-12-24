@@ -1,6 +1,10 @@
-import CoreLean.RetainedBackgroundHolomorphicIdentity
-import CoreLean.RetainedComplexCurrentProof
-import CoreLean.RetainedCriticalKernel
+module
+
+public import CoreLean.RetainedBackgroundHolomorphicIdentity
+public import CoreLean.RetainedComplexCurrentProof
+public import CoreLean.RetainedCriticalKernel
+
+@[expose] public section
 
 /-! The transposed current of the actual background configuration. -/
 namespace CoreLean.RetainedVariational

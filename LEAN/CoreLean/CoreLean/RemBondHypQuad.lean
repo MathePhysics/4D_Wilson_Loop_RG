@@ -1,5 +1,9 @@
-import CoreLean.RemBondSmall
-import CoreLean.UnitFormSetting
+module
+
+public import CoreLean.RemBondSmall
+public import CoreLean.UnitFormSetting
+
+@[expose] public section
 
 /-! # The hypothesis of `lem:unit-average-bond` at a quadruple of `𝔔`
 

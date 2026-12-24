@@ -1,5 +1,9 @@
-import CoreLean.TW8
-import CoreLean.SupW15
+module
+
+public import CoreLean.TW8
+public import CoreLean.SupW15
+
+@[expose] public section
 
 /-! # `lem:transposed-walks`(ii): the block norm of a transposed walk term of length `0` with the identity source
 

@@ -7,7 +7,11 @@ sequences, whose `RM` is `L^{e-m'}L^{m'}`.
 
 * `r1_cubeT`, `sum_dB_le`, `deltaW_pos`, `block_inverse_concrete_sum`.
 -/
-import CoreLean.WalkBlockInvConcrete
+module
+
+public import CoreLean.WalkBlockInvConcrete
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

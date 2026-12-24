@@ -8,8 +8,12 @@ centre, where the local sequence of `□` agrees with the given one.
 * `ptsQt`, `near_of_ptsQt`, `ptsQt_T` (`y'` is a point of the local sequence with the same scale), `ptsQt_cubeD`;
 * `hmulD_zero_of_not_ptsQt`: `h_□𝒟'λ = 0` for `λ` supported in `Δ̃(y')`, `y' ∉ ptsQt`.
 -/
-import CoreLean.WalkUnitsSec5
-import CoreLean.ModFromHolder
+module
+
+public import CoreLean.WalkUnitsSec5
+public import CoreLean.ModFromHolder
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

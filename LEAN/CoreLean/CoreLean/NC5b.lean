@@ -1,4 +1,8 @@
-import CoreLean.NC5a
+module
+
+public import CoreLean.NC5a
+
+@[expose] public section
 
 /-! # `lem:near-cancellation`, Step 5 (part 2): the moments at a bond
 

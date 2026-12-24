@@ -1,6 +1,10 @@
-import CoreLean.LAIII17
-import CoreLean.LAIII30
-import CoreLean.LAIII31
+module
+
+public import CoreLean.LAIII17
+public import CoreLean.LAIII30
+public import CoreLean.LAIII31
+
+@[expose] public section
 
 /-! # `prop:localised-action`(iii): the constituents of the second kind at a quadruple
 

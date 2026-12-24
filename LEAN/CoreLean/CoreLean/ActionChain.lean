@@ -1,5 +1,9 @@
-import CoreLean.ActionKerTensor
-import CoreLean.PolarisationChart
+module
+
+public import CoreLean.ActionKerTensor
+public import CoreLean.PolarisationChart
+
+@[expose] public section
 
 /-! # The chain of tori of the sides `L^mℓ_𝕋`
 

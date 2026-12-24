@@ -1,6 +1,10 @@
-import Mathlib.LinearAlgebra.Eigenspace.Basic
-import Mathlib.LinearAlgebra.Projection
-import Mathlib.RingTheory.Artinian.Module
+module
+
+public import Mathlib.LinearAlgebra.Eigenspace.Basic
+public import Mathlib.LinearAlgebra.Projection
+public import Mathlib.RingTheory.Artinian.Module
+
+@[expose] public section
 
 /-!
 # The Drazin inverse of an endomorphism

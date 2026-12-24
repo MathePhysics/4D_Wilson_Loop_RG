@@ -1,9 +1,13 @@
-import CoreLean.WalkScalarDirichletMixedEnd
-import CoreLean.WalkScalarDirichletTermBounds
-import CoreLean.WalkUnitsL2T
-import CoreLean.WalkBBSingle
-import CoreLean.WalksGL2
-import CoreLean.WalkDDw
+module
+
+public import CoreLean.WalkScalarDirichletMixedEnd
+public import CoreLean.WalkScalarDirichletTermBounds
+public import CoreLean.WalkUnitsL2T
+public import CoreLean.WalkBBSingle
+public import CoreLean.WalksGL2
+public import CoreLean.WalkDDw
+
+@[expose] public section
 
 /-! The mixed (L^2) walk bound on the retained scalar lattice. -/
 

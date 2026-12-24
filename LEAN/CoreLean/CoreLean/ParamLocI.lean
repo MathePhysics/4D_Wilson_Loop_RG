@@ -1,4 +1,8 @@
-import CoreLean.ParamLocH
+module
+
+public import CoreLean.ParamLocH
+
+@[expose] public section
 
 /-!
 # `prop:parameter-field`(iv): the locality of `Δ(𝐔)` in the configuration and in its argument

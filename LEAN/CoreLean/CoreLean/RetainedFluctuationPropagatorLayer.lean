@@ -1,4 +1,8 @@
-import CoreLean.RetainedFluctuationPropagator
+module
+
+public import CoreLean.RetainedFluctuationPropagator
+
+@[expose] public section
 
 /-! The projection identities for the concrete supported fluctuation operators. -/
 

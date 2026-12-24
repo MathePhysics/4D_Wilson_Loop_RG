@@ -1,4 +1,8 @@
-import CoreLean.LP3a
+module
+
+public import CoreLean.LP3a
+
+@[expose] public section
 
 /-! # `lem:layer-pair`(iii), LP3b: the chains in the axial gauge
 

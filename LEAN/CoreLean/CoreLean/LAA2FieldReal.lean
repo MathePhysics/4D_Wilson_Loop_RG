@@ -1,6 +1,10 @@
-import CoreLean.LAA2StepIII
-import CoreLean.LAFieldConfig
-import CoreLean.DPA1
+module
+
+public import CoreLean.LAA2StepIII
+public import CoreLean.LAFieldConfig
+public import CoreLean.DPA1
+
+@[expose] public section
 
 /-! # The bounds of the field with respect to the real part of the configuration
 

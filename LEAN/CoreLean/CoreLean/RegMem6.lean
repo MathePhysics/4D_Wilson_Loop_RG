@@ -1,5 +1,9 @@
-import CoreLean.RegMem5
-import CoreLean.CubeBall
+module
+
+public import CoreLean.RegMem5
+public import CoreLean.CubeBall
+
+@[expose] public section
 
 /-! # `lem:regular-membership`(iii): the plaquettes of the pair
 

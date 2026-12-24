@@ -1,5 +1,9 @@
-import CoreLean.P3B10
-import CoreLean.LayerPairStatement
+module
+
+public import CoreLean.P3B10
+public import CoreLean.LayerPairStatement
+
+@[expose] public section
 
 /-! # `lem:layer-pair`(i), P3B11: the deviation `B` of the moved configuration
 

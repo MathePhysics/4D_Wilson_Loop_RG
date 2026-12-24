@@ -1,4 +1,8 @@
-import CoreLean.SA0
+module
+
+public import CoreLean.SA0
+
+@[expose] public section
 
 /-! # The current of the quadruple of a representative
 

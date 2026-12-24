@@ -1,5 +1,9 @@
-import CoreLean.LAFourthTermLoc
-import CoreLean.LAPairPotential
+module
+
+public import CoreLean.LAFourthTermLoc
+public import CoreLean.LAPairPotential
+
+@[expose] public section
 
 /-! # The potential at a pair in its fourth term
 

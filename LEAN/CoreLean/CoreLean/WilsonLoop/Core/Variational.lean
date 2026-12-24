@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.FieldAverageDomain
-import CoreLean.WilsonLoop.Core.RegularFields
+module
+
+public import CoreLean.WilsonLoop.Core.FieldAverageDomain
+public import CoreLean.WilsonLoop.Core.RegularFields
+
+@[expose] public section
 
 /-!
 # The variational problem on a support: data, constraint sets, minimal fields

@@ -1,5 +1,9 @@
-import CoreLean.RetainedSupportPhysicalTheorems
-import CoreLean.RetainedSupportDataLocality
+module
+
+public import CoreLean.RetainedSupportPhysicalTheorems
+public import CoreLean.RetainedSupportDataLocality
+
+@[expose] public section
 
 /-! The continued background field at the full physical support. -/
 

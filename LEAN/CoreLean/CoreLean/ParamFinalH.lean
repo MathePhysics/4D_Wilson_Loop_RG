@@ -1,4 +1,8 @@
-import CoreLean.ParamFinalG
+module
+
+public import CoreLean.ParamFinalG
+
+@[expose] public section
 
 /-!
 # `prop:parameter-field`(ii)–(viii) at given constants
@@ -194,7 +198,7 @@ theorem pf_conclusions (hwep : WalkExpansionParametersStatement G hD RW) (h28 : 
   have hpw : ∀ {I : Type} (ω : I → RWalk hD RW) ι y y', ‖walkParam (S := S) m n Yc s (ω ι)‖ ≤
       Real.exp (16 * κp) * Real.exp (δ / 2 * (ω ι).dist y y') := fun ω ι y y' =>
     parameter_walks_T hD h4L hMw hn hmn Yc s hκp hδ hδM hs (ω ι) y y'
-  have dk := dataKind_isBlockNorm (N := N) S (dataKind_hRM hR)
+  have dk := dataKind_isBlockNorm (N := N) S (CoreLean.WalkFamilies.L_le_RM hR)
   have fk := fieldKind1_isBlockNorm (N := N) (S := S) β
   have dvk := divKind_isBlockNorm (N := N) (S := S) β
   have hbH := (param_block_bound hsep hHf dk fk dataKind_isSeminormKind (fieldKind1_isSeminormKind β) hδ (hpw ωH)
@@ -234,7 +238,7 @@ theorem pf_conclusions (hwep : WalkExpansionParametersStatement G hD RW) (h28 : 
     have h := paramFieldSrc_lipschitz hG h4L hM3 hsep hRM4 hMw hn hmn hκp hβ hδ hδM hlog hr hθ0 hθ h12 h10 hc0 hHf
       hHL hHV hHr h0f h0L h0V h0r hTf hTL hTV hTr hTl hTfac hwep h28 hloc hinst hBpos hBT P hGeo hPm hR' hc512 hc2 hcP1
       hcP2 hcA1 hcA2 hc6 hγ0 hγC hσ hv hskew hadm ht ha₅ h4 hB'0.le hC70 hw1 h𝔟 hz0L hbn' hbn0 (by linarith only [hA, ha₅]) hA0' (𝔣 := f₀) (𝔣' := f₀) hf0' hf0'
-    rw [sub_self, Submodule.coe_zero, retainedTripleResponseNorm_zero _ _ (fun _ => one_pos), add_zero,
+    rw [sub_self, Submodule.coe_zero, CoreLean.RetainedVariational.background_triple_zero_norm _ _ (fun _ => one_pos), add_zero,
       sub_zero] at h
     have h' := (retainedTripleResponseNorm_field_le _ _ (fun _ => one_pos) β _).trans h
     have hnb := layerNorm_nonneg' Zs 𝔟
@@ -280,7 +284,7 @@ theorem pf_conclusions (hwep : WalkExpansionParametersStatement G hD RW) (h28 : 
       hHL hHV hHr h0f h0L h0V h0r hTf hTL hTV hTr hTl hTfac hwep h28 hloc hinst hBpos hBT P hGeo hPm hR' hc512 hc2 hcP1
       hcP2 hcA1 hcA2 hc6 hγ0 hγC hσ hv hskew hadm ht ha₅ h4 hB'0.le hC70 hw h𝔟 h𝔟' hb1 hb2
       (by linarith only [hA, ha₅]) (by linarith only [hA', ha₅]) (𝔣 := f₀) (𝔣' := f₀) hf0' hf0'
-    rw [sub_self, Submodule.coe_zero, retainedTripleResponseNorm_zero _ _ hw.1, add_zero] at h2
+    rw [sub_self, Submodule.coe_zero, CoreLean.RetainedVariational.background_triple_zero_norm _ _ hw.1, add_zero] at h2
     have h3 := layerNorm_le_sum (Z := Zs) (fun z => (hw.1 z).le) (𝔟 - 𝔟')
     have hfil : Finset.univ.filter (fun c : retainedTripleSetRows Zs => (𝔟 - 𝔟') c ≠ 0) =
         Finset.univ.filter (fun c => 𝔟 c ≠ 𝔟' c) :=

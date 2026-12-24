@@ -1,7 +1,11 @@
-import CoreLean.BlockFormDirichletFromTorus
-import CoreLean.BlockFormWideTorusPositivity
-import CoreLean.WideRealBlockTransports
-import CoreLean.BlockFormSmallDirichlet
+module
+
+public import CoreLean.BlockFormDirichletFromTorus
+public import CoreLean.BlockFormWideTorusPositivity
+public import CoreLean.WideRealBlockTransports
+public import CoreLean.BlockFormSmallDirichlet
+
+@[expose] public section
 
 /-! The Dirichlet block-form inequality at a wide real gauge field. -/
 

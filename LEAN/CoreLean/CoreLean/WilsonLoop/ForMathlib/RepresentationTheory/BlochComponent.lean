@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochFibre
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochFibre
+
+@[expose] public section
 
 /-!
 # The Bloch components of an operator, and the trace of a product

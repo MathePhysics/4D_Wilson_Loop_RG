@@ -1,4 +1,8 @@
-import CoreLean.PropagatorsCorScalarValueHolder
+module
+
+public import CoreLean.PropagatorsCorScalarValueHolder
+
+@[expose] public section
 
 /-! Weighted pointwise estimates for the supported determining-site projection. -/
 

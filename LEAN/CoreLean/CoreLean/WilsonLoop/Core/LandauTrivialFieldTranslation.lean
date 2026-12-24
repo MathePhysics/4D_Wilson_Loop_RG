@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.Core.LandauTrivialField
-import CoreLean.WilsonLoop.Core.LayerBondTransport
-import CoreLean.WilsonLoop.Core.PrincipalConstraintTranslation
+module
+
+public import CoreLean.WilsonLoop.Core.LandauTrivialField
+public import CoreLean.WilsonLoop.Core.LayerBondTransport
+public import CoreLean.WilsonLoop.Core.PrincipalConstraintTranslation
+
+@[expose] public section
 
 /-!
 # The Landau-gauge background field commutes with the translations

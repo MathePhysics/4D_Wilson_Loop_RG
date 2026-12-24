@@ -1,4 +1,8 @@
-import CoreLean.UnitInverseGamFam
+module
+
+public import CoreLean.UnitInverseGamFam
+
+@[expose] public section
 
 /-! # `lem:unit-inverse-walks`(i): the local inverse at the pair `(e^{ia₀𝐁}, 0)`
 

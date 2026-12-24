@@ -1,7 +1,12 @@
-import Mathlib.LinearAlgebra.Matrix.Hermitian
-import Mathlib.LinearAlgebra.PID
-import Mathlib.LinearAlgebra.StdBasis
-import Mathlib.RingTheory.Trace.Defs
+module
+
+public import Mathlib.LinearAlgebra.Matrix.Hermitian
+public import Mathlib.LinearAlgebra.PID
+public import Mathlib.LinearAlgebra.StdBasis
+public import Mathlib.RingTheory.Trace.Defs
+public import Mathlib.LinearAlgebra.FreeModule.PID
+
+@[expose] public section
 
 /-!
 # The trace: restriction of scalars, nested invariant submodules, traces on matrices

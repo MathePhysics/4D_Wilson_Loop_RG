@@ -1,4 +1,8 @@
-import CoreLean.GridUI1
+module
+
+public import CoreLean.GridUI1
+
+@[expose] public section
 
 /-! # The family of `lem:unit-inverse-walks`(iv) under grid maps
 
@@ -92,7 +96,7 @@ theorem famTransport_uiErr (hsm : 2 * (RW + 9 + 1) * G.S.L ^ (G.mw + G.n) ≤ Se
     {KΓ : ℕ} (hKW : KΓ ≤ RW + 9)
     (hAdm : ∀ (q : Cube G.T G.hM G.hR) (Φ : Quad G.T N) (Φ' : Quad G.T' N), G.CubeOK Φ.U Φ'.U q → G.Good q →
       enl q (RW + 9) ⊆ G.X → WalkFamilies.Admissible G.hD RW 𝔔 (enl q (RW + 9)) Φ →
-      Φ'.EqOn (G.τ.transportQuad (enl q (RW + 9)) Φ) (G.τ.map '' enl q (RW + 9)) →
+      G.τ.QuadCorr (enl q (RW + 9)) Φ Φ' →
       WalkFamilies.Admissible G.hD' RW 𝔔₂ (enl (G.cm q) (RW + 9)) Φ')
     (hs : ∀ (q : Cube G.T G.hM G.hR) (Φ : Quad G.T N), WalkFamilies.Admissible G.hD RW 𝔔 (enl q KΓ) Φ →
       Summable fun ι : {ι | (ω ι).X ⊆ enl q KΓ} => K ι.1 Φ)
@@ -185,18 +189,19 @@ theorem famTransport_uiErr (hsm : 2 * (RW + 9 + 1) * G.S.L ^ (G.mw + G.n) ≤ Se
       rw [hregX]; exact Set.subset_union_left
     have hsub2 : enl k.1.1.2.1.1 (RW + 9) ⊆ (uipWT G.hD ω KΓ k.1).X := by
       rw [hregX]; exact Set.subset_union_right
-    have hER : Φ'.EqOn (G.τ.transportQuad (enl k.1.1.2.1.1 (RW + 9)) Φ) (G.τ.map '' enl k.1.1.2.1.1 (RW + 9)) :=
-      Quad.EqOn.trans' (hE.mono (Set.image_mono hsub2)) (G.τ.transportQuad_eqOn hsub2 hsqX Φ)
+    have hER : G.τ.QuadCorr (enl k.1.1.2.1.1 (RW + 9)) Φ Φ' :=
+      hE.mono hsub2 hsqX
     have hΦR := admissible_mono hΦ hsub2
     -- `CubeOK` at the cube of the index
     have hok : G.CubeOK Φ.U Φ'.U k.1.1.2.1.1 := by
       have hωX : enl k.1.1.2.1.1 9 ⊆ (uipWT G.hD ω KΓ k.1).X := (enl_mono _ (by omega)).trans hsub2
-      refine G.cubeOK_of_region Φ.U Φ'.U k.1.1.2.1.1 hsq.1 hsq.2 fun z hz μ hzμ => ?_
+      refine G.cubeOK_of_region Φ.U Φ'.U k.1.1.2.1.1 hsq.1 hsq.2 (fun z hz μ hzμ => ?_)
+        (hE.2.imp id fun hg z hz => hg z (hωX hz))
       have hz1 := hωX hz
       have hz2 := hωX hzμ
       have hzX := k.2 hz1
       have hzX' := k.2 hz2
-      have h1 := hE.2.1 μ (G.τ.map z) ⟨z, hz1, rfl⟩
+      have h1 := hE.1.2.1 (G.τ.σ μ) (G.τ.map z) ⟨z, hz1, rfl⟩
         (by rw [← G.τ.map_add_unit G.N3 G.N3' μ hzX hzX']; exact ⟨_, hz2, rfl⟩)
       rw [h1.1, (G.τ.transportQuad_map Φ hz1 hzX).1 μ]
     have hΦ'R := hAdm _ Φ Φ' hok hsq hsqX hΦR hER
@@ -210,7 +215,7 @@ theorem famTransport_uiErr (hsm : 2 * (RW + 9 + 1) * G.S.L ^ (G.mw + G.n) ≤ Se
     have hAι : ∀ v, termA hG G.hD' K' Sbs' (e ⟨k.1.1.1, (fd k).1⟩).1 Φ' (G.transportD v) =
         G.transportD (termA hG G.hD K Sbs k.1.1.1 Φ v) := fun v =>
       (he ⟨k.1.1.1, (fd k).1⟩).2 Φ Φ' (admissible_mono hΦ hsub1)
-        (Quad.EqOn.trans' (hE.mono (Set.image_mono hsub1)) (G.τ.transportQuad_eqOn hsub1 (fd k).1 Φ)) v
+        (hE.mono hsub1 (fd k).1) v
     have hH : ∀ v, hMul (fun c => hWDir G.T' G.hM' G.hR' G.hD' (G.cm k.1.1.2.1.1) (initialFine G.T' c))
         (G.transportDl v) =
         G.transportDl (hMul (fun c => hWDir G.T G.hM G.hR G.hD k.1.1.2.1.1 (initialFine G.T c)) v) := fun v =>
@@ -240,7 +245,7 @@ theorem famTransport_uiHead (hsm : 2 * (RW + 9 + 1) * G.S.L ^ (G.mw + G.n) ≤ S
     {KΓ : ℕ} (hKW : KΓ ≤ RW + 9)
     (hAdm : ∀ (q : Cube G.T G.hM G.hR) (Φ : Quad G.T N) (Φ' : Quad G.T' N), G.CubeOK Φ.U Φ'.U q → G.Good q →
       enl q (RW + 9) ⊆ G.X → WalkFamilies.Admissible G.hD RW 𝔔 (enl q (RW + 9)) Φ →
-      Φ'.EqOn (G.τ.transportQuad (enl q (RW + 9)) Φ) (G.τ.map '' enl q (RW + 9)) →
+      G.τ.QuadCorr (enl q (RW + 9)) Φ Φ' →
       WalkFamilies.Admissible G.hD' RW 𝔔₂ (enl (G.cm q) (RW + 9)) Φ')
     (hs : ∀ (q : Cube G.T G.hM G.hR) (Φ : Quad G.T N), WalkFamilies.Admissible G.hD RW 𝔔 (enl q KΓ) Φ →
       Summable fun ι : {ι | (ω ι).X ⊆ enl q KΓ} => K ι.1 Φ)
@@ -278,7 +283,7 @@ theorem famTransport_uipK (hsm : 2 * (RW + 9 + 1) * G.S.L ^ (G.mw + G.n) ≤ Seq
     {KΓ : ℕ} (hKW : KΓ ≤ RW + 9)
     (hAdm : ∀ (q : Cube G.T G.hM G.hR) (Φ : Quad G.T N) (Φ' : Quad G.T' N), G.CubeOK Φ.U Φ'.U q → G.Good q →
       enl q (RW + 9) ⊆ G.X → WalkFamilies.Admissible G.hD RW 𝔔 (enl q (RW + 9)) Φ →
-      Φ'.EqOn (G.τ.transportQuad (enl q (RW + 9)) Φ) (G.τ.map '' enl q (RW + 9)) →
+      G.τ.QuadCorr (enl q (RW + 9)) Φ Φ' →
       WalkFamilies.Admissible G.hD' RW 𝔔₂ (enl (G.cm q) (RW + 9)) Φ')
     (hs : ∀ (q : Cube G.T G.hM G.hR) (Φ : Quad G.T N), WalkFamilies.Admissible G.hD RW 𝔔 (enl q KΓ) Φ →
       Summable fun ι : {ι | (ω ι).X ⊆ enl q KΓ} => K ι.1 Φ)
@@ -337,7 +342,7 @@ theorem famTransport_uipKR (hsm : 2 * (RW + 9 + 1) * G.S.L ^ (G.mw + G.n) ≤ Se
     {KΓ : ℕ} (hKW : KΓ ≤ RW + 9)
     (hAdm : ∀ (q : Cube G.T G.hM G.hR) (Φ : Quad G.T N) (Φ' : Quad G.T' N), G.CubeOK Φ.U Φ'.U q → G.Good q →
       enl q (RW + 9) ⊆ G.X → WalkFamilies.Admissible G.hD RW 𝔔 (enl q (RW + 9)) Φ →
-      Φ'.EqOn (G.τ.transportQuad (enl q (RW + 9)) Φ) (G.τ.map '' enl q (RW + 9)) →
+      G.τ.QuadCorr (enl q (RW + 9)) Φ Φ' →
       WalkFamilies.Admissible G.hD' RW 𝔔₂ (enl (G.cm q) (RW + 9)) Φ')
     (hs : ∀ (q : Cube G.T G.hM G.hR) (Φ : Quad G.T N), WalkFamilies.Admissible G.hD RW 𝔔 (enl q KΓ) Φ →
       Summable fun ι : {ι | (ω ι).X ⊆ enl q KΓ} => K ι.1 Φ)

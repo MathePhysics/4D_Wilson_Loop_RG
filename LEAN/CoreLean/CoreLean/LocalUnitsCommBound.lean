@@ -1,4 +1,8 @@
-import CoreLean.LocalUnitsCommInputs
+module
+
+public import CoreLean.LocalUnitsCommInputs
+
+@[expose] public section
 
 /-! # `lem:local-units`(iii): the bound of the commutator part of `𝒱_□`
 

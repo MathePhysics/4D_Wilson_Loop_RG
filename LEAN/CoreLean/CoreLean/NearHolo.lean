@@ -1,5 +1,9 @@
-import CoreLean.NearSecondEntry
-import CoreLean.SS6c
+module
+
+public import CoreLean.NearSecondEntry
+public import CoreLean.SS6c
+
+@[expose] public section
 
 /-! # `prop:near-pairs`, "Holomorphy"
 
@@ -109,7 +113,7 @@ theorem nearB_pair_analyticAt (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClos
     intro i μ ν x _ _
     rw [hone, zero_mul]
     exact le_of_eq (by rw [show (fun _ _ => (1 : Matˣ)) = (RelativeAverage.oneC (N := N)) from rfl,
-      LevelsBridge.plaq_oneC, Units.val_one, sub_self, RegularAverages.hs_zero'])
+      LevelsBridge.plaq_oneC, Units.val_one, sub_self, CoreLean.SupportCont.hs_zero])
   have hLA : ((nearT S Q n k j hj).L : ℝ) * (9 * α + β) ≤ cA := hLc
   have hD := hDA (nearT S Q n k j hj) hSh hmT _ hcol hRM (nearOne S Q n k j hj)
     (fun b => by rw [show nearOne S Q n k j hj b = 1 from rfl]; exact G.carrier.one_mem)

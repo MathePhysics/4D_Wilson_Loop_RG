@@ -8,7 +8,11 @@
 * `SFBHyp.holder_second_bw` (with `sup_Du_g`, `mod_Du_g`), `Gp_holder_second_bw_torus`,
   `VecHyp.holder_second_bw_K`, `Gs_holder_second_bw_torus`.
 -/
-import CoreLean.SFSecondBw
+module
+
+public import CoreLean.SFSecondBw
+
+@[expose] public section
 
 open Finset Matrix
 open scoped Matrix.Norms.L2Operator
@@ -178,7 +182,7 @@ theorem holder_Dbw_of [NeZero N] {β : ℝ} (hβ0 : 0 < β) (hβ1 : β < 1) {y :
       have hv : √(nsq fun k => Dbw 1 (cfgX X) ν (u k) z - Dbw 1 (cfgX X) ν (u k) z') ≤
           (8 * α₁ * (S.L : ℝ) ^ 2 * Sd + 2 * UDh) * ((d1 z z' : ℝ) / c) ^ β := by
         rw [hdec]
-        refine (sqrt_nsq_add_le _ _).trans ?_
+        refine (CoreLean.SFBounds.nsq_add_le _ _).trans ?_
         have := add_le_add hP hQ
         refine this.trans (le_of_eq ?_); ring
       have h1 := (hop (fun k => Dbw 1 (cfgX X) ν (u k) z - Dbw 1 (cfgX X) ν (u k) z')).trans

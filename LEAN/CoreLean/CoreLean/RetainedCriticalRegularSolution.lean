@@ -1,6 +1,10 @@
-import CoreLean.RetainedCriticalRegularConstraint
-import CoreLean.RetainedCriticalConfigurations
-import CoreLean.RetainedLandauBox
+module
+
+public import CoreLean.RetainedCriticalRegularConstraint
+public import CoreLean.RetainedCriticalConfigurations
+public import CoreLean.RetainedLandauBox
+
+@[expose] public section
 
 /-! The continued critical field in the flat Landau chart. -/
 

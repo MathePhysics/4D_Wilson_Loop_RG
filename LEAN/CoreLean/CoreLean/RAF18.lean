@@ -1,4 +1,8 @@
-import CoreLean.RAF17
+module
+
+public import CoreLean.RAF17
+
+@[expose] public section
 
 /-! # `prop:action-fluctuation`, RAF18: vanishing to the third order under composition
 

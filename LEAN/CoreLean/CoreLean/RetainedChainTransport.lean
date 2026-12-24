@@ -1,6 +1,10 @@
-import CoreLean.RetainedAxialStraight
-import CoreLean.RetainedInteriorParentChain
-import CoreLean.StraightExtension
+module
+
+public import CoreLean.RetainedAxialStraight
+public import CoreLean.RetainedInteriorParentChain
+public import CoreLean.StraightExtension
+
+@[expose] public section
 
 /-! Straight extensions and transports along block chains on the retained tori. -/
 
@@ -21,7 +25,7 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => Matˣ
 local notation "loga" => (fun W : GLN => LogM (W : Mat))
 
-private def spanHalf (h i j : ℕ) : ℕ := Blocks.half (2 * h + 1) (j - i)
+def spanHalf (h i j : ℕ) : ℕ := Blocks.half (2 * h + 1) (j - i)
 
 private theorem span_size (h i j : ℕ) : 2 * spanHalf h i j + 1 = (2 * h + 1) ^ (j - i) :=
   Blocks.two_half_add_one ⟨h, by omega⟩ (j - i)
@@ -263,7 +267,7 @@ private theorem straight_flat {h m k j : ℕ} (hj : 1 ≤ j) (hjk : j ≤ k)
       show x + unit _ κ + unit _ ν = x + unit _ ν + unit _ κ by abel]
     group
   change hs (((plaq U ν κ x : GLN) : Mat) - 1) ≤ 0
-  rw [hP, Units.val_one, sub_self, hs_zero']
+  rw [hP, Units.val_one, sub_self, CoreLean.SupportCont.hs_zero]
 -- Compare the canonical averages with the chart recurrence on the flat two-block region.
 /-- The canonical averages of the straight extension are the straight
 extension at each intermediate scale. -/

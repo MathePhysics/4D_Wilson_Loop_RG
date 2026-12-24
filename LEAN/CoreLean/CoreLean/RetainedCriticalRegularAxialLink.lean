@@ -1,5 +1,9 @@
-import CoreLean.RetainedMinimalOrbitCover
-import CoreLean.RetainedCriticalRegularCoverLinks
+module
+
+public import CoreLean.RetainedMinimalOrbitCover
+public import CoreLean.RetainedCriticalRegularCoverLinks
+
+@[expose] public section
 
 /-! The link bound in each two-block region of the observation gauge. -/
 

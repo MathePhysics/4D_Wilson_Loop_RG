@@ -1,7 +1,11 @@
-import CoreLean.RetainedPairOperatorsStatement
-import CoreLean.PairDirichletReferenceLayer
-import CoreLean.BlockFormWideTorusPositivity
-import CoreLean.RetainedVariationalSupportedKernel
+module
+
+public import CoreLean.RetainedPairOperatorsStatement
+public import CoreLean.PairDirichletReferenceLayer
+public import CoreLean.BlockFormWideTorusPositivity
+public import CoreLean.RetainedVariationalSupportedKernel
+
+@[expose] public section
 
 /-! The reference block form at the unperturbed physical propagator. -/
 

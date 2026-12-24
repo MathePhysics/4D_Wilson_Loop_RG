@@ -1,6 +1,10 @@
-import CoreLean.LAFieldCongr
-import CoreLean.LAFieldCongrLocal
-import CoreLean.LAZGeom
+module
+
+public import CoreLean.LAFieldCongrLocal
+public import CoreLean.LAZGeom
+public import CoreLean.LAFieldCongr
+
+@[expose] public section
 
 /-! # The field with parameters at two quadruples of one pair
 

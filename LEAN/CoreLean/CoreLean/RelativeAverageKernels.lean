@@ -6,4 +6,8 @@ on the levels, the locality (`prop:relative-average-order`(i)), and `lem:holomor
 The declarations are in the linear chain of parts `RelativeAverageKernelsCount`, `…Remainder`, `…Deriv`, `…Holo`,
 `…Uniform`, `…Transports`, `…Locality`, `…HoloEst`; this module is the import path of all of them.
 -/
-import CoreLean.RelativeAverageKernelsHoloEst
+module
+
+public import CoreLean.RelativeAverageKernelsHoloEst
+
+@[expose] public section

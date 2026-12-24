@@ -1,6 +1,10 @@
-import CoreLean.GWC4
-import CoreLean.LocalUnitsCubeHolo
-import CoreLean.LocalUnitsCovChart2
+module
+
+public import CoreLean.GWC4
+public import CoreLean.LocalUnitsCubeHolo
+public import CoreLean.LocalUnitsCovChart2
+
+@[expose] public section
 
 /-! # `lem:g-walks`: (W2) of `P_{□,1}(h_□)G_□h_□`
 

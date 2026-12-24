@@ -1,8 +1,12 @@
-import Mathlib.Analysis.Normed.Module.Basic
-import Mathlib.LinearAlgebra.Determinant
-import Mathlib.Topology.Order.IntermediateValue
-import Mathlib.Topology.Instances.Matrix
-import Mathlib.Topology.Instances.Real.Lemmas
+module
+
+public import Mathlib.Analysis.Normed.Module.Basic
+public import Mathlib.LinearAlgebra.Determinant
+public import Mathlib.Topology.Order.IntermediateValue
+public import Mathlib.Topology.Instances.Matrix
+public import Mathlib.Topology.Instances.Real.Lemmas
+
+@[expose] public section
 
 /-!
 # The sign of a determinant along a homotopy of invertible maps

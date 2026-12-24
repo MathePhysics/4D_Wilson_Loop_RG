@@ -1,4 +1,8 @@
-import CoreLean.SS4a
+module
+
+public import CoreLean.SS4a
+
+@[expose] public section
 
 /-! # `prop:space-stability`, SS4b: the ladder for `W_{μν}`
 

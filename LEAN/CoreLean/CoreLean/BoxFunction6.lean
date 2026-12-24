@@ -1,5 +1,9 @@
-import CoreLean.BoxFunction5
-import CoreLean.NearActionV
+module
+
+public import CoreLean.BoxFunction5
+public import CoreLean.NearActionV
+
+@[expose] public section
 
 /-! # `lem:box-function` for the action
 

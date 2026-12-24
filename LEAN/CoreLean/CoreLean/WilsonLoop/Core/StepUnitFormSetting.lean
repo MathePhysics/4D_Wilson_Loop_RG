@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.Core.CoordSettingStepAt
-import CoreLean.WilsonLoop.Core.PairConeAverages
-import CoreLean.WilsonLoop.Core.StepUnitFormBridge
+module
+
+public import CoreLean.WilsonLoop.Core.CoordSettingStepAt
+public import CoreLean.WilsonLoop.Core.PairConeAverages
+public import CoreLean.WilsonLoop.Core.StepUnitFormBridge
+
+@[expose] public section
 
 /-!
 # Upstream's setting of a step is the coordinate setting of our form

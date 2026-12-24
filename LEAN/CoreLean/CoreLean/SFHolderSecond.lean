@@ -3,7 +3,11 @@
 `Q₃` about a site `x` of a scale `≥ 2` (`SFBHyp.src_mod`, for `0 < β < 1`), and the modulus of the first differences
 of `u` on the cube about `y` with a Hölder source (`SFBHyp.mod_du_g`, `lem:sf-local`(iii) with `Γ`).
 -/
-import CoreLean.SFHolderTorus
+module
+
+public import CoreLean.SFHolderTorus
+
+@[expose] public section
 
 open Finset Matrix
 open scoped Matrix.Norms.L2Operator
@@ -357,8 +361,8 @@ theorem mod_Du_g [NeZero N] {β Λm : ℝ} (hβ0 : 0 < β) (hβ1 : β < 1) (hΛm
     simp only [Dfw, inv_one, one_smul, Ad_sub]
     abel
   rw [hdec]
-  refine (sqrt_nsq_add_le _ _).trans ?_
-  refine (add_le_add (sqrt_nsq_add_le _ _) le_rfl).trans ?_
+  refine (CoreLean.SFBounds.nsq_add_le _ _).trans ?_
+  refine (add_le_add (CoreLean.SFBounds.nsq_add_le _ _) le_rfl).trans ?_
   calc √(nsq fun k => (u k (z + unit _ ν) - u k z) - (u k (z' + unit _ ν) - u k z')) +
         √(nsq fun k => Ad (cfgX X ν z) (u k (z + unit _ ν)) - Ad (cfgX X ν z') (u k (z + unit _ ν))) +
         √(nsq fun k => Ad (cfgX X ν z') (u k (z + unit _ ν) - u k (z' + unit _ ν)) -

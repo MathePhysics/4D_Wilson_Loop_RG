@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecificLimits.Telescoping
-import CoreLean.WilsonLoop.Proof.ElementaryLoops
-import CoreLean.WilsonLoop.Proof.StepFactor
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecificLimits.Telescoping
+public import CoreLean.WilsonLoop.Proof.ElementaryLoops
+public import CoreLean.WilsonLoop.Proof.StepFactor
+
+@[expose] public section
 
 /-!
 # The recovery of the step factor from the words — [WL] `eq:recover-step`

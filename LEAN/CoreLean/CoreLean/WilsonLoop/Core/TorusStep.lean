@@ -1,5 +1,10 @@
-import Mathlib.Data.ZMod.ValMinAbs
-import CoreLean.WilsonLoop.Core.MomentumDist
+module
+
+public import Mathlib.Data.ZMod.ValMinAbs
+public import CoreLean.WilsonLoop.Core.MomentumDist
+public import Mathlib.MeasureTheory.Integral.DominatedConvergence
+
+@[expose] public section
 
 /-!
 # Riemann sums over the momenta of a torus

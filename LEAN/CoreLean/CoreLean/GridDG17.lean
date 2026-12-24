@@ -1,4 +1,8 @@
-import CoreLean.GridDG16
+module
+
+public import CoreLean.GridDG15
+
+@[expose] public section
 
 /-! # `lem:derived-grid-maps`, DG7a: the constants, the layer bonds outside the support, and the data in `G`
 
@@ -77,7 +81,7 @@ lemma rlb_of_pos (S : SeqDom) {W : Set (Site (SequenceAverages.N0 S))} (hW : Sup
       c.1.2.1 + step S j c.1.2.2 := by
     rw [ef_ofs_single S rfl, e0]
   have hdb : dist c.1.2.1 (c.1.2.1 + step S j c.1.2.2) ≤ sp S.L S.k j := by
-    rw [← bend_eq_step]; exact S.dist_bend j c.1.2.1 c.1.2.2
+    rw [← CoreLean.SFBounds.bend_eq_step]; exact S.dist_bend j c.1.2.1 c.1.2.2
   have hsp0 : (0 : ℝ) ≤ sp S.L S.k j := (Lattices.sp_pos S.Lpos _).le
   refine rlb_of_ends S (L₀ := S.L) rfl (hcol _ ?_) (hcol _ ?_)
   · rcases hor with h | h

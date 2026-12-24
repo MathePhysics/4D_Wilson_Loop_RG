@@ -1,4 +1,8 @@
-import CoreLean.ParamFieldW
+module
+
+public import CoreLean.ParamFieldW
+
+@[expose] public section
 
 /-!
 # `prop:parameter-field`(vi): the covariance
@@ -183,7 +187,7 @@ theorem paramField_covariant (hwep : WalkExpansionParametersStatement G hD RW) (
   obtain ⟨hQ2, hR2⟩ := pf_rows_at hLev hRow hrJ hM3 hRM4 hR' h12 hc512 hc0 hcL1 hcL2 hcJ1 hcJ2 hadm''
   rw [hVU] at hQ2 hR2
   have hm : 2 ≤ S.mM := by omega
-  have hnl := constraintRemainder_level_size S hm
+  have hnl := CoreLean.SFBounds.hn_of_mM S hm
   have hRM : 2 * (S.L : ℝ) ≤ RM := by linarith only [hRM4]
   -- the bound of `H`
   have hw : landauWeightOfRate θ (fun _ : Bp S => (1 : ℝ)) :=

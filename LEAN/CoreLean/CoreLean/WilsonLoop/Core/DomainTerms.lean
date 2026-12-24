@@ -1,7 +1,11 @@
-import CoreLean.RetainedRegularTerms
-import CoreLean.WilsonLoop.Core.LocDomainGrid
-import CoreLean.WilsonLoop.Core.PairSpaceUpstreamBridge
-import CoreLean.WilsonLoop.Core.SupportBridge
+module
+
+public import CoreLean.RetainedRegularTerms
+public import CoreLean.WilsonLoop.Core.LocDomainGrid
+public import CoreLean.WilsonLoop.Core.PairSpaceUpstreamBridge
+public import CoreLean.WilsonLoop.Core.SupportBridge
+
+@[expose] public section
 
 /-!
 # Families of terms of upstream from terms of the unions of cubes

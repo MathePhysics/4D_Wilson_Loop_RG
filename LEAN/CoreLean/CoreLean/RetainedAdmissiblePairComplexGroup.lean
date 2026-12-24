@@ -1,5 +1,9 @@
-import CoreLean.RetainedAdmissiblePair
-import CoreLean.RealPoints
+module
+
+public import CoreLean.RetainedAdmissiblePair
+public import CoreLean.RealPoints
+
+@[expose] public section
 
 /-! Complexified-group membership for the admissible transformation of a pair. -/
 

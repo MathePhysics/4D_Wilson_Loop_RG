@@ -10,7 +10,11 @@ of `c` lies in the domain of the chart with `‖U(ℓ) - id‖ ≤ 96√NL²α �
   `ν = μ`), in which the bonds are close to `id` (`gauge_bound`); the loops, based at `c₋` where `u = id`, are
   those of `U^u`.
 -/
-import CoreLean.RegularAverages
+module
+
+public import CoreLean.RegularAverages
+
+@[expose] public section
 
 open Matrix NormedSpace
 open scoped Matrix.Norms.L2Operator

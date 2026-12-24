@@ -1,4 +1,8 @@
-import CoreLean.NearGeom
+module
+
+public import CoreLean.NearGeom
+
+@[expose] public section
 
 /-! # `lem:near-data-differences`: the points of the straight paths lie in `□^{∼4}`
 

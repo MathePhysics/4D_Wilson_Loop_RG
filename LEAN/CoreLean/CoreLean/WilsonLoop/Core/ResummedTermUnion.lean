@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.Core.FluctuationActivities
+module
+
+public import CoreLean.WilsonLoop.Core.FluctuationActivities
+
+@[expose] public section
 
 /-!
 # The integrand of a union of separated parts — `lem:fluctuation-identity`(iii)

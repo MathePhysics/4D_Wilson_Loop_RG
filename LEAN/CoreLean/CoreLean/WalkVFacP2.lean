@@ -9,9 +9,13 @@ local block bound of the operator is applied by `BB_apply_growth`.
 * `Ds1_hmul_le_gen`; `P1_site`; `hphi_of` (the bound `|h_□ - h_□(x)| ≤ K_he^{γd_□(x, ·)}` of `P1_site`, from `hW_diff_dF`,
   `re^{εr} ≤ e^{γr}/(γ - ε)`, and `d ≤ d_□`).
 -/
-import CoreLean.WalkVFacG3
-import CoreLean.WalkVFacP1
-import CoreLean.BlockCalcSingle
+module
+
+public import CoreLean.WalkVFacG3
+public import CoreLean.WalkVFacP1
+public import CoreLean.BlockCalcSingle
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

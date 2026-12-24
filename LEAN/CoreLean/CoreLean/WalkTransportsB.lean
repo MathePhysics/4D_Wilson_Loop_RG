@@ -5,7 +5,11 @@ of the levels relative to the levels of `U₀` by `fluct_lieC_from_data`, the bo
 
 * `Wf_bounds_wide`.
 -/
-import CoreLean.WalkTransports
+module
+
+public import CoreLean.WalkTransports
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator
@@ -166,7 +170,7 @@ theorem Wf_bounds_wide (h₀ : ℕ) (hh₀ : 1 ≤ h₀) (G : GaugeGroup N) (hGc
     obtain ⟨x'', hx'', s0, s1, s2, rfl⟩ := RelativeAverage.box_plaq (hn l) (base l) hx' q0 q1 hz
     by_cases hμν : μ' = ν'
     · subst hμν
-      rw [LatticePaths.plaq_self, Units.val_one, sub_self, show hs (0 : Matrix (Fin N) (Fin N) ℂ) = 0 from hs_zero']
+      rw [LatticePaths.plaq_self, Units.val_one, sub_self, show hs (0 : Matrix (Fin N) (Fin N) ℂ) = 0 from CoreLean.SupportCont.hs_zero]
       positivity
     · exact hPLb l hl.le μ' ν' hμν x'' hx'' s0 s1 s2
   have h2α : ∀ n : ℕ, 2 * (α * K ^ n) ≤ 60 * c := fun n => by

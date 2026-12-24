@@ -1,7 +1,11 @@
-import CoreLean.RetainedGaugeAdmissibilityRemainder
-import CoreLean.RetainedLandauGaugeDiamond
-import CoreLean.RelativeAverageKernelsHoloEst
-import CoreLean.CauchyBanach
+module
+
+public import CoreLean.RetainedGaugeAdmissibilityRemainder
+public import CoreLean.RetainedLandauGaugeDiamond
+public import CoreLean.RelativeAverageKernelsHoloEst
+public import CoreLean.CauchyBanach
+
+@[expose] public section
 
 /-! Quadratic and Lipschitz estimates for the admissibility remainder. -/
 

@@ -1,4 +1,8 @@
-import CoreLean.LR3
+module
+
+public import CoreLean.LR3
+
+@[expose] public section
 
 /-! # `lem:restriction`, LR4: the gauges of the condition (i) on the restriction
 

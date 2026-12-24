@@ -1,4 +1,8 @@
-import CoreLean.VW3b1
+module
+
+public import CoreLean.VW3b1
+
+@[expose] public section
 
 /-! # `lem:vertex-walks`, terms of one cube: the second entry and the commutators
 

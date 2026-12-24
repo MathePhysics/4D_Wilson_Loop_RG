@@ -11,8 +11,12 @@ coordinates of the layer (`ε = L^{-j}`, `x̄ = (x_ν mod N₀)_ν ∈ ℤ⁴`).
 * `fieldHyp_of`: the hypotheses `FieldHyp` of `lem:sf-local` for the field of the layer `Ã = LʲX`:
   `‖Ã‖ ≤ α₁L` and `‖Ã(n + e_ν) - Ã(n)‖ ≤ εα₁L²` on `Q_{8+2L}`.
 -/
-import CoreLean.SFBox
-import CoreLean.SFGeometry
+module
+
+public import CoreLean.SFBox
+public import CoreLean.SFGeometry
+
+@[expose] public section
 
 open Finset Matrix
 open scoped Matrix.Norms.L2Operator

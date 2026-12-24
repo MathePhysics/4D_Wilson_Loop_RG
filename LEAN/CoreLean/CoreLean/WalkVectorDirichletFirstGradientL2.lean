@@ -1,5 +1,9 @@
-import CoreLean.WalkVectorDirichletMixedFactor
-import CoreLean.WalkVectorDirichletLaplacianL2
+module
+
+public import CoreLean.WalkVectorDirichletMixedFactor
+public import CoreLean.WalkVectorDirichletLaplacianL2
+
+@[expose] public section
 
 /-! Block Hilbert–Schmidt bounds for a forward difference of the
 first vector Green approximation. -/

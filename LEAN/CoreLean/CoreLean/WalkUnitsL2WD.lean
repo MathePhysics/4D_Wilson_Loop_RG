@@ -2,7 +2,11 @@
 `thm:walks`(iv) for `𝒟G'_ω`, differences of either kind, in the block `L²` norms (BALABAN_CORE.tex): the first factor
 `𝒟∘F` with `units_iv_DFb`, the factors `E` as in `walks_Gp_L2`.
 -/
-import CoreLean.WalkUnitsL2SW
+module
+
+public import CoreLean.WalkUnitsL2SW
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

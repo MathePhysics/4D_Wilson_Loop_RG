@@ -1,5 +1,8 @@
-import CoreLean.LAPFCentre
-import CoreLean.LAOpsTransport
+module
+
+public import CoreLean.LAPFCentre
+
+@[expose] public section
 
 /-! # The operators with parameters at a centre under a grid map
 
@@ -87,11 +90,11 @@ theorem paramOps_centre (hG : GG.LieInput) {RW : ℕ} {IH I0 IT IH' I0' IT' : Ty
     (hadmT : ∀ ι, walkParam G.S.mM G.n (⋃ c ∈ C, cell (piSide (S := G.T) G.S.mM G.n) c) (extendParam σ t) (ωT ι) ≠ 0 →
       WalkFamilies.Admissible G.hD RW 𝔔 (ωT ι).X Φ)
     (hEqH : ∀ ι, walkParam G.S.mM G.n (⋃ c ∈ C, cell (piSide (S := G.T) G.S.mM G.n) c) (extendParam σ t) (ωH ι) ≠ 0 →
-      Φ'.EqOn (G.τ.transportQuad (ωH ι).X Φ) (G.τ.map '' (ωH ι).X))
+      G.τ.QuadCorr (ωH ι).X Φ Φ')
     (hEq0 : ∀ ι, walkParam G.S.mM G.n (⋃ c ∈ C, cell (piSide (S := G.T) G.S.mM G.n) c) (extendParam σ t) (ω0 ι) ≠ 0 →
-      Φ'.EqOn (G.τ.transportQuad (ω0 ι).X Φ) (G.τ.map '' (ω0 ι).X))
+      G.τ.QuadCorr (ω0 ι).X Φ Φ')
     (hEqT : ∀ ι, walkParam G.S.mM G.n (⋃ c ∈ C, cell (piSide (S := G.T) G.S.mM G.n) c) (extendParam σ t) (ωT ι) ≠ 0 →
-      Φ'.EqOn (G.τ.transportQuad (ωT ι).X Φ) (G.τ.map '' (ωT ι).X))
+      G.τ.QuadCorr (ωT ι).X Φ Φ')
     (hsumH : ∀ ν : retainedTripleSetRows (S := G.T) Z → Matrix (Fin N) (Fin N) ℂ, Summable fun ι =>
       walkParam G.S.mM G.n (⋃ c ∈ C, cell (piSide (S := G.T) G.S.mM G.n) c) (extendParam σ t) (ωH ι) •
         KH ι Φ (extRows Z ν))

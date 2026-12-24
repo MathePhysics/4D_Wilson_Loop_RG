@@ -1,4 +1,8 @@
-import CoreLean.HoloOsgood2
+module
+
+public import CoreLean.HoloOsgood2
+
+@[expose] public section
 
 /-! # Holomorphic maps of several variables are analytic, III: the multiple power series
 

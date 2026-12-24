@@ -1,5 +1,9 @@
-import CoreLean.LR5
-import CoreLean.SS6a
+module
+
+public import CoreLean.LR5
+public import CoreLean.SS6a
+
+@[expose] public section
 
 /-! # `cor:direct-terms`(iii): the restriction to a domain of a pair of the step
 
@@ -34,7 +38,7 @@ theorem IsOfSize.mono {βd : ℝ} {X : Set (Tor (ellT S.L S.mT))} {U : Config N 
     IsOfSize S hG βd X U j γ' J := by
   obtain ⟨hγ0, K, ψ, p, hD⟩ := h
   exact ⟨hγ0.trans hγ, K, ψ, p, hD.K_mem, hD.ψ_mem, hD.p_mem, hD.eq, hD.K_sup.trans hγ, hD.K_holder.trans hγ,
-    hD.ψ_sup.trans hγ, hD.ψ_holder.trans hγ, hD.p_sup.trans hγ⟩
+    hD.ψ_sup.trans hγ, hD.ψ_holder.trans hγ, hD.p_sup.trans hγ, hD.K_skew⟩
 
 /-- **The conditions (i)–(iv) increase with the constants.** -/
 theorem PairSpaceRep.mono {Q : PairSetting hG S} {j : ℕ} {X : Set (Tor (ellT S.L S.mT))} {α₀ α₁ γ₀ α₀' α₁' γ₀' : ℝ}

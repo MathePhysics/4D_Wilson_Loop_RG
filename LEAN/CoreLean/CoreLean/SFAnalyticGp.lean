@@ -3,7 +3,11 @@
 (`Δ'_𝖺 = D^*D + Q'^*𝖺Q'` is analytic in `X` through the links, `Wf_analyticAt_torus`, `Qpseq_eq`, `QpseqStar_eq`;
 `cinv_analyticAt` at the unit of `Gp_exists`).
 -/
-import CoreLean.SFAnalyticOps
+module
+
+public import CoreLean.SFAnalyticOps
+
+@[expose] public section
 
 open Finset Matrix
 open scoped Matrix.Norms.L2Operator

@@ -2,7 +2,11 @@
 `thm:small-field`(vi), the second group, for the operator `G` on the torus (`Gs_l2_second_torus`), from
 `Gs_l2_second_of` and `vecHyp_torus`.
 -/
-import CoreLean.SFL2Second
+module
+
+public import CoreLean.SFL2Second
+
+@[expose] public section
 
 open Finset Matrix
 open scoped Matrix.Norms.L2Operator

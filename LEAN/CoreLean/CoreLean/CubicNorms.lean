@@ -14,8 +14,12 @@ most `3` from `x` (`star_near`), so the weights there are at least `a_{j-1} ≥ 
 `cubic_gradient_bond` follow from `‖A‖_{∞,*} ≤ m` and the plaquette bound on `Ω_{j-1}`. This gives
 `cubic_gradient`: `‖𝖭₀(A)‖_{∞,(-3)} ≤ C₀‖A‖_{∞,*}²` for `‖A‖_{∞,*} ≤ c₆/(2L)` (`eq:cubic-gradient`).
 -/
-import CoreLean.CubicBound
-import CoreLean.BlockPartition
+module
+
+public import CoreLean.CubicBound
+public import CoreLean.BlockPartition
+
+@[expose] public section
 
 open Matrix Complex
 open scoped Matrix.Norms.L2Operator

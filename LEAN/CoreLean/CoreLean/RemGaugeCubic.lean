@@ -1,5 +1,9 @@
-import CoreLean.RemP
-import CoreLean.RemCubicGen
+module
+
+public import CoreLean.RemP
+public import CoreLean.RemCubicGen
+
+@[expose] public section
 
 /-! # `𝐆 − ½𝐆^{(2)}` vanishes to the third order
 

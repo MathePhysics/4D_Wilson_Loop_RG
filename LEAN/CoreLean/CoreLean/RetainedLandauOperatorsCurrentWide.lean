@@ -1,7 +1,11 @@
-import CoreLean.RetainedLandauOperatorsCurrent
-import CoreLean.RetainedLandauOperatorsCurrentPositivity
-import CoreLean.RetainedLandauOperatorsBackgroundPositivity
-import CoreLean.RetainedLandauOperatorsComplexAverage
+module
+
+public import CoreLean.RetainedLandauOperatorsCurrent
+public import CoreLean.RetainedLandauOperatorsCurrentPositivity
+public import CoreLean.RetainedLandauOperatorsBackgroundPositivity
+public import CoreLean.RetainedLandauOperatorsComplexAverage
+
+@[expose] public section
 
 /-! The layer right inverses and current identities at regular retained pairs. -/
 

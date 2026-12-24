@@ -5,7 +5,11 @@
 
 * `domain_diff_iii_D`.
 -/
-import CoreLean.WalkDomDiffInst
+module
+
+public import CoreLean.WalkDomDiffInst
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

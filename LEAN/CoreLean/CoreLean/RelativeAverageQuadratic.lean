@@ -11,10 +11,14 @@ symmetric bilinear map `C^{(l)}_2` is at most a constant times `‖X‖‖Y‖` 
 * The bilinear bound of one step is `ParamDeriv.second_deriv_bound` applied to `C(𝐔^{(l)}; ·)`, which is at most
   `C₂‖X‖²` by `relative_average_box`.
 -/
-import Mathlib.Algebra.CharP.Pi
-import CoreLean.RelativeAverageKernels
-import CoreLean.ParamDeriv
-import CoreLean.RelativeAverageBackground
+module
+
+public import Mathlib.Algebra.CharP.Pi
+public import CoreLean.RelativeAverageKernels
+public import CoreLean.ParamDeriv
+public import CoreLean.RelativeAverageBackground
+
+@[expose] public section
 
 open Matrix NormedSpace Filter Topology Metric
 open scoped Matrix.Norms.L2Operator
@@ -823,7 +827,7 @@ theorem Q_trivial_levels (h nl : ℕ) (μ : Fin 4) (nn : ℕ → ℕ) [∀ l, Ne
     intro hl ρ x hb
     have hll : l < nl := by omega
     obtain ⟨hx, q0, q1⟩ := hb
-    have hxl := lat_succ_le hx
+    have hxl := CoreLean.AxialStraightLattice.lat_le hx
     rw [hrec l hll ρ x hx q0 q1]
     have hT := Qlin_oneC (N := N) (img h (base l) l x) ρ h
     rw [show ((2 * h + 1 : ℕ) : ℂ) • Qlin (oneC (N := N)) (img h (base l) l x) ρ h (B l) =

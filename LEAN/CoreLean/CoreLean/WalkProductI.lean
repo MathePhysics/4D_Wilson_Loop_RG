@@ -1,4 +1,8 @@
-import CoreLean.WalkProductSetup
+module
+
+public import CoreLean.WalkProductSetup
+
+@[expose] public section
 
 /-! # `lem:walk-expansion-product`(i): products of families of walk terms
 

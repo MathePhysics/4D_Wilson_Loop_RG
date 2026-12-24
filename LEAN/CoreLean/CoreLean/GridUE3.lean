@@ -1,4 +1,10 @@
-import CoreLean.GridUJ4
+module
+
+public import CoreLean.GridU17
+public import CoreLean.GridUE2
+public import CoreLean.GridUJ4
+
+@[expose] public section
 
 /-! # The families of `lem:unit-second-entry`(ii) and (iii) under grid maps
 

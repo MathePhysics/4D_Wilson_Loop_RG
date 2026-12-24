@@ -1,5 +1,9 @@
-import CoreLean.StepCubePartition
-import CoreLean.SeqDomFine
+module
+
+public import CoreLean.StepCubePartition
+public import CoreLean.SeqDomFine
+
+@[expose] public section
 
 /-! # `def:step-cubes`: the cubes of a step and their partition of unity
 

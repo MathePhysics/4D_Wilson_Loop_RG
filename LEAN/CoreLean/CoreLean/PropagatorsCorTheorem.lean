@@ -1,6 +1,10 @@
-import CoreLean.PropagatorsCorAnalyticWide
-import CoreLean.PropagatorsCorCovariance
-import CoreLean.PropagatorsCorPhysicalAssembly
+module
+
+public import CoreLean.PropagatorsCorAnalyticWide
+public import CoreLean.PropagatorsCorCovariance
+public import CoreLean.PropagatorsCorPhysicalAssembly
+
+@[expose] public section
 
 /-! The conclusions of the propagator theorem on the retained spaces. -/
 

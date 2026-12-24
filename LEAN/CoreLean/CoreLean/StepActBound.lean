@@ -1,6 +1,9 @@
-import CoreLean.StepActOps
-import CoreLean.ActivityMat
-import CoreLean.GridCellBase
+module
+
+public import CoreLean.ActivityMat
+public import CoreLean.StepActOps
+
+@[expose] public section
 
 /-! # Steps A and B of the proof of `lem:activity-term`: the forms with parameters at a step
 
@@ -237,9 +240,9 @@ theorem cube_sub {Z : Finset (scaleGrid S n).Idx} {W : Finset (scaleGrid S (n + 
     linarith only [this]
   refine ⟨key _ (by linarith only [h2, h3, han]), fun z hz => ?_⟩
   refine Classical.byContradiction fun hlt => hz (key _ ?_)
-  have h6 := dist_triangle ((TT).ef z) ((TT).ef x) (cubeC (S := TT) A.hM A.hR (q := q))
+  have h6 := dist_triangle z ((TT).ef x) (cubeC (S := TT) A.hM A.hR (q := q))
   have h7 : SequenceAverages.a0 (TT) ≤ sp S.L S.k n := a0_le_sp (S := TT) n
-  have h8 := dist_comm ((TT).ef z) ((TT).ef x)
+  have h8 := dist_comm z ((TT).ef x)
   linarith only [h6, h7, h8, h2, h3, not_le.1 hlt]
 
 /-- **The walks inside `□̃^{R_W+9}` have no parameter** for a cube `□` with a bond of `S_0`. -/
@@ -321,7 +324,7 @@ theorem pos_near (hSb : Sb ⊆ bStarO S n) {Z : Finset (scaleGrid S n).Idx}
   obtain ⟨h1, h2, h3⟩ := (A.fam Sb hSb).1.pos (A.Zm W)
     (fun q hq _ ⟨c, hc, hcq⟩ => A.cube_sub hW hq hcq (ef_ulpS hSZ hc))
     (Sum.inl ⁻¹' A.JΓ Sb Z) (Sum.inr ⁻¹' A.JΓ Sb Z) (fun ι hι => A.X_sub hW hι) (fun ι hι => A.X_sub hW hι)
-    (fun q hq _ ⟨c, hc, hcq⟩ ι hι => A.cells_near hq hcq (ef_ulpS hSZ hc) (hι.trans (enl_mono' q (by omega)))) Φ hΦ
+    (fun q hq _ ⟨c, hc, hcq⟩ ι hι => A.cells_near hq hcq (ef_ulpS hSZ hc) (hι.trans (CoreLean.WalkFamilies.enl_mono q (by omega)))) Φ hΦ
   have hs : HasSum (fun ι : A.JΓ Sb Z => A.KΓ₀ Sb ι.1 Φ)
       ((∑' ι : (Sum.inl ⁻¹' A.JΓ Sb Z : Set _), stKF hG A.hD F.hme A.heM F.RW F.RX F.hRW F.hRXW F.γbF Sb ι.1 Φ) +
         ∑' κ : (Sum.inr ⁻¹' A.JΓ Sb Z : Set _), (stFU hG A.hD F.hme A.heM F.RW F.RX F.hRW F.hRXW F.γbU Sb).K κ.1 Φ) := by

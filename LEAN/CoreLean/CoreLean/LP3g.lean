@@ -1,4 +1,8 @@
-import CoreLean.LP3f
+module
+
+public import CoreLean.LP3f
+
+@[expose] public section
 
 /-! # `lem:layer-pair`(iii), LP3g: the statement
 

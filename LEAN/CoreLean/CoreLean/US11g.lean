@@ -1,4 +1,8 @@
-import CoreLean.US11e
+module
+
+public import CoreLean.US11e
+
+@[expose] public section
 
 /-! # `lem:unit-second-entry`, US11g: part (ii) on one sequence, from the families of its factors
 

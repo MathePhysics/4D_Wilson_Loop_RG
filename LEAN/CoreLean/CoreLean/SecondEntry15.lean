@@ -1,4 +1,8 @@
-import CoreLean.SecondEntry14
+module
+
+public import CoreLean.SecondEntry13
+
+@[expose] public section
 
 /-! # `lem:second-entry`, SE15: the currents `𝒥_κ`
 

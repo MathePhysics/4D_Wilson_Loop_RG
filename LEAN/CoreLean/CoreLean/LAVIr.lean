@@ -1,7 +1,10 @@
-import CoreLean.LAIIFC10
-import CoreLean.LAFirstGauge
-import CoreLean.LAConsKfGauge
-import CoreLean.LAVIh
+module
+
+public import CoreLean.LAVIh
+public import CoreLean.LAFirstGauge
+public import CoreLean.LAConsKfGauge
+
+@[expose] public section
 
 /-! # The functions of the constituents at the transformed pair and the transformed fields of the lifts
 

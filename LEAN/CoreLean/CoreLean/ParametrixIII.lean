@@ -1,4 +1,8 @@
-import CoreLean.ParametrixII
+module
+
+public import CoreLean.ParametrixII
+
+@[expose] public section
 
 /-! # `lem:parametrix-walks`(iii): the inverse of `x + 𝒜` on the data on `S`
 

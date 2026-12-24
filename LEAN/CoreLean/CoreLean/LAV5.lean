@@ -1,9 +1,13 @@
-import CoreLean.LAV3
-import CoreLean.RemVQuadDef
-import CoreLean.RemCubeTermLocal
-import CoreLean.RemVZero
-import CoreLean.RemUnions
-import CoreLean.RemBallCells
+module
+
+public import CoreLean.RemVQuadDef
+public import CoreLean.RemCubeTermLocal
+public import CoreLean.RemVZero
+public import CoreLean.RemUnions
+public import CoreLean.RemBallCells
+public import CoreLean.LAV3
+
+@[expose] public section
 
 /-! # `prop:localised-action`(v): the functions `𝐕_g`, `𝐕_J` vanish at the unions which do not meet `𝒪`
 

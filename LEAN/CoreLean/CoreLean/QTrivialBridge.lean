@@ -5,7 +5,11 @@ configuration (`Q_trivial_levels`) with the mean over the block of the fine latt
 * `Dg`: the digit value `Σ_i p_i L^{l-1-i}` of the offsets; `ptB_closed`: `ptB h l y p = y + Dg p - H_l`.
 * `ptEquiv`, `Dg_ptEquiv`, `sum_ptB`: the digits are a bijection onto `[0, L^l)⁴` (`finFunctionFinEquiv`).
 -/
-import CoreLean.RelativeAverageQuadratic
+module
+
+public import CoreLean.RelativeAverageQuadratic
+
+@[expose] public section
 
 open Finset
 

@@ -1,4 +1,8 @@
-import CoreLean.LocalUnitsHolo
+module
+
+public import CoreLean.LocalUnitsHolo
+
+@[expose] public section
 
 /-! # `lem:local-units`(iii): the holomorphy of `𝒱_□` in the gauge field
 

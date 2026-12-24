@@ -1,6 +1,10 @@
-import CoreLean.RetainedFluctuationPropagatorRealLayer
-import CoreLean.WilsonLoop.Core.CoordSettingStepAt
-import CoreLean.WilsonLoop.Core.RegularFieldLandauOperators
+module
+
+public import CoreLean.RetainedFluctuationPropagatorRealLayer
+public import CoreLean.WilsonLoop.Core.CoordSettingStepAt
+public import CoreLean.WilsonLoop.Core.RegularFieldLandauOperators
+
+@[expose] public section
 
 /-!
 # The retained layer inverse and `H₁` preserve `𝔤` at the regular fields of a step

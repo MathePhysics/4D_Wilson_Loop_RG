@@ -1,5 +1,10 @@
-import CoreLean.LAPotTransport
-import CoreLean.ParamLocL
+module
+
+public import CoreLean.ParamLocL
+public import CoreLean.LAFieldCongrLocal
+public import CoreLean.LASpaceTransport
+
+@[expose] public section
 
 /-! # The gradient of the potential of the triple under a grid map
 
@@ -26,14 +31,14 @@ open Lattices WalkFamilies WalkBridge PartitionUnity WalkLocal SequenceOperators
 
 /-- **The trace representatives at two bonds of two tori** agree when the functionals agree on the single forms. -/
 theorem gradRep_congr2 {N : ℕ} [NeZero N] {GG : GaugeGroup N} (hG : GG.LieInput) {n n' : ℕ} [NeZero n] [NeZero n']
-    (a : ℂ) (μ : Fin 4) (x : Site n) (x' : Site n') (Λ₁ : Form1 N n →L[ℂ] ℂ) (Λ₂ : Form1 N n' →L[ℂ] ℂ)
-    (h : ∀ W : GaugeGroup.lieCSubmodule hG, Λ₁ (single1 μ x W.val) = Λ₂ (single1 μ x' W.val)) :
-    gradRep a hG μ x Λ₁ = gradRep a hG μ x' Λ₂ := by
+    (a : ℂ) (μ μ' : Fin 4) (x : Site n) (x' : Site n') (Λ₁ : Form1 N n →L[ℂ] ℂ) (Λ₂ : Form1 N n' →L[ℂ] ℂ)
+    (h : ∀ W : GaugeGroup.lieCSubmodule hG, Λ₁ (single1 μ x W.val) = Λ₂ (single1 μ' x' W.val)) :
+    gradRep a hG μ x Λ₁ = gradRep a hG μ' x' Λ₂ := by
   have e : (Λ₁ : Form1 N n →ₗ[ℂ] ℂ).comp
       ((LinearMap.single ℂ (fun _ : Fin 4 => Site n → Matrix (Fin N) (Fin N) ℂ) μ).comp
         ((LinearMap.single ℂ (fun _ : Site n => Matrix (Fin N) (Fin N) ℂ) x).comp (GaugeGroup.lieCSubmodule hG).subtype)) =
       (Λ₂ : Form1 N n' →ₗ[ℂ] ℂ).comp
-      ((LinearMap.single ℂ (fun _ : Fin 4 => Site n' → Matrix (Fin N) (Fin N) ℂ) μ).comp
+      ((LinearMap.single ℂ (fun _ : Fin 4 => Site n' → Matrix (Fin N) (Fin N) ℂ) μ').comp
         ((LinearMap.single ℂ (fun _ : Site n' => Matrix (Fin N) (Fin N) ℂ) x').comp
           (GaugeGroup.lieCSubmodule hG).subtype)) :=
     LinearMap.ext fun W => h W
@@ -59,14 +64,14 @@ lemma piF1_apply_nmem (hG : GG.LieInput) {n : ℕ} {Ω : Set (Site n)} {A : Form
 omit [NeZero N] in
 lemma transportF1_apply_map {Y : Set (Site (SequenceAverages.N0 G.T))} {B : Form1 N (SequenceAverages.N0 G.T)}
     {μ : Fin 4} {x : Site (SequenceAverages.N0 G.T)} (hX : x ∈ G.X) (hY : x ∈ Y) :
-    G.τ.transportF1 Y B μ (G.τ.map x) = B μ x :=
-  G.τ.transportL_map_mem (B μ) hX hY
+    G.τ.transportF1 Y B (G.τ.σ μ) (G.τ.map x) = B μ x :=
+  (congrFun (GridMap.transportF1_apply G.τ Y B μ) (G.τ.map x)).trans (G.τ.transportL_map_mem (B μ) hX hY)
 
 omit [NeZero N] in
 lemma transportF1_apply_nmem {Y : Set (Site (SequenceAverages.N0 G.T))} {B : Form1 N (SequenceAverages.N0 G.T)}
     {μ : Fin 4} {y : Site (SequenceAverages.N0 G.T')} (hy : ¬ ∃ x, x ∈ Y ∩ G.X ∧ G.τ.map x = y) :
     G.τ.transportF1 Y B μ y = 0 :=
-  G.τ.transportL_nmem (B μ) hy
+  G.τ.transportL_nmem (B (G.τ.σ.symm μ)) hy
 
 /-- **The gradient at a transported supported form is the transported gradient** (see the module documentation). -/
 theorem grad_transport_of_var (hG : GG.LieInput) (hZX : G.T.ef ⁻¹' Z ⊆ G.X)
@@ -83,7 +88,7 @@ theorem grad_transport_of_var (hG : GG.LieInput) (hZX : G.T.ef ⁻¹' Z ⊆ G.X)
       (fun t : ℂ => retainedTripleSetPotential (S := G.T) hG Z V J op D (X.val + t • single1 μ z W) -
         retainedTripleSetPotential (S := G.T) hG Z V J op D X.val) =ᶠ[𝓝 0]
       fun t : ℂ => retainedTripleSetPotential (S := G.T') hG Z' V' J' op' D'
-          ((spaceMap hG hZX hZZ X).val + t • single1 μ (G.τ.map z) W) -
+          ((spaceMap hG hZX hZZ X).val + t • single1 (G.τ.σ μ) (G.τ.map z) W) -
         retainedTripleSetPotential (S := G.T') hG Z' V' J' op' D' (spaceMap hG hZX hZZ X).val) :
     retainedTripleSetGradient (S := G.T') hG Z' V' J' op' D' (spaceMap hG hZX hZZ X) =
       spaceMap hG hZX hZZ (retainedTripleSetGradient (S := G.T) hG Z V J op D X) := by
@@ -112,12 +117,12 @@ theorem grad_transport_of_var (hG : GG.LieInput) (hZX : G.T.ef ⁻¹' Z ⊆ G.X)
   have key : ∀ (μ : Fin 4) (z : Site (SequenceAverages.N0 G.T)) (W : Matrix (Fin N) (Fin N) ℂ) (hW : W ∈ GG.lieC),
       z ∈ bondsOf (G.T.ef ⁻¹' Z) μ →
       fderiv ℂ f a ⟨single1 μ z W, WalkFamilies.single1_mem_lie (S := G.T) hG μ z hW⟩ =
-        fderiv ℂ f' a' ⟨single1 μ (G.τ.map z) W, WalkFamilies.single1_mem_lie (S := G.T') hG μ _ hW⟩ := by
+        fderiv ℂ f' a' ⟨single1 (G.τ.σ μ) (G.τ.map z) W, WalkFamilies.single1_mem_lie (S := G.T') hG (G.τ.σ μ) _ hW⟩ := by
     intro μ z W hW hzb
     obtain ⟨e, he⟩ : ∃ e : lieForms (n := SequenceAverages.N0 G.T) hG,
         e = ⟨single1 μ z W, WalkFamilies.single1_mem_lie (S := G.T) hG μ z hW⟩ := ⟨_, rfl⟩
     obtain ⟨e', he'⟩ : ∃ e : lieForms (n := SequenceAverages.N0 G.T') hG,
-        e = ⟨single1 μ (G.τ.map z) W, WalkFamilies.single1_mem_lie (S := G.T') hG μ _ hW⟩ := ⟨_, rfl⟩
+        e = ⟨single1 (G.τ.σ μ) (G.τ.map z) W, WalkFamilies.single1_mem_lie (S := G.T') hG (G.τ.σ μ) _ hW⟩ := ⟨_, rfl⟩
     rw [← he, ← he']
     have hline : ∀ {E : Type} [NormedAddCommGroup E] [NormedSpace ℂ E] (g : E → ℂ) (b e : E),
         DifferentiableAt ℂ g b → HasDerivAt (fun t : ℂ => g (b + t • e)) (fderiv ℂ g b e) 0 := by
@@ -132,7 +137,7 @@ theorem grad_transport_of_var (hG : GG.LieInput) (hZX : G.T.ef ⁻¹' Z ⊆ G.X)
     have hev : (fun t : ℂ => f (a + t • e) - f a) =ᶠ[𝓝 0] fun t : ℂ => f' (a' + t • e') - f' a' := by
       filter_upwards [hvar μ z W hzb hW] with t ht
       have e1 : (a + t • e).val = X.val + t • single1 μ z W := by rw [Submodule.coe_add, Submodule.coe_smul, hav, he]
-      have e2 : (a' + t • e').val = X'.val + t • single1 μ (G.τ.map z) W := by
+      have e2 : (a' + t • e').val = X'.val + t • single1 (G.τ.σ μ) (G.τ.map z) W := by
         rw [Submodule.coe_add, Submodule.coe_smul, hav', he']
       rw [hfd, hfd']
       simp only
@@ -150,19 +155,20 @@ theorem grad_transport_of_var (hG : GG.LieInput) (hZX : G.T.ef ⁻¹' Z ⊆ G.X)
   rw [hG2, spaceMap_val, hG1]
   set P := retainedPotentialGradient (S := G.T) hG f a with hP
   set P' := retainedPotentialGradient (S := G.T') hG f' a' with hP'
-  funext μ y
+  funext μ' y
+  obtain ⟨μ, rfl⟩ := G.τ.σ.surjective μ'
   by_cases hex : ∃ x, x ∈ G.T.ef ⁻¹' Z ∩ G.X ∧ G.τ.map x = y
   · obtain ⟨x, ⟨hxZ, hxX⟩, rfl⟩ := hex
     rw [transportF1_apply_map hxX hxZ]
     by_cases hb : x ∈ bondsOf (G.T.ef ⁻¹' Z) μ
-    · have hval : P' μ (G.τ.map x) = P μ x := by
+    · have hval : P' (G.τ.σ μ) (G.τ.map x) = P μ x := by
         rw [hP, hP']
         unfold retainedPotentialGradient
         rw [G.aC_eq]
-        refine gradRep_congr2 hG _ μ (G.τ.map x) x _ _ fun W => ?_
+        refine gradRep_congr2 hG _ (G.τ.σ μ) μ (G.τ.map x) x _ _ fun W => ?_
         have hWl : W.val ∈ GG.lieC := (GaugeGroup.mem_lieCSubmodule hG).1 W.2
         rw [ContinuousLinearMap.comp_apply, ContinuousLinearMap.comp_apply,
-          WalkFamilies.lieProj_of_mem (S := G.T') hG (WalkFamilies.single1_mem_lie (S := G.T') hG μ _ hWl),
+          WalkFamilies.lieProj_of_mem (S := G.T') hG (WalkFamilies.single1_mem_lie (S := G.T') hG (G.τ.σ μ) _ hWl),
           WalkFamilies.lieProj_of_mem (S := G.T) hG (WalkFamilies.single1_mem_lie (S := G.T) hG μ x hWl)]
         exact (key μ x W.val hWl hb).symm
       rw [piF1_apply_mem hG ((bondsOf_map_iff hZX hZZ hxX μ).2 hb), piF1_apply_mem hG hb, hval]

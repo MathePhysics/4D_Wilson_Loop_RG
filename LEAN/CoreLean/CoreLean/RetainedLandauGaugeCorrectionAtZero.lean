@@ -1,5 +1,9 @@
-import CoreLean.RetainedLandauGaugeCorrectionAssembly
-import CoreLean.RetainedGaugeAdmissibilityRemainder
+module
+
+public import CoreLean.RetainedLandauGaugeCorrectionAssembly
+public import CoreLean.RetainedGaugeAdmissibilityRemainder
+
+@[expose] public section
 
 /-! The actual residual vanishes at a field in the Landau constraint. -/
 

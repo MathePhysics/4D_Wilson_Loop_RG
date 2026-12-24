@@ -1,5 +1,9 @@
-import CoreLean.SBW21
-import CoreLean.WalkUnitsL2W
+module
+
+public import CoreLean.SBW21
+public import CoreLean.WalkUnitsL2W
+
+@[expose] public section
 
 /-! # `lem:scalar-block-inverse-walks`: the local bound of `G'_□𝒬_□` on single data
 

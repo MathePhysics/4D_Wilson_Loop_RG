@@ -1,5 +1,9 @@
-import CoreLean.RetainedBackgroundResponse
-import CoreLean.RetainedGlobalHolder
+module
+
+public import CoreLean.RetainedBackgroundResponse
+public import CoreLean.RetainedGlobalHolder
+
+@[expose] public section
 
 /-! Localising the covariant Hölder part of the background response. -/
 namespace CoreLean.RetainedVariational

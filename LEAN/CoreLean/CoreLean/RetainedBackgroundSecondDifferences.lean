@@ -1,5 +1,9 @@
-import CoreLean.RetainedBackgroundWeightedRemainder
-import CoreLean.RetainedBackgroundResponse
+module
+
+public import CoreLean.RetainedBackgroundWeightedRemainder
+public import CoreLean.RetainedBackgroundResponse
+
+@[expose] public section
 
 /-! The physical second differences of the background response. -/
 namespace CoreLean.RetainedVariational

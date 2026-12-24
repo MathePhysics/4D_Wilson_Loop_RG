@@ -1,4 +1,8 @@
-import CoreLean.PairDirichletLayerGeometry
+module
+
+public import CoreLean.PairDirichletLayerGeometry
+
+@[expose] public section
 
 namespace CoreLean.WalkLocal
 

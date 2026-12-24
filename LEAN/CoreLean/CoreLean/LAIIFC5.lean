@@ -1,10 +1,13 @@
-import CoreLean.LAIIFC4
-import CoreLean.LAKCube20
-import CoreLean.LAFieldQCrit
-import CoreLean.LACritCubeData
-import CoreLean.RemRowsSupport
-import CoreLean.RemRowsDecay
-import CoreLean.RemRowsAll
+module
+
+public import CoreLean.RemRowsSupport
+public import CoreLean.RemRowsDecay
+public import CoreLean.RemRowsAll
+public import CoreLean.LAIIFC4
+public import CoreLean.LAKCube20
+public import CoreLean.LACritCubeData
+
+@[expose] public section
 
 /-! # `𝖪_□` is holomorphic at the fields of the lifts at the critical quadruple
 

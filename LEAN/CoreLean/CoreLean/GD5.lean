@@ -1,4 +1,8 @@
-import CoreLean.GD4
+module
+
+public import CoreLean.GD4
+
+@[expose] public section
 
 /-! # `lem:g-walks`: products of `0`-form factors followed by a factor from sources
 

@@ -1,5 +1,9 @@
-import CoreLean.RetainedUnitAverageBond
-import CoreLean.RealPoints
+module
+
+public import CoreLean.RetainedUnitAverageBond
+public import CoreLean.RealPoints
+
+@[expose] public section
 
 /-!
 # `lem:unit-average-bond`(iv): the values in `𝔤^c`
@@ -156,7 +160,7 @@ lemma Tmap_mem_lieC (hG : G.LieInput) {B : Form1 N n} (hB : ∀ ν z, B ν z ∈
   rw [Tmap_apply]
   unfold restrictC
   split_ifs with hb
-  · exact Ad_lieC (H.u_G z hb.1) (hB ν z)
+  · exact CoreLean.GaugeGroup.Ad_mem_lieC_of_mem (H.u_G z hb.1) (hB ν z)
   · exact (GaugeGroup.lieCSubmodule hG).zero_mem
 
 /-- **`F(V; B) ∈ 𝔤^c`** for `B` with values in `𝔤^c` and `‖B‖_c < r₀`. -/

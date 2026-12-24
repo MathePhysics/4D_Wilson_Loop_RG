@@ -1,8 +1,12 @@
-import CoreLean.LAStepRep
-import CoreLean.LAPairChartFam
-import CoreLean.LAPairBounds
-import CoreLean.LAIIFC25
-import CoreLean.LAConsTQFamily
+module
+
+public import CoreLean.LAConsTQFamily
+public import CoreLean.LAStepRep
+public import CoreLean.LAPairBounds
+public import CoreLean.LAPairChartFam
+public import CoreLean.LAIIFC25
+
+@[expose] public section
 
 /-! # The holomorphy of the potentials of the pairs of the step
 

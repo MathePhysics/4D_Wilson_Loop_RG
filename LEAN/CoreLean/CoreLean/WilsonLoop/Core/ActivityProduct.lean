@@ -1,8 +1,12 @@
-import CoreLean.WilsonLoop.Core.MarkedPolymerSum
-import CoreLean.WilsonLoop.ForMathlib.Logic.Equiv.Fin
-import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.Multilinear.Comp
-import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.Multilinear.DomDomCongr
-import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.Multilinear.PartitionSplitting
+module
+
+public import CoreLean.WilsonLoop.Core.MarkedPolymerSum
+public import CoreLean.WilsonLoop.ForMathlib.Logic.Equiv.Fin
+public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.Multilinear.Comp
+public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.Multilinear.DomDomCongr
+public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.Multilinear.PartitionSplitting
+
+@[expose] public section
 
 /-!
 # The activity of separated parts — `lem:fluctuation-identity`(iii)
@@ -210,7 +214,7 @@ theorem activity_compContinuousMultilinearMap (hc : IsActivityTermConstants.{u} 
     fun Z₀ hZ₀ s hs ↦ ?_
   exact hc.paramTerm_compContinuousMultilinearMap hS hZ₀.nonempty disjoint_compl_left
     (hO Z₀ hZ₀.nonempty) (CubeGrid.mk_mem_activityDomain_compl_of_norm_le_one hS.one_lt_exp
-      (ParamExp.norm_le_one_of_mem_unitBox hs) hl) L
+      (CoreLean.ParamExp.norm_apply_le_one_of_mem_unitBox_zero hs) hl) L
 
 end ContinuousLinearMap
 

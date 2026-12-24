@@ -1,15 +1,22 @@
-import CoreLean.LAStepGridRep
-import CoreLean.LAStepGridTerms
-import CoreLean.LAStepLift
-import CoreLean.LAStepYFam
-import CoreLean.LAIIF36
-import CoreLean.LAPairBounds
+module
+
+public import CoreLean.LAStepYFam
+public import CoreLean.LAStepGridRep
+public import CoreLean.LAPairBounds
+public import CoreLean.LAStepGridTerms
+public import CoreLean.LAStepLift
+public import CoreLean.LAIIF36
+public import CoreLean.LAStepPermInputs
+
+@[expose] public section
 
 /-! # The potentials of the pairs of the step under a grid map
 
 BALABAN_CORE.tex, `prop:localised-action`(ii), the grid maps (`eq:localised-action-grid`): for two settings of the step
 with the same numbers, the potential of `Y'` at the transports of a pair and of a function `A` is the one of `Y` at the
 pair and at `A`.
+For a grid map with permuted directions the statement is restricted to the real pairs and `ε^f ≤ ε_g` (`lem:permuted-grid-maps`,
+`perm_step_inputs`).
 * `StepGrid.transports` : the correspondence of the walk families of the two settings.
 * `PV_grid`. -/
 
@@ -62,65 +69,10 @@ local notation "wT'" => tωGt O'.hD F.hRW F.hRXW
 set_option hygiene false in
 local notation "fT'" => tKGt F.hme O'.heM O'.hD G hG F.hRW F.hRXW F.γb
 
-/-! ### The sizes of the torus of a sequence -/
-
-/-- `2(7h + 2)` is less than the number of sites of the torus of the scale `n < k` in one direction. -/
-lemma seven_half_lt_nn (S : SeqDom) {n : ℕ} (h1 : 28 ≤ S.L) (h2 : n < S.k) :
-    2 * ((7 * hS S + 2 : ℕ) : ℤ) < (nn (hS S) S.mT S.k n : ℤ) := by
-  have h3 : S.L = 2 * hS S + 1 := SequenceAverages.L_eq S
-  have h4 : (2 * hS S + 1) ^ 2 ≤ (2 * hS S + 1) ^ (S.mT + (S.k - n)) :=
-    Nat.pow_le_pow_right (by omega) (by have := S.one_le_mT; omega)
-  have h5 : 28 * (2 * hS S + 1) ≤ (2 * hS S + 1) ^ 2 := by rw [pow_two]; exact Nat.mul_le_mul_right _ (by omega)
-  unfold nn
-  exact_mod_cast (by omega : 2 * (7 * hS S + 2) < 2 * (2 * hS S + 1) ^ (S.mT + (S.k - n)))
-
-/-- The torus is an even number of cubes of `π_m` in each direction, `m ≤ n < k`. -/
-lemma ellT_eq_even_stepSide (S : SeqDom) {n : ℕ} (h1 : n < S.k) :
-    ∀ m ≤ n, ∃ M : ℕ, 0 < M ∧ Even M ∧ ellT S.L S.mT = M * StepCubes.stepSide S m := fun m hm =>
-  ⟨2 * S.L ^ (S.mT + S.k - (S.mM + m)), by have := S.Lpos; positivity, even_two_mul _, by
-    rw [← gridSide_eq_stepSide]
-    exact ellT_eq_gridSide S (by have := S.mM_le; omega)⟩
-
-/-- Three cubes of `π_m` fit into the torus, `m ≤ n < k`. -/
-lemma three_stepSide_le_ellT (S : SeqDom) {n : ℕ} (h0 : 28 ≤ S.L) (h1 : n < S.k) :
-    ∀ m ≤ n, 3 * StepCubes.stepSide S m ≤ ellT S.L S.mT := fun m hm => by
-  have h2 := S.mM_le
-  have hs : 0 < StepCubes.stepSide S m := by rw [← gridSide_eq_stepSide]; exact gridSide_pos S S.mM m
-  have e : ellT S.L S.mT = ((2 * S.L ^ (S.mT + S.k - (S.mM + m)) : ℕ) : ℝ) * StepCubes.stepSide S m := by
-    rw [← gridSide_eq_stepSide]; exact ellT_eq_gridSide S (by omega)
-  have h3 : S.L ^ 1 ≤ S.L ^ (S.mT + S.k - (S.mM + m)) := Nat.pow_le_pow_right S.Lpos (by omega)
-  rw [pow_one] at h3
-  rw [e]
-  exact mul_le_mul_of_nonneg_right (by exact_mod_cast (by omega : 3 ≤ 2 * S.L ^ (S.mT + S.k - (S.mM + m)))) hs.le
-
-/-- `L^n(28h + 7) ≤ 2ML^n`, `M = L^{m_M} ≥ L²`. -/
-lemma pow_mul_half_le (S : SeqDom) (n : ℕ) (hL28 : 28 ≤ S.L) (hM : S.L ^ 2 ≤ S.L ^ S.mM) :
-    (((2 * hS S + 1) ^ n : ℕ) : ℤ) * ((28 * hS S + 7 : ℕ) : ℤ) ≤ 2 * ((S.L ^ (S.mM + n) : ℕ) : ℤ) := by
-  have hh2 : S.L = 2 * hS S + 1 := SequenceAverages.L_eq S
-  have h1 : 28 * hS S + 7 ≤ 2 * S.L ^ S.mM := by
-    have h2 : 28 * S.L ≤ S.L ^ 2 := by rw [pow_two]; exact Nat.mul_le_mul_right _ hL28
-    have := hM
-    omega
-  have h3 : (2 * hS S + 1) ^ n * (28 * hS S + 7) ≤ 2 * S.L ^ (S.mM + n) := by
-    rw [← hh2, pow_add]
-    calc S.L ^ n * (28 * hS S + 7) ≤ S.L ^ n * (2 * S.L ^ S.mM) := Nat.mul_le_mul_left _ h1
-      _ = _ := by ring
-  exact_mod_cast h3
-
-/-- Two bonds of the scale `1` are shorter than a cube of `π_n`, `M ≥ L²`. -/
-lemma two_sp_lt_gridSide (S : SeqDom) {n : ℕ} (hL : 3 ≤ S.L) (hM : S.L ^ 2 ≤ S.L ^ S.mM) :
-    2 * sp S.L S.k 1 < gridSide S (S.L ^ S.mM) n := by
-  have hη0 : 0 < eta S.L S.k := by have := Lattices.sp_pos (k := S.k) S.Lpos 0; simpa [sp] using this
-  have h1 : sp S.L S.k 0 ≤ sp S.L S.k n := by
-    unfold sp
-    exact mul_le_mul_of_nonneg_right (pow_le_pow_right₀ (by exact_mod_cast S.Lpos) (Nat.zero_le n)) hη0.le
-  have h2 : ((2 * S.L : ℕ) : ℝ) < ((S.L ^ S.mM : ℕ) : ℝ) := by
-    exact_mod_cast lt_of_lt_of_le (by rw [pow_two]; exact Nat.mul_lt_mul_of_pos_right (by omega) (by omega)) hM
-  have h3 : 0 < sp S.L S.k 0 := Lattices.sp_pos S.Lpos 0
-  have h4 : 2 * sp S.L S.k 1 = ((2 * S.L : ℕ) : ℝ) * sp S.L S.k 0 := by
-    unfold sp; push_cast; ring
-  rw [h4]
-  exact (mul_lt_mul_of_pos_right h2 h3).trans_le (mul_le_mul_of_nonneg_left h1 (Nat.cast_nonneg _))
+/-- The bounds of the pair in the units of the representative. -/
+private lemma div_identities {x y z c : ℝ} (hx : x ≠ 0) (hy : y ≠ 0) (hz : z ≠ 0) : 2 * x * (c / (3 * x)) = 2 * c / 3 ∧
+    2 * x * (1 / (48 * x * z)) = 1 / (24 * z) ∧ 2 * x * (1 / (4 * y * x * z)) = 1 / (2 * y * z) := by
+  refine ⟨by field_simp, by field_simp; norm_num, by field_simp; norm_num⟩
 
 /-- **The walk families of two settings of the step correspond on `𝔔_ΓX`** (`lem:walk-locality-layers`): the families of
 `H`, `H₀`, and `G̃`, for `M_w` and `m'` above thresholds and `c_□` below a constant, which depend on `G`, `β`, and `R_w`. -/
@@ -165,7 +117,7 @@ open StepGrid in
 /-- **The potential of `Y'` at the transported pair and the transported function** (see the module documentation), for
 `n ≥ 1`. -/
 theorem PV_grid (hh : 1 ≤ hS R₀) (hPG : GridGood G hG hGc hconn (hS R₀) hh P₀) (β : ℝ)
-    (hβ0 : 0 < β) (hβ1 : β < 1) : ∃ a₀ : ℝ, 0 < a₀ ∧ ∀ RW : ℕ, 2 ≤ RW →
+    (hβ0 : 0 < β) (hβ1 : β < 1) : ∃ a₀ εg : ℝ, 0 < a₀ ∧ 0 < εg ∧ ∀ RW : ℕ, 2 ≤ RW →
     ∃ (mlow mwY : ℕ) (cu cdp' c₁₅ Cη Cb : ℝ), 0 < cu ∧ 0 < cdp' ∧ 0 < c₁₅ ∧ 0 < Cη ∧ 0 ≤ Cb ∧
     ∀ (F : WalkNums) (C₁₇ : ℝ), F.RW = RW → F.β = β → F.e = F.m' + 2 → mlow ≤ F.m' → 32 * R₀.L ≤ F.RX → F.RW ≠ F.RX →
       0 ≤ C₁₇ → ∃ c₁₁' : ℝ, 0 < c₁₁' ∧
@@ -193,9 +145,9 @@ theorem PV_grid (hh : 1 ≤ hS R₀) (hPG : GridGood G hG hGc hconn (hS R₀) hh
       (hmc' : 𝒢'.Q.mc ≤ 𝒢'.S.mM) (hRS' : 27 ≤ 𝒢'.S.R) (hmn' : 𝒢'.S.mM + n ≤ (TT').mT + (TT').k)
       {Y Z : Set 𝒢.Tr} {Y' Z' : Set 𝒢'.Tr} (D : StepGrid 𝒢 𝒢' O O' Z Z'), 𝒢.ZCond Z → 𝒢'.ZCond Z' → 𝒢.YIn Y Z →
       𝒢'.YIn Y' Z' → MapsOnto 𝒢 𝒢' D.τ Y Y' →
-    ∀ (τ : GridMaps.GridMap 𝒢.S 𝒢'.S n (fineSet 𝒢.S Z)), (∀ x ∈ fineSet 𝒢.S Z, D.τ.map x = τ.map x) →
+    ∀ (τ : GridMaps.GridMap 𝒢.S 𝒢'.S n (fineSet 𝒢.S Z)), (∀ x ∈ fineSet 𝒢.S Z, D.τ.map x = τ.map x) → D.τ.σ = τ.σ →
       TermsCorr 𝒢 𝒢' 𝒞 𝒞' τ Y →
-    ∀ (q : PairOn (N := N) 𝒢.S Z)
+    ∀ (q : PairOn (N := N) 𝒢.S Z), D.τ.σ = 1 ∨ (𝒢.PairReal q ∧ εf ≤ εg) → ∀
       (c : SpaceChoice hG 𝒢.S n 𝒢.Q hj hmc hRS (centreYc 𝒢.S n mw hmw hC (cellsOf 𝒢.S n hmn Y)) q αp₀ αp₁),
       LieCQuad G (formValue 𝒢.S Z c.A'X, c.K, c.ψ, (repQuad 𝒢.S n mw hmw hC q c.Ux c.K c.ψ c.p).p) →
     ∀ (A : 𝒢.Fld), (∀ μ x, A μ x ∈ G.lieC) → 3 * (𝒞.g * ‖A‖) ≤ εf →
@@ -206,6 +158,9 @@ theorem PV_grid (hh : 1 ≤ hS R₀) (hPG : GridGood G hG hGc hconn (hS R₀) hh
   have hG0 := VspaceDef_grid G hG hGc hconn hN R₀ hR₀ P₀ hP₀ (hS R₀) h28 rM hrM
   obtain ⟨cA, cq, cb, Cb, cF, aF, CctF, a₆, c₁₅, aK, CctK, c₀K, hcA, hcq, hcb, hCb, hcF, haF, hCctF, ha₆, hc₁₅, haK,
     hCctK, hc₀K, HG⟩ := hG0
+  have hI0 := perm_step_inputs G hG hGc hconn hN R₀ hR₀ P₀ hP₀ h28 rM hrM hh hPG
+  obtain ⟨cI, hcI, HI⟩ := hI0
+  obtain ⟨CI, hCI, hCIe⟩ : ∃ x : ℝ, 0 < x ∧ x = cI⁻¹ := ⟨_, inv_pos.2 hcI, rfl⟩
   have hDP0 := domainPair_i_ii_v G hG hGc hconn R₀ hR₀ P₀ hP₀
   obtain ⟨cdc, hDP0⟩ := hDP0
   obtain ⟨Cdc, hDP0⟩ := hDP0
@@ -222,58 +177,68 @@ theorem PV_grid (hh : 1 ≤ hS R₀) (hPG : GridGood G hG hGc hconn (hS R₀) hh
   have hcre := (rep_dev_lieC G hG hGc R₀ P₀ hP₀).choose_spec.1
   have hL0 : (0 : ℝ) < (R₀.L : ℝ) := by exact_mod_cast R₀.Lpos
   have hL1 : (1 : ℝ) ≤ (R₀.L : ℝ) := by exact_mod_cast R₀.Lpos
-  obtain ⟨a₀, ha₀, ha1, ha2, ha3, ha4, ha5⟩ : ∃ a₀ : ℝ, 0 < a₀ ∧
+  obtain ⟨a₀, ha₀, ha1, ha2, ha3, ha4, ha56⟩ : ∃ a₀ : ℝ, 0 < a₀ ∧
       a₀ ≤ LAc.a G hG hGc hconn hN R₀ (Nat.le_trans (Nat.le_of_ble_eq_true rfl) hR₀) P₀ hP₀ (hS R₀) h28 rM hrM ∧
-      a₀ ≤ aF ∧ a₀ ≤ a₆ ∧ a₀ ≤ aK ∧ a₀ ≤ 1 / 44 :=
-    ⟨min (min _ aF) (min a₆ (min aK (1 / 44))), lt_min (lt_min ha haF) (lt_min ha₆ (lt_min haK (by norm_num))),
+      a₀ ≤ aF ∧ a₀ ≤ a₆ ∧ a₀ ≤ aK ∧ a₀ ≤ min (1 / 44) cI :=
+    ⟨min (min _ aF) (min a₆ (min aK (min (1 / 44) cI))), lt_min (lt_min ha haF) (lt_min ha₆ (lt_min haK (lt_min (by norm_num) hcI))),
       (min_le_left _ _).trans (min_le_left _ _), (min_le_left _ _).trans (min_le_right _ _),
       (min_le_right _ _).trans (min_le_left _ _), (min_le_right _ _).trans ((min_le_right _ _).trans (min_le_left _ _)),
       (min_le_right _ _).trans ((min_le_right _ _).trans (min_le_right _ _))⟩
-  refine hcon ⟨a₀, ha₀, fun RW hRW => ?_⟩
+  have ha5 := ha56.trans (min_le_left _ _)
+  have ha6 := ha56.trans (min_le_right _ _)
+  refine hcon ⟨a₀, cI, ha₀, hcI, fun RW hRW => ?_⟩
   clear hcon
   refine Classical.byContradiction fun hcon => ?_
   obtain ⟨mlow, mwY, cY, hcY, HY⟩ := StepGrid.transports hG hGc hconn R₀ hR₀ P₀ rM β hβ0 hβ1 RW hRW
   -- the constants of the walks, the radii of the old terms, and the smallness of the pairs
-  obtain ⟨cu, hcu, hcuY, hcub, hcuv, hcud, hcu5⟩ : ∃ cu : ℝ, 0 < cu ∧ cu ≤ cY ∧ cu ≤ cb ∧
+  obtain ⟨cu, hcu, hcuY, hcub, hcuv, hcud, hcu56⟩ : ∃ cu : ℝ, 0 < cu ∧ cu ≤ cY ∧ cu ≤ cb ∧
       cu ≤ vgHoloConst G hGc hN (hS R₀) h28 rM hrM ∧
       cu ≤ min (LAc.cr G hG hGc hconn hN R₀ (Nat.le_trans (Nat.le_of_ble_eq_true rfl) hR₀) P₀ hP₀ (hS R₀) h28 rM hrM)
         (LAc.cd G hG hGc hconn hN R₀ (Nat.le_trans (Nat.le_of_ble_eq_true rfl) hR₀) P₀ hP₀ (hS R₀) h28 rM hrM) ∧
-      cu ≤ 1 / 256 :=
-    ⟨min (min cY cb) (min (vgHoloConst G hGc hN (hS R₀) h28 rM hrM) (min (min _ _) (1 / 256))),
-      lt_min (lt_min hcY hcb) (lt_min hcv (lt_min (lt_min hcr hcd) (by norm_num))),
+      cu ≤ min (1 / 256) cI :=
+    ⟨min (min cY cb) (min (vgHoloConst G hGc hN (hS R₀) h28 rM hrM) (min (min _ _) (min (1 / 256) cI))),
+      lt_min (lt_min hcY hcb) (lt_min hcv (lt_min (lt_min hcr hcd) (lt_min (by norm_num) hcI))),
       (min_le_left _ _).trans (min_le_left _ _), (min_le_left _ _).trans (min_le_right _ _),
       (min_le_right _ _).trans (min_le_left _ _), (min_le_right _ _).trans ((min_le_right _ _).trans (min_le_left _ _)),
       (min_le_right _ _).trans ((min_le_right _ _).trans (min_le_right _ _))⟩
+  have hcu5 := hcu56.trans (min_le_left _ _)
+  have hcu6 := hcu56.trans (min_le_right _ _)
   have hq0 : 0 < cq / (2 * Cdl * (R₀.L : ℝ) ^ 2) := by positivity
   have hr0 : 0 < (rep_dev_lieC G hG hGc R₀ P₀ hP₀).choose / (R₀.L : ℝ) ^ 2 := by positivity
   have h10 : 0 < 1 / (128 * Cdl) := by positivity
-  obtain ⟨cd', hcd', hcd1, hcd2, hcd3, hcd4, hcd5⟩ : ∃ x : ℝ, 0 < x ∧ x ≤ cA ∧ x ≤ cdc ∧ x ≤ cq / (2 * Cdl * (R₀.L : ℝ) ^ 2) ∧
-      x ≤ (rep_dev_lieC G hG hGc R₀ P₀ hP₀).choose / (R₀.L : ℝ) ^ 2 ∧ x ≤ 1 / (128 * Cdl) :=
-    ⟨min (min cA cdc) (min (cq / (2 * Cdl * (R₀.L : ℝ) ^ 2)) (min _ (1 / (128 * Cdl)))),
-      lt_min (lt_min hcA hcdc) (lt_min hq0 (lt_min hr0 h10)),
+  obtain ⟨cd', hcd', hcd1, hcd2, hcd3, hcd4, hcd56⟩ : ∃ x : ℝ, 0 < x ∧ x ≤ cA ∧ x ≤ cdc ∧ x ≤ cq / (2 * Cdl * (R₀.L : ℝ) ^ 2) ∧
+      x ≤ (rep_dev_lieC G hG hGc R₀ P₀ hP₀).choose / (R₀.L : ℝ) ^ 2 ∧ x ≤ min (1 / (128 * Cdl)) cI :=
+    ⟨min (min cA cdc) (min (cq / (2 * Cdl * (R₀.L : ℝ) ^ 2)) (min _ (min (1 / (128 * Cdl)) cI))),
+      lt_min (lt_min hcA hcdc) (lt_min hq0 (lt_min hr0 (lt_min h10 hcI))),
       (min_le_left _ _).trans (min_le_left _ _), (min_le_left _ _).trans (min_le_right _ _),
       (min_le_right _ _).trans (min_le_left _ _), (min_le_right _ _).trans ((min_le_right _ _).trans (min_le_left _ _)),
       (min_le_right _ _).trans ((min_le_right _ _).trans (min_le_right _ _))⟩
-  refine hcon ⟨mlow, mwY, cu, cd', c₁₅,
-    LAc.Cct G hG hGc hconn hN R₀ (Nat.le_trans (Nat.le_of_ble_eq_true rfl) hR₀) P₀ hP₀ (hS R₀) h28 rM hrM + 2 * CctF + CctK,
-    Cb, hcu, hcd', hc₁₅, by positivity, hCb, ?_⟩
+  have hcd5 := hcd56.trans (min_le_left _ _)
+  have hcd6 := hcd56.trans (min_le_right _ _)
+  refine hcon ⟨mlow, mwY, cu, cd', min c₁₅ cI,
+    LAc.Cct G hG hGc hconn hN R₀ (Nat.le_trans (Nat.le_of_ble_eq_true rfl) hR₀) P₀ hP₀ (hS R₀) h28 rM hrM + 2 * CctF + CctK + CI,
+    Cb, hcu, hcd', lt_min hc₁₅ hcI, by positivity, hCb, ?_⟩
   clear hcon
   intro F C₁₇ hFRW hFβ hFe hFm hRX hRWX hC₁₇
   subst hFRW hFβ
   refine Classical.byContradiction fun hcon => ?_
   have hC1 : 0 < C₁₇ + 1 := by linarith only [hC₁₇]
-  obtain ⟨c₁₁', hc₁₁', hx1, hx2, hx3, hx4, hx5⟩ : ∃ x : ℝ, 0 < x ∧ x ≤ cF ∧ x ≤ 1 / (2 * (CctF * (C₁₇ + 1))) ∧
-      x ≤ 2 * c₀K / 3 ∧ x ≤ 1 / (24 * (C₁₇ + 1)) ∧ x ≤ 1 / (2 * CctK * (C₁₇ + 1)) :=
-    ⟨min (min cF (1 / (2 * (CctF * (C₁₇ + 1))))) (min (2 * c₀K / 3) (min (1 / (24 * (C₁₇ + 1))) (1 / (2 * CctK * (C₁₇ + 1))))),
-      lt_min (lt_min hcF (by positivity)) (lt_min (by positivity) (lt_min (by positivity) (by positivity))),
+  obtain ⟨c₁₁', hc₁₁', hx1, hx2, hx3, hx4, hx56⟩ : ∃ x : ℝ, 0 < x ∧ x ≤ cF ∧ x ≤ 1 / (2 * (CctF * (C₁₇ + 1))) ∧
+      x ≤ 2 * c₀K / 3 ∧ x ≤ 1 / (24 * (C₁₇ + 1)) ∧
+      x ≤ min (1 / (2 * CctK * (C₁₇ + 1))) (1 / (2 * (CI * (C₁₇ + 1)))) :=
+    ⟨min (min cF (1 / (2 * (CctF * (C₁₇ + 1))))) (min (2 * c₀K / 3) (min (1 / (24 * (C₁₇ + 1)))
+      (min (1 / (2 * CctK * (C₁₇ + 1))) (1 / (2 * (CI * (C₁₇ + 1))))))),
+      lt_min (lt_min hcF (by positivity)) (lt_min (by positivity) (lt_min (by positivity) (lt_min (by positivity) (by positivity)))),
       (min_le_left _ _).trans (min_le_left _ _), (min_le_left _ _).trans (min_le_right _ _),
       (min_le_right _ _).trans (min_le_left _ _), (min_le_right _ _).trans ((min_le_right _ _).trans (min_le_left _ _)),
       (min_le_right _ _).trans ((min_le_right _ _).trans (min_le_right _ _))⟩
+  have hx5 := hx56.trans (min_le_left _ _)
+  have hx6 := hx56.trans (min_le_right _ _)
   refine hcon ⟨c₁₁', hc₁₁', ?_⟩
   clear hcon
   intro ν κ mm aV0 aV1 B₃ εBF cloc k n mM 𝒢 𝒢' mw hmw hC hj hmw' hC' hj' γ B c₁₂ C₁₉ a₃ a₅ αb αp₀ αp₁ O O' gp gp' m₁ R₁ CS δ₀
-    cQ crl cΓ c₁₁ cdp am α₀ α₁ H H' hcQ ham ham0 hcdp hc₁₁ hmwY ρ E₀ 𝒞 𝒞' hE₀ hgc hβc hBr η hη hη6 hηC Cbc r εf hF hmc
-    hRS hmn hmc' hRS' hmn' Y Z Y' Z' D hZ hZ' hY hY' hYY τ hτ hTe q c hl A hAl hAs
+    cQ crl cΓ c₁₁ cdp am α₀ α₁ H H' hcQ ham ham0 hcdp hc₁₁ hmwY ρ E₀ 𝒞 𝒞' hE₀ hgc hβc hBr η hη hη60 hηC Cbc r εf hF hmc
+    hRS hmn hmc' hRS' hmn' Y Z Y' Z' D hZ hZ' hY hY' hYY τ hτ hσ hTe q hσR c hl A hAl hAs
   refine Classical.byContradiction fun hcon => ?_
   have hLL := L_same 𝒢 𝒢'
   have hMM := mM_same 𝒢 𝒢'
@@ -357,6 +322,8 @@ theorem PV_grid (hh : 1 ≤ hS R₀) (hPG : GridGood G hG hGc hconn (hS R₀) hh
   have hmin : min (min α₀ am) (min α₁ am) = mm := by
     rw [min_min_min_comm, min_self, H.min_eq, min_eq_left H.mm_le]
   have hmm : 0 < mm := H.min_eq ▸ lt_min H.α₀_pos H.α₁_pos
+  have hη6 := hη60.trans_le (mul_le_mul_of_nonneg_right (min_le_left _ _) hmm.le)
+  have hη7 := hη60.trans_le (mul_le_mul_of_nonneg_right (min_le_right _ _) hmm.le)
   have hNt : 𝒢'.OD.Nt = 𝒢.OD.Nt := by
     have h := 𝒢'.Nt_least
     rw [hLL] at h
@@ -397,25 +364,31 @@ theorem PV_grid (hh : 1 ≤ hS R₀) (hPG : GridGood G hG hGc hconn (hS R₀) hh
     refine le_of_mul_le_mul_left (a := 2 * Cdl) ?_ (by positivity)
     have h1 := hu.trans h
     rw [e]; linarith only [h1]
+  have hdE := div_identities (c := c₀K) hCdl.ne' hCctK.ne' hC1.ne'
   have hηC₁ : LAc.Cct G hG hGc hconn hN R₀ (Nat.le_trans (Nat.le_of_ble_eq_true rfl) hR₀) P₀ hP₀ (hS R₀) h28 rM hrM * η ≤
       1 / 2 := by
     have h1 := mul_nonneg hCctF.le hη.le
     have h2 := mul_nonneg hCctK.le hη.le
-    linarith only [hηC, h1, h2]
+    linarith only [hηC, h1, h2, mul_nonneg hCI.le hη.le]
   have hηF : CctF * (2 * η) ≤ 1 / 2 := by
     have h1 := mul_nonneg hCct.le hη.le
     have h2 := mul_nonneg hCctK.le hη.le
-    linarith only [hηC, h1, h2]
+    linarith only [hηC, h1, h2, mul_nonneg hCI.le hη.le]
   have hηK : η ≤ 1 / (2 * CctK) := by
     have h1 := mul_nonneg hCct.le hη.le
     have h2 := mul_nonneg hCctF.le hη.le
     rw [le_div_iff₀ (by positivity)]
-    linarith only [hηC, h1, h2]
+    linarith only [hηC, h1, h2, mul_nonneg hCI.le hη.le]
   have hC1F : CctF * (2 * η + C₁₇ * (𝒢.S.L : ℝ) ^ 𝒢.S.mM * (2 * Cdl * (αp₀ + αp₁))) ≤ 1 := by
     have h1 := (le_div_iff₀ (by positivity)).1 (hu.trans hx2)
     have h2 : 0 ≤ CctF * ((𝒢.S.L : ℝ) ^ 𝒢.S.mM * (2 * Cdl * (αp₀ + αp₁))) :=
       mul_nonneg hCctF.le (mul_nonneg (zero_le_one.trans hM1) (mul_nonneg (mul_nonneg zero_le_two hCdl.le) (add_nonneg hp0.le hp1.le)))
     linarith only [hηF, h1, h2]
+  have hC1I : CI * (η + C₁₇ * (𝒢.S.L : ℝ) ^ 𝒢.S.mM * (2 * Cdl * (αp₀ + αp₁))) ≤ 1 := by
+    have h1 := (le_div_iff₀ (by positivity)).1 (hu.trans hx6)
+    have h2 : 0 ≤ CI * ((𝒢.S.L : ℝ) ^ 𝒢.S.mM * (2 * Cdl * (αp₀ + αp₁))) :=
+      mul_nonneg hCI.le (mul_nonneg (zero_le_one.trans hM1) (mul_nonneg (mul_nonneg zero_le_two hCdl.le) (add_nonneg hp0.le hp1.le)))
+    linarith only [hηC, h1, h2, mul_nonneg hCct.le hη.le, mul_nonneg hCctF.le hη.le, mul_nonneg hCctK.le hη.le]
   have h128 : 128 * (Cdl * αp₁) ≤ 1 := by
     have h1 := (le_div_iff₀ (by positivity)).1 ((show αp₁ ≤ αp₀ + αp₁ by linarith only [hp0]).trans (hy'.trans hcd5))
     linarith only [h1]
@@ -529,6 +502,16 @@ theorem PV_grid (hh : 1 ≤ hS R₀) (hPG : GridGood G hG hGc hconn (hS R₀) hh
     fun hn1 𝒦 h1 h2 y hy => by
       have h := le_sc_walk 𝒦.S n mw h1 h2 le_rfl (𝒦.S.Ω_anti (Nat.le_succ n) hy)
       exact ⟨h, hn1.trans h⟩
+  -- the inputs for permuted directions, at a real pair
+  have hSi := hσR.imp_right fun hR => HI hC₁₇ H H' hFc (hFu.trans hcu6) (ham.trans ha6) ham0 𝒞 𝒞' hE₀ hβo hη hη7 (hy.trans hcd6)
+    ((le_inv_mul_iff₀ hCI).2 hC1I |>.trans_eq (by rw [hCIe, inv_inv, mul_one]))
+    hNtm h6r h2r hNt hBr hMesh hϱ27 hMM hdv' hmc hRS hmn hRS' hmn' D hZ hZ' hY hY' hYY τ hτ hσ hTe q hR.1 c hrep.rep
+  obtain ⟨e, he0, hAe, hgO⟩ : ∃ e : ℝ, 0 < e ∧ 3 * gFormNorm 𝒢.S n 𝒞.g A ≤ e ∧
+      ∀ O₁ : Set (Form1 N (nn (hS 𝒢.S) 𝒢.S.mT 𝒢.S.k n)), (∀ B ∈ O₁, ‖((𝒞.g : ℝ) : ℂ) • B‖ ≤ e) →
+        D.W.GaugeGood (cellsOf 𝒢.S n hmn Y) O.σ.cset O.σ.bset rM 𝒞.g (pairConfig 𝒢.S q) O₁ := by
+    rcases hσR with hσ1 | hR
+    · exact ⟨3 * gFormNorm 𝒢.S n 𝒞.g A + 1, by rw [hgN]; linarith only [hx0], by linarith only [], fun _ _ => Or.inl hσ1⟩
+    · exact ⟨cI, hcI, by rw [hgN]; exact hAs.trans hR.2, hSi.elim (fun h _ _ => Or.inl h) (·.2.2)⟩
   have key := HG _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl rfl rfl
     rfl rfl rfl rfl rfl rfl rfl rfl rfl D.W hSh hSh' (αl₀ := αp₀) (αl₁ := αp₁) wH fH w0 f0 wT fT wH' fH' w0' f0' wT' fT'
     hmn hmn' O.σ.cset O.σ.bset O'.σ.cset O'.σ.bset 𝒞.g hsz.lev hsz'.lev hsz.threeL hsz'.threeL hR8 hR8'
@@ -565,8 +548,8 @@ theorem PV_grid (hh : 1 ≤ hS R₀) (hPG : GridGood G hG hGc hconn (hS R₀) hh
     (D.cells_near hZ) D.bset_corr D.cset_corr hq0
     hql (seven_half_lt_nn 𝒢.S hL28 hj) hnn' (ellT_eq_even_stepSide 𝒢.S hj) (ellT_eq_even_stepSide 𝒢'.S hj')
     (fun m hm => ⟨three_stepSide_le_ellT 𝒢.S hL28 hj m hm, (hsS m).symm ▸ three_stepSide_le_ellT 𝒢'.S hL28' hj' m hm⟩) hNt
-    (fun j X z hτm hs hXX hXX' p hp => D.cut_terms hY hmn 𝒞 𝒞' hE₀ τ hτ hTe j X z hτm (fun y hy => hU ▸ hs y hy) hXX hXX' p
-      (pairSpace_mono (min_le_left _ _) (min_le_left _ _) hp))
+    (fun hσ1 j X z hτm hs hXX hXX' p hp =>
+      D.cut_terms_centre hY hmn 𝒞 𝒞' hE₀ τ hτ hσ hTe (min_le_left _ _) (min_le_left _ _) j X z hτm hs hXX hXX' p hp (Or.inl hσ1))
     (fun y _ => iff_of_false (fun h => (hΩ2 ▸ h : _ ∈ (∅ : Set 𝒢.Tr))) fun h => (hΩ2' ▸ h : _ ∈ (∅ : Set 𝒢'.Tr)))
     (pow_mul_half_le 𝒢.S n hL28 hsz.L2M) (D.region hZ hZ' hY hY' hYY hmn hmn') hβo ha₅ h4 hl.2.1 hl.2.2.1 fr.2.2.2.2 fs.2.2.2.2
     (hy.trans hcd1) ((hMr ▸ hy).trans hcd1) h128 hN6 hN6' (D.W.hsm_of D.RWM 𝒢.wide)
@@ -582,8 +565,9 @@ theorem PV_grid (hh : 1 ≤ hS R₀) (hPG : GridGood G hG hGc hconn (hS R₀) hh
     (fun Yc σ hσ U₁ t v₁ hv hsk hadm ht => (O'.lift hL28' hRS' H.γ_pos.le hFc H'.RWM hmn' (by rw [hLL]) hγ₂ Yc σ hσ U₁ t v₁
       hv hsk hadm ht).1)
     ((min_le_right _ _).trans (ham.trans ha4)) ((min_le_right _ _).trans (ham.trans ha4))
-    (le_min (hdiv _ _ (by field_simp) hx3) (le_min (hdiv _ _ (by field_simp; norm_num) hx4) (hdiv _ _ (by field_simp; norm_num) hx5)))
-    hηK
+    (le_min (hdiv _ _ hdE.1 hx3) (le_min (hdiv _ _ hdE.2.1 hx4) (hdiv _ _ hdE.2.2 hx5)))
+    hηK (hSi.elim Or.inl (·.1.1)) (hSi.imp_right (·.1.2.1)) (hSi.elim Or.inl (·.1.2.2)) e he0 hAe (hgO _ fun _ hB => hB.2.2)
+    (fun hn1 => hSi.imp_right (·.2.1.1 hn1)) (hSi.imp_right (·.2.1.2))
   rw [hgc, ← himg] at hcon
   exact hcon key
 

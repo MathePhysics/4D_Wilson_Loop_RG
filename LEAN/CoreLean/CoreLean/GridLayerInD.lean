@@ -1,4 +1,9 @@
-import CoreLean.GridRegion
+module
+
+public import CoreLean.GridWalks
+public import CoreLean.GridCellBase
+
+@[expose] public section
 
 /-! # `lem:walk-locality-layers`, the cubes: membership in `𝒟` for cubes of every level
 
@@ -167,15 +172,15 @@ variable {T' : SeqDom} {hM' : 12 ≤ T'.L ^ T'.mM} {hR' : 12 * T'.L ≤ T'.R} {n
 def GridMap.LayersCorr (τ : GridMap T T' n X) : Prop :=
   ∀ x ∈ X, ∀ i, (T'.ef (τ.map x) ∈ T'.Ω i ↔ T.ef x ∈ T.Ω i)
 
-/-- **The grid map carries the centres of the sub-cubes** of a cube whose `□̃⁰` lies in its set. -/
+/-- **The grid map carries the centres of the sub-cubes** of a cube whose `□̃⁰` lies in its set, the signs permuted. -/
 lemma GridMap.gcSite_cubeMap (τ : GridMap T T' n X) (hk : T'.k = T.k) (hL : T'.L = T.L) (hmM : T'.mM = T.mM)
     (q : (WalkBridge.toScales T hM hR).Idx) (hq : (q.1 : ℕ) ≤ n + 1) (hX : enl q 0 ⊆ X)
     (h2P : 2 * T.L ^ (T.mM + (q.1 : ℕ)) < SequenceAverages.N0 T)
     (h2P' : 2 * T.L ^ (T.mM + (q.1 : ℕ)) < SequenceAverages.N0 T') (ε : Fin 4 → Bool) :
-    gcSite (τ.cubeMap (hM' := hM') (hR' := hR') hk q) ε = τ.map (gcSite q ε) := by
-  have hof : gcOfs (τ.cubeMap (hM' := hM') (hR' := hR') hk q) ε = gcOfs q ε := by
+    gcSite (τ.cubeMap (hM' := hM') (hR' := hR') hk q) (ε ∘ τ.σ.symm) = τ.map (gcSite q ε) := by
+  have hof : gcOfs (τ.cubeMap (hM' := hM') (hR' := hR') hk q) (ε ∘ τ.σ.symm) = gcOfs q ε ∘ τ.σ.symm := by
     funext μ
-    simp only [gcOfs, τ.cubeMap_level, hL, hmM]
+    simp only [gcOfs, τ.cubeMap_level, hL, hmM, Function.comp_apply]
   have hw : ∀ (N0 : ℕ), 2 * T.L ^ (T.mM + (q.1 : ℕ)) < N0 → ∀ i, 2 * |gcOfs q ε i| < (N0 : ℤ) := by
     intro N0 hN i
     have : (2 * T.L ^ (T.mM + (q.1 : ℕ)) : ℤ) < N0 := by exact_mod_cast hN
@@ -206,7 +211,7 @@ theorem GridMap.inD_cubeMap_iff (τ : GridMap T T' n X) (hk : T'.k = T.k) (hL : 
   have key : ∀ (ε : Fin 4 → Bool) (i : ℕ),
       gcube (WalkBridge.toScales T' hM' hR') (τ.cubeMap (hM' := hM') (hR' := hR') hk q).1
           (gc (WalkBridge.toScales T' hM' hR') (τ.cubeMap (hM' := hM') (hR' := hR') hk q).1
-            (τ.cubeMap (hM' := hM') (hR' := hR') hk q).2 ε) ⊆ (WalkBridge.toDomains T' hM' hR').Ω i ↔
+            (τ.cubeMap (hM' := hM') (hR' := hR') hk q).2 (ε ∘ τ.σ.symm)) ⊆ (WalkBridge.toDomains T' hM' hR').Ω i ↔
         gcube (WalkBridge.toScales T hM hR) q.1 (gc (WalkBridge.toScales T hM hR) q.1 q.2 ε) ⊆
           (WalkBridge.toDomains T hM hR).Ω i := by
     intro ε i
@@ -229,10 +234,12 @@ theorem GridMap.inD_cubeMap_iff (τ : GridMap T T' n X) (hk : T'.k = T.k) (hL : 
       obtain ⟨z, ⟨hzX, hzΩ⟩, rfl⟩ := hb.1 (fun y hy => ⟨hballX y hy, H y hy⟩) y' hy'
       exact (hcorr z hzX i).2 hzΩ
   constructor
-  · rintro ⟨ε, h1, h2, -⟩
+  · rintro ⟨ε', h1, h2, -⟩
+    obtain ⟨ε, rfl⟩ : ∃ ε, ε' = ε ∘ τ.σ.symm :=
+      ⟨ε' ∘ τ.σ, by rw [Function.comp_assoc, Equiv.self_comp_symm, Function.comp_id]⟩
     exact ⟨ε, (key ε _).1 h1, fun h3 => h2 ((key ε _).2 h3), fun _ _ _ => trivial⟩
   · rintro ⟨ε, h1, h2, -⟩
-    exact ⟨ε, (key ε _).2 h1, fun h3 => h2 ((key ε _).1 h3), fun _ _ _ => trivial⟩
+    exact ⟨ε ∘ τ.σ.symm, (key ε _).2 h1, fun h3 => h2 ((key ε _).1 h3), fun _ _ _ => trivial⟩
 
 end Map
 

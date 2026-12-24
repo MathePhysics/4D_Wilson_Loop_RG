@@ -1,11 +1,15 @@
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Algebra.ExpUnit
-import Mathlib.Algebra.Lie.OfAssociative
-import Mathlib.Algebra.Lie.Subalgebra
-import Mathlib.Analysis.Calculus.Deriv.Mul
-import Mathlib.Analysis.Calculus.Deriv.Slope
-import Mathlib.Analysis.Calculus.InverseFunctionTheorem.FDeriv
-import Mathlib.Analysis.SpecialFunctions.Exponential
-import Mathlib.Topology.Algebra.Group.ClosedSubgroup
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Algebra.ExpUnit
+public import Mathlib.Algebra.Lie.OfAssociative
+public import Mathlib.Algebra.Lie.Subalgebra
+public import Mathlib.Analysis.Calculus.Deriv.Mul
+public import Mathlib.Analysis.Calculus.Deriv.Slope
+public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.FDeriv
+public import Mathlib.Analysis.SpecialFunctions.Exponential
+public import Mathlib.Topology.Algebra.Group.ClosedSubgroup
+
+@[expose] public section
 
 /-!
 # The Lie algebra of a closed subgroup of the units of a Banach algebra

@@ -1,5 +1,9 @@
-import CoreLean.RetainedFluctuationPropagatorRealLayer
-import CoreLean.RetainedLandauOperatorsRealCorrection
+module
+
+public import CoreLean.RetainedFluctuationPropagatorRealLayer
+public import CoreLean.RetainedLandauOperatorsRealCorrection
+
+@[expose] public section
 
 /-! Reality of the retained precisions at a real background. -/
 
@@ -31,7 +35,7 @@ theorem retainedFluctuation_current_hermitian {G : GaugeGroup N} (hG : G.LieInpu
     (current (aC S) hG V i x).conjTranspose = current (aC S) hG V i x := by
   have hCurv (μ ν : Fin 4) (z : Site (SequenceAverages.N0 S)) :
       (curv (aC S) hG V μ ν z).conjTranspose = curv (aC S) hG V μ ν z := by
-    rw [curv, Matrix.conjTranspose_smul, ← proj_conjTranspose, imW_herm (plaq_unitary hV μ ν z)]
+    rw [curv, Matrix.conjTranspose_smul, ← proj_conjTranspose, imW_herm (CoreLean.plaq_mem_unitary hV μ ν z)]
     simp [curv, aC]
   simp only [current, Ds2, Matrix.conjTranspose_sum]
   refine Finset.sum_congr rfl fun μ _ => ?_

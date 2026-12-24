@@ -1,7 +1,11 @@
-import CoreLean.WilsonLoop.Core.AxialTransport
-import CoreLean.WilsonLoop.Core.Minimiser
-import CoreLean.WilsonLoop.Core.SequenceTruncate
-import CoreLean.WilsonLoop.Core.StepPoint
+module
+
+public import CoreLean.WilsonLoop.Core.AxialTransport
+public import CoreLean.WilsonLoop.Core.Minimiser
+public import CoreLean.WilsonLoop.Core.SequenceTruncate
+public import CoreLean.WilsonLoop.Core.StepPoint
+
+@[expose] public section
 
 /-!
 # Steps exist — the filters of the steps with small data are nontrivial

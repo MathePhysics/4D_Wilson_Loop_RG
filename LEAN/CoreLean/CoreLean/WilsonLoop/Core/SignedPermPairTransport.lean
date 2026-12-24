@@ -1,7 +1,11 @@
-import CoreLean.WilsonLoop.Core.HessianLatticeSymmStabilizer
-import CoreLean.WilsonLoop.Core.LayerBondTransport
-import CoreLean.WilsonLoop.Core.MultiscaleBridge
-import CoreLean.WilsonLoop.Core.PairOperatorsTransport
+module
+
+public import CoreLean.WilsonLoop.Core.HessianLatticeSymmStabilizer
+public import CoreLean.WilsonLoop.Core.LayerBondTransport
+public import CoreLean.WilsonLoop.Core.MultiscaleBridge
+public import CoreLean.WilsonLoop.Core.PairOperatorsTransport
+
+@[expose] public section
 
 /-!
 # The isometries of a sequence transport the inputs of the operators of a pair

@@ -1,6 +1,10 @@
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Compression
-import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.NormDet
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Compression
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.NormDet
+
+@[expose] public section
 
 /-!
 # The exact decomposition of the one-loop factor into the functionals of the levels

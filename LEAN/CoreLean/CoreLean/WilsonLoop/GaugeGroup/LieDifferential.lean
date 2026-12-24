@@ -1,8 +1,12 @@
-import Mathlib.Algebra.Lie.OfAssociative
-import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.RelativeTrace
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.Trace
-import CoreLean.WilsonLoop.GaugeGroup.ComplexRepresentation
-import CoreLean.WilsonLoop.GaugeGroup.InvariantForms
+module
+
+public import Mathlib.Algebra.Lie.OfAssociative
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.RelativeTrace
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.Trace
+public import CoreLean.WilsonLoop.GaugeGroup.ComplexRepresentation
+public import CoreLean.WilsonLoop.GaugeGroup.InvariantForms
+
+@[expose] public section
 
 /-!
 # The differential of a representation as a Lie-algebra homomorphism, and its trace form

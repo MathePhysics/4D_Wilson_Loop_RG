@@ -1,6 +1,10 @@
-import CoreLean.RetainedUnitForm
-import CoreLean.WilsonLoop.Core.StepOperators
-import CoreLean.WilsonLoop.Lattice.TrivialGradient
+module
+
+public import CoreLean.RetainedUnitForm
+public import CoreLean.WilsonLoop.Core.StepOperators
+public import CoreLean.WilsonLoop.Lattice.TrivialGradient
+
+@[expose] public section
 
 /-!
 # The Hessian annihilates the gradients at the trivial configuration

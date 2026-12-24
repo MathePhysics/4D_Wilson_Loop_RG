@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.Core.MinimalOrbit
+module
+
+public import CoreLean.WilsonLoop.Core.MinimalOrbit
+
+@[expose] public section
 
 /-!
 # The collar of the minimal sequences — critical fields of the problem of a cube

@@ -3,8 +3,12 @@ The arithmetic of the constants in the proofs of `lem:walk-small`, `lem:walk-fac
 `lem:vector-commutator` of BALABAN_CORE.tex (`bf6b2bc552ba`): each lemma below is the last inequality
 of a step, with the bounds of the terms which the step collects as hypotheses.
 -/
-import CoreLean.TacticBase
-import Mathlib.Algebra.Order.Star.Real
+module
+
+public import CoreLean.TacticBase
+public import Mathlib.Algebra.Order.Star.Real
+
+@[expose] public section
 
 namespace CoreLean
 namespace WalkConstants

@@ -8,8 +8,12 @@ most `C`.
 * `bondDiff`: the bond difference;
 * `telescope_le`: the estimate, with an accumulated transport `A` (`A = 1` for the statement of the core).
 -/
-import CoreLean.HolderCube
-import CoreLean.WalkUnitsL2DD
+module
+
+public import CoreLean.HolderCube
+public import CoreLean.WalkUnitsL2DD
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 open Matrix

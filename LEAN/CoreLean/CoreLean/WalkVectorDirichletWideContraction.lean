@@ -1,8 +1,12 @@
-import CoreLean.WalkVectorDirichletWideProjection
-import CoreLean.WalkVectorDirichletWideElliptic
-import CoreLean.WalkVectorDirichletMixedSummation
-import CoreLean.WalkVectorDirichletProjectionForwardCompose
-import CoreLean.WalkVectorDirichletContraction
+module
+
+public import CoreLean.WalkVectorDirichletWideProjection
+public import CoreLean.WalkVectorDirichletWideElliptic
+public import CoreLean.WalkVectorDirichletMixedSummation
+public import CoreLean.WalkVectorDirichletProjectionForwardCompose
+public import CoreLean.WalkVectorDirichletContraction
+
+@[expose] public section
 
 /-! Wide-field contraction and the compressed vector Green series. -/
 

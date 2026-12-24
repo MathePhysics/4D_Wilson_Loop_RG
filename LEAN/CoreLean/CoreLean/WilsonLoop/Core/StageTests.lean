@@ -1,7 +1,11 @@
-import CoreLean.WilsonLoop.Core.DeviationTest
-import CoreLean.WilsonLoop.Core.StageCascade
-import CoreLean.WilsonLoop.Core.DataGauge
-import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral
+module
+
+public import CoreLean.WilsonLoop.Core.DeviationTest
+public import CoreLean.WilsonLoop.Core.StageCascade
+public import CoreLean.WilsonLoop.Core.DataGauge
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral
+
+@[expose] public section
 
 /-!
 # The tests, the gauge fixing and the coordinates of a stage

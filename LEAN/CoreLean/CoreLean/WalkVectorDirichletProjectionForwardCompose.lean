@@ -1,4 +1,8 @@
-import CoreLean.WalkVectorDirichletProjectionContribution
+module
+
+public import CoreLean.WalkVectorDirichletProjectionContribution
+
+@[expose] public section
 
 /-! Compose the directed vector projection kernel with the cutoff Green kernel. -/
 

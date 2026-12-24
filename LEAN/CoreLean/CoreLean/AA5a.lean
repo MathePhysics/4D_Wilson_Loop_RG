@@ -1,4 +1,8 @@
-import CoreLean.AA4g
+module
+
+public import CoreLean.AA4g
+
+@[expose] public section
 
 /-! # `lem:argument-admissible`(ii), AA5a: the data of `q_z`
 

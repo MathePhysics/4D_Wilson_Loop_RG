@@ -1,5 +1,9 @@
-import CoreLean.RetainedTriplePhysicalTranspose
-import CoreLean.RetainedDivergenceFixedInputBounds
+module
+
+public import CoreLean.RetainedTriplePhysicalTranspose
+public import CoreLean.RetainedDivergenceFixedInputBounds
+
+@[expose] public section
 
 /-! Quantitative bounds for the actual source triple of the gradient. -/
 

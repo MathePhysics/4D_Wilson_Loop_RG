@@ -1,4 +1,8 @@
-import CoreLean.RetainedBackgroundResponse
+module
+
+public import CoreLean.RetainedBackgroundResponse
+
+@[expose] public section
 
 /-! The second fixed-point reconstruction in the physical triple. -/
 namespace CoreLean.RetainedVariational

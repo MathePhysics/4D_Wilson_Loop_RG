@@ -9,7 +9,11 @@ that `⟨w, w⟩ = a₀⁴Σ_x|w(x)|²`; and `w ≠ 0`, since `G'Q'^*μ = 0` giv
 * `bc_of_detB`, `QpStar_cstar`, `piF0_cstar`;
 * `Mop_pos_torus`.
 -/
-import CoreLean.SFSecondFwG
+module
+
+public import CoreLean.SFSecondFwG
+
+@[expose] public section
 
 open Finset Matrix
 open scoped Matrix.Norms.L2Operator
@@ -102,7 +106,7 @@ theorem Mop_pos_torus (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : GaugeGro
   obtain ⟨c', hc', hWG⟩ := Wf_mem_Gc h₀ hh₀ G hGc
   refine ⟨min c c', lt_min hc hc', fun S hSL hRM hn hGG X α₁ η δ H hXr hαc μ hμ hμ0 => ?_⟩
   subst hSL
-  have hXc : ∀ μ x, X μ x ∈ G.lieC := fun μ x => AverageHolo.lie_subset_lieC' (hXr μ x)
+  have hXc : ∀ μ x, X μ x ∈ G.lieC := fun μ x => CoreLean.GaugeGroup.lie_subset_lieC (hXr μ x)
   have hUc := cfgX_mem_Gc S hXc
   have hWc := hWG S rfl hRM hn hGG H.hX H.hα0 hXc (lt_of_lt_of_le hαc (min_le_right _ _))
   have hWU := hWu S rfl hRM hn H.hX H.hα0 hXr (lt_of_lt_of_le hαc (min_le_left _ _))
@@ -180,7 +184,7 @@ theorem Mop_pos_torus (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : GaugeGro
       QpStar, hbc, extB, dif_pos hy, hyb, Pi.zero_apply] at hval
     rw [hyb] at hval
     have hWi : (Wf S (cfgX X) y y)⁻¹ ∈ G.complexified := G.complexified.inv_mem (hWc y hy y hyB)
-    rw [proj_Ad hG hWi, RelativeAverage.piProj_self hG (AverageHolo.lie_subset_lieC' (hμ b))] at hval
+    rw [proj_Ad hG hWi, RelativeAverage.piProj_self hG (CoreLean.GaugeGroup.lie_subset_lieC (hμ b))] at hval
     have : μ b = Ad (Wf S (cfgX X) y y) (Ad (Wf S (cfgX X) y y)⁻¹ (μ b)) := by rw [← Ad_mul, mul_inv_cancel, Ad_one]
     exact hb (by rw [this, hval]; simpa using Ad_smul (Wf S (cfgX X) y y) (0 : ℂ) (0 : Mat))
   -- the value of the pairing

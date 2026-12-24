@@ -1,5 +1,9 @@
-import CoreLean.RetainedFluctuationPropagatorUniform
-import CoreLean.RetainedLandauOperatorsWeightedWide
+module
+
+public import CoreLean.RetainedFluctuationPropagatorUniform
+public import CoreLean.RetainedLandauOperatorsWeightedWide
+
+@[expose] public section
 
 /-! The propagator of the fluctuation on the retained Dirichlet domain. -/
 

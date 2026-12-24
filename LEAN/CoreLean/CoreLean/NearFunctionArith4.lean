@@ -1,5 +1,9 @@
-import CoreLean.NearFunctionArith3
-import CoreLean.PolTorusMoments
+module
+
+public import CoreLean.NearFunctionArith3
+public import CoreLean.PolTorusMoments
+
+@[expose] public section
 
 /-! # The constants of `lem:near-function`: the moments of the torus kernel
 

@@ -1,4 +1,8 @@
-import CoreLean.US8f
+module
+
+public import CoreLean.US8f
+
+@[expose] public section
 
 /-! # `lem:unit-second-entry`, US8g: the covariance of the operator of the current term
 

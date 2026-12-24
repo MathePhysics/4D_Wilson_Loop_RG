@@ -1,4 +1,8 @@
-import Mathlib.Algebra.GroupWithZero.Units.Basic
+module
+
+public import Mathlib.Algebra.GroupWithZero.Units.Basic
+
+@[expose] public section
 
 /-!
 # `Ring.inverse` of a conjugate

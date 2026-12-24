@@ -9,10 +9,14 @@ the transports of `𝐔`, of `ζ𝒟_{𝐔,κ}Fμ` for `y ∈ ptsQ` and `ζ` sup
 * `units_ii_DF_S`: `eq:unit-conversion` (`holderNorm_cmp_end`, the sup part from `units_i_S` at the blocks of `ptsQ`,
   which are the only ones on which `𝒟Fμ` does not vanish) and the frame bound `holder_DF2'` transferred by `S_level_H`.
 -/
-import CoreLean.WalkUnitsHS
-import CoreLean.LipSteps
-import CoreLean.WalkUnitsL2SDD
-import CoreLean.WalkUnitsL2SW2
+module
+
+public import CoreLean.WalkUnitsHS
+public import CoreLean.LipSteps
+public import CoreLean.WalkUnitsL2SDD
+public import CoreLean.WalkUnitsL2SW2
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

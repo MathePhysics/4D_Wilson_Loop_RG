@@ -1,4 +1,8 @@
-import CoreLean.UnitLatticeIVLandau
+module
+
+public import CoreLean.UnitLatticeIVLandau
+
+@[expose] public section
 
 /-! # The proof of `thm:unit-lattice`(iv)(b): the unit side and the kernel of the form under the isometries
 
@@ -28,28 +32,6 @@ local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 section Local
 
 variable {n : ℕ} [NeZero n]
-
-/-- `C̃^{(2)}(·, ·)(c)` reads `V` on the bonds of `B¹(c)` only (`Ct_local`). -/
-lemma Ct2bil_local {h : ℕ} (hn : 4 * h + 2 ≤ n) {y : Site n} {μ : Fin 4} {V V' : Config N n}
-    (hVV : ∀ ν z, BondBc y h μ ν z → V ν z = V' ν z) (B B' : Form1 N n) :
-    Ct2bil V B B' y μ h = Ct2bil V' B B' y μ h := by
-  have e : (fun B'' => Ct V B'' y μ h) = fun B'' => Ct V' B'' y μ h := funext fun B'' => Ct_local hn hVV B''
-  unfold Ct2bil
-  rw [e]
-
-/-- **`B̃(y, x)` reads `V` on the bonds of `B(y)` only** (`trans_local`). -/
-lemma Btil_local {h : ℕ} (hn : 4 * h + 2 ≤ n) {y : Site n} {V V' : Config N n}
-    (hVV : ∀ ν z, Bm y h z → Bm y h (z + unit n ν) → V ν z = V' ν z) (x : BlockPaths.Pts h) :
-    Btil V y h x = Btil V' y h x := by
-  have h0 : trans V y h x = trans V' y h x := trans_local hn hVV x
-  have e : (fun B : Form1 N n => (1 / Complex.I : ℂ) •
-      LogM ((trans (moveC V B) y h x * (trans V y h x)⁻¹ : GLN) : Mat)) =
-      fun B => (1 / Complex.I : ℂ) • LogM ((trans (moveC V' B) y h x * (trans V' y h x)⁻¹ : GLN) : Mat) := by
-    funext B
-    rw [h0, trans_local (V := moveC V B) (V' := moveC V' B) hn
-      (fun ν z hz hz' => by simp only [moveC, hVV ν z hz hz']) x]
-  unfold Btil
-  rw [e]
 
 end Local
 
@@ -96,7 +78,7 @@ lemma G2bil_agree (hA : UnitAgree S n V V') (B B' : Form1 N (nn (hS S) S.mT S.k 
   classical
   unfold G2bil
   refine Finset.sum_congr rfl fun y hy => Finset.sum_congr rfl fun x _ => ?_
-  rw [Btil_local hA.room (hA.centres y (Finset.mem_filter.1 hy).2) x]
+  rw [CoreLean.RetainedUnit.Btil_congr_cfg hA.room (hA.centres y (Finset.mem_filter.1 hy).2) x]
 
 variable [NeZero N] {G : GaugeGroup N} (hG : G.LieInput)
 
@@ -107,7 +89,7 @@ theorem unitBilV_agree (hA : UnitAgree S n V V') (ΩD : Set (Tor (ellT S.L S.mT)
     unitBilV hG S n ΩD U J V B B' = unitBilV hG S n ΩD U J V' B B' := by
   have e : hmapV S n V (fun c => Ct2bil V B B' (cm (hS S) S.mT S.k n c) c.1 (hS S)) =
       hmapV S n V' (fun c => Ct2bil V' B B' (cm (hS S) S.mT S.k n c) c.1 (hS S)) :=
-    hmapV_congr hA fun c hc => Ct2bil_local hA.room (hA.coarse c hc) B B'
+    hmapV_congr hA fun c hc => CoreLean.RetainedUnit.Ct2bil_congr hA.room (hA.coarse c hc) B B'
   unfold unitBilV
   rw [G2bil_agree hA, e]
 
@@ -295,7 +277,7 @@ lemma embB_at (S : SeqDom) (n : ℕ) (hn : n ≤ S.k) (B : Form1 N (nn (hS S) S.
       (n, levelPoint S n b.2, b.1) := hex.choose_spec.2.trans hc.symm
   have e2 : levelPoint S n hex.choose.2 = levelPoint S n b.2 := congrArg (fun q => q.2.1) e
   have e3 : hex.choose.1 = b.1 := congrArg (fun q => q.2.2) e
-  rw [e3, levelPoint_injective S hn e2]
+  rw [e3, CoreLean.RetainedUnit.levelPoint_injective S hn e2]
 
 /-- `embB` vanishes at the bonds of the layers which carry no bond of `𝖻(𝒪)`. -/
 lemma embB_off (S : SeqDom) (n : ℕ) (B : Form1 N (nn (hS S) S.mT S.k n)) (c : LBond (RetainedUnit.oldSeq S n))
@@ -351,7 +333,7 @@ lemma embB_pre (S : SeqDom) (n : ℕ) (hn : n + 1 ≤ S.k) {t : Site (SequenceAv
   obtain ⟨h1, h23⟩ := Prod.mk.inj e'
   obtain ⟨e2, e3⟩ := Prod.mk.inj h23
   subst h1
-  have hbb : b' = P.bondImg (levelTrans S n t) (μ, crd S n y) := Prod.ext e3 (levelPoint_injective S hnk e2)
+  have hbb : b' = P.bondImg (levelTrans S n t) (μ, crd S n y) := Prod.ext e3 (CoreLean.RetainedUnit.levelPoint_injective S hnk e2)
   rw [hbb] at hb'
   exact ⟨(μ, crd S n y), (P.bO_iso S hn t ht hΩ _).1 hb',
     congrArg (fun x : Tor (ellT S.L S.mT) => ((n, x, μ) : ℕ × Tor (ellT S.L S.mT) × Fin 4))

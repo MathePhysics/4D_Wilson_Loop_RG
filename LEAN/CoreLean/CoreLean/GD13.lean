@@ -1,5 +1,9 @@
-import CoreLean.GD12
-import CoreLean.GWW5
+module
+
+public import CoreLean.GD12
+public import CoreLean.GWW5
+
+@[expose] public section
 
 /-! # `lem:g-walks`: the identity of `D_κ gwTerms` as a sum of the products (G4)–(G12)
 

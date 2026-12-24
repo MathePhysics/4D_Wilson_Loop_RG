@@ -4,7 +4,11 @@
 Part 5 of the declarations of `RelativeAverageKernels`, which imports all parts; the parts are a linear chain in the
 original order.
 -/
-import CoreLean.RelativeAverageKernelsHolo
+module
+
+public import CoreLean.RelativeAverageKernelsHolo
+
+@[expose] public section
 
 open Matrix NormedSpace Filter Topology Metric
 open scoped Matrix.Norms.L2Operator

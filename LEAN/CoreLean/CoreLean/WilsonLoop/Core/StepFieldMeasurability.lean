@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.Core.FluctuationJacobianMeasurability
-import CoreLean.WilsonLoop.Core.StepField
-import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Constructions.BorelSpace.ContinuousOn
+module
+
+public import CoreLean.WilsonLoop.Core.FluctuationJacobianMeasurability
+public import CoreLean.WilsonLoop.Core.StepField
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Constructions.BorelSpace.ContinuousOn
+
+@[expose] public section
 
 /-!
 # The field of the step identity is Borel in all its variables

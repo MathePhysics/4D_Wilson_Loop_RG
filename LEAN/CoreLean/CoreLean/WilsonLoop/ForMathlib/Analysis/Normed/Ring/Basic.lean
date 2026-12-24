@@ -1,5 +1,9 @@
-import Mathlib.Analysis.Normed.Ring.Basic
-import Mathlib.Tactic.NoncommRing
+module
+
+public import Mathlib.Analysis.Normed.Ring.Basic
+public import Mathlib.Tactic.NoncommRing
+
+@[expose] public section
 
 /-!
 # Products in a normed ring: differences and deviations from `1`

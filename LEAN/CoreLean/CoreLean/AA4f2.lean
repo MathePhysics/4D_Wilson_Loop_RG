@@ -1,4 +1,8 @@
-import CoreLean.AA4f
+module
+
+public import CoreLean.AA4f
+
+@[expose] public section
 
 /-! # `lem:argument-admissible`(ii), AA4f2: the bound of `p''` on `□̃⁹`
 

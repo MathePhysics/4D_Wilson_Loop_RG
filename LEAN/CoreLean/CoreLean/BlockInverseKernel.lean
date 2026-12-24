@@ -1,4 +1,8 @@
-import CoreLean.LocalInverse
+module
+
+public import CoreLean.LocalInverse
+
+@[expose] public section
 
 /-! # `lem:block-inverse-walks`, (P4): a kernel on a subspace, extended to the whole space
 

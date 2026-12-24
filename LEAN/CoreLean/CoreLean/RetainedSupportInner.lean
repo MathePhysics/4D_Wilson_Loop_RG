@@ -1,4 +1,8 @@
-import CoreLean.RetainedPlaquetteFieldsReblock
+module
+
+public import CoreLean.RetainedPlaquetteFieldsReblock
+
+@[expose] public section
 
 /-! The inner Dirichlet domain of a support and its base-setting neighbourhood. -/
 

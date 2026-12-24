@@ -1,6 +1,10 @@
-import CoreLean.RemVZero
-import CoreLean.RemScaling
-import CoreLean.RemVgLocal
+module
+
+public import CoreLean.RemVZero
+public import CoreLean.RemScaling
+public import CoreLean.RemVgLocal
+
+@[expose] public section
 
 /-! # `lem:remainder-local`(iv) at a quadruple: the dependence on `gA` only
 

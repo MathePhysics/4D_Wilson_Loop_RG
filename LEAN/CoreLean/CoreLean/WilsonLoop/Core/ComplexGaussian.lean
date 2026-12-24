@@ -1,8 +1,12 @@
-import CoreLean.GaussComplex
-import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PiL2
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.ComplexForm
-import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Lebesgue.EqHaar
-import CoreLean.WilsonLoop.ForMathlib.Probability.ComplexGaussian
+module
+
+public import CoreLean.GaussComplex
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PiL2
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.ComplexForm
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Lebesgue.EqHaar
+public import CoreLean.WilsonLoop.ForMathlib.Probability.ComplexGaussian
+
+@[expose] public section
 
 /-!
 # Gaussian measures with a complex form: `lem:complex-gaussian`

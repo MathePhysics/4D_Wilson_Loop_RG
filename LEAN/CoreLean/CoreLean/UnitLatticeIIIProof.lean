@@ -1,5 +1,11 @@
-import CoreLean.UnitLocalFieldProof
-import CoreLean.UnitMapsProof
+module
+
+public import CoreLean.UnitLocalFieldProof
+public import CoreLean.UnitMapsProof
+public import Mathlib.Tactic.Monotonicity.Lemmas
+public import Mathlib.Topology.Algebra.Star.Unitary
+
+@[expose] public section
 
 /-! # The proof of `thm:unit-lattice`(iii)
 
@@ -226,7 +232,7 @@ lemma plaqWith_of_regular [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (S : S
   · by_cases hμν : μ = ν
     · subst hμν
       have e : plaq U μ μ x = 1 := by rw [plaq_eq]; group
-      rw [e, Units.val_one, sub_self, hs_zero']
+      rw [e, Units.val_one, sub_self, CoreLean.SupportCont.hs_zero]
       have : 0 ≤ (((S.L : ℝ) ^ 2)⁻¹) ^ n := by positivity
       nlinarith
     · have := (hU.2 n hn.le).1 μ ν x hμν ⟨h0, h1, h2, h3⟩
@@ -454,7 +460,7 @@ theorem step_moved_bondHyp [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (hGc 
     linarith
   · obtain ⟨-, hXn, hXl⟩ := hDec' ν z hz
     rw [psiForm_of_bond hz]
-    refine psi_mem hG (AverageHolo.Ad_lieC (hu z hz.1) hXl) (AverageHolo.lie_subset_lieC' (hA ν z hz).1) ?_
+    refine psi_mem hG (CoreLean.GaugeGroup.Ad_mem_lieC_of_mem (hu z hz.1) hXl) (CoreLean.GaugeGroup.lie_subset_lieC (hA ν z hz).1) ?_
     rw [GaugeGroup.opNorm_Ad (hu z hz.1)]
     have := (hA ν z hz).2.1.trans hαs
     have hs1' : s ≤ 1 / 16384 := by norm_num at hs1; exact hs1
@@ -1263,10 +1269,10 @@ theorem pair_entry_bound [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (hGc : 
     intro q
     have hr1 : ((oldSeq S n).toContSeq).r1 1 (δ / 4) ≤
         (((oldSeq S n).R * (oldSeq S n).L ^ (oldSeq S n).mM : ℕ) : ℝ) := by
-      rw [r1_eq_of_L (S := oldSeq S n) hSL]
+      rw [CoreLean.SFBounds.r1_congr (S := oldSeq S n) hSL]
       exact (le_max_left _ _).trans ((le_max_right _ _).trans hϱ)
     have := sum_dB_weighted_le (oldSeq S n) hδ hlogRM hr1 q
-    rw [c1_eq_of_L (S := oldSeq S n) hSL] at this
+    rw [CoreLean.SFBounds.c1_congr (S := oldSeq S n) hSL] at this
     have e : ((oldSeq S n).L : ℝ) = Lr' := hLS
     rw [e] at this
     exact this

@@ -1,8 +1,13 @@
-import CoreLean.BlockExtensionFinal
-import CoreLean.BlockWalksLong
-import CoreLean.WalkProductII
-import CoreLean.WilsonLoop.Core.BlockSeminorm
-import CoreLean.WilsonLoop.Core.WalkParameterBound
+module
+
+public import CoreLean.BlockExtensionFinal
+public import CoreLean.BlockWalksLong
+public import CoreLean.WalkProductII
+public import CoreLean.WilsonLoop.Core.BlockSeminorm
+public import CoreLean.WilsonLoop.Core.WalkParameterBound
+public import Mathlib.Tactic.Monotonicity.Lemmas
+
+@[expose] public section
 
 /-!
 # The operator with parameters of a family of walk terms — `lem:walk-expansion-parameters`

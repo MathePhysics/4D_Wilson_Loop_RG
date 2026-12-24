@@ -1,5 +1,9 @@
-import CoreLean.RetainedWalkUnitsBlockOutputL2
-import CoreLean.RetainedWalkUnitsCutoffSourceL2
+module
+
+public import CoreLean.RetainedWalkUnitsBlockOutputL2
+public import CoreLean.RetainedWalkUnitsCutoffSourceL2
+
+@[expose] public section
 
 /-! The input and mixed signed derivatives of the physical scalar factor. -/
 namespace CoreLean.WalkLocal

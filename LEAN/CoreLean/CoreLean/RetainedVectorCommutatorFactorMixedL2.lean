@@ -1,4 +1,8 @@
-import CoreLean.RetainedVectorCommutatorFactorSourceL2
+module
+
+public import CoreLean.RetainedVectorCommutatorFactorSourceL2
+
+@[expose] public section
 
 /-! The input and mixed derivative estimates of the physical vector factor. -/
 namespace CoreLean.WalkLocal

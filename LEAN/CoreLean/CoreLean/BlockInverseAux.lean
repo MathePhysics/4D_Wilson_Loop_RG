@@ -1,4 +1,8 @@
-import CoreLean.BlockInverseTransfer
+module
+
+public import CoreLean.BlockInverseTransfer
+
+@[expose] public section
 
 /-! # `lem:block-inverse-walks`: two auxiliary facts
 

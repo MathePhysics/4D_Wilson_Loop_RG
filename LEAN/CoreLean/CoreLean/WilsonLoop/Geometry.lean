@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.Lattice
+module
+
+public import CoreLean.WilsonLoop.Lattice
+
+@[expose] public section
 
 /-!
 # The shape of a loop on the torus

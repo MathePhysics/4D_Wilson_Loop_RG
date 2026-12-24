@@ -1,8 +1,12 @@
-import CoreLean.ParamFinalG
-import CoreLean.SF2
-import CoreLean.SF4
-import CoreLean.BGA2
-import CoreLean.LAFieldBounds
+module
+
+public import CoreLean.ParamFinalG
+public import CoreLean.SF2
+public import CoreLean.SF4
+public import CoreLean.BGA2
+public import CoreLean.LAFieldBounds
+
+@[expose] public section
 
 /-! # The bounds of the field with parameters on a set
 

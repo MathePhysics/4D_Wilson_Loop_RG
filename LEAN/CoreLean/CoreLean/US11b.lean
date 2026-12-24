@@ -1,5 +1,9 @@
-import CoreLean.US11a
-import CoreLean.UnitFormFamilies
+module
+
+public import CoreLean.US11a
+public import CoreLean.UnitFormFamilies
+
+@[expose] public section
 
 /-! # `lem:unit-second-entry`, US11b: the unit maps at the terms of the current
 
@@ -83,7 +87,7 @@ theorem jterm_unit_inputs {N : ℕ} [NeZero N] (G : GaugeGroup N) (hGc : IsClose
     have hqn := index_eq_of_enl0 S hn mw hmw hC hD hR4 ω.first.1 hq0 (lbc hn c') (fromBO_lbOf hn _) hx0
     rw [hqn] at hSW
     exact ⟨α, α₁, hα, hα₁, hαc, U0, B, hUB0, hSW,
-      (box_of_lbc mw hmw hC hn hlev hD hR2 hRM hML hq0 c' hx0).trans (enl_mono' _ (by norm_num))⟩
+      (box_of_lbc mw hmw hC hn hlev hD hR2 hRM hML hq0 c' hx0).trans (CoreLean.WalkFamilies.enl_mono _ (by norm_num))⟩
   refine ⟨fun Φ hadm c' hx0 => ?_, fun U v W _ _ φ hadm c' hx0 => ?_⟩
   · obtain ⟨α, α₁, hα, hα₁, hαc, U0, B, hUB0, hSW, hbox⟩ :=
       key Φ (h𝔔 _ (hadm _ 0 hq0 (Nat.zero_le _) hX9)) c' hx0

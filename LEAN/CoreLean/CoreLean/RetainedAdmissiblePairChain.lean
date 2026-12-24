@@ -1,6 +1,10 @@
-import CoreLean.RetainedAdmissiblePair
-import CoreLean.RetainedAdmissiblePairTransports
-import CoreLean.MovedTransports
+module
+
+public import CoreLean.RetainedAdmissiblePair
+public import CoreLean.RetainedAdmissiblePairTransports
+public import CoreLean.MovedTransports
+
+@[expose] public section
 
 /-! The dressed chain product in the complex-pair estimate. -/
 
@@ -233,7 +237,7 @@ private theorem admissible_pair_size_of_chain_budget [NeZero N] (S : SeqDom) (p 
         have hZ' := hPrefix (l + 1) (Nat.succ_le_of_lt hl) (Complex.I • Z)
         change ‖Y'‖ ≤ _ at hY'
         change ‖Z'‖ ≤ _ at hZ'
-        simp only [norm_neg, norm_I_smul'] at hY' hZ'
+        simp only [norm_neg, CoreLean.norm_I_smul] at hY' hZ'
         simp only [List.map_append, List.sum_append, List.map_cons, List.map_nil,
           List.sum_cons, List.sum_nil, add_zero]
         rw [show Finset.Ico l J = insert l (Finset.Ico (l + 1) J) from

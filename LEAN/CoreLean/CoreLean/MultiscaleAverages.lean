@@ -13,8 +13,12 @@ Model. `L = 2h + 1`. The lattice `T^{(j)}` in the units of the scale `j` is `Sit
   bond, a linear map from the `1`-forms of `T^{(j)}` to those of `T^{(j+1)}`.
 * `Qcomp U j = Q_j(U) = Q(U^{(j-1)}) ⋯ Q(U^{(0)})` with `U^{(i)} = M^i(U)` (`eq:composite-linear-part`), `Q_0 = I`.
 -/
-import CoreLean.RelativeAverageLinear
-import CoreLean.AverageCanonical
+module
+
+public import CoreLean.RelativeAverageLinear
+public import CoreLean.AverageCanonical
+
+@[expose] public section
 
 noncomputable section
 

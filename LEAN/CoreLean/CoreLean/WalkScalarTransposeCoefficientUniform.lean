@@ -1,5 +1,9 @@
-import CoreLean.WalkScalarDirichletTransposeHolder
-import CoreLean.WalkVectorDirichletMixedHolderConstants
+module
+
+public import CoreLean.WalkScalarDirichletTransposeHolder
+public import CoreLean.WalkVectorDirichletMixedHolderConstants
+
+@[expose] public section
 
 /-! Uniform coefficients for the transposed scalar walk. -/
 

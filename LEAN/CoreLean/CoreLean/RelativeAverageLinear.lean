@@ -12,7 +12,11 @@ L·Q(𝐔)B` (`Crem`).
 * `relLog_differentiableAt`: at such a background `B ↦ (1/i) Log 𝓜_𝐔(B)(c)` is holomorphic at `0`, so that `Q` is its
   derivative and `C` vanishes to the second order (`Crem_hasFDerivAt`).
 -/
-import CoreLean.RelativeAverageCov
+module
+
+public import CoreLean.RelativeAverageCov
+
+@[expose] public section
 
 open Matrix NormedSpace Filter Topology
 open scoped Matrix.Norms.L2Operator
@@ -100,16 +104,12 @@ lemma GoodAt.expsG_le {V : Config N n} {y : Site n} {h : ℕ} (hg : GoodAt V y h
     ‖expsG V y h x i‖ ≤ 1 / 1024 :=
   (norm_le_pi_norm (expsG V y h x) i).trans (hg.2 x).le
 
-lemma moveC_hV (V : Config N n) (B₀ : Fin 4 → Site n → Mat) :
-    ∀ μ z, DifferentiableAt ℂ (fun B : Fin 4 → Site n → Mat => (((moveC V B) μ z : GLN) : Mat)) B₀ :=
-  fun μ z => moveC_differentiableAt V B₀ μ z
-
 lemma quotG_continuousAt (V : Config N n) (y : Site n) (h : ℕ) (x : Pts h) (i : Fin (nG h x))
     (B₀ : Fin 4 → Site n → Mat) :
     ContinuousAt (fun B => ((quotG (moveC V B) y h x i : GLN) : Mat)) B₀ := by
   simp only [quotG, Units.val_mul]
-  exact ((hol_differentiableAt (fun B => moveC V B) (moveC_hV V B₀) _).mul
-    (inv_differentiableAt (hol_differentiableAt (fun B => moveC V B) (moveC_hV V B₀) _))).continuousAt
+  exact ((hol_differentiableAt (fun B => moveC V B) (CoreLean.RelativeAverage.moveC_differentiableAt V B₀) _).mul
+    (inv_differentiableAt (hol_differentiableAt (fun B => moveC V B) (CoreLean.RelativeAverage.moveC_differentiableAt V B₀) _))).continuousAt
 
 /-- The conditions on the transports persist for `𝐔_A` with `A` near `0`. -/
 theorem eventually_goodAt {V : Config N n} {y : Site n} {h : ℕ} (hg : GoodAt V y h) :
@@ -122,7 +122,7 @@ theorem eventually_goodAt {V : Config N n} {y : Site n} {h : ℕ} (hg : GoodAt V
     show ‖((quotG (moveC V 0) y h x i : GLN) : Mat) - 1‖ < 1
     rw [moveC_zero]; exact hg.1 x i
   have h2 : ∀ x, ∀ᶠ B in 𝓝 (0 : Fin 4 → Site n → Mat), ‖expsG (moveC V B) y h x‖ < 1 / 1024 := fun x => by
-    have hd := expsG_differentiableAt (fun B => moveC V B) (moveC_hV V 0) y h x
+    have hd := expsG_differentiableAt (fun B => moveC V B) (CoreLean.RelativeAverage.moveC_differentiableAt V 0) y h x
       (by rw [moveC_zero]; exact fun i => hg.1 x i)
     refine ContinuousAt.eventually_lt (f := fun B => ‖expsG (moveC V B) y h x‖) (g := fun _ => (1 / 1024 : ℝ))
       hd.continuousAt.norm continuousAt_const ?_
@@ -135,7 +135,7 @@ theorem eventually_loopsGood {V : Config N n} {y : Site n} {μ : Fin 4} {h : ℕ
     ∀ᶠ B in 𝓝 (0 : Fin 4 → Site n → Mat), LoopsGood (moveC V B) y μ h := by
   refine eventually_all.2 fun x => eventually_all.2 fun Γ => eventually_all.2 fun Γ' => ?_
   refine ContinuousAt.eventually_lt (g := fun _ => (1 : ℝ)) (((hol_differentiableAt (fun B => moveC V B)
-    (moveC_hV V 0) _).continuousAt).sub continuousAt_const).norm continuousAt_const ?_
+    (CoreLean.RelativeAverage.moveC_differentiableAt V 0) _).continuousAt).sub continuousAt_const).norm continuousAt_const ?_
   show ‖(((moveC V 0).hol (lpath (ι := Pts h) (P := fun x => Ords (offP h x)) y μ (2 * h + 1) (offP h) (ordG h)
     x Γ Γ') : GLN) : Mat) - 1‖ < 1
   rw [moveC_zero]; exact hl x Γ Γ'
@@ -144,7 +144,7 @@ theorem eventually_loopsGood {V : Config N n} {y : Site n} {μ : Fin 4} {h : ℕ
 lemma trans_moveC_differentiableAt {V : Config N n} {y : Site n} {h : ℕ} {B₀ : Fin 4 → Site n → Mat}
     (hg : GoodAt (moveC V B₀) y h) (x : Pts h) :
     DifferentiableAt ℂ (fun B => ((trans (moveC V B) y h x : GLN) : Mat)) B₀ :=
-  trans_differentiableAt (fun B => moveC V B) (moveC_hV V B₀) y h x (hg.1 x) ((hg.2 x).trans (by norm_num))
+  trans_differentiableAt (fun B => moveC V B) (CoreLean.RelativeAverage.moveC_differentiableAt V B₀) y h x (hg.1 x) ((hg.2 x).trans (by norm_num))
 
 /-- **Holomorphy of `(1/i) Log 𝓜_𝐔(·)(c)` at `0`**, at a background which satisfies the conditions at both ends of
 the bond and on its loops. -/
@@ -157,7 +157,7 @@ theorem relLog_differentiableAt {V : Config N n} {y : Site n} {μ : Fin 4} {h : 
       (fun x => differentiableAt_const _) (fun x => by simp [moveC_zero])
     exact trans_moveC_differentiableAt (B₀ := 0) (by rw [moveC_zero]; exact hy') x
   have hMA : DifferentiableAt ℂ (fun B => ((avgM (moveC V B) y μ h : GLN) : Mat)) 0 :=
-    avgM_differentiableAt (fun B => moveC V B) (moveC_hV V 0) y μ h (by rw [moveC_zero]; exact hl)
+    avgM_differentiableAt (fun B => moveC V B) (CoreLean.RelativeAverage.moveC_differentiableAt V 0) y μ h (by rw [moveC_zero]; exact hl)
   have hR := relAvg_differentiableAt (fun _ => V) (fun B => B) y μ h (hv y hg) (hv _ hg') hMA
     (differentiableAt_const _)
   have hdom : ‖((relAvg V 0 y μ h : GLN) : Mat) - 1‖ < 1 := by simp [relAvg_zero]
@@ -195,7 +195,7 @@ lemma relLog_of_relAvg {V V' : Config N n} {B B' : Fin 4 → Site n → Mat} {y 
     relLog V' B' y μ h = Ad w (relLog V B y μ h) := by
   simp only [relLog, he]
   rw [show ((w * relAvg V B y μ h * w⁻¹ : GLN) : Mat) = Ad w ((relAvg V B y μ h : GLN) : Mat) by
-    simp only [Ad, Units.val_mul], LogM_conj, Ad_smul]
+    simp only [Ad, Units.val_mul], CoreLean.LogM_Ad, Ad_smul]
 
 /-- **The covariance of the linear part**: `Q(𝐔^u)Ad_uA = Ad_{u(c₋)}Q(𝐔)A`, at a background with the conditions at
 both ends of the bond and on its loops, for `u` with `‖Ad_{u}X‖ ≤ 2‖X‖` at `c₋` and `c₊`. -/

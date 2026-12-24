@@ -1,5 +1,9 @@
-import CoreLean.WalkScalarDirichletUniformData
-import CoreLean.WalkScalarDirichletTermBounds
+module
+
+public import CoreLean.WalkScalarDirichletUniformData
+public import CoreLean.WalkScalarDirichletTermBounds
+
+@[expose] public section
 
 /-! The scalar finite walk levels, their counting, and the absolute walk sum. -/
 

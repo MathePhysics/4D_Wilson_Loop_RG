@@ -1,5 +1,8 @@
-import CoreLean.LAKCube19
-import CoreLean.LACubeDataRep
+module
+
+public import CoreLean.LAKCube19
+
+@[expose] public section
 
 /-! # The gauges of the cubes of `prop:cube-gauge` in the identity of the functions of corresponding cubes
 
@@ -78,6 +81,49 @@ open Lattices WalkFamilies WalkBridge SequenceAverages SequenceIndex RetainedUni
 
 namespace WGrid
 
+/-- **The functions of corresponding cubes agree at corresponding fields**: the conclusion of `hKC_grid_gauge`, stated for
+every grid map. For fixed directions it is `hKC_grid_gauge`; the gauge of a cube is built with an order of the directions,
+so that for permuted directions it is a separate assertion on the gauge-invariant functions. -/
+def CubeFnsAgree (G : WGrid) {Gg : GaugeGroup N} (hG : Gg.LieInput) (hmM : G.S'.mM = G.S.mM)
+      (hvd : G.τ.isId = false → ∀ μ, ((G.S.L ^ (G.S.mM + G.n) : ℕ) : ℤ) ∣ G.τ.v μ)
+      (hdN : G.S.L ^ (G.S.mM + G.n) ∣ SequenceAverages.N0 G.T)
+      (hdN' : G.S.L ^ (G.S.mM + G.n) ∣ SequenceAverages.N0 G.T')
+      (hTM : 10 * G.S.L ^ G.S.mM < G.S.L ^ G.S.mT) (hTM' : 10 * G.S'.L ^ G.S'.mM < G.S'.L ^ G.S'.mT)
+      (hmn : G.S.mM + G.n ≤ G.T.mT + G.T.k)
+      (hMs : ∀ m ≤ G.n, ∃ M : ℕ, 0 < M ∧ Even M ∧ ellT G.S.L G.S.mT = M * stepSide G.S m)
+      (hMs' : ∀ m ≤ G.n, ∃ M : ℕ, 0 < M ∧ Even M ∧ ellT G.S'.L G.S'.mT = M * stepSide G.S' m)
+      (Y : Finset (Tor (ellT G.T.L G.T.mT))) (OD : OldTermData G.S G.n) (OD' : OldTermData G.S' G.n)
+      (Q : PairSetting hG G.S) (Q' : PairSetting hG G.S')
+      (E : ℕ → TermFamily (N := N) G.S) (E' : ℕ → TermFamily (N := N) G.S')
+      (β β' : ℕ → ℝ)
+      (cZ : ∀ (τ : OldTerm G.S) (hj : τ.scale ≤ G.S.k), ZoneChart G.S Q (box G.S G.n τ) τ.scale hj)
+      (cZ' : ∀ (τ : OldTerm G.S') (hj : τ.scale ≤ G.S'.k), ZoneChart G.S' Q' (box G.S' G.n τ) τ.scale hj)
+      (gg : ∀ (m : Fin (G.n + 1)) (k : {k : Fin 4 → Fin (stepQ G.S m) // IsGood G.S m k}),
+        CubeGauge Q m (Nat.lt_of_lt_of_le m.2 (Nat.succ_le_of_lt G.hn)) k.1 α₀ α₁ (baseSite G.S m k.1))
+      (gg' : ∀ (m : Fin (G.n + 1)) (k : {k : Fin 4 → Fin (stepQ G.S' m) // IsGood G.S' m k}),
+        CubeGauge Q' m (Nat.lt_of_lt_of_le m.2 (Nat.succ_le_of_lt G.hn')) k.1 α₀ α₁ (baseSite G.S' m k.1))
+      (Uc U₀ : Config N (SequenceAverages.N0 G.S)) (Fc : Form1 N (SequenceAverages.N0 G.S))
+      (Uc' U₀' : Config N (SequenceAverages.N0 G.S')) (Fc' : Form1 N (SequenceAverages.N0 G.S')) (η : ℝ) : Prop :=
+    ∀ Y₀ (hY₀ : Y₀ ∈ (lat_piSide_finite (S := G.T) hmn).toFinset.powerset.filter (fun Y₀ => enl2Cells G.S G.n G.mw G.hmw G.hC hmn Y₀ = Y)) (c : {k : Fin 4 → Fin (stepQ G.S (Fin.last G.n)) // IsGood G.S (Fin.last G.n) k}) (c' : {k : Fin 4 → Fin (stepQ G.S' (Fin.last G.n)) // IsGood G.S' (Fin.last G.n) k}), (Sum.inr ⟨Fin.last G.n, c⟩ : ConsIdx G.S G.n) ∈ F3 G.S G.n G.mw G.hmw G.hC hmn Y₀ →
+      consMap3 hmM hvd hdN hdN' hMs hMs' (hsm11_of G hTM) (hsm11_of' G hmM hTM') (Sum.inr ⟨Fin.last G.n, c⟩ : ConsIdx G.S G.n) = Sum.inr ⟨Fin.last G.n, c'⟩ →
+      ∀ H H', cubePK Gg hG G Q Uc η c H → G.Carried (ZSigma G.hD G.S.mM G.n (centreYc G.S G.n G.mw G.hmw G.hC (consCc G.S G.n G.mw G.hmw G.hC hmn (Sum.inr ⟨Fin.last G.n, c⟩ : ConsIdx G.S G.n))) (finT (liftF (centreSigma0 G.S G.n G.mw G.hmw G.hC hmn (consCc G.S G.n G.mw G.hmw G.hC hmn (Sum.inr ⟨Fin.last G.n, c⟩ : ConsIdx G.S G.n))) (Y₀ \ (consCc G.S G.n G.mw G.hmw G.hC hmn (Sum.inr ⟨Fin.last G.n, c⟩ : ConsIdx G.S G.n)))))) H H' →
+      KCube Q' OD' E' β' (Fin.last G.n) c' cZ'
+          ((gg' (Fin.last G.n) c').h (restrictPair G.S' (cube0 G.S' (Fin.last G.n) c'.1) Uc' (current (PairConcrete.aC G.S') hG Uc'))
+            (RetainedVariational.restrictSupport G.S' (fineSet G.S' (cube0 G.S' (Fin.last G.n) c'.1)) U₀')
+            (restrictForm G.S' (cube0 G.S' (Fin.last G.n) c'.1) Fc'))
+          (cubeTheta (gg' (Fin.last G.n) c') (restrictPair G.S' (cube0 G.S' (Fin.last G.n) c'.1) Uc' (current (PairConcrete.aC G.S') hG Uc'))
+            (RetainedVariational.restrictSupport G.S' (fineSet G.S' (cube0 G.S' (Fin.last G.n) c'.1)) U₀')
+            (restrictForm G.S' (cube0 G.S' (Fin.last G.n) c'.1) Fc'))
+          (formProj hG H') =
+        KCube Q OD E β (Fin.last G.n) c cZ
+          ((gg (Fin.last G.n) c).h (restrictPair G.S (cube0 G.S (Fin.last G.n) c.1) Uc (current (PairConcrete.aC G.S) hG Uc))
+            (RetainedVariational.restrictSupport G.S (fineSet G.S (cube0 G.S (Fin.last G.n) c.1)) U₀)
+            (restrictForm G.S (cube0 G.S (Fin.last G.n) c.1) Fc))
+          (cubeTheta (gg (Fin.last G.n) c) (restrictPair G.S (cube0 G.S (Fin.last G.n) c.1) Uc (current (PairConcrete.aC G.S) hG Uc))
+            (RetainedVariational.restrictSupport G.S (fineSet G.S (cube0 G.S (Fin.last G.n) c.1)) U₀)
+            (restrictForm G.S (cube0 G.S (Fin.last G.n) c.1) Fc))
+          (formProj hG H)
+
 /-- **`hKC` of `VpairQ_grid_crit3` at the critical pair of a chart of `lem:layer-pair`, for gauges of `prop:cube-gauge`**
 (see the module documentation). -/
 theorem hKC_grid_gauge {Gg : GaugeGroup N} {hG : Gg.LieInput} (hGc : IsClosed Gg.mats)
@@ -85,7 +131,7 @@ theorem hKC_grid_gauge {Gg : GaugeGroup N} {hG : Gg.LieInput} (hGc : IsClosed Gg
     (hR₀ : 28 ≤ R₀.L) (P₀ : DerivedConstants hG R₀.L) (hP₀ : P₀.Good) :
     ∃ a Cct c₀ cdl Cdl : ℝ, 0 < a ∧ 0 < Cct ∧ 0 < c₀ ∧ 0 < cdl ∧ 0 < Cdl ∧
     cdl = (RetainedSmallField.layerPair_ItoV_R Gg hG hGc hconn R₀ hR₀ P₀ hP₀).choose ∧ Cdl = (RetainedSmallField.layerPair_ItoV_R Gg hG hGc hconn R₀ hR₀ P₀ hP₀).choose_spec.choose ∧
-    ∀ (G : WGrid) (hmM : G.S'.mM = G.S.mM)
+    ∀ (G : WGrid) [G.DirFixed] (hmM : G.S'.mM = G.S.mM)
       (hvd : G.τ.isId = false → ∀ μ, ((G.S.L ^ (G.S.mM + G.n) : ℕ) : ℤ) ∣ G.τ.v μ)
       (hdN : G.S.L ^ (G.S.mM + G.n) ∣ SequenceAverages.N0 G.T)
       (hdN' : G.S.L ^ (G.S.mM + G.n) ∣ SequenceAverages.N0 G.T')
@@ -213,7 +259,7 @@ theorem hKC_grid_gauge {Gg : GaugeGroup N} {hG : Gg.LieInput} (hGc : IsClosed Gg
           (formProj hG H) := by
   obtain ⟨a, Cct, c₀, cdl, Cdl, ha, hCct, hc₀, hcdl, hCdl, hcdlE, hCdlE, hK⟩ := hKC_grid_layer (hG := hG) hGc hconn hN R₀ hR₀ P₀ hP₀
   refine ⟨a, Cct, c₀, cdl, Cdl, ha, hCct, hc₀, hcdl, hCdl, hcdlE, hCdlE, ?_⟩
-  intro G hmM hvd hdN hdN' hTM hTM' hmn hmn' hMs hMs' h3s Y hR OD OD' hNt hR27 hΩ2 hL15 hn1 Q hmcS Q' hQ' hSL hSame
+  intro G _ hmM hvd hdN hdN' hTM hTM' hmn hmn' hMs hMs' h3s Y hR OD OD' hNt hR27 hΩ2 hL15 hn1 Q hmcS Q' hQ' hSL hSame
     hϱ hM hβd hmc αt₀ αt₁ hα₀ hα₁ hα₀a hα₁a αl₀ αl₁ hαl₀ hαl₁ hsml α₀ α₁ hα₀e hα₁e E E' hE hreg β β' hβ cZ cZ' gg gg'
     Uc U₀ Fc Uc' U₀' Fc' C₁₇ η hC₁₇ hη hx hηs hNtm hgg hgg'
   choose ch hch using fun c : {k : Fin 4 → Fin (stepQ G.S (Fin.last G.n)) // IsGood G.S (Fin.last G.n) k} =>

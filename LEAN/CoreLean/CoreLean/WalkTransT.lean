@@ -10,9 +10,13 @@ compared with `a_{j(y)}` by `a_{j(z)} ≤ La_{j(y)}e^{(log L/RM)d(y, z)}` (`pow_
 * `hsum_inst38`: `Σ_{z ∈ 𝐁} e^{-(3/8)δ_sf d(x, z)} ≤ c₁(3/8, δ_sf)`;
 * `walks_GpT_D`: the bound of `[E'_{□_n}(E'_{□_{n-1}}⋯E'_{□₁}(F_{□₀}𝒟'λ))]_y`.
 -/
-import CoreLean.WalkHolderTE
-import CoreLean.WalkTransS
-import CoreLean.WalkUnitsL2WDD
+module
+
+public import CoreLean.WalkHolderTE
+public import CoreLean.WalkTransS
+public import CoreLean.WalkUnitsL2WDD
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

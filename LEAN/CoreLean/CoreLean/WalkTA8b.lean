@@ -1,6 +1,10 @@
-import CoreLean.WalkTA7a
-import CoreLean.WalkW4
-import CoreLean.WalkScalarDirichletTransposeSeries
+module
+
+public import CoreLean.WalkTA7a
+public import CoreLean.WalkW4
+public import CoreLean.WalkScalarDirichletTransposeSeries
+
+@[expose] public section
 
 /-! # (W4) for the transposed walks of `G'^T`
 

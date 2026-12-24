@@ -1,4 +1,8 @@
-import CoreLean.WalkBlockDirichletMiddle
+module
+
+public import CoreLean.WalkBlockDirichletMiddle
+
+@[expose] public section
 
 /-! # `lem:scalar-block-inverse-walks`: the block bound of `h_□C_□h_□` from the kernel at the one cube
 
@@ -95,7 +99,7 @@ theorem windowed_entry_core (U : Config N (SequenceAverages.N0 S))
   rw [hEval, norm_smul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (hmem y.1).1]
   calc
     _ ≤ ‖C (Pi.single b' W) b‖ := mul_le_of_le_one_left (norm_nonneg _) (hmem y.1).2
-    _ ≤ Real.sqrt N * hs (C (Pi.single b' W) b) := norm_le_sqrt_hs _
+    _ ≤ Real.sqrt N * hs (C (Pi.single b' W) b) := CoreLean.opNorm_le_sqrt_mul_hs _
     _ ≤ _ := by
       refine (mul_le_mul_of_nonneg_left key (Real.sqrt_nonneg _)).trans ?_
       calc

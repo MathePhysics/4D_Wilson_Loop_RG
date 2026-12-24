@@ -1,7 +1,11 @@
-import CoreLean.LocalUnitsEnvelopes
-import CoreLean.LocalUnitsUnits
-import CoreLean.RetainedLandauDivergenceInverse
-import CoreLean.RetainedDivergenceOperators
+module
+
+public import CoreLean.LocalUnitsEnvelopes
+public import CoreLean.LocalUnitsUnits
+public import CoreLean.RetainedLandauDivergenceInverse
+public import CoreLean.RetainedDivergenceOperators
+
+@[expose] public section
 
 /-! # `lem:local-units`(iii): the source `𝔰'` of the unit and its norm
 

@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.Core.Polarisation
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.PiScalarPart
-import CoreLean.WilsonLoop.GaugeGroup.AdSchur
+module
+
+public import CoreLean.WilsonLoop.Core.Polarisation
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.PiScalarPart
+public import CoreLean.WilsonLoop.GaugeGroup.AdSchur
+
+@[expose] public section
 
 /-!
 # Maps of the fields commuting with the constant gauge transformations act on the components

@@ -9,7 +9,11 @@ differentiated by `hasFDerivAt_ringInverse`), and the derivative of the action i
 (`hasDerivAt_action_curve`). This is the step of the proof of `lem:cubic-gradient` in which the curves
 `e^{iη(A + tδ)}𝐔` and `e^{iηtEδ}(e^{iηA}𝐔)` are compared.
 -/
-import CoreLean.Hessian
+module
+
+public import CoreLean.Hessian
+
+@[expose] public section
 
 open Matrix Complex
 open scoped Matrix.Norms.L2Operator

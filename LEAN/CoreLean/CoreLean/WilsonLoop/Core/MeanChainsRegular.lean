@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.AveragePlaquettes
-import CoreLean.WilsonLoop.Core.MeanTransportBridge
+module
+
+public import CoreLean.WilsonLoop.Core.AveragePlaquettes
+public import CoreLean.WilsonLoop.Core.MeanTransportBridge
+
+@[expose] public section
 
 /-!
 # The mean chains of a field with small plaquettes — `def:axial-gauge`, rule `m`

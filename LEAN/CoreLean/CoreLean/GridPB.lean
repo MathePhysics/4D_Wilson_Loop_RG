@@ -1,4 +1,9 @@
-import CoreLean.GridBIW4
+module
+
+public import CoreLean.GridBIW1
+public import CoreLean.GridLW
+
+@[expose] public section
 
 /-! # The families of `lem:perturbed-block-inverse` and `cor:landau-block-inverse` under grid maps
 

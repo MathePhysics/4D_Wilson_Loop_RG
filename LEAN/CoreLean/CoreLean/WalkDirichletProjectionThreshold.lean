@@ -1,7 +1,11 @@
-import CoreLean.WalkBlockDirichletUniform
-import CoreLean.WalkDirichletProjectionScalarMixed
-import CoreLean.WalkDirichletProjectionScalarBlocks
-import CoreLean.WalkVectorDirichletSizeThreshold
+module
+
+public import CoreLean.WalkBlockDirichletUniform
+public import CoreLean.WalkDirichletProjectionScalarMixed
+public import CoreLean.WalkDirichletProjectionScalarBlocks
+public import CoreLean.WalkVectorDirichletSizeThreshold
+
+@[expose] public section
 
 /-! Common summation and decay thresholds for the projection kernels. -/
 

@@ -1,4 +1,8 @@
-import CoreLean.GD23
+module
+
+public import CoreLean.GD23
+
+@[expose] public section
 
 /-! # `lem:g-walks`: the family of `G` from the families of the directions, of (G1), (G2), and of `G_0`
 

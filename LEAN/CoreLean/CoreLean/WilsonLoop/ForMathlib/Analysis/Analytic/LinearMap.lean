@@ -1,7 +1,11 @@
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.Constructions
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.Units
-import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.NormDet
-import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ProjCompress
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.Constructions
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.Units
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.NormDet
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ProjCompress
+
+@[expose] public section
 
 /-!
 # Analytic families of linear maps in finite dimension

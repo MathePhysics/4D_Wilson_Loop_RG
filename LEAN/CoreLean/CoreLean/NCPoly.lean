@@ -1,5 +1,9 @@
-import CoreLean.RetainedJetCancellation
-import CoreLean.CoverConstants
+module
+
+public import CoreLean.RetainedJetCancellation
+public import CoreLean.CoverConstants
+
+@[expose] public section
 
 /-! # The number `C_nc` of `lem:near-cancellation` is polynomial in `1/δ`
 
@@ -109,14 +113,9 @@ theorem momC_le {δ : ℝ} (hδ : 0 < δ) (hδ4 : δ ≤ 4) (α : Fin 4 → ℕ)
         Finset.prod_le_prod₀ (fun i _ => tsum_nonneg fun t => hφ0 i t) fun i _ => line_moment_le hδ hδ4 (hα i)
     _ = (512 / δ ^ 3) ^ 4 := by simp [div_pow]
 
-/-- `e^{1/2} ⩽ 2`. -/
-lemma exp_half_le_two : Real.exp (1 / 2 : ℝ) ≤ 2 := by
-  have hh : Real.exp (1 / 2 : ℝ) * Real.exp (1 / 2) = Real.exp 1 := by rw [← Real.exp_add]; norm_num
-  nlinarith [Real.exp_pos (1 / 2 : ℝ), Real.exp_one_lt_d9]
-
 /-- `e^{x/2} ⩽ 2` for `x ⩽ 1`. -/
 lemma exp_half_le_two' {x : ℝ} (hx : x ≤ 1) : Real.exp (x / 2) ≤ 2 :=
-  (Real.exp_le_exp.2 (by linarith)).trans exp_half_le_two
+  (Real.exp_le_exp.2 (by linarith)).trans CoreLean.RelativeAverage.exp_half_le_two
 
 /-- **`shellC κ ⩽ 122880/κ⁴`** for `κ ∈ (0, 1]`. -/
 lemma shellC_le {κ : ℝ} (hκ : 0 < κ) (hκ1 : κ ≤ 1) : shellC κ ≤ 122880 / κ ^ 4 := by
@@ -154,7 +153,7 @@ lemma weightedC_le {δ : ℝ} (hδ : 0 < δ) (hδ1 : δ ≤ 1) :
   calc max (shellC (δ / 4)) 1 ^ 3 * ((12 ! : ℝ) * (8 ^ 12 * (1 / δ) ^ 12) * Real.exp (δ / 2)) * Real.exp (1 / 2)
       ≤ (31457280 * (1 / δ) ^ 4) ^ 3 * ((12 ! : ℝ) * (8 ^ 12 * (1 / δ) ^ 12) * 2) * 2 := by
         gcongr
-        exact exp_half_le_two
+        exact CoreLean.RelativeAverage.exp_half_le_two
     _ = (31457280 : ℝ) ^ 3 * ((12 ! : ℝ) * 8 ^ 12 * 2) * 2 * (1 / δ) ^ 24 := by ring
 
 /-- `momC δ α ⩽ 2^{36}δ^{−12}` for `δ ∈ (0, 4]`, `α_i ⩽ 2`. -/

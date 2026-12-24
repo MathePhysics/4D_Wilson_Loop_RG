@@ -1,4 +1,8 @@
-import CoreLean.RAF32
+module
+
+public import CoreLean.RAF32
+
+@[expose] public section
 
 /-! # `𝖶` is holomorphic on a ball of the `𝔤^c`-valued rows
 

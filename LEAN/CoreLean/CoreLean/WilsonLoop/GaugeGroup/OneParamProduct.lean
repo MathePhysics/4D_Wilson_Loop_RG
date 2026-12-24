@@ -1,5 +1,9 @@
-import CoreLean.LieAlgebra
-import CoreLean.WilsonLoop.GaugeGroup
+module
+
+public import CoreLean.LieAlgebra
+public import CoreLean.WilsonLoop.GaugeGroup
+
+@[expose] public section
 
 /-!
 # The Lie product formula in `G`

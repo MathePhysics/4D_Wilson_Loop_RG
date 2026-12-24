@@ -1,9 +1,13 @@
-import CoreLean.WalkVectorDirichletSourceProfile
-import CoreLean.WalkVecCurvSite
-import CoreLean.WalkVecConstr
-import CoreLean.WalkVFacK
-import CoreLean.WalkDirichletEllipticInputs
-import CoreLean.WalkVectorDirichletElliptic
+module
+
+public import CoreLean.WalkVectorDirichletSourceProfile
+public import CoreLean.WalkVecCurvSite
+public import CoreLean.WalkVecConstr
+public import CoreLean.WalkVFacK
+public import CoreLean.WalkDirichletEllipticInputs
+public import CoreLean.WalkVectorDirichletElliptic
+
+@[expose] public section
 
 /-! Terms without source derivatives in the transposed elliptic commutator. -/
 

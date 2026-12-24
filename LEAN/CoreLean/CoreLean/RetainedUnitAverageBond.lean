@@ -1,6 +1,10 @@
-import CoreLean.RetainedUnitBondFixed
-import CoreLean.RelativeAverageG
-import CoreLean.QLie
+module
+
+public import CoreLean.RetainedUnitBondFixed
+public import CoreLean.RelativeAverageG
+public import CoreLean.QLie
+
+@[expose] public section
 
 /-!
 # `lem:unit-average-bond`(iv): the values in `𝔤`

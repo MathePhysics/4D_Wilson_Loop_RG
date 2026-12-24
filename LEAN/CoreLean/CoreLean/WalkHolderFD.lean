@@ -5,7 +5,11 @@ the transposed walk terms of length `0`, `G'^T_{(□₀)}𝒟'λ = F_{□₀}�
 * `bHFD`, `HFDfac_bound`: for `y ∈ ptsB`, `‖ζF_□𝒟w‖^{(j(y))}_β ≤ b_{HFD}(j(y))Σ_{z ∈ ptsB} e^{-(7/8)δd(y, z)}[w]_z`, from
   `units_ii_FD_S` with `QV·a_j = (Z_β' + Z_∞)Q_c`, `m₁a_y ≤ K₁`, and `Cu1_two_le`.
 -/
-import CoreLean.WalkHolderTE2
+module
+
+public import CoreLean.WalkHolderTE2
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

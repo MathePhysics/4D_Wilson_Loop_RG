@@ -1,5 +1,8 @@
-import CoreLean.LACubeB
-import CoreLean.GridDG22
+module
+
+public import CoreLean.LACubeB
+
+@[expose] public section
 
 /-! # The forms `𝔥` of the charts of corresponding cubes
 
@@ -29,7 +32,7 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
 namespace WGrid
 
-variable (G : WGrid) {Gg : GaugeGroup N} {hG : Gg.LieInput} [NeZero N]
+variable (G : WGrid) [G.DirFixed] {Gg : GaugeGroup N} {hG : Gg.LieInput} [NeZero N]
 
 /-- **The forms `𝔥` of the charts of corresponding cubes correspond** (see the module documentation). -/
 theorem cubeH_mapN (hGc : IsClosed Gg.mats) {n : ℕ} {k : Fin 4 → Fin (stepQ G.S n)}
@@ -107,7 +110,7 @@ theorem cubeH_mapN (hGc : IsClosed Gg.mats) {n : ℕ} {k : Fin 4 → Fin (stepQ 
     scv_restrict_one _ _
   have hV₀ := fun d hd hend => G.layerData_push' hn hn' Q.mc_le hmcS (cube0 G.S n k) (cube0 G.S' n k') hW hΩ hΩX
     hmM hsm hsm' hrad (cubeOne G.S Q n hn k) hWW (cubeOne G.S' (Q.transport G.S' G.hL hSmM hmcS) n hn' k')
-    (fun μ x _ => G.cubeOne_map Q _ hn hn' μ x) d hd hend
+    (fun μ x _ => G.cubeOne_map Q _ hn hn' (G.τ.σ μ) μ x) d hd hend
   have hInner₁ := c.inner
   have hInner₂ := c'.inner
   have hCov₁ := c.cov
@@ -116,7 +119,7 @@ theorem cubeH_mapN (hGc : IsClosed Gg.mats) {n : ℕ} {k : Fin 4 → Fin (stepQ 
   rw [hbase'] at hInner₂ hCov₂
   have key := G.movedForm_transportN Q.P hn hn' Q.mc_le hmcS (cube0 G.S n k) (cube0 G.S' n k') Q.m₁_le hΩ hΩX hmM
     hsm hsm' hGc n' hvd hmn' hW hWW.symm (cubeΩ G.S Q n hn k) (cubeΩ G.S' (Q.transport G.S' G.hL hSmM hmcS) n hn' k')
-    hRM c.hΩ c'.hΩ hΩDX hΩDD R hR1 hbox hRN hRN' hRR hRrad hRb hRs hRs' hNbig hNbig' _ _ hV₀ c.D c.F₀ c'.D c'.F₀
+    hRM c.hΩ c'.hΩ hΩDX hΩDD R hR1 hbox hRN hRN' hRR hRrad hRb hRs hRs' hNbig hNbig' _ _ hV₀ (Or.inl DirFixed.σ_eq) c.D c.F₀ c'.D c'.F₀
     hInner₁ hInner₂ hCov₁ hCov₂ hW hΩW (CubeChart.B Q n hn k q) (lt_min hB hB) hBl
     (by
       funext d
@@ -125,6 +128,7 @@ theorem cubeH_mapN (hGc : IsClosed Gg.mats) {n : ℕ} {k : Fin 4 → Fin (stepQ 
           ((minimalSeq G.T Q.P.m₁ Q.mc (cube0 G.S n k) (n + 1) hn Q.mc_le).ef '' (G.T.ef ⁻¹' cube0 G.S n k))
       · exact zeroOff_pos _ _ _ h
       · exact (zeroOff_neg _ _ _ h).trans (by unfold CubeChart.B supportDeviation; exact (if_neg h).symm)) hx μ
+  rw [G.σ_fix μ] at key
   unfold CubeChart.h
   rw [hbase, hbase', hBmap, show SeqDom.ef (cubeT G.S' (Q.transport G.S' G.hL hSmM hmcS) n hn' k') ⁻¹' cube0 G.S' n k' =
     G.τ.map '' (G.T.ef ⁻¹' cube0 G.S n k) from hWW.symm]

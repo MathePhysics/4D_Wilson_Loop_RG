@@ -1,4 +1,8 @@
-import Mathlib.Analysis.Convex.Basic
+module
+
+public import Mathlib.Analysis.Convex.Basic
+
+@[expose] public section
 
 /-!
 # The parameters of a line which lie in a convex set

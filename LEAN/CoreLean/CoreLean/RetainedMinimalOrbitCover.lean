@@ -1,5 +1,9 @@
-import CoreLean.RetainedMinimalOrbitStatement
-import CoreLean.RetainedBasePairSetting
+module
+
+public import CoreLean.RetainedMinimalOrbitStatement
+public import CoreLean.RetainedBasePairSetting
+
+@[expose] public section
 
 /-! The covering-cube bounds in the minimal-orbit theorem. -/
 
@@ -56,7 +60,7 @@ theorem retained_base_bounds_of_regular {G : GaugeGroup N} (hG : G.LieInput)
   · intro μ ν x hP
     by_cases hμν : μ = ν
     · subst ν
-      rw [plaq_self (U := U) μ x, Units.val_one, sub_self, RegularAverages.hs_zero']
+      rw [plaq_self (U := U) μ x, Units.val_one, sub_self, CoreLean.SupportCont.hs_zero]
       exact mul_nonneg hα (sq_nonneg _)
     exact (hReg.2 j hj).1 μ ν x hμν
       ⟨S.mem_toDomSeq_Ω.mp hP.1.2, S.mem_toDomSeq_Ω.mp hP.2.1.2,

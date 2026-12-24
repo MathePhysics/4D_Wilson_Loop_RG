@@ -1,4 +1,8 @@
-import CoreLean.GD10
+module
+
+public import CoreLean.GD10
+
+@[expose] public section
 
 /-! # `lem:g-walks`: the families (G10) and (G11)
 

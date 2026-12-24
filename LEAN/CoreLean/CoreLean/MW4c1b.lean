@@ -1,4 +1,8 @@
-import CoreLean.MW4c1a
+module
+
+public import CoreLean.MW4c1a
+
+@[expose] public section
 
 /-! # The bound of a term `Δ^{(2)}_κ`, with the frames at the cubes of `𝒟`
 

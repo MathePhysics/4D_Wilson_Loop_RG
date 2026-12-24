@@ -1,4 +1,8 @@
-import CoreLean.RemVQuadDef
+module
+
+public import CoreLean.RemVQuadDef
+
+@[expose] public section
 
 /-! # The field with parameters at a constituent and the terms of its expansion
 

@@ -1,4 +1,8 @@
-import Mathlib.Analysis.Calculus.LineDeriv.Basic
+module
+
+public import Mathlib.Analysis.Calculus.LineDeriv.Basic
+
+@[expose] public section
 
 /-!
 # The line derivative along a line on which the function is affine

@@ -1,6 +1,10 @@
-import CoreLean.RemBallCells
-import CoreLean.RemCountCubes
-import CoreLean.RemSupport
+module
+
+public import CoreLean.RemBallCells
+public import CoreLean.RemCountCubes
+public import CoreLean.RemSupport
+
+@[expose] public section
 
 /-! # The unions of the gauge-fixing and the Jacobian terms
 

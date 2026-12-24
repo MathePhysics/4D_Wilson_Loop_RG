@@ -1,5 +1,9 @@
-import CoreLean.GX8
-import CoreLean.WalkCalculusFinal
+module
+
+public import CoreLean.GX8
+public import CoreLean.WalkCalculusFinal
+
+@[expose] public section
 
 /-! # `lem:g-walks`: products with several factors of one cube
 

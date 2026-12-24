@@ -1,6 +1,10 @@
-import CoreLean.RetainedLandauDivergenceK
-import CoreLean.RetainedLandauDivergencePsiResponses
-import CoreLean.RetainedLandauDivergencePsiNorm
+module
+
+public import CoreLean.RetainedLandauDivergenceK
+public import CoreLean.RetainedLandauDivergencePsiResponses
+public import CoreLean.RetainedLandauDivergencePsiNorm
+
+@[expose] public section
 
 /-! The quantitative scalar part of the supported divergence-form vertex. -/
 

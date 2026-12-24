@@ -1,4 +1,8 @@
-import CoreLean.CoverOrbit
+module
+
+public import CoreLean.CoverOrbit
+
+@[expose] public section
 
 /-! # Pulled-back pairs
 

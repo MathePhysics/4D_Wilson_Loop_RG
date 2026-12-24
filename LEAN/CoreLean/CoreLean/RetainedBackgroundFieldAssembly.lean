@@ -1,7 +1,11 @@
-import CoreLean.RetainedBackgroundQuantitative
-import CoreLean.RetainedBackgroundComplexChart
-import CoreLean.RetainedBackgroundMinimiser
-import CoreLean.RetainedBackgroundMovedDataRegular
+module
+
+public import CoreLean.RetainedBackgroundQuantitative
+public import CoreLean.RetainedBackgroundComplexChart
+public import CoreLean.RetainedBackgroundMinimiser
+public import CoreLean.RetainedBackgroundMovedDataRegular
+
+@[expose] public section
 
 /-! Assemble the four manuscript clauses on the common physical chart. -/
 namespace CoreLean.RetainedVariational

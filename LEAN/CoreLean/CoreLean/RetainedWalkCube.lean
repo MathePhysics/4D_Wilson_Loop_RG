@@ -1,7 +1,11 @@
-import CoreLean.RetainedCubeSmallField
-import CoreLean.WalkUnitsSecG
-import CoreLean.WalkUnitsHS
-import CoreLean.WalkNeighbourCount
+module
+
+public import CoreLean.RetainedCubeSmallField
+public import CoreLean.WalkUnitsSecG
+public import CoreLean.WalkUnitsHS
+public import CoreLean.WalkNeighbourCount
+
+@[expose] public section
 
 /-! The cube of a walk factor and the estimates used to bound its units. -/
 
@@ -342,7 +346,8 @@ theorem retained_walk_cube_neighbourhood
   have hSpacing (p : Bp S) (hp : p.1 ∈ tcube S j c 0) :
       a / L ≤ spacing[p] ∧ spacing[p] ≤ L * a := by
     have hp' : dist (S.ef p.1) c ≤ 10 * sM S j := by
-      change dist (S.ef p.1) c ≤ ((0 : ℝ) + 1) * sM S j at hp
+      change dist (S.ef p.1) c ≤ (((0 : ℕ) : ℝ) + 1) * sM S j at hp
+      rw [Nat.cast_zero] at hp
       linarith
     have hlo := hPow (sc_ge_of_near hM hR hq hp')
     have hhi := hPow (sc_le_of_near hM hR hq hp')
@@ -394,8 +399,10 @@ theorem retained_walk_cube_neighbourhood
         _ ≤ (4 + L) * spacing[p] := by convert ht using 1; ring
         _ ≤ (4 + L) * (L * a) := mul_le_mul_of_nonneg_left (hSpacing p hp).2 (by positivity)
         _ ≤ _ := hscaleRoom
-    change dist (S.ef p.1) c ≤ ((0 : ℝ) + 1) * sM S j at hp
-    change dist (S.ef z) c ≤ ((1 : ℝ) + 1) * sM S j
+    change dist (S.ef p.1) c ≤ (((0 : ℕ) : ℝ) + 1) * sM S j at hp
+    rw [Nat.cast_zero] at hp
+    change dist (S.ef z) c ≤ (((1 : ℕ) : ℝ) + 1) * sM S j
+    rw [Nat.cast_one]
     linarith only [hp, hzdist, dist_triangle (S.ef z) (S.ef p.1) c]
   · intro z hz w hw
     obtain ⟨_, t, ht, htp⟩ := Finset.mem_filter.mp hw

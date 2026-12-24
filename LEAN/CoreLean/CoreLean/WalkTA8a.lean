@@ -1,5 +1,9 @@
-import CoreLean.WalkW3
-import CoreLean.WalkTA6e
+module
+
+public import CoreLean.WalkW3
+public import CoreLean.WalkTA6e
+
+@[expose] public section
 
 /-! # (W3) for the reversed walks of `G'^T`
 

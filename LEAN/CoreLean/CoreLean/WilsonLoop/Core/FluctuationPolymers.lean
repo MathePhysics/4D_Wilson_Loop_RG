@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.ActivityVanishing
-import CoreLean.WilsonLoop.Core.BackgroundOperators
+module
+
+public import CoreLean.WilsonLoop.Core.ActivityVanishing
+public import CoreLean.WilsonLoop.Core.BackgroundOperators
+
+@[expose] public section
 
 /-!
 # The polymer representation of the fluctuation integral — `lem:fluctuation-identity`(iv)

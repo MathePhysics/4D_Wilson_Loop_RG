@@ -12,7 +12,11 @@ coordinates in the order `3, 2, 1, 0`: its bonds are those of the direction `0`,
 in the direction `μ < ν` along a line on whose `μ`-bonds `U = 1`, the plaquette `p_{μν}` gives
 `U_ν(x + e_μ) = U(∂p) U_ν(x)`, and `|W₁W₂ - 1| ≤ |W₁ - 1| + |W₂ - 1|` for unitary `W₂`.
 -/
-import CoreLean.HessianBound
+module
+
+public import CoreLean.HessianBound
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 

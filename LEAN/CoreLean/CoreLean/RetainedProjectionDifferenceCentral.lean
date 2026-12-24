@@ -1,7 +1,11 @@
-import CoreLean.RetainedProjectionDifferenceProducts
-import CoreLean.RetainedProjectionDifferenceLocal
-import CoreLean.RetainedProjectionDifferenceBlockInverse
-import CoreLean.WalkDirichletProjectionMiddle
+module
+
+public import CoreLean.RetainedProjectionDifferenceProducts
+public import CoreLean.RetainedProjectionDifferenceLocal
+public import CoreLean.RetainedProjectionDifferenceBlockInverse
+public import CoreLean.WalkDirichletProjectionMiddle
+
+@[expose] public section
 
 /-! The three central products of the retained projection comparison. -/
 
@@ -101,7 +105,8 @@ theorem retained_projection_central_terms
   have h0 : ρ / 4 = δ / 512 := by dsimp only [ρ]; ring
   have hq' := inD_of_inDdir S hM hR hD hq
   have hc1 (u : Bp S) (hu : u ∈ I) : u.1 ∈ tcube S q.1 (cubeC hM hR (q := q)) 1 := by
-    change dist (S.ef u.1) (cubeC hM hR (q := q)) ≤ ((1 : ℝ) + 1) * sM S q.1
+    change dist (S.ef u.1) (cubeC hM hR (q := q)) ≤ (((1 : ℕ) : ℝ) + 1) * sM S q.1
+    rw [Nat.cast_one]
     have h := inF_near hM hR hq' u hu
     linarith only [h]
   have hc3 (u : Bp S) (hu : u ∈ I) : u.1 ∈ tcube S q.1 (cubeC hM hR (q := q)) 3 := by

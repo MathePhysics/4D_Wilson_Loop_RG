@@ -1,4 +1,8 @@
-import CoreLean.BIW3
+module
+
+public import CoreLean.BIW3
+
+@[expose] public section
 
 /-! # The terms left out are long, for walks with the radii at most `2`
 
@@ -204,7 +208,7 @@ theorem long_dist_ge2 (hsepR : (27 * ((20 + 2 * RW) * S.L) : ℝ) ≤ S.R) {q : 
   have hc0 := hrad _ hc
   have hp := (ω.mem _ hc).1
   have h := dist_ge_of_far_cube ω y y' hl (D := 8 * (S.L : ℝ) ^ S.mM) fun z hz => by
-    have h11 : enl (ω.cubes[l]).1 ((ω.cubes[l]).2 + 9) ⊆ enl (ω.cubes[l]).1 11 := enl_mono' _ (by omega)
+    have h11 : enl (ω.cubes[l]).1 ((ω.cubes[l]).2 + 9) ⊆ enl (ω.cubes[l]).1 11 := CoreLean.WalkFamilies.enl_mono _ (by omega)
     have hfar := far_of_long2 (hD := hD) hsepR hq hp (h11 hw₀c) hw₀n (h11 hz)
     exact ⟨dF_exit_ge8 (hD := hD) hsepR hq hy hfar, by rw [S.dF_comm]; exact dF_exit_ge8 (hD := hD) hsepR hq hy' hfar⟩
   linarith

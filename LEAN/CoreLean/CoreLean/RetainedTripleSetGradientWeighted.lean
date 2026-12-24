@@ -1,7 +1,11 @@
-import CoreLean.RetainedTripleSetGradientQuadratic
-import CoreLean.RetainedTripleSetGradientCubicTangent
-import CoreLean.RetainedTripleSetTangent
-import CoreLean.RetainedTripleSetGradientJoint
+module
+
+public import CoreLean.RetainedTripleSetGradientQuadratic
+public import CoreLean.RetainedTripleSetGradientCubicTangent
+public import CoreLean.RetainedTripleSetTangent
+public import CoreLean.RetainedTripleSetGradientJoint
+
+@[expose] public section
 
 /-! The weighted derivative budget for the supported triple source. -/
 

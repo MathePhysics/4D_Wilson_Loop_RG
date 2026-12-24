@@ -1,7 +1,11 @@
-import CoreLean.RetainedVariationalConstraintChart
-import CoreLean.RetainedAdmissiblePairComplete
-import CoreLean.RetainedAdmissibleReal
-import CoreLean.RetainedLandauGaugeInitialScale
+module
+
+public import CoreLean.RetainedVariationalConstraintChart
+public import CoreLean.RetainedAdmissiblePairComplete
+public import CoreLean.RetainedAdmissibleReal
+public import CoreLean.RetainedLandauGaugeInitialScale
+
+@[expose] public section
 
 /-! The real axial representative and its local holomorphic extension. -/
 

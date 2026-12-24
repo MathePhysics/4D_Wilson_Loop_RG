@@ -1,6 +1,10 @@
-import CoreLean.CoverKernel
-import CoreLean.CoverFibreSum
-import CoreLean.RetainedUnitLatticeInverse
+module
+
+public import CoreLean.CoverKernel
+public import CoreLean.CoverFibreSum
+public import CoreLean.RetainedUnitLatticeInverse
+
+@[expose] public section
 
 /-! # The error of the covering identity for the kernels
 

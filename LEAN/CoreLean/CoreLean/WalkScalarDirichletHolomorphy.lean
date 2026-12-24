@@ -1,7 +1,11 @@
-import CoreLean.WalkScalarDirichletCovariance
-import CoreLean.SFAnalyticGp
-import CoreLean.WalkTermProps
-import CoreLean.CloseTransports
+module
+
+public import CoreLean.WalkScalarDirichletCovariance
+public import CoreLean.SFAnalyticGp
+public import CoreLean.WalkTermProps
+public import CoreLean.CloseTransports
+
+@[expose] public section
 
 /-! Analyticity of scalar operators and the local factors of a retained walk. -/
 

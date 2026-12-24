@@ -1,5 +1,9 @@
-import CoreLean.CubeNear3
-import CoreLean.NearPartSpace
+module
+
+public import CoreLean.CubeNear3
+public import CoreLean.NearPartSpace
+
+@[expose] public section
 
 /-! # `lem:cube-terms`(iv): the geometry of the terms of the near function
 

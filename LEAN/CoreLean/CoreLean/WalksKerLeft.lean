@@ -11,7 +11,11 @@ cost of the rate `ε`.
 * `Rl_kernel`, `Rl_norm_le`, `G0A_kernel`;
 * `inverse_kernel_left`.
 -/
-import CoreLean.WalksKer
+module
+
+public import CoreLean.WalksKer
+
+@[expose] public section
 
 open Finset Filter Topology
 

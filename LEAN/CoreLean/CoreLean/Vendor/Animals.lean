@@ -6,11 +6,15 @@ Provenance: `Balaban/Polymer/Animals.lean` of https://github.com/scottnarmstrong
 commit `493e9eb`, Apache License 2.0 (`LICENSE-balaban-lean`), unchanged except that the module
 header is replaced by plain imports.
 -/
-import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
-import Mathlib.Combinatorics.SimpleGraph.Finite
-import Mathlib.Combinatorics.SimpleGraph.Walk.Basic
-import Mathlib.Combinatorics.SimpleGraph.Acyclic
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
+module
+
+public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
+public import Mathlib.Combinatorics.SimpleGraph.Finite
+public import Mathlib.Combinatorics.SimpleGraph.Walk.Basic
+public import Mathlib.Combinatorics.SimpleGraph.Acyclic
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+
+@[expose] public section
 /-!
 # Lattice animals: connected vertex sets containing a vertex
 

@@ -1,4 +1,8 @@
-import CoreLean.NearZoneReal
+module
+
+public import CoreLean.NearZoneReal
+
+@[expose] public section
 
 /-! # `prop:near-pairs`, step 9c–9e: the derived configurations on a union of cubes, the condition (iv)
 
@@ -8,7 +12,7 @@ import CoreLean.NearZoneReal
   most `2` (as `cube_W_facts`).
 * `zone_Ω_sub`, `vbs_zone_le`: the domains of the sequence of `Z ⊂ □₀` of the order `m ⩽ j` lie in those of `𝖲_j`,
   and its spacings are at most those of `𝖲_j`.
-* `isInteriorBond_mono`, `gauge_bounds_tildeNeg_K`: the plaquettes and the current of `𝐔^g` on `X^{∼−2}`, with the
+* `interior_mono`, `gauge_bounds_tildeNeg_K`: the plaquettes and the current of `𝐔^g` on `X^{∼−2}`, with the
   factor `‖g‖‖g^{−1}‖`.
 * `nearE_eq_moveC`, `nearE_zero`, `zone_theta_bound`: `W(y, x) = v(y)^{−1}v(x)` with `‖v^{±1} − id‖ ⩽ C|C_mm|‖B‖`.
 * `ratio_plaq_le`, `ratio_current_le`, `near_derived_bounds`: the condition (iv) of `def:pair-space` for the
@@ -266,13 +270,6 @@ theorem vbs_zone_le {hG : G.LieInput} (S : SeqDom) (Q : PairSetting hG S) {n : �
   have hx : D.ef x ∈ D.Ω (Dm.toDomSeq.sc x) := zone_Ω_sub S Q k hj hm hZ0 _ hxm
   have hsc : Dm.toDomSeq.sc x ≤ D.toDomSeq.sc x := (D.toDomSeq.mem_iff x _).1 ((mem_toDomSeq_Ω D).2 hx)
   exact spacing_le_of_sc D hsc
-
-/-- **An interior bond of `W` is an interior bond of every `W′ ⊃ W`.** -/
-theorem isInteriorBond_mono (S : SeqDom) {W W' : Set (Site (SequenceAverages.N0 S))} (hW : W ⊆ W') {μ : Fin 4}
-    {x : Site (SequenceAverages.N0 S)} (h : IsInteriorBond S W μ x) : IsInteriorBond S W' μ x := by
-  refine ⟨⟨hW h.1.1, hW h.1.2⟩, fun ν hν => ?_⟩
-  obtain ⟨⟨a0, a1, a2, a3⟩, ⟨b0, b1, b2, b3⟩⟩ := h.2 ν hν
-  exact ⟨⟨hW a0, hW a1, hW a2, hW a3⟩, ⟨hW b0, hW b1, hW b2, hW b3⟩⟩
 
 /-- **The plaquettes and the current of a gauge transform on `X^{∼−2}`, with the factor `‖g‖‖g^{−1}‖ ⩽ K`** (as
 `gauge_bounds_tildeNeg`, with `hs_plaq_gauge_le` and `norm_current_gauge_le` in the place of the factor `2`). -/
@@ -539,7 +536,7 @@ theorem near_derived_bounds (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed
   have hPl0 : ∀ μ ν y, μ ≠ ν → PlaqIn (fineSet S Z) μ ν y →
       hs ((plaq (fun _ _ => (1 : Matˣ) : Config N (SequenceAverages.N0 S)) μ ν y : Mat) - 1) ≤
         0 * (a0 S / sp S.L S.k m) ^ 2 := fun μ ν y _ _ => by
-    rw [plaq_one, Units.val_one, sub_self, zero_mul, RegularAverages.hs_zero']
+    rw [plaq_one, Units.val_one, sub_self, zero_mul, CoreLean.SupportCont.hs_zero]
   -- the real points
   have hReal : ∀ z : LBond (nearT S Q n k j hj) → Mat, ‖z‖ < r → (∀ cb, z cb ∈ G.lie) →
       (∀ μ x, x ∈ bondsOf (fineSet S Z) μ → nearH c z μ x ∈ G.lie) ∧ ∃ α : ℝ, 0 ≤ α ∧ (S.L : ℝ) ^ 2 * α ≤ cF ∧
@@ -653,7 +650,7 @@ theorem near_derived_bounds (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed
         rw [← mul_assoc]; exact mul_le_mul_of_nonneg_right hKβ (sq_nonneg _)
       exact (h2.trans h3).trans (ratio_plaq_le ((mul_nonneg hK0 hβ).trans hKβ) hspm0 hspm)
     · obtain ⟨hI, hb⟩ := hJW μ x hx
-      have h1 := hJ μ x (isInteriorBond_mono S (fun y hy => hZX hy) hI)
+      have h1 := hJ μ x (CoreLean.RetainedSmallField.interior_mono S (fun y hy => hZX hy) hI)
       exact ratio_current_le hK0 hβ hspm0 hspm h1 hb hKβ
   · obtain ⟨hPW, hJW⟩ := gauge_bounds_tildeNeg_K hG S hnk hmM Z _ (fun _ _ => 1) θ₀ hθ₀c hθ₀K hθ₀eq
     have hα₀ : 0 ≤ α₀ := (mul_nonneg hK0 hβ).trans hKβ
@@ -661,7 +658,7 @@ theorem near_derived_bounds (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed
     refine ⟨fun μ ν x hμν hP => ?_, fun μ x hx => ?_⟩
     · obtain ⟨-, hb⟩ := hPW μ ν x hP
       have e : hs ((plaq (fun _ _ => (1 : Matˣ) : Config N (SequenceAverages.N0 S)) μ ν x : Mat) - 1) = 0 := by
-        rw [plaq_one, Units.val_one, sub_self, RegularAverages.hs_zero']
+        rw [plaq_one, Units.val_one, sub_self, CoreLean.SupportCont.hs_zero]
       rw [e, mul_zero] at hb
       exact hb.trans (mul_nonneg hR (sq_nonneg _))
     · obtain ⟨-, hb⟩ := hJW μ x hx

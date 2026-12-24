@@ -1,4 +1,8 @@
-import CoreLean.NearDataY
+module
+
+public import CoreLean.NearDataY
+
+@[expose] public section
 
 /-! # `lem:near-data-differences`: the bonds near `p` are retained
 

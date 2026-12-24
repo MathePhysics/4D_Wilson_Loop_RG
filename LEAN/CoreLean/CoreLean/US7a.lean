@@ -1,4 +1,8 @@
-import CoreLean.US6c
+module
+
+public import CoreLean.US6c
+
+@[expose] public section
 
 /-! # `lem:unit-second-entry`, US7a: `G₁` is symmetric, and `H₁^T𝐉 = (QG₁Q^*)^{-1}QG₁𝐉`
 

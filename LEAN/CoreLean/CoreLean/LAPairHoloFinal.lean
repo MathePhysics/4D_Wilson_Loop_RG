@@ -1,5 +1,9 @@
-import CoreLean.LAPairDefEq3
-import CoreLean.LAPairFamily
+module
+
+public import CoreLean.LAPairFamily
+public import CoreLean.LAPairDefEq3
+
+@[expose] public section
 
 /-! # `prop:localised-action`(ii): the holomorphy of the potential at the pairs of the space
 
@@ -359,7 +363,7 @@ theorem VspaceDef_family_analyticAt (G : GaugeGroup N) (hG : G.LieInput) (hGc : 
  (hRMS : 2 * S.L ≤ S.R * S.L ^ S.mM) (hRMT : (TT).L ≤ (TT).R * (TT).L ^ (TT).mM)
  (hbO : ∀ b ∈ bset, b ∈ bO S n)
  (hR2 : 2 * S.L ≤ (TT).R) (hRMr : 2 * (S.L : ℝ) ≤ (((TT).R * S.L ^ mw : ℕ) : ℝ)) (hML : S.L ^ (3 : ℕ) ≤ S.L ^ mw)
- (hcc : ccube ≤ min cr cd)
+ (hcc : ccube ≤ min cr cd) 
  (hmc : Q.mc ≤ S.mM),
     let SY := RetainedSmallField.localisedSeq S Q.P.m₁ Q.mc (n + 1) (centreYc S n mw hmw' hC Y) hn hmc hRS
     let TY := retainedBaseReblock SY Q.P.m₁ Q.m₁_le (retained_base_cells (S := SY) Q.m₁_le)
@@ -449,7 +453,7 @@ theorem VspaceDef_family_analyticAt (G : GaugeGroup N) (hG : G.LieInput) (hGc : 
     -- the first three terms (`VpairQ_rep_indep`)
     (hSEH : GridMaps.SEProper (QGamXT (hM := hM) (hR := hR) (N := N) G ccube cE RX cGam RW n cGam' γ β) (VOk G) ωH KH) (hSE0 : GridMaps.SEProper (QGamXT (hM := hM) (hR := hR) (N := N) G ccube cE RX cGam RW n cGam' γ β) (VOk G) ω0 K0)
     (hSET : GridMaps.SEProper (QGamXT (hM := hM) (hR := hR) (N := N) G ccube cE RX cGam RW n cGam' γ β) (VOk G) ωT KT) (hM3 : 3 ≤ (TT).mM)
-
+    
     (hdisj : ∀ i ∈ RetainedSmallField.consK3top S n, i ∉ K₁₂)
     {sz : ℝ} {Mz : ℕ} (hsz : 0 < sz) (hMz : 0 < Mz) (hpz : ellT S.L S.mT = Mz * sz) (haz : SequenceAverages.a0 S ≤ sz)
     (hYc : RetainedSmallField.IsCubeUnion S sz (centreYc S n mw hmw' hC Y))

@@ -1,5 +1,9 @@
-import CoreLean.PairQuadraticWeighted
-import Mathlib.Analysis.SpecificLimits.Normed
+module
+
+public import CoreLean.PairQuadraticWeighted
+public import Mathlib.Analysis.SpecificLimits.Normed
+
+@[expose] public section
 
 /-! Weighted perturbation estimates for the compressed inverses at a pair. -/
 

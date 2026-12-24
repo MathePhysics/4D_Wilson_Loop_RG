@@ -12,8 +12,12 @@ The two blocks are `a < L` and `a ≥ L`; the bonds crossing from one to the oth
 With the Poincaré inequality on the cube (`cube3_poincare`, from `SFComponents.poincare4`), `pair_cross`:
 `Σ_{crossing}‖G‖² ≤ 64L⁵(Σ_{crossing plaquettes}‖∂G‖² + Σ_{bonds inside the blocks}‖G‖² + L²‖QG‖²)`.
 -/
-import CoreLean.CochainPoincare
-import CoreLean.SFComponents
+module
+
+public import CoreLean.CochainPoincare
+public import CoreLean.SFComponents
+
+@[expose] public section
 
 open Finset
 

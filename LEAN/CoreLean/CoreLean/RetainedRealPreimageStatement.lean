@@ -1,5 +1,9 @@
-import CoreLean.RetainedLinearisingStatement
-import CoreLean.RetainedLinearisingOperators
+module
+
+public import CoreLean.RetainedLinearisingStatement
+public import CoreLean.RetainedLinearisingOperators
+
+@[expose] public section
 
 /-! The real-preimage lemma for the actual retained linearising transformation. -/
 

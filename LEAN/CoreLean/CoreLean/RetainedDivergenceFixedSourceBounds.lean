@@ -1,4 +1,8 @@
-import CoreLean.RetainedDivergenceFixedSources
+module
+
+public import CoreLean.RetainedDivergenceFixedSources
+
+@[expose] public section
 
 /-! Assemble the physical estimates for the two actual gradient source triples. -/
 
@@ -27,8 +31,8 @@ private theorem retainedFixed_value_sub (A B : Forms) : p[A - B] ≤ p[A] + p[B]
   intro i x
   let w := vectorBlockSpacing S x ^ (-(-3 : ℝ))
   have hw : 0 ≤ w := Real.rpow_nonneg (vectorBlockSpacing_pos S x).le _
-  have hA : 1 * w * ‖A i x‖ ≤ p[A] := landauValue_sample_le _ _ A i x
-  have hB : 1 * w * ‖B i x‖ ≤ p[B] := landauValue_sample_le _ _ B i x
+  have hA : 1 * w * ‖A i x‖ ≤ p[A] := landauValue_sample_le (fun _ => 1) (-3) A i x
+  have hB : 1 * w * ‖B i x‖ ≤ p[B] := landauValue_sample_le (fun _ => 1) (-3) B i x
   change 1 * w * ‖A i x - B i x‖ ≤ _
   exact (mul_le_mul_of_nonneg_left (norm_sub_le _ _) (mul_nonneg zero_le_one hw)).trans
     (by rw [mul_add]; exact add_le_add hA hB)

@@ -1,4 +1,9 @@
-import CoreLean.GridU9
+module
+
+public import CoreLean.WilsonLoop.Core.UnitGaugeFormSymm
+public import CoreLean.GridU3
+
+@[expose] public section
 
 /-! # The transpose `Ĉᵀ` of the unit form on the data under grid maps
 
@@ -25,13 +30,6 @@ open Lattices LatticePaths MultiscaleAverages SequenceAverages SequenceIndex Blo
 open scoped Classical
 
 variable {N : ℕ}
-
-/-- An offset of a site recovers the site from its representative. -/
-lemma ofs_rep {n : ℕ} [NeZero n] (y : Site n) (h : ℕ) (x : Site n) : ofs y (AxialReference.rep y h x) = x := by
-  funext σ
-  unfold ofs
-  rw [Pi.add_apply, AxialReference.rep_cast]
-  ring
 
 /-- The offsets of the points of `B¹(c)` from `c₋` are at most `3h + 1`. -/
 lemma abs_rep_of_InBc {n : ℕ} [NeZero n] {y : Site n} {h : ℕ} {μ : Fin 4} {x : Site n} (hx : InBc y h μ x) :
@@ -66,7 +64,7 @@ lemma CmapV_deltaB_near (S : SeqDom) (n : ℕ) (hroom : 4 * hS S + 2 ≤ nn (hS 
   · obtain ⟨hx, -⟩ := hbond
     have hr := abs_rep_of_InBc hx
     set r := AxialReference.rep (RetainedUnit.cm (hS S) S.mT S.k n c') (hS S) b.2 with hrdef
-    have e1 : ofs (RetainedUnit.cm (hS S) S.mT S.k n c') r = b.2 := ofs_rep _ _ _
+    have e1 : ofs (RetainedUnit.cm (hS S) S.mT S.k n c') r = b.2 := CoreLean.StraightExtension.ofs_rep _ _ _
     have e2 : b''.2 = ofs (RetainedUnit.cm (hS S) S.mT S.k n c') (Pi.single c'.1 ((hS S : ℕ) : ℤ)) := by
       rw [← hcb]
       rfl

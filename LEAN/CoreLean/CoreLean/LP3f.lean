@@ -1,4 +1,8 @@
-import CoreLean.LP3e
+module
+
+public import CoreLean.LP3e
+
+@[expose] public section
 
 /-! # `lem:layer-pair`(iii), LP3f: the chains of `Y^{∼−2}`
 

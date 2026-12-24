@@ -1,5 +1,8 @@
-import CoreLean.LAPairDef
-import CoreLean.LAVIi
+module
+
+public import CoreLean.LAVIi
+
+@[expose] public section
 
 /-! # The potential of a domain at a pair in the layers
 

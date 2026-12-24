@@ -1,9 +1,13 @@
-import CoreLean.RetainedVertexBilinear
-import CoreLean.RetainedVertexBounds
-import CoreLean.RetainedVertexLocal
-import CoreLean.RetainedLandauDivergenceSetup
-import CoreLean.RetainedLandauOperatorsWeightedWide
-import CoreLean.WalkDirichletSharedBounds
+module
+
+public import CoreLean.RetainedVertexBilinear
+public import CoreLean.RetainedVertexBounds
+public import CoreLean.RetainedVertexLocal
+public import CoreLean.RetainedLandauDivergenceSetup
+public import CoreLean.RetainedLandauOperatorsWeightedWide
+public import CoreLean.WalkDirichletSharedBounds
+
+@[expose] public section
 
 /-! The vertex lemma on the physical retained Dirichlet domain. -/
 

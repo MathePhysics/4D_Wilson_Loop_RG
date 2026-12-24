@@ -1,5 +1,9 @@
-import CoreLean.SBW14
-import CoreLean.WalkZBound
+module
+
+public import CoreLean.SBW14
+public import CoreLean.WalkZBound
+
+@[expose] public section
 
 /-! # `lem:scalar-block-inverse-walks`: the locality of `Δ'_𝖺` on the local Dirichlet domain and of `Z`
 

@@ -1,4 +1,8 @@
-import CoreLean.LP4h
+module
+
+public import CoreLean.LP4h
+
+@[expose] public section
 
 /-! # `lem:layer-pair`(iv), LP4i: regularity of a configuration from that of its restriction
 

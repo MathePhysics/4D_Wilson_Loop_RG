@@ -1,8 +1,12 @@
-import CoreLean.CubeDivision
-import CoreLean.SS7a
-import CoreLean.RetainedRegularTerms
-import CoreLean.CubicGradient
-import CoreLean.CubicCauchy
+module
+
+public import CoreLean.CubeDivision
+public import CoreLean.SS7a
+public import CoreLean.RetainedRegularTerms
+public import CoreLean.CubicGradient
+public import CoreLean.CubicCauchy
+
+@[expose] public section
 
 /-! # `lem:direct-division` (part 1): the interpolation and the path of pairs
 

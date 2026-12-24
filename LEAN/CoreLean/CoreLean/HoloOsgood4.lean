@@ -1,4 +1,8 @@
-import CoreLean.HoloOsgood3
+module
+
+public import CoreLean.HoloOsgood3
+
+@[expose] public section
 
 /-! # Holomorphic maps of several variables are analytic, IV: the monomials as multilinear maps
 

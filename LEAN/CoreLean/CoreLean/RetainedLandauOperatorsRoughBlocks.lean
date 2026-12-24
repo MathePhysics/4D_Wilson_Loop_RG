@@ -1,5 +1,9 @@
-import CoreLean.RetainedLandauOperatorsRoughTensorInput
-import CoreLean.RetainedLandauOperatorsRoughWeighted
+module
+
+public import CoreLean.RetainedLandauOperatorsRoughTensorInput
+public import CoreLean.RetainedLandauOperatorsRoughWeighted
+
+@[expose] public section
 
 /-! Smooth correction at an enlarged-block divergence source. -/
 
@@ -22,7 +26,7 @@ local notation "spacing[" p "]" => (a0 S * aB S p)
 set_option quotPrecheck false in
 local notation "block[" p "]" => Blk S.toDomSeq (S.toDomSeq.sc (p : Bp S).1) p.1
 
-private def roughCorrectionConstants (L N : ℕ) (ρ B₀ Bβ B'₀ c C C₂ α γ : ℝ) : ℝ × ℝ :=
+def roughCorrectionConstants (L N : ℕ) (ρ B₀ Bβ B'₀ c C C₂ α γ : ℝ) : ℝ × ℝ :=
     let B := (L : ℝ) ^ (4 : ℝ) * B₀ * c
     let B' := (L : ℝ) ^ (4 : ℝ) * (2 * B'₀) * c
     let Z := 2 ^ 15 * (L : ℝ)^2

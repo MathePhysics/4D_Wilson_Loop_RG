@@ -8,14 +8,18 @@ a loop; here `ρ(G) = Σ_S(-1)^{#S}` over the edge sets `S` of the connected spa
 the connected spanning edge sets with `#V - 1` edges. A multigraph is a finite set of vertices `Vs ⊆ α`, a finite set of
 edge labels `Es ⊆ β`, and the ends `β → Sym2 α`; the contraction of `e = {u, v}` maps `v` to `u`.
 -/
-import CoreLean.TacticBase
-import Mathlib.Algebra.Order.Ring.Star
-import Mathlib.Algebra.CharP.Defs
-import Mathlib.Data.Finset.Sym
-import Mathlib.Algebra.Order.Star.Int
-import Mathlib.Algebra.BigOperators.Group.Finset.Powerset
-import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
-import Mathlib.Algebra.BigOperators.GroupWithZero.Finset
+module
+
+public import CoreLean.TacticBase
+public import Mathlib.Algebra.Order.Ring.Star
+public import Mathlib.Algebra.CharP.Defs
+public import Mathlib.Data.Finset.Sym
+public import Mathlib.Algebra.Order.Star.Int
+public import Mathlib.Algebra.BigOperators.Group.Finset.Powerset
+public import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
+public import Mathlib.Algebra.BigOperators.GroupWithZero.Finset
+
+@[expose] public section
 
 open Finset
 

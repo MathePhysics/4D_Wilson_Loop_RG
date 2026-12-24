@@ -1,5 +1,9 @@
-import CoreLean.GU2
-import CoreLean.FF2
+module
+
+public import CoreLean.GU2
+public import CoreLean.FF2
+
+@[expose] public section
 
 /-! # `lem:g-walks`: the block bound of `𝒵^u_□` in `□̃⁶` and its locality
 

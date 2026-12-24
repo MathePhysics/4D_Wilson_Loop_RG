@@ -1,7 +1,11 @@
-import Mathlib.Analysis.PSeries
-import CoreLean.WilsonLoop.Core.MomentumMinimalAPI
-import CoreLean.WilsonLoop.Core.MomentumSymbolsAPI
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Lp.SumSq
+module
+
+public import Mathlib.Analysis.PSeries
+public import CoreLean.WilsonLoop.Core.MomentumMinimalAPI
+public import CoreLean.WilsonLoop.Core.MomentumSymbolsAPI
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Lp.SumSq
+
+@[expose] public section
 
 /-!
 # The minimiser at the trivial background, and the summability of its curvatures at the aliases

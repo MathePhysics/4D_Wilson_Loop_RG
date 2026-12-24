@@ -1,4 +1,8 @@
-import CoreLean.LACubeScale4
+module
+
+public import CoreLean.LACubeScale4
+
+@[expose] public section
 
 /-! # A cube constituent at one scale: the bound in the form of the core
 

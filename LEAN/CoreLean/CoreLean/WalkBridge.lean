@@ -10,9 +10,13 @@ with the distance `dT`, the scales `Scales`, the domains `Domains`) instantiated
 * `hW`, `hW_sum`, `hW_mem`, `hW_support`, `hW_lip`, `card_le_48`: `lem:partition-of-unity`(i), (ii) and the count of
   the cubes at a point, on the fine lattice of a sequence.
 -/
-import CoreLean.PartitionLocality
-import CoreLean.PartitionBounds
-import CoreLean.SeqDomFine
+module
+
+public import CoreLean.PartitionLocality
+public import CoreLean.PartitionBounds
+public import CoreLean.SeqDomFine
+
+@[expose] public section
 
 open Set
 

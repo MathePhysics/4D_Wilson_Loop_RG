@@ -1,4 +1,8 @@
-import CoreLean.RetainedUnitLatticeComplex
+module
+
+public import CoreLean.RetainedUnitLatticeComplex
+
+@[expose] public section
 
 /-! # `thm:unit-lattice`(ii), Decay, with every input discharged
 
@@ -277,7 +281,7 @@ theorem unit_lattice_ii_final (hGc : IsClosed G.mats)
   -- the summation bound of the current term
   have hRMr : ∀ {t : ℝ}, (R₀.toContSeq).r1 1 t ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) →
       ((oldSeq S n).toContSeq).r1 1 t ≤ (((oldSeq S n).R * (oldSeq S n).L ^ (oldSeq S n).mM : ℕ) : ℝ) :=
-    fun ht => by rw [r1_eq_of_L (S := oldSeq S n) hSL]; exact ht
+    fun ht => by rw [CoreLean.SFBounds.r1_congr (S := oldSeq S n) hSL]; exact ht
   have hRMpos : (0 : ℝ) < ((S.R * S.L ^ S.mM : ℕ) : ℝ) := by
     have : 0 < S.R * S.L ^ S.mM := by omega
     exact_mod_cast this
@@ -295,7 +299,7 @@ theorem unit_lattice_ii_final (hGc : IsClosed G.mats)
     intro q
     have := sum_dB_weighted_le (oldSeq S n) hδ hlogRM (hRMr ((le_max_left _ _).trans ((le_max_right _ _).trans
       ((le_max_right _ _).trans ((le_max_right _ _).trans hϱ))))) q
-    rw [c1_eq_of_L (S := oldSeq S n) hSL] at this
+    rw [CoreLean.SFBounds.c1_congr (S := oldSeq S n) hSL] at this
     have e : ((oldSeq S n).L : ℝ) = Lr' := hLS
     rw [e] at this
     exact this

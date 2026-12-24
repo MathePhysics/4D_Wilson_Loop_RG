@@ -12,9 +12,13 @@ core's form.
 * `sf_conjugated_seq`, `sf_decay_seq`: `eq:sf-conjugated` and `eq:sf-decay` under these hypotheses, with `ε = 6α₁`. The
   transports `W` of the averages (`lem:block-average-transports`) are still data with the bounds `hW1`, `hW2`.
 -/
-import CoreLean.SeqDomFine
-import CoreLean.SmallFieldOperator
-import CoreLean.ProductExp
+module
+
+public import CoreLean.SeqDomFine
+public import CoreLean.SmallFieldOperator
+public import CoreLean.ProductExp
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

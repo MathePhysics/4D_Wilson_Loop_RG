@@ -1,6 +1,10 @@
-import CoreLean.RetainedLandauDivergenceLocal
-import CoreLean.RetainedLandauOperatorsCutoff
-import CoreLean.RetainedGlobalHolder
+module
+
+public import CoreLean.RetainedLandauDivergenceLocal
+public import CoreLean.RetainedLandauOperatorsCutoff
+public import CoreLean.RetainedGlobalHolder
+
+@[expose] public section
 
 /-! Cutoff Hölder values for weighted one-forms with a full field bound. -/
 

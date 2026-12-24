@@ -10,8 +10,12 @@ cube at `e^{i truncD B}`): for `x ∈ Δ(y)`, `λ` supported in `Δ(y')`, `|λ| 
 * `bc_of_mem_blk`: the block centre of a site of `Δ(y)` is `y`;
 * `factor_site`.
 -/
-import CoreLean.WalkDistance
-import CoreLean.SFInterchange
+module
+
+public import CoreLean.WalkDistance
+public import CoreLean.SFInterchange
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator
@@ -44,9 +48,6 @@ lemma bc_of_mem_blk {n : ℕ} [NeZero n] (S : Blocks.DomSeq n) {y x : Site n} (h
     (hx : x ∈ Blk S (S.sc y) y) : bc S x = y := by
   obtain ⟨x0, -, rfl⟩ := Finset.mem_image.1 hy
   exact (fiber_eq S x0 x).2 (Finset.mem_filter.1 hx).2
-
-/-- The norm by the normalised Hilbert–Schmidt norm: `‖Z‖ ≤ √N hs Z`. -/
-lemma norm_le_sqrt_hs (Z : Mat) : ‖Z‖ ≤ Real.sqrt N * hs Z := opNorm_le_sqrt_mul_hs Z
 
 variable [NeZero N]
 /-- **`lem:walk-factor`(iii) at one site, in the frame of `ScalarHyp`.** -/
@@ -90,14 +91,14 @@ theorem factor_site {T : SeqDom} {X : Fin 4 → Site (SequenceAverages.N0 T) →
       positivity
     nlinarith
   refine DeltaS_comm_bound T.toDomSeq (cfgX X) W h w x hm1p hm3p (by positivity) hm1 hm2 (fun μ => ⟨?_, ?_⟩) ?_ ?_ ?_ ?_
-  · refine (norm_le_sqrt_hs _).trans (mul_le_mul_of_nonneg_left ((hgrad μ).trans ?_) hsN)
+  · refine (CoreLean.opNorm_le_sqrt_mul_hs _).trans (mul_le_mul_of_nonneg_left ((hgrad μ).trans ?_) hsN)
     have : Cg T δ (Csc T N) (4 * N * (T.L : ℝ) ^ 4) α₁ * Real.exp (-(7 / 8 * δ * T.dF y y')) *
         ((T.L : ℝ) ^ (T.toDomSeq).sc y * Λ) ≤ 2 * T.L * Real.exp (7 / 8 * δ * (T.L + 4)) *
         (Cg T δ (Csc T N) (4 * N * (T.L : ℝ) ^ 4) α₁ * Real.exp (-(7 / 8 * δ * T.dF y y')) *
         ((T.L : ℝ) ^ (T.toDomSeq).sc y * Λ)) := le_mul_of_one_le_left hCg hK1
     linarith
-  · exact (norm_le_sqrt_hs _).trans (mul_le_mul_of_nonneg_left ((hbw μ).trans (le_of_eq (by ring))) hsN)
-  · exact (norm_le_sqrt_hs _).trans (mul_le_mul_of_nonneg_left hval hsN)
+  · exact (CoreLean.opNorm_le_sqrt_mul_hs _).trans (mul_le_mul_of_nonneg_left ((hbw μ).trans (le_of_eq (by ring))) hsN)
+  · exact (CoreLean.opNorm_le_sqrt_mul_hs _).trans (mul_le_mul_of_nonneg_left hval hsN)
   · intro o ho
     rw [hbcx] at ho ⊢
     obtain ⟨hlat, hjk, -⟩ := detB_facts T hy
@@ -106,7 +107,7 @@ theorem factor_site {T : SeqDom} {X : Fin 4 → Site (SequenceAverages.N0 T) →
     rw [hbcx] at ho ⊢
     obtain ⟨hlat, hjk, -⟩ := detB_facts T hy
     have hφ := phi_mem (S := T.toDomSeq) _ hjk hlat ho
-    refine (norm_le_sqrt_hs _).trans (mul_le_mul_of_nonneg_left ?_ hsN)
+    refine (CoreLean.opNorm_le_sqrt_mul_hs _).trans (mul_le_mul_of_nonneg_left ?_ hsN)
     refine ((H.hW y hy x hx _).2).trans (mul_le_mul_of_nonneg_left ?_ (by positivity))
     refine ((H.hW y hy _ hφ _).1).trans (mul_le_mul_of_nonneg_left ?_ (by positivity))
     exact H.values hy hy' hφ hΛ hsupp hbd
@@ -315,7 +316,7 @@ theorem values_frame {T : SeqDom} {X : Fin 4 → Site (SequenceAverages.N0 T) �
       rw [← hb]; exact Finset.mem_filter.2 ⟨Finset.mem_univ _, by rw [sc_bc]; rfl⟩
     · simp [hs, hs2, ntr, hΛ z]
   have h1 := H.values hy hz hx (hΛ z) hsupp hbd'
-  refine (norm_le_sqrt_hs _).trans ((mul_le_mul_of_nonneg_left h1 (Real.sqrt_nonneg _)).trans (le_of_eq ?_))
+  refine (CoreLean.opNorm_le_sqrt_mul_hs _).trans ((mul_le_mul_of_nonneg_left h1 (Real.sqrt_nonneg _)).trans (le_of_eq ?_))
   ring
 
 end WalkLocal

@@ -1,6 +1,10 @@
-import CoreLean.RAF10
-import CoreLean.RAF13
-import CoreLean.RAF22
+module
+
+public import CoreLean.RAF10
+public import CoreLean.RAF13
+public import CoreLean.RAF22
+
+@[expose] public section
 
 /-! # `prop:action-fluctuation`, RAF23: the statements (a)–(c) at a sequence with a critical background
 

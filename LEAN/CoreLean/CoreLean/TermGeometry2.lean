@@ -1,6 +1,10 @@
-import CoreLean.OldTerms
-import CoreLean.DT3
-import CoreLean.DomainSum
+module
+
+public import CoreLean.OldTerms
+public import CoreLean.DT3
+public import CoreLean.DomainSum
+
+@[expose] public section
 
 /-! # `lem:term-geometry`(v), (vi)
 

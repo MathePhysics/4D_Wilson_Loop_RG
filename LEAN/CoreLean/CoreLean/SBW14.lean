@@ -1,5 +1,9 @@
-import CoreLean.SBW13
-import CoreLean.SupW11
+module
+
+public import CoreLean.SBW13
+public import CoreLean.SupW11
+
+@[expose] public section
 
 /-! # `lem:scalar-block-inverse-walks`: the locality of `𝒬_□` and `ℰ_□`
 

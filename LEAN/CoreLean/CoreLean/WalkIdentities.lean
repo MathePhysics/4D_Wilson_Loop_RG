@@ -21,7 +21,11 @@ is `χ Q' = χ Q'_□` and `Q'^* χ = Q'^*_□ χ`. Not formalised here: the blo
 convergence of the series in the block norms, which rest on `lem:domain-difference`(i), (iii),
 `lem:composition`, and `lem:cube-small-field`(iii).
 -/
-import CoreLean.WalksG
+module
+
+public import CoreLean.WalksG
+
+@[expose] public section
 
 open Finset
 

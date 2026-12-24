@@ -1,6 +1,10 @@
-import CoreLean.RetainedPairSpace
-import CoreLean.RestrictionArith
-import CoreLean.RetainedMinimalSequence
+module
+
+public import CoreLean.RetainedPairSpace
+public import CoreLean.RestrictionArith
+public import CoreLean.RetainedMinimalSequence
+
+@[expose] public section
 
 /-! # `lem:restriction`, LR1: the box of the coarser grid covering a box
 

@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Cluster.ClusterGas
-import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.Comparison
+module
+
+public import CoreLean.WilsonLoop.Cluster.ClusterGas
+public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.Comparison
+
+@[expose] public section
 
 /-!
 # Limits of cluster gases — weights along a sequence of tori

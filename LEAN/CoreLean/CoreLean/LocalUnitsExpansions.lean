@@ -1,4 +1,8 @@
-import CoreLean.LocalUnitsIIIFamily
+module
+
+public import CoreLean.LocalUnitsIIIFamily
+
+@[expose] public section
 
 /-! # `lem:local-units`(ii): the expansions, and the constants of the families
 

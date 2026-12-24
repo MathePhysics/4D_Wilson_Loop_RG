@@ -1,4 +1,8 @@
-import CoreLean.VW3c7
+module
+
+public import CoreLean.VW3c7
+
+@[expose] public section
 
 /-! # `lem:vertex-walks`, terms (e): local tools
 
@@ -39,7 +43,8 @@ lemma field_comp_le (U : Config N (SequenceAverages.N0 S)) (β : ℝ) (A : Form1
   apply add_le_add
   · refine Real.sSup_le ?_ (Real.sSup_nonneg ?_)
     · rintro t ⟨x, hx, rfl⟩
-      refine le_trans ?_ (le_csSup (blk_finite y _).bddAbove ⟨x, hx, rfl⟩)
+      refine le_trans ?_ (le_csSup (blk_finite y fun x => (SequenceAverages.a0 S * aB S y)⁻¹ * ‖fun i => A i x‖ +
+        ‖fun j : Fin 4 × Fin 4 => Dfw ((SequenceAverages.a0 S : ℝ) : ℂ) U j.2 (A j.1) x‖).bddAbove ⟨x, hx, rfl⟩)
       have h1 : ‖fun _ : Fin 1 => A ν x‖ ≤ ‖fun i => A i x‖ :=
         (pi_norm_le_iff_of_nonneg (norm_nonneg _)).2 fun _ => norm_le_pi_norm (fun i => A i x) ν
       have h2 : ‖fun j : Fin 1 × Fin 4 => Dfw ((SequenceAverages.a0 S : ℝ) : ℂ) U j.2 ((fun _ => A ν) j.1) x‖ ≤

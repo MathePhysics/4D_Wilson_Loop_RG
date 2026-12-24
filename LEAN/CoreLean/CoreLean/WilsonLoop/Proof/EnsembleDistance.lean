@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.Proof.RefineLift
+module
+
+public import CoreLean.WilsonLoop.Proof.RefineLift
+
+@[expose] public section
 
 /-!
 # The distance between two loops read on a finer lattice

@@ -1,5 +1,9 @@
-import CoreLean.RetainedUnitAverage
-import CoreLean.RelativeAverageTrivial
+module
+
+public import CoreLean.RetainedUnitAverage
+public import CoreLean.RelativeAverageTrivial
+
+@[expose] public section
 
 /-!
 # The map `q_c` at the trivial configuration

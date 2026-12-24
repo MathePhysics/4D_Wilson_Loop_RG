@@ -4,7 +4,11 @@
 Part 3 of the declarations of `RelativeAverageKernels`, which imports all parts; the parts are a linear chain in the
 original order.
 -/
-import CoreLean.RelativeAverageKernelsRemainder
+module
+
+public import CoreLean.RelativeAverageKernelsRemainder
+
+@[expose] public section
 
 open Matrix NormedSpace Filter Topology Metric
 open scoped Matrix.Norms.L2Operator
@@ -357,7 +361,7 @@ theorem relLog_core_pair_differentiableAt (h : ℕ) (μ : Fin 4) :
         show ‖((expU (Complex.I • Xax U y h μ A'₀ ρ z) * oneC (N := N) ρ z : GLN) : Mat) - 1‖ < 1
         simp only [oneC, mul_one, expU_val]
         have hXz : ‖Complex.I • Xax U y h μ A'₀ ρ z‖ ≤ 1 / 8 := by
-          rw [norm_I_smul']
+          rw [CoreLean.norm_I_smul]
           exact ((norm_le_pi_norm (Xax U y h μ A'₀ ρ) z).trans (norm_le_pi_norm _ ρ)).trans (hX0c.trans hK8)
         have h1 := (BakerCampbellHausdorff.norm_exp_sub_one_le ℂ (Complex.I • Xax U y h μ A'₀ ρ z)).trans
           (exp_sub_one_le_two_mul (norm_nonneg _) hXz (by norm_num))

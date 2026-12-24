@@ -1,5 +1,9 @@
-import CoreLean.NearPairsStatement
-import CoreLean.LP4c
+module
+
+public import CoreLean.NearPairsStatement
+public import CoreLean.LP4c
+
+@[expose] public section
 
 /-! # `prop:near-pairs`, NP1: the minimal sequences of `□₀` of the orders `j ⩽ n + 1`
 

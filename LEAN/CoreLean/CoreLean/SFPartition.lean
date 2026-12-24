@@ -5,8 +5,12 @@ and on its fine lattice.
 
 * `abs_rep_eq_norm`, `dT_eq_norm`: `dT(x, y) = ‖π(x) - π(y)‖` on the torus `(ℝ/ℓℤ)⁴`.
 -/
-import CoreLean.SFIMS
-import CoreLean.PartitionLocality
+module
+
+public import CoreLean.SFIMS
+public import CoreLean.PartitionLocality
+
+@[expose] public section
 
 open Finset
 

@@ -1,5 +1,9 @@
-import CoreLean.RetainedPairOperatorsStatement
-import CoreLean.RetainedLandauDivergenceInverse
+module
+
+public import CoreLean.RetainedPairOperatorsStatement
+public import CoreLean.RetainedLandauDivergenceInverse
+
+@[expose] public section
 
 /-! The Neumann series and linear current bounds at an arbitrary physical weight. -/
 

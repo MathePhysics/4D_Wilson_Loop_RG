@@ -1,6 +1,10 @@
-import CoreLean.WalkVectorDirichletOneSidedHolderUniform
-import CoreLean.WalkDirichletWideHolderTransport
-import CoreLean.WalkVectorDirichletWideKernel
+module
+
+public import CoreLean.WalkVectorDirichletOneSidedHolderUniform
+public import CoreLean.WalkDirichletWideHolderTransport
+public import CoreLean.WalkVectorDirichletWideKernel
+
+@[expose] public section
 
 /-! Uniform one-sided Hölder kernels on the canonical wide-field extension. -/
 

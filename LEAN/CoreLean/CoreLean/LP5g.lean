@@ -1,5 +1,9 @@
-import CoreLean.LP5f
-import CoreLean.P3B23
+module
+
+public import CoreLean.LP5f
+public import CoreLean.P3B23
+
+@[expose] public section
 
 /-! # `lem:layer-pair`(v), LP5g: the bound of `u_B` at every `B` of the polydisc
 

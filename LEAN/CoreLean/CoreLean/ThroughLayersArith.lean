@@ -7,11 +7,15 @@
 * `induction_bound`: if `T_r ≤ 30cA*_r + ½·max_{s<r}T_s` for every `r` with a nondecreasing `A*`, then
   `T_r ≤ 60cA*_r` for every `r`, whatever the number of the levels.
 -/
-import Mathlib.Basic.Real.Basic
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
-import Mathlib.Tactic.FieldSimp
+module
+
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.FieldSimp
+
+@[expose] public section
 
 noncomputable section
 

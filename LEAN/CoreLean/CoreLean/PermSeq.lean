@@ -1,4 +1,10 @@
-import CoreLean.WalkLocalityFams
+module
+
+public import CoreLean.LGStmt
+public import CoreLean.RealWalkFamiliesII
+public import CoreLean.GridParam
+
+@[expose] public section
 
 /-! # `lem:permuted-grid-maps`: the coordinate permutations of the torus
 

@@ -1,4 +1,8 @@
-import CoreLean.US15e4
+module
+
+public import CoreLean.US15e4
+
+@[expose] public section
 
 /-! # `lem:unit-second-entry`, US15e2: the statement on one walk sequence
 

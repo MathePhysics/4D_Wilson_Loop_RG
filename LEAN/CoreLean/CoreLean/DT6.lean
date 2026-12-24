@@ -1,4 +1,8 @@
-import CoreLean.DT5
+module
+
+public import CoreLean.DT5
+
+@[expose] public section
 
 /-! # `cor:direct-terms`, with common constants
 

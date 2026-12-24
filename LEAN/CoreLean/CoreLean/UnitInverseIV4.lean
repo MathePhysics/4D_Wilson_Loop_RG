@@ -1,4 +1,8 @@
-import CoreLean.UnitInverseIV3
+module
+
+public import CoreLean.UnitInverseIV3
+
+@[expose] public section
 
 /-! # `lem:unit-inverse-walks`(iv): the families of the local inverses of the parametrix
 

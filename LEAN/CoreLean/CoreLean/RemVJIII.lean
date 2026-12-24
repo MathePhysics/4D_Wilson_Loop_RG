@@ -1,4 +1,8 @@
-import CoreLean.RemVJY
+module
+
+public import CoreLean.RemVJY
+
+@[expose] public section
 
 /-! # `lem:remainder-local`(iii) for `𝐕_J(Y)`
 

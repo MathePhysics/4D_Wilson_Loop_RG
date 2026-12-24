@@ -1,4 +1,8 @@
-import CoreLean.LP3b
+module
+
+public import CoreLean.LP3b
+
+@[expose] public section
 
 /-! # `lem:layer-pair`(iii), LP3c: the gauge transformation is `id` on a block in the axial gauge
 
@@ -31,14 +35,6 @@ local notation "Cfg[" S "]" => Config N (SequenceAverages.N0 S)
 local notation "embedSite[" S "]" => up (hS S) (SeqDom.mT S) (SeqDom.k S)
 local notation "liftSite[" S "]" => SFCov.ups (hS S) (SeqDom.mT S) (SeqDom.k S)
 
-theorem child_in_block (S : SeqDom) (p : BPt S) {j : ℕ} (hj : j < p.val.1)
-    (y : Level[S,j + 1]) (hy : levelPoint S (j + 1) y ∈ S.Δy p.val) (x : Pts (hS S)) :
-    levelPoint S j (ofs (embedSite[S] j y) (offP (hS S) x)) ∈ S.Δy p.val := by
-  have hjk := hj.trans_le p.property.1
-  refine S.mem_Δy.mpr ⟨(block_contains_cell S p hj.succ_le y hy)
-    (child_mem_parent_cell S hjk y _ (offP_inM _ _)), ?_⟩
-  exact SFBounds.T_zero_of_mem S (levelPoint_mem_lattice S hjk.le _)
-
 /-- The covariance of a mean transport of the averages of a block under a gauge transformation with values in `G`. -/
 theorem block_gauge_child {G : GaugeGroup N} (S : SeqDom) (t : TransportRule)
     (U : Cfg[S]) (hU : AxialTransportData G S t U) (u : Fine[S] → GLN)
@@ -53,7 +49,7 @@ theorem block_gauge_child {G : GaugeGroup N} (S : SeqDom) (t : TransportRule)
   have hjk := hj.trans_le p.property.1
   have hAvg : averaged S (U.gauge u) j = (averaged S U j).gauge g :=
     SFCov.Mpow_gauge _ _ _ U u j hjk.le
-  have hE := hU.mean p j hj w (child_in_block S p hj y hy x)
+  have hE := hU.mean p j hj w (CoreLean.RetainedAxialRepresentative.child_in_determining_block S p hj y hy x)
   have hD : t = .mean → ∀ i, ‖expsG (averaged S U j) z (hS S) x i‖ ≤ 1 / 512 := by
     rw [show parent S j w = y from parent_of_child S hjk y _ (offP_inM _ _),
       show parentCoordinate S j w = x from parentCoordinate_child S hjk y x] at hE

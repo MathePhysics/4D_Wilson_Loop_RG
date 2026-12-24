@@ -1,6 +1,10 @@
-import CoreLean.BlockFormLayerBump
-import CoreLean.BlockFormBumpStrip
-import CoreLean.TestFieldStrip
+module
+
+public import CoreLean.BlockFormLayerBump
+public import CoreLean.BlockFormBumpStrip
+public import CoreLean.TestFieldStrip
+
+@[expose] public section
 
 /-! The strip of a multiscale bump is made from actual fine-lattice
 plaquettes of the previous layer. This identifies neighbouring coordinate
@@ -25,17 +29,6 @@ private lemma center_dist_initial (c : LBond S) :
   split_ifs
   · simpa using (LBond.ac_pos c).le
   · exact S.dist_bend c.scale c.1.2.1 c.1.2.2
-
-lemma fineSize_ge {j : ℕ} (hj : j ≤ S.k) : 6 * S.L ^ j ≤ SequenceAverages.N0 S := by
-  have hK : 6 ≤ Kj S j := by
-    have h : S.L ≤ S.L ^ (S.mT + S.k - j) := by
-      simpa only [pow_one] using Nat.pow_le_pow_right S.Lpos
-        (show 1 ≤ S.mT + S.k - j from by have := S.one_le_mT; omega)
-    unfold Kj
-    have := S.three_le_L
-    omega
-  rw [← L_pow_mul_K (S := S) hj, Nat.mul_comm 6]
-  exact Nat.mul_le_mul_left _ hK
 
 /-- At a site used by a nonzero positive-scale bump, every displacement from
 that site to the initial endpoint has magnitude at most (3L^j/2). -/
@@ -72,7 +65,7 @@ theorem displacement_add_unit (c : LBond S) (x : Fine) (κ : Fin 4)
   by_cases hi : i = κ
   · subst i
     let m := displacement S c x κ
-    have hn := fineSize_ge S (j := c.scale) c.property.1
+    have hn := CoreLean.SFBounds.six_pow_le_NF S (j := c.scale) c.property.1
     have hL : 0 < S.L ^ c.scale := pow_pos S.Lpos _
     have hn' : (6 : ℤ) * ((S.L ^ c.scale : ℕ) : ℤ) ≤ (SequenceAverages.N0 S : ℤ) :=
       by exact_mod_cast hn
@@ -326,7 +319,7 @@ noncomputable def gradientTerm (U : Config N (SequenceAverages.N0 S)) (c : LBond
     (fun z => (coefficient S c i z : ℂ) • Ad (U.hol (transportPath S c z)) Z) x
 
 private lemma unit_ne_same (x : Fine) (κ : Fin 4) : x + unit _ κ ≠ x := by
-  have h := fineSize_ge S (j := 0) (Nat.zero_le S.k)
+  have h := CoreLean.SFBounds.six_pow_le_NF S (j := 0) (Nat.zero_le S.k)
   have : Fact (1 < SequenceAverages.N0 S) := ⟨by simpa using (show 1 < SequenceAverages.N0 S by
     rw [pow_zero, mul_one] at h
     omega)⟩
@@ -538,7 +531,7 @@ theorem field_gradient_bound_of_terms [NeZero N]
       _ = ∑ c ∈ Finset.univ.filter (fun c => b ∈ gradientSupport S c), hs (T c) := by
         symm
         refine Finset.sum_subset (Finset.filter_subset _ _) fun c _ hc => ?_
-        rw [hz c (by simpa using hc), RegularAverages.hs_zero']
+        rw [hz c (by simpa using hc), CoreLean.SupportCont.hs_zero]
       _ ≤ _ := Finset.sum_le_sum fun c _ =>
         hTerm c b.2.1 b.1 b.2.2
   have hcount (b : DerivativeIndex) :

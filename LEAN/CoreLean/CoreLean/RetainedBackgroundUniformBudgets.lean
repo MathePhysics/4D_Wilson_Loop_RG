@@ -1,5 +1,9 @@
-import CoreLean.RetainedBackgroundUniformTriple
-import CoreLean.RetainedPlaquetteFieldsReblock
+module
+
+public import CoreLean.RetainedBackgroundUniformTriple
+public import CoreLean.RetainedPlaquetteFieldsReblock
+
+@[expose] public section
 
 /-! Uniform choice of the small physical background radii. -/
 namespace CoreLean.RetainedVariational

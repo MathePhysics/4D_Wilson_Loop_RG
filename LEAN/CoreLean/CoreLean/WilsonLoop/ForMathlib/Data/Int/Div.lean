@@ -1,4 +1,8 @@
-import Mathlib.Data.Int.Notation
+module
+
+public import Mathlib.Data.Int.Notation
+
+@[expose] public section
 
 /-!
 # The quotient of a successor

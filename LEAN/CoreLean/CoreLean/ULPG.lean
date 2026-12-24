@@ -1,4 +1,8 @@
-import CoreLean.ULPF
+module
+
+public import CoreLean.ULPF
+
+@[expose] public section
 
 /-!
 # `lem:unit-localised-positivity`: the inverse and the norms of images
@@ -41,7 +45,7 @@ lemma pair_le_sqrt (R : Finset (LBond S)) (μ ν : LBond S → Mat) :
   have h1 : ‖∑ c ∈ R, ntr ((μ c)ᴴ * ν c)‖ ≤ ∑ c ∈ R, hs (μ c) * hs (ν c) := by
     refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun c _ => ?_)
     have h := norm_ntr_mul_le (μ c)ᴴ (ν c)
-    rwa [hs_conjTranspose] at h
+    rwa [CoreLean.hs_conjTranspose] at h
   have h2 : (∑ c ∈ R, hs (μ c) * hs (ν c)) ^ 2 ≤ (∑ c ∈ R, hs (μ c) ^ 2) * ∑ c ∈ R, hs (ν c) ^ 2 :=
     Finset.sum_mul_sq_le_sq_mul_sq R _ _
   simp only [hs_sq] at h2

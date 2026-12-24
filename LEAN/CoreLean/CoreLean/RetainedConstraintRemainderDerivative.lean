@@ -1,5 +1,9 @@
-import CoreLean.RetainedConstraintRemainderLocal
-import CoreLean.RelativeAverageKernelsDeriv
+module
+
+public import CoreLean.RetainedConstraintRemainderLocal
+public import CoreLean.RelativeAverageKernelsDeriv
+
+@[expose] public section
 
 /-! The first variation of the physical layer recursion. -/
 

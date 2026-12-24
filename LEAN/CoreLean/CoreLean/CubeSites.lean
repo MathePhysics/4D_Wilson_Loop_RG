@@ -1,5 +1,9 @@
-import CoreLean.CubeGaugeStatement
-import CoreLean.LP4b
+module
+
+public import CoreLean.CubeGaugeStatement
+public import CoreLean.LP4b
+
+@[expose] public section
 
 /-! # The sites of a cube of the step
 

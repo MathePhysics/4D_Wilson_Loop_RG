@@ -1,5 +1,9 @@
-import CoreLean.Differences
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Ring.Units
+module
+
+public import CoreLean.Differences
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Ring.Units
+
+@[expose] public section
 
 /-!
 # Real analyticity along real families from holomorphy in the configuration

@@ -1,4 +1,8 @@
-import CoreLean.P3V3a
+module
+
+public import CoreLean.P3V3a
+
+@[expose] public section
 
 /-! # `thm:unit-lattice`(v) on the torus: the proof
 

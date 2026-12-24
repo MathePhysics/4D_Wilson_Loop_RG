@@ -6,7 +6,11 @@
 * `SFBHyp.l2_values`: `‖hu‖₂ ≤ a_je^{2δ₁}e^{-δ₁d(y, y')}‖h‖_∞‖e^φu‖_w` for `h` supported in `Δ(y)`;
 * `fN_le_l2`, `gN_le_l2`: `‖e^φf‖_{w⁻¹} ≤ a_{j'}e^{2δ₁}‖f‖₂`, `‖e^φg‖₂ ≤ e^{2δ₁}‖g‖₂` for sources in `Δ(y')`.
 -/
-import CoreLean.SFVectorInterchange
+module
+
+public import CoreLean.SFVectorInterchange
+
+@[expose] public section
 
 open Finset Matrix
 open scoped Matrix.Norms.L2Operator
@@ -258,7 +262,7 @@ theorem eF_Dfw_le [NeZero N] (ν : Fin 4) (x : Site NF) :
     refine (Real.sqrt_le_sqrt hsq).trans (le_of_eq ?_)
     rw [Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq hq0]
   rw [hdec]
-  exact (sqrt_nsq_add_le a b).trans (by linarith)
+  exact (CoreLean.SFBounds.nsq_add_le a b).trans (by linarith)
 
 end SFBHyp
 

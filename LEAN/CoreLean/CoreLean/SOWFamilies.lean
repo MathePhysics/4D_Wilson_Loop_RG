@@ -1,6 +1,10 @@
-import CoreLean.SecondOperatorWalksAssembly
-import CoreLean.MW4c2c
-import CoreLean.DW3
+module
+
+public import CoreLean.SecondOperatorWalksAssembly
+public import CoreLean.MW4c2c
+public import CoreLean.DW3
+
+@[expose] public section
 
 /-!
 # The families of walk terms of `lem:second-operator-walks` on the torus, as explicit objects

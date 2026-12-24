@@ -1,4 +1,8 @@
-import CoreLean.CoverFibre
+module
+
+public import CoreLean.CoverFibre
+
+@[expose] public section
 
 /-! # The sums over the small domains of the two tori
 

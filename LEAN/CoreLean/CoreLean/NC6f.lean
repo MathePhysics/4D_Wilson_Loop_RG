@@ -1,4 +1,8 @@
-import CoreLean.NC6e
+module
+
+public import CoreLean.NC6e
+
+@[expose] public section
 
 /-! # `lem:near-cancellation`, Step 6 (part 6): the identity at a bond
 

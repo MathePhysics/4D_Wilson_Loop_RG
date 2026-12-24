@@ -1,5 +1,9 @@
-import CoreLean.AA2e
-import CoreLean.RetainedLandauBoxRegular
+module
+
+public import CoreLean.AA2e
+public import CoreLean.RetainedLandauBoxRegular
+
+@[expose] public section
 
 /-! # `lem:argument-admissible`(ii), AA2f: the gauge of the cube
 

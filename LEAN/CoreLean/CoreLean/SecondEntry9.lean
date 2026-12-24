@@ -1,4 +1,8 @@
-import CoreLean.SecondEntry8
+module
+
+public import CoreLean.SecondEntry8
+
+@[expose] public section
 
 /-! # `lem:second-entry`, SE9: the structural induction for the families reading the configuration only
 

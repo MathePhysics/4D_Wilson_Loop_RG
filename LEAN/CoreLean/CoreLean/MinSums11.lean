@@ -1,5 +1,9 @@
-import CoreLean.MinSums10
-import CoreLean.ZoneOrbit
+module
+
+public import CoreLean.MinSums10
+public import CoreLean.ZoneOrbit
+
+@[expose] public section
 
 /-! # `lem:minimal-sums`(iii), MS11: the isometries map the minimal configurations onto the minimal configurations
 

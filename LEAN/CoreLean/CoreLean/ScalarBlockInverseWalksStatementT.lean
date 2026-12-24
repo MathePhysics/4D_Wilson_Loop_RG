@@ -1,5 +1,9 @@
-import CoreLean.WalkLemmaStatements
-import CoreLean.SBW61
+module
+
+public import CoreLean.WalkLemmaStatements
+public import CoreLean.SBW61
+
+@[expose] public section
 
 /-! # The statement of `lem:scalar-block-inverse-walks` at `Ω_D = 𝕋`
 

@@ -1,5 +1,9 @@
-import CoreLean.RetainedLandauDivergenceBounds
-import CoreLean.PairDirichletGaugeProjection
+module
+
+public import CoreLean.RetainedLandauDivergenceBounds
+public import CoreLean.PairDirichletGaugeProjection
+
+@[expose] public section
 
 /-! Compression of general matrix-valued divergence sources. -/
 

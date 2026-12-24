@@ -1,6 +1,10 @@
-import CoreLean.RetainedGaugedBound
-import CoreLean.WilsonLoop.Core.MeanTransport
-import CoreLean.WilsonLoop.Core.RegularDataBridge
+module
+
+public import CoreLean.RetainedGaugedBound
+public import CoreLean.WilsonLoop.Core.MeanTransport
+public import CoreLean.WilsonLoop.Core.RegularDataBridge
+
+@[expose] public section
 
 /-!
 # The axial gauge of the mean transports in upstream's terms — `def:axial-gauge`, rule `m`

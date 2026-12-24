@@ -1,6 +1,10 @@
-import CoreLean.RetainedPairDiscTransport
-import CoreLean.RetainedGlobalHolder
-import CoreLean.RetainedVertexTheorem
+module
+
+public import CoreLean.RetainedPairDiscTransport
+public import CoreLean.RetainedGlobalHolder
+public import CoreLean.RetainedVertexTheorem
+
+@[expose] public section
 
 /-! The propagator, global and vertex applications on the same physical disc. -/
 namespace CoreLean.WalkLocal

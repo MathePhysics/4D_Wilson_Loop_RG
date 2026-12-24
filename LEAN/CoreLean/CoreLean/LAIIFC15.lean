@@ -1,5 +1,9 @@
-import CoreLean.LAIIFC3
-import CoreLean.FieldBoundsCongr
+module
+
+public import CoreLean.LAIIFC3
+public import CoreLean.FieldBoundsCongr
+
+@[expose] public section
 
 /-! # `FieldBounds` at a nearby configuration
 

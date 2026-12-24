@@ -1,4 +1,8 @@
-import CoreLean.NearStep7b
+module
+
+public import CoreLean.NearStep7b
+
+@[expose] public section
 
 /-! # `prop:near-pairs`, NP27: the moved field
 
@@ -363,7 +367,7 @@ theorem compare_current_abstract {m : ℕ} [NeZero m] (hG : G.LieInput) {a₀ aj
       ‖current a hG (AverageHolo.moveC U1 (a • Z)) μ x - Ds2 a U1 (D1 a U1 Z) μ x‖ ≤
         512 * N * ((M₀ + a₀ * M₁) * M₁ + M₀ ^ 3) := fun Z hZ => by
     have hP : ∀ ν, ν ≠ μ → ∀ y ∈ ({x, x - unit m ν} : Finset (Site m)), hs (((plaq U1 ν μ y : GLN) : Mat) - 1) ≤ 0 :=
-      fun ν _ y _ => by rw [hplaq1, Units.val_one, sub_self, RegularAverages.hs_zero']
+      fun ν _ y _ => by rw [hplaq1, Units.val_one, sub_self, CoreLean.SupportCont.hs_zero]
     have h0 : (0 : ℝ) ≤ 1 / (48 * Real.sqrt N) := by positivity
     have R := current_remainder a hG ha U1 hU1c Z (hlie Z hZ) μ x hM₀ hM₁ h0 (by rw [hna]; exact hsm)
       hP (hAm Z hZ) (fun ν _ y _ Z' => ⟨hAd1 Z', hAd1 Z'⟩) (fun ν _ Z' => by

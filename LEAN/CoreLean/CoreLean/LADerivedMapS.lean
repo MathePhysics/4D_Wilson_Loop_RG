@@ -1,5 +1,8 @@
-import CoreLean.GridDG38A
-import CoreLean.LAIIF24
+module
+
+public import CoreLean.LAIIF24
+
+@[expose] public section
 
 /-! # `lem:derived-grid-maps`, the condition (iv) in the sequences of the two settings
 
@@ -47,9 +50,9 @@ theorem derivedBoundsA_map_S [NeZero N] (Gg : GaugeGroup N) (hG : Gg.LieInput) (
         G.τ.map '' (G.T.ef ⁻¹' cubesOf G.T (((2 * hX + 1 : ℕ) : ℝ) * SequenceAverages.a0 G.T) CX))
       (α₀ : ℝ) (U V : Config N (SequenceAverages.N0 G.T)) (U' V' : Config N (SequenceAverages.N0 G.T'))
       (_hU : ∀ μ x, x ∈ bondsOf (G.T.ef ⁻¹' cubesOf G.T (((2 * hX + 1 : ℕ) : ℝ) * SequenceAverages.a0 G.T) CX) μ →
-        U' μ (G.τ.map x) = U μ x)
+        U' (G.τ.σ μ) (G.τ.map x) = U μ x)
       (_hV : ∀ μ x, x ∈ bondsOf (G.T.ef ⁻¹' cubesOf G.T (((2 * hX + 1 : ℕ) : ℝ) * SequenceAverages.a0 G.T) CX) μ →
-        V' μ (G.τ.map x) = V μ x)
+        V' (G.τ.σ μ) (G.τ.map x) = V μ x)
       (_hBl : ∀ m (hmk : m ≤ G.T.k) (Z : Set (Tor (ellT G.T.L G.T.mT))), 1 ≤ m → m ≤ j →
         Z ⊆ cubesOf G.T (((2 * hX + 1 : ℕ) : ℝ) * SequenceAverages.a0 G.T) CX →
         IsCubeUnion G.T (gridSide G.T (G.T.L ^ a) (m - 1)) Z →
@@ -83,7 +86,7 @@ theorem derivedBoundsA_map_S [NeZero N] (Gg : GaugeGroup N) (hG : Gg.LieInput) (
   -- one derived configuration
   have key := fun (V₀ : Config N (SequenceAverages.N0 G.T)) (V₀' : Config N (SequenceAverages.N0 G.T'))
       (hV₀ : ∀ μ x, x ∈ bondsOf (G.T.ef ⁻¹' cubesOf G.T (((2 * hX + 1 : ℕ) : ℝ) * SequenceAverages.a0 G.T) CX) μ →
-        V₀' μ (G.τ.map x) = V₀ μ x) =>
+        V₀' (G.τ.σ μ) (G.τ.map x) = V₀ μ x) =>
     hDCM G hGh P hP hPC1 hPC2 hmc hmc' hm₁ hmcM ha ha' hvdn hm1 hmn hmk hmk' hSzm hMesh hϱ hTor hTor' hC hC' hZX hZZ
       U V₀ U' V₀' (fun μ x hx => hU μ x (hsubZ μ x hx)) (fun μ x hx => hV₀ μ x (hsubZ μ x hx))
   obtain ⟨hD1', hE1⟩ := key V V' hV (hBl m hmk _ hm1 hmj hZsub ⟨C, hC, rfl⟩) hD1
@@ -97,7 +100,7 @@ theorem derivedBoundsA_map_S [NeZero N] (Gg : GaugeGroup N) (hG : Gg.LieInput) (
     have h3 : 3 ≤ G.T.L ^ (a + (m - 1)) :=
       le_trans G.T.three_le_L (Nat.le_self_pow (by omega) _)
     have h3' : (3 : ℝ) ≤ ((G.T.L ^ (a + (m - 1)) : ℕ) : ℝ) := by exact_mod_cast h3
-    have h0 := a0_pos' G.T
+    have h0 := CoreLean.SequenceAverages.a0_pos G.T
     linarith only [mul_le_mul_of_nonneg_right h3' h0.le, h0]
   have ha : SequenceAverages.a0 G.S' = SequenceAverages.a0 G.S := by
     show eta G.S'.L G.S'.k = eta G.S.L G.S.k
@@ -107,7 +110,7 @@ theorem derivedBoundsA_map_S [NeZero N] (Gg : GaugeGroup N) (hG : Gg.LieInput) (
   refine ⟨hD1', hD2', fun W' hW' => ?_⟩
   rw [ha, hsp, haC]
   have htr := fun (W : Config N (SequenceAverages.N0 G.T)) (hEW : ∀ μ y,
-      y ∈ bondsOf (G.T.ef ⁻¹' cubesOf G.T (piSide (S := G.T) a (m - 1)) C) μ → W' μ (G.τ.map y) = W μ y)
+      y ∈ bondsOf (G.T.ef ⁻¹' cubesOf G.T (piSide (S := G.T) a (m - 1)) C) μ → W' (G.τ.σ μ) (G.τ.map y) = W μ y)
       (hWW : W = derivedMinimiser G.S hG P mc m hmk hmc hm₁ (cubesOf G.T (piSide (S := G.T) a (m - 1)) C) U V ∨
         W = derivedMinimiser G.S hG P mc m hmk hmc hm₁ (cubesOf G.T (piSide (S := G.T) a (m - 1)) C) U U) =>
     G.bounds_transfer hG (a := a) (b := m - 1) hZo hSzm.hab hSzm.hab' (vdA hvdn habM) hC hC' hZX hZZ hR hR' W W' hEW h5

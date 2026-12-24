@@ -1,4 +1,8 @@
-import CoreLean.GridCubes
+module
+
+public import CoreLean.GridCubes
+
+@[expose] public section
 
 /-! # `def:grid-maps`(ii): the image of a walk
 
@@ -88,26 +92,27 @@ theorem GridMap.enl_image' (τ : GridMap T T' n X) (hk : T'.k = T.k) (hL : T'.L 
   have hlev : ((τ.cubeMap (hM' := hM') (hR' := hR') hk q).1 : ℕ) = q.1 := rfl
   rw [hlev, hL, hmM] at hy
   set t : Fin 4 → ℤ := fun ν => (y ν - τ.map (ciSite q) ν).valMinAbs with ht
-  set x : Site (SequenceAverages.N0 T) := fun ν => ciSite q ν + ((t ν : ℤ) : ZMod (SequenceAverages.N0 T)) with hxdef
+  set x : Site (SequenceAverages.N0 T) := fun ν => ciSite q ν + ((t (τ.σ ν) : ℤ) : ZMod (SequenceAverages.N0 T)) with hxdef
   have hP : (0 : ℤ) ≤ ((T.L ^ (T.mM + (q.1 : ℕ)) : ℕ) : ℤ) := by positivity
   have hsm : (2 : ℤ) * ((r + 1 : ℕ) : ℤ) * ((T.L ^ (T.mM + (q.1 : ℕ)) : ℕ) : ℤ) ≤ (SequenceAverages.N0 T : ℤ) := by
     exact_mod_cast hsmall
-  have hvx : ∀ ν, (x ν - ciSite q ν).valMinAbs = t ν := fun ν => by
-    have e : x ν - ciSite q ν = ((t ν : ℤ) : ZMod (SequenceAverages.N0 T)) := by
+  have hvx : ∀ ν, (x ν - ciSite q ν).valMinAbs = t (τ.σ ν) := fun ν => by
+    have e : x ν - ciSite q ν = ((t (τ.σ ν) : ℤ) : ZMod (SequenceAverages.N0 T)) := by
       simp only [hxdef]; ring
     rw [e]
-    obtain ⟨h1, h2⟩ := hy ν
+    obtain ⟨h1, h2⟩ := hy (τ.σ ν)
     exact Blocks.valMinAbs_intCast (by nlinarith) (by nlinarith)
   have hxq : x ∈ enl q r := by
     rw [mem_enl_iff_vma]
     intro ν
     rw [hvx ν]
-    exact hy ν
-  refine ⟨x, hxq, funext fun ν => ?_⟩
+    exact hy (τ.σ ν)
+  refine ⟨x, hxq, funext fun ν' => ?_⟩
+  obtain ⟨ν, rfl⟩ := τ.σ.surjective ν'
   have h := τ.valMinAbs_sub (hsub hxq) hci ν
   rw [hvx ν] at h
-  have e : τ.map x ν - τ.map (ciSite q) ν = y ν - τ.map (ciSite q) ν := by
-    rw [← ZMod.coe_valMinAbs (τ.map x ν - τ.map (ciSite q) ν), h, ← ZMod.coe_valMinAbs (y ν - _)]
+  have e : τ.map x (τ.σ ν) - τ.map (ciSite q) (τ.σ ν) = y (τ.σ ν) - τ.map (ciSite q) (τ.σ ν) := by
+    rw [← ZMod.coe_valMinAbs (τ.map x (τ.σ ν) - τ.map (ciSite q) (τ.σ ν)), h, ← ZMod.coe_valMinAbs (y (τ.σ ν) - _)]
   exact sub_left_injective e
 
 /-- `GridMap.enl_image'` under `4(r + 1)L^{M+j} ≤ N₀`. -/

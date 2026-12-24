@@ -1,4 +1,8 @@
-import CoreLean.SupW9
+module
+
+public import CoreLean.SupW9
+
+@[expose] public section
 
 /-! # A family of walk terms into sources followed by `Q'` is a family into data
 

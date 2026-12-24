@@ -1,5 +1,9 @@
-import CoreLean.RetainedLinearisingPairDerivatives
-import CoreLean.RetainedConstraintRemainder
+module
+
+public import CoreLean.RetainedLinearisingPairDerivatives
+public import CoreLean.RetainedConstraintRemainder
+
+@[expose] public section
 
 /-! The physical linearising transformation from the weighted bound of H. -/
 

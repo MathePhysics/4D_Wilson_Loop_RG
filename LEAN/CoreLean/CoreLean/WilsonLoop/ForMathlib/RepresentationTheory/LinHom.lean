@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.ForMathlib.Algebra.GroupWithZero.Units.Basic
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Unitary
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.Algebra.GroupWithZero.Units.Basic
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Unitary
+
+@[expose] public section
 
 /-!
 # The conjugation of linear maps by representations

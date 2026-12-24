@@ -1,4 +1,8 @@
-import CoreLean.ParamLocJ
+module
+
+public import CoreLean.ParamLocJ
+
+@[expose] public section
 
 /-!
 # `prop:parameter-field`(iv): the potential of a triple on a component

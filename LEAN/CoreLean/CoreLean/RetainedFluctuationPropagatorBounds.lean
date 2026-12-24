@@ -1,5 +1,9 @@
-import CoreLean.RetainedFluctuationPropagator
-import CoreLean.WalkPhysicalBlockBounds
+module
+
+public import CoreLean.RetainedFluctuationPropagator
+public import CoreLean.WalkPhysicalBlockBounds
+
+@[expose] public section
 
 /-! Physical block estimates for the retained fluctuation covariance. -/
 

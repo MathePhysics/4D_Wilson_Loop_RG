@@ -1,6 +1,10 @@
-import CoreLean.FF7
-import CoreLean.GWK8
-import CoreLean.SBW40
+module
+
+public import CoreLean.FF7
+public import CoreLean.GWK8
+public import CoreLean.SBW40
+
+@[expose] public section
 
 /-! # `lem:g-walks`: the family of `𝓕_□ = h_□G_□h_□`
 

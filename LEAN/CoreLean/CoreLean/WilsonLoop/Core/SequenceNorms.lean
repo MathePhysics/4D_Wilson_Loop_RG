@@ -1,5 +1,9 @@
-import CoreLean.CubicNorms
-import CoreLean.WilsonLoop.Core.Sequence
+module
+
+public import CoreLean.CubicNorms
+public import CoreLean.WilsonLoop.Core.Sequence
+
+@[expose] public section
 
 /-!
 # The spacings of a sequence of domains in upstream's weighted norms

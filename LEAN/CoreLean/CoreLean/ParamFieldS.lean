@@ -1,4 +1,8 @@
-import CoreLean.ParamFieldR
+module
+
+public import CoreLean.ParamFieldR
+
+@[expose] public section
 
 /-!
 # `prop:parameter-field`(vi): the norms under `Ad_u` and the linearising step

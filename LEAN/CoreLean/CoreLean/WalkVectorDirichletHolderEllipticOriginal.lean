@@ -1,6 +1,10 @@
-import CoreLean.WalkVectorDirichletHolderElliptic
-import CoreLean.WalkVectorDirichletEllipticGlobal
-import CoreLean.WalkVectorDirichletHolderOriginalValue
+module
+
+public import CoreLean.WalkVectorDirichletHolderElliptic
+public import CoreLean.WalkVectorDirichletEllipticGlobal
+public import CoreLean.WalkVectorDirichletHolderOriginalValue
+
+@[expose] public section
 
 /-! The original-block Hölder row for the transposed elliptic commutator. -/
 

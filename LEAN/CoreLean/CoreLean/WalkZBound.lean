@@ -12,11 +12,15 @@ constraint operators (`Zq_in`); outside it is the Laplacian plus the constraint 
 * `Zq_in`, `Zq_out`, `sc_cube_le` (the layers of the local sequence are at most those of the given one),
   `sc_cube_zero_bdry`, `Zq_bound`.
 -/
-import CoreLean.WalkDomDiff
-import CoreLean.WalkFactor
-import CoreLean.SFFarTerm
-import CoreLean.SFComponentsFine
-import CoreLean.LayerBonds2
+module
+
+public import CoreLean.WalkDomDiff
+public import CoreLean.WalkFactor
+public import CoreLean.SFFarTerm
+public import CoreLean.SFComponentsFine
+public import CoreLean.LayerBonds2
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

@@ -1,6 +1,10 @@
-import CoreLean.RetainedFluctuationPropagatorRegionalPlaquettes
-import CoreLean.PropagatorsCorAnalyticWide
-import CoreLean.RetainedLandauOperatorsMovedPlaquettes
+module
+
+public import CoreLean.RetainedFluctuationPropagatorRegionalPlaquettes
+public import CoreLean.PropagatorsCorAnalyticWide
+public import CoreLean.RetainedLandauOperatorsMovedPlaquettes
+
+@[expose] public section
 
 /-! Uniform analytic and gauge data for the fluctuation conclusion. -/
 

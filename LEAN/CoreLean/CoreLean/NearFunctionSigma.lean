@@ -1,5 +1,9 @@
-import CoreLean.NearFunctionFields
-import CoreLean.NearFunctionArith5
+module
+
+public import CoreLean.NearFunctionFields
+public import CoreLean.NearFunctionArith5
+
+@[expose] public section
 
 /-! # The sum of the numbers of the terms of the near function
 

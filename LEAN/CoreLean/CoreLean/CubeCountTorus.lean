@@ -14,12 +14,16 @@ Results: `card_le_size` (`#(X) ≤ 2⁸(2 + d(X))`), `dist_le_size` (`|z - z'|_�
 `z, z' ∈ X`, which gives the core's Euclidean bound `s(2d(X) + 4)` since `|·|₂ ≤ 2|·|_∞` in four
 dimensions), and `domain_sum_torus` (`eq:domain-sum`).
 -/
-import CoreLean.Tour
-import CoreLean.CubeCount
-import Mathlib.Analysis.Normed.Group.AddCircle
-import Mathlib.Data.ZMod.Basic
-import Mathlib.Data.Int.Interval
-import Mathlib.Analysis.SpecialFunctions.Sqrt
+module
+
+public import CoreLean.Tour
+public import CoreLean.CubeCount
+public import Mathlib.Analysis.Normed.Group.AddCircle
+public import Mathlib.Data.ZMod.Basic
+public import Mathlib.Data.Int.Interval
+public import Mathlib.Analysis.SpecialFunctions.Sqrt
+
+@[expose] public section
 
 open Set Real
 

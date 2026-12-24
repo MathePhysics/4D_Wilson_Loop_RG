@@ -6,8 +6,12 @@ Bridge (B3) of `thm:small-field` for the operator `G = Δ_𝖺^{-1}` on `1`-form
 * `hessTermBil_scale`, `hessBil_scale`: `β_a = a²β_1` (`pexp` does not depend on `a`);
 * `hessOp'_scale` (by the trace characterisation `hessOp'_spec` on `𝔤^c`), `hessOp_scale`, `hessLin_scale`.
 -/
-import CoreLean.SFVectorComp
-import CoreLean.SFProjBridge
+module
+
+public import CoreLean.SFVectorComp
+public import CoreLean.SFProjBridge
+
+@[expose] public section
 
 open Matrix Complex
 open scoped Matrix.Norms.L2Operator
@@ -173,9 +177,9 @@ theorem Pop_comm_pi [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (X : Fin 4 �
   have hWi : ∀ y ∈ detB S.toDomSeq, ∀ x ∈ Blk S.toDomSeq (jj y) y, ∀ Z,
       piProj hG (Ad (W y x)⁻¹ Z) = Ad (W y x)⁻¹ (piProj hG Z) := fun y hy x hx Z => by
     have h := hW y hy x hx (Ad (W y x)⁻¹ Z)
-    rw [← Ad_mul, mul_inv_cancel, BlockAverageTransports.Ad_one] at h
+    rw [← Ad_mul, mul_inv_cancel, CoreLean.Ad_one] at h
     have h2 := congrArg (Ad (W y x)⁻¹) h
-    rw [← Ad_mul, inv_mul_cancel, BlockAverageTransports.Ad_one] at h2
+    rw [← Ad_mul, inv_mul_cancel, CoreLean.Ad_one] at h2
     exact h2.symm
   have hE : ∀ μ, QpL S W (extBL S (πB μ)) = π (QpL S W (extBL S μ)) := fun μ => by
     funext x
@@ -757,9 +761,9 @@ theorem blockInv_eq [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (X : Fin 4 �
   have hWi : ∀ y ∈ detB S.toDomSeq, ∀ x ∈ Blk S.toDomSeq (jj y) y, ∀ Z,
       piProj hG (Ad (W y x)⁻¹ Z) = Ad (W y x)⁻¹ (piProj hG Z) := fun y hy x hx Z => by
     have h := hW y hy x hx (Ad (W y x)⁻¹ Z)
-    rw [← Ad_mul, mul_inv_cancel, BlockAverageTransports.Ad_one] at h
+    rw [← Ad_mul, mul_inv_cancel, CoreLean.Ad_one] at h
     have h2 := congrArg (Ad (W y x)⁻¹) h
-    rw [← Ad_mul, inv_mul_cancel, BlockAverageTransports.Ad_one] at h2
+    rw [← Ad_mul, inv_mul_cancel, CoreLean.Ad_one] at h2
     exact h2.symm
   have hE : ∀ μ, QpL S W (extBL S (πB μ)) = π (QpL S W (extBL S μ)) := fun μ => by
     funext x

@@ -16,7 +16,11 @@ terms have the moduli `6C_S(β)Λ_κ`, `C'_S(β)(5ΣΛ + 166V)` (`eq:free-second
   `C_I(β) = 6C_S(β) + 166C'_S(β) + 2`: the proposition with the sum `Σ_κD^*_{𝐔,κ}λ_κ` of its last statement
   (the case of one `μ` is `λ_κ = 0` for `κ ≠ μ`); the families of `0`-forms are treated member by member.
 -/
-import CoreLean.InteriorRemainder
+module
+
+public import CoreLean.InteriorRemainder
+
+@[expose] public section
 
 open Matrix NormedSpace
 open scoped Matrix.Norms.L2Operator

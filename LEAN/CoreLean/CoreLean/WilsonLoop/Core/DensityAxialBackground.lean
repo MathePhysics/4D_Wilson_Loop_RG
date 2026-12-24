@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.Density
-import CoreLean.WilsonLoop.Core.LabelBackground
+module
+
+public import CoreLean.WilsonLoop.Core.Density
+public import CoreLean.WilsonLoop.Core.LabelBackground
+
+@[expose] public section
 
 /-!
 # The background of a term of a density is the axial minimiser of its data

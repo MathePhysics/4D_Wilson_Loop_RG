@@ -1,4 +1,8 @@
-import CoreLean.LocalUnitsExpansions
+module
+
+public import CoreLean.LocalUnitsExpansions
+
+@[expose] public section
 
 /-! # `lem:local-units`(ii) for one sequence
 

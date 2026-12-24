@@ -1,4 +1,8 @@
-import CoreLean.MW2f3b
+module
+
+public import CoreLean.MW2f3b
+
+@[expose] public section
 
 /-! # `lem:minimiser-walks`(iv) on one sequence: the family of the terms `Δ^{(2)}_κ` and the expansion of `Δ^{(2)}`
 

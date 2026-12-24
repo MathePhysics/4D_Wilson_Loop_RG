@@ -1,6 +1,10 @@
-import CoreLean.WalkScalarDirichletTranspose
-import CoreLean.WalkScalarDirichletTerms
-import CoreLean.WalkDirichletConvergence
+module
+
+public import CoreLean.WalkScalarDirichletTranspose
+public import CoreLean.WalkScalarDirichletTerms
+public import CoreLean.WalkDirichletConvergence
+
+@[expose] public section
 
 /-! Absolute convergence of the reversed scalar walk expansion. -/
 

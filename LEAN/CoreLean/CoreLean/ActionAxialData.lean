@@ -1,9 +1,13 @@
-import CoreLean.LevelsBridge
-import CoreLean.RelativeAverageTrivial
-import CoreLean.UnitLatticeIVIso
-import CoreLean.PairConcrete
-import CoreLean.ChartLog
-import CoreLean.RetainedUnitForm
+module
+
+public import CoreLean.LevelsBridge
+public import CoreLean.RelativeAverageTrivial
+public import CoreLean.UnitLatticeIVIso
+public import CoreLean.PairConcrete
+public import CoreLean.ChartLog
+public import CoreLean.RetainedUnitForm
+
+@[expose] public section
 
 /-! # The averages of a configuration in the axial gauge of the trivial configuration
 
@@ -30,13 +34,6 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => Matˣ
 
 variable (h m k : ℕ)
-
-lemma cPlus_up (j : ℕ) (hj : j < k) (y : Site (nn h m k (j + 1))) (κ : Fin 4) :
-    cPlus (up h m k j y) κ h = up h m k j (y + unit _ κ) := by
-  rw [LevelsBridge.up_add h m k j hj, RetainedUnit.up_unit]
-  unfold cPlus ofs
-  funext ν
-  simp [Pi.single_apply, unit]
 
 omit [NeZero N] in
 /-- **The site factor is `id` where the transports are trivial.** -/
@@ -75,7 +72,7 @@ lemma Mpow_succ_relAvg (B0 : Form1 N (nn h m k 0)) (l : ℕ) (hl : l < k)
   have hvm := siteFactor_oneC_axial h _ (up h m k l z) (htr z)
   have hvp : siteFactor oneC (Bseq h m k (fun _ => True) (fun W => LogM (W : Mat)) oneC B0 l)
       (cPlus (up h m k l z) κ h) h = 1 := by
-    rw [cPlus_up h m k l hl]
+    rw [CoreLean.RetainedUnit.cPlus_up h m k l hl]
     exact siteFactor_oneC_axial h _ _ (htr _)
   rw [h1, average_of_product, hvm, hvp, avgM_oneC]
   simp only [one_mul, mul_one, _root_.inv_one]
@@ -112,7 +109,7 @@ theorem Mpow_moveC_axial (B0 : Form1 N (nn h m k 0)) (J : ℕ) (hJ : J ≤ k)
     have hvm := siteFactor_oneC_axial h _ (up h m k l z) (htr z)
     have hvp : siteFactor oneC (Bseq h m k (fun _ => True) (fun W => LogM (W : Mat)) oneC B0 l)
         (cPlus (up h m k l z) κ h) h = 1 := by
-      rw [cPlus_up h m k l (by omega)]
+      rw [CoreLean.RetainedUnit.cPlus_up h m k l (by omega)]
       exact siteFactor_oneC_axial h _ _ (htr _)
     have hR : Mpow h m k (fun _ => True) (fun W => LogM (W : Mat)) (moveC oneC B0) (l + 1) κ z =
         relAvg (oneC (N := N)) (Bseq h m k (fun _ => True) (fun W => LogM (W : Mat)) oneC B0 l) (up h m k l z) κ h := by

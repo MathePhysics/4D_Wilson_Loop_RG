@@ -6,8 +6,12 @@ rate `(7/8)δ`), the factors `E` as in `walks_Gp_L2` (at the rate `(7/8)δ`), an
 * `InD_of_ptsQ2`;
 * `walks_Gp_L2_DDr`: `[𝒟𝒟'G'_ωμ]_y ≤ K_{DDF}(C_*e^{4δ}K_Ec₁)^{|ω|}Σ_{y'}e^{-(7/16)δd(ω, y, y')}[μ]_{y'}`.
 -/
-import CoreLean.WalkUnitsL2SDD
-import CoreLean.WalksGL
+module
+
+public import CoreLean.WalkUnitsL2SDD
+public import CoreLean.WalksGL
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

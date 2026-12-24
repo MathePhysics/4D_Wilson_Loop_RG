@@ -1,8 +1,12 @@
-import CoreLean.RetainedFluctuationCoordinates
-import CoreLean.UnitMapsProof
-import CoreLean.JacF
-import CoreLean.RetainedStepFamily
-import CoreLean.RetainedUnitAverageLemma
+module
+
+public import CoreLean.RetainedFluctuationCoordinates
+public import CoreLean.UnitMapsProof
+public import CoreLean.JacF
+public import CoreLean.RetainedStepFamily
+public import CoreLean.RetainedUnitAverageLemma
+
+@[expose] public section
 
 /-! # The coordinates of the fluctuation at a configuration
 

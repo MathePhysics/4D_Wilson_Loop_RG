@@ -1,4 +1,8 @@
-import CoreLean.LW2b
+module
+
+public import CoreLean.LW2b
+
+@[expose] public section
 
 /-! # `lem:perturbed-block-inverse`
 
@@ -226,10 +230,6 @@ lemma dataKind_act_neg (u : Site (SequenceAverages.N0 S) → (Matrix (Fin N) (Fi
   funext c
   simp [dataKind, Ad]
 
-omit [NeZero N] in
-lemma dataKind_hRM (hR : 12 * S.L ≤ S.R) : S.L ≤ S.R * S.L ^ S.mM :=
-  le_trans (by omega) (Nat.le_mul_of_pos_right _ (pow_pos S.Lpos _))
-
 /-- `N''θ_{ZY} ≤ ½`, from `c₁(½, δ_D/4)N''θ_{ZY} ≤ ½` and `c₁ ≥ 1`. -/
 lemma pb_small {c x : ℝ} (hc : 1 ≤ c) (h : c * x ≤ 1 / 2) : x ≤ 1 / 2 := by
   rcases le_total 0 x with hx | hx
@@ -254,7 +254,7 @@ lemma pb_inverse {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] {Yop Yin
 theorem perturbed_block_inverse_T : PerturbedBlockInverseStatementT hD RW G := by
   intro h28 hsep RM E 𝔔 𝔔Y h𝔔 Cinv θΓ θZ δ' hCinv hθΓ hδ' δD hpar θZY hsmall IY IZ ωY bY KY ωZ bZ KZ hY hYU hZ
     JW KW JP Kfam
-  have dk := dataKind_isBlockNorm (N := N) S (dataKind_hRM hR)
+  have dk := dataKind_isBlockNorm (N := N) S (CoreLean.WalkFamilies.L_le_RM hR)
   have hδD : 0 < δD := lt_min (by positivity) hδ'
   have hRM0 : (0 : ℝ) ≤ RM := by show (0 : ℝ) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ); positivity
   obtain ⟨Pi, Pii⟩ := walk_expansion_product (hD := hD) (RW := RW) G h28 hsep

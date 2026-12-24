@@ -1,6 +1,10 @@
-import CoreLean.CubeMeanCharts
-import CoreLean.UnitFormCov
-import CoreLean.RetainedUnitLatticeInverse
+module
+
+public import CoreLean.CubeMeanCharts
+public import CoreLean.UnitFormCov
+public import CoreLean.RetainedUnitLatticeInverse
+
+@[expose] public section
 
 /-! # `prop:cube-gauge`, CG9b-2: the averages of `e^{ia₀𝔥}` lie in the charts of the mean
 

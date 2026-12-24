@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.Core.MinimalSequence
+module
+
+public import CoreLean.WilsonLoop.Core.MinimalSequence
+
+@[expose] public section
 
 /-!
 # Supports of sequences of domains — `def:support`

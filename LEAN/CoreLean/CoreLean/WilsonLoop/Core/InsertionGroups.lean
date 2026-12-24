@@ -1,5 +1,9 @@
-import CoreLean.ClusterDobrushin
-import CoreLean.WilsonLoop.Core.SiteNeighbourhood
+module
+
+public import CoreLean.ClusterDobrushin
+public import CoreLean.WilsonLoop.Core.SiteNeighbourhood
+
+@[expose] public section
 
 /-!
 # The groups of insertions of a dressed loop: intervals, domains, dependence sets, families

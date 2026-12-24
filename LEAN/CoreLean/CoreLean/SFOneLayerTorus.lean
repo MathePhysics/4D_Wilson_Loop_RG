@@ -13,9 +13,13 @@ The projection `P` enters through two properties: (a) `Pf` lies in `G'(range Q'^
 * `fibre_eq`: on the fibre of `q`, `Δ(p' + l)a(l) = u_k(p' + l)κ(q)` for the normalised transform `a` of `v`.
 * `one_layer`: the lemma.
 -/
-import CoreLean.MomentumTorus
-import CoreLean.SFOneLayerFibre
-import Mathlib.Order.Interval.Finset.Box
+module
+
+public import CoreLean.MomentumTorus
+public import CoreLean.SFOneLayerFibre
+public import Mathlib.Order.Interval.Finset.Box
+
+@[expose] public section
 
 open Real Complex Finset
 

@@ -1,6 +1,10 @@
-import CoreLean.NearActionField
-import CoreLean.NearActionAnalytic
-import CoreLean.NearGraph
+module
+
+public import CoreLean.NearActionField
+public import CoreLean.NearActionAnalytic
+public import CoreLean.NearGraph
+
+@[expose] public section
 
 /-! # The action terms of the near function and `prop:near-derivatives`(v)
 

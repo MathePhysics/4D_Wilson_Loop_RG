@@ -1,5 +1,9 @@
-import CoreLean.RAF16b
-import CoreLean.Potentials
+module
+
+public import CoreLean.RAF16b
+public import CoreLean.Potentials
+
+@[expose] public section
 
 /-! # `prop:action-fluctuation`, RAF17: the symmetry of `Γ` and `eq:action-fluctuation` at the chart
 

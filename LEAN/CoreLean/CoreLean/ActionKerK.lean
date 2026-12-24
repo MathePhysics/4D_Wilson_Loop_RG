@@ -1,4 +1,8 @@
-import CoreLean.ActionKernel
+module
+
+public import CoreLean.ActionKernel
+
+@[expose] public section
 
 /-! # The kernel of the minimal form on a torus
 

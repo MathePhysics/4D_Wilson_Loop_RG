@@ -1,6 +1,10 @@
-import CoreLean.WalkVectorDirichletWideContraction
-import CoreLean.WalkVectorDirichletWideFirstApproximation
-import CoreLean.WalkVectorDirichletHolderSum
+module
+
+public import CoreLean.WalkVectorDirichletWideContraction
+public import CoreLean.WalkVectorDirichletWideFirstApproximation
+public import CoreLean.WalkVectorDirichletHolderSum
+
+@[expose] public section
 
 /-! Output-gradient cutoff Hölder bounds for the retained Green operator. -/
 

@@ -1,5 +1,9 @@
-import CoreLean.GP3
-import CoreLean.SBW37
+module
+
+public import CoreLean.GP3
+public import CoreLean.SBW37
+
+@[expose] public section
 
 /-! # `lem:g-walks`: `𝒬¹_□` in the form `Q'^*Eχ_□C_□χ` of the identity
 

@@ -1,6 +1,10 @@
-import Mathlib.MeasureTheory.Integral.Prod
-import CoreLean.WilsonLoop.ForMathlib.Probability.ComplexGaussian
-import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.ContinuousLinearMap.Invertible
+module
+
+public import Mathlib.MeasureTheory.Integral.Prod
+public import CoreLean.WilsonLoop.ForMathlib.Probability.ComplexGaussian
+public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.ContinuousLinearMap.Invertible
+
+@[expose] public section
 
 /-!
 # Complex Gaussian integrals of block-diagonal forms, and linear changes of variables

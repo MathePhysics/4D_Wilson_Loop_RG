@@ -1,8 +1,12 @@
-import CoreLean.LAStepIdentity
-import CoreLean.LAStepSizes
-import CoreLean.LAStepBg
-import CoreLean.LALocalI
-import CoreLean.RemLocalWrap
+module
+
+public import CoreLean.RemLocalWrap
+public import CoreLean.LAStepSizes
+public import CoreLean.LAStepBg
+public import CoreLean.LAV4
+public import CoreLean.LAStepIdentity
+
+@[expose] public section
 
 /-! # `prop:localised-action`(i): the identity as a sum over the domains which meet `Λ`
 

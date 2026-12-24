@@ -1,6 +1,10 @@
-import CoreLean.BlockFormWideTorusPositivity
-import CoreLean.MovedPlaquette
-import CoreLean.RetainedLandauOperatorsRealRayGeometry
+module
+
+public import CoreLean.BlockFormWideTorusPositivity
+public import CoreLean.MovedPlaquette
+public import CoreLean.RetainedLandauOperatorsRealRayGeometry
+
+@[expose] public section
 
 /-! Scaled plaquette bounds on the moved wide pair. -/
 

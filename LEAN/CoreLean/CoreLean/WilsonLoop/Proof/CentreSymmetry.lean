@@ -1,8 +1,12 @@
-import CoreLean.WilsonLoop.ForMathlib.Data.Int.Div
-import CoreLean.WilsonLoop.Proof.LatticeInvariance
-import CoreLean.WilsonLoop.Proof.RefineLift
-import CoreLean.WilsonLoop.RGConstruction
-import CoreLean.WilsonLoop.GaugeGroup.IrrepCharacter
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.Data.Int.Div
+public import CoreLean.WilsonLoop.Proof.LatticeInvariance
+public import CoreLean.WilsonLoop.Proof.RefineLift
+public import CoreLean.WilsonLoop.RGConstruction
+public import CoreLean.WilsonLoop.GaugeGroup.IrrepCharacter
+
+@[expose] public section
 
 /-!
 # The centre symmetry and loops which wind around the torus

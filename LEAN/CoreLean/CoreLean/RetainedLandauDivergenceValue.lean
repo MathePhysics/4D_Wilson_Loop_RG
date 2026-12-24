@@ -1,4 +1,8 @@
-import CoreLean.RetainedLandauDivergenceInverse
+module
+
+public import CoreLean.RetainedLandauDivergenceInverse
+
+@[expose] public section
 
 /-! The uncorrected Green bound in the norm of the divergence-form proposition. -/
 

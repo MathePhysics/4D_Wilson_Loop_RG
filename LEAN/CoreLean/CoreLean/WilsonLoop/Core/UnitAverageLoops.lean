@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.Core.UnitAverageBridge
-import CoreLean.WilsonLoop.GaugeGroup.Adjoint
-import BakerCampbellHausdorff.ExpBounds
+module
+
+public import CoreLean.WilsonLoop.Core.UnitAverageBridge
+public import CoreLean.WilsonLoop.GaugeGroup.Adjoint
+public import BakerCampbellHausdorff.ExpBounds
+
+@[expose] public section
 
 /-!
 # The loops of a bond of a field near a gauge transform of the trivial field

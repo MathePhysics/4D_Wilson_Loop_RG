@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.Proof.BlockAverage
+module
+
+public import CoreLean.WilsonLoop.Proof.BlockAverage
+
+@[expose] public section
 
 /-!
 # The iterated average and the integrals of the densities after `k` steps

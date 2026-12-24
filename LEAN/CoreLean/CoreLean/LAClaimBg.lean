@@ -1,8 +1,12 @@
-import CoreLean.LAStepBundle
-import CoreLean.LABgBounds
-import CoreLean.LABgIdentity
-import CoreLean.LABgLocal
-import CoreLean.LABgCont
+module
+
+public import CoreLean.LABgBounds
+public import CoreLean.LABgCont
+public import CoreLean.LABgIdentity
+public import CoreLean.LABgLocal
+public import CoreLean.LAStepBundle
+
+@[expose] public section
 
 /-! # The clauses of the background
 
@@ -79,15 +83,15 @@ theorem bg_claim (hsimple : SimpleLie hG) (hρ₆ : 0 < ρ.a₆) (hρC : 0 < ρ.
     (hβb : βd ≤ P₀.βb) (hβ1 : βd ≤ 1) {rL : ℝ}
     (hLog : ∀ W : GLN, W ∈ G.carrier → ‖(W : Mat) - 1‖ ≤ rL → (1 / Complex.I : ℂ) • LogM (W : Mat) ∈ G.lie)
     (hrMG : rM ≤ rL / (16 * Lr (hS R₀))) :
-    ∃ aV0 aV1 B₃ εs a₈ : ℝ, 0 < aV1 ∧ 1 ≤ B₃ ∧ 0 < εs ∧ 0 < a₈ ∧
+    ∃ aV0 aV1 B₃ εs a₈ : ℝ, 0 < aV1 ∧ 1 ≤ B₃ ∧ 0 < εs ∧ 0 < a₈ ∧ StepDataExist hG R₀.L aV0 aV1 B₃ εs ∧
       StepClaim G hG hGc hconn hN R₀ hR₀ P₀ hP₀ h28 rM hrM βd mB RB aV0 aV1 B₃ εs
         (bgClause G hG hGc hconn hN R₀ hR₀ P₀ hP₀ h28 rM hrM ρ mB RB a₈ aV0 aV1 B₃ εs) := by
   obtain ⟨cub, mb, Rb, CSb, ab, CEb, δEb, qb, hcub, hab, -, hCEb, hδEb, HB⟩ :=
     bg_bounds G hG hGc hconn hN R₀ hR₀ P₀ hP₀ hsimple hrM ρ hρ₆ hρC hρδ hρt hρs hPol hβ0 hβb hβ1
-  obtain ⟨md, R₂, aV0, aV1, B₃, εs, a₈, cui, mi, Ri, ai, haV1, hB₃, hεs, ha₈, hcui, hai, HI⟩ :=
+  obtain ⟨md, R₂, aV0, aV1, B₃, εs, a₈, cui, mi, Ri, ai, haV1, hB₃, hεs, ha₈, hcui, hai, hSD, HI⟩ :=
     bg_identity G hG hGc hconn hN R₀ hR₀ P₀ hP₀ hrM hLog hrMG
   obtain ⟨cul, hcul, HL⟩ := bg_local G hG hGc hconn hN R₀ hR₀ P₀ hrM
-  refine ⟨aV0, aV1, B₃, εs, a₈, haV1, hB₃, hεs, ha₈, min ab (min ai 1), CEb, δEb, qb, 0, lt_min hab (lt_min hai one_pos),
+  refine ⟨aV0, aV1, B₃, εs, a₈, haV1, hB₃, hεs, ha₈, hSD, min ab (min ai 1), CEb, δEb, qb, 0, lt_min hab (lt_min hai one_pos),
     hCEb, hδEb, fun RW _ => ⟨min cub (min cui (min cul (1 / 256))), 0,
       lt_min hcub (lt_min hcui (lt_min hcul (by norm_num))), fun F _ hFβ _ _ _ _ hFc => ?_⟩⟩
   have hF1 := hFc.trans (min_le_left _ _)
@@ -155,7 +159,7 @@ theorem bg_claim (hsimple : SimpleLie hG) (hρ₆ : 0 < ρ.a₆) (hρC : 0 < ρ.
       (D.sizes_of Z2 (((le_max_left _ _).trans (le_max_right _ _)).trans hX)) D.hmn 𝒞 hE₀' fun A hA => hrows A hA.1.small
   refine ⟨?_, fun Y hY A hA => ?_⟩
   · obtain ⟨m, hm, σ, α, a₄, BH, C₆, d, i1, i2, i3, i4, i5, i6⟩ := hid
-    exact ⟨m, hm, σ, α, a₄, BH, C₆, d, i1, i2, i3, i4, i5, fun A hA Un hU => (i6 A hA Un hU).trans
+    exact ⟨m, hm, σ, α, a₄, BH, C₆, d, i1, i2, i3, i4, i5, i6.1, fun A hA Un hU => (i6.2 A hA Un hU).trans
       (finsum_congr fun Y => finsum_congr fun hY =>
         congrArg (fun W : Potential 𝒢 => W.V A) (D.Vb_eq 𝒞 hE₀' (hY.2.mono inter_subset_left)).symm)⟩
   · have hYn : Y.Nonempty := hY.2.mono inter_subset_left

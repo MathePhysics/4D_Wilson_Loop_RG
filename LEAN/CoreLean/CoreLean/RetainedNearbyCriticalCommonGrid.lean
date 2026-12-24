@@ -1,4 +1,8 @@
-import CoreLean.RetainedPropagatorCorollary
+module
+
+public import CoreLean.RetainedPropagatorCorollary
+
+@[expose] public section
 
 /-! Common scale and separation thresholds for the nearby-data result. -/
 

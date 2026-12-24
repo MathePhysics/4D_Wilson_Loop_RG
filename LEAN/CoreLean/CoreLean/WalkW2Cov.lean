@@ -1,7 +1,11 @@
-import CoreLean.WalkScalarDirichletCovariance
-import CoreLean.LocalUnitsCubeCov
-import CoreLean.SFFineKernel
-import CoreLean.LocalUnitsCovChart
+module
+
+public import CoreLean.WalkScalarDirichletCovariance
+public import CoreLean.LocalUnitsCubeCov
+public import CoreLean.SFFineKernel
+public import CoreLean.LocalUnitsCovChart
+
+@[expose] public section
 
 /-! # (W2) covariance of the walk terms of `G′` under complex gauge transformations
 
@@ -51,17 +55,6 @@ theorem scalar_factor_cov_complex {q : (WalkBridge.toScales S hM hR).Idx}
     SFBounds.cinv_conj (SFCov.AdL0_mul_inv T u) (SFCov.AdL0_inv_mul T u) (piD_AdL0 T D u) hDg
   exact scalar_dirichlet_factor_intertwines_frame hM hR hme heM hD hq (U.gauge u) U u hM₃ hGp rfl hDg
 
-omit [NeZero N] in
-/-- `applyE` intertwines when every factor does. -/
-lemma applyE_intertwines' {D V : Type*} (E F : D → V → V) (A : V → V) (l : List D) (v : V)
-    (h : ∀ q ∈ l, ∀ w, F q (A w) = A (E q w)) :
-    WalksG.applyE F l (A v) = A (WalksG.applyE E l v) := by
-  induction l with
-  | nil => rfl
-  | cons q l ih =>
-      simp only [WalksG.applyE]
-      rw [ih (fun z hz => h z (List.mem_cons_of_mem _ hz)), h q List.mem_cons_self]
-
 /-- **A walk term is covariant under complex gauge transformations** when the cone conditions hold at the
 configuration and at its transform near every cube of the walk. -/
 theorem walkTerm_cov_complex (U : Config N (SequenceAverages.N0 S))
@@ -100,7 +93,7 @@ theorem walkTerm_cov_complex (U : Config N (SequenceAverages.N0 S))
     scalar_dirichlet_walk_apply_with_compression hM hR hme heM hD U]
   let v := WalksG.applyE (fun z w => E U z w) l f
   have hTail : WalksG.applyE (fun z w => E W z w) l (A f) = A v :=
-    applyE_intertwines' (fun z w => E U z w) (fun z w => E W z w) A l f
+    CoreLean.WalkLocal.applyE_intertwines (fun z w => E U z w) (fun z w => E W z w) A l f
       (fun z hz w => LinearMap.congr_fun (hE z (List.mem_cons_of_mem _ hz)).2 w)
   change (H q * K W q * H q) (WalksG.applyE (fun z w => E W z w) l (A f)) = A ((H q * K U q * H q) v)
   exact (congrArg (fun w => (H q * K W q * H q) w) hTail).trans (LinearMap.congr_fun hFirst v)

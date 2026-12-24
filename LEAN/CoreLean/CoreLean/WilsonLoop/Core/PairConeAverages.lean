@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.PairConcreteCongr
-import CoreLean.WilsonLoop.Core.StepMeanTransports
+module
+
+public import CoreLean.WilsonLoop.Core.PairConcreteCongr
+public import CoreLean.WilsonLoop.Core.StepMeanTransports
+
+@[expose] public section
 
 /-!
 # The operators of the Core's pairs are upstream's: the averages agree on the cones

@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Haar
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Haar
+
+@[expose] public section
 
 /-!
 # Haar measure on a compact group: right invariance and inversion invariance

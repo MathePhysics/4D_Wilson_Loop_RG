@@ -1,7 +1,11 @@
-import CoreLean.RetainedBackgroundOriginalOrbit
-import CoreLean.RetainedLandauBoxAxial
-import CoreLean.RetainedStepSetting
-import CoreLean.RetainedLandauBox
+module
+
+public import CoreLean.RetainedBackgroundOriginalOrbit
+public import CoreLean.RetainedLandauBoxAxial
+public import CoreLean.RetainedStepSetting
+public import CoreLean.RetainedLandauBox
+
+@[expose] public section
 
 /-! # The axial minimiser of regular data (J7.1 of `SECTION10_PLAN.md`)
 
@@ -34,23 +38,12 @@ theorem axialOnBlock_of_inAxialGauge_oneC (S : SeqDom) (U : Cfg[S])
   simp only [blockTransport, averaged_oneC, trans_oneC]
 
 omit [NeZero N] in
-/-- The children of a point of a determining block lie in the block (as the private
-`child_in_determining_block` of `RetainedAxialRepresentative`). -/
-theorem child_mem_block (S : SeqDom) (p : BPt S) {j : ℕ} (hj : j < p.val.1)
-    (y : Site (nn (hS S) S.mT S.k (j + 1))) (hy : levelPoint S (j + 1) y ∈ S.Δy p.val) (x : BlockPaths.Pts (hS S)) :
-    levelPoint S j (ofs (up (hS S) S.mT S.k j y) (BlockPaths.offP (hS S) x)) ∈ S.Δy p.val := by
-  have hjk := hj.trans_le p.property.1
-  refine S.mem_Δy.mpr ⟨(block_contains_cell S p hj.succ_le y hy)
-    (child_mem_parent_cell S hjk y _ (BlockPaths.offP_inM _ _)), ?_⟩
-  exact SFBounds.T_zero_of_mem S (levelPoint_mem_lattice S hjk.le _)
-
-omit [NeZero N] in
 /-- Conversely, the axial gauge of `def:step-setting` is the axial gauge relative to the trivial configuration. -/
 theorem inAxialGauge_oneC_of_axialOnBlock (S : SeqDom) (U : Cfg[S]) (h : ∀ p : BPt S, AxialOnBlock S p U) :
     InAxialGauge S .mean oneC U := by
   intro y j hj z hz x
   have hjk := hj.trans_le y.property.1
-  have e := h y j hj _ (child_mem_block S y hj z hz x)
+  have e := h y j hj _ (CoreLean.RetainedAxialRepresentative.child_in_determining_block S y hj z hz x)
   unfold transportFromParent at e
   rw [parent_of_child S hjk z _ (BlockPaths.offP_inM _ _), parentCoordinate_child S hjk z x] at e
   simp only [blockTransport, averaged_oneC, trans_oneC] at e ⊢

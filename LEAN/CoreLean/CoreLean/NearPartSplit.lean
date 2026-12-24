@@ -1,4 +1,14 @@
-import Mathlib
+module
+
+public import CoreLean.TacticBase
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.Calculus.ContDiff.Comp
+public import Mathlib.Analysis.Calculus.Deriv.Comp
+public import Mathlib.Analysis.Calculus.MeanValue
+public import Mathlib.Analysis.InnerProductSpace.Basic
+public import Mathlib.Order.CompletePartialOrder
+
+@[expose] public section
 
 /-! # `lem:near-part-space`: the split
 

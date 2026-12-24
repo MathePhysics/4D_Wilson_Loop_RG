@@ -1,4 +1,8 @@
-import CoreLean.NC7d
+module
+
+public import CoreLean.NC7d
+
+@[expose] public section
 
 /-! # `lem:near-cancellation`, the assembly (part 1): the sum over the bonds and the arithmetic
 

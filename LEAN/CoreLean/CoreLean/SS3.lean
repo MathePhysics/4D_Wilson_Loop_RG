@@ -1,4 +1,8 @@
-import CoreLean.SS2
+module
+
+public import CoreLean.SS2
+
+@[expose] public section
 
 /-! # `prop:space-stability`, SS3: the first differences relative to `𝐔` and the plaquettes of the moved pair
 

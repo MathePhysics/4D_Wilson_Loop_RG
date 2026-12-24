@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.ExactDecompositionProof
-import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PositiveOpen
+module
+
+public import CoreLean.WilsonLoop.Core.ExactDecompositionProof
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PositiveOpen
+
+@[expose] public section
 
 /-!
 # The functional of a level in closed form

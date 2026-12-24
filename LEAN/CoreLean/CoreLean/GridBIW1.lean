@@ -1,4 +1,8 @@
-import CoreLean.GridBig
+module
+
+public import CoreLean.GridGamOf
+
+@[expose] public section
 
 /-! # The operators of one cube on the data under grid maps
 

@@ -1,4 +1,8 @@
-import CoreLean.LatticePaths
+module
+
+public import CoreLean.LatticePaths
+
+@[expose] public section
 
 /-!
 # The plaquettes with corners in a set

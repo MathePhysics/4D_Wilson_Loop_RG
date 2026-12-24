@@ -1,5 +1,9 @@
-import CoreLean.RetainedTripleSetRemainderTranspose
-import CoreLean.RetainedTripleSetWeightedCorrections
+module
+
+public import CoreLean.RetainedTripleSetRemainderTranspose
+public import CoreLean.RetainedTripleSetWeightedCorrections
+
+@[expose] public section
 
 /-! The weighted first-order bound for the differentiated correction. -/
 

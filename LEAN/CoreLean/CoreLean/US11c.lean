@@ -1,4 +1,8 @@
-import CoreLean.US11b
+module
+
+public import CoreLean.US11b
+
+@[expose] public section
 
 /-! # `lem:unit-second-entry`, US11c: the outputs of `(𝒯^{(1)}_κ)` at the second entry
 

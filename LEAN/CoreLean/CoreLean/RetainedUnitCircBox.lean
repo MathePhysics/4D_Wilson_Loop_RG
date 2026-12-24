@@ -1,4 +1,8 @@
-import CoreLean.RetainedUnitPairBox
+module
+
+public import CoreLean.RetainedUnitPairBox
+
+@[expose] public section
 
 /-! # `thm:unit-lattice`(i), step 4 (4a): the gauge on the box `R(p')`
 
@@ -142,7 +146,7 @@ lemma pFun_cov (V : Config N n) (w : Site n → (Matrix (Fin N) (Fin N) ℂ)ˣ) 
   rw [eU, show ((w z * (plaq (moveC V B) μ ν z * (plaq V μ ν z)⁻¹) * (w z)⁻¹ : (Matrix (Fin N) (Fin N) ℂ)ˣ) :
       Matrix (Fin N) (Fin N) ℂ) = Ad (w z) (((plaq (moveC V B) μ ν z * (plaq V μ ν z)⁻¹ :
         (Matrix (Fin N) (Fin N) ℂ)ˣ)) : Matrix (Fin N) (Fin N) ℂ) by simp only [Ad, Units.val_mul],
-    LogM_conj, Ad_smul]
+    CoreLean.LogM_Ad, Ad_smul]
 
 lemma AdF_inv_AdF (w : Site n → (Matrix (Fin N) (Fin N) ℂ)ˣ) (B : Form1 N n) :
     AdF (fun z => (w z)⁻¹) (AdF w B) = B := by

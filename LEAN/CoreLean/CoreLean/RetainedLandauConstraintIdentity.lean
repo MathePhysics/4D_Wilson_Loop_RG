@@ -1,7 +1,11 @@
-import CoreLean.RetainedGaugeAdmissibilityRemainder
-import CoreLean.RetainedInteriorStraddling
-import CoreLean.SFConstraintComp
-import CoreLean.PairQuadraticProbe
+module
+
+public import CoreLean.RetainedGaugeAdmissibilityRemainder
+public import CoreLean.RetainedInteriorStraddling
+public import CoreLean.SFConstraintComp
+public import CoreLean.PairQuadraticProbe
+
+@[expose] public section
 
 /-! The constraint field evaluated on the data of the Landau representative. -/
 
@@ -444,7 +448,7 @@ theorem retained_layerConstraintChart_of_positive_row_plaquettes (G : GaugeGroup
         ((S.L : ℝ) ^ 2 * α) * ((L ^ 2)⁻¹) ^ n := by
     by_cases heq : μ = ν
     · subst ν
-      rw [plaq_self, Units.val_one, sub_self, hs_zero']
+      rw [plaq_self, Units.val_one, sub_self, CoreLean.SupportCont.hs_zero]
       positivity
     have hPlaq : PlaqIn ((S.ef ⁻¹' S.Ω (n - 1)) ∩ Xc S n y₀ d) μ ν
         (img (hS S) (base 0) 0 x) := by

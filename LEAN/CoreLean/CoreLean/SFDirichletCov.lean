@@ -8,8 +8,12 @@ the configuration, and `π` commutes with `Ad_u` for `u` with values in `G^c`), 
 * `piB_AdLB`, `blockInvD_gauge_loc`, `PsD_gauge_loc`, `RsD_gauge_loc`, `DeltaAD_gauge_loc`, `GsD_gauge_loc`;
 * `cov0_dir`, `cov1_dir`.
 -/
-import CoreLean.SFCovDischarge
-import CoreLean.SFDirichletOps
+module
+
+public import CoreLean.SFCovDischarge
+public import CoreLean.SFDirichletOps
+
+@[expose] public section
 
 open Finset Matrix
 open scoped Matrix.Norms.L2Operator

@@ -1,4 +1,8 @@
-import CoreLean.RetainedCriticalSupportedSlice
+module
+
+public import CoreLean.RetainedCriticalSupportedSlice
+
+@[expose] public section
 
 /-! The real first fixed point and physical comparison on the supported slice. -/
 

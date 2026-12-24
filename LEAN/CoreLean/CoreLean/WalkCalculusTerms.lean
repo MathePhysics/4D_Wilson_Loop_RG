@@ -1,4 +1,8 @@
-import CoreLean.WalkCalculusChain
+module
+
+public import CoreLean.WalkCalculusChain
+
+@[expose] public section
 
 /-! # `lem:walk-calculus`(ii): (W2) of the products and the unlinked products
 

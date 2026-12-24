@@ -1,6 +1,10 @@
-import CoreLean.WalkBlockDirichletSeries
-import CoreLean.WalkBlockDirichletMiddle
-import CoreLean.BlockCalcDiag
+module
+
+public import CoreLean.WalkBlockDirichletSeries
+public import CoreLean.WalkBlockDirichletMiddle
+public import CoreLean.BlockCalcDiag
+
+@[expose] public section
 
 /-! Summation of the block remainder over the retained cutoff data. -/
 

@@ -1,6 +1,10 @@
-import CoreLean.RemJacYGauge
-import CoreLean.RemT2Gauge
-import CoreLean.RemVJY
+module
+
+public import CoreLean.RemJacYGauge
+public import CoreLean.RemT2Gauge
+public import CoreLean.RemVJY
+
+@[expose] public section
 
 /-! # The invariance of `𝐕_J(Y)`
 

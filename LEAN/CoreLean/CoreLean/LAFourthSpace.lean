@@ -1,5 +1,9 @@
-import CoreLean.LAFourthLayer2
-import CoreLean.LASpaceLayer
+module
+
+public import CoreLean.LASpaceLayer
+public import CoreLean.LAFourthLayer2
+
+@[expose] public section
 
 /-! # The fourth term at the critical pairs of two representatives of the space of a pair
 

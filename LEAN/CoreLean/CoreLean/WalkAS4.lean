@@ -1,7 +1,11 @@
-import CoreLean.WalkTA9
-import CoreLean.WalkW1Bound
-import CoreLean.WalkW2Cov
-import CoreLean.KindsBlockNorm0
+module
+
+public import CoreLean.WalkTA9
+public import CoreLean.WalkW1Bound
+public import CoreLean.WalkW2Cov
+public import CoreLean.KindsBlockNorm0
+
+@[expose] public section
 
 /-! # The fields of the walk families of `lem:scalar-walk-expansion` in the form of `IsWalkFamily`
 

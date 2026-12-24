@@ -1,5 +1,9 @@
-import CoreLean.NearThirdMoment
-import CoreLean.NC6b
+module
+
+public import CoreLean.NearThirdMoment
+public import CoreLean.NC6b
+
+@[expose] public section
 
 /-! # The moments of the torus kernel up to the order three
 

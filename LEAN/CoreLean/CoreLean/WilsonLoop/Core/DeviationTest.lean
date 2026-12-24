@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.Core.StepBackground
-import CoreLean.WilsonLoop.Core.StepSetting
-import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Order.Lattice
+module
+
+public import CoreLean.WilsonLoop.Core.StepBackground
+public import CoreLean.WilsonLoop.Core.StepSetting
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Order.Lattice
+
+@[expose] public section
 
 /-!
 # The deviation test of a step

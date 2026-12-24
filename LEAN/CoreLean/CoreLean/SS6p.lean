@@ -1,4 +1,8 @@
-import CoreLean.SS6o
+module
+
+public import CoreLean.SS6o
+
+@[expose] public section
 
 /-! # `prop:space-stability`(ii), SS6p: the statement
 

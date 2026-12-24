@@ -1,5 +1,9 @@
-import CoreLean.JC1
-import CoreLean.NC7b
+module
+
+public import CoreLean.JC1
+public import CoreLean.NC7b
+
+@[expose] public section
 
 /-! # `lem:jet-cancellation` (part 2): the bound of the function of the factor
 

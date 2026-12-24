@@ -1,4 +1,8 @@
-import CoreLean.RetainedLandauDivergenceLocal
+module
+
+public import CoreLean.RetainedLandauDivergenceLocal
+
+@[expose] public section
 
 /-! Weighted local commutator bounds for the divergence-form vertex. -/
 

@@ -1,7 +1,11 @@
-import CoreLean.RetainedMinimiserRegularGrid
-import CoreLean.RetainedMinimiserRegularGauge
-import CoreLean.MinimiserRegularArith
-import CoreLean.LayerBonds
+module
+
+public import CoreLean.RetainedMinimiserRegularGrid
+public import CoreLean.RetainedMinimiserRegularGauge
+public import CoreLean.MinimiserRegularArith
+public import CoreLean.LayerBonds
+
+@[expose] public section
 
 /-! The covering-gauge proof of corollary `cor:minimiser-regular`. -/
 

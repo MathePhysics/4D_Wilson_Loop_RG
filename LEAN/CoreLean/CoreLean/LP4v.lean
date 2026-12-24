@@ -1,4 +1,8 @@
-import CoreLean.LP4u
+module
+
+public import CoreLean.LP4u
+
+@[expose] public section
 
 /-! # `lem:layer-pair`(iv), LP4v: the derived minimiser of a holomorphic family on `□₀`
 

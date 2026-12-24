@@ -1,4 +1,8 @@
-import CoreLean.LACubeScale5
+module
+
+public import CoreLean.LACubeScale5
+
+@[expose] public section
 
 /-! # A cube constituent at one scale: the bound in the variables of the cube
 

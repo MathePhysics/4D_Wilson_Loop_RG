@@ -12,7 +12,11 @@ Proved: (i) every plaquette of `V₀` with corners in `B(c̃₋) ∪ B(c̃₊)` 
 every staircase path of `𝐆(c̃_±, x)`, so that its mean transports are `id`; (iii) `V₀([c̃]) = W`, every
 loop of `c̃` has the holonomy `id`, and `M(V₀)(c̃) = W` (`def:average`).
 -/
-import CoreLean.LatticeKappa
+module
+
+public import CoreLean.LatticeKappa
+
+@[expose] public section
 
 open Matrix
 open scoped Matrix.Norms.L2Operator
@@ -213,13 +217,9 @@ lemma hol_stair_plus {μ : Fin 4} {W : GLN} {m : Fin 4 → ℤ} (hm : InM h m) {
   rw [hs, hp]
   exact ⟨bp_ofs hn (key v hv), bp_ofs hn (key v' hv')⟩
 
-lemma LogM_one : LogM (1 : Mat) = 0 := by
-  have h := LogM_exp (Z := (0 : Mat)) (by rw [norm_zero]; exact Real.log_pos one_lt_two)
-  rwa [NormedSpace.exp_zero] at h
-
 /-- The mean of copies of `id` is `id`. -/
 lemma isMeanOf_one {k : ℕ} (x : Fin k) : IsMeanOf (fun _ : Fin k => (1 : GLN)) x 1 :=
-  ⟨0, by simp, by simp, by simp [LogM_one]⟩
+  ⟨0, by simp, by simp, by simp [CoreLean.LogM_one]⟩
 
 include hn in
 /-- (ii) for `V₀`: its mean transports from `c̃₋` and from `c̃₊` to the points of their blocks are

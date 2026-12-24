@@ -1,8 +1,12 @@
-import CoreLean.RemJacW
-import CoreLean.RemBprimeLocal
-import CoreLean.UnitFormHolo
-import CoreLean.RetainedUnitLatticeKernel
-import CoreLean.RemLocalFamilies
+module
+
+public import CoreLean.RemJacW
+public import CoreLean.RemBprimeLocal
+public import CoreLean.UnitFormHolo
+public import CoreLean.RetainedUnitLatticeKernel
+public import CoreLean.RemLocalFamilies
+
+@[expose] public section
 
 /-! # The Jacobian terms at the configuration of a quadruple
 

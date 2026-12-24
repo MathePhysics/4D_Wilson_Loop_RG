@@ -1,4 +1,8 @@
-import CoreLean.ParamFieldC
+module
+
+public import CoreLean.ParamFieldC
+
+@[expose] public section
 
 /-!
 # `prop:parameter-field`: the conclusions of `prop:triple-set` at fixed constants

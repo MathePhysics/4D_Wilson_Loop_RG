@@ -1,7 +1,11 @@
-import CoreLean.WilsonLoop.Core.ActivityProduct
-import CoreLean.WilsonLoop.Core.VacuumBound
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.PiTensorProduct.FiniteDimensional
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.PiTensorProduct.PartitionSplitting
+module
+
+public import CoreLean.WilsonLoop.Core.ActivityProduct
+public import CoreLean.WilsonLoop.Core.VacuumBound
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.PiTensorProduct.FiniteDimensional
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.PiTensorProduct.PartitionSplitting
+
+@[expose] public section
 
 /-!
 # The expectation of marked factors — `lem:marked-expansion`

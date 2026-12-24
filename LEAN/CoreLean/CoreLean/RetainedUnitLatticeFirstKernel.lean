@@ -1,4 +1,8 @@
-import CoreLean.RetainedUnitLatticeCmap
+module
+
+public import CoreLean.RetainedUnitLatticeCmap
+
+@[expose] public section
 
 /-! # `thm:unit-lattice`(ii): the first term of the kernel of the form
 

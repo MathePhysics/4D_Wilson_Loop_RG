@@ -1,4 +1,8 @@
-import CoreLean.GridDG24
+module
+
+public import CoreLean.GridDG24
+
+@[expose] public section
 
 /-! # `lem:derived-grid-maps`, DG9: a chart in one setting gives a chart in the other
 
@@ -36,10 +40,10 @@ include hW in
 theorem supported_agree' (U : SupportedConfig G.T W N) {W' : Set (Site (SequenceAverages.N0 G.T'))}
     (hW' : G.τ.map '' W = W') (U' : SupportedConfig G.T' W' N)
     (hU' : ∀ μ x, x ∈ bondsOf W μ →
-      supportedConfigValue G.T' W' U' μ (G.τ.map x) = supportedConfigValue G.T W U μ x)
+      supportedConfigValue G.T' W' U' (G.τ.σ μ) (G.τ.map x) = supportedConfigValue G.T W U μ x)
     {x₀ : Site (SequenceAverages.N0 G.T)} (hx₀ : x₀ ∈ G.X) {r : ℕ}
     (hr : 2 * (r + 1) < SequenceAverages.N0 G.T) (hr' : 2 * (r + 1) < SequenceAverages.N0 G.T') :
-    AgreeOn (supportedConfigValue G.T W U) (supportedConfigValue G.T' W' U') x₀ (G.τ.map x₀) r := by
+    AgreeP G.τ.σ (supportedConfigValue G.T W U) (supportedConfigValue G.T' W' U') x₀ (G.τ.map x₀) r := by
   subst hW'
   obtain rfl := G.eq_pushSupp hW U U' hU'
   exact G.supported_agree hW U _ (fun μ y hy => G.scv_push hW U hy) hx₀ hr hr'
@@ -47,15 +51,15 @@ theorem supported_agree' (U : SupportedConfig G.T W N) {W' : Set (Site (Sequence
 /-- **The pull-back of a configuration on `W' = τ(W)`.** -/
 def pullFrom {W' : Set (Site (SequenceAverages.N0 G.T'))} (hW' : G.τ.map '' W = W') (U' : SupportedConfig G.T' W' N) :
     SupportedConfig G.T W N :=
-  fun b => U' ⟨(b.1.1, G.τ.map b.1.2), hW' ▸ G.bondsOf_map hW b.2⟩
+  fun b => U' ⟨(G.τ.σ b.1.1, G.τ.map b.1.2), hW' ▸ G.bondsOf_map hW b.2⟩
 
 /-- The pull-back equals the configuration at corresponding bonds. -/
 lemma scv_pullFrom {W' : Set (Site (SequenceAverages.N0 G.T'))} (hW' : G.τ.map '' W = W')
     (U' : SupportedConfig G.T' W' N) (μ : Fin 4) (x : Site (SequenceAverages.N0 G.T)) (hx : x ∈ bondsOf W μ) :
-    supportedConfigValue G.T' W' U' μ (G.τ.map x) = supportedConfigValue G.T W (G.pullFrom hW hW' U') μ x := by
-  have hτx : G.τ.map x ∈ bondsOf W' μ := hW' ▸ G.bondsOf_map hW hx
+    supportedConfigValue G.T' W' U' (G.τ.σ μ) (G.τ.map x) = supportedConfigValue G.T W (G.pullFrom hW hW' U') μ x := by
+  have hτx : G.τ.map x ∈ bondsOf W' (G.τ.σ μ) := hW' ▸ G.bondsOf_map hW hx
   unfold supportedConfigValue
-  rw [dif_pos (show (μ, G.τ.map x) ∈ supportBondSet G.T' W' from hτx),
+  rw [dif_pos (show (G.τ.σ μ, G.τ.map x) ∈ supportBondSet G.T' W' from hτx),
     dif_pos (show (μ, x) ∈ supportBondSet G.T W from hx)]
   rfl
 
@@ -111,15 +115,17 @@ theorem chart_push (hZX : Yf ⊆ G.X) (hZZ : G.τ.map '' (Yf) = Yf')
     (hWide' : RetainedSupportWideCollar (M') P.m₁ P.R₂ Z')
     (U V : SupportedConfig (A) (Yf) N) (U' V' : SupportedConfig (A') (Yf') N)
     (hU' : ∀ μ x, x ∈ bondsOf (Yf) μ →
-      supportedConfigValue G.T' (Yf') U' μ (G.τ.map x) = supportedConfigValue G.T (Yf) U μ x)
+      supportedConfigValue G.T' (Yf') U' (G.τ.σ μ) (G.τ.map x) = supportedConfigValue G.T (Yf) U μ x)
     (hV' : ∀ μ x, x ∈ bondsOf (Yf) μ →
-      supportedConfigValue G.T' (Yf') V' μ (G.τ.map x) = supportedConfigValue G.T (Yf) V μ x)
+      supportedConfigValue G.T' (Yf') V' (G.τ.σ μ) (G.τ.map x) = supportedConfigValue G.T (Yf) V μ x)
+    (hgm : G.τ.σ = 1 ∨ ∀ X : SupportedConfig (A) (Yf) N, SupportedMinimalField (A) hG (Yf) P.aV0
+      (supportData hG (M) P hm₁ Z U) X → AxGood (A) (supportedConfigValue (A) (Yf) X))
     (d : SupportChart hG (M) P hm₁ Z U V) : Nonempty (SupportChart hG (M') (P') hm₁ Z' U' V') := by
   set X₀' := G.pushTo hZX hZZ d.U₀ with hX₀'_def
   have hmem' : ∀ c, supportData hG (M') (P') hm₁ Z' U' c ∈ Gg.carrier :=
     (G.data_mem_iff' hm hm' hmc hmc' Z Z' hm₁ hZX hΩ hΩX hmM hsm hsm' hrad hcol hRM hRM' U hZZ hcol' U' hU').1
       d.data_mem
-  have hagr : ∀ j, j ≤ m → ∀ x₀ ∈ G.X, AgreeOn (supportedConfigValue (A) (Yf) U)
+  have hagr : ∀ j, j ≤ m → ∀ x₀ ∈ G.X, AgreeP G.τ.σ (supportedConfigValue (A) (Yf) U)
       (supportedConfigValue (A') (Yf') U') x₀ (G.τ.map x₀) (radL (SequenceAverages.hS (M)) j 3) :=
     fun j hj x₀ hx₀ => G.supported_agree' hZX U hZZ U' hU' hx₀ (hrad3 j hj).1 (hrad3 j hj).2
   have hreg' : SupportedRegularData (A') (Yf') (supportData hG (M') (P') hm₁ Z' U') d.ε₁ :=
@@ -145,7 +151,7 @@ theorem chart_push (hZX : Yf ⊆ G.X) (hZZ : G.τ.map '' (Yf) = Yf')
       (G.scv_pushTo hZX hZZ d.U₀)).1 d.minimal
   have hax' : IsAxialGauge (A') (supportedConfigValue (A') (Yf') X₀') :=
     (G.axial_iff' hm hm' hmc hmc' Z Z' hm₁ hZX hΩ hΩX hmM hcol hRM hRM' hr d.U₀ hZZ hcol' X₀'
-      (G.scv_pushTo hZX hZZ d.U₀)).1 d.axial
+      (G.scv_pushTo hZX hZZ d.U₀) (hgm.imp id fun h => h _ d.minimal)).1 d.axial
   obtain ⟨hΩw, D, F₀, hmove, -, hcont, -⟩ := (P').uniform (M') rfl hm₁ hMesh le_rfl hϱ hTor' Z' hWide' d.ε₁
     d.nonneg d.admissible (supportData hG (M') (P') hm₁ Z' U') X₀' hmem' hreg' hmin'
   exact ⟨⟨d.ε₁, X₀', hΩw, D, F₀, d.nonneg, d.admissible, hmem', hreg', hdef', hsmall', hmin', hax', hmove, hcont⟩⟩
@@ -172,16 +178,18 @@ theorem chart_pull (hZX : Yf ⊆ G.X) (hZZ : G.τ.map '' (Yf) = Yf')
     (hWide : RetainedSupportWideCollar (M) P.m₁ P.R₂ Z)
     (U V : SupportedConfig (A) (Yf) N) (U' V' : SupportedConfig (A') (Yf') N)
     (hU' : ∀ μ x, x ∈ bondsOf (Yf) μ →
-      supportedConfigValue G.T' (Yf') U' μ (G.τ.map x) = supportedConfigValue G.T (Yf) U μ x)
+      supportedConfigValue G.T' (Yf') U' (G.τ.σ μ) (G.τ.map x) = supportedConfigValue G.T (Yf) U μ x)
     (hV' : ∀ μ x, x ∈ bondsOf (Yf) μ →
-      supportedConfigValue G.T' (Yf') V' μ (G.τ.map x) = supportedConfigValue G.T (Yf) V μ x)
+      supportedConfigValue G.T' (Yf') V' (G.τ.σ μ) (G.τ.map x) = supportedConfigValue G.T (Yf) V μ x)
+    (hgm : G.τ.σ = 1 ∨ ∀ X : SupportedConfig (A) (Yf) N, SupportedMinimalField (A) hG (Yf) P.aV0
+      (supportData hG (M) P hm₁ Z U) X → AxGood (A) (supportedConfigValue (A) (Yf) X))
     (d' : SupportChart hG (M') (P') hm₁ Z' U' V') : Nonempty (SupportChart hG (M) P hm₁ Z U V) := by
   set X₀ := G.pullFrom hZX hZZ d'.U₀ with hX₀_def
   have hX₀ := G.scv_pullFrom hZX hZZ d'.U₀
   have hmem : ∀ c, supportData hG (M) P hm₁ Z U c ∈ Gg.carrier :=
     (G.data_mem_iff' hm hm' hmc hmc' Z Z' hm₁ hZX hΩ hΩX hmM hsm hsm' hrad hcol hRM hRM' U hZZ hcol' U' hU').2
       d'.data_mem
-  have hagr : ∀ j, j ≤ m → ∀ x₀ ∈ G.X, AgreeOn (supportedConfigValue (A) (Yf) U)
+  have hagr : ∀ j, j ≤ m → ∀ x₀ ∈ G.X, AgreeP G.τ.σ (supportedConfigValue (A) (Yf) U)
       (supportedConfigValue (A') (Yf') U') x₀ (G.τ.map x₀) (radL (SequenceAverages.hS (M)) j 3) :=
     fun j hj x₀ hx₀ => G.supported_agree' hZX U hZZ U' hU' hx₀ (hrad3 j hj).1 (hrad3 j hj).2
   have hreg : SupportedRegularData (A) (Yf) (supportData hG (M) P hm₁ Z U) d'.ε₁ :=
@@ -210,7 +218,8 @@ theorem chart_pull (hZX : Yf ⊆ G.X) (hZZ : G.τ.map '' (Yf) = Yf')
     (G.minimalField_iff' hm hm' hmc hmc' Z Z' hZX hΩ hΩX hmM hsm hsm' hG hrad _ _ hVV P.aV0 X₀ hZZ d'.U₀ hX₀).2
       d'.minimal
   have hax : IsAxialGauge (A) (supportedConfigValue (A) (Yf) X₀) :=
-    (G.axial_iff' hm hm' hmc hmc' Z Z' hm₁ hZX hΩ hΩX hmM hcol hRM hRM' hr X₀ hZZ hcol' d'.U₀ hX₀).2 d'.axial
+    (G.axial_iff' hm hm' hmc hmc' Z Z' hm₁ hZX hΩ hΩX hmM hcol hRM hRM' hr X₀ hZZ hcol' d'.U₀ hX₀
+      (hgm.imp id fun h => h _ hmin)).2 d'.axial
   obtain ⟨hΩw, D, F₀, hmove, -, hcont, -⟩ := P.uniform (M) rfl hm₁ hMesh le_rfl hϱ hTor Z hWide d'.ε₁
     d'.nonneg d'.admissible (supportData hG (M) P hm₁ Z U) X₀ hmem hreg hmin
   exact ⟨⟨d'.ε₁, X₀, hΩw, D, F₀, d'.nonneg, d'.admissible, hmem, hreg, hdef, hsmall, hmin, hax, hmove, hcont⟩⟩

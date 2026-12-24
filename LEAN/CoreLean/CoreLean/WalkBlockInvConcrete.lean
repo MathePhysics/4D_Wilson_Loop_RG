@@ -13,10 +13,14 @@ from `r₁ ≤ RM`).
 
 * `Pdd`, `Qdd`, `K2dd`, `kapdd`, `rhoX`, `rhoQ`, `deltaW`, `bXdd`, and their signs; `block_inverse_concrete`.
 -/
-import CoreLean.WalkCubeInputs
-import CoreLean.WalkGpUnit
-import CoreLean.WalkHsq
-import CoreLean.WalkDomDiffSq
+module
+
+public import CoreLean.WalkCubeInputs
+public import CoreLean.WalkGpUnit
+public import CoreLean.WalkHsq
+public import CoreLean.WalkDomDiffSq
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

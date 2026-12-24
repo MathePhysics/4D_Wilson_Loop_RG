@@ -7,9 +7,13 @@ functions `f_t`, `t ∈ [0, 1]`, are measurable and bounded uniformly in `t`, an
 `t` (within `[0, 1]`) with a derivative bounded uniformly in `t`. The measurability of the
 derivative is not assumed; it is derived from that of the `f_t`.
 -/
-import Mathlib.Analysis.Calculus.ParametricIntegral
-import Mathlib.Analysis.SpecialFunctions.Log.Deriv
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+module
+
+public import Mathlib.Analysis.Calculus.ParametricIntegral
+public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+
+@[expose] public section
 
 open MeasureTheory Set Filter Topology
 

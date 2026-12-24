@@ -1,9 +1,13 @@
-import CoreLean.RetainedUnitLinearisingGauge
-import CoreLean.RetainedStraddlingRegularity
-import CoreLean.RetainedCriticalRegularData
-import CoreLean.RetainedAdmissibleIdentity
-import CoreLean.LevelsBridge
-import CoreLean.AverageLocality
+module
+
+public import CoreLean.RetainedUnitLinearisingGauge
+public import CoreLean.RetainedStraddlingRegularity
+public import CoreLean.RetainedCriticalRegularData
+public import CoreLean.RetainedAdmissibleIdentity
+public import CoreLean.LevelsBridge
+public import CoreLean.AverageLocality
+
+@[expose] public section
 
 /-!
 # `prop:unit-linearising`(iv): the setting of a step is a setting of the coordinates

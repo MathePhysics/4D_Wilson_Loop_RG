@@ -1,6 +1,10 @@
-import CoreLean.LAIIF19
-import CoreLean.LAA2Final
-import CoreLean.GridDG34
+module
+
+public import CoreLean.LAVgCongr
+public import CoreLean.LAZGeom
+public import CoreLean.LAA2Final
+
+@[expose] public section
 
 /-! # The admissibility of corresponding quadruples on `Y^{∼−2}`
 
@@ -40,7 +44,7 @@ theorem admissible_tildeNeg_push (hmM : G.S'.mM = G.S.mM) (hmn : G.S.mM + G.n �
     {RW : ℕ} {ccube cE γ βp : ℝ} {RX : ℕ}
     (hsmw : 2 * (RW + 9 + 1) * G.S.L ^ (G.mw + G.n) ≤ SequenceAverages.N0 G.T)
     (hsmw' : 2 * (RW + 9 + 1) * G.S.L ^ (G.mw + G.n) < SequenceAverages.N0 G.T')
-    {Φ : Quad G.T N} {Φ' : Quad G.T' N} (hΦ : G.QuadCorr Φ Φ')
+    {Φ : Quad G.T N} {Φ' : Quad G.T' N} (hΦ : G.QuadCorr (tildeNeg G.T (piSide (S := G.T) G.S.mM G.n) 2 (centreYc G.S G.n G.mw G.hmw G.hC Y)) Φ Φ')
     (hadm : WalkFamilies.Admissible G.hD RW (QXT (hM := G.hM) (hR := G.hR) (N := N) GG ccube cE RX γ βp)
       (G.T.ef ⁻¹' tildeNeg G.T (piSide (S := G.T) G.S.mM G.n) 2 (centreYc G.S G.n G.mw G.hmw G.hC Y)) Φ) :
     WalkFamilies.Admissible G.hD' RW (QXT (hM := G.hM') (hR := G.hR') (N := N) GG ccube cE RX γ βp)
@@ -48,14 +52,14 @@ theorem admissible_tildeNeg_push (hmM : G.S'.mM = G.S.mM) (hmn : G.S.mM + G.n �
         (centreYc G.S' G.n G.mw G.hmw' G.hC' (Y.image G.cellMap))) Φ' := by
   have hYX := ySites_X hR.marg11
   have hpos : 0 < piSide (S := G.T) G.S.mM G.n := by
-    rw [piSide_eq_a0]; have := a0_pos' G.T; have := pow_pos G.T.Lpos (G.S.mM + G.n); positivity
+    rw [piSide_eq_a0]; have := CoreLean.SequenceAverages.a0_pos G.T; have := pow_pos G.T.Lpos (G.S.mM + G.n); positivity
   have hM : 0 < 2 * G.T.L ^ (G.T.mT + G.T.k - (G.S.mM + G.n)) := by have := G.T.Lpos; positivity
   have hp := ellT_eq_piSide G.T hmn
   have hA : G.T.ef ⁻¹' tildeNeg G.T (piSide (S := G.T) G.S.mM G.n) 2 (centreYc G.S G.n G.mw G.hmw G.hC Y) ⊆ G.X :=
     fun x hx => hYX (mem_of_dist_tildeNeg G.T hpos hM hp hx (by rw [sub_self, norm_zero]; positivity))
   have h := G.admissible_push
     (QXT_corr (hM := G.hM) (hR := G.hR) (hM' := G.hM') (hR' := G.hR') G.hL G.hk GG ccube cE RX γ βp)
-    hA hsmw hsmw' hadm (hΦ.eqOn_sub hA)
+    hA hsmw hsmw' hadm (hΦ.eqOn_sub hA subset_rfl)
   -- the image of `Y^{∼−2}` is `τ(Y)^{∼−2}`
   have hC : (↑Y : Set (Tor (ellT G.T.L G.T.mT))) ⊆ Lat (ellT G.T.L G.T.mT) (piSide (S := G.T) G.S.mM G.n) :=
     fun c hc => hR.lat c hc

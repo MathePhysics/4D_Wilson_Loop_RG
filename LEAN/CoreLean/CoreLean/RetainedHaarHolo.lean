@@ -1,6 +1,10 @@
-import CoreLean.RetainedHaarFormula
-import Mathlib.Analysis.Analytic.OfScalars
-import Mathlib.Analysis.Analytic.ChangeOrigin
+module
+
+public import CoreLean.RetainedHaarFormula
+public import Mathlib.Analysis.Analytic.OfScalars
+public import Mathlib.Analysis.Analytic.ChangeOrigin
+
+@[expose] public section
 
 /-!
 # `lem:haar-density`: the holomorphic form of `σ` near `0`

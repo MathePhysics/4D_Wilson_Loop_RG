@@ -1,6 +1,10 @@
-import CoreLean.ActionAxialData
-import CoreLean.ZoneFull
-import CoreLean.RetainedAdmissibleIdentity
+module
+
+public import CoreLean.ActionAxialData
+public import CoreLean.ZoneFull
+public import CoreLean.RetainedAdmissibleIdentity
+
+@[expose] public section
 
 /-! # The axial gauge of the minimal sequence of the torus
 

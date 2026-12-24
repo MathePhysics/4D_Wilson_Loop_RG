@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.DeterminantPolymerTerms
-import CoreLean.WilsonLoop.Lattice.PlaqIn
+module
+
+public import CoreLean.WilsonLoop.Core.DeterminantPolymerTerms
+public import CoreLean.WilsonLoop.Lattice.PlaqIn
+
+@[expose] public section
 
 /-!
 # The determinant terms read the quadruple near the polymer only — `lem:pair-terms`(ii)

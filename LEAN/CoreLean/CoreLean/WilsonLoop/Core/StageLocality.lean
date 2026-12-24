@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.Core.BoxWeightLocality
-import CoreLean.WilsonLoop.Core.DataLocality
-import CoreLean.WilsonLoop.Core.StageTests
+module
+
+public import CoreLean.WilsonLoop.Core.BoxWeightLocality
+public import CoreLean.WilsonLoop.Core.DataLocality
+public import CoreLean.WilsonLoop.Core.StageTests
+
+@[expose] public section
 
 /-!
 # The groups of a stage move the data near their component only, and its functions read it there

@@ -1,7 +1,11 @@
-import Mathlib.Basic.Real.Pointwise
-import Mathlib.Topology.Order.Basic
-import Mathlib.Topology.Order.Lattice
-import Mathlib.Order.ConditionallyCompleteLattice.Finset
+module
+
+public import Mathlib.Basic.Real.Pointwise
+public import Mathlib.Topology.Order.Basic
+public import Mathlib.Topology.Order.Lattice
+public import Mathlib.Order.ConditionallyCompleteLattice.Finset
+
+@[expose] public section
 
 /-!
 # Suprema of images of finite sets

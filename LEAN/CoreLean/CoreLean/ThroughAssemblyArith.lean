@@ -5,8 +5,12 @@
 * The function `d₃(x) = CL²(1 + log x)^{1/2}x^{p₁ - p₀ - a_ε}` tends to zero by
   `ChainConditionsArith.power_log_tendsto`, since `p₁ < p₀ ≤ p₀ + a_ε`.
 -/
-import Mathlib.Tactic.Positivity
-import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+module
+
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+
+@[expose] public section
 
 open Filter Topology
 

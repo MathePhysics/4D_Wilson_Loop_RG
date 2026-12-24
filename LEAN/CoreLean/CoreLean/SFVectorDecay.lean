@@ -6,7 +6,11 @@
 * `cosh_sub_le`: `e^s + e^{-s} - 2 ≤ 4s²` for `|s| ≤ 1`.
 * `grad_conj`: `Re⟨∇(e^φA), ∇(e^{-φ}A)⟩ ≥ ‖∇A‖² - 16L²δ²‖A‖_w²` for `δL ≤ 1`.
 -/
-import CoreLean.SFCubeData
+module
+
+public import CoreLean.SFCubeData
+
+@[expose] public section
 
 open Finset
 
@@ -530,8 +534,8 @@ lemma kG_bound [NeZero N] {δ0 : ℝ} (H : ScalarHyp (N := N) S (X0 S) 0 (W1 S) 
     · subst h1
       by_cases h2 : x'' = x'
       · subst h2; simp
-      · simp [h2, Pi.single_eq_of_ne h2, RegularAverages.hs_zero']
-    · simp [h1, Pi.single_eq_of_ne h1, RegularAverages.hs_zero']
+      · simp [h2, Pi.single_eq_of_ne h2, CoreLean.SupportCont.hs_zero]
+    · simp [h1, Pi.single_eq_of_ne h1, CoreLean.SupportCont.hs_zero]
   simp only [hz]
   rw [Finset.sum_eq_single x' (fun b _ hb => by simp [hb]) (by simp)]
   simp only [and_true, Finset.sum_ite_eq', Finset.mem_univ, if_true]

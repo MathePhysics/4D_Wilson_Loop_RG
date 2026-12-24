@@ -1,6 +1,10 @@
-import Mathlib.Probability.Distributions.Gaussian.Multivariate
-import CoreLean.WilsonLoop.ForMathlib.Probability.ComplexGaussianTilted
-import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianForm
+module
+
+public import Mathlib.Probability.Distributions.Gaussian.Multivariate
+public import CoreLean.WilsonLoop.ForMathlib.Probability.ComplexGaussianTilted
+public import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianForm
+
+@[expose] public section
 
 /-!
 # Gaussian measures are invariant under the reflection `x ↦ -x`

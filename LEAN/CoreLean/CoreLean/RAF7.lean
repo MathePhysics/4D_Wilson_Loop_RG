@@ -1,6 +1,10 @@
-import CoreLean.RAF6
-import CoreLean.RetainedPrincipalConstraint
-import CoreLean.ChartLog
+module
+
+public import CoreLean.RAF6
+public import CoreLean.RetainedPrincipalConstraint
+public import CoreLean.ChartLog
+
+@[expose] public section
 
 /-! # `prop:action-fluctuation`, RAF7: the constraint field of the moved data
 

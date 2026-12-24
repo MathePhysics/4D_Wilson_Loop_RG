@@ -6,9 +6,13 @@ number independent of the cube times `a_y`.
 * `QDFu`, `QDF_le`: `QDF·a_j³ ≤ QDFu(K₁, K₂)·a_j`;
 * `Cu1_two_le`: `C_1(j + 2) ≤ ((2Le^{(7/8)δ(L+4)}C_g + 8e^{(7/8)δ(L+2)}C_v)L² + 2e^{(7/8)δ(L+2)}C_vL⁴K₁)a_j`.
 -/
-import CoreLean.WalkUnitsHS7
-import CoreLean.WalksGH
-import CoreLean.WalkUnitsW
+module
+
+public import CoreLean.WalkUnitsHS7
+public import CoreLean.WalksGH
+public import CoreLean.WalkUnitsW
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

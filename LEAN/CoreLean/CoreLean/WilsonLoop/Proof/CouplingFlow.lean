@@ -1,8 +1,12 @@
-import Mathlib.Topology.TietzeExtension
-import Mathlib.Topology.Metrizable.Basic
-import Mathlib.Topology.Order.IntermediateValue
-import Mathlib.Topology.Algebra.Order.Field
-import CoreLean.WilsonLoop.Proof.Tube
+module
+
+public import Mathlib.Topology.TietzeExtension
+public import Mathlib.Topology.Metrizable.Basic
+public import Mathlib.Topology.Order.IntermediateValue
+public import Mathlib.Topology.Algebra.Order.Field
+public import CoreLean.WilsonLoop.Proof.Tube
+
+@[expose] public section
 
 /-!
 # The proof of the coupling flow

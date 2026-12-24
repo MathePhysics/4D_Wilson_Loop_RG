@@ -1,4 +1,8 @@
-import CoreLean.WalkBlockDirichletSeries
+module
+
+public import CoreLean.WalkBlockDirichletSeries
+
+@[expose] public section
 
 /-! # `lem:scalar-block-inverse-walks`: the block inverse from an inverse of `I - R_C`
 

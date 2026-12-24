@@ -6,7 +6,11 @@ bounded in the Hölder norm at `y ∈ ptsB(□_n)` by `HEpfac_bound`, the others
 
 * `walks_GpT_H`.
 -/
-import CoreLean.WalkHolderTE2
+module
+
+public import CoreLean.WalkHolderTE2
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

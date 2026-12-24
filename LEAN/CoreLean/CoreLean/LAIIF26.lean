@@ -1,5 +1,9 @@
-import CoreLean.LAIIF25
-import CoreLean.LP4r
+module
+
+public import CoreLean.LP4r
+public import CoreLean.LAIIF25
+
+@[expose] public section
 
 /-! # The deviation of the representative of `□₀` with values in `𝔤^c`
 
@@ -153,7 +157,7 @@ theorem cube_inputs_transported' [NeZero N] (Gg : GaugeGroup N) (hG : Gg.LieInpu
             (supportedConfigValue G.T' (fineSet G.T' (cube0 G.S' G.n (imgIdx hmM hvd hdN hdN' k hkX)))
               (restrictSupport G.T' (fineSet G.T' (cube0 G.S' G.n (imgIdx hmM hvd hdN hdN' k hkX))) (G.cfgT U₀)))
             (pairConfig G.T' (restrictPair G.T' (cube0 G.S' G.n (imgIdx hmM hvd hdN hdN' k hkX)) (G.cfgT UY)
-              (current (aC G.T') hG (G.cfgT UY)))) μ (G.τ.map x) =
+              (current (aC G.T') hG (G.cfgT UY)))) (G.τ.σ μ) (G.τ.map x) =
           derivedMinimiser G.S hG Q.P Q.mc (G.n + 1) G.hjk Q.mc_le Q.m₁_le (cube0 G.S G.n k)
             (supportedConfigValue G.T (fineSet G.T (cube0 G.S G.n k))
               (restrictSupport G.T (fineSet G.T (cube0 G.S G.n k)) U₀))

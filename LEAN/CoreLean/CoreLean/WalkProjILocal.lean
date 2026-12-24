@@ -8,7 +8,11 @@ of `LQ'^*_□C_□Q'_□G'_□`.
 
 * `PT_BB`.
 -/
-import CoreLean.WalkProjIII
+module
+
+public import CoreLean.WalkProjIII
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

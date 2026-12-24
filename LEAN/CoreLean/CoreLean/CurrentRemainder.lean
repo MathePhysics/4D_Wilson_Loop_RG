@@ -9,7 +9,11 @@ the rule of Leibniz gives `‖(D^*_{𝐔,ν}[A_ν, A_μ])(x)‖ ≤ 12m₀m₁` 
 `eq:curvature-product` at the plaquettes of `st(b)` this gives (`norm_remainder_le`)
 `‖𝐅(b)‖ ≤ 54√Nm₀|a|⁻²ω + 108m₀m₁ + 72m₀³ + 10|a|⁻¹T`.
 -/
-import CoreLean.CurvatureProduct
+module
+
+public import CoreLean.CurvatureProduct
+
+@[expose] public section
 
 open NormedSpace Matrix
 open scoped Matrix.Norms.L2Operator

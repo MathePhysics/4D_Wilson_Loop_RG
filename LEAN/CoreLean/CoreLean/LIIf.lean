@@ -1,4 +1,8 @@
-import CoreLean.LIIe
+module
+
+public import CoreLean.LIIe
+
+@[expose] public section
 
 /-! # `lem:layer-pair`(ii), LIIf: the uniform uniqueness of the Landau correction
 

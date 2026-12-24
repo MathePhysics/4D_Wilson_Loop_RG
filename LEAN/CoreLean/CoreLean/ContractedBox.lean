@@ -1,4 +1,8 @@
-import CoreLean.ContractedGeometry
+module
+
+public import CoreLean.ContractedGeometry
+
+@[expose] public section
 
 /-!
 # The cubes of a grid which meet a small closed ball are wall-connected

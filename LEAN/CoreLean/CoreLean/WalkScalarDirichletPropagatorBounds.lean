@@ -1,9 +1,13 @@
-import CoreLean.WalkDirichletSharedBounds
-import CoreLean.WalkScalarDirichletMixedChain
-import CoreLean.WalkScalarDirichletCutoffSupport
-import CoreLean.WalkScalarDirichletHolderEval
-import CoreLean.WalkVectorDirichletSecondApproxL2
-import CoreLean.PropagatorsCor
+module
+
+public import CoreLean.WalkDirichletSharedBounds
+public import CoreLean.WalkScalarDirichletMixedChain
+public import CoreLean.WalkScalarDirichletCutoffSupport
+public import CoreLean.WalkScalarDirichletHolderEval
+public import CoreLean.WalkVectorDirichletSecondApproxL2
+public import CoreLean.PropagatorsCor
+
+@[expose] public section
 
 /-! Summing the scalar Dirichlet walk bounds at the compressed inverse. -/
 
@@ -108,7 +112,7 @@ private theorem reverseWalk_list {Q : Type*} {n : ℕ} (w : Q × (Fin n → Q)) 
     simp only [List.getElem_ofFn, List.length_ofFn]
     exact congrArg (e w) (Fin.ext (by simp [Fin.rev]))
 
-private theorem lastCube_eq_getLast {Q : Type*} (q : Q) (l : List Q) :
+theorem lastCube_eq_getLast {Q : Type*} (q : Q) (l : List Q) :
     WalksG.lastCube q l = (q :: l).getLast (List.cons_ne_nil _ _) := by
   induction l generalizing q with
   | nil => rfl

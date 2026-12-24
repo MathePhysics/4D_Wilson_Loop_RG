@@ -1,4 +1,10 @@
-import Mathlib
+module
+
+public import CoreLean.TacticBase
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.Normed.Operator.Bilinear
+
+@[expose] public section
 
 /-! # Bilinear forms in the values at two bonds
 

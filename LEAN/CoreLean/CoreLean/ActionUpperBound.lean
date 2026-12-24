@@ -1,5 +1,9 @@
-import CoreLean.ActionUpper
-import CoreLean.ActionQuadratic
+module
+
+public import CoreLean.ActionUpper
+public import CoreLean.ActionQuadratic
+
+@[expose] public section
 
 /-! # The upper bound of the polarisation of the action
 

@@ -1,4 +1,8 @@
-import CoreLean.MW2f2
+module
+
+public import CoreLean.MW2f2
+
+@[expose] public section
 
 /-! # `lem:minimiser-walks`(iv): the covariance of `𝖢^{(2)}` under complex gauge transformations, in the charts
 
@@ -79,7 +83,7 @@ lemma Bseq_gauge_step_chart (U : Config N (nn h m k 0)) (u : Site (nn h m k 0) �
     ∀ᶠ B0 in 𝓝 (0 : Form1 N (nn h m k 0)),
       Bseq h m k (fun _ => True) logM (U.gauge u) (AdF1 u B0) (j + 1) κ y =
         Ad (u (SFCov.ups h m k (j + 1) y)) (Bseq h m k (fun _ => True) logM U B0 (j + 1) κ y) := by
-  have hn := nn_ge h m k j hjk
+  have hn := CoreLean.MultiscaleAverages.four_mul_add_two_le_nn h m k j hjk
   rw [SFCov.Mpow_gauge h m k U u j hjk.le] at hgu1 hgu2
   have hrel := (relLog_gauge_eventually_chart (u ∘ SFCov.ups h m k j) hg1 hg2 hgu1 hgu2).comp_tendsto
     (restrictF_Bseq_tendsto h m k U j (up h m k j y) κ han)

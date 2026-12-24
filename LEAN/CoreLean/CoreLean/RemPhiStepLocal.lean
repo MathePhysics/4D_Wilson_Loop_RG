@@ -1,14 +1,18 @@
-import CoreLean.RemPhiCube
-import CoreLean.CubicNorms
+module
+
+public import CoreLean.RemPhiCube
+public import CoreLean.CubicNorms
+
+@[expose] public section
 
 /-! # `Φ_□` reads the configuration and the form on `Y_c(□)`
 
 `lem:remainder-local`(ii): `Φ_□(𝐀) = Σ_pζ_□(x_p)(a(e^{ia₀𝐀}𝐔(∂p)) − a(𝐔(∂p)))` reads `𝐔` and `𝐀` at the bonds of the
 plaquettes `p` with `ζ_□(x_p) ≠ 0` (`phiBox_congr_UA`), whose corners `x`, `x + e_μ`, `x + e_ν`, `x + e_μ + e_ν` lie
-within `a₀` of `x` (`dinf_add_two`, `dist_ef_add_two`), hence in the cells of `Y_c(□)` (`corner_near`,
+within `a₀` of `x` (`dinf_add_two`, `dist_ef_diag`), hence in the cells of `Y_c(□)` (`corner_near`,
 `mem_stepCells_of_near`). So `Φ_□` agrees for two pairs `(𝐔, 𝐀)` which agree at the bonds with both ends in `Y_c(□)`
 (`phiBox_step_local`).
-* `dinf_add_two`, `dist_ef_add_two`, `phiBox_congr_UA`, `phiBox_step_local`. -/
+* `dinf_add_two`, `dist_ef_diag`, `phiBox_congr_UA`, `phiBox_step_local`. -/
 
 open Metric
 
@@ -38,15 +42,6 @@ namespace StepCubes
 open Lattices SeqDom SequenceAverages
 
 variable {N : ℕ} [NeZero N] (S : SeqDom)
-
-lemma dist_ef_add_two (x : Site (SequenceAverages.N0 S)) {μ ν : Fin 4} (h : μ ≠ ν) :
-    dist (S.ef (x + unit _ μ + unit _ ν)) (S.ef x) ≤ a0 S := by
-  rw [dist_eq_norm]
-  show ‖emb S.L S.k S.mT (x + unit _ μ + unit _ ν) - emb S.L S.k S.mT x‖ ≤ eta S.L S.k
-  rw [norm_emb_sub S.Lpos (N0_eq S)]
-  have h1 : (Blocks.dinf (x + unit _ μ + unit _ ν) x : ℝ) ≤ 1 := by exact_mod_cast dinf_add_two x h
-  have := eta_pos (k := S.k) S.Lpos
-  nlinarith
 
 end StepCubes
 
@@ -110,7 +105,7 @@ theorem phiBox_step_local [NeZero (SequenceAverages.N0 S)] (hM6 : 6 ≤ S.L ^ S.
   have h0 := hin x x hζ (by rw [dist_self]; exact (a0_pos S).le)
   have hμ := hin x _ hζ (WalkFamilies.dist_ef_add_unit x μ)
   have hν := hin x _ hζ (WalkFamilies.dist_ef_add_unit x ν)
-  have hμν' := hin x _ hζ (dist_ef_add_two S x hne)
+  have hμν' := hin x _ hζ (CoreLean.WalkFamilies.dist_ef_diag S x hne)
   have hνμ : S.ef (x + unit _ ν + unit _ μ) ∈ ⋃ c ∈ stepCells S n k, cell (stepSide S n) c := by
     rw [add_right_comm]; exact hμν'
   obtain ⟨u1, a1⟩ := hUA μ x h0 hμ

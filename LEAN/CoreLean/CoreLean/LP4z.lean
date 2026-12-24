@@ -1,4 +1,8 @@
-import CoreLean.LP4y
+module
+
+public import CoreLean.LP4y
+
+@[expose] public section
 
 /-! # `lem:layer-pair`(iv), LP4z: the transports of `𝖲_□` at `e^{ia₀H}U_b`
 

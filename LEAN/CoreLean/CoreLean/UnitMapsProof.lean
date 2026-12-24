@@ -1,5 +1,9 @@
-import CoreLean.UnitLatticeStatements
-import CoreLean.RetainedMeanTransportCovariance
+module
+
+public import CoreLean.UnitLatticeStatements
+public import CoreLean.RetainedMeanTransportCovariance
+
+@[expose] public section
 
 /-! # The proof of `lem:unit-maps`
 
@@ -111,7 +115,7 @@ theorem um_bondHyp (G : GaugeGroup N) (hGc : IsClosed G.mats) (h : ℕ) {rM : �
     GaugeGroup.opNorm_Ad (hu z hz.1) _
   refine ⟨A, hA', hu, hu0, hsum, by omega, hu, hu0, fun ν z hz => ?_, ?_, fun ν z hz => ?_⟩
   · rw [psiForm_of_bond hz]
-    exact psi_mem hLI (AverageHolo.Ad_lieC (hu z hz.1) (hXb ν z hz).1)
+    exact psi_mem hLI (CoreLean.GaugeGroup.Ad_mem_lieC_of_mem (hu z hz.1) (hXb ν z hz).1)
       (GaugeGroup.lie_subset_lieC (hA' ν z hz).1) (by
         rw [hAdX ν z hz]; have := (hXb ν z hz).2; have := (hA' ν z hz).2.1; linarith)
   · have htwo : 2 * a = r0 h rM ^ 2 / (32 * Lr h ^ 3) := by rw [ha]; field_simp; ring
@@ -476,7 +480,7 @@ lemma unitLog_cov {h : ℕ} (hn : 4 * h + 2 ≤ n) {y : Site n} {μ : Fin 4} {V 
       w y * (avgM (moveC V B) y μ h * (avgM V y μ h)⁻¹) * (w y)⁻¹ := by group
   rw [eU, show ((w y * (avgM (moveC V B) y μ h * (avgM V y μ h)⁻¹) * (w y)⁻¹ : GLN) : Mat) =
       Ad (w y) (((avgM (moveC V B) y μ h * (avgM V y μ h)⁻¹ : GLN)) : Mat) by simp only [Ad, Units.val_mul],
-    LogM_conj, Ad_smul]
+    CoreLean.LogM_Ad, Ad_smul]
 
 /-- **`L·Q̃` and `C̃` are covariant** (from `unitLog_cov` by differentiation at `0`). -/
 lemma LQt_Ct_cov {h : ℕ} (hn : 4 * h + 2 ≤ n) {y : Site n} {μ : Fin 4} {V V'' : Config N n}
@@ -570,7 +574,7 @@ lemma btil_cov {h : ℕ} (hn : 4 * h + 2 ≤ n) {w' : Site n} {V V'' : Config N 
     rw [eU, show ((w w' * (RelativeAverage.trans (moveC V B') w' h x * (RelativeAverage.trans V w' h x)⁻¹) *
         (w w')⁻¹ : GLN) : Mat) = Ad (w w') (((RelativeAverage.trans (moveC V B') w' h x *
           (RelativeAverage.trans V w' h x)⁻¹ : GLN)) : Mat) by simp only [Ad, Units.val_mul],
-      LogM_conj, Ad_smul]
+      CoreLean.LogM_Ad, Ad_smul]
   have hl : fderiv ℂ ((bFun V'' w' h x) ∘ (AdFL w)) 0 = (fderiv ℂ (bFun V'' w' h x) 0).comp (AdFL w) := by
     have hd0 : HasFDerivAt (bFun V'' w' h x) (fderiv ℂ (bFun V'' w' h x) 0) (AdFL w 0) := by
       rw [h0]; exact (bFun_differentiableAt hg'' x).hasFDerivAt

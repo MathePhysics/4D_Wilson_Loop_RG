@@ -1,6 +1,10 @@
-import CoreLean.PolarisationChart
-import CoreLean.RetainedRegularTerms
-import CoreLean.RetainedSupportOrbit
+module
+
+public import CoreLean.PolarisationChart
+public import CoreLean.RetainedRegularTerms
+public import CoreLean.RetainedSupportOrbit
+
+@[expose] public section
 
 /-! # The minimal sequence of `𝕋` and the sequence `fullSeq`
 
@@ -121,7 +125,7 @@ theorem baseBounds_iff_regular {α : ℝ} (hα : 0 ≤ α) (U : Config N (Sequen
     by_cases hμν : μ = ν
     · subst hμν
       have hp : plaq U μ μ x = 1 := LatticePaths.plaq_self μ x
-      rw [hp, Units.val_one, sub_self, RegularAverages.hs_zero']
+      rw [hp, Units.val_one, sub_self, CoreLean.SupportCont.hs_zero]
       positivity
     · obtain ⟨p1, p2, p3, p4⟩ := hP
       exact h1 μ ν x hμν ⟨(hΩ i _).1 p1, (hΩ i _).1 p2, (hΩ i _).1 p3, (hΩ i _).1 p4⟩

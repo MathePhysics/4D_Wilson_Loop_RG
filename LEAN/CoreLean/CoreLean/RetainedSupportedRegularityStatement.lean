@@ -1,6 +1,10 @@
-import CoreLean.RetainedSupportCovariance
-import CoreLean.RetainedSupportInner
-import CoreLean.RetainedMinimiserRegularStatement
+module
+
+public import CoreLean.RetainedSupportCovariance
+public import CoreLean.RetainedSupportInner
+public import CoreLean.RetainedMinimiserRegularStatement
+
+@[expose] public section
 
 /-! Critical regularity and covering cubes of the variational problem on a support. -/
 

@@ -1,4 +1,8 @@
-import CoreLean.GridProd3
+module
+
+public import CoreLean.GridRDtrans
+
+@[expose] public section
 
 /-! # Linked walks under grid maps
 
@@ -31,11 +35,11 @@ theorem GridMap.cen_fix_iff {S S' : SeqDom} {n : ℕ} {X : Set (Site (SequenceAv
   -- the common offset of the two centres, coordinate by coordinate
   have key : ∀ μ, ∃ t : ℤ, -(Blocks.half S.L j : ℤ) ≤ t ∧ t ≤ (Blocks.half S.L j : ℤ) ∧
       Blocks.cen S.L j x μ = x μ + (t : ZMod (SequenceAverages.N0 S)) ∧
-      Blocks.cen S.L j (τ.map x) μ = τ.map x μ + (t : ZMod (SequenceAverages.N0 S')) := by
+      Blocks.cen S.L j (τ.map x) (τ.σ μ) = τ.map x (τ.σ μ) + (t : ZMod (SequenceAverages.N0 S')) := by
     intro μ
     have hmod := τ.val_modEq hjM hjN hjN' hx μ
-    have hr : ((τ.map x μ).val + Blocks.half S.L j) % S.L ^ j = ((x μ).val + Blocks.half S.L j) % S.L ^ j := by
-      have h1 : (((τ.map x μ).val + Blocks.half S.L j : ℕ) : ℤ) ≡ (((x μ).val + Blocks.half S.L j : ℕ) : ℤ)
+    have hr : ((τ.map x (τ.σ μ)).val + Blocks.half S.L j) % S.L ^ j = ((x μ).val + Blocks.half S.L j) % S.L ^ j := by
+      have h1 : (((τ.map x (τ.σ μ)).val + Blocks.half S.L j : ℕ) : ℤ) ≡ (((x μ).val + Blocks.half S.L j : ℕ) : ℤ)
           [ZMOD (S.L ^ j : ℕ)] := by
         push_cast
         exact Int.ModEq.add_right _ hmod
@@ -49,7 +53,7 @@ theorem GridMap.cen_fix_iff {S S' : SeqDom} {n : ℕ} {X : Set (Site (SequenceAv
       rw [cen1_eq_add, ← hrd, htd]
       push_cast
       ring
-    · show Blocks.cen1 S.L j (τ.map x μ) = _
+    · show Blocks.cen1 S.L j (τ.map x (τ.σ μ)) = _
       rw [cen1_eq_add, hr, ← hrd, htd]
       push_cast
       ring
@@ -60,7 +64,8 @@ theorem GridMap.cen_fix_iff {S S' : SeqDom} {n : ℕ} {X : Set (Site (SequenceAv
     exact Int.eq_zero_of_abs_lt_dvd hd (abs_lt.2 ⟨by omega, by omega⟩)
   constructor
   · intro h
-    funext μ
+    funext μ'
+    obtain ⟨μ, rfl⟩ := τ.σ.surjective μ'
     obtain ⟨t, ht1, ht2, h1, h2⟩ := key μ
     have h0 : (t : ZMod (SequenceAverages.N0 S)) = 0 := by
       have := congrFun h μ
@@ -71,7 +76,7 @@ theorem GridMap.cen_fix_iff {S S' : SeqDom} {n : ℕ} {X : Set (Site (SequenceAv
     funext μ
     obtain ⟨t, ht1, ht2, h1, h2⟩ := key μ
     have h0 : (t : ZMod (SequenceAverages.N0 S')) = 0 := by
-      have := congrFun h μ
+      have := congrFun h (τ.σ μ)
       rw [h2] at this
       linear_combination this
     rw [h1, hz _ t hh' ht1 ht2 h0, Int.cast_zero, add_zero]
@@ -122,7 +127,7 @@ lemma walk_cube_good {RW : ℕ} {ω : RWalk G.hD RW} (hω : ω.X ⊆ G.X) {c : C
 lemma mem_detB_iff {x : Site (SequenceAverages.N0 G.T)} (hx : x ∈ G.X) :
     x ∈ SmallFieldBlocks.detB G.T.toDomSeq ↔ G.τ.map x ∈ SmallFieldBlocks.detB G.T'.toDomSeq := by
   have hkT : G.n ≤ G.T.k := by have := G.hjk; show G.n ≤ G.S.k; omega
-  have hsc : G.T.toDomSeq.sc x ≤ G.n := sc_walkSeq_le G.S G.mw G.hmw G.hC x
+  have hsc : G.T.toDomSeq.sc x ≤ G.n := CoreLean.GridMaps.walkSeq_sc_le G.S G.mw G.hmw G.hC x
   have hodd : 2 * Blocks.half G.T.L (G.T.toDomSeq.sc x) + 1 = G.T.L ^ G.T.toDomSeq.sc x := Blocks.two_half_add_one G.T.L_odd _
   have hN := G.hsm40
   have hN0' := G.hsm40'

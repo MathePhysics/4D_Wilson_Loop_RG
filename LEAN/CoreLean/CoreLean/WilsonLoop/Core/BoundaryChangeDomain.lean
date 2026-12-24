@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.BoundaryChange
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.DiffeomorphOn
+module
+
+public import CoreLean.WilsonLoop.Core.BoundaryChange
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.DiffeomorphOn
+
+@[expose] public section
 
 /-!
 # The domains of the change of variables near the boundary — `prop:boundary-change`(ii)

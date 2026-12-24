@@ -1,7 +1,11 @@
-import CoreLean.MeanTransports
-import CoreLean.WilsonLoop.GaugeGroup.Logarithm
-import CoreLean.WilsonLoop.GaugeGroup.LieSubspace
-import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Exponential
+module
+
+public import CoreLean.MeanTransports
+public import CoreLean.WilsonLoop.GaugeGroup.Logarithm
+public import CoreLean.WilsonLoop.GaugeGroup.LieSubspace
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Exponential
+
+@[expose] public section
 
 /-!
 # The mean of elements of the gauge group — `lem:group-mean`, the clause on `G`
@@ -78,7 +82,7 @@ namespace IsLogRadius
 theorem psi_mem_lie (hr : G.IsLogRadius r) {X Y : Mat} (hX : X ∈ G.lie) (hY : Y ∈ G.lie)
     (h : ‖X‖ + ‖Y‖ ≤ r) : psi X Y ∈ G.lie := by
   have hnorm {A : Mat} (hA : A ∈ G.lie) : ‖((expU (Complex.I • A) : GLN) : Mat) - 1‖ ≤ ‖A‖ := by
-    rw [expU_val, ← norm_I_smul' A]
+    rw [expU_val, ← CoreLean.norm_I_smul A]
     exact NormedSpace.norm_exp_sub_one_le_of_mem_skewAdjoint
       (Complex.I_smul_mem_skewAdjoint_iff_isSelfAdjoint.2 hA.1)
   set W := expU (Complex.I • X) * expU (Complex.I • Y)

@@ -11,10 +11,14 @@
 * `RD_bounds` ((iv)): `‖ϖD^*A‖ ≤ 8E_L‖A‖`, `‖ϖRD^*A‖ ≤ Λ_R‖A‖` with `Λ_R = 8E_L(1 + B_g)`, and
   `‖ϖλ‖, ‖ϖ∇λ‖ ≤ B_gΛ_R‖A‖`.
 -/
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Linarith
-import Mathlib.Data.Real.Basic
-import Mathlib.Order.Basic
+module
+
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Data.Real.Basic
+public import Mathlib.Order.Basic
+
+@[expose] public section
 
 noncomputable section
 

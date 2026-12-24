@@ -1,5 +1,9 @@
-import CoreLean.RetainedLandauOperatorsCurrent
-import CoreLean.RetainedLandauOperatorsWeightedPair
+module
+
+public import CoreLean.RetainedLandauOperatorsCurrent
+public import CoreLean.RetainedLandauOperatorsWeightedPair
+
+@[expose] public section
 
 /-! Assembly of the four Landau clauses at a retained pair. -/
 

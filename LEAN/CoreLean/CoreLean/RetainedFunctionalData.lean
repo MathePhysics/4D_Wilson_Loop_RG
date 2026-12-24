@@ -1,5 +1,9 @@
-import CoreLean.PairConcrete
-import CoreLean.SeqDomFine
+module
+
+public import CoreLean.PairConcrete
+public import CoreLean.SeqDomFine
+
+@[expose] public section
 
 /-!
 # The pair of the supported operators

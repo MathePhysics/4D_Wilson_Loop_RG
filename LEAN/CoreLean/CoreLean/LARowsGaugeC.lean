@@ -1,4 +1,8 @@
-import CoreLean.RemCentralGauge
+module
+
+public import CoreLean.RemCentralGauge
+
+@[expose] public section
 
 /-! # The covariance of the rows of the constraint field under complex gauge transformations
 
@@ -201,7 +205,7 @@ theorem rows_quad_gauge_C {N : ℕ} [NeZero N] (G : GaugeGroup N) (hGc : IsClose
     hA hAs hAs2
   have hgA : ∀ ν z, ((g : ℂ) • A) ν z ∈ G.lieC := fun ν z => (G.lieCSubmodule hG).smul_mem _ (hA ν z)
   have hsm : (g : ℂ) • AdF (u ∘ SFCov.ups (hS S) S.mT S.k n) A = AdF (u ∘ SFCov.ups (hS S) S.mT S.k n) ((g : ℂ) • A) :=
-    (AdF_smul _ _ _).symm
+    (CoreLean.RetainedUnit.AdF_smul_form _ _ _).symm
   funext cv
   show rowsQ S n mw hmw hC hG cset bset rM g ((Quad.move U v).gauge u) (AdF (u ∘ SFCov.ups (hS S) S.mT S.k n) A)
       cv.val = Ad (u (LayerBump.initialFine (walkSeq S n mw hmw hC) cv.val)) (rowsQ S n mw hmw hC hG cset bset rM g (Quad.move U v) A cv.val)

@@ -1,5 +1,9 @@
-import CoreLean.PairDirichletLevelData
-import CoreLean.PairDirichletGaugeProjection
+module
+
+public import CoreLean.PairDirichletLevelData
+public import CoreLean.PairDirichletGaugeProjection
+
+@[expose] public section
 
 /-! Inverting the supported vector operator with both corrections. -/
 
@@ -204,11 +208,11 @@ theorem retained_dirichlet_G1_of_weighted_corrections {G : GaugeGroup N} (hG : G
     hGreen
 
 
-private def dirichletGaugeValueCoefficient (S : SeqDom) (ρ B C : ℝ) : ℝ :=
+def dirichletGaugeValueCoefficient (S : SeqDom) (ρ B C : ℝ) : ℝ :=
   1 + B * (1 + B) * (4 * C * (S.L : ℝ)^2 *
     Real.exp ((2 * (Real.log S.L / RM) + ρ) * (S.L + 4)))
 
-private def dirichletGaugeGreenCoefficient (S : SeqDom) (ρ B C Bβ B'₀ c α : ℝ) : ℝ :=
+def dirichletGaugeGreenCoefficient (S : SeqDom) (ρ B C Bβ B'₀ c α : ℝ) : ℝ :=
   let Zβ := 2 ^ 15 * (S.L : ℝ)^2
   let Bcut := (1 + C * Zβ) * (S.L : ℝ)^2 + C^2 * (S.L : ℝ)^3
   let H := (S.L : ℝ) ^ (4 : ℝ) * (Bβ * (1 + Zβ)) * c

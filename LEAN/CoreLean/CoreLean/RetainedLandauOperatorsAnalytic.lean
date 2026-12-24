@@ -1,4 +1,8 @@
-import CoreLean.PairDirichletBackgroundOperatorAnalytic
+module
+
+public import CoreLean.PairDirichletBackgroundOperatorAnalytic
+
+@[expose] public section
 
 /-! Joint analyticity of the retained Landau operators in the wide chart. -/
 

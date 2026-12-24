@@ -1,5 +1,9 @@
-import CoreLean.RetainedComparisonCritical
-import CoreLean.WilsonLoop.Core.RetainedSupportUniv
+module
+
+public import CoreLean.RetainedComparisonCritical
+public import CoreLean.WilsonLoop.Core.RetainedSupportUniv
+
+@[expose] public section
 
 /-!
 # Regular and critical configurations of two sequences on one torus — `prop:comparison`(i)

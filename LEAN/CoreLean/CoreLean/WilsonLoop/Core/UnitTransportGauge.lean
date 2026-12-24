@@ -1,5 +1,10 @@
-import CoreLean.RelativeAverageGaugeDir
-import CoreLean.RetainedUnitPairSum
+module
+
+public import CoreLean.RelativeAverageGaugeDir
+public import CoreLean.RetainedUnitPairSum
+public import Mathlib.RingTheory.PicardGroup
+
+@[expose] public section
 
 /-!
 # The linear parts of the transports on the gauge directions

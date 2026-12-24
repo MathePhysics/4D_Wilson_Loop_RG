@@ -1,4 +1,8 @@
-import CoreLean.VW3c6
+module
+
+public import CoreLean.VW3c6
+
+@[expose] public section
 
 /-! # `lem:vertex-walks`, term (c): `𝓜_□λ = (i[K, h_□²λ], i[ψ, h_□²λ], ½m̃(h_□²λ))`
 

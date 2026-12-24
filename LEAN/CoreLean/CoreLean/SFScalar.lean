@@ -15,7 +15,11 @@ bound `η` of `lem:sf-decay`), and with `Ω₁ ⊂ Ω_D`.
   `|(Δ_𝐔G'λ)(x)| ≤ C_Δe^{-(7/8)δ₁d}Λ` at `x ∈ Ω_D`, with the Hilbert–Schmidt norms of the values (which bound the
   operator norms).
 -/
-import CoreLean.SFScalarBounds
+module
+
+public import CoreLean.SFScalarBounds
+
+@[expose] public section
 
 open Finset Matrix
 open scoped Matrix.Norms.L2Operator

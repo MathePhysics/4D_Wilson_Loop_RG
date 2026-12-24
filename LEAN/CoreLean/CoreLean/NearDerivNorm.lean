@@ -1,5 +1,9 @@
-import CoreLean.NearDerivCauchy
-import CoreLean.NearDerivField
+module
+
+public import CoreLean.NearDerivCauchy
+public import CoreLean.NearDerivField
+
+@[expose] public section
 
 /-! # `prop:near-derivatives`: the norm `‖·‖_X` as a supremum of linear expressions
 

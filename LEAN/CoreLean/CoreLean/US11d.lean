@@ -1,4 +1,8 @@
-import CoreLean.US11c
+module
+
+public import CoreLean.US11c
+
+@[expose] public section
 
 /-! # `lem:unit-second-entry`, US11d: the family of the terms of the current, its hypotheses discharged
 

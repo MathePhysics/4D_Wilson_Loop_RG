@@ -1,5 +1,9 @@
-import CoreLean.DomainPair8
-import CoreLean.LAPairDef
+module
+
+public import CoreLean.DomainPair8
+public import CoreLean.LAPairDef
+
+@[expose] public section
 
 /-! # A chart of the restriction of a representative in the sequence localised to `Y`
 

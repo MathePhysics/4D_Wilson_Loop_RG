@@ -1,6 +1,10 @@
-import CoreLean.NearHolo
-import CoreLean.NearRep
-import CoreLean.NearLocal
+module
+
+public import CoreLean.NearHolo
+public import CoreLean.NearRep
+public import CoreLean.NearLocal
+
+@[expose] public section
 
 /-! # `lem:near-data-differences`: the average as a function of the field
 
@@ -109,7 +113,7 @@ theorem nearF_facts (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)
     intro i μ ν x _ _
     rw [hone, zero_mul]
     exact le_of_eq (by rw [show (fun _ _ => (1 : Matˣ)) = (RelativeAverage.oneC (N := N)) from rfl,
-      LevelsBridge.plaq_oneC, Units.val_one, sub_self, RegularAverages.hs_zero'])
+      LevelsBridge.plaq_oneC, Units.val_one, sub_self, CoreLean.SupportCont.hs_zero])
   have hone' : ∀ b, nearOne S Q n k j hj b ∈ G.carrier := fun b => by
     rw [show nearOne S Q n k j hj b = 1 from rfl]; exact G.carrier.one_mem
   have hL1 : ((nearT S Q n k j hj).L : ℝ) * s ≤ c₁ := hLs.trans (min_le_left _ _)

@@ -1,5 +1,9 @@
-import CoreLean.RetainedFluctuationPropagatorDivergence
-import CoreLean.RetainedFluctuationPropagatorBoundsAssembly
+module
+
+public import CoreLean.RetainedFluctuationPropagatorDivergence
+public import CoreLean.RetainedFluctuationPropagatorBoundsAssembly
+
+@[expose] public section
 
 /-! The weighted response to the gauge term of the fluctuation projection. -/
 

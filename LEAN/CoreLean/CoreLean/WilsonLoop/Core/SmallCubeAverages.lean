@@ -1,7 +1,11 @@
-import CoreLean.UnitLocalFieldProof
-import CoreLean.WilsonLoop.Core.ConeAveragesInBall
-import CoreLean.WilsonLoop.Core.LoopsInBox
-import CoreLean.WilsonLoop.Core.RegionBoxBonds
+module
+
+public import CoreLean.UnitLocalFieldProof
+public import CoreLean.WilsonLoop.Core.ConeAveragesInBall
+public import CoreLean.WilsonLoop.Core.LoopsInBox
+public import CoreLean.WilsonLoop.Core.RegionBoxBonds
+
+@[expose] public section
 
 /-!
 # The averages of a configuration small on a cube take the first branch

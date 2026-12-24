@@ -1,8 +1,12 @@
-import CoreLean.WilsonLoop.Core.CriticalCovariance
-import CoreLean.WilsonLoop.Core.CriticalExistence
-import CoreLean.WilsonLoop.Core.CriticalMinimality
-import CoreLean.WilsonLoop.Core.CriticalRegular
-import CoreLean.WilsonLoop.Core.CubeCollar
+module
+
+public import CoreLean.WilsonLoop.Core.CriticalCovariance
+public import CoreLean.WilsonLoop.Core.CriticalExistence
+public import CoreLean.WilsonLoop.Core.CriticalMinimality
+public import CoreLean.WilsonLoop.Core.CriticalRegular
+public import CoreLean.WilsonLoop.Core.CubeCollar
+
+@[expose] public section
 
 /-!
 # The minimal orbit — `thm:minimiser` and `thm:support` of the Core

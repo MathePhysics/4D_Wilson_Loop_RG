@@ -1,5 +1,9 @@
-import CoreLean.PairDirichletSecondOperators
-import CoreLean.PropagatorsCorTheorem
+module
+
+public import CoreLean.PairDirichletSecondOperators
+public import CoreLean.PropagatorsCorTheorem
+
+@[expose] public section
 
 /-! Joint analyticity of the physical operators at a retained pair. -/
 namespace CoreLean.WalkLocal

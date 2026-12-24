@@ -1,5 +1,9 @@
-import CoreLean.WalkDirichletProjectionExteriorInput
-import CoreLean.WalkDirichletProjectionVectorBridge
+module
+
+public import CoreLean.WalkDirichletProjectionExteriorInput
+public import CoreLean.WalkDirichletProjectionVectorBridge
+
+@[expose] public section
 
 /-! Directed kernel bounds for the vector projection difference. -/
 

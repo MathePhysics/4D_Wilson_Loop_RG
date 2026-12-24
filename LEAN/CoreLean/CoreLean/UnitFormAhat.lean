@@ -1,4 +1,8 @@
-import CoreLean.UnitFormData
+module
+
+public import CoreLean.UnitFormData
+
+@[expose] public section
 
 /-! # `lem:unit-form-walks`, (UF3c): the operator `Â` of the form on the data
 

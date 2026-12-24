@@ -1,6 +1,10 @@
-import CoreLean.RetainedTripleRegionalChart
-import CoreLean.RetainedTripleGradientSupport
-import CoreLean.RetainedLinearisingLieFixedPoint
+module
+
+public import CoreLean.RetainedTripleRegionalChart
+public import CoreLean.RetainedTripleGradientSupport
+public import CoreLean.RetainedLinearisingLieFixedPoint
+
+@[expose] public section
 
 /-! The joint relative constraint map for the physical lift of a triple. -/
 

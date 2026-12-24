@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.Core.TorusLatticesPatches
+module
+
+public import CoreLean.WilsonLoop.Core.TorusLatticesPatches
+
+@[expose] public section
 
 /-!
 # The dilation of the continuum torus — rescaling `(ℝ/pℤ)⁴` onto `(ℝ/qℤ)⁴`

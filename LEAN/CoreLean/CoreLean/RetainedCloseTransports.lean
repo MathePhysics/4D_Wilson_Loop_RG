@@ -1,6 +1,10 @@
-import CoreLean.CloseTransports
-import CoreLean.AxialFamilies
-import CoreLean.BlockHolonomiesII
+module
+
+public import CoreLean.CloseTransports
+public import CoreLean.AxialFamilies
+public import CoreLean.BlockHolonomiesII
+
+@[expose] public section
 
 /-! The canonical mean transports of close real configurations on one block. -/
 

@@ -1,6 +1,10 @@
-import CoreLean.LocalUnitsCommutator
-import CoreLean.LocalUnitsConstraint
-import CoreLean.RetainedVectorCommutatorPointwise
+module
+
+public import CoreLean.LocalUnitsCommutator
+public import CoreLean.LocalUnitsConstraint
+public import CoreLean.RetainedVectorCommutatorPointwise
+
+@[expose] public section
 
 /-! # `lem:local-units`(iii): the constraint commutator with the kernel bound at the boxes through the bond
 

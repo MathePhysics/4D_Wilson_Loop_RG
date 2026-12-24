@@ -1,7 +1,11 @@
-import CoreLean.RetainedLandauDivergenceInverse
-import CoreLean.RetainedCriticalCurrentTorus
-import CoreLean.NearbyCriticalArith
-import CoreLean.MovedPlaquette
+module
+
+public import CoreLean.RetainedLandauDivergenceInverse
+public import CoreLean.RetainedCriticalCurrentTorus
+public import CoreLean.NearbyCriticalArith
+public import CoreLean.MovedPlaquette
+
+@[expose] public section
 
 /-! Plaquette and current bounds for a small real move from a regular field. -/
 
@@ -59,7 +63,7 @@ theorem nearbyCritical_moved_plaquettes {G : GaugeGroup N} (hG : G.LieInput) (S 
   rw [← hW]
   by_cases hDir : i = ν
   · subst ν
-    rw [plaq_self, Units.val_one, sub_self, RegularAverages.hs_zero']
+    rw [plaq_self, Units.val_one, sub_self, CoreLean.SupportCont.hs_zero]
     positivity
   have hLoc : PlaqIn (S.ef ⁻¹' S.Ω j) i ν x :=
     ⟨S.mem_toDomSeq_Ω.mp hx.1, S.mem_toDomSeq_Ω.mp hx.2.1, S.mem_toDomSeq_Ω.mp hx.2.2.1,

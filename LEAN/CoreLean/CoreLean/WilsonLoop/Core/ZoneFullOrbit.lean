@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.ZoneChartOrbit
-import CoreLean.ZoneFull
+module
+
+public import CoreLean.WilsonLoop.Core.ZoneChartOrbit
+public import CoreLean.ZoneFull
+
+@[expose] public section
 
 /-!
 # The minimal configurations of the full torus sequence form one orbit

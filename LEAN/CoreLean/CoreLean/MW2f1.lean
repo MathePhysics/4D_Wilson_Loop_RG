@@ -1,4 +1,8 @@
-import CoreLean.MW2e11
+module
+
+public import CoreLean.MW2e11
+
+@[expose] public section
 
 /-! # `lem:minimiser-walks`(iv): the locality (W2) of a term `Δ^{(2)}_κ`
 

@@ -1,6 +1,10 @@
-import CoreLean.RetainedMinimalOrbitGauge
-import CoreLean.RetainedCriticalRegularSolution
-import CoreLean.RetainedNearbyCritical
+module
+
+public import CoreLean.RetainedMinimalOrbitGauge
+public import CoreLean.RetainedCriticalRegularSolution
+public import CoreLean.RetainedNearbyCritical
+
+@[expose] public section
 
 /-! Comparison in the exact affine slice of the final truncation. -/
 namespace CoreLean.RetainedVariational

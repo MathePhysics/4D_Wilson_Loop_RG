@@ -1,13 +1,14 @@
-import CoreLean.LAStepRep
-import CoreLean.LAPairBg
-import CoreLean.LAPairBgCube
-import CoreLean.LAPairBounds
-import CoreLean.LABgCons
-import CoreLean.LAK3Top
-import CoreLean.LAVIl
-import CoreLean.LAIIFC1
-import CoreLean.RetainedStepMinimiser
-import CoreLean.P3B2
+module
+
+public import CoreLean.RetainedStepMinimiser
+public import CoreLean.P3B2
+public import CoreLean.LAStepRep
+public import CoreLean.LABgCons
+public import CoreLean.LAVIl
+public import CoreLean.LAPairBounds
+public import CoreLean.LAK3Top
+
+@[expose] public section
 
 /-! # The potentials of the pairs of the step at the background
 
@@ -311,7 +312,7 @@ theorem pair_bg :
   · -- the second entries
     intro μ x hx
     have hx' : RetainedSmallField.IsInteriorBond 𝒢.S (fineSet 𝒢.S Z) μ x :=
-      RetainedSmallField.isInteriorBond_mono 𝒢.S (fun y hy => hYZ hy) hx
+      CoreLean.RetainedSmallField.interior_mono 𝒢.S (fun y hy => hYZ hy) hx
     have h3 := WalkFamilies.q1_current_interior hG 𝒢.S (𝒢.bg Z) c.Ux c.K c.ψ c.p c.div μ x hx'
     have h4 : formValue 𝒢.S Z (𝒢.bg Z).2 μ x = current (aC 𝒢.S) hG 𝒢.D.U μ x := dite_eq_left hx'.1
     have h5 : Ds2 (aC 𝒢.S) (pairConfig 𝒢.S (𝒢.bg Z)) 0 μ x = 0 :=

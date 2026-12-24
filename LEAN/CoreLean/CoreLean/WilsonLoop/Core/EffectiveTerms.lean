@@ -1,7 +1,11 @@
-import CoreLean.WilsonLoop.Core.LatticeTransport
-import CoreLean.WilsonLoop.Core.LinearSize
-import CoreLean.WilsonLoop.Core.PairFamilies
-import CoreLean.WilsonLoop.Core.SiteSets
+module
+
+public import CoreLean.WilsonLoop.Core.LatticeTransport
+public import CoreLean.WilsonLoop.Core.LinearSize
+public import CoreLean.WilsonLoop.Core.PairFamilies
+public import CoreLean.WilsonLoop.Core.SiteSets
+
+@[expose] public section
 
 /-!
 # The terms of an effective action: regular terms, `𝐑`-terms, boundary terms and relic terms

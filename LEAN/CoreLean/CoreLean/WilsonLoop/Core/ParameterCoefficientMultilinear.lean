@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.Core.ParameterCoefficient
+module
+
+public import CoreLean.WilsonLoop.Core.ParameterCoefficient
+
+@[expose] public section
 
 /-!
 # The coefficient of a multilinear map of factors in separate parameters

@@ -1,6 +1,10 @@
-import CoreLean.WalkProjIIIAlg
-import CoreLean.WalkScalarDirichlet
-import CoreLean.WalkCornerSeries
+module
+
+public import CoreLean.WalkProjIIIAlg
+public import CoreLean.WalkScalarDirichlet
+public import CoreLean.WalkCornerSeries
+
+@[expose] public section
 
 /-! The block operators and the first remainder on the Dirichlet data corner. -/
 

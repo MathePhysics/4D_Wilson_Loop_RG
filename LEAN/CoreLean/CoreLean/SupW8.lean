@@ -1,5 +1,9 @@
-import CoreLean.SupW7
-import CoreLean.WalkAS5
+module
+
+public import CoreLean.SupW7
+public import CoreLean.WalkAS5
+
+@[expose] public section
 
 /-! # The family `𝒟G'_ω` in the supremum norms
 

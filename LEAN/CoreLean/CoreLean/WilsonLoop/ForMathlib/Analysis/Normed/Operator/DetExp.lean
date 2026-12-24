@@ -1,5 +1,9 @@
-import Mathlib.LinearAlgebra.Trace
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Algebra.MatrixExponential
+module
+
+public import Mathlib.LinearAlgebra.Trace
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Algebra.MatrixExponential
+
+@[expose] public section
 
 /-!
 # `det (exp X) = exp (tr X)` for an operator of a finite-dimensional space

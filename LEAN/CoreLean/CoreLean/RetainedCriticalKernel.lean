@@ -1,6 +1,10 @@
-import CoreLean.RetainedCriticalTorusData
-import CoreLean.CriticalSequence
-import CoreLean.RetainedLandauOperatorsReal
+module
+
+public import CoreLean.RetainedCriticalTorusData
+public import CoreLean.CriticalSequence
+public import CoreLean.RetainedLandauOperatorsReal
+
+@[expose] public section
 
 /-! The real and complex kernel equations for the physical critical current. -/
 

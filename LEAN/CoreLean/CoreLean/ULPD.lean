@@ -1,6 +1,10 @@
-import CoreLean.ULPC
-import CoreLean.BlockInverseIV
-import CoreLean.UnitInverseRefInv
+module
+
+public import CoreLean.ULPC
+public import CoreLean.BlockInverseIV
+public import CoreLean.UnitInverseRefInv
+
+@[expose] public section
 
 /-!
 # `lem:unit-localised-positivity`: the row sums and the double commutators

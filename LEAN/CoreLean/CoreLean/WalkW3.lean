@@ -1,6 +1,10 @@
-import CoreLean.WalkScalarWalks
-import CoreLean.WalkNeighbourCount
-import CoreLean.ScalarWalkExpansion
+module
+
+public import CoreLean.WalkScalarWalks
+public import CoreLean.WalkNeighbourCount
+public import CoreLean.ScalarWalkExpansion
+
+@[expose] public section
 
 /-! # (W3) for the walks of `G′`
 

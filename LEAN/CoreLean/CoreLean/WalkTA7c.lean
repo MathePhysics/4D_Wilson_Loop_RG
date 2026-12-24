@@ -1,8 +1,12 @@
-import CoreLean.WalkTA7a
-import CoreLean.WalkTA2
-import CoreLean.WalkW2Local
-import CoreLean.WalkW2Cov
-import CoreLean.WalkUnitsL2TT
+module
+
+public import CoreLean.WalkTA7a
+public import CoreLean.WalkTA2
+public import CoreLean.WalkW2Local
+public import CoreLean.WalkW2Cov
+public import CoreLean.WalkUnitsL2TT
+
+@[expose] public section
 
 /-! # Locality and complex covariance of the transposed walk terms
 

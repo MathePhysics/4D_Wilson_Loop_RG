@@ -11,8 +11,12 @@ The uniformity: `m₁a_j ≤ K₁`, `m₂a_j² ≤ K₂` for the scales `j ≤ j
 * `Ffac_of_hmul_zero`, `Efac_of_hmul_zero`;
 * `KDu`, `KEu`, `DDF_fac`, `EDF_fac`.
 -/
-import CoreLean.WalkUnitsSecS
-import CoreLean.WalkUnitsW
+module
+
+public import CoreLean.WalkUnitsSecS
+public import CoreLean.WalkUnitsW
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

@@ -1,4 +1,8 @@
-import CoreLean.PropagatorsCorGaugeTrivialHolder
+module
+
+public import CoreLean.PropagatorsCorGaugeTrivialHolder
+
+@[expose] public section
 
 /-! Physical block norms for the small-field scalar propagator. -/
 
@@ -187,7 +191,7 @@ theorem scalar_propagator_blockL2_of_gauge_trivial (R : SeqDom) (G : GaugeGroup 
   have hBnonneg : 0 ≤ B :=
     add_nonneg (Finset.sum_nonneg fun i _ => abs_nonneg (K i)) (abs_nonneg _)
   refine ⟨m, hmM.trans (le_max_left _ _), c / (R.L : ℝ) ^ 2, δ / 2, B,
-    div_pos hc (pow_pos (L_pos R) _), half_pos (dsf0_pos R), hBnonneg, ?_⟩
+    div_pos hc (pow_pos (CoreLean.SFBox.SeqDomBox.L_pos' R) _), half_pos (dsf0_pos R), hBnonneg, ?_⟩
   intro S hSL hm hR ΩD hWide u hu A α hα hSmall hAc hA V F y p s t ζ D div cut out W b
   have hm' : mM ≤ S.mM ∧ mBase ≤ S.mM ∧ mBw ≤ S.mM ∧ mFw ≤ S.mM ∧ mMix ≤ S.mM ∧
       mSec ≤ S.mM ∧ mSecBw ≤ S.mM ∧ mDual ≤ S.mM ∧ mDualBf ≤ S.mM ∧ mDualFb ≤ S.mM ∧
@@ -203,7 +207,7 @@ theorem scalar_propagator_blockL2_of_gauge_trivial (R : SeqDom) (G : GaugeGroup 
   obtain ⟨hX, hXc, hCfg⟩ := gauge_trivial_relative_field G hGc hG hconn Ω u hu A hα hAc hA
   have hα' : (S.L : ℝ) ^ 2 * α ≤ c := by
     rw [hSL, mul_comm]
-    exact (le_div_iff₀ (pow_pos (L_pos R) _)).mp hSmall
+    exact (le_div_iff₀ (pow_pos (CoreLean.SFBox.SeqDomBox.L_pos' R) _)).mp hSmall
   have hXr : RegFieldOn S Ω X c := ⟨fun j x i hx h₀ h₁ =>
     (hX.hA j x i hx h₀ h₁).trans (mul_le_mul_of_nonneg_right hα' (by positivity)),
     fun j x i k hx hx' h₀ h₁ =>

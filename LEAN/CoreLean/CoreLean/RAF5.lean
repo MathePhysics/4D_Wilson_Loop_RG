@@ -1,7 +1,11 @@
-import CoreLean.RAF4
-import CoreLean.SupportContinuation
-import CoreLean.LP5a
-import CoreLean.RelativeAverageG
+module
+
+public import CoreLean.RAF4
+public import CoreLean.SupportContinuation
+public import CoreLean.LP5a
+public import CoreLean.RelativeAverageG
+
+@[expose] public section
 
 /-! # `prop:action-fluctuation`, RAF5: a plaquette under a small real move
 

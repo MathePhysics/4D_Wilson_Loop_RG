@@ -1,7 +1,11 @@
-import CoreLean.LAPairDefEq3
-import CoreLean.LAGaugeIndep
-import CoreLean.LAChartCast
-import CoreLean.SA2l
+module
+
+public import CoreLean.SA2l
+public import CoreLean.LAPairDefEq3
+public import CoreLean.LAGaugeIndep
+public import CoreLean.LAChartCast
+
+@[expose] public section
 
 /-! # The invariance of the potential of a domain under gauge transformations with values in `G`
 

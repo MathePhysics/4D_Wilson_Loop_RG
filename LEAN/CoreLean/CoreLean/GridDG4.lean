@@ -1,4 +1,9 @@
-import CoreLean.GridDG3
+module
+
+public import CoreLean.DetPolymers
+public import CoreLean.GridDom1
+
+@[expose] public section
 
 /-! # `lem:derived-grid-maps`, DG4: supported configurations agree on the boxes about the sites of `X`
 
@@ -27,10 +32,10 @@ variable (G : WGrid)
 theorem supported_agree {W : Set (Site (SequenceAverages.N0 G.T))} (hW : W ⊆ G.X)
     (U : SupportedConfig G.T W N) (U' : SupportedConfig G.T' (G.τ.map '' W) N)
     (hUU : ∀ μ x, x ∈ bondsOf W μ →
-      supportedConfigValue G.T' (G.τ.map '' W) U' μ (G.τ.map x) = supportedConfigValue G.T W U μ x)
+      supportedConfigValue G.T' (G.τ.map '' W) U' (G.τ.σ μ) (G.τ.map x) = supportedConfigValue G.T W U μ x)
     {x₀ : Site (SequenceAverages.N0 G.T)} (hx₀ : x₀ ∈ G.X) {r : ℕ}
     (hr : 2 * (r + 1) < SequenceAverages.N0 G.T) (hr' : 2 * (r + 1) < SequenceAverages.N0 G.T') :
-    AgreeOn (supportedConfigValue G.T W U) (supportedConfigValue G.T' (G.τ.map '' W) U') x₀ (G.τ.map x₀) r := by
+    AgreeP G.τ.σ (supportedConfigValue G.T W U) (supportedConfigValue G.T' (G.τ.map '' W) U') x₀ (G.τ.map x₀) r := by
   intro v hv μ
   -- the offsets `v` and `v + e_μ` are small in both tori
   have hsmall : ∀ w : Fin 4 → ℤ, (∀ i, |w i| ≤ (r + 1 : ℕ)) → (∀ i, 2 * |w i| < (SequenceAverages.N0 G.T : ℤ)) ∧
@@ -55,25 +60,28 @@ theorem supported_agree {W : Set (Site (SequenceAverages.N0 G.T))} (hW : W ⊆ G
   obtain ⟨hs2, hs2'⟩ := hsmall _ hve
   have hend : ∀ y : Site (SequenceAverages.N0 G.T), ofs y (v + Pi.single μ 1) = ofs y v + unit _ μ := fun y => by
     rw [ofs_add_single, one_smul]
-  have hend' : ∀ y : Site (SequenceAverages.N0 G.T'), ofs y (v + Pi.single μ 1) = ofs y v + unit _ μ := fun y => by
+  have hend' : ∀ y : Site (SequenceAverages.N0 G.T'), ofs y (v ∘ G.τ.σ.symm + Pi.single (G.τ.σ μ) 1) =
+      ofs y (v ∘ G.τ.σ.symm) + unit _ (G.τ.σ μ) := fun y => by
     rw [ofs_add_single, one_smul]
+  have hcs : (v + Pi.single μ (1 : ℤ)) ∘ G.τ.σ.symm = v ∘ G.τ.σ.symm + Pi.single (G.τ.σ μ) 1 :=
+    congrArg (v ∘ G.τ.σ.symm + ·) (single_comp_symm G.τ.σ μ 1)
   by_cases hb : ofs x₀ v ∈ bondsOf W μ
   · have hm := G.τ.map_ofs hx₀ (hW hb.1) hs1 hs1'
     rw [← hm]
     exact hUU μ _ hb
-  · have hb' : ofs (G.τ.map x₀) v ∉ bondsOf (G.τ.map '' W) μ := by
+  · have hb' : ofs (G.τ.map x₀) (v ∘ G.τ.σ.symm) ∉ bondsOf (G.τ.map '' W) (G.τ.σ μ) := by
       rintro ⟨h1, h2⟩
       apply hb
       refine ⟨(G.τ.ofs_mem_image_iff hW hx₀ hs1 hs1').1 h1, ?_⟩
       rw [← hend]
-      rw [← hend'] at h2
+      rw [← hend', ← hcs] at h2
       exact (G.τ.ofs_mem_image_iff hW hx₀ hs2 hs2').1 h2
     have e1 : supportedConfigValue G.T W U μ (ofs x₀ v) = 1 := by
       unfold supportedConfigValue
       split_ifs with h
       · exact absurd h hb
       · rfl
-    have e2 : supportedConfigValue G.T' (G.τ.map '' W) U' μ (ofs (G.τ.map x₀) v) = 1 := by
+    have e2 : supportedConfigValue G.T' (G.τ.map '' W) U' (G.τ.σ μ) (ofs (G.τ.map x₀) (v ∘ G.τ.σ.symm)) = 1 := by
       unfold supportedConfigValue
       split_ifs with h
       · exact absurd h hb'

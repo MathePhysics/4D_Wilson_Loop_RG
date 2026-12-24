@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.RealUnitAverage
-import CoreLean.WilsonLoop.Core.UnitAverageContinuity
+module
+
+public import CoreLean.WilsonLoop.Core.RealUnitAverage
+public import CoreLean.WilsonLoop.Core.UnitAverageContinuity
+
+@[expose] public section
 
 /-!
 # Continuity of `det(L q_c)` in the configuration

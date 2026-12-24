@@ -1,8 +1,12 @@
-import CoreLean.ActionField
-import CoreLean.NearDerivDecay
-import CoreLean.NearDerivNorm
-import CoreLean.PolarisationDecayGeom
-import CoreLean.CoverConstants
+module
+
+public import CoreLean.ActionField
+public import CoreLean.NearDerivDecay
+public import CoreLean.NearDerivNorm
+public import CoreLean.PolarisationDecayGeom
+public import CoreLean.CoverConstants
+
+@[expose] public section
 
 /-! # `lem:action-coefficient`(ii): the decay of the kernel
 
@@ -77,6 +81,7 @@ lemma D1_K_le (R₀ : SeqDom) (P₀ : DerivedConstants hG R₀.L) (hP₀ : P₀.
     refine mul_le_mul_of_nonneg_left ?_ (by positivity)
     exact le_supOn (P := fun q : Fin 4 × Fin 4 × Site (SequenceAverages.N0 S) =>
       PlaqIn (fineSet S (closedBall ((zoneT S Q univ j hj).ef x) (2 * a0 (zoneT S Q univ j hj)))) q.1 q.2.1 q.2.2)
+      (f := fun q => ‖Transports.gradU (aC S) (fun _ _ => 1) (fderiv ℂ (zoneH c) 0 u) (q.1, q.2.1) q.2.2‖)
       (a := (q.1, q.2, x)) (plaqIn_ball (zoneT S Q univ j hj) x q.1 q.2)
   have hD : D1 (aC (zoneT S Q univ j hj)) oneC (fderiv ℂ (zoneH c) 0 u) μ ν x =
       Transports.gradU (aC S) (fun _ _ => 1) (fderiv ℂ (zoneH c) 0 u) (μ, ν) x -

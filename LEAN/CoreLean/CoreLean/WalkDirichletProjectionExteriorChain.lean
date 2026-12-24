@@ -1,5 +1,9 @@
-import CoreLean.WalkDirichletProjectionFar
-import CoreLean.WalkProjIIIO5
+module
+
+public import CoreLean.WalkDirichletProjectionFar
+public import CoreLean.WalkProjIIIO5
+
+@[expose] public section
 
 /-! The far contributions in a block projection chain. -/
 

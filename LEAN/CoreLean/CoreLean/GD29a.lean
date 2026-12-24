@@ -1,4 +1,8 @@
-import CoreLean.GD28
+module
+
+public import CoreLean.GD28
+
+@[expose] public section
 
 /-! # `lem:g-walks`: the normalised constants of the factors
 
@@ -51,7 +55,7 @@ def nBf (aP : ℝ) (T : SeqDom) : ℝ :=
 
 lemma nBf_congr {S T : SeqDom} (h : S.L = T.L) (aP : ℝ) : nBf N aP S = nBf N aP T := by
   unfold nBf
-  rw [nAf_congr N h, c1_congrL h, thetaC_congrL h, h]
+  rw [nAf_congr N h, CoreLean.SFBounds.c1_congr h, thetaC_congrL h, h]
 
 lemma gwB_const (S : SeqDom) (aP : ℝ) :
     gwBConst (N := N) S ((S.toContSeq).c1 (1 / 2) (thetaC S N / 2))
@@ -94,7 +98,7 @@ def nZRf (T : SeqDom) : ℝ :=
 
 lemma nZRf_congr {S T : SeqDom} (h : S.L = T.L) : nZRf N S = nZRf N T := by
   unfold nZRf
-  rw [Cv_congr h, dsf0_congr h, Csc_congr h, thetaC_congrL h, c1_congrL h, h]
+  rw [Cv_congr h, dsf0_congr h, Csc_congr h, thetaC_congrL h, CoreLean.SFBounds.c1_congr h, h]
 
 lemma zR_const (S : SeqDom) :
     zConst S (Real.sqrt N * Cv S (dsf0 S) (Csc S N) (4 * N * (S.L : ℝ) ^ 4))
@@ -114,7 +118,7 @@ def nZR2f (T : SeqDom) : ℝ :=
 
 lemma nZR2f_congr {S T : SeqDom} (h : S.L = T.L) : nZR2f N S = nZR2f N T := by
   unfold nZR2f
-  rw [Cv_congr h, dsf0_congr h, Csc_congr h, thetaC_congrL h, c1_congrL h, c1_congrL h, dBR_congrL h,
+  rw [Cv_congr h, dsf0_congr h, Csc_congr h, thetaC_congrL h, CoreLean.SFBounds.c1_congr h, CoreLean.SFBounds.c1_congr h, CoreLean.WalkLocal.dirichletBlockRate_congr h,
     scalarValueCoeff_congr h, h]
 
 lemma zR2_const (S : SeqDom) :
@@ -136,7 +140,7 @@ def nRhof (T : SeqDom) : ℝ :=
 
 lemma nRhof_congr {S T : SeqDom} (h : S.L = T.L) : nRhof N S = nRhof N T := by
   unfold nRhof
-  rw [c1_congrL h, dBR_congrL h, scalarValueCoeff_congr h, dsf0_congr h, thetaC_congrL h, h]
+  rw [CoreLean.SFBounds.c1_congr h, CoreLean.WalkLocal.dirichletBlockRate_congr h, scalarValueCoeff_congr h, dsf0_congr h, thetaC_congrL h, h]
 
 lemma rho_const (S : SeqDom) : rho1Const S N ≤ nRhof N S / (S.L : ℝ) ^ S.mM :=
   rho1Const_le S N
@@ -184,7 +188,7 @@ def nZUf (nG : ℝ) (T : SeqDom) : ℝ :=
 
 lemma nZUf_congr {S T : SeqDom} (h : S.L = T.L) (nG : ℝ) : nZUf N nG S = nZUf N nG T := by
   unfold nZUf
-  rw [Cv_congr h, dsf0_congr h, Csc_congr h, thZU_congr N h, c1_congrL h, h]
+  rw [Cv_congr h, dsf0_congr h, Csc_congr h, thZU_congr N h, CoreLean.SFBounds.c1_congr h, h]
 
 /-- The rate `ρ` of `𝒯⁵_□`. -/
 def rhoT (T : SeqDom) : ℝ := min (thetaC T N) (thZU N T)
@@ -209,7 +213,7 @@ def nTf (aP nG : ℝ) (T : SeqDom) : ℝ :=
 
 lemma nTf_congr {S T : SeqDom} (h : S.L = T.L) (aP nG : ℝ) : nTf N aP nG S = nTf N aP nG T := by
   unfold nTf
-  rw [c1_congrL h, c1_congrL h, rhoT_congr N h, Cg_congr h, Cv_congr h, dsf0_congr h, Csc_congr h, h]
+  rw [CoreLean.SFBounds.c1_congr h, CoreLean.SFBounds.c1_congr h, rhoT_congr N h, Cg_congr h, Cv_congr h, dsf0_congr h, Csc_congr h, h]
 
 lemma t5_const [NeZero N] (S : SeqDom) {aP bG nG : ℝ} (haP : 0 ≤ aP) (hbG : 0 ≤ bG) (hG : bG ≤ nG) :
     t5Const S N (S.L : ℝ)
@@ -256,7 +260,7 @@ def nCff [NeZero N] (KoW CW' Koₜ Cₜ C1 cb : ℝ) (T : SeqDom) : ℝ :=
 lemma nCff_congr [NeZero N] {S T : SeqDom} (h : S.L = T.L) (KoW CW' Koₜ Cₜ C1 cb : ℝ) :
     nCff N KoW CW' Koₜ Cₜ C1 cb S = nCff N KoW CW' Koₜ Cₜ C1 cb T := by
   unfold nCff gwCbN gwCbLn projectionMixedCoefficient
-  rw [gwKv_congr h, c1_congrL h, gwCrate_congr h, sGC_congr N h, scalarValueCoeff_congr h, dsf0_congr h, h]
+  rw [gwKv_congr h, CoreLean.SFBounds.c1_congr h, gwCrate_congr h, sGC_congr N h, scalarValueCoeff_congr h, dsf0_congr h, h]
 
 lemma gwC_const [NeZero N] (S : SeqDom) (KoW CW' Koₜ Cₜ C1 cb : ℝ) :
     gwCb S S N (gwKv S N KoW CW' Koₜ Cₜ (18 * (S.L : ℝ) ^ 2 * cb)) C1 (18 * (S.L : ℝ) ^ 2 * cb) =

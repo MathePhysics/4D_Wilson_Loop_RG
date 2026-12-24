@@ -1,6 +1,10 @@
-import CoreLean.RetainedVariationalConstraintChart
-import CoreLean.RelativeAverageCoreAnalytic
-import CoreLean.LocalLevels
+module
+
+public import CoreLean.RetainedVariationalConstraintChart
+public import CoreLean.RelativeAverageCoreAnalytic
+public import CoreLean.LocalLevels
+
+@[expose] public section
 
 /-! The local expansion of the physical constraint at the reference field. -/
 

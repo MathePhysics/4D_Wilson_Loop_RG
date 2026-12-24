@@ -1,4 +1,8 @@
-import CoreLean.ParamLocalisationB
+module
+
+public import CoreLean.ParamLocalisationB
+
+@[expose] public section
 
 /-!
 # `eq:parameter-localisation`, C: a parameter outside `Y₀(σ)` does not change the field on `Y₀(σ)`

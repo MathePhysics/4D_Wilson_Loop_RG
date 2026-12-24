@@ -1,7 +1,11 @@
-import CoreLean.GA1
-import CoreLean.GQ3
-import CoreLean.WalkProjInstG
-import CoreLean.GWC1
+module
+
+public import CoreLean.GA1
+public import CoreLean.GQ3
+public import CoreLean.WalkProjInstG
+public import CoreLean.GWC1
+
+@[expose] public section
 
 /-! # `lem:g-walks`: the block bound of `𝒜_□` at a configuration with the frame data
 

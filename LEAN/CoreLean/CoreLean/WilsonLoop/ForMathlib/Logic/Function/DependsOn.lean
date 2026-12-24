@@ -1,7 +1,11 @@
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Data.Finset.Piecewise
-import Mathlib.Data.Finset.Update
-import Mathlib.Logic.Function.DependsOn
+module
+
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Data.Finset.Piecewise
+public import Mathlib.Data.Finset.Update
+public import Mathlib.Logic.Function.DependsOn
+
+@[expose] public section
 
 /-!
 # Functions which depend on some of the variables: updates and piecewise points

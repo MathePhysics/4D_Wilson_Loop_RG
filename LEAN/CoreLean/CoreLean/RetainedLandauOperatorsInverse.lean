@@ -1,4 +1,8 @@
-import CoreLean.PairDirichletG1
+module
+
+public import CoreLean.PairDirichletG1
+
+@[expose] public section
 
 /-! The Neumann series in the operator order used in the Landau theorem. -/
 

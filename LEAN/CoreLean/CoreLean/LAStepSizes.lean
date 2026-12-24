@@ -1,5 +1,9 @@
-import CoreLean.LAStepFamilies
-import CoreLean.LAIII38
+module
+
+public import CoreLean.LAStepFamilies
+public import CoreLean.LAIII38
+
+@[expose] public section
 
 /-! # The size conditions of `prop:localised-action`
 

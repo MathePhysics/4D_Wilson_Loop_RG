@@ -1,8 +1,13 @@
-import CoreLean.WilsonLoop.ForMathlib.Algebra.Group.SecondCentralDiff
-import Mathlib.Analysis.Calculus.MeanValue
-import Mathlib.Analysis.Calculus.Deriv.AffineMap
-import Mathlib.Analysis.Normed.Affine.AddTorsor
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.Differentiable
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.Algebra.Group.SecondCentralDiff
+public import Mathlib.Analysis.Calculus.MeanValue
+public import Mathlib.Analysis.Calculus.Deriv.AffineMap
+public import Mathlib.Analysis.Normed.Affine.AddTorsor
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.Differentiable
+public import Mathlib.Analysis.Calculus.Deriv.Comp
+
+@[expose] public section
 
 /-!
 # First-order Taylor estimates by the second derivative; central second differences

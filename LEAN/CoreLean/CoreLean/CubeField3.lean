@@ -1,9 +1,13 @@
-import CoreLean.CubeField2
-import CoreLean.ContourGauge
-import CoreLean.LP5a
-import CoreLean.SA1c
-import CoreLean.RegularAverages
-import CoreLean.HolderCube
+module
+
+public import CoreLean.CubeField2
+public import CoreLean.ContourGauge
+public import CoreLean.LP5a
+public import CoreLean.SA1c
+public import CoreLean.RegularAverages
+public import CoreLean.HolderCube
+
+@[expose] public section
 
 /-! # `lem:cube-field`: the modulus, auxiliary estimates
 
@@ -51,7 +55,7 @@ theorem Ad_inv_near {E : Matˣ} {ε : ℝ} (hε1 : ε ≤ 1) (hE : ‖((E : Mat�
   have hEn : ‖((E : Matˣ) : Mat)‖ ≤ 1 + ε := by
     calc ‖((E : Matˣ) : Mat)‖ = ‖(((E : Matˣ) : Mat) - 1) + 1‖ := by rw [sub_add_cancel]
       _ ≤ ‖((E : Matˣ) : Mat) - 1‖ + ‖(1 : Mat)‖ := norm_add_le _ _
-      _ ≤ ε + 1 := add_le_add hE (opNorm_one_le' (N := N))
+      _ ≤ ε + 1 := add_le_add hE (CoreLean.norm_one_mat_le (N := N))
       _ = 1 + ε := by ring
   have e : Ad E⁻¹ Z - Z = ((((E⁻¹ : Matˣ)) : Mat) - 1) * Z * ((E : Matˣ) : Mat) + Z * (((E : Matˣ) : Mat) - 1) := by
     simp only [Ad, inv_inv]

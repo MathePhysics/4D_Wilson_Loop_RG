@@ -1,4 +1,8 @@
-import CoreLean.PW4
+module
+
+public import CoreLean.PW4
+
+@[expose] public section
 
 /-! # `lem:transposed-walks`: the Laplacian of the first factor at a configuration small on its cube
 

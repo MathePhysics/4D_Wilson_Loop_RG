@@ -1,5 +1,9 @@
-import CoreLean.NC2c
-import Mathlib.Analysis.Analytic.IteratedFDeriv
+module
+
+public import CoreLean.NC2c
+public import Mathlib.Analysis.Analytic.IteratedFDeriv
+
+@[expose] public section
 
 /-! # `lem:near-cancellation`, Step 3: the expansion
 

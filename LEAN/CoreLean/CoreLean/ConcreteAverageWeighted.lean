@@ -1,6 +1,10 @@
-import CoreLean.BlockFormBumpEntries
-import CoreLean.WalkConstrLocal2
-import CoreLean.WalkVectorDirichletScaledWeight
+module
+
+public import CoreLean.BlockFormBumpEntries
+public import CoreLean.WalkConstrLocal2
+public import CoreLean.WalkVectorDirichletScaledWeight
+
+@[expose] public section
 
 /-! Weighted bounds for the actual layer average and its transpose. -/
 
@@ -31,7 +35,7 @@ def layerAveragesThrough (x : Fine) (i : Fin 4) : Finset Layer := by
   classical
   exact univ.filter fun c => (x, i) ∈ layerAverageSupport S c
 
-private lemma bondSpacing_eq (c : Layer) : c.ac = a0 S * (S.L : ℝ) ^ c.scale := by
+lemma bondSpacing_eq (c : Layer) : c.ac = a0 S * (S.L : ℝ) ^ c.scale := by
   unfold LBond.ac LBond.scale sp
   ring
 

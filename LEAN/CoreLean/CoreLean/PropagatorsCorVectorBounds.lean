@@ -1,5 +1,9 @@
-import CoreLean.PropagatorsCorPhysicalBounds
-import CoreLean.WalkVectorDirichletLaplacianL2
+module
+
+public import CoreLean.PropagatorsCorPhysicalBounds
+public import CoreLean.WalkVectorDirichletLaplacianL2
+
+@[expose] public section
 
 /-! The vector propagator estimates on gradients and divergences of families. -/
 
@@ -236,7 +240,7 @@ theorem retained_vector_propagator_output_L2
 omit [NeZero N] in
 theorem physicalVectorL2_le_family {ι : Type*} [Fintype ι] (J : ι → Forms) (i : ι) :
     physicalVectorL2 (J i) ≤ physicalVectorFamilyL2 J :=
-  le_sqrt_sum_sq _ i (physicalVectorL2_nonneg _)
+  le_sqrt_sum_sq (fun κ => physicalVectorL2 (J κ)) i (physicalVectorL2_nonneg _)
 
 omit [NeZero N] in
 private theorem physicalVectorL2_four_sum_le (J : Fin 4 → Forms) {H : ℝ}

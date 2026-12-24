@@ -1,7 +1,11 @@
-import CoreLean.WalkLemmaStatements
-import CoreLean.UnitLocalFieldProof
-import CoreLean.RetainedUnitLatticeInverse
-import CoreLean.WalkDirichletRemainder
+module
+
+public import CoreLean.WalkLemmaStatements
+public import CoreLean.UnitLocalFieldProof
+public import CoreLean.RetainedUnitLatticeInverse
+public import CoreLean.WalkDirichletRemainder
+
+@[expose] public section
 
 /-! # `lem:unit-objects`
 

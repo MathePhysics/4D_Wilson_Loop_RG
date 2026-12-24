@@ -1,4 +1,10 @@
-import CoreLean.SecondEntry6
+module
+
+public import CoreLean.GridDom1
+public import CoreLean.SecondEntry2
+public import CoreLean.SecondEntry6
+
+@[expose] public section
 
 /-! # `lem:second-entry`, SE7: the bonds near a cube are interior, and the vertex family of the step
 

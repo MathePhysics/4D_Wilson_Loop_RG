@@ -1,8 +1,11 @@
-import CoreLean.LAClaimAux
-import CoreLean.LAPairBounds
-import CoreLean.LAPairStepBg
-import CoreLean.LAPairStepHolo
-import CoreLean.LAPairStepCont
+module
+
+public import CoreLean.LAClaimAux
+public import CoreLean.LAPairStepBg
+public import CoreLean.LAPairStepHolo
+public import CoreLean.LAPairStepCont
+
+@[expose] public section
 
 /-! # The clauses of the pairs
 

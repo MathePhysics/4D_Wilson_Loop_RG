@@ -1,5 +1,9 @@
-import Mathlib.Analysis.Normed.Group.Constructions
-import Mathlib.Data.Finset.Piecewise
+module
+
+public import Mathlib.Analysis.Normed.Group.Constructions
+public import Mathlib.Data.Finset.Piecewise
+
+@[expose] public section
 
 /-!
 # The sup norm of a finite product: monotonicity and piecewise functions

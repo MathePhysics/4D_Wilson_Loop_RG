@@ -1,5 +1,9 @@
-import CoreLean.BlockPartition
-import Mathlib.Analysis.SpecificLimits.Basic
+module
+
+public import CoreLean.BlockPartition
+public import Mathlib.Analysis.SpecificLimits.Basic
+
+@[expose] public section
 
 /-! # Sums of `e^{−t|z − z'|_∞}` over a periodic lattice, uniformly in its size
 

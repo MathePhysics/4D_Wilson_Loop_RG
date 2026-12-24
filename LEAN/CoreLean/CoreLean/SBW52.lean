@@ -1,4 +1,8 @@
-import CoreLean.SBW51
+module
+
+public import CoreLean.SBW51
+
+@[expose] public section
 
 /-! # `lem:scalar-block-inverse-walks`: the restrictions `χ_□` and the values at the points of `𝐁`
 

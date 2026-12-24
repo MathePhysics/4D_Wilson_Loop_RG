@@ -1,6 +1,10 @@
-import CoreLean.UnitFormLong
-import CoreLean.BlockInverseRefInst
-import CoreLean.ParametrixI
+module
+
+public import CoreLean.UnitFormLong
+public import CoreLean.BlockInverseRefInst
+public import CoreLean.ParametrixI
+
+@[expose] public section
 
 /-! # `lem:unit-form-walks`(ii): the truncated operator `F^U_□`
 

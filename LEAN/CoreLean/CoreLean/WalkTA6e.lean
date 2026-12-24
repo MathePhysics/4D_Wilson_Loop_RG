@@ -1,5 +1,9 @@
-import CoreLean.WalkScalarWalks
-import CoreLean.KindsBlockNorm0
+module
+
+public import CoreLean.WalkScalarWalks
+public import CoreLean.KindsBlockNorm0
+
+@[expose] public section
 
 /-! # The reversed walks of `G'^T` and the source norms in the walk bounds
 

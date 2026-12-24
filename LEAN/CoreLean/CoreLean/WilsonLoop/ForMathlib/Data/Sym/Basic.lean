@@ -1,4 +1,8 @@
-import Mathlib.Data.Sym.Basic
+module
+
+public import Mathlib.Data.Sym.Basic
+
+@[expose] public section
 
 /-!
 # The multisets of a type, graded by their cardinality

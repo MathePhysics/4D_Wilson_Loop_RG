@@ -1,4 +1,8 @@
-import CoreLean.CubeTerms3
+module
+
+public import CoreLean.CubeTerms3
+
+@[expose] public section
 
 /-! # `lem:cube-terms`(i): the holomorphy of the term of a box
 

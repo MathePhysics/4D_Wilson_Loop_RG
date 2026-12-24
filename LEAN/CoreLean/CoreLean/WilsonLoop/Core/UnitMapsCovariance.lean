@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.Core.UnitAverageCovariance
-import CoreLean.WilsonLoop.Core.UnitForm
-import CoreLean.WilsonLoop.ForMathlib.Algebra.GroupWithZero.Units.Basic
+module
+
+public import CoreLean.WilsonLoop.Core.UnitAverageCovariance
+public import CoreLean.WilsonLoop.Core.UnitForm
+public import CoreLean.WilsonLoop.ForMathlib.Algebra.GroupWithZero.Units.Basic
+
+@[expose] public section
 
 /-!
 # Covariance of the maps of the unit lattice: `C̃`, `C̃^{(2)}`, `h`, `C` and `𝐆^{(2)}`
@@ -195,7 +199,7 @@ theorem unitTransportLin_gauge {V : Config N (L * m)} {y : Site m}
         (w * unitTransport L V y x * z⁻¹)⁻¹ : GLN) : Mat) =
         Ad w ((unitTransport L (moveC V B₀) y x * (unitTransport L V y x)⁻¹ : GLN) : Mat) := by
       simp [Ad, mul_assoc]
-    rw [hm, htr _ hB, htr _ hV, hq, LogM_conj, Ad_smul]
+    rw [hm, htr _ hB, htr _ hV, hq, CoreLean.LogM_Ad, Ad_smul]
   rw [unitTransportLin, unitTransportLin, hev.fderiv_eq,
     ContinuousLinearEquiv.fderiv_comp_comp_symm_apply, map_zero]
   simp only [AdFCLE_symm_apply, AdF_inv']

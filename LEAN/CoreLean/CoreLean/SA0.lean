@@ -1,4 +1,8 @@
-import CoreLean.US15f7
+module
+
+public import CoreLean.US15f7
+
+@[expose] public section
 
 /-! # `lem:space-admissible` (core l. 11125): the statement on the torus
 

@@ -1,4 +1,8 @@
-import CoreLean.P3B3
+module
+
+public import CoreLean.P3B3
+
+@[expose] public section
 
 /-! # `lem:layer-pair`(i), P3B4: the plaquette charts of the determining blocks on a support
 

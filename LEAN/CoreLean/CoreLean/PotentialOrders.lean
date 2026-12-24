@@ -14,7 +14,11 @@ order near `0` (`Order.of_succ`). Then:
   `‖D𝖵(x)‖ ≤ 8C‖x‖²` (`deriv_order`, by Cauchy's estimate on the ball of the radius `2‖x‖`), so that the gradient
   `𝖭`, its image under the isomorphism of the pairing, vanishes to the order `2`.
 -/
-import CoreLean.CauchyBanach
+module
+
+public import CoreLean.CauchyBanach
+
+@[expose] public section
 
 open Metric
 

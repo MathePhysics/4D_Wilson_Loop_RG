@@ -1,5 +1,9 @@
-import CoreLean.UnitFormWalksT
-import CoreLean.UnitFormTrunc
+module
+
+public import CoreLean.UnitFormWalksT
+public import CoreLean.UnitFormTrunc
+
+@[expose] public section
 
 /-! # `lem:unit-form-walks`(ii) from a family with the properties of (i)
 

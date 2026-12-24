@@ -1,6 +1,10 @@
-import CoreLean.ClusterMarked
-import CoreLean.WilsonLoop.Core.FluctuationPolymers
-import CoreLean.WilsonLoop.Core.MarkedFamilies
+module
+
+public import CoreLean.ClusterMarked
+public import CoreLean.WilsonLoop.Core.FluctuationPolymers
+public import CoreLean.WilsonLoop.Core.MarkedFamilies
+
+@[expose] public section
 
 /-!
 # The polymer representation with marked factors — `eq:marked-polymer-sum`

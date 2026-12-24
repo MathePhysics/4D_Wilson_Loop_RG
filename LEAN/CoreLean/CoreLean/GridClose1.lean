@@ -1,5 +1,9 @@
-import CoreLean.GridDom2
-import CoreLean.AA2d
+module
+
+public import CoreLean.AA2d
+public import CoreLean.GridDom2
+
+@[expose] public section
 
 /-! # The hypotheses of the transports: sizes and convergence
 

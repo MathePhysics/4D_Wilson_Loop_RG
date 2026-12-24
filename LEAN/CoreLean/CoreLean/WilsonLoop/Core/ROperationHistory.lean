@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.BoxTests
-import CoreLean.WilsonLoop.Core.ROperationLift
+module
+
+public import CoreLean.WilsonLoop.Core.BoxTests
+public import CoreLean.WilsonLoop.Core.ROperationLift
+
+@[expose] public section
 
 /-!
 # The histories of the terms of `𝐑ϱ` — `def:history`(iii), `def:density`(iv)

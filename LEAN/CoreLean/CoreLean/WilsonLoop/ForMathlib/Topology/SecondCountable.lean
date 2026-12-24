@@ -1,5 +1,9 @@
-import Mathlib.Topology.Algebra.Constructions
-import Mathlib.Topology.Instances.Matrix
+module
+
+public import Mathlib.Topology.Algebra.Constructions
+public import Mathlib.Topology.Instances.Matrix
+
+@[expose] public section
 
 /-!
 # Second countability of subtypes, `Mᵐᵒᵖ`, `Mˣ` and matrix spaces

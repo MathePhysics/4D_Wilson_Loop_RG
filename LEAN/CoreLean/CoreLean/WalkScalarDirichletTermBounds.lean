@@ -1,6 +1,10 @@
-import CoreLean.WalkScalarDirichletKernel
-import CoreLean.WalkScalarDirichletTerms
-import CoreLean.WalksGL1
+module
+
+public import CoreLean.WalkScalarDirichletKernel
+public import CoreLean.WalkScalarDirichletTerms
+public import CoreLean.WalksGL1
+
+@[expose] public section
 
 /-! Block bounds for the end and interior factors of retained scalar walks. -/
 

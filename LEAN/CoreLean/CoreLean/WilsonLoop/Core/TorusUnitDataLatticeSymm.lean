@@ -1,13 +1,17 @@
-import CoreLean.UnitLatticeIVIsoPairs
-import CoreLean.WilsonLoop.Core.AverageLatticeSymm
-import CoreLean.WilsonLoop.Core.AxialTransport
-import CoreLean.WilsonLoop.Core.GaussianNormalisation
-import CoreLean.WilsonLoop.Core.LatticeSymmSignedPerm
-import CoreLean.WilsonLoop.Core.LayerBondTransport
-import CoreLean.WilsonLoop.Core.SignedPermPairTransport
-import CoreLean.WilsonLoop.Core.SignedPermSequenceAverages
-import CoreLean.WilsonLoop.Core.TorusSequenceIsoData
-import CoreLean.WilsonLoop.Core.UnitMapsLatticeSymm
+module
+
+public import CoreLean.UnitLatticeIVIsoPairs
+public import CoreLean.WilsonLoop.Core.AverageLatticeSymm
+public import CoreLean.WilsonLoop.Core.AxialTransport
+public import CoreLean.WilsonLoop.Core.GaussianNormalisation
+public import CoreLean.WilsonLoop.Core.LatticeSymmSignedPerm
+public import CoreLean.WilsonLoop.Core.LayerBondTransport
+public import CoreLean.WilsonLoop.Core.SignedPermPairTransport
+public import CoreLean.WilsonLoop.Core.SignedPermSequenceAverages
+public import CoreLean.WilsonLoop.Core.TorusSequenceIsoData
+public import CoreLean.WilsonLoop.Core.UnitMapsLatticeSymm
+
+@[expose] public section
 
 /-!
 # The data of the torus at a transformed configuration

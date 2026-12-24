@@ -4,10 +4,14 @@ operators of the domain (`PsD`, `GsD`, `RsD`, `DeltaAD`, the block inverse on `�
 domain `Ω_D`, and `Ω_1 ⊂ Ω_D⁻` (`hwide`); the proofs are those of the torus with the bridges `ops_bridge_dir` and
 `vecHyp_dir`.
 -/
-import CoreLean.SFDirichletExist
-import CoreLean.SFDirichletBlock
-import CoreLean.SFDirichletAnalytic
-import CoreLean.SFWfReal
+module
+
+public import CoreLean.SFDirichletExist
+public import CoreLean.SFDirichletBlock
+public import CoreLean.SFDirichletAnalytic
+public import CoreLean.SFWfReal
+
+@[expose] public section
 
 open Finset Matrix
 open scoped Matrix.Norms.L2Operator
@@ -99,7 +103,7 @@ theorem Gp_pos_dir (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : GaugeGroup 
   refine ⟨min c c', lt_min hc hc', fun S hSL hRM hn hGG X α₁ η δ ΩD H hwide hRMb hRMs4 hsmallT hXr hαc lam hl hlD hl0 => ?_⟩
   subst hSL
   have ha : ((SequenceAverages.a0 S : ℝ) : ℂ) ≠ 0 := Complex.ofReal_ne_zero.2 (SequenceAverages.a0_pos S).ne'
-  have hXc : ∀ μ x, X μ x ∈ G.lieC := fun μ x => AverageHolo.lie_subset_lieC' (hXr μ x)
+  have hXc : ∀ μ x, X μ x ∈ G.lieC := fun μ x => CoreLean.GaugeGroup.lie_subset_lieC (hXr μ x)
   obtain ⟨hGp, -, -, -⟩ := hB S rfl hRM hn hGG ΩD H hwide hRMb hRMs4 hsmallT hXc (lt_of_lt_of_le hαc (min_le_right _ _)) ha
   have hWU := hWu S rfl hRM hn H.hX H.hα0 hXr (lt_of_lt_of_le hαc (min_le_left _ _))
   have hU : ∀ μ x, ((cfgX X μ x : (Matrix (Fin N) (Fin N) ℂ)ˣ) : Matrix (Fin N) (Fin N) ℂ) ∈ unitaryGroup (Fin N) ℂ :=
@@ -121,7 +125,7 @@ theorem Gp_pos_dir (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : GaugeGroup 
       rw [P0_apply', P0_apply']
       refine Finset.sum_congr rfl fun x _ => ?_
       have hx : SequenceOperators.piF0 hG Set.univ v x = piProj hG (v x) := by simp [SequenceOperators.piF0]
-      rw [hx, ntr_proj_symm hG, RelativeAverage.piProj_self hG (AverageHolo.lie_subset_lieC' (hl x))]
+      rw [hx, ntr_proj_symm hG, RelativeAverage.piProj_self hG (CoreLean.GaugeGroup.lie_subset_lieC (hl x))]
   rw [pairForm0_eq_P0, hGp, LinearMap.smul_apply, P0_smul_left, Module.End.mul_apply, hpi]
   set a : ℂ := ((SequenceAverages.a0 S : ℝ) : ℂ)
   set z := P0 (Gp' S.toDomSeq (cfgX X) (Wf S (cfgX X)) ΩD lam) lam

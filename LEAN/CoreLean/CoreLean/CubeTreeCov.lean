@@ -1,4 +1,8 @@
-import CoreLean.CubeIdentityAssembly
+module
+
+public import CoreLean.CubeIdentityAssembly
+
+@[expose] public section
 
 /-! # `prop:cube-gauge`, CG7a: the covariance of the gauge of contours
 

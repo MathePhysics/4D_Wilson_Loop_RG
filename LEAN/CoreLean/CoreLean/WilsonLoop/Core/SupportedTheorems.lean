@@ -1,7 +1,11 @@
-import CoreLean.RetainedSupportCovariance
-import CoreLean.RetainedSupportedCriticalRegular
-import CoreLean.RetainedSupportedMinimalOrbit
-import CoreLean.WilsonLoop.Core.SupportBridge
+module
+
+public import CoreLean.RetainedSupportCovariance
+public import CoreLean.RetainedSupportedCriticalRegular
+public import CoreLean.RetainedSupportedMinimalOrbit
+public import CoreLean.WilsonLoop.Core.SupportBridge
+
+@[expose] public section
 
 /-!
 # Upstream's theorems on a support, in the form used here

@@ -1,7 +1,11 @@
-import CoreLean.RetainedAdmissibleTransformation
-import CoreLean.RetainedChainTransport
-import CoreLean.RetainedInteriorAveragesStep
-import CoreLean.SFAnalytic
+module
+
+public import CoreLean.RetainedAdmissibleTransformation
+public import CoreLean.RetainedChainTransport
+public import CoreLean.RetainedInteriorAveragesStep
+public import CoreLean.SFAnalytic
+
+@[expose] public section
 
 /-! The representative in the axial gauge on the retained determining blocks. -/
 
@@ -214,7 +218,7 @@ theorem retained_axial_representative_top (S : SeqDom) (t : TransportRule) (U₀
   rw [retained_axial_representative_on_block S t U₀ U p le_rfl _ (determining_centre_mem S p)]
   exact Axial.rep_of_ge le_rfl _
 
-private theorem child_in_determining_block (S : SeqDom) (p : BPt S) {j : ℕ} (hj : j < p.val.1)
+theorem child_in_determining_block (S : SeqDom) (p : BPt S) {j : ℕ} (hj : j < p.val.1)
     (y : Level[S,j + 1]) (hy : levelPoint S (j + 1) y ∈ S.Δy p.val) (x : Pts (hS S)) :
     levelPoint S j (ofs (embedSite[S] j y) (offP (hS S) x)) ∈ S.Δy p.val := by
   have hjk := hj.trans_le p.property.1

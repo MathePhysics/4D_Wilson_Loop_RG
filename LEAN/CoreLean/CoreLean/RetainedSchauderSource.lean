@@ -1,4 +1,8 @@
-import CoreLean.RetainedSchauderInterior
+module
+
+public import CoreLean.RetainedSchauderInterior
+
+@[expose] public section
 
 /-! The transported source modulus used in the physical Schauder estimate. -/
 

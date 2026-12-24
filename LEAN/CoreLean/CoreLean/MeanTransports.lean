@@ -22,11 +22,15 @@ The analytic inputs of `lem:moved-transports` and `lem:axial-smallness` of BALAB
   `‖Y_Γ‖ ≤ (π/2)b` (`lem:chart`(ii)–(iii)) and the mean `W_m = e^{iZ}W(Γ_x)` has `‖W_m - W(Γ_x)‖ ≤ 2πb`; for
   `b = (3/2)√Nα₀` this is `κ = 10√N` of `eq:axial-path-transport`.
 -/
-import CoreLean.MovedTransportsII
-import CoreLean.GroupMean
-import CoreLean.ChartLog
-import CoreLean.ChartAverage
-import CoreLean.AxialSmallness
+module
+
+public import CoreLean.MovedTransportsII
+public import CoreLean.GroupMean
+public import CoreLean.ChartLog
+public import CoreLean.ChartAverage
+public import CoreLean.AxialSmallness
+
+@[expose] public section
 
 open NormedSpace Metric
 open scoped Matrix.Norms.L2Operator
@@ -212,7 +216,7 @@ theorem mean_exp (hn : 0 < n) {X : Fin n → Mat} {ρ : ℝ} (hρ : 4096 * ρ �
   have hV2 : ‖meanV X‖ ≤ 2 * ρ := norm_meanV_le hn hX512 ρ hX
   refine ⟨h1, hY3, hmean, hV2, ?_⟩
   rw [hmean, expU_val]
-  exact LogM_exp (by rw [norm_I_smul']; linarith)
+  exact LogM_exp (by rw [CoreLean.norm_I_smul]; linarith)
 
 /-- `lem:moved-transports`(i) for the mean itself: for `‖X_i‖, ‖X'_i‖ ≤ ϱ/2`, `2^{11}ϱ ≤ 1`,
 `‖(1/i) Log 𝗆({e^{iX'_i}}) - (1/i) Log 𝗆({e^{iX_i}})‖ ≤ 4 max_i ‖X'_i - X_i‖`. -/
@@ -351,7 +355,7 @@ theorem moved_transports_ii_mean (hn : 0 < n) {L ε ϱ : ℝ} (hL : 0 ≤ L) (h�
     have e : ∀ Γ, LogM ((((paths Γ).map Step.V).prod * Um⁻¹ : GLN) : Mat) = Complex.I • X Γ :=
       fun Γ => by
         rw [hUΓ, mul_inv_cancel_right, expU_val]
-        exact LogM_exp (by rw [norm_I_smul']; linarith [hX Γ])
+        exact LogM_exp (by rw [CoreLean.norm_I_smul]; linarith [hX Γ])
     simp only [e] at hmean
     rw [← Finset.smul_sum, smul_eq_zero] at hmean
     exact hmean.resolve_left Complex.I_ne_zero
@@ -383,7 +387,7 @@ theorem moved_transports_ii_mean (hn : 0 < n) {L ε ϱ : ℝ} (hL : 0 ≤ L) (h�
     rw [← Finset.smul_sum, smul_eq_zero] at h
     exact meanV_unique hn hX'512 hV' (h.resolve_left Complex.I_ne_zero)
   · rw [mul_inv_cancel_right, expU_val]
-    exact LogM_exp (by rw [norm_I_smul']; linarith)
+    exact LogM_exp (by rw [CoreLean.norm_I_smul]; linarith)
   · have h := meanV_lipschitz hn hX512 hX'512 (fun Γ => (hX' Γ).2.1)
     rw [hV0, sub_zero] at h
     linarith
@@ -469,7 +473,7 @@ theorem kappa_bound (hG : IsClosed G.mats) :
       rw [mean, Units.val_mul, expU_val, sub_mul, one_mul]
     rw [e, CStarRing.norm_mul_mem_unitary _ hWx]
     have hb := BakerCampbellHausdorff.norm_exp_sub_one_le ℂ (Complex.I • Z)
-    rw [norm_I_smul'] at hb
+    rw [CoreLean.norm_I_smul] at hb
     have h2 := exp_sub_one_le_two_mul (norm_nonneg Z) hZ (by nlinarith [Real.pi_pos])
     linarith
 

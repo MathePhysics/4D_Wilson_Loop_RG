@@ -1,5 +1,9 @@
-import Mathlib.Analysis.Analytic.Linear
-import Mathlib.Analysis.Analytic.Constructions
+module
+
+public import Mathlib.Analysis.Analytic.Linear
+public import Mathlib.Analysis.Analytic.Constructions
+
+@[expose] public section
 
 /-!
 # Analyticity of the application and the composition of continuous linear maps

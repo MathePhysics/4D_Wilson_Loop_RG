@@ -1,9 +1,13 @@
-import CoreLean.RetainedTripleSetCurvature
-import CoreLean.RetainedTripleSetLocality
-import CoreLean.RetainedContinuationIndependence
-import CoreLean.RetainedTripleSetRemainderJoint
-import CoreLean.RetainedPotentialGradient
-import CoreLean.RetainedPotential
+module
+
+public import CoreLean.RetainedTripleSetCurvature
+public import CoreLean.RetainedTripleSetLocality
+public import CoreLean.RetainedContinuationIndependence
+public import CoreLean.RetainedTripleSetRemainderJoint
+public import CoreLean.RetainedPotentialGradient
+public import CoreLean.RetainedPotential
+
+@[expose] public section
 
 /-! The cubic part of the triple potential reads only the prescribed region. -/
 

@@ -1,7 +1,11 @@
-import CoreLean.RemEfReal
-import CoreLean.RemSmallRows
-import CoreLean.RetainedStraddlingRegularity
-import CoreLean.RetainedVariationalAveraging
+module
+
+public import CoreLean.RemEfReal
+public import CoreLean.RemSmallRows
+public import CoreLean.RetainedStraddlingRegularity
+public import CoreLean.RetainedVariationalAveraging
+
+@[expose] public section
 
 /-! # The inputs of `prop:localised-action`(i) at a chart of `prop:action-fluctuation`
 
@@ -13,6 +17,7 @@ The proof of `prop:localised-action`(i) at the data of a step: the background `U
 * `ChartFacts.fluct_inputs`: `𝖶` is holomorphic at `0` and vanishes to the third order there, the critical solution is
   holomorphic at `0`, and `E_f = E_g` (`eq:fluctuation-weight`) at the small `𝔤`-valued `A` (`potential_order_chart`,
   `EfF_real`);
+* `ChartFacts.weight`: `eq:fluctuation-weight` at every real `A` where the action expansion holds;
 * `rows_uniform`: the rows and `B'` are small with `g‖A‖`, uniformly in the sequence;
 * `ChartFacts.min_inputs`: the facts on a minimal `U_n` of the old sequence for the moved data. -/
 
@@ -132,6 +137,42 @@ theorem ChartFacts.fluct_inputs (hd : ChartFacts d a₅ B₅) (hGc : IsClosed G.
   · rw [show 4 * Lr (hS S) ^ 3 * Cul (hS S) rM = 2 * K by rw [hKd]; ring]
     exact hbK
   · exact (mul_le_mul_of_nonneg_right (by linarith only [hK]) hb0.le).trans hbK
+
+/-- **`eq:fluctuation-weight`** at a chart, for the real `A` and a configuration `U_n` with the action of
+`prop:action-fluctuation` at `𝔟 = ΛB'`. -/
+theorem ChartFacts.weight (hd : ChartFacts d a₅ B₅) (hGc : IsClosed G.mats) {rM : ℝ} (hrM : 0 < rM) (hh : 1 ≤ hS S)
+    (hmT : 1 ≤ S.mT) (hj : n < S.k) (σ : CoordSetting G (r0 (hS S) rM) (hS S) S.mT S.k n) (hσ : σ.IsReal)
+    (hbO : ∀ b ∈ σ.bset, b ∈ bO S n) {r : ℝ}
+    (hLog : ∀ W : GLN, W ∈ G.carrier → ‖(W : Mat) - 1‖ ≤ r → (1 / Complex.I : ℂ) • LogM (W : Mat) ∈ G.lie)
+    (hrMG : rM ≤ r / (16 * Lr (hS S))) {C a₈ : ℝ} (ha₈ : 0 < a₈)
+    (hRAF : ∀ B : Form1 N (nn (hS S) S.mT S.k n), (∀ ν z, B ν z ∈ G.lieC) → ‖B‖ ≤ a₈ →
+      ‖pairForm1 (aC (oldSeq S n)) (retainedCriticalLiftOne (S := oldSeq (reblockOf S m₁ hm) n) hG U
+        (constraintRowL S n (Bprime σ B))) (current (aC (oldSeq S n)) hG U)‖ ≤ C * ‖B‖ ^ (2 : ℕ))
+    (g : ℝ) (A : Form1 N (nn (hS S) S.mT S.k n)) (hA : ∀ μ x, A μ x ∈ G.lie)
+    (Un : Config N (SequenceAverages.N0 (oldSeq S n)))
+    (hact : action Un = action U + (linPart (S := oldSeq (reblockOf S m₁ hm) n) hG U (constraintRowL S n (Bprime σ ((g : ℂ) • A))) +
+      quadPart (S := oldSeq (reblockOf S m₁ hm) n) hG U (constraintRowL S n (Bprime σ ((g : ℂ) • A))) +
+      Wfun hG d (constraintRowL S n (Bprime σ ((g : ℂ) • A))))) :
+    -((g : ℂ) ^ 2)⁻¹ * (action Un - action U + gaugeFix S n σ.Vref (Bprime σ ((g : ℂ) • A))) +
+        ((∑ c ∈ σ.cset, Jc σ hG (σ.Cmap ((g : ℂ) • A)) c) +
+          ∑ b ∈ σ.bset, Complex.log (detC hG (Bprime σ ((g : ℂ) • A) b.1 b.2))) =
+      -(1 / 2) * ((g : ℂ) ^ 2)⁻¹ * unitForm hG S n Set.univ U (current (aC (oldSeq S n)) hG U) σ (σ.Cmap ((g : ℂ) • A)) +
+        fluctRemainder hG S n m₁ hm σ U d g A := by
+  obtain ⟨hU, hsymm⟩ := hd.forms hj σ hbO
+  have hgA : ∀ ν z, ((g : ℂ) • A) ν z ∈ G.lie := fun ν z => G.smul_mem_lie (hA ν z) g
+  have hCg : ∀ ν z, σ.Cmap ((g : ℂ) • A) ν z ∈ G.lie := Cmap_mem_lie σ hh hmT hj hG hGc hσ hLog hrM hrMG hgA
+  have hunit := hU (σ.Cmap ((g : ℂ) • A)) (fun ν z hb => Cmap_support σ _ hb) (fun ν z => G.lie_subset_lieC (hCg ν z))
+  have hK : 0 < 1 + 2 * Lr (hS S) ^ (3 : ℕ) * Cul (hS S) rM := by
+    have hL := Lr_pos (hS S)
+    have hCul : 0 ≤ Cul (hS S) rM := by unfold Cul; positivity
+    positivity
+  have hb0 : 0 < min (a7 (hS S) rM / (1 + 2 * Lr (hS S) ^ (3 : ℕ) * Cul (hS S) rM)) a₈ :=
+    lt_min (div_pos (a7_pos hrM) hK) ha₈
+  rw [liftOne_reblock hG S n m₁ hm U] at hRAF
+  have hzero := lin_current_zero hG S σ hh hmT hj hrM U hb0
+    ((mul_le_mul_of_nonneg_left (min_le_left _ _) hK.le).trans_eq (mul_div_cancel₀ _ hK.ne'))
+    (fun B hB hBn => hRAF B hB (hBn.trans (min_le_right _ _))) ((g : ℂ) • A) (fun ν z => G.lie_subset_lieC (hgA ν z))
+  exact fluctuation_weight_core hG S n m₁ hm σ U d g A Un hact hunit hzero hsymm
 
 /-- **The rows and `B'` are small with `g‖A‖`, uniformly in the sequence**: for `η > 0` there is `ε > 0` which depends on
 `h`, `r_M`, `G`, and `η`, such that for `‖B‖ < ε` the layer norm of `PΛB'(B)` and `‖B'(B)‖` are below `η` and

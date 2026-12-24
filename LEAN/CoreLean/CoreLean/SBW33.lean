@@ -1,5 +1,9 @@
-import CoreLean.SBW32
-import CoreLean.SBW7
+module
+
+public import CoreLean.SBW32
+public import CoreLean.SBW7
+
+@[expose] public section
 
 /-! # `lem:scalar-block-inverse-walks`: `G'_□` along the moves
 

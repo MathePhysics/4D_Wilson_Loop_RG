@@ -1,6 +1,10 @@
-import CoreLean.MinSums1
-import CoreLean.ActionReal
-import CoreLean.CoverInfinite
+module
+
+public import CoreLean.MinSums1
+public import CoreLean.ActionReal
+public import CoreLean.CoverInfinite
+
+@[expose] public section
 
 /-! # `lem:minimal-sums`(iii), the invariance of `𝗌`, and `lem:minimal-sums`(iv)
 

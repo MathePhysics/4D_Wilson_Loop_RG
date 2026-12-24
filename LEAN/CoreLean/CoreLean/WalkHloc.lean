@@ -5,7 +5,11 @@ agree (`WalkAgree`), and on the Dirichlet domain of `G'_□` the local `Δ'_𝖺
 
 * `hDG_eq`: the identity at a site, under the support condition on `h`.
 -/
-import CoreLean.WalkAgree
+module
+
+public import CoreLean.WalkAgree
+
+@[expose] public section
 
 open Set
 

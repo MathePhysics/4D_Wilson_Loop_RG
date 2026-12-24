@@ -1,4 +1,8 @@
-import CoreLean.UnitInverseIV6
+module
+
+public import CoreLean.UnitInverseIV6
+
+@[expose] public section
 
 /-! # `lem:unit-inverse-walks`(iv): the inverse on the `𝔤^c`-valued functions on `S`
 
@@ -25,10 +29,6 @@ variable {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD)
 def InV (Sbs : Set (LBond S)) (f : LBond S → Matrix (Fin N) (Fin N) ℂ) : Prop :=
   ∀ c, f c ∈ G.lieC ∧ (c ∉ Sbs → f c = 0)
 
-include hG in
-lemma zero_mem_lieC : (0 : Matrix (Fin N) (Fin N) ℂ) ∈ G.lieC :=
-  (GaugeGroup.mem_lieCSubmodule hG).1 (zero_mem _)
-
 /-- `Σ𝒵^U = 1 − P`, pointwise. -/
 lemma zsumU_eq (hΩ : ∀ c : LBond S, S.ef (cm c) ∈ ΩD) (Sbs : Set (LBond S))
     (f : LBond S → Matrix (Fin N) (Fin N) ℂ) (c : LBond S) :
@@ -46,7 +46,7 @@ lemma zsumU_eq_zero_iff (hΩ : ∀ c : LBond S, S.ef (cm c) ∈ ΩD) (Sbs : Set 
     · rw [if_pos hcS] at hc
       exact ⟨hc ▸ proj_mem hG _, fun h' => absurd hcS h'⟩
     · rw [if_neg hcS] at hc
-      exact ⟨hc ▸ zero_mem_lieC hG, fun _ => hc⟩
+      exact ⟨hc ▸ CoreLean.RetainedSmallField.SignedPerm.lieC_zero hG, fun _ => hc⟩
   · intro h
     funext c
     rw [zsumU_eq hG hD hΩ, Pi.zero_apply]
@@ -142,7 +142,7 @@ theorem restrict_inverse (hΩ : ∀ c : LBond S, S.ef (cm c) ∈ ΩD) (Sbs : Set
       rw [restr_apply]
       split_ifs with hc
       · exact ⟨hμ c, fun h' => absurd hc h'⟩
-      · exact ⟨zero_mem_lieC hG, fun _ => rfl⟩
+      · exact ⟨CoreLean.RetainedSmallField.SignedPerm.lieC_zero hG, fun _ => rfl⟩
   refine ⟨?_, fun μ hμ => ?_⟩
   · ext1 f
     simp only [ContinuousLinearMap.comp_apply, restr_idem']

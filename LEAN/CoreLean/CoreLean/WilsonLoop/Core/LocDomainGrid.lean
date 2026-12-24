@@ -1,7 +1,11 @@
-import CoreLean.DomainSum
-import CoreLean.WilsonLoop.Core.CubeCountDilation
-import CoreLean.WilsonLoop.Core.GridCentresTorus
-import CoreLean.WilsonLoop.Core.LinearSize
+module
+
+public import CoreLean.DomainSum
+public import CoreLean.WilsonLoop.Core.CubeCountDilation
+public import CoreLean.WilsonLoop.Core.GridCentresTorus
+public import CoreLean.WilsonLoop.Core.LinearSize
+
+@[expose] public section
 
 /-!
 # The domains of `𝐃_j` as connected sets of cubes of a grid

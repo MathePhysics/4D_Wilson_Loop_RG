@@ -1,4 +1,8 @@
-import CoreLean.RetainedMovedMeanTransport
+module
+
+public import CoreLean.RetainedMovedMeanTransport
+
+@[expose] public section
 
 /-! Mean transports after two successive moves of a real configuration. -/
 
@@ -17,9 +21,9 @@ local notation "GLN" => Matˣ
 theorem norm_Ad_exp_le (X Z : Mat) :
     ‖Ad (expU (Complex.I • X)) Z‖ ≤ Real.exp (2 * ‖X‖) * ‖Z‖ := by
   have h₁ : ‖exp (Complex.I • X)‖ ≤ Real.exp ‖X‖ := by
-    simpa only [norm_I_smul'] using norm_exp_le' (Complex.I • X)
+    simpa only [CoreLean.norm_I_smul] using norm_exp_le' (Complex.I • X)
   have h₂ : ‖exp (-(Complex.I • X))‖ ≤ Real.exp ‖X‖ := by
-    simpa only [norm_neg, norm_I_smul'] using norm_exp_le' (-(Complex.I • X))
+    simpa only [norm_neg, CoreLean.norm_I_smul] using norm_exp_le' (-(Complex.I • X))
   simp only [Ad, expU_inv, expU_val]
   calc
     _ ≤ ‖exp (Complex.I • X)‖ * ‖Z‖ * ‖exp (-(Complex.I • X))‖ :=

@@ -1,4 +1,8 @@
-import CoreLean.RetainedTripleSetGradientSource
+module
+
+public import CoreLean.RetainedTripleSetGradientSource
+
+@[expose] public section
 
 /-! The regional norm of the supported gradient sources. -/
 

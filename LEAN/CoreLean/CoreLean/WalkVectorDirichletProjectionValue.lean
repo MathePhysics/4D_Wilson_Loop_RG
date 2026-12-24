@@ -1,4 +1,8 @@
-import CoreLean.WalkVectorDirichletMixedProjection
+module
+
+public import CoreLean.WalkVectorDirichletMixedProjection
+
+@[expose] public section
 
 /-! Weighted application of the order-minus-two vector projection. -/
 

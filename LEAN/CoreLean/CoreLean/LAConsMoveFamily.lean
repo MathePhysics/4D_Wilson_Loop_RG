@@ -1,4 +1,8 @@
-import CoreLean.LAConsRepFamily
+module
+
+public import CoreLean.LAConsRepFamily
+
+@[expose] public section
 
 /-! # Functions of a quadruple, a constituent function, and a transported function along a holomorphic family
 

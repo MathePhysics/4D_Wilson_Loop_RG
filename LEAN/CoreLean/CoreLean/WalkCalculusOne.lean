@@ -1,6 +1,10 @@
-import CoreLean.WalkCalculusStatementT
-import CoreLean.BlockInverseGamFam
-import CoreLean.BlockInverseInst
+module
+
+public import CoreLean.WalkCalculusStatementT
+public import CoreLean.BlockInverseGamFam
+public import CoreLean.BlockInverseInst
+
+@[expose] public section
 
 /-! # `lem:walk-calculus`(i): terms of one cube
 
@@ -62,7 +66,7 @@ theorem walk_calculus_i (G : GaugeGroup N) (r : ℕ) (hr : r ≤ RW) {E₁ E₂ 
       refine mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun y' _ => ?_)
         (mul_nonneg hb (zpow_pos (WalkLocal.vectorBlockSpacing_pos S y.1) p).le)
       refine mul_le_mul_of_nonneg_right (Real.exp_le_exp.mpr ?_) (hn _ _ _)
-      have h := dist_single_le_r (hω q) (enl_mono' q.1 (by omega : r + 4 ≤ r + 9) hy) y'.1
+      have h := dist_single_le_r (hω q) (CoreLean.WalkFamilies.enl_mono q.1 (by omega : r + 4 ≤ r + 9) hy) y'.1
       nlinarith
     · intro q' r' s hs
       by_cases hne : s.Nonempty

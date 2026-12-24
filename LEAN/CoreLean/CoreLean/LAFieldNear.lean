@@ -1,6 +1,10 @@
-import CoreLean.LAFieldConfig
-import CoreLean.SA2d
-import CoreLean.SmallPlaquettes
+module
+
+public import CoreLean.LAFieldConfig
+public import CoreLean.SA2d
+public import CoreLean.SmallPlaquettes
+
+@[expose] public section
 
 /-! # The bounds of a field on a domain at a nearby field
 

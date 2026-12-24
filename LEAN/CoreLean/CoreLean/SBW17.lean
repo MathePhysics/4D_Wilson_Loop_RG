@@ -1,8 +1,12 @@
-import CoreLean.SBW16
-import CoreLean.WalkScalarFrame
-import CoreLean.WalkDirichletTransport
-import CoreLean.BlockExtensionScales
-import CoreLean.PropagatorsCorCovariance
+module
+
+public import CoreLean.SBW16
+public import CoreLean.WalkScalarFrame
+public import CoreLean.WalkDirichletTransport
+public import CoreLean.BlockExtensionScales
+public import CoreLean.PropagatorsCorCovariance
+
+@[expose] public section
 
 /-! # `lem:scalar-block-inverse-walks`: a global configuration agreeing on `□̃⁵`
 
@@ -85,7 +89,7 @@ theorem frame_global (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput
     group
   have hU₀G : ∀ μ x, U₀ μ x ∈ G.carrier := fun μ x =>
     G.carrier.mul_mem (G.carrier.mul_mem (hw x) G.carrier.one_mem) (G.carrier.inv_mem (hw _))
-  have hAc : ∀ μ x, A μ x ∈ G.lieC := fun μ x => AverageHolo.Ad_lieC (hw x) (hB μ x)
+  have hAc : ∀ μ x, A μ x ∈ G.lieC := fun μ x => CoreLean.GaugeGroup.Ad_mem_lieC_of_mem (hw x) (hB μ x)
   have hreg : (S.toDomSeq).RegWide G S.mM U₀ 0
       (dirichletRegularSites S (Set.univ : Set (Tor (ellT S.L S.mT)))) :=
     regWide_gauge_of_mem (regWide_one G S.mM _) w hw

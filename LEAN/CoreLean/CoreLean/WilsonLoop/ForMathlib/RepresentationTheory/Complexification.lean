@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormMap
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormPi
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochGaussian
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormMap
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormPi
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochGaussian
+
+@[expose] public section
 
 /-!
 # Complexifications of real representations

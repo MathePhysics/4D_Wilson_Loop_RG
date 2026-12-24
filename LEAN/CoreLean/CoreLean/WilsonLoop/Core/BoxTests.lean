@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.Core.CubeTestLocality
-import CoreLean.WilsonLoop.Core.ReducedRegions
-import CoreLean.WilsonLoop.Core.ShortBox
+module
+
+public import CoreLean.WilsonLoop.Core.CubeTestLocality
+public import CoreLean.WilsonLoop.Core.ReducedRegions
+public import CoreLean.WilsonLoop.Core.ShortBox
+
+@[expose] public section
 
 /-!
 # The tests of the new region in a small and old component — the geometry of `lem:box-tests`

@@ -1,4 +1,8 @@
-import CoreLean.RetainedWalkUnitsHolderRemainder
+module
+
+public import CoreLean.RetainedWalkUnitsHolderRemainder
+
+@[expose] public section
 
 /-! Hölder norm comparisons used in the mixed scalar factors. -/
 

@@ -1,8 +1,12 @@
-import CoreLean.WilsonLoop.Core.AdEquivariant
-import CoreLean.WilsonLoop.Core.FieldAverageLinear
-import CoreLean.WilsonLoop.Core.LevelLiftField
-import CoreLean.WilsonLoop.Core.ZeroCouplingCovariance
-import CoreLean.WilsonLoop.GaugeGroup.LogChartCovariance
+module
+
+public import CoreLean.WilsonLoop.Core.AdEquivariant
+public import CoreLean.WilsonLoop.Core.FieldAverageLinear
+public import CoreLean.WilsonLoop.Core.LevelLiftField
+public import CoreLean.WilsonLoop.Core.ZeroCouplingCovariance
+public import CoreLean.WilsonLoop.GaugeGroup.LogChartCovariance
+
+@[expose] public section
 
 /-!
 # The derivatives of the lifts of the fields to the levels

@@ -1,4 +1,8 @@
-import CoreLean.PolarisationDef
+module
+
+public import CoreLean.PolarisationDef
+
+@[expose] public section
 
 /-! # `def:polarisation`: the polarisation as a sum over the domains
 

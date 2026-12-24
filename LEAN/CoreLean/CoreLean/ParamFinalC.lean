@@ -1,4 +1,10 @@
-import Mathlib
+module
+
+public import CoreLean.TacticBase
+public import Mathlib.Algebra.Order.Ring.Star
+public import Mathlib.Algebra.Order.Star.Real
+
+@[expose] public section
 
 /-!
 # `prop:parameter-field`: the choice of `c₁₂`

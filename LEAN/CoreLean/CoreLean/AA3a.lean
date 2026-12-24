@@ -1,5 +1,9 @@
-import CoreLean.AA2f
-import CoreLean.SA1e
+module
+
+public import CoreLean.AA2f
+public import CoreLean.SA1e
+
+@[expose] public section
 
 /-! # `lem:argument-admissible`(ii), AA3a: the representation from a cover gauge, with the combined bound of the form
 

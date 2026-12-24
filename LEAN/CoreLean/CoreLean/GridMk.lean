@@ -1,4 +1,8 @@
-import CoreLean.GridClose3
+module
+
+public import CoreLean.GridDom1
+
+@[expose] public section
 
 /-! # The bundled setting from two step settings
 
@@ -201,10 +205,10 @@ def ofCorr (S S' : SeqDom) (n : ℕ) (hn : n < S.k) (hk : S'.k = S.k) (hL : S'.L
         (τ.cubeMap (hM' := hM') (hR' := hR') hk q) (τ.map z) = hWDir (walkSeq S n mw hmw hC) hM hR (Or.inl rfl) q z)
     (hlb : ∀ c : LBond (walkSeq S n mw hmw hC), initialFine (walkSeq S n mw hmw hC) c ∈ X →
       IsLayerBond (walkSeq S' n mw hmw' hC')
-        (c.1.1, (walkSeq S' n mw hmw' hC').ef (τ.map (initialFine (walkSeq S n mw hmw hC) c)), c.1.2.2))
+        (c.1.1, (walkSeq S' n mw hmw' hC').ef (τ.map (initialFine (walkSeq S n mw hmw hC) c)), τ.σ c.1.2.2))
     (hlb' : ∀ (c' : LBond (walkSeq S' n mw hmw' hC')) (w : Site (SequenceAverages.N0 (walkSeq S n mw hmw hC))),
       w ∈ X → initialFine (walkSeq S' n mw hmw' hC') c' = τ.map w →
-      IsLayerBond (walkSeq S n mw hmw hC) (c'.1.1, (walkSeq S n mw hmw hC).ef w, c'.1.2.2)) : WGrid :=
+      IsLayerBond (walkSeq S n mw hmw hC) (c'.1.1, (walkSeq S n mw hmw hC).ef w, τ.σ.symm c'.1.2.2)) : WGrid :=
   have heMw : e + 1 ≤ mw := heM
   have hN0 : SequenceAverages.N0 (walkSeq S n mw hmw hC) = 2 * S.L ^ (S.mT + S.k) :=
     SequenceAverages.N0_eq (walkSeq S n mw hmw hC)
@@ -378,7 +382,7 @@ def ofSetting (S S' : SeqDom) (n : ℕ) (hn : n < S.k) (hk : S'.k = S.k) (hL : S
         rwa [hsc'] at this
       have hlat' := τ.inLat_map rfl hMk hNk hNk' hL hc hlat
       rw [hsc]
-      exact isLayerBond_of_region S' mw hmw' hC' hkn' (hO' _ hc) hlat' c.1.2.2)
+      exact isLayerBond_of_region S' mw hmw' hC' hkn' (hO' _ hc) hlat' (τ.σ c.1.2.2))
   (fun c' w hw he => by
       have hsc : c'.1.1 = n := lbond_scale_of_region S' mw hmw' hC' (by
         rw [he]; exact hO' w hw)
@@ -388,7 +392,7 @@ def ofSetting (S S' : SeqDom) (n : ℕ) (hn : n < S.k) (hk : S'.k = S.k) (hL : S
         rwa [hsc', he] at this
       have hlat := τ.inLat_of_map rfl hMk hNk hNk' hL hw hlat'
       rw [hsc]
-      exact isLayerBond_of_region S mw hmw hC hkn (hO w hw) hlat c'.1.2.2)
+      exact isLayerBond_of_region S mw hmw hC hkn (hO w hw) hlat (τ.σ.symm c'.1.2.2))
 
 /-- **`ρ_B ≥ R_d + 2M_wa_n`** (the hypothesis `hρd` of the transports) in a bundled setting with the radii of
 `ofSetting`. -/

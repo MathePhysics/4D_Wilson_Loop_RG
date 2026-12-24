@@ -1,7 +1,11 @@
-import CoreLean.RetainedBackgroundCurrentIdentity
-import CoreLean.RetainedBackgroundResponse
-import CoreLean.RetainedCriticalTorusData
-import CoreLean.RetainedFunctionalStatement
+module
+
+public import CoreLean.RetainedBackgroundCurrentIdentity
+public import CoreLean.RetainedBackgroundResponse
+public import CoreLean.RetainedCriticalTorusData
+public import CoreLean.RetainedFunctionalStatement
+
+@[expose] public section
 
 /-! The complex Lie constraint and the analytic background reconstructions. -/
 namespace CoreLean.RetainedVariational

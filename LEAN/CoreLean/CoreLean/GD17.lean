@@ -1,4 +1,8 @@
-import CoreLean.GD16
+module
+
+public import CoreLean.GD16
+
+@[expose] public section
 
 /-! # `lem:g-walks`: families of operators from `1`-forms to sources with expansions
 

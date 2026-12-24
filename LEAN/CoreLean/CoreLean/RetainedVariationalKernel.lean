@@ -1,7 +1,11 @@
-import CoreLean.RetainedVariationalRepresentative
-import CoreLean.RetainedVariationalRows
-import CoreLean.RetainedVariationalTangent
-import CoreLean.RetainedCriticalCurrentTorus
+module
+
+public import CoreLean.RetainedVariationalRepresentative
+public import CoreLean.RetainedVariationalRows
+public import CoreLean.RetainedVariationalTangent
+public import CoreLean.RetainedCriticalCurrentTorus
+
+@[expose] public section
 
 /-! The real constraint tangent space for small plaquettes on the torus. -/
 

@@ -1,7 +1,11 @@
-import CoreLean.LADivRestrict
-import CoreLean.LAPairDef
-import CoreLean.LAQuadSub
-import CoreLean.SecondEntry25
+module
+
+public import CoreLean.LADivRestrict
+public import CoreLean.LAQuadSub
+public import CoreLean.LAPairDef
+public import CoreLean.SecondEntry25
+
+@[expose] public section
 
 /-! # The forms of a representative restricted to its domain
 

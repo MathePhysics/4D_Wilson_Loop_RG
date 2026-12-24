@@ -1,7 +1,11 @@
-import CoreLean.RemCubeTermRows
-import CoreLean.RemGaugeY
-import CoreLean.RemVQuadDef
-import CoreLean.RemT2Family
+module
+
+public import CoreLean.RemCubeTermRows
+public import CoreLean.RemGaugeY
+public import CoreLean.RemVQuadDef
+public import CoreLean.RemT2Family
+
+@[expose] public section
 
 /-! # `𝐕_g(Y)` is holomorphic at the quadruples admissible on `Y`
 

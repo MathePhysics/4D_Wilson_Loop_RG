@@ -1,5 +1,9 @@
-import Mathlib.LinearAlgebra.TensorProduct.Pi
-import Mathlib.LinearAlgebra.Trace
+module
+
+public import Mathlib.LinearAlgebra.TensorProduct.Pi
+public import Mathlib.LinearAlgebra.Trace
+
+@[expose] public section
 
 /-!
 # The scalar part of a linear map of vector-valued functions

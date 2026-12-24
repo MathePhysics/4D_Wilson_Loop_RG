@@ -11,7 +11,11 @@ convolution with the kernel `k` of `G₁` or `ε⁻¹dKer` of its differences (`
 most `1` and `5` (`LocalKernelNorms`); Young's inequality and `eq:local-data` with `‖S_*‖_p ≤ 9‖u‖_p` give
 `‖u‖_q ≤ ‖h‖_p + (19/2)Σ_μ‖g_μ‖_p + (2124 + 990 + 90)‖u‖_p`.
 -/
-import CoreLean.LocalLp
+module
+
+public import CoreLean.LocalLp
+
+@[expose] public section
 
 open Finset
 

@@ -1,4 +1,8 @@
-import CoreLean.RetainedMinimiserRegularGeometry
+module
+
+public import CoreLean.RetainedMinimiserRegularGeometry
+
+@[expose] public section
 
 /-! Passing from an aligned class cube to the smaller minimiser grid. -/
 

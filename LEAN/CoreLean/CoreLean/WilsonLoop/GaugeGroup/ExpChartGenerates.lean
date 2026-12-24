@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Group.Connected
-import CoreLean.WilsonLoop.GaugeGroup.HaarDensity
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Group.Connected
+public import CoreLean.WilsonLoop.GaugeGroup.HaarDensity
+
+@[expose] public section
 
 /-!
 # The exponentials generate a compact connected gauge group

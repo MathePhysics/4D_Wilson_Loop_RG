@@ -1,6 +1,10 @@
-import CoreLean.RetainedVectorCommutatorActual
-import CoreLean.RetainedVectorCommutatorDivergenceBound
-import CoreLean.RetainedVectorCommutatorRest
+module
+
+public import CoreLean.RetainedVectorCommutatorActual
+public import CoreLean.RetainedVectorCommutatorDivergenceBound
+public import CoreLean.RetainedVectorCommutatorRest
+
+@[expose] public section
 
 /-! The divergence-form estimate at the physical retained configuration. -/
 

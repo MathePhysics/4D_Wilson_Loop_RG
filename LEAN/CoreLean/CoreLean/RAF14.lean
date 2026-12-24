@@ -1,5 +1,9 @@
-import CoreLean.RAF13
-import CoreLean.RetainedFunctional
+module
+
+public import CoreLean.RAF13
+public import CoreLean.RetainedFunctional
+
+@[expose] public section
 
 /-! # `prop:action-fluctuation`, RAF14: the functional at the first fixed point
 

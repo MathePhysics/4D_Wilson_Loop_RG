@@ -1,7 +1,12 @@
-import Mathlib.Probability.Distributions.Gaussian.Multivariate
-import CoreLean.WilsonLoop.Core.ComplexGaussian
-import CoreLean.WilsonLoop.ForMathlib.Probability.ComplexGaussianTilted
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.QuadraticForm.SchurComplement
+module
+
+public import Mathlib.Probability.Distributions.Gaussian.Multivariate
+public import CoreLean.WilsonLoop.Core.ComplexGaussian
+public import CoreLean.WilsonLoop.ForMathlib.Probability.ComplexGaussianTilted
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.QuadraticForm.SchurComplement
+public import Mathlib.Probability.Distributions.Gaussian.Fernique
+
+@[expose] public section
 
 /-!
 # Conditioning a Gaussian measure: `lem:gaussian-conditioning`

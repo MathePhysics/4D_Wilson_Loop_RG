@@ -1,5 +1,9 @@
-import CoreLean.RetainedVectorCommutatorDivergence
-import CoreLean.RetainedVectorCommutatorConstraint
+module
+
+public import CoreLean.RetainedVectorCommutatorDivergence
+public import CoreLean.RetainedVectorCommutatorConstraint
+
+@[expose] public section
 
 /-! Finite-sum bounds for the divergence remainder on its physical stencil. -/
 

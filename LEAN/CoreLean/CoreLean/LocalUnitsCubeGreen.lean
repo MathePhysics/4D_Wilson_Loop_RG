@@ -1,5 +1,9 @@
-import CoreLean.LocalUnitsCubeSetting
-import CoreLean.WalkVectorDirichlet
+module
+
+public import CoreLean.LocalUnitsCubeSetting
+public import CoreLean.WalkVectorDirichlet
+
+@[expose] public section
 
 /-! # `lem:local-units`(iii): the operator `G_□` as the Green operator of the reblocked local sequence
 
@@ -89,15 +93,6 @@ lemma divAt_green_weight_one {T : SeqDom} {Ω : Set (Tor (ellT T.L T.mT))} {U : 
   h.2.1 _ List.mem_cons_self (fun _ => 1) (one_weightOfRate T (by positivity)) K' ψ' p'
 
 omit [NeZero N] in
-/-- The backward neighbours of the sites of `D` lie in `nearD D`. -/
-lemma sub_unit_mem_nearD {T : SeqDom} {D : Set (Site (SequenceAverages.N0 T))} {x : Site (SequenceAverages.N0 T)}
-    (hx : x ∈ D) (ν : Fin 4) : x - unit _ ν ∈ nearD T D := by
-  refine ⟨x, hx, ?_⟩
-  have h := dinf_add_unit (x - unit _ ν) ν
-  rw [sub_add_cancel] at h
-  rwa [Blocks.dinf_comm]
-
-omit [NeZero N] in
 include hG in
 /-- **The current read on the Dirichlet domain** depends on the configuration on the bonds of `nearD D` only:
 `π_D(D^*_UK + D_Uψ + p) = π_D(D^*_VK + D_Vψ + p)` if `U = V` there. -/
@@ -114,7 +109,7 @@ lemma piF1_current_congr {T : SeqDom} {D : Set (Site (SequenceAverages.N0 T))}
     have h1 : U μ x = V μ x := hUV μ x (mem_nearD_of_mem hx.1)
     have h2 : ∀ ν, U.val ⟨x, ν, false⟩ = V.val ⟨x, ν, false⟩ := fun ν => by
       simp only [Config.val, Bool.false_eq_true, ↓reduceIte]
-      rw [hUV ν (x - unit _ ν) (sub_unit_mem_nearD hx.1 ν)]
+      rw [hUV ν (x - unit _ ν) (CoreLean.SFBounds.sub_unit_mem_nearD hx.1 ν)]
     simp only [landauDivergenceCurrent, Pi.add_apply, Ds2, D0, Dfw, Dbw, h1, h2]
   · rw [Set.indicator_of_notMem hx, Set.indicator_of_notMem hx]
 

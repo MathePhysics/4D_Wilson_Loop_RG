@@ -1,4 +1,8 @@
-import CoreLean.RetainedProjectionDifference
+module
+
+public import CoreLean.RetainedProjectionDifference
+
+@[expose] public section
 
 /-! The exterior case of the physical projection comparison. -/
 
@@ -126,7 +130,8 @@ theorem retained_projection_difference_exterior
       obtain ⟨hp, hFar⟩ := projectionNearF_distance hM hR hq hML p (hNear p z hzB hzI)
       have hp' : p.1 ∈ tcube S q.1 (cubeC hM hR (q := q)) 0 := by
         have hp'' := inC_ne hM hR (Finset.mem_filter.mp hp).2
-        change dist (S.ef p.1) (cubeC hM hR (q := q)) ≤ ((0 : ℝ) + 1) * sM S q.1
+        change dist (S.ef p.1) (cubeC hM hR (q := q)) ≤ (((0 : ℕ) : ℝ) + 1) * sM S q.1
+        rw [Nat.cast_zero]
         simpa only [zero_add, one_mul] using hp''
       have hy0 : inC hM hR (q := q) y.1 = 0 := by
         have hy' : ¬dist (S.ef y.1) (cubeC hM hR (q := q)) ≤ sM S q.1 := fun hy =>
@@ -139,7 +144,8 @@ theorem retained_projection_difference_exterior
     · obtain ⟨hy, hFar⟩ := projectionNearF_distance hM hR hq hML y (hNear y x hx hTar)
       have hy' : y.1 ∈ tcube S q.1 (cubeC hM hR (q := q)) 0 := by
         have hy'' := inC_ne hM hR (Finset.mem_filter.mp hy).2
-        change dist (S.ef y.1) (cubeC hM hR (q := q)) ≤ ((0 : ℝ) + 1) * sM S q.1
+        change dist (S.ef y.1) (cubeC hM hR (q := q)) ≤ (((0 : ℕ) : ℝ) + 1) * sM S q.1
+        rw [Nat.cast_zero]
         simpa only [zero_add, one_mul] using hy''
       have hp0 : inC hM hR (q := q) p.1 = 0 := by
         have hp' : ¬dist (S.ef p.1) (cubeC hM hR (q := q)) ≤ sM S q.1 := fun hp =>

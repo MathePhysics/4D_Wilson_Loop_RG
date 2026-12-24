@@ -1,6 +1,10 @@
-import CoreLean.Lattice
-import Mathlib.Topology.Algebra.Group.Units
-import Mathlib.Topology.Instances.Matrix
+module
+
+public import CoreLean.Lattice
+public import Mathlib.Topology.Algebra.Group.Units
+public import Mathlib.Topology.Instances.Matrix
+
+@[expose] public section
 
 /-!
 # The weighted actions and the position-dependent coupling

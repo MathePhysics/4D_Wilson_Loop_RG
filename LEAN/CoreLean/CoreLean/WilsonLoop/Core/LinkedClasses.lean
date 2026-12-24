@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.FluctuationGeometry
-import CoreLean.WilsonLoop.Core.PolymerExpansion
+module
+
+public import CoreLean.WilsonLoop.Core.FluctuationGeometry
+public import CoreLean.WilsonLoop.Core.PolymerExpansion
+
+@[expose] public section
 
 /-!
 # Linked classes, marked polymers, and unions of cubes as families of polymers

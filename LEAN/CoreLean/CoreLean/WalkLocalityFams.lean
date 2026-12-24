@@ -1,4 +1,12 @@
-import CoreLean.WalkLocality
+module
+
+public import CoreLean.WalkLocality
+public import CoreLean.GridClose2
+public import CoreLean.GridClose3
+public import CoreLean.GridMk
+public import CoreLean.GridWalksIII
+
+@[expose] public section
 
 /-! # `lem:walk-locality` for the families of the walk sections
 
@@ -71,9 +79,9 @@ lemma hbO_of_region (hO : G.InRegion) : ∀ (c : LBond G.T) (hc : initialFine G.
     (congrArg (fun p => p ∈ stepO G.S G.n) (levelPoint_eq_ef G.S G.n_le_kT z)).mpr
       ((congrArg (fun p => G.S.ef p ∈ stepO G.S G.n) hz).mpr (hO _ hc))
   have hb : (c.1.2.2, z) ∈ bO G.S G.n := Or.inl hzO
-  have hb' : (c.1.2.2, G.τn z) ∈ bO G.S' G.n := Or.inl ((G.stepO_corr hzX).2 hzO)
+  have hb' : (G.τ.σ c.1.2.2, G.τn z) ∈ bO G.S' G.n := Or.inl ((G.stepO_corr hzX).2 hzO)
   exact iff_of_true
-    ((fromBO_iff (S := G.S') (n := G.n) (c := G.lbMap c hc) (b := (c.1.2.2, G.τn z)) hcz').2 hb')
+    ((fromBO_iff (S := G.S') (n := G.n) (c := G.lbMap c hc) (b := (G.τ.σ c.1.2.2, G.τn z)) hcz').2 hb')
     ((fromBO_iff (S := G.S) (n := G.n) (c := c) (b := (c.1.2.2, z)) hcz).2 hb)
 
 /-- **The leaf families**: the conclusion of the lemma for any family carried on `X₀`, for corresponding families of

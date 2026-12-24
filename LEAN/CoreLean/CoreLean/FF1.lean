@@ -1,4 +1,8 @@
-import CoreLean.WalkFieldNorm
+module
+
+public import CoreLean.WalkFieldNorm
+
+@[expose] public section
 
 /-! # The field norm `N_y` of a `1`-form from cut-up Hölder norms
 

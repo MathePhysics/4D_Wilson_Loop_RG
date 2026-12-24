@@ -1,5 +1,9 @@
-import CoreLean.RetainedVectorCommutatorFactorSource
-import CoreLean.RetainedWalkUnitsHolder
+module
+
+public import CoreLean.RetainedVectorCommutatorFactorSource
+public import CoreLean.RetainedWalkUnitsHolder
+
+@[expose] public section
 
 /-! The physical first-gradient Hölder estimate at the retained vector inverse. -/
 namespace CoreLean.WalkLocal

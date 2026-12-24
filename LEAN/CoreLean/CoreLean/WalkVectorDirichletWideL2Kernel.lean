@@ -1,5 +1,9 @@
-import CoreLean.WalkVectorDirichletWideKernel
-import CoreLean.SFGaugeTransfer
+module
+
+public import CoreLean.WalkVectorDirichletWideKernel
+public import CoreLean.SFGaugeTransfer
+
+@[expose] public section
 
 /-! Uniform physical local Green estimates from wide-field regularity. -/
 

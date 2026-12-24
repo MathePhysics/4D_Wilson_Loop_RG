@@ -1,4 +1,8 @@
-import CoreLean.ParamFieldJ
+module
+
+public import CoreLean.ParamFieldJ
+
+@[expose] public section
 
 /-!
 # `prop:parameter-field`(viii): `G̃(s)` on a source supported on a set

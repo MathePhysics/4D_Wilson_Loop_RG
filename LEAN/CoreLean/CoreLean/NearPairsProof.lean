@@ -1,5 +1,9 @@
-import CoreLean.NearIIIFull
-import CoreLean.NearPairsStatement
+module
+
+public import CoreLean.NearIIIFull
+public import CoreLean.NearPairsStatement
+
+@[expose] public section
 
 /-! # `prop:near-pairs`: the proof
 

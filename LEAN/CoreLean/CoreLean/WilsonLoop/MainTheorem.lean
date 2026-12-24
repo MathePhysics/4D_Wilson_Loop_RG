@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.Proof.Construction
+module
+
+public import CoreLean.WilsonLoop.Proof.Construction
+
+@[expose] public section
 
 /-!
 # Theorem 1.5 of [WL] (Uniform Bound and Limit)

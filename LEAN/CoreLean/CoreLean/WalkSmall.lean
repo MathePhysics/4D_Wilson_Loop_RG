@@ -11,8 +11,12 @@ The configurations which are small on a cube of the walks (BALABAN_CORE.tex, `de
 * `small_field_B`: `𝐔 = (e^{iB})^{v⁻¹}` on the bonds of `Q`, `B` with values in `𝔤^c`, `a_j‖B‖ ≤ 9(α + α₁)`,
   `a_j²‖∂B‖ ≤ 18(α + α₁)` (`cube_small_field_i`, `exp_I_psi`, `norm_psi_le9`, `psi_mem`).
 -/
-import CoreLean.WalkCubeSF
-import CoreLean.CubeSmallField
+module
+
+public import CoreLean.WalkCubeSF
+public import CoreLean.CubeSmallField
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator
@@ -87,7 +91,7 @@ theorem small_field_B [NeZero N] (G : GaugeGroup N) (hG : G.LieInput) {S : SeqDo
   · intro μ x
     by_cases h : x ∈ Q ∧ x + unit _ μ ∈ Q
     · rw [fieldB_of_mem h.1 h.2]
-      refine psi_mem hG (Ad_mem_lieC_of_mem G (hvG x) (hA'' μ x)) (lie_subset_lieC' (hA μ x)) ?_
+      refine psi_mem hG (Ad_mem_lieC_of_mem G (hvG x) (hA'' μ x)) (CoreLean.GaugeGroup.lie_subset_lieC (hA μ x)) ?_
       rw [iso]
       have := hsmallA μ x h.1 h.2; have := hsmallA'' μ x h.1 h.2
       linarith

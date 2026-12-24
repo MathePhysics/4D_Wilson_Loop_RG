@@ -1,4 +1,8 @@
-import CoreLean.SBW49
+module
+
+public import CoreLean.SBW49
+
+@[expose] public section
 
 /-! # `lem:scalar-block-inverse-walks`: the expansion of a product of three families with restrictions
 

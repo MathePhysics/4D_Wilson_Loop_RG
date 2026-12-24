@@ -1,4 +1,8 @@
-import CoreLean.WalkProductChain
+module
+
+public import CoreLean.WalkProductChain
+
+@[expose] public section
 
 /-! # `lem:walk-expansion-product`(ii): the products along chains of linked walks
 

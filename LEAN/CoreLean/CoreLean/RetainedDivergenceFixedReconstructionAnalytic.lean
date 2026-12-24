@@ -1,5 +1,9 @@
-import CoreLean.RetainedDivergenceFixedReconstruction
-import CoreLean.PairDirichletBackgroundOperatorAnalytic
+module
+
+public import CoreLean.RetainedDivergenceFixedReconstruction
+public import CoreLean.PairDirichletBackgroundOperatorAnalytic
+
+@[expose] public section
 
 /-! Joint analyticity of the physical nonlinear reconstruction. -/
 

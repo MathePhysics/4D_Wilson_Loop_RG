@@ -1,4 +1,8 @@
-import CoreLean.LATermReindex
+module
+
+public import CoreLean.LATermReindex
+
+@[expose] public section
 
 /-! # The terms of the parameter expansion of a function of the parameters on `σ`
 

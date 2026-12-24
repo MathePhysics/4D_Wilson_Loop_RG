@@ -1,6 +1,10 @@
-import CoreLean.InvariantForm
-import CoreLean.WilsonLoop.ForMathlib.Algebra.Lie.InvariantInnerSchur
-import CoreLean.WilsonLoop.GaugeGroup.Killing
+module
+
+public import CoreLean.InvariantForm
+public import CoreLean.WilsonLoop.ForMathlib.Algebra.Lie.InvariantInnerSchur
+public import CoreLean.WilsonLoop.GaugeGroup.Killing
+
+@[expose] public section
 
 /-!
 # The complexification of a simple Lie algebra of a gauge group is irreducible

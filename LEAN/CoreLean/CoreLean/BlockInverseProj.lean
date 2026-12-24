@@ -1,5 +1,9 @@
-import CoreLean.LocalUnitsFinal
-import CoreLean.CriticalSequence
+module
+
+public import CoreLean.LocalUnitsFinal
+public import CoreLean.CriticalSequence
+
+@[expose] public section
 
 /-! # `lem:block-inverse-walks`, (P1): the block form lives on the `𝔤^c`-valued data
 

@@ -1,5 +1,9 @@
-import CoreLean.SS3
-import CoreLean.HolderTelescope
+module
+
+public import CoreLean.SS3
+public import CoreLean.HolderTelescope
+
+@[expose] public section
 
 /-! # `prop:space-stability`, SS4a: the covariant differences along a shortest path
 

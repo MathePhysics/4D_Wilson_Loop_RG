@@ -1,7 +1,11 @@
-import CoreLean.RetainedDataExtensionStatement
-import CoreLean.RetainedAdmissiblePairChartBounds
-import CoreLean.RetainedVariationalDataCovariance
-import CoreLean.RetainedInteriorAverages
+module
+
+public import CoreLean.RetainedDataExtensionStatement
+public import CoreLean.RetainedAdmissiblePairChartBounds
+public import CoreLean.RetainedVariationalDataCovariance
+public import CoreLean.RetainedInteriorAverages
+
+@[expose] public section
 
 /-! The layer geometry and extension of data across adjacent truncations. -/
 
@@ -186,7 +190,7 @@ private theorem dataExtension_oldRegion_plaquettes {N : ℕ} (S : SeqDom) {j : �
   intro i k x hx
   by_cases hik : i = k
   · subst k
-    rw [plaq_self (U := layerConfig upper V j) i x, Units.val_one, sub_self, RegularAverages.hs_zero']
+    rw [plaq_self (U := layerConfig upper V j) i x, Units.val_one, sub_self, CoreLean.SupportCont.hs_zero]
     exact hε
   have hBond (μ : Fin 4) (z : Level[S, j]) (hz : z ∈ B) (hplus : z + unit _ μ ∈ B) :
       SequenceIndex.IsLayerBond upper (j, levelPoint S j z, μ) := by
@@ -737,7 +741,7 @@ private theorem dataExtension_normalised_block_bound {N n : ℕ} [NeZero n] {G :
     rw [hEq]
     intro μ ν z _
     simpa only [W, plaq_eq, oneC, _root_.inv_one, mul_one, Units.val_one, sub_self,
-      RegularAverages.hs_zero'] using hε
+      CoreLean.SupportCont.hs_zero] using hε
   have hP₀ : PlaqBoundHS V (RetainedCloseTransports.block y h) (α / L^2) := by
     rw [hEq]
     exact hP
@@ -898,7 +902,7 @@ theorem dataExtension_two_block_bond_bound {N n : ℕ} [NeZero N] [NeZero n]
     intro μ ν z hz
     by_cases hμν : μ = ν
     · subst ν
-      rw [plaq_self, Units.val_one, sub_self, RegularAverages.hs_zero']
+      rw [plaq_self, Units.val_one, sub_self, CoreLean.SupportCont.hs_zero]
       exact hε
     have hOp := AxialReference.plaqBound_V0 (N := N) (y := y) (μ := i) (W := avgM V y i h)
       hn₂ (β := ε₁) hε
@@ -1762,7 +1766,7 @@ theorem dataExtension_comparison_plaquette_bound {N : ℕ} [NeZero N] {G : Gauge
     hs ((plaq F i k x : Mat[N]) - 1) ≤ e := by
   intro Z F
   rcases dataExtension_straight_plaquette S hj Z hik x with ⟨_, hFlat⟩ | ⟨⟨hi, hk⟩, hProj⟩
-  · rw [hFlat, Units.val_one, sub_self, RegularAverages.hs_zero']
+  · rw [hFlat, Units.val_one, sub_self, CoreLean.SupportCont.hs_zero]
     exact he
   let t := parent S j x
   have hTop : parent S j (x + unit _ i + unit _ k) = t + unit _ i + unit _ k := by

@@ -1,8 +1,12 @@
-import CoreLean.RetainedCriticalCurrentSupportedEntries
-import CoreLean.RetainedCriticalCurrentSupportedGradient
-import CoreLean.RetainedCriticalCurrentSupportLocality
-import CoreLean.RetainedCriticalCurrentBound
-import CoreLean.RetainedInteriorAveragesStep
+module
+
+public import CoreLean.RetainedCriticalCurrentSupportedEntries
+public import CoreLean.RetainedCriticalCurrentSupportedGradient
+public import CoreLean.RetainedCriticalCurrentSupportLocality
+public import CoreLean.RetainedCriticalCurrentBound
+public import CoreLean.RetainedInteriorAveragesStep
+
+@[expose] public section
 
 /-! The critical current estimate for the retained bonds of any support. -/
 

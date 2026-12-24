@@ -12,9 +12,13 @@ by Fubini and the invariance of `dv` under `u ↦ V u⁻¹` each factor integrat
 `#𝖯' = (L⁴ - 1)#𝖯` (each block has `L⁴` points, and the blocks are disjoint) enters as the cardinality of
 the index type.
 -/
-import CoreLean.TacticBase
-import Mathlib.MeasureTheory.Integral.Pi
-import Mathlib.MeasureTheory.Group.Integral
+module
+
+public import CoreLean.TacticBase
+public import Mathlib.MeasureTheory.Integral.Pi
+public import Mathlib.MeasureTheory.Group.Integral
+
+@[expose] public section
 
 open MeasureTheory
 

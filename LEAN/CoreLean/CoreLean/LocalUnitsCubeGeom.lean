@@ -1,7 +1,11 @@
-import CoreLean.LocalUnitsNorms
-import CoreLean.WalkBlockData
-import CoreLean.WalkCubeOps
-import CoreLean.RetainedUnitLatticeReblock
+module
+
+public import CoreLean.LocalUnitsNorms
+public import CoreLean.WalkBlockData
+public import CoreLean.WalkCubeOps
+public import CoreLean.RetainedUnitLatticeReblock
+
+@[expose] public section
 
 /-! # `lem:local-units`(iii): the layers of the reblocked local sequence near a cube
 
@@ -171,7 +175,7 @@ lemma cube_frame_defect {q : Cube S hM hR} (hq : (toDomainsDirichlet S hM hR hD)
   have hγQ : ∀ b ∈ γ, b.site ∈ enl q 5 ∧ b.plus ∈ enl q 5 := fun b hb =>
     ⟨hmem _ (hball b hb).1, hmem _ (hball b hb).2⟩
   have hfr := RetainedUnit.norm_Ad_hol_frame_sub U V u hu (enl q 5) B B' hε hB hB' hU hV γ x
-    (RetainedUnit.chain_of_isPath γ x hp.1) hγQ Z
+    (CoreLean.SFBounds.chain_of_isPath γ x hp.1) hγQ Z
   rw [norm_sub_rev]
   have hlen : (γ.length : ℝ) = Blocks.d1 x x' := by exact_mod_cast hp.2.2
   rw [hlen] at hfr

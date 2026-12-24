@@ -1,4 +1,8 @@
-import CoreLean.GridDG25
+module
+
+public import CoreLean.GridDG25
+
+@[expose] public section
 
 /-! # `lem:derived-grid-maps`, DG10: the derived configurations correspond
 
@@ -66,9 +70,11 @@ theorem derivedChart_iff (hZX : Yf ⊆ G.X) (hZZ : G.τ.map '' (Yf) = Yf')
     (hWide : RetainedSupportWideCollar (M) P.m₁ P.R₂ Z) (hWide' : RetainedSupportWideCollar (M') P.m₁ P.R₂ Z')
     (U V : SupportedConfig (A) (Yf) N) (U' V' : SupportedConfig (A') (Yf') N)
     (hU' : ∀ μ x, x ∈ bondsOf (Yf) μ →
-      supportedConfigValue G.T' (Yf') U' μ (G.τ.map x) = supportedConfigValue G.T (Yf) U μ x)
+      supportedConfigValue G.T' (Yf') U' (G.τ.σ μ) (G.τ.map x) = supportedConfigValue G.T (Yf) U μ x)
     (hV' : ∀ μ x, x ∈ bondsOf (Yf) μ →
-      supportedConfigValue G.T' (Yf') V' μ (G.τ.map x) = supportedConfigValue G.T (Yf) V μ x) :
+      supportedConfigValue G.T' (Yf') V' (G.τ.σ μ) (G.τ.map x) = supportedConfigValue G.T (Yf) V μ x)
+    (hgm : G.τ.σ = 1 ∨ ∀ X : SupportedConfig (A) (Yf) N, SupportedMinimalField (A) hG (Yf) P.aV0
+      (supportData hG (M) P hm₁ Z U) X → AxGood (A) (supportedConfigValue (A) (Yf) X)) :
     Nonempty (DerivedChart G.T hG P mc m hm hmc hm₁ Z U V) ↔
       Nonempty (DerivedChart G.T' hG (P') mc m hm' hmc' hm₁ Z' U' V') := by
   have eL : (M').L = (M).L := G.hL
@@ -77,12 +83,12 @@ theorem derivedChart_iff (hZX : Yf ⊆ G.X) (hZZ : G.τ.map '' (Yf) = Yf')
   constructor
   · rintro ⟨d⟩
     obtain ⟨d'⟩ := G.chart_push P hm hm' hmc hmc' Z Z' hm₁ hZX hZZ hΩ hΩX hmM hsm hsm' hsz hsz' hrad hrad3 hr hcol
-      hcol' hRM hRM' hMesh' hϱ' hTor' hWide' U V U' V' hU' hV' d.toSupport
+      hcol' hRM hRM' hMesh' hϱ' hTor' hWide' U V U' V' hU' hV' hgm d.toSupport
     exact ⟨SupportChart.toDerived (S := G.T') (P := P') (mc := mc) (n := m) (hn := hm') (hmc := hmc') (hm := hm₁)
       (X := Z') d'⟩
   · rintro ⟨d'⟩
     obtain ⟨d⟩ := G.chart_pull P hm hm' hmc hmc' Z Z' hm₁ hZX hZZ hΩ hΩX hmM hsm hsm' hsz hsz' hrad hrad3 hr hcol
-      hcol' hRM hRM' hMesh hϱ hTor hWide U V U' V' hU' hV' d'.toSupport
+      hcol' hRM hRM' hMesh hϱ hTor hWide U V U' V' hU' hV' hgm d'.toSupport
     exact ⟨SupportChart.toDerived (S := G.T) (P := P) (mc := mc) (n := m) (hn := hm) (hmc := hmc) (hm := hm₁)
       (X := Z) d⟩
 
@@ -109,12 +115,16 @@ theorem derived_eq (hGc : IsClosed Gg.mats) (hZX : Yf ⊆ G.X) (hZZ : G.τ.map '
     (hTor' : 10 * (M').L ^ (M').mM < (M').L ^ (M').mT) (hWide' : RetainedSupportWideCollar (M') P.m₁ P.R₂ Z')
     {cax : ℝ} (hAxC : ∀ (X : SupportedConfig (A') (Yf') N) (α : ℝ), 0 ≤ α → (((A').L : ℕ) : ℝ) ^ 2 * α ≤ cax →
       SupportedRegularField (A') hG (Yf') X α → AxialTransportData Gg (A') .mean (supportedConfigValue (A') (Yf') X))
+    (hAxG : G.τ.σ = 1 ∨ ∀ (X : SupportedConfig (A) (Yf) N) (α : ℝ), 0 ≤ α → (((A').L : ℕ) : ℝ) ^ 2 * α ≤ cax →
+      SupportedRegularField (A) hG (Yf) X α → AxGood (A) (supportedConfigValue (A) (Yf) X))
     (hComplex : Gg.carrier ≤ Gg.complexified)
     (U V : SupportedConfig (A) (Yf) N) (U' V' : SupportedConfig (A') (Yf') N)
     (hU' : ∀ μ x, x ∈ bondsOf (Yf) μ →
-      supportedConfigValue G.T' (Yf') U' μ (G.τ.map x) = supportedConfigValue G.T (Yf) U μ x)
+      supportedConfigValue G.T' (Yf') U' (G.τ.σ μ) (G.τ.map x) = supportedConfigValue G.T (Yf) U μ x)
     (hV' : ∀ μ x, x ∈ bondsOf (Yf) μ →
-      supportedConfigValue G.T' (Yf') V' μ (G.τ.map x) = supportedConfigValue G.T (Yf) V μ x)
+      supportedConfigValue G.T' (Yf') V' (G.τ.σ μ) (G.τ.map x) = supportedConfigValue G.T (Yf) V μ x)
+    (hgm : G.τ.σ = 1 ∨ ∀ X : SupportedConfig (A) (Yf) N, SupportedMinimalField (A) hG (Yf) P.aV0
+      (supportData hG (M) P hm₁ Z U) X → AxGood (A) (supportedConfigValue (A) (Yf) X))
     {r₀ : ℝ} (hOrb : ∀ B : LBond (A) → Mat, ‖B‖ < r₀ → (∀ c, B c ∈ Gg.lie) →
       ∃ α : ℝ, 0 ≤ α ∧ (((A').L : ℕ) : ℝ) ^ 2 * α ≤ cax ∧
         RetainedSupportedMinimalOrbitAt hG (A') (Yf')
@@ -124,14 +134,14 @@ theorem derived_eq (hGc : IsClosed Gg.mats) (hZX : Yf ⊆ G.X) (hZZ : G.τ.map '
     (hBl : ∀ c, supportDeviation hG (M) P hm₁ Z U V c ∈ Gg.lieC)
     (hD : Nonempty (DerivedChart G.T hG P mc m hm hmc hm₁ Z U V)) :
     ∀ μ x, x ∈ bondsOf (Yf) μ →
-      derivedMinimiserOn G.T' hG (P') mc m hm' hmc' hm₁ Z' U' V' μ (G.τ.map x) =
+      derivedMinimiserOn G.T' hG (P') mc m hm' hmc' hm₁ Z' U' V' (G.τ.σ μ) (G.τ.map x) =
         derivedMinimiserOn G.T hG P mc m hm hmc hm₁ Z U V μ x := by
   have eL : (M').L = (M).L := G.hL
   have hMesh' : (M').L * P.R₂ * (M').L ^ P.m₁ ≤ (M').L ^ (M').mM := by rw [eL]; exact hMesh
   have hϱ' : P.ϱ ≤ (((M').R * (M').L ^ (M').mM : ℕ) : ℝ) := by rw [eL]; exact hϱ
   have hD' : Nonempty (DerivedChart G.T' hG (P') mc m hm' hmc' hm₁ Z' U' V') := by
     obtain ⟨d'⟩ := G.chart_push P hm hm' hmc hmc' Z Z' hm₁ hZX hZZ hΩ hΩX hmM hsm hsm' hsz hsz' hrad hrad3 hr hcol
-      hcol' hRM hRM' hMesh' hϱ' hTor' hWide' U V U' V' hU' hV' (Classical.choice hD).toSupport
+      hcol' hRM hRM' hMesh' hϱ' hTor' hWide' U V U' V' hU' hV' hgm (Classical.choice hD).toSupport
     exact ⟨SupportChart.toDerived (S := G.T') (P := P') (mc := mc) (n := m) (hn := hm') (hmc := hmc') (hm := hm₁)
       (X := Z') d'⟩
   have e : derivedMinimiserOn G.T hG P mc m hm hmc hm₁ Z U V = (Classical.choice hD).config := by
@@ -161,7 +171,7 @@ theorem derived_eq (hGc : IsClosed Gg.mats) (hZX : Yf ⊆ G.X) (hZZ : G.τ.map '
   have c2 : (Classical.choice hD').config = d'.moved (supportDeviation hG (M') (P') hm₁ Z' U' V') := rfl
   rw [e, e', c1, c2]
   have key := G.moved_identity P hm hm' hmc hmc' Z Z' hm₁ hGc hZX hZZ hΩ hΩX hmM hsm hsm' hrad hr hcol hcol' hRM hRM'
-    hAxC hComplex U V U' V' hU' d d' (fun B hB0 _ _ hBr => hOrb B hB0 hBr) _ hdev hB hBB' hBl μ x hx
+    hAxC hAxG hComplex U V U' V' hU' d d' (fun B hB0 _ _ hBr => hOrb B hB0 hBr) _ hdev hB hBB' hBl μ x hx
   have hdev' : supportDeviation hG (M') (P') hm₁ Z' U' V' =
       G.rowMap hm hm' hmc hmc' Z Z' hZX hΩ hΩX hmM hsm hsm' (supportDeviation hG (M) P hm₁ Z U V) := by
     rw [e1, e2, e0]

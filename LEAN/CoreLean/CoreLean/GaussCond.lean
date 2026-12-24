@@ -7,7 +7,11 @@ Proof: `μ_C` has the density `det(Γ/2π)^{1/2}e^{-½⟨A, ΓA⟩}` and is the 
 `⟨A, ΓA⟩ = ⟨A₁, Γ₁₁A₁⟩ + 2⟨A₁, Γ₁₂A₂⟩ + ⟨A₂, Γ₂₂A₂⟩`; by Fubini both sides are `∫m(A₂)h(A₂)dA₂` with the marginal
 density `m` of `A₂`, the inner integral over `A₁` being evaluated by `eq:complex-gaussian` for `F = 1`.
 -/
-import CoreLean.GaussDensity
+module
+
+public import CoreLean.GaussDensity
+
+@[expose] public section
 
 open Matrix Complex MeasureTheory Real ProbabilityTheory WithLp
 open scoped RealInnerProductSpace

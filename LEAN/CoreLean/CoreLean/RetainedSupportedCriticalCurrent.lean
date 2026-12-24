@@ -1,7 +1,11 @@
-import CoreLean.RetainedSupportedRegularityStatement
-import CoreLean.RetainedSupportRestrictionProof
-import CoreLean.RetainedVariationalSupportedKernel
-import CoreLean.CriticalRegularArith
+module
+
+public import CoreLean.RetainedSupportedRegularityStatement
+public import CoreLean.RetainedSupportRestrictionProof
+public import CoreLean.RetainedVariationalSupportedKernel
+public import CoreLean.CriticalRegularArith
+
+@[expose] public section
 
 /-! The current bounds and regularity iteration on a support. -/
 

@@ -1,5 +1,9 @@
-import CoreLean.WalkVectorDirichletConstraintL2
-import CoreLean.WalkVectorDirichletBackwardSeries
+module
+
+public import CoreLean.WalkVectorDirichletConstraintL2
+public import CoreLean.WalkVectorDirichletBackwardSeries
+
+@[expose] public section
 
 /-! Block Hilbert–Schmidt estimates for the componentwise Laplacian
 part of the elliptic cutoff commutator. -/

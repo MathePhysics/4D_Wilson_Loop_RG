@@ -1,4 +1,8 @@
-import CoreLean.SBW53
+module
+
+public import CoreLean.SBW53
+
+@[expose] public section
 
 /-! # `lem:scalar-block-inverse-walks`: the family of `R_C`
 

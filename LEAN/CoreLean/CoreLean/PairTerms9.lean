@@ -1,4 +1,8 @@
-import CoreLean.PairTerms8
+module
+
+public import CoreLean.PairTerms8
+
+@[expose] public section
 
 /-! # `lem:pair-terms`: the statement
 

@@ -1,7 +1,11 @@
-import CoreLean.RemGaugeQuad
-import CoreLean.RemCentralGauge
-import CoreLean.RemGaugeTermGauge
-import CoreLean.RemBoxLocal
+module
+
+public import CoreLean.RemGaugeQuad
+public import CoreLean.RemCentralGauge
+public import CoreLean.RemGaugeTermGauge
+public import CoreLean.RemBoxLocal
+
+@[expose] public section
 
 /-! # The invariance of the gauge-fixing term of a block at a quadruple
 
@@ -78,13 +82,13 @@ theorem gaugeY_quad_gauge {N : ℕ} [NeZero N] (G : GaugeGroup N) (hGc : IsClose
   set V := Vq (hS S) S.mT S.k (Quad.move U v).U n with hVd
   have hV : Vq (hS S) S.mT S.k ((Quad.move U v).gauge u).U n = V.gauge w :=
     Vq_gauge (hS S) S.mT S.k (Quad.move U v).U u hn.le
-  have hsm : (g : ℂ) • AdF w A = AdF w ((g : ℂ) • A) := (AdF_smul _ _ _).symm
+  have hsm : (g : ℂ) • AdF w A = AdF w ((g : ℂ) • A) := (CoreLean.RetainedUnit.AdF_smul_form _ _ _).symm
   set B' := BprimeW cset bset rM V ((g : ℂ) • A) with hB'd
   -- the smallness at `□`
   obtain ⟨α, α₁, hα, hα₁, hαc', U0, B, hUB0, hSW⟩ := h𝔔 q hΦ
   rw [hqn] at hSW
   have hbox9 : (⋃ z ∈ DeltaP yl (hS S), blockN S n z) ⊆ enl (S := walkSeq S n mw hmw hC) q 9 :=
-    hbox.trans (enl_mono' q (by norm_num))
+    hbox.trans (CoreLean.WalkFamilies.enl_mono q (by norm_num))
   have h𝔔4 : ∀ q, 𝔔 q 0 ⊆ QSmall G c₄ 9 q := fun q _ hx =>
     qSmall_mono_c ((min_le_right _ _).trans (min_le_left _ _)) (h𝔔 q hx)
   have h𝔔5 : ∀ q, 𝔔 q 0 ⊆ QSmall G c₅ 9 q := fun q _ hx =>
@@ -109,10 +113,10 @@ theorem gaugeY_quad_gauge {N : ℕ} [NeZero N] (G : GaugeGroup N) (hGc : IsClose
         intro c' hc' hr
         rcases hr with e' | hb
         · subst e'
-          exact enl_mono' q (by norm_num) hx1
+          exact CoreLean.WalkFamilies.enl_mono q (by norm_num) hx1
         · have h2 := box_of_lbc_enl mw hmw hC hn hlev hD (three_L_le S hML) (r := 1) (by omega) hq
             ⟨c₀, hcO c₀ hc₀⟩ hx1
-          exact enl_mono' q (by norm_num) (h2 (bond_mem_boxR hn hb (central_mem_bO S hn c' hc')))
+          exact CoreLean.WalkFamilies.enl_mono q (by norm_num) (h2 (bond_mem_boxR hn hb (central_mem_bO S hn c' hc')))
       have H := (HC S hSh hn mw hmw hC hD hlev hR2 hRM hML hR8 (RW := RW) 𝔔 h𝔔5 hG U v u hu cset bset hcO c₀ hc₀ q hq
         hΦ hΦu hfe ((g : ℂ) • A) hgA hA2).2
       rw [hV] at H

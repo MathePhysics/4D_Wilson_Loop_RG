@@ -1,8 +1,12 @@
-import BakerCampbellHausdorff.Dexp
-import BakerCampbellHausdorff.GroupLaw
-import BakerCampbellHausdorff.Product
-import Mathlib.Analysis.LocallyConvex.Separation
-import Mathlib.Analysis.Calculus.MeanValue
+module
+
+public import BakerCampbellHausdorff.Dexp
+public import BakerCampbellHausdorff.GroupLaw
+public import BakerCampbellHausdorff.Product
+public import Mathlib.Analysis.LocallyConvex.Separation
+public import Mathlib.Analysis.Calculus.MeanValue
+
+@[expose] public section
 
 /-!
 # The Lie-algebraic Baker–Campbell–Hausdorff theorem

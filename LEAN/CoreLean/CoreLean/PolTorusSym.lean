@@ -1,5 +1,9 @@
-import CoreLean.PolTorusWard
-import CoreLean.PolarisationSym
+module
+
+public import CoreLean.PolTorusWard
+public import CoreLean.PolarisationSym
+
+@[expose] public section
 
 /-! # `prop:polarisation`(iv) on the torus: the moments under the signed permutations
 

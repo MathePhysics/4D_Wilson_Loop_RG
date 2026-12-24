@@ -1,7 +1,11 @@
-import CoreLean.P3Y
-import CoreLean.P3V3b
-import CoreLean.SOWFamilies
-import CoreLean.CubeRepCharts
+module
+
+public import CoreLean.P3Y
+public import CoreLean.P3V3b
+public import CoreLean.SOWFamilies
+public import CoreLean.CubeRepCharts
+
+@[expose] public section
 
 /-! # The family of `Y` at the walk sequence of a step
 

@@ -1,7 +1,11 @@
-import CoreLean.GWB2b
-import CoreLean.WalkVecLocal
-import CoreLean.WalkVecLocalD
-import CoreLean.WalkSmallThm
+module
+
+public import CoreLean.GWB2b
+public import CoreLean.WalkVecLocal
+public import CoreLean.WalkVecLocalD
+public import CoreLean.WalkSmallThm
+
+@[expose] public section
 
 /-! # `lem:g-walks`: the block bound of `gOp` at a configuration small on `□̃⁵`
 

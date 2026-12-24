@@ -1,4 +1,8 @@
-import CoreLean.SBW43
+module
+
+public import CoreLean.SBW43
+
+@[expose] public section
 
 /-! # `lem:scalar-block-inverse-walks`: data as sources
 

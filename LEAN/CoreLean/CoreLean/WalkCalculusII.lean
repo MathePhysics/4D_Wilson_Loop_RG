@@ -1,4 +1,8 @@
-import CoreLean.WalkProduct
+module
+
+public import CoreLean.WalkProduct
+
+@[expose] public section
 
 /-! # `lem:walk-calculus`(ii), (W1) in abstract form
 

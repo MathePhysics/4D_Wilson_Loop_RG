@@ -1,5 +1,9 @@
-import CoreLean.BoxFunction2
-import CoreLean.NearTorusCube2
+module
+
+public import CoreLean.BoxFunction2
+public import CoreLean.NearTorusCube2
+
+@[expose] public section
 
 /-! # `lem:box-function`(ii): a critical configuration which is small on `Z` is in the orbit of the chart
 
@@ -61,7 +65,7 @@ lemma nest_of_sub {hG : G.LieInput} (S : SeqDom) (Q : PairSetting hG S) (Z : Set
   · have h : (zoneT S Q Z j hj).ef (retained_comparison_lattice_size S' (zoneT S Q Z j hj) hL hk hm ▸ x) ∈
         (if j' ≤ j then minimalDomain S Q.P.m₁ Q.mc Z j' else ∅) := hx
     rw [ite_eq_left_of_eq_true _ _ (eq_true hj')] at h
-    exact S'.Ω_anti hj' (hZΩ x (minimalDomain_subset S Q.P.m₁ Q.mc Z j' hpos h))
+    exact S'.Ω_anti hj' (hZΩ x (CoreLean.RetainedSmallField.minimalDomain_subset_X S Q.P.m₁ Q.mc Z j' hpos h))
   · exfalso
     have h : (zoneT S Q Z j hj).ef (retained_comparison_lattice_size S' (zoneT S Q Z j hj) hL hk hm ▸ x) ∈
         (if j' ≤ j then minimalDomain S Q.P.m₁ Q.mc Z j' else ∅) := hx

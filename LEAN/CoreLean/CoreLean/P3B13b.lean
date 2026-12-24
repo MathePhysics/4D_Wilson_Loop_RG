@@ -1,7 +1,11 @@
-import CoreLean.P3B13a
-import CoreLean.P3B11
-import CoreLean.P3B6
-import CoreLean.P3S1
+module
+
+public import CoreLean.P3B13a
+public import CoreLean.P3B11
+public import CoreLean.P3B6
+public import CoreLean.P3S1
+
+@[expose] public section
 
 /-! # `lem:layer-pair`(i), P3B13b: the chart exists
 

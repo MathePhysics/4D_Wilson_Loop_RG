@@ -1,9 +1,13 @@
-import CoreLean.ParamFieldH
-import CoreLean.KindsNorms
-import CoreLean.MW2e9
-import CoreLean.LocalUnitsIIIFamily
-import CoreLean.KindsWeightedT
-import CoreLean.WalkUnitsL2WDD
+module
+
+public import CoreLean.ParamFieldH
+public import CoreLean.KindsNorms
+public import CoreLean.MW2e9
+public import CoreLean.LocalUnitsIIIFamily
+public import CoreLean.KindsWeightedT
+public import CoreLean.WalkUnitsL2WDD
+
+@[expose] public section
 
 /-!
 # `prop:parameter-field`(viii): a source supported on a set

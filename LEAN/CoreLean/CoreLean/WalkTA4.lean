@@ -1,5 +1,10 @@
-import CoreLean.WalkTA2
-import CoreLean.WalkTA5
+module
+
+public import CoreLean.WalkTA2
+public import CoreLean.WalkTA5
+public import Mathlib.Tactic.Monotonicity.Lemmas
+
+@[expose] public section
 
 /-! # The output of a transposed walk at a configuration with a frame of the output cube
 

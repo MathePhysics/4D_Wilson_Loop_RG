@@ -1,4 +1,11 @@
-import CoreLean.GridU13
+module
+
+public import CoreLean.GridBIW1
+public import CoreLean.GridU9
+public import CoreLean.GridU12
+public import CoreLean.GridU13
+
+@[expose] public section
 
 /-! # The unit terms of one cube under grid maps
 

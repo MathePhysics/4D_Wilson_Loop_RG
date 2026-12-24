@@ -1,4 +1,9 @@
-import CoreLean.GridU3
+module
+
+public import CoreLean.GridU2
+public import CoreLean.GridU3
+
+@[expose] public section
 
 /-! # The bonds of the step under the grid map of the level `n`
 
@@ -260,7 +265,7 @@ lemma central_corr (ν : Fin 4) {w : Site (nn (hS G.T) G.T.mT G.T.k G.n)}
     (hu : upN (hS G.T) G.T.mT G.T.k G.n (ofs w (-(Pi.single ν ((hS G.T : ℕ) : ℤ)))) ∈ G.X)
     (hv : upN (hS G.T) G.T.mT G.T.k G.n (ofs w (Pi.single ν (((hS G.T : ℕ) : ℤ) + 1))) ∈ G.X) :
     (∃ c ∈ cO G.S G.n, cb (hS G.S) G.S.mT G.S.k G.n c = (ν, w)) ↔
-      (∃ c' ∈ cO G.S' G.n, cb (hS G.S') G.S'.mT G.S'.k G.n c' = (ν, G.τn w)) := by
+      (∃ c' ∈ cO G.S' G.n, cb (hS G.S') G.S'.mT G.S'.k G.n c' = (G.τ.σ ν, G.τn w)) := by
   have hk1 : G.n + 1 ≤ G.S.k := G.hjk
   have hk1' : G.n + 1 ≤ G.S'.k := by have := G.hjk; rw [G.hk]; exact this
   set w₀ : Fin 4 → ℤ := -(Pi.single ν ((hS G.T : ℕ) : ℤ)) with hw₀
@@ -270,12 +275,12 @@ lemma central_corr (ν : Fin 4) {w : Site (nn (hS G.T) G.T.mT G.T.k G.n)}
   have hτ := G.τn_ofs w₀ hw hu hs hs'
   have hτ1 := G.τn_ofs w₁ hw hv hs1 hs1'
   have eS : (-(Pi.single ν ((hS G.S : ℕ) : ℤ)) : Fin 4 → ℤ) = w₀ := rfl
-  have eS' : (-(Pi.single ν ((hS G.S' : ℕ) : ℤ)) : Fin 4 → ℤ) = w₀ := by
-    rw [hw₀, show hS G.S' = hS G.T from G.hS_eq]
+  have eS' : (-(Pi.single (G.τ.σ ν) ((hS G.S' : ℕ) : ℤ)) : Fin 4 → ℤ) = w₀ ∘ G.τ.σ.symm := by
+    rw [hw₀, show hS G.S' = hS G.T from G.hS_eq, neg_single_comp_symm]
   have eS1 : (Pi.single ν (((hS G.S : ℕ) : ℤ) + 1) : Fin 4 → ℤ) = w₁ := rfl
-  have eS1' : (Pi.single ν (((hS G.S' : ℕ) : ℤ) + 1) : Fin 4 → ℤ) = w₁ := by
-    rw [hw₁, show hS G.S' = hS G.T from G.hS_eq]
-  refine (central_iff_ends G.S hk1 ν w).trans (Iff.trans ?_ (central_iff_ends G.S' hk1' ν (G.τn w)).symm)
+  have eS1' : (Pi.single (G.τ.σ ν) (((hS G.S' : ℕ) : ℤ) + 1) : Fin 4 → ℤ) = w₁ ∘ G.τ.σ.symm := by
+    rw [hw₁, show hS G.S' = hS G.T from G.hS_eq, single_comp_symm]
+  refine (central_iff_ends G.S hk1 ν w).trans (Iff.trans ?_ (central_iff_ends G.S' hk1' (G.τ.σ ν) (G.τn w)).symm)
   rw [eS, eS', eS1, eS1']
   have hm := G.range_up_corr hu
   rw [hτ] at hm
@@ -292,16 +297,16 @@ lemma bStarO_corr (ν : Fin 4) {w : Site (nn (hS G.T) G.T.mT G.T.k G.n)}
     (hwe : upN (hS G.T) G.T.mT G.T.k G.n (ofs w (Pi.single ν 1)) ∈ G.X)
     (hu : upN (hS G.T) G.T.mT G.T.k G.n (ofs w (-(Pi.single ν ((hS G.T : ℕ) : ℤ)))) ∈ G.X)
     (hv : upN (hS G.T) G.T.mT G.T.k G.n (ofs w (Pi.single ν (((hS G.T : ℕ) : ℤ) + 1))) ∈ G.X) :
-    ((ν, G.τn w) ∈ bStarO G.S' G.n ↔ (ν, w) ∈ bStarO G.S G.n) := by
+    ((G.τ.σ ν, G.τn w) ∈ bStarO G.S' G.n ↔ (ν, w) ∈ bStarO G.S G.n) := by
   have hh1 := G.hS_pos
   have he1 : ∀ i, |(Pi.single ν (1 : ℤ) : Fin 4 → ℤ) i| ≤ ((hS G.T : ℕ) : ℤ) := fun i =>
     (abs_single_le_one ν i (c := 1) (by simp)).trans (by exact_mod_cast hh1)
   obtain ⟨hs, hs'⟩ := G.small_off _ he1
   have hτe := G.τn_ofs _ hw hwe hs hs'
   -- the bonds of `𝖻(𝒪)`
-  have hb : (ν, G.τn w) ∈ bO G.S' G.n ↔ (ν, w) ∈ bO G.S G.n := by
-    have e' : ((G.τn w : Site (nn (hS G.S') G.S'.mT G.S'.k G.n)) + unit _ ν) = G.τn (ofs w (Pi.single ν 1)) :=
-      (add_unit_eq_ofs _ ν).trans hτe.symm
+  have hb : (G.τ.σ ν, G.τn w) ∈ bO G.S' G.n ↔ (ν, w) ∈ bO G.S G.n := by
+    have e' : ((G.τn w : Site (nn (hS G.S') G.S'.mT G.S'.k G.n)) + unit _ (G.τ.σ ν)) = G.τn (ofs w (Pi.single ν 1)) :=
+      (add_unit_eq_ofs _ (G.τ.σ ν)).trans ((congrArg (ofs (G.τn w)) (single_comp_symm G.τ.σ ν 1)).symm.trans hτe.symm)
     have e : ((w : Site (nn (hS G.S) G.S.mT G.S.k G.n)) + unit _ ν) = ofs w (Pi.single ν 1) := add_unit_eq_ofs _ ν
     have h2 := G.stepO_corr hwe
     exact or_congr (G.stepO_corr hw)

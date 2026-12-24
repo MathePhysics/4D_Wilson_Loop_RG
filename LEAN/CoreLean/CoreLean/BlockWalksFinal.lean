@@ -1,5 +1,9 @@
-import CoreLean.BlockWalksTrunc
-import CoreLean.BlockWalksIII
+module
+
+public import CoreLean.BlockWalksTrunc
+public import CoreLean.BlockWalksIII
+
+@[expose] public section
 
 /-! # `lem:block-walks` (core l. 10234)
 

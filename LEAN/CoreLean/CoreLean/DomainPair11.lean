@@ -1,5 +1,9 @@
-import CoreLean.DomainPair10
-import CoreLean.CubeLayer
+module
+
+public import CoreLean.DomainPair10
+public import CoreLean.CubeLayer
+
+@[expose] public section
 
 /-! # `lem:domain-pair`(iv): `g(x) = w_B(y)^{−1}w_B(x)` on `□₀^{∼−2}`
 

@@ -1,4 +1,8 @@
-import CoreLean.LP4q
+module
+
+public import CoreLean.LP4q
+
+@[expose] public section
 
 /-! # `lem:layer-pair`(iv), LP4r: the base of the derived charts on `□₀`
 

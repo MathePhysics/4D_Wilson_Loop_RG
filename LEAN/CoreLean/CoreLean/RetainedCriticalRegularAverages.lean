@@ -1,6 +1,10 @@
-import CoreLean.RetainedCriticalRegularVariation
-import CoreLean.RelativeAverageTransfer
-import CoreLean.SFTwoLayers
+module
+
+public import CoreLean.RetainedCriticalRegularVariation
+public import CoreLean.RelativeAverageTransfer
+public import CoreLean.SFTwoLayers
+
+@[expose] public section
 
 /-! Transfer of the physical averages through matched integer boxes on
 different tori. -/
@@ -135,8 +139,8 @@ theorem critical_regular_averaging_transfer (h m m' k : ℕ)
       rw [Mcfg_LogM, Mcfg_LogM]
       exact (avgM_agree i hAgree).1
     · change Qlin V y i h B = Qlin V' y' i h B'
-      exact critical_regular_Qlin_transfer (LocalLevels.nn_ge h m k j hj)
-        (LocalLevels.nn_ge h m' k j hj) V V' B B' y y' i hAgree
+      exact critical_regular_Qlin_transfer (CoreLean.MultiscaleAverages.four_mul_add_two_le_nn h m k j hj)
+        (CoreLean.MultiscaleAverages.four_mul_add_two_le_nn h m' k j hj) V V' B B' y y' i hAgree
 
 /-- Reduction between two tori for which the larger period is a
 multiple of the smaller period. -/
@@ -289,8 +293,8 @@ private theorem critical_regular_period_qlin_push (h : ℕ) {m m' : ℕ} (hm : m
     fun ν q => B' ν (q + (up h m' k j y - z₀))
   let B₀ : Form1 N (nn h m' k j) := ∑ y ∈ Y, shifted y
   let B := criticalRegularPeriodPush d B'
-  have hn := LocalLevels.nn_ge h m k j hj
-  have hn' := LocalLevels.nn_ge h m' k j hj
+  have hn := CoreLean.MultiscaleAverages.four_mul_add_two_le_nn h m k j hj
+  have hn' := CoreLean.MultiscaleAverages.four_mul_add_two_le_nn h m' k j hj
   have hUp (y : Site (nn h m' k (j + 1))) (hy : red' y = x) :
       red (up h m' k j y) = z := by
     calc

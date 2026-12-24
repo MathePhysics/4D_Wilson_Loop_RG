@@ -1,4 +1,8 @@
-import CoreLean.GU4
+module
+
+public import CoreLean.GU4
+
+@[expose] public section
 
 /-! # `lem:g-walks`: the block bound of `ρ₁ = χ₁X_□(1 − χ₁)C_□χ` for an operator `X_□` with a block bound
 

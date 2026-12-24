@@ -1,5 +1,9 @@
-import CoreLean.NearDerivatives
-import CoreLean.TermGeometry3
+module
+
+public import CoreLean.NearDerivatives
+public import CoreLean.TermGeometry3
+
+@[expose] public section
 
 /-! # `lem:box-function`: small configurations and the function `F^Z`, part (i)
 
@@ -69,13 +73,6 @@ def boxF (Q : PairSetting hG S) (Z : Set (Tor (ellT S.L S.mT))) (j : ℕ) (hj : 
     Ft (liftLie hG h.choose_spec.choose h.choose_spec.choose_spec.2.1)
   else 0
 
-omit [NeZero N] in
-/-- `(C^a)^b = C^{ba}`. -/
-lemma gauge_gauge' {m : ℕ} (C : Config N m) (a b : Site m → Matˣ) :
-    (C.gauge a).gauge b = C.gauge (fun x => b x * a x) := by
-  funext μ x
-  simp only [Config.gauge, mul_inv_rev, mul_assoc]
-
 /-- The data in two gauges are related by the real gauge transformation `g = v'v^{−1}`. -/
 lemma small_relation {Q : PairSetting hG S} {Z : Set (Tor (ellT S.L S.mT))} {j : ℕ} {hj : j ≤ S.k} {rZ : ℝ}
     {C : Config N (SequenceAverages.N0 S)} {v v' : Site (SequenceAverages.N0 S) → Matˣ}
@@ -128,7 +125,7 @@ theorem smallInGauge_gauge {Q : PairSetting hG S} {Z : Set (Tor (ellT S.L S.mT))
     SmallInGauge Q Z j hj rZ (C.gauge g) (fun x => v x * (g x)⁻¹) B := by
   refine ⟨fun x => G.carrier.mul_mem (h.1 x) (G.carrier.inv_mem (hg x)), h.2.1, h.2.2.1, fun cb hcb => ?_⟩
   have e : (C.gauge g).gauge (fun x => v x * (g x)⁻¹) = C.gauge v := by
-    rw [gauge_gauge']; congr 1; funext x; group
+    rw [CoreLean.RetainedSmallField.gauge_gauge]; congr 1; funext x; group
   show layerData (zoneT S Q Z j hj) ((C.gauge g).gauge (fun x => v x * (g x)⁻¹)) cb = _
   rw [e]
   exact h.2.2.2 cb hcb

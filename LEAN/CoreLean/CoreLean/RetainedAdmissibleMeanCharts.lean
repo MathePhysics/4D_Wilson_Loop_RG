@@ -1,5 +1,9 @@
-import CoreLean.RetainedAdmissibleTransformation
-import CoreLean.RetainedMeanTransportCovariance
+module
+
+public import CoreLean.RetainedAdmissibleTransformation
+public import CoreLean.RetainedMeanTransportCovariance
+
+@[expose] public section
 
 /-! The defining transport charts for the admissible transformation. -/
 

@@ -1,5 +1,9 @@
-import CoreLean.LocalUnitsPointwise
-import CoreLean.LocalUnitsCurvature
+module
+
+public import CoreLean.LocalUnitsPointwise
+public import CoreLean.LocalUnitsCurvature
+
+@[expose] public section
 
 /-! # `lem:local-units`(iii): the inputs of the vector commutator at the pairs of `𝔔_u`
 

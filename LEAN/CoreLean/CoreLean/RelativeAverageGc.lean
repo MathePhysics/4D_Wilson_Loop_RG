@@ -7,7 +7,11 @@
   (the chart of `G`), so their logarithms are `iΨ(Z, X)` with `Ψ(Z, X) ∈ 𝔤^c`; the mean of these exponents lies in
   `𝔤^c` by `group_mean_lieC`, and `𝐔_B(Γ₀)` is a product of `e^{iY}`, `Y ∈ 𝔤^c`, and an element of `G`.
 -/
-import CoreLean.RelativeAverageKernels
+module
+
+public import CoreLean.RelativeAverageKernels
+
+@[expose] public section
 
 open Matrix NormedSpace Filter Topology Metric
 open scoped Matrix.Norms.L2Operator
@@ -86,10 +90,10 @@ theorem trans_moveC_mem_Gc (G : GaugeGroup N) (hG : IsClosed G.mats) (hGl : G.Li
       have := LatticeKappa.norm_psi_le' (A := ZE) (B := X) (by linarith) (by linarith)
       nlinarith [norm_nonneg ZE, norm_nonneg X]
     have hval : expsG (moveC U B) y h x i = psi ZE X := by
-      rw [expsG, ← quotG, hW, expU_val, LogM_exp (by rw [norm_I_smul']; linarith), smul_smul,
+      rw [expsG, ← quotG, hW, expU_val, LogM_exp (by rw [CoreLean.norm_I_smul]; linarith), smul_smul,
         one_div, inv_mul_cancel₀ Complex.I_ne_zero, one_smul]
     rw [hval]
-    exact ⟨psi_mem hGl hZEC (lie_subset_lieC' hX) (by linarith), hpsi⟩
+    exact ⟨psi_mem hGl hZEC (CoreLean.GaugeGroup.lie_subset_lieC hX) (by linarith), hpsi⟩
   -- the mean of the exponents lies in `𝔤^c`
   have hn : 0 < nG h x := card_ords_pos _
   obtain ⟨Z, hZC, hZn, hZs⟩ := GroupMean.group_mean_lieC G hGl hn (expsG (moveC U B) y h x) (1 / 512)
@@ -205,7 +209,7 @@ theorem block_transports_mem_Gc (G : GaugeGroup N) (hG : IsClosed G.mats) (hGl :
       simp only [restrictF]
       split_ifs
       · exact hAC l ν z
-      · exact lie_subset_lieC' G.zero_mem_lie
+      · exact CoreLean.GaugeGroup.lie_subset_lieC G.zero_mem_lie
     have hh0 : (0 : ℝ) ≤ 8 * h := by positivity
     have hstep : trans (moveC (U l) (A' l)) z₀ h (p 0) ∈ G.complexified := by
       rw [hres]
@@ -217,7 +221,7 @@ theorem block_transports_mem_Gc (G : GaugeGroup N) (hG : IsClosed G.mats) (hGl :
         trans (moveC (U l) (A' l)) z₀ h (p 0) * WB h nn base V l (y + Lz h ^ l • offP h (p 0)) (Fin.tail p) := by
       simp only [WB, hb, ht]
     rw [hWdef]
-    exact G.complexified.mul_mem hstep (ih hll.le (y + Lz h ^ l • offP h (p 0)) (lat_add_smul (lat_succ_le hy) _)
+    exact G.complexified.mul_mem hstep (ih hll.le (y + Lz h ^ l • offP h (p 0)) (lat_add_smul (CoreLean.AxialStraightLattice.lat_le hy) _)
       (rg_site hR (p 0)) (Fin.tail p))
 
 
@@ -276,7 +280,7 @@ theorem block_transports_mem_Gc_region (G : GaugeGroup N) (hG : IsClosed G.mats)
       split_ifs with hz
       · obtain ⟨x'', hx'', s0, s1, rfl⟩ := box_site (hn l) (base l) hx' r0 r1 (boxBond_of_end hn2 b hz.1 hz.2)
         exact hAC l hll ν x'' hx'' s0 s1
-      · exact lie_subset_lieC' G.zero_mem_lie
+      · exact CoreLean.GaugeGroup.lie_subset_lieC G.zero_mem_lie
     have hh0 : (0 : ℝ) ≤ 8 * h := by positivity
     have hstep : trans (moveC (U l) (A' l)) z₀ h (p 0) ∈ G.complexified := by
       rw [hres]
@@ -288,7 +292,7 @@ theorem block_transports_mem_Gc_region (G : GaugeGroup N) (hG : IsClosed G.mats)
         trans (moveC (U l) (A' l)) z₀ h (p 0) * WB h nn base V l (y + Lz h ^ l • offP h (p 0)) (Fin.tail p) := by
       simp only [WB, hb, ht]
     rw [hWdef]
-    exact G.complexified.mul_mem hstep (ih hll.le (y + Lz h ^ l • offP h (p 0)) (lat_add_smul (lat_succ_le hy) _)
+    exact G.complexified.mul_mem hstep (ih hll.le (y + Lz h ^ l • offP h (p 0)) (lat_add_smul (CoreLean.AxialStraightLattice.lat_le hy) _)
       (rg_site hR (p 0)) (Fin.tail p))
 
 end RelativeAverage

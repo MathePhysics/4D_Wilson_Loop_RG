@@ -1,8 +1,12 @@
-import CoreLean.ULPF
-import CoreLean.AnalyticIntegral
-import CoreLean.KindSeminorm
-import CoreLean.DataKindBlockNorm
-import CoreLean.ParamFieldA
+module
+
+public import CoreLean.ULPF
+public import CoreLean.AnalyticIntegral
+public import CoreLean.KindSeminorm
+public import CoreLean.DataKindBlockNorm
+public import CoreLean.ParamFieldA
+
+@[expose] public section
 
 /-!
 # Walk families under an integral

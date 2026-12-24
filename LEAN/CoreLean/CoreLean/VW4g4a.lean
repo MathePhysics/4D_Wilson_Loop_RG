@@ -1,4 +1,8 @@
-import CoreLean.VW4g3
+module
+
+public import CoreLean.VW4g3
+
+@[expose] public section
 
 /-! # `lem:vertex-walks`: the inputs of the final assembly
 

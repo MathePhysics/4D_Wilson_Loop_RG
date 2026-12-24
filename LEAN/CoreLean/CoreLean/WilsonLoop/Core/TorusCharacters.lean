@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.Core.InfiniteVolume
-import CoreLean.WilsonLoop.Core.TorusMomentumPolarisation
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Fourier.FiniteAbelian.PontryaginDuality
+module
+
+public import CoreLean.WilsonLoop.Core.InfiniteVolume
+public import CoreLean.WilsonLoop.Core.TorusMomentumPolarisation
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Fourier.FiniteAbelian.PontryaginDuality
+
+@[expose] public section
 
 /-!
 # The characters of a torus as its momenta

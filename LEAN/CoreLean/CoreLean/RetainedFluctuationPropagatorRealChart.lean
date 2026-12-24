@@ -1,4 +1,8 @@
-import CoreLean.RetainedFluctuationPropagator
+module
+
+public import CoreLean.RetainedFluctuationPropagator
+
+@[expose] public section
 
 /-! Real paths between a unitary base and a small unitary displacement. -/
 

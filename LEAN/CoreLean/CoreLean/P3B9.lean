@@ -1,5 +1,9 @@
-import CoreLean.RegionalPlaqAverages
-import CoreLean.WalkTransports
+module
+
+public import CoreLean.RegionalPlaqAverages
+public import CoreLean.WalkTransports
+
+@[expose] public section
 
 /-! # `lem:layer-pair`(i), P3B9: the chart of the averages on a region, and the moved averages
 
@@ -75,7 +79,7 @@ theorem retained_regional_chart [NeZero N] (G : GaugeGroup N)
       hs (((plaq (W j) ν κ (img h (base j) j x) : GLN) : Mat) - 1) ≤ 2 * α * K ^ (nl - j) := by
     by_cases hνκ : ν = κ
     · subst κ
-      rw [plaq_self, Units.val_one, sub_self, hs_zero']
+      rw [plaq_self, Units.val_one, sub_self, CoreLean.SupportCont.hs_zero]
       positivity
     have H := hPL h hh nl μ ν₀ (nn h m k) hSize base W (fun i _ => chartLevels_real hG h m k U hU i)
       (offP h) (ordG h) (by simp [Pts]) (fun p => card_ords_pos _)

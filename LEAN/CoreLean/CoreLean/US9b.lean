@@ -1,4 +1,8 @@
-import CoreLean.USB
+module
+
+public import CoreLean.USB
+
+@[expose] public section
 
 /-! # `lem:unit-second-entry`, US9b: `Γ_S(𝐔, 𝐉) - Γ_S(𝐔, 0)` as the operator of the triple product
 

@@ -1,6 +1,10 @@
-import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.PiProd
-import CoreLean.Differences
-import CoreLean.WilsonLoop.Lattice.ConfigCast
+module
+
+public import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.PiProd
+public import CoreLean.Differences
+public import CoreLean.WilsonLoop.Lattice.ConfigCast
+
+@[expose] public section
 
 /-!
 # Forms carried by one bond — `Form1.single`, `Form1.eval`

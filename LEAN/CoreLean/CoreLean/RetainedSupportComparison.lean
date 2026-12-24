@@ -1,6 +1,11 @@
-import CoreLean.RetainedSupportMoved
-import CoreLean.RetainedSupportExteriorComparison
-import CoreLean.RetainedSupportedInnerBackground
+module
+
+public import CoreLean.RetainedSupportMoved
+public import CoreLean.RetainedSupportExteriorComparison
+public import CoreLean.RetainedSupportedInnerBackground
+public import Mathlib.Tactic.Monotonicity.Lemmas
+
+@[expose] public section
 
 /-! The segment estimate for joined supported moves, with their exterior data. -/
 

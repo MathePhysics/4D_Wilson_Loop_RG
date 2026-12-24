@@ -1,7 +1,11 @@
-import CoreLean.WalkScalarDirichletTransposeFactor
-import CoreLean.WalkScalarDirichletFirstSup
-import CoreLean.WalkTransposeDistance
-import CoreLean.WalkTransT
+module
+
+public import CoreLean.WalkScalarDirichletTransposeFactor
+public import CoreLean.WalkScalarDirichletFirstSup
+public import CoreLean.WalkTransposeDistance
+public import CoreLean.WalkTransT
+
+@[expose] public section
 
 /-! Pointwise and Holder estimates on the reversed scalar walk. -/
 

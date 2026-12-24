@@ -1,5 +1,9 @@
-import CoreLean.RetainedDivergenceFixedReconstructionAnalytic
-import CoreLean.RetainedDivergenceFixedLinearising
+module
+
+public import CoreLean.RetainedDivergenceFixedReconstructionAnalytic
+public import CoreLean.RetainedDivergenceFixedLinearising
+
+@[expose] public section
 
 /-! Quantitative reconstruction at either physical lift. -/
 

@@ -1,7 +1,11 @@
-import CoreLean.RetainedWalkCubeLeibniz
-import CoreLean.RetainedWalkCubeLocal
-import CoreLean.RetainedWalkSmall
-import CoreLean.RetainedWalkCubeProducts
+module
+
+public import CoreLean.RetainedWalkCubeLeibniz
+public import CoreLean.RetainedWalkCubeLocal
+public import CoreLean.RetainedWalkSmall
+public import CoreLean.RetainedWalkCubeProducts
+
+@[expose] public section
 
 /-! The walk-cube lemma with the constants and hypotheses of the
 retained wide Dirichlet setting. -/

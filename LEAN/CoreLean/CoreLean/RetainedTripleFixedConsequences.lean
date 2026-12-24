@@ -1,5 +1,9 @@
-import CoreLean.RetainedTripleGradientResponse
-import CoreLean.RetainedTripleFixedValues
+module
+
+public import CoreLean.RetainedTripleGradientResponse
+public import CoreLean.RetainedTripleFixedValues
+
+@[expose] public section
 
 /-! The forced fixed point and its analytic response to both inputs. -/
 

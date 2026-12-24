@@ -1,4 +1,8 @@
-import CoreLean.LALocality
+module
+
+public import CoreLean.LALocality
+
+@[expose] public section
 
 /-! # The functions of the constituents of the second kind read the configuration on `X'`
 

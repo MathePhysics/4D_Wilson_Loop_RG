@@ -1,7 +1,11 @@
-import CoreLean.RetainedUnitLinearising
-import CoreLean.AxialBox
-import CoreLean.Psi
-import CoreLean.RetainedAxialSmallness
+module
+
+public import CoreLean.RetainedUnitLinearising
+public import CoreLean.AxialBox
+public import CoreLean.Psi
+public import CoreLean.RetainedAxialSmallness
+
+@[expose] public section
 
 /-!
 # `prop:unit-linearising`(iv): a gauge at a bond, and the configurations near a gauge field
@@ -219,7 +223,7 @@ lemma perturb_form {G : GaugeGroup N} (hG : G.LieInput) {s : ℝ} (hs0 : 0 ≤ s
   have hsum : ‖Ad (u z) (Yf ν z)‖ + ‖A ν z‖ < 1 / 10 := by linarith
   have hlog : ‖Ad (u z) (Yf ν z)‖ + ‖A ν z‖ < Real.log 2 := hsum.trans (by
     have := log_two_gt_eighth; linarith)
-  exact ⟨psi_mem hG (AverageHolo.Ad_lieC (hu z hb.1) hY1) (GaugeGroup.lie_subset_lieC hA1) hsum,
+  exact ⟨psi_mem hG (CoreLean.GaugeGroup.Ad_mem_lieC_of_mem (hu z hb.1) hY1) (GaugeGroup.lie_subset_lieC hA1) hsum,
     psi_small_bound hs0 hs1 hX hA2, gauge_perturb hY3 hA3 hlog⟩
 
 lemma s_small {h : ℕ} {rM : ℝ} (hrM : 0 < rM) : r0 h rM ^ 2 / (64 * Lr h ^ 3) ≤ 1 / 2 ^ 14 := by

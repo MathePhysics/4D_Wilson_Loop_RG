@@ -1,4 +1,11 @@
-import CoreLean.LANormTransport
+module
+
+public import CoreLean.DetPolymers
+public import CoreLean.LAFieldCongrLocal
+public import CoreLean.LATripleTransport
+public import CoreLean.GridX0
+
+@[expose] public section
 
 /-! # The weighted suprema of functions carried between two sequences
 
@@ -32,7 +39,7 @@ lemma ofs_zero_apply {n : ℕ} (y : Site n) (σ : Fin 4) : LatticePaths.ofs y 0 
 lemma valueNorm_transport_gen {T₁ T₂ : SeqDom} {ι : Type*} [Finite ι] (σ : ℝ)
     (f : ι → Site (SequenceAverages.N0 T₁) → Matrix (Fin N) (Fin N) ℂ)
     (f' : ι → Site (SequenceAverages.N0 T₂) → Matrix (Fin N) (Fin N) ℂ)
-    (h : ∀ i y, f' i y ≠ 0 → ∃ x, vectorBlockSpacing T₂ y = vectorBlockSpacing T₁ x ∧ f' i y = f i x) :
+    (h : ∀ i y, f' i y ≠ 0 → ∃ i' x, vectorBlockSpacing T₂ y = vectorBlockSpacing T₁ x ∧ f' i y = f i' x) :
     landauValueNorm (S := T₂) (fun _ => 1) σ f' ≤ landauValueNorm (S := T₁) (fun _ => 1) σ f := by
   classical
   have hι : Nonempty ι ∨ IsEmpty ι := (isEmpty_or_nonempty ι).symm
@@ -60,8 +67,8 @@ lemma valueNorm_transport_gen {T₁ T₂ : SeqDom} {ι : Type*} [Finite ι] (σ 
     by_cases hy : f' i y = 0
     · rw [hy, norm_zero, mul_zero]
       exact (hnn _ hP).trans (le_csSup hbdd hP)
-    · obtain ⟨x, hsp, hval⟩ := h i y hy
-      refine le_csSup hbdd ⟨i, x, ?_⟩
+    · obtain ⟨i', x, hsp, hval⟩ := h i y hy
+      refine le_csSup hbdd ⟨i', x, ?_⟩
       rw [hval, hsp]
       rfl
   · have h1 : {t | ∃ i y, t = landauSiteWeight (S := T₂) (fun _ => 1) y * vectorBlockSpacing T₂ y ^ (-σ) *

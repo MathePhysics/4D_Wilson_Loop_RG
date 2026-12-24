@@ -1,5 +1,9 @@
-import CoreLean.PairDirichletG1Layer
-import CoreLean.PairDirichletFirstOrderAnalytic
+module
+
+public import CoreLean.PairDirichletG1Layer
+public import CoreLean.PairDirichletFirstOrderAnalytic
+
+@[expose] public section
 
 /-! Holomorphy of the supported corrected operators in the current. -/
 
@@ -51,7 +55,7 @@ theorem retainedLayerInverseL_analyticAt {E : Type*} [NormedAddCommGroup E] [Nor
   have hCorner : IsUnit (ckern (1 : Module.End ℂ H) (T p₀)) := by
     simpa only [ckern, one_mul, mul_one, sub_self, add_zero] using hUnit
   have hInv := cinv_analyticAt (1 : Module.End ℂ H) hT hCorner A
-  simp only [cinv_one] at hInv
+  simp only [CoreLean.CompressedInverse.cinv_one] at hInv
   exact (fromH.toContinuousLinearMap.analyticAt _).comp_of_eq hInv rfl
 
 private theorem retainedLayerLift_analyticAt {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]

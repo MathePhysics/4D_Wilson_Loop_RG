@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.MultiscaleBridge
-import CoreLean.WilsonLoop.Core.UnitConfigAnalytic
+module
+
+public import CoreLean.WilsonLoop.Core.MultiscaleBridge
+public import CoreLean.WilsonLoop.Core.UnitConfigAnalytic
+
+@[expose] public section
 
 /-!
 # The averages `M^j` along analytic families through `1`

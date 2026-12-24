@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.ChainPairSetting
-import CoreLean.WilsonLoop.Core.LocDomainGrid
+module
+
+public import CoreLean.WilsonLoop.Core.ChainPairSetting
+public import CoreLean.WilsonLoop.Core.LocDomainGrid
+
+@[expose] public section
 
 /-!
 # The cube system of a level of the chain, and its domains

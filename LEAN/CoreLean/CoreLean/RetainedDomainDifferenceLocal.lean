@@ -1,4 +1,8 @@
-import CoreLean.RetainedDomainDifferenceEstimates
+module
+
+public import CoreLean.RetainedDomainDifferenceEstimates
+
+@[expose] public section
 
 /-! The local sources for the domain-difference resolvent estimates. -/
 

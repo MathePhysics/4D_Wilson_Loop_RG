@@ -1,4 +1,8 @@
-import CoreLean.RetainedSupportedMinimalOrbitUniform
+module
+
+public import CoreLean.RetainedSupportedMinimalOrbitUniform
+
+@[expose] public section
 
 /-! The supported and torus minimiser statements at the same constants. -/
 

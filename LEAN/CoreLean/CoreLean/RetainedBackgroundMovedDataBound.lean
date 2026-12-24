@@ -1,6 +1,10 @@
-import CoreLean.RetainedBackgroundConstraintTransport
-import CoreLean.RetainedAdmissiblePairChartBounds
-import Mathlib.Analysis.Calculus.ContDiff.RCLike
+module
+
+public import CoreLean.RetainedBackgroundConstraintTransport
+public import CoreLean.RetainedAdmissiblePairChartBounds
+public import Mathlib.Analysis.Calculus.ContDiff.RCLike
+
+@[expose] public section
 
 /-! Uniform one-step estimates for the real moved layer data. -/
 namespace CoreLean.RetainedVariational

@@ -1,5 +1,9 @@
-import CoreLean.AverageHolo
-import CoreLean.WilsonLoop.Lattice.ConfigCast
+module
+
+public import CoreLean.AverageHolo
+public import CoreLean.WilsonLoop.Lattice.ConfigCast
+
+@[expose] public section
 
 /-!
 # Transports along an equality of sizes: the forms as a continuous linear equivalence, the moves

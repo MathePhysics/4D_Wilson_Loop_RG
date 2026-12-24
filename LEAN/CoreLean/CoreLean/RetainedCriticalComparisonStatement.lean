@@ -1,4 +1,8 @@
-import CoreLean.RetainedCriticalConverse
+module
+
+public import CoreLean.RetainedCriticalConverse
+
+@[expose] public section
 
 /-! The real preimage and axial uniqueness at the chosen critical pair. -/
 namespace CoreLean.WalkLocal

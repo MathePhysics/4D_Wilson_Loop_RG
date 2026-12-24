@@ -1,5 +1,9 @@
-import Mathlib.LinearAlgebra.Matrix.PosDef
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.QuadraticForm.Basic
+module
+
+public import Mathlib.LinearAlgebra.Matrix.PosDef
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.QuadraticForm.Basic
+
+@[expose] public section
 
 /-!
 # The matrix of a positive definite quadratic form in a basis

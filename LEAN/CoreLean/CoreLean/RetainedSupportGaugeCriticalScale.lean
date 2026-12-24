@@ -1,5 +1,9 @@
-import CoreLean.RetainedSupportPhysicalTheorems
-import CoreLean.RetainedPlaquetteFieldsLandau
+module
+
+public import CoreLean.RetainedSupportPhysicalTheorems
+public import CoreLean.RetainedPlaquetteFieldsLandau
+
+@[expose] public section
 
 /-! The continued Landau and critical theorems in the original field units. -/
 

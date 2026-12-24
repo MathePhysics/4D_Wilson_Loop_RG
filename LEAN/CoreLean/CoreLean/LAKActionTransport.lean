@@ -1,6 +1,10 @@
-import CoreLean.LAPhiBoxTransport
-import CoreLean.DA3
-import CoreLean.LAConstituents
+module
+
+public import CoreLean.DA3
+public import CoreLean.LAConstituents
+public import CoreLean.LAPhiBoxTransport
+
+@[expose] public section
 
 /-! # The constituents of the second kind under a grid map
 
@@ -33,7 +37,7 @@ lemma zform_carried {H : Form1 N (SequenceAverages.N0 G.T)} {H' : Form1 N (Seque
     (hζ : ∀ z ∈ G.T.ef ⁻¹' Z, ζ' (G.τ.map z) = ζ z) (t τ : ℂ) :
     G.Carried Z (DirectAction.zform t τ ζ H) (DirectAction.zform t τ ζ' H') := by
   refine ⟨fun z hz μ => ?_, fun μ y hy => ?_, fun μ z hz => ?_⟩
-  · show (t + τ * (ζ' (G.τ.map z) : ℂ)) • H' μ (G.τ.map z) = (t + τ * (ζ z : ℂ)) • H μ z
+  · show (t + τ * (ζ' (G.τ.map z) : ℂ)) • H' (G.τ.σ μ) (G.τ.map z) = (t + τ * (ζ z : ℂ)) • H μ z
     rw [hH.1 z hz μ]
     by_cases hzZ : z ∈ G.T.ef ⁻¹' Z
     · rw [hζ z hzZ]

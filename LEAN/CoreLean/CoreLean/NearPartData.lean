@@ -1,5 +1,9 @@
-import CoreLean.NearPartBonds
-import CoreLean.RetainedNearSetting
+module
+
+public import CoreLean.NearPartBonds
+public import CoreLean.RetainedNearSetting
+
+@[expose] public section
 
 /-! # `lem:near-part-space`: the data of the cube on the graph
 

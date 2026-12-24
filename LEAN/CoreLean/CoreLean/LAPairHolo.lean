@@ -1,5 +1,9 @@
-import CoreLean.LAPairPotential
-import CoreLean.LAVconsHolo
+module
+
+public import CoreLean.LAPairPotential
+public import CoreLean.LAVconsHolo
+
+@[expose] public section
 
 /-! # The potential at a pair is holomorphic if its terms are
 

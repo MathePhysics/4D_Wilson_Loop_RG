@@ -1,7 +1,11 @@
-import CoreLean.RetainedStepBackground
-import CoreLean.RetainedInteriorStraddling
-import CoreLean.RetainedUnitForm
-import CoreLean.WalkVectorDirichletScaledWeight
+module
+
+public import CoreLean.RetainedStepBackground
+public import CoreLean.RetainedInteriorStraddling
+public import CoreLean.RetainedUnitForm
+public import CoreLean.WalkVectorDirichletScaledWeight
+
+@[expose] public section
 
 /-! # The family of settings of a step (J7.4 of `SECTION10_PLAN.md`)
 
@@ -91,7 +95,7 @@ theorem moved_devB (S : SeqDom) {n : ℕ} (hn : n < S.k) (hΩ2 : S.Ω (n + 2) = 
 theorem devB_self (S : SeqDom) {n : ℕ} (hn : n < S.k) (hΩ2 : S.Ω (n + 2) = ∅) (V : LBond S → GLN)
     (W₀ : {c // c ∈ cO S n} → GLN) : devB S hn hΩ2 V W₀ W₀ = 0 := by
   funext b
-  simp only [devB, mul_inv_cancel, Units.val_one, AxialReference.LogM_one, smul_zero, Pi.zero_apply]
+  simp only [devB, mul_inv_cancel, Units.val_one, CoreLean.LogM_one, smul_zero, Pi.zero_apply]
 
 /-- The deviation is continuous in `W` at `W₀`. -/
 theorem continuousAt_devB (S : SeqDom) {n : ℕ} (hn : n < S.k) (hΩ2 : S.Ω (n + 2) = ∅) (V : LBond S → GLN)
@@ -281,7 +285,7 @@ theorem moved_rep_of_clause {G : GaugeGroup N} [NeZero N] (hG : G.LieInput) {T :
     UW = (moveC U₀ (PairConcrete.aC T • retainedBackgroundSolution d V₀ B)).gauge
       (principalAdmissibleTransformation T .mean U₀
         (moveC U₀ (PairConcrete.aC T • retainedBackgroundSolution d V₀ B))) := by
-  obtain ⟨-, -, -, -, -, -, -, -, -, hReal, -⟩ := hAt.2.2 B (fun c => lie_subset_lieC' (hBlie c)) hBsmall
+  obtain ⟨-, -, -, -, -, -, -, -, -, hReal, -⟩ := hAt.2.2 B (fun c => CoreLean.GaugeGroup.lie_subset_lieC (hBlie c)) hBsmall
   obtain ⟨-, -, -, -, -, huniq⟩ := hReal hBlie
   exact stepU_eq_moved T hG _ U₀ _ UW hU₀ huniq hMin hC hAx
 
@@ -399,7 +403,7 @@ theorem continuousAt_movedLayer {G : GaugeGroup N} [NeZero N] (hG : G.LieInput) 
           (moveC U₀ (PairConcrete.aC T • retainedBackgroundSolution d V₀ D)))) c :
         Matrix (Fin N) (Fin N) ℂ)) 0 := by
   have h0 : ‖(0 : LBond T → Matrix (Fin N) (Fin N) ℂ)‖ ≤ C_d * ε := by rw [norm_zero]; exact hCd
-  obtain ⟨hφ, -, -, hnorm, hw, -⟩ := hAt.2.2 0 (fun _ => lie_subset_lieC' G.zero_mem_lie) h0
+  obtain ⟨hφ, -, -, hnorm, hw, -⟩ := hAt.2.2 0 (fun _ => CoreLean.GaugeGroup.lie_subset_lieC G.zero_mem_lie) h0
   have hn1 := landauValueNorm_one_nonneg T (-3)
     (Ds2 (PairConcrete.aC T) U₀ (D1 (PairConcrete.aC T) U₀ (retainedBackgroundSolution d V₀ 0)))
   have hn2 := landauValueNorm_one_nonneg T (-3)
@@ -454,7 +458,7 @@ theorem plaqBoundHS_of_regularField {G : GaugeGroup N} (S : SeqDom) (hG : G.LieI
   intro μ ν x hx
   by_cases hμν : μ = ν
   · subst hμν
-    rw [LatticePaths.plaq_self, Units.val_one, sub_self, RegularAverages.hs_zero']
+    rw [LatticePaths.plaq_self, Units.val_one, sub_self, CoreLean.SupportCont.hs_zero]
     positivity
   · exact (hU.2 j hj).1 μ ν x hμν hx
 

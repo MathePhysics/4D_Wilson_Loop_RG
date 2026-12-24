@@ -1,6 +1,10 @@
-import CoreLean.RetainedLandauGaugeInitialScale
-import CoreLean.RetainedLandauGaugeRegularity
-import CoreLean.RetainedLandauGaugeFirstOrder
+module
+
+public import CoreLean.RetainedLandauGaugeInitialScale
+public import CoreLean.RetainedLandauGaugeRegularity
+public import CoreLean.RetainedLandauGaugeFirstOrder
+
+@[expose] public section
 
 /-! The induction joining the correction, constraint and a priori bounds. -/
 

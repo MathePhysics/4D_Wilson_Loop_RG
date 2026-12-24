@@ -1,5 +1,9 @@
-import CoreLean.BlockInverseAux
-import CoreLean.WalkFamilySum
+module
+
+public import CoreLean.BlockInverseAux
+public import CoreLean.WalkFamilySum
+
+@[expose] public section
 
 /-! # `lem:block-inverse-walks`(iii): hypothesis (b) of `lem:parametrix-walks` for the terms outside `I_□`
 

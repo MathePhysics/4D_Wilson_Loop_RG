@@ -1,4 +1,8 @@
-import CoreLean.UnitInverseKernel
+module
+
+public import CoreLean.UnitInverseKernel
+
+@[expose] public section
 
 /-! # `lem:unit-inverse-walks`(i): the shifted operator and its kernel on `𝔤^c`
 

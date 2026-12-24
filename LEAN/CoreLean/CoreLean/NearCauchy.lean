@@ -1,6 +1,10 @@
-import Mathlib.Analysis.Complex.Liouville
-import Mathlib.Analysis.Analytic.Constructions
-import Mathlib.Analysis.Calculus.FDeriv.Analytic
+module
+
+public import Mathlib.Analysis.Complex.Liouville
+public import Mathlib.Analysis.Analytic.Constructions
+public import Mathlib.Analysis.Calculus.FDeriv.Analytic
+
+@[expose] public section
 
 /-! # `prop:near-pairs`, NP5: the second derivative of the background field by Cauchy's estimate
 

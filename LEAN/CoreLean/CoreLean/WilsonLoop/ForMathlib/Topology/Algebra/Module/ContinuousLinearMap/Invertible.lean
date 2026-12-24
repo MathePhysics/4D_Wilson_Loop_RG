@@ -1,5 +1,9 @@
-import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.Invertible
-import Mathlib.Topology.Algebra.Module.Equiv.Prod
+module
+
+public import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.Invertible
+public import Mathlib.Topology.Algebra.Module.Equiv.Prod
+
+@[expose] public section
 
 /-!
 # Invertible continuous linear endomorphisms are the units

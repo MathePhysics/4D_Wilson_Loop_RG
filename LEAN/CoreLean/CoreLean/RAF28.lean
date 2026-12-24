@@ -1,4 +1,8 @@
-import CoreLean.RAF27
+module
+
+public import CoreLean.RAF27
+
+@[expose] public section
 
 /-! # `prop:action-fluctuation`, RAF28: the constraint field of the moved data as a linear map
 

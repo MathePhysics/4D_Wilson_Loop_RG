@@ -1,7 +1,10 @@
-import CoreLean.LAIII5
-import CoreLean.LAConsGood
-import CoreLean.LAIII28
-import CoreLean.LAIII39
+module
+
+public import CoreLean.LAConsGood
+public import CoreLean.LAIII28
+public import CoreLean.LAIII39
+
+@[expose] public section
 
 /-! # `prop:localised-action`(iii): the terms of a constituent from a bound of its function at the fields with pointwise bounds
 

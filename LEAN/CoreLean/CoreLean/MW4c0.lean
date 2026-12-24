@@ -1,4 +1,8 @@
-import CoreLean.MW4b2c
+module
+
+public import CoreLean.MW4b2c
+
+@[expose] public section
 
 /-! # Families of walk terms on smaller local domains
 

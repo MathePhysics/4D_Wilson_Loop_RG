@@ -1,4 +1,9 @@
-import CoreLean.GridU12
+module
+
+public import CoreLean.WilsonLoop.Core.UnitGaugeFormSymm
+public import CoreLean.GridU3
+
+@[expose] public section
 
 /-! # The geometry of the unit terms near a cube: sites away from the centre
 
@@ -47,6 +52,33 @@ lemma lv_box_gen {U : Config N (SequenceAverages.N0 G.T)} {U' : Config N (Sequen
   rw [abs_mul, abs_of_nonneg hLn]
   exact mul_le_mul_of_nonneg_left (hv i) hLn
 
+/-- **A site of `Ω_{n+1}` has the scale at least `n`** in the sequence of the walks. -/
+lemma n_le_sc {x : Site (SequenceAverages.N0 G.T)} (hx : G.S.ef x ∈ G.S.Ω (G.n + 1)) : G.n ≤ G.T.toDomSeq.sc x := by
+  have h1 : G.S.ef x ∈ G.S.Ω G.n := G.S.Ω_succ G.n hx
+  have h2 : G.T.ef x ∈ G.T.Ω G.n := by
+    show G.S.ef x ∈ (if G.n ≤ G.n then G.S.Ω G.n else ∅)
+    rwa [ite_eq_left le_rfl]
+  rw [← SeqDom.mem_toDomSeq_Ω] at h2
+  exact (Blocks.DomSeq.mem_iff _ x G.n).1 h2
+
+/-- **The averages up to the level `n` are good at the points of `Ω_{n+1}` of the boxes at the level `n`** around a site within
+`a` of the centre of a cube with `CubeOK`, if the grid map permutes the directions. -/
+lemma lv_good_gen {U : Config N (SequenceAverages.N0 G.T)} {U' : Config N (SequenceAverages.N0 G.T')}
+    {q : Cube G.T G.hM G.hR} (hq : G.CubeOK U U' q) {x : Site (SequenceAverages.N0 G.T)} {a : ℤ}
+    (hx : ∀ i, |(x i - ciSite q i).valMinAbs| ≤ a) (r : ℕ)
+    (har : a + (((2 * hS G.T + 1) ^ G.n : ℕ) : ℤ) * r + (radL (hS G.T) G.n (4 * hS G.T + 1) : ℤ) ≤ (G.ρB q.1 : ℤ)) :
+    G.τ.σ = 1 ∨ ∀ z : Site (nn (hS G.T) G.T.mT G.T.k G.n), upN (hS G.T) G.T.mT G.T.k G.n z = x →
+      ∀ v : Fin 4 → ℤ, (∀ i, |v i| ≤ (r : ℤ)) → G.S.ef (upN (hS G.T) G.T.mT G.T.k G.n (ofs z v)) ∈ G.S.Ω (G.n + 1) →
+        LevGood (hS G.T) G.T.mT G.T.k U (upN (hS G.T) G.T.mT G.T.k G.n (ofs z v)) (G.n + 1) := by
+  refine or_iff_not_imp_left.2 fun hσ z hz v hv hΩ => ?_
+  have hLn : (0 : ℤ) ≤ (((2 * hS G.T + 1) ^ G.n : ℕ) : ℤ) := by positivity
+  have hsc := G.n_le_sc hΩ
+  rw [upN_ofs _ _ _ _ G.n_le_kT, hz] at hsc ⊢
+  refine G.box_good hq hx (Int.natCast_nonneg _) har hσ (fun l hl => ?_) (fun i => ?_) (Nat.succ_le_succ hsc)
+  · exact_mod_cast radL_mono₂ _ (Nat.le_of_lt_succ hl) le_rfl
+  rw [abs_mul, abs_of_nonneg hLn]
+  exact mul_le_mul_of_nonneg_left (hv i) hLn
+
 /-- **The configurations agree on the fine box of the radius `radL_n R` around a site within `a` of the centre of a
 cube with `CubeOK`**, for `a + radL_n R ≤ ρ_B` and `radL_n R` small compared with the tori. -/
 lemma lv_agree_gen {U : Config N (SequenceAverages.N0 G.T)} {U' : Config N (SequenceAverages.N0 G.T')}
@@ -55,12 +87,37 @@ lemma lv_agree_gen {U : Config N (SequenceAverages.N0 G.T)} {U' : Config N (Sequ
     (har : a + ((radL (hS G.T) G.n R : ℕ) : ℤ) ≤ (G.ρB q.1 : ℤ))
     (hN : 2 * ((radL (hS G.T) G.n R : ℕ) : ℤ) < (SequenceAverages.N0 G.T : ℤ))
     (hN' : 2 * ((radL (hS G.T) G.n R : ℕ) : ℤ) < (SequenceAverages.N0 G.T' : ℤ)) :
-    AgreeOn U U' x (G.τ.map x) (radL (hS G.T) G.n R) := by
+    AgreeP G.τ.σ U U' x (G.τ.map x) (radL (hS G.T) G.n R) := by
   have hb := G.box_gen hq hx (r := ((radL (hS G.T) G.n R : ℕ) : ℤ)) har
   have hxX : x ∈ G.X := by
     have := (hb 0 fun i => by simp).1
     rwa [ofs_zero] at this
-  exact G.τ.agreeOn_of_box hxX hb hN hN'
+  exact G.τ.agreeP_of_box hxX hb hN hN'
+
+/-- The room for the averages of the levels up to `n` which are read from the boxes of the radius `8h + 3` at the level `n`. -/
+lemma room_read (hL5 : 2 ≤ hS G.T) {j : ℕ} (hj : j ≤ G.n) (hj1 : G.n ≤ j + 1) :
+    ((G.S.L ^ (G.mw + j) : ℕ) : ℤ) + (((2 * hS G.T + 1) ^ G.n : ℕ) : ℤ) * ((8 * hS G.T + 3 : ℕ) : ℤ) +
+      ((radL (hS G.T) G.n (4 * hS G.T + 1) : ℕ) : ℤ) ≤ (G.ρB j : ℤ) := by
+  have h9 := G.hρB9 _ hj
+  have hL : G.S.L = 2 * hS G.T + 1 := SequenceAverages.L_eq G.T
+  have hm4 := G.hmw4
+  have hpj : (2 * hS G.T + 1) ^ G.n * (2 * hS G.T + 1) ^ 2 ≤ G.S.L ^ (G.mw + j) := by
+    rw [hL, ← pow_add]; exact Nat.pow_le_pow_right (by omega) (by omega)
+  have h1 := radL_le _ G.hS_pos G.n (4 * hS G.T + 1)
+  have h2 : (8 * hS G.T + 3) + (4 * hS G.T + 1 + 7 * hS G.T + 2) ≤ 2 * (2 * hS G.T + 1) ^ 2 := by
+    have h := Nat.mul_le_mul_left (hS G.T) hL5
+    have e : 2 * (2 * hS G.T + 1) ^ 2 = 8 * (hS G.T * hS G.T) + 8 * hS G.T + 2 := by ring
+    rw [e]; omega
+  have h3 := Nat.mul_le_mul_left ((2 * hS G.T + 1) ^ G.n) h2
+  have h4 : (2 * hS G.T + 1) ^ G.n * (8 * hS G.T + 3) + radL (hS G.T) G.n (4 * hS G.T + 1) ≤ 2 * G.S.L ^ (G.mw + j) := by
+    rw [Nat.mul_add] at h3
+    have e : (2 * hS G.T + 1) ^ G.n * (2 * (2 * hS G.T + 1) ^ 2) = 2 * ((2 * hS G.T + 1) ^ G.n * (2 * hS G.T + 1) ^ 2) := by ring
+    rw [e] at h3
+    omega
+  have h5 : (((2 * hS G.T + 1) ^ G.n : ℕ) : ℤ) * ((8 * hS G.T + 3 : ℕ) : ℤ) + ((radL (hS G.T) G.n (4 * hS G.T + 1) : ℕ) : ℤ) ≤
+      2 * ((G.S.L ^ (G.mw + j) : ℕ) : ℤ) := by exact_mod_cast h4
+  have h6 : (0 : ℤ) ≤ ((G.S.L ^ (G.mw + j) : ℕ) : ℤ) := Int.natCast_nonneg _
+  linarith only [h5, h9, h6]
 
 /-- **The room near a bond of `□̃⁰` of a cube of the level `j ≥ n − 1`**: with `h ≥ 2`, for the fine sites within
 `P_j + Lⁿ(4h+1)` of the centre, the fine box of the radius `radL_n(8h+2)` and the boxes at the level `n` of the radius

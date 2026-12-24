@@ -1,4 +1,8 @@
-import Mathlib.LinearAlgebra.PiTensorProduct.Basic
+module
+
+public import Mathlib.LinearAlgebra.PiTensorProduct.Basic
+
+@[expose] public section
 
 /-!
 # Reindexing a tensor product of a family pulled back from a base

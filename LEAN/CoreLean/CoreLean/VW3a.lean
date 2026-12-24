@@ -1,4 +1,8 @@
-import CoreLean.VW2b
+module
+
+public import CoreLean.VW2b
+
+@[expose] public section
 
 /-! # `lem:vertex-walks`(ii): the source `θ` of the gauge part of the vertex
 

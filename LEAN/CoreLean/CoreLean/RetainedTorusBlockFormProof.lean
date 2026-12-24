@@ -1,6 +1,10 @@
-import CoreLean.RetainedTorusBlockForm
-import CoreLean.RetainedTestFieldProof
-import CoreLean.WideRealBlockTransports
+module
+
+public import CoreLean.RetainedTorusBlockForm
+public import CoreLean.RetainedTestFieldProof
+public import CoreLean.WideRealBlockTransports
+
+@[expose] public section
 
 /-! The variational lower bound at the physical torus propagator. -/
 

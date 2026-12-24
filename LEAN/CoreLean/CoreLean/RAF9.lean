@@ -1,9 +1,13 @@
-import CoreLean.RetainedMinimalOrbitConstants
-import CoreLean.RetainedMinimalOrbitFinish
-import CoreLean.RetainedMinimalOrbitHolder
-import CoreLean.RetainedNearbyCriticalUniform
-import CoreLean.RetainedCriticalRegular
-import CoreLean.RetainedCriticalRegularUniform
+module
+
+public import CoreLean.RetainedMinimalOrbitConstants
+public import CoreLean.RetainedMinimalOrbitFinish
+public import CoreLean.RetainedMinimalOrbitHolder
+public import CoreLean.RetainedNearbyCriticalUniform
+public import CoreLean.RetainedCriticalRegular
+public import CoreLean.RetainedCriticalRegularUniform
+
+@[expose] public section
 
 /-! # `prop:action-fluctuation`, RAF9: `thm:minimiser` and `lem:nearby-critical` with one set of constants
 

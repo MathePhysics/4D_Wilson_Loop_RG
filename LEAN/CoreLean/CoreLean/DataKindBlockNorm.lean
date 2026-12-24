@@ -1,6 +1,10 @@
-import CoreLean.WalkLemmaStatements
-import CoreLean.RetainedBackgroundDirection
-import CoreLean.SFPosBlock
+module
+
+public import CoreLean.WalkLemmaStatements
+public import CoreLean.RetainedBackgroundDirection
+public import CoreLean.SFPosBlock
+
+@[expose] public section
 
 /-! # The data on the layers as a kind with block norms
 

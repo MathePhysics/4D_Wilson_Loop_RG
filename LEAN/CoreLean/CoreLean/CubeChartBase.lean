@@ -1,5 +1,9 @@
-import CoreLean.CubeData
-import CoreLean.LP5c
+module
+
+public import CoreLean.CubeData
+public import CoreLean.LP5c
+
+@[expose] public section
 
 /-! # `prop:cube-gauge`, CG4a: the base of a chart at the trivial data
 
@@ -52,7 +56,7 @@ theorem baseOne_regular (T : SeqDom) (hG : G.LieInput) (W : Set (Site (SequenceA
   rw [supportedConfigValue_baseOne]
   intro j _
   refine ⟨fun μ ν x _ => ?_, fun μ x _ _ _ => ?_⟩
-  · rw [LevelsBridge.plaq_oneC, Units.val_one, sub_self, RegularAverages.hs_zero']
+  · rw [LevelsBridge.plaq_oneC, Units.val_one, sub_self, CoreLean.SupportCont.hs_zero]
     positivity
   · have H : current (a0 T : ℂ) hG (RelativeAverage.oneC : Config N (SequenceAverages.N0 T)) μ x = 0 := by
       unfold current Ds2

@@ -1,4 +1,8 @@
-import CoreLean.P3B14b
+module
+
+public import CoreLean.P3B14b
+
+@[expose] public section
 
 /-! # `lem:layer-pair`(i), P3B15: the plaquettes of `U₀` at the plaquettes of `Y^{∼-1}`
 

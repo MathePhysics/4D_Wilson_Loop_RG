@@ -1,5 +1,9 @@
-import CoreLean.WalkVectorDirichletRemainderBlockL2
-import CoreLean.WalkVectorDirichletRemainderSourceL2
+module
+
+public import CoreLean.WalkVectorDirichletRemainderBlockL2
+public import CoreLean.WalkVectorDirichletRemainderSourceL2
+
+@[expose] public section
 
 /-! The mixed vector Green bound with both remainder estimates derived
 from the stated scalar and local vector kernel bounds. -/

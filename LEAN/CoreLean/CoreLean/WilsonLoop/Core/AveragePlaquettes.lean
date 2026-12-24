@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.Core.AverageDomain
+module
+
+public import CoreLean.WilsonLoop.Core.AverageDomain
+
+@[expose] public section
 
 /-!
 # The plaquettes of the averages of a regular field, and the domain of the averages read
@@ -176,7 +180,7 @@ theorem plaqDev_blockAverage_le [NeZero N] {L : ℕ} [NeZero n] [NeZero (L * n)]
   have hh : (2 * h + 1) / 2 = h := by omega
   rw [hh] at hP
   rcases eq_or_ne μ ν with rfl | hμν
-  · simp only [coe_plaqDev, plaq_self, Units.val_one, sub_self, hs_zero']
+  · simp only [coe_plaqDev, plaq_self, Units.val_one, sub_self, CoreLean.SupportCont.hs_zero]
     positivity
   set y₀ := scaleSite (2 * h + 1) y with hy₀
   have hbox : ∀ c, IsCorner (2 * h + 1) μ ν c →
@@ -329,7 +333,7 @@ theorem plaqDev_fieldAverage_succ_le {W : Finset (Site S.size)} {j : ℕ} (hj : 
   have hn := S.two_mul_L_add_two_le hik
   have h2 : S.L * S.cellNum (i + 1) = S.cellNum i := S.L_mul_cellNum_succ (by omega)
   rcases eq_or_ne μ ν with rfl | hμν
-  · simp only [coe_plaqDev, plaq_self, Units.val_one, sub_self, hs_zero']
+  · simp only [coe_plaqDev, plaq_self, Units.val_one, sub_self, CoreLean.SupportCont.hs_zero]
     positivity
   rw [fieldAverage_succ]
   refine plaqDev_blockAverage_le hr S.odd_L hn _ hα hc hsmall y μ ν fun μ' ν' z hz ↦ ?_

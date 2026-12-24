@@ -1,5 +1,9 @@
-import CoreLean.NearCrossTerms
-import CoreLean.NearFarPairs
+module
+
+public import CoreLean.NearCrossTerms
+public import CoreLean.NearFarPairs
+
+@[expose] public section
 
 /-! # The far action terms of the torus function
 

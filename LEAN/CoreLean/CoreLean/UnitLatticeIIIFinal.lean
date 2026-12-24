@@ -1,4 +1,8 @@
-import CoreLean.UnitLatticeIIIPos
+module
+
+public import CoreLean.UnitLatticeIIIPos
+
+@[expose] public section
 
 /-! # `thm:unit-lattice`(iii), Analyticity
 

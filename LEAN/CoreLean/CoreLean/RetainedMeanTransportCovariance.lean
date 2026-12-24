@@ -1,5 +1,9 @@
-import CoreLean.RelativeAverageCov
-import CoreLean.RelativeAverageLinear
+module
+
+public import CoreLean.RelativeAverageCov
+public import CoreLean.RelativeAverageLinear
+
+@[expose] public section
 
 /-! Covariance of the mean when both configurations lie in the defining chart. -/
 
@@ -81,11 +85,11 @@ theorem meanTransportChartAt_iff {n : ℕ} [NeZero n] (V : Config N n) (z : Site
   · intro hChart x i
     obtain ⟨Y, hY, hSmall⟩ := hChart x i
     rw [show expsG V z h x i = (1 / Complex.I : ℂ) • LogM (quotG V z h x i : Mat) from rfl,
-      hY, expU_val, LogM_exp (by rw [norm_I_smul']; linarith [log_two_gt_eighth]),
+      hY, expU_val, LogM_exp (by rw [CoreLean.norm_I_smul]; linarith [log_two_gt_eighth]),
       smul_smul, one_div, inv_mul_cancel₀ Complex.I_ne_zero, one_smul]
     refine ⟨(BakerCampbellHausdorff.norm_exp_sub_one_le ℂ _).trans_lt ?_, hSmall⟩
     rw [sub_lt_iff_lt_add, ← show Real.exp (Real.log 2) = (1 : ℝ) + 1 by
-      rw [Real.exp_log (by norm_num)]; norm_num, Real.exp_lt_exp, norm_I_smul']
+      rw [Real.exp_log (by norm_num)]; norm_num, Real.exp_lt_exp, CoreLean.norm_I_smul]
     linarith [log_two_gt_eighth]
 
 /-- Exact gauge covariance whenever both mean transports are defined

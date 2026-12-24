@@ -6,7 +6,11 @@ each bond (`bond_bound`) summed over the at most `4(2R + 5)⁴` bonds which carr
 bilinear term as `T` plus the errors of the kernel (`bilinear_split`, `T_bound`, `eps_part`), collected by
 `final_arith`.
 -/
-import CoreLean.NC8a
+module
+
+public import CoreLean.NC8a
+
+@[expose] public section
 
 open Matrix NormedSpace
 open scoped Matrix.Norms.L2Operator

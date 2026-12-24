@@ -1,6 +1,10 @@
-import CoreLean.RetainedPairOperatorsStatement
-import CoreLean.RetainedAverageWeightedBounds
-import CoreLean.RetainedLandauDivergenceInverse
+module
+
+public import CoreLean.RetainedPairOperatorsStatement
+public import CoreLean.RetainedAverageWeightedBounds
+public import CoreLean.RetainedLandauDivergenceInverse
+
+@[expose] public section
 
 /-! The local and weighted bounds on the physical quadratic correction. -/
 

@@ -1,5 +1,9 @@
-import CoreLean.RetainedDivergenceFixedPointStatement
-import CoreLean.FixedPointBall
+module
+
+public import CoreLean.RetainedDivergenceFixedPointStatement
+public import CoreLean.FixedPointBall
+
+@[expose] public section
 
 /-! Complete physical coordinates for the order-star ball. -/
 
@@ -19,7 +23,7 @@ local notation "Cfg" => Config N (SequenceAverages.N0 S)
 local notation "Grad" => (Fin 4 × Fin 4 → Fine → Mat)
 local notation "Lie[" hG "]" => lieForms (n := SequenceAverages.N0 S) hG
 
-private def retainedDivergenceFixedGradientScale (V : Cfg) : Forms →ₗ[ℂ] Grad :=
+def retainedDivergenceFixedGradientScale (V : Cfg) : Forms →ₗ[ℂ] Grad :=
   LinearMap.pi fun q : Fin 4 × Fin 4 => LinearMap.pi fun x : Fine =>
     (((vectorBlockSpacing S x : ℝ) : ℂ)^2) •
       ((LinearMap.proj x).comp ((LinearMap.proj q.1).comp ((D0L (aC S) V).comp (LinearMap.proj q.2))))

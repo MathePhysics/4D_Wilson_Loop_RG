@@ -1,4 +1,8 @@
-import Mathlib.Topology.Algebra.ContinuousMonoidHom
+module
+
+public import Mathlib.Topology.Algebra.ContinuousMonoidHom
+
+@[expose] public section
 
 /-!
 # The product of two continuous multiplicative equivalences

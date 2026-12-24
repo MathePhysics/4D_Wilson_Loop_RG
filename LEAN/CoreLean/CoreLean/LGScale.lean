@@ -1,6 +1,10 @@
-import Mathlib.Topology.Algebra.Module.Basic
-import Mathlib.Analysis.Normed.Operator.Basic
-import Mathlib.Analysis.Complex.Basic
+module
+
+public import Mathlib.Topology.Algebra.Module.Basic
+public import Mathlib.Analysis.Normed.Operator.Basic
+public import Mathlib.Analysis.Complex.Basic
+
+@[expose] public section
 
 /-!
 # `lem:logarithm-walks`: products of rescaled operators

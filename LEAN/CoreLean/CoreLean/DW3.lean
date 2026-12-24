@@ -1,4 +1,8 @@
-import CoreLean.DW2b
+module
+
+public import CoreLean.DW2b
+
+@[expose] public section
 
 /-! # `lem:divergence-walks` at `Ω_D = 𝕋`
 
@@ -87,7 +91,7 @@ def dwCG (T : SeqDom) (RW : ℕ) (δ BG BP BU : ℝ) : ℝ :=
 lemma dwCG_congr {S T : SeqDom} (h : S.L = T.L) (RW : ℕ) (δ BG BP BU : ℝ) :
     dwCG S RW δ BG BP BU = dwCG T RW δ BG BP BU := by
   unfold dwCG
-  simp only [c1_congrL h, h]
+  simp only [CoreLean.SFBounds.c1_congr h, h]
 
 /-- **`lem:divergence-walks`** (core l. 10078) at `Ω_D = 𝕋`. -/
 theorem divergence_walks_T (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput)

@@ -7,7 +7,11 @@ The equation is proved through the kernel `k(z) = ∫_0^∞ e^{-t} p_{t/ε²}(z)
 equation `∂_t p_t = -Δ p_t` (`Balaban.LatticeGreen.hasDerivAt_heatKernel`), as in
 `Balaban.LatticeGreen.latticeGreen_equation`.
 -/
-import CoreLean.FreeSchauder
+module
+
+public import CoreLean.FreeSchauder
+
+@[expose] public section
 
 open MeasureTheory Real Balaban.LatticeGreen Filter Topology Set
 

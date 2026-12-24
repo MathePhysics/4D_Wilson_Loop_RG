@@ -1,5 +1,9 @@
-import BakerCampbellHausdorff.ExpBounds
-import Mathlib.Analysis.Normed.Operator.Mul
+module
+
+public import BakerCampbellHausdorff.ExpBounds
+public import Mathlib.Analysis.Normed.Operator.Mul
+
+@[expose] public section
 
 /-!
 # Multiplication operators and `ad` on a Banach algebra

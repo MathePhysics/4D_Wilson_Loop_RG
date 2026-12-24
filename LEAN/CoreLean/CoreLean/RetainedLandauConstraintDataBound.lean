@@ -1,9 +1,13 @@
-import CoreLean.RetainedLandauConstraintIdentity
-import CoreLean.LandauConstraint
-import CoreLean.CentralBond
-import CoreLean.RetainedAxialSmallness
-import CoreLean.RetainedAdmissibleReal
-import CoreLean.RetainedPrincipalConstraint
+module
+
+public import CoreLean.RetainedLandauConstraintIdentity
+public import CoreLean.LandauConstraint
+public import CoreLean.CentralBond
+public import CoreLean.RetainedAxialSmallness
+public import CoreLean.RetainedAdmissibleReal
+public import CoreLean.RetainedPrincipalConstraint
+
+@[expose] public section
 
 /-! The exact norm bound for the constraint field of layer data. -/
 

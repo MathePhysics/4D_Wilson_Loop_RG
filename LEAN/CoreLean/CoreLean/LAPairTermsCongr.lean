@@ -1,4 +1,8 @@
-import CoreLean.LAPairPotential
+module
+
+public import CoreLean.LAPairPotential
+
+@[expose] public section
 
 /-! # The potential at a pair at two quadruples `q₁` with the same first three terms
 

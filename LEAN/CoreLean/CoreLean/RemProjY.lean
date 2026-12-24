@@ -1,4 +1,8 @@
-import CoreLean.RemVCongr
+module
+
+public import CoreLean.RemVCongr
+
+@[expose] public section
 
 /-! # The restriction of a form to the bonds whose points lie in a set
 

@@ -1,5 +1,9 @@
-import Mathlib.Analysis.Normed.Lp.WithLp
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealForm
+module
+
+public import Mathlib.Analysis.Normed.Lp.WithLp
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealForm
+
+@[expose] public section
 
 /-!
 # Real forms of function spaces

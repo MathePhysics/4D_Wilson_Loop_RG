@@ -1,5 +1,9 @@
-import Mathlib.LinearAlgebra.Complex.Module
-import Mathlib.LinearAlgebra.Prod
+module
+
+public import Mathlib.LinearAlgebra.Complex.Module
+public import Mathlib.LinearAlgebra.Prod
+
+@[expose] public section
 
 /-!
 # Real forms of a complex vector space

@@ -1,7 +1,11 @@
-import CoreLean.CovGaugeI
-import CoreLean.CovGaugeII
-import CoreLean.CovGaugeIII
-import CoreLean.CovGaugeIIIb
+module
+
+public import CoreLean.CovGaugeI
+public import CoreLean.CovGaugeII
+public import CoreLean.CovGaugeIII
+public import CoreLean.CovGaugeIIIb
+
+@[expose] public section
 
 /-! # `lem:covariant-gauge`: the proof
 

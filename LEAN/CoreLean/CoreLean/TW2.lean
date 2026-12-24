@@ -1,4 +1,8 @@
-import CoreLean.TW1
+module
+
+public import CoreLean.TW1
+
+@[expose] public section
 
 /-! # `lem:transposed-walks`: the Laplacian of a walk term at an admissible quadruple
 

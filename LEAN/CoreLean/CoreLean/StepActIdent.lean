@@ -5,9 +5,13 @@ the sum of the activities of all the sets of cubes.
 * `ActStep.bgInt`: the integral `∫∏_bχ_b·e^{Σ_Y𝐕(Y)}∏_G𝒳_G dμ_C`, `C = Γ_S⁻¹`;
 * `bgInt_eq`: `= 1_{𝔊' = ∅} + Σ_Z𝖧_{𝔊'}(Z)`.
 -/
-import CoreLean.StepActBg
-import CoreLean.StepActExpand
-import CoreLean.StepActParam
+module
+
+public import CoreLean.StepActBg
+public import CoreLean.StepActExpand
+public import CoreLean.StepActParam
+
+@[expose] public section
 
 open Set MeasureTheory Filter
 open scoped Classical Matrix Matrix.Norms.L2Operator Topology

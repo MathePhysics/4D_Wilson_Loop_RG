@@ -1,4 +1,8 @@
-import CoreLean.SA1e
+module
+
+public import CoreLean.SA1e
+
+@[expose] public section
 
 /-! # `lem:space-admissible`, SA1f: the units, the real part and the complex part on a cube of the walks
 
@@ -154,7 +158,8 @@ theorem qSmall_of_space (G : GaugeGroup N) (hG : G.LieInput) {S : SeqDom} {n mw 
     intro μ x hx hx'
     have hb : x ∈ bondsOf (fineSet S Z) μ := ⟨hsub x hx, hsub _ hx'⟩
     have h1 : ‖formValue S Z A' μ x‖ ≤ sup1On S Z (formValue S Z A') :=
-      le_supOn (P := fun q : Fin 4 × Site (SequenceAverages.N0 S) => q.2 ∈ bondsOf (fineSet S Z) q.1) (a := (μ, x)) hb
+      le_supOn (P := fun q : Fin 4 × Site (SequenceAverages.N0 S) => q.2 ∈ bondsOf (fineSet S Z) q.1)
+        (f := fun q => ‖formValue S Z A' q.1 q.2‖) (a := (μ, x)) hb
     rw [hBf, norm_smul, Complex.norm_real, Real.norm_of_nonneg heta.le, le_div_iff₀ hL0]
     have e : (S.L : ℝ) ^ n * (eta S.L S.k * sup1On S Z (formValue S Z A')) * S.L =
         sp S.L S.k (n + 1) * sup1On S Z (formValue S Z A') := by rw [hsp]; ring
@@ -166,7 +171,8 @@ theorem qSmall_of_space (G : GaugeGroup N) (hG : G.LieInput) {S : SeqDom} {n mw 
     have hp : PlaqIn (fineSet S Z) μ ν x := ⟨hsub x h1, hsub _ h2, hsub _ h3, hsub _ h4⟩
     have hg1 : ‖Transports.gradU (PairConcrete.aC S) Ur (formValue S Z A') (μ, ν) x‖ ≤
         supGradOn S Z Ur (formValue S Z A') :=
-      le_supOn (P := fun q : Fin 4 × Fin 4 × Site (SequenceAverages.N0 S) => PlaqIn (fineSet S Z) q.1 q.2.1 q.2.2) (a := (μ, ν, x)) hp
+      le_supOn (P := fun q : Fin 4 × Fin 4 × Site (SequenceAverages.N0 S) => PlaqIn (fineSet S Z) q.1 q.2.1 q.2.2)
+        (f := fun q => ‖Transports.gradU (PairConcrete.aC S) Ur (formValue S Z A') (q.1, q.2.1) q.2.2‖) (a := (μ, ν, x)) hp
     have e1 : Ad (Ur μ x) (Bf ν (x + unit _ μ)) - Bf ν x = PairConcrete.aC S • (PairConcrete.aC S •
         Transports.gradU (PairConcrete.aC S) Ur (formValue S Z A') (μ, ν) x) := by
       simp only [hBf, Transports.gradU, Dfw, Ad_smul, ← smul_sub, smul_smul]

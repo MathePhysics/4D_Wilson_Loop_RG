@@ -1,7 +1,11 @@
-import CoreLean.WilsonLoop.Core.UnitCovariance
-import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.Analytic
-import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.Splitting
-import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.ProductPi
+module
+
+public import CoreLean.WilsonLoop.Core.UnitCovariance
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.Analytic
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.Splitting
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.ProductPi
+
+@[expose] public section
 
 /-!
 # The Gaussian weight of a step: the inner field, its mean and the outer form

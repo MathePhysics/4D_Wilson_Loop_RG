@@ -1,6 +1,10 @@
-import CoreLean.ParamFinalD
-import CoreLean.ParamFieldN
-import CoreLean.LocalUnitsIIIFamily
+module
+
+public import CoreLean.ParamFinalD
+public import CoreLean.ParamFieldN
+public import CoreLean.LocalUnitsIIIFamily
+
+@[expose] public section
 
 /-!
 # `prop:parameter-field`: the comparisons of the norms at a point, and `(viii)` at the quadruple
@@ -168,7 +172,7 @@ theorem pf_QT_bound [NeZero N] {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R} 
 theorem landauFieldNorm_zero' [NeZero N] (V : Config N (SequenceAverages.N0 S)) :
     landauFieldNorm V (fun _ => 1) (0 : Forms) = 0 := by
   have h1 := retainedTripleResponseNorm_field_le V (fun _ => (1 : ℝ)) (fun _ => one_pos) 0 (0 : Forms)
-  rw [retainedTripleResponseNorm_zero V _ (fun _ => one_pos) 0] at h1
+  rw [CoreLean.RetainedVariational.background_triple_zero_norm V _ (fun _ => one_pos) 0] at h1
   exact le_antisymm h1 (landauFieldNorm_nonneg V _ (fun _ => zero_le_one) 0)
 
 theorem layerNorm_zero' (Z : Set Torus) (w : Bp S → ℝ) :

@@ -4,7 +4,11 @@
 `3a_j` if `RM ≥ 4L`. The proof is the core's: by `eq:separation` the distance of `Ω_j` from the complement of `Ω_{j-1}`
 exceeds `RMa_{j-1} ≥ 2La_{j-1} = 2a_j`, and `4a_j` if `RM ≥ 4L`.
 -/
-import CoreLean.SequencesTorus
+module
+
+public import CoreLean.SequencesTorus
+
+@[expose] public section
 
 open Set
 

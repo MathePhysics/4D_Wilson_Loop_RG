@@ -1,7 +1,11 @@
-import CoreLean.DomainPair8
-import CoreLean.NearTheta
-import CoreLean.NearZoneDerived
-import CoreLean.LP4x
+module
+
+public import CoreLean.DomainPair8
+public import CoreLean.NearTheta
+public import CoreLean.NearZoneDerived
+public import CoreLean.LP4x
+
+@[expose] public section
 
 /-! # `lem:domain-pair`(iv): the tools of the bounds of the derived minimiser
 

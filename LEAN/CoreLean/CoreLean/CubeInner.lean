@@ -1,4 +1,8 @@
-import CoreLean.CubeChartData
+module
+
+public import CoreLean.CubeChartData
+
+@[expose] public section
 
 /-! # `prop:cube-gauge`: the neighbourhood of `□^{∼4}` lies in the inner domain of `□₀`
 

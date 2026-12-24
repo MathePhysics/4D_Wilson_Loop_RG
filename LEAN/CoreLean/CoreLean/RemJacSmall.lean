@@ -1,8 +1,12 @@
-import CoreLean.RemJac
-import CoreLean.RemJacW
-import CoreLean.AnalyticSeries
-import CoreLean.RetainedUnitLatticeKernel
-import CoreLean.RetainedUnitBondLocal
+module
+
+public import CoreLean.RemJac
+public import CoreLean.RemJacW
+public import CoreLean.AnalyticSeries
+public import CoreLean.RetainedUnitLatticeKernel
+public import CoreLean.RetainedUnitBondLocal
+
+@[expose] public section
 
 /-! # The determinants of the Jacobian lie in the domain of the logarithm for small fields
 

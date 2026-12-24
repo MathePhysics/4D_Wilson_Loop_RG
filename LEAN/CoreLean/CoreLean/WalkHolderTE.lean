@@ -8,9 +8,13 @@ the size `M^{-1}` (`m₁a_y ≤ K₁`, `m₂a_y² ≤ K₂`).
 * `QV_mul`, `QS_mul`: `QV·a_j`, `QS·a_j` do not depend on `j`;
 * `bSE`, `EpFac_bound`: `[E'_□μ]_y ≤ b_{SE}Σ_{z ∈ ptsB} e^{-(7/8)δd(y, z)}[μ]_z`.
 -/
-import CoreLean.WalkUnitsHS8
-import CoreLean.WalkHolderT
-import CoreLean.WalksGT
+module
+
+public import CoreLean.WalkUnitsHS8
+public import CoreLean.WalkHolderT
+public import CoreLean.WalksGT
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

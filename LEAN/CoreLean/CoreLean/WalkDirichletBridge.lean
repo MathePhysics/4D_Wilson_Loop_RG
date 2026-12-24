@@ -1,7 +1,11 @@
-import CoreLean.WalkBridge
-import CoreLean.WalksG
-import CoreLean.WalkGSeries
-import CoreLean.SmallFieldOperator
+module
+
+public import CoreLean.WalkBridge
+public import CoreLean.WalksG
+public import CoreLean.WalkGSeries
+public import CoreLean.SmallFieldOperator
+
+@[expose] public section
 
 /-! The walk partition on a concrete Dirichlet domain of the fine torus. -/
 

@@ -1,4 +1,8 @@
-import CoreLean.VW4e1
+module
+
+public import CoreLean.VW4e1
+
+@[expose] public section
 
 /-! # `lem:vertex-walks`(ii): the family is an expansion of `𝔰_A`
 

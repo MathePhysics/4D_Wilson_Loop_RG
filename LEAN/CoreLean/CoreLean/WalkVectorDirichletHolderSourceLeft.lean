@@ -1,6 +1,10 @@
-import CoreLean.WalkVectorDirichletHolderSourceOriginal
-import CoreLean.WalkVectorDirichletScaledWeight
-import CoreLean.NeumannSeries
+module
+
+public import CoreLean.WalkVectorDirichletHolderSourceOriginal
+public import CoreLean.WalkVectorDirichletScaledWeight
+public import CoreLean.NeumannSeries
+
+@[expose] public section
 
 /-! Transposed Neumann summation in the source Hölder estimate. -/
 

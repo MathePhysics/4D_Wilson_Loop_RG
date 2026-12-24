@@ -7,7 +7,11 @@ projection term `⟨B, D_𝐔P(𝐔)D^*_𝐔C⟩` of `Δ_𝖺(𝐔)` compared wi
 * `dsU_diff_le`, `dsU_diff_L2`: `|(D^*_𝐔 - ∂^*)A(x)| ≤ 6α₁LΣ_μa_{j(x-e_μ)}^{-1}|A_μ(x - e_μ)|` and
   `‖D^*_𝐔A - ∂^*A‖² ≤ 144α₁²L²‖A‖_w²`.
 -/
-import CoreLean.SFProjDiff
+module
+
+public import CoreLean.SFProjDiff
+
+@[expose] public section
 
 open Finset Matrix
 open scoped Matrix.Norms.L2Operator
@@ -667,8 +671,8 @@ lemma kGU_bound [NeZero N]
     · subst h1
       by_cases h2 : x'' = x'
       · subst h2; simp
-      · simp [h2, Pi.single_eq_of_ne h2, RegularAverages.hs_zero']
-    · simp [h1, Pi.single_eq_of_ne h1, RegularAverages.hs_zero']
+      · simp [h2, Pi.single_eq_of_ne h2, CoreLean.SupportCont.hs_zero]
+    · simp [h1, Pi.single_eq_of_ne h1, CoreLean.SupportCont.hs_zero]
   simp only [hz]
   rw [Finset.sum_eq_single x' (fun b _ hb => by simp [hb]) (by simp)]
   simp only [and_true, Finset.sum_ite_eq', Finset.mem_univ, if_true]

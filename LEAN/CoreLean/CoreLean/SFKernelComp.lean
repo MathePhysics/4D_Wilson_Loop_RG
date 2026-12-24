@@ -10,7 +10,11 @@ the steps "The entries" and "The projection" of `prop:sf-block` of BALABAN_CORE.
   `eq:chain-summation`).
 * `KB_add`, `KB_mono`: sums and weakenings.
 -/
-import CoreLean.SFResolvent
+module
+
+public import CoreLean.SFResolvent
+
+@[expose] public section
 
 open Finset Matrix
 open scoped Matrix.Norms.L2Operator

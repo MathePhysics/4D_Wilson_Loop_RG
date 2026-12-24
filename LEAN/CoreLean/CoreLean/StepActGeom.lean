@@ -1,8 +1,12 @@
-import CoreLean.XPlus
-import CoreLean.DomainSum
-import CoreLean.ContractedCoarse
-import CoreLean.SFShellDecay
-import CoreLean.RetainedUnitForm
+module
+
+public import CoreLean.XPlus
+public import CoreLean.DomainSum
+public import CoreLean.ContractedCoarse
+public import CoreLean.SFShellDecay
+public import CoreLean.RetainedUnitForm
+
+@[expose] public section
 
 /-! # The cubes of an activity at a step (`def:fluctuation-activities`(iii), step A of `lem:activity-term`)
 

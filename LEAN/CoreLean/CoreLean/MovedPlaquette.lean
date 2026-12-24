@@ -10,7 +10,11 @@ proof is the paragraph on the plaquettes in the proof of `prop:space-stability`(
 * `moved_plaquette`: the bound, with `‖·‖` the operator norm. Since `U` is `G`-valued, `Ad_{U_i}` and
   `Ad_{U(∂p)}` are isometries, and the bound obtained is `3ρ(η/a)²`.
 -/
-import CoreLean.RegularAverages
+module
+
+public import CoreLean.RegularAverages
+
+@[expose] public section
 
 open Matrix NormedSpace
 open scoped Matrix.Norms.L2Operator

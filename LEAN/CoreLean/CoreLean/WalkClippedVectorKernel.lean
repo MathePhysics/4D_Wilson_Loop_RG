@@ -1,5 +1,9 @@
-import CoreLean.WalkClippedOperatorUnits
-import CoreLean.WalkVecLocalD
+module
+
+public import CoreLean.WalkClippedOperatorUnits
+public import CoreLean.WalkVecLocalD
+
+@[expose] public section
 
 /-! Small-field value and derivative bounds for a vector Green operator
 on a clipped walk cube. -/

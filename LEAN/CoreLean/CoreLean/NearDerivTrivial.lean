@@ -1,8 +1,12 @@
-import CoreLean.NearDerivBase
-import CoreLean.NearReal
-import CoreLean.NearZoneDerived
-import CoreLean.LP4y
-import CoreLean.LCM4
+module
+
+public import CoreLean.NearDerivBase
+public import CoreLean.NearReal
+public import CoreLean.NearZoneDerived
+public import CoreLean.LP4y
+public import CoreLean.LCM4
+
+@[expose] public section
 
 /-! # `prop:near-derivatives`: the trivial pair
 
@@ -64,7 +68,7 @@ theorem zone_trivial_facts (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed 
       hs ((plaq (supportedConfigValue (zoneT S Q Z l hl) (SeqDom.ef (zoneT S Q Z l hl) ⁻¹' Z)
         (zoneOne S Q Z l hl)) μ ν x : Mat) - 1) ≤ 0 * (a0 (zoneT S Q Z l hl) /
           sp (zoneT S Q Z l hl).L (zoneT S Q Z l hl).k i) ^ 2 := fun i μ ν x _ _ => by
-    rw [hone, LevelsBridge.plaq_oneC, Units.val_one, sub_self, RegularAverages.hs_zero', zero_mul]
+    rw [hone, LevelsBridge.plaq_oneC, Units.val_one, sub_self, CoreLean.SupportCont.hs_zero, zero_mul]
   have hmem := hMem (zoneT S Q Z l hl) hTh _ hcol hRM _ hFG 0 le_rfl (by rw [mul_zero]; exact hcmem.le) hPl
   have hreg0 := hReg (zoneT S Q Z l hl) hTh _ hcol hRM _ hFG 0 le_rfl (by rw [mul_zero]; exact hc8.le) hPl
   rw [mul_zero, mul_zero] at hreg0
@@ -113,7 +117,7 @@ theorem trivial_derived_bounds (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClo
   have hPl0 : ∀ μ ν y, μ ≠ ν → PlaqIn (fineSet S Z) μ ν y →
       hs ((plaq (fun _ _ => (1 : Matˣ) : Config N (SequenceAverages.N0 S)) μ ν y : Mat) - 1) ≤
         0 * (a0 S / sp S.L S.k m) ^ 2 := fun μ ν y _ _ => by
-    rw [plaq_one, Units.val_one, sub_self, zero_mul, RegularAverages.hs_zero']
+    rw [plaq_one, Units.val_one, sub_self, zero_mul, CoreLean.SupportCont.hs_zero]
   have hH0 : ∀ μ x, x ∈ bondsOf (fineSet S Z) μ →
       (0 : Form1 N (SequenceAverages.N0 S)) μ x ∈ G.lieC ∧
         sp S.L S.k m * ‖(0 : Form1 N (SequenceAverages.N0 S)) μ x‖ ≤ c₁ := fun μ x _ =>
@@ -188,7 +192,7 @@ theorem trivial_derived_bounds (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClo
   have hR : 0 ≤ sp S.L S.k m / sp S.L S.k j * α := mul_nonneg (div_nonneg hsp.le hspj.le) hα
   refine ⟨fun μ ν x _ hP => ?_, fun μ x hx => ?_⟩
   · obtain ⟨-, hb⟩ := hPW μ ν x hP
-    rw [plaq_one, Units.val_one, sub_self, RegularAverages.hs_zero', mul_zero] at hb
+    rw [plaq_one, Units.val_one, sub_self, CoreLean.SupportCont.hs_zero, mul_zero] at hb
     exact hb.trans (mul_nonneg hR (sq_nonneg _))
   · obtain ⟨-, hb⟩ := hJW μ x hx
     have e : current (aC S) hG (fun _ _ => (1 : Matˣ) : Config N (SequenceAverages.N0 S)) μ x = 0 := by

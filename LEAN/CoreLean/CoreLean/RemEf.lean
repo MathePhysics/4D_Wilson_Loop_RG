@@ -1,6 +1,10 @@
-import CoreLean.RemBracketHolo
-import CoreLean.RemEgLie
-import CoreLean.RAF14
+module
+
+public import CoreLean.RemBracketHolo
+public import CoreLean.RemEgLie
+public import CoreLean.RAF14
+
+@[expose] public section
 
 /-! # `E_g` with the rows projected onto `𝔤^c`
 

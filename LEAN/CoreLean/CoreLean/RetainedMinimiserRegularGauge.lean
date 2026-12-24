@@ -1,5 +1,9 @@
-import CoreLean.RetainedMinimiserRegularStatement
-import CoreLean.RetainedLandauBoxStencil
+module
+
+public import CoreLean.RetainedMinimiserRegularStatement
+public import CoreLean.RetainedLandauBoxStencil
+
+@[expose] public section
 
 /-! Restriction and rescaling of the three physical box bounds. -/
 

@@ -1,4 +1,8 @@
-import CoreLean.GridAdj
+module
+
+public import CoreLean.GridAdj
+
+@[expose] public section
 
 /-! # The family `fac·G'^T_ω𝒟'` under grid maps: the index bijection
 
@@ -211,7 +215,7 @@ variable (G : WGrid)
 
 /-- **`eq:walk-locality` for the family `fac·G'^T_ω𝒟'`** (`family_sup_T`): the transport on `X` carries the term of a
 reversed scalar walk whose region lies in `X` to the term of the image walk, at quadruples related by `τ` on the
-region; the index bijection is `eIx`. -/
+region; the difference `𝒟'` in the direction `μ` goes to that in the direction `σ(μ)`; the index bijection is `eIx`. -/
 theorem famTransport_supT {N : ℕ} [NeZero N] (𝔔 : DomFamily (S := G.T) (hM := G.hM) (hR := G.hR) (N := N))
     (RW : ℕ) (𝒟' : Option (Bool × Fin 4)) :
     FamTransport G.τ G.hk (fun f => G.τ.transportL (N := N) G.X f) (fun f => G.τ.transportL (N := N) G.X f) 𝔔
@@ -219,8 +223,8 @@ theorem famTransport_supT {N : ℕ} [NeZero N] (𝔔 : DomFamily (S := G.T) (hM 
       (fun j Φ => LinearMap.toContinuousLinearMap (supFac G.T 𝒟' •
         (scalarDirichletWalkTLinear G.hM G.hR G.hme G.heM G.hD Φ.U j.1.1 j.1.2 * diffSel Φ.U 𝒟')))
       (G.ω' RW)
-      (fun j Φ => LinearMap.toContinuousLinearMap (supFac G.T' 𝒟' •
-        (scalarDirichletWalkTLinear G.hM' G.hR' G.hme G.heM' G.hD' Φ.U j.1.1 j.1.2 * diffSel Φ.U 𝒟'))) := by
+      (fun j Φ => LinearMap.toContinuousLinearMap (supFac G.T' (permSel G.τ.σ 𝒟') •
+        (scalarDirichletWalkTLinear G.hM' G.hR' G.hme G.heM' G.hD' Φ.U j.1.1 j.1.2 * diffSel Φ.U (permSel G.τ.σ 𝒟')))) := by
   refine ⟨G.eIx RW, fun ι => ⟨?_, fun Φ Φ' _ hEq f => ?_⟩⟩
   · -- the image walk
     show ((G.cm ι.1.1.1 :: ι.1.1.2.map G.cm).map fun c => (c, 0)).reverse =
@@ -241,18 +245,19 @@ theorem famTransport_supT {N : ℕ} [NeZero N] (𝔔 : DomFamily (S := G.T) (hM 
     have hωX : ∀ c ∈ ι.1.1.1 :: ι.1.1.2, enl c 9 ⊆ (G.ω RW ι.1).X :=
       (walkX_sub_iff (wideDom_univ G.T) _ _ ι.1.2.1 ι.1.2.2 _).1 subset_rfl
     have hU : ∀ c ∈ ι.1.1.1 :: ι.1.1.2, ∀ z ∈ enl c 9, ∀ μ, z + CoreLean.unit _ μ ∈ enl c 9 →
-        Φ'.U μ (G.τ.map z) = Φ.U μ z := fun c hc z hz μ hzμ => by
+        Φ'.U (G.τ.σ μ) (G.τ.map z) = Φ.U μ z := fun c hc z hz μ hzμ => by
       have hz1 := hωX c hc hz
       have hz2 := hωX c hc hzμ
       have hzX := ι.2 hz1
       have hzX' := ι.2 hz2
-      have h1 := hEq.2.1 μ (G.τ.map z) ⟨z, hz1, rfl⟩
+      have h1 := hEq.1.2.1 (G.τ.σ μ) (G.τ.map z) ⟨z, hz1, rfl⟩
         (by rw [← G.τ.map_add_unit hN3 hN3' μ hzX hzX']; exact ⟨_, hz2, rfl⟩)
       rw [h1.1, (G.τ.transportQuad_map Φ hz1 hzX).1 μ]
     have hok : ∀ c ∈ ι.1.1.1 :: ι.1.1.2, G.CubeOK Φ.U Φ'.U c := fun c hc =>
       G.cubeOK_of_region Φ.U Φ'.U c (hgood c hc).1 (hgood c hc).2 (hU c hc)
-    show (supFac G.T' 𝒟' • (scalarDirichletWalkTLinear G.hM' G.hR' G.hme G.heM' G.hD' Φ'.U (G.cm ι.1.1.1)
-        (ι.1.1.2.map G.cm) * diffSel Φ'.U 𝒟')) (G.τ.transportL G.X f) =
+        (hEq.2.imp id fun hg z hz => hg z (hωX c hc hz))
+    show (supFac G.T' (permSel G.τ.σ 𝒟') • (scalarDirichletWalkTLinear G.hM' G.hR' G.hme G.heM' G.hD' Φ'.U (G.cm ι.1.1.1)
+        (ι.1.1.2.map G.cm) * diffSel Φ'.U (permSel G.τ.σ 𝒟'))) (G.τ.transportL G.X f) =
       G.τ.transportL G.X ((supFac G.T 𝒟' • (scalarDirichletWalkTLinear G.hM G.hR G.hme G.heM G.hD Φ.U ι.1.1.1
         ι.1.1.2 * diffSel Φ.U 𝒟')) f)
     exact G.supT_term Φ.U Φ'.U 𝒟' ι.1.1.1 ι.1.1.2 hok f

@@ -1,4 +1,8 @@
-import CoreLean.WalkAS2
+module
+
+public import CoreLean.WalkAS2
+
+@[expose] public section
 
 /-! # The constants `C_w`, `B_w`, `B''_w` of `lem:scalar-walk-expansion`
 
@@ -63,7 +67,7 @@ noncomputable def BwiiOf (S : SeqDom) (N : ℕ) (cw β C₁ C₂ : ℝ) : ℝ :=
 lemma alphaW_congr (h : S.L = S'.L) (cw : ℝ) : alphaW S cw = alphaW S' cw := by unfold alphaW; rw [h]
 
 lemma CwOf_congr (h : S.L = S'.L) (N : ℕ) (C₁ C₂ : ℝ) : CwOf S N C₁ C₂ = CwOf S' N C₁ C₂ := by
-  unfold CwOf; simp only [dsf0_congr h, c1_congrL h, Cw_congr h, bSEb_congr h]
+  unfold CwOf; simp only [dsf0_congr h, CoreLean.SFBounds.c1_congr h, Cw_congr h, bSEb_congr h]
 
 lemma BwOf_congr (h : S.L = S'.L) (N : ℕ) (cw C₁ B₁ : ℝ) : BwOf S N cw C₁ B₁ = BwOf S' N cw C₁ B₁ := by
   unfold BwOf; rw [alphaW_congr h, ffConstB_congr h]
@@ -81,7 +85,7 @@ lemma KtOf_congr (h : S.L = S'.L) (N : ℕ) (cw β C₁ : ℝ) : KtOf S N cw β 
   unfold KtOf; rw [alphaW_congr h, dsf0_congr h, terminalB_congr h, h]
 
 lemma XOf_congr (h : S.L = S'.L) (N : ℕ) (cw β C₁ C₂ : ℝ) : XOf S N cw β C₁ C₂ = XOf S' N cw β C₁ C₂ := by
-  unfold XOf; rw [BbOf_congr h, KbOf_congr h, JOf_congr h, dsf0_congr h, c1_congrL h, h]
+  unfold XOf; rw [BbOf_congr h, KbOf_congr h, JOf_congr h, dsf0_congr h, CoreLean.SFBounds.c1_congr h, h]
 
 lemma ZOf_congr (h : S.L = S'.L) (N : ℕ) (cw β C₁ : ℝ) : ZOf S N cw β C₁ = ZOf S' N cw β C₁ := by
   unfold ZOf; rw [JOf_congr h, KtOf_congr h, dsf0_congr h, h]

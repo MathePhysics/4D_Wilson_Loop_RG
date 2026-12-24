@@ -1,4 +1,8 @@
-import Mathlib.MeasureTheory.Order.Lattice
+module
+
+public import Mathlib.MeasureTheory.Order.Lattice
+
+@[expose] public section
 
 /-!
 # Measurability of the supremum of a finite family

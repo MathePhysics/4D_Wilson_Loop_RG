@@ -9,7 +9,11 @@ side `(4/3)Ma_j + 2a₀` has `|p - c|_∞ < Ma_j`, so lies in `□`, and `d(z, p
 (`cube_distance_ii`). The scale bound `j ≤ j(□) + 1` of the points near the cube (the remark after `def:walk-cubes`)
 is a hypothesis. The proofs are the core's: an `ℓ^∞`-distance of at least `sMa_j` and part (i) with `s = 1`, `1/4`.
 -/
-import CoreLean.CubeDistance
+module
+
+public import CoreLean.CubeDistance
+
+@[expose] public section
 
 open Set
 
@@ -30,9 +34,6 @@ lemma a_mono {i j : ℕ} (h : i ≤ j) : C.a i ≤ C.a j := by
 lemma a_le_L {i j : ℕ} (h : i ≤ j + 1) : C.a i ≤ C.L * C.a j := by
   rw [C.L_mul_a]; exact C.a_mono h
 
-lemma dist1_ge (z z' : Tor p) (ν : Fin 4) : ‖z ν - z' ν‖ ≤ dist1 z z' :=
-  Finset.single_le_sum (f := fun ν => ‖z ν - z' ν‖) (fun _ _ => norm_nonneg _) (Finset.mem_univ ν)
-
 /-- An `ℓ^∞`-separation `|z_ν - y'_ν| ≥ t` in one direction gives `dist1 y' z ≥ t`. -/
 lemma far_coord {y' z c : Tor p} {h₁ h₂ : ℝ} (hy : y' ∈ cell (2 * h₁) c) (hz : z ∉ cell (2 * h₂) c) :
     h₂ - h₁ ≤ dist1 y' z := by
@@ -43,7 +44,7 @@ lemma far_coord {y' z c : Tor p} {h₁ h₂ : ℝ} (hy : y' ∈ cell (2 * h₁) 
     calc ‖z ν - c ν‖ = ‖-(y' ν - z ν) + (y' ν - c ν)‖ := by congr 1; abel
       _ ≤ ‖-(y' ν - z ν)‖ + ‖y' ν - c ν‖ := norm_add_le _ _
       _ = ‖y' ν - z ν‖ + ‖y' ν - c ν‖ := by rw [norm_neg]
-  have h3 := dist1_ge y' z ν
+  have h3 := CoreLean.ParamWalks.norm_le_dist1 y' z ν
   linarith
 
 /-- **`lem:cube-distance`(i)**, the second statement: `y' ∈ □̃^r`, `j(y') ≤ j + 1`, `z ∉ □̃^{r+1}` give
@@ -108,7 +109,7 @@ theorem cube_distance_ii {M : ℝ} (hML : 6 * (C.L : ℝ) + 12 ≤ M) (hMR : M �
       calc ‖z ν - c ν‖ = ‖-(pt ν - z ν) + (pt ν - c ν)‖ := by congr 1; abel
         _ ≤ ‖-(pt ν - z ν)‖ + ‖pt ν - c ν‖ := norm_add_le _ _
         _ = ‖pt ν - z ν‖ + ‖pt ν - c ν‖ := by rw [norm_neg]
-    have h3 := dist1_ge pt z ν
+    have h3 := CoreLean.ParamWalks.norm_le_dist1 pt z ν
     nlinarith
   have hM0 : 0 < M := by linarith
   have := C.cube_distance_i (s := 1 / 4) hM0 hMR (by norm_num) (by norm_num) hscale hfar

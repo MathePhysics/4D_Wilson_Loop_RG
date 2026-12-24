@@ -1,5 +1,9 @@
-import CoreLean.ParamLocalisationE
-import CoreLean.RemCubeExp
+module
+
+public import CoreLean.ParamLocalisationE
+public import CoreLean.RemCubeExp
+
+@[expose] public section
 
 /-! # `eq:parameter-localisation` for the centred cube functions from `prop:parameter-field`
 

@@ -1,6 +1,10 @@
-import Mathlib.Algebra.Module.Equiv.Basic
-import Mathlib.LinearAlgebra.Pi
-import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.Basic
+module
+
+public import Mathlib.Algebra.Module.Equiv.Basic
+public import Mathlib.LinearAlgebra.Pi
+public import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.Basic
+
+@[expose] public section
 
 /-!
 # Precomposition and extension by zero of functions, as continuous linear maps

@@ -1,7 +1,11 @@
-import CoreLean.LAIII27
-import CoreLean.LAPairPotential
-import CoreLean.LAPairKf3
-import CoreLean.LAConsZero
+module
+
+public import CoreLean.LAPairPotential
+public import CoreLean.GridDG29
+public import CoreLean.LAConsZero
+public import CoreLean.LAIII27
+
+@[expose] public section
 
 /-! # `prop:localised-action`(iii) at a pair: the constituent part of the potential
 

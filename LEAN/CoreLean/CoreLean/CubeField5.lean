@@ -1,6 +1,10 @@
-import CoreLean.CubeField4
-import CoreLean.ScalePartitionIV
-import CoreLean.NearGraph
+module
+
+public import CoreLean.CubeField4
+public import CoreLean.ScalePartitionIV
+public import CoreLean.NearGraph
+
+@[expose] public section
 
 /-! # `lem:cube-field`: the outer cutoff `ζ̃_□`
 
@@ -168,7 +172,7 @@ theorem window_circle (hq : 12 ≤ q) (hs : 0 < s) [Fact (0 < (q : ℝ) * s)] (t
   unfold psiF
   rw [hc]
   by_cases hA : -(((q : ℝ) * s) / 2) ≤ s * (u - m) ∧ s * (u - m) < ((q : ℝ) * s) / 2
-  · rw [rep_of_mem hA.1 hA.2]
+  · rw [CoreLean.RetainedSmallField.rep_eq_self hA.1 hA.2]
     congr 1; field_simp
   · rcases not_and_or.1 hA with hB | hB
     · push Not at hB
@@ -181,7 +185,7 @@ theorem window_circle (hq : 12 ≤ q) (hs : 0 < s) [Fact (0 < (q : ℝ) * s)] (t
       have hlow : -((q : ℝ) / 2) - 4 ≤ u - m := by linarith only [hu1, hm2]
       have k1 := mul_le_mul_of_nonneg_left hlow hs.le
       have k2 := mul_le_mul_of_nonneg_left hqr hs.le
-      rw [e, rep_of_mem (by nlinarith only [k1, k2, hs]) (by linarith only [hB])]
+      rw [e, CoreLean.RetainedSmallField.rep_eq_self (by nlinarith only [k1, k2, hs]) (by linarith only [hB])]
       rw [zeta0_eq_zero, zeta0_eq_zero]
       · rw [abs_of_neg (by linarith only [hB', hqr])]; linarith only [hB', hqr]
       · have e3 : (s * (u - m) + ((q : ℝ) * s)) / s = u - m + q := by field_simp
@@ -197,7 +201,7 @@ theorem window_circle (hq : 12 ≤ q) (hs : 0 < s) [Fact (0 < (q : ℝ) * s)] (t
       have hup : u - m < (q : ℝ) / 2 + 4 := by linarith only [hu2, hm1]
       have k1 := mul_lt_mul_of_pos_left hup hs
       have k2 := mul_le_mul_of_nonneg_left hqr hs.le
-      rw [e, rep_of_mem (by linarith only [hB]) (by nlinarith only [k1, k2, hs])]
+      rw [e, CoreLean.RetainedSmallField.rep_eq_self (by linarith only [hB]) (by nlinarith only [k1, k2, hs])]
       rw [zeta0_eq_zero, zeta0_eq_zero]
       · rw [abs_of_pos (by linarith only [hB', hqr])]; linarith only [hB', hqr]
       · have e3 : (s * (u - m) - ((q : ℝ) * s)) / s = u - m - q := by field_simp

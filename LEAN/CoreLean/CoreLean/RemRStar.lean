@@ -1,4 +1,9 @@
-import Mathlib
+module
+
+public import CoreLean.TacticBase
+public import Mathlib.Analysis.Complex.Exponential
+
+@[expose] public section
 
 /-! # The radius `r_* = c_rl e^{-128κ₁}` of `lem:remainder-local`
 

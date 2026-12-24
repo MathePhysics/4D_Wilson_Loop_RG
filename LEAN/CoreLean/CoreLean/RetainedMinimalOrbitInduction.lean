@@ -1,7 +1,11 @@
-import CoreLean.RetainedMinimalOrbitAscent
-import CoreLean.RetainedMinimalOrbitConstraintData
-import CoreLean.RetainedMinimalOrbitComparison
-import CoreLean.RetainedPlaquetteFields
+module
+
+public import CoreLean.RetainedMinimalOrbitAscent
+public import CoreLean.RetainedMinimalOrbitConstraintData
+public import CoreLean.RetainedMinimalOrbitComparison
+public import CoreLean.RetainedPlaquetteFields
+
+@[expose] public section
 
 /-! The ascending induction on the actual truncated data fibres. -/
 namespace CoreLean.RetainedVariational

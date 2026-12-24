@@ -1,6 +1,9 @@
-import CoreLean.LAPairBounds
-import CoreLean.LALayerCrit
-import CoreLean.LAVIg
+module
+
+public import CoreLean.LAPairBounds
+public import CoreLean.LALayerCrit
+
+@[expose] public section
 
 /-! # The potential of a pair in the layers of the step: the bounds
 
@@ -149,7 +152,7 @@ theorem layer_bounds (hsimple : SimpleLie hG) (ρ : RefNumbers) (hρ₆ : 0 < ρ
   obtain ⟨W, hW⟩ : ∃ W : ℝ, W = ‖(G.lieCSubmodule hG).subtypeL.comp (lieCProj hG)‖ * (1 + 2 * Lr (hS R₀) ^ 3 * Cb₀) *
     (1 + 2 * Lr (hS R₀) ^ 3 * Cul (hS R₀) rM * a7 (hS R₀) rM) := ⟨_, rfl⟩
   have hW0 : 0 ≤ W := by rw [hW]; positivity
-  have hc1 := c1_pos R₀ (α := 1 / 2) (δ := F.δ / 4 / 2) (by norm_num) (by positivity)
+  have hc1 := CoreLean.WalkFamilies.c1_pos R₀ (α := 1 / 2) (δ := F.δ / 4 / 2) (by norm_num) (by positivity)
   obtain ⟨X, hX⟩ : ∃ X : ℝ, X = 20 * C₁₉ * R₀.toContSeq.c1 (1 / 2) (F.δ / 4 / 2) *
     Real.exp (112 * (2 ^ (10 : ℕ) * κ + 1 / 2)) := ⟨_, rfl⟩
   have hX0 : 0 ≤ X := by rw [hX]; positivity

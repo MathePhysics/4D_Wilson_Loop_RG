@@ -1,5 +1,9 @@
-import CoreLean.RetainedDivergenceFixedAdjointInput
-import CoreLean.RetainedDivergenceFixedHessian
+module
+
+public import CoreLean.RetainedDivergenceFixedAdjointInput
+public import CoreLean.RetainedDivergenceFixedHessian
+
+@[expose] public section
 
 /-! The uncorrected Hessian as input to the actual lift transpose. -/
 

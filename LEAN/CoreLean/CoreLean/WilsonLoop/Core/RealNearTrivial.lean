@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.Core.RealUnitAverage
+module
+
+public import CoreLean.WilsonLoop.Core.RealUnitAverage
+
+@[expose] public section
 
 /-!
 # The hypothesis of `lem:unit-average-bond` with a real form

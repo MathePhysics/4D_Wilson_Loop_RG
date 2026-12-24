@@ -7,7 +7,11 @@ of the given one, and the weighted distance of the local sequence is at least th
   `Ad_u⁻¹μ`, which depends only on the values within the distance `1` of the support of `h_□` and satisfies a bound of one
   block of the local sequence, the bound `Σ_{z ∈ ptsQ} Ke^{-δd(y, z)}ν_z` for `μ` bounded by `ν_z` on the block of `z`.
 -/
-import CoreLean.WalkUnitsU
+module
+
+public import CoreLean.WalkUnitsU
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator
@@ -99,7 +103,7 @@ theorem S_level [NeZero N] (hM3 : 3 ≤ S.mM) (u : Site (SequenceAverages.N0 S) 
       rw [← Ad_mul, mul_inv_cancel, Ad_one] at e
       rw [← e]
       exact hν z hzP x' hbS
-    · simp only [hlam, if_neg hn, RegularAverages.hs_zero']
+    · simp only [hlam, if_neg hn, CoreLean.SupportCont.hs_zero]
       exact hΛ z
   rw [hAU, hl]
   have hF := frame_sum (D.toSeqDom).toDomSeq AV x (fun z => K * Real.exp (-(δ * T.dF y z)))

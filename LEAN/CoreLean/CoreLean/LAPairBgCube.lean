@@ -1,14 +1,16 @@
-import CoreLean.LAPairBgTerm
-import CoreLean.LALocalI
-import CoreLean.LACritKBg
-import CoreLean.LAIIFC9
-import CoreLean.LAEnl2Geom
-import CoreLean.LAFourthGeom
-import CoreLean.LAPairKf3
-import CoreLean.AA4f2
-import CoreLean.NearDataGeom
-import CoreLean.LACritK
-import CoreLean.LACritDefs
+module
+
+public import CoreLean.AA4f2
+public import CoreLean.NearDataGeom
+public import CoreLean.LAIIFC9
+public import CoreLean.LACritDefs
+public import CoreLean.LAPairKf3
+public import CoreLean.LAFourthGeom
+public import CoreLean.LALocalI
+public import CoreLean.LAPairBgTerm
+public import CoreLean.LACritKBg
+
+@[expose] public section
 
 /-! # The fourth terms at the critical pair in the layers and at the background
 

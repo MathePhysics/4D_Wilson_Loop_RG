@@ -1,4 +1,8 @@
-import CoreLean.RetainedSupportMovedMinimiserTheorem
+module
+
+public import CoreLean.RetainedSupportMovedMinimiserTheorem
+
+@[expose] public section
 
 /-! The no-continuation chart retains both reconstructions on the inner domain. -/
 

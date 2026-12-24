@@ -1,8 +1,12 @@
-import CoreLean.NearDerivatives
-import CoreLean.PolarisationSum
-import CoreLean.PolarisationChart
-import CoreLean.PolarisationCoeff
-import CoreLean.RegularTermsMono
+module
+
+public import CoreLean.NearDerivatives
+public import CoreLean.PolarisationSum
+public import CoreLean.PolarisationChart
+public import CoreLean.PolarisationCoeff
+public import CoreLean.RegularTermsMono
+
+@[expose] public section
 
 /-! # `prop:polarisation`: the function `Φ` is holomorphic and gauge invariant
 

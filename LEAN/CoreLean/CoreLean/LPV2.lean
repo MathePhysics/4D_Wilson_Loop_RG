@@ -1,4 +1,8 @@
-import CoreLean.LPV1b
+module
+
+public import CoreLean.LPV1b
+
+@[expose] public section
 
 /-! # `lem:layer-pair`(vi), LPV2: the hypotheses of `lem:argument-admissible`(ii) from (i)
 

@@ -1,5 +1,10 @@
-import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianForm
-import Mathlib.Analysis.Normed.Module.Multilinear.Basic
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianForm
+public import Mathlib.Analysis.Normed.Module.Multilinear.Basic
+public import Mathlib.Analysis.Calculus.FDeriv.Defs
+
+@[expose] public section
 
 /-!
 # The data of a fluctuation integral and its integral — `def:fluctuation-data`, `eq:data-integral`

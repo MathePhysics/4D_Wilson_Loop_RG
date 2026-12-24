@@ -1,4 +1,8 @@
-import CoreLean.NearDerivField
+module
+
+public import CoreLean.NearDerivField
+
+@[expose] public section
 
 /-! # The pair of `e^{ia₀𝐀}` on every set
 

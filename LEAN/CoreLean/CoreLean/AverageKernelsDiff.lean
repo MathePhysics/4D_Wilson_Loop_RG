@@ -6,7 +6,11 @@ lemma of Schwarz.
 * `kernel_step_diff`: one step, `E_{l+1} = LQ(V_l)E_l + (LQ(V_l) - Q₀(U_l))D_l` gives
   `‖E_{l+1}‖_{1,l+1} ≤ (L^{-3} + 8Cα_l)‖E_l‖_{1,l} + 8Cα_l‖D_l‖_{1,l}` (`pert_bound`, the counts of `kernel_step`).
 -/
-import CoreLean.RelativeAverageKernels
+module
+
+public import CoreLean.RelativeAverageKernels
+
+@[expose] public section
 
 open Matrix NormedSpace Filter Topology Metric
 open scoped Matrix.Norms.L2Operator
@@ -125,7 +129,7 @@ theorem kernel_step_diff_active (h : ℕ) :
       have hq := norm_Q0L_lines (h := h) (hU l) y ρ (E l)
       have hRE := restrict_le_sum_box (nl := nl) (μ := μ) (hn l hl) (base l) hx q0 q1 (E l)
       have hRD := restrict_le_sum_box (nl := nl) (μ := μ) (hn l hl) (base l) hx q0 q1 (D l)
-      have hxl := lat_succ_le hx
+      have hxl := CoreLean.AxialStraightLattice.lat_le hx
       have hlines : ∑ xp : Pts h, ∑ j ∈ Finset.range (2 * h + 1),
           ‖E l ρ (ofs y (offP h xp) + j • unit (nn l) ρ)‖ =
           ∑ xp : Pts h, ∑ j ∈ Finset.range (2 * h + 1), f (x + Lz h ^ l • (offP h xp + (j : ℤ) • Pi.single ρ 1)) ρ := by

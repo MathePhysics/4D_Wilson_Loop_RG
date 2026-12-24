@@ -1,4 +1,8 @@
-import CoreLean.RegionalAverageScaled
+module
+
+public import CoreLean.RegionalAverageScaled
+
+@[expose] public section
 
 /-! Lie-valued relative forms along a row of the actual averaging recursion. -/
 

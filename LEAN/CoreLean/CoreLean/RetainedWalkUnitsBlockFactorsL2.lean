@@ -1,6 +1,10 @@
-import CoreLean.RetainedWalkUnitsBlockCommutatorL2
-import CoreLean.RetainedWalkUnitsBlockMixedL2
-import CoreLean.RetainedWalkUnitsBlockTransposeL2
+module
+
+public import CoreLean.RetainedWalkUnitsBlockCommutatorL2
+public import CoreLean.RetainedWalkUnitsBlockMixedL2
+public import CoreLean.RetainedWalkUnitsBlockTransposeL2
+
+@[expose] public section
 
 /-! Commutator factors of the physical scalar walk in the block norms. -/
 namespace CoreLean.WalkLocal

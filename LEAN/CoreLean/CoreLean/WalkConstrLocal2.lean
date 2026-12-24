@@ -5,9 +5,13 @@ has `j ≤ j(x) + 1` (`box_scale_low`, for the second block through the translat
 
 * `Xc_scale`.
 -/
-import CoreLean.WalkConstrLocal
-import CoreLean.SFIMSBounds
-import CoreLean.SFTwoLayersFine
+module
+
+public import CoreLean.WalkConstrLocal
+public import CoreLean.SFIMSBounds
+public import CoreLean.SFTwoLayersFine
+
+@[expose] public section
 
 open Finset
 

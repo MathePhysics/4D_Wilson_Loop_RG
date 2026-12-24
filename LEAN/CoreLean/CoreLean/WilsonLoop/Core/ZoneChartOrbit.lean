@@ -1,4 +1,8 @@
-import CoreLean.ZoneSelf
+module
+
+public import CoreLean.ZoneSelf
+
+@[expose] public section
 
 /-!
 # The regular critical configurations of the data `e^{iB}` and the chart at the trivial pair

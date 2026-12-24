@@ -1,8 +1,12 @@
-import CoreLean.WalkOneCube
-import CoreLean.BlockWalksIII
-import CoreLean.BlockInverseSpacing
-import CoreLean.SFGeometry
-import CoreLean.LayerBonds
+module
+
+public import CoreLean.WalkOneCube
+public import CoreLean.BlockWalksIII
+public import CoreLean.BlockInverseSpacing
+public import CoreLean.SFGeometry
+public import CoreLean.LayerBonds
+
+@[expose] public section
 
 /-!
 # `lem:one-cube`: terms of one cube

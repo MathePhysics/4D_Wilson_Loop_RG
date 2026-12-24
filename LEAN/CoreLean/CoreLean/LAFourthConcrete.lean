@@ -1,8 +1,12 @@
-import CoreLean.LAPairIndep
-import CoreLean.LAPairKf3
-import CoreLean.LAFourthGeom
-import CoreLean.LAConsGoodBg
-import CoreLean.LAIIFC9
+module
+
+public import CoreLean.LAIIFC9
+public import CoreLean.LAConsGoodBg
+public import CoreLean.LAPairIndep
+public import CoreLean.LAPairKf3
+public import CoreLean.LAFourthGeom
+
+@[expose] public section
 
 /-! # The fourth term at the critical pairs of two charts, with the cubes of the step
 

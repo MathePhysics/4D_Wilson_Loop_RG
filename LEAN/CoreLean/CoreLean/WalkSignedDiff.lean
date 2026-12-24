@@ -1,4 +1,8 @@
-import CoreLean.WalkClippedScalarMixed
+module
+
+public import CoreLean.WalkClippedScalarMixed
+
+@[expose] public section
 
 /-! Signed covariant stencils across a retained boundary. -/
 

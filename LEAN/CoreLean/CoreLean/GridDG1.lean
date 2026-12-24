@@ -1,5 +1,10 @@
-import CoreLean.GridDetLoc5
-import CoreLean.RetainedMinimalSequence
+module
+
+public import CoreLean.RetainedMinimalSequence
+public import CoreLean.DetPolymers
+public import CoreLean.PermCov
+
+@[expose] public section
 
 /-! # `lem:derived-grid-maps`, DG1–DG2: offsets near `X` and distances of grid cubes from a complement
 
@@ -40,7 +45,7 @@ lemma mem_of_interior (hC : C ⊆ Lat (ellT S.L S.mT) (((2 * h + 1 : ℕ) : ℝ)
     {y : Site (SequenceAverages.N0 S)} {p : Torus} (hp : ‖p - S.ef y‖ < SequenceAverages.a0 S / 2)
     (hpZ : p ∈ cubesOf S (((2 * h + 1 : ℕ) : ℝ) * SequenceAverages.a0 S) C) :
     S.ef y ∈ cubesOf S (((2 * h + 1 : ℕ) : ℝ) * SequenceAverages.a0 S) C := by
-  have ha := a0_pos' S
+  have ha := CoreLean.SequenceAverages.a0_pos S
   obtain ⟨c, hc, hpc⟩ := Set.mem_iUnion₂.1 hpZ
   refine Set.mem_iUnion₂.2 ⟨c, hc, mem_cell.2 ?_⟩
   have h1 := mem_cell.1 hpc
@@ -68,7 +73,7 @@ lemma dist_ge_of_ball (hC : C ⊆ Lat (ellT S.L S.mT) (((2 * hZ + 1 : ℕ) : ℝ
     {p : Torus} (hp : p ∉ cubesOf S (((2 * hZ + 1 : ℕ) : ℝ) * SequenceAverages.a0 S) C) {z : Torus}
     (hz : z ∈ cell (((2 * h + 1 : ℕ) : ℝ) * SequenceAverages.a0 S) c) :
     (D : ℝ) * SequenceAverages.a0 S ≤ dist p z := by
-  have ha := a0_pos' S
+  have ha := CoreLean.SequenceAverages.a0_pos S
   obtain ⟨y, hy⟩ := exists_fine_near S p
   have hyZ : S.ef y ∉ cubesOf S (((2 * hZ + 1 : ℕ) : ℝ) * SequenceAverages.a0 S) C := fun h' =>
     hp (mem_of_unit hC h' hy)
@@ -95,7 +100,7 @@ lemma setDist_le_of_out (hC : C ⊆ Lat (ellT S.L S.mT) (((2 * hZ + 1 : ℕ) : �
     (hyd : Blocks.dinf y (crd S 0 c) ≤ h + 1 + e) :
     setDist (cubesOf S (((2 * hZ + 1 : ℕ) : ℝ) * SequenceAverages.a0 S) C)ᶜ
       (cell (((2 * h + 1 : ℕ) : ℝ) * SequenceAverages.a0 S) c) ≤ (e : ℝ) * SequenceAverages.a0 S := by
-  have ha := a0_pos' S
+  have ha := CoreLean.SequenceAverages.a0_pos S
   set a := SequenceAverages.a0 S with ha_def
   set s := ((2 * h + 1 : ℕ) : ℝ) * a with hs_def
   have hcd : dist (S.ef y) c = (Blocks.dinf y (crd S 0 c) : ℝ) * a := by
@@ -139,7 +144,7 @@ theorem le_setDist_iff (hC : C ⊆ Lat (ellT S.L S.mT) (((2 * hZ + 1 : ℕ) : �
         (cell (((2 * h + 1 : ℕ) : ℝ) * SequenceAverages.a0 S) c)) ↔
       ∀ y, Blocks.dinf y (crd S 0 c) ≤ h + D →
         S.ef y ∈ cubesOf S (((2 * hZ + 1 : ℕ) : ℝ) * SequenceAverages.a0 S) C := by
-  have ha := a0_pos' S
+  have ha := CoreLean.SequenceAverages.a0_pos S
   constructor
   · intro hd y hy
     by_contra hyZ
@@ -163,7 +168,7 @@ theorem lt_setDist_iff (hC : C ⊆ Lat (ellT S.L S.mT) (((2 * hZ + 1 : ℕ) : �
         (cell (((2 * h + 1 : ℕ) : ℝ) * SequenceAverages.a0 S) c)) ↔
       ∀ y, Blocks.dinf y (crd S 0 c) ≤ h + (d + 1) →
         S.ef y ∈ cubesOf S (((2 * hZ + 1 : ℕ) : ℝ) * SequenceAverages.a0 S) C := by
-  have ha := a0_pos' S
+  have ha := CoreLean.SequenceAverages.a0_pos S
   rw [← le_setDist_iff hC hc (D := d + 1) (by omega)]
   constructor
   · intro h' hne

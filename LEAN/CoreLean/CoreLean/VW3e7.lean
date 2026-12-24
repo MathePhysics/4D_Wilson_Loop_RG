@@ -1,4 +1,8 @@
-import CoreLean.VW3e6
+module
+
+public import CoreLean.VW3e6
+
+@[expose] public section
 
 /-! # `lem:vertex-walks`, term (b) on sources in divergence form
 

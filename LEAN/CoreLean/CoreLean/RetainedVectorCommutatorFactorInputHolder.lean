@@ -1,4 +1,8 @@
-import CoreLean.RetainedVectorCommutatorFactorHolder
+module
+
+public import CoreLean.RetainedVectorCommutatorFactorHolder
+
+@[expose] public section
 
 /-! The Hölder estimates for a single signed vector source. -/
 namespace CoreLean.WalkLocal

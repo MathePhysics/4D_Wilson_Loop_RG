@@ -1,11 +1,15 @@
-import CoreLean.DT4b
-import CoreLean.WilsonLoop.GaugeGroup.ComplexifiedLogarithm
-import CoreLean.WilsonLoop.Core.JacobianLevelLocality
-import CoreLean.WilsonLoop.Core.JacobianLevelPassage
-import CoreLean.WilsonLoop.Core.LevelCubeSystem
-import CoreLean.WilsonLoop.Core.DomainTerms
-import CoreLean.WilsonLoop.Core.PairSpaceChart
-import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.Field.Slack
+module
+
+public import CoreLean.DT4b
+public import CoreLean.WilsonLoop.GaugeGroup.ComplexifiedLogarithm
+public import CoreLean.WilsonLoop.Core.JacobianLevelLocality
+public import CoreLean.WilsonLoop.Core.JacobianLevelPassage
+public import CoreLean.WilsonLoop.Core.LevelCubeSystem
+public import CoreLean.WilsonLoop.Core.DomainTerms
+public import CoreLean.WilsonLoop.Core.PairSpaceChart
+public import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.Field.Slack
+
+@[expose] public section
 
 /-!
 # The Jacobian terms on upstream's pairs of a domain — `lem:pair-terms` for `𝖹`

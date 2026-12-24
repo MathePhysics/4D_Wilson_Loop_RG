@@ -1,10 +1,14 @@
-import CoreLean.RemLocalIStep
-import CoreLean.LAChartReblock
-import CoreLean.RemCubeTerms
-import CoreLean.RemSmallRows
-import CoreLean.RemPhiHolo
-import CoreLean.ParamOneCritical
-import CoreLean.UnitFormLocal
+module
+
+public import CoreLean.RemLocalIStep
+public import CoreLean.LAChartReblock
+public import CoreLean.RemCubeTerms
+public import CoreLean.RemSmallRows
+public import CoreLean.RemPhiHolo
+public import CoreLean.ParamOneCritical
+public import CoreLean.UnitFormLocal
+
+@[expose] public section
 
 /-! # `lem:remainder-local`(i)
 

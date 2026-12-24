@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.AxialMinimiserCovariance
-import CoreLean.WilsonLoop.Core.StepUnitData
+module
+
+public import CoreLean.WilsonLoop.Core.AxialMinimiserCovariance
+public import CoreLean.WilsonLoop.Core.StepUnitData
+
+@[expose] public section
 
 /-!
 # The covariance of the background of a step

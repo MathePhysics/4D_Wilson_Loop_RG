@@ -1,12 +1,11 @@
-import CoreLean.LAStepSigma
-import CoreLean.LAStepTerms
-import CoreLean.LAParamFieldTransport
-import CoreLean.LAPhiBoxTransport
-import CoreLean.LAPotTransport
-import CoreLean.LAStepZeta
-import CoreLean.LALevelTransport
-import CoreLean.LAJacTransport
-import CoreLean.LARowsTransport
+module
+
+public import CoreLean.LAStepTerms
+public import CoreLean.LAPhiBoxTransport
+public import CoreLean.LAJacTransport
+public import CoreLean.LARowsTransport
+
+@[expose] public section
 
 /-! # The cube functions of a lift and of its image
 
@@ -132,13 +131,13 @@ theorem rowsQ_rows_transport (hG : GG.LieInput) {Z : Set (Tor (ellT G.T.L G.T.mT
     (hbset : ∀ (μ : Fin 4) (z : Site (MultiscaleAverages.nn (hS G.T) G.T.mT G.T.k G.n)),
       upN (hS G.T) G.T.mT G.T.k G.n z ∈ G.X →
         (((μ, z) : Fin 4 × FineL (hS G.S) G.S.mT G.S.k G.n) ∈ bset ↔
-          ((μ, G.τn z) : Fin 4 × FineL (hS G.S') G.S'.mT G.S'.k G.n) ∈ bset'))
+          ((G.τ.σ μ, G.τn z) : Fin 4 × FineL (hS G.S') G.S'.mT G.S'.k G.n) ∈ bset'))
     (hcset : ∀ (μ : Fin 4) (y : Site (MultiscaleAverages.nn (hS G.T) G.T.mT G.T.k (G.n + 1)))
       (y' : Site (MultiscaleAverages.nn (hS G.T') G.T'.mT G.T'.k (G.n + 1))),
       upN (hS G.T) G.T.mT G.T.k G.n (MultiscaleAverages.up (hS G.T) G.T.mT G.T.k G.n y) ∈ G.X →
       MultiscaleAverages.up (hS G.T') G.T'.mT G.T'.k G.n y' = G.τn (MultiscaleAverages.up (hS G.T) G.T.mT G.T.k G.n y) →
         (((μ, y) : Fin 4 × CoarseL (hS G.S) G.S.mT G.S.k G.n) ∈ cset ↔
-          ((μ, y') : Fin 4 × CoarseL (hS G.S') G.S'.mT G.S'.k G.n) ∈ cset'))
+          ((G.τ.σ μ, y') : Fin 4 × CoarseL (hS G.S') G.S'.mT G.S'.k G.n) ∈ cset'))
     (hsN : 2 * ((((2 * hS G.T + 1) ^ G.n : ℕ) : ℤ) * ((hS G.T : ℕ) : ℤ)) < (SequenceAverages.N0 G.T : ℤ))
     (hsN' : 2 * ((((2 * hS G.T + 1) ^ G.n : ℕ) : ℤ) * ((hS G.T : ℕ) : ℤ)) < (SequenceAverages.N0 G.T' : ℤ))
     (rM g : ℝ) (Φ : Quad G.T N) (Φ' : Quad G.T' N)
@@ -150,7 +149,7 @@ theorem rowsQ_rows_transport (hG : GG.LieInput) {Z : Set (Tor (ellT G.T.L G.T.mT
     (hdeep : ∀ c : retainedTripleSetRows (S := G.T) Z, c.val.scale = G.n →
       (∀ v : Fin 4 → ℤ, (∀ i, |v i| ≤ (D : ℤ)) →
         upN (hS G.T) G.T.mT G.T.k G.n (ofs (crd G.T G.n c.val.1.2.1) v) ∈ G.X) ∧
-      AgreeOn Φ.U Φ'.U (upN (hS G.T) G.T.mT G.T.k G.n (crd G.T G.n c.val.1.2.1))
+      AgreeP G.τ.σ Φ.U Φ'.U (upN (hS G.T) G.T.mT G.T.k G.n (crd G.T G.n c.val.1.2.1))
         (G.τ.map (upN (hS G.T) G.T.mT G.T.k G.n (crd G.T G.n c.val.1.2.1))) (radL (hS G.T) G.n (16 * hS G.S + 4)))
     (B : Form1 N (MultiscaleAverages.nn (hS G.S) G.S.mT G.S.k G.n)) :
     rowsOf (S := G.T') Z' (rowsQ G.S' G.n G.mw G.hmw' G.hC' hG cset' bset' rM g Φ' (G.transportNL B)) =
@@ -163,7 +162,7 @@ theorem rowsQ_rows_transport (hG : GG.LieInput) {Z : Set (Tor (ellT G.T.L G.T.mT
   have hb := WGrid.bprime_at cset bset cset' bset' hbset hcset hsN hsN' rM g Φ.U Φ'.U hRn hRn' (z := z) 0 D hz hsD
     hsD' (by omega) (by rw [Nat.zero_add]; exact hA) B 0 (fun i => by simp) c.val.1.2.2
   exact (congrArg (fun w => BprimeW cset' bset' rM (Vq (hS G.T') G.T'.mT G.T'.k Φ'.U G.n)
-    ((g : ℂ) • G.transportNL B) c.val.1.2.2 w) (GridMaps.ofs_zero (G.τn z))).symm.trans (hb.trans
+    ((g : ℂ) • G.transportNL B) (G.τ.σ c.val.1.2.2) w) (GridMaps.ofs_zero (G.τn z))).symm.trans (hb.trans
       (congrArg (fun w => BprimeW cset bset rM (Vq (hS G.T) G.T.mT G.T.k Φ.U G.n) ((g : ℂ) • B) c.val.1.2.2 w)
         (GridMaps.ofs_zero _)))
 

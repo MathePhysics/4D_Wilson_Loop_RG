@@ -1,7 +1,11 @@
-import Mathlib.Analysis.SpecialFunctions.JapaneseBracket
-import Mathlib.MeasureTheory.Measure.Haar.Unique
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.QuadraticForm
-import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Tilted
+module
+
+public import Mathlib.Analysis.SpecialFunctions.JapaneseBracket
+public import Mathlib.MeasureTheory.Measure.Haar.Unique
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.QuadraticForm
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Tilted
+
+@[expose] public section
 
 /-!
 # The Gaussian measure of a positive definite quadratic form

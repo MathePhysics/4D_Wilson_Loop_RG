@@ -1,4 +1,8 @@
-import CoreLean.BlockExtensionFinal
+module
+
+public import CoreLean.BlockExtensionFinal
+
+@[expose] public section
 
 /-! # `def:unit-walks`(i): the local domains `𝔔_Γ`
 

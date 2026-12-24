@@ -1,5 +1,9 @@
-import CoreLean.SupW23
-import CoreLean.WalkAS9
+module
+
+public import CoreLean.SupW23
+public import CoreLean.WalkAS9
+
+@[expose] public section
 
 /-! # `lem:sup-walks` at one sequence: the terms `𝒟G'_ω` with the averages
 

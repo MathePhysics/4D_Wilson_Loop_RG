@@ -1,6 +1,10 @@
-import CoreLean.RetainedSchauderSource
-import CoreLean.PropagatorsCorComplete
-import CoreLean.SolutionHolder
+module
+
+public import CoreLean.RetainedSchauderSource
+public import CoreLean.PropagatorsCorComplete
+public import CoreLean.SolutionHolder
+
+@[expose] public section
 
 /-! The cutoff and uniform constants in the physical scalar Schauder proposition. -/
 

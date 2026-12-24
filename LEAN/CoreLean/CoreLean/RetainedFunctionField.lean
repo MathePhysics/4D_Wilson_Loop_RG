@@ -1,4 +1,8 @@
-import CoreLean.BlockFormBumpCube
+module
+
+public import CoreLean.BlockFormBumpCube
+
+@[expose] public section
 
 /-! The function-field lemma on the actual layer bonds, transported bumps,
 and multiscale averaging operator. -/

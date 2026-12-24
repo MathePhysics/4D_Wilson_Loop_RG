@@ -3,7 +3,11 @@
 `X ↦ (Q(e^{iX})J)(c)` is analytic at `X₀` for every `1`-form `J` and every bond `c` of the layers
 (`QGood1_torus`, `SFAnalytic.Qcomp_analyticAt`).
 -/
-import CoreLean.SFAnalytic
+module
+
+public import CoreLean.SFAnalytic
+
+@[expose] public section
 
 open Finset Matrix
 open scoped Matrix.Norms.L2Operator
@@ -167,7 +171,7 @@ theorem Wf_analyticAt_torus (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : Ga
     have hx''l : BoxGeometry.Lat (Lz h) l x'' := fun σ => (pow_dvd_pow (Lz h) (Nat.le_succ l)).trans (hx'' σ)
     have hg := (hcgf (0 : Fin 4) oneC LevelsBridge.oneC_gauge (hn l) (img h (base l) l x'') 0 _ le_rfl (by positivity)
       (hc2f (0 : Fin 4)).le (hα'c l (0 : Fin 4))
-      (fun μ' ν' z _ => by simp [LevelsBridge.plaq_oneC, RegularAverages.hs_zero']) A'
+      (fun μ' ν' z _ => by simp [LevelsBridge.plaq_oneC, CoreLean.SupportCont.hs_zero]) A'
       (fun ρ z _ => hA'b ρ z)).1
     have h42 : 4 * h + 2 ≤ nn h S.mT S.k l := le_trans (by omega : 4 * h + 2 ≤ 4 * h + 4) (hn l)
     refine (goodAt_local h42 fun μ z hz hz' => ?_).2 hg
@@ -201,7 +205,7 @@ theorem Wf_analyticAt_torus (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : Ga
         obtain ⟨A', hA'b, hA'eq⟩ := hlevel l (by omega)
         have hcore := hcgf κ oneC LevelsBridge.oneC_gauge (hn l) (img h (base l) l x') 0 _ le_rfl (by positivity)
           (hc2f κ).le (hα'c l κ)
-          (fun μ' ν' z _ => by simp [LevelsBridge.plaq_oneC, RegularAverages.hs_zero']) A'
+          (fun μ' ν' z _ => by simp [LevelsBridge.plaq_oneC, CoreLean.SupportCont.hs_zero]) A'
           (fun ρ z _ => hA'b ρ z)
         have h42 : 4 * h + 2 ≤ nn h S.mT S.k l := le_trans (by omega : 4 * h + 2 ≤ 4 * h + 4) (hn l)
         refine ⟨?_, ?_, ?_, ?_⟩

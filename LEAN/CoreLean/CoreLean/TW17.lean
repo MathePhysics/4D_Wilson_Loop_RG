@@ -1,4 +1,8 @@
-import CoreLean.TW16
+module
+
+public import CoreLean.TW16
+
+@[expose] public section
 
 /-! # `lem:transposed-walks`(iii): the bound of a term of length `0`
 

@@ -1,7 +1,11 @@
-import CoreLean.WilsonLoop.Core.JacobianFactor
-import CoreLean.WilsonLoop.Core.UnitAverageCovariance
-import CoreLean.WilsonLoop.GaugeGroup.LieComplexification
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.TraceLog
+module
+
+public import CoreLean.WilsonLoop.Core.JacobianFactor
+public import CoreLean.WilsonLoop.Core.UnitAverageCovariance
+public import CoreLean.WilsonLoop.GaugeGroup.LieComplexification
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.TraceLog
+
+@[expose] public section
 
 /-!
 # The logarithm `𝗓_c` of the first factor of the Jacobian — `lem:jacobian-factor`

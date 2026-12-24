@@ -1,5 +1,9 @@
-import CoreLean.NearFunctionDef
-import CoreLean.PolarisationDecayGeom
+module
+
+public import CoreLean.NearFunctionDef
+public import CoreLean.PolarisationDecayGeom
+
+@[expose] public section
 
 /-! # The bounds (b) of the near function, term by term
 

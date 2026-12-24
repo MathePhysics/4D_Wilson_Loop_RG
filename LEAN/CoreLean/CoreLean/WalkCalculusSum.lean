@@ -1,4 +1,8 @@
-import CoreLean.WalkCalculusCount
+module
+
+public import CoreLean.WalkCalculusCount
+
+@[expose] public section
 
 /-! # `lem:walk-calculus`(ii), (W4): the products of the linked tuples are summable
 

@@ -1,4 +1,8 @@
-import CoreLean.LP4t
+module
+
+public import CoreLean.LP4t
+
+@[expose] public section
 
 /-! # `lem:layer-pair`(iv), LP4u: the derived minimiser is the configuration of any chart
 

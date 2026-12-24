@@ -5,7 +5,11 @@ the derivatives `Θ_𝐁` in `t` and `Θ_𝐑` in `s`, gives
 `log 𝖨(1, 1) - log 𝖨(0, 0) = ∫_0^1⟨Θ_𝐁⟩_{1,t} dt + ∫_0^1⟨Θ_𝐑⟩_{s,0} ds` (`two_interpolations`), the expectations being those of
 the normalised integrands.
 -/
-import CoreLean.Interpolation
+module
+
+public import CoreLean.Interpolation
+
+@[expose] public section
 
 open MeasureTheory Set
 

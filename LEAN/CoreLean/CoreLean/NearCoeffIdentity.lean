@@ -1,5 +1,9 @@
-import CoreLean.NearFullSplit
-import CoreLean.NearD2Compare
+module
+
+public import CoreLean.NearFullSplit
+public import CoreLean.NearD2Compare
+
+@[expose] public section
 
 /-! # The coefficient of the near function and the coefficients of the torus
 

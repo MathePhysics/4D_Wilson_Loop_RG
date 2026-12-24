@@ -1,4 +1,8 @@
-import CoreLean.WalkBlockDirichletUniformSeries
+module
+
+public import CoreLean.WalkBlockDirichletUniformSeries
+
+@[expose] public section
 
 /-! Scalar frames and block inverse kernels for the retained projection. -/
 

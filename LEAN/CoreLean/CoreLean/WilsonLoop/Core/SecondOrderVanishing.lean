@@ -1,9 +1,13 @@
-import Mathlib.Analysis.Calculus.LineDeriv.Basic
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.MeanValue
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Lp.PiLp
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Lp.SignedPerm
+module
+
+public import Mathlib.Analysis.Calculus.LineDeriv.Basic
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.MeanValue
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Lp.PiLp
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Lp.SignedPerm
+
+@[expose] public section
 
 /-!
 # Second-order vanishing of the symbols which annihilate the pure gauge fields

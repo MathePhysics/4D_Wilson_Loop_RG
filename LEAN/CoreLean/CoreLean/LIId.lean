@@ -1,4 +1,8 @@
-import CoreLean.LIIc
+module
+
+public import CoreLean.LIIc
+
+@[expose] public section
 
 /-! # `lem:layer-pair`(ii), LIId: the uniqueness of the Landau correction
 

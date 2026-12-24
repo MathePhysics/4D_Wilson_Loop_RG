@@ -10,8 +10,12 @@ used by the walks).
 * `cinv_conj`: the compressed inverse of a conjugate is the conjugate of the compressed inverse;
 * `Gp'_gauge`: `G'(𝐔^u) = Ad_uG'(𝐔)Ad_u⁻¹` where `Δ'_𝖺` is covariant (`DeltaS_gauge_comm`, `piD_AdL0`).
 -/
-import CoreLean.SFFineKernel
-import CoreLean.SFLocalityOps
+module
+
+public import CoreLean.SFFineKernel
+public import CoreLean.SFLocalityOps
+
+@[expose] public section
 
 open Finset Matrix
 open scoped Matrix.Norms.L2Operator

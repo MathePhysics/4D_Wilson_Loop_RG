@@ -9,7 +9,11 @@ cube `□̃⁵` (which `lem:walk-small` derives from the regularity on the wide 
 * `hsum_inst`: `hsum` of `walks_G` (`summation_fine`);
 * `walks_Gp`.
 -/
-import CoreLean.WalkCount
+module
+
+public import CoreLean.WalkCount
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

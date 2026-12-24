@@ -1,7 +1,11 @@
-import CoreLean.ActionCoefficients
-import CoreLean.PolarisationIso
-import CoreLean.ZoneCritical
-import CoreLean.UnitLatticeIVLandau
+module
+
+public import CoreLean.ActionCoefficients
+public import CoreLean.PolarisationIso
+public import CoreLean.ZoneCritical
+public import CoreLean.UnitLatticeIVLandau
+
+@[expose] public section
 
 /-! # The polarisation of the action is invariant under the isometries
 

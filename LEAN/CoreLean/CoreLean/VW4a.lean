@@ -1,4 +1,8 @@
-import CoreLean.VW3e7
+module
+
+public import CoreLean.VW3e7
+
+@[expose] public section
 
 /-! # `lem:vertex-walks` at `Ω_D = 𝕋`: the statement
 

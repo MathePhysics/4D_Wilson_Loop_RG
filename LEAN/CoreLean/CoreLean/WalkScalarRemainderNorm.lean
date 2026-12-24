@@ -1,6 +1,10 @@
-import CoreLean.WalkDirichletRemainder
-import CoreLean.WalkScalarDirichlet
-import CoreLean.WalkTheorem
+module
+
+public import CoreLean.WalkDirichletRemainder
+public import CoreLean.WalkScalarDirichlet
+public import CoreLean.WalkTheorem
+
+@[expose] public section
 
 /-! The strict scalar remainder estimate for clipped Dirichlet walk cubes. -/
 
@@ -95,7 +99,7 @@ private lemma clipped_factor_kernel (U : Config N (SequenceAverages.N0 S)) (hM3 
     have hd := near_of_ptsQ hM hR hq' hM3 hy (x := x) rfl
     have hpos := sM_pos (S := S) q.1
     show dist (S.ef x) (cubeC (S := S) hM hR (q := q)) ≤
-      (5 + 0 : ℝ) * sM S q.1 + 2 * ((S.L ^ e : ℕ) : ℝ) * ∑ i ∈ Finset.Ico 0 (q.1 : ℕ), sp S.L S.k i
+      (5 + ((0 : ℕ) : ℝ)) * sM S q.1 + 2 * ((S.L ^ e : ℕ) : ℝ) * ∑ i ∈ Finset.Ico 0 (q.1 : ℕ), sp S.L S.k i
     have hsum₀ : 0 ≤ 2 * ((S.L ^ e : ℕ) : ℝ) * ∑ i ∈ Finset.Ico 0 (q.1 : ℕ), sp S.L S.k i :=
       mul_nonneg (by positivity) (Finset.sum_nonneg fun i _ => (sp_pos (k := S.k) S.Lpos i).le)
     nlinarith

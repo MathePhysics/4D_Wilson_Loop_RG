@@ -1,6 +1,10 @@
-import CoreLean.RetainedBackgroundResponseLine
-import CoreLean.RetainedBackgroundSecondDifferences
-import CoreLean.RetainedBackgroundDerivativeBounds
+module
+
+public import CoreLean.RetainedBackgroundResponseLine
+public import CoreLean.RetainedBackgroundSecondDifferences
+public import CoreLean.RetainedBackgroundDerivativeBounds
+
+@[expose] public section
 
 /-! The value and directional bounds of the physical background map. -/
 namespace CoreLean.RetainedVariational

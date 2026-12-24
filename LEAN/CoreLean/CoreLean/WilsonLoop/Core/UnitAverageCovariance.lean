@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.UnitAverageNearTrivial
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Equiv
+module
+
+public import CoreLean.WilsonLoop.Core.UnitAverageNearTrivial
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Equiv
+
+@[expose] public section
 
 /-!
 # Covariance and locality of the average on the unit lattice: `eq:unit-average-gauge`
@@ -209,7 +213,7 @@ theorem unitAvgLog_gauge {G : GaugeGroup N} (V : Config N (L * m)) (u : Site (L 
       w * ((moveC V B).blockAverage r L μ y * (V.blockAverage r L μ y)⁻¹) * w⁻¹ := by
     group
   rw [e, show ∀ X : GLN, ((w * X * w⁻¹ : GLN) : Mat) = Ad w (X : Mat) from fun X ↦ by
-    simp [Ad], LogM_conj, Ad_smul]
+    simp [Ad], CoreLean.LogM_Ad, Ad_smul]
 
 /-- **Covariance of `Q̃`**: for a gauge transformation `u` whose value at `c_-` lies in `G`,
 `(Q̃(V^u) Ad_u B)(c) = Ad_{u(c_-)} (Q̃(V) B)(c)`: the derivative at `0` of the covariance of `F`

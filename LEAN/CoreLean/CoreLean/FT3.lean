@@ -1,4 +1,8 @@
-import CoreLean.FT2
+module
+
+public import CoreLean.FT2
+
+@[expose] public section
 
 /-! # `prop:far-terms`, FT3: the derivative is holomorphic in the other variables
 

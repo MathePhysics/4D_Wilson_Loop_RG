@@ -6,7 +6,11 @@ inverse, "the series"): if `XC₀E = E - RE` for a projection `E` with `EC₀E =
 
 * `corner_identity`, `corner_series`, `corner_inverse_spec`.
 -/
-import CoreLean.WalkIdentities
+module
+
+public import CoreLean.WalkIdentities
+
+@[expose] public section
 
 open Finset
 

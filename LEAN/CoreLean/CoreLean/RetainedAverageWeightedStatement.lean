@@ -1,4 +1,8 @@
-import CoreLean.RetainedKernelInverseTheorem
+module
+
+public import CoreLean.RetainedKernelInverseTheorem
+
+@[expose] public section
 
 /-! Physical statement of the layer-average estimates in weighted norms. -/
 

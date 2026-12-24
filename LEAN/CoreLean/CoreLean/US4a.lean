@@ -1,4 +1,8 @@
-import CoreLean.US3b
+module
+
+public import CoreLean.US3b
+
+@[expose] public section
 
 /-! # `lem:unit-second-entry`, US4a: families with their expansions — restriction, negation, series
 

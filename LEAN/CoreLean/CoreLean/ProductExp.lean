@@ -10,10 +10,14 @@ term by term; since matrices do not commute, we instead multiply one factor at a
 track of the parts of degree `1`, of degree `2`, and of degree `≥ 3` with the majorants
 `s`, `s²/2` and `e^s - 1 - s - s²/2` (`mul_trunc`). The majorants are those of the core's proof.
 -/
-import CoreLean.Hadamard
-import CoreLean.OpNorm
-import CoreLean.Projection
-import BakerCampbellHausdorff.ExpBounds
+module
+
+public import CoreLean.Hadamard
+public import CoreLean.OpNorm
+public import CoreLean.Projection
+public import BakerCampbellHausdorff.ExpBounds
+
+@[expose] public section
 
 open NormedSpace
 open scoped Nat

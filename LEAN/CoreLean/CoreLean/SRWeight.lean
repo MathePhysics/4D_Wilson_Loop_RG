@@ -1,7 +1,11 @@
-import CoreLean.SRInt
-import CoreLean.SRFam
-import CoreLean.SRLarge
-import CoreLean.SRSum
+module
+
+public import CoreLean.SRInt
+public import CoreLean.SRFam
+public import CoreLean.SRLarge
+public import CoreLean.SRSum
+
+@[expose] public section
 
 /-! # `lem:square-root-walks`: the families integrated against `π^{-1}x^{-1/2}`
 

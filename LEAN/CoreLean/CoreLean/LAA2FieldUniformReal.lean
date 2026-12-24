@@ -1,6 +1,11 @@
-import CoreLean.LAFieldDecay
-import CoreLean.LAFieldUniform
-import CoreLean.LAA2FieldReal
+module
+
+public import CoreLean.LAFieldDecay
+public import CoreLean.LAFieldUniform
+public import CoreLean.GridCellBase
+public import CoreLean.LAA2FieldReal
+
+@[expose] public section
 
 /-! # The bounds of the field of a lift with respect to the real part of the configuration
 

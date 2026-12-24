@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Proof.Corners
-import CoreLean.WilsonLoop.Statement
+module
+
+public import CoreLean.WilsonLoop.Proof.Corners
+public import CoreLean.WilsonLoop.Statement
+
+@[expose] public section
 
 /-!
 # The signs of the lengths of loops and ensembles

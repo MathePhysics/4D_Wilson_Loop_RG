@@ -1,6 +1,12 @@
-import CoreLean.GridDom2
-import CoreLean.LAPairBoxGeom
-import CoreLean.LR2
+module
+
+public import CoreLean.LR2
+public import CoreLean.DetPolymers
+public import CoreLean.FieldBoundsCongr
+public import CoreLean.GridDom1
+public import CoreLean.PermCov
+
+@[expose] public section
 
 /-! # The Hölder numbers over the pairs of a set under a correspondence of sites
 
@@ -31,15 +37,15 @@ namespace SiteCorr
 variable (C : SiteCorr Q Q')
 
 /-- **Every Hölder quotient of the second setting is one of the first** (see the module documentation). -/
-theorem holderTermsOn_sub (hL : S'.L = S.L) {ι : Type*} (j : ℕ) {U : Config N (SequenceAverages.N0 S)}
+theorem holderTermsOn_sub (hL : S'.L = S.L) {ι : Type*} (e : ι → ι) (j : ℕ) {U : Config N (SequenceAverages.N0 S)}
     {U' : Config N (SequenceAverages.N0 S')}
-    (hU : ∀ μ y, y ∈ Q' → y + CoreLean.unit _ μ ∈ Q' → U' μ y = U μ (C.ψ y)) (β : ℝ)
+    (hU : ∀ μ y, y ∈ Q' → y + CoreLean.unit _ μ ∈ Q' → U' μ y = U (C.σ μ) (C.ψ y)) (β : ℝ)
     (f : ι → Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin N) ℂ)
     (f' : ι → Site (SequenceAverages.N0 S') → Matrix (Fin N) (Fin N) ℂ)
     (P : ι → Site (SequenceAverages.N0 S) → Site (SequenceAverages.N0 S) → Prop)
     (P' : ι → Site (SequenceAverages.N0 S') → Site (SequenceAverages.N0 S') → Prop)
     (h : ∀ i y y', P' i y y' → Blocks.d1 y y' ≤ S'.L ^ j →
-      y ∈ Q' ∧ y' ∈ Q' ∧ P i (C.ψ y) (C.ψ y') ∧ f' i y = f i (C.ψ y) ∧ f' i y' = f i (C.ψ y'))
+      y ∈ Q' ∧ y' ∈ Q' ∧ P (e i) (C.ψ y) (C.ψ y') ∧ f' i y = f (e i) (C.ψ y) ∧ f' i y' = f (e i) (C.ψ y'))
     (hpath : ∀ i y y' γ, P' i y y' → Blocks.d1 y y' ≤ S'.L ^ j → IsShortest y y' γ →
       ∀ b ∈ γ, b.site ∈ Q' ∧ b.plus ∈ Q') :
     holderTermsOn S'.L j U' β f' P' ⊆ holderTermsOn S.L j U β f P := by
@@ -54,7 +60,7 @@ theorem holderTermsOn_sub (hL : S'.L = S.L) {ι : Type*} (j : ℕ) {U : Config N
     congr 1
     refine List.map_congr_left fun b hb => ?_
     exact val_bond C hU (hpth b hb).1 (hpth b hb).2
-  refine ⟨i, C.ψ y, C.ψ y', γ.map C.bond, hPψ, fun he => hne (C.injOn hyQ hyQ' he), ?_, ⟨hpm, ?_, ?_⟩, ?_⟩
+  refine ⟨e i, C.ψ y, C.ψ y', γ.map C.bond, hPψ, fun he => hne (C.injOn hyQ hyQ' he), ?_, ⟨hpm, ?_, ?_⟩, ?_⟩
   · rw [hd1, ← hL]; exact hd
   · rw [hpe, hγ.2.1]
   · rw [List.length_map, hγ.2.2, hd1]

@@ -5,8 +5,12 @@ normed ring with `‖1‖ = 1` (the linear maps of `𝔤^c`): if `‖E_c‖ ≤ 
 isometric inverse, `(Lq_c)⁻¹ = L³Ad_u⁻¹(I + E_c)⁻¹` and `‖(Lq_c)⁻¹‖ ≤ 2L³` (`q_inverse_bound`). The bound of `E_c`:
 `8L³‖A‖_c/r₀² ≤ ¼` for `‖A‖_c ≤ r₀²/(32L³)` (`E_small`).
 -/
-import CoreLean.TacticBase
-import Mathlib.Analysis.SpecificLimits.Normed
+module
+
+public import CoreLean.TacticBase
+public import Mathlib.Analysis.SpecificLimits.Normed
+
+@[expose] public section
 
 noncomputable section
 

@@ -1,8 +1,12 @@
-import CoreLean.RemRowsQuad
-import CoreLean.RemBondHypQuad
-import CoreLean.RemBprimeMem
-import CoreLean.RemRowsGauge
-import CoreLean.RemDtGauge
+module
+
+public import CoreLean.RemRowsQuad
+public import CoreLean.RemBondHypQuad
+public import CoreLean.RemBprimeMem
+public import CoreLean.RemRowsGauge
+public import CoreLean.RemDtGauge
+
+@[expose] public section
 
 /-! # `B'` at the central bond of a cube: values in `𝔤^c` and covariance
 
@@ -14,7 +18,7 @@ quadruple `Φ = Quad.move U v` and its transform `Φ^u` both in `𝔔(□, 0)`:
 * `B'(gA)(b₀(c₀))` is in `𝔤^c` for `A` with values in `𝔤^c` (`BprimeW_mem_central`), and
   `B'_{Φ^u}((gA)^w)(b₀(c₀)) = Ad_{w(b₀₋)}B'_Φ(gA)(b₀(c₀))` (`BprimeW_gauge_at`, `Dt_gauge_G`), for
   `(1 + K)‖gA‖ ≤ a₇`.
-* `central_Bprime_cube_gauge`, `AdF_smul`, `rows_quad_gauge`. -/
+* `central_Bprime_cube_gauge`, `AdF_smul_form`, `rows_quad_gauge`. -/
 
 open scoped Matrix.Norms.L2Operator
 
@@ -110,12 +114,6 @@ theorem central_Bprime_cube_gauge {N : ℕ} [NeZero N] (G : GaugeGroup N) (hGc :
   obtain rfl : c = c₀ := cb_injective hn he
   exact Dt_gauge_G hrM (fun z => hu _) H₁ H₂ _ hCs
 
-/-- `Ad_w(cA) = c·Ad_wA` on forms. -/
-lemma AdF_smul {N n : ℕ} (w : Site n → (Matrix (Fin N) (Fin N) ℂ)ˣ) (a : ℂ) (A : Form1 N n) :
-    AdF w (a • A) = a • AdF w A := by
-  funext μ z
-  simp only [AdF, Pi.smul_apply, Ad_smul]
-
 /-- **The data on the rows of `Z(σ)` are covariant** under a gauge transformation `u` with values in a connected `G`
 which keeps the quadruple admissible on `Y(σ)`: `𝔟(Φ^u; A^w) = Ad_u𝔟(Φ; A)` for `A` with values in `𝔤^c` and
 `(1 + K)‖gA‖ ≤ a₇`, `w = u ∘ ups_n`. -/
@@ -151,7 +149,7 @@ theorem rows_quad_gauge {N : ℕ} [NeZero N] (G : GaugeGroup N) (hGc : IsClosed 
   have hGC : ∀ x, u x ∈ G.complexified := fun x => AverageHolo.carrier_le_complexified G hGc hconn (hu x)
   have hgA : ∀ ν z, ((g : ℂ) • A) ν z ∈ G.lieC := fun ν z => (G.lieCSubmodule hG).smul_mem _ (hA ν z)
   have hsm : (g : ℂ) • AdF (u ∘ SFCov.ups (hS S) S.mT S.k n) A = AdF (u ∘ SFCov.ups (hS S) S.mT S.k n) ((g : ℂ) • A) :=
-    (AdF_smul _ _ _).symm
+    (CoreLean.RetainedUnit.AdF_smul_form _ _ _).symm
   funext cv
   show rowsQ S n mw hmw hC hG cset bset rM g ((Quad.move U v).gauge u) (AdF (u ∘ SFCov.ups (hS S) S.mT S.k n) A)
       cv.val = Ad (u (LayerBump.initialFine (walkSeq S n mw hmw hC) cv.val)) (rowsQ S n mw hmw hC hG cset bset rM g (Quad.move U v) A cv.val)

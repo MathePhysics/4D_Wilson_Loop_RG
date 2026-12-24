@@ -1,5 +1,10 @@
-import CoreLean.GridWalkTerm
-import CoreLean.GridPUL
+module
+
+public import CoreLean.GridGcube
+public import CoreLean.GridWalkTerm
+public import CoreLean.GridPUL
+
+@[expose] public section
 
 /-! # The scalar walk terms under grid maps
 
@@ -262,6 +267,46 @@ lemma sc_le_of_ballC {T : SeqDom} {hM : 12 ≤ T.L ^ T.mM} {hR : 12 * T.L ≤ T.
   push_cast at hρ
   linarith
 
+/-- **The scales of the local sequence of a cube of `𝒟` are at most those of the sequence**: its domains `Ω_i(□)` lie in `Ω_i`,
+for `i < j` since they lie in the ball of the radius `ρ₀` around the centre, which lies in `Ω_{j-1}` (`near_mem_prev`). -/
+lemma cubeSpec_sc_le {T : SeqDom} {hM : 12 ≤ T.L ^ T.mM} {hR : 12 * T.L ≤ T.R} {ΩD : Set (Tor (ellT T.L T.mT))}
+    (hD : GridDirichlet T hM hR ΩD) {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ T.mM) {q : Cube T hM hR}
+    (hq : (toDomainsDirichlet T hM hR hD).InD q) (hj : (q.1 : ℕ) ≤ T.k) (z : Site (SequenceAverages.N0 T)) :
+    ((cubeSpec T e m' 0 hme heM q.1 hj (cubeC hM hR (q := q))).toSeqDom).toDomSeq.sc z ≤ T.toDomSeq.sc z := by
+  set D := cubeSpec T e m' 0 hme heM q.1 hj (cubeC hM hR (q := q)) with hDdef
+  set i := (D.toSeqDom).toDomSeq.sc z with hi
+  rcases Nat.eq_zero_or_pos i with h0 | hpos
+  · omega
+  have hz : T.ef z ∈ D.Ωl i := (D.toSeqDom).toDomSeq.mem_sc z
+  rw [D.Ωl_of_ne (by omega)] at hz
+  have hz' : T.ef z ∈ D.tgt i := cellUnion_subset _ _ hz
+  refine (T.toDomSeq.mem_iff z i).1 ?_
+  show T.ef z ∈ T.Ω i
+  have hDj : D.j = (q.1 : ℕ) := rfl
+  rcases lt_trichotomy i D.j with h | h | h
+  · rw [D.tgt_lt h] at hz'
+    have hq' := inD_of_inDdir T hM hR hD hq
+    have hρ : D.ρ 0 + 3 * eta T.L T.k ≤ (((0 + 5 : ℕ) : ℝ) + 1) * sM T q.1 := WalkLocal.rho_zero_add_le hM hR hme heM (r := 0) hq'
+    have heta := eta_pos (k := T.k) T.Lpos
+    have hs := WalkLocal.sM_pos (S := T) (q.1 : ℕ)
+    have h1 := cubeSpec_rhoI_le (T := T) e m' 0 hme heM hj (cubeC hM hR (q := q)) i
+    have h2 : rhoI D i = D.ρ i := by simp [rhoI, h.le]
+    have h3 : dist (T.ef z) (cubeC hM hR (q := q)) ≤ 10 * sM T q.1 := by
+      have h4 : dist (T.ef z) (cubeC hM hR (q := q)) ≤ D.ρ i := hz'
+      rw [← h2] at h4
+      push_cast at hρ
+      linarith only [h4.trans h1, hρ, heta, hs]
+    exact T.toDomSeq.Ω_anti (show i ≤ (q.1 : ℕ) - 1 by omega) (WalkLocal.near_mem_prev hR (isWalkCube_of_InD hM hR hq') (by omega) h3)
+  · rw [h] at hz' ⊢
+    rw [D.tgt_eq] at hz'
+    exact hz'.2
+  · by_cases h5 : i = D.j + 1
+    · rw [h5] at hz' ⊢
+      rw [D.tgt_succ] at hz'
+      exact hz'.2
+    · rw [D.tgt_gt (by omega)] at hz'
+      exact absurd hz' (Set.notMem_empty _)
+
 /-- **The factor `h G h` of a cube of the walk under a grid map**, in the walk sequences: the transport on `X` carries
 `h_□G'_□h_□` to `h_{τ□}G'_{τ□}h_{τ□}`, for a cube of the level `n` of `𝒟` whose image belongs to `𝒟'`, with the box of
 the radius `ρ_B ≥ R_d + R, 3L^{m_w+n}` around the site below its centre in `X`, where the configurations are related by
@@ -288,7 +333,7 @@ theorem scalarF_transport (S S' : SeqDom) {n : ℕ} (hn : n < S.k) (hn' : n < S'
     (href : refSite (N := SequenceAverages.N0 (walkSeq S n mw hmw hC)) S.L mw q.1 q.2 ∈ X)
     (hci : ciSite (T := walkSeq S n mw hmw hC) (hM := hM) (hR := hR) q ∈ X) (ρB Rd R : ℕ)
     (hbig : ∀ w : Fin 4 → ℤ, (∀ i, |w i| ≤ (ρB : ℤ)) →
-      ofs (ciSite (T := walkSeq S n mw hmw hC) (hM := hM) (hR := hR) q) w ∈ X ∧ ∀ μ, U' μ (τ.map (ofs (ciSite (T := walkSeq S n mw hmw hC) (hM := hM) (hR := hR) q) w)) = U μ (ofs (ciSite (T := walkSeq S n mw hmw hC) (hM := hM) (hR := hR) q) w))
+      ofs (ciSite (T := walkSeq S n mw hmw hC) (hM := hM) (hR := hR) q) w ∈ X ∧ τ.CorrAt U U' (ofs (ciSite (T := walkSeq S n mw hmw hC) (hM := hM) (hR := hR) q) w))
     (hρB : (Rd : ℤ) + R ≤ ρB) (hpuq : ∀ z ∈ X, z ∈ enl q 0 → hWDir (walkSeq S' n mw hmw' hC') hM' hR' hD' (τ.cubeMap (hM' := hM') (hR' := hR') hk q)
       (τ.map z) = hWDir (walkSeq S n mw hmw hC) hM hR hD q z)
     (hNB : 4 * (ρB : ℤ) < (SequenceAverages.N0 (walkSeq S n mw hmw hC) : ℤ))
@@ -366,7 +411,7 @@ theorem scalarF_transport (S S' : SeqDom) {n : ℕ} (hn : n < S.k) (hn' : n < S'
     exact hpuq z hzX hze
   -- the local Green functions
   have hG := fun g => (Gcube_map τ hk hL rfl hme heM heM q (by omega) (by show (q.1 : ℕ) + 1 ≤ S.k; omega) hj hj' href hci U U'
-    (fun x hx i _ _ => hcorr x (hBX hx) i) hsmall hsmall' Rd R hRd hRR (fun w hw => hbig w fun i => (hw i).trans hρB)
+    (fun x hx i _ _ => hcorr x (hBX hx) i) hsmall hsmall' Rd R hRd hRR (cubeSpec_sc_le hD hme heM hq hj) (fun w hw => hbig w fun i => (hw i).trans hρB)
     (by omega) (by omega) hK hK' g).symm
   exact F_transport τ hBX hB' _ _ hsupp hsupp' hmap _ _ hG v
 
@@ -396,7 +441,7 @@ theorem scalarE_transport (S S' : SeqDom) {n : ℕ} (hn : n < S.k) (hn' : n < S'
     (href : refSite (N := SequenceAverages.N0 (walkSeq S n mw hmw hC)) S.L mw q.1 q.2 ∈ X)
     (hci : ciSite (T := walkSeq S n mw hmw hC) (hM := hM) (hR := hR) q ∈ X) (ρB Rd R : ℕ)
     (hbig : ∀ w : Fin 4 → ℤ, (∀ i, |w i| ≤ (ρB : ℤ)) →
-      ofs (ciSite (T := walkSeq S n mw hmw hC) (hM := hM) (hR := hR) q) w ∈ X ∧ ∀ μ, U' μ (τ.map (ofs (ciSite (T := walkSeq S n mw hmw hC) (hM := hM) (hR := hR) q) w)) = U μ (ofs (ciSite (T := walkSeq S n mw hmw hC) (hM := hM) (hR := hR) q) w))
+      ofs (ciSite (T := walkSeq S n mw hmw hC) (hM := hM) (hR := hR) q) w ∈ X ∧ τ.CorrAt U U' (ofs (ciSite (T := walkSeq S n mw hmw hC) (hM := hM) (hR := hR) q) w))
     (hρB : (Rd : ℤ) + R ≤ ρB) (hpuq : ∀ z ∈ X, z ∈ enl q 0 → hWDir (walkSeq S' n mw hmw' hC') hM' hR' hD' (τ.cubeMap (hM' := hM') (hR' := hR') hk q)
       (τ.map z) = hWDir (walkSeq S n mw hmw hC) hM hR hD q z)
     (hNB : 4 * (ρB : ℤ) < (SequenceAverages.N0 (walkSeq S n mw hmw hC) : ℤ))
@@ -472,7 +517,7 @@ theorem scalarE_transport (S S' : SeqDom) {n : ℕ} (hn : n < S.k) (hn' : n < S'
     exact hpuq z hzX hze
   -- the local Green functions
   have hG := fun g => (Gcube_map τ hk hL rfl hme heM heM q (by omega) (by show (q.1 : ℕ) + 1 ≤ S.k; omega) hj hj' href hci U U'
-    (fun x hx i _ _ => hcorr x (hBX hx) i) hsmall hsmall' Rd R hRd hRR (fun w hw => hbig w fun i => (hw i).trans hρB)
+    (fun x hx i _ _ => hcorr x (hBX hx) i) hsmall hsmall' Rd R hRd hRR (cubeSpec_sc_le hD hme heM hq hj) (fun w hw => hbig w fun i => (hw i).trans hρB)
     (by omega) (by omega) hK hK' g).symm
   -- the global operators at the sites of the ball
   have hP : ∀ f : Site (SequenceAverages.N0 (walkSeq S n mw hmw hC)) → Matrix (Fin N) (Fin N) ℂ,
@@ -483,7 +528,7 @@ theorem scalarE_transport (S S' : SeqDom) {n : ℕ} (hn : n < S.k) (hn' : n < S'
     rw [piD_apply, Set.preimage_univ, ite_eq_left_of_eq_true _ _ (eq_true (Set.mem_univ x))]
   have hoff : ∀ z ∈ ballC q ((cubeSpec (walkSeq S n mw hmw hC) e m' 0 hme heM q.1 hj (cubeC hM hR (q := q))).ρ 0),
       ∀ w : Fin 4 → ℤ, (∀ i, |w i| ≤ (R : ℤ)) → ofs z w ∈ X ∧
-        ∀ μ, U' μ (τ.map (ofs z w)) = U μ (ofs z w) := fun z hz w hw => by
+        τ.CorrAt U U' (ofs z w) := fun z hz w hw => by
     have hoz := fun μ => abs_vma_le_of_dist q hz hRd μ
     have e : ofs z w = ofs (ciSite (T := walkSeq S n mw hmw hC) (hM := hM) (hR := hR) q)
         ((fun μ => (z μ - ciSite (T := walkSeq S n mw hmw hC) (hM := hM) (hR := hR) q μ).valMinAbs) + w) := by
@@ -567,27 +612,36 @@ section Differences
 
 open LatticePaths
 
+/-- The difference `𝒟' ∈ {1, D_μ, D^*_μ}` with the direction `σ(μ)`. -/
+def permSel (σ : Equiv.Perm (Fin 4)) (𝒟' : Option (Bool × Fin 4)) : Option (Bool × Fin 4) := 𝒟'.map (Prod.map id σ)
+
 /-- **The differences `𝒟' ∈ {1, D_μ, D^*_μ}` at matching sites** read the configuration and the argument on the unit
 boxes. -/
-lemma diffSel_agree {N : ℕ} {S S' : SeqDom} {U : Config N (SequenceAverages.N0 S)}
+lemma diffSel_agreeP {N : ℕ} {σ : Equiv.Perm (Fin 4)} {S S' : SeqDom} {U : Config N (SequenceAverages.N0 S)}
     {U' : Config N (SequenceAverages.N0 S')} {z : Site (SequenceAverages.N0 S)} {z' : Site (SequenceAverages.N0 S')}
-    (hU : AgreeOn U U' z z' 1) {f : Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin N) ℂ}
+    (hU : AgreeP σ U U' z z' 1) {f : Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin N) ℂ}
     {f' : Site (SequenceAverages.N0 S') → Matrix (Fin N) (Fin N) ℂ}
-    (hf : ∀ v : Fin 4 → ℤ, (∀ i, |v i| ≤ 1) → f' (ofs z' v) = f (ofs z v)) (𝒟' : Option (Bool × Fin 4)) :
-    WalkFamilies.diffSel U' 𝒟' f' z' = WalkFamilies.diffSel U 𝒟' f z := by
+    (hf : ∀ v : Fin 4 → ℤ, (∀ i, |v i| ≤ 1) → f' (ofs z' (v ∘ σ.symm)) = f (ofs z v)) (𝒟' : Option (Bool × Fin 4)) :
+    WalkFamilies.diffSel U' (permSel σ 𝒟') f' z' = WalkFamilies.diffSel U 𝒟' f z := by
   have h0 : ∀ i, |(0 : Fin 4 → ℤ) i| ≤ 1 := fun i => by simp
-  have hf0 : f' z' = f z := by have := hf 0 h0; rwa [ofs_zero, ofs_zero] at this
+  have hz : (0 : Fin 4 → ℤ) ∘ σ.symm = 0 := rfl
+  have hf0 : f' z' = f z := by have := hf 0 h0; rwa [hz, ofs_zero, ofs_zero] at this
   rcases 𝒟' with _ | ⟨_ | _, μ⟩
   · exact hf0
   · have hp : ∀ i, |(Pi.single μ (1 : ℤ) : Fin 4 → ℤ) i| ≤ 1 := fun i => abs_single_le_one μ i (by simp)
-    have hU0 : U' μ z' = U μ z := by have := hU 0 (fun i => by simp) μ; rwa [ofs_zero, ofs_zero] at this
-    show Dfw 1 U' μ f' z' = Dfw 1 U μ f z
+    have hU0 : U' (σ μ) z' = U μ z := by have := hU 0 (fun i => by simp) μ; rwa [hz, ofs_zero, ofs_zero] at this
+    have h1 := hf _ hp
+    rw [single_comp_symm] at h1
+    show Dfw 1 U' (σ μ) f' z' = Dfw 1 U μ f z
     simp only [Dfw]
-    rw [add_unit_eq_ofs z μ, add_unit_eq_ofs z' μ, hU0, hf0, hf _ hp]
+    rw [add_unit_eq_ofs z μ, add_unit_eq_ofs z' (σ μ), hU0, hf0, h1]
   · have hm : ∀ i, |(Pi.single μ (-1 : ℤ) : Fin 4 → ℤ) i| ≤ 1 := fun i => abs_single_le_one μ i (by simp)
-    show Dbw 1 U' μ f' z' = Dbw 1 U μ f z
+    have h1 := hf _ hm
+    have h2 := hU _ (fun i => by have := hm i; omega) μ
+    rw [single_comp_symm] at h1 h2
+    show Dbw 1 U' (σ μ) f' z' = Dbw 1 U μ f z
     simp only [Dbw, Config.val, Bool.false_eq_true, ite_false]
-    rw [sub_unit_eq_ofs z μ, sub_unit_eq_ofs z' μ, hU _ (fun i => by have := hm i; omega) μ, hf0, hf _ hm]
+    rw [sub_unit_eq_ofs z μ, sub_unit_eq_ofs z' (σ μ), h2, hf0, h1]
 
 end Differences
 

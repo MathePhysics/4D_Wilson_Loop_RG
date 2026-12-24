@@ -7,8 +7,12 @@
 the torus. With the other two terms bounded as on the torus, `⟨f, Δ_𝖺f⟩ ≤ C_⋆𝗆`, and `eq:block-form-lower` follows from
 `block_form_lower` with the same `γ_b` (`block_form_dirichlet`).
 -/
-import CoreLean.BlockFormEnergy
-import CoreLean.TestField
+module
+
+public import CoreLean.BlockFormEnergy
+public import CoreLean.TestField
+
+@[expose] public section
 
 open scoped InnerProductSpace
 

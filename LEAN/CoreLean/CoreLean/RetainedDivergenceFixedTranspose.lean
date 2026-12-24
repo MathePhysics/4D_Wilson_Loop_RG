@@ -1,6 +1,10 @@
-import CoreLean.RetainedDivergenceFixedPointStatement
-import CoreLean.RetainedLandauDivergenceGauge
-import CoreLean.SFShellDecay
+module
+
+public import CoreLean.RetainedDivergenceFixedPointStatement
+public import CoreLean.RetainedLandauDivergenceGauge
+public import CoreLean.SFShellDecay
+
+@[expose] public section
 
 /-! The retained Landau lift transposed onto a divergence source. -/
 

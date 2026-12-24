@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.LogNormalisation
-import CoreLean.WilsonLoop.Core.OneLoopCosets
+module
+
+public import CoreLean.WilsonLoop.Core.LogNormalisation
+public import CoreLean.WilsonLoop.Core.OneLoopCosets
+
+@[expose] public section
 
 /-!
 # The normalisation of a step on the Bloch cosets

@@ -1,6 +1,10 @@
-import Mathlib.Analysis.InnerProductSpace.Adjoint
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Isotypic
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Transport
+module
+
+public import Mathlib.Analysis.InnerProductSpace.Adjoint
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Isotypic
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Transport
+
+@[expose] public section
 
 /-!
 # Unitary representations on inner product spaces

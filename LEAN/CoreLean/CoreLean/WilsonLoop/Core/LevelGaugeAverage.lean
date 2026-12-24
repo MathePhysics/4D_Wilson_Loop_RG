@@ -1,11 +1,15 @@
-import CoreLean.RelativeAverageGaugeDir
-import CoreLean.RetainedUnitForm
-import CoreLean.RetainedUnitPairSum
-import CoreLean.SFCovariance
-import CoreLean.WilsonLoop.Core.AverageTranslation
-import CoreLean.WilsonLoop.Core.LevelOperators
-import CoreLean.WilsonLoop.Core.SequenceMeanTransports
-import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PiLpBlockSum
+module
+
+public import CoreLean.RelativeAverageGaugeDir
+public import CoreLean.RetainedUnitForm
+public import CoreLean.RetainedUnitPairSum
+public import CoreLean.SFCovariance
+public import CoreLean.WilsonLoop.Core.AverageTranslation
+public import CoreLean.WilsonLoop.Core.LevelOperators
+public import CoreLean.WilsonLoop.Core.SequenceMeanTransports
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PiLpBlockSum
+
+@[expose] public section
 
 /-!
 # The coarse gauge averages of the levels

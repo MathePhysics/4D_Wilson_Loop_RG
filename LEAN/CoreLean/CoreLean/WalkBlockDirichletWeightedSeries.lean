@@ -1,6 +1,10 @@
-import CoreLean.WalkBlockDirichletNorm
-import CoreLean.WalksSeriesKer
-import CoreLean.NeumannSeries
+module
+
+public import CoreLean.WalkBlockDirichletNorm
+public import CoreLean.WalksSeriesKer
+public import CoreLean.NeumannSeries
+
+@[expose] public section
 
 /-! The weighted operator kernel and the Dirichlet block Neumann series. -/
 

@@ -1,10 +1,14 @@
-import CoreLean.RetainedFluctuationJacobian
-import CoreLean.PairConcrete
-import CoreLean.RetainedLandauOperatorsFinal
-import CoreLean.RetainedLandauBox
-import CoreLean.UnitFormTrivial
-import CoreLean.CoarseTwoLayers
-import CoreLean.RetainedUnitLinearisingStep
+module
+
+public import CoreLean.RetainedFluctuationJacobian
+public import CoreLean.PairConcrete
+public import CoreLean.RetainedLandauOperatorsFinal
+public import CoreLean.RetainedLandauBox
+public import CoreLean.UnitFormTrivial
+public import CoreLean.CoarseTwoLayers
+public import CoreLean.RetainedUnitLinearisingStep
+
+@[expose] public section
 
 /-!
 # `def:unit-form`, `lem:unit-form-trivial`
@@ -299,12 +303,6 @@ theorem dirichletG1Operator_zero (S : SeqDom) (ΩD : Set (Tor (ellT S.L S.mT))) 
 
 /-! ### Reality at the trivial pair -/
 
-include hG in
-omit [NeZero N] in
-lemma sum_mem_lie {ι : Type*} (s : Finset ι) {f : ι → Matrix (Fin N) (Fin N) ℂ} (hf : ∀ i ∈ s, f i ∈ G.lie) :
-    ∑ i ∈ s, f i ∈ G.lie :=
-  Finset.sum_induction f (· ∈ G.lie) (fun a b ha hb => hG.add_mem _ ha _ hb) G.zero_mem_lie hf
-
 omit [NeZero N] in
 lemma bondL_mem_lie {n : ℕ} [NeZero n] (b : Bond n) {B : Fin 4 → Site n → Matrix (Fin N) (Fin N) ℂ}
     (hB : ∀ μ z, B μ z ∈ G.lie) : RelativeAverage.bondL b B ∈ G.lie := by
@@ -341,7 +339,7 @@ lemma Qlin_oneC_mem_lie {n : ℕ} [NeZero n] (y : Site n) (μ : Fin 4) (h : ℕ)
   simp only [RelativeAverage.TsumL, ContinuousLinearMap.smul_apply, ContinuousLinearMap.coe_sum', Finset.sum_apply]
   have e2 : ((((2 * h + 1 : ℕ) : ℂ) ^ 4)⁻¹ : ℂ) = (((((2 * h + 1 : ℕ) : ℝ) ^ 4)⁻¹ : ℝ) : ℂ) := by push_cast; rfl
   rw [e2]
-  exact G.smul_mem_lie (sum_mem_lie hG _ fun x _ => BsumL_mem_lie hG _ hB) _
+  exact G.smul_mem_lie (CoreLean.GaugeGroup.LieInput.sum_mem hG _ fun x _ => BsumL_mem_lie hG _ hB) _
 
 include hG in
 omit [NeZero N] in
@@ -360,12 +358,6 @@ omit [NeZero N] in
 lemma Qseq_oneC_mem_lie (S : SeqDom) {A : Form1 N (SequenceAverages.N0 S)} (hA : ∀ μ z, A μ z ∈ G.lie)
     (c : SequenceIndex.LBond S) : Qseq S (fun _ => True) logM RelativeAverage.oneC A c ∈ G.lie :=
   Qcomp_oneC_mem_lie hG _ _ _ hA _ _ _
-
-omit [NeZero N] in
-lemma wpair_herm_im {ι : Type*} [Fintype ι] (r : ι → ℝ) (u v : ι → Matrix (Fin N) (Fin N) ℂ)
-    (hu : ∀ i, (u i)ᴴ = u i) (hv : ∀ i, (v i)ᴴ = v i) : (ConcretePairing.wpair (fun i => (r i : ℂ)) u v).im = 0 := by
-  simp only [ConcretePairing.wpair_apply, Complex.im_sum, Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im,
-    fun i => SFBounds.ntr_herm_im (hu i) (hv i), mul_zero, zero_mul, add_zero, Finset.sum_const_zero]
 
 omit [NeZero N] in
 lemma Dfw_oneC_herm {n : ℕ} [NeZero n] (r : ℝ) (μ : Fin 4) {f : Site n → Matrix (Fin N) (Fin N) ℂ}
@@ -511,33 +503,19 @@ theorem DeltaAD_oneC_pair_im (S : SeqDom) (ΩD : Set (Tor (ellT S.L S.mT)))
         ConcretePairing.wpair (fun _ => (((SequenceAverages.a0 S) ^ 4 : ℝ) : ℂ)) := by
       rw [SequenceOperators.pairForm0]; congr 1; funext; push_cast; rfl
     rw [e]
-    exact wpair_herm_im _ _ _ (RsD_oneC_herm hG S ΩD hInv _ (Ds1_oneC_herm _ hvH))
+    exact CoreLean.BlockFormDirichlet.wpair_real _ _ _ (RsD_oneC_herm hG S ΩD hInv _ (Ds1_oneC_herm _ hvH))
       (Ds1_oneC_herm _ huH)
   have t3 : (SequenceIndex.pairLB S N (ConcretePairing.mulW
       (fun c : SequenceIndex.LBond S => (1 : ℂ) * (((c.ac : ℝ) : ℂ) ^ 2)⁻¹)
       (Qseq S (fun _ => True) logM RelativeAverage.oneC v)) (Qseq S (fun _ => True) logM RelativeAverage.oneC u)).im
       = 0 := by
     change (ConcretePairing.wpair (fun c : SequenceIndex.LBond S => ((c.ac ^ 4 : ℝ) : ℂ)) _ _).im = 0
-    refine wpair_herm_im _ _ _ (fun c => ?_) hQu
+    refine CoreLean.BlockFormDirichlet.wpair_real _ _ _ (fun c => ?_) hQu
     change ((1 * (((c.ac : ℝ) : ℂ) ^ 2)⁻¹) • Qseq S (fun _ => True) logM RelativeAverage.oneC v c)ᴴ = _
     rw [Matrix.conjTranspose_smul, hQv c]
     congr 1
     simp [Complex.conj_ofReal]
   rw [t1, t2, t3]; norm_num
-
-omit [NeZero N] in
-/-- The real and imaginary parts are unique: `X + iY = Z` with `X`, `Y`, `Z` hermitian forces `Y = 0`. -/
-lemma herm_im_zero {X Y Z : Matrix (Fin N) (Fin N) ℂ} (hX : Xᴴ = X) (hY : Yᴴ = Y) (hZ : Zᴴ = Z)
-    (h : X + Complex.I • Y = Z) : Y = 0 := by
-  have h' := congrArg Matrix.conjTranspose h
-  rw [Matrix.conjTranspose_add, Matrix.conjTranspose_smul, hX, hY, hZ, Complex.star_def, Complex.conj_I] at h'
-  have h2 : (2 * Complex.I) • Y = 0 := by
-    have := congrArg₂ (· - ·) h h'
-    simp only [sub_self] at this
-    rw [← this, mul_smul, two_smul]; simp only [neg_smul]; abel
-  rcases smul_eq_zero.mp h2 with h3 | h3
-  · exact absurd h3 (mul_ne_zero two_ne_zero Complex.I_ne_zero)
-  · exact h3
 
 lemma piF1_mem_lie {n : ℕ} [NeZero n] (D : Set (Site n)) {v : Form1 N n} (hv : ∀ i z, v i z ∈ G.lie) :
     ∀ i z, piF1 hG D v i z ∈ G.lie := by
@@ -638,7 +616,7 @@ theorem L_oneC_mem_lie (S : SeqDom) (ΩD : Set (Tor (ellT S.L S.mT)))
     rw [hxuv, map_add, map_smul, Pi.add_apply, Pi.smul_apply,
       RelativeAverage.piProj_self hG hC,
       RelativeAverage.piProj_self hG (GaugeGroup.lie_subset_lieC (hμ p.val))] at h
-    exact herm_im_zero hYu.1 hYv.1 (hμ p.val).1 h
+    exact CoreLean.SFBounds.herm_decomp_unique hYu.1 hYv.1 (hμ p.val).1 h
   -- the imaginary part vanishes, by the invertibility of the layer kernel
   have hmem : ∀ p : R, flat ((((p.val.ac ^ 3 : ℝ)) : ℂ) • v' p.val) ∈ lieCE hG := fun p =>
     (mem_lieCE hG).mpr ((GaugeGroup.mem_lieCSubmodule hG).mp ((GaugeGroup.lieCSubmodule hG).smul_mem _
@@ -2155,49 +2133,13 @@ lemma parent_mem_O (S : SeqDom) {n : ℕ} (hn : n < S.k) (z : Site (nn (hS S) S.
   rw [← h2.trans h1.symm] at hyΩ
   exact hyΩ
 
-/-- **The parent of `z + e_κ`** is the parent `w` of `z` or `w + e_κ`. -/
-lemma parent_add_unit (S : SeqDom) {n : ℕ} (hn : n < S.k) (z : Site (nn (hS S) S.mT S.k n)) (κ : Fin 4) :
-    RetainedInteriorParentChain.parent S n (z + unit _ κ) = RetainedInteriorParentChain.parent S n z ∨
-      RetainedInteriorParentChain.parent S n (z + unit _ κ) =
-        RetainedInteriorParentChain.parent S n z + unit _ κ := by
-  set w := RetainedInteriorParentChain.parent S n z with hw
-  set d := offP (hS S) (RetainedGauge.parentCoordinate S n z) with hd
-  have hz : z = ofs (up (hS S) S.mT S.k n w) d := RetainedGauge.parentCoordinate_eq_ofs S hn z
-  have hdM : AxialReference.InM (hS S) d := offP_inM _ _
-  by_cases hκ : d κ < hS S
-  · left
-    have hd' : AxialReference.InM (hS S) (d + Pi.single κ 1) := fun σ => by
-      by_cases hσ : σ = κ
-      · subst hσ; simp; have := hdM σ; omega
-      · simp [Pi.single_apply, hσ]; exact hdM σ
-    rw [hz, ← one_smul ℤ (unit _ κ), ← ofs_add_single]
-    exact RetainedGauge.parent_of_child S hn w _ hd'
-  · right
-    have hκ' : d κ = hS S := by have := hdM κ; omega
-    set d' := d - Pi.single κ (2 * (hS S : ℤ)) with hd'def
-    have hd' : AxialReference.InM (hS S) d' := fun σ => by
-      by_cases hσ : σ = κ
-      · subst hσ; simp [hd'def, hκ']; omega
-      · simp [hd'def, Pi.single_apply, hσ]; exact hdM σ
-    have e : z + unit _ κ = ofs (up (hS S) S.mT S.k n (w + unit _ κ)) d' := by
-      rw [hz, RetainedUnit.up_add_unit S hn w κ]
-      have : d = d' + Pi.single κ (2 * (hS S : ℤ)) := by simp [hd'def]
-      rw [this, ofs_add_single]
-      unfold ofs
-      funext σ
-      by_cases hσ : σ = κ
-      · subst hσ; simp [unit]; push_cast; ring
-      · simp [unit, Pi.single_apply, hσ]
-    rw [e]
-    exact RetainedGauge.parent_of_child S hn _ _ hd'
-
 /-- **A bond of `𝖻(𝒪)` starts in the block of the first end of a bond of `𝖼(𝒪)` of its direction.** -/
 lemma bO_parent_cO (S : SeqDom) {n : ℕ} (hn : n < S.k) {κ : Fin 4} {z : Site (nn (hS S) S.mT S.k n)}
     (hb : (κ, z) ∈ bO S n) : (κ, RetainedInteriorParentChain.parent S n z) ∈ cO S n := by
   rcases hb with hb | hb
   · exact Or.inl (parent_mem_O S hn z hb)
   · have h := parent_mem_O S hn _ hb
-    rcases parent_add_unit S hn z κ with e | e
+    rcases CoreLean.RetainedInteriorParentChain.parent_neighbour S hn z κ with e | e
     · exact Or.inl (e ▸ h)
     · exact Or.inr (e ▸ h)
 
@@ -2771,11 +2713,6 @@ lemma Bbar_flat {n : ℕ} [NeZero n] (B : Form1 N n) (y : Site n) (h : ℕ) (x :
     ContinuousLinearMap.coe_sum', Finset.sum_apply, RelativeAverage.bsG]
   push_cast; rfl
 
-lemma stair_offP_zero {n : ℕ} [NeZero n] (y : Site n) : ∀ (l : List (Fin 4)) (o : Fin 4 → ℤ),
-    stair y (0 : Fin 4 → ℤ) l o = []
-  | [], _ => rfl
-  | μ :: l, o => by simp [stair, segZ, seg, stair_offP_zero y l]
-
 /-- **The bound on the means**: `Σ_{w}Σ_x‖B̄(flat ∘ B)(w, x)‖² ≤ N re𝐆^{(2)}(B)`, the sum over the blocks at the ends of
 `𝖼(𝒪)`, for `B` with values in `𝔤` vanishing off `𝖻(𝒪)`, when `Ω_{n+2} = ∅`. -/
 lemma SBb_total [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (S : SeqDom) {n : ℕ} (hn : n < S.k)
@@ -2794,14 +2731,14 @@ lemma SBb_total [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (S : SeqDom) {n 
       simp only [hBt, ContinuousLinearMap.smul_apply, ContinuousLinearMap.coe_sum', Finset.sum_apply]
       rw [show (((RelativeAverage.nG (hS S) x : ℂ))⁻¹) = ((((RelativeAverage.nG (hS S) x : ℝ))⁻¹ : ℝ) : ℂ) by
         push_cast; rfl]
-      exact G.smul_mem_lie (sum_mem_lie hG _ fun i _ => BsumL_mem_lie hG _ hB) _
+      exact G.smul_mem_lie (CoreLean.GaugeGroup.LieInput.sum_mem hG _ fun i _ => BsumL_mem_lie hG _ hB) _
     exact hmem.1
   have hoff : ∀ w, levelPoint S (n + 1) w ∉ S.Ω (n + 1) → ∀ x, Bt w x = 0 := fun w hw x => by
     have := Bbar_zero_off_O S hn (fun σ z => flat (B σ z)) (fun σ z hz => by rw [hB0 σ z hz, map_zero]) hw x
     rw [Bbar_flat] at this
     exact flat.injective (this.trans (map_zero _).symm)
   have hctr : ∀ w x, offP (hS S) x = 0 → Bt w x = 0 := fun w x hx => by
-    simp only [hBt, RelativeAverage.bsG, hx, stair_offP_zero, RelativeAverage.BsumL, List.map_nil, List.sum_nil,
+    simp only [hBt, RelativeAverage.bsG, hx, CoreLean.RetainedGauge.stair_at_zero, RelativeAverage.BsumL, List.map_nil, List.sum_nil,
       Finset.sum_const_zero, smul_zero, ContinuousLinearMap.zero_apply]
   -- `re𝐆^{(2)}` as the sum over the points of `𝒪`
   have hG2 : (G2 S n RelativeAverage.oneC B).re =

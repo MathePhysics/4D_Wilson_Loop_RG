@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.ExactDecompositionProof
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlock
+module
+
+public import CoreLean.WilsonLoop.Core.ExactDecompositionProof
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlock
+
+@[expose] public section
 
 /-!
 # The functionals of the levels on the Bloch cosets, and the terms of the current

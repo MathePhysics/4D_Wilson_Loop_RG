@@ -1,4 +1,8 @@
-import CoreLean.SA1f
+module
+
+public import CoreLean.SA1f
+
+@[expose] public section
 
 /-! # `lem:space-admissible`, SA2a: sites of a union of cubes of a grid
 

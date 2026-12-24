@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.Core.NewDataConstant
-import CoreLean.WilsonLoop.Core.StepCoordinatePoint
-import CoreLean.WilsonLoop.Core.StepLocalisationField
+module
+
+public import CoreLean.WilsonLoop.Core.NewDataConstant
+public import CoreLean.WilsonLoop.Core.StepCoordinatePoint
+public import CoreLean.WilsonLoop.Core.StepLocalisationField
+
+@[expose] public section
 
 /-!
 # The numbers of the localisation expansion and the existence of its field

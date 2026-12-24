@@ -11,7 +11,11 @@ factor `e^{-(7/8)δd(·, y')}`, gives the bound of `D^*_{𝐔,ν}F` with the fac
 * `bw_of_fw_hs`, `bw_of_fw_nsq`: the transfer of a pointwise bound, for a matrix and for a family;
 * `Gp_second_bw_torus`, `Gs_second_bw_torus`.
 -/
-import CoreLean.SFHolderBw
+module
+
+public import CoreLean.SFHolderBw
+
+@[expose] public section
 
 open Finset Matrix
 open scoped Matrix.Norms.L2Operator

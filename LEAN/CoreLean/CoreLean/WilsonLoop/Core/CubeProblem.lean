@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.MinimiserExistence
-import CoreLean.WilsonLoop.Core.CubeUnion
+module
+
+public import CoreLean.WilsonLoop.Core.MinimiserExistence
+public import CoreLean.WilsonLoop.Core.CubeUnion
+
+@[expose] public section
 
 /-!
 # The straight extension and the variational problem of a cube

@@ -1,4 +1,8 @@
-import CoreLean.GridLocalOp
+module
+
+public import CoreLean.GridHess
+
+@[expose] public section
 
 /-! # The blocks of the local sequences of the cubes under grid maps
 
@@ -30,7 +34,8 @@ theorem GridMap.local_block_agree (τ : GridMap T T' n X) (hk : T'.k = T.k) (hL 
     {x : Site (SequenceAverages.N0 T)} (hx : x ∈ X)
     (hsc : (D'.toSeqDom).toDomSeq.sc (τ.map x) = (D.toSeqDom).toDomSeq.sc x)
     (hscn : (D.toSeqDom).toDomSeq.sc x ≤ T.mM + n + 1) (R : ℕ)
-    (hbox : ∀ w : Fin 4 → ℤ, (∀ i, |w i| ≤ (R : ℤ)) → ofs x w ∈ X ∧ ∀ μ, U' μ (τ.map (ofs x w)) = U μ (ofs x w))
+    (hscT : ∀ z, (D.toSeqDom).toDomSeq.sc z ≤ T.toDomSeq.sc z)
+    (hbox : ∀ w : Fin 4 → ℤ, (∀ i, |w i| ≤ (R : ℤ)) → ofs x w ∈ X ∧ τ.CorrAt U U' (ofs x w))
     (hR : 2 * (half T.L ((D.toSeqDom).toDomSeq.sc x) : ℤ) +
       (radW (SequenceAverages.hS T) ((D.toSeqDom).toDomSeq.sc x) : ℤ) + 1 ≤ (R : ℤ))
     (hRN : 4 * (R : ℤ) < (SequenceAverages.N0 T : ℤ)) (hRN' : 4 * (R : ℤ) < (SequenceAverages.N0 T' : ℤ)) :
@@ -38,9 +43,10 @@ theorem GridMap.local_block_agree (τ : GridMap T T' n X) (hk : T'.k = T.k) (hL 
       SFBounds.Wf D'.toSeqDom U' (bc (D'.toSeqDom).toDomSeq (τ.map x)) (τ.map x) = SFBounds.Wf D.toSeqDom U (bc (D.toSeqDom).toDomSeq x) x ∧
       ∀ w : Fin 4 → ℤ, (∀ i, |w i| ≤ (half T.L ((D.toSeqDom).toDomSeq.sc x) : ℤ)) →
         ofs (bc (D.toSeqDom).toDomSeq x) w ∈ X ∧
-        τ.map (ofs (bc (D.toSeqDom).toDomSeq x) w) = ofs (τ.map (bc (D.toSeqDom).toDomSeq x)) w ∧
-        (∀ μ, U' μ (τ.map (ofs (bc (D.toSeqDom).toDomSeq x) w)) = U μ (ofs (bc (D.toSeqDom).toDomSeq x) w)) ∧
-        SFBounds.Wf D'.toSeqDom U' (bc (D'.toSeqDom).toDomSeq (τ.map x)) (ofs (bc (D'.toSeqDom).toDomSeq (τ.map x)) w) =
+        τ.map (ofs (bc (D.toSeqDom).toDomSeq x) w) = ofs (τ.map (bc (D.toSeqDom).toDomSeq x)) (w ∘ τ.σ.symm) ∧
+        τ.CorrAt U U' (ofs (bc (D.toSeqDom).toDomSeq x) w) ∧
+        SFBounds.Wf D'.toSeqDom U' (bc (D'.toSeqDom).toDomSeq (τ.map x))
+            (ofs (bc (D'.toSeqDom).toDomSeq (τ.map x)) (w ∘ τ.σ.symm)) =
           SFBounds.Wf D.toSeqDom U (bc (D.toSeqDom).toDomSeq x) (ofs (bc (D.toSeqDom).toDomSeq x) w) := by
   set j' := (D.toSeqDom).toDomSeq.sc x with hj'
   have hodd : 2 * half T.L j' + 1 = T.L ^ j' := two_half_add_one T.L_odd _
@@ -73,36 +79,53 @@ theorem GridMap.local_block_agree (τ : GridMap T T' n X) (hk : T'.k = T.k) (hL 
       have := hw i
       exact (abs_add_le _ _).trans (by omega)
   have hboxb : ∀ w : Fin 4 → ℤ, (∀ i, |w i| ≤ (R : ℤ) - half T.L j') →
-      ofs b w ∈ X ∧ ∀ μ, U' μ (τ.map (ofs b w)) = U μ (ofs b w) := fun w hw => by
+      ofs b w ∈ X ∧ τ.CorrAt U U' (ofs b w) := fun w hw => by
     rw [hbco, ofs_ofs]
     exact hbox (o + w) (hob2 w hw)
   have hsmb : ∀ w : Fin 4 → ℤ, (∀ i, |w i| ≤ (R : ℤ) - half T.L j') →
       (∀ i, 2 * |w i| < (SequenceAverages.N0 T : ℤ)) ∧ ∀ i, 2 * |w i| < (SequenceAverages.N0 T' : ℤ) := fun w hw =>
     ⟨fun i => by have := hw i; have := abs_nonneg (w i); omega,
       fun i => by have := hw i; have := abs_nonneg (w i); omega⟩
-  have hA : AgreeOn U U' b (τ.map b) (radW (SequenceAverages.hS T) j') :=
-    τ.agreeOn_of_box hbcX (fun w hw => hboxb w fun i => by have := hw i; omega) (by omega) (by omega)
+  have hA : AgreeP τ.σ U U' b (τ.map b) (radW (SequenceAverages.hS T) j') :=
+    τ.agreeP_of_box hbcX (fun w hw => hboxb w fun i => by have := hw i; omega) (by omega) (by omega)
   have hscb : (D.toSeqDom).toDomSeq.sc b = j' := sc_bc _ x
   have hlat : InLat T.L ((D.toSeqDom).toDomSeq.sc b) b := inLat_bc (S := (D.toSeqDom).toDomSeq) x
   have hkb : (D.toSeqDom).toDomSeq.sc b ≤ T.k := (D.toSeqDom).toDomSeq.sc_le b
   have hkb' : (D.toSeqDom).toDomSeq.sc b ≤ T'.k := by rw [hk]; exact hkb
-  have hA' : AgreeOn U U' b (τ.map b) (radW (SequenceAverages.hS T) ((D.toSeqDom).toDomSeq.sc b)) := by
+  have hA' : AgreeP τ.σ U U' b (τ.map b) (radW (SequenceAverages.hS T) ((D.toSeqDom).toDomSeq.sc b)) := by
     rw [hscb]; exact hA
   have hscy : (D'.toSeqDom).toDomSeq.sc (bc (D'.toSeqDom).toDomSeq (τ.map x)) = (D.toSeqDom).toDomSeq.sc b :=
     (sc_bc _ _).trans (hsc.trans hscb.symm)
   have hlaty := inLat_bc (S := (D'.toSeqDom).toDomSeq) (τ.map x)
-  have hAy : AgreeOn U U' b (bc (D'.toSeqDom).toDomSeq (τ.map x)) (radW (SequenceAverages.hS T) ((D.toSeqDom).toDomSeq.sc b)) :=
-    fun w hw μ => (congrArg (U' μ) (congrArg (fun a => ofs a w) hbc)).trans (hA' w hw μ)
+  have hAy : AgreeP τ.σ U U' b (bc (D'.toSeqDom).toDomSeq (τ.map x)) (radW (SequenceAverages.hS T) ((D.toSeqDom).toDomSeq.sc b)) :=
+    fun w hw μ => (congrArg (U' (τ.σ μ)) (congrArg (fun a => ofs a (w ∘ τ.σ.symm)) hbc)).trans (hA' w hw μ)
+  have hgb : τ.σ = 1 ∨ ∀ w : Fin 4 → ℤ, (∀ i, |w i| ≤ (half T.L ((D.toSeqDom).toDomSeq.sc b) : ℤ)) →
+      SGood T U (ofs b w) ((D.toSeqDom).toDomSeq.sc b) := by
+    refine or_iff_not_imp_left.2 fun hσ w hw => ?_
+    rw [hscb] at hw ⊢
+    exact (((hboxb w fun i => (hw i).trans (by omega)).2.2).resolve_left hσ).sgood
+      ((sc_ofs_bc (D.toSeqDom).toDomSeq x w hw).symm.le.trans ((hscT _).trans (Nat.le_succ _)))
+      fun l hl v hv => by
+        have h4 : (radL (SequenceAverages.hS T) l (4 * SequenceAverages.hS T + 1) : ℤ) ≤ (radW (SequenceAverages.hS T) j' : ℤ) := by
+          exact_mod_cast radL_le_radW _ hl
+        rw [ofs_ofs]
+        refine (hboxb _ fun i => ?_).1
+        have h1 := abs_add_le (w i) (v i)
+        have h2 := hw i
+        have h3 := hv i
+        rw [Pi.add_apply]
+        omega
   have hWx : SFBounds.Wf D'.toSeqDom U' (bc (D'.toSeqDom).toDomSeq (τ.map x)) (τ.map x) = SFBounds.Wf D.toSeqDom U b x :=
-    Wf_agree D.toSeqDom D'.toSeqDom hL U U' hscy hkb hkb' hlat hlaty
-      (fun ν => (congrArg (fun t => (τ.map x ν - t).valMinAbs) (congrFun hbc ν)).trans
-        (τ.valMinAbs_sub hx hbcX ν)) hAy
+    Wf_agreeP D.toSeqDom D'.toSeqDom hL U U' hscy hkb hkb' hlat hlaty
+      (fun ν => (congrArg (fun t => (τ.map x (τ.σ ν) - t).valMinAbs) (congrFun hbc (τ.σ ν))).trans
+        (τ.valMinAbs_sub hx hbcX ν)) hAy hgb
   refine ⟨hbcX, hbc, hWx, fun w hw => ?_⟩
   have hw' : ∀ i, |w i| ≤ (R : ℤ) - half T.L j' := fun i => by have := hw i; omega
   have hz := hboxb w hw'
   refine ⟨hz.1, τ.map_ofs hbcX hz.1 (hsmb w hw').1 (hsmb w hw').2, hz.2, ?_⟩
-  exact Wf_agree D.toSeqDom D'.toSeqDom hL U U' hscy hkb hkb' hlat hlaty
-    (fun ν => (vma_ofs_sub _ w (hsmb w hw').2 ν).trans (vma_ofs_sub _ w (hsmb w hw').1 ν).symm) hAy
+  exact Wf_agreeP D.toSeqDom D'.toSeqDom hL U U' hscy hkb hkb' hlat hlaty
+    (fun ν => ((vma_ofs_sub _ (w ∘ τ.σ.symm) (fun i => (hsmb w hw').2 _) (τ.σ ν)).trans
+      (congrArg w (τ.σ.symm_apply_apply ν))).trans (vma_ofs_sub _ w (hsmb w hw').1 ν).symm) hAy hgb
 
 end LocalBlocks
 
@@ -128,13 +151,14 @@ theorem GridMap.local_Qsd_pt [NeZero N] (τ : GridMap T T' n X) (hk : T'.k = T.k
     (f' : Site (SequenceAverages.N0 T') → Matrix (Fin N) (Fin N) ℂ) {x : Site (SequenceAverages.N0 T)} (hx : x ∈ X)
     (hsc : (D'.toSeqDom).toDomSeq.sc (τ.map x) = (D.toSeqDom).toDomSeq.sc x)
     (hscn : (D.toSeqDom).toDomSeq.sc x ≤ T.mM + n + 1) (R : ℕ)
-    (hbox : ∀ w : Fin 4 → ℤ, (∀ i, |w i| ≤ (R : ℤ)) → ofs x w ∈ X ∧ ∀ μ, U' μ (τ.map (ofs x w)) = U μ (ofs x w))
+    (hscT : ∀ z, (D.toSeqDom).toDomSeq.sc z ≤ T.toDomSeq.sc z)
+    (hbox : ∀ w : Fin 4 → ℤ, (∀ i, |w i| ≤ (R : ℤ)) → ofs x w ∈ X ∧ τ.CorrAt U U' (ofs x w))
     (hR : 2 * (half T.L ((D.toSeqDom).toDomSeq.sc x) : ℤ) +
       (radW (SequenceAverages.hS T) ((D.toSeqDom).toDomSeq.sc x) : ℤ) + 1 ≤ (R : ℤ))
     (hRN : 4 * (R : ℤ) < (SequenceAverages.N0 T : ℤ)) (hRN' : 4 * (R : ℤ) < (SequenceAverages.N0 T' : ℤ))
     (hf : f' (τ.map (bc (D.toSeqDom).toDomSeq x)) = f (bc (D.toSeqDom).toDomSeq x)) :
     Qsd D'.toSeqDom U' f' (τ.map x) = Qsd D.toSeqDom U f x := by
-  obtain ⟨-, hbc, hWx, -⟩ := τ.local_block_agree hk hL D D' U U' hx hsc hscn R hbox hR hRN hRN'
+  obtain ⟨-, hbc, hWx, -⟩ := τ.local_block_agree hk hL D D' U U' hx hsc hscn R hscT hbox hR hRN hRN'
   calc Qsd D'.toSeqDom U' f' (τ.map x)
       = Ad (SFBounds.Wf D'.toSeqDom U' (bc (D'.toSeqDom).toDomSeq (τ.map x)) (τ.map x))⁻¹
           (f' (bc (D'.toSeqDom).toDomSeq (τ.map x))) := Qsd_apply D'.toSeqDom U' f' (τ.map x)
@@ -149,7 +173,8 @@ theorem GridMap.local_Qd_pt [NeZero N] (τ : GridMap T T' n X) (hk : T'.k = T.k)
     (g' : Site (SequenceAverages.N0 T') → Matrix (Fin N) (Fin N) ℂ) {y : Site (SequenceAverages.N0 T)} (hy : y ∈ X)
     (hsc : (D'.toSeqDom).toDomSeq.sc (τ.map y) = (D.toSeqDom).toDomSeq.sc y)
     (hscn : (D.toSeqDom).toDomSeq.sc y ≤ T.mM + n + 1) (R : ℕ)
-    (hbox : ∀ w : Fin 4 → ℤ, (∀ i, |w i| ≤ (R : ℤ)) → ofs y w ∈ X ∧ ∀ μ, U' μ (τ.map (ofs y w)) = U μ (ofs y w))
+    (hscT : ∀ z, (D.toSeqDom).toDomSeq.sc z ≤ T.toDomSeq.sc z)
+    (hbox : ∀ w : Fin 4 → ℤ, (∀ i, |w i| ≤ (R : ℤ)) → ofs y w ∈ X ∧ τ.CorrAt U U' (ofs y w))
     (hR : 2 * (half T.L ((D.toSeqDom).toDomSeq.sc y) : ℤ) +
       (radW (SequenceAverages.hS T) ((D.toSeqDom).toDomSeq.sc y) : ℤ) + 1 ≤ (R : ℤ))
     (hRN : 4 * (R : ℤ) < (SequenceAverages.N0 T : ℤ)) (hRN' : 4 * (R : ℤ) < (SequenceAverages.N0 T' : ℤ))
@@ -157,20 +182,20 @@ theorem GridMap.local_Qd_pt [NeZero N] (τ : GridMap T T' n X) (hk : T'.k = T.k)
       g' (τ.map (ofs (bc (D.toSeqDom).toDomSeq y) w)) = g (ofs (bc (D.toSeqDom).toDomSeq y) w)) :
     Qd D'.toSeqDom U' g' (τ.map y) = Qd D.toSeqDom U g y := by
   classical
-  obtain ⟨hbX, hbc, -, hblk⟩ := τ.local_block_agree hk hL D D' U U' hy hsc hscn R hbox hR hRN hRN'
+  obtain ⟨hbX, hbc, -, hblk⟩ := τ.local_block_agree hk hL D D' U U' hy hsc hscn R hscT hbox hR hRN hRN'
   have hiff : bc (D'.toSeqDom).toDomSeq (τ.map y) = τ.map y ↔ bc (D.toSeqDom).toDomSeq y = y :=
     ⟨fun h => τ.injOn hbX hy (hbc.symm.trans h), fun h => hbc.trans (congrArg τ.map h)⟩
   refine ((Qd_apply' D'.toSeqDom U' g' (τ.map y)).trans ?_).trans (Qd_apply' D.toSeqDom U g y).symm
   by_cases hyB : bc (D.toSeqDom).toDomSeq y = y
   · rw [ite_eq_left_of_eq_true _ _ (eq_true (hiff.2 hyB)), ite_eq_left_of_eq_true _ _ (eq_true hyB)]
-    refine avgW_agree _ _ _ _ g g' y (τ.map y) hL hsc (fun v hv => ?_) (fun v hv => ?_)
+    refine avgW_agreeP τ.σ _ _ _ _ g g' y (τ.map y) hL hsc (fun v hv => ?_) (fun v hv => ?_)
     · have h := (hblk v hv).2.2.2
-      exact (congrArg (fun z => SFBounds.Wf D'.toSeqDom U' z (ofs z v)) (hiff.2 hyB)).symm.trans
+      exact (congrArg (fun z => SFBounds.Wf D'.toSeqDom U' z (ofs z (v ∘ τ.σ.symm))) (hiff.2 hyB)).symm.trans
         (h.trans (congrArg (fun z => SFBounds.Wf D.toSeqDom U z (ofs z v)) hyB))
     · have h1 := (hblk v hv).2.1
       have h2 := hg v hv
-      have e : ofs (τ.map y) v = τ.map (ofs (bc (D.toSeqDom).toDomSeq y) v) := by
-        rw [h1]; exact congrArg (fun z => ofs (τ.map z) v) hyB.symm
+      have e : ofs (τ.map y) (v ∘ τ.σ.symm) = τ.map (ofs (bc (D.toSeqDom).toDomSeq y) v) := by
+        rw [h1]; exact congrArg (fun z => ofs (τ.map z) (v ∘ τ.σ.symm)) hyB.symm
       rw [e, h2]
       exact congrArg (fun z => g (ofs z v)) hyB
   · rw [ite_eq_right_of_eq_false _ _ (eq_false fun h => hyB (hiff.1 h)), ite_eq_right_of_eq_false _ _ (eq_false hyB)]

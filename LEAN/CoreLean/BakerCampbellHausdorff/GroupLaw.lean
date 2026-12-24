@@ -1,4 +1,8 @@
-import BakerCampbellHausdorff.Theorem
+module
+
+public import BakerCampbellHausdorff.Theorem
+
+@[expose] public section
 
 /-!
 # The local group law of the Baker–Campbell–Hausdorff function

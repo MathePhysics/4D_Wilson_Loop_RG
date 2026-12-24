@@ -1,4 +1,8 @@
-import CoreLean.BGA6
+module
+
+public import CoreLean.BGA6
+
+@[expose] public section
 
 /-! # `lem:background-admissible`, BGA7: the background is a configuration as in `thm:walks`
 

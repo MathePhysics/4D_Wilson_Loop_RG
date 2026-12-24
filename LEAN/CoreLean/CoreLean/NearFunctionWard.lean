@@ -1,4 +1,8 @@
-import CoreLean.NearFunctionA
+module
+
+public import CoreLean.NearFunctionA
+
+@[expose] public section
 
 /-! # The coefficients and the Ward identity of an invariant function of the data
 

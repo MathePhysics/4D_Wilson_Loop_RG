@@ -1,8 +1,12 @@
-import CoreLean.RetainedLandauGaugeData
-import CoreLean.WilsonLoop.Core.LocalAverages
-import CoreLean.WilsonLoop.Core.GridCentresTorus
-import CoreLean.WilsonLoop.Core.SeqDomBridge
-import CoreLean.WilsonLoop.Core.TorusLatticesPatches
+module
+
+public import CoreLean.RetainedLandauGaugeData
+public import CoreLean.WilsonLoop.Core.LocalAverages
+public import CoreLean.WilsonLoop.Core.GridCentresTorus
+public import CoreLean.WilsonLoop.Core.SeqDomBridge
+public import CoreLean.WilsonLoop.Core.TorusLatticesPatches
+
+@[expose] public section
 
 /-!
 # The bonds of the layers and the data on them — `layerBonds ≃ LBond`, `Data.toLayer`

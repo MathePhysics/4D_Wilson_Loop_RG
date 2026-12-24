@@ -1,4 +1,8 @@
-import CoreLean.RetainedTripleRadius
+module
+
+public import CoreLean.RetainedTripleRadius
+
+@[expose] public section
 
 /-! Scalar bounds for the regional source and forcing coefficients. -/
 

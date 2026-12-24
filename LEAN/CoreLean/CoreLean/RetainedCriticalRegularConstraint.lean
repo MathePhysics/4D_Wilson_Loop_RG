@@ -1,6 +1,10 @@
-import CoreLean.RetainedCriticalRegularLocalEstimate
-import CoreLean.RetainedLandauBoxAverages
-import CoreLean.RetainedLandauConstraintDataBound
+module
+
+public import CoreLean.RetainedCriticalRegularLocalEstimate
+public import CoreLean.RetainedLandauBoxAverages
+public import CoreLean.RetainedLandauConstraintDataBound
+
+@[expose] public section
 
 /-! The local data read by the constraint at an observation row. -/
 
@@ -223,7 +227,7 @@ theorem critical_regular_trivial_constraint_bound [NeZero N] (G : GaugeGroup N)
   have hP₀ : ∀ j ≤ S.k, ∀ μ ν x, μ ≠ ν → PlaqIn (S.ef ⁻¹' S.Ω j) μ ν x →
       hs ((plaq U₀ μ ν x : Mat) - 1) ≤ 0 * (a0 S / sp S.L S.k j)^2 := by
     intro j hj i k x hik hx
-    simp [U₀, oneC, plaq_eq, RegularAverages.hs_zero']
+    simp [U₀, oneC, plaq_eq, CoreLean.SupportCont.hs_zero]
   have h := hBound S hS hSize hRM U₀ W 0 ε le_rfl hc.le hε hSmall hU₀ hP₀ hW hClose c
   have hEq := critical_regular_constraint_local S V W (layerData S U₀) c hVW
   rw [hEq, ← h.2.2.1]

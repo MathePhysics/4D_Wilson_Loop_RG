@@ -1,5 +1,9 @@
-import CoreLean.RetainedFluctuationPropagatorPositivity
-import Mathlib.Topology.Algebra.Module.FiniteDimensionBilinear
+module
+
+public import CoreLean.RetainedFluctuationPropagatorPositivity
+public import Mathlib.Topology.Algebra.Module.FiniteDimensionBilinear
+
+@[expose] public section
 
 /-! Positivity of the corrected retained precision from the weighted contraction. -/
 

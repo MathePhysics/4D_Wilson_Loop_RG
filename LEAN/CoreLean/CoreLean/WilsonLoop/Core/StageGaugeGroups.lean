@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.Core.OperationLocality
-import CoreLean.WilsonLoop.Core.StageInvariance
-import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Group.Conj
+module
+
+public import CoreLean.WilsonLoop.Core.OperationLocality
+public import CoreLean.WilsonLoop.Core.StageInvariance
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Group.Conj
+
+@[expose] public section
 
 /-!
 # The groups of the stages: their normalisation, and the invariance of `θ̄_j` and `P_X`

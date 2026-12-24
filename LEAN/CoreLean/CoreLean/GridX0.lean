@@ -1,4 +1,8 @@
-import CoreLean.GridClose1
+module
+
+public import CoreLean.GridDom1
+
+@[expose] public section
 
 /-! # The walks with `X⁺(ω) ⊂ X` and the bonds of `S`
 
@@ -26,6 +30,7 @@ open Lattices WalkLocal WalkFamilies WalkBridge PartitionUnity RetainedUnit Latt
 def GridMap.restrict {S S' : SeqDom} {n : ℕ} {X : Set (Site (SequenceAverages.N0 S))} (τ : GridMap S S' n X)
     {X₀ : Set (Site (SequenceAverages.N0 S))} (h : X₀ ⊆ X) : GridMap S S' n X₀ where
   map := τ.map
+  σ := τ.σ
   isId := τ.isId
   id_spec := fun hi => ⟨(τ.id_spec hi).1, fun x hx => (τ.id_spec hi).2 x (h hx)⟩
   lift := τ.lift
@@ -101,7 +106,9 @@ theorem image_inner : G.τ.map '' G.inner = innerOf (G.S.L ^ G.n) (G.τ.map '' G
   · rintro ⟨y, hy, rfl⟩ w hw
     have hs : ∀ i, 2 * |w i| < (SequenceAverages.N0 G.T : ℤ) := fun i => by have := hw i; omega
     have hs' : ∀ i, 2 * |w i| < (SequenceAverages.N0 G.T' : ℤ) := fun i => by have := hw i; omega
-    exact ⟨ofs y w, hy w hw, G.τ.map_ofs (G.inner_sub hy) (hy w hw) hs hs'⟩
+    refine ⟨ofs y (w ∘ G.τ.σ), hy _ fun i => hw _, ?_⟩
+    refine (G.τ.map_ofs (w := w ∘ G.τ.σ) (G.inner_sub hy) (hy _ fun i => hw _) (fun i => hs _) fun i => hs' _).trans ?_
+    rw [Function.comp_assoc, Equiv.self_comp_symm, Function.comp_id]
   · intro hy'
     obtain ⟨y, hyX, rfl⟩ := innerOf_sub _ _ hy'
     refine ⟨y, fun w hw => ?_, rfl⟩

@@ -1,5 +1,9 @@
-import CoreLean.RetainedPairOperatorsBlockInverse
-import CoreLean.RetainedPairOperatorsSchwarz
+module
+
+public import CoreLean.RetainedPairOperatorsBlockInverse
+public import CoreLean.RetainedPairOperatorsSchwarz
+
+@[expose] public section
 
 /-! Inversion at the real reference and the common perturbation threshold. -/
 

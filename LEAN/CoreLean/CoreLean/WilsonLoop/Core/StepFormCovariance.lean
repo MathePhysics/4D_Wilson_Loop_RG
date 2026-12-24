@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.StepOperatorsTransport
-import CoreLean.WilsonLoop.Core.UnitFormCovariance
+module
+
+public import CoreLean.WilsonLoop.Core.StepOperatorsTransport
+public import CoreLean.WilsonLoop.Core.UnitFormCovariance
+
+@[expose] public section
 
 /-!
 # Gauge covariance of the form of a step with an independent current

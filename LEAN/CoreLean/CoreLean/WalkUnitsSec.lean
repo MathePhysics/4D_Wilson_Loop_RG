@@ -8,10 +8,14 @@ the modulus `Λ_m` at the scale `j(y')`, and for a source `Σ_μ D_{𝐔,μ}λ_�
   as `D^*_𝐔` of the shifted form `shf λ` and decomposed into the pieces `ζ_w shf λ` of the blocks `w ∈ W(y')`
   (`shf_decomp`, `pc_supp`, `pc_bound`, `pc_mod`, `Wset_dist`, `card_Wset`).
 -/
-import CoreLean.WalkHolderFD
-import CoreLean.ShortestExists
-import CoreLean.SFSecondFw
-import CoreLean.SFSecondBw
+module
+
+public import CoreLean.WalkHolderFD
+public import CoreLean.ShortestExists
+public import CoreLean.SFSecondFw
+public import CoreLean.SFSecondBw
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator
@@ -233,7 +237,7 @@ theorem sec_v1 {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.N0 T
       · rw [Pi.single_eq_of_ne hne]; rfl
     · rcases eq_or_ne μ ν with rfl | hne
       · rw [Pi.single_eq_same]; exact hwb x'
-      · rw [Pi.single_eq_of_ne hne]; simp only [Pi.zero_apply, RegularAverages.hs_zero']; exact hΛ
+      · rw [Pi.single_eq_of_ne hne]; simp only [Pi.zero_apply, CoreLean.SupportCont.hs_zero]; exact hΛ
   have hmf : ∀ μ (a b : Site (SequenceAverages.N0 T)), (d1 a b : ℝ) ≤ (T.L : ℝ) ^ (T.toDomSeq).sc y' →
       hs (Pi.single (M := fun _ : Fin 4 => Site (SequenceAverages.N0 T) → Mat) ν w μ a -
         Pi.single (M := fun _ : Fin 4 => Site (SequenceAverages.N0 T) → Mat) ν w μ b) ≤
@@ -241,7 +245,7 @@ theorem sec_v1 {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.N0 T
     rcases eq_or_ne μ ν with rfl | hne
     · rw [Pi.single_eq_same]; exact hwm a b hab
     · rw [Pi.single_eq_of_ne hne]
-      simp only [Pi.zero_apply, sub_zero, RegularAverages.hs_zero']; positivity
+      simp only [Pi.zero_apply, sub_zero, CoreLean.SupportCont.hs_zero]; positivity
   -- the bound of the forward difference on the result, at every block
   have hfw : ∀ y₁ ∈ detB T.toDomSeq, ∀ x₁ ∈ Blk T.toDomSeq ((T.toDomSeq).sc y₁) y₁,
       hs (Dfw 1 (cfgX X) κ (Gp' T.toDomSeq (cfgX X) W ΩD (Dd b' (cfgX X) ν w)) x₁) ≤

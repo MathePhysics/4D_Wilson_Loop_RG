@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.Core.OperationFactorsTerm
-import CoreLean.WilsonLoop.Core.StageGaugeGroups
-import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Group.Averaging
+module
+
+public import CoreLean.WilsonLoop.Core.OperationFactorsTerm
+public import CoreLean.WilsonLoop.Core.StageGaugeGroups
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Group.Averaging
+
+@[expose] public section
 
 /-!
 # The groups of the stages on the fields of a term, and the averaging of the gauge fixings

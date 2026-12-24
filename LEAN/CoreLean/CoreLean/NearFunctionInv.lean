@@ -1,7 +1,11 @@
-import CoreLean.NearFunctionTerms
-import CoreLean.NearComplexInv
-import CoreLean.NearActionInv
-import CoreLean.NearActionCompare
+module
+
+public import CoreLean.NearFunctionTerms
+public import CoreLean.NearComplexInv
+public import CoreLean.NearActionInv
+public import CoreLean.NearActionCompare
+
+@[expose] public section
 
 /-! # The invariance of the terms of the near function
 

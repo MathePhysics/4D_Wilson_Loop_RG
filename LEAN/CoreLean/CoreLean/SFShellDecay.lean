@@ -7,7 +7,11 @@ fine lattice.
 * `wdist_ge_scaled`: `a_m⁻¹|z - z'|₁ ≤ d(z, z')` when every scale is at most `m`.
 * `dF_ge_dinf`: for a sequence with `Ω_{m+1} = ∅`, `dinf(x, x')/L^m ≤ d(x, x')` on the fine lattice.
 -/
-import CoreLean.SFCutoff
+module
+
+public import CoreLean.SFCutoff
+
+@[expose] public section
 
 open Finset Set MeasureTheory
 open scoped ENNReal NNReal Matrix.Norms.L2Operator
@@ -647,18 +651,12 @@ set_option quotPrecheck false in
 local notation "jj" => (S.toDomSeq).sc
 
 
-lemma hs_sum_le {ι : Type*} (s : Finset ι) (v : ι → Mat) : hs (∑ i ∈ s, v i) ≤ ∑ i ∈ s, hs (v i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp [hs, hs2, ntr]
-  | insert a s ha ih => rw [sum_insert ha, sum_insert ha]; exact (hs_add_le _ _).trans (by linarith)
-
 lemma hs2_sum_le_card {ι : Type*} (s : Finset ι) (v : ι → Mat) :
     hs2 (∑ i ∈ s, v i) ≤ s.card * ∑ i ∈ s, hs2 (v i) := by
   rw [← hs_sq]
   have h2 := sq_sum_le_card_mul_sum_sq (s := s) (f := fun i => hs (v i))
   simp only [hs_sq] at h2
-  exact (pow_le_pow_left₀ (hs_nonneg _) (hs_sum_le s v) 2).trans h2
+  exact (pow_le_pow_left₀ (hs_nonneg _) (CoreLean.RegularAverages.hs_sum_le s v) 2).trans h2
 
 /-- The nine sites `x`, `x ± e_ν`. -/
 def nb9 (x : Site NF) : Finset (Site NF) :=

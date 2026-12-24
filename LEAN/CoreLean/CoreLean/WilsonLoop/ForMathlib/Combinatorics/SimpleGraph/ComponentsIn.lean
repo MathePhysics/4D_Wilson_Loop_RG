@@ -1,7 +1,11 @@
-import Mathlib.Combinatorics.SimpleGraph.Clique
-import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
-import Mathlib.Order.Partition.Finpartition
-import CoreLean.WilsonLoop.ForMathlib.Logic.Relation
+module
+
+public import Mathlib.Combinatorics.SimpleGraph.Clique
+public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
+public import Mathlib.Order.Partition.Finpartition
+public import CoreLean.WilsonLoop.ForMathlib.Logic.Relation
+
+@[expose] public section
 
 /-!
 # The connected components of a finite set of vertices

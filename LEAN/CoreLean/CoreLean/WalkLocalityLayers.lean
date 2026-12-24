@@ -1,4 +1,8 @@
-import CoreLean.WalkLocalityFams
+module
+
+public import CoreLean.WalkLocalityFams
+
+@[expose] public section
 
 /-! # `lem:walk-locality-layers`: the terms of a walk through the layers
 
@@ -43,20 +47,22 @@ lemma GridMap.isLayerBond_map (τ : GridMap T T' n X) (hk : T'.k = T.k) (hL : T'
     (hs' : ∀ i, 2 * |(Pi.single μ ((T.L ^ j : ℕ) : ℤ) : Fin 4 → ℤ) i| < (SequenceAverages.N0 T' : ℤ))
     (hjM : T.L ^ j ∣ T.L ^ (T.mM + n + 1)) (hjN : T.L ^ j ∣ SequenceAverages.N0 T)
     (hjN' : T.L ^ j ∣ SequenceAverages.N0 T') :
-    IsLayerBond T' (j, T'.ef (τ.map x), μ) ↔ IsLayerBond T (j, T.ef x, μ) := by
+    IsLayerBond T' (j, T'.ef (τ.map x), τ.σ μ) ↔ IsLayerBond T (j, T.ef x, μ) := by
   have e1 : T.ef x + step T j μ = T.ef (ofs x (Pi.single μ ((T.L ^ j : ℕ) : ℤ))) :=
     (ef_ofs_single T rfl x j μ).symm
-  have e2 : T'.ef (τ.map x) + step T' j μ = T'.ef (τ.map (ofs x (Pi.single μ ((T.L ^ j : ℕ) : ℤ)))) := by
-    rw [τ.map_ofs hx hxe hs hs']
-    exact (ef_ofs_single T' hL (τ.map x) j μ).symm
+  have hs1 : (Pi.single μ ((T.L ^ j : ℕ) : ℤ) : Fin 4 → ℤ) ∘ τ.σ.symm = Pi.single (τ.σ μ) ((T.L ^ j : ℕ) : ℤ) :=
+    single_comp_symm τ.σ μ _
+  have e2 : T'.ef (τ.map x) + step T' j (τ.σ μ) = T'.ef (τ.map (ofs x (Pi.single μ ((T.L ^ j : ℕ) : ℤ)))) := by
+    rw [τ.map_ofs hx hxe hs hs', hs1]
+    exact (ef_ofs_single T' hL (τ.map x) j (τ.σ μ)).symm
   have hTL : T'.ef (τ.map x) ∈ T'.TL j ↔ T.ef x ∈ T.TL j := by
     rw [← inLat_iff T'.Lpos (SequenceAverages.N0_eq T') (τ.map x), ← inLat_iff T.Lpos (SequenceAverages.N0_eq T) x,
       hL]
     exact ⟨fun h => τ.inLat_of_map rfl hjM hjN hjN' hL hx (by rw [hL]; exact h),
       fun h => by have := τ.inLat_map rfl hjM hjN hjN' hL hx h; rwa [hL] at this⟩
   show (j ≤ T'.k ∧ T'.ef (τ.map x) ∈ T'.TL j ∧
-      (T'.ef (τ.map x) ∈ T'.Ω j ∨ T'.ef (τ.map x) + step T' j μ ∈ T'.Ω j) ∧
-      T'.ef (τ.map x) ∉ T'.Ω (j + 1) ∧ T'.ef (τ.map x) + step T' j μ ∉ T'.Ω (j + 1)) ↔
+      (T'.ef (τ.map x) ∈ T'.Ω j ∨ T'.ef (τ.map x) + step T' j (τ.σ μ) ∈ T'.Ω j) ∧
+      T'.ef (τ.map x) ∉ T'.Ω (j + 1) ∧ T'.ef (τ.map x) + step T' j (τ.σ μ) ∉ T'.Ω (j + 1)) ↔
     (j ≤ T.k ∧ T.ef x ∈ T.TL j ∧ (T.ef x ∈ T.Ω j ∨ T.ef x + step T j μ ∈ T.Ω j) ∧
       T.ef x ∉ T.Ω (j + 1) ∧ T.ef x + step T j μ ∉ T.Ω (j + 1))
   rw [e1, e2, hk]
@@ -200,20 +206,20 @@ def ofLayers (S S' : SeqDom) (n : ℕ) (hn : n < S.k) (hk : S'.k = S.k) (hL : S'
     (fun c' w hw he => by
       have hj := lbond_scale_le_walk S' hmw' hC' c'
       obtain ⟨-, hjM, hjN, hjN'⟩ := hsc _ hj
-      have hs : ∀ i, 2 * |(Pi.single c'.1.2.2 ((S.L ^ c'.1.1 : ℕ) : ℤ) : Fin 4 → ℤ) i| <
+      have hs : ∀ i, 2 * |(Pi.single (τh.σ.symm c'.1.2.2) ((S.L ^ c'.1.1 : ℕ) : ℤ) : Fin 4 → ℤ) i| <
           (SequenceAverages.N0 (walkSeq S n mw hmw hC) : ℤ) := fun i => by
-        have := hsing _ hj c'.1.2.2 i
+        have := hsing _ hj (τh.σ.symm c'.1.2.2) i
         linarith
-      have hs' : ∀ i, 2 * |(Pi.single c'.1.2.2 ((S.L ^ c'.1.1 : ℕ) : ℤ) : Fin 4 → ℤ) i| <
+      have hs' : ∀ i, 2 * |(Pi.single (τh.σ.symm c'.1.2.2) ((S.L ^ c'.1.1 : ℕ) : ℤ) : Fin 4 → ℤ) i| <
           (SequenceAverages.N0 (walkSeq S' n mw hmw' hC') : ℤ) := fun i => by
-        have := hsing _ hj c'.1.2.2 i
+        have := hsing _ hj (τh.σ.symm c'.1.2.2) i
         linarith
-      have hend : ofs w (Pi.single c'.1.2.2 ((S.L ^ c'.1.1 : ℕ) : ℤ)) ∈ Xh :=
-        hbox _ hw _ fun i => (hsing _ hj c'.1.2.2 i).trans (by linarith)
-      refine (τh.isLayerBond_map (j := c'.1.1) hk hL hcorrh c'.1.2.2 (hXs hw) hend hs hs' hjM hjN hjN').1 ?_
+      have hend : ofs w (Pi.single (τh.σ.symm c'.1.2.2) ((S.L ^ c'.1.1 : ℕ) : ℤ)) ∈ Xh :=
+        hbox _ hw _ fun i => (hsing _ hj (τh.σ.symm c'.1.2.2) i).trans (by linarith)
+      refine (τh.isLayerBond_map (j := c'.1.1) hk hL hcorrh (τh.σ.symm c'.1.2.2) (hXs hw) hend hs hs' hjM hjN hjN').1 ?_
       have e : (walkSeq S' n mw hmw' hC').ef (τh.map w) = c'.1.2.1 :=
         (congrArg (walkSeq S' n mw hmw' hC').ef he).symm.trans (ef_initialFine _ c')
-      rw [e]
+      rw [e, Equiv.apply_symm_apply]
       exact c'.property)
 
 variable (G : WGrid) {Xh : Set (Site (SequenceAverages.N0 G.T))} (τh : GridMap G.T G.T' G.n Xh)
@@ -236,7 +242,7 @@ lemma τn_ofs_ext {z : Site (nn (hS G.T) G.T.mT G.T.k G.n)} (v : Fin 4 → ℤ)
     (hz : upN (hS G.T) G.T.mT G.T.k G.n z ∈ Xh) (hzv : upN (hS G.T) G.T.mT G.T.k G.n (ofs z v) ∈ Xh)
     (hs : ∀ i, 2 * |(((2 * hS G.T + 1) ^ G.n : ℕ) : ℤ) * v i| < (SequenceAverages.N0 G.T : ℤ))
     (hs' : ∀ i, 2 * |(((2 * hS G.T + 1) ^ G.n : ℕ) : ℤ) * v i| < (SequenceAverages.N0 G.T' : ℤ)) :
-    G.τn (ofs z v) = ofs (G.τn z) v := by
+    G.τn (ofs z v) = ofs (G.τn z) (v ∘ τh.σ.symm) := by
   have hhh : hS G.T' = hS G.T := G.hS_eq
   apply RetainedUnit.ups_injective' (hS G.T') G.T'.mT G.T'.k G.n G.n_le_kT'
   rw [RetainedUnit.ups_eq_upTo, RetainedUnit.ups_eq_upTo, ← upN_eq_upTo, ← upN_eq_upTo,
@@ -245,8 +251,8 @@ lemma τn_ofs_ext {z : Site (nn (hS G.T) G.T.mT G.T.k G.n)} (v : Fin 4 → ℤ)
   rw [upN_ofs _ _ _ _ G.n_le_kT] at hzv' ⊢
   rw [τh.map_ofs hz hzv' hs hs']
   congr 1
-  funext σ
-  rw [hhh]
+  funext i
+  simp only [Function.comp_apply, hhh]
 
 include hmap in
 /-- `stepO_corr` for an extension `τ̂` which maps `𝒪 ∩ X̂` onto `𝒪' ∩ τ̂(X̂)`. -/
@@ -269,12 +275,13 @@ map `τ̂` of a set `X̂` which contains the box of the radius `aₙ` around eve
 `𝒪' ∩ τ̂(X̂)`: both ends of the bond lie in `X̂`. -/
 theorem hbO_of_ext (hXs : G.X ⊆ Xh)
     (hOh : ∀ x ∈ Xh, G.S'.ef (τh.map x) ∈ G.S'.Ω (G.n + 1) ↔ G.S.ef x ∈ G.S.Ω (G.n + 1))
-    (hbox : ∀ x ∈ G.X, ∀ w : Fin 4 → ℤ, (∀ i, |w i| ≤ ((G.S.L ^ G.n : ℕ) : ℤ)) → ofs x w ∈ Xh) :
+    (hbox : ∀ x ∈ G.X, ∀ w : Fin 4 → ℤ, (∀ i, |w i| ≤ ((G.S.L ^ G.n : ℕ) : ℤ)) → ofs x w ∈ Xh)
+    (hσ : G.τ.σ = τh.σ) :
     ∀ (c : LBond G.T) (hc : initialFine G.T c ∈ G.X),
       RetainedUnit.FromBO G.S' G.n (G.lbMap c hc) ↔ RetainedUnit.FromBO G.S G.n c := fun c hc => by
   by_cases hsc : c.1.1 = G.n
   · obtain ⟨z, hz, hcz, hcz'⟩ := G.lbond_lbOf c hc hsc
-    rw [fromBO_iff (S := G.S') (n := G.n) (c := G.lbMap c hc) (b := (c.1.2.2, G.τn z)) hcz',
+    rw [fromBO_iff (S := G.S') (n := G.n) (c := G.lbMap c hc) (b := (G.τ.σ c.1.2.2, G.τn z)) hcz',
       fromBO_iff (S := G.S) (n := G.n) (c := c) (b := (c.1.2.2, z)) hcz]
     have hzX : upN (hS G.T) G.T.mT G.T.k G.n z ∈ G.X := by rw [hz]; exact hc
     have hh1 := G.hS_pos
@@ -292,8 +299,9 @@ theorem hbO_of_ext (hXs : G.X ⊆ Xh)
       have h0 : (0 : ℤ) ≤ ((G.S.L ^ G.n : ℕ) : ℤ) := Int.natCast_nonneg _
       nlinarith
     have hτe := G.τn_ofs_ext τh hmap _ (hXs hzX) hwe hs hs'
-    have e' : ((G.τn z : Site (nn (hS G.S') G.S'.mT G.S'.k G.n)) + unit _ c.1.2.2) =
-        G.τn (ofs z (Pi.single c.1.2.2 1)) := (add_unit_eq_ofs _ c.1.2.2).trans hτe.symm
+    have e' : ((G.τn z : Site (nn (hS G.S') G.S'.mT G.S'.k G.n)) + unit _ (G.τ.σ c.1.2.2)) =
+        G.τn (ofs z (Pi.single c.1.2.2 1)) := (add_unit_eq_ofs _ (G.τ.σ c.1.2.2)).trans
+      ((congrArg (ofs _) (by rw [hσ]; exact (single_comp_symm τh.σ c.1.2.2 1).symm)).trans hτe.symm)
     have e : ((z : Site (nn (hS G.S) G.S.mT G.S.k G.n)) + unit _ c.1.2.2) = ofs z (Pi.single c.1.2.2 1) :=
       add_unit_eq_ofs _ c.1.2.2
     have h2 := G.stepO_corr_ext τh hmap hOh hwe
@@ -351,7 +359,7 @@ theorem ofLayers_spec (S S' : SeqDom) (n : ℕ) (hn : n < S.k) (hk : S'.k = S.k)
     nlinarith
   exact (ofLayers S S' n hn hk hL mw hmw hmw' hC hC' hR4 hR4' hM hR hM' hR' Xh τh hcorrh hOh X hXs RW hbox e m' hme heM heM' hRW hsz hT
       hsz' hT' hL5 hmw4).hbO_of_ext τh (fun _ => rfl) hXs hOh
-    (fun x hx w hw => hbox x hx w fun i => (hw i).trans hn')
+    (fun x hx w hw => hbox x hx w fun i => (hw i).trans hn') rfl
 
 end WGrid
 

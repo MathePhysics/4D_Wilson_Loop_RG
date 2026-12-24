@@ -1,7 +1,11 @@
-import CoreLean.LAChartDefs
-import CoreLean.LP5p
-import CoreLean.LP4Gb
-import CoreLean.P3B30b
+module
+
+public import CoreLean.LP5p
+public import CoreLean.LP4Gb
+public import CoreLean.P3B30b
+public import CoreLean.LAChartDefs
+
+@[expose] public section
 
 /-! # The charts of `lem:layer-pair` have their values in `𝔤^c` and `G^c`
 

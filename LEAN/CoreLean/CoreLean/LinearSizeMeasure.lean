@@ -18,10 +18,16 @@ normed group, with the Hausdorff measure `μH[1]`; it is identified with `Torus 
   piece meets an earlier one form a closed interval (`param_ordConnected`), and the parts of each piece which are
   not covered by earlier ones are segments meeting the others at most at their end points.
 -/
-import CoreLean.ContractedGeometry
-import Mathlib.MeasureTheory.Measure.Hausdorff
-import Mathlib.MeasureTheory.Constructions.Polish.Basic
-import Mathlib.Analysis.InnerProductSpace.PiL2
+module
+
+public import CoreLean.ContractedGeometry
+public import Mathlib.MeasureTheory.Measure.Hausdorff
+public import Mathlib.MeasureTheory.Constructions.Polish.Basic
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.Algebra.Homology.HomotopyCategory.HomComplexCohomology
+public import Mathlib.Algebra.Order.Ring.Cone
+
+@[expose] public section
 
 open Set Real MeasureTheory
 open scoped ENNReal NNReal

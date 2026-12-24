@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.Core.WordExpansionStep
+module
+
+public import CoreLean.WilsonLoop.Core.WordExpansionStep
+
+@[expose] public section
 
 /-!
 # The expansion of the word in the localisation parameters at the step from order zero

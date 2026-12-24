@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ProjCompress
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Bloch
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Unitary
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ProjCompress
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Bloch
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Unitary
+
+@[expose] public section
 
 /-!
 # The real Bloch blocks, and the blocks of maps on them

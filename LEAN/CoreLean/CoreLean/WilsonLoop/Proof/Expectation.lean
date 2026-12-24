@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Lattice.WeightedAction
-import CoreLean.WilsonLoop.Proof.Haar
+module
+
+public import CoreLean.WilsonLoop.Lattice.WeightedAction
+public import CoreLean.WilsonLoop.Proof.Haar
+
+@[expose] public section
 
 /-!
 # The lattice theory as a probability measure

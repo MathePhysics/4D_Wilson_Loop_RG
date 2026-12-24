@@ -1,6 +1,10 @@
-import CoreLean.RetainedAdmissibleIdentity
-import CoreLean.ContractedCoarse
-import CoreLean.InteriorAverages
+module
+
+public import CoreLean.RetainedAdmissibleIdentity
+public import CoreLean.ContractedCoarse
+public import CoreLean.InteriorAverages
+
+@[expose] public section
 
 /-! Parent bonds for the interior-averages induction. The chain stops when the
 two ends of a bond have the same parent, where the one-block estimate applies. -/

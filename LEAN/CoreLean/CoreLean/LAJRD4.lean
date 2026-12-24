@@ -1,5 +1,12 @@
-import CoreLean.LAJRD3
-import CoreLean.GridOps
+module
+
+public import CoreLean.GridOps
+public import CoreLean.GridX0
+public import CoreLean.GridDG5
+public import CoreLean.LAJRD2
+public import CoreLean.LAJRD3
+
+@[expose] public section
 
 /-! # The transport of the Landau condition between the settings of corresponding cube charts
 
@@ -49,6 +56,7 @@ are those of the walk tori, and `L^{m₁ + n' + 1}` divides the translation (`hv
 def minGridN (n' : ℕ) (hvd : G.τ.isId = false → ∀ μ, ((G.T.L ^ (m₁ + n' + 1) : ℕ) : ℤ) ∣ G.τ.v μ) :
     GridMap (A) (A') n' G.X where
   map := G.τ.map
+  σ := G.τ.σ
   isId := G.τ.isId
   id_spec := G.τ.id_spec
   lift := G.τ.lift
@@ -120,7 +128,7 @@ theorem minimal_seqFactsN [NeZero N]
     rwa [GridMaps.ofs_zero] at h
   have hsc := G.minimal_sc_map' hm hm' hmc hmc' Z Z' hm₁ hΩ hΩX hyX
   have hle := G.minimal_sc_le hm hmc Z hm₁ y
-  refine ⟨hyX, hsc, ?_, fun w hw => ⟨hbox w hw, fun μ => rfl⟩, hRR _ hle⟩
+  refine ⟨hyX, hsc, ?_, fun w hw => ⟨hbox w hw, fun μ => rfl, Or.inr (sgood_one _ _ _).on⟩, hRR _ hle⟩
   show (A).toDomSeq.sc y ≤ m₁ + n' + 1
   omega
 

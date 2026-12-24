@@ -1,5 +1,9 @@
-import CoreLean.WalkVectorDirichletWideValueGradient
-import CoreLean.WalkVectorDirichletWideMixedBackground
+module
+
+public import CoreLean.WalkVectorDirichletWideValueGradient
+public import CoreLean.WalkVectorDirichletWideMixedBackground
+
+@[expose] public section
 
 /-! Cutoff Hölder estimates for undifferentiated vector Green values. -/
 

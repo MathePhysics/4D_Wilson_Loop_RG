@@ -6,7 +6,11 @@ of the given sequence at `𝐔`, `G'_□` of the local sequence of the cube.
   of the blocks of `ptsQ`; the gauge transformation of `E'` at every site from `commE_transfer` and `cinv_P` (`G'_□`
   reads its argument on the Dirichlet domain only), the frame bounds from `holder_Ep` and `sup_Ep` with `conv_Ep`.
 -/
-import CoreLean.WalkUnitsHS6
+module
+
+public import CoreLean.WalkUnitsHS6
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

@@ -1,4 +1,8 @@
-import CoreLean.VW4g4a
+module
+
+public import CoreLean.VW4g4a
+
+@[expose] public section
 
 /-! # `lem:vertex-walks` at `Ω_D = 𝕋`
 

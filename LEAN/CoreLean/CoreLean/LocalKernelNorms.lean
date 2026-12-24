@@ -6,8 +6,12 @@ is `k = resKernel ε` (`(G₁F)(n) = Σ_zk(z)F(n - z)`), the core's `ε⁴g₁(�
 `(Σ_{z ∈ Z}k(z)^{6/5})^{5/6} ≤ ε^{2/3}` (`resKernel_l65`) and `(Σ_{z ∈ Z}dKer(z)^{6/5})^{5/6} ≤ 5ε^{5/3}` (`dKer_l65`)
 for every finite `Z`.
 -/
-import CoreLean.LocalMinkowski
-import CoreLean.ResolventEquation
+module
+
+public import CoreLean.LocalMinkowski
+public import CoreLean.ResolventEquation
+
+@[expose] public section
 
 open Finset MeasureTheory Set Balaban.LatticeGreen
 
@@ -66,7 +70,7 @@ theorem resKernel_l65 (hε : 0 < ε) (Z : Finset (Fin 4 → ℤ)) :
   have hmk := minkowski_65 Z (fun z t => Real.exp (-t) * heatKernel 4 (t / ε ^ 2) z)
     (fun z t ht => mul_nonneg (Real.exp_pos _).le (heatKernel4_nonneg (by positivity) z))
     (fun z => integrableOn_exp_neg_heatKernel z) (fun t => C * (Real.exp (-t) * t ^ ((2 / 3 : ℝ) - 1)))
-    ((integrableOn_exp_neg_rpow (by norm_num)).const_mul C) (fun t ht => by
+    ((Real.GammaIntegral_convergent (by norm_num)).const_mul C) (fun t ht => by
       have hs : 0 ≤ t / ε ^ 2 := by positivity
       have he := (Real.exp_pos (-t)).le
       rw [l65_smul Z he _ fun z _ => heatKernel4_nonneg hs z]
@@ -113,7 +117,7 @@ theorem dKer_l65 (hε : 0 < ε) (Z : Finset (Fin 4 → ℤ)) (μ : Fin 4) :
     (fun z t => Real.exp (-t) * |heatKernel 4 (t / ε ^ 2) (z + e4 μ) - heatKernel 4 (t / ε ^ 2) z|)
     (fun z t ht => mul_nonneg (Real.exp_pos _).le (abs_nonneg _))
     (fun z => integrableOn_dKer μ z) (fun t => C * (Real.exp (-t) * t ^ ((1 / 6 : ℝ) - 1)))
-    ((integrableOn_exp_neg_rpow (by norm_num)).const_mul C) (fun t ht => by
+    ((Real.GammaIntegral_convergent (by norm_num)).const_mul C) (fun t ht => by
       have hs : 0 ≤ t / ε ^ 2 := by positivity
       have he := (Real.exp_pos (-t)).le
       rw [l65_smul Z he _ fun z _ => abs_nonneg _]

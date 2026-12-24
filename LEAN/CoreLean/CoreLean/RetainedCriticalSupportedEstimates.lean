@@ -1,5 +1,9 @@
-import CoreLean.RetainedCriticalSupportedReconstruction
-import CoreLean.RetainedLandauGaugeSecondOrder
+module
+
+public import CoreLean.RetainedCriticalSupportedReconstruction
+public import CoreLean.RetainedLandauGaugeSecondOrder
+
+@[expose] public section
 
 /-! The physical current and second differences on the continued support. -/
 

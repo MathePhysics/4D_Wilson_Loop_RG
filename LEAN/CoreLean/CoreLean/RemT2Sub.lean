@@ -1,4 +1,8 @@
-import CoreLean.RemSumLocal
+module
+
+public import CoreLean.RemSumLocal
+
+@[expose] public section
 
 /-! # `T₂f` along a linear map
 

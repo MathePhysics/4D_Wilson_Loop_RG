@@ -1,5 +1,9 @@
-import CoreLean.CubeRealIdentity
-import CoreLean.LIIk
+module
+
+public import CoreLean.CubeRealIdentity
+public import CoreLean.LIIk
+
+@[expose] public section
 
 /-! # `prop:cube-gauge`, CG6d: minimality and transport data of `𝐔₀` and `𝐔₀^u` at a real representative
 

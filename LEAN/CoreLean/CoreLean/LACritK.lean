@@ -1,7 +1,11 @@
-import CoreLean.LAKCubeCrit
-import CoreLean.LACubeDataCrit
-import CoreLean.LAConsKinds
-import CoreLean.LACubeZeta
+module
+
+public import CoreLean.LACubeZeta
+public import CoreLean.LAConsKinds
+public import CoreLean.LAKCubeCrit
+public import CoreLean.LACubeDataCrit
+
+@[expose] public section
 
 /-! # The function of a constituent of the third kind at a critical pair
 

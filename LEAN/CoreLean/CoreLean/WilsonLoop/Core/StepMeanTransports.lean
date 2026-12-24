@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.Core.BlockMeanTransports
-import CoreLean.WilsonLoop.Core.PairMeanTransports
-import CoreLean.WilsonLoop.Core.StepCoordinateSetting
+module
+
+public import CoreLean.WilsonLoop.Core.BlockMeanTransports
+public import CoreLean.WilsonLoop.Core.PairMeanTransports
+public import CoreLean.WilsonLoop.Core.StepCoordinateSetting
+
+@[expose] public section
 
 /-!
 # The transports read by the form of a step are means: `lem:group-mean` at the background

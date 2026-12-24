@@ -1,6 +1,10 @@
-import CoreLean.BlockWalksI
-import CoreLean.LocalUnitsFinal
-import CoreLean.WalkCubeDistF
+module
+
+public import CoreLean.BlockWalksI
+public import CoreLean.LocalUnitsFinal
+public import CoreLean.WalkCubeDistF
+
+@[expose] public section
 
 /-! # `lem:block-walks`(iii): the Lipschitz bound of `h̄_□` in the weighted distance
 

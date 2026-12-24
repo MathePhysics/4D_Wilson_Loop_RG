@@ -1,4 +1,8 @@
-import CoreLean.GWK6
+module
+
+public import CoreLean.GWK6
+
+@[expose] public section
 
 /-! # `lem:g-walks`: the block bound of `K(h_□)G_□h_□` at the configurations small on `□̃⁹`
 

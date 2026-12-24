@@ -1,6 +1,10 @@
-import CoreLean.RetainedBlockSize
-import CoreLean.HolderNorm
-import CoreLean.RetainedSupportRestriction
+module
+
+public import CoreLean.RetainedBlockSize
+public import CoreLean.HolderNorm
+public import CoreLean.RetainedSupportRestriction
+
+@[expose] public section
 
 /-!
 # Domains, local norms and second entries of Section 10
@@ -259,6 +263,8 @@ structure DivergenceFormsOn {G : GaugeGroup N} (hG : G.LieInput) (βd : ℝ) (X 
   ψ_sup : sp S.L S.k j ^ 2 * sup0On S X ψ ≤ γ
   ψ_holder : sp S.L S.k j ^ 2 * holder0On S X j U βd ψ ≤ γ
   p_sup : sp S.L S.k j ^ 3 * supInteriorOn S X p ≤ γ
+  /-- `K` is a `2`-form: it is antisymmetric on the plaquettes of `X`. -/
+  K_skew : ∀ μ ν x, μ ≠ ν → PlaqIn (fineSet S X) μ ν x → K ν μ x = -K μ ν x
 
 /-- **`def:local-divergence-form`**: `𝐉` is *of the size `γ` at scale `j` on `X`*, with respect to `U`. -/
 def IsOfSize {G : GaugeGroup N} (hG : G.LieInput) (βd : ℝ) (X : Set Torus) (U : Cfg) (j : ℕ) (γ : ℝ)

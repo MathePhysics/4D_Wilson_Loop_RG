@@ -1,6 +1,10 @@
-import CoreLean.ParamFinalG
-import CoreLean.ParamLocA
-import CoreLean.RemPhiHolo
+module
+
+public import CoreLean.ParamFinalG
+public import CoreLean.ParamLocA
+public import CoreLean.RemPhiHolo
+
+@[expose] public section
 
 /-! # The cube functions are holomorphic in the parameters and in the data
 

@@ -1,6 +1,9 @@
-import CoreLean.LAKCube10
-import CoreLean.LAKCube13
-import CoreLean.LACubeStep2
+module
+
+public import CoreLean.LAKCube10
+public import CoreLean.LAKCube13
+
+@[expose] public section
 
 /-! # The numbers `𝖼^Z` of a contributing term of `𝖪_□` and of its image agree
 
@@ -76,7 +79,7 @@ theorem pair_deep {j : ℕ} {z : Site (SequenceAverages.N0 G.T)}
       (∀ ν, |w ν| ≤ 12 * ((G.S.L ^ (G.S.mM + G.n) : ℕ) : ℤ)) → ofs x w ∈ G.X := by
   set P : ℕ := G.S.L ^ (G.S.mM + G.n) with hP
   have hmk : G.n ≤ G.S.k := by have := G.hjk; omega
-  have ha0 := a0_pos' G.T
+  have ha0 := CoreLean.SequenceAverages.a0_pos G.T
   have hsm := cube_hsm11 (G := G) h10
   have hsm' := cube_hsm11' (G := G) hmM h10'
   have hMem := hτ.1
@@ -104,8 +107,8 @@ theorem pair_deep {j : ℕ} {z : Site (SequenceAverages.N0 G.T)}
     rintro _ ⟨w, hw, rfl⟩
     refine near_cube0 G.S hmk k ?_
     have hdw : Blocks.dinf w z ≤ G.S.L ^ j + 1 := Finset.sup_le fun μ _ => hw μ
-    have hsPS : stepSide G.S G.n = (P : ℝ) * SequenceAverages.a0 G.S := stepSide_eq_Pa0 G.S G.n
-    have ha0S := a0_pos' G.S
+    have hsPS : stepSide G.S G.n = (P : ℝ) * SequenceAverages.a0 G.S := CoreLean.RetainedSmallField.stepSide_eq G.S G.n
+    have ha0S := CoreLean.SequenceAverages.a0_pos G.S
     have h1 : ‖G.S.ef w - G.S.ef z‖ ≤ ((G.S.L ^ j + 1 : ℕ) : ℝ) * SequenceAverages.a0 G.S := by
       exact (le_of_eq (norm_ef_sub (S := G.S) w z)).trans
         (mul_le_mul_of_nonneg_right (by exact_mod_cast hdw) ha0S.le)
@@ -130,7 +133,7 @@ theorem cubeBox_grid {Gg : GaugeGroup N} {hG : Gg.LieInput} (hGc : IsClosed Gg.m
     (hconn : IsConnected (Gg.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (R₀ : SeqDom)
     (P₀ : DerivedConstants hG R₀.L) (hP₀ : P₀.Good) :
     ∃ a c₂₀ c₀ K₀ : ℝ, 0 < a ∧ 0 < c₂₀ ∧ 0 < c₀ ∧ 0 ≤ K₀ ∧
-    ∀ (G : WGrid) (hmM : G.S'.mM = G.S.mM)
+    ∀ (G : WGrid) [G.DirFixed] (hmM : G.S'.mM = G.S.mM)
       (hvd : G.τ.isId = false → ∀ μ, ((G.S.L ^ (G.S.mM + G.n) : ℕ) : ℤ) ∣ G.τ.v μ)
       (hdN : G.S.L ^ (G.S.mM + G.n) ∣ SequenceAverages.N0 G.T)
       (hdN' : G.S.L ^ (G.S.mM + G.n) ∣ SequenceAverages.N0 G.T')
@@ -178,7 +181,7 @@ theorem cubeBox_grid {Gg : GaugeGroup N} {hG : Gg.LieInput} (hGc : IsClosed Gg.m
   obtain ⟨a₂, c₂, c₀₂, K₂, ha₂, hc₂, hc₀₂, hK₂, hPr⟩ := boxInt_map_full_pairN (hG := hG) hGc hconn R₀ P₀ hP₀
   refine ⟨min a₁ a₂, min c₁ c₂, min c₀₁ c₀₂, max K₁ K₂, lt_min ha₁ ha₂, lt_min hc₁ hc₂, lt_min hc₀₁ hc₀₂,
     le_max_of_le_left hK₁, ?_⟩
-  intro G hmM hvd hdN hdN' h10 h10' hab hab' hMs hMs' h3s Y hR k hk hsub hkX hk' OD OD' hNt Q hmcS hSL hSame
+  intro G _ hmM hvd hdN hdN' h10 h10' hab hab' hMs hMs' h3s Y hR k hk hsub hkX hk' OD OD' hNt Q hmcS hSL hSame
     hϱ hM hβd α₀ α₁ hα₀ hα₁ hα₀a hα₁a E E' hE hreg cZ cZ' τ hτ hj hj' h A δA h' A' δA' hhA hAl hhl hAl' hhl' α γ
     hγ hα hαγ hAb hhb hρ2 hρr
   set P : ℕ := G.S.L ^ (G.S.mM + G.n) with hP

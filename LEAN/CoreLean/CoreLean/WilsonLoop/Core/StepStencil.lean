@@ -1,7 +1,11 @@
-import CoreLean.WilsonLoop.Core.FaceSpread
-import CoreLean.WilsonLoop.Core.FieldComplexification
-import CoreLean.WilsonLoop.Core.LevelOperatorsOne
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Stencil
+module
+
+public import CoreLean.WilsonLoop.Core.FaceSpread
+public import CoreLean.WilsonLoop.Core.FieldComplexification
+public import CoreLean.WilsonLoop.Core.LevelOperatorsOne
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Stencil
+
+@[expose] public section
 
 /-!
 # The step at `U = 1` is a decimated stencil

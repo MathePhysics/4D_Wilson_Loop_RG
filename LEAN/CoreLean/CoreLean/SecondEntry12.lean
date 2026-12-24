@@ -1,4 +1,8 @@
-import CoreLean.SecondEntry11
+module
+
+public import CoreLean.SecondEntry11
+
+@[expose] public section
 
 /-! # `lem:second-entry`, SE12: the divergence walks read the `1`-form; the Landau products
 

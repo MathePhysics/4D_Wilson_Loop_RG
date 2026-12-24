@@ -1,9 +1,13 @@
-import CoreLean.DomainPair11
-import CoreLean.DomainPair5
-import CoreLean.DomainPair6
-import CoreLean.LP4Iv
-import CoreLean.LCM4
-import CoreLean.RegMem1
+module
+
+public import CoreLean.DomainPair11
+public import CoreLean.DomainPair5
+public import CoreLean.DomainPair6
+public import CoreLean.LP4Iv
+public import CoreLean.LCM4
+public import CoreLean.RegMem1
+
+@[expose] public section
 
 /-! # `lem:domain-pair`(iv)
 

@@ -13,7 +13,11 @@ fine lattice (`a₀ = 1`): for the data `f`, `g` supported in `Δ̃(y')` and `u`
 * `pointwise`: `eq:sf-pointwise` with `C₂ = L² + K_sf(C_𝒩)C_Θ`, `C_Θ = (25L + L⁶ + L⁴ + C_*C_𝓕L³)e^L`,
   `C_𝓕 = e^{7δ₁}L⁴c₁(½, δ₁)`.
 -/
-import CoreLean.SFBoxSum
+module
+
+public import CoreLean.SFBoxSum
+
+@[expose] public section
 
 open Finset Matrix
 open scoped Matrix.Norms.L2Operator

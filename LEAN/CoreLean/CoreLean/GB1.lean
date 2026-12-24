@@ -1,6 +1,10 @@
-import CoreLean.GA5
-import CoreLean.WalkProjIIIT123
-import CoreLean.WalkTA6e
+module
+
+public import CoreLean.GA5
+public import CoreLean.WalkProjIIIT123
+public import CoreLean.WalkTA6e
+
+@[expose] public section
 
 /-! # `lem:g-walks`: block bounds and the calculus of `lem:composition`; the factor `χC_□χQ'` of `ℬ_□`
 

@@ -1,5 +1,9 @@
-import CoreLean.RAF23
-import CoreLean.UnitLatticeIVIso
+module
+
+public import CoreLean.RAF23
+public import CoreLean.UnitLatticeIVIso
+
+@[expose] public section
 
 /-! # `prop:action-fluctuation`, RAF24: the moved minimiser lies in the fibre of the new sequence
 

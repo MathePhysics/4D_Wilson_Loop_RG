@@ -1,5 +1,9 @@
-import CoreLean.WalkGpTKerD
-import CoreLean.WalkLocalValue
+module
+
+public import CoreLean.WalkGpTKerD
+public import CoreLean.WalkLocalValue
+
+@[expose] public section
 
 /-! # `lem:g-walks`: the local bound of `D_κG'_□` at every site
 

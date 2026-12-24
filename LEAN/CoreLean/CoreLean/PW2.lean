@@ -1,5 +1,9 @@
-import CoreLean.PW1
-import CoreLean.WalkProdIdx
+module
+
+public import CoreLean.PW1
+public import CoreLean.WalkProdIdx
+
+@[expose] public section
 
 /-! # `lem:projection-walks`: the six products
 

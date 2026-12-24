@@ -1,7 +1,11 @@
-import CoreLean.RetainedPairGeometry
-import CoreLean.RetainedLandauGaugeApriori
-import CoreLean.SupportContinuation
-import CoreLean.WilsonLoop.Core.TorusLatticeVectors
+module
+
+public import CoreLean.RetainedPairGeometry
+public import CoreLean.RetainedLandauGaugeApriori
+public import CoreLean.SupportContinuation
+public import CoreLean.WilsonLoop.Core.TorusLatticeVectors
+
+@[expose] public section
 
 /-!
 # The operation `X^{∼-n}` on the torus: a collar of width `n` cubes

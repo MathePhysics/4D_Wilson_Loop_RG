@@ -1,6 +1,10 @@
-import CoreLean.RetainedTripleSetTransposeRows
-import CoreLean.RetainedTripleSetBounds
-import CoreLean.RetainedTripleSetLocality
+module
+
+public import CoreLean.RetainedTripleSetTransposeRows
+public import CoreLean.RetainedTripleSetBounds
+public import CoreLean.RetainedTripleSetLocality
+
+@[expose] public section
 
 /-! The weighted lift moments from the physical sources on the enlarged set. -/
 

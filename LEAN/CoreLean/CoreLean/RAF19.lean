@@ -1,6 +1,10 @@
-import CoreLean.RAF18
-import CoreLean.RAF11a
-import CoreLean.RetainedCriticalZero
+module
+
+public import CoreLean.RAF18
+public import CoreLean.RAF11a
+public import CoreLean.RetainedCriticalZero
+
+@[expose] public section
 
 /-! # `prop:action-fluctuation`, RAF19: the first fixed point vanishes to the second order
 

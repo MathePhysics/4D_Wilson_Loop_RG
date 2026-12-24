@@ -1,4 +1,8 @@
-import CoreLean.BGA2
+module
+
+public import CoreLean.BGA2
+
+@[expose] public section
 
 /-! # `lem:background-admissible`, BGA3: the second entry of the background quadruple
 

@@ -1,6 +1,10 @@
-import CoreLean.PolarisationKernel
-import CoreLean.NearPartition
-import CoreLean.ActionPhi
+module
+
+public import CoreLean.PolarisationKernel
+public import CoreLean.NearPartition
+public import CoreLean.ActionPhi
+
+@[expose] public section
 
 /-! # The coefficients of the torus by translation, and the action as a sum of the action terms
 

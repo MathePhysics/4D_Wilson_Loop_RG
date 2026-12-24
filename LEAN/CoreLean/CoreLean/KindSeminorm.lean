@@ -1,5 +1,9 @@
-import CoreLean.ParamTriple
-import CoreLean.AverageHoloLogRel
+module
+
+public import CoreLean.ParamTriple
+public import CoreLean.AverageHoloLogRel
+
+@[expose] public section
 
 /-!
 # The block norms of data, fields and sources in divergence form are seminorm kinds
@@ -337,10 +341,6 @@ theorem fieldKind1_isSeminormKind (β : ℝ) : (fieldKind1 (N := N) (S := S) β)
 /-! ### Sources in divergence form -/
 
 omit [NeZero N] in
-lemma supSet_nonneg_v {ι : Type*} [Fintype ι] (F : ι → Fine → Mat) (X : Set Fine) : 0 ≤ supSet F X :=
-  Real.sSup_nonneg (by rintro _ ⟨x, -, rfl⟩; exact norm_nonneg _)
-
-omit [NeZero N] in
 lemma supSet_add_le {ι : Type*} [Fintype ι] (F G : ι → Fine → Mat) (X : Set Fine) :
     supSet (F + G) X ≤ supSet F X + supSet G X :=
   sSup_finite_add_le (P := fun x => x ∈ X) (Set.toFinite _) (fun x (H : ι → Fine → Mat) => ‖fun i => H i x‖)
@@ -489,8 +489,8 @@ theorem divKind_isSeminormKind (β : ℝ) : (divKind (N := N) (S := S) β).IsSem
       have hc : 0 ≤ (a0 S * aB S y)⁻¹ := inv_nonneg.2 hpos.le
       have hH1 := localHolder_nonneg U β (fun i : Fin 4 × Fin 4 => s.1 i.1 i.2) y
       have hH2 := localHolder_nonneg U β (fun _ : Unit => s.2.1) y
-      have hK := supSet_nonneg_v (fun i : Fin 4 × Fin 4 => s.1 i.1 i.2) (blockTilde y)
-      have hψ := supSet_nonneg_v (fun _ : Unit => s.2.1) (blockTilde y)
+      have hK := CoreLean.WalkFamilies.supSet_nonneg (fun i : Fin 4 × Fin 4 => s.1 i.1 i.2) (blockTilde y)
+      have hψ := CoreLean.WalkFamilies.supSet_nonneg (fun _ : Unit => s.2.1) (blockTilde y)
       set T := supSet (fun i : Fin 4 × Fin 4 => s.1 i.1 i.2) (blockTilde y) +
             localHolder U β (fun i : Fin 4 × Fin 4 => s.1 i.1 i.2) y +
             supSet (fun _ : Unit => s.2.1) (blockTilde y) + localHolder U β (fun _ : Unit => s.2.1) y with hTdef
@@ -508,7 +508,7 @@ theorem divKind_isSeminormKind (β : ℝ) : (divKind (N := N) (S := S) β).IsSem
           linarith only [hv, h1, hle1]
         · have hTb : T = a0 S * aB S y * ((a0 S * aB S y)⁻¹ * T) := by
             rw [← mul_assoc, mul_inv_cancel₀ hpos.ne', one_mul]
-          have hp := supSet_nonneg_v s.2.2 (blockOf y : Set Fine)
+          have hp := CoreLean.WalkFamilies.supSet_nonneg s.2.2 (blockOf y : Set Fine)
           have h1 : (a0 S * aB S y)⁻¹ * T ≤ (divKind (N := N) (S := S) β).blk U s y := by
             rw [hblk]; linarith only [hp]
           have h2 : a0 S * aB S y * ((a0 S * aB S y)⁻¹ * T) ≤
@@ -535,12 +535,12 @@ theorem divKind_isSeminormKind (β : ℝ) : (divKind (N := N) (S := S) β).IsSem
       have h1 : ‖s.1 μ ν x‖ ≤ ‖fun i : Fin 4 × Fin 4 => s.1 i.1 i.2 x‖ :=
         norm_le_pi_norm (fun i : Fin 4 × Fin 4 => s.1 i.1 i.2 x) (μ, ν)
       have h2 := le_supSet_v (fun i : Fin 4 × Fin 4 => s.1 i.1 i.2) (hT x)
-      have h3 := supSet_nonneg_v (fun _ : Unit => s.2.1) (blockTilde (bcB S x))
+      have h3 := CoreLean.WalkFamilies.supSet_nonneg (fun _ : Unit => s.2.1) (blockTilde (bcB S x))
       linarith only [h1, h2, h3]
     · refine (pi_norm_le_iff_of_nonneg (mul_nonneg hC0 hS0)).2 fun x => key x _ (Or.inr ?_)
       have h1 : ‖s.2.1 x‖ ≤ ‖fun _ : Unit => s.2.1 x‖ := norm_le_pi_norm (fun _ : Unit => s.2.1 x) ()
       have h2 := le_supSet_v (fun _ : Unit => s.2.1) (hT x)
-      have h3 := supSet_nonneg_v (fun i : Fin 4 × Fin 4 => s.1 i.1 i.2) (blockTilde (bcB S x))
+      have h3 := CoreLean.WalkFamilies.supSet_nonneg (fun i : Fin 4 × Fin 4 => s.1 i.1 i.2) (blockTilde (bcB S x))
       linarith only [h1, h2, h3]
     · refine (pi_norm_le_iff_of_nonneg (mul_nonneg hC0 hS0)).2 fun μ =>
         (pi_norm_le_iff_of_nonneg (mul_nonneg hC0 hS0)).2 fun x => key x _ (Or.inl ?_)

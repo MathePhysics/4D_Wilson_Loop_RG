@@ -8,7 +8,11 @@ of `RC_mid` and `block_inverse_parts`.
 
 * `piF0_piD_comm`, `pi_facts`, `pi_facts_univ`.
 -/
-import CoreLean.WalkBlockInvParts
+module
+
+public import CoreLean.WalkBlockInvParts
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

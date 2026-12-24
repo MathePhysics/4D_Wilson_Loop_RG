@@ -1,4 +1,8 @@
-import CoreLean.SBW35
+module
+
+public import CoreLean.SBW35
+
+@[expose] public section
 
 /-! # `lem:scalar-block-inverse-walks`: the five terms of one cube along the moves
 

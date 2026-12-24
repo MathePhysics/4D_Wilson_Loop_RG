@@ -1,7 +1,11 @@
-import CoreLean.WilsonLoop.Cluster.Ursell
-import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.Multiset
-import Mathlib.Analysis.Normed.Group.FunctionSeries
-import Mathlib.Analysis.Normed.Group.Tannery
+module
+
+public import CoreLean.WilsonLoop.Cluster.Ursell
+public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.Multiset
+public import Mathlib.Analysis.Normed.Group.FunctionSeries
+public import Mathlib.Analysis.Normed.Group.Tannery
+
+@[expose] public section
 
 /-!
 # The cluster expansion of a hard-core gas

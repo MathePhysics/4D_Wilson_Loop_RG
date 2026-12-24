@@ -1,5 +1,12 @@
-import CoreLean.LAVgGauge
-import CoreLean.LAStepCubeTerm
+module
+
+public import CoreLean.LACubeTQTransport
+public import CoreLean.LAStepTerms
+public import CoreLean.RemRowsGauge
+public import CoreLean.LAStepEquiv
+public import CoreLean.LAVgGauge
+
+@[expose] public section
 
 /-! # The gauge-fixing part `𝐕_g(Y)` under a grid map
 
@@ -91,20 +98,21 @@ theorem VgQ_transport (hG : GG.LieInput) {RW : ℕ}
     (hbset : ∀ (μ : Fin 4) (z : Site (MultiscaleAverages.nn (hS G.T) G.T.mT G.T.k G.n)),
       upN (hS G.T) G.T.mT G.T.k G.n z ∈ G.X →
         (((μ, z) : Fin 4 × FineL (hS G.S) G.S.mT G.S.k G.n) ∈ bset ↔
-          ((μ, G.τn z) : Fin 4 × FineL (hS G.S') G.S'.mT G.S'.k G.n) ∈ bset'))
+          ((G.τ.σ μ, G.τn z) : Fin 4 × FineL (hS G.S') G.S'.mT G.S'.k G.n) ∈ bset'))
     (hcset : ∀ (μ : Fin 4) (y : Site (MultiscaleAverages.nn (hS G.T) G.T.mT G.T.k (G.n + 1)))
       (y' : Site (MultiscaleAverages.nn (hS G.T') G.T'.mT G.T'.k (G.n + 1))),
       upN (hS G.T) G.T.mT G.T.k G.n (MultiscaleAverages.up (hS G.T) G.T.mT G.T.k G.n y) ∈ G.X →
       MultiscaleAverages.up (hS G.T') G.T'.mT G.T'.k G.n y' = G.τn (MultiscaleAverages.up (hS G.T) G.T.mT G.T.k G.n y) →
         (((μ, y) : Fin 4 × CoarseL (hS G.S) G.S.mT G.S.k G.n) ∈ cset ↔
-          ((μ, y') : Fin 4 × CoarseL (hS G.S') G.S'.mT G.S'.k G.n) ∈ cset'))
+          ((G.τ.σ μ, y') : Fin 4 × CoarseL (hS G.S') G.S'.mT G.S'.k G.n) ∈ cset'))
     (hRn : 2 * ((7 * hS G.S + 2 : ℕ) : ℤ) < (MultiscaleAverages.nn (hS G.S) G.S.mT G.S.k G.n : ℤ))
     (hRn' : 2 * ((7 * hS G.S + 2 : ℕ) : ℤ) < (MultiscaleAverages.nn (hS G.S') G.S'.mT G.S'.k G.n : ℤ))
     (h1 : 1 ≤ hS G.T)
     (hDP : (((2 * hS G.T + 1) ^ G.n : ℕ) : ℤ) * ((28 * hS G.S + 7 : ℕ) : ℤ) ≤ 2 * ((G.S.L ^ (G.S.mM + G.n) : ℕ) : ℤ))
     (rM g : ℝ) (Φ : Quad G.T N) (Φ' : Quad G.T' N)
-    (hUτ : ∀ x ∈ G.X, ∀ μ, Φ'.U μ (G.τ.map x) = Φ.U μ x)
+    (hUτ : ∀ x ∈ G.X, ∀ μ, Φ'.U (G.τ.σ μ) (G.τ.map x) = Φ.U μ x)
     {O : Set (Form1 N (MultiscaleAverages.nn (hS G.S) G.S.mT G.S.k G.n))} (hO : O ∈ 𝓝 0) {A} (hA : A ∈ O)
+    (hgO : G.GaugeGood Y cset bset rM g Φ.U O)
     (hstep : ∀ k (hk : StepCubes.stepCells (oldSeq G.S G.n) G.n k ⊆ Y), ∀ B ∈ O,
       cubeTQ (stepSigma0 G.S' G.n G.mw G.hmw' G.hC' hmn'
           (stepFwd hmM hvd hdN hdN' Y hY k hk))
@@ -167,6 +175,7 @@ theorem VgQ_transport (hG : GG.LieInput) {RW : ℕ}
     have h2 := mem_filter_inst _ h1'.1
     exact gaugeY_term_transport hmM hmn hmn'' hvd hsm hsm' hO2 Y hreg hYL cset bset cset' bset' hbset hcset hRn hRn'
       h1 hDP rM g Φ Φ' hUτ ⟨y, Finset.mem_filter.2 ⟨Finset.mem_filter.2 ⟨Finset.mem_univ _, h2.2⟩, h1'.2⟩⟩ B
+      (hgO.imp_right fun h => h y h2.2 h1'.2 B hB)
   · exact hGan _ (mem_filter_inst _ ((mem_filter_inst _ (((filterBridge₂ _ _ _ _ _ _ _).trans
       ((ySitesEquiv hmM hmn hmn'' hvd hsm hsm' hO2 Y hreg hYL).trans (filterBridge₂ _ _ _ _ _ _ _))) y).2).1)).2
 

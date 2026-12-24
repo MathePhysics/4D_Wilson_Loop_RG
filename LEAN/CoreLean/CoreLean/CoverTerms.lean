@@ -1,4 +1,8 @@
-import CoreLean.CoverCount
+module
+
+public import CoreLean.CoverCount
+
+@[expose] public section
 
 /-! # The small domains in the polarisations of the two tori
 

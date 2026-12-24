@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.Core.AverageLatticeSymmComplex
+module
+
+public import CoreLean.WilsonLoop.Core.AverageLatticeSymmComplex
+
+@[expose] public section
 
 /-!
 # The symmetry of the average: `lem:average`(iv)

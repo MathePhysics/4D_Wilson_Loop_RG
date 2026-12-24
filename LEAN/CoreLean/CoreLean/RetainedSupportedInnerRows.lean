@@ -1,7 +1,11 @@
-import CoreLean.RetainedSupportedInnerReal
-import CoreLean.RetainedSupportExteriorConstraint
-import CoreLean.RetainedLandauConstraintDataBound
-import CoreLean.RetainedSupportMoved
+module
+
+public import CoreLean.RetainedSupportedInnerReal
+public import CoreLean.RetainedSupportExteriorConstraint
+public import CoreLean.RetainedLandauConstraintDataBound
+public import CoreLean.RetainedSupportMoved
+
+@[expose] public section
 
 /-! Recovery of the prescribed data of the principal inner solution. -/
 

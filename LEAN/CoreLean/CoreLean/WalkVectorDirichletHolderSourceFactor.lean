@@ -1,5 +1,9 @@
-import CoreLean.WalkVectorDirichletHolderSourceCutoff
-import CoreLean.WalkVectorDirichletSourceProfile
+module
+
+public import CoreLean.WalkVectorDirichletHolderSourceCutoff
+public import CoreLean.WalkVectorDirichletSourceProfile
+
+@[expose] public section
 
 /-! The local Hölder row of a retained factor with a differentiated source. -/
 

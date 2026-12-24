@@ -1,4 +1,8 @@
-import CoreLean.ParamTermHolo
+module
+
+public import CoreLean.ParamTermHolo
+
+@[expose] public section
 
 /-! # The terms of the expansion are holomorphic in `A`
 

@@ -1,5 +1,9 @@
-import Mathlib.Topology.Algebra.Constructions
-import Mathlib.Topology.MetricSpace.Polish
+module
+
+public import Mathlib.Topology.Algebra.Constructions
+public import Mathlib.Topology.MetricSpace.Polish
+
+@[expose] public section
 
 /-!
 # Compact metrizable spaces are Polish; the units of a metrizable monoid are metrizable

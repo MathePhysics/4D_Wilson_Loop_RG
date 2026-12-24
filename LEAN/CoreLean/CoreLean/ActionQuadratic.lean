@@ -1,5 +1,9 @@
-import CoreLean.ActionPhi
-import CoreLean.RetainedUnitCurrent
+module
+
+public import CoreLean.ActionPhi
+public import CoreLean.RetainedUnitCurrent
+
+@[expose] public section
 
 /-! # Quadratic forms along curves
 

@@ -13,7 +13,11 @@
 * `delta2_count` ((iv)): the at most sixteen bonds `c` with `b ∈ 𝖡_c`, each contributing `2C_QC_mγa₀⁴a_c^{-2}`, with
   `a_c ≥ a_{j(b)}`, give `32C_QC_mγa₀⁴a_{j(b)}^{-2}`.
 -/
-import CoreLean.LandauBounds
+module
+
+public import CoreLean.LandauBounds
+
+@[expose] public section
 
 noncomputable section
 

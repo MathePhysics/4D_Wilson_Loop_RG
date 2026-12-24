@@ -1,4 +1,8 @@
-import HaarChartDensity.Average
+module
+
+public import HaarChartDensity.Average
+
+@[expose] public section
 
 /-!
 # The density of the Haar measure in an exponential chart

@@ -1,8 +1,12 @@
-import CoreLean.WilsonLoop.Core.BoundaryChangeProp
-import CoreLean.WilsonLoop.Core.DensityExpansion
-import CoreLean.WilsonLoop.Core.FluctuationChart
-import CoreLean.WilsonLoop.Core.MinimiserSetting
-import CoreLean.WilsonLoop.Core.StepUnitFormBridge
+module
+
+public import CoreLean.WilsonLoop.Core.BoundaryChangeProp
+public import CoreLean.WilsonLoop.Core.DensityExpansion
+public import CoreLean.WilsonLoop.Core.FluctuationChart
+public import CoreLean.WilsonLoop.Core.MinimiserSetting
+public import CoreLean.WilsonLoop.Core.StepUnitFormBridge
+
+@[expose] public section
 
 /-!
 # The field of the step identity — `eq:step-field`

@@ -1,4 +1,8 @@
-import CoreLean.UnitLatticeIVForm
+module
+
+public import CoreLean.UnitLatticeIVForm
+
+@[expose] public section
 
 /-! # The proof of `thm:unit-lattice`(iv)(a): the hypotheses of the covariance at the pairs of (iii)
 

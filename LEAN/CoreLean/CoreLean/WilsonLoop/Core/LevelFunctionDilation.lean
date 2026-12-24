@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.GaussianNormalisationDilation
-import CoreLean.WilsonLoop.Core.LevelMinimiserDilation
+module
+
+public import CoreLean.WilsonLoop.Core.GaussianNormalisationDilation
+public import CoreLean.WilsonLoop.Core.LevelMinimiserDilation
+
+@[expose] public section
 
 /-!
 # The functional of a level in the two readings of the torus

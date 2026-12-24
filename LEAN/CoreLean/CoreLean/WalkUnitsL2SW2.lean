@@ -8,7 +8,11 @@ transfer of the differences of either kind (`Dd_gauge_at`, `AdInv_Dd`).
 * `units_iv_DFD`: `‖𝒟F𝒟'μ‖_{2,Δ(y)} ≤ Σ_z C_*e^{2δ}e^{δ(L+2)}K_{DFD}e^{-δd(y, z)}ν_z`;
 * `units_iv_ED`: `‖E𝒟'μ‖_{2,Δ(y)} ≤ Σ_z C_*e^{2δ}e^{δ(L+2)}K_{ED}a_{j(y)}^{-1}e^{-δd(y, z)}ν_z`.
 -/
-import CoreLean.WalkUnitsL2SW
+module
+
+public import CoreLean.WalkUnitsL2SW
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator
@@ -87,8 +91,8 @@ theorem gauge_DFD (ΩD : Set (Site (SequenceAverages.N0 T))) (U V : Config N (Se
       FL T V (Wf T V) ΩD h (Dd b' V ν (SFCov.AdL0 T (fun x => (u x)⁻¹) lam)) := hh _ _ fun z hz => by
     simp only [SFCov.AdL0_apply]
     exact AdInv_Dd b' U V u ν z (hbond ν z (mem_nearD_of_mem (hhD z hz)))
-      (hbond ν _ (mem_nearD_sub (hhD z hz) ν)) lam
-  rw [hF, hin, SFCov.AdL0_apply, Dd_gauge_at b U V u κ x (hbond κ x hxN) (hbond κ _ (mem_nearD_sub hxD κ)),
+      (hbond ν _ (CoreLean.SFBounds.sub_unit_mem_nearD (hhD z hz) ν)) lam
+  rw [hF, hin, SFCov.AdL0_apply, Dd_gauge_at b U V u κ x (hbond κ x hxN) (hbond κ _ (CoreLean.SFBounds.sub_unit_mem_nearD hxD κ)),
     hs_Ad_unitary (hu x)]
 
 end Transfer2
@@ -315,7 +319,7 @@ theorem units_iv_ED [NeZero N] (hM3 : 3 ≤ S.mM) (U : Config N (SequenceAverage
       · simp only [hmul, SFCov.AdL0_apply]
         exact congrArg (fun M => ((h z : ℝ) : ℂ) • M)
           (AdInv_Dd (T := T) b' U V u ν z (hbond ν z (mem_nearD_of_mem (hhD z hz)))
-            (hbond ν _ (mem_nearD_sub (hhD z hz) ν)) μ')
+            (hbond ν _ (CoreLean.SFBounds.sub_unit_mem_nearD (hhD z hz) ν)) μ')
     exact congrArg (fun w => hs2 (commE (D.toSeqDom).toDomSeq V (Wf D.toSeqDom V) h x
       (Gp' (D.toSeqDom).toDomSeq V (Wf D.toSeqDom V) ΩD w))) hin
   · -- the locality

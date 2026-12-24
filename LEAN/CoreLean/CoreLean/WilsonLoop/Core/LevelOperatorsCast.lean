@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.HessianDifference
-import CoreLean.WilsonLoop.Core.SequenceOperatorsCast
+module
+
+public import CoreLean.WilsonLoop.Core.HessianDifference
+public import CoreLean.WilsonLoop.Core.SequenceOperatorsCast
+
+@[expose] public section
 
 /-!
 # The operators of the `𝔤`-valued forms along an equality of sizes

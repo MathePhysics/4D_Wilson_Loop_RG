@@ -1,5 +1,11 @@
-import CoreLean.GridSBI3
-import CoreLean.SBW54
+module
+
+public import CoreLean.SBW54
+public import CoreLean.GridQ
+public import CoreLean.WilsonLoop.Core.SignedPermRelativeAverage
+public import CoreLean.WilsonLoop.Proof.LatticeInvariance
+
+@[expose] public section
 
 /-! # The restrictions to the blocks of the points of `𝐁` near a cube under grid maps
 
@@ -18,18 +24,6 @@ open Lattices WalkLocal WalkFamilies WalkBridge PartitionUnity RetainedUnit Latt
   CompressedInverse SmallFieldBlocks Blocks SequenceIndex
 
 variable {N : ℕ}
-
-/-- The distance of a site from its block centre (as `GU1.dist_bc_lt`). -/
-lemma dist_bc_lt' (S : SeqDom) (z : Site (SequenceAverages.N0 S)) :
-    dist (S.ef (bc S.toDomSeq z)) (S.ef z) < (S.L : ℝ) ^ S.toDomSeq.sc z * SequenceAverages.a0 S := by
-  have hzb := SFBounds.mem_blk_bc S z
-  have hscy' : S.toDomSeq.sc (bc S.toDomSeq z) = S.toDomSeq.sc z :=
-    (SFBounds.sc_of_mem_blk S (SFBounds.bc_mem_detB S z) hzb).symm
-  have hd1 := SFBounds.dinf_lt_of_blk S hzb
-  rw [← hscy', dist_eq_norm]
-  show ‖emb S.L S.k S.mT (bc S.toDomSeq z) - emb S.L S.k S.mT z‖ < _
-  rw [norm_emb_sub S.Lpos (SequenceAverages.N0_eq S), Blocks.dinf_comm]
-  exact mul_lt_mul_of_pos_right hd1 (eta_pos S.Lpos)
 
 /-- **A step between a site and its block centre moves by one enlargement.** -/
 lemma enl_bc_step {S : SeqDom} {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R} (c : Cube S hM hR) (r : ℕ)
@@ -57,7 +51,7 @@ lemma bc_map {x : Site (SequenceAverages.N0 G.T)} (hx : x ∈ G.X) (hb : bc G.T.
     bc G.T'.toDomSeq (G.τ.map x) = G.τ.map (bc G.T.toDomSeq x) := by
   have hkT : G.n ≤ G.T.k := by have := G.hjk; show G.n ≤ G.S.k; omega
   have hkT' : G.n ≤ G.T'.k := by have := G.hjk; have := G.hk; show G.n ≤ G.S'.k; omega
-  have hsc : G.T.toDomSeq.sc x ≤ G.n := sc_walkSeq_le G.S G.mw G.hmw G.hC x
+  have hsc : G.T.toDomSeq.sc x ≤ G.n := CoreLean.GridMaps.walkSeq_sc_le G.S G.mw G.hmw G.hC x
   have hodd : 2 * half G.T.L (G.T.toDomSeq.sc x) + 1 = G.T.L ^ G.T.toDomSeq.sc x := two_half_add_one G.T.L_odd _
   have hN := G.hsm40
   have hLn : G.T.L ^ G.T.toDomSeq.sc x ≤ G.S.L ^ (G.mw + G.n) := Nat.pow_le_pow_right G.S.Lpos (by omega)
@@ -86,7 +80,7 @@ lemma good_facts {q : Cube G.T G.hM G.hR} (hq : G.Good q) :
 lemma dist_bc_T (q : Cube G.T G.hM G.hR) {z : Site (SequenceAverages.N0 G.T)}
     (hz : G.T.toDomSeq.sc z ≤ (q.1 : ℕ) + 1) :
     dist (G.T.ef (bc G.T.toDomSeq z)) (G.T.ef z) ≤ sM G.T q.1 := by
-  have h1 := dist_bc_lt' G.T z
+  have h1 := CoreLean.WalkFamilies.dist_bc_lt G.T z
   have ha := SequenceAverages.a0_pos G.T
   have hL1 : (1 : ℝ) ≤ (G.T.L : ℝ) := by exact_mod_cast G.T.Lpos
   have hm1 : 1 ≤ G.T.mM := by have := G.hmw4; show 1 ≤ G.mw; omega
@@ -118,7 +112,7 @@ variable (G : WGrid)
 lemma dist_bc_T' (q : Cube G.T G.hM G.hR) {z : Site (SequenceAverages.N0 G.T')}
     (hz : G.T'.toDomSeq.sc z ≤ (q.1 : ℕ) + 1) :
     dist (G.T'.ef (bc G.T'.toDomSeq z)) (G.T'.ef z) ≤ sM G.T' (G.cm q).1 := by
-  have h1 := dist_bc_lt' G.T' z
+  have h1 := CoreLean.WalkFamilies.dist_bc_lt G.T' z
   have ha := SequenceAverages.a0_pos G.T'
   have hL1 : (1 : ℝ) ≤ (G.T'.L : ℝ) := by exact_mod_cast G.T'.Lpos
   have hm1 : 1 ≤ G.T'.mM := by have := G.hmw4; show 1 ≤ G.mw; omega

@@ -1,4 +1,8 @@
-import CoreLean.GridGamOf
+module
+
+public import CoreLean.GridVWOne
+
+@[expose] public section
 
 /-! # Cubes and one-cube families of any radius under grid maps
 
@@ -115,7 +119,7 @@ theorem famTransport_onerBig {E₁ E₂ E₁' E₂' : Type*} [NormedAddCommGroup
     (hK : ∀ q q', q'.1 = G.cm q.1 → ∀ (Φ : Quad G.T N) (Φ' : Quad G.T' N),
       G.CubeOK Φ.U Φ'.U q.1 → G.Good q.1 → enl q.1 (r + 9) ⊆ G.X →
       WalkFamilies.Admissible G.hD RW 𝔔 (enl q.1 (r + 9)) Φ →
-      Φ'.EqOn (G.τ.transportQuad (enl q.1 (r + 9)) Φ) (G.τ.map '' enl q.1 (r + 9)) → ∀ f,
+      G.τ.QuadCorr (enl q.1 (r + 9)) Φ Φ' → ∀ f,
         K' q' Φ' (T₁ f) = T₂ (K q Φ f)) :
     FamTransport G.τ G.hk T₁ T₂ 𝔔 (fun ω => ω.X) (fun ω => ω.X) (G.ω1r RW r hr) K (G.ω1r' RW r hr) K' := by
   refine ⟨G.eDrBig RW r hr hsm hsm', fun ι => ⟨rfl, fun Φ Φ' hΦ hEq f => ?_⟩⟩
@@ -124,12 +128,13 @@ theorem famTransport_onerBig {E₁ E₂ E₁' E₂' : Type*} [NormedAddCommGroup
     rw [ω1r_X]
     exact enl_mono _ (by omega)
   have hok : G.CubeOK Φ.U Φ'.U ι.1.1 := by
-    refine G.cubeOK_of_region Φ.U Φ'.U ι.1.1 ι.1.2 hX fun z hz μ hzμ => ?_
+    refine G.cubeOK_of_region Φ.U Φ'.U ι.1.1 ι.1.2 hX (fun z hz μ hzμ => ?_)
+      (hEq.2.imp id fun hg z hz => hg z (hωX hz))
     have hz1 := hωX hz
     have hz2 := hωX hzμ
     have hzX := ι.2 hz1
     have hzX' := ι.2 hz2
-    have h1 := hEq.2.1 μ (G.τ.map z) ⟨z, hz1, rfl⟩
+    have h1 := hEq.1.2.1 (G.τ.σ μ) (G.τ.map z) ⟨z, hz1, rfl⟩
       (by rw [← G.τ.map_add_unit G.N3 G.N3' μ hzX hzX']; exact ⟨_, hz2, rfl⟩)
     rw [h1.1, (G.τ.transportQuad_map Φ hz1 hzX).1 μ]
   have e := G.ω1r_X RW r hr ι.1

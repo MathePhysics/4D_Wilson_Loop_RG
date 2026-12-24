@@ -1,6 +1,10 @@
-import CoreLean.RemWeightAlg
-import CoreLean.RemEmb
-import CoreLean.RetainedUnitLatticeStageC
+module
+
+public import CoreLean.RemWeightAlg
+public import CoreLean.RemEmb
+public import CoreLean.RetainedUnitLatticeStageC
+
+@[expose] public section
 
 /-! # `Δ₁ = Δ(𝐔) − Δ'_π − Δ^{(2)}_π` is symmetric
 

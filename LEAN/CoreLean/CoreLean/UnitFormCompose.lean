@@ -1,6 +1,10 @@
-import CoreLean.UnitFormInverse
-import CoreLean.WalkProductII
-import CoreLean.WalkProdIdx
+module
+
+public import CoreLean.UnitFormInverse
+public import CoreLean.WalkProductII
+public import CoreLean.WalkProdIdx
+
+@[expose] public section
 
 /-! # `lem:unit-form-walks`, (UF6): the composition
 

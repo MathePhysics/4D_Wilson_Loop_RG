@@ -1,8 +1,12 @@
-import CoreLean.WalkVectorDirichletProjectionAssembly
-import CoreLean.WalkDirichletProjectionThreshold
-import CoreLean.WalkDirichletWideTransport
-import CoreLean.WalkDirichletWideBlockData
-import CoreLean.WalkDirichletRegularity
+module
+
+public import CoreLean.WalkVectorDirichletProjectionAssembly
+public import CoreLean.WalkDirichletProjectionThreshold
+public import CoreLean.WalkDirichletWideTransport
+public import CoreLean.WalkDirichletWideBlockData
+public import CoreLean.WalkDirichletRegularity
+
+@[expose] public section
 
 /-! Directed projection kernels for wide Dirichlet configurations. -/
 

@@ -1,7 +1,11 @@
-import Mathlib.Analysis.Calculus.ImplicitContDiff
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Analytic
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.Invertible
-import CoreLean.WilsonLoop.ForMathlib.Topology.MetricSpace.Contracting
+module
+
+public import Mathlib.Analysis.Calculus.ImplicitContDiff
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Analytic
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.Invertible
+public import CoreLean.WilsonLoop.ForMathlib.Topology.MetricSpace.Contracting
+
+@[expose] public section
 
 /-!
 # The analytic implicit function theorem, and fixed points depending on parameters

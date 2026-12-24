@@ -1,6 +1,10 @@
-import CoreLean.RealWalkFamiliesI
-import CoreLean.AnalyticConj
-import CoreLean.WalkProductII
+module
+
+public import CoreLean.RealWalkFamiliesI
+public import CoreLean.AnalyticConj
+public import CoreLean.WalkProductII
+
+@[expose] public section
 
 /-!
 # `lem:real-walk-families`: real versions of families of walk terms
@@ -104,8 +108,8 @@ lemma starQ_smul (c : ℂ) (v : Fsp) : starQ (c • v) = (starRingEnd ℂ c) •
   rfl
 
 lemma lieCQuad_starQ {v : Fsp} (hv : LieCQuad G v) : LieCQuad G (starQ v) :=
-  ⟨fun μ x => conjTranspose_mem_lieC' (hv.1 μ x), fun μ ν x => conjTranspose_mem_lieC' (hv.2.1 μ ν x),
-    fun x => conjTranspose_mem_lieC' (hv.2.2.1 x), fun μ x => conjTranspose_mem_lieC' (hv.2.2.2 μ x)⟩
+  ⟨fun μ x => CoreLean.GaugeGroup.conjTranspose_mem_lieC (hv.1 μ x), fun μ ν x => CoreLean.GaugeGroup.conjTranspose_mem_lieC (hv.2.1 μ ν x),
+    fun x => CoreLean.GaugeGroup.conjTranspose_mem_lieC (hv.2.2.1 x), fun μ x => CoreLean.GaugeGroup.conjTranspose_mem_lieC (hv.2.2.2 μ x)⟩
 
 /-- The adjoint of the entries, an antilinear continuous map. -/
 def starQL : Fsp →L⋆[ℂ] Fsp where

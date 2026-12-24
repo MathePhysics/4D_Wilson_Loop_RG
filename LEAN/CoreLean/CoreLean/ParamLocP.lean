@@ -1,4 +1,8 @@
-import CoreLean.ParamLocO
+module
+
+public import CoreLean.ParamLocO
+
+@[expose] public section
 
 /-!
 # `prop:parameter-field`(iv): the gradient of a triple is local

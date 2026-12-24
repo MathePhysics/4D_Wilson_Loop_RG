@@ -1,4 +1,8 @@
-import CoreLean.RetainedNearSetting
+module
+
+public import CoreLean.RetainedNearSetting
+
+@[expose] public section
 
 /-! # `lem:near-part-space`: the arithmetic of the conclusion
 

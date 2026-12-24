@@ -1,7 +1,11 @@
-import Mathlib.Analysis.Calculus.MeanValue
-import Mathlib.Analysis.SpecialFunctions.Pow.Integral
-import CoreLean.WilsonLoop.Core.InfiniteVolumeIntegrand
-import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.SphereMoments
+module
+
+public import Mathlib.Analysis.Calculus.MeanValue
+public import Mathlib.Analysis.SpecialFunctions.Pow.Integral
+public import CoreLean.WilsonLoop.Core.InfiniteVolumeIntegrand
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.SphereMoments
+
+@[expose] public section
 
 /-!
 # The one-loop Lipschitz bound

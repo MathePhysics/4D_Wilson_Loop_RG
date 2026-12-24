@@ -1,5 +1,9 @@
-import CoreLean.P3V0
-import CoreLean.UnitLatticeVStatementT
+module
+
+public import CoreLean.P3V0
+public import CoreLean.UnitLatticeVStatementT
+
+@[expose] public section
 
 /-! # `thm:unit-lattice`(v) on the torus: the form of the repaired statement
 

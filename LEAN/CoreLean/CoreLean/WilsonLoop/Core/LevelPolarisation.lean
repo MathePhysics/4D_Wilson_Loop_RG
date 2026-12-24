@@ -1,7 +1,11 @@
-import CoreLean.WilsonLoop.Core.KernelSymbol
-import CoreLean.WilsonLoop.Core.LevelRegularTerms
-import CoreLean.WilsonLoop.Core.ZeroCouplingLimit
-import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Pow.Real
+module
+
+public import CoreLean.WilsonLoop.Core.KernelSymbol
+public import CoreLean.WilsonLoop.Core.LevelRegularTerms
+public import CoreLean.WilsonLoop.Core.ZeroCouplingLimit
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Pow.Real
+
+@[expose] public section
 
 /-!
 # The polarisations of the levels at small momenta

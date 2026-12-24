@@ -12,12 +12,16 @@
   `‖K^T‖ ≤ mN‖K‖`.
 * `block_interpolation`: `‖1_YTf‖₂ ≤ c_I√(bb')‖f‖₂`, `c_I = 2¹²N⁶`, for `m ≤ 16`.
 -/
-import Mathlib.Analysis.CStarAlgebra.Module.Constructions
-import CoreLean.Schur
-import CoreLean.OpNorm
-import CoreLean.Algebra
-import Mathlib.Algebra.GroupWithZero.Action.Pointwise.Finset
-import Mathlib.Algebra.Ring.Action.Pointwise.Finset
+module
+
+public import Mathlib.Analysis.CStarAlgebra.Module.Constructions
+public import CoreLean.Schur
+public import CoreLean.OpNorm
+public import CoreLean.Algebra
+public import Mathlib.Algebra.GroupWithZero.Action.Pointwise.Finset
+public import Mathlib.Algebra.Ring.Action.Pointwise.Finset
+
+@[expose] public section
 
 open Finset Matrix
 open scoped Matrix.Norms.L2Operator
@@ -259,10 +263,10 @@ theorem transpose_bound (S : Submodule ℂ Mat) (hN : 0 < N) (hS : ∀ A ∈ S, 
           refine (norm_ntr_mul_le _ _).trans ?_
           have a1 : hs ((K Z κ : S) : Mat) ≤ ‖K Z‖ := by
             refine (hs_le_opNorm hN _).trans ?_
-            exact norm_le_pi_norm _ κ
+            exact norm_le_pi_norm (K Z) κ
           have a2 : hs ((X κ : S) : Mat) ≤ ‖X‖ := by
             refine (hs_le_opNorm hN _).trans ?_
-            exact norm_le_pi_norm _ κ
+            exact norm_le_pi_norm X κ
           have a3 : ‖K Z‖ ≤ ‖K‖ * ‖W‖ := by rw [← hZn]; exact K.le_opNorm Z
           calc hs ((K Z κ : S) : Mat) * hs ((X κ : S) : Mat) ≤ ‖K Z‖ * ‖X‖ :=
                 mul_le_mul a1 a2 (hs_nonneg _) (norm_nonneg _)

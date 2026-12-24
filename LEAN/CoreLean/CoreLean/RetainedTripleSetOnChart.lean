@@ -1,7 +1,11 @@
-import CoreLean.RetainedTripleSetGradientJoint
-import CoreLean.RetainedTripleSetLinearisingJoint
-import CoreLean.RetainedTripleSetGradientExtension
-import CoreLean.RetainedTripleSetSolutionConsequences
+module
+
+public import CoreLean.RetainedTripleSetGradientJoint
+public import CoreLean.RetainedTripleSetLinearisingJoint
+public import CoreLean.RetainedTripleSetGradientExtension
+public import CoreLean.RetainedTripleSetSolutionConsequences
+
+@[expose] public section
 
 /-! Assemble the four physical conclusions from the selected chart. -/
 

@@ -1,4 +1,8 @@
-import CoreLean.SBW45
+module
+
+public import CoreLean.SBW45
+
+@[expose] public section
 
 /-! # `lem:scalar-block-inverse-walks`: the families of `Q'G'` and `G'` as families of sources
 

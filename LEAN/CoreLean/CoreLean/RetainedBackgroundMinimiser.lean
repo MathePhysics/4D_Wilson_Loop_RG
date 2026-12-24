@@ -1,6 +1,10 @@
-import CoreLean.RetainedBackgroundConstraint
-import CoreLean.RetainedMinimalOrbitGauge
-import CoreLean.RetainedNearbyCritical
+module
+
+public import CoreLean.RetainedBackgroundConstraint
+public import CoreLean.RetainedMinimalOrbitGauge
+public import CoreLean.RetainedNearbyCritical
+
+@[expose] public section
 
 /-! Real minimality for the actual background solution and its
 admissible axial representative. -/

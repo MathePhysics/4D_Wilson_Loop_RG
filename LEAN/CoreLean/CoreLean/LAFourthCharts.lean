@@ -1,4 +1,8 @@
-import CoreLean.LACritDefs
+module
+
+public import CoreLean.LACritDefs
+
+@[expose] public section
 
 /-! # The fourth term of the potential at the charts of two real parts
 

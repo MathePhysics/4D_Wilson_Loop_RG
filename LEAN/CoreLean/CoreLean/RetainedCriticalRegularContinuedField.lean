@@ -1,5 +1,9 @@
-import CoreLean.RetainedCriticalRegularDomain
-import CoreLean.RetainedMinimalOrbitCover
+module
+
+public import CoreLean.RetainedCriticalRegularDomain
+public import CoreLean.RetainedMinimalOrbitCover
+
+@[expose] public section
 
 /-! Regularity of the field extended from the observation box. -/
 

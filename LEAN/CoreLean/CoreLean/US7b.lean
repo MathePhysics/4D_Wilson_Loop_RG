@@ -1,4 +1,8 @@
-import CoreLean.US7a
+module
+
+public import CoreLean.US7a
+
+@[expose] public section
 
 /-! # `lem:unit-second-entry`, US7b: the family of `(QFQ^*)^{-1}` with the supports and the first radii
 
@@ -87,7 +91,7 @@ theorem block_inverse_supp_X (hG : G.LieInput) (h28 : 28 ≤ S.L) (hsep : 27 * (
         unfold RWalk.first
         simp only [hc' (Sum.inl κ), Sum.elim_inl]
       rw [h]; exact hYr κ
-    · rw [RWalk.first_of_append' (hc' (Sum.inr w))]; exact hYr _
+    · rw [CoreLean.WalkFamilies.rw_first_app (hc' (Sum.inr w))]; exact hYr _
   refine ⟨b', hfam, pb_supp hYs (fun w => hc' (Sum.inr w)) (fun κ => hc' (Sum.inl κ)), hfirst,
     fun Φ hg => ?_⟩
   obtain ⟨YI, hYI1, hYI2, hYIx⟩ := eY Φ hg

@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.Core.LoopWordContinuity
-import CoreLean.WilsonLoop.Lattice.Glue
-import Mathlib.MeasureTheory.Integral.Bochner.Basic
+module
+
+public import CoreLean.WilsonLoop.Core.LoopWordContinuity
+public import CoreLean.WilsonLoop.Lattice.Glue
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+
+@[expose] public section
 
 /-!
 # Bounds and integrals of the words of the loops
@@ -117,7 +121,7 @@ section Comp
 
 variable {X : Type*} [MeasurableSpace X] {μ : Measure X} [IsFiniteMeasure μ]
   {Φ : X → GField G m} {Y : X → ∀ a : 𝔐, ⨂[ℂ] p : b a,
-    Matrix (Fin E.loops[p.1.1].2.dim) (Fin E.loops[p.1.1].2.dim) ℂ}
+    Matrix (Fin (E.loops[p.1.1]'p.1.1.2).2.dim) (Fin (E.loops[p.1.1]'p.1.1.2).2.dim) ℂ}
 
 /-- **The word with the transports of a gauge field along paths is integrable**: for a measurable
 map `Φ` to the fields, every finite measure, and insertions which are almost everywhere strongly
@@ -149,7 +153,7 @@ end Comp
 section Field
 
 variable {μ : Measure (GField G m)} [IsFiniteMeasure μ] {Y : GField G m → ∀ a : 𝔐, ⨂[ℂ] p : b a,
-    Matrix (Fin E.loops[p.1.1].2.dim) (Fin E.loops[p.1.1].2.dim) ℂ}
+    Matrix (Fin (E.loops[p.1.1]'p.1.1.2).2.dim) (Fin (E.loops[p.1.1]'p.1.1.2).2.dim) ℂ}
 
 /-- **The word with the transports of a gauge field along paths is integrable** for every finite
 measure on the fields, for insertions which are almost everywhere strongly measurable and bounded,
@@ -188,7 +192,7 @@ section Region
 
 variable {B : Finset (Fin 4 × Site m)} {μ : Measure (B → G.carrier)} [IsFiniteMeasure μ]
   {Y : (B → G.carrier) → ∀ a : 𝔐, ⨂[ℂ] p : b a,
-    Matrix (Fin E.loops[p.1.1].2.dim) (Fin E.loops[p.1.1].2.dim) ℂ}
+    Matrix (Fin (E.loops[p.1.1]'p.1.1.2).2.dim) (Fin (E.loops[p.1.1]'p.1.1.2).2.dim) ℂ}
 
 /-- **The word at the fields of a region is integrable**: for a finite measure on the values `v`
 on a set `B` of bonds (in [WL] the product of the Haar measures over `B`), the field being
@@ -217,10 +221,10 @@ end Region
 
 /-! #### The arcs of the loops between the intervals -/
 
-variable {r : ℕ} (S : ∀ c, ArcSplitting (refinePath r E.loops[c].1.bonds) (k c))
+variable {r : ℕ} (S : ∀ c, ArcSplitting (refinePath r (E.loops[c]'c.2).1.bonds) (k c))
   {ν : Measure (GField G (r * n))} [IsFiniteMeasure ν]
   {Z : GField G (r * n) → ∀ a : 𝔐, ⨂[ℂ] p : b a,
-    Matrix (Fin E.loops[p.1.1].2.dim) (Fin E.loops[p.1.1].2.dim) ℂ}
+    Matrix (Fin (E.loops[p.1.1]'p.1.1.2).2.dim) (Fin (E.loops[p.1.1]'p.1.1.2).2.dim) ℂ}
 
 /-- **The word with the transports along the arcs is integrable** for every finite measure on the
 fields, for bounded, almost everywhere strongly measurable insertions ([WL] `eq:pre-grouping`). -/

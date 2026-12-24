@@ -13,9 +13,13 @@ decomposition `eq:sf-laplacian` of the covariant Laplacian.
   `𝐔(n, n + e_μ) = e^{iεÃ_μ(n)} = e^{ia₀A'_μ(n)}`).
 * `covLapV_eq`: `eq:sf-laplacian`, `Δ_𝐔u = Δu + Σ_μ∂^*_μ(𝒢_μu) + 𝒞u`.
 -/
-import CoreLean.LocalIntegrability
-import CoreLean.InteriorSetup
-import CoreLean.ProductExp
+module
+
+public import CoreLean.LocalIntegrability
+public import CoreLean.InteriorSetup
+public import CoreLean.ProductExp
+
+@[expose] public section
 
 open Finset Matrix
 open scoped Matrix.Norms.L2Operator

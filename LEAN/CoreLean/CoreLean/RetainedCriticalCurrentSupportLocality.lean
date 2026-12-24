@@ -1,4 +1,8 @@
-import CoreLean.RetainedCriticalCurrentSupportedRows
+module
+
+public import CoreLean.RetainedCriticalCurrentSupportedRows
+
+@[expose] public section
 
 /-! Exterior links of a field enter neither the retained average nor the
 current paired with a supported test. -/

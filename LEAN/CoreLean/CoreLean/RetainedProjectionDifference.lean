@@ -1,6 +1,10 @@
-import CoreLean.RetainedDomainDifferenceComplete
-import CoreLean.WalkDirichletProjectionUniform
-import CoreLean.WalkDirichletProjectionExteriorInput
+module
+
+public import CoreLean.RetainedDomainDifferenceComplete
+public import CoreLean.WalkDirichletProjectionUniform
+public import CoreLean.WalkDirichletProjectionExteriorInput
+
+@[expose] public section
 
 /-! Projection differences for the given and clipped physical operators. -/
 

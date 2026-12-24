@@ -1,4 +1,8 @@
-import CoreLean.LABox4
+module
+
+public import CoreLean.LABox4
+
+@[expose] public section
 
 /-! # The numbers `𝖼^Z` of corresponding boxes agree
 
@@ -114,6 +118,8 @@ lemma projL_zoneRowMapL {j : ℕ} (Q : PairSetting hG G.S) (hj : j ≤ G.S.k) (h
     exact G.lieCProj_rowMap (hG := hG) (m₁ := Q.P.m₁) (mc := Q.mc) hj hj' Q.mc_le hmcS Z Z' hW hΩ hΩX hmM hsm hsm'
       y w hw c'
 
+variable [G.DirFixed]
+
 /-- **The numbers `𝖼^Z` of corresponding boxes agree** (see the module documentation). -/
 theorem boxInt_map {j : ℕ} (Q : PairSetting hG G.S) (hj : j ≤ G.S.k) (hj' : j ≤ G.S'.k) (hSmM : G.S'.mM = G.S.mM)
     (hmcS : Q.mc ≤ G.S'.mT) (Z : Set (Tor (ellT G.S.L G.S.mT))) (Z' : Set (Tor (ellT G.S'.L G.S'.mT)))
@@ -168,7 +174,7 @@ theorem boxInt_map {j : ℕ} (Q : PairSetting hG G.S) (hj : j ≤ G.S.k) (hj' : 
     split_ifs with hc
     · rfl
     · show 0 = boxB Q Z j hj h ((t : ℂ) • Ap) c + s • fderiv ℂ (boxB Q Z j hj h) ((t : ℂ) • Ap) δA c
-      rw [boxB_zeroOff Q Z hj h _ c hc, fderiv_boxB_zeroOff Q Z hj h _ δA (hdB t ht) c hc, smul_zero, add_zero]
+      rw [CoreLean.RetainedSmallField.boxB_not_retained Q Z hj h _ c hc, fderiv_boxB_zeroOff Q Z hj h _ δA (hdB t ht) c hc, smul_zero, add_zero]
   exact integrand_transport (boxB Q Z j hj h) (boxB (Q.transport G.S' G.hL hSmM hmcS) Z' j hj' h') _ F F'
     (dataL hG (zoneT G.S Q Z j hj)) (fun z c => dataL_apply hG _ z c) _ r
     (G.projL_zoneRowMapL Q hj hj' hSmM hmcS Z Z' hW hΩ hΩX hmM hsm hsm') hP hF _ _ _ _ hB hPl (hsmall t ht)

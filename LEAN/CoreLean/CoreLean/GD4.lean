@@ -1,4 +1,8 @@
-import CoreLean.GD3
+module
+
+public import CoreLean.GD3
+
+@[expose] public section
 
 /-! # `lem:g-walks`: attaching the factor `𝒢_□`
 

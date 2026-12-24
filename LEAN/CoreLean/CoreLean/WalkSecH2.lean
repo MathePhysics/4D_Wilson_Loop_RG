@@ -6,8 +6,12 @@ input modulus `Λ_m = H_λ + 12Lα₁Λ`, is at most `K_H(Z_β + Z_∞)(Λ + H_�
 * `HDFD2r`: the bound of `holder_DFD2` as a function of the scales and the distance;
 * `cLw`, `KHu`, `HDFD2_le`.
 -/
-import CoreLean.WalkUnitsSec6
-import CoreLean.WalkSecFac
+module
+
+public import CoreLean.WalkUnitsSec6
+public import CoreLean.WalkSecFac
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

@@ -1,4 +1,8 @@
-import CoreLean.RetainedVariationalProblem
+module
+
+public import CoreLean.RetainedVariationalProblem
+
+@[expose] public section
 
 /-!
 # Upstream's data of the variational problem on and off the layers

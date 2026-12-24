@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.Core.FluctuationConstants
-import CoreLean.WilsonLoop.Core.MeanIntegral
-import CoreLean.WilsonLoop.Core.VacuumActivityBound
+module
+
+public import CoreLean.WilsonLoop.Core.FluctuationConstants
+public import CoreLean.WilsonLoop.Core.MeanIntegral
+public import CoreLean.WilsonLoop.Core.VacuumActivityBound
+
+@[expose] public section
 
 /-!
 # The fluctuation integral — `thm:fluctuation-integral` and `cor:step-kp` for data

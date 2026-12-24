@@ -1,4 +1,9 @@
-import CoreLean.SecondEntry9
+module
+
+public import CoreLean.GridDG38
+public import CoreLean.SecondEntry9
+
+@[expose] public section
 
 /-! # `lem:second-entry`, SE10: the diagonal products, the tuples, and the family of `R_C`
 

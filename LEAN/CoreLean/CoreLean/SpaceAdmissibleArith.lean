@@ -6,11 +6,15 @@
 * `size_bound`: `5γ₀ + 16α'₁γ₀ + 40α'₁γ₀ = (5 + 56α'₁)γ₀ ≤ 7γ₀` for `α'₁ ≤ 1/28`.
 * `size_bound_t`: `(1 + |t|)(5 + 40α'₁)γ₀ + 16(1 + |t|)α'₁(1 + |t|)γ₀ ≤ 7(1 + |t|)γ₀` for `(1 + |t|)α'₁ ≤ 1/28`.
 -/
-import Mathlib.Basic.Real.Basic
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
-import Mathlib.Tactic.FieldSimp
+module
+
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.FieldSimp
+
+@[expose] public section
 
 noncomputable section
 

@@ -1,7 +1,11 @@
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.ExtendSingle
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Bloch
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Complexification
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.TwistedIntertwining
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.ExtendSingle
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Bloch
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Complexification
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.TwistedIntertwining
+
+@[expose] public section
 
 /-!
 # The extensions of covariant maps at the complex fields `w ⊗ X`

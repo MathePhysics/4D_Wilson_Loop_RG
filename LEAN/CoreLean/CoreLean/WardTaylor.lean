@@ -9,9 +9,13 @@ For `F(B) = E(e^{iB})` and a field `B₀`, `m(s) = DF(sB₀)[H₃(sB₀)]` is `O
 derivatives of `eq:ward-master` of the orders `0, …, 3` at `B = 0` in the direction `B₀` taken
 `n` times.
 -/
-import Mathlib.Analysis.InnerProductSpace.Basic
-import Mathlib.Analysis.Analytic.Order
-import CoreLean.WardMaster
+module
+
+public import Mathlib.Analysis.InnerProductSpace.Basic
+public import Mathlib.Analysis.Analytic.Order
+public import CoreLean.WardMaster
+
+@[expose] public section
 
 open NormedSpace BakerCampbellHausdorff Filter Asymptotics
 open scoped Topology

@@ -1,4 +1,8 @@
-import CoreLean.LP3c
+module
+
+public import CoreLean.LP3c
+
+@[expose] public section
 
 /-! # `lem:layer-pair`(iii), LP3d: the blocks of the sites of `Y^{∼−2}`
 

@@ -1,4 +1,9 @@
-import CoreLean.SecondEntry15
+module
+
+public import CoreLean.SecondEntry14
+public import CoreLean.SecondEntry15
+
+@[expose] public section
 
 /-! # `lem:second-entry`, SE16: `lem:minimiser-walks`(i), (ii) and `lem:second-operator-walks`
 

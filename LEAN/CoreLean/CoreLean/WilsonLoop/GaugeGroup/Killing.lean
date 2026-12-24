@@ -1,8 +1,12 @@
-import CoreLean.LieAlgebra
-import CoreLean.WilsonLoop.ForMathlib.Algebra.Lie.InvariantInner
-import CoreLean.WilsonLoop.GaugeGroup
-import CoreLean.WilsonLoop.GaugeGroup.LieSpace
-import CoreLean.WilsonLoop.GaugeGroup.Logarithm
+module
+
+public import CoreLean.LieAlgebra
+public import CoreLean.WilsonLoop.ForMathlib.Algebra.Lie.InvariantInner
+public import CoreLean.WilsonLoop.GaugeGroup
+public import CoreLean.WilsonLoop.GaugeGroup.LieSpace
+public import CoreLean.WilsonLoop.GaugeGroup.Logarithm
+
+@[expose] public section
 
 /-!
 # The Lie algebra `𝔤`, its Killing form, and the one-loop coefficient

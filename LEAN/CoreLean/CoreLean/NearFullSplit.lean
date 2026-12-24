@@ -1,5 +1,9 @@
-import CoreLean.NearFarActions
-import CoreLean.NearDataMapDecomp
+module
+
+public import CoreLean.NearFarActions
+public import CoreLean.NearDataMapDecomp
+
+@[expose] public section
 
 /-! # The torus function as its near part and its far part
 

@@ -1,5 +1,9 @@
-import CoreLean.RetainedCriticalNearbyLandau
-import CoreLean.RetainedAdmissibleReal
+module
+
+public import CoreLean.RetainedCriticalNearbyLandau
+public import CoreLean.RetainedAdmissibleReal
+
+@[expose] public section
 
 /-! The uniform nearby representative chart used in the critical
 configuration proof, with the full-sequence admissibility condition. -/

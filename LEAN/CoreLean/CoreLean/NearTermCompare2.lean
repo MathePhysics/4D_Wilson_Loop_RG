@@ -1,5 +1,9 @@
-import CoreLean.NearTermCompare
-import CoreLean.NearDerivIIIComplex
+module
+
+public import CoreLean.NearTermCompare
+public import CoreLean.NearDerivIIIComplex
+
+@[expose] public section
 
 /-! # The terms of the torus and of the cube agree through the data map
 

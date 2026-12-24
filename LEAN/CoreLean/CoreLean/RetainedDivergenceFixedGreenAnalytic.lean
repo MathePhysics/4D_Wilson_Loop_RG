@@ -1,5 +1,9 @@
-import CoreLean.RetainedDivergenceFixedGreen
-import CoreLean.RetainedFluctuationPropagatorAnalytic
+module
+
+public import CoreLean.RetainedDivergenceFixedGreen
+public import CoreLean.RetainedFluctuationPropagatorAnalytic
+
+@[expose] public section
 
 /-! Joint holomorphy of the two physical Green responses used in the fixed maps. -/
 

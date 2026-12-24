@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.Core.BlockAverageContinuousAt
-import CoreLean.WilsonLoop.Core.FormPullbackEquiv
-import CoreLean.WilsonLoop.Core.UnitAverage
+module
+
+public import CoreLean.WilsonLoop.Core.BlockAverageContinuousAt
+public import CoreLean.WilsonLoop.Core.FormPullbackEquiv
+public import CoreLean.WilsonLoop.Core.UnitAverage
+
+@[expose] public section
 
 /-!
 # The left side of `eq:unit-average` and the symmetries of the lattice

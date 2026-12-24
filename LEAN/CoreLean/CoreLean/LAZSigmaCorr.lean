@@ -1,7 +1,11 @@
-import CoreLean.LAWalkParamImage
-import CoreLean.GridSupTFam
-import CoreLean.GridWalks
-import CoreLean.ParamZ
+module
+
+public import CoreLean.ParamZ
+public import CoreLean.GridDG31
+public import CoreLean.LANormTransport
+public import CoreLean.LACellEquiv
+
+@[expose] public section
 
 /-! # The sets `Z(σ)` under a grid map
 

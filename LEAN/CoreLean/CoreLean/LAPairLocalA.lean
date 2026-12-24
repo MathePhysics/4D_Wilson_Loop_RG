@@ -1,9 +1,10 @@
-import CoreLean.LAVconsLocalA
-import CoreLean.LAPairPotential
-import CoreLean.LAPairKf3
-import CoreLean.LAConsGoodBg
-import CoreLean.LACritK
-import CoreLean.LACritDefs
+module
+
+public import CoreLean.LAPairPotential
+public import CoreLean.LACritDefs
+public import CoreLean.LAVconsLocalA
+
+@[expose] public section
 
 /-! # The potential of a pair depends on `A` on the bonds of `Y` only
 

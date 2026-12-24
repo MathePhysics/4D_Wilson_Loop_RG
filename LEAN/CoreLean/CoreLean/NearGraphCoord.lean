@@ -1,7 +1,11 @@
-import CoreLean.NearDerivatives
-import CoreLean.RetainedNearSetting
-import CoreLean.StepCubePartition
-import CoreLean.CubeLayer
+module
+
+public import CoreLean.NearDerivatives
+public import CoreLean.RetainedNearSetting
+public import CoreLean.StepCubePartition
+public import CoreLean.CubeLayer
+
+@[expose] public section
 
 /-! # The points of the graph of the near function
 

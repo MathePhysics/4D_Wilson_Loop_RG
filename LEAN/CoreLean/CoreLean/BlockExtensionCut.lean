@@ -1,4 +1,8 @@
-import CoreLean.LocalUnitsProof
+module
+
+public import CoreLean.LocalUnitsProof
+
+@[expose] public section
 
 /-! # `lem:block-extension`: the extension of a configuration from a cube by a cut-off
 
@@ -192,9 +196,9 @@ theorem cut_extension (G : GaugeGroup N) (hG : G.LieInput) (hM4 : 4 ≤ S.L ^ S.
   · -- the values in `𝔤^c`
     intro μ x
     have hXm : X μ x ∈ G.lieC := by
-      rw [hX]; exact (G.lieCSubmodule hG).smul_mem _ (AverageHolo.Ad_lieC (hv x) (hA'' μ x))
+      rw [hX]; exact (G.lieCSubmodule hG).smul_mem _ (CoreLean.GaugeGroup.Ad_mem_lieC_of_mem (hv x) (hA'' μ x))
     have hYm : Y μ x ∈ G.lieC := by
-      rw [hY]; exact (G.lieCSubmodule hG).smul_mem _ (AverageHolo.lie_subset_lieC' (hA μ x))
+      rw [hY]; exact (G.lieCSubmodule hG).smul_mem _ (CoreLean.GaugeGroup.lie_subset_lieC (hA μ x))
     exact psi_mem hG hXm hYm (by linarith [(hsmall μ x).1, (hsmall μ x).2])
   · -- the vanishing outside `□̃^{K+1}`
     intro μ x hx

@@ -7,8 +7,12 @@ the finite sets `QF s`.
 * `pn_Sst`: `‖S_*‖_{p,Q_{r+2/3}} ≤ 81^{1/p}‖u‖_{p,Q_{r+1}} ≤ 9‖u‖_{p,Q_{r+1}}` for `p ≥ 2` (`E` has `81` elements).
 * `card_QF_le`, `pn_le_vol`: `Q_s` has at most `(2s/ε + 1)⁴` points, so `‖f‖_{p,Q_s} ≤ (2s + 1)^{4/p}‖f‖_{∞,Q_s}`.
 -/
-import CoreLean.LocalConvolution
-import CoreLean.LocalSecond
+module
+
+public import CoreLean.LocalConvolution
+public import CoreLean.LocalSecond
+
+@[expose] public section
 
 open Finset
 

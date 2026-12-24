@@ -1,5 +1,9 @@
-import CoreLean.RetainedBackgroundFieldStatement
-import CoreLean.RetainedBasePairSetting
+module
+
+public import CoreLean.RetainedBackgroundFieldStatement
+public import CoreLean.RetainedBasePairSetting
+
+@[expose] public section
 
 /-! The original minimal orbit on a smaller block description of the
 same physical domain sequence. -/

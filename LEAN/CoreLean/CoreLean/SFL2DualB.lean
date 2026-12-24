@@ -3,7 +3,11 @@
 duality of `SFL2Dual` (`P0_Dbw'`, `P0_Dfw'`, `Gp'_symm`) from the second group with `∇^*` on the left
 (`SFBHyp.l2_second_bw_f`), in the fine model and on the torus.
 -/
-import CoreLean.SFL2SecondShiftT
+module
+
+public import CoreLean.SFL2SecondShiftT
+
+@[expose] public section
 
 open Finset Matrix
 open scoped Matrix.Norms.L2Operator
@@ -25,14 +29,10 @@ set_option quotPrecheck false in
 set_option hygiene false in
 local notation "jj" => (S.toDomSeq).sc
 
-lemma P0_comm' (f g : Site NF → Mat) : P0 f g = P0 g f := by
-  rw [P0_apply', P0_apply']
-  exact Finset.sum_congr rfl fun x _ => by simp only [ntr]; rw [Matrix.trace_mul_comm]
-
 /-- The adjoint of `D_{𝐔,μ}` with respect to `P₀` is `D^*_{𝐔,μ}` (spacing `1`). -/
 lemma P0_Dfw' (U : Config N NF) (μ : Fin 4) (v g : Site NF → Mat) :
     P0 v (Dfw 1 U μ g) = P0 (Dbw 1 U μ v) g := by
-  rw [P0_comm', ← P0_Dbw', P0_comm']
+  rw [CoreLean.SFBounds.P0_symm', ← P0_Dbw', CoreLean.SFBounds.P0_symm']
 
 namespace ScalarHyp
 

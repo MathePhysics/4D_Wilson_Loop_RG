@@ -1,4 +1,8 @@
-import CoreLean.RetainedLandauBoxExtension
+module
+
+public import CoreLean.RetainedLandauBoxExtension
+
+@[expose] public section
 
 /-! The fine difference and current stencils commute with reduction of the cover. -/
 

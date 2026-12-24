@@ -1,7 +1,11 @@
-import CoreLean.StepCubeZeta
-import Mathlib.Topology.Instances.AddCircle.Defs
-import Mathlib.Logic.Equiv.Fin.Basic
-import Mathlib.Topology.Algebra.InfiniteSum.Real
+module
+
+public import CoreLean.StepCubeZeta
+public import Mathlib.Topology.Instances.AddCircle.Defs
+public import Mathlib.Logic.Equiv.Fin.Basic
+public import Mathlib.Topology.Algebra.InfiniteSum.Real
+
+@[expose] public section
 
 /-! # `def:step-cubes`: the partition on a circle
 

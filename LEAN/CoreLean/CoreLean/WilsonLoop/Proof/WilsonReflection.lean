@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Proof.ReflectionPositivity
-import CoreLean.WilsonLoop.Proof.ConjugateRep
+module
+
+public import CoreLean.WilsonLoop.Proof.ReflectionPositivity
+public import CoreLean.WilsonLoop.Proof.ConjugateRep
+
+@[expose] public section
 
 /-!
 # Reflection positivity for Wilson loops on the lattice

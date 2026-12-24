@@ -1,5 +1,9 @@
-import CoreLean.CubeCovB4
-import CoreLean.CubeCovLine
+module
+
+public import CoreLean.CubeCovB4
+public import CoreLean.CubeCovLine
+
+@[expose] public section
 
 /-! # `prop:cube-gauge`, CG7c-c2: the comparison solution commutes with `Ad_c`, `c ∈ G`, on the whole ball
 
@@ -7,14 +11,14 @@ Proof of `prop:cube-gauge`, "The covariance (iii)", continued. Let `φ` be the c
 and `c ∈ G`. Both `B ↦ φ(Ad_cB)` and `B ↦ Ad_cφ(B)` are holomorphic where `φ` is (`Ad_c` being linear and isometric),
 and they agree at the real data near `0` (`comparison_Ad_real_germ`).
 * Every `X ∈ 𝔤^c` is `A + iB` with `A, B ∈ 𝔤`, `‖A‖, ‖B‖ ≤ ‖X‖`, since `𝔤` consists of Hermitian matrices and
-  `A = (X + X^*)/2`, `B = (X − X^*)/(2i)` (`lieC_decomp`, `rows_decomp`).
+  `A = (X + X^*)/2`, `B = (X − X^*)/(2i)` (`lieC_parts`, `rows_decomp`).
 * Hence the two functions agree at the `𝔤^c`-valued data near `0` (`germ_of_real` on a ball where `φ` is
   holomorphic, `AnalyticAt.exists_ball_analyticOnNhd`).
 * For `𝔤^c`-valued `B` with `‖B‖ < r`, along `z ↦ zB` on the disc `|z| < r/‖B‖` both are holomorphic (the inner
   background) and agree near `0`, hence at `z = 1` (`eq_of_line`).
 The last two steps hold for every function `Φ` and continuous linear `L` (`cov_ball_of_real_germ`); at `Φ = φ`,
 `L = Ad_c` they give `comparison_Ad_lieC_of_mem`.
-* `lieC_decomp`, `rows_decomp`, `AdRowsL`, `AdFormsL`, `norm_AdRows_le`, `cov_ball_of_real_germ`,
+* `lieC_parts`, `rows_decomp`, `AdRowsL`, `AdFormsL`, `norm_AdRows_le`, `cov_ball_of_real_germ`,
   `comparison_Ad_lieC_of_mem`. -/
 
 open Set Filter Topology Metric
@@ -33,42 +37,11 @@ variable {N : ℕ}
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => Matˣ
 
-/-- **`𝔤^c = 𝔤 ⊕ i𝔤` with the bounds of the parts.** -/
-theorem lieC_decomp {G : GaugeGroup N} {X : Mat} (hX : X ∈ G.lieC) :
-    ∃ A ∈ G.lie, ∃ B ∈ G.lie, X = A + Complex.I • B ∧ ‖A‖ ≤ ‖X‖ ∧ ‖B‖ ≤ ‖X‖ := by
-  obtain ⟨A, hA, B, hB, rfl⟩ := hX
-  refine ⟨A, hA, B, hB, rfl, ?_, ?_⟩
-  · have hs : (A + Complex.I • B).conjTranspose = A - Complex.I • B := by
-      rw [Matrix.conjTranspose_add, Matrix.conjTranspose_smul, hA.1, hB.1, Complex.star_def, Complex.conj_I,
-        neg_smul, ← sub_eq_add_neg]
-    have e : A = (1 / 2 : ℂ) • ((A + Complex.I • B) + (A + Complex.I • B).conjTranspose) := by
-      rw [hs]; module
-    calc ‖A‖ = ‖(1 / 2 : ℂ) • ((A + Complex.I • B) + (A + Complex.I • B).conjTranspose)‖ := by rw [← e]
-      _ ≤ ‖(1 / 2 : ℂ)‖ * (‖A + Complex.I • B‖ + ‖(A + Complex.I • B).conjTranspose‖) := by
-        rw [norm_smul]; exact mul_le_mul_of_nonneg_left (norm_add_le _ _) (norm_nonneg _)
-      _ = ‖A + Complex.I • B‖ := by
-        rw [Matrix.l2_opNorm_conjTranspose]; norm_num; ring
-  · have hs : (A + Complex.I • B).conjTranspose = A - Complex.I • B := by
-      rw [Matrix.conjTranspose_add, Matrix.conjTranspose_smul, hA.1, hB.1, Complex.star_def, Complex.conj_I,
-        neg_smul, ← sub_eq_add_neg]
-    have e : B = (-(Complex.I / 2)) • ((A + Complex.I • B) - (A + Complex.I • B).conjTranspose) := by
-      rw [hs]
-      have hI : -(Complex.I / 2) * (2 * Complex.I) = 1 := by
-        rw [show -(Complex.I / 2) * (2 * Complex.I) = -(Complex.I * Complex.I) by ring, Complex.I_mul_I]; ring
-      calc B = (1 : ℂ) • B := (one_smul _ _).symm
-        _ = (-(Complex.I / 2) * (2 * Complex.I)) • B := by rw [hI]
-        _ = _ := by module
-    calc ‖B‖ = ‖(-(Complex.I / 2)) • ((A + Complex.I • B) - (A + Complex.I • B).conjTranspose)‖ := by rw [← e]
-      _ ≤ ‖(-(Complex.I / 2))‖ * (‖A + Complex.I • B‖ + ‖(A + Complex.I • B).conjTranspose‖) := by
-        rw [norm_smul]; exact mul_le_mul_of_nonneg_left (norm_sub_le _ _) (norm_nonneg _)
-      _ = ‖A + Complex.I • B‖ := by
-        rw [Matrix.l2_opNorm_conjTranspose, norm_neg, norm_div, Complex.norm_I]; norm_num; ring
-
 /-- **The decomposition of `𝔤^c`-valued data.** -/
 theorem rows_decomp {ι : Type*} [Fintype ι] {G : GaugeGroup N} (B : ι → Mat) (hB : ∀ d, B d ∈ G.lieC) :
     ∃ v w : ι → Mat, (∀ d, v d ∈ G.lie) ∧ (∀ d, w d ∈ G.lie) ∧ B = v + Complex.I • w ∧ ‖v‖ ≤ ‖B‖ ∧
       ‖w‖ ≤ ‖B‖ := by
-  choose v hv w hw he hvn hwn using fun d => lieC_decomp (hB d)
+  choose v hv w hw he hvn hwn using fun d => CoreLean.RelativeAverage.lieC_parts (hB d)
   refine ⟨v, w, hv, hw, funext fun d => by simp only [Pi.add_apply, Pi.smul_apply]; exact he d, ?_, ?_⟩
   · exact (pi_norm_le_iff_of_nonneg (norm_nonneg _)).2 fun d => (hvn d).trans (norm_le_pi_norm B d)
   · exact (pi_norm_le_iff_of_nonneg (norm_nonneg _)).2 fun d => (hwn d).trans (norm_le_pi_norm B d)

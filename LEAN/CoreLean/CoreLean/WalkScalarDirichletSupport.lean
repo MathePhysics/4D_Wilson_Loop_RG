@@ -1,5 +1,9 @@
-import CoreLean.WalkScalarDirichletMixedChain
-import CoreLean.WalkScalarDirichletTerms
+module
+
+public import CoreLean.WalkScalarDirichletMixedChain
+public import CoreLean.WalkScalarDirichletTerms
+
+@[expose] public section
 
 /-! Source and output support at the two ends of a retained scalar walk. -/
 

@@ -1,8 +1,12 @@
-import CoreLean.WilsonLoop.Core.BoundaryChange
-import CoreLean.WilsonLoop.Core.ComponentWeightAlgebra
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.PiMap
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.Charpoly
-import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.Determinant
+module
+
+public import CoreLean.WilsonLoop.Core.BoundaryChange
+public import CoreLean.WilsonLoop.Core.ComponentWeightAlgebra
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.PiMap
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.Charpoly
+public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.Determinant
+
+@[expose] public section
 
 /-!
 # The terms of the change of variables — `lem:change-terms`(i)–(iii) at a real boundary field

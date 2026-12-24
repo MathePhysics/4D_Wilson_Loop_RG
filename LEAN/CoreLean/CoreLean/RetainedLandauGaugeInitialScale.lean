@@ -1,8 +1,12 @@
-import CoreLean.RetainedLandauGaugeStatement
-import CoreLean.RetainedLandauGaugeStepOperators
-import CoreLean.RetainedFluctuationPropagatorGaugeBound
-import CoreLean.Logarithm
-import CoreLean.CubicBound
+module
+
+public import CoreLean.RetainedLandauGaugeStatement
+public import CoreLean.RetainedLandauGaugeStepOperators
+public import CoreLean.RetainedFluctuationPropagatorGaugeBound
+public import CoreLean.Logarithm
+public import CoreLean.CubicBound
+
+@[expose] public section
 
 /-! The constraint equation at the initial scale of the Landau induction. -/
 

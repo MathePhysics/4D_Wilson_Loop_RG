@@ -1,4 +1,8 @@
-import CoreLean.NearActionPlaq
+module
+
+public import CoreLean.NearActionPlaq
+
+@[expose] public section
 
 /-! # The action terms of the near function
 

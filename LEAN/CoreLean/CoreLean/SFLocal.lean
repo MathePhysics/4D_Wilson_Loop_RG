@@ -9,7 +9,11 @@ weights `ε⁴` are `a^{-4/p}` times those with the weights `a₀⁴`, so that `
 * `sf_local_iii`: the first differences and their modulus on `Q_2`, when `g` has the modulus `Γ` on `Q_3`.
 * `sf_local_iv`: the second differences in `L²` on `Q_1`, when `g = 0`.
 -/
-import CoreLean.SFLocalNorms
+module
+
+public import CoreLean.SFLocalNorms
+
+@[expose] public section
 
 open Finset Matrix
 open scoped Matrix.Norms.L2Operator Classical

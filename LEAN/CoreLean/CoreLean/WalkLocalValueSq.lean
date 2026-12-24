@@ -9,7 +9,11 @@ In the frame of the cube `G'^2_□ = Ad_u G'_V^2 Ad_u⁻¹`; the inner `G'_Vλ` 
 
 * `local_value_T`, `sc_cube_le_succ`, `local_value_sq`.
 -/
-import CoreLean.WalkDomDiffDsrc
+module
+
+public import CoreLean.WalkDomDiffDsrc
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

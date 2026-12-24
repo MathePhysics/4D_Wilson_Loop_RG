@@ -1,4 +1,8 @@
-import CoreLean.LocalUnitsProjPart
+module
+
+public import CoreLean.LocalUnitsProjPart
+
+@[expose] public section
 
 /-! # `lem:local-units`(iii): the bound of the unit `𝒱_□`
 
@@ -43,13 +47,14 @@ lemma mem_scalarCubeDir_of_h {q : Cube S hM hR} (hq : (toDomainsDirichlet S hM h
     (cubeLoc hM hR hme heM (r := 0) (inD_of_inDdir S hM hR hD hq)).ρ 0
   have h3 := near_of_h_ne hD hh (w := x) (by rw [dinf_self'']; omega)
   have hρ : (cubeLoc hM hR hme heM (r := 0) (inD_of_inDdir S hM hR hD hq)).ρ 0 =
-      (5 + 0 : ℝ) * sM S q.1 + 2 * ((S.L ^ e : ℕ) : ℝ) * ∑ i ∈ Finset.Ico 0 (q.1 : ℕ), sp S.L S.k i := rfl
+      (5 + ((0 : ℕ) : ℝ)) * sM S q.1 + 2 * ((S.L ^ e : ℕ) : ℝ) * ∑ i ∈ Finset.Ico 0 (q.1 : ℕ), sp S.L S.k i := rfl
   have hsum : 0 ≤ ∑ i ∈ Finset.Ico 0 (q.1 : ℕ), sp S.L S.k i :=
     Finset.sum_nonneg fun i _ => (Lattices.sp_pos (k := S.k) S.Lpos i).le
   have hs := sM_pos (S := S) q.1
   have hLe : (0 : ℝ) ≤ ((S.L ^ e : ℕ) : ℝ) := Nat.cast_nonneg _
-  rw [hρ]
-  nlinarith
+  rw [hρ, Nat.cast_zero, add_zero]
+  have hprod := mul_nonneg (mul_nonneg (zero_le_two (α := ℝ)) hLe) hsum
+  linarith only [h3, hs, hprod]
 
 /-- The constant of the bound of `𝒱_□`: `(3C_cmC_hL⁶ + 8B_gL⁸)B_d(21 + 27K_h)`. -/
 def unitCv (C1 C2 CΔ C_Q Bg Bd : ℝ) (L N : ℕ) : ℝ :=

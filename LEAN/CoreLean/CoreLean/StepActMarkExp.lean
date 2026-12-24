@@ -10,9 +10,13 @@
 * `polymer_sum` (`eq:fluctuation-polymers`): `𝖨_∅ = Ξ(∅)`;
 * `marked_expansion_step` (`eq:marked-expansion`): `𝖨/𝖨_∅ = Σ_𝔐Q(𝔐)∏_Me^{-Ψ(M)}𝖧_{𝔊(M)}(M)`.
 -/
-import CoreLean.StepActIdent
-import CoreLean.StepActLinked
-import CoreLean.ClusterMarked
+module
+
+public import CoreLean.ClusterMarked
+public import CoreLean.StepActIdent
+public import CoreLean.StepActLinked
+
+@[expose] public section
 
 open Set MeasureTheory Filter
 open scoped Classical Matrix Matrix.Norms.L2Operator Topology Interval

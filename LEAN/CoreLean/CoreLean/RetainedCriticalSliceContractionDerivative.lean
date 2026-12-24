@@ -1,5 +1,9 @@
-import CoreLean.RetainedDivergenceFixedFieldNorm
-import CoreLean.SliceConvexity
+module
+
+public import CoreLean.RetainedDivergenceFixedFieldNorm
+public import CoreLean.SliceConvexity
+
+@[expose] public section
 
 /-! The contraction gives the derivative bound even at the sphere. -/
 

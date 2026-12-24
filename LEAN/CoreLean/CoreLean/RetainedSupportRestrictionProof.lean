@@ -1,4 +1,8 @@
-import CoreLean.RetainedSupportSetting
+module
+
+public import CoreLean.RetainedSupportSetting
+
+@[expose] public section
 
 /-! Physical restriction, including stationarity on the supported kernel. -/
 

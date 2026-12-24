@@ -1,7 +1,11 @@
-import CoreLean.RetainedCriticalCurrentTorus
-import CoreLean.RetainedDataExtensionStatement
-import CoreLean.RetainedSupportCovariance
-import CoreLean.RetainedVariationalSupportedGeometry
+module
+
+public import CoreLean.RetainedCriticalCurrentTorus
+public import CoreLean.RetainedDataExtensionStatement
+public import CoreLean.RetainedSupportCovariance
+public import CoreLean.RetainedVariationalSupportedGeometry
+
+@[expose] public section
 
 /-!
 # Upstream's supported problem on the support `univ` is its torus problem

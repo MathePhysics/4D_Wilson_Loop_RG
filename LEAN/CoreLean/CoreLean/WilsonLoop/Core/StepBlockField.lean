@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.StepInnerIntegral
-import CoreLean.WilsonLoop.Lattice.ComplexTransport
+module
+
+public import CoreLean.WilsonLoop.Core.StepInnerIntegral
+public import CoreLean.WilsonLoop.Lattice.ComplexTransport
+
+@[expose] public section
 
 /-!
 # The block field `e^{iB'}V^{(n)}` of a step and its minimal configuration

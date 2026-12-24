@@ -1,5 +1,9 @@
-import CoreLean.CubeTerms4
-import CoreLean.BoxFunction6
+module
+
+public import CoreLean.CubeTerms4
+public import CoreLean.BoxFunction6
+
+@[expose] public section
 
 /-! # `lem:cube-terms`(i): the analyticity of the data and of the functions of a box
 

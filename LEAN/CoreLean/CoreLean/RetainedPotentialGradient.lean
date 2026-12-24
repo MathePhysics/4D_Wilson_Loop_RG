@@ -1,5 +1,9 @@
-import CoreLean.RetainedPotentialStatement
-import CoreLean.RetainedPotentialOrders
+module
+
+public import CoreLean.RetainedPotentialStatement
+public import CoreLean.RetainedPotentialOrders
+
+@[expose] public section
 
 /-! The trace representative of the physical potential derivative. -/
 

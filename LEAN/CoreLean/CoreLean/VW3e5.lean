@@ -1,4 +1,8 @@
-import CoreLean.VW3e4
+module
+
+public import CoreLean.VW3e4
+
+@[expose] public section
 
 /-! # `lem:vertex-walks`, terms (e): the families `ℒ^{μ,λ}_□`, `ℒ^{0,λ}_□`
 
@@ -146,9 +150,9 @@ theorem LmuL_family {G : GaugeGroup N} (hG : G.LieInput) {c : ℝ} (hc : 640 * c
       rw [(kV_k0V_zero_near_l _ Φ.U _ Φ.K Φ.ψ Φ.p x hl).1 μ, (kV_k0V_zero_near_l _ Φ'.U _ Φ'.K Φ'.ψ Φ'.p x hl).1 μ]
   · refine WalkLocal.triple_linear_family_analyticAt fun f => ?_
     obtain ⟨hK, hψ, hp⟩ := move_data_analytic v
-    have h := (vxa_weak_analytic (PairConcrete.aC S) (V := fun z => (Quad.move U z).U)
+    have h := (CoreLean.WalkLocal.vertex_weak_analytic (PairConcrete.aC S) (V := fun z => (Quad.move U z).U)
       (A := fun _ => 0) (l := fun _ => hhL hD q.1 f) (K := fun z => z.2.1) (ψ := fun z => z.2.2.1)
-      (p := fun z => z.2.2.2) (q := v) (move_links_analytic U v) (fun _ _ => analyticAt_const)
+      (p := fun z => z.2.2.2) (q := v) (CoreLean.WalkFamilies.move_val_analyticAt U v) (fun _ _ => analyticAt_const)
       (fun _ => analyticAt_const) hK hψ hp).2
     exact (analyticAt_pi_iff.1 h μ).const_smul (c := (1 / 2 : ℂ))
   · funext x
@@ -201,9 +205,9 @@ theorem L0L_family {G : GaugeGroup N} (hG : G.LieInput) {c : ℝ} (hc : 640 * c 
       rw [(kV_k0V_zero_near_l _ Φ.U _ Φ.K Φ.ψ Φ.p x hl).2, (kV_k0V_zero_near_l _ Φ'.U _ Φ'.K Φ'.ψ Φ'.p x hl).2]
   · refine WalkLocal.triple_linear_family_analyticAt fun f => ?_
     obtain ⟨hK, hψ, hp⟩ := move_data_analytic v
-    have h := (vxa_weak_analytic (PairConcrete.aC S) (V := fun z => (Quad.move U z).U)
+    have h := (CoreLean.WalkLocal.vertex_weak_analytic (PairConcrete.aC S) (V := fun z => (Quad.move U z).U)
       (A := fun _ => 0) (l := fun _ => hhL hD q.1 f) (K := fun z => z.2.1) (ψ := fun z => z.2.2.1)
-      (p := fun z => z.2.2.2) (q := v) (move_links_analytic U v) (fun _ _ => analyticAt_const)
+      (p := fun z => z.2.2.2) (q := v) (CoreLean.WalkFamilies.move_val_analyticAt U v) (fun _ _ => analyticAt_const)
       (fun _ => analyticAt_const) hK hψ hp).1
     exact h.const_smul (c := (1 / 2 : ℂ))
   · funext x

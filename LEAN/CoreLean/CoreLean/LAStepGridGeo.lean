@@ -1,7 +1,9 @@
-import CoreLean.LAStepGrid
-import CoreLean.LACellPre
-import CoreLean.LAConsMapK12
-import CoreLean.GridDG38A
+module
+
+public import CoreLean.LAStepSum
+public import CoreLean.LAStepGrid
+
+@[expose] public section
 
 /-! # The geometry of the grid maps of the step
 
@@ -114,6 +116,82 @@ theorem stepSide_half (h28 : 28 ≤ S.L) (hj : n < S.k) : stepSide S n < ellT S.
 
 end Seq
 
+/-- **The sizes of the two tori** against the cubes of the minimal sequences, for a bundled setting. -/
+theorem _root_.CoreLean.GridMaps.WGrid.sizesA (G : WGrid) (hw : 10 * G.S.L ^ G.S.mM < G.S.L ^ G.S.mT)
+    (hw' : 10 * G.S'.L ^ G.S'.mM < G.S'.L ^ G.S'.mT) (hMS : G.S'.mM = G.S.mM) (hL28 : 28 ≤ G.S.L) (h2 : 2 ≤ G.S.mM) {mc m₁ : ℕ}
+    (hmc : 2 * (27 + G.S.L) * G.S.L ^ mc ≤ G.S.L ^ G.S.mM) (hm₁ : m₁ ≤ mc) : GridSizesA G G.S.mM mc (G.n + 1) m₁ := by
+  have hLp := G.S.Lpos
+  have hN := N0_large hw G.hn
+  have hN' := N0_large hw' G.hn'
+  rw [G.hL, hMS] at hN'
+  have hh : G.S.L = 2 * hS G.S + 1 := SequenceAverages.L_eq G.S
+  have hmcM : mc ≤ G.S.mM := by
+    refine (Nat.pow_le_pow_iff_right (by omega : 1 < G.S.L)).1 (le_trans ?_ hmc)
+    exact Nat.le_mul_of_pos_left _ (by omega)
+  -- everything against `X = L^{G.n+1}` and `XL^{m_M}`
+  set X := G.S.L ^ (G.n + 1) with hX
+  have hX1 : 1 ≤ X := Nat.one_le_pow _ _ hLp
+  have hX28 : 28 ≤ X := hL28.trans (Nat.le_self_pow (Nat.succ_ne_zero G.n) _)
+  set T := G.S.L ^ (G.S.mM + G.n + 1) with hT
+  have hTX : T = G.S.L ^ G.S.mM * X := by rw [hT, hX, ← pow_add, add_assoc]
+  have hLX : G.S.L * X ≤ T := by
+    rw [hTX]; exact Nat.mul_le_mul_right _ (Nat.le_self_pow (by omega) _)
+  have h28T : 28 * X ≤ T := (Nat.mul_le_mul_right _ hL28).trans hLX
+  have hn2 : 28 * G.S.L ^ (G.n + 1 + 1) ≤ T := by
+    rw [hT]
+    calc 28 * G.S.L ^ (G.n + 1 + 1) ≤ G.S.L * G.S.L ^ (G.n + 1 + 1) := Nat.mul_le_mul_right _ hL28
+      _ = G.S.L ^ (G.n + 1 + 1 + 1) := (pow_succ' _ _).symm
+      _ ≤ _ := Nat.pow_le_pow_right hLp (by omega)
+  have hPn : G.S.L ^ (G.S.mM + (G.n + 1 - 1)) ≤ T := by rw [hT]; exact Nat.pow_le_pow_right hLp (by omega)
+  have hmcX : 110 * G.S.L ^ (mc + (G.n + 1)) ≤ T := by
+    rw [hTX, pow_add G.S.L mc, ← mul_assoc]
+    exact Nat.mul_le_mul_right _ ((Nat.mul_le_mul_right _ (by omega)).trans hmc)
+  have hm₁X : G.S.L ^ m₁ ≤ G.S.L ^ (mc + (G.n + 1)) := Nat.pow_le_pow_right hLp (by omega)
+  have hrad : ∀ i ≤ G.n + 1, ∀ R, R + 7 * hS G.S + 2 ≤ 4 * G.S.L → 2 * (radL (hS G.S) i R + 1) ≤ 9 * T := by
+    intro i hi R hR
+    have h1 := radL_le (hS G.S) (by omega) i R
+    rw [← hh] at h1
+    have h3 : G.S.L ^ i * (R + 7 * hS G.S + 2) ≤ X * (4 * G.S.L) :=
+      Nat.mul_le_mul (Nat.pow_le_pow_right hLp hi) hR
+    have h4 : X * (4 * G.S.L) = 4 * (G.S.L * X) := by ring
+    omega
+  have hrad' : ∀ i < G.n + 1, 2 * (radL (hS G.S) i (4 * hS G.S + 1) + 1) ≤ 13 * T := by
+    intro i hi
+    have h1 := radL_le (hS G.S) (by omega) i (4 * hS G.S + 1)
+    rw [← hh] at h1
+    have h3 : G.S.L ^ i * (4 * hS G.S + 1 + 7 * hS G.S + 2) ≤ X * (6 * G.S.L) :=
+      Nat.mul_le_mul (Nat.pow_le_pow_right hLp hi.le) (by omega)
+    have h4 : X * (6 * G.S.L) = 6 * (G.S.L * X) := by ring
+    omega
+  have hkS := G.hk
+  have hn := G.hn
+  have hn' := G.hn'
+  have hle := G.S.mM_le
+  have hle' := G.S'.mM_le
+  exact
+    { hab := by change G.S.mM + (G.n + 1 - 1) ≤ G.S.mT + G.S.k; omega
+      hab' := by change G.S.mM + (G.n + 1 - 1) ≤ G.S'.mT + G.S'.k; omega
+      hL5 := by change 5 * G.S.L ^ (G.S.mM + (G.n + 1 - 1)) < SequenceAverages.N0 G.S; omega
+      hL5' := by change 5 * G.S.L ^ (G.S.mM + (G.n + 1 - 1)) < SequenceAverages.N0 G.S'; omega
+      hm0 := by change mc + (G.n + 1) ≤ G.S.mT + G.S.k; omega
+      hm0' := by change mc + (G.n + 1) ≤ G.S'.mT + G.S'.k; omega
+      hszD := by
+        change 2 * (G.S.L ^ (mc + (G.n + 1)) + 27 * G.S.L ^ (mc + (G.n + 1)) + G.S.L ^ m₁ + 1) < SequenceAverages.N0 G.S; omega
+      hszD' := by
+        change 2 * (G.S.L ^ (mc + (G.n + 1)) + 27 * G.S.L ^ (mc + (G.n + 1)) + G.S.L ^ m₁ + 1) < SequenceAverages.N0 G.S'; omega
+      hsm := by change 2 * X < SequenceAverages.N0 G.S; omega
+      hsm' := by change 2 * X < SequenceAverages.N0 G.S'; omega
+      hsz := by change 24 * G.S.L ^ (G.n + 1 + 1) < SequenceAverages.N0 G.S; omega
+      hsz' := by change 24 * G.S.L ^ (G.n + 1 + 1) < SequenceAverages.N0 G.S'; omega
+      hrad := fun i hi => ⟨(hrad i hi 0 (by omega)).trans_lt (by change _ < SequenceAverages.N0 G.S; omega),
+        (hrad i hi 0 (by omega)).trans_lt (by change _ < SequenceAverages.N0 G.S'; omega)⟩
+      hrad3 := fun i hi => ⟨(hrad i hi 3 (by omega)).trans_lt (by change _ < SequenceAverages.N0 G.S; omega),
+        (hrad i hi 3 (by omega)).trans_lt (by change _ < SequenceAverages.N0 G.S'; omega)⟩
+      hr := fun i hi => ⟨(hrad' i hi).trans_lt (by change _ < SequenceAverages.N0 G.S; omega),
+        (hrad' i hi).trans_lt (by change _ < SequenceAverages.N0 G.S'; omega)⟩
+      hN := by change 2 * 5 < SequenceAverages.N0 G.S; omega
+      hN' := by change 2 * 5 < SequenceAverages.N0 G.S'; omega }
+
 namespace StepGrid
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} {hG : G.LieInput} {R₀ : SeqDom} {P₀ : DerivedConstants hG R₀.L}
@@ -155,7 +233,7 @@ theorem cells_near (hZ : 𝒢.ZCond Z) : ∀ x ∈ D.W.X, ∀ c ∈ Lat (ellT D.
 theorem bset_corr (μ : Fin 4) (z : Site (nn (hS D.W.T) D.W.T.mT D.W.T.k D.W.n))
     (hz : upN (hS D.W.T) D.W.T.mT D.W.T.k D.W.n z ∈ D.W.X) :
     (((μ, z) : Fin 4 × FineL (hS D.W.S) D.W.S.mT D.W.S.k D.W.n) ∈ O.σ.bset ↔
-      ((μ, D.W.τn z) : Fin 4 × FineL (hS D.W.S') D.W.S'.mT D.W.S'.k D.W.n) ∈ O'.σ.bset) := by
+      ((D.τ.σ μ, D.W.τn z) : Fin 4 × FineL (hS D.W.S') D.W.S'.mT D.W.S'.k D.W.n) ∈ O'.σ.bset) := by
   have h1 : levelPoint 𝒢.S n z ∈ stepO 𝒢.S n := Set.mem_of_eq_of_mem (levelPoint_eq_ef 𝒢.S hj.le z) (D.sub _ hz)
   exact iff_of_true ((O.σ_b _).2 (Or.inl h1)) ((O'.σ_b _).2 (Or.inl ((D.W.stepO_corr hz).2 h1)))
 
@@ -165,7 +243,7 @@ theorem cset_corr (μ : Fin 4) (y : Site (nn (hS D.W.T) D.W.T.mT D.W.T.k (D.W.n 
     (hz : upN (hS D.W.T) D.W.T.mT D.W.T.k D.W.n (up (hS D.W.T) D.W.T.mT D.W.T.k D.W.n y) ∈ D.W.X)
     (hy : up (hS D.W.T') D.W.T'.mT D.W.T'.k D.W.n y' = D.W.τn (up (hS D.W.T) D.W.T.mT D.W.T.k D.W.n y)) :
     (((μ, y) : Fin 4 × CoarseL (hS D.W.S) D.W.S.mT D.W.S.k D.W.n) ∈ O.σ.cset ↔
-      ((μ, y') : Fin 4 × CoarseL (hS D.W.S') D.W.S'.mT D.W.S'.k D.W.n) ∈ O'.σ.cset) := by
+      ((D.τ.σ μ, y') : Fin 4 × CoarseL (hS D.W.S') D.W.S'.mT D.W.S'.k D.W.n) ∈ O'.σ.cset) := by
   have h1 : levelPoint 𝒢.S n (up (hS 𝒢.S) 𝒢.S.mT 𝒢.S.k n y) ∈ stepO 𝒢.S n :=
     Set.mem_of_eq_of_mem (levelPoint_eq_ef 𝒢.S hj.le _) (D.sub _ hz)
   have h2 : levelPoint 𝒢'.S n (up (hS 𝒢'.S) 𝒢'.S.mT 𝒢'.S.k n y') ∈ stepO 𝒢'.S n :=
@@ -178,7 +256,7 @@ theorem lat_corr (y : Site (SequenceAverages.N0 D.W.T)) (hy : y ∈ D.W.X)
     (h : ∀ μ, boxWidth D.W.S (D.W.n + 1) ∣ (D.W.τ.map y μ).val) (μ : Fin 4) :
     boxWidth D.W.S (D.W.n + 1) ∣ (y μ).val := by
   have e : boxWidth 𝒢.S (n + 1) = 𝒢.S.L ^ (𝒢.S.mM + n + 1) := by unfold boxWidth; rw [← pow_add, add_assoc]
-  have h1 := h μ
+  have h1 := h (D.τ.σ μ)
   change boxWidth 𝒢.S (n + 1) ∣ _ at h1 ⊢
   rw [e] at h1 ⊢
   have hN' : 𝒢.S.L ^ (𝒢.S.mM + n + 1) ∣ SequenceAverages.N0 𝒢'.S := by
@@ -261,78 +339,8 @@ theorem region (hZ : 𝒢.ZCond Z) (hZ' : 𝒢'.ZCond Z') (hY : 𝒢.YIn Y Z) (h
 
 /-- **The sizes of the two tori** against the cubes of the minimal sequences. -/
 theorem sizesA (h2 : 2 ≤ 𝒢.S.mM) {mc m₁ : ℕ} (hmc : 2 * (27 + 𝒢.S.L) * 𝒢.S.L ^ mc ≤ 𝒢.S.L ^ 𝒢.S.mM) (hm₁ : m₁ ≤ mc) :
-    GridSizesA D.W 𝒢.S.mM mc (n + 1) m₁ := by
-  have hL28 : 28 ≤ 𝒢.S.L := by rw [𝒢.L_eq]; exact D.L_ge
-  have hLp := 𝒢.S.Lpos
-  have hN := N0_large 𝒢.wide hj
-  have hN' := N0_large 𝒢'.wide hj'
-  rw [L_same 𝒢 𝒢', mM_same 𝒢 𝒢'] at hN'
-  have hh : 𝒢.S.L = 2 * hS 𝒢.S + 1 := SequenceAverages.L_eq 𝒢.S
-  have hmcM : mc ≤ 𝒢.S.mM := by
-    refine (Nat.pow_le_pow_iff_right (by omega : 1 < 𝒢.S.L)).1 (le_trans ?_ hmc)
-    exact Nat.le_mul_of_pos_left _ (by omega)
-  -- everything against `X = L^{n+1}` and `XL^{m_M}`
-  set X := 𝒢.S.L ^ (n + 1) with hX
-  have hX1 : 1 ≤ X := Nat.one_le_pow _ _ hLp
-  have hX28 : 28 ≤ X := hL28.trans (Nat.le_self_pow (Nat.succ_ne_zero n) _)
-  set T := 𝒢.S.L ^ (𝒢.S.mM + n + 1) with hT
-  have hTX : T = 𝒢.S.L ^ 𝒢.S.mM * X := by rw [hT, hX, ← pow_add, add_assoc]
-  have hLX : 𝒢.S.L * X ≤ T := by
-    rw [hTX]; exact Nat.mul_le_mul_right _ (Nat.le_self_pow (by omega) _)
-  have h28T : 28 * X ≤ T := (Nat.mul_le_mul_right _ hL28).trans hLX
-  have hn2 : 28 * 𝒢.S.L ^ (n + 1 + 1) ≤ T := by
-    rw [hT]
-    calc 28 * 𝒢.S.L ^ (n + 1 + 1) ≤ 𝒢.S.L * 𝒢.S.L ^ (n + 1 + 1) := Nat.mul_le_mul_right _ hL28
-      _ = 𝒢.S.L ^ (n + 1 + 1 + 1) := (pow_succ' _ _).symm
-      _ ≤ _ := Nat.pow_le_pow_right hLp (by omega)
-  have hPn : 𝒢.S.L ^ (𝒢.S.mM + (n + 1 - 1)) ≤ T := by rw [hT]; exact Nat.pow_le_pow_right hLp (by omega)
-  have hmcX : 110 * 𝒢.S.L ^ (mc + (n + 1)) ≤ T := by
-    rw [hTX, pow_add 𝒢.S.L mc, ← mul_assoc]
-    exact Nat.mul_le_mul_right _ ((Nat.mul_le_mul_right _ (by omega)).trans hmc)
-  have hm₁X : 𝒢.S.L ^ m₁ ≤ 𝒢.S.L ^ (mc + (n + 1)) := Nat.pow_le_pow_right hLp (by omega)
-  have hrad : ∀ i ≤ n + 1, ∀ R, R + 7 * hS 𝒢.S + 2 ≤ 4 * 𝒢.S.L → 2 * (radL (hS 𝒢.S) i R + 1) ≤ 9 * T := by
-    intro i hi R hR
-    have h1 := radL_le (hS 𝒢.S) (by omega) i R
-    rw [← hh] at h1
-    have h3 : 𝒢.S.L ^ i * (R + 7 * hS 𝒢.S + 2) ≤ X * (4 * 𝒢.S.L) :=
-      Nat.mul_le_mul (Nat.pow_le_pow_right hLp hi) hR
-    have h4 : X * (4 * 𝒢.S.L) = 4 * (𝒢.S.L * X) := by ring
-    omega
-  have hrad' : ∀ i < n + 1, 2 * (radL (hS 𝒢.S) i (4 * hS 𝒢.S + 1) + 1) ≤ 13 * T := by
-    intro i hi
-    have h1 := radL_le (hS 𝒢.S) (by omega) i (4 * hS 𝒢.S + 1)
-    rw [← hh] at h1
-    have h3 : 𝒢.S.L ^ i * (4 * hS 𝒢.S + 1 + 7 * hS 𝒢.S + 2) ≤ X * (6 * 𝒢.S.L) :=
-      Nat.mul_le_mul (Nat.pow_le_pow_right hLp hi.le) (by omega)
-    have h4 : X * (6 * 𝒢.S.L) = 6 * (𝒢.S.L * X) := by ring
-    omega
-  have hkS := k_same 𝒢 𝒢'
-  have hMS := mM_same 𝒢 𝒢'
-  have hle := 𝒢.S.mM_le
-  have hle' := 𝒢'.S.mM_le
-  exact
-    { hab := by change 𝒢.S.mM + (n + 1 - 1) ≤ 𝒢.S.mT + 𝒢.S.k; omega
-      hab' := by change 𝒢.S.mM + (n + 1 - 1) ≤ 𝒢'.S.mT + 𝒢'.S.k; omega
-      hL5 := by change 5 * 𝒢.S.L ^ (𝒢.S.mM + (n + 1 - 1)) < SequenceAverages.N0 𝒢.S; omega
-      hL5' := by change 5 * 𝒢.S.L ^ (𝒢.S.mM + (n + 1 - 1)) < SequenceAverages.N0 𝒢'.S; omega
-      hm0 := by change mc + (n + 1) ≤ 𝒢.S.mT + 𝒢.S.k; omega
-      hm0' := by change mc + (n + 1) ≤ 𝒢'.S.mT + 𝒢'.S.k; omega
-      hszD := by
-        change 2 * (𝒢.S.L ^ (mc + (n + 1)) + 27 * 𝒢.S.L ^ (mc + (n + 1)) + 𝒢.S.L ^ m₁ + 1) < SequenceAverages.N0 𝒢.S; omega
-      hszD' := by
-        change 2 * (𝒢.S.L ^ (mc + (n + 1)) + 27 * 𝒢.S.L ^ (mc + (n + 1)) + 𝒢.S.L ^ m₁ + 1) < SequenceAverages.N0 𝒢'.S; omega
-      hsm := by change 2 * X < SequenceAverages.N0 𝒢.S; omega
-      hsm' := by change 2 * X < SequenceAverages.N0 𝒢'.S; omega
-      hsz := by change 24 * 𝒢.S.L ^ (n + 1 + 1) < SequenceAverages.N0 𝒢.S; omega
-      hsz' := by change 24 * 𝒢.S.L ^ (n + 1 + 1) < SequenceAverages.N0 𝒢'.S; omega
-      hrad := fun i hi => ⟨(hrad i hi 0 (by omega)).trans_lt (by change _ < SequenceAverages.N0 𝒢.S; omega),
-        (hrad i hi 0 (by omega)).trans_lt (by change _ < SequenceAverages.N0 𝒢'.S; omega)⟩
-      hrad3 := fun i hi => ⟨(hrad i hi 3 (by omega)).trans_lt (by change _ < SequenceAverages.N0 𝒢.S; omega),
-        (hrad i hi 3 (by omega)).trans_lt (by change _ < SequenceAverages.N0 𝒢'.S; omega)⟩
-      hr := fun i hi => ⟨(hrad' i hi).trans_lt (by change _ < SequenceAverages.N0 𝒢.S; omega),
-        (hrad' i hi).trans_lt (by change _ < SequenceAverages.N0 𝒢'.S; omega)⟩
-      hN := by change 2 * 5 < SequenceAverages.N0 𝒢.S; omega
-      hN' := by change 2 * 5 < SequenceAverages.N0 𝒢'.S; omega }
+    GridSizesA D.W 𝒢.S.mM mc (n + 1) m₁ :=
+  D.W.sizesA 𝒢.wide 𝒢'.wide (mM_same 𝒢 𝒢') (by show 28 ≤ 𝒢.S.L; rw [𝒢.L_eq]; exact D.L_ge) h2 hmc hm₁
 
 end StepGrid
 end RetainedUnit

@@ -7,9 +7,13 @@ sites within the distance `2` of `x` (`≤ G`; a backward difference is a transp
 
 * `sD`, `sD_σ`, `dinf_shv_le`, `sD_D_le`; `commDD_site`.
 -/
-import CoreLean.WalkVecDecomp
-import CoreLean.WalkUnitsL2DD
-import CoreLean.SFSecondBw
+module
+
+public import CoreLean.WalkVecDecomp
+public import CoreLean.WalkUnitsL2DD
+public import CoreLean.SFSecondBw
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

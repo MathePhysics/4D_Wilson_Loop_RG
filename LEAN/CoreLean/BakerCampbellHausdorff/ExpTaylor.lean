@@ -1,4 +1,20 @@
-import Mathlib
+module
+
+public import Mathlib.Tactic.Common
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.GCongr
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Abel
+public import Mathlib.Tactic.NoncommRing
+public import Mathlib.Tactic.FunProp
+public import Mathlib.Tactic.Bound
+public import Mathlib.Analysis.LocallyConvex.AbsConvexOpen
+public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+
+@[expose] public section
 
 /-! Taylor's formula with integral remainder for the exponential of a complete normed real algebra,
 `exp z = ∑_{m ≤ n} z^m / m! + z^{n+1} / (n+1)! · R_{n+1}(z)` with `R_{n+1}(z) = (n+1) ∫_0^1 (1-t)^n exp(t z) dt`,

@@ -1,5 +1,9 @@
-import CoreLean.RemChartW
-import CoreLean.UnitFormHolo
+module
+
+public import CoreLean.RemChartW
+public import CoreLean.UnitFormHolo
+
+@[expose] public section
 
 /-! # The coordinates of the fluctuation at the configuration of a quadruple
 

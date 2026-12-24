@@ -1,4 +1,8 @@
-import CoreLean.CoverGeom
+module
+
+public import CoreLean.CoverGeom
+
+@[expose] public section
 
 /-! # The lifts of a small domain
 

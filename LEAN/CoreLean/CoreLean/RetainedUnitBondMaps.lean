@@ -1,5 +1,9 @@
-import CoreLean.RetainedUnitBondAnalysis
-import CoreLean.RetainedSecondPart
+module
+
+public import CoreLean.RetainedUnitBondAnalysis
+public import CoreLean.RetainedSecondPart
+
+@[expose] public section
 
 /-!
 # `lem:unit-average-bond`(i), (ii): the map `q_c` and the remainder

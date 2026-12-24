@@ -1,5 +1,9 @@
-import CoreLean.SS4c
-import CoreLean.SA2e
+module
+
+public import CoreLean.SS4c
+public import CoreLean.SA2e
+
+@[expose] public section
 
 /-! # `prop:space-stability`, SS4d: the Hölder number of `K'`
 

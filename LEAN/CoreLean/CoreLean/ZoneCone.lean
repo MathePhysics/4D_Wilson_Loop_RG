@@ -1,6 +1,10 @@
-import CoreLean.ZoneIso
-import CoreLean.NearDerivatives
-import CoreLean.NearDataPoint
+module
+
+public import CoreLean.ZoneIso
+public import CoreLean.NearDerivatives
+public import CoreLean.NearDataPoint
+
+@[expose] public section
 
 /-! # The cone conditions of the isometries at the configurations of the polarisation
 

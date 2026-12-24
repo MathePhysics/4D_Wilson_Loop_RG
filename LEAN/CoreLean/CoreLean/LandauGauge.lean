@@ -14,9 +14,13 @@
   definite parameters is open, by the compactness of the unit sphere, and closed, since a limit is nonnegative and
   invertible, `posdef_of_nonneg`).
 -/
-import CoreLean.PropagatorsCor
-import Mathlib.Topology.UnitInterval
-import Mathlib.Topology.Connected.Basic
+module
+
+public import CoreLean.PropagatorsCor
+public import Mathlib.Topology.UnitInterval
+public import Mathlib.Topology.Connected.Basic
+
+@[expose] public section
 
 open scoped InnerProductSpace
 

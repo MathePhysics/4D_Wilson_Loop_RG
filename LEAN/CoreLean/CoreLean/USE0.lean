@@ -1,5 +1,9 @@
-import CoreLean.MW4c2c
-import CoreLean.UnitInverseWalksT
+module
+
+public import CoreLean.MW4c2c
+public import CoreLean.UnitInverseWalksT
+
+@[expose] public section
 
 /-! # `lem:unit-second-entry` (core l. 10780), on the torus: the statement
 

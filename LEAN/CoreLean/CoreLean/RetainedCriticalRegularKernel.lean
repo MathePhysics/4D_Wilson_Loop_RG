@@ -1,5 +1,9 @@
-import CoreLean.RetainedCriticalRegularAverages
-import CoreLean.RetainedVariationalAveraging
+module
+
+public import CoreLean.RetainedCriticalRegularAverages
+public import CoreLean.RetainedVariationalAveraging
+
+@[expose] public section
 
 /-! Pushforward of the auxiliary averaging kernel to the original torus. -/
 

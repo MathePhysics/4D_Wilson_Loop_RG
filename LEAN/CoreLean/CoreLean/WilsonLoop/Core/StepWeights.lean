@@ -1,9 +1,13 @@
-import CoreLean.GaugeFixing
-import CoreLean.WilsonLoop.Core.AxialGauge
-import CoreLean.WilsonLoop.Core.RealUnitAverage
-import CoreLean.WilsonLoop.GaugeGroup.HaarDensity
-import CoreLean.WilsonLoop.GaugeGroup.Trace
-import CoreLean.WilsonLoop.Proof.Haar
+module
+
+public import CoreLean.GaugeFixing
+public import CoreLean.WilsonLoop.Core.AxialGauge
+public import CoreLean.WilsonLoop.Core.RealUnitAverage
+public import CoreLean.WilsonLoop.GaugeGroup.HaarDensity
+public import CoreLean.WilsonLoop.GaugeGroup.Trace
+public import CoreLean.WilsonLoop.Proof.Haar
+
+@[expose] public section
 
 /-!
 # The gauge fixing in the blocks, and the weights of a step

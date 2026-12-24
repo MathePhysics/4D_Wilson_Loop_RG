@@ -1,4 +1,9 @@
-import CoreLean.GridX0
+module
+
+public import CoreLean.GridUI2
+public import CoreLean.GridClose1
+
+@[expose] public section
 
 /-! # The convergence hypotheses of the local inverses, discharged
 
@@ -49,7 +54,7 @@ theorem isq_pair {RW : ℕ} (m : ℝ) (hsm : 2 * (RW + 9 + 1) * G.S.L ^ (G.mw + 
       Summable fun ι : Isq G.hD RW ωY q => Aterm G.hD hG m KY ι.1 Φ) ∧
     (∀ (q : Cube G.T G.hM G.hR) (Φ : Quad G.T N) (Φ' : Quad G.T' N), G.Good q → enl q (32 * G.T.L) ⊆ G.X →
       WalkFamilies.Admissible G.hD RW 𝔔 (enl q (32 * G.T.L)) Φ →
-      Φ'.EqOn (G.τ.transportQuad (enl q (32 * G.T.L)) Φ) (G.τ.map '' enl q (32 * G.T.L)) →
+      G.τ.QuadCorr (enl q (32 * G.T.L)) Φ Φ' →
       Summable fun ι' : Isq G.hD' RW ωY' (G.cm q) => Aterm G.hD' hG m KY' ι'.1 Φ') := by
   refine ⟨fun q Φ _ hΦ => isq_summable G.hD hG m hRM h𝔔 hδ hY q Φ hΦ, fun q Φ Φ' hg h32X hΦ hE => ?_⟩
   have hadm := G.admissible_push hC h32X (RW := RW) hsm (by rw [mul_assoc]; exact hsm') hΦ hE
@@ -68,7 +73,7 @@ theorem uip_adm {RW : ℕ} (hsm : 2 * (RW + 9 + 1) * G.S.L ^ (G.mw + G.n) ≤ Se
     {𝔔₂ : DomFamily (S := G.T') (hM := G.hM') (hR := G.hR') (N := N)} (hC : DomCorr 𝔔 𝔔₂) :
     ∀ (q : Cube G.T G.hM G.hR) (Φ : Quad G.T N) (Φ' : Quad G.T' N), G.CubeOK Φ.U Φ'.U q → G.Good q →
       enl q (RW + 9) ⊆ G.X → WalkFamilies.Admissible G.hD RW 𝔔 (enl q (RW + 9)) Φ →
-      Φ'.EqOn (G.τ.transportQuad (enl q (RW + 9)) Φ) (G.τ.map '' enl q (RW + 9)) →
+      G.τ.QuadCorr (enl q (RW + 9)) Φ Φ' →
       WalkFamilies.Admissible G.hD' RW 𝔔₂ (enl (G.cm q) (RW + 9)) Φ' := by
   intro q Φ Φ' _ hg hX hΦ hE
   have hadm := G.admissible_push hC hX (RW := RW) hsm (by rw [mul_assoc]; exact hsm') hΦ hE

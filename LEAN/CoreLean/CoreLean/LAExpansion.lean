@@ -1,4 +1,8 @@
-import CoreLean.RemCubeDiff
+module
+
+public import CoreLean.RemCubeDiff
+
+@[expose] public section
 
 /-! # `eq:parameter-localisation` for a function of the two fields
 

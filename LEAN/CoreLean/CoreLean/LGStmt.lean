@@ -1,6 +1,10 @@
-import CoreLean.LGAsm
-import CoreLean.SRStmt
-import CoreLean.USE2
+module
+
+public import CoreLean.LGAsm
+public import CoreLean.SRStmt
+public import CoreLean.USE2
+
+@[expose] public section
 
 /-! # `lem:logarithm-walks` on one walk sequence
 

@@ -8,7 +8,11 @@ only where the averages are read.
 * `QGood1`, `Qcomp_gauge_at1`: the covariance of `Q_j` at a bond under the cone condition (`GoodAt`, `LoopsGood` at
   the centres of the relative averages below it).
 -/
-import CoreLean.SFCovarianceLoc
+module
+
+public import CoreLean.SFCovarianceLoc
+
+@[expose] public section
 
 open Finset Matrix
 open scoped Matrix.Norms.L2Operator

@@ -1,5 +1,9 @@
-import CoreLean.NearFnSplit
-import CoreLean.NearActionV
+module
+
+public import CoreLean.NearFnSplit
+public import CoreLean.NearActionV
+
+@[expose] public section
 
 /-! # The terms of the near function: holomorphy, bounds, and the decay of the derivatives
 

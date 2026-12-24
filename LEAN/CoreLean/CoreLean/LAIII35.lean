@@ -1,4 +1,8 @@
-import CoreLean.LAIII29
+module
+
+public import CoreLean.LAIII29
+
+@[expose] public section
 
 /-! # The constituents of the second kind at the background: `eq:constituent-action`
 

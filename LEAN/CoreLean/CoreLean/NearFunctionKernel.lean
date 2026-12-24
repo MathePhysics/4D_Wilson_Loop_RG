@@ -1,4 +1,8 @@
-import CoreLean.NearKernelTorusZ4
+module
+
+public import CoreLean.NearKernelTorusZ4
+
+@[expose] public section
 
 /-! # The hypothesis (c) of `lem:near-cancellation` for the near function
 

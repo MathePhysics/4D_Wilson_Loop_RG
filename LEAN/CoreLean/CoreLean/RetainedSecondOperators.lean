@@ -1,5 +1,9 @@
-import CoreLean.RetainedPairOperators
-import CoreLean.RetainedLandauOperatorsLayerWide
+module
+
+public import CoreLean.RetainedPairOperators
+public import CoreLean.RetainedLandauOperatorsLayerWide
+
+@[expose] public section
 
 /-! The operators of the second variational equation on the retained domains. -/
 

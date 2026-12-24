@@ -1,4 +1,8 @@
-import CoreLean.LP5l
+module
+
+public import CoreLean.LP5l
+
+@[expose] public section
 
 /-! # `lem:layer-pair`(v), LP5m: the reality of `A'` and of the deviation
 
@@ -31,14 +35,14 @@ theorem lie_of_exp_mem (G : GaugeGroup N) (hGc : IsClosed G.mats) :
   have h16 : ‖X‖ ≤ 1 / 16 := hX.trans (min_le_left _ _)
   have hr : ‖X‖ ≤ rG / 2 := hX.trans (min_le_right _ _)
   have hl2 := log_two_gt_eighth
-  have hx : ‖Complex.I • X‖ ≤ 1 := by rw [norm_I_smul']; linarith
+  have hx : ‖Complex.I • X‖ ≤ 1 := by rw [CoreLean.norm_I_smul]; linarith
   have hnear : ‖((expU (Complex.I • X) : GLN) : Mat) - 1‖ ≤ rG := by
     rw [expU_val]
     have := norm_exp_sub_one_le_two hx
-    rw [norm_I_smul'] at this
+    rw [CoreLean.norm_I_smul] at this
     linarith
   obtain ⟨A, hA, -, -, hLA⟩ := hlog _ hmem hnear
-  have h1 : LogM (exp (Complex.I • X)) = Complex.I • X := LogM_exp (by rw [norm_I_smul']; linarith)
+  have h1 : LogM (exp (Complex.I • X)) = Complex.I • X := LogM_exp (by rw [CoreLean.norm_I_smul]; linarith)
   rw [expU_val] at hLA
   rw [hLA] at h1
   have : X = A := smul_right_injective Mat Complex.I_ne_zero h1.symm

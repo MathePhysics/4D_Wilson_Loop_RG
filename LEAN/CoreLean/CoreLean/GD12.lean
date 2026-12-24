@@ -1,4 +1,8 @@
-import CoreLean.GD11
+module
+
+public import CoreLean.GD11
+
+@[expose] public section
 
 /-! # `lem:g-walks`: the restriction sets of (G8), (G10), (G11) and their distances
 

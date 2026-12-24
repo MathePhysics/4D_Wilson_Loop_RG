@@ -9,7 +9,11 @@ condition at a bond of the level `0` replaced by a predicate `P` on the bonds of
 * `trans_local` (the transport `𝐔(y, x)` of a block depends on the bonds of the block);
 * `Mpow_local`, `Qcomp_local`, `Qpcomp_local`.
 -/
-import CoreLean.SFAnalytic
+module
+
+public import CoreLean.SFAnalytic
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 

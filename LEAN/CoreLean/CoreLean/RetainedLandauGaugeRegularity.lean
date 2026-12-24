@@ -1,4 +1,8 @@
-import CoreLean.RetainedLandauGaugeData
+module
+
+public import CoreLean.RetainedLandauGaugeData
+
+@[expose] public section
 
 /-! Regularity of the field is preserved by the real transformations in the induction. -/
 

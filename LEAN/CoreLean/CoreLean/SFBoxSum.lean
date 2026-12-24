@@ -9,7 +9,11 @@
 * `theta_u_le`: for `j(x) = j ≥ 2`, `RM ≥ 8L²` and `φ` `δ₁`-Lipschitz in `d`, `δ₁ ≤ (128L)⁻¹`,
   `a⁻²(Σ_{n ∈ Q_{8+2L}}|u(n)|²)^{1/2} ≤ 25Le^L a⁻¹e^{-φ(x)}‖e^φu‖_w`.
 -/
-import CoreLean.SFValueHigh
+module
+
+public import CoreLean.SFValueHigh
+
+@[expose] public section
 
 open Finset Matrix
 open scoped Matrix.Norms.L2Operator

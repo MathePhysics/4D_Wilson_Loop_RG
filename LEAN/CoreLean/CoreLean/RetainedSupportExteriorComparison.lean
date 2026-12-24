@@ -1,5 +1,9 @@
-import CoreLean.RetainedSupportExteriorBounds
-import CoreLean.RetainedComparisonSegment
+module
+
+public import CoreLean.RetainedSupportExteriorBounds
+public import CoreLean.RetainedComparisonSegment
+
+@[expose] public section
 
 /-! The weighted comparison estimate for the explicit exterior move. -/
 
@@ -82,7 +86,7 @@ theorem retained_support_exterior_comparison (W : Set Fine) (Ω : Set TorS) (hΩ
     split_ifs with hc
     · by_cases hsc : c ∈ s
       · have hTerm : Real.exp (-δ * S.dF y.val (initialFine S c)) * ‖B c‖ ≤ retainedComparisonMoment S δ s B y :=
-          Finset.single_le_sum (fun _ _ => mul_nonneg (Real.exp_pos _).le (norm_nonneg _)) hsc
+          Finset.single_le_sum (f := fun c => Real.exp (-δ * S.dF y.val (initialFine S c)) * ‖B c‖) (fun _ _ => mul_nonneg (Real.exp_pos _).le (norm_nonneg _)) hsc
         have hExp : 1 ≤ Real.exp (4 * δ) * Real.exp (-δ * S.dF y.val (initialFine S c)) := by
           rw [← Real.exp_add, ← Real.exp_zero, Real.exp_le_exp]
           nlinarith only [mul_nonneg hδ (sub_nonneg.mpr hc)]

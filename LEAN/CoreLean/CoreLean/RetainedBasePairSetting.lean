@@ -1,7 +1,11 @@
-import CoreLean.RetainedRegularPairSetting
-import CoreLean.RetainedLandauBox
-import CoreLean.BaseSetting
-import CoreLean.RetainedBaseFieldBounds
+module
+
+public import CoreLean.RetainedRegularPairSetting
+public import CoreLean.RetainedLandauBox
+public import CoreLean.BaseSetting
+public import CoreLean.RetainedBaseFieldBounds
+
+@[expose] public section
 
 /-! The pair setting from local plaquette and current estimates. -/
 

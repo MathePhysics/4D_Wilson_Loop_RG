@@ -1,4 +1,8 @@
-import CoreLean.RAF30
+module
+
+public import CoreLean.RAF30
+
+@[expose] public section
 
 /-! # `prop:action-fluctuation`, RAF31: the last statement
 

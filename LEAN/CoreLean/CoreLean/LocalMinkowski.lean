@@ -7,9 +7,13 @@
 * `Gamma_two_thirds_le`, `Gamma_one_sixth_le`: `Γ(2/3) ≤ 3/2`, `Γ(1/6) ≤ 6` (convexity of `Γ` and `Γ(1) = Γ(2) = 1`).
 * `sqrt_pi_div_four_le`: `√π/4 ≤ 9/20` (the core's `c₀ ≤ 9/10`).
 -/
-import CoreLean.LocalKernel
-import CoreLean.FreeSchauderBasics
-import Mathlib.Analysis.SpecialFunctions.Gamma.BohrMollerup
+module
+
+public import CoreLean.LocalKernel
+public import CoreLean.FreeSchauderBasics
+public import Mathlib.Analysis.SpecialFunctions.Gamma.BohrMollerup
+
+@[expose] public section
 
 open Finset MeasureTheory Set Balaban.LatticeGreen
 

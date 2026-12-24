@@ -10,8 +10,12 @@
   `√(16e·8e) ≤ 304NC_φ(C'_3 + 192)L²ε_p` (`constant_zero`).
 * The transports along the paths `γ_{b,c'}`: `e^{96ε₀} - 1 ≤ 192ε₀` for `96ε₀ ≤ 1` (`transport_bound`).
 -/
-import CoreLean.Schur
-import CoreLean.ProductExp
+module
+
+public import CoreLean.Schur
+public import CoreLean.ProductExp
+
+@[expose] public section
 
 open Finset
 

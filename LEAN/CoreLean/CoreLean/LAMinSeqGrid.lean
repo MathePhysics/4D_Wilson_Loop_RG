@@ -1,6 +1,9 @@
-import CoreLean.LAJTransport
-import CoreLean.GridDG23
-import CoreLean.GridLayerInD
+module
+
+public import CoreLean.LAChartTransport
+public import CoreLean.GridDG23
+
+@[expose] public section
 
 /-! # The scales of the minimal sequences of corresponding sets under a grid map
 

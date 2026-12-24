@@ -1,4 +1,8 @@
-import CoreLean.PropagatorsCorGaugeTrivialVectorL2
+module
+
+public import CoreLean.PropagatorsCorGaugeTrivialVectorL2
+
+@[expose] public section
 
 /-! Second-order vector Green estimates at a gauge-trivial background. -/
 
@@ -175,7 +179,7 @@ theorem retained_vector_second_l2_of_gauge_trivial (R : SeqDom) (G : GaugeGroup 
   have hB : 0 ≤ B := Finset.sum_nonneg fun _ _ => abs_nonneg _
   let r := 7 / 8 * dsf1 R N
   refine ⟨m, hm_ff.trans (le_max_left _ _), c / (R.L : ℝ) ^ 2, r, B,
-    div_pos hc (pow_pos (L_pos R) _), mul_pos (by norm_num) (dsf1_pos R N), hB, ?_⟩
+    div_pos hc (pow_pos (CoreLean.SFBox.SeqDomBox.L_pos' R) _), mul_pos (by norm_num) (dsf1_pos R N), hB, ?_⟩
   intro S hSL hm hR ΩD hWide u hu A α hα hSmall hAc hA Ω V F
   have hm' : m_ff ≤ S.mM ∧ m_bw ≤ S.mM ∧ m_srcBB ≤ S.mM ∧ m_srcBF ≤ S.mM ∧
       m_srcFB ≤ S.mM ∧ m_srcFF ≤ S.mM := by simpa only [m, max_le_iff] using hm
@@ -193,7 +197,7 @@ theorem retained_vector_second_l2_of_gauge_trivial (R : SeqDom) (G : GaugeGroup 
   obtain ⟨hX, hXc, hCfg⟩ := gauge_trivial_relative_field G hGc hG hconn Ω u hu A hα hAc hA
   have hα' : (S.L : ℝ) ^ 2 * α ≤ c := by
     rw [hSL, mul_comm]
-    exact (le_div_iff₀ (pow_pos (L_pos R) _)).mp hSmall
+    exact (le_div_iff₀ (pow_pos (CoreLean.SFBox.SeqDomBox.L_pos' R) _)).mp hSmall
   have hReg : RegFieldOn S Ω X c := ⟨fun j x i hx h₀ h₁ =>
     (hX.hA j x i hx h₀ h₁).trans (mul_le_mul_of_nonneg_right hα' (by positivity)),
     fun j x i k hx hx' h₀ h₁ =>
@@ -377,7 +381,7 @@ theorem retained_vector_l2_of_gauge_trivial (R : SeqDom) (G : GaugeGroup N)
   let B₁ := vectorSignedL2Coefficient R.L ρ K Csum
   let B := max B₁ B₂
   refine ⟨m, hm₁.trans (le_max_left _ _), a, r, B,
-    lt_min ha₁ (lt_min ha₂ (div_pos (by norm_num) (pow_pos (L_pos R) _))),
+    lt_min ha₁ (lt_min ha₂ (div_pos (by norm_num) (pow_pos (CoreLean.SFBox.SeqDomBox.L_pos' R) _))),
     hr, hB₂.trans (le_max_right _ _), ?_⟩
   intro S hSL hm hR ΩD hWide u hu A α hα hSmall hAc hA V
   have hm₁' : m₁ ≤ S.mM := (le_max_left _ _).trans hm
@@ -398,7 +402,7 @@ theorem retained_vector_l2_of_gauge_trivial (R : SeqDom) (G : GaugeGroup N)
   have hαLink : (S.L : ℝ) ^ 2 * α ≤ 1 / 32 := by
     have h := hSmall.trans ((min_le_right _ _).trans (min_le_right _ _) : a ≤ aLink)
     rw [hSL, mul_comm]
-    exact (le_div_iff₀ (pow_pos (L_pos R) _)).mp h
+    exact (le_div_iff₀ (pow_pos (CoreLean.SFBox.SeqDomBox.L_pos' R) _)).mp h
   unfold VectorWalkL2Claims
   intro Ω a₀ P Δ F y p J hJ b d κ ν Y D₁ D₂ E
   have hLinks := gauge_trivial_vector_link_hs_bounds G hGc hG hconn Ω u hu A hα hαLink hAc hA

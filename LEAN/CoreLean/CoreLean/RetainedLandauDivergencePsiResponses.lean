@@ -1,6 +1,10 @@
-import CoreLean.RetainedLandauDivergenceScalarHolder
-import CoreLean.RetainedLandauDivergenceRecoverHolder
-import CoreLean.RetainedGlobalBounds
+module
+
+public import CoreLean.RetainedLandauDivergenceScalarHolder
+public import CoreLean.RetainedLandauDivergenceRecoverHolder
+public import CoreLean.RetainedGlobalBounds
+
+@[expose] public section
 
 /-! The local scalar Green responses entering the scalar part of the Landau vertex. -/
 

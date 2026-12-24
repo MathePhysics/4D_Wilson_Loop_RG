@@ -1,4 +1,9 @@
-import CoreLean.GridDG14
+module
+
+public import CoreLean.GridDG6
+public import CoreLean.GridDG14
+
+@[expose] public section
 
 /-! # `lem:derived-grid-maps`, DG6e: regular fields, the fibres and minimality
 
@@ -18,14 +23,6 @@ open Lattices WalkFamilies SequenceAverages LatticePaths RetainedSmallField Sequ
 
 variable {N : ℕ}
 
-/-- The second end of a bond of a layer. -/
-lemma bend_eq_step (S : SeqDom) (j : ℕ) (y : Tor (ellT S.L S.mT)) (μ : Fin 4) : S.bend j y μ = y + step S j μ := by
-  funext ν
-  unfold SeqDom.bend step
-  by_cases h : ν = μ
-  · subst h; simp
-  · simp [Pi.single_eq_of_ne h, h]
-
 /-- **The ends of a retained layer bond of `S.ef '' W` are sites of `W`.** -/
 lemma rlb_ends (S : SeqDom) {L₀ : ℕ} (hL : S.L = L₀) {W : Set (Site (SequenceAverages.N0 S))} {c : LBond S}
     (hc : c ∈ BlockFormDirichlet.retainedLayerBonds S (S.ef '' W)) :
@@ -37,7 +34,7 @@ lemma rlb_ends (S : SeqDom) {L₀ : ℕ} (hL : S.L = L₀) {W : Set (Site (Seque
   have e0 := BlockFormDirichlet.LayerBump.ef_initialFine S c
   have e1 : S.ef (ofs (BlockFormDirichlet.LayerBump.initialFine S c) (Pi.single c.1.2.2 ((L₀ ^ c.1.1 : ℕ) : ℤ))) =
       S.bend c.scale c.1.2.1 c.1.2.2 := by
-    rw [ef_ofs_single S hL, e0, bend_eq_step]; rfl
+    rw [ef_ofs_single S hL, e0, CoreLean.SFBounds.bend_eq_step]; rfl
   exact ⟨hinj (by rw [e0]; exact h1), hinj (by rw [e1]; exact h2)⟩
 
 /-- A layer bond whose ends are sites of `W` is a retained layer bond of `S.ef '' W`. -/
@@ -48,7 +45,7 @@ lemma rlb_of_ends (S : SeqDom) {L₀ : ℕ} (hL : S.L = L₀) {W : Set (Site (Se
   have e0 := BlockFormDirichlet.LayerBump.ef_initialFine S c
   have e1 : S.ef (ofs (BlockFormDirichlet.LayerBump.initialFine S c) (Pi.single c.1.2.2 ((L₀ ^ c.1.1 : ℕ) : ℤ))) =
       S.bend c.scale c.1.2.1 c.1.2.2 := by
-    rw [ef_ofs_single S hL, e0, bend_eq_step]; rfl
+    rw [ef_ofs_single S hL, e0, CoreLean.SFBounds.bend_eq_step]; rfl
   exact ⟨e0 ▸ ⟨_, h1, rfl⟩, e1 ▸ ⟨_, h2, rfl⟩⟩
 
 namespace WGrid
@@ -107,7 +104,7 @@ theorem fibre_iff [NeZero N]
       layerData (minimalSeq G.T m₁ mc Z m hm hmc) (supportedConfigValue (minimalSeq G.T m₁ mc Z m hm hmc) W U) c := by
     intro c hc hend
     have hj := G.minSeq_scale_le hm hmc Z c
-    have hA : AgreeOn (supportedConfigValue (minimalSeq G.T m₁ mc Z m hm hmc) W U)
+    have hA : AgreeP G.τ.σ (supportedConfigValue (minimalSeq G.T m₁ mc Z m hm hmc) W U)
         (supportedConfigValue (minimalSeq G.T' m₁ mc Z' m hm' hmc') (G.τ.map '' W) (G.pushSupp hW U))
         (BlockFormDirichlet.LayerBump.initialFine (minimalSeq G.T m₁ mc Z m hm hmc) c)
         (G.τ.map (BlockFormDirichlet.LayerBump.initialFine (minimalSeq G.T m₁ mc Z m hm hmc) c))
@@ -131,12 +128,17 @@ theorem fibre_iff [NeZero N]
     obtain ⟨h1, h2⟩ := rlb_ends (minimalSeq G.T' m₁ mc Z' m hm' hmc') (L₀ := G.S.L) G.hL hc'
     obtain ⟨x, hxW, hxe⟩ := h1
     have hj := minSeqG_scale_le G.T' hm' hmc' Z' c'
-    have hs1 := fun i => (hsmall c'.1.2.2 c'.1.1 hj i).1
-    have hs2 := fun i => (hsmall c'.1.2.2 c'.1.1 hj i).2
-    have hw : ofs x (Pi.single c'.1.2.2 ((G.S.L ^ c'.1.1 : ℕ) : ℤ)) ∈ W :=
-      (G.τ.ofs_mem_image_iff hW (hW hxW) hs1 hs2).1 (by rw [hxe]; exact h2)
+    have hs1 := fun i => (hsmall (G.τ.σ.symm c'.1.2.2) c'.1.1 hj i).1
+    have hs2 := fun i => (hsmall (G.τ.σ.symm c'.1.2.2) c'.1.1 hj i).2
+    have hsc : (Pi.single (G.τ.σ.symm c'.1.2.2) ((G.S.L ^ c'.1.1 : ℕ) : ℤ) : Fin 4 → ℤ) ∘ G.τ.σ.symm =
+        Pi.single c'.1.2.2 ((G.S.L ^ c'.1.1 : ℕ) : ℤ) := by rw [single_comp_symm, Equiv.apply_symm_apply]
+    have hw : ofs x (Pi.single (G.τ.σ.symm c'.1.2.2) ((G.S.L ^ c'.1.1 : ℕ) : ℤ)) ∈ W :=
+      (G.τ.ofs_mem_image_iff hW (hW hxW) hs1 hs2).1 (by rw [hsc, hxe]; exact h2)
     obtain ⟨c, hc, hend, rfl⟩ := G.minLbMap_surj hm hm' hmc hmc' Z Z' hΩ hΩX hmM hsm hsm' c' (hW hxW) hxe.symm
-      (hW hw) (by rw [← hxe]; exact (G.τ.map_ofs (hW hxW) (hW hw) hs1 hs2).symm)
+      (hW hw) (by rw [← hxe]; exact ((G.τ.map_ofs (hW hxW) (hW hw) hs1 hs2).trans (congrArg (ofs _) hsc)).symm)
+    have hdir : G.τ.σ.symm (G.minLbMap hm hm' hmc hmc' Z Z' hΩ hΩX hmM hsm hsm' c hc hend).1.2.2 = c.1.2.2 :=
+      G.τ.σ.symm_apply_apply _
+    rw [hdir] at hw
     have hcx : BlockFormDirichlet.LayerBump.initialFine (minimalSeq G.T m₁ mc Z m hm hmc) c = x := by
       have e := G.initialFine_minLbMap hm hm' hmc hmc' Z Z' hΩ hΩX hmM hsm hsm' c hc hend
       rw [← hxe] at e
@@ -154,7 +156,7 @@ theorem fibre_iff [NeZero N]
       refine rlb_of_ends (minimalSeq G.T' m₁ mc Z' m hm' hmc') (L₀ := G.S.L) G.hL ?_ ?_
       · rw [G.initialFine_minLbMap]; exact ⟨_, h1, rfl⟩
       · rw [G.initialFine_minLbMap]
-        exact ⟨_, h2, G.τ.map_ofs (hW h1) (hW h2) hs1 hs2⟩
+        exact ⟨_, h2, (G.τ.map_ofs (hW h1) (hW h2) hs1 hs2).trans (congrArg (ofs _) (single_comp_symm G.τ.σ _ _))⟩
     have e := hU _ hc'R
     rw [hdata, hVV] at e
     exact e

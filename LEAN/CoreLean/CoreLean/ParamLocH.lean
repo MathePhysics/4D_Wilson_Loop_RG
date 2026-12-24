@@ -1,4 +1,8 @@
-import CoreLean.ParamLocG
+module
+
+public import CoreLean.ParamLocG
+
+@[expose] public section
 
 /-!
 # `prop:parameter-field`(iv): the operator `Δ^{(2)}` of a triple on a component

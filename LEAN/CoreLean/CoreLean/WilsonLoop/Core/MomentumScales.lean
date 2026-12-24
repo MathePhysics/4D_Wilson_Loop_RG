@@ -1,5 +1,9 @@
-import CoreLean.BlockLattice
-import CoreLean.MomentumFibre
+module
+
+public import CoreLean.BlockLattice
+public import CoreLean.MomentumFibre
+
+@[expose] public section
 
 /-!
 # The symbols of two scales

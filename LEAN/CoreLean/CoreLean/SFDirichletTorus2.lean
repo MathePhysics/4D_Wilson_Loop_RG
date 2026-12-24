@@ -4,23 +4,27 @@ operators of the domain (`PsD`, `GsD`, `RsD`, `DeltaAD`, the block inverse on `�
 domain `Ω_D`, and `Ω_1 ⊂ Ω_D⁻` (`hwide`); the proofs are those of the torus with the bridges `ops_bridge_dir` and
 `vecHyp_dir`.
 -/
-import CoreLean.SFDirichletOps
-import CoreLean.SFDirichletVec
-import CoreLean.SFHolderBw
-import CoreLean.SFHolderFw
-import CoreLean.SFHolderSecond
-import CoreLean.SFHolderSecondBw
-import CoreLean.SFHolderTorus
-import CoreLean.SFInterchange
-import CoreLean.SFL2Dual
-import CoreLean.SFL2DualB
-import CoreLean.SFL2Second
-import CoreLean.SFL2SecondShiftT
-import CoreLean.SFL2Tilde
-import CoreLean.SFL2Torus
-import CoreLean.SFSecond
-import CoreLean.SFSecondBw
-import CoreLean.SFSecondFw
+module
+
+public import CoreLean.SFDirichletOps
+public import CoreLean.SFDirichletVec
+public import CoreLean.SFHolderBw
+public import CoreLean.SFHolderFw
+public import CoreLean.SFHolderSecond
+public import CoreLean.SFHolderSecondBw
+public import CoreLean.SFHolderTorus
+public import CoreLean.SFInterchange
+public import CoreLean.SFL2Dual
+public import CoreLean.SFL2DualB
+public import CoreLean.SFL2Second
+public import CoreLean.SFL2SecondShiftT
+public import CoreLean.SFL2Tilde
+public import CoreLean.SFL2Torus
+public import CoreLean.SFSecond
+public import CoreLean.SFSecondBw
+public import CoreLean.SFSecondFw
+
+@[expose] public section
 
 open Finset Matrix
 open scoped Matrix.Norms.L2Operator

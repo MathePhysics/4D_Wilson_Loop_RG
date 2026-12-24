@@ -1,6 +1,10 @@
-import CoreLean.Hessian
-import CoreLean.WilsonLoop.Core.LatticeTransport
-import CoreLean.WilsonLoop.Proof.LatticeInvariance
+module
+
+public import CoreLean.Hessian
+public import CoreLean.WilsonLoop.Core.LatticeTransport
+public import CoreLean.WilsonLoop.Proof.LatticeInvariance
+
+@[expose] public section
 
 /-!
 # The current and the plaquettes under the symmetries of the lattice

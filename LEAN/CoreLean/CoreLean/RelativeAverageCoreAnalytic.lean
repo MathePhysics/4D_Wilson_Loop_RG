@@ -12,8 +12,12 @@ with `e^{iaA'}U` on the box.
 * `anAt_of_regular`, `rayAt_of_regular`: `AnAt` and `RayAt` at one bond from the bounds on the box, through the
   locality `relLog_fun_local`.
 -/
-import CoreLean.RelativeAverageKernels
-import CoreLean.LocalLevels
+module
+
+public import CoreLean.RelativeAverageKernels
+public import CoreLean.LocalLevels
+
+@[expose] public section
 
 open Matrix NormedSpace Filter Topology Metric
 open scoped Matrix.Norms.L2Operator

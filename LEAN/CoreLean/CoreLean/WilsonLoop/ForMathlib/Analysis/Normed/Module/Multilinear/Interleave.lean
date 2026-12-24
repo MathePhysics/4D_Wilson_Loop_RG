@@ -1,6 +1,10 @@
-import Mathlib.Analysis.Normed.Module.Multilinear.Curry
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.Multilinear.Basic
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.Mul
+module
+
+public import Mathlib.Analysis.Normed.Module.Multilinear.Curry
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.Multilinear.Basic
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.Mul
+
+@[expose] public section
 
 /-!
 # The ordered product with fixed factors interleaved

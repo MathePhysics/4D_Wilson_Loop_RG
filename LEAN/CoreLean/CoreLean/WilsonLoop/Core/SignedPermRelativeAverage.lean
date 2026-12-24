@@ -1,7 +1,11 @@
-import CoreLean.UnitLatticeIVLandau
-import CoreLean.WilsonLoop.Core.AverageLatticeSymmComplex
-import CoreLean.WilsonLoop.Core.BondLoops
-import CoreLean.WilsonLoop.Core.MeanBaseChange
+module
+
+public import CoreLean.UnitLatticeIVLandau
+public import CoreLean.WilsonLoop.Core.AverageLatticeSymmComplex
+public import CoreLean.WilsonLoop.Core.BondLoops
+public import CoreLean.WilsonLoop.Core.MeanBaseChange
+
+@[expose] public section
 
 /-!
 # The averages and the relative averages of a level under the isometries, from one side
@@ -172,7 +176,7 @@ theorem avgM_config_neg_of_LogM_inv (t y : Site n) (X : Config N n) (μ : Fin 4)
       Ad (X.hol (segZ μ y ((2 * h + 1 : ℕ) : ℤ)))⁻¹
         (((X.hol (lpathZ y μ ((2 * h + 1 : ℕ) : ℤ) (offP h) (ordG h) x Γ Γ'))⁻¹ : GLN) : Mat) := by
     simp only [Ad, Units.val_mul, inv_inv]
-  rw [e, LogM_conj]
+  rw [e, CoreLean.LogM_Ad]
   exact (congrArg _ (hl x Γ Γ')).trans (Ad_neg _ _)
 
 /-! ### The relative averages near `B = 0` -/
@@ -261,7 +265,7 @@ theorem relLog_config_neg_of_goodAt {G : GaugeGroup N} {r : ℝ} (hr : G.IsLogRa
     rw [P.cPlus_cNeg, h1', h0, ← moveC_config, hMB, hM0]
     exact key _ _ _ _
   unfold relLog
-  rw [hrel, LogM_conj, LogM_inv hRB.le, Ad_neg, smul_neg, ← Ad_smul]
+  rw [hrel, CoreLean.LogM_Ad, LogM_inv hRB.le, Ad_neg, smul_neg, ← Ad_smul]
 
 /-- **`(1/i) log 𝓜` is transported near `B = 0`, from one side** (`def:relative-average`,
 `def:grid-maps`(iii), `lem:permuted-grid-maps`): at the image `(cImg, σμ)` of a bond `c = (y, μ)`,

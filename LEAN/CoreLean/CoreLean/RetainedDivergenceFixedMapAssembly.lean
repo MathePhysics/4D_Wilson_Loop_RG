@@ -1,4 +1,8 @@
-import CoreLean.RetainedDivergenceFixedBranch
+module
+
+public import CoreLean.RetainedDivergenceFixedBranch
+
+@[expose] public section
 
 /-! The analytic fixed-point conclusion for a physical Green and forcing. -/
 

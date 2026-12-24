@@ -10,8 +10,12 @@ lattice: the transport of the fine lattice `Site (N0 S)` (`a₀ = 1`) to the tor
 * `one_layer_fine` (scalar), `one_layer_mat` (`M_N(ℂ)`-valued), `hb_triv` (`T̂` invertible at the trivial configuration),
   `sf_one_layer`: **`lem:sf-one-layer`** for `oneLayer S j`, `‖P∂^*A‖² ≤ C_ol(‖∂A‖² + a_j²Σ_{y,μ}|(QA)(y, μ)|²)`.
 -/
-import CoreLean.SFEntrywise
-import CoreLean.SFOneLayerTorus
+module
+
+public import CoreLean.SFEntrywise
+public import CoreLean.SFOneLayerTorus
+
+@[expose] public section
 
 open Finset Matrix
 
@@ -417,7 +421,7 @@ lemma hs2_entries (X : Mat) : hs2 X = (N : ℝ)⁻¹ * ∑ a, ∑ b, ‖X a b‖
 
 lemma Ds1L_entry (A : Fin 4 → Site NF → Mat) (x : Site NF) (a b : Fin N) :
     Ds1L a1 (cfgX (X0 S)) A x a b = dsF (fun μ y => A μ y a b) x := by
-  simp only [Ds1L_apply, Ds1, Dbw, val_X0, Ad_one', dsF, a1, Complex.ofReal_one, inv_one, one_smul,
+  simp only [Ds1L_apply, Ds1, Dbw, val_X0, CoreLean.Ad_one, dsF, a1, Complex.ofReal_one, inv_one, one_smul,
     Matrix.sum_apply, Matrix.sub_apply]
 
 lemma Qt_entry (A : Fin 4 → Site NF → Mat) (j : ℕ) (y : Site NF) (μ : Fin 4) (a b : Fin N) :

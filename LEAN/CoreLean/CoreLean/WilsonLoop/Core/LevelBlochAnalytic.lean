@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.Core.LevelBlochClosedForm
-import CoreLean.WilsonLoop.Core.LevelOperatorsAnalytic
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochAnalytic
+module
+
+public import CoreLean.WilsonLoop.Core.LevelBlochClosedForm
+public import CoreLean.WilsonLoop.Core.LevelOperatorsAnalytic
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochAnalytic
+
+@[expose] public section
 
 /-!
 # The functionals of the levels on the Bloch cosets are analytic at `U(B)`

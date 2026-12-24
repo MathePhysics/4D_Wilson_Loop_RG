@@ -1,6 +1,10 @@
-import CoreLean.UnitFormHolo
-import CoreLean.UnitLatticeIVForm
-import CoreLean.UnitLatticeIVUnit
+module
+
+public import CoreLean.UnitFormHolo
+public import CoreLean.UnitLatticeIVForm
+public import CoreLean.UnitLatticeIVUnit
+
+@[expose] public section
 
 /-! # `lem:unit-form-walks`, (UF4d): the terms of one cube are covariant
 
@@ -86,12 +90,6 @@ lemma chat_gauge [NeZero N] {S : SeqDom} {n : ℕ} (hn : n < S.k) (hroom : 4 * h
       (dataKind (oldSeq S n)).act u (chat S n V f) := by
   rw [chat_apply, chat_apply, formOfDataL_act hn u f, CmapV_gauge S n hroom, liftFL_AdF hn u]
 
-/-- `ntr(Z·Ad_gM) = ntr(Ad_g⁻¹Z·M)`. -/
-lemma ntr_mul_Ad (g : GLN) (Z M : Mat) : ntr (Z * Ad g M) = ntr (Ad g⁻¹ Z * M) := by
-  have e : Z = Ad g (Ad g⁻¹ Z) := by rw [← Ad_mul, mul_inv_cancel, Ad_one]
-  calc ntr (Z * Ad g M) = ntr (Ad g (Ad g⁻¹ Z) * Ad g M) := by rw [← e]
-    _ = ntr (Ad g⁻¹ Z * M) := SFCov.ntr_Ad_Ad _ _ _
-
 open scoped Classical in
 /-- **`Ĉᵀ` is covariant**: `⟨Ĉᵀ_{V^ū}(Ad_uμ), δ_cZ⟩ = ⟨Ad_uμ, Ĉ_{V^ū}δ_cZ⟩` and `δ_cZ = Ad_u δ_c(Ad_{u_c}⁻¹Z)`. -/
 lemma chatT_gauge [NeZero N] {S : SeqDom} {n : ℕ} (hn : n < S.k) (hroom : 4 * hS S + 2 ≤ nn (hS S) S.mT S.k n)
@@ -121,7 +119,7 @@ lemma chatT_gauge [NeZero N] {S : SeqDom} {n : ℕ} (hn : n < S.k) (hroom : 4 * 
     rw [← wpair_single, wpair_symm, chatT_spec]
   have hZ : ntr (Z * (dataKind (oldSeq S n)).act u (chatT S n V μ) c) = ntr (Ad g⁻¹ Z * chatT S n V μ c) := by
     rw [hact, ← hg]
-    exact ntr_mul_Ad g Z _
+    exact CoreLean.SFBounds.ntr_Ad g Z _
   rw [hL, hZ, hR, hsingle, chat_gauge hn hroom]
   exact SFCov.wpair_Ad _ (fun c' => u (LayerBump.initialFine (oldSeq S n) c')) μ _
 
@@ -156,7 +154,7 @@ lemma ghat_gauge_at [NeZero N] {S : SeqDom} {n : ℕ} (hn : n < S.k)
       · obtain ⟨rfl, rfl⟩ := h
         rw [← Ad_mul, mul_inv_cancel, Ad_one]
       · simp [Ad]
-    rw [ntr_mul_Ad, ← pF_deltaB, ← pF_deltaB, g2op_spec, g2op_spec, hδ]
+    rw [CoreLean.SFBounds.ntr_Ad, ← pF_deltaB, ← pF_deltaB, g2op_spec, g2op_spec, hδ]
     unfold G2bil
     refine Finset.sum_congr rfl fun y hy => Finset.sum_congr rfl fun x _ => ?_
     by_cases hin : Bm (up (hS S) S.mT S.k n y) (hS S) b.2 ∧
@@ -375,7 +373,7 @@ theorem termKU_cov [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hN : 1
     intro hcB y _ hin1 hin2
     have hqn := index_eq_of_hW S hn mw hmw hC hD hR3 q hq c0 hcB hW'
     have hbox := (box_of_hW_at S hn mw hmw hC hD hR2 hRM hML q hq c0 hW' hcB (up (hS S) S.mT S.k n y)
-      (inBc_deltaP (μ := 0) (Or.inl hin1))).trans (enl_mono' q (show 4 ≤ 9 by norm_num))
+      (inBc_deltaP (μ := 0) (Or.inl hin1))).trans (CoreLean.WalkFamilies.enl_mono q (show 4 ≤ 9 by norm_num))
     obtain ⟨α, α₁, hα, hα₁, hαc, U0, B, hUB, hSW⟩ := hΦ
     obtain ⟨α', α₁', hα', hα₁', hαc', U0', B', hUB', hSW'⟩ := hΦu
     rw [hqn] at hSW hSW'

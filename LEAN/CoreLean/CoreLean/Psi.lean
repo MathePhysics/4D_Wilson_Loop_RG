@@ -12,11 +12,15 @@ That `Ψ` takes values in `𝔤^c` is proved here by the Lie-algebraic BCH theor
 real Lie subalgebra `𝔤^c`, and not, as in the core, through `lem:chart`(ii) and the vanishing of the
 holomorphic function `(1 - π)Ψ`; `lem:chart`(ii) is therefore not used.
 -/
-import Mathlib.Analysis.Complex.Schwarz
-import Mathlib.Analysis.Complex.ExponentialBounds
-import Mathlib.LinearAlgebra.FreeModule.PID
-import CoreLean.ProductExp
-import BakerCampbellHausdorff.Lie
+module
+
+public import Mathlib.Analysis.Complex.Schwarz
+public import Mathlib.Analysis.Complex.ExponentialBounds
+public import Mathlib.LinearAlgebra.FreeModule.PID
+public import CoreLean.ProductExp
+public import BakerCampbellHausdorff.Lie
+
+@[expose] public section
 
 open NormedSpace BakerCampbellHausdorff
 open scoped Matrix.Norms.L2Operator
@@ -40,20 +44,18 @@ lemma psi_eq_Log (X Y : Mat) :
     psi X Y = (Complex.I)⁻¹ • LogM (exp (Complex.I • X) * exp (Complex.I • Y)) := by
   rw [psi, LogM, bch, Complex.inv_I]
 
-lemma norm_I_smul' (X : Mat) : ‖Complex.I • X‖ = ‖X‖ := norm_I_smul X
-
 /-- `e^{iΨ(X, Y)} = e^{iX} e^{iY}` for `‖X‖ + ‖Y‖ < log 2`. -/
 theorem exp_I_psi {X Y : Mat} (h : ‖X‖ + ‖Y‖ < Real.log 2) :
     exp (Complex.I • psi X Y) = exp (Complex.I • X) * exp (Complex.I • Y) := by
   rw [psi, smul_smul, mul_neg, Complex.I_mul_I, neg_neg, one_smul]
-  exact exp_bch (𝕂 := ℂ) (by rwa [norm_I_smul', norm_I_smul'])
+  exact exp_bch (𝕂 := ℂ) (by rwa [CoreLean.norm_I_smul, CoreLean.norm_I_smul])
 
 theorem psi_zero_right {X : Mat} (hX : ‖X‖ < 1 / 4) : psi X 0 = X := by
-  rw [psi, smul_zero, bch_zero_right (by rwa [norm_I_smul']), smul_smul, neg_mul,
+  rw [psi, smul_zero, bch_zero_right (by rwa [CoreLean.norm_I_smul]), smul_smul, neg_mul,
     Complex.I_mul_I, neg_neg, one_smul]
 
 theorem psi_zero_left {Y : Mat} (hY : ‖Y‖ < 1 / 4) : psi 0 Y = Y := by
-  rw [psi, smul_zero, bch_zero_left (by rwa [norm_I_smul']), smul_smul, neg_mul,
+  rw [psi, smul_zero, bch_zero_left (by rwa [CoreLean.norm_I_smul]), smul_smul, neg_mul,
     Complex.I_mul_I, neg_neg, one_smul]
 
 /-- `Ψ` is holomorphic on `‖X‖ + ‖Y‖ < log 2`. -/
@@ -67,7 +69,7 @@ theorem analyticOnNhd_psi :
   have hcomp : AnalyticOnNhd ℂ (fun w : Mat × Mat => bch ℂ (L w).1 (L w).2)
       {v | ‖v.1‖ + ‖v.2‖ < Real.log 2} :=
     hB.comp (L.analyticOnNhd _) fun w hw => by
-      simp only [Set.mem_setOf_eq, hL, norm_I_smul'] at hw ⊢; exact hw
+      simp only [Set.mem_setOf_eq, hL, CoreLean.norm_I_smul] at hw ⊢; exact hw
   intro w hw
   exact (hcomp w hw).const_smul (c := -Complex.I)
 
@@ -86,7 +88,7 @@ theorem psi_mem (hG : G.LieInput) {X Y : Mat} (hX : X ∈ G.lieC) (hY : Y ∈ G.
   have hIX : Complex.I • X ∈ lieCReal hG := (GaugeGroup.lieCSubmodule hG).smul_mem _ hX
   have hIY : Complex.I • Y ∈ lieCReal hG := (GaugeGroup.lieCSubmodule hG).smul_mem _ hY
   have hb := bch_mem_of_isScalarTower (𝕂 := ℂ) hcl hlie hIX hIY
-    (by rwa [norm_I_smul', norm_I_smul'])
+    (by rwa [CoreLean.norm_I_smul, CoreLean.norm_I_smul])
   exact (GaugeGroup.lieCSubmodule hG).smul_mem _ hb
 
 /-! ### Covariance -/
@@ -145,7 +147,7 @@ lemma log_two_gt_eighth : (1 : ℝ) / 8 < Real.log 2 := by
 /-- `|Log W| ≤ 1/4` for `W = e^{iX}e^{iY}`, `‖X‖, ‖Y‖ ≤ 1/16`: `‖Ψ(X, Y)‖ ≤ 1/4`. -/
 theorem norm_psi_le {X Y : Mat} (hX : ‖X‖ ≤ 1 / 16) (hY : ‖Y‖ ≤ 1 / 16) : ‖psi X Y‖ ≤ 1 / 4 := by
   have hs : ‖Complex.I • X‖ + ‖Complex.I • Y‖ ≤ 1 / 8 := by
-    rw [norm_I_smul', norm_I_smul']; linarith
+    rw [CoreLean.norm_I_smul, CoreLean.norm_I_smul]; linarith
   have hlt : ‖Complex.I • X‖ + ‖Complex.I • Y‖ < Real.log 2 := lt_of_le_of_lt hs log_two_gt_eighth
   have hb := norm_bch_le (𝕂 := ℂ) hlt
   rw [psi, norm_smul, norm_neg, Complex.norm_I, one_mul]
@@ -176,8 +178,8 @@ theorem norm_psi_le {X Y : Mat} (hX : ‖X‖ ≤ 1 / 16) (hY : ‖Y‖ ≤ 1 / 
 theorem norm_psi_le_mul {X Y : Mat} (h : ‖X‖ + ‖Y‖ ≤ 1 / 6) :
     ‖psi X Y‖ ≤ 3 / 2 * (‖X‖ + ‖Y‖) := by
   have hb := norm_bch_le_mul (𝕂 := ℂ) (X := Complex.I • X) (Y := Complex.I • Y)
-    (by rwa [norm_I_smul', norm_I_smul'])
-  rw [norm_I_smul', norm_I_smul'] at hb
+    (by rwa [CoreLean.norm_I_smul, CoreLean.norm_I_smul])
+  rw [CoreLean.norm_I_smul, CoreLean.norm_I_smul] at hb
   rwa [psi, norm_smul, norm_neg, Complex.norm_I, one_mul]
 
 /-- The core's argument for `eq:product-lipschitz`, for a holomorphic `F` of two variables which is

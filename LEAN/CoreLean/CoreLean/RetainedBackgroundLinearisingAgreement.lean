@@ -1,4 +1,8 @@
-import CoreLean.RetainedBackgroundTripleMatch
+module
+
+public import CoreLean.RetainedBackgroundTripleMatch
+
+@[expose] public section
 
 /-! Uniqueness in the two physical linearising charts. -/
 namespace CoreLean.RetainedVariational

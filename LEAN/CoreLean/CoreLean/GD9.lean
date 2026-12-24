@@ -1,4 +1,8 @@
-import CoreLean.GD8
+module
+
+public import CoreLean.GD8
+
+@[expose] public section
 
 /-! # `lem:g-walks`: the family (G8)
 

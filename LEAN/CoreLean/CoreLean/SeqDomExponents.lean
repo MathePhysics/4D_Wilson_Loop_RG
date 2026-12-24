@@ -1,4 +1,8 @@
-import CoreLean.SequencesTorus
+module
+
+public import CoreLean.SequencesTorus
+
+@[expose] public section
 
 /-! # The exponents of the block sizes of a sequence of domains — reblock, torus condition
 

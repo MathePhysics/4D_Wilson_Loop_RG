@@ -1,4 +1,8 @@
-import CoreLean.LP5c
+module
+
+public import CoreLean.LP5c
+
+@[expose] public section
 
 /-! # `lem:layer-pair`(v), LP5d: `lem:derived-real-part` for two charts
 

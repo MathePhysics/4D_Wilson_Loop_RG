@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.AliasMinimiser
-import CoreLean.WilsonLoop.Core.MinimalSymbol
+module
+
+public import CoreLean.WilsonLoop.Core.AliasMinimiser
+public import CoreLean.WilsonLoop.Core.MinimalSymbol
+
+@[expose] public section
 
 /-!
 # The minimiser on one fibre
@@ -116,7 +120,7 @@ theorem ip_fibreAmp (hφ : ∀ μ, 0 < phiF D w μ) (hS : 0 < SF D w d) :
   have hS' : (SF D w d : ℂ) = ∑ μ, starRingEnd ℂ (d μ) * d μ / (phiF D w μ : ℂ) := by
     unfold SF
     push_cast
-    exact sum_congr rfl fun μ _ ↦ by rw [conj_mul_self']
+    exact sum_congr rfl fun μ _ ↦ by rw [Complex.conj_mul']
   have e : ip d (fibreAmp D w d b) = (∑ μ, starRingEnd ℂ (d μ) * b μ / (phiF D w μ : ℂ)) -
       fibreTau D w d b * SF D w d := by
     rw [hS', mul_sum, ← sum_sub_distrib]
@@ -142,7 +146,7 @@ theorem adm_fibreMinimiser (hΔ : ∀ l, 0 < nsq (D l)) (hφ : ∀ μ, 0 < phiF 
       push_cast
       rw [mul_sum]
       refine sum_congr rfl fun l _ ↦ ?_
-      rw [← mul_conj' (w l μ)]
+      rw [← Complex.mul_conj' (w l μ)]
       have := hΔC l
       field_simp
     · exact sum_congr rfl fun l _ ↦ by ring
@@ -257,7 +261,7 @@ theorem Fq_fibreMinimiser_le (hΔ : ∀ l, 0 < nsq (D l)) (hφ : ∀ μ, 0 < phi
     rw [e, ip_fibreAmp hφ hS, map_zero, mul_zero, add_zero]
     simp only [Q]
     push_cast
-    exact sum_congr rfl fun μ _ ↦ by rw [conj_mul_self']
+    exact sum_congr rfl fun μ _ ↦ by rw [Complex.conj_mul']
   -- `Σ_l v(l)^* a(l) = λ̂^* b`
   have hsum1 : ∑ l, ip (fibreDual D w d b l) (a l) = ip c b := by
     unfold ip

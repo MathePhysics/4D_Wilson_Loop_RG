@@ -1,6 +1,10 @@
-import CoreLean.UnitLatticeStatements
-import CoreLean.WalkScalarDirichlet
-import CoreLean.RetainedRegularPairSetting
+module
+
+public import CoreLean.UnitLatticeStatements
+public import CoreLean.WalkScalarDirichlet
+public import CoreLean.RetainedRegularPairSetting
+
+@[expose] public section
 
 /-! # `def:walk-expansion`: walks with radii, local domains, and families of walk terms
 

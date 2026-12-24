@@ -1,4 +1,8 @@
-import CoreLean.RetainedVariationalSupportedRepresentative
+module
+
+public import CoreLean.RetainedVariationalSupportedRepresentative
+
+@[expose] public section
 
 /-! Restriction of the fine inverse to the actual supported configuration space. -/
 

@@ -1,4 +1,8 @@
-import Mathlib.Analysis.Normed.Algebra.Exponential
+module
+
+public import Mathlib.Analysis.Normed.Algebra.Exponential
+
+@[expose] public section
 
 /-!
 # The exponential of a Banach algebra as a map into the group of units

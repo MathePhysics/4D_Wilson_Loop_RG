@@ -1,5 +1,9 @@
-import CoreLean.WalkVectorDirichletSecondFactorL2
-import CoreLean.WalkUnitsL2WDDr
+module
+
+public import CoreLean.WalkVectorDirichletSecondFactorL2
+public import CoreLean.WalkUnitsL2WDDr
+
+@[expose] public section
 
 /-! Uniform summation over the cubes meeting a two-bond output stencil. -/
 

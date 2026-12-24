@@ -1,5 +1,9 @@
-import Mathlib.MeasureTheory.Integral.Bochner.Set
-import Mathlib.Probability.Kernel.Composition.MeasureCompProd
+module
+
+public import Mathlib.MeasureTheory.Integral.Bochner.Set
+public import Mathlib.Probability.Kernel.Composition.MeasureCompProd
+
+@[expose] public section
 
 /-!
 # The first marginal of a composition product

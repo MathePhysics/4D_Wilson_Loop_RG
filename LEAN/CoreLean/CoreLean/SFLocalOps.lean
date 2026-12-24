@@ -10,8 +10,12 @@
   carries `-𝒞`), `𝒢'_μ = -𝒢_μ`; `eqn_of`: the equation `Δ_𝐔u = f + D^*_𝐔g + 𝒵u + 𝒩u` at a point gives
   `eq:local-equation` there.
 -/
-import CoreLean.SFLocalSetup
-import CoreLean.RegularAverages
+module
+
+public import CoreLean.SFLocalSetup
+public import CoreLean.RegularAverages
+
+@[expose] public section
 
 open Finset Matrix
 open scoped Matrix.Norms.L2Operator

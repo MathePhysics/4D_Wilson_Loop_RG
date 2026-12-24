@@ -1,4 +1,8 @@
-import CoreLean.BGA5
+module
+
+public import CoreLean.BGA5
+
+@[expose] public section
 
 /-! # `lem:background-admissible`, BGA6: the background is regular on the wide class
 

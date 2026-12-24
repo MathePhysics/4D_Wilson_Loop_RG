@@ -1,4 +1,8 @@
-import CoreLean.LP5g
+module
+
+public import CoreLean.LP5g
+
+@[expose] public section
 
 /-! # `lem:layer-pair`(v), LP5h: `v = e^{iμ}` with `μ ∈ 𝔤^c`
 
@@ -7,7 +11,7 @@ The last step of the proof of (v). The function `λ_B(x) = −i log u_B(x)` is h
 lies within `r_G` of `id` (`lem:logarithm`(ii)); so `λ_B(x) ∈ 𝔤^c` at the deviation of the chart (`lieC_of_real_rows`).
 With `‖log W‖ ≤ −log(1 − ‖W − id‖) ≤ 2‖W − id‖`, `μ = Ψ(−λ', λ_B)` has `e^{iμ} = w'⁻¹w_B`, `μ ∈ 𝔤^c` and
 `‖μ‖ ≤ 6t` when `‖w_B − id‖, ‖w' − id‖ ≤ t ≤ 1/128`.
-* `neg_log_one_sub_le`, `chart_log_lieC`, `chart_v_exp`. -/
+* `neg_log_le`, `chart_log_lieC`, `chart_v_exp`. -/
 
 open Set
 open NormedSpace
@@ -23,17 +27,6 @@ open Lattices SeqDom SequenceAverages SequenceIndex SequenceOperators LatticePat
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N}
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
-
-/-- `−log(1 − t) ≤ 2t` for `0 ≤ t ≤ ½`. -/
-lemma neg_log_one_sub_le {t : ℝ} (h0 : 0 ≤ t) (h1 : t ≤ 1 / 2) : -Real.log (1 - t) ≤ 2 * t := by
-  have hp : 0 < 1 - t := by linarith
-  have e : -Real.log (1 - t) = Real.log (1 - t)⁻¹ := by rw [Real.log_inv]
-  rw [e]
-  have h := Real.log_le_sub_one_of_pos (inv_pos.2 hp)
-  have h2 : (1 - t)⁻¹ ≤ 1 + 2 * t := by
-    rw [inv_le_iff_one_le_mul₀ hp]
-    nlinarith
-  linarith
 
 /-- **`λ_B ∈ 𝔤^c`** (see the module documentation). -/
 theorem chart_log_lieC (G : GaugeGroup N) (hGc : IsClosed G.mats) (h : ℕ) (hh : 1 ≤ h) :
@@ -108,7 +101,7 @@ theorem chart_v_exp (hG : G.LieInput) {w w' : Matˣ} {t : ℝ} (ht : t ≤ 1 / 1
       rw [smul_smul, mul_neg, Complex.I_mul_I, neg_neg, one_smul]
     refine ⟨?_, by rw [e1]; exact exp_LogM hW1⟩
     rw [norm_smul, norm_neg, Complex.norm_I, one_mul]
-    exact (hb.trans (neg_log_one_sub_le (norm_nonneg _) (by linarith))).trans (by linarith)
+    exact (hb.trans (CoreLean.CubeGaugeArith.neg_log_le (norm_nonneg _) (by linarith))).trans (by linarith)
   obtain ⟨hn₁, he₁⟩ := hlt w hw
   obtain ⟨hn₂, he₂⟩ := hlt w' hw'
   have hl2 := log_two_gt_eighth

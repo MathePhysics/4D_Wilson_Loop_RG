@@ -1,5 +1,9 @@
-import CoreLean.RetainedVertexStatement
-import CoreLean.RetainedLandauDivergenceLap
+module
+
+public import CoreLean.RetainedVertexStatement
+public import CoreLean.RetainedLandauDivergenceLap
+
+@[expose] public section
 
 /-! The divergence identity with the compressed Laplacian replaced by its physical source. -/
 

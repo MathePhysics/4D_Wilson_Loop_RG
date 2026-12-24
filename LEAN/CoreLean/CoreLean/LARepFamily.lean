@@ -1,5 +1,9 @@
-import CoreLean.LADiffFamily
-import CoreLean.LARepMove
+module
+
+public import CoreLean.LADiffFamily
+public import CoreLean.LARepMove
+
+@[expose] public section
 
 /-! # The quadruples of a holomorphic family of representatives
 

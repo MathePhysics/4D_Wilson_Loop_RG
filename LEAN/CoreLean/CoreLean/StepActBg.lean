@@ -7,8 +7,12 @@ The Gaussian integral at the background (`lem:fluctuation-identity`(i) of BALABA
 * `bg_ops`: at `s = 1` the operators with parameters are `Γ_S` and `Γ_S^{-1/2}`;
 * `bg_integral`: `∫F(A|_{Z₀}) dμ(A) = f(Z₀; 1)`.
 -/
-import CoreLean.StepActProd
-import CoreLean.GaussCondVec
+module
+
+public import CoreLean.GaussCondVec
+public import CoreLean.StepActProd
+
+@[expose] public section
 
 open Set MeasureTheory Filter
 open scoped Classical Matrix Matrix.Norms.L2Operator Topology

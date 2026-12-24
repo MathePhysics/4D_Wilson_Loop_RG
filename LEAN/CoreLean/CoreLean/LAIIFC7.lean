@@ -1,6 +1,21 @@
-import CoreLean.LAIIFC6
-import CoreLean.LAIIF16
-import CoreLean.LATilde
+module
+
+public import CoreLean.DomainPair8
+public import CoreLean.LABoxPairMem
+public import CoreLean.LAChartGaugeFacts
+public import CoreLean.LAChartTransport
+public import CoreLean.LADivRestrict
+public import CoreLean.LAFieldQBounds
+public import CoreLean.LAIIFC3
+public import CoreLean.LAPairGeom
+public import CoreLean.LASpaceLayer
+public import CoreLean.LAVgCongr
+public import CoreLean.PairTerms6
+public import CoreLean.PairTerms5
+public import CoreLean.LAA2Final
+public import CoreLean.LAIIF6
+
+@[expose] public section
 
 /-! # The hypotheses `hKan`, `hKan'` of `VpairQ_grid_crit3`
 

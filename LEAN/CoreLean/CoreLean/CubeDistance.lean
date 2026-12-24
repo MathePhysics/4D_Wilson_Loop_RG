@@ -6,7 +6,11 @@ The proof: along a path, let `p` be the largest scale of its points; the weight 
 length is at least `a_p⁻¹sMa_j ≥ sM/L³` if `p ≤ j + 3`, and by `lem:distance`(ii) at least `RM(p - j - 2) ≥ 2M` otherwise
 (the core's proof, which writes the two cases through `L^{2 + r'/(RM)}`).
 -/
-import CoreLean.GlobalBounds
+module
+
+public import CoreLean.GlobalBounds
+
+@[expose] public section
 
 open Set MeasureTheory
 

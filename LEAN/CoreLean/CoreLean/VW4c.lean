@@ -1,4 +1,8 @@
-import CoreLean.VW4b
+module
+
+public import CoreLean.VW4b
+
+@[expose] public section
 
 /-! # `lem:vertex-walks`(ii): the algebra of the expansion of `𝔰_A`
 

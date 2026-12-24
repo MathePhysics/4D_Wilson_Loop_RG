@@ -7,7 +7,11 @@
 * `scale3`, `scale2`: `a_j⁻¹a_{j'}³ ≤ L⁴a_j²e^{δ₁d/8}` and `a_j⁻¹a_{j'}² ≤ L⁴a_je^{δ₁d/8}` (`eq:sf-scale-shift`).
 * `values`: `eq:sf-values`; with `g = 0`, `G = 0` it is the bound of `𝒪λ`, with `f = 0`, `F = 0` that of `𝒪D^*_𝐔λ`.
 -/
-import CoreLean.SFPointwise
+module
+
+public import CoreLean.SFPointwise
+
+@[expose] public section
 
 open Finset Matrix
 open scoped Matrix.Norms.L2Operator

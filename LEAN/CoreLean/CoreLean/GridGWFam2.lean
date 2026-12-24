@@ -1,9 +1,13 @@
-import CoreLean.GridGWFam
-import CoreLean.GridRC
-import CoreLean.GA2
-import CoreLean.GB2
-import CoreLean.GV2
-import CoreLean.GT4
+module
+
+public import CoreLean.GA2
+public import CoreLean.GB2
+public import CoreLean.GV2
+public import CoreLean.GT4
+public import CoreLean.GridGWFam
+public import CoreLean.GridRC
+
+@[expose] public section
 
 /-! # The data terms of one cube of the family of `G` under grid maps
 
@@ -119,7 +123,7 @@ theorem gwA_transport [NeZero N] {GG : GaugeGroup N} (hG : GG.LieInput) {U : Con
     (hρd : (G.Rd q.1 : ℤ) + 2 * ((G.S.L ^ (G.mw + (q.1 : ℕ)) : ℕ) : ℤ) ≤ G.ρB q.1) (κ : Fin 4)
     (hq₁ : (toDomainsDirichlet _ G.hM G.hR G.hD).InD q) (hq₂ : (toDomainsDirichlet _ G.hM' G.hR' G.hD').InD (G.cm q))
     (f : Site (SequenceAverages.N0 G.T) → Matrix (Fin N) (Fin N) ℂ) :
-    gwA G.hme G.heM' G.hD' hG κ U' hq₂ (G.τ.transportL G.X f) =
+    gwA G.hme G.heM' G.hD' hG (G.τ.σ κ) U' hq₂ (G.τ.transportL G.X f) =
       G.τ.transportL G.X (gwA G.hme G.heM G.hD hG κ U hq₁ f) := by
   have hsupp : ∀ x, hmulL (inC G.hM G.hR (q := q)) f x ≠ 0 →
       ∀ i, |(x i - ciSite q i).valMinAbs| ≤ 2 * ((G.S.L ^ (G.mw + (q.1 : ℕ)) : ℕ) : ℤ) := fun x hx =>
@@ -141,11 +145,11 @@ theorem gwA_transport [NeZero N] {GG : GaugeGroup N} (hG : GG.LieInput) {U : Con
       · rw [h0, hp0]
       · exact absurd (hGs z h0) hz
   have hπ : piF0 hG Set.univ (G.τ.transportL G.X v) = G.τ.transportL G.X h := G.piL_transport hG v
-  show Dd true U' κ (piF0 hG Set.univ (Gqaop G.hM' G.hR' G.hme G.heM' (inD_of_inDdir _ G.hM' G.hR' G.hD' hq₂) U'
+  show Dd true U' (G.τ.σ κ) (piF0 hG Set.univ (Gqaop G.hM' G.hR' G.hme G.heM' (inD_of_inDdir _ G.hM' G.hR' G.hD' hq₂) U'
       (Qsd G.T' U' (hmulL (inC G.hM' G.hR' (q := G.cm q)) (G.τ.transportL G.X f))))) =
     G.τ.transportL G.X (Dd true U κ h)
   rw [G.inC_transport hq, G.Qsd_transport2 hq _ hsupp, hGa, hπ, ← G.τ.transportL_eq_X h hhΩ]
-  exact congrFun (G.D0_ball_transport hq hρd 1 h hhΩ) κ
+  exact (congrFun (G.D0_ball_transport hq hρd 1 h hhΩ) (G.τ.σ κ)).trans (GridMap.transportF1_apply G.τ G.X _ κ)
 
 /-- **`χC_□χQ'` at corresponding cubes**, on any function. -/
 theorem gwCQ_transport [NeZero N] {GG : GaugeGroup N} (hG : GG.LieInput) {U : Config N (SequenceAverages.N0 G.T)}
@@ -168,9 +172,9 @@ theorem gwB_transport [NeZero N] {GG : GaugeGroup N} (hG : GG.LieInput) {U : Con
     (hρd : (G.Rd q.1 : ℤ) + 2 * ((G.S.L ^ (G.mw + (q.1 : ℕ)) : ℕ) : ℤ) ≤ G.ρB q.1) (κ : Fin 4)
     (hq₁ : (toDomainsDirichlet _ G.hM G.hR G.hD).InD q) (hq₂ : (toDomainsDirichlet _ G.hM' G.hR' G.hD').InD (G.cm q))
     (f : Site (SequenceAverages.N0 G.T) → Matrix (Fin N) (Fin N) ℂ) :
-    gwB G.hme G.heM' G.hD' hG κ U' hq₂ (G.τ.transportL G.X f) =
+    gwB G.hme G.heM' G.hD' hG (G.τ.σ κ) U' hq₂ (G.τ.transportL G.X f) =
       G.τ.transportL G.X (gwB G.hme G.heM G.hD hG κ U hq₁ f) := by
-  show gwA G.hme G.heM' G.hD' hG κ U' hq₂ (gwCQ G.hme G.heM' G.hD' hG U' (G.cm q) (G.τ.transportL G.X f)) =
+  show gwA G.hme G.heM' G.hD' hG (G.τ.σ κ) U' hq₂ (gwCQ G.hme G.heM' G.hD' hG U' (G.cm q) (G.τ.transportL G.X f)) =
     G.τ.transportL G.X (gwA G.hme G.heM G.hD hG κ U hq₁ (gwCQ G.hme G.heM G.hD hG U q f))
   rw [G.gwCQ_transport hG hq f, G.gwA_transport hG hq hρd κ hq₁ hq₂]
 
@@ -293,7 +297,7 @@ theorem gwT5op_transport [NeZero N] {GG : GaugeGroup N} (hG : GG.LieInput) {U : 
     (hρd : (G.Rd q.1 : ℤ) + 2 * ((G.S.L ^ (G.mw + (q.1 : ℕ)) : ℕ) : ℤ) ≤ G.ρB q.1) (κ : Fin 4)
     (hq₁ : (toDomainsDirichlet _ G.hM G.hR G.hD).InD q) (hq₂ : (toDomainsDirichlet _ G.hM' G.hR' G.hD').InD (G.cm q))
     (v : Site (SequenceAverages.N0 G.T) → Matrix (Fin N) (Fin N) ℂ) :
-    Dd true U' κ (gwT5op G.hme G.heM' G.hD' hG U' hq₂ (G.τ.transportL G.X v)) =
+    Dd true U' (G.τ.σ κ) (gwT5op G.hme G.heM' G.hD' hG U' hq₂ (G.τ.transportL G.X v)) =
       G.τ.transportL G.X (Dd true U κ (gwT5op G.hme G.heM G.hD hG U hq₁ v)) := by
   classical
   obtain ⟨hΩX, hΩmap, hΩ'⟩ := G.ball_map hq (G.hjT hq)
@@ -396,12 +400,12 @@ theorem gwT5op_transport [NeZero N] {GG : GaugeGroup N} (hG : GG.LieInput) {U : 
       (piF0 hG Set.univ (Gq' (G.τ.transportL G.X v))))) =
       J (piF0 hG Set.univ (Gq ((Qsl * ((1 - χ) * Cl + χ * Cl * (1 - χ)) * Ql) (piF0 hG Set.univ (Gq v))))) := by
     rw [ew, ← key, hGqJ, hπX, ← hJX _ (hπΩ _)]
-  show Dd true U' κ (piF0 hG Set.univ (Gq' ((Qsl' * ((1 - χ') * Cl' + χ' * Cl' * (1 - χ')) * Ql')
+  show Dd true U' (G.τ.σ κ) (piF0 hG Set.univ (Gq' ((Qsl' * ((1 - χ') * Cl' + χ' * Cl' * (1 - χ')) * Ql')
       (piF0 hG Set.univ (Gq' (G.τ.transportL G.X v)))))) =
     G.τ.transportL G.X (Dd true U κ
       (piF0 hG Set.univ (Gq ((Qsl * ((1 - χ) * Cl + χ * Cl * (1 - χ)) * Ql) (piF0 hG Set.univ (Gq v))))))
   rw [step]
-  exact congrFun (G.D0_ball_transport hq hρd 1 _ (hπΩ _)) κ
+  exact (congrFun (G.D0_ball_transport hq hρd 1 _ (hπΩ _)) (G.τ.σ κ)).trans (GridMap.transportF1_apply G.τ G.X _ κ)
 
 /-- **`𝒯⁵_{□,κ} = D_κT₅𝒢_□` at corresponding cubes**, for `R_d + 2P ≤ ρ_B`. -/
 theorem gwT5_transport [NeZero N] {GG : GaugeGroup N} (hG : GG.LieInput) {U : Config N (SequenceAverages.N0 G.T)}
@@ -409,9 +413,9 @@ theorem gwT5_transport [NeZero N] {GG : GaugeGroup N} (hG : GG.LieInput) {U : Co
     (hρd : (G.Rd q.1 : ℤ) + 2 * ((G.S.L ^ (G.mw + (q.1 : ℕ)) : ℕ) : ℤ) ≤ G.ρB q.1) (κ : Fin 4)
     (hq₁ : (toDomainsDirichlet _ G.hM G.hR G.hD).InD q) (hq₂ : (toDomainsDirichlet _ G.hM' G.hR' G.hD').InD (G.cm q))
     (u : Form1 N (SequenceAverages.N0 G.T)) :
-    gwT5 G.hme G.heM' G.hD' hG κ U' hq₂ (G.τ.transportF1 G.X u) =
+    gwT5 G.hme G.heM' G.hD' hG (G.τ.σ κ) U' hq₂ (G.τ.transportF1 G.X u) =
       G.τ.transportL G.X (gwT5 G.hme G.heM G.hD hG κ U hq₁ u) := by
-  show Dd true U' κ (gwT5op G.hme G.heM' G.hD' hG U' hq₂
+  show Dd true U' (G.τ.σ κ) (gwT5op G.hme G.heM' G.hD' hG U' hq₂
       (gwG hG G.hM' G.hR' G.hme G.heM' G.hD' U' (G.cm q) (G.τ.transportF1 G.X u))) =
     G.τ.transportL G.X (Dd true U κ (gwT5op G.hme G.heM G.hD hG U hq₁ (gwG hG G.hM G.hR G.hme G.heM G.hD U q u)))
   rw [G.gwG_transport hG hq hρd u]

@@ -1,7 +1,14 @@
-import CoreLean.LADirectHolo
-import CoreLean.LAKCubeHolo
-import CoreLean.LALocality
-import CoreLean.LABoxTermBg
+module
+
+public import CoreLean.LADirectHolo
+public import CoreLean.LAFieldNear
+public import CoreLean.LAIVReal
+public import CoreLean.LAScaleSmall
+public import CoreLean.ParameterContinuity
+public import CoreLean.LABoxTermBg
+public import CoreLean.LALocality
+
+@[expose] public section
 
 /-! # The constituents composed with the projection onto the `𝔤^c`-valued forms
 

@@ -8,8 +8,12 @@
 * `Ccm_bound`: `80 + 40 + 10L + C_ΔL + 2⁷NC_Q ≤ C_cm = 2⁹L² + L²C_Δ + 2⁷NLC_Q`;
 * `F_symm` ((iii)): `h_□G_□h_□` is symmetric when `h_□` and `G_□` are (`IsAdj.mul`).
 -/
-import CoreLean.SchauderVector
-import CoreLean.WalkVFacT
+module
+
+public import CoreLean.SchauderVector
+public import CoreLean.WalkVFacT
+
+@[expose] public section
 
 open NormedSpace
 open scoped Matrix.Norms.L2Operator

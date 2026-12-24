@@ -19,10 +19,14 @@ compressed operators, `Q` mapping compressed forms to functions with values in `
 `prop:relative-average`: `(1/i)log𝓜_𝐔(A)(c) ∈ 𝔤^c`), the preimage being a compressed form (`hA'`), and the
 criticality on the compressed variations.
 -/
-import CoreLean.PairConcrete
-import CoreLean.CriticalConcrete
-import CoreLean.CriticalCompressed
-import CoreLean.QLieC
+module
+
+public import CoreLean.PairConcrete
+public import CoreLean.CriticalConcrete
+public import CoreLean.CriticalCompressed
+public import CoreLean.QLieC
+
+@[expose] public section
 
 noncomputable section
 

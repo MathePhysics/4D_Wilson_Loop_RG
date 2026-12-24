@@ -1,5 +1,9 @@
-import CoreLean.LPV2
-import CoreLean.P3B30b
+module
+
+public import CoreLean.LPV2
+public import CoreLean.P3B30b
+
+@[expose] public section
 
 /-! # `lem:layer-pair`(vi), LPV3a: `B ∈ 𝔤^c` in the setting of the statement
 

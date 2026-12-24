@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.ActivitySumBounds
-import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+module
+
+public import CoreLean.WilsonLoop.Core.ActivitySumBounds
+public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+
+@[expose] public section
 
 /-!
 # The numbers of the fluctuation integral — `C_H`, `C₁₁`, `eq:step-activity-constant`

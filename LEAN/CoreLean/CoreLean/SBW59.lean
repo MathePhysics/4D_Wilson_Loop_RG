@@ -1,4 +1,8 @@
-import CoreLean.SBW58
+module
+
+public import CoreLean.SBW58
+
+@[expose] public section
 
 /-! # `lem:scalar-block-inverse-walks`: the five terms of one cube as families of sources
 

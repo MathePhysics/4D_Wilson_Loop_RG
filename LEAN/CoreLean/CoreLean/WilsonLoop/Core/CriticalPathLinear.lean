@@ -1,10 +1,14 @@
-import CoreLean.BlockFormBumpCube
-import CoreLean.RetainedCriticalCurrentTorus
-import CoreLean.SFAnalyticG
-import CoreLean.SFAnalyticTorus
-import CoreLean.WilsonLoop.Core.BlockLineAverage
-import CoreLean.WilsonLoop.Core.CurrentLinearPart
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.KernelLimit
+module
+
+public import CoreLean.BlockFormBumpCube
+public import CoreLean.RetainedCriticalCurrentTorus
+public import CoreLean.SFAnalyticG
+public import CoreLean.SFAnalyticTorus
+public import CoreLean.WilsonLoop.Core.BlockLineAverage
+public import CoreLean.WilsonLoop.Core.CurrentLinearPart
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.KernelLimit
+
+@[expose] public section
 
 /-!
 # The linearised Euler–Lagrange equation of a path of critical fields through `1`
@@ -162,7 +166,7 @@ theorem curvaturePairing_eq_zero_of_hasDerivAt_criticalField (hGc : IsClosed G.m
       RetainedVariational.retained_Qseq_surjective_torus hG hGc T.L T.three_le_L
     intro ξ
     obtain ⟨A, hA, hQA⟩ := hsurj T rfl hRM oneC (fun _ _ ↦ G.carrier.one_mem) le_rfl hεb.le
-      (fun j _ μ ν x _ ↦ by simp [plaq_oneC, RegularAverages.hs_zero'])
+      (fun j _ μ ν x _ ↦ by simp [plaq_oneC, CoreLean.SupportCont.hs_zero])
       (fun c ↦ LieSpace.val (ξ c)) fun c ↦ LieSpace.val_mem _
     refine ⟨fun b ↦ LieSpace.mk (A b.1 b.2) (hA b.1 b.2), ?_⟩
     have hval : valForm hG (fun b ↦ LieSpace.mk (A b.1 b.2) (hA b.1 b.2)) = A := by

@@ -1,4 +1,8 @@
-import CoreLean.P3B22a
+module
+
+public import CoreLean.P3B22a
+
+@[expose] public section
 
 /-! # `lem:layer-pair`(i), P3B22b: the bounds of `𝓗` at every site, in the units of the chart
 

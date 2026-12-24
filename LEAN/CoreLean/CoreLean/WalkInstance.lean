@@ -7,8 +7,12 @@ block of `y`, and the distance is `d_F`.
   `hle`, `hsup`, `hsub` of `walks_G`;
 * `nrmB_le_of`: a bound on the block bounds the seminorm.
 -/
-import CoreLean.WalkFBound
-import CoreLean.WalksG
+module
+
+public import CoreLean.WalkFBound
+public import CoreLean.WalksG
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator NNReal

@@ -1,8 +1,12 @@
-import CoreLean.LAIIFC23
-import CoreLean.LAIIFC24
-import CoreLean.LAIIFC26
-import CoreLean.LAIIFC27
-import CoreLean.LAIIFC10
+module
+
+public import CoreLean.LAIIFC24
+public import CoreLean.LAIIFC10
+public import CoreLean.LAIIFC23
+public import CoreLean.LAIIFC26
+public import CoreLean.LAIIFC27
+
+@[expose] public section
 
 /-! # The functions of the constituents of the first two kinds along a family of pairs, at the fields of the lifts
 

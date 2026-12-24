@@ -1,5 +1,9 @@
-import CoreLean.RetainedInteriorAveragesStep
-import CoreLean.RetainedInteriorAveragesTruncation
+module
+
+public import CoreLean.RetainedInteriorAveragesStep
+public import CoreLean.RetainedInteriorAveragesTruncation
+
+@[expose] public section
 
 /-! The interior averages and the conclusions for truncated sequences. -/
 

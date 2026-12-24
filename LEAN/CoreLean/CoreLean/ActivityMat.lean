@@ -1,4 +1,8 @@
-import CoreLean.ActivityCond
+module
+
+public import CoreLean.ActivityCond
+
+@[expose] public section
 
 /-! # Matrices with bounds in the operator norm as forms and sources of `ActivityCond`
 
@@ -127,7 +131,7 @@ lemma qf_symM (M : Matrix ι ι ℂ) (x : ι → ℝ) : qf (symM M) x = qf M x :
 theorem formAt_symM {M : Matrix ι ι ℂ} {q η : ℝ} (hq : 0 < q) (hlow : ∀ x : ι → ℝ, q * nsq x ≤ (qf M x).re)
     (him : ‖(M.map Complex.im).map (Complex.ofRealHom : ℝ →+* ℂ)‖ ≤ η) : FormAt (symM M) q η := by
   have hlow' : ∀ x, q * nsq x ≤ x ⬝ᵥ (reM (symM M) *ᵥ x) := fun x => by
-    rw [← re_qf_eq, qf_symM]; exact hlow x
+    rw [← CoreLean.ComplexGauss.re_qf, qf_symM]; exact hlow x
   have hη : 0 ≤ η := (norm_nonneg _).trans him
   refine ⟨⟨symM_transpose M, ?_⟩, hlow', fun x => ?_⟩
   · refine PosDef.of_dotProduct_mulVec_pos ?_ fun {x} hx => ?_

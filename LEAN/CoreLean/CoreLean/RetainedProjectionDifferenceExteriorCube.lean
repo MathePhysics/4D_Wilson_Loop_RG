@@ -1,5 +1,9 @@
-import CoreLean.RetainedProjectionDifferenceExteriorProducts
-import CoreLean.RetainedProjectionDifferenceBlockInverse
+module
+
+public import CoreLean.RetainedProjectionDifferenceExteriorProducts
+public import CoreLean.RetainedProjectionDifferenceBlockInverse
+
+@[expose] public section
 
 /-! The given and clipped exterior projection contributions on the inner blocks. -/
 

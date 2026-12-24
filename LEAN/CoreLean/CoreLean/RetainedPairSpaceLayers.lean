@@ -1,4 +1,8 @@
-import CoreLean.RetainedPairSpace
+module
+
+public import CoreLean.RetainedPairSpace
+
+@[expose] public section
 
 /-!
 # Localised sequences and the spaces of pairs of several scales
@@ -393,6 +397,8 @@ structure PairSpaceLayersRep (Q : PairSetting hG S) (j : ℕ) (X : Set Torus) (�
   real_mem : ∀ b, U b ∈ G.carrier
   form_mem : ∀ b, A' b ∈ G.lieC
   K_mem : ∀ μ ν x, μ ≠ ν → PlaqIn (fineSet S X) μ ν x → K μ ν x ∈ G.lieC
+  /-- `K` is a `2`-form. -/
+  K_skew : ∀ μ ν x, μ ≠ ν → PlaqIn (fineSet S X) μ ν x → K ν μ x = -K μ ν x
   ψ_mem : ∀ x ∈ fineSet S X, ψ x ∈ G.lieC
   p_mem : ∀ μ x, IsInteriorBond S (fineSet S X) μ x → p μ x ∈ G.lieC
   /-- `𝐉 = D^*_UK + D_Uψ + p` on the interior bonds of `X`. -/

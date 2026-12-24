@@ -1,5 +1,9 @@
-import CoreLean.GD29d
-import CoreLean.SBW65
+module
+
+public import CoreLean.GD29d
+public import CoreLean.SBW65
+
+@[expose] public section
 
 /-! # `thm:walk-structure` at `Ω_D = 𝕋`
 

@@ -1,6 +1,10 @@
-import CoreLean.BoxData1
-import CoreLean.NearHolo
-import CoreLean.NearPartSizes
+module
+
+public import CoreLean.BoxData1
+public import CoreLean.NearHolo
+public import CoreLean.NearPartSizes
+
+@[expose] public section
 
 /-! # `lem:box-data`(i) and (ii): holomorphy, the bound of the derivative, and the real values
 
@@ -125,7 +129,7 @@ theorem boxB_pair_analyticAt (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClose
     intro i μ ν x _ _
     rw [hone, zero_mul]
     exact le_of_eq (by rw [show (fun _ _ => (1 : Matˣ)) = (RelativeAverage.oneC (N := N)) from rfl,
-      LevelsBridge.plaq_oneC, Units.val_one, sub_self, RegularAverages.hs_zero'])
+      LevelsBridge.plaq_oneC, Units.val_one, sub_self, CoreLean.SupportCont.hs_zero])
   have hLA : ((zoneT S Q Z j hj).L : ℝ) * (9 * α + β) ≤ cA := hLc
   have hD := hDA (zoneT S Q Z j hj) hSh hmT _ hcol hRM (zoneOne S Q Z j hj)
     (fun b => by rw [show zoneOne S Q Z j hj b = 1 from rfl]; exact G.carrier.one_mem)
@@ -430,7 +434,7 @@ theorem boxB_real (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats) (
         0 * (a0 S / sp S.L S.k j) ^ 2 := fun μ ν x _ _ => by
     rw [zero_mul]
     exact le_of_eq (by rw [show (fun _ _ => (1 : Matˣ)) = (RelativeAverage.oneC (N := N)) from rfl,
-      LevelsBridge.plaq_oneC, Units.val_one, sub_self, RegularAverages.hs_zero'])
+      LevelsBridge.plaq_oneC, Units.val_one, sub_self, CoreLean.SupportCont.hs_zero])
   obtain ⟨-, -, -, -, -, hreal⟩ := hDF S Q hSL hSame hϱ hM j hj1 hj Z hZ (fun _ _ => 1) hUG 0 (9 * α + β) le_rfl
     (by positivity) (by rw [mul_zero]; exact hcD.le) hLc hPl A' hA'l hA'b
   have hmove : restrictSupport (zoneT S Q Z j hj) (SeqDom.ef (zoneT S Q Z j hj) ⁻¹' Z)

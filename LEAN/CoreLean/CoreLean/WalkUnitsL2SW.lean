@@ -7,8 +7,12 @@
 * `units_iv_DFbw`, `units_iv_DFb`: `‖𝒟Fμ‖_{2,Δ(y)} ≤ Σ_z C_*e^{4δ}K_{DF}a_{j(y)}e^{-δd(y, z)}ν_z`;
 * `units_iv_FDfw`, `units_iv_FDbw`, `units_iv_FDb`: `‖F𝒟μ‖_{2,Δ(y)} ≤ Σ_z C_*e^{2δ}e^{δ(L+2)}K_{FD}a_{j(y)}e^{-δd(y, z)}ν_z`.
 -/
-import CoreLean.WalkUnitsL2G
-import CoreLean.WalkUnitsL2ED
+module
+
+public import CoreLean.WalkUnitsL2G
+public import CoreLean.WalkUnitsL2ED
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

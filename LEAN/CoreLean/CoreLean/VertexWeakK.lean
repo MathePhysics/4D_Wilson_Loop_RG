@@ -5,9 +5,13 @@ antisymmetric combination `eq:curvature-commutator`"), first step: `⟨Ξ, D^*K�
 eight commutators (`Dfw_XiW`), the second differences of `λ₂` and the `λ₂`-part of those of `λ₁` being the two terms
 which are antisymmetrised.
 
-* `pair1_Ds2'`, `Dfw_sub'`, `Dfw_smul''`, `Dfw_XiW`.
+* `pair1_Ds2'`, `Dfw_sub'`, `Dfw_smul'`, `Dfw_XiW`.
 -/
-import CoreLean.VertexWeakPsi
+module
+
+public import CoreLean.VertexWeakPsi
+
+@[expose] public section
 
 open Matrix Complex
 open scoped Matrix.Norms.L2Operator
@@ -44,10 +48,6 @@ lemma Dfw_add'' (U : Config N n) (μ : Fin 4) (f g : Form0 N n) (x : Site n) :
     Dfw a U μ (fun y => f y + g y) x = Dfw a U μ f x + Dfw a U μ g x := by
   simp only [Dfw, Ad_add, smul_sub, smul_add]; abel
 
-lemma Dfw_smul'' (U : Config N n) (μ : Fin 4) (c : ℂ) (f : Form0 N n) (x : Site n) :
-    Dfw a U μ (fun y => c • f y) x = c • Dfw a U μ f x := by
-  simp only [Dfw, Ad_smul, smul_sub, smul_comm c a⁻¹]
-
 /-- **`D_μΞ_ν` as eight commutators.** -/
 lemma Dfw_XiW (ha : a ≠ 0) (U : Config N n) (A : Form1 N n) (l₁ l₂ : Form0 N n) (μ ν : Fin 4) (x : Site n) :
     Dfw a U μ (XiW a U A l₁ l₂ ν) x =
@@ -61,13 +61,13 @@ lemma Dfw_XiW (ha : a ≠ 0) (U : Config N n) (A : Form1 N n) (l₁ l₂ : Form0
   rw [e, Dfw_add'', leibniz_fw a ha, leibniz_fw a ha]
   have hX : Dfw a U μ (Xv a U A l₂ ν) x = (2 * I) • Dfw a U μ (A ν) x - I • Dfw a U μ (Dfw a U ν l₂) x := by
     have : Xv a U A l₂ ν = fun y => (2 * I) • A ν y - I • Dfw a U ν l₂ y := rfl
-    rw [this, Dfw_sub', Dfw_smul'', Dfw_smul'']
+    rw [this, Dfw_sub', CoreLean.Dfw_smul', CoreLean.Dfw_smul']
   have hY : Yv a A l₂ ν x = (I * a) • A ν x + I • l₂ x := rfl
   rw [hY]
   conv_lhs => rw [show brk (l₁ x) (Dfw a U μ (Xv a U A l₂ ν) x) =
     brk (l₁ x) ((2 * I) • Dfw a U μ (A ν) x) + brk (l₁ x) (-I • Dfw a U μ (Dfw a U ν l₂) x) by
       rw [hX, ← brk_add_right]; congr 1; module]
-  simp only [brk_add_right, brk_smul_right'', brk_smul_left'', smul_smul]
+  simp only [brk_add_right, CoreLean.brk_smul_right, CoreLean.brk_smul_left, smul_smul]
   module
 
 end CoreLean

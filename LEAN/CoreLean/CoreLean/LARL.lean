@@ -1,5 +1,10 @@
-import CoreLean.LAIII38
-import CoreLean.LAIIFC1
+module
+
+public import CoreLean.LAFourthSum
+public import CoreLean.LAIIFC1
+public import CoreLean.LAIII38
+
+@[expose] public section
 
 /-! # `prop:localised-action`(iii), the part of `remainder_local`
 

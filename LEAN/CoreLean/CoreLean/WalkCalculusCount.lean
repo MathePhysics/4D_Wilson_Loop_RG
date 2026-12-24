@@ -1,4 +1,8 @@
-import CoreLean.WalkCalculusTerms
+module
+
+public import CoreLean.WalkCalculusTerms
+
+@[expose] public section
 
 /-! # `lem:walk-calculus`(ii): (W3) of the products
 

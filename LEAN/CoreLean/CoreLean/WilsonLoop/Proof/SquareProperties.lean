@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Proof.SmallLoops
-import CoreLean.WilsonLoop.Proof.ChordArc
+module
+
+public import CoreLean.WilsonLoop.Proof.SmallLoops
+public import CoreLean.WilsonLoop.Proof.ChordArc
+
+@[expose] public section
 
 /-!
 # The chord–arc constant and the corner isolation; the square properties

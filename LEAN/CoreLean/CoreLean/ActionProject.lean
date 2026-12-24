@@ -1,6 +1,10 @@
-import CoreLean.ActionTorusBonds
-import CoreLean.SFTUReal
-import CoreLean.ActionCoefficientI
+module
+
+public import CoreLean.ActionTorusBonds
+public import CoreLean.SFTUReal
+public import CoreLean.ActionCoefficientI
+
+@[expose] public section
 
 /-! # The projection of a field onto a direction of `𝔤`
 

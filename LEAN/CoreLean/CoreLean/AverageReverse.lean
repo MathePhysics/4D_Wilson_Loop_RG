@@ -15,7 +15,11 @@ values in `𝔤`). Here it is proved directly, for every `B` in the ball, from t
 * `average_reverse_analytic`: for `U` and `B` as in `average_analytic`, the loops of `c⁻¹` of `𝐔_B` are within
   `¼` of `id` and `M(𝐔_B)(c⁻¹) = M(𝐔_B)(c)⁻¹`.
 -/
-import CoreLean.AverageHolo
+module
+
+public import CoreLean.AverageHolo
+
+@[expose] public section
 
 open Matrix NormedSpace
 open scoped Matrix.Norms.L2Operator
@@ -57,7 +61,7 @@ lemma near_moveC {G : GaugeGroup N} {U : Config N n} (hU : IsGField G U) (B : Fi
   obtain ⟨l, hl, hln, -, he⟩ := hol_decomp hU B γ
   have hT' : ((l.map fun Y => Complex.I • Y).map norm).sum ≤ T := by
     have := List.sum_le_length_nsmul ((l.map fun Y => Complex.I • Y).map norm) ‖B‖
-      (by simpa [norm_I_smul'] using hln)
+      (by simpa [CoreLean.norm_I_smul] using hln)
     simp only [List.length_map, nsmul_eq_mul] at this
     rw [hl] at this
     linarith
@@ -122,7 +126,7 @@ theorem avgLogURev_eq (V : Config N n) (y : Site n) (κ : Fin 4) (L : ℕ) (off 
         V.hol (segZ κ y L) : GLN) : Mat) = Ad (V.hol (segZ κ y L))⁻¹
           (((V.hol (lpath y κ L off ord x Γ Γ'))⁻¹ : GLN) : Mat) := by
       simp only [Ad, Units.val_mul, inv_inv]
-    rw [hol_lpathRev, e, LogM_conj, LogM_inv (hV x Γ Γ'), Ad_neg, smul_neg, smul_neg]
+    rw [hol_lpathRev, e, CoreLean.LogM_Ad, LogM_inv (hV x Γ Γ'), Ad_neg, smul_neg, smul_neg]
   unfold avgLogURev avgLogU
   rw [hb, rv, Transports.hol_rev, smul_neg, ← Ad_smul, ← Ad_neg, ← expU_conj, ← expU_inv]
   group

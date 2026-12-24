@@ -1,6 +1,10 @@
-import CoreLean.DT3
-import CoreLean.FT4
-import CoreLean.DD2
+module
+
+public import CoreLean.DT3
+public import CoreLean.FT4
+public import CoreLean.DD2
+
+@[expose] public section
 
 /-! # `cor:direct-terms`(i): the moved pair at the interior bonds
 
@@ -44,7 +48,7 @@ theorem pairSpace₂_of_interior {hG : G.LieInput} {Q : PairSetting hG S} {j : �
   obtain ⟨hγ, K, ψ, pp, hD⟩ := hR.second_size
   refine ⟨U, A', hmem, hR.rep, hR.real_mem, hR.real_plaq, hR.real_boxes, hR.form_mem, hR.form_sup, hR.form_grad,
     hR.plaq_bound, ⟨hγ, K, ψ, pp, hD.K_mem, hD.ψ_mem, hD.p_mem, fun μ x hint => ?_, hD.K_sup, hD.K_holder,
-      hD.ψ_sup, hD.ψ_holder, hD.p_sup⟩, hR.derived⟩
+      hD.ψ_sup, hD.ψ_holder, hD.p_sup, hD.K_skew⟩, hR.derived⟩
   rw [formValue_on S _ hint.1]
   dsimp only
   rw [h2 ⟨(μ, x), hint.1⟩ hint, ← formValue_on S p.2 hint.1]

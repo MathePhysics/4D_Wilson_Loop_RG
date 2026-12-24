@@ -1,6 +1,10 @@
-import CoreLean.Algebra
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.Module
-import Mathlib.Topology.Algebra.Module.FiniteDimension
+module
+
+public import CoreLean.Algebra
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.Module
+public import Mathlib.Topology.Algebra.Module.FiniteDimension
+
+@[expose] public section
 
 /-!
 # `𝔤` and `𝔤^c` are closed subspaces; `e^{i𝔤} ⊆ G`; `𝔤^c = 𝔤 ⊕ i𝔤` by real and imaginary parts

@@ -1,6 +1,10 @@
-import CoreLean.TW7
-import CoreLean.WalkTA4b
-import CoreLean.WalkTA6c
+module
+
+public import CoreLean.TW7
+public import CoreLean.WalkTA4b
+public import CoreLean.WalkTA6c
+
+@[expose] public section
 
 /-! # `lem:transposed-walks`(ii): the transposed walk terms of length `0` with the identity source
 

@@ -1,5 +1,9 @@
-import CoreLean.MomentumMinimal
-import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Lagrange
+module
+
+public import CoreLean.MomentumMinimal
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Lagrange
+
+@[expose] public section
 
 /-!
 # Upstream's fibre energy through the wedge norms

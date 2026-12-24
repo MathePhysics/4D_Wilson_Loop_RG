@@ -1,7 +1,11 @@
-import CoreLean.RetainedAxialRepresentative
-import CoreLean.RetainedAdmissibleSiteFactor
-import CoreLean.RetainedMovedMeanTransport
-import CoreLean.MovedTransports
+module
+
+public import CoreLean.RetainedAxialRepresentative
+public import CoreLean.RetainedAdmissibleSiteFactor
+public import CoreLean.RetainedMovedMeanTransport
+public import CoreLean.MovedTransports
+
+@[expose] public section
 
 /-! The gauged-move bound on a retained determining block. -/
 
@@ -191,7 +195,7 @@ theorem expMeanLog_of_exponents (S : SeqDom) (T : Pts (hS S) → GLN)
     ∃ V : Mat, expMeanLog S T = expU (Complex.I • V) ∧ ‖V‖ ≤ r := by
   let c : ℂ := ((S.L : ℂ) ^ 4)⁻¹
   have hLog (x : Pts (hS S)) : LogM ((T x : GLN) : Mat) = Complex.I • Z x := by
-    rw [hT, expU_val, LogM_exp (by rw [norm_I_smul']; exact (hZ x).trans_lt hr)]
+    rw [hT, expU_val, LogM_exp (by rw [CoreLean.norm_I_smul]; exact (hZ x).trans_lt hr)]
   refine ⟨c • ∑ x, Z x, ?_, ?_⟩
   · unfold expMeanLog
     rw [Finset.sum_congr rfl (fun x _ => hLog x), ← Finset.smul_sum, smul_comm]

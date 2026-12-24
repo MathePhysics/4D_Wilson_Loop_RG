@@ -1,4 +1,8 @@
-import CoreLean.VW4d2
+module
+
+public import CoreLean.VW4d2
+
+@[expose] public section
 
 /-! # `lem:vertex-walks`(ii): the sums of the terms of one cube
 

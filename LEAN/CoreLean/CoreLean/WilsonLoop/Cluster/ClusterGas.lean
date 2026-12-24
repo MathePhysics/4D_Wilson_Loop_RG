@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.Cluster.Expansion
-import Mathlib.Data.Multiset.Functor
-import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.Real
+module
+
+public import CoreLean.WilsonLoop.Cluster.Expansion
+public import Mathlib.Data.Multiset.Functor
+public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.Real
+
+@[expose] public section
 
 /-!
 # Gases of weighted clusters — cluster densities

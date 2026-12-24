@@ -1,6 +1,10 @@
-import Mathlib.Analysis.Analytic.Basic
-import Mathlib.Analysis.Normed.Operator.Mul
-import Mathlib.Analysis.Complex.Basic
+module
+
+public import Mathlib.Analysis.Analytic.Basic
+public import Mathlib.Analysis.Normed.Operator.Mul
+public import Mathlib.Analysis.Complex.Basic
+
+@[expose] public section
 
 /-!
 # The conjugate of an analytic map

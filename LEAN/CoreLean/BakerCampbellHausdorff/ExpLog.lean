@@ -1,7 +1,11 @@
-import BakerCampbellHausdorff.LogSeries
-import BakerCampbellHausdorff.ExpBounds
-import Mathlib.Analysis.Calculus.SmoothSeries
-import Mathlib.Analysis.SpecificLimits.Normed
+module
+
+public import BakerCampbellHausdorff.LogSeries
+public import BakerCampbellHausdorff.ExpBounds
+public import Mathlib.Analysis.Calculus.SmoothSeries
+public import Mathlib.Analysis.SpecificLimits.Normed
+
+@[expose] public section
 
 /-!
 # `exp (log (1 + u)) = 1 + u` in a Banach algebra

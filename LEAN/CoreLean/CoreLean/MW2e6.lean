@@ -1,4 +1,8 @@
-import CoreLean.MW2e5
+module
+
+public import CoreLean.MW2e5
+
+@[expose] public section
 
 /-! # `lem:minimiser-walks`(iv): the chain of a term
 

@@ -1,4 +1,9 @@
-import CoreLean.LACubeCount
+module
+
+public import CoreLean.LABoxGeom
+public import CoreLean.LACubeCount
+
+@[expose] public section
 
 /-! # The parts of a cube constituent: the bounds of the single terms
 

@@ -1,4 +1,8 @@
-import CoreLean.PW2
+module
+
+public import CoreLean.PW2
+
+@[expose] public section
 
 /-! # `lem:projection-walks` for one sequence
 

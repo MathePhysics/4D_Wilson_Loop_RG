@@ -1,5 +1,9 @@
-import CoreLean.WalkBlockDirichletMiddle
-import CoreLean.WalkScalarDirichletPropagatorBounds
+module
+
+public import CoreLean.WalkBlockDirichletMiddle
+public import CoreLean.WalkScalarDirichletPropagatorBounds
+
+@[expose] public section
 
 /-! Kernels of the concrete Dirichlet projection in the physical pairing. -/
 

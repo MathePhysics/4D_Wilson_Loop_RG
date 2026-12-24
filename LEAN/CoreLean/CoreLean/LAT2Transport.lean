@@ -1,4 +1,8 @@
-import CoreLean.RemainderTaylor
+module
+
+public import CoreLean.RemainderTaylor
+
+@[expose] public section
 
 /-! # The second-order part of a function under a linear change of variables
 

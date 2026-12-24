@@ -1,8 +1,12 @@
-import CoreLean.RetainedBackgroundFieldAssembly
-import CoreLean.RetainedBackgroundNearbyApplication
-import CoreLean.RetainedBackgroundUniformBudgets
-import CoreLean.RetainedBackgroundOriginalOrbit
-import CoreLean.RetainedBackgroundReferenceAnalytic
+module
+
+public import CoreLean.RetainedBackgroundFieldAssembly
+public import CoreLean.RetainedBackgroundNearbyApplication
+public import CoreLean.RetainedBackgroundUniformBudgets
+public import CoreLean.RetainedBackgroundOriginalOrbit
+public import CoreLean.RetainedBackgroundReferenceAnalytic
+
+@[expose] public section
 
 /-! The background field on the physical sequence of the minimiser. -/
 namespace CoreLean.RetainedVariational

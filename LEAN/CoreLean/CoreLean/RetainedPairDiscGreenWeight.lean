@@ -1,4 +1,8 @@
-import CoreLean.RetainedPairDiscApplications
+module
+
+public import CoreLean.RetainedPairDiscApplications
+
+@[expose] public section
 
 /-! The two equivalent weighted formulations needed for the pair kernels. -/
 namespace CoreLean.WalkLocal

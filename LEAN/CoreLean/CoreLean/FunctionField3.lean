@@ -16,7 +16,11 @@ meets the cube of an end outside `Ω_j` is that of a point of scale `j - 1` in t
 * `E1_sq_zero'`: `Σ_{c'}𝓔₁[c, c']𝓔₁[c', c''] = 0`, by `sep_contra` with the bond lengths `a_{j(c)}` and the cubes of the
   radius `a_{j(c)}/2`.
 -/
-import CoreLean.FunctionField2
+module
+
+public import CoreLean.FunctionField2
+
+@[expose] public section
 
 noncomputable section
 

@@ -11,7 +11,11 @@ supported in `□`, and `d_□ ≥ d`"): `lem:composition` in the local sequence
 * `sum_BpT_le`: a sum over the local points of `𝐁` of a function supported near the cube is at most the sum over `𝐁`;
 * `RC_comm`.
 -/
-import CoreLean.WalkRCComm
+module
+
+public import CoreLean.WalkRCComm
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

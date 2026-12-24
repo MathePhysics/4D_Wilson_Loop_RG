@@ -1,5 +1,9 @@
-import CoreLean.RetainedSupportDataDescent
-import CoreLean.RetainedCriticalRegularData
+module
+
+public import CoreLean.RetainedSupportDataDescent
+public import CoreLean.RetainedCriticalRegularData
+
+@[expose] public section
 
 /-! The data plaquette of a supported field reads only the supported layer bonds. -/
 

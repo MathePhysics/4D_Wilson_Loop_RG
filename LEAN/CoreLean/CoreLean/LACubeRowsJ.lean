@@ -1,4 +1,8 @@
-import CoreLean.LACubeData
+module
+
+public import CoreLean.LACubeData
+
+@[expose] public section
 
 /-! # The constraint rows of a transported form at a bond of the layers
 
@@ -36,7 +40,7 @@ lemma rlb_fine (S : SeqDom) (ΩD : Set (Tor (ellT S.L S.mT))) :
     have e0 := ef_initialFine S c
     have e1 : S.ef (ofs (initialFine S c) (Pi.single c.1.2.2 ((S.L ^ c.1.1 : ℕ) : ℤ))) =
         S.bend c.scale c.1.2.1 c.1.2.2 := by
-      rw [ef_ofs_single S rfl, e0, bend_eq_step]; rfl
+      rw [ef_ofs_single S rfl, e0, CoreLean.SFBounds.bend_eq_step]; rfl
     refine rlb_of_ends S (L₀ := S.L) rfl ?_ ?_
     · show S.ef (initialFine S c) ∈ ΩD
       rw [e0]; exact h1
@@ -80,7 +84,11 @@ theorem rows_at_bond [NeZero N] (hm₁ : m₁ ≤ mc)
       (retainedBaseReblock (M') m₁ hm₁ (retained_base_cells hm₁)) ΩD')
     (A : Form1 N (SequenceAverages.N0 G.T)) (A' : Form1 N (SequenceAverages.N0 G.T'))
     (hA : ∀ v : Fin 4 → ℤ, (∀ i, |v i| ≤ (radL (SequenceAverages.hS G.T) c.1.1 0 : ℤ)) → ∀ μ,
-      A' μ (ofs (G.τ.map (initialFine (M) c)) v) = A μ (ofs (initialFine (M) c) v))
+      A' (G.τ.σ μ) (ofs (G.τ.map (initialFine (M) c)) (v ∘ G.τ.σ.symm)) = A μ (ofs (initialFine (M) c) v))
+    -- for permuted directions the transports in the averages do not depend on the first path
+    (hrem : G.τ.σ = 1 ∨ RemBox (SequenceAverages.hS (M)) (M).mT (M).k (oneC : Config N (SequenceAverages.N0 G.T))
+      (PairConcrete.aC (M) • A) c.1.1 (SequenceAverages.crd (M) c.1.1 ((M).ef (initialFine (M) c))) 0)
+    (hgV : G.τ.σ = 1 ∨ DataGood (M) (retainedBackgroundMovedData V₀ B) ∧ DataGood (M) V₀)
     (hcM : c.1.1 ≤ G.T.mM + G.n + 1)
     (hRs : 2 * (G.S.L ^ (c.1.1 - 1) * (4 * SequenceAverages.hS (M) + 1 + 1)) < SequenceAverages.N0 G.T)
     (hRs' : 2 * (G.S.L ^ (c.1.1 - 1) * (4 * SequenceAverages.hS (M) + 1 + 1)) < SequenceAverages.N0 G.T')
@@ -97,14 +105,14 @@ theorem rows_at_bond [NeZero N] (hm₁ : m₁ ≤ mc)
       retainedBackgroundConstraint V₀' (G.rowMap hm hm' hmc hmc' Z Z' hW hΩ hΩX hmM hsm hsm' B)
         (G.minLbMap hm hm' hmc hmc' Z Z' hΩ hΩX hmM hsm hsm' c hc hend) := by
   rw [G.constraint_minimal hm hm' hmc hmc' Z Z' hm₁ hΩ hΩX hmM hsm hsm' c hc hend hNbig hNbig' ΩD ΩD' hcR hcR'
-    A A' hA, hrow]
+    A A' hA hrem, hrow]
   have hV : ∀ d hd hend', retainedBackgroundMovedData V₀' (G.rowMap hm hm' hmc hmc' Z Z' hW hΩ hΩX hmM hsm hsm' B)
       (G.minLbMap hm hm' hmc hmc' Z Z' hΩ hΩX hmM hsm hsm' d hd hend') = retainedBackgroundMovedData V₀ B d :=
     fun d hd hend' => by
       rw [G.movedData_push hm hm' hmc hmc' Z Z' hW hΩ hΩX hmM hsm hsm' V₀ V₀' hV₀ B d hd hend', hBz]
   exact (G.constraintField_minimal hm hm' hmc hmc' Z Z' hZX hZZ hΩ hΩX hmM hsm hsm'
     (retainedBackgroundMovedData V₀ B) V₀
-    (retainedBackgroundMovedData V₀' (G.rowMap hm hm' hmc hmc' Z Z' hW hΩ hΩX hmM hsm hsm' B)) V₀' hV hV₀
+    (retainedBackgroundMovedData V₀' (G.rowMap hm hm' hmc hmc' Z Z' hW hΩ hΩX hmM hsm hsm' B)) V₀' hV hV₀ hgV
     c hc hend hcM hRs hRs' hbox₁ hbox₂).symm
 
 /-- **The rows of a transported form are the constraint field of the carried data**, on all the retained bonds of the
@@ -130,7 +138,11 @@ theorem rows_transport [NeZero N] (hm₁ : m₁ ≤ mc)
       (MultiscaleAverages.nn (SequenceAverages.hS (M')) (M').mT (M').k j : ℤ))
     (hA : ∀ c : LBond (M), c ∈ BlockFormDirichlet.retainedLayerBonds (M) ΩD →
       ∀ v : Fin 4 → ℤ, (∀ i, |v i| ≤ (radL (SequenceAverages.hS G.T) c.1.1 0 : ℤ)) → ∀ μ,
-        A' μ (ofs (G.τ.map (initialFine (M) c)) v) = A μ (ofs (initialFine (M) c) v))
+        A' (G.τ.σ μ) (ofs (G.τ.map (initialFine (M) c)) (v ∘ G.τ.σ.symm)) = A μ (ofs (initialFine (M) c) v))
+    (hrem : G.τ.σ = 1 ∨ ∀ c : LBond (M), c ∈ BlockFormDirichlet.retainedLayerBonds (M) ΩD →
+      RemBox (SequenceAverages.hS (M)) (M).mT (M).k (oneC : Config N (SequenceAverages.N0 G.T))
+        (PairConcrete.aC (M) • A) c.1.1 (SequenceAverages.crd (M) c.1.1 ((M).ef (initialFine (M) c))) 0)
+    (hgV : G.τ.σ = 1 ∨ DataGood (M) (retainedBackgroundMovedData V₀ B) ∧ DataGood (M) V₀)
     (hcM : ∀ c : LBond (M), c.1.1 ≤ G.T.mM + G.n + 1)
     (hRs : ∀ c : LBond (M),
       2 * (G.S.L ^ (c.1.1 - 1) * (4 * SequenceAverages.hS (M) + 1 + 1)) < SequenceAverages.N0 G.T)
@@ -162,7 +174,8 @@ theorem rows_transport [NeZero N] (hm₁ : m₁ ≤ mc)
   obtain ⟨c, hc, hend, rfl, hcR₂⟩ := G.rlb_preimage hm hm' hmc hmc' Z Z' hWX hΩ hΩX hmM hsm hsm' c' hc'R₂
   have hcR : c ∈ BlockFormDirichlet.retainedLayerBonds (M) ΩD := (rlb_fine (M) ΩD).symm ▸ hcR₂
   exact G.rows_at_bond hm hm' hmc hmc' Z Z' hm₁ hZX hZZ hΩ hΩX hmM hsm hsm' hWX V₀ V₀' hV₀ B hBz c hc hend
-    (hNbig c) (hNbig' c) ΩD ΩD' hcR hc'R A A' (hA c hcR) (hcM c) (hRs c) (hRs' c) (hbox₁ c hcR) (hbox₂ c hcR)
+    (hNbig c) (hNbig' c) ΩD ΩD' hcR hc'R A A' (hA c hcR)
+    (hrem.imp_right fun g => g c hcR) hgV (hcM c) (hRs c) (hRs' c) (hbox₁ c hcR) (hbox₂ c hcR)
     (hrows c hcR)
 
 end WGrid

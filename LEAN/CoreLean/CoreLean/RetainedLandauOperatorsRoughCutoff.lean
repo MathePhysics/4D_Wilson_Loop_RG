@@ -1,5 +1,9 @@
-import CoreLean.RetainedLandauOperatorsRoughCorrectionCutoff
-import CoreLean.RetainedLandauOperatorsRoughBlocks
+module
+
+public import CoreLean.RetainedLandauOperatorsRoughCorrectionCutoff
+public import CoreLean.RetainedLandauOperatorsRoughBlocks
+
+@[expose] public section
 
 /-! Determining-cutoff estimates on the two Green corrections at a rough input. -/
 

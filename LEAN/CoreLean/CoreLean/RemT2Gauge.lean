@@ -1,4 +1,8 @@
-import CoreLean.RemVCongr
+module
+
+public import CoreLean.RemVCongr
+
+@[expose] public section
 
 /-! # `T₂` and the local terms under a linear change of the variables
 

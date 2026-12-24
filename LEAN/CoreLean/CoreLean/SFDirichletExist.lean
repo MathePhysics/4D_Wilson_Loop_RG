@@ -4,8 +4,12 @@
 
 * `Gp_exists_dir`, `DeltaAD_ckern_eq`, `Gs_exists_dir`, `Gs_symm_of_dir`.
 -/
-import CoreLean.SFDirichletSymm
-import CoreLean.SFExistence
+module
+
+public import CoreLean.SFDirichletSymm
+public import CoreLean.SFExistence
+
+@[expose] public section
 
 open Finset Matrix
 open scoped Matrix.Norms.L2Operator

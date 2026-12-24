@@ -1,7 +1,11 @@
-import CoreLean.P3B24b
-import CoreLean.PropagatorsCorCovarianceCone
-import CoreLean.P3B26a
-import CoreLean.SFScalarTransportAnalytic
+module
+
+public import CoreLean.P3B24b
+public import CoreLean.PropagatorsCorCovarianceCone
+public import CoreLean.P3B26a
+public import CoreLean.SFScalarTransportAnalytic
+
+@[expose] public section
 
 /-! # `lem:layer-pair`(i), P3B27a: the averaging boxes of the moved levels
 

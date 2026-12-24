@@ -1,7 +1,11 @@
-import CoreLean.WalkVectorDirichletWideKernel
-import CoreLean.WalkVectorDirichletWideL2Kernel
-import CoreLean.WalkDirichletWideHolderTransport
-import CoreLean.WalkScalarDirichletHolderAll
+module
+
+public import CoreLean.WalkVectorDirichletWideKernel
+public import CoreLean.WalkVectorDirichletWideL2Kernel
+public import CoreLean.WalkDirichletWideHolderTransport
+public import CoreLean.WalkScalarDirichletHolderAll
+
+@[expose] public section
 
 /-! Scalar walk frames and transports on the common retained configuration. -/
 

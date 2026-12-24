@@ -1,9 +1,13 @@
-import CoreLean.CubeReal
-import CoreLean.LP3b
-import CoreLean.LP4p
-import CoreLean.LP4f
-import CoreLean.LP5c
-import CoreLean.P3B2
+module
+
+public import CoreLean.CubeReal
+public import CoreLean.LP3b
+public import CoreLean.LP4p
+public import CoreLean.LP4f
+public import CoreLean.LP5c
+public import CoreLean.P3B2
+
+@[expose] public section
 
 /-! # `prop:cube-gauge`, CG6c-1: the derived minimiser is in the axial gauge
 

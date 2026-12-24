@@ -1,5 +1,9 @@
-import CoreLean.CubeCountTorus
-import CoreLean.WilsonLoop.Core.TorusDilation
+module
+
+public import CoreLean.CubeCountTorus
+public import CoreLean.WilsonLoop.Core.TorusDilation
+
+@[expose] public section
 
 /-!
 # The linear size of a union of cubes does not depend on the unit of length
@@ -36,12 +40,12 @@ open Lattices
 variable {N : ℕ} [NeZero N] {s t : ℝ}
 
 /-- The dilation of the torus of the grid of side `s` onto that of the grid of side `t`. -/
-private abbrev dil (hs : 0 < s) (ht : 0 < t) : Torus s N ≃+ Torus t N :=
+abbrev dil (hs : 0 < s) (ht : 0 < t) : Torus s N ≃+ Torus t N :=
   torDilate (s * N) (t * N) (mul_pos hs (by exact_mod_cast (NeZero.pos N))).ne'
     (mul_pos ht (by exact_mod_cast (NeZero.pos N))).ne'
 
 /-- The factor `(sN)⁻¹ (tN) = t/s` of the dilation. -/
-private abbrev fac (s t : ℝ) (N : ℕ) : ℝ := (s * N)⁻¹ * (t * N)
+abbrev fac (s t : ℝ) (N : ℕ) : ℝ := (s * N)⁻¹ * (t * N)
 
 private theorem fac_pos (hs : 0 < s) (ht : 0 < t) : 0 < fac s t N := by
   have : (0 : ℝ) < N := by exact_mod_cast NeZero.pos N

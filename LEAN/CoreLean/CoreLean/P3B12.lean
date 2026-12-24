@@ -1,4 +1,8 @@
-import CoreLean.RetainedDerivedMinimiser
+module
+
+public import CoreLean.RetainedDerivedMinimiser
+
+@[expose] public section
 
 /-! # `lem:layer-pair`(i), P3B12: the constants of `def:derived-minimiser` with the orbit clause
 

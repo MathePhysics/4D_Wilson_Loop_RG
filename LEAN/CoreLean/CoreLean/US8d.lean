@@ -1,4 +1,8 @@
-import CoreLean.US8c
+module
+
+public import CoreLean.US8c
+
+@[expose] public section
 
 /-! # `lem:unit-second-entry`, US8d: the geometry of a term of the current near the first cube
 

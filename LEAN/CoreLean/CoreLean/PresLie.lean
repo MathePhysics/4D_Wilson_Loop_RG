@@ -1,6 +1,10 @@
-import CoreLean.SRLarge
-import CoreLean.JacZ
-import CoreLean.PresLieBase
+module
+
+public import CoreLean.SRLarge
+public import CoreLean.JacZ
+public import CoreLean.PresLieBase
+
+@[expose] public section
 
 /-!
 # Operators of data: the maps which send `𝔤^c`-valued data to `𝔤^c`-valued data

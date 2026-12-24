@@ -4,8 +4,12 @@ operators of the domain (`PsD`, `GsD`, `RsD`, `DeltaAD`, the block inverse on `�
 domain `Ω_D`, and `Ω_1 ⊂ Ω_D⁻` (`hwide`); the proofs are those of the torus with the bridges `ops_bridge_dir` and
 `vecHyp_dir`.
 -/
-import CoreLean.SFDirichletTorus9
-import CoreLean.SFPosVec
+module
+
+public import CoreLean.SFDirichletTorus9
+public import CoreLean.SFPosVec
+
+@[expose] public section
 
 open Finset Matrix
 open scoped Matrix.Norms.L2Operator
@@ -112,7 +116,7 @@ theorem DeltaA_Gs_pos_dir (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : Gaug
     classical
     show (SequenceOperators.bondsOf ΩD μ).indicator (fun x => piProj hG (K μ x)) x ∈ G.lie
     by_cases hx : x ∈ SequenceOperators.bondsOf ΩD μ
-    · rw [Set.indicator_of_mem hx, RelativeAverage.piProj_self hG (AverageHolo.lie_subset_lieC' (hK μ x))]
+    · rw [Set.indicator_of_mem hx, RelativeAverage.piProj_self hG (CoreLean.GaugeGroup.lie_subset_lieC (hK μ x))]
       exact hK μ x
     · rw [Set.indicator_apply, if_neg hx]
       exact G.zero_mem_lie

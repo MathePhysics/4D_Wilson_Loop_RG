@@ -5,8 +5,12 @@ corners of a grid of side `s` per coordinate lie within `s` of a point, and the 
 
 * `card_near_le`: at most two corners `s(m + ½)`, `m ∈ ℤ/P`, of a circle of length `Ps` lie within `s` of a point.
 -/
-import CoreLean.WalkOps
-import CoreLean.SFPosBlock
+module
+
+public import CoreLean.WalkOps
+public import CoreLean.SFPosBlock
+
+@[expose] public section
 
 open Set
 

@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.RGConstruction
-import CoreLean.WilsonLoop.Proof.Tube
+module
+
+public import CoreLean.WilsonLoop.RGConstruction
+public import CoreLean.WilsonLoop.Proof.Tube
+
+@[expose] public section
 
 /-!
 # The coupling flow of an RG construction from histories of tubes

@@ -461,12 +461,12 @@ import CoreLean
 #print axioms CoreLean.lie_product
 #print axioms CoreLean.GaugeGroup.add_mem_lie
 #print axioms CoreLean.GaugeGroup.isClosed_lie
-#print axioms CoreLean.GaugeGroup.Ad_mem_lie'
+#print axioms CoreLean.GaugeGroup.Ad_mem_lie
 #print axioms CoreLean.GaugeGroup.bracket_mem_lie
 #print axioms CoreLean.GaugeGroup.lieInput_of_isClosed
 #print axioms CoreLean.analyticOnNhd_LogM
 #print axioms CoreLean.exp_LogM
-#print axioms CoreLean.LogM_conj
+#print axioms CoreLean.LogM_Ad
 #print axioms CoreLean.LogM_exp
 #print axioms CoreLean.LogM_exp_I_mem
 #print axioms CoreLean.ChartBounds.scalar_bounds
@@ -1114,7 +1114,7 @@ import CoreLean
 #print axioms CoreLean.RelativeAverage.relAvg_near
 #print axioms CoreLean.RelativeAverage.order_H
 #print axioms CoreLean.RelativeAverage.Hw_add
-#print axioms CoreLean.RelativeAverage.img_img
+#print axioms CoreLean.AxialRegular.img_img
 #print axioms CoreLean.RelativeAverage.rg_sub
 #print axioms CoreLean.RelativeAverage.plaq_levels
 #print axioms CoreLean.RelativeAverage.avgB_local
@@ -3272,7 +3272,7 @@ import CoreLean
 #print axioms CoreLean.WalkLocal.SmallOn.mono
 #print axioms CoreLean.WalkLocal.tcube_mono
 #print axioms CoreLean.WalkLocal.walks_wide
-#print axioms CoreLean.WalkLocal.cinv_one
+#print axioms CoreLean.CompressedInverse.cinv_one
 #print axioms CoreLean.WalkLocal.Gp'_univ
 #print axioms CoreLean.WalkLocal.inverse_toCLM_apply
 #print axioms CoreLean.WalkLocal.Gp_walks
@@ -3568,7 +3568,7 @@ import CoreLean
 #print axioms CoreLean.WalkLocal.WfT_eq_Wlev
 #print axioms CoreLean.WalkLocal.WfT_bounds_of
 #print axioms CoreLean.WalkLocal.diff_value_op_of
-#print axioms CoreLean.WalkLocal.norm_Ad_le
+#print axioms CoreLean.GroupMean.norm_Ad_le
 #print axioms CoreLean.WalkLocal.norm_expU_le
 #print axioms CoreLean.WalkLocal.Ad_bond_le
 #print axioms CoreLean.WalkLocal.d1_add_unit_le

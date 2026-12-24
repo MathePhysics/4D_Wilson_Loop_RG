@@ -1,8 +1,12 @@
-import CoreLean.RetainedAdmissibleIdentity
-import CoreLean.RetainedAxialRepresentative
-import CoreLean.WilsonLoop.Core.LayerBondBridge
-import CoreLean.WilsonLoop.Core.MinimalOrbit
-import CoreLean.WilsonLoop.Core.SupportedGaugeBridge
+module
+
+public import CoreLean.RetainedAdmissibleIdentity
+public import CoreLean.RetainedAxialRepresentative
+public import CoreLean.WilsonLoop.Core.LayerBondBridge
+public import CoreLean.WilsonLoop.Core.MinimalOrbit
+public import CoreLean.WilsonLoop.Core.SupportedGaugeBridge
+
+@[expose] public section
 
 /-!
 # The determining set and `𝒢_𝐁` in upstream's terms — `FixesDetermining`

@@ -1,5 +1,9 @@
-import CoreLean.US8e
-import CoreLean.RemIndex
+module
+
+public import CoreLean.US8e
+public import CoreLean.RemIndex
+
+@[expose] public section
 
 /-! # The boxes of the bonds of `𝖼(𝒪)` in the enlargements of a cube of the index `n`
 

@@ -1,4 +1,8 @@
-import CoreLean.BlockInverseInst
+module
+
+public import CoreLean.BlockInverseInst
+
+@[expose] public section
 
 /-! # `lem:block-inverse-walks`(i), (ii) for the shifted local operator
 
@@ -115,7 +119,7 @@ theorem gam_inst (hD : GridDirichlet S hM hR ΩD) {RW RX : ℕ} (hRX : 32 * S.L 
       IsWalkFamily G (dataKind S) (dataKind S) 𝔔 (8 * Cent) (-2) θ ω₁ (fun _ => 8 * Cent)
         (fun q Φ => (Γsh hD RW hG m KY ωY q.1 Φ).comp (hMul (hbar q.1))) := by
   intro hbar
-  have h32 : ∀ q : Cube S hM hR, enl q (32 * S.L) ⊆ enl q (RX + 9) := fun q => enl_mono' q (by omega)
+  have h32 : ∀ q : Cube S hM hR, enl q (32 * S.L) ⊆ enl q (RX + 9) := fun q => CoreLean.WalkFamilies.enl_mono q (by omega)
   have hsX : ∀ q : Cube S hM hR, ∀ ι ∈ Isq hD RW ωY q, (Awalk hD RW ωY ι).X ⊆ enl q (RX + 9) :=
     fun q ι h => (show (Awalk hD RW ωY ι).X ⊆ enl q (32 * S.L) from h).trans (h32 q)
   have hbar1 : ∀ q c, |hbar q c| ≤ 1 := fun q c => by

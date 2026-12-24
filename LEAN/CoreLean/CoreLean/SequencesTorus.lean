@@ -15,9 +15,13 @@ blocks `B^j(y)`, `y ∈ Γ_j` (`layer_fine`); the blocks `Δ(y)`, `y ∈ 𝐁`, 
 `Om_eq`), so that `lem:summation` (`summation_core`) and `lem:distance` hold for it, with the weighted distance
 of the core's paths on `[0, 1]`.
 -/
-import CoreLean.LatticesTorus
-import CoreLean.SummationBound
-import CoreLean.DistancePaths
+module
+
+public import CoreLean.LatticesTorus
+public import CoreLean.SummationBound
+public import CoreLean.DistancePaths
+
+@[expose] public section
 
 open Set
 

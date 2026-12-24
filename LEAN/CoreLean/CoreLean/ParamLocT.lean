@@ -1,4 +1,8 @@
-import CoreLean.ParamLocS
+module
+
+public import CoreLean.ParamLocS
+
+@[expose] public section
 
 /-!
 # `prop:parameter-field`(iv): the locality
@@ -149,7 +153,7 @@ theorem pf_blocks {σ : Finset Torus} {U : Config N (SequenceAverages.N0 S)} {t 
   have hpw : ∀ {I : Type} (ω : I → RWalk hD RW) ι y y', ‖walkParam (S := S) m n Yc s (ω ι)‖ ≤
       Real.exp (16 * κp) * Real.exp (δ / 2 * (ω ι).dist y y') := fun ω ι y y' =>
     parameter_walks_T hD h4L hMw hn hmn Yc s hκp hδ hδM hs (ω ι) y y'
-  have dk := dataKind_isBlockNorm (N := N) S (dataKind_hRM hR)
+  have dk := dataKind_isBlockNorm (N := N) S (CoreLean.WalkFamilies.L_le_RM hR)
   have fk := fieldKind1_isBlockNorm (N := N) (S := S) β
   have dvk := divKind_isBlockNorm (N := N) (S := S) β
   have hsH := (param_block_bound hsep hHf dk fk dataKind_isSeminormKind (fieldKind1_isSeminormKind β) hδ (hpw ωH)
@@ -293,7 +297,7 @@ theorem paramField_local (hwep : WalkExpansionParametersStatement G hD RW) (h28 
   have hV : ∀ i x, S.ef x ∈ C → S.ef (x + unit _ i) ∈ C → Φ'.U i x = Φ.U i x :=
     fun i x h1 h2 => (hΦ.2.1 i x h1 h2).1.symm
   have hm : 2 ≤ S.mM := by omega
-  have hnl := constraintRemainder_level_size S hm
+  have hnl := CoreLean.SFBounds.hn_of_mM S hm
   have hRMn : 2 * S.L ≤ S.R * S.L ^ S.mM := by
     have h : (2 * S.L : ℝ) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) := by push_cast at hRM4 ⊢; linarith only [hRM4]
     exact_mod_cast h

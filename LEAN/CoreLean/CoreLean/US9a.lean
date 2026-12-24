@@ -1,4 +1,8 @@
-import CoreLean.US8h
+module
+
+public import CoreLean.US8h
+
+@[expose] public section
 
 /-! # `lem:unit-second-entry`, US9a: the family of `Γ_S(𝐔, 𝐉) - Γ_S(𝐔, 0)` as a triple product
 

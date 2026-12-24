@@ -1,4 +1,8 @@
-import CoreLean.PolarisationDecay
+module
+
+public import CoreLean.PolarisationDecay
+
+@[expose] public section
 
 /-! # `def:polarisation`(ii) and `prop:polarisation`(i), (iii): the coefficients `Π(b, b')`
 

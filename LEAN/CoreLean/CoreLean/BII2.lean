@@ -1,4 +1,8 @@
-import CoreLean.BIA2
+module
+
+public import CoreLean.BIA2
+
+@[expose] public section
 
 /-! # The identities and the bound of `Γ_□`, for walks of `Y` with the radii at most `2`
 

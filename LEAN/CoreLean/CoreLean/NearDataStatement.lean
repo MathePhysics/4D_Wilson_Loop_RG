@@ -1,5 +1,9 @@
-import CoreLean.NearDataMain
-import CoreLean.NearDataArith
+module
+
+public import CoreLean.NearDataMain
+public import CoreLean.NearDataArith
+
+@[expose] public section
 
 /-! # `lem:near-data-differences`: the statement
 

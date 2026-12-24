@@ -7,7 +7,11 @@ the values of `U` on the bonds with both ends in `B(c₋) ∪ B(c₊)`.
   `B(c₋) ∪ B(c₊)` (`StraightExtension.paths_in`), so two configurations which agree on these bonds have the
   same average.
 -/
-import CoreLean.StraightExtension
+module
+
+public import CoreLean.StraightExtension
+
+@[expose] public section
 
 open Matrix NormedSpace
 

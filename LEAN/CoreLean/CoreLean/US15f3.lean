@@ -1,4 +1,8 @@
-import CoreLean.US15f2
+module
+
+public import CoreLean.US15f2
+
+@[expose] public section
 
 /-! # `lem:unit-second-entry`, US15f3: the numerical conditions on one walk sequence
 

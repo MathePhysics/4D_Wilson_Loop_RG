@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.Core.Filling
-import CoreLean.WilsonLoop.Core.SiteSets
-import CoreLean.WilsonLoop.ForMathlib.Data.ZMod.Basic
+module
+
+public import CoreLean.WilsonLoop.Core.Filling
+public import CoreLean.WilsonLoop.Core.SiteSets
+public import CoreLean.WilsonLoop.ForMathlib.Data.ZMod.Basic
+
+@[expose] public section
 
 /-!
 # The neighbour graph of the sites; sets which a gap cannot split

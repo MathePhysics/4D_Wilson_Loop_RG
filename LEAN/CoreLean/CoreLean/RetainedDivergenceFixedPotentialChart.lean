@@ -1,5 +1,9 @@
-import CoreLean.RetainedDivergenceFixedLinearisingAt
-import CoreLean.RetainedPotentialJoint
+module
+
+public import CoreLean.RetainedDivergenceFixedLinearisingAt
+public import CoreLean.RetainedPotentialJoint
+
+@[expose] public section
 
 /-! The two actual potential gradients on the common divergence chart. -/
 

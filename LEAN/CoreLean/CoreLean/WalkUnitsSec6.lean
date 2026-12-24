@@ -10,8 +10,12 @@ field on the bonds of the cube (`normX_cube`, `step_v`).
 * `ball_facts`: the blocks of the points of the cube;
 * `holder_DFD2`.
 -/
-import CoreLean.WalkUnitsSec5
-import CoreLean.WalkGpTKerD
+module
+
+public import CoreLean.WalkUnitsSec5
+public import CoreLean.WalkGpTKerD
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator
@@ -290,7 +294,7 @@ theorem holder_DFD2_on {W : Site (SequenceAverages.N0 T) → Site (SequenceAvera
       · have h₁ : V1 p = 0 := Gp'_out _ _ _ _ _ hpD
         have h₂ : V2 p = 0 := Gp'_out _ _ _ _ _ hpD
         have hvp : v p = 0 := by simp [hv, h₁, h₂]
-        rw [hvp, RegularAverages.hs_zero', mul_zero]
+        rw [hvp, CoreLean.SupportCont.hs_zero, mul_zero]
         exact mul_nonneg hm20 hSv0
     have hX := normX_cube H μ hp hp'
     have hsvp := step_v H v μ p

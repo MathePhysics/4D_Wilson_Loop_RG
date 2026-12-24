@@ -5,8 +5,12 @@ for the two moves `𝔶` and `𝔶'` the current of `W₀` cancels and
 `J(e^{ia₀𝔶}W₀) - J(e^{ia₀𝔶'}W₀) = D^*_UK + p` with `K = D_{W₀}(𝔶 - 𝔶')` and
 `p = (D^*_{W₀} - D^*_U)K + 𝐅(W₀, 𝔶) - 𝐅(W₀, 𝔶')` (`entry_size`).
 -/
-import Mathlib.Basic.Real.Basic
-import Mathlib.Tactic.Abel
+module
+
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Tactic.Abel
+
+@[expose] public section
 
 noncomputable section
 

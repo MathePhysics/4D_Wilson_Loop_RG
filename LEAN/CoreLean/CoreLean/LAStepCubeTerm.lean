@@ -1,5 +1,14 @@
-import CoreLean.LAStepField
-import CoreLean.LACubeTQTransport
+module
+
+public import CoreLean.LACubeTQTransport
+public import CoreLean.LAStepTerms
+public import CoreLean.RemRowsGauge
+public import CoreLean.RemUnions
+public import CoreLean.LAStepSigma
+public import CoreLean.LACellEquiv
+public import CoreLean.LALevelTransport
+
+@[expose] public section
 
 /-! # The term of a step cube under a grid map
 

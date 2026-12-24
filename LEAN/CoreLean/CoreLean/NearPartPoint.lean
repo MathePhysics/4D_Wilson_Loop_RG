@@ -1,4 +1,8 @@
-import CoreLean.NearPartRaw
+module
+
+public import CoreLean.NearPartRaw
+
+@[expose] public section
 
 /-! # `lem:near-part-space`: the bound at one point
 

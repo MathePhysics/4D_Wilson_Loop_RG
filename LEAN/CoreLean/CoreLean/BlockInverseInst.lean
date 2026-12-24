@@ -1,4 +1,8 @@
-import CoreLean.BlockInverseAt
+module
+
+public import CoreLean.BlockInverseAt
+
+@[expose] public section
 
 /-! # `lem:block-inverse-walks`: the objects of the shifted parametrix
 

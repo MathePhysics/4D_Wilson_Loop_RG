@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.ComponentsIn
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.ComponentsIn
+
+@[expose] public section
 
 /-!
 # Counting the connected components of a finite set of vertices

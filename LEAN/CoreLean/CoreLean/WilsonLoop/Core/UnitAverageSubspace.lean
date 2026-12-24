@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.UnitAverageNearTrivial
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.Deriv.Slope
+module
+
+public import CoreLean.WilsonLoop.Core.UnitAverageNearTrivial
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.Deriv.Slope
+
+@[expose] public section
 
 /-!
 # Closed real subspaces preserved by the average on the unit lattice

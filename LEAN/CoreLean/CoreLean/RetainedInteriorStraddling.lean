@@ -1,6 +1,10 @@
-import CoreLean.RetainedAxialSmallness
-import CoreLean.RelativeAverageCov
-import CoreLean.RetainedAdmissibleIdentity
+module
+
+public import CoreLean.RetainedAxialSmallness
+public import CoreLean.RelativeAverageCov
+public import CoreLean.RetainedAdmissibleIdentity
+
+@[expose] public section
 
 /-! The estimate for a fine bond crossing from the interior endpoint block to
 the exterior endpoint block of a coarse bond. -/

@@ -1,7 +1,11 @@
-import CoreLean.RetainedMinimalSequence
-import CoreLean.WilsonLoop.Core.SequenceTruncate
-import CoreLean.WilsonLoop.Core.SupportBridge
-import CoreLean.WilsonLoop.Core.SupportedConfigBridge
+module
+
+public import CoreLean.RetainedMinimalSequence
+public import CoreLean.WilsonLoop.Core.SequenceTruncate
+public import CoreLean.WilsonLoop.Core.SupportBridge
+public import CoreLean.WilsonLoop.Core.SupportedConfigBridge
+
+@[expose] public section
 
 /-!
 # The torus of a cube system as upstream's sequence of domains

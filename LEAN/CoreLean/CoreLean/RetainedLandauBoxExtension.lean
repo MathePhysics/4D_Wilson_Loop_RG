@@ -1,6 +1,10 @@
-import CoreLean.RetainedLandauBoxGeometry
-import CoreLean.RetainedLandauGaugeRegularity
-import CoreLean.SupportContinuation
+module
+
+public import CoreLean.RetainedLandauBoxGeometry
+public import CoreLean.RetainedLandauGaugeRegularity
+public import CoreLean.SupportContinuation
+
+@[expose] public section
 
 /-! The gauge of the enlarged box and its extension by the identity. -/
 
@@ -199,7 +203,7 @@ theorem exists_gaugedCoverExtension_bounds (B : CoverGridBox) {width : ℕ} (hOd
       ‖(gaugedCoverExtension P U w μ (reduceCover n (t d)) : Mat) - 1‖ ≤ 3 * Real.sqrt N * ℓ * ε
     rw [hExt, hPt]
     exact cube_gauge hLen (fun ν => (hPeriod ν).le) hε hB hd hμ
-  · simp only [gaugedCoverExtension, ite_eq_right he, Units.val_one, sub_self, hs_zero', norm_zero]
+  · simp only [gaugedCoverExtension, ite_eq_right he, Units.val_one, sub_self, CoreLean.SupportCont.hs_zero, norm_zero]
     exact ⟨by positivity, by positivity⟩
 
 end

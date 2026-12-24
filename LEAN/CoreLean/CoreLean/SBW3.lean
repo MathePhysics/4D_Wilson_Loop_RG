@@ -1,6 +1,10 @@
-import CoreLean.SBW2
-import CoreLean.WalkDomDiff
-import CoreLean.LocalUnitsAverages
+module
+
+public import CoreLean.SBW2
+public import CoreLean.WalkDomDiff
+public import CoreLean.LocalUnitsAverages
+
+@[expose] public section
 
 /-! # `lem:scalar-block-inverse-walks`: the identity of `R_C` at a configuration
 

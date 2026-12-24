@@ -1,8 +1,12 @@
-import CoreLean.LAVId
-import CoreLean.DPA1
-import CoreLean.LACritQuad
-import CoreLean.AA6c
-import CoreLean.LAPairRepInst
+module
+
+public import CoreLean.AA6c
+public import CoreLean.LACritQuad
+public import CoreLean.LAPairRepInst
+public import CoreLean.LAIII14
+public import CoreLean.LAVId
+
+@[expose] public section
 
 /-! # `prop:localised-action`(vi), the quadruple of the pair
 

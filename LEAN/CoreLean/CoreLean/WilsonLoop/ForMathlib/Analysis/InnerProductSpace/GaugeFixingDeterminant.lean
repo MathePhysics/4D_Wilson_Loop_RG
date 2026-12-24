@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ConstrainedMinimum
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Determinant
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ConstrainedMinimum
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Determinant
+
+@[expose] public section
 
 /-!
 # The Faddeev–Popov determinant of a gauge fixing

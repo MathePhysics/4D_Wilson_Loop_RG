@@ -1,5 +1,9 @@
-import CoreLean.WalkDirichletBridge
-import CoreLean.WalkHloc
+module
+
+public import CoreLean.WalkDirichletBridge
+public import CoreLean.WalkHloc
+
+@[expose] public section
 
 /-! Local scalar operators for the walk construction on a Dirichlet domain. -/
 
@@ -38,7 +42,7 @@ noncomputable def scalarCubeOp (U : Config N (SequenceAverages.N0 S)) (q : Cube)
       (cubeW hM hR hme heM (r := 0) (inD_of_inDdir S hM hR hD hq) U)
   else 1
 
-private lemma dist_dir_cutoff {q : Cube} {x : Fine} (hx : hWDir S hM hR hD q x ≠ 0) :
+lemma dist_dir_cutoff {q : Cube} {x : Fine} (hx : hWDir S hM hR hD q x ≠ 0) :
     dist (S.ef x) (cubeC hM hR (q := q)) < 2 / 3 * sM S q.1 := by
   apply lt_of_not_ge fun h => hx (hWDir_support S hM hR hD q ?_)
   have heq : dT (WalkBridge.toScales S hM hR).hℓ (lift S x)
@@ -72,7 +76,7 @@ theorem scalar_first_remainder_cubes (U : Config N (SequenceAverages.N0 S))
     have hd := dist_dir_cutoff hM hR hD hn
     have hpos := sM_pos (S := S) q.1
     show dist (S.ef x) (cubeC hM hR (q := q)) ≤
-      (5 + 0 : ℝ) * sM S q.1 + 2 * ((S.L ^ e : ℕ) : ℝ) * ∑ i ∈ Finset.Ico 0 (q.1 : ℕ), sp S.L S.k i
+      (5 + ((0 : ℕ) : ℝ)) * sM S q.1 + 2 * ((S.L ^ e : ℕ) : ℝ) * ∑ i ∈ Finset.Ico 0 (q.1 : ℕ), sp S.L S.k i
     have hsum : 0 ≤ 2 * ((S.L ^ e : ℕ) : ℝ) * ∑ i ∈ Finset.Ico 0 (q.1 : ℕ), sp S.L S.k i :=
       mul_nonneg (by positivity) (Finset.sum_nonneg fun i _ => (sp_pos (k := S.k) S.Lpos i).le)
     nlinarith

@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.BoundaryDataCovariance
-import CoreLean.WilsonLoop.Core.LabelBoundaryField
+module
+
+public import CoreLean.WilsonLoop.Core.BoundaryDataCovariance
+public import CoreLean.WilsonLoop.Core.LabelBoundaryField
+
+@[expose] public section
 
 /-!
 # The gauge covariance of the boundary field of a step — `lem:boundary-covariance`(i)

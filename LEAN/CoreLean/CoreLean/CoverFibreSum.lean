@@ -1,5 +1,9 @@
-import CoreLean.CoverPull
-import CoreLean.LatticeExpCount
+module
+
+public import CoreLean.CoverPull
+public import CoreLean.LatticeExpCount
+
+@[expose] public section
 
 /-! # Sums over the deck translates
 

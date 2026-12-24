@@ -7,8 +7,12 @@
   the paths `𝐆(y, x)`, ratios of transports, and loops lie within a radius `r` of `id` (depending on `G` only),
   the objects lie in `G` (`lem:group-mean` for elements of `G`).
 -/
-import CoreLean.RelativeAverageReduce
-import CoreLean.GroupMeanII
+module
+
+public import CoreLean.RelativeAverageReduce
+public import CoreLean.GroupMeanII
+
+@[expose] public section
 
 open Matrix NormedSpace Filter Topology Metric
 open scoped Matrix.Norms.L2Operator
@@ -44,7 +48,7 @@ theorem log_mem_lie (G : GaugeGroup N) (hG : IsClosed G.mats) :
   have hpi := Real.pi_lt_d2
   have hlog := Real.log_two_gt_d9
   have hYs : ‖Complex.I • Y‖ < Real.log 2 := by
-    rw [norm_I_smul']
+    rw [CoreLean.norm_I_smul]
     have : Real.pi / 2 * ρ ≤ Real.pi / 2 * (1 / 4) :=
       mul_le_mul_of_nonneg_left hρ4 (by positivity)
     linarith
@@ -384,7 +388,7 @@ theorem relative_average_G (G : GaugeGroup N) (hG : IsClosed G.mats) (h : ℕ) (
         show ‖((expU (Complex.I • X ρ z) * oneC (N := N) ρ z : GLN) : Mat) - 1‖ ≤ rl
         simp only [oneC, mul_one]
         have hXz : ‖Complex.I • X ρ z‖ ≤ ‖X‖ := by
-          rw [norm_I_smul']; exact (norm_le_pi_norm (X ρ) z).trans (norm_le_pi_norm X ρ)
+          rw [CoreLean.norm_I_smul]; exact (norm_le_pi_norm (X ρ) z).trans (norm_le_pi_norm X ρ)
         have h1 := (BakerCampbellHausdorff.norm_exp_sub_one_le ℂ (Complex.I • X ρ z)).trans
           (exp_sub_one_le_two_mul (norm_nonneg _) hXz (hX8.trans (by norm_num)))
         have hKcl := hKc rl hc4
@@ -654,7 +658,7 @@ theorem relative_average_lieC (G : GaugeGroup N) (hG : IsClosed G.mats) (h : ℕ
       set B0 := (1 / Complex.I) • LogM ((((U.gauge u) ρ z : GLN) : Mat))
       have hGe : (((U.gauge u) ρ z : GLN) : Mat) = exp (Complex.I • B0) := by
         have hsm : ‖Complex.I • B0‖ < Real.log 2 := by
-          rw [norm_I_smul']
+          rw [CoreLean.norm_I_smul]
           have hpi := Real.pi_lt_d2
           have hl2 := Real.log_two_gt_d9
           have : K / 2 * c ≤ 1 / 80 := by

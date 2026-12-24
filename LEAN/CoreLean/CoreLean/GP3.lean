@@ -1,4 +1,8 @@
-import CoreLean.GP2
+module
+
+public import CoreLean.GP2
+
+@[expose] public section
 
 /-! # `lem:g-walks`: `𝒵^P_□` at the configurations small on `□̃⁹`, (W2), and its family
 

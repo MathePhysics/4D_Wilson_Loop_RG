@@ -1,5 +1,9 @@
-import CoreLean.WalkVectorDirichletHolderCutoffTests
-import CoreLean.WalkClippedVectorGradientHolder
+module
+
+public import CoreLean.WalkVectorDirichletHolderCutoffTests
+public import CoreLean.WalkClippedVectorGradientHolder
+
+@[expose] public section
 
 /-! Local value and gradient Hölder estimates for retained vector factors. -/
 

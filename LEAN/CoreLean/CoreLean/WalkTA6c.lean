@@ -1,5 +1,9 @@
-import CoreLean.WalkTA6a
-import CoreLean.WalkFirstFactor
+module
+
+public import CoreLean.WalkTA6a
+public import CoreLean.WalkFirstFactor
+
+@[expose] public section
 
 /-! # The transposed walks of length `0` in the block norm of sources in divergence form
 

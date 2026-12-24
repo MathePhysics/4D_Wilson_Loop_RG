@@ -1,6 +1,32 @@
-import CoreLean.LAIIF26
-import CoreLean.LABox3
-import CoreLean.GridDG14
+module
+
+public import CoreLean.LACubeTerms
+public import CoreLean.BGC1
+public import CoreLean.HoloOsgood5
+public import CoreLean.LAA2Holo
+public import CoreLean.LACentres
+public import CoreLean.LAConsTermLocal
+public import CoreLean.LACubeChartConfig
+public import CoreLean.LACubeScaleSites
+public import CoreLean.LACubeTQTransport
+public import CoreLean.LAFieldNear
+public import CoreLean.LAIVReal
+public import CoreLean.LAKActionSum
+public import CoreLean.LAKDirectFull
+public import CoreLean.LAScaleSmall
+public import CoreLean.LASmallFamily
+public import CoreLean.LAStepTerms
+public import CoreLean.LAVpairSplit
+public import CoreLean.ParameterContinuity
+public import CoreLean.LACritDefs
+public import CoreLean.LASrcTransport
+public import CoreLean.LACubeB
+public import CoreLean.LAPairPush
+public import CoreLean.LALevelTransport
+public import CoreLean.LADivMap
+public import CoreLean.LALocalPreds
+
+@[expose] public section
 
 /-! # The second entry of the critical quadruple and the transported function under a grid map
 
@@ -33,25 +59,22 @@ variable {N : ℕ} [NeZero N] {G : WGrid}
 theorem critP_map {Gg : GaugeGroup N} (hG : Gg.LieInput) {W : Set (Site (SequenceAverages.N0 G.T))} (hW : W ⊆ G.X)
     (C : Config N (SequenceAverages.N0 G.T)) (C' : Config N (SequenceAverages.N0 G.T'))
     (hbox : ∀ x ∈ W, ∀ w : Fin 4 → ℤ, (∀ i, |w i| ≤ 4) →
-      ofs x w ∈ G.X ∧ ∀ μ, C' μ (G.τ.map (ofs x w)) = C μ (ofs x w))
+      ofs x w ∈ G.X ∧ ∀ μ, C' (G.τ.σ μ) (G.τ.map (ofs x w)) = C μ (ofs x w))
     {x : Site (SequenceAverages.N0 G.T)} (hx : x ∈ G.X) (μ : Fin 4) :
-    RetainedUnit.critP G.T' hG (G.τ.map '' W) C' μ (G.τ.map x) = RetainedUnit.critP G.T hG W C μ x := by
-  have hm1 : ∀ ν (i : Fin 4), |(Pi.single ν (-1 : ℤ) : Fin 4 → ℤ) i| ≤ 1 := fun ν i => by
-    by_cases h : i = ν
-    · subst h; simp
-    · simp [Pi.single_eq_of_ne h]
-  have hiff : IsInteriorBond G.T' (G.τ.map '' W) μ (G.τ.map x) ↔ IsInteriorBond G.T W μ x := by
-    unfold IsInteriorBond
-    rw [supportBond_map_iff hW hx μ]
-    refine and_congr_right fun _ => forall_congr' fun ν => imp_congr_right fun _ => ?_
-    rw [sub_unit_eq_ofs, sub_unit_eq_ofs, ← G.plaqIn_map hW hx, ← G.plaqIn_ofs_map hW hx (hm1 ν)]
+    RetainedUnit.critP G.T' hG (G.τ.map '' W) C' (G.τ.σ μ) (G.τ.map x) = RetainedUnit.critP G.T hG W C μ x := by
+  have h8 := G.eight_lt_N0
+  have hN : 7 ≤ SequenceAverages.N0 G.T := by have := h8.1; omega
+  have hN' : 7 ≤ SequenceAverages.N0 G.T' := by have := h8.2; omega
+  have hiff : IsInteriorBond G.T' (G.τ.map '' W) (G.τ.σ μ) (G.τ.map x) ↔ IsInteriorBond G.T W μ x :=
+    interior_mapW_iff G.τ hN hN' hW hx μ
   unfold RetainedUnit.critP
   by_cases h : IsInteriorBond G.T W μ x
   · rw [if_pos (hiff.2 h), if_pos h]
-    have h8 := G.eight_lt_N0
-    have hA : AgreeOn C C' x (G.τ.map x) 4 := G.τ.agreeOn_of_box hx (hbox x h.1.1) h8.1 h8.2
+    have hA : AgreeP G.τ.σ C C' x (G.τ.map x) 4 := fun w hw μ => by
+      rw [← G.map_ofs4 hx hw (hbox x h.1.1 w hw).1]
+      exact (hbox x h.1.1 w hw).2 μ
     rw [show aC G.T' = aC G.T from G.aC_eq]
-    exact current_agree hG _ hA μ
+    exact current_agreeP hG _ hA μ
   · rw [if_neg (mt hiff.1 h), if_neg h]
 
 /-- **`A^{T'}` of `τ_*A` is `τ_*A^T`**, on the walk sequences (see the module documentation). -/
@@ -64,6 +87,7 @@ theorem transA_map_T (Tr : Site (SequenceAverages.N0 G.T) → (Matrix (Fin N) (F
     G.transportN (RetainedUnit.transA G.T G.n Tr A) μ z'
   by_cases hex : ∃ z, upN (hS G.T) G.T.mT G.T.k G.n z ∈ G.X ∧ G.τn z = z'
   · obtain ⟨z, hz, rfl⟩ := hex
+    obtain ⟨μ, rfl⟩ := G.τ.σ.surjective μ
     rw [G.transportN_τn A hz μ, G.transportN_τn _ hz μ]
     have hu : Tr' (SFCov.ups (hS G.T') G.T'.mT G.T'.k G.n (G.τn z)) = Tr (SFCov.ups (hS G.T) G.T.mT G.T.k G.n z) := by
       rw [RetainedUnit.ups_eq_upTo, RetainedUnit.ups_eq_upTo, ← upN_eq_upTo, ← upN_eq_upTo, G.upN_τn hz]

@@ -1,6 +1,10 @@
-import CoreLean.SFCovDischarge
-import CoreLean.RelativeAverageKernelsCount
-import CoreLean.RelativeAverageReduce
+module
+
+public import CoreLean.SFCovDischarge
+public import CoreLean.RelativeAverageKernelsCount
+public import CoreLean.RelativeAverageReduce
+
+@[expose] public section
 
 /-!
 # The bonds of the two blocks of a bond of a region

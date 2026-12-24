@@ -1,4 +1,8 @@
-import Mathlib.Order.Setoid.Basic
+module
+
+public import Mathlib.Order.Setoid.Basic
+
+@[expose] public section
 
 /-!
 # The kernel of a map with decidable equality is decidable

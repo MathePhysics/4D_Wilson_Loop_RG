@@ -10,9 +10,13 @@ the plaquettes, those not of `W` having no bond in `E₁`. Then the restriction 
 and minimality is the same on both sides (`minimal_iff`), given one `U₀ ∈ 𝔘(ε₀) ∩ 𝔙(V)` (the hypothesis of the
 lemma). The proof is the core's.
 -/
-import CoreLean.TacticBase
-import Mathlib.Basic.Real.Basic
-import Mathlib.Order.Minimal
+module
+
+public import CoreLean.TacticBase
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Order.Minimal
+
+@[expose] public section
 
 open Classical
 

@@ -9,7 +9,11 @@ hypotheses at every plaquette of `□̃ⁿ`, so these are the two statements of 
 `cor:moved-plaquette` for the trivial field and `A`, then for `U^v` and `Ad_vA''`, with the covariance of the
 plaquettes and of the covariant differences under `v`.
 -/
-import CoreLean.MovedPlaquette
+module
+
+public import CoreLean.MovedPlaquette
+
+@[expose] public section
 
 open Matrix NormedSpace
 open scoped Matrix.Norms.L2Operator

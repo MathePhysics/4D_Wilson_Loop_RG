@@ -1,5 +1,9 @@
-import CoreLean.NearDataStatement
-import CoreLean.FT1
+module
+
+public import CoreLean.NearDataStatement
+public import CoreLean.FT1
+
+@[expose] public section
 
 /-! # `lem:near-data-differences`: the derivative
 

@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.LinearMap
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochTrace
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.LinearMap
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochTrace
+
+@[expose] public section
 
 /-!
 # Inverses and range projections on the Bloch blocks

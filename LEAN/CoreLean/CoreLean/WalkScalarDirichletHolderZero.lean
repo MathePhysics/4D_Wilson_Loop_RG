@@ -1,6 +1,10 @@
-import CoreLean.WalkScalarDirichletMixedHolderOutput
-import CoreLean.WalkScalarDirichletFirstHolder
-import CoreLean.WalksGL1
+module
+
+public import CoreLean.WalkScalarDirichletMixedHolderOutput
+public import CoreLean.WalkScalarDirichletFirstHolder
+public import CoreLean.WalksGL1
+
+@[expose] public section
 
 /-! The transported Hölder seminorm at exponent zero. -/
 

@@ -1,5 +1,9 @@
-import CoreLean.RetainedCriticalRegularSolution
-import CoreLean.RetainedCriticalRegularStencil
+module
+
+public import CoreLean.RetainedCriticalRegularSolution
+public import CoreLean.RetainedCriticalRegularStencil
+
+@[expose] public section
 
 /-! The weighted estimate on the physical observation data. -/
 

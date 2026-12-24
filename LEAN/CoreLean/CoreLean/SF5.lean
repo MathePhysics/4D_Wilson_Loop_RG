@@ -1,5 +1,9 @@
-import CoreLean.SF5a
-import CoreLean.HolderTransports
+module
+
+public import CoreLean.SF5a
+public import CoreLean.HolderTransports
+
+@[expose] public section
 
 /-! # `lem:step-field`(iii)
 

@@ -1,7 +1,11 @@
-import CoreLean.GWG1
-import CoreLean.KindsBlockNorm
-import CoreLean.WalkGRemainder
-import CoreLean.Projection
+module
+
+public import CoreLean.GWG1
+public import CoreLean.KindsBlockNorm
+public import CoreLean.WalkGRemainder
+public import CoreLean.Projection
+
+@[expose] public section
 
 /-! # Pointwise operators between `0`-forms and `1`-forms for `lem:g-walks`
 

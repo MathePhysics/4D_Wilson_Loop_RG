@@ -1,4 +1,8 @@
-import CoreLean.GD5
+module
+
+public import CoreLean.GD5
+
+@[expose] public section
 
 /-! # `lem:g-walks`: the family (G9)
 

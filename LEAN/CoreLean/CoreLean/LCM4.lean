@@ -1,5 +1,9 @@
-import CoreLean.LCM3
-import CoreLean.LP4a
+module
+
+public import CoreLean.LCM3
+public import CoreLean.LP4a
+
+@[expose] public section
 
 /-! # `lem:critical-membership`, LCM4: the size of the current
 
@@ -34,7 +38,7 @@ theorem second_size_of_bound (S : SeqDom) (hG : G.LieInput) (βd : ℝ) (X : Set
   have hl3 : 0 < sp S.L S.k j ^ 3 := by positivity
   set p := formValue S X (restrictForm S X J) with hp
   refine ⟨hc₀, 0, 0, p, ⟨fun _ _ _ _ _ => (G.lieCSubmodule hG).zero_mem, fun _ _ => (G.lieCSubmodule hG).zero_mem,
-    fun μ x hI => ?_, fun μ x _ => ?_, ?_, ?_, ?_, ?_, ?_⟩⟩
+    fun μ x hI => ?_, fun μ x _ => ?_, ?_, ?_, ?_, ?_, ?_, fun _ _ _ _ _ => neg_zero.symm⟩⟩
   · have hb : (μ, x) ∈ supportBondSet S (fineSet S X) := hI.1
     simp only [p, formValue, dif_pos hb, restrictForm]
     exact hJl μ x

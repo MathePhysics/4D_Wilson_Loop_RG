@@ -1,4 +1,8 @@
-import CoreLean.LW1b
+module
+
+public import CoreLean.LW1b
+
+@[expose] public section
 
 /-! # `lem:landau-walks`(ii): the series of `(ℛ_ι)` and its products with a family
 

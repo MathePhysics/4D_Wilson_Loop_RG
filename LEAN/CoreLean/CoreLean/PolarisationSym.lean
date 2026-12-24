@@ -7,9 +7,13 @@ from (ii) and (iii). The symmetry of (ii) under a signed permutation `re_μ = ε
 the permutations and the reflections; with the Ward identities of (iii) (`PolarisationWard.lean`) this is the first
 line of `eq:polarisation-moments` and the vanishing of the zeroth and first moments (`polarisation_iv`).
 -/
-import CoreLean.PolarisationWard
-import Mathlib.Algebra.BigOperators.Finprod
-import Mathlib.Algebra.BigOperators.Ring.Finset
+module
+
+public import CoreLean.PolarisationWard
+public import Mathlib.Algebra.BigOperators.Finprod
+public import Mathlib.Algebra.BigOperators.Ring.Finset
+
+@[expose] public section
 
 open Finset
 

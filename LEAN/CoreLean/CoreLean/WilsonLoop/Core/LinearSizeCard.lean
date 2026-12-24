@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.Core.LinearSizeBounds
+module
+
+public import CoreLean.WilsonLoop.Core.LinearSizeBounds
+
+@[expose] public section
 
 /-!
 # The linear size of a union of `k` cubes is at most `k` minus its number of components

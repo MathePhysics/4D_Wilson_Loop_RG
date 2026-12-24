@@ -1,4 +1,9 @@
-import Mathlib.Topology.Algebra.InfiniteSum.Real
+module
+
+public import Mathlib.Topology.Algebra.InfiniteSum.Real
+public import Mathlib.Algebra.Order.Group.Indicator
+
+@[expose] public section
 
 /-!
 # Summability over a finite cover

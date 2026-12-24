@@ -1,5 +1,9 @@
-import CoreLean.WalkFieldNorm
-import CoreLean.WalkLemmaStatements
+module
+
+public import CoreLean.WalkFieldNorm
+public import CoreLean.WalkLemmaStatements
+
+@[expose] public section
 
 /-! # The block norm of a source in divergence form from cut-up Hölder norms
 

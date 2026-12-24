@@ -1,4 +1,8 @@
-import CoreLean.WalkVectorDirichletHolderSourceFactor
+module
+
+public import CoreLean.WalkVectorDirichletHolderSourceFactor
+
+@[expose] public section
 
 /-! Source Hölder rows on the original determining blocks. -/
 

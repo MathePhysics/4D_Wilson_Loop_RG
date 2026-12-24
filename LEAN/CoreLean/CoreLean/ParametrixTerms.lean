@@ -1,4 +1,8 @@
-import CoreLean.ParametrixEntries
+module
+
+public import CoreLean.ParametrixEntries
+
+@[expose] public section
 
 /-! # `lem:parametrix-walks`, (P2b): the entries of the error terms
 

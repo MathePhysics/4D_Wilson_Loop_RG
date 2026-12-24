@@ -1,8 +1,12 @@
-import CoreLean.WilsonLoop.Core.LocalisationExpansion
-import CoreLean.WilsonLoop.Core.LocalisationField
-import CoreLean.WilsonLoop.Core.SiteNeighbourhood
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.HolomorphicAnalytic
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Group.Pi
+module
+
+public import CoreLean.WilsonLoop.Core.LocalisationExpansion
+public import CoreLean.WilsonLoop.Core.LocalisationField
+public import CoreLean.WilsonLoop.Core.SiteNeighbourhood
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.HolomorphicAnalytic
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Group.Pi
+
+@[expose] public section
 
 /-!
 # The locality of the field of the localisation expansion — [WL] `sec:localisation-expansion`(b)

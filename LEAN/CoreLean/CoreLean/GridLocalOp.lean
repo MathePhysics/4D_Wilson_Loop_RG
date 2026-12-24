@@ -1,4 +1,8 @@
-import CoreLean.GridHess
+module
+
+public import CoreLean.GridHess
+
+@[expose] public section
 
 /-! # Local operators on `1`-forms under grid maps
 
@@ -35,19 +39,20 @@ theorem local_transportF1 {U : Config N (SequenceAverages.N0 G.T)} {U' : Config 
     (hsN' : 2 * (s + 2 * (r : ℤ)) < (SequenceAverages.N0 G.T' : ℤ))
     (hO : ∀ A x, (∀ v : Fin 4 → ℤ, (∀ i, |v i| ≤ (r : ℤ)) → ∀ ρ, A ρ (ofs x v) = 0) → ∀ κ, O A κ x = 0)
     (hO' : ∀ A x, (∀ v : Fin 4 → ℤ, (∀ i, |v i| ≤ (r : ℤ)) → ∀ ρ, A ρ (ofs x v) = 0) → ∀ κ, O' A κ x = 0)
-    (hagree : ∀ A A' x, (∀ i, |(x i - ciSite q i).valMinAbs| ≤ s + r) → FAgree A A' x (G.τ.map x) r →
-      ∀ κ, O' A' κ (G.τ.map x) = O A κ x)
+    (hagree : ∀ A A' x, (∀ i, |(x i - ciSite q i).valMinAbs| ≤ s + r) → FAgreeP G.τ.σ A A' x (G.τ.map x) r →
+      ∀ κ, O' A' (G.τ.σ κ) (G.τ.map x) = O A κ x)
     (A : Form1 N (SequenceAverages.N0 G.T))
     (hA : ∀ ρ y, A ρ y ≠ 0 → ∀ i, |(y i - ciSite q i).valMinAbs| ≤ s) :
     O' (G.τ.transportF1 G.X A) = G.τ.transportF1 G.X (O A) := by
   have hr0 : (0 : ℤ) ≤ (r : ℤ) := by positivity
   have hbox : ∀ z : Site (SequenceAverages.N0 G.T), (∀ i, |(z i - ciSite q i).valMinAbs| ≤ s + r) →
       ∀ w : Fin 4 → ℤ, (∀ i, |w i| ≤ (r : ℤ)) → ofs z w ∈ G.X ∧
-        ∀ μ, U' μ (G.τ.map (ofs z w)) = U μ (ofs z w) := fun z hz => G.box_gen hq hz (by omega)
+        G.τ.CorrAt U U' (ofs z w) := fun z hz => G.box_gen hq hz (by omega)
   have hX : ∀ z : Site (SequenceAverages.N0 G.T), (∀ i, |(z i - ciSite q i).valMinAbs| ≤ s + r) → z ∈ G.X :=
     fun z hz => by have := (hbox z hz 0 (fun i => by simp)).1; rwa [ofs_zero] at this
-  funext κ y'
-  show O' (G.τ.transportF1 G.X A) κ y' = G.τ.transportL G.X (O A κ) y'
+  funext κ' y'
+  obtain ⟨κ, rfl⟩ := G.τ.σ.surjective κ'
+  rw [GridMap.transportF1_apply]
   by_cases hy : ∃ x : Site (SequenceAverages.N0 G.T), (∀ i, |(x i - ciSite q i).valMinAbs| ≤ s + r) ∧ G.τ.map x = y'
   · obtain ⟨x, hx, rfl⟩ := hy
     have hxX := hX x hx
@@ -56,12 +61,14 @@ theorem local_transportF1 {U : Config N (SequenceAverages.N0 G.T)} {U' : Config 
     have hs1 : ∀ i, 2 * |v i| < (SequenceAverages.N0 G.T : ℤ) := fun i => by have := hv i; omega
     have hs2 : ∀ i, 2 * |v i| < (SequenceAverages.N0 G.T' : ℤ) := fun i => by have := hv i; omega
     have hw := (hbox x hx v hv).1
-    show G.τ.transportL G.X (A ρ) (ofs (G.τ.map x) v) = A ρ (ofs x v)
+    rw [GridMap.transportF1_apply]
     rw [← G.τ.map_ofs hxX hw hs1 hs2]
     exact G.τ.transportL_map_mem _ hw hw
   · -- the left side vanishes
-    have hL : O' (G.τ.transportF1 G.X A) κ y' = 0 := by
-      refine hO' _ y' (fun v hv ρ => ?_) κ
+    have hL : O' (G.τ.transportF1 G.X A) (G.τ.σ κ) y' = 0 := by
+      refine hO' _ y' (fun v hv ρ' => ?_) (G.τ.σ κ)
+      obtain ⟨ρ, rfl⟩ := G.τ.σ.surjective ρ'
+      rw [GridMap.transportF1_apply]
       by_contra hne
       have hex : ∃ z, z ∈ G.X ∩ G.X ∧ G.τ.map z = ofs y' v := by
         by_contra hn
@@ -70,15 +77,17 @@ theorem local_transportF1 {U : Config N (SequenceAverages.N0 G.T)} {U' : Config 
       have hAz : A ρ z ≠ 0 := by
         have := hne
         rw [← hzv] at this
-        rwa [GridMap.transportF1, G.τ.transportL_map_mem (A ρ) hzX hzX] at this
+        rwa [G.τ.transportL_map_mem (A ρ) hzX hzX] at this
       have hz := hA ρ z hAz
-      have hv' : ∀ i, |(-v) i| ≤ (r : ℤ) := fun i => by rw [Pi.neg_apply, abs_neg]; exact hv i
+      have hv' : ∀ i, |(-(v ∘ G.τ.σ)) i| ≤ (r : ℤ) := fun i => by rw [Pi.neg_apply, abs_neg]; exact hv _
+      have e2 : (-(v ∘ G.τ.σ)) ∘ G.τ.σ.symm = -v := by
+        funext i; exact congrArg (fun j => -v j) (G.τ.σ.apply_symm_apply i)
       have hzr : ∀ i, |(z i - ciSite q i).valMinAbs| ≤ s + r := fun i => by have := hz i; omega
-      have hw := (hbox z hzr (-v) hv').1
-      have hs1 : ∀ i, 2 * |(-v) i| < (SequenceAverages.N0 G.T : ℤ) := fun i => by have := hv' i; omega
-      have hs2 : ∀ i, 2 * |(-v) i| < (SequenceAverages.N0 G.T' : ℤ) := fun i => by have := hv' i; omega
-      refine hy ⟨ofs z (-v), G.near_ofs q hz hv' (by omega), ?_⟩
-      rw [G.τ.map_ofs hzX hw hs1 hs2, hzv, ofs_ofs, add_neg_cancel, ofs_zero]
+      have hw := (hbox z hzr _ hv').1
+      have hs1 : ∀ i, 2 * |(-(v ∘ G.τ.σ)) i| < (SequenceAverages.N0 G.T : ℤ) := fun i => by have := hv' i; omega
+      have hs2 : ∀ i, 2 * |(-(v ∘ G.τ.σ)) i| < (SequenceAverages.N0 G.T' : ℤ) := fun i => by have := hv' i; omega
+      refine hy ⟨ofs z (-(v ∘ G.τ.σ)), G.near_ofs q hz hv' (by omega), ?_⟩
+      rw [G.τ.map_ofs hzX hw hs1 hs2, e2, hzv, ofs_ofs, add_neg_cancel, ofs_zero]
     rw [hL]
     by_cases hy' : ∃ x, x ∈ G.X ∩ G.X ∧ G.τ.map x = y'
     · obtain ⟨x, ⟨hxX, -⟩, rfl⟩ := hy'
@@ -119,7 +128,7 @@ theorem hessOp_transport [NeZero N] {Gg : GaugeGroup N} (hG : Gg.LieInput) (a : 
     have hTz : (SequenceAverages.N0 G.T : ℤ) = (SequenceAverages.N0 (walkSeq G.S G.n G.mw G.hmw G.hC) : ℤ) := rfl
     have hTz' : (SequenceAverages.N0 G.T' : ℤ) = (SequenceAverages.N0 (walkSeq G.S' G.n G.mw G.hmw' G.hC') : ℤ) :=
       rfl
-    exact hessOp_agree a hG (G.τ.agreeOn_of_box hxX hbox (by omega) (by omega)) hBB κ h8 h8'
+    exact hessOp_agreeP a hG (G.τ.agreeP_of_box hxX hbox (by omega) (by omega)) hBB κ h8 h8'
 
 end WGrid
 
@@ -178,7 +187,7 @@ theorem D0Ds1_transport [NeZero N] (a : ℂ) {U : Config N (SequenceAverages.N0 
     have hTz : (SequenceAverages.N0 G.T : ℤ) = (SequenceAverages.N0 (walkSeq G.S G.n G.mw G.hmw G.hC) : ℤ) := rfl
     have hTz' : (SequenceAverages.N0 G.T' : ℤ) = (SequenceAverages.N0 (walkSeq G.S' G.n G.mw G.hmw' G.hC') : ℤ) :=
       rfl
-    exact D0Ds1_agree a (G.τ.agreeOn_of_box hxX hbox (by omega) (by omega)) hBB κ
+    exact D0Ds1_agreeP a (G.τ.agreeP_of_box hxX hbox (by omega) (by omega)) hBB κ
 
 end WGrid
 
@@ -270,7 +279,7 @@ variable (G : WGrid)
 lemma transportF1_add (A B : Form1 N (SequenceAverages.N0 G.T)) :
     G.τ.transportF1 G.X (A + B) = G.τ.transportF1 G.X A + G.τ.transportF1 G.X B := by
   funext μ
-  exact map_add (G.τ.transportL G.X) (A μ) (B μ)
+  exact map_add (G.τ.transportL G.X) (A _) (B _)
 
 /-- **`Δ(𝐔) + DD^* + Q^*Q` of the walk sequence commutes with the transport on `X`** on the `1`-forms supported in
 `□̃⁰` of a cube with `CubeOK`. -/

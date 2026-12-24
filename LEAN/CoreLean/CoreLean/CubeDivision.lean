@@ -9,10 +9,14 @@ differentiable along the segment `t ↦ tH`, `t ∈ [0, 1]`, with a continuous d
 that the left side of `eq:cube-division` is `φ(1, 0) - φ(0, 0)` by the gauge invariance of `F`, is
 `left_side` for a function invariant under a group action.
 -/
-import CoreLean.TacticBase
-import Mathlib.Analysis.Calculus.Deriv.Mul
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-import Mathlib.Analysis.LocallyConvex.AbsConvexOpen
+module
+
+public import CoreLean.TacticBase
+public import Mathlib.Analysis.Calculus.Deriv.Mul
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+public import Mathlib.Analysis.LocallyConvex.AbsConvexOpen
+
+@[expose] public section
 
 open Set Filter Topology
 

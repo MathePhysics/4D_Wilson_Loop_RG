@@ -1,6 +1,10 @@
-import CoreLean.WalkVectorDirichletHolderMixedGreen
-import CoreLean.WalkVectorDirichletMixedPointwise
-import CoreLean.WalkVectorDirichletMixedPointwiseSeries
+module
+
+public import CoreLean.WalkVectorDirichletHolderMixedGreen
+public import CoreLean.WalkVectorDirichletMixedPointwise
+public import CoreLean.WalkVectorDirichletMixedPointwiseSeries
+
+@[expose] public section
 
 /-! Pointwise and one-site output bounds for the mixed vector Green series. -/
 

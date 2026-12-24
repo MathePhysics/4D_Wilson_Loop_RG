@@ -1,7 +1,11 @@
-import CoreLean.Composition
-import CoreLean.WalkXKernel
-import CoreLean.HolderNorm
-import CoreLean.SequenceIndex
+module
+
+public import CoreLean.Composition
+public import CoreLean.WalkXKernel
+public import CoreLean.HolderNorm
+public import CoreLean.SequenceIndex
+
+@[expose] public section
 
 /-! Composition of physical block bounds on a sequence of domains. -/
 
@@ -87,7 +91,7 @@ def retainedCompositionSetting (S : SeqDom) : Composition.Setting (Bp S) where
       sub_le_iff_le_add.mpr (h.trans_eq (add_comm _ _))
     simpa only [mul_comm] using (le_div_iff₀ S.RMS_pos).mp hs
 
-private def compositionInfDistance {P : Type} [DecidableEq P]
+def compositionInfDistance {P : Type} [DecidableEq P]
     (B : Composition.Setting P) (X : ℕ → Finset P) (n : ℕ) (y y' : P) : ENNReal :=
   ⨅ z : {z : ℕ → P // Composition.Admissible X z n},
     ENNReal.ofReal (Composition.chainLen B y y' z.1 n)

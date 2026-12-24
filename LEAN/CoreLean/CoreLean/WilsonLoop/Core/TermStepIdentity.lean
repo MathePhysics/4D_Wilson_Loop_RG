@@ -1,7 +1,11 @@
-import CoreLean.WilsonLoop.Core.HistoryRegular
-import CoreLean.WilsonLoop.Core.TermFibre
-import CoreLean.WilsonLoop.Core.StepReferenceFamily
-import CoreLean.WilsonLoop.Core.StepTermExchange
+module
+
+public import CoreLean.WilsonLoop.Core.HistoryRegular
+public import CoreLean.WilsonLoop.Core.TermFibre
+public import CoreLean.WilsonLoop.Core.StepReferenceFamily
+public import CoreLean.WilsonLoop.Core.StepTermExchange
+
+@[expose] public section
 
 /-!
 # The identity of the step for a term of a density

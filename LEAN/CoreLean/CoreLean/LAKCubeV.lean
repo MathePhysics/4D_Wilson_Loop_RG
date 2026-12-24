@@ -1,5 +1,12 @@
-import CoreLean.LAKCubeHolo
-import CoreLean.CubeAsm7
+module
+
+public import CoreLean.CubeAsm7
+public import CoreLean.LAIVBox
+public import CoreLean.LAFieldNear
+public import CoreLean.LAScaleSmall
+public import CoreLean.LABoxTermBg
+
+@[expose] public section
 
 /-! # `𝖪_□` at two representatives of the pair of a cube
 

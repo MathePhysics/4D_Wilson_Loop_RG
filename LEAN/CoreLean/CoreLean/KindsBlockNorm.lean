@@ -1,4 +1,8 @@
-import CoreLean.WalkLemmaStatements
+module
+
+public import CoreLean.WalkLemmaStatements
+
+@[expose] public section
 
 /-! # The block norms of sources and fields
 

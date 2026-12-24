@@ -1,7 +1,11 @@
-import CoreLean.WilsonLoop.Core.UnitAverageLinearPart
-import CoreLean.WilsonLoop.Core.UnitAverageSubspace
-import CoreLean.WilsonLoop.GaugeGroup.LieSubspace
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.Uniqueness
+module
+
+public import CoreLean.WilsonLoop.Core.UnitAverageLinearPart
+public import CoreLean.WilsonLoop.Core.UnitAverageSubspace
+public import CoreLean.WilsonLoop.GaugeGroup.LieSubspace
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.Uniqueness
+
+@[expose] public section
 
 /-!
 # The reality of the average on the unit lattice: `lem:unit-average-bond`(iv)

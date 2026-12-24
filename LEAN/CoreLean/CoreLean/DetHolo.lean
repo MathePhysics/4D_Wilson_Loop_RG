@@ -1,5 +1,9 @@
-import CoreLean.DetIII
-import CoreLean.ParamTermHolo
+module
+
+public import CoreLean.DetIII
+public import CoreLean.ParamTermHolo
+
+@[expose] public section
 
 /-!
 # `lem:determinant-polymers`(ii): `E^d(X)` is holomorphic in the forms at a fixed gauge field

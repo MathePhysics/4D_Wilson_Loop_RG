@@ -1,5 +1,9 @@
-import CoreLean.RetainedLandauGaugeApriori
-import CoreLean.RetainedLandauGaugeConstraintBound
+module
+
+public import CoreLean.RetainedLandauGaugeApriori
+public import CoreLean.RetainedLandauGaugeConstraintBound
+
+@[expose] public section
 
 /-! The combined source for the a priori Landau bound. -/
 

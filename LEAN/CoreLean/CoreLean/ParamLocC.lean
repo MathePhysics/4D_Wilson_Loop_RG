@@ -1,4 +1,8 @@
-import CoreLean.ParamLocB
+module
+
+public import CoreLean.ParamLocB
+
+@[expose] public section
 
 /-!
 # `prop:parameter-field`(iv): the field norm of a glued form

@@ -1,4 +1,8 @@
-import CoreLean.LIId
+module
+
+public import CoreLean.LIId
+
+@[expose] public section
 
 /-! # `lem:layer-pair`(ii), LIIe: the uniqueness of the Landau correction at the concrete remainder
 

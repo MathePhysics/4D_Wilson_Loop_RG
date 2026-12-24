@@ -1,4 +1,8 @@
-import CoreLean.SupW26
+module
+
+public import CoreLean.SupW26
+
+@[expose] public section
 
 /-! # `lem:sup-walks` at one sequence: the form of the statement for `G'^T_ω𝒟'`
 

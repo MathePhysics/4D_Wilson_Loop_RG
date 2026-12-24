@@ -1,8 +1,12 @@
-import CoreLean.WilsonLoop.Core.BondsInEmpty
-import CoreLean.WilsonLoop.Core.ScalesDilation
-import CoreLean.WilsonLoop.Core.StepBackground
-import CoreLean.WilsonLoop.Lattice.ConfigCastSupport
-import CoreLean.WilsonLoop.Lattice.SpacingHomogeneity
+module
+
+public import CoreLean.WilsonLoop.Core.BondsInEmpty
+public import CoreLean.WilsonLoop.Core.ScalesDilation
+public import CoreLean.WilsonLoop.Core.StepBackground
+public import CoreLean.WilsonLoop.Lattice.ConfigCastSupport
+public import CoreLean.WilsonLoop.Lattice.SpacingHomogeneity
+
+@[expose] public section
 
 /-!
 # The minimiser is the same field in two readings of the lattices

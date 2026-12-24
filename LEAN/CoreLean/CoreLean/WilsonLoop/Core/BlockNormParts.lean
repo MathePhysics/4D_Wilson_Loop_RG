@@ -1,9 +1,13 @@
-import CoreLean.AverageHoloLogRel
-import CoreLean.DW2a
-import CoreLean.KindsBlockNorm
-import CoreLean.LocalUnitsSource
-import CoreLean.WilsonLoop.Core.HessianContinuous
-import CoreLean.WilsonLoop.ForMathlib.Topology.Order.SSupImage
+module
+
+public import CoreLean.AverageHoloLogRel
+public import CoreLean.DW2a
+public import CoreLean.KindsBlockNorm
+public import CoreLean.LocalUnitsSource
+public import CoreLean.WilsonLoop.Core.HessianContinuous
+public import CoreLean.WilsonLoop.ForMathlib.Topology.Order.SSupImage
+
+@[expose] public section
 
 /-!
 # The parts of the block norms: seminorms continuous in the configuration — `def:block-bounds`
@@ -29,7 +33,7 @@ times the spacing `a₀a_y`.
   enlarged block of its point of `𝐁`.
 * `supSet_add_le`, `continuous_supSet` (the homogeneity is upstream's `supSet_smul`).
 * `localHolder_eq_sSup_image`: the local Hölder modulus as the supremum of a finite family;
-  `localHolder_add_le`, `continuous_localHolder` (the homogeneity is upstream's
+  `localHolder_add_le`, `continuous_localHolder_fun` (the homogeneity is upstream's
   `localHolder_smul`).
 * `retainedBlockNorm_field_nonneg`, `retainedBlockNorm_field_add_le`,
   `retainedBlockNorm_field_smul`, `continuous_retainedBlockNorm_field`: `N_y` is a seminorm,
@@ -179,7 +183,7 @@ theorem localHolder_add_le [Finite ι] (U : Config N (SequenceAverages.N0 S)) (�
 
 /-- **The local Hölder modulus is continuous in the configuration**, the components depending
 continuously on it. -/
-theorem continuous_localHolder [Finite ι] (β : ℝ)
+theorem continuous_localHolder_fun [Finite ι] (β : ℝ)
     {F : Config N (SequenceAverages.N0 S) → ι → Fine → Mat} (hF : ∀ j x, Continuous fun U ↦ F U j x)
     (y : Bp S) : Continuous fun U ↦ localHolder U β (F U) y := by
   simp only [localHolder_eq_sSup_image]
@@ -262,7 +266,7 @@ theorem continuous_retainedBlockNorm_field (u : Fin k → Fine → Mat) (y : Bp 
     (g := fun x U ↦ (a0 S * aB S y)⁻¹ * ‖fun i ↦ u i x‖ +
       ‖fun j : Fin k × Fin 4 ↦ Dfw (a0 S : ℂ) U j.2 (u j.1) x‖)
     fun x _ ↦ continuous_const.add (continuous_pi fun j ↦ hD j x).norm).add
-    (continuous_localHolder β hD y)
+    (continuous_localHolder_fun β hD y)
 
 /-- **`N_y(u)` bounds the values of `u` on the block**: `‖u(x)‖ ≤ a₀a_y N_y(u)` for `x ∈ Δ(y)`. -/
 theorem norm_le_retainedBlockNorm_field [NeZero N] (u : Fin k → Fine → Mat) {y : Bp S} {x : Fine}

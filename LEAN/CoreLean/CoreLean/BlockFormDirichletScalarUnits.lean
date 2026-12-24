@@ -1,5 +1,9 @@
-import CoreLean.BlockFormDirichletProjection
-import CoreLean.BlockFormDirichletStar
+module
+
+public import CoreLean.BlockFormDirichletProjection
+public import CoreLean.BlockFormDirichletStar
+
+@[expose] public section
 
 /-! Scalar invertibility on an arbitrary retained subdomain of the torus. -/
 

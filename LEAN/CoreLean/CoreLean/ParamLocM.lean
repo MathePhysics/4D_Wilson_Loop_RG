@@ -1,4 +1,8 @@
-import CoreLean.ParamLocL
+module
+
+public import CoreLean.ParamLocL
+
+@[expose] public section
 
 /-!
 # `prop:parameter-field`(iv): the quadratic rows and the canonical linearising step

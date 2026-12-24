@@ -1,4 +1,8 @@
-import CoreLean.NearFunctionArith
+module
+
+public import CoreLean.NearFunctionArith
+
+@[expose] public section
 
 /-! # The size of `C₉` and of the coefficient `β`
 

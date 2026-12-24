@@ -5,7 +5,11 @@ lattice: the right-hand side of `two_layers_coarse_rhs` by the curl energy and t
 * `tele2`: the circulation around a square of the side `n` is the sum of the circulations of its `n²` plaquettes.
 * `circT_Bc`, `Pall_le`: `Σ_{p'}|(∂B)(p')|² ≤ 2N‖∂A‖²` (the core's `Σ_{p'}|(∂B)(p')|² ≤ ‖∂A‖²`, in the norm of `V`).
 -/
-import CoreLean.SFTwoLayersFine
+module
+
+public import CoreLean.SFTwoLayersFine
+
+@[expose] public section
 
 open Finset Matrix
 

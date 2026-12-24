@@ -1,4 +1,8 @@
-import CoreLean.SecondEntry23
+module
+
+public import CoreLean.SecondEntry10
+
+@[expose] public section
 
 /-! # `lem:second-entry`, SE24: the terms as functions of the pairs, `lem:second-entry`(iii), first part
 

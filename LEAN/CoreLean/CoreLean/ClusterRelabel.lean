@@ -3,7 +3,11 @@ Relabelling for the exponential formula of `thm:polymer-logarithm` of BALABAN_CO
 connected graphs and over all graphs on the image `B` of an embedding `φ : ι' ↪ ι` are those on `ι'` with the weights
 transported by `Sym2.map φ`.
 -/
-import CoreLean.ClusterComponents
+module
+
+public import CoreLean.ClusterComponents
+
+@[expose] public section
 
 open Finset
 

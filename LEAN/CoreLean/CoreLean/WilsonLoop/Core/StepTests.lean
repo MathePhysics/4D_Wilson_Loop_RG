@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.Core.History
-import CoreLean.WilsonLoop.Core.StepCascade
-import CoreLean.WilsonLoop.Core.StepWeights
+module
+
+public import CoreLean.WilsonLoop.Core.History
+public import CoreLean.WilsonLoop.Core.StepCascade
+public import CoreLean.WilsonLoop.Core.StepWeights
+
+@[expose] public section
 
 /-!
 # The tests of the fluctuation field and the weights of a step

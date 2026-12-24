@@ -1,5 +1,9 @@
-import BakerCampbellHausdorff.AnalyticLog
-import BakerCampbellHausdorff.ExpMulExpSeries
+module
+
+public import BakerCampbellHausdorff.AnalyticLog
+public import BakerCampbellHausdorff.ExpMulExpSeries
+
+@[expose] public section
 
 /-!
 # The Baker–Campbell–Hausdorff theorem in a Banach algebra

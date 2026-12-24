@@ -1,5 +1,9 @@
-import CoreLean.DetEntry
-import CoreLean.AnalyticSeries
+module
+
+public import CoreLean.DetEntry
+public import CoreLean.AnalyticSeries
+
+@[expose] public section
 
 /-!
 # `lem:determinant-polymers`: `l_b` is holomorphic in the parameters

@@ -1,6 +1,10 @@
-import CoreLean.GD22
-import CoreLean.WalkProdIdx
-import CoreLean.WalkEnds0
+module
+
+public import CoreLean.GD22
+public import CoreLean.WalkProdIdx
+public import CoreLean.WalkEnds0
+
+@[expose] public section
 
 /-! # `lem:g-walks`: the family of `G` from the families of `G_0` and `πR_Gπ`
 

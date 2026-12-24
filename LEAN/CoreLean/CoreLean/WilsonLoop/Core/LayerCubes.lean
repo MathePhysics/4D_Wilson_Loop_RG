@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.Core.MinimalSequence
-import CoreLean.WilsonLoop.Lattice
-import CoreLean.WilsonLoop.Lattice.ConfigCast
+module
+
+public import CoreLean.WilsonLoop.Core.MinimalSequence
+public import CoreLean.WilsonLoop.Lattice
+public import CoreLean.WilsonLoop.Lattice.ConfigCast
+
+@[expose] public section
 
 /-!
 # The cubes of the grid `π_j` of the points of the lattice `T^{(j)}`

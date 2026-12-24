@@ -1,5 +1,13 @@
-import CoreLean.LAA2Three
-import CoreLean.LAA2Holo
+module
+
+public import CoreLean.LAA2Holo
+public import CoreLean.GridClose1
+public import CoreLean.LAK12Sum
+public import CoreLean.LAA2StepTerm
+public import CoreLean.LAVgTransport
+public import CoreLean.LAA2Three
+
+@[expose] public section
 
 /-! # The first three terms of the potential at a pair under a grid map, with the analytic inputs discharged
 
@@ -14,8 +22,7 @@ a constituent and of its image by `consTerm_F12`). The analytic inputs of the se
 * `VgQ_transport_Y`: `VgQ_transport` with the holomorphy of the gauge-fixing terms asked only at the sites `y'` whose
   union is `τ(Y)`, the only ones which enter `𝐕'_g(τ(Y))`;
 * `cells_image`: `τ` maps the fine sites of the cells of `Y` onto those of the cells of `τ(Y)` (`fineSet_domMap`);
-* `QuadCorr.eqOn_sub`: corresponding quadruples agree with the transport on the image of a subset of `X̂`;
-* `QuadCorrR.eqOn_sub`, `admissible_cells_pushR`, `VpairQ_three_gridR`: the same with the quadruples corresponding on a
+* `admissible_cells_pushR`, `VpairQ_three_gridR`: the same with the quadruples corresponding on a
   region `R` about the cells of `Y` only (the comparison reads their forms only there);
 * `admissible_cells_push`: the admissibility of the quadruple on the cells of `Y` is carried to the cells of `τ(Y)`
   (`admissible_push` for the corresponding families `𝔔_X`, `𝔔'_X`, `QXT_corr`);
@@ -38,9 +45,8 @@ configurations agreeing about them by `rowsY_of_region`, with the radius `D = 17
 * `hsm11_of`, `hsm11_of'`: the conditions `2·11L^{m_M+n} < N₀, N₀'` from `10L^{m_M} < L^{m_𝕋}` in each setting.
 * `YRegion.deep2`, `rowsY_of_region`: the rows near `Y` are deep in `X̂` and the configurations agree about them
   (`levelPoint_crd`, `base_props`).
-* `VgQ_transport_Y`, `cells_image`, `QuadCorr.eqOn_sub`, `admissible_cells_push`, `consKfP_pair_analyticAt`,
-  `YRegion.deep2`, `rowsY_of_region`, `hsm11_of`, `hsm11_of'`, `VpairQ_three_grid`, `QuadCorrR.eqOn_sub`,
-  `admissible_cells_pushR`, `VpairQ_three_gridR`. -/
+* `VgQ_transport_Y`, `cells_image`, `admissible_cells_push`, `consKfP_pair_analyticAt`,
+  `YRegion.deep2`, `rowsY_of_region`, `hsm11_of`, `hsm11_of'`, `VpairQ_three_grid`, `admissible_cells_pushR`, `VpairQ_three_gridR`. -/
 
 open Set Filter Topology
 open scoped Classical Matrix.Norms.L2Operator
@@ -121,20 +127,6 @@ lemma cells_image (hmM : G.S'.mM = G.S.mM) (hmn : G.S.mM + G.n ≤ G.T.mT + G.T.
     rw [← hF] at hy'
     exact hy'
 
-omit [NeZero N] in
-/-- **Corresponding quadruples agree with the transport on the image of a subset of `X̂`.** -/
-lemma QuadCorr.eqOn_sub {Φ : Quad G.T N} {Φ' : Quad G.T' N} (h : G.QuadCorr Φ Φ')
-    {W : Set (Site (SequenceAverages.N0 G.T))} (hW : W ⊆ G.X) :
-    Φ'.EqOn (G.τ.transportQuad W Φ) (G.τ.map '' W) := by
-  refine ⟨fun y hy => ?_, fun μ y hy _ => ?_, fun μ ν y hy _ _ _ => ?_⟩
-  · obtain ⟨x, hx, rfl⟩ := hy
-    rw [(h x (hW hx)).2.2.1, (G.τ.transportQuad_map Φ hx (hW hx)).2.2.1]
-  · obtain ⟨x, hx, rfl⟩ := hy
-    rw [(h x (hW hx)).1 μ, (h x (hW hx)).2.2.2 μ, (G.τ.transportQuad_map Φ hx (hW hx)).1 μ,
-      (G.τ.transportQuad_map Φ hx (hW hx)).2.2.2 μ]
-    exact ⟨rfl, rfl⟩
-  · obtain ⟨x, hx, rfl⟩ := hy
-    rw [(h x (hW hx)).2.1 μ ν, (G.τ.transportQuad_map Φ hx (hW hx)).2.1 μ ν]
 
 /-- **The admissibility on the cells of `Y` is carried to the cells of `τ(Y)`** (`lem:walk-locality`: `admissible_push`
 for the families `𝔔_X` of the two settings, which correspond by `QXT_corr`). -/
@@ -145,7 +137,7 @@ lemma admissible_cells_push (hmM : G.S'.mM = G.S.mM) (hmn : G.S.mM + G.n ≤ G.T
     {RW : ℕ} {ccube cE γ βp : ℝ} {RX : ℕ}
     (hsmw : 2 * (RW + 9 + 1) * G.S.L ^ (G.mw + G.n) ≤ SequenceAverages.N0 G.T)
     (hsmw' : 2 * (RW + 9 + 1) * G.S.L ^ (G.mw + G.n) < SequenceAverages.N0 G.T')
-    {Φ : Quad G.T N} {Φ' : Quad G.T' N} (hΦ : G.QuadCorr Φ Φ')
+    {Φ : Quad G.T N} {Φ' : Quad G.T' N} (hΦ : G.QuadCorr (⋃ c ∈ Y, cell (piSide (S := G.T) G.S.mM G.n) c) Φ Φ')
     (hadm : WalkFamilies.Admissible G.hD RW (QXT (hM := G.hM) (hR := G.hR) (N := N) GG ccube cE RX γ βp)
       (G.T.ef ⁻¹' (⋃ c ∈ Y, cell (piSide (S := G.T) G.S.mM G.n) c)) Φ) :
     WalkFamilies.Admissible G.hD' RW (QXT (hM := G.hM') (hR := G.hR') (N := N) GG ccube cE RX γ βp)
@@ -153,23 +145,9 @@ lemma admissible_cells_push (hmM : G.S'.mM = G.S.mM) (hmn : G.S.mM + G.n ≤ G.T
   have hYX := ySites_X hR.marg11
   have h := G.admissible_push
     (QXT_corr (hM := G.hM) (hR := G.hR) (hM' := G.hM') (hR' := G.hR') G.hL G.hk GG ccube cE RX γ βp)
-    hYX hsmw hsmw' hadm (hΦ.eqOn_sub hYX)
+    hYX hsmw hsmw' hadm (hΦ.eqOn_sub hYX subset_rfl)
   rwa [cells_image hmM hmn hR.lat hR.deepP hsmP hsmP'] at h
 
-omit [NeZero N] in
-/-- **Quadruples corresponding on `R` agree with the transport on the image of a subset of `X̂ ∩ R`.** -/
-lemma QuadCorrR.eqOn_sub {R : Set (Site (SequenceAverages.N0 G.T))} {Φ : Quad G.T N} {Φ' : Quad G.T' N}
-    (h : G.QuadCorrR R Φ Φ') {W : Set (Site (SequenceAverages.N0 G.T))} (hW : W ⊆ G.X ∩ R) :
-    Φ'.EqOn (G.τ.transportQuad W Φ) (G.τ.map '' W) := by
-  refine ⟨fun y hy => ?_, fun μ y hy _ => ?_, fun μ ν y hy _ _ _ => ?_⟩
-  · obtain ⟨x, hx, rfl⟩ := hy
-    rw [((h x (hW hx).1).2 (hW hx).2).2.1, (G.τ.transportQuad_map Φ hx (hW hx).1).2.2.1]
-  · obtain ⟨x, hx, rfl⟩ := hy
-    rw [(h x (hW hx).1).1 μ, ((h x (hW hx).1).2 (hW hx).2).2.2 μ, (G.τ.transportQuad_map Φ hx (hW hx).1).1 μ,
-      (G.τ.transportQuad_map Φ hx (hW hx).1).2.2.2 μ]
-    exact ⟨rfl, rfl⟩
-  · obtain ⟨x, hx, rfl⟩ := hy
-    rw [((h x (hW hx).1).2 (hW hx).2).1 μ ν, (G.τ.transportQuad_map Φ hx (hW hx).1).2.1 μ ν]
 
 /-- **`admissible_cells_push` with the quadruples corresponding on a region `R`** containing the fine sites of the
 cells of `Y`. -/
@@ -180,7 +158,7 @@ lemma admissible_cells_pushR (hmM : G.S'.mM = G.S.mM) (hmn : G.S.mM + G.n ≤ G.
     {RW : ℕ} {ccube cE γ βp : ℝ} {RX : ℕ}
     (hsmw : 2 * (RW + 9 + 1) * G.S.L ^ (G.mw + G.n) ≤ SequenceAverages.N0 G.T)
     (hsmw' : 2 * (RW + 9 + 1) * G.S.L ^ (G.mw + G.n) < SequenceAverages.N0 G.T')
-    {R : Set (Site (SequenceAverages.N0 G.T))} {Φ : Quad G.T N} {Φ' : Quad G.T' N} (hΦ : G.QuadCorrR R Φ Φ')
+    {R : Set (Site (SequenceAverages.N0 G.T))} {Φ : Quad G.T N} {Φ' : Quad G.T' N} (hΦ : G.QuadCorrR (⋃ c ∈ Y, cell (piSide (S := G.T) G.S.mM G.n) c) R Φ Φ')
     (hYR : G.T.ef ⁻¹' (⋃ c ∈ Y, cell (piSide (S := G.T) G.S.mM G.n) c) ⊆ R)
     (hadm : WalkFamilies.Admissible G.hD RW (QXT (hM := G.hM) (hR := G.hR) (N := N) GG ccube cE RX γ βp)
       (G.T.ef ⁻¹' (⋃ c ∈ Y, cell (piSide (S := G.T) G.S.mM G.n) c)) Φ) :
@@ -189,7 +167,7 @@ lemma admissible_cells_pushR (hmM : G.S'.mM = G.S.mM) (hmn : G.S.mM + G.n ≤ G.
   have hYX := ySites_X hR.marg11
   have h := G.admissible_push
     (QXT_corr (hM := G.hM) (hR := G.hR) (hM' := G.hM') (hR' := G.hR') G.hL G.hk GG ccube cE RX γ βp)
-    hYX hsmw hsmw' hadm (hΦ.eqOn_sub fun x hx => ⟨hYX hx, hYR hx⟩)
+    hYX hsmw hsmw' hadm (hΦ.eqOn_sub (fun x hx => ⟨hYX hx, hYR hx⟩) subset_rfl)
   rwa [cells_image hmM hmn hR.lat hR.deepP hsmP hsmP'] at h
 
 /-- **The fine sites within `2L^{m_M+n}` of the fine sites of the cells of the region lie in `X̂`**: such a site is an
@@ -206,7 +184,7 @@ lemma YRegion.deep2 {Y : Finset (Tor (ellT G.T.L G.T.mT))} (hR : YRegion G Y) :
     have hs : piSide (S := G.T) G.S.mM G.n = ((G.S.L ^ (G.S.mM + G.n) : ℕ) : ℝ) * SequenceAverages.a0 G.T := by
       rw [WalkFamilies.piSide_eq]; rfl
     have hpos : (0 : ℝ) ≤ ((G.S.L ^ (G.S.mM + G.n) : ℕ) : ℝ) * SequenceAverages.a0 G.T := by
-      have := a0_pos' G.T; positivity
+      have := CoreLean.SequenceAverages.a0_pos G.T; positivity
     rw [hs] at h
     linarith only [h, hpos]
   obtain ⟨e, hw⟩ := fine_near G.T hxc'
@@ -225,14 +203,14 @@ the cells of `Y` is `c₋` itself (`levelPoint_crd`), the sites within `2L^{m_M+
 `base_props` gives the boxes, `(2h + 1)^n(28h + 7) ⩽ 2L^{m_M+n}` bounding their radii. -/
 lemma rowsY_of_region {Y : Finset (Tor (ellT G.T.L G.T.mT))} (hR : YRegion G Y)
     {U : Config N (SequenceAverages.N0 G.T)} {U' : Config N (SequenceAverages.N0 G.T')}
-    (hUτ : ∀ x ∈ G.X, ∀ μ, U' μ (G.τ.map x) = U μ x)
+    (hUτ : ∀ x ∈ G.X, ∀ μ, U' (G.τ.σ μ) (G.τ.map x) = U μ x)
     (hDP : (((2 * hS G.T + 1) ^ G.n : ℕ) : ℤ) * ((28 * hS G.S + 7 : ℕ) : ℤ) ≤ 2 * ((G.S.L ^ (G.S.mM + G.n) : ℕ) : ℤ))
     (hsm : 2 * (3 * G.S.L ^ (G.S.mM + G.n)) < SequenceAverages.N0 G.T)
     (hsm' : 2 * (3 * G.S.L ^ (G.S.mM + G.n)) < SequenceAverages.N0 G.T') :
     ∀ c : LBond G.T, c.1.2.1 ∈ ⋃ c ∈ Y, cell (piSide (S := G.T) G.S.mM G.n) c → c.scale = G.n →
       (∀ w : Fin 4 → ℤ, (∀ i, |w i| ≤ (((17 * hS G.S + 4 : ℕ) : ℕ) : ℤ)) →
         upN (hS G.T) G.T.mT G.T.k G.n (ofs (crd G.T G.n c.1.2.1) w) ∈ G.X) ∧
-      AgreeOn U U' (upN (hS G.T) G.T.mT G.T.k G.n (crd G.T G.n c.1.2.1))
+      AgreeP G.τ.σ U U' (upN (hS G.T) G.T.mT G.T.k G.n (crd G.T G.n c.1.2.1))
         (G.τ.map (upN (hS G.T) G.T.mT G.T.k G.n (crd G.T G.n c.1.2.1))) (radL (hS G.T) G.n (16 * hS G.S + 4)) := by
   have hST : hS G.T = hS G.S := rfl
   set Q : ℤ := (((2 * hS G.T + 1) ^ G.n : ℕ) : ℤ) with hQ
@@ -341,20 +319,21 @@ theorem VgQ_transport_Y (hG : GG.LieInput) {RW : ℕ}
     (hbset : ∀ (μ : Fin 4) (z : Site (MultiscaleAverages.nn (hS G.T) G.T.mT G.T.k G.n)),
       upN (hS G.T) G.T.mT G.T.k G.n z ∈ G.X →
         (((μ, z) : Fin 4 × FineL (hS G.S) G.S.mT G.S.k G.n) ∈ bset ↔
-          ((μ, G.τn z) : Fin 4 × FineL (hS G.S') G.S'.mT G.S'.k G.n) ∈ bset'))
+          ((G.τ.σ μ, G.τn z) : Fin 4 × FineL (hS G.S') G.S'.mT G.S'.k G.n) ∈ bset'))
     (hcset : ∀ (μ : Fin 4) (y : Site (MultiscaleAverages.nn (hS G.T) G.T.mT G.T.k (G.n + 1)))
       (y' : Site (MultiscaleAverages.nn (hS G.T') G.T'.mT G.T'.k (G.n + 1))),
       upN (hS G.T) G.T.mT G.T.k G.n (MultiscaleAverages.up (hS G.T) G.T.mT G.T.k G.n y) ∈ G.X →
       MultiscaleAverages.up (hS G.T') G.T'.mT G.T'.k G.n y' = G.τn (MultiscaleAverages.up (hS G.T) G.T.mT G.T.k G.n y) →
         (((μ, y) : Fin 4 × CoarseL (hS G.S) G.S.mT G.S.k G.n) ∈ cset ↔
-          ((μ, y') : Fin 4 × CoarseL (hS G.S') G.S'.mT G.S'.k G.n) ∈ cset'))
+          ((G.τ.σ μ, y') : Fin 4 × CoarseL (hS G.S') G.S'.mT G.S'.k G.n) ∈ cset'))
     (hRn : 2 * ((7 * hS G.S + 2 : ℕ) : ℤ) < (MultiscaleAverages.nn (hS G.S) G.S.mT G.S.k G.n : ℤ))
     (hRn' : 2 * ((7 * hS G.S + 2 : ℕ) : ℤ) < (MultiscaleAverages.nn (hS G.S') G.S'.mT G.S'.k G.n : ℤ))
     (h1 : 1 ≤ hS G.T)
     (hDP : (((2 * hS G.T + 1) ^ G.n : ℕ) : ℤ) * ((28 * hS G.S + 7 : ℕ) : ℤ) ≤ 2 * ((G.S.L ^ (G.S.mM + G.n) : ℕ) : ℤ))
     (rM g : ℝ) (Φ : Quad G.T N) (Φ' : Quad G.T' N)
-    (hUτ : ∀ x ∈ G.X, ∀ μ, Φ'.U μ (G.τ.map x) = Φ.U μ x)
+    (hUτ : ∀ x ∈ G.X, ∀ μ, Φ'.U (G.τ.σ μ) (G.τ.map x) = Φ.U μ x)
     {O : Set (Form1 N (MultiscaleAverages.nn (hS G.S) G.S.mT G.S.k G.n))} (hO : O ∈ 𝓝 0) {A} (hA : A ∈ O)
+    (hgO : G.GaugeGood Y cset bset rM g Φ.U O)
     (hstep : ∀ k (hk : StepCubes.stepCells (oldSeq G.S G.n) G.n k ⊆ Y), ∀ B ∈ O,
       cubeTQ (stepSigma0 G.S' G.n G.mw G.hmw' G.hC' hmn'
           (stepFwd hmM hvd hdN hdN' Y hY k hk))
@@ -417,6 +396,7 @@ theorem VgQ_transport_Y (hG : GG.LieInput) {RW : ℕ}
     have h2 := mem_filter_inst _ h1'.1
     exact gaugeY_term_transport hmM hmn hmn'' hvd hsm hsm' hO2 Y hreg hYL cset bset cset' bset' hbset hcset hRn hRn'
       h1 hDP rM g Φ Φ' hUτ ⟨y, Finset.mem_filter.2 ⟨Finset.mem_filter.2 ⟨Finset.mem_univ _, h2.2⟩, h1'.2⟩⟩ B
+      (hgO.imp_right fun h => h y h2.2 h1'.2 B hB)
   · exact hGan _ (mem_filter_inst _ ((mem_filter_inst _ (((filterBridge₂ _ _ _ _ _ _ _).trans
       ((ySitesEquiv hmM hmn hmn'' hvd hsm hsm' hO2 Y hreg hYL).trans (filterBridge₂ _ _ _ _ _ _ _))) y).2).1)).2
       (mem_filter_inst _ (((filterBridge₂ _ _ _ _ _ _ _).trans
@@ -468,13 +448,13 @@ theorem VpairQ_three_grid (hG : GG.LieInput) (hGc : IsClosed GG.mats) (hN : 1 �
     (hbset : ∀ (μ : Fin 4) (z : Site (MultiscaleAverages.nn (hS G.T) G.T.mT G.T.k G.n)),
       upN (hS G.T) G.T.mT G.T.k G.n z ∈ G.X →
         (((μ, z) : Fin 4 × FineL (hS G.S) G.S.mT G.S.k G.n) ∈ bset ↔
-          ((μ, G.τn z) : Fin 4 × FineL (hS G.S') G.S'.mT G.S'.k G.n) ∈ bset'))
+          ((G.τ.σ μ, G.τn z) : Fin 4 × FineL (hS G.S') G.S'.mT G.S'.k G.n) ∈ bset'))
     (hcset : ∀ (μ : Fin 4) (y : Site (MultiscaleAverages.nn (hS G.T) G.T.mT G.T.k (G.n + 1)))
       (y' : Site (MultiscaleAverages.nn (hS G.T') G.T'.mT G.T'.k (G.n + 1))),
       upN (hS G.T) G.T.mT G.T.k G.n (MultiscaleAverages.up (hS G.T) G.T.mT G.T.k G.n y) ∈ G.X →
       MultiscaleAverages.up (hS G.T') G.T'.mT G.T'.k G.n y' = G.τn (MultiscaleAverages.up (hS G.T) G.T.mT G.T.k G.n y) →
         (((μ, y) : Fin 4 × CoarseL (hS G.S) G.S.mT G.S.k G.n) ∈ cset ↔
-          ((μ, y') : Fin 4 × CoarseL (hS G.S') G.S'.mT G.S'.k G.n) ∈ cset'))
+          ((G.τ.σ μ, y') : Fin 4 × CoarseL (hS G.S') G.S'.mT G.S'.k G.n) ∈ cset'))
     (rM g : ℝ) (hrM : 0 < rM)
     (hc₁₂ : 0 < c₁₂)
     -- the inputs of `lem:remainder-local`(ii) in the second setting
@@ -493,8 +473,9 @@ theorem VpairQ_three_grid (hG : GG.LieInput) (hGc : IsClosed GG.mats) (hN : 1 �
     (v' : Form1 N (SequenceAverages.N0 G.T') × Form2 N (SequenceAverages.N0 G.T') ×
       Form0 N (SequenceAverages.N0 G.T') × Form1 N (SequenceAverages.N0 G.T'))
     (hv' : LieCQuad GG v') (hs' : ∀ μ ν x, v'.2.1 μ ν x = -v'.2.1 ν μ x)
-    (hΦ : G.QuadCorr (Quad.move U v) (Quad.move U' v'))
-    {Y : Finset (Tor (ellT G.T.L G.T.mT))} (hR : YRegion G Y)
+    {Y : Finset (Tor (ellT G.T.L G.T.mT))}
+    (hΦ : G.QuadCorr (⋃ c ∈ Y, cell (piSide (S := G.T) G.S.mM G.n) c) (Quad.move U v) (Quad.move U' v'))
+    (hR : YRegion G Y)
     (hadmQ : WalkFamilies.Admissible G.hD RW (QXT (hM := G.hM) (hR := G.hR) (N := N) GG ccube cE RX γ βp)
       (G.T.ef ⁻¹' (⋃ c ∈ Y, cell (piSide (S := G.T) G.S.mM G.n) c)) (Quad.move U v))
     (hadm𝔔 : WalkFamilies.Admissible G.hD RW 𝔔 (G.T.ef ⁻¹' (⋃ c ∈ Y, cell (piSide (S := G.T) G.S.mM G.n) c))
@@ -528,6 +509,7 @@ theorem VpairQ_three_grid (hG : GG.LieInput) (hGc : IsClosed GG.mats) (hN : 1 �
     (hO2 : ∀ x ∈ G.X, (G.S.ef x ∈ G.S.Ω (G.n + 2) ↔ G.S'.ef (G.τ.map x) ∈ G.S'.Ω (G.n + 2)))
     (hDP : (((2 * hS G.T + 1) ^ G.n : ℕ) : ℤ) * ((28 * hS G.S + 7 : ℕ) : ℤ) ≤ 2 * ((G.S.L ^ (G.S.mM + G.n) : ℕ) : ℤ))
     {O : Set (Form1 N (MultiscaleAverages.nn (hS G.S) G.S.mT G.S.k G.n))} (hO : O ∈ 𝓝 0) (hA : A ∈ O)
+    (hgO : G.GaugeGood Y cset bset rM g (Quad.move U v).U O)
     -- the inputs at the constituents of the first two kinds
     (h𝔟K : ∀ k (hk : k ∈ F12 G.S G.n G.mw G.hmw G.hC hmn OD T Y), Real.exp (112 * κp) *
       retainedTripleSetLayerNorm (S := G.T)
@@ -617,8 +599,8 @@ theorem VpairQ_three_grid (hG : GG.LieInput) (hGc : IsClosed GG.mats) (hN : 1 �
   have hsm3' : 2 * (3 * G.S.L ^ (G.S.mM + G.n)) < SequenceAverages.N0 G.T' := natLt_of_eleven (by norm_num) hsm'
   have hreg : ∀ c ∈ Y, ∀ w : Fin 4 → ℤ, (∀ i, |w i| ≤ 3 * ((G.S.L ^ (G.S.mM + G.n) : ℕ) : ℤ)) →
       ofs (crd G.T 0 c) w ∈ G.X := fun c hc w hw => hR.deep c hc w fun i => by linarith only [hw i, hP0]
-  have hUτ : ∀ x ∈ G.X, ∀ μ, (Quad.move U' v').U μ (G.τ.map x) = (Quad.move U v).U μ x :=
-    fun x hx μ => (hΦ x hx).1 μ
+  have hUτ : ∀ x ∈ G.X, ∀ μ, (Quad.move U' v').U (G.τ.σ μ) (G.τ.map x) = (Quad.move U v).U μ x :=
+    fun x hx μ => (hΦ.1 x hx).1 μ
   have hDP24 : (((2 * hS G.T + 1) ^ G.n : ℕ) : ℤ) * ((24 * hS G.S + 6 : ℕ) : ℤ) ≤
       2 * ((G.S.L ^ (G.S.mM + G.n) : ℕ) : ℤ) := by
     have hQ0 : (0 : ℤ) ≤ (((2 * hS G.T + 1) ^ G.n : ℕ) : ℤ) := Int.natCast_nonneg _
@@ -712,7 +694,7 @@ theorem VpairQ_three_grid (hG : GG.LieInput) (hGc : IsClosed GG.mats) (hN : 1 �
   -- `𝐕_g`
   have hVg := VgQ_transport_Y hG ωH KH ω0 K0 ωT KT ωH' KH' ω0' K0' ωT' KT' (retainedLinearisingRadius G.T.L c₄ κ κ' Bc) a₅ hmM hmn hmn' hvd hdN hdN' hsm3 hsm3'
     hO2 Y hreg hR.lat hY cset bset cset' bset' hbset hcset hRn hRn' h1 hDP rM g (Quad.move U v) (Quad.move U' v') hUτ
-    hO hA (fun k hk B hB => stepTerm_grid hG ωH KH ω0 K0 ωT KT ωH' KH' ω0' K0' ωT' KT' hFH hF0 hFT hmM hvd hdN hdN'
+    hO hA hgO (fun k hk B hB => stepTerm_grid hG ωH KH ω0 K0 ωT KT ωH' KH' ω0' K0' ωT' KT' hFH hF0 hFT hmM hvd hdN hdN'
       hmn hmn' hXcell hsmw ha₅ h4 hκ hPF hPF' cset bset cset' bset' hbset hcset hsN hsN' rM g hRn hRn' (17 * hS G.S + 4) le_rfl hsD hsD'
       U v hv hs U' v' hv' hs' hΦ hY hR.deepP hsmP hsmP' hR.marg11 hrowsY hadmQ hadmQ' hadm𝔔 (h3s G.n le_rfl)
       (Nat.le_of_succ_le G.hjk) (natLt_of_eleven (by norm_num) hsm) (natLt_of_eleven (by norm_num) hsm') B k hk
@@ -792,13 +774,13 @@ theorem VpairQ_three_gridR (hG : GG.LieInput) (hGc : IsClosed GG.mats) (hN : 1 �
     (hbset : ∀ (μ : Fin 4) (z : Site (MultiscaleAverages.nn (hS G.T) G.T.mT G.T.k G.n)),
       upN (hS G.T) G.T.mT G.T.k G.n z ∈ G.X →
         (((μ, z) : Fin 4 × FineL (hS G.S) G.S.mT G.S.k G.n) ∈ bset ↔
-          ((μ, G.τn z) : Fin 4 × FineL (hS G.S') G.S'.mT G.S'.k G.n) ∈ bset'))
+          ((G.τ.σ μ, G.τn z) : Fin 4 × FineL (hS G.S') G.S'.mT G.S'.k G.n) ∈ bset'))
     (hcset : ∀ (μ : Fin 4) (y : Site (MultiscaleAverages.nn (hS G.T) G.T.mT G.T.k (G.n + 1)))
       (y' : Site (MultiscaleAverages.nn (hS G.T') G.T'.mT G.T'.k (G.n + 1))),
       upN (hS G.T) G.T.mT G.T.k G.n (MultiscaleAverages.up (hS G.T) G.T.mT G.T.k G.n y) ∈ G.X →
       MultiscaleAverages.up (hS G.T') G.T'.mT G.T'.k G.n y' = G.τn (MultiscaleAverages.up (hS G.T) G.T.mT G.T.k G.n y) →
         (((μ, y) : Fin 4 × CoarseL (hS G.S) G.S.mT G.S.k G.n) ∈ cset ↔
-          ((μ, y') : Fin 4 × CoarseL (hS G.S') G.S'.mT G.S'.k G.n) ∈ cset'))
+          ((G.τ.σ μ, y') : Fin 4 × CoarseL (hS G.S') G.S'.mT G.S'.k G.n) ∈ cset'))
     (rM g : ℝ) (hrM : 0 < rM)
     (hc₁₂ : 0 < c₁₂)
     -- the inputs of `lem:remainder-local`(ii) in the second setting
@@ -817,8 +799,9 @@ theorem VpairQ_three_gridR (hG : GG.LieInput) (hGc : IsClosed GG.mats) (hN : 1 �
     (v' : Form1 N (SequenceAverages.N0 G.T') × Form2 N (SequenceAverages.N0 G.T') ×
       Form0 N (SequenceAverages.N0 G.T') × Form1 N (SequenceAverages.N0 G.T'))
     (hv' : LieCQuad GG v') (hs' : ∀ μ ν x, v'.2.1 μ ν x = -v'.2.1 ν μ x)
-    {R : Set (Site (SequenceAverages.N0 G.T))} (hΦ : G.QuadCorrR R (Quad.move U v) (Quad.move U' v'))
-    {Y : Finset (Tor (ellT G.T.L G.T.mT))} (hR : YRegion G Y)
+    {Y : Finset (Tor (ellT G.T.L G.T.mT))}
+    {R : Set (Site (SequenceAverages.N0 G.T))} (hΦ : G.QuadCorrR (⋃ c ∈ Y, cell (piSide (S := G.T) G.S.mM G.n) c) R (Quad.move U v) (Quad.move U' v'))
+    (hR : YRegion G Y)
     (hRY : ∀ x : Site (SequenceAverages.N0 G.T), G.T.ef x ∈ ⋃ c ∈ Y, cell (piSide (S := G.T) G.S.mM G.n) c →
       ∀ w : Fin 4 → ℤ, (∀ i, |w i| ≤ 4) → ofs x w ∈ R)
     (hadmQ : WalkFamilies.Admissible G.hD RW (QXT (hM := G.hM) (hR := G.hR) (N := N) GG ccube cE RX γ βp)
@@ -854,6 +837,7 @@ theorem VpairQ_three_gridR (hG : GG.LieInput) (hGc : IsClosed GG.mats) (hN : 1 �
     (hO2 : ∀ x ∈ G.X, (G.S.ef x ∈ G.S.Ω (G.n + 2) ↔ G.S'.ef (G.τ.map x) ∈ G.S'.Ω (G.n + 2)))
     (hDP : (((2 * hS G.T + 1) ^ G.n : ℕ) : ℤ) * ((28 * hS G.S + 7 : ℕ) : ℤ) ≤ 2 * ((G.S.L ^ (G.S.mM + G.n) : ℕ) : ℤ))
     {O : Set (Form1 N (MultiscaleAverages.nn (hS G.S) G.S.mT G.S.k G.n))} (hO : O ∈ 𝓝 0) (hA : A ∈ O)
+    (hgO : G.GaugeGood Y cset bset rM g (Quad.move U v).U O)
     -- the inputs at the constituents of the first two kinds
     (h𝔟K : ∀ k (hk : k ∈ F12 G.S G.n G.mw G.hmw G.hC hmn OD T Y), Real.exp (112 * κp) *
       retainedTripleSetLayerNorm (S := G.T)
@@ -945,8 +929,8 @@ theorem VpairQ_three_gridR (hG : GG.LieInput) (hGc : IsClosed GG.mats) (hN : 1 �
   have hsm3' : 2 * (3 * G.S.L ^ (G.S.mM + G.n)) < SequenceAverages.N0 G.T' := natLt_of_eleven (by norm_num) hsm'
   have hreg : ∀ c ∈ Y, ∀ w : Fin 4 → ℤ, (∀ i, |w i| ≤ 3 * ((G.S.L ^ (G.S.mM + G.n) : ℕ) : ℤ)) →
       ofs (crd G.T 0 c) w ∈ G.X := fun c hc w hw => hR.deep c hc w fun i => by linarith only [hw i, hP0]
-  have hUτ : ∀ x ∈ G.X, ∀ μ, (Quad.move U' v').U μ (G.τ.map x) = (Quad.move U v).U μ x :=
-    fun x hx μ => (hΦ x hx).1 μ
+  have hUτ : ∀ x ∈ G.X, ∀ μ, (Quad.move U' v').U (G.τ.σ μ) (G.τ.map x) = (Quad.move U v).U μ x :=
+    fun x hx μ => (hΦ.1 x hx).1 μ
   have hDP24 : (((2 * hS G.T + 1) ^ G.n : ℕ) : ℤ) * ((24 * hS G.S + 6 : ℕ) : ℤ) ≤
       2 * ((G.S.L ^ (G.S.mM + G.n) : ℕ) : ℤ) := by
     have hQ0 : (0 : ℤ) ≤ (((2 * hS G.T + 1) ^ G.n : ℕ) : ℤ) := Int.natCast_nonneg _
@@ -1040,7 +1024,7 @@ theorem VpairQ_three_gridR (hG : GG.LieInput) (hGc : IsClosed GG.mats) (hN : 1 �
   -- `𝐕_g`
   have hVg := VgQ_transport_Y hG ωH KH ω0 K0 ωT KT ωH' KH' ω0' K0' ωT' KT' (retainedLinearisingRadius G.T.L c₄ κ κ' Bc) a₅ hmM hmn hmn' hvd hdN hdN' hsm3 hsm3'
     hO2 Y hreg hR.lat hY cset bset cset' bset' hbset hcset hRn hRn' h1 hDP rM g (Quad.move U v) (Quad.move U' v') hUτ
-    hO hA (fun k hk B hB => stepTerm_gridR hG ωH KH ω0 K0 ωT KT ωH' KH' ω0' K0' ωT' KT' hFH hF0 hFT hmM hvd hdN hdN'
+    hO hA hgO (fun k hk B hB => stepTerm_gridR hG ωH KH ω0 K0 ωT KT ωH' KH' ω0' K0' ωT' KT' hFH hF0 hFT hmM hvd hdN hdN'
       hmn hmn' hXcell hsmw ha₅ h4 hκ hPF hPF' cset bset cset' bset' hbset hcset hsN hsN' rM g hRn hRn' (17 * hS G.S + 4) le_rfl hsD hsD'
       U v hv hs U' v' hv' hs' hΦ hY hR.deepP hsmP hsmP' hR.marg11 hrowsY hRY hadmQ hadmQ' hadm𝔔 (h3s G.n le_rfl)
       (Nat.le_of_succ_le G.hjk) (natLt_of_eleven (by norm_num) hsm) (natLt_of_eleven (by norm_num) hsm') B k hk

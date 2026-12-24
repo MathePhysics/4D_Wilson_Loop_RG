@@ -6,7 +6,11 @@ block `L²` norms (BALABAN_CORE.tex): the first factor `D∘F` with `L2_DF_fw`, 
 * `units_iv_DF`: `‖D_{𝐔,ρ}Fμ‖_{2,Δ(y)} ≤ Σ_z C_*e^{4δ}(3L³ + K₁L^{1-m_M})a_{j(y)}e^{-δd(y, z)}ν_z`;
 * `walks_Gp_L2_D`: the bound of `D_{𝐔,ρ}G'_ωμ` in the block `L²` norms.
 -/
-import CoreLean.WalkUnitsL2T
+module
+
+public import CoreLean.WalkUnitsL2T
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

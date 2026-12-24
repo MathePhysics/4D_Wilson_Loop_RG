@@ -16,10 +16,14 @@ with the points `Pts h` and the offsets `offP h`, and the paths of `𝐆(y, x)` 
   `avgLogU` of `lem:average`(vi) (`eq:relative-average`).
 * `blockAvg V λ y h`: `(Q'(𝐔)λ)(y) = L⁻⁴ Σ_{x ∈ B(y)} Ad_{𝐔(y, x)} λ(x)` (`eq:block-average`).
 -/
-import CoreLean.MeanTransports
-import CoreLean.AverageHolo
-import CoreLean.BlockPaths
-import CoreLean.GroupMeanHolo
+module
+
+public import CoreLean.MeanTransports
+public import CoreLean.AverageHolo
+public import CoreLean.BlockPaths
+public import CoreLean.GroupMeanHolo
+
+@[expose] public section
 
 open Matrix NormedSpace
 open scoped Matrix.Norms.L2Operator

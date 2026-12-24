@@ -1,4 +1,8 @@
-import CoreLean.LAField
+module
+
+public import CoreLean.LAField
+
+@[expose] public section
 
 /-! # The terms of a constituent read its function at the lift of their set only
 

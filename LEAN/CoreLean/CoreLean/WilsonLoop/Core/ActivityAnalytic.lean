@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.Core.ActivityTerm
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Curry
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.HolomorphicAnalytic
+module
+
+public import CoreLean.WilsonLoop.Core.ActivityTerm
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Curry
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.HolomorphicAnalytic
+
+@[expose] public section
 
 /-!
 # Functions holomorphic on the domain of `lem:activity-term` are analytic

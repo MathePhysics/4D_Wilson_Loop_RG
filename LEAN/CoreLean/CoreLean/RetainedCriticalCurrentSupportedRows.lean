@@ -1,5 +1,9 @@
-import CoreLean.RetainedCriticalCurrentRowBox
-import CoreLean.RetainedCriticalCurrent
+module
+
+public import CoreLean.RetainedCriticalCurrentRowBox
+public import CoreLean.RetainedCriticalCurrent
+
+@[expose] public section
 
 /-! The averaging row and its real and flat comparisons on a retained support. -/
 

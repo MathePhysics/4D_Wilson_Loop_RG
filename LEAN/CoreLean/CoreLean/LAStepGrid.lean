@@ -1,10 +1,19 @@
-import CoreLean.LAPairPot
-import CoreLean.LAGridExtend
-import CoreLean.LAStepYFam
-import CoreLean.WalkLocalityFams
-import CoreLean.GridSupp
-import CoreLean.LAOpsTransport
-import CoreLean.US1
+module
+
+public import CoreLean.LAStepYFam
+public import CoreLean.US1
+public import CoreLean.BondForm
+public import CoreLean.LAConn4
+public import CoreLean.LACubeGaugeMono
+public import CoreLean.LAPairTermsCongr
+public import CoreLean.LAStepCut
+public import CoreLean.LAStepObjs
+public import CoreLean.GridClose2
+public import CoreLean.GridSupp
+public import CoreLean.GridMk
+public import CoreLean.LAGridExtend
+
+@[expose] public section
 
 /-! # The grid maps of the step
 
@@ -37,6 +46,7 @@ def walkGridMap {S S' : SeqDom} {n mw : ℕ} {X : Set (Site (SequenceAverages.N0
     (τ : GridMaps.GridMap S S' n X) :
     GridMaps.GridMap (walkSeq S n mw hmw hC) (walkSeq S' n mw hmw' hC') n X where
   map := τ.map
+  σ := τ.σ
   isId := τ.isId
   id_spec := τ.id_spec
   lift := τ.lift
@@ -121,7 +131,7 @@ theorem exists_stepGrid (𝒢 𝒢' : StepGeometry hG R₀ P₀ ν κ mm aV0 aV1
     (τ : GridMaps.GridMap 𝒢.S 𝒢'.S n (fineSet 𝒢.S Z)) (hτ : MapsOnto 𝒢 𝒢' τ Z Z') (hZ : 𝒢.ZCond Z) (hZ' : 𝒢'.ZCond Z')
     (hRW : 30 ≤ F.RW) (hmw4 : 4 ≤ mw) (hRWM : (20 + 2 * F.RW) * 𝒢.S.L * 𝒢.S.L ^ mw ≤ 𝒢.S.L ^ 𝒢.S.mM)
     (hL : 28 ≤ R₀.L) :
-    ∃ D : StepGrid 𝒢 𝒢' O O' Z Z', ∀ x ∈ fineSet 𝒢.S Z, D.τ.map x = τ.map x := by
+    ∃ D : StepGrid 𝒢 𝒢' O O' Z Z', D.τ.σ = τ.σ ∧ ∀ x ∈ fineSet 𝒢.S Z, D.τ.map x = τ.map x := by
   have hLS : 𝒢'.S.L = 𝒢.S.L := 𝒢'.L_eq.trans 𝒢.L_eq.symm
   have hkS : 𝒢'.S.k = 𝒢.S.k := 𝒢'.k_eq.trans 𝒢.k_eq.symm
   have hMS : 𝒢'.S.mM = 𝒢.S.mM := 𝒢'.mM_eq.trans 𝒢.mM_eq.symm
@@ -138,7 +148,7 @@ theorem exists_stepGrid (𝒢 𝒢' : StepGeometry hG R₀ P₀ ν κ mm aV0 aV1
     rw [GridMaps.half_add, mul_assoc, ← pow_add, Nat.sub_add_cancel (by omega), SequenceAverages.N0_eq]
   have hcub : ∀ x ∈ fineSet 𝒢.S Z, _ := fun x hx => GridMaps.boxes_of_cubeUnion (S := 𝒢.S) (m := 𝒢.S.mM) (n := n + 1)
     (by rw [← GridMaps.gridSide_eq_piSide]; exact hZ.2.2.cubes) (by have := 𝒢.S.mM_le; omega) hx
-  obtain ⟨τ₁, hτ₁⟩ := τ.exists_extend (h := Blocks.half 𝒢.S.L (𝒢.S.mM + (n + 1))) (r := 12 * 𝒢.S.L ^ (𝒢.S.mM + n) - 1)
+  obtain ⟨τ₁, hσ₁, hτ₁⟩ := τ.exists_extend (h := Blocks.half 𝒢.S.L (𝒢.S.mM + (n + 1))) (r := 12 * 𝒢.S.L ^ (𝒢.S.mM + n) - 1)
     (hN 𝒢.S hj) (by rw [hN 𝒢'.S hj', hLS, hMS]) (by
       rw [GridMaps.half_add, ← add_assoc, pow_succ]
       have h1 : 𝒢.S.L ^ (𝒢.S.mM + n) * 28 ≤ 𝒢.S.L ^ (𝒢.S.mM + n) * 𝒢.S.L := Nat.mul_le_mul_left _ hL28
@@ -147,7 +157,7 @@ theorem exists_stepGrid (𝒢 𝒢' : StepGeometry hG R₀ P₀ ν κ mm aV0 aV1
       obtain ⟨c, h1, h2, h3⟩ := hcub x hx
       exact ⟨c, fun μ => by rw [GridMaps.half_add]; exact h1 μ, h2, h3⟩)
   have hon : τ₁.map '' fineSet 𝒢.S Z = fineSet 𝒢'.S Z' := (Set.image_congr hτ₁).trans hτ
-  refine ⟨⟨τ₁, hon, fun x hx => GridMaps.nearZ_sub_stepO hM5 hZ.2.2 hx, fun x hx => ?_, hRW, hmw4, hRWM, hL⟩, hτ₁⟩
+  refine ⟨⟨τ₁, hon, fun x hx => GridMaps.nearZ_sub_stepO hM5 hZ.2.2 hx, fun x hx => ?_, hRW, hmw4, hRWM, hL⟩, hσ₁, hτ₁⟩
   refine GridMaps.nearZ_sub_stepO (by rw [hLS, hMS]; exact hM5) hZ'.2.2 ?_
   obtain ⟨z, hz, hxz⟩ := hx
   refine ⟨τ₁.map z, hon ▸ Set.mem_image_of_mem _ hz, ?_⟩

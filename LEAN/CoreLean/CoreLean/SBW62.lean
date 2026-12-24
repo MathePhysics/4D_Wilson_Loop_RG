@@ -1,16 +1,20 @@
-import CoreLean.SBW61
-import CoreLean.WalkAS2
+module
+
+public import CoreLean.SBW61
+public import CoreLean.WalkAS2
+
+@[expose] public section
 
 /-! # `lem:scalar-block-inverse-walks`: the constants depend on `L` only, and `θ_C → 0` as `M_w → ∞`
 
 BALABAN_CORE.tex, `lem:scalar-block-inverse-walks` (l. 9925): "`c₁N''θ_C ≤ ½`, which holds for `M_w` larger than a number
 which depends on `L` and `G` only". The constants of the terms of one cube depend on the sequence through `L` and through
 `a₀` and `M_w = L^{m_M}`: the rate `θ_C` and the rate `η` of the block remainder through `L` only (`thetaC_congrL`,
-`dBR_congrL`); `a₀` cancels, `K_C a₀⁴ = 2/ξ` (`KcC_a0`); the constant of `ℰ_□` is a number depending on `L` divided by `M_w`
+`dirichletBlockRate_congr`); `a₀` cancels, `K_C a₀⁴ = 2/ξ` (`KcC_a0`); the constant of `ℰ_□` is a number depending on `L` divided by `M_w`
 (`ecommConst_mul_congr`, the factor `M_w^{-1}` of the core's `2^{10}c_Σ²L⁷C_hB_sf³δ^{-1}M_w^{-1}`); and those of `𝒵_□`,
 `𝒵'_□` carry `e^{-θ(M_w/L³ - 2)/4}` (the core's `e^{-δM_w/(8L³)}`), at most a number depending on `L` divided by `M_w`
 (`zConst_le`, `z2Const_le`, from `e^{-y} ≤ 1/y`).
-* `thetaC_congrL`, `dBR_congrL`, `KcC_a0`, `exp_neg_le_inv`, `exp_shift_le`, `zConst_le`, `z2Const_le`,
+* `thetaC_congrL`, `dirichletBlockRate_congr`, `KcC_a0`, `exp_neg_le_inv`, `exp_shift_le`, `zConst_le`, `z2Const_le`,
   `ecommConst_mul_congr`. -/
 
 open scoped Matrix.Norms.L2Operator
@@ -28,11 +32,6 @@ lemma thetaC_congrL {S T : SeqDom} (h : S.L = T.L) (N : ℕ) : thetaC S N = thet
   have hc (V : SeqDom) : V.toContSeq.L = V.L := rfl
   simp only [thetaC, dsf0, kappaB, CG2, Cv, SFBounds.C2, CTh, CF, Csc, Summation.ContSeq.c1, hc]
   rw [h]
-
-/-- **The rate `η` of the block remainder depends on the sequence through `L` only.** -/
-lemma dBR_congrL {S T : SeqDom} (h : S.L = T.L) (N : ℕ) : dirichletBlockRate S N = dirichletBlockRate T N := by
-  unfold dirichletBlockRate
-  rw [thetaC_congrL h]
 
 /-- **`K_C a₀⁴ = 2/ξ`.** -/
 lemma KcC_a0 (S : SeqDom) (N : ℕ) : KcC S N * SequenceAverages.a0 S ^ 4 = 2 / xiC N := by
@@ -100,7 +99,7 @@ lemma ecommConst_mul_congr {S T : SeqDom} (h : S.L = T.L) (N : ℕ) (C₁ : ℝ)
   have hLS : (S.L : ℝ) ^ S.mM ≠ 0 := pow_ne_zero _ (by exact_mod_cast S.Lpos.ne')
   have hLT : (T.L : ℝ) ^ T.mM ≠ 0 := pow_ne_zero _ (by exact_mod_cast T.Lpos.ne')
   simp only [ecommConst, KcC]
-  rw [dBR_congrL h, c1_congrL h, dsf0_congr h, scalarValueCoeff_congr h]
+  rw [CoreLean.WalkLocal.dirichletBlockRate_congr h, CoreLean.SFBounds.c1_congr h, dsf0_congr h, scalarValueCoeff_congr h]
   have hd : dsf0 T ≠ 0 := (dsf0_pos T).ne'
   field_simp
   rw [h]

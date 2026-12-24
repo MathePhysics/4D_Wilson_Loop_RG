@@ -1,4 +1,8 @@
-import CoreLean.SS5
+module
+
+public import CoreLean.SS5
+
+@[expose] public section
 
 /-! # `prop:space-stability`(ii), SS6a: the conditions (i)–(iii) of the moved pair
 

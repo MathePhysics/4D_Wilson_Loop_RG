@@ -1,4 +1,8 @@
-import CoreLean.GridDG7
+module
+
+public import CoreLean.GridDG7
+
+@[expose] public section
 
 /-! # `lem:derived-grid-maps`, DG6b: the layer configurations of the data on coarse boxes
 
@@ -60,14 +64,14 @@ theorem layerConfig_agree
       (minimalSeq G.T' m₁ mc Z' m hm' hmc').k j y' = G.τ.map x₀)
     {R : ℕ} (hRs : 2 * (G.S.L ^ j * (R + 1)) < SequenceAverages.N0 G.T)
     (hRs' : 2 * (G.S.L ^ j * (R + 1)) < SequenceAverages.N0 G.T')
-    (hA : AgreeOn U U' x₀ (G.τ.map x₀) (radL (SequenceAverages.hS (minimalSeq G.T m₁ mc Z m hm hmc)) j R)) :
-    AgreeOn (layerConfig (minimalSeq G.T m₁ mc Z m hm hmc) (layerData (minimalSeq G.T m₁ mc Z m hm hmc) U) j)
+    (hA : AgreeP G.τ.σ U U' x₀ (G.τ.map x₀) (radL (SequenceAverages.hS (minimalSeq G.T m₁ mc Z m hm hmc)) j R)) :
+    AgreeP G.τ.σ (layerConfig (minimalSeq G.T m₁ mc Z m hm hmc) (layerData (minimalSeq G.T m₁ mc Z m hm hmc) U) j)
       (layerConfig (minimalSeq G.T' m₁ mc Z' m hm' hmc') (layerData (minimalSeq G.T' m₁ mc Z' m hm' hmc') U') j)
       y y' R := by
   intro v hv μ
   rw [layerConfig_layerData _ U' hjk', layerConfig_layerData _ U hjk]
   -- the averages agree
-  have hM := Mpow_agree₂ (SequenceAverages.hS (minimalSeq G.T m₁ mc Z m hm hmc))
+  have hM := Mpow_agreeP₂ (σ := G.τ.σ) (SequenceAverages.hS (minimalSeq G.T m₁ mc Z m hm hmc))
     (SequenceAverages.hS (minimalSeq G.T' m₁ mc Z' m hm' hmc')) G.hS_eq (fun _ => True)
     (fun W : (Matrix (Fin N) (Fin N) ℂ)ˣ => LogM (W : Matrix (Fin N) (Fin N) ℂ)) U U' j hjk hjk' y y' R
     (by rw [hy, hy']; exact hA) v hv μ
@@ -84,15 +88,15 @@ theorem layerConfig_agree
       ofs (upN (SequenceAverages.hS (minimalSeq G.T m₁ mc Z m hm hmc)) (minimalSeq G.T m₁ mc Z m hm hmc).mT (minimalSeq G.T m₁ mc Z m hm hmc).k j y) w := by
     rw [upN_ofs (SequenceAverages.hS (minimalSeq G.T m₁ mc Z m hm hmc)) (minimalSeq G.T m₁ mc Z m hm hmc).mT (minimalSeq G.T m₁ mc Z m hm hmc).k j hjk y v]
     all_goals rw [hL]
-  have hu' : upN (SequenceAverages.hS (minimalSeq G.T' m₁ mc Z' m hm' hmc')) (minimalSeq G.T' m₁ mc Z' m hm' hmc').mT (minimalSeq G.T' m₁ mc Z' m hm' hmc').k j (ofs y' v) =
-      ofs (upN (SequenceAverages.hS (minimalSeq G.T' m₁ mc Z' m hm' hmc')) (minimalSeq G.T' m₁ mc Z' m hm' hmc').mT (minimalSeq G.T' m₁ mc Z' m hm' hmc').k j y') w := by
-    rw [upN_ofs (SequenceAverages.hS (minimalSeq G.T' m₁ mc Z' m hm' hmc')) (minimalSeq G.T' m₁ mc Z' m hm' hmc').mT (minimalSeq G.T' m₁ mc Z' m hm' hmc').k j hjk' y' v]
-    all_goals rw [hL']
+  have hu' : upN (SequenceAverages.hS (minimalSeq G.T' m₁ mc Z' m hm' hmc')) (minimalSeq G.T' m₁ mc Z' m hm' hmc').mT (minimalSeq G.T' m₁ mc Z' m hm' hmc').k j (ofs y' (v ∘ G.τ.σ.symm)) =
+      ofs (upN (SequenceAverages.hS (minimalSeq G.T' m₁ mc Z' m hm' hmc')) (minimalSeq G.T' m₁ mc Z' m hm' hmc').mT (minimalSeq G.T' m₁ mc Z' m hm' hmc').k j y') (w ∘ G.τ.σ.symm) := by
+    rw [upN_ofs (SequenceAverages.hS (minimalSeq G.T' m₁ mc Z' m hm' hmc')) (minimalSeq G.T' m₁ mc Z' m hm' hmc').mT (minimalSeq G.T' m₁ mc Z' m hm' hmc').k j hjk' y' (v ∘ G.τ.σ.symm)]
+    all_goals first | (rw [hL']; done) | (rw [hL']; rfl)
   have hpt : levelPoint (minimalSeq G.T m₁ mc Z m hm hmc) j (ofs y v) = (minimalSeq G.T m₁ mc Z m hm hmc).ef (ofs x₀ w) :=
     (levelPoint_eq_ef (minimalSeq G.T m₁ mc Z m hm hmc) hjk (ofs y v)).trans ((congrArg (minimalSeq G.T m₁ mc Z m hm hmc).ef hu).trans (congrArg (fun t => (minimalSeq G.T m₁ mc Z m hm hmc).ef (ofs t w)) hy))
-  have hpt' : levelPoint (minimalSeq G.T' m₁ mc Z' m hm' hmc') j (ofs y' v) = (minimalSeq G.T' m₁ mc Z' m hm' hmc').ef (ofs (G.τ.map x₀) w) :=
-    (levelPoint_eq_ef (minimalSeq G.T' m₁ mc Z' m hm' hmc') hjk' (ofs y' v)).trans
-      ((congrArg (minimalSeq G.T' m₁ mc Z' m hm' hmc').ef hu').trans (congrArg (fun t => (minimalSeq G.T' m₁ mc Z' m hm' hmc').ef (ofs t w)) hy'))
+  have hpt' : levelPoint (minimalSeq G.T' m₁ mc Z' m hm' hmc') j (ofs y' (v ∘ G.τ.σ.symm)) = (minimalSeq G.T' m₁ mc Z' m hm' hmc').ef (ofs (G.τ.map x₀) (w ∘ G.τ.σ.symm)) :=
+    (levelPoint_eq_ef (minimalSeq G.T' m₁ mc Z' m hm' hmc') hjk' (ofs y' (v ∘ G.τ.σ.symm))).trans
+      ((congrArg (minimalSeq G.T' m₁ mc Z' m hm' hmc').ef hu').trans (congrArg (fun t => (minimalSeq G.T' m₁ mc Z' m hm' hmc').ef (ofs t (w ∘ G.τ.σ.symm))) hy'))
   have hLj' : ((G.S.L ^ j : ℕ) : ℤ) = (G.S.L : ℤ) ^ j := by push_cast; rfl
   have hP0 : (0 : ℤ) ≤ (G.S.L : ℤ) ^ j := by positivity
   have hsmall : ∀ u : Fin 4 → ℤ, (∀ i, |u i| ≤ (G.S.L : ℤ) ^ j * ((R : ℤ) + 1)) →

@@ -1,5 +1,9 @@
-import CoreLean.RemChartW
-import CoreLean.RemDtGauge
+module
+
+public import CoreLean.RemChartW
+public import CoreLean.RemDtGauge
+
+@[expose] public section
 
 /-! # The covariance of the coordinates of the fluctuation at a configuration
 

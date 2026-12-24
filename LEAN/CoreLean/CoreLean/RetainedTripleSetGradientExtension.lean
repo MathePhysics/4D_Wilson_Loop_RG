@@ -1,4 +1,8 @@
-import CoreLean.RetainedTripleSetGradientSource
+module
+
+public import CoreLean.RetainedTripleSetGradientSource
+
+@[expose] public section
 
 /-! Independence of the ambient extension of the supported correction. -/
 

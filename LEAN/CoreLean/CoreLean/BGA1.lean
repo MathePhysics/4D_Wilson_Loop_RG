@@ -1,4 +1,8 @@
-import CoreLean.AA6c
+module
+
+public import CoreLean.AA6c
+
+@[expose] public section
 
 /-! # `lem:background-admissible`, BGA1: smallness on the cubes of the walks from `eq:argument-regular`
 

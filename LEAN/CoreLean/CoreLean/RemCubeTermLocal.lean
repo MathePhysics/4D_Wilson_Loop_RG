@@ -1,8 +1,12 @@
-import CoreLean.RemCubeFQLocal
-import CoreLean.RemRowsLocal
-import CoreLean.RemProjY
-import CoreLean.RemCubeTermQuad
-import CoreLean.ParamTermCongr
+module
+
+public import CoreLean.RemCubeFQLocal
+public import CoreLean.RemRowsLocal
+public import CoreLean.RemProjY
+public import CoreLean.RemCubeTermQuad
+public import CoreLean.ParamTermCongr
+
+@[expose] public section
 
 /-! # The cube terms of `𝐕_g(Y)` are local
 

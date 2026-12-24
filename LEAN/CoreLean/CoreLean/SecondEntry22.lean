@@ -1,4 +1,8 @@
-import CoreLean.SecondEntry21
+module
+
+public import CoreLean.SecondEntry21
+
+@[expose] public section
 
 /-! # `lem:second-entry`, SE22: the real versions
 

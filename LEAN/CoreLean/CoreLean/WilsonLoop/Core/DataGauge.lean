@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.Core.VariationalCovariance
+module
+
+public import CoreLean.WilsonLoop.Core.VariationalCovariance
+
+@[expose] public section
 
 /-!
 # The gauge action on data: compositions

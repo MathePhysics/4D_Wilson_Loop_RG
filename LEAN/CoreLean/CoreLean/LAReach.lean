@@ -1,7 +1,9 @@
-import CoreLean.LAStepCells
-import CoreLean.LACellEquiv
-import CoreLean.ParamLocalisationB
-import CoreLean.GridDG31
+module
+
+public import CoreLean.ParamLocalisationB
+public import CoreLean.LAStepCells
+
+@[expose] public section
 
 /-! # Adjacency and reachability of the cells of `π_n` under a grid map
 
@@ -28,13 +30,14 @@ open Lattices WalkFamilies SequenceAverages RetainedSmallField SequenceIndex Lat
 lemma WGrid.map_eq_ofs_iff {G : WGrid} {x y : Site (SequenceAverages.N0 G.T)} (hx : x ∈ G.X) (hy : y ∈ G.X)
     {w : Fin 4 → ℤ} (hw : ∀ i, 2 * |w i| < (SequenceAverages.N0 G.T : ℤ))
     (hw' : ∀ i, 2 * |w i| < (SequenceAverages.N0 G.T' : ℤ)) :
-    G.τ.map x = ofs (G.τ.map y) w ↔ x = ofs y w := by
+    G.τ.map x = ofs (G.τ.map y) (w ∘ G.τ.σ.symm) ↔ x = ofs y w := by
   constructor
   · intro h
     rw [ofs_vma y x]
     congr 1
     funext μ
-    rw [← G.τ.valMinAbs_sub hx hy μ, h, vma_ofs_sub _ w hw' μ]
+    rw [← G.τ.valMinAbs_sub hx hy μ, h]
+    exact (vma_ofs_sub _ (w ∘ G.τ.σ.symm) (fun i => hw' _) (G.τ.σ μ)).trans (congrArg w (G.τ.σ.symm_apply_apply μ))
   · intro h
     rw [h]
     exact G.τ.map_ofs hy (h ▸ hx) hw hw'
@@ -89,7 +92,7 @@ lemma cellMap_inj_good {c₁ c₂ : Tor (ellT G.T.L G.T.mT)} (h₁ : GoodCell c�
 /-- **Two good cells are adjacent iff their images are.** -/
 lemma cellMap_adj_iff {u v : Tor (ellT G.T.L G.T.mT)} (hu : GoodCell u) (hv : GoodCell v) (μ : Fin 4) (P : ℕ)
     (hP : 2 * (P : ℤ) < (SequenceAverages.N0 G.T : ℤ)) (hP' : 2 * (P : ℤ) < (SequenceAverages.N0 G.T' : ℤ)) :
-    G.cellMap v = G.cellMap u + Pi.single μ (((P : ℝ) * SequenceAverages.a0 G.T' : ℝ) : AddCircle (ellT G.T'.L G.T'.mT)) ↔
+    G.cellMap v = G.cellMap u + Pi.single (G.τ.σ μ) (((P : ℝ) * SequenceAverages.a0 G.T' : ℝ) : AddCircle (ellT G.T'.L G.T'.mT)) ↔
       v = u + Pi.single μ (((P : ℝ) * SequenceAverages.a0 G.T : ℝ) : AddCircle (ellT G.T.L G.T.mT)) := by
   have hw : ∀ i, 2 * |(Pi.single μ (P : ℤ) : Fin 4 → ℤ) i| < (SequenceAverages.N0 G.T : ℤ) := fun i => by
     by_cases hi : i = μ
@@ -99,9 +102,9 @@ lemma cellMap_adj_iff {u v : Tor (ellT G.T.L G.T.mT)} (hu : GoodCell u) (hv : Go
     by_cases hi : i = μ
     · subst hi; rw [Pi.single_eq_same, abs_of_nonneg (Int.natCast_nonneg _)]; exact hP'
     · rw [Pi.single_eq_of_ne hi, abs_zero]; linarith only [hP', Int.natCast_nonneg P]
-  rw [cell_adj_iff G.T' (cellMap_ef_crd u) (cellMap_ef_crd v) μ P hP', cell_adj_iff G.T hu.1 hv.1 μ P hP]
+  rw [cell_adj_iff G.T' (cellMap_ef_crd u) (cellMap_ef_crd v) (G.τ.σ μ) P hP', cell_adj_iff G.T hu.1 hv.1 μ P hP]
   unfold cellMap
-  rw [crd_ef0, crd_ef0]
+  rw [crd_ef0, crd_ef0, ← single_comp_symm G.τ.σ μ (P : ℤ)]
   exact G.map_eq_ofs_iff hv.2 hu.2 hw hw'
 
 /-- **A step inside a set of good cells corresponds to a step inside its image.** -/
@@ -114,7 +117,8 @@ lemma stepIn_map_iff {C : Set (Tor (ellT G.T.L G.T.mT))} (hC : ∀ c ∈ C, Good
     ⟨fun ⟨c, hc, e⟩ => (cellMap_inj_good (hC c hc) hx e) ▸ hc, fun h => Set.mem_image_of_mem _ h⟩
   unfold StepIn
   rw [hmem hu, hmem hv]
-  refine and_congr_right fun _ => and_congr_right fun _ => exists_congr fun μ => or_congr ?_ ?_
+  refine and_congr_right fun _ => and_congr_right fun _ =>
+    G.τ.σ.exists_congr_right.symm.trans (exists_congr fun μ => or_congr ?_ ?_)
   · exact cellMap_adj_iff hu hv μ P hP hP'
   · exact cellMap_adj_iff hv hu μ P hP hP'
 

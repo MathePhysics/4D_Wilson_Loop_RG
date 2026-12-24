@@ -1,5 +1,9 @@
-import CoreLean.PolarisationApprox2
-import Mathlib.Data.ZMod.ValMinAbs
+module
+
+public import CoreLean.PolarisationApprox2
+public import Mathlib.Data.ZMod.ValMinAbs
+
+@[expose] public section
 
 /-! # `prop:polarisation`(iv) on the torus: the moments and the Ward identities cut at the seam
 

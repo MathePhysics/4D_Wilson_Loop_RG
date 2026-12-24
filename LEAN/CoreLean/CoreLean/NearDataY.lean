@@ -1,6 +1,10 @@
-import CoreLean.NearDataShift
-import CoreLean.NearDataRect
-import CoreLean.NearDataLat
+module
+
+public import CoreLean.NearDataShift
+public import CoreLean.NearDataRect
+public import CoreLean.NearDataLat
+
+@[expose] public section
 
 /-! # `lem:near-data-differences`: the data `A(𝐀)` on the bonds of `□₀`
 

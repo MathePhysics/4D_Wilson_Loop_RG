@@ -1,5 +1,9 @@
-import CoreLean.SFAnalyticTorus
-import CoreLean.RelativeAverageKernelsTransports
+module
+
+public import CoreLean.SFAnalyticTorus
+public import CoreLean.RelativeAverageKernelsTransports
+
+@[expose] public section
 
 /-! Analyticity of the scalar transports on one averaging region. -/
 
@@ -150,6 +154,6 @@ theorem WB_analyticAt_of_boxes {E : Type*} [NormedAddCommGroup E] [NormedSpace �
         hT.congr (Filter.Eventually.of_forall fun p =>
           congrArg (fun W : Matˣ => (W : Mat)) (trans_local hn₂ (hLocal p) (path 0)).symm)
       simp only [WB, Units.val_mul]
-      exact hT'.fun_mul (ih hlt.le _ (lat_add_smul (lat_succ_le hy) _) (rg_site hR _) (Fin.tail path))
+      exact hT'.fun_mul (ih hlt.le _ (lat_add_smul (CoreLean.AxialStraightLattice.lat_le hy) _) (rg_site hR _) (Fin.tail path))
 
 end CoreLean.SFAnalytic

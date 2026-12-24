@@ -1,11 +1,12 @@
-import CoreLean.LAIII22
-import CoreLean.LAIII36
-import CoreLean.LAIII39
-import CoreLean.LAIIFC6
-import CoreLean.LAIIFC22
-import CoreLean.LAFieldQCrit
-import CoreLean.LACritKBound
-import CoreLean.LAIVField
+module
+
+public import CoreLean.LAIII22
+public import CoreLean.LAIII36
+public import CoreLean.LAIIFC6
+public import CoreLean.LACritKBound
+public import CoreLean.LAIVField
+
+@[expose] public section
 
 /-! # `prop:localised-action`(iii) at a pair: the constituents of the third kind
 

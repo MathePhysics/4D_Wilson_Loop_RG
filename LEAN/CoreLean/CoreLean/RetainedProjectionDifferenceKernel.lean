@@ -1,4 +1,8 @@
-import CoreLean.RetainedProjectionDifferenceMiddle
+module
+
+public import CoreLean.RetainedProjectionDifferenceMiddle
+
+@[expose] public section
 
 /-! The order-four block kernel on Lie-algebra-valued data. -/
 

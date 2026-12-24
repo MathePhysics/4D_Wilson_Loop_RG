@@ -1,6 +1,10 @@
-import CoreLean.LAKBounds
-import CoreLean.FT4
-import CoreLean.DT5
+module
+
+public import CoreLean.LAKBounds
+public import CoreLean.FT4
+public import CoreLean.DT5
+
+@[expose] public section
 
 /-! # The constituent of the first kind at the restriction of the field
 

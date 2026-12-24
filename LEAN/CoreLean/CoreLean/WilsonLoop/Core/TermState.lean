@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.EffectiveTerms
-import CoreLean.WilsonLoop.Core.Variational
+module
+
+public import CoreLean.WilsonLoop.Core.EffectiveTerms
+public import CoreLean.WilsonLoop.Core.Variational
+
+@[expose] public section
 
 /-!
 # The state of a term of a density — data, background, fluctuation, pending and boundary fields

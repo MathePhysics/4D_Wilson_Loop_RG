@@ -1,12 +1,15 @@
-import CoreLean.LAPairKf3
-import CoreLean.LAConsGoodBg
-import CoreLean.ScaleCubes
-import CoreLean.CubeSites
-import CoreLean.CubeContour
-import CoreLean.CubeBase
-import CoreLean.RemStepCells
-import CoreLean.LACubeScale3
-import CoreLean.DetSetup
+module
+
+public import CoreLean.ScaleCubes
+public import CoreLean.CubeSites
+public import CoreLean.CubeContour
+public import CoreLean.CubeBase
+public import CoreLean.RemStepCells
+public import CoreLean.DetSetup
+public import CoreLean.LAConsGoodBg
+public import CoreLean.LAPairKf3
+
+@[expose] public section
 
 /-! # The cubes of the lower levels do not contribute in `Λ`
 

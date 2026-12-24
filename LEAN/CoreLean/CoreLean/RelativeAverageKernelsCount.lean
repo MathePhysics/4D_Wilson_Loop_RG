@@ -9,8 +9,12 @@ points `x ∈ Lˡℤ⁴` of the box `[-H_l, Lⁿ + H_l]⁴` with the bonds `(x, 
 * `Pbox`, `box_site'`, `card_Pbox_le`: a bond of the level `l` lies in the boxes of at most `8` bonds of the level
   `l + 1` (two for each direction).
 -/
-import CoreLean.RelativeAverageLevels
-import CoreLean.BlockAverageTransports
+module
+
+public import CoreLean.RelativeAverageLevels
+public import CoreLean.BlockAverageTransports
+
+@[expose] public section
 
 open Matrix NormedSpace Filter Topology Metric
 open scoped Matrix.Norms.L2Operator
@@ -76,7 +80,7 @@ lemma box_site' {n : ℕ} [NeZero n] {h nl l : ℕ} (hn : 4 * h + 4 ≤ n) {μ �
     ∃ x', RB h nl μ l x' ν ∧ Pbox h l x ρ x' ν ∧ z = img h y l x' := by
   obtain ⟨hm, hm'⟩ := box_bond hn hb
   set m := rep (img h y l x) h z
-  have hxl := lat_succ_le hx
+  have hxl := CoreLean.AxialStraightLattice.lat_le hx
   refine ⟨x + Lz h ^ l • m, ⟨lat_add_smul hxl m, rg_of_bond h0 h1 hm, ?_⟩, ⟨m, hm, hm', rfl⟩, ?_⟩
   · have e : x + Lz h ^ l • m + Lz h ^ l • Pi.single ν 1 = x + Lz h ^ l • (m + Pi.single ν 1) := by
       rw [smul_add, add_assoc]
@@ -230,7 +234,7 @@ lemma line_RB {h nl l : ℕ} {μ ρ : Fin 4} {x : Fin 4 → ℤ} (hb : RB h nl �
     (hj : j < 2 * h + 1) : RB h nl μ l (x + Lz h ^ l • (offP h xp + (j : ℤ) • Pi.single ρ 1)) ρ := by
   obtain ⟨hx, h0, h1⟩ := hb
   obtain ⟨i0, i1⟩ := line_inBox (ρ := ρ) xp hj
-  refine ⟨lat_add_smul (lat_succ_le hx) _, rg_of_bond h0 h1 i0, ?_⟩
+  refine ⟨lat_add_smul (CoreLean.AxialStraightLattice.lat_le hx) _, rg_of_bond h0 h1 i0, ?_⟩
   have e : x + Lz h ^ l • (offP h xp + (j : ℤ) • Pi.single ρ 1) + Lz h ^ l • Pi.single ρ 1 =
       x + Lz h ^ l • (offP h xp + (j : ℤ) • Pi.single ρ 1 + Pi.single ρ 1) := by
     rw [smul_add (Lz h ^ l) _ (Pi.single ρ 1), add_assoc]
@@ -491,7 +495,7 @@ theorem kernel_step_active (h : ℕ) :
         hpl (A' l) hA (D l)
       have hq := norm_Q0L_lines (h := h) (hU l) y ρ (D l)
       have hR := restrict_le_sum_box (nl := nl) (μ := μ) (hn l hl) (base l) hx q0 q1 (D l)
-      have hxl := lat_succ_le hx
+      have hxl := CoreLean.AxialStraightLattice.lat_le hx
       have hlines : ∑ xp : Pts h, ∑ j ∈ Finset.range (2 * h + 1),
           ‖D l ρ (ofs y (offP h xp) + j • unit (nn l) ρ)‖ =
           ∑ xp : Pts h, ∑ j ∈ Finset.range (2 * h + 1), f (x + Lz h ^ l • (offP h xp + (j : ℤ) • Pi.single ρ 1)) ρ := by

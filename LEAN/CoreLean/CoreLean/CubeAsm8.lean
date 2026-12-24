@@ -1,4 +1,8 @@
-import CoreLean.CubeInv6
+module
+
+public import CoreLean.CubeInv6
+
+@[expose] public section
 
 /-! # `lem:cube-terms`(v): the data of `□₀` on the set with two radii
 

@@ -1,7 +1,11 @@
-import CoreLean.WalkClippedOperatorUnits
-import CoreLean.WalkLocalCUnif
-import CoreLean.WalkBlockDirichletAssembly
-import CoreLean.WalkCount
+module
+
+public import CoreLean.WalkClippedOperatorUnits
+public import CoreLean.WalkLocalCUnif
+public import CoreLean.WalkBlockDirichletAssembly
+public import CoreLean.WalkCount
+
+@[expose] public section
 
 /-! The local block inverse kernel on the clipped Dirichlet cubes. -/
 
@@ -232,7 +236,7 @@ theorem blockDirichlet_windowed_inv_entry (U : Config N (SequenceAverages.N0 S))
     rw [hEval, norm_smul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (hmem q y.1).1]
     calc
       _ ≤ ‖C (Pi.single b' W) b‖ := mul_le_of_le_one_left (norm_nonneg _) (hmem q y.1).2
-      _ ≤ Real.sqrt N * hs (C (Pi.single b' W) b) := norm_le_sqrt_hs _
+      _ ≤ Real.sqrt N * hs (C (Pi.single b' W) b) := CoreLean.opNorm_le_sqrt_mul_hs _
       _ ≤ B := by
         refine (mul_le_mul_of_nonneg_left key (Real.sqrt_nonneg _)).trans ?_
         calc

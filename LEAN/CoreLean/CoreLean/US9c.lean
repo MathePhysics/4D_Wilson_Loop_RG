@@ -1,6 +1,10 @@
-import CoreLean.US9b
-import CoreLean.UnitInverseFinB
-import CoreLean.PresLieBase
+module
+
+public import CoreLean.US9b
+public import CoreLean.UnitInverseFinB
+public import CoreLean.PresLieBase
+
+@[expose] public section
 
 /-! # `lem:unit-second-entry`, US9c: part (ii) on one sequence
 

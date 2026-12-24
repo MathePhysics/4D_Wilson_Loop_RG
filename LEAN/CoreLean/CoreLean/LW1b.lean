@@ -1,4 +1,8 @@
-import CoreLean.LW1a
+module
+
+public import CoreLean.LW1a
+
+@[expose] public section
 
 /-! # `lem:landau-walks`: the walks of concatenated and chained walks; (i)
 

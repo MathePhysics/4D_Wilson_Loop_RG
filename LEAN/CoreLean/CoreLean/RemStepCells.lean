@@ -1,6 +1,10 @@
-import CoreLean.StepCubes
-import CoreLean.LatticesTorus
-import CoreLean.SequencesTorus
+module
+
+public import CoreLean.StepCubes
+public import CoreLean.LatticesTorus
+public import CoreLean.SequencesTorus
+
+@[expose] public section
 
 /-! # The cells of the centre of a cube of the step
 

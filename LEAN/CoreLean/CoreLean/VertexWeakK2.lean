@@ -8,7 +8,11 @@ those of `λ₁` are antisymmetrised by `K_{νμ} = -K_{μν}` into `eq:curvatur
 
 * `od` (the sum over `μ ≠ ν`), `od_add`, `od_congr`, `od_antisym`, `od_swap`; `k0K`, `kK1`, `kK2`; `vertex_K`.
 -/
-import CoreLean.VertexWeakK
+module
+
+public import CoreLean.VertexWeakK
+
+@[expose] public section
 
 open Matrix Complex
 open scoped Matrix.Norms.L2Operator

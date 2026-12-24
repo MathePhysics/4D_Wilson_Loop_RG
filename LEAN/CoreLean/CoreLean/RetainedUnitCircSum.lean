@@ -1,7 +1,11 @@
-import CoreLean.RetainedUnitCircCompare
-import CoreLean.RetainedUnitEnergyLocal
-import CoreLean.SFConstraintBound
-import CoreLean.RetainedUnitPairSum
+module
+
+public import CoreLean.RetainedUnitCircCompare
+public import CoreLean.RetainedUnitEnergyLocal
+public import CoreLean.SFConstraintBound
+public import CoreLean.RetainedUnitPairSum
+
+@[expose] public section
 
 /-! # `thm:unit-lattice`(i), step 4 (4g): the sum over the plaquettes
 
@@ -651,14 +655,12 @@ lemma errB_nonneg (j : ℕ) {ω : Site NF → ℝ} (hω : ∀ x, 0 ≤ ω x) (A 
   have := h (SFBounds.Bq S j (ups hh S.mT S.k j p.2.2) p.2.1)
   linarith
 
-lemma Lcast : ((2 * hh + 1 : ℕ) : ℝ) = (S.L : ℝ) := by exact_mod_cast (SequenceAverages.L_eq S).symm
-
 /-- `L^{-6j}·8L^{4j}Σ_{X_c}‖A‖² ≤ 8Σ_{X_c}ω‖A‖²` where `ω ≥ L^{-2j}` on `X_c`. -/
 lemma ellB_sq_weighted {j : ℕ} (hjk : j ≤ S.k) (A : Form1 N NF) (κ : Fin 4) (y : Site (nn hh S.mT S.k j))
     {ω : Site NF → ℝ} (hω : ∀ x ∈ SFBounds.Xc S j (ups hh S.mT S.k j y) κ, (((S.L : ℝ) ^ j) ^ 2)⁻¹ ≤ ω x) :
     ((((((2 * hh + 1 : ℕ) : ℝ)) ^ 3)⁻¹) ^ j) ^ 2 * ellB hh S.mT S.k j A κ y ^ 2 ≤
       8 * ∑ b ∈ SFBounds.Bq S j (ups hh S.mT S.k j y) κ, ω b.1 * ‖A b.2 b.1‖ ^ 2 := by
-  rw [Lcast S]
+  rw [CoreLean.SFBounds.Lr_hS S]
   have hL : (0 : ℝ) < (S.L : ℝ) ^ j := pow_pos (by exact_mod_cast S.Lpos) _
   have hP : (((S.L : ℝ) ^ 3)⁻¹) ^ j = (((S.L : ℝ) ^ j) ^ 3)⁻¹ := by
     rw [inv_pow, ← pow_mul, ← pow_mul, mul_comm]

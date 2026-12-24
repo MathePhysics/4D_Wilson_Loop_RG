@@ -1,4 +1,8 @@
-import CoreLean.GridDG9
+module
+
+public import CoreLean.GridDG7
+
+@[expose] public section
 
 /-! # `lem:derived-grid-maps`, DG6d: the data plaquettes
 
@@ -38,6 +42,14 @@ lemma dataCorner_eq (S : SeqDom) (j : ℕ) (μ ν : Fin 4) (x : Site (nn (hS S) 
 lemma abs_cornerVec_le (μ ν : Fin 4) (a b : Bool) (σ : Fin 4) : |cornerVec μ ν a b σ| ≤ 2 := by
   unfold cornerVec
   cases a <;> cases b <;> simp [Pi.single_apply] <;> split_ifs <;> norm_num
+
+/-- The corners of the plaquette in the permuted directions. -/
+lemma cornerVec_perm (τ : Equiv.Perm (Fin 4)) (μ ν : Fin 4) (a b : Bool) :
+    cornerVec (τ μ) (τ ν) a b = cornerVec μ ν a b ∘ τ.symm := by
+  funext i
+  unfold cornerVec
+  rw [← single_comp_symm τ μ 1, ← single_comp_symm τ ν 1]
+  rfl
 
 namespace WGrid
 
@@ -94,9 +106,9 @@ theorem dataPlaq_corr
     (IsDataPlaquette (minimalSeq G.T m₁ mc Z m hm hmc) j μ ν x ∧ ∀ a b,
       levelPoint (minimalSeq G.T m₁ mc Z m hm hmc) j (dataCorner (minimalSeq G.T m₁ mc Z m hm hmc) j μ ν x a b) ∈
         (minimalSeq G.T m₁ mc Z m hm hmc).ef '' (G.T.ef ⁻¹' Z)) ↔
-    (IsDataPlaquette (minimalSeq G.T' m₁ mc Z' m hm' hmc') j μ ν x' ∧ ∀ a b,
+    (IsDataPlaquette (minimalSeq G.T' m₁ mc Z' m hm' hmc') j (G.τ.σ μ) (G.τ.σ ν) x' ∧ ∀ a b,
       levelPoint (minimalSeq G.T' m₁ mc Z' m hm' hmc') j
-          (dataCorner (minimalSeq G.T' m₁ mc Z' m hm' hmc') j μ ν x' a b) ∈
+          (dataCorner (minimalSeq G.T' m₁ mc Z' m hm' hmc') j (G.τ.σ μ) (G.τ.σ ν) x' a b) ∈
         (minimalSeq G.T' m₁ mc Z' m hm' hmc').ef '' (G.T'.ef ⁻¹' Z')) := by
   have hL : (2 * SequenceAverages.hS (minimalSeq G.T m₁ mc Z m hm hmc) + 1) = G.S.L := by
     show 2 * ((G.S.L - 1) / 2) + 1 = G.S.L
@@ -125,19 +137,19 @@ theorem dataPlaq_corr
   have hΩc : ∀ a b i, levelPoint (minimalSeq G.T m₁ mc Z m hm hmc) j
       (dataCorner (minimalSeq G.T m₁ mc Z m hm hmc) j μ ν x a b) ∈ (minimalSeq G.T m₁ mc Z m hm hmc).Ω i ↔
       levelPoint (minimalSeq G.T' m₁ mc Z' m hm' hmc') j
-        (dataCorner (minimalSeq G.T' m₁ mc Z' m hm' hmc') j μ ν x' a b) ∈ (minimalSeq G.T' m₁ mc Z' m hm' hmc').Ω i := by
+        (dataCorner (minimalSeq G.T' m₁ mc Z' m hm' hmc') j (G.τ.σ μ) (G.τ.σ ν) x' a b) ∈ (minimalSeq G.T' m₁ mc Z' m hm' hmc').Ω i := by
     intro a b i
-    rw [G.dgCorner_pt hm hmc Z hjk hx, G.dgCorner_pt' hm hm' hmc hmc' Z Z' hjk' hx']
+    rw [G.dgCorner_pt hm hmc Z hjk hx, G.dgCorner_pt' hm hm' hmc hmc' Z Z' hjk' hx', cornerVec_perm]
     exact G.minSeq_Ω_ofs_iff hm hm' hmc hmc' Z Z' hZX hZZ hΩ hΩX hx₀ (hw a b).1 (hw a b).2 i
   -- the corners in the supports
   have hWc : ∀ a b, levelPoint (minimalSeq G.T m₁ mc Z m hm hmc) j
       (dataCorner (minimalSeq G.T m₁ mc Z m hm hmc) j μ ν x a b) ∈
         (minimalSeq G.T m₁ mc Z m hm hmc).ef '' (G.T.ef ⁻¹' Z) ↔
       levelPoint (minimalSeq G.T' m₁ mc Z' m hm' hmc') j
-          (dataCorner (minimalSeq G.T' m₁ mc Z' m hm' hmc') j μ ν x' a b) ∈
+          (dataCorner (minimalSeq G.T' m₁ mc Z' m hm' hmc') j (G.τ.σ μ) (G.τ.σ ν) x' a b) ∈
         (minimalSeq G.T' m₁ mc Z' m hm' hmc').ef '' (G.T'.ef ⁻¹' Z') := by
     intro a b
-    rw [G.dgCorner_pt hm hmc Z hjk hx, G.dgCorner_pt' hm hm' hmc hmc' Z Z' hjk' hx']
+    rw [G.dgCorner_pt hm hmc Z hjk hx, G.dgCorner_pt' hm hm' hmc hmc' Z Z' hjk' hx', cornerVec_perm]
     have hi1 : ∀ {T₀ : SeqDom} {W : Set (Site (SequenceAverages.N0 T₀))} {s : Site (SequenceAverages.N0 T₀)},
         T₀.ef s ∈ T₀.ef '' W ↔ s ∈ W := fun {T₀ W s} =>
       ⟨fun ⟨y, hy, he⟩ => ef_inj he ▸ hy, fun h => ⟨s, h, rfl⟩⟩
@@ -148,10 +160,10 @@ theorem dataPlaq_corr
   have hk : (minimalSeq G.T' m₁ mc Z' m hm' hmc').k = (minimalSeq G.T m₁ mc Z m hm hmc).k := G.hk
   constructor
   · rintro ⟨⟨h1, h2, ⟨a, b, h3⟩, h4⟩, h5⟩
-    exact ⟨⟨by rw [hk]; exact h1, h2, ⟨a, b, (hΩc a b j).1 h3⟩, fun a b h => h4 a b ((hΩc a b _).2 h)⟩,
+    exact ⟨⟨by rw [hk]; exact h1, G.τ.σ.injective.ne h2, ⟨a, b, (hΩc a b j).1 h3⟩, fun a b h => h4 a b ((hΩc a b _).2 h)⟩,
       fun a b => (hWc a b).1 (h5 a b)⟩
   · rintro ⟨⟨h1, h2, ⟨a, b, h3⟩, h4⟩, h5⟩
-    exact ⟨⟨by rw [← hk]; exact h1, h2, ⟨a, b, (hΩc a b j).2 h3⟩, fun a b h => h4 a b ((hΩc a b _).1 h)⟩,
+    exact ⟨⟨by rw [← hk]; exact h1, fun h => h2 (congrArg G.τ.σ h), ⟨a, b, (hΩc a b j).2 h3⟩, fun a b h => h4 a b ((hΩc a b _).1 h)⟩,
       fun a b => (hWc a b).2 (h5 a b)⟩
 
 end WGrid

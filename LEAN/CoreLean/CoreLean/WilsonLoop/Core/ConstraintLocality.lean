@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.Core.FieldAverageLocality
-import CoreLean.WilsonLoop.Core.MinimalOrbit
-import CoreLean.WilsonLoop.Core.VariationalCovariance
+module
+
+public import CoreLean.WilsonLoop.Core.FieldAverageLocality
+public import CoreLean.WilsonLoop.Core.MinimalOrbit
+public import CoreLean.WilsonLoop.Core.VariationalCovariance
+
+@[expose] public section
 
 /-!
 # What the constraints `𝔙_W(V)` read of the data, and their invariance under `𝒢_𝐁`

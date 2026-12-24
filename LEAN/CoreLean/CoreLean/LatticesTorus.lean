@@ -13,8 +13,12 @@ cell is the union of the cells of the next finer scale at the points of its bloc
 blocks of order `n` partition `T^{(j-n)}`, and the same for the cubes of the grids. The fine lattice
 `(ℤ/N)⁴` with `N = 2L^{m_𝕋 + k}` of `BlockLattice.lean` is identified with `T^{(0)}` (`emb`).
 -/
-import CoreLean.Distance
-import CoreLean.BlockPartition
+module
+
+public import CoreLean.Distance
+public import CoreLean.BlockPartition
+
+@[expose] public section
 
 open Set
 

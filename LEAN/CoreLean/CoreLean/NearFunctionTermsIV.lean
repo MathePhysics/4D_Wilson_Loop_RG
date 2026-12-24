@@ -1,4 +1,8 @@
-import CoreLean.NearFunctionTerms
+module
+
+public import CoreLean.NearFunctionTerms
+
+@[expose] public section
 
 /-! # The terms of the near function at data which are small only near their sets
 

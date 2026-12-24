@@ -1,4 +1,10 @@
-import CoreLean.GridReal
+module
+
+public import CoreLean.LGStmt
+public import CoreLean.RealWalkFamiliesII
+public import CoreLean.GridParam
+
+@[expose] public section
 
 /-! # The walks of `G'` (`thm:walks`(iii)) under grid maps
 
@@ -77,11 +83,11 @@ theorem famTransport_walksIIIT :
       rw [map_smul, G.a0_eq]
   refine h.congr (fun j Φ => ContinuousLinearMap.ext fun f => ?_) (fun j Φ => ContinuousLinearMap.ext fun f => ?_)
   · simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.smul_apply, ContinuousLinearMap.id_apply,
-      LinearMap.coe_toContinuousLinearMap', LinearMap.smul_apply, supFac, diffSel, if_true, Module.End.mul_apply,
+      LinearMap.coe_toContinuousLinearMap', LinearMap.smul_apply, permSel_none, supFac, diffSel, if_true, Module.End.mul_apply,
       Module.End.one_apply, smul_smul, inv_mul_cancel₀ (G.a0sq_ne), one_smul]
   · have h0 : (((SequenceAverages.a0 G.T' : ℝ) : ℂ)) ^ 2 ≠ 0 := by rw [G.a0_eq]; exact G.a0sq_ne
     simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.smul_apply, ContinuousLinearMap.id_apply,
-      LinearMap.coe_toContinuousLinearMap', LinearMap.smul_apply, supFac, diffSel, if_true, Module.End.mul_apply,
+      LinearMap.coe_toContinuousLinearMap', LinearMap.smul_apply, permSel_none, supFac, diffSel, if_true, Module.End.mul_apply,
       Module.End.one_apply, smul_smul, inv_mul_cancel₀ h0, one_smul]
 
 end WGrid

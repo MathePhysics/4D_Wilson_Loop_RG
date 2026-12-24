@@ -1,6 +1,10 @@
-import CoreLean.RetainedComplexCurrentPlaquetteDifference
-import CoreLean.SpaceStability
-import CoreLean.CubeGaugeArith
+module
+
+public import CoreLean.RetainedComplexCurrentPlaquetteDifference
+public import CoreLean.SpaceStability
+public import CoreLean.CubeGaugeArith
+
+@[expose] public section
 
 /-! The local variation of the two factors in the curvature pairing. -/
 

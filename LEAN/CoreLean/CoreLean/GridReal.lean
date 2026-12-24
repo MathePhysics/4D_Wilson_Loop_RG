@@ -1,5 +1,14 @@
-import CoreLean.GridLG
-import CoreLean.RealWalkFamiliesII
+module
+
+public import CoreLean.RealWalkFamiliesII
+public import CoreLean.LGStmt
+public import CoreLean.UFW2b
+public import CoreLean.WilsonLoop.Core.SignedPermRelativeAverage
+public import CoreLean.WilsonLoop.Core.UnitGaugeFormSymm
+public import CoreLean.GridBox
+public import CoreLean.GridSupTFam
+
+@[expose] public section
 
 /-! # The real versions of families under grid maps
 
@@ -26,27 +35,31 @@ variable {N n : ℕ} {T T' : SeqDom} {hM : 12 ≤ T.L ^ T.mM} {hR : 12 * T.L ≤
 
 /-- **The conjugate of a quadruple agreeing with a transport agrees with the transport of the conjugate.** -/
 lemma GridMap.eqOn_conj (τ : GridMap T T' n X) {Y : Set (Site (SequenceAverages.N0 T))} (hY : Y ⊆ X)
-    {Φ : Quad T N} {Φ' : Quad T' N} (h : Φ'.EqOn (τ.transportQuad Y Φ) (τ.map '' Y)) :
-    Φ'.conj.EqOn (τ.transportQuad Y Φ.conj) (τ.map '' Y) := by
-  obtain ⟨h1, h2, h3⟩ := h
-  refine ⟨fun x hx => ?_, fun μ x hx hx' => ⟨?_, ?_⟩, fun μ ν x hx a b c => ?_⟩
+    {Φ : Quad T N} {Φ' : Quad T' N} (h : τ.QuadCorr Y Φ Φ') :
+    τ.QuadCorr Y Φ.conj Φ'.conj := by
+  obtain ⟨⟨h1, h2, h3⟩, hg⟩ := h
+  refine ⟨⟨fun x hx => ?_, fun μ x hx hx' => ⟨?_, ?_⟩, fun μ ν x hx a b c => ?_⟩, hg.imp id fun hg x hx => (hg x hx).conj⟩
   · obtain ⟨z, hz, rfl⟩ := hx
     show (Φ'.ψ (τ.map z)).conjTranspose = (τ.transportQuad Y Φ.conj).ψ (τ.map z)
     rw [h1 _ ⟨z, hz, rfl⟩, (τ.transportQuad_map Φ hz (hY hz)).2.2.1, (τ.transportQuad_map Φ.conj hz (hY hz)).2.2.1]
     rfl
   · obtain ⟨z, hz, rfl⟩ := hx
-    show (star (Φ'.U μ (τ.map z)))⁻¹ = (τ.transportQuad Y Φ.conj).U μ (τ.map z)
-    rw [(h2 μ _ ⟨z, hz, rfl⟩ hx').1, (τ.transportQuad_map Φ hz (hY hz)).1 μ,
+    obtain ⟨μ, rfl⟩ := τ.σ.surjective μ
+    show (star (Φ'.U (τ.σ μ) (τ.map z)))⁻¹ = (τ.transportQuad Y Φ.conj).U (τ.σ μ) (τ.map z)
+    rw [(h2 _ _ ⟨z, hz, rfl⟩ hx').1, (τ.transportQuad_map Φ hz (hY hz)).1 μ,
       (τ.transportQuad_map Φ.conj hz (hY hz)).1 μ]
     rfl
   · obtain ⟨z, hz, rfl⟩ := hx
-    show (Φ'.p μ (τ.map z)).conjTranspose = (τ.transportQuad Y Φ.conj).p μ (τ.map z)
-    rw [(h2 μ _ ⟨z, hz, rfl⟩ hx').2, (τ.transportQuad_map Φ hz (hY hz)).2.2.2 μ,
+    obtain ⟨μ, rfl⟩ := τ.σ.surjective μ
+    show (Φ'.p (τ.σ μ) (τ.map z)).conjTranspose = (τ.transportQuad Y Φ.conj).p (τ.σ μ) (τ.map z)
+    rw [(h2 _ _ ⟨z, hz, rfl⟩ hx').2, (τ.transportQuad_map Φ hz (hY hz)).2.2.2 μ,
       (τ.transportQuad_map Φ.conj hz (hY hz)).2.2.2 μ]
     rfl
   · obtain ⟨z, hz, rfl⟩ := hx
-    show (Φ'.K μ ν (τ.map z)).conjTranspose = (τ.transportQuad Y Φ.conj).K μ ν (τ.map z)
-    rw [h3 μ ν _ ⟨z, hz, rfl⟩ a b c, (τ.transportQuad_map Φ hz (hY hz)).2.1 μ ν,
+    obtain ⟨μ, rfl⟩ := τ.σ.surjective μ
+    obtain ⟨ν, rfl⟩ := τ.σ.surjective ν
+    show (Φ'.K (τ.σ μ) (τ.σ ν) (τ.map z)).conjTranspose = (τ.transportQuad Y Φ.conj).K (τ.σ μ) (τ.σ ν) (τ.map z)
+    rw [h3 _ _ _ ⟨z, hz, rfl⟩ a b c, (τ.transportQuad_map Φ hz (hY hz)).2.1 μ ν,
       (τ.transportQuad_map Φ.conj hz (hY hz)).2.1 μ ν]
     rfl
 

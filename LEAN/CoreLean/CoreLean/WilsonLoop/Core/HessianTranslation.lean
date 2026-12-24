@@ -1,5 +1,9 @@
-import CoreLean.SequenceOperators
-import CoreLean.WilsonLoop.Core.AverageTranslation
+module
+
+public import CoreLean.SequenceOperators
+public import CoreLean.WilsonLoop.Core.AverageTranslation
+
+@[expose] public section
 
 /-!
 # The differences and the Hessian commute with the translations, at every configuration

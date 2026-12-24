@@ -6,10 +6,14 @@ The proof does not use the series of `exp(ad B)`: with a projection `P` onto `V`
 the curve `g(t) = Q(e^{tB} X e^{-tB})` solves the linear equation `g' = Q ad_B g` with `g(0) = 0`,
 so it vanishes by the uniqueness of solutions of ordinary differential equations.
 -/
-import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
-import Mathlib.Analysis.ODE.ExistUnique
-import Mathlib.Analysis.LocallyConvex.AbsConvexOpen
-import CoreLean.Differences
+module
+
+public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+public import Mathlib.Analysis.ODE.ExistUnique
+public import Mathlib.Analysis.LocallyConvex.AbsConvexOpen
+public import CoreLean.Differences
+
+@[expose] public section
 
 open Matrix Complex
 open scoped Matrix.Norms.L2Operator

@@ -8,9 +8,13 @@ ball `‖·‖ ≤ R/2` (`norm_sub_le_of_ball`), and `‖F(A)‖ ≤ 2M‖A‖/R
 bound `‖B(c)‖ ≤ (2a_j/r_F)‖A‖_∞` and, with `B(c + e) = F_c(τ_eA)`, the second bound
 `‖B(c + e) - B(c)‖ ≤ (2a_j/r_F)‖τ_eA - A‖_∞` of `eq:near-data-differences` (`near_data_first`, `near_data_second`).
 -/
-import CoreLean.TacticBase
-import Mathlib.Analysis.CStarAlgebra.Classes
-import Mathlib.Analysis.Complex.Liouville
+module
+
+public import CoreLean.TacticBase
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.Complex.Liouville
+
+@[expose] public section
 
 open Complex Metric Set
 

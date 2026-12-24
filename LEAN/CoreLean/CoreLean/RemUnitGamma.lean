@@ -1,5 +1,9 @@
-import CoreLean.RemP
-import CoreLean.RAF16b
+module
+
+public import CoreLean.RemP
+public import CoreLean.RAF16b
+
+@[expose] public section
 
 /-! # `eq:unit-first-term` at the current: the first term of the unit form is `⟨H₁μ, ΓH₁μ⟩`
 

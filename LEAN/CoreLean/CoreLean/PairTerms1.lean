@@ -1,5 +1,9 @@
-import CoreLean.CubeCountTorus
-import Mathlib.Combinatorics.SimpleGraph.Connectivity.Subgraph
+module
+
+public import CoreLean.CubeCountTorus
+public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Subgraph
+
+@[expose] public section
 
 /-! # `lem:pair-terms`: the linear size of a connected union of cubes is at most the number of its cubes less one
 

@@ -1,5 +1,9 @@
-import CoreLean.RAF16a
-import CoreLean.RetainedFluctuationPropagatorReal
+module
+
+public import CoreLean.RAF16a
+public import CoreLean.RetainedFluctuationPropagatorReal
+
+@[expose] public section
 
 /-! # `prop:action-fluctuation`, RAF16b: `⟨𝒜₁, Γ𝔄⟩ = 0`
 

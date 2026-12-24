@@ -1,4 +1,8 @@
-import CoreLean.CubeCovOne
+module
+
+public import CoreLean.CubeCovOne
+
+@[expose] public section
 
 /-! # `prop:cube-gauge`, CG7c-a2: the constraint and the norm at the trivial configuration
 

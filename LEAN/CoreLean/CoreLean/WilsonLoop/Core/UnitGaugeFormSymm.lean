@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.Core.LatticeSymmSignedPerm
-import CoreLean.WilsonLoop.Core.MeanBaseChange
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.EquivGerm
+module
+
+public import CoreLean.WilsonLoop.Core.LatticeSymmSignedPerm
+public import CoreLean.WilsonLoop.Core.MeanBaseChange
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.EquivGerm
+
+@[expose] public section
 
 /-!
 # The transports of the blocks under the symmetries of the lattice

@@ -1,5 +1,9 @@
-import CoreLean.RetainedLinearisingPairFixedPoint
-import CoreLean.RetainedConstraintRemainderTaylor
+module
+
+public import CoreLean.RetainedLinearisingPairFixedPoint
+public import CoreLean.RetainedConstraintRemainderTaylor
+
+@[expose] public section
 
 /-! Weighted derivatives of the physical linearising fixed point. -/
 

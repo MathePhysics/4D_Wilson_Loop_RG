@@ -1,7 +1,11 @@
-import CoreLean.WilsonLoop.Core.EffectiveTerms
-import CoreLean.WilsonLoop.Core.Label
-import CoreLean.WilsonLoop.Core.SiteNeighbourhood
-import CoreLean.WilsonLoop.Core.StepSetting
+module
+
+public import CoreLean.WilsonLoop.Core.EffectiveTerms
+public import CoreLean.WilsonLoop.Core.Label
+public import CoreLean.WilsonLoop.Core.SiteNeighbourhood
+public import CoreLean.WilsonLoop.Core.StepSetting
+
+@[expose] public section
 
 /-!
 # The sets of a label which its boundary terms read

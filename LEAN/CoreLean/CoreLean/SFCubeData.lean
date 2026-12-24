@@ -7,7 +7,11 @@ minimiser" for the cubes of the partition of unity of `SFPartition.lean`, on the
 * `not_mem_two`, `mem_pred`, `mem_of_meets` (the remark after `def:walk-cubes`): the sites within `6Ma_j` of the centre
   of a cube of `𝒟_j` are not in `Ω_{j+2}`, are in `Ω_{j-1}`, and are in `Ω_j` if one of them is in `Ω_{j+1}`.
 -/
-import CoreLean.SFIMSBounds
+module
+
+public import CoreLean.SFIMSBounds
+
+@[expose] public section
 
 open Finset
 

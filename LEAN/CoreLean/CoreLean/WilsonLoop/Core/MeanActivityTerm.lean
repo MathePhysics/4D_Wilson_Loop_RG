@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.Core.ActivitySumFactors
-import CoreLean.WilsonLoop.Core.DataMean
-import CoreLean.WilsonLoop.Core.FluctuationPolymers
+module
+
+public import CoreLean.WilsonLoop.Core.ActivitySumFactors
+public import CoreLean.WilsonLoop.Core.DataMean
+public import CoreLean.WilsonLoop.Core.FluctuationPolymers
+
+@[expose] public section
 
 /-!
 # The terms of the activities with a mean — `lem:data-mean`(ii), (iii)

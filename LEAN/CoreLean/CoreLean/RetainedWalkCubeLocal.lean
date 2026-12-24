@@ -1,6 +1,10 @@
-import CoreLean.RetainedCubeSmallField
-import CoreLean.WalkDistance
-import CoreLean.WalkSmallThm
+module
+
+public import CoreLean.RetainedCubeSmallField
+public import CoreLean.WalkDistance
+public import CoreLean.WalkSmallThm
+
+@[expose] public section
 
 /-! Local scales, blocks and Dirichlet sites for the operators in clause (ii) of `lem:walk-cube`. -/
 

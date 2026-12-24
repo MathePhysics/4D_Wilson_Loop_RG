@@ -1,4 +1,8 @@
-import CoreLean.LP5a
+module
+
+public import CoreLean.LP5a
+
+@[expose] public section
 
 /-! # `lem:layer-pair`(v), LP5b: the moved configuration of a chart is holomorphic in `B`
 

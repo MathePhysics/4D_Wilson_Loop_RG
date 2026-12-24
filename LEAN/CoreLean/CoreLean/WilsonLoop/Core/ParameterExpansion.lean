@@ -1,4 +1,8 @@
-import CoreLean.ParameterExpansion
+module
+
+public import CoreLean.ParameterExpansion
+
+@[expose] public section
 
 /-!
 # The expansion in parameters on the open polydisc — Core `lem:parameter-expansion`

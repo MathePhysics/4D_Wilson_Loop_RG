@@ -12,8 +12,12 @@ operators `G_μ`, the norm of `𝖵` that of an inner product.
 * `wN`: the weighted `L²` norm on a finite set; `wN_add`, `wN_mono`, `wN_smul`: Minkowski, monotonicity, scaling.
 * `local_second`: (iv).
 -/
-import CoreLean.LocalSums
-import CoreLean.LocalDerivative
+module
+
+public import CoreLean.LocalSums
+public import CoreLean.LocalDerivative
+
+@[expose] public section
 
 open Finset
 open scoped RealInnerProductSpace Classical

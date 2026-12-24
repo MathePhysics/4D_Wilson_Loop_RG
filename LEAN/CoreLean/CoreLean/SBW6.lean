@@ -1,4 +1,8 @@
-import CoreLean.WalkClippedOperatorUnits
+module
+
+public import CoreLean.WalkClippedOperatorUnits
+
+@[expose] public section
 
 /-! # `lem:scalar-block-inverse-walks`: the local kernels are invertible at a configuration small on the cube
 

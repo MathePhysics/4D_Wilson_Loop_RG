@@ -9,7 +9,11 @@ direction `(0, b)` is holomorphic in `a` and bounded by `2M‖b‖/r` on the bal
 (`CauchyBanach.norm_fderiv_le`), and its difference with its value at `0` vanishes at `0`
 (`CauchyBanach.norm_le_of_zero`).
 -/
-import CoreLean.UnitRemainder
+module
+
+public import CoreLean.UnitRemainder
+
+@[expose] public section
 
 open Complex Metric Set
 

@@ -1,6 +1,10 @@
-import CoreLean.RetainedRegularPairSetting
-import CoreLean.RetainedCubeSmallField
-import CoreLean.RetainedLandauBox
+module
+
+public import CoreLean.RetainedRegularPairSetting
+public import CoreLean.RetainedCubeSmallField
+public import CoreLean.RetainedLandauBox
+
+@[expose] public section
 
 /-! The setting of the pair operators on a local small-field sequence. -/
 

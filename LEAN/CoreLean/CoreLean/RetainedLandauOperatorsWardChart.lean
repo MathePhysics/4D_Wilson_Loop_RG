@@ -1,5 +1,9 @@
-import CoreLean.RetainedLandauOperatorsGauge
-import CoreLean.WardTaylor
+module
+
+public import CoreLean.RetainedLandauOperatorsGauge
+public import CoreLean.WardTaylor
+
+@[expose] public section
 
 /-! Matrix charts for using the Ward identities at a nontrivial background. -/
 
@@ -16,7 +20,7 @@ local notation "BondIndex" => Fin 4 × Site n
 local notation "Chart" => BondIndex → Mat
 local notation "GLN" => Matˣ
 
-private def chartPlaquette (V : Config N n) (P : Chart) (i j : Fin 4) (x : Site n) : Mat :=
+def chartPlaquette (V : Config N n) (P : Chart) (i j : Fin 4) (x : Site n) : Mat :=
   let U (b : BondIndex) : Mat := P b * (V b.1 b.2 : Mat)
   U (i,x) * U (j,x + unit n i) * Ring.inverse (U (i,x + unit n j)) * Ring.inverse (U (j,x))
 
@@ -81,8 +85,8 @@ theorem retainedLandauChartAction_analytic (V : Config N n) :
   · simp only [h, ite_false]
     exact analyticAt_const
 
-private abbrev sourceLabel (b : BondIndex) : Sum BondIndex BondIndex := Sum.inl b
-private abbrev targetLabel (b : BondIndex) : Sum BondIndex BondIndex := Sum.inr b
+abbrev sourceLabel (b : BondIndex) : Sum BondIndex BondIndex := Sum.inl b
+abbrev targetLabel (b : BondIndex) : Sum BondIndex BondIndex := Sum.inr b
 
 /-- The endpoint generators in the relative chart, with the right
 generator transported by the background link. -/

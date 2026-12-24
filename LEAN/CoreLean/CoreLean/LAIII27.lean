@@ -1,6 +1,9 @@
-import CoreLean.LAIII14
-import CoreLean.LAIII17
-import CoreLean.LAConsGoodBg
+module
+
+public import CoreLean.LAIII17
+public import CoreLean.LAConsGoodBg
+
+@[expose] public section
 
 /-! # `prop:localised-action`(iii): the constituents of the first two kinds, grouped by their terms
 

@@ -1,12 +1,13 @@
-import CoreLean.LAIIF27
-import CoreLean.LAIIF16
-import CoreLean.LAPairDefEq3
-import CoreLean.LAIIF11
-import CoreLean.LARepMove
-import CoreLean.LARepQuadPush
-import CoreLean.LAKCube20
-import CoreLean.LARestrForms
-import CoreLean.LAIIF33
+module
+
+public import CoreLean.LARepMove
+public import CoreLean.LARestrForms
+public import CoreLean.LAKCube20
+public import CoreLean.LAPairDefEq3
+public import CoreLean.LAIIF27
+public import CoreLean.LARepQuadPush
+
+@[expose] public section
 
 /-! # The inputs of `eq:potentials-transported` at representatives and charts
 
@@ -195,7 +196,7 @@ lemma transportNL_mem_lieC {G : WGrid} {Gg : GaugeGroup N} (hG : Gg.LieInput)
   unfold transportN
   split_ifs
   · exact hA _ _
-  · exact zero_mem_lieC hG
+  · exact CoreLean.RetainedSmallField.SignedPerm.lieC_zero hG
 
 omit [NeZero N] in
 /-- A property of the values of `w` and of `1` holds at the values of the transported transformation. -/
@@ -211,7 +212,7 @@ logarithms in `i𝔤^c` (`grid_v_exp`, with the factor `1` in `G`). -/
 lemma goodConst_of_near {Gg : GaugeGroup N} (hG : Gg.LieInput) {w w' : Matˣ} {t : ℝ} (ht : 128 * t ≤ 1)
     (hw : ‖(w : Mat) - 1‖ ≤ t) (hw' : ‖(w' : Mat) - 1‖ ≤ t) (hl : (-Complex.I) • LogM (w : Mat) ∈ Gg.lieC)
     (hl' : (-Complex.I) • LogM (w' : Mat) ∈ Gg.lieC) : RetainedSmallField.GoodConst Gg (w'⁻¹ * w) := by
-  obtain ⟨μ, hμ, hμn, e⟩ := grid_v_exp hG (by linarith only [ht]) hw hw' hl hl'
+  obtain ⟨μ, hμ, hμn, e⟩ := CoreLean.RetainedSmallField.chart_v_exp hG (by linarith only [ht]) hw hw' hl hl'
   exact ⟨1, μ, Gg.carrier.one_mem, hμ, by linarith only [ht, hμn], by rw [one_mul]; exact e⟩
 
 omit [NeZero N] in
@@ -240,7 +241,7 @@ theorem centre_tildeNeg_map {G : WGrid} (hmM : G.S'.mM = G.S.mM) (hmn : G.S.mM +
     G.T.ef ⁻¹' tildeNeg G.T (piSide (S := G.T) G.S.mM G.n) k (centreYc G.S G.n G.mw G.hmw G.hC Y) ⊆ G.X := by
   have hYX := ySites_X hR.marg11
   have hpos : 0 < piSide (S := G.T) G.S.mM G.n := by
-    rw [piSide_eq_a0]; have := a0_pos' G.T; have := pow_pos G.T.Lpos (G.S.mM + G.n); positivity
+    rw [piSide_eq_a0]; have := CoreLean.SequenceAverages.a0_pos G.T; have := pow_pos G.T.Lpos (G.S.mM + G.n); positivity
   have hM : 0 < 2 * G.T.L ^ (G.T.mT + G.T.k - (G.S.mM + G.n)) := by have := G.T.Lpos; positivity
   have hp := ellT_eq_piSide G.T hmn
   have hA : G.T.ef ⁻¹' tildeNeg G.T (piSide (S := G.T) G.S.mM G.n) k (centreYc G.S G.n G.mw G.hmw G.hC Y) ⊆ G.X :=
@@ -270,14 +271,15 @@ theorem centre_tildeNeg_map {G : WGrid} (hmM : G.S'.mM = G.S.mM) (hmn : G.S.mM +
 theorem quadCorr_crit {G : WGrid} {Gg : GaugeGroup N} (hG : Gg.LieInput) {W : Set (Site (SequenceAverages.N0 G.T))}
     (hW : W ⊆ G.X) {W' : Set (Site (SequenceAverages.N0 G.T'))} (hW' : W' = G.τ.map '' W)
     (C : Config N (SequenceAverages.N0 G.T))
-    (hbox : ∀ x ∈ W, ∀ w : Fin 4 → ℤ, (∀ i, |w i| ≤ 4) → ofs x w ∈ G.X) :
-    G.QuadCorr (Quad.move C ((0 : Form1 N (SequenceAverages.N0 G.T)), (0 : Form2 N (SequenceAverages.N0 G.T)),
+    (hbox : ∀ x ∈ W, ∀ w : Fin 4 → ℤ, (∀ i, |w i| ≤ 4) → ofs x w ∈ G.X)
+    {W₀ : Set (Tor (ellT G.T.L G.T.mT))} (hg : G.BgGood W₀ C) :
+    G.QuadCorr W₀ (Quad.move C ((0 : Form1 N (SequenceAverages.N0 G.T)), (0 : Form2 N (SequenceAverages.N0 G.T)),
         (0 : Form0 N (SequenceAverages.N0 G.T)), RetainedUnit.critP G.T hG W C))
       (Quad.move (G.cfgT C) ((0 : Form1 N (SequenceAverages.N0 G.T')), (0 : Form2 N (SequenceAverages.N0 G.T')),
         (0 : Form0 N (SequenceAverages.N0 G.T')), RetainedUnit.critP G.T' hG W' (G.cfgT C))) := by
   subst hW'
   rw [critQuad_move, critQuad_move]
-  intro x hx
+  refine ⟨fun x hx => ?_, hg⟩
   exact ⟨fun μ => cfgT_map C hx μ, fun μ ν => rfl, rfl, fun μ => critP_map hG hW C (G.cfgT C)
     (fun y hy w hw => ⟨hbox y hy w hw, fun ν => cfgT_map C (hbox y hy w hw) ν⟩) hx μ⟩
 
@@ -291,10 +293,12 @@ theorem quadCorrR_rep {G : WGrid} {X : Set (Tor (ellT G.T.L G.T.mT))} {X' : Set 
     {U' : SupportedConfig G.S' (fineSet G.S' X') N} {A'₂ : XBonds G.S' X' → Mat}
     {K' : Form2 N (SequenceAverages.N0 G.T')} {ψ' : Form0 N (SequenceAverages.N0 G.T')}
     {p' : Form1 N (SequenceAverages.N0 G.T')} (hU' : U' = (pairPush hXX hXX' r).1)
-    (hK' : K' = fun μ ν => G.τ.transport (fineSet G.T X) 0 (K μ ν)) (hψ' : ψ' = G.τ.transport (fineSet G.T X) 0 ψ)
-    (hp' : p' = fun μ => G.τ.transport (fineSet G.T X) 0 (p μ))
-    (hrep' : ∀ b, (pairPush hXX hXX' q).1 b = expU ((Complex.I * PairConcrete.aC G.S') • A'₂ b) * U' b) :
-    G.QuadCorrR (fineSet G.T X)
+    (hK' : K' = fun μ ν => G.τ.transport (fineSet G.T X) 0 (K (G.τ.σ.symm μ) (G.τ.σ.symm ν))) (hψ' : ψ' = G.τ.transport (fineSet G.T X) 0 ψ)
+    (hp' : p' = fun μ => G.τ.transport (fineSet G.T X) 0 (p (G.τ.σ.symm μ)))
+    (hrep' : ∀ b, (pairPush hXX hXX' q).1 b = expU ((Complex.I * PairConcrete.aC G.S') • A'₂ b) * U' b)
+    {W₀ : Set (Tor (ellT G.T.L G.T.mT))} (hg : G.BgGood W₀ (Quad.move (S := G.T) (supportedConfigValue G.S (fineSet G.S X) r.1)
+      (formValue G.S X A'₁, K, ψ, (repQuad G.S G.n G.mw G.hmw G.hC q r.1 K ψ p).p)).U) :
+    G.QuadCorrR W₀ (fineSet G.T X)
       (Quad.move (S := G.T) (supportedConfigValue G.S (fineSet G.S X) r.1)
         (formValue G.S X A'₁, K, ψ, (repQuad G.S G.n G.mw G.hmw G.hC q r.1 K ψ p).p))
       (Quad.move (S := G.T') (supportedConfigValue G.S' (fineSet G.S' X') U')
@@ -305,16 +309,17 @@ theorem quadCorrR_rep {G : WGrid} {X : Set (Tor (ellT G.T.L G.T.mT))} {X' : Set 
       repQuad G.S G.n G.mw G.hmw G.hC q r.1 K ψ p :=
     (repQuad_eq_move G.S G.n G.mw G.hmw G.hC q r.1 A'₁ hrep K ψ p).symm
   have e2 : Quad.move (S := G.T') (supportedConfigValue G.S' (fineSet G.S' X') (pairPush hXX hXX' r).1)
-      (formValue G.S' X' A'₂, (fun μ ν => G.τ.transport (fineSet G.T X) 0 (K μ ν)), G.τ.transport (fineSet G.T X) 0 ψ,
+      (formValue G.S' X' A'₂, (fun μ ν => G.τ.transport (fineSet G.T X) 0 (K (G.τ.σ.symm μ) (G.τ.σ.symm ν))), G.τ.transport (fineSet G.T X) 0 ψ,
         (repQuad G.S' G.n G.mw G.hmw' G.hC' (pairPush hXX hXX' q) (pairPush hXX hXX' r).1
-          (fun μ ν => G.τ.transport (fineSet G.T X) 0 (K μ ν)) (G.τ.transport (fineSet G.T X) 0 ψ)
-          (fun μ => G.τ.transport (fineSet G.T X) 0 (p μ))).p) =
+          (fun μ ν => G.τ.transport (fineSet G.T X) 0 (K (G.τ.σ.symm μ) (G.τ.σ.symm ν))) (G.τ.transport (fineSet G.T X) 0 ψ)
+          (fun μ => G.τ.transport (fineSet G.T X) 0 (p (G.τ.σ.symm μ)))).p) =
       repQuad G.S' G.n G.mw G.hmw' G.hC' (pairPush hXX hXX' q) (pairPush hXX hXX' r).1
-        (fun μ ν => G.τ.transport (fineSet G.T X) 0 (K μ ν)) (G.τ.transport (fineSet G.T X) 0 ψ)
-        (fun μ => G.τ.transport (fineSet G.T X) 0 (p μ)) :=
+        (fun μ ν => G.τ.transport (fineSet G.T X) 0 (K (G.τ.σ.symm μ) (G.τ.σ.symm ν))) (G.τ.transport (fineSet G.T X) 0 ψ)
+        (fun μ => G.τ.transport (fineSet G.T X) 0 (p (G.τ.σ.symm μ))) :=
     (repQuad_eq_move G.S' G.n G.mw G.hmw' G.hC' (pairPush hXX hXX' q) _ A'₂ hrep' _ _ _).symm
-  rw [e1, e2]
-  intro x hx
+  rw [e1] at hg ⊢
+  rw [e2]
+  refine ⟨fun x hx => ?_, hg⟩
   obtain ⟨h1, h2, h3⟩ := repQuad_push hXX hXX' q r K ψ p hx
   exact ⟨h1, fun hR => ⟨(h2 hR).1, (h2 hR).2, h3⟩⟩
 

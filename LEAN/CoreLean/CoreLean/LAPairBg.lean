@@ -1,6 +1,10 @@
-import CoreLean.LAPairTwoStep
-import CoreLean.LAPairQY
-import CoreLean.LAPairK3
+module
+
+public import CoreLean.LAPairQY
+public import CoreLean.LAPairK3
+public import CoreLean.LAPairTwoStep
+
+@[expose] public section
 
 /-! # The potential at the restriction of the background
 

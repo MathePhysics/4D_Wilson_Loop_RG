@@ -11,8 +11,12 @@
   the core's: on each block the Poincaré inequality (`DiscretePoincare.block_ineq`, with the constant `n²` for the
   core's `2n²`), and the sum over the blocks, which partition the lattice and whose bonds are bonds of the lattice.
 -/
-import CoreLean.SequenceOperators
-import CoreLean.SmallFieldBlocks
+module
+
+public import CoreLean.SequenceOperators
+public import CoreLean.SmallFieldBlocks
+
+@[expose] public section
 
 open Finset
 open scoped Classical

@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.NormDet
-import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.Determinant
-import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.FiberIntegral
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.NormDet
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.Determinant
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.FiberIntegral
+
+@[expose] public section
 
 /-!
 # Fibre measures on inner product spaces: the factor `det(T T^*)^{-1/2}`
@@ -49,7 +53,7 @@ variable {E F G : Type*}
 
 /-- The right inverse `T^* (T T^*)^{-1}` of `T`; for `T` surjective, its range is orthogonal to
 `ker T`. -/
-private def adjointRightInverse (T : E →ₗ[ℝ] F) : F →ₗ[ℝ] E :=
+def adjointRightInverse (T : E →ₗ[ℝ] F) : F →ₗ[ℝ] E :=
   T.adjoint ∘ₗ Ring.inverse (T ∘ₗ T.adjoint)
 
 private theorem comp_ringInverse_apply (hT : Surjective T) (y : F) :

@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.Core.ParameterCoefficientHolomorphy
-import CoreLean.WilsonLoop.Core.ParameterCoefficientProd
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.Schwarz
+module
+
+public import CoreLean.WilsonLoop.Core.ParameterCoefficientHolomorphy
+public import CoreLean.WilsonLoop.Core.ParameterCoefficientProd
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.Schwarz
+
+@[expose] public section
 
 /-!
 # The coefficients of the expansion in parameters: Cauchy and Schwarz on closed polydiscs

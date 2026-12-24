@@ -1,4 +1,8 @@
-import CoreLean.ActionSymbolZero
+module
+
+public import CoreLean.ActionSymbolZero
+
+@[expose] public section
 
 /-! # Moments from the expansion of the transform along a line
 

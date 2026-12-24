@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.Core.SiteSets
+module
+
+public import CoreLean.WilsonLoop.Core.SiteSets
+
+@[expose] public section
 
 /-!
 # The scales of a run and the grids of the steps

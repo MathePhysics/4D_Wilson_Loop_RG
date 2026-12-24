@@ -12,8 +12,12 @@ coordinates of a point relative to it are `t_μ(n) = ε(n_μ - n₀_μ)`, and `Q
   `χ(· + εe_μ)` with the constant `9/2` (`chiL_lip`); the supports (`chiL_supp`, `dfw_chiL_supp`, `dbw_dfw_chiL_supp`,
   `psi_supp`) for `ε ≤ 1/3`.
 -/
-import CoreLean.InteriorCutoff
-import CoreLean.BlockPartition
+module
+
+public import CoreLean.InteriorCutoff
+public import CoreLean.BlockPartition
+
+@[expose] public section
 
 open Finset
 

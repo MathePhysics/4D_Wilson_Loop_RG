@@ -1,7 +1,11 @@
-import CoreLean.CubeGaugeStatement
-import CoreLean.CubeObjects
-import CoreLean.RetainedLandauDivergenceStatement
-import CoreLean.P3S1
+module
+
+public import CoreLean.CubeGaugeStatement
+public import CoreLean.CubeObjects
+public import CoreLean.RetainedLandauDivergenceStatement
+public import CoreLean.P3S1
+
+@[expose] public section
 
 /-! # `prop:cube-gauge`: the statement with the gauge of a cube chart
 

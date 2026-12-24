@@ -1,4 +1,8 @@
-import CoreLean.CubeBlockCharts
+module
+
+public import CoreLean.CubeBlockCharts
+
+@[expose] public section
 
 /-! # `prop:cube-gauge`, CG10a: the smallness conditions from `M(α'₀ + α'₁) ≤ c₁₁`
 

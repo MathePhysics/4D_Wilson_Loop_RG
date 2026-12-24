@@ -1,4 +1,8 @@
-import CoreLean.ParamFieldL
+module
+
+public import CoreLean.ParamFieldL
+
+@[expose] public section
 
 /-!
 # `prop:parameter-field`(viii): the transpose of `H₀(s)`

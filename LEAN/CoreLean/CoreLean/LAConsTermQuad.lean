@@ -1,4 +1,8 @@
-import CoreLean.RemCubeTermQuad
+module
+
+public import CoreLean.RemCubeTermQuad
+
+@[expose] public section
 
 /-! # The terms of the constituents are holomorphic at the quadruples of a family
 

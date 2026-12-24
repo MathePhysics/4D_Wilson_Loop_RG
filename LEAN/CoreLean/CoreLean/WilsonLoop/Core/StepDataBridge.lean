@@ -1,7 +1,11 @@
-import CoreLean.RetainedUnitLinearisingStep
-import CoreLean.WilsonLoop.Core.MeanChainsRegular
-import CoreLean.WilsonLoop.Core.TorusProblemBridge
-import CoreLean.WilsonLoop.Core.StepUnitFormSetting
+module
+
+public import CoreLean.RetainedUnitLinearisingStep
+public import CoreLean.WilsonLoop.Core.MeanChainsRegular
+public import CoreLean.WilsonLoop.Core.TorusProblemBridge
+public import CoreLean.WilsonLoop.Core.StepUnitFormSetting
+
+@[expose] public section
 
 /-!
 # Our setting of a step as upstream's step — upstream's data of a step, the coordinate setting

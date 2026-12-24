@@ -1,4 +1,8 @@
-import CoreLean.WalkVectorDirichletHolderFrame
+module
+
+public import CoreLean.WalkVectorDirichletHolderFrame
+
+@[expose] public section
 
 /-! The clipped small-field estimate for a cutoff signed gradient. -/
 

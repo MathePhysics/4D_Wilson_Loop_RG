@@ -1,6 +1,10 @@
-import BakerCampbellHausdorff.LogExp
-import Mathlib.Analysis.Analytic.Composition
-import Mathlib.Analysis.Analytic.Constructions
+module
+
+public import BakerCampbellHausdorff.LogExp
+public import Mathlib.Analysis.Analytic.Composition
+public import Mathlib.Analysis.Analytic.Constructions
+
+@[expose] public section
 
 /-!
 # The logarithm of an analytic function near `1`

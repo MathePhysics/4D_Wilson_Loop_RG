@@ -4,7 +4,11 @@
 Part 2 of the declarations of `RelativeAverageKernels`, which imports all parts; the parts are a linear chain in the
 original order.
 -/
-import CoreLean.RelativeAverageKernelsCount
+module
+
+public import CoreLean.RelativeAverageKernelsCount
+
+@[expose] public section
 
 open Matrix NormedSpace Filter Topology Metric
 open scoped Matrix.Norms.L2Operator
@@ -128,7 +132,7 @@ theorem kernel_step1 (h : ℕ) :
         hpl (A' l) hA X
       have hq := norm_Q0L_lines (h := h) (hU l) y ρ X
       have hR := restrict_le_sum_box (nl := nl) (μ := μ) (hn l) (base l) hx q0 q1 X
-      have hxl := lat_succ_le hx
+      have hxl := CoreLean.AxialStraightLattice.lat_le hx
       have hlines : ∑ xp : Pts h, ∑ j ∈ Finset.range (2 * h + 1),
           ‖X ρ (ofs y (offP h xp) + j • unit (nn l) ρ)‖ =
           ∑ xp : Pts h, ∑ j ∈ Finset.range (2 * h + 1), f (x + Lz h ^ l • (offP h xp + (j : ℤ) • Pi.single ρ 1)) ρ := by

@@ -1,4 +1,8 @@
-import CoreLean.LIIb
+module
+
+public import CoreLean.LIIb
+
+@[expose] public section
 
 /-! # `lem:layer-pair`(ii), LIIc: the contraction of the correction map, and the uniqueness of its fixed point
 
@@ -25,48 +29,9 @@ local notation "Forms[" S "]" => Form1 N (SequenceAverages.N0 S)
 local notation "Coarse[" S "]" => BPt S → Mat
 local notation "logUnit" => fun W : Matˣ => LogM (W : Mat)
 
-lemma u_correctionBound_neg_sub (S : SeqDom) (U₀ : Cfg[S]) {f g : Scalars[S]}
-    {A B : ℝ} (hA : 0 ≤ A) (hB : 0 ≤ B)
-    (hf : GaugeCorrectionBound S U₀ f A) (hg : GaugeCorrectionBound S U₀ g B) :
-    GaugeCorrectionBound S U₀ (-f - g) (A + B) := by
-  have hu := (correctionDiamondMap_norm_le_iff S U₀ f hA).mpr hf
-  have hv := (correctionDiamondMap_norm_le_iff S U₀ g hB).mpr hg
-  apply (correctionDiamondMap_norm_le_iff S U₀ _ (add_nonneg hA hB)).mp
-  rw [map_sub, map_neg]
-  exact (norm_sub_le _ _).trans (by rw [norm_neg]; exact add_le_add hu hv)
-
 lemma u_correctionBound_le (S : SeqDom) (U₀ : Cfg[S]) {f : Scalars[S]} {r t : ℝ}
     (h : GaugeCorrectionBound S U₀ f r) (hrt : r ≤ t) : GaugeCorrectionBound S U₀ f t :=
   ⟨fun x => (h.1 x).trans hrt, fun μ x => (h.2.1 μ x).trans hrt, fun x => (h.2.2 x).trans hrt⟩
-
-lemma u_correctionSource_add (S : SeqDom) (f g : Scalars[S]) {a b : ℝ}
-    (hf : ∀ x, vectorBlockSpacing S x ^ 2 * ‖f x‖ ≤ a)
-    (hg : ∀ x, vectorBlockSpacing S x ^ 2 * ‖g x‖ ≤ b) (x : Fine[S]) :
-    vectorBlockSpacing S x ^ 2 * ‖(f + g) x‖ ≤ a + b := by
-  change vectorBlockSpacing S x ^ 2 * ‖f x + g x‖ ≤ _
-  refine (mul_le_mul_of_nonneg_left (norm_add_le _ _) (sq_nonneg _)).trans ?_
-  rw [mul_add]
-  exact add_le_add (hf x) (hg x)
-
-lemma u_correctionSource_sub (S : SeqDom) (f g : Scalars[S]) {a b : ℝ}
-    (hf : ∀ x, vectorBlockSpacing S x ^ 2 * ‖f x‖ ≤ a)
-    (hg : ∀ x, vectorBlockSpacing S x ^ 2 * ‖g x‖ ≤ b) (x : Fine[S]) :
-    vectorBlockSpacing S x ^ 2 * ‖(f - g) x‖ ≤ a + b := by
-  change vectorBlockSpacing S x ^ 2 * ‖f x - g x‖ ≤ _
-  refine (mul_le_mul_of_nonneg_left (norm_sub_le _ _) (sq_nonneg _)).trans ?_
-  rw [mul_add]
-  exact add_le_add (hf x) (hg x)
-
-lemma u_correctionLap_mem_lie {S : SeqDom} {G : GaugeGroup N} (hG : G.LieInput)
-    (U₀ : Cfg[S]) (hU : LatticeKappa.IsGField G U₀) (lam : Scalars[S]) (hLam : ∀ x, lam x ∈ G.lie) :
-    ∀ x, Lap (aC S) U₀ lam x ∈ G.lie := by
-  have hGrad (μ : Fin 4) (x : Fine[S]) : D0 (aC S) U₀ lam μ x ∈ G.lie := by
-    change (a0 S : ℂ)⁻¹ •
-      (Ad (U₀ μ x) (lam (x + unit (SequenceAverages.N0 S) μ)) - lam x) ∈ G.lie
-    rw [← Complex.ofReal_inv, sub_eq_add_neg]
-    exact G.smul_mem_lie (hG.add_mem _
-      (GaugeGroup.Ad_mem_lie (hU μ x) (hLam _)) _ (G.neg_mem_lie (hLam x))) _
-  exact BlockFormDirichlet.LayerBump.divergence_mem_lie S hG U₀ hU (D0 (aC S) U₀ lam) hGrad
 
 /-- **The ½-Lipschitz estimate of the correction map** (from `gaugeCorrectionAssembly_with_residual`). -/
 theorem correction_contraction (S : SeqDom) {G : GaugeGroup N} (hG : G.LieInput)
@@ -129,8 +94,8 @@ theorem correction_contraction (S : SeqDom) {G : GaugeGroup N} (hG : G.LieInput)
       (hvb : GaugeCorrectionBound S U₀ v r) (x : Fine[S]) : source v x ∈ G.lie := by
     have hA' := correctedField_mem_lie S U₀ A₁ v hβs hRsmall hA hvb hG hU hLieA hv.2
     have hD' := BlockFormDirichlet.LayerBump.divergence_mem_lie S hG U₀ hU _ hA' x
-    have hLv := u_correctionLap_mem_lie hG U₀ hU v hv.2 x
-    have hLH := u_correctionLap_mem_lie hG U₀ hU (H (Y₂ v)) (hHreal v hv hvb).2 x
+    have hLv := CoreLean.RetainedGauge.correctionLap_mem_lie hG U₀ hU v hv.2 x
+    have hLH := CoreLean.RetainedGauge.correctionLap_mem_lie hG U₀ hU (H (Y₂ v)) (hHreal v hv hvb).2 x
     have hZv : Z v x ∈ G.lie := by
       change (Ds1 (aC S) U₀ (correctedField S U₀ A₁ v) x -
         Ds1 (aC S) U₀ A₁ x - Lap (aC S) U₀ v x) ∈ G.lie
@@ -163,7 +128,7 @@ theorem correction_contraction (S : SeqDom) {G : GaugeGroup N} (hG : G.LieInput)
       abel
     have hW : ∀ x, vectorBlockSpacing S x ^ 2 * ‖(source v - source w) x‖ ≤ A_Z + A_H := by
       rw [hSrcDiff]
-      exact u_correctionSource_sub S _ _ hZ' hHd.2.2
+      exact CoreLean.RetainedGauge.correctionSource_sub S _ _ hZ' hHd.2.2
     have hg (x : Fine[S]) : (source v - source w) x ∈ G.lieC :=
       (G.lieCSubmodule hG).sub_mem (G.lie_subset_lieC (hSrcReal v hv hvb x))
         (G.lie_subset_lieC (hSrcReal w hw hwb x))
@@ -173,7 +138,7 @@ theorem correction_contraction (S : SeqDom) {G : GaugeGroup N} (hG : G.LieInput)
       rw [F.map_sub (source v) (source w)]
       abel
     rw [hPhi]
-    have hBound := u_correctionBound_neg_sub S U₀
+    have hBound := CoreLean.RetainedGauge.correctionBound_neg_sub S U₀
       (f := H (Y₂ v) - H (Y₂ w)) (g := F (source v - source w)) hAH (by positivity) hHd hFd
     apply u_correctionBound_le S U₀ hBound
     have hAHle : A_H ≤ C_H * (8 * C * (B + 2 * r) * δ) := by dsimp only [A_H]; gcongr

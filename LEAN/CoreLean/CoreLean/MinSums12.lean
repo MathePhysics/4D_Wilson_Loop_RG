@@ -1,5 +1,9 @@
-import CoreLean.MinSums11
-import CoreLean.MinSums3
+module
+
+public import CoreLean.MinSums11
+public import CoreLean.MinSums3
+
+@[expose] public section
 
 /-! # `lem:minimal-sums`: the statement
 

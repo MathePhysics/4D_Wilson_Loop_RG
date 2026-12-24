@@ -1,5 +1,9 @@
-import CoreLean.RemIndex
-import CoreLean.ParamZUniv
+module
+
+public import CoreLean.RemIndex
+public import CoreLean.ParamZUniv
+
+@[expose] public section
 
 /-! # The cube of the domain in the union of a gauge-fixing or Jacobian term (F599)
 

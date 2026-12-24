@@ -1,6 +1,10 @@
-import CoreLean.CovGaugeCharts
-import CoreLean.CovGaugeChain
-import CoreLean.CubeBlockClause
+module
+
+public import CoreLean.CovGaugeCharts
+public import CoreLean.CovGaugeChain
+public import CoreLean.CubeBlockClause
+
+@[expose] public section
 
 /-! # `lem:covariant-gauge`, CVG3: the part (iii)
 

@@ -1,5 +1,9 @@
-import CoreLean.P3B22b
-import CoreLean.CurrentRemainder
+module
+
+public import CoreLean.P3B22b
+public import CoreLean.CurrentRemainder
+
+@[expose] public section
 
 /-! # `lem:layer-pair`(i), P3B22c: the current of `𝐔^Y` at the bonds of `Y^{∼-1}`
 
@@ -202,7 +206,7 @@ theorem layerPair_critical_current (G : GaugeGroup N) (hG : G.LieInput) (hGc : I
     unfold vectorBlockSpacing; rw [hsc1]; rfl
   have hax : a ≤ vectorBlockSpacing TY x := hvbx ▸ min_le_left _ _
   have hax1 : a ≤ vectorBlockSpacing TY (x + unit _ μ) := hvbx1 ▸ min_le_right _ _
-  have ha0a : a0 S ≤ a := le_min (a0_le_vectorBlockSpacing S _) (a0_le_vectorBlockSpacing S _)
+  have ha0a : a0 S ≤ a := le_min (CoreLean.RetainedGauge.a0_le_correctionSpacing S _) (CoreLean.RetainedGauge.a0_le_correctionSpacing S _)
   have hapos : 0 < a := lt_of_lt_of_le ha0 ha0a
   have hnear (z : Site (SequenceAverages.N0 S))
       (hz : dist (S.ef z) (S.ef x) ≤ a0 S ∨ dist (S.ef z) (S.ef (x + unit _ μ)) ≤ a0 S) :

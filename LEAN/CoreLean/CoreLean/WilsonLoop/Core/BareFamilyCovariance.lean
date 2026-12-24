@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.BareFibreIntegrand
-import CoreLean.WilsonLoop.Core.TranslationCovariance
+module
+
+public import CoreLean.WilsonLoop.Core.BareFibreIntegrand
+public import CoreLean.WilsonLoop.Core.TranslationCovariance
+
+@[expose] public section
 
 /-!
 # The families of the bare torus are covariant under all the translations

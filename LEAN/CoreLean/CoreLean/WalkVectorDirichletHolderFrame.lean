@@ -1,5 +1,9 @@
-import CoreLean.WalkVectorDirichletHolderValue
-import CoreLean.WalkUnitsHS
+module
+
+public import CoreLean.WalkVectorDirichletHolderValue
+public import CoreLean.WalkUnitsHS
+
+@[expose] public section
 
 /-! The retained-domain geometry needed to compare transported gradient moduli. -/
 

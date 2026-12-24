@@ -1,5 +1,9 @@
-import CoreLean.LATransBound
-import CoreLean.SmallPlaquettes
+module
+
+public import CoreLean.SmallPlaquettes
+public import CoreLean.LATransBound
+
+@[expose] public section
 
 /-! # The size of a function at a gauge transform with values in `G`
 

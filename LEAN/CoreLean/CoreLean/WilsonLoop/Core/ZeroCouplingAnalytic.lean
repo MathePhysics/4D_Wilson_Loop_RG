@@ -1,8 +1,12 @@
-import CoreLean.WilsonLoop.Core.BackgroundFieldAnalytic
-import CoreLean.WilsonLoop.Core.UnitConfigAnalytic
-import CoreLean.WilsonLoop.Core.UnitFormAnalytic
-import CoreLean.WilsonLoop.Core.ZeroCouplingStep
-import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.Analytic
+module
+
+public import CoreLean.WilsonLoop.Core.BackgroundFieldAnalytic
+public import CoreLean.WilsonLoop.Core.UnitConfigAnalytic
+public import CoreLean.WilsonLoop.Core.UnitFormAnalytic
+public import CoreLean.WilsonLoop.Core.ZeroCouplingStep
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.Analytic
+
+@[expose] public section
 
 /-!
 # The functionals `B ↦ log Z^{(j)}(U_{j+1}(e^{iB}))` of the levels are analytic at `B = 0`

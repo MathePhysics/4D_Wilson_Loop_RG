@@ -1,5 +1,9 @@
-import CoreLean.LACritQuad
-import CoreLean.RetainedRegularTerms
+module
+
+public import CoreLean.RetainedRegularTerms
+public import CoreLean.LACritQuad
+
+@[expose] public section
 
 /-! # The restrictions of the critical pairs of two real parts to a cube
 

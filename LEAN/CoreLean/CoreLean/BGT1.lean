@@ -1,7 +1,11 @@
-import CoreLean.BGA5
-import CoreLean.RegMem7
-import CoreLean.LCM6
-import CoreLean.DT1
+module
+
+public import CoreLean.BGA5
+public import CoreLean.RegMem7
+public import CoreLean.LCM6
+public import CoreLean.DT1
+
+@[expose] public section
 
 /-! # `lem:background-terms`: the background in the spaces of the old terms
 
@@ -44,7 +48,7 @@ theorem baseFieldBounds_of_regular_on {G : GaugeGroup N} (hG : G.LieInput) (S : 
   refine ⟨fun μ ν x hP => ?_, fun μ x hx hx' _ => ?_⟩
   · by_cases hμν : μ = ν
     · subst hμν
-      rw [LatticePaths.plaq_self, Units.val_one, sub_self, RegularAverages.hs_zero']
+      rw [LatticePaths.plaq_self, Units.val_one, sub_self, CoreLean.SupportCont.hs_zero]
       have := Lattices.sp_pos S.Lpos (k := S.k) j
       positivity
     exact (hreg.2 j hj).1 μ ν x hμν ⟨hP.1.2, hP.2.1.2, hP.2.2.1.2, hP.2.2.2.2⟩

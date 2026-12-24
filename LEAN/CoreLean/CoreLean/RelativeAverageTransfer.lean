@@ -7,7 +7,11 @@ depend only on the values `𝐔_ν(y + v)`, `aA_ν(y + v)` on the positive bonds
 values of the functions on the torus of size `4h + 2` at the base point `0`, applied to the transported data
 (`relAvg_reference`).
 -/
-import CoreLean.RelativeAverageBox
+module
+
+public import CoreLean.RelativeAverageBox
+
+@[expose] public section
 
 open Matrix NormedSpace
 

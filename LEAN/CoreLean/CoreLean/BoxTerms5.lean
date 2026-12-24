@@ -1,5 +1,9 @@
-import CoreLean.BoxTerms4
-import CoreLean.NearDataSecond
+module
+
+public import CoreLean.BoxTerms4
+public import CoreLean.NearDataSecond
+
+@[expose] public section
 
 /-! # `lem:box-terms`(iii): the derivative of `𝓡`
 

@@ -1,6 +1,9 @@
-import CoreLean.LAParamFieldTransport
-import CoreLean.ParamZUniv
-import CoreLean.GridMW2
+module
+
+public import CoreLean.ParamZUniv
+public import CoreLean.LASrcTransport
+
+@[expose] public section
 
 /-! # The rows of a set deep inside `X̂` lie near cubes at which the configurations correspond
 
@@ -43,7 +46,9 @@ theorem rows_cubeOK {Z : Set (Tor (ellT G.T.L G.T.mT))} {U : Config N (SequenceA
     {U' : Config N (SequenceAverages.N0 G.T')}
     (hmarg : ∀ x : Site (SequenceAverages.N0 G.T), G.T.ef x ∈ Z → ∀ z : Site (SequenceAverages.N0 G.T),
       (∀ i, |(z i - x i).valMinAbs| ≤ 11 * ((G.S.L ^ (G.mw + G.n) : ℕ) : ℤ)) → z ∈ G.X)
-    (hU : ∀ z ∈ G.X, ∀ μ, z + CoreLean.unit _ μ ∈ G.X → U' μ (G.τ.map z) = U μ z) :
+    (hU : ∀ z ∈ G.X, ∀ μ, z + CoreLean.unit _ μ ∈ G.X → U' (G.τ.σ μ) (G.τ.map z) = U μ z)
+    (hg : G.τ.σ = 1 ∨ ∀ x : Site (SequenceAverages.N0 G.T), G.T.ef x ∈ Z → ∀ z : Site (SequenceAverages.N0 G.T),
+      (∀ i, |(z i - x i).valMinAbs| ≤ 11 * ((G.S.L ^ (G.mw + G.n) : ℕ) : ℤ)) → SGoodC G.T U z (G.T.toDomSeq.sc z + 1)) :
     ∀ c : retainedTripleSetRows (S := G.T) Z, ∃ q, G.CubeOK U U' q ∧ G.NearB q c.val := by
   intro c
   set x := initialFine G.T c.val with hx
@@ -62,8 +67,7 @@ theorem rows_cubeOK {Z : Set (Tor (ellT G.T.L G.T.mT))} {U : Config N (SequenceA
     simp only [zero_add, Nat.cast_one, one_mul] at h1 h2
     rw [abs_le]; constructor <;> omega
   -- `□̃⁹` lies in `X̂`
-  have hsub : enl q 9 ⊆ G.X := fun z hz => by
-    refine hmarg x hxZ z fun i => ?_
+  have hnear : ∀ z ∈ enl q 9, ∀ i, |(z i - x i).valMinAbs| ≤ 11 * ((G.S.L ^ (G.mw + G.n) : ℕ) : ℤ) := fun z hz i => by
     rw [mem_enl_iff_vma] at hz
     obtain ⟨h1, h2⟩ := hz i
     rw [hP] at h1 h2
@@ -72,8 +76,10 @@ theorem rows_cubeOK {Z : Set (Tor (ellT G.T.L G.T.mT))} {U : Config N (SequenceA
       rw [abs_le]; constructor <;> omega
     have := abs_vma_sub_le (x i) (ciSite q i) (z i)
     linarith only [this, hzc, hxc i, hPn]
+  have hsub : enl q 9 ⊆ G.X := fun z hz => hmarg x hxZ z (hnear z hz)
   have hok : G.CubeOK U U' q :=
-    G.cubeOK_of_region U U' q hq hsub fun z hz μ hzμ => hU z (hsub hz) μ (hsub hzμ)
+    G.cubeOK_of_region U U' q hq hsub (fun z hz μ hzμ => hU z (hsub hz) μ (hsub hzμ))
+      (hg.imp_right fun h z hz => (h x hxZ z (hnear z hz)).on)
   refine ⟨q, hok, G.lbond_scale_near hok c.val fun i => ?_, fun i => ?_⟩
   · linarith only [hxc i, hP0]
   · linarith only [hxc i, hP0]

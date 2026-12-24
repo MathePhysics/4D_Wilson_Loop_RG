@@ -1,6 +1,10 @@
-import CoreLean.PropagatorsCorComplete
-import CoreLean.PropagatorsCorArith
-import CoreLean.RetainedWalkSmall
+module
+
+public import CoreLean.PropagatorsCorComplete
+public import CoreLean.PropagatorsCorArith
+public import CoreLean.RetainedWalkSmall
+
+@[expose] public section
 
 /-! The parameter choices of the corollary on general sequences of domains. -/
 

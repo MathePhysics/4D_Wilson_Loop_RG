@@ -1,5 +1,9 @@
-import CoreLean.RegionalAverageInputs
-import CoreLean.RegionalAverageConsequences
+module
+
+public import CoreLean.RegionalAverageInputs
+public import CoreLean.RegionalAverageConsequences
+
+@[expose] public section
 
 /-! The row chart from scaled local plaquettes and the actual relative field. -/
 
@@ -60,7 +64,7 @@ theorem regional_average_levels_zero (G : GaugeGroup N) (S : SeqDom) (U : Cfg[S]
   refine ⟨fun x => ?_,fun l hl => (Nat.not_lt_zero l hl).elim,
     ⟨⟨RelativeAverage.RegionalLevelData.zero _ μ _ e,fun l hl => (Nat.not_lt_zero l hl).elim,
       fun l hl => (Nat.not_lt_zero l hl).elim⟩⟩⟩
-  simp only [Wlev,RelativeAverage.WB,_root_.inv_one,Ad_one']
+  simp only [Wlev,RelativeAverage.WB,_root_.inv_one,CoreLean.Ad_one]
   exact ⟨one_mem _,fun Z => ⟨by linarith [norm_nonneg Z],by linarith [norm_nonneg Z]⟩⟩
 
 /-- The regional level data, principal logarithm charts, and transport

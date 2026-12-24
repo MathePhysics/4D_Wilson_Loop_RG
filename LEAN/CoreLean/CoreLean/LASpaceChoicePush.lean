@@ -1,5 +1,10 @@
-import CoreLean.LASpaceChart
-import CoreLean.LACoverBoxMap
+module
+
+public import CoreLean.LASpaceChart
+public import CoreLean.LAPairRepMap
+public import CoreLean.LACoverBoxMap
+
+@[expose] public section
 
 /-! # The datum `SpaceChoice` of the transported pair
 
@@ -82,7 +87,7 @@ theorem spaceChoice_push {GG : GaugeGroup N} {hG : GG.LieInput} {Q : PairSetting
   set r : PairOn (N := N) G.T X := (c.Ux, c.A'X) with hr
   have hrU := fun x (hx : x ∈ G.X) μ => pairConfig_push hXX hXX' r hx μ
   have hU : ∀ μ y, y ∈ bondsOf (fineSet G.T X) μ →
-      pairConfig G.T' (pairPush hXX hXX' r) μ (G.τ.map y) = pairConfig G.T r μ y := fun μ y hy => hrU y (hXX hy.1) μ
+      pairConfig G.T' (pairPush hXX hXX' r) (G.τ.σ μ) (G.τ.map y) = pairConfig G.T r μ y := fun μ y hy => hrU y (hXX hy.1) μ
   -- the representative
   have hrep := pairSpaceRep_push hβ hC hC' hXc hXc' hXX hXX' hNj hNj' q r c.rep
     (boxes_push hC hC' hXc hXc' hXX hXX' hw' hwo hwN' hlat hside hU Q.Br Q'.Br α₀ hBr c.rep.real_boxes)
@@ -95,17 +100,17 @@ theorem spaceChoice_push {GG : GaugeGroup N} {hG : GG.LieInput} {Q : PairSetting
     hNj hNj' α₀ (U := pairConfig G.T r) (U' := pairConfig G.T' (pairPush hXX hXX' r))
     (J := formValue G.T X q.2) (J' := formValue G.T' X' (pairPush hXX hXX' q).2)
     (K := c.K) (ψ := c.ψ) (p := c.p)
-    (K' := fun μ ν => G.τ.transport (fineSet G.T X) 0 (c.K μ ν)) (ψ' := G.τ.transport (fineSet G.T X) 0 c.ψ)
-    (p' := fun μ => G.τ.transport (fineSet G.T X) 0 (c.p μ))
+    (K' := fun μ ν => G.τ.transport (fineSet G.T X) 0 (c.K (G.τ.σ.symm μ) (G.τ.σ.symm ν))) (ψ' := G.τ.transport (fineSet G.T X) 0 c.ψ)
+    (p' := fun μ => G.τ.transport (fineSet G.T X) 0 (c.p (G.τ.σ.symm μ)))
     (fun μ y hy => by subst hXc; exact hU μ y hy)
     (fun μ y hy => by subst hXc hXc'; exact formValue_push hXX hXX' q (hXX hy.1.1) μ)
-    (fun μ ν y hy => by subst hXc; exact G.τ.transport_map 0 _ hy (hXX hy))
+    (fun μ ν y hy => by subst hXc; beta_reduce; rw [Equiv.symm_apply_apply, Equiv.symm_apply_apply]; exact G.τ.transport_map 0 _ hy (hXX hy))
     (fun y hy => by subst hXc; exact G.τ.transport_map 0 _ hy (hXX hy))
-    (fun μ y hy => by subst hXc; exact G.τ.transport_map 0 _ hy.1.1 (hXX hy.1.1))
+    (fun μ y hy => by subst hXc; beta_reduce; rw [Equiv.symm_apply_apply]; exact G.τ.transport_map 0 _ hy.1.1 (hXX hy.1.1))
     (by subst hXc; exact divForms_toT c.div)
   rw [← hβ, ← hXc'] at hdiv
   exact spaceChoice_of_parts Q' G.hn' hmc' hRS' hYΩ' (pairPush hXX hXX' q) α₀ α₁ (pairPush hXX hXX' r).1
-    (pairPush hXX hXX' r).2 hrep hboxesG _ _ _ (divForms_toS' hdiv) (fun μ ν y => transport_skew G.τ _ c.skew μ ν y) hne'
+    (pairPush hXX hXX' r).2 hrep hboxesG _ _ _ (divForms_toS' hdiv) (fun μ ν y => transport_skew G.τ _ c.skew _ _ y) hne'
 
 end WGrid
 

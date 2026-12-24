@@ -1,4 +1,8 @@
-import CoreLean.PropagatorsCorScalarWeighted
+module
+
+public import CoreLean.PropagatorsCorScalarWeighted
+
+@[expose] public section
 
 /-! Weighted value and first-derivative estimates for the retained vector inverse. -/
 

@@ -1,7 +1,11 @@
-import CoreLean.RetainedCriticalTransformReal
-import CoreLean.RetainedVariationalRepresentative
-import CoreLean.RetainedVariationalFibre
-import CoreLean.RetainedLandauConstraintIdentity
+module
+
+public import CoreLean.RetainedCriticalTransformReal
+public import CoreLean.RetainedVariationalRepresentative
+public import CoreLean.RetainedVariationalFibre
+public import CoreLean.RetainedLandauConstraintIdentity
+
+@[expose] public section
 
 /-! The real remainder and the fixed-data representative on a single
 uniform small chart. -/

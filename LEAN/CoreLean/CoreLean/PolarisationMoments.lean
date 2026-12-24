@@ -9,8 +9,12 @@ coordinate when that coordinate occurs an odd number of times (the signed permut
 occurs once vanish by a reflection, the others depend only on the pattern of the indices, and the cyclic relation gives
 `A + 2B = 0` and `3D = 0`.
 -/
-import CoreLean.TacticBase
-import Mathlib.Algebra.Order.Archimedean.Real.Basic
+module
+
+public import CoreLean.TacticBase
+public import Mathlib.Algebra.Order.Archimedean.Real.Basic
+
+@[expose] public section
 
 noncomputable section
 

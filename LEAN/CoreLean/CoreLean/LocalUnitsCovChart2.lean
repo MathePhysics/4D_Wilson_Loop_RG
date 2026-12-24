@@ -1,4 +1,8 @@
-import CoreLean.LocalUnitsCovChart
+module
+
+public import CoreLean.LocalUnitsCovChart
+
+@[expose] public section
 
 /-! # `thm:propagators`(iii) for the Dirichlet operators with the cone conditions at both configurations
 

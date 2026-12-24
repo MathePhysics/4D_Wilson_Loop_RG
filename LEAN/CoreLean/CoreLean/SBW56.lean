@@ -1,4 +1,8 @@
-import CoreLean.SBW55
+module
+
+public import CoreLean.SBW55
+
+@[expose] public section
 
 /-! # `lem:scalar-block-inverse-walks`: the block inverse as `C₀ + C₀Σ_{n≥1}R_C^n`
 

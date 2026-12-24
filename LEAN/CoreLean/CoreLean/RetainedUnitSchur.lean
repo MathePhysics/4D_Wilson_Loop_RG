@@ -13,7 +13,11 @@ Cauchy–Schwarz and by `lem:block-interpolation` (`BlockInterp.block_interpolat
 `N⁴m(p,q)²` with `m(p,q) = (k(p,q) + k(q,p))/2`, and the sum over the pairs is bounded by the rows and
 the columns of `k`.
 -/
-import CoreLean.WalkBlockInterp
+module
+
+public import CoreLean.WalkBlockInterp
+
+@[expose] public section
 
 open Matrix Complex
 open scoped Matrix.Norms.L2Operator

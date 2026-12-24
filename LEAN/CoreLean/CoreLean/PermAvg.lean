@@ -1,4 +1,8 @@
-import CoreLean.PermDeltaS
+module
+
+public import CoreLean.PermDeltaS
+
+@[expose] public section
 
 /-! # The multiscale averages under the coordinate permutations
 

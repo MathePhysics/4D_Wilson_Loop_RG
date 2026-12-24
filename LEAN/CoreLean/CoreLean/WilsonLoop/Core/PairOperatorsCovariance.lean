@@ -1,7 +1,11 @@
-import CoreLean.RetainedVariationalProblem
-import CoreLean.WilsonLoop.Core.GaugeActionEquiv
-import CoreLean.WilsonLoop.Core.PairOperatorsTransport
-import CoreLean.WilsonLoop.Core.SequenceAveragesCovariance
+module
+
+public import CoreLean.RetainedVariationalProblem
+public import CoreLean.WilsonLoop.Core.GaugeActionEquiv
+public import CoreLean.WilsonLoop.Core.PairOperatorsTransport
+public import CoreLean.WilsonLoop.Core.SequenceAveragesCovariance
+
+@[expose] public section
 
 /-!
 # Gauge covariance of the operators of a pair: `thm:propagators`(iii) for `def:landau-operators`

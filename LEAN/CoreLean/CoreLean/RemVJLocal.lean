@@ -1,6 +1,10 @@
-import CoreLean.RemTermLocal
-import CoreLean.RemUnionCube
-import CoreLean.RemRowsLocal
+module
+
+public import CoreLean.RemTermLocal
+public import CoreLean.RemUnionCube
+public import CoreLean.RemRowsLocal
+
+@[expose] public section
 
 /-! # `𝐕_J(Y)` depends on the quadruple and on `A` on `Y` only
 

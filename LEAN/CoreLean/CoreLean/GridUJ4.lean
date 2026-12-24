@@ -1,4 +1,9 @@
-import CoreLean.GridUJ3
+module
+
+public import CoreLean.GridMW2
+public import CoreLean.GridUJ3
+
+@[expose] public section
 
 /-! # The family of the currents `𝒥_κ` of `lem:unit-second-entry` under grid maps
 
@@ -46,14 +51,14 @@ theorem famTransport_jTerm (hL5 : 2 ≤ hS G.T) {RW : ℕ} {I I' : Type*} {ω : 
       (fun ι Φ => jTerm G.mw G.hmw' G.hC' (ω' ι) (K' ι) Φ) := by
   obtain ⟨e, he⟩ := hT
   let a : {ι // (ω ι).double.X ⊆ G.X} ≃ {ι // (ω ι).X ⊆ G.X} :=
-    Equiv.subtypeEquivRight fun ι => by rw [RWalk.double_X]
+    Equiv.subtypeEquivRight fun ι => by rw [CoreLean.WalkFamilies.RWalk.double_X]
   let a' : {ι' // (ω' ι').double.X ⊆ G.τ.map '' G.X} ≃ {ι' // (ω' ι').X ⊆ G.τ.map '' G.X} :=
-    Equiv.subtypeEquivRight fun ι => by rw [RWalk.double_X]
+    Equiv.subtypeEquivRight fun ι => by rw [CoreLean.WalkFamilies.RWalk.double_X]
   refine ⟨(a.trans e).trans a'.symm, fun ι => ⟨walkImage_double (he (a ι)).1, fun Φ Φ' hΦ hE f => ?_⟩⟩
   obtain ⟨hW₀, hK⟩ := he (a ι)
   have hW : WalkImage G.τ G.hk (ω ι.1) (ω' (e (a ι)).1) := hW₀
   have hXι : (ω ι.1).X ⊆ G.X := (a ι).2
-  rw [RWalk.double_X] at hΦ hE
+  rw [CoreLean.WalkFamilies.RWalk.double_X] at hΦ hE
   show jTerm G.mw G.hmw' G.hC' (ω' (e (a ι)).1) (K' (e (a ι)).1) Φ' (G.transportD f) =
     G.transportD (jTerm G.mw G.hmw G.hC (ω ι.1) (K ι.1) Φ f)
   -- the cubes of the walk are good
@@ -72,12 +77,13 @@ theorem famTransport_jTerm (hL5 : 2 ≤ hS G.T) {RW : ℕ} {I I' : Type*} {ω : 
   -- `CubeOK` at the first cube
   have hωX : enl (ω ι.1).first.1 9 ⊆ (ω ι.1).X := fun x hx => hsubf (enl_mono _ (by omega) hx)
   have hok : G.CubeOK Φ.U Φ'.U (ω ι.1).first.1 := by
-    refine G.cubeOK_of_region Φ.U Φ'.U _ hgf.1 hgf.2 fun z hz μ hzμ => ?_
+    refine G.cubeOK_of_region Φ.U Φ'.U _ hgf.1 hgf.2 (fun z hz μ hzμ => ?_)
+      (hE.2.imp id fun hg z hz => hg z (hωX hz))
     have hz1 := hωX hz
     have hz2 := hωX hzμ
     have hzX := hXι hz1
     have hzX' := hXι hz2
-    have h1 := hE.2.1 μ (G.τ.map z) ⟨z, hz1, rfl⟩
+    have h1 := hE.1.2.1 (G.τ.σ μ) (G.τ.map z) ⟨z, hz1, rfl⟩
       (by rw [← G.τ.map_add_unit G.N3 G.N3' μ hzX hzX']; exact ⟨_, hz2, rfl⟩)
     rw [h1.1, (G.τ.transportQuad_map Φ hz1 hzX).1 μ]
   -- the datum of the current

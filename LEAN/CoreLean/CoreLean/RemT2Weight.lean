@@ -1,4 +1,8 @@
-import CoreLean.RemBracket
+module
+
+public import CoreLean.RemBracket
+
+@[expose] public section
 
 /-! # `T₂E_g = −½⟨A, C^*Δ^{(n)}CA⟩` and `E_g − T₂E_g = g⁻²·gBracket(gCA)`
 

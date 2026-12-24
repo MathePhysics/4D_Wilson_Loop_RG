@@ -1,6 +1,10 @@
-import CoreLean.LR1
-import CoreLean.SA1c
-import CoreLean.ShortestPaths
+module
+
+public import CoreLean.LR1
+public import CoreLean.SA1c
+public import CoreLean.ShortestPaths
+
+@[expose] public section
 
 /-! # `lem:restriction`, LR2: the shortest paths of the Hölder numbers run in their boxes
 

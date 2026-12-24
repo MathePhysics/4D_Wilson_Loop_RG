@@ -1,6 +1,10 @@
-import CoreLean.RetainedUnitLatticeFinal
-import CoreLean.RetainedUnitCovariance
-import CoreLean.MatrixInverseDecay
+module
+
+public import CoreLean.RetainedUnitLatticeFinal
+public import CoreLean.RetainedUnitCovariance
+public import CoreLean.MatrixInverseDecay
+
+@[expose] public section
 
 /-! # `thm:unit-lattice`(ii): the coercivity of the matrix of the form and the decay of the covariance
 

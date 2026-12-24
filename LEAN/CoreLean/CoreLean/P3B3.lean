@@ -1,6 +1,10 @@
-import CoreLean.P3B2
-import CoreLean.RetainedAdmissiblePairComplete
-import CoreLean.RetainedSupportAxialLocality
+module
+
+public import CoreLean.P3B2
+public import CoreLean.RetainedAdmissiblePairComplete
+public import CoreLean.RetainedSupportAxialLocality
+
+@[expose] public section
 
 /-! # `lem:layer-pair`(i), P3B3: the minimal configuration in the axial gauge on a support
 

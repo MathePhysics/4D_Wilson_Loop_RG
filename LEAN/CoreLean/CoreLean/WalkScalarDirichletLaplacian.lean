@@ -1,4 +1,8 @@
-import CoreLean.WalkScalarDirichletFirstSup
+module
+
+public import CoreLean.WalkScalarDirichletFirstSup
+
+@[expose] public section
 
 /-! Pointwise Laplacians of the retained scalar walk factors. -/
 
@@ -134,7 +138,7 @@ theorem scalar_dirichlet_factor_lap_sup (U : Config N (SequenceAverages.N0 S))
     rw [hG]
     exact (congrArg (fun g => Lap 1 U g x) (FL_gauge (T := T) D U V u F.inverse_cov h f)).trans
       (Lap_gauge_at U V u x
-        (fun i => ⟨hbond i x (mem_nearD_of_mem hD_x), hbond i _ (mem_nearD_sub hD_x i)⟩) _)
+        (fun i => ⟨hbond i x (mem_nearD_of_mem hD_x), hbond i _ (CoreLean.SFBounds.sub_unit_mem_nearD hD_x i)⟩) _)
   obtain ⟨hCv, hCg⟩ := consts_nonneg (N := N) F.estimate
   have hCu : Cu2 T N δ α m₁ m₂ (T.toDomSeq.sc y) ≤ Cuw2 S S N δ α C₁ C₂ := by
     rw [hsy]

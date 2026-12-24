@@ -1,4 +1,8 @@
-import CoreLean.MW2d
+module
+
+public import CoreLean.MW2d
+
+@[expose] public section
 
 /-! # `lem:minimiser-walks`(iv): the entries of `Δ^{(2)}_w`
 

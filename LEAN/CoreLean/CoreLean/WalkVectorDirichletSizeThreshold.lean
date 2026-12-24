@@ -1,4 +1,8 @@
-import CoreLean.SequencesTorus
+module
+
+public import CoreLean.SequencesTorus
+
+@[expose] public section
 
 /-! Uniform geometric size and spacing thresholds for the walk estimates. -/
 

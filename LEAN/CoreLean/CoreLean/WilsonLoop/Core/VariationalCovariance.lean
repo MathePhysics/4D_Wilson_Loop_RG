@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.AverageCovariance
-import CoreLean.WilsonLoop.Core.CubeTest
+module
+
+public import CoreLean.WilsonLoop.Core.AverageCovariance
+public import CoreLean.WilsonLoop.Core.CubeTest
+
+@[expose] public section
 
 /-!
 # The gauge covariance of the variational problem and of the plaquette test

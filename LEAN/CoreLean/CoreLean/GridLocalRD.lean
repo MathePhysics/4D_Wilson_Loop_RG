@@ -1,6 +1,11 @@
-import CoreLean.GridLocalQ
-import CoreLean.SFOpBridge
-import CoreLean.GridGcube
+module
+
+public import CoreLean.SFOpBridge
+public import CoreLean.GridScalarFam
+public import CoreLean.WilsonLoop.Core.SignedPermRelativeAverage
+public import CoreLean.WilsonLoop.Proof.LatticeInvariance
+
+@[expose] public section
 
 /-! # The scalar Green function `G'` of the local sequences under grid maps
 
@@ -114,8 +119,9 @@ theorem Gp_cube_map {N : ℕ} [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (�
       Rd * eta T.L T.k)
     (hRR : ∀ j', j' ≤ (q.1 : ℕ) + 1 →
       2 * (Blocks.half T.L j' : ℤ) + (radW (SequenceAverages.hS T) j' : ℤ) + 1 ≤ (R : ℤ))
+    (hscT : ∀ z, ((cubeSpec T e m' r hme heM q.1 hj (cubeC hM hR (q := q))).toSeqDom).toDomSeq.sc z ≤ T.toDomSeq.sc z)
     (hbig : ∀ w : Fin 4 → ℤ, (∀ i, |w i| ≤ (Rd : ℤ) + R) →
-      ofs (ciSite q) w ∈ X ∧ ∀ μ, U' μ (τ.map (ofs (ciSite q) w)) = U μ (ofs (ciSite q) w))
+      ofs (ciSite q) w ∈ X ∧ τ.CorrAt U U' (ofs (ciSite q) w))
     (hN : 4 * ((Rd : ℤ) + R) < (SequenceAverages.N0 T : ℤ))
     (hN' : 4 * ((Rd : ℤ) + R) < (SequenceAverages.N0 T' : ℤ))
     (g : Site (SequenceAverages.N0 T) → Matrix (Fin N) (Fin N) ℂ) :
@@ -155,7 +161,7 @@ theorem Gp_cube_map {N : ℕ} [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (�
   rw [ha]
   congr 1
   have hboxx : ∀ w : Fin 4 → ℤ, (∀ i, |w i| ≤ (R : ℤ)) → ofs x w ∈ X ∧
-      ∀ μ, U' μ (τ.map (ofs x w)) = U μ (ofs x w) := fun w hw => by
+      τ.CorrAt U U' (ofs x w) := fun w hw => by
     have e : ofs x w = ofs (ciSite q) ((fun μ => (x μ - ciSite q μ).valMinAbs) + w) := by
       conv_lhs => rw [ofs_vma (ciSite q) x]
       rw [ofs_ofs]
@@ -165,7 +171,7 @@ theorem Gp_cube_map {N : ℕ} [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (�
     have := hox i
     have := hw i
     exact (abs_add_le _ _).trans (by omega)
-  exact local_DeltaS_pt_gen τ hk hL _ _ U U' _ _ hxX hsc (by omega) R hboxx
+  exact local_DeltaS_pt_gen τ hk hL _ _ U U' _ _ hxX hsc (by omega) R hscT hboxx
     (fun w hw => τ.transportL_piF0 hG _ v (hboxx w hw).1) (hRR _ hscj) (by omega) (by omega)
 
 

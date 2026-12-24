@@ -1,4 +1,8 @@
-import CoreLean.RetainedConstraintRemainderBounds
+module
+
+public import CoreLean.RetainedConstraintRemainderBounds
+
+@[expose] public section
 
 /-! Weighted trace estimates of the retained constraint derivatives for the triple. -/
 

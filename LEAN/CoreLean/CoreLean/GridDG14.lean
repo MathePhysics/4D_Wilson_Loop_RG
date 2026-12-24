@@ -1,4 +1,9 @@
-import CoreLean.GridDG13
+module
+
+public import CoreLean.GridDG5
+public import CoreLean.GridDG13
+
+@[expose] public section
 
 /-! # `lem:derived-grid-maps`, DG6e: the bounds of the supported fields
 
@@ -60,11 +65,11 @@ theorem fieldBounds_iff [NeZero N] {Gg : GaugeGroup N} (hG : Gg.LieInput)
     RetainedBaseFieldBounds (S := minimalSeq G.T m₁ mc Z m hm hmc) hG W (supportedConfigValue (minimalSeq G.T m₁ mc Z m hm hmc) W U) α ↔
       RetainedBaseFieldBounds (S := minimalSeq G.T' m₁ mc Z' m hm' hmc') hG (G.τ.map '' W)
         (supportedConfigValue (minimalSeq G.T' m₁ mc Z' m hm' hmc') (G.τ.map '' W) (G.pushSupp hW U)) α := by
-  have hA4 : ∀ x ∈ G.X, AgreeOn (supportedConfigValue G.T W U)
+  have hA4 : ∀ x ∈ G.X, AgreeP G.τ.σ (supportedConfigValue G.T W U)
       (supportedConfigValue G.T' (G.τ.map '' W) (G.pushSupp hW U)) x (G.τ.map x) 4 := fun x hx =>
     G.supported_agree hW U _ (fun μ y hy => G.scv_push hW U hy) hx
       (by have := G.N0_gt.1; omega) (by have := G.N0_gt.2; omega)
-  have hA4A : ∀ x ∈ G.X, AgreeOn (supportedConfigValue (minimalSeq G.T m₁ mc Z m hm hmc) W U)
+  have hA4A : ∀ x ∈ G.X, AgreeP G.τ.σ (supportedConfigValue (minimalSeq G.T m₁ mc Z m hm hmc) W U)
       (supportedConfigValue (minimalSeq G.T' m₁ mc Z' m hm' hmc') (G.τ.map '' W) (G.pushSupp hW U)) x (G.τ.map x) 4 := hA4
   have ha0 : SequenceAverages.a0 (minimalSeq G.T' m₁ mc Z' m hm' hmc') =
       SequenceAverages.a0 (minimalSeq G.T m₁ mc Z m hm hmc) := by
@@ -79,46 +84,51 @@ theorem fieldBounds_iff [NeZero N] {Gg : GaugeGroup N} (hG : Gg.LieInput)
   have himg := G.image_inter_Ω hm hm' hmc hmc' Z Z' hW hΩ hΩX
   -- the bonds of `W ∩ Ω_j` at `x` and of `τW ∩ Ω'_j` at `τx`
   have hend : ∀ j μ {x}, x ∈ W → (x + unit _ μ ∈ W ∩ (minimalSeq G.T m₁ mc Z m hm hmc).toDomSeq.Ω j ↔
-      G.τ.map x + unit _ μ ∈ G.τ.map '' W ∩ (minimalSeq G.T' m₁ mc Z' m hm' hmc').toDomSeq.Ω j) := by
+      G.τ.map x + unit _ (G.τ.σ μ) ∈ G.τ.map '' W ∩ (minimalSeq G.T' m₁ mc Z' m hm' hmc').toDomSeq.Ω j) := by
     intro j μ x hxW
     rw [← himg]
-    have e : ∀ {M : ℕ} [NeZero M] (y : Site M), y + unit M μ = ofs y (Pi.single μ 1) := fun y => by
-      have := ofs_add_single y 0 μ 1
+    have e : ∀ {M : ℕ} [NeZero M] (κ : Fin 4) (y : Site M), y + unit M κ = ofs y (Pi.single κ 1) := fun κ y => by
+      have := ofs_add_single y 0 κ 1
       rwa [zero_add, GridMaps.ofs_zero, one_smul, eq_comm] at this
     have hsi : ∀ i, |(Pi.single μ (1 : ℤ) : Fin 4 → ℤ) i| ≤ 3 := fun i => by
       by_cases h : i = μ
       · subst h; simp
       · simp [Pi.single_eq_of_ne h]
-    rw [e, e]
+    rw [e μ, e (G.τ.σ μ), ← single_comp_symm G.τ.σ μ 1]
     exact G.ofs_mem_iff3 (hWΩ j) (hW hxW) _ hsi
   -- the six plaquettes
   have hsix : ∀ μ {x}, x ∈ G.X → (SupportCont.Six (PlaqIn W) μ x ↔
-      SupportCont.Six (PlaqIn (G.τ.map '' W)) μ (G.τ.map x)) := by
+      SupportCont.Six (PlaqIn (G.τ.map '' W)) (G.τ.σ μ) (G.τ.map x)) := by
     intro μ x hx
     have hm1 : ∀ ν (i : Fin 4), |(Pi.single ν (-1 : ℤ) : Fin 4 → ℤ) i| ≤ 1 := fun ν i => by
       by_cases h : i = ν
       · subst h; simp
       · simp [Pi.single_eq_of_ne h]
     unfold SupportCont.Six
-    refine forall_congr' fun ν => imp_congr_right fun _ => ?_
-    rw [sub_unit_eq_ofs, sub_unit_eq_ofs, G.plaqIn_map hW hx, G.plaqIn_ofs_map hW hx (hm1 ν)]
+    refine Iff.trans (forall_congr' fun ν => ?_) (G.τ.σ.forall_congr_right (q := fun ν => ν ≠ G.τ.σ μ →
+      PlaqIn (G.τ.map '' W) ν (G.τ.σ μ) (G.τ.map x) ∧ PlaqIn (G.τ.map '' W) ν (G.τ.σ μ) (G.τ.map x - unit _ ν)))
+    refine imp_congr G.τ.σ.injective.ne_iff.symm ?_
+    rw [sub_unit_eq_ofs, sub_unit_eq_ofs, G.plaqIn_map hW hx, G.plaqIn_ofs_map hW hx (hm1 ν), single_comp_symm]
   unfold RetainedBaseFieldBounds
   constructor
   · intro h j hj
     obtain ⟨hpl, hcur⟩ := h j (by rw [← hk]; exact hj)
-    refine ⟨fun μ ν x' hx' => ?_, fun μ x' hx'1 hx'2 hs => ?_⟩
-    · have hx0 : x' ∈ G.τ.map '' (W ∩ (minimalSeq G.T m₁ mc Z m hm hmc).toDomSeq.Ω j) := by
+    refine ⟨fun μ' ν' x' hx' => ?_, fun μ' x' hx'1 hx'2 hs => ?_⟩
+    · obtain ⟨μ, rfl⟩ := G.τ.σ.surjective μ'
+      obtain ⟨ν, rfl⟩ := G.τ.σ.surjective ν'
+      have hx0 : x' ∈ G.τ.map '' (W ∩ (minimalSeq G.T m₁ mc Z m hm hmc).toDomSeq.Ω j) := by
         rw [himg]; exact hx'.1
       obtain ⟨x, hxW, rfl⟩ := hx0
       have hp : PlaqIn (W ∩ (minimalSeq G.T m₁ mc Z m hm hmc).toDomSeq.Ω j) μ ν x :=
         (G.plaqIn_map (hWΩ j) (hW hxW.1) μ ν).2 (by rw [himg]; exact hx')
-      rw [plaq_agree ((hA4A x (hW hxW.1)).mono (by norm_num)) μ ν, ha0, hsp]
+      rw [plaq_agreeP ((hA4A x (hW hxW.1)).mono (by norm_num)) μ ν, ha0, hsp]
       exact hpl μ ν x hp
     · have hx0 : x' ∈ G.τ.map '' (W ∩ (minimalSeq G.T m₁ mc Z m hm hmc).toDomSeq.Ω j) := by
         rw [himg]; exact hx'1
+      obtain ⟨μ, rfl⟩ := G.τ.σ.surjective μ'
       obtain ⟨x, hxW, rfl⟩ := hx0
       have hb := hcur μ x hxW ((hend j μ hxW.1).2 hx'2) ((hsix μ (hW hxW.1)).2 hs)
-      rw [ha0, hsp, current_agree hG _ (hA4A x (hW hxW.1)) μ]
+      rw [ha0, hsp, current_agreeP hG _ (hA4A x (hW hxW.1)) μ]
       exact hb
   · intro h j hj
     obtain ⟨hpl, hcur⟩ := h j (by rw [hk]; exact hj)
@@ -126,12 +136,12 @@ theorem fieldBounds_iff [NeZero N] {Gg : GaugeGroup N} (hG : Gg.LieInput)
     · have hxX : x ∈ G.X := hWΩ j hx.1
       have hp := (G.plaqIn_map (hWΩ j) hxX μ ν).1 hx
       rw [himg] at hp
-      have hb := hpl μ ν _ hp
-      rw [plaq_agree ((hA4A x hxX).mono (by norm_num)) μ ν, ha0, hsp] at hb
+      have hb := hpl (G.τ.σ μ) (G.τ.σ ν) _ hp
+      rw [plaq_agreeP ((hA4A x hxX).mono (by norm_num)) μ ν, ha0, hsp] at hb
       exact hb
-    · have hb := hcur μ (G.τ.map x) ((himg j) ▸ ⟨x, hx1, rfl⟩) ((hend j μ hx1.1).1 hx2)
+    · have hb := hcur (G.τ.σ μ) (G.τ.map x) ((himg j) ▸ ⟨x, hx1, rfl⟩) ((hend j μ hx1.1).1 hx2)
         ((hsix μ (hW hx1.1)).1 hs)
-      rw [ha0, hsp, current_agree hG _ (hA4A x (hW hx1.1)) μ] at hb
+      rw [ha0, hsp, current_agreeP hG _ (hA4A x (hW hx1.1)) μ] at hb
       exact hb
 
 end WGrid

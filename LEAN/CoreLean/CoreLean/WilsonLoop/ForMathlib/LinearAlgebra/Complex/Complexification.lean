@@ -1,5 +1,9 @@
-import Mathlib.LinearAlgebra.Dimension.Localization
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormExtend
+module
+
+public import Mathlib.LinearAlgebra.Dimension.Localization
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormExtend
+
+@[expose] public section
 
 /-!
 # The complexification of a real vector space

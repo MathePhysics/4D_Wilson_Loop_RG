@@ -1,5 +1,9 @@
-import Mathlib.Topology.Algebra.Module.Multilinear.Basic
-import Mathlib.Topology.Homeomorph.Lemmas
+module
+
+public import Mathlib.Topology.Algebra.Module.Multilinear.Basic
+public import Mathlib.Topology.Homeomorph.Lemmas
+
+@[expose] public section
 
 /-!
 # Relabelling the variables of a continuous multilinear map of a family of spaces

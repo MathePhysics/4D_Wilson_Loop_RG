@@ -1,7 +1,11 @@
-import CoreLean.RetainedMinimalOrbitStatement
-import CoreLean.RetainedNearbyCriticalStatement
-import CoreLean.RetainedCriticalComparisonStatement
-import CoreLean.RetainedAxialRepresentative
+module
+
+public import CoreLean.RetainedMinimalOrbitStatement
+public import CoreLean.RetainedNearbyCriticalStatement
+public import CoreLean.RetainedCriticalComparisonStatement
+public import CoreLean.RetainedAxialRepresentative
+
+@[expose] public section
 
 /-! Global comparison and uniqueness on the physical regular data fibre. -/
 namespace CoreLean.RetainedVariational

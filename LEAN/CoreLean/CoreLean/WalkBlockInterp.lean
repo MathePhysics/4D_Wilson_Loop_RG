@@ -16,7 +16,11 @@ column sums `N√N b'`, and the inequality of Cauchy–Schwarz gives `‖1_YTf�
 * `ntr_mul_unit`, `ntr_unit_mul`, `kernel_transpose`, `row_bound`;
 * `block_interpolation`; `ntr_conj_mul_self`, `transpose_norm_le`.
 -/
-import CoreLean.OpNorm
+module
+
+public import CoreLean.OpNorm
+
+@[expose] public section
 
 open Matrix Complex
 open scoped Matrix.Norms.L2Operator

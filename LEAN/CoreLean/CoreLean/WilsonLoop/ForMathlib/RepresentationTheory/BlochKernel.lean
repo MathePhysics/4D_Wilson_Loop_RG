@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochFibre
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochFibre
+
+@[expose] public section
 
 /-!
 # The Bloch fibre of an operator through its kernel

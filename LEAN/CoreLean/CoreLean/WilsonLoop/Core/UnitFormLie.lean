@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.Core.UnitFormLieLocal
-import CoreLean.RetainedUnitPairSum
-import CoreLean.RelativeAverageGc
+module
+
+public import CoreLean.WilsonLoop.Core.UnitFormLieLocal
+public import CoreLean.RetainedUnitPairSum
+public import CoreLean.RelativeAverageGc
+
+@[expose] public section
 
 /-!
 # The operators `h C̃^{(2)}` and `B̃(y, x)` of the unit lattice of a step preserve `𝔤`

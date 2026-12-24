@@ -1,4 +1,8 @@
-import CoreLean.RetainedTripleFixedPointStatement
+module
+
+public import CoreLean.RetainedTripleFixedPointStatement
+
+@[expose] public section
 
 /-! The functions of a triple at a pair given on a set. -/
 

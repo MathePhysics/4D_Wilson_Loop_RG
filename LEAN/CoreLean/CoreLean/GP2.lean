@@ -1,4 +1,8 @@
-import CoreLean.GP1
+module
+
+public import CoreLean.GP1
+
+@[expose] public section
 
 /-! # `lem:g-walks`: the block bound of `𝒵^P_□` in `□̃⁶`, its locality, and the bound at small configurations
 

@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.BlocksPatches
-import CoreLean.WilsonLoop.Core.Scales
+module
+
+public import CoreLean.WilsonLoop.Core.BlocksPatches
+public import CoreLean.WilsonLoop.Core.Scales
+
+@[expose] public section
 
 /-!
 # Sequences of domains

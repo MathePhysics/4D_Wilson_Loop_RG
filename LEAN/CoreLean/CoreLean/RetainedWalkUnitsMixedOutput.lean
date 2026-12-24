@@ -1,6 +1,10 @@
-import CoreLean.RetainedWalkUnitsMixed
-import CoreLean.RetainedWalkUnitsCommutator
-import CoreLean.RetainedWalkUnitsMixedFactor
+module
+
+public import CoreLean.RetainedWalkUnitsMixed
+public import CoreLean.RetainedWalkUnitsCommutator
+public import CoreLean.RetainedWalkUnitsMixedFactor
+
+@[expose] public section
 
 /-! Output commutator estimates for the scalar mixed walk factor. -/
 

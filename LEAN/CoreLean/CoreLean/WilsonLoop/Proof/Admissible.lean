@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Proof.ChordArcBound
-import CoreLean.WilsonLoop.Proof.EnsembleDistance
+module
+
+public import CoreLean.WilsonLoop.Proof.ChordArcBound
+public import CoreLean.WilsonLoop.Proof.EnsembleDistance
+
+@[expose] public section
 
 /-!
 # Admissible loops

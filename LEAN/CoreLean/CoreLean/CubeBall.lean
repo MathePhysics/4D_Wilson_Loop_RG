@@ -1,6 +1,10 @@
-import CoreLean.RealPointsConvex
-import CoreLean.CubeAnalyticB
-import CoreLean.MovedPlaquette
+module
+
+public import CoreLean.RealPointsConvex
+public import CoreLean.CubeAnalyticB
+public import CoreLean.MovedPlaquette
+
+@[expose] public section
 
 /-! # `prop:cube-gauge`, CG6e-4b: the plaquettes and the gauge of contours on the ball `𝒜`
 

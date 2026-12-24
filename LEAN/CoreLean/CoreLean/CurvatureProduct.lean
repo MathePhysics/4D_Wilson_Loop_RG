@@ -9,9 +9,13 @@ With `E = e^{iY₁}e^{iY₂}`, `E' = e^{iY₃}e^{iY₄}`, `s = Σ‖Y_k‖ ≤ 1
 `‖Im(EE') - S - (i/2)C‖ ≤ φ₃(s) ≤ s³/5` with `S = ΣY_k`, `C = Σ_{k<l}[Y_k, Y_l]` (`norm_imW_four_le`,
 from `eq:four-exponentials` for the product and its inverse); `Im X = (X - X⁻¹)/(2i)`.
 -/
-import CoreLean.ProductExp
-import CoreLean.CurrentExpansion
-import CoreLean.Hessian
+module
+
+public import CoreLean.ProductExp
+public import CoreLean.CurrentExpansion
+public import CoreLean.Hessian
+
+@[expose] public section
 
 open NormedSpace Matrix
 open scoped Nat

@@ -1,6 +1,10 @@
-import CoreLean.WalkVectorDirichletContraction
-import CoreLean.WalkClippedVectorProfiles
-import CoreLean.WalkUnits
+module
+
+public import CoreLean.WalkVectorDirichletContraction
+public import CoreLean.WalkClippedVectorProfiles
+public import CoreLean.WalkUnits
+
+@[expose] public section
 
 /-! First differences of the retained vector Green approximation. -/
 

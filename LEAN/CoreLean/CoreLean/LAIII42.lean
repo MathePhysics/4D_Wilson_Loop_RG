@@ -1,6 +1,31 @@
-import CoreLean.LAIIFC10
-import CoreLean.LAKBounds
-import CoreLean.LAFieldConfig
+module
+
+public import CoreLean.LAKBounds
+public import CoreLean.LAOldConstituents
+public import CoreLean.LAFieldConfig
+public import CoreLean.LACubeHolo
+public import CoreLean.HoloOsgood5
+public import CoreLean.LAA2Holo
+public import CoreLean.LAA2StepIII
+public import CoreLean.LACentres
+public import CoreLean.LAConsTermLocal
+public import CoreLean.LACubeChartConfig
+public import CoreLean.LACubeScaleSites
+public import CoreLean.LACubeTQTransport
+public import CoreLean.LAFieldNear
+public import CoreLean.LAFieldQBounds
+public import CoreLean.LAIVReal
+public import CoreLean.LAScaleSmall
+public import CoreLean.LAStepTerms
+public import CoreLean.LAVpairSplit
+public import CoreLean.ParameterContinuity
+public import CoreLean.LACritQuad
+public import CoreLean.SecondEntry1
+public import CoreLean.LADirectBg
+public import CoreLean.LASrcTransport
+public import CoreLean.LAIIFC8
+
+@[expose] public section
 
 /-! # The constituents of the first kind at a pair: `eq:constituent-direct`
 

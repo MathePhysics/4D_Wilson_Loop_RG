@@ -1,4 +1,14 @@
-import CoreLean.LAKCube11
+module
+
+public import CoreLean.LABoxPairMem
+public import CoreLean.LAChartTransport
+public import CoreLean.LAPairGeom
+public import CoreLean.LAVgCongr
+public import CoreLean.PairTerms6
+public import CoreLean.LAConsMapK3
+public import CoreLean.PairTerms5
+
+@[expose] public section
 
 /-! # `𝖪_{□'} = 𝖪_□` for a cube of the fourth term and its image, given the bounds of the forms
 

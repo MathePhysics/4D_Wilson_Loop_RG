@@ -1,4 +1,8 @@
-import CoreLean.UnitInverseRefInv
+module
+
+public import CoreLean.UnitInverseRefInv
+
+@[expose] public section
 
 /-!
 # `lem:unit-localised-positivity`: the pairing of functions on bonds
@@ -42,14 +46,6 @@ lemma apply_eq_sum_entry_supp (A : Dat) (R : Finset (LBond S)) (μ : LBond S →
   refine (Finset.sum_subset (Finset.subset_univ R) fun c' _ hc' => ?_).symm
   rw [hμ c' hc', show entry A c c' 0 = 0 from by unfold entry; simp]
 
-omit [NeZero N] in
-lemma hs2_conjTranspose (X : Mat) : hs2 Xᴴ = hs2 X := by
-  unfold hs2 ntr
-  rw [Matrix.conjTranspose_conjTranspose, Matrix.trace_mul_comm]
-
-omit [NeZero N] in
-lemma hs_conjTranspose (X : Mat) : hs Xᴴ = hs X := by unfold hs; rw [hs2_conjTranspose]
-
 /-- **The test of Schur for the Hilbert–Schmidt pairing.** -/
 theorem kernel_pair_le (R : Finset (LBond S)) (e : LBond S → LBond S → Mat → Mat) (k : LBond S → LBond S → ℝ)
     (hk0 : ∀ c c', 0 ≤ k c c') (he : ∀ c ∈ R, ∀ c' ∈ R, ∀ Z, ‖e c c' Z‖ ≤ k c c' * ‖Z‖) {K : ℝ}
@@ -62,7 +58,7 @@ theorem kernel_pair_le (R : Finset (LBond S)) (e : LBond S → LBond S → Mat �
   have hterm : ∀ c ∈ R, ∀ c' ∈ R, ‖ntr ((μ c)ᴴ * e c c' (μ c'))‖ ≤ Real.sqrt N * (k c c' * (a c * a c')) :=
     fun c hc c' hc' => by
       have h1 := norm_ntr_mul_le (μ c)ᴴ (e c c' (μ c'))
-      rw [hs_conjTranspose] at h1
+      rw [CoreLean.hs_conjTranspose] at h1
       have h2 : hs (e c c' (μ c')) ≤ k c c' * (Real.sqrt N * a c') :=
         (hs_le_opNorm (NeZero.pos N) _).trans ((he c hc c' hc' _).trans
           (mul_le_mul_of_nonneg_left (opNorm_le_sqrt_mul_hs _) (hk0 c c')))

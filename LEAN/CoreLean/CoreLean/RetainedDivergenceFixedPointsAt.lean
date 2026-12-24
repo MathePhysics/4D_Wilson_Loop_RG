@@ -1,8 +1,12 @@
-import CoreLean.RetainedDivergenceFixedQuadratic
-import CoreLean.RetainedDivergenceFixedPotentialChart
-import CoreLean.RetainedDivergenceFixedGradientsAt
-import CoreLean.RetainedDivergenceFixedMapsAt
-import CoreLean.RetainedDivergenceFixedBoundaryLifts
+module
+
+public import CoreLean.RetainedDivergenceFixedQuadratic
+public import CoreLean.RetainedDivergenceFixedPotentialChart
+public import CoreLean.RetainedDivergenceFixedGradientsAt
+public import CoreLean.RetainedDivergenceFixedMapsAt
+public import CoreLean.RetainedDivergenceFixedBoundaryLifts
+
+@[expose] public section
 
 /-! Assemble the four conclusions at the physical pair. -/
 

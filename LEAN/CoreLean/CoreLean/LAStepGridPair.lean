@@ -1,6 +1,9 @@
-import CoreLean.LAStepGridClause
-import CoreLean.LAPairStep
-import CoreLean.LAStepRep
+module
+
+public import CoreLean.LAStepGridPV
+public import CoreLean.LAStepGridClause
+
+@[expose] public section
 
 /-! # The clause of the grid maps at the step
 
@@ -39,7 +42,7 @@ variable {G : GaugeGroup N} {hG : G.LieInput} {R₀ : SeqDom} {P₀ : DerivedCon
 
 /-- **The transported pair is the only pair with the values of `q` at the corresponding bonds.** -/
 theorem StepGrid.pair_eq (D : StepGrid 𝒢 𝒢' O O' Z Z') {τ : GridMaps.GridMap 𝒢.S 𝒢'.S n (fineSet 𝒢.S Z)}
-    (hτ : ∀ x ∈ fineSet 𝒢.S Z, D.τ.map x = τ.map x) {q : PairOn (N := N) 𝒢.S Z} {q'' : PairOn (N := N) 𝒢'.S Z'}
+    (hσ : D.τ.σ = τ.σ) (hτ : ∀ x ∈ fineSet 𝒢.S Z, D.τ.map x = τ.map x) {q : PairOn (N := N) 𝒢.S Z} {q'' : PairOn (N := N) 𝒢'.S Z'}
     (hq : PairCorr 𝒢 𝒢' τ q q'') : q'' = pairPush (G := D.W) D.sub_X D.onto_T q := by
   have key : ∀ b : XBonds 𝒢'.S Z', q''.1 b = (pairPush (G := D.W) D.sub_X D.onto_T q).1 b ∧
       q''.2 b = (pairPush (G := D.W) D.sub_X D.onto_T q).2 b := by
@@ -47,11 +50,16 @@ theorem StepGrid.pair_eq (D : StepGrid 𝒢 𝒢' O O' Z Z') {τ : GridMaps.Grid
     obtain ⟨x, hx, hxe⟩ := xbond_pre (G := D.W) D.sub_X D.onto_T ⟨(μ, x'), hb⟩
     have hxe' : τ.map x = x' := (hτ x hx.1).symm.trans hxe
     subst hxe'
-    have h1 := hq μ x hx hb
-    have e1 := pairConfig_push (G := D.W) D.sub_X D.onto_T q (D.sub_X hx.1) μ
-    have e2 := formValue_push (G := D.W) D.sub_X D.onto_T q (D.sub_X hx.1) μ
+    obtain ⟨ν, rfl⟩ := τ.σ.surjective μ
+    have hx : x ∈ SequenceOperators.bondsOf (fineSet 𝒢.S Z) ν := by
+      have hx0 : x ∈ SequenceOperators.bondsOf (fineSet 𝒢.S Z) (D.τ.σ.symm (τ.σ ν)) := hx
+      rwa [hσ, Equiv.symm_apply_apply] at hx0
+    have h1 := hq ν x hx hb
+    have e1 := pairConfig_push (G := D.W) D.sub_X D.onto_T q (D.sub_X hx.1) ν
+    have e2 := formValue_push (G := D.W) D.sub_X D.onto_T q (D.sub_X hx.1) ν
     have hxW : D.W.τ.map x = τ.map x := hτ x hx.1
-    rw [hxW] at e1 e2
+    have hσν : D.W.τ.σ ν = τ.σ ν := congrArg (fun s : Equiv.Perm (Fin 4) => s ν) hσ
+    rw [hxW, hσν] at e1 e2
     exact ⟨h1.1.trans ((((dite_eq_left hb).symm.trans e1).trans (dite_eq_left hx)).symm),
       h1.2.trans ((((dite_eq_left hb).symm.trans e2).trans (dite_eq_left hx)).symm)⟩
   exact Prod.ext (funext fun b => (key b).1) (funext fun b => (key b).2)
@@ -73,7 +81,7 @@ local notation "TT'" => WalkFamilies.walkSeq 𝒢'.S n mw hmw' hC'
 /-- **The clause of the grid maps** (see the module documentation), for `n ≥ 1`; the locality of the potentials in the
 function is the one of `pair_bounds`. -/
 theorem pair_grid (hh : 1 ≤ hS R₀) (hPG : GridGood G hG hGc hconn (hS R₀) hh P₀) (β : ℝ)
-    (hβ0 : 0 < β) (hβ1 : β < 1) : ∃ a₀ : ℝ, 0 < a₀ ∧ ∀ RW : ℕ, 30 ≤ RW →
+    (hβ0 : 0 < β) (hβ1 : β < 1) : ∃ a₀ εg : ℝ, 0 < a₀ ∧ 0 < εg ∧ ∀ RW : ℕ, 30 ≤ RW →
     ∃ (mlow mwY : ℕ) (cu cdp' c₁₅ Cη Kf cmf Cbc Cb Cb' : ℝ), 0 < cu ∧ 0 < cdp' ∧ 0 < c₁₅ ∧ 0 < Cη ∧
       1 ≤ Kf ∧ 0 < cmf ∧ 0 ≤ Cbc ∧ 0 ≤ Cb ∧ 0 ≤ Cb' ∧
     ∀ (F : WalkNums) (C₁₇ : ℝ), F.RW = RW → F.β = β → F.e = F.m' + 2 → mlow ≤ F.m' → 32 * R₀.L ≤ F.RX → F.RW ≠ F.RX →
@@ -107,7 +115,7 @@ theorem pair_grid (hh : 1 ≤ hS R₀) (hPG : GridGood G hG hGc hconn (hS R₀) 
       {Y Z : Set 𝒢.Tr} {Y' Z' : Set 𝒢'.Tr}, 𝒢.ZCond Z → 𝒢'.ZCond Z' → 𝒢.YIn Y Z → 𝒢'.YIn Y' Z' →
     ∀ (τ : GridMaps.GridMap 𝒢.S 𝒢'.S n (fineSet 𝒢.S Z)), MapsOnto 𝒢 𝒢' τ Z Z' → MapsOnto 𝒢 𝒢' τ Y Y' →
       TermsCorr 𝒢 𝒢' 𝒞 𝒞' τ Y →
-    ∀ {q : PairOn (N := N) 𝒢.S Z} {q'' : PairOn (N := N) 𝒢'.S Z'}, PairCorr 𝒢 𝒢' τ q q'' →
+    ∀ {q : PairOn (N := N) 𝒢.S Z} {q'' : PairOn (N := N) 𝒢'.S Z'}, τ.σ = 1 ∨ (𝒢.PairReal q ∧ 3 * εf ≤ εg) → PairCorr 𝒢 𝒢' τ q q'' →
     ∀ {U : SupportedConfig 𝒢.S (fineSet 𝒢.S Z) N} {A' : XBonds 𝒢.S Z → Mat} {K : Form2 N (SequenceAverages.N0 𝒢.S)}
       {ψ : Form0 N (SequenceAverages.N0 𝒢.S)} {p : Form1 N (SequenceAverages.N0 𝒢.S)},
       𝒢.StepRep 𝒢.Q.Br 𝒢.Q.one_le_Br Z αp₀ αp₁ q U A' K ψ p →
@@ -126,14 +134,14 @@ theorem pair_grid (hh : 1 ≤ hS R₀) (hPG : GridGood G hG hGc hconn (hS R₀) 
         (restrictPairTo 𝒢'.S Z' Y' q'')).V A'' =
       (pairPot O gp hmc hRS hmn 𝒞.g (fun j => (𝒞.cutT hE₀ j).E) 𝒞.cutβ αp₀ αp₁ Y (restrictPairTo 𝒢.S Z Y q)).V A := by
   refine Classical.byContradiction fun hcon => ?_
-  obtain ⟨a₀, ha₀, HG⟩ := PV_grid G hG hGc hconn hN R₀ hR₀ P₀ hP₀ h28 rM hrM hh hPG β hβ0 hβ1
+  obtain ⟨a₀, εg, ha₀, hεg, HG⟩ := PV_grid G hG hGc hconn hN R₀ hR₀ P₀ hP₀ h28 rM hrM hh hPG β hβ0 hβ1
   obtain ⟨cQr, Kf, cmf, amr, c₁₅r, Cbc, Cb, hcQr, hKf, hcmf, hamr, hc₁₅r, hCbc, hCb, HR⟩ :=
     pairPot_rep G hG hGc hconn hN R₀ hR₀ P₀ hP₀ h28 rM hrM
   obtain ⟨cdc, hcdc, HC⟩ := exists_stepChoice G hG hGc hconn hN R₀ hR₀ P₀ hP₀ h28 rM hrM
   have hcre := (rep_dev_lieC G hG hGc R₀ P₀ hP₀).choose_spec.1
   obtain ⟨Cct, hCct⟩ : ∃ x, x = LAc.Cct G hG hGc hconn hN R₀ (Nat.le_trans (Nat.le_of_ble_eq_true rfl) hR₀) P₀ hP₀ (hS R₀)
     h28 rM hrM := ⟨_, rfl⟩
-  refine hcon ⟨min a₀ amr, lt_min ha₀ hamr, fun RW hRW => ?_⟩
+  refine hcon ⟨min a₀ amr, εg, lt_min ha₀ hamr, hεg, fun RW hRW => ?_⟩
   obtain ⟨mlow, mwY, cu, cdp', c₁₅, Cη, Cb', hcu, hcdp', hc₁₅, hCη, hCb', HG⟩ := HG RW (by omega)
   refine ⟨mlow, mwY, min cu cQr, min cdp' (min cdc (rep_dev_lieC G hG hGc R₀ P₀ hP₀).choose),
     min c₁₅ c₁₅r, max Cη Cct, Kf, cmf, Cbc, Cb, Cb', lt_min hcu hcQr, lt_min hcdp' (lt_min hcdc hcre),
@@ -144,7 +152,7 @@ theorem pair_grid (hh : 1 ≤ hS R₀) (hPG : GridGood G hG hGc hconn (hS R₀) 
   refine ⟨c₁₁', hc₁₁', ?_⟩
   intro ν κ mm aV0 aV1 B₃ εBF cloc k n mM 𝒢 𝒢' mw hmw hC hj hmw' hC' hj' γ B c₁₂ C₁₉ a₃ a₅ αb αp₀ αp₁ O O' gp gp' m₁ R₁ CS δ₀
     cQ crl cΓ c₁₁ cdp am α₀ α₁ H H' hcQ hcrl ham ham0 hcdp hc₁₁ hmwY hmw4 ρ E₀ 𝒞 𝒞' hE₀ hgc hβc hBr η hη hη6 hηC εf hF hmc hRS
-    hmn hmc' hRS' hmn' Y Z Y' Z' hZ hZ' hY hY' τ hτZ hτY hT q q'' hq U A' K ψ p hr hloc hloc' A A'' hA hA'' hAA
+    hmn hmc' hRS' hmn' Y Z Y' Z' hZ hZ' hY hY' τ hτZ hτY hT q q'' hσR hq U A' K ψ p hr hloc hloc' A A'' hA hA'' hAA
   have hmm0 : 0 < mm := H.min_eq ▸ lt_min H.α₀_pos H.α₁_pos
   have hη1 : 6 * η < c₁₅ * mm := hη6.trans_le (mul_le_mul_of_nonneg_right (min_le_left _ _) hmm0.le)
   have hη2 : 6 * η < c₁₅r * mm := hη6.trans_le (mul_le_mul_of_nonneg_right (min_le_right _ _) hmm0.le)
@@ -155,10 +163,10 @@ theorem pair_grid (hh : 1 ≤ hS R₀) (hPG : GridGood G hG hGc hconn (hS R₀) 
   have hcd2 := hcdp.trans ((min_le_right _ _).trans (min_le_left _ _))
   have hcd3 := hcdp.trans ((min_le_right _ _).trans (min_le_right _ _))
   -- the grid map on the neighbourhood of `Z`, and the transported pair
-  obtain ⟨D, hD⟩ := exists_stepGrid 𝒢 𝒢' O O' τ hτZ hZ hZ' (hFRW ▸ hRW) hmw4 H.RWM hR₀
+  obtain ⟨D, hσ, hD⟩ := exists_stepGrid 𝒢 𝒢' O O' τ hτZ hZ hZ' (hFRW ▸ hRW) hmw4 H.RWM hR₀
   have hYZ : Y ⊆ Z := Set.subset_union_left.trans hY.2
   have hDY : MapsOnto 𝒢 𝒢' D.τ Y Y' := (Set.image_congr fun x hx => hD x (hYZ hx)).trans hτY
-  have hqe := D.pair_eq hD hq
+  have hqe := D.pair_eq hσ hD hq
   -- the representatives
   have hp0 := H.radii.pos₀
   have hp1 := H.radii.pos₁
@@ -177,7 +185,7 @@ theorem pair_grid (hh : 1 ≤ hS R₀) (hPG : GridGood G hG hGc hconn (hS R₀) 
     HC (H'.mono G hG hGc hconn hN R₀ hR₀ P₀ hP₀ h28 rM hrM le_rfl hcd2 le_rfl) hmc' hRS' hmn' hZ' hY' hr'
   -- the functions
   obtain ⟨A₁, hA₁, hAA₁, hB₁, hBA⟩ := D.field_corr hYZ hDY 𝒞.g_pos.le hA (hgc ▸ hA'') fun μ y y' h1 h2 h3 =>
-    hAA μ y y' h1 h2 ((hD _ (hYZ (Set.mem_of_eq_of_mem (levelPoint_ups 𝒢.S hj.le y) h1))).symm.trans h3)
+    (congrArg (fun s : Equiv.Perm (Fin 4) => A'' (s μ) y') hσ).trans <| hAA μ y y' h1 h2 ((hD _ (hYZ (Set.mem_of_eq_of_mem (levelPoint_ups 𝒢.S hj.le y) h1))).symm.trans h3)
   have hx0 : 0 ≤ 𝒞.g * ‖A₁‖ := mul_nonneg 𝒞.g_pos.le (norm_nonneg _)
   have hB₂ : 𝒢'.IsField 𝒞'.g εf (D.W.transportNL A₁) := hgc ▸ hB₁
   have hεf : 𝒞.g * ‖A₁‖ ≤ 3 * εf := by linarith only [hx0, hA₁.small]
@@ -192,7 +200,7 @@ theorem pair_grid (hh : 1 ≤ hS R₀) (hPG : GridGood G hG hGc hconn (hS R₀) 
   rw [gaugePair_one] at e2
   have e2 := (congrArg (Potential.V _) (adField_one G hG R₀ P₀ (𝒢 := 𝒢') (D.W.transportNL A₁))).symm.trans e2
   have e3 := HG H H' (hcQ.trans (min_le_left _ _)) (ham.trans (min_le_left _ _)) ham0 hcd1 hc₁₁ hmwY 𝒞 𝒞' hE₀ hgc hβc hBr η
-    hη hη1 hη3 Cbc _ (3 * εf) (fun x h1 h2 => (hF x h1 h2).2) hmc hRS hmn hmc' hRS' hmn' D hZ hZ' hY hY' hDY τ hD hT q c hc A₁
+    hη hη1 hη3 Cbc _ (3 * εf) (fun x h1 h2 => (hF x h1 h2).2) hmc hRS hmn hmc' hRS' hmn' D hZ hZ' hY hY' hDY τ hD hσ hT q (hσR.imp_left hσ.trans) c hc A₁
     hA₁.lieC (mul_le_mul_of_nonneg_left hA₁.small.le (by norm_num))
   have e4 := hloc A A₁ hA hA₁ hAA₁
   have e5 := hloc' _ _ _ _ _ hr' _ A'' hB₂ hA'' hBA

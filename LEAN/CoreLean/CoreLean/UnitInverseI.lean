@@ -1,4 +1,8 @@
-import CoreLean.UnitInverseExt2
+module
+
+public import CoreLean.UnitInverseExt2
+
+@[expose] public section
 
 /-! # `lem:unit-inverse-walks`(i) at a pair of the statement
 

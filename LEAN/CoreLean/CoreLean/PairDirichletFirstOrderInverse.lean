@@ -1,6 +1,10 @@
-import CoreLean.PairDirichletFirstOrderBound
-import CoreLean.DirichletWeightedFieldNorm
-import CoreLean.PairWeightedInverse
+module
+
+public import CoreLean.PairDirichletFirstOrderBound
+public import CoreLean.DirichletWeightedFieldNorm
+public import CoreLean.PairWeightedInverse
+
+@[expose] public section
 
 /-! The supported perturbed inverse from the first-order contraction. -/
 
@@ -33,11 +37,6 @@ private theorem mul_spacing_le_of_order {a w u M : ℝ} (ha : 0 < a) (k : ℕ)
     _ ≤ a^k * ((a^k)⁻¹ * M) := mul_le_mul_of_nonneg_left h (pow_nonneg ha.le _)
     _ = M := by rw [← mul_assoc, mul_inv_cancel₀ (pow_pos ha _).ne', one_mul]
 
-private theorem order_le_of_mul_spacing {a w u M : ℝ} (ha : 0 < a) (k : ℕ)
-    (h : w * a^k * u ≤ M) : w * u ≤ a ^ (-(k : ℤ)) * M := by
-  rw [zpow_neg, zpow_natCast]
-  apply (le_inv_mul_iff₀ (pow_pos ha _)).mpr
-  exact (le_of_eq (by ring : a^k * (w*u) = w*a^k*u)).trans h
 -- Evaluate the two pointwise orders in the same weighted field norm.
 /-- The supported first-order Green correction in the weighted field norm. -/
 theorem retained_dirichlet_first_order_contraction {G : GaugeGroup N} (hG : G.LieInput)
@@ -80,7 +79,7 @@ theorem retained_dirichlet_first_order_contraction {G : GaugeGroup N} (hG : G.Li
       rw [vectorSignedDiff_apply]
       rfl
     rw [hd] at h
-    exact order_le_of_mul_spacing (ha p) 2 h
+    exact CoreLean.WalkLocal.norm_from_weighted_order (ha p) 2 h
   have hAt (p : Bp S) (x : Fine) (hx : x ∈ block[p]) (i : Fin 4) :=
     retained_dirichlet_first_order_pointwise hG hPBounds hUnit hr hρ hρr hScale hSum
       hRM hTrans hC hB₀ hBβ hB'₀ hε hε₀ hε₁ hWide hU X hα hαs hReg hMove A J hM hγ hV

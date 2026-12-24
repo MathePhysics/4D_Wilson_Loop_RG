@@ -1,5 +1,9 @@
-import CoreLean.RetainedFunctionalStatement
-import CoreLean.RetainedFluctuationPropagatorReal
+module
+
+public import CoreLean.RetainedFunctionalStatement
+public import CoreLean.RetainedFluctuationPropagatorReal
+
+@[expose] public section
 
 /-! The action identity and its restrictions to the retained Landau slice. -/
 

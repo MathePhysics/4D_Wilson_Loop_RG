@@ -1,5 +1,9 @@
-import CoreLean.PairDirichletFirstOrderInverse
-import CoreLean.SequenceSymmetry
+module
+
+public import CoreLean.PairDirichletFirstOrderInverse
+public import CoreLean.SequenceSymmetry
+
+@[expose] public section
 
 /-! Gauge projections for the supported quadratic correction. -/
 

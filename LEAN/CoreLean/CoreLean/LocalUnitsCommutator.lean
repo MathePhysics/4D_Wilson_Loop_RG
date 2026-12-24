@@ -1,7 +1,11 @@
-import CoreLean.LocalUnitsUnitBound
-import CoreLean.WalkVecKSite
-import CoreLean.WalkVecConstr
-import CoreLean.WalkConstrLocal
+module
+
+public import CoreLean.LocalUnitsUnitBound
+public import CoreLean.WalkVecKSite
+public import CoreLean.WalkVecConstr
+public import CoreLean.WalkConstrLocal
+
+@[expose] public section
 
 /-! # `lem:local-units`(iii): `lem:vector-commutator`(i) with hypotheses near the bond
 

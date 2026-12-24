@@ -1,7 +1,11 @@
-import CoreLean.WilsonLoop.ForMathlib.Data.List.Rotate
-import CoreLean.WilsonLoop.ForMathlib.Data.List.Runs
-import CoreLean.WilsonLoop.ForMathlib.Data.List.SplitLengths
-import CoreLean.WilsonLoop.Proof.Refine
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.Data.List.Rotate
+public import CoreLean.WilsonLoop.ForMathlib.Data.List.Runs
+public import CoreLean.WilsonLoop.ForMathlib.Data.List.SplitLengths
+public import CoreLean.WilsonLoop.Proof.Refine
+
+@[expose] public section
 
 /-!
 # The arcs of a loop between its intervals

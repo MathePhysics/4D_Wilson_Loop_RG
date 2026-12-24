@@ -1,4 +1,8 @@
-import CoreLean.US15b
+module
+
+public import CoreLean.US15b
+
+@[expose] public section
 
 /-! # `lem:unit-second-entry`, US15c: `G₁` of the Dirichlet problem at the quadruples of `thm:walks`
 

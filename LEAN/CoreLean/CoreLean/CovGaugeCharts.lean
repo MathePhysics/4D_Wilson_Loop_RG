@@ -1,10 +1,14 @@
-import CoreLean.P3B26b
-import CoreLean.CubeBlockChar
-import CoreLean.CubeRepCharts
-import CoreLean.WalkAverageCharts
-import CoreLean.CubeDerivedRep
-import CoreLean.LP4r
-import CoreLean.LP4q
+module
+
+public import CoreLean.P3B26b
+public import CoreLean.CubeBlockChar
+public import CoreLean.CubeRepCharts
+public import CoreLean.WalkAverageCharts
+public import CoreLean.CubeDerivedRep
+public import CoreLean.LP4r
+public import CoreLean.LP4q
+
+@[expose] public section
 
 /-! # `lem:covariant-gauge`, CVG2: the charts of the averages of a representative on the determining blocks
 
@@ -71,7 +75,7 @@ theorem blockCharts_of_qGood1 (S : SeqDom) (F : Cfg[S]) (p : BPt S)
   have htop := SFCov.QChart_of_QGood1 _ _ _ hsize F _ _ _ hQ
   intro j hj y hy
   have hq := qChart_block S F p htop (p.val.1 - (j + 1)) (j + 1) y hy (by omega)
-  exact meanChart_of_goodAt hq.1
+  exact CoreLean.SFCov.chart_of_goodAt hq.1
 
 /-- **The charts of the averages of the supported move on every determining block**, under the hypotheses of
 `lem:block-average-transports`. -/

@@ -1,6 +1,10 @@
-import CoreLean.BlockFormBumpEnergy
-import CoreLean.BlockFormCurvatureEnergy
-import CoreLean.BlockFormDirichletStar
+module
+
+public import CoreLean.BlockFormBumpEnergy
+public import CoreLean.BlockFormCurvatureEnergy
+public import CoreLean.BlockFormDirichletStar
+
+@[expose] public section
 
 /-! The concrete Dirichlet block bound from the test field and the real
 compressed propagator hypotheses. -/

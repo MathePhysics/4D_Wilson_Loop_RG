@@ -1,5 +1,9 @@
-import CoreLean.ReblockOps
-import CoreLean.RemP
+module
+
+public import CoreLean.ReblockOps
+public import CoreLean.RemP
+
+@[expose] public section
 
 /-! # The chart of the critical configurations does not depend on the block size
 

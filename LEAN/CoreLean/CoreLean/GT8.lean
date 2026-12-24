@@ -1,4 +1,8 @@
-import CoreLean.GT7
+module
+
+public import CoreLean.GT7
+
+@[expose] public section
 
 /-! # `lem:g-walks`: `𝒯⁵_{□,κ}` is covariant, and its family
 

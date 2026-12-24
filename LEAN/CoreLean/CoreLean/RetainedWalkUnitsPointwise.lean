@@ -1,7 +1,11 @@
-import CoreLean.RetainedWalkCube
-import CoreLean.RetainedWalkCubeLocal
-import CoreLean.PropagatorsCorPhysicalAssembly
-import CoreLean.VecWalkUnits
+module
+
+public import CoreLean.RetainedWalkCube
+public import CoreLean.RetainedWalkCubeLocal
+public import CoreLean.PropagatorsCorPhysicalAssembly
+public import CoreLean.VecWalkUnits
+
+@[expose] public section
 
 /-! Pointwise estimates for the local scalar walk factors. -/
 

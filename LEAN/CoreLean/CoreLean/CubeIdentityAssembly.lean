@@ -1,4 +1,8 @@
-import CoreLean.CubeFactsExplicit
+module
+
+public import CoreLean.CubeFactsExplicit
+
+@[expose] public section
 
 /-! # `prop:cube-gauge`, CG6f-2: the identity `(𝐔₀^u)^ĝ = W` on the ball `𝒜`
 
@@ -114,7 +118,7 @@ theorem cube_identity (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mat
   have hPlOne : ∀ μ ν y, μ ≠ ν → PlaqIn (fineSet S (cube0 S n k)) μ ν y →
       hs ((plaq (fun _ _ => (1 : GLN) : Config N (SequenceAverages.N0 S)) μ ν y : Mat) - 1) ≤
         0 * (a0 S / sp S.L S.k (n + 1)) ^ 2 := fun μ ν y _ _ => by
-    rw [plaq_one, Units.val_one, sub_self, zero_mul, RegularAverages.hs_zero']
+    rw [plaq_one, Units.val_one, sub_self, zero_mul, CoreLean.SupportCont.hs_zero]
   have hs1D : (S.L : ℝ) ^ 2 * α₀ ≤ cD := hs1.trans (min_le_left _ _)
   have hs1C : (S.L : ℝ) ^ 2 * α₀ ≤ cC := hs1.trans (min_le_right _ _)
   have hs2D : (S.L : ℝ) * ρ ≤ cD := hs2.trans (min_le_left _ _)

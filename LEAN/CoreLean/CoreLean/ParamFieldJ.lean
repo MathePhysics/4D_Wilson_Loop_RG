@@ -1,6 +1,10 @@
-import CoreLean.ParamFieldI
-import CoreLean.RetainedDivergenceFixedTranspose
-import CoreLean.RetainedLandauDivergenceGauge
+module
+
+public import CoreLean.ParamFieldI
+public import CoreLean.RetainedDivergenceFixedTranspose
+public import CoreLean.RetainedLandauDivergenceGauge
+
+@[expose] public section
 
 /-!
 # The transpose of a lift on the rows of a set

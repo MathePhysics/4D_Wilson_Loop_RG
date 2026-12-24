@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Constructions.HaarToSphere
-import Mathlib.Analysis.InnerProductSpace.Projection.Reflection
-import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Constructions.HaarToSphere
+public import Mathlib.Analysis.InnerProductSpace.Projection.Reflection
+public import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
+
+@[expose] public section
 
 /-!
 # Spherical moments of orders 2 and 4 — sphere measure, rotation invariance, polarisation

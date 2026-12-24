@@ -1,8 +1,12 @@
-import CoreLean.WilsonLoop.Core.AxialGauge
-import CoreLean.WilsonLoop.Core.GridSymmetry
-import CoreLean.WilsonLoop.Core.MinimalSequence
-import CoreLean.WilsonLoop.Core.MultiscaleBridge
-import CoreLean.WilsonLoop.Core.VariationalCovariance
+module
+
+public import CoreLean.WilsonLoop.Core.AxialGauge
+public import CoreLean.WilsonLoop.Core.GridSymmetry
+public import CoreLean.WilsonLoop.Core.MinimalSequence
+public import CoreLean.WilsonLoop.Core.MultiscaleBridge
+public import CoreLean.WilsonLoop.Core.VariationalCovariance
+
+@[expose] public section
 
 /-!
 # The centres of the cells of the scales, on upstream's tower

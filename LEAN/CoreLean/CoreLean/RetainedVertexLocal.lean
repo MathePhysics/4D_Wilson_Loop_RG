@@ -1,5 +1,9 @@
-import CoreLean.RetainedVertexExpansion
-import CoreLean.RetainedVertexNormalForm
+module
+
+public import CoreLean.RetainedVertexExpansion
+public import CoreLean.RetainedVertexNormalForm
+
+@[expose] public section
 
 /-! The local commutator expansions of the physical vertex coefficients. -/
 

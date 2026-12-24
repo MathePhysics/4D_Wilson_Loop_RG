@@ -1,7 +1,11 @@
-import CoreLean.CubeContour
-import CoreLean.RegularAverages
-import CoreLean.ChartLog
-import CoreLean.LR5
+module
+
+public import CoreLean.CubeContour
+public import CoreLean.RegularAverages
+public import CoreLean.ChartLog
+public import CoreLean.LR5
+
+@[expose] public section
 
 /-! # `prop:cube-gauge`, CG2: the field of the contours
 

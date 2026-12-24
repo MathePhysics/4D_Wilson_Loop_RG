@@ -1,6 +1,10 @@
-import CoreLean.RemFrame
-import CoreLean.RelativeAverageLevels
-import CoreLean.RemGauge
+module
+
+public import CoreLean.RemFrame
+public import CoreLean.RelativeAverageLevels
+public import CoreLean.RemGauge
+
+@[expose] public section
 
 /-! # The transports of a block at a moving configuration
 

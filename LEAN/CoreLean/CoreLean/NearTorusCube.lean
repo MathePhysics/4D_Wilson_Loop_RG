@@ -1,6 +1,10 @@
-import CoreLean.NearChartOrbit
-import CoreLean.RetainedSupportMinimiserComparison
-import CoreLean.CubeGaugeDef
+module
+
+public import CoreLean.NearChartOrbit
+public import CoreLean.RetainedSupportMinimiserComparison
+public import CoreLean.CubeGaugeDef
+
+@[expose] public section
 
 /-! # The configurations of the torus and of the cube are in one orbit
 

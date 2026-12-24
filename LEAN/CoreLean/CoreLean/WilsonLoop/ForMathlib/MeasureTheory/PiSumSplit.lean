@@ -1,7 +1,11 @@
-import Mathlib.LinearAlgebra.Pi
-import Mathlib.MeasureTheory.Constructions.Pi
-import Mathlib.Topology.Algebra.Module.Equiv.Pi
-import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.ExtendByZero
+module
+
+public import Mathlib.LinearAlgebra.Pi
+public import Mathlib.MeasureTheory.Constructions.Pi
+public import Mathlib.Topology.Algebra.Module.Equiv.Pi
+public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.ExtendByZero
+
+@[expose] public section
 
 /-!
 # Splitting the functions on `σ ⊕ κ`

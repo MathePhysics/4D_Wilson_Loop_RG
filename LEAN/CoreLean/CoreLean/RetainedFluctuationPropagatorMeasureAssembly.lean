@@ -1,4 +1,8 @@
-import CoreLean.RetainedFluctuationPropagatorMeasure
+module
+
+public import CoreLean.RetainedFluctuationPropagatorMeasure
+
+@[expose] public section
 
 /-! The Gaussian probability measure on real supported fluctuations. -/
 

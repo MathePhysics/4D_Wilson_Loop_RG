@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Isotypic
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Isotypic
+
+@[expose] public section
 
 /-!
 # Twisted intertwining maps: the maps which shift the isotypic components by a character

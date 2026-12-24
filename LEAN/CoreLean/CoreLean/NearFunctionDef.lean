@@ -1,7 +1,11 @@
-import CoreLean.NearActionInv
-import CoreLean.NearGraphDist
-import CoreLean.NearComplexInv
-import CoreLean.PolarisationDef
+module
+
+public import CoreLean.NearActionInv
+public import CoreLean.NearGraphDist
+public import CoreLean.NearComplexInv
+public import CoreLean.PolarisationDef
+
+@[expose] public section
 
 /-! # The near function of a cube
 

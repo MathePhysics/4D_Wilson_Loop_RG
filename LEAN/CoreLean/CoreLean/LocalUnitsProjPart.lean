@@ -1,10 +1,14 @@
-import CoreLean.LocalUnitsCommBound
-import CoreLean.RetainedGlobalBounds
-import CoreLean.RetainedLandauDivergenceVertexBounds
-import CoreLean.WalkVectorDirichletFactors
-import CoreLean.RetainedCubeSmallField
-import CoreLean.WalkVectorDirichletHolderValue
-import CoreLean.WalkDomDiffGlue
+module
+
+public import CoreLean.LocalUnitsCommBound
+public import CoreLean.RetainedGlobalBounds
+public import CoreLean.RetainedLandauDivergenceVertexBounds
+public import CoreLean.WalkVectorDirichletFactors
+public import CoreLean.RetainedCubeSmallField
+public import CoreLean.WalkVectorDirichletHolderValue
+public import CoreLean.WalkDomDiffGlue
+
+@[expose] public section
 
 /-! # `lem:local-units`(iii): the projection part `h_□D_𝐔P_□D^*_𝐔v` of `𝒱_□`
 

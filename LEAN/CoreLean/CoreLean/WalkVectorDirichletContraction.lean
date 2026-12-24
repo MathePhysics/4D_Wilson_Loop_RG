@@ -1,7 +1,11 @@
-import CoreLean.WalkVectorDirichletElliptic
-import CoreLean.WalkVectorDirichletProjectionCommGlobal
-import CoreLean.WalkVectorDirichletProjectionUniformForward
-import CoreLean.WalkDirichletEllipticInputs
+module
+
+public import CoreLean.WalkVectorDirichletElliptic
+public import CoreLean.WalkVectorDirichletProjectionCommGlobal
+public import CoreLean.WalkVectorDirichletProjectionUniformForward
+public import CoreLean.WalkDirichletEllipticInputs
+
+@[expose] public section
 
 /-! Single-block bounds and contraction for the retained vector remainder. -/
 

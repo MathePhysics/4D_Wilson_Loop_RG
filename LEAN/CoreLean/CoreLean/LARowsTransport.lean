@@ -1,7 +1,9 @@
-import CoreLean.LABprimeTransport
-import CoreLean.GridU5
-import CoreLean.RemRowsGauge
-import CoreLean.LAParamFieldTransport
+module
+
+public import CoreLean.RemRowsGauge
+public import CoreLean.LASrcTransport
+
+@[expose] public section
 
 /-! # The data `𝔟` of the field under a grid map
 
@@ -47,7 +49,7 @@ theorem rowsQ_lbMap (hG : GG.LieInput) (cset : Finset (Fin 4 × CoarseL (hS G.S)
     (bset' : Finset (Fin 4 × FineL (hS G.S') G.S'.mT G.S'.k G.n)) (rM g : ℝ) (Φ : Quad G.T N) (Φ' : Quad G.T' N)
     (A : Form1 N (nn (hS G.S) G.S.mT G.S.k G.n)) (A' : Form1 N (nn (hS G.S') G.S'.mT G.S'.k G.n))
     (c : LBond G.T) (hc : initialFine G.T c ∈ G.X)
-    (hB : c.scale = G.n → BprimeW cset' bset' rM (Vq (hS G.S') G.S'.mT G.S'.k Φ'.U G.n) ((g : ℂ) • A') c.1.2.2
+    (hB : c.scale = G.n → BprimeW cset' bset' rM (Vq (hS G.S') G.S'.mT G.S'.k Φ'.U G.n) ((g : ℂ) • A') (G.τ.σ c.1.2.2)
         (G.τn (crd G.T G.n c.1.2.1)) =
       BprimeW cset bset rM (Vq (hS G.S) G.S.mT G.S.k Φ.U G.n) ((g : ℂ) • A) c.1.2.2 (crd G.T G.n c.1.2.1)) :
     rowsQ G.S' G.n G.mw G.hmw' G.hC' hG cset' bset' rM g Φ' A' (G.lbMap c hc) =
@@ -60,7 +62,7 @@ theorem rowsQ_lbMap (hG : GG.LieInput) (cset : Finset (Fin 4 × CoarseL (hS G.S)
     split_ifs with h1 h2 h2
     · have hsc : c.scale = G.n := h2
       have hac : (G.lbMap c hc).ac = c.ac := G.ac_lbMap c hc
-      have hμ : (G.lbMap c hc).1.2.2 = c.1.2.2 := rfl
+      have hμ : (G.lbMap c hc).1.2.2 = G.τ.σ c.1.2.2 := rfl
       have hz : crd G.S' G.n (G.lbMap c hc).1.2.1 = G.τn (crd G.T G.n c.1.2.1) := crd_lbMap c hc hsc
       show (((G.lbMap c hc).ac : ℝ) : ℂ)⁻¹ • BprimeW cset' bset' rM (Vq (hS G.S') G.S'.mT G.S'.k Φ'.U G.n)
           ((g : ℂ) • A') (G.lbMap c hc).1.2.2 (crd G.S' G.n (G.lbMap c hc).1.2.1) =

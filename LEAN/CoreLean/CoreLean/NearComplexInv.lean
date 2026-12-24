@@ -1,4 +1,8 @@
-import CoreLean.NearDerivatives
+module
+
+public import CoreLean.NearDerivatives
+
+@[expose] public section
 
 /-! # The complex invariance from the real one
 

@@ -1,5 +1,9 @@
-import CoreLean.WalkCalculusExp
-import Mathlib.Data.Finset.Fold
+module
+
+public import CoreLean.WalkCalculusExp
+public import Mathlib.Data.Finset.Fold
+
+@[expose] public section
 
 /-! # `lem:walk-calculus`(ii): the separation of two restrictions
 

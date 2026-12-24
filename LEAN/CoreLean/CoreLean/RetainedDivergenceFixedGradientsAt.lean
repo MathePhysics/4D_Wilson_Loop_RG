@@ -1,5 +1,9 @@
-import CoreLean.RetainedDivergenceFixedSourceFamily
-import CoreLean.RetainedDivergenceFixedSources
+module
+
+public import CoreLean.RetainedDivergenceFixedSourceFamily
+public import CoreLean.RetainedDivergenceFixedSources
+
+@[expose] public section
 
 /-! The actual gradients have jointly holomorphic divergence representations. -/
 

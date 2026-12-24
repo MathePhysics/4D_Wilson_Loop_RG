@@ -1,5 +1,9 @@
-import CoreLean.RemEgReal
-import CoreLean.CubicCauchy
+module
+
+public import CoreLean.RemEgReal
+public import CoreLean.CubicCauchy
+
+@[expose] public section
 
 /-! # `E_g − T₂E_g = g⁻²·gBracket(gCA)` at the `𝔤^c`-valued `A`
 

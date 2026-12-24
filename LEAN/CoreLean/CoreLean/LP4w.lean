@@ -1,4 +1,8 @@
-import CoreLean.LP4v
+module
+
+public import CoreLean.LP4v
+
+@[expose] public section
 
 /-! # `lem:layer-pair`(iv), LP4w: `𝐔^Y(z)` at the real points, on `□₀`
 

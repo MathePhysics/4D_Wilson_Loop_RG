@@ -1,7 +1,11 @@
-import CoreLean.ParamFinalA
-import CoreLean.ShortestPaths
-import CoreLean.SFFarTerm
-import CoreLean.LocalUnitsSource
+module
+
+public import CoreLean.ParamFinalA
+public import CoreLean.ShortestPaths
+public import CoreLean.SFFarTerm
+public import CoreLean.LocalUnitsSource
+
+@[expose] public section
 
 /-! # `lem:step-field`, SF3: the pieces of a shortest path
 

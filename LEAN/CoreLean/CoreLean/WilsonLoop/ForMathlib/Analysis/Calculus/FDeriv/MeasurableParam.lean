@@ -1,5 +1,9 @@
-import Mathlib.Analysis.Calculus.FDeriv.Measurable
-import Mathlib.MeasureTheory.Constructions.BorelSpace.ContinuousLinearMap
+module
+
+public import Mathlib.Analysis.Calculus.FDeriv.Measurable
+public import Mathlib.MeasureTheory.Constructions.BorelSpace.ContinuousLinearMap
+
+@[expose] public section
 
 /-!
 # The derivative of a measurable family of maps is measurable where it exists

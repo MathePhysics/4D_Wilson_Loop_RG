@@ -1,4 +1,8 @@
-import CoreLean.PolTorusMoments
+module
+
+public import CoreLean.PolTorusMoments
+
+@[expose] public section
 
 /-! # The moments of a complex kernel on the torus
 

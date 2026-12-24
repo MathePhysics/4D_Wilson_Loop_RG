@@ -1,6 +1,10 @@
-import CoreLean.RetainedCriticalCurrentBound
-import CoreLean.RetainedVariationalProblem
-import CoreLean.RetainedInteriorAveragesStep
+module
+
+public import CoreLean.RetainedCriticalCurrentBound
+public import CoreLean.RetainedVariationalProblem
+public import CoreLean.RetainedInteriorAveragesStep
+
+@[expose] public section
 
 /-! The critical-current estimate when the support is the whole torus. -/
 

@@ -1,4 +1,9 @@
-import CoreLean.PairTerms14
+module
+
+public import CoreLean.PairTerms12
+public import CoreLean.PairTerms14
+
+@[expose] public section
 
 /-! # `lem:pair-terms`(iii)
 
@@ -110,11 +115,12 @@ theorem pair_terms_iii (hGc : IsClosed G.mats) (hconn : IsConnected (G.carrier :
     (hS : ∀ (c : LBond Γd.grid.T) (hc : initialFine Γd.grid.T c ∈ Γd.grid.X),
       WGrid.bondEnd Γd.grid.T c ∈ Γd.grid.X → (Γd.grid.lbMap c hc ∈ D'.Sset ↔ c ∈ D.Sset))
     {q : PairOn (N := N) P.S X} (hq : q ∈ space hG P X)
-    (hq' : WGrid.pairPush (G := Γd.grid) subset_rfl hXX' q ∈ space hG Γd.P' X') :
+    (hq' : WGrid.pairPush (G := Γd.grid) subset_rfl hXX' q ∈ space hG Γd.P' X')
+    (hgood : Γd.grid.τ.σ = 1 ∨ ∀ x ∈ Xminus P.T X, SGoodCOn (S := P.T) Γd.grid.X (pairConfig P.S q) x (P.T.toDomSeq.sc x + 1)) :
     EdPair hG Γd.P' D'.ω D'.K D'.Sset X' (WGrid.pairPush (G := Γd.grid) subset_rfl hXX' q) =
         EdPair hG P D.ω D.K D.Sset X q ∧
       ZPair hG Γd.P' X' (WGrid.pairPush (G := Γd.grid) subset_rfl hXX' q) = ZPair hG P X q :=
-  ⟨EdPair_map hGc hconn D hXΛ hXd Γd D' hX'Λ hX'c hXX' hloc hS hq hq', ZPair_map hG hXd Γd hX'c hXX' q⟩
+  ⟨EdPair_map hGc hconn D hXΛ hXd Γd D' hX'Λ hX'c hXX' hloc hS hq hq' hgood, ZPair_map hG hXd Γd hX'c hXX' q⟩
 
 end PairTerms
 end CoreLean

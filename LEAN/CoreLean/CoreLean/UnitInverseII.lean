@@ -1,4 +1,8 @@
-import CoreLean.UnitInverseI
+module
+
+public import CoreLean.UnitInverseI
+
+@[expose] public section
 
 /-! # `lem:unit-inverse-walks`(ii): the operators `F'_□` and `Γ^U_□` as functions of the pair
 

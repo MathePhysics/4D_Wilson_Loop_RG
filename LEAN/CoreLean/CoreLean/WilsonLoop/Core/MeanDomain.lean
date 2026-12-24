@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.Core.BlockMeanTransports
-import CoreLean.RetainedChainTransport
-import CoreLean.RetainedMeanTransportCovariance
+module
+
+public import CoreLean.WilsonLoop.Core.BlockMeanTransports
+public import CoreLean.RetainedChainTransport
+public import CoreLean.RetainedMeanTransportCovariance
+
+@[expose] public section
 
 /-!
 # The domain of the mean — `def:group-mean`(i)
@@ -138,7 +142,7 @@ theorem meanDomainAt_iff_exists_exp (hρ : ρ ≤ 1 / 4) :
     hV.norm_expsG_le i⟩, fun hV i ↦ ?_⟩
   obtain ⟨Y, hY, hYρ⟩ := hV i
   have hlog : (1 : ℝ) / 2 < Real.log 2 := by linarith [Real.log_two_gt_d9]
-  have hIY : ‖Complex.I • Y‖ < Real.log 2 := by rw [norm_I_smul']; linarith
+  have hIY : ‖Complex.I • Y‖ < Real.log 2 := by rw [CoreLean.norm_I_smul]; linarith
   have hq : ‖((quotG V y h x i : GLN) : Mat) - 1‖ < 1 := by
     rw [← hY]
     refine (BakerCampbellHausdorff.norm_exp_sub_one_le ℂ _).trans_lt ?_

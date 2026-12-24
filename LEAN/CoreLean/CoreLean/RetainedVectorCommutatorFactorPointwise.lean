@@ -1,5 +1,9 @@
-import CoreLean.RetainedVectorCommutatorFactor
-import CoreLean.RetainedVectorCommutatorFactorSource
+module
+
+public import CoreLean.RetainedVectorCommutatorFactor
+public import CoreLean.RetainedVectorCommutatorFactorSource
+
+@[expose] public section
 
 /-! The block-supported pointwise estimates of the localized vector factor. -/
 namespace CoreLean.WalkLocal

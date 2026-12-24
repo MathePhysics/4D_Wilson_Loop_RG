@@ -1,4 +1,8 @@
-import CoreLean.RetainedTripleGradientDerivative
+module
+
+public import CoreLean.RetainedTripleGradientDerivative
+
+@[expose] public section
 
 /-! The cubic action source after the physical linearising transformation. -/
 

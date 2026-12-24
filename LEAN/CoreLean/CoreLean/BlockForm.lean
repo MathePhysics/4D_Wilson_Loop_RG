@@ -7,9 +7,13 @@ symmetric and positive semidefinite on a real inner product space (the `1`-forms
 `γ_b = (4C_⋆)⁻¹` (`block_form_lower`). The arithmetic of the energy, `(6·128 + 2)C_φ²(1 + C_{1b})² + 9/4 ≤ 2¹⁰C_φ²(1 + C_{1b})²`
 for `C_φ ≥ 1` (`energy_constant`), is the core's.
 -/
-import CoreLean.TacticBase
-import Mathlib.Analysis.InnerProductSpace.Basic
-import Mathlib.Algebra.Order.Star.Real
+module
+
+public import CoreLean.TacticBase
+public import Mathlib.Analysis.InnerProductSpace.Basic
+public import Mathlib.Algebra.Order.Star.Real
+
+@[expose] public section
 
 open scoped InnerProductSpace
 

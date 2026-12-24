@@ -9,7 +9,11 @@ statements of `thm:walks` on the block inverse: "at the points of `□̃^1` the 
   site is within `3Ma_j` of the centre, and both sides vanish elsewhere);
 * `chiC`, `chiC_hW`: the indicator `χ_□` of the sites within `2Ma_j` of the centre, and `χ_□h_□ = h_□`.
 -/
-import CoreLean.WalkLocalValueSq
+module
+
+public import CoreLean.WalkLocalValueSq
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

@@ -1,4 +1,8 @@
-import CoreLean.CriticalConcrete
+module
+
+public import CoreLean.CriticalConcrete
+
+@[expose] public section
 
 /-!
 # Weighted pairings along an equivalence of the index sets

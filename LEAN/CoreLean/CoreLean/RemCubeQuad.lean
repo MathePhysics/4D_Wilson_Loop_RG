@@ -1,6 +1,10 @@
-import CoreLean.RemCubeParam
-import CoreLean.RemPhiFamily
-import CoreLean.RelativeAverageAnalytic
+module
+
+public import CoreLean.RemCubeParam
+public import CoreLean.RemPhiFamily
+public import CoreLean.RelativeAverageAnalytic
+
+@[expose] public section
 
 /-! # The cube functions are holomorphic in the quadruple
 

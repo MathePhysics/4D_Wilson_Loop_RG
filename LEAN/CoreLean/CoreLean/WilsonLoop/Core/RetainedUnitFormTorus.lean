@@ -1,5 +1,9 @@
-import CoreLean.RetainedUnitCovariance
-import CoreLean.WilsonLoop.Core.DirichletTorus
+module
+
+public import CoreLean.RetainedUnitCovariance
+public import CoreLean.WilsonLoop.Core.DirichletTorus
+
+@[expose] public section
 
 /-!
 # Upstream's form of the unit lattice on the torus, in the concrete operators

@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.Core.InsertionGroups
-import CoreLean.WilsonLoop.Core.PathFlatten
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.PiTensorProduct.UnitsConj
+module
+
+public import CoreLean.WilsonLoop.Core.InsertionGroups
+public import CoreLean.WilsonLoop.Core.PathFlatten
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.PiTensorProduct.UnitsConj
+
+@[expose] public section
 
 /-!
 # The endpoints of the arcs of a loop and the conjugation of the insertions

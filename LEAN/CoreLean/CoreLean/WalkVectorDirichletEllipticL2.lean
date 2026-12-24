@@ -1,4 +1,8 @@
-import CoreLean.WalkVectorDirichletCurvatureL2
+module
+
+public import CoreLean.WalkVectorDirichletCurvatureL2
+
+@[expose] public section
 
 /-! The full elliptic contribution to the differentiated vector remainder. -/
 

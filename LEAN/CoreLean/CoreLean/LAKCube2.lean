@@ -1,6 +1,9 @@
-import CoreLean.LAKCube1
-import CoreLean.LACubeStep2
-import CoreLean.NearDataGeom
+module
+
+public import CoreLean.NearDataGeom
+public import CoreLean.LACubeStep2
+
+@[expose] public section
 
 /-! # The forms of the summands of `𝖪_□` of corresponding cubes
 
@@ -102,15 +105,15 @@ theorem cell_cube0_map (k : Fin 4 → Fin (stepQ G.S G.n))
   set z : Site (SequenceAverages.N0 G.T) := crd G.T 0 (kPt G.S G.n k) with hzdef
   set s := stepSide G.S G.n with hsdef
   have hmk' : G.n ≤ G.S'.k := by have := G.hjk; rw [G.hk]; omega
-  have ha := a0_pos' G.T
+  have ha := CoreLean.SequenceAverages.a0_pos G.T
   have hPa : (0 : ℝ) ≤ (P : ℝ) * SequenceAverages.a0 G.T := by positivity
-  have hs : s = (P : ℝ) * SequenceAverages.a0 G.T := stepSide_eq_Pa0 G.S G.n
+  have hs : s = (P : ℝ) * SequenceAverages.a0 G.T := CoreLean.RetainedSmallField.stepSide_eq G.S G.n
   have hs' : stepSide G.S' G.n = s := stepSide_corr hmM G.n
   have h60 : 60 * P < SequenceAverages.N0 G.T := sixtyP_lt h10
   have h60' : 60 * P < SequenceAverages.N0 G.T' := sixtyP_lt' hmM h10'
   have hz : G.T.ef z = kPt G.S G.n k := by
     have hkL := kPt_lat G.S G.n k
-    rw [stepSide_eq_Pa0] at hkL
+    rw [CoreLean.RetainedSmallField.stepSide_eq] at hkL
     exact ef_crd_of_lat G.T hkL
   have hz' : G.T'.ef (G.τ.map z) = kPt G.S' G.n (imgIdx hmM hvd hdN hdN' k hkX) :=
     (kPt_imgIdx hmM hvd hdN hdN' hmk' k hkX).symm
@@ -192,7 +195,7 @@ theorem cube4_bond_map (k : Fin 4 → Fin (stepQ G.S G.n))
       ofs (crd G.T 0 (kPt G.S G.n k)) w ∈ G.X)
     (hkX : crd G.T 0 (kPt G.S G.n k) ∈ G.X) {x : Site (SequenceAverages.N0 G.T)} (hx : x ∈ G.X) (μ : Fin 4)
     (hx' : x + CoreLean.unit _ μ ∈ G.X) :
-    G.τ.map x ∈ bondsOf (fineSet G.S' (cube4 G.S' G.n (imgIdx hmM hvd hdN hdN' k hkX))) μ ↔
+    G.τ.map x ∈ bondsOf (fineSet G.S' (cube4 G.S' G.n (imgIdx hmM hvd hdN hdN' k hkX))) (G.τ.σ μ) ↔
       x ∈ bondsOf (fineSet G.S (cube4 G.S G.n k)) μ := by
   have e := G.map_add_unit hx hx'
   have h1 := cube4_site_map hmM hvd hdN hdN' h10 h10' k hd hkX hx
@@ -237,6 +240,8 @@ variable {Y : Finset (Tor (ellT G.T.L G.T.mT))} (hR : YRegion G Y) (k : Fin 4 �
   (hB : ‖CubeChart.B Q G.n G.hjk k q‖ < Q.P.C_d * cubeEps G.S Q)
   (hBl : ∀ d, CubeChart.B Q G.n G.hjk k q d ∈ Gg.lieC)
 
+variable [G.DirFixed]
+
 include hmM hvd hdN hdN' h10 h10' hab hab' hMs hMs' h3s hR hsub hU hGc P₀ hP₀ hSame hB hBl in
 /-- **The three forms of the number `𝖼^{Z_τ}_τ` correspond at the bonds of `X̂`**: `𝔥`, `𝐀' = Ad_Θ𝓗` on `□^{∼4}` and
 `δ𝐀 = Ad_Θ(ζ_□𝓗)`, for `𝓗` carried on `X̂` and the gauges `g`, `g'` of the charts, at a bond whose first end has its
@@ -270,7 +275,9 @@ theorem cubeStep_forms (hk : IsGood G.S G.n k) (hk' : IsGood G.S' G.n (imgIdx hm
   have h4sub : ∀ y : Site (SequenceAverages.N0 G.T), G.T.ef y ∈ cube4 G.S G.n k → G.T.ef y ∈ cube0 G.S G.n k :=
     fun y hy => RetainedSmallField.cube4_sub_cube0 G.S hmk k hy
   refine ⟨cubeStep_h hmM hvd hdN hdN' h10 h10' hGc hab hR k hsub hkX Q hmcS P₀ hP₀ hSame c c' q q' hU hB hBl hx μ,
-    cubeAp_map _ _ H H' μ (cube4_bond_map hmM hvd hdN hdN' h10 h10' k hd hkX hx μ hx')
+    cubeAp_map _ _ H H' μ (by
+      have := cube4_bond_map hmM hvd hdN hdN' h10 h10' k hd hkX hx μ hx'
+      rwa [G.σ_fix] at this)
       (fun hb => hΘ x (h4sub x hb.1)) (hH x hx μ),
     cubeFieldA_map _ _ _ _ H H' μ (cubeStep_zeta hmM hvd hdN hdN' h10 h10' hab hab' hMs hMs' h3s k hk hkX hk' hdeep)
       (fun hz => hΘ x (zeta_ne_cube0 G.S hmk k hk hz)) (hH x hx μ)⟩

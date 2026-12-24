@@ -1,7 +1,11 @@
-import CoreLean.RetainedBackgroundFieldStatement
-import CoreLean.RetainedCriticalRegularData
-import CoreLean.RetainedMovedMeanTransport
-import CoreLean.RetainedSupportDataLocality
+module
+
+public import CoreLean.RetainedBackgroundFieldStatement
+public import CoreLean.RetainedCriticalRegularData
+public import CoreLean.RetainedMovedMeanTransport
+public import CoreLean.RetainedSupportDataLocality
+
+@[expose] public section
 
 /-! The open mean chart of the actual moved layer data. -/
 namespace CoreLean.RetainedVariational

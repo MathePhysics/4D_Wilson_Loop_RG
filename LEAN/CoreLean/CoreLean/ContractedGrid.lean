@@ -24,8 +24,12 @@ end points, so that the two infima agree.
 * `Grid.join_pieces`: connected pieces which cover a connected union of cubes are joined by `#pieces - 1`
   segments of a length of at most `3a`.
 -/
-import CoreLean.CubeCountTorus
-import Mathlib.MeasureTheory.Measure.Hausdorff
+module
+
+public import CoreLean.CubeCountTorus
+public import Mathlib.MeasureTheory.Measure.Hausdorff
+
+@[expose] public section
 
 open Set Real MeasureTheory
 

@@ -4,7 +4,11 @@
 by `1` there, so that Cauchy's estimate gives `‖∂_{t_□}B(t, t_□)(c')|_{t_□ = 0}‖ ≤ 1/ρ_{c'} ≤ (2/r_c)a_j‖ζ_□𝓗_n‖_∞`, the
 units satisfying `a_{i'} ≤ a_j` and the supremum over `𝖡_{c'}` being at most the global one (`far_data_derivative`).
 -/
-import CoreLean.CauchyBanach
+module
+
+public import CoreLean.CauchyBanach
+
+@[expose] public section
 
 open Metric
 

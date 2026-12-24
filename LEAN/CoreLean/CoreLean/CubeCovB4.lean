@@ -1,4 +1,8 @@
-import CoreLean.CubeCovQ
+module
+
+public import CoreLean.CubeCovQ
+
+@[expose] public section
 
 /-! # `prop:cube-gauge`, CG7c-b4: the comparison solution commutes with a constant transformation near `0`
 

@@ -1,4 +1,9 @@
-import CoreLean.LAKCube5
+module
+
+public import CoreLean.LAKCube3
+public import CoreLean.LAKCube5
+
+@[expose] public section
 
 /-! # The contributing terms of `𝖪_□` are carried with their boxes
 
@@ -108,13 +113,13 @@ theorem KCond_triple {j : ℕ} {X : Set (Tor (ellT G.T.L G.T.mT))} {z : Tor (ell
   set P : ℕ := G.S.L ^ (G.S.mM + G.n) with hP
   have hmk : G.n ≤ G.S.k := by have := G.hjk; omega
   have hs := stepSide_pos G.S G.n
-  have ha0 := a0_pos' G.T
-  have hsP : stepSide G.S G.n = (P : ℝ) * SequenceAverages.a0 G.T := stepSide_eq_Pa0 G.S G.n
+  have ha0 := CoreLean.SequenceAverages.a0_pos G.T
+  have hsP : stepSide G.S G.n = (P : ℝ) * SequenceAverages.a0 G.T := CoreLean.RetainedSmallField.stepSide_eq G.S G.n
   have hsm := cube_hsm11 (G := G) h10
   have hsm' := cube_hsm11' (G := G) hmM h10'
   have hz : G.T.ef (crd G.T 0 (kPt G.S G.n k)) = kPt G.S G.n k := by
     have hkL := kPt_lat G.S G.n k
-    rw [stepSide_eq_Pa0] at hkL
+    rw [CoreLean.RetainedSmallField.stepSide_eq] at hkL
     exact ef_crd_of_lat G.T hkL
   have hnear : ∀ x ∈ X, ‖x - G.T.ef (crd G.T 0 (kPt G.S G.n k))‖ ≤ 5 * stepSide G.S G.n := fun x hx => by
     have h := set_near_corner G.S OD k hk hτ x hx
@@ -173,13 +178,13 @@ theorem KCond_pair {j : ℕ} {z : Site (SequenceAverages.N0 G.T)}
   set P : ℕ := G.S.L ^ (G.S.mM + G.n) with hP
   have hmk : G.n ≤ G.S.k := by have := G.hjk; omega
   have hs := stepSide_pos G.S G.n
-  have ha0 := a0_pos' G.T
-  have hsP : stepSide G.S G.n = (P : ℝ) * SequenceAverages.a0 G.T := stepSide_eq_Pa0 G.S G.n
+  have ha0 := CoreLean.SequenceAverages.a0_pos G.T
+  have hsP : stepSide G.S G.n = (P : ℝ) * SequenceAverages.a0 G.T := CoreLean.RetainedSmallField.stepSide_eq G.S G.n
   have hsm := cube_hsm11 (G := G) h10
   have hsm' := cube_hsm11' (G := G) hmM h10'
   have hz : G.T.ef (crd G.T 0 (kPt G.S G.n k)) = kPt G.S G.n k := by
     have hkL := kPt_lat G.S G.n k
-    rw [stepSide_eq_Pa0] at hkL
+    rw [CoreLean.RetainedSmallField.stepSide_eq] at hkL
     exact ef_crd_of_lat G.T hkL
   have hMem := hτ.1
   obtain ⟨hj1, hjn, -, -⟩ := hMem
@@ -211,8 +216,8 @@ theorem KCond_pair {j : ℕ} {z : Site (SequenceAverages.N0 G.T)}
     rintro _ ⟨w, hw, rfl⟩
     refine near_cube0 G.S hmk k ?_
     have hdw : Blocks.dinf w z ≤ G.S.L ^ j + 1 := Finset.sup_le fun μ _ => hw μ
-    have hsPS : stepSide G.S G.n = (P : ℝ) * SequenceAverages.a0 G.S := stepSide_eq_Pa0 G.S G.n
-    have ha0S := a0_pos' G.S
+    have hsPS : stepSide G.S G.n = (P : ℝ) * SequenceAverages.a0 G.S := CoreLean.RetainedSmallField.stepSide_eq G.S G.n
+    have ha0S := CoreLean.SequenceAverages.a0_pos G.S
     have h1 : ‖G.S.ef w - G.S.ef z‖ ≤ ((G.S.L ^ j + 1 : ℕ) : ℝ) * SequenceAverages.a0 G.S := by
       exact (le_of_eq (norm_ef_sub (S := G.S) w z)).trans
         (mul_le_mul_of_nonneg_right (by exact_mod_cast hdw) ha0S.le)

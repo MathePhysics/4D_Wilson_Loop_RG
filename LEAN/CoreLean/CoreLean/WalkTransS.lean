@@ -5,8 +5,12 @@ terms `G'^T_ω𝒟'`, whose last factor on the side of the argument is `h_{□�
 * `FD_vanish`: `F_□𝒟μ` vanishes on the blocks of the points outside `ptsB`;
 * `FDfac_bound`: on `ptsB`, `[F_□𝒟μ]_y ≤ √N Cuw1 a_{j(y)} Σ_{z ∈ ptsB} e^{-(7/8)δd(y, z)}[μ]_z`.
 -/
-import CoreLean.WalkUnitsW
-import CoreLean.WalkUnitsL2SW2
+module
+
+public import CoreLean.WalkUnitsW
+public import CoreLean.WalkUnitsL2SW2
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator
@@ -101,7 +105,7 @@ theorem FDfac_bound [NeZero N] (hM3 : 3 ≤ S.mM) (U : Config N (SequenceAverage
     · rw [Dd_true]; exact hU.2.2.1
   rw [hconv] at h1
   have hCu := Cu1_le hM hR (cubeT hM hR hq hme heM) hT q δ α₁ C1 hδ.le hcn.1 (hsite x hx).2
-  exact (norm_le_sqrt_hs _).trans ((mul_le_mul_of_nonneg_left
+  exact (CoreLean.opNorm_le_sqrt_mul_hs _).trans ((mul_le_mul_of_nonneg_left
     (h1.trans (mul_le_mul_of_nonneg_right hCu hsum0)) hsN).trans (le_of_eq (by ring)))
 
 end WalkLocal

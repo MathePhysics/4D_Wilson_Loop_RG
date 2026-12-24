@@ -1,6 +1,10 @@
-import CoreLean.ZoneFull
-import CoreLean.UnitLatticeIVIsoPairs
-import CoreLean.RetainedUnitCircCompare
+module
+
+public import CoreLean.ZoneFull
+public import CoreLean.UnitLatticeIVIsoPairs
+public import CoreLean.RetainedUnitCircCompare
+
+@[expose] public section
 
 /-! # The isometries of the torus and the minimal sequence of `𝕋`
 

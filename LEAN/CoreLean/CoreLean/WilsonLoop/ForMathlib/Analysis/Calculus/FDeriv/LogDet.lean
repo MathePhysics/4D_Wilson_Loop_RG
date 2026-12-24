@@ -1,9 +1,13 @@
-import Mathlib.Analysis.Calculus.FDeriv.Symmetric
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.Line
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.Deriv.Det
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.SecondComp
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.SymmBilinear
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.Charpoly
+module
+
+public import Mathlib.Analysis.Calculus.FDeriv.Symmetric
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.Line
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.Deriv.Det
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.SecondComp
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.SymmBilinear
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.Charpoly
+
+@[expose] public section
 
 /-!
 # The Hessian of `log det` and its bound

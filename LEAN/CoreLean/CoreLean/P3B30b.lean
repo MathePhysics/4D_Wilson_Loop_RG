@@ -1,15 +1,19 @@
-import CoreLean.P3B30a
-import CoreLean.P3S1
-import CoreLean.P3B13b
-import CoreLean.P3B15
-import CoreLean.P3B16
-import CoreLean.P3B19
-import CoreLean.P3B20
-import CoreLean.P3B21
-import CoreLean.P3B22c
-import CoreLean.P3B23
-import CoreLean.P3B24d
-import CoreLean.P3B25
+module
+
+public import CoreLean.P3B30a
+public import CoreLean.P3S1
+public import CoreLean.P3B13b
+public import CoreLean.P3B15
+public import CoreLean.P3B16
+public import CoreLean.P3B19
+public import CoreLean.P3B20
+public import CoreLean.P3B21
+public import CoreLean.P3B22c
+public import CoreLean.P3B23
+public import CoreLean.P3B24d
+public import CoreLean.P3B25
+
+@[expose] public section
 
 /-! # `lem:layer-pair`(i), P3B30b: the statement (i)
 

@@ -1,4 +1,8 @@
-import CoreLean.GridCellsPi
+module
+
+public import CoreLean.GridCellsPi
+
+@[expose] public section
 
 /-! # The cells which meet `X⁺(ω)` under a grid map (`cor:determinant-locality`, D2)
 
@@ -159,31 +163,35 @@ lemma good_of_mem {RW : ℕ} {ω : RWalk G.hD RW} (hX : ω.X ⊆ G.X) {q : Cube 
 cube. -/
 lemma dist_ofs_cubeC (q : Cube G.T G.hM G.hR) (u : Fin 4 → ℤ) (hu : ∀ i, 2 * |u i| < (SequenceAverages.N0 G.T : ℤ))
     (hu' : ∀ i, 2 * |u i| < (SequenceAverages.N0 G.T' : ℤ)) :
-    dist (G.T'.ef (ofs (ciSite (G.cm q)) u)) (cubeC G.hM' G.hR' (q := G.cm q)) =
+    dist (G.T'.ef (ofs (ciSite (G.cm q)) (u ∘ G.τ.σ.symm))) (cubeC G.hM' G.hR' (q := G.cm q)) =
       dist (G.T.ef (ofs (ciSite q) u)) (cubeC G.hM G.hR (q := q)) := by
   have he : eta G.T'.L G.T'.k = eta G.T.L G.T.k := by
     show eta G.S'.L G.S'.k = eta G.S.L G.S.k
     rw [G.hL, G.hk]
   rw [dist_eq_norm, dist_eq_norm]
-  refine norm_eq_of_coord fun μ => ?_
+  refine norm_eq_of_coord G.τ.σ fun μ => ?_
   rw [Pi.sub_apply, Pi.sub_apply, cubeC_eq, cubeC_eq, norm_site_sub_half, norm_site_sub_half, ← ciSite_apply,
-    ← ciSite_apply, vma_ofs_sub _ u hu' μ, vma_ofs_sub _ u hu μ, he]
+    ← ciSite_apply, vma_ofs_sub _ (u ∘ G.τ.σ.symm) (fun i => hu' _) (G.τ.σ μ), vma_ofs_sub _ u hu μ, he,
+    Function.comp_apply, Equiv.symm_apply_apply]
 
 /-- **The point at the offset `u` from the site of a good cube is a cell centre iff that from the image cube is.** -/
 lemma ofs_lat_iff {m n' : ℕ} (hv : G.τ.isId = false → ∀ μ, ((G.S.L ^ (m + n') : ℕ) : ℤ) ∣ G.τ.v μ)
     (hdN : G.S.L ^ (m + n') ∣ SequenceAverages.N0 G.T) (hdN' : G.S.L ^ (m + n') ∣ SequenceAverages.N0 G.T')
     {q : Cube G.T G.hM G.hR} (hg : G.Good q) (u : Fin 4 → ℤ) :
-    G.T'.ef (ofs (ciSite (G.cm q)) u) ∈ Lat (ellT G.T'.L G.T'.mT) (piSide (S := G.T') m n') ↔
+    G.T'.ef (ofs (ciSite (G.cm q)) (u ∘ G.τ.σ.symm)) ∈ Lat (ellT G.T'.L G.T'.mT) (piSide (S := G.T') m n') ↔
       G.T.ef (ofs (ciSite q) u) ∈ Lat (ellT G.T.L G.T.mT) (piSide (S := G.T) m n') := by
   have hlev := G.good_level hg
   have href := hg.2 (refSite_mem_enl q 9)
   have hci := hg.2 (ciSite_mem_enl q 9)
   have hcc := G.τ.ciSite_cubeMap (hM' := G.hM') (hR' := G.hR') G.hk G.hL rfl q (by omega) href hci
-  have key : ∀ μ, Blocks.IsMul (G.S.L ^ (m + n')) (ofs (ciSite (G.cm q)) u μ) ↔
+  have key : ∀ μ, Blocks.IsMul (G.S.L ^ (m + n')) (ofs (ciSite (G.cm q)) (u ∘ G.τ.σ.symm) (G.τ.σ μ)) ↔
       Blocks.IsMul (G.S.L ^ (m + n')) (ofs (ciSite q) u μ) := by
     intro μ
-    rw [isMul_iff_dvd hdN', isMul_iff_dvd hdN]
-    have h1 := val_add_intCast_modEq hdN' (ciSite (G.cm q) μ) (u μ)
+    have e : ofs (ciSite (G.cm q)) (u ∘ G.τ.σ.symm) (G.τ.σ μ) = ciSite (G.cm q) (G.τ.σ μ) + ((u μ : ℤ) : ZMod _) := by
+      show ciSite (G.cm q) (G.τ.σ μ) + ((u (G.τ.σ.symm (G.τ.σ μ)) : ℤ) : ZMod _) = _
+      rw [Equiv.symm_apply_apply]
+    rw [e, isMul_iff_dvd hdN', isMul_iff_dvd hdN]
+    have h1 := val_add_intCast_modEq hdN' (ciSite (G.cm q) (G.τ.σ μ)) (u μ)
     have h2 := val_add_intCast_modEq hdN (ciSite q μ) (u μ)
     have h3 := G.τ.val_modEq' hv hdN hdN' hci μ
     rw [← hcc] at h3
@@ -193,12 +201,13 @@ lemma ofs_lat_iff {m n' : ℕ} (hv : G.τ.isId = false → ∀ μ, ((G.S.L ^ (m 
   · intro h
     have hin := inLat_of_mem_lat G.T' h
     refine mem_lat_of_inLat G.T fun μ => (key μ).1 ?_
-    have := hin μ
+    have := hin (G.τ.σ μ)
     rw [hL'] at this
     exact this
   · intro h
     have hin := inLat_of_mem_lat G.T h
-    refine mem_lat_of_inLat G.T' fun μ => ?_
+    refine mem_lat_of_inLat G.T' fun μ' => ?_
+    obtain ⟨μ, rfl⟩ := G.τ.σ.surjective μ'
     rw [hL']
     exact (key μ).2 (hin μ)
 
@@ -207,7 +216,7 @@ the site of the image cube.** -/
 lemma cellMap_eq_ofs_iff {m n' : ℕ} {q : Cube G.T G.hM G.hR} (hg : G.Good q) {c₀ : Tor (ellT G.T.L G.T.mT)}
     (hc₀ : c₀ ∈ Lat (ellT G.T.L G.T.mT) (piSide (S := G.T) m n')) (hc₀X : crd G.T 0 c₀ ∈ G.X) (u : Fin 4 → ℤ)
     (hu : ∀ i, 2 * |u i| < (SequenceAverages.N0 G.T : ℤ)) (hu' : ∀ i, 2 * |u i| < (SequenceAverages.N0 G.T' : ℤ)) :
-    G.cellMap c₀ = G.T'.ef (ofs (ciSite (G.cm q)) u) ↔ c₀ = G.T.ef (ofs (ciSite q) u) := by
+    G.cellMap c₀ = G.T'.ef (ofs (ciSite (G.cm q)) (u ∘ G.τ.σ.symm)) ↔ c₀ = G.T.ef (ofs (ciSite q) u) := by
   have hlev := G.good_level hg
   have href := hg.2 (refSite_mem_enl q 9)
   have hci := hg.2 (ciSite_mem_enl q 9)
@@ -218,7 +227,8 @@ lemma cellMap_eq_ofs_iff {m n' : ℕ} {q : Cube G.T G.hM G.hR} (hg : G.Good q) {
     have h1 := ef_inj h
     have h2 : (fun i => (crd G.T 0 c₀ i - ciSite q i).valMinAbs) = u := by
       funext i
-      rw [← G.τ.valMinAbs_sub hc₀X hci i, h1, vma_ofs_sub _ u hu' i]
+      rw [← G.τ.valMinAbs_sub hc₀X hci i, h1]
+      exact (vma_ofs_sub _ (u ∘ G.τ.σ.symm) (fun i => hu' _) (G.τ.σ i)).trans (congrArg u (G.τ.σ.symm_apply_apply i))
     calc c₀ = G.T.ef (crd G.T 0 c₀) := (latPt_spec G.T hc₀).symm
       _ = G.T.ef (ofs (ciSite q) u) := by rw [← h2]; exact congrArg G.T.ef (ofs_vma _ _)
   · intro h
@@ -282,12 +292,16 @@ theorem cellsP_sub_iff {RW : ℕ} {ω : RWalk G.hD RW} {ω' : RWalk G.hD' RW} (h
     have hg := G.good_of_mem hX hq
     dsimp only at hd
     rw [hsM q.1, hspn, hps] at hd
-    set u : Fin 4 → ℤ := fun i => (crd G.T' 0 c' i - ciSite (G.cm q.1) i).valMinAbs with hu_def
-    have hc'eq : c' = G.T'.ef (ofs (ciSite (G.cm q.1)) u) := eq_ef_ofs hc'L _
+    obtain ⟨u, hu_def⟩ : ∃ u : Fin 4 → ℤ, u = fun i => (crd G.T' 0 c' (G.τ.σ i) - ciSite (G.cm q.1) (G.τ.σ i)).valMinAbs := ⟨_, rfl⟩
+    have hc'eq : c' = G.T'.ef (ofs (ciSite (G.cm q.1)) (u ∘ G.τ.σ.symm)) := by
+      refine (eq_ef_ofs hc'L (ciSite (G.cm q.1))).trans (congrArg (fun w => G.T'.ef (ofs (ciSite (G.cm q.1)) w)) ?_)
+      funext i
+      rw [hu_def, Function.comp_apply, Equiv.apply_symm_apply]
     have hbd : ∀ i, |((u i : ℤ) : ℝ) - 1 / 2| * eta G.T.L G.T.k ≤
         ((q.2 : ℝ) + 10) * sM G.T q.1.1 + sp G.T.L G.T.k n' + piSide (S := G.T) m n' / 2 := fun i => by
-      have h1 := abs_vma_le (G.cm q.1) (crd G.T' 0 c') i
+      have h1 := abs_vma_le (G.cm q.1) (crd G.T' 0 c') (G.τ.σ i)
       rw [he, latPt_spec G.T' hc'L, dist_comm] at h1
+      rw [hu_def]
       exact h1.trans hd
     obtain ⟨hu, hu'⟩ := hsmall q hq u hbd
     have hcL := (G.ofs_lat_iff hv hdN hdN' hg u).1 (hc'eq ▸ hc'L)
@@ -320,18 +334,19 @@ theorem cellsP_sub_iff {RW : ℕ} {ω : RWalk G.hD RW} {ω' : RWalk G.hD' RW} (h
     obtain ⟨hu, hu'⟩ := hsmall q hq u hbd
     have hc'L := (G.ofs_lat_iff hv hdN hdN' hg u).2 (hceq ▸ hcL)
     have hq' : (G.cm q.1, q.2) ∈ ω'.cubes := by rw [hcubes]; exact List.mem_map.2 ⟨q, hq, rfl⟩
-    have hc'meet : ∃ y ∈ Xplus n' ω', y ∈ cell (piSide (S := G.T') m n') (G.T'.ef (ofs (ciSite (G.cm q.1)) u)) := by
+    have hc'meet : ∃ y ∈ Xplus n' ω', y ∈ cell (piSide (S := G.T') m n')
+        (G.T'.ef (ofs (ciSite (G.cm q.1)) (u ∘ G.τ.σ.symm))) := by
       refine (meet_iff n' ω' (piSide_pos m n').le _).2 ⟨_, hq', ?_⟩
       dsimp only
       rw [hsM q.1, hspn, hps, dist_comm, G.dist_ofs_cubeC q.1 u hu hu', dist_comm, ← hceq]
       exact hd
-    have hc'k : G.T'.ef (ofs (ciSite (G.cm q.1)) u) ≠ G.cellMap kc := by
+    have hc'k : G.T'.ef (ofs (ciSite (G.cm q.1)) (u ∘ G.τ.σ.symm)) ≠ G.cellMap kc := by
       intro heq
       have e := (G.cellMap_eq_ofs_iff hg hkc hkX u hu hu').1 heq.symm
       rw [← hceq] at e
       rw [e] at hck
       exact hck subset_rfl
-    have hc'P : G.T'.ef (ofs (ciSite (G.cm q.1)) u) ∈ cellsP hmn' (cell (piSide (S := G.T') m n') (G.cellMap kc)) ω' :=
+    have hc'P : G.T'.ef (ofs (ciSite (G.cm q.1)) (u ∘ G.τ.σ.symm)) ∈ cellsP hmn' (cell (piSide (S := G.T') m n') (G.cellMap kc)) ω' :=
       mem_cellsP.2 ⟨⟨hc'L, (not_cell_sub_iff hmn' hc'L hkc').2 hc'k⟩, hc'meet⟩
     obtain ⟨c₀, hc₀A, hc₀eq⟩ := hsub hc'P
     obtain ⟨hc₀L, hc₀X⟩ := hA c₀ hc₀A

@@ -1,6 +1,10 @@
-import CoreLean.LAConstituents
-import CoreLean.DT6
-import CoreLean.FieldBoundsCongr
+module
+
+public import CoreLean.LAConstituents
+public import CoreLean.DT6
+public import CoreLean.FieldBoundsCongr
+
+@[expose] public section
 
 /-! # The constituents of the first two kinds: bounds, vanishing, invariance
 

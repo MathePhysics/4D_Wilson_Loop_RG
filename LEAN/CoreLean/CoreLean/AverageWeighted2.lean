@@ -11,7 +11,11 @@ abstract form:
 * `disc_scale` (`lem:pair-disc`(iii)): at the index `j - 1`, `a_{j-1}‖zA'‖ ≤ |z|α₁ ≤ c_z` gives `a_j‖zA'‖ ≤ Lc_z ≤ c''₄`, and
   the differences `a_j²‖∇(zA')‖ ≤ L²c_z`.
 -/
-import CoreLean.GlobalHolder2
+module
+
+public import CoreLean.GlobalHolder2
+
+@[expose] public section
 
 open Real
 

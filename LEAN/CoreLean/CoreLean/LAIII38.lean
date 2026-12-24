@@ -1,7 +1,11 @@
-import CoreLean.LAIII1
-import CoreLean.LAIII37
-import CoreLean.RemLocalWrap
-import CoreLean.RemRowsSmall
+module
+
+public import CoreLean.LAIII1
+public import CoreLean.RemLocalWrap
+public import CoreLean.RemRowsSmall
+public import CoreLean.LAIII37
+
+@[expose] public section
 
 /-! # `prop:localised-action`(iii) at the background
 

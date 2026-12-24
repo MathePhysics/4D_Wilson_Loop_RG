@@ -10,8 +10,12 @@ Data with a mean at the step (`def:data-mean`, `lem:data-mean` of BALABAN_CORE.t
 * `actHm_analytic`, `actHm_le`, `actHm_mark_le`: `lem:data-mean`(iii) for the activities, with `θ = C_mη_m²M⁴`; these are
   `prop:mean-integral`(i), (v) and the last part of `lem:marked-activity`.
 -/
-import CoreLean.StepActMark
-import CoreLean.ParamTermCongr
+module
+
+public import CoreLean.ParamTermCongr
+public import CoreLean.StepActMark
+
+@[expose] public section
 
 open Set MeasureTheory Filter
 open scoped Classical Matrix Matrix.Norms.L2Operator Topology

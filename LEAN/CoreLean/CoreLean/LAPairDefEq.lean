@@ -1,4 +1,8 @@
-import CoreLean.LAPairDef
+module
+
+public import CoreLean.LAPairDef
+
+@[expose] public section
 
 /-! # The potential of a domain at a pair is formed with any representative
 

@@ -8,8 +8,12 @@ with `X ↦ X^*`), and with `lower_triv` the coercivity `Re Σ_y tr(μ̂(y)^*(T�
 * `avg_pair_triv`: `Σ_y a_y⁴tr(A(y)(Q'g)(y)) = ⟨Q'^*A, g⟩` at the trivial transports.
 * `form_triv`: the identity; `coercive_triv`: the coercivity.
 -/
-import CoreLean.SFBlockLower
-import CoreLean.SchurII
+module
+
+public import CoreLean.SFBlockLower
+public import CoreLean.SchurII
+
+@[expose] public section
 
 open Finset Matrix
 open scoped Matrix.Norms.L2Operator

@@ -1,4 +1,8 @@
-import CoreLean.GridSOW
+module
+
+public import CoreLean.GridC2b
+
+@[expose] public section
 
 /-! # The unit averages across lattices
 
@@ -111,6 +115,84 @@ lemma Ct_agree {V : Config N n} {V' : Config N n'} {y : Site n} {y' : Site n'} {
     Ct V' B' y' μ hh = Ct V B y μ hh := by
   unfold Ct
   rw [unitLog_agree h hB μ hh hR, Qpl_agree h hh hR hRn hRn' hB μ]
+
+/-! ### Along a permutation of the directions -/
+
+variable {σ : Equiv.Perm (Fin 4)}
+
+lemma neg_single_comp_symm (σ : Equiv.Perm (Fin 4)) (μ : Fin 4) (c : ℤ) :
+    (-(Pi.single μ c : Fin 4 → ℤ)) ∘ σ.symm = -(Pi.single (σ μ) c) :=
+  congrArg (fun f : Fin 4 → ℤ => -f) (single_comp_symm σ μ c)
+
+/-- **`Q̃` along `σ`**: `Qpl_agree` for configurations and `1`-forms which agree along `σ`. -/
+lemma Qpl_agreeP {V : Config N n} {V' : Config N n'} {y : Site n} {y' : Site n'} {R : ℕ}
+    (h : AgreeP σ V V' y y' R) (hh : ℕ) (hR : 7 * hh + 2 ≤ R) (hRn : 2 * (R : ℤ) < (n : ℤ))
+    (hRn' : 2 * (R : ℤ) < (n' : ℤ)) {B : Form1 N n} {B' : Form1 N n'}
+    (hB : ∀ v : Fin 4 → ℤ, (∀ i, |v i| ≤ (R : ℤ)) → ∀ μ, B' (σ μ) (ofs y' (v ∘ σ.symm)) = B μ (ofs y v)) (μ : Fin 4) :
+    Qpl V' y' (σ μ) hh B' = Qpl V y μ hh B := by
+  have e := (dirP σ).Qt_config 0 y V μ hh rfl B
+  rw [add_zero] at e
+  exact (Qpl_agree h.toOn hh hR hRn hRn' (isoForm_agreeP V hB) (σ μ)).trans e
+
+/-- **The maps `q_c` along `σ`.** -/
+lemma qc_agreeP {V : Config N n} {V' : Config N n'} {y : Site n} {y' : Site n'} {R : ℕ}
+    (h : AgreeP σ V V' y y' R) (hh : ℕ) (hR : 7 * hh + 2 ≤ R) (hRn : 2 * (R : ℤ) < (n : ℤ))
+    (hRn' : 2 * (R : ℤ) < (n' : ℤ)) (μ : Fin 4) : qc V' y' (σ μ) hh = qc V y μ hh :=
+  (qc_agree h.toOn hh hR hRn hRn' (σ μ)).trans (ContinuousLinearMap.ext fun Z => by
+    have e := (dirP σ).qc_config 0 y V μ hh rfl Z
+    rw [add_zero] at e
+    exact e)
+
+/-- **The remainders `C̃` along `σ`.** -/
+lemma Ct_agreeP {V : Config N n} {V' : Config N n'} {y : Site n} {y' : Site n'} {R : ℕ}
+    (h : AgreeP σ V V' y y' R) (hh : ℕ) (hR : 7 * hh + 2 ≤ R) (hRn : 2 * (R : ℤ) < (n : ℤ))
+    (hRn' : 2 * (R : ℤ) < (n' : ℤ)) {B : Form1 N n} {B' : Form1 N n'}
+    (hB : ∀ v : Fin 4 → ℤ, (∀ i, |v i| ≤ (R : ℤ)) → ∀ μ, B' (σ μ) (ofs y' (v ∘ σ.symm)) = B μ (ofs y v)) (μ : Fin 4) :
+    Ct V' B' y' (σ μ) hh = Ct V B y μ hh := by
+  have e := (dirP σ).Ct_config 0 y V μ hh rfl B
+  rw [add_zero] at e
+  exact (Ct_agree h.toOn hh hR hRn hRn' (isoForm_agreeP V hB) (σ μ)).trans e
+
+/-- **The forms concentrated on bonds which correspond along `σ` agree on the boxes along `σ`.** -/
+lemma deltaB_agreeP_ofs (σ : Equiv.Perm (Fin 4)) (y : Site n) (y' : Site n') (μ : Fin 4) (w : Fin 4 → ℤ) (R : ℕ)
+    (hw : ∀ i, |w i| ≤ (R : ℤ)) (hRn : 2 * (R : ℤ) < (n : ℤ)) (hRn' : 2 * (R : ℤ) < (n' : ℤ))
+    (Z : Matrix (Fin N) (Fin N) ℂ) :
+    ∀ v : Fin 4 → ℤ, (∀ i, |v i| ≤ (R : ℤ)) → ∀ ν,
+      deltaB (σ μ, ofs y' (w ∘ σ.symm)) Z (σ ν) (ofs y' (v ∘ σ.symm)) = deltaB (μ, ofs y w) Z ν (ofs y v) := by
+  intro v hv ν
+  have hv2 : ∀ i, 2 * |v i| < (n : ℤ) := fun i => by have := hv i; omega
+  have hv2' : ∀ i, 2 * |(v ∘ σ.symm) i| < (n' : ℤ) := fun i => by
+    have h := hv (σ.symm i)
+    show 2 * |v (σ.symm i)| < _
+    omega
+  have hw2 : ∀ i, 2 * |w i| < (n : ℤ) := fun i => by have := hw i; omega
+  have hw2' : ∀ i, 2 * |(w ∘ σ.symm) i| < (n' : ℤ) := fun i => by
+    have h := hw (σ.symm i)
+    show 2 * |w (σ.symm i)| < _
+    omega
+  have hiff : ofs y' (v ∘ σ.symm) = ofs y' (w ∘ σ.symm) ↔ ofs y v = ofs y w :=
+    ⟨fun h => congrArg (ofs y) (σ.symm.surjective.injective_comp_right (ofs_inj_small y' hv2' hw2' h)),
+      fun h => by rw [ofs_inj_small y hv2 hw2 h]⟩
+  have e : (σ ν = σ μ ∧ ofs y' (v ∘ σ.symm) = ofs y' (w ∘ σ.symm)) ↔ (ν = μ ∧ ofs y v = ofs y w) :=
+    and_congr σ.injective.eq_iff hiff
+  rw [deltaB_apply, deltaB_apply]
+  by_cases hc : ν = μ ∧ ofs y v = ofs y w
+  · exact (ite_eq_left (e.2 hc)).trans (ite_eq_left hc).symm
+  · exact (ite_eq_right fun h => hc (e.1 h)).trans (ite_eq_right hc).symm
+
+/-- **The forms concentrated on the central bonds along `σ`.** -/
+lemma deltaB_agreeP (σ : Equiv.Perm (Fin 4)) (y : Site n) (y' : Site n') (μ : Fin 4) (hh R : ℕ) (hR : hh ≤ R)
+    (hRn : 2 * (R : ℤ) < (n : ℤ)) (hRn' : 2 * (R : ℤ) < (n' : ℤ)) (Z : Matrix (Fin N) (Fin N) ℂ) :
+    ∀ v : Fin 4 → ℤ, (∀ i, |v i| ≤ (R : ℤ)) → ∀ ν,
+      deltaB (bZero y' (σ μ) hh) Z (σ ν) (ofs y' (v ∘ σ.symm)) = deltaB (bZero y μ hh) Z ν (ofs y v) := by
+  intro v hv ν
+  have hs : ∀ i, |(Pi.single μ (hh : ℤ) : Fin 4 → ℤ) i| ≤ (R : ℤ) := fun i => by
+    by_cases hi : i = μ
+    · subst hi; rw [Pi.single_eq_same, abs_of_nonneg (Int.natCast_nonneg _)]; exact_mod_cast hR
+    · rw [Pi.single_eq_of_ne hi, abs_zero]; positivity
+  have h := deltaB_agreeP_ofs σ y y' μ _ R hs hRn hRn' Z v hv ν
+  rw [single_comp_symm] at h
+  exact h
 
 end Unit
 

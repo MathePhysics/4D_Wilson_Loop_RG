@@ -1,5 +1,9 @@
-import CoreLean.TW9
-import CoreLean.WalkTA9
+module
+
+public import CoreLean.TW9
+public import CoreLean.WalkTA9
+
+@[expose] public section
 
 /-! # `lem:transposed-walks`(ii): (W1) for `k ↦ (0, a₀²G'^T_ωk, 0)` on the reversed walks
 
@@ -197,7 +201,7 @@ theorem transposed_bound_id (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (el
           Real.exp (-(δ * (scalarWalkRev hD RW (wideDom_univ S) q l hq hc).dist y.1 y'.1)) *
             (sourceKind (N := N) (S := S)).blk U f y' := by
       refine le_trans (Finset.sum_le_sum fun z _ => mul_le_mul_of_nonneg_right (Real.exp_le_exp.2 (neg_le_neg
-        (mul_le_mul_of_nonneg_right hδσ (rwalk_dist_nonneg _ _ _)))) (nrmB_nonneg _ _)) ?_
+        (mul_le_mul_of_nonneg_right hδσ (CoreLean.WalkFamilies.RWalk.dist_nonneg _ _ _)))) (nrmB_nonneg _ _)) ?_
       exact sum_ptsB_le_enl hM₃ hq U f (fun z => δ * (scalarWalkRev hD RW (wideDom_univ S) q l hq hc).dist y.1 z.1)
     have hS1 : 0 ≤ ∑ z ∈ ptsB hM hR q, Real.exp (-((7 / 8 * dsf0 S -
         2 * (Real.log S.L / ((S.R * S.L ^ S.mM : ℕ) : ℝ))) / 2 *

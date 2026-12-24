@@ -1,8 +1,12 @@
-import CoreLean.RetainedCriticalRegularConstraint
-import CoreLean.RetainedNearbyCriticalUniformStatement
-import CoreLean.RetainedMinimiserRegularStatement
-import CoreLean.HolderNorm
-import CoreLean.RetainedBasePairSetting
+module
+
+public import CoreLean.RetainedCriticalRegularConstraint
+public import CoreLean.RetainedNearbyCriticalUniformStatement
+public import CoreLean.RetainedMinimiserRegularStatement
+public import CoreLean.HolderNorm
+public import CoreLean.RetainedBasePairSetting
+
+@[expose] public section
 
 /-! The physical background field and its single-bond response. -/
 namespace CoreLean.RetainedVariational

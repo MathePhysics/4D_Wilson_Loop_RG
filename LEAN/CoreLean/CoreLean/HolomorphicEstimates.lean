@@ -11,7 +11,11 @@ constructions of the relative averages.
 * `holomorphic_estimates`: `lem:holomorphic-estimates` (i)–(iii), for `f` holomorphic on `B(0, r₁) × B(0, r₂)`.
 * `remainder_lip`: the Lipschitz continuity in `x` of the remainders `f(x, y) - D_x f(x, ·)(0) y`.
 -/
-import CoreLean.SchwarzCauchy
+module
+
+public import CoreLean.SchwarzCauchy
+
+@[expose] public section
 
 open Metric Topology
 

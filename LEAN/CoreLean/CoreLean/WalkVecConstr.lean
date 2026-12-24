@@ -12,7 +12,11 @@ through `b` is the hypothesis `hη` (`2m_ha_c` in the core).
 * `Qat_add`, `Qat_smul`, `sgl`, `pair1V_sgl`;
 * `comm_constraint_bound`: `‖([h, Q^*𝖺Q]A)(b)‖ ≤ N|𝖺|a₀^{-2}Σ_{c : b ∈ 𝖡_c}a_c²a_c^{-4}·16K²η_cM`.
 -/
-import CoreLean.SFConstraintBound
+module
+
+public import CoreLean.SFConstraintBound
+
+@[expose] public section
 
 open Finset Matrix
 open scoped Matrix.Norms.L2Operator

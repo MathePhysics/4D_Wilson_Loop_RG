@@ -1,5 +1,9 @@
-import CoreLean.RetainedLandauDivergenceCanonicalBounds
-import CoreLean.RetainedLandauDivergenceSetup
+module
+
+public import CoreLean.RetainedLandauDivergenceCanonicalBounds
+public import CoreLean.RetainedLandauDivergenceSetup
+
+@[expose] public section
 
 /-! The divergence-form Landau proposition with the global weighted constants. -/
 

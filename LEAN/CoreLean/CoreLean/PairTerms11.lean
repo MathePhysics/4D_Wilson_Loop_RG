@@ -1,4 +1,9 @@
-import CoreLean.PairTerms10
+module
+
+public import CoreLean.LACritQuad
+public import CoreLean.PairTerms10
+
+@[expose] public section
 
 /-! # `lem:pair-terms`(iii): the sets `X_c` under a grid map
 
@@ -83,16 +88,21 @@ lemma dinf_le_of_sameCell {y z : Site (SequenceAverages.N0 S)} (h : SameCell S m
   omega
 
 /-- **The distance of two offsets of a site** depends on the offsets only, when their difference is small. -/
-lemma dinf_ofs_ofs {N₁ N₂ : ℕ} [NeZero N₁] [NeZero N₂] (p : Site N₁) (p' : Site N₂) (w u : Fin 4 → ℤ)
+lemma dinf_ofs_ofs {N₁ N₂ : ℕ} [NeZero N₁] [NeZero N₂] (σ : Equiv.Perm (Fin 4)) (p : Site N₁) (p' : Site N₂) (w u : Fin 4 → ℤ)
     (h : ∀ i, 2 * |(w - u) i| < (N₁ : ℤ)) (h' : ∀ i, 2 * |(w - u) i| < (N₂ : ℤ)) :
-    Blocks.dinf (ofs p' w) (ofs p' u) = Blocks.dinf (ofs p w) (ofs p u) := by
+    Blocks.dinf (ofs p' (w ∘ σ.symm)) (ofs p' (u ∘ σ.symm)) = Blocks.dinf (ofs p w) (ofs p u) := by
   have e1 : ofs p w = ofs (ofs p u) (w - u) := by rw [LatticePaths.ofs_ofs, add_sub_cancel]
-  have e2 : ofs p' w = ofs (ofs p' u) (w - u) := by rw [LatticePaths.ofs_ofs, add_sub_cancel]
+  have e2 : ofs p' (w ∘ σ.symm) = ofs (ofs p' (u ∘ σ.symm)) ((w - u) ∘ σ.symm) := by
+    rw [LatticePaths.ofs_ofs]
+    exact congrArg (ofs p') (funext fun i => (add_sub_cancel (u (σ.symm i)) (w (σ.symm i))).symm)
   rw [e1, e2]
   unfold Blocks.dinf
+  conv_lhs => rw [← Finset.map_univ_equiv σ, Finset.sup_map]
   refine Finset.sup_congr rfl fun ν _ => ?_
+  show Blocks.cd (ofs (ofs p' (u ∘ σ.symm)) ((w - u) ∘ σ.symm) (σ ν) - ofs p' (u ∘ σ.symm) (σ ν)) = _
   unfold Blocks.cd
-  rw [vma_ofs_sub _ _ h' ν, vma_ofs_sub _ _ h ν]
+  rw [vma_ofs_sub _ ((w - u) ∘ σ.symm) (fun i => h' _) (σ ν), vma_ofs_sub _ _ h ν]
+  exact congrArg (fun i => ((w - u) i).natAbs) (σ.symm_apply_apply ν)
 
 /-- The side of the cubes of `π_{n+1}` in the cells of the walk sequence: `Ma_{n+1} = piSide (m_M + 1) n`. -/
 lemma gridSide_succ_eq (n : ℕ) : gridSide S (S.L ^ S.mM) (n + 1) = piSide (S := S) (S.mM + 1) n := by
@@ -113,7 +123,7 @@ cell of `π_{n+1}` with a fine site `x₀ + v`, `|v|_∞ ≤ Ma_n/a₀`. -/
 theorem mem_Xc_iff (x₀ z : Site (SequenceAverages.N0 S)) :
     S.ef z ∈ Xc S n (S.ef x₀) ↔ ∃ v : Fin 4 → ℤ, (∀ i, |v i| ≤ ((S.L ^ (S.mM + n) : ℕ) : ℤ)) ∧
       SameCell S (S.mM + 1) n (ofs x₀ v) z := by
-  have ha : 0 < SequenceAverages.a0 S := a0_pos' S
+  have ha : 0 < SequenceAverages.a0 S := CoreLean.SequenceAverages.a0_pos S
   have hs := gridSide_succ_eq (S := S) n
   have hr := gridSide_eq_a0 (S := S) n
   constructor
@@ -219,13 +229,15 @@ variable (G : WGrid) {m : ℕ}
 lemma ofs_lat_iff_site {n' : ℕ} (hv : G.τ.isId = false → ∀ μ, ((G.S.L ^ (m + n') : ℕ) : ℤ) ∣ G.τ.v μ)
     (hdN : G.S.L ^ (m + n') ∣ SequenceAverages.N0 G.T) (hdN' : G.S.L ^ (m + n') ∣ SequenceAverages.N0 G.T')
     {x : Site (SequenceAverages.N0 G.T)} (hx : x ∈ G.X) (u : Fin 4 → ℤ) :
-    G.T'.ef (ofs (G.τ.map x) u) ∈ Lat (ellT G.T'.L G.T'.mT) (piSide (S := G.T') m n') ↔
+    G.T'.ef (ofs (G.τ.map x) (u ∘ G.τ.σ.symm)) ∈ Lat (ellT G.T'.L G.T'.mT) (piSide (S := G.T') m n') ↔
       G.T.ef (ofs x u) ∈ Lat (ellT G.T.L G.T.mT) (piSide (S := G.T) m n') := by
-  have key : ∀ μ, Blocks.IsMul (G.S.L ^ (m + n')) (ofs (G.τ.map x) u μ) ↔
+  have key : ∀ μ, Blocks.IsMul (G.S.L ^ (m + n')) (ofs (G.τ.map x) (u ∘ G.τ.σ.symm) (G.τ.σ μ)) ↔
       Blocks.IsMul (G.S.L ^ (m + n')) (ofs x u μ) := by
     intro μ
-    rw [isMul_iff_dvd hdN', isMul_iff_dvd hdN]
-    have h1 := val_add_intCast_modEq hdN' (G.τ.map x μ) (u μ)
+    have e : ofs (G.τ.map x) (u ∘ G.τ.σ.symm) (G.τ.σ μ) = G.τ.map x (G.τ.σ μ) + ((u μ : ℤ) : ZMod _) :=
+      congrArg (fun i => G.τ.map x (G.τ.σ μ) + ((u i : ℤ) : ZMod _)) (G.τ.σ.symm_apply_apply μ)
+    rw [isMul_iff_dvd hdN', isMul_iff_dvd hdN, e]
+    have h1 := val_add_intCast_modEq hdN' (G.τ.map x (G.τ.σ μ)) (u μ)
     have h2 := val_add_intCast_modEq hdN (x μ) (u μ)
     have h3 := G.τ.val_modEq' hv hdN hdN' hx μ
     exact Int.ModEq.dvd_iff (h1.trans ((h3.add_right _).trans h2.symm))
@@ -234,12 +246,13 @@ lemma ofs_lat_iff_site {n' : ℕ} (hv : G.τ.isId = false → ∀ μ, ((G.S.L ^ 
   · intro h
     have hin := inLat_of_mem_lat G.T' h
     refine mem_lat_of_inLat G.T fun μ => (key μ).1 ?_
-    have := hin μ
+    have := hin (G.τ.σ μ)
     rw [hL'] at this
     exact this
   · intro h
     have hin := inLat_of_mem_lat G.T h
-    refine mem_lat_of_inLat G.T' fun μ => ?_
+    refine mem_lat_of_inLat G.T' fun μ' => ?_
+    obtain ⟨μ, rfl⟩ := G.τ.σ.surjective μ'
     rw [hL']
     exact (key μ).2 (hin μ)
 
@@ -249,7 +262,7 @@ lemma sameCell_ofs_map (hmn : m + G.n ≤ G.T.mT + G.T.k) (hmn' : m + G.n ≤ G.
     (hN : 6 * G.S.L ^ (m + G.n) ≤ SequenceAverages.N0 G.T) (hN' : 6 * G.S.L ^ (m + G.n) ≤ SequenceAverages.N0 G.T')
     {x : Site (SequenceAverages.N0 G.T)} (hx : x ∈ G.X) (w : Fin 4 → ℤ)
     (hw : ∀ i, |w i| ≤ 2 * (Blocks.half G.S.L (m + G.n) : ℤ)) :
-    SameCell G.T' m G.n (G.τ.map x) (ofs (G.τ.map x) w) ↔ SameCell G.T m G.n x (ofs x w) := by
+    SameCell G.T' m G.n (G.τ.map x) (ofs (G.τ.map x) (w ∘ G.τ.σ.symm)) ↔ SameCell G.T m G.n x (ofs x w) := by
   have hdN := G.dvd_N0 hmn
   have hdN' := G.dvd_N0' hmn'
   have hh : 2 * Blocks.half G.S.L (m + G.n) + 1 = G.S.L ^ (m + G.n) := Blocks.two_half_add_one G.S.L_odd _
@@ -269,12 +282,28 @@ lemma sameCell_ofs_map (hmn : m + G.n ≤ G.T.mT + G.T.k) (hmn' : m + G.n ≤ G.
       rw [Pi.sub_apply]
       omega
   rw [sameCell_iff_ofs, sameCell_iff_ofs, hhT]
-  refine exists_congr fun u => ?_
-  refine and_congr_right fun hu => ?_
+  refine (Equiv.arrowCongr G.τ.σ (Equiv.refl ℤ)).exists_congr_right.symm.trans (exists_congr fun u => ?_)
+  show (∀ i, |u (G.τ.σ.symm i)| ≤ (Blocks.half G.S.L (m + G.n) : ℤ)) ∧
+    G.T'.ef (ofs (G.τ.map x) (u ∘ G.τ.σ.symm)) ∈ Lat (ellT G.T'.L G.T'.mT) (piSide (S := G.T') m G.n) ∧
+    Blocks.dinf (ofs (G.τ.map x) (w ∘ G.τ.σ.symm)) (ofs (G.τ.map x) (u ∘ G.τ.σ.symm)) ≤ Blocks.half G.S.L (m + G.n) ↔ _
+  refine (and_congr_left' (G.τ.σ.symm.surjective.forall
+    (p := fun i => |u i| ≤ (Blocks.half G.S.L (m + G.n) : ℤ))).symm).trans (and_congr_right fun hu => ?_)
   rw [WGrid.ofs_lat_iff_site G hv hdN hdN' hx u]
   refine and_congr_right fun _ => ?_
-  rw [dinf_ofs_ofs x (G.τ.map x) w u (hsm u hu).1 (hsm u hu).2]
+  rw [dinf_ofs_ofs G.τ.σ x (G.τ.map x) w u (hsm u hu).1 (hsm u hu).2]
   rfl
+
+omit G in
+/-- Every offset is a permuted offset. -/
+lemma exists_comp_symm (σ : Equiv.Perm (Fin 4)) (v' : Fin 4 → ℤ) : ∃ v : Fin 4 → ℤ, v' = v ∘ σ.symm :=
+  ⟨v' ∘ σ, by rw [Function.comp_assoc, Equiv.self_comp_symm, Function.comp_id]⟩
+
+omit G in
+/-- A bound of a permuted offset is a bound of the offset. -/
+lemma bound_of_comp_symm (σ : Equiv.Perm (Fin 4)) {v : Fin 4 → ℤ} {r : ℤ} (h : ∀ i, |(v ∘ σ.symm) i| ≤ r) (i : Fin 4) :
+    |v i| ≤ r := by
+  have := h (σ i)
+  rwa [Function.comp_apply, Equiv.symm_apply_apply] at this
 
 /-- **`X_{x₀} = X` iff `X'_{τ(x₀)} = X'`**, for a fine site `x₀` of `X`, `X` and `X'` unions of cells of `π_{n+1}` whose
 fine sites correspond (`X` the set of the grid map), the two settings having the same `M` (see the module
@@ -349,8 +378,8 @@ theorem Xc_map_iff (hMM : G.S'.mM = G.S.mM) (hmn : G.S.mM + 1 + G.n ≤ G.T.mT +
     intro h'
     have hball : ∀ v : Fin 4 → ℤ, (∀ i, |v i| ≤ ((G.S.L ^ (G.S.mM + G.n) : ℕ) : ℤ)) → ofs x₀ v ∈ G.X := by
       intro v hvb
-      have h1 : G.S'.ef (ofs (G.τ.map x₀) v) ∈ Xc G.S' G.n (G.S'.ef (G.τ.map x₀)) :=
-        (hF' _ _).2 ⟨v, hvb, sameCell_refl hmn' _⟩
+      have h1 : G.S'.ef (ofs (G.τ.map x₀) (v ∘ G.τ.σ.symm)) ∈ Xc G.S' G.n (G.S'.ef (G.τ.map x₀)) :=
+        (hF' _ _).2 ⟨v ∘ G.τ.σ.symm, fun i => hvb _, sameCell_refl hmn' _⟩
       rw [h'] at h1
       have h2 := (hXmem' _).2 h1
       exact (G.τ.ofs_mem_image_iff subset_rfl hx₀ (hsmR v hvb).1 (hsmR v hvb).2).1 h2
@@ -366,9 +395,9 @@ theorem Xc_map_iff (hMM : G.S'.mM = G.S.mM) (hmn : G.S.mM + 1 + G.n ≤ G.T.mT +
       rw [← hz'] at hsc ⊢
       have h1 := (WGrid.sameCell_ofs_map G hmn hmn' hv hN hN' hy _ hw).2 hsc
       rw [G.τ.map_ofs hx₀ hy (hsmR v hvb).1 (hsmR v hvb).2] at h1
-      have h2 : G.S'.ef (ofs (ofs (G.τ.map x₀) v) (fun i => (z i - ofs x₀ v i).valMinAbs) :
-          Site (SequenceAverages.N0 G.T')) ∈
-          Xc G.S' G.n (G.S'.ef (G.τ.map x₀)) := (hF' _ _).2 ⟨v, hvb, h1⟩
+      have h2 : G.S'.ef (ofs (ofs (G.τ.map x₀) (v ∘ G.τ.σ.symm))
+          ((fun i => (z i - ofs x₀ v i).valMinAbs) ∘ G.τ.σ.symm) : Site (SequenceAverages.N0 G.T')) ∈
+          Xc G.S' G.n (G.S'.ef (G.τ.map x₀)) := (hF' _ _).2 ⟨v ∘ G.τ.σ.symm, fun i => hvb _, h1⟩
       rw [h'] at h2
       have h3 := (hXmem' _).2 h2
       rw [← G.τ.map_ofs hx₀ hy (hsmR v hvb).1 (hsmR v hvb).2] at h3
@@ -376,16 +405,22 @@ theorem Xc_map_iff (hMM : G.S'.mM = G.S.mM) (hmn : G.S.mM + 1 + G.n ≤ G.T.mT +
     · intro hz
       have h1 : G.S'.ef (G.τ.map z) ∈ Xc G.S' G.n (G.S'.ef (G.τ.map x₀)) := by
         rw [h']; exact (hXmem' _).1 ⟨z, hz, rfl⟩
-      obtain ⟨v, hvb, hsc⟩ := (hF' _ _).1 h1
+      obtain ⟨v', hvb', hsc⟩ := (hF' _ _).1 h1
+      obtain ⟨v, rfl⟩ := exists_comp_symm G.τ.σ v'
+      have hvb := bound_of_comp_symm G.τ.σ hvb'
       have hy := hball v hvb
       rw [← G.τ.map_ofs hx₀ hy (hsmR v hvb).1 (hsmR v hvb).2] at hsc
       have hw := hoff (G.τ.map (ofs x₀ v)) (G.τ.map z) (by rw [← hhalf']; exact dinf_le_of_sameCell hsc)
       have e1 : (fun i => (G.τ.map z i - G.τ.map (ofs x₀ v) i).valMinAbs) =
-          fun i => (z i - ofs x₀ v i).valMinAbs := funext fun i => G.τ.valMinAbs_sub hz hy i
+          (fun i => (z i - ofs x₀ v i).valMinAbs) ∘ G.τ.σ.symm := funext fun i' => by
+        obtain ⟨i, rfl⟩ := G.τ.σ.surjective i'
+        exact (G.τ.valMinAbs_sub hz hy i).trans
+          (congrArg (fun i => (z i - ofs x₀ v i).valMinAbs) (G.τ.σ.symm_apply_apply i).symm)
       have hz' : ofs (G.τ.map (ofs x₀ v)) (fun i => (G.τ.map z i - G.τ.map (ofs x₀ v) i).valMinAbs) = G.τ.map z :=
         (ofs_vma _ _).symm
       rw [← hz', e1] at hsc
       rw [e1] at hw
+      replace hw := bound_of_comp_symm G.τ.σ hw
       have h2 := (WGrid.sameCell_ofs_map G hmn hmn' hv hN hN' hy _ hw).1 hsc
       rw [← ofs_vma] at h2
       exact (hF x₀ z).2 ⟨v, hvb, h2⟩
@@ -401,15 +436,20 @@ theorem Xc_map_iff (hMM : G.S'.mM = G.S.mM) (hmn : G.S.mM + 1 + G.n ≤ G.T.mT +
     rw [Set.mem_preimage, Set.mem_preimage, ← hU', ← hXmem' z']
     constructor
     · intro hz'
-      obtain ⟨v, hvb, hsc⟩ := (hF' _ z').1 hz'
+      obtain ⟨v', hvb', hsc⟩ := (hF' _ z').1 hz'
+      obtain ⟨v, rfl⟩ := exists_comp_symm G.τ.σ v'
+      have hvb := bound_of_comp_symm G.τ.σ hvb'
       have hy := hball v hvb
       rw [← G.τ.map_ofs hx₀ hy (hsmR v hvb).1 (hsmR v hvb).2] at hsc
       have hw := hoff (G.τ.map (ofs x₀ v)) z' (by rw [← hhalf']; exact dinf_le_of_sameCell hsc)
       have hz'' : ofs (G.τ.map (ofs x₀ v)) (fun i => (z' i - G.τ.map (ofs x₀ v) i).valMinAbs) = z' :=
         (ofs_vma _ z').symm
+      obtain ⟨d, hd⟩ := exists_comp_symm G.τ.σ (fun i => (z' i - G.τ.map (ofs x₀ v) i).valMinAbs)
+      rw [hd] at hw hz''
+      replace hw := bound_of_comp_symm G.τ.σ hw
       rw [← hz''] at hsc ⊢
       have h1 := (WGrid.sameCell_ofs_map G hmn hmn' hv hN hN' hy _ hw).1 hsc
-      have h2 : G.S.ef (ofs (ofs x₀ v) (fun i => (z' i - G.τ.map (ofs x₀ v) i).valMinAbs) :
+      have h2 : G.S.ef (ofs (ofs x₀ v) d :
           Site (SequenceAverages.N0 G.T)) ∈
           Xc G.S G.n (G.S.ef x₀) := (hF _ _).2 ⟨v, hvb, h1⟩
       rw [h] at h2
@@ -425,7 +465,7 @@ theorem Xc_map_iff (hMM : G.S'.mM = G.S.mM) (hmn : G.S.mM + 1 + G.n ≤ G.T.mT +
       have h2 := (WGrid.sameCell_ofs_map G hmn hmn' hv hN hN' hy _ hw).2 hsc
       rw [← G.τ.map_ofs hy (by rw [hz']; exact hz) (hsmK _ hw).1 (hsmK _ hw).2, hz',
         G.τ.map_ofs hx₀ hy (hsmR v hvb).1 (hsmR v hvb).2] at h2
-      exact (hF' _ _).2 ⟨v, hvb, h2⟩
+      exact (hF' _ _).2 ⟨v ∘ G.τ.σ.symm, fun i => hvb _, h2⟩
 
 end WGrid
 

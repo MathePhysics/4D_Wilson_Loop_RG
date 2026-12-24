@@ -1,4 +1,24 @@
-import CoreLean.LAGeom1
+module
+
+public import CoreLean.BGC1
+public import CoreLean.HoloOsgood5
+public import CoreLean.LAChartTransport
+public import CoreLean.LACubeChartConfig
+public import CoreLean.LACubeScaleSites
+public import CoreLean.LACubeTQTransport
+public import CoreLean.LAFieldNear
+public import CoreLean.LAIVReal
+public import CoreLean.LAKActionSum
+public import CoreLean.LAKDirectFull
+public import CoreLean.LAPairQY
+public import CoreLean.LAScaleSmall
+public import CoreLean.LASmallFamily
+public import CoreLean.LAStepTerms
+public import CoreLean.ParameterContinuity
+public import CoreLean.LACubeScale2
+public import CoreLean.LACube0Map
+
+@[expose] public section
 
 /-! # The inner domain of `□₀` is a cell
 
@@ -114,8 +134,8 @@ theorem inner_cube0_iff (S : SeqDom) {n : ℕ} (hn : n ≤ S.k) (k : Fin 4 → F
   set a := (S.L : ℝ) ^ m * SequenceAverages.a0 S with hadef
   set r := (21 + 5 * (R₁ : ℝ)) * a with hrdef
   set p := cornerPt S n k with hpdef
-  have ha0 := a0_pos' S
-  have hs : s = (P : ℝ) * SequenceAverages.a0 S := stepSide_eq_Pa0 S n
+  have ha0 := CoreLean.SequenceAverages.a0_pos S
+  have hs : s = (P : ℝ) * SequenceAverages.a0 S := CoreLean.RetainedSmallField.stepSide_eq S n
   have haA : a = (A₀ : ℝ) * SequenceAverages.a0 S := by rw [hadef, hA₀]; push_cast; ring
   have hr : r = (ρ : ℝ) * SequenceAverages.a0 S := by rw [hrdef, haA, hρdef]; push_cast; ring
   have hPQ : P = A₀ * Q₀ := by rw [hP, hA₀, hQ₀, ← pow_add]; congr 1; omega
@@ -160,7 +180,7 @@ theorem inner_cube0_iff (S : SeqDom) {n : ℕ} (hn : n ≤ S.k) (k : Fin 4 → F
     set z := crd S 0 (kPt S n k) with hzdef
     have hz : S.ef z = kPt S n k := by
       have hkL := kPt_lat S n k
-      rw [stepSide_eq_Pa0] at hkL
+      rw [CoreLean.RetainedSmallField.stepSide_eq] at hkL
       exact ef_crd_of_lat S hkL
     have hxW : S.ef x ∈ cell (2 * (6 * s)) (fun ν => S.ef z ν + ((s / 2 : ℝ) : AddCircle (ellT S.L S.mT))) := by
       rw [mem_cell]

@@ -1,4 +1,8 @@
-import CoreLean.WalkLemmaStatements
+module
+
+public import CoreLean.WalkLemmaStatements
+
+@[expose] public section
 
 /-! # `lem:local-inverse` on the bonds of the layers
 

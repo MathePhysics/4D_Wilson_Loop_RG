@@ -1,6 +1,10 @@
-import CoreLean.TW17
-import CoreLean.SupW20
-import CoreLean.SFGaugeTransfer
+module
+
+public import CoreLean.TW17
+public import CoreLean.SupW20
+public import CoreLean.SFGaugeTransfer
+
+@[expose] public section
 
 /-! # `lem:transposed-walks`(iii): the Laplacian next to the cutoff
 

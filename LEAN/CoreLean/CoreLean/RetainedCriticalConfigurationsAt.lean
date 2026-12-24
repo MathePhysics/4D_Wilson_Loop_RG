@@ -1,6 +1,10 @@
-import CoreLean.RetainedCriticalConverseAt
-import CoreLean.RetainedCriticalZero
-import CoreLean.RetainedCriticalBounds
+module
+
+public import CoreLean.RetainedCriticalConverseAt
+public import CoreLean.RetainedCriticalZero
+public import CoreLean.RetainedCriticalBounds
+
+@[expose] public section
 
 /-! The first physical solution, and the three critical-configuration
 clauses obtained from the same two fixed points. -/

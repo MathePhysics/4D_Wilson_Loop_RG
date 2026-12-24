@@ -1,5 +1,9 @@
-import CoreLean.WalkScalarDirichletUniformData
-import CoreLean.WalkScalarHolderCatalogue
+module
+
+public import CoreLean.WalkScalarDirichletUniformData
+public import CoreLean.WalkScalarHolderCatalogue
+
+@[expose] public section
 
 /-! Mixed scalar pointwise bounds with the shared step coefficient. -/
 

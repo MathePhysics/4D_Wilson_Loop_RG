@@ -1,5 +1,9 @@
-import CoreLean.PropagatorsCorGaugeTrivialPointwise
-import CoreLean.ShortestExists
+module
+
+public import CoreLean.PropagatorsCorGaugeTrivialPointwise
+public import CoreLean.ShortestExists
+
+@[expose] public section
 
 /-! The scalar mixed pointwise bound in the gauge-trivial case. -/
 
@@ -31,7 +35,7 @@ theorem gauge_trivial_source_modulus {S : SeqDom} (G : GaugeGroup N)
     hGauge.le.trans h
   by_cases he : x = x'
   · subst x'
-    rw [sub_self, RegularAverages.hs_zero']
+    rw [sub_self, CoreLean.SupportCont.hs_zero]
     exact mul_nonneg hH (Real.rpow_nonneg
       (div_nonneg (Nat.cast_nonneg _) (aB_pos S p).le) _)
   obtain ⟨path, hp⟩ := Transports.exists_shortest x x'
@@ -82,7 +86,7 @@ theorem scalar_propagator_mixed_pointwise_of_gauge_trivial (R : SeqDom) (G : Gau
   let r := (7 / 8 : ℝ) * dsf0 R
   have hr : 0 < r := mul_pos (by norm_num) (dsf0_pos R)
   refine ⟨m, hm₁.trans (le_max_left _ _), c / (R.L : ℝ) ^ 2, r,
-    div_pos hc (pow_pos (L_pos R) _), hr, ?_⟩
+    div_pos hc (pow_pos (CoreLean.SFBox.SeqDomBox.L_pos' R) _), hr, ?_⟩
   intro ε hε _
   let γ := min ε (1 / 2)
   have hγ : 0 < γ := lt_min hε (by norm_num)
@@ -104,7 +108,7 @@ theorem scalar_propagator_mixed_pointwise_of_gauge_trivial (R : SeqDom) (G : Gau
   let E := Real.exp (-(r * dB S y p))
   let B := SFBHyp.C2nd S N 1 (dsf0 S) (Csc S N) (4 * N * (S.L : ℝ) ^ 4) c γ
   obtain ⟨hX, hXc, hCfg⟩ := gauge_trivial_relative_field G hGc hG hconn D u hu A hα hAc hA
-  have hα' : (S.L : ℝ) ^ 2 * α ≤ c := by rw [hSL, mul_comm]; exact (le_div_iff₀ (pow_pos (L_pos R) _)).1 hSmall
+  have hα' : (S.L : ℝ) ^ 2 * α ≤ c := by rw [hSL, mul_comm]; exact (le_div_iff₀ (pow_pos (CoreLean.SFBox.SeqDomBox.L_pos' R) _)).1 hSmall
   have hXr : RegFieldOn S D X c := ⟨fun j z i hz h₀ h₁ =>
     (hX.hA j z i hz h₀ h₁).trans (mul_le_mul_of_nonneg_right hα' (by positivity)),
     fun j z i k hz hz' h₀ h₁ =>

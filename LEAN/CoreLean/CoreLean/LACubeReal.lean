@@ -1,5 +1,9 @@
-import CoreLean.LACubeTerms
-import CoreLean.CubeAsm4
+module
+
+public import CoreLean.CubeAsm4
+public import CoreLean.LACubeTerms
+
+@[expose] public section
 
 /-! # `eq:cube-box-real` for the data of a cube
 

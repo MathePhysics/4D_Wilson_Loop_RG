@@ -1,5 +1,9 @@
-import CoreLean.WalkTA6b
-import CoreLean.WalkTA6c
+module
+
+public import CoreLean.WalkTA6b
+public import CoreLean.WalkTA6c
+
+@[expose] public section
 
 /-! # The block norm of a transposed walk term `(0, a₀G'^T_ωD^*k, 0)`
 

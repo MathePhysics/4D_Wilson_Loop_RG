@@ -1,6 +1,10 @@
-import CoreLean.WardIdentities
-import CoreLean.InvariantForm
-import Mathlib.Analysis.CStarAlgebra.Matrix
+module
+
+public import CoreLean.WardIdentities
+public import CoreLean.InvariantForm
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+
+@[expose] public section
 
 /-! # `def:polarisation`(ii) and `prop:polarisation`(iii): the coefficients `Π(b, b')` and the Ward identity
 

@@ -1,5 +1,9 @@
-import CoreLean.WalkClippedVectorKernel
-import CoreLean.WalkVFacG2
+module
+
+public import CoreLean.WalkClippedVectorKernel
+public import CoreLean.WalkVFacG2
+
+@[expose] public section
 
 /-! The physical site profiles of a clipped vector Green operator. -/
 

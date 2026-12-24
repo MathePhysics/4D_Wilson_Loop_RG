@@ -1,7 +1,11 @@
-import CoreLean.RAF2
-import CoreLean.P3B8
-import CoreLean.RetainedMinimalOrbitStatement
-import CoreLean.BlockFormLayerBump
+module
+
+public import CoreLean.RAF2
+public import CoreLean.P3B8
+public import CoreLean.RetainedMinimalOrbitStatement
+public import CoreLean.BlockFormLayerBump
+
+@[expose] public section
 
 /-! # `prop:action-fluctuation`, RAF3: the old data are regular (R3), and `U_{n+1}` is minimal for them (R4)
 

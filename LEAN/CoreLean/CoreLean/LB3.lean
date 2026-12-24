@@ -1,4 +1,8 @@
-import CoreLean.MW4b1
+module
+
+public import CoreLean.MW4b1
+
+@[expose] public section
 
 /-! # `cor:landau-block-inverse`(ii) with the supports and the first radii of the terms
 
@@ -105,7 +109,7 @@ theorem landau_block_inverse_ii_supp (hG : G.LieInput) (h28 : 28 ≤ S.L) (hsep 
         unfold RWalk.first
         simp only [hc' (Sum.inl κ), Sum.elim_inl]
       rw [h]; exact hYr κ
-    · rw [RWalk.first_of_append' (hc' (Sum.inr w))]; exact hYr _
+    · rw [CoreLean.WalkFamilies.rw_first_app (hc' (Sum.inr w))]; exact hYr _
   refine ⟨b', hfam, pb_supp hYs (fun w => hc' (Sum.inr w)) (fun κ => hc' (Sum.inl κ)), hfirst,
     fun Φ hg => ?_⟩
   obtain ⟨YI, hYI1, hYI2, hYIx⟩ := eY Φ hg

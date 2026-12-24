@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.ParameterCoefficient
-import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.ComponentFamiliesMeeting
+module
+
+public import CoreLean.WilsonLoop.Core.ParameterCoefficient
+public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.ComponentFamiliesMeeting
+
+@[expose] public section
 
 /-!
 # The expansion in localisation parameters over families of active components

@@ -1,4 +1,9 @@
-import CoreLean.GridMk
+module
+
+public import CoreLean.GridDom2
+public import CoreLean.GridX0
+
+@[expose] public section
 
 /-! # `lem:walk-locality` (core l. 11060): the terms of a walk are determined near the walk
 
@@ -53,8 +58,9 @@ lemma GridMap.transportQuad_restrict {S S' : SeqDom} {n : ℕ} {X : Set (Site (S
     (τ : GridMap S S' n X) {X₀ : Set (Site (SequenceAverages.N0 S))} (h : X₀ ⊆ X)
     {Y : Set (Site (SequenceAverages.N0 S))} (hY : Y ⊆ X₀) (Φ : Quad S N) :
     (τ.restrict h).transportQuad Y Φ = τ.transportQuad Y Φ := by
+  have hσ : (τ.restrict h).σ = τ.σ := rfl
   unfold GridMap.transportQuad
-  simp only [τ.transport_restrict h hY]
+  simp only [τ.transport_restrict h hY, hσ]
 
 namespace WGrid
 
@@ -70,7 +76,7 @@ def WalkLocalityConcl {E₁ E₂ E₁' E₂' : Type*} [NormedAddCommGroup E₁] 
   ∃ e : {ι : I // xplusF (G.S.L ^ G.n) (ω ι).X ⊆ G.X} ≃
       {ι' : I' // xplusF (G.S.L ^ G.n) (ω' ι').X ⊆ G.τ.map '' G.X},
     ∀ ι, WalkImage G.τ G.hk (ω ι.1) (ω' (e ι).1) ∧
-      ∀ (Φ : Quad G.T N) (Φ' : Quad G.T' N), Φ'.EqOn (G.τ.transportQuad (ω ι.1).X Φ) (G.τ.map '' (ω ι.1).X) →
+      ∀ (Φ : Quad G.T N) (Φ' : Quad G.T' N), G.τ.QuadCorr (ω ι.1).X Φ Φ' →
         (WalkFamilies.Admissible G.hD RW 𝔔 (ω ι.1).X Φ ↔ WalkFamilies.Admissible G.hD' RW 𝔔' (ω' (e ι).1).X Φ') ∧
         (WalkFamilies.Admissible G.hD RW 𝔔 (ω ι.1).X Φ → ∀ f, K' (e ι).1 Φ' (T₁ f) = T₂ (K ι.1 Φ f))
 
@@ -103,10 +109,11 @@ theorem walkLocality_of {E₁ E₂ E₁' E₂' : Type*} [NormedAddCommGroup E₁
   have hY : (ω ι.1).X ⊆ G.inner := (xplus_sub_iff _ _ _).1 ι.2
   obtain ⟨hW, hK⟩ := he (e1 ι)
   refine ⟨hW, fun Φ Φ' hE => ?_⟩
-  have hE₀ : Φ'.EqOn (G.inn.τ.transportQuad (ω ι.1).X Φ) (G.inn.τ.map '' (ω ι.1).X) := by
+  have hE₀ : G.inn.τ.QuadCorr (ω ι.1).X Φ Φ' := by
+    refine ⟨?_, hE.2.imp_right fun h x hx => (h x hx).mono_set G.inner_sub⟩
     show Φ'.EqOn ((G.τ.restrict G.inner_sub).transportQuad (ω ι.1).X Φ) (G.τ.map '' (ω ι.1).X)
     rw [G.τ.transportQuad_restrict G.inner_sub hY]
-    exact hE
+    exact hE.1
   have himg : (ω' (e (e1 ι)).1).X = G.inn.τ.map '' (ω ι.1).X := G.inn.walkImage_X hW hY hsm
   refine ⟨⟨fun hΦ => ?_, fun hΦ' => ?_⟩, fun hΦ f => hK Φ Φ' hΦ hE₀ f⟩
   · show WalkFamilies.Admissible G.hD' RW 𝔔' (ω' (e (e1 ι)).1).X Φ'

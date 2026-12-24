@@ -1,4 +1,8 @@
-import CoreLean.SOWFamilies
+module
+
+public import CoreLean.SOWFamilies
+
+@[expose] public section
 
 /-!
 # `cor:landau-block-inverse` and `lem:second-operator-walks` on the torus: the statement

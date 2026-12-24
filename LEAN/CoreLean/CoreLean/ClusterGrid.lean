@@ -9,8 +9,12 @@ cube or a wall of a cube (`def:polymers`), and `d = size s N` the linear size. W
 the abstract theorem (`ClusterLogXi`); and the decay from `d(X) ≤ Σ_id(Z_i) + 3(m - 1)` for a sequence with a connected
 graph of incompatibility (`lem:contracted-geometry`(iv) with `D_i = ∅`) and `eq:cluster-sum` at `Z₀ = {Q}`.
 -/
-import CoreLean.ClusterLogXi
-import CoreLean.ContractedCoarse
+module
+
+public import CoreLean.ClusterLogXi
+public import CoreLean.ContractedCoarse
+
+@[expose] public section
 
 open Finset
 

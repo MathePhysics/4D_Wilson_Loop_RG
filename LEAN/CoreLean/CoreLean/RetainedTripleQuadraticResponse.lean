@@ -1,4 +1,8 @@
-import CoreLean.RetainedTripleGradientSources
+module
+
+public import CoreLean.RetainedTripleGradientSources
+
+@[expose] public section
 
 /-! The weighted response of the triple to the actual quadratic correction. -/
 

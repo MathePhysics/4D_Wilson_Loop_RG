@@ -1,4 +1,8 @@
-import CoreLean.ScaleZetaPath
+module
+
+public import CoreLean.ScaleZetaPath
+
+@[expose] public section
 
 /-! # `lem:scale-partition`(iv): the factors of `ζ_□` and the scales
 

@@ -9,8 +9,12 @@ only the bounds of the first and second differences which follow. We take the sm
 `σ(u) = ∫_0^u 6c(1 - c)`, `c = max(0, min(u, 1))`, whose derivative is Lipschitz with the constant `6`, and
 `χ₁(t) = σ(5 - 2|t|)`; the bounds are `3|h|` and `24h²`.
 -/
-import CoreLean.InteriorSetup
-import CoreLean.PartitionBounds
+module
+
+public import CoreLean.InteriorSetup
+public import CoreLean.PartitionBounds
+
+@[expose] public section
 
 open Real MeasureTheory Set Filter Topology
 

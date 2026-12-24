@@ -1,4 +1,8 @@
-import CoreLean.AA3a
+module
+
+public import CoreLean.AA3a
+
+@[expose] public section
 
 /-! # `lem:argument-admissible`(ii), AA3b: the quadruple is small on `□̃^{r+9}`
 

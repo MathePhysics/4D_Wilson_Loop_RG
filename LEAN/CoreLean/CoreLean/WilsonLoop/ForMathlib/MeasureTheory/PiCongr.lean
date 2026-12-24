@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.PiCongr
-import Mathlib.MeasureTheory.Constructions.Pi
-import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.PiCongr
+public import Mathlib.MeasureTheory.Constructions.Pi
+public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
+
+@[expose] public section
 
 /-!
 # Reindexing and fibrewise measure-preserving equivalences preserve the product measure

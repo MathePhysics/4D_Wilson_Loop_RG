@@ -1,6 +1,10 @@
-import CoreLean.PairDirichletBackgroundOperatorAnalytic
-import CoreLean.PropagatorsCorTheorem
-import CoreLean.LandauGauge
+module
+
+public import CoreLean.PairDirichletBackgroundOperatorAnalytic
+public import CoreLean.PropagatorsCorTheorem
+public import CoreLean.LandauGauge
+
+@[expose] public section
 
 /-! The four conclusions of the theorem on the retained Landau-gauge operators. -/
 

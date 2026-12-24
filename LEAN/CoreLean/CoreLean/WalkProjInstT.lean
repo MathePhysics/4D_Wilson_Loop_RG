@@ -6,8 +6,12 @@ one block of a point of `□` reads its local block bound in the given blocks (`
 
 * `blkI_one_blk`, `sum_one_blk`; `hGT_of`, `hDGT_of`, `hGrT_of`, `hDT_of`.
 -/
-import CoreLean.WalkProjInstD
-import CoreLean.WalkGpTKerD
+module
+
+public import CoreLean.WalkProjInstD
+public import CoreLean.WalkGpTKerD
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

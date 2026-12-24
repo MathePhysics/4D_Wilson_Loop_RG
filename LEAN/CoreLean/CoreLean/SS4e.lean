@@ -1,7 +1,11 @@
-import CoreLean.SS4d
-import CoreLean.CurrentRemainder
-import CoreLean.CubicGradient
-import CoreLean.Hessian
+module
+
+public import CoreLean.SS4d
+public import CoreLean.CurrentRemainder
+public import CoreLean.CubicGradient
+public import CoreLean.Hessian
+
+@[expose] public section
 
 /-! # `prop:space-stability`, SS4e: the tools for the form `p'`
 
@@ -76,7 +80,7 @@ omit [NeZero N] in
 theorem supOn_add_le {α : Type*} [Finite α] {P : α → Prop} (f g : α → Mat) :
     supOn P (fun a => ‖f a + g a‖) ≤ supOn P (fun a => ‖f a‖) + supOn P (fun a => ‖g a‖) :=
   (supOn_le_iff (add_nonneg (supOn_nonneg fun _ => norm_nonneg _) (supOn_nonneg fun _ => norm_nonneg _))).2
-    fun a ha => (norm_add_le _ _).trans (add_le_add (le_supOn ha) (le_supOn ha))
+    fun a ha => (norm_add_le _ _).trans (add_le_add (le_supOn (f := fun a => ‖f a‖) ha) (le_supOn (f := fun a => ‖g a‖) ha))
 
 /-- **The Hölder numbers are subadditive.** -/
 theorem holderNormOn_add_le {n : ℕ} [NeZero n] {ι : Type*} [Finite ι] {L j : ℕ} {U : Config N n} {β : ℝ}

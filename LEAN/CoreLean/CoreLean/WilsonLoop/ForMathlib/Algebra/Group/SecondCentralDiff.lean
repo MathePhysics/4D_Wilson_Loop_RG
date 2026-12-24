@@ -1,7 +1,12 @@
-import Mathlib.Algebra.Field.Basic
-import Mathlib.Algebra.Group.ForwardDiff
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Ring
+module
+
+public import Mathlib.Algebra.Field.Basic
+public import Mathlib.Algebra.Group.ForwardDiff
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.Abel
+
+@[expose] public section
 
 /-!
 # The central second difference

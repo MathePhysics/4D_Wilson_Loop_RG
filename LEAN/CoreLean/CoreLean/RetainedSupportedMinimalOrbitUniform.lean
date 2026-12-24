@@ -1,8 +1,12 @@
-import CoreLean.RetainedSupportOrbit
-import CoreLean.RetainedSupportedCriticalRegular
-import CoreLean.RetainedSupportedCover
-import CoreLean.RetainedMinimalOrbitConstants
-import CoreLean.RetainedNearbyCriticalUniform
+module
+
+public import CoreLean.RetainedSupportOrbit
+public import CoreLean.RetainedSupportedCriticalRegular
+public import CoreLean.RetainedSupportedCover
+public import CoreLean.RetainedMinimalOrbitConstants
+public import CoreLean.RetainedNearbyCriticalUniform
+
+@[expose] public section
 
 /-! The minimum and its full real orbit on the physical support. -/
 

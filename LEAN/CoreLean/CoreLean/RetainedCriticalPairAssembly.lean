@@ -1,6 +1,10 @@
-import CoreLean.RetainedCriticalReferenceCorrection
-import CoreLean.RetainedCriticalSliceConvexity
-import CoreLean.RetainedCriticalRadii
+module
+
+public import CoreLean.RetainedCriticalReferenceCorrection
+public import CoreLean.RetainedCriticalSliceConvexity
+public import CoreLean.RetainedCriticalRadii
+
+@[expose] public section
 
 /-! Assemble the critical configurations from the common physical
 divergence-form pair and the two quantitative radii. -/

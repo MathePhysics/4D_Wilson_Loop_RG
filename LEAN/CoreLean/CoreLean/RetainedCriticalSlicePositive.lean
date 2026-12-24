@@ -1,6 +1,10 @@
-import CoreLean.RetainedCriticalSliceNondegenerate
-import CoreLean.RetainedCriticalSliceRealDerivative
-import CoreLean.SliceConvexity
+module
+
+public import CoreLean.RetainedCriticalSliceNondegenerate
+public import CoreLean.RetainedCriticalSliceRealDerivative
+public import CoreLean.SliceConvexity
+
+@[expose] public section
 
 /-! Positivity of the physical Hessian along the radial deformation. -/
 

@@ -8,8 +8,12 @@ the local transports.
 
 * `WfT_eq_Wlev`, `WfT_bounds_of`.
 -/
-import CoreLean.WalkTransportsC
-import CoreLean.WalkZBound
+module
+
+public import CoreLean.WalkTransportsC
+public import CoreLean.WalkZBound
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

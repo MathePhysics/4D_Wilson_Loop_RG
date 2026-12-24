@@ -1,4 +1,8 @@
-import CoreLean.PairDirichletScalarResponse
+module
+
+public import CoreLean.PairDirichletScalarResponse
+
+@[expose] public section
 
 /-! Weighted control of the gauge function and current vertex on the supported domain. -/
 
@@ -220,7 +224,7 @@ theorem retained_dirichlet_divergence_of_forward_bounds {G : GaugeGroup N} (hG :
     simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
     dsimp only [K]
     ring)
-private theorem norm_from_weighted_order {a w u M : ℝ} (ha : 0 < a) (k : ℕ)
+theorem norm_from_weighted_order {a w u M : ℝ} (ha : 0 < a) (k : ℕ)
     (h : w * a ^ k * u ≤ M) : w * u ≤ a ^ (-(k : ℤ)) * M := by
   rw [zpow_neg, zpow_natCast]
   apply (le_inv_mul_iff₀ (pow_pos ha _)).mpr

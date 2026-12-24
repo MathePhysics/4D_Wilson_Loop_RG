@@ -1,6 +1,10 @@
-import CoreLean.WalkVectorDirichletHolderCutoffTests
-import CoreLean.WalkCount
-import CoreLean.WalkUnitsSecG
+module
+
+public import CoreLean.WalkVectorDirichletHolderCutoffTests
+public import CoreLean.WalkCount
+public import CoreLean.WalkUnitsSecG
+
+@[expose] public section
 
 /-! Uniform overlap on the enlarged output blocks used by the Hölder norm. -/
 
@@ -28,7 +32,7 @@ theorem holderCutoffCube_scales (hM3 : 3 ≤ S.mM) (y : Bp S)
     by_contra hn
     exact hne (by simp [hW, Domains.hpu, hn])
   have hNear := near_of_ptsQt hM hR hIn hM3 hyQ (p := y.1)
-    (by rw [dinf_self'' S]; positivity)
+    (by rw [dinf_self'' S]; push_cast; positivity)
   have hNear' : dist (S.ef y.1) (cubeC hM hR (q := q)) ≤ 10 * sM S q.1 := by
     linarith only [hNear, sM_pos (S := S) q.1]
   exact ⟨sc_ge_of_near hM hR hIn hNear', sc_le_of_near hM hR hIn hNear'⟩

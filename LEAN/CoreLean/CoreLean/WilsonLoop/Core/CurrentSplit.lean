@@ -1,10 +1,14 @@
-import CoreLean.WilsonLoop.Core.CurrentTermSplit
-import CoreLean.WilsonLoop.Core.GaugeParameterOne
-import CoreLean.WilsonLoop.Core.HessianDifference
-import CoreLean.WilsonLoop.Core.HessianDifferenceOne
-import CoreLean.WilsonLoop.Core.OneLoopLipschitz
-import CoreLean.WilsonLoop.Core.CurrentTermDeterminant
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.SecondComp
+module
+
+public import CoreLean.WilsonLoop.Core.CurrentTermSplit
+public import CoreLean.WilsonLoop.Core.GaugeParameterOne
+public import CoreLean.WilsonLoop.Core.HessianDifference
+public import CoreLean.WilsonLoop.Core.HessianDifferenceOne
+public import CoreLean.WilsonLoop.Core.OneLoopLipschitz
+public import CoreLean.WilsonLoop.Core.CurrentTermDeterminant
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.SecondComp
+
+@[expose] public section
 
 /-!
 # The split of the term of the current through the determinant of the step

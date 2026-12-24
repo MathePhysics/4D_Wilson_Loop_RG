@@ -1,5 +1,9 @@
-import CoreLean.RetainedWalkUnitsHolderInput
-import CoreLean.RetainedWalkUnitsCommutator
+module
+
+public import CoreLean.RetainedWalkUnitsHolderInput
+public import CoreLean.RetainedWalkUnitsCommutator
+
+@[expose] public section
 
 /-! Assemble the scalar transposed commutator factor in the block Hölder norm. -/
 

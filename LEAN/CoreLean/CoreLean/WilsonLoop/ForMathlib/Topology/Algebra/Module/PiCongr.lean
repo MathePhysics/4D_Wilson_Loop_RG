@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.PiCongr
-import Mathlib.Topology.Algebra.Module.Equiv.Pi
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.PiCongr
+public import Mathlib.Topology.Algebra.Module.Equiv.Pi
+
+@[expose] public section
 
 /-!
 # Reindexing and fibrewise continuous linear equivalences of dependent functions

@@ -1,5 +1,9 @@
-import CoreLean.RetainedLandauGaugeCorrectionResidual
-import CoreLean.RetainedLandauGaugeFixedPoint
+module
+
+public import CoreLean.RetainedLandauGaugeCorrectionResidual
+public import CoreLean.RetainedLandauGaugeFixedPoint
+
+@[expose] public section
 
 /-! The quantitative self-map and contraction estimates for the Landau correction. -/
 
@@ -21,7 +25,7 @@ local notation "Forms[" S "]" => Form1 N (SequenceAverages.N0 S)
 local notation "Coarse[" S "]" => BPt S → Mat
 local notation "logUnit" => fun W : Matˣ => LogM (W : Mat)
 
-private lemma correctionBound_neg_sub (S : SeqDom) (U₀ : Cfg[S]) {f g : Scalars[S]}
+lemma correctionBound_neg_sub (S : SeqDom) (U₀ : Cfg[S]) {f g : Scalars[S]}
     {A B : ℝ} (hA : 0 ≤ A) (hB : 0 ≤ B)
     (hf : GaugeCorrectionBound S U₀ f A) (hg : GaugeCorrectionBound S U₀ g B) :
     GaugeCorrectionBound S U₀ (-f - g) (A + B) := by
@@ -35,7 +39,7 @@ private lemma correctionBound_le (S : SeqDom) (U₀ : Cfg[S]) {f : Scalars[S]} {
     (h : GaugeCorrectionBound S U₀ f r) (hrt : r ≤ t) : GaugeCorrectionBound S U₀ f t :=
   ⟨fun x => (h.1 x).trans hrt, fun μ x => (h.2.1 μ x).trans hrt, fun x => (h.2.2 x).trans hrt⟩
 
-private lemma correctionSource_add (S : SeqDom) (f g : Scalars[S]) {a b : ℝ}
+lemma correctionSource_add (S : SeqDom) (f g : Scalars[S]) {a b : ℝ}
     (hf : ∀ x, vectorBlockSpacing S x ^ 2 * ‖f x‖ ≤ a)
     (hg : ∀ x, vectorBlockSpacing S x ^ 2 * ‖g x‖ ≤ b) (x : Fine[S]) :
     vectorBlockSpacing S x ^ 2 * ‖(f + g) x‖ ≤ a + b := by
@@ -44,7 +48,7 @@ private lemma correctionSource_add (S : SeqDom) (f g : Scalars[S]) {a b : ℝ}
   rw [mul_add]
   exact add_le_add (hf x) (hg x)
 
-private lemma correctionSource_sub (S : SeqDom) (f g : Scalars[S]) {a b : ℝ}
+lemma correctionSource_sub (S : SeqDom) (f g : Scalars[S]) {a b : ℝ}
     (hf : ∀ x, vectorBlockSpacing S x ^ 2 * ‖f x‖ ≤ a)
     (hg : ∀ x, vectorBlockSpacing S x ^ 2 * ‖g x‖ ≤ b) (x : Fine[S]) :
     vectorBlockSpacing S x ^ 2 * ‖(f - g) x‖ ≤ a + b := by
@@ -53,7 +57,7 @@ private lemma correctionSource_sub (S : SeqDom) (f g : Scalars[S]) {a b : ℝ}
   rw [mul_add]
   exact add_le_add (hf x) (hg x)
 
-private lemma correctionLap_mem_lie {S : SeqDom} {G : GaugeGroup N} (hG : G.LieInput)
+lemma correctionLap_mem_lie {S : SeqDom} {G : GaugeGroup N} (hG : G.LieInput)
     (U₀ : Cfg[S]) (hU : LatticeKappa.IsGField G U₀) (lam : Scalars[S]) (hLam : ∀ x, lam x ∈ G.lie) :
     ∀ x, Lap (aC S) U₀ lam x ∈ G.lie := by
   have hGrad (μ : Fin 4) (x : Fine[S]) : D0 (aC S) U₀ lam μ x ∈ G.lie := by

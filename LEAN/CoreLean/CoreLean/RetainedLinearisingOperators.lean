@@ -1,7 +1,11 @@
-import CoreLean.RetainedLinearisingPairNorms
-import CoreLean.RetainedPairOperators
-import CoreLean.RetainedLandauOperatorsCurrent
-import CoreLean.RetainedLandauOperatorsComplexAverage
+module
+
+public import CoreLean.RetainedLinearisingPairNorms
+public import CoreLean.RetainedPairOperators
+public import CoreLean.RetainedLandauOperatorsCurrent
+public import CoreLean.RetainedLandauOperatorsComplexAverage
+
+@[expose] public section
 
 /-! Weighted, Lie and analytic properties of the actual first Landau lift. -/
 

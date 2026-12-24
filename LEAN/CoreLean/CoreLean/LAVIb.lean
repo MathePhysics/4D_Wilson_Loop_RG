@@ -1,6 +1,10 @@
-import CoreLean.LR3
-import CoreLean.NearDerivDecay
-import CoreLean.AA2a
+module
+
+public import CoreLean.LR3
+public import CoreLean.NearDerivDecay
+public import CoreLean.AA2a
+
+@[expose] public section
 
 /-! # `prop:localised-action`(vi), the hypothesis (c) at the scale of a term
 
@@ -48,11 +52,6 @@ theorem sp_pow_supOn_le (S : SeqDom) {α : Type*} [Finite α] {P : α → Prop} 
       _ ≤ γ := hf a ha
   have := mul_le_mul_of_nonneg_left hsup hlk.le
   rwa [mul_div_cancel₀ _ hlk.ne'] at this
-
-/-- The first site of a pair lies in its box. -/
-theorem self_mem_pairBox (S : SeqDom) {O : Finset (Fin 4 → ℤ)} (hO : O.Nonempty) (h0 : (0 : Fin 4 → ℤ) ∈ O)
-    (x x' : Site (SequenceAverages.N0 S)) : S.ef x ∈ pairBox S O hO x x' :=
-  mem_pairBox_of S hO h0 fun ν => by simp
 
 /-- `a_j²` times a Hölder number at scale `j` over the pairs with boxes in `X ⊂ Ω_j` is at most `γ` if, for every site `x`
 of `X`, `a(x)²` times the Hölder number at the scale `j(x)` of the pairs with the first site `x` and boxes in `W ⊃ X` is
@@ -109,7 +108,7 @@ theorem isOfSize_of_localSize (S : SeqDom) {G : GaugeGroup N} (hG : G.LieInput) 
     {U U' : Config N (SequenceAverages.N0 S)} (hU : ∀ μ x, x ∈ bondsOf (fineSet S X) μ → U' μ x = U μ x)
     {J J' : Form1 N (SequenceAverages.N0 S)} (hJ : ∀ μ x, x ∈ bondsOf (fineSet S X) μ → J' μ x = J μ x)
     {K : Form2 N (SequenceAverages.N0 S)} {ψ : Form0 N (SequenceAverages.N0 S)} {p : Form1 N (SequenceAverages.N0 S)}
-    (hKm : ∀ μ ν x, K μ ν x ∈ G.lieC) (hψm : ∀ x, ψ x ∈ G.lieC) (hpm : ∀ μ x, p μ x ∈ G.lieC)
+    (hKm : ∀ μ ν x, K μ ν x ∈ G.lieC) (hKs : ∀ μ ν x, K ν μ x = -K μ ν x) (hψm : ∀ x, ψ x ∈ G.lieC) (hpm : ∀ μ x, p μ x ∈ G.lieC)
     (heq : ∀ μ x, IsInteriorBond S (fineSet S Ysh) μ x →
       J μ x = Ds2 (aC S) U K μ x + D0 (aC S) U ψ μ x + p μ x)
     {γ₀ : ℝ} (hγ₀ : 0 ≤ γ₀) (hloc : WalkFamilies.LocalSizeAt Yt U βd γ₀ K ψ p) :
@@ -136,14 +135,15 @@ theorem isOfSize_of_localSize (S : SeqDom) {G : GaugeGroup N} (hG : G.LieInput) 
       K_holder := ?_
       ψ_sup := ?_
       ψ_holder := ?_
-      p_sup := ?_ }⟩
+      p_sup := ?_
+      K_skew := fun μ ν x _ _ => hKs μ ν x }⟩
   · obtain ⟨e1, e2⟩ := Ds2_D0_interior S hU hI K ψ
     rw [hJ μ x hI.1, heq μ x (interior_mono S hfY hI), e1, e2]
   · exact sp_pow_supOn_le S hγ₀ (fun q : Fin 4 × Fin 4 × Site (SequenceAverages.N0 S) => q.2.2)
       (fun q hq => hXj _ hq.2.1) (fun q hq => (hloc' q.2.2 hq.2.1).1 q.1 q.2.1 hq.1 (plaqIn_mono S hfT hq.2))
       fun _ => norm_nonneg _
   · exact sp_sq_holderNormOn_le S hβ hγ₀ hXj
-      (fun q x x' hq => hq.2 (self_mem_pairBox S _ (h0sq q.1 q.2) x x'))
+      (fun q x x' hq => hq.2 (CoreLean.RetainedSmallField.left_mem_pairBox S _ (h0sq q.1 q.2) x x'))
       (fun q x x' γ hq hd hγ' =>
         let r := hhol _ _ (h0sq q.1 q.2) x x' γ hq.2 hd hγ'
         ⟨⟨hq.1, r.1⟩, r.2⟩)
@@ -151,7 +151,7 @@ theorem isOfSize_of_localSize (S : SeqDom) {G : GaugeGroup N} (hG : G.LieInput) 
   · exact sp_pow_supOn_le S hγ₀ (fun x => x) (fun x hx => hXj x hx) (fun x hx => (hloc' x hx).2.2.1)
       fun _ => norm_nonneg _
   · exact sp_sq_holderNormOn_le S hβ hγ₀ hXj
-      (fun _ x x' hq => hq (self_mem_pairBox S _ h0site x x'))
+      (fun _ x x' hq => hq (CoreLean.RetainedSmallField.left_mem_pairBox S _ h0site x x'))
       (fun _ x x' γ hq hd hγ' => hhol _ _ h0site x x' γ hq hd hγ')
       fun x hx => (hloc' x hx).2.2.2.1
   · exact sp_pow_supOn_le S hγ₀ (fun q : Fin 4 × Site (SequenceAverages.N0 S) => q.2)

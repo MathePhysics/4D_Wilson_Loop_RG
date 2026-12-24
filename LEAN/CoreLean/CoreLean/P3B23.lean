@@ -1,6 +1,10 @@
-import CoreLean.P3B22c
-import CoreLean.RetainedTwoMovesGauge
-import CoreLean.P3B4
+module
+
+public import CoreLean.P3B22c
+public import CoreLean.RetainedTwoMovesGauge
+public import CoreLean.P3B4
+
+@[expose] public section
 
 /-! # `lem:layer-pair`(i), P3B23: the bound of `w_B`
 

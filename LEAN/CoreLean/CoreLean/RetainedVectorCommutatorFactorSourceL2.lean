@@ -1,4 +1,8 @@
-import CoreLean.RetainedVectorCommutatorFactorL2
+module
+
+public import CoreLean.RetainedVectorCommutatorFactorL2
+
+@[expose] public section
 
 /-! Block L² estimates of signed vector sources. -/
 namespace CoreLean.WalkLocal

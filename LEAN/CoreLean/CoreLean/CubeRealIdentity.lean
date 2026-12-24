@@ -1,5 +1,9 @@
-import CoreLean.CubeRealData
-import CoreLean.LIIp
+module
+
+public import CoreLean.CubeRealData
+public import CoreLean.LIIp
+
+@[expose] public section
 
 /-! # `prop:cube-gauge`, CG6c-3: the identity `(𝐔₀^u)^ĝ = W` at a real representative
 

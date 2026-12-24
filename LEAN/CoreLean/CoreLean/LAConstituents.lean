@@ -1,7 +1,11 @@
-import CoreLean.OldTerms
-import CoreLean.DT4c
-import CoreLean.DA4
-import CoreLean.CubeAsm3
+module
+
+public import CoreLean.OldTerms
+public import CoreLean.DT4c
+public import CoreLean.DA4
+public import CoreLean.CubeAsm3
+
+@[expose] public section
 
 /-! # `def:constituents`: the constituents of the old terms
 

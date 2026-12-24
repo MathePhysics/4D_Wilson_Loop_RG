@@ -1,4 +1,8 @@
-import CoreLean.LW1d
+module
+
+public import CoreLean.LW1d
+
+@[expose] public section
 
 /-! # `lem:landau-walks` at `Ω_D = 𝕋`: the statement and the sequence
 

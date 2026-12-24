@@ -1,4 +1,8 @@
-import CoreLean.VW4f3a
+module
+
+public import CoreLean.VW4f3a
+
+@[expose] public section
 
 /-! # `lem:vertex-walks`(ii): the grouped terms depend on `𝐉` only; the sum of the family
 

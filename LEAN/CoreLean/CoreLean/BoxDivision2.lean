@@ -1,4 +1,8 @@
-import CoreLean.BoxDivision1
+module
+
+public import CoreLean.BoxDivision1
+
+@[expose] public section
 
 /-! # `lem:box-division` for a term: the identification of the endpoints
 

@@ -1,6 +1,10 @@
-import CoreLean.RetainedVariationalStationarity
-import CoreLean.RetainedBaseFieldBounds
-import Mathlib.Analysis.Calculus.LocalExtr.Basic
+module
+
+public import CoreLean.RetainedVariationalStationarity
+public import CoreLean.RetainedBaseFieldBounds
+public import Mathlib.Analysis.Calculus.LocalExtr.Basic
+
+@[expose] public section
 
 /-! Strict regularity and the first variation at a retained minimum. -/
 

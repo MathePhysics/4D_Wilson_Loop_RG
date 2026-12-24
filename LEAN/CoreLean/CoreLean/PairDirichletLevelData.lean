@@ -1,6 +1,10 @@
-import CoreLean.PairDirichletQuadratic
-import CoreLean.WalkDirichletTransport
-import CoreLean.BlockFormWideTorusPositivity
+module
+
+public import CoreLean.PairDirichletQuadratic
+public import CoreLean.WalkDirichletTransport
+public import CoreLean.BlockFormWideTorusPositivity
+
+@[expose] public section
 
 /-! The wide-domain small level data for vector layer bonds. -/
 

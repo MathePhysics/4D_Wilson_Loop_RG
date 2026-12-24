@@ -1,4 +1,8 @@
-import CoreLean.RetainedDivergenceFixedAdjointInput
+module
+
+public import CoreLean.RetainedDivergenceFixedAdjointInput
+
+@[expose] public section
 
 /-! The first Landau correction inside the lift transpose. -/
 
@@ -38,7 +42,9 @@ theorem retainedDivergence_local_weighted_value {ι : Type} [Finite ι] (V : Cfg
     unfold aB vectorBlockSpacing y
     rw [sc_bc]
   rw [hsp,show (-2 : ℝ) = ((-2 : ℤ) : ℝ) by norm_num,Real.rpow_intCast,zpow_neg] at hSum
-  have hNorm : w y * (A + H) ≤ (spc[x]^2)⁻¹ * landauLocalHolderNorm V w β (-2) f := hSum
+  have hNorm : w y * (A + H) ≤ (spc[x]^2)⁻¹ * landauLocalHolderNorm V w β (-2) f := by
+    rw [show ((-2 : ℤ) : ℝ) = (-2 : ℝ) by norm_num] at hSum
+    exact hSum
   calc
     _ ≤ w y * spc[x]^2 * (A + H) := mul_le_mul_of_nonneg_left
       ((hVal i x hx).trans (le_add_of_nonneg_right hH)) (mul_nonneg (hw y).le (sq_nonneg _))

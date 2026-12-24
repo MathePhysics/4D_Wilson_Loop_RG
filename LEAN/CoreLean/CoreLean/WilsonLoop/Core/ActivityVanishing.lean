@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.Core.ActivityPairUnion
+module
+
+public import CoreLean.WilsonLoop.Core.ActivityPairUnion
+
+@[expose] public section
 
 /-!
 # The vanishing of the activities — `lem:fluctuation-identity`(iii)

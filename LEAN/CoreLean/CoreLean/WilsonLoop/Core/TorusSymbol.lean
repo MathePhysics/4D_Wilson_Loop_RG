@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.Core.TorusStep
+module
+
+public import CoreLean.WilsonLoop.Core.TorusStep
+
+@[expose] public section
 
 /-!
 # Symbols on the momenta of functions on the tori

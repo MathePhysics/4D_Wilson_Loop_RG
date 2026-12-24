@@ -1,4 +1,8 @@
-import CoreLean.WalkVectorDirichletHolderCount
+module
+
+public import CoreLean.WalkVectorDirichletHolderCount
+
+@[expose] public section
 
 /-! Geometric summation in transported cutoff seminorms. -/
 

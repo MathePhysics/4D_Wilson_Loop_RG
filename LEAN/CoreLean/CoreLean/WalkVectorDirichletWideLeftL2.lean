@@ -1,6 +1,10 @@
-import CoreLean.WalkVectorDirichletWideContraction
-import CoreLean.WalkVectorDirichletWideTransposeRemainder
-import CoreLean.WalkVectorDirichletSeriesLeft
+module
+
+public import CoreLean.WalkVectorDirichletWideContraction
+public import CoreLean.WalkVectorDirichletWideTransposeRemainder
+public import CoreLean.WalkVectorDirichletSeriesLeft
+
+@[expose] public section
 
 /-! The physical Hilbert–Schmidt contraction and the left vector Green series. -/
 

@@ -1,5 +1,9 @@
-import CoreLean.ScalePartitionIV
-import CoreLean.NearActionTerm
+module
+
+public import CoreLean.ScalePartitionIV
+public import CoreLean.NearActionTerm
+
+@[expose] public section
 
 /-! # `def:old-terms` and `lem:term-geometry`(i)–(iii)
 

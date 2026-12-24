@@ -6,7 +6,11 @@ Proof: `b_k = (1/k!)Σ_Z|ρ^T|Πw` are the coefficients of `-log|Ξ(-tw)|` for `
 weights vanishing on `N`, `b_k(w) - b_k(w')` is the sum over the sequences meeting `N`, and
 `-log|Ξ(-tw)| + log|Ξ(-tw')| ≤ Σ_{Z ∈ N}w(Z)e^{a(Z)}` by the ratio bounds of Dobrushin; let `t → 1`.
 -/
-import CoreLean.ClusterBound
+module
+
+public import CoreLean.ClusterBound
+
+@[expose] public section
 
 open Finset
 

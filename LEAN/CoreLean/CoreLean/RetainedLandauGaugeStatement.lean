@@ -1,4 +1,8 @@
-import CoreLean.RetainedLandauGaugeData
+module
+
+public import CoreLean.RetainedLandauGaugeData
+
+@[expose] public section
 
 /-! The endpoint of the Section 8 induction and the two estimates used in it. -/
 

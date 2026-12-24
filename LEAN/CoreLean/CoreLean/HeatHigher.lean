@@ -3,7 +3,11 @@ The semigroup law of `P_t`, the bounds `eq:heat-higher` of the proof of `prop:fr
 BALABAN_CORE.tex, and the second remark of that proof: a difference `g(x + z) - g(x)` is at most
 `|z|₁` times the largest supremum of the first differences.
 -/
-import CoreLean.HeatOperator
+module
+
+public import CoreLean.HeatOperator
+
+@[expose] public section
 
 open MeasureTheory Real Balaban.LatticeGreen Filter Topology
 

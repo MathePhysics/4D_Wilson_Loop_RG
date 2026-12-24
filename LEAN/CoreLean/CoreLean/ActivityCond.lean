@@ -1,6 +1,10 @@
-import CoreLean.ActivityGauss
-import CoreLean.AnalyticIntegral
-import Mathlib.Data.Matrix.ColumnRowPartitioned
+module
+
+public import CoreLean.ActivityGauss
+public import CoreLean.AnalyticIntegral
+public import Mathlib.Data.Matrix.ColumnRowPartitioned
+
+@[expose] public section
 
 /-! # The conditioned Gaussian integral of an activity: bound and holomorphy
 
@@ -142,8 +146,6 @@ theorem condI_le {Q : Matrix ι ι ℂ} {q α η W : ℝ} (hQ : FormAt Q q η) (
 /-! ### Holomorphy -/
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimensional ℂ E]
-
-lemma re_qf_eq (Q : Matrix ι ι ℂ) (x : ι → ℝ) : (qf Q x).re = x ⬝ᵥ (reM Q *ᵥ x) := re_qf Q x
 
 /-- `∫e^{-½⟨A, QA⟩ - ⟨A, v⟩}Φ(A) dA` is holomorphic in parameters. -/
 theorem srcI_analytic {O : Set E} (hO : IsOpen O) {Q : E → Matrix ι ι ℂ} {v : E → ι → ℂ} {Φ : E → (ι → ℝ) → F}

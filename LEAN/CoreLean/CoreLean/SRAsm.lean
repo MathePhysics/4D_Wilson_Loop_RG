@@ -1,4 +1,8 @@
-import CoreLean.SREig
+module
+
+public import CoreLean.SREig
+
+@[expose] public section
 
 /-! # `lem:square-root-walks`: the family of `Γ_S(𝐔, 𝐉)^{-1/2}`
 
@@ -93,7 +97,7 @@ theorem square_root_core (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L) �
   obtain ⟨b₂', hL⟩ := weighted_family (hD := hD) hRM hloc (a := 1 / γr) (by positivity) hδ8 hK₂ hK₂c
   have hU := (hS.mono_rate dk0 (by linarith : δI / 8 ≤ δI)).sumElim hL
   have hfin := isWalkFamily_restr Sset hU
-  have hRR : (restrBonds (N := N) Sset).comp (restrBonds Sset) = restrBonds Sset := restrBonds_idem Sset
+  have hRR : (restrBonds (N := N) Sset).comp (restrBonds Sset) = restrBonds Sset := CoreLean.WalkFamilies.restr_idem Sset
   have hRf : ∀ f, restrBonds (N := N) Sset (restrBonds Sset f) = restrBonds Sset f := fun f => by
     rw [← ContinuousLinearMap.comp_apply, hRR]
   refine ⟨Sum.elim b₁' b₂', hfin.mono_const (le_of_eq ?_), fun l Φ => ⟨?_, ?_⟩, ?_⟩

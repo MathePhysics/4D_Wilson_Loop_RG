@@ -1,5 +1,9 @@
-import CoreLean.GR2
-import CoreLean.SBW26
+module
+
+public import CoreLean.GR2
+public import CoreLean.SBW26
+
+@[expose] public section
 
 /-! # `lem:g-walks`: `𝒵^ρ_□` at the configurations small on `□̃⁹`, (W2), and its family
 

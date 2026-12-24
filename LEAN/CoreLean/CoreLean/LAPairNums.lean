@@ -1,7 +1,10 @@
-import CoreLean.LAConstsT
-import CoreLean.LAPairDef
-import CoreLean.LANormDefs
-import CoreLean.LAIIFC1
+module
+
+public import CoreLean.LAFourthSum
+public import CoreLean.LAIIFC1
+public import CoreLean.LAConstsT
+
+@[expose] public section
 
 /-! # The numbers of a pair of the step
 

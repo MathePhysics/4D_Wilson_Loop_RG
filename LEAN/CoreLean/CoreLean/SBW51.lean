@@ -1,4 +1,8 @@
-import CoreLean.SBW50
+module
+
+public import CoreLean.SBW50
+
+@[expose] public section
 
 /-! # `lem:scalar-block-inverse-walks`: products of two families with restrictions
 

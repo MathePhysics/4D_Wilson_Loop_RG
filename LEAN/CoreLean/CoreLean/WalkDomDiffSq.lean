@@ -7,7 +7,11 @@ with the bound of `(G' - G'_□)g` at every point of `𝐁` (`diff_value_of`), t
 
 * `domain_diff_iii_sq`.
 -/
-import CoreLean.WalkChainPow
+module
+
+public import CoreLean.WalkChainPow
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

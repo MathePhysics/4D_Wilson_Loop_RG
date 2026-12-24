@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.Pairs
-import CoreLean.WilsonLoop.Core.Localisation
+module
+
+public import CoreLean.WilsonLoop.Core.Pairs
+public import CoreLean.WilsonLoop.Core.Localisation
+
+@[expose] public section
 
 /-!
 # The transport of pairs along the symmetries of the lattice
@@ -78,11 +82,6 @@ variable {N n : ℕ}
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
-
-/-- `𝔤^c` is closed under negation. -/
-theorem GaugeGroup.neg_mem_lieC {G : GaugeGroup N} {X : Mat} (hX : X ∈ G.lieC) : -X ∈ G.lieC := by
-  obtain ⟨A, hA, B, hB, rfl⟩ := hX
-  exact ⟨-A, G.neg_mem_lie hA, -B, G.neg_mem_lie hB, by rw [smul_neg, neg_add]⟩
 
 namespace WilsonLoop
 
@@ -410,7 +409,7 @@ theorem MemComplexified.transport (hG : G.LieInput) {q : PairOn N X} (hq : q.Mem
   split_ifs
   · exact ⟨hU, hJ⟩
   · exact ⟨G.complexified.inv_mem hU,
-      GaugeGroup.neg_mem_lieC (GaugeGroup.Ad_mem_lieC hG (G.complexified.inv_mem hU) hJ)⟩
+      CoreLean.AverageHolo.lieC_neg (GaugeGroup.Ad_mem_lieC hG (G.complexified.inv_mem hU) hJ)⟩
 
 /-- **The transport commutes with the gauge transformations**, the transformation being transported
 as well: `r_*(q^u) = (r_* q)^{u ∘ r⁻¹}`.  The terms which are invariant under the gauge

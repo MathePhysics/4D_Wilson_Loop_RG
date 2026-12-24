@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.Core.Density
+module
+
+public import CoreLean.WilsonLoop.Core.Density
+
+@[expose] public section
 
 /-!
 # Data with a history are regular in the layers — `prop:history-regular`(i)

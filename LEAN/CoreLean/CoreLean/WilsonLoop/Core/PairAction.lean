@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.Core.Pairs
+module
+
+public import CoreLean.WilsonLoop.Core.Pairs
+
+@[expose] public section
 
 /-!
 # The gauge action on the pairs

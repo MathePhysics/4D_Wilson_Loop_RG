@@ -1,6 +1,10 @@
-import CoreLean.RetainedTripleSetLinearising
-import CoreLean.RetainedLinearisingPairFamilyExtension
-import CoreLean.RetainedTripleGradientJoint
+module
+
+public import CoreLean.RetainedTripleSetLinearising
+public import CoreLean.RetainedLinearisingPairFamilyExtension
+public import CoreLean.RetainedTripleGradientJoint
+
+@[expose] public section
 
 /-! Joint holomorphy of the actual supported linearising correction. -/
 

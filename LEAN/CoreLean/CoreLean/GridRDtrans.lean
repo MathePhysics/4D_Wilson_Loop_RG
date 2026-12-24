@@ -1,5 +1,12 @@
-import CoreLean.GridBallFacts
-import CoreLean.SFBlockKernel
+module
+
+public import CoreLean.SFBlockKernel
+public import CoreLean.GridLocalQ
+public import CoreLean.GridLocalRD
+public import CoreLean.GridRDsite
+public import CoreLean.GridBallFacts
+
+@[expose] public section
 
 /-! # The projection `Π̃_B` under grid maps
 
@@ -81,7 +88,7 @@ theorem inBD_iff [NeZero N] {U : Config N (SequenceAverages.N0 G.T)} {U' : Confi
   have hjn : j ≤ (q.1 : ℕ) + 1 := by omega
   have hRj := G.hRR _ hqn j hjn
   obtain ⟨hbX, hbc, -, -⟩ := G.τ.local_block_agree G.hk G.hL _ _ U U' hyX hsc (by show j ≤ G.mw + G.n + 1; omega) (G.R q.1)
-    hbox hRj (by omega) (by omega)
+    (cubeSpec_sc_le G.hD G.hme G.heM hq.1 (G.hjT hq)) hbox hRj (by omega) (by omega)
   have hodd : 2 * half G.S.L j + 1 = G.S.L ^ j := two_half_add_one G.S.L_odd _
   have hrad0 : (0 : ℤ) ≤ (radW (SequenceAverages.hS (walkSeq G.S G.n G.mw G.hmw G.hC)) j : ℤ) := by positivity
   have hhalfR : (half G.S.L j : ℤ) ≤ (G.R q.1 : ℤ) := by omega
@@ -126,13 +133,15 @@ theorem inBD_iff [NeZero N] {U : Config N (SequenceAverages.N0 G.T)} {U' : Confi
       ((congrArg₂ (fun a b => cen a b x') hL' hsc').symm.trans hx')
     have hw0 : ∀ i, |(-(G.τ.map y i - x' i).valMinAbs)| ≤ (half G.S.L j : ℤ) := fun i => by
       rw [abs_neg, ← hx'']; exact abs_vma_cen_sub G.S.L j hodd hhN' x' i
-    obtain ⟨w, hw_eq⟩ : ∃ w : Fin 4 → ℤ, w = fun i => -(G.τ.map y i - x' i).valMinAbs := ⟨_, rfl⟩
-    have hw : ∀ i, |w i| ≤ (half G.S.L j : ℤ) := by rw [hw_eq]; exact hw0
+    obtain ⟨w, hw_eq⟩ : ∃ w : Fin 4 → ℤ, w = (fun i => -(G.τ.map y i - x' i).valMinAbs) ∘ G.τ.σ := ⟨_, rfl⟩
+    have hw : ∀ i, |w i| ≤ (half G.S.L j : ℤ) := by rw [hw_eq]; exact fun i => hw0 _
     have hxw := hbox w fun i => (hw i).trans hhalfR
     have hs1 : ∀ i, 2 * |w i| < (SequenceAverages.N0 G.T : ℤ) := fun i => by have := hw i; omega
     have hs2 : ∀ i, 2 * |w i| < (SequenceAverages.N0 G.T' : ℤ) := fun i => by have := hw i; omega
     have hτw : G.τ.map (ofs y w) = x' := by
-      rw [G.τ.map_ofs hyX hxw.1 hs1 hs2, hw_eq]
+      have e3 : w ∘ G.τ.σ.symm = fun i => -(G.τ.map y i - x' i).valMinAbs := by
+        rw [hw_eq, Function.comp_assoc, Equiv.self_comp_symm, Function.comp_id]
+      rw [G.τ.map_ofs hyX hxw.1 hs1 hs2, e3]
       exact (ofs_neg_vma _ x').symm
     have hcw : cen G.S.L j (ofs y w) = y := by
       have hcX : cen G.S.L j (ofs y w) ∈ G.X := by
@@ -190,8 +199,8 @@ lemma InBD.mem_bc {m : ℕ} [NeZero m] {D : DomSeq m} {Ω : Set (Site m)} {y : S
 def LocalFacts (τ : GridMap T T' n X) (D : LocalSpec T) (D' : LocalSpec T') (U : Config N (SequenceAverages.N0 T))
     (U' : Config N (SequenceAverages.N0 T')) (R : ℕ) (y : Site (SequenceAverages.N0 T)) : Prop :=
   y ∈ X ∧ (D'.toSeqDom).toDomSeq.sc (τ.map y) = (D.toSeqDom).toDomSeq.sc y ∧
-    (D.toSeqDom).toDomSeq.sc y ≤ T.mM + n + 1 ∧
-    (∀ w : Fin 4 → ℤ, (∀ i, |w i| ≤ (R : ℤ)) → ofs y w ∈ X ∧ ∀ μ, U' μ (τ.map (ofs y w)) = U μ (ofs y w)) ∧
+    (D.toSeqDom).toDomSeq.sc y ≤ T.mM + n + 1 ∧ (∀ z, (D.toSeqDom).toDomSeq.sc z ≤ T.toDomSeq.sc z) ∧
+    (∀ w : Fin 4 → ℤ, (∀ i, |w i| ≤ (R : ℤ)) → ofs y w ∈ X ∧ τ.CorrAt U U' (ofs y w)) ∧
     2 * (half T.L ((D.toSeqDom).toDomSeq.sc y) : ℤ) + (radW (SequenceAverages.hS T) ((D.toSeqDom).toDomSeq.sc y) : ℤ) + 1 ≤
       (R : ℤ)
 
@@ -254,13 +263,13 @@ theorem PBQd_transport (R : ℕ) (hfac : ∀ y ∈ Ω, LocalFacts τ D D' U U' R
   funext y'
   by_cases hy' : y' ∈ Ω'
   · obtain ⟨y, hy, rfl⟩ := hΩ' y' hy'
-    obtain ⟨hyX, hsc, hscn, hbox, hR⟩ := hfac y hy
+    obtain ⟨hyX, hsc, hscn, hscT, hbox, hR⟩ := hfac y hy
     refine (τ.transportL_map_mem _ (hΩX hy) hy).trans ((PBs_apply' D.toSeqDom hG Ω _ y).trans
       (Eq.trans ?_ (PBs_apply' D'.toSeqDom hG Ω' _ (τ.map y)).symm))
     by_cases hB : InBD (D.toSeqDom).toDomSeq D.toSeqDom.L Ω y
     · rw [ite_eq_left_of_eq_true _ _ (eq_true hB), ite_eq_left_of_eq_true _ _ (eq_true ((hBD y hy).2 hB))]
-      obtain ⟨-, -, -, hblk⟩ := τ.local_block_agree hk hL D D' U U' hyX hsc hscn R hbox hR hRN hRN'
-      refine congrArg (piProj hG) (τ.local_Qd_pt hk hL D D' U U' u (τ.transportL Ω u) hyX hsc hscn R hbox hR hRN hRN'
+      obtain ⟨-, -, -, hblk⟩ := τ.local_block_agree hk hL D D' U U' hyX hsc hscn R hscT hbox hR hRN hRN'
+      refine congrArg (piProj hG) (τ.local_Qd_pt hk hL D D' U U' u (τ.transportL Ω u) hyX hsc hscn R hscT hbox hR hRN hRN'
         fun w hw => ?_).symm
       have hzX := (hblk w hw).1
       by_cases hz : ofs (bc (D.toSeqDom).toDomSeq y) w ∈ Ω
@@ -285,10 +294,10 @@ theorem Qsd_transport_PB (R : ℕ) (hfac : ∀ y ∈ Ω, LocalFacts τ D D' U U'
   funext y'
   by_cases hy' : y' ∈ Ω'
   · obtain ⟨y, hy, rfl⟩ := hΩ' y' hy'
-    obtain ⟨hyX, hsc, hscn, hbox, hR⟩ := hfac y hy
-    obtain ⟨hbX, -, -, -⟩ := τ.local_block_agree hk hL D D' U U' hyX hsc hscn R hbox hR hRN hRN'
+    obtain ⟨hyX, hsc, hscn, hscT, hbox, hR⟩ := hfac y hy
+    obtain ⟨hbX, -, -, -⟩ := τ.local_block_agree hk hL D D' U U' hyX hsc hscn R hscT hbox hR hRN hRN'
     refine (τ.transportL_map_mem _ (hΩX hy) hy).trans
-      (τ.local_Qsd_pt hk hL D D' U U' v (τ.transportL Ω v) hyX hsc hscn R hbox hR hRN hRN' ?_).symm
+      (τ.local_Qsd_pt hk hL D D' U U' v (τ.transportL Ω v) hyX hsc hscn R hscT hbox hR hRN hRN' ?_).symm
     by_cases hb : bc (D.toSeqDom).toDomSeq y ∈ Ω
     · exact τ.transportL_map_mem v hbX hb
     · refine (τ.transportL_map_nmem v hbX hb).trans ?_
@@ -412,11 +421,11 @@ theorem RsD_transport [NeZero N] {GG : GaugeGroup N} (hG : GG.LieInput) {U : Con
   refine Rop_transport hG G.τ G.hk G.hL _ _ U U' hΩX hΩmap hΩ' (fun y hy => G.inBD_iff hq hy) (G.R q.1)
     (fun y hy => ?_) hRN hRN' (fun g' => ?_) (fun g' z hz => ?_) g
   · obtain ⟨hyX, hsc, hscj, -, hbox⟩ := G.ball_facts hq hy
-    exact ⟨hyX, hsc, by show _ ≤ G.mw + G.n + 1; omega, hbox, G.hRR _ hqn _ (by omega)⟩
+    exact ⟨hyX, hsc, by show _ ≤ G.mw + G.n + 1; omega, cubeSpec_sc_le G.hD G.hme G.heM hq.1 (G.hjT hq), hbox, G.hRR _ hqn _ (by omega)⟩
   · exact Gp_cube_map hG G.τ G.hk G.hL rfl G.hme G.heM G.heM' q (by omega)
       (by have := G.hjk; show (q.1 : ℕ) + 1 ≤ G.S.k; omega) (G.hjT hq) (G.hjT' hq) href hci U U' hdom
       (G.hsmall q (G.hjT hq) hqn) (G.hsmall' q (G.hjT hq) hqn) (G.Rd q.1) (G.R q.1) (G.hRd q (G.hjT hq) hqn)
-      (fun j hj => G.hRR _ hqn j hj) (fun w hw => hbig0 w fun i => (hw i).trans hρB) hN hN' g'
+      (fun j hj => G.hRR _ hqn j hj) (cubeSpec_sc_le G.hD G.hme G.heM hq.1 (G.hjT hq)) (fun w hw => hbig0 w fun i => (hw i).trans hρB) hN hN' g'
   · exact Gp_supp (cubeSpec G.T G.e G.m' 0 G.hme G.heM q.1 (G.hjT hq) (cubeC G.hM G.hR (q := q))).toSeqDom hG
       (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) U 1
       (ballC (T := G.T) (hM := G.hM) (hR := G.hR) q

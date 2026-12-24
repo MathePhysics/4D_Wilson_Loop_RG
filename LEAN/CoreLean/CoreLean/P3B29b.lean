@@ -1,4 +1,8 @@
-import CoreLean.P3B29a
+module
+
+public import CoreLean.P3B29a
+
+@[expose] public section
 
 /-! # `lem:layer-pair`(i), P3B29b: the moved levels and their transports are `G`-valued for a real move
 

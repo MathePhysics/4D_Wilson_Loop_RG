@@ -1,4 +1,8 @@
-import CoreLean.WalkVectorDirichletProjectionContribution
+module
+
+public import CoreLean.WalkVectorDirichletProjectionContribution
+
+@[expose] public section
 
 /-! Composition of the local Green operator with the projection
 difference in the transposed vector remainder. -/

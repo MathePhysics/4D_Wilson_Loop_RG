@@ -1,6 +1,10 @@
-import CoreLean.RetainedUnitLatticeDecay
-import CoreLean.RetainedUnitBondFixed
-import CoreLean.LatticeExpCount
+module
+
+public import CoreLean.RetainedUnitLatticeDecay
+public import CoreLean.RetainedUnitBondFixed
+public import CoreLean.LatticeExpCount
+
+@[expose] public section
 
 /-! # `thm:unit-lattice`(ii): the locality of the terms of the kernel of the form
 
@@ -279,7 +283,7 @@ lemma Cmap_deltaB_near (σ : CoordSetting G (r0 h rM) h m k j) (hh : 1 ≤ h) (h
   · have hz : z = zc (cm h m k j c) c.1 h := congrArg Prod.snd e
     have h1 : Blocks.dinf z (cm h m k j c) ≤ 3 * h + 1 := by
       rw [hz]
-      exact dinf_le_of_InBc (bondBc_bZero (LocalLevels.nn_ge h m k j hj) (cm h m k j c) c.1).1
+      exact dinf_le_of_InBc (bondBc_bZero (CoreLean.MultiscaleAverages.four_mul_add_two_le_nn h m k j hj) (cm h m k j c) c.1).1
     have h2 : Blocks.dinf b.2 (cm h m k j c) ≤ 3 * h + 1 := dinf_le_of_InBc hbc.1
     have := Blocks.dinf_triangle z (cm h m k j c) b.2
     rw [Blocks.dinf_comm (cm h m k j c) b.2] at this
@@ -347,7 +351,7 @@ theorem G2bil_fld_far (S : SeqDom) (n : ℕ) (hn : n < S.k) (hh : 1 ≤ hS S) (h
     (hfar : 6 * (3 * hS S + 1) < Blocks.dinf i.1.1.2 i'.1.1.2) :
     G2bil S n V (σ.Cmap (fld hG S n σ Λ i)) (σ.Cmap (fld hG S n σ Λ i')) = 0 := by
   classical
-  have hn2 := LocalLevels.nn_ge (hS S) S.mT S.k n hn
+  have hn2 := CoreLean.MultiscaleAverages.four_mul_add_two_le_nn (hS S) S.mT S.k n hn
   unfold G2bil
   refine Finset.sum_eq_zero fun y _ => Finset.sum_eq_zero fun x _ => ntr_mul_eq_zero ?_
   set w := up (hS S) S.mT S.k n y

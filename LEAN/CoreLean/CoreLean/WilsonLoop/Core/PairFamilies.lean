@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.Pairs
-import Mathlib.Analysis.Calculus.FDeriv.Pi
+module
+
+public import CoreLean.WilsonLoop.Core.Pairs
+public import Mathlib.Analysis.Calculus.FDeriv.Pi
+
+@[expose] public section
 
 /-!
 # Holomorphic families of pairs, and holomorphy on sets of pairs

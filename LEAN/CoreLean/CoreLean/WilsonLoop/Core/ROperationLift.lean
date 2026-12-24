@@ -1,7 +1,11 @@
-import CoreLean.WilsonLoop.Core.DensityAxialBackground
-import CoreLean.WilsonLoop.Core.ROperationDensity
-import CoreLean.WilsonLoop.Core.ROperationOrder
-import CoreLean.WilsonLoop.Core.TermConstruction
+module
+
+public import CoreLean.WilsonLoop.Core.DensityAxialBackground
+public import CoreLean.WilsonLoop.Core.ROperationDensity
+public import CoreLean.WilsonLoop.Core.ROperationOrder
+public import CoreLean.WilsonLoop.Core.TermConstruction
+
+@[expose] public section
 
 /-!
 # The terms of `𝐑ϱ` with their new labels, data and backgrounds — `thm:r-operation`(i)

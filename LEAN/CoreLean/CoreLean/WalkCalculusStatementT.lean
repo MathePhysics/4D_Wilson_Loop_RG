@@ -1,4 +1,8 @@
-import CoreLean.WalkLemmaStatements
+module
+
+public import CoreLean.WalkLemmaStatements
+
+@[expose] public section
 
 /-! # The statement of `lem:walk-calculus` with the hypotheses of its proof
 

@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Geometry
-import CoreLean.WilsonLoop.GaugeGroup
+module
+
+public import CoreLean.WilsonLoop.Geometry
+public import CoreLean.WilsonLoop.GaugeGroup
+
+@[expose] public section
 
 /-!
 # RG construction data and Wilson loop normalisation
@@ -89,7 +93,7 @@ section RenormExpect
 
 variable [CompactSpace G.carrier]
 
-private abbrev renormExpectWith (L mT q : ℕ) [NeZero L] (g₀ : ℕ → ℝ)
+abbrev renormExpectWith (L mT q : ℕ) [NeZero L] (g₀ : ℕ → ℝ)
     (E : Ensemble (2 * L ^ (mT + q)) G) (K : ℕ)
     (κ : Loop (2 * L ^ (mT + q)) → Irrep G → ℂ) : ℂ :=
   expect G (L ^ (K - q) * (2 * L ^ (mT + q))) ((g₀ K) ^ (-2 : ℤ))

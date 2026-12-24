@@ -1,7 +1,11 @@
-import CoreLean.RetainedCriticalSupportedReconstruction
-import CoreLean.RetainedCriticalNearbyChart
-import CoreLean.RetainedSupportExteriorMove
-import CoreLean.RetainedSupportedMinimalOrbitUniform
+module
+
+public import CoreLean.RetainedCriticalSupportedReconstruction
+public import CoreLean.RetainedCriticalNearbyChart
+public import CoreLean.RetainedSupportExteriorMove
+public import CoreLean.RetainedSupportedMinimalOrbitUniform
+
+@[expose] public section
 
 /-! The same-fibre comparison for the real minimal orbit on the support. -/
 

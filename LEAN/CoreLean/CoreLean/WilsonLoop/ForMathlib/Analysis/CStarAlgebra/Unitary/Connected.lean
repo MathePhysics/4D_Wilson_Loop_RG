@@ -1,11 +1,16 @@
-import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Exponential
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.Analysis.CStarAlgebra.Unitary.Connected
-import Mathlib.FieldTheory.IsAlgClosed.Spectrum
-import Mathlib.FieldTheory.Minpoly.Field
-import Mathlib.LinearAlgebra.Eigenspace.Minpoly
-import Mathlib.Topology.Instances.Matrix
-import Mathlib.Topology.Separation.Connected
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Exponential
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Analysis.CStarAlgebra.Unitary.Connected
+public import Mathlib.FieldTheory.IsAlgClosed.Spectrum
+public import Mathlib.FieldTheory.Minpoly.Field
+public import Mathlib.LinearAlgebra.Eigenspace.Minpoly
+public import Mathlib.Topology.Instances.Matrix
+public import Mathlib.Topology.Separation.Connected
+public import Mathlib.Analysis.Complex.Polynomial.Basic
+
+@[expose] public section
 
 /-!
 # Unitaries with a gap in their spectrum; `U(n)` and `SU(n)` are path connected

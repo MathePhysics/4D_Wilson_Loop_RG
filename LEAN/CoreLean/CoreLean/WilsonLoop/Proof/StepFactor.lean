@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.ForMathlib.Algebra.BigOperators.List
-import CoreLean.WilsonLoop.Proof.FlowData
-import CoreLean.WilsonLoop.Proof.ReferenceGas
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.Algebra.BigOperators.List
+public import CoreLean.WilsonLoop.Proof.FlowData
+public import CoreLean.WilsonLoop.Proof.ReferenceGas
+
+@[expose] public section
 
 /-!
 # The step factor and the normalisation

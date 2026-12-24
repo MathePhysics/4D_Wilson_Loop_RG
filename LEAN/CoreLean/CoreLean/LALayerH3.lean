@@ -1,9 +1,8 @@
-import CoreLean.LALayerCrit
-import CoreLean.LACritCubeData
-import CoreLean.LAIIFC23
-import CoreLean.LAIIFC9
-import CoreLean.LAIII23
-import CoreLean.LAPairKf3
+module
+
+public import CoreLean.LALayerCrit
+
+@[expose] public section
 
 /-! BALABAN_CORE.tex, `prop:localised-action`(vi), "the holomorphy … as in (ii)": the constituents of the third kind of the
 potential of a layer pair, at the step. Along a holomorphic family of pairs in the layers with one gauge field, the function of

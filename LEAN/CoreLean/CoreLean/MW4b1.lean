@@ -1,4 +1,8 @@
-import CoreLean.MW3
+module
+
+public import CoreLean.MW3
+
+@[expose] public section
 
 /-! # `lem:minimiser-walks`(iv): `Δ^{(2)}` as `Δ^{(2)}_w` with `w = H^T𝐉`
 

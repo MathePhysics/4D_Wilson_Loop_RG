@@ -1,6 +1,10 @@
-import CoreLean.RetainedFluctuationPropagatorAnalytic
-import CoreLean.RetainedFluctuationPropagatorCurrentGaussian
-import CoreLean.RetainedFluctuationPropagatorPointwise
+module
+
+public import CoreLean.RetainedFluctuationPropagatorAnalytic
+public import CoreLean.RetainedFluctuationPropagatorCurrentGaussian
+public import CoreLean.RetainedFluctuationPropagatorPointwise
+
+@[expose] public section
 
 /-! The three fluctuation conclusions at one retained wide pair. -/
 

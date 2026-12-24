@@ -1,7 +1,24 @@
-import CoreLean.LAConsFQCentre
-import CoreLean.LAStepCubeTerm
-import CoreLean.LADomMap
-import CoreLean.GridBIW2
+module
+
+public import CoreLean.LACubeTerms
+public import CoreLean.BGC1
+public import CoreLean.HoloOsgood5
+public import CoreLean.LACentres
+public import CoreLean.LACubeChartConfig
+public import CoreLean.LACubeScaleSites
+public import CoreLean.LAFieldNear
+public import CoreLean.LAIVReal
+public import CoreLean.LAKActionSum
+public import CoreLean.LAKDirectFull
+public import CoreLean.LAScaleSmall
+public import CoreLean.LASmallFamily
+public import CoreLean.ParameterContinuity
+public import CoreLean.LACritQuad
+public import CoreLean.SecondEntry1
+public import CoreLean.LADomMap
+public import CoreLean.LAStepCubeTerm
+
+@[expose] public section
 
 /-! # The sets and the parameters of a lift under a grid map
 
@@ -146,7 +163,7 @@ lemma ySigma_image_sub (hmM : G.S'.mM = G.S.mM) (hmn : G.S.mM + G.n ≤ G.T.mT +
       have hs : piSide (S := G.T) G.S.mM G.n = ((G.S.L ^ (G.S.mM + G.n) : ℕ) : ℝ) * SequenceAverages.a0 G.T := by
         rw [WalkFamilies.piSide_eq]; rfl
       have hpos : (0 : ℝ) ≤ ((G.S.L ^ (G.S.mM + G.n) : ℕ) : ℝ) * SequenceAverages.a0 G.T := by
-        have := a0_pos' G.T; positivity
+        have := CoreLean.SequenceAverages.a0_pos G.T; positivity
       rw [hs] at h
       linarith only [h, hpos]
     obtain ⟨e, hw⟩ := fine_near G.T hxc'

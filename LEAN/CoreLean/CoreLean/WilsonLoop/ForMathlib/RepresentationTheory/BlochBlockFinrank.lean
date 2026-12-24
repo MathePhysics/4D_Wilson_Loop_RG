@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochFibre
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochTrace
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.Complexification
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochFibre
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochTrace
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.Complexification
+
+@[expose] public section
 
 /-!
 # The dimensions of the real Bloch blocks

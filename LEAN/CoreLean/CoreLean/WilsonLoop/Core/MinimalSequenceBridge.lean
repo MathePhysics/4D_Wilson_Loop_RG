@@ -1,6 +1,10 @@
-import CoreLean.RetainedMinimalSequence
-import CoreLean.WilsonLoop.Core.SequenceSupport
-import CoreLean.WilsonLoop.Core.SeqDomBridge
+module
+
+public import CoreLean.RetainedMinimalSequence
+public import CoreLean.WilsonLoop.Core.SequenceSupport
+public import CoreLean.WilsonLoop.Core.SeqDomBridge
+
+@[expose] public section
 
 /-!
 # The minimal sequences on the torus — our `minimalSeq` is upstream's

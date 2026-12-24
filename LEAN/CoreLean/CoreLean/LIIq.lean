@@ -1,4 +1,8 @@
-import CoreLean.LIIp
+module
+
+public import CoreLean.LIIp
+
+@[expose] public section
 
 /-! # `lem:layer-pair`(ii), LIIq: the transformed move, its plaquettes, and the units of the bonds
 

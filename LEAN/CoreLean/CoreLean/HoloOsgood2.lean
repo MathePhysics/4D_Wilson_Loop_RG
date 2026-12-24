@@ -1,6 +1,10 @@
-import CoreLean.HoloOsgood1
-import Mathlib.Analysis.SpecificLimits.Normed
-import Mathlib.Analysis.Normed.Ring.InfiniteSum
+module
+
+public import CoreLean.HoloOsgood1
+public import Mathlib.Analysis.SpecificLimits.Normed
+public import Mathlib.Analysis.Normed.Ring.InfiniteSum
+
+@[expose] public section
 
 /-! # Holomorphic maps of several variables are analytic, II: the multiple geometric series
 

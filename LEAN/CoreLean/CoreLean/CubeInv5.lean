@@ -1,4 +1,8 @@
-import CoreLean.CubeAsm7
+module
+
+public import CoreLean.CubeAsm7
+
+@[expose] public section
 
 /-! # `lem:cube-terms`(v): the functions of the data on the set with two radii
 

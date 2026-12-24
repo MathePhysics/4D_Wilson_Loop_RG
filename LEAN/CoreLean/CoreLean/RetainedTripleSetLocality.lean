@@ -1,8 +1,12 @@
-import CoreLean.RetainedTripleSetHessian
-import CoreLean.SFLocalityOps
-import CoreLean.BlockFormBumpCube
-import CoreLean.LayerBonds
-import CoreLean.SmallPlaquettes
+module
+
+public import CoreLean.RetainedTripleSetHessian
+public import CoreLean.SFLocalityOps
+public import CoreLean.BlockFormBumpCube
+public import CoreLean.LayerBonds
+public import CoreLean.SmallPlaquettes
+
+@[expose] public section
 
 /-! The Hessian and divergence current read only the pair on its prescribed set. -/
 

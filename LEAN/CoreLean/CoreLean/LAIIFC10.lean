@@ -1,19 +1,23 @@
-import CoreLean.LAMovedIn
-import CoreLean.LAIIFC8
-import CoreLean.LAIIFC9
-import CoreLean.LAIIFC1
-import CoreLean.LAA2FieldQReal
-import CoreLean.LAConsMapK12
-import CoreLean.LAConsGoodBg
-import CoreLean.TermGeometry2
-import CoreLean.DT6
-import CoreLean.LAA2Lift
-import CoreLean.GridBIW2
-import CoreLean.RemRowsSupport
-import CoreLean.RemRowsDecay
-import CoreLean.RemRowsAll
-import CoreLean.LADirectBg
-import CoreLean.LAIVDirectP
+module
+
+public import CoreLean.TermGeometry2
+public import CoreLean.DT6
+public import CoreLean.RemRowsSupport
+public import CoreLean.RemRowsDecay
+public import CoreLean.RemRowsAll
+public import CoreLean.LAMovedIn
+public import CoreLean.LAFieldCongr
+public import CoreLean.LAIIFC9
+public import CoreLean.LADirectBg
+public import CoreLean.LAIVDirectP
+public import CoreLean.LAConsMapK12
+public import CoreLean.LASrcTransport
+public import CoreLean.LAA2Lift
+public import CoreLean.LAIIFC1
+public import CoreLean.LAIIFC8
+public import CoreLean.LAA2FieldQReal
+
+@[expose] public section
 
 /-! # The functions of the constituents of the first kind are holomorphic at the fields of the lifts
 
@@ -36,6 +40,7 @@ The inputs of `KDirect_fieldQ_analyticAt`:
 * the admissibility on `Y(σ) ⊂ Y` (`ySigma_sub_cells`), the rows in the layer `n` with sizes at most their layer norm
   (`rowsQ_support`, `layerNorm_ge`, `tripleLayerNorm_rowsOf_le`).
 The constituents of the second kind are excluded, as in `VpairQ_grid_crit3`.
+The conclusions contain the values and the bounds of the fields of the constituents of the first kind at the lifts.
 * `consKfP_analyticAt_F12_rep`, `consKfP_analyticAt_F12`. -/
 
 open Set Filter Topology
@@ -148,7 +153,11 @@ theorem consKfP_analyticAt_F12_rep (hG : G.LieInput) (hGc : IsClosed G.mats)
       (∀ j X z i, k = Sum.inl (RetainedSmallField.OldTerm.triple j X z, i) →
         RetainedSmallField.KMoved hG Q j α₀ α₁ i (RetainedSmallField.restrictPairTo S Zq X q)
           (RetainedSmallField.formProj hG (fieldQ S n mw hmw' hC hD ωH KH ω0 K0 ωT KT a₃ a₅ hG hmn Cc
-            (liftF (centreSigma0 S n mw hmw' hC hmn Cc) (Y \ Cc)) cset bset rM g (Quad.move U v) A p))) := by
+            (liftF (centreSigma0 S n mw hmw' hC hmn Cc) (Y \ Cc)) cset bset rM g (Quad.move U v) A p)) ∧
+        (∀ μ x, fieldQ S n mw hmw' hC hD ωH KH ω0 K0 ωT KT a₃ a₅ hG hmn Cc
+          (liftF (centreSigma0 S n mw hmw' hC hmn Cc) (Y \ Cc)) cset bset rM g (Quad.move U v) A p μ x ∈ G.lieC) ∧
+        RetainedSmallField.FieldBounds S X j U Q.βd (2 * η) (fieldQ S n mw hmw' hC hD ωH KH ω0 K0 ωT KT a₃ a₅ hG hmn Cc
+          (liftF (centreSigma0 S n mw hmw' hC hmn Cc) (Y \ Cc)) cset bset rM g (Quad.move U v) A p)) := by
   obtain ⟨a₆₁, c₁₅₁, ha₆₁, hc₁₅₁, hDT, -⟩ := RetainedSmallField.cor_direct_terms G hG hGc hconn R₀ P₀ hP₀
   obtain ⟨a₆₂, c₁₅₂, ha₆₂, hc₁₅₂, hDP⟩ := RetainedSmallField.KDirect_paramCont G hG hGc hconn R₀ P₀ hP₀
   obtain ⟨cζ, hcζ, hTG⟩ := RetainedSmallField.term_geometry_v
@@ -255,8 +264,8 @@ theorem consKfP_analyticAt_F12_rep (hG : G.LieInput) (hGc : IsClosed G.mats)
       hA.2.2 Ef βf Tf hETf hβc hEc Hc hHc y₀ hy₀
   · -- the moved pairs lie in the space of the term (`kMoved_of_bounds` at the field bounds of the lift)
     cases he
-    exact hKM S n Q hSL hSame hϱ hM' (by omega) hα₀.le hα₁.le hα₀n hα₁n (T' j) hXl
-      ⟨(OD.Zs_sub j hzZ).1, hzX⟩ hh hcζ.le hhαn i hζ hq hN2 hN4 hUU hηh.le hA.2.1 hA.2.2
+    exact ⟨hKM S n Q hSL hSame hϱ hM' (by omega) hα₀.le hα₁.le hα₀n hα₁n (T' j) hXl
+      ⟨(OD.Zs_sub j hzZ).1, hzX⟩ hh hcζ.le hhαn i hζ hq hN2 hN4 hUU hηh.le hA.2.1 hA.2.2, hA.2.1, hA.2.2⟩
 
 /-- **The functions of the constituents of the first kind are holomorphic at the fields of the lifts** (see the module
 documentation). -/
@@ -349,7 +358,11 @@ theorem consKfP_analyticAt_F12 (hG : G.LieInput) (hGc : IsClosed G.mats)
       (∀ j X z i, k = Sum.inl (RetainedSmallField.OldTerm.triple j X z, i) →
         RetainedSmallField.KMoved hG Q j α₀ α₁ i (RetainedSmallField.restrictPairTo S Zq X q)
           (RetainedSmallField.formProj hG (fieldQ S n mw hmw' hC hD ωH KH ω0 K0 ωT KT a₃ a₅ hG hmn Cc
-            (liftF (centreSigma0 S n mw hmw' hC hmn Cc) (Y \ Cc)) cset bset rM g (Quad.move U v) A p))) := by
+            (liftF (centreSigma0 S n mw hmw' hC hmn Cc) (Y \ Cc)) cset bset rM g (Quad.move U v) A p)) ∧
+        (∀ μ x, fieldQ S n mw hmw' hC hD ωH KH ω0 K0 ωT KT a₃ a₅ hG hmn Cc
+          (liftF (centreSigma0 S n mw hmw' hC hmn Cc) (Y \ Cc)) cset bset rM g (Quad.move U v) A p μ x ∈ G.lieC) ∧
+        RetainedSmallField.FieldBounds S X j U Q.βd (2 * η) (fieldQ S n mw hmw' hC hD ωH KH ω0 K0 ωT KT a₃ a₅ hG hmn Cc
+          (liftF (centreSigma0 S n mw hmw' hC hmn Cc) (Y \ Cc)) cset bset rM g (Quad.move U v) A p)) := by
   obtain ⟨a₆, c₁₅, ha₆, hc₁₅, hF⟩ := consKfP_analyticAt_F12_rep hG hGc hconn R₀ P₀ hP₀
   refine ⟨a₆, c₁₅, ha₆, hc₁₅, ?_⟩
   intro S n mw hmw' hC hM hR hD RW IH I0 IT ωH KH ω0 K0 ωT KT a₃ a₅ hmn cset bset rM g U v A Y κ₁ β B δ θ ccube cE γ RX

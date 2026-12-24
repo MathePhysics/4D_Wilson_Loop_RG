@@ -25,10 +25,14 @@ same contradiction argument is run without the inverse function theorem and with
 * `chart_ii`: with `A ≔ -i Log W` this is the lemma; the uniqueness clause is `chart_well_defined`,
   so `log W = iA = Log W`.
 -/
-import Mathlib.Analysis.Real.Pi.Bounds
-import CoreLean.LieAlgebra
-import CoreLean.ChartLog
-import CoreLean.ChartInjective
+module
+
+public import Mathlib.Analysis.Real.Pi.Bounds
+public import CoreLean.LieAlgebra
+public import CoreLean.ChartLog
+public import CoreLean.ChartInjective
+
+@[expose] public section
 
 open NormedSpace Filter Metric
 open scoped Matrix.Norms.L2Operator Topology
@@ -220,7 +224,7 @@ theorem mem_lie_of_seq (hG : IsClosed G.mats) {M B : ℕ → Mat} {ε : ℕ → 
         simpa using (tendsto_const_nhds.add hε).mul hBn
       refine squeeze_zero_norm (fun k => ?_) hlim
       calc ‖M k - 1‖ = ‖(M k - 1 - Complex.I • B k) + Complex.I • B k‖ := by rw [sub_add_cancel]
-        _ ≤ ε k * ‖B k‖ + ‖B k‖ := (norm_add_le _ _).trans (add_le_add (hbd k) (norm_I_smul' _).le)
+        _ ≤ ε k * ‖B k‖ + ‖B k‖ := (norm_add_le _ _).trans (add_le_add (hbd k) (CoreLean.norm_I_smul _).le)
         _ = (1 + ε k) * ‖B k‖ := by ring
     -- `m_k(M_k - 1) → itu`
     have hY : Tendsto (fun k => (m k : ℂ) • (M k - 1)) atTop (𝓝 ((Complex.I * t) • u)) := by
@@ -249,7 +253,7 @@ theorem mem_lie_of_seq (hG : IsClosed G.mats) {M B : ℕ → Mat} {ε : ℕ → 
       have := h1.add h2
       rw [add_zero, smul_smul] at this
       exact this.congr (fun k => (e k).symm)
-    exact hG.mem_of_tendsto (tendsto_pow_of_tendsto_smul norm_one_le hZ hY)
+    exact hG.mem_of_tendsto (tendsto_pow_of_tendsto_smul CoreLean.norm_one_mat_le hZ hY)
       (Eventually.of_forall fun k => mats_pow (hM k) _)
   refine ⟨huH, fun t => ?_⟩
   rw [← exp_mem_mats_iff]
@@ -287,7 +291,7 @@ theorem eventually_log_mem (hG : IsClosed G.mats) :
       tendsto_one_div_add_atTop_nhds_zero_nat
   -- `X_n = -i Log W_n`: Hermitean, not in `𝔤`, tending to `0`
   set X : ℕ → Mat := fun n => -(Complex.I • LogM (W n))
-  have hXn : ∀ n, ‖X n‖ = ‖LogM (W n)‖ := fun n => by simp only [X, norm_neg, norm_I_smul']
+  have hXn : ∀ n, ‖X n‖ = ‖LogM (W n)‖ := fun n => by simp only [X, norm_neg, CoreLean.norm_I_smul]
   have hX8 : ∀ n, ‖X n‖ < 1 / 8 := fun n => by rw [hXn]; exact (hW n).1.2.1
   have hXH : ∀ n, (X n).conjTranspose = X n := fun n =>
     conjTranspose_neg_I_smul_LogM (unitary_of_mem_mats (hW n).1.1.1) (hW n).1.2.2
@@ -361,10 +365,10 @@ theorem eventually_log_mem (hG : IsClosed G.mats) :
           Complex.I • X n = LogM (W n) by simp only [X, smul_neg, smul_smul, Complex.I_mul_I,
             neg_one_smul, neg_neg], exp_LogM (hW n).1.2.2]
       have hsum : ‖Complex.I • A n‖ + ‖Complex.I • B n‖ ≤ 1 := by
-        rw [norm_I_smul', norm_I_smul']; linarith [hAX n, hBX n, hX8 n]
-      have h := norm_exp_neg_mul_exp_add_sub_le norm_one_le _ _ hsum
-      rw [norm_I_smul', norm_I_smul', ← hWe, ← smul_neg] at h
-      simpa only [norm_I_smul'] using h
+        rw [CoreLean.norm_I_smul, CoreLean.norm_I_smul]; linarith [hAX n, hBX n, hX8 n]
+      have h := norm_exp_neg_mul_exp_add_sub_le CoreLean.norm_one_mat_le _ _ hsum
+      rw [CoreLean.norm_I_smul, CoreLean.norm_I_smul, ← hWe, ← smul_neg] at h
+      simpa only [CoreLean.norm_I_smul] using h
   have h1 := hfar u hulie
   rw [sub_self, norm_zero] at h1
   exact absurd h1 (by norm_num)
@@ -392,7 +396,7 @@ theorem chart_ii (hG : IsClosed G.mats) :
   obtain ⟨hlog, hL8, hU1⟩ := hball hd
   have hmem : -(Complex.I • LogM (U : Mat)) ∈ G.lie := hlog ⟨U, hU, rfl⟩
   have hnorm : ‖-(Complex.I • LogM (U : Mat))‖ < Real.pi := by
-    rw [norm_neg, norm_I_smul']; linarith [Real.pi_gt_three]
+    rw [norm_neg, CoreLean.norm_I_smul]; linarith [Real.pi_gt_three]
   have hI : Complex.I • -(Complex.I • LogM (U : Mat)) = LogM (U : Mat) := by
     rw [smul_neg, smul_smul, Complex.I_mul_I, neg_one_smul, neg_neg]
   have hexp : exp (Complex.I • -(Complex.I • LogM (U : Mat))) = (U : Mat) := by

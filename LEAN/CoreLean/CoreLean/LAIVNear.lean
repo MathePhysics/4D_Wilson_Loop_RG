@@ -1,6 +1,10 @@
-import CoreLean.LAIVPi
-import CoreLean.LAIVReal
-import CoreLean.NearDerivIV
+module
+
+public import CoreLean.LAIVReal
+public import CoreLean.NearDerivIV
+public import CoreLean.LAIVPi
+
+@[expose] public section
 
 /-! # `prop:localised-action`(iv): the derivative of the box function of a term is continuous in the parameter
 

@@ -1,4 +1,8 @@
-import CoreLean.JC2
+module
+
+public import CoreLean.JC2
+
+@[expose] public section
 
 /-! # `lem:jet-cancellation` (part 3): the homogeneity of the data and the function of the factor
 

@@ -1,5 +1,9 @@
-import CoreLean.OpNorm
-import CoreLean.RelativeAverageLinear
+module
+
+public import CoreLean.OpNorm
+public import CoreLean.RelativeAverageLinear
+
+@[expose] public section
 
 /-!
 # The norm of the adjoint action

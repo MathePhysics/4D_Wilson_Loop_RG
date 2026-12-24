@@ -1,6 +1,10 @@
-import CoreLean.UnitFormWalksT
-import CoreLean.UnitInverseForm
-import CoreLean.PresLieBase
+module
+
+public import CoreLean.UnitFormWalksT
+public import CoreLean.UnitInverseForm
+public import CoreLean.PresLieBase
+
+@[expose] public section
 
 /-! # `lem:unit-inverse-walks` (core l. 10740), on the torus: the statement
 

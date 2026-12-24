@@ -1,7 +1,11 @@
-import CoreLean.NearConj
-import CoreLean.NearSum
-import CoreLean.LP4q
-import CoreLean.LP5k
+module
+
+public import CoreLean.NearConj
+public import CoreLean.NearSum
+public import CoreLean.LP4q
+public import CoreLean.LP5k
+
+@[expose] public section
 
 /-! # `prop:near-pairs`, NP17: `thm:minimiser`(ii) on `□₀` for the minimal sequence of the order `j`
 

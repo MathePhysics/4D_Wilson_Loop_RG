@@ -1,4 +1,8 @@
-import CoreLean.VW1b
+module
+
+public import CoreLean.VW1b
+
+@[expose] public section
 
 /-! # The block norms of fields with their Laplacians
 

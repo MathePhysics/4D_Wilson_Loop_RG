@@ -1,4 +1,8 @@
-import CoreLean.NearDataGeom
+module
+
+public import CoreLean.NearDataGeom
+
+@[expose] public section
 
 /-! # `lem:near-data-differences`: the translations by `a_je_μ` and the sites of `𝖡_c`
 

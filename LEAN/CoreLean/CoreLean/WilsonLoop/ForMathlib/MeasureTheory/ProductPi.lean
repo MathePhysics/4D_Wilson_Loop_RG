@@ -1,4 +1,8 @@
-import Mathlib.MeasureTheory.Constructions.Pi
+module
+
+public import Mathlib.MeasureTheory.Constructions.Pi
+
+@[expose] public section
 
 /-!
 # Finite products of measures: currying and exchanging coordinates

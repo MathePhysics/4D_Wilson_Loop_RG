@@ -1,4 +1,8 @@
-import CoreLean.NearDerivVI
+module
+
+public import CoreLean.NearDerivVI
+
+@[expose] public section
 
 /-! # `prop:near-derivatives`(ii), (iv), (v): the bounds of the term
 

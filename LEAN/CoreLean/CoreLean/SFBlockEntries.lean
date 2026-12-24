@@ -9,7 +9,11 @@ lattice of a sequence of domains (`a₀ = 1`).
 * `Gp2_lamZ`: `|(G'²λ_Z)(x)| ≤ 2√NC_v²L⁴c₁(½, (7/8)δ)a_y²a_{y'}²e^{-(7/16)δd(y, y')}|Z|` for `x ∈ Δ(y)`, by the bound (iv)
   of `G'` twice, `G'λ = Σ_{y''}G'(1_{Δ(y'')}G'λ)`, `eq:sf-scale-shift` and `chain2`.
 -/
-import CoreLean.SFScalar
+module
+
+public import CoreLean.SFScalar
+
+@[expose] public section
 
 open Finset Matrix
 open scoped Matrix.Norms.L2Operator

@@ -1,7 +1,11 @@
-import CoreLean.LACubeBg
-import CoreLean.LACubeReal
-import CoreLean.BoxDivision2
-import CoreLean.BoxDivision3
+module
+
+public import CoreLean.BoxDivision2
+public import CoreLean.BoxDivision3
+public import CoreLean.LACubeReal
+public import CoreLean.LACubeBg
+
+@[expose] public section
 
 /-! # The term of a box in the gauge of a cube at the background
 

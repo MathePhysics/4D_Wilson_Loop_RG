@@ -1,4 +1,8 @@
-import CoreLean.US11g
+module
+
+public import CoreLean.US11g
+
+@[expose] public section
 
 /-! # `lem:unit-second-entry`, US11h: the families of `(QG₁Q^*)^{-1} - Y^{-1}` and of `𝒯^{(1)}_κ`
 
@@ -136,7 +140,7 @@ theorem second_ii_inputs (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L) �
     exact h
   · exact hDf
   · refine ⟨bT, hfT, fun t => ?_, hvanT, fun Φ hΦ => ?_⟩
-    · rw [RWalk.last_of_append'' (a := ωW t.1.2.2) (l := (ω₁ t.1.1).cubes ++ (ωQf t.1.2.1).cubes) (hcT t)]
+    · rw [CoreLean.WalkFamilies.rw_last_app (a := ωW t.1.2.2) (l := (ω₁ t.1.1).cubes ++ (ωQf t.1.2.1).cubes) (hcT t)]
       exact hWl _
     · obtain ⟨Inv, hI1, hI2, hIe, -⟩ := e₁ Φ hΦ
       have hInv : Inv = Inv₁ Φ := ((hdata Φ hΦ).2.2.2.2.2 Inv hI1 hI2).trans (hdata Φ hΦ).2.2.2.2.1

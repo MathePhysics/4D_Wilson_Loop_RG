@@ -1,4 +1,10 @@
-import CoreLean.SecondEntry7
+module
+
+public import CoreLean.SecondEntry3
+public import CoreLean.SecondEntry4
+public import CoreLean.SecondEntry7
+
+@[expose] public section
 
 /-! # `lem:second-entry`, SE8: terms reading the configuration only, and terms reading sources through `f_𝔰`
 

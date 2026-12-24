@@ -13,7 +13,11 @@ The bounds of `G`, steps (b), (c), and the bounds in `L²` (BALABAN_CORE.tex, th
 The bounds of `G` in `L²` are then block bounds for the block norms of `L²` and follow from `BB_after_series` and
 `BB_before_series` with these norms (subadditive by the triangle inequality in `L²`).
 -/
-import CoreLean.WalkGBounds
+module
+
+public import CoreLean.WalkGBounds
+
+@[expose] public section
 
 open Finset
 open scoped Matrix.Norms.L2Operator

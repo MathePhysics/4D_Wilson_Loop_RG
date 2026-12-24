@@ -1,5 +1,9 @@
-import CoreLean.WalkScalarDirichletHolderBounds
-import CoreLean.WalkGlobalHolderTransfer
+module
+
+public import CoreLean.WalkScalarDirichletHolderBounds
+public import CoreLean.WalkGlobalHolderTransfer
+
+@[expose] public section
 
 /-! The local and global cutoff Hölder estimates of the scalar walks. -/
 

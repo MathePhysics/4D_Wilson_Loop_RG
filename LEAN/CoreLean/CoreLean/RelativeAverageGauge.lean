@@ -9,8 +9,12 @@ For a `0`-form `λ` and `u_t = e^{itλ}`, `𝐔^{u_t} = e^{iB_t}𝐔` with `B_t(
 * `eventually_moveC_Bt`: `e^{iB_t}𝐔 = 𝐔^{u_t}` for `t` near `0`;
 * `eventually_Ad_le`: `‖Ad_{u_t(z)}X‖ ≤ 2‖X‖` for `t` near `0`.
 -/
-import CoreLean.RelativeAverageParts
-import Mathlib.Analysis.Calculus.Deriv.Prod
+module
+
+public import CoreLean.RelativeAverageParts
+public import Mathlib.Analysis.Calculus.Deriv.Prod
+
+@[expose] public section
 
 open Matrix NormedSpace Filter Topology
 open scoped Matrix.Norms.L2Operator

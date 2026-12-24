@@ -1,11 +1,15 @@
-import CoreLean.UnitLatticeIVLandau
-import CoreLean.WilsonLoop.Core.AvgLoopsLtIn
-import CoreLean.WilsonLoop.Core.FormPullbackEquiv
-import CoreLean.WilsonLoop.Core.GaussianNormalisation
-import CoreLean.WilsonLoop.Core.LayerBondTransport
-import CoreLean.WilsonLoop.Core.MeanTransportsAverages
-import CoreLean.WilsonLoop.Core.SymbolBridges
-import CoreLean.WilsonLoop.Core.UnitForm
+module
+
+public import CoreLean.UnitLatticeIVLandau
+public import CoreLean.WilsonLoop.Core.AvgLoopsLtIn
+public import CoreLean.WilsonLoop.Core.FormPullbackEquiv
+public import CoreLean.WilsonLoop.Core.GaussianNormalisation
+public import CoreLean.WilsonLoop.Core.LayerBondTransport
+public import CoreLean.WilsonLoop.Core.MeanTransportsAverages
+public import CoreLean.WilsonLoop.Core.SymbolBridges
+public import CoreLean.WilsonLoop.Core.UnitForm
+
+@[expose] public section
 
 /-!
 # The symmetries of the lattice as upstream's isometries `(P, t)`

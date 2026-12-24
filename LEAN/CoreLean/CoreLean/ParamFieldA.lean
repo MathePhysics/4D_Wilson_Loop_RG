@@ -1,5 +1,9 @@
-import CoreLean.ParamBackground
-import CoreLean.ParamCanonical
+module
+
+public import CoreLean.ParamBackground
+public import CoreLean.ParamCanonical
+
+@[expose] public section
 
 /-!
 # `prop:parameter-field`: auxiliary statements

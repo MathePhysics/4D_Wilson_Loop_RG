@@ -1,10 +1,12 @@
-import CoreLean.LABgDefs
-import CoreLean.LAIVBg
-import CoreLean.LABgNumbers
-import CoreLean.LABgTerms
-import CoreLean.LABgSmall
-import CoreLean.LAStepSizes
-import CoreLean.LAStepSum
+module
+
+public import CoreLean.LABgDefs
+public import CoreLean.LABgNumbers
+public import CoreLean.LABgTerms
+public import CoreLean.LABgSmall
+public import CoreLean.LAIVBg
+
+@[expose] public section
 
 /-! # The background potential: the continuity in the couplings
 
@@ -100,7 +102,7 @@ theorem bg_cont (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)
   obtain ⟨W, hW⟩ : ∃ W : ℝ, W = ‖(G.lieCSubmodule hG).subtypeL.comp (lieCProj hG)‖ *
     (1 + 2 * Lr (hS R₀) ^ 3 * Cul (hS R₀) rM) * (1 + 2 * Lr (hS R₀) ^ 3 * Cul (hS R₀) rM * a7 (hS R₀) rM) := ⟨_, rfl⟩
   have hW0 : 0 ≤ W := by rw [hW]; positivity
-  have hc1 := c1_pos R₀ (α := 1 / 2) (δ := F.δ / 4 / 2) (by norm_num) (by positivity)
+  have hc1 := CoreLean.WalkFamilies.c1_pos R₀ (α := 1 / 2) (δ := F.δ / 4 / 2) (by norm_num) (by positivity)
   obtain ⟨Kη, hKη⟩ : ∃ K : ℝ, K = 20 * C₁₉ * R₀.toContSeq.c1 (1 / 2) (F.δ / 4 / 2) *
     Real.exp (112 * (2 ^ (10 : ℕ) * κ + 1 / 2)) * W + 1 := ⟨_, rfl⟩
   have hKη0 : 0 < Kη := by rw [hKη]; positivity

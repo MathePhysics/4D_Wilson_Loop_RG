@@ -1,6 +1,10 @@
-import CoreLean.RemRowsGauge
-import CoreLean.DA4
-import CoreLean.PhiBox
+module
+
+public import CoreLean.RemRowsGauge
+public import CoreLean.DA4
+public import CoreLean.PhiBox
+
+@[expose] public section
 
 /-! # The invariance of the cube functions
 

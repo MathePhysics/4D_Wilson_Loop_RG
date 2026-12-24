@@ -1,4 +1,8 @@
-import CoreLean.RetainedLandauGaugeStatement
+module
+
+public import CoreLean.RetainedLandauGaugeStatement
+
+@[expose] public section
 
 /-! The gauge of a rectangular box on the covering lattice. -/
 

@@ -1,4 +1,8 @@
-import CoreLean.CubeIdentityComplex
+module
+
+public import CoreLean.CubeIdentityComplex
+
+@[expose] public section
 
 /-! # `prop:cube-gauge`, CG6f-1: orbits of the data, and the gauge of contours at real points
 

@@ -1,4 +1,8 @@
-import CoreLean.RetainedFluctuationPropagatorGradientAssembly
+module
+
+public import CoreLean.RetainedFluctuationPropagatorGradientAssembly
+
+@[expose] public section
 
 /-! The cutoff estimate of the first-order Landau response. -/
 

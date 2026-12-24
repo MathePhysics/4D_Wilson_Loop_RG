@@ -1,5 +1,9 @@
-import CoreLean.WalkW1Frames
-import CoreLean.LocalUnitsCubeCov
+module
+
+public import CoreLean.WalkW1Frames
+public import CoreLean.LocalUnitsCubeCov
+
+@[expose] public section
 
 /-! # The cone conditions on the cubes of an admissible walk
 

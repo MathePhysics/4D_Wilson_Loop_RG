@@ -1,6 +1,10 @@
-import CoreLean.WalkVectorDirichletWideMixedGreen
-import CoreLean.WalkVectorDirichletWideMixedGreenPointwise
-import CoreLean.WalkVectorDirichletMixedThreshold
+module
+
+public import CoreLean.WalkVectorDirichletWideMixedGreen
+public import CoreLean.WalkVectorDirichletWideMixedGreenPointwise
+public import CoreLean.WalkVectorDirichletMixedThreshold
+
+@[expose] public section
 
 /-! Mixed Hölder estimates of the retained vector Green series through exponent zero. -/
 

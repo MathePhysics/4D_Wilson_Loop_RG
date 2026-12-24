@@ -1,4 +1,8 @@
-import CoreLean.P3B26b
+module
+
+public import CoreLean.P3B26b
+
+@[expose] public section
 
 /-! # `lem:layer-pair`(i), P3B26c: `B` and `𝐔^Y` are holomorphic in `A'`
 

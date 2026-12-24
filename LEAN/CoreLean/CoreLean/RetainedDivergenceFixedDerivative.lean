@@ -1,5 +1,9 @@
-import CoreLean.RetainedDivergenceFixedTranspose
-import CoreLean.RetainedConstraintRemainderTranspose
+module
+
+public import CoreLean.RetainedDivergenceFixedTranspose
+public import CoreLean.RetainedConstraintRemainderTranspose
+
+@[expose] public section
 
 /-! Trace transposes of the differentiated retained fixed-point equation. -/
 
@@ -20,7 +24,7 @@ local notation "Rows[" ΩD "]" => (retainedLayerBonds S ΩD → Mat)
 local notation "V[" A "]" => landauValueNorm (fun _ => 1) (-1) A
 local notation "p[" A "]" => landauValueNorm (fun _ => 1) (-3) A
 
-private def retainedLayerOrderThreeScale (ΩD : Set Torus) : Rows[ΩD] →ₗ[ℂ] Rows[ΩD] :=
+def retainedLayerOrderThreeScale (ΩD : Set Torus) : Rows[ΩD] →ₗ[ℂ] Rows[ΩD] :=
   LinearMap.pi fun c => ((c.val.ac : ℂ)^3) • LinearMap.proj c
 
 /-- The order-minus-three layer norm in the physical spacing coordinates. -/

@@ -1,6 +1,10 @@
-import CoreLean.P3B24b
-import CoreLean.RetainedAdmissibleBlockChart
-import CoreLean.RetainedBlockAverageLocality
+module
+
+public import CoreLean.P3B24b
+public import CoreLean.RetainedAdmissibleBlockChart
+public import CoreLean.RetainedBlockAverageLocality
+
+@[expose] public section
 
 /-! # `lem:layer-pair`(i), P3B24c: the bound of `W(y, x)` on a support
 

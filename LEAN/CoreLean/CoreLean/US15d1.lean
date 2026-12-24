@@ -1,4 +1,8 @@
-import CoreLean.US15c
+module
+
+public import CoreLean.US15c
+
+@[expose] public section
 
 /-! # `lem:unit-second-entry`, US15d1: part (i) on the local domains of the statement
 

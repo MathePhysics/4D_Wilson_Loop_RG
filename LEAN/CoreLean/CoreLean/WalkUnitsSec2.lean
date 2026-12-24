@@ -9,7 +9,11 @@ scale `j(y')` and the exponent `β ≤ 1/2`.
 * `sup_DFD`: `𝒟F𝒟'λ = h^𝒟(𝒟v₁ - 𝒟v₂) + (∂_𝒟h)(v₁ - v₂)` with `v₁ = G'𝒟'(hλ)`, `v₂ = G'((∂_{𝒟'}h)T_{𝒟'}λ)`
   (`eq:unit-leibniz`), `𝒟v₁` by `sec_v1`, the other three by the bounds above.
 -/
-import CoreLean.WalkUnitsSec
+module
+
+public import CoreLean.WalkUnitsSec
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator
@@ -128,7 +132,7 @@ theorem near_Dstar {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.
       · rw [Pi.single_eq_of_ne hne]; rfl
     · rcases eq_or_ne μ ν with rfl | hne
       · rw [Pi.single_eq_same]; exact hlb x'
-      · rw [Pi.single_eq_of_ne hne]; simp only [Pi.zero_apply, RegularAverages.hs_zero']; exact hΛ'
+      · rw [Pi.single_eq_of_ne hne]; simp only [Pi.zero_apply, CoreLean.SupportCont.hs_zero]; exact hΛ'
   -- the source as a backward difference
   obtain ⟨g', hDg, hg's, hg'b⟩ : ∃ g' : Site (SequenceAverages.N0 T) → Mat,
       Dd b' (cfgX X) ν g = Dbw 1 (cfgX X) ν g' ∧
@@ -324,9 +328,9 @@ theorem commE_site_u {W : Site (SequenceAverages.N0 T) → Site (SequenceAverage
   have hsN : 0 ≤ Real.sqrt N := Real.sqrt_nonneg _
   unfold commE
   refine DeltaS_comm_bound T.toDomSeq (cfgX X) W h u x hm1p hm3p (by positivity) hm1 hm2
-    (fun μ => ⟨(norm_le_sqrt_hs _).trans (mul_le_mul_of_nonneg_left (hg μ).1 hsN),
-      (norm_le_sqrt_hs _).trans (mul_le_mul_of_nonneg_left (hg μ).2 hsN)⟩)
-    ((norm_le_sqrt_hs _).trans (mul_le_mul_of_nonneg_left (hv x hx) hsN)) ?_ ?_ ?_
+    (fun μ => ⟨(CoreLean.opNorm_le_sqrt_mul_hs _).trans (mul_le_mul_of_nonneg_left (hg μ).1 hsN),
+      (CoreLean.opNorm_le_sqrt_mul_hs _).trans (mul_le_mul_of_nonneg_left (hg μ).2 hsN)⟩)
+    ((CoreLean.opNorm_le_sqrt_mul_hs _).trans (mul_le_mul_of_nonneg_left (hv x hx) hsN)) ?_ ?_ ?_
   · intro o ho
     rw [hbcx] at ho ⊢
     obtain ⟨hlat, hjk, -⟩ := detB_facts T hy
@@ -335,7 +339,7 @@ theorem commE_site_u {W : Site (SequenceAverages.N0 T) → Site (SequenceAverage
     rw [hbcx] at ho ⊢
     obtain ⟨hlat, hjk, -⟩ := detB_facts T hy
     have hφ := phi_mem (S := T.toDomSeq) _ hjk hlat ho
-    refine (norm_le_sqrt_hs _).trans (mul_le_mul_of_nonneg_left ?_ hsN)
+    refine (CoreLean.opNorm_le_sqrt_mul_hs _).trans (mul_le_mul_of_nonneg_left ?_ hsN)
     refine ((H.hW y hy x hx _).2).trans (mul_le_mul_of_nonneg_left ?_ (by positivity))
     refine ((H.hW y hy _ hφ _).1).trans (mul_le_mul_of_nonneg_left ?_ (by positivity))
     exact hv _ hφ

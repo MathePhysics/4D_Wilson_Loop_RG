@@ -1,4 +1,8 @@
-import CoreLean.US1
+module
+
+public import CoreLean.US1
+
+@[expose] public section
 
 /-! # `lem:unit-second-entry`, US2a: the terms `𝒮_□ = h²_□` on `1`-forms
 

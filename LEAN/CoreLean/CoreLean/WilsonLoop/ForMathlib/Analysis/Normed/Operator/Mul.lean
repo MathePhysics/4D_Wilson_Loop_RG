@@ -1,4 +1,8 @@
-import Mathlib.Analysis.Normed.Operator.Mul
+module
+
+public import Mathlib.Analysis.Normed.Operator.Mul
+
+@[expose] public section
 
 /-!
 # The norm of right multiplication

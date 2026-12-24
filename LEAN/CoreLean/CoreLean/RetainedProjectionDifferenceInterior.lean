@@ -1,5 +1,9 @@
-import CoreLean.RetainedProjectionDifferenceProducts
-import CoreLean.WalkDirichletProjectionDiff
+module
+
+public import CoreLean.RetainedProjectionDifferenceProducts
+public import CoreLean.WalkDirichletProjectionDiff
+
+@[expose] public section
 
 /-! The physical product identity inside a retained cube. -/
 

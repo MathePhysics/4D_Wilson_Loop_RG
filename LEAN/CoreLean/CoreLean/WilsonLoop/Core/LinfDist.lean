@@ -1,6 +1,10 @@
-import CoreLean.BlockPartition
-import CoreLean.Lattice
-import CoreLean.WilsonLoop.Lattice.ConfigCast
+module
+
+public import CoreLean.BlockPartition
+public import CoreLean.Lattice
+public import CoreLean.WilsonLoop.Lattice.ConfigCast
+
+@[expose] public section
 
 /-!
 # The `ℓ^∞`-distance of the discrete torus and its balls

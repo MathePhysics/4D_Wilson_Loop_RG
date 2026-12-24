@@ -1,4 +1,8 @@
-import CoreLean.LADomMap
+module
+
+public import CoreLean.LADomMap
+
+@[expose] public section
 
 /-! # The localisation domains of the old terms under a grid map
 
@@ -69,7 +73,7 @@ theorem isLocDomain_domMap (hmj : G.S.mM + j ≤ G.T.mT + G.T.k) {X : Set (Tor (
   have hwall : ∀ a ∈ C, ∀ b ∈ C, ShareWall G.S (gridSide G.S (G.S.L ^ G.S.mM) j) a b →
       ShareWall G.S' (gridSide G.S' (G.S'.L ^ G.S'.mM) j) (G.cellMap a) (G.cellMap b) := by
     intro a ha b hb ⟨μ, h⟩
-    refine ⟨μ, ?_⟩
+    refine ⟨G.τ.σ μ, ?_⟩
     unfold wallVec at h ⊢
     rw [gridSide_eq_piSideT, hs] at h
     rw [gridSide_eq_piSideT' hmM, hs']

@@ -1,4 +1,8 @@
-import CoreLean.LPV3a
+module
+
+public import CoreLean.LPV3a
+
+@[expose] public section
 
 /-! # `lem:layer-pair`(vi), LPV3b: the walk condition and the comparison of the numbers `M_⋆`
 

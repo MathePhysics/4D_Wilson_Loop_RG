@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.StraightAverages
-import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.FiberArgmin
+module
+
+public import CoreLean.WilsonLoop.Core.StraightAverages
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.FiberArgmin
+
+@[expose] public section
 
 /-!
 # The plaquette test of a cube at the scale `j`

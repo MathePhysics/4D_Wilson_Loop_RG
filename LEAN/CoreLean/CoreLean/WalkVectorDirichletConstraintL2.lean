@@ -1,6 +1,10 @@
-import CoreLean.WalkVectorDirichletAdjoint
-import CoreLean.WalkVectorDirichletElliptic
-import CoreLean.VecWalkUnitsOp
+module
+
+public import CoreLean.WalkVectorDirichletAdjoint
+public import CoreLean.WalkVectorDirichletElliptic
+public import CoreLean.VecWalkUnitsOp
+
+@[expose] public section
 
 /-! Block Hilbert–Schmidt estimates for the constraint term in the
 elliptic cutoff commutator. -/

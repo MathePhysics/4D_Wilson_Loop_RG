@@ -1,5 +1,9 @@
-import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
-import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Haar.MulEquivHaarChar
+module
+
+public import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Haar.MulEquivHaarChar
+
+@[expose] public section
 
 /-!
 # The Haar scalar factor of a linear equivalence: `|det|` and block-triangular maps

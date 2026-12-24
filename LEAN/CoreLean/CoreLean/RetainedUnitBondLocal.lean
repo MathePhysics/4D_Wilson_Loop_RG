@@ -1,4 +1,8 @@
-import CoreLean.RetainedUnitBondBounds
+module
+
+public import CoreLean.RetainedUnitBondBounds
+
+@[expose] public section
 
 /-!
 # Locality and covariance of the average on the unit lattice at one bond

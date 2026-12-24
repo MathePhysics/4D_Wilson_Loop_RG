@@ -1,9 +1,12 @@
-import CoreLean.LAConsGood
-import CoreLean.LAOldConstituents
-import CoreLean.LACentres
-import CoreLean.LACubeScaleSites
-import CoreLean.LADirectHolo
-import CoreLean.LACritKFamily
+module
+
+public import CoreLean.LAConsGood
+public import CoreLean.LACentres
+public import CoreLean.LACubeScaleSites
+public import CoreLean.LAOldConstituents
+public import CoreLean.LACritKFamily
+
+@[expose] public section
 
 /-! # The hypotheses on the constituents at the background
 

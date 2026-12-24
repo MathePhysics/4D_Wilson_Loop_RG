@@ -14,7 +14,11 @@ are hypotheses.
 * `axial_smallness_one_block`, `axial_smallness_between`: `‖V(b)V₀(b)⁻¹ - 1‖ ≤ C_ax α₀ + α₁`,
   `C_ax = 59√N`, for `κ ≤ 10√N`.
 -/
-import CoreLean.ChartAverage
+module
+
+public import CoreLean.ChartAverage
+
+@[expose] public section
 
 open NormedSpace Matrix
 open scoped Matrix.Norms.L2Operator
@@ -69,7 +73,7 @@ theorem mean_path_bound {Wm WΓ Z : Mat} {α0 : ℝ} (hWΓ : WΓ ∈ UG)
     (h1 : 3 * Real.pi / 2 * Real.sqrt N * α0 ≤ 1) : ‖Wm - WΓ‖ ≤ 10 * Real.sqrt N * α0 := by
   have e : Wm - WΓ = (exp (Complex.I • Z) - 1) * WΓ := by rw [hWm, sub_mul, one_mul]
   rw [e, CStarRing.norm_mul_mem_unitary _ hWΓ]
-  have hIZ : ‖Complex.I • Z‖ = ‖Z‖ := norm_I_smul' Z
+  have hIZ : ‖Complex.I • Z‖ = ‖Z‖ := CoreLean.norm_I_smul Z
   have hb := BakerCampbellHausdorff.norm_exp_sub_one_le ℂ (Complex.I • Z)
   rw [hIZ] at hb
   have h2 := exp_sub_one_le_two_mul (norm_nonneg Z) hZ h1

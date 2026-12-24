@@ -1,6 +1,10 @@
-import CoreLean.SBW9
-import CoreLean.SupW11
-import CoreLean.WalkGRemainder
+module
+
+public import CoreLean.SBW9
+public import CoreLean.SupW11
+public import CoreLean.WalkGRemainder
+
+@[expose] public section
 
 /-! # `lem:scalar-block-inverse-walks`: the block bounds of `𝓘_□` and `𝒬_□`
 

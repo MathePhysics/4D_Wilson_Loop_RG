@@ -1,6 +1,10 @@
-import CoreLean.AverageHolo
-import CoreLean.WilsonLoop.GaugeGroup.Logarithm
-import CoreLean.WilsonLoop.GaugeGroup.ZariskiClosure
+module
+
+public import CoreLean.AverageHolo
+public import CoreLean.WilsonLoop.GaugeGroup.Logarithm
+public import CoreLean.WilsonLoop.GaugeGroup.ZariskiClosure
+
+@[expose] public section
 
 /-!
 # The logarithm of the complexified group near the identity

@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.Core.ActivityTerm
+module
+
+public import CoreLean.WilsonLoop.Core.ActivityTerm
+
+@[expose] public section
 
 /-!
 # Relabelling the marks of the activities — `lem:fluctuation-identity`, `lem:odd-factors`

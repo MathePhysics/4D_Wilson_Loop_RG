@@ -8,7 +8,11 @@ The second-order Hölder bound of `G'` in the frame of the local sequence of a c
 * `hol_sec_v1`: `‖ζ𝒟G'𝒟'w‖_β` for `w` supported in `Δ̃(y')` with a modulus, either kinds; for a forward `𝒟'` the
   source is `D^*_𝐔` of the shifted form, decomposed into the pieces `ζ_{w'}shf` of `w' ∈ W(y')` (as in `sec_fw`).
 -/
-import CoreLean.WalkUnitsSec3
+module
+
+public import CoreLean.WalkUnitsSec3
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator
@@ -151,7 +155,7 @@ theorem hol_sec_v1 {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.
       · rw [Pi.single_eq_of_ne hne]; rfl
     · rcases eq_or_ne μ ν with rfl | hne
       · rw [Pi.single_eq_same]; exact hwb x'
-      · rw [Pi.single_eq_of_ne hne]; simp only [Pi.zero_apply, RegularAverages.hs_zero']; exact hΛ
+      · rw [Pi.single_eq_of_ne hne]; simp only [Pi.zero_apply, CoreLean.SupportCont.hs_zero]; exact hΛ
   have hmf : ∀ μ (a b : Site (SequenceAverages.N0 T)), (d1 a b : ℝ) ≤ (T.L : ℝ) ^ (T.toDomSeq).sc y' →
       hs (Pi.single (M := fun _ : Fin 4 => Site (SequenceAverages.N0 T) → Mat) ν w μ a -
         Pi.single (M := fun _ : Fin 4 => Site (SequenceAverages.N0 T) → Mat) ν w μ b) ≤
@@ -159,7 +163,7 @@ theorem hol_sec_v1 {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.
     rcases eq_or_ne μ ν with rfl | hne
     · rw [Pi.single_eq_same]; exact hwm a b hab
     · rw [Pi.single_eq_of_ne hne]
-      simp only [Pi.zero_apply, sub_zero, RegularAverages.hs_zero']; positivity
+      simp only [Pi.zero_apply, sub_zero, CoreLean.SupportCont.hs_zero]; positivity
   have hLw : Λm + 2 * Λ ≤ Lw T α₁ Λ Λm := by
     unfold Lw
     have h3' : (1 : ℝ) ≤ (T.L : ℝ) ^ 3 := one_le_pow₀ hL1

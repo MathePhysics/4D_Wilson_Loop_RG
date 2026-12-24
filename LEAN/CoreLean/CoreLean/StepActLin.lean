@@ -7,7 +7,11 @@ Linearity and symmetry of the activities of the step.
 * `ActStep.actHc_lin`: the activities are linear in the factors `𝔠_{𝐃,P}` and in the marked factors;
 * `ActStep.actH_sign`, `bgInt_sign` (`lem:activity-parameters`(i)): the sign of the activities and of the integral under `A ↦ -A`.
 -/
-import CoreLean.StepActMarkExp
+module
+
+public import CoreLean.StepActMarkExp
+
+@[expose] public section
 
 open Set MeasureTheory Filter
 open scoped Classical Matrix Matrix.Norms.L2Operator Topology

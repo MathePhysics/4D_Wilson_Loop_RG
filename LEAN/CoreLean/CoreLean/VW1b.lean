@@ -1,4 +1,8 @@
-import CoreLean.VW1a
+module
+
+public import CoreLean.VW1a
+
+@[expose] public section
 
 /-! # `lem:vertex-walks`: the term of one cube (b)
 

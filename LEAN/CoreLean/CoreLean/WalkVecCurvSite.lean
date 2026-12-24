@@ -7,8 +7,12 @@ at most `M` there, `comm_curv_bound` gives `252N√N|a|^{-2}ω(2|a|mM)`.
 
 * `plaq_U_eq`; `curv_site`.
 -/
-import CoreLean.WalkVecCurv
-import CoreLean.SmallPlaquettes
+module
+
+public import CoreLean.WalkVecCurv
+public import CoreLean.SmallPlaquettes
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

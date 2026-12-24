@@ -1,6 +1,10 @@
-import CoreLean.LAIIFC15
-import CoreLean.AverageHoloLogRel
-import CoreLean.RetainedPairSpace
+module
+
+public import CoreLean.LAIIFC15
+public import CoreLean.AverageHoloLogRel
+public import CoreLean.RetainedPairSpace
+
+@[expose] public section
 
 /-! # The conjugations by a configuration depend continuously on it
 

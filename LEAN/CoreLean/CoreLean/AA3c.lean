@@ -1,5 +1,9 @@
-import CoreLean.AA3b
-import CoreLean.SA2i
+module
+
+public import CoreLean.AA3b
+public import CoreLean.SA2i
+
+@[expose] public section
 
 /-! # `lem:argument-admissible`(ii), AA3c: the bounds of the representation
 

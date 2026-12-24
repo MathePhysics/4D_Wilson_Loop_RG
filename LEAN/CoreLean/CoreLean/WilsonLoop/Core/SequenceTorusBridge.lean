@@ -1,5 +1,9 @@
-import CoreLean.SFTwoLayers
-import CoreLean.WilsonLoop.Core.SequenceTruncate
+module
+
+public import CoreLean.SFTwoLayers
+public import CoreLean.WilsonLoop.Core.SequenceTruncate
+
+@[expose] public section
 
 /-!
 # The torus sequence is upstream's sequence with a single layer

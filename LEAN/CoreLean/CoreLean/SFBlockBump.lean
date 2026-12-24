@@ -8,8 +8,12 @@ The bumps `ζ_y` of the step "The lower bound at the trivial field" of `prop:sf-
 * `zeta_second`: `|ζ_y(x + e_μ) - 2ζ_y(x) + ζ_y(x - e_μ)| ≤ 18/c ≤ 72a_j⁻²`.
 * `zeta_mass`: `Σ_{x ∈ Δ(y)}ζ_y(x) ≥ ((9/16)(h + 1))⁴ ≥ (9/32)⁴a_j⁴`.
 -/
-import CoreLean.SFBlockEntries
-import CoreLean.SFBump
+module
+
+public import CoreLean.SFBlockEntries
+public import CoreLean.SFBump
+
+@[expose] public section
 
 open Finset Matrix
 open scoped Matrix.Norms.L2Operator

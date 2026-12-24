@@ -1,5 +1,9 @@
-import CoreLean.P3B24b
-import CoreLean.PropagatorsCorCovarianceCone
+module
+
+public import CoreLean.P3B24b
+public import CoreLean.PropagatorsCorCovarianceCone
+
+@[expose] public section
 
 /-! # `lem:layer-pair`(i), P3B26a: the cone conditions of the moved levels
 

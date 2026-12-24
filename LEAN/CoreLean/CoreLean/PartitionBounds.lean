@@ -12,8 +12,13 @@ and second differences of `1/N` where `N ≥ 1` (`F_lip`, `F_second`).
 * `pu_second`: `|h_□(x + u + v) - h_□(x + u) - h_□(x + v) + h_□(x)| ≤ C η²/s_j²` for `x ∈ Ω_D` and
   `‖u‖_∞, ‖v‖_∞ ≤ η` (the second differences of the lemma, divided by `η²`, are at most `C/s_j²`).
 -/
-import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
-import CoreLean.PartitionGeometry
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+public import CoreLean.PartitionGeometry
+
+@[expose] public section
 
 open Real Finset
 open scoped Classical
@@ -155,19 +160,16 @@ lemma hasDerivAt_Fm1 {t : ℝ} (ht : 0 < t) :
   have := Real.hasDerivAt_rpow_const (x := t) (p := -(1 / 2 : ℝ) - 1) (Or.inl ht.ne')
   exact this.const_mul _
 
-lemma rpow_le_one' {t p : ℝ} (ht : 1 ≤ t) (hp : p ≤ 0) : t ^ p ≤ 1 :=
-  Real.rpow_le_one_of_one_le_of_nonpos ht hp
-
 lemma abs_Fm1_le {t : ℝ} (ht : 1 ≤ t) : |Fm1 t| ≤ 1 / 2 := by
   unfold Fm1
   have h0 : 0 ≤ t ^ (-(1 / 2 : ℝ) - 1) := Real.rpow_nonneg (by linarith) _
-  have h1 := rpow_le_one' ht (by norm_num : (-(1 / 2 : ℝ) - 1) ≤ 0)
+  have h1 := Real.rpow_le_one_of_one_le_of_nonpos ht (by norm_num : (-(1 / 2 : ℝ) - 1) ≤ 0)
   rw [abs_mul, abs_of_nonneg h0]; norm_num; linarith
 
 lemma abs_Fm2_le {t : ℝ} (ht : 1 ≤ t) :
     |-(1 / 2) * ((-(1 / 2 : ℝ) - 1) * t ^ (-(1 / 2 : ℝ) - 1 - 1))| ≤ 3 / 4 := by
   have h0 : 0 ≤ t ^ (-(1 / 2 : ℝ) - 1 - 1) := Real.rpow_nonneg (by linarith) _
-  have h1 := rpow_le_one' ht (by norm_num : (-(1 / 2 : ℝ) - 1 - 1) ≤ 0)
+  have h1 := Real.rpow_le_one_of_one_le_of_nonpos ht (by norm_num : (-(1 / 2 : ℝ) - 1 - 1) ≤ 0)
   rw [abs_mul, abs_mul, abs_of_nonneg h0]; norm_num; linarith
 
 lemma uIcc_subset {a b : ℝ} (ha : 1 ≤ a) (hb : 1 ≤ b) : Set.uIcc a b ⊆ Set.Ici 1 := fun t ht => by
@@ -606,7 +608,7 @@ theorem pu_second {C1 C2 : ℝ} (hC10 : 0 ≤ C1) (hC1 : ∀ x y, |prof x - prof
   set c := D.N2 (x + v)
   set d := D.N2 (x + u + v)
   have hF : ∀ t, 1 ≤ t → 0 ≤ Fm t ∧ Fm t ≤ 1 := fun t ht =>
-    ⟨Real.rpow_nonneg (by linarith) _, rpow_le_one' ht (by norm_num)⟩
+    ⟨Real.rpow_nonneg (by linarith) _, Real.rpow_le_one_of_one_le_of_nonpos ht (by norm_num)⟩
   have e : S.φ q (x + u + v) * Fm d - S.φ q (x + u) * Fm b - S.φ q (x + v) * Fm c + S.φ q x * Fm a =
       (S.φ q (x + u + v) - S.φ q (x + u) - S.φ q (x + v) + S.φ q x) * Fm d +
         (S.φ q (x + u) - S.φ q x) * (Fm d - Fm b) + (S.φ q (x + v) - S.φ q x) * (Fm d - Fm c) +

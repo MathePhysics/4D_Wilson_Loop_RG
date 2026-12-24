@@ -1,5 +1,9 @@
-import Mathlib.Data.Fin.Basic
-import Mathlib.Logic.Equiv.Defs
+module
+
+public import Mathlib.Data.Fin.Basic
+public import Mathlib.Logic.Equiv.Defs
+
+@[expose] public section
 
 /-!
 # The first fibre of a sigma type over `Fin (n + 1)`

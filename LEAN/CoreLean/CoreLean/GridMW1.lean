@@ -1,4 +1,11 @@
-import CoreLean.GridMW0
+module
+
+public import CoreLean.GridBIW4
+public import CoreLean.GridBW
+public import CoreLean.GridPB
+public import CoreLean.GridMW0
+
+@[expose] public section
 
 /-! # The families of `lem:minimiser-walks` under grid maps
 
@@ -169,7 +176,7 @@ theorem famTransport_mwY (hρd : ∀ j ≤ G.n, (G.Rd j : ℤ) + 2 * ((G.S.L ^ (
         Aterm G.hD hG γb (mwKYB G.hme G.heM G.hD GG hG RW hRW) ι.1 Φ)
     (hs' : ∀ (q : Cube G.T G.hM G.hR) (Φ : Quad G.T N) (Φ' : Quad G.T' N), G.Good q → enl q (32 * G.T.L) ⊆ G.X →
       WalkFamilies.Admissible G.hD RW 𝔔 (enl q (32 * G.T.L)) Φ →
-      Φ'.EqOn (G.τ.transportQuad (enl q (32 * G.T.L)) Φ) (G.τ.map '' enl q (32 * G.T.L)) →
+      G.τ.QuadCorr (enl q (32 * G.T.L)) Φ Φ' →
       Summable fun ι' : Isq G.hD' RW (mwωYB G.hD' RW hRW) (G.cm q) =>
         Aterm G.hD' hG γb (mwKYB G.hme G.heM' G.hD' GG hG RW hRW) ι'.1 Φ') :
     FamTransport G.τ G.hk G.transportD G.transportD 𝔔 (fun ω => ω.X) (fun ω => ω.X)
@@ -203,7 +210,7 @@ theorem famTransport_mwM (hγ : 0 < γ) (hρd : ∀ j ≤ G.n, (G.Rd j : ℤ) + 
     (hs' : ∀ (q : Cube G.T G.hM G.hR) (Φ : Quad G.T N) (Φ' : Quad G.T' N), G.Good q → enl q (32 * G.T.L) ⊆ G.X →
       WalkFamilies.Admissible G.hD RW (QY (hM := G.hM) (hR := G.hR) (N := N) GG ccube cE RX)
         (enl q (32 * G.T.L)) Φ →
-      Φ'.EqOn (G.τ.transportQuad (enl q (32 * G.T.L)) Φ) (G.τ.map '' enl q (32 * G.T.L)) →
+      G.τ.QuadCorr (enl q (32 * G.T.L)) Φ Φ' →
       Summable fun ι' : Isq G.hD' RW (mwωYB G.hD' RW hRW) (G.cm q) =>
         Aterm G.hD' hG γb (mwKYB G.hme G.heM' G.hD' GG hG RW hRW) ι'.1 Φ') :
     FamTransport G.τ G.hk G.transportD G.transportD
@@ -228,7 +235,7 @@ theorem famTransport_mwH (hγ : 0 < γ) (hρd : ∀ j ≤ G.n, (G.Rd j : ℤ) + 
     (hs' : ∀ (q : Cube G.T G.hM G.hR) (Φ : Quad G.T N) (Φ' : Quad G.T' N), G.Good q → enl q (32 * G.T.L) ⊆ G.X →
       WalkFamilies.Admissible G.hD RW (QY (hM := G.hM) (hR := G.hR) (N := N) GG ccube cE RX)
         (enl q (32 * G.T.L)) Φ →
-      Φ'.EqOn (G.τ.transportQuad (enl q (32 * G.T.L)) Φ) (G.τ.map '' enl q (32 * G.T.L)) →
+      G.τ.QuadCorr (enl q (32 * G.T.L)) Φ Φ' →
       Summable fun ι' : Isq G.hD' RW (mwωYB G.hD' RW hRW) (G.cm q) =>
         Aterm G.hD' hG γb (mwKYB G.hme G.heM' G.hD' GG hG RW hRW) ι'.1 Φ') :
     FamTransport G.τ G.hk G.transportD (G.τ.transportF1 (N := N) G.X)
@@ -255,7 +262,7 @@ theorem famTransport_mwH0 (hρd : ∀ j ≤ G.n, (G.Rd j : ℤ) + 2 * ((G.S.L ^ 
     (hs' : ∀ (q : Cube G.T G.hM G.hR) (Φ : Quad G.T N) (Φ' : Quad G.T' N), G.Good q → enl q (32 * G.T.L) ⊆ G.X →
       WalkFamilies.Admissible G.hD RW (QY (hM := G.hM) (hR := G.hR) (N := N) GG ccube cE RX)
         (enl q (32 * G.T.L)) Φ →
-      Φ'.EqOn (G.τ.transportQuad (enl q (32 * G.T.L)) Φ) (G.τ.map '' enl q (32 * G.T.L)) →
+      G.τ.QuadCorr (enl q (32 * G.T.L)) Φ Φ' →
       Summable fun ι' : Isq G.hD' RW (mwωYB G.hD' RW hRW) (G.cm q) =>
         Aterm G.hD' hG γb (mwKYB G.hme G.heM' G.hD' GG hG RW hRW) ι'.1 Φ') :
     FamTransport G.τ G.hk G.transportD (G.τ.transportF1 (N := N) G.X)
@@ -282,7 +289,7 @@ theorem famTransport_mwT (hγ : 0 < γ) (hρd : ∀ j ≤ G.n, (G.Rd j : ℤ) + 
     (hs' : ∀ (q : Cube G.T G.hM G.hR) (Φ : Quad G.T N) (Φ' : Quad G.T' N), G.Good q → enl q (32 * G.T.L) ⊆ G.X →
       WalkFamilies.Admissible G.hD RW (QY (hM := G.hM) (hR := G.hR) (N := N) GG ccube cE RX)
         (enl q (32 * G.T.L)) Φ →
-      Φ'.EqOn (G.τ.transportQuad (enl q (32 * G.T.L)) Φ) (G.τ.map '' enl q (32 * G.T.L)) →
+      G.τ.QuadCorr (enl q (32 * G.T.L)) Φ Φ' →
       Summable fun ι' : Isq G.hD' RW (mwωYB G.hD' RW hRW) (G.cm q) =>
         Aterm G.hD' hG γb (mwKYB G.hme G.heM' G.hD' GG hG RW hRW) ι'.1 Φ') :
     FamTransport G.τ G.hk (G.τ.transportSrc G.X) G.transportD

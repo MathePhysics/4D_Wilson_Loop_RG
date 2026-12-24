@@ -1,4 +1,8 @@
-import CoreLean.CubeIdentityRep
+module
+
+public import CoreLean.CubeIdentityRep
+
+@[expose] public section
 
 /-! # `prop:cube-gauge`, CG10c: `X`, `B''` and `𝔥` at a representative
 
@@ -152,7 +156,7 @@ theorem cube_h_rep (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats) 
   have hPlOne : ∀ μ ν y, μ ≠ ν → PlaqIn (fineSet S (cube0 S n k)) μ ν y →
       hs ((plaq (fun _ _ => (1 : GLN) : Config N (SequenceAverages.N0 S)) μ ν y : Mat) - 1) ≤
         0 * (a0 S / sp S.L S.k (n + 1)) ^ 2 := fun μ ν y _ _ => by
-    rw [plaq_one, Units.val_one, sub_self, zero_mul, RegularAverages.hs_zero']
+    rw [plaq_one, Units.val_one, sub_self, zero_mul, CoreLean.SupportCont.hs_zero]
   have hcDE : E * c₁₁ ≤ cD / 2 := by
     have h := mul_le_mul_of_nonneg_left hcD' (by linarith : (0 : ℝ) ≤ E)
     rw [show E * (cD / (2 * E)) = cD / 2 by field_simp] at h; exact h

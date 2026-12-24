@@ -1,5 +1,9 @@
-import CoreLean.RetainedLandauDivergenceGauge
-import CoreLean.RetainedLandauDivergenceCommutator
+module
+
+public import CoreLean.RetainedLandauDivergenceGauge
+public import CoreLean.RetainedLandauDivergenceCommutator
+
+@[expose] public section
 
 /-! The local commutator bound for the actual supported scalar gauge function. -/
 

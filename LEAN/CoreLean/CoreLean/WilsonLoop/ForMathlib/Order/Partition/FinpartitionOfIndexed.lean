@@ -1,6 +1,10 @@
-import Mathlib.Data.Fintype.Basic
-import Mathlib.Order.Partition.Finpartition
-import Mathlib.Order.Setoid.Partition
+module
+
+public import Mathlib.Data.Fintype.Basic
+public import Mathlib.Order.Partition.Finpartition
+public import Mathlib.Order.Setoid.Partition
+
+@[expose] public section
 
 /-!
 # The finite partition of an indexed partition

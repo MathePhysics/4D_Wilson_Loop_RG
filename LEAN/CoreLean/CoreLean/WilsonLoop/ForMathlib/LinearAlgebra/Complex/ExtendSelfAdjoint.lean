@@ -1,4 +1,8 @@
-import Mathlib.LinearAlgebra.Complex.Module
+module
+
+public import Mathlib.LinearAlgebra.Complex.Module
+
+@[expose] public section
 
 /-!
 # The complex-linear extension of a real-linear map from the self-adjoint elements

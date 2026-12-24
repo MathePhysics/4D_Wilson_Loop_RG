@@ -1,4 +1,8 @@
-import CoreLean.TW13
+module
+
+public import CoreLean.TW13
+
+@[expose] public section
 
 /-! # `lem:transposed-walks`(iii): the terms of positive length
 

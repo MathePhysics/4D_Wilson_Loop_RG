@@ -1,5 +1,9 @@
-import CoreLean.RetainedSupportedTripleOperators
-import CoreLean.RetainedDivergenceOperators
+module
+
+public import CoreLean.RetainedSupportedTripleOperators
+public import CoreLean.RetainedDivergenceOperators
+
+@[expose] public section
 
 /-! The physical divergence bounds as T1 and T3 on a wide support. -/
 

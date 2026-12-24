@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.Statement
+module
+
+public import CoreLean.WilsonLoop.Statement
+
+@[expose] public section
 
 /-!
 # The limit follows from the conclusions of `BoundAndLimit`

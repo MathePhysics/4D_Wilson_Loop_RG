@@ -1,5 +1,9 @@
-import CoreLean.WalkVectorDirichletLaplacianL2
-import CoreLean.WalkDirichletProjectionFar
+module
+
+public import CoreLean.WalkVectorDirichletLaplacianL2
+public import CoreLean.WalkDirichletProjectionFar
+
+@[expose] public section
 
 /-! Block Hilbert–Schmidt estimates and support for the divergence of
 the cutoff field entering the vector remainder's projection terms. -/
@@ -35,8 +39,8 @@ private theorem nrm2_component_le (p : Bp S) (v : Forms) (i : Fin 4) :
     nrm2 S (v i) p ≤ n2 (restr (↑(block(p.1)) : Set Fine) v) := by
   rw [n2_restr_finset]
   unfold nrm2
-  exact Real.sqrt_le_sqrt (Finset.sum_le_sum fun _ _ =>
-    Finset.single_le_sum (fun _ _ => hs2_nonneg _) (Finset.mem_univ i))
+  exact Real.sqrt_le_sqrt (Finset.sum_le_sum fun x _ =>
+    Finset.single_le_sum (f := fun j => hs2 (v j x)) (fun _ _ => hs2_nonneg _) (Finset.mem_univ i))
 -- The shifted multiplier puts the unshifted field in the lower-order term.
 private theorem vectorDbw_HL (U : Config N (SequenceAverages.N0 S)) (a : ℂ)
     (ν : Fin 4) (h : Fine → ℝ) (v : Forms) :

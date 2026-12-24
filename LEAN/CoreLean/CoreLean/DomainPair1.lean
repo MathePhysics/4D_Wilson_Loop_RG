@@ -1,5 +1,9 @@
-import CoreLean.LIIu
-import CoreLean.PolarisationChart
+module
+
+public import CoreLean.LIIu
+public import CoreLean.PolarisationChart
+
+@[expose] public section
 
 /-! # `lem:domain-pair`: the minimal sequence of `Y` as a localised sequence
 

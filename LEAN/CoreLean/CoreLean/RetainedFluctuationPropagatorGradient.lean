@@ -1,4 +1,8 @@
-import CoreLean.RetainedFluctuationPropagatorDivergence
+module
+
+public import CoreLean.RetainedFluctuationPropagatorDivergence
+
+@[expose] public section
 
 /-! Weighted cutoff estimates for the vector Green responses. -/
 

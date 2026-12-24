@@ -7,10 +7,14 @@ that along a path of a weighted length less than `r` from it the `ℓ¹`-length 
 
 * `hW_diff_dF`.
 -/
-import CoreLean.WalkFBound
-import CoreLean.WalkLocalValue
-import CoreLean.SFShellDecay
-import CoreLean.SummationMeasure
+module
+
+public import CoreLean.WalkFBound
+public import CoreLean.WalkLocalValue
+public import CoreLean.SFShellDecay
+public import CoreLean.SummationMeasure
+
+@[expose] public section
 
 open Set
 

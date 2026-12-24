@@ -1,6 +1,10 @@
-import CoreLean.CubeIdentity
-import CoreLean.LP4g
-import CoreLean.LP5b
+module
+
+public import CoreLean.CubeIdentity
+public import CoreLean.LP4g
+public import CoreLean.LP5b
+
+@[expose] public section
 
 /-! # `prop:cube-gauge`, CG6b: the identity `(𝐔₀^u)^ĝ = W` at a real point
 

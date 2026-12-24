@@ -1,5 +1,8 @@
-import CoreLean.LAVIj
-import CoreLean.LATransBound
+module
+
+public import CoreLean.LAVIj
+
+@[expose] public section
 
 /-! # `prop:localised-action`(vi): the transports of the chart of a pair in the layers
 

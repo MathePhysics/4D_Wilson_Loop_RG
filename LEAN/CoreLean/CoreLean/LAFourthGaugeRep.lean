@@ -1,8 +1,11 @@
-import CoreLean.LAFourthBoth
-import CoreLean.LAChartGaugeFacts
-import CoreLean.LAChartLie
-import CoreLean.LATransGauge
-import CoreLean.LAGFormGauge
+module
+
+public import CoreLean.LAChartGaugeFacts
+public import CoreLean.LAFourthBoth
+public import CoreLean.LATransGauge
+public import CoreLean.LAGFormGauge
+
+@[expose] public section
 
 /-! # The fourth term at representatives of a pair and of its gauge transform
 

@@ -1,6 +1,10 @@
-import CoreLean.ULPE
-import CoreLean.UnitFormLocal
-import CoreLean.LocalUnitsProof
+module
+
+public import CoreLean.ULPE
+public import CoreLean.UnitFormLocal
+public import CoreLean.LocalUnitsProof
+
+@[expose] public section
 
 /-!
 # `lem:unit-localised-positivity`(i)

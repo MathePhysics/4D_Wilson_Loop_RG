@@ -1,4 +1,8 @@
-import CoreLean.PropagatorsCorTheorem
+module
+
+public import CoreLean.PropagatorsCorTheorem
+
+@[expose] public section
 
 /-! Weakening a propagator estimate to common physical constants. -/
 
@@ -16,21 +20,6 @@ local notation "a₀" => SequenceAverages.a0 S
 local notation "spacing[" y "]" => (a₀ * aB S y)
 local notation "weight[" r "," y "," p "]" => Real.exp (-(r * dB S y p))
 
-/-- A larger nonnegative coefficient and a smaller decay rate give a weaker bound. -/
-theorem propagatorWeight_le (y p : Bp S) {r r' b B : ℝ}
-    (hr : r ≤ r') (hb : b ≤ B) (hB : 0 ≤ B) :
-    b * weight[r',y,p] ≤ B * weight[r,y,p] :=
-  mul_le_mul hb (Real.exp_le_exp.mpr (neg_le_neg
-    (mul_le_mul_of_nonneg_right hr (dB_nonneg S y p)))) (Real.exp_pos _).le hB
-
-omit [NeZero N] in
-/-- Increase the coefficient of both the local and global cutoff norms. -/
-theorem propagatorCutoff_mono {U V : Config N (SequenceAverages.N0 S)} {y : Bp S}
-    {β A B : ℝ} {f : Form} (h : ScalarCutoffHolderBound U V y β f A) (hle : A ≤ B) :
-    ScalarCutoffHolderBound U V y β f B :=
-  ⟨h.1.trans hle, h.2.trans (mul_le_mul_of_nonneg_left hle
-    (Real.rpow_nonneg (mul_nonneg (a0_pos S).le (aB_pos S y).le) _))⟩
-
 /-- Weaken the physical scalar bounds at fixed Hölder exponents. -/
 theorem ScalarPhysicalPropagatorClaims.weaken {G : GaugeGroup N} {hG : G.LieInput}
     {ΩD : Set (Tor (ellT S.L S.mT))} {U V : Config N (SequenceAverages.N0 S)}
@@ -42,7 +31,7 @@ theorem ScalarPhysicalPropagatorClaims.weaken {G : GaugeGroup N} {hG : G.LieInpu
   have hs (y : Bp S) : 0 ≤ spacing[y] := mul_nonneg (a0_pos S).le (aB_pos S y).le
   have hScale (y p : Bp S) {C C' t : ℝ} (hc : C ≤ C') (hn : 0 ≤ C') (ht : 0 ≤ t) :
       (C * weight[r',y,p]) * t ≤ (C' * weight[r,y,p]) * t :=
-    mul_le_mul_of_nonneg_right (propagatorWeight_le y p hr hc hn) ht
+    mul_le_mul_of_nonneg_right (CoreLean.WalkLocal.weight_mul_le y p hr hc hn) ht
   constructor
   · intro y p x hx f A hA hLie hSupp hBound F E
     obtain ⟨hv, hg, hl⟩ := h.pointwise y p x hx f A hA hLie hSupp hBound
@@ -54,14 +43,14 @@ theorem ScalarPhysicalPropagatorClaims.weaken {G : GaugeGroup N} {hG : G.LieInpu
     exact ⟨fun hSupp => (hv hSupp).trans (hScale y p h₀ hn₀ (mul_nonneg (hs y) hA)),
       fun hSupp H hH hMod => (hg hSupp H hH hMod).trans (hScale y p hm₀ hnm₀ (add_nonneg hH hA))⟩
   · intro y p β hβ₀ hβ₁ ζ Z₀ Zβ hZ₀ hZβ hζ b κ f A hA hLie hSupp hBound
-    exact propagatorCutoff_mono
+    exact CoreLean.WalkLocal.cutoff_holder_mono
       (h.outputHolder y p β hβ₀ hβ₁ ζ Z₀ Zβ hZ₀ hZβ hζ b κ f A hA hLie hSupp hBound)
       (hScale y p hβ hnβ (mul_nonneg (hs y) (mul_nonneg (add_nonneg hZ₀ hZβ) hA)))
   · intro y p β hβ₀ hβ₁ ζ Z₀ Zβ hZ₀ hZβ hζ b d κ f A hA hLie hSupp hBound g cut
     obtain ⟨hv, hg⟩ := h.sourceHolder y p β hβ₀ hβ₁ ζ Z₀ Zβ hZ₀ hZβ hζ b d κ f A hA hLie hSupp hBound
-    exact ⟨propagatorCutoff_mono hv
+    exact ⟨CoreLean.WalkLocal.cutoff_holder_mono hv
       (hScale y p hβ hnβ (mul_nonneg (hs y) (mul_nonneg (add_nonneg hZ₀ hZβ) hA))),
-      fun hβε H hH hMod => propagatorCutoff_mono (hg hβε H hH hMod)
+      fun hβε H hH hMod => CoreLean.WalkLocal.cutoff_holder_mono (hg hβε H hH hMod)
         (hScale y p hmβ hnmβ (mul_nonneg (add_nonneg hZ₀ hZβ) (add_nonneg hH hA)))⟩
   · intro y p s t ζ F D div cut out W admissible
     obtain ⟨hv, hd, hdd⟩ := h.blockL2 y p s t ζ
@@ -92,7 +81,7 @@ theorem VectorPhysicalPropagatorClaims.weaken {G : GaugeGroup N} {hG : G.LieInpu
   have hs (y : Bp S) : 0 ≤ spacing[y] := mul_nonneg (a0_pos S).le (aB_pos S y).le
   have hScale (y p : Bp S) {C C' t : ℝ} (hc : C ≤ C') (hn : 0 ≤ C') (ht : 0 ≤ t) :
       (C * weight[r',y,p]) * t ≤ (C' * weight[r,y,p]) * t :=
-    mul_le_mul_of_nonneg_right (propagatorWeight_le y p hr hc hn) ht
+    mul_le_mul_of_nonneg_right (CoreLean.WalkLocal.weight_mul_le y p hr hc hn) ht
   constructor
   · intro y p x hx b i κ J A hA hBound hSupp F E
     obtain ⟨hv, hg, hl⟩ := h.pointwise y p x hx b i κ J A hA hBound hSupp
@@ -103,14 +92,14 @@ theorem VectorPhysicalPropagatorClaims.weaken {G : GaugeGroup N} {hG : G.LieInpu
     exact ⟨fun hSupp => (hv hSupp).trans (hScale y p h₀ hn₀ (mul_nonneg (hs y) hA)),
       fun hSupp H hH hMod => (hg hSupp H hH hMod).trans (hScale y p hm₀ hnm₀ (add_nonneg hH hA))⟩
   · intro y p β hβ₀ hβ₁ ζ Z₀ Zβ hZ₀ hZβ hζ b i κ J A hA hSupp hBound
-    exact propagatorCutoff_mono
+    exact CoreLean.WalkLocal.cutoff_holder_mono
       (h.outputHolder y p β hβ₀ hβ₁ ζ Z₀ Zβ hZ₀ hZβ hζ b i κ J A hA hSupp hBound)
       (hScale y p hβ hnβ (mul_nonneg (hs y) (mul_nonneg (add_nonneg hZ₀ hZβ) hA)))
   · intro y p β hβ₀ hβ₁ ζ Z₀ Zβ hZ₀ hZβ hζ b d i κ J A hA hSupp hBound g cut
     obtain ⟨hv, hg⟩ := h.sourceHolder y p β hβ₀ hβ₁ ζ Z₀ Zβ hZ₀ hZβ hζ b d i κ J A hA hSupp hBound
-    exact ⟨propagatorCutoff_mono hv
+    exact ⟨CoreLean.WalkLocal.cutoff_holder_mono hv
       (hScale y p hβ hnβ (mul_nonneg (hs y) (mul_nonneg (add_nonneg hZ₀ hZβ) hA))),
-      fun hβε H hH hMod => propagatorCutoff_mono (hg hβε H hH hMod)
+      fun hβε H hH hMod => CoreLean.WalkLocal.cutoff_holder_mono (hg hβε H hH hMod)
         (hScale y p hmβ hnmβ (mul_nonneg (add_nonneg hZ₀ hZβ) (add_nonneg hH hA)))⟩
   · intro y p s t ζ hζ F D div cut out W supported
     obtain ⟨hv, hd, hdd⟩ := h.blockL2 y p s t ζ hζ
@@ -142,7 +131,7 @@ theorem RetainedProjectionKernelClaims.weaken {G : GaugeGroup N} {hG : G.LieInpu
   constructor
   · intro y p Z
     refine (h.1 y p Z).trans ?_
-    have hh := mul_le_mul_of_nonneg_right (propagatorWeight_le y p hr hc hB)
+    have hh := mul_le_mul_of_nonneg_right (CoreLean.WalkLocal.weight_mul_le y p hr hc hB)
       (show 0 ≤ spacing[y] ^ (-4 : ℤ) * spacing[p] ^ (-4 : ℤ) * ‖Z‖ by
         exact mul_nonneg (mul_nonneg (hs y _) (hs p _)) (norm_nonneg _))
     convert hh using 1 <;> ring
@@ -150,7 +139,7 @@ theorem RetainedProjectionKernelClaims.weaken {G : GaugeGroup N} {hG : G.LieInpu
     obtain ⟨hv,h₁,h₂,h₃⟩ := h.2 y p Z hZ J hJ x hx x' hx'
     have hE : C * spacing[p] ^ (-4 : ℤ) * weight[r'/2,y,p] ≤ C' := by
       have hh := mul_le_mul_of_nonneg_right
-        (propagatorWeight_le y p (div_le_div_of_nonneg_right hr (by norm_num : (0 : ℝ) ≤ 2)) hc hB) (hs p (-4))
+        (CoreLean.WalkLocal.weight_mul_le y p (div_le_div_of_nonneg_right hr (by norm_num : (0 : ℝ) ≤ 2)) hc hB) (hs p (-4))
       convert hh using 1 <;> ring
     have hfirst := mul_le_mul_of_nonneg_right hE (hs y (-1))
     exact ⟨hv.trans (mul_le_mul_of_nonneg_right hE (norm_nonneg _)),

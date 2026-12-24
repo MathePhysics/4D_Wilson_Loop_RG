@@ -1,6 +1,10 @@
-import CoreLean.RemQH
-import CoreLean.RemRows
-import CoreLean.RAF17
+module
+
+public import CoreLean.RemQH
+public import CoreLean.RemRows
+public import CoreLean.RAF17
+
+@[expose] public section
 
 /-! # The unit form at the background as the quadratic form `uQuad`
 

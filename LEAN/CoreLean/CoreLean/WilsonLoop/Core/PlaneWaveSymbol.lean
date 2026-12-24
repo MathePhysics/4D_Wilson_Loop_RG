@@ -1,9 +1,13 @@
-import CoreLean.WilsonLoop.Core.MomentumDist
-import CoreLean.WilsonLoop.Core.PolarisationComp
-import CoreLean.WilsonLoop.Core.PolarisationSymmetry
-import CoreLean.WilsonLoop.ForMathlib.Algebra.Group.Subgroup.Average
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Fourier.FiniteAbelian.PontryaginDuality
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.StarDotProduct
+module
+
+public import CoreLean.WilsonLoop.Core.MomentumDist
+public import CoreLean.WilsonLoop.Core.PolarisationComp
+public import CoreLean.WilsonLoop.Core.PolarisationSymmetry
+public import CoreLean.WilsonLoop.ForMathlib.Algebra.Group.Subgroup.Average
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Fourier.FiniteAbelian.PontryaginDuality
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.StarDotProduct
+
+@[expose] public section
 
 /-!
 # The symbol of a polarisation at one plane wave

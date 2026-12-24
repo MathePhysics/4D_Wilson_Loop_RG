@@ -1,6 +1,11 @@
-import Mathlib.LinearAlgebra.Eigenspace.Basic
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Fourier.FiniteAbelian.CharacterIdempotents
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Basic
+module
+
+public import Mathlib.LinearAlgebra.Eigenspace.Basic
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Fourier.FiniteAbelian.CharacterIdempotents
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Basic
+public import Mathlib.LinearAlgebra.FreeModule.PID
+
+@[expose] public section
 
 /-!
 # Isotypic components of a representation of a finite abelian group

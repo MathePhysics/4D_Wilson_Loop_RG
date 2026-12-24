@@ -1,4 +1,8 @@
-import CoreLean.CubeZGood
+module
+
+public import CoreLean.CubeZGood
+
+@[expose] public section
 
 /-! # `prop:cube-gauge`, CG9b-3a: the size of the gauge of contours on `□₀`
 

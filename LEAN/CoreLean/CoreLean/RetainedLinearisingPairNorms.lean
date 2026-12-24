@@ -1,6 +1,10 @@
-import CoreLean.RetainedLinearisingPairStatement
-import CoreLean.RetainedLandauDivergenceInverse
-import CoreLean.Linearising
+module
+
+public import CoreLean.RetainedLinearisingPairStatement
+public import CoreLean.RetainedLandauDivergenceInverse
+public import CoreLean.Linearising
+
+@[expose] public section
 
 /-! Convert the physical norm to the finite-product norm used by the contraction theorem. -/
 
@@ -21,7 +25,7 @@ local notation "Torus" => Tor (ellT S.L S.mT)
 local notation "Layer[" ΩD "]" => retainedLayerBonds S ΩD
 local notation "Rows[" ΩD "]" => (Layer[ΩD] → Mat)
 
-private def positiveScale (q : ℝ) (hq : 0 < q) : Mat ≃ₗ[ℂ] Mat :=
+def positiveScale (q : ℝ) (hq : 0 < q) : Mat ≃ₗ[ℂ] Mat :=
   LinearEquiv.smulOfUnit (Units.mk0 (q : ℂ) (by exact_mod_cast hq.ne'))
 
 private theorem positiveScale_apply (q : ℝ) (hq : 0 < q) (A : Mat) :

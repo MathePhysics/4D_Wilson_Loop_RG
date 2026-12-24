@@ -1,5 +1,9 @@
-import CoreLean.WalkVectorDirichletWideGradientBackground
-import CoreLean.WalkVectorDirichletWideSourceBackground
+module
+
+public import CoreLean.WalkVectorDirichletWideGradientBackground
+public import CoreLean.WalkVectorDirichletWideSourceBackground
+
+@[expose] public section
 
 /-! Common thresholds and rate for the vector Green Holder estimates. -/
 

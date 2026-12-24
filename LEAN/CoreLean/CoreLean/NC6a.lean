@@ -1,4 +1,8 @@
-import CoreLean.NC5b
+module
+
+public import CoreLean.NC5b
+
+@[expose] public section
 
 /-! # `lem:near-cancellation`, Step 6 (part 1): the moments with a remainder
 

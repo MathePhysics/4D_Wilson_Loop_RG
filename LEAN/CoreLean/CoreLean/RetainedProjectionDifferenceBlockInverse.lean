@@ -1,5 +1,9 @@
-import CoreLean.RetainedProjectionDifferenceMiddle
-import CoreLean.WalkDirichletBlockDifferenceBounds
+module
+
+public import CoreLean.RetainedProjectionDifferenceMiddle
+public import CoreLean.WalkDirichletBlockDifferenceBounds
+
+@[expose] public section
 
 /-! The sharp-rate block inverse comparison on the retained data. -/
 

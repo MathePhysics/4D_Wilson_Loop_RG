@@ -1,7 +1,11 @@
-import CoreLean.RetainedVariationalSupportedKernel
-import CoreLean.RetainedVariationalMinimum
-import CoreLean.RetainedCriticalCurrentBound
-import CoreLean.RetainedLandauOperatorsReal
+module
+
+public import CoreLean.RetainedVariationalSupportedKernel
+public import CoreLean.RetainedVariationalMinimum
+public import CoreLean.RetainedCriticalCurrentBound
+public import CoreLean.RetainedLandauOperatorsReal
+
+@[expose] public section
 
 /-! Criticality and the strict-margin minimum principle on the physical support. -/
 

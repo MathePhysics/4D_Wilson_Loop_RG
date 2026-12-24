@@ -1,4 +1,8 @@
-import CoreLean.CubeNear2
+module
+
+public import CoreLean.CubeNear2
+
+@[expose] public section
 
 /-! # `lem:cube-terms`(iii): the difference of the term of a box and the term of the near function
 

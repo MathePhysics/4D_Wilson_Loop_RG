@@ -1,4 +1,8 @@
-import CoreLean.GridPU
+module
+
+public import CoreLean.WalkAgree
+
+@[expose] public section
 
 /-! # Configurations agreeing on boxes, and the holonomies of their paths
 

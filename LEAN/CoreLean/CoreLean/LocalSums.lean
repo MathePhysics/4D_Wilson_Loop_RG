@@ -11,7 +11,11 @@ the shifts by `εe_μ` are handled by `sum_shift_QF`.
 * `sbp`: the summation by parts `Σ_z(∂_κa(z), b(z)) = Σ_z(a(z), ∂^*_κb(z))`.
 * `sum_dd_eq_lap`: the identity above.
 -/
-import CoreLean.LocalData
+module
+
+public import CoreLean.LocalData
+
+@[expose] public section
 
 open Finset
 open scoped RealInnerProductSpace Classical

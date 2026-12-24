@@ -1,4 +1,8 @@
-import CoreLean.MW2e10
+module
+
+public import CoreLean.MW2e10
+
+@[expose] public section
 
 /-! # `lem:minimiser-walks`(iv): the supports of a term `Δ^{(2)}_κ`
 

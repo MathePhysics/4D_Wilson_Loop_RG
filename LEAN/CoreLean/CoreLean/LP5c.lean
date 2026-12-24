@@ -1,4 +1,8 @@
-import CoreLean.LP5b
+module
+
+public import CoreLean.LP5b
+
+@[expose] public section
 
 /-! # `lem:layer-pair`(v), LP5c: the two continuations agree at real points
 

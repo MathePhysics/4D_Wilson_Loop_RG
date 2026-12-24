@@ -1,6 +1,10 @@
-import Mathlib.Analysis.Normed.Module.Multilinear.Curry
-import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.Multilinear.Comp
-import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.Multilinear.DomDomCongr
+module
+
+public import Mathlib.Analysis.Normed.Module.Multilinear.Curry
+public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.Multilinear.Comp
+public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.Multilinear.DomDomCongr
+
+@[expose] public section
 
 /-!
 # Norms of compositions, relabellings and curried values of continuous multilinear maps

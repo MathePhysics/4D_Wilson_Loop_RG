@@ -1,4 +1,8 @@
-import CoreLean.RetainedSupportExteriorMove
+module
+
+public import CoreLean.RetainedSupportExteriorMove
+
+@[expose] public section
 
 /-! Weighted estimates for the explicit exterior fluctuation. -/
 

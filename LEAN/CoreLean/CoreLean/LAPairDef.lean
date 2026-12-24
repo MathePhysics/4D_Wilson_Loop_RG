@@ -1,5 +1,9 @@
-import CoreLean.LASpaceIndep
-import CoreLean.SA0
+module
+
+public import CoreLean.SA0
+public import CoreLean.LASpaceIndep
+
+@[expose] public section
 
 /-! # The potential of a domain at a pair of the space
 

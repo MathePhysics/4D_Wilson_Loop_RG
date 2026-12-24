@@ -1,4 +1,8 @@
-import CoreLean.GX4
+module
+
+public import CoreLean.GX4
+
+@[expose] public section
 
 /-! # `lem:g-walks`: the family of `ℬ_{□,κ}` with uniform constants
 

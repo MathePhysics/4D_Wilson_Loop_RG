@@ -1,4 +1,8 @@
-import CoreLean.RetainedDomainDifferenceLocal
+module
+
+public import CoreLean.RetainedDomainDifferenceLocal
+
+@[expose] public section
 
 /-! Assembly of the three domain-difference clauses at the retained operators. -/
 

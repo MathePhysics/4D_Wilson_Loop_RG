@@ -1,5 +1,9 @@
-import Mathlib.Algebra.BigOperators.Group.List.Basic
-import Mathlib.Data.List.OfFn
+module
+
+public import Mathlib.Algebra.BigOperators.Group.List.Basic
+public import Mathlib.Data.List.OfFn
+
+@[expose] public section
 
 /-!
 # Runs of a list: the runs of `inl`s between the `inr`s, and a list cut at marked elements

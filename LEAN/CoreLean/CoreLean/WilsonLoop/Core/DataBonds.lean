@@ -1,7 +1,11 @@
-import CoreLean.WilsonLoop.Core.VariationalCovariance
-import CoreLean.WilsonLoop.ForMathlib.Data.Set.Piecewise
-import CoreLean.WilsonLoop.ForMathlib.Logic.Function.DependsOn
-import Mathlib.MeasureTheory.Integral.Bochner.Basic
+module
+
+public import CoreLean.WilsonLoop.Core.VariationalCovariance
+public import CoreLean.WilsonLoop.ForMathlib.Data.Set.Piecewise
+public import CoreLean.WilsonLoop.ForMathlib.Logic.Function.DependsOn
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+
+@[expose] public section
 
 /-!
 # The data as a function on the bonds of all the scales, and the functions which read some of them

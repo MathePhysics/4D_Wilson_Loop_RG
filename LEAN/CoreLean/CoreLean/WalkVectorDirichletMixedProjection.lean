@@ -1,5 +1,9 @@
-import CoreLean.WalkVectorDirichletScaledWeight
-import CoreLean.WalkVectorDirichletContraction
+module
+
+public import CoreLean.WalkVectorDirichletScaledWeight
+public import CoreLean.WalkVectorDirichletContraction
+
+@[expose] public section
 
 /-! The order-minus-two projection rows on a differentiated input. -/
 

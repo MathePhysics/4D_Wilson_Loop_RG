@@ -13,8 +13,12 @@ the values; for matrices through `flat`).
   distance"): `|φ(x + e_μ) - φ(x)| ≤ δL a_{j(x)}^{-1}` and `≤ δL a_{j(x+e_μ)}^{-1}` at the bonds, `|φ(x) - φ(y)| ≤ 2δ` on
   the blocks.
 -/
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
-import CoreLean.SmallFieldCoercivity
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import CoreLean.SmallFieldCoercivity
+
+@[expose] public section
 
 open Finset
 open scoped Classical RealInnerProductSpace

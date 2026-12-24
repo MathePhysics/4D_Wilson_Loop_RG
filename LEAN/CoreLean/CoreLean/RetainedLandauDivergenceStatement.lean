@@ -1,7 +1,11 @@
-import CoreLean.PairDirichletFirstOrderAnalytic
-import CoreLean.PropagatorsCorComplete
-import CoreLean.DirichletWeightedFieldNorm
-import CoreLean.VertexWeakBound2
+module
+
+public import CoreLean.PairDirichletFirstOrderAnalytic
+public import CoreLean.PropagatorsCorComplete
+public import CoreLean.DirichletWeightedFieldNorm
+public import CoreLean.VertexWeakBound2
+
+@[expose] public section
 
 /-! Statement of the retained Dirichlet divergence-form Landau proposition. -/
 

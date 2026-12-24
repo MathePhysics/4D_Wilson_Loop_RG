@@ -1,5 +1,9 @@
-import CoreLean.WalkTA6a
-import CoreLean.WalkTA6e
+module
+
+public import CoreLean.WalkTA6a
+public import CoreLean.WalkTA6e
+
+@[expose] public section
 
 /-! # The supports of the transposed walk terms
 

@@ -1,8 +1,14 @@
-import CoreLean.LAV1
-import CoreLean.LAV2
-import CoreLean.LAVcons
-import CoreLean.LAIIFC1
-import CoreLean.ParamLocE
+module
+
+public import CoreLean.LAVcons
+public import CoreLean.ParamLocE
+public import CoreLean.LAFieldCongr
+public import CoreLean.LAEnl2Geom
+public import CoreLean.LAFourthSum
+public import CoreLean.LAIIFC1
+public import CoreLean.LAV2
+
+@[expose] public section
 
 /-! # `prop:localised-action`(i), (v): the constituent part vanishes on the unions far from the frame
 

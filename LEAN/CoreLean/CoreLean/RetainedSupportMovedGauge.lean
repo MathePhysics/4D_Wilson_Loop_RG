@@ -1,6 +1,10 @@
-import CoreLean.RetainedSupportMoved
-import CoreLean.RetainedBackgroundGauge
-import CoreLean.RetainedVariationalSupportedRepresentative
+module
+
+public import CoreLean.RetainedSupportMoved
+public import CoreLean.RetainedBackgroundGauge
+public import CoreLean.RetainedVariationalSupportedRepresentative
+
+@[expose] public section
 
 /-! Admissible gauge and axial representative of the joined supported move. -/
 

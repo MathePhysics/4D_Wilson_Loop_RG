@@ -1,4 +1,8 @@
-import CoreLean.RetainedDivergenceFixedPointStatement
+module
+
+public import CoreLean.RetainedDivergenceFixedPointStatement
+
+@[expose] public section
 
 /-! The physical operators and conclusions for the functions of a triple. -/
 

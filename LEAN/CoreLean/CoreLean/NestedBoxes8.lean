@@ -1,5 +1,9 @@
-import CoreLean.NestedBoxes7
-import CoreLean.LocalUnitsProof
+module
+
+public import CoreLean.NestedBoxes7
+public import CoreLean.LocalUnitsProof
+
+@[expose] public section
 
 /-! # `lem:nested-boxes`(i): the bound of `𝓗(B)` near `Z` by `σ(B)`
 

@@ -1,5 +1,9 @@
-import CoreLean.RetainedBackgroundReblock
-import CoreLean.RetainedMinimalOrbitComplete
+module
+
+public import CoreLean.RetainedBackgroundReblock
+public import CoreLean.RetainedMinimalOrbitComplete
+
+@[expose] public section
 
 /-! The original-grid minimum and orbit used by the background theorem. -/
 

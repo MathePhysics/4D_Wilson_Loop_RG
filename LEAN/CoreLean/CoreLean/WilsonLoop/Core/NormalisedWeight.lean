@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.Core.SmallOldComponents
-import CoreLean.WilsonLoop.Proof.PlaquetteTest
-import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.SmoothStep
+module
+
+public import CoreLean.WilsonLoop.Core.SmallOldComponents
+public import CoreLean.WilsonLoop.Proof.PlaquetteTest
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.SmoothStep
+
+@[expose] public section
 
 /-!
 # The weight of the plaquettes of the normalised weight of the box

@@ -1,5 +1,9 @@
-import CoreLean.RemCubeFQLocal
-import CoreLean.LAField
+module
+
+public import CoreLean.RemCubeFQLocal
+public import CoreLean.LAField
+
+@[expose] public section
 
 /-! # The function of a constituent is local on `Y(σ')`
 

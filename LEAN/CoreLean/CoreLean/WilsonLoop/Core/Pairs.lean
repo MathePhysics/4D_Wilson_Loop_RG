@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.RegularFields
-import CoreLean.WilsonLoop.Proof.LatticeSymmetry
+module
+
+public import CoreLean.WilsonLoop.Core.RegularFields
+public import CoreLean.WilsonLoop.Proof.LatticeSymmetry
+
+@[expose] public section
 
 /-!
 # Pairs on the bonds of a set of sites

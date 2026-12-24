@@ -1,8 +1,12 @@
-import CoreLean.NearGeom
-import CoreLean.RetainedBackgroundDirection
-import CoreLean.SFGeometry
-import CoreLean.NearSecond
-import CoreLean.NearTaylor
+module
+
+public import CoreLean.NearGeom
+public import CoreLean.RetainedBackgroundDirection
+public import CoreLean.SFGeometry
+public import CoreLean.NearSecond
+public import CoreLean.NearTaylor
+
+@[expose] public section
 
 /-! # `prop:near-pairs`, NP11: the decay over the cube side
 

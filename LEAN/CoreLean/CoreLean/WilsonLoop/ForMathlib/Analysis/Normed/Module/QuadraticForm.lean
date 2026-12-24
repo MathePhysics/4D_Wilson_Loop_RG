@@ -1,7 +1,11 @@
-import Mathlib.Analysis.Normed.Module.FiniteDimension
-import Mathlib.Analysis.Normed.Operator.BoundedLinearMaps
-import Mathlib.Topology.MetricSpace.ProperSpace
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.QuadraticForm.Basic
+module
+
+public import Mathlib.Analysis.Normed.Module.FiniteDimension
+public import Mathlib.Analysis.Normed.Operator.BoundedLinearMaps
+public import Mathlib.Topology.MetricSpace.ProperSpace
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.QuadraticForm.Basic
+
+@[expose] public section
 
 /-!
 # Quadratic forms on finite-dimensional normed spaces: continuity, coercivity, inverse form

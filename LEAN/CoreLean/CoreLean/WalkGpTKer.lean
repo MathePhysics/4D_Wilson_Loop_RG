@@ -7,8 +7,12 @@ the commutator part of `R_C`): in the frame of the cube `𝐔 = V^u` near the Di
 
 * `GpT_ker`.
 -/
-import CoreLean.WalkRCComm
-import CoreLean.WalkLocalValue
+module
+
+public import CoreLean.WalkRCComm
+public import CoreLean.WalkLocalValue
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

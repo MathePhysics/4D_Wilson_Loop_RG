@@ -1,4 +1,8 @@
-import CoreLean.LIIo
+module
+
+public import CoreLean.LIIo
+
+@[expose] public section
 
 /-! # `lem:layer-pair`(ii), LIIp: the transports of the transformed configuration on a support
 
@@ -26,11 +30,6 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => Matˣ
 local notation "Fine[" T "]" => Site (SequenceAverages.N0 T)
 
-private theorem cell_self'' (S : SeqDom) (j : ℕ) (x : Tor (ellT S.L S.mT)) :
-    x ∈ Δ S.L S.k S.mT j x := by
-  rw [Δ, mem_cell, sub_self, norm_zero]
-  exact div_nonneg (Lattices.sp_pos S.Lpos _).le (by norm_num)
-
 /-- A determining block of the layer `0` is its point: the site is the centre. -/
 theorem layer_zero_site (T : SeqDom) (x : Fine[T]) (h0 : (determiningBlockOfFine T x).val.1 = 0) :
     x = crd T 0 (determiningBlockOfFine T x).val.2 := by
@@ -40,7 +39,7 @@ theorem layer_zero_site (T : SeqDom) (x : Fine[T]) (h0 : (determiningBlockOfFine
   rw [h0] at hx'
   obtain ⟨y, -, huniq⟩ := T.unique_cell (Nat.zero_le T.k) hx'.2
   have h1 := huniq p.val.2 ⟨h0 ▸ p.property.2.1.2, hx'.1⟩
-  have h2 := huniq (T.ef x) ⟨hx'.2, cell_self'' T 0 _⟩
+  have h2 := huniq (T.ef x) ⟨hx'.2, CoreLean.RetainedGauge.cell_self T 0 _⟩
   have hp : p.val.2 = T.ef x := h1.trans h2.symm
   rw [hp]
   exact (crd_zero_emb T x).symm

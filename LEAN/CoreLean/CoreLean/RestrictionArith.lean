@@ -6,11 +6,15 @@
 `a_{j'}²‖∇A‖ ≤ (s'/a_{j'})B_rα₀`, give `a_j‖A‖ ≤ 3λ(s/a_j)B_rα₀` and `a_j²‖∇A‖ ≤ 3λ²(s/a_j)B_rα₀` (`restriction_gauge`),
 the constants `3λα₀` of `eq:restriction`.
 -/
-import Mathlib.Basic.Real.Basic
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
-import Mathlib.Tactic.FieldSimp
+module
+
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.FieldSimp
+
+@[expose] public section
 
 noncomputable section
 

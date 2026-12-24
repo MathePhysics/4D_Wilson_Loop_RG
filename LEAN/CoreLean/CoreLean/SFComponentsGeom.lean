@@ -9,7 +9,11 @@ of domains of `SequencesTorus.lean`: for `y ∈ Γ_j` and a direction `μ`, one 
   `y ± a_je_μ ∈ Ω_{j+1}`.
 * `exists_layer_bond`: the step.
 -/
-import CoreLean.LayerBonds2
+module
+
+public import CoreLean.LayerBonds2
+
+@[expose] public section
 
 open Set
 

@@ -1,5 +1,9 @@
-import CoreLean.WalkVectorDirichletWideL2Kernel
-import CoreLean.WalkClippedVectorSignedSecondL2
+module
+
+public import CoreLean.WalkVectorDirichletWideL2Kernel
+public import CoreLean.WalkClippedVectorSignedSecondL2
+
+@[expose] public section
 
 /-! Uniform physical second-difference kernels on retained cubes. -/
 

@@ -1,8 +1,10 @@
-import CoreLean.LACubeCrit
-import CoreLean.LACubeRowsJ
-import CoreLean.GridDG25
-import CoreLean.GridDG18
-import CoreLean.LAJTransport
+module
+
+public import CoreLean.GridDG25
+public import CoreLean.LACubeRowsJ
+public import CoreLean.LACubeCrit
+
+@[expose] public section
 
 /-! # Criticality on a support under a grid map
 
@@ -50,8 +52,7 @@ local notation "RT'" => retainedBaseReblock (M') m₁ hm₁ (retained_base_cells
 
 /-- **The rows at corresponding bonds agree for configurations agreeing about the initial sites**: `Qseq_minimal` for
 any configurations `U`, `U'` agreeing on the box of the radius `radL_{j}(0)` about the initial site of the bond. -/
-theorem Qseq_minimal_cfg [NeZero N] (inN : (Matrix (Fin N) (Fin N) ℂ)ˣ → Prop)
-    (log : (Matrix (Fin N) (Fin N) ℂ)ˣ → Matrix (Fin N) (Fin N) ℂ)
+theorem Qseq_minimal_cfg [NeZero N]
     (c : LBond (M)) (hc : initialFine (M) c ∈ G.X)
     (hend : ofs (initialFine (M) c) (Pi.single c.1.2.2 ((G.S.L ^ c.1.1 : ℕ) : ℤ)) ∈ G.X)
     (hNbig : ∀ j < c.1.1, 2 * ((7 * SequenceAverages.hS (M) + 2 : ℕ) : ℤ) <
@@ -59,12 +60,15 @@ theorem Qseq_minimal_cfg [NeZero N] (inN : (Matrix (Fin N) (Fin N) ℂ)ˣ → Pr
     (hNbig' : ∀ j < c.1.1, 2 * ((7 * SequenceAverages.hS (M) + 2 : ℕ) : ℤ) <
       (MultiscaleAverages.nn (SequenceAverages.hS (M')) (M').mT (M').k j : ℤ))
     (U : Config N (SequenceAverages.N0 G.T)) (U' : Config N (SequenceAverages.N0 G.T'))
-    (hU : AgreeOn U U' (initialFine (M) c) (G.τ.map (initialFine (M) c)) (radL (SequenceAverages.hS G.T) c.1.1 0))
+    (hU : AgreeP G.τ.σ U U' (initialFine (M) c) (G.τ.map (initialFine (M) c)) (radL (SequenceAverages.hS G.T) c.1.1 0))
     (A : Form1 N (SequenceAverages.N0 G.T)) (A' : Form1 N (SequenceAverages.N0 G.T'))
     (hA : ∀ v : Fin 4 → ℤ, (∀ i, |v i| ≤ (radL (SequenceAverages.hS G.T) c.1.1 0 : ℤ)) → ∀ μ,
-      A' μ (ofs (G.τ.map (initialFine (M) c)) v) = A μ (ofs (initialFine (M) c) v)) :
-    SequenceAverages.Qseq (M') inN log U' A' (G.minLbMap hm hm' hmc hmc' Z Z' hΩ hΩX hmM hsm hsm' c hc hend) =
-      SequenceAverages.Qseq (M) inN log U A c := by
+      A' (G.τ.σ μ) (ofs (G.τ.map (initialFine (M) c)) (v ∘ G.τ.σ.symm)) = A μ (ofs (initialFine (M) c) v))
+    -- for permuted directions the averages of `U` do not depend on the first path
+    (hg : G.τ.σ = 1 ∨ ∀ v : Fin 4 → ℤ, (∀ i, |v i| ≤ (radL (SequenceAverages.hS G.T) c.1.1 0 : ℤ)) →
+      LevGood (SequenceAverages.hS (M)) (M).mT (M).k U (ofs (initialFine (M) c) v) c.1.1) :
+    SequenceAverages.Qseq (M') (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) U' A' (G.minLbMap hm hm' hmc hmc' Z Z' hΩ hΩX hmM hsm hsm' c hc hend) =
+      SequenceAverages.Qseq (M) (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) U A c := by
   have hkT : c.1.1 ≤ (M).k := c.property.1
   have hkT' : c.1.1 ≤ (M').k := by
     have h : c.1.1 ≤ G.T.k := hkT
@@ -81,16 +85,19 @@ theorem Qseq_minimal_cfg [NeZero N] (inN : (Matrix (Fin N) (Fin N) ℂ)ˣ → Pr
       (SequenceAverages.crd (M') c.1.1 ((M').ef (G.τ.map (initialFine (M) c)))) = G.τ.map (initialFine (M) c) :=
     upN_crd (M') c.1.1 hkT' _ hlat'
   have hc1 : c.1.2.1 = (M).ef (initialFine (M) c) := (ef_initialFine (M) c).symm
-  show MultiscaleAverages.Qcomp (SequenceAverages.hS (M')) G.T'.mT G.T'.k inN log U' c.1.1 A'
-      c.1.2.2 (SequenceAverages.crd (M') c.1.1 ((M').ef (G.τ.map (initialFine (M) c)))) =
-    MultiscaleAverages.Qcomp (SequenceAverages.hS (M)) G.T.mT G.T.k inN log U c.1.1 A
+  show MultiscaleAverages.Qcomp (SequenceAverages.hS (M')) G.T'.mT G.T'.k (fun _ => True)
+      (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) U' c.1.1 A'
+      (G.τ.σ c.1.2.2) (SequenceAverages.crd (M') c.1.1 ((M').ef (G.τ.map (initialFine (M) c)))) =
+    MultiscaleAverages.Qcomp (SequenceAverages.hS (M)) G.T.mT G.T.k (fun _ => True)
+      (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) U c.1.1 A
       c.1.2.2 (SequenceAverages.crd (M) c.1.1 c.1.2.1)
   rw [hc1]
-  have key := Qcomp_agree₂ (SequenceAverages.hS (M)) (SequenceAverages.hS (M')) G.hS_eq inN log U U' A A'
+  have key := Qcomp_agreeP₂ (σ := G.τ.σ) (SequenceAverages.hS (M)) (SequenceAverages.hS (M')) G.hS_eq U U' A A'
     c.1.1 hNbig hNbig' c.1.1 hkT hkT' le_rfl
     (SequenceAverages.crd (M) c.1.1 ((M).ef (initialFine (M) c)))
     (SequenceAverages.crd (M') c.1.1 ((M').ef (G.τ.map (initialFine (M) c)))) 0 (by rw [e1, e2]; exact hU)
-    (fun v hv μ => by rw [e1, e2]; exact hA v hv μ) 0 (fun i => by simp) c.1.2.2
+    (fun v hv μ => by rw [e1, e2]; exact hA v hv μ)
+    (hg.imp_right fun g v hv => by rw [e1]; exact g v hv) 0 (fun i => by simp) c.1.2.2
   have h1 : SequenceAverages.crd (M') c.1.1 ((M').ef (G.τ.map (initialFine (M) c))) =
       LatticePaths.ofs (SequenceAverages.crd (M') c.1.1 ((M').ef (G.τ.map (initialFine (M) c)))) 0 :=
     (funext (ofs_zero_apply _)).symm
@@ -104,7 +111,7 @@ theorem Qseq_minimal_cfg [NeZero N] (inN : (Matrix (Fin N) (Fin N) ℂ)ˣ → Pr
 elsewhere. -/
 def pullBonds (W : Set (Site (SequenceAverages.N0 G.T))) (A' : Form1 N (SequenceAverages.N0 G.T')) :
     Form1 N (SequenceAverages.N0 G.T) :=
-  fun μ x => if x ∈ bondsOf W μ then A' μ (G.τ.map x) else 0
+  fun μ x => if x ∈ bondsOf W μ then A' (G.τ.σ μ) (G.τ.map x) else 0
 
 /-- **The pull-back agrees with the form about corresponding sites**, for a form vanishing off the bonds of `τ(W)` and
 offsets which are small in both tori. -/
@@ -113,7 +120,7 @@ lemma pullBonds_agree {W : Set (Site (SequenceAverages.N0 G.T))} (hW : W ⊆ G.X
     {y : Site (SequenceAverages.N0 G.T)} (hy : y ∈ G.X) {v : Fin 4 → ℤ}
     (hv : ∀ i, 2 * (|v i| + 1) < (SequenceAverages.N0 G.T : ℤ))
     (hv' : ∀ i, 2 * (|v i| + 1) < (SequenceAverages.N0 G.T' : ℤ)) (μ : Fin 4) :
-    A' μ (ofs (G.τ.map y) v) = G.pullBonds W A' μ (ofs y v) := by
+    A' (G.τ.σ μ) (ofs (G.τ.map y) (v ∘ G.τ.σ.symm)) = G.pullBonds W A' μ (ofs y v) := by
   have hs : ∀ i, 2 * |v i| < (SequenceAverages.N0 G.T : ℤ) := fun i => by have := hv i; linarith
   have hs' : ∀ i, 2 * |v i| < (SequenceAverages.N0 G.T' : ℤ) := fun i => by have := hv' i; linarith
   have hμ : ∀ i, |((v + Pi.single μ (1 : ℤ) : Fin 4 → ℤ)) i| ≤ |v i| + 1 := fun i => by
@@ -127,14 +134,19 @@ lemma pullBonds_agree {W : Set (Site (SequenceAverages.N0 G.T))} (hW : W ⊆ G.X
     have := hμ i; have := hv' i; linarith
   have e : ∀ {K : ℕ} [NeZero K] (z : Site K), ofs z v + CoreLean.unit K μ = ofs z (v + Pi.single μ 1) :=
     fun z => by rw [ofs_add_single, one_smul]
-  have hiff : ofs y v ∈ bondsOf W μ ↔ ofs (G.τ.map y) v ∈ bondsOf (G.τ.map '' W) μ := by
+  have e' : ofs (G.τ.map y) (v ∘ G.τ.σ.symm) + CoreLean.unit _ (G.τ.σ μ) =
+      ofs (G.τ.map y) ((v + Pi.single μ (1 : ℤ)) ∘ G.τ.σ.symm) := by
+    rw [show (v + Pi.single μ (1 : ℤ)) ∘ G.τ.σ.symm = v ∘ G.τ.σ.symm + Pi.single (G.τ.σ μ) 1 from
+      congrArg (v ∘ G.τ.σ.symm + ·) (GridMaps.single_comp_symm G.τ.σ μ 1), ofs_add_single, one_smul]
+  have hiff : ofs y v ∈ bondsOf W μ ↔ ofs (G.τ.map y) (v ∘ G.τ.σ.symm) ∈ bondsOf (G.τ.map '' W) (G.τ.σ μ) := by
     show (ofs y v ∈ W ∧ ofs y v + CoreLean.unit _ μ ∈ W) ↔
-      (ofs (G.τ.map y) v ∈ G.τ.map '' W ∧ ofs (G.τ.map y) v + CoreLean.unit _ μ ∈ G.τ.map '' W)
-    rw [e, e, G.τ.ofs_mem_image_iff hW hy hs hs', G.τ.ofs_mem_image_iff hW hy hs1 hs1']
+      (ofs (G.τ.map y) (v ∘ G.τ.σ.symm) ∈ G.τ.map '' W ∧
+        ofs (G.τ.map y) (v ∘ G.τ.σ.symm) + CoreLean.unit _ (G.τ.σ μ) ∈ G.τ.map '' W)
+    rw [e, e', G.τ.ofs_mem_image_iff hW hy hs hs', G.τ.ofs_mem_image_iff hW hy hs1 hs1']
   unfold pullBonds
   split_ifs with h
   · rw [G.τ.map_ofs hy (hW h.1) hs hs']
-  · exact hvan μ _ (fun h' => h (hiff.2 h'))
+  · exact hvan _ _ (fun h' => h (hiff.2 h'))
 
 include hΩ hΩX hmM hsm hsm' in
 /-- **Criticality on the support is carried by the grid map** (see the module documentation), for supported
@@ -150,15 +162,19 @@ theorem supportedCritical_push [NeZero N] {Gg : GaugeGroup N} (hG : Gg.LieInput)
       (MultiscaleAverages.nn (SequenceAverages.hS (M')) (M').mT (M').k j : ℤ))
     (U : SupportedConfig (RT) (G.T.ef ⁻¹' ΩD) N) (U' : SupportedConfig (RT') (G.T'.ef ⁻¹' ΩD') N)
     (hUU : ∀ μ x, x ∈ bondsOf (G.T.ef ⁻¹' ΩD) μ →
-      supportedConfigValue G.T' (G.T'.ef ⁻¹' ΩD') U' μ (G.τ.map x) =
+      supportedConfigValue G.T' (G.T'.ef ⁻¹' ΩD') U' (G.τ.σ μ) (G.τ.map x) =
         supportedConfigValue G.T (G.T.ef ⁻¹' ΩD) U μ x)
+    (hg : G.τ.σ = 1 ∨ ∀ c : LBond (M), c ∈ BlockFormDirichlet.retainedLayerBonds (M) ((M).ef '' (G.T.ef ⁻¹' ΩD)) →
+      ∀ v : Fin 4 → ℤ, (∀ i, |v i| ≤ (radL (SequenceAverages.hS G.T) c.1.1 0 : ℤ)) →
+        LevGood (SequenceAverages.hS (M)) (M).mT (M).k (supportedConfigValue G.T (G.T.ef ⁻¹' ΩD) U)
+          (ofs (initialFine (M) c) v) c.1.1)
     (hcrit : SupportedCriticalField (RT) hG (G.T.ef ⁻¹' ΩD) U) :
     SupportedCriticalField (RT') hG (G.T'.ef ⁻¹' ΩD') U' := by
   dsimp only [SupportedCriticalField] at hcrit ⊢
   intro A₁' hreal' hvan' hQ'
   -- the continuations agree on the boxes about corresponding sites
   have hag : ∀ x ∈ G.X, ∀ r : ℕ, 2 * (r + 1) < SequenceAverages.N0 G.T → 2 * (r + 1) < SequenceAverages.N0 G.T' →
-      AgreeOn (supportedConfigValue G.T (G.T.ef ⁻¹' ΩD) U) (supportedConfigValue G.T' (G.T'.ef ⁻¹' ΩD') U') x
+      AgreeP G.τ.σ (supportedConfigValue G.T (G.T.ef ⁻¹' ΩD) U) (supportedConfigValue G.T' (G.T'.ef ⁻¹' ΩD') U') x
         (G.τ.map x) r := fun x hx r hr hr' =>
     G.supported_agree' hWX U hW' U' hUU hx hr hr'
   have hvan'' : ∀ μ y, y ∉ bondsOf (G.τ.map '' (G.T.ef ⁻¹' ΩD)) μ → A₁' μ y = 0 := by
@@ -189,32 +205,31 @@ theorem supportedCritical_push [NeZero N] {Gg : GaugeGroup N} (hG : Gg.LieInput)
       exact_mod_cast hrj.1
     have hrjZ' : 2 * ((radL (SequenceAverages.hS G.T) c.1.1 0 : ℤ) + 1) < (SequenceAverages.N0 G.T' : ℤ) := by
       exact_mod_cast hrj.2
-    have key := G.Qseq_minimal_cfg hm hm' hmc hmc' Z Z' hΩ hΩX hmM hsm hsm' (fun _ => True)
-      (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) c hcX hendX (hNbig c) (hNbig' c)
+    have key := G.Qseq_minimal_cfg hm hm' hmc hmc' Z Z' hΩ hΩX hmM hsm hsm' c hcX hendX (hNbig c) (hNbig' c)
       (supportedConfigValue G.T (G.T.ef ⁻¹' ΩD) U) (supportedConfigValue G.T' (G.T'.ef ⁻¹' ΩD') U')
       (hag _ hcX _ hrj.1 hrj.2) (G.pullBonds (G.T.ef ⁻¹' ΩD) A₁') A₁'
       (fun v hv μ => G.pullBonds_agree hWX A₁' hvan'' hcX (fun i => by have := hv i; linarith)
-        (fun i => by have := hv i; linarith) μ)
+        (fun i => by have := hv i; linarith) μ) (hg.imp_right fun g => g c hc)
     exact key.symm.trans (hQ' _ hin)
   have hzero := hcrit _ hr hv hq
   rw [← hzero]
   refine (pairForm1_apply' _ _ _).trans (Eq.trans ?_ (pairForm1_apply' _ _ _).symm)
-  refine Finset.sum_congr rfl fun μ _ => ?_
+  refine (Fintype.sum_equiv G.τ.σ _ _ fun μ => ?_).symm
   -- the terms at corresponding bonds
   have hterm : ∀ x ∈ bondsOf (G.T.ef ⁻¹' ΩD) μ,
       (aC (RT)) ^ 4 * ntr (G.pullBonds (G.T.ef ⁻¹' ΩD) A₁' μ x *
         supportCurrent (RT) hG (G.T.ef ⁻¹' ΩD) (supportedConfigValue (RT) (G.T.ef ⁻¹' ΩD) U) μ x) =
-      (aC (RT')) ^ 4 * ntr (A₁' μ (G.τ.map x) *
-        supportCurrent (RT') hG (G.T'.ef ⁻¹' ΩD') (supportedConfigValue (RT') (G.T'.ef ⁻¹' ΩD') U') μ
-          (G.τ.map x)) := by
+      (aC (RT')) ^ 4 * ntr (A₁' (G.τ.σ μ) (G.τ.map x) *
+        supportCurrent (RT') hG (G.T'.ef ⁻¹' ΩD') (supportedConfigValue (RT') (G.T'.ef ⁻¹' ΩD') U')
+          (G.τ.σ μ) (G.τ.map x)) := by
     intro x hx
     have hxX := hWX hx.1
     have hJ := G.supportCurrent_map hG hWX hxX
       (hag x hxX 4 (by have := G.N0_gt.1; omega) (by have := G.N0_gt.2; omega)) μ
     rw [hW'] at hJ
-    have hA1 : G.pullBonds (G.T.ef ⁻¹' ΩD) A₁' μ x = A₁' μ (G.τ.map x) := if_pos hx
-    rw [hA1, show supportCurrent (RT') hG (G.T'.ef ⁻¹' ΩD') (supportedConfigValue (RT') (G.T'.ef ⁻¹' ΩD') U') μ
-      (G.τ.map x) = supportCurrent (RT) hG (G.T.ef ⁻¹' ΩD) (supportedConfigValue (RT) (G.T.ef ⁻¹' ΩD) U) μ x
+    have hA1 : G.pullBonds (G.T.ef ⁻¹' ΩD) A₁' μ x = A₁' (G.τ.σ μ) (G.τ.map x) := if_pos hx
+    rw [hA1, show supportCurrent (RT') hG (G.T'.ef ⁻¹' ΩD') (supportedConfigValue (RT') (G.T'.ef ⁻¹' ΩD') U')
+      (G.τ.σ μ) (G.τ.map x) = supportCurrent (RT) hG (G.T.ef ⁻¹' ΩD) (supportedConfigValue (RT) (G.T.ef ⁻¹' ΩD) U) μ x
       from hJ, show aC (RT') = aC (RT) from G.aC_eq]
   -- a nonzero term of the first sum sits at a bond of `W`
   have hnz : ∀ x, (aC (RT)) ^ 4 * ntr (G.pullBonds (G.T.ef ⁻¹' ΩD) A₁' μ x *
@@ -225,15 +240,14 @@ theorem supportedCritical_push [NeZero N] {Gg : GaugeGroup N} (hG : Gg.LieInput)
     rw [hv μ x hx, zero_mul]
     simp [ntr]
   simp only [wpair, LinearMap.mk₂_apply]
-  symm
   refine Finset.sum_bij_ne_zero (fun x _ _ => G.τ.map x) (fun _ _ _ => Finset.mem_univ _) ?_ ?_ ?_
   · intro a _ ha b _ hb he
     exact G.τ.injOn (hWX (hnz a ha).1) (hWX (hnz b hb).1) he
   · intro b' _ hb'
-    have hb'W : b' ∈ bondsOf (G.τ.map '' (G.T.ef ⁻¹' ΩD)) μ := by
+    have hb'W : b' ∈ bondsOf (G.τ.map '' (G.T.ef ⁻¹' ΩD)) (G.τ.σ μ) := by
       by_contra hx
       apply hb'
-      rw [hvan'' μ b' hx, zero_mul]
+      rw [hvan'' _ b' hx, zero_mul]
       simp [ntr]
     obtain ⟨x, hx, rfl⟩ := G.bondsOf_pre hWX hb'W
     refine ⟨x, Finset.mem_univ _, ?_, rfl⟩
@@ -256,23 +270,27 @@ theorem critical_transport [NeZero N] {Gg : GaugeGroup N} (hG : Gg.LieInput)
     (hNbig' : ∀ c : LBond (M), ∀ j < c.1.1, 2 * ((7 * SequenceAverages.hS (M) + 2 : ℕ) : ℤ) <
       (MultiscaleAverages.nn (SequenceAverages.hS (M')) (M').mT (M').k j : ℤ))
     (A₀ : Form1 N (SequenceAverages.N0 G.T))
+    (hg : G.τ.σ = 1 ∨ ∀ c : LBond (M), c ∈ BlockFormDirichlet.retainedLayerBonds (M) ((M).ef '' (G.T.ef ⁻¹' ΩD)) →
+      ∀ v : Fin 4 → ℤ, (∀ i, |v i| ≤ (radL (SequenceAverages.hS G.T) c.1.1 0 : ℤ)) →
+        LevGood (SequenceAverages.hS (M)) (M).mT (M).k (supportedConfigValue G.T (G.T.ef ⁻¹' ΩD)
+          (restrictSupport (RT) (G.T.ef ⁻¹' ΩD) (moveC oneC (aC (RT) • A₀)))) (ofs (initialFine (M) c) v) c.1.1)
     (hcrit : SupportedCriticalField (RT) hG (G.T.ef ⁻¹' ΩD)
       (restrictSupport (RT) (G.T.ef ⁻¹' ΩD) (moveC oneC (aC (RT) • A₀)))) :
     SupportedCriticalField (RT') hG (G.T'.ef ⁻¹' ΩD')
       (restrictSupport (RT') (G.T'.ef ⁻¹' ΩD')
         (moveC oneC (aC (RT') • G.τ.transportF1L (G.T.ef ⁻¹' ΩD) A₀))) := by
   refine G.supportedCritical_push hm hm' hmc hmc' Z Z' hΩ hΩX hmM hsm hsm' hm₁ hG ΩD ΩD' hWX hW' hrad hNbig hNbig'
-    _ _ (fun μ x hx => ?_) hcrit
-  have hx' : G.τ.map x ∈ bondsOf (G.T'.ef ⁻¹' ΩD') μ := hW' ▸ G.bondsOf_map hWX hx
+    _ _ (fun μ x hx => ?_) hg hcrit
+  have hx' : G.τ.map x ∈ bondsOf (G.T'.ef ⁻¹' ΩD') (G.τ.σ μ) := hW' ▸ G.bondsOf_map hWX hx
   unfold supportedConfigValue
-  rw [dif_pos (show (μ, G.τ.map x) ∈ supportBondSet G.T' (G.T'.ef ⁻¹' ΩD') from hx'),
+  rw [dif_pos (show (G.τ.σ μ, G.τ.map x) ∈ supportBondSet G.T' (G.T'.ef ⁻¹' ΩD') from hx'),
     dif_pos (show (μ, x) ∈ supportBondSet G.T (G.T.ef ⁻¹' ΩD) from hx)]
-  have hv : (aC (RT') • G.τ.transportF1L (G.T.ef ⁻¹' ΩD) A₀) μ (G.τ.map x) = (aC (RT) • A₀) μ x := by
+  have hv : (aC (RT') • G.τ.transportF1L (G.T.ef ⁻¹' ΩD) A₀) (G.τ.σ μ) (G.τ.map x) = (aC (RT) • A₀) μ x := by
     rw [Pi.smul_apply, Pi.smul_apply, Pi.smul_apply, Pi.smul_apply, GridMap.transportF1L_apply,
       G.τ.transportL_map_mem _ (hWX hx.1) hx.1]
     exact congrArg (· • A₀ μ x) G.aC_eq
-  show expU (Complex.I • (aC (RT') • G.τ.transportF1L (G.T.ef ⁻¹' ΩD) A₀) μ (G.τ.map x)) *
-      (oneC : Config N (SequenceAverages.N0 G.T')) μ (G.τ.map x) =
+  show expU (Complex.I • (aC (RT') • G.τ.transportF1L (G.T.ef ⁻¹' ΩD) A₀) (G.τ.σ μ) (G.τ.map x)) *
+      (oneC : Config N (SequenceAverages.N0 G.T')) (G.τ.σ μ) (G.τ.map x) =
     expU (Complex.I • (aC (RT) • A₀) μ x) * (oneC : Config N (SequenceAverages.N0 G.T)) μ x
   rw [hv]
   rfl

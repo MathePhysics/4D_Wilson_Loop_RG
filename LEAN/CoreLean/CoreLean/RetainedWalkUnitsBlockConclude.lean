@@ -1,4 +1,8 @@
-import CoreLean.RetainedWalkUnitsBlockFactorsL2
+module
+
+public import CoreLean.RetainedWalkUnitsBlockFactorsL2
+
+@[expose] public section
 
 /-! The nine scalar block estimates at the common walk coefficient. -/
 namespace CoreLean.WalkLocal

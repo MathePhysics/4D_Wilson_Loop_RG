@@ -1,8 +1,12 @@
-import CoreLean.WilsonLoop.Core.CoordinateSetting
-import CoreLean.WilsonLoop.Core.UnitAverageReal
-import CoreLean.WilsonLoop.Core.UnitAverageEstimates
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.FiniteDimensional.Basic
-import CoreLean.WilsonLoop.GaugeGroup.LieSpace
+module
+
+public import CoreLean.WilsonLoop.Core.CoordinateSetting
+public import CoreLean.WilsonLoop.Core.UnitAverageReal
+public import CoreLean.WilsonLoop.Core.UnitAverageEstimates
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.FiniteDimensional.Basic
+public import CoreLean.WilsonLoop.GaugeGroup.LieSpace
+
+@[expose] public section
 
 /-!
 # A real invertible average on the unit lattice, and a real setting of the coordinates

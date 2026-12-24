@@ -1,4 +1,8 @@
-import CoreLean.CubeObjects
+module
+
+public import CoreLean.CubeObjects
+
+@[expose] public section
 
 /-! # `prop:cube-gauge`, CG6a: clause (i) from the identity `(𝐔₀^u)^ĝ = W`
 

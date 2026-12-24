@@ -1,5 +1,9 @@
-import Mathlib.Data.Fintype.BigOperators
-import Mathlib.Data.Fintype.Pi
+module
+
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Data.Fintype.Pi
+
+@[expose] public section
 
 /-!
 # Sums over the functions which agree with a given one away from a point

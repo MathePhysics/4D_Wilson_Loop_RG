@@ -1,8 +1,12 @@
-import CoreLean.RemVgQuadratic
-import CoreLean.RemCubeBound
-import CoreLean.RemVScaling
-import CoreLean.RemVgBoundLe
-import CoreLean.RemCountCubes
+module
+
+public import CoreLean.RemVgQuadratic
+public import CoreLean.RemCubeBound
+public import CoreLean.RemVScaling
+public import CoreLean.RemVgBoundLe
+public import CoreLean.RemCountCubes
+
+@[expose] public section
 
 /-! # `lem:remainder-local`(iii) for `𝐕_g(Y)` at a quadruple
 

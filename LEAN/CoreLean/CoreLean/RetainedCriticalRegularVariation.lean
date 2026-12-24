@@ -1,5 +1,9 @@
-import CoreLean.RetainedCriticalRegularCube
-import CoreLean.RetainedSupportGeometry
+module
+
+public import CoreLean.RetainedCriticalRegularCube
+public import CoreLean.RetainedSupportGeometry
+
+@[expose] public section
 
 /-! The pushforward of a finitely supported covering variation and its
 pairing with the periodically lifted current. -/

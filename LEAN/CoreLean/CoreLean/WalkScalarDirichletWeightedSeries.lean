@@ -1,7 +1,11 @@
-import CoreLean.WalkScalarDirichletKernel
-import CoreLean.SFDirichletExist
-import CoreLean.WalkGRemainder
-import CoreLean.NeumannSeries
+module
+
+public import CoreLean.WalkScalarDirichletKernel
+public import CoreLean.SFDirichletExist
+public import CoreLean.WalkGRemainder
+public import CoreLean.NeumannSeries
+
+@[expose] public section
 
 /-! The exponential source profile persists through the scalar
 Dirichlet Neumann series. -/

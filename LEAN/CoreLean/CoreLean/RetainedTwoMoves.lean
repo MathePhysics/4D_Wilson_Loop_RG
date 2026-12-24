@@ -1,5 +1,9 @@
-import CoreLean.RetainedComparisonSegment
-import CoreLean.RetainedAdmissiblePairComplete
+module
+
+public import CoreLean.RetainedComparisonSegment
+public import CoreLean.RetainedAdmissiblePairComplete
+
+@[expose] public section
 
 /-! The relative fluctuation and gauge connecting two background moves. -/
 

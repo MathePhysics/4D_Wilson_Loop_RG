@@ -1,5 +1,9 @@
-import CoreLean.RemRowsQuad
-import CoreLean.RemJacSmall
+module
+
+public import CoreLean.RemRowsQuad
+public import CoreLean.RemJacSmall
+
+@[expose] public section
 
 /-! # The Jacobian terms `J_b` at the quadruples of a family
 

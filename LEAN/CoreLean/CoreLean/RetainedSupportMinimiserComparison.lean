@@ -1,7 +1,11 @@
-import CoreLean.RetainedSupportAxialLocality
-import CoreLean.RetainedSupportComparison
-import CoreLean.RetainedSupportMovedMinimiser
-import CoreLean.RetainedSupportAscent
+module
+
+public import CoreLean.RetainedSupportAxialLocality
+public import CoreLean.RetainedSupportComparison
+public import CoreLean.RetainedSupportMovedMinimiser
+public import CoreLean.RetainedSupportAscent
+
+@[expose] public section
 
 /-! Comparison of nested minimisers using the physical supported move. -/
 

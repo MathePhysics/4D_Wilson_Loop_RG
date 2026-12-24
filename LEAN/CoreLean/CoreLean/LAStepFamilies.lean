@@ -1,7 +1,11 @@
-import CoreLean.ParamFinalJ
-import CoreLean.CubeRepCharts
-import CoreLean.RetainedPropagatorCorollary
-import CoreLean.LAStepChart
+module
+
+public import CoreLean.ParamFinalJ
+public import CoreLean.CubeRepCharts
+public import CoreLean.RetainedPropagatorCorollary
+public import CoreLean.LAStepChart
+
+@[expose] public section
 
 /-! # The families of `prop:parameter-field` at the walk sequence of a step
 

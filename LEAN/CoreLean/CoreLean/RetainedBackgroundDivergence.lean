@@ -1,4 +1,8 @@
-import CoreLean.RetainedLandauGaugeSecondOrder
+module
+
+public import CoreLean.RetainedLandauGaugeSecondOrder
+
+@[expose] public section
 
 /-! The whole-torus Landau condition in the weighted second-order estimate. -/
 namespace CoreLean.RetainedVariational

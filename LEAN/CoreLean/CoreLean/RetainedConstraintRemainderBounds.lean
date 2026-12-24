@@ -1,6 +1,10 @@
-import CoreLean.RetainedConstraintRemainderKernel
-import CoreLean.RetainedConstraintRemainderTaylor
-import CoreLean.RetainedConstraintRemainderTranspose
+module
+
+public import CoreLean.RetainedConstraintRemainderKernel
+public import CoreLean.RetainedConstraintRemainderTaylor
+public import CoreLean.RetainedConstraintRemainderTranspose
+
+@[expose] public section
 
 /-! Passage from the local bonding charts to the retained weighted estimates. -/
 

@@ -8,8 +8,12 @@ blocks of `Y` (`hmul_blkI_of_nrmB`).
 
 * `hmul_blkI_of_nrmB`; `projV_BB` (the outputs in `□`), `projVout_BB` (the outputs outside `□`, `𝒟Pg`).
 -/
-import CoreLean.WalkVFacG3
-import CoreLean.WalkProjIIIOut
+module
+
+public import CoreLean.WalkVFacG3
+public import CoreLean.WalkProjIIIOut
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

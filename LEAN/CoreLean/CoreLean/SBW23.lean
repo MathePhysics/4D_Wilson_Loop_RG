@@ -1,4 +1,8 @@
-import CoreLean.SBW22
+module
+
+public import CoreLean.SBW22
+
+@[expose] public section
 
 /-! # `lem:scalar-block-inverse-walks`: `Z_□w` vanishes away from `□̃⁶`
 
@@ -87,7 +91,7 @@ theorem Zq_vanish_far [NeZero N] (he : 1 ≤ e) {q : Cube S hM hR} (hq : (toDoma
     intro z hzB
     refine hw z fun hzC => hx ?_
     have hbz : bc S.toDomSeq z = bc S.toDomSeq x := (sc_mem_blk S.toDomSeq hy hzB).2
-    have h5 := cubeD_ball hme heM hD he hq hzC (bc S.toDomSeq z) (by rw [dinf_self'']; positivity)
+    have h5 := cubeD_ball hme heM hD he hq hzC (bc S.toDomSeq z) (by rw [dinf_self'']; exact Nat.zero_le _)
     rw [hbz] at h5
     exact tcube_mono S q.1 _ (by norm_num : 5 ≤ 6) h5
   have hav : avgW S.toDomSeq (Wf S U) (bc S.toDomSeq x) w = 0 := by

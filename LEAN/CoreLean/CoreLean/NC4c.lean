@@ -1,4 +1,8 @@
-import CoreLean.NC4b
+module
+
+public import CoreLean.NC4b
+
+@[expose] public section
 
 /-! # `lem:near-cancellation`, Step 4 (part 3): the expansion of `N`
 

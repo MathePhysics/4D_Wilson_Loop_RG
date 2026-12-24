@@ -1,5 +1,16 @@
-import CoreLean.LAIIF20
-import CoreLean.LAIIF10
+module
+
+public import CoreLean.LAA2Holo
+public import CoreLean.LAConsTermLocal
+public import CoreLean.LACubeTQTransport
+public import CoreLean.LAStepTerms
+public import CoreLean.LAVpairSplit
+public import CoreLean.LAConsGoodBg
+public import CoreLean.LAConsZero
+public import CoreLean.LACritDefs
+public import CoreLean.LAIIF10
+
+@[expose] public section
 
 /-! # The transported critical data
 
@@ -34,7 +45,7 @@ variable (G : WGrid)
 
 /-- The transported configuration: `C(x)` at `τ(x)` for `x ∈ X̂`, `1` elsewhere. -/
 def cfgT (C : Config N (SequenceAverages.N0 G.T)) : Config N (SequenceAverages.N0 G.T') :=
-  fun μ => G.τ.transport G.X 1 (C μ)
+  fun μ => G.τ.transport G.X 1 (C (G.τ.σ.symm μ))
 
 /-- The transported transformation: `w(x)` at `τ(x)` for `x ∈ X̂`, `1` elsewhere. -/
 def unitT (w : Site (SequenceAverages.N0 G.T) → Matˣ) : Site (SequenceAverages.N0 G.T') → Matˣ :=
@@ -44,8 +55,10 @@ variable {G}
 
 omit [NeZero N] in
 lemma cfgT_map (C : Config N (SequenceAverages.N0 G.T)) {x : Site (SequenceAverages.N0 G.T)} (hx : x ∈ G.X)
-    (μ : Fin 4) : G.cfgT C μ (G.τ.map x) = C μ x :=
-  G.τ.transport_map 1 (C μ) hx hx
+    (μ : Fin 4) : G.cfgT C (G.τ.σ μ) (G.τ.map x) = C μ x := by
+  show G.τ.transport G.X 1 (C (G.τ.σ.symm (G.τ.σ μ))) (G.τ.map x) = C μ x
+  rw [Equiv.symm_apply_apply]
+  exact G.τ.transport_map 1 (C μ) hx hx
 
 omit [NeZero N] in
 lemma unitT_map (w : Site (SequenceAverages.N0 G.T) → Matˣ) {x : Site (SequenceAverages.N0 G.T)} (hx : x ∈ G.X) :
@@ -59,18 +72,20 @@ theorem cfgT_moveC (U₀ : Config N (SequenceAverages.N0 G.T)) (F : Form1 N (Seq
   funext μ y
   by_cases h : ∃ x, x ∈ G.X ∩ G.X ∧ G.τ.map x = y
   · obtain ⟨x, hx, rfl⟩ := h
-    show G.cfgT _ μ (G.τ.map x) = expU (Complex.I • (PairConcrete.aC G.T' • G.τ.transportF1 G.X F) μ (G.τ.map x)) *
-      G.cfgT U₀ μ (G.τ.map x)
+    obtain ⟨μ, rfl⟩ := G.τ.σ.surjective μ
+    show G.cfgT _ (G.τ.σ μ) (G.τ.map x) =
+      expU (Complex.I • (PairConcrete.aC G.T' • G.τ.transportF1 G.X F) (G.τ.σ μ) (G.τ.map x)) *
+        G.cfgT U₀ (G.τ.σ μ) (G.τ.map x)
     rw [cfgT_map _ hx.1, cfgT_map _ hx.1, Pi.smul_apply, Pi.smul_apply, transportF1_apply_map hx.1 hx.1, G.aC_eq]
     rfl
   · show G.τ.transport G.X 1 _ y = expU (Complex.I • (PairConcrete.aC G.T' • G.τ.transportF1 G.X F) μ y) *
-      G.τ.transport G.X 1 (U₀ μ) y
-    have e1 : G.τ.transport G.X 1 (AverageHolo.moveC U₀ (PairConcrete.aC G.T • F) μ) y = 1 := by
+      G.τ.transport G.X 1 (U₀ (G.τ.σ.symm μ)) y
+    have e1 : G.τ.transport G.X 1 (AverageHolo.moveC U₀ (PairConcrete.aC G.T • F) (G.τ.σ.symm μ)) y = 1 := by
       unfold GridMap.transport; rw [dif_neg h]
-    have e2 : G.τ.transport G.X 1 (U₀ μ) y = 1 := by
+    have e2 : G.τ.transport G.X 1 (U₀ (G.τ.σ.symm μ)) y = 1 := by
       unfold GridMap.transport; rw [dif_neg h]
     have e3 : G.τ.transportF1 G.X F μ y = 0 := by
-      show G.τ.transport G.X 0 (F μ) y = 0
+      show G.τ.transport G.X 0 (F (G.τ.σ.symm μ)) y = 0
       unfold GridMap.transport; rw [dif_neg h]
     rw [e1, e2, Pi.smul_apply, Pi.smul_apply, e3, smul_zero, smul_zero, mul_one]
     exact (expU_zero).symm
@@ -81,10 +96,10 @@ lemma current_cfgT_mem {Gg : GaugeGroup N} (hG : Gg.LieInput) (C : Config N (Seq
     (hC : ∀ μ x, x ∈ G.X → C μ x ∈ Gg.complexified) (μ : Fin 4) (y : Site (SequenceAverages.N0 G.T')) :
     current (PairConcrete.aC G.T') hG (G.cfgT C) μ y ∈ Gg.lieC := by
   refine current_mem (a := PairConcrete.aC G.T') hG (fun ν z => ?_) μ y
-  show G.τ.transport G.X 1 (C ν) z ∈ Gg.complexified
+  show G.τ.transport G.X 1 (C (G.τ.σ.symm ν)) z ∈ Gg.complexified
   unfold GridMap.transport
   split_ifs with h
-  · exact hC ν _ h.choose_spec.1.1
+  · exact hC _ _ h.choose_spec.1.1
   · exact Gg.complexified.one_mem
 
 /-- The transports `T_t = w_t⁻¹W'` of the second setting. -/

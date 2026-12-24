@@ -1,6 +1,10 @@
-import CoreLean.LARepFamily
-import CoreLean.LAPairGeom
-import CoreLean.LocalUnitsProof
+module
+
+public import CoreLean.LAPairGeom
+public import CoreLean.LocalUnitsProof
+public import CoreLean.LARepFamily
+
+@[expose] public section
 
 /-! # The restrictions of a holomorphic family of pairs to the domains of the terms
 

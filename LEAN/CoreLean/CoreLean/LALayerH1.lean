@@ -1,11 +1,8 @@
-import CoreLean.LALayerCrit
-import CoreLean.LACritCubeData
-import CoreLean.LAIIFC23
-import CoreLean.LAIIFC9
-import CoreLean.LAIII23
-import CoreLean.LAPairKf3
-import CoreLean.LAIIFC28
-import CoreLean.LADirectCut
+module
+
+public import CoreLean.LALayerCrit
+
+@[expose] public section
 
 /-! BALABAN_CORE.tex, `prop:localised-action`(vi), "the holomorphy … as in (ii)": the constituents of the first two kinds of
 the potential of a layer pair, at the step. Along a holomorphic family of pairs `r(t)` on `Y` with the data `(U, A'(t), K(t),
@@ -243,7 +240,7 @@ theorem layer_h1 {m₁ R₁ : ℕ} (hSize : 2 ≤ R₁ * R₀.L ^ m₁) (hBox : 
       (Filter.eventually_of_mem (hVp.mem_nhds he) hrep) (analyticAt_pi_iff.1 hA1')
     refine cutSecond_coords_differentiableAt 𝒢.S (fun e' : Ep × 𝒢.Fld => restrictPairTo 𝒢.S Yc X (restrictPairTo 𝒢.S Y Yc (rf e'.1)))
       (fun b => ((hV1 b.val.1 b.val.2).comp analyticAt_fst).differentiableAt (x := e)) fun b hb => ?_
-    have hb' := isInteriorBond_mono 𝒢.S (show fineSet 𝒢.S X ⊆ fineSet 𝒢.S Yc from fun y hy => hXY hy) hb
+    have hb' := CoreLean.RetainedSmallField.interior_mono 𝒢.S (show fineSet 𝒢.S X ⊆ fineSet 𝒢.S Yc from fun y hy => hXY hy) hb
     have hK' : ∀ μ ν x, AnalyticAt ℂ (fun t => Kf t μ ν x) e.1 := fun μ ν x =>
       (analyticAt_pi_iff.1 ((analyticAt_pi_iff.1 ((analyticAt_pi_iff.1 hK1') μ)) ν)) x
     have hψ' : ∀ x, AnalyticAt ℂ (fun t => ψf t x) e.1 := fun x => (analyticAt_pi_iff.1 hψ1') x

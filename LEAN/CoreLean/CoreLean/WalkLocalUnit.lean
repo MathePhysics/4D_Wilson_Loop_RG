@@ -7,9 +7,13 @@ of the local sequence only see the links there (`Qpseq_local'`, `Mop_local`), an
 
 * `regOn_of_reg`, `local_ckern_unit`.
 -/
-import CoreLean.TacticBase
-import CoreLean.WalkLocalC
-import CoreLean.SFGaugeOps
+module
+
+public import CoreLean.TacticBase
+public import CoreLean.WalkLocalC
+public import CoreLean.SFGaugeOps
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

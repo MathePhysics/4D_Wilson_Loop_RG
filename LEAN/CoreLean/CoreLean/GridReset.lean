@@ -1,5 +1,9 @@
-import CoreLean.GridTW
-import CoreLean.VW4f1
+module
+
+public import CoreLean.VW4f1
+public import CoreLean.GridHess
+
+@[expose] public section
 
 /-! # Families evaluated at the reset quadruple under grid maps
 
@@ -62,7 +66,7 @@ theorem famTransport_reset {E₁ E₂ E₁' E₂' : Type*} [NormedAddCommGroup E
       (fun ι Φ => K' ι Φ.reset) := by
   obtain ⟨e, he⟩ := h
   exact ⟨e, fun ι => ⟨(he ι).1, fun Φ Φ' hΦ hE f =>
-    (he ι).2 Φ.reset Φ'.reset (hadm _ _ hΦ) (G.eqOn_reset hE) f⟩⟩
+    (he ι).2 Φ.reset Φ'.reset (hadm _ _ hΦ) ⟨G.eqOn_reset hE.1, hE.2⟩ f⟩⟩
 
 end WGrid
 

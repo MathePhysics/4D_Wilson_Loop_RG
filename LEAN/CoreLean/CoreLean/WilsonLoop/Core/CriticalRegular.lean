@@ -1,5 +1,9 @@
-import CoreLean.CriticalRegularArith
-import CoreLean.WilsonLoop.Core.SupportedTheorems
+module
+
+public import CoreLean.CriticalRegularArith
+public import CoreLean.WilsonLoop.Core.SupportedTheorems
+
+@[expose] public section
 
 /-!
 # The bound of a critical configuration — `lem:critical-regular` of the Core

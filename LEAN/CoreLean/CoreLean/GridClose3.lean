@@ -1,4 +1,9 @@
-import CoreLean.GridClose2
+module
+
+public import CoreLean.GridX0
+public import CoreLean.GridLG
+
+@[expose] public section
 
 /-! # The integrals over `x`: integrability from continuity
 

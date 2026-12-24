@@ -1,4 +1,8 @@
-import CoreLean.NC3
+module
+
+public import CoreLean.NC3
+
+@[expose] public section
 
 /-! # `lem:near-cancellation`, Step 4 (part 1): the staircase bounds
 

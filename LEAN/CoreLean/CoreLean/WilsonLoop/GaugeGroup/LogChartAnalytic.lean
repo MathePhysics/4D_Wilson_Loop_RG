@@ -1,5 +1,9 @@
-import CoreLean.ChartLog
-import CoreLean.WilsonLoop.GaugeGroup.LieSpace
+module
+
+public import CoreLean.ChartLog
+public import CoreLean.WilsonLoop.GaugeGroup.LieSpace
+
+@[expose] public section
 
 /-!
 # The logarithm `(1/i) log` of the gauge group is analytic near `1`

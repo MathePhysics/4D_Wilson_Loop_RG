@@ -1,7 +1,11 @@
-import CoreLean.GWK4
-import CoreLean.GWG1
-import CoreLean.LocalUnitsHoloV2
-import CoreLean.LocalUnitsCov
+module
+
+public import CoreLean.GWK4
+public import CoreLean.GWG1
+public import CoreLean.LocalUnitsHoloV2
+public import CoreLean.LocalUnitsCov
+
+@[expose] public section
 
 /-! # `lem:g-walks`: (W2) of `K(h_□)G_□h_□`, and terms of one cube local on `□̃^{r+9}`
 

@@ -1,7 +1,11 @@
-import CoreLean.RetainedCriticalSliceLift
-import CoreLean.RetainedLandauGaugeCorrectionAtZero
-import CoreLean.RetainedLandauGaugeConstraintFactory
-import CoreLean.RetainedVariationalNeighbourhood
+module
+
+public import CoreLean.RetainedCriticalSliceLift
+public import CoreLean.RetainedLandauGaugeCorrectionAtZero
+public import CoreLean.RetainedLandauGaugeConstraintFactory
+public import CoreLean.RetainedVariationalNeighbourhood
+
+@[expose] public section
 
 /-! A nearby configuration in the physical fibre has a convergent
 Landau representative with the same action and data. -/

@@ -1,4 +1,8 @@
-import CoreLean.P3B5
+module
+
+public import CoreLean.P3B5
+
+@[expose] public section
 
 /-! # `lem:layer-pair`(i), P3B6: the localised sequence carries the charts
 

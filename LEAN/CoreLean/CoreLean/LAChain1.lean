@@ -1,5 +1,10 @@
-import CoreLean.LAWpp2
-import CoreLean.LayerPairMainStatement
+module
+
+public import CoreLean.LayerPairMainStatement
+public import CoreLean.LAWpp2
+public import CoreLean.P3B24c
+
+@[expose] public section
 
 /-! # The transport `W(y, x)` along the chain of a site under a grid map
 
@@ -97,19 +102,20 @@ local notation "A'" => retainedBaseReblock (minimalSeq G.T' m₁ mc Z' m hm' hmc
   (retained_base_cells hm₁)
 
 /-- **One step up the chain under the grid map**: for corresponding sites `y`, `y'` of the level `j < m` whose fine
-sites lie at an offset `w` from `x`, `|w| ≤ (2h + 1)^j`, the fine sites of the parents lie at an offset `w'` from `x`,
+sites lie at an offset `w` from `x`, `|w| ≤ (2h + 1)^j`, for `σ = 1` or the average good at the parent, the fine sites of the parents lie at an offset `w'` from `x`,
 `|w'| ≤ (2h + 1)^(j + 1)`, and correspond, and the transports from the parents agree. -/
 theorem chainStep_map [NeZero N] (hmM : m ≤ G.T.mM + G.n + 1)
     (U : Config N (SequenceAverages.N0 (A))) (U' : Config N (SequenceAverages.N0 (A')))
     (x : Site (SequenceAverages.N0 G.T)) (R : ℕ)
     (hbox : ∀ w : Fin 4 → ℤ, (∀ i, |w i| ≤ (R : ℤ)) →
-      ofs x w ∈ G.X ∧ ∀ ν, U' ν (G.τ.map (ofs x w)) = U ν (ofs x w))
+      ofs x w ∈ G.X ∧ ∀ ν, U' (G.τ.σ ν) (G.τ.map (ofs x w)) = U ν (ofs x w))
     (hRN : 2 * (R : ℤ) < (SequenceAverages.N0 G.T : ℤ)) (hRN' : 2 * (R : ℤ) < (SequenceAverages.N0 G.T' : ℤ))
     {j : ℕ} (hjm : j < m)
     (hRj : (((2 * hS (A) + 1) ^ (j + 1) : ℕ) : ℤ) + (radL (hS (A)) j (4 * hS (A) + 1) : ℤ) ≤ (R : ℤ))
     (y : Site (nn (hS (A)) (A).mT (A).k j)) (y' : Site (nn (hS (A')) (A').mT (A').k j)) (w : Fin 4 → ℤ)
     (hyw : upN (hS (A)) (A).mT (A).k j y = ofs x w) (hwb : ∀ i, |w i| ≤ (((2 * hS (A) + 1) ^ j : ℕ) : ℤ))
-    (hyy' : upN (hS (A')) (A').mT (A').k j y' = G.τ.map (upN (hS (A)) (A).mT (A).k j y)) :
+    (hyy' : upN (hS (A')) (A').mT (A').k j y' = G.τ.map (upN (hS (A)) (A).mT (A).k j y))
+    (hg : G.τ.σ = 1 ∨ GoodAt (averaged (A) U j) (up (hS (A)) (A).mT (A).k j (parent (A) j y)) (hS (A))) :
     ∃ w' : Fin 4 → ℤ, (∀ i, |w' i| ≤ (((2 * hS (A) + 1) ^ (j + 1) : ℕ) : ℤ)) ∧
       upN (hS (A)) (A).mT (A).k (j + 1) (parent (A) j y) = ofs x w' ∧
       upN (hS (A')) (A').mT (A').k (j + 1) (parent (A') j y') =
@@ -127,25 +133,27 @@ theorem chainStep_map [NeZero N] (hmM : m ≤ G.T.mM + G.n + 1)
   have hxX : x ∈ G.X := by
     have hb := (hbox 0 fun i => by rw [Pi.zero_apply, abs_zero]; exact hR0).1
     rwa [GridMaps.ofs_zero] at hb
-  have hmapw : ∀ w : Fin 4 → ℤ, (∀ i, |w i| ≤ (R : ℤ)) → G.τ.map (ofs x w) = ofs (G.τ.map x) w :=
+  have hmapw : ∀ w : Fin 4 → ℤ, (∀ i, |w i| ≤ (R : ℤ)) → G.τ.map (ofs x w) = ofs (G.τ.map x) (w ∘ G.τ.σ.symm) :=
     fun w hw => G.τ.map_ofs hxX (hbox w hw).1 (hsmall w hw).1 (hsmall w hw).2
   -- configurations agreeing about a site at an offset `w₀` from `x`
   have hagree : ∀ (w₀ : Fin 4 → ℤ) (r : ℕ), (∀ i, |w₀ i| + (r : ℤ) ≤ (R : ℤ)) →
-      AgreeOn U U' (ofs x w₀) (G.τ.map (ofs x w₀)) r := by
+      AgreeP G.τ.σ U U' (ofs x w₀) (G.τ.map (ofs x w₀)) r := by
     intro w₀ r hw
     have hr0 : (0 : ℤ) ≤ (r : ℤ) := Int.natCast_nonneg _
     have hw0 : ∀ i, |w₀ i| ≤ (R : ℤ) := fun i => by have := hw i; linarith only [this, hr0]
     have hw00 := hw 0
     have ha00 := abs_nonneg (w₀ 0)
-    refine G.τ.agreeOn_of_box (hbox w₀ hw0).1 (fun u hu => ?_) (by linarith only [hw00, ha00, hRN])
-      (by linarith only [hw00, ha00, hRN'])
-    rw [ofs_ofs]
-    refine hbox (w₀ + u) fun i => ?_
-    rw [Pi.add_apply]
-    have := abs_add_le (w₀ i) (u i)
-    have := hw i
-    have := hu i
-    omega
+    intro u hu ν
+    have hb := hbox (w₀ + u) fun i => by
+      rw [Pi.add_apply]
+      have := abs_add_le (w₀ i) (u i)
+      have := hw i
+      have := hu i
+      omega
+    rw [← ofs_ofs] at hb
+    have e := G.τ.map_ofs (hbox w₀ hw0).1 hb.1 (fun i => by have := hu i; linarith only [this, hw00, ha00, hRN])
+      (fun i => by have := hu i; linarith only [this, hw00, ha00, hRN'])
+    exact (congrArg (U' (G.τ.σ ν)) e.symm).trans ((hb.2 ν).trans (congrArg (U ν) (ofs_ofs x w₀ u).symm))
   have hjk : j < (A).k := by omega
   have hjk' : j < (A').k := by rw [hk]; exact hjk
   -- the parent of `y` and the offset of `y` in its block
@@ -195,9 +203,9 @@ theorem chainStep_map [NeZero N] (hmM : m ≤ G.T.mM + G.n + 1)
     omega
   -- the image of the fine site of the parent
   have hτs : G.τ.map (upN (hS (A)) (A).mT (A).k (j + 1) z) =
-      ofs (upN (hS (A')) (A').mT (A').k j y') (-o) := by
+      ofs (upN (hS (A')) (A').mT (A').k j y') ((-o) ∘ G.τ.σ.symm) := by
     rw [hyy', hyw, hs, hmapw _ hwoR, hmapw _ hwR, sub_eq_add_neg]
-    exact (ofs_ofs (G.τ.map x) w (-o)).symm
+    exact (ofs_ofs (G.τ.map x) (w ∘ G.τ.σ.symm) ((-o) ∘ G.τ.σ.symm)).symm
   have hlat : InLat G.T.L (j + 1) (ofs x (w - o)) := by
     rw [← hs]; exact GridMaps.inLat_upN (A) (by omega) z
   have hlat' : InLat G.T'.L (j + 1) (G.τ.map (upN (hS (A)) (A).mT (A).k (j + 1) z)) := by
@@ -208,16 +216,17 @@ theorem chainStep_map [NeZero N] (hmM : m ≤ G.T.mM + G.n + 1)
   have hupz' : upN (hS (A')) (A').mT (A').k (j + 1) z' = G.τ.map (upN (hS (A)) (A).mT (A).k (j + 1) z) :=
     upN_crd (A') (j + 1) (by omega) _ hlat'
   -- `y'` is the child of `z'` at the offset of `y`
-  set q' : Pts (hS (A')) := cast (congrArg Pts hhh.symm) q with hq'def
-  have hoff' : offP (hS (A')) q' = offP (hS (A)) q := offP_cast hhh.symm q
+  set q' : Pts (hS (A')) := cast (congrArg Pts hhh).symm ((dirP G.τ.σ).ptsP q) with hq'def
+  have hoff' : offP (hS (A')) q' = offP (hS (A)) q ∘ G.τ.σ.symm :=
+    (offP_cast hhh.symm _).trans (((dirP G.τ.σ).offP_ptsP q).trans (dirP_intP _ _))
   have hy' : y' = ofs (up (hS (A')) (A').mT (A').k j z') (offP (hS (A')) q') := by
     refine PairTerms.upN_inj (S := A') hjk'.le ?_
     rw [upN_ofs _ _ _ j hjk'.le]
     show _ = ofs (upN (hS (A')) (A').mT (A').k (j + 1) z') _
     rw [hupz', hτs, ofs_ofs, hoff']
-    have e : (fun σ => (((2 * hS (A') + 1) ^ j : ℕ) : ℤ) * offP (hS (A)) q σ) = o := by
-      funext σ; rw [hhh]
-    rw [e, neg_add_cancel, GridMaps.ofs_zero]
+    have e : (fun σ => (((2 * hS (A') + 1) ^ j : ℕ) : ℤ) * (offP (hS (A)) q ∘ G.τ.σ.symm) σ) = o ∘ G.τ.σ.symm := by
+      funext σ; rw [hhh]; rfl
+    rw [e, show (-o) ∘ G.τ.σ.symm + o ∘ G.τ.σ.symm = 0 from funext fun i => neg_add_cancel _, GridMaps.ofs_zero]
   have hpar' : parent (A') j y' = z' := by rw [hy']; exact parent_of_child (A') hjk' z' _ (offP_inM _ _)
   have hpc' : parentCoordinate (A') j y' = q' := by rw [hy']; exact parentCoordinate_child (A') hjk' z' q'
   refine ⟨w - o, hwo, hs, by rw [hpar']; exact hupz', ?_⟩
@@ -226,19 +235,15 @@ theorem chainStep_map [NeZero N] (hmM : m ≤ G.T.mM + G.n + 1)
       (parentCoordinate (A') j y') =
     blockTransport .mean (averaged (A) U j) (up (hS (A)) (A).mT (A).k j z) (hS (A)) q
   rw [hpar', hpc']
-  have hfine : AgreeOn U U' (upN (hS (A)) (A).mT (A).k j (up (hS (A)) (A).mT (A).k j z))
+  have hfine : AgreeP G.τ.σ U U' (upN (hS (A)) (A).mT (A).k j (up (hS (A)) (A).mT (A).k j z))
       (upN (hS (A')) (A').mT (A').k j (up (hS (A')) (A').mT (A').k j z')) (radL (hS (A)) j (4 * (hS (A)) + 1)) := by
-    show AgreeOn U U' (upN (hS (A)) (A).mT (A).k (j + 1) z) (upN (hS (A')) (A').mT (A').k (j + 1) z') _
+    show AgreeP G.τ.σ U U' (upN (hS (A)) (A).mT (A).k (j + 1) z) (upN (hS (A')) (A').mT (A').k (j + 1) z') _
     rw [hupz', hs]
     exact hagree _ _ fun i => by have := hwo i; omega
-  have hM := Mpow_agree₂ (hS (A)) (hS (A')) hhh (fun _ => True)
+  have hM := Mpow_agreeP₂ (σ := G.τ.σ) (hS (A)) (hS (A')) hhh (fun _ => True)
     (fun W : (Matrix (Fin N) (Fin N) ℂ)ˣ => LogM (W : Matrix (Fin N) (Fin N) ℂ)) U U' j (by omega) (by omega)
     _ _ (4 * hS (A) + 1) hfine
-  have ht := trans_agree₂ (hS (A)) (hS (A')) hhh hM le_rfl q'
-  show trans (averaged (A') U' j) _ (hS (A')) q' = trans (averaged (A) U j) _ (hS (A)) q
-  refine ht.trans ?_
-  rw [hq'def, cast_cast, cast_eq]
-  rfl
+  exact trans_agreeP₂ (hS (A)) (hS (A')) hhh hM le_rfl hg q
 
 include hm₁ in
 /-- **The transport `W(y, x)` of corresponding minimal sequences is carried by the grid map**: for configurations
@@ -252,11 +257,12 @@ theorem blockChainTransport_map [NeZero N]
     (U : Config N (SequenceAverages.N0 (M))) (U' : Config N (SequenceAverages.N0 (M')))
     (x : Site (SequenceAverages.N0 G.T)) (R : ℕ)
     (hbox : ∀ w : Fin 4 → ℤ, (∀ i, |w i| ≤ (R : ℤ)) →
-      ofs x w ∈ G.X ∧ ∀ ν, U' ν (G.τ.map (ofs x w)) = U ν (ofs x w))
+      ofs x w ∈ G.X ∧ ∀ ν, U' (G.τ.σ ν) (G.τ.map (ofs x w)) = U ν (ofs x w))
     (hRm : (((2 * hS G.T + 1) ^ m : ℕ) : ℤ) ≤ (R : ℤ))
     (hRchain : ∀ j < m, (((2 * hS G.T + 1) ^ (j + 1) : ℕ) : ℤ) +
       (radL (hS G.T) j (4 * hS G.T + 1) : ℤ) ≤ (R : ℤ))
-    (hRN : 2 * (R : ℤ) < (SequenceAverages.N0 G.T : ℤ)) (hRN' : 2 * (R : ℤ) < (SequenceAverages.N0 G.T' : ℤ)) :
+    (hRN : 2 * (R : ℤ) < (SequenceAverages.N0 G.T : ℤ)) (hRN' : 2 * (R : ℤ) < (SequenceAverages.N0 G.T' : ℤ))
+    (hg : G.τ.σ = 1 ∨ AxGood (A) U) :
     blockChainTransport (M') U' (G.τ.map x) = blockChainTransport (M) U x := by
   refine ((reblock_blockChainTransport (M') hm₁ (retained_base_cells hm₁) U' (G.τ.map x)).symm.trans ?_).trans
     (reblock_blockChainTransport (M) hm₁ (retained_base_cells hm₁) U x)
@@ -274,7 +280,7 @@ theorem blockChainTransport_map [NeZero N]
     rw [minimalSeq_Ω_of_lt hm hmc (by omega)] at hcΩ
     exact hcΩ
   -- up the chain: corresponding sites and equal transports
-  have gen : ∀ r, r ≤ m → ∀ (hr : 0 + r ≤ (A).k) (hr' : 0 + r ≤ (A').k), ∃ w : Fin 4 → ℤ,
+  have gen : ∀ r, 0 + r ≤ (determiningBlockOfFine (A) x).val.1 → ∀ (hr : 0 + r ≤ (A).k) (hr' : 0 + r ≤ (A').k), ∃ w : Fin 4 → ℤ,
       (∀ i, |w i| ≤ (((2 * hS (A) + 1) ^ (0 + r) : ℕ) : ℤ)) ∧
       upN (hS (A)) (A).mT (A).k (0 + r) (chainSite (A) 0 x r) = ofs x w ∧
       upN (hS (A')) (A').mT (A').k (0 + r) (chainSite (A') 0 (G.τ.map x) r) =
@@ -291,12 +297,13 @@ theorem blockChainTransport_map [NeZero N]
       obtain ⟨w, hwb, hyw, hyy', hct⟩ := ih (by omega) (by omega) (by omega)
       obtain ⟨w', hw', h1, h2, h3⟩ := G.chainStep_map hm hm' hmc hmc' Z Z' hm₁ hmM U U' x R hbox hRN hRN'
         (j := 0 + r) (by omega) (hRchain' _ (by omega)) (chainSite (A) 0 x r) (chainSite (A') 0 (G.τ.map x) r)
-        w hyw hwb hyy'
+        w hyw hwb hyy' (hg.imp_right fun h => h (determiningBlockOfFine (A) x) (0 + r) (by omega) _
+          (chainSite_mem_block (A) (determiningBlockOfFine (A) x) 0 x (mem_determiningBlockOfFine (A) x) (r + 1) hrm))
       refine ⟨w', hw', h1, h2, ?_⟩
       exact (chainTransport_succ_eq (A') U' 0 (G.τ.map x) r hr').trans
         ((congrArg₂ (· * ·) h3 hct).trans (chainTransport_succ_eq (A) U 0 x r hr).symm)
   unfold blockChainTransport
-  obtain ⟨-, -, -, -, hfin⟩ := gen _ hJm
+  obtain ⟨-, -, -, -, hfin⟩ := gen _ (Nat.zero_add _).le
     (by rw [Nat.zero_add]; exact (determiningBlockOfFine (A) x).property.1)
     (by rw [Nat.zero_add, hk]; exact (determiningBlockOfFine (A) x).property.1)
   exact (chainTransport_congr (A') .mean U' 0 (G.τ.map x) hJeq _ _).trans hfin

@@ -1,4 +1,8 @@
-import CoreLean.NC4d
+module
+
+public import CoreLean.NC4d
+
+@[expose] public section
 
 /-! # `lem:near-cancellation`, Step 4 (part 5): the transformed data at the bonds of `Q`
 

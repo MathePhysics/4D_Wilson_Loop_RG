@@ -1,5 +1,9 @@
-import CoreLean.WalkScalarDirichletL2Walk
-import CoreLean.WalkScalarDirichletTranspose
+module
+
+public import CoreLean.WalkScalarDirichletL2Walk
+public import CoreLean.WalkScalarDirichletTranspose
+
+@[expose] public section
 
 /-! Source-only Hilbert–Schmidt estimates for the reversed scalar walk. -/
 

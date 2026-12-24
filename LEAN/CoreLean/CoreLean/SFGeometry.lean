@@ -14,8 +14,12 @@ distance `d` of `def:distance` of the embedded points (`dF`).
 * `tilde_scale`, `tilde_dist` (the fact (b) of `prop:sf-bounds`): for `y' ∈ Γ_{j'}` the sites of `Δ̃(y')` have the
   scales `j' - 1`, `j'`, `j' + 1` and lie at a weighted distance of at most `4L` from `y'`.
 -/
-import CoreLean.SFDecaySeq
-import CoreLean.GlobalBounds
+module
+
+public import CoreLean.SFDecaySeq
+public import CoreLean.GlobalBounds
+
+@[expose] public section
 
 open Set MeasureTheory
 

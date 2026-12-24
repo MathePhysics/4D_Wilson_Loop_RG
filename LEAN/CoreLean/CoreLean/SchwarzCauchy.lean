@@ -12,8 +12,12 @@ the polydiscs of the core.
 * `cauchy_fderiv`: if `f` is holomorphic on `B(c, R)` and `‖f‖ ≤ K` there, then
   `‖Df(x)v‖ ≤ K‖v‖/(R - ‖x - c‖)` for `x ∈ B(c, R)`.
 -/
-import Mathlib.Analysis.Complex.Schwarz
-import Mathlib.Analysis.Complex.Liouville
+module
+
+public import Mathlib.Analysis.Complex.Schwarz
+public import Mathlib.Analysis.Complex.Liouville
+
+@[expose] public section
 
 open Metric Set Filter Asymptotics
 open scoped Topology

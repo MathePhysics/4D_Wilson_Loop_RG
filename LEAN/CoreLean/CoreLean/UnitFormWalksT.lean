@@ -1,8 +1,12 @@
-import CoreLean.UnitFormGammaFamily
-import CoreLean.UnitFormLong
-import CoreLean.UnitFormDomains
-import CoreLean.UnitFormSetting
-import CoreLean.UnitFormIndex
+module
+
+public import CoreLean.UnitFormGammaFamily
+public import CoreLean.UnitFormLong
+public import CoreLean.UnitFormDomains
+public import CoreLean.UnitFormSetting
+public import CoreLean.UnitFormIndex
+
+@[expose] public section
 
 /-! # `lem:unit-form-walks` (core l. 10673), on the torus: the statement
 

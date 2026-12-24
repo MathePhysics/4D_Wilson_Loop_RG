@@ -1,5 +1,9 @@
-import CoreLean.RetainedPairDiscGeometry
-import CoreLean.SFBlockDiff
+module
+
+public import CoreLean.RetainedPairDiscGeometry
+public import CoreLean.SFBlockDiff
+
+@[expose] public section
 
 /-! Transport and summation inputs for the theorems used on the pair disc. -/
 namespace CoreLean.WalkLocal

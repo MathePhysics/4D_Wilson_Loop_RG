@@ -1,7 +1,10 @@
-import CoreLean.LAIIF31
-import CoreLean.LACubeStep2
-import CoreLean.LAA2Final
-import CoreLean.LP4p
+module
+
+public import CoreLean.LP4p
+public import CoreLean.LACubeStep2
+public import CoreLean.LAIIF31
+
+@[expose] public section
 
 /-! # The transports of the charts of corresponding representatives
 
@@ -101,7 +104,9 @@ theorem chartTransport_grid [NeZero N] {Gg : GaugeGroup N} {hG : Gg.LieInput} {G
     (hZq' : G.τ.map '' fineSet G.T Z = fineSet G.T' Z') (q : PairOn (N := N) G.T Z) {α₀ α₁ : ℝ}
     (c : SpaceChoice hG G.S G.n Q G.hn hmc hRS (centreYc G.S G.n G.mw G.hmw G.hC Y) q α₀ α₁)
     (c' : SpaceChoice hG G.S' G.n Q' G.hn' hmc' hRS' (centreYc G.S' G.n G.mw G.hmw' G.hC' (Y.image G.cellMap))
-      (pairPush hZq hZq' q) α₀ α₁) :
+      (pairPush hZq hZq' q) α₀ α₁)
+    (hgA : G.τ.σ = 1 ∨ AxGood (retainedBaseReblock (minimalSeq G.T Q.P.m₁ Q.mc (centreYc G.S G.n G.mw G.hmw G.hC Y) (G.n + 1)
+      G.hjk (hmc.trans G.S.mM_le)) Q.P.m₁ Q.m₁_le (retained_base_cells Q.m₁_le)) (pairConfig G.T q)) :
     ∀ x ∈ G.X, G.transT (G.unitT c.chart.wB) (fun y => c'.chart.wB y * RetainedUnit.chartTransport G.S' G.n G.mw G.hmw'
         G.hC' Q' G.hn' hmc' hRS' (centreYc G.S' G.n G.mw G.hmw' G.hC' (Y.image G.cellMap)) c'.chart y) (G.τ.map x) =
       RetainedUnit.chartTransport G.S G.n G.mw G.hmw G.hC Q G.hn hmc hRS (centreYc G.S G.n G.mw G.hmw G.hC Y) c.chart x := by
@@ -181,7 +186,7 @@ theorem chartTransport_grid [NeZero N] {Gg : GaugeGroup N} {hG : Gg.LieInput} {G
       have h0 : (0 : ℤ) ≤ ((G.S.L ^ (G.S.mM + G.n) : ℕ) : ℤ) := Int.natCast_nonneg _
       linarith only [h1, h0]
     have hbox : ∀ w : Fin 4 → ℤ, (∀ i, |w i| ≤ (cubeR (SequenceAverages.hS G.T) G.n : ℤ)) →
-        ofs x w ∈ G.X ∧ ∀ ν, pairConfig G.T' (pairPush hZq hZq' q) ν (G.τ.map (ofs x w)) = pairConfig G.T q ν (ofs x w) :=
+        ofs x w ∈ G.X ∧ ∀ ν, pairConfig G.T' (pairPush hZq hZq' q) (G.τ.σ ν) (G.τ.map (ofs x w)) = pairConfig G.T q ν (ofs x w) :=
       fun w hw => by
         have hwX : ofs x w ∈ G.X := hYR.deep2 x hxY w fun i => (hw i).trans hRP
         exact ⟨hwX, fun ν => pairConfig_push hZq hZq' q hwX ν⟩
@@ -195,7 +200,7 @@ theorem chartTransport_grid [NeZero N] {Gg : GaugeGroup N} {hG : Gg.LieInput} {G
       (pairConfig G.T' (pairPush hZq hZq' q)) x (cubeR (SequenceAverages.hS G.T) G.n) hbox
       (by have := cubeR_top (G := G) (G.n + 1) le_rfl
           have := Int.natCast_nonneg (fdRad (SequenceAverages.hS G.T) (G.n + 1) 0); omega)
-      cubeR_chain hRN hRN'
+      cubeR_chain hRN hRN' hgA
   · -- off `Y`: both transports are `id`
     have hxY' : G.T'.ef (G.τ.map x) ∉ centreYc G.S' G.n G.mw G.hmw' G.hC' (Y.image G.cellMap) := by
       intro hy

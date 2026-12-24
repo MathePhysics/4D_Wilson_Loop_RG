@@ -1,4 +1,8 @@
-import CoreLean.RetainedLinearisingPair
+module
+
+public import CoreLean.RetainedLinearisingPair
+
+@[expose] public section
 
 /-! The bounded linearising fixed point lies in the complex Lie space. -/
 

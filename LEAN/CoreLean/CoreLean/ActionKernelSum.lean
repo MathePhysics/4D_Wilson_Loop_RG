@@ -1,5 +1,9 @@
-import CoreLean.ActionTorusForm
-import CoreLean.ActionSymbolZero
+module
+
+public import CoreLean.ActionTorusForm
+public import CoreLean.ActionSymbolZero
+
+@[expose] public section
 
 /-! # The minimal form at the fields of one bond
 

@@ -10,7 +10,11 @@ bond of `T^{(0)}` whose first end lies in `Ω_j \ Ω_{j+1}` belongs to the sets 
 indices `j - 1`, `j`, `j + 1` only (`layer_bonds_iii_index`), and of at most `24` of them (`layer_bonds_iii`). The
 proofs are the core's.
 -/
-import CoreLean.WideDomain
+module
+
+public import CoreLean.WideDomain
+
+@[expose] public section
 
 open Set
 

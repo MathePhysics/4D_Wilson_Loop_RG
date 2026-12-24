@@ -1,4 +1,8 @@
-import CoreLean.LP3g
+module
+
+public import CoreLean.LP3g
+
+@[expose] public section
 
 /-! # `lem:domain-pair`(iii): the chains of `Y^{∼−2}` when `Y` lies in one layer
 

@@ -9,8 +9,12 @@ The difference quotients `q_s(x) = s⁻¹(f(x, sv) - f(x, 0))` are holomorphic i
 `∂_y f(x, 0)v` as `s → 0`, by the lemma of Schwarz of the second order in `s`; by Cauchy's estimate their derivatives in `x`
 are uniformly Cauchy on the smaller ball, and the uniform limit of derivatives is the derivative of the limit.
 -/
-import CoreLean.SchwarzCauchy
-import Mathlib.Analysis.Calculus.UniformLimitsDeriv
+module
+
+public import CoreLean.SchwarzCauchy
+public import Mathlib.Analysis.Calculus.UniformLimitsDeriv
+
+@[expose] public section
 
 open Filter Topology Metric
 

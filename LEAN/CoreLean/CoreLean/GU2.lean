@@ -1,4 +1,8 @@
-import CoreLean.GU1
+module
+
+public import CoreLean.GU1
+
+@[expose] public section
 
 /-! # `lem:g-walks`: the block bound of `𝒵^u_□ = Z_□G'_□𝒢_□` on a source in one block
 

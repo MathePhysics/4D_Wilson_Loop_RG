@@ -7,8 +7,12 @@ With `E_Z = φ(ad Z)` (`Eop`, the core's `𝖤_X = ∫₀¹ Ad_{e^{isX}} ds` for
 `𝒥(A)(b) = E_{-iaA(b)}J(e^{iaA}𝐔)(b)` (`hasDerivAt_action_add`): this is the gradient of the action of the
 proof of `lem:cubic-gradient`.
 -/
-import CoreLean.ActionGradient
-import CoreLean.HessianOperator
+module
+
+public import CoreLean.ActionGradient
+public import CoreLean.HessianOperator
+
+@[expose] public section
 
 open Matrix Complex BakerCampbellHausdorff
 open scoped Matrix.Norms.L2Operator

@@ -1,5 +1,9 @@
-import CoreLean.WalkScalarDirichletMixedHolder
-import CoreLean.WalkScalarDirichletMixedEnd
+module
+
+public import CoreLean.WalkScalarDirichletMixedHolder
+public import CoreLean.WalkScalarDirichletMixedEnd
+
+@[expose] public section
 
 /-! The source-side bound of the differentiated last scalar factor. -/
 

@@ -1,5 +1,9 @@
-import CoreLean.HessianExpansion
-import CoreLean.RelativeAverageRef
+module
+
+public import CoreLean.HessianExpansion
+public import CoreLean.RelativeAverageRef
+
+@[expose] public section
 
 /-! # The action near the trivial configuration
 

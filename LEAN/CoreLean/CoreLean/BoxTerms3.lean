@@ -1,5 +1,9 @@
-import CoreLean.BoxTerms2
-import CoreLean.BoxFunction5
+module
+
+public import CoreLean.BoxTerms2
+public import CoreLean.BoxFunction5
+
+@[expose] public section
 
 /-! # `lem:box-terms`(ii): the bound of the term of a box
 

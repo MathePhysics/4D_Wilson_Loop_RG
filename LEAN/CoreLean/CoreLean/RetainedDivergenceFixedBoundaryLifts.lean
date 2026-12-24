@@ -1,5 +1,9 @@
-import CoreLean.RetainedDivergenceFixedReconstructionAt
-import CoreLean.RetainedLandauOperatorsLayerAlgebra
+module
+
+public import CoreLean.RetainedDivergenceFixedReconstructionAt
+public import CoreLean.RetainedLandauOperatorsLayerAlgebra
+
+@[expose] public section
 
 /-! Physical boundary lifts for the reconstructed fields. -/
 

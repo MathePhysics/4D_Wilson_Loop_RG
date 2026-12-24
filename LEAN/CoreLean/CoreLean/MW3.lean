@@ -1,4 +1,8 @@
-import CoreLean.MW2g
+module
+
+public import CoreLean.MW2g
+
+@[expose] public section
 
 /-! # `lem:minimiser-walks`: the transpose identity for the actual operators
 

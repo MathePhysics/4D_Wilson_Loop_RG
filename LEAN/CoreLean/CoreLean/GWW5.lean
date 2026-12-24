@@ -1,4 +1,8 @@
-import CoreLean.GWW4
+module
+
+public import CoreLean.GWW4
+
+@[expose] public section
 
 /-! # `lem:g-walks`: the identity of `R_G`, one cube, in the operators of the families
 

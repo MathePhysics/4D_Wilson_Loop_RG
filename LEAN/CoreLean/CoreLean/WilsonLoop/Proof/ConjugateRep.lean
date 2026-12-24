@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.GaugeGroup.IrrepCharacter
-import CoreLean.WilsonLoop.Proof.LoopSymmetry
+module
+
+public import CoreLean.WilsonLoop.GaugeGroup.IrrepCharacter
+public import CoreLean.WilsonLoop.Proof.LoopSymmetry
+
+@[expose] public section
 
 /-!
 # The conjugate representation and the conjugate ensemble
@@ -77,7 +81,9 @@ def Irrep.conj (π : Irrep G) : Irrep G where
         zero_mem' := by
           have e : (fun i : Fin π.dim ↦ conj ((0 : Fin π.dim → ℂ) i)) = 0 := by
             funext i; simp
-          exact e ▸ W.zero_mem
+          change (fun i : Fin π.dim ↦ conj ((0 : Fin π.dim → ℂ) i)) ∈ W
+          rw [e]
+          exact W.zero_mem
         smul_mem' := fun c v hv ↦ by
           have := W.smul_mem (conj c) hv
           simpa [Pi.smul_def] using this }

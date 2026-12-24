@@ -1,5 +1,9 @@
-import CoreLean.NearFunctionTerms
-import CoreLean.NearD2Compare
+module
+
+public import CoreLean.NearFunctionTerms
+public import CoreLean.NearD2Compare
+
+@[expose] public section
 
 /-! # The cross terms: directions supported away from `□^{∼4}`
 

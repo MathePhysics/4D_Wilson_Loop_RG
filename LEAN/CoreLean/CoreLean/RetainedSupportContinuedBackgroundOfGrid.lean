@@ -1,6 +1,10 @@
-import CoreLean.RetainedSupportContinuedBackgroundTheorem
-import CoreLean.RetainedSupportMovedMinimiserTheorem
-import CoreLean.RetainedSupportDataLocality
+module
+
+public import CoreLean.RetainedSupportContinuedBackgroundTheorem
+public import CoreLean.RetainedSupportMovedMinimiserTheorem
+public import CoreLean.RetainedSupportDataLocality
+
+@[expose] public section
 
 /-! The full-domain chart from the selected physical supported background. -/
 

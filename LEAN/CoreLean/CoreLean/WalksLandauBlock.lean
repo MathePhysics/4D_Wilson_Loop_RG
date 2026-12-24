@@ -11,7 +11,11 @@ the algebra of the inverse, in the abstract form of `WalkProduct.lean`.
 * `block_walks_i`: the terms of `Y = QGQ^*`, from `Q^*h̄²_□` (exponent `0`), `G` (exponent `1`), `Qh²_□` (exponent `1`),
   all with the rate `δ₀/4`, have the exponent `2` and the rate `δ₀/16 = δ_Y`, with the constant `c₁²Lb_Qb_Gb_{Q^*}`.
 -/
-import CoreLean.WalksProjection
+module
+
+public import CoreLean.WalksProjection
+
+@[expose] public section
 
 open Finset
 

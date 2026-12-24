@@ -1,4 +1,8 @@
-import CoreLean.RetainedUnitLatticeKernel
+module
+
+public import CoreLean.RetainedUnitLatticeKernel
+
+@[expose] public section
 
 /-! # `thm:unit-lattice`(ii): the size of `Cδ_bX`
 

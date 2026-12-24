@@ -10,8 +10,12 @@ on the fine model, with `χ = inC` the indicator of the points of `□`.
 * `CBL`: `C` as a linear map; `chi_Qd`, `Qsd_chi`: the coincidences of the averages;
 * `PsD_eq_site`: `P_□ = G'_□Q'^*_□C_□Q'_□G'_□` on the site functions; `P_diff_identity`.
 -/
-import CoreLean.WalkProjI
-import CoreLean.WalkProjDiffBB
+module
+
+public import CoreLean.WalkProjI
+public import CoreLean.WalkProjDiffBB
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

@@ -1,8 +1,12 @@
-import Mathlib.LinearAlgebra.BilinearForm.Properties
-import Mathlib.Order.Filter.Extr
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
+module
+
+public import Mathlib.LinearAlgebra.BilinearForm.Properties
+public import Mathlib.Order.Filter.Extr
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Positivity
+
+@[expose] public section
 
 /-!
 # The minimisers of a positive semidefinite quadratic form on an affine subspace

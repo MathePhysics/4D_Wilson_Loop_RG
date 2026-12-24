@@ -1,4 +1,8 @@
-import CoreLean.LIIl
+module
+
+public import CoreLean.LIIl
+
+@[expose] public section
 
 /-! # `lem:layer-pair`(ii), LIIm: the transport data of a real move on a support
 

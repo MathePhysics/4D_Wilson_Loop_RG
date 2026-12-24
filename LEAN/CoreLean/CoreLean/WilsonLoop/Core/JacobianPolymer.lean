@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.Core.BallCubes
-import CoreLean.WilsonLoop.Core.JacobianTermHolomorphy
-import CoreLean.WilsonLoop.Core.StraightAverages
+module
+
+public import CoreLean.WilsonLoop.Core.BallCubes
+public import CoreLean.WilsonLoop.Core.JacobianTermHolomorphy
+public import CoreLean.WilsonLoop.Core.StraightAverages
+
+@[expose] public section
 
 /-!
 # The Jacobian as a sum over polymers — `lem:pair-terms`, `eq:jacobian-polymer`

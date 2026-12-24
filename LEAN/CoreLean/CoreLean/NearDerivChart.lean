@@ -1,6 +1,10 @@
-import CoreLean.NearDerivDecay
-import CoreLean.NearDerivComp
-import CoreLean.RAF14
+module
+
+public import CoreLean.NearDerivDecay
+public import CoreLean.NearDerivComp
+public import CoreLean.RAF14
+
+@[expose] public section
 
 /-! # `prop:near-derivatives`: the field of the chart on the `𝔤^c`-valued data
 

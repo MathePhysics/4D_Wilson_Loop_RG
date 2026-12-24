@@ -1,13 +1,16 @@
-import CoreLean.LABox3
-import CoreLean.LACubeChartT
-import CoreLean.CubeTerms2
+module
+
+public import CoreLean.CubeTerms2
+public import CoreLean.LABox3
+
+@[expose] public section
 
 /-! # The box functions at carried data
 
 BALABAN_CORE.tex, proof of `prop:localised-action`(ii), the grid maps, the constituents of the third kind, the box side:
 the tools for `boxInt_map` (`LABox5`) and the box functions `𝖥̃^Z_τ` (`boxFn`) at carried data.
 * `line_deriv_eq`: if `g'(x' + sv') = ρ(g(x + sv))` for `s` near `0`, `ρ` linear, then `Dg'(x')[v'] = ρ(Dg(x)[v])`.
-* `boxB_zeroOff`, `fderiv_boxB_zeroOff`: `B^Z(𝐀)` and its derivatives vanish off the retained bonds of the support.
+* `boxB_not_retained`, `fderiv_boxB_zeroOff`: `B^Z(𝐀)` and its derivatives vanish off the retained bonds of the support.
 * `lieCProj_rowMap`, `zeroOff_projL`: the projection to `𝔤^c` commutes with the carrying `rowMap` and keeps the
   vanishing off the retained bonds; `dataL_projL_rowMap`: carried `𝔤^c`-data keep their values in `𝔤^c`.
 * `boxFn_triple_rowMap`: for a triple `(j, X, z)` and its correspondent `(j, X', z')`, under the correspondence of the old
@@ -17,7 +20,7 @@ the tools for `boxInt_map` (`LABox5`) and the box functions `𝖥̃^Z_τ` (`boxF
 * `boxFn_pair_rowMap`: the same for an action term `(j, z)` and `(j, τz)`, with the cube `X'` of `z` deep in `X̂`
   (`actionW_hBase_map`, `zoneE_map`, `zoneH_map`).
 The geometry of the grid map and the sizes are hypotheses, in the style of `cube_comparison_transport`.
-* `line_deriv_eq`, `boxB_zeroOff`, `fderiv_boxB_zeroOff`, `lieCProj_rowMap`, `zeroOff_projL`, `dataL_projL_rowMap`,
+* `line_deriv_eq`, `boxB_not_retained`, `fderiv_boxB_zeroOff`, `lieCProj_rowMap`, `zeroOff_projL`, `dataL_projL_rowMap`,
   `boxFn_triple_rowMap`, `boxFn_pair_rowMap`. -/
 
 open Set Filter Topology
@@ -55,15 +58,6 @@ lemma line_deriv_eq {E E' F F' : Type*} [NormedAddCommGroup E] [NormedSpace ℂ 
 
 variable {G : GaugeGroup N}
 
-/-- **The box data vanish off the retained bonds of the support.** -/
-lemma boxB_zeroOff {hG : G.LieInput} {S : SeqDom} (Q : PairSetting hG S) (Z : Set (Tor (ellT S.L S.mT))) {j : ℕ}
-    (hj : j ≤ S.k) (h A : Form1 N (SequenceAverages.N0 S)) (c : LBond (zoneT S Q Z j hj))
-    (hc : c ∉ BlockFormDirichlet.retainedLayerBonds (zoneT S Q Z j hj)
-      ((zoneT S Q Z j hj).ef '' (SeqDom.ef (zoneT S Q Z j hj) ⁻¹' Z))) :
-    boxB Q Z j hj h A c = 0 := by
-  unfold boxB supportDeviation
-  exact ite_eq_right_iff.2 fun h => absurd h hc
-
 /-- **The derivatives of the box data vanish off the retained bonds of the support.** -/
 lemma fderiv_boxB_zeroOff {hG : G.LieInput} {S : SeqDom} (Q : PairSetting hG S) (Z : Set (Tor (ellT S.L S.mT)))
     {j : ℕ} (hj : j ≤ S.k) (h A δA : Form1 N (SequenceAverages.N0 S))
@@ -71,7 +65,7 @@ lemma fderiv_boxB_zeroOff {hG : G.LieInput} {S : SeqDom} (Q : PairSetting hG S) 
     (hc : c ∉ BlockFormDirichlet.retainedLayerBonds (zoneT S Q Z j hj)
       ((zoneT S Q Z j hj).ef '' (SeqDom.ef (zoneT S Q Z j hj) ⁻¹' Z))) :
     fderiv ℂ (boxB Q Z j hj h) A δA c = 0 := by
-  have e : (fun A' => boxB Q Z j hj h A' c) = fun _ => (0 : Mat) := funext fun A' => boxB_zeroOff Q Z hj h A' c hc
+  have e : (fun A' => boxB Q Z j hj h A' c) = fun _ => (0 : Mat) := funext fun A' => CoreLean.RetainedSmallField.boxB_not_retained Q Z hj h A' c hc
   have h1 := ((ContinuousLinearMap.proj (R := ℂ) (φ := fun _ : LBond (zoneT S Q Z j hj) => Mat) c).hasFDerivAt.comp A
     hd.hasFDerivAt)
   have h2 : HasFDerivAt (fun A' => boxB Q Z j hj h A' c) (0 : Form1 N (SequenceAverages.N0 S) →L[ℂ] Mat) A := by
@@ -145,6 +139,8 @@ lemma dataL_projL_rowMap {m₁ mc m : ℕ} (hm : m ≤ G.T.k) (hm' : m ≤ G.T'.
   · exact lieCProj_coe hG (y _).2
   · rw [map_zero]; rfl
 
+variable [G.DirFixed]
+
 /-- **The box functions of corresponding triples at carried data agree** (`nearTerm_map`, `zoneE_map`, `zoneH_map`). -/
 theorem boxFn_triple_rowMap (hGc : IsClosed Gg.mats) {j : ℕ}
     (Q : PairSetting hG G.S) (hj : j ≤ G.S.k) (hj' : j ≤ G.S'.k) (hSmM : G.S'.mM = G.S.mM)
@@ -211,6 +207,7 @@ theorem boxFn_triple_rowMap (hGc : IsClosed Gg.mats) {j : ℕ}
   refine nearTerm_map c c' (E j) (E' j) hXX hXX' z z' y _ (hE _) fun x hx w hw => ⟨hX4 x hx w hw, fun μ => ?_⟩
   refine zoneE_map c c' _ _ ?_
   have e := G.dataL_projL_rowMap (m₁ := Q.P.m₁) (mc := Q.mc) hj hj' Q.mc_le hmcS Z Z' hW hΩ hΩX hmM hsm hsm' y
+  rw [G.σ_fix μ]
   refine (congrArg (fun B => zoneH c' B μ (G.τ.map (ofs x w))) e).trans ?_
   exact G.zoneH_map hGc Q hj hj' hSmM hmcS Z Z' c c' hW hWW hΩ hΩX hmM hm₁n hsm hsm' hrad hRM hΩDX hΩDD hΩW R hR1 hbox hRN
         hRN' hRR hRrad hRb hRs hRs' hNbig hNbig' (dataL hG _ y) hy (fun d => (y d).2) hyz
@@ -285,6 +282,7 @@ theorem boxFn_pair_rowMap (hGc : IsClosed Gg.mats) {j : ℕ}
   refine G.actionW_hBase_map j z hdeep hcs hcs' _ _ fun x hx w hw => ⟨hX3 x hx w hw, fun μ => ?_⟩
   refine zoneE_map c c' _ _ ?_
   have e := G.dataL_projL_rowMap (m₁ := Q.P.m₁) (mc := Q.mc) hj hj' Q.mc_le hmcS Z Z' hW hΩ hΩX hmM hsm hsm' y
+  rw [G.σ_fix μ]
   refine (congrArg (fun B => zoneH c' B μ (G.τ.map (ofs x w))) e).trans ?_
   exact G.zoneH_map hGc Q hj hj' hSmM hmcS Z Z' c c' hW hWW hΩ hΩX hmM hm₁n hsm hsm' hrad hRM hΩDX hΩDD hΩW R hR1 hbox hRN
         hRN' hRR hRrad hRb hRs hRs' hNbig hNbig' (dataL hG _ y) hy (fun d => (y d).2) hyz

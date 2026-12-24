@@ -1,4 +1,8 @@
-import CoreLean.MW4c2b
+module
+
+public import CoreLean.MW4c2b
+
+@[expose] public section
 
 /-! # The family of `Y = QGQ^*` on one sequence (for `thm:unit-lattice`(v))
 

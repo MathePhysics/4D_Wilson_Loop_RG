@@ -1,5 +1,9 @@
-import CoreLean.LAConn1
-import CoreLean.RemBallCells
+module
+
+public import CoreLean.LAConn1
+public import CoreLean.RemBallCells
+
+@[expose] public section
 
 /-! # The blocks `ballCells` and `stepCells` are wall-connected
 

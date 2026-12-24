@@ -1,6 +1,10 @@
-import CoreLean.WalkVectorDirichletHolderFrame
-import CoreLean.WalkVectorDirichletHolderLeibniz
-import CoreLean.ShortestExists
+module
+
+public import CoreLean.WalkVectorDirichletHolderFrame
+public import CoreLean.WalkVectorDirichletHolderLeibniz
+public import CoreLean.ShortestExists
+
+@[expose] public section
 
 /-! Cutoff moduli for the physical first-gradient Hölder estimate. -/
 

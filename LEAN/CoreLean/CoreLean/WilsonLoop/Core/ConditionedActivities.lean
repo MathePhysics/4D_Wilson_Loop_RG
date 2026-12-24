@@ -1,7 +1,11 @@
-import CoreLean.WilsonLoop.Core.ConditionedTerm
-import CoreLean.WilsonLoop.Core.FluctuationActivities
-import CoreLean.WilsonLoop.Core.LinearSize
-import CoreLean.WilsonLoop.Core.ParameterCoefficient
+module
+
+public import CoreLean.WilsonLoop.Core.ConditionedTerm
+public import CoreLean.WilsonLoop.Core.FluctuationActivities
+public import CoreLean.WilsonLoop.Core.LinearSize
+public import CoreLean.WilsonLoop.Core.ParameterCoefficient
+
+@[expose] public section
 
 /-!
 # The activities of a fluctuation integral — `def:fluctuation-activities`(iv),(v)

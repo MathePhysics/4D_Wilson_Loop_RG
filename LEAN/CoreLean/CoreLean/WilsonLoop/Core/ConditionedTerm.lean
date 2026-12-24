@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.GaussianConditioning
-import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.ExtendByZero
+module
+
+public import CoreLean.WilsonLoop.Core.GaussianConditioning
+public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.ExtendByZero
+
+@[expose] public section
 
 /-!
 # The conditioned term of a fluctuation integral — `def:fluctuation-activities`(iii),(iv),

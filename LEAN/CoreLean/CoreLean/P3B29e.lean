@@ -1,5 +1,9 @@
-import CoreLean.P3B29d
-import CoreLean.P3B26c
+module
+
+public import CoreLean.P3B29d
+public import CoreLean.P3B26c
+
+@[expose] public section
 
 /-! # `lem:layer-pair`(i), P3B29e: `B ∈ 𝔤` for `G`-valued data
 

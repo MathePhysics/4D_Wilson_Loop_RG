@@ -1,6 +1,10 @@
-import CoreLean.WalkScalarDirichletLocality
-import CoreLean.WalkUnitsL2TT
-import CoreLean.WalksGT
+module
+
+public import CoreLean.WalkScalarDirichletLocality
+public import CoreLean.WalkUnitsL2TT
+public import CoreLean.WalksGT
+
+@[expose] public section
 
 /-! The scalar Dirichlet walk transposed for the bilinear trace pairing. -/
 

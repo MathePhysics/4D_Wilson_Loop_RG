@@ -1,4 +1,8 @@
-import CoreLean.KindsBlockNorm
+module
+
+public import CoreLean.KindsBlockNorm
+
+@[expose] public section
 
 /-! # The block norms of scalar sources and fields
 

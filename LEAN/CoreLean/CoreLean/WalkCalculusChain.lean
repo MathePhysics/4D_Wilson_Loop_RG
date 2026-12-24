@@ -1,7 +1,11 @@
-import CoreLean.WalkCalculusII
-import CoreLean.WalkCalculusStatementT
-import CoreLean.WalkProductSetup
-import CoreLean.WalkProductI
+module
+
+public import CoreLean.WalkCalculusII
+public import CoreLean.WalkCalculusStatementT
+public import CoreLean.WalkProductSetup
+public import CoreLean.WalkProductI
+
+@[expose] public section
 
 /-! # `lem:walk-calculus`(ii): the composed walk and (W1) of a product of `n` factors
 

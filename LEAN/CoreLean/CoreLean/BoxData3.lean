@@ -1,5 +1,9 @@
-import CoreLean.BoxData2
-import CoreLean.NearPartLocal
+module
+
+public import CoreLean.BoxData2
+public import CoreLean.NearPartLocal
+
+@[expose] public section
 
 /-! # `lem:box-data`(ii): the locality of the data of a box
 

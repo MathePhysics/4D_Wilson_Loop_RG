@@ -1,4 +1,8 @@
-import CoreLean.VW3c1
+module
+
+public import CoreLean.VW3c1
+
+@[expose] public section
 
 /-! # `lem:vertex-walks`, term (a): `𝒞_□u = (0, h_□²u, 0)`
 

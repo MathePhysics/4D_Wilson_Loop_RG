@@ -1,4 +1,8 @@
-import CoreLean.RetainedLandauOperatorsHessian
+module
+
+public import CoreLean.RetainedLandauOperatorsHessian
+
+@[expose] public section
 
 /-! The polarised Landau Hessian identity at the current. -/
 

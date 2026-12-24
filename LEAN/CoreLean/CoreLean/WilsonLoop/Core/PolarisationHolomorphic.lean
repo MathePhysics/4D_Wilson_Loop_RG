@@ -1,6 +1,10 @@
-import Mathlib.Analysis.Calculus.ContDiff.RestrictScalars
-import Mathlib.Analysis.Complex.RealDeriv
-import CoreLean.WilsonLoop.Core.Polarisation
+module
+
+public import Mathlib.Analysis.Calculus.ContDiff.RestrictScalars
+public import Mathlib.Analysis.Complex.RealDeriv
+public import CoreLean.WilsonLoop.Core.Polarisation
+
+@[expose] public section
 
 /-!
 # The polarisation of the real restriction of a holomorphic function

@@ -1,6 +1,10 @@
-import CoreLean.SS6g
-import CoreLean.P3B22c
-import CoreLean.LP3b
+module
+
+public import CoreLean.SS6g
+public import CoreLean.P3B22c
+public import CoreLean.LP3b
+
+@[expose] public section
 
 /-! # `prop:space-stability`(ii), SS6h: the current of `e^{ia₀𝓗_B}U₀` on `Z^{∼−2}`
 

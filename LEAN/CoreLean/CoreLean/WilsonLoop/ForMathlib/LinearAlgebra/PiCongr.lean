@@ -1,4 +1,8 @@
-import Mathlib.LinearAlgebra.Pi
+module
+
+public import Mathlib.LinearAlgebra.Pi
+
+@[expose] public section
 
 /-!
 # Reindexing and fibrewise linear equivalences of dependent functions

@@ -1,4 +1,8 @@
-import CoreLean.SummationBound
+module
+
+public import CoreLean.SummationBound
+
+@[expose] public section
 
 /-!
 # The block size of Section 10 (`def:block-size`)

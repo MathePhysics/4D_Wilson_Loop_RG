@@ -1,4 +1,8 @@
-import CoreLean.BoxTerms8
+module
+
+public import CoreLean.BoxTerms8
+
+@[expose] public section
 
 /-! # `lem:box-terms`(iii)
 

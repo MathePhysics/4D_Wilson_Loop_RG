@@ -1,6 +1,10 @@
-import CoreLean.LAFourthConcrete2
-import CoreLean.RemRowsSupport
-import CoreLean.RemRowsDecay
+module
+
+public import CoreLean.RemRowsSupport
+public import CoreLean.RemRowsDecay
+public import CoreLean.LAFourthConcrete2
+
+@[expose] public section
 
 /-! # The fourth term at the critical pairs of two charts, with the rows
 

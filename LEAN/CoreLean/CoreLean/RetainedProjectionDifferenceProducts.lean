@@ -1,5 +1,9 @@
-import CoreLean.RetainedProjectionDifferenceChain
-import CoreLean.RetainedProjectionDifferenceMiddle
+module
+
+public import CoreLean.RetainedProjectionDifferenceChain
+public import CoreLean.RetainedProjectionDifferenceMiddle
+
+@[expose] public section
 
 /-! The middle factor and the scalar difference rows of the projection products. -/
 

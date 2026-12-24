@@ -1,5 +1,9 @@
-import CoreLean.RetainedUnitForm
-import CoreLean.WilsonLoop.Core.PolarisationSymmetry
+module
+
+public import CoreLean.RetainedUnitForm
+public import CoreLean.WilsonLoop.Core.PolarisationSymmetry
+
+@[expose] public section
 
 /-!
 # The values of a field at the oriented bonds: the bridge to upstream

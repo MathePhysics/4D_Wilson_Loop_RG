@@ -10,7 +10,11 @@ The linked classes of a union of cubes of `π_{n+1}` (`lem:fluctuation-identity`
 * `actH_fam`: `𝖧_𝔊(Z) = ∏_C𝖧_{𝔊(C)}(C)` over the linked classes of `Z` (`lem:fluctuation-identity`(iii));
 * `actH_zero_cover`, `actH_zero_meet`: the sets whose activity vanishes.
 -/
-import CoreLean.StepActPairs
+module
+
+public import CoreLean.StepActPairs
+
+@[expose] public section
 
 open Set MeasureTheory Filter
 open scoped Classical Matrix Matrix.Norms.L2Operator Topology

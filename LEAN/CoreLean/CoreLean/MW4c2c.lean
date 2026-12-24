@@ -1,4 +1,8 @@
-import CoreLean.MW4c2b
+module
+
+public import CoreLean.MW4c2b
+
+@[expose] public section
 
 /-! # `lem:minimiser-walks` on the torus
 
@@ -144,8 +148,8 @@ lemma mw_bs {S : SeqDom} (R₀ : SeqDom) (hSL : S.L = R₀.L) (RW : ℕ) {δ₀ 
     exact exp_neg_le_inv hy
   have hCYS : (S.toContSeq).c1 (1 / 4) (δ₀ / 8) * (S.toContSeq).c1 (1 / 4) (δ₀ / 4) * S.L * countN2 S.L RW ^ 2 *
       Clf ^ 2 * (2 * Bw) = CY := by
-    rw [hCYdef, c1_congrL hSL, c1_congrL hSL, hLS, hSL]
-  rw [hCYS, c1_congrL hSL]
+    rw [hCYdef, CoreLean.SFBounds.c1_congr hSL, CoreLean.SFBounds.c1_congr hSL, hLS, hSL]
+  rw [hCYS, CoreLean.SFBounds.c1_congr hSL]
   have e1 : 4 * (R₀.toContSeq).c1 (1 / 2) (δ₀ / 16 / 2) * (Real.sqrt N * ((S.L : ℝ) ^ 7 * (countND RW * CY *
       Real.exp (-(8 * (δ₀ / 16) * (S.L : ℝ) ^ S.mM))))) =
       K1 * Real.exp (-(8 * (δ₀ / 16) * (S.L : ℝ) ^ S.mM)) := by
@@ -185,7 +189,7 @@ lemma mw_bp {S : SeqDom} (R₀ : SeqDom) (hSL : S.L = R₀.L) (RW : ℕ) {δ₀ 
     exact exp_neg_le_inv hy
   have hCYS : (S.toContSeq).c1 (1 / 4) (δ₀ / 8) * (S.toContSeq).c1 (1 / 4) (δ₀ / 4) * S.L * countN2 S.L RW ^ 2 *
       Clf ^ 2 * (2 * Bw) = CY := by
-    rw [hCYdef, c1_congrL hSL, c1_congrL hSL, hLS, hSL]
+    rw [hCYdef, CoreLean.SFBounds.c1_congr hSL, CoreLean.SFBounds.c1_congr hSL, hLS, hSL]
   rw [hCYS]
   generalize hB : (δ₀ / 16 * (S.L : ℝ) ^ S.mM)⁻¹ + Real.exp (-(8 * (δ₀ / 16) * (S.L : ℝ) ^ S.mM)) = B
   have hsum : B ≤ 18 / (δ₀ * (S.L : ℝ) ^ S.mM) := by
@@ -199,7 +203,7 @@ lemma mw_bp {S : SeqDom} (R₀ : SeqDom) (hSL : S.L = R₀.L) (RW : ℕ) {δ₀ 
   have e1 : (S.toContSeq).c1 (1 / 2) (θΓ / 4) * countN2 S.L RW *
       (8 * (S.toContSeq).c1 (1 / 4) θΓ * (S.L : ℝ) ^ (2 : ℤ).natAbs * countN2 S.L RW * (8 * Cent) *
         (CY + (1 + Real.sqrt N) * γb * (S.L : ℝ) ^ 2) * (Cpu S.L * (S.L : ℝ) ^ 2) * S.L * B) = A * B := by
-    rw [hAdef, c1_congrL hSL, c1_congrL hSL, hLS, hSL]
+    rw [hAdef, CoreLean.SFBounds.c1_congr hSL, CoreLean.SFBounds.c1_congr hSL, hLS, hSL]
     ring
   rw [e1]
   have hpos : 0 < δ₀ * (S.L : ℝ) ^ S.mM := mul_pos hδ₀ hMw0
@@ -229,7 +233,7 @@ lemma mw_small {S : SeqDom} (R₀ : SeqDom) (hSL : S.L = R₀.L) (RW : ℕ) {δ�
       ((S.toContSeq).c1 (1 / 4) δD * (S.L : ℝ) ^ 2 * countN2 S.L RW * Cinv *
         ((S.toContSeq).c1 (1 / 4) (δ₀ / 2 ^ 18 / 2) * (S.toContSeq).c1 (1 / 4) (δ₀ / 2 ^ 18) * S.L *
           countN2 S.L RW ^ 2 * Clf ^ 2 * (Kπ * γ))) = X * Kπ * γ := by
-    rw [hXdef, c1_congrL hSL, c1_congrL hSL, c1_congrL hSL, c1_congrL hSL, hLS, hSL]
+    rw [hXdef, CoreLean.SFBounds.c1_congr hSL, CoreLean.SFBounds.c1_congr hSL, CoreLean.SFBounds.c1_congr hSL, CoreLean.SFBounds.c1_congr hSL, hLS, hSL]
     ring
   rw [e1]
   have e : γ * (1 + 2 * Y0 + 2 * (X * Kπ)) = γ + 2 * (Y0 * γ) + 2 * (X * Kπ * γ) := by ring
@@ -488,7 +492,7 @@ theorem minimiser_walks_T {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClosed G
   have hsmall := mw_small R₀ hSL RW hδDdef hXdef hγK hY0 hγ (Cinv := Cinv) (Clf := Clf) (Kπ := Kπ)
   -- `lem:minimiser-walks` on the sequence
   have hmw := mw_perS3 (CQ := KC2 * cse R₀) hG hRW h28S hsep hLT hM3 hRM64 hnn hD RX hRXW hβ0.le hβ1.le hγ.le hδ₀ hδ₀1 hθΓ hθδ hCπ hClf hBw hKπ
-    hCent (le_of_eq (by rw [hCinvdef, c1_congrL hSL])) hKC2 (le_of_eq (by unfold cse; rw [hLS]))
+    hCent (le_of_eq (by rw [hCinvdef, CoreLean.SFBounds.c1_congr hSL])) hKC2 (le_of_eq (by unfold cse; rw [hLS]))
     (hC2 S hSh hnn) (hQG S hSh hnn) hFr hcE1 hcE2 hcE3 hc1 hc2 hc3 ha1 ha2 hδL' hδQ hδG hr1 hr2 hlog
     (hδDdef ▸ hLD) hLΓ hL0S hBr4 hBr8 hBlog hpar hsmall
     (fun Φ hWC x c => hQ5 S hSL hR21 hnn aw ha5 Φ.U hWC x c)

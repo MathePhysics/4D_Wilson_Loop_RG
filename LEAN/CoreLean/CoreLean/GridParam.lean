@@ -1,4 +1,10 @@
-import CoreLean.GridUE3
+module
+
+public import CoreLean.UFW2b
+public import CoreLean.WilsonLoop.Core.UnitGaugeFormSymm
+public import CoreLean.GridSOW
+
+@[expose] public section
 
 /-! # `eq:walk-locality` for families with a parameter
 
@@ -39,7 +45,7 @@ def FamTransportP (τ : GridMap T T' n X) (hk : T'.k = T.k) {E₁ E₂ E₁' E�
   ∃ e : {ι : I // supp (ω ι) ⊆ X} ≃ {ι' : I' // supp' (ω' ι') ⊆ τ.map '' X},
     ∀ ι, WalkImage τ hk (ω ι.1) (ω' (e ι).1) ∧
       ∀ (p : P) (Φ : Quad T N) (Φ' : Quad T' N), WalkFamilies.Admissible hD RW 𝔔 (ω ι.1).X Φ →
-        Φ'.EqOn (τ.transportQuad (ω ι.1).X Φ) (τ.map '' (ω ι.1).X) → ∀ f, K' p (e ι).1 Φ' (T₁ f) = T₂ (K p ι.1 Φ f)
+        τ.QuadCorr (ω ι.1).X Φ Φ' → ∀ f, K' p (e ι).1 Φ' (T₁ f) = T₂ (K p ι.1 Φ f)
 
 section Combinators
 
@@ -227,10 +233,10 @@ theorem FamTransportP.product {I I' J J' : Type*} {ω : I → RWalk hD RW} {K : 
     have hX2 : (ν q.1.1.2).X ⊆ X := hXν _ (hs₂ q)
     have hsub1 : (ω q.1.1.1).X ⊆ (W q.1).X := hXW ▸ Set.subset_union_left
     have hsub2 : (ν q.1.1.2).X ⊆ (W q.1).X := hXW ▸ Set.subset_union_right
-    have hE1 : Φ'.EqOn (τ.transportQuad (ω q.1.1.1).X Φ) (τ.map '' (ω q.1.1.1).X) :=
-      Quad.EqOn.trans' (hE.mono (Set.image_mono hsub1)) (τ.transportQuad_eqOn hsub1 hX1 Φ)
-    have hE2 : Φ'.EqOn (τ.transportQuad (ν q.1.1.2).X Φ) (τ.map '' (ν q.1.1.2).X) :=
-      Quad.EqOn.trans' (hE.mono (Set.image_mono hsub2)) (τ.transportQuad_eqOn hsub2 hX2 Φ)
+    have hE1 : τ.QuadCorr (ω q.1.1.1).X Φ Φ' :=
+      hE.mono hsub1 hX1
+    have hE2 : τ.QuadCorr (ν q.1.1.2).X Φ Φ' :=
+      hE.mono hsub2 hX2
     show (K₁ p (e ⟨q.1.1.1, hs₁ q⟩).1 Φ') ((L₁ p (e' ⟨q.1.1.2, hs₂ q⟩).1 Φ') (T₁ f)) =
       T₃ ((K p q.1.1.1 Φ) ((L p q.1.1.2 Φ) f))
     rw [(he' ⟨q.1.1.2, hs₂ q⟩).2 p Φ Φ' (hΦ.mono hsub2) hE2 f,
@@ -341,8 +347,8 @@ theorem FamTransportP.chains {I I' : Type*} {ω : I → RWalk hD RW} {R : P → 
         intro hl hsub
         have ha := hl a (List.mem_cons_self)
         have hsa := hsub a List.mem_cons_self
-        have hEa : Φ'.EqOn (τ.transportQuad (ω a).X Φ) (τ.map '' (ω a).X) :=
-          Quad.EqOn.trans' (hE.mono (Set.image_mono hsa)) (τ.transportQuad_eqOn hsa (hXω a ha) Φ)
+        have hEa : τ.QuadCorr (ω a).X Φ Φ' :=
+          hE.mono hsa (hXω a ha)
         simp only [List.pmap, List.foldr_cons, ContinuousLinearMap.comp_apply]
         rw [ih (fun ι hι => hl ι (List.mem_cons_of_mem a hι)) (fun ι hι => hsub ι (List.mem_cons_of_mem a hι))]
         exact (he ⟨a, ha⟩).2 p Φ Φ' (hΦ.mono hsa) hEa _

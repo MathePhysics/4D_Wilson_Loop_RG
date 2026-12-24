@@ -1,5 +1,9 @@
-import CoreLean.RetainedComplexCurrentRow
-import CoreLean.RetainedAverageWeightedBounds
+module
+
+public import CoreLean.RetainedComplexCurrentRow
+public import CoreLean.RetainedAverageWeightedBounds
+
+@[expose] public section
 
 /-! Support and scaling for a column of the perturbed test map. -/
 

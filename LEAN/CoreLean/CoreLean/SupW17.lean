@@ -1,4 +1,8 @@
-import CoreLean.SupW16
+module
+
+public import CoreLean.SupW16
+
+@[expose] public section
 
 /-! # (W1) bound of `fac·G'^T_ω𝒟'` in the supremum norms: walks of positive length
 
@@ -72,7 +76,7 @@ theorem supT_case_cons_id (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT
     exact (Finset.sum_nonneg fun z _ => (Real.exp_pos _).le).trans (hsum y₀)
   have hcv := le_max_left 0 (scalarValueCoeff S N (dsf0 S))
   have hA0 : 0 ≤ A := mul_nonneg (mul_nonneg hcv (by positivity)) (by positivity)
-  have h2 := sum_rate_le (ptsB hM hR q) D (fun z => nrmB S f z) (fun z => rwalk_dist_nonneg _ _ _)
+  have h2 := sum_rate_le (ptsB hM hR q) D (fun z => nrmB S f z) (fun z => CoreLean.WalkFamilies.RWalk.dist_nonneg _ _ _)
     (fun z => nrmB_nonneg _ _) hδr
   have h3 := sum_ptsB_le_enl hM₃ hq U f (fun z => δ * D z)
   have hS1 : 0 ≤ ∑ z ∈ ptsB hM hR q, Real.exp (-(δ * D z)) * nrmB S f z :=
@@ -133,7 +137,7 @@ theorem supT_case_cons_D (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT 
     exact (Finset.sum_nonneg fun z _ => (Real.exp_pos _).le).trans (hsum y₀)
   have hJL : 0 ≤ J * S.L := mul_nonneg hJ0 (Nat.cast_nonneg _)
   have hA0 : 0 ≤ A := mul_nonneg hJL (aB_pos S y).le
-  have h2 := sum_rate_le (ptsB hM hR q) D (fun z => nrmB S f z) (fun z => rwalk_dist_nonneg _ _ _)
+  have h2 := sum_rate_le (ptsB hM hR q) D (fun z => nrmB S f z) (fun z => CoreLean.WalkFamilies.RWalk.dist_nonneg _ _ _)
     (fun z => nrmB_nonneg _ _) hδr
   have h3 := sum_ptsB_le_enl hM₃ hq U f (fun z => δ * D z)
   have hS1 : 0 ≤ ∑ z ∈ ptsB hM hR q, Real.exp (-(δ * D z)) * nrmB S f z :=

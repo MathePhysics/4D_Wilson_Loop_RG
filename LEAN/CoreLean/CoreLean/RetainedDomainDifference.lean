@@ -1,7 +1,11 @@
-import CoreLean.PropagatorsCorPhysicalAssembly
-import CoreLean.RetainedWalkCubeLocal
-import CoreLean.WalkDirichletScalarComparison
-import CoreLean.WalkBBSingle
+module
+
+public import CoreLean.PropagatorsCorPhysicalAssembly
+public import CoreLean.RetainedWalkCubeLocal
+public import CoreLean.WalkDirichletScalarComparison
+public import CoreLean.WalkBBSingle
+
+@[expose] public section
 
 /-! The given and clipped scalar propagators at a walk cube. -/
 

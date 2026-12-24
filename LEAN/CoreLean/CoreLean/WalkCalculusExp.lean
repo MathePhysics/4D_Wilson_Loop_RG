@@ -1,4 +1,8 @@
-import CoreLean.WalkCalculusSum
+module
+
+public import CoreLean.WalkCalculusSum
+
+@[expose] public section
 
 /-! # `lem:walk-calculus`(ii), (W4): the products are an expansion of the product
 

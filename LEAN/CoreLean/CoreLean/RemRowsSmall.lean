@@ -1,6 +1,10 @@
-import CoreLean.RemLocalFamilies
-import CoreLean.RemRowsAll
-import CoreLean.RemRows
+module
+
+public import CoreLean.RemLocalFamilies
+public import CoreLean.RemRowsAll
+public import CoreLean.RemRows
+
+@[expose] public section
 
 /-! # The data of the step are small and holomorphic near `A = 0`
 

@@ -1,6 +1,10 @@
-import CoreLean.BoxDivision3
-import CoreLean.NearData
-import CoreLean.RetainedAdmissiblePrincipalLog
+module
+
+public import CoreLean.BoxDivision3
+public import CoreLean.NearData
+public import CoreLean.RetainedAdmissiblePrincipalLog
+
+@[expose] public section
 
 /-! # `lem:box-data`(i): the data of a box
 
@@ -129,7 +133,7 @@ theorem boxB_bound (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats) 
     intro i μ ν x _ _
     rw [hone, zero_mul]
     exact le_of_eq (by rw [show (fun _ _ => (1 : Matˣ)) = (RelativeAverage.oneC (N := N)) from rfl,
-      LevelsBridge.plaq_oneC, Units.val_one, sub_self, RegularAverages.hs_zero'])
+      LevelsBridge.plaq_oneC, Units.val_one, sub_self, CoreLean.SupportCont.hs_zero])
   have hmove : restrictSupport (zoneT S Q Z j hj) (SeqDom.ef (zoneT S Q Z j hj) ⁻¹' Z)
       (AverageHolo.moveC (fun _ _ => 1) (aC S • nearA h A)) = supportMove (zoneOne S Q Z j hj) A' := by
     funext b

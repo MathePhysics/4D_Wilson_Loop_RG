@@ -1,6 +1,10 @@
-import CoreLean.LAIII25
-import CoreLean.LAIII27
-import CoreLean.LAIII32
+module
+
+public import CoreLean.LAIII32
+public import CoreLean.LAIII27
+public import CoreLean.LAIII25
+
+@[expose] public section
 
 /-! # `prop:localised-action`(iii): the constituent part of the potential at a quadruple
 

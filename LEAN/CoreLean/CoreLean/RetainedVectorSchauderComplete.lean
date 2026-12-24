@@ -1,5 +1,9 @@
-import CoreLean.RetainedVectorSchauderEquation
-import CoreLean.RetainedVectorSchauderRemainder
+module
+
+public import CoreLean.RetainedVectorSchauderEquation
+public import CoreLean.RetainedVectorSchauderRemainder
+
+@[expose] public section
 
 /-! The vector Schauder corollary assembled on the physical operators. -/
 

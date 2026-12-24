@@ -1,4 +1,8 @@
-import CoreLean.DD2
+module
+
+public import CoreLean.DD2
+
+@[expose] public section
 
 /-! # `lem:direct-division` (part 4): the division over the cubes
 

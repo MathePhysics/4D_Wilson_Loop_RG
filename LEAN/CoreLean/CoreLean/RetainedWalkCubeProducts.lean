@@ -1,4 +1,8 @@
-import CoreLean.RetainedWalkCubeFirstDifferences
+module
+
+public import CoreLean.RetainedWalkCubeFirstDifferences
+
+@[expose] public section
 
 /-! The cutoff product estimates in clause (iv) of the walk cube lemma. -/
 

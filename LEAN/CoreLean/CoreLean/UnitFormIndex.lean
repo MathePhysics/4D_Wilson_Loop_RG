@@ -1,4 +1,8 @@
-import CoreLean.UnitFormLocal
+module
+
+public import CoreLean.UnitFormLocal
+
+@[expose] public section
 
 /-! # The indices of the cubes of the walk sequence
 

@@ -9,7 +9,11 @@ where the scales of the local sequence are those of the given one and the sites 
 * `ptsQ`: the points of `𝐁` whose blocks meet the sites within the distance `1` of the support of `h_□`;
 * `near_of_ptsQ`: the sites of such a block lie within `Ma_j` of the centre.
 -/
-import CoreLean.WalkFactor
+module
+
+public import CoreLean.WalkFactor
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

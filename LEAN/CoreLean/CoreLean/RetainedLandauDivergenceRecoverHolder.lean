@@ -1,5 +1,9 @@
-import CoreLean.RetainedLandauDivergenceCutoff
-import CoreLean.RetainedLandauDivergenceLocal
+module
+
+public import CoreLean.RetainedLandauDivergenceCutoff
+public import CoreLean.RetainedLandauDivergenceLocal
+
+@[expose] public section
 
 /-! Recover the uncut local Hölder norm from the determining partition. -/
 

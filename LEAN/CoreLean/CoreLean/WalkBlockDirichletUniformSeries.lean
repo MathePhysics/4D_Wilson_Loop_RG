@@ -1,5 +1,9 @@
-import CoreLean.WalkBlockDirichletUniform
-import CoreLean.WalkBlockDirichletWeightedSeries
+module
+
+public import CoreLean.WalkBlockDirichletUniform
+public import CoreLean.WalkBlockDirichletWeightedSeries
+
+@[expose] public section
 
 /-! The block series with uniform geometry and field thresholds. -/
 

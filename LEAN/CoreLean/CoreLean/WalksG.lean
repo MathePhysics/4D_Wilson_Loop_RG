@@ -31,8 +31,12 @@ local form, the transposed terms `G'^T_ω`, and the statements on the block inve
 after `lem:domain-difference` and `lem:block-interpolation`). The inputs `thm:small-field`,
 `lem:cube-small-field`, `lem:walk-factor`, `lem:walk-small`, and `lem:partition-of-unity` are hypotheses.
 -/
-import CoreLean.WalkProduct
-import Mathlib.Data.Nat.Choose.Multinomial
+module
+
+public import CoreLean.WalkProduct
+public import Mathlib.Data.Nat.Choose.Multinomial
+
+@[expose] public section
 
 open Finset
 

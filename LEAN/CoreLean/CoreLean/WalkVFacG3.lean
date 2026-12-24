@@ -10,10 +10,14 @@ centre) the source `h_□J` and the form `g` vanish.
 
 * `Ds1_hmul_zero`, `blk_near3`, `half_lt_pow`; `HL`, `gOp`; `g_BB`.
 -/
-import CoreLean.WalkVFacG2
-import CoreLean.WalkBBSingle
-import CoreLean.WalkDomDiffInst
-import CoreLean.WalkProjIIIT5
+module
+
+public import CoreLean.WalkVFacG2
+public import CoreLean.WalkBBSingle
+public import CoreLean.WalkDomDiffInst
+public import CoreLean.WalkProjIIIT5
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

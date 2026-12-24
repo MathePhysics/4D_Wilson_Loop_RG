@@ -8,8 +8,12 @@ sources: `K(h_□)u` (`C_K`), `h_□D(P - P_□)D^*u` and `P_{□,1}(h_□)u` fo
 
 * `HL_zero_of_out`; `VfacT_site`.
 -/
-import CoreLean.WalkVFacTDecomp
-import CoreLean.WalkVFacAssembly
+module
+
+public import CoreLean.WalkVFacTDecomp
+public import CoreLean.WalkVFacAssembly
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

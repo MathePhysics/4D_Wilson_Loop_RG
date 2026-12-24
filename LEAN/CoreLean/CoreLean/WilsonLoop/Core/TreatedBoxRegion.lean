@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.Core.BoxWeight
-import CoreLean.WilsonLoop.Core.MinimiserSetting
-import CoreLean.WilsonLoop.Core.SequenceSupport
+module
+
+public import CoreLean.WilsonLoop.Core.BoxWeight
+public import CoreLean.WilsonLoop.Core.MinimiserSetting
+public import CoreLean.WilsonLoop.Core.SequenceSupport
+
+@[expose] public section
 
 /-!
 # The box of a small and old component is a region of `prop:free-data`

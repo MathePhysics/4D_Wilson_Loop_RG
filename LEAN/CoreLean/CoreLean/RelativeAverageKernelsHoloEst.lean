@@ -5,5 +5,9 @@ Part 8 of the declarations of `RelativeAverageKernels`, which imports all parts;
 original order. The estimates themselves (`holomorphic_estimates`, `remainder_lip`) are in
 `CoreLean.HolomorphicEstimates`, which depends only on `CoreLean.SchwarzCauchy`; this part re-exports them.
 -/
-import CoreLean.RelativeAverageKernelsLocality
-import CoreLean.HolomorphicEstimates
+module
+
+public import CoreLean.RelativeAverageKernelsLocality
+public import CoreLean.HolomorphicEstimates
+
+@[expose] public section

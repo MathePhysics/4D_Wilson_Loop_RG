@@ -1,5 +1,9 @@
-import CoreLean.RetainedSupportedTripleMatch
-import CoreLean.RetainedBackgroundTripleSolution
+module
+
+public import CoreLean.RetainedSupportedTripleMatch
+public import CoreLean.RetainedBackgroundTripleSolution
+
+@[expose] public section
 
 /-! The regional triple and the physical second Dirichlet reconstruction. -/
 
@@ -30,22 +34,6 @@ def RetainedSupportedTripleAt (hG : G.LieInput) (ΩD : Set Torus) (U : Cfg)
   let J := current (aC S) hG U
   RetainedTripleSetFixedPointsAt hG ΩD (0 : ℂ) (fun _ => U) (fun _ => (0,0,J))
     (fun _ => retainedSupportedTripleOperators hG ΩD U J) β B θ γ c₄ κ κ' a C₇
-
-private theorem supported_triple_zero_response (U : Cfg) (w : Bp S → ℝ) (hw : ∀ y, 0 < w y) (β : ℝ) :
-    retainedTripleResponseNorm U w β (0 : Forms) = 0 := by
-  have h₀ (σ : ℝ) (ι : Type) [Finite ι] [Nonempty ι] :
-      landauValueNorm w σ (0 : ι → Site (SequenceAverages.N0 S) → Mat) = 0 := by
-    apply le_antisymm
-    · apply landauValueNorm_le
-      intros
-      simp
-    · exact solution_holder_norm_nonneg w (fun y => (hw y).le) σ _
-  have he : (fun i : Fin 4 × Fin 4 => Dfw (aC S) U i.1 ((0 : Forms) i.2)) =
-      (0 : (Fin 4 × Fin 4) → Form0 N (SequenceAverages.N0 S)) := by
-    funext i x
-    simp [Dfw,Ad]
-  rw [retainedTripleResponseNorm,landauFieldNorm,retainedDivergenceOperatorGradientNorm,
-    he,h₀,h₀,max_self,retained_divergence_local_norm_zero U w hw β (-2),add_zero]
 
 /-- The regional analytic solution of point 26 equals the physical second
 Dirichlet reconstruction on the common small constraint ball. -/
@@ -207,7 +195,7 @@ theorem retained_supported_triple_solution_chart (hG : G.LieInput) (ΩD : Set To
   refine ⟨hRec,hΨ,?_,?_⟩
   · change retainedTripleResponseNorm U w₀ β (Ψ ν) ≤
       C₇*(retainedTripleSetLayerNorm ΩD w₀ ν+retainedTripleResponseNorm U w₀ β (0 : Forms)) at hVal
-    rwa [supported_triple_zero_response U w₀ hw₀.1 β,add_zero] at hVal
+    rwa [CoreLean.RetainedVariational.background_triple_zero_norm U w₀ hw₀.1 β,add_zero] at hVal
   · intro w hw μ hμ
     have hDer := (X.subtypeL.hasFDerivAt.comp ν
       (hAt.differentiableAt.hasFDerivAt.comp ν incl.hasFDerivAt)).fderiv
@@ -217,7 +205,7 @@ theorem retained_supported_triple_solution_chart (hG : G.LieInput) (ΩD : Set To
     change retainedTripleResponseNorm U w β ((fderiv ℂ (fun p : Sel[ΩD] × X => T p.1 p.2)
       (ν,0) (μ,0)).val) ≤ C₇*(retainedTripleSetLayerNorm ΩD w μ+
         retainedTripleResponseNorm U w β (0 : Forms)) at hd
-    rwa [← he,supported_triple_zero_response U w hw.1 β,add_zero] at hd
+    rwa [← he,CoreLean.RetainedVariational.background_triple_zero_norm U w hw.1 β,add_zero] at hd
 
 end
 

@@ -1,5 +1,9 @@
-import CoreLean.WalkVectorDirichletBackwardSeries
-import CoreLean.WalkVectorDirichletSourceProfile
+module
+
+public import CoreLean.WalkVectorDirichletBackwardSeries
+public import CoreLean.WalkVectorDirichletSourceProfile
+
+@[expose] public section
 
 /-! A source difference in the first vector Green approximation. -/
 

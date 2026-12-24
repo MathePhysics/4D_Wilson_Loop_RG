@@ -1,5 +1,9 @@
-import CoreLean.CubeField6
-import CoreLean.LAConstituents
+module
+
+public import CoreLean.CubeField6
+public import CoreLean.LAConstituents
+
+@[expose] public section
 
 /-! # The function `ζ_□` of a cube of `𝒢_l` in the gauge of the cube
 

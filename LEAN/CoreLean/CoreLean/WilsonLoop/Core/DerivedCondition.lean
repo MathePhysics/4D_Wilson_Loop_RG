@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.CubeSystemSeqDom
-import CoreLean.WilsonLoop.Core.RetainedDerivedCharts
+module
+
+public import CoreLean.WilsonLoop.Core.CubeSystemSeqDom
+public import CoreLean.WilsonLoop.Core.RetainedDerivedCharts
+
+@[expose] public section
 
 /-!
 # The condition on the derived configurations — (iv) of `def:pair-space`

@@ -11,7 +11,11 @@ in `Δ̃(y'')` for a point `y''` near `y'` (`shift_ref`, `shift_ref_neg`).
 * `L2_DF`: `‖g𝒟Fλ‖₂ ≤ (12L + m₁a_j)e^{2δ}e^{-δd(y, y')}G_g·C_*e^{2δ}a_{j'}‖λ‖₂`;
 * `L2_DFD`: `‖g𝒟F𝒟'λ‖₂ ≤ G_ge^{2δ}e^{δ(L+2)}e^{-δd(y, y')}(12L + m₁a_j)·4C_*(1 + m₁L²a_{j'})‖λ‖₂`.
 -/
-import CoreLean.WalkUnitsL2FDD
+module
+
+public import CoreLean.WalkUnitsL2FDD
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

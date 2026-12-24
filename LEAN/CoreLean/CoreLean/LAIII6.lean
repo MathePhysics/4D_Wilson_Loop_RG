@@ -1,4 +1,8 @@
-import CoreLean.LAA2FieldUniformReal
+module
+
+public import CoreLean.LAA2FieldUniformReal
+
+@[expose] public section
 
 /-! # The bounds of the field of a lift with the decay `ω_M^{n−i_X−1}`, with respect to the real part
 

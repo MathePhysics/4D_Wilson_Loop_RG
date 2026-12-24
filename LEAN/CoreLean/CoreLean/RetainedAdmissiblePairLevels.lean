@@ -1,5 +1,9 @@
-import CoreLean.RetainedAdmissiblePair
-import CoreLean.MovedTransportsII
+module
+
+public import CoreLean.RetainedAdmissiblePair
+public import CoreLean.MovedTransportsII
+
+@[expose] public section
 
 /-! Relative averages over the complex base of an admissible pair. -/
 
@@ -47,7 +51,7 @@ theorem rawBase_exp (G : GaugeGroup N) {U V : GLN} (hV : V ∈ G.carrier)
     group
   have hExpEq : unitRatioExponent U V = B := by
     unfold unitRatioExponent
-    rw [hEq, expU_val, LogM_exp (by rw [norm_I_smul']; linarith [log_two_gt_eighth])]
+    rw [hEq, expU_val, LogM_exp (by rw [CoreLean.norm_I_smul]; linarith [log_two_gt_eighth])]
     rw [smul_smul, one_div, inv_mul_cancel₀ Complex.I_ne_zero, one_smul]
   rw [hExpEq, ← hEq, inv_mul_cancel_right]
   exact ⟨rfl, hB'⟩

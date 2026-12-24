@@ -1,7 +1,11 @@
-import CoreLean.PolarisationChart
-import CoreLean.WilsonLoop.Core.PairSettingNumbers
-import CoreLean.WilsonLoop.Core.RegularDataBridge
-import CoreLean.WilsonLoop.Core.ZeroCoupling
+module
+
+public import CoreLean.PolarisationChart
+public import CoreLean.WilsonLoop.Core.PairSettingNumbers
+public import CoreLean.WilsonLoop.Core.RegularDataBridge
+public import CoreLean.WilsonLoop.Core.ZeroCoupling
+
+@[expose] public section
 
 /-!
 # Pair settings and charts on the tori of the chain

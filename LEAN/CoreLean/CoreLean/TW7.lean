@@ -1,6 +1,10 @@
-import CoreLean.TW6
-import CoreLean.WalkTA6d
-import CoreLean.SupW15
+module
+
+public import CoreLean.TW6
+public import CoreLean.WalkTA6d
+public import CoreLean.SupW15
+
+@[expose] public section
 
 /-! # `lem:transposed-walks`(ii): the block norm of a transposed walk term `(0, a₀²G'^T_ωk, 0)` of positive length
 

@@ -1,4 +1,8 @@
-import CoreLean.NearDerivII
+module
+
+public import CoreLean.NearDerivII
+
+@[expose] public section
 
 /-! # `prop:near-derivatives`(i)
 

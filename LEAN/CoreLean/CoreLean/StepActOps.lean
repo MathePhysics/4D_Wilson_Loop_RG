@@ -1,8 +1,13 @@
-import CoreLean.StepActGeom
-import CoreLean.StepUnitCoord
-import CoreLean.StepUnitRoot
-import CoreLean.ParametrixII
-import CoreLean.GridU4
+module
+
+public import CoreLean.StepActGeom
+public import CoreLean.StepUnitCoord
+public import CoreLean.StepUnitRoot
+public import CoreLean.ParametrixII
+public import CoreLean.WilsonLoop.Core.SequenceAveragesCovariance
+public import CoreLean.GridBIW2
+
+@[expose] public section
 
 /-! # The operators with parameters of the activities at a step (`def:fluctuation-activities`(iii))
 
@@ -54,6 +59,8 @@ structure ActNums where
   δI : ℝ
   CinvU : ℝ
   CT : ℝ
+  /-- the constant `C_log` of `lem:logarithm-walks` -/
+  CL : ℝ
   γf : ℝ
   /-- the constant `4c₁` of the sums over the bonds of a layer at the rates of the families -/
   cS : ℝ
@@ -61,6 +68,7 @@ structure ActNums where
   δI_pos : 0 < δI
   δI_le : δI ≤ δU / 2
   CT_nonneg : 0 ≤ CT
+  CL_nonneg : 0 ≤ CL
   γf_pos : 0 < γf
   cS_nonneg : 0 ≤ cS
 
@@ -88,7 +96,7 @@ structure ActStep {G : GaugeGroup N} (hG : G.LieInput) (rM : ℝ) (F : ActNums) 
     UnitPieces hG hD F.hme heM F.RW F.RX F.hRW F.hRXW F.ccube F.cE F.cGam F.cGam' F.cGam'U γ F.β F.aw rM F.γr F.γbF
         F.γbU F.CU F.δU CD F.δI F.CinvU F.γf Sb ∧
       UnitRoot hG hD F.hme heM F.RW F.RX F.hRW F.hRXW F.ccube F.cE F.cGam F.cGam' F.cGam'U γ F.β F.aw rM F.γr F.γbF F.γbU
-        F.δI F.CT Sb
+        F.δI F.CT F.CL Sb
   h28 : 28 ≤ S.L
   size : (20 + 2 * F.RW) * S.L * S.L ^ mw ≤ S.L ^ S.mM
   r1 : ((TT).toContSeq).r1 (1 / 2) (F.δI / 8 / 2) ≤ (((TT).R * (TT).L ^ (TT).mM : ℕ) : ℝ)
@@ -245,20 +253,22 @@ theorem cf_le (Z : Finset (scaleGrid S n).Idx) {s : (scaleGrid S (n + 1)).Idx �
     rw [sTor_gctr S hj]
     exact hs C hCZ
 
-/-- The set `Z^-` of a union `Z` of cubes of `π_{n+1}`: the points whose distance from the complement is at least `a₀`. -/
+/-- The set `Z^-` of a union `Z` of cubes of `π_{n+1}`: the sites of `Z` whose distance from the complement of `Z` in the
+torus is at least `a₀`. -/
 def Zm (_ : ActStep hG rM F hj hmw hC γ CD) (W : Finset (scaleGrid S (n + 1)).Idx) :
     Set (Site (SequenceAverages.N0 (TT))) :=
-  Yminus (S := TT) ((TT).ef ⁻¹' gset S (n + 1) W)
+  {x | (TT).ef x ∈ gset S (n + 1) W ∧ ∀ y : Tor (ellT (TT).L (TT).mT), y ∉ gset S (n + 1) W →
+    SequenceAverages.a0 (TT) ≤ dist ((TT).ef x) y}
 
-/-- **The terms with `s_ω ≠ 0` are read on `Z^-`** if `s` vanishes at the cubes outside `Z ⊃ Z'_0`. -/
-theorem cf_sub (Z : Finset (scaleGrid S n).Idx) {s : (scaleGrid S (n + 1)).Idx → ℂ}
+/-- **The sets `X⁺(ω)` of the terms with `s_ω ≠ 0` lie in `Z`** if `s` vanishes at the cubes outside `Z ⊃ Z'_0`. -/
+theorem cf_Xplus (Z : Finset (scaleGrid S n).Idx) {s : (scaleGrid S (n + 1)).Idx → ℂ}
     {W : Finset (scaleGrid S (n + 1)).Idx} (hW : coarseSet S hj Z ⊆ W) (hs : ∀ C, C ∉ W → s C = 0)
-    (ω : RWalk A.hD F.RW) (hω : A.cf Z s ω ≠ 0) : ω.X ⊆ A.Zm W := by
+    (ω : RWalk A.hD F.RW) (hω : A.cf Z s ω ≠ 0) : Xplus (S := TT) n ω ⊆ gset S (n + 1) W := by
   have hpos : 0 < piSide (S := TT) (S.mM + 1) n := by
     show 0 < gridSide S (S.L ^ (S.mM + 1)) n
     rw [piSide_step]; exact gridSide_pos S S.mM (n + 1)
-  refine X_sub_Yminus (n := n) ((Xplus_sub_YSigma (S := TT) A.hmn (Yc := gset S (n + 1) (coarseSet S hj Z))
-    (σ := W.image (gctr S (n + 1))) hpos ω fun c hc => ?_).trans ?_)
+  refine (Xplus_sub_YSigma (S := TT) A.hmn (Yc := gset S (n + 1) (coarseSet S hj Z))
+    (σ := W.image (gctr S (n + 1))) hpos ω fun c hc => ?_).trans ?_
   · obtain ⟨C, -, rfl⟩ := exists_of_paramCubes S hj _ (mem_cellsP.1 hc).1
     have h := cellParam_ne_zero hω hc
     rw [sTor_gctr S hj] at h
@@ -268,6 +278,24 @@ theorem cf_sub (Z : Finset (scaleGrid S n).Idx) {s : (scaleGrid S (n + 1)).Idx �
     show cell (gridSide S (S.L ^ (S.mM + 1)) n) (gctr S (n + 1) C) ⊆ _
     rw [piSide_step]
     exact Set.subset_biUnion_of_mem (u := fun C => cell (gridSide S (S.L ^ S.mM) (n + 1)) (gctr S (n + 1) C)) hCW
+
+/-- **The terms with `s_ω ≠ 0` are read on `Z^-`** if `s` vanishes at the cubes outside `Z ⊃ Z'_0`. -/
+theorem cf_sub (Z : Finset (scaleGrid S n).Idx) {s : (scaleGrid S (n + 1)).Idx → ℂ}
+    {W : Finset (scaleGrid S (n + 1)).Idx} (hW : coarseSet S hj Z ⊆ W) (hs : ∀ C, C ∉ W → s C = 0)
+    (ω : RWalk A.hD F.RW) (hω : A.cf Z s ω ≠ 0) : ω.X ⊆ A.Zm W := by
+  have hX := A.cf_Xplus Z hW hs ω hω
+  -- a point of the torus within `a₀` of `X(ω)` is within `a_n ≥ a₀` of it, hence in `X⁺(ω)`
+  refine fun x hx => ⟨hX (X_sub_Xplus (S := TT) n ω hx), fun y hy => ?_⟩
+  refine Classical.byContradiction fun hlt => hy (hX ?_)
+  obtain ⟨c, hc, hxc⟩ := Set.mem_iUnion₂.1 hx
+  refine Set.mem_iUnion₂.2 ⟨c, hc, Metric.mem_closedBall.2 ?_⟩
+  have h1 : dist ((TT).ef x) (cubeC (S := TT) A.hM A.hR (q := c.1)) ≤ (((c.2 + 9 : ℕ) : ℝ) + 1) * sM (TT) c.1.1 := hxc
+  have h2 := a0_le_sp (S := TT) n
+  have h3 := dist_triangle y ((TT).ef x) (cubeC (S := TT) A.hM A.hR (q := c.1))
+  have h4 := dist_comm y ((TT).ef x)
+  push_cast at h1
+  have h5 : dist ((TT).ef x) y < SequenceAverages.a0 (TT) := not_le.1 hlt
+  linarith only [h1, h2, h3, h4, h5]
 
 /-- **`Γ(s)`**, the operator with parameters of the real version of the family of `Γ_S`. -/
 def opΓ (Sb : Set (Fin 4 × Site (nn (hS S) S.mT S.k n))) (Z : Finset (scaleGrid S n).Idx)

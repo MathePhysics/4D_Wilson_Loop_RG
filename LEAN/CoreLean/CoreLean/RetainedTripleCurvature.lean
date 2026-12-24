@@ -1,7 +1,11 @@
-import CoreLean.RetainedDivergenceFixedHessian
-import CoreLean.RetainedCubicGradient
-import CoreLean.RetainedLinearisingPairNorms
-import CoreLean.CauchyBanach
+module
+
+public import CoreLean.RetainedDivergenceFixedHessian
+public import CoreLean.RetainedCubicGradient
+public import CoreLean.RetainedLinearisingPairNorms
+public import CoreLean.CauchyBanach
+
+@[expose] public section
 
 /-! Weighted fine estimates on the actual curvature stencils. -/
 

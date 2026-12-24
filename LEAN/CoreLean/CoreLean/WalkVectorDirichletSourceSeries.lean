@@ -1,7 +1,11 @@
-import CoreLean.WalkVectorDirichletSourceFirst
-import CoreLean.WalkVectorDirichletScaledWeight
-import CoreLean.WalkVectorDirichletSeriesLeft
-import CoreLean.NeumannSeries
+module
+
+public import CoreLean.WalkVectorDirichletSourceFirst
+public import CoreLean.WalkVectorDirichletScaledWeight
+public import CoreLean.WalkVectorDirichletSeriesLeft
+public import CoreLean.NeumannSeries
+
+@[expose] public section
 
 /-! A source difference in the retained vector Neumann inverse. -/
 

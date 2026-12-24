@@ -1,10 +1,16 @@
-import Mathlib.Algebra.Module.ZLattice.Basic
-import Mathlib.Analysis.Convex.Measure
-import Mathlib.Analysis.Normed.Group.Quotient
-import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
-import Mathlib.Topology.MetricSpace.HausdorffDistance
-import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.Round
-import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Group.FundamentalDomain
+module
+
+public import Mathlib.Algebra.Module.ZLattice.Basic
+public import Mathlib.Analysis.Convex.Measure
+public import Mathlib.Analysis.Normed.Group.Quotient
+public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
+public import Mathlib.Topology.MetricSpace.HausdorffDistance
+public import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.Round
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Group.FundamentalDomain
+public import Mathlib.Algebra.Homology.HomotopyCategory.HomComplexCohomology
+public import Mathlib.Algebra.Order.Ring.Cone
+
+@[expose] public section
 
 /-!
 # The cubic lattice `2a ℤ^ι` of a Euclidean space — its cube, the distance to it

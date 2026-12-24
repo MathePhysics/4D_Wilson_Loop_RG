@@ -1,4 +1,8 @@
-import CoreLean.NearFunctionArith4
+module
+
+public import CoreLean.NearFunctionArith4
+
+@[expose] public section
 
 /-! # The constants of `lem:near-function`: the polynomial bounds of the kernel
 

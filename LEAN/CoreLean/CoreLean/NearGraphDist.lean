@@ -1,4 +1,8 @@
-import CoreLean.NearGraph
+module
+
+public import CoreLean.NearGraph
+
+@[expose] public section
 
 /-! # The distances of the points of the graph
 

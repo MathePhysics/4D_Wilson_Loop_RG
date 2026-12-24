@@ -1,9 +1,13 @@
-import CoreLean.RetainedLandauOperatorsAnalytic
-import CoreLean.RetainedLandauOperatorsAssemble
-import CoreLean.RetainedLandauOperatorsLocalWide
-import CoreLean.RetainedLandauOperatorsManuscript
-import CoreLean.RetainedLandauOperatorsWeightedWide
-import CoreLean.WalkDirichletSharedBounds
+module
+
+public import CoreLean.RetainedLandauOperatorsAnalytic
+public import CoreLean.RetainedLandauOperatorsAssemble
+public import CoreLean.RetainedLandauOperatorsLocalWide
+public import CoreLean.RetainedLandauOperatorsManuscript
+public import CoreLean.RetainedLandauOperatorsWeightedWide
+public import CoreLean.WalkDirichletSharedBounds
+
+@[expose] public section
 
 /-! Assembly of the large-torus theorem from the uniform estimates of clause (iii). -/
 

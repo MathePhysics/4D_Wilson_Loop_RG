@@ -1,5 +1,9 @@
-import CoreLean.RetainedSupportedInnerAssembly
-import CoreLean.RetainedCriticalSupportedConfigurations
+module
+
+public import CoreLean.RetainedSupportedInnerAssembly
+public import CoreLean.RetainedCriticalSupportedConfigurations
+
+@[expose] public section
 
 /-! Attach the supported real critical reconstruction to the principal data. -/
 

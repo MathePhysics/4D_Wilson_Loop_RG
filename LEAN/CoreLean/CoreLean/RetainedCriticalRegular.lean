@@ -1,6 +1,10 @@
-import CoreLean.RetainedCriticalRegularStatement
-import CoreLean.RetainedPlaquetteFields
-import CoreLean.CriticalRegularArith
+module
+
+public import CoreLean.RetainedCriticalRegularStatement
+public import CoreLean.RetainedPlaquetteFields
+public import CoreLean.CriticalRegularArith
+
+@[expose] public section
 
 /-! Iteration of the physical one-step improvement from local plaquette bounds. -/
 

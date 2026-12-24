@@ -1,5 +1,9 @@
-import CoreLean.WalkTransposeDistance
-import CoreLean.WalkVectorDirichletMixedHolderConstants
+module
+
+public import CoreLean.WalkTransposeDistance
+public import CoreLean.WalkVectorDirichletMixedHolderConstants
+
+@[expose] public section
 
 /-! Passing from a stronger local Holder profile to an arbitrary smaller exponent. -/
 

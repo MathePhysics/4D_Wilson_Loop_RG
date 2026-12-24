@@ -1,6 +1,10 @@
-import CoreLean.RetainedCriticalRegularExteriorLink
-import CoreLean.RetainedCriticalRegularContinuedData
-import CoreLean.RetainedCriticalRegularConstraint
+module
+
+public import CoreLean.RetainedCriticalRegularExteriorLink
+public import CoreLean.RetainedCriticalRegularContinuedData
+public import CoreLean.RetainedCriticalRegularConstraint
+
+@[expose] public section
 
 /-! The actual prescribed layer data read by a nearby constraint row. -/
 namespace CoreLean.RetainedVariational

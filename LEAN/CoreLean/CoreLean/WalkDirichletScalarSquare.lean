@@ -1,5 +1,9 @@
-import CoreLean.WalkDirichletScalarComparison
-import CoreLean.WalkChainPow
+module
+
+public import CoreLean.WalkDirichletScalarComparison
+public import CoreLean.WalkChainPow
+
+@[expose] public section
 
 /-! The squared scalar Green operators used in the block remainder. -/
 

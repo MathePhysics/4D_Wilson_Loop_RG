@@ -1,6 +1,10 @@
-import CoreLean.RetainedWalkUnits
-import CoreLean.RetainedWalkCubeFirstDifferences
-import CoreLean.RetainedWalkUnitsPointwise
+module
+
+public import CoreLean.RetainedWalkUnits
+public import CoreLean.RetainedWalkCubeFirstDifferences
+public import CoreLean.RetainedWalkUnitsPointwise
+
+@[expose] public section
 
 /-! Transfer and product estimates in the Hölder norm of a walk factor. -/
 

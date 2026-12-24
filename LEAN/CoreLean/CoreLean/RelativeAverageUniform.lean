@@ -7,7 +7,11 @@ box data (`relAvg_reference`), and the box data `T B` of a form `B` have `‖T B
 * `remainder_uniform`: `‖C(𝐔_X; B)‖ ≤ C₂‖B‖²` for `‖X‖ ≤ r`, `‖B‖ < r`;
 * `linear_uniform`: `‖L·Q(𝐔_X)B‖ ≤ C₁‖B‖` for `‖X‖ ≤ r`.
 -/
-import CoreLean.RelativeAverageBounds
+module
+
+public import CoreLean.RelativeAverageBounds
+
+@[expose] public section
 
 open Matrix NormedSpace Filter Topology Metric
 open scoped Matrix.Norms.L2Operator

@@ -1,5 +1,9 @@
-import Mathlib.Analysis.Analytic.Constructions
-import Mathlib.Data.Finset.Piecewise
+module
+
+public import Mathlib.Analysis.Analytic.Constructions
+public import Mathlib.Data.Finset.Piecewise
+
+@[expose] public section
 
 /-!
 # Analyticity of a piecewise family of points of a finite product

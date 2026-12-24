@@ -1,7 +1,11 @@
-import CoreLean.UnitInverseIV9
-import CoreLean.UnitFormIndex
-import CoreLean.UnitFormData
-import CoreLean.RetainedUnitLatticeFirstBound
+module
+
+public import CoreLean.UnitInverseIV9
+public import CoreLean.UnitFormIndex
+public import CoreLean.UnitFormData
+public import CoreLean.RetainedUnitLatticeFirstBound
+
+@[expose] public section
 
 /-! # `lem:unit-inverse-walks`: the bridges to the statement
 

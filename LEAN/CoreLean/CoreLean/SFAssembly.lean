@@ -19,7 +19,11 @@ uniform in the sequences with a given `h = (L - 1)/2`, and `a` is chosen at a re
   `ThetaIMS_eq`, `MCond`, `M_choice`;
 * `AlphaConds_congr`, `small_field_setting`, `esf_le_one`.
 -/
-import CoreLean.SFAnalyticGs
+module
+
+public import CoreLean.SFAnalyticGs
+
+@[expose] public section
 
 open Finset Matrix
 open scoped Matrix.Norms.L2Operator
@@ -91,16 +95,14 @@ def dsf1 (S : SeqDom) (N : ℕ) : ℝ :=
 /-- The parameter `ε = 1/(4C_loc)` of the localisation. -/
 def esf (S : SeqDom) : ℝ := 1 / (4 * Cloc S.L)
 
-lemma L_pos (S : SeqDom) : (0 : ℝ) < S.L := by have := S.three_le_L; exact_mod_cast (by omega : 0 < S.L)
-
-lemma dsf0_pos (S : SeqDom) : 0 < dsf0 S := by have := L_pos S; unfold dsf0; positivity
+lemma dsf0_pos (S : SeqDom) : 0 < dsf0 S := by have := CoreLean.SFBox.SeqDomBox.L_pos' S; unfold dsf0; positivity
 
 lemma Tsf_pos (S : SeqDom) : 0 < Tsf S := by have := Cloc_pos S.L; unfold Tsf; positivity
 
-lemma Ksf1_pos (S : SeqDom) (N : ℕ) : 0 < Ksf1 S N := by have := L_pos S; unfold Ksf1; positivity
+lemma Ksf1_pos (S : SeqDom) (N : ℕ) : 0 < Ksf1 S N := by have := CoreLean.SFBox.SeqDomBox.L_pos' S; unfold Ksf1; positivity
 
 lemma dsf1_pos (S : SeqDom) (N : ℕ) [NeZero N] : 0 < dsf1 S N := by
-  have := L_pos S
+  have := CoreLean.SFBox.SeqDomBox.L_pos' S
   have := thetaB_pos' S N (dsf0_pos S)
   have := Tsf_pos S
   have := Ksf1_pos S N
@@ -123,7 +125,7 @@ lemma Econj_zero_le (S : SeqDom) (N : ℕ) [NeZero N] (C Ko : ℝ) :
   have hdT : dsf1 S N ≤ Tsf S / (4 * Ksf1 S N) := (min_le_right _ _).trans (min_le_right _ _)
   have hdK : dsf1 S N * Ksf1 S N ≤ Tsf S / 4 := by
     rw [le_div_iff₀ (by positivity)] at hdT; linarith
-  have hL := L_pos S
+  have hL := CoreLean.SFBox.SeqDomBox.L_pos' S
   have hsq : dsf1 S N ^ 2 ≤ dsf1 S N := by nlinarith
   have hab := le_abs_self (CPvU S N (dsf0 S) 0)
   simp only [Econj, epsQ, Kcomp_zero, mul_zero, zero_mul, Real.exp_zero, sub_self, add_zero, zero_add]
@@ -138,7 +140,7 @@ lemma Econj_zero_le' (S : SeqDom) (N : ℕ) [NeZero N] (C Ko : ℝ) :
   have hdT : dsf1 S N ≤ Tsf S / (4 * Ksf1 S N) := (min_le_right _ _).trans (min_le_right _ _)
   have hdK : dsf1 S N * Ksf1 S N ≤ Tsf S / 4 := by
     rw [le_div_iff₀ (by positivity)] at hdT; linarith
-  have hL := L_pos S
+  have hL := CoreLean.SFBox.SeqDomBox.L_pos' S
   have hab := abs_nonneg (CPvU S N (dsf0 S) 0)
   simp only [Econj, epsQ, Kcomp_zero, mul_zero, zero_mul, Real.exp_zero, sub_self, add_zero, zero_add]
   unfold Ksf1 at hdK
@@ -387,7 +389,7 @@ structure MCond (S : SeqDom) (N : ℕ) : Prop where
 
 lemma kap0_pos (S : SeqDom) (N : ℕ) [NeZero N] {δ : ℝ} (hδ : 0 < δ) : 0 < kap0 S N δ := by
   have := thetaB_pos' S N hδ
-  have := L_pos S
+  have := CoreLean.SFBox.SeqDomBox.L_pos' S
   unfold kap0; exact lt_min (by positivity) (by positivity)
 
 /-- **The choice of `M_sf` and `R_sf = 21L`**: there is `m₀ ≥ 2`, depending on `L` and `N` only, such that every

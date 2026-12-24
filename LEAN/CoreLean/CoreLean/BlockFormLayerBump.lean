@@ -1,10 +1,14 @@
-import CoreLean.BlockFormDirichletTest
-import CoreLean.BumpField
-import CoreLean.SFOneLayerFine
-import CoreLean.SFConstraintBound
-import CoreLean.SFGaugeTransfer
-import CoreLean.TestFieldI
-import CoreLean.ShortestPaths
+module
+
+public import CoreLean.BlockFormDirichletTest
+public import CoreLean.BumpField
+public import CoreLean.SFOneLayerFine
+public import CoreLean.SFConstraintBound
+public import CoreLean.SFGaugeTransfer
+public import CoreLean.TestFieldI
+public import CoreLean.ShortestPaths
+
+@[expose] public section
 
 /-! The transported bump construction uses the scale-specific cyclic coordinates
 of the same fine lattice on which the Dirichlet propagator acts. -/
@@ -47,19 +51,12 @@ noncomputable def fromTerminal (c : LBond S) : Bool := by
   classical
   exact decide (c.1.2.1 ∉ S.Ω c.scale)
 
-private lemma bend_eq_step (j : ℕ) (y : Tor (ellT S.L S.mT)) (i : Fin 4) :
-    S.bend j y i = y + SequenceIndex.step S j i := by
-  unfold SeqDom.bend
-  congr 1
-  funext ν
-  simp [SequenceIndex.step, Pi.single_apply]
-
 lemma center_mem_layer (c : LBond S) : center S c ∈ S.Ω c.scale := by
   classical
   unfold center
   split_ifs with hc
   · exact hc
-  · rw [bend_eq_step]
+  · rw [CoreLean.SFBounds.bend_eq_step]
     exact c.property.2.2.1.resolve_left hc
 
 lemma center_mem_lattice (c : LBond S) : center S c ∈ S.TL c.scale := by
@@ -231,7 +228,7 @@ private lemma center_mem_detSet (c : LBond S) : (c.scale, center S c) ∈ S.detS
   unfold center
   split_ifs
   · exact c.property.2.2.2.1
-  · rw [bend_eq_step]
+  · rw [CoreLean.SFBounds.bend_eq_step]
     exact c.property.2.2.2.2
 
 lemma coefficient_center_block (c : LBond S) {i : Fin 4} {x : Fine}
@@ -266,7 +263,7 @@ private lemma eq_of_center_direction_side {c d : LBond S}
         simp [fromTerminal, ha, h] at hs
       have hterminal : S.bend c.scale c.1.2.1 c.1.2.2 =
           S.bend d.scale d.1.2.1 d.1.2.2 := by simpa [center, ha, hb] using hc
-      rw [bend_eq_step, bend_eq_step, hj, hi] at hterminal
+      rw [CoreLean.SFBounds.bend_eq_step, CoreLean.SFBounds.bend_eq_step, hj, hi] at hterminal
       exact add_right_cancel hterminal
   apply Subtype.ext
   exact Prod.ext hj (Prod.ext hpos hi)

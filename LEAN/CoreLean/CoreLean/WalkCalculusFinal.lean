@@ -1,6 +1,10 @@
-import CoreLean.WalkCalculusFamily
-import CoreLean.WalkCalculusOne
-import CoreLean.UnitInverseII2
+module
+
+public import CoreLean.WalkCalculusFamily
+public import CoreLean.WalkCalculusOne
+public import CoreLean.UnitInverseII2
+
+@[expose] public section
 
 /-! # `lem:walk-calculus` (BALABAN_CORE.tex, l. 9827–9853)
 

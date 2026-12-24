@@ -1,4 +1,8 @@
-import CoreLean.ParamGen
+module
+
+public import CoreLean.ParamGen
+
+@[expose] public section
 
 /-!
 # The parameters of the cubes which meet `X⁺(ω)`

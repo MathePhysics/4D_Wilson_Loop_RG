@@ -1,4 +1,8 @@
-import CoreLean.SA0
+module
+
+public import CoreLean.SA0
+
+@[expose] public section
 
 /-! # `lem:space-admissible`, SA1b: the box of cubes of a grid about a short interval of `ℤ⁴`
 

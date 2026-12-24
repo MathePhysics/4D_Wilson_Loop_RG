@@ -1,5 +1,9 @@
-import CoreLean.PairDirichletLayerComparison
-import CoreLean.SFProjection
+module
+
+public import CoreLean.PairDirichletLayerComparison
+public import CoreLean.SFProjection
+
+@[expose] public section
 
 /-! The weighted inverse estimate in the physical layer norms. -/
 

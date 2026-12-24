@@ -1,4 +1,8 @@
-import CoreLean.RetainedBasePairSetting
+module
+
+public import CoreLean.RetainedBasePairSetting
+
+@[expose] public section
 
 /-!
 # The operators of a sequence of domains do not depend on its block size

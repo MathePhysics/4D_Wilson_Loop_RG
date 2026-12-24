@@ -1,4 +1,8 @@
-import CoreLean.RetainedDivergenceFixedDerivative
+module
+
+public import CoreLean.RetainedDivergenceFixedDerivative
+
+@[expose] public section
 
 /-! The twice differentiated equation of the actual linearising transformation. -/
 

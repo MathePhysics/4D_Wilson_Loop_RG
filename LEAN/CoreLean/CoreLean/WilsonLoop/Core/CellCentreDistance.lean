@@ -1,11 +1,15 @@
-import CoreLean.RetainedUnitLatticeInverse
-import CoreLean.WilsonLoop.Core.BlockAverageLocality
-import CoreLean.WilsonLoop.Core.LayerCubes
-import CoreLean.WilsonLoop.Core.LinfDist
-import CoreLean.WilsonLoop.Core.RegularDataBridge
-import CoreLean.WilsonLoop.Core.SeqDomBridge
-import CoreLean.WilsonLoop.Core.SequenceTruncate
-import CoreLean.WilsonLoop.Core.VariationalCovariance
+module
+
+public import CoreLean.RetainedUnitLatticeInverse
+public import CoreLean.WilsonLoop.Core.BlockAverageLocality
+public import CoreLean.WilsonLoop.Core.LayerCubes
+public import CoreLean.WilsonLoop.Core.LinfDist
+public import CoreLean.WilsonLoop.Core.RegularDataBridge
+public import CoreLean.WilsonLoop.Core.SeqDomBridge
+public import CoreLean.WilsonLoop.Core.SequenceTruncate
+public import CoreLean.WilsonLoop.Core.VariationalCovariance
+
+@[expose] public section
 
 /-!
 # The distances of the centres of the cells, and of the blocks of a coarse bond

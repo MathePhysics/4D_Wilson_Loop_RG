@@ -1,4 +1,8 @@
-import CoreLean.GD21
+module
+
+public import CoreLean.GD21
+
+@[expose] public section
 
 /-! # `lem:g-walks`: `G = G_0S` for a right inverse `S` of `I - πR_Gπ`
 

@@ -1,4 +1,8 @@
-import CoreLean.LAVJTransport
+module
+
+public import CoreLean.LAVJTransport
+
+@[expose] public section
 
 /-! # The gauge-fixing terms of `𝐕_g(Y)` under a grid map
 
@@ -23,6 +27,20 @@ namespace WGrid
 
 variable {N : ℕ} [NeZero N] {G : WGrid}
 
+variable (G) in
+/-- **The transports in the gauge-fixing terms with the union `Y` do not depend on the first path**: unless the permutation `σ` of the
+directions is trivial, the averages `Vⁿ(U)` and those moved by `B'(gB)`, `B ∈ O`, are good at the points `up y` of the sites `y`
+of these terms. -/
+def GaugeGood (Y : Finset (Tor (ellT G.T.L G.T.mT))) (cset : Finset (Fin 4 × CoarseL (hS G.S) G.S.mT G.S.k G.n))
+    (bset : Finset (Fin 4 × FineL (hS G.S) G.S.mT G.S.k G.n)) (rM g : ℝ) (U : Config N (SequenceAverages.N0 G.T))
+    (O : Set (Form1 N (MultiscaleAverages.nn (hS G.S) G.S.mT G.S.k G.n))) : Prop :=
+  G.τ.σ = 1 ∨ ∀ y : Site (MultiscaleAverages.nn (hS G.S) G.S.mT G.S.k (G.n + 1)),
+    RetainedGauge.levelPoint G.S (G.n + 1) y ∈ G.S.Γ (G.n + 1) → yUnion G.S G.n y = Y → ∀ B ∈ O,
+      RelativeAverage.GoodAt (Vq (hS G.T) G.T.mT G.T.k U G.n) (MultiscaleAverages.up (hS G.S) G.S.mT G.S.k G.n y) (hS G.S) ∧
+      RelativeAverage.GoodAt (AverageHolo.moveC (Vq (hS G.T) G.T.mT G.T.k U G.n)
+        (BprimeW cset bset rM (Vq (hS G.T) G.T.mT G.T.k U G.n) ((g : ℂ) • B)))
+          (MultiscaleAverages.up (hS G.S) G.S.mT G.S.k G.n y) (hS G.S)
+
 /-- **The gauge-fixing terms at corresponding sites with corresponding unions agree at `B` and `τ_*B`.** -/
 theorem gaugeY_term_transport (hmM : G.S'.mM = G.S.mM)
     (hn : G.S.mM + G.n ≤ G.T.mT + G.T.k) (hn' : G.S.mM + G.n ≤ G.T'.mT + G.T'.k)
@@ -41,20 +59,25 @@ theorem gaugeY_term_transport (hmM : G.S'.mM = G.S.mM)
     (hbset : ∀ (μ : Fin 4) (z : Site (MultiscaleAverages.nn (hS G.T) G.T.mT G.T.k G.n)),
       upN (hS G.T) G.T.mT G.T.k G.n z ∈ G.X →
         (((μ, z) : Fin 4 × FineL (hS G.S) G.S.mT G.S.k G.n) ∈ bset ↔
-          ((μ, G.τn z) : Fin 4 × FineL (hS G.S') G.S'.mT G.S'.k G.n) ∈ bset'))
+          ((G.τ.σ μ, G.τn z) : Fin 4 × FineL (hS G.S') G.S'.mT G.S'.k G.n) ∈ bset'))
     (hcset : ∀ (μ : Fin 4) (y : Site (MultiscaleAverages.nn (hS G.T) G.T.mT G.T.k (G.n + 1)))
       (y' : Site (MultiscaleAverages.nn (hS G.T') G.T'.mT G.T'.k (G.n + 1))),
       upN (hS G.T) G.T.mT G.T.k G.n (MultiscaleAverages.up (hS G.T) G.T.mT G.T.k G.n y) ∈ G.X →
       MultiscaleAverages.up (hS G.T') G.T'.mT G.T'.k G.n y' = G.τn (MultiscaleAverages.up (hS G.T) G.T.mT G.T.k G.n y) →
         (((μ, y) : Fin 4 × CoarseL (hS G.S) G.S.mT G.S.k G.n) ∈ cset ↔
-          ((μ, y') : Fin 4 × CoarseL (hS G.S') G.S'.mT G.S'.k G.n) ∈ cset'))
+          ((G.τ.σ μ, y') : Fin 4 × CoarseL (hS G.S') G.S'.mT G.S'.k G.n) ∈ cset'))
     (hRn : 2 * ((7 * hS G.S + 2 : ℕ) : ℤ) < (MultiscaleAverages.nn (hS G.S) G.S.mT G.S.k G.n : ℤ))
     (hRn' : 2 * ((7 * hS G.S + 2 : ℕ) : ℤ) < (MultiscaleAverages.nn (hS G.S') G.S'.mT G.S'.k G.n : ℤ))
     (h1 : 1 ≤ hS G.T)
     (hDP : (((2 * hS G.T + 1) ^ G.n : ℕ) : ℤ) * ((28 * hS G.S + 7 : ℕ) : ℤ) ≤ 2 * ((G.S.L ^ (G.S.mM + G.n) : ℕ) : ℤ))
     (rM g : ℝ) (Φ : Quad G.T N) (Φ' : Quad G.T' N)
-    (hUτ : ∀ x ∈ G.X, ∀ μ, Φ'.U μ (G.τ.map x) = Φ.U μ x)
-    (y) (B : Form1 N (MultiscaleAverages.nn (hS G.S) G.S.mT G.S.k G.n)) :
+    (hUτ : ∀ x ∈ G.X, ∀ μ, Φ'.U (G.τ.σ μ) (G.τ.map x) = Φ.U μ x)
+    (y) (B : Form1 N (MultiscaleAverages.nn (hS G.S) G.S.mT G.S.k G.n))
+    (hg : G.τ.σ = 1 ∨
+      RelativeAverage.GoodAt (Vq (hS G.T) G.T.mT G.T.k Φ.U G.n) (MultiscaleAverages.up (hS G.S) G.S.mT G.S.k G.n y.1) (hS G.S) ∧
+      RelativeAverage.GoodAt (AverageHolo.moveC (Vq (hS G.T) G.T.mT G.T.k Φ.U G.n)
+        (BprimeW cset bset rM (Vq (hS G.T) G.T.mT G.T.k Φ.U G.n) ((g : ℂ) • B)))
+          (MultiscaleAverages.up (hS G.S) G.S.mT G.S.k G.n y.1) (hS G.S)) :
     gaugeYW G.S' G.n cset' bset' rM (Vq (hS G.T') G.T'.mT G.T'.k Φ'.U G.n) g
         (ySitesEquiv hmM hn hn' hvd hsm hsm' hO2 Y hreg hYL y).1 (G.transportNL B) =
       gaugeYW G.S G.n cset bset rM (Vq (hS G.T) G.T.mT G.T.k Φ.U G.n) g y.1 B := by
@@ -113,7 +136,7 @@ theorem gaugeY_term_transport (hmM : G.S'.mM = G.S.mM)
     (by have := hsR; rw [hQ] at this; exact this) (by have := hsR'; rw [hQ] at this; exact this) hRn hRn' hstar
     (fun u hu μ => hcO u (fun i => (hu i).trans (by
       have : (((4 * hS G.S + 1 + 8 * hS G.S + 2 : ℕ) : ℕ) : ℤ) = 12 * hT + 3 := by rw [hhT, hST]; push_cast; ring
-      rw [this, eR]; linarith only [hT0])) μ) B
+      rw [this, eR]; linarith only [hT0])) μ) B hg
 
 end WGrid
 end GridMaps

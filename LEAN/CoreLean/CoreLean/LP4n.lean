@@ -1,4 +1,8 @@
-import CoreLean.LP4m
+module
+
+public import CoreLean.LP4m
+
+@[expose] public section
 
 /-! # `lem:layer-pair`(iv), LP4n: the derived configuration is `𝐔^W`, by real points
 

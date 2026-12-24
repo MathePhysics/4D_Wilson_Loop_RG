@@ -1,5 +1,9 @@
-import CoreLean.SS6k
-import Mathlib.Analysis.Complex.Schwarz
+module
+
+public import CoreLean.SS6k
+public import Mathlib.Analysis.Complex.Schwarz
+
+@[expose] public section
 
 /-! # `prop:space-stability`(ii), SS6l: the lemma of Schwarz
 

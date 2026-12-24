@@ -1,4 +1,8 @@
-import CoreLean.VW3d3
+module
+
+public import CoreLean.VW3d3
+
+@[expose] public section
 
 /-! # `lem:vertex-walks`, terms (e): the terms `ℒ^{μ,λ}_□`, `ℒ^{0,λ}_□`
 

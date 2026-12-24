@@ -6,8 +6,12 @@ whose plaquettes in a box containing `y` and `x = y + Σ m_σ e_σ` are at most 
 `kappa_bound` with `b = 6h²β`: `W(Γ) = e^{iY(Γ)}W(Γ_x)`, `Y(Γ) ∈ 𝔤`, `‖Y(Γ)‖ ≤ (π/2)b`, the mean satisfies
 `eq:group-mean`, and `‖mean - W(Γ_x)‖ ≤ 2πb`.
 -/
-import CoreLean.MeanTransports
-import CoreLean.LatticePaths
+module
+
+public import CoreLean.MeanTransports
+public import CoreLean.LatticePaths
+
+@[expose] public section
 
 open Matrix
 open scoped Matrix.Norms.L2Operator

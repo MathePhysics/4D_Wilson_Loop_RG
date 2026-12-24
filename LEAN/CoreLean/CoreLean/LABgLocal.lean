@@ -1,6 +1,9 @@
-import CoreLean.LABgDefs
-import CoreLean.LABgNumbers
-import CoreLean.LAStepSizes
+module
+
+public import CoreLean.LABgDefs
+public import CoreLean.LABgNumbers
+
+@[expose] public section
 
 /-! # The background potential: the quadratic form, its symmetry, and the locality in `A`
 

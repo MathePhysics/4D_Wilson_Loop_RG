@@ -10,11 +10,15 @@ sites with values in a normed group (the core's `X_c`, `ℓ = (2n, n, n, n)`).
   for `X = [0, 2n) × [0, n)³` (the core's constant is `160n²`).
 * `local_components`: `n^{-2}Σ_D‖F‖² ≤ 64Σ_{b ⊂ X}‖∂F‖² + 2n²‖QF‖²` for a set `D ⊂ X` of `n⁴` sites (the core's `320`).
 -/
-import CoreLean.TacticBase
-import Mathlib.Algebra.Order.Ring.Star
-import Mathlib.Algebra.Order.Chebyshev
-import Mathlib.Algebra.Order.Star.Real
-import Mathlib.Analysis.Normed.Module.Basic
+module
+
+public import CoreLean.TacticBase
+public import Mathlib.Algebra.Order.Ring.Star
+public import Mathlib.Algebra.Order.Chebyshev
+public import Mathlib.Algebra.Order.Star.Real
+public import Mathlib.Analysis.Normed.Module.Basic
+
+@[expose] public section
 
 open Finset
 

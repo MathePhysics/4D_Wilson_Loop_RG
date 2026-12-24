@@ -1,4 +1,8 @@
-import CoreLean.P3B13b
+module
+
+public import CoreLean.P3B13b
+
+@[expose] public section
 
 /-! # `lem:layer-pair`, P3B14a: the points of `Y^{∼-1}` are at the distance of a cube from `Yᶜ`
 

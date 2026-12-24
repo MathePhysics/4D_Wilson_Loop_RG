@@ -1,4 +1,8 @@
-import CoreLean.WalkVectorDirichletProjectionContribution
+module
+
+public import CoreLean.WalkVectorDirichletProjectionContribution
+
+@[expose] public section
 
 /-! Uniform smallness of the full forward projection difference. -/
 

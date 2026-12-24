@@ -1,9 +1,12 @@
-import CoreLean.LAStepSizes
-import CoreLean.LAStepBg
-import CoreLean.LACubeBg
-import CoreLean.ZoneChartAll
-import CoreLean.RetainedUnitLinearisingStep
-import CoreLean.RAF3
+module
+
+public import CoreLean.RetainedUnitLinearisingStep
+public import CoreLean.RAF3
+public import CoreLean.ZoneChartAll
+public import CoreLean.LAStepSizes
+public import CoreLean.LAStepBg
+
+@[expose] public section
 
 /-! # The objects of a step in the proof of `prop:localised-action`
 

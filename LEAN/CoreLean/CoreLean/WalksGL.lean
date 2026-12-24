@@ -7,7 +7,11 @@ in the abstract form of `WalksG`.
 * `chain_apply_last`, `walk_bound_last`: `walk_bound` with the last factor `Lst`, whose block bound has the
   constant of the middle factors.
 -/
-import CoreLean.WalksG
+module
+
+public import CoreLean.WalksG
+
+@[expose] public section
 
 open Finset
 

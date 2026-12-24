@@ -1,7 +1,11 @@
-import CoreLean.RetainedRegularTerms
-import CoreLean.LayerPairMainStatement
-import CoreLean.StepCubes
-import CoreLean.CubeGeometry
+module
+
+public import CoreLean.RetainedRegularTerms
+public import CoreLean.LayerPairMainStatement
+public import CoreLean.StepCubes
+public import CoreLean.CubeGeometry
+
+@[expose] public section
 
 /-! # `def:cube-gauge`: the cube `□₀` and its space of pairs
 

@@ -1,7 +1,11 @@
-import Mathlib.Analysis.Normed.Module.Multilinear.Basic
-import CoreLean.WilsonLoop.ForMathlib.Order.Partition.Finpartition
-import CoreLean.WilsonLoop.ForMathlib.Order.Partition.FinpartitionOfIndexed
-import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.Multilinear.DomDomCongr
+module
+
+public import Mathlib.Analysis.Normed.Module.Multilinear.Basic
+public import CoreLean.WilsonLoop.ForMathlib.Order.Partition.Finpartition
+public import CoreLean.WilsonLoop.ForMathlib.Order.Partition.FinpartitionOfIndexed
+public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.Multilinear.DomDomCongr
+
+@[expose] public section
 
 /-!
 # Splitting a continuous multilinear map over the partitions of its variables

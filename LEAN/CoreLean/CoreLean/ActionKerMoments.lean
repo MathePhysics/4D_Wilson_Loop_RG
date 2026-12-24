@@ -1,7 +1,11 @@
-import CoreLean.ActionKerK
-import CoreLean.CoverMomentsGen
-import CoreLean.ActionMomentsLine
-import CoreLean.PolTorusWard
+module
+
+public import CoreLean.ActionKerK
+public import CoreLean.CoverMomentsGen
+public import CoreLean.ActionMomentsLine
+public import CoreLean.PolTorusWard
+
+@[expose] public section
 
 /-! # The moments of the kernel of the minimal form
 
@@ -234,7 +238,7 @@ lemma Kc_tendsto (rL K₀ : ℕ) [NeZero K₀] (hrL : 1 ≤ rL) :
     Tendsto (fun m => (Kc rL K₀ m : ℝ)) atTop atTop := by
   have h : ∀ m : ℕ, (m : ℝ) ≤ Kc rL K₀ m := fun m => by
     induction m with
-    | zero => exact Nat.cast_nonneg _
+    | zero => rw [Nat.cast_zero]; exact Nat.cast_nonneg _
     | succ m ih =>
       have := Kc_succ_ge rL K₀ hrL m
       have h' : ((Kc rL K₀ m : ℕ) : ℝ) + 2 ≤ ((Kc rL K₀ (m + 1) : ℕ) : ℝ) := by exact_mod_cast this

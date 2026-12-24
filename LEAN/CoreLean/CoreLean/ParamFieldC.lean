@@ -1,4 +1,8 @@
-import CoreLean.ParamFieldB
+module
+
+public import CoreLean.ParamFieldB
+
+@[expose] public section
 
 /-!
 # `prop:parameter-field`: the canonical triple at the good points
@@ -104,7 +108,7 @@ theorem pf_ops_analyticAt (hwep : WalkExpansionParametersStatement G hD RW) (h28
   have hgood : ∀ w, pfGood (hD := hD) (RW := RW) (QXT (hM := hM) (hR := hR) (N := N) G ccube cE RX γ β) m n Yc σ κp
       U t v τ φ w → _ := fun w hw => pf_ops_good hG h4L hM3 hsep hRM4 hMw hn hmn hκp hβ hδ hδM hlog hr hθ0 hθ h12 h10
     hc0 hHf hHL hHV hHr h0f h0L h0V h0r hTf hTL hTV hTr hTl hTfac hw
-  have dk := dataKind_isBlockNorm (N := N) S (dataKind_hRM hR)
+  have dk := dataKind_isBlockNorm (N := N) S (CoreLean.WalkFamilies.L_le_RM hR)
   have fk := fieldKind1_isBlockNorm (N := N) (S := S) β
   have dvk := divKind_isBlockNorm (N := N) (S := S) β
   refine ⟨fun ν => ?_, fun ν => ?_, fun g => ?_⟩

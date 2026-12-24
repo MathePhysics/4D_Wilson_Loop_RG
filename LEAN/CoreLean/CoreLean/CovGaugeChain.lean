@@ -1,6 +1,10 @@
-import CoreLean.CubeAxialChar
-import CoreLean.LP4g
-import CoreLean.CovariantGaugeStatement
+module
+
+public import CoreLean.CubeAxialChar
+public import CoreLean.LP4g
+public import CoreLean.CovariantGaugeStatement
+
+@[expose] public section
 
 /-! # `lem:covariant-gauge`, CVG1: a transformation into the axial gauge is `W(y, x)`, for complex transformations
 

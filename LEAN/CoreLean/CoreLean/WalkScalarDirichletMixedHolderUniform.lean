@@ -1,5 +1,9 @@
-import CoreLean.WalkScalarDirichletHolderAll
-import CoreLean.WalkHolderUniformProfile
+module
+
+public import CoreLean.WalkScalarDirichletHolderAll
+public import CoreLean.WalkHolderUniformProfile
+
+@[expose] public section
 
 /-! Mixed scalar local Hölder bounds with a fixed positive exponent margin. -/
 

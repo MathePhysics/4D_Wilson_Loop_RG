@@ -1,4 +1,8 @@
-import CoreLean.RetainedAdmissibleIdentity
+module
+
+public import CoreLean.RetainedAdmissibleIdentity
+
+@[expose] public section
 
 /-! The regularity and axial equations are inherited by each truncated sequence. -/
 

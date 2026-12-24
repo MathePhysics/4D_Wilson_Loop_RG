@@ -1,5 +1,9 @@
-import CoreLean.LAPairRepMap
-import CoreLean.LayerPairMainStatement
+module
+
+public import CoreLean.LayerPairMainStatement
+public import CoreLean.LAPairRepMap
+
+@[expose] public section
 
 /-! # The representatives of the space of a cube under a grid map
 
@@ -58,7 +62,7 @@ theorem cubePairRep_push {GG : GaugeGroup N} {hG : GG.LieInput} {Q : PairSetting
   have hqf := fun x (hx : x ∈ G.X) μ => formValue_push hXX hXX' q hx μ
   have hrf := fun x (hx : x ∈ G.X) μ => formValue_push hXX hXX' r hx μ
   have hplaq : ∀ μ ν {x : Site (SequenceAverages.N0 G.T)}, x ∈ G.X →
-      (PlaqIn (fineSet G.T' X') μ ν (G.τ.map x) ↔ PlaqIn (fineSet G.T X) μ ν x) := fun μ ν x hx => by
+      (PlaqIn (fineSet G.T' X') (G.τ.σ μ) (G.τ.σ ν) (G.τ.map x) ↔ PlaqIn (fineSet G.T X) μ ν x) := fun μ ν x hx => by
     have := plaqIn_ofs_mapW_iff G.τ hN hN' hXX hx μ (c := 0) (by norm_num) μ ν
     simp only [Pi.single_zero, ofs_zero] at this
     rw [← hXX']; exact this
@@ -69,22 +73,22 @@ theorem cubePairRep_push {GG : GaugeGroup N} {hG : GG.LieInput} {Q : PairSetting
   · -- the second entry in `𝔤^c`
     obtain ⟨x, hx, hxe⟩ := xbond_pre hXX hXX' b
     have e := formValue_of_mem G.T' (pairPush hXX hXX' q).2 b
-    have e' := hqf x (hXX hx.1) b.val.1
-    rw [hxe, e] at e'
+    have e' := hqf x (hXX hx.1) (G.τ.σ.symm b.val.1)
+    rw [Equiv.apply_symm_apply, hxe, e] at e'
     rw [e']
     unfold formValue
-    have hb : (b.val.1, x) ∈ supportBondSet G.T (fineSet G.T X) := hx
+    have hb : (G.τ.σ.symm b.val.1, x) ∈ supportBondSet G.T (fineSet G.T X) := hx
     rw [dif_pos hb]
     exact hrep.second_mem _
   · -- `𝐔 = e^{ia₀A'}U`
     obtain ⟨x, hx, hxe⟩ := xbond_pre hXX hXX' b
-    have e1 := hq x (hXX hx.1) b.val.1
-    have e2 := hr x (hXX hx.1) b.val.1
-    have e3 := hrf x (hXX hx.1) b.val.1
-    rw [hxe, pairConfig, scv_of_mem G.T' (pairPush hXX hXX' q).1 b] at e1
-    rw [hxe, pairConfig, scv_of_mem G.T' (pairPush hXX hXX' r).1 b] at e2
-    rw [hxe, formValue_of_mem G.T' (pairPush hXX hXX' r).2 b] at e3
-    have hb : (b.val.1, x) ∈ supportBondSet G.T (fineSet G.T X) := hx
+    have e1 := hq x (hXX hx.1) (G.τ.σ.symm b.val.1)
+    have e2 := hr x (hXX hx.1) (G.τ.σ.symm b.val.1)
+    have e3 := hrf x (hXX hx.1) (G.τ.σ.symm b.val.1)
+    rw [Equiv.apply_symm_apply, hxe, pairConfig, scv_of_mem G.T' (pairPush hXX hXX' q).1 b] at e1
+    rw [Equiv.apply_symm_apply, hxe, pairConfig, scv_of_mem G.T' (pairPush hXX hXX' r).1 b] at e2
+    rw [Equiv.apply_symm_apply, hxe, formValue_of_mem G.T' (pairPush hXX hXX' r).2 b] at e3
+    have hb : (G.τ.σ.symm b.val.1, x) ∈ supportBondSet G.T (fineSet G.T X) := hx
     have hac : PairConcrete.aC G.S' = PairConcrete.aC G.S := G.aC_eq
     rw [e1, e2, e3, hac]
     unfold pairConfig formValue supportedConfigValue
@@ -92,27 +96,30 @@ theorem cubePairRep_push {GG : GaugeGroup N} {hG : GG.LieInput} {Q : PairSetting
     exact hrep.rep _
   · -- the real part in `G`
     obtain ⟨x, hx, hxe⟩ := xbond_pre hXX hXX' b
-    have e2 := hr x (hXX hx.1) b.val.1
-    rw [hxe, pairConfig, scv_of_mem G.T' (pairPush hXX hXX' r).1 b] at e2
-    have hb : (b.val.1, x) ∈ supportBondSet G.T (fineSet G.T X) := hx
+    have e2 := hr x (hXX hx.1) (G.τ.σ.symm b.val.1)
+    rw [Equiv.apply_symm_apply, hxe, pairConfig, scv_of_mem G.T' (pairPush hXX hXX' r).1 b] at e2
+    have hb : (G.τ.σ.symm b.val.1, x) ∈ supportBondSet G.T (fineSet G.T X) := hx
     rw [e2]
     unfold pairConfig supportedConfigValue
     rw [dif_pos hb]
     exact hrep.real_mem _
   · -- the plaquettes of the real part
     obtain ⟨x, hx, rfl⟩ := pre y hy.1
+    obtain ⟨μ, rfl⟩ := G.τ.σ.surjective μ
+    obtain ⟨ν, rfl⟩ := G.τ.σ.surjective ν
+    have hμν' : μ ≠ ν := fun h => hμν (congrArg G.τ.σ h)
     have hpx := (hplaq μ ν (hXX hx)).1 hy
-    change hs ((plaq (pairConfig G.T' (pairPush hXX hXX' r)) μ ν (G.τ.map x) : Matrix (Fin N) (Fin N) ℂ) - 1) ≤ _
+    change hs ((plaq (pairConfig G.T' (pairPush hXX hXX' r)) (G.τ.σ μ) (G.τ.σ ν) (G.τ.map x) : Matrix (Fin N) (Fin N) ℂ) - 1) ≤ _
     rw [plaq_push hXX (fun μ y hy => hr y hy μ) hpx, ha0, hsp]
-    exact hrep.real_plaq μ ν x hμν hpx
+    exact hrep.real_plaq μ ν x hμν' hpx
   · -- the form in `𝔤^c`
     obtain ⟨x, hx, hxe⟩ := xbond_pre hXX hXX' b
     have e := formValue_of_mem G.T' (pairPush hXX hXX' r).2 b
-    have e' := hrf x (hXX hx.1) b.val.1
-    rw [hxe, e] at e'
+    have e' := hrf x (hXX hx.1) (G.τ.σ.symm b.val.1)
+    rw [Equiv.apply_symm_apply, hxe, e] at e'
     rw [e']
     unfold formValue
-    have hb : (b.val.1, x) ∈ supportBondSet G.T (fineSet G.T X) := hx
+    have hb : (G.τ.σ.symm b.val.1, x) ∈ supportBondSet G.T (fineSet G.T X) := hx
     rw [dif_pos hb]
     exact hrep.form_mem _
   · -- the supremum of the form
@@ -133,20 +140,27 @@ theorem cubePairRep_push {GG : GaugeGroup N} {hG : GG.LieInput} {Q : PairSetting
     exact hrep.form_grad
   · -- the plaquettes of the pair
     obtain ⟨x, hx, rfl⟩ := pre y hy.1
+    obtain ⟨μ, rfl⟩ := G.τ.σ.surjective μ
+    obtain ⟨ν, rfl⟩ := G.τ.σ.surjective ν
+    have hμν' : μ ≠ ν := fun h => hμν (congrArg G.τ.σ h)
     have hpx := (hplaq μ ν (hXX hx)).1 hy
-    change hs ((plaq (pairConfig G.T' (pairPush hXX hXX' q)) μ ν (G.τ.map x) : Matrix (Fin N) (Fin N) ℂ) - 1) ≤ _
+    change hs ((plaq (pairConfig G.T' (pairPush hXX hXX' q)) (G.τ.σ μ) (G.τ.σ ν) (G.τ.map x) : Matrix (Fin N) (Fin N) ℂ) - 1) ≤ _
     rw [plaq_push hXX (fun μ y hy => hq y hy μ) hpx, ha0, hsp]
-    exact hrep.plaq_bound μ ν x hμν hpx
+    exact hrep.plaq_bound μ ν x hμν' hpx
   · -- the second entry is of the size `γ₀`
     obtain ⟨hγ, K, ψ, p, hD⟩ := hrep.second_size
-    refine ⟨hγ, fun μ ν => G.τ.transport (fineSet G.T X) 0 (K μ ν), G.τ.transport (fineSet G.T X) 0 ψ,
-      fun μ => G.τ.transport (fineSet G.T X) 0 (p μ), ?_⟩
+    refine ⟨hγ, fun μ ν => G.τ.transport (fineSet G.T X) 0 (K (G.τ.σ.symm μ) (G.τ.σ.symm ν)), G.τ.transport (fineSet G.T X) 0 ψ,
+      fun μ => G.τ.transport (fineSet G.T X) 0 (p (G.τ.σ.symm μ)), ?_⟩
     rw [hβ]
     subst hXc hXc'
     exact divForms_toS' (DivergenceFormsOn.map G.τ hG Q.βd G.hL G.hk G.aC_eq hC hC' hXX hXX' j hNj hNj' α₀
       (fun μ y hy => hr y (hXX hy.1) μ) (fun μ y hy => hqf y (hXX hy.1.1) μ)
-      (fun μ ν y hy => G.τ.transport_map 0 (K μ ν) hy (hXX hy)) (fun y hy => G.τ.transport_map 0 ψ hy (hXX hy))
-      (fun μ y hy => G.τ.transport_map 0 (p μ) hy.1.1 (hXX hy.1.1)) (divForms_toT hD))
+      (fun μ ν y hy => by
+        simp only [Equiv.symm_apply_apply]
+        exact G.τ.transport_map 0 (K μ ν) hy (hXX hy)) (fun y hy => G.τ.transport_map 0 ψ hy (hXX hy))
+      (fun μ y hy => by
+        simp only [Equiv.symm_apply_apply]
+        exact G.τ.transport_map 0 (p μ) hy.1.1 (hXX hy.1.1)) (divForms_toT hD))
 
 end WGrid
 

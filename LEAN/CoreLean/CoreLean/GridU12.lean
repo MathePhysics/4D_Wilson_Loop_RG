@@ -1,4 +1,9 @@
-import CoreLean.GridU11
+module
+
+public import CoreLean.WilsonLoop.Core.UnitGaugeFormSymm
+public import CoreLean.GridU3
+
+@[expose] public section
 
 /-! # The geometry of the unit terms of one cube
 
@@ -116,7 +121,7 @@ lemma lv_agree {U : Config N (SequenceAverages.N0 G.T)} {U' : Config N (Sequence
     {q : Cube G.T G.hM G.hR} (hq : G.CubeOK U U' q) (hqn1 : G.n ≤ (q.1 : ℕ) + 1) {x : Site (SequenceAverages.N0 G.T)}
     (hx : ∀ i, |(x i - ciSite q i).valMinAbs| ≤ ((G.S.L ^ (G.mw + (q.1 : ℕ)) : ℕ) : ℤ)) (R : ℕ)
     (hR : ((R + 7 * hS G.T + 2 : ℕ) : ℤ) ≤ 8 * (2 * hS G.T + 1)) :
-    AgreeOn U U' x (G.τ.map x) (radL (hS G.T) G.n R) := by
+    AgreeP G.τ.σ U U' x (G.τ.map x) (radL (hS G.T) G.n R) := by
   have hqn := hq.2.2.1
   have h3 := G.hρB3 _ hqn
   have hk := G.lv_rad_le hqn1
@@ -147,7 +152,7 @@ lemma lv_agree {U : Config N (SequenceAverages.N0 G.T)} {U' : Config N (Sequence
   have hP0 : (0 : ℤ) ≤ ((G.S.L ^ (G.mw + (q.1 : ℕ)) : ℕ) : ℤ) := by positivity
   have e1 : 2 * ((radL (hS G.T) G.n R : ℕ) : ℤ) < (SequenceAverages.N0 G.T : ℤ) := by linarith
   have e2 : 2 * ((radL (hS G.T) G.n R : ℕ) : ℤ) < (SequenceAverages.N0 G.T' : ℤ) := by linarith
-  exact G.τ.agreeOn_of_box hxX hb e1 e2
+  exact G.τ.agreeP_of_box hxX hb e1 e2
 
 /-- **With `L ≥ 5`, the level `n` holds the boxes of the radius `8h + 2`** in both settings. -/
 lemma nn_room (hL5 : 2 ≤ hS G.T) (R : ℕ) (hR : R ≤ 8 * hS G.T + 2) :

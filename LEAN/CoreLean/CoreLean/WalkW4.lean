@@ -1,7 +1,11 @@
-import CoreLean.WalkW1Fields
-import CoreLean.WalkW3
-import CoreLean.WalkScalarDirichletExpansion
-import CoreLean.WalkDirichletConvergence
+module
+
+public import CoreLean.WalkW1Fields
+public import CoreLean.WalkW3
+public import CoreLean.WalkScalarDirichletExpansion
+public import CoreLean.WalkDirichletConvergence
+
+@[expose] public section
 
 /-! # (W4) for the walks of `G′`
 

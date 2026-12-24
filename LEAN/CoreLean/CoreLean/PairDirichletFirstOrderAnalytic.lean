@@ -1,5 +1,9 @@
-import CoreLean.PairDirichletGauge
-import CoreLean.SFAnalyticOps
+module
+
+public import CoreLean.PairDirichletGauge
+public import CoreLean.SFAnalyticOps
+
+@[expose] public section
 
 /-! Holomorphy of the supported first-order inverse in the current. -/
 

@@ -1,5 +1,9 @@
-import CoreLean.GridQ
-import CoreLean.SupWalksStatementT
+module
+
+public import CoreLean.SupWalksStatementT
+public import CoreLean.GridQ
+
+@[expose] public section
 
 /-! # The families of `lem:sup-walks` with the averages under grid maps
 
@@ -188,19 +192,20 @@ lemma Rq_near [NeZero N] {U : Config N (SequenceAverages.N0 G.T)} {U' : Config N
 theorem supT_termQ [NeZero N] (U : Config N (SequenceAverages.N0 G.T)) (U' : Config N (SequenceAverages.N0 G.T'))
     (𝒟' : Option (Bool × Fin 4)) (lQ rQ : Bool) (q : Cube G.T G.hM G.hR) (l : List (Cube G.T G.hM G.hR))
     (hc : ∀ c ∈ q :: l, G.CubeOK U U' c) (f : Site (SequenceAverages.N0 G.T) → Matrix (Fin N) (Fin N) ℂ) :
-    (supFac G.T' 𝒟' • ((if lQ then Qd G.T' U' else 1) *
-        scalarDirichletWalkTLinear G.hM' G.hR' G.hme G.heM' G.hD' U' (G.cm q) (l.map G.cm) * diffSel U' 𝒟' *
+    (supFac G.T' (permSel G.τ.σ 𝒟') • ((if lQ then Qd G.T' U' else 1) *
+        scalarDirichletWalkTLinear G.hM' G.hR' G.hme G.heM' G.hD' U' (G.cm q) (l.map G.cm) * diffSel U' (permSel G.τ.σ 𝒟') *
         (if rQ then Qsd G.T' U' else 1))) (G.τ.transportL G.X f) =
       G.τ.transportL G.X ((supFac G.T 𝒟' • ((if lQ then Qd G.T U else 1) *
         scalarDirichletWalkTLinear G.hM G.hR G.hme G.heM G.hD U q l * diffSel U 𝒟' *
         (if rQ then Qsd G.T U else 1))) f) := by
   have hq := hc q List.mem_cons_self
-  have hsf : supFac G.T' 𝒟' = supFac G.T 𝒟' := by
+  have hsf : supFac G.T' (permSel G.τ.σ 𝒟') = supFac G.T 𝒟' := by
     have he : eta G.T'.L G.T'.k = eta G.T.L G.T.k := by
       show eta G.S'.L G.S'.k = eta G.S.L G.S.k
       rw [G.hL, G.hk]
-    unfold supFac SequenceAverages.a0
+    unfold supFac SequenceAverages.a0 permSel
     rw [he]
+    cases 𝒟' <;> rfl
   have h5 := G.P5_le_Rd hq
   have hPn : G.S.L ^ (G.mw + (q.1 : ℕ)) ≤ G.S.L ^ (G.mw + G.n) := Nat.pow_le_pow_right G.S.Lpos (by
     have := hq.2.2.1; omega)
@@ -217,7 +222,7 @@ theorem supT_termQ [NeZero N] (U : Config N (SequenceAverages.N0 G.T)) (U' : Con
     exact_mod_cast h
   -- the difference of the argument at the sites of the first cube
   have hd : hCDir (N := N) _ G.hM' G.hR' G.hD' (G.cm q)
-      (diffSel U' 𝒟' ((if rQ then Qsd G.T' U' else 1) (G.τ.transportL G.X f))) =
+      (diffSel U' (permSel G.τ.σ 𝒟') ((if rQ then Qsd G.T' U' else 1) (G.τ.transportL G.X f))) =
       hCDir (N := N) _ G.hM' G.hR' G.hD' (G.cm q)
         (G.τ.transportL G.X (diffSel U 𝒟' ((if rQ then Qsd G.T U else 1) f))) := by
     refine G.hC_agree hq fun x hx => ?_
@@ -229,7 +234,7 @@ theorem supT_termQ [NeZero N] (U : Config N (SequenceAverages.N0 G.T)) (U' : Con
     have hN := G.hNB _ hq.2.2.1
     have hN' := G.hNB' _ hq.2.2.1
     have hρ3 := G.hρB3 _ hq.2.2.1
-    refine diffSel_agree (G.τ.agreeOn_of_box hxX hb (by push_cast; omega) (by push_cast; omega))
+    refine diffSel_agreeP (G.τ.agreeP_of_box hxX hb (by push_cast; omega) (by push_cast; omega))
       (fun w hw => ?_) 𝒟'
     have hs : ∀ i, 2 * |w i| < (SequenceAverages.N0 G.T : ℤ) := fun i => by have := hw i; omega
     have hs' : ∀ i, 2 * |w i| < (SequenceAverages.N0 G.T' : ℤ) := fun i => by have := hw i; omega
@@ -253,7 +258,7 @@ theorem supT_termQ [NeZero N] (U : Config N (SequenceAverages.N0 G.T)) (U' : Con
 theorem supD_termQ [NeZero N] (U : Config N (SequenceAverages.N0 G.T)) (U' : Config N (SequenceAverages.N0 G.T'))
     (𝒟 : Option (Bool × Fin 4)) (lQ rQ : Bool) (q : Cube G.T G.hM G.hR) (l : List (Cube G.T G.hM G.hR))
     (hc : ∀ c ∈ q :: l, G.CubeOK U U' c) (f : Site (SequenceAverages.N0 G.T) → Matrix (Fin N) (Fin N) ℂ) :
-    (supFac G.T' 𝒟 • ((if lQ then Qd G.T' U' else 1) * diffSel U' 𝒟 *
+    (supFac G.T' (permSel G.τ.σ 𝒟) • ((if lQ then Qd G.T' U' else 1) * diffSel U' (permSel G.τ.σ 𝒟) *
         WalksG.walkTerm (DeltaS G.T'.toDomSeq U' (SFBounds.Wf G.T' U')) (hCDir (N := N) _ G.hM' G.hR' G.hD')
           (fun r => cinv (piD (scalarCubeDir G.hM' G.hR' G.hme G.heM' G.hD' r))
             (scalarCubeOp G.hM' G.hR' G.hme G.heM' G.hD' U' r)) (G.cm q) (l.map G.cm) *
@@ -264,12 +269,13 @@ theorem supD_termQ [NeZero N] (U : Config N (SequenceAverages.N0 G.T)) (U' : Con
             (scalarCubeOp G.hM G.hR G.hme G.heM G.hD U r)) q l *
         (if rQ then Qsd G.T U else 1))) f) := by
   have hq := hc q List.mem_cons_self
-  have hsf : supFac G.T' 𝒟 = supFac G.T 𝒟 := by
+  have hsf : supFac G.T' (permSel G.τ.σ 𝒟) = supFac G.T 𝒟 := by
     have he : eta G.T'.L G.T'.k = eta G.T.L G.T.k := by
       show eta G.S'.L G.S'.k = eta G.S.L G.S.k
       rw [G.hL, G.hk]
-    unfold supFac SequenceAverages.a0
+    unfold supFac SequenceAverages.a0 permSel
     rw [he]
+    cases 𝒟 <;> rfl
   have hPn : G.S.L ^ (G.mw + (q.1 : ℕ)) ≤ G.S.L ^ (G.mw + G.n) := Nat.pow_le_pow_right G.S.Lpos (by
     have := hq.2.2.1; omega)
   have hL1 : (1 : ℤ) ≤ ((G.S.L ^ (G.mw + (q.1 : ℕ)) : ℕ) : ℤ) := by exact_mod_cast Nat.one_le_pow _ _ G.S.Lpos
@@ -334,9 +340,9 @@ theorem famTransport_supTQ {N : ℕ} [NeZero N] (𝔔 : DomFamily (S := G.T) (hM
         ((if lQ then Qd G.T Φ.U else 1) * scalarDirichletWalkTLinear G.hM G.hR G.hme G.heM G.hD Φ.U j.1.1 j.1.2 * diffSel Φ.U 𝒟' *
           (if rQ then Qsd G.T Φ.U else 1))))
       (G.ω' RW)
-      (fun j Φ => LinearMap.toContinuousLinearMap (supFac G.T' 𝒟' •
+      (fun j Φ => LinearMap.toContinuousLinearMap (supFac G.T' (permSel G.τ.σ 𝒟') •
         ((if lQ then Qd G.T' Φ.U else 1) * scalarDirichletWalkTLinear G.hM' G.hR' G.hme G.heM' G.hD' Φ.U j.1.1 j.1.2 *
-          diffSel Φ.U 𝒟' * (if rQ then Qsd G.T' Φ.U else 1)))) := by
+          diffSel Φ.U (permSel G.τ.σ 𝒟') * (if rQ then Qsd G.T' Φ.U else 1)))) := by
   refine ⟨G.eIx RW, fun ι => ⟨?_, fun Φ Φ' _ hEq f => ?_⟩⟩
   · -- the image walk
     show ((G.cm ι.1.1.1 :: ι.1.1.2.map G.cm).map fun c => (c, 0)).reverse =
@@ -357,18 +363,19 @@ theorem famTransport_supTQ {N : ℕ} [NeZero N] (𝔔 : DomFamily (S := G.T) (hM
     have hωX : ∀ c ∈ ι.1.1.1 :: ι.1.1.2, enl c 9 ⊆ (G.ω RW ι.1).X :=
       (walkX_sub_iff (wideDom_univ G.T) _ _ ι.1.2.1 ι.1.2.2 _).1 subset_rfl
     have hU : ∀ c ∈ ι.1.1.1 :: ι.1.1.2, ∀ z ∈ enl c 9, ∀ μ, z + CoreLean.unit _ μ ∈ enl c 9 →
-        Φ'.U μ (G.τ.map z) = Φ.U μ z := fun c hc z hz μ hzμ => by
+        Φ'.U (G.τ.σ μ) (G.τ.map z) = Φ.U μ z := fun c hc z hz μ hzμ => by
       have hz1 := hωX c hc hz
       have hz2 := hωX c hc hzμ
       have hzX := ι.2 hz1
       have hzX' := ι.2 hz2
-      have h1 := hEq.2.1 μ (G.τ.map z) ⟨z, hz1, rfl⟩
+      have h1 := hEq.1.2.1 (G.τ.σ μ) (G.τ.map z) ⟨z, hz1, rfl⟩
         (by rw [← G.τ.map_add_unit hN3 hN3' μ hzX hzX']; exact ⟨_, hz2, rfl⟩)
       rw [h1.1, (G.τ.transportQuad_map Φ hz1 hzX).1 μ]
     have hok : ∀ c ∈ ι.1.1.1 :: ι.1.1.2, G.CubeOK Φ.U Φ'.U c := fun c hc =>
       G.cubeOK_of_region Φ.U Φ'.U c (hgood c hc).1 (hgood c hc).2 (hU c hc)
-    show (supFac G.T' 𝒟' • ((if lQ then Qd G.T' Φ'.U else 1) * scalarDirichletWalkTLinear G.hM' G.hR' G.hme G.heM'
-        G.hD' Φ'.U (G.cm ι.1.1.1) (ι.1.1.2.map G.cm) * diffSel Φ'.U 𝒟' * (if rQ then Qsd G.T' Φ'.U else 1)))
+        (hEq.2.imp id fun hg z hz => hg z (hωX c hc hz))
+    show (supFac G.T' (permSel G.τ.σ 𝒟') • ((if lQ then Qd G.T' Φ'.U else 1) * scalarDirichletWalkTLinear G.hM' G.hR' G.hme G.heM'
+        G.hD' Φ'.U (G.cm ι.1.1.1) (ι.1.1.2.map G.cm) * diffSel Φ'.U (permSel G.τ.σ 𝒟') * (if rQ then Qsd G.T' Φ'.U else 1)))
         (G.τ.transportL G.X f) =
       G.τ.transportL G.X ((supFac G.T 𝒟' • ((if lQ then Qd G.T Φ.U else 1) * scalarDirichletWalkTLinear G.hM G.hR G.hme
         G.heM G.hD Φ.U ι.1.1.1 ι.1.1.2 * diffSel Φ.U 𝒟' * (if rQ then Qsd G.T Φ.U else 1))) f)
@@ -386,7 +393,7 @@ theorem famTransport_supDQ {N : ℕ} [NeZero N] (𝔔 : DomFamily (S := G.T) (hM
           (fun r => cinv (piD (scalarCubeDir G.hM G.hR G.hme G.heM G.hD r))
             (scalarCubeOp G.hM G.hR G.hme G.heM G.hD Φ.U r)) j.1.1 j.1.2 * (if rQ then Qsd G.T Φ.U else 1))))
       (G.ωD' RW)
-      (fun j Φ => LinearMap.toContinuousLinearMap (supFac G.T' 𝒟 • ((if lQ then Qd G.T' Φ.U else 1) * diffSel Φ.U 𝒟 *
+      (fun j Φ => LinearMap.toContinuousLinearMap (supFac G.T' (permSel G.τ.σ 𝒟) • ((if lQ then Qd G.T' Φ.U else 1) * diffSel Φ.U (permSel G.τ.σ 𝒟) *
         WalksG.walkTerm (DeltaS G.T'.toDomSeq Φ.U (SFBounds.Wf G.T' Φ.U)) (hCDir (N := N) _ G.hM' G.hR' G.hD')
           (fun r => cinv (piD (scalarCubeDir G.hM' G.hR' G.hme G.heM' G.hD' r))
             (scalarCubeOp G.hM' G.hR' G.hme G.heM' G.hD' Φ.U r)) j.1.1 j.1.2 * (if rQ then Qsd G.T' Φ.U else 1)))) := by
@@ -413,17 +420,18 @@ theorem famTransport_supDQ {N : ℕ} [NeZero N] (𝔔 : DomFamily (S := G.T) (hM
     have hωX : ∀ c ∈ ι.1.1.1 :: ι.1.1.2, enl c 9 ⊆ (G.ωD RW ι.1).X :=
       (walkX_sub_iff (RW := RW) (wideDom_univ G.T) _ _ ι.1.2.1 ι.1.2.2 _).1 (walkX_eq_rev _ _ _ _ _).symm.subset
     have hU : ∀ c ∈ ι.1.1.1 :: ι.1.1.2, ∀ z ∈ enl c 9, ∀ μ, z + CoreLean.unit _ μ ∈ enl c 9 →
-        Φ'.U μ (G.τ.map z) = Φ.U μ z := fun c hc z hz μ hzμ => by
+        Φ'.U (G.τ.σ μ) (G.τ.map z) = Φ.U μ z := fun c hc z hz μ hzμ => by
       have hz1 := hωX c hc hz
       have hz2 := hωX c hc hzμ
       have hzX := ι.2 hz1
       have hzX' := ι.2 hz2
-      have h1 := hEq.2.1 μ (G.τ.map z) ⟨z, hz1, rfl⟩
+      have h1 := hEq.1.2.1 (G.τ.σ μ) (G.τ.map z) ⟨z, hz1, rfl⟩
         (by rw [← G.τ.map_add_unit hN3 hN3' μ hzX hzX']; exact ⟨_, hz2, rfl⟩)
       rw [h1.1, (G.τ.transportQuad_map Φ hz1 hzX).1 μ]
     have hok : ∀ c ∈ ι.1.1.1 :: ι.1.1.2, G.CubeOK Φ.U Φ'.U c := fun c hc =>
       G.cubeOK_of_region Φ.U Φ'.U c (hgood c hc).1 (hgood c hc).2 (hU c hc)
-    show (supFac G.T' 𝒟 • ((if lQ then Qd G.T' Φ'.U else 1) * diffSel Φ'.U 𝒟 *
+        (hEq.2.imp id fun hg z hz => hg z (hωX c hc hz))
+    show (supFac G.T' (permSel G.τ.σ 𝒟) • ((if lQ then Qd G.T' Φ'.U else 1) * diffSel Φ'.U (permSel G.τ.σ 𝒟) *
         WalksG.walkTerm (DeltaS G.T'.toDomSeq Φ'.U (SFBounds.Wf G.T' Φ'.U)) (hCDir (N := N) _ G.hM' G.hR' G.hD')
           (fun r => cinv (piD (scalarCubeDir G.hM' G.hR' G.hme G.heM' G.hD' r))
             (scalarCubeOp G.hM' G.hR' G.hme G.heM' G.hD' Φ'.U r)) (G.cm ι.1.1.1) (ι.1.1.2.map G.cm) * (if rQ then Qsd G.T' Φ'.U else 1)))

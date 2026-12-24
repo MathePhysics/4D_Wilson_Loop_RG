@@ -1,9 +1,13 @@
-import Mathlib.LinearAlgebra.Trace
-import Mathlib.RepresentationTheory.Invariants
-import Mathlib.RepresentationTheory.Irreducible
-import Mathlib.RepresentationTheory.Submodule
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Basic
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Subrepresentation
+module
+
+public import Mathlib.LinearAlgebra.Trace
+public import Mathlib.RepresentationTheory.Invariants
+public import Mathlib.RepresentationTheory.Irreducible
+public import Mathlib.RepresentationTheory.Submodule
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Basic
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Subrepresentation
+
+@[expose] public section
 
 /-!
 # Irreducible representations through their invariant submodules

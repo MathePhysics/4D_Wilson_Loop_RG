@@ -6,8 +6,12 @@ symmetric for the pairing of the functions on `𝐁`.
 
 * `piB_symm`, `UnitMD`, `MinvD_symm`, `RsD_symm`, `DRDD_symm`, `DAD_symm`, `GsD_symm`.
 -/
-import CoreLean.SFDirichletOps
-import CoreLean.SequenceSymmetry
+module
+
+public import CoreLean.SFDirichletOps
+public import CoreLean.SequenceSymmetry
+
+@[expose] public section
 
 open LinearMap (BilinForm)
 

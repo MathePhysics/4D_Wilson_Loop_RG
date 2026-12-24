@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.Core.MinimalSequence
+module
+
+public import CoreLean.WilsonLoop.Core.MinimalSequence
+
+@[expose] public section
 
 /-!
 # The depth of the domains of a minimal sequence — the remark after `def:minimal-sequence`

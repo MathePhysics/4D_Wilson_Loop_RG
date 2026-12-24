@@ -1,5 +1,9 @@
-import CoreLean.RetainedLandauOperatorsRoughCutoff
-import CoreLean.RetainedFluctuationPropagatorUniformConstant
+module
+
+public import CoreLean.RetainedLandauOperatorsRoughCutoff
+public import CoreLean.RetainedFluctuationPropagatorUniformConstant
+
+@[expose] public section
 
 /-! Signed Hölder control of the correction differences at bounded tensor sources. -/
 

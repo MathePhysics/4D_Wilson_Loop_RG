@@ -1,7 +1,11 @@
-import CoreLean.RetainedUnitPerturb
-import CoreLean.RetainedUnitBondAnalysis
-import CoreLean.RetainedUnitForm
-import CoreLean.RetainedStepFamily
+module
+
+public import CoreLean.RetainedUnitPerturb
+public import CoreLean.RetainedUnitBondAnalysis
+public import CoreLean.RetainedUnitForm
+public import CoreLean.RetainedStepFamily
+
+@[expose] public section
 
 /-! # `thm:unit-lattice`(i), step 5: the pairs of blocks at the background
 
@@ -391,16 +395,6 @@ lemma expsG_W2_le' (y : Site n) (h : ℕ) (x : Pts h) (A' B : Form1 N n)
 lemma Btil_eq_fderiv_bFun (V : Config N n) (y : Site n) (h : ℕ) (x : Pts h) :
     Btil V y h x = fderiv ℂ (bFun V y h x) 0 := rfl
 
-lemma expsG_local {h : ℕ} (hn : 4 * h + 2 ≤ n) {y : Site n} {V V' : Config N n}
-    (hVV : ∀ μ z, AxialReference.Bm y h z → AxialReference.Bm y h (z + unit n μ) → V μ z = V' μ z) (x : Pts h) :
-    expsG V y h x = expsG V' y h x := by
-  have hhol : ∀ Γ, holG V y h x Γ = holG V' y h x Γ := fun Γ =>
-    StraightExtension.hol_congr_of _ fun t ht => by
-      have hnd : (ordG h x Γ).Nodup := (ordG_perm h x Γ).nodup_iff.2 (by decide)
-      obtain ⟨h1, h2⟩ := stair_in_block hn (offP_inM h x) _ hnd t ht
-      exact val_eq_of_pos hVV t h1 h2
-  funext i; simp only [expsG, hhol]
-
 /-- **Covariance and locality of the transports**: if `V^u = e^{iA}` on the bonds of the block `B(y)` and `u` is
 unitary, then `tFun(A, Ad_uB) = Ad_{u(y)} bFun_V(B)` for `4h(‖A‖ + ‖B‖) ≤ 1/4096`. -/
 theorem tFun_gauge {h : ℕ} (hn : 4 * h + 2 ≤ n) (V : Config N n) (u : Site n → (Matrix (Fin N) (Fin N) ℂ)ˣ)
@@ -425,7 +419,7 @@ theorem tFun_gauge {h : ℕ} (hn : 4 * h + 2 ≤ n) (V : Config N n) (u : Site n
     rw [trans_local hn (hloc (AdF u B')) x, moveC_gauge]
     refine trans_gauge (moveC V B') u y h x hAd fun i => ?_
     have he := expsG_gauge (moveC V B') u y h x
-    rw [← moveC_gauge, ← expsG_local hn (hloc (AdF u B')) x] at he
+    rw [← moveC_gauge, ← CoreLean.RelativeAverage.expsG_local hn (hloc (AdF u B')) x] at he
     have hb := expsG_W2_le' y h x A (AdF u B') hs'' i
     rw [he, SupportCont.opNorm_Ad_unitary (hu y)] at hb
     exact hb
@@ -449,7 +443,7 @@ theorem tFun_gauge {h : ℕ} (hn : 4 * h + 2 ≤ n) (V : Config N n) (u : Site n
       group
     rw [eU]
     simp only [Ad, Units.val_mul]
-  rw [e, LogM_conj, Ad_smul]
+  rw [e, CoreLean.LogM_Ad, Ad_smul]
 
 /-- **`B̃` at the background by the gauge of a block**: `B̃_V(y, x)B = Ad_{u(y)}⁻¹ D_B tFun(A; 0)(Ad_uB)`. -/
 theorem Btil_gauge {h : ℕ} (hn : 4 * h + 2 ≤ n) (V : Config N n) (u : Site n → (Matrix (Fin N) (Fin N) ℂ)ˣ)
@@ -539,7 +533,7 @@ theorem pFun_gauge (V : Config N n) (u : Site n → (Matrix (Fin N) (Fin N) ℂ)
   rw [eU, show ((u z * (plaq (moveC V B) μ ν z * (plaq V μ ν z)⁻¹) * (u z)⁻¹ : (Matrix (Fin N) (Fin N) ℂ)ˣ) :
       Matrix (Fin N) (Fin N) ℂ) = Ad (u z) (((plaq (moveC V B) μ ν z * (plaq V μ ν z)⁻¹ :
         (Matrix (Fin N) (Fin N) ℂ)ˣ)) : Matrix (Fin N) (Fin N) ℂ) by simp only [Ad, Units.val_mul],
-    LogM_conj, Ad_smul]
+    CoreLean.LogM_Ad, Ad_smul]
 
 /-- **The circulation at the background**: `∂_VB(p) = Ad_{u(z)}⁻¹ D_B hFun_{∂p}(A; 0)(Ad_uB)` for `‖A‖ ≤ 1/64`. -/
 theorem circV_gauge (V : Config N n) (u : Site n → (Matrix (Fin N) (Fin N) ℂ)ˣ) (μ ν : Fin 4) (z : Site n)
@@ -585,7 +579,7 @@ theorem unitLog_gauge {h : ℕ} (hn : 4 * h + 2 ≤ n) (V : Config N n) (u : Sit
   rw [eU, show ((u y * (avgM (moveC V B) y μ h * (avgM V y μ h)⁻¹) * (u y)⁻¹ : (Matrix (Fin N) (Fin N) ℂ)ˣ) :
       Matrix (Fin N) (Fin N) ℂ) = Ad (u y) (((avgM (moveC V B) y μ h * (avgM V y μ h)⁻¹ :
         (Matrix (Fin N) (Fin N) ℂ)ˣ)) : Matrix (Fin N) (Fin N) ℂ) by simp only [Ad, Units.val_mul],
-    LogM_conj, Ad_smul]
+    CoreLean.LogM_Ad, Ad_smul]
 
 /-- **`L·Q̃` at the background**: `L·Q̃_V B = Ad_{u(y)}⁻¹(L·Q̃(e^{iA})(Ad_uB))` for `‖A‖ ≤ (512L)⁻¹`. -/
 theorem LQt_gauge {h : ℕ} (hn : 4 * h + 2 ≤ n) (V : Config N n) (u : Site n → (Matrix (Fin N) (Fin N) ℂ)ˣ)

@@ -8,9 +8,13 @@ Hölder bounds of `𝒟v` (`holder_grad`, `holder_Dbw`) and of `v` (`holder_val`
 * `Khv`, `Khg_le_Khb`: the constants;
 * `holder_DF`.
 -/
-import CoreLean.WalkUnitsL2DD
-import CoreLean.SFHolderBw
-import CoreLean.SFHolderGrad
+module
+
+public import CoreLean.WalkUnitsL2DD
+public import CoreLean.SFHolderBw
+public import CoreLean.SFHolderGrad
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

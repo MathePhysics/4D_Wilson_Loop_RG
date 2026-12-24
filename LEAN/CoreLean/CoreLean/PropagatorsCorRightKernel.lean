@@ -1,6 +1,10 @@
-import CoreLean.PropagatorsCorProjection
-import CoreLean.PropagatorsCorTraceTranspose
-import CoreLean.SequenceSymmetry
+module
+
+public import CoreLean.PropagatorsCorProjection
+public import CoreLean.PropagatorsCorTraceTranspose
+public import CoreLean.SequenceSymmetry
+
+@[expose] public section
 
 /-! The right kernel of the scalar Dirichlet projection product. -/
 

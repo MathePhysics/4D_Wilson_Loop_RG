@@ -1,6 +1,10 @@
-import CoreLean.RetainedUnitAverageLemma
-import CoreLean.RetainedUnitDecouple
-import CoreLean.UnitLinearising
+module
+
+public import CoreLean.RetainedUnitAverageLemma
+public import CoreLean.RetainedUnitDecouple
+public import CoreLean.UnitLinearising
+
+@[expose] public section
 
 /-!
 # `prop:unit-linearising`(i)–(iii) in a setting of the coordinates
@@ -103,7 +107,7 @@ lemma Lr_eq_real (h : ℕ) : Lr h = (2 * h + 1 : ℝ) := by simp only [Lr]; push
 lemma coordBondHyp (σ : CoordSetting G (r0 h rM) h m k j) (hh : 1 ≤ h) (hm : 1 ≤ m) (hj : j < k)
     {c : Fin 4 × CoarseL h m k j} (hc : c ∈ σ.cset) :
     BondHyp G h rM (cm h m k j c) c.1 σ.Vref (σ.u c) (σ.A c) :=
-  ⟨LocalLevels.nn_ge h m k j hj, σ.u_G c hc, σ.u_cm c hc, σ.A_lieC c hc, by rw [Lr_eq_real]; exact σ.A_small c hc,
+  ⟨CoreLean.MultiscaleAverages.four_mul_add_two_le_nn h m k j hj, σ.u_G c hc, σ.u_cm c hc, σ.A_lieC c hc, by rw [Lr_eq_real]; exact σ.A_small c hc,
     σ.gauge_eq c hc⟩
 
 open Classical in

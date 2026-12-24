@@ -1,9 +1,13 @@
-import CoreLean.WilsonLoop.Core.FieldAverageLinear
-import CoreLean.WilsonLoop.Core.StepDataBridge
-import CoreLean.WilsonLoop.Core.StepUnitFormSetting
-import CoreLean.WilsonLoop.Core.UnitLatticeHolomorphy
-import CoreLean.WilsonLoop.Lattice.ConfigFamily
-import CoreLean.WilsonLoop.Lattice.CurrentAnalytic
+module
+
+public import CoreLean.WilsonLoop.Core.FieldAverageLinear
+public import CoreLean.WilsonLoop.Core.StepDataBridge
+public import CoreLean.WilsonLoop.Core.StepUnitFormSetting
+public import CoreLean.WilsonLoop.Core.UnitLatticeHolomorphy
+public import CoreLean.WilsonLoop.Lattice.ConfigFamily
+public import CoreLean.WilsonLoop.Lattice.CurrentAnalytic
+
+@[expose] public section
 
 /-!
 # The form of the unit lattice of a step is analytic in the pair: `thm:unit-lattice`(iii)

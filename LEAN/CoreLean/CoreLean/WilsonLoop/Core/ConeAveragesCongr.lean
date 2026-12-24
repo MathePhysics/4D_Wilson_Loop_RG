@@ -1,7 +1,11 @@
-import CoreLean.LocalLevels
-import CoreLean.SFCovarianceLoc1
-import CoreLean.WilsonLoop.Core.ConeMeanTransports
-import CoreLean.WilsonLoop.Lattice.Form1SupNorm
+module
+
+public import CoreLean.LocalLevels
+public import CoreLean.SFCovarianceLoc1
+public import CoreLean.WilsonLoop.Core.ConeMeanTransports
+public import CoreLean.WilsonLoop.Lattice.Form1SupNorm
+
+@[expose] public section
 
 /-!
 # The averages of a sequence read the iterated averages only on the cones
@@ -166,7 +170,7 @@ theorem Qcomp_apply_congr_of_coneClosed {K : ℕ} (hK : K ≤ k)
       fun ρ z hz ↦ hFam j (by omega) κ y hb ρ z hz.1 hz.2
     rw [Qcomp_succ, LinearMap.comp_apply, Qstep_apply, Qcomp_succ, LinearMap.comp_apply,
       Qstep_apply]
-    exact Qlin_congr (LocalLevels.nn_ge h m k j (by omega))
+    exact Qlin_congr (CoreLean.MultiscaleAverages.four_mul_add_two_le_nn h m k j (by omega))
       (fun ρ z hz ↦ hM j (by omega) _ (hbox ρ z hz))
       fun ρ z hz ↦ Qcomp_apply_congr_of_coneClosed hK hFam hM hA j (by omega) _ (hbox ρ z hz)
 
@@ -199,7 +203,7 @@ theorem Bseq_apply_congr_of_coneClosed {K : ℕ} (hK : K ≤ k)
   | j + 1, hj, (κ, y), hb => by
     have hbox : ∀ ρ z, BoxBond (up h m k j y) h κ ρ z → (ρ, z) ∈ Fam j :=
       fun ρ z hz ↦ hFam j (by omega) κ y hb ρ z hz.1 hz.2
-    exact relLog_congr (LocalLevels.nn_ge h m k j (by omega))
+    exact relLog_congr (CoreLean.MultiscaleAverages.four_mul_add_two_le_nn h m k j (by omega))
       (fun ρ z hz ↦ hM j (by omega) _ (hbox ρ z hz))
       fun ρ z hz ↦ Bseq_apply_congr_of_coneClosed hK hFam hM hB₀ j (by omega) _ (hbox ρ z hz)
 
@@ -231,7 +235,7 @@ theorem Qpcomp_apply_congr_of_isBlockClosed {J : ℕ} (hJ : J ≤ k)
     have hblock : RegB (up h m k j y) h ⊆ X j := hX j (by omega) y hy
     rw [Qpcomp_succ, LinearMap.comp_apply, QpStep_apply, Qpcomp_succ, LinearMap.comp_apply,
       QpStep_apply]
-    exact blockAvg_congr (LocalLevels.nn_ge h m k j (by omega))
+    exact blockAvg_congr (CoreLean.MultiscaleAverages.four_mul_add_two_le_nn h m k j (by omega))
       (fun ρ z hz hz' ↦ hM j (by omega) (ρ, z)
         ⟨hblock (mem_regB_of_bm hz), hblock (mem_regB_of_bm hz')⟩)
       fun z hz ↦ Qpcomp_apply_congr_of_isBlockClosed hJ hX hM hlam j (by omega) z (hblock hz)

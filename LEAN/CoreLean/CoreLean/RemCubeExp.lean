@@ -1,8 +1,12 @@
-import CoreLean.ParamLocalisationD
-import CoreLean.RemCubeParam
-import CoreLean.RemRowsAll
-import CoreLean.RemPolyBound
-import CoreLean.RemCubeDiff
+module
+
+public import CoreLean.ParamLocalisationD
+public import CoreLean.RemCubeParam
+public import CoreLean.RemRowsAll
+public import CoreLean.RemPolyBound
+public import CoreLean.RemCubeDiff
+
+@[expose] public section
 
 /-! # `eq:parameter-localisation` for the cube functions of `lem:remainder-local`
 

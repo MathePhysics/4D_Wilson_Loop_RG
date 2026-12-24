@@ -1,4 +1,8 @@
-import CoreLean.UnitInverseAt
+module
+
+public import CoreLean.UnitInverseAt
+
+@[expose] public section
 
 /-! # `lem:unit-inverse-walks`(i): the reference operator at the trivial pair
 

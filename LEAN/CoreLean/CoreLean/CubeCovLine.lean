@@ -1,4 +1,8 @@
-import CoreLean.Algebra
+module
+
+public import CoreLean.Algebra
+
+@[expose] public section
 
 /-! # `prop:cube-gauge`, CG7c-c1: analytic continuation along complex lines
 

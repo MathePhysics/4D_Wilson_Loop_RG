@@ -1,5 +1,9 @@
-import CoreLean.SS6a
-import CoreLean.LP4u
+module
+
+public import CoreLean.SS6a
+public import CoreLean.LP4u
+
+@[expose] public section
 
 /-! # `prop:space-stability`(ii), SS6b: one chart for a disc of configurations
 

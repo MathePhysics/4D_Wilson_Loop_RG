@@ -1,5 +1,9 @@
-import CoreLean.RetainedVectorSchauderChart
-import CoreLean.RetainedVectorSchauderProjection
+module
+
+public import CoreLean.RetainedVectorSchauderChart
+public import CoreLean.RetainedVectorSchauderProjection
+
+@[expose] public section
 
 /-! The four quantitative terms of the physical vector Schauder remainder. -/
 

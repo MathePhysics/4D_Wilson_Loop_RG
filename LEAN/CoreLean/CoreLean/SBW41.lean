@@ -1,5 +1,9 @@
-import CoreLean.SBW40
-import CoreLean.WalkCalculusOne
+module
+
+public import CoreLean.SBW40
+public import CoreLean.WalkCalculusOne
+
+@[expose] public section
 
 /-! # `lem:scalar-block-inverse-walks`: families of the terms of one cube
 

@@ -1,5 +1,9 @@
-import CoreLean.RetainedDivergenceFixedPoints
-import CoreLean.RetainedFluctuationPropagator
+module
+
+public import CoreLean.RetainedDivergenceFixedPoints
+public import CoreLean.RetainedFluctuationPropagator
+
+@[expose] public section
 
 /-! Comparing the physical maps and their constraints on the bounded-current chart. -/
 
@@ -20,11 +24,6 @@ local notation "Rows[" ΩD "]" => (retainedLayerBonds S ΩD → Mat)
 local notation "Lie[" hG "]" => lieForms (n := SequenceAverages.N0 S) hG
 local notation "u[" A "]" => landauValueNorm (fun _ => 1) (-1) A
 local notation "LogU" => (fun W : Matˣ => LogM (W : Mat))
-
-theorem retained_value_only_current (V : Cfg) (J : Forms) :
-    landauDivergenceCurrent V 0 0 J = J := by
-  funext i x
-  simp [landauDivergenceCurrent, Ds2, Dbw, Dfw, Ad, D0]
 
 /-- A bounded second entry is represented by a pure value source. -/
 theorem retained_bounded_current_source (hG : G.LieInput) (V : Cfg) (J : Forms) (β γ : ℝ)

@@ -1,7 +1,11 @@
-import CoreLean.RegMem3
-import CoreLean.LR4
-import CoreLean.AA2f
-import CoreLean.RetainedMinimalOrbitCover
+module
+
+public import CoreLean.RegMem3
+public import CoreLean.LR4
+public import CoreLean.AA2f
+public import CoreLean.RetainedMinimalOrbitCover
+
+@[expose] public section
 
 /-! # `lem:regular-membership`(i): the geometry of the boxes
 

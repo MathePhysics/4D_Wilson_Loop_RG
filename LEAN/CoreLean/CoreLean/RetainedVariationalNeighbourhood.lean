@@ -1,5 +1,9 @@
-import CoreLean.RetainedVariationalRepresentative
-import CoreLean.RetainedVariationalInverseChart
+module
+
+public import CoreLean.RetainedVariationalRepresentative
+public import CoreLean.RetainedVariationalInverseChart
+
+@[expose] public section
 
 /-! Local normalisation of real fields near a point of the constraint chart. -/
 

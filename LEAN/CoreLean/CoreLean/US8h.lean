@@ -1,4 +1,8 @@
-import CoreLean.US8g
+module
+
+public import CoreLean.US8g
+
+@[expose] public section
 
 /-! # `lem:unit-second-entry`, US8h: the family of the terms of the current
 
@@ -130,13 +134,13 @@ theorem jTerm_family {hM : 12 ≤ (T).L ^ (T).mM} {hR : 12 * (T).L ≤ (T).R}
         by_contra h; exact hw (hvanT t Φ _ _ h)
       have hbox := box_of_lbc mw hmw hC hn hlev hD hR2 hRM hML (hfirst t) c hx0
       exact ⟨hbox, K, (hU t Φ hadm c hx0).2⟩
-    · exact (if_pos (enl_mono' (S := T) (ωT t).first.1 (Nat.le_add_left 4 _) hc')).symm
+    · exact (if_pos (CoreLean.WalkFamilies.enl_mono (S := T) (ωT t).first.1 (Nat.le_add_left 4 _) hc')).symm
   · -- vanishes
     rw [RWalk.double_X] at hadm
     rw [RWalk.double_first] at hy
     exact jop_blk_zero mw hmw hC hn hlev hD hR2 hRM hML hRM1 (hfirst t) _ _ Φ.U ν
       (fun c hx0 => ⟨Cq, K, hU t Φ hadm c hx0⟩) (fun c' h => hvanT t Φ _ c' h) y
-      (fun h => hy (enl_mono' (S := T) (ωT t).first.1 (by omega) h))
+      (fun h => hy (CoreLean.WalkFamilies.enl_mono (S := T) (ωT t).first.1 (by omega) h))
   · -- bound
     rw [RWalk.double_X] at hadm
     rw [RWalk.double_last]

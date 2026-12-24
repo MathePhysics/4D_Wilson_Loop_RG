@@ -1,6 +1,10 @@
-import CoreLean.RemJacY
-import CoreLean.RemVQuadDef
-import CoreLean.RemT2Family
+module
+
+public import CoreLean.RemJacY
+public import CoreLean.RemVQuadDef
+public import CoreLean.RemT2Family
+
+@[expose] public section
 
 /-! # `𝐕_J(Y)` is holomorphic at the quadruples admissible on `Y`
 

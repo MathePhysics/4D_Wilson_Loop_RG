@@ -1,5 +1,9 @@
-import CoreLean.P3B27a
-import CoreLean.P3B26b
+module
+
+public import CoreLean.P3B27a
+public import CoreLean.P3B26b
+
+@[expose] public section
 
 /-! # `lem:layer-pair`(i), P3B27b: the averaging boxes depend only on the region
 

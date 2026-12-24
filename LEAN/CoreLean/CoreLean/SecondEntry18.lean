@@ -1,4 +1,8 @@
-import CoreLean.SecondEntry17
+module
+
+public import CoreLean.SecondEntry17
+
+@[expose] public section
 
 /-! # `lem:second-entry`, SE18: `lem:unit-inverse-walks` and `lem:unit-form-walks`(i)
 

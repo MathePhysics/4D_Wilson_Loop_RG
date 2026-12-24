@@ -1,6 +1,10 @@
-import CoreLean.WalkClippedVectorSourceHolder
-import CoreLean.ModFromHolder
-import CoreLean.HolderTransportsI
+module
+
+public import CoreLean.WalkClippedVectorSourceHolder
+public import CoreLean.ModFromHolder
+public import CoreLean.HolderTransportsI
+
+@[expose] public section
 
 /-! Mixed derivative Hölder bounds on clipped vector Green operators. -/
 
@@ -443,7 +447,7 @@ theorem clipped_cube_vector_mixed_holder_of_agree (b d : Bool) (G : GaugeGroup N
     · have hn : T.toDomSeq.sc p.1 = 0 := by omega
       by_cases hxx : x = x'
       · subst x'
-        rw [sub_self, RegularAverages.hs_zero']
+        rw [sub_self, CoreLean.SupportCont.hs_zero]
         exact mul_nonneg hB₁ hR₀
       have hd : Blocks.d1 x x' = 1 := by
         have hpos := Transports.d1_pos hxx

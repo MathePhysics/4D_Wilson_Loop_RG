@@ -11,7 +11,11 @@ block, of `𝒟G'_□` on one block read in the given sequence, and the bound (i
 
 * `hmul_add'`, `hmul_sub'`, `P_diff_terms`; `proj_diff_iii`.
 -/
-import CoreLean.WalkProjIIIT5
+module
+
+public import CoreLean.WalkProjIIIT5
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

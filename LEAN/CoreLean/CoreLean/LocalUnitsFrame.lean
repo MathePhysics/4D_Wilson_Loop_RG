@@ -1,7 +1,11 @@
-import CoreLean.RetainedUnitBondBounds
-import CoreLean.WalkBondAd
-import CoreLean.SupportContinuation
-import CoreLean.Transports
+module
+
+public import CoreLean.RetainedUnitBondBounds
+public import CoreLean.WalkBondAd
+public import CoreLean.SupportContinuation
+public import CoreLean.Transports
+
+@[expose] public section
 
 /-! # The transports of two nearby configurations along a path
 
@@ -94,11 +98,6 @@ lemma norm_Ad_W2_hol_sub (B : Form1 N n) (γ : List (Bond n)) (Z : Mat) :
         have hE : 0 ≤ Real.exp (γ.length * ‖B‖) - 1 := by
           linarith [Real.one_le_exp (by positivity : (0 : ℝ) ≤ γ.length * ‖B‖)]
         gcongr
-
-/-- A path in the sense of `Transports.IsPath` is a chain in the sense of `LatticePaths.Chain`. -/
-lemma chain_of_isPath : ∀ (γ : List (Bond n)) (z : Site n), Transports.IsPath z γ → Chain z γ
-  | [], _, _ => trivial
-  | b :: γ, _, ⟨h1, h2⟩ => ⟨h1, chain_of_isPath γ b.plus h2⟩
 
 /-- The `2(e^{ℓε} − 1)e^{ℓε}` bound is monotone in `‖B‖ ≤ ε`. -/
 lemma norm_Ad_W2_hol_sub' (B : Form1 N n) {ε : ℝ} (hB : ‖B‖ ≤ ε) (γ : List (Bond n)) (Z : Mat) :

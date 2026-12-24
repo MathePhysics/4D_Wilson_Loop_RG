@@ -4,8 +4,12 @@
 Part 4 of the declarations of `RelativeAverageKernels`, which imports all parts; the parts are a linear chain in the
 original order. Cauchy's estimate as a Lipschitz bound (`lip_half_ball`) is in `CoreLean.HolomorphicEstimates`.
 -/
-import CoreLean.RelativeAverageKernelsDeriv
-import CoreLean.HolomorphicEstimates
+module
+
+public import CoreLean.RelativeAverageKernelsDeriv
+public import CoreLean.HolomorphicEstimates
+
+@[expose] public section
 
 open Matrix NormedSpace Filter Topology Metric
 open scoped Matrix.Norms.L2Operator
@@ -142,7 +146,7 @@ theorem sExp_core_differentiableAt (h : ℕ) (μ : Fin 4) :
     have hloc2 : sExp (W.gauge u) (AdF u (P B)) z₀ h = sExp (UX (N := N) X) (AdF u (P B)) z₀ h :=
       sExp_local_V hn2 _ fun ν z h1 h2 => hag ν z (hbb ν z h1 h2)
     simp only [hg, hAdF]
-    rw [hloc B, ← hloc2, hcov, ← Ad_mul', inv_mul_cancel]
+    rw [hloc B, ← hloc2, hcov, ← CoreLean.Ad_mul, inv_mul_cancel]
     simp [Ad]
   exact (hev.differentiableAt_iff).2 hgd
 
@@ -241,7 +245,7 @@ theorem gauge_differentiableAt (h : ℕ) :
       funext a
       rw [hg l hll x hx hR a, Units.val_mul, siteFactor_eq_sExp, expU_val]
     rw [hval]
-    exact (ih hll.le x (lat_succ_le hx) (rg_mono hR)).mul ((exp_analytic _).differentiableAt.comp a₀ hS)
+    exact (ih hll.le x (CoreLean.AxialStraightLattice.lat_le hx) (rg_mono hR)).mul ((exp_analytic _).differentiableAt.comp a₀ hS)
 
 
 /-- **`prop:relative-average-order`(i), the holomorphy of the averages**: if `M^l(e^{ia_iA(a)}𝐔) = (e^{iB(a)_l}V_l)^{𝐠(a)_l}`

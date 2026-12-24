@@ -1,4 +1,8 @@
-import CoreLean.CubePointHelpers
+module
+
+public import CoreLean.CubePointHelpers
+
+@[expose] public section
 
 /-! # `prop:cube-gauge`: the facts of the deviation and of the charts on `□₀`, stated explicitly
 

@@ -1,5 +1,9 @@
-import Mathlib.Analysis.Analytic.Constructions
-import Mathlib.Analysis.Normed.Ring.Units
+module
+
+public import Mathlib.Analysis.Analytic.Constructions
+public import Mathlib.Analysis.Normed.Ring.Units
+
+@[expose] public section
 
 /-!
 # A total map to the units, analytic at the units

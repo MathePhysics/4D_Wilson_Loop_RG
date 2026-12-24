@@ -1,7 +1,11 @@
-import CoreLean.WilsonLoop.ForMathlib.Algebra.Group.Action.ProdSnd
-import CoreLean.WilsonLoop.ForMathlib.GroupTheory.GroupAction.Quotient
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Bloch
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.TwistedIntertwining
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.Algebra.Group.Action.ProdSnd
+public import CoreLean.WilsonLoop.ForMathlib.GroupTheory.GroupAction.Quotient
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Bloch
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.TwistedIntertwining
+
+@[expose] public section
 
 /-!
 # The Bloch fibres of an operator which commutes with the translations

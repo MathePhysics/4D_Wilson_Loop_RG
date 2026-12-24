@@ -9,7 +9,11 @@ The linear parts at the trivial configuration, for `prop:relative-average`(v) of
 * `hasFDerivAt_trans_one`: the linear part of the transport `e^{iB}(y, x)` at `B = 0` is `i` times the mean of `B(Γ)`
   over `Γ ∈ 𝐆(y, x)` (the first step of the proof of (v)).
 -/
-import CoreLean.RelativeAverageBounds2
+module
+
+public import CoreLean.RelativeAverageBounds2
+
+@[expose] public section
 
 open Matrix NormedSpace Filter Topology Metric Asymptotics
 open scoped Matrix.Norms.L2Operator

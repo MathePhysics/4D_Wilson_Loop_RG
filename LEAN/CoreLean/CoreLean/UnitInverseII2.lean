@@ -1,4 +1,8 @@
-import CoreLean.UnitInverseII
+module
+
+public import CoreLean.UnitInverseII
+
+@[expose] public section
 
 /-! # `lem:unit-inverse-walks`(ii): the families of the local inverses
 

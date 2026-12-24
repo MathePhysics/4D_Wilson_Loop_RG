@@ -1,5 +1,9 @@
-import CoreLean.UnitFormCompose
-import CoreLean.UnitFormFirstOp
+module
+
+public import CoreLean.UnitFormCompose
+public import CoreLean.UnitFormFirstOp
+
+@[expose] public section
 
 /-! # `lem:unit-form-walks`, (UF6): the family of `Γ_S(𝐔, 0)`
 

@@ -1,6 +1,10 @@
-import CoreLean.RetainedVectorCommutatorFactorInputHolder
-import CoreLean.RetainedVectorCommutatorFactor
-import CoreLean.RetainedWalkUnitsHolderRemainder
+module
+
+public import CoreLean.RetainedVectorCommutatorFactorInputHolder
+public import CoreLean.RetainedVectorCommutatorFactor
+public import CoreLean.RetainedWalkUnitsHolderRemainder
+
+@[expose] public section
 
 /-! The family Hölder bound on a physical vector factor with a signed input. -/
 namespace CoreLean.WalkLocal

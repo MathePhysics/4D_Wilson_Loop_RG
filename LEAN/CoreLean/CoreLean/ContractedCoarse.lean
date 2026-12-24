@@ -16,7 +16,11 @@ cube).
 * `contracted_iii`: `L d'(Z'; D') ≤ (1 + 486/L) d(Z; D)`, through `(1 + 324/L)`; the strands of the core are replaced
   by `count_mass`, as in (v).
 -/
-import CoreLean.ContractedGeometry
+module
+
+public import CoreLean.ContractedGeometry
+
+@[expose] public section
 
 open Set Real MeasureTheory
 open scoped ENNReal NNReal

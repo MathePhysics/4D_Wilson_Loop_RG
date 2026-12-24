@@ -1,4 +1,8 @@
-import CoreLean.UnitLatticeIVGauge
+module
+
+public import CoreLean.UnitLatticeIVGauge
+
+@[expose] public section
 
 /-! # The proof of `thm:unit-lattice`(iv)(a): the covariance of the second order of the averages
 
@@ -85,7 +89,7 @@ lemma Bseq_gauge_step (U : Config N (nn h m k 0)) (u : Site (nn h m k 0) → GLN
     ∀ᶠ B0 in 𝓝 (0 : Form1 N (nn h m k 0)),
       Bseq h m k (fun _ => True) logM (U.gauge u) (AdF1 u B0) (j + 1) κ y =
         Ad (u (SFCov.ups h m k (j + 1) y)) (Bseq h m k (fun _ => True) logM U B0 (j + 1) κ y) := by
-  have hn := nn_ge h m k j hjk
+  have hn := CoreLean.MultiscaleAverages.four_mul_add_two_le_nn h m k j hjk
   have hrel := (relLog_gauge_eventually (u ∘ SFCov.ups h m k j) hg1 hg2 (hu _) (hu _)).comp_tendsto
     (restrictF_Bseq_tendsto h m k U j (up h m k j y) κ han)
   have hIH : ∀ᶠ B0 in 𝓝 (0 : Form1 N (nn h m k 0)), ∀ ρ z,

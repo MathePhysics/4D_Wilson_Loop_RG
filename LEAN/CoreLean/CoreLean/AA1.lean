@@ -1,5 +1,9 @@
-import CoreLean.AA0
-import CoreLean.SA1a
+module
+
+public import CoreLean.AA0
+public import CoreLean.SA1a
+
+@[expose] public section
 
 /-! # `lem:argument-admissible`(ii), AA1: the units near a walk cube
 

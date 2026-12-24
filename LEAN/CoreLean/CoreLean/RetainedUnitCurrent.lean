@@ -1,4 +1,8 @@
-import CoreLean.RetainedUnitPoincare
+module
+
+public import CoreLean.RetainedUnitPoincare
+
+@[expose] public section
 
 /-! # `thm:unit-lattice`(i), step 6: the term of the current, the sum over the layer bonds and the blocks
 
@@ -189,15 +193,11 @@ lemma sc_oldSeq_le_n (S : SeqDom) (n : ℕ) (x : Site (SequenceAverages.N0 S)) :
   rw [if_neg h] at hm
   exact Set.notMem_empty _ hm
 
-lemma LBond.ac_eq (S : SeqDom) (c : LBond S) : c.ac = a0 S * (S.L : ℝ) ^ c.scale := by
-  unfold LBond.ac LBond.scale sp a0
-  ring
-
 /-- The block of the first end of a layer bond of the scale `n` of the old sequence has the spacing at most
 `a_n`. -/
 lemma spacing_cen_le (S : SeqDom) (n : ℕ) (c : LBond (oldSeq S n)) (hc : c.scale = n) :
     a0 (oldSeq S n) * WalkLocal.aB (oldSeq S n) (WalkLocal.layerInitialCenter c) ≤ c.ac := by
-  rw [LBond.ac_eq, hc, WalkLocal.aB]
+  rw [CoreLean.WalkLocal.bondSpacing_eq, hc, WalkLocal.aB]
   have hL : (1 : ℝ) ≤ S.L := by exact_mod_cast S.Lpos
   exact mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hL (sc_oldSeq_le_n S n _)) (a0_pos _).le
 
@@ -267,19 +267,13 @@ lemma exists_offP {h : ℕ} {v : Fin 4 → ℤ} (hv : AxialReference.InM h v) : 
   simp only [BlockPaths.offP]
   omega
 
-lemma ofs_rep {n : ℕ} [NeZero n] (y : Site n) (h : ℕ) (z : Site n) :
-    LatticePaths.ofs y (AxialReference.rep y h z) = z := by
-  funext σ
-  simp only [LatticePaths.ofs, Pi.add_apply, AxialReference.rep_cast]
-  ring
-
 /-- A site of `B¹(c)` lies in the block of `c₋` or in that of `c₊`. -/
 lemma inBc_cases {h m k j : ℕ} (hj : j < k) (w : Site (nn h m k (j + 1))) (μ : Fin 4) (z : Site (nn h m k j))
     (hz : InBc (up h m k j w) h μ z) :
     ∃ x : BlockPaths.Pts h, z = LatticePaths.ofs (up h m k j w) (BlockPaths.offP h x) ∨
       z = LatticePaths.ofs (up h m k j (w + unit _ μ)) (BlockPaths.offP h x) := by
   set v := AxialReference.rep (up h m k j w) h z with hv
-  have hz' : z = LatticePaths.ofs (up h m k j w) v := (ofs_rep _ h z).symm
+  have hz' : z = LatticePaths.ofs (up h m k j w) v := (CoreLean.StraightExtension.ofs_rep _ h z).symm
   rcases hz with hm | hp
   · obtain ⟨x, hx⟩ := exists_offP hm
     exact ⟨x, Or.inl (hx ▸ hz')⟩

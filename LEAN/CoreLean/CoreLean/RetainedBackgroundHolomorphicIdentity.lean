@@ -1,6 +1,10 @@
-import CoreLean.RetainedBackgroundConstraint
-import CoreLean.RealPoints
-import CoreLean.RetainedNearbyCriticalDataChart
+module
+
+public import CoreLean.RetainedBackgroundConstraint
+public import CoreLean.RealPoints
+public import CoreLean.RetainedNearbyCriticalDataChart
+
+@[expose] public section
 
 /-! Holomorphic identities and real data in the background chart. -/
 namespace CoreLean.RetainedVariational

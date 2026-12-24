@@ -1,9 +1,13 @@
-import CoreLean.WilsonLoop.Core.FreeData
-import CoreLean.WilsonLoop.Core.GaugeTree
-import CoreLean.WilsonLoop.Core.ReducedRegions
-import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.UniqueSection
-import CoreLean.WilsonLoop.ForMathlib.Topology.SemicontinuousIte
-import CoreLean.WilsonLoop.Proof.LatticeSymmetry
+module
+
+public import CoreLean.WilsonLoop.Core.FreeData
+public import CoreLean.WilsonLoop.Core.GaugeTree
+public import CoreLean.WilsonLoop.Core.ReducedRegions
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.UniqueSection
+public import CoreLean.WilsonLoop.ForMathlib.Topology.SemicontinuousIte
+public import CoreLean.WilsonLoop.Proof.LatticeSymmetry
+
+@[expose] public section
 
 /-!
 # The background of the box

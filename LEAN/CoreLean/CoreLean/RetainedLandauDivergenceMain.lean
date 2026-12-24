@@ -1,6 +1,10 @@
-import CoreLean.RetainedLandauDivergenceConclusion
-import CoreLean.RetainedLandauDivergenceSetup
-import CoreLean.WalkBlockInvSum
+module
+
+public import CoreLean.RetainedLandauDivergenceConclusion
+public import CoreLean.RetainedLandauDivergenceSetup
+public import CoreLean.WalkBlockInvSum
+
+@[expose] public section
 
 /-! The divergence-form Landau proposition under the propagator hypotheses. -/
 

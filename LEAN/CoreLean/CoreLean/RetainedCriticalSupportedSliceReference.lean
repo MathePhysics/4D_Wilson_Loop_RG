@@ -1,6 +1,10 @@
-import CoreLean.RetainedCriticalSupportedOperatorAlgebra
-import CoreLean.RetainedCriticalSupportedConfigurations
-import CoreLean.RetainedCriticalSlicePotentialReal
+module
+
+public import CoreLean.RetainedCriticalSupportedOperatorAlgebra
+public import CoreLean.RetainedCriticalSupportedConfigurations
+public import CoreLean.RetainedCriticalSlicePotentialReal
+
+@[expose] public section
 
 /-! The first supported minimum from the actual real reference algebra. -/
 

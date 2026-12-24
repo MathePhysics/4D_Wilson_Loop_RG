@@ -9,8 +9,12 @@
 * `blockAvg_background_holo`: `A' ↦ Q'(e^{iaA'}U)λ` at the two ends of the bond is holomorphic, the transports being
   holomorphic where the conditions of `core_good` hold.
 -/
-import CoreLean.RelativeAverageKernels
-import CoreLean.ParamDeriv
+module
+
+public import CoreLean.RelativeAverageKernels
+public import CoreLean.ParamDeriv
+
+@[expose] public section
 
 open Matrix NormedSpace Filter Topology Metric
 open scoped Matrix.Norms.L2Operator

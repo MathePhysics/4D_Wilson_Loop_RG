@@ -1,5 +1,9 @@
-import CoreLean.WalkDirichletRegularity
-import CoreLean.WalkVectorDirichletHolderValue
+module
+
+public import CoreLean.WalkDirichletRegularity
+public import CoreLean.WalkVectorDirichletHolderValue
+
+@[expose] public section
 
 /-! Short path transports for the wide-field extension on the original
 and clipped lattices. -/

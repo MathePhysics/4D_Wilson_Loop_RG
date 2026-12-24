@@ -1,4 +1,9 @@
-import CoreLean.GridDG10
+module
+
+public import CoreLean.GridDG9
+public import CoreLean.GridDG10
+
+@[expose] public section
 
 /-! # `lem:derived-grid-maps`, DG6d: the regularity of the data
 
@@ -40,6 +45,12 @@ lemma upN_mem_of_corner (S : SeqDom) {j : ℕ} (hj : j ≤ S.k) {W : Set (Site (
   rw [e, levelPoint_eq_ef S hj] at h
   obtain ⟨y, hy, he⟩ := h
   rwa [← ef_inj he]
+
+/-- **The plaquettes of configurations agreeing along `σ` agree.** -/
+lemma plaq_agreeP {σ : Equiv.Perm (Fin 4)} {n n' : ℕ} [NeZero n] [NeZero n'] {V : Config N n} {V' : Config N n'}
+    {y : Site n} {y' : Site n'} (h : AgreeP σ V V' y y' 3) (μ ν : Fin 4) :
+    plaq V' (σ μ) (σ ν) y' = plaq V μ ν y :=
+  (plaq_agree h.toOn (σ μ) (σ ν)).trans (plaq_dirP σ V μ ν y)
 
 namespace WGrid
 
@@ -85,7 +96,7 @@ theorem supportedRegularData_iff
     (U : Config N (SequenceAverages.N0 (minimalSeq G.T m₁ mc Z m hm hmc)))
     (U' : Config N (SequenceAverages.N0 (minimalSeq G.T' m₁ mc Z' m hm' hmc')))
     (hagr : ∀ j, j ≤ m → ∀ x₀ ∈ G.X,
-      AgreeOn U U' x₀ (G.τ.map x₀) (radL (SequenceAverages.hS (minimalSeq G.T m₁ mc Z m hm hmc)) j 3))
+      AgreeP G.τ.σ U U' x₀ (G.τ.map x₀) (radL (SequenceAverages.hS (minimalSeq G.T m₁ mc Z m hm hmc)) j 3))
     (ε : ℝ) :
     SupportedRegularData (minimalSeq G.T m₁ mc Z m hm hmc) (G.T.ef ⁻¹' Z)
         (layerData (minimalSeq G.T m₁ mc Z m hm hmc) U) ε ↔
@@ -102,7 +113,9 @@ theorem supportedRegularData_iff
     exact h
   have hof : ∀ {n : ℕ} (y : Site n), ofs y 0 = y := fun y => GridMaps.ofs_zero y
   constructor
-  · intro hreg j μ ν x' hp' hw'
+  · intro hreg j μ' ν' x' hp' hw'
+    obtain ⟨μ, rfl⟩ := G.τ.σ.surjective μ'
+    obtain ⟨ν, rfl⟩ := G.τ.σ.surjective ν'
     have hjm := hlev hm' hmc' hp'
     have hjk : j ≤ G.T.k := le_trans hjm hm
     have hjk' : j ≤ G.T'.k := le_trans hjm hm'
@@ -126,7 +139,7 @@ theorem supportedRegularData_iff
     have hagree := G.dataAtLevel_agree hm hm' hmc hmc' Z Z' hZX hZZ hΩ hΩX U U' (le_trans hjm hmM) hjk hjk' hx₀X
       hx hx₀e.symm (G.dg_sizes hjm hsz).1 (G.dg_sizes hjm hsz').1 (G.dg_sizes hjm hsz).2.2
       (G.dg_sizes hjm hsz').2.2 (hagr j hjm x₀ hx₀X)
-    rw [plaq_agree hagree μ ν]
+    rw [plaq_agreeP hagree μ ν]
     exact hb
   · intro hreg j μ ν x hp hw
     have hjm := hlev hm hmc hp
@@ -138,18 +151,18 @@ theorem supportedRegularData_iff
     have hlat : InLat G.T.L j x₀ := hx₀_def ▸ GridMaps.inLat_upN (minimalSeq G.T m₁ mc Z m hm hmc) hjk x
     have hlat' : InLat G.T'.L j (G.τ.map x₀) := by
       have h0 : InLat G.T.L j (ofs x₀ 0) := by rw [hof x₀]; exact hlat
-      have := (G.inLat_ofs_iff (le_trans hjm hmM) hjk hjk' hx₀X 0).1 h0
+      have : InLat G.T'.L j (ofs (G.τ.map x₀) 0) := (G.inLat_ofs_iff (le_trans hjm hmM) hjk hjk' hx₀X 0).1 h0
       rw [hof (G.τ.map x₀)] at this
       exact this
     have hx' := upN_crd (minimalSeq G.T' m₁ mc Z' m hm' hmc') j hjk' (G.τ.map x₀) hlat'
     have hcorr := G.dataPlaq_corr hm hm' hmc hmc' Z Z' hZX hZZ hΩ hΩX hjk hjk' (G.dg_sizes hjm hsz).2.1
       (G.dg_sizes hjm hsz').2.1 hx₀X hx₀_def hx' μ ν
     obtain ⟨hp', hw'⟩ := hcorr.1 ⟨hp, hw⟩
-    have hb := hreg j μ ν _ hp' hw'
+    have hb := hreg j (G.τ.σ μ) (G.τ.σ ν) _ hp' hw'
     have hagree := G.dataAtLevel_agree hm hm' hmc hmc' Z Z' hZX hZZ hΩ hΩX U U' (le_trans hjm hmM) hjk hjk' hx₀X
       hx₀_def hx' (G.dg_sizes hjm hsz).1 (G.dg_sizes hjm hsz').1 (G.dg_sizes hjm hsz).2.2
       (G.dg_sizes hjm hsz').2.2 (hagr j hjm x₀ hx₀X)
-    rw [← plaq_agree hagree μ ν]
+    rw [← plaq_agreeP hagree μ ν]
     exact hb
 
 end WGrid

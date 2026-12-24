@@ -1,4 +1,8 @@
-import CoreLean.NC2b
+module
+
+public import CoreLean.NC2b
+
+@[expose] public section
 
 /-! # `lem:near-cancellation`, Step 2 (part 3): the derivative in the gauge
 

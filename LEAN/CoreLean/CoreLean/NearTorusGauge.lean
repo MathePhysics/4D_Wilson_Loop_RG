@@ -1,9 +1,13 @@
-import CoreLean.NearDataMap
-import CoreLean.NearChartOrbit
-import CoreLean.RetainedTwoMovesGauge
-import CoreLean.P3B4
-import CoreLean.SchwarzCauchy
-import CoreLean.ActionPhi
+module
+
+public import CoreLean.NearDataMap
+public import CoreLean.NearChartOrbit
+public import CoreLean.RetainedTwoMovesGauge
+public import CoreLean.P3B4
+public import CoreLean.SchwarzCauchy
+public import CoreLean.ActionPhi
+
+@[expose] public section
 
 /-! # The gauge transformation of the torus chart is near the identity
 
@@ -41,7 +45,7 @@ lemma zoneOne_regular {hG : G.LieInput} (S : SeqDom) (Q : PairSetting hG S) (Z :
   rw [zoneOne_value S Q Z hj]
   intro i _
   refine ⟨fun μ ν x _ => ?_, fun μ x _ _ _ => ?_⟩
-  · rw [LevelsBridge.plaq_oneC, Units.val_one, sub_self, RegularAverages.hs_zero', zero_mul]
+  · rw [LevelsBridge.plaq_oneC, Units.val_one, sub_self, CoreLean.SupportCont.hs_zero, zero_mul]
   · rw [current_oneC, Pi.zero_apply, Pi.zero_apply, norm_zero, zero_div]
 
 /-- **The determining points of the minimal sequence of `𝕋` have the scale `j`.** -/

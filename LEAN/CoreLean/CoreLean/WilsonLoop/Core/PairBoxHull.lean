@@ -1,6 +1,10 @@
-import CoreLean.RetainedMinimalOrbitCover
-import CoreLean.RetainedPairGeometry
-import CoreLean.WilsonLoop.Core.DivergenceForm
+module
+
+public import CoreLean.RetainedMinimalOrbitCover
+public import CoreLean.RetainedPairGeometry
+public import CoreLean.WilsonLoop.Core.DivergenceForm
+
+@[expose] public section
 
 /-!
 # Upstream's boxes of pairs of sites and the Hölder bounds on a set

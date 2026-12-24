@@ -1,4 +1,8 @@
-import CoreLean.ParamLocP
+module
+
+public import CoreLean.ParamLocP
+
+@[expose] public section
 
 /-!
 # `prop:parameter-field`(iv) at two pairs

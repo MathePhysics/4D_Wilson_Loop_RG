@@ -1,4 +1,8 @@
-import CoreLean.LAPairPotential
+module
+
+public import CoreLean.LAPairPotential
+
+@[expose] public section
 
 /-! # The four terms of the potential at a pair
 

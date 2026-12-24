@@ -1,6 +1,10 @@
-import CoreLean.GT5
-import CoreLean.GU4
-import CoreLean.SBW20
+module
+
+public import CoreLean.GT5
+public import CoreLean.GU4
+public import CoreLean.SBW20
+
+@[expose] public section
 
 /-! # `lem:g-walks`: `𝒯⁵_{□,κ}` reads `𝐔` on `□̃⁵`, and its block bound at the configurations small on `□̃⁹`
 

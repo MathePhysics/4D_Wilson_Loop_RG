@@ -1,5 +1,9 @@
-import CoreLean.WalkVectorDirichletSizeThreshold
-import CoreLean.WalkBlockInvSum
+module
+
+public import CoreLean.WalkVectorDirichletSizeThreshold
+public import CoreLean.WalkBlockInvSum
+
+@[expose] public section
 
 /-! Common size bounds for the summation rates in the mixed remainder. -/
 

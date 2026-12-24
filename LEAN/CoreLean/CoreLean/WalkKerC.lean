@@ -5,8 +5,12 @@ expansion (`inverse_kernel` with the data of `walks_Gp`), `B_{G'} = 96·48√N C
 * `nrmB_add_le`, `nrmB_neg`;
 * `Gp_ker`.
 -/
-import CoreLean.WalkTheorem
-import CoreLean.WalksKer
+module
+
+public import CoreLean.WalkTheorem
+public import CoreLean.WalksKer
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

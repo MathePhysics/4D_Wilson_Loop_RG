@@ -1,5 +1,9 @@
-import CoreLean.BlockFormDirichletScalarKernel
-import CoreLean.SFDirichletSymm
+module
+
+public import CoreLean.BlockFormDirichletScalarKernel
+public import CoreLean.SFDirichletSymm
+
+@[expose] public section
 
 /-! Comparing the scalar projections for the block form at the Dirichlet margin. -/
 

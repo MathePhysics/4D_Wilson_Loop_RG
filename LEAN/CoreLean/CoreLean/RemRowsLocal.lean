@@ -1,8 +1,12 @@
-import CoreLean.RemBprimeQLocal
-import CoreLean.RemRowGeom
-import CoreLean.RemVQuadDef
-import CoreLean.ParamBackground
-import CoreLean.RemRowsSupport
+module
+
+public import CoreLean.RemBprimeQLocal
+public import CoreLean.RemRowGeom
+public import CoreLean.RemVQuadDef
+public import CoreLean.ParamBackground
+public import CoreLean.RemRowsSupport
+
+@[expose] public section
 
 /-! # The data on the rows of `Z(σ)` are local
 
@@ -90,7 +94,7 @@ lemma row_end_mem (hn : n < S.k) {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).
     (((9 : ℕ) : ℝ) + 1) * sM (TT) q.1
   have e : S.ef (SFCov.ups (hS S) S.mT S.k n (z + unit _ μ)) = levelPoint S n (z + unit _ μ) := levelPoint_ups S hn.le _
   rw [e]
-  have h3 := dist_ends_le_n S hn.le z μ
+  have h3 := CoreLean.RetainedUnit.dist_levelPoint_succ S hn.le z μ
   have h4 := dist_triangle (levelPoint S n (z + unit _ μ)) (levelPoint S n z) (cubeC (S := TT) hM hR (q := q))
   rw [dist_comm (levelPoint S n (z + unit _ μ))] at h4
   have h5 := (Lattices.sp_pos (k := S.k) S.Lpos n).le
@@ -154,7 +158,7 @@ theorem rowsQ_local (hn : n < S.k) (hlev : ∀ l, 4 * hS S + 4 ≤ nn (hS S) S.m
         show (g : ℂ) • A₁ μ z = (g : ℂ) • A₂ μ z
         rw [hAb μ z (hz1.trans h9) (hz2.trans h9)])
     exact (box_of_lbc_enl mw hmw' hC hn hlev hD h3L (r := 5) (by omega) hq ⟨c', hcO c' hc'⟩
-      (hfe c' (hcO c' hc') hr)).trans (enl_mono' q (by norm_num))
+      (hfe c' (hcO c' hc') hr)).trans (CoreLean.WalkFamilies.enl_mono q (by norm_num))
   · rw [h₁, h₂]
     refine Bprime_not_central_local S cset bset rM _ _ hz ?_
     simp only [Pi.smul_apply]
@@ -166,7 +170,7 @@ theorem rowsQ_local (hn : n < S.k) (hlev : ∀ l, 4 * hS S + 4 ≤ nn (hS S) S.m
       exact h
     obtain ⟨q, hq, h9, x, hx4, hxe⟩ := hcZ
     have hzc := levelPoint_crd S hn.le hT
-    have hx9 : x ∈ YSigma (S := TT) m n Yc σ := h9 (enl_mono' q (by norm_num) hx4)
+    have hx9 : x ∈ YSigma (S := TT) m n Yc σ := h9 (CoreLean.WalkFamilies.enl_mono q (by norm_num) hx4)
     have hy9 := h9 (row_end_mem S n mw hmw' hC hn hD h3L hq c.val hsc _ hzc c.val.val.2.2 hx4 hxe)
     rw [hYC] at hx9 hy9
     refine hA _ _ ?_ ?_

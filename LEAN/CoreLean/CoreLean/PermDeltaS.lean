@@ -1,4 +1,9 @@
-import CoreLean.PermCov
+module
+
+public import CoreLean.GridUIP
+public import CoreLean.PermCov
+
+@[expose] public section
 
 /-! # The scalar operator `Δ'_𝖺(𝐔)` under the coordinate permutations
 

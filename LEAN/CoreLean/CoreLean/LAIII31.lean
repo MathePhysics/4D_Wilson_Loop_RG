@@ -1,11 +1,12 @@
-import CoreLean.LAIII14
-import CoreLean.LAIII15
-import CoreLean.LAIII24
-import CoreLean.LAIII39
-import CoreLean.LAConsZero
-import CoreLean.LAConsGoodBg
-import CoreLean.UnitLatticeIVIso
-import CoreLean.GridDG16
+module
+
+public import CoreLean.UnitLatticeIVIso
+public import CoreLean.LAIII14
+public import CoreLean.LAIII39
+public import CoreLean.LAIII15
+public import CoreLean.LAConsZero
+
+@[expose] public section
 
 /-! # `prop:localised-action`(iii): the constituents of the first kind at a quadruple
 
@@ -116,7 +117,7 @@ theorem first_terms_le (hmn : S.mM + n ≤ (TT).mT + (TT).k)
   · -- `j ⩽ i_X ⩽ n`, and a site of `X` in `Ω_{i_X}`
     obtain ⟨hj1, hjn, hzZ, -, hzX, hXΛ⟩ := hT _ hτT
     have hz0 : z ∈ S.TL 0 := RetainedSmallField.SignedPerm.TL_anti S (Nat.zero_le j) (OD.Zs_sub j hzZ).1
-    have hzs : S.ef (crd S 0 z) ∈ X := by rw [GridMaps.WGrid.ef_crd_zero S hz0]; exact hzX
+    have hzs : S.ef (crd S 0 z) ∈ X := by rw [CoreLean.BlockFormDirichlet.LayerBump.ef_crd0 S hz0]; exact hzX
     have hzΩ : S.ef (crd S 0 z) ∈ S.Ω j := (OD.Λ_sub j hj1 hjn).2 (hXΛ hzs)
     exact ⟨le_topX S n hjn hzs hzΩ, Nat.findGreatest_le n, topX_spec S n hzs⟩
   intro j hjk X z hτT hnot hXY

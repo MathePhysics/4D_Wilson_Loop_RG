@@ -1,5 +1,9 @@
-import CoreLean.WalkVectorDirichletMixedRemainder
-import CoreLean.WalkVectorDirichletHolderMixedSeries
+module
+
+public import CoreLean.WalkVectorDirichletMixedRemainder
+public import CoreLean.WalkVectorDirichletHolderMixedSeries
+
+@[expose] public section
 
 /-! Convergence of the mixed vector Green series. -/
 

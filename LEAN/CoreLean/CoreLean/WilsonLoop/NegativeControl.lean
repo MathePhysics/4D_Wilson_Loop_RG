@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Statement
-import CoreLean.WilsonLoop.Proof.Observable
+module
+
+public import CoreLean.WilsonLoop.Statement
+public import CoreLean.WilsonLoop.Proof.Observable
+
+@[expose] public section
 
 /-!
 # Negative control: the existential bound without nonvanishing

@@ -1,6 +1,10 @@
-import CoreLean.NearActionBound
-import CoreLean.NearDerivatives
-import CoreLean.RAF14
+module
+
+public import CoreLean.NearActionBound
+public import CoreLean.NearDerivatives
+public import CoreLean.RAF14
+
+@[expose] public section
 
 /-! # The action term as a function of the field
 

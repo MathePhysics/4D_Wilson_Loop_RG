@@ -1,4 +1,8 @@
-import CoreLean.RetainedTripleFixedAnalytic
+module
+
+public import CoreLean.RetainedTripleFixedAnalytic
+
+@[expose] public section
 
 /-! Differentiation of the analytic forced solution in the physical norms. -/
 

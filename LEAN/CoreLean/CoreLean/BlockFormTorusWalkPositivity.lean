@@ -1,5 +1,9 @@
-import CoreLean.PairConcrete
-import CoreLean.PropagatorsCor
+module
+
+public import CoreLean.PairConcrete
+public import CoreLean.PropagatorsCor
+
+@[expose] public section
 
 /-! The real Hilbert--Schmidt positivity argument for the torus walk inverse. -/
 

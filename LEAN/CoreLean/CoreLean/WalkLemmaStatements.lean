@@ -1,12 +1,16 @@
-import CoreLean.WalkLocalDomains
-import CoreLean.RetainedBlockComposition
-import CoreLean.UnitWalksStatement
-import CoreLean.WalkScalarDirichletTranspose
-import CoreLean.WalkUnits
-import CoreLean.LocalInverse
-import CoreLean.WalkProjI
-import CoreLean.WalkUnitsS
-import CoreLean.LayerPairStatement
+module
+
+public import CoreLean.WalkLocalDomains
+public import CoreLean.RetainedBlockComposition
+public import CoreLean.UnitWalksStatement
+public import CoreLean.WalkScalarDirichletTranspose
+public import CoreLean.WalkUnits
+public import CoreLean.LocalInverse
+public import CoreLean.WalkProjI
+public import CoreLean.WalkUnitsS
+public import CoreLean.LayerPairStatement
+
+@[expose] public section
 
 /-! # The statements of the §11 walk lemmata (S3)
 

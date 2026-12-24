@@ -1,4 +1,8 @@
-import CoreLean.RetainedLandauOperatorsRoughGauge
+module
+
+public import CoreLean.RetainedLandauOperatorsRoughGauge
+
+@[expose] public section
 
 /-! The value and signed-gradient size of the rough gauge function. -/
 

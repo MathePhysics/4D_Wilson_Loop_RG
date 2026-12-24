@@ -1,4 +1,8 @@
-import CoreLean.LAActionFamily
+module
+
+public import CoreLean.LAActionFamily
+
+@[expose] public section
 
 /-! # The covariant differences along holomorphic families
 

@@ -1,5 +1,9 @@
-import CoreLean.WalkVectorDirichletElliptic
-import CoreLean.WalkVectorDirichletScaledWeight
+module
+
+public import CoreLean.WalkVectorDirichletElliptic
+public import CoreLean.WalkVectorDirichletScaledWeight
+
+@[expose] public section
 
 /-! The curvature operators on a weighted order-two Green value. -/
 

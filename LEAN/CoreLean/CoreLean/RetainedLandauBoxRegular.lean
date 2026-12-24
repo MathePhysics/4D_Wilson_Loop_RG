@@ -1,5 +1,9 @@
-import CoreLean.RetainedLandauBoxStencil
-import CoreLean.RetainedLandauBoxAuxiliary
+module
+
+public import CoreLean.RetainedLandauBoxStencil
+public import CoreLean.RetainedLandauBoxAuxiliary
+
+@[expose] public section
 
 /-! Plaquette and current regularity of the extension used in the box gauge. -/
 

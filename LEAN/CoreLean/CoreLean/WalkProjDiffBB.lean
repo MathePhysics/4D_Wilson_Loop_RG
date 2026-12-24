@@ -11,7 +11,11 @@ given data ("which holds in the given sequence, its points lying in `□̃¹` an
 * `BB_given_of_local`: a local block bound of `T`, read as a bound of `φTψ` in the given data, for multipliers `φ`, `ψ`
   supported within `2Ma_j` of the centre.
 -/
-import CoreLean.WalkProjDiffAlg
+module
+
+public import CoreLean.WalkProjDiffAlg
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

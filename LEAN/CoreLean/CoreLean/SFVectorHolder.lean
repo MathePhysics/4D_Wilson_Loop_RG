@@ -5,8 +5,12 @@
 `G = a₀²cinv π₁T(𝐔)` by `Gs_decay` (`Gs_holder_transfer`, `Gs_holder_transfer_val`), and on the torus
 (`Gs_holder_torus`).
 -/
-import CoreLean.SFHolderSecond
-import CoreLean.SFVectorTorus
+module
+
+public import CoreLean.SFHolderSecond
+public import CoreLean.SFVectorTorus
+
+@[expose] public section
 
 open Finset Matrix
 open scoped Matrix.Norms.L2Operator

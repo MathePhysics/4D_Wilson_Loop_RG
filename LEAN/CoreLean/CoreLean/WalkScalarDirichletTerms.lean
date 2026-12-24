@@ -1,5 +1,9 @@
-import CoreLean.WalkScalarRemainderNorm
-import CoreLean.WalkNeighbourCount
+module
+
+public import CoreLean.WalkScalarRemainderNorm
+public import CoreLean.WalkNeighbourCount
+
+@[expose] public section
 
 /-! Individual scalar walk terms on the retained Dirichlet domain. -/
 

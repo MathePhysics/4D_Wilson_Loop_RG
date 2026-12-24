@@ -1,4 +1,8 @@
-import CoreLean.VW3c4
+module
+
+public import CoreLean.VW3c4
+
+@[expose] public section
 
 /-! # `lem:vertex-walks`, terms (c), (d): the region at a quadruple and the bound of `𝒩_□`
 

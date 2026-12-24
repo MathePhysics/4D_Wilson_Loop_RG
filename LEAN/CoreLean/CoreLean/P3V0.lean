@@ -1,7 +1,11 @@
-import CoreLean.P3Y
-import CoreLean.UFW2b
-import CoreLean.UIW3
-import CoreLean.USE2
+module
+
+public import CoreLean.P3Y
+public import CoreLean.UFW2b
+public import CoreLean.UIW3
+public import CoreLean.USE2
+
+@[expose] public section
 
 /-! # `thm:unit-lattice`(v), P3V0: the walk settings, the local domains and two thresholds
 

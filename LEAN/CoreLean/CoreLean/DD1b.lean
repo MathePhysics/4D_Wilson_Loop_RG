@@ -1,4 +1,8 @@
-import CoreLean.DD1a
+module
+
+public import CoreLean.DD1a
+
+@[expose] public section
 
 /-! # `lem:direct-division` (part 2): the division over a partition of unity
 

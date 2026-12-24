@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.ActivitySum
-import CoreLean.WilsonLoop.Core.ActivityFactorisation
+module
+
+public import CoreLean.WilsonLoop.Core.ActivitySum
+public import CoreLean.WilsonLoop.Core.ActivityFactorisation
+
+@[expose] public section
 
 /-!
 # `lem:activity-sum` for the terms of `lem:activity-term`

@@ -1,4 +1,8 @@
-import CoreLean.SS4e
+module
+
+public import CoreLean.SS4e
+
+@[expose] public section
 
 /-! # `prop:space-stability`, SS4f: the remainder `𝐅(𝐔, 𝐀)` and the form `p'`
 

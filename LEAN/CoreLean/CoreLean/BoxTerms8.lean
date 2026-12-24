@@ -1,4 +1,8 @@
-import CoreLean.BoxTerms7
+module
+
+public import CoreLean.BoxTerms7
+
+@[expose] public section
 
 /-! # `lem:box-terms`(iii): the sizes of the data of `□₀` near a box
 

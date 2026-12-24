@@ -1,4 +1,8 @@
-import CoreLean.P3B21
+module
+
+public import CoreLean.P3B21
+
+@[expose] public section
 
 /-! # `lem:layer-pair`(i), P3B22a: the units near a site
 

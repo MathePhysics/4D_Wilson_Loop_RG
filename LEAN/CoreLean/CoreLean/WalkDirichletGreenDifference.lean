@@ -1,4 +1,8 @@
-import CoreLean.WalkBlockDirichlet
+module
+
+public import CoreLean.WalkBlockDirichlet
+
+@[expose] public section
 
 /-! The scalar Green difference for the given and clipped local Dirichlet
 domains. -/
@@ -76,9 +80,10 @@ theorem block_scalar_defect_vanish_near (U : Config N (SequenceAverages.N0 S))
         mul_nonneg (by positivity)
           (Finset.sum_nonneg fun i _ => (sp_pos (k := S.k) S.Lpos i).le)
       change dist (S.ef x) (cubeC (S := S) hM hR (q := q)) ≤
-        (5 + 0 : ℝ) * sM S q.1 +
+        (5 + ((0 : ℕ) : ℝ)) * sM S q.1 +
           2 * ((S.L ^ e : ℕ) : ℝ) * ∑ i ∈ Finset.Ico 0 (q.1 : ℕ), sp S.L S.k i
-      linarith
+      rw [Nat.cast_zero, add_zero]
+      linarith only [hx, hp, hn]
     rw [Set.indicator_of_mem hxD, Set.indicator_of_mem hxC]
     have hsc := sc_near_eq hM hR hqt hme heM hx
     have hd := DeltaS_local_eq (cubeLoc hM hR hme heM (r := 0) hqt) U f hsc

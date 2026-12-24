@@ -1,4 +1,8 @@
-import CoreLean.SquareRootIntegral
+module
+
+public import CoreLean.SquareRootIntegral
+
+@[expose] public section
 
 /-!
 # `lem:square-root-walks`: the two integrals of an eigenvalue

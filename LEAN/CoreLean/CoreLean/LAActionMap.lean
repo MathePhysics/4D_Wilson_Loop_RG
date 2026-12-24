@@ -1,5 +1,18 @@
-import CoreLean.LAGIdxMap
-import CoreLean.DA3
+module
+
+public import CoreLean.DA3
+public import CoreLean.DetPolymers
+public import CoreLean.LACentres
+public import CoreLean.LAConstituents
+public import CoreLean.LAFieldCongrLocal
+public import CoreLean.LATripleTransport
+public import CoreLean.LAVcons
+public import CoreLean.LGStmt
+public import CoreLean.RealWalkFamiliesII
+public import CoreLean.RemUnions
+public import CoreLean.GridParam
+
+@[expose] public section
 
 /-! # The action terms under a grid map
 
@@ -26,7 +39,7 @@ variable {G : WGrid}
 
 /-- The coordinate distances of the sites of `X̂` are preserved. -/
 lemma cd_map {x y : Site (SequenceAverages.N0 G.T)} (hx : x ∈ G.X) (hy : y ∈ G.X) (μ : Fin 4) :
-    Blocks.cd (G.τ.map x μ - G.τ.map y μ) = Blocks.cd (x μ - y μ) := by
+    Blocks.cd (G.τ.map x (G.τ.σ μ) - G.τ.map y (G.τ.σ μ)) = Blocks.cd (x μ - y μ) := by
   unfold Blocks.cd
   rw [G.τ.valMinAbs_sub hx hy μ]
 
@@ -36,7 +49,8 @@ lemma hBase_map (j : ℕ) {z x : Site (SequenceAverages.N0 G.T)} (hz : z ∈ G.X
   unfold hBase
   have hL : G.T'.L = G.T.L := G.hL
   rw [hL]
-  refine Finset.prod_congr rfl fun μ _ => ?_
+  refine (Equiv.prod_comp G.τ.σ _).symm.trans (Finset.prod_congr rfl fun μ _ => ?_)
+  beta_reduce
   rw [cd_map hx hz μ]
 
 /-- **The cubes `X'` are carried** (see the module documentation). -/
@@ -64,20 +78,27 @@ lemma cubeX_map (j : ℕ) {z : Site (SequenceAverages.N0 G.T)}
     have hy' : ∀ μ, Blocks.cd (y μ - z μ) ≤ G.S.L ^ j + 1 := fun μ => by have := hy μ; rwa [hL0] at this
     obtain ⟨e, hw⟩ := hoff y z hy'
     have hyX : y ∈ G.X := by rw [e]; exact hdeep _ hw
-    intro μ
+    intro μ'
+    obtain ⟨μ, rfl⟩ := G.τ.σ.surjective μ'
     rw [cd_map hyX hz μ, hL, ← hL0]
     exact hy μ
   · intro hy'
     have hy'' : ∀ μ, Blocks.cd (y' μ - G.τ.map z μ) ≤ G.S.L ^ j + 1 := fun μ => by have := hy' μ; rwa [hL] at this
     obtain ⟨e, hw⟩ := hoff y' (G.τ.map z) hy''
-    set w : Fin 4 → ℤ := fun ν => (y' ν - G.τ.map z ν).valMinAbs with hwdef
+    obtain ⟨w', hw'⟩ : ∃ w' : Fin 4 → ℤ, w' = fun ν => (y' ν - G.τ.map z ν).valMinAbs := ⟨_, rfl⟩
+    rw [← hw'] at e
+    replace hw : ∀ ν, |w' ν| ≤ ((G.S.L ^ j : ℕ) : ℤ) + 1 := fun ν => by rw [hw']; exact hw ν
+    obtain ⟨w, hwdef⟩ : ∃ w : Fin 4 → ℤ, w = w' ∘ G.τ.σ := ⟨_, rfl⟩
+    have hwσ : w ∘ G.τ.σ.symm = w' := by
+      rw [hwdef, Function.comp_assoc, Equiv.self_comp_symm, Function.comp_id]
+    replace hw : ∀ ν, |w ν| ≤ ((G.S.L ^ j : ℕ) : ℤ) + 1 := fun ν => by rw [hwdef]; exact hw _
     have hzw : ofs z w ∈ G.X := hdeep w hw
     have hτ : G.τ.map (ofs z w) = y' := by
       rw [G.τ.map_ofs hz hzw (fun i => by linarith only [hw i, hsm, abs_nonneg (w i)])
-        (fun i => by linarith only [hw i, hsm', abs_nonneg (w i)])]
+        (fun i => by linarith only [hw i, hsm', abs_nonneg (w i)]), hwσ]
       exact e.symm
     refine ⟨ofs z w, fun μ => ?_, hτ⟩
-    have := hy' μ
+    have := hy' (G.τ.σ μ)
     rw [← hτ, cd_map hzw hz μ, hL] at this
     rw [hL0]; exact this
 

@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.FormPullbackEquiv
-import CoreLean.WilsonLoop.Core.StepSetting
+module
+
+public import CoreLean.WilsonLoop.Core.FormPullbackEquiv
+public import CoreLean.WilsonLoop.Core.StepSetting
+
+@[expose] public section
 
 /-!
 # The central bonds and the forms carried by one bond under the symmetries of the lattice

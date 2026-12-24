@@ -8,13 +8,18 @@ The test form is `φ = Σ_y a_y⁴ζ_yμ(y)^*` with the bumps of `SFBlockBump.le
 the adjoint makes the pairing `⟨φ, Q'^*μ⟩ = Σ_y a_y⁴|μ(y)|²Σ_{Δ(y)}ζ_y` real for complex values). The Laplacian of `φ` is
 bounded through the shifted sums `Σ_x F(x ± e_μ)G(x)` (in place of the core's count of nine blocks).
 
-* `P0_abs_le`: `|⟨f, g⟩| ≤ Σ_x|f(x)||g(x)|`; `cs_sum`: Cauchy–Schwarz for real sums.
+* `P0_abs_le`: `|⟨f, g⟩| ≤ Σ_x|f(x)||g(x)|`; `Real.sum_mul_le_sqrt_mul_sqrt`: Cauchy–Schwarz for real sums.
 * `lap_triv`: `Δφ = -Σ_μ(φ(· + e_μ) - 2φ + φ(· - e_μ))` at the trivial configuration.
 * `pair_phi`: `Re⟨φ, Q'^*μ⟩ ≥ (9/32)⁴S²`; `lap_phi_pair`: `|⟨Δφ, w⟩| ≤ 864S‖w‖₂`; `ncon_phi_pair`:
   `|⟨Q'^*𝖺Q'φ, w⟩| ≤ 4NS‖w‖₂`.
 * `lower_triv`: the lower bound.
 -/
-import CoreLean.SFBlockBump
+module
+
+public import Mathlib.Analysis.Real.Sqrt
+public import CoreLean.SFBlockBump
+
+@[expose] public section
 
 open Finset Matrix
 open scoped Matrix.Norms.L2Operator
@@ -36,12 +41,6 @@ local notation "RMS" => ((S.R * S.L ^ S.mM : ℕ) : ℝ)
 set_option quotPrecheck false in
 local notation "jj" => (S.toDomSeq).sc
 
-/-- **Cauchy–Schwarz** for real sums. -/
-lemma cs_sum {ι : Type*} (s : Finset ι) (a b : ι → ℝ) :
-    ∑ i ∈ s, a i * b i ≤ Real.sqrt (∑ i ∈ s, a i ^ 2) * Real.sqrt (∑ i ∈ s, b i ^ 2) := by
-  rw [← Real.sqrt_mul (sum_nonneg fun _ _ => sq_nonneg _)]
-  exact Real.le_sqrt_of_sq_le (sum_mul_sq_le_sq_mul_sq s a b)
-
 /-- `|⟨f, g⟩| ≤ Σ_x|f(x)||g(x)|` for the pairing `P0`. -/
 lemma P0_abs_le (f g : Site NF → Mat) : ‖P0 f g‖ ≤ ∑ x, hs (f x) * hs (g x) := by
   simp only [P0, pairForm0, ConcretePairing.wpair_apply, a1, Complex.ofReal_one, one_pow, one_mul]
@@ -53,7 +52,7 @@ lemma sum_sq_shift (F : Site NF → ℝ) (s : Site NF) : ∑ x, F (x + s) ^ 2 = 
 /-- `Σ_x F(x + s)G(x) ≤ ‖F‖₂‖G‖₂`. -/
 lemma shift_cs (F G : Site NF → ℝ) (s : Site NF) :
     ∑ x, F (x + s) * G x ≤ Real.sqrt (∑ x, F x ^ 2) * Real.sqrt (∑ x, G x ^ 2) := by
-  have := cs_sum univ (fun x => F (x + s)) G
+  have := Real.sum_mul_le_sqrt_mul_sqrt univ (fun x => F (x + s)) G
   rwa [sum_sq_shift S F s] at this
 
 /-- The trivial transports. -/

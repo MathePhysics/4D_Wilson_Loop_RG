@@ -1,4 +1,8 @@
-import CoreLean.RegMem1
+module
+
+public import CoreLean.RegMem1
+
+@[expose] public section
 
 /-! # `lem:regular-membership`(iv): the derived configurations from `lem:layer-pair`(i)
 

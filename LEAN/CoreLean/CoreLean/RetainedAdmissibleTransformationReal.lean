@@ -1,4 +1,8 @@
-import CoreLean.RetainedAdmissibleTransformation
+module
+
+public import CoreLean.RetainedAdmissibleTransformation
+
+@[expose] public section
 
 /-! Real preservation of the admissible transformation on its local logarithm charts. -/
 

@@ -1,7 +1,11 @@
-import CoreLean.LAPairPotential
-import CoreLean.LAFieldRepCongr
-import CoreLean.LAVgCongr
-import CoreLean.LAConsTQCongr
+module
+
+public import CoreLean.LAPairPotential
+public import CoreLean.LAVgCongr
+public import CoreLean.LAConsTQCongr
+public import CoreLean.LAFieldRepCongr
+
+@[expose] public section
 
 /-! # The first three terms of the potential at a pair do not depend on the real part or the forms
 

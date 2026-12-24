@@ -1,6 +1,10 @@
-import CoreLean.RetainedDivergenceFixedPhysicalTranspose
-import CoreLean.RetainedLinearisingPair
-import CoreLean.RetainedDivergenceFixedReconstruction
+module
+
+public import CoreLean.RetainedDivergenceFixedPhysicalTranspose
+public import CoreLean.RetainedLinearisingPair
+public import CoreLean.RetainedDivergenceFixedReconstruction
+
+@[expose] public section
 
 /-! The linearising field and the transpose of the actual current. -/
 

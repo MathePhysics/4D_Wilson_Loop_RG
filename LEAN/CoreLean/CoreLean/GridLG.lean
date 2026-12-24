@@ -1,5 +1,9 @@
-import CoreLean.GridSR
-import CoreLean.LGStmt
+module
+
+public import CoreLean.LGStmt
+public import CoreLean.GridSR
+
+@[expose] public section
 
 /-! # The family of `lem:logarithm-walks` under grid maps
 

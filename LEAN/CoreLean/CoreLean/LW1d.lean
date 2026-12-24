@@ -1,4 +1,8 @@
-import CoreLean.LW1c
+module
+
+public import CoreLean.LW1c
+
+@[expose] public section
 
 /-! # `lem:landau-walks` on one sequence
 

@@ -1,8 +1,12 @@
-import CoreLean.ConcreteAverageWeighted
-import CoreLean.CauchyBanach
-import CoreLean.LinearisingCauchy
-import CoreLean.RemainderLink
-import Mathlib.Topology.Algebra.Module.FiniteDimensionBilinear
+module
+
+public import CoreLean.ConcreteAverageWeighted
+public import CoreLean.CauchyBanach
+public import CoreLean.LinearisingCauchy
+public import CoreLean.RemainderLink
+public import Mathlib.Topology.Algebra.Module.FiniteDimensionBilinear
+
+@[expose] public section
 
 /-! Cauchy's formula for the physical quadratic and cubic layer terms. -/
 

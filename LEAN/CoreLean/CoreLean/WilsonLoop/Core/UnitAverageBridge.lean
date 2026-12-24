@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.UnitAverage
-import CoreLean.RetainedUnitAverage
+module
+
+public import CoreLean.WilsonLoop.Core.UnitAverage
+public import CoreLean.RetainedUnitAverage
+
+@[expose] public section
 
 /-!
 # The block average and upstream's `avgM`; the left side of `eq:unit-average` and `Q^{pl}`
@@ -193,7 +197,7 @@ theorem unitAvgLog_apply_eventuallyEq_unitLog (hL : Odd L) {B₀ : Form1 N (L * 
     (hV : V.AvgLoopsAt r L μ y) (hVB : (moveC V B₀).AvgLoopsLtAt r L μ y) :
     (fun B ↦ unitAvgLog r L V B μ y) =ᶠ[𝓝 B₀]
       fun B ↦ RetainedUnit.unitLog V B (scaleSite L y) μ (L / 2) :=
-  (Config.eventually_avgLoopsLtAt (fun σ w ↦ (RelativeAverage.moveC_hV V B₀ σ w).continuousAt)
+  (Config.eventually_avgLoopsLtAt (fun σ w ↦ (CoreLean.RelativeAverage.moveC_differentiableAt V B₀ σ w).continuousAt)
     hVB).mono fun _ hB ↦ unitAvgLog_apply_eq_unitLog hL hV hB.avgLoopsAt
 
 /-- **`Q̃ = Q^{pl}(V)`** (Core, `def:unit-average`(i)): at a bond `c` whose loops lie strictly

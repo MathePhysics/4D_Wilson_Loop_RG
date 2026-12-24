@@ -1,4 +1,8 @@
-import CoreLean.UnitFormAhat
+module
+
+public import CoreLean.UnitFormAhat
+
+@[expose] public section
 
 /-! # `lem:unit-form-walks`, (UF4a): the terms of one cube
 
@@ -63,7 +67,7 @@ lemma hsq_blk_zero (hRM : T.L ≤ T.R * T.L ^ T.mM)
   have hc0 : cm c ∉ enl q 0 := by
     have e : cm c = y.1 := by rw [← hc]; exact (layerInitialCenter_val T hRM c).symm
     rw [e]
-    exact fun h' => hy (enl_mono' q (show 0 ≤ 4 by norm_num) h')
+    exact fun h' => hy (CoreLean.WalkFamilies.enl_mono q (show 0 ≤ 4 by norm_num) h')
   rw [ContinuousLinearMap.comp_apply, hMul_apply, hsq, hWDir_zero_of_not_mem0 hD hc0]
   simp
 

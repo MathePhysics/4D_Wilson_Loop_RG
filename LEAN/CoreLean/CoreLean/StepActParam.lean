@@ -6,7 +6,11 @@ The expansion of the integral of a pair `(𝐃, P)` in the parameters of the cub
 * `term_noncover`: the term of `Z` vanishes unless every component of `Z` meets `Z'_0`;
 * `pair_expand`: the integral at `s = 1` is the sum of the terms of the `Z` which `Z_0` covers.
 -/
-import CoreLean.StepActPairs
+module
+
+public import CoreLean.StepActPairs
+
+@[expose] public section
 
 open Set MeasureTheory Filter
 open scoped Classical Matrix Matrix.Norms.L2Operator Topology

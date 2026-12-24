@@ -1,4 +1,8 @@
-import CoreLean.SecondEntry4
+module
+
+public import CoreLean.SecondEntry1
+
+@[expose] public section
 
 /-! # `lem:second-entry`, SE5: the vertex reads the second entry near the supports of its arguments
 
@@ -29,8 +33,6 @@ section Pointwise
 
 variable {N n : ℕ} [NeZero n] (a : ℂ)
 
-lemma seBrk_zero_left (Y : Matrix (Fin N) (Fin N) ℂ) : brk 0 Y = 0 := by simp [brk]
-
 lemma seBrk_zero_right (X : Matrix (Fin N) (Fin N) ℂ) : brk X 0 = 0 := by simp [brk]
 
 /-- The forward difference vanishes at `(μ, x)` where its argument vanishes at `x` and `x + e_μ`. -/
@@ -52,12 +54,12 @@ lemma thetaJ_congr (U : Config N n) {J J' : Form1 N n} (A : Form1 N n) (l : Form
     thetaJ a U J A l = thetaJ a U J' A l := by
   have e1 : ∀ μ x, brk (Xv a U A l μ x) (J μ x) = brk (Xv a U A l μ x) (J' μ x) := fun μ x => by
     by_cases hx : Xv a U A l μ x = 0
-    · rw [hx, seBrk_zero_left, seBrk_zero_left]
+    · rw [hx, CoreLean.WalkFamilies.brk_zero_l, CoreLean.WalkFamilies.brk_zero_l]
     · rw [h μ x (Or.inl hx)]
   have e2 : (fun μ x => brk (Yv a A l μ x) (J μ x)) = (fun μ x => brk (Yv a A l μ x) (J' μ x)) := by
     funext μ x
     by_cases hx : Yv a A l μ x = 0
-    · rw [hx, seBrk_zero_left, seBrk_zero_left]
+    · rw [hx, CoreLean.WalkFamilies.brk_zero_l, CoreLean.WalkFamilies.brk_zero_l]
     · rw [h μ x (Or.inr hx)]
   unfold thetaJ
   rw [e2]
@@ -71,7 +73,7 @@ lemma mVert_congr (U : Config N n) {J J' : Form1 N n} (l : Form0 N n)
   by_cases hx : l x ≠ 0 ∨ Dfw a U μ l x ≠ 0
   · rw [h μ x hx]
   · push_neg at hx
-    rw [hx.1, hx.2, seBrk_zero_right, seBrk_zero_right, seBrk_zero_left, seBrk_zero_left]
+    rw [hx.1, hx.2, seBrk_zero_right, seBrk_zero_right, CoreLean.WalkFamilies.brk_zero_l, CoreLean.WalkFamilies.brk_zero_l]
 
 /-- **`θ(0, λ)` reads `𝐉` at the bonds `(μ, x)` with `λ(x) ≠ 0` or `λ(x + e_μ) ≠ 0`.** -/
 lemma thetaJ_congr_l (U : Config N n) {J J' : Form1 N n} (l : Form0 N n)

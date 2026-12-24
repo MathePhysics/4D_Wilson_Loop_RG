@@ -1,4 +1,8 @@
-import CoreLean.MW2e6
+module
+
+public import CoreLean.MW2e6
+
+@[expose] public section
 
 /-! # `lem:minimiser-walks`(iv): the quadruples at the first and last cubes of a term
 

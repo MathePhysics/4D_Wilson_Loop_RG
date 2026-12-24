@@ -1,9 +1,13 @@
-import Mathlib.MeasureTheory.Group.Integral
-import Mathlib.RepresentationTheory.Character
-import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.Average
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.ContinuousLinearEquiv
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Equiv
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.IsContinuous
+module
+
+public import Mathlib.MeasureTheory.Group.Integral
+public import Mathlib.RepresentationTheory.Character
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.Average
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.ContinuousLinearEquiv
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Equiv
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.IsContinuous
+
+@[expose] public section
 
 /-!
 # The average of a representation over a measure on the group

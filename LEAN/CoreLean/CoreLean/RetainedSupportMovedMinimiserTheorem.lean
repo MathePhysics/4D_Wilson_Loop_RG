@@ -1,8 +1,12 @@
-import CoreLean.RetainedSupportMovedMinimiserUniform
-import CoreLean.RetainedSupportedMinimalOrbit
-import CoreLean.RetainedSupportedTripleReference
-import CoreLean.RetainedSupportDataLocality
-import CoreLean.RetainedSupportedBackgroundIdentity
+module
+
+public import CoreLean.RetainedSupportMovedMinimiserUniform
+public import CoreLean.RetainedSupportedMinimalOrbit
+public import CoreLean.RetainedSupportedTripleReference
+public import CoreLean.RetainedSupportDataLocality
+public import CoreLean.RetainedSupportedBackgroundIdentity
+
+@[expose] public section
 
 /-! The supported moved minimiser on the common physical reference grid. -/
 
@@ -249,7 +253,7 @@ theorem retained_supported_moved_background_on_critical_grid_with_reconstruction
       obtain ⟨hp,hp'⟩ := hStar k hk
       exact ⟨⟨hWZ hp.1,hWZ hp.2.1,hWZ hp.2.2.1,hWZ hp.2.2.2⟩,
         ⟨hWZ hp'.1,hWZ hp'.2.1,hWZ hp'.2.2.1,hWZ hp'.2.2.2⟩⟩)
-  have hSize := constraintRemainder_level_size S (by rwa [hSM])
+  have hSize := CoreLean.SFBounds.hn_of_mM S (by rwa [hSM])
   have hBlock := retained_support_continued_determining_plaquettes S hG hW hRM₂ V ha.le hBaseW
   obtain ⟨hVdata,hChart,hDataReal⟩ := hData S hSL hSize hRM₂ W hWideW V a ε ha.le haD hε hε₀' hV hRef.rows hDataV
   obtain ⟨D,F₀,F₁,hFix,hReal,hFirst⟩ := hRef.reconstructions

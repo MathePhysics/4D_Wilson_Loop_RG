@@ -1,7 +1,11 @@
-import CoreLean.RetainedVariationalProblem
-import CoreLean.RetainedLandauConstraintIdentity
-import CoreLean.RetainedInteriorAveragesStep
-import CoreLean.RetainedAdmissibleTransformation
+module
+
+public import CoreLean.RetainedVariationalProblem
+public import CoreLean.RetainedLandauConstraintIdentity
+public import CoreLean.RetainedInteriorAveragesStep
+public import CoreLean.RetainedAdmissibleTransformation
+
+@[expose] public section
 
 /-! Covariance of the exterior averages that enter regularity of the data. -/
 

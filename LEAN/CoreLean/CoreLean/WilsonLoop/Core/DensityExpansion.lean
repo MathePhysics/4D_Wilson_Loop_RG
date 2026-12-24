@@ -1,7 +1,11 @@
-import CoreLean.WilsonLoop.Core.Label
-import CoreLean.WilsonLoop.Core.MinimalSequence
-import CoreLean.WilsonLoop.Core.TermExpansion
-import CoreLean.WilsonLoop.Lattice.Glue
+module
+
+public import CoreLean.WilsonLoop.Core.Label
+public import CoreLean.WilsonLoop.Core.MinimalSequence
+public import CoreLean.WilsonLoop.Core.TermExpansion
+public import CoreLean.WilsonLoop.Lattice.Glue
+
+@[expose] public section
 
 /-!
 # The terms of a density of the order `n`: labels and the local form of their measures

@@ -1,4 +1,8 @@
-import CoreLean.GT8
+module
+
+public import CoreLean.GT8
+
+@[expose] public section
 
 /-! # `lem:g-walks`: the family of `𝒜_{□,κ}` with uniform constants
 

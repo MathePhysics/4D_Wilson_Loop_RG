@@ -1,11 +1,15 @@
-import CoreLean.SS6c
-import CoreLean.RelativeAverageG
-import CoreLean.WilsonLoop.Core.NormsContinuous
-import CoreLean.WilsonLoop.Core.HessianContinuous
-import CoreLean.WilsonLoop.Core.HolomorphicOnPairs
-import CoreLean.WilsonLoop.Core.PairSpace
-import CoreLean.WilsonLoop.Core.PairSpaceUpstreamBridge
-import CoreLean.WilsonLoop.GaugeGroup.ComplexifiedLogarithm
+module
+
+public import CoreLean.SS6c
+public import CoreLean.RelativeAverageG
+public import CoreLean.WilsonLoop.Core.NormsContinuous
+public import CoreLean.WilsonLoop.Core.HessianContinuous
+public import CoreLean.WilsonLoop.Core.HolomorphicOnPairs
+public import CoreLean.WilsonLoop.Core.PairSpace
+public import CoreLean.WilsonLoop.Core.PairSpaceUpstreamBridge
+public import CoreLean.WilsonLoop.GaugeGroup.ComplexifiedLogarithm
+
+@[expose] public section
 
 /-!
 # The chart of the pairs at a representative — holomorphy in the forms is holomorphy on pairs

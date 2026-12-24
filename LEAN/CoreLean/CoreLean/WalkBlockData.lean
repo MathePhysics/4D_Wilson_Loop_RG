@@ -7,7 +7,11 @@ centre the local blocks lie in `Ω_D^□`, where `X_□C_□ = 1` after the comp
 
 * `EB`, `XqD`, `CqD`, `detB_near_iff`, `BD_near`, `hX_cube`.
 -/
-import CoreLean.WalkBlockOps
+module
+
+public import CoreLean.WalkBlockOps
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

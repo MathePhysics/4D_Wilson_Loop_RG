@@ -6,7 +6,11 @@
 
 * `holderNorm_smul_le`.
 -/
-import CoreLean.HolderNorm
+module
+
+public import CoreLean.HolderNorm
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 open Matrix

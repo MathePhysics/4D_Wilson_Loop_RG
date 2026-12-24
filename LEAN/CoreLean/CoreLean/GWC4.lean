@@ -1,4 +1,8 @@
-import CoreLean.GWC3
+module
+
+public import CoreLean.GWC3
+
+@[expose] public section
 
 /-! # `lem:g-walks`: the block bound of `P_{□,1}(h_□)G_□h_□` at the configurations small on `□̃⁹`
 

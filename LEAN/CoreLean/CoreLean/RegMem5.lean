@@ -1,4 +1,8 @@
-import CoreLean.RegMem4
+module
+
+public import CoreLean.RegMem4
+
+@[expose] public section
 
 /-! # `lem:regular-membership`(i): the gauges on the boxes
 

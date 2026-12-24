@@ -1,4 +1,8 @@
-import CoreLean.SupW18
+module
+
+public import CoreLean.SupW18
+
+@[expose] public section
 
 /-! # Supports of `fac·G'^T_ω𝒟'`
 

@@ -1,4 +1,9 @@
-import CoreLean.SecondEntry20
+module
+
+public import CoreLean.PermCubes
+public import CoreLean.SecondEntry19
+
+@[expose] public section
 
 /-! # `lem:second-entry`, SE21: `lem:square-root-walks` and `lem:logarithm-walks`
 

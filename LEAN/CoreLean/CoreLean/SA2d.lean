@@ -1,4 +1,8 @@
-import CoreLean.SA2c
+module
+
+public import CoreLean.SA2c
+
+@[expose] public section
 
 /-! # `lem:space-admissible`, SA2d: the transports of a moved configuration
 
@@ -6,7 +10,7 @@ For a configuration `U` with values in `G` along a path `γ` and the moved confi
 `Yb` of its bonds relative to `U` of norm at most `ε ≤ 1/32`, the adjoint actions of the two transports differ by at
 most `((1 + 6ε)^{|γ|} - 1)‖W‖` on `W`, by induction along the path: one step adds `(Ad_{e^{iY}} - 1)Ad_u` of norm at
 most `6ε` times the norm, and `Ad_u` is isometric. With `6|γ|ε ≤ 1/2` this is at most `12|γ|ε‖W‖`.
-* `one_add_pow_le`, `hol_congr`, `hol_mem_G`, `norm_Ad_hol_move_sub`, `norm_Ad_hol_move_sub_le`. -/
+* `one_add_pow_le`, `hol_congr_of`, `hol_mem_G`, `norm_Ad_hol_move_sub`, `norm_Ad_hol_move_sub_le`. -/
 
 open scoped Matrix.Norms.L2Operator
 
@@ -36,11 +40,6 @@ lemma one_add_pow_le {x : ℝ} (hx : 0 ≤ x) : ∀ d : ℕ, (d : ℝ) * x ≤ 1
       _ = 1 + 2 * (d + 1) * x := by ring
 
 variable {n : ℕ} [NeZero n]
-
-/-- The transports of two configurations which agree on the bonds of a path agree. -/
-lemma hol_congr {U V : Config N n} {γ : List (Bond n)} (h : ∀ t ∈ γ, U.val t = V.val t) : U.hol γ = V.hol γ := by
-  unfold Config.hol
-  rw [List.map_congr_left h]
 
 lemma hol_mem_G (G : GaugeGroup N) {U : Config N n} {γ : List (Bond n)} (h : ∀ t ∈ γ, U.val t ∈ G.carrier) :
     U.hol γ ∈ G.carrier := by

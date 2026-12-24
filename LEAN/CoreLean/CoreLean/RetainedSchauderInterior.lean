@@ -1,5 +1,9 @@
-import CoreLean.RetainedSchauder
-import CoreLean.RetainedSchauderLift
+module
+
+public import CoreLean.RetainedSchauder
+public import CoreLean.RetainedSchauderLift
+
+@[expose] public section
 
 /-! The interior Schauder estimate transferred to a cube of the fine torus. -/
 

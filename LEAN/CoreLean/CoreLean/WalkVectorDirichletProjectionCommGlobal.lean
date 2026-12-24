@@ -1,6 +1,10 @@
-import CoreLean.WalkVectorDirichletProjectionComm
-import CoreLean.WalkClippedVectorProfiles
-import CoreLean.WalkVectorDirichletNorms
+module
+
+public import CoreLean.WalkVectorDirichletProjectionComm
+public import CoreLean.WalkClippedVectorProfiles
+public import CoreLean.WalkVectorDirichletNorms
+
+@[expose] public section
 
 /-! The local projection commutator in the forward retained vector factor. -/
 

@@ -1,4 +1,8 @@
-import CoreLean.AA5a
+module
+
+public import CoreLean.AA5a
+
+@[expose] public section
 
 /-! # `lem:argument-admissible`(ii), AA5b: the size of `q_z` in `𝔔^γ_v(□)`
 

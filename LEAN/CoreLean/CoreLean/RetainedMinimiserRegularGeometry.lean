@@ -1,6 +1,10 @@
-import CoreLean.RetainedMinimiserRegularStatement
-import CoreLean.RetainedLandauBoxGeometry
-import CoreLean.RetainedMinimalOrbitCover
+module
+
+public import CoreLean.RetainedMinimiserRegularStatement
+public import CoreLean.RetainedLandauBoxGeometry
+public import CoreLean.RetainedMinimalOrbitCover
+
+@[expose] public section
 
 /-! Covering-box geometry in the proof of minimiser regularity. -/
 
@@ -13,7 +17,7 @@ noncomputable section
 
 local notation "RealCover" => Fin 4 → ℝ
 
-private def coverLower (B : CoverGridBox) (w : ℕ) (i : Fin 4) : ℝ :=
+def coverLower (B : CoverGridBox) (w : ℕ) (i : Fin 4) : ℝ :=
   (w : ℝ) * (B.firstCell i : ℝ) - (w : ℝ) / 2
 
 theorem minimiser_cover_mem_iff (a : ℝ) (ha : 0 < a) (B : CoverGridBox) (w m : ℕ) (x : RealCover) :
@@ -35,7 +39,7 @@ theorem minimiser_cover_mem_iff (a : ℝ) (ha : 0 < a) (B : CoverGridBox) (w m :
     exact ⟨by simpa only [mul_comm] using (le_div_iff₀ ha).1 (hx i).1,
       by simpa only [mul_comm] using (div_le_iff₀ ha).1 (hx i).2⟩
 
-private theorem odd_half_cast {w : ℕ} (hw : Odd w) :
+theorem odd_half_cast {w : ℕ} (hw : Odd w) :
     (w : ℝ) / 2 = ((w / 2 : ℕ) : ℝ) + 1 / 2 := by
   obtain ⟨n, hn⟩ := hw
   have h : 2 * (w / 2) + 1 = w := by omega

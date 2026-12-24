@@ -10,8 +10,12 @@
   `eq:activity-sum-geometry`; so (iv), with the larger number `ε^♯_H`, and (i)–(iii), with the rate `11κ/10`, follow.
 * `actH_le`, `actH_analytic`: (i) for the activities of the step.
 -/
-import CoreLean.StepActGeo
-import CoreLean.ParamTermHolo
+module
+
+public import CoreLean.ParamTermHolo
+public import CoreLean.StepActGeo
+
+@[expose] public section
 
 open Set MeasureTheory Filter
 open scoped Classical Matrix Matrix.Norms.L2Operator Topology

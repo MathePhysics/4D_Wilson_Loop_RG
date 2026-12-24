@@ -9,9 +9,13 @@ with a parameter, and the cones of `prop:relative-average-order`).
 * `Mpow_analyticAt`, `Qcomp_analyticAt`: along the cone condition `QGood1` at `U(p₀)`, the levels `M^j(U(p))` and the
   averages `Q_j(U(p))B` are analytic in `p` at a bond of the level `j`, for an analytic family `U` of configurations.
 -/
-import CoreLean.SFPosVec
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.Constructions
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Analytic
+module
+
+public import CoreLean.SFPosVec
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.Constructions
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Analytic
+
+@[expose] public section
 
 open Filter Topology
 open scoped Matrix.Norms.L2Operator

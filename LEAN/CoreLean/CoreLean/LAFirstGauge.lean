@@ -1,11 +1,15 @@
-import CoreLean.RemLocalWrap
-import CoreLean.LADomGauge
-import CoreLean.LAGFormGauge
-import CoreLean.LAFirstBg
-import CoreLean.LARowsGaugeC
-import CoreLean.ParamFieldS
-import CoreLean.LAFieldQBounds
-import CoreLean.RemRowsLocal
+module
+
+public import CoreLean.RemLocalWrap
+public import CoreLean.LARowsGaugeC
+public import CoreLean.ParamFieldS
+public import CoreLean.LAFieldQBounds
+public import CoreLean.RemRowsLocal
+public import CoreLean.LADomGauge
+public import CoreLean.LAFirstBg
+public import CoreLean.LAGFormGauge
+
+@[expose] public section
 
 /-! # The first two terms of the potential at a quadruple and at a gauge transform
 

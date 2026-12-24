@@ -1,4 +1,8 @@
-import CoreLean.UnitInverseIV10
+module
+
+public import CoreLean.UnitInverseIV10
+
+@[expose] public section
 
 /-! # `lem:unit-inverse-walks`: the facts at the pairs, (i), and (ii)
 

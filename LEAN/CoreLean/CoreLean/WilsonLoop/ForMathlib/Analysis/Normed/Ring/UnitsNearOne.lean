@@ -1,5 +1,9 @@
-import Mathlib.Analysis.Normed.Ring.Basic
-import Mathlib.Topology.Algebra.Constructions
+module
+
+public import Mathlib.Analysis.Normed.Ring.Basic
+public import Mathlib.Topology.Algebra.Constructions
+
+@[expose] public section
 
 /-!
 # Families of units near `1`

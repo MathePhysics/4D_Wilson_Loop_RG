@@ -1,5 +1,9 @@
-import CoreLean.UnitInverseSums
-import CoreLean.BlockInverseTransfer
+module
+
+public import CoreLean.UnitInverseSums
+public import CoreLean.BlockInverseTransfer
+
+@[expose] public section
 
 /-! # `lem:unit-inverse-walks`(i): the local inverse at a given pair, by the gauge transformation `v`
 

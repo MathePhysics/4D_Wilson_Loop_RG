@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.LinfDist
-import Mathlib.Algebra.Group.Action.Pointwise.Finset
+module
+
+public import CoreLean.WilsonLoop.Core.LinfDist
+public import Mathlib.Algebra.Group.Action.Pointwise.Finset
+
+@[expose] public section
 
 /-!
 # The grids of cubes of the torus

@@ -1,5 +1,9 @@
-import CoreLean.SBW63
-import CoreLean.PartitionTorus
+module
+
+public import CoreLean.SBW63
+public import CoreLean.PartitionTorus
+
+@[expose] public section
 
 /-! # `lem:scalar-block-inverse-walks`: the inputs of one cube and the conditions on `M_w`, uniformly
 

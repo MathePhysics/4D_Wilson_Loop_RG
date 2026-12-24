@@ -1,8 +1,12 @@
-import CoreLean.RealWalkFamiliesII
-import CoreLean.KindSeminorm
-import CoreLean.DataKindBlockNorm
-import CoreLean.ULPH
-import CoreLean.PresLieInv
+module
+
+public import CoreLean.RealWalkFamiliesII
+public import CoreLean.KindSeminorm
+public import CoreLean.DataKindBlockNorm
+public import CoreLean.ULPH
+public import CoreLean.PresLieInv
+
+@[expose] public section
 
 /-! # The real versions of the families of data
 
@@ -49,7 +53,7 @@ def dataConj (hG : G.LieInput) (S : SeqDom) : (dataKind (N := N) S).ConjStr wher
   act_star u f := funext fun c => by
     simp only [dataKind]
     exact Ad_conjU _ _
-  lieC_star f hf c := conjTranspose_mem_lieC' (hf c)
+  lieC_star f hf c := CoreLean.GaugeGroup.conjTranspose_mem_lieC (hf c)
 
 @[simp] lemma dataConj_star (hG : G.LieInput) (f : LBond S → Mat) (c : LBond S) :
     (dataConj hG S).star f c = (f c)ᴴ := rfl
@@ -75,7 +79,7 @@ lemma realD_lie (hG : G.LieInput) (hK : ∀ ι Φ, PresLie G (K ι Φ)) (ι : I)
     PresLie G (realD K hG ι Φ) := fun f hf c => by
   rw [realD_apply]
   exact (G.lieCSubmodule hG).smul_mem _ ((G.lieCSubmodule hG).add_mem (hK ι Φ f hf c)
-    (conjTranspose_mem_lieC' (hK ι Φ.conj _ (fun c' => conjTranspose_mem_lieC' (hf c')) c)))
+    (CoreLean.GaugeGroup.conjTranspose_mem_lieC (hK ι Φ.conj _ (fun c' => CoreLean.GaugeGroup.conjTranspose_mem_lieC (hf c')) c)))
 
 /-- The real version of a family which reads and writes on a set of bonds. -/
 lemma realD_restr (hG : G.LieInput) (R : Set (LBond S))
@@ -141,9 +145,9 @@ theorem real_pair_ge (hG : G.LieInput) (J : Set I) (Φ : Quad S N) (R : Set (LBo
     rw [hs.tsum_eq]; rfl
   refine ⟨hs.summable, hv, fun μ hμ hμR => ?_⟩
   have k1 := hp1 μ hμ hμR
-  have k2 := hp2 (fun c => (μ c)ᴴ) (fun c => conjTranspose_mem_lieC' (hμ c)) fun c hc => by
+  have k2 := hp2 (fun c => (μ c)ᴴ) (fun c => CoreLean.GaugeGroup.conjTranspose_mem_lieC (hμ c)) fun c hc => by
     rw [hμR c hc, Matrix.conjTranspose_zero]
-  simp only [hs2_conjTranspose, Matrix.conjTranspose_conjTranspose, Complex.re_sum] at k1 k2 ⊢
+  simp only [CoreLean.SFBounds.hs2_conjTranspose, Matrix.conjTranspose_conjTranspose, Complex.re_sum] at k1 k2 ⊢
   have e : ∀ c, (ntr ((μ c)ᴴ * (∑' ι : J, realD K hG ι.1 Φ : (LBond S → Mat) →L[ℂ] (LBond S → Mat)) μ c)).re =
       1 / 2 * ((ntr ((μ c)ᴴ * (∑' ι : J, K ι.1 Φ) μ c)).re +
         (ntr (μ c * (∑' ι : J, K ι.1 Φ.conj) (fun c' => (μ c')ᴴ) c)).re) := fun c => by

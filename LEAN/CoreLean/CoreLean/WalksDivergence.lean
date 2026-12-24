@@ -8,7 +8,11 @@
   `(1/2)⁸δ₀/4` from the rates `δ₀/4` of `G` and `𝓤_□` and `(1/2)⁶δ₀/4` of `D_𝐔PD^*_𝐔`; `divergence_GPU`).
 The counts (W3), (W2), and the expansion property are not modelled here.
 -/
-import CoreLean.WalksProjection
+module
+
+public import CoreLean.WalksProjection
+
+@[expose] public section
 
 open Finset
 

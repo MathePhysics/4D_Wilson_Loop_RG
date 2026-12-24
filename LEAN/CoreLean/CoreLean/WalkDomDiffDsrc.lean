@@ -8,7 +8,11 @@ the factor `a^□(z')⁻¹` compensated by the local distance). The bound carrie
 
 * `blk_nbr_cubeD`, `Dd_zero_out`, `domain_diff_iii_Dsrc`.
 -/
-import CoreLean.WalkLocalValueD
+module
+
+public import CoreLean.WalkLocalValueD
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

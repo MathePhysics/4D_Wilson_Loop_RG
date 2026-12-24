@@ -1,5 +1,9 @@
-import CoreLean.RetainedLandauOperatorsRoughDifference
-import CoreLean.RetainedLandauOperatorsStatement
+module
+
+public import CoreLean.RetainedLandauOperatorsRoughDifference
+public import CoreLean.RetainedLandauOperatorsStatement
+
+@[expose] public section
 
 /-! The physical pointwise Green estimates at a divergence source. -/
 

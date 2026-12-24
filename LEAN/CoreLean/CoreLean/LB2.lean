@@ -1,4 +1,8 @@
-import CoreLean.LB1
+module
+
+public import CoreLean.LB1
+
+@[expose] public section
 
 /-! # `cor:landau-block-inverse` at the actual operators, on one sequence
 

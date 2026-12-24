@@ -1,6 +1,10 @@
-import CoreLean.RetainedFluctuationPropagatorWeightedLandau
-import CoreLean.RetainedFluctuationPropagatorChartData
-import CoreLean.WalkVectorDirichletMixedSummation
+module
+
+public import CoreLean.RetainedFluctuationPropagatorWeightedLandau
+public import CoreLean.RetainedFluctuationPropagatorChartData
+public import CoreLean.WalkVectorDirichletMixedSummation
+
+@[expose] public section
 
 /-! Uniform fluctuation constants from the common Landau pair estimates. -/
 

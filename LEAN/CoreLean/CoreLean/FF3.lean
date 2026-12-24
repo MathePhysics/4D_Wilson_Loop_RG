@@ -1,6 +1,10 @@
-import CoreLean.FF2
-import CoreLean.GWB2b
-import CoreLean.LocalUnitsSource
+module
+
+public import CoreLean.FF2
+public import CoreLean.GWB2b
+public import CoreLean.LocalUnitsSource
+
+@[expose] public section
 
 /-! # `lem:g-walks`: values and gradients of `h_□G_□h_□J` on the given blocks
 
@@ -54,7 +58,7 @@ lemma vec_site_grad (T : SeqDom) (U : Config N (SequenceAverages.N0 T))
   rw [Dfw_one_eq ha, norm_smul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos ha0]
   calc SequenceAverages.a0 T * ‖Dfw (((SequenceAverages.a0 T : ℝ) : ℂ)) U μ (v i) z‖
       ≤ SequenceAverages.a0 T * (Real.sqrt N * hs (Dfw (((SequenceAverages.a0 T : ℝ) : ℂ)) U μ (v i) z)) := by
-        gcongr; exact norm_le_sqrt_hs _
+        gcongr; exact CoreLean.opNorm_le_sqrt_mul_hs _
     _ ≤ SequenceAverages.a0 T * (Real.sqrt N *
           √(nsq fun k => Dfw (((SequenceAverages.a0 T : ℝ) : ℂ)) U μ (v k) z)) := by
         gcongr; exact hs_le_sqrt_nsq (fun k => Dfw (((SequenceAverages.a0 T : ℝ) : ℂ)) U μ (v k) z) i

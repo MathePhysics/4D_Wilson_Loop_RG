@@ -1,4 +1,8 @@
-import CoreLean.WalkScalarDirichletMixedChain
+module
+
+public import CoreLean.WalkScalarDirichletMixedChain
+
+@[expose] public section
 
 /-! Uniform mixed scalar walk estimates from the enlarged-cube hypotheses. -/
 

@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.FluctuationJacobian
-import CoreLean.WilsonLoop.Core.UnitQcLieContinuity
+module
+
+public import CoreLean.WilsonLoop.Core.FluctuationJacobian
+public import CoreLean.WilsonLoop.Core.UnitQcLieContinuity
+
+@[expose] public section
 
 /-!
 # The Jacobian of the coordinates of the fluctuation is continuous in the reference field

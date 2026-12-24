@@ -1,7 +1,11 @@
-import CoreLean.WilsonLoop.Core.BackgroundFieldAnalytic
-import CoreLean.WilsonLoop.Core.LandauTrivialFieldTranslation
-import CoreLean.WilsonLoop.Core.LayerRowsTranslation
-import CoreLean.WilsonLoop.Core.ZeroCouplingCovariance
+module
+
+public import CoreLean.WilsonLoop.Core.BackgroundFieldAnalytic
+public import CoreLean.WilsonLoop.Core.LandauTrivialFieldTranslation
+public import CoreLean.WilsonLoop.Core.LayerRowsTranslation
+public import CoreLean.WilsonLoop.Core.ZeroCouplingCovariance
+
+@[expose] public section
 
 /-!
 # The configuration in the Landau gauge on the tori of the chain

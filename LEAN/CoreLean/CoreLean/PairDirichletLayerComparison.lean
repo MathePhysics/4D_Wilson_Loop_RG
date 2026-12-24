@@ -1,6 +1,10 @@
-import CoreLean.PairDirichletLayerPerturbation
-import CoreLean.PropagatorsCorWeighted
-import CoreLean.PairOperators
+module
+
+public import CoreLean.PairDirichletLayerPerturbation
+public import CoreLean.PropagatorsCorWeighted
+public import CoreLean.PairOperators
+
+@[expose] public section
 
 /-! The background variation of the unperturbed layer block. -/
 

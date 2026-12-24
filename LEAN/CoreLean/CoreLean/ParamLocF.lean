@@ -1,4 +1,8 @@
-import CoreLean.ParamLocE
+module
+
+public import CoreLean.ParamLocE
+
+@[expose] public section
 
 /-!
 # `prop:parameter-field`(iv): the remainder of the constraint is local

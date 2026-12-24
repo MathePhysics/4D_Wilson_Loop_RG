@@ -1,10 +1,15 @@
-import CoreLean.LACubeCrit2
-import CoreLean.LAJRD4
-import CoreLean.LACubeNorm2
-import CoreLean.LAChartTransport
-import CoreLean.LAChartUnique
-import CoreLean.LAOpsTransport
-import CoreLean.LAGradTransport
+module
+
+public import CoreLean.LAChartTransport
+public import CoreLean.LAChartUnique
+public import CoreLean.LAOpsTransport
+public import CoreLean.LAGradTransport
+public import CoreLean.LACubeNorm2
+public import CoreLean.GridGoodNear
+public import CoreLean.LACubeCrit2
+public import CoreLean.LAJRD4
+
+@[expose] public section
 
 /-! # The comparison solutions of the charts of corresponding cubes
 
@@ -118,7 +123,7 @@ lemma rowMapL_apply (B : LBond (M) → Mat) :
 /-- **A form vanishing off `Y` is carried pointwise at the sites of `X`.** -/
 lemma transportF1L_map_supp {Y : Set (Site (SequenceAverages.N0 G.T))} (A₀ : Form1 N (SequenceAverages.N0 G.T))
     (hA₀ : ∀ μ z, z ∉ Y → A₀ μ z = 0) {z : Site (SequenceAverages.N0 G.T)} (hz : z ∈ G.X) (μ : Fin 4) :
-    G.τ.transportF1L Y A₀ μ (G.τ.map z) = A₀ μ z := by
+    G.τ.transportF1L Y A₀ (G.τ.σ μ) (G.τ.map z) = A₀ μ z := by
   rw [GridMap.transportF1L_apply, G.τ.transportL_eq_X _ (hA₀ μ), G.τ.transportL_map_mem _ hz hz]
 
 end WGrid
@@ -165,6 +170,9 @@ theorem cube_comparison_transportN (hGc : IsClosed Gg.mats)
       (MultiscaleAverages.nn (SequenceAverages.hS (M')) (M').mT (M').k j : ℤ))
     (V₀ : LBond (A) → (Matrix (Fin N) (Fin N) ℂ)ˣ) (V₀' : LBond (A') → (Matrix (Fin N) (Fin N) ℂ)ˣ)
     (hV₀ : ∀ c hc hend, V₀' (G.minLbMap hm hm' hmc hmc' Z Z' hΩ hΩX hmM hsm hsm' c hc hend) = V₀ c)
+    -- for permuted directions the layer configurations of the reference data do not depend on the first path
+    (hgd : G.τ.σ = 1 ∨ DataGood (M) V₀ ∧ ∀ l, 4 * SequenceAverages.hS (M) + 4 ≤
+      MultiscaleAverages.nn (SequenceAverages.hS (M)) (M).mT (M).k l)
     (D₁ : Form1 N (SequenceAverages.N0 (A)) → BlockFormDirichlet.retainedLayerBonds (A) ΩD → Mat)
     (F₁ : lieForms (n := SequenceAverages.N0 (A)) hG → Form1 N (SequenceAverages.N0 (A)))
     (D₂ : Form1 N (SequenceAverages.N0 (A')) → BlockFormDirichlet.retainedLayerBonds (A') ΩD' → Mat)
@@ -242,15 +250,33 @@ theorem cube_comparison_transportN (hGc : IsClosed Gg.mats)
     fun A₀ hA₀ => G.fieldNorm_cube_le P hm hm' hmc hmc' Z Z' hm₁ hΩ hΩX _ hYX A₀ (hvan A₀ hA₀)
   have hJRD := fun A₀ hP h0 =>
     G.JRD_transportN hm hm' hmc hmc' Z Z' hm₁ hG hΩ hΩX n' hvd hmn' ΩD ΩD' hW' R hR1 hbox hRR hRN hRN' A₀ hP h0
-  have hJcrit := fun (A₀ : Form1 N (SequenceAverages.N0 (A))) (_ : piF1 hG ((A).ef ⁻¹' ΩD) A₀ = A₀)
-      (_ : ∀ μ x, A₀ μ x ∈ Gg.lie) hcrit =>
-    G.critical_transport hm hm' hmc hmc' Z Z' hΩ hΩX hmM hsm hsm' hm₁ hG ΩD ΩD' hWX hW' hrad hNbig hNbig' A₀ hcrit
   -- the real data of a small ball
   have hr₀ : 0 < min r₁ r₂ := lt_of_le_of_lt (norm_nonneg _) hB
-  set ρ : ℝ := min (min r₁ r₂) (a₅ / (|B₆| + 1)) with hρdef
+  -- near `0` the configurations of the solution and of the data are good
+  obtain ⟨ρg, hρg, hgood⟩ : ∃ ρg : ℝ, 0 < ρg ∧ ∀ B' : LBond (A) → Mat, ‖B'‖ < ρg →
+      (G.τ.σ = 1 ∨ DataGood (M) (retainedBackgroundMovedData V₀ B') ∧ DataGood (M) V₀) ∧
+      (G.τ.σ = 1 ∨ ∀ c : LBond (M), RemBox (SequenceAverages.hS (M)) (M).mT (M).k
+        (oneC : Config N (SequenceAverages.N0 G.T))
+        (aC (M) • retainedSupportedComparisonSolution (S := A) hG ΩD oneC V₀ D₁ F₁ B') c.1.1
+        (SequenceAverages.crd (M) c.1.1 ((M).ef (initialFine (M) c))) 0) ∧
+      (G.τ.σ = 1 ∨ ∀ (J : ℕ), J ≤ (M).k → ∀ x, LevGood (SequenceAverages.hS (M)) (M).mT (M).k
+        (supportedConfigValue (M) (G.T.ef ⁻¹' ΩD) (restrictSupport (M) (G.T.ef ⁻¹' ΩD)
+          (AverageHolo.moveC oneC (aC (M) • retainedSupportedComparisonSolution (S := A) hG ΩD oneC V₀ D₁ F₁ B')))) x J) := by
+    rcases hgd with h1 | ⟨hV₀g, hnn⟩
+    · exact ⟨1, one_pos, fun _ _ => ⟨Or.inl h1, Or.inl h1, Or.inl h1⟩⟩
+    · have hφ0 : retainedSupportedComparisonSolution (S := A) hG ΩD oneC V₀ D₁ F₁ 0 = 0 := hInner₁.1
+      have hr₁ : (0 : ℝ) ≤ r₁ := (hr₀.trans_le (min_le_left _ _)).le
+      have hφc : Filter.Tendsto (retainedSupportedComparisonSolution (S := A) hG ΩD oneC V₀ D₁ F₁) (nhds 0) (nhds 0) := by
+        have h := (hInner₁.2 0 (fun _ => CoreLean.RetainedSmallField.SignedPerm.lieC_zero hG)
+          (by rw [norm_zero]; exact hr₁)).1.continuousAt
+        unfold ContinuousAt at h
+        rwa [hφ0] at h
+      obtain ⟨ρg, hρg, hb⟩ := exists_good_radius (M) hnn V₀ hV₀g (G.T.ef ⁻¹' ΩD) _ hφc
+      exact ⟨ρg, hρg, fun B' hB' => ⟨Or.inr ⟨(hb B' hB').1, hV₀g⟩, Or.inr (hb B' hB').2.1, Or.inr (hb B' hB').2.2⟩⟩
+  set ρ : ℝ := min (min (min r₁ r₂) (a₅ / (|B₆| + 1))) ρg with hρdef
   have hpos : 0 < |B₆| + 1 := by positivity
-  have hρ : 0 < ρ := lt_min hr₀ (div_pos ha₅ hpos)
-  have hρ' : ρ ≤ min r₁ r₂ := min_le_left _ _
+  have hρ : 0 < ρ := lt_min (lt_min hr₀ (div_pos ha₅ hpos)) hρg
+  have hρ' : ρ ≤ min r₁ r₂ := (min_le_left _ _).trans (min_le_left _ _)
   have hreal : ∀ B' : LBond (A) → Mat, ‖B'‖ < ρ → (∀ c, B' c ∈ Gg.lie) →
       zeroOff (M) (G.T.ef ⁻¹' ΩD) B' = B' →
       G.τ.transportF1L (G.T.ef ⁻¹' ΩD) (retainedSupportedComparisonSolution (S := A) hG ΩD oneC V₀ D₁ F₁ B') =
@@ -258,7 +284,8 @@ theorem cube_comparison_transportN (hGc : IsClosed Gg.mats)
           (G.rowMap hm hm' hmc hmc' Z Z' hWX hΩ hΩX hmM hsm hsm' B') := by
     intro B' hB' hl hz
     have h1 : ‖B'‖ < r₁ := lt_of_lt_of_le hB' (hρ'.trans (min_le_left _ _))
-    have h2 : ‖B'‖ < a₅ / (|B₆| + 1) := lt_of_lt_of_le hB' (min_le_right _ _)
+    have h2 : ‖B'‖ < a₅ / (|B₆| + 1) := lt_of_lt_of_le hB' ((min_le_left _ _).trans (min_le_right _ _))
+    obtain ⟨hgV, hgR, hgL⟩ := hgood B' (lt_of_lt_of_le hB' (min_le_right _ _))
     have e1 : B₆ * ‖B'‖ ≤ (|B₆| + 1) * ‖B'‖ :=
       mul_le_mul_of_nonneg_right ((le_abs_self B₆).trans (le_add_of_nonneg_right zero_le_one)) (norm_nonneg _)
     have e2 : (|B₆| + 1) * ‖B'‖ < (|B₆| + 1) * (a₅ / (|B₆| + 1)) := mul_lt_mul_of_pos_left h2 hpos
@@ -268,7 +295,7 @@ theorem cube_comparison_transportN (hGc : IsClosed Gg.mats)
     -- the agreement of `φ` and its transport about the initial sites
     have hA : ∀ c : LBond (M), c ∈ BlockFormDirichlet.retainedLayerBonds (M) ΩD →
         ∀ v : Fin 4 → ℤ, (∀ i, |v i| ≤ (radL (SequenceAverages.hS G.T) c.1.1 0 : ℤ)) → ∀ μ,
-          G.τ.transportF1L (G.T.ef ⁻¹' ΩD) φ μ (ofs (G.τ.map (initialFine (M) c)) v) =
+          G.τ.transportF1L (G.T.ef ⁻¹' ΩD) φ (G.τ.σ μ) (ofs (G.τ.map (initialFine (M) c)) (v ∘ G.τ.σ.symm)) =
             φ μ (ofs (initialFine (M) c) v) := by
       intro c hc v hv μ
       have hj := hRrad c.1.1 (G.minSeq_scale_le hm hmc Z c)
@@ -279,11 +306,13 @@ theorem cube_comparison_transportN (hGc : IsClosed Gg.mats)
       rw [← G.τ.map_ofs hyX hvX hs hs']
       exact G.transportF1L_map_supp φ (hvan φ hPφ) hvX μ
     have hJQ := G.rows_transport hm hm' hmc hmc' Z Z' hm₁ hZX hZZ hΩ hΩX hmM hsm hsm' ΩD ΩD' hWX hW'.symm V₀ V₀'
-      hV₀ B' hz φ (G.τ.transportF1L (G.T.ef ⁻¹' ΩD) φ) hNbig hNbig' hA hcM hRs hRs' hbox₁ hbox₂
+      hV₀ B' hz φ (G.τ.transportF1L (G.T.ef ⁻¹' ΩD) φ) hNbig hNbig' hA (hgR.imp_right fun g c _ => g c) hgV hcM hRs hRs' hbox₁ hbox₂
       (fun c hcR => congrFun (hRows₁ B' h1 hl) ⟨c, hcR⟩)
     exact comparison_transport_real hG (A) (A') hRM ΩD hWide ΩD' V₀ V₀' D₁ F₁ D₂ F₂ F₂' hC₂ hInner₁ hPhase₁
-      (G.τ.transportF1L (G.T.ef ⁻¹' ΩD)) hJP hJreal hJRD hJn hJcrit B'
-      (G.rowMap hm hm' hmc hmc' Z Z' hWX hΩ hΩX hmM hsm hsm' B') hJQ h1 (e1.trans e2.le) hl
+      (G.τ.transportF1L (G.T.ef ⁻¹' ΩD)) hJP hJreal hJRD hJn B'
+      (G.rowMap hm hm' hmc hmc' Z Z' hWX hΩ hΩX hmM hsm hsm' B')
+      (fun hcrit => G.critical_transport hm hm' hmc hmc' Z Z' hΩ hΩX hmM hsm hsm' hm₁ hG ΩD ΩD' hWX hW' hrad hNbig hNbig' φ
+        (hgL.imp_right fun g c _ v _ => g c.1.1 c.property.1 _) hcrit) hJQ h1 (e1.trans e2.le) hl
   -- the two sides as analytic functions of the data, through the projection
   have hFa : ∀ B' : LBond (A) → Mat, ‖B'‖ < min r₁ r₂ → (∀ c, B' c ∈ Gg.lieC) →
       AnalyticAt ℂ (fun B'' => G.transportF1L (G.T.ef ⁻¹' ΩD)
@@ -291,7 +320,7 @@ theorem cube_comparison_transportN (hGc : IsClosed Gg.mats)
     intro B' hB' hl
     have hn : ‖zeroOffL (M) (G.T.ef ⁻¹' ΩD) B'‖ ≤ r₁ :=
       (norm_zeroOff_le _ _ B').trans ((hB'.le).trans (min_le_left _ _))
-    have hlz : ∀ c, zeroOffL (M) (G.T.ef ⁻¹' ΩD) B' c ∈ Gg.lieC := zeroOff_mem _ _ (zero_mem_lieC hG) hl
+    have hlz : ∀ c, zeroOffL (M) (G.T.ef ⁻¹' ΩD) B' c ∈ Gg.lieC := zeroOff_mem _ _ (CoreLean.RetainedSmallField.SignedPerm.lieC_zero hG) hl
     have hφa := (hInner₁.2 _ hlz hn).1
     exact (G.transportF1L (G.T.ef ⁻¹' ΩD)).analyticAt _ |>.comp (hφa.comp ((zeroOffL (M) _).analyticAt B'))
   have hHa : ∀ B' : LBond (A) → Mat, ‖B'‖ < min r₁ r₂ → (∀ c, B' c ∈ Gg.lieC) →
@@ -303,8 +332,8 @@ theorem cube_comparison_transportN (hGc : IsClosed Gg.mats)
         ((norm_zeroOff_le _ _ B').trans ((hB'.le).trans (min_le_right _ _)))
     have hlz : ∀ c', G.rowMapL hm hm' hmc hmc' Z Z' hWX hΩ hΩX hmM hsm hsm' (zeroOffL (M) (G.T.ef ⁻¹' ΩD) B') c' ∈
         Gg.lieC :=
-      G.rowMap_mem hm hm' hmc hmc' Z Z' hWX hΩ hΩX hmM hsm hsm' _ (· ∈ Gg.lieC) (zero_mem_lieC hG)
-        (zeroOff_mem _ _ (zero_mem_lieC hG) hl)
+      G.rowMap_mem hm hm' hmc hmc' Z Z' hWX hΩ hΩX hmM hsm hsm' _ (· ∈ Gg.lieC) (CoreLean.RetainedSmallField.SignedPerm.lieC_zero hG)
+        (zeroOff_mem _ _ (CoreLean.RetainedSmallField.SignedPerm.lieC_zero hG) hl)
     have hφa := (hInner₂.2 _ hlz hn).1
     have hL := ((G.rowMapL hm hm' hmc hmc' Z Z' hWX hΩ hΩX hmM hsm hsm').comp
       (zeroOffL (M) (G.T.ef ⁻¹' ΩD))).analyticAt B'
@@ -361,6 +390,9 @@ theorem cube_comparison_transport (hGc : IsClosed Gg.mats)
       (MultiscaleAverages.nn (SequenceAverages.hS (M')) (M').mT (M').k j : ℤ))
     (V₀ : LBond (A) → (Matrix (Fin N) (Fin N) ℂ)ˣ) (V₀' : LBond (A') → (Matrix (Fin N) (Fin N) ℂ)ˣ)
     (hV₀ : ∀ c hc hend, V₀' (G.minLbMap hm hm' hmc hmc' Z Z' hΩ hΩX hmM hsm hsm' c hc hend) = V₀ c)
+    -- for permuted directions the layer configurations of the reference data do not depend on the first path
+    (hgd : G.τ.σ = 1 ∨ DataGood (M) V₀ ∧ ∀ l, 4 * SequenceAverages.hS (M) + 4 ≤
+      MultiscaleAverages.nn (SequenceAverages.hS (M)) (M).mT (M).k l)
     (D₁ : Form1 N (SequenceAverages.N0 (A)) → BlockFormDirichlet.retainedLayerBonds (A) ΩD → Mat)
     (F₁ : lieForms (n := SequenceAverages.N0 (A)) hG → Form1 N (SequenceAverages.N0 (A)))
     (D₂ : Form1 N (SequenceAverages.N0 (A')) → BlockFormDirichlet.retainedLayerBonds (A') ΩD' → Mat)
@@ -377,7 +409,7 @@ theorem cube_comparison_transport (hGc : IsClosed Gg.mats)
         (G.rowMap hm hm' hmc hmc' Z Z' hWX hΩ hΩX hmM hsm hsm' B) :=
   G.cube_comparison_transportN P hm hm' hmc hmc' Z Z' hm₁ hGc hΩ hΩX hmM _ (G.minGrid_hvd hm₁n) (by omega)
     hsm hsm' hZX hZZ ΩD ΩD' hRM hWide hWX hW' R hR1 hbox hRN hRN' hRR hRrad hRb hRs hRs' hNbig hNbig' V₀ V₀'
-    hV₀ D₁ F₁ D₂ F₂ hInner₁ hInner₂ hCov₁ hCov₂ B hB hBl hBz
+    hV₀ hgd D₁ F₁ D₂ F₂ hInner₁ hInner₂ hCov₁ hCov₂ B hB hBl hBz
 
 end WGrid
 end GridMaps

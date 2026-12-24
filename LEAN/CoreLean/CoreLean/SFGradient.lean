@@ -9,7 +9,11 @@ lattice (`a₀ = 1`), for `g = 0`: at a bond `b = (z, z + e_ν)`, `z ∈ Δ(y)`,
   `eq:adjoint-lipschitz`.
 * `gradient`: `eq:sf-gradient`.
 -/
-import CoreLean.SFTheta
+module
+
+public import CoreLean.SFTheta
+
+@[expose] public section
 
 open Finset Matrix
 open scoped Matrix.Norms.L2Operator

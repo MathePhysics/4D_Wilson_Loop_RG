@@ -1,4 +1,8 @@
-import CoreLean.GD7
+module
+
+public import CoreLean.GD7
+
+@[expose] public section
 
 /-! # `lem:g-walks`: the families (G6) and (G7)
 

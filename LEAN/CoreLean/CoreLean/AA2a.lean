@@ -1,6 +1,10 @@
-import CoreLean.AA1
-import CoreLean.RetainedBasePairSetting
-import CoreLean.RetainedUnitLatticeStageC
+module
+
+public import CoreLean.AA1
+public import CoreLean.RetainedBasePairSetting
+public import CoreLean.RetainedUnitLatticeStageC
+
+@[expose] public section
 
 /-! # `lem:argument-admissible`(ii), AA2a: `eq:argument-regular` in the layer form
 
@@ -46,7 +50,7 @@ theorem argumentRegular_baseBounds {G : GaugeGroup N} (hG : G.LieInput) {S : Seq
   refine ⟨fun μ ν x hP => ?_, fun μ x hx hx' hSix => ?_⟩
   · by_cases hμν : μ = ν
     · subst hμν
-      rw [LatticePaths.plaq_self, Units.val_one, sub_self, RegularAverages.hs_zero']
+      rw [LatticePaths.plaq_self, Units.val_one, sub_self, CoreLean.SupportCont.hs_zero]
       positivity
     have hPZ : PlaqIn Z μ ν x := ⟨hP.1.1, hP.2.1.1, hP.2.2.1.1, hP.2.2.2.1⟩
     have hle := sp_le_vectorBlockSpacing S hP.1.2

@@ -1,5 +1,9 @@
-import CoreLean.LP5h
-import CoreLean.P3B5
+module
+
+public import CoreLean.LP5h
+public import CoreLean.P3B5
+
+@[expose] public section
 
 /-! # `lem:layer-pair`(v), LP5i: charts with a prescribed `ε₁`; two charts at the same base
 

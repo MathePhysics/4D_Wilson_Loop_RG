@@ -1,4 +1,8 @@
-import CoreLean.RetainedAdmissiblePrincipalRepresentative
+module
+
+public import CoreLean.RetainedAdmissiblePrincipalRepresentative
+
+@[expose] public section
 
 /-! Locality and joint holomorphy of the principal-log representative. -/
 

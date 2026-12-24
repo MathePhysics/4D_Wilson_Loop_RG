@@ -1,11 +1,15 @@
-import CoreLean.WalkDirichletConvergence
-import CoreLean.WalkDirichletRegularity
-import CoreLean.WalkDirichletWideTransport
-import CoreLean.WalkVectorDirichletWideKernel
-import CoreLean.WalkVectorDirichletWideLeftL2
-import CoreLean.WalkPhysicalBlockBounds
-import CoreLean.WalkScalarCommonStep
-import CoreLean.WalkScalarDirichletTransposeSeries
+module
+
+public import CoreLean.WalkDirichletConvergence
+public import CoreLean.WalkDirichletRegularity
+public import CoreLean.WalkDirichletWideTransport
+public import CoreLean.WalkVectorDirichletWideKernel
+public import CoreLean.WalkVectorDirichletWideLeftL2
+public import CoreLean.WalkPhysicalBlockBounds
+public import CoreLean.WalkScalarCommonStep
+public import CoreLean.WalkScalarDirichletTransposeSeries
+
+@[expose] public section
 
 /-! Common configurations and geometric thresholds for the three Dirichlet series. -/
 

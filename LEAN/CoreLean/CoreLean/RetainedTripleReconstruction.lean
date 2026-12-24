@@ -1,4 +1,8 @@
-import CoreLean.RetainedTripleGradientResponse
+module
+
+public import CoreLean.RetainedTripleGradientResponse
+
+@[expose] public section
 
 /-! The reconstructed solution and its weighted variation. -/
 

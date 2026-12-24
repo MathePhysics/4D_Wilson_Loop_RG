@@ -8,7 +8,11 @@ the `L^{6/5}` bounds of the kernels of `G₁` and of its differences (with `lem:
 * `abs_diff_le`: `|p_s(z + e_μ) - p_s(z)| ≤ 2q_{s/2}(0)⁵`, from `p_s = p_{s/2} * p_{s/2}`.
 * `sum_rpow_abs_diff_le`: `Σ_{z ∈ Z}|p_s(z + e_μ) - p_s(z)|^{6/5} ≤ (2q_{s/2}(0)⁵)^{1/5}·2q_s(0)`.
 -/
-import CoreLean.HeatOperator
+module
+
+public import CoreLean.HeatOperator
+
+@[expose] public section
 
 open Finset Balaban.LatticeGreen
 

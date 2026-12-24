@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.Core.LoopWordDeriv
-import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Function.StronglyMeasurable.Pi
-import CoreLean.WilsonLoop.Lattice.ComplexTransport
+module
+
+public import CoreLean.WilsonLoop.Core.LoopWordDeriv
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Function.StronglyMeasurable.Pi
+public import CoreLean.WilsonLoop.Lattice.ComplexTransport
+
+@[expose] public section
 
 /-!
 # The words of the loops at the complexified transports, and their integrals

@@ -1,6 +1,10 @@
-import CoreLean.WalkDirichletScalarSquare
-import CoreLean.WalkClippedBlockKernel
-import CoreLean.WalkUnitsL2W
+module
+
+public import CoreLean.WalkDirichletScalarSquare
+public import CoreLean.WalkClippedBlockKernel
+public import CoreLean.WalkUnitsL2W
+
+@[expose] public section
 
 /-! The middle term of the Dirichlet block remainder. -/
 

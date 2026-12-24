@@ -1,6 +1,10 @@
-import CoreLean.RetainedPotentialCubic
-import CoreLean.RetainedPairOperatorsAnalytic
-import CoreLean.RetainedComplexCurrentProjectionAnalytic
+module
+
+public import CoreLean.RetainedPotentialCubic
+public import CoreLean.RetainedPairOperatorsAnalytic
+public import CoreLean.RetainedComplexCurrentProjectionAnalytic
+
+@[expose] public section
 
 /-! Joint holomorphy of the physical potentials and their trace derivatives. -/
 

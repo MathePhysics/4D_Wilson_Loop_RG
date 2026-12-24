@@ -4,7 +4,11 @@ for `U₀` unitary and `|A''| ≤ ¼`, `|Ad_{𝐔(x, x + e_μ)}^{±1}Z| ≤ e^{2
 
 * `norm_Ad_le`, `Ad_bond_le`.
 -/
-import CoreLean.WalkTransLoc
+module
+
+public import CoreLean.WalkTransLoc
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator
@@ -18,11 +22,6 @@ variable {N : ℕ}
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
-
-/-- `|Ad_WZ| ≤ |W||Z||W⁻¹|`. -/
-lemma norm_Ad_le (W : GLN) (Z : Mat) : ‖Ad W Z‖ ≤ ‖(W : Mat)‖ * ‖Z‖ * ‖((W⁻¹ : GLN) : Mat)‖ := by
-  unfold Ad
-  exact (norm_mul_le _ _).trans (mul_le_mul_of_nonneg_right (norm_mul_le _ _) (norm_nonneg _))
 
 /-- `|e^{iA}| ≤ e^{|A|}`. -/
 lemma norm_expU_le (A : Mat) : ‖((expU (Complex.I • A) : GLN) : Mat)‖ ≤ Real.exp ‖A‖ := by
@@ -51,12 +50,12 @@ lemma Ad_bond_le {U0 : GLN} (hU0 : (U0 : Mat) ∈ Matrix.unitaryGroup (Fin N) �
     have hY := norm_nonneg Y
     have he0 := Real.exp_pos ‖A‖
     constructor
-    · refine (norm_Ad_le _ Y).trans ?_
+    · refine (CoreLean.GroupMean.norm_Ad_le _ Y).trans ?_
       calc ‖((expU (Complex.I • A) : GLN) : Mat)‖ * ‖Y‖ * ‖(((expU (Complex.I • A))⁻¹ : GLN) : Mat)‖
           ≤ Real.exp ‖A‖ * ‖Y‖ * Real.exp ‖A‖ := by gcongr
         _ = Real.exp ‖A‖ * Real.exp ‖A‖ * ‖Y‖ := by ring
         _ ≤ 2 * ‖Y‖ := mul_le_mul_of_nonneg_right hE hY
-    · refine (norm_Ad_le _ Y).trans ?_
+    · refine (CoreLean.GroupMean.norm_Ad_le _ Y).trans ?_
       rw [inv_inv]
       calc ‖(((expU (Complex.I • A))⁻¹ : GLN) : Mat)‖ * ‖Y‖ * ‖((expU (Complex.I • A) : GLN) : Mat)‖
           ≤ Real.exp ‖A‖ * ‖Y‖ * Real.exp ‖A‖ := by gcongr

@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.Core.ParameterCoefficientMultilinear
+module
+
+public import CoreLean.WilsonLoop.Core.ParameterCoefficientMultilinear
+
+@[expose] public section
 
 /-!
 # The coefficient of a product in separate parameters — Core `lem:fluctuation-identity`(iii)
@@ -71,7 +75,7 @@ private theorem biUnion_vecCons : Finset.univ.biUnion ![σ₁, σ₂] = σ₁ �
 
 /-- Two factors as a family over `Fin 2` with values in `E₁ × E₂`, on which the multilinear form
 `J.uncurryBilinear` of a bilinear `J` is `J` of the factors. -/
-private def pairFactors (f₁ : (ι → ℂ) → E₁) (f₂ : (ι → ℂ) → E₂) : Fin 2 → (ι → ℂ) → E₁ × E₂ :=
+def pairFactors (f₁ : (ι → ℂ) → E₁) (f₂ : (ι → ℂ) → E₂) : Fin 2 → (ι → ℂ) → E₁ × E₂ :=
   ![fun p => (f₁ p, 0), fun p => (0, f₂ p)]
 
 omit [DecidableEq ι] [Fintype ι] in

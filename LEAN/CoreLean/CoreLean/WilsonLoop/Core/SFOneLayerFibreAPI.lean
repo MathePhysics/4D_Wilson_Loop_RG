@@ -1,5 +1,9 @@
-import CoreLean.SFOneLayerFibre
-import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Lagrange
+module
+
+public import CoreLean.SFOneLayerFibre
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Lagrange
+
+@[expose] public section
 
 /-!
 # Upstream's one-layer fibre energy through the wedge norm

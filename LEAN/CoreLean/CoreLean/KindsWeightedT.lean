@@ -1,6 +1,10 @@
-import CoreLean.KindsWeighted
-import CoreLean.RetainedBlockComposition
-import CoreLean.SecondOperatorWalksT
+module
+
+public import CoreLean.KindsWeighted
+public import CoreLean.RetainedBlockComposition
+public import CoreLean.SecondOperatorWalksT
+
+@[expose] public section
 
 /-!
 # `lem:kinds-weighted` on the actual sequence: the first statement

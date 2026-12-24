@@ -1,4 +1,8 @@
-import CoreLean.LAFourthTerm
+module
+
+public import CoreLean.LAFourthTerm
+
+@[expose] public section
 
 /-! # The fourth term at the critical pairs of two real parts
 

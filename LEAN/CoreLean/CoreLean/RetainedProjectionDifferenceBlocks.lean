@@ -1,4 +1,8 @@
-import CoreLean.RetainedProjectionDifference
+module
+
+public import CoreLean.RetainedProjectionDifference
+
+@[expose] public section
 
 /-! Exact-rate block composition for the four projection variants. -/
 

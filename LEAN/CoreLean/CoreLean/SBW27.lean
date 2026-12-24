@@ -1,4 +1,8 @@
-import CoreLean.SBW26
+module
+
+public import CoreLean.SBW26
+
+@[expose] public section
 
 /-! # `lem:scalar-block-inverse-walks`: the second `G'_□` of `𝒵'_□`
 
@@ -6,7 +10,7 @@ BALABAN_CORE.tex, proof of `lem:scalar-block-inverse-walks`, "terms of one cube"
 local block bound `(c_ΣL²B_sf², 4, ½δ)` of `G'^2_□` and `a^□(z')² ≤ L⁴a_{j(y₁)}²`, `𝒵'_□` has the block bound
 `(K'_Ze^{-δM_w/(8L³)}, -2, δ/16)` in `□̃⁶`." The local bound of `G'^2_□` is obtained by applying the block kernel of the
 second `G'_□` in the blocks of the local sequence to the local bound of the first:
-* `cubeT_sc_le`: the layers of the local sequence have indices at most `j + 1`, so `a^□(z) ≤ La_j`;
+* `sc_cube_le_succ`: the layers of the local sequence have indices at most `j + 1`, so `a^□(z) ≤ La_j`;
 * `vbs_ratio_Z2`: `a₀²L^{2(j+1)}a_{j(y')}^{-4} ≤ L⁸a_{j(y'')}^{-2}` for `j ≤ j(y') + 1`, `j(y'') ≤ j + 1`;
 * `second_local_gen`: for a sequence `T`, a distance `d ≤ d_T` with the triangle inequality, an input
   `‖w(x)‖ ≤ B_sΛ^{2j_T(x)}e^{-ρd(y_T(x), y')}g_s` and an operator `P` with the block kernel
@@ -26,17 +30,6 @@ open Lattices SeqDom SmallFieldBlocks SmallFieldDecay SFBounds SequenceOperators
 variable {N : ℕ}
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
-
-/-- **The layers of the local sequence have indices at most `j + 1`.** -/
-lemma cubeT_sc_le {S : SeqDom} (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R) {q : (WalkBridge.toScales S hM hR).Idx}
-    (hq : (WalkBridge.toDomains S hM hR).InD q) {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM)
-    (x : Site (SequenceAverages.N0 S)) : (cubeT hM hR hq hme heM).toDomSeq.sc x ≤ (q.1 : ℕ) + 1 := by
-  by_contra h
-  push_neg at h
-  have h1 := ((cubeT hM hR hq hme heM).toDomSeq.mem_iff x ((q.1 : ℕ) + 2)).2 (by omega)
-  have h2 : (cubeT hM hR hq hme heM).ef x ∈ (cubeLoc hM hR hme heM (r := 0) hq).Ωl ((q.1 : ℕ) + 2) := h1
-  have := layer_le hM hR hme heM (r := 0) hq h2
-  omega
 
 /-- **The spacings of `𝒵'_□`**: `a₀²L^{2(j+1)}a_{j(y')}^{-4} ≤ L⁸a_{j(y'')}^{-2}` for `j ≤ j(y') + 1` and
 `j(y'') ≤ j + 1`. -/

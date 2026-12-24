@@ -1,5 +1,9 @@
-import CoreLean.RemGoodMoved
-import CoreLean.RemCoreQuot
+module
+
+public import CoreLean.RemGoodMoved
+public import CoreLean.RemCoreQuot
+
+@[expose] public section
 
 /-! # The quotients of the transports of `e^{iB'}Mⁿ(𝐔)` and `Mⁿ(𝐔)`
 

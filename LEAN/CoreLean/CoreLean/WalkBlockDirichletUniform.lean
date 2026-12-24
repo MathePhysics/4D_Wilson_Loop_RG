@@ -1,6 +1,10 @@
-import CoreLean.WalkBlockDirichletNorm
-import CoreLean.WalkBlockDirichletComm
-import CoreLean.WalkBlockInvSum
+module
+
+public import CoreLean.WalkBlockDirichletNorm
+public import CoreLean.WalkBlockDirichletComm
+public import CoreLean.WalkBlockInvSum
+
+@[expose] public section
 
 /-! Uniform constants for the Dirichlet block remainder. -/
 
@@ -30,7 +34,7 @@ private theorem r1_of_rate_le (S : SeqDom) {η a δ : ℝ} (hη : 0 < η) (hr : 
   exact max_le_max le_rfl (div_le_div_of_nonneg_left
     (by have := Real.log_nonneg hl; positivity) hη hr)
 
-private theorem block_sum_of_rate_le (S : SeqDom) {η r : ℝ}
+theorem block_sum_of_rate_le (S : SeqDom) {η r : ℝ}
     (hη : 0 < η) (hr : η ≤ r)
     (hs : (S.toContSeq).r1 1 η ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ)) (y : Bp S) :
     ∑ z : Bp S, Real.exp (-(r * dB S y z)) ≤ (S.toContSeq).c1 1 η := by
@@ -40,7 +44,7 @@ private theorem exp_neg_le_inv {t : ℝ} (ht : 0 < t) : Real.exp (-t) ≤ t⁻¹
   rw [Real.exp_neg]
   exact inv_anti₀ ht ((le_add_of_nonneg_right zero_le_one).trans (Real.add_one_le_exp t))
 
-private theorem spacing_of_r1 (S : SeqDom) {η : ℝ} (hη : 0 < η)
+theorem spacing_of_r1 (S : SeqDom) {η : ℝ} (hη : 0 < η)
     (hs : (S.toContSeq).r1 1 η ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ)) :
     4 * (Real.log S.L / ((S.R * S.L ^ S.mM : ℕ) : ℝ)) ≤ 2 * η := by
   let RM : ℝ := (S.R * S.L ^ S.mM : ℕ)
@@ -53,16 +57,16 @@ private theorem spacing_of_r1 (S : SeqDom) {η : ℝ} (hη : 0 < η)
   apply (div_le_iff₀ hRM).mpr
   nlinarith only [hp, hlog, mul_nonneg hη.le hRM.le]
 
-private noncomputable def localScalarConstant (S : SeqDom) (N : ℕ) : ℝ :=
+noncomputable def localScalarConstant (S : SeqDom) (N : ℕ) : ℝ :=
   Real.sqrt N * max 0 (scalarValueCoeff S N (dsf0 S))
 
-private noncomputable def globalScalarConstant (S : SeqDom) (N : ℕ) : ℝ :=
+noncomputable def globalScalarConstant (S : SeqDom) (N : ℕ) : ℝ :=
   96 * localScalarConstant S N * (S.toContSeq).c1 (7 / 16) (dsf0 S)
 
-private noncomputable def blockKernelConstant (S : SeqDom) (N : ℕ) (c B : ℝ) : ℝ :=
+noncomputable def blockKernelConstant (S : SeqDom) (N : ℕ) (c B : ℝ) : ℝ :=
   4 * (Real.sqrt N) ^ 2 * c * (S.L : ℝ) ^ 2 * B ^ 2
 
-private noncomputable def middleConstant (S : SeqDom) (N : ℕ) (B : ℝ) : ℝ :=
+noncomputable def middleConstant (S : SeqDom) (N : ℕ) (B : ℝ) : ℝ :=
   let δ := dsf0 S
   let Bl := localScalarConstant S N
   let K := B * (Real.sqrt N * 32 * Real.exp (6 * (7 / 16 * δ)))
@@ -90,7 +94,7 @@ noncomputable def dirichletBlockRemainderKernelConstant (S : SeqDom) (N : ℕ) (
 noncomputable def dirichletBlockRemainderConstant (S : SeqDom) (N : ℕ) (C₁ : ℝ) : ℝ :=
   dirichletBlockRemainderKernelConstant S N C₁ * (S.toContSeq).c1 1 (dirichletBlockRate S N)
 
-private theorem dirichletBlockRate_congr {S T : SeqDom} (h : S.L = T.L) (N : ℕ) :
+theorem dirichletBlockRate_congr {S T : SeqDom} (h : S.L = T.L) (N : ℕ) :
     dirichletBlockRate S N = dirichletBlockRate T N := by
   have hc (V : SeqDom) : V.toContSeq.L = V.L := rfl
   simp only [dirichletBlockRate, thetaC, dsf0, kappaB, CG2, Cv, SFBounds.C2, CTh, CF,
@@ -200,7 +204,7 @@ theorem dirichletBlockRemainderKernelConstant_nonneg (S : SeqDom) (N : ℕ) (C�
     globalScalarConstant, localScalarConstant, Summation.ContSeq.c1, xiC]
   positivity
 
-private theorem scalarValueCoeff_cubeT {S : SeqDom} (hM : 12 ≤ S.L ^ S.mM)
+theorem scalarValueCoeff_cubeT {S : SeqDom} (hM : 12 ≤ S.L ^ S.mM)
     (hR : 12 * S.L ≤ S.R) {q : (WalkBridge.toScales S hM hR).Idx}
     (hq : (WalkBridge.toDomains S hM hR).InD q)
     {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM) (N : ℕ) (δ : ℝ) :

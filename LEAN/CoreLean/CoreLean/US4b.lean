@@ -1,4 +1,8 @@
-import CoreLean.FamE
+module
+
+public import CoreLean.FamE
+
+@[expose] public section
 
 /-! # `lem:unit-second-entry`, US4b: the families of `𝔡` and of `G𝒫^T`
 

@@ -1,8 +1,12 @@
-import CoreLean.ActionLowerData
-import CoreLean.SFAnalytic
-import CoreLean.CubeCovOne2
-import CoreLean.NearDerivChart
-import CoreLean.ActionPhi
+module
+
+public import CoreLean.ActionLowerData
+public import CoreLean.SFAnalytic
+public import CoreLean.CubeCovOne2
+public import CoreLean.NearDerivChart
+public import CoreLean.ActionPhi
+
+@[expose] public section
 
 /-! # The configuration of the chart and its averages near `id`
 
@@ -10,7 +14,7 @@ The configuration `C(B) = E(B)^{u(B)}` of the chart is analytic in the data at `
 (`zoneC_analyticAt`, `zoneC_zero`), and so are its averages (`SFAnalytic.Mpow_analyticAt_active`, the cone conditions
 holding at `id`, `qGood1_oneC`); hence for data near `0` the configuration and its averages lie in the ball of the
 logarithm (`zoneC_near`), the hypotheses of `zone_lower_data`.
-* `nn_size`, `zoneC_analyticAt`, `zoneC_zero`, `zoneC_near`. -/
+* `retainedAverage_active_level_size`, `zoneC_analyticAt`, `zoneC_zero`, `zoneC_near`. -/
 
 open Set Filter Topology Metric
 open scoped Matrix.Norms.L2Operator
@@ -25,17 +29,6 @@ open Lattices SeqDom SequenceAverages SequenceIndex MultiscaleAverages RelativeA
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N}
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
-
-/-- The levels below the last are large enough to average. -/
-lemma nn_size (T : SeqDom) : ∀ l, l < T.k → 4 * hS T + 4 ≤ nn (hS T) T.mT T.k l := by
-  intro l hl
-  have hL := T.three_le_L
-  have hh : 1 ≤ hS T := by have := L_eq T; omega
-  unfold nn
-  have hexp : 2 ≤ T.mT + (T.k - l) := by have := T.one_le_mT; omega
-  calc 4 * hS T + 4 ≤ 2 * (2 * hS T + 1) ^ 2 := by nlinarith
-    _ ≤ 2 * (2 * hS T + 1) ^ (T.mT + (T.k - l)) :=
-        Nat.mul_le_mul_left 2 (Nat.pow_le_pow_right (by omega) hexp)
 
 variable (S : SeqDom) {hG : G.LieInput} (Q : PairSetting hG S) {j : ℕ} (hj : j ≤ S.k)
 
@@ -96,7 +89,7 @@ theorem zoneC_near (c : ZoneChart S Q univ j hj) (hr : 0 < Q.P.C_d * cubeEps S Q
           (fun W => LogM (W : Mat)) (zoneC S Q hj c B) (l + 1) κ z : Matˣ) : Mat) - 1‖ < 1 := by
       intro l hl κ z
       have han := SFAnalytic.Mpow_analyticAt_active (U := fun B => zoneC S Q hj c B) (p₀ := 0)
-        (fun μ x => zoneC_analyticAt S Q hj c hr μ x) (nn_size (zoneT S Q univ j hj)) (l + 1)
+        (fun μ x => zoneC_analyticAt S Q hj c hr μ x) (CoreLean.WalkLocal.retainedAverage_active_level_size (zoneT S Q univ j hj)) (l + 1)
         (by have : j ≤ (zoneT S Q univ j hj).k := hj; omega) κ z (by
           rw [zoneC_zero]; exact qGood1_oneC _ _ _ _ _ _)
       have hc := han.continuousAt

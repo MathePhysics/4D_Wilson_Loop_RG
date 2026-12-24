@@ -1,5 +1,9 @@
-import CoreLean.LACritK
-import CoreLean.LAOldConstituents
+module
+
+public import CoreLean.LAOldConstituents
+public import CoreLean.LACritK
+
+@[expose] public section
 
 /-! # The constituents of the third kind at the critical pair
 

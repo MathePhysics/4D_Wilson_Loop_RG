@@ -1,8 +1,12 @@
-import CoreLean.WilsonLoop.Core.BoxBackground
-import CoreLean.WilsonLoop.Core.LatticeSymmLinearPart
-import CoreLean.WilsonLoop.Core.StageTests
-import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.BorelGraph
-import CoreLean.WilsonLoop.Lattice.ShellTree
+module
+
+public import CoreLean.WilsonLoop.Core.BoxBackground
+public import CoreLean.WilsonLoop.Core.LatticeSymmLinearPart
+public import CoreLean.WilsonLoop.Core.StageTests
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.BorelGraph
+public import CoreLean.WilsonLoop.Lattice.ShellTree
+
+@[expose] public section
 
 /-!
 # The fluctuation field of the box

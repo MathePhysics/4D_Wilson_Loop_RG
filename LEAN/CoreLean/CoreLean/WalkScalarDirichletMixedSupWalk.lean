@@ -1,5 +1,9 @@
-import CoreLean.WalkScalarDirichletFirstSup
-import CoreLean.WalkScalarDirichletMixedSupEnd
+module
+
+public import CoreLean.WalkScalarDirichletFirstSup
+public import CoreLean.WalkScalarDirichletMixedSupEnd
+
+@[expose] public section
 
 /-! The mixed scalar pointwise bound for walks on a retained domain. -/
 

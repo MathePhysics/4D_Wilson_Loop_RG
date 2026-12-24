@@ -1,6 +1,10 @@
-import CoreLean.RemGaugeQuad
-import CoreLean.RemUnionCube
-import CoreLean.RemJacQuad
+module
+
+public import CoreLean.RemGaugeQuad
+public import CoreLean.RemUnionCube
+public import CoreLean.RemJacQuad
+
+@[expose] public section
 
 /-! # The gauge-fixing terms of a union at a quadruple admissible on it
 

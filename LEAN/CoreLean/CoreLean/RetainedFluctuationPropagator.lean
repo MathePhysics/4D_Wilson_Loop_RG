@@ -1,5 +1,9 @@
-import CoreLean.PairDirichletBackgroundOperatorAnalytic
-import CoreLean.FluctuationPropagator
+module
+
+public import CoreLean.PairDirichletBackgroundOperatorAnalytic
+public import CoreLean.FluctuationPropagator
+
+@[expose] public section
 
 /-! The concrete statement of the retained fluctuation propagator theorem. -/
 

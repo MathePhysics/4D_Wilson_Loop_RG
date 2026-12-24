@@ -1,4 +1,9 @@
-import CoreLean.GridBlocks
+module
+
+public import CoreLean.GridRegion
+public import CoreLean.GridPerm
+
+@[expose] public section
 
 /-! # The partition of unity under a grid map
 
@@ -67,7 +72,7 @@ theorem GridMap.phi_map (τ : GridMap T T' n X) (hk : T'.k = T.k) (hL : T'.L = T
     (WalkBridge.toScales T' hM' hR').φ (τ.cubeMap (hM' := hM') (hR' := hR') hk q) (WalkBridge.lift T' (τ.map x)) =
       (WalkBridge.toScales T hM hR).φ q (WalkBridge.lift T x) := by
   rw [phi_lift_vma, phi_lift_vma, τ.ciSite_cubeMap hk hL hmM q hq href hci, τ.cubeMap_level hk q, hL, hmM]
-  refine Finset.prod_congr rfl fun μ _ => ?_
+  refine (Equiv.prod_comp τ.σ _).symm.trans (Finset.prod_congr rfl fun μ _ => ?_)
   rw [τ.valMinAbs_sub hx hci μ]
 
 /-- `P_j · L^{m_M + j} = N₀`: the cubes of level `j` tile the torus. -/
@@ -177,7 +182,7 @@ theorem GridMap.cubeMap_preimage (τ : GridMap T T' n X) (hk : T'.k = T.k) (hL :
       Blocks.two_half_add_one T.L_odd _
     have hm := τ.val_modEq hd1 hd2 hd3 hy ν
     rw [hτy, ciSite_val, hL, hmM] at hm
-    have hm' : (T.L ^ (T.mM + (q'.1 : ℕ)) * (q'.2 ν).val + Blocks.half T.L (T.mM + (q'.1 : ℕ))) %
+    have hm' : (T.L ^ (T.mM + (q'.1 : ℕ)) * (q'.2 (τ.σ ν)).val + Blocks.half T.L (T.mM + (q'.1 : ℕ))) %
         T.L ^ (T.mM + (q'.1 : ℕ)) = (y ν).val % T.L ^ (T.mM + (q'.1 : ℕ)) := by
       unfold Int.ModEq at hm
       exact_mod_cast hm
@@ -234,22 +239,23 @@ theorem GridMap.box_image (τ : GridMap T T' n X) {x : Site (SequenceAverages.N0
     {z' : Site (SequenceAverages.N0 T')} (hz' : ∀ ν, |(z' ν - τ.map x ν).valMinAbs| ≤ (r : ℤ)) :
     ∃ z, (∀ ν, |(z ν - x ν).valMinAbs| ≤ (r : ℤ)) ∧ τ.map z = z' := by
   set t : Fin 4 → ℤ := fun ν => (z' ν - τ.map x ν).valMinAbs with ht
-  set z : Site (SequenceAverages.N0 T) := fun ν => x ν + ((t ν : ℤ) : ZMod (SequenceAverages.N0 T)) with hzdef
+  set z : Site (SequenceAverages.N0 T) := fun ν => x ν + ((t (τ.σ ν) : ℤ) : ZMod (SequenceAverages.N0 T)) with hzdef
   have hsm' : (4 : ℤ) * (r : ℤ) ≤ (SequenceAverages.N0 T : ℤ) := by exact_mod_cast hsm
-  have hvz : ∀ ν, (z ν - x ν).valMinAbs = t ν := fun ν => by
-    have e : z ν - x ν = ((t ν : ℤ) : ZMod (SequenceAverages.N0 T)) := by
+  have hvz : ∀ ν, (z ν - x ν).valMinAbs = t (τ.σ ν) := fun ν => by
+    have e : z ν - x ν = ((t (τ.σ ν) : ℤ) : ZMod (SequenceAverages.N0 T)) := by
       simp only [hzdef]; ring
     rw [e]
-    obtain ⟨h1, h2⟩ := abs_le.1 (hz' ν)
-    have htν : t ν = (z' ν - τ.map x ν).valMinAbs := rfl
+    obtain ⟨h1, h2⟩ := abs_le.1 (hz' (τ.σ ν))
+    have htν : t (τ.σ ν) = (z' (τ.σ ν) - τ.map x (τ.σ ν)).valMinAbs := rfl
     have hN0 : (0 : ℤ) < (SequenceAverages.N0 T : ℤ) := by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne _)
     exact Blocks.valMinAbs_intCast (by omega) (by omega)
-  have hzb : ∀ ν, |(z ν - x ν).valMinAbs| ≤ (r : ℤ) := fun ν => by rw [hvz ν]; exact hz' ν
-  refine ⟨z, hzb, funext fun ν => ?_⟩
+  have hzb : ∀ ν, |(z ν - x ν).valMinAbs| ≤ (r : ℤ) := fun ν => by rw [hvz ν]; exact hz' _
+  refine ⟨z, hzb, funext fun ν' => ?_⟩
+  obtain ⟨ν, rfl⟩ := τ.σ.surjective ν'
   have h := τ.valMinAbs_sub (hbox z hzb) hx ν
   rw [hvz ν] at h
-  have e : τ.map z ν - τ.map x ν = z' ν - τ.map x ν := by
-    rw [← ZMod.coe_valMinAbs (τ.map z ν - τ.map x ν), h, ← ZMod.coe_valMinAbs (z' ν - _)]
+  have e : τ.map z (τ.σ ν) - τ.map x (τ.σ ν) = z' (τ.σ ν) - τ.map x (τ.σ ν) := by
+    rw [← ZMod.coe_valMinAbs (τ.map z (τ.σ ν) - τ.map x (τ.σ ν)), h, ← ZMod.coe_valMinAbs (z' (τ.σ ν) - _)]
   exact sub_left_injective e
 
 end GridMaps

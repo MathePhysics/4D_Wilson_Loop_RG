@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.TorusMomentumPolarisation
-import CoreLean.WilsonLoop.Core.TorusStencil
+module
+
+public import CoreLean.WilsonLoop.Core.TorusMomentumPolarisation
+public import CoreLean.WilsonLoop.Core.TorusStencil
+
+@[expose] public section
 
 /-!
 # Fibre symbols of families of operators on tori

@@ -8,7 +8,11 @@
 * At the trivial configuration: `cstarL`, `Pop_cstar_triv` (`P` commutes with `f ↦ f^*`), `herm`, `Pop_herm_triv`
   (`P` is Hermitian), `Pop_norm_triv` (`‖Pf‖² = Re⟨Pf, f⟩`).
 -/
-import CoreLean.SFProjection
+module
+
+public import CoreLean.SFProjection
+
+@[expose] public section
 
 open Finset Matrix
 
@@ -37,7 +41,7 @@ theorem That_kernel (X : Fin 4 → Site NF → Mat) (W : Site NF → Site NF →
   set G := Gp' S.toDomSeq (cfgX X) W ΩD
   have hQ : QpL S W (unblkL S ΩD u) =
       ∑ c' : BD S ΩD, lamZ S W c'.1 (((((S.L : ℝ) ^ (4 * jj c'.1)) : ℝ) : ℂ)⁻¹ • proj (u.ofLp c')) :=
-    (sum_lamZ S W _).symm
+    (sum_lamZ S W fun c' : BD S ΩD => (((((S.L : ℝ) ^ (4 * jj c'.1)) : ℝ) : ℂ)⁻¹ • proj (u.ofLp c'))).symm
   rw [hQ, map_sum, map_sum]
   simp only [kerApply_apply, kerT_apply]
   rw [emb_sum]

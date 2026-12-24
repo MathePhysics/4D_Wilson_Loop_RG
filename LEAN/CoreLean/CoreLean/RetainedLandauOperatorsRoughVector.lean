@@ -1,5 +1,9 @@
-import CoreLean.PropagatorsCorScalarWeighted
-import CoreLean.RetainedLandauDivergenceBounds
+module
+
+public import CoreLean.PropagatorsCorScalarWeighted
+public import CoreLean.RetainedLandauDivergenceBounds
+
+@[expose] public section
 
 /-! The uncorrected vector Green response to a rough divergence source. -/
 

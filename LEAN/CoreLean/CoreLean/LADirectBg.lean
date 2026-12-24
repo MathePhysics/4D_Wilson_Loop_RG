@@ -1,7 +1,11 @@
-import CoreLean.LAOldDiv
-import CoreLean.LAFieldConfig
-import CoreLean.BGT1
-import CoreLean.TermGeometry2
+module
+
+public import CoreLean.LAFieldConfig
+public import CoreLean.BGT1
+public import CoreLean.TermGeometry2
+public import CoreLean.LAOldDiv
+
+@[expose] public section
 
 /-! # The division of a term treated directly, at the background
 

@@ -1,6 +1,10 @@
-import CoreLean.WalkClippedVectorMixedHolder
-import CoreLean.HolderProduct
-import CoreLean.WalkVectorDirichletHolderSourceFactor
+module
+
+public import CoreLean.WalkClippedVectorMixedHolder
+public import CoreLean.HolderProduct
+public import CoreLean.WalkVectorDirichletHolderSourceFactor
+
+@[expose] public section
 
 /-! Cutoff product rules for the mixed vector estimate. -/
 

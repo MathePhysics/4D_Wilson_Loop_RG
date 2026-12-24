@@ -4,7 +4,11 @@
 `ℓ¹`-distance kept (`lift_pair`), and `lem:sf-local`(ii), (iii) about `y` give the moduli of `u` and of its first
 differences (`SFBHyp.mod_u`, `SFBHyp.mod_du`, for `j(y) ≥ 2` and `g = 0` in the second).
 -/
-import CoreLean.SFExistence
+module
+
+public import CoreLean.SFExistence
+
+@[expose] public section
 
 open Finset Matrix
 open scoped Matrix.Norms.L2Operator

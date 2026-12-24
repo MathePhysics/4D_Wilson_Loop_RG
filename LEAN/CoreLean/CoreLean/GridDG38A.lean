@@ -1,4 +1,8 @@
-import CoreLean.GridDG38
+module
+
+public import CoreLean.GridDG38
+
+@[expose] public section
 
 /-! # `lem:derived-grid-maps`, the condition (iv) for the grids of the step
 
@@ -98,9 +102,9 @@ theorem derivedBoundsA_map [NeZero N] (Gg : GaugeGroup N) (hG : Gg.LieInput) (hG
         G.τ.map '' (G.T.ef ⁻¹' cubesOf G.T (((2 * hX + 1 : ℕ) : ℝ) * SequenceAverages.a0 G.T) CX))
       (α₀ : ℝ) (U V : Config N (SequenceAverages.N0 G.T)) (U' V' : Config N (SequenceAverages.N0 G.T'))
       (_hU : ∀ μ x, x ∈ bondsOf (G.T.ef ⁻¹' cubesOf G.T (((2 * hX + 1 : ℕ) : ℝ) * SequenceAverages.a0 G.T) CX) μ →
-        U' μ (G.τ.map x) = U μ x)
+        U' (G.τ.σ μ) (G.τ.map x) = U μ x)
       (_hV : ∀ μ x, x ∈ bondsOf (G.T.ef ⁻¹' cubesOf G.T (((2 * hX + 1 : ℕ) : ℝ) * SequenceAverages.a0 G.T) CX) μ →
-        V' μ (G.τ.map x) = V μ x)
+        V' (G.τ.σ μ) (G.τ.map x) = V μ x)
       (_hBl : ∀ m (hmk : m ≤ G.T.k) (Z : Set (Tor (ellT G.T.L G.T.mT))), 1 ≤ m → m ≤ j →
         Z ⊆ cubesOf G.T (((2 * hX + 1 : ℕ) : ℝ) * SequenceAverages.a0 G.T) CX →
         IsCubeUnion G.T (gridSide G.T (G.T.L ^ a) (m - 1)) Z →
@@ -145,12 +149,12 @@ theorem derivedBoundsA_map [NeZero N] (Gg : GaugeGroup N) (hG : Gg.LieInput) (hG
       x ∈ bondsOf (G.T.ef ⁻¹' cubesOf G.T (((2 * hX + 1 : ℕ) : ℝ) * SequenceAverages.a0 G.T) CX) μ :=
     fun μ x hx => ⟨hZsub hx.1, hZsub hx.2⟩
   have hbZ : ∀ μ x, x ∈ bondsOf (G.T.ef ⁻¹' cubesOf G.T (piSide (S := G.T) a (m - 1)) C) μ →
-      G.τ.map x ∈ bondsOf (G.T'.ef ⁻¹' cubesOf G.T' (piSide (S := G.T') a (m - 1)) C') μ := fun μ x hx => by
+      G.τ.map x ∈ bondsOf (G.T'.ef ⁻¹' cubesOf G.T' (piSide (S := G.T') a (m - 1)) C') (G.τ.σ μ) := fun μ x hx => by
     rw [hZZ]; exact G.bondsOf_map hZX hx
   -- one derived configuration
   have key : ∀ (V₀ : Config N (SequenceAverages.N0 G.T)) (V₀' : Config N (SequenceAverages.N0 G.T')),
       (∀ μ x, x ∈ bondsOf (G.T.ef ⁻¹' cubesOf G.T (((2 * hX + 1 : ℕ) : ℝ) * SequenceAverages.a0 G.T) CX) μ →
-        V₀' μ (G.τ.map x) = V₀ μ x) →
+        V₀' (G.τ.σ μ) (G.τ.map x) = V₀ μ x) →
       (∀ c, derivedDeviation G.T hG P mc m hmk hmc hm₁ (cubesOf G.T (piSide (S := G.T) a (m - 1)) C)
         (restrictSupport (derivedReblock G.T hG P mc m hmk hmc hm₁ (cubesOf G.T (piSide (S := G.T) a (m - 1)) C))
           (SeqDom.ef (derivedReblock G.T hG P mc m hmk hmc hm₁ (cubesOf G.T (piSide (S := G.T) a (m - 1)) C)) ⁻¹'
@@ -163,27 +167,27 @@ theorem derivedBoundsA_map [NeZero N] (Gg : GaugeGroup N) (hG : Gg.LieInput) (hG
           (cubesOf G.T' (piSide (S := G.T') a (m - 1)) C') U' V₀' ∧
         ∀ μ x, x ∈ bondsOf (G.T.ef ⁻¹' cubesOf G.T (piSide (S := G.T) a (m - 1)) C) μ →
           derivedMinimiser G.T' hG (P.recast G.hL) mc m hmk' hmc' hm₁
-              (cubesOf G.T' (piSide (S := G.T') a (m - 1)) C') U' V₀' μ (G.τ.map x) =
+              (cubesOf G.T' (piSide (S := G.T') a (m - 1)) C') U' V₀' (G.τ.σ μ) (G.τ.map x) =
             derivedMinimiser G.T hG P mc m hmk hmc hm₁ (cubesOf G.T (piSide (S := G.T) a (m - 1)) C) U V₀ μ x := by
     intro V₀ V₀' hV₀ hBl₀ hD
     have hUZ : ∀ μ x, x ∈ bondsOf (G.T.ef ⁻¹' cubesOf G.T (piSide (S := G.T) a (m - 1)) C) μ →
-        U' μ (G.τ.map x) = U μ x := fun μ x hx => hU μ x (hsubZ μ x hx)
+        U' (G.τ.σ μ) (G.τ.map x) = U μ x := fun μ x hx => hU μ x (hsubZ μ x hx)
     have hVZ : ∀ μ x, x ∈ bondsOf (G.T.ef ⁻¹' cubesOf G.T (piSide (S := G.T) a (m - 1)) C) μ →
-        V₀' μ (G.τ.map x) = V₀ μ x := fun μ x hx => hV₀ μ x (hsubZ μ x hx)
+        V₀' (G.τ.σ μ) (G.τ.map x) = V₀ μ x := fun μ x hx => hV₀ μ x (hsubZ μ x hx)
     have hrel : ∀ (F : Config N (SequenceAverages.N0 G.T)) (F' : Config N (SequenceAverages.N0 G.T')),
         (∀ μ x, x ∈ bondsOf (G.T.ef ⁻¹' cubesOf G.T (piSide (S := G.T) a (m - 1)) C) μ →
-          F' μ (G.τ.map x) = F μ x) →
+          F' (G.τ.σ μ) (G.τ.map x) = F μ x) →
         ∀ μ x, x ∈ bondsOf (G.T.ef ⁻¹' cubesOf G.T (piSide (S := G.T) a (m - 1)) C) μ →
         supportedConfigValue G.T' (G.T'.ef ⁻¹' cubesOf G.T' (piSide (S := G.T') a (m - 1)) C')
             (restrictSupport (derivedReblock G.T' hG (P.recast G.hL) mc m hmk' hmc' hm₁
               (cubesOf G.T' (piSide (S := G.T') a (m - 1)) C'))
-              (G.T'.ef ⁻¹' cubesOf G.T' (piSide (S := G.T') a (m - 1)) C') F') μ (G.τ.map x) =
+              (G.T'.ef ⁻¹' cubesOf G.T' (piSide (S := G.T') a (m - 1)) C') F') (G.τ.σ μ) (G.τ.map x) =
           supportedConfigValue G.T (G.T.ef ⁻¹' cubesOf G.T (piSide (S := G.T) a (m - 1)) C)
             (restrictSupport (derivedReblock G.T hG P mc m hmk hmc hm₁
               (cubesOf G.T (piSide (S := G.T) a (m - 1)) C))
               (G.T.ef ⁻¹' cubesOf G.T (piSide (S := G.T) a (m - 1)) C) F) μ x := by
       intro F F' hF μ x hx
-      exact (support_config_value_on _ _ F' μ _ (hbZ μ x hx)).trans
+      exact (support_config_value_on _ _ F' (G.τ.σ μ) _ (hbZ μ x hx)).trans
         ((hF μ x hx).trans (support_config_value_on _ _ F μ x hx).symm)
     obtain ⟨ε₁, h0, hadm, hmem, hreg, hdef, hsmall⟩ := hD
     obtain ⟨hCa, hcs⟩ := range_of_admissible (L := (G.T.L : ℝ)) P.one_le_C_d P.C_d'_pos hC1 hadm hB₃0 hPC1 hPC2
@@ -204,7 +208,7 @@ theorem derivedBoundsA_map [NeZero N] (Gg : GaugeGroup N) (hG : Gg.LieInput) (hG
     have h3 : 3 ≤ G.T.L ^ (a + (m - 1)) :=
       le_trans G.T.three_le_L (Nat.le_self_pow (by omega) _)
     have h3' : (3 : ℝ) ≤ ((G.T.L ^ (a + (m - 1)) : ℕ) : ℝ) := by exact_mod_cast h3
-    have := a0_pos' G.T
+    have := CoreLean.SequenceAverages.a0_pos G.T
     nlinarith
   have ha : SequenceAverages.a0 G.T' = SequenceAverages.a0 G.T := by
     show eta G.S'.L G.S'.k = eta G.S.L G.S.k
@@ -216,7 +220,7 @@ theorem derivedBoundsA_map [NeZero N] (Gg : GaugeGroup N) (hG : Gg.LieInput) (hG
   refine ⟨hD1', hD2', fun W' hW' => ?_⟩
   rw [ha, hsp, haC]
   have htr := fun (W : Config N (SequenceAverages.N0 G.T)) (hEW : ∀ μ y,
-      y ∈ bondsOf (G.T.ef ⁻¹' cubesOf G.T (piSide (S := G.T) a (m - 1)) C) μ → W' μ (G.τ.map y) = W μ y)
+      y ∈ bondsOf (G.T.ef ⁻¹' cubesOf G.T (piSide (S := G.T) a (m - 1)) C) μ → W' (G.τ.σ μ) (G.τ.map y) = W μ y)
       (hWW : W = derivedMinimiser G.T hG P mc m hmk hmc hm₁ (cubesOf G.T (piSide (S := G.T) a (m - 1)) C) U V ∨
         W = derivedMinimiser G.T hG P mc m hmk hmc hm₁ (cubesOf G.T (piSide (S := G.T) a (m - 1)) C) U U) =>
     G.bounds_transfer hG (a := a) (b := m - 1) hZo hSzm.hab hSzm.hab' (vdA hvdn habM) hC hC' hZX hZZ hR hR' W W' hEW h5

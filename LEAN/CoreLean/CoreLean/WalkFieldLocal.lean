@@ -1,5 +1,9 @@
-import CoreLean.WalkFieldNorm
-import CoreLean.LocalUnitsField
+module
+
+public import CoreLean.WalkFieldNorm
+public import CoreLean.LocalUnitsField
+
+@[expose] public section
 
 /-! # The field norm `N_y` is local
 

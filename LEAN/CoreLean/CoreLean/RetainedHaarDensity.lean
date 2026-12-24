@@ -1,9 +1,13 @@
-import CoreLean.RetainedCentralJacobian
-import CoreLean.RetainedGaugeFixing
-import Mathlib.Analysis.Matrix.MeasurableSpace
-import Mathlib.MeasureTheory.Measure.Haar.OfBasis
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.LinearAlgebra.Matrix.PosDef
+module
+
+public import CoreLean.RetainedCentralJacobian
+public import CoreLean.RetainedGaugeFixing
+public import Mathlib.Analysis.Matrix.MeasurableSpace
+public import Mathlib.MeasureTheory.Measure.Haar.OfBasis
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.LinearAlgebra.Matrix.PosDef
+
+@[expose] public section
 
 /-!
 # `lem:haar-density`: the measure of `𝔤` and the exponential chart of `G`
@@ -150,7 +154,7 @@ lemma chartG_val (X : ↥(lieSub hG)) :
 lemma log_chartG {X : ↥(lieSub hG)} (hX : X ∈ ballL hG) :
     (1 / Complex.I : ℂ) • LogM ((((chartG hG X : G.carrier) : GLN) : Mat)) = (X : Mat) := by
   have hX' : ‖Complex.I • ((X : ↥(lieSub hG)) : Mat)‖ < Real.log 2 := by
-    rw [norm_I_smul']; exact hX
+    rw [CoreLean.norm_I_smul]; exact hX
   rw [chartG_val, LogM_exp hX', smul_smul, one_div, inv_mul_cancel₀ Complex.I_ne_zero, one_smul]
 
 /-- `φ` is injective on the ball (`lem:logarithm`(i)). -/
@@ -265,7 +269,7 @@ lemma psi_neg_psi {X Y : Mat} (h1 : ‖X‖ + ‖Y‖ < Real.log 2) : psi (-X) (
   have e0 : NormedSpace.exp (Complex.I • -X) * NormedSpace.exp (Complex.I • psi X Y) =
       NormedSpace.exp (Complex.I • Y) := by
     rw [exp_I_psi h1, smul_neg, ← mul_assoc, exp_neg_mul_exp, one_mul]
-  rw [psi_eq_Log, e0, LogM_exp (by rwa [norm_I_smul']), smul_smul, inv_mul_cancel₀ Complex.I_ne_zero, one_smul]
+  rw [psi_eq_Log, e0, LogM_exp (by rwa [CoreLean.norm_I_smul]), smul_smul, inv_mul_cancel₀ Complex.I_ne_zero, one_smul]
 
 /-- A continuous real projection of the matrices onto `𝔤`. -/
 def projL : Mat →L[ℝ] ↥(lieSub hG) :=
@@ -352,10 +356,10 @@ lemma psi_psi_neg {Z W : Mat} (h : ‖Z‖ + ‖W‖ < Real.log 2) : psi (psi Z 
       NormedSpace.exp (Complex.I • Z) := by
     rw [exp_I_psi h, mul_assoc, smul_neg, ← Matrix.exp_add_of_commute _ _ ((Commute.refl (Complex.I • W)).neg_right),
       add_neg_cancel, NormedSpace.exp_zero, mul_one]
-  rw [psi_eq_Log, e0, LogM_exp (by rwa [norm_I_smul']), smul_smul, inv_mul_cancel₀ Complex.I_ne_zero, one_smul]
+  rw [psi_eq_Log, e0, LogM_exp (by rwa [CoreLean.norm_I_smul]), smul_smul, inv_mul_cancel₀ Complex.I_ne_zero, one_smul]
 
 lemma psi_zero_right' {Z : Mat} (h : ‖Z‖ < Real.log 2) : psi Z 0 = Z := by
-  rw [psi_eq_Log, smul_zero, NormedSpace.exp_zero, mul_one, LogM_exp (by rwa [norm_I_smul']), smul_smul,
+  rw [psi_eq_Log, smul_zero, NormedSpace.exp_zero, mul_one, LogM_exp (by rwa [CoreLean.norm_I_smul]), smul_smul,
     inv_mul_cancel₀ Complex.I_ne_zero, one_smul]
 
 /-- A uniform radius for the translations: for `0 < η < log 2` there is `δ ∈ (0, η/4]` with
@@ -423,7 +427,7 @@ theorem analyticOnNhd_psiDom : AnalyticOnNhd ℂ psiU (psiDom (N := N)) := fun v
 lemma subset_psiDom : {v : Mat × Mat | ‖v.1‖ + ‖v.2‖ < Real.log 2} ⊆ psiDom (N := N) := fun v hv => by
   show ‖NormedSpace.exp (Complex.I • v.1) * NormedSpace.exp (Complex.I • v.2) - 1‖ < 1
   have h := BakerCampbellHausdorff.norm_exp_mul_exp_sub_one_le ℂ (Complex.I • v.1) (Complex.I • v.2)
-  rw [norm_I_smul', norm_I_smul'] at h
+  rw [CoreLean.norm_I_smul, CoreLean.norm_I_smul] at h
   have h2 : Real.exp (‖v.1‖ + ‖v.2‖) < 2 := by
     calc Real.exp (‖v.1‖ + ‖v.2‖) < Real.exp (Real.log 2) := Real.exp_lt_exp.2 hv
       _ = 2 := Real.exp_log (by norm_num)
@@ -442,16 +446,16 @@ lemma psiDom_of_close {X Z : Mat} (hX : ‖X‖ ≤ Real.log 2) (hZ : ‖Z‖ �
       NormedSpace.exp (Complex.I • -X) * (NormedSpace.exp (Complex.I • Z) - NormedSpace.exp (Complex.I • X)) := by
     rw [mul_sub, smul_neg, exp_neg_mul_exp]
   have h1 : ‖NormedSpace.exp (Complex.I • -X)‖ ≤ 2 := by
-    have := norm_exp_le_of_one GaugeGroup.norm_one_le (Complex.I • -X)
-    rw [norm_I_smul', norm_neg] at this
+    have := norm_exp_le_of_one CoreLean.norm_one_mat_le (Complex.I • -X)
+    rw [CoreLean.norm_I_smul, norm_neg] at this
     calc _ ≤ Real.exp ‖X‖ := this
       _ ≤ Real.exp (Real.log 2) := Real.exp_le_exp.2 hX
       _ = 2 := hl2
   have h2 : ‖NormedSpace.exp (Complex.I • Z) - NormedSpace.exp (Complex.I • X)‖ ≤ 2 * ‖Z - X‖ := by
     have h2' : ‖NormedSpace.exp (Complex.I • Z) - NormedSpace.exp (Complex.I • X)‖ ≤
         Real.exp (Real.log 2) * ‖Complex.I • Z - Complex.I • X‖ :=
-      norm_exp_sub_exp_le GaugeGroup.norm_one_le ((norm_I_smul' Z).trans_le hZ) ((norm_I_smul' X).trans_le hX)
-    rwa [← smul_sub, norm_I_smul', hl2] at h2'
+      norm_exp_sub_exp_le CoreLean.norm_one_mat_le ((CoreLean.norm_I_smul Z).trans_le hZ) ((CoreLean.norm_I_smul X).trans_le hX)
+    rwa [← smul_sub, CoreLean.norm_I_smul, hl2] at h2'
   rw [e]
   calc _ ≤ ‖NormedSpace.exp (Complex.I • -X)‖ *
         ‖NormedSpace.exp (Complex.I • Z) - NormedSpace.exp (Complex.I • X)‖ := norm_mul_le _ _
@@ -468,7 +472,7 @@ lemma psi_psi_neg_left {X Z : Mat} (hZ : ‖Z‖ < Real.log 2) (hd : ((-X, Z) : 
   have e2 : NormedSpace.exp (Complex.I • X) * NormedSpace.exp (-(Complex.I • X)) = 1 := by
     rw [← Matrix.exp_add_of_commute _ _ ((Commute.refl (Complex.I • X)).neg_right), add_neg_cancel,
       NormedSpace.exp_zero]
-  rw [e2, one_mul, LogM_exp ((norm_I_smul' Z).trans_lt hZ), smul_smul,
+  rw [e2, one_mul, LogM_exp ((CoreLean.norm_I_smul Z).trans_lt hZ), smul_smul,
     inv_mul_cancel₀ Complex.I_ne_zero, one_smul]
 
 lemma psi_neg_self {X : Mat} : psi (-X) X = 0 := by
@@ -581,7 +585,7 @@ lemma psi_mem_lie_dom (hGc : IsClosed G.mats) :
   have hnorm : ‖(((W : G.carrier) : GLN) : Mat) - 1‖ ≤ r := by
     rw [hWe]
     have h1 := BakerCampbellHausdorff.norm_exp_sub_one_le ℂ (Complex.I • psi (-X) Z)
-    rw [norm_I_smul'] at h1
+    rw [CoreLean.norm_I_smul] at h1
     have hs1 : ‖psi (-X) Z‖ ≤ 1 := by linarith
     have h2 := Real.abs_exp_sub_one_le (x := ‖psi (-X) Z‖) (by rw [abs_of_nonneg (norm_nonneg _)]; exact hs1)
     rw [abs_of_nonneg (by linarith [Real.add_one_le_exp ‖psi (-X) Z‖, norm_nonneg (psi (-X) Z)]),

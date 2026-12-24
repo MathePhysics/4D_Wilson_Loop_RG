@@ -1,4 +1,8 @@
-import CoreLean.LAChartDefs
+module
+
+public import CoreLean.LAChartDefs
+
+@[expose] public section
 
 /-! # The objects of a chart along an equality of the configurations
 

@@ -1,10 +1,14 @@
-import CoreLean.PolarisationProp
-import CoreLean.WilsonLoop.Core.Polarisation
-import CoreLean.WilsonLoop.Core.PolarisationHolomorphic
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.Trace
-import CoreLean.WilsonLoop.GaugeGroup.AdSchur
-import CoreLean.WilsonLoop.GaugeGroup.ComplexSimple
-import CoreLean.WilsonLoop.Lattice.ConfigCastGroup
+module
+
+public import CoreLean.PolarisationProp
+public import CoreLean.WilsonLoop.Core.Polarisation
+public import CoreLean.WilsonLoop.Core.PolarisationHolomorphic
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.Trace
+public import CoreLean.WilsonLoop.GaugeGroup.AdSchur
+public import CoreLean.WilsonLoop.GaugeGroup.ComplexSimple
+public import CoreLean.WilsonLoop.Lattice.ConfigCastGroup
+
+@[expose] public section
 
 /-!
 # Upstream's polarisation of regular terms, read on the fields of a torus

@@ -1,5 +1,9 @@
-import Mathlib.LinearAlgebra.Trace
-import Mathlib.RingTheory.TensorProduct.IsBaseChangeHom
+module
+
+public import Mathlib.LinearAlgebra.Trace
+public import Mathlib.RingTheory.TensorProduct.IsBaseChangeHom
+
+@[expose] public section
 
 /-!
 # Base change of linear maps: the lift as an equivalence, and the endomorphism algebra

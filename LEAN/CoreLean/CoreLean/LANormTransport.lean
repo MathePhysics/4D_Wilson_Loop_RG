@@ -1,7 +1,9 @@
-import CoreLean.LASpaceTransport
-import CoreLean.LAFieldCongrLocal
-import CoreLean.GridQ
-import CoreLean.GridVWTerms
+module
+
+public import CoreLean.LAFieldCongrLocal
+public import CoreLean.LASpaceTransport
+
+@[expose] public section
 
 /-! # The norms of the function of a triple under a grid map
 
@@ -36,11 +38,12 @@ variable {G : WGrid} {N : ℕ} [NeZero N] {GG : GaugeGroup N}
 lemma spaceMap_apply_X (hG : GG.LieInput) (hZX : G.T.ef ⁻¹' Z ⊆ G.X)
     (hZZ : G.τ.map '' (G.T.ef ⁻¹' Z) = G.T'.ef ⁻¹' Z') (A : retainedTripleFineSpace (S := G.T) hG Z) (μ : Fin 4)
     {z : Site (SequenceAverages.N0 G.T)} (hz : z ∈ G.X) :
-    (spaceMap hG hZX hZZ A).val μ (G.τ.map z) = A.val μ z := by
+    (spaceMap hG hZX hZZ A).val (G.τ.σ μ) (G.τ.map z) = A.val μ z := by
   by_cases hzZ : z ∈ G.T.ef ⁻¹' Z
   · exact spaceMap_apply hG hZX hZZ A μ hzZ
-  · rw [spaceMap_val, show G.τ.transportF1 (G.T.ef ⁻¹' Z) A.val μ = G.τ.transportL (G.T.ef ⁻¹' Z) (A.val μ) from rfl,
-      G.τ.transportL_map_nmem _ hz hzZ]
+  · rw [spaceMap_val]
+    refine (congrFun (GridMap.transportF1_apply G.τ (G.T.ef ⁻¹' Z) A.val μ) (G.τ.map z)).trans ?_
+    rw [G.τ.transportL_map_nmem _ hz hzZ]
     exact (WalkLocal.space_val_eq_zero (S := G.T) hG A (fun h => hzZ h.1)).symm
 
 /-- `a₀` of the two settings. -/
@@ -57,7 +60,7 @@ lemma spacing_map {z : Site (SequenceAverages.N0 G.T)} (hz : z ∈ G.X) :
 /-- **The weighted supremum of a function carried from the first torus** is at most that of the function. -/
 lemma valueNorm_transport_le {ι : Type*} [Finite ι] (σ : ℝ) (f : ι → Site (SequenceAverages.N0 G.T) → Matrix (Fin N) (Fin N) ℂ)
     (f' : ι → Site (SequenceAverages.N0 G.T') → Matrix (Fin N) (Fin N) ℂ)
-    (h : ∀ i y, f' i y ≠ 0 → ∃ x ∈ G.X, G.τ.map x = y ∧ f' i y = f i x) :
+    (h : ∀ i y, f' i y ≠ 0 → ∃ i', ∃ x ∈ G.X, G.τ.map x = y ∧ f' i y = f i' x) :
     landauValueNorm (S := G.T') (fun _ => 1) σ f' ≤ landauValueNorm (S := G.T) (fun _ => 1) σ f := by
   classical
   have hι : Nonempty ι ∨ IsEmpty ι := (isEmpty_or_nonempty ι).symm
@@ -85,8 +88,8 @@ lemma valueNorm_transport_le {ι : Type*} [Finite ι] (σ : ℝ) (f : ι → Sit
     by_cases hy : f' i y = 0
     · rw [hy, norm_zero, mul_zero]
       exact (hnn _ hP).trans (le_csSup hbdd hP)
-    · obtain ⟨x, hxX, rfl, hval⟩ := h i y hy
-      refine le_csSup hbdd ⟨i, x, ?_⟩
+    · obtain ⟨i', x, hxX, rfl, hval⟩ := h i y hy
+      refine le_csSup hbdd ⟨i', x, ?_⟩
       rw [hval, spacing_map hxX]
       rfl
   · have h1 : {t | ∃ i y, t = landauSiteWeight (S := G.T') (fun _ => 1) y * vectorBlockSpacing G.T' y ^ (-σ) *
@@ -102,11 +105,12 @@ lemma u_spaceMap_le (hG : GG.LieInput) (hZX : G.T.ef ⁻¹' Z ⊆ G.X)
     landauValueNorm (S := G.T') (fun _ => 1) (-1) (spaceMap hG hZX hZZ A).val ≤
       landauValueNorm (S := G.T) (fun _ => 1) (-1) A.val := by
   classical
-  refine valueNorm_transport_le (-1) A.val (spaceMap hG hZX hZZ A).val fun μ y hy => ?_
+  refine valueNorm_transport_le (-1) A.val (spaceMap hG hZX hZZ A).val fun μ' y hy => ?_
+  obtain ⟨μ, rfl⟩ := G.τ.σ.surjective μ'
   by_cases hex : ∃ x, x ∈ G.T.ef ⁻¹' Z ∩ G.X ∧ G.τ.map x = y
   · obtain ⟨x, ⟨hxZ, hxX⟩, rfl⟩ := hex
-    exact ⟨x, hxX, rfl, spaceMap_apply hG hZX hZZ A μ hxZ⟩
-  · exact absurd (spaceMap_apply_nmem hG hZX hZZ A μ hex) hy
+    exact ⟨μ, x, hxX, rfl, spaceMap_apply hG hZX hZZ A μ hxZ⟩
+  · exact absurd (spaceMap_apply_nmem hG hZX hZZ A (G.τ.σ μ) hex) hy
 
 /-- **The field norm of the transported supported form**, for configurations which agree on the boxes of the radius
 `1` about the sites of `𝐞⁻¹Z`. -/
@@ -114,7 +118,7 @@ lemma fieldNorm_spaceMap_le (hG : GG.LieInput) (hZX : G.T.ef ⁻¹' Z ⊆ G.X)
     (hZZ : G.τ.map '' (G.T.ef ⁻¹' Z) = G.T'.ef ⁻¹' Z') {V : Config N (SequenceAverages.N0 G.T)}
     {V' : Config N (SequenceAverages.N0 G.T')}
     (hbox : ∀ x ∈ G.T.ef ⁻¹' Z, ∀ w : Fin 4 → ℤ, (∀ i, |w i| ≤ 1) →
-      ofs x w ∈ G.X ∧ ∀ μ, V' μ (G.τ.map (ofs x w)) = V μ (ofs x w))
+      ofs x w ∈ G.X ∧ ∀ μ, V' (G.τ.σ μ) (G.τ.map (ofs x w)) = V μ (ofs x w))
     (A : retainedTripleFineSpace (S := G.T) hG Z) :
     landauFieldNorm (S := G.T') V' (fun _ => 1) (spaceMap hG hZX hZZ A).val ≤
       landauFieldNorm (S := G.T) V (fun _ => 1) A.val := by
@@ -122,29 +126,32 @@ lemma fieldNorm_spaceMap_le (hG : GG.LieInput) (hZX : G.T.ef ⁻¹' Z ⊆ G.X)
   unfold landauFieldNorm
   refine max_le_max (u_spaceMap_le hG hZX hZZ A) ?_
   refine valueNorm_transport_le (-2) _ _ fun i y hy => ?_
+  obtain ⟨μ', ν'⟩ := i
+  obtain ⟨μ, rfl⟩ := G.τ.σ.surjective μ'
+  obtain ⟨ν, rfl⟩ := G.τ.σ.surjective ν'
   -- a nonzero difference sits at a site `y` with `y` or `y + e_μ` an image of a site of `𝐞⁻¹Z`
-  have hsm := G.single_smallN i.1
-  have hsm' : ∀ j, 2 * |(Pi.single i.1 (-1 : ℤ) : Fin 4 → ℤ) j| < (SequenceAverages.N0 G.T : ℤ) ∧
-      2 * |(Pi.single i.1 (-1 : ℤ) : Fin 4 → ℤ) j| < (SequenceAverages.N0 G.T' : ℤ) := fun j => by
+  have hsm := G.single_smallN μ
+  have hsm' : ∀ j, 2 * |(Pi.single μ (-1 : ℤ) : Fin 4 → ℤ) j| < (SequenceAverages.N0 G.T : ℤ) ∧
+      2 * |(Pi.single μ (-1 : ℤ) : Fin 4 → ℤ) j| < (SequenceAverages.N0 G.T' : ℤ) := fun j => by
     have h := G.two_lt_N0
-    have h1 : |(Pi.single i.1 (-1 : ℤ) : Fin 4 → ℤ) j| ≤ 1 := by
-      by_cases hj : j = i.1
+    have h1 : |(Pi.single μ (-1 : ℤ) : Fin 4 → ℤ) j| ≤ 1 := by
+      by_cases hj : j = μ
       · subst hj; simp
       · simp [Pi.single_apply, hj]
     constructor <;> omega
-  have hs1 : ∀ j, |(Pi.single i.1 (1 : ℤ) : Fin 4 → ℤ) j| ≤ 1 := fun j => by
-    by_cases hj : j = i.1
+  have hs1 : ∀ j, |(Pi.single μ (1 : ℤ) : Fin 4 → ℤ) j| ≤ 1 := fun j => by
+    by_cases hj : j = μ
     · subst hj; simp
     · simp [Pi.single_apply, hj]
-  have hs1' : ∀ j, |(Pi.single i.1 (-1 : ℤ) : Fin 4 → ℤ) j| ≤ 1 := fun j => by
-    by_cases hj : j = i.1
+  have hs1' : ∀ j, |(Pi.single μ (-1 : ℤ) : Fin 4 → ℤ) j| ≤ 1 := fun j => by
+    by_cases hj : j = μ
     · subst hj; simp
     · simp [Pi.single_apply, hj]
   have h0 : ∀ j, |(0 : Fin 4 → ℤ) j| ≤ 1 := fun j => by simp
   -- the value at the image of a site `x` with `x`, `x + e_μ` in `X` and the link agreeing
-  have hval : ∀ x, x ∈ G.X → x + unit _ i.1 ∈ G.X → V' i.1 (G.τ.map x) = V i.1 x →
-      Dfw (PairConcrete.aC G.T') V' i.1 ((spaceMap hG hZX hZZ A).val i.2) (G.τ.map x) =
-        Dfw (PairConcrete.aC G.T) V i.1 (A.val i.2) x := fun x hx hx' hV => by
+  have hval : ∀ x, x ∈ G.X → x + unit _ μ ∈ G.X → V' (G.τ.σ μ) (G.τ.map x) = V μ x →
+      Dfw (PairConcrete.aC G.T') V' (G.τ.σ μ) ((spaceMap hG hZX hZZ A).val (G.τ.σ ν)) (G.τ.map x) =
+        Dfw (PairConcrete.aC G.T) V μ (A.val ν) x := fun x hx hx' hV => by
     unfold Dfw
     rw [← G.map_add_unitZ hx hx', spaceMap_apply_X hG hZX hZZ A _ hx', spaceMap_apply_X hG hZX hZZ A _ hx, hV,
       G.aC_eq]
@@ -154,30 +161,30 @@ lemma fieldNorm_spaceMap_le (hG : GG.LieInput) (hZX : G.T.ef ⁻¹' Z ⊆ G.X)
     have hb0 := hbox x hxZ 0 h0
     rw [ofs_zero] at hb0
     rw [← add_unit_eq_ofs] at hb1
-    exact ⟨x, hxX, rfl, hval x hxX hb1.1 (hb0.2 i.1)⟩
+    exact ⟨(μ, ν), x, hxX, rfl, hval x hxX hb1.1 (hb0.2 μ)⟩
   · -- then `y + e_μ` is the image of a site `x'` of `𝐞⁻¹Z`, and `y` that of `x' - e_μ`
-    have hy0 : (spaceMap hG hZX hZZ A).val i.2 y = 0 := spaceMap_apply_nmem hG hZX hZZ A i.2 hex
-    have hy1 : (spaceMap hG hZX hZZ A).val i.2 (y + unit _ i.1) ≠ 0 := by
+    have hy0 : (spaceMap hG hZX hZZ A).val (G.τ.σ ν) y = 0 := spaceMap_apply_nmem hG hZX hZZ A (G.τ.σ ν) hex
+    have hy1 : (spaceMap hG hZX hZZ A).val (G.τ.σ ν) (y + unit _ (G.τ.σ μ)) ≠ 0 := by
       intro h1
       apply hy
-      show (PairConcrete.aC G.T')⁻¹ • (Ad (V' i.1 y) ((spaceMap hG hZX hZZ A).val i.2 (y + unit _ i.1)) -
-        (spaceMap hG hZX hZZ A).val i.2 y) = 0
+      show (PairConcrete.aC G.T')⁻¹ • (Ad (V' (G.τ.σ μ) y) ((spaceMap hG hZX hZZ A).val (G.τ.σ ν) (y + unit _ (G.τ.σ μ))) -
+        (spaceMap hG hZX hZZ A).val (G.τ.σ ν) y) = 0
       rw [h1, hy0]
       simp [Ad]
-    have hex1 : ∃ x, x ∈ G.T.ef ⁻¹' Z ∩ G.X ∧ G.τ.map x = y + unit _ i.1 := by
+    have hex1 : ∃ x, x ∈ G.T.ef ⁻¹' Z ∩ G.X ∧ G.τ.map x = y + unit _ (G.τ.σ μ) := by
       by_contra hc
-      exact hy1 (spaceMap_apply_nmem hG hZX hZZ A i.2 hc)
+      exact hy1 (spaceMap_apply_nmem hG hZX hZZ A (G.τ.σ ν) hc)
     obtain ⟨x', ⟨hx'Z, hx'X⟩, hx'y⟩ := hex1
     have hbm := hbox x' hx'Z _ hs1'
     rw [← sub_unit_eq_ofs] at hbm
-    have hxe : x' - unit _ i.1 + unit _ i.1 = x' := sub_add_cancel _ _
-    have hyx : G.τ.map (x' - unit _ i.1) = y := by
+    have hxe : x' - unit _ μ + unit _ μ = x' := sub_add_cancel _ _
+    have hyx : G.τ.map (x' - unit _ μ) = y := by
       have e := G.map_add_unitZ hbm.1 (by rw [hxe]; exact hx'X)
       rw [hxe, hx'y] at e
       exact (add_right_cancel e).symm
-    refine ⟨x' - unit _ i.1, hbm.1, hyx, ?_⟩
+    refine ⟨(μ, ν), x' - unit _ μ, hbm.1, hyx, ?_⟩
     rw [← hyx]
-    exact hval _ hbm.1 (by rw [hxe]; exact hx'X) (hbm.2 i.1)
+    exact hval _ hbm.1 (by rw [hxe]; exact hx'X) (hbm.2 μ)
 
 /-- **The layer norm of the transported rows.** -/
 lemma layerNorm_zRowMap_le (hZX : G.T.ef ⁻¹' Z ⊆ G.X) (hZZ : G.τ.map '' (G.T.ef ⁻¹' Z) = G.T'.ef ⁻¹' Z')

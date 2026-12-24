@@ -7,7 +7,11 @@ With `X_μ ≔ 2iA_μ - iD_μλ₂` and `Y_μ ≔ iaA_μ + iλ₂`, the form `Ξ
 
 * `Xv`, `Yv`, `XiW`; `XiW_eq`, `pair_XiW`.
 -/
-import CoreLean.VertexWeakTools
+module
+
+public import CoreLean.VertexWeakTools
+
+@[expose] public section
 
 open Matrix Complex
 open scoped Matrix.Norms.L2Operator

@@ -1,5 +1,9 @@
-import CoreLean.RetainedDivergenceFixedMapAssembly
-import CoreLean.RetainedDivergenceFixedGreenAnalytic
+module
+
+public import CoreLean.RetainedDivergenceFixedMapAssembly
+public import CoreLean.RetainedDivergenceFixedGreenAnalytic
+
+@[expose] public section
 
 /-! The physical two fixed maps at the retained divergence entry. -/
 

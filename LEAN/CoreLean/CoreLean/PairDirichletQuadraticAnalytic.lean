@@ -1,5 +1,9 @@
-import CoreLean.PairQuadraticProbeLevels
-import CoreLean.PropagatorsCorWideAverages
+module
+
+public import CoreLean.PairQuadraticProbeLevels
+public import CoreLean.PropagatorsCorWideAverages
+
+@[expose] public section
 
 /-! Joint analyticity of the layer remainder and its quadratic coefficient. -/
 

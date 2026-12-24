@@ -1,6 +1,10 @@
-import CoreLean.LAIIFC12
-import CoreLean.LAA2Ops
-import CoreLean.ParamFinalG
+module
+
+public import CoreLean.LAIIFC12
+public import CoreLean.ParamFinalG
+public import CoreLean.LAA2Ops
+
+@[expose] public section
 
 /-! # `LiftInputs` at a lift from the inputs of each setting
 
@@ -103,7 +107,7 @@ theorem liftInputs_at (hG : GG.LieInput) {RW : ℕ} {IH I0 IT IH' I0' IT' : Type
     have h := mul_le_mul_of_nonneg_left hn0 (Real.exp_pos (112 * κp)).le
     rw [mul_zero] at h
     exact h.trans hc₁₂
-  have hb0 := hx _ (fun c => zero_mem_lieC hG) hE0
+  have hb0 := hx _ (fun c => CoreLean.RetainedSmallField.SignedPerm.lieC_zero hG) hE0
   exact ⟨⟨β, θ, γ, C₇, D, D', hD, hD'⟩, hsH, hs0, hsT, hb.1, hb0.1, hb.2⟩
 
 end WGrid

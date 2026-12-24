@@ -1,5 +1,9 @@
-import CoreLean.StepActBound
-import CoreLean.SecondEntry25
+module
+
+public import CoreLean.SecondEntry25
+public import CoreLean.StepActBound
+
+@[expose] public section
 
 /-! # Conjugation and holomorphy of the operators with parameters at a step
 

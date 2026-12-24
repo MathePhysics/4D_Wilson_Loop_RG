@@ -5,8 +5,12 @@ The connected components of a union of cubes of a grid (`def:localisation` of BA
 * `dRel X D = Σ_i d(X^i; D ∩ X^i)`, the linear size of a union `X` relative to `D`, the sum over the components `X^i` of `X`.
 * `comps_union`: the components of the union of two sets which share neither a cube nor a wall.
 -/
-import CoreLean.ContractedCoarse
-import CoreLean.ClusterGrid
+module
+
+public import CoreLean.ContractedCoarse
+public import CoreLean.ClusterGrid
+
+@[expose] public section
 
 open Set
 open scoped Classical

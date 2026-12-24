@@ -1,11 +1,15 @@
-import CoreLean.RetainedUnitDecouple
-import CoreLean.GaugeFixing
-import CoreLean.WilsonLoop.Lattice
-import CoreLean.RelativeAverageCov
-import Mathlib.Analysis.Matrix.MeasurableSpace
-import Mathlib.Topology.Instances.Matrix
-import Mathlib.Topology.Algebra.Group.Units
-import CoreLean.HaarCompact
+module
+
+public import CoreLean.RetainedUnitDecouple
+public import CoreLean.GaugeFixing
+public import CoreLean.WilsonLoop.Lattice
+public import CoreLean.RelativeAverageCov
+public import Mathlib.Analysis.Matrix.MeasurableSpace
+public import Mathlib.Topology.Instances.Matrix
+public import Mathlib.Topology.Algebra.Group.Units
+public import CoreLean.HaarCompact
+
+@[expose] public section
 
 /-!
 # `def:gauge-fixing`, `lem:gauge-fixing`: the insertion of the gauge fixing

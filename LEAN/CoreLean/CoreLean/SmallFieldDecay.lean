@@ -11,9 +11,13 @@ The scalar form of `Δ'_𝖺(𝐔)`: `Φ(f, g) = Σ_b tr((D_𝐔f)(b)(D_𝐔g)(b
   transports is `N⁻¹` times the real form of `SmallFieldDecay.conjForm0` (`phi_trivial`), so that
   `sf_decay_trivial` gives the constant `¼` for matrices (`sf_decay_trivial_mat`).
 -/
-import CoreLean.SmallFieldDecayTrivial
-import CoreLean.Projection
-import CoreLean.OpNorm
+module
+
+public import CoreLean.SmallFieldDecayTrivial
+public import CoreLean.Projection
+public import CoreLean.OpNorm
+
+@[expose] public section
 
 open Finset
 open scoped Classical RealInnerProductSpace Matrix.Norms.L2Operator
@@ -112,10 +116,9 @@ theorem phi_trivial [NeZero N] (ph : Site n → ℝ) (lam : Site n → Mat) :
         ((((box 4 (S.L ^ S.sc y)).card : ℝ) : ℂ)⁻¹ •
           ∑ o ∈ box 4 (S.L ^ S.sc y), ((Real.exp (ph (phi S (S.sc y) y o)) : ℝ) : ℂ) •
             lam (phi S (S.sc y) y o))ᴴ := by
-      simp only [avgW, Ad_one, conjL, Matrix.conjTranspose_smul, Matrix.conjTranspose_sum,
-        conjTranspose_real_smul]
-      congr 1
-      simp [Complex.star_def, ← Complex.ofReal_inv, Complex.conj_ofReal]
+      simp only [avgW, Ad_one, conjL]
+      rw [← Complex.ofReal_inv, conjTranspose_real_smul, Matrix.conjTranspose_sum]
+      exact congrArg _ (sum_congr rfl fun o _ => (conjTranspose_real_smul _ _).symm)
     have eR : avgW S (fun _ _ => 1) y (conjR ph lam) =
         (((box 4 (S.L ^ S.sc y)).card : ℝ) : ℂ)⁻¹ •
           ∑ o ∈ box 4 (S.L ^ S.sc y), ((Real.exp (-ph (phi S (S.sc y) y o)) : ℝ) : ℂ) •

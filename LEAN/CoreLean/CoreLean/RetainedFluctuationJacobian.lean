@@ -1,9 +1,13 @@
-import CoreLean.RetainedHaarHolo
-import CoreLean.RetainedFluctuationCoordinates
-import CoreLean.RetainedCentralJacobian
-import HaarChartDensity.ChangeOfVariables
-import CoreLean.RetainedAdmissiblePairChartBounds
-import CoreLean.AverageHoloLogRel
+module
+
+public import CoreLean.RetainedHaarHolo
+public import CoreLean.RetainedFluctuationCoordinates
+public import CoreLean.RetainedCentralJacobian
+public import HaarChartDensity.ChangeOfVariables
+public import CoreLean.RetainedAdmissiblePairChartBounds
+public import CoreLean.AverageHoloLogRel
+
+@[expose] public section
 
 /-!
 # `thm:fluctuation-coordinates`(iii): the change of variables
@@ -919,7 +923,7 @@ lemma loops_PsiG {w : ↥F.cset → G.carrier} (hw : w ∈ F.W) {B : ↥(bStarOf
     ‖(((F.toConfig (fun b => ((F.PsiG hG w B b : G.carrier) : GLN))).hol (lpath (ι := Pts h)
       (P := fun x => Ords (offP h x)) (cm h m k j c.1) c.1.1 (2 * h + 1) (offP h) (ordG h) x Γ Γ') : GLN) : Mat) - 1‖
       ≤ r0 h rM / 2 := by
-  have hn := LocalLevels.nn_ge h m k j hj
+  have hn := CoreLean.MultiscaleAverages.four_mul_add_two_le_nn h m k j hj
   have hc : c.1 ∈ (F.σ w).cset := by rw [F.cset_eq]; exact c.2
   have H := coordBondHyp (F.σ w) hh hm hj hc
   set B' := Bprime (F.σ w) (F.formOf hG B) with hB'
@@ -972,7 +976,7 @@ lemma loops_PsiG {w : ↥F.cset → G.carrier} (hw : w ∈ F.W) {B : ↥(bStarOf
 /-- **The averages of `Ψ(W, B̃)` are `W`.** -/
 lemma avgG_PsiG {w : ↥F.cset → G.carrier} (hw : w ∈ F.W) {B : ↥(bStarOf F.cset F.bset) → ↥(lieSub hG)}
     (hB : B ∈ F.ballB hG a8) (c : ↥F.cset) : F.avgG (F.PsiG hG w B) c = w c := by
-  have hn := LocalLevels.nn_ge h m k j hj
+  have hn := CoreLean.MultiscaleAverages.four_mul_add_two_le_nn h m k j hj
   have hc : c.1 ∈ (F.σ w).cset := by rw [F.cset_eq]; exact c.2
   have hcongr : avgM (F.toConfig fun b => ((F.PsiG hG w B b : G.carrier) : GLN)) (cm h m k j c.1) c.1.1 h =
       avgM (Psi (F.σ w) (F.formOf hG B)) (cm h m k j c.1) c.1.1 h := by
@@ -1279,7 +1283,7 @@ theorem chart_Phi_eq [CompactSpace G.carrier] {w : ↥F.cset → G.carrier} (hw 
     {B : ↥(bStarOf F.cset F.bset) → ↥(lieSub hG)} (hB : B ∈ F.ballB hG a8) :
     (fun X => (expChart hG hGc).Lg (F.Phi (F.PsiG hG w B)) (F.Phi ((expChart hG hGc).T (F.PsiG hG w B) X))) =ᶠ[𝓝 0]
       F.Ehat hG (F.PsiG hG w B) := by
-  have hn := LocalLevels.nn_ge h m k j hj
+  have hn := CoreLean.MultiscaleAverages.four_mul_add_two_le_nn h m k j hj
   have hTc : ContinuousAt ((expChart hG hGc).T (F.PsiG hG w B)) 0 :=
     ((expChart hG hGc).continuous_T (F.PsiG hG w B)).continuousAt
   have hT0 : (expChart hG hGc).T (F.PsiG hG w B) 0 = F.PsiG hG w B := (expChart hG hGc).T_zero _
@@ -1416,7 +1420,7 @@ theorem det_Dz {w : ↥F.cset → G.carrier} (hw : w ∈ F.W) {B : ↥(bStarOf F
       (↥F.bset → ↥(lieSub hG)) →ₗ[ℝ] (↥F.bset → ↥(lieSub hG))) =
       ∏ c : ↥F.cset, LinearMap.det (F.Ac hG (F.PsiG hG w B) c) := by
   classical
-  have hn := LocalLevels.nn_ge h m k j hj
+  have hn := CoreLean.MultiscaleAverages.four_mul_add_two_le_nn h m k j hj
   set z := F.PsiG hG w B with hz
   set C : Set ↥F.bset := {b | ∃ c ∈ F.cset, cb h m k j c = b.1} with hC
   set A : ↥F.bset → ↥(lieSub hG) →ₗ[ℝ] ↥(lieSub hG) := fun b =>
@@ -1784,7 +1788,7 @@ lemma unitLog_PsiG_delta {w : ↥F.cset → G.carrier} (hw : w ∈ F.W) {B : ↥
     unitLog (F.σ w).Vref (Bprime (F.σ w) (F.formOf hG B) + deltaB (cb h m k j c.1)
       (psi Y (Bprime (F.σ w) (F.formOf hG B) (cb h m k j c.1).1 (cb h m k j c.1).2) -
         Bprime (F.σ w) (F.formOf hG B) (cb h m k j c.1).1 (cb h m k j c.1).2)) (cm h m k j c.1) c.1.1 h := by
-  have hn := LocalLevels.nn_ge h m k j hj
+  have hn := CoreLean.MultiscaleAverages.four_mul_add_two_le_nn h m k j hj
   have hc : c.1 ∈ (F.σ w).cset := by rw [F.cset_eq]; exact c.2
   set B' := Bprime (F.σ w) (F.formOf hG B) with hB'
   set b₀ := cb h m k j c.1 with hb₀
@@ -2254,7 +2258,7 @@ lemma avgOf_PsiG {w : ↥F.cset → G.carrier} (hw : w ∈ F.W) {B : ↥(bStarOf
     (hB : B ∈ F.ballB hG a8) :
     F.avgOf (fun b => ((F.PsiG hG w B b : G.carrier) : GLN)) = fun c => ((w c : G.carrier) : GLN) := by
   funext c
-  have hn := LocalLevels.nn_ge h m k j hj
+  have hn := CoreLean.MultiscaleAverages.four_mul_add_two_le_nn h m k j hj
   have hc : c.1 ∈ (F.σ w).cset := by rw [F.cset_eq]; exact c.2
   show avgM _ _ _ _ = _
   rw [avgM_congrC hn fun ν z hbx => F.toConfig_PsiG_box hG hh hm hj hGc hLog hrM hrMG ha8 ha0 hw hB c hbx,

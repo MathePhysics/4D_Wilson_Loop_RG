@@ -1,8 +1,12 @@
-import CoreLean.LAVcons
-import CoreLean.LAFieldUniform
-import CoreLean.LieLeaves
-import CoreLean.SA2g
-import CoreLean.SmallPlaquettes
+module
+
+public import CoreLean.LAVcons
+public import CoreLean.LAFieldUniform
+public import CoreLean.LieLeaves
+public import CoreLean.SA2g
+public import CoreLean.SmallPlaquettes
+
+@[expose] public section
 
 /-! # The hypotheses on a constituent from its locality and holomorphy
 

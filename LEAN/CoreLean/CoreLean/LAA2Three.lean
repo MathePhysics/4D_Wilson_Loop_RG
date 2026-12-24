@@ -1,8 +1,14 @@
-import CoreLean.LAA2StepTerm
-import CoreLean.LAVgTransport
-import CoreLean.LAVJTransport
-import CoreLean.LAVpairSplit
-import CoreLean.LAConsZero
+module
+
+public import CoreLean.LAVpairSplit
+public import CoreLean.LAConsTermLocal
+public import CoreLean.LACubeTQTransport
+public import CoreLean.LAStepTerms
+public import CoreLean.SecondEntry1
+public import CoreLean.LAConsMapK12
+public import CoreLean.LASrcTransport
+
+@[expose] public section
 
 /-! # The constituents of the first two kinds of a pair: the reduction to `F12`
 

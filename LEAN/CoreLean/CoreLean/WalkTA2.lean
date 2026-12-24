@@ -1,6 +1,10 @@
-import CoreLean.WalkTA1
-import CoreLean.WalkFirstLocal
-import CoreLean.WalkScalarDirichletTransposeWalk
+module
+
+public import CoreLean.WalkTA1
+public import CoreLean.WalkFirstLocal
+public import CoreLean.WalkScalarDirichletTransposeWalk
+
+@[expose] public section
 
 /-! # The input factor `h_□G'_□h_□D^*` of a transposed walk at a configuration with a frame of its cube
 

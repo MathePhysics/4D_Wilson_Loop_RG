@@ -1,5 +1,14 @@
-import CoreLean.LABoxTermBg
-import CoreLean.LACubeSplit
+module
+
+public import CoreLean.LACubeSplit
+public import CoreLean.LACubeTerms
+public import CoreLean.BGC1
+public import CoreLean.LAFieldConfig
+public import CoreLean.LASmallFamily
+public import CoreLean.RemCountTerms
+public import CoreLean.GridFam
+
+@[expose] public section
 
 /-! # The difference of the old terms as the sum of the constituents
 

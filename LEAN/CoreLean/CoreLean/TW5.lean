@@ -1,5 +1,9 @@
-import CoreLean.TW4
-import CoreLean.WalkUnitsHF
+module
+
+public import CoreLean.TW4
+public import CoreLean.WalkUnitsHF
+
+@[expose] public section
 
 /-! # `lem:transposed-walks`(ii): the Hölder bound of `ζh_□G'_□h_□λ` in the frame
 
@@ -88,7 +92,7 @@ theorem holder_F {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.N0
     rw [mul_smul]
   rw [hsplit]
   refine holder_src H hy' (v := 0) (fun z => ?_) ?_ hΛ le_rfl hfs (fun μ x _ => rfl) hfb
-    (fun μ x => by simp only [Pi.zero_apply, RegularAverages.hs_zero']; rfl) hβ0 hβ1 ζ1 hZ1 hZi hζ1s hζ1b hζ1m
+    (fun μ x => by simp only [Pi.zero_apply, CoreLean.SupportCont.hs_zero]; rfl) hβ0 hβ1 ζ1 hZ1 hZi hζ1s hζ1b hζ1m
   · rw [add_zero, dinf_self'' T z]; omega
   · simp only [sub_zero, T.dF_self]; positivity
 

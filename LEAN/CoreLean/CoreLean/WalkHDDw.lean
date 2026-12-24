@@ -9,10 +9,14 @@ the term is `ζ𝒟F_{□₀}𝒟'λ`, bounded by `HDFD_fac`.
 
 * `walks_Gp_H_DD`, `walks_Gp_H_DD0`.
 -/
-import CoreLean.WalkDDw
-import CoreLean.WalksGL2
-import CoreLean.WalkSecH3
-import CoreLean.WalkHolderT
+module
+
+public import CoreLean.WalkDDw
+public import CoreLean.WalksGL2
+public import CoreLean.WalkSecH3
+public import CoreLean.WalkHolderT
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

@@ -1,7 +1,11 @@
-import CoreLean.CubicNorms
-import CoreLean.PairConcrete
-import CoreLean.SeqDomFine
-import CoreLean.RetainedLandauDivergenceInverse
+module
+
+public import CoreLean.CubicNorms
+public import CoreLean.PairConcrete
+public import CoreLean.SeqDomFine
+public import CoreLean.RetainedLandauDivergenceInverse
+
+@[expose] public section
 
 /-! The cubic-gradient bound at the retained fine and layer spacings. -/
 

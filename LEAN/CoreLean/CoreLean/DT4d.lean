@@ -1,4 +1,8 @@
-import CoreLean.DT4c
+module
+
+public import CoreLean.DT4c
+
+@[expose] public section
 
 /-! # `cor:direct-terms`(i)
 

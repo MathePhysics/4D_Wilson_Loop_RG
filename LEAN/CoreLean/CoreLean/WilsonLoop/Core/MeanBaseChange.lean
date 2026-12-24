@@ -1,4 +1,8 @@
-import CoreLean.UnitLatticeIVIso
+module
+
+public import CoreLean.UnitLatticeIVIso
+
+@[expose] public section
 
 /-!
 # The mean of group elements does not depend on its base — `lem:group-mean`
@@ -233,7 +237,7 @@ theorem norm_sub_one_lt_of_norm_expsRel_le {W : Fin n → GLN} {a : Fin n}
   have hY := norm_expsRel_le_of_base hWa hYa le_rfl b i
   rw [expsRel_eq_psi b i (hWa i) (hWa b)] at hY
   rw [e, expU_val]
-  exact norm_exp_sub_one_lt_one (by rw [norm_I_smul']; linarith)
+  exact norm_exp_sub_one_lt_one (by rw [CoreLean.norm_I_smul]; linarith)
 
 /-! ### The base change of the mean -/
 

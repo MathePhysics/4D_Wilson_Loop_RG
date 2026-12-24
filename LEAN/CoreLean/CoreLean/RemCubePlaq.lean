@@ -1,11 +1,15 @@
-import CoreLean.FBoxBound
-import CoreLean.UnitLocalFieldProof
-import CoreLean.WalkBondAd
-import CoreLean.BlockInverseSpacing
-import CoreLean.LocalUnitsProof
-import CoreLean.RetainedUnitCircCompare
-import CoreLean.RelativeAverageG
-import CoreLean.WalkLocalDomains
+module
+
+public import CoreLean.FBoxBound
+public import CoreLean.UnitLocalFieldProof
+public import CoreLean.WalkBondAd
+public import CoreLean.BlockInverseSpacing
+public import CoreLean.LocalUnitsProof
+public import CoreLean.RetainedUnitCircCompare
+public import CoreLean.RelativeAverageG
+public import CoreLean.WalkLocalDomains
+
+@[expose] public section
 
 /-! # The configuration of a small quadruple at the plaquettes of a cube
 

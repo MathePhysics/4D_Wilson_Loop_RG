@@ -1,8 +1,12 @@
-import CoreLean.OpNorm
-import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Exponential
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Algebra.OneParameterGroup
-import CoreLean.WilsonLoop.GaugeGroup
-import CoreLean.WilsonLoop.GaugeGroup.UnitaryRep
+module
+
+public import CoreLean.OpNorm
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Exponential
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Algebra.OneParameterGroup
+public import CoreLean.WilsonLoop.GaugeGroup
+public import CoreLean.WilsonLoop.GaugeGroup.UnitaryRep
+
+@[expose] public section
 
 /-!
 # The differential of a representation and the constant `c_π`

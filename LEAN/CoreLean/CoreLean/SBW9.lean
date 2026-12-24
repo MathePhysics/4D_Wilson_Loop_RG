@@ -1,5 +1,9 @@
-import CoreLean.SBW8
-import CoreLean.SBW4
+module
+
+public import CoreLean.SBW8
+public import CoreLean.SBW4
+
+@[expose] public section
 
 /-! # `lem:scalar-block-inverse-walks`: the block bound of `𝓘_□ = h_□C_□h_□`
 

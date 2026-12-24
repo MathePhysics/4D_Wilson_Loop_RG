@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.Core.SmallOldComponents
+module
+
+public import CoreLean.WilsonLoop.Core.SmallOldComponents
+
+@[expose] public section
 
 /-!
 # The reduced regions and the box of a small and old component

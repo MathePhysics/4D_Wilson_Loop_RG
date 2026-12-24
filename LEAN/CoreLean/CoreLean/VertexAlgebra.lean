@@ -14,8 +14,12 @@
   (`mTilde`) the commutators of `p` with `λ`, of `K_{νμ}` and `ηD^*_νK_{νμ}` with `D^*_νλ`, of `ψ` and `ηD_μψ` with
   `D_μλ`, and `-iη[D_μλ, 𝐉_μ]`, by `eq:leibniz` applied to `[D^*_νK_{νμ}, λ]` and `[D_μψ, λ]`.
 -/
-import CoreLean.Potentials
-import CoreLean.CubicBound
+module
+
+public import CoreLean.Potentials
+public import CoreLean.CubicBound
+
+@[expose] public section
 
 open Matrix Complex
 open scoped Matrix.Norms.L2Operator
@@ -43,9 +47,6 @@ lemma brk_sub_left (X X' Y : Mat) : brk (X - X') Y = brk X Y - brk X' Y := by
 lemma brk_sub_right (X Y Y' : Mat) : brk X (Y - Y') = brk X Y - brk X Y' := by
   simp only [brk, sub_mul, mul_sub]; abel
 
-lemma brk_smul_left' (c : ℂ) (X Y : Mat) : brk (c • X) Y = c • brk X Y := by
-  simp only [brk, Matrix.mul_smul, Matrix.smul_mul, smul_sub]
-
 /-- The unscaled rule: `[F, G] - [f, g] = [F - f, g] + [f, G - g] + [F - f, G - g]`. -/
 lemma brk_diff (F G f g : Mat) :
     brk F G - brk f g = brk (F - f) g + brk f (G - g) + brk (F - f) (G - g) := by
@@ -54,7 +55,7 @@ lemma brk_diff (F G f g : Mat) :
 lemma leibniz_scaled (ha : a ≠ 0) (F G f g : Mat) :
     a⁻¹ • (brk F G - brk f g) = brk (a⁻¹ • (F - f)) g + brk f (a⁻¹ • (G - g)) +
       a • brk (a⁻¹ • (F - f)) (a⁻¹ • (G - g)) := by
-  rw [brk_diff, brk_smul_left', brk_smul_right, brk_smul_left', brk_smul_right, smul_smul, smul_smul,
+  rw [brk_diff, CoreLean.brk_smul_left, brk_smul_right, CoreLean.brk_smul_left, brk_smul_right, smul_smul, smul_smul,
     smul_add, smul_add]
   congr 2
   field_simp

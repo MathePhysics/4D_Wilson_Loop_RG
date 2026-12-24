@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.WalkTermFamily
-import CoreLean.WilsonLoop.ForMathlib.Analysis.LocallyConvex.FiniteDimensional
+module
+
+public import CoreLean.WilsonLoop.Core.WalkTermFamily
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.LocallyConvex.FiniteDimensional
+
+@[expose] public section
 
 /-!
 # Continuous block seminorms and linear gauge actions — `def:block-bounds`

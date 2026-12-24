@@ -1,4 +1,8 @@
-import CoreLean.MW4c0
+module
+
+public import CoreLean.MW4c0
+
+@[expose] public section
 
 /-! # The ends of the terms of a family of walk terms
 
@@ -188,7 +192,7 @@ lemma LastLoc.series {I : Type*} {ω : I → RWalk hD RW} {R : I → Quad S N �
     rw [hc j]
     exact List.mem_flatten.mpr ⟨(ω ι).cubes, List.mem_map.mpr ⟨ι, hι, rfl⟩, h⟩
   have hlast : (ω'' j).last = (ω ((lst j).getLast (hne j))).last := by
-    apply RWalk.last_of_append'' (l := ((lst j).dropLast.map fun ι => (ω ι).cubes).flatten)
+    apply CoreLean.WalkFamilies.rw_last_app (l := ((lst j).dropLast.map fun ι => (ω ι).cubes).flatten)
     rw [hc j]
     conv_lhs => rw [← List.dropLast_append_getLast (hne j)]
     simp only [List.map_append, List.flatten_append, List.map_cons, List.map_nil, List.flatten_cons,

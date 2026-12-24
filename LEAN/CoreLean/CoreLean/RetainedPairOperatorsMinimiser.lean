@@ -1,5 +1,9 @@
-import CoreLean.RetainedPairOperatorsStatement
-import CoreLean.RetainedLandauDivergenceInverse
+module
+
+public import CoreLean.RetainedPairOperatorsStatement
+public import CoreLean.RetainedLandauDivergenceInverse
+
+@[expose] public section
 
 /-! Minimisers and their transposed currents in the same weighted norms. -/
 

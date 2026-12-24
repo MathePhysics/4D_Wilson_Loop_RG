@@ -1,4 +1,8 @@
-import CoreLean.CubeAsm1
+module
+
+public import CoreLean.CubeAsm1
+
+@[expose] public section
 
 /-! # `lem:cube-terms`: the setting at a representative
 

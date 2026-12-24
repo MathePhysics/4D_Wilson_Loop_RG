@@ -1,6 +1,10 @@
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import CoreLean.MomentumFibre
-import CoreLean.WilsonLoop.Core.SecondOrderVanishing
+module
+
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import CoreLean.MomentumFibre
+public import CoreLean.WilsonLoop.Core.SecondOrderVanishing
+
+@[expose] public section
 
 /-!
 # Second-order vanishing for matrix symbols

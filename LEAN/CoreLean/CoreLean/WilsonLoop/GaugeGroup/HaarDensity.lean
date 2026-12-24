@@ -1,6 +1,10 @@
-import CoreLean.RetainedHaarFormula
-import CoreLean.WilsonLoop.GaugeGroup.LieSpace
-import CoreLean.WilsonLoop.Proof.Haar
+module
+
+public import CoreLean.RetainedHaarFormula
+public import CoreLean.WilsonLoop.GaugeGroup.LieSpace
+public import CoreLean.WilsonLoop.Proof.Haar
+
+@[expose] public section
 
 /-!
 # The density of the Haar measure in exponential coordinates — Haar measure, exponential chart

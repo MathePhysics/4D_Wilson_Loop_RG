@@ -1,5 +1,9 @@
-import CoreLean.NearFunctionSigma
-import CoreLean.NearFunctionKernel
+module
+
+public import CoreLean.NearFunctionSigma
+public import CoreLean.NearFunctionKernel
+
+@[expose] public section
 
 /-! # The hypothesis (c) of `lem:near-cancellation` for the near function, with the constants of the lemma
 

@@ -7,7 +7,11 @@ the constraint terms (step (4)) as the named input `hQ`.
 * `formU`: the form of `Δ_𝖺(𝐔) = D^*_𝐔D_𝐔 + D_𝐔D^*_𝐔 + Δ'(𝐔) - D_𝐔P(𝐔)D^*_𝐔 + Q^*𝖺Q` with a given constraint form.
 * `conj_U`: `Re⟨(e^φA)^*, Δ_𝖺(𝐔)(e^{-φ}A)⟩ ≥ ((2^{13}C_loc)⁻¹ - E)N(A)²`, `E` the sum of the errors of the steps.
 -/
-import CoreLean.SFHessComp
+module
+
+public import CoreLean.SFHessComp
+
+@[expose] public section
 
 open Finset Matrix
 open scoped Matrix.Norms.L2Operator

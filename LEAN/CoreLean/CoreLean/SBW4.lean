@@ -1,4 +1,8 @@
-import CoreLean.SBW3
+module
+
+public import CoreLean.SBW3
+
+@[expose] public section
 
 /-! # `lem:scalar-block-inverse-walks`: the identity of `R_C`, one cube
 

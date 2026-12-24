@@ -1,5 +1,9 @@
-import CoreLean.RetainedBackgroundSecondDifferences
-import CoreLean.RetainedSupportStencils
+module
+
+public import CoreLean.RetainedBackgroundSecondDifferences
+public import CoreLean.RetainedSupportStencils
+
+@[expose] public section
 
 /-! The two second differences of the actual inner solution on a wide domain. -/
 

@@ -1,4 +1,8 @@
-import CoreLean.LocalUnitsUnitV
+module
+
+public import CoreLean.LocalUnitsUnitV
+
+@[expose] public section
 
 /-! # `lem:local-units`(iii): the block norms of `𝒱_□`
 

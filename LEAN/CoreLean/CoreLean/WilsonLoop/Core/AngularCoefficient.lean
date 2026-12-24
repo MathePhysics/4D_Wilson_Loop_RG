@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.Core.BubbleIntegrand
-import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.SphereMomentsBilinear
-import CoreLean.WilsonLoop.GaugeGroup.Killing
+module
+
+public import CoreLean.WilsonLoop.Core.BubbleIntegrand
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.SphereMomentsBilinear
+public import CoreLean.WilsonLoop.GaugeGroup.Killing
+
+@[expose] public section
 
 /-!
 # The angular averages of the bubble integrand and the coefficient of the logarithm

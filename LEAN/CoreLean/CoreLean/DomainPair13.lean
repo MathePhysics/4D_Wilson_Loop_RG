@@ -1,4 +1,8 @@
-import CoreLean.DomainPair12
+module
+
+public import CoreLean.DomainPair12
+
+@[expose] public section
 
 /-! # `lem:domain-pair`(i), (ii), (v)
 

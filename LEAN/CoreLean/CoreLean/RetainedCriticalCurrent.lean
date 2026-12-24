@@ -1,6 +1,10 @@
-import CoreLean.BlockFormBumpAssembly
-import CoreLean.RetainedTestFieldProof
-import CoreLean.CriticalCurrent
+module
+
+public import CoreLean.BlockFormBumpAssembly
+public import CoreLean.RetainedTestFieldProof
+public import CoreLean.CriticalCurrent
+
+@[expose] public section
 
 /-! The critical current on the retained lattice, with the plaquettes of a support. -/
 

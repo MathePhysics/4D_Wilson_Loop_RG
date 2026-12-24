@@ -14,10 +14,14 @@ This file, the tools:
 * `exists_exp_prod_lieC`: a product of exponentials of small elements of `𝔤^c` is `e^{iZ}` with `Z ∈ 𝔤^c`.
 * `carrier_le_complexified`: a connected `G` lies in `G^c`.
 -/
-import CoreLean.AverageDomain
-import CoreLean.GroupMeanII
-import CoreLean.CloseTransports
-import Mathlib.Topology.Algebra.Group.Units
+module
+
+public import CoreLean.AverageDomain
+public import CoreLean.GroupMeanII
+public import CoreLean.CloseTransports
+public import Mathlib.Topology.Algebra.Group.Units
+
+@[expose] public section
 
 open Matrix NormedSpace Filter Topology
 open scoped Matrix.Norms.L2Operator
@@ -43,23 +47,13 @@ lemma lieC_neg {G : GaugeGroup N} {X : Mat} (hX : X ∈ G.lieC) : -X ∈ G.lieC 
   obtain ⟨A, hA, B, hB, rfl⟩ := hX
   exact ⟨-A, G.neg_mem_lie hA, -B, G.neg_mem_lie hB, by rw [smul_neg, neg_add]⟩
 
-/-- `Ad_W` maps `𝔤^c` into itself for `W ∈ G`. -/
-lemma Ad_lieC {G : GaugeGroup N} {W : GLN} (hW : W ∈ G.carrier) {X : Mat} (hX : X ∈ G.lieC) :
-    Ad W X ∈ G.lieC := by
-  obtain ⟨A, hA, B, hB, rfl⟩ := hX
-  exact ⟨Ad W A, GaugeGroup.Ad_mem_lie hW hA, Ad W B, GaugeGroup.Ad_mem_lie hW hB,
-    by rw [Ad_add, Ad_smul]⟩
-
-lemma lie_subset_lieC' {G : GaugeGroup N} {X : Mat} (hX : X ∈ G.lie) : X ∈ G.lieC :=
-  ⟨X, hX, 0, G.zero_mem_lie, by simp⟩
-
 /-- A product of exponentials of small elements of `𝔤^c` is `e^{iZ}` with `Z ∈ 𝔤^c`, `‖Z‖ ≤ 2|l|s`. -/
 theorem exists_exp_prod_lieC {G : GaugeGroup N} (hG : G.LieInput) (l : List Mat) {s : ℝ} (hs : 0 ≤ s)
     (hl : ∀ Y ∈ l, ‖Y‖ ≤ s) (hlC : ∀ Y ∈ l, Y ∈ G.lieC) (h512 : 512 * l.length * s ≤ 1) :
     ∃ Z ∈ G.lieC, expU (Complex.I • Z) = (l.map fun Y => expU (Complex.I • Y)).prod ∧
       ‖Z‖ ≤ 2 * l.length * s := by
   induction l with
-  | nil => exact ⟨0, G.zero_mem_lie |> lie_subset_lieC', by simp, by simp⟩
+  | nil => exact ⟨0, G.zero_mem_lie |> CoreLean.GaugeGroup.lie_subset_lieC, by simp, by simp⟩
   | cons Y l ih =>
     simp only [List.length_cons, Nat.cast_add, Nat.cast_one] at h512 ⊢
     have hk : (0 : ℝ) ≤ l.length := Nat.cast_nonneg _
@@ -116,7 +110,7 @@ lemma Yb_lieC {G : GaugeGroup N} {U : Config N n} (hU : IsGField G U) {B : Fin 4
   unfold Yb
   split_ifs
   · exact hB _ _
-  · exact lieC_neg (Ad_lieC (G.carrier.inv_mem (hU _ _)) (hB _ _))
+  · exact lieC_neg (CoreLean.GaugeGroup.Ad_mem_lieC_of_mem (G.carrier.inv_mem (hU _ _)) (hB _ _))
 
 lemma conj_prod_expU (W : GLN) : ∀ l : List Mat,
     W * (l.map fun Y => expU (Complex.I • Y)).prod * W⁻¹ =
@@ -145,7 +139,7 @@ theorem hol_decomp {G : GaugeGroup N} {U : Config N n} (hU : IsGField G U) (B : 
       simp only [List.mem_cons, List.mem_map] at hY
       rcases hY with rfl | ⟨Y', hY', rfl⟩
       · exact Yb_lieC hU hB t
-      · exact Ad_lieC (hU.val_mem t) (hlC hB Y' hY')
+      · exact CoreLean.GaugeGroup.Ad_mem_lieC_of_mem (hU.val_mem t) (hlC hB Y' hY')
     · rw [hol_cons, hol_cons, val_moveC, he, List.map_cons, List.prod_cons,
         ← conj_prod_expU (U.val t) l]
       group
@@ -207,7 +201,7 @@ theorem carrier_le_complexified (G : GaugeGroup N) (hG : IsClosed G.mats)
     show (g : GLN) ∈ G.complexified
     have : (g : GLN) = expU (Complex.I • A) := Units.ext (by rw [expU_val]; exact hAe.symm)
     rw [this]
-    exact Subgroup.subset_closure ⟨A, lie_subset_lieC' hA, rfl⟩
+    exact Subgroup.subset_closure ⟨A, CoreLean.GaugeGroup.lie_subset_lieC hA, rfl⟩
   have hHo : IsOpen (H : Set G.carrier) := Subgroup.isOpen_of_mem_nhds H hnhds
   have hHc : IsClosed (H : Set G.carrier) := Subgroup.isClosed_of_isOpen H hHo
   have htop : (H : Set G.carrier) = Set.univ :=
@@ -282,7 +276,7 @@ theorem avgLogU_gauge (V : Config N n) (u : Site n → GLN) (y : Site n) (κ : F
     simp only [hloop, Ad_sum, Ad_smul]
     refine Finset.sum_congr rfl fun x _ => Finset.sum_congr rfl fun Γ _ =>
       Finset.sum_congr rfl fun Γ' _ => ?_
-    rw [Units.val_mul, Units.val_mul, ← LogM_conj]
+    rw [Units.val_mul, Units.val_mul, ← CoreLean.LogM_Ad]
     rfl
   unfold avgLogU
   rw [hβ, eseg, e2, ← Ad_smul, ← expU_conj]
@@ -375,7 +369,7 @@ theorem average_analytic (G : GaugeGroup N) (hG : IsClosed G.mats) :
       obtain ⟨l, hln, -, hlB, -, he⟩ := hEbd B hB x Γ Γ'
       have hT : ((l.map fun Y => Complex.I • Y).map norm).sum ≤ 6 * (ρ0 / 2048) := by
         have := List.sum_le_length_nsmul ((l.map fun Y => Complex.I • Y).map norm) ‖B‖
-          (by simpa [norm_I_smul'] using hln)
+          (by simpa [CoreLean.norm_I_smul] using hln)
         simp only [List.length_map, nsmul_eq_mul] at this
         linarith
       have hE := (prod_exp_small (l.map fun Y => Complex.I • Y) hT (by linarith)).2
@@ -471,9 +465,9 @@ theorem average_analytic (G : GaugeGroup N) (hG : IsClosed G.mats) :
           expU (Complex.I • psi ZE X) := by
         rw [he, ← hZEe, hUX, LatticeKappa.expU_mul_expU (by linarith)]
       have hWn : ‖psi ZE X‖ ≤ 1 / 4 := norm_psi_le (by linarith) (by linarith)
-      rw [hW, expU_val, LogM_exp (by rw [norm_I_smul']; linarith), smul_smul,
+      rw [hW, expU_val, LogM_exp (by rw [CoreLean.norm_I_smul]; linarith), smul_smul,
         one_div, inv_mul_cancel₀ Complex.I_ne_zero, one_smul]
-      exact psi_mem hGl hZEC (lie_subset_lieC' hX) (by linarith)
+      exact psi_mem hGl hZEC (CoreLean.GaugeGroup.lie_subset_lieC hX) (by linarith)
     have hβC : betaLog (moveC U B) y μ (2 * h + 1) off ord ∈ G.lieC := by
       show betaLog (moveC U B) y μ (2 * h + 1) off ord ∈ GaugeGroup.lieCSubmodule hGl
       unfold betaLog

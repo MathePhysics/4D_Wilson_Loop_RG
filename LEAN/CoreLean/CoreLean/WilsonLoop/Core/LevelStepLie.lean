@@ -1,11 +1,15 @@
-import CoreLean.QLie
-import CoreLean.SS6c
-import CoreLean.WilsonLoop.Core.LevelBlochFunctional
-import CoreLean.WilsonLoop.Core.LandauBlochNormalisation
-import CoreLean.WilsonLoop.Core.NormsContinuous
-import CoreLean.WilsonLoop.Core.ScalesCellCentres
-import CoreLean.WilsonLoop.Core.SignedPermPairTransport
-import CoreLean.WilsonLoop.Core.UnitConfigAnalytic
+module
+
+public import CoreLean.QLie
+public import CoreLean.SS6c
+public import CoreLean.WilsonLoop.Core.LevelBlochFunctional
+public import CoreLean.WilsonLoop.Core.LandauBlochNormalisation
+public import CoreLean.WilsonLoop.Core.NormsContinuous
+public import CoreLean.WilsonLoop.Core.ScalesCellCentres
+public import CoreLean.WilsonLoop.Core.SignedPermPairTransport
+public import CoreLean.WilsonLoop.Core.UnitConfigAnalytic
+
+@[expose] public section
 
 /-!
 # The steps of the levels preserve the `𝔤`-valued forms
@@ -239,7 +243,7 @@ theorem eventually_hs_plaq_Mpow_chainLandauConfig_sub_one_le [ConnectedSpace G.c
       continuous_const)
   filter_upwards [(hM n m i hi).eventually (eventually_all.2 fun μ ↦ eventually_all.2 fun ν ↦
     eventually_all.2 fun z ↦ (hcont μ ν z).continuousAt.eventually (gt_mem_nhds (by
-      simpa only [plaq_one, Units.val_one, sub_self, RegularAverages.hs_zero'] using hc)))]
+      simpa only [plaq_one, Units.val_one, sub_self, CoreLean.SupportCont.hs_zero] using hc)))]
     with B hB μ ν z
   exact (hB μ ν z).le
 

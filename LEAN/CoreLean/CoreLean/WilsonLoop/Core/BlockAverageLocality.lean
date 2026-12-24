@@ -1,9 +1,13 @@
-import CoreLean.WilsonLoop.Proof.IteratedAverage
-import CoreLean.WilsonLoop.Lattice.GFieldCast
-import CoreLean.WilsonLoop.Lattice.ConfigHol
-import CoreLean.WilsonLoop.Core.Grid
-import CoreLean.WilsonLoop.Core.BondLoops
-import CoreLean.StraightExtension
+module
+
+public import CoreLean.WilsonLoop.Proof.IteratedAverage
+public import CoreLean.WilsonLoop.Lattice.GFieldCast
+public import CoreLean.WilsonLoop.Lattice.ConfigHol
+public import CoreLean.WilsonLoop.Core.Grid
+public import CoreLean.WilsonLoop.Core.BondLoops
+public import CoreLean.StraightExtension
+
+@[expose] public section
 
 /-!
 # The domain of the block average and its locality

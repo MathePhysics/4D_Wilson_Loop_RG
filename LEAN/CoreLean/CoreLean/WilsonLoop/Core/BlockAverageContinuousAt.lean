@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.Core.BlockAverageLocality
+module
+
+public import CoreLean.WilsonLoop.Core.BlockAverageLocality
+
+@[expose] public section
 
 /-!
 # The average is continuous where the loops lie strictly inside the ball

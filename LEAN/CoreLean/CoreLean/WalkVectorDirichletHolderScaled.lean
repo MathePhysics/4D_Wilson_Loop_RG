@@ -1,4 +1,8 @@
-import CoreLean.WalkVectorDirichletHolderSourceCutoff
+module
+
+public import CoreLean.WalkVectorDirichletHolderSourceCutoff
+
+@[expose] public section
 
 /-! The two cutoff terms for a signed source difference in the Hölder norm. -/
 

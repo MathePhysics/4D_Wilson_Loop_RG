@@ -1,4 +1,8 @@
-import CoreLean.RetainedLandauGaugeFixedPoint
+module
+
+public import CoreLean.RetainedLandauGaugeFixedPoint
+
+@[expose] public section
 
 /-! A correction fixed point is controlled by the residual at zero. -/
 

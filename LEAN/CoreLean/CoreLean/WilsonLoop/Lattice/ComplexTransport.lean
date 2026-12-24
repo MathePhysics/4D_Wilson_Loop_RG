@@ -1,7 +1,11 @@
-import CoreLean.AverageHolo
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Ring.ListProdExp
-import CoreLean.WilsonLoop.GaugeGroup.ComplexRepresentation
-import CoreLean.WilsonLoop.Lattice.GFieldConfig
+module
+
+public import CoreLean.AverageHolo
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Ring.ListProdExp
+public import CoreLean.WilsonLoop.GaugeGroup.ComplexRepresentation
+public import CoreLean.WilsonLoop.Lattice.GFieldConfig
+
+@[expose] public section
 
 /-!
 # Transports of a representation at the moved configurations `e^{iB¹}⋯e^{iBᵐ}V`

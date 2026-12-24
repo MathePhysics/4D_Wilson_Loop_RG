@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.ConditionedTerm
-import CoreLean.WilsonLoop.Core.GaussianConditioningPi
+module
+
+public import CoreLean.WilsonLoop.Core.ConditionedTerm
+public import CoreLean.WilsonLoop.Core.GaussianConditioningPi
+
+@[expose] public section
 
 /-!
 # The operators of the background and the conditioned integral — `lem:fluctuation-identity`(i)

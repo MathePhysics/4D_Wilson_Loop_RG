@@ -1,4 +1,8 @@
-import Mathlib.LinearAlgebra.PiTensorProduct.Basic
+module
+
+public import Mathlib.LinearAlgebra.PiTensorProduct.Basic
+
+@[expose] public section
 
 /-!
 # Multilinear maps of tensor products are determined by their values on pure tensors

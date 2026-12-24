@@ -1,6 +1,10 @@
-import Mathlib.Analysis.Normed.Module.PiTensorProduct.ProjectiveSeminorm
-import Mathlib.Analysis.Normed.Operator.Mul
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.PiTensorProduct.ReindexOver
+module
+
+public import Mathlib.Analysis.Normed.Module.PiTensorProduct.ProjectiveSeminorm
+public import Mathlib.Analysis.Normed.Operator.Mul
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.PiTensorProduct.ReindexOver
+
+@[expose] public section
 
 /-!
 # Factorwise conjugation of a projective tensor product of normed algebras by units

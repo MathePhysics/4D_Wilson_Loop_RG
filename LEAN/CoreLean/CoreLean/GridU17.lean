@@ -1,4 +1,9 @@
-import CoreLean.GridU16
+module
+
+public import CoreLean.GridBIW4
+public import CoreLean.GridU16
+
+@[expose] public section
 
 /-! # The families `𝒦` and `1_Sπ𝒞^T𝒦𝒞^U1_S` of `lem:unit-form-walks`(i) under grid maps
 
@@ -79,7 +84,7 @@ theorem famTransport_ufwKM (hL5 : 2 ≤ hS G.T)
       Summable fun ι : Isq G.hD RW ωY q => Aterm G.hD hG γb KY ι.1 Φ)
     (hs' : ∀ (q : Cube G.T G.hM G.hR) (Φ : Quad G.T N) (Φ' : Quad G.T' N), G.Good q → enl q (32 * G.T.L) ⊆ G.X →
       WalkFamilies.Admissible G.hD RW 𝔔 (enl q (32 * G.T.L)) Φ →
-      Φ'.EqOn (G.τ.transportQuad (enl q (32 * G.T.L)) Φ) (G.τ.map '' enl q (32 * G.T.L)) →
+      G.τ.QuadCorr (enl q (32 * G.T.L)) Φ Φ' →
       Summable fun ι' : Isq G.hD' RW ωY' (G.cm q) => Aterm G.hD' hG γb KY' ι'.1 Φ') :
     FamTransport G.τ G.hk G.transportD G.transportD 𝔔 (fun ω => ω.X) (fun ω => ω.X)
       (Sum.elim (biPW G.hD hRXW ωY) (walkZ G.hD RW)) (ufwKM hG G.hD hRXW γb ωY KY)
@@ -130,7 +135,7 @@ theorem famTransport_ufwK (hL5 : 2 ≤ hS G.T)
       Summable fun ι : Isq G.hD RW ωY q => Aterm G.hD hG γb KY ι.1 Φ)
     (hs' : ∀ (q : Cube G.T G.hM G.hR) (Φ : Quad G.T N) (Φ' : Quad G.T' N), G.Good q → enl q (32 * G.T.L) ⊆ G.X →
       WalkFamilies.Admissible G.hD RW 𝔔 (enl q (32 * G.T.L)) Φ →
-      Φ'.EqOn (G.τ.transportQuad (enl q (32 * G.T.L)) Φ) (G.τ.map '' enl q (32 * G.T.L)) →
+      G.τ.QuadCorr (enl q (32 * G.T.L)) Φ Φ' →
       Summable fun ι' : Isq G.hD' RW ωY' (G.cm q) => Aterm G.hD' hG γb KY' ι'.1 Φ') :
     FamTransport G.τ G.hk G.transportD G.transportD 𝔔 (fun ω => ω.X) (fun ω => ω.X)
       (ufwW G.hD hRXW ωY) (ufwK hG G.hD hRXW γb ωY KY Sb)

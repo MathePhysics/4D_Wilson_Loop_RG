@@ -1,6 +1,10 @@
-import CoreLean.GWB1
-import CoreLean.WalkVFacG3
-import CoreLean.SBW27
+module
+
+public import CoreLean.GWB1
+public import CoreLean.WalkVFacG3
+public import CoreLean.SBW27
+
+@[expose] public section
 
 /-! # `lem:g-walks`: `𝒢_□` as the operator `gOp` of the vector factor
 
@@ -25,12 +29,6 @@ open Lattices SeqDom SequenceAverages SFBounds WalkBridge SequenceOperators Walk
 variable {N : ℕ} [NeZero N]
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
-
-omit [NeZero N] in
-/-- **`D^*_a = a^{-1}D^*_1`.** -/
-lemma Ds1_scale {n : ℕ} [NeZero n] (a : ℂ) (U : Config N n) (A : Form1 N n) : Ds1 a U A = a⁻¹ • Ds1 1 U A := by
-  funext x
-  simp only [Ds1, Dbw, Pi.smul_apply, Finset.smul_sum, inv_one, one_smul]
 
 variable {S : SeqDom} {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R}
 variable {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM)
@@ -62,7 +60,7 @@ lemma gwG_eq_gOp {G : GaugeGroup N} (hG : G.LieInput) (U : Config N (SequenceAve
   rw [gOp_apply]
   have hGq := vectorCubeGreen_cubeT hme heM hD hG U hq
   unfold gwG
-  rw [LinearMap.comp_apply, mul_apply_eq_comp, mul_apply_eq_comp, hGq, Ds1L_apply, Ds1_scale]
+  rw [LinearMap.comp_apply, mul_apply_eq_comp, mul_apply_eq_comp, hGq, Ds1L_apply, CoreLean.SFBounds.Ds1_scale]
   rfl
 
 include hD in

@@ -1,5 +1,9 @@
-import CoreLean.SFLocality
-import CoreLean.SFScalarTransportAnalytic
+module
+
+public import CoreLean.SFLocality
+public import CoreLean.SFScalarTransportAnalytic
+
+@[expose] public section
 
 /-! Locality and covariance of the logarithm conditions on averaging cones. -/
 
@@ -90,7 +94,7 @@ theorem QGood_of_boxes {j : ℕ} {μ : Fin 4} (hj : j ≤ k)
         · exact hG₁
       rw [SFCov.QGood, hup]
       refine ⟨hGood.expsG_le, fun p => ?_⟩
-      rw [img_add (base l) (lat_succ_le hy)]
-      exact ih hlt.le _ (lat_add_smul (lat_succ_le hy) _) (rg_site hR p)
+      rw [img_add (base l) (CoreLean.AxialStraightLattice.lat_le hy)]
+      exact ih hlt.le _ (lat_add_smul (CoreLean.AxialStraightLattice.lat_le hy) _) (rg_site hR p)
 
 end CoreLean.SFAnalytic

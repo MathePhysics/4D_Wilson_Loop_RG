@@ -1,11 +1,15 @@
-import CoreLean.Potentials
-import CoreLean.WilsonLoop.Core.HessianTranslation
-import CoreLean.WilsonLoop.Core.ExactDecomposition
-import CoreLean.WilsonLoop.GaugeGroup.LieL2
-import CoreLean.WilsonLoop.GaugeGroup.LieScalar
-import CoreLean.WilsonLoop.ForMathlib.Algebra.Group.Action.ProdSnd
-import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ProjCompress
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochGaussian
+module
+
+public import CoreLean.Potentials
+public import CoreLean.WilsonLoop.Core.HessianTranslation
+public import CoreLean.WilsonLoop.Core.ExactDecomposition
+public import CoreLean.WilsonLoop.GaugeGroup.LieL2
+public import CoreLean.WilsonLoop.GaugeGroup.LieScalar
+public import CoreLean.WilsonLoop.ForMathlib.Algebra.Group.Action.ProdSnd
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ProjCompress
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochGaussian
+
+@[expose] public section
 
 /-!
 # The operators of the levels as real maps of `𝔤`-valued forms

@@ -1,5 +1,9 @@
-import CoreLean.PotentialOrders
-import CoreLean.CubicCauchy
+module
+
+public import CoreLean.PotentialOrders
+public import CoreLean.CubicCauchy
+
+@[expose] public section
 
 /-! Local norm orders and the first two Fréchet derivatives at the centre. -/
 

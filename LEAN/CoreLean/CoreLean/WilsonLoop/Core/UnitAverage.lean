@@ -1,9 +1,13 @@
-import CoreLean.WilsonLoop.Core.LocalAverages
-import CoreLean.AverageHoloLogRel
-import CoreLean.WilsonLoop.Core.StepSetting
-import CoreLean.WilsonLoop.Lattice.Form1SupNorm
-import CoreLean.WilsonLoop.ForMathlib.Algebra.Ring.Parity
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.FiniteDimensional.Basic
+module
+
+public import CoreLean.WilsonLoop.Core.LocalAverages
+public import CoreLean.AverageHoloLogRel
+public import CoreLean.WilsonLoop.Core.StepSetting
+public import CoreLean.WilsonLoop.Lattice.Form1SupNorm
+public import CoreLean.WilsonLoop.ForMathlib.Algebra.Ring.Parity
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.FiniteDimensional.Basic
+
+@[expose] public section
 
 /-!
 # The average on the unit lattice: `Q̃`, `C̃`, `C̃^{(2)}`, `q_c`, `h` and `C`

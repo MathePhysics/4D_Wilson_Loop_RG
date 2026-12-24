@@ -1,6 +1,10 @@
-import CoreLean.RemJac
-import CoreLean.RetainedHaarFormula
-import CoreLean.RetainedUnitAverageComplex
+module
+
+public import CoreLean.RemJac
+public import CoreLean.RetainedHaarFormula
+public import CoreLean.RetainedUnitAverageComplex
+
+@[expose] public section
 
 /-! # Determinants on `𝔤^c` under conjugation
 

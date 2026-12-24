@@ -1,6 +1,10 @@
-import CoreLean.Logarithm
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
-import Mathlib.MeasureTheory.Integral.DominatedConvergence
+module
+
+public import CoreLean.Logarithm
+public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+public import Mathlib.MeasureTheory.Integral.DominatedConvergence
+
+@[expose] public section
 
 /-! The integral logarithm of a complex matrix on the slit-plane domain. -/
 

@@ -1,8 +1,11 @@
-import CoreLean.LAStepBundle
-import CoreLean.LAStepSecond
-import CoreLean.LAPairCubes
-import CoreLean.LAPairNums
-import CoreLean.LALayerNums
+module
+
+public import CoreLean.LAStepBundle
+public import CoreLean.LALayerNums
+public import CoreLean.LAPairCubes
+public import CoreLean.LAStepSecond
+
+@[expose] public section
 
 /-! # The objects of the step in the proof of `prop:localised-action` exist
 

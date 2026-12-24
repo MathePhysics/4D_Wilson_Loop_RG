@@ -6,7 +6,11 @@ Dirichlet domain `Ω_D` is wide if it is the torus or contains the points within
 (ii) If `RM ≥ 5L`, the points within `4a_j + 2a₀` of a point of `Γ_j`, `j ≥ 1`, lie in `Ω_D` (`wide_domain_ii`). The
 proof is the core's; the weighted distance is bounded by `a₀⁻¹|z - z'|₁` (`wdist_le`).
 -/
-import CoreLean.LayerBonds
+module
+
+public import CoreLean.LayerBonds
+
+@[expose] public section
 
 open Set
 

@@ -1,4 +1,8 @@
-import CoreLean.RegMem6
+module
+
+public import CoreLean.RegMem6
+
+@[expose] public section
 
 /-! # `lem:regular-membership`: Pairs Which Are Regular at a Scale Lie in Its Space
 

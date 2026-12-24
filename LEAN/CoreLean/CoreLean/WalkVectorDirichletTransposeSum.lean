@@ -1,4 +1,8 @@
-import CoreLean.WalkVectorDirichletNorms
+module
+
+public import CoreLean.WalkVectorDirichletNorms
+
+@[expose] public section
 
 /-! The single-block and uniform norm estimates for the transposed remainder. -/
 

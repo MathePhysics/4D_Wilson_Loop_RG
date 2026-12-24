@@ -1,4 +1,8 @@
-import CoreLean.NearFunctionArith2
+module
+
+public import CoreLean.NearFunctionArith2
+
+@[expose] public section
 
 /-! # The constants of `lem:near-function`: the numbers of the action terms and the sums (b)
 

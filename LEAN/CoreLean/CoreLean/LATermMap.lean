@@ -1,5 +1,11 @@
-import CoreLean.LAActionMap
-import CoreLean.LAConsZero
+module
+
+public import CoreLean.LAOldConstituents
+public import CoreLean.LATermCorr
+public import CoreLean.LAGIdxMap
+public import CoreLean.LAActionMap
+
+@[expose] public section
 
 /-! # The old terms in a domain `Y` under a grid map
 
@@ -122,7 +128,7 @@ theorem triple_core (hmn : G.S.mM + G.n ≤ G.T.mT + G.T.k) (hmn' : G.S.mM + G.n
         ofs x w ∈ G.X) := by
   set P : ℕ := G.S.L ^ (G.S.mM + G.n) with hPdef
   have hP0 : (0 : ℤ) ≤ (P : ℤ) := Int.natCast_nonneg _
-  have ha := a0_pos' G.T
+  have ha := CoreLean.SequenceAverages.a0_pos G.T
   have hPa : (0 : ℝ) ≤ (P : ℝ) * SequenceAverages.a0 G.T := by positivity
   obtain ⟨hjd, hjle⟩ := pow_scale_le_n (G := G) hjn
   set Pj : ℕ := G.S.L ^ (G.S.mM + j) with hPjdef
@@ -140,7 +146,7 @@ theorem triple_core (hmn : G.S.mM + G.n ≤ G.T.mT + G.T.k) (hmn' : G.S.mM + G.n
     rw [WalkFamilies.piSide_eq]; rfl
   have hsj : piSide (S := G.T) G.S.mM j = (Pj : ℝ) * SequenceAverages.a0 G.T := by
     rw [WalkFamilies.piSide_eq]; rfl
-  have hstep : stepSide G.S G.n = (P : ℝ) * SequenceAverages.a0 G.T := stepSide_eq_Pa0 G.S G.n
+  have hstep : stepSide G.S G.n = (P : ℝ) * SequenceAverages.a0 G.T := CoreLean.RetainedSmallField.stepSide_eq G.S G.n
   have hstep' : stepSide G.S' G.n = (P : ℝ) * SequenceAverages.a0 G.T := by rw [stepSide_corr hmM, hstep]
   have hPj' : (Pj : ℝ) * SequenceAverages.a0 G.T ≤ (P : ℝ) * SequenceAverages.a0 G.T :=
     mul_le_mul_of_nonneg_right hPjle ha.le
@@ -333,11 +339,11 @@ theorem pair_core (hmn : G.S.mM + G.n ≤ G.T.mT + G.T.k) (hmn' : G.S.mM + G.n �
         (∀ ν, |w ν| ≤ 12 * ((G.S.L ^ (G.S.mM + G.n) : ℕ) : ℤ)) → ofs x w ∈ G.X) := by
   set P : ℕ := G.S.L ^ (G.S.mM + G.n) with hPdef
   have hP0 : (0 : ℤ) ≤ (P : ℤ) := Int.natCast_nonneg _
-  have ha := a0_pos' G.T
+  have ha := CoreLean.SequenceAverages.a0_pos G.T
   have hPa : (0 : ℝ) ≤ (P : ℝ) * SequenceAverages.a0 G.T := by positivity
   have hsn : piSide (S := G.T) G.S.mM G.n = (P : ℝ) * SequenceAverages.a0 G.T := by
     rw [WalkFamilies.piSide_eq]; rfl
-  have hstep : stepSide G.S G.n = (P : ℝ) * SequenceAverages.a0 G.T := stepSide_eq_Pa0 G.S G.n
+  have hstep : stepSide G.S G.n = (P : ℝ) * SequenceAverages.a0 G.T := CoreLean.RetainedSmallField.stepSide_eq G.S G.n
   have hstep' : stepSide G.S' G.n = (P : ℝ) * SequenceAverages.a0 G.T := by rw [stepSide_corr hmM, hstep]
   -- `2L^j ⩽ L^{m_M+n}`
   have hLj : 2 * G.S.L ^ j + 2 ≤ P := by

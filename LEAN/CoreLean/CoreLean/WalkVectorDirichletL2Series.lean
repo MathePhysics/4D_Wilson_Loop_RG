@@ -1,5 +1,9 @@
-import CoreLean.WalkVectorDirichletLaplacianL2
-import CoreLean.NeumannSeries
+module
+
+public import CoreLean.WalkVectorDirichletLaplacianL2
+public import CoreLean.NeumannSeries
+
+@[expose] public section
 
 /-! Propagation of an inverse-spacing block Hilbert–Schmidt profile
 through powers of a vector remainder. -/

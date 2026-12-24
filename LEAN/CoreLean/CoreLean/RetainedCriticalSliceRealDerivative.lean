@@ -1,6 +1,10 @@
-import CoreLean.RetainedCriticalSliceHessian
-import Mathlib.Analysis.Calculus.Deriv.Slope
-import Mathlib.Analysis.Complex.RealDeriv
+module
+
+public import CoreLean.RetainedCriticalSliceHessian
+public import Mathlib.Analysis.Calculus.Deriv.Slope
+public import Mathlib.Analysis.Complex.RealDeriv
+
+@[expose] public section
 
 /-! The derivative of the real physical gradient stays in the real Lie space. -/
 

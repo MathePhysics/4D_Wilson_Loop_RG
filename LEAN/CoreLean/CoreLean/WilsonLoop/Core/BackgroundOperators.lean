@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.Core.ActivityRestrict
+module
+
+public import CoreLean.WilsonLoop.Core.ActivityRestrict
+
+@[expose] public section
 
 /-!
 # The operators of the walk families at the background

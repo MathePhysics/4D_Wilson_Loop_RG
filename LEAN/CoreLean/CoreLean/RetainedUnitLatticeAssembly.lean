@@ -1,8 +1,12 @@
-import CoreLean.RetainedUnitLatticeFirst
-import CoreLean.RetainedFluctuationPropagatorReal
-import CoreLean.RetainedUnitVertexL2
-import CoreLean.RetainedUnitCircInput
-import CoreLean.RetainedUnitLatticePositivity
+module
+
+public import CoreLean.RetainedUnitLatticeFirst
+public import CoreLean.RetainedFluctuationPropagatorReal
+public import CoreLean.RetainedUnitVertexL2
+public import CoreLean.RetainedUnitCircInput
+public import CoreLean.RetainedUnitLatticePositivity
+
+@[expose] public section
 
 /-! # `thm:unit-lattice`(i): the assembly at the minimiser `A = H₁μ`
 
@@ -132,11 +136,6 @@ theorem poincare_at_minimiser (S : SeqDom) (ΩD : Set (Tor (ellT S.L S.mT))) (U 
   rw [unit_first_term hG S ΩD U J hK hL μ]
   exact h
 
-omit [NeZero N] in
-lemma levelPoint_inj' (S : SeqDom) (j : ℕ) : Function.Injective (levelPoint S j) := by
-  apply Lattices.emb_injective S.Lpos
-  simp only [nn, ← SequenceAverages.L_eq]
-
 open Classical in
 omit [NeZero N] in
 /-- **The constraint norm of `embB B`**: `Σ_c a_c² hs2((embB B)(c)) = Σ_{b ∈ 𝖻(𝒪)} hs2 B(b)`. -/
@@ -167,7 +166,7 @@ lemma sum_embB_hs2 (S : SeqDom) {n : ℕ} (hn : n < S.k) (B : Form1 N (nn (hS S)
     have e := congrArg Subtype.val he
     obtain ⟨-, e2⟩ := Prod.mk.inj e
     obtain ⟨e3, e4⟩ := Prod.mk.inj e2
-    exact Prod.ext e4 (levelPoint_inj' S n e3)
+    exact Prod.ext e4 (CoreLean.RetainedGauge.levelPoint_injective S n e3)
   · intro c hc
     obtain ⟨b, hb, he⟩ := (Finset.mem_filter.1 hc).2
     exact ⟨b, Finset.mem_filter.2 ⟨Finset.mem_univ _, hb⟩, Subtype.ext he⟩
@@ -179,7 +178,7 @@ lemma sum_embB_hs2 (S : SeqDom) {n : ℕ} (hn : n < S.k) (B : Form1 N (nn (hS S)
         (n, levelPoint S n b.2, b.1) := hPc.choose_spec.2
     obtain ⟨-, e2⟩ := Prod.mk.inj hs
     obtain ⟨e3, e4⟩ := Prod.mk.inj e2
-    have hb' : hPc.choose = b := Prod.ext e4 (levelPoint_inj' S n e3)
+    have hb' : hPc.choose = b := Prod.ext e4 (CoreLean.RetainedGauge.levelPoint_injective S n e3)
     rw [hb']
 
 omit [NeZero N] in
@@ -212,7 +211,7 @@ lemma B_eq_Bq (S : SeqDom) {n : ℕ} (hn : n < S.k) (U : Config N (SequenceAvera
         (n, levelPoint S n z, κ) := hP.choose_spec.2
     obtain ⟨-, e2⟩ := Prod.mk.inj hs
     obtain ⟨e3, e4⟩ := Prod.mk.inj e2
-    have hch : hP.choose = (κ, z) := Prod.ext e4 (levelPoint_inj' S n e3)
+    have hch : hP.choose = (κ, z) := Prod.ext e4 (CoreLean.RetainedGauge.levelPoint_injective S n e3)
     unfold embB
     have hne : ((LBond.ac (⟨_, hc⟩ : LBond (oldSeq S n)) : ℝ) : ℂ) ≠ 0 :=
       by exact_mod_cast (LBond.ac_pos (⟨_, hc⟩ : LBond (oldSeq S n))).ne'
@@ -224,7 +223,7 @@ lemma B_eq_Bq (S : SeqDom) {n : ℕ} (hn : n < S.k) (U : Config N (SequenceAvera
     have he' : ((n, levelPoint S n b.2, b.1) : ℕ × Tor (ellT S.L S.mT) × Fin 4) = (n, levelPoint S n z, κ) := he
     obtain ⟨-, e2⟩ := Prod.mk.inj he'
     obtain ⟨e3, e4⟩ := Prod.mk.inj e2
-    have hbz : b = (κ, z) := Prod.ext e4 (levelPoint_inj' S n e3)
+    have hbz : b = (κ, z) := Prod.ext e4 (CoreLean.RetainedGauge.levelPoint_injective S n e3)
     subst hbz
     exact hb hb'
 

@@ -1,7 +1,11 @@
-import CoreLean.NearPairsProof
-import CoreLean.NearRemainderStatement
-import CoreLean.NearRemainder
-import CoreLean.SS6c
+module
+
+public import CoreLean.NearPairsProof
+public import CoreLean.NearRemainderStatement
+public import CoreLean.NearRemainder
+public import CoreLean.SS6c
+
+@[expose] public section
 
 /-! # `prop:near-remainder`: the proof
 

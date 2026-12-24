@@ -1,5 +1,9 @@
-import CoreLean.WalkVectorDirichletLaplacianL2
-import CoreLean.WalkVectorDirichletEllipticRemainder
+module
+
+public import CoreLean.WalkVectorDirichletLaplacianL2
+public import CoreLean.WalkVectorDirichletEllipticRemainder
+
+@[expose] public section
 
 /-! The localized Hilbert–Schmidt estimate for the mixed and Hessian
 curvature terms in the vector elliptic cutoff commutator. -/
@@ -28,10 +32,10 @@ private def InCurvatureStencil (x z : Fine) : Prop :=
   ∃ e ∈ Eoff, z = x + castS e
 
 private theorem stencil_self (x : Fine) : InCurvatureStencil x x :=
-  ⟨0, SFBounds.zero_mem_Eoff, by rw [castS_zero' S, add_zero]⟩
+  ⟨0, CoreLean.LocalLaplacian.zero_mem_Eoff, by rw [castS_zero' S, add_zero]⟩
 
 private theorem stencil_add (x : Fine) (i : Fin 4) : InCurvatureStencil x (x + unit _ i) :=
-  ⟨e4 i, e4_mem_Eoff i, by rw [castS_e4 S]⟩
+  ⟨e4 i, CoreLean.LocalLaplacian.e4_mem i, by rw [castS_e4 S]⟩
 
 private theorem stencil_sub (x : Fine) (i : Fin 4) : InCurvatureStencil x (x - unit _ i) :=
   ⟨-e4 i, neg_e4_mem_Eoff i, by rw [castS_neg S, castS_e4 S, sub_eq_add_neg]⟩

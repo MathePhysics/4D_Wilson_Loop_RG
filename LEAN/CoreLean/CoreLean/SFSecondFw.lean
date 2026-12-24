@@ -13,7 +13,11 @@ and there are at most `N_W = 16(2L³ + 1)⁴L¹²` of them.
 * `Wset`, `Wset_scale`, `Wset_dist`, `Wset_cube`, `card_blocks_sub`, `card_Wset`;
 * `shf` (`λ ↦ λ'` for one component), `shf_decomp`, `pc_supp`, `pc_bound`, `pc_mod`.
 -/
-import CoreLean.SFHolderSecondBw
+module
+
+public import CoreLean.SFHolderSecondBw
+
+@[expose] public section
 
 open Finset Matrix
 open scoped Matrix.Norms.L2Operator Classical

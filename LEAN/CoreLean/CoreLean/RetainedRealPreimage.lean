@@ -1,4 +1,8 @@
-import CoreLean.RetainedRealPreimageStatement
+module
+
+public import CoreLean.RetainedRealPreimageStatement
+
+@[expose] public section
 
 /-! The explicit real preimage under the actual linearising transformation. -/
 

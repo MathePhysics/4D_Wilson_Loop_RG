@@ -1,5 +1,9 @@
-import CoreLean.RetainedCriticalRegularAxial
-import CoreLean.RetainedAxialStraight
+module
+
+public import CoreLean.RetainedCriticalRegularAxial
+public import CoreLean.RetainedAxialStraight
+
+@[expose] public section
 
 /-! Link estimates in the observation gauge. -/
 

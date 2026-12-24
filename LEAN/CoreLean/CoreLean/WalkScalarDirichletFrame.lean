@@ -1,7 +1,11 @@
-import CoreLean.WalkScalarRemainderNorm
-import CoreLean.WalkCubeOps
-import CoreLean.WalkConstants
-import CoreLean.WalkSmallThm
+module
+
+public import CoreLean.WalkScalarRemainderNorm
+public import CoreLean.WalkCubeOps
+public import CoreLean.WalkConstants
+public import CoreLean.WalkSmallThm
+
+@[expose] public section
 
 /-! The small-field frame on a cube clipped by a wide Dirichlet domain. -/
 

@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.Lattice.Resample
+module
+
+public import CoreLean.WilsonLoop.Lattice.Resample
+
+@[expose] public section
 
 /-!
 # The resamplings of disjoint sets of bonds commute

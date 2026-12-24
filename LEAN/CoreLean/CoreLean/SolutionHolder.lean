@@ -9,7 +9,11 @@
 * *Far pairs*, `a' < r ≤ a`: `3V ≤ 3L²V(r/a)^β` (`far_pairs`), and at the scale `1`, where `(r/a)^β ≥ 1/L`,
   `3S ≤ 3LS(r/a)^β` (`scale_one`).
 -/
-import CoreLean.SchauderStep
+module
+
+public import CoreLean.SchauderStep
+
+@[expose] public section
 
 open Matrix NormedSpace
 open scoped Matrix.Norms.L2Operator

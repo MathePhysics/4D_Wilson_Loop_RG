@@ -1,8 +1,12 @@
-import CoreLean.WilsonLoop.Core.BareCosetFunctional
-import CoreLean.WilsonLoop.Core.BlochFibreIntegrand
-import CoreLean.WilsonLoop.Core.CosetFeynmanGauge
-import CoreLean.WilsonLoop.Core.FieldComplexification
-import CoreLean.WilsonLoop.Core.InfiniteVolumeAtMomentum
+module
+
+public import CoreLean.WilsonLoop.Core.BareCosetFunctional
+public import CoreLean.WilsonLoop.Core.BlochFibreIntegrand
+public import CoreLean.WilsonLoop.Core.CosetFeynmanGauge
+public import CoreLean.WilsonLoop.Core.FieldComplexification
+public import CoreLean.WilsonLoop.Core.InfiniteVolumeAtMomentum
+
+@[expose] public section
 
 /-!
 # The one-loop integrand of the bare functional

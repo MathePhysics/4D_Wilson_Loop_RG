@@ -1,4 +1,8 @@
-import CoreLean.GridDG21
+module
+
+public import CoreLean.GridDG21
+
+@[expose] public section
 
 /-! # `lem:derived-grid-maps`, DG8a: the push-forward onto `W'`, and the axial gauge relative to `1`
 
@@ -49,7 +53,7 @@ def pushTo {W' : Set (Site (SequenceAverages.N0 G.T'))} (hW' : G.τ.map '' W = W
 /-- The push-forward onto `W'` equals the field at corresponding bonds. -/
 lemma scv_pushTo {W' : Set (Site (SequenceAverages.N0 G.T'))} (hW' : G.τ.map '' W = W')
     (U : SupportedConfig G.T W N) (μ : Fin 4) (x : Site (SequenceAverages.N0 G.T)) (hx : x ∈ bondsOf W μ) :
-    supportedConfigValue G.T' W' (G.pushTo hW hW' U) μ (G.τ.map x) = supportedConfigValue G.T W U μ x := by
+    supportedConfigValue G.T' W' (G.pushTo hW hW' U) (G.τ.σ μ) (G.τ.map x) = supportedConfigValue G.T W U μ x := by
   subst hW'
   exact G.scv_push hW U hx
 
@@ -77,7 +81,7 @@ include hW hrad in
 theorem layerData_push' [NeZero N] (U : SupportedConfig G.T W N) {W' : Set (Site (SequenceAverages.N0 G.T'))}
     (hW' : G.τ.map '' W = W') (U' : SupportedConfig G.T' W' N)
     (hU' : ∀ μ x, x ∈ bondsOf W μ →
-      supportedConfigValue G.T' W' U' μ (G.τ.map x) = supportedConfigValue G.T W U μ x)
+      supportedConfigValue G.T' W' U' (G.τ.σ μ) (G.τ.map x) = supportedConfigValue G.T W U μ x)
     (c : LBond (M)) (hc : BlockFormDirichlet.LayerBump.initialFine (M) c ∈ G.X)
     (hend : ofs (BlockFormDirichlet.LayerBump.initialFine (M) c) (Pi.single c.1.2.2 ((G.S.L ^ c.1.1 : ℕ) : ℤ)) ∈
       G.X) :

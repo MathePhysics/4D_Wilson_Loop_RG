@@ -1,5 +1,9 @@
-import CoreLean.WalkW1Chain
-import CoreLean.WalkTA1
+module
+
+public import CoreLean.WalkW1Chain
+public import CoreLean.WalkTA1
+
+@[expose] public section
 
 /-! # The chain of the transposed factors of a reversed walk
 
@@ -52,7 +56,7 @@ theorem chain_rate_of (E : Cube → (Fine → Mat) → (Fine → Mat)) {b r c : 
       rw [h0]
       exact mul_nonneg hb (Finset.sum_nonneg fun z _ => mul_nonneg (Real.exp_pos _).le (nrmB_nonneg _ _))
   have hEq : WalksG.applyE E (q1 :: l) f = WalksG.applyE E' (q1 :: l) f :=
-    applyE_congr_mem _ _ _ f fun q hq => by simp only [E', if_pos hq]
+    CoreLean.WalkLocal.applyE_eq_of_mem _ _ _ f fun q hq => by simp only [E', if_pos hq]
   rw [hEq]
   have hsub : ∑ z : Bp S, Real.exp (-(r * S.dF y.1 z.1)) * nrmB S (WalksG.applyE E' (q1 :: l) f) z =
       ∑ z ∈ ptsB hM hR q1, Real.exp (-(r * d y z)) * nrmB S (WalksG.applyE E' (q1 :: l) f) z := by

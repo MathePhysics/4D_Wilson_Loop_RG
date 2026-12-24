@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.MarkedPolymerSum
-import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianNeg
+module
+
+public import CoreLean.WilsonLoop.Core.MarkedPolymerSum
+public import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianNeg
+
+@[expose] public section
 
 /-!
 # The parity of the activities — `lem:activity-parameters`(i)

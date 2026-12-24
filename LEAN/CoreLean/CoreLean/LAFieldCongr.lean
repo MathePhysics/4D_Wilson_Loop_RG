@@ -1,5 +1,10 @@
-import CoreLean.ParamFieldF
-import CoreLean.SecondEntry2
+module
+
+public import CoreLean.ParamFieldF
+public import CoreLean.GridDG38
+public import CoreLean.SecondEntry2
+
+@[expose] public section
 
 /-! # The field with parameters depends on the quadruple through its configuration, its current, and the operators
 

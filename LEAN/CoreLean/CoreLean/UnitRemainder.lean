@@ -1,5 +1,9 @@
-import CoreLean.CauchyBanach
-import CoreLean.SchwarzCauchy
+module
+
+public import CoreLean.CauchyBanach
+public import CoreLean.SchwarzCauchy
+
+@[expose] public section
 
 /-!
 # The remainder of the average on the unit lattice — `eq:unit-remainder`

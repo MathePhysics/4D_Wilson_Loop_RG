@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.Core.EffectiveTerms
+module
+
+public import CoreLean.WilsonLoop.Core.EffectiveTerms
+
+@[expose] public section
 
 /-!
 # Vanishing families of terms: the classes of terms are satisfiable

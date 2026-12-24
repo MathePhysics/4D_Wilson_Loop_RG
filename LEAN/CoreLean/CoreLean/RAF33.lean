@@ -1,4 +1,8 @@
-import CoreLean.RAF32
+module
+
+public import CoreLean.RAF32
+
+@[expose] public section
 
 /-! # `prop:action-fluctuation`, RAF33: (a)–(c) at the step
 

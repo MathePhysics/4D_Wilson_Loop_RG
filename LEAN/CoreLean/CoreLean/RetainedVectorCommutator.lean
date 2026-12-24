@@ -1,8 +1,12 @@
-import CoreLean.RetainedWalkCubeComplete
-import CoreLean.WalkVecDiv
-import CoreLean.VecCommutatorIII
-import CoreLean.VecWalkUnitsOp
-import CoreLean.WalkVectorDirichletAdjoint
+module
+
+public import CoreLean.RetainedWalkCubeComplete
+public import CoreLean.WalkVecDiv
+public import CoreLean.VecCommutatorIII
+public import CoreLean.VecWalkUnitsOp
+public import CoreLean.WalkVectorDirichletAdjoint
+
+@[expose] public section
 
 /-! The vector commutator and the localized vector Green factor. -/
 

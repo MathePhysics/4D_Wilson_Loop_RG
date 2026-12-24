@@ -8,7 +8,11 @@ or at neighbours, with transports along at most two bonds; this is the structure
 
 * `k0V`, `kV`; `vertex_weak`.
 -/
-import CoreLean.VertexWeakK2
+module
+
+public import CoreLean.VertexWeakK2
+
+@[expose] public section
 
 open Matrix Complex
 open scoped Matrix.Norms.L2Operator

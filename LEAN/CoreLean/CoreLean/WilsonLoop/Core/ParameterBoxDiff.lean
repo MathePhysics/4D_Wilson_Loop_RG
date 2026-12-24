@@ -1,9 +1,13 @@
-import Mathlib.Algebra.BigOperators.Group.Finset.Powerset
-import Mathlib.Algebra.BigOperators.Pi
-import Mathlib.Algebra.Module.BigOperators
-import Mathlib.Data.Finset.Piecewise
-import Mathlib.LinearAlgebra.Multilinear.Basic
-import CoreLean.WilsonLoop.ForMathlib.Logic.Function.DependsOn
+module
+
+public import Mathlib.Algebra.BigOperators.Group.Finset.Powerset
+public import Mathlib.Algebra.BigOperators.Pi
+public import Mathlib.Algebra.Module.BigOperators
+public import Mathlib.Data.Finset.Piecewise
+public import Mathlib.LinearAlgebra.Multilinear.Basic
+public import CoreLean.WilsonLoop.ForMathlib.Logic.Function.DependsOn
+
+@[expose] public section
 
 /-!
 # The alternating sum over the corners of a box — Core `lem:parameter-expansion`

@@ -1,7 +1,11 @@
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.IsContinuous
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Unitary
-import CoreLean.WilsonLoop.GaugeGroup.IrrepRepresentation
+module
+
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.IsContinuous
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Unitary
+public import CoreLean.WilsonLoop.GaugeGroup.IrrepRepresentation
+
+@[expose] public section
 
 /-!
 # An irreducible unitary representation on the Euclidean space

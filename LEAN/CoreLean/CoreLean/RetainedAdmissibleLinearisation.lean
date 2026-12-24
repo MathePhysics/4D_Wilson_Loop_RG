@@ -1,5 +1,9 @@
-import CoreLean.RetainedAdmissibleIdentity
-import CoreLean.RelativeAverageParts
+module
+
+public import CoreLean.RetainedAdmissibleIdentity
+public import CoreLean.RelativeAverageParts
+
+@[expose] public section
 
 /-! The derivative of the averaged gauge transformation at the identity. -/
 
@@ -30,7 +34,7 @@ lemma averagedGauge_exp_zero (S : SeqDom) (U₀ : Cfg[S]) (j : ℕ) (y : Level[S
   | zero => simp [averagedGauge]
   | succ j ih =>
     simp only [averagedGauge, ih, _root_.inv_one, one_mul, mul_one, mul_inv_cancel]
-    simp [expMeanLog, AxialReference.LogM_one]
+    simp [expMeanLog, CoreLean.LogM_one]
 
 private lemma hasFDerivAt_expU_of_zero {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
     {f : E → Mat} {D : E →L[ℂ] Mat} (h₀ : f 0 = 0) (hf : HasFDerivAt f D 0) :
@@ -91,7 +95,7 @@ theorem hasFDerivAt_coe_averagedGauge (S : SeqDom) (U₀ : Cfg[S]) (j : ℕ) (y 
         (c • ∑ x, ((AdL (T x)).comp (D (w x)) - D z)) 0 :=
       (HasFDerivAt.fun_sum (u := Finset.univ) (fun x _ => hR x)).const_smul c
     have hZero : (c • ∑ x, logUnit (ratio x (0 : Source[S]))) = 0 := by
-      simp [ratio₀, AxialReference.LogM_one]
+      simp [ratio₀, CoreLean.LogM_one]
     have hExp := hasFDerivAt_expU_of_zero hZero hSum
     have hzeroMat : (v 0 z : Mat) = 1 := congrArg Units.val (v₀ z)
     have hexp0 : (expU (c • ∑ x, logUnit (ratio x (0 : Source[S]))) : Mat) = 1 := by

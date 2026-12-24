@@ -1,6 +1,10 @@
-import CoreLean.LAIIFC1
-import CoreLean.LAA2Final
-import CoreLean.LAA2Lift
+module
+
+public import CoreLean.LAA2Final
+public import CoreLean.LAIIF6
+public import CoreLean.LAIIFC1
+
+@[expose] public section
 
 /-! # The hypotheses `h𝔟K`, `h𝔟K'`, `h𝔟S`, `h𝔟S'`, `h𝔟`, `h𝔟'` of `VpairQ_grid_crit3`
 
@@ -35,7 +39,7 @@ lemma norm_transportNL_le (A : Form1 N (MultiscaleAverages.nn (hS G.T) G.T.mT G.
   show ‖G.transportN A μ z'‖ ≤ ‖A‖
   unfold transportN
   split_ifs with h
-  · exact (norm_le_pi_norm (A μ) _).trans (norm_le_pi_norm A μ)
+  · exact (norm_le_pi_norm (A (G.τ.σ.symm μ)) _).trans (norm_le_pi_norm A (G.τ.σ.symm μ))
   · rw [norm_zero]; exact norm_nonneg _
 
 /-- **`‖cτ_*A‖ ≤ ‖cA‖`.** -/
@@ -82,7 +86,7 @@ theorem rowsBounds_grid (hGc : IsClosed GG.mats) (hN : 1 ≤ N) (h : ℕ) (h28 :
       (U' : Config N (SequenceAverages.N0 G.T'))
       (v' : Form1 N (SequenceAverages.N0 G.T') × Form2 N (SequenceAverages.N0 G.T') ×
         Form0 N (SequenceAverages.N0 G.T') × Form1 N (SequenceAverages.N0 G.T'))
-      (hΦ : G.QuadCorr (Quad.move U v) (Quad.move U' v'))
+      (hΦ : G.QuadCorr (⋃ c ∈ Y, cell (piSide (S := G.T) G.S.mM G.n) c) (Quad.move U v) (Quad.move U' v'))
       (hadmQ : WalkFamilies.Admissible G.hD RW (QXT (hM := G.hM) (hR := G.hR) (N := N) GG ccube cE RX γ βp)
         (G.T.ef ⁻¹' (⋃ c ∈ Y, cell (piSide (S := G.T) G.S.mM G.n) c)) (Quad.move U v))
       (UY : Config N (SequenceAverages.N0 G.T))
@@ -91,7 +95,7 @@ theorem rowsBounds_grid (hGc : IsClosed GG.mats) (hN : 1 ≤ N) (h : ℕ) (h28 :
       (UY' : Config N (SequenceAverages.N0 G.T'))
       (vY' : Form1 N (SequenceAverages.N0 G.T') × Form2 N (SequenceAverages.N0 G.T') ×
         Form0 N (SequenceAverages.N0 G.T') × Form1 N (SequenceAverages.N0 G.T'))
-      (hΦY : G.QuadCorr (Quad.move UY vY) (Quad.move UY' vY'))
+      (hΦY : G.QuadCorr (tildeNeg G.T (piSide (S := G.T) G.S.mM G.n) 2 (centreYc G.S G.n G.mw G.hmw G.hC Y)) (Quad.move UY vY) (Quad.move UY' vY'))
       (hadmQY : WalkFamilies.Admissible G.hD RW (QXT (hM := G.hM) (hR := G.hR) (N := N) GG ccube cE RX γ βp)
         (G.T.ef ⁻¹' tildeNeg G.T (piSide (S := G.T) G.S.mM G.n) 2 (centreYc G.S G.n G.mw G.hmw G.hC Y)) (Quad.move UY vY))
       -- the data and their smallness
@@ -200,7 +204,10 @@ theorem rowsBounds_grid (hGc : IsClosed GG.mats) (hN : 1 ≤ N) (h : ℕ) (h28 :
       rw [henl] at h1
       exact h1
     have hR₀ := YRegion.mono hR (enl_sub hmn hY₀)
-    have hadm2Y := admissible_cells_push hmM hmn hR₀ hsmP hsmP' hsmw hsmw' hΦY (admissible_mono hadmQY hcells)
+    have hadm2Y := admissible_cells_push hmM hmn hR₀ hsmP hsmP' hsmw hsmw' (hΦY.mono_set fun p hp => by
+        have h1 := centre_sub_tildeNeg_enl2 G.S G.n G.mw G.hmw G.hC hmn Y₀ hY₀L hp
+        rw [henl] at h1
+        exact h1) (admissible_mono hadmQY hcells)
     exact HB G.S' hSh' G.hn' G.mw G.hmw' G.hC' G.hD' hlev' hR2' hRM' hML' hR8' _ h𝔔₂ UY' vY'
       (admissible_mono hadm2Y (ySigma_sub_cells G.S'.mM G.n (Finset.image_subset_image hCY₀)
         (finT_liftF_sub.trans Finset.sdiff_subset)))
@@ -243,7 +250,7 @@ theorem rowsBounds_gridR (hGc : IsClosed GG.mats) (hN : 1 ≤ N) (h : ℕ) (h28 
       (U' : Config N (SequenceAverages.N0 G.T'))
       (v' : Form1 N (SequenceAverages.N0 G.T') × Form2 N (SequenceAverages.N0 G.T') ×
         Form0 N (SequenceAverages.N0 G.T') × Form1 N (SequenceAverages.N0 G.T'))
-      {R : Set (Site (SequenceAverages.N0 G.T))} (hΦ : G.QuadCorrR R (Quad.move U v) (Quad.move U' v'))
+      {R : Set (Site (SequenceAverages.N0 G.T))} (hΦ : G.QuadCorrR (⋃ c ∈ Y, cell (piSide (S := G.T) G.S.mM G.n) c) R (Quad.move U v) (Quad.move U' v'))
       (hYR : G.T.ef ⁻¹' (⋃ c ∈ Y, cell (piSide (S := G.T) G.S.mM G.n) c) ⊆ R)
       (hadmQ : WalkFamilies.Admissible G.hD RW (QXT (hM := G.hM) (hR := G.hR) (N := N) GG ccube cE RX γ βp)
         (G.T.ef ⁻¹' (⋃ c ∈ Y, cell (piSide (S := G.T) G.S.mM G.n) c)) (Quad.move U v))
@@ -253,7 +260,7 @@ theorem rowsBounds_gridR (hGc : IsClosed GG.mats) (hN : 1 ≤ N) (h : ℕ) (h28 
       (UY' : Config N (SequenceAverages.N0 G.T'))
       (vY' : Form1 N (SequenceAverages.N0 G.T') × Form2 N (SequenceAverages.N0 G.T') ×
         Form0 N (SequenceAverages.N0 G.T') × Form1 N (SequenceAverages.N0 G.T'))
-      (hΦY : G.QuadCorr (Quad.move UY vY) (Quad.move UY' vY'))
+      (hΦY : G.QuadCorr (tildeNeg G.T (piSide (S := G.T) G.S.mM G.n) 2 (centreYc G.S G.n G.mw G.hmw G.hC Y)) (Quad.move UY vY) (Quad.move UY' vY'))
       (hadmQY : WalkFamilies.Admissible G.hD RW (QXT (hM := G.hM) (hR := G.hR) (N := N) GG ccube cE RX γ βp)
         (G.T.ef ⁻¹' tildeNeg G.T (piSide (S := G.T) G.S.mM G.n) 2 (centreYc G.S G.n G.mw G.hmw G.hC Y)) (Quad.move UY vY))
       -- the data and their smallness
@@ -362,7 +369,10 @@ theorem rowsBounds_gridR (hGc : IsClosed GG.mats) (hN : 1 ≤ N) (h : ℕ) (h28 
       rw [henl] at h1
       exact h1
     have hR₀ := YRegion.mono hR (enl_sub hmn hY₀)
-    have hadm2Y := admissible_cells_push hmM hmn hR₀ hsmP hsmP' hsmw hsmw' hΦY (admissible_mono hadmQY hcells)
+    have hadm2Y := admissible_cells_push hmM hmn hR₀ hsmP hsmP' hsmw hsmw' (hΦY.mono_set fun p hp => by
+        have h1 := centre_sub_tildeNeg_enl2 G.S G.n G.mw G.hmw G.hC hmn Y₀ hY₀L hp
+        rw [henl] at h1
+        exact h1) (admissible_mono hadmQY hcells)
     exact HB G.S' hSh' G.hn' G.mw G.hmw' G.hC' G.hD' hlev' hR2' hRM' hML' hR8' _ h𝔔₂ UY' vY'
       (admissible_mono hadm2Y (ySigma_sub_cells G.S'.mM G.n (Finset.image_subset_image hCY₀)
         (finT_liftF_sub.trans Finset.sdiff_subset)))

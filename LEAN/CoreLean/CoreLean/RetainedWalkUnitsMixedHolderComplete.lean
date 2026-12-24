@@ -1,5 +1,9 @@
-import CoreLean.RetainedWalkUnitsMixedHolderSource
-import CoreLean.RetainedWalkUnitsMixedFactor
+module
+
+public import CoreLean.RetainedWalkUnitsMixedHolderSource
+public import CoreLean.RetainedWalkUnitsMixedFactor
+
+@[expose] public section
 
 /-! The cutoff estimate for differences on both sides of the scalar factor. -/
 

@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.GaugeGroup.AdSchur
-import CoreLean.WilsonLoop.GaugeGroup.LieL2Ad
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.Gradient.LinearIsometryEquiv
+module
+
+public import CoreLean.WilsonLoop.GaugeGroup.AdSchur
+public import CoreLean.WilsonLoop.GaugeGroup.LieL2Ad
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.Gradient.LinearIsometryEquiv
+
+@[expose] public section
 
 /-!
 # The vectors fixed by the adjoint action of a simple group vanish

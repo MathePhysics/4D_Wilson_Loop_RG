@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.Core.Sequence
+module
+
+public import CoreLean.WilsonLoop.Core.Sequence
+
+@[expose] public section
 
 /-!
 # Layer bonds and minimal sequences

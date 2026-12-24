@@ -1,5 +1,11 @@
-import CoreLean.GridU2
-import CoreLean.RetainedUnitCircSum
+module
+
+public import CoreLean.RetainedUnitCircSum
+public import CoreLean.WilsonLoop.Core.SequenceAveragesCovariance
+public import CoreLean.GridBox
+public import CoreLean.GridHess
+
+@[expose] public section
 
 /-! # The grid map on the lattice of the level `n`
 
@@ -89,7 +95,7 @@ lemma τn_ofs {z : Site (nn (hS G.T) G.T.mT G.T.k G.n)} (v : Fin 4 → ℤ)
     (hz : upN (hS G.T) G.T.mT G.T.k G.n z ∈ G.X) (hzv : upN (hS G.T) G.T.mT G.T.k G.n (ofs z v) ∈ G.X)
     (hs : ∀ i, 2 * |(((2 * hS G.T + 1) ^ G.n : ℕ) : ℤ) * v i| < (SequenceAverages.N0 G.T : ℤ))
     (hs' : ∀ i, 2 * |(((2 * hS G.T + 1) ^ G.n : ℕ) : ℤ) * v i| < (SequenceAverages.N0 G.T' : ℤ)) :
-    G.τn (ofs z v) = ofs (G.τn z) v := by
+    G.τn (ofs z v) = ofs (G.τn z) (v ∘ G.τ.σ.symm) := by
   have hhh : hS G.T' = hS G.T := G.hS_eq
   apply RetainedUnit.ups_injective' (hS G.T') G.T'.mT G.T'.k G.n G.n_le_kT'
   rw [RetainedUnit.ups_eq_upTo, RetainedUnit.ups_eq_upTo, ← upN_eq_upTo, ← upN_eq_upTo, G.upN_τn hzv,
@@ -98,7 +104,8 @@ lemma τn_ofs {z : Site (nn (hS G.T) G.T.mT G.T.k G.n)} (v : Fin 4 → ℤ)
   rw [upN_ofs _ _ _ _ G.n_le_kT] at hzv' ⊢
   rw [G.τ.map_ofs hz hzv' hs hs']
   congr 1
-  funext σ
+  funext i
+  show (((2 * hS G.T + 1) ^ G.n : ℕ) : ℤ) * v (G.τ.σ.symm i) = (((2 * hS G.T' + 1) ^ G.n : ℕ) : ℤ) * v (G.τ.σ.symm i)
   rw [hhh]
 
 end WGrid

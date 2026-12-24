@@ -1,4 +1,8 @@
-import CoreLean.RetainedLandauDivergence
+module
+
+public import CoreLean.RetainedLandauDivergence
+
+@[expose] public section
 
 /-! Lie-algebra preservation of the weak vertex sources. -/
 

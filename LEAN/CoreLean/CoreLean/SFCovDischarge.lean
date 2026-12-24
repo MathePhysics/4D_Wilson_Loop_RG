@@ -5,7 +5,11 @@ the set of the points `img(l, x)` of the levels `l ≤ j` with `|x|_∞ ≤ (L^j
 the region of `levels_expX`; there `M^l(e^{iX}) = e^{iA'_l}` with `‖A'_l‖ ≤ K_o α₁L·L^{-(j-l)}`, and `core_good`
 with `goodAt_local` gives the smallness of the exponents of the transports (`expsG_cone`).
 -/
-import CoreLean.SFCovarianceLoc1
+module
+
+public import CoreLean.SFCovarianceLoc1
+
+@[expose] public section
 
 open Finset Matrix
 open scoped Matrix.Norms.L2Operator
@@ -129,7 +133,7 @@ theorem QGood_torus (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : GaugeGroup
       simp only [moveC, A', dif_pos hz, RelativeAverage.oneC, mul_one]
       exact hc
     have hgood := (hcg oneC LevelsBridge.oneC_gauge hnl (img h (base l) l x') 0 α' le_rfl hα'0 hc2.le hα'c
-      (fun μ' ν' z _ => by simp [LevelsBridge.plaq_oneC, RegularAverages.hs_zero']) A'
+      (fun μ' ν' z _ => by simp [LevelsBridge.plaq_oneC, CoreLean.SupportCont.hs_zero]) A'
       (fun ρ z _ => hA'b ρ z)).1
     have hHw := Hw_step h j l
     have hLp : (0 : ℤ) ≤ Lz h ^ l := pow_nonneg (by unfold Lz; omega) _
@@ -398,7 +402,7 @@ theorem QGood1_of_region_active (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G 
     have hx''l : BoxGeometry.Lat (Lz h) l x'' := fun σ => (pow_dvd_pow (Lz h) (Nat.le_succ l)).trans (hx'' σ)
     have hg := (hcgf κ0 oneC LevelsBridge.oneC_gauge (hn l (hl.trans_le hjk)) (img h (base l) l x'') 0 _ le_rfl (by positivity)
       (hc2f κ0).le (hα'c l κ0)
-      (fun μ' ν' z _ => by simp [LevelsBridge.plaq_oneC, RegularAverages.hs_zero']) A'
+      (fun μ' ν' z _ => by simp [LevelsBridge.plaq_oneC, CoreLean.SupportCont.hs_zero]) A'
       (fun ρ z _ => hA'b ρ z)).1
     have h42 : 4 * h + 2 ≤ nn h S.mT S.k l := le_trans (by omega : 4 * h + 2 ≤ 4 * h + 4) (hn l (by omega))
     refine (goodAt_local h42 fun μ z hz hz' => ?_).2 hg
@@ -432,7 +436,7 @@ theorem QGood1_of_region_active (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G 
         obtain ⟨A', hA'b, hA'eq⟩ := hlevel l (by omega)
         have hcore := hcgf κ oneC LevelsBridge.oneC_gauge (hn l hlk) (img h (base l) l x') 0 _ le_rfl (by positivity)
           (hc2f κ).le (hα'c l κ)
-          (fun μ' ν' z _ => by simp [LevelsBridge.plaq_oneC, RegularAverages.hs_zero']) A'
+          (fun μ' ν' z _ => by simp [LevelsBridge.plaq_oneC, CoreLean.SupportCont.hs_zero]) A'
           (fun ρ z _ => hA'b ρ z)
         have h42 : 4 * h + 2 ≤ nn h S.mT S.k l := le_trans (by omega : 4 * h + 2 ≤ 4 * h + 4) (hn l (by omega))
         refine ⟨?_, ?_, ?_, ?_⟩

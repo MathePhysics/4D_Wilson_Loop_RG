@@ -1,5 +1,9 @@
-import CoreLean.LocalUnitsCubeHolo
-import CoreLean.LocalUnitsDiam
+module
+
+public import CoreLean.LocalUnitsCubeHolo
+public import CoreLean.LocalUnitsDiam
+
+@[expose] public section
 
 /-! # `lem:local-units`(iii): the frame and the bounds of the units at a pair of `𝔔_u(□)`
 

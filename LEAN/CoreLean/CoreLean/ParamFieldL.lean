@@ -1,9 +1,13 @@
-import CoreLean.ParamFieldK
-import CoreLean.DW2a
-import CoreLean.GWG2
-import CoreLean.SupW2
-import CoreLean.ContourGauge
-import CoreLean.LocalUnitsEnvelopes
+module
+
+public import CoreLean.ParamFieldK
+public import CoreLean.DW2a
+public import CoreLean.GWG2
+public import CoreLean.SupW2
+public import CoreLean.ContourGauge
+public import CoreLean.LocalUnitsEnvelopes
+
+@[expose] public section
 
 /-!
 # `prop:parameter-field`(viii): the bonds near `Z(σ)` and the forms of a source
@@ -132,11 +136,11 @@ lemma divKind_pointwise [NeZero N] (β : ℝ) (U : Config N (SequenceAverages.N0
   have ha : 0 < SequenceAverages.a0 S * aB S y := mul_pos (SequenceAverages.a0_pos S) (aB_pos S y)
   have hx : x ∈ blockTilde y := blockOf_sub_tilde y (mem_blockOf_bcB x)
   have hxb : x ∈ (blockOf y : Set Fine) := mem_blockOf_bcB x
-  have h1 := supSet_nonneg_v (fun i : Fin 4 × Fin 4 => s.1 i.1 i.2) (blockTilde y)
+  have h1 := CoreLean.WalkFamilies.supSet_nonneg (fun i : Fin 4 × Fin 4 => s.1 i.1 i.2) (blockTilde y)
   have h2 := localHolder_nonneg U β (fun i : Fin 4 × Fin 4 => s.1 i.1 i.2) y
-  have h3 := supSet_nonneg_v (fun _ : Unit => s.2.1) (blockTilde y)
+  have h3 := CoreLean.WalkFamilies.supSet_nonneg (fun _ : Unit => s.2.1) (blockTilde y)
   have h4 := localHolder_nonneg U β (fun _ : Unit => s.2.1) y
-  have h5 := supSet_nonneg_v s.2.2 (blockOf y : Set Fine)
+  have h5 := CoreLean.WalkFamilies.supSet_nonneg s.2.2 (blockOf y : Set Fine)
   have hblk : (divKind (N := N) (S := S) β).blk U s y = supSet s.2.2 (blockOf y : Set Fine) +
       (SequenceAverages.a0 S * aB S y)⁻¹ * (supSet (fun i : Fin 4 × Fin 4 => s.1 i.1 i.2) (blockTilde y) +
         localHolder U β (fun i : Fin 4 × Fin 4 => s.1 i.1 i.2) y + supSet (fun _ : Unit => s.2.1) (blockTilde y) +

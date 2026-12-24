@@ -1,4 +1,8 @@
-import CoreLean.WalkVectorDirichletHolderRemainder
+module
+
+public import CoreLean.WalkVectorDirichletHolderRemainder
+
+@[expose] public section
 
 /-! The component estimates for the transposed remainder Hölder row. -/
 

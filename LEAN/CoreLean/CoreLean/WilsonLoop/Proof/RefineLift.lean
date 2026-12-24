@@ -1,7 +1,11 @@
-import Mathlib.Algebra.Order.Floor.Semifield
-import CoreLean.WilsonLoop.Proof.ChordBelowArc
-import CoreLean.WilsonLoop.Proof.Refine
-import CoreLean.WilsonLoop.Proof.Separation
+module
+
+public import Mathlib.Algebra.Order.Floor.Semifield
+public import CoreLean.WilsonLoop.Proof.ChordBelowArc
+public import CoreLean.WilsonLoop.Proof.Refine
+public import CoreLean.WilsonLoop.Proof.Separation
+
+@[expose] public section
 
 /-!
 # The lengths of a loop read on a finer lattice

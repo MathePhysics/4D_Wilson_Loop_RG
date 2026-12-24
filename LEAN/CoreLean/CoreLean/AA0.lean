@@ -1,5 +1,9 @@
-import CoreLean.SA0
-import CoreLean.RetainedLandauBox
+module
+
+public import CoreLean.SA0
+public import CoreLean.RetainedLandauBox
+
+@[expose] public section
 
 /-! # `lem:argument-admissible`(ii) (core l. 20586): the statement on the torus
 

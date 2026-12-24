@@ -1,4 +1,8 @@
-import CoreLean.RetainedDivergenceFixedFieldNorm
+module
+
+public import CoreLean.RetainedDivergenceFixedFieldNorm
+
+@[expose] public section
 
 /-! Quantitative contraction on the physical Lyapunov ball. -/
 

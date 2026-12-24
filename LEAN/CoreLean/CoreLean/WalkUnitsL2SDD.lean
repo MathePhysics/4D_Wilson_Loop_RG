@@ -7,8 +7,12 @@ sequence (BALABAN_CORE.tex), from `L2_DDF` by `S_level_L2g`.
 * `DDF_zero`: `𝒟𝒟'F` vanishes on the blocks outside `ptsB2`;
 * `KDDF`, `units_iv_DDF`: `‖𝒟𝒟'Fμ‖_{2,Δ(y)} ≤ Σ_{z ∈ ptsQ} K_{DDF}e^{-(7/8)δd(y, z)}ν_z` for `y ∈ ptsQ2`.
 -/
-import CoreLean.WalkUnitsL2SW2
-import CoreLean.WalkPts2
+module
+
+public import CoreLean.WalkUnitsL2SW2
+public import CoreLean.WalkPts2
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator
@@ -119,11 +123,11 @@ theorem gauge_DDF (ΩD : Set (Site (SequenceAverages.N0 T))) (U V : Config N (Se
   set W := FL T V (Wf T V) ΩD h (SFCov.AdL0 T (fun x => (u x)⁻¹) lam)
   have hin : ∀ p, p ∈ ΩD → Dd b' U ν (FL T U (Wf T U) ΩD h lam) p = Ad (u p) (Dd b' V ν W p) := fun p hp => by
     rw [hF, SFCov.AdL0_apply]
-    exact Dd_gauge_at b' U V u ν p (hbond ν p (mem_nearD_of_mem hp)) (hbond ν _ (mem_nearD_sub hp ν)) W
+    exact Dd_gauge_at b' U V u ν p (hbond ν p (mem_nearD_of_mem hp)) (hbond ν _ (CoreLean.SFBounds.sub_unit_mem_nearD hp ν)) W
   have hcong : Dd b U κ (Dd b' U ν (FL T U (Wf T U) ΩD h lam)) x =
       Dd b U κ (fun p => Ad (u p) (Dd b' V ν W p)) x :=
     Dd_congr_at b U κ (hin x hxD) (hin _ hxD')
-  rw [hcong, Dd_gauge_at b U V u κ x (hbond κ x (mem_nearD_of_mem hxD)) (hbond κ _ (mem_nearD_sub hxD κ)),
+  rw [hcong, Dd_gauge_at b U V u κ x (hbond κ x (mem_nearD_of_mem hxD)) (hbond κ _ (CoreLean.SFBounds.sub_unit_mem_nearD hxD κ)),
     hs_Ad_unitary (hu x)]
 
 end Gauge

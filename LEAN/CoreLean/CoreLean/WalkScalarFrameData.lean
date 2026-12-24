@@ -1,5 +1,9 @@
-import CoreLean.WalkScalarFrame
-import CoreLean.WalkScalarDirichletUniformData
+module
+
+public import CoreLean.WalkScalarFrame
+public import CoreLean.WalkScalarDirichletUniformData
+
+@[expose] public section
 
 /-! # The frame of a cube of a walk carries the data of the walk bounds
 

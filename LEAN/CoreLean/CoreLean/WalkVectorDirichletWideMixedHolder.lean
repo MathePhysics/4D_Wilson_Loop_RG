@@ -1,6 +1,10 @@
-import CoreLean.WalkVectorDirichletHolderMixedUniform
-import CoreLean.WalkDirichletWideHolderTransport
-import CoreLean.WalkVectorDirichletWideKernel
+module
+
+public import CoreLean.WalkVectorDirichletHolderMixedUniform
+public import CoreLean.WalkDirichletWideHolderTransport
+public import CoreLean.WalkVectorDirichletWideKernel
+
+@[expose] public section
 
 /-! Uniform mixed Hölder kernels on the canonical wide-field extension. -/
 

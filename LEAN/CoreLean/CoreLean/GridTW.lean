@@ -1,5 +1,11 @@
-import CoreLean.GridDW
-import CoreLean.TransposedWalksStatementT
+module
+
+public import CoreLean.TransposedWalksStatementT
+public import CoreLean.GridScalarFam
+public import CoreLean.WilsonLoop.Core.SignedPermRelativeAverage
+public import CoreLean.WilsonLoop.Proof.LatticeInvariance
+
+@[expose] public section
 
 /-! # The families of `lem:transposed-walks` under grid maps
 
@@ -54,8 +60,8 @@ theorem famTransport_twII [NeZero N] (𝔔 : DomFamily (S := G.T) (hM := G.hM) (
           scalarDirichletWalkTLinear G.hM' G.hR' G.hme G.heM' G.hD' Φ.U j.1.1 j.1.2))) := by
   have h := (G.famTransport_supT 𝔔 RW none).comp_left (embS G.T N) (embS G.T' N) fun g => G.embS_transport g
   refine h.congr (fun j Φ => ?_) (fun j Φ => ?_)
-  · simp [supFac, diffSel]
-  · simp [supFac, diffSel]
+  · simp [supFac, diffSel, permSel]
+  · simp [supFac, diffSel, permSel]
 
 end WGrid
 

@@ -1,4 +1,8 @@
-import CoreLean.ScaleZetaCircle
+module
+
+public import CoreLean.ScaleZetaCircle
+
+@[expose] public section
 
 /-! # `lem:scale-partition`(iv): the functions `Σ_k w_kΠ_νψ_{k_ν}(y_ν)` on the torus
 

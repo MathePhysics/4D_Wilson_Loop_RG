@@ -1,9 +1,12 @@
-import CoreLean.LAOneCentre
-import CoreLean.LAConsGoodBg
-import CoreLean.LADirectBgHolo
-import CoreLean.LAKCubeHolo
-import CoreLean.RemRowsSupport
-import CoreLean.RemRowsDecay
+module
+
+public import CoreLean.LAOneCentre
+public import CoreLean.RemRowsSupport
+public import CoreLean.RemRowsDecay
+public import CoreLean.LAConsGoodBg
+public import CoreLean.LADirectBgHolo
+
+@[expose] public section
 
 /-! # `prop:localised-action`(i): the identity at the background
 

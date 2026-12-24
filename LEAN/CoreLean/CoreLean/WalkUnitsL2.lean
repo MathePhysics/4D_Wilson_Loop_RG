@@ -7,7 +7,11 @@
 * `L2_F`: `‖gFλ‖₂ ≤ a_je^{2δ}e^{-δd(y, y')}‖g‖_∞ C_*e^{2δ}a_{j'}‖λ‖₂`;
 * `L2_DF_fw`: `‖gD_{𝐔,ρ}Fλ‖₂ ≤ (3L + m₁a_j)e^{2δ}e^{-δd(y, y')}‖g‖_∞ C_*e^{2δ}a_{j'}‖λ‖₂`.
 -/
-import CoreLean.WalkUnitsW
+module
+
+public import CoreLean.WalkUnitsW
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

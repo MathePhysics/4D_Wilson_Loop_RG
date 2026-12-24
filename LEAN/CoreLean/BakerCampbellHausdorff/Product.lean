@@ -1,4 +1,8 @@
-import BakerCampbellHausdorff.AnalyticLog
+module
+
+public import BakerCampbellHausdorff.AnalyticLog
+
+@[expose] public section
 
 /-!
 # The logarithm of a product of exponentials

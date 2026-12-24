@@ -1,7 +1,11 @@
-import CoreLean.US11b
-import CoreLean.RemChartQuad
-import CoreLean.RemBprimeLocal
-import CoreLean.RemBoxEnl
+module
+
+public import CoreLean.US11b
+public import CoreLean.RemChartQuad
+public import CoreLean.RemBprimeLocal
+public import CoreLean.RemBoxEnl
+
+@[expose] public section
 
 /-! # The smallness at a bond of `𝖼(𝒪)` from the admissibility
 
@@ -54,7 +58,7 @@ theorem bond_small_of_admissible {N : ℕ} [NeZero N] (G : GaugeGroup N) (S : Se
   have hqn := index_eq_of_enl S hn mw hmw hC hD r hRr q hq (lbc hn c') (fromBO_lbOf hn _) hx0
   rw [hqn] at hSW
   exact ⟨α, α₁, hα, hα₁, hαc, U0, B, hUB0, hSW,
-    (box_of_lbc_enl mw hmw hC hn hlev hD (three_L_le S hML) hRr hq c' hx0).trans (enl_mono' _ (by omega))⟩
+    (box_of_lbc_enl mw hmw hC hn hlev hD (three_L_le S hML) hRr hq c' hx0).trans (CoreLean.WalkFamilies.enl_mono _ (by omega))⟩
 
 
 /-- **`B'` at the quadruple is holomorphic along a family of quadruples** `Quad.move U (v + φw)`: there is `c > 0`

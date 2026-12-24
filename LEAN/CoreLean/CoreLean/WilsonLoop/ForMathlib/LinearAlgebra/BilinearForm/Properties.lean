@@ -1,4 +1,8 @@
-import Mathlib.LinearAlgebra.BilinearForm.Properties
+module
+
+public import Mathlib.LinearAlgebra.BilinearForm.Properties
+
+@[expose] public section
 
 /-!
 # The operator of a bilinear form relative to a nondegenerate one is invertible

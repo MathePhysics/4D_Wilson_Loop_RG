@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.Sanity.Gauge
+module
+
+public import CoreLean.WilsonLoop.Sanity.Gauge
+
+@[expose] public section
 
 /-!
 # Paths: concatenations, flattens, and products along a path under conjugations

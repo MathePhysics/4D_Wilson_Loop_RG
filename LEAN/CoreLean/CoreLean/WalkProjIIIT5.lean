@@ -9,7 +9,11 @@ fine model, the whole product is bounded in the local sequence, with the gain `e
 * `bc_local_eq`, `nrmB_blkI_local`, `BB_blk_in_local`;
 * `T5a_BB`: `1_□𝒟G'_□Q'^*_□(1 - χ)C_□Q'_□G'_□1_Y`; `T5b_BB`: `1_□𝒟G'_□Q'^*_□χC_□(1 - χ)Q'_□G'_□1_Y`.
 -/
-import CoreLean.WalkProjIIIT4
+module
+
+public import CoreLean.WalkProjIIIT4
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

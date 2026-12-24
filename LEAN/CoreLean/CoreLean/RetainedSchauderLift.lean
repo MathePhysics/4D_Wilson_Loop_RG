@@ -1,5 +1,9 @@
-import CoreLean.SFBoxGeom
-import CoreLean.WalkLift
+module
+
+public import CoreLean.SFBoxGeom
+public import CoreLean.WalkLift
+
+@[expose] public section
 
 /-! The integer-lattice chart for the retained interior Schauder estimate. -/
 

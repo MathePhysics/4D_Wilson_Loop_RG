@@ -4,7 +4,11 @@
 Part 6 of the declarations of `RelativeAverageKernels`, which imports all parts; the parts are a linear chain in the
 original order.
 -/
-import CoreLean.RelativeAverageKernelsUniform
+module
+
+public import CoreLean.RelativeAverageKernelsUniform
+
+@[expose] public section
 
 open Matrix NormedSpace Filter Topology Metric
 open scoped Matrix.Norms.L2Operator
@@ -65,7 +69,7 @@ theorem block_composite (h nl : ℕ) (μ : Fin 4) (nn : ℕ → ℕ) [∀ l, NeZ
   | succ l ih =>
     intro hl y hy hR
     have hll : l < nl := by omega
-    have hyl := lat_succ_le hy
+    have hyl := CoreLean.AxialStraightLattice.lat_le hy
     rw [hlam l hll y hy hR, blockAvg]
     have hpt : ∀ xp : Pts h, ofs (img h (base l) l y) (offP h xp) = img h (base l) l (y + Lz h ^ l • offP h xp) :=
       fun xp => img_add (base l) hyl _
@@ -231,7 +235,7 @@ theorem block_transports_bound (G : GaugeGroup N) (hG : IsClosed G.mats) (h : �
         rw [hεl]
         exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (hCn' μ) ha1) (norm_nonneg _)
       have hT := BlockAverageTransports.near_iso (hε0 l) hεle hiso hclose
-      have hih := ih hll.le (y + Lz h ^ l • offP h (p 0)) (lat_add_smul (lat_succ_le hy) _) (rg_site hR (p 0))
+      have hih := ih hll.le (y + Lz h ^ l • offP h (p 0)) (lat_add_smul (CoreLean.AxialStraightLattice.lat_le hy) _) (rg_site hR (p 0))
         (Fin.tail p)
       have hWdef : WB h nn base V (l + 1) y p =
           trans (moveC (U l) (A' l)) z₀ h (p 0) * WB h nn base V l (y + Lz h ^ l • offP h (p 0)) (Fin.tail p) := by
@@ -344,7 +348,7 @@ theorem relative_average_order_iv_vi (G : GaugeGroup N) (hG : IsClosed G.mats) (
     obtain ⟨Gp, hGp, hGpn⟩ := hgau _ (lat_add_smul hx _) q1
     rw [← img_unit (base nl) hx] at hGp
     have hU := (hUG nl).gauge ρ (img h (base nl) nl x)
-    have hA8 : ‖Complex.I • A'l‖ ≤ 1 / 4 := by rw [norm_I_smul']; linarith
+    have hA8 : ‖Complex.I • A'l‖ ≤ 1 / 4 := by rw [CoreLean.norm_I_smul]; linarith
     have hE : ‖exp (Complex.I • A'l)‖ ≤ 2 := by
       have := norm_exp_le' (Complex.I • A'l)
       have h2 : Real.exp ‖Complex.I • A'l‖ ≤ 2 := by

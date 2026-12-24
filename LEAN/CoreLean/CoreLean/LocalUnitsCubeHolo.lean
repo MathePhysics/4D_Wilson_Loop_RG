@@ -1,7 +1,11 @@
-import CoreLean.LocalUnitsCubeCov
-import CoreLean.SFDirichletAnalytic
-import CoreLean.SFLocalityOps
-import CoreLean.RetainedCubeSmallField
+module
+
+public import CoreLean.LocalUnitsCubeCov
+public import CoreLean.SFDirichletAnalytic
+public import CoreLean.SFLocalityOps
+public import CoreLean.RetainedCubeSmallField
+
+@[expose] public section
 
 /-! # `lem:local-units`(iii): the holomorphy of `G_□` and `(DPD^*)_□` at the pairs of `𝔔_u`
 

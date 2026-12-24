@@ -1,7 +1,11 @@
-import CoreLean.WalkVecConstrQ
-import CoreLean.WalkVecCurvSite
-import CoreLean.WalkAsLocal
-import CoreLean.SFHessComp
+module
+
+public import CoreLean.WalkVecConstrQ
+public import CoreLean.WalkVecCurvSite
+public import CoreLean.WalkAsLocal
+public import CoreLean.SFHessComp
+
+@[expose] public section
 
 /-! Regional inputs for the elliptic commutator in a wide Dirichlet domain. -/
 

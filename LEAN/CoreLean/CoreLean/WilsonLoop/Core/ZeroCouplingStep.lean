@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.Core.ZeroCoupling
+module
+
+public import CoreLean.WilsonLoop.Core.ZeroCoupling
+
+@[expose] public section
 
 /-!
 # `Z^{(j)}(U_{j+1}(e^{iB})) > 0` near `B = 0` — the data `e^{iB}` as a point of a step

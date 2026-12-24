@@ -1,4 +1,8 @@
-import CoreLean.CoverMoments
+module
+
+public import CoreLean.CoverMoments
+
+@[expose] public section
 
 /-! # The moments of degree at most two on a covering lattice
 

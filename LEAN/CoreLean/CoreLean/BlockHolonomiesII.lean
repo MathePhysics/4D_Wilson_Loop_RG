@@ -7,8 +7,12 @@
   corner `z`; `ladder`: the rung is moved along a path of `k` bonds by `k` moves, `[r_z] γ' ↦ γ [r_{z'}]` for the
   translate `γ'` of `γ`.
 -/
-import CoreLean.BlockHolonomies
-import CoreLean.BlockPaths
+module
+
+public import CoreLean.BlockHolonomies
+public import CoreLean.BlockPaths
+
+@[expose] public section
 
 open Matrix NormedSpace
 open scoped Matrix.Norms.L2Operator

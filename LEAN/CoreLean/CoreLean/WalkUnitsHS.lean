@@ -10,12 +10,16 @@ of the local sequence of a cube, with the trivial transports, to the given seque
   of the Hölder norm with the transports of `V^u` by `Σ_{z ∈ ptsQ} Ke^{-δd(y, z)}ν_z`, from the frame bounds for the
   sources supported in one block (block decomposition, `holderNorm_sum_le`, `holderNorm_gauge_unitary`).
 -/
-import CoreLean.WalkUnitsH3
-import CoreLean.HolderCube
-import CoreLean.WalkUnitsL2S
-import CoreLean.WalkUnitsS
-import CoreLean.SFBlockCount
-import CoreLean.SFGaugeTransfer
+module
+
+public import CoreLean.WalkUnitsH3
+public import CoreLean.HolderCube
+public import CoreLean.WalkUnitsL2S
+public import CoreLean.WalkUnitsS
+public import CoreLean.SFBlockCount
+public import CoreLean.SFGaugeTransfer
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

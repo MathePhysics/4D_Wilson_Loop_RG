@@ -1,4 +1,8 @@
-import CoreLean.WalkVectorDirichletHolderMixedUniform
+module
+
+public import CoreLean.WalkVectorDirichletHolderMixedUniform
+
+@[expose] public section
 
 /-! Uniform coefficients for the two one-sided Hölder estimates. -/
 

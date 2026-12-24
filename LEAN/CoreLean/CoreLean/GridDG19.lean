@@ -1,4 +1,10 @@
-import CoreLean.GridDG18
+module
+
+public import CoreLean.GridDG16
+public import CoreLean.GridDG17
+public import CoreLean.GridDG18
+
+@[expose] public section
 
 /-! # `lem:derived-grid-maps`, DG7c: supports equal to the image, and the data in `G`
 
@@ -28,14 +34,15 @@ include hW in
 /-- **A configuration on `τ(W)` equal to `U` at the corresponding bonds is the push-forward of `U`.** -/
 lemma eq_pushSupp (U : SupportedConfig G.T W N) (U' : SupportedConfig G.T' (G.τ.map '' W) N)
     (hU' : ∀ μ x, x ∈ bondsOf W μ →
-      supportedConfigValue G.T' (G.τ.map '' W) U' μ (G.τ.map x) = supportedConfigValue G.T W U μ x) :
+      supportedConfigValue G.T' (G.τ.map '' W) U' (G.τ.σ μ) (G.τ.map x) = supportedConfigValue G.T W U μ x) :
     U' = G.pushSupp hW U := by
   funext b'
   obtain ⟨⟨μ, y'⟩, hb'⟩ := b'
+  obtain ⟨μ, rfl⟩ := G.τ.σ.surjective μ
   obtain ⟨y, hy, rfl⟩ := G.bondsOf_pre hW hb'
   have h1 := hU' μ y hy
   unfold supportedConfigValue at h1
-  rw [dif_pos (show (μ, G.τ.map y) ∈ supportBondSet G.T' (G.τ.map '' W) from hb'),
+  rw [dif_pos (show (G.τ.σ μ, G.τ.map y) ∈ supportBondSet G.T' (G.τ.map '' W) from hb'),
     dif_pos (show (μ, y) ∈ supportBondSet G.T W from hy)] at h1
   rw [h1]
   exact (G.pushSupp_apply hW U hy).symm
@@ -68,7 +75,7 @@ theorem minimalField_iff' [NeZero N] {Gg : GaugeGroup N} (hG : Gg.LieInput)
     (ε : ℝ) (U : SupportedConfig G.T W N) {W' : Set (Site (SequenceAverages.N0 G.T'))}
     (hW' : G.τ.map '' W = W') (U' : SupportedConfig G.T' W' N)
     (hU' : ∀ μ x, x ∈ bondsOf W μ →
-      supportedConfigValue G.T' W' U' μ (G.τ.map x) = supportedConfigValue G.T W U μ x) :
+      supportedConfigValue G.T' W' U' (G.τ.σ μ) (G.τ.map x) = supportedConfigValue G.T W U μ x) :
     SupportedMinimalField (M) hG W ε V U ↔ SupportedMinimalField (M') hG W' ε V' U' := by
   subst hW'
   obtain rfl := G.eq_pushSupp hW U U' hU'
@@ -85,11 +92,23 @@ theorem axial_iff' [NeZero N]
     (U : SupportedConfig G.T W N) {W' : Set (Site (SequenceAverages.N0 G.T'))}
     (hW' : G.τ.map '' W = W') (hcol' : SupportCollar (A') W') (U' : SupportedConfig G.T' W' N)
     (hU' : ∀ μ x, x ∈ bondsOf W μ →
-      supportedConfigValue G.T' W' U' μ (G.τ.map x) = supportedConfigValue G.T W U μ x) :
+      supportedConfigValue G.T' W' U' (G.τ.σ μ) (G.τ.map x) = supportedConfigValue G.T W U μ x)
+    (hg : G.τ.σ = 1 ∨ AxGood (A) (supportedConfigValue (A) W U)) :
     IsAxialGauge (A) (supportedConfigValue (A) W U) ↔ IsAxialGauge (A') (supportedConfigValue (A') W' U') := by
   subst hW'
   obtain rfl := G.eq_pushSupp hW U U' hU'
-  exact G.axial_iff hm hm' hmc hmc' Z Z' hm₁ hW hΩ hΩX hmM hcol hcol' hRM hRM' hr U
+  exact G.axial_iff hm hm' hmc hmc' Z Z' hm₁ hW hΩ hΩX hmM hcol hcol' hRM hRM' hr U hg
+
+include hW hΩ hΩX in
+/-- **`regularField_iff` for a support `W' = τ(W)`.** -/
+theorem regularField_iff' [NeZero N] {Gg : GaugeGroup N} (hG : Gg.LieInput) (ε : ℝ) (U : SupportedConfig G.T W N)
+    {W' : Set (Site (SequenceAverages.N0 G.T'))} (hW' : G.τ.map '' W = W') (U' : SupportedConfig G.T' W' N)
+    (hU' : ∀ μ x, x ∈ bondsOf W μ →
+      supportedConfigValue G.T' W' U' (G.τ.σ μ) (G.τ.map x) = supportedConfigValue G.T W U μ x) :
+    SupportedRegularField (M) hG W U ε ↔ SupportedRegularField (M') hG W' U' ε := by
+  subst hW'
+  obtain rfl := G.eq_pushSupp hW U U' hU'
+  exact G.regularField_iff hm hm' hmc hmc' Z Z' hW hG hΩ hΩX U ε
 
 include hW hΩ hΩX hmM hsm hsm' in
 /-- **The data lie in `G` at every layer bond in one setting iff they do in the other.** -/
@@ -101,7 +120,7 @@ theorem data_mem_iff' [NeZero N] {Gg : GaugeGroup N}
     (U : SupportedConfig G.T W N) {W' : Set (Site (SequenceAverages.N0 G.T'))}
     (hW' : G.τ.map '' W = W') (hcol' : SupportCollar (A') W') (U' : SupportedConfig G.T' W' N)
     (hU' : ∀ μ x, x ∈ bondsOf W μ →
-      supportedConfigValue G.T' W' U' μ (G.τ.map x) = supportedConfigValue G.T W U μ x) :
+      supportedConfigValue G.T' W' U' (G.τ.σ μ) (G.τ.map x) = supportedConfigValue G.T W U μ x) :
     (∀ c : LBond (A), layerData (A) (supportedConfigValue (A) W U) c ∈ Gg.carrier) ↔
       (∀ c' : LBond (A'), layerData (A') (supportedConfigValue (A') W' U') c' ∈ Gg.carrier) := by
   subst hW'

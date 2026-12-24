@@ -1,4 +1,8 @@
-import CoreLean.CoverDecay
+module
+
+public import CoreLean.CoverDecay
+
+@[expose] public section
 
 /-! # The coefficients of the two polarisations
 

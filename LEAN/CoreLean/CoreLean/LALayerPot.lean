@@ -1,8 +1,11 @@
-import CoreLean.LAPairPot
-import CoreLean.LAPairStep
-import CoreLean.LAVIl
-import CoreLean.LAVIu
-import CoreLean.AA2b
+module
+
+public import CoreLean.AA2b
+public import CoreLean.LAPairStep
+public import CoreLean.LAConsKfCongr
+public import CoreLean.LAVIl
+
+@[expose] public section
 
 /-! # The potential of a pair in the layers of the step
 
@@ -224,7 +227,7 @@ theorem layerChoice_of_rep (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed 
       unfold cutForm formValue
       split_ifs with h
       · exact H.form_mem ⟨(μ, x), h⟩
-      · exact zero_mem_lieC hG)
+      · exact CoreLean.RetainedSmallField.SignedPerm.lieC_zero hG)
     (fun x hx => by
       have hx' : x ∈ fineSet 𝒢.S Y := hY1 ▸ hx
       rw [hgrad x hx', show (fun μ => cutForm 𝒢.S (tilde 𝒢.S 𝒢.side Y) A' μ x) = fun μ => A' μ x from

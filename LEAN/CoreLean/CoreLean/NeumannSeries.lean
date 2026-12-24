@@ -1,6 +1,10 @@
-import Mathlib.Analysis.Complex.Basic
-import Mathlib.Analysis.SpecificLimits.Normed
-import Mathlib.Analysis.Normed.Operator.Mul
+module
+
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Analysis.SpecificLimits.Normed
+public import Mathlib.Analysis.Normed.Operator.Mul
+
+@[expose] public section
 
 /-! The Neumann series `Σ_n Rⁿ` of a continuous linear operator of norm less than one, on a general
 complete space.

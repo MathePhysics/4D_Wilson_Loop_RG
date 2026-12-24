@@ -1,4 +1,8 @@
-import CoreLean.GridDom1
+module
+
+public import CoreLean.GridDom1
+
+@[expose] public section
 
 /-! # Admissibility is carried by a grid map
 
@@ -25,16 +29,17 @@ open Lattices WalkFamilies WalkBridge PartitionUnity WalkLocal
 
 variable {N : ℕ}
 
-/-- **A unit step in the image comes from a unit step**: `τ(z) = τ(x) + e_μ` with `x, z ∈ X` forces `z = x + e_μ`, both
+/-- **A unit step in the image comes from a unit step**: `τ(z) = τ(x) + e_{σ(μ)}` with `x, z ∈ X` forces `z = x + e_μ`, both
 tori of side at least `3`. -/
 theorem GridMap.pre_add_unit {S S' : SeqDom} {n : ℕ} {X : Set (Site (SequenceAverages.N0 S))} (τ : GridMap S S' n X)
     (hN : 3 ≤ SequenceAverages.N0 S) (hN' : 3 ≤ SequenceAverages.N0 S') {x z : Site (SequenceAverages.N0 S)}
-    (hx : x ∈ X) (hz : z ∈ X) (μ : Fin 4) (h : τ.map z = τ.map x + CoreLean.unit _ μ) :
+    (hx : x ∈ X) (hz : z ∈ X) (μ : Fin 4) (h : τ.map z = τ.map x + CoreLean.unit _ (τ.σ μ)) :
     z = x + CoreLean.unit _ μ := by
-  have hu : ∀ {m : ℕ}, 3 ≤ m → ∀ ν, ((CoreLean.unit m μ ν : ZMod m)).valMinAbs = if ν = μ then 1 else 0 := by
-    intro m hm ν
+  have hu : ∀ {m : ℕ}, 3 ≤ m → ∀ κ ν : Fin 4,
+      ((CoreLean.unit m κ ν : ZMod m)).valMinAbs = if ν = κ then 1 else 0 := by
+    intro m hm κ ν
     have : NeZero m := ⟨by omega⟩
-    by_cases hνμ : ν = μ
+    by_cases hνμ : ν = κ
     · subst hνμ
       simp only [CoreLean.unit, Pi.single_eq_same, ite_true]
       have : ((1 : ℤ) : ZMod m).valMinAbs = 1 := Blocks.valMinAbs_intCast (by omega) (by omega)
@@ -43,8 +48,9 @@ theorem GridMap.pre_add_unit {S S' : SeqDom} {n : ℕ} {X : Set (Site (SequenceA
   funext ν
   have hd := τ.valMinAbs_sub hz hx ν
   rw [h, Pi.add_apply, add_sub_cancel_left, hu hN'] at hd
+  simp only [EmbeddingLike.apply_eq_iff_eq] at hd
   have e : z ν - x ν = CoreLean.unit _ μ ν := by
-    rw [← ZMod.coe_valMinAbs (z ν - x ν), ← hd, ← hu hN ν, ZMod.coe_valMinAbs]
+    rw [← ZMod.coe_valMinAbs (z ν - x ν), ← hd, ← hu hN μ ν, ZMod.coe_valMinAbs]
   rw [Pi.add_apply, ← e]
   ring
 
@@ -60,6 +66,7 @@ lemma good_of {q : Cube G.T G.hM G.hR} (hq : (toDomainsDirichlet _ G.hM G.hR G.h
 /-- **The grid map as a correspondence** of `□̃^a ⊂ X` with `(τ□)̃^a`, for a good cube. -/
 def corrPull {q : Cube G.T G.hM G.hR} (hq : G.Good q) {a : ℕ} (hX : enl q a ⊆ G.X) :
     SiteCorr (S := G.T') (S' := G.T) (enl (G.cm q) a) (enl q a) where
+  σ := G.τ.σ
   ψ := G.τ.map
   maps := fun x hx => by
     have hlev := G.good_level hq
@@ -92,16 +99,20 @@ lemma pre_exists {q : Cube G.T G.hM G.hR} (hq : G.Good q) {a : ℕ} (hX : enl q 
 def corrPush {q : Cube G.T G.hM G.hR} (hq : G.Good q) {a : ℕ} (hX : enl q a ⊆ G.X)
     (hsm : 2 * (a + 1) * G.S.L ^ (G.mw + G.n) ≤ SequenceAverages.N0 G.T) :
     SiteCorr (S := G.T) (S' := G.T') (enl q a) (enl (G.cm q) a) where
+  σ := G.τ.σ.symm
   ψ := G.preMap q a
   maps := fun y hy => (G.preMap_spec (G.pre_exists hq hX hsm hy)).1
   unit_step := fun μ y hy hye => by
     obtain ⟨h1, h2⟩ := G.preMap_spec (G.pre_exists hq hX hsm hy)
     obtain ⟨h3, h4⟩ := G.preMap_spec (G.pre_exists hq hX hsm hye)
-    exact G.τ.pre_add_unit G.N3 G.N3' (hX h1) (hX h3) μ (by rw [h4, h2])
+    obtain ⟨κ, rfl⟩ := G.τ.σ.surjective μ
+    rw [Equiv.symm_apply_apply]
+    exact G.τ.pre_add_unit G.N3 G.N3' (hX h1) (hX h3) κ (by rw [h4, h2])
   vma := fun y y' hy hy' μ => by
     obtain ⟨h1, h2⟩ := G.preMap_spec (G.pre_exists hq hX hsm hy)
     obtain ⟨h3, h4⟩ := G.preMap_spec (G.pre_exists hq hX hsm hy')
-    rw [← G.τ.valMinAbs_sub (hX h3) (hX h1) μ, h2, h4]
+    obtain ⟨κ, rfl⟩ := G.τ.σ.surjective μ
+    rw [Equiv.symm_apply_apply, ← G.τ.valMinAbs_sub (hX h3) (hX h1) κ, h2, h4]
 
 lemma corrPush_map {q : Cube G.T G.hM G.hR} (hq : G.Good q) {a : ℕ} (hX : enl q a ⊆ G.X)
     (hsm : 2 * (a + 1) * G.S.L ^ (G.mw + G.n) ≤ SequenceAverages.N0 G.T) {y : Site (SequenceAverages.N0 G.T')}
@@ -111,46 +122,54 @@ lemma corrPush_map {q : Cube G.T G.hM G.hR} (hq : G.Good q) {a : ℕ} (hX : enl 
 /-- **The transport agrees with the pull-back along the inverse** on `(τ□)̃^a`, for `□̃^a ⊂ Y ⊂ X`. -/
 theorem eqOn_comap_push {q : Cube G.T G.hM G.hR} (hq : G.Good q) {a : ℕ} {Y : Set (Site (SequenceAverages.N0 G.T))}
     (hY : Y ⊆ G.X) (haY : enl q a ⊆ Y) (hsm : 2 * (a + 1) * G.S.L ^ (G.mw + G.n) ≤ SequenceAverages.N0 G.T)
-    {Φ : Quad G.T N} {Φ' : Quad G.T' N} (hE : Φ'.EqOn (G.τ.transportQuad Y Φ) (G.τ.map '' Y)) :
-    Φ'.EqOn (Φ.comap (G.corrPush hq (haY.trans hY) hsm).ψ) (enl (G.cm q) a) := by
+    {Φ : Quad G.T N} {Φ' : Quad G.T' N} (hE : G.τ.QuadCorr Y Φ Φ') :
+    Φ'.EqOn (Φ.comap (G.corrPush hq (haY.trans hY) hsm).σ (G.corrPush hq (haY.trans hY) hsm).ψ) (enl (G.cm q) a) := by
   set C := G.corrPush hq (haY.trans hY) hsm
   have hmem : ∀ y ∈ enl (G.cm q) a, y ∈ G.τ.map '' Y := fun y hy =>
     ⟨C.ψ y, haY (C.maps y hy), G.corrPush_map hq (haY.trans hY) hsm hy⟩
   have hval : ∀ y ∈ enl (G.cm q) a, _ := fun y hy =>
     G.τ.transportQuad_map (Y := Y) Φ (haY (C.maps y hy)) (hY (haY (C.maps y hy)))
-  obtain ⟨h1, h2, h3⟩ := hE
+  obtain ⟨⟨h1, h2, h3⟩, -⟩ := hE
   refine ⟨fun y hy => ?_, fun μ y hy hye => ?_, fun μ ν y hy h1' h2' h3' => ?_⟩
   · rw [h1 y (hmem y hy)]
     have := (hval y hy).2.2.1
     rw [G.corrPush_map hq (haY.trans hY) hsm hy] at this
     exact this
-  · obtain ⟨e1, e2⟩ := h2 μ y (hmem y hy) (hmem _ hye)
+  · obtain ⟨κ, rfl⟩ := G.τ.σ.surjective μ
+    obtain ⟨e1, e2⟩ := h2 (G.τ.σ κ) y (hmem y hy) (hmem _ hye)
+    have hs : C.σ (G.τ.σ κ) = κ := G.τ.σ.symm_apply_apply κ
     have hv := hval y hy
     rw [G.corrPush_map hq (haY.trans hY) hsm hy] at hv
-    exact ⟨e1.trans (hv.1 μ), e2.trans (hv.2.2.2 μ)⟩
-  · have hv := hval y hy
+    exact ⟨(e1.trans (hv.1 κ)).trans (congrArg (fun i => Φ.U i (C.ψ y)) hs.symm),
+      (e2.trans (hv.2.2.2 κ)).trans (congrArg (fun i => Φ.p i (C.ψ y)) hs.symm)⟩
+  · obtain ⟨κ, rfl⟩ := G.τ.σ.surjective μ
+    obtain ⟨ι, rfl⟩ := G.τ.σ.surjective ν
+    have hs : C.σ (G.τ.σ κ) = κ := G.τ.σ.symm_apply_apply κ
+    have hs' : C.σ (G.τ.σ ι) = ι := G.τ.σ.symm_apply_apply ι
+    have hv := hval y hy
     rw [G.corrPush_map hq (haY.trans hY) hsm hy] at hv
-    exact (h3 μ ν y (hmem y hy) (hmem _ h1') (hmem _ h2') (hmem _ h3')).trans (hv.2.1 μ ν)
+    exact ((h3 _ _ y (hmem y hy) (hmem _ h1') (hmem _ h2') (hmem _ h3')).trans (hv.2.1 κ ι)).trans
+      (congrArg₂ (fun i j => Φ.K i j (C.ψ y)) hs.symm hs'.symm)
 
 /-- **The quadruple agrees with the pull-back of the transport along the grid map** on `□̃^a ⊂ Y ⊂ X`. -/
 theorem eqOn_comap_pull {q : Cube G.T G.hM G.hR} (hq : G.Good q) {a : ℕ} {Y : Set (Site (SequenceAverages.N0 G.T))}
     (hY : Y ⊆ G.X) (haY : enl q a ⊆ Y) {Φ : Quad G.T N} {Φ' : Quad G.T' N}
-    (hE : Φ'.EqOn (G.τ.transportQuad Y Φ) (G.τ.map '' Y)) :
-    Φ.EqOn (Φ'.comap (G.corrPull hq (haY.trans hY)).ψ) (enl q a) := by
-  obtain ⟨h1, h2, h3⟩ := hE
+    (hE : G.τ.QuadCorr Y Φ Φ') :
+    Φ.EqOn (Φ'.comap (G.corrPull hq (haY.trans hY)).σ (G.corrPull hq (haY.trans hY)).ψ) (enl q a) := by
+  obtain ⟨⟨h1, h2, h3⟩, -⟩ := hE
   have hm : ∀ x ∈ enl q a, G.τ.map x ∈ G.τ.map '' Y := fun x hx => ⟨x, haY hx, rfl⟩
   have hstep : ∀ μ x, x ∈ enl q a → x + CoreLean.unit _ μ ∈ enl q a →
-      G.τ.map (x + CoreLean.unit _ μ) = G.τ.map x + CoreLean.unit _ μ :=
+      G.τ.map (x + CoreLean.unit _ μ) = G.τ.map x + CoreLean.unit _ (G.τ.σ μ) :=
     fun μ x hx hxe => G.τ.map_add_unit G.N3 G.N3' μ (hY (haY hx)) (hY (haY hxe))
   refine ⟨fun x hx => ?_, fun μ x hx hxe => ?_, fun μ ν x hx h1' h2' h3' => ?_⟩
   · exact ((G.τ.transportQuad_map Φ (haY hx) (hY (haY hx))).2.2.1.symm.trans (h1 _ (hm x hx)).symm)
-  · have e := h2 μ (G.τ.map x) (hm x hx) (by rw [← hstep μ x hx hxe]; exact hm _ hxe)
+  · have e := h2 (G.τ.σ μ) (G.τ.map x) (hm x hx) (by rw [← hstep μ x hx hxe]; exact hm _ hxe)
     have hv := G.τ.transportQuad_map Φ (haY hx) (hY (haY hx))
     exact ⟨(hv.1 μ).symm.trans e.1.symm, (hv.2.2.2 μ).symm.trans e.2.symm⟩
   · have e2 : G.τ.map (x + CoreLean.unit _ μ + CoreLean.unit _ ν) =
-        G.τ.map x + CoreLean.unit _ μ + CoreLean.unit _ ν := by
+        G.τ.map x + CoreLean.unit _ (G.τ.σ μ) + CoreLean.unit _ (G.τ.σ ν) := by
       rw [hstep ν _ h1' h3', hstep μ x hx h1']
-    have e := h3 μ ν (G.τ.map x) (hm x hx) (by rw [← hstep μ x hx h1']; exact hm _ h1')
+    have e := h3 (G.τ.σ μ) (G.τ.σ ν) (G.τ.map x) (hm x hx) (by rw [← hstep μ x hx h1']; exact hm _ h1')
       (by rw [← hstep ν x hx h2']; exact hm _ h2') (by rw [← e2]; exact hm _ h3')
     have hv := G.τ.transportQuad_map Φ (haY hx) (hY (haY hx))
     exact (hv.2.1 μ ν).symm.trans e.symm
@@ -216,7 +235,7 @@ theorem admissible_push {𝔔 : DomFamily (S := G.T) (hM := G.hM) (hR := G.hR) (
     {Y : Set (Site (SequenceAverages.N0 G.T))} (hY : Y ⊆ G.X)
     (hsm : 2 * (RW + 9 + 1) * G.S.L ^ (G.mw + G.n) ≤ SequenceAverages.N0 G.T)
     (hsm' : 2 * (RW + 9 + 1) * G.S.L ^ (G.mw + G.n) < SequenceAverages.N0 G.T') {Φ : Quad G.T N} {Φ' : Quad G.T' N}
-    (hΦ : WalkFamilies.Admissible G.hD RW 𝔔 Y Φ) (hE : Φ'.EqOn (G.τ.transportQuad Y Φ) (G.τ.map '' Y)) :
+    (hΦ : WalkFamilies.Admissible G.hD RW 𝔔 Y Φ) (hE : G.τ.QuadCorr Y Φ Φ') :
     WalkFamilies.Admissible G.hD' RW 𝔔' (G.τ.map '' Y) Φ' := by
   intro q' r hq' hr hsub'
   have hP := Nat.one_le_pow (G.mw + G.n) G.S.L G.S.Lpos
@@ -236,7 +255,7 @@ theorem admissible_pull {𝔔 : DomFamily (S := G.T) (hM := G.hM) (hR := G.hR) (
     {Y : Set (Site (SequenceAverages.N0 G.T))} (hY : Y ⊆ G.X)
     (hsm : 2 * (RW + 9 + 1) * G.S.L ^ (G.mw + G.n) ≤ SequenceAverages.N0 G.T) {Φ : Quad G.T N} {Φ' : Quad G.T' N}
     (hΦ' : WalkFamilies.Admissible G.hD' RW 𝔔' (G.τ.map '' Y) Φ')
-    (hE : Φ'.EqOn (G.τ.transportQuad Y Φ) (G.τ.map '' Y)) : WalkFamilies.Admissible G.hD RW 𝔔 Y Φ := by
+    (hE : G.τ.QuadCorr Y Φ Φ') : WalkFamilies.Admissible G.hD RW 𝔔 Y Φ := by
   intro q r hq hr hsub
   have hsa : 2 * (r + 9 + 1) * G.S.L ^ (G.mw + G.n) ≤ SequenceAverages.N0 G.T :=
     le_trans (Nat.mul_le_mul_right _ (by omega)) hsm

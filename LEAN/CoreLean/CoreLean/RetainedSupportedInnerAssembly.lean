@@ -1,5 +1,9 @@
-import CoreLean.RetainedSupportedInnerResponse
-import CoreLean.RetainedSupportedInnerCurrent
+module
+
+public import CoreLean.RetainedSupportedInnerResponse
+public import CoreLean.RetainedSupportedInnerCurrent
+
+@[expose] public section
 
 /-! The complex part of the background theorem on the actual inner support. -/
 

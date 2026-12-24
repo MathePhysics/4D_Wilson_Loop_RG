@@ -1,4 +1,8 @@
-import CoreLean.RetainedMinimalOrbitComparison
+module
+
+public import CoreLean.RetainedMinimalOrbitComparison
+
+@[expose] public section
 
 /-! # `thm:minimiser`(ii): the minimal configurations are critical (the final truncation)
 

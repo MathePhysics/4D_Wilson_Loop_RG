@@ -1,4 +1,8 @@
-import CoreLean.PWDefs
+module
+
+public import CoreLean.PWDefs
+
+@[expose] public section
 
 /-! # The statement of `lem:projection-walks` at `Ω_D = 𝕋`
 

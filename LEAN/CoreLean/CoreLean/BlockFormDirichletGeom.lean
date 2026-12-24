@@ -7,9 +7,13 @@ they lie in `Ω_{j-1} ⊂ Ω_1`, and for `j = 1` in `Ω_D` by the hypothesis"), 
   in `Ω_{j-1}`, `j ≥ 1`), `a_j` increasing, and `Ω_D` containing the points within `2a_1` of `Ω_1`: every point within `2a_j`
   of a point of `Ω_j`, `j ≥ 1`, lies in `Ω_D`.
 -/
-import CoreLean.FunctionField3
-import CoreLean.LayerBonds2
-import Mathlib.Topology.MetricSpace.Pseudo.Defs
+module
+
+public import CoreLean.FunctionField3
+public import CoreLean.LayerBonds2
+public import Mathlib.Topology.MetricSpace.Pseudo.Defs
+
+@[expose] public section
 
 noncomputable section
 

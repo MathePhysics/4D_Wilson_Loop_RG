@@ -1,5 +1,9 @@
-import CoreLean.WalkW1Bound
-import CoreLean.KindsBlockNorm0
+module
+
+public import CoreLean.WalkW1Bound
+public import CoreLean.KindsBlockNorm0
+
+@[expose] public section
 
 /-! # The supports of the walk terms of `G′`
 
@@ -39,20 +43,13 @@ lemma walkTerm_eq_first_mul {R : Type*} [Ring R] {D : Type*} (Δ : R) (h G : D �
     WalksG.walkTerm Δ h G q l = h q * (G q * h q * (l.map fun r => WalksG.Kp Δ (h r) * G r * h r).prod) := by
   simp only [WalksG.walkTerm, mul_assoc]
 
-/-- `lastCube q l` is the last cube of `q :: l`. -/
-lemma lastCube_eq_getLast' {Q : Type*} : ∀ (q : Q) (l : List Q),
-    WalksG.lastCube q l = (q :: l).getLast (List.cons_ne_nil q l)
-  | _, [] => rfl
-  | _, a :: l => by
-      rw [WalksG.lastCube, lastCube_eq_getLast' a l, List.getLast_cons (List.cons_ne_nil a l)]
-
 variable {N : ℕ} {S : SeqDom} {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R}
 
 /-- **The last cube of the walk of an index.** -/
 lemma scalarWalk_last {hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))} {RW : ℕ}
     (q : Cube S hM hR) (l : List (Cube S hM hR)) (hq) (hc) :
     (scalarWalk hD RW (wideDom_univ S) q l hq hc).last = (WalksG.lastCube q l, 0) := by
-  simp only [RWalk.last, scalarWalk, lastCube_eq_getLast', List.getLast_map]
+  simp only [RWalk.last, scalarWalk, CoreLean.WalkLocal.lastCube_eq_getLast, List.getLast_map]
 
 /-- **The first cube of the walk of an index.** -/
 lemma scalarWalk_first {hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))} {RW : ℕ}

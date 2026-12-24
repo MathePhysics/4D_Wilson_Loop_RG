@@ -1,5 +1,9 @@
-import CoreLean.RetainedBackgroundConstraintDerivative
-import CoreLean.RetainedTripleOperators
+module
+
+public import CoreLean.RetainedBackgroundConstraintDerivative
+public import CoreLean.RetainedTripleOperators
+
+@[expose] public section
 
 /-! Attach the checked weighted triple response to the physical
 background solution under equality of the two reconstructions. -/

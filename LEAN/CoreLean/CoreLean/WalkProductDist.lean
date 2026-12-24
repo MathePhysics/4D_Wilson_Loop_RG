@@ -1,7 +1,11 @@
-import CoreLean.WalkLemmaStatements
-import CoreLean.WalkProduct
-import CoreLean.WalkSmallSite
-import CoreLean.WalkHloc
+module
+
+public import CoreLean.WalkLemmaStatements
+public import CoreLean.WalkProduct
+public import CoreLean.WalkSmallSite
+public import CoreLean.WalkHloc
+
+@[expose] public section
 
 /-! # The distance `d_ω` of a walk and the composed walk
 

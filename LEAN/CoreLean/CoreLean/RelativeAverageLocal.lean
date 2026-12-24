@@ -9,8 +9,12 @@ with both ends in `B(y)`.
   `𝓜_𝐔(A)(c)` depends only on the bonds with both ends in `B(c₋) ∪ B(c₊)` (`bp_of_bm_plus`: `B(c₊)` lies in the
   region `Bp` of the bond).
 -/
-import CoreLean.RelativeAverageHolo
-import CoreLean.AverageLocality
+module
+
+public import CoreLean.RelativeAverageHolo
+public import CoreLean.AverageLocality
+
+@[expose] public section
 
 open Matrix NormedSpace
 

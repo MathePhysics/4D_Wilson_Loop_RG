@@ -1,4 +1,8 @@
-import CoreLean.UnitFormHolo
+module
+
+public import CoreLean.UnitFormHolo
+
+@[expose] public section
 
 /-! # The configuration `Mⁿ(P(p))` near a bond is a move of a gauge field
 
@@ -110,7 +114,7 @@ theorem moved_frame_small [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) 
     rw [hloc, e, hWd, gExt_eq hG]
   have hXs : ∀ ν z, blockN S n z ⊆ Q → blockN S n (z + unit _ ν) ⊆ Q →
       ‖Complex.I • X0 ν z‖ < Real.log 2 := fun ν z h1 h2 => by
-    rw [norm_I_smul']
+    rw [CoreLean.norm_I_smul]
     linarith [(hdec ν z h1 h2).2.1, Real.log_two_gt_d9]
   have hratio : ∀ ν z, blockN S n z ⊆ Q → blockN S n (z + unit _ ν) ⊆ Q →
       ((Vq (hS S) S.mT S.k (P p₀) n ν z : GLN) : Mat) * (((W ν z)⁻¹ : GLN) : Mat) =

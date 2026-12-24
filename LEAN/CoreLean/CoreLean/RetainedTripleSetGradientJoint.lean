@@ -1,5 +1,9 @@
-import CoreLean.RetainedTripleSetGradientSource
-import CoreLean.RetainedTripleGradientJoint
+module
+
+public import CoreLean.RetainedTripleSetGradientSource
+public import CoreLean.RetainedTripleGradientJoint
+
+@[expose] public section
 
 /-! Joint analytic dependence using only the local pair data. -/
 

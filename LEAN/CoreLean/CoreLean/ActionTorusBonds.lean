@@ -1,5 +1,9 @@
-import CoreLean.ActionTorus
-import CoreLean.PolarisationKernel
+module
+
+public import CoreLean.ActionTorus
+public import CoreLean.PolarisationKernel
+
+@[expose] public section
 
 /-! # The bonds of the layer of the zone in the coordinates of `MomentumTorus`
 

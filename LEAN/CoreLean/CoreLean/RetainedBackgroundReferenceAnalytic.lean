@@ -1,5 +1,9 @@
-import CoreLean.RetainedBackgroundLayerAnalytic
-import CoreLean.RetainedComplexCurrentProof
+module
+
+public import CoreLean.RetainedBackgroundLayerAnalytic
+public import CoreLean.RetainedComplexCurrentProof
+
+@[expose] public section
 
 /-! The analytic and current charts at the same physical background. -/
 namespace CoreLean.RetainedVariational
@@ -57,7 +61,7 @@ theorem retained_background_reference_analytic (hG : G.LieInput) (hGc : IsClosed
     intro i k x hx
     by_cases hik : i = k
     · subst k
-      rw [plaq_self, Units.val_one, sub_self, hs_zero']
+      rw [plaq_self, Units.val_one, sub_self, CoreLean.SupportCont.hs_zero]
       positivity
     · exact (hReg.2 j hj).1 i k x hik hx
   refine ⟨?_,?_⟩

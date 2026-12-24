@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.Core.Density
+module
+
+public import CoreLean.WilsonLoop.Core.Density
+
+@[expose] public section
 
 /-!
 # The exponent of a term of a density at a configuration

@@ -1,4 +1,8 @@
-import CoreLean.ParamFieldD
+module
+
+public import CoreLean.ParamFieldD
+
+@[expose] public section
 
 /-!
 # `prop:parameter-field`: the conclusions of `prop:triple-set` along a family

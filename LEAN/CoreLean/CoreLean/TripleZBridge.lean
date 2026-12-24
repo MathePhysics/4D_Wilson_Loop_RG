@@ -1,7 +1,11 @@
-import CoreLean.ParamFieldT
-import CoreLean.RetainedBackgroundLinearisingAgreement
-import CoreLean.RetainedBackgroundTripleOperators
-import CoreLean.RetainedDivergenceFixedFieldNorm
+module
+
+public import CoreLean.ParamFieldT
+public import CoreLean.RetainedBackgroundLinearisingAgreement
+public import CoreLean.RetainedBackgroundTripleOperators
+public import CoreLean.RetainedDivergenceFixedFieldNorm
+
+@[expose] public section
 
 /-! # `lem:remainder-local`(i), RL3-3: the function of a triple on a set with all rows is the critical solution
 

@@ -1,4 +1,8 @@
-import CoreLean.RetainedFluctuationPropagatorSecondCorrectionCutoff
+module
+
+public import CoreLean.RetainedFluctuationPropagatorSecondCorrectionCutoff
+
+@[expose] public section
 
 /-! The projected quadratic correction on an input with only a controlled gauge gradient. -/
 

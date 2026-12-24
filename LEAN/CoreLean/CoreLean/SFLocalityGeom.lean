@@ -9,8 +9,12 @@ wide `Ω_D`.
 * `PD`, `memD_detB`, `memD_QB`;
 * `coneB_QB`, `coneP_detB`.
 -/
-import CoreLean.SFLocality
-import CoreLean.SFAssemblyLoc
+module
+
+public import CoreLean.SFLocality
+public import CoreLean.SFAssemblyLoc
+
+@[expose] public section
 
 open Finset Matrix
 open scoped Matrix.Norms.L2Operator

@@ -1,9 +1,13 @@
-import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
-import Mathlib.Topology.Algebra.Group.ClosedSubgroup
-import Mathlib.Topology.Algebra.Group.Units
-import Mathlib.Topology.Algebra.Star
-import Mathlib.Topology.ContinuousMap.Algebra
-import Mathlib.Topology.Instances.Matrix
+module
+
+public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+public import Mathlib.Topology.Algebra.Group.ClosedSubgroup
+public import Mathlib.Topology.Algebra.Group.Units
+public import Mathlib.Topology.Algebra.Star
+public import Mathlib.Topology.ContinuousMap.Algebra
+public import Mathlib.Topology.Instances.Matrix
+
+@[expose] public section
 
 /-!
 # Regular functions on the general linear group and the Zariski closure of a subgroup

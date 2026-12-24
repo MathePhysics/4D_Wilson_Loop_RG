@@ -1,5 +1,9 @@
-import CoreLean.WalkDirichletScalarSourceDiff
-import CoreLean.WalkDirichletProjectionDiff
+module
+
+public import CoreLean.WalkDirichletScalarSourceDiff
+public import CoreLean.WalkDirichletProjectionDiff
+
+@[expose] public section
 
 /-! Block bounds on the retained projection of the given sequence. -/
 

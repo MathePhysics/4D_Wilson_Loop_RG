@@ -1,5 +1,9 @@
-import CoreLean.RetainedWalkUnitsMixedResponse
-import CoreLean.VecWalkUnits
+module
+
+public import CoreLean.RetainedWalkUnitsMixedResponse
+public import CoreLean.VecWalkUnits
+
+@[expose] public section
 
 /-! Profiles of the Green response to the cut off signed source. -/
 

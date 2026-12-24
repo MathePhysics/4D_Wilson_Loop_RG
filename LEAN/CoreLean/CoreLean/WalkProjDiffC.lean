@@ -10,8 +10,12 @@ fine model, `lem:composition` of the block bound of `C` with `rho1_BB` and `rho2
 
 * `CB_neg`; `C_diff_parts`.
 -/
-import CoreLean.WalkProjDiffRho
-import CoreLean.WalkBlockInvParts
+module
+
+public import CoreLean.WalkProjDiffRho
+public import CoreLean.WalkBlockInvParts
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

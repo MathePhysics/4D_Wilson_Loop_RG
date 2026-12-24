@@ -1,6 +1,10 @@
-import CoreLean.WalkBlockDirichletAssembly
-import CoreLean.WalkDirichletScalarSquare
-import CoreLean.WalkRCFar
+module
+
+public import CoreLean.WalkBlockDirichletAssembly
+public import CoreLean.WalkDirichletScalarSquare
+public import CoreLean.WalkRCFar
+
+@[expose] public section
 
 /-! Block kernel estimates and the separated part of the Dirichlet remainder. -/
 

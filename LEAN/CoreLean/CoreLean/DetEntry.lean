@@ -1,6 +1,10 @@
-import CoreLean.DetDefs
-import CoreLean.KindSeminorm
-import CoreLean.JacF
+module
+
+public import CoreLean.DetDefs
+public import CoreLean.KindSeminorm
+public import CoreLean.JacF
+
+@[expose] public section
 
 /-!
 # `lem:determinant-polymers`: the diagonal entry of `𝓛_b(s)`

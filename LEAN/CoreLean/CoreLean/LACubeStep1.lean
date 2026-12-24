@@ -1,6 +1,12 @@
-import CoreLean.LAGeom3
-import CoreLean.P3B12
-import CoreLean.P3S1
+module
+
+public import CoreLean.P3B12
+public import CoreLean.P3S1
+public import CoreLean.LAConsMapK3
+public import CoreLean.LACubeH
+public import CoreLean.LAGeom3
+
+@[expose] public section
 
 /-! # The forms `𝔥` of corresponding cubes of the step, with the hypotheses discharged
 
@@ -196,6 +202,8 @@ variable (hmM : G.S'.mM = G.S.mM)
 
 /-- `n + 1 ≤ k'`. -/
 lemma hjk' : G.n + 1 ≤ G.S'.k := by have := G.hjk; rw [G.hk]; exact this
+
+variable [G.DirFixed]
 
 include hmM hvd hdN hdN' h10 h10' in
 /-- **The forms `𝔥` of the charts of corresponding cubes of the step correspond** (see the module documentation). -/

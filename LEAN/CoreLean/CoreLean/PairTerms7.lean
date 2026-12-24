@@ -1,8 +1,12 @@
-import CoreLean.PairTerms5
-import CoreLean.PairTerms6
-import CoreLean.RemCountTerms
-import CoreLean.LADomGauge
-import CoreLean.LAGaugeJ
+module
+
+public import CoreLean.PairTerms6
+public import CoreLean.RemCountTerms
+public import CoreLean.PairTerms5
+public import CoreLean.LADomGauge
+public import CoreLean.LAGaugeJ
+
+@[expose] public section
 
 /-! # `lem:pair-terms`(ii): the functions `𝖤^d(X; ·)` and `𝖹(X; ·)`, their bounds and their invariance
 
@@ -188,7 +192,7 @@ theorem EdPair_gauge (hGc : IsClosed G.mats) (hconn : IsConnected (G.carrier : S
   · exact pairConfig_gaugePair P.S q w (c := (ν, y)) ⟨(P.mem_cen_union hZc).1 hy, (P.mem_cen_union hZc).1 hy'⟩
   · replace hx := P.interior_cen hZc hx
     have hJg : (C.r.q1.gauge w).J μ x = Ad (w x) (C.r.q1.J μ x) :=
-      congrFun (congrFun (quad_J_gauge C.r.q1 w) μ) x
+      congrFun (congrFun (CoreLean.WalkFamilies.J_gauge C.r.q1 w) μ) x
     rw [C'.r.q1_J μ x hx, hJg, C.r.q1_J μ x hx]
     have hb : (μ, x) ∈ supportBondSet P.S (fineSet P.S X) := hx.1
     show (if h : (μ, x) ∈ supportBondSet P.S (fineSet P.S X) then AdF1 w (formValue P.S X q.2) μ x else 0) =

@@ -8,7 +8,11 @@ model (`a₀ = 1`) satisfies the hypothesis `hFu` of `prop:sf-bounds`:
 * `pow_sc_le`: `a_{j(z)} ≤ a_{j(x')}Le^{(log L/RM)d(z, x')}` (`lem:distance`(ii));
 * `hFu_G`: the bound.
 -/
-import CoreLean.SFVectorH1
+module
+
+public import CoreLean.SFVectorH1
+
+@[expose] public section
 
 open Finset Matrix
 open scoped Matrix.Norms.L2Operator

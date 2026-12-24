@@ -1,5 +1,9 @@
-import CoreLean.PairDirichletLevelData
-import CoreLean.PropagatorsCorAnalyticWide
+module
+
+public import CoreLean.PairDirichletLevelData
+public import CoreLean.PropagatorsCorAnalyticWide
+
+@[expose] public section
 
 /-! The analytic averaging and Green operators on the background disc. -/
 

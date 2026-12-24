@@ -1,5 +1,9 @@
-import Mathlib.Analysis.Normed.Module.PiTensorProduct.ProjectiveSeminorm
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.PiTensorProduct.Sigma
+module
+
+public import Mathlib.Analysis.Normed.Module.PiTensorProduct.ProjectiveSeminorm
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.PiTensorProduct.Sigma
+
+@[expose] public section
 
 /-!
 # The projective norm under reindexing and regrouping

@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Group.List
-import CoreLean.WilsonLoop.RGConstruction
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Group.List
+public import CoreLean.WilsonLoop.RGConstruction
+
+@[expose] public section
 
 /-!
 # The size of the normalisation

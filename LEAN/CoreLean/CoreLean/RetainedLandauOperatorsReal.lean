@@ -1,5 +1,9 @@
-import CoreLean.RetainedLandauOperatorsPolarised
-import CoreLean.BlockFormDirichletStar
+module
+
+public import CoreLean.RetainedLandauOperatorsPolarised
+public import CoreLean.BlockFormDirichletStar
+
+@[expose] public section
 
 /-! Reality of the first Landau correction at a gauge field. -/
 

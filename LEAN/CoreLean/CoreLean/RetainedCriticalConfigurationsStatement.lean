@@ -1,6 +1,10 @@
-import CoreLean.RetainedDivergenceFixedPointStatement
-import CoreLean.RetainedVariationalProblem
-import CoreLean.RetainedRealPreimageStatement
+module
+
+public import CoreLean.RetainedDivergenceFixedPointStatement
+public import CoreLean.RetainedVariationalProblem
+public import CoreLean.RetainedRealPreimageStatement
+
+@[expose] public section
 
 /-! The two physical critical configurations on the whole torus. -/
 

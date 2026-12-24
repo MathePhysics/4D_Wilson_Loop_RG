@@ -1,6 +1,10 @@
-import CoreLean.RemBprimeLocal
-import CoreLean.UnitFormLocal
-import CoreLean.US8e
+module
+
+public import CoreLean.RemBprimeLocal
+public import CoreLean.UnitFormLocal
+public import CoreLean.US8e
+
+@[expose] public section
 
 /-! # The locality of `B'` in the fine configuration and in `B̃`
 

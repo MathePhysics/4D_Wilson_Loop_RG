@@ -1,4 +1,8 @@
-import CoreLean.US15d2
+module
+
+public import CoreLean.US15d2
+
+@[expose] public section
 
 /-! # `lem:unit-second-entry`, US15e1: the inputs from `lem:minimiser-walks` on one walk sequence
 

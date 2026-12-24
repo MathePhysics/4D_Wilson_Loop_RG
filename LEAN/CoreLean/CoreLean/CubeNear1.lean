@@ -1,5 +1,9 @@
-import CoreLean.CubeReal3
-import CoreLean.BoxTermsAct3
+module
+
+public import CoreLean.CubeReal3
+public import CoreLean.BoxTermsAct3
+
+@[expose] public section
 
 /-! # `lem:cube-terms`(iii): the integrand of the term of the near function
 

@@ -1,6 +1,10 @@
-import CoreLean.UnitInverseIV5
-import CoreLean.BlockInverseIV
-import CoreLean.PresLieInv
+module
+
+public import CoreLean.UnitInverseIV5
+public import CoreLean.BlockInverseIV
+public import CoreLean.PresLieInv
+
+@[expose] public section
 
 /-! # `lem:unit-inverse-walks`(iii), (iv): `lem:parametrix-walks` for the family `𝒜`
 
@@ -181,12 +185,12 @@ theorem unit_inverse_par_walks (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R)
     refine ⟨h'.1, h'.2, fun hc => ?_⟩
     by_cases hq : (toDomainsDirichlet S hM hR hD).InD sq
     · exact hWDir_zero_of_not_mem0 hD (fun h0 => hc (mem_SsqU hD hq h0))
-    · exact hWDir_zero_of_not_InD hD hq _
+    · exact CoreLean.WalkFamilies.hWDir_eq_zero hD hq _
   have hsum : ∀ c ∈ (Set.univ : Set (LBond S)), ∑ sq ∈ Finset.univ.filter
       (fun sq => (toDomainsDirichlet S hM hR hD).InD sq), hbar sq c ^ 2 = 1 := fun c _ => by
     rw [Finset.sum_filter_of_ne (fun sq _ h => by
       by_contra hq
-      exact h (by simp only [hbar, hWDir_zero_of_not_InD hD hq]; ring))]
+      exact h (by simp only [hbar, CoreLean.WalkFamilies.hWDir_eq_zero hD hq]; ring))]
     exact hWDir_sum S hM hR hD (Set.mem_univ _)
   have hsum' : ∀ c ∈ (Set.univ : Set (LBond S)), ∑ d : {sq : Cube S hM hR // (toDomainsDirichlet S hM hR hD).InD sq},
       hbar d.1 c ^ 2 = 1 := fun c hc =>

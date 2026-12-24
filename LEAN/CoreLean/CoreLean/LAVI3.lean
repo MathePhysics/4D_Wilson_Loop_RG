@@ -1,6 +1,9 @@
-import CoreLean.LAIII40
-import CoreLean.LAIII25
-import CoreLean.LAIIFC9
+module
+
+public import CoreLean.LAIII40
+public import CoreLean.LAIII25
+
+@[expose] public section
 
 /-! # `prop:localised-action`(vi): the constituents of the third kind at the critical pair in the layers
 

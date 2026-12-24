@@ -1,7 +1,11 @@
-import CoreLean.WalkAS3
-import CoreLean.WalkAS4
-import CoreLean.WalkW2Local
-import CoreLean.WalkW3
+module
+
+public import CoreLean.WalkAS3
+public import CoreLean.WalkAS4
+public import CoreLean.WalkW2Local
+public import CoreLean.WalkW3
+
+@[expose] public section
 
 /-! # The walks of `G'` form a family (the first statement of `lem:scalar-walk-expansion`, (W1)–(W3))
 
@@ -30,7 +34,7 @@ lemma lastCube_inD {ΩD : Set (Tor (ellT S.L S.mT))} {hD : GridDirichlet S hM hR
     (l : List (Cube S hM hR)) (hq : (toDomainsDirichlet S hM hR hD).InD q)
     (hc : List.IsChain (scalarDirichletAdjacent hM hR hD) (q :: l)) :
     (toDomainsDirichlet S hM hR hD).InD (WalksG.lastCube q l) :=
-  chain_forall (fun a b h => h.2.1) hq hc _ (by rw [lastCube_eq_getLast']; exact List.getLast_mem _)
+  chain_forall (fun a b h => h.2.1) hq hc _ (by rw [CoreLean.WalkLocal.lastCube_eq_getLast]; exact List.getLast_mem _)
 
 variable {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM)
 
@@ -102,7 +106,7 @@ theorem family_i (G : GaugeGroup N) (hD : GridDirichlet S hM hR (Set.univ : Set 
     exact fieldKind_bound_glue hM₃ Φ.U β _ f y (WalksG.lastCube j.1.1 j.1.2)
       (lastCube_inD j.1.1 j.1.2 j.2.1 j.2.2) j.1.2.length
       (fun z => (scalarWalk hD RW (wideDom_univ S) j.1.1 j.1.2 j.2.1 j.2.2).dist y.1 z.1)
-      (fun z => rwalk_dist_nonneg _ _ _) (hBnd j.1.1 j.1.2 j.2.1 j.2.2 Φ hΦ f y hy) hF0 hF ht0 ht hr
+      (fun z => CoreLean.WalkFamilies.RWalk.dist_nonneg _ _ _) (hBnd j.1.1 j.1.2 j.2.1 j.2.2 Φ hΦ f y hy) hF0 hF ht0 ht hr
   · -- local_quad
     intro j Φ Φ' h
     have := walkTerm_local_quad hme heM hD hM₃ hm he hR₀ RW j.1.1 j.1.2 j.2.1 j.2.2 Φ Φ' h

@@ -1,5 +1,9 @@
-import CoreLean.WalkScalarDirichletSupport
-import CoreLean.SFFineLocal
+module
+
+public import CoreLean.WalkScalarDirichletSupport
+public import CoreLean.SFFineLocal
+
+@[expose] public section
 
 /-! Locality of the concrete scalar walk factors on the enlarged cubes. -/
 
@@ -8,7 +12,7 @@ namespace CoreLean.WalkLocal
 open Lattices WalkBridge PartitionUnity SmallFieldBlocks SmallFieldDecay
   SFBounds SequenceAverages CompressedInverse
 
-private lemma applyE_eq_of_mem {D V : Type*} (E F : D → V → V) (l : List D) (v : V)
+lemma applyE_eq_of_mem {D V : Type*} (E F : D → V → V) (l : List D) (v : V)
     (h : ∀ q ∈ l, E q = F q) : WalksG.applyE E l v = WalksG.applyE F l v := by
   induction l with
   | nil => rfl

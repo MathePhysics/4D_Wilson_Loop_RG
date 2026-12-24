@@ -1,4 +1,8 @@
-import CoreLean.DW1
+module
+
+public import CoreLean.DW1
+
+@[expose] public section
 
 /-! # The block norms of sources in divergence form
 

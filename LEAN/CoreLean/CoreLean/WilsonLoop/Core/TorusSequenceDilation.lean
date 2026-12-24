@@ -1,8 +1,12 @@
-import CoreLean.RetainedUnitForm
-import CoreLean.WilsonLoop.Core.ScalesDilation
-import CoreLean.WilsonLoop.Core.SeqDomDilation
-import CoreLean.WilsonLoop.Core.SequenceTruncate
-import CoreLean.WilsonLoop.Core.TorusChain
+module
+
+public import CoreLean.RetainedUnitForm
+public import CoreLean.WilsonLoop.Core.ScalesDilation
+public import CoreLean.WilsonLoop.Core.SeqDomDilation
+public import CoreLean.WilsonLoop.Core.SequenceTruncate
+public import CoreLean.WilsonLoop.Core.TorusChain
+
+@[expose] public section
 
 /-!
 # The torus sequences of two readings of a torus are dilations of each other

@@ -1,4 +1,8 @@
-import CoreLean.ScaleZetaMulti
+module
+
+public import CoreLean.ScaleZetaMulti
+
+@[expose] public section
 
 /-! # `lem:scale-partition`(iv): the product rule for differences
 

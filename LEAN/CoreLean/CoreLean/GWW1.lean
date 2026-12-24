@@ -1,5 +1,9 @@
-import CoreLean.WalkVectorDirichletFactors
-import CoreLean.WalkDirichletProjectionDiff
+module
+
+public import CoreLean.WalkVectorDirichletFactors
+public import CoreLean.WalkDirichletProjectionDiff
+
+@[expose] public section
 
 /-! # `lem:g-walks`: the summand of `R_G` of one cube
 

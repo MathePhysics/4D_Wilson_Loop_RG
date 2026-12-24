@@ -1,7 +1,11 @@
-import CoreLean.SBW41
-import CoreLean.SBW32
-import CoreLean.SBW31
-import CoreLean.SBW20
+module
+
+public import CoreLean.SBW41
+public import CoreLean.SBW32
+public import CoreLean.SBW31
+public import CoreLean.SBW20
+
+@[expose] public section
 
 /-! # `lem:scalar-block-inverse-walks`: the family of `𝓘_□`
 

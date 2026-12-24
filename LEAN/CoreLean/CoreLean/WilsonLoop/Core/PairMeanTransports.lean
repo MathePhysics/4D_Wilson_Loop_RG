@@ -1,9 +1,13 @@
-import CoreLean.WilsonLoop.Core.AveragePlaquettes
-import CoreLean.WilsonLoop.Core.ConeMeanTransports
-import CoreLean.WilsonLoop.Core.LayerBondBridge
-import CoreLean.WilsonLoop.Core.MultiscaleBridge
-import CoreLean.WilsonLoop.Core.UnitForm
-import CoreLean.WilsonLoop.Lattice.ConfigCastSupport
+module
+
+public import CoreLean.WilsonLoop.Core.AveragePlaquettes
+public import CoreLean.WilsonLoop.Core.ConeMeanTransports
+public import CoreLean.WilsonLoop.Core.LayerBondBridge
+public import CoreLean.WilsonLoop.Core.MultiscaleBridge
+public import CoreLean.WilsonLoop.Core.UnitForm
+public import CoreLean.WilsonLoop.Lattice.ConfigCastSupport
+
+@[expose] public section
 
 /-!
 # The transports read by the operators of a pair of a regular field are means

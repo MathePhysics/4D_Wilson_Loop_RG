@@ -1,4 +1,8 @@
-import CoreLean.WalkVectorDirichletGreenMixedL2
+module
+
+public import CoreLean.WalkVectorDirichletGreenMixedL2
+
+@[expose] public section
 
 /-! Transporting the mixed block bound between the four choices of
 forward and backward covariant differences. -/

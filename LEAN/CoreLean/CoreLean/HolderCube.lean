@@ -10,13 +10,17 @@ that `‖Ad_{𝐔(γ)}Z - Ad_{V(γ)}Z‖ ≤ 12Lα₁(ℓ/a_j)‖Z‖`; for the 
 * `cfgX_transport`, `gauge_transport`;
 * `holderNorm_scale_le`, `holder_cmp_term`, `holderNorm_cmp`.
 -/
-import CoreLean.HolderProduct
-import CoreLean.Transports
-import CoreLean.SFHolder
-import CoreLean.AverageLocality
-import CoreLean.ShortestPaths
-import CoreLean.RegularAverages
-import CoreLean.SFBoxGeom
+module
+
+public import CoreLean.HolderProduct
+public import CoreLean.Transports
+public import CoreLean.SFHolder
+public import CoreLean.AverageLocality
+public import CoreLean.ShortestPaths
+public import CoreLean.RegularAverages
+public import CoreLean.SFBoxGeom
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 open Matrix

@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.Core.WalkParametersHolomorphy
+module
+
+public import CoreLean.WilsonLoop.Core.WalkParametersHolomorphy
+
+@[expose] public section
 
 /-!
 # `lem:walk-expansion-parameters` in the form of upstream's statement

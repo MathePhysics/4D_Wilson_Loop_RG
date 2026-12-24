@@ -1,8 +1,10 @@
-import CoreLean.LALocalI
-import CoreLean.LAVIj
-import CoreLean.LAPairPush
-import CoreLean.CoverInfinite
-import CoreLean.LABlockSize
+module
+
+public import CoreLean.CoverInfinite
+public import CoreLean.LABlockSize
+public import CoreLean.LAVIj
+
+@[expose] public section
 
 /-! # `prop:localised-action`: the statement
 
@@ -249,20 +251,24 @@ def MapsOnto (τ : GridMaps.GridMap 𝒢.S 𝒢'.S n X₀) (X : Set 𝒢.Tr) (X'
 def PairCorr (τ : GridMaps.GridMap 𝒢.S 𝒢'.S n X₀) {X : Set 𝒢.Tr} {X' : Set 𝒢'.Tr} (q : PairOn (N := N) 𝒢.S X)
     (q' : PairOn (N := N) 𝒢'.S X') : Prop :=
   ∀ μ x (h : (μ, x) ∈ supportBondSet 𝒢.S (fineSet 𝒢.S X))
-    (h' : (μ, τ.map x) ∈ supportBondSet 𝒢'.S (fineSet 𝒢'.S X')),
-    q'.1 ⟨(μ, τ.map x), h'⟩ = q.1 ⟨(μ, x), h⟩ ∧ q'.2 ⟨(μ, τ.map x), h'⟩ = q.2 ⟨(μ, x), h⟩
+    (h' : (τ.σ μ, τ.map x) ∈ supportBondSet 𝒢'.S (fineSet 𝒢'.S X')),
+    q'.1 ⟨(τ.σ μ, τ.map x), h'⟩ = q.1 ⟨(μ, x), h⟩ ∧ q'.2 ⟨(τ.σ μ, τ.map x), h'⟩ = q.2 ⟨(μ, x), h⟩
+
+/-- The pairs `(U, J)` with real entries: `U_b ∈ G`, `J_b ∈ 𝔤`. -/
+def StepGeometry.PairReal {X : Set 𝒢.Tr} (q : PairOn (N := N) 𝒢.S X) : Prop := (∀ b, q.1 b ∈ G.carrier) ∧ ∀ b, q.2 b ∈ G.lie
 
 /-- `A' = τ_*A` on the bonds of `Y`. -/
 def FieldCorr (τ : GridMaps.GridMap 𝒢.S 𝒢'.S n X₀) (Y : Set 𝒢.Tr) (A : 𝒢.Fld) (A' : 𝒢'.Fld) : Prop :=
   ∀ μ y y', levelPoint 𝒢.S n y ∈ Y → levelPoint 𝒢.S n (y + unit _ μ) ∈ Y →
-    τ.map (SFCov.ups (hS 𝒢.S) 𝒢.S.mT 𝒢.S.k n y) = SFCov.ups (hS 𝒢'.S) 𝒢'.S.mT 𝒢'.S.k n y' → A' μ y' = A μ y
+    τ.map (SFCov.ups (hS 𝒢.S) 𝒢.S.mT 𝒢.S.k n y) = SFCov.ups (hS 𝒢'.S) 𝒢'.S.mT 𝒢'.S.k n y' → A' (τ.σ μ) y' = A μ y
 
-/-- `𝐄'^{(j)}(τ(X'), τ_*·, τ(z)) = 𝐄^{(j)}(X', ·, z)` for the domains `X' ⊂ Y` at the scales `j ≤ n`. -/
+/-- `𝐄'^{(j)}(τ(X'), τ_*·, τ(z)) = 𝐄^{(j)}(X', ·, z)` for the domains `X' ⊂ Y` at the scales `j ≤ n`; for a grid map with permuted
+directions at the real pairs only (`def:regular-terms`(vi)). -/
 def TermsCorr {ρ : RefNumbers} {α₀ α₁ E₀ : ℝ} (𝒞 : StepCouplings ρ 𝒢 α₀ α₁ E₀) (𝒞' : StepCouplings ρ 𝒢' α₀ α₁ E₀)
     (τ : GridMaps.GridMap 𝒢.S 𝒢'.S n X₀) (Y : Set 𝒢.Tr) : Prop :=
-  ∀ j, 1 ≤ j → j ≤ n → ∀ X ⊆ Y, IsLocDomain 𝒢.S j X → ∀ X', MapsOnto 𝒢 𝒢' τ X X' →
+  ∀ j, 1 ≤ j → j ≤ n → ∀ X ⊆ Y, IsLocDomain 𝒢.S j X → ∀ X', IsLocDomain 𝒢'.S j X' → MapsOnto 𝒢 𝒢' τ X X' →
     ∀ x ∈ fineSet 𝒢.S X, 𝒢.S.ef x ∈ 𝒢.S.TL j →
-    ∀ q ∈ pairSpace₂ 𝒢.Q j X α₀ α₁, ∀ q' : PairOn (N := N) 𝒢'.S X', PairCorr 𝒢 𝒢' τ q q' →
+    ∀ q ∈ pairSpace₂ 𝒢.Q j X α₀ α₁, ∀ q' : PairOn (N := N) 𝒢'.S X', PairCorr 𝒢 𝒢' τ q q' → τ.σ = 1 ∨ 𝒢.PairReal q →
       (𝒞'.T j).E X' q' (𝒢'.S.ef (τ.map x)) = (𝒞.T j).E X q (𝒢.S.ef x)
 
 end Grid
@@ -315,6 +321,16 @@ def IdentityAt {hG : G.LieInput} {R₀ : SeqDom} {P₀ : DerivedConstants hG R�
     (∀ B' : 𝒢.Fld, (∀ μ x, B' μ x ∈ G.lie) → (∀ μ x, ‖B' μ x‖ ≤ a₈) → (∀ μ x, (μ, x) ∉ bO 𝒢.S n → B' μ x = 0) →
       ∀ Un, MinimalField (oldSeq (reblockOf 𝒢.S m₁ hm) n) hG aV0 (movedData (reblockOf 𝒢.S m₁ hm) n 𝒢.D.U B') Un →
         ActionFluctuationConclusion hG d Un (constraintRowL (reblockOf 𝒢.S m₁ hm) n B')) ∧
+    -- `eq:fluctuation-weight`: `𝐏^{(n)}` is the remainder of the density over the Gaussian weight
+    (∀ A, 𝒢.IsRealField 𝒞.g εf A →
+      ∀ Un, MinimalField (oldSeq (reblockOf 𝒢.S m₁ hm) n) hG aV0
+          (movedData (reblockOf 𝒢.S m₁ hm) n 𝒢.D.U (Bprime σ ((𝒞.g : ℂ) • A))) Un →
+        -((𝒞.g : ℂ) ^ 2)⁻¹ * (action Un - action 𝒢.D.U + gaugeFix 𝒢.S n σ.Vref (Bprime σ ((𝒞.g : ℂ) • A))) +
+            ((∑ c ∈ σ.cset, Jc σ hG (σ.Cmap ((𝒞.g : ℂ) • A)) c) +
+              ∑ b ∈ σ.bset, Complex.log (detC hG (Bprime σ ((𝒞.g : ℂ) • A) b.1 b.2))) =
+          -(1 / 2) * ((𝒞.g : ℂ) ^ 2)⁻¹ * unitForm hG 𝒢.S n Set.univ 𝒢.D.U (current (aC (oldSeq 𝒢.S n)) hG 𝒢.D.U) σ
+              (σ.Cmap ((𝒞.g : ℂ) • A)) +
+            fluctRemainder hG 𝒢.S n m₁ hm σ 𝒢.D.U d 𝒞.g A) ∧
     ∀ A, 𝒢.IsRealField 𝒞.g εf A →
       ∀ Un, MinimalField (oldSeq (reblockOf 𝒢.S m₁ hm) n) hG aV0
           (movedData (reblockOf 𝒢.S m₁ hm) n 𝒢.D.U (Bprime σ ((𝒞.g : ℂ) • A))) Un →
@@ -333,37 +349,16 @@ def Couplings.Cont {hG : G.LieInput} {R₀ : SeqDom} {P₀ : DerivedConstants hG
     ∀ j, 1 ≤ j → j ≤ n → ∀ X, IsLocDomain 𝒢.S j X → ∀ z ∈ 𝒢.S.TL j ∩ X, ∀ q' ∈ pairSpace₂ 𝒢.Q j X α₀ α₁,
       (∀ b, q'.1 b ∈ G.carrier) → (∀ b, q'.2 b ∈ G.lie) → Continuous fun h => ((𝒞 h).T j).E X q' z
 
-/-- **The statement of `prop:localised-action`.** The numbers in the order of the core: those which depend on `L`, `G`,
-and `β_d`, with `a₆`, `C₂₀`, `δ₆` of the conditions `𝗆 ≤ a₆` and `C₂₀e^{−½δ₆M} ≤ 𝗆` (which need not be those of
-`IsRefCoefficient`, the numbers `ρ`); the numbers `ν` of `def:block-size` and `def:layer-condition` with small rates and large `R_W`, `M_w`, and the
-numbers `δ₁`, `c_rl`, `c'_loc`, `c''_loc`, which depend on `R_W` and `M_w` too (in the core these two are fixed numbers which
-depend on `L` and `G`); `q`; then `κ`, `𝗆`, and `C₁₀`; then `M ≥ M(κ, 𝗆)`, the numbers `c'_Γ` and `γ`, and `ε^f(κ, M, 𝗆)`. The functions `Vb`, `Vp`,
-`Vl` are those of the background, of the pairs of (ii), and of the pairs of (vi). `C_ot` is any number: the core's
-condition `C_otc_loc ≤ 𝗆` holds with it. -/
-def LocalisedActionStatement (G : GaugeGroup N) (hG : G.LieInput) (R₀ : SeqDom) (P₀ : DerivedConstants hG R₀.L)
-    (rM : ℝ) : Prop :=
-  ∀ βd : ℝ, 0 < βd → βd ≤ P₀.βb → ∀ Cot : ℝ, 0 < Cot →
-  ∃ (ρ : RefNumbers) (a₆ C₂₀ δ₆ C₁₈ bnp aV0 aV1 B₃ εBF a₈ : ℝ) (RW₀ : ℕ), 0 < a₆ ∧ 0 < C₂₀ ∧ 0 < δ₆ ∧
-    0 < ρ.a₆ ∧ 0 < ρ.C₂₀ ∧ 0 < ρ.δ₆ ∧ 0 < C₁₈ ∧ 0 < bnp ∧ 1 ≤ B₃ ∧ 0 < aV1 ∧ 0 < εBF ∧ 0 < a₈ ∧
-  ∀ RW : ℕ, RW₀ ≤ RW → ∃ mw₀ : ℕ, ∀ mw : ℕ, mw₀ ≤ mw →
-  ∃ δ₁ crl cΓ₀ cloc' cloc'' : ℝ, 0 < δ₁ ∧ 0 < crl ∧ 0 < cΓ₀ ∧ 0 < cloc' ∧ 0 < cloc'' ∧
-  ∀ ν : SettingNumbers, ν.βd = βd → ν.block.L = R₀.L → ν.RW = RW → ν.mw = mw → ν.block.rates.δM ≤ δ₁ →
-    P₀.ϱ ≤ ν.layer.ϱb →
-  ∃ q : ℕ, ∀ κ : ℝ, kappaL ≤ κ → ∀ mm : ℝ, 0 < mm → mm ≤ a₆ →
-  ∃ C₁₀ : ℝ, 0 < C₁₀ ∧ ∀ mM : ℕ, ν.block.Mloc C₂₀ δ₆ κ mm ≤ R₀.L ^ mM →
-  ∀ cΓ γ : ℝ, 0 < cΓ → cΓ ≤ cΓ₀ → 0 < γ → γ ≤ crl * Real.exp (-128 * (2 ^ (10 : ℕ) * κ)) →
-  ∀ cloc csp cly : ℝ, cloc = cloc' * min mm (min γ cΓ) / ((R₀.L : ℝ) ^ mM) ^ (2 : ℕ) →
-    csp = cloc' * min γ cΓ / ((R₀.L : ℝ) ^ mM) ^ (2 : ℕ) →
-    cly = cloc'' * min mm (min γ cΓ) / ((R₀.L : ℝ) ^ mM) ^ (2 : ℕ) →
-  Cot * cloc ≤ mm ∧
-  ∃ εf₀ : ℝ, 0 < εf₀ ∧ ∀ εf : ℝ, 0 < εf → εf ≤ εf₀ →
-  ∀ (α₀ α₁ E₀ : ℝ), 0 < α₀ → 0 < α₁ → min α₀ α₁ = mm → C₁₈ * α₁ ≤ bnp → 1 ≤ E₀ → ∀ k n : ℕ,
-  ∃ (Vb : ∀ (𝒢 : StepGeometry hG R₀ P₀ ν κ mm aV0 aV1 B₃ εBF cloc k n mM) (_ : StepCouplings ρ 𝒢 α₀ α₁ E₀),
+/-- **The clauses of `prop:localised-action` for the potentials** `Vb` of the background, `Vp` of the pairs of (ii), and `Vl` of
+the pairs of (vi), in all settings with the given numbers. -/
+def LAClauses {G : GaugeGroup N} {hG : G.LieInput} {R₀ : SeqDom} {P₀ : DerivedConstants hG R₀.L} {ν : SettingNumbers}
+    {κ mm aV0 aV1 B₃ εBF cloc : ℝ} {k n mM : ℕ} {ρ : RefNumbers} {α₀ α₁ E₀ : ℝ} (rM a₈ εf C₁₀ csp cly C₁₈ : ℝ) (q : ℕ)
+    (Vb : ∀ (𝒢 : StepGeometry hG R₀ P₀ ν κ mm aV0 aV1 B₃ εBF cloc k n mM) (_ : StepCouplings ρ 𝒢 α₀ α₁ E₀),
         Set 𝒢.Tr → Potential 𝒢)
     (Vp : ∀ (𝒢 : StepGeometry hG R₀ P₀ ν κ mm aV0 aV1 B₃ εBF cloc k n mM) (_ : StepCouplings ρ 𝒢 α₀ α₁ E₀)
         (Y : Set 𝒢.Tr), PairOn (N := N) 𝒢.S Y → Potential 𝒢)
     (Vl : ∀ (𝒢 : StepGeometry hG R₀ P₀ ν κ mm aV0 aV1 B₃ εBF cloc k n mM) (_ : StepCouplings ρ 𝒢 α₀ α₁ E₀)
-        (Y : Set 𝒢.Tr), PairOn (N := N) 𝒢.S Y → Potential 𝒢),
+        (Y : Set 𝒢.Tr), PairOn (N := N) 𝒢.S Y → Potential 𝒢) : Prop :=
   ∀ (𝒢 : StepGeometry hG R₀ P₀ ν κ mm aV0 aV1 B₃ εBF cloc k n mM),
   -- (i), (iii), (iv) at the background, the continuity in `A`, and the dependence on `A` in `Y` only
   (∀ 𝒞 : StepCouplings ρ 𝒢 α₀ α₁ E₀, IdentityAt 𝒢 𝒞 rM a₈ εf (Vb 𝒢 𝒞) ∧
@@ -397,10 +392,10 @@ def LocalisedActionStatement (G : GaugeGroup N) (hG : G.LieInput) (R₀ : SeqDom
             (Vp 𝒢 𝒞 Y (restrictPairTo 𝒢.S Z Y q')).V A ∧
           (Vp 𝒢 𝒞 Y (restrictPairTo 𝒢.S Z Y (gaugePair 𝒢.S w q'))).V'' (𝒢.adField w A) =
             (Vp 𝒢 𝒞 Y (restrictPairTo 𝒢.S Z Y q')).V'' A) ∧
-      -- the transport under a grid map
+      -- the transport under a grid map, for permuted directions at the real pairs
       (∀ (𝒢' : StepGeometry hG R₀ P₀ ν κ mm aV0 aV1 B₃ εBF cloc k n mM) (𝒞' : StepCouplings ρ 𝒢' α₀ α₁ E₀),
         𝒞'.g = 𝒞.g → (∀ j, 1 ≤ j → j ≤ n → 𝒞'.β j = 𝒞.β j) → 𝒢'.Q.Br = 𝒢.Q.Br →
-        ∀ (τ : GridMaps.GridMap 𝒢.S 𝒢'.S n (fineSet 𝒢.S Z)) (Z' Y' : Set 𝒢'.Tr), 𝒢'.ZCond Z' → 𝒢'.YIn Y' Z' →
+        ∀ (τ : GridMaps.GridMap 𝒢.S 𝒢'.S n (fineSet 𝒢.S Z)) (Z' Y' : Set 𝒢'.Tr), τ.σ = 1 ∨ 𝒢.PairReal q' → 𝒢'.ZCond Z' → 𝒢'.YIn Y' Z' →
           MapsOnto 𝒢 𝒢' τ Z Z' → MapsOnto 𝒢 𝒢' τ Y Y' → TermsCorr 𝒢 𝒢' 𝒞 𝒞' τ Y →
           ∀ (q'' : PairOn (N := N) 𝒢'.S Z'), PairCorr 𝒢 𝒢' τ q' q'' →
           ∀ A'', 𝒢'.IsField 𝒞'.g εf A'' → FieldCorr 𝒢 𝒢' τ Y A A'' →
@@ -446,6 +441,41 @@ def LocalisedActionStatement (G : GaugeGroup N) (hG : G.LieInput) (R₀ : SeqDom
   ∀ j, 1 ≤ j → j ≤ n + 1 → ∀ X, IsLocDomain 𝒢.S j X → X ⊆ 𝒢.S.Ω j → ∀ (Br : ℝ) (hBr : 1 ≤ Br) (α₀' α₁' : ℝ),
     mm / 2 ≤ α₀' → 0 < α₁' →
     PairSpaceRep (𝒢.Q.withBr Br hBr) j X α₀' α₁' α₀' (𝒢.bg X) (restrictSupport 𝒢.S (fineSet 𝒢.S X) 𝒢.D.U) 0
+
+/-- **The statement of `prop:localised-action`.** The numbers in the order of the core: those which depend on `L`, `G`,
+and `β_d`, with `a₆`, `C₂₀`, `δ₆` of the conditions `𝗆 ≤ a₆` and `C₂₀e^{−½δ₆M} ≤ 𝗆` (which need not be those of
+`IsRefCoefficient`, the numbers `ρ`); the numbers `ν` of `def:block-size` and `def:layer-condition` with small rates and large `R_W`, `M_w`, and the
+numbers `δ₁`, `c_rl`, `c'_loc`, `c''_loc`, which depend on `R_W` and `M_w` too (in the core these two are fixed numbers which
+depend on `L` and `G`); `q`; then `κ`, `𝗆`, and `C₁₀`; then `M ≥ M(κ, 𝗆)`, the numbers `c'_Γ` and `γ`, and `ε^f(κ, M, 𝗆)`. The functions `Vb`, `Vp`,
+`Vl` are those of the background, of the pairs of (ii), and of the pairs of (vi). `C_ot` is any number: the core's
+condition `C_otc_loc ≤ 𝗆` holds with it. For the constants of `thm:minimiser` the step data exist for all regular data
+(`StepDataExist`), so that the settings of the statement exist. -/
+def LocalisedActionStatement (G : GaugeGroup N) (hG : G.LieInput) (R₀ : SeqDom) (P₀ : DerivedConstants hG R₀.L)
+    (rM : ℝ) : Prop :=
+  ∀ βd : ℝ, 0 < βd → βd ≤ P₀.βb → ∀ Cot : ℝ, 0 < Cot →
+  ∃ (ρ : RefNumbers) (a₆ C₂₀ δ₆ C₁₈ bnp aV0 aV1 B₃ εBF a₈ : ℝ) (RW₀ : ℕ), 0 < a₆ ∧ 0 < C₂₀ ∧ 0 < δ₆ ∧
+    0 < ρ.a₆ ∧ 0 < ρ.C₂₀ ∧ 0 < ρ.δ₆ ∧ 0 < C₁₈ ∧ 0 < bnp ∧ 1 ≤ B₃ ∧ 0 < aV1 ∧ 0 < εBF ∧ 0 < a₈ ∧
+    StepDataExist hG R₀.L aV0 aV1 B₃ εBF ∧
+  ∀ RW : ℕ, RW₀ ≤ RW → ∃ mw₀ : ℕ, ∀ mw : ℕ, mw₀ ≤ mw →
+  ∃ δ₁ crl cΓ₀ cloc' cloc'' : ℝ, 0 < δ₁ ∧ 0 < crl ∧ 0 < cΓ₀ ∧ 0 < cloc' ∧ 0 < cloc'' ∧
+  ∀ ν : SettingNumbers, ν.βd = βd → ν.block.L = R₀.L → ν.RW = RW → ν.mw = mw → ν.block.rates.δM ≤ δ₁ →
+    P₀.ϱ ≤ ν.layer.ϱb →
+  ∃ q : ℕ, ∀ κ : ℝ, kappaL ≤ κ → ∀ mm : ℝ, 0 < mm → mm ≤ a₆ →
+  ∃ C₁₀ : ℝ, 0 < C₁₀ ∧ ∀ mM : ℕ, ν.block.Mloc C₂₀ δ₆ κ mm ≤ R₀.L ^ mM →
+  ∀ cΓ γ : ℝ, 0 < cΓ → cΓ ≤ cΓ₀ → 0 < γ → γ ≤ crl * Real.exp (-128 * (2 ^ (10 : ℕ) * κ)) →
+  ∀ cloc csp cly : ℝ, cloc = cloc' * min mm (min γ cΓ) / ((R₀.L : ℝ) ^ mM) ^ (2 : ℕ) →
+    csp = cloc' * min γ cΓ / ((R₀.L : ℝ) ^ mM) ^ (2 : ℕ) →
+    cly = cloc'' * min mm (min γ cΓ) / ((R₀.L : ℝ) ^ mM) ^ (2 : ℕ) →
+  Cot * cloc ≤ mm ∧
+  ∃ εf₀ : ℝ, 0 < εf₀ ∧ ∀ εf : ℝ, 0 < εf → εf ≤ εf₀ →
+  ∀ (α₀ α₁ E₀ : ℝ), 0 < α₀ → 0 < α₁ → min α₀ α₁ = mm → C₁₈ * α₁ ≤ bnp → 1 ≤ E₀ → ∀ k n : ℕ,
+  ∃ (Vb : ∀ (𝒢 : StepGeometry hG R₀ P₀ ν κ mm aV0 aV1 B₃ εBF cloc k n mM) (_ : StepCouplings ρ 𝒢 α₀ α₁ E₀),
+        Set 𝒢.Tr → Potential 𝒢)
+    (Vp : ∀ (𝒢 : StepGeometry hG R₀ P₀ ν κ mm aV0 aV1 B₃ εBF cloc k n mM) (_ : StepCouplings ρ 𝒢 α₀ α₁ E₀)
+        (Y : Set 𝒢.Tr), PairOn (N := N) 𝒢.S Y → Potential 𝒢)
+    (Vl : ∀ (𝒢 : StepGeometry hG R₀ P₀ ν κ mm aV0 aV1 B₃ εBF cloc k n mM) (_ : StepCouplings ρ 𝒢 α₀ α₁ E₀)
+        (Y : Set 𝒢.Tr), PairOn (N := N) 𝒢.S Y → Potential 𝒢),
+    LAClauses rM a₈ εf C₁₀ csp cly C₁₈ q Vb Vp Vl
 
 end RetainedUnit
 end CoreLean

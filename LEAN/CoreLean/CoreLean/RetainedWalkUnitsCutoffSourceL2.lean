@@ -1,4 +1,8 @@
-import CoreLean.RetainedWalkUnitsBlockSourceL2
+module
+
+public import CoreLean.RetainedWalkUnitsBlockSourceL2
+
+@[expose] public section
 
 /-! The localized scalar response to a signed cutoff source. -/
 namespace CoreLean.WalkLocal

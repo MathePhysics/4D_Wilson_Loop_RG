@@ -1,5 +1,9 @@
-import CoreLean.RemCountTerms
-import CoreLean.RemStepCells
+module
+
+public import CoreLean.RemCountTerms
+public import CoreLean.RemStepCells
+
+@[expose] public section
 
 /-! # The number of the cube terms and of the gauge-fixing terms with a given union
 

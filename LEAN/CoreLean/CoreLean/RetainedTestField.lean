@@ -1,5 +1,9 @@
-import CoreLean.RetainedFunctionFieldProof
-import CoreLean.BlockFormBumpTest
+module
+
+public import CoreLean.RetainedFunctionFieldProof
+public import CoreLean.BlockFormBumpTest
+
+@[expose] public section
 
 /-! The test-field corollary on the actual transported field, covariant
 derivatives, and corrected layer data. -/

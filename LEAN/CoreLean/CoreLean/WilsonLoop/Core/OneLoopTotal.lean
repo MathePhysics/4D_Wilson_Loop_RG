@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.Core.GaussianTotal
+module
+
+public import CoreLean.WilsonLoop.Core.GaussianTotal
+
+@[expose] public section
 
 /-!
 # The one-loop total: the forms of the window and their estimates

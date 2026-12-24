@@ -1,4 +1,8 @@
-import CoreLean.SS6n
+module
+
+public import CoreLean.SS6n
+
+@[expose] public section
 
 /-! # `prop:space-stability`(ii), SS6o: the condition (iv) of the moved pair at one order
 

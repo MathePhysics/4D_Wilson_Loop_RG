@@ -1,4 +1,8 @@
-import CoreLean.RetainedLandauOperatorsPlainCutoff
+module
+
+public import CoreLean.RetainedLandauOperatorsPlainCutoff
+
+@[expose] public section
 
 /-! Assemble the two physical layer and minimiser kernels at one pair. -/
 

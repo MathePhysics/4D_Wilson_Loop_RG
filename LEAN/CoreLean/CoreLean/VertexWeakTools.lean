@@ -10,7 +10,11 @@ The pairing is `⟨f, g⟩ = Σ_x a⁴ ntr(f(x)g(x))` (`pair0`).
 * `pair0_curv` (the antisymmetric second differences, `eq:curvature-commutator`): `⟨(DDλ)_{μν}, Z⟩ = ⟨λ, κ_{μν}(Z)⟩` with
   `κ_{μν}(Z)(x) = a^{-2}Ad_γ^{-1}(Ad_{U(∂p)}^{-1}Z - Z)` at `x - e_μ - e_ν`.
 -/
-import CoreLean.VertexAlgebra
+module
+
+public import CoreLean.VertexAlgebra
+
+@[expose] public section
 
 open Matrix Complex
 open scoped Matrix.Norms.L2Operator

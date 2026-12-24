@@ -1,5 +1,9 @@
-import CoreLean.SBW5
-import CoreLean.SBW6
+module
+
+public import CoreLean.SBW5
+public import CoreLean.SBW6
+
+@[expose] public section
 
 /-! # `lem:scalar-block-inverse-walks`: the local block inverse along the moves
 

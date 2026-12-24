@@ -1,5 +1,9 @@
-import CoreLean.WalkDirichletBridge
-import CoreLean.WalkFBound
+module
+
+public import CoreLean.WalkDirichletBridge
+public import CoreLean.WalkFBound
+
+@[expose] public section
 
 /-! The scalar walk-factor estimate on the retained Dirichlet sites. -/
 

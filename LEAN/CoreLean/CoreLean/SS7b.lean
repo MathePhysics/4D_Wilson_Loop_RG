@@ -1,4 +1,8 @@
-import CoreLean.SS7a
+module
+
+public import CoreLean.SS7a
+
+@[expose] public section
 
 /-! # `prop:space-stability`(ii), SS7b: the moved pair along differentiable families
 

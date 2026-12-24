@@ -1,6 +1,10 @@
-import CoreLean.LAChartDefs
-import CoreLean.LIIu
-import CoreLean.DPA1
+module
+
+public import CoreLean.LIIu
+public import CoreLean.LANormDefs
+public import CoreLean.LAChartDefs
+
+@[expose] public section
 
 /-! # The fourth term at the critical pairs of a representative and of its gauge transform
 

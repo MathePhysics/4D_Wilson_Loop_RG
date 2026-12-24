@@ -3,8 +3,12 @@
 form with values in `𝔤`, has `(1/i) log 𝓜_𝐔(A)(c) ∈ 𝔤` for `A` with values in `𝔤` (`relative_average_lie`, the proof
 of `relative_average_lieC` with `psi_mem_lie` and `relLog_mem_lie_UX`).
 -/
-import CoreLean.RelativeAverageG
-import CoreLean.GroupMeanII
+module
+
+public import CoreLean.RelativeAverageG
+public import CoreLean.GroupMeanII
+
+@[expose] public section
 
 open Matrix NormedSpace Filter Topology Metric
 open scoped Matrix.Norms.L2Operator
@@ -96,7 +100,7 @@ theorem relative_average_lie (G : GaugeGroup N) (hG : IsClosed G.mats) (h : ℕ)
       set B0 := (1 / Complex.I) • LogM ((((U.gauge u) ρ z : GLN) : Mat))
       have hGe : (((U.gauge u) ρ z : GLN) : Mat) = exp (Complex.I • B0) := by
         have hsm : ‖Complex.I • B0‖ < Real.log 2 := by
-          rw [norm_I_smul']
+          rw [CoreLean.norm_I_smul]
           have hpi := Real.pi_lt_d2
           have hl2 := Real.log_two_gt_d9
           have : K / 2 * c ≤ 1 / 80 := by

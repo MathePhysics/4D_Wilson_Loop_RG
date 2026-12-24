@@ -1,4 +1,8 @@
-import CoreLean.GWW2
+module
+
+public import CoreLean.GWW2
+
+@[expose] public section
 
 /-! # `lem:g-walks`: the differences of the propagators and of the block inverses
 

@@ -1,8 +1,12 @@
-import CoreLean.LARowsGaugeC
-import CoreLean.LAConsTQCongr
-import CoreLean.LAConsGood
-import CoreLean.ParamTermCongr
-import CoreLean.RemCubeGauge
+module
+
+public import CoreLean.LARowsGaugeC
+public import CoreLean.LAConsTQCongr
+public import CoreLean.LAConsGood
+public import CoreLean.ParamTermCongr
+public import CoreLean.RemCubeGauge
+
+@[expose] public section
 
 /-! # The fourth term of the potential at a pair under a complex gauge transformation
 

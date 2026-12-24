@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.Core.EffectiveTerms
-import CoreLean.WilsonLoop.Core.Label
-import CoreLean.WilsonLoop.Lattice.WeightedAction
+module
+
+public import CoreLean.WilsonLoop.Core.EffectiveTerms
+public import CoreLean.WilsonLoop.Core.Label
+public import CoreLean.WilsonLoop.Lattice.WeightedAction
+
+@[expose] public section
 
 /-!
 # The effective action of a term of a density

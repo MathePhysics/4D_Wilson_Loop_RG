@@ -1,4 +1,8 @@
-import CoreLean.RetainedSupportedTripleOperators
+module
+
+public import CoreLean.RetainedSupportedTripleOperators
+
+@[expose] public section
 
 /-! Attachment of the regional fixed-point solution to the actual Dirichlet fixed point. -/
 

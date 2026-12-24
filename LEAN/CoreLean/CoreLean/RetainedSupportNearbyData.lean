@@ -1,6 +1,10 @@
-import CoreLean.RetainedNearbyCriticalDataChart
-import CoreLean.RetainedSupportSetting
-import CoreLean.CubeGaugeArith
+module
+
+public import CoreLean.RetainedNearbyCriticalDataChart
+public import CoreLean.RetainedSupportSetting
+public import CoreLean.CubeGaugeArith
+
+@[expose] public section
 
 /-! The real nearby-data chart reads only the rows of a supported reference. -/
 

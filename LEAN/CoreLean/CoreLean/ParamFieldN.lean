@@ -1,6 +1,10 @@
-import CoreLean.ParamFieldM
-import CoreLean.LocalUnitsStar
-import CoreLean.LayerBonds2
+module
+
+public import CoreLean.ParamFieldM
+public import CoreLean.LocalUnitsStar
+public import CoreLean.LayerBonds2
+
+@[expose] public section
 
 /-!
 # `prop:parameter-field`(viii): the transpose of the average `Q`

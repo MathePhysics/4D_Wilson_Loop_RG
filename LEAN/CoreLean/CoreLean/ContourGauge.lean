@@ -1,5 +1,9 @@
-import CoreLean.CubeGauge
-import CoreLean.LieAlgebra
+module
+
+public import CoreLean.CubeGauge
+public import CoreLean.LieAlgebra
+
+@[expose] public section
 
 /-! # `prop:cube-gauge`, CG1: the gauge of contours for complex configurations
 
@@ -13,7 +17,7 @@ by at most `3ℓ` plaquettes of `V` and `1 + ‖V(b) − 1‖ ≤ (1 + ε)^{3ℓ
 In the gauge `u(x) = U(γ_x)` the plaquettes are `u(x)U(∂p)u(x)^{−1}` (`plaq_gauge_norm_le`), with
 `‖U(γ)^{±1}‖ ≤ c^{|γ|}` for bonds and inverses at most `c` (`treeHol_norm_le`); hence `contour_gauge`.
 * `one_add_norm_mul_sub_one`, `descendC`, `tree_line_one`, `contour_tree`, `lineProd_norm_le`, `lineProd_inv_norm_le`,
-  `treeHol_norm_le`, `plaq_gauge_norm_le`, `opNorm_one_le'`, `bond_norm_le`, `contour_gauge`, `one_add_pow_sub_one_le`. -/
+  `treeHol_norm_le`, `plaq_gauge_norm_le`, `norm_one_mat_le`, `bond_norm_le`, `contour_gauge`, `one_add_pow_sub_one_le`. -/
 
 open scoped Matrix.Norms.L2Operator
 
@@ -248,19 +252,13 @@ lemma plaq_gauge_norm_le (U : Config N n) (u : Site n → GLN) (μ ν : Fin 4) (
     _ = _ := by ring
 
 omit [NeZero N] in
-/-- `‖1‖ ≤ 1` for the operator norm. -/
-lemma opNorm_one_le' : ‖(1 : Mat)‖ ≤ 1 := by
-  rw [← Matrix.diagonal_one, Matrix.l2_opNorm_diagonal]
-  exact (pi_norm_le_iff_of_nonneg zero_le_one).mpr fun _ => by simp
-
-omit [NeZero N] in
 /-- **A bond of a representative**: `‖(e^{iA}U₀)^{±1}‖ ≤ e^{‖A‖}` for unitary `U₀`. -/
 lemma bond_norm_le {U0 : GLN} (hU0 : (U0 : Mat) ∈ Matrix.unitaryGroup (Fin N) ℂ) (A : Mat) :
     ‖((expU (Complex.I • A) * U0 : GLN) : Mat)‖ ≤ Real.exp ‖A‖ ∧
       ‖(((expU (Complex.I • A) * U0)⁻¹ : GLN) : Mat)‖ ≤ Real.exp ‖A‖ := by
   have hE : ∀ B : Mat, ‖((expU (Complex.I • B) : GLN) : Mat)‖ ≤ Real.exp ‖B‖ := fun B => by
     rw [expU_val]
-    refine (norm_exp_le_of_one opNorm_one_le' _).trans (le_of_eq ?_)
+    refine (norm_exp_le_of_one CoreLean.norm_one_mat_le _).trans (le_of_eq ?_)
     rw [norm_smul, Complex.norm_I, one_mul]
   have hu : ‖(U0 : Mat)‖ ≤ 1 := by
     rcases Nat.eq_zero_or_pos N with h | h

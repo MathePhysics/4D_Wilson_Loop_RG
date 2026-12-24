@@ -1,7 +1,11 @@
-import CoreLean.RetainedTripleSetLocality
-import CoreLean.RegionalAverageLevels
-import CoreLean.RetainedConstraintRemainderLocal
-import CoreLean.RetainedLinearisingLieRemainder
+module
+
+public import CoreLean.RetainedTripleSetLocality
+public import CoreLean.RegionalAverageLevels
+public import CoreLean.RetainedConstraintRemainderLocal
+public import CoreLean.RetainedLinearisingLieRemainder
+
+@[expose] public section
 
 /-! The averaging chart of a triple whose pair is specified locally. -/
 
@@ -44,7 +48,7 @@ theorem retainedTripleSet_average_levels_lie (G : GaugeGroup N) (hGc : IsClosed 
   let b := c.val
   let y := initialFine S b
   let d := rowBox S b
-  have hn := constraintRemainder_level_size S hm
+  have hn := CoreLean.SFBounds.hn_of_mM S hm
   have hh : hS S = (L-1)/2 := by simp only [hS,hSL]
   have hGG := AverageHolo.carrier_le_complexified G hGc hconn
   by_cases hb : b.scale = 0
@@ -123,7 +127,7 @@ theorem retainedTripleSet_remainder_lie (G : GaugeGroup N) (hGc : IsClosed G.mat
   have hRM' : 2 * S.L ≤ S.R*S.L^S.mM :=
     (Nat.mul_le_mul_right S.L (show 2 ≤ 4 by decide)).trans hRM
   have hrm : 2 * (S.L : ℝ) ≤ ((S.R*S.L^S.mM : ℕ) : ℝ) := by exact_mod_cast hRM'
-  have hn := constraintRemainder_level_size S hm
+  have hn := CoreLean.SFBounds.hn_of_mM S hm
   obtain ⟨⟨d,hDg,hDc⟩⟩ := (hLevels S hSL hm hRM Z V εp α₁ trivial hεp hεc hα hαc hBg b).2.2
   let t := (S.L : ℝ)*landauValueNorm (fun _ => 1) (-1) A
   have ht : 0 ≤ t := constraintSize_nonneg A

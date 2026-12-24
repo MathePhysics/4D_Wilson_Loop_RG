@@ -1,11 +1,15 @@
-import CoreLean.WilsonLoop.Core.LevelLift
-import CoreLean.WilsonLoop.Core.LevelLiftPolarisation
-import CoreLean.WilsonLoop.Core.LevelPolarisation
-import CoreLean.WilsonLoop.Core.MinimalSymbolTaylor
-import CoreLean.WilsonLoop.Core.PolarisationFourier
-import CoreLean.WilsonLoop.Core.ZeroCouplingAnalytic
-import CoreLean.WilsonLoop.Core.ZeroCouplingCovariance
-import CoreLean.WilsonLoop.Core.ZeroCouplingLimit
+module
+
+public import CoreLean.WilsonLoop.Core.LevelLift
+public import CoreLean.WilsonLoop.Core.LevelLiftPolarisation
+public import CoreLean.WilsonLoop.Core.LevelPolarisation
+public import CoreLean.WilsonLoop.Core.MinimalSymbolTaylor
+public import CoreLean.WilsonLoop.Core.PolarisationFourier
+public import CoreLean.WilsonLoop.Core.ZeroCouplingAnalytic
+public import CoreLean.WilsonLoop.Core.ZeroCouplingCovariance
+public import CoreLean.WilsonLoop.Core.ZeroCouplingLimit
+
+@[expose] public section
 
 /-!
 # The total of the Gaussian factors

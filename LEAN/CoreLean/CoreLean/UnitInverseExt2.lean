@@ -1,4 +1,8 @@
-import CoreLean.UnitInverseRef1
+module
+
+public import CoreLean.UnitInverseRef1
+
+@[expose] public section
 
 /-! # `lem:unit-inverse-walks`(i): the extension at a given pair
 

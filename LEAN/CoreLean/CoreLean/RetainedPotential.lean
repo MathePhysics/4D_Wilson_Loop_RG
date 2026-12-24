@@ -1,4 +1,8 @@
-import CoreLean.RetainedPotentialFixedPoint
+module
+
+public import CoreLean.RetainedPotentialFixedPoint
+
+@[expose] public section
 
 /-! The potentials on the physical complex Lie ball, with their proved Taylor orders. -/
 

@@ -1,5 +1,9 @@
-import CoreLean.BlockWalksI
-import CoreLean.AnalyticSeries
+module
+
+public import CoreLean.BlockWalksI
+public import CoreLean.AnalyticSeries
+
+@[expose] public section
 
 /-! # `lem:block-walks`(ii), first part: the truncated sums are defined, local, covariant, and holomorphic
 

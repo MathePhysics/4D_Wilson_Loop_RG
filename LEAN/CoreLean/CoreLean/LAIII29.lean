@@ -1,7 +1,12 @@
-import CoreLean.LAIII16
-import CoreLean.LAKBounds
-import CoreLean.LAConsZero
-import CoreLean.ScalePartitionIV
+module
+
+public import CoreLean.LAKBounds
+public import CoreLean.ScalePartitionIV
+public import CoreLean.GridDG29
+public import CoreLean.LAIII16
+public import CoreLean.LAConsZero
+
+@[expose] public section
 
 /-! # `prop:localised-action`(iii): the bound of a constituent of the second kind at the background
 

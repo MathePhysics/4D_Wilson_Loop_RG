@@ -1,5 +1,9 @@
-import CoreLean.NC6g
-import CoreLean.NearBilinear
+module
+
+public import CoreLean.NC6g
+public import CoreLean.NearBilinear
+
+@[expose] public section
 
 /-! # `lem:near-cancellation`, Step 7 (part 1): summation by parts for the trace pairing
 

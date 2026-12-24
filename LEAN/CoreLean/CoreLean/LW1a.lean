@@ -1,4 +1,8 @@
-import CoreLean.VW4g4b
+module
+
+public import CoreLean.VW4g4b
+
+@[expose] public section
 
 /-! # `lem:landau-walks`(iii): the compressed inverse of a perturbation
 

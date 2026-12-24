@@ -1,6 +1,10 @@
-import CoreLean.WS1
-import CoreLean.LocalUnitsFinal
-import CoreLean.WalkProdIdx
+module
+
+public import CoreLean.WS1
+public import CoreLean.LocalUnitsFinal
+public import CoreLean.WalkProdIdx
+
+@[expose] public section
 
 /-! # The families of `lem:projection-walks`, as explicit objects
 

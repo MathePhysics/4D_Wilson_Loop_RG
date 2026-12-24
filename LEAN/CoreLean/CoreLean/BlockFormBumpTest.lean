@@ -1,5 +1,9 @@
-import CoreLean.BlockFormBumpCube
-import CoreLean.KernelInverse
+module
+
+public import CoreLean.BlockFormBumpCube
+public import CoreLean.KernelInverse
+
+@[expose] public section
 
 /-! The weighted pairing and average bounds of the concrete corrected test field. -/
 

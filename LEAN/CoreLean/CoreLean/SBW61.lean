@@ -1,4 +1,8 @@
-import CoreLean.SBW60
+module
+
+public import CoreLean.SBW60
+
+@[expose] public section
 
 /-! # `lem:scalar-block-inverse-walks` for one sequence of domains
 

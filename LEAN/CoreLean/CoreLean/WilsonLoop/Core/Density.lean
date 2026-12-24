@@ -1,15 +1,19 @@
-import CoreLean.WilsonLoop.Core.BoundaryGeometry
-import CoreLean.WilsonLoop.Core.Collection
-import CoreLean.WilsonLoop.Core.ComponentForm
-import CoreLean.WilsonLoop.Core.CubeTest
-import CoreLean.WilsonLoop.Core.DensityExpansion
-import CoreLean.WilsonLoop.Core.DomainSum
-import CoreLean.WilsonLoop.Core.EffectiveAction
-import CoreLean.WilsonLoop.Core.History
-import CoreLean.WilsonLoop.Core.LayerPairSpace
-import CoreLean.WilsonLoop.Core.Minimiser
-import CoreLean.WilsonLoop.Core.LabelBoundaryField
-import CoreLean.WilsonLoop.Core.TermState
+module
+
+public import CoreLean.WilsonLoop.Core.BoundaryGeometry
+public import CoreLean.WilsonLoop.Core.Collection
+public import CoreLean.WilsonLoop.Core.ComponentForm
+public import CoreLean.WilsonLoop.Core.CubeTest
+public import CoreLean.WilsonLoop.Core.DensityExpansion
+public import CoreLean.WilsonLoop.Core.DomainSum
+public import CoreLean.WilsonLoop.Core.EffectiveAction
+public import CoreLean.WilsonLoop.Core.History
+public import CoreLean.WilsonLoop.Core.LayerPairSpace
+public import CoreLean.WilsonLoop.Core.Minimiser
+public import CoreLean.WilsonLoop.Core.LabelBoundaryField
+public import CoreLean.WilsonLoop.Core.TermState
+
+@[expose] public section
 
 /-!
 # Densities of the order `n` — terms with their data, the density predicate

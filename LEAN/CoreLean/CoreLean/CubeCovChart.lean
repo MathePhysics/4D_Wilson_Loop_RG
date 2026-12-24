@@ -1,5 +1,9 @@
-import CoreLean.CubeCovW
-import CoreLean.CubeObjects
+module
+
+public import CoreLean.CubeCovW
+public import CoreLean.CubeObjects
+
+@[expose] public section
 
 /-! # `prop:cube-gauge`, CG7d1: the covariance of `𝔥` and `w''` at the chart of `□₀`
 

@@ -1,4 +1,9 @@
-import CoreLean.LAIII11
+module
+
+public import CoreLean.LAIII3
+public import CoreLean.LAIII9
+
+@[expose] public section
 
 /-! # `prop:localised-action`(iii): the base points of the terms
 

@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.Core.AxialTree
-import CoreLean.WilsonLoop.Core.LatticeTransport
-import CoreLean.WilsonLoop.ForMathlib.Data.ZMod.Basic
+module
+
+public import CoreLean.WilsonLoop.Core.AxialTree
+public import CoreLean.WilsonLoop.Core.LatticeTransport
+public import CoreLean.WilsonLoop.ForMathlib.Data.ZMod.Basic
+
+@[expose] public section
 
 /-!
 # The gauge tree `G_r` of a box and the gauge which it fixes

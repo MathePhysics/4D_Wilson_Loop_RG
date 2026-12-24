@@ -1,5 +1,9 @@
-import Mathlib.Analysis.LocallyConvex.HahnBanach
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.TraceLog
+module
+
+public import Mathlib.Analysis.LocallyConvex.HahnBanach
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.TraceLog
+
+@[expose] public section
 
 /-!
 # Holomorphic families of operators on an invariant subspace, and `tr log (1 + T)`

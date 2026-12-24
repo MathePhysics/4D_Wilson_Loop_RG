@@ -1,4 +1,8 @@
-import CoreLean.US8e
+module
+
+public import CoreLean.US8e
+
+@[expose] public section
 
 /-! # `lem:unit-second-entry`, US8f: the locality and the holomorphy of the operator of the current term
 
@@ -76,7 +80,7 @@ lemma jop_analyticAt {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] (hn 
           (Filter.Eventually.of_forall fun p => ?_)
         simp [h0 p, ntr]
       · have hwc : AnalyticAt ℂ (fun p => wf p (lbc hn c)) p₀ := analyticAt_pi_iff.1 hw (lbc hn c)
-        exact analyticAt_const.mul (ntr_analyticAt ((SFAnalytic.clm_apply_analyticAt hq (hC B X)).mul hwc))
+        exact analyticAt_const.mul (CoreLean.SFAnalytic.ntr_analyticAt ((SFAnalytic.clm_apply_analyticAt hq (hC B X)).mul hwc))
     have hsum : AnalyticAt ℂ (fun p => ∑ c : Cc, (((sp S.L S.k n ^ 3 : ℝ) : ℂ)) *
         ntr (qinvV S n (Vf p) c.1 (Ct2bil (Vf p) B X (RetainedUnit.cm (hS S) S.mT S.k n c.1) c.1.1 (hS S)) *
           wf p (lbc hn c))) p₀ := Finset.analyticAt_fun_sum _ fun c _ => hterm c

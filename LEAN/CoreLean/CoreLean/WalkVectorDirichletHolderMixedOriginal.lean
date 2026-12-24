@@ -1,5 +1,9 @@
-import CoreLean.WalkVectorDirichletHolderMixedCutoff
-import CoreLean.WalkVectorDirichletHolderCount
+module
+
+public import CoreLean.WalkVectorDirichletHolderMixedCutoff
+public import CoreLean.WalkVectorDirichletHolderCount
+
+@[expose] public section
 
 /-! Transfer and summation of the mixed first approximation. -/
 

@@ -1,5 +1,9 @@
-import Mathlib.RepresentationTheory.Basic
-import Mathlib.Topology.Algebra.Module.FiniteDimension
+module
+
+public import Mathlib.RepresentationTheory.Basic
+public import Mathlib.Topology.Algebra.Module.FiniteDimension
+
+@[expose] public section
 
 /-!
 # The operators of a representation as continuous linear equivalences

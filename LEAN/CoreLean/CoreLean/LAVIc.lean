@@ -1,7 +1,11 @@
-import CoreLean.LAVIb
-import CoreLean.RegMem7
-import CoreLean.LP4a
-import CoreLean.LR5
+module
+
+public import CoreLean.LAVIb
+public import CoreLean.RegMem7
+public import CoreLean.LP4a
+public import CoreLean.LR5
+
+@[expose] public section
 
 /-! # `prop:localised-action`(vi), the constituents of the first kind are representatives of pairs
 
@@ -61,7 +65,7 @@ theorem layer_term_rep (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.ma
       (∀ x ∈ fineSet S Ysh, vectorBlockSpacing S x * ‖fun μ => A' μ x‖ +
         vectorBlockSpacing S x ^ 2 * ‖fun q : Fin 4 × Fin 4 => Transports.gradU (aC S) U A' q x‖ ≤ n') →
       -- (c)
-      (∀ μ ν x, K μ ν x ∈ G.lieC) → (∀ x, ψ x ∈ G.lieC) → (∀ μ x, p μ x ∈ G.lieC) →
+      (∀ μ ν x, K μ ν x ∈ G.lieC) → (∀ μ ν x, K ν μ x = -K μ ν x) → (∀ x, ψ x ∈ G.lieC) → (∀ μ x, p μ x ∈ G.lieC) →
       (∀ μ x, IsInteriorBond S (fineSet S Ysh) μ x →
         J μ x = Ds2 (aC S) U K μ x + D0 (aC S) U ψ μ x + p μ x) →
       LocalSizeAt Yt U Q.βd γ₀ K ψ p →
@@ -80,7 +84,7 @@ theorem layer_term_rep (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.ma
     regular_membership G hG hGc hconn R₀ hR₀ P₀ hP₀ hSize hBox
   refine ⟨c₅, cdl, Crm, hc₅, hcdl, hCrm, ?_⟩
   intro S Q hSL hSame hϱ h27 hmc hM hm₁ hRMS t n' γ₀ ht hn' hγ₀ h20 hsm hsN hn5 Ysh Yt Zq U A' J K ψ p hUG hB
-    hA'l hb hKm hψm hpm heq hloc q Ux Ax hUx hAx hqJ hql hrep j hjk X hXj hXZ hXY hXe α₀ α₁ γ₀' hα₀ hα₁ hγ
+    hA'l hb hKm hKs hψm hpm heq hloc q Ux Ax hUx hAx hqJ hql hrep j hjk X hXj hXZ hXY hXe α₀ α₁ γ₀' hα₀ hα₁ hγ
   have hspj := Lattices.sp_pos (k := S.k) S.Lpos j
   have hXYt : X ⊆ Yt := (subset_extSet S X (by positivity)).trans hXe
   have hXl : ∀ x ∈ fineSet S X, S.ef x ∈ S.Ω j := fun x hx => hXj hx
@@ -158,7 +162,7 @@ theorem layer_term_rep (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.ma
     exact hql _
   have hsize : IsOfSize S hG Q.βd X (supportedConfigValue S (fineSet S X) (restrictRealTo S Zq X Ux)) j γ₀
       (formValue S X (restrictPairTo S Zq X q).2) :=
-    isOfSize_of_localSize S hG Q.βd_pos.le hXY hXYt hjk hXl hUX hJX hKm hψm hpm heq hγ₀ hloc
+    isOfSize_of_localSize S hG Q.βd_pos.le hXY hXYt hjk hXl hUX hJX hKm hKs hψm hpm heq hγ₀ hloc
   -- the representation
   have hrep' : ∀ b, (restrictPairTo S Zq X q).1 b =
       expU ((Complex.I * aC S) • restrictFormTo S Zq X Ax b) * restrictRealTo S Zq X Ux b := fun b => by

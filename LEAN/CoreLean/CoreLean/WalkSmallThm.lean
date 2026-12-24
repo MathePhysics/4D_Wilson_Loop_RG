@@ -10,7 +10,11 @@ gives the gauge transformation and the `1`-form on it, transported to the sites 
 
 * `walk_small`.
 -/
-import CoreLean.WalkLift
+module
+
+public import CoreLean.WalkLift
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

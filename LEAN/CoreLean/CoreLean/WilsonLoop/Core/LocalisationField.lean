@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.Lattice.ComplexTransport
+module
+
+public import CoreLean.WilsonLoop.Lattice.ComplexTransport
+
+@[expose] public section
 
 /-!
 # The field of the localisation expansion — [WL] `sec:localisation-expansion`

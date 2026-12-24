@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.StepBlockField
-import CoreLean.WilsonLoop.Core.StepCoordinatePointDefs
+module
+
+public import CoreLean.WilsonLoop.Core.StepBlockField
+public import CoreLean.WilsonLoop.Core.StepCoordinatePointDefs
+
+@[expose] public section
 
 /-!
 # The field `B'(A)` of a fluctuation, and the configuration of integration as a block field

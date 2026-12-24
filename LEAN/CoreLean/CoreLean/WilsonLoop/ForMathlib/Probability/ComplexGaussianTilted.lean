@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.ForMathlib.Probability.ComplexGaussianProd
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.Probability.ComplexGaussianProd
+
+@[expose] public section
 
 /-!
 # The complex Gaussian integral tilted by a linear functional

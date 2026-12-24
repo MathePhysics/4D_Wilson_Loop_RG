@@ -1,7 +1,11 @@
-import CoreLean.WilsonLoop.Core.OperationFactors
-import CoreLean.WilsonLoop.Core.OuterVariables
-import CoreLean.WilsonLoop.Core.TermConstruction
-import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.MeasurableOrConst
+module
+
+public import CoreLean.WilsonLoop.Core.OperationFactors
+public import CoreLean.WilsonLoop.Core.OuterVariables
+public import CoreLean.WilsonLoop.Core.TermConstruction
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.MeasurableOrConst
+
+@[expose] public section
 
 /-!
 # The factors of the operation on the fields of a term, and the terms `τ_{t,𝒳}`

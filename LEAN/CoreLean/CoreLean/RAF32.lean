@@ -1,4 +1,8 @@
-import CoreLean.RAF31
+module
+
+public import CoreLean.RAF31
+
+@[expose] public section
 
 /-! # `prop:action-fluctuation`, RAF32: (a)–(c) at one chart for all data
 

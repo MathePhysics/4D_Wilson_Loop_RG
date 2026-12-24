@@ -1,6 +1,10 @@
-import CoreLean.CubeNearFn2
-import CoreLean.CubeCovGc
-import CoreLean.RealPoints
+module
+
+public import CoreLean.CubeNearFn2
+public import CoreLean.CubeCovGc
+public import CoreLean.RealPoints
+
+@[expose] public section
 
 /-! # `lem:cube-terms`(v): the functions of the data under constant conjugations
 

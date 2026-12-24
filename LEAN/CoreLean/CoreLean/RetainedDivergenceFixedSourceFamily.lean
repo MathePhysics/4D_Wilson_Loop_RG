@@ -1,4 +1,8 @@
-import CoreLean.RetainedDivergenceFixedVertexAnalytic
+module
+
+public import CoreLean.RetainedDivergenceFixedVertexAnalytic
+
+@[expose] public section
 
 /-! The analytic divergence triples with the physical quadratic norm bounds. -/
 

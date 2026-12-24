@@ -1,5 +1,9 @@
-import CoreLean.RemOrder
-import CoreLean.RAF20
+module
+
+public import CoreLean.RemOrder
+public import CoreLean.RAF20
+
+@[expose] public section
 
 /-! # Vanishing to the third order: the calculus
 

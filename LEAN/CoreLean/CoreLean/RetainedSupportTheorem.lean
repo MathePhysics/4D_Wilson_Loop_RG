@@ -1,5 +1,9 @@
-import CoreLean.RetainedSupportContinuedBackgroundTheorem
-import CoreLean.RetainedSupportedMinimalOrbit
+module
+
+public import CoreLean.RetainedSupportContinuedBackgroundTheorem
+public import CoreLean.RetainedSupportedMinimalOrbit
+
+@[expose] public section
 
 /-! The supported variational theorem with a supplied continuation. -/
 

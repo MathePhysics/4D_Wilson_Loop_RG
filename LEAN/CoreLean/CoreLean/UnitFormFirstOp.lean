@@ -1,6 +1,10 @@
-import CoreLean.BlockInverseWalksFinal
-import CoreLean.UnitWalksStatement
-import CoreLean.RetainedLandauOperatorsComplexAverage
+module
+
+public import CoreLean.BlockInverseWalksFinal
+public import CoreLean.UnitWalksStatement
+public import CoreLean.RetainedLandauOperatorsComplexAverage
+
+@[expose] public section
 
 /-! # `lem:unit-form-walks`, (UF2): the first term of the form at the second entry zero
 

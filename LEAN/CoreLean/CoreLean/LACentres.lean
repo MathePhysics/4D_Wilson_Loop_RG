@@ -1,5 +1,9 @@
-import CoreLean.LAField
-import CoreLean.DetSetup
+module
+
+public import CoreLean.LAField
+public import CoreLean.DetSetup
+
+@[expose] public section
 
 /-! # The centres of the constituents
 

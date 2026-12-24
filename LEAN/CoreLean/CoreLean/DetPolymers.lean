@@ -1,5 +1,9 @@
-import CoreLean.DetGauge
-import CoreLean.PresLie
+module
+
+public import CoreLean.DetGauge
+public import CoreLean.PresLie
+
+@[expose] public section
 
 /-!
 # `lem:determinant-polymers`

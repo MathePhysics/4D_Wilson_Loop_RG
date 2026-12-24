@@ -1,13 +1,17 @@
-import CoreLean.RetainedUnitPairSum
-import CoreLean.UnitInverseReal
-import CoreLean.WilsonLoop.Core.CurrentLinearPart
-import CoreLean.WilsonLoop.Core.LevelGaugeAverage
-import CoreLean.WilsonLoop.Core.MeanTransport
-import CoreLean.WilsonLoop.Core.UnitFormBridge
-import CoreLean.WilsonLoop.Core.UnitFormLie
-import CoreLean.WilsonLoop.Core.UnitGaugeFixing
-import CoreLean.WilsonLoop.Core.UnitTransportGauge
-import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.SumNormSub
+module
+
+public import CoreLean.RetainedUnitPairSum
+public import CoreLean.UnitInverseReal
+public import CoreLean.WilsonLoop.Core.CurrentLinearPart
+public import CoreLean.WilsonLoop.Core.LevelGaugeAverage
+public import CoreLean.WilsonLoop.Core.MeanTransport
+public import CoreLean.WilsonLoop.Core.UnitFormBridge
+public import CoreLean.WilsonLoop.Core.UnitFormLie
+public import CoreLean.WilsonLoop.Core.UnitGaugeFixing
+public import CoreLean.WilsonLoop.Core.UnitTransportGauge
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.SumNormSub
+
+@[expose] public section
 
 /-!
 # The gauge-fixing map of the unit lattice: `𝐆^{(2)}(B) = |A B|²`

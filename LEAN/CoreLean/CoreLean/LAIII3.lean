@@ -1,4 +1,9 @@
-import Mathlib
+module
+
+public import CoreLean.TacticBase
+public import Mathlib.Analysis.Complex.Exponential
+
+@[expose] public section
 
 /-! # `prop:localised-action`(iii): the sum of the weights `ϑ_p`
 

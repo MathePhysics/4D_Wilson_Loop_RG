@@ -1,5 +1,9 @@
-import CoreLean.NearCauchy
-import Mathlib.Analysis.Calculus.MeanValue
+module
+
+public import CoreLean.NearCauchy
+public import Mathlib.Analysis.Calculus.MeanValue
+
+@[expose] public section
 
 /-! # `prop:near-pairs`, NP14: the remainder of the first order along a segment
 

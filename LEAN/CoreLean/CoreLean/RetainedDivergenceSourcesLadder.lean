@@ -1,7 +1,11 @@
-import CoreLean.CurrentExpansion
-import CoreLean.CubeGaugeArith
-import CoreLean.LatticePaths
-import CoreLean.Transports
+module
+
+public import CoreLean.CurrentExpansion
+public import CoreLean.CubeGaugeArith
+public import CoreLean.LatticePaths
+public import CoreLean.Transports
+
+@[expose] public section
 
 /-! The comparison of the two transports around a translated path. -/
 

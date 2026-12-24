@@ -1,5 +1,10 @@
-import CoreLean.LAPairRepMap
-import CoreLean.RetainedMinimalOrbitStatement
+module
+
+public import CoreLean.RetainedMinimalOrbitStatement
+public import CoreLean.LADivRestrict
+public import CoreLean.LASrcTransport
+
+@[expose] public section
 
 /-! # The boxes of the condition (i) of the space of pairs in a union of cubes
 
@@ -9,7 +14,7 @@ spacings, centred at fine sites; its boundary lies on the half-integer fine coor
 a side `(2h + 1)a₀` centred at fine sites the box projects into `X` iff its fine sites do (`coverBox_sub_iff`): a point
 of the box is within `a₀/2` of a fine site of the box (the rounding of its coordinates, clamped to the box), and the
 fine sites of a cube of `X` lie within `ha₀` of its centre.
-* `two_mul_half_odd`, `coverBox_sub_iff`. -/
+* `odd_half_cast`, `coverBox_sub_iff`. -/
 
 open Set
 open scoped Classical Matrix.Norms.L2Operator
@@ -22,12 +27,6 @@ namespace GridMaps
 open Lattices WalkFamilies SequenceAverages RetainedSmallField SequenceIndex LatticePaths RetainedGauge
   RetainedVariational
 
-/-- For an odd `w`, `w/2 = ⌊w/2⌋ + 1/2`. -/
-lemma two_mul_half_odd {w : ℕ} (hw : Odd w) : ((w : ℝ) / 2) = ((w / 2 : ℕ) : ℝ) + 1 / 2 := by
-  obtain ⟨k, rfl⟩ := hw
-  have : (2 * k + 1) / 2 = k := by omega
-  rw [this]; push_cast; ring
-
 variable (S : SeqDom)
 
 /-- **A box of cells of odd side projects into a union of cubes iff its fine sites do.** -/
@@ -38,7 +37,7 @@ theorem coverBox_sub_iff {h : ℕ} {C : Set (Tor (ellT S.L S.mT))}
         minimalOrbitCoverProjection S z ∈ cubesOf S (((2 * h + 1 : ℕ) : ℝ) * SequenceAverages.a0 S) C) ↔
       ∀ x ∈ B.fineSites w 0, S.ef (reduceCover (SequenceAverages.N0 S) x) ∈
         cubesOf S (((2 * h + 1 : ℕ) : ℝ) * SequenceAverages.a0 S) C := by
-  have ha := a0_pos' S
+  have ha := CoreLean.SequenceAverages.a0_pos S
   obtain ⟨k, rfl⟩ := hw
   have hk2 : (2 * k + 1) / 2 = k := by omega
   -- the point of the torus of a fine site of the cover

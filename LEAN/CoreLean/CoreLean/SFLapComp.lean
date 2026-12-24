@@ -9,7 +9,11 @@ field `X^*` on the left, since `(Ad_{e^{iX}}Y^*)^* = Ad_{e^{iX^*}}Y`.
 * `Xs`: `X^*`; `Ad_expU_conj`, `Dfw_conj`, `Ds1L_conj`; `regField_Xs`.
 * `pair1V_Ds2`, `pair1V_D0`: the curl and the divergence forms of `D^*_𝐔D_𝐔` and `D_𝐔D^*_𝐔`.
 -/
-import CoreLean.SFProjComp
+module
+
+public import CoreLean.SFProjComp
+
+@[expose] public section
 
 open Finset Matrix
 open scoped Matrix.Norms.L2Operator

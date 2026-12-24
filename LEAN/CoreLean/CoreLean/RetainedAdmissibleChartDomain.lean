@@ -1,4 +1,8 @@
-import CoreLean.RetainedAdmissibleCauchy
+module
+
+public import CoreLean.RetainedAdmissibleCauchy
+
+@[expose] public section
 
 /-! Compatibility of the logarithm chart with the averaged transformation
 near the zero gauge parameter. -/
@@ -30,7 +34,7 @@ def SmallBaseTransports (S : SeqDom) (U₀ : Cfg[S]) : Prop :=
     levelPoint S (j + 1) y ∈ S.Δy p.val →
     ∀ x i, ‖expsG (averaged S U₀ j) (embedSite[S] j y) (hS S) x i‖ ≤ 1 / 2048
 
-private lemma cell_self (S : SeqDom) (j : ℕ) (x : Tor (ellT S.L S.mT)) :
+lemma cell_self (S : SeqDom) (j : ℕ) (x : Tor (ellT S.L S.mT)) :
     x ∈ Δ S.L S.k S.mT j x := by
   rw [Δ, mem_cell, sub_self, norm_zero]
   exact div_nonneg (Lattices.sp_pos S.Lpos _).le (by norm_num)
@@ -347,7 +351,7 @@ theorem smallBaseTransports_of_local_plaquettes (G : GaugeGroup N) (hGc : IsClos
       hs ((plaq U₀ μ ν (img h (base 0) 0 w) : Mat) - 1) ≤ α' * ((L ^ 2)⁻¹) ^ n := by
     by_cases he : μ = ν
     · subst ν
-      rw [plaq_self, Units.val_one, sub_self, hs_zero']
+      rw [plaq_self, Units.val_one, sub_self, CoreLean.SupportCont.hs_zero]
       dsimp [α']
       positivity
     · have hp : PlaqIn (W ∩ (S.ef ⁻¹' S.Ω j)) μ ν (img h (base 0) 0 w) := by

@@ -1,7 +1,11 @@
-import CoreLean.RemSumLocal
-import CoreLean.RemT2Family
-import CoreLean.RemCubeLift
-import CoreLean.RemLocalI
+module
+
+public import CoreLean.RemSumLocal
+public import CoreLean.RemT2Family
+public import CoreLean.RemCubeLift
+public import CoreLean.RemLocalI
+
+@[expose] public section
 
 /-! # The local terms depend on their constituents near `A = 0` and at `A`
 

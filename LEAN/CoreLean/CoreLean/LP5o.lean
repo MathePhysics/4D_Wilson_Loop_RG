@@ -1,4 +1,8 @@
-import CoreLean.LP5n
+module
+
+public import CoreLean.LP5n
+
+@[expose] public section
 
 /-! # `lem:layer-pair`(v), LP5o: the facts of one pair `(U, A')` in the setting
 

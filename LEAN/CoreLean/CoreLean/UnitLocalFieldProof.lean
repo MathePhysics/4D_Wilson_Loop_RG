@@ -1,9 +1,13 @@
-import CoreLean.UnitLatticeStatements
-import CoreLean.RetainedAdmissiblePairLevels
-import CoreLean.RetainedAdmissibleIdentity
-import CoreLean.RetainedUnitCircCompare
-import CoreLean.SFCovDischarge
-import CoreLean.SFAnalytic
+module
+
+public import CoreLean.UnitLatticeStatements
+public import CoreLean.RetainedAdmissiblePairLevels
+public import CoreLean.RetainedAdmissibleIdentity
+public import CoreLean.RetainedUnitCircCompare
+public import CoreLean.SFCovDischarge
+public import CoreLean.SFAnalytic
+
+@[expose] public section
 
 /-! # The proof of `lem:unit-local-field`
 
@@ -360,7 +364,7 @@ theorem ulf_plaq [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hN : 1 �
   by_cases hμν : μ = ν
   · subst hμν
     have e : plaq (Vq (hS S) S.mT S.k U0 n) μ μ y = 1 := by rw [plaq_eq]; group
-    rw [e, Units.val_one, sub_self, hs_zero']
+    rw [e, Units.val_one, sub_self, CoreLean.SupportCont.hs_zero]
     linarith
   have h3' : blockN S n (y + unit _ ν + unit _ μ) ⊆ Q := by rwa [add_right_comm]
   -- on the four bonds, `Mⁿ(U₀)` is the chart level `V_n`
@@ -635,7 +639,7 @@ theorem ulf_analytic [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hN :
         (((Vq (hS S) S.mT S.k U0 n μ y)⁻¹ : GLN) : Mat))) := by
     refine analyticOnNhd_LogM _ ?_
     rw [Set.mem_ofPred_eq, hratio]
-    exact norm_exp_sub_one_lt_one (by rw [norm_I_smul']; exact hXs)
+    exact norm_exp_sub_one_lt_one (by rw [CoreLean.norm_I_smul]; exact hXs)
   have hF : AnalyticAt ℂ (fun B : Form1 N (SequenceAverages.N0 S) =>
       (((Vq (hS S) S.mT S.k (AverageHolo.moveC U0 B) n μ y : GLN) : Mat) *
         (((Vq (hS S) S.mT S.k U0 n μ y)⁻¹ : GLN) : Mat))) A'' := hM.mul analyticAt_const
@@ -756,7 +760,7 @@ theorem ulf_real [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hN : 1 �
   have hs4 : (α + ρ) * (2 * (C + 1)) ≤ r := (le_div_iff₀ (by positivity)).1 s4
   have hCρ : 2 * (C * ρ) ≤ r := by nlinarith [mul_nonneg hα hC]
   set Z : Mat := Complex.I • ulfX S n U0 B μ y with hZ
-  have hZn : ‖Z‖ ≤ C * ρ := by rw [hZ, norm_I_smul']; exact hXn
+  have hZn : ‖Z‖ ≤ C * ρ := by rw [hZ, CoreLean.norm_I_smul]; exact hXn
   have hZ1 : ‖Z‖ ≤ 1 := by linarith
   have hRn : ‖(R : Mat) - 1‖ ≤ r := by
     rw [hRexp]

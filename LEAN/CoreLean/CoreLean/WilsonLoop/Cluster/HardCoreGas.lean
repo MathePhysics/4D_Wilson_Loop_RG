@@ -1,7 +1,11 @@
-import CoreLean.ClusterDobrushin
-import Mathlib.Analysis.SpecialFunctions.Log.Summable
-import Mathlib.Order.Filter.AtTopBot.Finset
-import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.Order
+module
+
+public import CoreLean.ClusterDobrushin
+public import Mathlib.Analysis.SpecialFunctions.Log.Summable
+public import Mathlib.Order.Filter.AtTopBot.Finset
+public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.Order
+
+@[expose] public section
 
 /-!
 # Hard-core gases — partition functions and the condition of Kotecký and Preiss

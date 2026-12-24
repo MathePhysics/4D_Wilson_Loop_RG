@@ -1,7 +1,11 @@
-import CoreLean.Norms
-import Mathlib.Analysis.Complex.Basic
-import Mathlib.Analysis.Real.Sqrt
-import Mathlib.Topology.Instances.Matrix
+module
+
+public import CoreLean.Norms
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.Topology.Instances.Matrix
+
+@[expose] public section
 
 /-!
 # The continuity of the normalised Hilbert–Schmidt norm

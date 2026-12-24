@@ -1,6 +1,10 @@
-import CoreLean.DomainSum
-import CoreLean.LAIIFC9
-import CoreLean.DetSetup
+module
+
+public import CoreLean.DomainSum
+public import CoreLean.DetSetup
+public import CoreLean.LAIIFC9
+
+@[expose] public section
 
 /-! # `prop:localised-action`(iii): the linear size for a coarser grid
 

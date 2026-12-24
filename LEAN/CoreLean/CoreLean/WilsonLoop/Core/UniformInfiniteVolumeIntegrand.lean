@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.Core.InfiniteVolume
+module
+
+public import CoreLean.WilsonLoop.Core.InfiniteVolume
+
+@[expose] public section
 
 /-!
 # Families of integrands of the infinite-volume limit with uniform bounds

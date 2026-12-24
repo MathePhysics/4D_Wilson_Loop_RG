@@ -7,7 +7,11 @@ in the abstract form of `WalksG`.
   `Φ(F_{q₀}E_{q₁}⋯E_{q_n}μ) ≤ b_F(bc)ⁿ Σ_{y' ∈ q_n} e^{-(δ/2)D_ω(y')}[μ]_{y'}`;
 * `walk_bound_phi_last`: the same with the last factor `Lst`.
 -/
-import CoreLean.WalksGL
+module
+
+public import CoreLean.WalksGL
+
+@[expose] public section
 
 open Finset
 

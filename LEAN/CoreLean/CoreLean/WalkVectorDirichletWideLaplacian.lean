@@ -1,5 +1,9 @@
-import CoreLean.WalkVectorDirichletLaplacianValue
-import CoreLean.WalkVectorDirichletWideValueGradient
+module
+
+public import CoreLean.WalkVectorDirichletLaplacianValue
+public import CoreLean.WalkVectorDirichletWideValueGradient
+
+@[expose] public section
 
 /-! The undifferentiated source to Laplacian Green estimate. -/
 

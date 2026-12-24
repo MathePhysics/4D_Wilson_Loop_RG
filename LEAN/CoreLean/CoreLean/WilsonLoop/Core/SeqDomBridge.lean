@@ -1,7 +1,11 @@
-import CoreLean.SeqDomFine
-import CoreLean.WilsonLoop.Core.TorusLatticesPatches
-import CoreLean.WilsonLoop.Core.Sequence
-import CoreLean.WilsonLoop.Lattice.ConfigCast
+module
+
+public import CoreLean.SeqDomFine
+public import CoreLean.WilsonLoop.Core.TorusLatticesPatches
+public import CoreLean.WilsonLoop.Core.Sequence
+public import CoreLean.WilsonLoop.Lattice.ConfigCast
+
+@[expose] public section
 
 /-!
 # Sequences of domains on the torus — `DomainSeq.toSeqDom`, closed unions of fine cells

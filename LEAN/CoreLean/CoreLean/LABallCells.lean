@@ -1,5 +1,9 @@
-import CoreLean.LAStepEquiv
-import CoreLean.RemBallCells
+module
+
+public import CoreLean.RemBallCells
+public import CoreLean.LAStepCells
+
+@[expose] public section
 
 /-! # The cells of `π_n` near a point under a grid map
 
@@ -45,11 +49,11 @@ theorem ballCells_cell_ofs {n : ℕ} (hn : G.S.mM + n ≤ G.T.mT + G.T.k) (hn' :
     ∀ j : Fin 4 → Fin 2, ∃ w : Fin 4 → ℤ, (∀ i, |w i| ≤ 2 * ((G.S.L ^ (G.S.mM + n) : ℕ) : ℤ)) ∧
       (fun ν => ((((⌊rep (ellT G.T.L G.T.mT) (G.T.ef y₀ ν) / a⌋ + ((j ν : ℕ) : ℤ) : ℤ) : ℝ) * a : ℝ) :
         AddCircle (ellT G.T.L G.T.mT))) = G.T.ef (ofs y₀ w) ∧
-      (fun ν => ((((⌊rep (ellT G.T'.L G.T'.mT) (G.T'.ef (G.τ.map y₀) ν) / a⌋ + ((j ν : ℕ) : ℤ) : ℤ) : ℝ) * a : ℝ) :
-        AddCircle (ellT G.T'.L G.T'.mT))) = G.T'.ef (ofs (G.τ.map y₀) w) := by
+      (fun ν => ((((⌊rep (ellT G.T'.L G.T'.mT) (G.T'.ef (G.τ.map y₀) ν) / a⌋ + ((j (G.τ.σ.symm ν) : ℕ) : ℤ) : ℤ) : ℝ) * a :
+        ℝ) : AddCircle (ellT G.T'.L G.T'.mT))) = G.T'.ef (ofs (G.τ.map y₀) (w ∘ G.τ.σ.symm)) := by
   set d : ℕ := G.S.L ^ (G.S.mM + n) with hd
   have ha0 : SequenceAverages.a0 G.T' = SequenceAverages.a0 G.T := a0_eq_real
-  have hapos : 0 < SequenceAverages.a0 G.T := a0_pos' G.T
+  have hapos : 0 < SequenceAverages.a0 G.T := CoreLean.SequenceAverages.a0_pos G.T
   have had : a = (d : ℝ) * SequenceAverages.a0 G.T := by
     rw [ha, hd]; unfold sp; push_cast; rw [pow_add, mul_assoc]; rfl
   have hapos' : 0 < a := by rw [had]; have : 0 < d := pow_pos G.S.Lpos _; positivity
@@ -65,17 +69,17 @@ theorem ballCells_cell_ofs {n : ℕ} (hn : G.S.mM + n ≤ G.T.mT + G.T.k) (hn' :
   obtain ⟨q₁, hq₁⟩ := hdN
   obtain ⟨q₂, hq₂⟩ := hdN'
   -- the shift of the representatives
-  have hshift : ∀ ν, ∃ e : ℤ, rep (ellT G.T'.L G.T'.mT) (G.T'.ef (G.τ.map y₀) ν) =
+  have hshift : ∀ ν, ∃ e : ℤ, rep (ellT G.T'.L G.T'.mT) (G.T'.ef (G.τ.map y₀) (G.τ.σ ν)) =
       rep (ellT G.T.L G.T.mT) (G.T.ef y₀ ν) + e * a := fun ν => by
     obtain ⟨k₁, hk₁⟩ := rep_ef_eq G.T y₀ ν
-    obtain ⟨k₂, hk₂⟩ := rep_ef_eq G.T' (G.τ.map y₀) ν
+    obtain ⟨k₂, hk₂⟩ := rep_ef_eq G.T' (G.τ.map y₀) (G.τ.σ ν)
     obtain ⟨m₀, hm₀⟩ := (G.τ.val_modEq' (d := d) hvd ⟨q₁, hq₁⟩ ⟨q₂, hq₂⟩ hy₀ ν).symm.dvd
     refine ⟨m₀ - k₂ * q₂ + k₁ * q₁, ?_⟩
     have hN1 : (SequenceAverages.N0 G.T : ℝ) = (d : ℝ) * (q₁ : ℝ) := by exact_mod_cast hq₁
     have hN2 : (SequenceAverages.N0 G.T' : ℝ) = (d : ℝ) * (q₂ : ℝ) := by exact_mod_cast hq₂
     rw [hk₁, hk₂, ha0, hl, hl', had, hN1, hN2]
-    have e1 : (((G.τ.map y₀ ν).val : ℕ) : ℝ) = (((y₀ ν).val : ℕ) : ℝ) + (d : ℝ) * (m₀ : ℝ) := by
-      have : (((G.τ.map y₀ ν).val : ℕ) : ℤ) = (((y₀ ν).val : ℕ) : ℤ) + (d : ℤ) * m₀ := by linarith only [hm₀]
+    have e1 : (((G.τ.map y₀ (G.τ.σ ν)).val : ℕ) : ℝ) = (((y₀ ν).val : ℕ) : ℝ) + (d : ℝ) * (m₀ : ℝ) := by
+      have : (((G.τ.map y₀ (G.τ.σ ν)).val : ℕ) : ℤ) = (((y₀ ν).val : ℕ) : ℤ) + (d : ℤ) * m₀ := by linarith only [hm₀]
       exact_mod_cast this
     rw [e1]
     push_cast
@@ -84,8 +88,8 @@ theorem ballCells_cell_ofs {n : ℕ} (hn : G.S.mM + n ≤ G.T.mT + G.T.k) (hn' :
   have hcell : ∀ j : Fin 4 → Fin 2, ∃ w : Fin 4 → ℤ, (∀ i, |w i| ≤ 2 * (d : ℤ)) ∧
       (fun ν => ((((⌊rep (ellT G.T.L G.T.mT) (G.T.ef y₀ ν) / a⌋ + ((j ν : ℕ) : ℤ) : ℤ) : ℝ) * a : ℝ) :
         AddCircle (ellT G.T.L G.T.mT))) = G.T.ef (ofs y₀ w) ∧
-      (fun ν => ((((⌊rep (ellT G.T'.L G.T'.mT) (G.T'.ef (G.τ.map y₀) ν) / a⌋ + ((j ν : ℕ) : ℤ) : ℤ) : ℝ) * a : ℝ) :
-        AddCircle (ellT G.T'.L G.T'.mT))) = G.T'.ef (ofs (G.τ.map y₀) w) := fun j => by
+      (fun ν => ((((⌊rep (ellT G.T'.L G.T'.mT) (G.T'.ef (G.τ.map y₀) ν) / a⌋ + ((j (G.τ.σ.symm ν) : ℕ) : ℤ) : ℤ) : ℝ) * a :
+        ℝ) : AddCircle (ellT G.T'.L G.T'.mT))) = G.T'.ef (ofs (G.τ.map y₀) (w ∘ G.τ.σ.symm)) := fun j => by
     have hk := fun ν => rep_ef_eq G.T y₀ ν
     choose k hk using hk
     choose e he using hshift
@@ -133,11 +137,14 @@ theorem ballCells_cell_ofs {n : ℕ} (hn : G.S.mM + n ≤ G.T.mT + G.T.k) (hn' :
       congr 1
       simp only [ht]
       ring
-    · funext ν
-      have hfl : ⌊rep (ellT G.T'.L G.T'.mT) (G.T'.ef (G.τ.map y₀) ν) / a⌋ = ⌊t ν / a⌋ + e ν := by
+    · funext ν'
+      obtain ⟨ν, rfl⟩ := G.τ.σ.surjective ν'
+      have hws : (w ∘ G.τ.σ.symm) (G.τ.σ ν) = w ν := congrArg w (G.τ.σ.symm_apply_apply ν)
+      have hfl : ⌊rep (ellT G.T'.L G.T'.mT) (G.T'.ef (G.τ.map y₀) (G.τ.σ ν)) / a⌋ = ⌊t ν / a⌋ + e ν := by
         rw [he ν, add_div, mul_div_assoc, div_self hapos'.ne', mul_one, Int.floor_add_intCast]
-      rw [hfl, ef_ofs G.T' (G.τ.map y₀) w (fun i => (hsmall i).2) ν, ha0, hwr ν]
-      conv_rhs => rw [← coe_rep (ellT G.T'.L G.T'.mT) (G.T'.ef (G.τ.map y₀) ν)]
+      rw [Equiv.symm_apply_apply, hfl, ef_ofs G.T' (G.τ.map y₀) (w ∘ G.τ.σ.symm) (fun i => (hsmall _).2) (G.τ.σ ν), hws,
+        ha0, hwr ν]
+      conv_rhs => rw [← coe_rep (ellT G.T'.L G.T'.mT) (G.T'.ef (G.τ.map y₀) (G.τ.σ ν))]
       rw [he ν, ← AddCircle.coe_add]
       congr 1
       push_cast
@@ -167,12 +174,14 @@ theorem ballCells_map {n : ℕ} (hn : G.S.mM + n ≤ G.T.mT + G.T.k) (hn' : G.S.
     Finset.image G.cellMap (Finset.image (fun j : Fin 4 → Fin 2 => fun ν =>
       ((((⌊rep (ellT G.T.L G.T.mT) (G.T.ef y₀ ν) / a⌋ + ((j ν : ℕ) : ℤ) : ℤ) : ℝ) * a : ℝ) :
         AddCircle (ellT G.T.L G.T.mT))) Finset.univ)
-  rw [Finset.image_image]
+  rw [Finset.image_image, image_comp_perm G.τ.σ]
   refine Finset.image_congr fun j _ => ?_
   obtain ⟨w, hwb, h1, h2⟩ := hcell j
   rw [Function.comp_apply]
   beta_reduce
-  rw [h1, h2, cellMap_ofs hy₀ (hX w hwb) (fun i => ?_) (fun i => ?_)]
+  rw [h1]
+  refine Eq.trans h2 ?_
+  rw [cellMap_ofs hy₀ (hX w hwb) (fun i => ?_) (fun i => ?_)]
   · have h3 : 2 * (2 * (d : ℤ)) < (SequenceAverages.N0 G.T : ℤ) := by exact_mod_cast hsm
     linarith only [hwb i, h3]
   · have h4 : 2 * (2 * (d : ℤ)) < (SequenceAverages.N0 G.T' : ℤ) := by exact_mod_cast hsm'

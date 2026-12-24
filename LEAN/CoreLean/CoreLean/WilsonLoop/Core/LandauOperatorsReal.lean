@@ -1,10 +1,14 @@
-import CoreLean.PropagatorsCorWideAverages
-import CoreLean.RetainedFluctuationPropagatorRealCurrent
-import CoreLean.RetainedLandauOperatorsLayerWide
-import CoreLean.RetainedFunctionalData
-import CoreLean.RetainedLandauOperatorsMovedPlaquettes
-import CoreLean.WilsonLoop.Core.ReblockInvariance
-import CoreLean.WilsonLoop.GaugeGroup.Connected
+module
+
+public import CoreLean.PropagatorsCorWideAverages
+public import CoreLean.RetainedFluctuationPropagatorRealCurrent
+public import CoreLean.RetainedLandauOperatorsLayerWide
+public import CoreLean.RetainedFunctionalData
+public import CoreLean.RetainedLandauOperatorsMovedPlaquettes
+public import CoreLean.WilsonLoop.Core.ReblockInvariance
+public import CoreLean.WilsonLoop.GaugeGroup.Connected
+
+@[expose] public section
 
 /-!
 # The operators of the Landau gauge preserve `𝔤` at a gauge field — `thm:landau-operators`(iv)

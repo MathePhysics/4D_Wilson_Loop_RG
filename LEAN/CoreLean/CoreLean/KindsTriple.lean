@@ -1,4 +1,8 @@
-import CoreLean.KindsSources
+module
+
+public import CoreLean.KindsSources
+
+@[expose] public section
 
 /-!
 # `lem:kinds-weighted`: the bounds (T1) and (T3) of a triple from block bounds

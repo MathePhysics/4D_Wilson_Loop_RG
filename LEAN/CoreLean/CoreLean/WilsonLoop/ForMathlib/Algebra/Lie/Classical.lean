@@ -1,6 +1,10 @@
-import Mathlib.Algebra.Lie.Classical
-import Mathlib.Algebra.Lie.TraceForm
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Trace
+module
+
+public import Mathlib.Algebra.Lie.Classical
+public import Mathlib.Algebra.Lie.TraceForm
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Trace
+
+@[expose] public section
 
 /-!
 # The Killing forms of `𝔤𝔩(n)` and `𝔰𝔩(n)`; double commutators and `star`

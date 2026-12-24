@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.Core.BlochFibreIntegrand
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Covariant
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.ExtendSingle
+module
+
+public import CoreLean.WilsonLoop.Core.BlochFibreIntegrand
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Covariant
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.ExtendSingle
+
+@[expose] public section
 
 /-!
 # The one-loop integrand of a covariant family through the Bloch fibres

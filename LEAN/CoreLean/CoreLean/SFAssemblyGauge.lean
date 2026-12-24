@@ -6,7 +6,11 @@ transformation `u` with values in `G`, for the transformed sources `Ad_uλ`, wit
 `Dbw_gauge`, `Lap_gauge`, `Ds1_gauge`, `DsUc_gauge`), and the norms are invariant (`SFGaugeTransfer`); the Hölder norms
 are those of `eq:holder` with the transports of the gauge field, here `1^u`.
 -/
-import CoreLean.SFGaugeTransfer
+module
+
+public import CoreLean.SFGaugeTransfer
+
+@[expose] public section
 
 open Finset Matrix
 open scoped Matrix.Norms.L2Operator

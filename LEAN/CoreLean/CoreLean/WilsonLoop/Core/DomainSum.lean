@@ -1,5 +1,9 @@
-import CoreLean.ClusterGrid
-import CoreLean.WilsonLoop.Core.LinearSize
+module
+
+public import CoreLean.ClusterGrid
+public import CoreLean.WilsonLoop.Core.LinearSize
+
+@[expose] public section
 
 /-!
 # The sum over the domains through a cube — `eq:domain-sum`

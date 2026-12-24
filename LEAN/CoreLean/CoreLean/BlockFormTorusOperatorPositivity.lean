@@ -1,4 +1,8 @@
-import CoreLean.PropagatorsCorDirichletPositivity
+module
+
+public import CoreLean.PropagatorsCorDirichletPositivity
+
+@[expose] public section
 
 /-! From local vector positivity and the remainder bound to positivity of the torus operator. -/
 

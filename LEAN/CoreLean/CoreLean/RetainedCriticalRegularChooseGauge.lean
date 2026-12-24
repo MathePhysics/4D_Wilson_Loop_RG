@@ -1,4 +1,8 @@
-import CoreLean.RetainedCriticalRegularAxialLink
+module
+
+public import CoreLean.RetainedCriticalRegularAxialLink
+
+@[expose] public section
 
 /-! Choose the observation gauge and bound all its lifted links. -/
 

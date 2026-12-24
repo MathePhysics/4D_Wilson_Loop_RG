@@ -1,5 +1,9 @@
-import CoreLean.NearTheta
-import CoreLean.LP4Gb
+module
+
+public import CoreLean.NearTheta
+public import CoreLean.LP4Gb
+
+@[expose] public section
 
 /-! # `prop:near-pairs`, NP22: the plaquettes and the current at `τ = 1`
 
@@ -207,7 +211,7 @@ theorem near_theta (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)
           hs ((plaq (supportedConfigValue (nearT S Q n k j hj) (SeqDom.ef (nearT S Q n k j hj) ⁻¹' cube0 S n k)
             (nearOne S Q n k j hj)) μ ν x' : Mat) - 1) ≤ 0 * (a0 (nearT S Q n k j hj) /
               sp (nearT S Q n k j hj).L (nearT S Q n k j hj).k i) ^ 2 := fun i μ ν x' _ _ => by
-        rw [hone, LevelsBridge.plaq_oneC, Units.val_one, sub_self, RegularAverages.hs_zero', zero_mul]
+        rw [hone, LevelsBridge.plaq_oneC, Units.val_one, sub_self, CoreLean.SupportCont.hs_zero, zero_mul]
       have hLW : ((nearT S Q n k j hj).L : ℝ) * β ≤ cW := by
         change (S.L : ℝ) * β ≤ cW
         rw [hSLr]

@@ -1,4 +1,8 @@
-import CoreLean.BlockFormBumpTest
+module
+
+public import CoreLean.BlockFormBumpTest
+
+@[expose] public section
 
 /-! The curl and divergence contributions to the concrete test-field energy. -/
 

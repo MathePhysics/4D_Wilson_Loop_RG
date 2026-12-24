@@ -1,5 +1,9 @@
-import CoreLean.RetainedVectorCommutatorFactorHolder
-import CoreLean.RetainedVectorCommutatorFactor
+module
+
+public import CoreLean.RetainedVectorCommutatorFactorHolder
+public import CoreLean.RetainedVectorCommutatorFactor
+
+@[expose] public section
 
 /-! The principal mixed vector derivative and its source norms. -/
 namespace CoreLean.WalkLocal

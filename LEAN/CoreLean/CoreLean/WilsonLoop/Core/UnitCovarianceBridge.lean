@@ -1,7 +1,11 @@
-import CoreLean.WilsonLoop.Core.UnitCovariance
-import CoreLean.WilsonLoop.Core.UnitFormBridge
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.NonsingularInverse
-import CoreLean.WilsonLoop.GaugeGroup.HaarDensity
+module
+
+public import CoreLean.WilsonLoop.Core.UnitCovariance
+public import CoreLean.WilsonLoop.Core.UnitFormBridge
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.NonsingularInverse
+public import CoreLean.WilsonLoop.GaugeGroup.HaarDensity
+
+@[expose] public section
 
 /-!
 # Our covariance of the unit lattice and upstream's matrices

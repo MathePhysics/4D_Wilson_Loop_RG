@@ -10,9 +10,13 @@ form in which `sec:small-field-operators` uses them.
 * `phi y`, `psi y`: the offsets `o ∈ {0, …, Lʲ - 1}⁴` of the sites `y + o - h_j` of the block, a bijection
   (`sum_Blk`), which maps the bonds of the box to bonds of the block (`phi_update`).
 -/
-import CoreLean.BlockPartition
-import CoreLean.DiscretePoincare
-import CoreLean.Lattice
+module
+
+public import CoreLean.BlockPartition
+public import CoreLean.DiscretePoincare
+public import CoreLean.Lattice
+
+@[expose] public section
 
 open Finset
 open scoped Classical

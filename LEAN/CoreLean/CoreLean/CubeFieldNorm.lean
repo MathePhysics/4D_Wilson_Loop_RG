@@ -1,6 +1,10 @@
-import CoreLean.CubeLayer
-import CoreLean.RetainedLandauDivergenceStatement
-import CoreLean.P3B20
+module
+
+public import CoreLean.CubeLayer
+public import CoreLean.RetainedLandauDivergenceStatement
+public import CoreLean.P3B20
+
+@[expose] public section
 
 /-! # `prop:cube-gauge`, CG4b: the norm `‖𝔥‖_{∞,*}` at the points of `□^{∼4}`
 

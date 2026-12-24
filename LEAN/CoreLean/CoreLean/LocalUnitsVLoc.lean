@@ -1,4 +1,8 @@
-import CoreLean.LocalUnitsAsopLoc
+module
+
+public import CoreLean.LocalUnitsAsopLoc
+
+@[expose] public section
 
 /-! # `lem:local-units`(iii): the locality of `𝒱_□` in the pair
 

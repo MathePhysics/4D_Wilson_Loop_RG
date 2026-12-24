@@ -1,6 +1,10 @@
-import CoreLean.LCM4
-import CoreLean.LP4c
-import CoreLean.LDR3
+module
+
+public import CoreLean.LCM4
+public import CoreLean.LP4c
+public import CoreLean.LDR3
+
+@[expose] public section
 
 /-! # `lem:critical-membership`, LCM5: the condition (iv) at a critical configuration
 
@@ -215,7 +219,7 @@ theorem derived_bounds_critical {G : GaugeGroup N} {hG : G.LieInput} (hGc : IsCl
       · have e : (derivedReblock S hG Q.P Q.mc m hmk Q.mc_le Q.m₁_le Z).Ω j' =
             minimalDomain S Q.P.m₁ Q.mc Z j' := minimalSeq_Ω hmk Q.mc_le hj'm
         rw [e] at hx
-        exact S.Ω_anti (hj'm.trans hmj) (hXj (hZX (minimalDomain_subset S Q.P.m₁ Q.mc Z j' hj' hx)))
+        exact S.Ω_anti (hj'm.trans hmj) (hXj (hZX (CoreLean.RetainedSmallField.minimalDomain_subset_X S Q.P.m₁ Q.mc Z j' hj' hx)))
       · have e := hΩe j' (by omega)
         rw [show (derivedReblock S hG Q.P Q.mc m hmk Q.mc_le Q.m₁_le Z).Ω j' = ∅ from e] at hx
         exact hx.elim

@@ -1,6 +1,10 @@
-import CoreLean.RetainedLandauGaugeAprioriComplete
-import CoreLean.RetainedLandauGaugeConstraintFactory
-import CoreLean.WideRealBlockTransports
+module
+
+public import CoreLean.RetainedLandauGaugeAprioriComplete
+public import CoreLean.RetainedLandauGaugeConstraintFactory
+public import CoreLean.WideRealBlockTransports
+
+@[expose] public section
 
 /-! The two Landau induction steps with common constants. -/
 

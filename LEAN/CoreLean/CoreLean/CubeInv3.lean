@@ -1,4 +1,8 @@
-import CoreLean.CubeInv2
+module
+
+public import CoreLean.CubeInv2
+
+@[expose] public section
 
 /-! # `lem:cube-terms`(v): the invariance of the numbers
 

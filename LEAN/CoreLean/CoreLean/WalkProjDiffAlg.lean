@@ -10,7 +10,11 @@ The identity of the difference of the block inverses of the given and of a local
 * `hY_psi`: `χ₁Y_□ψ = χ₁X_□ψ`; `hX_psi`: `χ₁X_□C_□ψE = χ₁ψE`; `EB_psiCq`: `E(ψC_□v) = ψC_□v`;
 * `CB`, `CB_X`: `C(Xw) = w` for the data `w`; `rho1`, `rho2`, `rho3`; `rho_sum`; `CB_sub_Cq`.
 -/
-import CoreLean.WalkBlockInv
+module
+
+public import CoreLean.WalkBlockInv
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

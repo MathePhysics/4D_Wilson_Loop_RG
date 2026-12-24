@@ -1,4 +1,8 @@
-import CoreLean.WalksGL1
+module
+
+public import CoreLean.WalksGL1
+
+@[expose] public section
 
 /-! Reversing the lower bound on the length of a walk. -/
 

@@ -1,5 +1,9 @@
-import CoreLean.NearActionTerm
-import CoreLean.NearStep7
+module
+
+public import CoreLean.NearActionTerm
+public import CoreLean.NearStep7
+
+@[expose] public section
 
 /-! # The bound of an action term at a field
 

@@ -1,7 +1,11 @@
-import CoreLean.WalkTA1
-import CoreLean.SFAnalyticOps
-import CoreLean.SequenceSymmetry
-import CoreLean.PairDirichletBackgroundOperatorAnalytic
+module
+
+public import CoreLean.WalkTA1
+public import CoreLean.SFAnalyticOps
+public import CoreLean.SequenceSymmetry
+public import CoreLean.PairDirichletBackgroundOperatorAnalytic
+
+@[expose] public section
 
 /-! # The transposition for the trace pairing and the holomorphy of the transposed walks
 

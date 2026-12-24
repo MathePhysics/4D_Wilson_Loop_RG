@@ -1,5 +1,9 @@
-import CoreLean.DomainGrid
-import CoreLean.PolarisationSum
+module
+
+public import CoreLean.DomainGrid
+public import CoreLean.PolarisationSum
+
+@[expose] public section
 
 /-! # `lem:cube-count` and `eq:domain-sum` for the domains of `𝐃_j`
 

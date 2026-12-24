@@ -5,7 +5,11 @@ BALABAN_CORE.tex (`733037410da1`). If `P ∈ ℂ[X]` has `P(0) = 1`, no zero in 
 function `L(t) = Σ_ρlog(1 - ρt)` is continuous on the closed unit disc, `e^{L(t)} = P(t)`, `L(0) = 0`, and
 `Σ_kc_kt^k = L(t)` for `|t| ≤ 1`.
 -/
-import CoreLean.ClusterLog
+module
+
+public import CoreLean.ClusterLog
+
+@[expose] public section
 
 open Polynomial
 

@@ -1,6 +1,10 @@
-import CoreLean.LAIII18
-import CoreLean.LAIII2
-import CoreLean.LAConsGoodBg
+module
+
+public import CoreLean.LAIII2
+public import CoreLean.LAConsGoodBg
+public import CoreLean.LAIII18
+
+@[expose] public section
 
 /-! # `prop:localised-action`(iii): the sum over the cubes of the constituents of the third kind
 

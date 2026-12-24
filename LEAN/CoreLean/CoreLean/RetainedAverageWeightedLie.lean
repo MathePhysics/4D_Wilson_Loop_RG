@@ -1,4 +1,8 @@
-import CoreLean.RetainedAverageWeightedInitial
+module
+
+public import CoreLean.RetainedAverageWeightedInitial
+
+@[expose] public section
 
 /-! The layer estimates with a Green bound posed only on the
 complexified Lie algebra. -/

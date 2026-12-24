@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.Core.AverageDomain
-import CoreLean.WilsonLoop.Core.LandauBlochNormalisation
-import CoreLean.WilsonLoop.Core.LevelBlochFunctional
+module
+
+public import CoreLean.WilsonLoop.Core.AverageDomain
+public import CoreLean.WilsonLoop.Core.LandauBlochNormalisation
+public import CoreLean.WilsonLoop.Core.LevelBlochFunctional
+
+@[expose] public section
 
 /-!
 # The translations of the top lattice on the levels of the chain

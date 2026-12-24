@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.GroupWithZero.Basic
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Analysis.SpecialFunctions.Sqrt
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.GroupWithZero.Basic
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Analysis.SpecialFunctions.Sqrt
+
+@[expose] public section
 
 /-!
 # Inverse squares and their logarithms

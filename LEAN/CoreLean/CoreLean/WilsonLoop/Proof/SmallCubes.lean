@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.Proof.LoopDistance
+module
+
+public import CoreLean.WilsonLoop.Proof.LoopDistance
+
+@[expose] public section
 
 /-!
 # Small cubes

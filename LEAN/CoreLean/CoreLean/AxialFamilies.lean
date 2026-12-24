@@ -9,7 +9,11 @@ differ by the factor `24/s!`, and a mean of the one family is a mean of the othe
 the transports of the index family of the lattice theorems (all full orderings, `axial_regular_G`, `transport_lattice`)
 with those of `𝐆(y, x)`: `axial_gauge_full_iff_G`.
 -/
-import CoreLean.RelativeAverageDefs
+module
+
+public import CoreLean.RelativeAverageDefs
+
+@[expose] public section
 
 open Matrix NormedSpace
 open scoped Matrix.Norms.L2Operator

@@ -1,5 +1,9 @@
-import CoreLean.CubeGaugeStatement
-import CoreLean.CovariantGaugeStatement
+module
+
+public import CoreLean.CubeGaugeStatement
+public import CoreLean.CovariantGaugeStatement
+
+@[expose] public section
 
 /-! # `def:near-data`, `prop:near-pairs`: the statement
 

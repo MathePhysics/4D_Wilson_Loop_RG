@@ -1,5 +1,9 @@
-import CoreLean.WalkScalarDirichletTransposeWalk
-import CoreLean.WalkScalarDirichletHolderAll
+module
+
+public import CoreLean.WalkScalarDirichletTransposeWalk
+public import CoreLean.WalkScalarDirichletHolderAll
+
+@[expose] public section
 
 /-! Source-only Holder estimates for the transposed scalar walk. -/
 

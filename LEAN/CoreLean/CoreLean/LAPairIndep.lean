@@ -1,5 +1,9 @@
-import CoreLean.LAFourthCharts
-import CoreLean.LAPairRepInst
+module
+
+public import CoreLean.LAPairRepInst
+public import CoreLean.LAFourthCharts
+
+@[expose] public section
 
 /-! # The potential at a pair does not depend on the real part or the forms
 

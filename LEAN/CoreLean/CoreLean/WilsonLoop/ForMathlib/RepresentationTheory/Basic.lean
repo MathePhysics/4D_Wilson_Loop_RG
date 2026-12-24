@@ -1,4 +1,8 @@
-import Mathlib.RepresentationTheory.Intertwining
+module
+
+public import Mathlib.RepresentationTheory.Intertwining
+
+@[expose] public section
 
 /-!
 # Intertwining maps and the action of the group algebra

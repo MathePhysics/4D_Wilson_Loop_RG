@@ -1,4 +1,9 @@
-import CoreLean.GridDG31
+module
+
+public import CoreLean.GridCellsMeet
+public import CoreLean.GridDG31
+
+@[expose] public section
 
 /-! # `lem:derived-grid-maps`, DG12d: the points of `Z^{∼-n}` and the unions of cubes under `τ`
 
@@ -38,17 +43,18 @@ lemma inLat_map_iff {a b : ℕ} (hab : a + b ≤ G.T.mT + G.T.k) (hab' : a + b �
     rw [SequenceAverages.N0_eq]; exact Dvd.dvd.mul_left (pow_dvd_pow _ hab) _
   have hdN' : G.S.L ^ (a + b) ∣ SequenceAverages.N0 G.T' := by
     rw [SequenceAverages.N0_eq, show G.T'.L = G.S.L from G.hL]; exact Dvd.dvd.mul_left (pow_dvd_pow _ hab') _
-  have key : ∀ μ, Blocks.IsMul (G.S.L ^ (a + b)) (x μ) ↔ Blocks.IsMul (G.S.L ^ (a + b)) (G.τ.map x μ) := by
+  have key : ∀ μ, Blocks.IsMul (G.S.L ^ (a + b)) (x μ) ↔ Blocks.IsMul (G.S.L ^ (a + b)) (G.τ.map x (G.τ.σ μ)) := by
     intro μ
     rw [isMul_iff_dvd hdN, isMul_iff_dvd hdN']
     exact (G.τ.val_modEq' hv hdN hdN' hx μ).dvd_iff.symm
   have hL : G.T'.L = G.S.L := G.hL
   constructor
-  · intro h μ
+  · intro h μ'
+    obtain ⟨μ, rfl⟩ := G.τ.σ.surjective μ'
     rw [hL]
     exact (key μ).1 (h μ)
   · intro h μ
-    have := h μ
+    have := h (G.τ.σ μ)
     rw [hL] at this
     exact (key μ).2 this
 
@@ -86,9 +92,9 @@ theorem ef_tildeNeg_map {a b hZ : ℕ} (hZo : 2 * hZ + 1 = G.S.L ^ (a + b))
     rw [G.hL, G.hk]
   have hss : piSide (S := G.T') a b = piSide (S := G.T) a b := by rw [hs, hs', ha]
   have hpos : 0 < piSide (S := G.T) a b := by
-    rw [hs]; have := a0_pos' G.T; positivity
+    rw [hs]; have := CoreLean.SequenceAverages.a0_pos G.T; positivity
   have hpos' : 0 < piSide (S := G.T') a b := by
-    rw [hs']; have := a0_pos' G.T'; positivity
+    rw [hs']; have := CoreLean.SequenceAverages.a0_pos G.T'; positivity
   have hM : 0 < 2 * G.T.L ^ (G.T.mT + G.T.k - (a + b)) := by have := G.T.Lpos; positivity
   have hM' : 0 < 2 * G.T'.L ^ (G.T'.mT + G.T'.k - (a + b)) := by have := G.T'.Lpos; positivity
   have hp := ellT_eq_piSide G.T hab

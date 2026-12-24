@@ -1,7 +1,11 @@
-import CoreLean.CubeContourBall
-import CoreLean.RealPoints
-import CoreLean.AxialGaugeHolo
-import CoreLean.Logarithm
+module
+
+public import CoreLean.CubeContourBall
+public import CoreLean.RealPoints
+public import CoreLean.AxialGaugeHolo
+public import CoreLean.Logarithm
+
+@[expose] public section
 
 /-! # `prop:cube-gauge`, CG2c: `X` is holomorphic in `A'`, with values in `𝔤^c`
 

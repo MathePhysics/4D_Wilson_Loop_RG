@@ -1,4 +1,8 @@
-import CoreLean.SequenceAverages
+module
+
+public import CoreLean.SequenceAverages
+
+@[expose] public section
 
 /-!
 # The side of a torus in the units of a level

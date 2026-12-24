@@ -1,6 +1,10 @@
-import CoreLean.RetainedPropagatorCorollary
-import CoreLean.RetainedTestField
-import CoreLean.BlockFormBumpAssembly
+module
+
+public import CoreLean.RetainedPropagatorCorollary
+public import CoreLean.RetainedTestField
+public import CoreLean.BlockFormBumpAssembly
+
+@[expose] public section
 
 /-! The block form of the physical vector propagator on the torus. -/
 

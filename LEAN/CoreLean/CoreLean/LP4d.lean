@@ -1,4 +1,8 @@
-import CoreLean.LP4c
+module
+
+public import CoreLean.LP4c
+
+@[expose] public section
 
 /-! # `lem:layer-pair`(iv), LP4d: the derived minimiser of `□₀` is defined
 

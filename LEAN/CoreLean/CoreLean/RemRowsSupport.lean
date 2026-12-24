@@ -1,7 +1,11 @@
-import CoreLean.RemRowsDecay
-import CoreLean.RemVQuadDef
-import CoreLean.RetainedUnitLinearisingStep
-import CoreLean.LayerBonds
+module
+
+public import CoreLean.RemRowsDecay
+public import CoreLean.RemVQuadDef
+public import CoreLean.RetainedUnitLinearisingStep
+public import CoreLean.LayerBonds
+
+@[expose] public section
 
 /-! # The data of the remainder live on the rows of `𝖻(𝒪)`
 
@@ -11,7 +15,7 @@ bonds lie in `𝖻(𝒪)` (`central_mem_bO`); a row of scale `n` of such a bond 
 first end of a bond of `𝖻(𝒪)` lies in `Ω_n` (`layer_bonds_i_two`) and no site of the old sequence lies above the scale
 `n` (`sc_center_of_bO`). So the data `rowsQ` on the rows of `Z(σ)` are carried by rows of scale `n` whose initial
 centres have scale `n` (`rowsQ_support`), the hypothesis of `rows_decay_le`.
-* `BprimeW_support`, `dist_ends_le_n`, `sc_center_of_bO`, `rowsQ_support`. -/
+* `BprimeW_support`, `dist_levelPoint_succ`, `sc_center_of_bO`, `rowsQ_support`. -/
 
 open scoped Classical Matrix.Norms.L2Operator
 
@@ -48,18 +52,6 @@ lemma BprimeW_support {h m k j : ℕ} (cset : Finset (Fin 4 × CoarseL h m k j))
     rw [if_neg (fun h' => hb h'.1)]
   simp only [BprimeW, CmapW, Pi.sub_apply, hr, hh, sub_zero]
 
-/-- **The ends of a bond of `T^{(n)}` are within `a_n`.** -/
-lemma dist_ends_le_n (S : SeqDom) {n : ℕ} (hn : n ≤ S.k) (y : Site (nn (hS S) S.mT S.k n)) (μ : Fin 4) :
-    dist (levelPoint S n y) (levelPoint S n (y + unit _ μ)) ≤ sp S.L S.k n := by
-  rw [RetainedInteriorStraddling.levelPoint_step S hn]
-  have hEq : levelPoint S n y + SequenceIndex.step S n μ = S.bend n (levelPoint S n y) μ := by
-    unfold SequenceIndex.step SeqDom.bend
-    congr 1
-    funext ν
-    simp [Pi.single_apply]
-  rw [hEq]
-  exact S.dist_bend n (levelPoint S n y) μ
-
 /-- **The initial centre of a row of a bond of `𝖻(𝒪)` has scale `n`.** -/
 lemma sc_center_of_bO (S : SeqDom) {n mw : ℕ} (hmw : mw ≤ (oldSeq S n).mM) (hC : RetainedBaseCells (oldSeq S n) mw)
     (hRM : 2 * S.L ≤ S.R * S.L ^ S.mM)
@@ -81,7 +73,7 @@ lemma sc_center_of_bO (S : SeqDom) {n mw : ℕ} (hmw : mw ≤ (oldSeq S n).mM) (
     rcases hb with hb | hb
     · exact S.Ω_succ n hb
     · have hd : dist (levelPoint S n b.2) (levelPoint S n (b.2 + unit _ b.1)) ≤ 3 / 2 * sp S.L S.k (n + 1) := by
-        refine (dist_ends_le_n S hn.le b.2 b.1).trans ?_
+        refine (CoreLean.RetainedUnit.dist_levelPoint_succ S hn.le b.2 b.1).trans ?_
         have hsp : sp S.L S.k (n + 1) = (S.L : ℝ) * sp S.L S.k n := by
           simp only [sp]; ring
         have hL : (3 : ℝ) ≤ S.L := by exact_mod_cast S.three_le_L

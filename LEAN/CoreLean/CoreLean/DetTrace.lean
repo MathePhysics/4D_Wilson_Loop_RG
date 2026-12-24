@@ -1,5 +1,9 @@
-import CoreLean.SRForm
-import CoreLean.JacReal
+module
+
+public import CoreLean.SRForm
+public import CoreLean.JacReal
+
+@[expose] public section
 
 /-!
 # `lem:determinant-polymers`(iii): the trace over the functions on `S` with values in `𝔤`

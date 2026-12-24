@@ -1,7 +1,11 @@
-import CoreLean.WalkClippedVectorProfiles
-import CoreLean.WalkVecDiv
-import CoreLean.WalkVectorDirichletCutoff
-import CoreLean.WalkVectorDirichletFactors
+module
+
+public import CoreLean.WalkClippedVectorProfiles
+public import CoreLean.WalkVecDiv
+public import CoreLean.WalkVectorDirichletCutoff
+public import CoreLean.WalkVectorDirichletFactors
+
+@[expose] public section
 
 /-! Bounds for divergence sources of a clipped vector Green operator. -/
 

@@ -1,4 +1,8 @@
-import CoreLean.RAF25
+module
+
+public import CoreLean.RAF25
+
+@[expose] public section
 
 /-! # `prop:action-fluctuation`, RAF26: the analytic part of the minimum argument
 

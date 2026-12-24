@@ -1,5 +1,9 @@
-import CoreLean.NearDerivIIIOrbit
-import CoreLean.NearTorusCube2
+module
+
+public import CoreLean.NearDerivIIIOrbit
+public import CoreLean.NearTorusCube2
+
+@[expose] public section
 
 /-! # The configurations of data related on the retained bonds
 

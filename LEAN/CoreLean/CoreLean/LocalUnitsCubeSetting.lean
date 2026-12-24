@@ -1,6 +1,10 @@
-import CoreLean.RetainedCubePairSetting
-import CoreLean.RetainedBasePairSetting
-import CoreLean.RetainedPlaquetteFieldsReblock
+module
+
+public import CoreLean.RetainedCubePairSetting
+public import CoreLean.RetainedBasePairSetting
+public import CoreLean.RetainedPlaquetteFieldsReblock
+
+@[expose] public section
 
 /-! # `lem:cube-setting` for the local sequence of a cube regarded with the block size `M_sf`
 

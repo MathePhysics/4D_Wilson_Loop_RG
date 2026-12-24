@@ -1,5 +1,9 @@
-import CoreLean.RetainedFluctuationPropagatorReal
-import Mathlib.Topology.UnitInterval
+module
+
+public import CoreLean.RetainedFluctuationPropagatorReal
+public import Mathlib.Topology.UnitInterval
+
+@[expose] public section
 
 /-! Positivity of the real fine precision along a current path. -/
 

@@ -1,6 +1,10 @@
-import CoreLean.RetainedCriticalSliceStationary
-import CoreLean.RetainedDivergenceFixedReal
-import CoreLean.RetainedCriticalSlicePotentialReal
+module
+
+public import CoreLean.RetainedCriticalSliceStationary
+public import CoreLean.RetainedDivergenceFixedReal
+public import CoreLean.RetainedCriticalSlicePotentialReal
+
+@[expose] public section
 
 /-! The physical first fixed-point center belongs to the real Landau slice. -/
 

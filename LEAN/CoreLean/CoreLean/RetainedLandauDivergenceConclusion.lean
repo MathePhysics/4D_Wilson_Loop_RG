@@ -1,8 +1,12 @@
-import CoreLean.RetainedLandauDivergenceContraction
-import CoreLean.RetainedLandauDivergencePsi
-import CoreLean.RetainedLandauDivergenceWeak
-import CoreLean.RetainedLandauDivergenceStatement
-import CoreLean.QLieC
+module
+
+public import CoreLean.RetainedLandauDivergenceContraction
+public import CoreLean.RetainedLandauDivergencePsi
+public import CoreLean.RetainedLandauDivergenceWeak
+public import CoreLean.RetainedLandauDivergenceStatement
+public import CoreLean.QLieC
+
+@[expose] public section
 
 /-! The three conclusions for the actual retained divergence-form current. -/
 

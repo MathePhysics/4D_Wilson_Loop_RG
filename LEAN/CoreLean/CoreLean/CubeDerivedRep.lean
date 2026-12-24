@@ -1,4 +1,8 @@
-import CoreLean.CubeHRep
+module
+
+public import CoreLean.CubeHRep
+
+@[expose] public section
 
 /-! # `prop:cube-gauge`, CG10d: the derived minimiser of a representative is the configuration of a chart
 

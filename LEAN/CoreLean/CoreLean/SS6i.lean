@@ -1,7 +1,11 @@
-import CoreLean.SS6h
-import CoreLean.LP5g
-import CoreLean.LP4y
-import CoreLean.P3B25
+module
+
+public import CoreLean.SS6h
+public import CoreLean.LP5g
+public import CoreLean.LP4y
+public import CoreLean.P3B25
+
+@[expose] public section
 
 /-! # `prop:space-stability`(ii), SS6i: the crude bound `eq:stability-crude`
 

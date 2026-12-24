@@ -1,4 +1,8 @@
-import CoreLean.BlockInverseLocalRef
+module
+
+public import CoreLean.BlockInverseLocalRef
+
+@[expose] public section
 
 /-! # `lem:block-inverse-walks`, (P4f): the local inverse at the pair `(flat 𝐁, 0)` of `block_extension`
 

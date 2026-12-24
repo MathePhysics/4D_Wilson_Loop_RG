@@ -8,8 +8,12 @@ Forms are given by their components (`def:configurations`(iii)): a `1`-form by `
 lattice is a complex parameter; the core has `a_j > 0`, and `a ≠ 0` is assumed only where it is
 divided out.
 -/
-import Mathlib.Analysis.Normed.Algebra.MatrixExponential
-import CoreLean.Lattice
+module
+
+public import Mathlib.Analysis.Normed.Algebra.MatrixExponential
+public import CoreLean.Lattice
+
+@[expose] public section
 
 open Matrix Complex
 

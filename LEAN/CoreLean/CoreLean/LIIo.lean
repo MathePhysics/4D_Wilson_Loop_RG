@@ -1,4 +1,8 @@
-import CoreLean.LIIn
+module
+
+public import CoreLean.LIIn
+
+@[expose] public section
 
 /-! # `lem:layer-pair`(ii), LIIo: real points on a weighted box
 

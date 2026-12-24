@@ -1,7 +1,11 @@
-import CoreLean.WalkVectorFirstApproxPositivity
-import CoreLean.WalkClippedVectorPositivity
-import CoreLean.BlockFormBumpAssembly
-import CoreLean.BlockFormTorusWalkPositivity
+module
+
+public import CoreLean.WalkVectorFirstApproxPositivity
+public import CoreLean.WalkClippedVectorPositivity
+public import CoreLean.BlockFormBumpAssembly
+public import CoreLean.BlockFormTorusWalkPositivity
+
+@[expose] public section
 
 /-! Positivity of the vector walk inverse on retained Dirichlet bonds. -/
 

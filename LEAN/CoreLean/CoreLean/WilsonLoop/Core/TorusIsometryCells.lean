@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.TorusUnitDataLatticeSymm
-import CoreLean.RetainedRegularTerms
+module
+
+public import CoreLean.WilsonLoop.Core.TorusUnitDataLatticeSymm
+public import CoreLean.RetainedRegularTerms
+
+@[expose] public section
 
 /-!
 # Upstream's isometries of the torus as symmetries of the lattice of the cells

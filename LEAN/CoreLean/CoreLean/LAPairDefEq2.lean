@@ -1,5 +1,8 @@
-import CoreLean.LATransBound
-import CoreLean.LAConstsT
+module
+
+public import CoreLean.LAConstsT
+
+@[expose] public section
 
 /-! # The potential of a domain at a pair, with the smallness of the function
 

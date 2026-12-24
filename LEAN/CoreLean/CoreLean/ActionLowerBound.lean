@@ -1,4 +1,8 @@
-import CoreLean.ActionUpperBound
+module
+
+public import CoreLean.ActionUpperBound
+
+@[expose] public section
 
 /-! # The lower bound of the polarisation of the action, attained
 

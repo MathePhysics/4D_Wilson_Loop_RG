@@ -1,4 +1,8 @@
-import CoreLean.WalkScalarDirichletMixedChain
+module
+
+public import CoreLean.WalkScalarDirichletMixedChain
+
+@[expose] public section
 
 /-! Signed pointwise first derivatives of the retained scalar factor. -/
 

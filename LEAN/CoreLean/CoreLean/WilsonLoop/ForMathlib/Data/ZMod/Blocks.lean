@@ -1,6 +1,10 @@
-import Mathlib.Data.ZMod.Basic
-import Mathlib.Algebra.Order.Group.Unbundled.Int
-import Mathlib.Tactic.LinearCombination
+module
+
+public import Mathlib.Data.ZMod.Basic
+public import Mathlib.Algebra.Order.Group.Unbundled.Int
+public import Mathlib.Tactic.LinearCombination
+
+@[expose] public section
 
 /-!
 # Blocks of residues

@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.FamilyWordExpansion
-import CoreLean.WilsonLoop.Core.LocalisationLocality
+module
+
+public import CoreLean.WilsonLoop.Core.FamilyWordExpansion
+public import CoreLean.WilsonLoop.Core.LocalisationLocality
+
+@[expose] public section
 
 /-!
 # The expansion of the words at the configurations moved by a local field

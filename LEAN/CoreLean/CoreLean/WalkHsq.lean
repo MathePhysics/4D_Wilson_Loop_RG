@@ -8,8 +8,12 @@ of `h_□`, `j ≤ j(y') + 1` (`sc_ge_of_near`) and `a_{j(y')} ≤ La_{j(y)}e^{�
 
 * `pow_cube_le`, `hsq_of_two`.
 -/
-import CoreLean.WalkRCMid
-import CoreLean.WalkUnitsL2W
+module
+
+public import CoreLean.WalkRCMid
+public import CoreLean.WalkUnitsL2W
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

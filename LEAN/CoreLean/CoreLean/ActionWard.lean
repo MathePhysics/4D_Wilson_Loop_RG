@@ -1,8 +1,12 @@
-import CoreLean.ActionPhi
-import CoreLean.NearDerivIIIOrbit
-import CoreLean.NearDerivatives
-import CoreLean.PolarisationChart
-import CoreLean.ZoneFull
+module
+
+public import CoreLean.ActionPhi
+public import CoreLean.NearDerivIIIOrbit
+public import CoreLean.NearDerivatives
+public import CoreLean.PolarisationChart
+public import CoreLean.ZoneFull
+
+@[expose] public section
 
 /-! # The least action is invariant under the gauge transformations of the data
 

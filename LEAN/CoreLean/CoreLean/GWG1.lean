@@ -1,5 +1,9 @@
-import CoreLean.ParametrixII
-import CoreLean.SBW41
+module
+
+public import CoreLean.ParametrixII
+public import CoreLean.SBW41
+
+@[expose] public section
 
 /-! # Generic constructions of families of walk terms for `lem:g-walks`
 

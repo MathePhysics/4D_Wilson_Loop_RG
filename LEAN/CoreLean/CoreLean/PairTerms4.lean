@@ -1,14 +1,18 @@
-import CoreLean.PairTerms3
-import CoreLean.RemFrame
-import CoreLean.JacStmt
-import CoreLean.RemUnionCube
-import CoreLean.US8e
-import CoreLean.RemRowsGauge
-import CoreLean.UnitFormLocal
-import CoreLean.RetainedUnitLatticeInverse
-import CoreLean.RetainedAdmissibleIdentity
-import CoreLean.DT4b
-import CoreLean.WalkBlockInvConcrete
+module
+
+public import CoreLean.RemFrame
+public import CoreLean.JacStmt
+public import CoreLean.RemUnionCube
+public import CoreLean.US8e
+public import CoreLean.RemRowsGauge
+public import CoreLean.UnitFormLocal
+public import CoreLean.RetainedUnitLatticeInverse
+public import CoreLean.RetainedAdmissibleIdentity
+public import CoreLean.DT4b
+public import CoreLean.WalkBlockInvConcrete
+public import CoreLean.PairTerms3
+
+@[expose] public section
 
 /-! # `lem:pair-terms`(i): the cube of the walks at a bond and the frame of `Mⁿ(𝐔)` near it
 

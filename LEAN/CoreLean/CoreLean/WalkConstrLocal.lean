@@ -10,8 +10,12 @@ configuration:
 
 * `Qcomp_congrB`, `coneB_Xc`, `Qat_congrB`.
 -/
-import CoreLean.SFLocalityGeom
-import CoreLean.SFConstraintBound
+module
+
+public import CoreLean.SFLocalityGeom
+public import CoreLean.SFConstraintBound
+
+@[expose] public section
 
 open Finset Matrix
 open scoped Matrix.Norms.L2Operator

@@ -1,4 +1,8 @@
-import CoreLean.SecondOperatorWalksStatementT
+module
+
+public import CoreLean.SecondOperatorWalksStatementT
+
+@[expose] public section
 
 /-! # `cor:landau-block-inverse` and `lem:second-operator-walks` on one sequence from the families of the earlier lemmata
 

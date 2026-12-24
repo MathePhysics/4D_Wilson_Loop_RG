@@ -11,7 +11,11 @@ scale `j ≥ 2`, and `lem:sf-local`(i) bounds the values on `Q_4`.
   `Fb`, `Gb` of `|f + 𝓕u|`, `|g_μ|` on `Q_{8+2L}`.
 * `value_high`: `|u(z)| ≤ K_sf(a⁻²‖u‖_{2,Q_{8+2L}} + a²Fb + aGb)` for `z ∈ Q_4` (`lem:sf-local`(i)).
 -/
-import CoreLean.SFFarTerm
+module
+
+public import CoreLean.SFFarTerm
+
+@[expose] public section
 
 open Finset Matrix
 open scoped Matrix.Norms.L2Operator

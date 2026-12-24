@@ -1,4 +1,8 @@
-import CoreLean.RemGammaSymm
+module
+
+public import CoreLean.RemGammaSymm
+
+@[expose] public section
 
 /-! # `eq:fluctuation-weight`
 

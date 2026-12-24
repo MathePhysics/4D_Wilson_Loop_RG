@@ -1,4 +1,8 @@
-import CoreLean.SF5
+module
+
+public import CoreLean.SF5
+
+@[expose] public section
 
 /-! # `lem:step-field`(iii) with the covariant differences of `A'` at the plaquettes of the set
 

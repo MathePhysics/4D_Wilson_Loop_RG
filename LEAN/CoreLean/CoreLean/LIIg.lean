@@ -1,4 +1,8 @@
-import CoreLean.LIIf
+module
+
+public import CoreLean.LIIf
+
+@[expose] public section
 
 /-! # `lem:layer-pair`(ii), LIIg: the covariance of the principal logarithm
 

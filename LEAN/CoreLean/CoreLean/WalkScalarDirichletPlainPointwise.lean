@@ -1,5 +1,9 @@
-import CoreLean.WalkScalarDirichletUniformData
-import CoreLean.WalkScalarDirichletTransposeWalk
+module
+
+public import CoreLean.WalkScalarDirichletUniformData
+public import CoreLean.WalkScalarDirichletTransposeWalk
+
+@[expose] public section
 
 /-! Scalar pointwise bounds at the common step factor. -/
 

@@ -9,7 +9,11 @@ composed with `D^*_𝐔`, on the fine lattice (`a₀ = 1`); BALABAN_CORE.tex (`d
   `KB_apply_star`: the same composition for `BD^*_𝐔g` with `g` of block bounds.
 * `ScalarHyp.KB_Gp'`, `ScalarHyp.KBS_Gp'`: `G'` satisfies `KB (C_v, (7/8)δ, 2, 0)` and `KBS (C_v, (7/8)δ, 1)`.
 -/
-import CoreLean.SFKernelComp
+module
+
+public import CoreLean.SFKernelComp
+
+@[expose] public section
 
 open Finset Matrix
 open scoped Matrix.Norms.L2Operator

@@ -1,7 +1,11 @@
-import CoreLean.RetainedSupportInitial
-import CoreLean.RetainedSupportAscent
-import CoreLean.RetainedSupportNearbyData
-import CoreLean.RetainedSupportInner
+module
+
+public import CoreLean.RetainedSupportInitial
+public import CoreLean.RetainedSupportAscent
+public import CoreLean.RetainedSupportNearbyData
+public import CoreLean.RetainedSupportInner
+
+@[expose] public section
 
 /-! The ascending critical-field induction for prescribed data on a support. -/
 

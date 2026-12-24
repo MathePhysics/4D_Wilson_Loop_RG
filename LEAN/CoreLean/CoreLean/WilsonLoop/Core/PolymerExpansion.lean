@@ -1,9 +1,13 @@
-import CoreLean.ClusterGrid
-import CoreLean.ClusterSequences
-import CoreLean.WilsonLoop.Core.LinearSize
-import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.ComponentFamilies
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.LocallyUniformLimit
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.Schwarz
+module
+
+public import CoreLean.ClusterGrid
+public import CoreLean.ClusterSequences
+public import CoreLean.WilsonLoop.Core.LinearSize
+public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.ComponentFamilies
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.LocallyUniformLimit
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.Schwarz
+
+@[expose] public section
 
 /-!
 # Polymers on a grid of cubes and the logarithm of a polymer sum

@@ -1,5 +1,9 @@
-import CoreLean.MW2a
-import CoreLean.UnitCompress
+module
+
+public import CoreLean.MW2a
+public import CoreLean.UnitCompress
+
+@[expose] public section
 
 /-! # `lem:divergence-walks` at `Ω_D = 𝕋`, with the radii of the last cubes
 

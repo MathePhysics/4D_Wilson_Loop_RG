@@ -1,5 +1,9 @@
-import CoreLean.SequenceIndex
-import CoreLean.WilsonLoop.Lattice.ConfigCast
+module
+
+public import CoreLean.SequenceIndex
+public import CoreLean.WilsonLoop.Lattice.ConfigCast
+
+@[expose] public section
 
 /-!
 # Additions to upstream's lattices of the continuum torus

@@ -1,4 +1,8 @@
-import CoreLean.VW3e2
+module
+
+public import CoreLean.VW3e2
+
+@[expose] public section
 
 /-! # `lem:vertex-walks`, (W2) of the terms of one cube: linearity of the vertex forms
 
@@ -18,10 +22,6 @@ variable {N n : ℕ} [NeZero n] (a : ℂ)
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
-lemma brk_add_l (X X' Y : Mat) : brk (X + X') Y = brk X Y + brk X' Y := by simp only [brk]; noncomm_ring
-lemma brk_smul_l (c : ℂ) (X Y : Mat) : brk (c • X) Y = c • brk X Y := by
-  simp only [brk, smul_mul_assoc, mul_smul_comm, smul_sub]
-lemma brk_sub_l (X X' Y : Mat) : brk (X - X') Y = brk X Y - brk X' Y := by simp only [brk]; noncomm_ring
 lemma brk_neg_l (X Y : Mat) : brk (-X) Y = -brk X Y := by simp only [brk]; noncomm_ring
 lemma brk_zero_l (Y : Mat) : brk 0 Y = 0 := by simp [brk]
 lemma ite_add_zero' {c : Prop} [Decidable c] (X Y : Mat) :
@@ -69,19 +69,19 @@ lemma kV_add (A A' : Form1 N n) (l l' : Form0 N n) (μ : Fin 4) (x : Site n) :
     simp only [kK1, ← Finset.sum_add_distrib]
     refine Finset.sum_congr rfl fun ν _ => ?_
     split_ifs
-    · rw [XvF_add, Dfw_add', Pi.add_apply]; simp only [brk_add_l, smul_add]; abel
+    · rw [XvF_add, Dfw_add', Pi.add_apply]; simp only [CoreLean.brk_add_left, smul_add]; abel
     · simp
   have h2 : kK2 a U (A + A') (l + l') K μ x = kK2 a U A l K μ x + kK2 a U A' l' K μ x := by
     simp only [kK2, ← Finset.sum_add_distrib]
     refine Finset.sum_congr rfl fun ν _ => ?_
     split_ifs
     · rw [YvF_add, Dfw_add', Dfw_add', Pi.add_apply]
-      simp only [Pi.add_apply, brk_add_l, smul_add, Ad_add]; abel
+      simp only [Pi.add_apply, CoreLean.brk_add_left, smul_add, Ad_add]; abel
     · simp
   have h3 : kpsi a U (A + A') (l + l') ψ μ x = kpsi a U A l ψ μ x + kpsi a U A' l' ψ μ x := by
-    simp only [kpsi, XvF_add, YvF_add, Dbw_add', Pi.add_apply, brk_add_l, smul_add, Ad_add, neg_add]; abel
+    simp only [kpsi, XvF_add, YvF_add, Dbw_add', Pi.add_apply, CoreLean.brk_add_left, smul_add, Ad_add, neg_add]; abel
   have h4 : brk (Yv a (A + A') (l + l') μ x) (p μ x) = brk (Yv a A l μ x) (p μ x) + brk (Yv a A' l' μ x) (p μ x) := by
-    rw [YvF_add, Pi.add_apply, brk_add_l]
+    rw [YvF_add, Pi.add_apply, CoreLean.brk_add_left]
   simp only [kV, h1, h2, h3, h4]; abel
 
 lemma kV_smul (c : ℂ) (A : Form1 N n) (l : Form0 N n) (μ : Fin 4) (x : Site n) :
@@ -90,20 +90,20 @@ lemma kV_smul (c : ℂ) (A : Form1 N n) (l : Form0 N n) (μ : Fin 4) (x : Site n
     simp only [kK1, Finset.smul_sum]
     refine Finset.sum_congr rfl fun ν _ => ?_
     split_ifs
-    · rw [XvF_smul, Dfw_smul', Pi.smul_apply]; simp only [brk_smul_l, smul_add, smul_comm a c]
+    · rw [XvF_smul, Dfw_smul', Pi.smul_apply]; simp only [CoreLean.brk_smul_left, smul_add, smul_comm a c]
     · simp
   have h2 : kK2 a U (c • A) (c • l) K μ x = c • kK2 a U A l K μ x := by
     simp only [kK2, Finset.smul_sum]
     refine Finset.sum_congr rfl fun ν _ => ?_
     split_ifs
     · rw [YvF_smul, Dfw_smul', Dfw_smul']
-      simp only [Pi.smul_apply, brk_smul_l, smul_add, smul_sub, Ad_smul, smul_comm I c]
+      simp only [Pi.smul_apply, CoreLean.brk_smul_left, smul_add, smul_sub, Ad_smul, smul_comm I c]
     · simp
   have h3 : kpsi a U (c • A) (c • l) ψ μ x = c • kpsi a U A l ψ μ x := by
-    simp only [kpsi, XvF_smul, YvF_smul, Dbw_smul', Pi.smul_apply, brk_smul_l, smul_add, smul_sub, Ad_smul, smul_neg,
+    simp only [kpsi, XvF_smul, YvF_smul, Dbw_smul', Pi.smul_apply, CoreLean.brk_smul_left, smul_add, smul_sub, Ad_smul, smul_neg,
       smul_comm a c, smul_comm I c]
   have h4 : brk (Yv a (c • A) (c • l) μ x) (p μ x) = c • brk (Yv a A l μ x) (p μ x) := by
-    rw [YvF_smul, Pi.smul_apply, brk_smul_l]
+    rw [YvF_smul, Pi.smul_apply, CoreLean.brk_smul_left]
   simp only [kV, h1, h2, h3, h4, smul_add]
 
 omit [NeZero n] in
@@ -136,17 +136,17 @@ lemma k0V_add (A A' : Form1 N n) (l l' : Form0 N n) (x : Site n) :
     split_ifs
     · have hk : (fun z => brk (I • (l + l') z) (K μ ν z)) =
           (fun z => brk (I • l z) (K μ ν z)) + (fun z => brk (I • l' z) (K μ ν z)) := by
-        funext z; simp only [Pi.add_apply, smul_add, brk_add_l]
+        funext z; simp only [Pi.add_apply, smul_add, CoreLean.brk_add_left]
       rw [hk, kappaT_add, D1D0_add]
       have hA : (A + A') ν = A ν + A' ν := rfl
       rw [hA, Dfw_add']
-      simp only [smul_add, brk_add_l, neg_smul, smul_neg]; abel
+      simp only [smul_add, CoreLean.brk_add_left, neg_smul, smul_neg]; abel
     · simp
   have h2 : k0psi a U (A + A') (l + l') ψ x = k0psi a U A l ψ x + k0psi a U A' l' ψ x := by
-    simp only [k0psi, XvF_add, Dbw_add', brk_add_l, Finset.sum_add_distrib]
+    simp only [k0psi, XvF_add, Dbw_add', CoreLean.brk_add_left, Finset.sum_add_distrib]
   have h3 : ∑ μ, brk (Xv a U (A + A') (l + l') μ x) (p μ x) =
       ∑ μ, brk (Xv a U A l μ x) (p μ x) + ∑ μ, brk (Xv a U A' l' μ x) (p μ x) := by
-    simp only [XvF_add, Pi.add_apply, brk_add_l, Finset.sum_add_distrib]
+    simp only [XvF_add, Pi.add_apply, CoreLean.brk_add_left, Finset.sum_add_distrib]
   simp only [k0V, h1, h2, h3]; abel
 
 lemma k0V_smul (c : ℂ) (A : Form1 N n) (l : Form0 N n) (x : Site n) :
@@ -156,16 +156,16 @@ lemma k0V_smul (c : ℂ) (A : Form1 N n) (l : Form0 N n) (x : Site n) :
     refine Finset.sum_congr rfl fun μ _ => Finset.sum_congr rfl fun ν _ => ?_
     split_ifs
     · have hk : (fun z => brk (I • (c • l) z) (K μ ν z)) = c • (fun z => brk (I • l z) (K μ ν z)) := by
-        funext z; simp only [Pi.smul_apply, smul_comm I c, brk_smul_l]
+        funext z; simp only [Pi.smul_apply, smul_comm I c, CoreLean.brk_smul_left]
       rw [hk, kappaT_smul, D1D0_smul]
       have hA : (c • A) ν = c • A ν := rfl
       rw [hA, Dfw_smul']
-      simp only [smul_add, brk_smul_l, smul_comm (2 * I) c, smul_comm (-I) c, smul_comm (1 / 2 : ℂ) c]
+      simp only [smul_add, CoreLean.brk_smul_left, smul_comm (2 * I) c, smul_comm (-I) c, smul_comm (1 / 2 : ℂ) c]
     · simp
   have h2 : k0psi a U (c • A) (c • l) ψ x = c • k0psi a U A l ψ x := by
-    simp only [k0psi, XvF_smul, Dbw_smul', brk_smul_l, Finset.smul_sum]
+    simp only [k0psi, XvF_smul, Dbw_smul', CoreLean.brk_smul_left, Finset.smul_sum]
   have h3 : ∑ μ, brk (Xv a U (c • A) (c • l) μ x) (p μ x) = c • ∑ μ, brk (Xv a U A l μ x) (p μ x) := by
-    simp only [XvF_smul, Pi.smul_apply, brk_smul_l, Finset.smul_sum]
+    simp only [XvF_smul, Pi.smul_apply, CoreLean.brk_smul_left, Finset.smul_sum]
   simp only [k0V, h1, h2, h3, smul_add]
 
 end WalkFamilies

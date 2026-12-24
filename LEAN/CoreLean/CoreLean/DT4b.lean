@@ -1,4 +1,8 @@
-import CoreLean.DT4a
+module
+
+public import CoreLean.DT4a
+
+@[expose] public section
 
 /-! # `cor:direct-terms`(i): the gauge covariance of the moved pair
 

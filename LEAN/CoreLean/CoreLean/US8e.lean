@@ -1,4 +1,8 @@
-import CoreLean.US8d
+module
+
+public import CoreLean.US8d
+
+@[expose] public section
 
 /-! # `lem:unit-second-entry`, US8e: the bound (W1) of a term of the current
 
@@ -257,7 +261,7 @@ theorem jop_blk_le (hn : n < S.k) (hlev : ∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT
     box_dF_le T hn.le hD hq hR2 hML hRL _ hz₁ hx1 hx0 hsc hy (Finset.mem_filter.1 hy').2
   have hscl : (lbc hn c).scale ≤ (T).toDomSeq.sc (LayerBump.initialFine (oldSeq S n) (lbc hn c)) + 1 :=
     (layer_scale (S := T) hRM (lbc hn c)).2
-  have hwc := hwb _ (enl_mono' (S := T) ω.first.1 (Nat.zero_le _) hx0)
+  have hwc := hwb _ (CoreLean.WalkFamilies.enl_mono (S := T) ω.first.1 (Nat.zero_le _) hx0)
   have hcmB : LayerBump.initialFine (oldSeq S n) (lbc hn c) ∈ SmallFieldBlocks.detB (T).toDomSeq := by
     have h := (layerInitialCenter (S := T) (lbc hn c)).2
     rw [layerInitialCenter_val T hRM1 (lbc hn c)] at h
@@ -274,7 +278,7 @@ theorem jop_blk_le (hn : n < S.k) (hlev : ∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT
     refine Finset.sum_le_sum_of_subset_of_nonneg (fun y' hy' => ?_)
       (fun y' _ _ => mul_nonneg (Real.exp_pos _).le (dataKind_blk_nonneg _ U ν y'))
     rw [Finset.mem_filter] at hy' ⊢
-    exact ⟨hy'.1, enl_mono' (S := T) ω.first.1 (by omega) (hbox hy'.2)⟩
+    exact ⟨hy'.1, CoreLean.WalkFamilies.enl_mono (S := T) ω.first.1 (by omega) (hbox hy'.2)⟩
   have hw0' : 0 ≤ ‖w (lbc hn c)‖ := norm_nonneg _
   calc sp S.L S.k n ^ 3 *
         (‖qinvV S n V c.1 (Ct2bil V (deltaB b Z) X (RetainedUnit.cm (hS S) S.mT S.k n c.1) c.1.1 (hS S))‖ *

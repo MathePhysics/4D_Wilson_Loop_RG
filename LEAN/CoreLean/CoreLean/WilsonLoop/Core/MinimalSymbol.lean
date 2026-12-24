@@ -1,5 +1,9 @@
-import CoreLean.MomentumFibre
-import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Lagrange
+module
+
+public import CoreLean.MomentumFibre
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Lagrange
+
+@[expose] public section
 
 /-!
 # The symbol of the minimal form

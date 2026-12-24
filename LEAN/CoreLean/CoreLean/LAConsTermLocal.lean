@@ -1,6 +1,10 @@
-import CoreLean.LAConsFQLocal
-import CoreLean.LAConsTermQuad
-import CoreLean.ParamTermCongr
+module
+
+public import CoreLean.LAConsFQLocal
+public import CoreLean.LAConsTermQuad
+public import CoreLean.ParamTermCongr
+
+@[expose] public section
 
 /-! # The terms of a constituent are local
 

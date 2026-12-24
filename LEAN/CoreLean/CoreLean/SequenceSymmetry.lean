@@ -15,8 +15,12 @@ after `def:landau-operators`: "The operators `Δ_𝖺`, `Δ'_π`, and `Δ^{(2)}_
 * `Gtilde_J_sequence`: `G̃J = 0` for a `J` which annihilates the compressed forms `δ` with `Qδ = 0`, from
   `CriticalCompressed.Gtilde_J_c`.
 -/
-import CoreLean.CriticalSequence
-import CoreLean.Potentials
+module
+
+public import CoreLean.CriticalSequence
+public import CoreLean.Potentials
+
+@[expose] public section
 
 open LinearMap (BilinForm)
 

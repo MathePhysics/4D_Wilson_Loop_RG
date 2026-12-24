@@ -1,4 +1,8 @@
-import CoreLean.SS4b
+module
+
+public import CoreLean.SS4b
+
+@[expose] public section
 
 /-! # `prop:space-stability`, SS4c: the form `K' = D_𝐔𝐀`
 

@@ -1,8 +1,12 @@
-import CoreLean.SupW1
-import CoreLean.WalkVectorDirichletHolderValue
-import CoreLean.WalkUnitsL2WDD
-import CoreLean.WalkDomDiffGlue
-import CoreLean.CurrentRemainder
+module
+
+public import CoreLean.SupW1
+public import CoreLean.WalkVectorDirichletHolderValue
+public import CoreLean.WalkUnitsL2WDD
+public import CoreLean.WalkDomDiffGlue
+public import CoreLean.CurrentRemainder
+
+@[expose] public section
 
 /-! # The backward differences in the supremum norm
 

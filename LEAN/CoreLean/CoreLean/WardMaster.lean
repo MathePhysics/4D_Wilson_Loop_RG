@@ -12,8 +12,12 @@ not have), and invariant under the complex gauge transformations `e^{iλ}` near 
 the derivative of the invariance with respect to `λ` gives `DF(B)[H₃(B)] = O(‖B‖⁴)` (`master`), which is
 `eq:ward-master` to the order which the lemma uses.
 -/
-import Mathlib.Analysis.Calculus.Deriv.Prod
-import CoreLean.WardSeries
+module
+
+public import Mathlib.Analysis.Calculus.Deriv.Prod
+public import CoreLean.WardSeries
+
+@[expose] public section
 
 open NormedSpace BakerCampbellHausdorff Filter Asymptotics
 open scoped Topology

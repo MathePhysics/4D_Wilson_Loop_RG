@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.Core.LevelBlochFunctional
-import CoreLean.WilsonLoop.Core.LevelOperatorsCast
-import CoreLean.WilsonLoop.Core.ZeroCoupling
+module
+
+public import CoreLean.WilsonLoop.Core.LevelBlochFunctional
+public import CoreLean.WilsonLoop.Core.LevelOperatorsCast
+public import CoreLean.WilsonLoop.Core.ZeroCoupling
+
+@[expose] public section
 
 /-!
 # The unit lattice of a level of the chain is the lattice `T^{(j)}` of the tower

@@ -7,7 +7,11 @@ BALABAN_CORE.tex, on the fine model, from the pointwise bounds of `lem:domain-di
 
 * `diff_pi_eq`; `hD1_of`, `hD2_of`, `hD2src_of`.
 -/
-import CoreLean.WalkProjInstG
+module
+
+public import CoreLean.WalkProjInstG
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

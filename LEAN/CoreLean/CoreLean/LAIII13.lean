@@ -1,6 +1,10 @@
-import CoreLean.LAIII12
-import CoreLean.LAIII2
-import CoreLean.PolarisationSum
+module
+
+public import CoreLean.LAIII2
+public import CoreLean.PolarisationSum
+public import CoreLean.LAIII12
+
+@[expose] public section
 
 /-! # `prop:localised-action`(iii): the arithmetic of the sums over the constituents of the first kind
 

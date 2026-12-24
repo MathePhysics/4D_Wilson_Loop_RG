@@ -1,7 +1,11 @@
-import CoreLean.RetainedVectorCommutator
-import CoreLean.SFVectorN
-import CoreLean.WalkConstrLocal2
-import CoreLean.WalkAsLocal
+module
+
+public import CoreLean.RetainedVectorCommutator
+public import CoreLean.SFVectorN
+public import CoreLean.WalkConstrLocal2
+public import CoreLean.WalkAsLocal
+
+@[expose] public section
 
 /-! Local geometry of the averaging boxes in the vector commutator. -/
 

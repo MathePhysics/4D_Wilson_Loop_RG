@@ -1,5 +1,9 @@
-import CoreLean.LABondSites
-import CoreLean.LALevelTransport
+module
+
+public import CoreLean.LALevelTransport
+public import CoreLean.LABondSites
+
+@[expose] public section
 
 /-! # The frames and the forms of level `n` at corresponding sites
 
@@ -28,7 +32,7 @@ section TwoH
 variable {N : ℕ} [NeZero N]
 
 /-- **`CmapW_corr_box` for two numbers `h` equal as numbers.** -/
-theorem CmapW_corr_box₂ {h h' m k j m' k' : ℕ} (hhh : h' = h) (hj : j < k) (hj' : j < k')
+theorem CmapW_corr_box₂ {σ : Equiv.Perm (Fin 4)} {h h' m k j m' k' : ℕ} (hhh : h' = h) (hj : j < k) (hj' : j < k')
     (cs : Finset (Fin 4 × CoarseL h m k j)) (bs : Finset (Fin 4 × FineL h m k j))
     (cs' : Finset (Fin 4 × CoarseL h' m' k' j)) (bs' : Finset (Fin 4 × FineL h' m' k' j))
     (W : Config N (MultiscaleAverages.nn h m k j)) (W' : Config N (MultiscaleAverages.nn h' m' k' j))
@@ -36,29 +40,29 @@ theorem CmapW_corr_box₂ {h h' m k j m' k' : ℕ} (hhh : h' = h) (hj : j < k) (
     (z : Site (MultiscaleAverages.nn h m k j)) (z' : Site (MultiscaleAverages.nn h' m' k' j)) (r R : ℕ)
     (hR : r + 8 * h + 2 ≤ R) (hRn : 2 * ((7 * h + 2 : ℕ) : ℤ) < (MultiscaleAverages.nn h m k j : ℤ))
     (hRn' : 2 * ((7 * h + 2 : ℕ) : ℤ) < (MultiscaleAverages.nn h' m' k' j : ℤ))
-    (hV : AgreeOn W W' z z' R)
-    (hB : ∀ v : Fin 4 → ℤ, (∀ i, |v i| ≤ (R : ℤ)) → ∀ ν, B' ν (ofs z' v) = B ν (ofs z v))
+    (hV : AgreeP σ W W' z z' R)
+    (hB : ∀ v : Fin 4 → ℤ, (∀ i, |v i| ≤ (R : ℤ)) → ∀ ν, B' (σ ν) (ofs z' (v ∘ σ.symm)) = B ν (ofs z v))
     (hstar : ∀ v : Fin 4 → ℤ, (∀ i, |v i| ≤ (R : ℤ)) → ∀ ν,
-      ((ν, ofs z' v) ∈ bStarW cs' bs' ↔ (ν, ofs z v) ∈ bStarW cs bs))
+      ((σ ν, ofs z' (v ∘ σ.symm)) ∈ bStarW cs' bs' ↔ (ν, ofs z v) ∈ bStarW cs bs))
     (hcO : ∀ u : Fin 4 → ℤ, (∀ i, |u i| ≤ (r : ℤ)) → ∀ μ,
-      (∃ c ∈ cs, cb h m k j c = (μ, ofs z u)) ↔ (∃ c' ∈ cs', cb h' m' k' j c' = (μ, ofs z' u))) :
+      (∃ c ∈ cs, cb h m k j c = (μ, ofs z u)) ↔ (∃ c' ∈ cs', cb h' m' k' j c' = (σ μ, ofs z' (u ∘ σ.symm)))) :
     ∀ u : Fin 4 → ℤ, (∀ i, |u i| ≤ (r : ℤ)) → ∀ μ,
-      CmapW cs' bs' W' B' μ (ofs z' u) = CmapW cs bs W B μ (ofs z u) := by
+      CmapW cs' bs' W' B' (σ μ) (ofs z' (u ∘ σ.symm)) = CmapW cs bs W B μ (ofs z u) := by
   subst hhh
   exact CmapW_corr_box hj hj' cs bs cs' bs' W W' B B' z z' r R hR hRn hRn' hV hB hstar hcO
 
 /-- **`jacRW_corr_inl` for two numbers `h` equal as numbers.** -/
-theorem jacRW_corr_inl₂ {GG : GaugeGroup N} (hG : GG.LieInput) {h h' m k j m' k' : ℕ} (hhh : h' = h)
+theorem jacRW_corr_inl₂ {σ : Equiv.Perm (Fin 4)} {GG : GaugeGroup N} (hG : GG.LieInput) {h h' m k j m' k' : ℕ} (hhh : h' = h)
     (cs : Finset (Fin 4 × CoarseL h m k j)) (bs : Finset (Fin 4 × FineL h m k j))
     (cs' : Finset (Fin 4 × CoarseL h' m' k' j)) (bs' : Finset (Fin 4 × FineL h' m' k' j)) (rM : ℝ)
     (W : Config N (MultiscaleAverages.nn h m k j)) (W' : Config N (MultiscaleAverages.nn h' m' k' j)) (g : ℝ)
-    (c : Fin 4 × CoarseL h m k j) (c' : Fin 4 × CoarseL h' m' k' j) (hc1 : c'.1 = c.1) (hcs : c' ∈ cs' ↔ c ∈ cs)
-    (hV : AgreeOn W W' (cm h m k j c) (cm h' m' k' j c') (7 * h + 2))
+    (c : Fin 4 × CoarseL h m k j) (c' : Fin 4 × CoarseL h' m' k' j) (hc1 : c'.1 = σ c.1) (hcs : c' ∈ cs' ↔ c ∈ cs)
+    (hV : AgreeP σ W W' (cm h m k j c) (cm h' m' k' j c') (7 * h + 2))
     (hRn : 2 * ((7 * h + 2 : ℕ) : ℤ) < (MultiscaleAverages.nn h m k j : ℤ))
     (hRn' : 2 * ((7 * h + 2 : ℕ) : ℤ) < (MultiscaleAverages.nn h' m' k' j : ℤ))
     (A : Form1 N (MultiscaleAverages.nn h m k j)) (A' : Form1 N (MultiscaleAverages.nn h' m' k' j))
     (hC : ∀ v : Fin 4 → ℤ, (∀ i, |v i| ≤ ((7 * h + 2 : ℕ) : ℤ)) → ∀ ν,
-      CmapW cs' bs' W' ((g : ℂ) • A') ν (ofs (cm h' m' k' j c') v) =
+      CmapW cs' bs' W' ((g : ℂ) • A') (σ ν) (ofs (cm h' m' k' j c') (v ∘ σ.symm)) =
         CmapW cs bs W ((g : ℂ) • A) ν (ofs (cm h m k j c) v)) :
     jacRW hG cs' bs' rM W' g (Sum.inl c') A' = jacRW hG cs bs rM W g (Sum.inl c) A := by
   subst hhh
@@ -89,7 +93,7 @@ lemma transportN_box {N : ℕ} [NeZero N] {z : Site (MultiscaleAverages.nn (hS G
     (hsm' : 2 * ((((2 * hS G.T + 1) ^ G.n : ℕ) : ℤ) * (R : ℤ)) < (SequenceAverages.N0 G.T' : ℤ))
     (B : Form1 N (MultiscaleAverages.nn (hS G.T) G.T.mT G.T.k G.n)) :
     ∀ v : Fin 4 → ℤ, (∀ i, |v i| ≤ (R : ℤ)) → ∀ ν,
-      G.transportNL B ν (ofs (G.τn z) v) = B ν (ofs z v) := fun v hv ν => by
+      G.transportNL B (G.τ.σ ν) (ofs (G.τn z) (v ∘ G.τ.σ.symm)) = B ν (ofs z v) := fun v hv ν => by
   have hzX : upN (hS G.T) G.T.mT G.T.k G.n z ∈ G.X := by
     have := hzv 0 (fun i => by rw [Pi.zero_apply, abs_zero]; exact Int.natCast_nonneg _)
     rwa [GridMaps.ofs_zero] at this
@@ -106,13 +110,13 @@ variable (cset : Finset (Fin 4 × CoarseL (hS G.S) G.S.mT G.S.k G.n))
   (hbset : ∀ (μ : Fin 4) (z : Site (MultiscaleAverages.nn (hS G.T) G.T.mT G.T.k G.n)),
     upN (hS G.T) G.T.mT G.T.k G.n z ∈ G.X →
       (((μ, z) : Fin 4 × FineL (hS G.S) G.S.mT G.S.k G.n) ∈ bset ↔
-        ((μ, G.τn z) : Fin 4 × FineL (hS G.S') G.S'.mT G.S'.k G.n) ∈ bset'))
+        ((G.τ.σ μ, G.τn z) : Fin 4 × FineL (hS G.S') G.S'.mT G.S'.k G.n) ∈ bset'))
   (hcset : ∀ (μ : Fin 4) (y : Site (MultiscaleAverages.nn (hS G.T) G.T.mT G.T.k (G.n + 1)))
     (y' : Site (MultiscaleAverages.nn (hS G.T') G.T'.mT G.T'.k (G.n + 1))),
     upN (hS G.T) G.T.mT G.T.k G.n (MultiscaleAverages.up (hS G.T) G.T.mT G.T.k G.n y) ∈ G.X →
     MultiscaleAverages.up (hS G.T') G.T'.mT G.T'.k G.n y' = G.τn (MultiscaleAverages.up (hS G.T) G.T.mT G.T.k G.n y) →
       (((μ, y) : Fin 4 × CoarseL (hS G.S) G.S.mT G.S.k G.n) ∈ cset ↔
-        ((μ, y') : Fin 4 × CoarseL (hS G.S') G.S'.mT G.S'.k G.n) ∈ cset'))
+        ((G.τ.σ μ, y') : Fin 4 × CoarseL (hS G.S') G.S'.mT G.S'.k G.n) ∈ cset'))
   (hsN : 2 * ((((2 * hS G.T + 1) ^ G.n : ℕ) : ℤ) * ((hS G.T : ℕ) : ℤ)) < (SequenceAverages.N0 G.T : ℤ))
   (hsN' : 2 * ((((2 * hS G.T + 1) ^ G.n : ℕ) : ℤ) * ((hS G.T : ℕ) : ℤ)) < (SequenceAverages.N0 G.T' : ℤ))
 
@@ -122,13 +126,13 @@ lemma cbImg_corr (ν : Fin 4) {w : Site (MultiscaleAverages.nn (hS G.T) G.T.mT G
     (hw : upN (hS G.T) G.T.mT G.T.k G.n w ∈ G.X)
     (hw' : upN (hS G.T) G.T.mT G.T.k G.n (ofs w (Pi.single ν (-((hS G.T : ℕ) : ℤ)))) ∈ G.X) :
     (∃ c ∈ cset, cb (hS G.S) G.S.mT G.S.k G.n c = (ν, w)) ↔
-      (∃ c' ∈ cset', cb (hS G.S') G.S'.mT G.S'.k G.n c' = (ν, G.τn w)) := by
+      (∃ c' ∈ cset', cb (hS G.S') G.S'.mT G.S'.k G.n c' = (G.τ.σ ν, G.τn w)) := by
   set hT : ℤ := ((hS G.T : ℕ) : ℤ) with hhT
   have hT0 : (0 : ℤ) ≤ hT := Int.natCast_nonneg _
   set u := ofs w (Pi.single ν (-hT)) with hu
   have hu' : ofs u (Pi.single ν hT) = w := by
     rw [hu, ofs_ofs, ← Pi.single_add, neg_add_cancel, Pi.single_zero, GridMaps.ofs_zero]
-  have hτu : G.τn u = ofs (G.τn w) (Pi.single ν (-hT)) :=
+  have hτu : G.τn u = ofs (G.τn w) (Pi.single (G.τ.σ ν) (-hT)) :=
     τn_central hsN hsN' ν (-hT) (by rw [abs_neg, abs_of_nonneg hT0]) hw hw'
   constructor
   · rintro ⟨⟨μ, y⟩, hc, e⟩
@@ -141,14 +145,14 @@ lemma cbImg_corr (ν : Fin 4) {w : Site (MultiscaleAverages.nn (hS G.T) G.T.mT G
     have huX : upN (hS G.T) G.T.mT G.T.k G.n (MultiscaleAverages.up (hS G.T) G.T.mT G.T.k G.n y) ∈ G.X := by
       rw [hyu]; exact hw'
     have hspec := G.coarseImg_spec y huX
-    refine ⟨(μ, G.coarseImg y), (hcset μ y _ huX hspec).1 hc, ?_⟩
-    show ((μ, ofs (MultiscaleAverages.up (hS G.T') G.T'.mT G.T'.k G.n (G.coarseImg y))
-      (Pi.single μ ((hS G.S' : ℕ) : ℤ))) : Fin 4 × Site (MultiscaleAverages.nn (hS G.T') G.T'.mT G.T'.k G.n)) =
-        (μ, G.τn w)
+    refine ⟨(G.τ.σ μ, G.coarseImg y), (hcset μ y _ huX hspec).1 hc, ?_⟩
+    show ((G.τ.σ μ, ofs (MultiscaleAverages.up (hS G.T') G.T'.mT G.T'.k G.n (G.coarseImg y))
+      (Pi.single (G.τ.σ μ) ((hS G.S' : ℕ) : ℤ))) : Fin 4 × Site (MultiscaleAverages.nn (hS G.T') G.T'.mT G.T'.k G.n)) =
+        (G.τ.σ μ, G.τn w)
     rw [hS_int, hspec, hyu, ← τn_central hsN hsN' μ hT (by rw [abs_of_nonneg hT0]) hw' (by rw [hu']; exact hw), hu']
   · rintro ⟨⟨μ, y'⟩, hc', e⟩
     have e' : ((μ, ofs (MultiscaleAverages.up (hS G.T') G.T'.mT G.T'.k G.n y') (Pi.single μ ((hS G.S' : ℕ) : ℤ))) :
-        Fin 4 × Site (MultiscaleAverages.nn (hS G.T') G.T'.mT G.T'.k G.n)) = (ν, G.τn w) := e
+        Fin 4 × Site (MultiscaleAverages.nn (hS G.T') G.T'.mT G.T'.k G.n)) = (G.τ.σ ν, G.τn w) := e
     rw [hS_int] at e'
     obtain ⟨rfl, e2⟩ := Prod.ext_iff.1 e'
     simp only at e2
@@ -157,9 +161,9 @@ lemma cbImg_corr (ν : Fin 4) {w : Site (MultiscaleAverages.nn (hS G.T) G.T.mT G
     obtain ⟨y, hy⟩ := (G.range_up_corr hw').2 ⟨y', hτu'.symm⟩
     have hyX : upN (hS G.T) G.T.mT G.T.k G.n (MultiscaleAverages.up (hS G.T) G.T.mT G.T.k G.n y) ∈ G.X := by
       rw [hy]; exact hw'
-    refine ⟨(μ, y), (hcset μ y y' hyX (by rw [hy, hτu'])).2 hc', ?_⟩
-    show ((μ, ofs (MultiscaleAverages.up (hS G.T) G.T.mT G.T.k G.n y) (Pi.single μ hT)) :
-      Fin 4 × Site (MultiscaleAverages.nn (hS G.T) G.T.mT G.T.k G.n)) = (μ, w)
+    refine ⟨(ν, y), (hcset ν y y' hyX (by rw [hy, hτu'])).2 hc', ?_⟩
+    show ((ν, ofs (MultiscaleAverages.up (hS G.T) G.T.mT G.T.k G.n y) (Pi.single ν hT)) :
+      Fin 4 × Site (MultiscaleAverages.nn (hS G.T) G.T.mT G.T.k G.n)) = (ν, w)
     rw [hy, hu']
 
 include hbset hcset hsN hsN' in
@@ -167,7 +171,7 @@ include hbset hcset hsN hsN' in
 lemma bStar_corr (ν : Fin 4) {w : Site (MultiscaleAverages.nn (hS G.T) G.T.mT G.T.k G.n)}
     (hw : upN (hS G.T) G.T.mT G.T.k G.n w ∈ G.X)
     (hw' : upN (hS G.T) G.T.mT G.T.k G.n (ofs w (Pi.single ν (-((hS G.T : ℕ) : ℤ)))) ∈ G.X) :
-    ((ν, G.τn w) ∈ bStarW cset' bset' ↔ (ν, w) ∈ bStarW cset bset) := by
+    ((G.τ.σ ν, G.τn w) ∈ bStarW cset' bset' ↔ (ν, w) ∈ bStarW cset bset) := by
   have h1 := hbset ν w hw
   have h2 := cbImg_corr cset cset' hcset hsN hsN' ν hw hw'
   unfold bStarW
@@ -201,19 +205,19 @@ lemma frame_box {z : Site (MultiscaleAverages.nn (hS G.T) G.T.mT G.T.k G.n)} (D 
     (hsD' : 2 * ((((2 * hS G.T + 1) ^ G.n : ℕ) : ℤ) * (D : ℤ)) < (SequenceAverages.N0 G.T' : ℤ))
     (hRD : R + hS G.T ≤ D) :
     (∀ v : Fin 4 → ℤ, (∀ i, |v i| ≤ (R : ℤ)) → ∀ ν,
-      ((ν, ofs (G.τn z) v) ∈ bStarW cset' bset' ↔ (ν, ofs z v) ∈ bStarW cset bset)) ∧
+      ((G.τ.σ ν, ofs (G.τn z) (v ∘ G.τ.σ.symm)) ∈ bStarW cset' bset' ↔ (ν, ofs z v) ∈ bStarW cset bset)) ∧
     (∀ u : Fin 4 → ℤ, (∀ i, |u i| ≤ (R : ℤ)) → ∀ μ,
       (∃ c ∈ cset, cb (hS G.S) G.S.mT G.S.k G.n c = (μ, ofs z u)) ↔
-        (∃ c' ∈ cset', cb (hS G.S') G.S'.mT G.S'.k G.n c' = (μ, ofs (G.τn z) u))) := by
+        (∃ c' ∈ cset', cb (hS G.S') G.S'.mT G.S'.k G.n c' = (G.τ.σ μ, ofs (G.τn z) (u ∘ G.τ.σ.symm)))) := by
   have hp : (0 : ℤ) ≤ (((2 * hS G.T + 1) ^ G.n : ℕ) : ℤ) := Int.natCast_nonneg _
   have hRD' : (R : ℤ) ≤ (D : ℤ) := by exact_mod_cast (by omega : R ≤ D)
   have hRhD : (R : ℤ) + ((hS G.T : ℕ) : ℤ) ≤ (D : ℤ) := by exact_mod_cast hRD
   have hzX : upN (hS G.T) G.T.mT G.T.k G.n z ∈ G.X := by
     have := hz 0 (fun i => by rw [Pi.zero_apply, abs_zero]; exact Int.natCast_nonneg _)
     rwa [GridMaps.ofs_zero] at this
-  -- the offsets of the box: `τ_n(z + v) = τ_n z + v`, and `z + v − h e_ν` lies in the deep box
+  -- the offsets of the box: `τ_n(z + v) = τ_n z + v ∘ σ⁻¹`, and `z + v − h e_ν` lies in the deep box
   have key : ∀ v : Fin 4 → ℤ, (∀ i, |v i| ≤ (R : ℤ)) → ∀ ν : Fin 4,
-      G.τn (ofs z v) = ofs (G.τn z) v ∧ upN (hS G.T) G.T.mT G.T.k G.n (ofs z v) ∈ G.X ∧
+      G.τn (ofs z v) = ofs (G.τn z) (v ∘ G.τ.σ.symm) ∧ upN (hS G.T) G.T.mT G.T.k G.n (ofs z v) ∈ G.X ∧
       upN (hS G.T) G.T.mT G.T.k G.n (ofs (ofs z v) (Pi.single ν (-((hS G.T : ℕ) : ℤ)))) ∈ G.X := fun v hv ν => by
     have hvD : ∀ i, |v i| ≤ (D : ℤ) := fun i => (hv i).trans hRD'
     have hb : ∀ i, |(((2 * hS G.T + 1) ^ G.n : ℕ) : ℤ) * v i| ≤ (((2 * hS G.T + 1) ^ G.n : ℕ) : ℤ) * (D : ℤ) :=
@@ -246,13 +250,13 @@ variable (cset : Finset (Fin 4 × CoarseL (hS G.S) G.S.mT G.S.k G.n))
   (hbset : ∀ (μ : Fin 4) (z : Site (MultiscaleAverages.nn (hS G.T) G.T.mT G.T.k G.n)),
     upN (hS G.T) G.T.mT G.T.k G.n z ∈ G.X →
       (((μ, z) : Fin 4 × FineL (hS G.S) G.S.mT G.S.k G.n) ∈ bset ↔
-        ((μ, G.τn z) : Fin 4 × FineL (hS G.S') G.S'.mT G.S'.k G.n) ∈ bset'))
+        ((G.τ.σ μ, G.τn z) : Fin 4 × FineL (hS G.S') G.S'.mT G.S'.k G.n) ∈ bset'))
   (hcset : ∀ (μ : Fin 4) (y : Site (MultiscaleAverages.nn (hS G.T) G.T.mT G.T.k (G.n + 1)))
     (y' : Site (MultiscaleAverages.nn (hS G.T') G.T'.mT G.T'.k (G.n + 1))),
     upN (hS G.T) G.T.mT G.T.k G.n (MultiscaleAverages.up (hS G.T) G.T.mT G.T.k G.n y) ∈ G.X →
     MultiscaleAverages.up (hS G.T') G.T'.mT G.T'.k G.n y' = G.τn (MultiscaleAverages.up (hS G.T) G.T.mT G.T.k G.n y) →
       (((μ, y) : Fin 4 × CoarseL (hS G.S) G.S.mT G.S.k G.n) ∈ cset ↔
-        ((μ, y') : Fin 4 × CoarseL (hS G.S') G.S'.mT G.S'.k G.n) ∈ cset'))
+        ((G.τ.σ μ, y') : Fin 4 × CoarseL (hS G.S') G.S'.mT G.S'.k G.n) ∈ cset'))
   (hsN : 2 * ((((2 * hS G.T + 1) ^ G.n : ℕ) : ℤ) * ((hS G.T : ℕ) : ℤ)) < (SequenceAverages.N0 G.T : ℤ))
   (hsN' : 2 * ((((2 * hS G.T + 1) ^ G.n : ℕ) : ℤ) * ((hS G.T : ℕ) : ℤ)) < (SequenceAverages.N0 G.T' : ℤ))
   (rM g : ℝ) (U : Config N (SequenceAverages.N0 G.T)) (U' : Config N (SequenceAverages.N0 G.T'))
@@ -266,11 +270,11 @@ lemma WGrid.bprime_at {z : Site (MultiscaleAverages.nn (hS G.T) G.T.mT G.T.k G.n
     (hsD : 2 * ((((2 * hS G.T + 1) ^ G.n : ℕ) : ℤ) * (D : ℤ)) < (SequenceAverages.N0 G.T : ℤ))
     (hsD' : 2 * ((((2 * hS G.T + 1) ^ G.n : ℕ) : ℤ) * (D : ℤ)) < (SequenceAverages.N0 G.T' : ℤ))
     (hRD : r + 16 * hS G.S + 4 + hS G.T ≤ D)
-    (hA : AgreeOn U U' (upN (hS G.T) G.T.mT G.T.k G.n z) (G.τ.map (upN (hS G.T) G.T.mT G.T.k G.n z))
+    (hA : AgreeP G.τ.σ U U' (upN (hS G.T) G.T.mT G.T.k G.n z) (G.τ.map (upN (hS G.T) G.T.mT G.T.k G.n z))
       (radL (hS G.T) G.n (r + 16 * hS G.S + 4)))
     (B : Form1 N (MultiscaleAverages.nn (hS G.S) G.S.mT G.S.k G.n)) :
     ∀ u : Fin 4 → ℤ, (∀ i, |u i| ≤ (r : ℤ)) → ∀ μ,
-      BprimeW cset' bset' rM (Vq (hS G.T') G.T'.mT G.T'.k U' G.n) ((g : ℂ) • G.transportNL B) μ (ofs (G.τn z) u) =
+      BprimeW cset' bset' rM (Vq (hS G.T') G.T'.mT G.T'.k U' G.n) ((g : ℂ) • G.transportNL B) (G.τ.σ μ) (ofs (G.τn z) (u ∘ G.τ.σ.symm)) =
         BprimeW cset bset rM (Vq (hS G.T) G.T.mT G.T.k U G.n) ((g : ℂ) • B) μ (ofs z u) := by
   have hp : (0 : ℤ) ≤ (((2 * hS G.T + 1) ^ G.n : ℕ) : ℤ) := Int.natCast_nonneg _
   set R := r + 16 * hS G.S + 4 with hR
@@ -294,11 +298,11 @@ lemma WGrid.cmap_at {z : Site (MultiscaleAverages.nn (hS G.T) G.T.mT G.T.k G.n)}
     (hsD : 2 * ((((2 * hS G.T + 1) ^ G.n : ℕ) : ℤ) * (D : ℤ)) < (SequenceAverages.N0 G.T : ℤ))
     (hsD' : 2 * ((((2 * hS G.T + 1) ^ G.n : ℕ) : ℤ) * (D : ℤ)) < (SequenceAverages.N0 G.T' : ℤ))
     (hRD : r + 8 * hS G.S + 2 + hS G.T ≤ D)
-    (hA : AgreeOn U U' (upN (hS G.T) G.T.mT G.T.k G.n z) (G.τ.map (upN (hS G.T) G.T.mT G.T.k G.n z))
+    (hA : AgreeP G.τ.σ U U' (upN (hS G.T) G.T.mT G.T.k G.n z) (G.τ.map (upN (hS G.T) G.T.mT G.T.k G.n z))
       (radL (hS G.T) G.n (r + 8 * hS G.S + 2)))
     (B : Form1 N (MultiscaleAverages.nn (hS G.S) G.S.mT G.S.k G.n)) :
     ∀ u : Fin 4 → ℤ, (∀ i, |u i| ≤ (r : ℤ)) → ∀ μ,
-      CmapW cset' bset' (Vq (hS G.T') G.T'.mT G.T'.k U' G.n) ((g : ℂ) • G.transportNL B) μ (ofs (G.τn z) u) =
+      CmapW cset' bset' (Vq (hS G.T') G.T'.mT G.T'.k U' G.n) ((g : ℂ) • G.transportNL B) (G.τ.σ μ) (ofs (G.τn z) (u ∘ G.τ.σ.symm)) =
         CmapW cset bset (Vq (hS G.T) G.T.mT G.T.k U G.n) ((g : ℂ) • B) μ (ofs z u) := by
   have hp : (0 : ℤ) ≤ (((2 * hS G.T + 1) ^ G.n : ℕ) : ℤ) := Int.natCast_nonneg _
   set R := r + 8 * hS G.S + 2 with hR
@@ -337,13 +341,13 @@ variable (cset : Finset (Fin 4 × CoarseL (hS G.S) G.S.mT G.S.k G.n))
   (hbset : ∀ (μ : Fin 4) (z : Site (MultiscaleAverages.nn (hS G.T) G.T.mT G.T.k G.n)),
     upN (hS G.T) G.T.mT G.T.k G.n z ∈ G.X →
       (((μ, z) : Fin 4 × FineL (hS G.S) G.S.mT G.S.k G.n) ∈ bset ↔
-        ((μ, G.τn z) : Fin 4 × FineL (hS G.S') G.S'.mT G.S'.k G.n) ∈ bset'))
+        ((G.τ.σ μ, G.τn z) : Fin 4 × FineL (hS G.S') G.S'.mT G.S'.k G.n) ∈ bset'))
   (hcset : ∀ (μ : Fin 4) (y : Site (MultiscaleAverages.nn (hS G.T) G.T.mT G.T.k (G.n + 1)))
     (y' : Site (MultiscaleAverages.nn (hS G.T') G.T'.mT G.T'.k (G.n + 1))),
     upN (hS G.T) G.T.mT G.T.k G.n (MultiscaleAverages.up (hS G.T) G.T.mT G.T.k G.n y) ∈ G.X →
     MultiscaleAverages.up (hS G.T') G.T'.mT G.T'.k G.n y' = G.τn (MultiscaleAverages.up (hS G.T) G.T.mT G.T.k G.n y) →
       (((μ, y) : Fin 4 × CoarseL (hS G.S) G.S.mT G.S.k G.n) ∈ cset ↔
-        ((μ, y') : Fin 4 × CoarseL (hS G.S') G.S'.mT G.S'.k G.n) ∈ cset'))
+        ((G.τ.σ μ, y') : Fin 4 × CoarseL (hS G.S') G.S'.mT G.S'.k G.n) ∈ cset'))
   (hsN : 2 * ((((2 * hS G.T + 1) ^ G.n : ℕ) : ℤ) * ((hS G.T : ℕ) : ℤ)) < (SequenceAverages.N0 G.T : ℤ))
   (hsN' : 2 * ((((2 * hS G.T + 1) ^ G.n : ℕ) : ℤ) * ((hS G.T : ℕ) : ℤ)) < (SequenceAverages.N0 G.T' : ℤ))
   (rM g : ℝ) (U : Config N (SequenceAverages.N0 G.T)) (U' : Config N (SequenceAverages.N0 G.T'))
@@ -357,17 +361,17 @@ include hbset hcset hsN hsN' hRn hRn' hD hsD hsD' in
 /-- **The Jacobian term of a bond of `T^{(n)}` and that of its image agree at `B` and `τ_*B`.** -/
 theorem WGrid.jacRW_transport_inr {b : Fin 4 × FineL (hS G.S) G.S.mT G.S.k G.n}
     (hz : ∀ v : Fin 4 → ℤ, (∀ i, |v i| ≤ (D : ℤ)) → upN (hS G.T) G.T.mT G.T.k G.n (ofs b.2 v) ∈ G.X)
-    (hA : AgreeOn U U' (upN (hS G.T) G.T.mT G.T.k G.n b.2) (G.τ.map (upN (hS G.T) G.T.mT G.T.k G.n b.2))
+    (hA : AgreeP G.τ.σ U U' (upN (hS G.T) G.T.mT G.T.k G.n b.2) (G.τ.map (upN (hS G.T) G.T.mT G.T.k G.n b.2))
       (radL (hS G.T) G.n (16 * hS G.S + 4)))
     (B : Form1 N (MultiscaleAverages.nn (hS G.S) G.S.mT G.S.k G.n)) :
     jacRW hG cset' bset' rM (Vq (hS G.T') G.T'.mT G.T'.k U' G.n) g
-        (Sum.inr ((b.1, G.τn b.2) : Fin 4 × FineL (hS G.S') G.S'.mT G.S'.k G.n)) (G.transportNL B) =
+        (Sum.inr ((G.τ.σ b.1, G.τn b.2) : Fin 4 × FineL (hS G.S') G.S'.mT G.S'.k G.n)) (G.transportNL B) =
       jacRW hG cset bset rM (Vq (hS G.T) G.T.mT G.T.k U G.n) g (Sum.inr b) B := by
   have hST : hS G.T = hS G.S := rfl
   have hb := WGrid.bprime_at cset bset cset' bset' hbset hcset hsN hsN' rM g U U' hRn hRn' (z := b.2) 0 D hz hsD hsD'
     (by omega) (by rw [Nat.zero_add]; exact hA) B 0 (fun i => by simp) b.1
   have hb' := (congrArg (fun w => BprimeW cset' bset' rM (Vq (hS G.T') G.T'.mT G.T'.k U' G.n)
-    ((g : ℂ) • G.transportNL B) b.1 w) (GridMaps.ofs_zero (G.τn b.2))).symm.trans (hb.trans
+    ((g : ℂ) • G.transportNL B) (G.τ.σ b.1) w) (GridMaps.ofs_zero (G.τn b.2))).symm.trans (hb.trans
       (congrArg (fun w => BprimeW cset bset rM (Vq (hS G.T) G.T.mT G.T.k U G.n) ((g : ℂ) • B) b.1 w)
         (GridMaps.ofs_zero _)))
   exact jacRW_corr_inr₂ hG G.hS_eq cset bset cset' bset' rM _ _ g b _ B (G.transportNL B) hb'
@@ -377,12 +381,12 @@ include hbset hcset hsN hsN' hRn hRn' hD hsD hsD' in
 theorem WGrid.jacRW_transport_inl {c : Fin 4 × CoarseL (hS G.S) G.S.mT G.S.k G.n}
     (hz : ∀ v : Fin 4 → ℤ, (∀ i, |v i| ≤ (D : ℤ)) →
       upN (hS G.T) G.T.mT G.T.k G.n (ofs (MultiscaleAverages.up (hS G.T) G.T.mT G.T.k G.n c.2) v) ∈ G.X)
-    (hA : AgreeOn U U' (upN (hS G.T) G.T.mT G.T.k G.n (MultiscaleAverages.up (hS G.T) G.T.mT G.T.k G.n c.2))
+    (hA : AgreeP G.τ.σ U U' (upN (hS G.T) G.T.mT G.T.k G.n (MultiscaleAverages.up (hS G.T) G.T.mT G.T.k G.n c.2))
       (G.τ.map (upN (hS G.T) G.T.mT G.T.k G.n (MultiscaleAverages.up (hS G.T) G.T.mT G.T.k G.n c.2)))
       (radL (hS G.T) G.n (16 * hS G.S + 4)))
     (B : Form1 N (MultiscaleAverages.nn (hS G.S) G.S.mT G.S.k G.n)) :
     jacRW hG cset' bset' rM (Vq (hS G.T') G.T'.mT G.T'.k U' G.n) g
-        (Sum.inl ((c.1, G.coarseImg c.2) : Fin 4 × CoarseL (hS G.S') G.S'.mT G.S'.k G.n)) (G.transportNL B) =
+        (Sum.inl ((G.τ.σ c.1, G.coarseImg c.2) : Fin 4 × CoarseL (hS G.S') G.S'.mT G.S'.k G.n)) (G.transportNL B) =
       jacRW hG cset bset rM (Vq (hS G.T) G.T.mT G.T.k U G.n) g (Sum.inl c) B := by
   set z : Site (MultiscaleAverages.nn (hS G.T) G.T.mT G.T.k G.n) :=
     MultiscaleAverages.up (hS G.T) G.T.mT G.T.k G.n c.2 with hzdef
@@ -391,14 +395,14 @@ theorem WGrid.jacRW_transport_inl {c : Fin 4 × CoarseL (hS G.S) G.S.mT G.S.k G.
     rwa [GridMaps.ofs_zero] at this
   have hspec := G.coarseImg_spec c.2 hzX
   have hST : hS G.T = hS G.S := rfl
-  have hA' : AgreeOn U U' (upN (hS G.T) G.T.mT G.T.k G.n z) (G.τ.map (upN (hS G.T) G.T.mT G.T.k G.n z))
+  have hA' : AgreeP G.τ.σ U U' (upN (hS G.T) G.T.mT G.T.k G.n z) (G.τ.map (upN (hS G.T) G.T.mT G.T.k G.n z))
       (radL (hS G.T) G.n (7 * hS G.S + 2 + 8 * hS G.S + 2)) := hA.mono (radL_mono _ _ (by omega))
   have hC := WGrid.cmap_at cset bset cset' bset' hbset hcset hsN hsN' g U U' hRn hRn' (z := z) (7 * hS G.S + 2) D hz
     hsD hsD' (by omega) hA' B
   have hV0 := (G.Vq_agree hzX (16 * hS G.S + 4) hA).mono (R' := 7 * hS G.S + 2) (by omega)
   rw [← hspec] at hV0 hC
   refine jacRW_corr_inl₂ hG G.hS_eq cset bset cset' bset' rM _ _ g c
-    ((c.1, G.coarseImg c.2) : Fin 4 × CoarseL (hS G.S') G.S'.mT G.S'.k G.n) rfl ?_ hV0 hRn hRn' B (G.transportNL B) hC
+    ((G.τ.σ c.1, G.coarseImg c.2) : Fin 4 × CoarseL (hS G.S') G.S'.mT G.S'.k G.n) rfl ?_ hV0 hRn hRn' B (G.transportNL B) hC
   have h1 := hcset c.1 c.2 (G.coarseImg c.2) hzX hspec
   rw [Prod.mk.eta] at h1
   exact h1.symm

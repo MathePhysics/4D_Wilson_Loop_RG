@@ -1,4 +1,8 @@
-import CoreLean.NearPartBonds
+module
+
+public import CoreLean.NearPartBonds
+
+@[expose] public section
 
 /-! # `def:scale-cubes` and `lem:scale-partition`(i)–(iii)
 

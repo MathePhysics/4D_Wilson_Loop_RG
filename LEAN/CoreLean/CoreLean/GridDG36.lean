@@ -1,4 +1,9 @@
-import CoreLean.GridDG35
+module
+
+public import CoreLean.GridDG31
+public import CoreLean.GridDG3
+
+@[expose] public section
 
 /-! # `lem:derived-grid-maps`, DG13b: the minimal sequences of corresponding unions of cubes of `π_{m-1}`
 

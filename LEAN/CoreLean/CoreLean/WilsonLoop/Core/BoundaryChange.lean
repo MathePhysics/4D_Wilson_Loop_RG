@@ -1,7 +1,11 @@
-import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.SmoothStep
-import CoreLean.WilsonLoop.Core.StepTests
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Matrix.TracePower
-import CoreLean.WilsonLoop.GaugeGroup.LieProduct
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.SmoothStep
+public import CoreLean.WilsonLoop.Core.StepTests
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Matrix.TracePower
+public import CoreLean.WilsonLoop.GaugeGroup.LieProduct
+
+@[expose] public section
 
 /-!
 # The change of variables near the boundary of the new region — `def:boundary-field`(iv)

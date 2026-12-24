@@ -6,7 +6,11 @@ radius `r` whose first and last points are `S` and whose distance is at most `d`
 for `y ∈ □̃^{r+4}`, the point `z = y` being admissible), satisfies (W1) with the constants `(b, p, δ)`
 (`one_cube_decay`).
 -/
-import CoreLean.WalkProduct
+module
+
+public import CoreLean.WalkProduct
+
+@[expose] public section
 
 open Finset
 

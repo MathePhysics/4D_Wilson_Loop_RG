@@ -1,5 +1,9 @@
-import CoreLean.ParamFinalH
-import CoreLean.ParamLocalisationE
+module
+
+public import CoreLean.ParamFinalH
+public import CoreLean.ParamLocalisationE
+
+@[expose] public section
 
 /-!
 # `prop:parameter-field`: the constants `c₁₂` and `C₁₉`

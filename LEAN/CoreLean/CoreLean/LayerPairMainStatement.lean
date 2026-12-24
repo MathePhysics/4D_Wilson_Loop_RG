@@ -1,5 +1,9 @@
-import CoreLean.LayerPairStatement
-import CoreLean.RetainedChainTransport
+module
+
+public import CoreLean.LayerPairStatement
+public import CoreLean.RetainedChainTransport
+
+@[expose] public section
 
 /-! # `def:layer-pair`(ii) and the statement of `lem:layer-pair`(i)–(v)
 

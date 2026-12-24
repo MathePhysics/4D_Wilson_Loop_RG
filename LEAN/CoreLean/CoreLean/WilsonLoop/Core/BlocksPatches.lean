@@ -1,6 +1,10 @@
-import CoreLean.BlockPartition
-import CoreLean.WideClassCover
-import CoreLean.WilsonLoop.Lattice.ConfigCast
+module
+
+public import CoreLean.BlockPartition
+public import CoreLean.WideClassCover
+public import CoreLean.WilsonLoop.Lattice.ConfigCast
+
+@[expose] public section
 
 /-!
 # Additions to upstream's lattice model of the sequences of domains

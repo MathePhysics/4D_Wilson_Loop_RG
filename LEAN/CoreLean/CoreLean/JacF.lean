@@ -1,6 +1,10 @@
-import CoreLean.JacZ
-import CoreLean.RetainedUnitAverageComplex
-import CoreLean.RetainedUnitBondMaps
+module
+
+public import CoreLean.JacZ
+public import CoreLean.RetainedUnitAverageComplex
+public import CoreLean.RetainedUnitBondMaps
+
+@[expose] public section
 
 /-!
 # `lem:jacobian-factor`: the number `𝗓_c(𝐕)`

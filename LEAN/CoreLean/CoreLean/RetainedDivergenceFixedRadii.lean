@@ -1,6 +1,10 @@
-import CoreLean.RetainedDivergenceFixedQuadratic
-import CoreLean.WalkBlockInvSum
-import CoreLean.RetainedPairDiscTransport
+module
+
+public import CoreLean.RetainedDivergenceFixedQuadratic
+public import CoreLean.WalkBlockInvSum
+public import CoreLean.RetainedPairDiscTransport
+
+@[expose] public section
 
 /-! Common radii, block summation and local curvature for the fixed points. -/
 

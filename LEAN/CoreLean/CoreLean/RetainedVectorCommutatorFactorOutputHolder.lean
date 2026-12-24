@@ -1,5 +1,9 @@
-import CoreLean.RetainedVectorCommutatorFactorHolder
-import CoreLean.RetainedVectorCommutatorFactorL2
+module
+
+public import CoreLean.RetainedVectorCommutatorFactorHolder
+public import CoreLean.RetainedVectorCommutatorFactorL2
+
+@[expose] public section
 
 /-! The output-difference Hölder bound for families of physical vector factors. -/
 namespace CoreLean.WalkLocal

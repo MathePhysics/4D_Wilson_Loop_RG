@@ -5,7 +5,11 @@
 adjointness of the differences (`pair0_Dbw`), and the bound `l2_second_f` of `‖1_{Δ(y')}∇∇G'(hw^*)‖₂` with the
 roles of `y` and `y'` exchanged.
 -/
-import CoreLean.SFL2SecondG
+module
+
+public import CoreLean.SFL2SecondG
+
+@[expose] public section
 
 open Finset Matrix
 open scoped Matrix.Norms.L2Operator

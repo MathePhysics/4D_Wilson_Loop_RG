@@ -1,4 +1,8 @@
-import CoreLean.ZoneCritical
+module
+
+public import CoreLean.ZoneCritical
+
+@[expose] public section
 
 /-! # The regular configurations of the polarisation under the isometries
 

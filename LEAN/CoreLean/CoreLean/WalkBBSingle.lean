@@ -6,8 +6,12 @@ block norm `[J]_y = Σ_μ[J_μ]_y`.
 
 * `blkPart_nrmB_le`, `sum_blkPart_Bp`, `norm_blkPart_le`; `nrmB1`; `BB_fine_of_single`, `BB_fine1_of_single`.
 -/
-import CoreLean.BlockCalcSingle
-import CoreLean.WalkGpTKerD
+module
+
+public import CoreLean.BlockCalcSingle
+public import CoreLean.WalkGpTKerD
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

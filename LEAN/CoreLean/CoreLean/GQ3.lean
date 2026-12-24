@@ -1,5 +1,9 @@
-import CoreLean.GQ2
-import CoreLean.SBW43
+module
+
+public import CoreLean.GQ2
+public import CoreLean.SBW43
+
+@[expose] public section
 
 /-! # `lem:g-walks`: (W2) and the family of `𝒬¹_□`
 

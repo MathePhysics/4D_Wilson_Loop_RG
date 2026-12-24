@@ -1,6 +1,10 @@
-import CoreLean.RemChartW
-import CoreLean.RemDtBound
-import CoreLean.RetainedUnitBondLocal
+module
+
+public import CoreLean.RemChartW
+public import CoreLean.RemDtBound
+public import CoreLean.RetainedUnitBondLocal
+
+@[expose] public section
 
 /-! # The bound of `B'` at the bonds of `𝖼(𝒪)` where the quadruple is small
 

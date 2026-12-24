@@ -1,8 +1,12 @@
-import CoreLean.WilsonLoop.Core.AxialMinimiserCovariance
-import CoreLean.WilsonLoop.Core.BoundaryField
-import CoreLean.WilsonLoop.Core.LocalAverages
-import CoreLean.WilsonLoop.Core.Locality
-import CoreLean.WilsonLoop.Core.VariationalCovariance
+module
+
+public import CoreLean.WilsonLoop.Core.AxialMinimiserCovariance
+public import CoreLean.WilsonLoop.Core.BoundaryField
+public import CoreLean.WilsonLoop.Core.LocalAverages
+public import CoreLean.WilsonLoop.Core.Locality
+public import CoreLean.WilsonLoop.Core.VariationalCovariance
+
+@[expose] public section
 
 /-!
 # The locality of the data of the plaquettes and the covariance of the mixed data

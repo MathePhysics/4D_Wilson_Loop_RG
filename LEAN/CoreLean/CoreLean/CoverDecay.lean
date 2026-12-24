@@ -1,5 +1,9 @@
-import CoreLean.CoverExtend
-import CoreLean.PolarisationDecay
+module
+
+public import CoreLean.CoverExtend
+public import CoreLean.PolarisationDecay
+
+@[expose] public section
 
 /-! # The domains which are not small
 

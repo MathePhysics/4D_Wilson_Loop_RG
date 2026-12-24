@@ -11,7 +11,11 @@ abstract form of `AxialGauge.lean`.
   admissible transformation of `thm:landau-gauge` does (`W^u` in the axial gauge of `U₀`, `N^j(u) = id`), is
   `u_A`.
 -/
-import CoreLean.AxialGauge
+module
+
+public import CoreLean.AxialGauge
+
+@[expose] public section
 
 open NormedSpace
 

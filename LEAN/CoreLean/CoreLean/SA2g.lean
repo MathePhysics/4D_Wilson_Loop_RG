@@ -1,4 +1,8 @@
-import CoreLean.SA2f
+module
+
+public import CoreLean.SA2f
+
+@[expose] public section
 
 /-! # `lem:space-admissible`, SA2g: the Hermitean parts and the remainder `p''`
 

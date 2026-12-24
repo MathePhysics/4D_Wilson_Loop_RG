@@ -1,4 +1,8 @@
-import CoreLean.RetainedUnitLatticeInverse
+module
+
+public import CoreLean.RetainedUnitLatticeInverse
+
+@[expose] public section
 
 /-! # `thm:unit-lattice`(ii): both kernel bounds of the Landau theorem at the background
 

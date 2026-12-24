@@ -1,4 +1,8 @@
-import CoreLean.BlockInverseRefInst
+module
+
+public import CoreLean.BlockInverseRefInst
+
+@[expose] public section
 
 /-! # `lem:block-inverse-walks`, (P5): the local inverse at a given pair
 

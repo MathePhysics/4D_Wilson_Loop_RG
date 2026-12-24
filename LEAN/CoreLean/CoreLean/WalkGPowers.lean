@@ -9,7 +9,11 @@ the block norms of `Σ_RJ` are at most `2e^{-2^{-12}δd(y'', y')}‖J‖_∞`"),
   gives `e^{-(δ/2)d(y, y')}` by the triangle inequality, the other half is summed);
 * `KB_series`: `Σ_{n≥0}R^{n+1} = Σ_R - I` has `(2b, δ/2)` when `cb ≤ ½`, for continuous and subadditive block norms;
 -/
-import CoreLean.WalkGRemainder
+module
+
+public import CoreLean.WalkGRemainder
+
+@[expose] public section
 
 open Finset
 

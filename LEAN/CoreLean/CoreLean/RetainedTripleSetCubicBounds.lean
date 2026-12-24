@@ -1,6 +1,10 @@
-import CoreLean.RetainedTripleSetCubicLocality
-import CoreLean.RetainedTripleSetMoments
-import CoreLean.RetainedTripleCurvature
+module
+
+public import CoreLean.RetainedTripleSetCubicLocality
+public import CoreLean.RetainedTripleSetMoments
+public import CoreLean.RetainedTripleCurvature
+
+@[expose] public section
 
 /-! A complexified continuation for the quantitative cubic stencil estimates. -/
 
@@ -20,7 +24,7 @@ local notation "Cfg" => Config N (SequenceAverages.N0 S)
 local notation "Torus" => Tor (ellT S.L S.mT)
 local notation "Source" => Form2 N (SequenceAverages.N0 S) × Form0 N (SequenceAverages.N0 S) × Forms
 
-private def tripleSet_in_cube_bond (Z : Set Torus) (i : Fin 4) (x : Fine) : Prop :=
+def tripleSet_in_cube_bond (Z : Set Torus) (i : Fin 4) (x : Fine) : Prop :=
   ∃ y ∈ retainedTripleSetEnlargement Z, x ∈ bondsOf (S.ef ⁻¹' retainedTripleSetCube y) i
 
 /-- Continue the locally given links by the identity on links outside
@@ -82,7 +86,7 @@ theorem retainedTripleSetContinuation_transport (hCarrier : G.carrier ≤ G.comp
       rw [tripleSetContinuation_eq Z V hy hLink]
       exact retainedTripleSet_cube_bond hCarrier hBg hα y hy i x hLink
     · rw [show retainedTripleSetContinuation Z V i x = 1 from ite_eq_right hx]
-      simp only [one_mem,_root_.inv_one,Ad_one',true_and]
+      simp only [one_mem,_root_.inv_one,CoreLean.Ad_one,true_and]
       intro W
       have h : ‖W‖ ≤ 2*‖W‖ := by linarith only [norm_nonneg W]
       exact ⟨h,h⟩

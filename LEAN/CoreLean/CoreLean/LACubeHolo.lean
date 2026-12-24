@@ -1,4 +1,8 @@
-import CoreLean.LACubeTerms
+module
+
+public import CoreLean.LACubeTerms
+
+@[expose] public section
 
 /-! # The box terms of a cube are complex differentiable in the field
 

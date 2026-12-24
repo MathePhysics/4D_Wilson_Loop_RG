@@ -1,7 +1,11 @@
-import CoreLean.RetainedAdmissibleLinearisation
-import CoreLean.RetainedAdmissibleSiteFactor
-import CoreLean.RetainedLandauGaugeField
-import CoreLean.AxialGaugeHolo
+module
+
+public import CoreLean.RetainedAdmissibleLinearisation
+public import CoreLean.RetainedAdmissibleSiteFactor
+public import CoreLean.RetainedLandauGaugeField
+public import CoreLean.AxialGaugeHolo
+
+@[expose] public section
 
 /-! The admissibility equation for the corrected field in Section 8. -/
 
@@ -105,7 +109,7 @@ theorem exp_admissibilityLog (S : SeqDom) (U₀ : Cfg[S]) (A : Forms[S])
 theorem admissibilityLog_zeroRight (S : SeqDom) (U₀ : Cfg[S]) (A : Forms[S])
     (hZero : correctedField S U₀ A 0 = A) : admissibilityLog S U₀ A 0 = 0 := by
   funext y
-  simp [admissibilityLog, admissibilityProduct, hZero, AxialReference.LogM_one]
+  simp [admissibilityLog, admissibilityProduct, hZero, CoreLean.LogM_one]
 
 private lemma admissibleFactorData_self (S : SeqDom) (t : TransportRule) (U₀ : Cfg[S]) (j : ℕ) :
     admissibleFactorData S t U₀ U₀ j = (averaged S U₀ j, fun _ => 1) := by
@@ -114,7 +118,7 @@ private lemma admissibleFactorData_self (S : SeqDom) (t : TransportRule) (U₀ :
   | succ j ih =>
     have hStep : admissibleStepFactor S t U₀ j (averaged S U₀ j) = fun _ => 1 := by
       funext y
-      simp [admissibleStepFactor, expMeanLog, AxialReference.LogM_one]
+      simp [admissibleStepFactor, expMeanLog, CoreLean.LogM_one]
     simp only [admissibleFactorData, ih, hStep, inv_one, one_mul]
     refine Prod.ext ?_ rfl
     funext μ x

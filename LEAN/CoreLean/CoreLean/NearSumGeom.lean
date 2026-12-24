@@ -1,5 +1,9 @@
-import CoreLean.NearFunctionBnd
-import CoreLean.DomainSum
+module
+
+public import CoreLean.NearFunctionBnd
+public import CoreLean.DomainSum
+
+@[expose] public section
 
 /-! # The geometry of the sums `eq:near-cancellation-sum` for the near function
 

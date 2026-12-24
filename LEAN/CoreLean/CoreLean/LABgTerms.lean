@@ -1,6 +1,10 @@
-import CoreLean.LABgPot
-import CoreLean.RegularTermsMono
-import CoreLean.RefCoefBound
+module
+
+public import CoreLean.RegularTermsMono
+public import CoreLean.RefCoefBound
+public import CoreLean.LABgPot
+
+@[expose] public section
 
 /-! # The old terms of a step at small radii
 

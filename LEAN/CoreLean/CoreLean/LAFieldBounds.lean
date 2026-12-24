@@ -1,6 +1,10 @@
-import CoreLean.FieldBoundsCongr
-import CoreLean.SF4
-import CoreLean.LR2
+module
+
+public import CoreLean.FieldBoundsCongr
+public import CoreLean.SF4
+public import CoreLean.LR2
+
+@[expose] public section
 
 /-! # The bounds of a field on a domain from its pointwise bounds
 

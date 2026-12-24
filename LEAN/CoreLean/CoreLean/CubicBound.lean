@@ -16,8 +16,12 @@ The four factors are bounded by `norm_Eop_sub_one_le` (`‖E_Z - 1‖ ≤ 4‖Z�
 gives `cubic_gradient_bond`: `‖𝖭₀(A)(b)‖ ≤ C₀s⁻³m²`, `C₀ = 4C_g`, for `m ≤ c₆/(2L)`, which is
 `eq:cubic-gradient` at the bond `b` (the weighted norms supply exactly these local bounds).
 -/
-import CoreLean.CubicCauchy
-import CoreLean.CurrentRemainder
+module
+
+public import CoreLean.CubicCauchy
+public import CoreLean.CurrentRemainder
+
+@[expose] public section
 
 open Matrix Complex BakerCampbellHausdorff Filter
 open scoped Topology Matrix.Norms.L2Operator

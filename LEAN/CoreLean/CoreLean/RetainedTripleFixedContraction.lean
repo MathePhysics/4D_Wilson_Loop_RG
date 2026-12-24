@@ -1,5 +1,9 @@
-import CoreLean.RetainedTripleGradientSources
-import CoreLean.RetainedDivergenceFixedContraction
+module
+
+public import CoreLean.RetainedTripleGradientSources
+public import CoreLean.RetainedDivergenceFixedContraction
+
+@[expose] public section
 
 /-! The forced contraction on the supported fine space. -/
 
@@ -21,7 +25,7 @@ local notation "Rows[" ΩD "]" => (retainedLayerBonds S ΩD → Mat)
 local notation "Space[" hG "," ΩD "]" => retainedTripleFineSpace hG ΩD
 local notation "Grad" => (Fin 4 × Fin 4 → Fine → Mat)
 
-private def retainedTripleFieldGraph (hG : G.LieInput) (ΩD : Set Torus) (V : Cfg) :
+def retainedTripleFieldGraph (hG : G.LieInput) (ΩD : Set Torus) (V : Cfg) :
     Space[hG,ΩD] →ₗ[ℂ] Forms × Grad :=
   retainedDivergenceFixedFieldGraph hG V ∘ₗ (Space[hG,ΩD]).inclusion
     (fun A hA => retainedTripleFineSpace_mem_lie hG ΩD ⟨A, hA⟩)

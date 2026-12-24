@@ -1,6 +1,10 @@
-import CoreLean.BlockFormDirichletProjection
-import CoreLean.PropagatorsCorWideAverages
-import CoreLean.WalkDirichletWideHolderTransport
+module
+
+public import CoreLean.BlockFormDirichletProjection
+public import CoreLean.PropagatorsCorWideAverages
+public import CoreLean.WalkDirichletWideHolderTransport
+
+@[expose] public section
 
 /-! Transport and support consequences of the retained propagator setup. -/
 

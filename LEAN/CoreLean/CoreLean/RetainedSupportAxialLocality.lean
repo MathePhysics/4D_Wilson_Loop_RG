@@ -1,4 +1,8 @@
-import CoreLean.RetainedSupportOrbit
+module
+
+public import CoreLean.RetainedSupportOrbit
+
+@[expose] public section
 
 /-! The common axial gauge for supported fields and their continuations. -/
 

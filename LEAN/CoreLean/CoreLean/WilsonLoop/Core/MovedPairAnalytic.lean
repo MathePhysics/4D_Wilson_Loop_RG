@@ -1,8 +1,12 @@
-import CoreLean.WilsonLoop.Core.BlockAverageAnalytic
-import CoreLean.WilsonLoop.Core.PairAnalytic
-import CoreLean.WilsonLoop.Core.StepWordExpansion
-import CoreLean.WilsonLoop.GaugeGroup.Connected
-import CoreLean.WilsonLoop.Lattice.CurrentAnalytic
+module
+
+public import CoreLean.WilsonLoop.Core.BlockAverageAnalytic
+public import CoreLean.WilsonLoop.Core.PairAnalytic
+public import CoreLean.WilsonLoop.Core.StepWordExpansion
+public import CoreLean.WilsonLoop.GaugeGroup.Connected
+public import CoreLean.WilsonLoop.Lattice.CurrentAnalytic
+
+@[expose] public section
 
 /-!
 # The moved pairs are analytic in the parameters

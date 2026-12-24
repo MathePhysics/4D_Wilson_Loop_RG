@@ -1,4 +1,9 @@
-import CoreLean.PermAvg
+module
+
+public import CoreLean.GridU17
+public import CoreLean.PermCov
+
+@[expose] public section
 
 /-! # The terms of the parameter expansion on the faces of the polydisc
 

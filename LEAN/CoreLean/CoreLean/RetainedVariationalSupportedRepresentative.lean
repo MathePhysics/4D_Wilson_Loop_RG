@@ -1,4 +1,8 @@
-import CoreLean.RetainedVariationalSupportedAction
+module
+
+public import CoreLean.RetainedVariationalSupportedAction
+
+@[expose] public section
 
 /-! The axial representative and the data fibre of the supported chart. -/
 

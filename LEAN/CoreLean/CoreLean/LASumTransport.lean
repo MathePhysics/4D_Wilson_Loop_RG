@@ -1,6 +1,10 @@
-import CoreLean.LAT2Transport
-import CoreLean.RemSumLocal
-import CoreLean.LAPotentials
+module
+
+public import CoreLean.LAT2Transport
+public import CoreLean.RemSumLocal
+public import CoreLean.LAPotentials
+
+@[expose] public section
 
 /-! # The sums of the potentials under bijections of their index sets
 

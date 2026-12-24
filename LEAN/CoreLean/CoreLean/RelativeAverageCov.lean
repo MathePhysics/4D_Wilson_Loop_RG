@@ -11,7 +11,11 @@ For a gauge transformation `u` (or a complex one) with `‖Ad_{u(y)}X‖ ≤ 2�
 * `relAvg_gauge`: `𝓜_{𝐔^u}(Ad_uA)(c) = u(c₋)𝓜_𝐔(A)(c)u(c₋)⁻¹` (with `lem:average`(iii), `avgLogU_gauge`);
 * `blockAvg_gauge`: `Q'(𝐔^u)Ad_u = Ad_uQ'(𝐔)`.
 -/
-import CoreLean.RelativeAverageLocal
+module
+
+public import CoreLean.RelativeAverageLocal
+
+@[expose] public section
 
 open Matrix NormedSpace
 open scoped Matrix.Norms.L2Operator
@@ -76,7 +80,7 @@ lemma expsG_gauge (V : Config N n) (u : Site n → GLN) (y : Site n) (h : ℕ) (
   simp only [expsG, e]
   rw [show ((u y * (holG V y h x (enumG h x i) * (holG V y h x (firstG h x))⁻¹) * (u y)⁻¹ : GLN) : Mat) =
       Ad (u y) ((holG V y h x (enumG h x i) * (holG V y h x (firstG h x))⁻¹ : GLN) : Mat) by
-    simp only [Ad, Units.val_mul], LogM_conj, Ad_smul]
+    simp only [Ad, Units.val_mul], CoreLean.LogM_Ad, Ad_smul]
 
 /-- **The covariance of the transports**: `𝐔^u(y, x) = u(y)𝐔(y, x)u(x)⁻¹`. -/
 theorem trans_gauge (V : Config N n) (u : Site n → GLN) (y : Site n) (h : ℕ) (x : Pts h)
@@ -97,7 +101,7 @@ theorem siteFactor_gauge (V : Config N n) (u : Site n → GLN) (B : Fin 4 → Si
         u y * (trans (moveC V B) y h x * (trans V y h x)⁻¹) * (u y)⁻¹ by group]
     rw [show ((u y * (trans (moveC V B) y h x * (trans V y h x)⁻¹) * (u y)⁻¹ : GLN) : Mat) =
         Ad (u y) ((trans (moveC V B) y h x * (trans V y h x)⁻¹ : GLN) : Mat) by
-      simp only [Ad, Units.val_mul], LogM_conj]
+      simp only [Ad, Units.val_mul], CoreLean.LogM_Ad]
   simp only [siteFactor, e, ← Ad_sum, ← Ad_smul, expU_Ad]
 
 /-- The average of the family `𝐆` is covariant (`lem:average`(iii), `avgLogU_gauge`). -/

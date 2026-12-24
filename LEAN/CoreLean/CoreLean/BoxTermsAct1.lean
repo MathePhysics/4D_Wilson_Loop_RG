@@ -1,5 +1,9 @@
-import CoreLean.BoxTerms3
-import CoreLean.BoxFunction6
+module
+
+public import CoreLean.BoxTerms3
+public import CoreLean.BoxFunction6
+
+@[expose] public section
 
 /-! # `lem:box-terms`(ii) for the action terms
 

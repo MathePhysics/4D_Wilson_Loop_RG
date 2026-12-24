@@ -1,4 +1,8 @@
-import CoreLean.LACubeHolo
+module
+
+public import CoreLean.LACubeTerms
+
+@[expose] public section
 
 /-! # The box terms of a cube are holomorphic in the field and in the form of the representative
 

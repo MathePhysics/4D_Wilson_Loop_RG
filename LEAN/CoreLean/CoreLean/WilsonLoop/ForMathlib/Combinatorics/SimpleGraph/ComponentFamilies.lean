@@ -1,5 +1,9 @@
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.ComponentsIn
+module
+
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.ComponentsIn
+
+@[expose] public section
 
 /-!
 # Families of components, and the graph of a family of sets

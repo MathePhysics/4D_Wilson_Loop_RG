@@ -1,4 +1,8 @@
-import CoreLean.WalkVectorDirichletGradientSeries
+module
+
+public import CoreLean.WalkVectorDirichletGradientSeries
+
+@[expose] public section
 
 /-! Absolute convergence in a weighted norm for the first derivative. -/
 

@@ -1,6 +1,10 @@
-import CoreLean.WalkDirichletRemainder
-import CoreLean.WalkUnitsL2DD
-import CoreLean.WalkVFacP2
+module
+
+public import CoreLean.WalkDirichletRemainder
+public import CoreLean.WalkUnitsL2DD
+public import CoreLean.WalkVFacP2
+
+@[expose] public section
 
 /-! Signed differences of the cutoffs used in the vector remainder. -/
 

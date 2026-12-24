@@ -1,8 +1,12 @@
-import CoreLean.CubeDerivedAxial
-import CoreLean.LP5l
-import CoreLean.LIIh
-import CoreLean.LIIi
-import CoreLean.LP3e
+module
+
+public import CoreLean.CubeDerivedAxial
+public import CoreLean.LP5l
+public import CoreLean.LIIh
+public import CoreLean.LIIi
+public import CoreLean.LP3e
+
+@[expose] public section
 
 /-! # `prop:cube-gauge`, CG6c-2: the data of `𝐔₀^u`
 

@@ -9,8 +9,12 @@
 * `conv_Ep`: the uniform constant of the frame bounds of `E'` for the sources in the blocks of `ptsQ`;
 * `units_ii_Ep_S`: `‖ζE'u‖^{(j(y))}_β` with the transports of `𝐔`, from `holder_Ep`, `sup_Ep`, `commE_transfer`.
 -/
-import CoreLean.WalkUnitsHS5
-import CoreLean.WalkUnitsHE2
+module
+
+public import CoreLean.WalkUnitsHS5
+public import CoreLean.WalkUnitsHE2
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

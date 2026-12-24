@@ -1,4 +1,8 @@
-import CoreLean.RetainedMinimalOrbitInduction
+module
+
+public import CoreLean.RetainedMinimalOrbitInduction
+
+@[expose] public section
 
 /-! Uniform numerical cutoffs in the minimal-orbit proof. -/
 namespace CoreLean.RetainedVariational

@@ -1,7 +1,11 @@
-import CoreLean.WalkScalarDirichletMixedHolder
-import CoreLean.WalkScalarDirichletSupport
-import CoreLean.WalkSecH2
-import CoreLean.WalkVectorDirichletCutoff
+module
+
+public import CoreLean.WalkScalarDirichletMixedHolder
+public import CoreLean.WalkScalarDirichletSupport
+public import CoreLean.WalkSecH2
+public import CoreLean.WalkVectorDirichletCutoff
+
+@[expose] public section
 
 /-! The output Hölder estimate of a scalar walk factor on a clipped cube. -/
 

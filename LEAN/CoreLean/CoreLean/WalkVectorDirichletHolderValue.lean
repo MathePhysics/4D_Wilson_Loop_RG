@@ -1,8 +1,12 @@
-import CoreLean.WalkVectorDirichletGreenValueL2
-import CoreLean.WalkVectorDirichletBackwardSeries
-import CoreLean.WalkVectorDirichletValueWeighted
-import CoreLean.HolderTelescope
-import CoreLean.SFHolderGrad
+module
+
+public import CoreLean.WalkVectorDirichletGreenValueL2
+public import CoreLean.WalkVectorDirichletBackwardSeries
+public import CoreLean.WalkVectorDirichletValueWeighted
+public import CoreLean.HolderTelescope
+public import CoreLean.SFHolderGrad
+
+@[expose] public section
 
 /-! Local transported Hölder bounds from physical vector gradient estimates. -/
 

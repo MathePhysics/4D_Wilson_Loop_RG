@@ -1,5 +1,10 @@
-import CoreLean.GridUnitsV
-import CoreLean.WalkBlockDirichletAssembly
+module
+
+public import CoreLean.WalkBlockDirichletAssembly
+public import CoreLean.GridRDtrans
+public import CoreLean.GridLocalLayer
+
+@[expose] public section
 
 /-! # The local block inverse `C_□` under grid maps (`lem:scalar-block-inverse-walks`)
 
@@ -151,11 +156,13 @@ lemma loc_ingr [NeZero N] {GG : GaugeGroup N} (hG : GG.LieInput) {U : Config N (
   have hRN' : 4 * (G.R q.1 : ℤ) < (SequenceAverages.N0 G.T' : ℤ) := by omega
   refine ⟨fun y hy => ?_, hRN, hRN', fun g' => ?_⟩
   · obtain ⟨hyX, hsc, hscj, -, hbox⟩ := G.ball_facts hq hy
-    exact ⟨hyX, hsc, by show _ ≤ G.mw + G.n + 1; exact hscj.trans (by omega), hbox, G.hRR _ hqn _ hscj⟩
+    exact ⟨hyX, hsc, by show _ ≤ G.mw + G.n + 1; exact hscj.trans (by omega),
+      cubeSpec_sc_le G.hD G.hme G.heM hq.1 (G.hjT hq), hbox, G.hRR _ hqn _ hscj⟩
   · exact Gp_cube_map hG G.τ G.hk G.hL rfl G.hme G.heM G.heM' q (by omega)
       (by have := G.hjk; show (q.1 : ℕ) + 1 ≤ G.S.k; omega) (G.hjT hq) (G.hjT' hq) href hci U U' hdom
       (G.hsmall q (G.hjT hq) hqn) (G.hsmall' q (G.hjT hq) hqn) (G.Rd q.1) (G.R q.1) (G.hRd q (G.hjT hq) hqn)
-      (fun j hj => G.hRR _ hqn j hj) (fun w hw => hbig0 w fun i => (hw i).trans hρB) hN hN' g'
+      (fun j hj => G.hRR _ hqn j hj) (cubeSpec_sc_le G.hD G.hme G.heM hq.1 (G.hjT hq))
+      (fun w hw => hbig0 w fun i => (hw i).trans hρB) hN hN' g'
 
 /-- **The local block inverse `C_□` of a cube with `CubeOK` under the transport on its ball**, in both invertibility
 cases. -/

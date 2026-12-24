@@ -1,5 +1,9 @@
-import CoreLean.LAOldConstituents
-import CoreLean.LAKActionU
+module
+
+public import CoreLean.LAOldConstituents
+public import CoreLean.LAKActionU
+
+@[expose] public section
 
 /-! # The functions of the constituents at two pairs with one restriction to `Y`
 

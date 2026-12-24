@@ -1,5 +1,9 @@
-import CoreLean.RetainedDivergenceFixedInputBounds
-import CoreLean.RetainedLinearisingAt
+module
+
+public import CoreLean.RetainedDivergenceFixedInputBounds
+public import CoreLean.RetainedLinearisingAt
+
+@[expose] public section
 
 /-! The physical linearising transformation with the divergence minimiser budget. -/
 

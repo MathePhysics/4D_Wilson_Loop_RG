@@ -1,10 +1,14 @@
-import CoreLean.NearSetting
-import CoreLean.CubeWBound
-import CoreLean.CubeZGood
-import CoreLean.CubeSmallField
-import CoreLean.P3B19
-import CoreLean.LayerBonds2
-import CoreLean.LevelsBridge
+module
+
+public import CoreLean.NearSetting
+public import CoreLean.CubeWBound
+public import CoreLean.CubeZGood
+public import CoreLean.CubeSmallField
+public import CoreLean.P3B19
+public import CoreLean.LayerBonds2
+public import CoreLean.LevelsBridge
+
+@[expose] public section
 
 /-! # `prop:near-pairs`, NP2: the size of `𝔥` on the layers of the order `j`
 
@@ -198,7 +202,7 @@ theorem nearB_bound (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)
     intro i μ ν x _ _
     rw [hone, zero_mul]
     exact le_of_eq (by rw [show (fun _ _ => (1 : Matˣ)) = (RelativeAverage.oneC (N := N)) from rfl,
-      LevelsBridge.plaq_oneC, Units.val_one, sub_self, RegularAverages.hs_zero'])
+      LevelsBridge.plaq_oneC, Units.val_one, sub_self, CoreLean.SupportCont.hs_zero])
   have hmove : restrictSupport (nearT S Q n k j hj) (SeqDom.ef (nearT S Q n k j hj) ⁻¹' cube0 S n k)
       (AverageHolo.moveC (fun _ _ => 1) (aC S • nearA h A)) = supportMove (nearOne S Q n k j hj) A' := by
     funext b

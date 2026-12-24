@@ -1,4 +1,8 @@
-import CoreLean.UnitWalksStatement
+module
+
+public import CoreLean.UnitWalksStatement
+
+@[expose] public section
 
 /-! # The statement of `thm:unit-lattice`(v) on the torus, with the inverses on the `𝔤^c`-valued functions
 

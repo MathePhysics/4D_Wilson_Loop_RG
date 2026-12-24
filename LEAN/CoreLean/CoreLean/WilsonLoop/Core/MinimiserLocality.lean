@@ -1,7 +1,11 @@
-import CoreLean.WilsonLoop.Core.BoundaryDataCovariance
-import CoreLean.WilsonLoop.Core.ConstraintLocality
-import CoreLean.WilsonLoop.Core.DataBonds
-import CoreLean.WilsonLoop.Core.FreeData
+module
+
+public import CoreLean.WilsonLoop.Core.BoundaryDataCovariance
+public import CoreLean.WilsonLoop.Core.ConstraintLocality
+public import CoreLean.WilsonLoop.Core.DataBonds
+public import CoreLean.WilsonLoop.Core.FreeData
+
+@[expose] public section
 
 /-!
 # The minimiser on a union of cells reads the data in it only

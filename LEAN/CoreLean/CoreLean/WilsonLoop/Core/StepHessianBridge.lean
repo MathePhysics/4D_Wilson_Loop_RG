@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.GaugeParameterBridge
-import CoreLean.SFTUReal
+module
+
+public import CoreLean.WilsonLoop.Core.GaugeParameterBridge
+public import CoreLean.SFTUReal
+
+@[expose] public section
 
 /-!
 # `h` and `K(U, j)` of the step on the `𝔤`-valued forms

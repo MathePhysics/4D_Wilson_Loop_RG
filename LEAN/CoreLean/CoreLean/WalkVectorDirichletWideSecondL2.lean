@@ -1,7 +1,11 @@
-import CoreLean.WalkVectorDirichletWideContraction
-import CoreLean.WalkVectorDirichletWideTranspose
-import CoreLean.WalkVectorDirichletWideSecondL2Kernel
-import CoreLean.WalkVectorDirichletSecondSourceL2
+module
+
+public import CoreLean.WalkVectorDirichletWideContraction
+public import CoreLean.WalkVectorDirichletWideTranspose
+public import CoreLean.WalkVectorDirichletWideSecondL2Kernel
+public import CoreLean.WalkVectorDirichletSecondSourceL2
+
+@[expose] public section
 
 /-! The physical second-difference bounds on one side of the Green inverse. -/
 

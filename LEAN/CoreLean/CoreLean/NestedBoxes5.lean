@@ -1,6 +1,10 @@
-import CoreLean.NestedBoxes4
-import CoreLean.NearFunctionA
-import CoreLean.P3B14b
+module
+
+public import CoreLean.NestedBoxes4
+public import CoreLean.NearFunctionA
+public import CoreLean.P3B14b
+
+@[expose] public section
 
 /-! # `lem:nested-boxes`(i): `‖𝓡(B)‖_∞ ⩽ C_{nb}τ`
 

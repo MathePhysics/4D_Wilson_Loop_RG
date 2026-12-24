@@ -1,4 +1,8 @@
-import CoreLean.RetainedComplexCurrentWeightedRows
+module
+
+public import CoreLean.RetainedComplexCurrentWeightedRows
+
+@[expose] public section
 
 /-! Absolute and weighted variation bounds for the moved averaging rows. -/
 

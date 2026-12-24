@@ -1,6 +1,10 @@
-import CoreLean.DetVanish
-import CoreLean.ParamTermCongr
-import CoreLean.DetTrace
+module
+
+public import CoreLean.DetVanish
+public import CoreLean.ParamTermCongr
+public import CoreLean.DetTrace
+
+@[expose] public section
 
 /-!
 # `lem:determinant-polymers`(iii): `Σ_b l_b(1, …, 1) = -2Σ_X E^d(X)`

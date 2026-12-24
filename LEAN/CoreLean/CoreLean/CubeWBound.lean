@@ -1,5 +1,9 @@
-import CoreLean.CubeAdBound
-import CoreLean.RetainedAdmissiblePairComplete
+module
+
+public import CoreLean.CubeAdBound
+public import CoreLean.RetainedAdmissiblePairComplete
+
+@[expose] public section
 
 /-! # `prop:cube-gauge`, CG9b-3b: the conjugation by `w''` on a determining block
 
@@ -74,7 +78,7 @@ theorem cube_w_Ad (G : GaugeGroup N) (hGc : IsClosed G.mats) (h : ℕ) (hh : 1 �
   have hP := (hField T hTh hL hRM (fun _ _ => 1) 0 𝔥 0 le_rfl (by rw [mul_zero]; exact hcS.le)
     (fun μ x => G.carrier.one_mem) (fun j _ μ ν y _ _ => by
       rw [show plaq ((fun _ _ => 1) : Config N (SequenceAverages.N0 T)) μ ν y = 1 from plaq_one μ ν y,
-        Units.val_one, sub_self, RegularAverages.hs_zero']
+        Units.val_one, sub_self, CoreLean.SupportCont.hs_zero]
       positivity) hsz).1
   have ht : admissibleBlockFieldSize T p 𝔥 ≤ β := blockFieldSize_le T p 𝔥 hβ0 hβ
   have ht0 : admissibleBlockFieldSize T p (0 : Form1 N (SequenceAverages.N0 T)) = 0 := by

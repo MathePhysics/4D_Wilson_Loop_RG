@@ -8,8 +8,12 @@ multiplication by `h` acts on the components.
 
 * `commDD`, `mulF1`, `D_zero`, `D_finsum`; `Kvec_decomp`, `Kvec_bound`.
 -/
-import CoreLean.WalkVecCurv
-import CoreLean.WalkVecComm
+module
+
+public import CoreLean.WalkVecCurv
+public import CoreLean.WalkVecComm
+
+@[expose] public section
 
 open Matrix Complex
 open scoped Matrix.Norms.L2Operator

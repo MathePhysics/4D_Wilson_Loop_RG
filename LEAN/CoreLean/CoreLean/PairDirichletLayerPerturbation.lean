@@ -1,5 +1,9 @@
-import CoreLean.PairDirichletLayerInverse
-import CoreLean.PairDirichletFirstOrderInverse
+module
+
+public import CoreLean.PairDirichletLayerInverse
+public import CoreLean.PairDirichletFirstOrderInverse
+
+@[expose] public section
 
 /-! The first-order Dirichlet correction in the scaled layer block. -/
 

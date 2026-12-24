@@ -1,4 +1,8 @@
-import CoreLean.LIIh
+module
+
+public import CoreLean.LIIh
+
+@[expose] public section
 
 /-! # `lem:layer-pair`(ii), LIIi: minimality and the axial gauge under the transformation `k̄`
 
@@ -7,7 +11,7 @@ regularity) to those of the transformed data: the fibres correspond (`layerData_
 the regularity is preserved (`gauge_supported_regular`), and the action is invariant (`supportAction_gauge`).
 (K3) The transformation `k̄`, constant on each block `Δ(y)`, preserves the axial gauge relative to `id`: the mean
 transports of the averages along a chain of `Δ(y)` are conjugated by the constant `k(y)` (`block_gauge_child`).
-* `fibre_gauge`, `minimal_gauge_any`, `blockConst_mem`, `blockConst_on_block`, `axial_oneC_blockConst`. -/
+* `gauge_supported_fibre`, `minimal_gauge_any`, `blockConst_mem`, `blockConst_on_block`, `axial_oneC_blockConst`. -/
 
 open Set
 open scoped Matrix.Norms.L2Operator
@@ -29,17 +33,6 @@ local notation "Level[" S "," j "]" => Site (nn (hS S) (SeqDom.mT S) (SeqDom.k S
 local notation "embedSite[" S "]" => up (hS S) (SeqDom.mT S) (SeqDom.k S)
 local notation "liftSite[" S "]" => SFCov.ups (hS S) (SeqDom.mT S) (SeqDom.k S)
 
-theorem fibre_gauge (S : SeqDom) (W : Set Fine[S]) (hW : SupportCollar S W)
-    (hRM : 2 * S.L ≤ S.R * S.L ^ S.mM) (u : Fine[S] → Matˣ) (V₀ : LBond S → Matˣ)
-    (U : SupportedConfig S W N) (hU : U ∈ SupportedDataFibre S W V₀) :
-    gaugeSupportedConfig S W u U ∈ SupportedDataFibre S W (gaugeLayerData S V₀ u) := by
-  intro c hc
-  let F := supportedConfigValue S W U
-  change layerData S (supportedConfigValue S W (restrictSupport S W (F.gauge u))) c = gaugeLayerData S V₀ u c
-  rw [support_layerData_local S hW hRM _ (F.gauge u) (support_config_value_on S W _) c hc, layerData_gauge]
-  have hData : layerData S F c = V₀ c := hU c hc
-  simp only [gaugeLayerData, hData]
-
 /-- **(K2): minimality is covariant under a gauge transformation with values in `G`, at any level.** -/
 theorem minimal_gauge_any {hG : G.LieInput} (hComplex : G.carrier ≤ G.complexified) (S : SeqDom)
     (W : Set Fine[S]) (hW : SupportCollar S W) (hRM : 2 * S.L ≤ S.R * S.L ^ S.mM) (u : Fine[S] → Matˣ)
@@ -52,9 +45,9 @@ theorem minimal_gauge_any {hG : G.LieInput} (hComplex : G.carrier ≤ G.complexi
       supportAction S W (gaugeSupportedConfig S W u X) = supportAction S W X := by
     rw [show X = restrictSupport S W (supportedConfigValue S W X) from (support_config_restrict S W X).symm]
     simp only [gaugeSupportedConfig, support_config_restrict, supportAction_gauge]
-  refine ⟨fibre_gauge S W hW hRM u V₀ U hU.1, gauge_supported_regular S hG W hComplex u hu U hU.2.1, ?_⟩
+  refine ⟨CoreLean.RetainedVariational.gauge_supported_fibre S W hW hRM u V₀ U hU.1, gauge_supported_regular S hG W hComplex u hu U hU.2.1, ?_⟩
   intro Y hY hReg
-  have hF := fibre_gauge S W hW hRM v _ Y hY
+  have hF := CoreLean.RetainedVariational.gauge_supported_fibre S W hW hRM v _ Y hY
   rw [gaugeLayerData_inv S V₀ u] at hF
   have hR := gauge_supported_regular S hG W hComplex v hv Y hReg
   have h := hU.2.2 _ hF hR
@@ -91,7 +84,7 @@ theorem axial_oneC_blockConst (S : SeqDom) (C : Cfg[S]) (hC : AxialTransportData
   have hb : S.ef (liftSite[S] j (ofs (embedSite[S] j z) (offP (hS S) x))) ∈ S.Δy p.val := by
     have := levelPoint_ups S (Nat.le_of_succ_le hjk) (ofs (embedSite[S] j z) (offP (hS S) x))
     change levelPoint S 0 _ ∈ S.Δy p.val
-    rw [this]; exact child_in_block S p hj z hz x
+    rw [this]; exact CoreLean.RetainedAxialRepresentative.child_in_determining_block S p hj z hz x
   rw [blockConst_on_block S k p _ ha, blockConst_on_block S k p _ hb, mul_one, mul_inv_cancel]
 
 end RetainedSmallField

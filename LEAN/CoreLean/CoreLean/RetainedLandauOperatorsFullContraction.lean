@@ -1,4 +1,8 @@
-import CoreLean.PairDirichletG1
+module
+
+public import CoreLean.PairDirichletG1
+
+@[expose] public section
 
 /-! The weighted contraction and its projected quadratic input at an actual regular pair. -/
 

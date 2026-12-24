@@ -13,7 +13,11 @@ hypotheses: `‖v‖ ≤ Ta` and `‖∇_𝐔v‖ ≤ T` on `Q_y` (`eq:schauder-
   `|z|₁ ≤ min{a', a}`, `H(|z|₁/a')^β + (|z|₁/a)S ≤ L(H + S)(|z|₁/a)^β` (`modulus_near`), and for `a/L < |z|₁ ≤ a`,
   `2S ≤ 2LS(|z|₁/a)^β` (`modulus_far`).
 -/
-import CoreLean.InteriorSchauder
+module
+
+public import CoreLean.InteriorSchauder
+
+@[expose] public section
 
 open Matrix NormedSpace
 open scoped Matrix.Norms.L2Operator

@@ -9,7 +9,11 @@ The plaquette `p'` of `T^{(j)}`, `j = i + n`, has the first corner at the origin
 * `PlaqR`: a plaquette of `T^{(i+l)}`, by its first corner, with its four corners in that set.
 * `regular_averages_ii`: the induction `α_l ≤ εL^{2l}(1 + 2C₀εL^{2l})`, `ε = αL^{-2n}`, by (i).
 -/
-import CoreLean.RegularAverages
+module
+
+public import CoreLean.RegularAverages
+
+@[expose] public section
 
 open Matrix NormedSpace
 open scoped Matrix.Norms.L2Operator
@@ -311,7 +315,7 @@ theorem regular_averages_ii (G : GaugeGroup N) (hG : IsClosed G.mats) (hN : 1 �
       by_cases hμν' : μ' = ν'
       · subst hμν'
         rw [plaq_self]
-        simpa [hs_zero'] using hb0 (l + 1)
+        simpa [CoreLean.SupportCont.hs_zero] using hb0 (l + 1)
       have hx1 : Lat (Lz h) (l + 1) x := hx.1
       have hx0 : Lat (Lz h) l x := lat_le hx1
       have hPR := hx

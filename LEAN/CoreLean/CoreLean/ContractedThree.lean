@@ -10,7 +10,11 @@
 * `d_congr`: the linear size depends on the period `sN` only.
 * `card_K_fiber_le`: a coarse cube contains at most `L⁴` fine cubes.
 -/
-import CoreLean.ContractedCoarse
+module
+
+public import CoreLean.ContractedCoarse
+
+@[expose] public section
 
 open Set Real MeasureTheory
 open scoped ENNReal NNReal

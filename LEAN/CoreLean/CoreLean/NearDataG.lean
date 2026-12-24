@@ -1,5 +1,9 @@
-import CoreLean.NearDataFT
-import CoreLean.NearDataSecond
+module
+
+public import CoreLean.NearDataFT
+public import CoreLean.NearDataSecond
+
+@[expose] public section
 
 /-! # `lem:near-data-differences`: Cauchy's estimates for `F_c`
 

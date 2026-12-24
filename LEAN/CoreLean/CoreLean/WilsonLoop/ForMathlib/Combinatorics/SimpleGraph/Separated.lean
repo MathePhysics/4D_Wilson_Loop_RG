@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.ComponentFamilies
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.ComponentFamilies
+
+@[expose] public section
 
 /-!
 # Connected sets in a union of separated sets

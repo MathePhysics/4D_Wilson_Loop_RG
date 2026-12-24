@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.Core.Polarisation
+module
+
+public import CoreLean.WilsonLoop.Core.Polarisation
+
+@[expose] public section
 
 /-!
 # The polarisation is linear

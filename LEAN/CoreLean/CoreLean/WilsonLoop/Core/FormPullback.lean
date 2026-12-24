@@ -1,7 +1,11 @@
-import CoreLean.WilsonLoop.Core.CurrentLatticeSymm
-import CoreLean.WilsonLoop.Core.LieForm
-import CoreLean.WilsonLoop.Core.PolarisationSymmetry
-import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PiCongr
+module
+
+public import CoreLean.WilsonLoop.Core.CurrentLatticeSymm
+public import CoreLean.WilsonLoop.Core.LieForm
+public import CoreLean.WilsonLoop.Core.PolarisationSymmetry
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PiCongr
+
+@[expose] public section
 
 /-!
 # The pull-back of `1`-forms along the symmetries of the lattice

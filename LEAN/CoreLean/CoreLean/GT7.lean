@@ -1,4 +1,8 @@
-import CoreLean.GT6
+module
+
+public import CoreLean.GT6
+
+@[expose] public section
 
 /-! # `lem:g-walks`: `𝒯⁵_{□,κ}` is analytic along the moves
 

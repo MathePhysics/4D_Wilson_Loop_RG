@@ -1,6 +1,10 @@
-import CoreLean.NestedBoxes5
-import CoreLean.CubeAnalytic
-import CoreLean.PrincipalMatrixLogarithmAnalytic
+module
+
+public import CoreLean.NestedBoxes5
+public import CoreLean.CubeAnalytic
+public import CoreLean.PrincipalMatrixLogarithmAnalytic
+
+@[expose] public section
 
 /-! # `lem:nested-boxes`(i): the real values and the holomorphy of `𝓡`
 

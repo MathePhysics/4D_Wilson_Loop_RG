@@ -1,6 +1,10 @@
-import CoreLean.RetainedTwoMoves
-import CoreLean.RetainedAdmissiblePrincipalHolomorphy
-import CoreLean.CauchyBanach
+module
+
+public import CoreLean.RetainedTwoMoves
+public import CoreLean.RetainedAdmissiblePrincipalHolomorphy
+public import CoreLean.CauchyBanach
+
+@[expose] public section
 
 /-! Local control of the connecting gauge using the holomorphic block chart. -/
 
@@ -18,7 +22,7 @@ local notation "Fine[" S "]" => Site (SequenceAverages.N0 S)
 local notation "Cfg[" S "]" => Config N (SequenceAverages.N0 S)
 local notation "Forms[" S "]" => Form1 N (SequenceAverages.N0 S)
 
-private theorem twoMoves_mask_norm (S : SeqDom) (p : BPt S) (K : Forms[S]) {η : ℝ} (hη : 0 ≤ η)
+theorem twoMoves_mask_norm (S : SeqDom) (p : BPt S) (K : Forms[S]) {η : ℝ} (hη : 0 ≤ η)
     (hK : ∀ i x, S.ef x ∈ S.Δy p.val → S.ef (x + unit _ i) ∈ S.Δy p.val →
       sp S.L S.k p.val.1 * ‖K i x‖ ≤ η) :
     ‖determiningBlockForm S p K‖ ≤ η / sp S.L S.k p.val.1 := by
@@ -31,7 +35,7 @@ private theorem twoMoves_mask_norm (S : SeqDom) (p : BPt S) (K : Forms[S]) {η :
   · exact (le_div_iff₀ ha).2 (by rw [mul_comm]; exact hK i x h.1 h.2)
   · simpa only [norm_zero] using he
 
-private theorem twoMoves_mask_sub (S : SeqDom) (p : BPt S) (K₁ K₂ : Forms[S]) :
+theorem twoMoves_mask_sub (S : SeqDom) (p : BPt S) (K₁ K₂ : Forms[S]) :
     determiningBlockForm S p K₂ - determiningBlockForm S p K₁ = determiningBlockForm S p (K₂ - K₁) := by
   classical
   funext i x
@@ -66,7 +70,7 @@ private theorem twoMoves_adjoint_norm (u : Matˣ) (hu : ‖(u : Mat) - 1‖ ≤ 
     _ ≤ (5 / 4) * ‖X‖ * (3 / 2) := by gcongr
     _ ≤ 2 * ‖X‖ := by linarith [norm_nonneg X]
 
-private theorem twoMoves_mask_analytic (S : SeqDom) (p : BPt S) (A : Forms[S]) :
+theorem twoMoves_mask_analytic (S : SeqDom) (p : BPt S) (A : Forms[S]) :
     AnalyticAt ℂ (fun B : Forms[S] => ((0 : Forms[S]), determiningBlockForm S p B)) A := by
   refine analyticAt_const.prod ?_
   refine analyticAt_pi_iff.2 fun i => analyticAt_pi_iff.2 fun z => ?_

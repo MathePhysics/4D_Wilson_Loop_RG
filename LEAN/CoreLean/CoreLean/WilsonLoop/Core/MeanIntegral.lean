@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.Core.MeanActivityTerm
+module
+
+public import CoreLean.WilsonLoop.Core.MeanActivityTerm
+
+@[expose] public section
 
 /-!
 # The fluctuation integral with a mean — `prop:mean-integral`(i), (ii), (v)

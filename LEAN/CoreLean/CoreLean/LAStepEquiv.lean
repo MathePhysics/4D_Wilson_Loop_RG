@@ -1,4 +1,10 @@
-import CoreLean.LAStepCells
+module
+
+public import CoreLean.LAStepCells
+public import CoreLean.LACellEquiv
+public import CoreLean.LAStepIdx
+
+@[expose] public section
 
 /-! # The cubes of the step in a union of cells and in its image
 
@@ -189,13 +195,13 @@ def stepCubesEquiv :
         have he := stepCell_ef G.T (G.S.L ^ (G.S.mM + m)) (stepSide (oldSeq G.S G.n) m) (stepSide_eq_P G.S G.n m)
           (fun ν => (k ν : ℕ)) y₀ hk0 hsm j
         have he' := stepCell_ef G.T' (G.S.L ^ (G.S.mM + m)) (stepSide (oldSeq G.S' G.n) m) hs'
-          (fun ν => (k'.1 ν : ℕ)) (G.τ.map y₀) hk0' hsm' j
-        obtain ⟨cj, hcjY, hcje⟩ := Finset.mem_image.1 (hk' (Finset.mem_image_of_mem _ (Finset.mem_univ j)))
-        have hcje2 : G.cellMap cj = G.T'.ef (ofs (G.τ.map y₀) (fun ν => ((G.S.L ^ (G.S.mM + m) : ℕ) : ℤ) *
-            (((j ν : ℕ) : ℤ) - 1))) := hcje.trans he'
+          (fun ν => (k'.1 ν : ℕ)) (G.τ.map y₀) hk0' hsm' (j ∘ G.τ.σ.symm)
+        obtain ⟨cj, hcjY, hcje⟩ := Finset.mem_image.1 (hk' (Finset.mem_image_of_mem _ (Finset.mem_univ (j ∘ G.τ.σ.symm))))
+        have hcje2 : G.cellMap cj = G.T'.ef (ofs (G.τ.map y₀) ((fun ν => ((G.S.L ^ (G.S.mM + m) : ℕ) : ℤ) *
+            (((j ν : ℕ) : ℤ) - 1)) ∘ G.τ.σ.symm)) := hcje.trans he'
         obtain ⟨hcjl, hcjX⟩ := hY cj hcjY
-        have hτ : G.τ.map (crd G.T 0 cj) = ofs (G.τ.map y₀) (fun ν => ((G.S.L ^ (G.S.mM + m) : ℕ) : ℤ) *
-            (((j ν : ℕ) : ℤ) - 1)) := ef_inj (S := G.T') hcje2
+        have hτ : G.τ.map (crd G.T 0 cj) = ofs (G.τ.map y₀) ((fun ν => ((G.S.L ^ (G.S.mM + m) : ℕ) : ℤ) *
+            (((j ν : ℕ) : ℤ) - 1)) ∘ G.τ.σ.symm) := ef_inj (S := G.T') hcje2
         have hsmall : ∀ i, 2 * |((G.S.L ^ (G.S.mM + m) : ℕ) : ℤ) * (((j i : ℕ) : ℤ) - 1)| <
             (SequenceAverages.N0 G.T : ℤ) ∧ 2 * |((G.S.L ^ (G.S.mM + m) : ℕ) : ℤ) * (((j i : ℕ) : ℤ) - 1)| <
             (SequenceAverages.N0 G.T' : ℤ) := fun i => by

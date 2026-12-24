@@ -1,5 +1,9 @@
-import Mathlib.Algebra.Group.Conj
-import Mathlib.LinearAlgebra.Matrix.Trace
+module
+
+public import Mathlib.Algebra.Group.Conj
+public import Mathlib.LinearAlgebra.Matrix.Trace
+
+@[expose] public section
 
 /-!
 # Class functions on a monoid

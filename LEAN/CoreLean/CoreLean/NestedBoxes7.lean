@@ -1,4 +1,8 @@
-import CoreLean.NestedBoxes6
+module
+
+public import CoreLean.NestedBoxes6
+
+@[expose] public section
 
 /-! # `lem:nested-boxes`(i): the holomorphy of `𝓡`
 
@@ -104,7 +108,7 @@ theorem nestR_analyticAt (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.
           0 * (a0 S / sp S.L S.k j) ^ 2 := fun μ ν x _ _ => by
       rw [zero_mul]
       exact le_of_eq (by rw [show (fun _ _ => (1 : Matˣ)) = (RelativeAverage.oneC (N := N)) from rfl,
-        LevelsBridge.plaq_oneC, Units.val_one, sub_self, RegularAverages.hs_zero'])
+        LevelsBridge.plaq_oneC, Units.val_one, sub_self, CoreLean.SupportCont.hs_zero])
     have hAb : ∀ b : supportBondSet (zoneT S Q Z j hj) ((zoneT S Q Z j hj).ef ⁻¹' Z),
         sp S.L S.k j * ‖zoneH c' B b.val.1 b.val.2‖ ≤ τ := fun b =>
       hH _ _ ⟨S.ef b.val.2, b.2.1, by rw [dist_self]; exact (Lattices.sp_pos (k := S.k) S.Lpos j).le⟩
@@ -131,7 +135,7 @@ theorem nestR_analyticAt (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.
     have hWan : AnalyticAt ℂ (fun B' => ((layerData (zoneT S Q Z j hj) (zoneW (S := S) c' B' :
         Config N (SequenceAverages.N0 (zoneT S Q Z j hj))) cb : Matˣ) : Mat)) B := by
       simp only [hW]
-      exact ((hu _).mul hDan).mul (units_inv_analyticAt (hu _))
+      exact ((hu _).mul hDan).mul (CoreLean.RelativeAverage.inv_analyticAt (hu _))
     have hMb := (hNB S Q hSL hSame hϱ hM hj1 hj hZ hZ' hZtop c' B hBr hBg hBl τ hτ hτN hH cb).1 hcb
     have hlogan := principalLog_analyticAt (principalLog_domain_of_norm_lt_one (hMb.trans_lt hτ1))
     exact (hlogan.comp_of_eq hWan rfl).const_smul (c := -Complex.I)

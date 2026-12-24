@@ -1,5 +1,9 @@
-import CoreLean.RetainedVectorCommutatorGeometry
-import CoreLean.WalkVectorDirichletConstraintL2
+module
+
+public import CoreLean.RetainedVectorCommutatorGeometry
+public import CoreLean.WalkVectorDirichletConstraintL2
+
+@[expose] public section
 
 /-! The constraint contribution to the retained vector commutator. -/
 

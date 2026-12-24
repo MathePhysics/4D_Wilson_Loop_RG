@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.ForMathlib.Probability.Kernel.OfFun
-import CoreLean.WilsonLoop.ForMathlib.Probability.Kernel.SmulAverage
-import CoreLean.WilsonLoop.Lattice.Glue
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.Probability.Kernel.OfFun
+public import CoreLean.WilsonLoop.ForMathlib.Probability.Kernel.SmulAverage
+public import CoreLean.WilsonLoop.Lattice.Glue
+
+@[expose] public section
 
 /-!
 # Resampling a gauge field on a set of bonds

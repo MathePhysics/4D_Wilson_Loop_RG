@@ -1,5 +1,9 @@
-import CoreLean.CubeCount
-import CoreLean.Lattice
+module
+
+public import CoreLean.CubeCount
+public import CoreLean.Lattice
+
+@[expose] public section
 
 /-!
 # A cube and its neighbour in a direction share a wall

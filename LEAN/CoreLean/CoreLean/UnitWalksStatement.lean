@@ -1,4 +1,8 @@
-import CoreLean.WalkLocalDomains
+module
+
+public import CoreLean.WalkLocalDomains
+
+@[expose] public section
 
 /-! # `def:unit-walks`(iii) and the statement of `thm:unit-lattice`(v)
 

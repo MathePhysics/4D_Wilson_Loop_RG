@@ -1,4 +1,8 @@
-import Mathlib.Analysis.Calculus.FDeriv.Analytic
+module
+
+public import Mathlib.Analysis.Calculus.FDeriv.Analytic
+
+@[expose] public section
 
 /-!
 # Differentiability of the evaluation of continuous multilinear maps

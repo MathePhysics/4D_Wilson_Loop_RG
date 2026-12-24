@@ -1,5 +1,9 @@
-import CoreLean.RemT2Weight
-import CoreLean.RemRegroup
+module
+
+public import CoreLean.RemT2Weight
+public import CoreLean.RemRegroup
+
+@[expose] public section
 
 /-! # `lem:remainder-local`(i): the remainder as the sum of the local terms
 

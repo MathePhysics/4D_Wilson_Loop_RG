@@ -1,6 +1,10 @@
-import CoreLean.SBW10
-import CoreLean.SBW7
-import CoreLean.LocalUnitsCovChart2
+module
+
+public import CoreLean.SBW10
+public import CoreLean.SBW7
+public import CoreLean.LocalUnitsCovChart2
+
+@[expose] public section
 
 /-! # `lem:scalar-block-inverse-walks`: the covariance of the local block inverse
 

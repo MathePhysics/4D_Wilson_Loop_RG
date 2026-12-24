@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.Core.StepField
+module
+
+public import CoreLean.WilsonLoop.Core.StepField
+
+@[expose] public section
 
 /-!
 # The coordinate setting of a step at `a_8`: the predicate

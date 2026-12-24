@@ -1,6 +1,10 @@
-import CoreLean.SFOneLayerTorus
-import CoreLean.WilsonLoop.Core.AliasField
-import CoreLean.WilsonLoop.Core.BondCurvature
+module
+
+public import CoreLean.SFOneLayerTorus
+public import CoreLean.WilsonLoop.Core.AliasField
+public import CoreLean.WilsonLoop.Core.BondCurvature
+
+@[expose] public section
 
 /-!
 # The minimiser at the trivial background on the whole fine lattice

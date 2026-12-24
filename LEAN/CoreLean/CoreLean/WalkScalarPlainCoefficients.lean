@@ -1,6 +1,10 @@
-import CoreLean.WalkScalarHolderCoefficientUniform
-import CoreLean.WalkScalarDirichletMixedThreshold
-import CoreLean.WalkScalarDirichletL2Walk
+module
+
+public import CoreLean.WalkScalarHolderCoefficientUniform
+public import CoreLean.WalkScalarDirichletMixedThreshold
+public import CoreLean.WalkScalarDirichletL2Walk
+
+@[expose] public section
 
 /-! Uniform scalar coefficients for pointwise and Hilbert–Schmidt bounds. -/
 

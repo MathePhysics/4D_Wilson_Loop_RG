@@ -1,6 +1,10 @@
-import CoreLean.Algebra
-import CoreLean.WilsonLoop.ForMathlib.Topology.Polish
-import CoreLean.WilsonLoop.ForMathlib.Topology.SecondCountable
+module
+
+public import CoreLean.Algebra
+public import CoreLean.WilsonLoop.ForMathlib.Topology.Polish
+public import CoreLean.WilsonLoop.ForMathlib.Topology.SecondCountable
+
+@[expose] public section
 
 /-!
 # A compact gauge group is a Polish space

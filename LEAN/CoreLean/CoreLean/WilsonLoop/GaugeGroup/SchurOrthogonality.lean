@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.SchurOrthogonality
-import CoreLean.WilsonLoop.GaugeGroup.IrrepCharacter
-import CoreLean.WilsonLoop.GaugeGroup.IrrepUnitary
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.SchurOrthogonality
+public import CoreLean.WilsonLoop.GaugeGroup.IrrepCharacter
+public import CoreLean.WilsonLoop.GaugeGroup.IrrepUnitary
+
+@[expose] public section
 
 /-!
 # Schur orthogonality for the irreducible unitary representations of the gauge group

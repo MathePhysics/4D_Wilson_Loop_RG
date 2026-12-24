@@ -11,7 +11,11 @@ lying in `□̃¹` and `d_□ ≥ d`").
 * `BB_Qsd_pieces`;
 * `nrmB_local_eq`, `BB_given_of_local_B`.
 -/
-import CoreLean.WalkProjIIIAlg
+module
+
+public import CoreLean.WalkProjIIIAlg
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

@@ -1,4 +1,8 @@
-import CoreLean.WalkVectorDirichletBackwardSeries
+module
+
+public import CoreLean.WalkVectorDirichletBackwardSeries
+
+@[expose] public section
 
 /-! The product rule for a forward output difference and a backward
 source difference on a vector Green factor with two cutoffs. -/

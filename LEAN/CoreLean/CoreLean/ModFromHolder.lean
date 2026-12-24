@@ -7,10 +7,14 @@ norm of `f` at the scale `i` formed with the transports of `V = id^u`, `u` unita
 
 * `mod_of_holder`.
 -/
-import CoreLean.ShortestExists
-import CoreLean.SFGaugeTransfer
-import CoreLean.SFHolder
-import CoreLean.OpNorm
+module
+
+public import CoreLean.ShortestExists
+public import CoreLean.SFGaugeTransfer
+public import CoreLean.SFHolder
+public import CoreLean.OpNorm
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 
@@ -41,7 +45,7 @@ theorem mod_of_holder (hN : 0 < N) {L i : ℕ} (u : Site n → GLN)
   have hHf : 0 ≤ Hf := holderNorm_nonneg.trans hH
   by_cases hab' : a = b
   · subst hab'
-    rw [sub_self, RegularAverages.hs_zero']
+    rw [sub_self, CoreLean.SupportCont.hs_zero]
     have : (0 : ℝ) ≤ ((Blocks.d1 a a : ℝ) / (L : ℝ) ^ i) ^ β := Real.rpow_nonneg (by positivity) β
     positivity
   obtain ⟨γ, hγ⟩ := exists_shortest a b

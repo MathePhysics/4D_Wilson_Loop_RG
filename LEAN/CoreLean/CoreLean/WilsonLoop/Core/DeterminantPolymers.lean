@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.LinearSize
-import CoreLean.WilsonLoop.Core.ParameterCoefficient
+module
+
+public import CoreLean.WilsonLoop.Core.LinearSize
+public import CoreLean.WilsonLoop.Core.ParameterCoefficient
+
+@[expose] public section
 
 /-!
 # A sum over the bonds as a sum over polymers — `lem:determinant-polymers`, `eq:determinant-term`

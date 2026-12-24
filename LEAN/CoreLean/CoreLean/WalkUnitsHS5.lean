@@ -7,7 +7,11 @@ their argument on the blocks which meet the support of `h`, not only within the 
 * `S_level_VP`: the value at a site;
 * `units_ii_assembleP`: `units_ii_assemble` with the locality on `P`.
 -/
-import CoreLean.WalkUnitsHS4
+module
+
+public import CoreLean.WalkUnitsHS4
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

@@ -1,5 +1,9 @@
-import Mathlib.Analysis.SpecificLimits.Normed
-import CoreLean.WilsonLoop.Proof.InverseSquare
+module
+
+public import Mathlib.Analysis.SpecificLimits.Normed
+public import CoreLean.WilsonLoop.Proof.InverseSquare
+
+@[expose] public section
 
 /-!
 # The stopping index

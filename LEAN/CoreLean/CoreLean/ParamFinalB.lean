@@ -1,4 +1,8 @@
-import CoreLean.ParamFinalA
+module
+
+public import CoreLean.ParamFinalA
+
+@[expose] public section
 
 /-!
 # `prop:parameter-field`: the sizes of the data of the triple

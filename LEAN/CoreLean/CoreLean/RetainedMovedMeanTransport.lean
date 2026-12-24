@@ -1,7 +1,11 @@
-import CoreLean.RetainedCloseTransports
-import CoreLean.RelativeAverageGc
-import CoreLean.RelativeAverageLevels
-import CoreLean.MovedTransportsII
+module
+
+public import CoreLean.RetainedCloseTransports
+public import CoreLean.RelativeAverageGc
+public import CoreLean.RelativeAverageLevels
+public import CoreLean.MovedTransportsII
+
+@[expose] public section
 
 /-! The mean transport of a complex move from a retained axial block. -/
 
@@ -50,7 +54,7 @@ theorem centered_mean_transport (W : Config N n) (y : Site n) (h : ℕ) (x : Pts
       ((holG W y h x (enumG h x i) * (holG W y h x (enumG h x i₀))⁻¹ : GLN) : Mat) = _
     rw [hHol i, hHol i₀, hProduct, expU_val, LogM_exp]
     · rw [smul_smul, one_div, inv_mul_cancel₀ Complex.I_ne_zero, one_smul]
-    · rw [norm_I_smul']
+    · rw [CoreLean.norm_I_smul]
       linarith [hPsi i, log_two_gt_eighth]
   have hY (i : Fin (nG h x)) : ‖Y i‖ ≤ 1 / 1024 :=
     hYeq i ▸ (hPsi i).trans (by norm_num)
@@ -62,7 +66,7 @@ theorem centered_mean_transport (W : Config N n) (y : Site n) (h : ℕ) (x : Pts
       Mat) - 1‖ < 1
     rw [hHol i, hHol i₀, hProduct, expU_val]
     exact (BakerCampbellHausdorff.norm_exp_sub_one_le ℂ _).trans_lt (by
-      rw [norm_I_smul']
+      rw [CoreLean.norm_I_smul]
       exact sub_lt_iff_lt_add.mpr (by
         have h := Real.exp_lt_exp.mpr (show ‖psi (X i) (-X i₀)‖ < Real.log 2 by
           linarith [hPsi i, log_two_gt_eighth])
@@ -144,7 +148,7 @@ theorem base_exponents_at_mean (V : Config N n) (y : Site n) (h : ℕ)
       exact h
     have hh := congrArg (fun W : GLN => LogM (W : Mat)) hExpOne
     simp only [expU_val, Units.val_one, LogM_one] at hh
-    rw [LogM_exp (by rw [norm_I_smul']; linarith [log_two_gt_eighth]), smul_eq_zero] at hh
+    rw [LogM_exp (by rw [CoreLean.norm_I_smul]; linarith [log_two_gt_eighth]), smul_eq_zero] at hh
     exact hh.resolve_left Complex.I_ne_zero
   exact ⟨X, hX, hHol, hMean⟩
 -- Construct the path exponent family and check the two anchors of the same mean.

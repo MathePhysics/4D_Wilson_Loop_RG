@@ -1,9 +1,13 @@
-import Mathlib.Analysis.Calculus.Deriv.Star
-import Mathlib.Analysis.Calculus.FDeriv.Symmetric
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.CauchyEstimates
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.RealDeriv
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.SymmBilinear
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.NormingFamily
+module
+
+public import Mathlib.Analysis.Calculus.Deriv.Star
+public import Mathlib.Analysis.Calculus.FDeriv.Symmetric
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.CauchyEstimates
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.RealDeriv
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.SymmBilinear
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.NormingFamily
+
+@[expose] public section
 
 /-!
 # Cauchy estimates at a real point, from holomorphic extensions of the tests

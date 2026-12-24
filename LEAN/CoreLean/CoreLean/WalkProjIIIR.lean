@@ -5,7 +5,11 @@ proof with `u = ğ’Ÿ'g`): `T1_BB`, `T2_BB`, `T3_BB` with the right factor `G'ğ’
 
 * `R0r_BB`; `T1r_BB`, `T2r_BB`, `T3r_BB`.
 -/
-import CoreLean.WalkProjIII
+module
+
+public import CoreLean.WalkProjIII
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

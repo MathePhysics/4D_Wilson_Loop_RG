@@ -1,4 +1,10 @@
-import CoreLean.LABoxGeom
+module
+
+public import CoreLean.BGA7
+public import CoreLean.LACubeSplit
+public import CoreLean.ParamLocR
+
+@[expose] public section
 
 /-! # The setting of `lem:cube-terms` for a cube constituent
 

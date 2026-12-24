@@ -1,8 +1,12 @@
-import CoreLean.RetainedMinimalOrbitConstants
-import CoreLean.RetainedMinimalOrbitFinish
-import CoreLean.RetainedMinimalOrbitHolder
-import CoreLean.RetainedNearbyCriticalUniform
-import CoreLean.RetainedCriticalRegular
+module
+
+public import CoreLean.RetainedMinimalOrbitConstants
+public import CoreLean.RetainedMinimalOrbitFinish
+public import CoreLean.RetainedMinimalOrbitHolder
+public import CoreLean.RetainedNearbyCriticalUniform
+public import CoreLean.RetainedCriticalRegular
+
+@[expose] public section
 
 /-! The uniform minimal orbit from the physical critical regularity lemma. -/
 namespace CoreLean.RetainedVariational

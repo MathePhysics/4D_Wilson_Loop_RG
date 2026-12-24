@@ -1,5 +1,9 @@
-import CoreLean.LAIII17
-import CoreLean.CubeGaugeDef
+module
+
+public import CoreLean.CubeGaugeDef
+public import CoreLean.LAIII17
+
+@[expose] public section
 
 /-! # `prop:localised-action`(iii): the counts of the constituents of the third kind
 

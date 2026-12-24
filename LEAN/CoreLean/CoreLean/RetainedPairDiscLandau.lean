@@ -1,5 +1,9 @@
-import CoreLean.RetainedPairDiscApplications
-import CoreLean.RetainedLandauDivergenceConclusion
+module
+
+public import CoreLean.RetainedPairDiscApplications
+public import CoreLean.RetainedLandauDivergenceConclusion
+
+@[expose] public section
 
 /-! The Landau divergence proposition applied on the exact pair disc. -/
 namespace CoreLean.WalkLocal

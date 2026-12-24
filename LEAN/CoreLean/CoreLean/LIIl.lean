@@ -1,4 +1,8 @@
-import CoreLean.LIIk
+module
+
+public import CoreLean.LIIk
+
+@[expose] public section
 
 /-! # `lem:layer-pair`(ii), LIIl: `U_k(β(z)) = U(z)^{k̄}` on the polydisc
 

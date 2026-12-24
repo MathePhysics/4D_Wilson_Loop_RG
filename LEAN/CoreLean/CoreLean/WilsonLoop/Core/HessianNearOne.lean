@@ -1,9 +1,13 @@
-import CoreLean.CubicGradient
-import CoreLean.CurrentExpansion
-import CoreLean.RetainedUnitForm
-import CoreLean.WalkCommutators
-import CoreLean.WilsonLoop.Core.HessianContinuous
-import CoreLean.WilsonLoop.Core.LevelOperatorsNearOne
+module
+
+public import CoreLean.CubicGradient
+public import CoreLean.CurrentExpansion
+public import CoreLean.RetainedUnitForm
+public import CoreLean.WalkCommutators
+public import CoreLean.WilsonLoop.Core.HessianContinuous
+public import CoreLean.WilsonLoop.Core.LevelOperatorsNearOne
+
+@[expose] public section
 
 /-!
 # The Hessian at and near the trivial configuration: the harmonic `1`-forms are constant

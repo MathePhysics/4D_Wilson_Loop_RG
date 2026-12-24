@@ -1,4 +1,8 @@
-import CoreLean.GD18
+module
+
+public import CoreLean.GD18
+
+@[expose] public section
 
 /-! # `lem:g-walks`: the family of `Σ_□ D_κ gwTerms 𝒢_□`, one direction
 

@@ -1,6 +1,10 @@
-import CoreLean.RetainedMinimalOrbitStatement
-import CoreLean.CurrentPlaquettes
-import CoreLean.RetainedLandauGaugeInitialScale
+module
+
+public import CoreLean.RetainedMinimalOrbitStatement
+public import CoreLean.CurrentPlaquettes
+public import CoreLean.RetainedLandauGaugeInitialScale
+
+@[expose] public section
 
 /-! The fine initial case for the minimal-orbit induction. -/
 

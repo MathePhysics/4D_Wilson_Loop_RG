@@ -1,6 +1,10 @@
-import CoreLean.RetainedLandauOperatorsRoughFirst
-import CoreLean.RetainedLandauOperatorsRoughSecond
-import CoreLean.RetainedLandauOperatorsRoughDifference
+module
+
+public import CoreLean.RetainedLandauOperatorsRoughFirst
+public import CoreLean.RetainedLandauOperatorsRoughSecond
+public import CoreLean.RetainedLandauOperatorsRoughDifference
+
+@[expose] public section
 
 /-! Weighted corrected responses at bounded divergence sources. -/
 

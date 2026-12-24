@@ -1,5 +1,9 @@
-import CoreLean.RetainedDivergenceFixedFieldNorm
-import Mathlib.Topology.MetricSpace.Contracting
+module
+
+public import CoreLean.RetainedDivergenceFixedFieldNorm
+public import Mathlib.Topology.MetricSpace.Contracting
+
+@[expose] public section
 
 /-! Reality of a physical fixed point on the invariant real ball. -/
 

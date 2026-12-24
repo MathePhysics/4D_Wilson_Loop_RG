@@ -1,4 +1,8 @@
-import CoreLean.LACubeScale2
+module
+
+public import CoreLean.LACubeScale2
+
+@[expose] public section
 
 /-! # A cube constituent at one scale: the terms of the part `⁽²⁾`
 

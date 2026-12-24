@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.Core.StepData
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.InverseOn
-import CoreLean.ConcretePairing
+module
+
+public import CoreLean.WilsonLoop.Core.StepData
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.InverseOn
+public import CoreLean.ConcretePairing
+
+@[expose] public section
 
 /-!
 # The walk families of a step — `def:unit-walks`, `lem:unit-form-walks`,

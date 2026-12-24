@@ -1,4 +1,8 @@
-import CoreLean.LW3
+module
+
+public import CoreLean.LW3
+
+@[expose] public section
 
 /-! # `lem:minimiser-walks`(iv): the block norm of the second entry
 

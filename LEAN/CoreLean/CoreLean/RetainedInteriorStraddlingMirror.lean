@@ -1,4 +1,8 @@
-import CoreLean.RetainedStraddlingRegularity
+module
+
+public import CoreLean.RetainedStraddlingRegularity
+
+@[expose] public section
 
 /-! The regular-field straddling bound when the left parent is exterior. -/
 

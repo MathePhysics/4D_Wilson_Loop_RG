@@ -1,5 +1,9 @@
-import CoreLean.RetainedTripleReconstruction
-import CoreLean.RetainedTripleSourceFamily
+module
+
+public import CoreLean.RetainedTripleReconstruction
+public import CoreLean.RetainedTripleSourceFamily
+
+@[expose] public section
 
 /-! Reconstruction from the bounded analytic triple solution. -/
 

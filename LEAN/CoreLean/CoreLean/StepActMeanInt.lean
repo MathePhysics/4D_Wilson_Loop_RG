@@ -7,7 +7,11 @@ The last sentence of `lem:data-mean`(ii) of BALABAN_CORE.tex at the step: the in
 * `meanInt_eq`: it is the integral of the data shifted by `m` at the centred measure;
 * `mean_polymer_sum`: it is the polymer sum of the activities with the mean.
 -/
-import CoreLean.StepActMarkExp
+module
+
+public import CoreLean.StepActMarkExp
+
+@[expose] public section
 
 open Set MeasureTheory Filter
 open scoped Classical Matrix Matrix.Norms.L2Operator Topology

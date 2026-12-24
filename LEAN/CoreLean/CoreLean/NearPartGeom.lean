@@ -1,7 +1,11 @@
-import CoreLean.NearPartData
-import CoreLean.NearFunctionTermsIV
-import CoreLean.LocalUnitsCubeGeom
-import CoreLean.BlockFormBumpAverage
+module
+
+public import CoreLean.NearPartData
+public import CoreLean.NearFunctionTermsIV
+public import CoreLean.LocalUnitsCubeGeom
+public import CoreLean.BlockFormBumpAverage
+
+@[expose] public section
 
 /-! # `lem:near-part-space`: the bonds near the sets of the terms
 

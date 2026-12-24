@@ -1,9 +1,13 @@
-import CoreLean.WilsonLoop.ForMathlib.Algebra.BigOperators.PowersetWeight
-import CoreLean.WilsonLoop.ForMathlib.Basic.ENNReal.AbsDiff
-import CoreLean.WilsonLoop.ForMathlib.Data.Finset.Lattice.Fold
-import Mathlib.MeasureTheory.Constructions.BorelSpace.Real
-import Mathlib.Topology.Instances.ENNReal.Lemmas
-import Mathlib.Topology.MetricSpace.Lipschitz
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.Algebra.BigOperators.PowersetWeight
+public import CoreLean.WilsonLoop.ForMathlib.Basic.ENNReal.AbsDiff
+public import CoreLean.WilsonLoop.ForMathlib.Data.Finset.Lattice.Fold
+public import Mathlib.MeasureTheory.Constructions.BorelSpace.Real
+public import Mathlib.Topology.Instances.ENNReal.Lemmas
+public import Mathlib.Topology.MetricSpace.Lipschitz
+
+@[expose] public section
 
 /-!
 # Soft test functions

@@ -9,10 +9,14 @@ the locality on the right (`hloc_inst`) by the symmetries of `Δ'_𝖺`, `h_□`
 
 * `hloc_left_of`; `Gp_ker_Dsrc`.
 -/
-import CoreLean.WalkTransT
-import CoreLean.WalkUnitsL2TT
-import CoreLean.WalksKerLeft
-import CoreLean.WalkKerD
+module
+
+public import CoreLean.WalkTransT
+public import CoreLean.WalkUnitsL2TT
+public import CoreLean.WalksKerLeft
+public import CoreLean.WalkKerD
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

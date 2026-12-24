@@ -1,5 +1,9 @@
-import CoreLean.RetainedLinearisingPairJointStatement
-import CoreLean.RetainedLandauOperatorsManuscript
+module
+
+public import CoreLean.RetainedLinearisingPairJointStatement
+public import CoreLean.RetainedLandauOperatorsManuscript
+
+@[expose] public section
 
 /-! The linearising transformation of a regular Landau pair, using its actual minimiser. -/
 

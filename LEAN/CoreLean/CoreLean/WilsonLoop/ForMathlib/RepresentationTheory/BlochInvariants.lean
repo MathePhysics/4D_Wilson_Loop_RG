@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlock
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlock
+
+@[expose] public section
 
 /-!
 # The invariant vectors and the Bloch blocks

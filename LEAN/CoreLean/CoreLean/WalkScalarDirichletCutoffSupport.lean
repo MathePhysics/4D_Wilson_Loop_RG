@@ -1,5 +1,9 @@
-import CoreLean.WalkScalarDirichletSupport
-import CoreLean.WalkScalarDirichletTransposeWalk
+module
+
+public import CoreLean.WalkScalarDirichletSupport
+public import CoreLean.WalkScalarDirichletTransposeWalk
+
+@[expose] public section
 
 /-! Support of the cutoff scalar walk output on enlarged blocks. -/
 

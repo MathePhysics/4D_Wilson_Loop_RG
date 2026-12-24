@@ -1,7 +1,11 @@
-import CoreLean.UnitLatticeIIIHolo
-import CoreLean.UnitLatticeIIIPos
-import CoreLean.WilsonLoop.Core.UnitLatticeConditions
-import CoreLean.WilsonLoop.GaugeGroup.Connected
+module
+
+public import CoreLean.UnitLatticeIIIHolo
+public import CoreLean.UnitLatticeIIIPos
+public import CoreLean.WilsonLoop.Core.UnitLatticeConditions
+public import CoreLean.WilsonLoop.GaugeGroup.Connected
+
+@[expose] public section
 
 /-!
 # The holomorphy of the matrix of the unit lattice of a step, in upstream's terms

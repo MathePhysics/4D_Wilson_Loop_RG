@@ -1,6 +1,10 @@
-import CoreLean.NearKernelMom
-import CoreLean.PolarisationProp
-import CoreLean.PolTorusComplex
+module
+
+public import CoreLean.NearKernelMom
+public import CoreLean.PolarisationProp
+public import CoreLean.PolTorusComplex
+
+@[expose] public section
 
 /-! # The torus kernel of the near function
 

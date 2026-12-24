@@ -9,7 +9,11 @@ of Schwarz of the core's proof), on the fine lattice (`a₀ = 1`).
   `r(x) = Σ_μAd_{𝐔(x - e_μ, x)}⁻¹(1 - Ad_{𝐔(x - e_μ, x)})(f(x) - f(x - e_μ))` (cf. `eq:sf-laplacian`).
 * `gdiv_bound`, `rdiv_bound`: `|g_μ(z)| ≤ 6‖X_μ(z)‖|f(z + e_μ)|`, `|r(x)| ≤ Σ_μ12‖X_μ(x - e_μ)‖|f(x) - f(x - e_μ)|`.
 -/
-import CoreLean.SFBlockForm
+module
+
+public import CoreLean.SFBlockForm
+
+@[expose] public section
 
 open Finset Matrix
 open scoped Matrix.Norms.L2Operator

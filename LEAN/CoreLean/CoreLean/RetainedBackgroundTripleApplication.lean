@@ -1,6 +1,10 @@
-import CoreLean.RetainedBackgroundTripleOperators
-import CoreLean.RetainedTripleFixedPoints
-import CoreLean.RetainedBackgroundLinearisingAgreement
+module
+
+public import CoreLean.RetainedBackgroundTripleOperators
+public import CoreLean.RetainedTripleFixedPoints
+public import CoreLean.RetainedBackgroundLinearisingAgreement
+
+@[expose] public section
 
 /-! Point 25 on the constant physical background pair. -/
 namespace CoreLean.RetainedVariational

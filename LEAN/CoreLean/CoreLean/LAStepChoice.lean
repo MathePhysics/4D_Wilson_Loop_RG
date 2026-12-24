@@ -1,7 +1,9 @@
-import CoreLean.DomainPair13
-import CoreLean.LASpaceChart
-import CoreLean.LAStepTop
-import CoreLean.LAChartDefs
+module
+
+public import CoreLean.DomainPair13
+public import CoreLean.LAStepTop
+
+@[expose] public section
 
 /-! # The datum of a representative of (ii) at the step
 

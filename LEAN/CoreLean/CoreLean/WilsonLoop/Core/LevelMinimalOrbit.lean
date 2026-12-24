@@ -1,10 +1,14 @@
-import CoreLean.ZoneFull
-import CoreLean.WilsonLoop.Core.LevelRegularFamily
-import CoreLean.WilsonLoop.Core.LocalRegularTerms
-import CoreLean.WilsonLoop.Core.TorusDeterminingSet
-import CoreLean.WilsonLoop.Core.TorusIsometryCells
-import CoreLean.WilsonLoop.Core.ZeroCouplingCovariance
-import CoreLean.WilsonLoop.Core.ZoneFullOrbit
+module
+
+public import CoreLean.ZoneFull
+public import CoreLean.WilsonLoop.Core.LevelRegularFamily
+public import CoreLean.WilsonLoop.Core.LocalRegularTerms
+public import CoreLean.WilsonLoop.Core.TorusDeterminingSet
+public import CoreLean.WilsonLoop.Core.TorusIsometryCells
+public import CoreLean.WilsonLoop.Core.ZeroCouplingCovariance
+public import CoreLean.WilsonLoop.Core.ZoneFullOrbit
+
+@[expose] public section
 
 /-!
 # The minimal configurations of a level and the covariance of the sum

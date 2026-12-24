@@ -1,7 +1,12 @@
-import CoreLean.LABox2
-import CoreLean.LAMovedPairPush
-import CoreLean.LAPhiBoxTransport
-import CoreLean.LAActionMap
+module
+
+public import CoreLean.GridDG29
+public import CoreLean.LAActionMap
+public import CoreLean.LASrcTransport
+public import CoreLean.LABox2
+public import CoreLean.LAPairPush
+
+@[expose] public section
 
 /-! # The box functions of corresponding terms
 
@@ -47,13 +52,13 @@ theorem currentPair_push {GG : GaugeGroup N} (hG : GG.LieInput) {X : Set (Tor (e
     {X' : Set (Tor (ellT G.T'.L G.T'.mT))} (hXX : fineSet G.T X ⊆ G.X) (hXX' : G.τ.map '' fineSet G.T X = fineSet G.T' X')
     (V : Config N (SequenceAverages.N0 G.T)) (V' : Config N (SequenceAverages.N0 G.T'))
     (hbox : ∀ x ∈ fineSet G.T X, ∀ w : Fin 4 → ℤ, (∀ i, |w i| ≤ 4) →
-      ofs x w ∈ G.X ∧ ∀ μ, V' μ (G.τ.map (ofs x w)) = V μ (ofs x w)) :
+      ofs x w ∈ G.X ∧ ∀ μ, V' (G.τ.σ μ) (G.τ.map (ofs x w)) = V μ (ofs x w)) :
     restrictPair G.T' X' V' (current (aC G.T') hG V') =
       pairPush hXX hXX' (restrictPair G.T X V (current (aC G.T) hG V)) := by
-  have h8 := G.eight_lt_N0
-  have hA : ∀ x ∈ fineSet G.T X, AgreeOn V V' x (G.τ.map x) 4 :=
-    fun x hx => G.τ.agreeOn_of_box (hXX hx) (hbox x hx) h8.1 h8.2
-  have hpre : ∀ (μ : Fin 4) (y : Site (SequenceAverages.N0 G.T')), y ∈ bondsOf (fineSet G.T' X') μ →
+  have hA : ∀ x ∈ fineSet G.T X, AgreeP G.τ.σ V V' x (G.τ.map x) 4 := fun x hx w hw μ => by
+    rw [← G.map_ofs4 (hXX hx) hw (hbox x hx w hw).1]
+    exact (hbox x hx w hw).2 μ
+  have hpre : ∀ (μ : Fin 4) (y : Site (SequenceAverages.N0 G.T')), y ∈ bondsOf (fineSet G.T' X') (G.τ.σ μ) →
       ∃ x, x ∈ bondsOf (fineSet G.T X) μ ∧ G.τ.map x = y := fun μ y hy => by
     rw [← hXX'] at hy
     obtain ⟨x, hx, rfl⟩ := hy.1
@@ -61,42 +66,44 @@ theorem currentPair_push {GG : GaugeGroup N} (hG : GG.LieInput) {X : Set (Tor (e
   refine Prod.ext ?_ ?_
   · funext b'
     obtain ⟨⟨μ, y⟩, hy⟩ := b'
+    obtain ⟨μ, rfl⟩ := G.τ.σ.surjective μ
     obtain ⟨x, hxb, rfl⟩ := hpre μ y hy
     have hv := G.scv_pushTo hXX hXX' (restrictSupport G.T (fineSet G.T X) V) μ x hxb
-    have hb' : (μ, G.τ.map x) ∈ supportBondSet G.T' (fineSet G.T' X') := hy
+    have hb' : (G.τ.σ μ, G.τ.map x) ∈ supportBondSet G.T' (fineSet G.T' X') := hy
     have hb : (μ, x) ∈ supportBondSet G.T (fineSet G.T X) := hxb
     unfold supportedConfigValue at hv
     rw [dif_pos hb', dif_pos hb] at hv
-    show restrictSupport G.T' (fineSet G.T' X') V' ⟨(μ, G.τ.map x), hy⟩ =
-      G.pushTo hXX hXX' (restrictSupport G.T (fineSet G.T X) V) ⟨(μ, G.τ.map x), hb'⟩
+    show restrictSupport G.T' (fineSet G.T' X') V' ⟨(G.τ.σ μ, G.τ.map x), hy⟩ =
+      G.pushTo hXX hXX' (restrictSupport G.T (fineSet G.T X) V) ⟨(G.τ.σ μ, G.τ.map x), hb'⟩
     rw [hv]
-    show V' μ (G.τ.map x) = V μ x
+    show V' (G.τ.σ μ) (G.τ.map x) = V μ x
     have he := (hbox x hxb.1 0 (fun i => by simp)).2 μ
     rwa [ofs_zero] at he
   · funext b'
     obtain ⟨⟨μ, y⟩, hy⟩ := b'
+    obtain ⟨μ, rfl⟩ := G.τ.σ.surjective μ
     obtain ⟨x, hxb, rfl⟩ := hpre μ y hy
     have hxX := hXX hxb.1
-    show current (aC G.T') hG V' μ (G.τ.map x) =
-      G.τ.transportF1 (fineSet G.T X) (formValue G.T X (restrictForm G.T X (current (aC G.T) hG V))) μ (G.τ.map x)
+    show current (aC G.T') hG V' (G.τ.σ μ) (G.τ.map x) =
+      G.τ.transportF1 (fineSet G.T X) (formValue G.T X (restrictForm G.T X (current (aC G.T) hG V))) (G.τ.σ μ) (G.τ.map x)
     rw [transportF1_apply_map hxX hxb.1]
     have hb : (μ, x) ∈ supportBondSet G.T (fineSet G.T X) := hxb
     unfold formValue
     rw [dif_pos hb]
     show _ = current (aC G.T) hG V μ x
     rw [show aC G.T' = aC G.T from G.aC_eq]
-    exact current_agree hG _ (hA x hxb.1) μ
+    exact current_agreeP hG _ (hA x hxb.1) μ
 
 /-- **`e^{ia₀𝓗}` of the charts of corresponding boxes at corresponding sites**, given the forms there. -/
 theorem zoneE_map {GG : GaugeGroup N} {hG : GG.LieInput} {j j' : ℕ} {Q : PairSetting hG G.S}
     {Q' : PairSetting hG G.S'} {Z : Set (Tor (ellT G.S.L G.S.mT))} {Z' : Set (Tor (ellT G.S'.L G.S'.mT))}
     {hj : j ≤ G.S.k} {hj' : j' ≤ G.S'.k} (c : ZoneChart G.S Q Z j hj) (c' : ZoneChart G.S' Q' Z' j' hj')
     (B : LBond (zoneT G.S Q Z j hj) → Mat) (B' : LBond (zoneT G.S' Q' Z' j' hj') → Mat)
-    {x : Site (SequenceAverages.N0 G.T)} {μ : Fin 4} (hH : zoneH c' B' μ (G.τ.map x) = zoneH c B μ x) :
-    zoneE (S := G.S') c' B' μ (G.τ.map x) = zoneE (S := G.S) c B μ x := by
+    {x : Site (SequenceAverages.N0 G.T)} {μ : Fin 4} (hH : zoneH c' B' (G.τ.σ μ) (G.τ.map x) = zoneH c B μ x) :
+    zoneE (S := G.S') c' B' (G.τ.σ μ) (G.τ.map x) = zoneE (S := G.S) c B μ x := by
   unfold zoneE
   rw [zoneOne_value, zoneOne_value]
-  show expU (Complex.I • (aC G.S' • zoneH c' B' μ (G.τ.map x))) * 1 = expU (Complex.I • (aC G.S • zoneH c B μ x)) * 1
+  show expU (Complex.I • (aC G.S' • zoneH c' B' (G.τ.σ μ) (G.τ.map x))) * 1 = expU (Complex.I • (aC G.S • zoneH c B μ x)) * 1
   rw [hH, show aC G.S' = aC G.S from G.aC_eq]
 
 /-- **The box functions of corresponding triples agree** (see the module documentation). -/
@@ -112,7 +119,7 @@ theorem nearTerm_map {GG : GaugeGroup N} {hG : GG.LieInput} {j j' : ℕ} {Q : Pa
       E X (restrictPair G.S X (zoneE (S := G.S) c (dataL hG _ B))
         (current (aC G.S) hG (zoneE (S := G.S) c (dataL hG _ B)))) z)
     (hbox : ∀ x ∈ fineSet G.T X, ∀ w : Fin 4 → ℤ, (∀ i, |w i| ≤ 4) → ofs x w ∈ G.X ∧
-      ∀ μ, zoneE (S := G.S') c' (dataL hG _ B') μ (G.τ.map (ofs x w)) = zoneE (S := G.S) c (dataL hG _ B) μ (ofs x w)) :
+      ∀ μ, zoneE (S := G.S') c' (dataL hG _ B') (G.τ.σ μ) (G.τ.map (ofs x w)) = zoneE (S := G.S) c (dataL hG _ B) μ (ofs x w)) :
     nearTerm c' E' X' z' B' = nearTerm c E X z B := by
   unfold nearTerm
   have h := currentPair_push hG hXX hXX' (zoneE (S := G.S) c (dataL hG _ B)) (zoneE (S := G.S') c' (dataL hG _ B'))
@@ -130,7 +137,7 @@ theorem actionW_map {W : Set (Site (SequenceAverages.N0 G.T))} (hW : W ⊆ G.X)
     (hζ0 : ∀ x, x ∉ W → ζ x = 0) (hζ0' : ∀ y, (∀ x ∈ W, G.τ.map x ≠ y) → ζ' y = 0)
     (hζ : ∀ x ∈ W, ζ' (G.τ.map x) = ζ x)
     (hbox : ∀ x ∈ W, ∀ w : Fin 4 → ℤ, (∀ i, |w i| ≤ 3) → ofs x w ∈ G.X ∧
-      ∀ μ, V' μ (G.τ.map (ofs x w)) = V μ (ofs x w)) :
+      ∀ μ, V' (G.τ.σ μ) (G.τ.map (ofs x w)) = V μ (ofs x w)) :
     actionW ζ' V' = actionW ζ V := by
   classical
   unfold actionW
@@ -141,14 +148,16 @@ theorem actionW_map {W : Set (Site (SequenceAverages.N0 G.T))} (hW : W ⊆ G.X)
   · by_contra hW'
     apply hy
     rw [hζ0' y fun x hx h => hW' ⟨x, hx, h⟩]; simp
-  · have hA : AgreeOn V V' x (G.τ.map x) 3 := G.τ.agreeOn_of_box (hW hxW) (fun w hw => ?_)
-      (lt_of_le_of_lt (by norm_num) G.eight_lt_N0.1) (lt_of_le_of_lt (by norm_num) G.eight_lt_N0.2)
-    · refine Finset.sum_congr rfl fun μ _ => Finset.sum_congr rfl fun ν _ => ?_
-      split_ifs
-      · unfold actionTerm
-        rw [hζ x hxW, plaq_agree hA μ ν]
-      · rfl
-    · exact hbox x hxW w hw
+  · have hA : AgreeP G.τ.σ V V' x (G.τ.map x) 3 := fun w hw μ => by
+      rw [← G.map_ofs4 (hW hxW) (fun i => (hw i).trans (by norm_num)) (hbox x hxW w hw).1]
+      exact (hbox x hxW w hw).2 μ
+    refine (sum_lt_comp_perm (fun μ ν => (ζ' (G.τ.map x) : ℂ) * actionTerm V' μ ν (G.τ.map x)) (fun μ ν => by
+      rw [actionTerm_comm V' μ ν]) G.τ.σ).symm.trans
+      (Finset.sum_congr rfl fun μ _ => Finset.sum_congr rfl fun ν _ => ?_)
+    split_ifs
+    · unfold actionTerm
+      rw [hζ x hxW, plaq_agreeP hA μ ν]
+    · rfl
 
 /-- **The action terms of corresponding base sites agree** for configurations which correspond on the boxes of the
 radius `3` about the sites of the cube `X'` of `z`. -/
@@ -158,7 +167,7 @@ theorem actionW_hBase_map (j : ℕ) (z : Site (SequenceAverages.N0 G.T))
     (hsm' : 2 * (((G.S.L ^ j : ℕ) : ℤ) + 1) < (SequenceAverages.N0 G.T' : ℤ))
     (V : Config N (SequenceAverages.N0 G.T)) (V' : Config N (SequenceAverages.N0 G.T'))
     (hbox : ∀ x ∈ DirectAction.cubeX G.T.L j z, ∀ w : Fin 4 → ℤ, (∀ i, |w i| ≤ 3) → ofs x w ∈ G.X ∧
-      ∀ μ, V' μ (G.τ.map (ofs x w)) = V μ (ofs x w)) :
+      ∀ μ, V' (G.τ.σ μ) (G.τ.map (ofs x w)) = V μ (ofs x w)) :
     actionW (hBase G.T'.L j (G.τ.map z)) V' = actionW (hBase G.T.L j z) V := by
   have hW : DirectAction.cubeX G.T.L j z ⊆ G.X := fun x hx => by
     have := (hbox x hx 0 fun i => by simp).1

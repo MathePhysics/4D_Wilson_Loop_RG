@@ -1,5 +1,9 @@
-import CoreLean.RetainedUnitPairs
-import CoreLean.RetainedUnitLinearisingGauge
+module
+
+public import CoreLean.RetainedUnitPairs
+public import CoreLean.RetainedUnitLinearisingGauge
+
+@[expose] public section
 
 /-! # `thm:unit-lattice`(i), step 5: the gauge of a pair of blocks on the enlarged box
 

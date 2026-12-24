@@ -1,5 +1,9 @@
-import CoreLean.WalkVectorDirichletHolderSourceLeft
-import CoreLean.WalkVectorDirichletSourceFirst
+module
+
+public import CoreLean.WalkVectorDirichletHolderSourceLeft
+public import CoreLean.WalkVectorDirichletSourceFirst
+
+@[expose] public section
 
 /-! Source Hölder estimates of the full compressed inverse from transposed remainder rows. -/
 

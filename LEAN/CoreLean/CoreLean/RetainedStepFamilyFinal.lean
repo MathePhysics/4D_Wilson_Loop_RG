@@ -1,6 +1,10 @@
-import CoreLean.RetainedStepFamily
-import CoreLean.RetainedStraddlingRegularity
-import CoreLean.RetainedRegionalRegularAverages
+module
+
+public import CoreLean.RetainedStepFamily
+public import CoreLean.RetainedStraddlingRegularity
+public import CoreLean.RetainedRegionalRegularAverages
+
+@[expose] public section
 
 /-! # The case of a step of `thm:fluctuation-coordinates` (J7.5 of `SECTION10_PLAN.md`)
 

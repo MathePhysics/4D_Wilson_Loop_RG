@@ -1,4 +1,8 @@
-import CoreLean.NC4a
+module
+
+public import CoreLean.NC4a
+
+@[expose] public section
 
 /-! # `lem:near-cancellation`, Step 4 (part 2): the function `𝗋` on the diagonal
 

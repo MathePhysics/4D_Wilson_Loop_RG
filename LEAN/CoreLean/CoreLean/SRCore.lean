@@ -1,4 +1,8 @@
-import CoreLean.US10b
+module
+
+public import CoreLean.US10b
+
+@[expose] public section
 
 /-! # `lem:square-root-walks`: the family of `(Γ₀ + Dop)^{-1}` with a perturbation depending on the parameter
 

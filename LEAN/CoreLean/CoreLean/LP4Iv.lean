@@ -1,4 +1,8 @@
-import CoreLean.LP4Rep
+module
+
+public import CoreLean.LP4Rep
+
+@[expose] public section
 
 /-! # `lem:layer-pair`(iv)
 

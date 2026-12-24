@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.ForMathlib.Algebra.Lie.Classical
-import Mathlib.Algebra.Lie.Semisimple.Defs
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.Algebra.Lie.Classical
+public import Mathlib.Algebra.Lie.Semisimple.Defs
+
+@[expose] public section
 
 /-!
 # The Lie ideals of `𝔤𝔩(n)`, and the simplicity of `𝔰𝔩(n)`

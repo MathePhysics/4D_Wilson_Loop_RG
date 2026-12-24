@@ -1,5 +1,9 @@
-import CoreLean.PropagatorsCorGaugeTrivial
-import CoreLean.WalkClippedBlockKernel
+module
+
+public import CoreLean.PropagatorsCorGaugeTrivial
+public import CoreLean.WalkClippedBlockKernel
+
+@[expose] public section
 
 /-! Physical projection and block-inverse kernels at a gauge-trivial background. -/
 
@@ -16,7 +20,7 @@ local notation "Form[" T "]" => Fine[T] → Mat
 local notation "spacing[" T "," y "]" => (a0 T * aB T y)
 local notation "oneC" => RelativeAverage.oneC (N := N)
 
-private theorem CPg_congr {T R : SeqDom} (h : T.L = R.L) (N : ℕ) (δ α : ℝ) :
+theorem CPg_congr {T R : SeqDom} (h : T.L = R.L) (N : ℕ) (δ α : ℝ) :
     ScalarHyp.CPg T N δ α = ScalarHyp.CPg R N δ α := by
   unfold ScalarHyp.CPg Cg Cd Cv C2 CTh CF Ksf Ksfb Csc
   simp only [c1_congr h, thetaB_congr h, h]
@@ -69,7 +73,7 @@ theorem retained_projection_kernels_of_gauge_trivial
   have hCD : 0 ≤ CD := le_max_left _ _
   have hC : 0 ≤ C := by dsimp only [C, CB, gammaB]; positivity
   refine ⟨m, hmB.trans (le_max_left _ _), αsf / (R.L : ℝ) ^ 2, r, C,
-    div_pos hαsf (pow_pos (L_pos R) _), hr, hC, ?_⟩
+    div_pos hαsf (pow_pos (CoreLean.SFBox.SeqDomBox.L_pos' R) _), hr, hC, ?_⟩
   intro S hSL hm hR ΩD hWide u hu A α hα hαSmall hAc hA
   obtain ⟨hmB, hmP, hmG, hmD, hmS⟩ :
     mB ≤ S.mM ∧ mP ≤ S.mM ∧ mG ≤ S.mM ∧ mD ≤ S.mM ∧ mS ≤ S.mM := by
@@ -84,7 +88,7 @@ theorem retained_projection_kernels_of_gauge_trivial
   obtain ⟨hX, hXc, hCfg⟩ := gauge_trivial_relative_field G hGc hG hconn D u hu A hα hAc hA
   have hα' : (S.L : ℝ) ^ 2 * α ≤ αsf := by
     rw [hSL, mul_comm]
-    exact (le_div_iff₀ (pow_pos (L_pos R) _)).mp hαSmall
+    exact (le_div_iff₀ (pow_pos (CoreLean.SFBox.SeqDomBox.L_pos' R) _)).mp hαSmall
   have hXsf : RegFieldOn S D X αsf := ⟨fun i x μ hx hi hj =>
       (hX.hA i x μ hx hi hj).trans (mul_le_mul_of_nonneg_right hα' (by positivity)),
     fun i x μ ν hx hx' hi hi' =>
@@ -213,7 +217,7 @@ theorem retained_projection_kernels_of_gauge_trivial
       · rw [Pi.single_eq_same, hbc', ← aB_zpow_neg_four S p]
         rfl
       · intro z _ hz
-        simp [Pi.single_eq_of_ne hz, RegularAverages.hs_zero']
+        simp [Pi.single_eq_of_ne hz, CoreLean.SupportCont.hs_zero]
       · simp
     have hsumJ :
         (∑ z : Site (SequenceAverages.N0 S), ((S.L : ℝ) ^ S.toDomSeq.sc (bc S.toDomSeq z))⁻¹ *
@@ -224,7 +228,7 @@ theorem retained_projection_kernels_of_gauge_trivial
       · simp only [g, Pi.single_eq_same, hbc', ← aB_zpow_neg_four S p]
         rfl
       · intro z _ hz
-        simp [g, Pi.single_eq_of_ne hz, RegularAverages.hs_zero']
+        simp [g, Pi.single_eq_of_ne hz, CoreLean.SupportCont.hs_zero]
       · simp
     have hV := hValue' (AdF0 v f) x
     obtain ⟨hD₁, hD₂⟩ := hDiv' 0 (AdF1 v g) x

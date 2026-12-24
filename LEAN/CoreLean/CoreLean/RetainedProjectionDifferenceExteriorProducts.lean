@@ -1,5 +1,9 @@
-import CoreLean.RetainedProjectionDifferenceProducts
-import CoreLean.RetainedProjectionDifferenceExterior
+module
+
+public import CoreLean.RetainedProjectionDifferenceProducts
+public import CoreLean.RetainedProjectionDifferenceExterior
+
+@[expose] public section
 
 /-! The two exterior products for either sequence and either endpoint. -/
 

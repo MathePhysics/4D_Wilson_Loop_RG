@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.LinearSizeBounds
-import CoreLean.WilsonLoop.Core.StepFluctuationGeometry
+module
+
+public import CoreLean.WilsonLoop.Core.LinearSizeBounds
+public import CoreLean.WilsonLoop.Core.StepFluctuationGeometry
+
+@[expose] public section
 
 /-!
 # The geometry of the bound of the activities — `eq:activity-sum-counts`,

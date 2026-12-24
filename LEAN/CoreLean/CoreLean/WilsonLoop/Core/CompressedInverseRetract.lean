@@ -1,4 +1,8 @@
-import CoreLean.CompressedInverse
+module
+
+public import CoreLean.CompressedInverse
+
+@[expose] public section
 
 /-!
 # The compressed inverse through a model of the range of the projection

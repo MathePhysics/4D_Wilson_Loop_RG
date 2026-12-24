@@ -1,6 +1,10 @@
-import CoreLean.LAField
-import CoreLean.LAExpansion2
-import CoreLean.RemCubeLift
+module
+
+public import CoreLean.LAField
+public import CoreLean.LAExpansion2
+public import CoreLean.RemCubeLift
+
+@[expose] public section
 
 /-! # The terms of a constituent sum to its function
 

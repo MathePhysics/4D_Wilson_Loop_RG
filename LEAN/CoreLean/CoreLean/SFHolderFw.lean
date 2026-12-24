@@ -5,8 +5,12 @@ most `16(L + 3)⁴L⁴` of them, `card_blocks_near`); on each block `D_μ = D^*_
 (`Dfw_eq_Dbw`), which lands in `Δ̃(y'')` with `d(y'', y') ≤ L + 2` (`shift_ref`); `Gp_holder_Dstar_torus` bounds each
 piece, the Hölder seminorm is subadditive (`holderNorm_sum_le`), and `d(y, y'') ≥ d(y, y') - (8L² + L + 4)`.
 -/
-import CoreLean.SFBlockCount
-import CoreLean.SFL2Tilde
+module
+
+public import CoreLean.SFBlockCount
+public import CoreLean.SFL2Tilde
+
+@[expose] public section
 
 open Finset Matrix
 open scoped Matrix.Norms.L2Operator

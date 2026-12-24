@@ -1,6 +1,10 @@
-import CoreLean.WalkDirichletWidePlaquettes
-import CoreLean.WalkTransLoc
-import CoreLean.RegionalLevelData
+module
+
+public import CoreLean.WalkDirichletWidePlaquettes
+public import CoreLean.WalkTransLoc
+public import CoreLean.RegionalLevelData
+
+@[expose] public section
 
 /-! The scaled reference plaquettes on an actual row of the averaging recursion. -/
 
@@ -114,7 +118,7 @@ theorem regional_reference_boxes_of_scaled_plaquettes (G : GaugeGroup N) (hGc : 
     hx.1 hx.2.1 hx.2.2 hz
   by_cases hik : i = k
   · subst k
-    rw [LatticePaths.plaq_self,Units.val_one,sub_self,show hs (0 : Mat) = 0 from hs_zero']
+    rw [LatticePaths.plaq_self,Units.val_one,sub_self,show hs (0 : Mat) = 0 from CoreLean.SupportCont.hs_zero]
     exact mul_nonneg (by norm_num) (mul_nonneg hα (pow_nonneg (by unfold regionalPlaquetteScale; positivity) _))
   · exact hLevel l hl.le i k hik x' hx' s0 s1 s2
 

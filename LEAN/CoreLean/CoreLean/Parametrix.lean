@@ -8,8 +8,12 @@ with `h̄_□ = h̄_□1_{S_□}` and `Σ_□h̄_□² = I`, local inverses `Γ_
 * in a complete normed ring, if `‖Θ‖ ≤ ½` and `x + 𝒜` has a left inverse (in finite dimension a right inverse is
   two-sided), then `(x + 𝒜)⁻¹ = C₀(I - Θ)⁻¹ = C₀Σ_nΘⁿ` (`parametrix_inverse`).
 -/
-import CoreLean.TacticBase
-import Mathlib.Analysis.SpecificLimits.Normed
+module
+
+public import CoreLean.TacticBase
+public import Mathlib.Analysis.SpecificLimits.Normed
+
+@[expose] public section
 
 open Finset
 

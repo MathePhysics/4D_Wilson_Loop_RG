@@ -1,6 +1,10 @@
-import CoreLean.UnitLatticeIVLandau
-import CoreLean.UnitLatticeIVIso
-import CoreLean.RetainedAdmissibleIdentity
+module
+
+public import CoreLean.UnitLatticeIVLandau
+public import CoreLean.UnitLatticeIVIso
+public import CoreLean.RetainedAdmissibleIdentity
+
+@[expose] public section
 
 /-! # `lem:near-data-differences`: the average commutes with the translations
 
@@ -81,7 +85,7 @@ theorem averaged_translate (T : Lattices.SeqDom) (hn : ∀ l, 4 * hS T + 2 ≤ n
   rw [h0] at key
   -- `crd(p) = crd(p') + t_j`
   have hc : crd T j p = crd T j p' + tl j := by
-    apply levelPoint_injective T hj
+    apply CoreLean.RetainedUnit.levelPoint_injective T hj
     have := idPerm.levelPoint_iso T le_rfl hj s hs (crd T j p')
     rw [idPerm_apply, idPerm_applyT, levelPoint_crd T hj hp'] at this
     rw [this, levelPoint_crd T hj hp, hpp]

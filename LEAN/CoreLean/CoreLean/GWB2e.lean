@@ -1,7 +1,11 @@
-import CoreLean.GWB2d
-import CoreLean.SBW10
-import CoreLean.SBW17
-import CoreLean.SBW20
+module
+
+public import CoreLean.GWB2d
+public import CoreLean.SBW10
+public import CoreLean.SBW17
+public import CoreLean.SBW20
+
+@[expose] public section
 
 /-! # `lem:g-walks`: the block bound of `𝒢_□` at the configurations small on `□̃⁹`
 

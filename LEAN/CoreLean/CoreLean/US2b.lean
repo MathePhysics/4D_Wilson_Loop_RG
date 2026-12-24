@@ -1,4 +1,8 @@
-import CoreLean.US2a
+module
+
+public import CoreLean.US2a
+
+@[expose] public section
 
 /-! # `lem:unit-second-entry`, US2b: the family of the projection `𝒫`
 

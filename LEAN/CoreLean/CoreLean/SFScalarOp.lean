@@ -8,7 +8,11 @@
 * `DeltaS_eq`: `Δ'_𝖺(𝐔)f = D^*_𝐔D_𝐔f + Q'^*𝖺Q'f`, by the nondegeneracy of the pairing.
 * `eqn_Gp'`: at the sites of `Ω_D`, `u = G'h` satisfies `Δ_𝐔u = h - Q'^*𝖺Q'u`.
 -/
-import CoreLean.SmallFieldOperator
+module
+
+public import CoreLean.SmallFieldOperator
+
+@[expose] public section
 
 open Finset Matrix
 open scoped Matrix.Norms.L2Operator

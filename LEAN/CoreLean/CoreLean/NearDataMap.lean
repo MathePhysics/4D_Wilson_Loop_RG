@@ -1,9 +1,13 @@
-import CoreLean.NearData
-import CoreLean.NearZoneReal
-import CoreLean.NearDerivatives
-import CoreLean.LP4m
-import CoreLean.P3B26b
-import CoreLean.PolarisationChart
+module
+
+public import CoreLean.NearData
+public import CoreLean.NearZoneReal
+public import CoreLean.NearDerivatives
+public import CoreLean.LP4m
+public import CoreLean.P3B26b
+public import CoreLean.PolarisationChart
+
+@[expose] public section
 
 /-! # The data of the torus configuration on the layers of the cube
 
@@ -140,7 +144,7 @@ theorem calB_facts (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)
           (zoneT S Q (cube0 S n k) j hj).k i) ^ 2 := by
     intro i μ ν x _ _
     rw [zoneOne_value S Q (cube0 S n k) hj, zero_mul]
-    exact le_of_eq (by rw [LevelsBridge.plaq_oneC, Units.val_one, sub_self, RegularAverages.hs_zero'])
+    exact le_of_eq (by rw [LevelsBridge.plaq_oneC, Units.val_one, sub_self, CoreLean.SupportCont.hs_zero])
   have hTL : ((zoneT S Q (cube0 S n k) j hj).L : ℝ) = R₀.L := by exact_mod_cast hSL
   have hone : ∀ b, zoneOne S Q (cube0 S n k) j hj b ∈ G.carrier := fun b => by
     rw [show zoneOne S Q (cube0 S n k) j hj b = 1 from rfl]; exact G.carrier.one_mem

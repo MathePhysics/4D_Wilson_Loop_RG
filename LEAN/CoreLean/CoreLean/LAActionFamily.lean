@@ -1,5 +1,11 @@
-import CoreLean.LADirectHolo
-import CoreLean.PairDirichletQuadraticAnalytic
+module
+
+public import CoreLean.PairDirichletQuadraticAnalytic
+public import CoreLean.LACubeTerms
+public import CoreLean.HoloOsgood5
+public import CoreLean.LAKActionSum
+
+@[expose] public section
 
 /-! # The constituents of the second kind are holomorphic in the configuration and in the field
 

@@ -1,4 +1,8 @@
-import CoreLean.AA5b
+module
+
+public import CoreLean.AA5b
+
+@[expose] public section
 
 /-! # `lem:argument-admissible`(ii), AA6a: a plaquette of `□̃⁹`, and the signs of the numbers
 

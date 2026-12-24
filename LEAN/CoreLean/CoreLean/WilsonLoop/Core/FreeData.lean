@@ -1,7 +1,11 @@
-import CoreLean.WilsonLoop.Core.AxialMinimiser
-import CoreLean.WilsonLoop.Core.Minimiser
-import CoreLean.WilsonLoop.Core.SmallOldComponents
-import CoreLean.WilsonLoop.Lattice.FieldVariation
+module
+
+public import CoreLean.WilsonLoop.Core.AxialMinimiser
+public import CoreLean.WilsonLoop.Core.Minimiser
+public import CoreLean.WilsonLoop.Core.SmallOldComponents
+public import CoreLean.WilsonLoop.Lattice.FieldVariation
+
+@[expose] public section
 
 /-!
 # The minimiser with free data

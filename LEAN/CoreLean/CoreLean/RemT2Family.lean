@@ -1,7 +1,11 @@
-import CoreLean.RemainderTaylor
-import CoreLean.PairDirichletQuadraticAnalytic
-import CoreLean.RemSumLocal
-import CoreLean.RemT2Sub
+module
+
+public import CoreLean.RemainderTaylor
+public import CoreLean.PairDirichletQuadraticAnalytic
+public import CoreLean.RemSumLocal
+public import CoreLean.RemT2Sub
+
+@[expose] public section
 
 /-! # The Taylor polynomial of a holomorphic family
 

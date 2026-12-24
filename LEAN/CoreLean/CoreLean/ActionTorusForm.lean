@@ -1,4 +1,8 @@
-import CoreLean.ActionProject
+module
+
+public import CoreLean.ActionProject
+
+@[expose] public section
 
 /-! # The polarisation of the action is the minimal form of `MomentumTorus`
 

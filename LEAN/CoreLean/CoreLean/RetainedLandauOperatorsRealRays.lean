@@ -1,6 +1,10 @@
-import CoreLean.RetainedLandauOperatorsRealQuadratic
-import Mathlib.Analysis.Analytic.Uniqueness
-import Mathlib.Analysis.Normed.Group.Quotient
+module
+
+public import CoreLean.RetainedLandauOperatorsRealQuadratic
+public import Mathlib.Analysis.Analytic.Uniqueness
+public import Mathlib.Analysis.Normed.Group.Quotient
+
+@[expose] public section
 
 /-! Real values of the nonlinear remainder on a real analytic
 averaging cone. -/

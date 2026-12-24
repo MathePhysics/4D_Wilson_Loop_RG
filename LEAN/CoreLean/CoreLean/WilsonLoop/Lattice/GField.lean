@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Lattice.GaugeTransform
-import CoreLean.WilsonLoop.Sanity.Gauge
+module
+
+public import CoreLean.WilsonLoop.Lattice.GaugeTransform
+public import CoreLean.WilsonLoop.Sanity.Gauge
+
+@[expose] public section
 
 /-!
 # Gauge fields with values in `G` — values, parallel transport, gauge action, continuity

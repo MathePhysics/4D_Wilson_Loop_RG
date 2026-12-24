@@ -1,7 +1,11 @@
-import CoreLean.PairDirichletG1Layer
-import CoreLean.RetainedFunctionalData
-import CoreLean.WilsonLoop.Core.PairConcreteBridge
-import CoreLean.WilsonLoop.Core.RetainedLayerInverse
+module
+
+public import CoreLean.PairDirichletG1Layer
+public import CoreLean.RetainedFunctionalData
+public import CoreLean.WilsonLoop.Core.PairConcreteBridge
+public import CoreLean.WilsonLoop.Core.RetainedLayerInverse
+
+@[expose] public section
 
 /-!
 # Upstream's Dirichlet operators through the compressed inverse, and on the torus

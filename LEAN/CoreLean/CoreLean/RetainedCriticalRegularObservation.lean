@@ -1,7 +1,11 @@
-import CoreLean.RetainedCriticalRegularStatement
-import CoreLean.CriticalRegularArith
-import CoreLean.RetainedVariationalDataCovariance
-import CoreLean.RetainedLandauGaugeInitialScale
+module
+
+public import CoreLean.RetainedCriticalRegularStatement
+public import CoreLean.CriticalRegularArith
+public import CoreLean.RetainedVariationalDataCovariance
+public import CoreLean.RetainedLandauGaugeInitialScale
+
+@[expose] public section
 
 /-! The scale and enclosing ball used to improve a single plaquette. -/
 
@@ -278,7 +282,7 @@ theorem critical_regular_plaquettes_from_observations (S : SeqDom)
   intro j hj i k x hx
   by_cases hik : i = k
   · subst k
-    rw [plaq_self, Units.val_one, sub_self, RegularAverages.hs_zero']
+    rw [plaq_self, Units.val_one, sub_self, CoreLean.SupportCont.hs_zero]
     exact mul_nonneg hc (sq_nonneg _)
   have hCorner (a b : Bool) : levelPoint S 0 (dataCorner S 0 i k x a b) ∈ S.Ω j := by
     change S.ef (dataCorner S 0 i k x a b) ∈ S.Ω j

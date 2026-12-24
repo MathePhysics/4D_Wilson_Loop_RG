@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.FiberIntegral.InnerProductSpace
-import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianForm
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.FiberIntegral.InnerProductSpace
+public import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianForm
+
+@[expose] public section
 
 /-!
 # The δ-constrained Gaussian integral `∫ δ(Tx) e^{-Q(x)/2} dx`

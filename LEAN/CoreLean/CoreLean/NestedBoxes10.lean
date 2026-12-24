@@ -1,4 +1,8 @@
-import CoreLean.NestedBoxes9
+module
+
+public import CoreLean.NestedBoxes9
+
+@[expose] public section
 
 /-! # `lem:nested-boxes`(ii): `𝖥̃^{Z'} = 𝖥̃^Z ∘ 𝓡` on a convex open set
 

@@ -1,4 +1,8 @@
-import CoreLean.NearFnSum
+module
+
+public import CoreLean.NearFnSum
+
+@[expose] public section
 
 /-! # The sums `eq:near-cancellation-sum` for the action terms, and the second sum
 

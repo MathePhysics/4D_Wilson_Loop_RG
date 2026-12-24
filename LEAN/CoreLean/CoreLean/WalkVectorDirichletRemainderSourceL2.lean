@@ -1,5 +1,9 @@
-import CoreLean.WalkVectorDirichletDifferentiatedRemainderL2
-import CoreLean.WalkVectorDirichletLocalSourceL2
+module
+
+public import CoreLean.WalkVectorDirichletDifferentiatedRemainderL2
+public import CoreLean.WalkVectorDirichletLocalSourceL2
+
+@[expose] public section
 
 /-! The differentiated vector remainder bound from the clipped Green
 and projection kernels. -/

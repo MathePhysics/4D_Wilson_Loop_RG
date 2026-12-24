@@ -1,5 +1,9 @@
-import CoreLean.USE0
-import CoreLean.WilsonLoop.Core.StepWalks
+module
+
+public import CoreLean.USE0
+public import CoreLean.WilsonLoop.Core.StepWalks
+
+@[expose] public section
 
 /-!
 # The existence of the walk families of a step — `lem:unit-form-walks`, `lem:unit-second-entry`,

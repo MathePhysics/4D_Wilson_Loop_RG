@@ -11,8 +11,12 @@ coordinates `x` in the units of `T^{(i)}` (divisible by `L^l`), with the sites `
 * `gauge_form`: the induction of the gauge form `eq:order-gauge-form`, `M^l(e^{ia_iA}𝐔) = (e^{ia_{i+l}A^{(l)}}𝐔^{(l)})^{𝐠_l}`
   on the region of every level, with `𝐠_{l+1} = 𝐠_l 𝐰_{l+1}`.
 -/
-import CoreLean.RelativeAverageG
-import CoreLean.RegularAveragesII
+module
+
+public import CoreLean.RelativeAverageG
+public import CoreLean.RegularAveragesII
+
+@[expose] public section
 
 open Matrix NormedSpace Filter Topology Metric
 open scoped Matrix.Norms.L2Operator
@@ -97,9 +101,6 @@ lemma rg_of_bond {h nl l : ℕ} {μ ρ : Fin 4} {x : Fin 4 → ℤ} (h0 : Rg h n
     have hhi : Q * w σ ≤ Q * h := mul_le_mul_of_nonneg_left hwσ.2 hQ0.le
     constructor <;> nlinarith
 
-lemma lat_succ_le {h l : ℕ} {x : Fin 4 → ℤ} (hx : Lat (Lz h) (l + 1) x) : Lat (Lz h) l x := fun σ =>
-  (pow_dvd_pow (Lz h) (Nat.le_succ l)).trans (hx σ)
-
 lemma lat_add_smul {h l : ℕ} {x : Fin 4 → ℤ} (hx : Lat (Lz h) l x) (w : Fin 4 → ℤ) :
     Lat (Lz h) l (x + Lz h ^ l • w) := fun σ => by
   simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
@@ -118,7 +119,7 @@ lemma box_site {n : ℕ} [NeZero n] {h nl l : ℕ} (hn : 4 * h + 4 ≤ n) {μ ρ
     ∃ x', Lat (Lz h) l x' ∧ Rg h nl μ l x' ∧ Rg h nl μ l (x' + Lz h ^ l • Pi.single ν 1) ∧ z = img h y l x' := by
   obtain ⟨hm, hm'⟩ := box_bond hn hb
   set m := rep (img h y l x) h z
-  have hxl := lat_succ_le hx
+  have hxl := CoreLean.AxialStraightLattice.lat_le hx
   refine ⟨x + Lz h ^ l • m, lat_add_smul hxl m, rg_of_bond h0 h1 hm, ?_, ?_⟩
   · have e : x + Lz h ^ l • m + Lz h ^ l • Pi.single ν 1 = x + Lz h ^ l • (m + Pi.single ν 1) := by
       rw [smul_add, add_assoc]
@@ -158,7 +159,7 @@ theorem gauge_form_active (h nl : ℕ) (μ : Fin 4) (nn : ℕ → ℕ) [∀ l, N
     intro hl ρ x hx h0 h1
     have hll : l < nl := by omega
     have hn2 : 4 * h + 2 ≤ nn l := by have := hn l hll; omega
-    have hxl := lat_succ_le hx
+    have hxl := CoreLean.AxialStraightLattice.lat_le hx
     set y := img h (base l) l x
     -- `W_l` agrees with `(e^{iB_l}V_l)^{𝐠_l}` on the blocks of the bond
     have hagree : avgM (W l) y ρ h = avgM ((moveC (V l) (B l)).gauge (g l)) y ρ h := by
@@ -916,7 +917,7 @@ theorem gauge_chain (h nl : ℕ) (μ : Fin 4) (nn : ℕ → ℕ) [∀ l, NeZero 
     intro hl x hx hR
     have hll : l < nl := by omega
     obtain ⟨hw0, hγ1, hw1, hrec⟩ := hγ l hll
-    obtain ⟨G, hG, hGn⟩ := ih (by omega) x (lat_succ_le hx) (rg_mono hR)
+    obtain ⟨G, hG, hGn⟩ := ih (by omega) x (CoreLean.AxialStraightLattice.lat_le hx) (rg_mono hR)
     set S := (1 / Complex.I) • sExp (V l) (B l) (img h (base l) l x) h
     have hS : Complex.I • S = sExp (V l) (B l) (img h (base l) l x) h := by
       simp only [S, smul_smul, mul_one_div_cancel Complex.I_ne_zero, one_smul]
@@ -1045,7 +1046,7 @@ theorem site_level_active (h : ℕ) :
       ofs (img h (base l) l x') (if b then Pi.single μ ((2 * h + 1 : ℕ) : ℤ) else 0) := by
     rcases hxx with rfl | rfl
     · exact ⟨false, by simp only [Bool.false_eq_true, ↓reduceIte, ofs_zero]⟩
-    · exact ⟨true, by simp only [↓reduceIte]; exact (cPlus_img (base l) (lat_succ_le hx') μ).symm⟩
+    · exact ⟨true, by simp only [↓reduceIte]; exact (cPlus_img (base l) (CoreLean.AxialStraightLattice.lat_le hx') μ).symm⟩
   rw [hb]
   -- the bonds of the block of the end lie in the region of the level `l`
   have hreg : ∀ ν z, Bm (ofs (img h (base l) l x') (if b then Pi.single μ ((2 * h + 1 : ℕ) : ℤ) else 0)) h z →
@@ -1125,7 +1126,7 @@ theorem gauge_geom (h nl : ℕ) (μ : Fin 4) (nn : ℕ → ℕ) [∀ l, NeZero (
     have hnext : K * (Lr ^ (nl - (l + 1)))⁻¹ = Lr * q := by
       rw [hq, show nl - l = nl - (l + 1) + 1 by omega, pow_succ, mul_inv]
       field_simp
-    obtain ⟨G, hG, hGn⟩ := ih (by omega) x (lat_succ_le hx) (rg_mono hR)
+    obtain ⟨G, hG, hGn⟩ := ih (by omega) x (CoreLean.AxialStraightLattice.lat_le hx) (rg_mono hR)
     set S := (1 / Complex.I) • sExp (V l) (B l) (img h (base l) l x) h
     have hS : Complex.I • S = sExp (V l) (B l) (img h (base l) l x) h := by
       simp only [S, smul_smul, mul_one_div_cancel Complex.I_ne_zero, one_smul]
@@ -1254,7 +1255,7 @@ theorem blockAvg_reduce_end {n : ℕ} [NeZero n] {U : Config N n} {h : ℕ} {y :
   have hb := blockAvg_gauge W (fun z => (u z)⁻¹) (fun z => Ad (u z) (lam z)) z₀ h hw hY
   rw [gauge_gauge_inv] at hb
   have e : (fun z => Ad (u z)⁻¹ (Ad (u z) (lam z))) = lam := by
-    funext z; rw [← Ad_mul', inv_mul_cancel]; simp [Ad]
+    funext z; rw [← CoreLean.Ad_mul, inv_mul_cancel]; simp [Ad]
   simp only [e] at hb
   rw [hb]
   simp only [blockAvg, trans_local hn2 hm]
@@ -1354,7 +1355,7 @@ lemma box_pt {n : ℕ} [NeZero n] {h nl l : ℕ} {μ ρ : Fin 4} (y : Site n)
     (hz : Bm (img h y l x) h z ∨ Bp (img h y l x) h ρ z) :
     ∃ x', Lat (Lz h) l x' ∧ Rg h nl μ l x' ∧ z = img h y l x' := by
   have hm := inBox_of_bmp hz
-  have hxl := lat_succ_le hx
+  have hxl := CoreLean.AxialStraightLattice.lat_le hx
   refine ⟨x + Lz h ^ l • rep (img h y l x) h z, lat_add_smul hxl _, rg_of_bond h0 h1 hm, ?_⟩
   rw [← img_add y hxl, StraightExtension.ofs_rep]
 
@@ -1381,7 +1382,7 @@ lemma rg_end_img {n : ℕ} [NeZero n] {h nl l : ℕ} {μ : Fin 4} (y : Site n) {
         simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, Pi.single_eq_same, mul_one, add_eq_left] at this
         exact absurd this (pow_pos (Lz_pos h) _).ne'
       simp only [hne, ↓reduceDIte, endW, ↓reduceIte]
-      exact (cPlus_img y (lat_succ_le hx') μ).symm
+      exact (cPlus_img y (CoreLean.AxialStraightLattice.lat_le hx') μ).symm
 
 /-- **The block averages of the levels**: under the hypotheses of `forms_bound`, if `λ_{l+1} = Q'(V_l)λ_l` on the
 regions, then `‖λ_l‖ ≤ s_l` on the region of every level, where `s_{l+1} = (1 + C(α₀⁽ˡ⁾ + α₁⁽ˡ⁾))s_l`. -/

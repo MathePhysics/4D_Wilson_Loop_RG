@@ -1,5 +1,8 @@
-import CoreLean.LAKCube14
-import CoreLean.LAKCube3
+module
+
+public import CoreLean.LAKCube14
+
+@[expose] public section
 
 /-! # `𝖪_{□'} = 𝖪_□` at the gauges of the charts of corresponding cubes
 
@@ -33,7 +36,7 @@ theorem KCube_cube_grid_chart {Gg : GaugeGroup N} {hG : Gg.LieInput} (hGc : IsCl
     (hconn : IsConnected (Gg.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (R₀ : SeqDom)
     (P₀ : DerivedConstants hG R₀.L) (hP₀ : P₀.Good) :
     ∃ a Cct : ℝ, 0 < a ∧ 0 < Cct ∧
-    ∀ (G : WGrid) (hmM : G.S'.mM = G.S.mM)
+    ∀ (G : WGrid) [G.DirFixed] (hmM : G.S'.mM = G.S.mM)
       (hvd : G.τ.isId = false → ∀ μ, ((G.S.L ^ (G.S.mM + G.n) : ℕ) : ℤ) ∣ G.τ.v μ)
       (hdN : G.S.L ^ (G.S.mM + G.n) ∣ SequenceAverages.N0 G.T)
       (hdN' : G.S.L ^ (G.S.mM + G.n) ∣ SequenceAverages.N0 G.T')
@@ -96,7 +99,7 @@ theorem KCube_cube_grid_chart {Gg : GaugeGroup N} {hG : Gg.LieInput} (hGc : IsCl
         KCube Q OD E β (Fin.last G.n) ⟨k, hk⟩ cZ (g.h q U A') (cubeTheta g q U A') H := by
   obtain ⟨a, Cct, ha, hCct, hK⟩ := KCube_cube_grid (hG := hG) hGc hconn R₀ P₀ hP₀
   refine ⟨a, Cct, ha, hCct, ?_⟩
-  intro G hmM hvd hdN hdN' h10 h10' hab hab' hMs hMs' h3s Y hR k hk hsub hkX hk' OD OD' hNt hR27 hΩ2 hL15 Q hmcS
+  intro G _ hmM hvd hdN hdN' h10 h10' hab hab' hMs hMs' h3s Y hR k hk hsub hkX hk' OD OD' hNt hR27 hΩ2 hL15 Q hmcS
     hSL hSame hϱ hM hβd α₀ α₁ hα₀ hα₁ hα₀a hα₁a E E' hE hreg cZ cZ' β β' hβ c c' q q' hU hB hBl αg₀ αg₁ xb xb' g g' hgw hgw'
     hgh hgh' U U' A' A'' H H' hH Uf βd η γ₀ hFS hGS hΘC' hhl' hHl' hη hC1 hC2
   refine hK G hmM hvd hdN hdN' h10 h10' hab hab' hMs hMs' h3s hR k hk hsub hkX hk' OD OD' hNt hR27 hΩ2 hL15 Q hmcS

@@ -1,7 +1,14 @@
-import Mathlib.Analysis.InnerProductSpace.GramMatrix
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Analysis.RCLike.Inner
-import Mathlib.LinearAlgebra.CrossProduct
+module
+
+public import Mathlib.Analysis.InnerProductSpace.GramMatrix
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.Analysis.RCLike.Inner
+import all Mathlib.Analysis.RCLike.Inner
+public import Mathlib.LinearAlgebra.CrossProduct
+public import Mathlib.Algebra.Order.Star.Real
+public meta import Mathlib.Tactic.Positivity.Core
+
+@[expose] public section
 
 /-!
 # The squared norm of the wedge of two vectors, and Lagrange's identity
@@ -445,7 +452,7 @@ open Lean Meta Qq
 
 /-- The `positivity` extension for `wedgeNormSq x y`: it is nonnegative. -/
 @[positivity wedgeNormSq _ _]
-def evalWedgeNormSq : PositivityExt where eval {u α} _zα pα? e :=
+meta def evalWedgeNormSq : PositivityExt where eval {u α} _zα pα? e :=
   match pα? with | none => pure .none | some _ => do
   match u, α, e with
   | 0, ~q(ℝ), ~q(@wedgeNormSq $ι $𝕜 $instι $inst𝕜 $x $y) =>

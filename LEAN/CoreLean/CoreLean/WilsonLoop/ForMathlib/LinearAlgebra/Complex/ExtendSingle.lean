@@ -1,7 +1,11 @@
-import Mathlib.LinearAlgebra.Finsupp.LinearCombination
-import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.Basic
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormExtend
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormPi
+module
+
+public import Mathlib.LinearAlgebra.Finsupp.LinearCombination
+public import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.Basic
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormExtend
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormPi
+
+@[expose] public section
 
 /-!
 # Real linear maps of fields at the complex fields `w ⊗ X`

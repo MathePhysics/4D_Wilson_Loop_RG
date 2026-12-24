@@ -1,9 +1,13 @@
-import CoreLean.NearKernelIdent
-import CoreLean.NearFunctionInv
-import CoreLean.NearFunctionWard
-import CoreLean.NearCrossTerms
-import CoreLean.NearFarPairs
-import CoreLean.ActionWard
+module
+
+public import CoreLean.NearKernelIdent
+public import CoreLean.NearFunctionInv
+public import CoreLean.NearFunctionWard
+public import CoreLean.NearCrossTerms
+public import CoreLean.NearFarPairs
+public import CoreLean.ActionWard
+
+@[expose] public section
 
 /-! # The coefficient of the near function against the torus kernel
 

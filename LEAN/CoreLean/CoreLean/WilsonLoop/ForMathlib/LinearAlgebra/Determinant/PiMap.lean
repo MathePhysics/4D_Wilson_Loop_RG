@@ -1,4 +1,8 @@
-import Mathlib.Topology.Algebra.Module.Determinant
+module
+
+public import Mathlib.Topology.Algebra.Module.Determinant
+
+@[expose] public section
 
 /-!
 # The determinant of a block diagonal map

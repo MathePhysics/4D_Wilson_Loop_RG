@@ -7,9 +7,13 @@ the bond (`hessOp'_local`), and `Q^*𝖺Q` the boxes (`constraintOp_zero_of_boxe
 
 * `dinf_add_unit_le`, `dinf_sub_unit_le`; `Asop_zero_near`.
 -/
-import CoreLean.WalkVecFirstRem
-import CoreLean.HessianBound
-import CoreLean.WalkVecCurv
+module
+
+public import CoreLean.WalkVecFirstRem
+public import CoreLean.HessianBound
+public import CoreLean.WalkVecCurv
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

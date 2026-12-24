@@ -1,6 +1,10 @@
-import CoreLean.RetainedVariationalConstraintChart
-import CoreLean.CriticalAnalytic
-import CoreLean.BlockFormTorusWalkPositivity
+module
+
+public import CoreLean.RetainedVariationalConstraintChart
+public import CoreLean.CriticalAnalytic
+public import CoreLean.BlockFormTorusWalkPositivity
+
+@[expose] public section
 
 /-! The analytic tangent curves of the physical constraint fibre. -/
 

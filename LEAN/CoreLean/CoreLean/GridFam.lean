@@ -1,7 +1,13 @@
-import CoreLean.GridWalks
-import CoreLean.GridRegion
-import CoreLean.WalkLemmaStatements
-import CoreLean.WalkProductI
+module
+
+public import CoreLean.GridPerm
+public import CoreLean.WalkLemmaStatements
+public import CoreLean.WalkProductI
+public import CoreLean.GridTransport
+public import CoreLean.GridWalks
+public import CoreLean.ParamLocR
+
+@[expose] public section
 
 /-! # `lem:walk-locality`: the transport of a family of walk terms
 
@@ -36,6 +42,44 @@ variable {N n : ℕ} {T T' : SeqDom} {hM : 12 ≤ T.L ^ T.mM} {hR : 12 * T.L ≤
 def WalkImage (τ : GridMap T T' n X) (hk : T'.k = T.k) (ω : RWalk hD RW) (ω' : RWalk hD' RW) : Prop :=
   ω'.cubes = ω.cubes.map fun c => (τ.cubeMap (hM' := hM') (hR' := hR') hk c.1, c.2)
 
+/-- `(Ū)‾ = U`. -/
+lemma conjCfg_conjCfg {S : SeqDom} (U : Config N (SequenceAverages.N0 S)) : conjCfg (S := S) (conjCfg (S := S) U) = U := by
+  funext μ x
+  show (star ((star (U μ x))⁻¹))⁻¹ = U μ x
+  rw [star_inv, star_star, inv_inv]
+
+/-- **The transports of the averages do not depend on the first path** for the configuration and for its conjugate: the condition
+on the configurations at which the real versions of the families are transported (`GridMap.eqOn_conj`). For a unitary
+configuration `Ū = U`. -/
+def SGoodC (S : SeqDom) (U : Config N (SequenceAverages.N0 S)) (x : Site (SequenceAverages.N0 S)) (J : ℕ) : Prop :=
+  SGood S U x J ∧ SGood S (conjCfg (S := S) U) x J
+
+/-- The same with the condition only where the averages read `U` in `X` (`SGoodOn`). -/
+def SGoodCOn {S : SeqDom} (X : Set (Site (SequenceAverages.N0 S))) (U : Config N (SequenceAverages.N0 S))
+    (x : Site (SequenceAverages.N0 S)) (J : ℕ) : Prop :=
+  SGoodOn X U x J ∧ SGoodOn X (conjCfg (S := S) U) x J
+
+lemma SGoodC.on {S : SeqDom} {X : Set (Site (SequenceAverages.N0 S))} {U : Config N (SequenceAverages.N0 S)}
+    {x : Site (SequenceAverages.N0 S)} {J : ℕ} (h : SGoodC S U x J) : SGoodCOn X U x J := ⟨h.1.on, h.2.on⟩
+
+lemma SGoodCOn.mono_set {S : SeqDom} {X X₁ : Set (Site (SequenceAverages.N0 S))} {U : Config N (SequenceAverages.N0 S)}
+    {x : Site (SequenceAverages.N0 S)} {J : ℕ} (h : SGoodCOn X U x J) (hX : X₁ ⊆ X) : SGoodCOn X₁ U x J :=
+  ⟨h.1.mono_set hX, h.2.mono_set hX⟩
+
+lemma SGoodCOn.conj {S : SeqDom} {X : Set (Site (SequenceAverages.N0 S))} {U : Config N (SequenceAverages.N0 S)}
+    {x : Site (SequenceAverages.N0 S)} {J : ℕ} (h : SGoodCOn X U x J) : SGoodCOn X (conjCfg (S := S) U) x J :=
+  ⟨h.2, by rw [conjCfg_conjCfg]; exact h.1⟩
+
+lemma SGoodC.conj {S : SeqDom} {U : Config N (SequenceAverages.N0 S)} {x : Site (SequenceAverages.N0 S)} {J : ℕ}
+    (h : SGoodC S U x J) : SGoodC S (conjCfg (S := S) U) x J :=
+  ⟨h.2, by rw [conjCfg_conjCfg]; exact h.1⟩
+
+/-- **The quadruples `Φ` and `Φ'` correspond on `Y` under the grid map `τ`**: `Φ'` agrees with `τ_*Φ` on `τ(Y)`, and, unless the
+permutation `σ` of the directions is trivial, the transports of the averages of the configuration of `Φ` and of its conjugate
+from the sites of `Y`, of the levels up to their scales and where they read it in `X` only, do not depend on the first path. -/
+def GridMap.QuadCorr (τ : GridMap T T' n X) (Y : Set (Site (SequenceAverages.N0 T))) (Φ : Quad T N) (Φ' : Quad T' N) : Prop :=
+  Φ'.EqOn (τ.transportQuad Y Φ) (τ.map '' Y) ∧ (τ.σ = 1 ∨ ∀ x ∈ Y, SGoodCOn X Φ.U x (T.toDomSeq.sc x + 1))
+
 /-- **`eq:walk-locality` for two families** (see the module documentation). -/
 def FamTransport (τ : GridMap T T' n X) (hk : T'.k = T.k) {E₁ E₂ E₁' E₂' : Type*} [NormedAddCommGroup E₁]
     [NormedSpace ℂ E₁] [NormedAddCommGroup E₂] [NormedSpace ℂ E₂] [NormedAddCommGroup E₁'] [NormedSpace ℂ E₁']
@@ -46,7 +90,7 @@ def FamTransport (τ : GridMap T T' n X) (hk : T'.k = T.k) {E₁ E₂ E₁' E₂
   ∃ e : {ι : I // supp (ω ι) ⊆ X} ≃ {ι' : I' // supp' (ω' ι') ⊆ τ.map '' X},
     ∀ ι, WalkImage τ hk (ω ι.1) (ω' (e ι).1) ∧
       ∀ (Φ : Quad T N) (Φ' : Quad T' N), WalkFamilies.Admissible hD RW 𝔔 (ω ι.1).X Φ →
-        Φ'.EqOn (τ.transportQuad (ω ι.1).X Φ) (τ.map '' (ω ι.1).X) → ∀ f, K' (e ι).1 Φ' (T₁ f) = T₂ (K ι.1 Φ f)
+        τ.QuadCorr (ω ι.1).X Φ Φ' → ∀ f, K' (e ι).1 Φ' (T₁ f) = T₂ (K ι.1 Φ f)
 
 section Combinators
 
@@ -203,8 +247,9 @@ lemma GridMap.transportQuad_eqOn {Y Y₁ : Set (Site (SequenceAverages.N0 T))} (
       (∀ μ, (τ.transportQuad Y Φ).p μ (τ.map x) = (τ.transportQuad Y₁ Φ).p μ (τ.map x)) := fun x hx => by
     obtain ⟨a1, a2, a3, a4⟩ := τ.transportQuad_map Φ (hY hx) (hX hx)
     obtain ⟨b1, b2, b3, b4⟩ := τ.transportQuad_map Φ hx (hX hx)
-    exact ⟨fun μ => (a1 μ).trans (b1 μ).symm, fun μ ν => (a2 μ ν).trans (b2 μ ν).symm, a3.trans b3.symm,
-      fun μ => (a4 μ).trans (b4 μ).symm⟩
+    exact ⟨τ.σ.forall_congr_right.1 fun μ => (a1 μ).trans (b1 μ).symm,
+      τ.σ.forall_congr_right.1 fun μ => τ.σ.forall_congr_right.1 fun ν => (a2 μ ν).trans (b2 μ ν).symm, a3.trans b3.symm,
+      τ.σ.forall_congr_right.1 fun μ => (a4 μ).trans (b4 μ).symm⟩
   refine ⟨fun x' hx' => ?_, fun μ x' hx' _ => ?_, fun μ ν x' hx' _ _ _ => ?_⟩
   · obtain ⟨x, hx, rfl⟩ := hx'
     exact (key x hx).2.2.1
@@ -220,6 +265,11 @@ lemma Quad.EqOn.trans' {S₀ : SeqDom} {Φ₁ Φ₂ Φ₃ : Quad S₀ N} {Z : Se
     fun μ x hx hx' => ⟨(h₁.2.1 μ x hx hx').1.trans (h₂.2.1 μ x hx hx').1,
       (h₁.2.1 μ x hx hx').2.trans (h₂.2.1 μ x hx hx').2⟩,
     fun μ ν x h1 h2 h3 h4 => (h₁.2.2 μ ν x h1 h2 h3 h4).trans (h₂.2.2 μ ν x h1 h2 h3 h4)⟩
+
+/-- The correspondence on a set gives that on its subsets in `X`. -/
+lemma GridMap.QuadCorr.mono {Y Y₁ : Set (Site (SequenceAverages.N0 T))} {Φ : Quad T N} {Φ' : Quad T' N}
+    (h : τ.QuadCorr Y Φ Φ') (hY : Y₁ ⊆ Y) (hX : Y₁ ⊆ X) : τ.QuadCorr Y₁ Φ Φ' :=
+  ⟨Quad.EqOn.trans' (h.1.mono (Set.image_mono hY)) (τ.transportQuad_eqOn hY hX Φ), h.2.imp id fun hg x hx => hg x (hY hx)⟩
 
 /-- The sites of a walk whose cubes are those of two walks are the sites of the two walks. -/
 lemma RWalk.X_of_append {S₀ : SeqDom} {hM₀ : 12 ≤ S₀.L ^ S₀.mM} {hR₀ : 12 * S₀.L ≤ S₀.R}
@@ -311,10 +361,8 @@ theorem FamTransport.product {I I' J J' : Type*} {ω : I → RWalk hD RW} {K : I
     have hX2 : (ν q.1.1.2).X ⊆ X := hXν _ (hs₂ q)
     have hsub1 : (ω q.1.1.1).X ⊆ (W q.1).X := hXW ▸ Set.subset_union_left
     have hsub2 : (ν q.1.1.2).X ⊆ (W q.1).X := hXW ▸ Set.subset_union_right
-    have hE1 : Φ'.EqOn (τ.transportQuad (ω q.1.1.1).X Φ) (τ.map '' (ω q.1.1.1).X) :=
-      Quad.EqOn.trans' (hE.mono (Set.image_mono hsub1)) (τ.transportQuad_eqOn hsub1 hX1 Φ)
-    have hE2 : Φ'.EqOn (τ.transportQuad (ν q.1.1.2).X Φ) (τ.map '' (ν q.1.1.2).X) :=
-      Quad.EqOn.trans' (hE.mono (Set.image_mono hsub2)) (τ.transportQuad_eqOn hsub2 hX2 Φ)
+    have hE1 := hE.mono hsub1 hX1
+    have hE2 := hE.mono hsub2 hX2
     show (K₁ (e ⟨q.1.1.1, hs₁ q⟩).1 Φ') ((L₁ (e' ⟨q.1.1.2, hs₂ q⟩).1 Φ') (T₁ f)) =
       T₃ ((K q.1.1.1 Φ) ((L q.1.1.2 Φ) f))
     rw [(he' ⟨q.1.1.2, hs₂ q⟩).2 Φ Φ' (hΦ.mono hsub2) hE2 f, (he ⟨q.1.1.1, hs₁ q⟩).2 Φ Φ' (hΦ.mono hsub1) hE1]
@@ -455,8 +503,7 @@ theorem FamTransport.chains {I I' : Type*} {ω : I → RWalk hD RW} {R : I → Q
         intro hl hsub
         have ha := hl a (List.mem_cons_self)
         have hsa := hsub a List.mem_cons_self
-        have hEa : Φ'.EqOn (τ.transportQuad (ω a).X Φ) (τ.map '' (ω a).X) :=
-          Quad.EqOn.trans' (hE.mono (Set.image_mono hsa)) (τ.transportQuad_eqOn hsa (hXω a ha) Φ)
+        have hEa := hE.mono hsa (hXω a ha)
         simp only [List.pmap, List.foldr_cons, ContinuousLinearMap.comp_apply]
         rw [ih (fun ι hι => hl ι (List.mem_cons_of_mem a hι)) (fun ι hι => hsub ι (List.mem_cons_of_mem a hι))]
         exact (he ⟨a, ha⟩).2 Φ Φ' (hΦ.mono hsa) hEa _

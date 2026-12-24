@@ -1,5 +1,9 @@
-import CoreLean.RetainedWalkUnitsHolderRemainder
-import CoreLean.RetainedWalkUnitsCutoff
+module
+
+public import CoreLean.RetainedWalkUnitsHolderRemainder
+public import CoreLean.RetainedWalkUnitsCutoff
+
+@[expose] public section
 
 /-! Physical estimates for the scalar walk factor with input and output differences. -/
 

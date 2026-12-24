@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.DataBonds
-import CoreLean.WilsonLoop.Core.MinimiserLocality
+module
+
+public import CoreLean.WilsonLoop.Core.DataBonds
+public import CoreLean.WilsonLoop.Core.MinimiserLocality
+
+@[expose] public section
 
 /-!
 # The minimiser and the regularity on a union of cells read the bonds in it only

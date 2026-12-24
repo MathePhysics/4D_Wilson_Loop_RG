@@ -1,5 +1,9 @@
-import CoreLean.RetainedGaugeTruncation
-import CoreLean.WilsonLoop.Core.SeqDomBridge
+module
+
+public import CoreLean.RetainedGaugeTruncation
+public import CoreLean.WilsonLoop.Core.SeqDomBridge
+
+@[expose] public section
 
 /-!
 # The truncation of a sequence of domains — the old sequence of a step; the torus sequence

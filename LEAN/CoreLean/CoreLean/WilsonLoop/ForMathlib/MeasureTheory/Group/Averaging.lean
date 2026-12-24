@@ -1,6 +1,10 @@
-import Mathlib.MeasureTheory.Group.Action
-import Mathlib.MeasureTheory.Integral.Prod
-import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral
+module
+
+public import Mathlib.MeasureTheory.Group.Action
+public import Mathlib.MeasureTheory.Integral.Prod
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral
+
+@[expose] public section
 
 /-!
 # Averaging a weight along the orbits of a measure-preserving family

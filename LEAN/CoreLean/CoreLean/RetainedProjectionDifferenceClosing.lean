@@ -1,9 +1,13 @@
-import CoreLean.RetainedProjectionDifferenceCentral
-import CoreLean.RetainedProjectionDifferenceExteriorCube
-import CoreLean.RetainedProjectionDifferenceInterior
-import CoreLean.RetainedProjectionDifferenceInverse
-import CoreLean.RetainedProjectionDifferenceLocalData
-import CoreLean.WalkDirichletProjectionMiddle
+module
+
+public import CoreLean.RetainedProjectionDifferenceCentral
+public import CoreLean.RetainedProjectionDifferenceExteriorCube
+public import CoreLean.RetainedProjectionDifferenceInterior
+public import CoreLean.RetainedProjectionDifferenceInverse
+public import CoreLean.RetainedProjectionDifferenceLocalData
+public import CoreLean.WalkDirichletProjectionMiddle
+
+@[expose] public section
 
 /-! Assemble the five products and the three clauses at a retained cube. -/
 

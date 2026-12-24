@@ -1,4 +1,8 @@
-import CoreLean.SupW22
+module
+
+public import CoreLean.SupW22
+
+@[expose] public section
 
 /-! # The averages on either side of a family of `lem:sup-walks`
 

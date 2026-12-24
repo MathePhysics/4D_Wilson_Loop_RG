@@ -1,4 +1,8 @@
-import CoreLean.RetainedTripleOnChart
+module
+
+public import CoreLean.RetainedTripleOnChart
+
+@[expose] public section
 
 /-! Proposition prop:triple-fixed-points. -/
 

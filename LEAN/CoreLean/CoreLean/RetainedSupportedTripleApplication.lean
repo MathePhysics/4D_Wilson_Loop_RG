@@ -1,6 +1,10 @@
-import CoreLean.RetainedSupportedTripleSolution
-import CoreLean.RetainedSupportedTripleBounds
-import CoreLean.RetainedTripleSet
+module
+
+public import CoreLean.RetainedSupportedTripleSolution
+public import CoreLean.RetainedSupportedTripleBounds
+public import CoreLean.RetainedTripleSet
+
+@[expose] public section
 
 /-! The regional triple theorem at the real supported background. -/
 

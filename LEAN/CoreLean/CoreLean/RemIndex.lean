@@ -1,4 +1,8 @@
-import CoreLean.UnitFormIndex
+module
+
+public import CoreLean.UnitFormIndex
+
+@[expose] public section
 
 /-! # The index of a cube whose enlargement meets the bonds of `𝖻(𝒪)`
 

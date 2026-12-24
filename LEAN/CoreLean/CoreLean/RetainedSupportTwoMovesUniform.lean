@@ -1,6 +1,10 @@
-import CoreLean.RetainedSupportTwoMoves
-import CoreLean.RetainedSupportMovedMinimiserUniform
-import CoreLean.RetainedSupportMinimiserComparison
+module
+
+public import CoreLean.RetainedSupportTwoMoves
+public import CoreLean.RetainedSupportMovedMinimiserUniform
+public import CoreLean.RetainedSupportMinimiserComparison
+
+@[expose] public section
 
 /-! The uniform two-move comparison on either retained Dirichlet domain. -/
 

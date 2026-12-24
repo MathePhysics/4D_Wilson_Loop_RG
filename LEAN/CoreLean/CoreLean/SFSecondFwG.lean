@@ -5,7 +5,11 @@
 `ζ_wK'` (`srcG_fw_decomp`), each bounded by `Gs_second_torus`, the third conclusion of `Gs_holder_torus`,
 `Gs_holder_second_bw_torus`, and summed over the at most `N_W` points of `W(y')`.
 -/
-import CoreLean.SFSecondFw
+module
+
+public import CoreLean.SFSecondFw
+
+@[expose] public section
 
 open Finset Matrix
 open scoped Matrix.Norms.L2Operator Classical
@@ -41,7 +45,7 @@ lemma sqrt_nsq_fsum_le {m : ℕ} [NeZero N] {ι : Type*} (s : Finset ι) (w : ι
   | empty => simp [nsq, hs2, ntr]
   | insert i s hi ih =>
     simp only [Finset.sum_insert hi]
-    exact (sqrt_nsq_add_le _ _).trans (add_le_add le_rfl ih)
+    exact (CoreLean.SFBounds.nsq_add_le _ _).trans (add_le_add le_rfl ih)
 
 omit S in
 lemma hs_le_of_nsq {m : ℕ} {v : Fin m → Mat} {Γ : ℝ} (hΓ : 0 ≤ Γ) (h : nsq v ≤ Γ ^ 2) (k : Fin m) :

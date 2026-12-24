@@ -1,5 +1,9 @@
-import CoreLean.LADirectBgHolo
-import CoreLean.LAConsZero
+module
+
+public import CoreLean.LAOldConstituents
+public import CoreLean.LADirectBgHolo
+
+@[expose] public section
 
 /-! # The constituents of the first kind at the background: `eq:constituent-direct`
 

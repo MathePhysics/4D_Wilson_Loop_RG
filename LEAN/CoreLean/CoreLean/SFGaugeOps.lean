@@ -11,7 +11,11 @@ are holomorphic in `X` (`*_analyticAt_sfL`).
 * `regField_nhds`, `lieCForms`, `truncD_univ`, `AdF0_inv`, `AdF1_inv`, `AdCLM`;
 * `ops_exist_sfG`, `Gp_analyticAt_sfG`, `PR_analyticAt_sfG`, `DeltaA_analyticAt_sfG`, `Gs_analyticAt_sfG`.
 -/
-import CoreLean.SFAssemblyGauge
+module
+
+public import CoreLean.SFAssemblyGauge
+
+@[expose] public section
 
 open Finset Matrix Filter Topology
 open scoped Matrix.Norms.L2Operator

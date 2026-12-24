@@ -1,5 +1,9 @@
-import CoreLean.RemLocalI
-import CoreLean.RemLocalFamilies
+module
+
+public import CoreLean.RemLocalI
+public import CoreLean.RemLocalFamilies
+
+@[expose] public section
 
 /-! # `lem:remainder-local`(i) at the step, from the cube functions
 

@@ -1,5 +1,9 @@
-import CoreLean.RetainedPairDiscTransport
-import CoreLean.RetainedFluctuationPropagatorRegionalPlaquettes
+module
+
+public import CoreLean.RetainedPairDiscTransport
+public import CoreLean.RetainedFluctuationPropagatorRegionalPlaquettes
+
+@[expose] public section
 
 /-! Plaquette control for the truncated moved field of a retained pair. -/
 

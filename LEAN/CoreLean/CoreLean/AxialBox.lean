@@ -5,8 +5,12 @@ from `y₀` to `z` through the coordinates `0, 1, 2, 3`: if the plaquettes with 
 `√N mα ≤ r_G`, then `u` has values in `G`, `u(y₀) = id`, and `U^u = e^{iA}` on the bonds of `X` with `A(b) ∈ 𝔤`,
 `‖A(b)‖ ≤ (π/2)√N mα`; on a coordinate line through `y₀`, `τ_z` is the straight path.
 -/
-import CoreLean.AxialFamilies
-import CoreLean.Logarithm
+module
+
+public import CoreLean.AxialFamilies
+public import CoreLean.Logarithm
+
+@[expose] public section
 
 open Matrix NormedSpace
 open scoped Matrix.Norms.L2Operator

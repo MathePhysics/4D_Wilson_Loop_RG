@@ -1,4 +1,8 @@
-import CoreLean.SupW17
+module
+
+public import CoreLean.SupW17
+
+@[expose] public section
 
 /-! # (W1) bound of `fac·G'^T_ω𝒟'` in the supremum norms
 

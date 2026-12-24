@@ -7,7 +7,11 @@ family `T` is analytic where its kernel is invertible.
 * `apply_analyticAt`: the values of an analytic family of continuous linear maps;
 * `cinv_analyticAt`.
 -/
-import CoreLean.SFAnalyticTorus
+module
+
+public import CoreLean.SFAnalyticTorus
+
+@[expose] public section
 
 open Filter Topology
 open scoped Matrix.Norms.L2Operator

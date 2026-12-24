@@ -1,4 +1,8 @@
-import CoreLean.RetainedVertexGeometry
+module
+
+public import CoreLean.RetainedVertexGeometry
+
+@[expose] public section
 
 /-! Finite sums of the admissible local commutators. -/
 

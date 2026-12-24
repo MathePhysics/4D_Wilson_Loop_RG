@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.ForMathlib.Algebra.BigOperators.PowersetWeight
-import Mathlib.MeasureTheory.VectorMeasure.WithDensity
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.Algebra.BigOperators.PowersetWeight
+public import Mathlib.MeasureTheory.VectorMeasure.WithDensity
+
+@[expose] public section
 
 /-!
 # Soft partitions of a measure

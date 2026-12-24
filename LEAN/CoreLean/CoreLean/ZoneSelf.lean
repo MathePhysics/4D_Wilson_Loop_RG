@@ -1,8 +1,12 @@
-import CoreLean.ZoneOrbit
-import CoreLean.RelativeAverageAnalytic
-import CoreLean.RelativeAverageReduce
-import CoreLean.ChartLog
-import CoreLean.RelativeAverageG
+module
+
+public import CoreLean.ZoneOrbit
+public import CoreLean.RelativeAverageAnalytic
+public import CoreLean.RelativeAverageReduce
+public import CoreLean.ChartLog
+public import CoreLean.RelativeAverageG
+
+@[expose] public section
 
 /-! # The configuration of the polarisation is minimal for its own data
 

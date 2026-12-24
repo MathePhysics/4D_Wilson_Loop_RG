@@ -1,5 +1,9 @@
-import CoreLean.WalkLemmaStatements
-import CoreLean.WalkUnitsS
+module
+
+public import CoreLean.WalkLemmaStatements
+public import CoreLean.WalkUnitsS
+
+@[expose] public section
 
 /-! # The statement of `lem:transposed-walks` at `Ω_D = 𝕋`
 

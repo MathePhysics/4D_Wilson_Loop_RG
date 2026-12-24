@@ -1,4 +1,8 @@
-import CoreLean.RetainedLandauOperatorsWeightedPair
+module
+
+public import CoreLean.RetainedLandauOperatorsWeightedPair
+
+@[expose] public section
 
 /-! The pointwise plain-source Green estimates of the Landau theorem. -/
 

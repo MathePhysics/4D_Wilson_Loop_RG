@@ -1,4 +1,8 @@
-import CoreLean.US15f3
+module
+
+public import CoreLean.US15f3
+
+@[expose] public section
 
 /-! # `lem:unit-second-entry`, US15f4: the statement on one walk sequence from the earlier lemmata
 

@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.Core.SequenceSupport
+module
+
+public import CoreLean.WilsonLoop.Core.SequenceSupport
+
+@[expose] public section
 
 /-!
 # The localised sequences of a sequence of domains — `def:localised-sequence`

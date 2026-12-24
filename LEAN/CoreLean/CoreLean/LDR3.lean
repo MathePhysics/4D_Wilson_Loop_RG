@@ -1,5 +1,9 @@
-import CoreLean.LDR2
-import CoreLean.LP4f
+module
+
+public import CoreLean.LDR2
+public import CoreLean.LP4f
+
+@[expose] public section
 
 /-! # `lem:derived-real-part`, LDR3: the derived configuration does not depend on the real part
 

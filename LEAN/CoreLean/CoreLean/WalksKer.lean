@@ -10,7 +10,11 @@ is summed with `48bc ≤ ½`.
 * `G0_kernel`, `applyE_replicate`;
 * `inverse_kernel`.
 -/
-import CoreLean.WalksG
+module
+
+public import CoreLean.WalksG
+
+@[expose] public section
 
 open Finset Filter Topology
 

@@ -1,8 +1,12 @@
-import CoreLean.WilsonLoop.Core.JacobianLevelTerm
-import CoreLean.WilsonLoop.Core.LayerCubes
-import CoreLean.WilsonLoop.Core.LocalAverages
-import CoreLean.WilsonLoop.Core.PairSpace
-import CoreLean.WilsonLoop.Core.StepCascade
+module
+
+public import CoreLean.WilsonLoop.Core.JacobianLevelTerm
+public import CoreLean.WilsonLoop.Core.LayerCubes
+public import CoreLean.WilsonLoop.Core.LocalAverages
+public import CoreLean.WilsonLoop.Core.PairSpace
+public import CoreLean.WilsonLoop.Core.StepCascade
+
+@[expose] public section
 
 /-!
 # The locality of the Jacobian terms — `𝖹(X; ·)` reads the pair on the bonds of `X` only

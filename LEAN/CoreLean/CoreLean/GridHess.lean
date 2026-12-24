@@ -1,12 +1,20 @@
-import CoreLean.GridQStar
-import CoreLean.HessianOperator
-import CoreLean.HessianExpansion
+module
+
+public import CoreLean.HessianOperator
+public import CoreLean.HessianExpansion
+public import CoreLean.WilsonLoop.Proof.LatticeInvariance
+public import CoreLean.GridQStar
+
+@[expose] public section
 
 /-! # The Hessian `Δ(𝐔)` across lattices
 
 `sum_box_agree`: two sums over the sites of two tori agree when the summands vanish outside corresponding boxes and agree
 on them. The terms of the Hessian form on a plaquette read the configuration and the forms on the bonds of the plaquette
-(`plaq_agree`, `D1_agree`, `pexp_agree`, `hessTermBil_agree`). -/
+(`plaq_agree`, `D1_agree`, `pexp_agree`, `hessTermBil_agree`). The terms do not depend on the order of the two directions of the
+plaquette (`hessTermBil_swap`), so `Δ(𝐔)` and the current of a configuration permuted by a permutation `σ` of the
+directions are the permuted ones, for every configuration (`hessOp_dirP`, `current_dirP`), and agree at sites where the data
+agree along `σ` (`FAgreeP`, `hessOp_agreeP`, `Ds1_agreeP`, `D0Ds1_agreeP`). -/
 
 open scoped Matrix.Norms.L2Operator
 
@@ -286,6 +294,223 @@ lemma hessOp_agree [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) {U : Config N
   · rfl
 
 end Op
+
+section Swap
+
+variable {n : ℕ} [NeZero n] (a : ℂ)
+
+/-- **The terms of the Hessian form do not depend on the order of the two directions of the plaquette**: `D_𝐔A`, `Im 𝐔(∂p)`, and
+the sum of the commutators change the sign. -/
+lemma hessTermBil_swap (A B : Form1 N n) (U : Config N n) (μ ν : Fin 4) (x : Site n) :
+    hessTermBil a A B U ν μ x = hessTermBil a A B U μ ν x := by
+  have hD : ∀ C : Form1 N n, D1 a U C ν μ x = -D1 a U C μ ν x := fun C => by simp only [D1, neg_sub]
+  have hP : commPBil (pexp A U ν μ x) (pexp B U ν μ x) = -commPBil (pexp A U μ ν x) (pexp B U μ ν x) := by
+    simp only [commPBil, plaqPairs, List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, pexp, brk,
+      Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val, Ad_neg]
+    rw [← smul_neg]
+    congr 1
+    noncomm_ring
+  unfold hessTermBil
+  rw [hD, hD, hP, plaq_swap, reW_inv, imW_inv, neg_mul_neg, neg_mul_neg, neg_mul_neg]
+
+end Swap
+
+section Perm
+
+open RetainedSmallField
+
+variable {n : ℕ} [NeZero n] (a : ℂ) (σ : Equiv.Perm (Fin 4))
+
+/-- The transport of `1`-forms along `σ`: `(σ_*A)_{σ(μ)}(Px) = A_μ(x)`. -/
+def permForm (A : Form1 N n) : Form1 N n := fun ν y => A (σ.symm ν) ((dirP σ).inv y)
+
+lemma permForm_apply (A : Form1 N n) (μ : Fin 4) (x : Site n) :
+    permForm σ A (σ μ) ((dirP σ).apply x) = A μ x := by
+  unfold permForm
+  rw [Equiv.symm_apply_apply, SignedPerm.inv_apply']
+
+lemma config_dirP' (V : Config N n) (μ : Fin 4) (x : Site n) :
+    (dirP σ).config 0 V (σ μ) ((dirP σ).apply x) = V μ x := by
+  show V (σ.symm (σ μ)) ((dirP σ).inv ((dirP σ).apply x - 0)) = _
+  rw [Equiv.symm_apply_apply, sub_zero, SignedPerm.inv_apply']
+
+lemma dirP_apply_unit (μ : Fin 4) (x : Site n) :
+    (dirP σ).apply x + CoreLean.unit n (σ μ) = (dirP σ).apply (x + CoreLean.unit n μ) := by
+  rw [SignedPerm.apply_add, SignedPerm.apply_unit]
+  rfl
+
+lemma dirP_apply_sub_unit (μ : Fin 4) (x : Site n) :
+    (dirP σ).apply x - CoreLean.unit n (σ μ) = (dirP σ).apply (x - CoreLean.unit n μ) := by
+  rw [sub_eq_iff_eq_add, dirP_apply_unit, sub_add_cancel]
+
+lemma plaq_dirP (V : Config N n) (μ ν : Fin 4) (x : Site n) :
+    plaq ((dirP σ).config 0 V) (σ μ) (σ ν) ((dirP σ).apply x) = plaq V μ ν x := by
+  rw [plaq_eq, plaq_eq, dirP_apply_unit, dirP_apply_unit, config_dirP', config_dirP', config_dirP', config_dirP']
+
+lemma D1_dirP (V : Config N n) (A : Form1 N n) (μ ν : Fin 4) (x : Site n) :
+    D1 a ((dirP σ).config 0 V) (permForm σ A) (σ μ) (σ ν) ((dirP σ).apply x) = D1 a V A μ ν x := by
+  unfold D1 Dfw
+  rw [dirP_apply_unit, dirP_apply_unit, config_dirP', config_dirP', permForm_apply, permForm_apply, permForm_apply,
+    permForm_apply]
+
+lemma pexp_dirP (V : Config N n) (A : Form1 N n) (μ ν : Fin 4) (x : Site n) :
+    pexp (permForm σ A) ((dirP σ).config 0 V) (σ μ) (σ ν) ((dirP σ).apply x) = pexp A V μ ν x := by
+  unfold pexp
+  rw [dirP_apply_unit, dirP_apply_unit, config_dirP', config_dirP', permForm_apply, permForm_apply, permForm_apply,
+    permForm_apply]
+
+lemma single1_dirP (κ : Fin 4) (x : Site n) (Z : Mat) :
+    single1 (σ κ) ((dirP σ).apply x) Z = permForm σ (single1 κ x Z) := by
+  funext ν y
+  obtain ⟨μ, rfl⟩ := σ.surjective ν
+  obtain ⟨z, rfl⟩ : ∃ z, (dirP σ).apply z = y := ⟨(dirP σ).inv y, SignedPerm.apply_inv' _ _⟩
+  rw [permForm_apply]
+  unfold single1
+  by_cases hμ : μ = κ
+  · subst hμ
+    rw [Pi.single_eq_same, Pi.single_eq_same]
+    by_cases hz : z = x
+    · subst hz; rw [Pi.single_eq_same, Pi.single_eq_same]
+    · rw [Pi.single_eq_of_ne hz, Pi.single_eq_of_ne fun h => hz (by
+        have := congrArg (dirP σ).inv h; rwa [SignedPerm.inv_apply', SignedPerm.inv_apply'] at this)]
+  · rw [Pi.single_eq_of_ne hμ, Pi.single_eq_of_ne fun h => hμ (σ.injective h)]
+    rfl
+
+/-- **The Hessian form of the permuted data is that of the data.** -/
+lemma hessBil_dirP (A B : Form1 N n) (V : Config N n) :
+    hessBil a (permForm σ A) (permForm σ B) ((dirP σ).config 0 V) = hessBil a A B V := by
+  unfold hessBil
+  refine (Fintype.sum_equiv ((dirP σ).siteEquiv 0) _ _ fun x => ?_).symm
+  have e : (dirP σ).siteEquiv 0 x = (dirP σ).apply x := add_zero _
+  rw [e, ← sum_lt_comp_perm _ (fun μ ν => hessTermBil_swap a (permForm σ A) (permForm σ B) _ μ ν _) σ]
+  refine Finset.sum_congr rfl fun μ _ => Finset.sum_congr rfl fun ν _ => ?_
+  split_ifs
+  · unfold hessTermBil
+    rw [D1_dirP, D1_dirP, plaq_dirP, pexp_dirP, pexp_dirP]
+  · rfl
+
+/-- **The operator `D^*_𝐔` on antisymmetric `2`-forms of the permuted data.** -/
+lemma Ds2_dirP (V : Config N n) (F F' : Form2 N n)
+    (hF : ∀ μ ν x, F' (σ μ) (σ ν) ((dirP σ).apply x) = F μ ν x) (κ : Fin 4) (x : Site n) :
+    Ds2 a ((dirP σ).config 0 V) F' (σ κ) ((dirP σ).apply x) = Ds2 a V F κ x := by
+  unfold Ds2
+  refine (Equiv.sum_comp σ _).symm.trans (Finset.sum_congr rfl fun ν _ => ?_)
+  simp only [ne_eq, σ.injective.eq_iff]
+  split_ifs
+  · rfl
+  · unfold Dbw
+    simp only [Config.val, Bool.false_eq_true, ite_false]
+    rw [dirP_apply_sub_unit, config_dirP', hF, hF]
+
+/-- **`Δ(𝐔)` of the permuted data** is the permuted `Δ(𝐔)A`, for every configuration. -/
+theorem hessOp_dirP [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (V : Config N n) (A : Form1 N n) (κ : Fin 4)
+    (x : Site n) :
+    hessOp a hG ((dirP σ).config 0 V) (permForm σ A) (σ κ) ((dirP σ).apply x) = hessOp a hG V A κ x := by
+  refine congrArg₂ (· + ·) (Ds2_dirP a σ V (D1 a V A) _ (fun μ ν x => D1_dirP a σ V A μ ν x) κ x) ?_
+  have hF : (hessBilL a (permForm σ A) ((dirP σ).config 0 V)).comp
+        ((LinearMap.single ℂ (fun _ : Fin 4 => Site n → Mat) (σ κ)).comp
+          ((LinearMap.single ℂ (fun _ : Site n => Mat) ((dirP σ).apply x)).comp (GaugeGroup.lieCSubmodule hG).subtype)) =
+      (hessBilL a A V).comp ((LinearMap.single ℂ (fun _ : Fin 4 => Site n → Mat) κ).comp
+        ((LinearMap.single ℂ (fun _ : Site n => Mat) x).comp (GaugeGroup.lieCSubmodule hG).subtype)) := by
+    ext Z
+    show hessBil a (permForm σ A) (single1 (σ κ) ((dirP σ).apply x) Z.1) _ = hessBil a A (single1 κ x Z.1) V
+    rw [single1_dirP, hessBil_dirP]
+  unfold hessOp'
+  rw [hF]
+
+/-- **The current of the permuted configuration** is the permuted current, for every configuration. -/
+theorem current_dirP {G : GaugeGroup N} (hG : G.LieInput) (V : Config N n) (κ : Fin 4) (x : Site n) :
+    current a hG ((dirP σ).config 0 V) (σ κ) ((dirP σ).apply x) = current a hG V κ x :=
+  Ds2_dirP a σ V _ _ (fun μ ν x => by unfold curv; rw [plaq_dirP]) κ x
+
+end Perm
+
+section AgreeP
+
+open RetainedSmallField
+
+variable {n n' : ℕ} [NeZero n] [NeZero n'] (a : ℂ) {σ : Equiv.Perm (Fin 4)}
+
+/-- **Forms agreeing on boxes along `σ`**: `A'_{σ(ρ)}(y' + Pv) = A_ρ(y + v)` for `|v_i| ≤ R`. -/
+def FAgreeP (σ : Equiv.Perm (Fin 4)) (A : Form1 N n) (A' : Form1 N n') (y : Site n) (y' : Site n') (R : ℕ) : Prop :=
+  ∀ v : Fin 4 → ℤ, (∀ i, |v i| ≤ (R : ℤ)) → ∀ ρ, A' (σ ρ) (ofs y' (v ∘ σ.symm)) = A ρ (ofs y v)
+
+omit [NeZero n] [NeZero n'] in
+lemma FAgreeP.mono {A : Form1 N n} {A' : Form1 N n'} {y : Site n} {y' : Site n'} {R : ℕ} (h : FAgreeP σ A A' y y' R)
+    {R' : ℕ} (hR : R' ≤ R) : FAgreeP σ A A' y y' R' :=
+  fun v hv ρ => h v (fun i => (hv i).trans (by exact_mod_cast hR)) ρ
+
+omit [NeZero n] [NeZero n'] in
+lemma FAgreeP.shift {A : Form1 N n} {A' : Form1 N n'} {y : Site n} {y' : Site n'} {R : ℕ} (h : FAgreeP σ A A' y y' R)
+    (w : Fin 4 → ℤ) (R' : ℕ) (hw : ∀ i, |w i| + R' ≤ R) : FAgreeP σ A A' (ofs y w) (ofs y' (w ∘ σ.symm)) R' := by
+  intro v hv ρ
+  rw [ofs_ofs, ofs_ofs]
+  refine h (w + v) (fun i => ?_) ρ
+  have := hw i
+  have := hv i
+  rw [Pi.add_apply]
+  exact (abs_add_le _ _).trans (by omega)
+
+omit [NeZero n] [NeZero n'] in
+lemma FAgreeP.zero {A : Form1 N n} {A' : Form1 N n'} {y : Site n} {y' : Site n'} {R : ℕ} (h : FAgreeP σ A A' y y' R)
+    (ρ : Fin 4) : A' (σ ρ) y' = A ρ y := by
+  have := h 0 (fun i => by simp) ρ
+  rwa [show (0 : Fin 4 → ℤ) ∘ σ.symm = 0 from rfl, ofs_zero, ofs_zero] at this
+
+omit [NeZero n] [NeZero n'] in
+lemma AgreeP.zero {V : Config N n} {V' : Config N n'} {y : Site n} {y' : Site n'} {R : ℕ} (h : AgreeP σ V V' y y' R)
+    (ρ : Fin 4) : V' (σ ρ) y' = V ρ y := by
+  have := h 0 (fun i => by simp) ρ
+  rwa [show (0 : Fin 4 → ℤ) ∘ σ.symm = 0 from rfl, ofs_zero, ofs_zero] at this
+
+omit [NeZero n'] in
+/-- **Agreement of forms along `σ` is agreement with the permuted form.** -/
+lemma FAgreeP.toOn {A : Form1 N n} {A' : Form1 N n'} {y : Site n} {y' : Site n'} {R : ℕ} (h : FAgreeP σ A A' y y' R) :
+    FAgree (permForm σ A) A' ((dirP σ).apply y) y' R := by
+  intro w hw ν
+  obtain ⟨μ, rfl⟩ := σ.surjective ν
+  have hv : w = (w ∘ σ) ∘ σ.symm := by rw [Function.comp_assoc, Equiv.self_comp_symm, Function.comp_id]
+  have e : ofs ((dirP σ).apply y) w = (dirP σ).apply (ofs y (w ∘ σ)) := by
+    rw [dirP_apply, dirP_apply]
+    funext i
+    simp [ofs]
+  rw [e, permForm_apply, ← h (w ∘ σ) (fun i => hw _) μ, ← hv]
+
+/-- **`Δ(𝐔)` at bonds matching along `σ`.** -/
+lemma hessOp_agreeP [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) {U : Config N n} {U' : Config N n'}
+    {x : Site n} {x' : Site n'} (h : AgreeP σ U U' x x' 4) {A : Form1 N n} {A' : Form1 N n'}
+    (hA : FAgreeP σ A A' x x' 2) (κ : Fin 4) (hn : 2 * 4 < (n : ℤ)) (hn' : 2 * 4 < (n' : ℤ)) :
+    hessOp a hG U' A' (σ κ) x' = hessOp a hG U A κ x :=
+  (hessOp_agree a hG h.toOn hA.toOn (σ κ) hn hn').trans (hessOp_dirP a σ hG U A κ x)
+
+/-- **`D^*_𝐔A` at sites matching along `σ`.** -/
+lemma Ds1_agreeP {U : Config N n} {U' : Config N n'} {y : Site n} {y' : Site n'} (h : AgreeP σ U U' y y' 2)
+    {A : Form1 N n} {A' : Form1 N n'} (hA : FAgreeP σ A A' y y' 1) : Ds1 a U' A' y' = Ds1 a U A y := by
+  unfold Ds1 Dbw
+  refine (Equiv.sum_comp σ _).symm.trans (Finset.sum_congr rfl fun μ _ => ?_)
+  simp only [Config.val, Bool.false_eq_true, ite_false]
+  have hm : ∀ i, |(Pi.single μ (-1 : ℤ) : Fin 4 → ℤ) i| ≤ 1 := fun i => abs_single_le_one μ i (by simp)
+  have h1 := h _ (fun i => (hm i).trans (by norm_num)) μ
+  have h2 := hA _ hm μ
+  rw [single_comp_symm] at h1 h2
+  rw [sub_unit_eq_ofs, sub_unit_eq_ofs, h1, h2, hA.zero μ]
+
+/-- **`D_𝐔D^*_𝐔A` at bonds matching along `σ`.** -/
+lemma D0Ds1_agreeP {U : Config N n} {U' : Config N n'} {y : Site n} {y' : Site n'} (h : AgreeP σ U U' y y' 3)
+    {A : Form1 N n} {A' : Form1 N n'} (hA : FAgreeP σ A A' y y' 2) (κ : Fin 4) :
+    D0 a U' (Ds1 a U' A') (σ κ) y' = D0 a U (Ds1 a U A) κ y := by
+  unfold D0 Dfw
+  have hs : ∀ i, |(Pi.single κ (1 : ℤ) : Fin 4 → ℤ) i| + 2 ≤ 3 := fun i => by
+    have := abs_single_le_one κ i (c := 1) (by simp); omega
+  have hs1 : ∀ i, |(Pi.single κ (1 : ℤ) : Fin 4 → ℤ) i| + 1 ≤ 2 := fun i => by
+    have := abs_single_le_one κ i (c := 1) (by simp); omega
+  have h1 := h.shift _ 2 hs
+  have h2 := hA.shift _ 1 hs1
+  rw [single_comp_symm] at h1 h2
+  rw [h.zero κ, Ds1_agreeP a (h.mono (by norm_num)) (hA.mono (by norm_num)), add_unit_eq_ofs, add_unit_eq_ofs,
+    Ds1_agreeP a h1 h2]
+
+end AgreeP
 
 end GridMaps
 end CoreLean

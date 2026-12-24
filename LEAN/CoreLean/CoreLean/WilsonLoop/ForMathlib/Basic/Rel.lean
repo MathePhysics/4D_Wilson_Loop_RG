@@ -1,4 +1,8 @@
-import Mathlib.Basic.Rel
+module
+
+public import Mathlib.Basic.Rel
+
+@[expose] public section
 
 /-!
 # The preimage under a relation as a projection

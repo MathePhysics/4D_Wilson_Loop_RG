@@ -1,6 +1,10 @@
-import CoreLean.RetainedDivergenceFixedMoments
-import CoreLean.RetainedDivergenceFixedSourceBounds
-import CoreLean.RetainedDivergenceFixedLinearising
+module
+
+public import CoreLean.RetainedDivergenceFixedMoments
+public import CoreLean.RetainedDivergenceFixedSourceBounds
+public import CoreLean.RetainedDivergenceFixedLinearising
+
+@[expose] public section
 
 /-! The quadratic Hölder estimate for the actual retained gradient sources. -/
 

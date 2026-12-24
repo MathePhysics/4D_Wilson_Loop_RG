@@ -1,5 +1,9 @@
-import CoreLean.RemVgLocal
-import CoreLean.RemVJY
+module
+
+public import CoreLean.RemVgLocal
+public import CoreLean.RemVJY
+
+@[expose] public section
 
 /-! # The local terms vanish at `A = 0`
 

@@ -1,8 +1,12 @@
-import Mathlib.Analysis.Analytic.Basic
-import Mathlib.Analysis.Normed.Module.Multilinear.Curry
-import Mathlib.Analysis.Normed.Ring.InfiniteSum
-import Mathlib.Analysis.RCLike.Basic
-import Mathlib.Data.Nat.Choose.Sum
+module
+
+public import Mathlib.Analysis.Analytic.Basic
+public import Mathlib.Analysis.Normed.Module.Multilinear.Curry
+public import Mathlib.Analysis.Normed.Ring.InfiniteSum
+public import Mathlib.Analysis.RCLike.Basic
+public import Mathlib.Data.Nat.Choose.Sum
+
+@[expose] public section
 
 /-!
 # The Cauchy product of algebra-valued power series

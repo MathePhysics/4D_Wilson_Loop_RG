@@ -12,8 +12,12 @@ constant `18L²(α + α₁)` (part (iii) of the core), and `G'` of the local seq
 * `regB`: `RegFieldOn` of `B` for the local sequence;
 * `cube_fine_ops`: `lem:cube-small-field`(iii) for `G'` of the fine model.
 -/
-import CoreLean.WalkSmall
-import CoreLean.SFFineOps
+module
+
+public import CoreLean.WalkSmall
+public import CoreLean.SFFineOps
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

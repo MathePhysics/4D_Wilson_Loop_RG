@@ -1,10 +1,14 @@
-import CoreLean.LACentres
-import CoreLean.DetSetup
-import CoreLean.SeqDomFine
-import CoreLean.LAEnl2Geom
-import CoreLean.NearCubeGeom
-import CoreLean.LP4b
-import CoreLean.GridDG3
+module
+
+public import CoreLean.LACentres
+public import CoreLean.DetSetup
+public import CoreLean.SeqDomFine
+public import CoreLean.NearCubeGeom
+public import CoreLean.LP4b
+public import CoreLean.GridDG3
+public import CoreLean.LAEnl2Geom
+
+@[expose] public section
 
 /-! # A union of cubes of `π_n` lies in the union of its hat cells
 

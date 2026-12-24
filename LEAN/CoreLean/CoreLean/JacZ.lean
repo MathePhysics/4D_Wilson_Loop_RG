@@ -1,4 +1,8 @@
-import CoreLean.JacReal
+module
+
+public import CoreLean.JacReal
+
+@[expose] public section
 
 /-!
 # `lem:jacobian-factor`: the number `𝗓_c` and its independence of the gauge

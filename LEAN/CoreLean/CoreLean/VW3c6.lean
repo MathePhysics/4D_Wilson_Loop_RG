@@ -1,4 +1,8 @@
-import CoreLean.VW3c5
+module
+
+public import CoreLean.VW3c5
+
+@[expose] public section
 
 /-! # `lem:vertex-walks`, term (c): blocks near `y` and the differences of `h_□²λ`
 

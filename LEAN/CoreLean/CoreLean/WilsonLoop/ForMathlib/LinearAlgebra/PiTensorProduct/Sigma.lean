@@ -1,6 +1,10 @@
-import Mathlib.Basic.Finite.Sigma
-import Mathlib.LinearAlgebra.PiTensorProduct.Basis
-import Mathlib.Order.Partition.Finpartition
+module
+
+public import Mathlib.Basic.Finite.Sigma
+public import Mathlib.LinearAlgebra.PiTensorProduct.Basis
+public import Mathlib.Order.Partition.Finpartition
+
+@[expose] public section
 
 /-!
 # Tensor products over a dependent sum, and over the parts of a partition

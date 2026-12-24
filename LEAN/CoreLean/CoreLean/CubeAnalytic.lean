@@ -1,4 +1,8 @@
-import CoreLean.CubeFixedChart
+module
+
+public import CoreLean.CubeFixedChart
+
+@[expose] public section
 
 /-! # `prop:cube-gauge`, CG6e-2: the analyticity of the gauge of contours and of `X` in `A'`
 
@@ -8,7 +12,7 @@ Proof of `prop:cube-gauge`, "The gauge of contours": "`u(z) ≔ 𝐔(τ_z)`, a p
 transports (`treeGauge_analyticAt`), their inverses (`analyticAt_inverse`), the gauge of contours from `x_□`
 (`cubeU_analyticAt`), its values on the blocks (`blockConst`), the transforms `𝐔^u(b)` (`cubeW_analyticAt`), and, where
 `‖𝐔^u(b) − id‖ < 1`, the logarithm `X(b)` (`cubeX_analyticAt`, `analyticOnNhd_LogM`).
-* `units_inv_analyticAt`, `lineProd_analyticAt`, `treeGauge_analyticAt`, `bond_analyticAt`, `cubeU_analyticAt`,
+* `inv_analyticAt`, `lineProd_analyticAt`, `treeGauge_analyticAt`, `bond_analyticAt`, `cubeU_analyticAt`,
   `cubeW_analyticAt`, `cubeX_analyticAt`. -/
 
 open Set
@@ -29,14 +33,6 @@ local notation "GLN" => Matˣ
 section Holo
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
-
-omit [NeZero N] in
-lemma units_inv_analyticAt {W : E → GLN} {e₀ : E} (hW : AnalyticAt ℂ (fun e => ((W e : GLN) : Mat)) e₀) :
-    AnalyticAt ℂ (fun e => (((W e)⁻¹ : GLN) : Mat)) e₀ := by
-  have h : (fun e => (((W e)⁻¹ : GLN) : Mat)) = fun e => Ring.inverse ((W e : GLN) : Mat) := by
-    funext e; rw [Ring.inverse_unit]
-  rw [h]
-  exact (analyticAt_inverse (𝕜 := ℂ) (W e₀)).comp_of_eq hW rfl
 
 omit [NeZero N] in
 lemma lineProd_analyticAt {m : ℕ} [NeZero m] {V : E → Config N m} {e₀ : E}
@@ -62,7 +58,7 @@ lemma baseGauge_analyticAt {S : SeqDom} (n : ℕ) (k : Fin 4 → Fin (stepQ S n)
     AnalyticAt ℂ (fun e => ((baseGauge n k (V e) x : GLN) : Mat)) e₀ := by
   unfold baseGauge
   simp only [Units.val_mul]
-  exact (units_inv_analyticAt (treeGauge_analyticAt hV _ _)).mul (treeGauge_analyticAt hV _ _)
+  exact (CoreLean.RelativeAverage.inv_analyticAt (treeGauge_analyticAt hV _ _)).mul (treeGauge_analyticAt hV _ _)
 
 /-- The transforms by the gauge of contours are analytic. -/
 lemma gauge_baseGauge_analyticAt {S : SeqDom} (n : ℕ) (k : Fin 4 → Fin (stepQ S n))
@@ -76,7 +72,7 @@ lemma gauge_baseGauge_analyticAt {S : SeqDom} (n : ℕ) (k : Fin 4 → Fin (step
     funext e
     simp only [Config.gauge, Units.val_mul]
   rw [e]
-  exact ((baseGauge_analyticAt n k hV x).mul (hV _ _)).mul (units_inv_analyticAt (baseGauge_analyticAt n k hV _))
+  exact ((baseGauge_analyticAt n k hV x).mul (hV _ _)).mul (CoreLean.RelativeAverage.inv_analyticAt (baseGauge_analyticAt n k hV _))
 
 end Holo
 

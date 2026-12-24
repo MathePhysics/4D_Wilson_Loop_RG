@@ -14,8 +14,12 @@ With `m_⋆ = 8C_sB₃a_⋆` the minimum in `eq:a-star`, `ε₁ = max{4L², 5C_s
   `(M_c + 1)(1 + B₂)α₀ ≤ ½a₅`, `α₀ ≤ ½L⁻²c'₄`, `(M₁ + 1)C_pfα₀ ≤ ½c₅`; and `B₂C_pfα₀ ≤ (M_c + 1)(1 + B₂)α₀` for
   `C_pf ≤ M_c + 1`.
 -/
-import Mathlib.Analysis.Real.Sqrt
-import Mathlib.Tactic.Positivity
+module
+
+public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.Tactic.Positivity
+
+@[expose] public section
 
 noncomputable section
 

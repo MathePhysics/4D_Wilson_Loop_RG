@@ -1,4 +1,8 @@
-import CoreLean.WalkVectorDirichletDivergenceL2
+module
+
+public import CoreLean.WalkVectorDirichletDivergenceL2
+
+@[expose] public section
 
 /-! Hilbert–Schmidt interpolation of the block kernels in the vector
 projection contribution. -/

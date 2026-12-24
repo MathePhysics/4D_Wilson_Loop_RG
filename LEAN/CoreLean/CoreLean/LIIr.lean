@@ -1,4 +1,8 @@
-import CoreLean.LIIq
+module
+
+public import CoreLean.LIIq
+
+@[expose] public section
 
 /-! # `lem:layer-pair`(ii), LIIr: `W(𝐔^k) = k̄W(𝐔)k⁻¹` at a complex configuration
 

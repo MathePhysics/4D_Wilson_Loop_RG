@@ -1,4 +1,8 @@
-import CoreLean.CubeAxialChar
+module
+
+public import CoreLean.CubeAxialChar
+
+@[expose] public section
 
 /-! # `prop:cube-gauge`, CG9b-1: the chart of the mean under a transformation close to `id`
 
@@ -10,7 +14,7 @@ the transform by `g` are `g(z)e^{iY}g(z)^{−1} = e^{iAd_{g(z)}Y}`, and `‖Ad_{
 most doubles norms.
 The chart reads only the bonds of the block of the mean (`holG_local`, `expsG_local`), and the averages at the points of
 a determining block only the bonds of the block (`averaged_congr_on_determining_block`, `bm_mem_determining_block`).
-* `meanChart_of_goodAt`, `meanChart_gauge_of_goodAt`, `meanChart_congr`, `meanChart_block_congr`. -/
+* `chart_of_goodAt`, `meanChart_gauge_of_goodAt`, `meanChart_congr`, `meanChart_block_congr`. -/
 
 open Set
 open scoped Matrix.Norms.L2Operator
@@ -30,22 +34,17 @@ local notation "Level[" S "," j "]" => Site (nn (hS S) (SeqDom.mT S) (SeqDom.k S
 local notation "Cfg[" S "]" => Config N (SequenceAverages.N0 S)
 local notation "embedSite[" S "]" => up (hS S) (SeqDom.mT S) (SeqDom.k S)
 
-/-- A configuration with `GoodAt` at `z` is in the chart of the mean at `z`. -/
-theorem meanChart_of_goodAt {n : ℕ} [NeZero n] {V : Config N n} {z : Site n} {h : ℕ} (hV : GoodAt V z h) :
-    MeanTransportChartAt V z h := fun x i =>
-  ⟨hV.1 x i, (hV.expsG_le x i).trans (by norm_num)⟩
-
 /-- **The chart of the mean of a transform by a transformation which at most doubles norms at `z`.** -/
 theorem meanChart_gauge_of_goodAt {n : ℕ} [NeZero n] {V : Config N n} (g : Site n → GLN) {z : Site n} {h : ℕ}
     (hV : GoodAt V z h) (hg : ∀ X : Mat, ‖Ad (g z) X‖ ≤ 2 * ‖X‖) :
     MeanTransportChartAt (V.gauge g) z h := by
   rw [meanTransportChartAt_iff]
   intro x i
-  obtain ⟨Y, hY, hY512⟩ := (meanTransportChartAt_iff V z h).1 (meanChart_of_goodAt hV) x i
+  obtain ⟨Y, hY, hY512⟩ := (meanTransportChartAt_iff V z h).1 (CoreLean.SFCov.chart_of_goodAt hV) x i
   have hYs : ‖Y‖ ≤ 1 / 1024 := by
     have e : expsG V z h x i = Y := by
       rw [show expsG V z h x i = (1 / Complex.I : ℂ) • LogM (quotG V z h x i : Mat) from rfl, hY, expU_val,
-        LogM_exp (by rw [norm_I_smul']; linarith [log_two_gt_eighth]),
+        LogM_exp (by rw [CoreLean.norm_I_smul]; linarith [log_two_gt_eighth]),
         smul_smul, one_div, inv_mul_cancel₀ Complex.I_ne_zero, one_smul]
     rw [← e]
     exact hV.expsG_le x i

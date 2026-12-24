@@ -1,6 +1,10 @@
-import CoreLean.NearDerivCauchy
-import Mathlib.Analysis.Calculus.ContDiff.FaaDiBruno
-import Mathlib.Analysis.Analytic.IteratedFDeriv
+module
+
+public import CoreLean.NearDerivCauchy
+public import Mathlib.Analysis.Calculus.ContDiff.FaaDiBruno
+public import Mathlib.Analysis.Analytic.IteratedFDeriv
+
+@[expose] public section
 
 /-! # `prop:near-derivatives`(ii): the derivatives of the composition
 

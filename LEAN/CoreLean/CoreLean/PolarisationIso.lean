@@ -1,7 +1,11 @@
-import CoreLean.ZoneSumIso
-import CoreLean.PolarisationCoefficients
-import CoreLean.NearDerivIIIComplex
-import CoreLean.RegularTermsMono
+module
+
+public import CoreLean.ZoneSumIso
+public import CoreLean.PolarisationCoefficients
+public import CoreLean.NearDerivIIIComplex
+public import CoreLean.RegularTermsMono
+
+@[expose] public section
 
 /-! # `prop:polarisation`(ii): the polarisation is invariant under the isometries
 
@@ -42,7 +46,7 @@ theorem sum_levelPoint (S : SeqDom) {j : ℕ} (hj : j ≤ S.k) (f : Tor (ellT S.
     refine ⟨fun hz => ⟨crd S j z, levelPoint_crd S hj hz⟩, ?_⟩
     rintro ⟨y, rfl⟩
     exact levelPoint_mem_lattice S hj y
-  rw [hR, finsum_mem_range (SignedPerm.levelPoint_injective S hj), finsum_eq_sum_of_fintype]
+  rw [hR, finsum_mem_range (CoreLean.RetainedUnit.levelPoint_injective S hj), finsum_eq_sum_of_fintype]
 
 /-- The sign `ε_c` of a bond of the layers under the signed permutation `P`. -/
 def lbSign (P : SignedPerm) (T : SeqDom) (c : LBond T) : ℂ := if P.neg c.val.2.2 then -1 else 1

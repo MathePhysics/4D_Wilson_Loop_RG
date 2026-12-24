@@ -1,4 +1,8 @@
-import CoreLean.SA2b
+module
+
+public import CoreLean.SA2b
+
+@[expose] public section
 
 /-! # `lem:space-admissible`, SA2c: the boxes of the pairs of sites of `□̃^m` lie in `Z`
 

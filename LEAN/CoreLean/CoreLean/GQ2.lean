@@ -1,4 +1,8 @@
-import CoreLean.GQ1
+module
+
+public import CoreLean.GQ1
+
+@[expose] public section
 
 /-! # `lem:g-walks`: `𝒬¹_□` at the configurations small on `□̃⁹`
 

@@ -1,5 +1,9 @@
-import CoreLean.FT1
-import CoreLean.FarTerms
+module
+
+public import CoreLean.FT1
+public import CoreLean.FarTerms
+
+@[expose] public section
 
 /-! # `prop:far-terms`, FT2: the bound `eq:far-term`
 

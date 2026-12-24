@@ -1,4 +1,8 @@
-import CoreLean.SBW23
+module
+
+public import CoreLean.SBW23
+
+@[expose] public section
 
 /-! # `lem:scalar-block-inverse-walks`: `𝒬_□` on single data
 

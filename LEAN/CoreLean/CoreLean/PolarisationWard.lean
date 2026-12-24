@@ -8,8 +8,12 @@ kernel `Π_{μν}(x)` on `ℤ⁴` supported in a finite set `S`, with the moment
 `r = -id` the first moments vanish (`first_moments`), and with the invariance under the signed permutations
 `second_moments` gives the first line of `eq:polarisation-moments` (`polarisation_moments`).
 -/
-import CoreLean.PolarisationMoments
-import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
+module
+
+public import CoreLean.PolarisationMoments
+public import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
+
+@[expose] public section
 
 open Finset
 

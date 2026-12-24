@@ -1,5 +1,9 @@
-import CoreLean.SS6d
-import CoreLean.P3B14b
+module
+
+public import CoreLean.SS6d
+public import CoreLean.P3B14b
+
+@[expose] public section
 
 /-! # `prop:space-stability`(ii), SS6e: the units of the minimal sequence of `Z` far from `Zᶜ`
 

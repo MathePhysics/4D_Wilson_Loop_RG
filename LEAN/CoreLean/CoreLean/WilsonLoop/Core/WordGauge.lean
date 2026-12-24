@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.Core.FamilyInsertions
-import CoreLean.WilsonLoop.Core.InsertionCovariance
-import CoreLean.WilsonLoop.Core.LoopWordConj
+module
+
+public import CoreLean.WilsonLoop.Core.FamilyInsertions
+public import CoreLean.WilsonLoop.Core.InsertionCovariance
+public import CoreLean.WilsonLoop.Core.LoopWordConj
+
+@[expose] public section
 
 /-!
 # The word of a family is invariant under the conjugations at the sites

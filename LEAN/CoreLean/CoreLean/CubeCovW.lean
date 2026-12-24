@@ -1,5 +1,9 @@
-import CoreLean.CubeCovH
-import CoreLean.RetainedAdmissiblePairComplete
+module
+
+public import CoreLean.CubeCovH
+public import CoreLean.RetainedAdmissiblePairComplete
+
+@[expose] public section
 
 /-! # `prop:cube-gauge`, CG7c-d2: `w_{Ad_cB} = cw_Bc^{−1}` at the trivial pair, `c ∈ G^c`
 

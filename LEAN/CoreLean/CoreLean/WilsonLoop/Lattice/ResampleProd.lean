@@ -1,5 +1,9 @@
-import Mathlib.Probability.Kernel.Composition.IntegralCompProd
-import CoreLean.WilsonLoop.Lattice.ResampleComm
+module
+
+public import Mathlib.Probability.Kernel.Composition.IntegralCompProd
+public import CoreLean.WilsonLoop.Lattice.ResampleComm
+
+@[expose] public section
 
 /-!
 # The resampling of a gauge field on a family of disjoint sets of bonds

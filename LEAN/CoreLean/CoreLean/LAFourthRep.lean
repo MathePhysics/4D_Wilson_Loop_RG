@@ -1,8 +1,12 @@
-import CoreLean.LACritQuad
-import CoreLean.LAPairRepCongr
-import CoreLean.RemRowsLocal
-import CoreLean.DPA1
-import CoreLean.CubeAsm7
+module
+
+public import CoreLean.RemRowsLocal
+public import CoreLean.CubeAsm7
+public import CoreLean.DPA1
+public import CoreLean.LACritQuad
+public import CoreLean.LAPairRepCongr
+
+@[expose] public section
 
 /-! # The fourth term of the potential at the critical pairs of two real parts
 

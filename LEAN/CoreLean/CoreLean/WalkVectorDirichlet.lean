@@ -1,6 +1,10 @@
-import CoreLean.WalkVecFirstRem
-import CoreLean.WalkDirichletRemainder
-import CoreLean.WalkScalarDirichlet
+module
+
+public import CoreLean.WalkVecFirstRem
+public import CoreLean.WalkDirichletRemainder
+public import CoreLean.WalkScalarDirichlet
+
+@[expose] public section
 
 /-! The first vector remainder on the actual clipped Dirichlet cubes. -/
 

@@ -1,5 +1,9 @@
-import CoreLean.RAF34
-import CoreLean.RetainedUnitForm
+module
+
+public import CoreLean.RAF34
+public import CoreLean.RetainedUnitForm
+
+@[expose] public section
 
 /-! # The operators of the old sequence do not depend on the block size
 

@@ -1,5 +1,9 @@
-import CoreLean.NearIII
-import CoreLean.LCM4
+module
+
+public import CoreLean.NearIII
+public import CoreLean.LCM4
+
+@[expose] public section
 
 /-! # `prop:near-pairs`, the second entry
 
@@ -34,7 +38,7 @@ theorem second_size_of_interior_bound (S : SeqDom) (hG : G.LieInput) (βd : ℝ)
   have hl3 : 0 < sp S.L S.k j ^ 3 := by positivity
   set p := formValue S X (restrictForm S X J) with hp
   refine ⟨hc₀, 0, 0, p, ⟨fun _ _ _ _ _ => (G.lieCSubmodule hG).zero_mem, fun _ _ => (G.lieCSubmodule hG).zero_mem,
-    fun μ x hI => ?_, fun μ x _ => ?_, ?_, ?_, ?_, ?_, ?_⟩⟩
+    fun μ x hI => ?_, fun μ x _ => ?_, ?_, ?_, ?_, ?_, ?_, fun _ _ _ _ _ => neg_zero.symm⟩⟩
   · have hb : (μ, x) ∈ supportBondSet S (fineSet S X) := hI.1
     simp only [p, formValue, dite_eq_left hb, restrictForm]
     exact hJl μ x

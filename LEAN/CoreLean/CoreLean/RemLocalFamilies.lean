@@ -1,5 +1,9 @@
-import CoreLean.RemEf
-import CoreLean.RemPhiCube
+module
+
+public import CoreLean.RemEf
+public import CoreLean.RemPhiCube
+
+@[expose] public section
 
 /-! # The gauge-fixing and Jacobian terms of `lem:remainder-local`
 

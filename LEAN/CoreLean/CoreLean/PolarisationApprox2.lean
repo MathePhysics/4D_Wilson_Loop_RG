@@ -1,5 +1,9 @@
-import CoreLean.PolarisationApprox
-import CoreLean.PolarisationWard
+module
+
+public import CoreLean.PolarisationApprox
+public import CoreLean.PolarisationWard
+
+@[expose] public section
 
 /-! # `prop:polarisation`(iv): the algebra with approximate symmetries
 

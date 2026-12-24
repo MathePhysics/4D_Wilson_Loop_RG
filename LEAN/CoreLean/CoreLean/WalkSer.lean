@@ -1,5 +1,9 @@
-import CoreLean.WalkProductChain
-import CoreLean.WalkProdIdx
+module
+
+public import CoreLean.WalkProductChain
+public import CoreLean.WalkProdIdx
+
+@[expose] public section
 
 /-! # The series of a family of walk terms, as explicit objects
 

@@ -1,9 +1,10 @@
-import CoreLean.LAFourthGaugeRep
-import CoreLean.LAPairTwoStep
-import CoreLean.LAChartGaugeFacts
-import CoreLean.LAChartLie
-import CoreLean.LATransGauge
-import CoreLean.LAGFormGauge
+module
+
+public import CoreLean.LAChartGaugeFacts
+public import CoreLean.LAFourthGaugeRep
+public import CoreLean.LAPairTwoStep
+
+@[expose] public section
 
 /-! # The potential at representatives of a pair and of its gauge transform
 

@@ -1,5 +1,9 @@
-import CoreLean.LAVIl
-import CoreLean.MinSums5
+module
+
+public import CoreLean.MinSums5
+public import CoreLean.LAVIl
+
+@[expose] public section
 
 /-! # `prop:localised-action`(vi): the transformed pair satisfies (a)–(c)
 

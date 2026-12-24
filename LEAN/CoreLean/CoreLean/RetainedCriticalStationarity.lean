@@ -1,7 +1,11 @@
-import CoreLean.RetainedCriticalVariation
-import CoreLean.RetainedCriticalCharts
-import CoreLean.RetainedCriticalMoveBounds
-import CoreLean.RetainedAverageWeightedGeometry
+module
+
+public import CoreLean.RetainedCriticalVariation
+public import CoreLean.RetainedCriticalCharts
+public import CoreLean.RetainedCriticalMoveBounds
+public import CoreLean.RetainedAverageWeightedGeometry
+
+@[expose] public section
 
 /-! Real stationarity in the fixed-data chart, and the layer norm of Q. -/
 

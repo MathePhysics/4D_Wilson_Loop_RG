@@ -9,7 +9,11 @@ the functions on `S_□` with `‖F⁻¹[c, c']‖ ≤ (2/γ)e^{-θd(c₋, c'₋
 The proof is the core's: the compression keeps (a), the coercivity (b) (`compress_coercive`), and the bound (c)
 (`compress_opBound`), `-E` satisfies (c) by (i), and `lem:kernel-inverse` applies on `S_□`.
 -/
-import CoreLean.KernelInverse
+module
+
+public import CoreLean.KernelInverse
+
+@[expose] public section
 
 open Real
 

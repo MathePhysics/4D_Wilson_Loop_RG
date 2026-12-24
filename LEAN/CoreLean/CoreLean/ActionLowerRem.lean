@@ -1,5 +1,9 @@
-import CoreLean.ActionLowerSmall
-import CoreLean.RemainderLink
+module
+
+public import CoreLean.ActionLowerSmall
+public import CoreLean.RemainderLink
+
+@[expose] public section
 
 /-! # The constraint of the logarithm of the configuration of the chart
 

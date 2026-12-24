@@ -1,4 +1,8 @@
-import CoreLean.WalkFamilies
+module
+
+public import CoreLean.WalkFamilies
+
+@[expose] public section
 
 /-! # Families of walk terms with one cube
 

@@ -7,12 +7,16 @@ triangle inequality; the weighted distance on the determining set `𝐁` is such
 `lem:distance`(i). The chain sum `Σ_{y_1, …, y_{n-1}} Π_{i=1}^n e^{-δ d(y_{i-1}, y_i)}` is the
 entry `(K^n)(y_0, y_n)` of the `n`-th power of the matrix `K(y, y') = e^{-δ d(y, y')}`.
 -/
-import Mathlib.Analysis.SpecialFunctions.Exp
-import Mathlib.Data.Matrix.Mul
-import Mathlib.Tactic.Ring
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.GCongr
-import Mathlib.Tactic.NormNum
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Exp
+public import Mathlib.Data.Matrix.Mul
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.GCongr
+public import Mathlib.Tactic.NormNum
+
+@[expose] public section
 
 open Matrix
 

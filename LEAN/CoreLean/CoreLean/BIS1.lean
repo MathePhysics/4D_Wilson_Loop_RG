@@ -1,4 +1,8 @@
-import CoreLean.LB2
+module
+
+public import CoreLean.LB2
+
+@[expose] public section
 
 
 /-! # `lem:block-inverse-walks`(iv) with the support of the outputs
@@ -79,7 +83,7 @@ theorem block_inverse_iv_supp (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (
     refine ⟨Set.subset_univ _, fun c hc => ?_⟩
     simp only [Ssq, biSsq] at hc
     split_ifs at hc with hq
-    · exact enl_mono' sq (by omega) (mem_sBonds_sq0_univ.mp hc)
+    · exact CoreLean.WalkFamilies.enl_mono sq (by omega) (mem_sBonds_sq0_univ.mp hc)
     · exact absurd hc (Set.notMem_empty c)
   have hbar01 : ∀ sq c, 0 ≤ hbar sq c ∧ hbar sq c ≤ 1 ∧ (c ∉ Ssq sq → hbar sq c = 0) := fun sq c => by
     have h := (toDomainsDirichlet S hM hR hD).pu_mem sq (WalkBridge.lift S (cm c))
@@ -88,12 +92,12 @@ theorem block_inverse_iv_supp (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (
     simp only [Ssq, biSsq] at hc
     split_ifs at hc with hq
     · exact hWDir_zero_of_not_mem0 hD (fun h0 => hc (mem_sBonds_sq0_univ.mpr h0))
-    · exact hWDir_zero_of_not_InD hD hq _
+    · exact CoreLean.WalkFamilies.hWDir_eq_zero hD hq _
   have hsum : ∀ c ∈ (Set.univ : Set (LBond S)), ∑ sq ∈ Finset.univ.filter
       (fun sq => (toDomainsDirichlet S hM hR hD).InD sq), hbar sq c ^ 2 = 1 := fun c _ => by
     rw [Finset.sum_filter_of_ne (fun sq _ h => by
       by_contra hq
-      exact h (by simp only [hbar, biHbar, hWDir_zero_of_not_InD hD hq]; ring))]
+      exact h (by simp only [hbar, biHbar, CoreLean.WalkFamilies.hWDir_eq_zero hD hq]; ring))]
     exact hWDir_sum S hM hR hD (Set.mem_univ _)
   have hLip : ∀ sq c c', |hbar sq c - hbar sq c'| ≤
       (Cpu S.L * (S.L : ℝ) ^ 2) * S.L * S.dF (cm c) (cm c') / (S.L : ℝ) ^ S.mM :=

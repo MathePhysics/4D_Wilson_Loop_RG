@@ -7,9 +7,13 @@ constraint term `C_q` (`comm_constraint_bound`, with the kernel bound `K` of `Q_
 
 * `Kterm_site`.
 -/
-import CoreLean.WalkVecKSite
-import CoreLean.WalkVecCurvSite
-import CoreLean.WalkVecConstr
+module
+
+public import CoreLean.WalkVecKSite
+public import CoreLean.WalkVecCurvSite
+public import CoreLean.WalkVecConstr
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator
@@ -58,22 +62,19 @@ theorem Kterm_site (T : SeqDom) [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) 
         N * ‖aa‖ * ((SequenceAverages.a0 T) ^ 2)⁻¹ *
           ∑ q ∈ (QB T).filter (fun q => (x, μ) ∈ Bq T q.1 q.2.1 q.2.2),
             ((T.L : ℝ) ^ q.1) ^ 2 * (((T.L : ℝ) ^ q.1) ^ 4)⁻¹ * (16 * K ^ 2 * η q * Mq) := by
+  have hm₂ : 0 ≤ m₂ :=
+    nonneg_of_mul_nonneg_right ((abs_nonneg _).trans (h2 true 0 true 0)) (pow_pos ha 2)
   have hBc : ∀ (b₁ : Bool) κ₁ (b₂ : Bool) κ₂ k,
       ‖commDD (a : ℂ) (sD b₁ U κ₁) (sD b₂ U κ₂) (fun z => ((h z : ℝ) : ℂ)) (v k) x‖ ≤
         8 * m * (2 * G') + m₂ * Mx := fun b₁ κ₁ b₂ κ₂ k =>
     (commDD_site T U h (v k) x b₁ κ₁ b₂ κ₂ ha hm hlink h1 (h2 b₁ κ₁ b₂ κ₂) (hGd k)).trans
-      (by have hm₂ : 0 ≤ m₂ := by
-            have := h2 true 0 true 0
-            have h0 := abs_nonneg (h (x + sh true 0 + sh true 0) - h (x + sh true 0) - h (x + sh true 0) + h x)
-            have ha2 : 0 < a ^ 2 := by positivity
-            nlinarith
-          gcongr; exact hMx k)
-  refine Kvec_bound (a : ℂ) hG U (SequenceAverages.constraintOp T (fun _ => True) (fun W => LogM (W : Mat)) U aa)
+      (add_le_add le_rfl (mul_le_mul_of_nonneg_left (hMx k) hm₂))
+  have ha' : (a : ℂ) ≠ 0 := Complex.ofReal_ne_zero.2 ha.ne'
+  have hC := curv_site hG ha' hn U (fun z => ((h z : ℝ) : ℂ)) v μ x hm hω hP
+    (fun μ' ν' y _ _ Z => ⟨(hlink μ' y Z).1, (hlink ν' y Z).1⟩) hhp hAp
+  exact Kvec_bound (a : ℂ) hG U (SequenceAverages.constraintOp T (fun _ => True) (fun W => LogM (W : Mat)) U aa)
     (fun z => ((h z : ℝ) : ℂ)) v μ x (fun ν _ => ⟨hBc false ν true ν μ, hBc false ν true μ ν⟩)
-    (fun ν => hBc true μ false ν ν) ?_ ?_
-  · exact curv_site hG (Complex.ofReal_ne_zero.2 ha.ne') hn U _ v μ x hm hω hP
-      (fun μ' ν' y hlt hc Z => ⟨(hlink μ' y Z).1, (hlink ν' y Z).1⟩) hhp hAp
-  · exact comm_constraint_bound T U aa h v μ x hK hMq η hQ hη hAq
+    (fun ν => hBc true μ false ν ν) hC (comm_constraint_bound T U aa h v μ x hK hMq η hQ hη hAq)
 
 end WalkLocal
 end CoreLean

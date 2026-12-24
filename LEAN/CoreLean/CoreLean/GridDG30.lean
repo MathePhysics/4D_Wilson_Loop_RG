@@ -1,6 +1,10 @@
-import CoreLean.GridDG29
-import CoreLean.NearCubeGeom
-import CoreLean.LPV1a
+module
+
+public import CoreLean.NearCubeGeom
+public import CoreLean.LPV1a
+public import CoreLean.GridDG1
+
+@[expose] public section
 
 /-! # `lem:derived-grid-maps`, DG12b: the cubes of `Z^{∼-n}` by a ball of fine sites
 
@@ -80,7 +84,7 @@ theorem cells_sub_iff_ball {hZ : ℕ} {C : Set Torus}
         cubesOf S (((2 * hZ + 1 : ℕ) : ℝ) * SequenceAverages.a0 S) C) ↔
       ∀ y, Blocks.dinf y (crd S 0 c) ≤ (2 * hZ + 1) * n + hZ →
         S.ef y ∈ cubesOf S (((2 * hZ + 1 : ℕ) : ℝ) * SequenceAverages.a0 S) C := by
-  have ha := a0_pos' S
+  have ha := CoreLean.SequenceAverages.a0_pos S
   set s : ℝ := ((2 * hZ + 1 : ℕ) : ℝ) * SequenceAverages.a0 S with hs_def
   have hs : 0 < s := by positivity
   constructor

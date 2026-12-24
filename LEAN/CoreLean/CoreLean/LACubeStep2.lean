@@ -1,7 +1,12 @@
-import CoreLean.LACubeStep1
-import CoreLean.LACubeTheta
-import CoreLean.LACubeU
-import CoreLean.CubeFactor
+module
+
+public import CoreLean.CubeFactor
+public import CoreLean.LACubeStep1
+public import CoreLean.LACubeW
+public import CoreLean.LAChain1
+public import CoreLean.LACubeTheta
+
+@[expose] public section
 
 /-! # The gauges and the transformation of corresponding cubes of the step
 
@@ -79,6 +84,8 @@ lemma cubeR_chain : ∀ j < G.n + 1, (((2 * SequenceAverages.hS G.T + 1) ^ (j + 
       cubeR (SequenceAverages.hS G.T) G.n := by
     rw [hR]; omega
   exact_mod_cast key
+
+variable [G.DirFixed]
 
 variable (hmM : G.S'.mM = G.S.mM)
   (hvd : G.τ.isId = false → ∀ μ, ((G.S.L ^ (G.S.mM + G.n) : ℕ) : ℤ) ∣ G.τ.v μ)
@@ -178,9 +185,9 @@ theorem cubeStep_theta {α₀ α₁ : ℝ} {xb : Site (SequenceAverages.N0 G.S)}
   have hT := G.blockChainTransport_map G.hjk hjk' Q.mc_le hmcS (cube0 G.S G.n k)
     (cube0 G.S' G.n (imgIdx hmM hvd hdN hdN' k hkX)) Q.m₁_le hΩ hΩX (by omega) (pairConfig G.S q)
     (pairConfig G.S' q') x (cubeR (SequenceAverages.hS G.T) G.n)
-    (fun w hw => ⟨cube0_box k hd x hx w hw, fun ν => hU _ (cube0_box k hd x hx w hw) ν⟩)
+    (fun w hw => ⟨cube0_box k hd x hx w hw, fun ν => by rw [G.σ_fix ν]; exact hU _ (cube0_box k hd x hx w hw) ν⟩)
     (by have := cubeR_top (G := G) (G.n + 1) le_rfl; have := Int.natCast_nonneg (fdRad (SequenceAverages.hS G.T) (G.n + 1) 0); omega)
-    cubeR_chain hRN hRN'
+    cubeR_chain hRN hRN' (Or.inl DirFixed.σ_eq)
   exact G.cubeTheta_map_of g g' q q' U U' A' A'' hw hT
 
 end WGrid

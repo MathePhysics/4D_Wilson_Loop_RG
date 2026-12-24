@@ -1,5 +1,9 @@
-import CoreLean.UnitInverseWalksT
-import CoreLean.BlockExtensionFinal
+module
+
+public import CoreLean.UnitInverseWalksT
+public import CoreLean.BlockExtensionFinal
+
+@[expose] public section
 
 /-! # `lem:unit-inverse-walks`(i), the extension: the pairs `(e^{ia₀t𝐁}, 0)`
 

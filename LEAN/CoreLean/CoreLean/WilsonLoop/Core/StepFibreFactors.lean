@@ -1,7 +1,11 @@
-import CoreLean.WilsonLoop.Core.StepInnerGaussian
-import CoreLean.WilsonLoop.Core.StepTestsPass
-import CoreLean.WilsonLoop.Core.StepFieldLocality
-import CoreLean.WilsonLoop.Core.StepFibre
+module
+
+public import CoreLean.WilsonLoop.Core.StepInnerGaussian
+public import CoreLean.WilsonLoop.Core.StepTestsPass
+public import CoreLean.WilsonLoop.Core.StepFieldLocality
+public import CoreLean.WilsonLoop.Core.StepFibre
+
+@[expose] public section
 
 /-!
 # The factors of the integrand of a step at a fibre — `lem:step-term`, "The Gaussian weight"

@@ -10,7 +10,11 @@ symmetric, `P` and `P_□` are symmetric, and `K(h)^T = -K(h)` …; hence
   `h_□G_□(-K(h_□) + h_□DPD^* - DP_□D^*h_□)`, with `K(h) = hA_s - A_sh`;
 * `RG_adj`: the transpose of `R_G = Σ_□V_□` is `Σ_□V_□^T`.
 -/
-import CoreLean.WalkIdentities
+module
+
+public import CoreLean.WalkIdentities
+
+@[expose] public section
 
 open Finset
 

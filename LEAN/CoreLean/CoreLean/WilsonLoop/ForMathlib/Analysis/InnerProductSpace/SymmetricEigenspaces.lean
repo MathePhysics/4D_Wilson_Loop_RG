@@ -1,5 +1,9 @@
-import Mathlib.Analysis.InnerProductSpace.Spectrum
-import Mathlib.LinearAlgebra.BilinearForm.Properties
+module
+
+public import Mathlib.Analysis.InnerProductSpace.Spectrum
+public import Mathlib.LinearAlgebra.BilinearForm.Properties
+
+@[expose] public section
 
 /-!
 # Symmetric operators are determined by the orthogonality of their eigenspaces

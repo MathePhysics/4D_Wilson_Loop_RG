@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Irreducible
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Irreducible
+
+@[expose] public section
 
 /-!
 # Transport of a representation along a linear equivalence

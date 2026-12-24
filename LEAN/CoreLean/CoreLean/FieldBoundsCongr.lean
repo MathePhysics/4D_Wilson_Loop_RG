@@ -1,5 +1,9 @@
-import CoreLean.DT2
-import CoreLean.NearDerivDecay
+module
+
+public import CoreLean.DT2
+public import CoreLean.NearDerivDecay
+
+@[expose] public section
 
 /-! # The bounds of a field on a domain read the field on the bonds of the domain
 

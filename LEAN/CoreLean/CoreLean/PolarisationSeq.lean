@@ -1,4 +1,8 @@
-import CoreLean.NearDerivBase
+module
+
+public import CoreLean.NearDerivBase
+
+@[expose] public section
 
 /-! # `def:polarisation`: the sequence with `Ω₁ = ⋯ = Ω_j = 𝕋`
 

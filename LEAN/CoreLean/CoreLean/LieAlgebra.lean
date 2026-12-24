@@ -14,9 +14,13 @@ which is the core's "compact, hence closed"; with it every theorem of the formal
 `G.LieInput` holds without that assumption. The rest of `lem:lie-algebra` is derived from `LieInput` in
 `Algebra.lean` (`commutator_mem_lieC`, `conjTranspose_mem_lieC`, `lie_inter_I_lie`).
 -/
-import Mathlib.Analysis.Complex.ExponentialBounds
-import CoreLean.Algebra
-import CoreLean.ProductExp
+module
+
+public import Mathlib.Analysis.Complex.ExponentialBounds
+public import CoreLean.Algebra
+public import CoreLean.ProductExp
+
+@[expose] public section
 
 open NormedSpace Filter
 open scoped Matrix.Norms.L2Operator Topology
@@ -197,8 +201,6 @@ lemma mats_pow {M : Mat} (hM : M ∈ G.mats) (n : ℕ) : M ^ n ∈ G.mats := by
   | zero => exact ⟨1, G.carrier.one_mem, by simp⟩
   | succ n ih => rw [pow_succ]; exact mats_mul ih hM
 
-lemma norm_one_le : ‖(1 : Mat)‖ ≤ 1 := norm_one_mat_le
-
 /-- `e^{(it/n)A} ∈ G` for `A ∈ 𝔤`, in the form used for the product formula. -/
 lemma exp_div_mem {A : Mat} (hA : A ∈ G.lie) (t : ℝ) (n : ℕ) :
     exp ((n : ℂ)⁻¹ • ((Complex.I * t) • A)) ∈ G.mats := by
@@ -212,7 +214,7 @@ theorem add_mem_lie (hG : IsClosed G.mats) {A B : Mat} (hA : A ∈ G.lie) (hB : 
     A + B ∈ G.lie := by
   refine ⟨by rw [Matrix.conjTranspose_add, hA.1, hB.1], fun t => ?_⟩
   rw [← exp_mem_mats_iff, smul_add]
-  refine hG.mem_of_tendsto (lie_product norm_one_le _ _) (Eventually.of_forall fun n => ?_)
+  refine hG.mem_of_tendsto (lie_product CoreLean.norm_one_mat_le _ _) (Eventually.of_forall fun n => ?_)
   exact mats_pow (mats_mul (exp_div_mem hA t n) (exp_div_mem hB t n)) n
 
 /-- `𝔤` is closed. -/
@@ -223,22 +225,13 @@ theorem isClosed_lie (hG : IsClosed G.mats) : IsClosed G.lie := by
       Set.mem_preimage, exp_mem_mats_iff]
   rw [e]
   refine IsClosed.inter (isClosed_eq (continuous_id.matrix_conjTranspose) continuous_id) ?_
-  exact isClosed_iInter fun t => hG.preimage ((continuous_exp_of_one norm_one_le).comp (continuous_const_smul _))
+  exact isClosed_iInter fun t => hG.preimage ((continuous_exp_of_one CoreLean.norm_one_mat_le).comp (continuous_const_smul _))
 
 lemma inv_val_eq_star {U : GLN} (hU : U ∈ G.carrier) : ((U⁻¹ : GLN) : Mat) = star (U : Mat) := by
   have h := G.unitary U hU
   rw [Matrix.mem_unitaryGroup_iff] at h
   calc ((U⁻¹ : GLN) : Mat) = ((U⁻¹ : GLN) : Mat) * ((U : Mat) * star (U : Mat)) := by rw [h, mul_one]
     _ = star (U : Mat) := by rw [← mul_assoc, Units.inv_mul, one_mul]
-
-/-- `Ad_W B ∈ 𝔤` for `W ∈ G` and `B ∈ 𝔤`. -/
-lemma Ad_mem_lie' {W : GLN} (hW : W ∈ G.carrier) {B : Mat} (hB : B ∈ G.lie) : Ad W B ∈ G.lie := by
-  refine ⟨?_, fun s => ?_⟩
-  · unfold Ad
-    rw [inv_val_eq_star hW, Matrix.conjTranspose_mul, Matrix.conjTranspose_mul, hB.1]
-    simp only [Matrix.star_eq_conjTranspose, Matrix.conjTranspose_conjTranspose, mul_assoc]
-  · rw [← Ad_smul, ← expU_conj]
-    exact G.carrier.mul_mem (G.carrier.mul_mem hW (hB.2 s)) (G.carrier.inv_mem hW)
 
 /-- `i[A, B] ∈ 𝔤` for `A, B ∈ 𝔤`. -/
 theorem bracket_mem_lie (hG : IsClosed G.mats) {A B : Mat} (hA : A ∈ G.lie) (hB : B ∈ G.lie) :
@@ -276,7 +269,7 @@ theorem bracket_mem_lie (hG : IsClosed G.mats) {A B : Mat} (hA : A ∈ G.lie) (h
   rw [hft, hf0, ← Complex.coe_smul]
   refine G.smul_mem_lie ?_ _
   rw [sub_eq_add_neg]
-  exact add_mem_lie hG (Ad_mem_lie' hW hB) (G.neg_mem_lie hB)
+  exact add_mem_lie hG (CoreLean.GaugeGroup.Ad_mem_lie hW hB) (G.neg_mem_lie hB)
 
 /-- `lem:lie-algebra`, the first sentence: for a gauge group whose matrices form a closed set,
 `𝔤` is a real linear subspace closed under `(A, B) ↦ i[A, B]`. -/

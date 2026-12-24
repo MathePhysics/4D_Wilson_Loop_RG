@@ -1,7 +1,11 @@
-import CoreLean.RetainedSupportCriticalCovariance
-import CoreLean.RetainedLandauGaugeRegularity
-import CoreLean.RetainedVariationalDataCovariance
-import CoreLean.RetainedAdmissiblePairComplete
+module
+
+public import CoreLean.RetainedSupportCriticalCovariance
+public import CoreLean.RetainedLandauGaugeRegularity
+public import CoreLean.RetainedVariationalDataCovariance
+public import CoreLean.RetainedAdmissiblePairComplete
+
+@[expose] public section
 
 /-! Gauge covariance of the physical regular fibre on a support. -/
 
@@ -37,7 +41,7 @@ theorem SupportedRegularData.gauge {W : Set Fine[S]} {V : LBond S → Matˣ} {ε
   rw [Ad_sub_one, GaugeGroup.hs_Ad (hu _)]
   exact hV j μ ν x hp hw
 
-private theorem gauge_supported_fibre (W : Set Fine[S]) (hW : SupportCollar S W)
+theorem gauge_supported_fibre (W : Set Fine[S]) (hW : SupportCollar S W)
     (hRM : 2 * S.L ≤ S.R * S.L ^ S.mM) (u : Fine[S] → Matˣ) (V₀ : LBond S → Matˣ)
     (U : SupportedConfig S W N) (hU : U ∈ SupportedDataFibre S W V₀) :
     gaugeSupportedConfig S W u U ∈ SupportedDataFibre S W (gaugeLayerData S V₀ u) := by

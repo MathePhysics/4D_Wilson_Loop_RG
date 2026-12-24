@@ -8,11 +8,15 @@ a compact connected Lie subgroup of `U(N)`, which is not used here. The first se
 `lem:lie-algebra` (`𝔤` is a real linear subspace with `i[A, B] ∈ 𝔤`) is stated in the core without
 a proof; it is the named input `GaugeGroup.LieInput`, and the rest of the lemma is derived from it.
 -/
-import Mathlib.RingTheory.Flat.TorsionFree
-import Mathlib.RingTheory.TotallySplit
-import Mathlib.Analysis.Complex.Polynomial.Basic
-import Mathlib.RingTheory.SimpleRing.Principal
-import CoreLean.Hadamard
+module
+
+public import Mathlib.RingTheory.Flat.TorsionFree
+public import Mathlib.RingTheory.TotallySplit
+public import Mathlib.Analysis.Complex.Polynomial.Basic
+public import Mathlib.RingTheory.SimpleRing.Principal
+public import CoreLean.Hadamard
+
+@[expose] public section
 
 open Matrix Complex
 

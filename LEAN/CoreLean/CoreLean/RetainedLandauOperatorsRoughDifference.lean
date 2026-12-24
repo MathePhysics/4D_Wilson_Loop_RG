@@ -1,5 +1,9 @@
-import CoreLean.RetainedLandauOperatorsWeightedPair
-import CoreLean.RetainedLandauOperatorsRoughResolvent
+module
+
+public import CoreLean.RetainedLandauOperatorsWeightedPair
+public import CoreLean.RetainedLandauOperatorsRoughResolvent
+
+@[expose] public section
 
 /-! The correction differences on the full weighted field space. -/
 

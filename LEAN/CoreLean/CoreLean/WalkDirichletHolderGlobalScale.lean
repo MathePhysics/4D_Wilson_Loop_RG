@@ -1,5 +1,9 @@
-import CoreLean.HolderNorm
-import CoreLean.DivergenceConversion
+module
+
+public import CoreLean.HolderNorm
+public import CoreLean.DivergenceConversion
+
+@[expose] public section
 
 /-! Transfer a local background-field Hölder bound to the final scale. -/
 

@@ -1,5 +1,9 @@
-import Mathlib.Algebra.BigOperators.Group.List.Basic
-import Mathlib.Data.List.Rotate
+module
+
+public import Mathlib.Algebra.BigOperators.Group.List.Basic
+public import Mathlib.Data.List.Rotate
+
+@[expose] public section
 
 /-!
 # The cyclic turns of a list

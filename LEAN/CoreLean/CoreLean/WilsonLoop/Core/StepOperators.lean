@@ -1,7 +1,11 @@
-import CoreLean.RetainedLandauOperatorsWardCoefficients
-import CoreLean.SequenceSymmetry
-import CoreLean.WilsonLoop.Core.HessianDifferenceForm
-import CoreLean.WilsonLoop.Core.CompressedDrazin
+module
+
+public import CoreLean.RetainedLandauOperatorsWardCoefficients
+public import CoreLean.SequenceSymmetry
+public import CoreLean.WilsonLoop.Core.HessianDifferenceForm
+public import CoreLean.WilsonLoop.Core.CompressedDrazin
+
+@[expose] public section
 
 /-!
 # The operators of a step with an independent current

@@ -1,6 +1,11 @@
-import CoreLean.LANormTransport
-import CoreLean.LAOpParamTransport
-import CoreLean.ParamFieldP
+module
+
+public import CoreLean.ParamFieldP
+public import CoreLean.LAFieldCongrLocal
+public import CoreLean.LASpaceTransport
+public import CoreLean.LAOpParamTransport
+
+@[expose] public section
 
 /-! # The operators of the triple with parameters under a grid map
 
@@ -37,8 +42,8 @@ def transportF1L (Y : Set (Site (SequenceAverages.N0 G.T))) :
     Form1 N (SequenceAverages.N0 G.T) →L[ℂ] Form1 N (SequenceAverages.N0 G.T') :=
   LinearMap.toContinuousLinearMap
     { toFun := G.τ.transportF1 Y
-      map_add' := fun A B => funext fun μ => (G.τ.transportL Y).map_add (A μ) (B μ)
-      map_smul' := fun c A => funext fun μ => (G.τ.transportL Y).map_smul c (A μ) }
+      map_add' := fun A B => funext fun μ => (G.τ.transportL Y).map_add (A (G.τ.σ.symm μ)) (B (G.τ.σ.symm μ))
+      map_smul' := fun c A => funext fun μ => (G.τ.transportL Y).map_smul c (A (G.τ.σ.symm μ)) }
 
 lemma transportF1L_apply (Y : Set (Site (SequenceAverages.N0 G.T))) (A : Form1 N (SequenceAverages.N0 G.T)) :
     G.transportF1L Y A = G.τ.transportF1 Y A := rfl
@@ -90,13 +95,13 @@ lemma transportF1_supp (hZX : G.T.ef ⁻¹' Z ⊆ G.X) (B : Form1 N (SequenceAve
     G.τ.transportF1 G.X B = G.τ.transportF1 (G.T.ef ⁻¹' Z) B := by
   classical
   funext μ y
-  show G.τ.transportL G.X (B μ) y = G.τ.transportL (G.T.ef ⁻¹' Z) (B μ) y
+  show G.τ.transportL G.X (B (G.τ.σ.symm μ)) y = G.τ.transportL (G.T.ef ⁻¹' Z) (B (G.τ.σ.symm μ)) y
   by_cases hex : ∃ x, x ∈ G.X ∩ G.X ∧ G.τ.map x = y
   · obtain ⟨x, ⟨hxX, -⟩, rfl⟩ := hex
     rw [G.τ.transportL_map_mem _ hxX hxX]
     by_cases hxZ : x ∈ G.T.ef ⁻¹' Z
     · rw [G.τ.transportL_map_mem _ hxX hxZ]
-    · rw [G.τ.transportL_map_nmem _ hxX hxZ, hB μ x hxZ]
+    · rw [G.τ.transportL_map_nmem _ hxX hxZ, hB _ x hxZ]
   · rw [G.τ.transportL_nmem _ hex, G.τ.transportL_nmem]
     rintro ⟨x, ⟨-, hxX⟩, hxy⟩
     exact hex ⟨x, ⟨hxX, hxX⟩, hxy⟩
@@ -174,7 +179,7 @@ theorem opParam_rows_transport (hZX : G.T.ef ⁻¹' Z ⊆ G.X) (hZZ : G.τ.map '
       walkParam m' n' Yc' s' w' = walkParam m n' Yc s w)
     (Φ : Quad G.T N) (Φ' : Quad G.T' N)
     (hadm : ∀ ι, walkParam m n' Yc s (ω ι) ≠ 0 → WalkFamilies.Admissible hD RW 𝔔 (ω ι).X Φ)
-    (hEq : ∀ ι, walkParam m n' Yc s (ω ι) ≠ 0 → Φ'.EqOn (G.τ.transportQuad (ω ι).X Φ) (G.τ.map '' (ω ι).X))
+    (hEq : ∀ ι, walkParam m n' Yc s (ω ι) ≠ 0 → G.τ.QuadCorr (ω ι).X Φ Φ')
     (ν : retainedTripleSetRows (S := G.T) Z → Matrix (Fin N) (Fin N) ℂ)
     (hsum : Summable fun ι => walkParam m n' Yc s (ω ι) • K ι Φ (extRows Z ν))
     (hval : ∀ μ x, x ∉ G.T.ef ⁻¹' Z → opParam m n' Yc ω K s Φ (extRows Z ν) μ x = 0) :
@@ -205,7 +210,7 @@ theorem opParam_src_transport (hG : GG.LieInput) (hZX : G.T.ef ⁻¹' Z ⊆ G.X)
       walkParam m' n' Yc' s' w' = walkParam m n' Yc s w)
     (Φ : Quad G.T N) (Φ' : Quad G.T' N)
     (hadm : ∀ ι, walkParam m n' Yc s (ω ι) ≠ 0 → WalkFamilies.Admissible hD RW 𝔔 (ω ι).X Φ)
-    (hEq : ∀ ι, walkParam m n' Yc s (ω ι) ≠ 0 → Φ'.EqOn (G.τ.transportQuad (ω ι).X Φ) (G.τ.map '' (ω ι).X))
+    (hEq : ∀ ι, walkParam m n' Yc s (ω ι) ≠ 0 → G.τ.QuadCorr (ω ι).X Φ Φ')
     (g : retainedTripleFineSpace (S := G.T) hG Z)
     (hsum : Summable fun ι => walkParam m n' Yc s (ω ι) • K ι Φ (0, 0, g.val))
     (hval : ∀ μ x, x ∉ G.T.ef ⁻¹' Z → opParam m n' Yc ω K s Φ (0, 0, g.val) μ x = 0) :

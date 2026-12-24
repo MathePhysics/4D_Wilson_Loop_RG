@@ -7,7 +7,11 @@ the support of `h_□`), with the points within the distance `2` of the support 
 
 * `S_level_L2g`: the bound `Σ_{z ∈ P} Ke^{-δd(y, z)}ν_z` for `μ` with `‖μ‖_{2,Δ(z)} ≤ ν_z` on `P`.
 -/
-import CoreLean.WalkUnitsL2S
+module
+
+public import CoreLean.WalkUnitsL2S
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

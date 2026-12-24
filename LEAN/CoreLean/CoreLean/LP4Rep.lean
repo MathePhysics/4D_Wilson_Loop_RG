@@ -1,4 +1,8 @@
-import CoreLean.LP4z
+module
+
+public import CoreLean.LP4z
+
+@[expose] public section
 
 /-! # `lem:layer-pair`(iv), LP4Rep: the representative of `𝔘^c_l(□₀)`
 

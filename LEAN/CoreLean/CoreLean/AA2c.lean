@@ -1,5 +1,9 @@
-import CoreLean.AA2b
-import CoreLean.SA1d
+module
+
+public import CoreLean.AA2b
+public import CoreLean.SA1d
+
+@[expose] public section
 
 /-! # `lem:argument-admissible`(ii), AA2c: the cover box of a cube
 

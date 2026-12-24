@@ -1,6 +1,10 @@
-import CoreLean.RetainedBlockAverageTransports
-import CoreLean.RetainedBlockAverageExtension
-import CoreLean.SFCovDischarge
+module
+
+public import CoreLean.RetainedBlockAverageTransports
+public import CoreLean.RetainedBlockAverageExtension
+public import CoreLean.SFCovDischarge
+
+@[expose] public section
 
 /-! Locality of the ordered transport through a single block. -/
 
@@ -83,7 +87,7 @@ private theorem singleLevel_box_bond {h n l t : ℕ} [NeZero t] (ht : 4 * h + 4 
       singleLevel h n l (x' + Lz h ^ l • Pi.single j 1) ∧ z = img h y l x' := by
   obtain ⟨hm, hm'⟩ := box_bond ht hz
   let v := rep (img h y l x) h z
-  have hxl := lat_succ_le hx
+  have hxl := CoreLean.AxialStraightLattice.lat_le hx
   refine ⟨x + Lz h ^ l • v, lat_add_smul hxl v, singleLevel_bond_child h₀ h₁ hm, ?_, ?_⟩
   · rw [add_assoc, ← smul_add]
     exact singleLevel_bond_child h₀ h₁ hm'
@@ -139,7 +143,7 @@ private theorem WB_eq_of_singleLevel (h m k n : ℕ) (hT : ∀ l, 4 * h + 4 ≤ 
   | zero => intros; rfl
   | succ l ih =>
     intro hl x hx hxB p
-    have hxl := lat_succ_le hx
+    have hxl := CoreLean.AxialStraightLattice.lat_le hx
     have htrans : trans (V l) (img h (b l) l x) h (p 0) =
         trans (V' l) (img h (b l) l x) h (p 0) := by
       refine RelativeAverage.trans_local ((by omega : 4 * h + 2 ≤ 4 * h + 4).trans (hT l)) ?_ (p 0)

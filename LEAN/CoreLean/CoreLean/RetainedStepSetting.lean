@@ -1,6 +1,10 @@
-import CoreLean.RetainedUnitAverage
-import CoreLean.RetainedGaugedBound
-import CoreLean.RetainedVariationalProblem
+module
+
+public import CoreLean.RetainedUnitAverage
+public import CoreLean.RetainedGaugedBound
+public import CoreLean.RetainedVariationalProblem
+
+@[expose] public section
 
 /-!
 # The setting of a step, the average on the unit lattice, and a setting of the coordinates

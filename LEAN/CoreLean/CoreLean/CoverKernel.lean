@@ -1,4 +1,8 @@
-import CoreLean.CoverCoeff
+module
+
+public import CoreLean.CoverCoeff
+
+@[expose] public section
 
 /-! # The kernels of the two polarisations
 

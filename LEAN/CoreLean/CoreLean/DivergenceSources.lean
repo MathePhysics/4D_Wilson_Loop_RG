@@ -4,7 +4,11 @@
 `D_{𝐔,μ}ψ = D^*_{𝐔,μ}φ_μ` with `φ_μ(x) = -Ad_{𝐔(x, x + a₀e_μ)}ψ(x + a₀e_μ)` (`divergence_identity`), because the
 transport back along a bond undoes the transport forward.
 -/
-import CoreLean.InteriorSetup
+module
+
+public import CoreLean.InteriorSetup
+
+@[expose] public section
 
 open Matrix NormedSpace
 

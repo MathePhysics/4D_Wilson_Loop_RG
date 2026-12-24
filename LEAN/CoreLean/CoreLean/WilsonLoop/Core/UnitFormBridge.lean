@@ -1,9 +1,13 @@
-import CoreLean.RetainedGaugeTruncation
-import CoreLean.WilsonLoop.Core.PairDirichletAverages
-import CoreLean.WilsonLoop.Core.RetainedUnitFormTorus
-import CoreLean.WilsonLoop.Core.UnitAverageBondBridge
-import CoreLean.WilsonLoop.Core.UnitAverageCovariance
-import CoreLean.WilsonLoop.Core.UnitForm
+module
+
+public import CoreLean.RetainedGaugeTruncation
+public import CoreLean.WilsonLoop.Core.PairDirichletAverages
+public import CoreLean.WilsonLoop.Core.RetainedUnitFormTorus
+public import CoreLean.WilsonLoop.Core.UnitAverageBondBridge
+public import CoreLean.WilsonLoop.Core.UnitAverageCovariance
+public import CoreLean.WilsonLoop.Core.UnitForm
+
+@[expose] public section
 
 /-!
 # Our form of the unit lattice and upstream's, term by term

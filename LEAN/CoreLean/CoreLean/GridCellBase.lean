@@ -1,13 +1,17 @@
-import CoreLean.GridWalks
-import CoreLean.ParamLocR
+module
+
+public import CoreLean.ParamLocR
+public import CoreLean.GridMaps
+
+@[expose] public section
 
 /-! # Offsets, fine sites, and cells under grid maps
 
-Elementary facts used by the grid maps of every layer: a grid map is the translation on small boxes in its set
-(`GridMap.map_ofs`, `GridMap.ofs_mem_image_iff`) and carries the fine balls about the sites of its set
+Elementary facts used by the grid maps of every layer: a grid map is, on small boxes in its set, the permutation of the
+directions followed by a translation (`GridMap.map_ofs`, `GridMap.ofs_mem_image_iff`) and carries the fine balls about the sites of its set
 (`GridMap.ball_iff`); a cube of an odd grid lies in a union of cubes of an odd grid iff the fine sites of the cube do
 (`cell_sub_iff`).
-* `vma_ofs_sub`, `ofs_vma`, `GridMap.map_ofs`, `GridMap.ofs_mem_image_iff`, `a0_pos'`, `ef_crd_of_lat`,
+* `vma_ofs_sub`, `ofs_vma`, `GridMap.map_ofs`, `GridMap.ofs_mem_image_iff`, `a0_pos`, `ef_crd_of_lat`,
   `exists_fine_near`, `norm_ef_sub`, `norm_ef_sub_lat`, `dinf_ofs_le`, `mem_of_unit`, `cell_sub_iff`,
   `GridMap.ball_iff`, `lat_mul_sub`, `ef_inj`, `crd_ef0`. -/
 
@@ -40,16 +44,18 @@ lemma ofs_vma {N0 : ℕ} [NeZero N0] (x y : Site N0) : y = ofs x (fun i => (y i 
   unfold ofs
   simp [ZMod.coe_valMinAbs]
 
-/-- **A grid map is the translation on the small boxes in `X`**: `τ(x + w) = τ(x) + w`. -/
+/-- **A grid map on the small boxes in `X`**: `τ(x + w) = τ(x) + Pw`, `(Pw)_{σ(μ)} = w_μ`. -/
 lemma GridMap.map_ofs (τ : GridMap T T' n X) {x : Site (SequenceAverages.N0 T)} (hx : x ∈ X) {w : Fin 4 → ℤ}
     (hxw : ofs x w ∈ X) (hw : ∀ i, 2 * |w i| < (SequenceAverages.N0 T : ℤ))
-    (hw' : ∀ i, 2 * |w i| < (SequenceAverages.N0 T' : ℤ)) : τ.map (ofs x w) = ofs (τ.map x) w := by
-  funext i
+    (hw' : ∀ i, 2 * |w i| < (SequenceAverages.N0 T' : ℤ)) : τ.map (ofs x w) = ofs (τ.map x) (w ∘ τ.σ.symm) := by
+  funext i'
+  obtain ⟨i, rfl⟩ := τ.σ.surjective i'
   have h := τ.valMinAbs_sub hxw hx i
   rw [vma_ofs_sub x w hw i] at h
-  have e : τ.map (ofs x w) i - τ.map x i = ofs (τ.map x) w i - τ.map x i := by
-    rw [← ZMod.coe_valMinAbs (τ.map (ofs x w) i - τ.map x i), h, ← vma_ofs_sub (τ.map x) w hw' i,
-      ZMod.coe_valMinAbs]
+  have h2 := vma_ofs_sub (τ.map x) (w ∘ τ.σ.symm) (fun i => hw' _) (τ.σ i)
+  rw [Function.comp_apply, Equiv.symm_apply_apply] at h2
+  have e : τ.map (ofs x w) (τ.σ i) - τ.map x (τ.σ i) = ofs (τ.map x) (w ∘ τ.σ.symm) (τ.σ i) - τ.map x (τ.σ i) := by
+    rw [← ZMod.coe_valMinAbs (τ.map (ofs x w) (τ.σ i) - τ.map x (τ.σ i)), h, ← h2, ZMod.coe_valMinAbs]
   exact sub_left_injective e
 
 /-- **A site at a small offset from a site of `X` lies in `A ⊂ X` iff its image offset lies in `τ(A)`.** -/
@@ -57,12 +63,13 @@ theorem GridMap.ofs_mem_image_iff {T T' : SeqDom} {n : ℕ} {X : Set (Site (Sequ
     (τ : GridMap T T' n X) {A : Set (Site (SequenceAverages.N0 T))} (hA : A ⊆ X) {x₀ : Site (SequenceAverages.N0 T)}
     (hx₀ : x₀ ∈ X) {w : Fin 4 → ℤ} (hw : ∀ i, 2 * |w i| < (SequenceAverages.N0 T : ℤ))
     (hw' : ∀ i, 2 * |w i| < (SequenceAverages.N0 T' : ℤ)) :
-    ofs (τ.map x₀) w ∈ τ.map '' A ↔ ofs x₀ w ∈ A := by
+    ofs (τ.map x₀) (w ∘ τ.σ.symm) ∈ τ.map '' A ↔ ofs x₀ w ∈ A := by
   constructor
   · rintro ⟨y, hy, hye⟩
     have e : (fun i => (y i - x₀ i).valMinAbs) = w := by
       funext i
-      rw [← τ.valMinAbs_sub (hA hy) hx₀ i, hye, vma_ofs_sub _ w hw' i]
+      rw [← τ.valMinAbs_sub (hA hy) hx₀ i, hye, vma_ofs_sub _ (w ∘ τ.σ.symm) (fun i => hw' _) (τ.σ i), Function.comp_apply,
+        Equiv.symm_apply_apply]
     rw [ofs_vma x₀ y, e] at hy
     exact hy
   · intro h
@@ -83,8 +90,6 @@ variable (S : SeqDom)
 
 local notation "Torus" => Tor (ellT S.L S.mT)
 
-lemma a0_pos' : 0 < SequenceAverages.a0 S := eta_pos (k := S.k) S.Lpos
-
 /-- A lattice point of a grid whose side is a multiple of `a₀` is the point of its fine site. -/
 lemma ef_crd_of_lat {k : ℕ} {c : Torus} (hc : c ∈ Lat (ellT S.L S.mT) ((k : ℝ) * SequenceAverages.a0 S)) :
     S.ef (crd S 0 c) = c := by
@@ -96,7 +101,7 @@ lemma ef_crd_of_lat {k : ℕ} {c : Torus} (hc : c ∈ Lat (ellT S.L S.mT) ((k : 
 
 /-- Every point of the torus lies within `a₀/2` of a fine site. -/
 lemma exists_fine_near (p : Torus) : ∃ y : Site (SequenceAverages.N0 S), ‖p - S.ef y‖ ≤ SequenceAverages.a0 S / 2 := by
-  obtain ⟨c, hc, hpc⟩ := cells_cover (p := ellT S.L S.mT) (a0_pos' S) p
+  obtain ⟨c, hc, hpc⟩ := cells_cover (p := ellT S.L S.mT) (CoreLean.SequenceAverages.a0_pos S) p
   refine ⟨crd S 0 c, ?_⟩
   have hc' : c ∈ Lat (ellT S.L S.mT) (((1 : ℕ) : ℝ) * SequenceAverages.a0 S) := by simpa using hc
   rw [ef_crd_of_lat S hc']
@@ -146,7 +151,7 @@ lemma mem_of_unit (hC : C ⊆ Lat (ellT S.L S.mT) (((2 * h + 1 : ℕ) : ℝ) * S
     (hy : S.ef y ∈ cubesOf S (((2 * h + 1 : ℕ) : ℝ) * SequenceAverages.a0 S) C) {p : Torus}
     (hp : ‖p - S.ef y‖ ≤ SequenceAverages.a0 S / 2) :
     p ∈ cubesOf S (((2 * h + 1 : ℕ) : ℝ) * SequenceAverages.a0 S) C := by
-  have ha := a0_pos' S
+  have ha := CoreLean.SequenceAverages.a0_pos S
   obtain ⟨c, hc, hyc⟩ := Set.mem_iUnion₂.1 hy
   refine Set.mem_iUnion₂.2 ⟨c, hc, mem_cell.2 ?_⟩
   have h1 := mem_cell.1 hyc
@@ -171,7 +176,7 @@ theorem cell_sub_iff (hC : C ⊆ Lat (ellT S.L S.mT) (((2 * hZ + 1 : ℕ) : ℝ)
     cell (((2 * h + 1 : ℕ) : ℝ) * SequenceAverages.a0 S) c ⊆ cubesOf S (((2 * hZ + 1 : ℕ) : ℝ) * SequenceAverages.a0 S) C ↔
       ∀ y, Blocks.dinf y (crd S 0 c) ≤ h →
         S.ef y ∈ cubesOf S (((2 * hZ + 1 : ℕ) : ℝ) * SequenceAverages.a0 S) C := by
-  have ha := a0_pos' S
+  have ha := CoreLean.SequenceAverages.a0_pos S
   constructor
   · intro hsub y hy
     refine hsub (mem_cell.2 ?_)
@@ -224,14 +229,18 @@ theorem GridMap.ball_iff {T T' : SeqDom} {n : ℕ} {X : Set (Site (SequenceAvera
   constructor
   · intro hb y' hy'
     have hw := hsm y' (τ.map x₀) hy'
-    obtain ⟨h1, h2⟩ := hw2 hw
-    rw [ofs_vma (τ.map x₀) y']
-    exact (τ.ofs_mem_image_iff hA hx₀ h1 h2).2 (hb _ (dinf_ofs_le x₀ hw))
+    -- the offset of the preimage
+    have hwσ : ∀ i, |(y' (τ.σ i) - τ.map x₀ (τ.σ i)).valMinAbs| ≤ (R : ℤ) := fun i => hw _
+    obtain ⟨h1, h2⟩ := hw2 hwσ
+    have e : (fun i => (y' i - τ.map x₀ i).valMinAbs) = (fun i => (y' (τ.σ i) - τ.map x₀ (τ.σ i)).valMinAbs) ∘ τ.σ.symm := by
+      funext i; rw [Function.comp_apply, Equiv.apply_symm_apply]
+    rw [ofs_vma (τ.map x₀) y', e]
+    exact (τ.ofs_mem_image_iff hA hx₀ h1 h2).2 (hb _ (dinf_ofs_le x₀ hwσ))
   · intro hb y hy
     have hw := hsm y x₀ hy
     obtain ⟨h1, h2⟩ := hw2 hw
     rw [ofs_vma x₀ y]
-    exact (τ.ofs_mem_image_iff hA hx₀ h1 h2).1 (hb _ (dinf_ofs_le (τ.map x₀) hw))
+    exact (τ.ofs_mem_image_iff hA hx₀ h1 h2).1 (hb _ (dinf_ofs_le (τ.map x₀) fun i => hw _))
 
 end GridMaps
 end CoreLean

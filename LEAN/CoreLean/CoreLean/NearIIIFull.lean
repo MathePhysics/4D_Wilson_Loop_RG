@@ -1,6 +1,10 @@
-import CoreLean.NearHolo
-import CoreLean.CubeHRep
-import CoreLean.CubeHoloReal
+module
+
+public import CoreLean.NearHolo
+public import CoreLean.CubeHRep
+public import CoreLean.CubeHoloReal
+
+@[expose] public section
 
 /-! # `prop:near-pairs`, `eq:near-plaquettes`
 

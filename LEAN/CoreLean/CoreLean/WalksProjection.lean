@@ -10,7 +10,11 @@ factor with a larger rate having every smaller one (`Bound.mono_delta`). The ter
 under `8 log L ≤ (δ/32)RM` (the core's `27δ_wM ≥ 16 log L`) and `eq:summation` at the smallest rate used. The counts
 (W3), the holomorphy and covariance (W2), and the expansion property are not modelled here.
 -/
-import CoreLean.WalkProduct
+module
+
+public import CoreLean.WalkProduct
+
+@[expose] public section
 
 open Finset
 

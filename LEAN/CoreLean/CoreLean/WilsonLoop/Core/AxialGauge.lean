@@ -1,6 +1,10 @@
-import CoreLean.AxialGauge
-import CoreLean.WilsonLoop.Core.AverageCovariance
-import CoreLean.WilsonLoop.Core.MinimalOrbit
+module
+
+public import CoreLean.AxialGauge
+public import CoreLean.WilsonLoop.Core.AverageCovariance
+public import CoreLean.WilsonLoop.Core.MinimalOrbit
+
+@[expose] public section
 
 /-!
 # The axial gauge of a sequence of domains — transport rules, `def:axial-gauge`

@@ -6,8 +6,12 @@ Data with other potentials and other parameters, and `prop:mean-integral`(iv) of
 * `FluctData.addW`: the data with the potentials `𝐕 + 𝐖`; `FluctData.famW`: those with `𝐕 + s𝐖`, `s` among the parameters;
 * `Em_diff` (`eq:mean-integral-difference`): `|𝖤_{𝐕+𝐖}(X) - 𝖤_𝐕(X)| ≤ 2¹³C₇ε^m_H(ε_W/ε'_V)e^{-(κ' - κ₂)d(X)}`.
 -/
-import CoreLean.StepActMeanLog
-import CoreLean.SchwarzCauchy
+module
+
+public import CoreLean.SchwarzCauchy
+public import CoreLean.StepActMeanLog
+
+@[expose] public section
 
 open Set MeasureTheory Filter
 open scoped Classical Matrix Matrix.Norms.L2Operator Topology

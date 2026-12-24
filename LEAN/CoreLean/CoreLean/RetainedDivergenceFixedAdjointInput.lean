@@ -1,4 +1,8 @@
-import CoreLean.RetainedDivergenceFixedCubicTranspose
+module
+
+public import CoreLean.RetainedDivergenceFixedCubicTranspose
+
+@[expose] public section
 
 /-! Input compression and the undifferentiated-source norm of the actual transpose. -/
 

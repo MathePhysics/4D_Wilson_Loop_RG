@@ -1,5 +1,9 @@
-import CoreLean.RetainedAdmissibleMeanCharts
-import CoreLean.PrincipalMatrixLogarithmAnalytic
+module
+
+public import CoreLean.RetainedAdmissibleMeanCharts
+public import CoreLean.PrincipalMatrixLogarithmAnalytic
+
+@[expose] public section
 
 /-! The principal logarithm in the site factors and the averaged transformation. -/
 

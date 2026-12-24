@@ -1,5 +1,9 @@
-import CoreLean.RetainedLandauOperatorsWardChart
-import CoreLean.WardIdentities
+module
+
+public import CoreLean.RetainedLandauOperatorsWardChart
+public import CoreLean.WardIdentities
+
+@[expose] public section
 
 /-! Identify the Ward coefficients of the relative action with the current
 and the physical Hessian. -/

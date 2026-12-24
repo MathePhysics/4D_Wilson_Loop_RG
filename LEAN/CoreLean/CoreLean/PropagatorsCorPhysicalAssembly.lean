@@ -1,5 +1,9 @@
-import CoreLean.PropagatorsCorKernelFamilies
-import CoreLean.PropagatorsCorVectorBounds
+module
+
+public import CoreLean.PropagatorsCorKernelFamilies
+public import CoreLean.PropagatorsCorVectorBounds
+
+@[expose] public section
 
 /-! Physical propagator inequalities at the common coefficients and decay rate. -/
 
@@ -92,13 +96,13 @@ structure ScalarPhysicalPropagatorClaims {G : GaugeGroup N} (hG : G.LieInput)
         out (F (div s (fun κ => div t (f κ)))) ≤
           W * (‖ζ‖ * physicalScalarFamilyBlockL2 p (fun q : Fin 4 × Fin 4 => f q.1 q.2)))
 
-private theorem weight_mul_le (y p : Bp S) {r r' c C : ℝ}
+theorem weight_mul_le (y p : Bp S) {r r' c C : ℝ}
     (hr : r ≤ r') (hc : c ≤ C) (hC : 0 ≤ C) : c * weight[r',y,p] ≤ C * weight[r,y,p] :=
   mul_le_mul hc (Real.exp_le_exp.mpr (neg_le_neg
     (mul_le_mul_of_nonneg_right hr (S.dF_nonneg y.1 p.1)))) (Real.exp_pos _).le hC
 
 omit [NeZero N] in
-private theorem cutoff_holder_mono {U₀ V : Config N (SequenceAverages.N0 S)} {y : Bp S}
+theorem cutoff_holder_mono {U₀ V : Config N (SequenceAverages.N0 S)} {y : Bp S}
     {β B C : ℝ} {f : Form} (h : ScalarCutoffHolderBound U₀ V y β f B) (hle : B ≤ C) :
     ScalarCutoffHolderBound U₀ V y β f C :=
   ⟨h.1.trans hle, h.2.trans (mul_le_mul_of_nonneg_left hle

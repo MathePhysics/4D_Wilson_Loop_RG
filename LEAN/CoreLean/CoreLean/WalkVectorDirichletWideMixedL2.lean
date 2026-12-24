@@ -1,11 +1,15 @@
-import CoreLean.WalkVectorDirichletWideContraction
-import CoreLean.WalkVectorDirichletWideTranspose
-import CoreLean.WalkVectorDirichletWideL2Kernel
-import CoreLean.WalkVectorDirichletGreenMixedConcreteL2
-import CoreLean.WalkVectorDirichletSignedMixedL2
-import CoreLean.WalkClippedVectorSignedSecondL2
-import CoreLean.WalkVectorDirichletGreenValueL2
-import CoreLean.WalkVectorDirichletGreenFirstL2
+module
+
+public import CoreLean.WalkVectorDirichletWideContraction
+public import CoreLean.WalkVectorDirichletWideTranspose
+public import CoreLean.WalkVectorDirichletWideL2Kernel
+public import CoreLean.WalkVectorDirichletGreenMixedConcreteL2
+public import CoreLean.WalkVectorDirichletSignedMixedL2
+public import CoreLean.WalkClippedVectorSignedSecondL2
+public import CoreLean.WalkVectorDirichletGreenValueL2
+public import CoreLean.WalkVectorDirichletGreenFirstL2
+
+@[expose] public section
 
 /-! The physical mixed Green estimate under wide-field regularity. -/
 

@@ -11,8 +11,12 @@ pairs. Proved: the norm bounds each term (`le_holderNorm`), the bound by a numbe
 (`holderNorm_le_iff`), it is the predicate `HolderU` of `HolderTransports.lean` at the scale `k`
 (`holderU_iff`), and on scalar functions it does not depend on the configuration (`holderNorm_scalar`).
 -/
-import CoreLean.HolderTransports
-import Mathlib.Data.Set.Finite.List
+module
+
+public import CoreLean.HolderTransports
+public import Mathlib.Data.Set.Finite.List
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 open Matrix

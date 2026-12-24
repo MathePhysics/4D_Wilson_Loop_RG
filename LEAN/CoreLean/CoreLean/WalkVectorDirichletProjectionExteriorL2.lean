@@ -1,5 +1,9 @@
-import CoreLean.WalkDirichletProjectionExteriorInput
-import CoreLean.WalkVectorDirichletProjectionL2
+module
+
+public import CoreLean.WalkDirichletProjectionExteriorInput
+public import CoreLean.WalkVectorDirichletProjectionL2
+
+@[expose] public section
 
 /-! The projection difference in the differentiated vector remainder
 on every original output block. -/

@@ -1,4 +1,8 @@
-import CoreLean.CubeReal1
+module
+
+public import CoreLean.CubeReal1
+
+@[expose] public section
 
 /-! # `lem:cube-terms`(ii): the configurations are small on the box
 

@@ -1,5 +1,9 @@
-import CoreLean.LAFieldTransport
-import CoreLean.ParamFieldF
+module
+
+public import CoreLean.ParamFieldF
+public import CoreLean.LAFieldTransport
+
+@[expose] public section
 
 /-! # The field with parameters under a grid map
 

@@ -1,5 +1,9 @@
-import CoreLean.RetainedConstraintRemainderDerivative
-import CoreLean.RelativeAverageKernelsRemainder
+module
+
+public import CoreLean.RetainedConstraintRemainderDerivative
+public import CoreLean.RelativeAverageKernelsRemainder
+
+@[expose] public section
 
 /-! Physical derivative kernels of the nonlinear layer remainder. -/
 

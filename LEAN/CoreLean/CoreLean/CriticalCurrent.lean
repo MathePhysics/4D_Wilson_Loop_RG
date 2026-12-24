@@ -10,9 +10,13 @@
   `‖(I + 𝓔₀ + 𝓔₁)⁻¹‖ ≤ 2(1 + C₁)`, by the series of Neumann.
 * *The bound of `μ`* (`mu_bound`): `a⁴|μ|² ≤ Cεa|μ|` gives `|μ| ≤ Cεa⁻³`.
 -/
-import CoreLean.TacticBase
-import Mathlib.Analysis.InnerProductSpace.Adjoint
-import Mathlib.Analysis.LocallyConvex.AbsConvexOpen
+module
+
+public import CoreLean.TacticBase
+public import Mathlib.Analysis.InnerProductSpace.Adjoint
+public import Mathlib.Analysis.LocallyConvex.AbsConvexOpen
+
+@[expose] public section
 
 open scoped InnerProductSpace
 

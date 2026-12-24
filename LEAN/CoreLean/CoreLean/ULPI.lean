@@ -1,5 +1,9 @@
-import CoreLean.ULPF
-import CoreLean.ULPH
+module
+
+public import CoreLean.ULPF
+public import CoreLean.ULPH
+
+@[expose] public section
 
 /-!
 # `lem:unit-localised-positivity`(ii) and the inverse

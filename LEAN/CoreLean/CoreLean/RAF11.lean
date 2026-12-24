@@ -1,7 +1,11 @@
-import CoreLean.RetainedCriticalPairAssembly
-import CoreLean.RetainedLandauOperatorsCommonConstants
-import CoreLean.RetainedCriticalComparison
-import CoreLean.RAF11a
+module
+
+public import CoreLean.RetainedCriticalPairAssembly
+public import CoreLean.RetainedLandauOperatorsCommonConstants
+public import CoreLean.RetainedCriticalComparison
+public import CoreLean.RAF11a
+
+@[expose] public section
 
 /-! # `prop:action-fluctuation`, RAF11: the critical configurations with the functional at their chart
 

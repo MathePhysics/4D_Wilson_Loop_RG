@@ -1,5 +1,9 @@
-import CoreLean.UnitInverseReal
-import CoreLean.UnitFormLong
+module
+
+public import CoreLean.UnitInverseReal
+public import CoreLean.UnitFormLong
+
+@[expose] public section
 
 /-! # `lem:unit-inverse-walks`(i): the entries of an expansion and the sums over the bonds of `S`
 

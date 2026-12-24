@@ -1,5 +1,9 @@
-import CoreLean.WalkScalarDirichletLocality
-import CoreLean.SFFineOps
+module
+
+public import CoreLean.WalkScalarDirichletLocality
+public import CoreLean.SFFineOps
+
+@[expose] public section
 
 /-! Gauge covariance of the concrete retained scalar walks. -/
 
@@ -197,7 +201,7 @@ theorem scalar_dirichlet_factors_covariant (G : GaugeGroup N) (hGc : IsClosed G.
   exact ⟨intertwine_cancel_frame _ _ _ _ _ _ hInv hvInter.1 hwInter.1,
     intertwine_cancel_frame _ _ _ _ _ _ hInv hvInter.2 hwInter.2⟩
 
-private lemma applyE_intertwines {D V : Type*} (E F : D → V → V) (A : V → V) (l : List D) (v : V)
+lemma applyE_intertwines {D V : Type*} (E F : D → V → V) (A : V → V) (l : List D) (v : V)
     (h : ∀ q ∈ l, ∀ w, F q (A w) = A (E q w)) :
     WalksG.applyE F l (A v) = A (WalksG.applyE E l v) := by
   induction l with

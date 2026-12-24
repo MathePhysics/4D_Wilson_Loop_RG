@@ -9,8 +9,12 @@ configuration: the projection of a sequence whose `N(Q')` contains that of anoth
 * `oneLayer`, `oneLayer_sc`: the sequence with the single layer `j` on the lattice of `S`.
 * `null_incl`: `N(Q'_j) ⊂ N(Q')` for a sequence with the layers `j` and `j + 1`; `Pop_two_le_one`: `‖Pf‖ ≤ ‖P_jf‖`.
 -/
-import CoreLean.SFProjAlg
-import CoreLean.SFComponentsFine
+module
+
+public import CoreLean.SFProjAlg
+public import CoreLean.SFComponentsFine
+
+@[expose] public section
 
 open Finset Matrix
 

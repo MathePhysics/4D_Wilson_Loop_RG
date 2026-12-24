@@ -1,5 +1,9 @@
-import CoreLean.RetainedComplexCurrentAverageDifference
-import CoreLean.RetainedComplexCurrentTransport
+module
+
+public import CoreLean.RetainedComplexCurrentAverageDifference
+public import CoreLean.RetainedComplexCurrentTransport
+
+@[expose] public section
 
 /-! Weighted bounds for the variations of the actual averages. -/
 

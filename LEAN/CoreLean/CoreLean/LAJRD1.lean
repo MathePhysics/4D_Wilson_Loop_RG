@@ -1,5 +1,8 @@
-import CoreLean.GridRDtrans
-import CoreLean.GridQ
+module
+
+public import CoreLean.GridRDtrans
+
+@[expose] public section
 
 /-! # The projection `R_D` of a sequence under a grid map
 
@@ -37,7 +40,7 @@ def SeqFacts (τ : GridMap T T' n X) (U : Config N (SequenceAverages.N0 T))
     (U' : Config N (SequenceAverages.N0 T')) (R : ℕ) (y : Site (SequenceAverages.N0 T)) : Prop :=
   y ∈ X ∧ T'.toDomSeq.sc (τ.map y) = T.toDomSeq.sc y ∧
     T.toDomSeq.sc y ≤ T.mM + n + 1 ∧
-    (∀ w : Fin 4 → ℤ, (∀ i, |w i| ≤ (R : ℤ)) → ofs y w ∈ X ∧ ∀ μ, U' μ (τ.map (ofs y w)) = U μ (ofs y w)) ∧
+    (∀ w : Fin 4 → ℤ, (∀ i, |w i| ≤ (R : ℤ)) → ofs y w ∈ X ∧ τ.CorrAt U U' (ofs y w)) ∧
     2 * (half T.L (T.toDomSeq.sc y) : ℤ) + (radW (SequenceAverages.hS T) (T.toDomSeq.sc y) : ℤ) + 1 ≤
       (R : ℤ)
 

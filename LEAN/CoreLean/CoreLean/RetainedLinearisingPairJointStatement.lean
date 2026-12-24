@@ -1,4 +1,8 @@
-import CoreLean.RetainedLinearisingPairStatement
+module
+
+public import CoreLean.RetainedLinearisingPairStatement
+
+@[expose] public section
 
 /-! The moving-background clause of the retained linearising transformation. -/
 

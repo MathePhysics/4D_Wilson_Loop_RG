@@ -1,8 +1,12 @@
-import CoreLean.LieParam
-import CoreLean.MW2e3
-import CoreLean.SupW9
-import CoreLean.CubicNorms
-import CoreLean.KindsTriple
+module
+
+public import CoreLean.LieParam
+public import CoreLean.MW2e3
+public import CoreLean.SupW9
+public import CoreLean.CubicNorms
+public import CoreLean.KindsTriple
+
+@[expose] public section
 
 /-!
 # The set `Z(σ)` of `prop:parameter-field`
@@ -47,8 +51,8 @@ lemma bonds_enl0_sub_Z (hM3 : 3 ≤ S.mM) {m n : ℕ} {Yc σ : Set Torus} {q : C
     have h2 : (1 : ℝ) ≤ (S.L : ℝ) ^ ((q.1 : ℕ) + 2) := one_le_pow₀ hL
     linarith
   have h1 : x + unit _ μ ∈ enl q 1 := enl_succ_of_dinf hM3 hx hd
-  exact ⟨⟨q, hq, hY, x, enl_mono' q (by norm_num) hx, rfl⟩,
-    ⟨q, hq, hY, x + unit _ μ, enl_mono' q (by norm_num) h1, rfl⟩⟩
+  exact ⟨⟨q, hq, hY, x, CoreLean.WalkFamilies.enl_mono q (by norm_num) hx, rfl⟩,
+    ⟨q, hq, hY, x + unit _ μ, CoreLean.WalkFamilies.enl_mono q (by norm_num) h1, rfl⟩⟩
 
 /-- **The first end**: for a walk with the first radius `0` whose set lies in `Y(σ)`, the bonds at the sites of
 `□̃⁰` of its first cube are bonds of `Z(σ)`. -/

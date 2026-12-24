@@ -1,5 +1,9 @@
-import CoreLean.LAPairChartFam
-import CoreLean.LALayerPot
+module
+
+public import CoreLean.LALayerPot
+public import CoreLean.LAPairChartFam
+
+@[expose] public section
 
 /-! # One chart for the data of the pairs in the layers near a given one
 

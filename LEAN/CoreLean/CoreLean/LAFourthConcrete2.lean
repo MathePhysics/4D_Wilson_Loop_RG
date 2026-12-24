@@ -1,5 +1,9 @@
-import CoreLean.LAFourthConcrete
-import CoreLean.LAFieldQCrit
+module
+
+public import CoreLean.LAFourthConcrete
+public import CoreLean.LAFieldQCrit
+
+@[expose] public section
 
 /-! # The fourth term at the critical pairs of two charts, with the field bounds
 

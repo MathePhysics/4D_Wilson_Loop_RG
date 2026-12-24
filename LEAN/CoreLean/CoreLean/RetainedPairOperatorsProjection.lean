@@ -1,6 +1,10 @@
-import CoreLean.RetainedDivergenceSources
-import CoreLean.PairDirichletGaugeProjection
-import CoreLean.RetainedPairDiscGreenWeight
+module
+
+public import CoreLean.RetainedDivergenceSources
+public import CoreLean.PairDirichletGaugeProjection
+public import CoreLean.RetainedPairDiscGreenWeight
+
+@[expose] public section
 
 /-! The arbitrary-weight estimates for the two retained gauge
 projections used in the pair-operator proposition. -/

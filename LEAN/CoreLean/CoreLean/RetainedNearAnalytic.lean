@@ -9,12 +9,16 @@ holomorphic (analytic) on balls of complex normed spaces:
 * `taylor_three_real`: the third-order Taylor bound along `[0, 1]` from three derivatives;
 * `iteratedFDeriv_finset_sum`: the derivatives of a finite sum of analytic maps.
 -/
-import CoreLean.TacticBase
-import Mathlib.Analysis.Complex.CauchyIntegral
-import Mathlib.Analysis.Calculus.FDeriv.Analytic
-import Mathlib.Analysis.Calculus.MeanValue
-import Mathlib.Analysis.Calculus.Deriv.Comp
-import Mathlib.Analysis.SpecialFunctions.Exp
+module
+
+public import CoreLean.TacticBase
+public import Mathlib.Analysis.Complex.CauchyIntegral
+public import Mathlib.Analysis.Calculus.FDeriv.Analytic
+public import Mathlib.Analysis.Calculus.MeanValue
+public import Mathlib.Analysis.Calculus.Deriv.Comp
+public import Mathlib.Analysis.SpecialFunctions.Exp
+
+@[expose] public section
 
 open Complex Metric Set Filter
 open scoped NNReal Real Topology

@@ -1,4 +1,8 @@
-import CoreLean.RetainedUnitCircSum
+module
+
+public import CoreLean.RetainedUnitCircSum
+
+@[expose] public section
 
 /-! # `thm:unit-lattice`(i), step 4: `eq:unit-circulations` in the variables of the conclusion
 

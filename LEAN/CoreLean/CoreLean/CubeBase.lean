@@ -1,4 +1,8 @@
-import CoreLean.CubeContourField
+module
+
+public import CoreLean.CubeContourField
+
+@[expose] public section
 
 /-! # `prop:cube-gauge`, CG1–CG2 at the base site `x_□`
 

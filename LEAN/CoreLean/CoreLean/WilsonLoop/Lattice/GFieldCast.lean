@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Lattice.ConfigCast
-import CoreLean.WilsonLoop.Lattice.GField
+module
+
+public import CoreLean.WilsonLoop.Lattice.ConfigCast
+public import CoreLean.WilsonLoop.Lattice.GField
+
+@[expose] public section
 
 /-!
 # Gauge fields along an equality of sizes

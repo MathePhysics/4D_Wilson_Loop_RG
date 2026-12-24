@@ -1,4 +1,8 @@
-import CoreLean.UnitLatticeIVLandau
+module
+
+public import CoreLean.UnitLatticeIVLandau
+
+@[expose] public section
 
 /-!
 # The Hessian under the isometries, at configurations in the stabiliser of `𝔤^c`
@@ -119,7 +123,7 @@ variable [NeZero N] {G : GaugeGroup N} (hG : G.LieInput)
 theorem pair1_hessOp_self {n : ℕ} [NeZero n] {a : ℂ} (ha : a ≠ 0) (U : Config N n) {A : Form1 N n}
     (hA : ∀ μ x, A μ x ∈ G.lieC) :
     pair1 a A (hessOp a hG U A) = pair1 a A (Ds2 a U (D1 a U A)) + hessForm a A U := by
-  rw [hessOp, RetainedSmallField.SignedPerm.pair1_add_right, pair1_hessOp' a hG ha U A hA,
+  rw [hessOp, CoreLean.pair1_add_right, pair1_hessOp' a hG ha U A hA,
     hessBil_self]
 
 /-- **A `1`-form orthogonal to the forms with values in `𝔤^c` has no component in `𝔤^c`**: if
@@ -130,7 +134,7 @@ theorem piProj_eq_zero_of_forall_pair1_eq_zero {n : ℕ} [NeZero n] {a : ℂ} (h
     (x : Site n) : piProj hG (X μ x) = 0 :=
   RetainedSmallField.SignedPerm.proj_zero_of_orth hG _ fun Z hZ => by
     have h := h (single1 μ x Z) (RetainedSmallField.SignedPerm.single1_mem hG μ x hZ)
-    rw [RetainedSmallField.SignedPerm.pair1_single1] at h
+    rw [CoreLean.pair1_single1] at h
     exact (mul_eq_zero.1 h).resolve_left (pow_ne_zero 4 ha)
 
 /-- **The compressions kill a `1`-form orthogonal to the forms with values in `𝔤^c`**:
@@ -298,7 +302,7 @@ theorem hessOp_compress_config_of_mem_lieCStabilizer {n : ℕ} [NeZero n] {a : �
     rw [← ConcretePairing.pairForm1_apply, ← ConcretePairing.pairForm1_apply, P.pairForm1_isoForm]
   have e2 := P.hessBF_config_of_mem_lieCStabilizer hG ha t U hU B C hB hC
   unfold hessBF at e2
-  rw [pair1_sub_right, e2, e1, sub_self]
+  rw [CoreLean.pair1_sub_right, e2, e1, sub_self]
 
 end RetainedSmallField.SignedPerm
 

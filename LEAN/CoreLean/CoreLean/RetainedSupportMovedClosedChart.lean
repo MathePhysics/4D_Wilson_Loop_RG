@@ -1,4 +1,8 @@
-import CoreLean.RetainedSupportMovedMinimiserUniform
+module
+
+public import CoreLean.RetainedSupportMovedMinimiserUniform
+
+@[expose] public section
 
 /-! Keep a closed data ball strictly inside the checked inner chart. -/
 

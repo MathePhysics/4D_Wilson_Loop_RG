@@ -1,6 +1,10 @@
-import CoreLean.RetainedVectorCommutator
-import CoreLean.WalkUnitsL2SDD
-import CoreLean.RetainedWalkUnitsHolder
+module
+
+public import CoreLean.RetainedVectorCommutator
+public import CoreLean.WalkUnitsL2SDD
+public import CoreLean.RetainedWalkUnitsHolder
+
+@[expose] public section
 
 /-! The physical first and second bounds of the retained partition cutoff. -/
 

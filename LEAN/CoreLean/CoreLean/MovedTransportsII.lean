@@ -13,8 +13,12 @@ hypotheses of `lem:moved-transports` on the mean (holomorphy and the bound `2ϱ_
   `‖Y(X')‖ ≤ 16 · 24L‖aA‖_∞ ≤ 2^{11}L‖aA‖_∞` by `lem:moved-transports`(i) (the rule `m`), for
   `2^9L‖aA‖_∞ ≤ ϱ_G ≤ 1/32` and `‖X_Γ‖ ≤ ϱ_G/4`.
 -/
-import CoreLean.MovedTransports
-import CoreLean.Psi
+module
+
+public import CoreLean.MovedTransports
+public import CoreLean.Psi
+
+@[expose] public section
 
 open NormedSpace Metric
 open scoped Matrix.Norms.L2Operator

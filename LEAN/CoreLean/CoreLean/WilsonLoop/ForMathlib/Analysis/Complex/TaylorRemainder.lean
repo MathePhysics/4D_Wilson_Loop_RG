@@ -1,6 +1,10 @@
-import Mathlib.Analysis.Complex.Schwarz
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.TaylorIntegral
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.CauchyEstimates
+module
+
+public import Mathlib.Analysis.Complex.Schwarz
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.TaylorIntegral
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.CauchyEstimates
+
+@[expose] public section
 
 /-!
 # The remainder of order three of a holomorphic map

@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.PairOperatorsTransport
-import CoreLean.WilsonLoop.Core.StepForm
+module
+
+public import CoreLean.WilsonLoop.Core.PairOperatorsTransport
+public import CoreLean.WilsonLoop.Core.StepForm
+
+@[expose] public section
 
 /-!
 # The operators of the step with an independent current along a transport

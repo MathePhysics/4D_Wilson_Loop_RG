@@ -1,6 +1,10 @@
-import CoreLean.BlockInverseScale
-import CoreLean.BlockInverseZ
-import CoreLean.BlockExtensionFinal
+module
+
+public import CoreLean.BlockInverseScale
+public import CoreLean.BlockInverseZ
+public import CoreLean.BlockExtensionFinal
+
+@[expose] public section
 
 /-! # `lem:block-inverse-walks`, (P4): the block form at the reference pair and the chart's kernels
 

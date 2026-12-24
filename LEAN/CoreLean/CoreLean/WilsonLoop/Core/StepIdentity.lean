@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.Core.PairMeanTransports
-import CoreLean.WilsonLoop.Core.StepFieldMeasurability
-import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.Prod
+module
+
+public import CoreLean.WilsonLoop.Core.PairMeanTransports
+public import CoreLean.WilsonLoop.Core.StepFieldMeasurability
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.Prod
+
+@[expose] public section
 
 /-!
 # The identity of the step — `thm:step-identity`, `eq:step-identity`

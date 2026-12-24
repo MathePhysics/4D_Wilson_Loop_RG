@@ -1,4 +1,8 @@
-import CoreLean.RetainedLandauDivergenceScalar
+module
+
+public import CoreLean.RetainedLandauDivergenceScalar
+
+@[expose] public section
 
 /-! The arbitrary-weight divergence and gauge envelopes for the Landau vertex. -/
 
@@ -291,7 +295,8 @@ theorem retained_landau_gauge_weighted_envelopes {G : GaugeGroup N} (hG : G.LieI
     calc
       _ = spacing[y]^1 * (w y * ‖physicalScalarDifference S V b κ lam x‖) := by rw [pow_one]; ring
       _ ≤ _ := landau_mul_order_bound (hSpacing y) 1 (by
-        change _ ≤ spacing[y]^(-1 : ℝ) * (Bg * LR * n)
+        change _ ≤ spacing[y]^(-((1 : ℕ) : ℝ)) * (Bg * LR * n)
+        rw [Nat.cast_one]
         exact hh'.trans_eq (by ring))
   · rw [hSp', hWt']
     have hh : w y * ‖Lap (aC S) V lam x‖ ≤ Bg * spacing[y]^(-2 : ℝ) * (LR * n) := hLap

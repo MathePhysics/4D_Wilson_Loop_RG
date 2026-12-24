@@ -1,4 +1,8 @@
-import CoreLean.SS4g
+module
+
+public import CoreLean.SS4g
+
+@[expose] public section
 
 /-! # `prop:space-stability`(i), SS5: the statement
 

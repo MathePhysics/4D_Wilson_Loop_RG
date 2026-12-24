@@ -1,4 +1,8 @@
-import CoreLean.RetainedCriticalCurrentSupportedRows
+module
+
+public import CoreLean.RetainedCriticalCurrentSupportedRows
+
+@[expose] public section
 
 /-! The gradient term of a retained test field uses only supported plaquettes. -/
 
@@ -86,7 +90,7 @@ theorem supported_field_gradient_bound (hRM : 4 * S.L ≤ S.R * S.L ^ S.mM)
   refine field_gradient_bound_of_terms S U ν fun c i κ x => ?_
   by_cases hc : c ∈ retainedLayerBonds S (S.ef '' W)
   · exact supportedGradient_bound S hRM U hU hW hε hSmall hP c hc i κ x (ν c)
-  · simp [gradientTerm, hν c hc, Ad, Dfw, RegularAverages.hs_zero']
+  · simp [gradientTerm, hν c hc, Ad, Dfw, CoreLean.SupportCont.hs_zero]
 
 end
 

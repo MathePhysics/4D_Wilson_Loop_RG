@@ -1,4 +1,8 @@
-import CoreLean.RAF24
+module
+
+public import CoreLean.RAF24
+
+@[expose] public section
 
 /-! # `prop:action-fluctuation`, RAF25: regularity for the new sequence
 

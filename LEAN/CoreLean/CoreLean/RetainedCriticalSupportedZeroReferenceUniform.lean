@@ -1,8 +1,12 @@
-import CoreLean.PropagatorsCorWideAverages
-import CoreLean.RetainedLandauOperatorsMovedPlaquettes
-import CoreLean.RetainedCriticalSupportedZeroUniform
-import CoreLean.RetainedCriticalSupportedReferenceWithResidual
-import CoreLean.RetainedCriticalSupportedCharts
+module
+
+public import CoreLean.PropagatorsCorWideAverages
+public import CoreLean.RetainedLandauOperatorsMovedPlaquettes
+public import CoreLean.RetainedCriticalSupportedZeroUniform
+public import CoreLean.RetainedCriticalSupportedReferenceWithResidual
+public import CoreLean.RetainedCriticalSupportedCharts
+
+@[expose] public section
 
 /-! The uniform real zero-slice theorem from the supported reference operators. -/
 

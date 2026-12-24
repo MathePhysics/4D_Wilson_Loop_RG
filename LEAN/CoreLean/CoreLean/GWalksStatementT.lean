@@ -1,6 +1,10 @@
-import CoreLean.WalkLemmaStatements
-import CoreLean.WalkEnds0
-import CoreLean.GWDefs
+module
+
+public import CoreLean.WalkLemmaStatements
+public import CoreLean.WalkEnds0
+public import CoreLean.GWDefs
+
+@[expose] public section
 
 /-! # The statement of `lem:g-walks` at `Ω_D = 𝕋`
 

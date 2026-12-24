@@ -1,4 +1,8 @@
-import CoreLean.CubeRepCharts
+module
+
+public import CoreLean.CubeRepCharts
+
+@[expose] public section
 
 /-! # `prop:cube-gauge`, CG9f: `ū(x) = u(y)` on the blocks of the determining set
 

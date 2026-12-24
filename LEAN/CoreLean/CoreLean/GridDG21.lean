@@ -1,4 +1,8 @@
-import CoreLean.GridDG20
+module
+
+public import CoreLean.GridDG20
+
+@[expose] public section
 
 /-! # `lem:derived-grid-maps`, DG7e: the deviations and the moved data correspond
 
@@ -85,9 +89,9 @@ include hrad in
 lemma devRow_push' [NeZero N] (U V : SupportedConfig G.T W N) {W' : Set (Site (SequenceAverages.N0 G.T'))}
     (hW' : G.τ.map '' W = W') (U' V' : SupportedConfig G.T' W' N)
     (hU' : ∀ μ x, x ∈ bondsOf W μ →
-      supportedConfigValue G.T' W' U' μ (G.τ.map x) = supportedConfigValue G.T W U μ x)
+      supportedConfigValue G.T' W' U' (G.τ.σ μ) (G.τ.map x) = supportedConfigValue G.T W U μ x)
     (hV' : ∀ μ x, x ∈ bondsOf W μ →
-      supportedConfigValue G.T' W' V' μ (G.τ.map x) = supportedConfigValue G.T W V μ x) :
+      supportedConfigValue G.T' W' V' (G.τ.σ μ) (G.τ.map x) = supportedConfigValue G.T W V μ x) :
     devRow (M') W' U' V' = G.rowMap hm hm' hmc hmc' Z Z' hW hΩ hΩX hmM hsm hsm' (devRow (M) W U V) := by
   subst hW'
   obtain rfl := G.eq_pushSupp hW U U' hU'
@@ -99,9 +103,9 @@ include hW hrad in
 lemma devMat_push' [NeZero N] (U V : SupportedConfig G.T W N) {W' : Set (Site (SequenceAverages.N0 G.T'))}
     (hW' : G.τ.map '' W = W') (U' V' : SupportedConfig G.T' W' N)
     (hU' : ∀ μ x, x ∈ bondsOf W μ →
-      supportedConfigValue G.T' W' U' μ (G.τ.map x) = supportedConfigValue G.T W U μ x)
+      supportedConfigValue G.T' W' U' (G.τ.σ μ) (G.τ.map x) = supportedConfigValue G.T W U μ x)
     (hV' : ∀ μ x, x ∈ bondsOf W μ →
-      supportedConfigValue G.T' W' V' μ (G.τ.map x) = supportedConfigValue G.T W V μ x)
+      supportedConfigValue G.T' W' V' (G.τ.σ μ) (G.τ.map x) = supportedConfigValue G.T W V μ x)
     (c : LBond (M)) (hc : BlockFormDirichlet.LayerBump.initialFine (M) c ∈ G.X)
     (hend : ofs (BlockFormDirichlet.LayerBump.initialFine (M) c) (Pi.single c.1.2.2 ((G.S.L ^ c.1.1 : ℕ) : ℤ)) ∈
       G.X) :
@@ -116,9 +120,9 @@ include hW hΩ hΩX hmM hsm hsm' hrad in
 lemma devDefined_iff' [NeZero N] (U V : SupportedConfig G.T W N) {W' : Set (Site (SequenceAverages.N0 G.T'))}
     (hW' : G.τ.map '' W = W') (U' V' : SupportedConfig G.T' W' N)
     (hU' : ∀ μ x, x ∈ bondsOf W μ →
-      supportedConfigValue G.T' W' U' μ (G.τ.map x) = supportedConfigValue G.T W U μ x)
+      supportedConfigValue G.T' W' U' (G.τ.σ μ) (G.τ.map x) = supportedConfigValue G.T W U μ x)
     (hV' : ∀ μ x, x ∈ bondsOf W μ →
-      supportedConfigValue G.T' W' V' μ (G.τ.map x) = supportedConfigValue G.T W V μ x) :
+      supportedConfigValue G.T' W' V' (G.τ.σ μ) (G.τ.map x) = supportedConfigValue G.T W V μ x) :
     (∀ c ∈ BlockFormDirichlet.retainedLayerBonds (M) ((M).ef '' W),
       spectrum ℂ (devMat (M) W U V c) ⊆ Complex.slitPlane) ↔
     (∀ c' ∈ BlockFormDirichlet.retainedLayerBonds (M') ((M').ef '' W'),

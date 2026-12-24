@@ -1,4 +1,8 @@
-import CoreLean.ParamFinalF
+module
+
+public import CoreLean.ParamFinalF
+
+@[expose] public section
 
 /-!
 # `prop:parameter-field`: the statement at a quadruple

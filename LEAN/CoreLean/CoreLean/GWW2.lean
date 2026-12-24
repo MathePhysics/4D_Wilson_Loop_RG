@@ -1,6 +1,10 @@
-import CoreLean.GWW1
-import CoreLean.SBW4
-import CoreLean.LocalUnitsProof
+module
+
+public import CoreLean.GWW1
+public import CoreLean.SBW4
+public import CoreLean.LocalUnitsProof
+
+@[expose] public section
 
 /-! # `lem:g-walks`: supports in the local Dirichlet domain
 

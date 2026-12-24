@@ -1,4 +1,8 @@
-import CoreLean.LACritK
+module
+
+public import CoreLean.LACritK
+
+@[expose] public section
 
 /-! # The function of a cube at a critical configuration which agrees with the background on the cube
 

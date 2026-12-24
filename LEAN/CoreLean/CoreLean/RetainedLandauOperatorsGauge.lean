@@ -1,5 +1,9 @@
-import CoreLean.RetainedLandauOperatorsStatement
-import CoreLean.BlockFormDirichletProjection
+module
+
+public import CoreLean.RetainedLandauOperatorsStatement
+public import CoreLean.BlockFormDirichletProjection
+
+@[expose] public section
 
 /-! Gauge directions of the supported Landau operators. -/
 

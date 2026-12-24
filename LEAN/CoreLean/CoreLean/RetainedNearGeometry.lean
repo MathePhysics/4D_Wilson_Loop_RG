@@ -3,9 +3,13 @@ Geometry and elementary sums for `lem:near-cancellation` of BALABAN_CORE.tex (`c
 points in `ℝ⁴`, the distance of a point from a bounded set, the shells of the bonds, the sums of exponentials over
 the shells, and the expansion of a product of sums with one small factor.
 -/
-import CoreLean.RetainedNearSetting
-import CoreLean.RetainedNearAnalytic
-import Mathlib.Algebra.Order.Field.GeomSum
+module
+
+public import CoreLean.RetainedNearSetting
+public import CoreLean.RetainedNearAnalytic
+public import Mathlib.Algebra.Order.Field.GeomSum
+
+@[expose] public section
 
 open Metric
 
@@ -59,8 +63,6 @@ lemma n1_sub_le_dist (z x : Z4) : n1 (z - x) ≤ 4 * dist (lpt z) (lpt x) := by
   have e : (((z - x) i : ℤ) : ℝ) = (z i : ℝ) - x i := by push_cast [Pi.sub_apply]; ring
   rw [e] at hi
   linarith
-
-lemma n1_nonneg' (z : Z4) : 0 ≤ n1 z := n1_nonneg z
 
 /-! ### The distance of a point from a bounded set -/
 

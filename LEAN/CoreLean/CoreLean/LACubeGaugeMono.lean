@@ -1,5 +1,9 @@
-import CoreLean.CubeGaugeDef
-import CoreLean.DT1
+module
+
+public import CoreLean.CubeGaugeDef
+public import CoreLean.DT1
+
+@[expose] public section
 
 /-! # Gauges of the cubes for smaller constants
 

@@ -1,5 +1,9 @@
-import CoreLean.ParamOne
-import CoreLean.WalkHloc
+module
+
+public import CoreLean.ParamOne
+public import CoreLean.WalkHloc
+
+@[expose] public section
 
 /-! # `lem:remainder-local`(i), RL3-1: the set `Z(σ₀)` on the torus
 
@@ -64,7 +68,7 @@ theorem ef_mem_ZSigma_all (hD : GridDirichlet S hM hR (Set.univ : Set Torus)) (m
     (x : Site (SequenceAverages.N0 S)) :
     S.ef x ∈ ZSigma hD m n Yc (paramCubes (S := S) m n Yc) := by
   obtain ⟨q, hq, hx⟩ := exists_inD_enl0 hD x
-  refine ⟨q, hq, ?_, x, enl_mono' q (by norm_num) hx, rfl⟩
+  refine ⟨q, hq, ?_, x, CoreLean.WalkFamilies.enl_mono q (by norm_num) hx, rfl⟩
   rw [YSigma_all]
   exact Set.subset_univ _
 

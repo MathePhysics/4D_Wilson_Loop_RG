@@ -1,5 +1,9 @@
-import CoreLean.RetainedCriticalSecondEquation
-import CoreLean.RetainedFluctuationPropagatorReal
+module
+
+public import CoreLean.RetainedCriticalSecondEquation
+public import CoreLean.RetainedFluctuationPropagatorReal
+
+@[expose] public section
 
 /-! The first fixed equation makes the physical slice derivative vanish. -/
 

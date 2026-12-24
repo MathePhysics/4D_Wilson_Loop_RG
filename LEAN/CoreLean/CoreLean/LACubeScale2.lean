@@ -1,4 +1,10 @@
-import CoreLean.LACubeScale
+module
+
+public import CoreLean.LACubeGeom
+public import CoreLean.LACubeParts
+public import CoreLean.LACubeScale
+
+@[expose] public section
 
 /-! # A cube constituent at one scale: the terms of the four parts
 

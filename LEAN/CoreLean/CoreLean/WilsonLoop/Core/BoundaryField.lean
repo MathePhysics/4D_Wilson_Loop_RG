@@ -1,9 +1,13 @@
-import CoreLean.BoundaryCovariance
-import CoreLean.WilsonLoop.Core.BoundaryGeometry
-import CoreLean.WilsonLoop.Core.CubeProblem
-import CoreLean.WilsonLoop.Core.LocalisedSequence
-import CoreLean.WilsonLoop.Core.StepBackground
-import CoreLean.WilsonLoop.Core.StepRegions
+module
+
+public import CoreLean.BoundaryCovariance
+public import CoreLean.WilsonLoop.Core.BoundaryGeometry
+public import CoreLean.WilsonLoop.Core.CubeProblem
+public import CoreLean.WilsonLoop.Core.LocalisedSequence
+public import CoreLean.WilsonLoop.Core.StepBackground
+public import CoreLean.WilsonLoop.Core.StepRegions
+
+@[expose] public section
 
 /-!
 # The boundary field of a step — `def:boundary-field`(i)–(iii), `eq:covariant-boundary-field`

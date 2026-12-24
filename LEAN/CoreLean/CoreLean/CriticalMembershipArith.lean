@@ -5,11 +5,15 @@
 * `derived_bounds`: for `0 < a_m ≤ a_j`, `α₀(a₀/a_j)² = (a_m/a_j)²α₀(a₀/a_m)² ≤ (a_m/a_j)α₀(a₀/a_m)²` and
   `(a_m/a_j)³α₀ ≤ (a_m/a_j)α₀`, which are the bounds `eq:pair-space-derived`.
 -/
-import Mathlib.Basic.Real.Basic
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
-import Mathlib.Tactic.FieldSimp
+module
+
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.FieldSimp
+
+@[expose] public section
 
 noncomputable section
 

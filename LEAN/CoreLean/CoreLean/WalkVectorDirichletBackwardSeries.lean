@@ -1,5 +1,9 @@
-import CoreLean.WalkVectorDirichletGradientSeries
-import CoreLean.SFSecondBw
+module
+
+public import CoreLean.WalkVectorDirichletGradientSeries
+public import CoreLean.SFSecondBw
+
+@[expose] public section
 
 /-! The backward difference of the retained vector series. -/
 

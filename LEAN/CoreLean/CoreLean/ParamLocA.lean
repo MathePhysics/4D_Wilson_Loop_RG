@@ -1,4 +1,8 @@
-import CoreLean.ParamFieldX
+module
+
+public import CoreLean.ParamFieldX
+
+@[expose] public section
 
 /-!
 # `prop:parameter-field`(iv): the projections onto a component and the linearising step

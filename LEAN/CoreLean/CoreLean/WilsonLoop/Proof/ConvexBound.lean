@@ -1,6 +1,11 @@
-import Mathlib.Analysis.Normed.Group.InfiniteSum
-import Mathlib.Analysis.Normed.Module.Basic
-import Mathlib.Topology.Algebra.InfiniteSum.Real
+module
+
+public import Mathlib.Analysis.Normed.Group.InfiniteSum
+public import Mathlib.Analysis.Normed.Module.Basic
+public import Mathlib.Topology.Algebra.InfiniteSum.Real
+public import Mathlib.Algebra.Order.Group.Indicator
+
+@[expose] public section
 
 /-!
 # A bound on a convex combination with one distinguished term

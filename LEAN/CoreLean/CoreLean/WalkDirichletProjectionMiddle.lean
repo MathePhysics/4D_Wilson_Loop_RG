@@ -1,5 +1,9 @@
-import CoreLean.WalkDirichletScalarInner
-import CoreLean.WalkDirichletBlockDifferenceBounds
+module
+
+public import CoreLean.WalkDirichletScalarInner
+public import CoreLean.WalkDirichletBlockDifferenceBounds
+
+@[expose] public section
 
 /-! The middle terms of the localized retained projection. -/
 
@@ -218,10 +222,11 @@ theorem block_green_clip_Dbw_inner_values (U : Config N (SequenceAverages.N0 S))
     simp only [C, scalarCubeDir, dite_eq_left hq, Set.mem_inter_iff]
     refine ⟨hz, ?_⟩
     show dist (S.ef z) (cubeC (S := S) hM hR (q := q)) ≤
-      (5 + 0 : ℝ) * sM S q.1 + 2 * ((S.L ^ e : ℕ) : ℝ) * ∑ i ∈ Finset.Ico 0 (q.1 : ℕ), sp S.L S.k i
+      (5 + ((0 : ℕ) : ℝ)) * sM S q.1 + 2 * ((S.L ^ e : ℕ) : ℝ) * ∑ i ∈ Finset.Ico 0 (q.1 : ℕ), sp S.L S.k i
     have hsum₀ : 0 ≤ 2 * ((S.L ^ e : ℕ) : ℝ) * ∑ i ∈ Finset.Ico 0 (q.1 : ℕ), sp S.L S.k i :=
       mul_nonneg (by positivity) (Finset.sum_nonneg fun i _ => (sp_pos (k := S.k) S.Lpos i).le)
-    linarith [sM_pos (S := S) q.1]
+    rw [Nat.cast_zero, add_zero]
+    linarith only [hzn, hηs, hsum₀, sM_pos (S := S) q.1]
   have hCD : C ⊆ D := by
     simp only [C, scalarCubeDir, dite_eq_left hq]
     exact Set.inter_subset_left

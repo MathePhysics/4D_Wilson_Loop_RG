@@ -1,10 +1,17 @@
-import CoreLean.US1
-import CoreLean.VW1a
-import CoreLean.RelativeAverageCov
-import CoreLean.CubeObjects
-import CoreLean.RegularAverages
-import CoreLean.SmallPlaquettes
-import CoreLean.LASELocal
+module
+
+public import CoreLean.US1
+public import CoreLean.VW1a
+public import CoreLean.RelativeAverageCov
+public import CoreLean.CubeObjects
+public import CoreLean.RegularAverages
+public import CoreLean.SmallPlaquettes
+public import CoreLean.LAJLocal
+public import CoreLean.LAZGeom
+public import CoreLean.GridDG38
+public import CoreLean.SecondEntry1
+
+@[expose] public section
 
 /-! # The local domains of the second entry are invariant under gauge transformations with values in `G`
 

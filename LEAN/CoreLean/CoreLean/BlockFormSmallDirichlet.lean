@@ -1,5 +1,9 @@
-import CoreLean.BlockFormBumpAssembly
-import CoreLean.SFAssemblyDir
+module
+
+public import CoreLean.BlockFormBumpAssembly
+public import CoreLean.SFAssemblyDir
+
+@[expose] public section
 
 /-! The concrete Dirichlet lower bound at a real small field. -/
 
@@ -189,7 +193,7 @@ theorem block_form_dirichlet_trivial_gauge_uniform (hGc : IsClosed G.mats) (hG :
   obtain ⟨δ, hδ, hb⟩ := hbound S rfl ((le_max_left _ _).trans hm) hR hRM hn X hX le_rfl hαmax.le hXr ΩD hD
   have hP : ∀ j ≤ S.k, PlaqBoundHS V ((S.toDomSeq).Ω j) 0 := by
     intro j hj i t x hx
-    rw [hV, LevelsBridge.plaq_oneC, Units.val_one, sub_self, RegularAverages.hs_zero']
+    rw [hV, LevelsBridge.plaq_oneC, Units.val_one, sub_self, CoreLean.SupportCont.hs_zero]
   have hsmall := hb (εp := 0) le_rfl hδ.le (by simpa using hP) μ₀ hμ₀
   change (∑ c : retainedLayerBonds S ΩD, c.val.ac ^ 6 * hs2 (μ₀ c)) /
       (4 * ((2 : ℝ) ^ 10 * 1280 ^ 2 * (1 + 4 * Real.sqrt N * 3 * 1280) ^ 2)) ≤

@@ -1,5 +1,9 @@
-import CoreLean.GV1
-import CoreLean.SBW20
+module
+
+public import CoreLean.GV1
+public import CoreLean.SBW20
+
+@[expose] public section
 
 /-! # `lem:g-walks`: the block bound of `ρ₁ = χ₁X_□(1 − χ₁)C_□χ` at a configuration with the frame data
 
@@ -98,7 +102,7 @@ theorem Xl_BB (U : Config N (SequenceAverages.N0 S)) (q : Cube S hM hR)
       omega
     rw [hm, r1_cubeT hM hR hqt hme heM]
     exact hlRM
-  have hTε := spacing_of_r1' T hη hTRM
+  have hTε := CoreLean.WalkLocal.spacing_of_r1 T hη hTRM
   have hTc : (T.toContSeq).c1 1 η = c := c1_cubeT hM hR hqt hme heM _ _
   have hθ₃ : min (7 / 16 * δ / 2) θ = θ := min_eq_right (by linarith)
   have hsmallT : 4 * (Real.log T.L / ((T.R * T.L ^ T.mM : ℕ) : ℝ)) ≤ θ / 4 := by
@@ -106,7 +110,7 @@ theorem Xl_BB (U : Config N (SequenceAverages.N0 S)) (q : Cube S hM hR)
   have hFT := clipped_block_scalar_green_kernel hG T U C hframe.some hcommT hK
   have haT : SequenceAverages.a0 T = A := rfl
   have hvT : scalarValueCoeff T N (dsf0 S) = scalarValueCoeff S N (dsf0 S) :=
-    scalarValueCoeff_cubeT' hM hR hqt hme heM N _
+    CoreLean.WalkLocal.scalarValueCoeff_cubeT hM hR hqt hme heM N _
   have hXl' := block_site_kernel_bound hG T C U
     (Gp T hG (fun _ => True) (fun W => LogM (W : Mat)) U 1 C) hWT
     (B := Bl) (ρ := 7 / 8 * δ) (c := c) hBl (by positivity) hc
@@ -115,7 +119,7 @@ theorem Xl_BB (U : Config N (SequenceAverages.N0 S)) (q : Cube S hM hR)
       dsimp only at h
       simpa only [Bl, δ, haT, hvT] using h)
     (by linarith only [hTε, hθδ, hηθ, hδ])
-    (fun y => (block_sum_of_rate_le' T hη (by linarith only [hθδ, hηθ, hδ]) hTRM y).trans_eq hTc)
+    (fun y => (CoreLean.WalkLocal.block_sum_of_rate_le T hη (by linarith only [hθδ, hηθ, hδ]) hTRM y).trans_eq hTc)
   have hXl : BB (aB T) (dB T) (blockSiteOp hG T C U) (nrmD T) (nrmD T)
       Finset.univ Finset.univ Kl 4 (7 / 16 * δ) := by
     have hb : (2 * Real.sqrt N * (c * (T.L : ℝ) ^ 2 * (Bl * Bl) * 2)) * Real.sqrt N = Kl := by

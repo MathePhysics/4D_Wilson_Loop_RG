@@ -1,5 +1,9 @@
-import CoreLean.SecondOperatorWalksI
-import CoreLean.BlockInverseGeneral
+module
+
+public import CoreLean.SecondOperatorWalksI
+public import CoreLean.BlockInverseGeneral
+
+@[expose] public section
 
 /-!
 # `lem:second-operator-walks`(iii): the walks of `G̃`
@@ -126,7 +130,7 @@ theorem sow_iii_gen {RW : ℕ} (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * 
   intro c1 N2 C1 C2 C3 C4 ω1 K1 ω2 K2 ω3 K3 ω4 K4 ωU KU
   have fk1 := fieldKind1_isBlockNorm (N := N) (S := S) β
   have sk1 := sourceKind1_isBlockNorm (N := N) (S := S)
-  have dk := dataKind_isBlockNorm (N := N) S (dataKind_hRM hR)
+  have dk := dataKind_isBlockNorm (N := N) S (CoreLean.WalkFamilies.L_le_RM hR)
   have hL0 : 0 ≤ Real.log S.L := Real.log_nonneg (by exact_mod_cast S.Lpos)
   have hRM0 : (0 : ℝ) ≤ RM := by positivity
   obtain ⟨hwi, -⟩ := walk_expansion_product (hD := hD) (RW := RW) G h28 hsep

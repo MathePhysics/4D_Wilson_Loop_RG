@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.Core.CovariantInsertion
-import CoreLean.WilsonLoop.Core.LocalisationNumbers
-import CoreLean.WilsonLoop.Core.WordExpansionStep
+module
+
+public import CoreLean.WilsonLoop.Core.CovariantInsertion
+public import CoreLean.WilsonLoop.Core.LocalisationNumbers
+public import CoreLean.WilsonLoop.Core.WordExpansionStep
+
+@[expose] public section
 
 /-!
 # The expansion of the word of a family with insertions at the step

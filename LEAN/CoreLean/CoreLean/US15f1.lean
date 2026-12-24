@@ -1,4 +1,8 @@
-import CoreLean.US15e2
+module
+
+public import CoreLean.US15e2
+
+@[expose] public section
 
 /-! # `lem:unit-second-entry`, US15f1: monotonicity in `c_cube`, `c_E`, `a_w`
 

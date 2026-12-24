@@ -1,5 +1,9 @@
-import CoreLean.WalkVectorDirichletWideUnits
-import CoreLean.WalkDirichletEllipticInputs
+module
+
+public import CoreLean.WalkVectorDirichletWideUnits
+public import CoreLean.WalkDirichletEllipticInputs
+
+@[expose] public section
 
 /-! Uniform retained-cube operator data from the wide-field hypotheses. -/
 

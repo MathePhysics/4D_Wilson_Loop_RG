@@ -7,8 +7,12 @@ nor a wall (the proof of `lem:fluctuation-identity`(iii) of BALABAN_CORE.tex, at
 * `Qs_part`, `Qs_cross`, `Bs_part`, `Bs_zero`: the matrices of the form and of the source;
 * `actTerm_mul`: the integrand; `fDP_mul`: the integral of a pair `(𝐃¹ ∪ 𝐃², P¹ ∪ P²)`.
 -/
-import CoreLean.StepActLoc
-import CoreLean.GaussFact
+module
+
+public import CoreLean.GaussFact
+public import CoreLean.StepActLoc
+
+@[expose] public section
 
 open Set MeasureTheory Filter
 open scoped Classical Matrix Matrix.Norms.L2Operator Topology
@@ -68,7 +72,7 @@ theorem Sep.far (h : Sep hj Y₁ Y₂ Y Z₁ Z₂ Z) {x x' : Tor (ellT S.L S.mT)
 
 lemma bond_near (hn : n ≤ S.k) (hM : 6 ≤ (S.L : ℝ) ^ S.mM) (b : Bd S n) :
     dist (levelPoint S n b.2) (levelPoint S n (b.2 + unit _ b.1)) < gridSide S (S.L ^ S.mM) n := by
-  have h1 : dist (levelPoint S n b.2) (levelPoint S n (b.2 + unit _ b.1)) ≤ sp S.L S.k n := dist_ends_le_n S hn b.2 b.1
+  have h1 : dist (levelPoint S n b.2) (levelPoint S n (b.2 + unit _ b.1)) ≤ sp S.L S.k n := CoreLean.RetainedUnit.dist_levelPoint_succ S hn b.2 b.1
   have h2 : gridSide S (S.L ^ S.mM) n = (S.L : ℝ) ^ S.mM * sp S.L S.k n := by
     show ((S.L ^ S.mM : ℕ) : ℝ) * sp S.L S.k n = _
     push_cast; rfl
@@ -153,9 +157,7 @@ lemma ins_u₀ (h : coarseSet S hj Y₁ ⊆ Z₁) {c : LBond (TT)} (hc : c ∈ A
   h (coarse_of_mem (ef_ulpS (P := gset S n Y₁) (Sb := S₀ S n Sb Y₁) (fun _ hb => hb.2.1) hc) hC')
 
 lemma Zm_mono (A : ActStep hG rM F hj hmw hC γ CD) (h : Z₁ ⊆ Z) : A.Zm Z₁ ⊆ A.Zm Z :=
-  Yminus_mono fun _ hx => by
-    obtain ⟨C, hC', hx'⟩ := mem_iUnion₂.1 hx
-    exact mem_iUnion₂.2 ⟨C, h hC', hx'⟩
+  fun _ hx => ⟨biUnion_subset_biUnion_left h hx.1, fun y hy => hx.2 y fun hy' => hy (biUnion_subset_biUnion_left h hy')⟩
 
 /-- The parameters `s` on `Z ∖ Y'_0`, zero elsewhere. -/
 lemma par_ext (hW : coarseSet S hj Y ⊆ Z) (hκ : 0 ≤ κ) (hκM : 2 ^ 17 * κ ≤ F.δI * (S.L : ℝ) ^ S.mM)

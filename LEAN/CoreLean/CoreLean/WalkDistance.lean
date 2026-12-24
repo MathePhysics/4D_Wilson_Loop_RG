@@ -9,7 +9,11 @@ most that of the given one, so its weight is at least the given weight and its w
 * `Ωl_subset`: the domains of the local sequence of `□̃ʳ` (`r ≤ 4`) lie in those of the given sequence;
 * `dF_cube_ge`: `d_F` of the local sequence is at least `d_F` of the given one.
 -/
-import CoreLean.WalkHBounds
+module
+
+public import CoreLean.WalkHBounds
+
+@[expose] public section
 
 open Set
 open scoped ENNReal

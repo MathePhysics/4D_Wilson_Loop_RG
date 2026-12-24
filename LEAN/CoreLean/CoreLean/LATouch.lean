@@ -1,6 +1,10 @@
-import CoreLean.LAReach
-import CoreLean.CubeGeometry
-import CoreLean.RetainedPairGeometry
+module
+
+public import CoreLean.CubeGeometry
+public import CoreLean.RetainedPairGeometry
+public import CoreLean.LAReach
+
+@[expose] public section
 
 /-! # Touching cells under a grid map
 
@@ -28,8 +32,10 @@ variable {G : WGrid}
 lemma dinf_map {x y : Site (SequenceAverages.N0 G.T)} (hx : x ∈ G.X) (hy : y ∈ G.X) :
     Blocks.dinf (G.τ.map y) (G.τ.map x) = Blocks.dinf y x := by
   unfold Blocks.dinf Blocks.cd
+  conv_lhs => rw [← Finset.map_univ_equiv G.τ.σ, Finset.sup_map]
   congr 1
   funext ν
+  show (G.τ.map y (G.τ.σ ν) - G.τ.map x (G.τ.σ ν)).valMinAbs.natAbs = _
   rw [G.τ.valMinAbs_sub hy hx ν]
 
 /-- **The distance of two good cells is that of their images.** -/

@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.Geometry
+module
+
+public import CoreLean.WilsonLoop.Geometry
+
+@[expose] public section
 
 /-!
 # The corners of a loop

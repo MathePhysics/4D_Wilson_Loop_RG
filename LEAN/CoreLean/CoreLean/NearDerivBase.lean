@@ -1,4 +1,8 @@
-import CoreLean.NearRemainderProof
+module
+
+public import CoreLean.NearRemainderProof
+
+@[expose] public section
 
 /-! # `prop:near-derivatives`: the objects of a union of cubes
 

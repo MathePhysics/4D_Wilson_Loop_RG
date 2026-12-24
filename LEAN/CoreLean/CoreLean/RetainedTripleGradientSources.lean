@@ -1,5 +1,9 @@
-import CoreLean.RetainedTripleOperators
-import CoreLean.RetainedTripleLinearisingTranspose
+module
+
+public import CoreLean.RetainedTripleOperators
+public import CoreLean.RetainedTripleLinearisingTranspose
+
+@[expose] public section
 
 /-! The three actual divergence sources of the supported triple gradient. -/
 

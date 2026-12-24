@@ -1,7 +1,11 @@
-import CoreLean.RetainedStepMinimiser
-import CoreLean.WilsonLoop.Core.StepDataBridge
-import CoreLean.WilsonLoop.Core.TrivialBackgroundField
-import CoreLean.WilsonLoop.Core.ZeroCoupling
+module
+
+public import CoreLean.RetainedStepMinimiser
+public import CoreLean.WilsonLoop.Core.StepDataBridge
+public import CoreLean.WilsonLoop.Core.TrivialBackgroundField
+public import CoreLean.WilsonLoop.Core.ZeroCoupling
+
+@[expose] public section
 
 /-!
 # The background field of a step is analytic in the data `e^{iB}` — `thm:background-field`(iii)

@@ -1,8 +1,12 @@
-import CoreLean.ShortestPaths
-import CoreLean.ProductExp
-import CoreLean.SupportContinuation
-import CoreLean.LatticePaths
-import CoreLean.BlockHolonomies
+module
+
+public import CoreLean.ShortestPaths
+public import CoreLean.ProductExp
+public import CoreLean.SupportContinuation
+public import CoreLean.LatticePaths
+public import CoreLean.BlockHolonomies
+
+@[expose] public section
 
 /-! # `lem:step-field`, SF5a: two path lemmas
 

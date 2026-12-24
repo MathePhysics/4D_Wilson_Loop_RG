@@ -1,4 +1,8 @@
-import CoreLean.NearSumGeom
+module
+
+public import CoreLean.NearSumGeom
+
+@[expose] public section
 
 /-! # The sums `eq:near-cancellation-sum` for the terms of the domains
 

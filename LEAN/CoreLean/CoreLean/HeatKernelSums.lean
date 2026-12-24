@@ -4,8 +4,12 @@ BALABAN_CORE.tex: the total variation `Σ_n |q(n+1) - q(n)| = 2q(0)` (`eq:heat-g
 total variation `Σ_n |n| |q(n+1) - q(n)| = 1`, the first moment `Σ_n |n| q(n) ≤ √(2t)`, and the
 corresponding sums of the four-dimensional kernel `p_t(z) = Π_μ q_t(z_μ)`.
 -/
-import CoreLean.HeatSemigroup
-import CoreLean.Vendor.LatticeGreen
+module
+
+public import CoreLean.HeatSemigroup
+public import CoreLean.Vendor.LatticeGreen
+
+@[expose] public section
 
 open MeasureTheory Real Balaban.LatticeGreen Filter Topology
 

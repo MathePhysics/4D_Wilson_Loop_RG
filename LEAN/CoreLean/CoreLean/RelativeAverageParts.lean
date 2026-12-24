@@ -11,8 +11,12 @@ The proof is the core's: by `eq:average-of-product`, `M(𝐔_A)(c)M(𝐔)(c)⁻�
 matrices equal to `id` at `A = 0`, and the linear part of the logarithm of their product is the sum of the linear
 parts of the three (`hasFDerivAt_LogM_one`: the derivative of `Log` at `id` is the identity, from `Log e^Z = Z`).
 -/
-import CoreLean.RelativeAverageLinear
-import Mathlib.Analysis.SpecialFunctions.Exponential
+module
+
+public import CoreLean.RelativeAverageLinear
+public import Mathlib.Analysis.SpecialFunctions.Exponential
+
+@[expose] public section
 
 open Matrix NormedSpace Filter Topology
 open scoped Matrix.Norms.L2Operator
@@ -104,7 +108,7 @@ lemma relAvg_differentiableAt_zero {V : Config N n} {y : Site n} {μ : Fin 4} {h
     DifferentiableAt ℂ (fun B => ((relAvg V B y μ h : GLN) : Mat)) 0 :=
   relAvg_differentiableAt (fun _ => V) (fun B => B) y μ h (siteFactor_differentiableAt_zero hg)
     (siteFactor_differentiableAt_zero hg')
-    (avgM_differentiableAt (fun B => moveC V B) (moveC_hV V 0) y μ h (by rw [moveC_zero]; exact hl))
+    (avgM_differentiableAt (fun B => moveC V B) (CoreLean.RelativeAverage.moveC_differentiableAt V 0) y μ h (by rw [moveC_zero]; exact hl))
     (differentiableAt_const _)
 
 /-- **`prop:relative-average`(iii)**: `Q^{pl}(𝐔) = Q(𝐔) - D_{M(𝐔)}Λ(𝐔)`. -/

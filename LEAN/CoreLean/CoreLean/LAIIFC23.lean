@@ -1,8 +1,11 @@
-import CoreLean.LAPairHoloFinal
-import CoreLean.LAIIFC22
-import CoreLean.LAIIFC5
-import CoreLean.LAKCube20
-import CoreLean.LASpaceLayer
+module
+
+public import CoreLean.LASpaceLayer
+public import CoreLean.LAIIFC5
+public import CoreLean.LAIIFC22
+public import CoreLean.LAPairHoloFinal
+
+@[expose] public section
 
 /-! # The potential at the pairs of the space is holomorphic, with the constituents of the third kind discharged
 
@@ -170,7 +173,7 @@ theorem VspaceDef_family_analyticAt_h3 (G : GaugeGroup N) (hG : G.LieInput) (hGc
  (hRMS : 2 * S.L ≤ S.R * S.L ^ S.mM) (hRMT : (TT).L ≤ (TT).R * (TT).L ^ (TT).mM)
  (hbO : ∀ b ∈ bset, b ∈ bO S n)
  (hR2 : 2 * S.L ≤ (TT).R) (hRMr : 2 * (S.L : ℝ) ≤ (((TT).R * S.L ^ mw : ℕ) : ℝ)) (hML : S.L ^ (3 : ℕ) ≤ S.L ^ mw)
- (hcc : ccube ≤ min cr cd)
+ (hcc : ccube ≤ min cr cd) 
  (hmc : Q.mc ≤ S.mM),
     let SY := RetainedSmallField.localisedSeq S Q.P.m₁ Q.mc (n + 1) (centreYc S n mw hmw' hC Y) hn hmc hRS
     let TY := retainedBaseReblock SY Q.P.m₁ Q.m₁_le (retained_base_cells (S := SY) Q.m₁_le)
@@ -223,8 +226,8 @@ theorem VspaceDef_family_analyticAt_h3 (G : GaugeGroup N) (hG : G.LieInput) (hGc
         (Quad.move U (v + φ p.1)) Y p.2) (w₀, A₁))
     (hadm : Adm (repQuad S n mw hmw' hC (qf t₀) Ux (Kf t₀) (ψf t₀) (pf t₀))) (hAr : ‖(g : ℂ) • (A₀ : Form1 N (nn (hS S) S.mT S.k n))‖ < r)
     -- the holomorphy of the terms `f_{𝔠,σ}` along linear families (`consTQ_family_analyticAt`)
-    {r₁ : ℝ}
-
+    {r₁ : ℝ}  
+     
     (hT : ∀ (C σ : Finset (Tor (ellT (TT).L (TT).mT))) (U₁ : Config N (SequenceAverages.N0 (TT))) {W : Type} [NormedAddCommGroup W]
       [NormedSpace ℂ W] [FiniteDimensional ℂ W] (φ : W →L[ℂ] Form1 N (SequenceAverages.N0 (TT)) × Form2 N (SequenceAverages.N0 (TT)) × Form0 N (SequenceAverages.N0 (TT)) × Form1 N (SequenceAverages.N0 (TT))),
       (∀ w, LieCQuad G (0 + φ w)) → (∀ w μ ν x, (0 + φ w).2.1 μ ν x = -(0 + φ w).2.1 ν μ x) →
@@ -243,7 +246,7 @@ theorem VspaceDef_family_analyticAt_h3 (G : GaugeGroup N) (hG : G.LieInput) (hGc
           (GoodQ S n mw hmw' hC hD (RW := RW) hmn G ccube cE RX γ β g r₁) ((consCc S n mw hmw' hC hmn) i) σ (Quad.move (supportedConfigValue S (RetainedSmallField.fineSet S Z) Ux) (w : Form1 N (SequenceAverages.N0 (TT)) × Form2 N (SequenceAverages.N0 (TT)) × Form0 N (SequenceAverages.N0 (TT)) × Form1 N (SequenceAverages.N0 (TT)))) A →
           ∀ s ∈ (DiscQ S n mw hmw' hC hmn κ₁) ((consCc S n mw hmw' hC hmn) i) σ, AnalyticAt ℂ (fun q' : (Ep × Form1 N (nn (hS S) S.mT S.k n)) × Form1 N (SequenceAverages.N0 (TT)) => (RetainedSmallField.consKfP hG Q OD E βo cZ (fun X => RetainedSmallField.restrictPairTo S Z X (qf q'.1.1)) (RetainedSmallField.pairConfig S (qf q'.1.1)) (fun _ _ => 0) (fun _ _ _ => 1)) i q'.2)
             ((t, A), (fldQ S n mw hmw' hC hD ωH KH ω0 K0 ωT KT a₃ a₅ hG hmn cset bset rM g) ((consCc S n mw hmw' hC hmn) i) σ (Quad.move (supportedConfigValue S (RetainedSmallField.fineSet S Z) Ux) (w : Form1 N (SequenceAverages.N0 (TT)) × Form2 N (SequenceAverages.N0 (TT)) × Form0 N (SequenceAverages.N0 (TT)) × Form1 N (SequenceAverages.N0 (TT)))) A s))
-
+    
     (hz1 : ((2 * RW + 20) * S.L * (S.L : ℝ) ^ mw + 2 * (S.L : ℝ) ^ Q.P.m₁) * Cdl₂ * (αl₀ + αl₁) ≤ c5')
     (hz2 : 16 * (S.L : ℝ) ^ (3 : ℕ) * Cdl₂ * (αl₀ + αl₁) < γ)
     (hz3 : 2 * (S.L : ℝ) ^ (2 : ℕ) * B2' * ((2 * RW + 20) * S.L * (S.L : ℝ) ^ mw + 2 * (S.L : ℝ) ^ Q.P.m₁) * Cdl₂ *
@@ -253,7 +256,7 @@ theorem VspaceDef_family_analyticAt_h3 (G : GaugeGroup N) (hG : G.LieInput) (hGc
     -- the first three terms (`VpairQ_rep_indep`)
     (hSEH : GridMaps.SEProper (QGamXT (hM := hM) (hR := hR) (N := N) G ccube cE RX cGam RW n cGam' γ β) (VOk G) ωH KH) (hSE0 : GridMaps.SEProper (QGamXT (hM := hM) (hR := hR) (N := N) G ccube cE RX cGam RW n cGam' γ β) (VOk G) ω0 K0)
     (hSET : GridMaps.SEProper (QGamXT (hM := hM) (hR := hR) (N := N) G ccube cE RX cGam RW n cGam' γ β) (VOk G) ωT KT) (hM3 : 3 ≤ (TT).mM)
-
+    
     (hdisj : ∀ i ∈ RetainedSmallField.consK3top S n, i ∉ K₁₂)
     {sz : ℝ} {Mz : ℕ} (hsz : 0 < sz) (hMz : 0 < Mz) (hpz : ellT S.L S.mT = Mz * sz) (haz : SequenceAverages.a0 S ≤ sz)
     (hYc : RetainedSmallField.IsCubeUnion S sz (centreYc S n mw hmw' hC Y))

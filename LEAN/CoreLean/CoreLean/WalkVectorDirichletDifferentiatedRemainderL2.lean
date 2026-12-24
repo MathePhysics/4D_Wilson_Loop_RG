@@ -1,6 +1,10 @@
-import CoreLean.WalkVectorDirichletProjectionExteriorL2
-import CoreLean.WalkVectorDirichletProjectionCommutatorL2
-import CoreLean.WalkVectorDirichletEllipticL2
+module
+
+public import CoreLean.WalkVectorDirichletProjectionExteriorL2
+public import CoreLean.WalkVectorDirichletProjectionCommutatorL2
+public import CoreLean.WalkVectorDirichletEllipticL2
+
+@[expose] public section
 
 /-! Assembly of the block Hilbert–Schmidt bounds for the compressed
 vector remainder with a difference on its source. -/

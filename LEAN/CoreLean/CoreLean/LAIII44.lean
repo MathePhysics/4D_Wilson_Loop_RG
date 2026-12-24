@@ -1,7 +1,10 @@
-import CoreLean.LAIII41
-import CoreLean.LAIII43
-import CoreLean.LAIIFC22
-import CoreLean.LAStepSigma
+module
+
+public import CoreLean.LAIII29
+public import CoreLean.LAIIFC28
+public import CoreLean.LAIII41
+
+@[expose] public section
 
 /-! # `prop:localised-action`(iii) at a pair: the hypotheses on a constituent from the holomorphy at the lifts
 

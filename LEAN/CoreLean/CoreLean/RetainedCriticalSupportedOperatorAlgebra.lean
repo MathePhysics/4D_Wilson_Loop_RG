@@ -1,6 +1,10 @@
-import CoreLean.RetainedCriticalPairPositivity
-import CoreLean.RetainedCriticalReferenceReal
-import CoreLean.RetainedLandauOperatorsCurrent
+module
+
+public import CoreLean.RetainedCriticalPairPositivity
+public import CoreLean.RetainedCriticalReferenceReal
+public import CoreLean.RetainedLandauOperatorsCurrent
+
+@[expose] public section
 
 /-! The real operator algebra at the actual current of a supported continuation. -/
 
@@ -96,7 +100,7 @@ theorem retained_critical_supported_green_data (hG : G.LieInput) (ΩD : Set Toru
   have hPair := hOp.1.1
   unfold RetainedPairOperatorsAt at hPair
   dsimp only at hPair
-  simp only [retained_value_only_current,hMove] at hPair
+  simp only [CoreLean.WalkLocal.retained_divergence_value_only_current,hMove] at hPair
   obtain ⟨hWF,hMargin⟩ := retained_landau_wide_domain_conditions ΩD hWide
   have hEq := retained_pair_operator_locality hG ΩD U U J p hWF hm
     (by exact_mod_cast hRM) (fun _ _ _ => rfl) hp

@@ -1,5 +1,9 @@
-import CoreLean.PairDirichletLayerBlock
-import CoreLean.WalkBlockInvSum
+module
+
+public import CoreLean.PairDirichletLayerBlock
+public import CoreLean.WalkBlockInvSum
+
+@[expose] public section
 
 /-! The finite summation bound for the supported scaled layer kernels. -/
 
@@ -55,7 +59,7 @@ private lemma layerAnchor_eq_terminal (c : LBond S) (h : c.1.2.1 ∉ S.Ω c.scal
   rw [layerAnchor_ef, ef_ynext, ef_initialFine]
   simp [center, h, SeqDom.bend, SeqDom.shj]
 
-private lemma d1_ynext_le (j : ℕ) (z : Fine) (i : Fin 4) :
+lemma d1_ynext_le (j : ℕ) (z : Fine) (i : Fin 4) :
     Blocks.d1 (ynext S j z i) z ≤ S.L ^ j := by
   unfold Blocks.d1
   rw [Finset.sum_eq_single_of_mem i (Finset.mem_univ _)]

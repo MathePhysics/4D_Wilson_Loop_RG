@@ -10,7 +10,11 @@ the core's: along `u_t = e^{itλ}`, `𝐔^{u_t} = e^{iB_t}𝐔` with `B_t = -t a
 by the covariance of the average and of the transports the two sides are computed from `u_t` directly, and the
 derivatives at `t = 0` are compared; the first identity follows from (iii) and the other two.
 -/
-import CoreLean.RelativeAverageGauge
+module
+
+public import CoreLean.RelativeAverageGauge
+
+@[expose] public section
 
 open Matrix NormedSpace Filter Topology
 open scoped Matrix.Norms.L2Operator
@@ -80,7 +84,7 @@ theorem Qpl_D {U : Config N n} {y : Site n} {μ : Fin 4} {h : ℕ} (hl : LoopsGo
     fun B => (1 / Complex.I : ℂ) • LogM ((avgM (moveC U B) y μ h * M⁻¹ : GLN) : Mat) with hF
   -- `F` is holomorphic at `0`
   have hMA : DifferentiableAt ℂ (fun B => ((avgM (moveC U B) y μ h : GLN) : Mat)) 0 :=
-    avgM_differentiableAt (fun B => moveC U B) (moveC_hV U 0) y μ h (by rw [moveC_zero]; exact hl)
+    avgM_differentiableAt (fun B => moveC U B) (CoreLean.RelativeAverage.moveC_differentiableAt U 0) y μ h (by rw [moveC_zero]; exact hl)
   have hF0 : ((avgM (moveC U 0) y μ h * M⁻¹ : GLN) : Mat) = 1 := by simp [moveC_zero, hM]
   have hFd : DifferentiableAt ℂ F 0 := by
     have h1 : DifferentiableAt ℂ (fun B => ((avgM (moveC U B) y μ h * M⁻¹ : GLN) : Mat)) 0 := by

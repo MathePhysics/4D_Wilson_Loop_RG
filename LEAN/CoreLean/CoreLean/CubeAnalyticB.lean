@@ -1,6 +1,10 @@
-import CoreLean.CubeAnalytic
-import CoreLean.LP4m
-import CoreLean.LP5b
+module
+
+public import CoreLean.CubeAnalytic
+public import CoreLean.LP4m
+public import CoreLean.LP5b
+
+@[expose] public section
 
 /-! # `prop:cube-gauge`, CG6e-3: the two sides of the identity are analytic in `A'`
 
@@ -134,7 +138,7 @@ theorem fixed_side_analyticAt (Q : PairSetting hG S) (n : ℕ) (hn : n + 1 ≤ S
     simp only [Config.gauge, Units.val_mul]
     rfl
   rw [e]
-  exact ((hub x).mul (hmv μ x)).mul (units_inv_analyticAt (hub _))
+  exact ((hub x).mul (hmv μ x)).mul (CoreLean.RelativeAverage.inv_analyticAt (hub _))
 
 open Classical in
 /-- **The right side `W` is analytic in `A'`** at a bond. -/

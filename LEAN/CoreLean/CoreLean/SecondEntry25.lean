@@ -1,4 +1,9 @@
-import CoreLean.SecondEntry24
+module
+
+public import CoreLean.SecondEntry22
+public import CoreLean.SecondEntry24
+
+@[expose] public section
 
 /-! # `lem:second-entry`, SE25: `lem:second-entry`(iii), second part: openness and holomorphy
 

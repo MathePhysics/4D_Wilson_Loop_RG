@@ -1,6 +1,10 @@
-import CoreLean.ZoneSelf
-import CoreLean.FieldPairMem
-import CoreLean.ZoneFull
+module
+
+public import CoreLean.ZoneSelf
+public import CoreLean.FieldPairMem
+public import CoreLean.ZoneFull
+
+@[expose] public section
 
 /-! # The sum of the terms is invariant under the isometries
 

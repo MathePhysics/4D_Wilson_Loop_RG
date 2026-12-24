@@ -1,4 +1,8 @@
-import CoreLean.CubeObjects
+module
+
+public import CoreLean.CubeObjects
+
+@[expose] public section
 
 /-! # The objects of a cube chart read the configuration of the pair only
 

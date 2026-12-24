@@ -1,4 +1,8 @@
-import CoreLean.WalkCalculusSep
+module
+
+public import CoreLean.WalkCalculusSep
+
+@[expose] public section
 
 /-! # `lem:walk-calculus`(ii): the families of the products
 

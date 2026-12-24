@@ -1,12 +1,16 @@
-import CoreLean.ULPA
-import CoreLean.ParametrixIII
+module
+
+public import CoreLean.ULPA
+public import CoreLean.ParametrixIII
+
+@[expose] public section
 
 /-!
 # `lem:unit-localised-positivity`: the localisation of the lower bound
 
 * `family_clm_summable_sub`: the terms of a family of walk terms from data to data whose walks lie in sets on which a
   quadruple is admissible form a summable family (as `family_clm_summable`, on the terms of a set of indices);
-* `hs2_smul_real`: `|rX|² = r²|X|²`;
+* `hs2_rsmul`: `|rX|² = r²|X|²`;
 * `ulp_glue`: if `Re⟨h̄_□μ, 𝒮h̄_□μ⟩ ≥ a‖h̄_□μ‖²` for every `□` and the double commutators have
   `|Σ_{c,c'}½Σ_□(h̄_□(c) - h̄_□(c'))²⟨μ(c), 𝒮[c, c']μ(c')⟩| ≤ b‖μ‖²`, then `Re⟨μ, 𝒮μ⟩ ≥ (a - b)‖μ‖²` (the step
   "By `eq:ims-localisation`" of the proof of `lem:unit-localised-positivity`(i), with `Σ_□‖h̄_□μ‖² = ‖μ‖²`).
@@ -62,15 +66,6 @@ lemma family_clm_summable_sub {G : GaugeGroup N} {𝔔 : DomFamily (S := S) (hM 
     _ = _ := by simp only [Function.comp_apply]; ring
 
 omit [NeZero N] in
-lemma hs2_smul_real (r : ℝ) (X : Mat) : hs2 ((r : ℂ) • X) = r ^ 2 * hs2 X := by
-  unfold hs2 ntr
-  rw [Matrix.conjTranspose_smul, Matrix.smul_mul, Matrix.mul_smul, Matrix.trace_smul, Matrix.trace_smul,
-    Complex.star_def, Complex.conj_ofReal]
-  simp only [smul_eq_mul]
-  rw [show ((N : ℂ)⁻¹ * ((r : ℂ) * ((r : ℂ) * (Xᴴ * X).trace))) = ((r ^ 2 : ℝ) : ℂ) * ((N : ℂ)⁻¹ * (Xᴴ * X).trace)
-    by push_cast; ring, Complex.re_ofReal_mul]
-
-omit [NeZero N] in
 /-- **The localisation of the lower bound** (`eq:ims-localisation`, with `Σ_□‖h̄_□μ‖² = ‖μ‖²`). -/
 theorem ulp_glue {κ : Type*} (R : Finset (LBond S)) (Q : Finset κ) (h : κ → LBond S → ℝ)
     (hsum : ∀ c ∈ R, ∑ q ∈ Q, h q c ^ 2 = 1) (e : LBond S → LBond S → Mat →L[ℂ] Mat) (μ : LBond S → Mat)
@@ -84,7 +79,7 @@ theorem ulp_glue {κ : Type*} (R : Finset (LBond S)) (Q : Finset κ) (h : κ →
   have hnorm : ∑ q ∈ Q, ∑ c ∈ R, hs2 ((h q c : ℂ) • μ c) = ∑ c ∈ R, hs2 (μ c) := by
     rw [Finset.sum_comm]
     refine Finset.sum_congr rfl fun c hc => ?_
-    simp only [hs2_smul_real]
+    simp only [CoreLean.WalkLocal.hs2_rsmul]
     rw [← Finset.sum_mul, hsum c hc, one_mul]
   have h1 : a * ∑ c ∈ R, hs2 (μ c) ≤
       ∑ q ∈ Q, (∑ c ∈ R, ∑ c' ∈ R, ntr (((h q c : ℂ) • μ c)ᴴ * e c c' ((h q c' : ℂ) • μ c'))).re := by

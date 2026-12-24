@@ -1,8 +1,12 @@
-import CoreLean.RetainedLandauDivergenceCurvature
-import CoreLean.RetainedLandauDivergenceLap
-import CoreLean.RetainedLandauDivergenceMtilde
-import CoreLean.RetainedLandauDivergenceWeakLie
-import CoreLean.RetainedLandauDivergenceWeakSizes
+module
+
+public import CoreLean.RetainedLandauDivergenceCurvature
+public import CoreLean.RetainedLandauDivergenceLap
+public import CoreLean.RetainedLandauDivergenceMtilde
+public import CoreLean.RetainedLandauDivergenceWeakLie
+public import CoreLean.RetainedLandauDivergenceWeakSizes
+
+@[expose] public section
 
 /-! Quantitative weak sources from the manuscript's fields and wide-domain bounds. -/
 

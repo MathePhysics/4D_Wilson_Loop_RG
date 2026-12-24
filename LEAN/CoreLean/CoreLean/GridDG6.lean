@@ -1,4 +1,8 @@
-import CoreLean.GridDG5
+module
+
+public import CoreLean.GridDG5
+
+@[expose] public section
 
 /-! # `lem:derived-grid-maps`, DG4–DG5: the correspondence of the layer bonds and of the layer data
 
@@ -75,7 +79,7 @@ lemma minLbMap_inj {c d : LBond (minimalSeq G.T m₁ mc Z m hm hmc)}
   rw [G.initialFine_minLbMap, G.initialFine_minLbMap] at h1
   have h2 := G.τ.injOn hc hd h1
   have hy : c.1.2.1 = d.1.2.1 := by rw [← ef_initialFine _ c, ← ef_initialFine _ d, h2]
-  have hμ : c.1.2.2 = d.1.2.2 := congrArg (fun c' : LBond (minimalSeq G.T' m₁ mc Z' m hm' hmc') => c'.1.2.2) h
+  have hμ : c.1.2.2 = d.1.2.2 := G.τ.σ.injective <| congrArg (fun c' : LBond (minimalSeq G.T' m₁ mc Z' m hm' hmc') => c'.1.2.2) h
   have hj : c.1.1 = d.1.1 := congrArg (fun c' : LBond (minimalSeq G.T' m₁ mc Z' m hm' hmc') => c'.1.1) h
   exact Subtype.ext (Prod.ext hj (Prod.ext hy hμ))
 
@@ -100,22 +104,18 @@ theorem minLbMap_surj (c' : LBond (minimalSeq G.T' m₁ mc Z' m hm' hmc')) {x : 
     ∃ c hc hend, G.minLbMap hm hm' hmc hmc' Z Z' hΩ hΩX hmM hsm hsm' c hc hend = c' := by
   have hj : c'.1.1 ≤ m := minSeqG_scale_le G.T' hm' hmc' Z' c'
   have hLj : G.S.L ^ c'.1.1 ≤ G.S.L ^ m := Nat.pow_le_pow_right G.S.Lpos hj
-  have hw : ∀ i, 2 * |(Pi.single c'.1.2.2 ((G.S.L ^ c'.1.1 : ℕ) : ℤ) : Fin 4 → ℤ) i| <
-      (SequenceAverages.N0 G.T : ℤ) := fun i => by
-    by_cases hi : i = c'.1.2.2
-    · subst hi; rw [Pi.single_eq_same, abs_of_nonneg (by positivity)]; exact_mod_cast (by omega)
-    · rw [Pi.single_eq_of_ne hi, abs_zero, mul_zero]; exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne _)
   have hw' : ∀ i, 2 * |(Pi.single c'.1.2.2 ((G.S.L ^ c'.1.1 : ℕ) : ℤ) : Fin 4 → ℤ) i| <
       (SequenceAverages.N0 G.T' : ℤ) := fun i => by
     by_cases hi : i = c'.1.2.2
     · subst hi; rw [Pi.single_eq_same, abs_of_nonneg (by positivity)]; exact_mod_cast (by omega)
     · rw [Pi.single_eq_of_ne hi, abs_zero, mul_zero]; exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne _)
   -- the second end is the shift of the first
-  have hyx : y = ofs x (Pi.single c'.1.2.2 ((G.S.L ^ c'.1.1 : ℕ) : ℤ)) := by
-    have e1 : (fun i => (y i - x i).valMinAbs) = Pi.single c'.1.2.2 ((G.S.L ^ c'.1.1 : ℕ) : ℤ) := by
+  have hyx : y = ofs x (Pi.single (G.τ.σ.symm c'.1.2.2) ((G.S.L ^ c'.1.1 : ℕ) : ℤ)) := by
+    have e1 : (fun i => (y i - x i).valMinAbs) = Pi.single (G.τ.σ.symm c'.1.2.2) ((G.S.L ^ c'.1.1 : ℕ) : ℤ) := by
       funext i
       rw [← G.τ.valMinAbs_sub hy hx i, ← hye, ← hxe]
-      exact vma_ofs_sub _ _ hw' i
+      refine (vma_ofs_sub _ _ hw' _).trans ?_
+      simp only [Pi.single_apply, Equiv.eq_symm_apply]
     rw [ofs_vma x y, e1]
   have hdN : G.T.L ^ c'.1.1 ∣ SequenceAverages.N0 G.T := by
     rw [SequenceAverages.N0_eq]
@@ -133,12 +133,12 @@ theorem minLbMap_surj (c' : LBond (minimalSeq G.T' m₁ mc Z' m hm' hmc')) {x : 
     have e := minSeqG_end_ef G.T' hm' hmc' Z' G.hL c'
     rw [hye] at e; exact e
   have e3 : (minimalSeq G.T m₁ mc Z m hm hmc).ef y =
-      (minimalSeq G.T m₁ mc Z m hm hmc).ef x + step (minimalSeq G.T m₁ mc Z m hm hmc) c'.1.1 c'.1.2.2 := by
+      (minimalSeq G.T m₁ mc Z m hm hmc).ef x + step (minimalSeq G.T m₁ mc Z m hm hmc) c'.1.1 (G.τ.σ.symm c'.1.2.2) := by
     rw [hyx]; exact ef_ofs_single (minimalSeq G.T m₁ mc Z m hm hmc) (L := G.S.L) rfl _ _ _
   obtain ⟨hk', -, hor', hn1', hn2'⟩ := c'.property
   have hiffx := G.minSeq_Ω_iff hm hm' hmc hmc' Z Z' hΩ hΩX hx
   have hiffy := G.minSeq_Ω_iff hm hm' hmc hmc' Z Z' hΩ hΩX hy
-  refine ⟨⟨(c'.1.1, G.T.ef x, c'.1.2.2), ⟨?_, G.T.ef_mem_TL_of hlat, ?_, ?_, ?_⟩⟩, ?_, ?_, ?_⟩
+  refine ⟨⟨(c'.1.1, G.T.ef x, G.τ.σ.symm c'.1.2.2), ⟨?_, G.T.ef_mem_TL_of hlat, ?_, ?_, ?_⟩⟩, ?_, ?_, ?_⟩
   · show c'.1.1 ≤ G.S.k
     have : G.S'.k = G.S.k := G.hk
     have h' : c'.1.1 ≤ G.S'.k := hk'
@@ -158,11 +158,11 @@ theorem minLbMap_surj (c' : LBond (minimalSeq G.T' m₁ mc Z' m hm' hmc')) {x : 
       SequenceAverages.crd_zero_emb _ x]
     exact hx
   · show ofs (SequenceAverages.crd (minimalSeq G.T m₁ mc Z m hm hmc) 0 (G.T.ef x))
-      (Pi.single c'.1.2.2 ((G.S.L ^ c'.1.1 : ℕ) : ℤ)) ∈ G.X
+      (Pi.single (G.τ.σ.symm c'.1.2.2) ((G.S.L ^ c'.1.1 : ℕ) : ℤ)) ∈ G.X
     rw [show SequenceAverages.crd (minimalSeq G.T m₁ mc Z m hm hmc) 0 (G.T.ef x) = x from
       SequenceAverages.crd_zero_emb _ x]
     exact hyx ▸ hy
-  · refine Subtype.ext (Prod.ext rfl (Prod.ext ?_ rfl))
+  · refine Subtype.ext (Prod.ext rfl (Prod.ext ?_ (G.τ.σ.apply_symm_apply _)))
     show G.T'.ef (G.τ.map (SequenceAverages.crd (minimalSeq G.T m₁ mc Z m hm hmc) 0 (G.T.ef x))) = c'.1.2.1
     rw [show SequenceAverages.crd (minimalSeq G.T m₁ mc Z m hm hmc) 0 (G.T.ef x) = x from
       SequenceAverages.crd_zero_emb _ x]
@@ -188,7 +188,7 @@ theorem layerData_minLbMap (U : Config N (SequenceAverages.N0 (minimalSeq G.T m�
     (hc : initialFine (minimalSeq G.T m₁ mc Z m hm hmc) c ∈ G.X)
     (hend : ofs (initialFine (minimalSeq G.T m₁ mc Z m hm hmc) c) (Pi.single c.1.2.2 ((G.S.L ^ c.1.1 : ℕ) : ℤ)) ∈
       G.X)
-    (hA : AgreeOn U U' (initialFine (minimalSeq G.T m₁ mc Z m hm hmc) c)
+    (hA : AgreeP G.τ.σ U U' (initialFine (minimalSeq G.T m₁ mc Z m hm hmc) c)
       (initialFine (minimalSeq G.T' m₁ mc Z' m hm' hmc')
         (G.minLbMap hm hm' hmc hmc' Z Z' hΩ hΩX hmM hsm hsm' c hc hend))
       (radL (SequenceAverages.hS (minimalSeq G.T m₁ mc Z m hm hmc)) c.1.1 0)) :
@@ -209,12 +209,12 @@ theorem layerData_minLbMap (U : Config N (SequenceAverages.N0 (minimalSeq G.T m�
     have e : (G.minLbMap hm hm' hmc hmc' Z Z' hΩ hΩX hmM hsm hsm' c hc hend).1.2.1 = (minimalSeq G.T' m₁ mc Z' m hm' hmc').ef (initialFine (minimalSeq G.T' m₁ mc Z' m hm' hmc') (G.minLbMap hm hm' hmc hmc' Z Z' hΩ hΩX hmM hsm hsm' c hc hend)) := (ef_initialFine _ (G.minLbMap hm hm' hmc hmc' Z Z' hΩ hΩX hmM hsm hsm' c hc hend)).symm
     rw [e]
     exact upN_crd (minimalSeq G.T' m₁ mc Z' m hm' hmc') c.1.1 hjk' _ (initialFine_inLat _ (G.minLbMap hm hm' hmc hmc' Z Z' hΩ hΩX hmM hsm hsm' c hc hend))
-  have hM := Mpow_agree₂ (SequenceAverages.hS (minimalSeq G.T m₁ mc Z m hm hmc)) (SequenceAverages.hS (minimalSeq G.T' m₁ mc Z' m hm' hmc')) G.hS_eq (fun _ => True)
+  have hM := Mpow_agreeP₂ (σ := G.τ.σ) (SequenceAverages.hS (minimalSeq G.T m₁ mc Z m hm hmc)) (SequenceAverages.hS (minimalSeq G.T' m₁ mc Z' m hm' hmc')) G.hS_eq (fun _ => True)
     (fun W : (Matrix (Fin N) (Fin N) ℂ)ˣ => LogM (W : Matrix (Fin N) (Fin N) ℂ)) U U'
     c.1.1 hjk hjk' (SequenceAverages.crd (minimalSeq G.T m₁ mc Z m hm hmc) c.1.1 c.1.2.1) (SequenceAverages.crd (minimalSeq G.T' m₁ mc Z' m hm' hmc') c.1.1 (G.minLbMap hm hm' hmc hmc' Z Z' hΩ hΩX hmM hsm hsm' c hc hend).1.2.1) 0
     (by rw [hup, hup']; exact hA)
   have h0 := hM 0 (fun i => by simp) c.1.2.2
-  rw [GridMaps.ofs_zero, GridMaps.ofs_zero] at h0
+  rw [show (0 : Fin 4 → ℤ) ∘ G.τ.σ.symm = 0 from rfl, GridMaps.ofs_zero, GridMaps.ofs_zero] at h0
   exact h0
 end WGrid
 

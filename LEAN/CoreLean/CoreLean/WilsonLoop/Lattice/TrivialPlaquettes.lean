@@ -1,6 +1,10 @@
-import CoreLean.SupportContinuation
-import CoreLean.WilsonLoop.Lattice.ConfigHol
-import CoreLean.WilsonLoop.Lattice.WeightedAction
+module
+
+public import CoreLean.SupportContinuation
+public import CoreLean.WilsonLoop.Lattice.ConfigHol
+public import CoreLean.WilsonLoop.Lattice.WeightedAction
+
+@[expose] public section
 
 /-!
 # Trivial plaquettes — the action term, the curvature and the current

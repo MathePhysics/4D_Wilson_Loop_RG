@@ -1,5 +1,9 @@
-import CoreLean.RetainedProjectionDifferenceBlocks
-import CoreLean.WalkBlockDirichletMiddle
+module
+
+public import CoreLean.RetainedProjectionDifferenceBlocks
+public import CoreLean.WalkBlockDirichletMiddle
+
+@[expose] public section
 
 /-! The middle block defect from the exact squared Green comparison. -/
 
@@ -217,11 +221,13 @@ theorem retained_projection_middle_window
     rw [blockSiteCorner_apply, ite_eq_left hyD,
       piProj_self hG (retained_projection_Qd_lie hG U (fun y hy x hx => (hW y hy x hx).1) v hvG y)]
     have hyCube : y.1 ∈ tcube S q.1 (cubeC hM hR (q := q)) 3 := by
-      change dist (S.ef y.1) (cubeC hM hR (q := q)) ≤ ((3 : ℝ) + 1) * sM S q.1
+      change dist (S.ef y.1) (cubeC hM hR (q := q)) ≤ (((3 : ℕ) : ℝ) + 1) * sM S q.1
+      rw [Nat.cast_ofNat]
       linarith only [hyNear, sM_pos (S := S) q.1]
     have hpCube : p.1 ∈ tcube S q.1 (cubeC hM hR (q := q)) 1 := by
       have h := chiC_near hM hR p.1 hcutp
-      change dist (S.ef p.1) (cubeC hM hR (q := q)) ≤ ((1 : ℝ) + 1) * sM S q.1
+      change dist (S.ef p.1) (cubeC hM hR (q := q)) ≤ (((1 : ℕ) : ℝ) + 1) * sM S q.1
+      rw [Nat.cast_one]
       linarith only [h]
     have hV : nrmB S v y ≤ (a * aB S y)^4 *
         (Kd * Real.exp (-(δ / 4 * gap)) * Real.exp (-(δ / 8 * dB S y p)) * ‖w‖) := by

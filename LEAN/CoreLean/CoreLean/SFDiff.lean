@@ -11,7 +11,11 @@ transports, with no holomorphy in the field).
 * `ncon_diff`: `|(Q'^*𝖺Q'_id f - Q'^*𝖺Q'_Wf)(z)| ≤ (1 + 4N)ηa_{j(z)}⁻²max_{Δ(y(z))}|f|`.
 * `diff_KB`: the block kernel bound of the difference.
 -/
-import CoreLean.SFDiffPre
+module
+
+public import CoreLean.SFDiffPre
+
+@[expose] public section
 
 open Finset Matrix
 open scoped Matrix.Norms.L2Operator

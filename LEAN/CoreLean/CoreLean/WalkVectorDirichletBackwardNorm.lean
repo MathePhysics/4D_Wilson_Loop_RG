@@ -1,5 +1,9 @@
-import CoreLean.WalkVectorDirichletBackwardSeries
-import CoreLean.WalkVectorDirichletGradientNorm
+module
+
+public import CoreLean.WalkVectorDirichletBackwardSeries
+public import CoreLean.WalkVectorDirichletGradientNorm
+
+@[expose] public section
 
 /-! Absolute convergence in the weighted backward-derivative norm. -/
 

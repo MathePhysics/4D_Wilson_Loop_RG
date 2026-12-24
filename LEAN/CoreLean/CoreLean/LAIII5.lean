@@ -1,5 +1,10 @@
-import CoreLean.LAConsSum
-import CoreLean.LAStepSigma
+module
+
+public import CoreLean.LAConsSum
+public import CoreLean.GridDG29
+public import CoreLean.LAStepSigma
+
+@[expose] public section
 
 /-! # `prop:localised-action`(iii): the bound of the terms of a constituent
 

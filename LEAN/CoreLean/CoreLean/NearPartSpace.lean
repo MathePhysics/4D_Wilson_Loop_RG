@@ -1,7 +1,11 @@
-import CoreLean.NearPartPoint
-import CoreLean.NearPartDataBounds
-import CoreLean.NearPartPrep
-import CoreLean.NCPoly
+module
+
+public import CoreLean.NearPartPoint
+public import CoreLean.NearPartDataBounds
+public import CoreLean.NearPartPrep
+public import CoreLean.NCPoly
+
+@[expose] public section
 
 /-! # `lem:near-part-space`
 

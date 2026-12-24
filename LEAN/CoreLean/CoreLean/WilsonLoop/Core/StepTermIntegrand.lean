@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.StepFibreFactors
-import CoreLean.WilsonLoop.Core.TermStepIdentity
+module
+
+public import CoreLean.WilsonLoop.Core.StepFibreFactors
+public import CoreLean.WilsonLoop.Core.TermStepIdentity
+
+@[expose] public section
 
 /-!
 # The term of a region as the operation of the step on the inner integral — `lem:step-term`

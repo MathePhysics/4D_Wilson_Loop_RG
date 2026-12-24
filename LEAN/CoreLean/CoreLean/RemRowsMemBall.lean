@@ -1,6 +1,10 @@
-import CoreLean.RemRowsSmall
-import CoreLean.RemRealForms
-import CoreLean.RemEfReal
+module
+
+public import CoreLean.RemRowsSmall
+public import CoreLean.RemRealForms
+public import CoreLean.RemEfReal
+
+@[expose] public section
 
 /-! # The rows `ΛB'(B)` are `𝔤^c`-valued on a ball of the `𝔤^c`-valued forms
 

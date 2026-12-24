@@ -1,4 +1,8 @@
-import CoreLean.SA2k
+module
+
+public import CoreLean.SA2k
+
+@[expose] public section
 
 /-! # `lem:space-admissible` (core l. 11125): the proof
 

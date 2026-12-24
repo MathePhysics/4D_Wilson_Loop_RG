@@ -1,7 +1,11 @@
-import CoreLean.RetainedDivergenceFixedPoints
-import CoreLean.RetainedLinearising
-import CoreLean.RetainedLandauOperatorsCommonConstants
-import CoreLean.RetainedFixedPointsSupport
+module
+
+public import CoreLean.RetainedDivergenceFixedPoints
+public import CoreLean.RetainedLinearising
+public import CoreLean.RetainedLandauOperatorsCommonConstants
+public import CoreLean.RetainedFixedPointsSupport
+
+@[expose] public section
 
 /-! The two fixed points at a bounded second entry. -/
 
@@ -95,7 +99,7 @@ theorem retained_two_fixed_points_at_of_divergence (hG : G.LieInput) (ΩD : Set 
   let q₀ : DivergenceChart := (X,0,0,J)
   let Jd := landauDivergenceCurrent V 0 0 J
   let R₀ := retainedLinearisingRadius S.L c₄ κ κ' B
-  have hJ : Jd = J := retained_value_only_current V J
+  have hJ : Jd = J := CoreLean.WalkLocal.retained_divergence_value_only_current V J
   have hCd₀ : 0 < C₆d := zero_lt_one.trans_le hCd
   have hK₀ : 0 < K := zero_lt_one.trans_le hK
   have hγd : C₆d*γd ≤ a₄/6 := by
@@ -178,11 +182,11 @@ theorem retained_two_fixed_points_at_of_divergence (hG : G.LieInput) (ΩD : Set 
     have hGerm₀ : ∀ᶠ q in 𝓝 z, retainedDivergenceFixedMapZero hG ΩD (V' q.1.1) q.1.2
         (fun W => Df (q.1,W)) q.2 (retainedLieProjection hG (F₀ q)) = F₀ q := by
       filter_upwards [ht.eventually hG₀] with q hq
-      simpa only [IF,I,F₀,Df,ID,retained_value_only_current] using hq
+      simpa only [IF,I,F₀,Df,ID,CoreLean.WalkLocal.retained_divergence_value_only_current] using hq
     have hGerm₁ : ∀ᶠ q in 𝓝 z, retainedDivergenceFixedMapOne hG ΩD (V' q.1.1) q.1.2
         (fun W => Df (q.1,W)) q.2 (retainedLieProjection hG (F₁ q)) = F₁ q := by
       filter_upwards [ht.eventually hG₁] with q hq
-      simpa only [IF,I,F₁,Df,ID,retained_value_only_current] using hq
+      simpa only [IF,I,F₁,Df,ID,CoreLean.WalkLocal.retained_divergence_value_only_current] using hq
     refine ⟨h0,h1,hAn₀.comp (f := IF) (hIF z),hAn₁.comp (f := IF) (hIF z),
       hGerm₀,hGerm₁,hSz₀.trans hSize,hSz₁.trans hSize,hQ₀,?_⟩
     intro hJphys

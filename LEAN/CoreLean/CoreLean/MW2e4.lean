@@ -1,4 +1,8 @@
-import CoreLean.MW2e3
+module
+
+public import CoreLean.MW2e3
+
+@[expose] public section
 
 /-! # `lem:minimiser-walks`(iv): the locality of `Δ^{(2)}_w`
 

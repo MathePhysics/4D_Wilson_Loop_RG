@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.Proof.ConstructionConstants
-import CoreLean.WilsonLoop.Proof.CouplingFlow
-import CoreLean.WilsonLoop.Proof.CouplingWindow
+module
+
+public import CoreLean.WilsonLoop.Proof.ConstructionConstants
+public import CoreLean.WilsonLoop.Proof.CouplingFlow
+public import CoreLean.WilsonLoop.Proof.CouplingWindow
+
+@[expose] public section
 
 /-!
 # The coupling flow of the construction

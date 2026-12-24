@@ -1,4 +1,8 @@
-import CoreLean.SFCovariance
+module
+
+public import CoreLean.SFCovariance
+
+@[expose] public section
 
 /-!
 # The adjoint action of a gauge transformation as linear equivalences

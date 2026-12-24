@@ -1,4 +1,8 @@
-import CoreLean.SA1a
+module
+
+public import CoreLean.SA1a
+
+@[expose] public section
 
 /-! # `lem:space-admissible`, SA1c: the box of the cells about a set of sites in `Z` is a box of `def:pair-space`(i)
 

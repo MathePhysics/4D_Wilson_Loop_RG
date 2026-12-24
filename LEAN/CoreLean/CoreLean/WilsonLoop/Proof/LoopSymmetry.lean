@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.Proof.LatticeInvariance
-import CoreLean.WilsonLoop.Sanity.Gauge
-import CoreLean.WilsonLoop.Geometry
+module
+
+public import CoreLean.WilsonLoop.Proof.LatticeInvariance
+public import CoreLean.WilsonLoop.Sanity.Gauge
+public import CoreLean.WilsonLoop.Geometry
+
+@[expose] public section
 
 /-!
 # The image of a loop under a symmetry of the lattice

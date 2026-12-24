@@ -1,5 +1,9 @@
-import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
-import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Haar.MulEquivHaarChar
+module
+
+public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Haar.MulEquivHaarChar
+
+@[expose] public section
 
 /-!
 # The Haar scalar factor of a linear isometry is `1`

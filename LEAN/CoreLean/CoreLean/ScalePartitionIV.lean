@@ -1,4 +1,8 @@
-import CoreLean.ScaleZetaFactors
+module
+
+public import CoreLean.ScaleZetaFactors
+
+@[expose] public section
 
 /-! # `lem:scale-partition`(iv)
 
@@ -46,7 +50,7 @@ lemma l1T_shift_le {p : ℝ} [Fact (0 < p)] (y : Fin 4 → AddCircle p) (μ : Fi
   rw [Finset.sum_eq_single μ]
   · unfold shiftG
     simp only [Pi.sub_apply, Function.update_self, add_sub_cancel_left]
-    rw [norm_eq_abs_rep, rep_of_mem (by linarith) hu, abs_of_nonneg hu0]
+    rw [norm_eq_abs_rep, CoreLean.RetainedSmallField.rep_eq_self (by linarith) hu, abs_of_nonneg hu0]
   · intro ν _ h
     unfold shiftG
     simp [Function.update_of_ne h]

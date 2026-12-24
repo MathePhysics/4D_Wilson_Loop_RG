@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.Core.UnitAverageFixedPoint
-import CoreLean.UnitLinearising
-import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PiSumSplit
+module
+
+public import CoreLean.WilsonLoop.Core.UnitAverageFixedPoint
+public import CoreLean.UnitLinearising
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PiSumSplit
+
+@[expose] public section
 
 /-!
 # A setting of the coordinates and the linearising transformation on the unit lattice

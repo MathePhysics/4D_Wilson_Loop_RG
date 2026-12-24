@@ -1,4 +1,8 @@
-import CoreLean.RetainedDivergenceFixedActual
+module
+
+public import CoreLean.RetainedDivergenceFixedActual
+
+@[expose] public section
 
 /-! The analytic value source completing a retained divergence source. -/
 

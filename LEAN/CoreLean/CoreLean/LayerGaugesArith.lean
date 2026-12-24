@@ -6,11 +6,15 @@
 * `cube_distances`: `(2R₂ + 2)M₁ ≤ 4M_c/L`, `(4R₂ + 2)M₁ ≤ 6M_c/L`, and `27M_c/M₁ ≥ R₂`.
 * `inner_distance`: `(4 - 6/L)M_ca_i ≥ 4M_ca_{i-1}` with `a_i = La_{i-1}`.
 -/
-import Mathlib.Basic.Real.Basic
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
-import Mathlib.Tactic.FieldSimp
+module
+
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.FieldSimp
+
+@[expose] public section
 
 noncomputable section
 

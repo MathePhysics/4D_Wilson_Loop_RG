@@ -1,5 +1,9 @@
-import CoreLean.RemVgQuadratic
-import CoreLean.RemBound
+module
+
+public import CoreLean.RemVgQuadratic
+public import CoreLean.RemBound
+
+@[expose] public section
 
 /-! # The bound of `𝒬(Y; A)` in the form of `eq:remainder-local-bounds`
 

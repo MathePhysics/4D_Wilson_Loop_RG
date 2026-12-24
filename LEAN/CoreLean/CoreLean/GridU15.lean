@@ -1,4 +1,9 @@
-import CoreLean.GridU14
+module
+
+public import CoreLean.GridU11
+public import CoreLean.GridU14
+
+@[expose] public section
 
 /-! # The unit terms `h̄²_□(ĝ − R_{𝖻(𝒪)})` and `h̄²_□Ĉᵀ` under grid maps
 
@@ -80,7 +85,9 @@ lemma ghat_near (hL5 : 2 ≤ hS G.T)
     (f : LBond G.T → Matrix (Fin N) (Fin N) ℂ) (c : LBond G.T) (hc : initialFine G.T c ∈ G.X)
     {a : ℤ} (hx : ∀ i, |(initialFine G.T c i - ciSite q i).valMinAbs| ≤ a)
     (ha : a + (((2 * hS G.T + 1) ^ G.n : ℕ) : ℤ) * ((9 * hS G.T + 3 : ℕ) : ℤ) ≤ (G.ρB q.1 : ℤ))
-    (ha' : a + ((radL (hS G.T) G.n (8 * hS G.T + 2) : ℕ) : ℤ) ≤ (G.ρB q.1 : ℤ)) :
+    (ha' : a + ((radL (hS G.T) G.n (8 * hS G.T + 2) : ℕ) : ℤ) ≤ (G.ρB q.1 : ℤ))
+    (har : a + (((2 * hS G.T + 1) ^ G.n : ℕ) : ℤ) * ((8 * hS G.T + 3 : ℕ) : ℤ) +
+      ((radL (hS G.T) G.n (4 * hS G.T + 1) : ℕ) : ℤ) ≤ (G.ρB q.1 : ℤ)) :
     WalkFamilies.ghat G.S' G.n (Vq (hS G.T') G.T'.mT G.T'.k U' G.n) (G.transportD f) (G.lbMap c hc) =
       WalkFamilies.ghat G.S G.n (Vq (hS G.T) G.T.mT G.T.k U G.n) f c := by
   have h3 := (G.room_near hL5 hq.2.2.1 hqn1).2.2.1
@@ -99,6 +106,8 @@ lemma ghat_near (hL5 : 2 ≤ hS G.T)
     (fun z hz v hv => hO2 _ (hbox z hz v fun i => (hv i).trans (by push_cast; omega)))
     (G.lv_agree_gen hq hx (8 * hS G.T + 2) ha' h3 h4)
     (G.nn_room hL5 (8 * hS G.T + 2) le_rfl).1 (G.nn_room hL5 (8 * hS G.T + 2) le_rfl).2
+    ((G.lv_good_gen hq hx (8 * hS G.T + 3) har).imp id fun hg z hz v hv =>
+      hg z hz v fun i => (hv i).trans (by push_cast; omega))
 
 /-- **`eq:walk-locality` for the term `h̄²_□(ĝ − R_{𝖻(𝒪)})`** of `lem:unit-form-walks` at a cube with `CubeOK` and
 `□̃⁹ ⊆ X`, when `Ω_{n+2}` corresponds on `X`. -/
@@ -139,7 +148,7 @@ theorem hghat_term (hL5 : 2 ≤ hS G.T)
           G.lv_box hq hqn1 hx 1 (by push_cast; linarith) hz _
             fun i => abs_single_le_one c.1.2.2 i (c := 1) (by simp)
         rw [G.restrS_lbMap f c hc hze, G.ghat_near hL5 hO2 hq hqn1 f c hc hx (by linarith [hr.2.1])
-          (by linarith [hr.1])]
+          (by linarith [hr.1]) (G.room_read hL5 hq.2.2.1 hqn1)]
       · -- below the level `n − 1` the bonds near the cube carry no bond of `𝖻(𝒪)`
         have hP0 : (0 : ℤ) ≤ ((G.S.L ^ (G.mw + (q.1 : ℕ)) : ℕ) : ℤ) := by positivity
         have hsc : c.1.1 ≤ (q.1 : ℕ) + 1 := G.lbond_scale_near hq c fun i => (hx i).trans (by linarith)

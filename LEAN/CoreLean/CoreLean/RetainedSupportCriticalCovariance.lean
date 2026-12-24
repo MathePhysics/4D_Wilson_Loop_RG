@@ -1,4 +1,8 @@
-import CoreLean.RetainedSupportNearbyData
+module
+
+public import CoreLean.RetainedSupportNearbyData
+
+@[expose] public section
 
 /-!
 # Gauge covariance of the critical condition on a support — `lem:problem-covariance`

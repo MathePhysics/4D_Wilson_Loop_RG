@@ -1,4 +1,8 @@
-import CoreLean.UnitLatticeIVSecond
+module
+
+public import CoreLean.UnitLatticeIVSecond
+
+@[expose] public section
 
 /-! # The proof of `thm:unit-lattice`(iv)(a): the covariance of the unit maps
 

@@ -8,8 +8,12 @@ so that the bound of `C - C_□` of (ii), stated for the data `Eν = ν`, holds 
 
 * `BB_src_pieces`; `Qsd_ptI_chi`; `EB_hmul`; `CqD_EB`; `Cdiff_BB`.
 -/
-import CoreLean.WalkProjIIIBB
-import CoreLean.WalkProjDiffC
+module
+
+public import CoreLean.WalkProjIIIBB
+public import CoreLean.WalkProjDiffC
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

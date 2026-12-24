@@ -1,4 +1,8 @@
-import CoreLean.LACellPre
+module
+
+public import CoreLean.LADomLoc
+
+@[expose] public section
 
 /-! # The localisation domains of the two settings correspond
 
@@ -67,7 +71,7 @@ lemma chain_map_iff {C : Set (Tor (ellT G.T.L G.T.mT))}
     intro a ha b hb
     unfold ShareWall wallVec
     rw [gridSide_eq_piSideT' hmM, hs', gridSide_eq_piSideT, hs]
-    refine exists_congr fun μ => or_congr ?_ ?_
+    refine G.τ.σ.exists_congr_right.symm.trans (exists_congr fun μ => or_congr ?_ ?_)
     · exact cellMap_adj_iff (hgood a ha) (hgood b hb) μ P hsm hsm'
     · exact cellMap_adj_iff (hgood b hb) (hgood a ha) μ P hsm hsm'
   constructor

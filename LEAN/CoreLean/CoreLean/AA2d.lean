@@ -1,4 +1,8 @@
-import CoreLean.AA2c
+module
+
+public import CoreLean.AA2c
+
+@[expose] public section
 
 /-! # `lem:argument-admissible`(ii), AA2d: the points of the enlarged box
 

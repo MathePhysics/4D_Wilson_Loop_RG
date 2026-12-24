@@ -1,5 +1,9 @@
-import CoreLean.LocalisedActionStatement
-import CoreLean.LAV1
+module
+
+public import CoreLean.LocalisedActionStatement
+public import CoreLean.LAV1
+
+@[expose] public section
 
 /-! # The fluctuation fields vanish off the unions which meet `Λ`
 

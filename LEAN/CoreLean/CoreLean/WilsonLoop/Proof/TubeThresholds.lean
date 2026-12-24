@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.Proof.Tube
+module
+
+public import CoreLean.WilsonLoop.Proof.Tube
+
+@[expose] public section
 
 /-!
 # The thresholds of two scales of a tube

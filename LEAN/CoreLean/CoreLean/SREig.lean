@@ -1,4 +1,8 @@
-import CoreLean.SRForm
+module
+
+public import CoreLean.SRForm
+
+@[expose] public section
 
 /-! # `lem:square-root-walks`: the integrated families on an eigenvector
 

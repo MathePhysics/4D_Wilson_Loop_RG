@@ -1,5 +1,9 @@
-import CoreLean.BIW4
-import CoreLean.VW4g4a
+module
+
+public import CoreLean.BIW4
+public import CoreLean.VW4g4a
+
+@[expose] public section
 
 /-! # The frames of the small configurations, at the cubes of `𝒟`
 

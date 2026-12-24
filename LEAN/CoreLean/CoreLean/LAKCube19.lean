@@ -1,4 +1,8 @@
-import CoreLean.LAKCube18
+module
+
+public import CoreLean.LAKCube18
+
+@[expose] public section
 
 /-! # The hypothesis `hKC` of `VpairQ_grid_crit3` at the critical pair of a chart of `lem:layer-pair`
 
@@ -34,7 +38,7 @@ theorem hKC_grid_layer {Gg : GaugeGroup N} {hG : Gg.LieInput} (hGc : IsClosed Gg
     (hR₀ : 28 ≤ R₀.L) (P₀ : DerivedConstants hG R₀.L) (hP₀ : P₀.Good) :
     ∃ a Cct c₀ cdl Cdl : ℝ, 0 < a ∧ 0 < Cct ∧ 0 < c₀ ∧ 0 < cdl ∧ 0 < Cdl ∧
     cdl = (RetainedSmallField.layerPair_ItoV_R Gg hG hGc hconn R₀ hR₀ P₀ hP₀).choose ∧ Cdl = (RetainedSmallField.layerPair_ItoV_R Gg hG hGc hconn R₀ hR₀ P₀ hP₀).choose_spec.choose ∧
-    ∀ (G : WGrid) (hmM : G.S'.mM = G.S.mM)
+    ∀ (G : WGrid) [G.DirFixed] (hmM : G.S'.mM = G.S.mM)
       (hvd : G.τ.isId = false → ∀ μ, ((G.S.L ^ (G.S.mM + G.n) : ℕ) : ℤ) ∣ G.τ.v μ)
       (hdN : G.S.L ^ (G.S.mM + G.n) ∣ SequenceAverages.N0 G.T)
       (hdN' : G.S.L ^ (G.S.mM + G.n) ∣ SequenceAverages.N0 G.T')
@@ -187,7 +191,7 @@ theorem hKC_grid_layer {Gg : GaugeGroup N} {hG : Gg.LieInput} (hGc : IsClosed Gg
   obtain ⟨a, Cct, c₀, ha, hCct, hc₀, hK⟩ := hKC_grid_cube (hG := hG) hGc hconn hN R₀ (by omega) P₀ hP₀
   obtain ⟨cdl, Cdl, hcdlE, hCdlE, hcdl, hCdl, hIL⟩ := cube_inputs_layer Gg hG hGc hconn R₀ hR₀ P₀ hP₀
   refine ⟨a, Cct, c₀, cdl, Cdl, ha, hCct, hc₀, hcdl, hCdl, hcdlE, hCdlE, ?_⟩
-  intro G hmM hvd hdN hdN' hTM hTM' hmn hmn' hMs hMs' h3s Y hR OD OD' hNt hR27 hΩ2 hL15 hn1 Q hmcS Q' hQ' hSL hSame
+  intro G _ hmM hvd hdN hdN' hTM hTM' hmn hmn' hMs hMs' h3s Y hR OD OD' hNt hR27 hΩ2 hL15 hn1 Q hmcS Q' hQ' hSL hSame
     hϱ hM hβd hmc αt₀ αt₁ hα₀ hα₁ hα₀a hα₁a αl₀ αl₁ hαl₀ hαl₁ hsml α₀ α₁ hα₀e hα₁e E E' hE hreg β β' hβ cZ cZ' gg gg'
     Uc U₀ Fc Uc' U₀' Fc' ch ch' hgw hgh hgw' hgh' C₁₇ η hC₁₇ hη hx hηs hNtm hdec hb U V A' hUG hA'l hV hPl hA0 d hUc hU₀
     hFc hUcX hU₀X hFX hT2 hdd hdp hdc

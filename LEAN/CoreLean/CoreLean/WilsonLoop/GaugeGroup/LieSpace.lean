@@ -1,12 +1,16 @@
-import Mathlib.Analysis.Calculus.FDeriv.Comp
-import Mathlib.Analysis.Calculus.FDeriv.Linear
-import Mathlib.Analysis.InnerProductSpace.Projection.Basic
-import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
-import CoreLean.OpNorm
-import CoreLean.WilsonLoop.GaugeGroup.LieSubspace
-import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Exponential
-import CoreLean.WilsonLoop.GaugeGroup.Logarithm
-import CoreLean.WilsonLoop.Lattice
+module
+
+public import Mathlib.Analysis.Calculus.FDeriv.Comp
+public import Mathlib.Analysis.Calculus.FDeriv.Linear
+public import Mathlib.Analysis.InnerProductSpace.Projection.Basic
+public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
+public import CoreLean.OpNorm
+public import CoreLean.WilsonLoop.GaugeGroup.LieSubspace
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Exponential
+public import CoreLean.WilsonLoop.GaugeGroup.Logarithm
+public import CoreLean.WilsonLoop.Lattice
+
+@[expose] public section
 
 /-!
 # The Lie algebra `𝔤` as a Euclidean space — scalar product, Lebesgue measure, exponential chart

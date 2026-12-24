@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Cluster.LimitGas
-import CoreLean.WilsonLoop.Proof.Coefficients
+module
+
+public import CoreLean.WilsonLoop.Cluster.LimitGas
+public import CoreLean.WilsonLoop.Proof.Coefficients
+
+@[expose] public section
 
 /-!
 # The line and bent-path gases of the reference gas, and the coefficients of a step

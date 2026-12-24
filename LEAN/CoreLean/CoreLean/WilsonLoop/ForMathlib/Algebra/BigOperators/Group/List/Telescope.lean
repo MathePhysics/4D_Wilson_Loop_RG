@@ -1,6 +1,10 @@
-import Mathlib.Algebra.BigOperators.Group.List.Basic
-import Mathlib.Algebra.Group.Units.Equiv
-import Mathlib.Data.List.OfFn
+module
+
+public import Mathlib.Algebra.BigOperators.Group.List.Basic
+public import Mathlib.Algebra.Group.Units.Equiv
+public import Mathlib.Data.List.OfFn
+
+@[expose] public section
 
 /-!
 # Telescoping products of conjugated factors in a monoid

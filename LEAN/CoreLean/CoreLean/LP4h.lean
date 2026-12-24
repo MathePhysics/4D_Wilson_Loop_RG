@@ -1,4 +1,8 @@
-import CoreLean.LP4g
+module
+
+public import CoreLean.LP4g
+
+@[expose] public section
 
 /-! # `lem:layer-pair`(iv), LP4h: `𝐔^Y` is critical at a real point
 

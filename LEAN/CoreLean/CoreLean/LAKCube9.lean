@@ -1,4 +1,9 @@
-import CoreLean.LAKCube8
+module
+
+public import CoreLean.LAKCube7
+public import CoreLean.LAKCube8
+
+@[expose] public section
 
 /-! # `𝖪_{□'} = 𝖪_□` for corresponding cubes, given the numbers `𝖼^Z` of corresponding boxes
 

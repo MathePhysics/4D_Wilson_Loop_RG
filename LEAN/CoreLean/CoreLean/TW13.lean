@@ -1,4 +1,8 @@
-import CoreLean.TW12
+module
+
+public import CoreLean.TW12
+
+@[expose] public section
 
 /-! # `lem:transposed-walks`(iii): the profile of `F_□Δ_𝐔f_z`
 

@@ -1,9 +1,13 @@
-import CoreLean.RelativeAverageDefs
-import CoreLean.RelativeAverageLevels
-import CoreLean.RelativeAverageLocal
-import CoreLean.RelativeAverageTrivial
-import CoreLean.WilsonLoop.Core.UnitAverage
-import CoreLean.WilsonLoop.GaugeGroup.LieSpace
+module
+
+public import CoreLean.RelativeAverageDefs
+public import CoreLean.RelativeAverageLevels
+public import CoreLean.RelativeAverageLocal
+public import CoreLean.RelativeAverageTrivial
+public import CoreLean.WilsonLoop.Core.UnitAverage
+public import CoreLean.WilsonLoop.GaugeGroup.LieSpace
+
+@[expose] public section
 
 /-!
 # The gauge-fixing form of the unit lattice: the transports of the blocks and `𝐆^{(2)}`

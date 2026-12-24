@@ -1,5 +1,9 @@
-import CoreLean.RetainedPairSpace
-import CoreLean.ContractedGeometry
+module
+
+public import CoreLean.RetainedPairSpace
+public import CoreLean.ContractedGeometry
+
+@[expose] public section
 
 /-!
 # Families of pairs and regular terms (`def:pair-families`, `def:regular-terms`)
@@ -290,8 +294,8 @@ structure RegularTerms (Q : PairSetting hG S) (j : ℕ) (α₀ α₁ E₀ κ : �
     ∀ X, IsLocDomain S j X → SmallLift S X → ∀ z ∈ S.TL j ∩ X, ∀ q ∈ pairSpace₂ Q j X α₀ α₁,
       translatePair S t q ∈ pairSpace₂ Q j _ α₀ α₁ →
       E _ (translatePair S t q) (z + S.ef t) = E X q z
-  /-- (vi) Covariance of the terms under the signed permutations of the coordinates, at the real pairs. -/
-  perm_covariant : ∀ P : SignedPerm, ∀ X, IsLocDomain S j X → ∀ z ∈ S.TL j ∩ X,
+  /-- (vi) Covariance of the terms under the permutations of the coordinates (all signs positive), at the real pairs. -/
+  perm_covariant : ∀ P : SignedPerm, (∀ μ, P.neg μ = false) → ∀ X, IsLocDomain S j X → ∀ z ∈ S.TL j ∩ X,
     ∀ q ∈ pairSpace₂ Q j X α₀ α₁, (∀ b, q.1 b ∈ G.carrier) → (∀ b, q.2 b ∈ G.lie) →
       permutePair S P q ∈ pairSpace₂ Q j _ α₀ α₁ →
       E _ (permutePair S P q) (P.applyT z) = E X q z

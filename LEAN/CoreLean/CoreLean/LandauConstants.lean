@@ -12,12 +12,16 @@
 * `Ks_bound` ((iii), `‖K_s‖_{β,(-2),ϖ} ≤ 10Θγ‖A‖`);
 * `landau_CK` ((i)): `‖GΔ'_πA‖ ≤ C_𝒦γ‖A‖`, `C_𝒦 = Θ(B_g + B_h(β))(30 + 80L²E_LC_ψ + 2C_V)`.
 -/
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Linarith
-import Mathlib.Data.Real.Basic
-import Mathlib.Tactic.Ring
-import Mathlib.Tactic.GCongr
-import Mathlib.Algebra.Order.Field.Basic
+module
+
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Data.Real.Basic
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.GCongr
+public import Mathlib.Algebra.Order.Field.Basic
+
+@[expose] public section
 
 noncomputable section
 

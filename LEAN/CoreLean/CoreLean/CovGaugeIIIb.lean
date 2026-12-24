@@ -1,7 +1,11 @@
-import CoreLean.CovGaugeIII
-import CoreLean.LCM6
-import CoreLean.CubeSites
-import CoreLean.SS6o
+module
+
+public import CoreLean.CovGaugeIII
+public import CoreLean.LCM6
+public import CoreLean.CubeSites
+public import CoreLean.SS6o
+
+@[expose] public section
 
 /-! # `lem:covariant-gauge`, CVG6: the second sentence of (iii)
 

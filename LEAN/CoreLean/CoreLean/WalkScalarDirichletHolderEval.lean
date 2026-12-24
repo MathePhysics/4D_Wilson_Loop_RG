@@ -1,5 +1,9 @@
-import CoreLean.WalkScalarDirichletGlobalHolder
-import Mathlib.Analysis.Normed.Lp.ProdLp
+module
+
+public import CoreLean.WalkScalarDirichletGlobalHolder
+public import Mathlib.Analysis.Normed.Lp.ProdLp
+
+@[expose] public section
 
 /-! Linear evaluations of the scalar cutoff Hölder bounds. -/
 

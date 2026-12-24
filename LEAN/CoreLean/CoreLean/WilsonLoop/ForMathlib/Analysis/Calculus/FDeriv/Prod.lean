@@ -1,4 +1,8 @@
-import Mathlib.Analysis.Calculus.FDeriv.Prod
+module
+
+public import Mathlib.Analysis.Calculus.FDeriv.Prod
+
+@[expose] public section
 
 /-!
 # Partial derivatives of a map of two variables

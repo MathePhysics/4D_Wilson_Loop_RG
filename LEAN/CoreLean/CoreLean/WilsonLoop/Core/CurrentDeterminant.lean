@@ -1,7 +1,11 @@
-import CoreLean.WilsonLoop.Core.BlochNormalisation
-import CoreLean.WilsonLoop.Core.StepForm
-import CoreLean.WilsonLoop.GaugeGroup.LieL2Pairing
-import Mathlib.Analysis.Calculus.Gradient.Basic
+module
+
+public import CoreLean.WilsonLoop.Core.BlochNormalisation
+public import CoreLean.WilsonLoop.Core.StepForm
+public import CoreLean.WilsonLoop.GaugeGroup.LieL2Pairing
+public import Mathlib.Analysis.Calculus.Gradient.Basic
+
+@[expose] public section
 
 /-!
 # The determinant of a step with an independent current

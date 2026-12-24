@@ -1,4 +1,8 @@
-import Mathlib.MeasureTheory.Group.Prod
+module
+
+public import Mathlib.MeasureTheory.Group.Prod
+
+@[expose] public section
 
 /-!
 # Shears preserve product measures

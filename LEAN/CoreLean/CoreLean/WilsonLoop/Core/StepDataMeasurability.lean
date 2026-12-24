@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.Core.StepIdentity
+module
+
+public import CoreLean.WilsonLoop.Core.StepIdentity
+
+@[expose] public section
 
 /-!
 # The objects of the step identity are Borel in the data of the label as well

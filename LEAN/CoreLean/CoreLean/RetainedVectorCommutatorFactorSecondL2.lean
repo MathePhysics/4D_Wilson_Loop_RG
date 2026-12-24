@@ -1,5 +1,9 @@
-import CoreLean.RetainedVectorCommutatorFactorL2
-import CoreLean.WalkVectorDirichletSecondSourceL2
+module
+
+public import CoreLean.RetainedVectorCommutatorFactorL2
+public import CoreLean.WalkVectorDirichletSecondSourceL2
+
+@[expose] public section
 
 /-! Second output differences of the local vector Green response. -/
 namespace CoreLean.WalkLocal

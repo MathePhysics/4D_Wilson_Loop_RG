@@ -1,5 +1,9 @@
-import CoreLean.RetainedTripleSetAveraging
-import CoreLean.RetainedConstraintRemainderBounds
+module
+
+public import CoreLean.RetainedTripleSetAveraging
+public import CoreLean.RetainedConstraintRemainderBounds
+
+@[expose] public section
 
 /-! The nonlinear estimates at each row read by a triple on a set. -/
 
@@ -170,7 +174,7 @@ theorem retainedTripleSet_remainder_row_bounds (G : GaugeGroup N)
   obtain ⟨c,hc,hLevels⟩ := retainedTripleSet_average_levels_lie G hGc hconn L hL hε
   refine ⟨c,ε,C₂,C₃,C_Q,C_K,hc,hε,hC₂,hC₃,hC_Q,hC_K,?_⟩
   intro S hSL hm hRM Z V εp α₁ trivial hεp hεc hα hαc hBg b
-  have hn := constraintRemainder_level_size S hm
+  have hn := CoreLean.SFBounds.hn_of_mM S hm
   have hSame : hS S = (L-1)/2 := by simp only [hS,hSL]
   obtain ⟨⟨d,_,_⟩⟩ := (hLevels S hSL hm hRM Z V εp α₁ trivial hεp hεc hα hαc hBg b).2.2
   exact hBounds S hSame V b.val hn d

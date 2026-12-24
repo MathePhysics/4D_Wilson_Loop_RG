@@ -1,4 +1,9 @@
-import CoreLean.GridU10
+module
+
+public import CoreLean.GridU9
+public import CoreLean.GridU10
+
+@[expose] public section
 
 /-! # `Ĉᵀ` at the image of a bond
 
@@ -94,10 +99,10 @@ theorem chatT_tr {U : Config N (SequenceAverages.N0 G.T)} {U' : Config N (Sequen
     obtain ⟨z, hz, hcz, hcz'⟩ := G.lbond_lbOf c hc hsc
     have hzX : upN (hS G.T) G.T.mT G.T.k G.n z ∈ G.X := by rw [hz]; exact hc
     have hb : (c.1.2.2, z) ∈ bO G.S G.n := (fromBO_iff (S := G.S) (n := G.n) (c := c) (b := (c.1.2.2, z)) hcz).1 hcB
-    have hb' : (c.1.2.2, G.τn z) ∈ bO G.S' G.n :=
-      (fromBO_iff (S := G.S') (n := G.n) (c := G.lbMap c hc) (b := (c.1.2.2, G.τn z)) hcz').1 (hcmap.2 hcB)
+    have hb' : (G.τ.σ c.1.2.2, G.τn z) ∈ bO G.S' G.n :=
+      (fromBO_iff (S := G.S') (n := G.n) (c := G.lbMap c hc) (b := (G.τ.σ c.1.2.2, G.τn z)) hcz').1 (hcmap.2 hcB)
     have hcz0 : WalkFamilies.lbOf G.hn (c.1.2.2, z) hb = c := Subtype.ext hcz
-    have hmap : G.lbMap c hc = WalkFamilies.lbOf G.hn' (c.1.2.2, G.τn z) hb' := Subtype.ext hcz'.symm
+    have hmap : G.lbMap c hc = WalkFamilies.lbOf G.hn' (G.τ.σ c.1.2.2, G.τn z) hb' := Subtype.ext hcz'.symm
     -- the bonds at which `Ĉ` of the concentrated data does not vanish lie near `z`
     have hfar : ∀ (c'' : LBond G.T), WalkFamilies.chat G.S G.n (Vq (hS G.T) G.T.mT G.T.k U G.n) (Pi.single c Z) c'' ≠ 0 →
         ∃ hb : FromBO G.S G.n c'', ∃ v : Fin 4 → ℤ, (∀ i, |v i| ≤ ((4 * hS G.T + 1 : ℕ) : ℤ)) ∧
@@ -121,23 +126,26 @@ theorem chatT_tr {U : Config N (SequenceAverages.N0 G.T)} {U' : Config N (Sequen
     have hpre : ∀ (w : Site (nn (hS G.T) G.T.mT G.T.k G.n)), upN (hS G.T) G.T.mT G.T.k G.n w ∈ G.X →
         ∀ (ν : Fin 4) (hbw' : (ν, G.τn w) ∈ bO G.S' G.n),
         WalkFamilies.chat G.S' G.n (Vq (hS G.T') G.T'.mT G.T'.k U' G.n)
-          (Pi.single (WalkFamilies.lbOf G.hn' (c.1.2.2, G.τn z) hb') Z) (WalkFamilies.lbOf G.hn' (ν, G.τn w) hbw') ≠ 0 →
+          (Pi.single (WalkFamilies.lbOf G.hn' (G.τ.σ c.1.2.2, G.τn z) hb') Z) (WalkFamilies.lbOf G.hn' (ν, G.τn w) hbw') ≠ 0 →
         ∃ v : Fin 4 → ℤ, (∀ i, |v i| ≤ ((4 * hS G.T + 1 : ℕ) : ℤ)) ∧ w = ofs z v := by
       intro w hwX ν hbw' h1
       obtain ⟨v, hv, e⟩ := chat_single_near G.S' G.hn' hroom' _ _ hb' _ hbw' Z h1
-      have hv' : ∀ i, |(-v) i| ≤ ((4 * hS G.T + 1 : ℕ) : ℤ) := fun i => by
+      have hv' : ∀ i, |(-(v ∘ G.τ.σ)) i| ≤ ((4 * hS G.T + 1 : ℕ) : ℤ) := fun i => by
         rw [Pi.neg_apply, abs_neg]
-        have := hv i
+        have := hv (G.τ.σ i)
         have hSS : hS G.S' = hS G.T := G.hS_eq
         rw [hSS] at this
         exact this
-      have hτ := G.τn_ofs (-v) hzX (hbox1 z hz (-v) hv') (hsm1 (-v) hv').1 (hsm1 (-v) hv').2
-      have e' : G.τn w = G.τn (ofs z (-v)) := by
-        rw [hτ]
+      have hτ := G.τn_ofs (-(v ∘ G.τ.σ)) hzX (hbox1 z hz _ hv') (hsm1 _ hv').1 (hsm1 _ hv').2
+      have e0 : (-(v ∘ G.τ.σ)) ∘ G.τ.σ.symm = -v := by
+        funext i
+        exact congrArg (fun j => -v j) (G.τ.σ.apply_symm_apply i)
+      have e' : G.τn w = G.τn (ofs z (-(v ∘ G.τ.σ))) := by
+        rw [hτ, e0]
         have h2 : G.τn z = ofs (G.τn w) v := e
         rw [h2]
         exact (by rw [ofs_ofs, add_neg_cancel, ofs_zero] : ofs (ofs (G.τn w) v) (-v) = G.τn w).symm
-      exact ⟨-v, hv', G.τn_inj hwX (hbox1 z hz (-v) hv') e'⟩
+      exact ⟨-(v ∘ G.τ.σ), hv', G.τn_inj hwX (hbox1 z hz _ hv') e'⟩
     by_cases hd : initialFine G.T d ∈ G.X
     · rw [dif_pos hd]
       by_cases hdB : FromBO G.S G.n d
@@ -162,12 +170,12 @@ theorem chatT_tr {U : Config N (SequenceAverages.N0 G.T)} {U' : Config N (Sequen
           rw [hR]
           by_contra h0
           obtain ⟨-, hdB', -⟩ := WalkFamilies.chat_single_support G.hn' hroom' _ _ _ Z h0
-          have hbd' : (d.1.2.2, G.τn w) ∈ bO G.S' G.n :=
-            (fromBO_iff (S := G.S') (n := G.n) (c := G.lbMap d hd) (b := (d.1.2.2, G.τn w)) hdw').1 hdB'
-          have hmapd : G.lbMap d hd = WalkFamilies.lbOf G.hn' (d.1.2.2, G.τn w) hbd' := Subtype.ext hdw'.symm
+          have hbd' : (G.τ.σ d.1.2.2, G.τn w) ∈ bO G.S' G.n :=
+            (fromBO_iff (S := G.S') (n := G.n) (c := G.lbMap d hd) (b := (G.τ.σ d.1.2.2, G.τn w)) hdw').1 hdB'
+          have hmapd : G.lbMap d hd = WalkFamilies.lbOf G.hn' (G.τ.σ d.1.2.2, G.τn w) hbd' := Subtype.ext hdw'.symm
           have h1 := h0
           rw [hmap, hmapd] at h1
-          exact hnr (hpre w hwX d.1.2.2 hbd' h1)
+          exact hnr (hpre w hwX (G.τ.σ d.1.2.2) hbd' h1)
       · -- `d` carries no bond of `𝖻(𝒪)`; if its image did, it would lie near `τₙz`, and `d` near `z`
         have hR : WalkFamilies.chat G.S G.n (Vq (hS G.T) G.T.mT G.T.k U G.n) (Pi.single c Z) d = 0 := by
           by_contra h0
@@ -179,12 +187,12 @@ theorem chatT_tr {U : Config N (SequenceAverages.N0 G.T)} {U' : Config N (Sequen
         have hsd : d.1.1 = G.n := fromBO_scale (S := G.S') (n := G.n) (c := G.lbMap d hd) hdB'
         obtain ⟨w, hw, hdw, hdw'⟩ := G.lbond_lbOf d hd hsd
         have hwX : upN (hS G.T) G.T.mT G.T.k G.n w ∈ G.X := by rw [hw]; exact hd
-        have hbd' : (d.1.2.2, G.τn w) ∈ bO G.S' G.n :=
-          (fromBO_iff (S := G.S') (n := G.n) (c := G.lbMap d hd) (b := (d.1.2.2, G.τn w)) hdw').1 hdB'
-        have hmapd : G.lbMap d hd = WalkFamilies.lbOf G.hn' (d.1.2.2, G.τn w) hbd' := Subtype.ext hdw'.symm
+        have hbd' : (G.τ.σ d.1.2.2, G.τn w) ∈ bO G.S' G.n :=
+          (fromBO_iff (S := G.S') (n := G.n) (c := G.lbMap d hd) (b := (G.τ.σ d.1.2.2, G.τn w)) hdw').1 hdB'
+        have hmapd : G.lbMap d hd = WalkFamilies.lbOf G.hn' (G.τ.σ d.1.2.2, G.τn w) hbd' := Subtype.ext hdw'.symm
         have h1 := h0
         rw [hmap, hmapd] at h1
-        obtain ⟨v, hv, e⟩ := hpre w hwX d.1.2.2 hbd' h1
+        obtain ⟨v, hv, e⟩ := hpre w hwX (G.τ.σ d.1.2.2) hbd' h1
         -- the second end of `(μ_d, w)` lies in the box of the radius `4h + 2`, so `𝖻(𝒪)` corresponds there
         have hwe : upN (hS G.T) G.T.mT G.T.k G.n (ofs w (Pi.single d.1.2.2 1)) ∈ G.X := by
           rw [e, ofs_ofs]

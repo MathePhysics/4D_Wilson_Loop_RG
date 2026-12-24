@@ -1,6 +1,10 @@
-import CoreLean.CubeField8
-import CoreLean.BoxTermsAct3
-import CoreLean.IntHolo
+module
+
+public import CoreLean.CubeField8
+public import CoreLean.BoxTermsAct3
+public import CoreLean.IntHolo
+
+@[expose] public section
 
 /-! # `lem:cube-terms`: the three fields
 

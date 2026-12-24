@@ -1,9 +1,11 @@
-import CoreLean.LAClaimAux
-import CoreLean.LALayerBounds
-import CoreLean.LALayerCont
-import CoreLean.LALayerGauge
-import CoreLean.LALayerHolo
-import CoreLean.LALayerBg
+module
+
+public import CoreLean.LAClaimAux
+public import CoreLean.LALayerCont
+public import CoreLean.LALayerGauge
+public import CoreLean.LALayerBg
+
+@[expose] public section
 
 /-! # The clauses of the layers
 

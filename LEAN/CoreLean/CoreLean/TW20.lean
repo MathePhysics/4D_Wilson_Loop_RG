@@ -1,5 +1,9 @@
-import CoreLean.TW19
-import CoreLean.TW11
+module
+
+public import CoreLean.TW19
+public import CoreLean.TW11
+
+@[expose] public section
 
 /-! # `lem:transposed-walks`(iii): the family
 

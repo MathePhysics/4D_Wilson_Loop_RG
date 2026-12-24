@@ -1,4 +1,8 @@
-import CoreLean.LADirectHolo
+module
+
+public import CoreLean.LADirectHolo
+
+@[expose] public section
 
 /-! # The constituents of the first kind are holomorphic in the pair and in the field
 

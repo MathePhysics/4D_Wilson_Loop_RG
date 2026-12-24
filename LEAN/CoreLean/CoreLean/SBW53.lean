@@ -1,4 +1,8 @@
-import CoreLean.SBW52
+module
+
+public import CoreLean.SBW52
+
+@[expose] public section
 
 /-! # `lem:scalar-block-inverse-walks`: the values of `ℰ_□` and `𝓘_□E` lie at the points of `𝐁`
 

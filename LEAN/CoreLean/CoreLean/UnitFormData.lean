@@ -1,4 +1,8 @@
-import CoreLean.UnitFormGamma
+module
+
+public import CoreLean.UnitFormGamma
+
+@[expose] public section
 
 /-! # `lem:unit-form-walks`, (UF3b): forms on `𝖻(𝒪)` as data on the layer `n`
 
@@ -46,7 +50,7 @@ lemma bond_eq_of_triple {b b' : Bd}
     b = b' := by
   obtain ⟨-, e2⟩ := Prod.mk.inj h
   obtain ⟨e3, e4⟩ := Prod.mk.inj e2
-  exact Prod.ext e4 (levelPoint_inj' S n e3)
+  exact Prod.ext e4 (CoreLean.RetainedGauge.levelPoint_injective S n e3)
 
 omit [NeZero N] in
 lemma fromBO_choose_eq {c : LBond (oldSeq S n)} (hc : FromBO S n c) {b : Bd}

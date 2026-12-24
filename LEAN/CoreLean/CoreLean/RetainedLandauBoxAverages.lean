@@ -1,6 +1,10 @@
-import CoreLean.RetainedAdmissibleReal
-import CoreLean.RetainedLandauConstraintIdentity
-import CoreLean.RetainedAxialRepresentative
+module
+
+public import CoreLean.RetainedAdmissibleReal
+public import CoreLean.RetainedLandauConstraintIdentity
+public import CoreLean.RetainedAxialRepresentative
+
+@[expose] public section
 
 /-! Uniform averaging bounds for the field extended from a box. -/
 
@@ -68,7 +72,7 @@ theorem retained_box_average_near_one (G : GaugeGroup N) (hGc : IsClosed G.mats)
   have hLn : Lreal[hS S] = (S.L : ℝ) := by exact_mod_cast (L_eq S).symm
   obtain ⟨hLevels, hFactors⟩ := hChart S hEq U₀ hU₀ n hn d c 0 t (fun l _ => hSize l) le_rfl
     hρc.le ht (htρ.trans (min_le_left _ _))
-    (fun μ ν x _ _ _ _ _ => by simp [U₀, plaq_oneC, hs_zero']) A
+    (fun μ ν x _ _ _ _ _ => by simp [U₀, plaq_oneC, CoreLean.SupportCont.hs_zero]) A
     (fun μ x _ => by rw [hLn]; exact hNorm μ _)
   have htR : 2 * t ≤ ρr := by
     have H := htρ.trans ((min_le_right _ _).trans (min_le_left _ _) : ρ ≤ ρr / 2)

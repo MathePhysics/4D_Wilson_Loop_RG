@@ -1,5 +1,9 @@
-import CoreLean.P3V2
-import CoreLean.US15f7a
+module
+
+public import CoreLean.P3V2
+public import CoreLean.US15f7a
+
+@[expose] public section
 
 /-! # `thm:unit-lattice`(v), P3V2b: the bodies of the statements used by the assembly
 

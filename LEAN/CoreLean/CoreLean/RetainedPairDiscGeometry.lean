@@ -1,5 +1,9 @@
-import CoreLean.RetainedPairDisc
-import CoreLean.AverageWeighted2
+module
+
+public import CoreLean.RetainedPairDisc
+public import CoreLean.AverageWeighted2
+
+@[expose] public section
 
 /-! Relative field and plaquette bounds on the exact pair disc. -/
 namespace CoreLean.WalkLocal

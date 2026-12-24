@@ -7,11 +7,15 @@ maximum principle to `g`). With the activity linear in the marked factor, `H = H
 `B(‖𝒳‖) = ‖𝒳‖·b` linear in the factor, `‖H‖ ≤ (‖𝒳^{ev}‖ + R⁻¹‖𝒳^{od}‖)b` (`odd_factors`). The bounds of the activities
 themselves (`lem:marked-activity`) and the parity (`lem:activity-parameters`) are the hypotheses.
 -/
-import CoreLean.TacticBase
-import Mathlib.RingTheory.Flat.TorsionFree
-import Mathlib.Analysis.Complex.Schwarz
-import Mathlib.Analysis.CStarAlgebra.Classes
-import Mathlib.RingTheory.SimpleRing.Principal
+module
+
+public import CoreLean.TacticBase
+public import Mathlib.RingTheory.Flat.TorsionFree
+public import Mathlib.Analysis.Complex.Schwarz
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.RingTheory.SimpleRing.Principal
+
+@[expose] public section
 
 open Complex Metric Set
 

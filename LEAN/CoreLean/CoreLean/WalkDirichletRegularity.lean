@@ -1,4 +1,8 @@
-import CoreLean.WalkScalarDirichletFrame
+module
+
+public import CoreLean.WalkScalarDirichletFrame
+
+@[expose] public section
 
 /-! Wide-class regularity near the retained Dirichlet walk cubes. -/
 
@@ -192,7 +196,7 @@ theorem scalar_dirichlet_series_of_boundary [NeZero N] (G : GaugeGroup N) (hGc :
     · rw [truncD_of_mem hx]
       exact hAc μ x hx
     · rw [truncD_of_not_mem hx]
-      exact AverageHolo.lie_subset_lieC' G.zero_mem_lie
+      exact CoreLean.GaugeGroup.lie_subset_lieC G.zero_mem_lie
   refine hwalk S hM hR hme heM hSL hm hTor he hm' hRe hRM hD hwide
     (fun _ hq => dirichlet_walk_box_subset hM hR hD hwide hq) U₀ α₀ hα₀ hreg A₀ hA₀c α₁ hα₁
     (fun i μ x => hA₀.value i μ x (Set.mem_univ x))

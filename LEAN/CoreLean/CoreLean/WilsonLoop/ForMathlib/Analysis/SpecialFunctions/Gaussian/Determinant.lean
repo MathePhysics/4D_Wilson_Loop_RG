@@ -1,8 +1,12 @@
-import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
-import Mathlib.MeasureTheory.Integral.Pi
-import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
-import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Spectrum
-import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianForm
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
+public import Mathlib.MeasureTheory.Integral.Pi
+public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Spectrum
+public import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianForm
+
+@[expose] public section
 
 /-!
 # The Gaussian integral of a positive definite operator: `(2π)^{n/2} det(A)^{-1/2}`

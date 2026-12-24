@@ -1,7 +1,11 @@
-import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Matrix.SpecialUnitaryTrace
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Algebra.MatrixExponential
-import CoreLean.WilsonLoop.GaugeGroup.ExpChartGenerates
-import CoreLean.WilsonLoop.GaugeGroup.LieDifferential
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Matrix.SpecialUnitaryTrace
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Algebra.MatrixExponential
+public import CoreLean.WilsonLoop.GaugeGroup.ExpChartGenerates
+public import CoreLean.WilsonLoop.GaugeGroup.LieDifferential
+
+@[expose] public section
 
 /-!
 # Characters near one — `det π = 1`, `|χ(U) - 1| ≤ (3/5) ‖π(U) - 1‖²`

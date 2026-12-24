@@ -1,4 +1,8 @@
-import CoreLean.ParamMonoE
+module
+
+public import CoreLean.ParamMonoE
+
+@[expose] public section
 
 /-!
 # The function with parameters does not depend on the set with which it is formed (FINDINGS F597)

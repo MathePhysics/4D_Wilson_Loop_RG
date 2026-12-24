@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.Core.MinimalSequence
+module
+
+public import CoreLean.WilsonLoop.Core.MinimalSequence
+
+@[expose] public section
 
 /-!
 # The bonds of a step: `𝖻(𝒪)`, `𝖼(𝒪)`, the central bonds and `𝖻^*(𝒪)`

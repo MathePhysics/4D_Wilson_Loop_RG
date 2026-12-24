@@ -1,9 +1,13 @@
-import CoreLean.RetainedSupportExteriorConstraint
-import CoreLean.RetainedSupportOrbitInduction
-import CoreLean.RetainedCriticalSupportedConfigurations
-import CoreLean.RetainedCriticalSupportedEstimates
-import CoreLean.RetainedBackgroundGauge
-import CoreLean.RetainedSupportedCriticalCurrent
+module
+
+public import CoreLean.RetainedSupportExteriorConstraint
+public import CoreLean.RetainedSupportOrbitInduction
+public import CoreLean.RetainedCriticalSupportedConfigurations
+public import CoreLean.RetainedCriticalSupportedEstimates
+public import CoreLean.RetainedBackgroundGauge
+public import CoreLean.RetainedSupportedCriticalCurrent
+
+@[expose] public section
 
 /-! The nearby fibre step from the actual supported critical reconstruction. -/
 

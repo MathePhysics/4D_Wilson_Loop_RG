@@ -11,7 +11,11 @@ The bound is the core's: the sum over the sets `S` of the indices at which the o
 product of the factors `e^{-(δ/4)d}` of the single directions, and the sum over the shells and the outer part
 factorises. The rate `δ/4` in place of the core's `δ/8`, `δ/2` changes only the constant.
 -/
-import CoreLean.RetainedNearGeometry
+module
+
+public import CoreLean.RetainedNearGeometry
+
+@[expose] public section
 
 open Metric
 open scoped Matrix.Norms.L2Operator

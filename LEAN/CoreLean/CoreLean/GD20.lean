@@ -1,4 +1,8 @@
-import CoreLean.GD19
+module
+
+public import CoreLean.GD19
+
+@[expose] public section
 
 /-! # `lem:g-walks`: the family of `R_G`, all directions
 

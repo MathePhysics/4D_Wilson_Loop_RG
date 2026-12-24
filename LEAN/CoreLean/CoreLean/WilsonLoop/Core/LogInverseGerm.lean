@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.Core.AverageCovariance
+module
+
+public import CoreLean.WilsonLoop.Core.AverageCovariance
+
+@[expose] public section
 
 /-!
 # The logarithm of the inverse near a point where it is odd

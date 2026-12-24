@@ -1,4 +1,8 @@
-import CoreLean.GT2
+module
+
+public import CoreLean.GT2
+
+@[expose] public section
 
 /-! # `lem:g-walks`: reading a block bound of the local sequence at every site
 

@@ -1,4 +1,8 @@
-import CoreLean.RetainedUnitLatticeFirstKernel
+module
+
+public import CoreLean.RetainedUnitLatticeFirstKernel
+
+@[expose] public section
 
 /-! # `thm:unit-lattice`(ii), (E3): the bound of the current term of the matrix
 

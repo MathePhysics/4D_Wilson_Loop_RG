@@ -1,8 +1,12 @@
-import CoreLean.WilsonLoop.Proof.ConvexBound
-import CoreLean.WilsonLoop.Proof.LoopLengths
-import CoreLean.WilsonLoop.Proof.Reduction
-import Mathlib.Analysis.Complex.Exponential
-import Mathlib.Topology.Order.LeftRightNhds
+module
+
+public import CoreLean.WilsonLoop.Proof.ConvexBound
+public import CoreLean.WilsonLoop.Proof.LoopLengths
+public import CoreLean.WilsonLoop.Proof.Reduction
+public import Mathlib.Analysis.Complex.Exponential
+public import Mathlib.Topology.Order.LeftRightNhds
+
+@[expose] public section
 
 /-!
 # The estimates at the stopping step, and the uniform bound and the nonvanishing

@@ -1,6 +1,10 @@
-import CoreLean.P3V2b
-import CoreLean.ULPJ
-import CoreLean.SRStmt
+module
+
+public import CoreLean.P3V2b
+public import CoreLean.ULPJ
+public import CoreLean.SRStmt
+
+@[expose] public section
 
 /-! # The walk families of the unit lattice at a step: the families of one sequence
 
@@ -105,6 +109,14 @@ structure UnitPieces {G : GaugeGroup N} (hG : G.LieInput)
     (heM : e + 1 ≤ (WT).mM) (RW RX : ℕ) (hRW2 : 2 ≤ RW) (hRXW : RX ≤ RW)
     (ccube cE cGam cGam' cGam'U γ β aw rM γr γbF γbU CU δU CD δI CinvU γf : ℝ)
     (Sb : Set (Fin 4 × Site (nn (hS S) S.mT S.k n))) : Prop where
+  /-- the family of `Y = Qh²·G·Q^*h̄²` of `lem:block-inverse-walks`, from which the family of `Γ_S(𝐔, 0)` is formed -/
+  famY : ∃ (BY δY : ℝ) (b : TripleIdx (walkZ hD RW) (fun ι => (gwsW hD 2 two_le_two_nat ι).lift hRW2) (walkZ hD RW) → ℝ),
+    0 ≤ δY ∧ IsWalkFamily G (dataKind (WT)) (dataKind (WT)) (Qu (hM := hM) (hR := hR) (N := N) G ccube) BY 2 δY
+      (ulvωY hD RW hRW2) b (ulvKY hG hD hme heM RW hRW2)
+  /-- the family of `Γ_S(𝐔, 0)` on the larger local domains `𝔔_Γ(c_E, c_Γ)` of `lem:unit-form-walks` -/
+  famF₀ : ∃ b, IsWalkFamily G (dataKind (WT)) (dataKind (WT)) (QGam (hM := hM) (hR := hR) (N := N) G ccube cE RX cGam)
+    CU 0 δU (stωF hD RW RX hRW2 hRXW) b (stKF hG hD hme heM RW RX hRW2 hRXW γbF Sb)
+  cG'_le : cGam' ≤ cGam'U
   /-- the family of `Γ_S(𝐔, 0)` -/
   famF : ∃ b, IsWalkFamily G (dataKind (WT)) (dataKind (WT))
     (QGamXT (hM := hM) (hR := hR) (N := N) G ccube cE RX cGam RW n cGam' γ β) CU 0 δU (stωF hD RW RX hRW2 hRXW) b
@@ -441,7 +453,10 @@ theorem unit_pieces_perS {G : GaugeGroup N} (hG : G.LieInput) (R₀ : SeqDom) (h
       (hiiF q hq hqn 0 le_rfl).2.2.2.2.1 hne ι hι Φ (hΦ.of_sub hsubQ) c hc c' hc' Z)
     _ (fun q r Φ h => hsubX q r Φ h) (fun q r Φ h => hsubP q r Φ h) _ bD _ (CI * γ) _ hCIγ0 hδI hDθ hfamD hc2 hγP hrI
   exact
-    { famF := ⟨bF, hfamF.mono_dom fun q r Φ h => hsubQ q r Φ (hsubX q r Φ h)⟩
+    { famY := ⟨_, _, bY, by positivity, hYf⟩
+      famF₀ := ⟨bF, hfamF.mono_dom hsubQ⟩
+      cG'_le := hcG'1
+      famF := ⟨bF, hfamF.mono_dom fun q r Φ h => hsubQ q r Φ (hsubX q r Φ h)⟩
       restrF := hRF
       lieF := fun ι Φ => presLie_of_projD hG (hπF ι Φ)
       expF := fun Φ hΦ => hexpF Φ ⟨hΦ.1.of_sub fun q r Φ h => hsubQ q r Φ (hsubX q r Φ h), hΦ.2.1⟩

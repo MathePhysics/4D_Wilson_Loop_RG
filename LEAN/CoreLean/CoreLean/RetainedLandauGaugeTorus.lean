@@ -1,7 +1,11 @@
-import CoreLean.RetainedLandauGaugeInduction
-import CoreLean.RetainedLandauSteps
-import CoreLean.RetainedInteriorAveragesComplete
-import CoreLean.RetainedLandauConstraintDataBound
+module
+
+public import CoreLean.RetainedLandauGaugeInduction
+public import CoreLean.RetainedLandauSteps
+public import CoreLean.RetainedInteriorAveragesComplete
+public import CoreLean.RetainedLandauConstraintDataBound
+
+@[expose] public section
 
 /-! The axial-to-Landau theorem for wide Dirichlet domains and the torus. -/
 

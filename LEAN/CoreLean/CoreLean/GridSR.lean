@@ -1,5 +1,11 @@
-import CoreLean.GridUIP
-import CoreLean.SRStmt
+module
+
+public import CoreLean.SRStmt
+public import CoreLean.GridUI1
+public import CoreLean.GridParamW
+public import CoreLean.GridUE3
+
+@[expose] public section
 
 /-! # The families of `lem:square-root-walks` under grid maps
 

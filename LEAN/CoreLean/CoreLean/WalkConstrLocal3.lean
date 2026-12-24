@@ -9,9 +9,13 @@ contains `(x, μ)` contribute (`Qat_congrB`), and they have the scale at most `j
 * `mem_Om_local`, `QB_local_iff`; `QBUc_local`; `constraintOp_local`;
 * `constraintOp_zero_of_boxes` (`Q^*𝖺Qw = 0` at a bond if `w` vanishes on the boxes through it).
 -/
-import CoreLean.WalkConstrLocal2
-import CoreLean.WalkVecConstr
-import CoreLean.WalkProjIIIT5
+module
+
+public import CoreLean.WalkConstrLocal2
+public import CoreLean.WalkVecConstr
+public import CoreLean.WalkProjIIIT5
+
+@[expose] public section
 
 open Finset Set
 open scoped Matrix.Norms.L2Operator Matrix

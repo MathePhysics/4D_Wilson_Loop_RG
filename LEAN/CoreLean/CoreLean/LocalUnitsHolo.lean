@@ -1,6 +1,10 @@
-import CoreLean.LocalUnitsVLoc
-import CoreLean.SFDirichletAnalytic
-import CoreLean.RetainedTripleGradientJoint
+module
+
+public import CoreLean.LocalUnitsVLoc
+public import CoreLean.SFDirichletAnalytic
+public import CoreLean.RetainedTripleGradientJoint
+
+@[expose] public section
 
 /-! # `lem:local-units`(iii): the holomorphy of the units in the gauge field
 

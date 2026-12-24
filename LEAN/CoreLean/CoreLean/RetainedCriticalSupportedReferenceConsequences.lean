@@ -1,4 +1,8 @@
-import CoreLean.RetainedCriticalSupportedSliceReference
+module
+
+public import CoreLean.RetainedCriticalSupportedSliceReference
+
+@[expose] public section
 
 /-! The converse and zero critical solutions at the actual supported reference. -/
 

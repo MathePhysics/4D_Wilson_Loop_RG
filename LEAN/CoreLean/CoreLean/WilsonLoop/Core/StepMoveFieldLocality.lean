@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.Core.StepMoveField
-import CoreLean.WilsonLoop.Core.UnitAverageLocality
-import CoreLean.WilsonLoop.Core.StageLocality
+module
+
+public import CoreLean.WilsonLoop.Core.StepMoveField
+public import CoreLean.WilsonLoop.Core.UnitAverageLocality
+public import CoreLean.WilsonLoop.Core.StageLocality
+
+@[expose] public section
 
 /-!
 # The locality of the field `B'(A)` of a fluctuation and of the field `eq:step-field`

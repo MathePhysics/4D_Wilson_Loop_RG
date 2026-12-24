@@ -1,5 +1,8 @@
-import CoreLean.LATransBound
-import CoreLean.LAConsts
+module
+
+public import CoreLean.LATransBound
+
+@[expose] public section
 
 /-! # The constant of `chart_Ad_bound`, chosen once
 

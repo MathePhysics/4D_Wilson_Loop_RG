@@ -1,4 +1,8 @@
-import CoreLean.SS7c
+module
+
+public import CoreLean.SS7c
+
+@[expose] public section
 
 /-! # `prop:far-terms`, FT1: the five quantities of `eq:shift-domain` are seminorms
 
@@ -29,7 +33,7 @@ omit [NeZero N] in
 theorem supOn_smul_le {α : Type*} [Finite α] {P : α → Prop} (t : ℂ) (f : α → Mat) :
     supOn P (fun a => ‖t • f a‖) ≤ ‖t‖ * supOn P (fun a => ‖f a‖) :=
   (supOn_le_iff (mul_nonneg (norm_nonneg _) (supOn_nonneg fun _ => norm_nonneg _))).2 fun a ha => by
-    rw [norm_smul]; exact mul_le_mul_of_nonneg_left (le_supOn ha) (norm_nonneg _)
+    rw [norm_smul]; exact mul_le_mul_of_nonneg_left (le_supOn (f := fun a => ‖f a‖) ha) (norm_nonneg _)
 
 omit [NeZero N] in
 theorem holderNormOn_smul_le {n : ℕ} [NeZero n] {ι : Type*} [Finite ι] {L j : ℕ} {U : Config N n} {β : ℝ}

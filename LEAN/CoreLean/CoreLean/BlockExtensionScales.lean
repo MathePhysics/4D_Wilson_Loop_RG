@@ -1,4 +1,8 @@
-import CoreLean.BlockExtensionCut
+module
+
+public import CoreLean.BlockExtensionCut
+
+@[expose] public section
 
 /-! # `lem:block-extension`: the scales near the cube, regularity and admissibility of `𝐔^♭`
 
@@ -123,13 +127,9 @@ lemma reg_of_cut {E Z : Set (Site (SequenceAverages.N0 S))} {B : Form1 N (Sequen
         _ ≤ _ := le_max_right _ _
 
 omit hD in
-/-- `expU 0 = 1`. -/
-lemma expU_zero' : expU (0 : Mat) = 1 := Units.ext (by simp [expU_val])
-
-omit hD in
 /-- `0 ∈ 𝔤`. -/
 lemma zero_mem_lie (G : GaugeGroup N) : (0 : Mat) ∈ G.lie :=
-  ⟨by simp, fun t => by rw [smul_zero, expU_zero']; exact G.carrier.one_mem⟩
+  ⟨by simp, fun t => by rw [smul_zero, CoreLean.expU_zero]; exact G.carrier.one_mem⟩
 
 omit hD in
 /-- **The representation `e^{ia₀𝐁}·id`** with `v = id`, `A = 0`: `SmallWith` with `α = 0` and `α₁ = b₁ + b₂`, if
@@ -141,7 +141,7 @@ lemma smallWith_one (G : GaugeGroup N) {Q : Set (Site (SequenceAverages.N0 S))} 
     RetainedUnit.SmallWith G S j' Q (1 : Config N (SequenceAverages.N0 S)) B 0 (b₁ + b₂) := by
   refine ⟨fun _ _ => 0, fun _ => 1, fun _ => G.carrier.one_mem, fun _ _ => zero_mem_lie G, hB, ?_, ?_, ?_⟩
   · intro μ x _ _
-    rw [smul_zero, expU_zero']
+    rw [smul_zero, CoreLean.expU_zero]
     show (1 : GLN) * 1 * (1 : GLN)⁻¹ = 1
     simp
   · intro μ x hx _
@@ -221,7 +221,7 @@ lemma regWide_one [NeZero N] (G : GaugeGroup N) (m : ℕ) (R : Set (Site (Sequen
   intro j _ c s _ _
   refine ⟨fun _ => 1, fun _ _ => 0, fun _ _ => G.carrier.one_mem, fun μ z _ _ => ⟨zero_mem_lie G, ?_, by simp⟩,
     fun μ ν z _ _ _ _ => by simp, fun h => by simp at h⟩
-  rw [smul_zero, expU_zero']
+  rw [smul_zero, CoreLean.expU_zero]
   show (1 : GLN) * 1 * (1 : GLN)⁻¹ = 1
   simp
 

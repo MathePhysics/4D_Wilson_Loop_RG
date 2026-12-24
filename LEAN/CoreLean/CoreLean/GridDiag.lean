@@ -1,5 +1,9 @@
-import CoreLean.GridProd3
-import CoreLean.GD5
+module
+
+public import CoreLean.GD5
+public import CoreLean.GridHess
+
+@[expose] public section
 
 /-! # The diagonal products of families under grid maps
 
@@ -84,7 +88,7 @@ def FamTransportC (τ : GridMap T T' n X) (hk : T'.k = T.k) {E₁ E₂ E₁' E�
   ∃ e : {ι : I // (ω ι).X ⊆ X} ≃ {ι' : I' // (ω' ι').X ⊆ τ.map '' X},
     ∀ ι, (WalkImage τ hk (ω ι.1) (ω' (e ι).1) ∧
       ∀ (Φ : Quad T N) (Φ' : Quad T' N), WalkFamilies.Admissible hD RW 𝔔 (ω ι.1).X Φ →
-        Φ'.EqOn (τ.transportQuad (ω ι.1).X Φ) (τ.map '' (ω ι.1).X) → ∀ f, K' (e ι).1 Φ' (T₁ f) = T₂ (K ι.1 Φ f)) ∧
+        τ.QuadCorr (ω ι.1).X Φ Φ' → ∀ f, K' (e ι).1 Φ' (T₁ f) = T₂ (K ι.1 Φ f)) ∧
       g' (e ι).1 = cq (g ι.1)
 
 /-- A transport with corresponding cubes is a transport. -/
@@ -185,8 +189,8 @@ theorem FamTransport.diagC {m : ℕ} (hm : 1 ≤ m) {I I' : Fin m → Type} {ω 
     have hXW : (pdgW0 hm ω loc i₀ g j.1).X = ⋃ i, (ω i (j.1.1.1 i)).X := pdgW0_X hm ω loc i₀ g j.1
     have hsub : ∀ i, (ω i (j.1.1.1 i)).X ⊆ (pdgW0 hm ω loc i₀ g j.1).X := fun i =>
       hXW ▸ Set.subset_iUnion (fun i => (ω i (j.1.1.1 i)).X) i
-    have hEi : ∀ i, Φ'.EqOn (τ.transportQuad (ω i (j.1.1.1 i)).X Φ) (τ.map '' (ω i (j.1.1.1 i)).X) := fun i =>
-      Quad.EqOn.trans' (hE.mono (Set.image_mono (hsub i))) (τ.transportQuad_eqOn (hsub i) (hs j i) Φ)
+    have hEi : ∀ i, τ.QuadCorr (ω i (j.1.1.1 i)).X Φ Φ' := fun i =>
+      hE.mono (hsub i) (hs j i)
     have hgj : g' (e i₀ ⟨j.1.1.1 i₀, hs j i₀⟩).1 = cq (g (j.1.1.1 i₀)) := hg _ _ (hs j i₀) (he i₀ _).1
     have hA : ∀ l f, restA (fun _ => restCLM T' N) (Yq' (g' (e i₀ ⟨j.1.1.1 i₀, hs j i₀⟩).1)) l (Tt f) =
         Tt (restA (fun _ => restCLM T N) (Yq (g (j.1.1.1 i₀))) l f) := by
@@ -331,10 +335,10 @@ theorem FamTransport.att {Q Q' IP IP' : Type} {ωP : IP → RWalk hD RW} {gP : I
     have hXW := attW_X ωP gP ωG j.1
     have hsub0 : (ωP (j.1.1.1 0)).X ⊆ (attW ωP gP ωG j.1).X := hXW ▸ Set.subset_union_left
     have hsub1 : (ωG (j.1.1.1 1)).X ⊆ (attW ωP gP ωG j.1).X := hXW ▸ Set.subset_union_right
-    have hE0 : Φ'.EqOn (τ.transportQuad (ωP (j.1.1.1 0)).X Φ) (τ.map '' (ωP (j.1.1.1 0)).X) :=
-      Quad.EqOn.trans' (hE.mono (Set.image_mono hsub0)) (τ.transportQuad_eqOn hsub0 (hs j).1 Φ)
-    have hE1 : Φ'.EqOn (τ.transportQuad (ωG (j.1.1.1 1)).X Φ) (τ.map '' (ωG (j.1.1.1 1)).X) :=
-      Quad.EqOn.trans' (hE.mono (Set.image_mono hsub1)) (τ.transportQuad_eqOn hsub1 (hs j).2 Φ)
+    have hE0 : τ.QuadCorr (ωP (j.1.1.1 0)).X Φ Φ' :=
+      hE.mono hsub0 (hs j).1
+    have hE1 : τ.QuadCorr (ωG (j.1.1.1 1)).X Φ Φ' :=
+      hE.mono hsub1 (hs j).2
     show KP' (eP ⟨j.1.1.1 0, (hs j).1⟩).1 Φ' (KG' (eG ⟨j.1.1.1 1, (hs j).2⟩).1 Φ' (Tf f)) =
       Tt (KP (j.1.1.1 0) Φ (KG (j.1.1.1 1) Φ f))
     rw [(heG ⟨j.1.1.1 1, (hs j).2⟩).2 Φ Φ' (hΦ.mono hsub1) hE1, (heP ⟨j.1.1.1 0, (hs j).1⟩).1.2 Φ Φ'

@@ -1,5 +1,9 @@
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Order.Partition.Finpartition
+module
+
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Order.Partition.Finpartition
+
+@[expose] public section
 
 /-!
 # Counting and multiplying by the parts of a finite partition

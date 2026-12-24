@@ -1,4 +1,10 @@
-import CoreLean.PermWalks
+module
+
+public import CoreLean.LGStmt
+public import CoreLean.RealWalkFamiliesII
+public import CoreLean.GridParam
+
+@[expose] public section
 
 /-! # Covariance of families under a global map of the settings
 

@@ -10,8 +10,12 @@ every site outside `□`, `hinner`),
 
 * `hmul_neg'`, `blkI_sub`; `proj_diff_iii_out`.
 -/
-import CoreLean.WalkProjIIIO5
-import CoreLean.WalkProjIIIR
+module
+
+public import CoreLean.WalkProjIIIO5
+public import CoreLean.WalkProjIIIR
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

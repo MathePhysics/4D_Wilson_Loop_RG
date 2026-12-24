@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.ROperation
-import CoreLean.WilsonLoop.Lattice.ResampleProd
+module
+
+public import CoreLean.WilsonLoop.Core.ROperation
+public import CoreLean.WilsonLoop.Lattice.ResampleProd
+
+@[expose] public section
 
 /-!
 # The parts of `Π_{X ∈ 𝒳} 𝐑_X` do not depend on the order of the components

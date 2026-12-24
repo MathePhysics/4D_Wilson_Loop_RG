@@ -1,6 +1,10 @@
-import CoreLean.RetainedBaseDivergenceSetting
-import CoreLean.RetainedDivergenceFixedPoints
-import CoreLean.RetainedTripleFixedPoints
+module
+
+public import CoreLean.RetainedBaseDivergenceSetting
+public import CoreLean.RetainedDivergenceFixedPoints
+public import CoreLean.RetainedTripleFixedPoints
+
+@[expose] public section
 
 /-! The four physical operator applications in the base setting. -/
 

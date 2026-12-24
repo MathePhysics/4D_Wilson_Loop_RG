@@ -1,10 +1,28 @@
-import CoreLean.LACubeH
-import CoreLean.LAFourthSum
-import CoreLean.LADomLoc
-import CoreLean.GridDG36
-import CoreLean.GridSBI2
-import CoreLean.LP4b
-import CoreLean.CubeBase
+module
+
+public import CoreLean.LP4b
+public import CoreLean.CubeBase
+public import CoreLean.BGC1
+public import CoreLean.HoloOsgood5
+public import CoreLean.LAChartTransport
+public import CoreLean.LACubeChartConfig
+public import CoreLean.LACubeScaleSites
+public import CoreLean.LACubeTQTransport
+public import CoreLean.LAFieldNear
+public import CoreLean.LAIVReal
+public import CoreLean.LAKActionSum
+public import CoreLean.LAKDirectFull
+public import CoreLean.LAScaleSmall
+public import CoreLean.LASmallFamily
+public import CoreLean.LAStepTerms
+public import CoreLean.ParameterContinuity
+public import CoreLean.LACritQuad
+public import CoreLean.GridDG36
+public import CoreLean.LACubeScale2
+public import CoreLean.LACube0Map
+public import CoreLean.LASrcTransport
+
+@[expose] public section
 
 /-! # The geometry of a cube of the step under a grid map
 
@@ -37,7 +55,7 @@ lemma baseSite_eq_ofs (S : SeqDom) (n : ℕ) (k : Fin 4 → Fin (stepQ S n))
   have hc : (S.L ^ (S.mM + n) + 1) / 2 = r + 1 := by omega
   have hz : S.ef (crd S 0 (kPt S n k)) = kPt S n k := by
     have hkL := kPt_lat S n k
-    rw [stepSide_eq_Pa0] at hkL
+    rw [CoreLean.RetainedSmallField.stepSide_eq] at hkL
     exact ef_crd_of_lat S hkL
   have hw : ∀ i, 2 * |(fun _ : Fin 4 => (((S.L ^ (S.mM + n) + 1) / 2 : ℕ) : ℤ)) i| <
       (SequenceAverages.N0 S : ℤ) := fun i => by
@@ -46,7 +64,7 @@ lemma baseSite_eq_ofs (S : SeqDom) (n : ℕ) (k : Fin 4 → Fin (stepQ S n))
     exact_mod_cast this
   have e : stepSide S n / 2 + SequenceAverages.a0 S / 2 =
       ((((S.L ^ (S.mM + n) + 1) / 2 : ℕ) : ℤ) : ℝ) * SequenceAverages.a0 S := by
-    rw [stepSide_eq_Pa0, hc, hr]
+    rw [CoreLean.RetainedSmallField.stepSide_eq, hc, hr]
     push_cast
     ring
   refine ef_inj ?_
@@ -157,7 +175,7 @@ theorem cubeCorner_map (k : Fin 4 → Fin (stepQ G.S G.n))
   refine ⟨hX, ?_⟩
   have hz' : G.T'.ef (G.τ.map (crd G.T 0 (kPt G.S G.n k))) = kPt G.S' G.n (imgIdx hmM hvd hdN hdN' k hkX) :=
     (kPt_imgIdx hmM hvd hdN hdN' hmk' k hkX).symm
-  rw [hc, hc', G.τ.map_ofs hkX (hd w₀ hw₀b) hw₀N hw₀N', ← hz']
+  rw [hc, hc', G.τ.map_ofs hkX (hd w₀ hw₀b) hw₀N hw₀N', ← hz', show w₀ ∘ G.τ.σ.symm = w₀ from rfl]
   exact congrArg (fun y => ofs y w₀) (crd_ef0 (S := G.T') _).symm
 
 /-- **A fine site of `□₀` is within `7P` fine steps of `z` in every coordinate.** -/
@@ -165,7 +183,7 @@ lemma cube0_near (k : Fin 4 → Fin (stepQ G.S G.n)) {x : Site (SequenceAverages
     (hx : G.T.ef x ∈ cube0 G.S G.n k) (ν : Fin 4) :
     |(x ν - crd G.T 0 (kPt G.S G.n k) ν).valMinAbs| ≤ 7 * ((G.S.L ^ (G.S.mM + G.n) : ℕ) : ℤ) := by
   have hmk : G.n ≤ G.S.k := by have := G.hjk; omega
-  have hs : stepSide G.S G.n = ((G.S.L ^ (G.S.mM + G.n) : ℕ) : ℝ) * SequenceAverages.a0 G.T := stepSide_eq_Pa0 G.S G.n
+  have hs : stepSide G.S G.n = ((G.S.L ^ (G.S.mM + G.n) : ℕ) : ℝ) * SequenceAverages.a0 G.T := CoreLean.RetainedSmallField.stepSide_eq G.S G.n
   have hz : G.T.ef (crd G.T 0 (kPt G.S G.n k)) = kPt G.S G.n k := by
     have hkL := kPt_lat G.S G.n k
     rw [hs] at hkL

@@ -1,5 +1,9 @@
-import CoreLean.WalkClippedVectorMixedProfile
-import CoreLean.WalkVectorDirichletHolderCount
+module
+
+public import CoreLean.WalkClippedVectorMixedProfile
+public import CoreLean.WalkVectorDirichletHolderCount
+
+@[expose] public section
 
 /-! Pointwise control of the mixed first approximation. -/
 

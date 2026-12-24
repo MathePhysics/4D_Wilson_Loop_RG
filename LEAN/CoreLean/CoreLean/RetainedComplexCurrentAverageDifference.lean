@@ -1,5 +1,9 @@
-import CoreLean.RetainedComplexCurrentProjectionAnalytic
-import CoreLean.CauchyBanach
+module
+
+public import CoreLean.RetainedComplexCurrentProjectionAnalytic
+public import CoreLean.CauchyBanach
+
+@[expose] public section
 
 /-! Lipschitz comparison of an actual moved averaging row in its local
 physical link norm. -/

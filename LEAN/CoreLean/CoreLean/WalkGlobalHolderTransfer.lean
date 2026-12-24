@@ -1,5 +1,9 @@
-import CoreLean.WalkDirichletWideHolderCompare
-import CoreLean.WalkClippedVectorMixedHolder
+module
+
+public import CoreLean.WalkDirichletWideHolderCompare
+public import CoreLean.WalkClippedVectorMixedHolder
+
+@[expose] public section
 
 /-! Passing from the block-scale cutoff Hölder norm to the largest scale. -/
 

@@ -1,6 +1,9 @@
-import CoreLean.LAStepRep
-import CoreLean.LALayerPot
-import CoreLean.LAStepSizes
+module
+
+public import CoreLean.LAStepRep
+public import CoreLean.LALayerPot
+
+@[expose] public section
 
 /-! # The potentials of the step, and the order of the choice of their constants
 

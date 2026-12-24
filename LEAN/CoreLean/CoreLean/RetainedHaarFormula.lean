@@ -1,4 +1,8 @@
-import CoreLean.RetainedHaarChart
+module
+
+public import CoreLean.RetainedHaarChart
+
+@[expose] public section
 
 /-!
 # `lem:haar-density`: the formula `σ = σ₀ |det φ(ad_X)|`

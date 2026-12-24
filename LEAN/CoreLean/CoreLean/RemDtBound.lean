@@ -1,6 +1,10 @@
-import CoreLean.RemFrame
-import CoreLean.UnitFormBound
-import CoreLean.UnitMapsProof
+module
+
+public import CoreLean.RemFrame
+public import CoreLean.UnitFormBound
+public import CoreLean.UnitMapsProof
+
+@[expose] public section
 
 /-! # The bound of `D̃` at a configuration small on a set containing the box
 

@@ -1,8 +1,12 @@
-import CoreLean.RetainedSupportGeometry
-import CoreLean.RetainedVariationalSupportedChart
-import CoreLean.WilsonLoop.Core.LayerBondBridge
-import CoreLean.WilsonLoop.Core.SequenceSupport
-import CoreLean.WilsonLoop.Core.SupportedConfigBridge
+module
+
+public import CoreLean.RetainedSupportGeometry
+public import CoreLean.RetainedVariationalSupportedChart
+public import CoreLean.WilsonLoop.Core.LayerBondBridge
+public import CoreLean.WilsonLoop.Core.SequenceSupport
+public import CoreLean.WilsonLoop.Core.SupportedConfigBridge
+
+@[expose] public section
 
 /-!
 # The problem on a support as upstream's supported problem — collars, data fibres, minimality

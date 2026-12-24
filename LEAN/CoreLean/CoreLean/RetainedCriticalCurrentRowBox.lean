@@ -1,4 +1,8 @@
-import CoreLean.BlockFormBumpCube
+module
+
+public import CoreLean.BlockFormBumpCube
+
+@[expose] public section
 
 /-! The exact region used by a retained averaging row on a support. -/
 
@@ -39,15 +43,6 @@ private theorem currentRow_half (c : LBond S) :
     (2 : ℤ) * (half S.L c.scale : ℤ) + 1 = ((S.L ^ c.scale : ℕ) : ℤ) := by
   exact_mod_cast two_half_add_one S.L_odd c.scale
 
-private theorem currentRow_cell_offset {j : ℕ} {x y : Fine}
-    (hx : x ∈ Blk S.toDomSeq j y) :
-    ∃ w : Fin 4 → ℤ, (∀ i, (w i).natAbs ≤ half S.L j) ∧ x = ofs y w := by
-  let w (i : Fin 4) := (x i - y i).valMinAbs
-  refine ⟨w, fun i => cd_le_of_mem (S := S.toDomSeq) hx i, ?_⟩
-  funext i
-  simp only [ofs, Pi.add_apply, w, ZMod.coe_valMinAbs]
-  abel
-
 -- The two adjacent blocks form one integer rectangle of width 2L^j along the bond.
 private theorem currentRow_coordinate (c : LBond S) (x : Fine) :
     x ∈ Xc S c.scale (initialFine S c) c.val.2.2 ↔
@@ -67,7 +62,7 @@ private theorem currentRow_coordinate (c : LBond S) (x : Fine) :
       rcases Finset.mem_union.mp hx with hx | hx
       · exact ⟨0, Or.inl rfl, by simpa only [ofs_zero] using hx⟩
       · exact ⟨currentRowStep S c, Or.inr rfl, currentRow_ynext S c ▸ hx⟩
-    obtain ⟨w, hw, hrep⟩ := currentRow_cell_offset S hcell
+    obtain ⟨w, hw, hrep⟩ := CoreLean.BlockFormDirichlet.LayerBump.cell_offset S hcell
     have hcoord (i : Fin 4) : 0 ≤ t i + w i + h ∧
         t i + w i + h < (currentRowWidth S c i : ℤ) := by
       have hwi := hw i
@@ -155,7 +150,7 @@ private theorem currentRow_bondCoords (c : LBond S) (i : Fin 4) {x : Fine}
   have hei := congrFun he' i
   simp only [pt, Function.update_self, add_right_inj] at hei
   rw [ZMod.natCast_eq_natCast_iff'] at hei
-  have hN := fineSize_ge S (j := c.scale) c.property.1
+  have hN := CoreLean.SFBounds.six_pow_le_NF S (j := c.scale) c.property.1
   have hpos := pow_pos S.Lpos c.scale
   have hwi := currentRow_width_le S c i
   have hmi := hm i
@@ -201,17 +196,6 @@ private theorem currentRow_boxData {G : GaugeGroup N} (U : Cfg)
   · rw [pt_add_unit, pt_add_unit]
     exact hbox _ (hnext hi' hij')
 
-private theorem currentRow_treeGauge_mem {G : GaugeGroup N} (U : Cfg)
-    (hU : LatticeKappa.IsGField G U) (x₀ x : Fine) : treeGauge U x₀ x ∈ G.carrier := by
-  have hl (w : Fin 4 → ℕ) (i : Fin 4) : ∀ k, lineProd U x₀ w i k ∈ G.carrier := by
-    intro k
-    induction k with
-    | zero => rw [lineProd_zero]; exact G.carrier.one_mem
-    | succ k ih => rw [lineProd_succ]; exact G.carrier.mul_mem ih (hU _ _)
-  unfold treeGauge treeHol
-  exact G.carrier.mul_mem (G.carrier.mul_mem (G.carrier.mul_mem (hl _ _ _) (hl _ _ _))
-    (hl _ _ _)) (hl _ _ _)
-
 -- The cube gauge uses only the plaquettes with corners in the two retained blocks.
 /-- Small row logarithms from the exact averaging support, for both bond orientations. -/
 theorem currentRow_gauge_logs {G : GaugeGroup N} (U : Cfg) (hU : LatticeKappa.IsGField G U)
@@ -226,7 +210,7 @@ theorem currentRow_gauge_logs {G : GaugeGroup N} (U : Cfg) (hU : LatticeKappa.Is
         ∃ X : Mat, (U.gauge u).val d = expU (Complex.I • X) ∧
           ‖X‖ ≤ 19 * Real.sqrt N * (S.L : ℝ)^2 * εp * ((S.L : ℝ)^c.scale)⁻¹ := by
   let u := treeGauge U (currentRowOrigin S c)
-  refine ⟨u, fun x => currentRow_treeGauge_mem S U hU _ x, ?_⟩
+  refine ⟨u, fun x => CoreLean.BlockFormDirichlet.LayerBump.treeGauge_mem S U hU _ x, ?_⟩
   let r := (S.L : ℝ)^c.scale
   let α := (S.L : ℝ)^2 * εp * r⁻¹^2
   let δ := 12 * Real.sqrt N * (S.L : ℝ)^2 * εp * r⁻¹
@@ -247,7 +231,7 @@ theorem currentRow_gauge_logs {G : GaugeGroup N} (U : Cfg) (hU : LatticeKappa.Is
     (currentRow_width_le S c i).trans (by omega)
   have hwidth (i : Fin 4) : currentRowWidth S c i ≤ SequenceAverages.N0 S :=
     (hwidth₀ i).trans ((by omega : 4 * S.L ^ c.scale ≤ 6 * S.L ^ c.scale).trans
-      (fineSize_ge S c.property.1))
+      (CoreLean.SFBounds.six_pow_le_NF S c.property.1))
   have hδ : δ ≤ 1 / 4 := by
     refine (mul_le_of_le_one_right (by positivity) ?_).trans hsmall
     exact inv_le_one_of_one_le₀ (one_le_pow₀ hL)
@@ -335,7 +319,7 @@ private theorem currentRow_path_displacement (c : LBond S) {x y : Fine}
   let l : ℤ := (S.L ^ c.scale : ℕ)
   have hsize : (6 : ℤ) * l ≤ (SequenceAverages.N0 S : ℤ) := by
     dsimp only [l]
-    exact_mod_cast (fineSize_ge S c.property.1)
+    exact_mod_cast (CoreLean.SFBounds.six_pow_le_NF S c.property.1)
   have hwi : (currentRowWidth S c i : ℤ) ≤ 2 * l := by
     dsimp only [l]
     exact_mod_cast (currentRow_width_le S c i)

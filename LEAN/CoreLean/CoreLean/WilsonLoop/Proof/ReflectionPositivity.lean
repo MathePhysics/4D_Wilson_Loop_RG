@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Proof.LatticeInvariance
-import CoreLean.WilsonLoop.Proof.ProductMeasure
+module
+
+public import CoreLean.WilsonLoop.Proof.LatticeInvariance
+public import CoreLean.WilsonLoop.Proof.ProductMeasure
+
+@[expose] public section
 
 /-!
 # Reflection positivity of the lattice theory

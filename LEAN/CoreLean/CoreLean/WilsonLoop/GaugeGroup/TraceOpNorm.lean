@@ -1,4 +1,8 @@
-import CoreLean.HessianExpansion
+module
+
+public import CoreLean.HessianExpansion
+
+@[expose] public section
 
 /-!
 # The normalised trace in the operator norm

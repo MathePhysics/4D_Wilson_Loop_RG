@@ -1,6 +1,10 @@
-import CoreLean.RetainedVariationalConstraintChart
-import CoreLean.RetainedLandauBoxAxial
-import CoreLean.Logarithm
+module
+
+public import CoreLean.RetainedVariationalConstraintChart
+public import CoreLean.RetainedLandauBoxAxial
+public import CoreLean.Logarithm
+
+@[expose] public section
 
 /-! The inverse coordinate after normalising the determining-site gauge. -/
 

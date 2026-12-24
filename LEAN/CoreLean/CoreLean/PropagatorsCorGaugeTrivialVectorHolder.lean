@@ -1,5 +1,9 @@
-import CoreLean.PropagatorsCorGaugeTrivialVectorPointwise
-import CoreLean.PropagatorsCorGaugeTrivialHolder
+module
+
+public import CoreLean.PropagatorsCorGaugeTrivialVectorPointwise
+public import CoreLean.PropagatorsCorGaugeTrivialHolder
+
+@[expose] public section
 
 /-! Physical vector cutoff Hölder estimates at a gauge-trivial background. -/
 
@@ -67,7 +71,7 @@ theorem retained_vector_holder_of_gauge_trivial (R : SeqDom) (G : GaugeGroup N)
   let r := (7 / 8 : ℝ) * dsf1 R N
   have hr : 0 < r := mul_pos (by norm_num) (dsf1_pos R N)
   refine ⟨m, (hmG false).trans (leG false), a, r,
-    lt_min (div_pos hc (pow_pos (L_pos R) _)) (by have := L_pos R; positivity), hr, ?_⟩
+    lt_min (div_pos hc (pow_pos (CoreLean.SFBox.SeqDomBox.L_pos' R) _)) (by have := CoreLean.SFBox.SeqDomBox.L_pos' R; positivity), hr, ?_⟩
   intro β₀ hβ₀ hβ₀'
   let γ₁ := (β₀ + 1) / 2
   have hγ₁ : 0 < γ₁ := by dsimp [γ₁]; linarith
@@ -130,10 +134,10 @@ theorem retained_vector_holder_of_gauge_trivial (R : SeqDom) (G : GaugeGroup N)
   have hV' : V' = V := hV
   have hα' : (S.L : ℝ) ^ 2 * α ≤ c := by
     rw [hSL, mul_comm]
-    exact (le_div_iff₀ (pow_pos (L_pos R) _)).mp (hSmall.trans (min_le_left _ _))
+    exact (le_div_iff₀ (pow_pos (CoreLean.SFBox.SeqDomBox.L_pos' R) _)).mp (hSmall.trans (min_le_left _ _))
   have hαs : 32 * (S.L : ℝ) * α ≤ 1 := by
     rw [hSL, mul_comm]
-    exact (le_div_iff₀ (by have := L_pos R; positivity)).mp (hSmall.trans (min_le_right _ _))
+    exact (le_div_iff₀ (by have := CoreLean.SFBox.SeqDomBox.L_pos' R; positivity)).mp (hSmall.trans (min_le_right _ _))
   have hReg : RegFieldOn S D X c := ⟨fun j x i hx h₀ h₁ =>
     (hX.hA j x i hx h₀ h₁).trans (mul_le_mul_of_nonneg_right hα' (by positivity)),
     fun j x i k hx hx' h₀ h₁ =>

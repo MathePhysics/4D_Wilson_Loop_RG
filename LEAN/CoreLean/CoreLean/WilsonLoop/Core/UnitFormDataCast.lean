@@ -1,4 +1,8 @@
-import CoreLean.WilsonLoop.Core.UnitForm
+module
+
+public import CoreLean.WilsonLoop.Core.UnitForm
+
+@[expose] public section
 
 /-!
 # The data of the form of the unit lattice along an equality of sizes

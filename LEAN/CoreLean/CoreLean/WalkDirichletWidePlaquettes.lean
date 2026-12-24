@@ -1,4 +1,8 @@
-import CoreLean.WalkDirichletTransportRegion
+module
+
+public import CoreLean.WalkDirichletTransportRegion
+
+@[expose] public section
 
 /-! Wide-class plaquette bounds using the actual lifted boxes near a Dirichlet domain. -/
 

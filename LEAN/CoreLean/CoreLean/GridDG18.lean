@@ -1,4 +1,8 @@
-import CoreLean.GridDG17
+module
+
+public import CoreLean.GridDG15
+
+@[expose] public section
 
 /-! # `lem:derived-grid-maps`, DG7b: the retained layer bonds and their data correspond
 
@@ -60,7 +64,7 @@ theorem layerData_push [NeZero N]
       (G.minLbMap hm hm' hmc hmc' Z Z' hΩ hΩX hmM hsm hsm' c hc hend) =
       layerData (M) (supportedConfigValue (M) W U) c := by
   have hj := G.minSeq_scale_le hm hmc Z c
-  have hA : AgreeOn (supportedConfigValue (M) W U)
+  have hA : AgreeP G.τ.σ (supportedConfigValue (M) W U)
       (supportedConfigValue (M') (G.τ.map '' W) (G.pushSupp hW U))
       (BlockFormDirichlet.LayerBump.initialFine (M) c)
       (G.τ.map (BlockFormDirichlet.LayerBump.initialFine (M) c))
@@ -81,12 +85,17 @@ theorem rlb_preimage (c' : LBond (M'))
   obtain ⟨h1, h2⟩ := rlb_ends (M') (L₀ := G.S.L) G.hL hc'
   obtain ⟨x, hxW, hxe⟩ := h1
   have hj := minSeqG_scale_le G.T' hm' hmc' Z' c'
-  have hs1 := fun i => (G.singleL_small hsm hsm' c'.1.2.2 hj i).1
-  have hs2 := fun i => (G.singleL_small hsm hsm' c'.1.2.2 hj i).2
-  have hw : ofs x (Pi.single c'.1.2.2 ((G.S.L ^ c'.1.1 : ℕ) : ℤ)) ∈ W :=
-    (G.τ.ofs_mem_image_iff hW (hW hxW) hs1 hs2).1 (by rw [hxe]; exact h2)
+  have hs1 := fun i => (G.singleL_small hsm hsm' (G.τ.σ.symm c'.1.2.2) hj i).1
+  have hs2 := fun i => (G.singleL_small hsm hsm' (G.τ.σ.symm c'.1.2.2) hj i).2
+  have hsc : (Pi.single (G.τ.σ.symm c'.1.2.2) ((G.S.L ^ c'.1.1 : ℕ) : ℤ) : Fin 4 → ℤ) ∘ G.τ.σ.symm =
+      Pi.single c'.1.2.2 ((G.S.L ^ c'.1.1 : ℕ) : ℤ) := by rw [single_comp_symm, Equiv.apply_symm_apply]
+  have hw : ofs x (Pi.single (G.τ.σ.symm c'.1.2.2) ((G.S.L ^ c'.1.1 : ℕ) : ℤ)) ∈ W :=
+    (G.τ.ofs_mem_image_iff hW (hW hxW) hs1 hs2).1 (by rw [hsc, hxe]; exact h2)
   obtain ⟨c, hc, hend, rfl⟩ := G.minLbMap_surj hm hm' hmc hmc' Z Z' hΩ hΩX hmM hsm hsm' c' (hW hxW) hxe.symm
-    (hW hw) (by rw [← hxe]; exact (G.τ.map_ofs (hW hxW) (hW hw) hs1 hs2).symm)
+    (hW hw) (by rw [← hxe]; exact ((G.τ.map_ofs (hW hxW) (hW hw) hs1 hs2).trans (congrArg (ofs _) hsc)).symm)
+  have hdir : G.τ.σ.symm (G.minLbMap hm hm' hmc hmc' Z Z' hΩ hΩX hmM hsm hsm' c hc hend).1.2.2 = c.1.2.2 :=
+    G.τ.σ.symm_apply_apply _
+  rw [hdir] at hw
   have hcx : BlockFormDirichlet.LayerBump.initialFine (M) c = x := by
     have e := G.initialFine_minLbMap hm hm' hmc hmc' Z Z' hΩ hΩX hmM hsm hsm' c hc hend
     rw [← hxe] at e
@@ -110,7 +119,7 @@ theorem rlb_image (c : LBond (M))
   refine rlb_of_ends (M') (L₀ := G.S.L) G.hL ?_ ?_
   · rw [G.initialFine_minLbMap]; exact ⟨_, h1, rfl⟩
   · rw [G.initialFine_minLbMap]
-    exact ⟨_, h2, G.τ.map_ofs (hW h1) (hW h2) hs1 hs2⟩
+    exact ⟨_, h2, (G.τ.map_ofs (hW h1) (hW h2) hs1 hs2).trans (congrArg (ofs _) (single_comp_symm G.τ.σ _ _))⟩
 
 end WGrid
 

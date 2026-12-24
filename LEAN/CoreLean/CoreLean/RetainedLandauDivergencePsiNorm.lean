@@ -1,6 +1,10 @@
-import CoreLean.RetainedLandauDivergenceVertex
-import CoreLean.RetainedLandauDivergenceInverse
-import CoreLean.LandauConstants
+module
+
+public import CoreLean.RetainedLandauDivergenceVertex
+public import CoreLean.RetainedLandauDivergenceInverse
+public import CoreLean.LandauConstants
+
+@[expose] public section
 
 /-! Combine the physical scalar responses in the local Hölder norm of the vertex. -/
 

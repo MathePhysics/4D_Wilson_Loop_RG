@@ -1,5 +1,11 @@
-import CoreLean.PolarisationChart
-import CoreLean.LABoxGeom
+module
+
+public import CoreLean.PolarisationChart
+public import CoreLean.BGA7
+public import CoreLean.LACubeSplit
+public import CoreLean.ParamLocR
+
+@[expose] public section
 
 /-! # Charts of unions of cubes of `π₀` at every scale
 
@@ -105,7 +111,7 @@ theorem zone_trivial_facts_all (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClo
       hs ((plaq (supportedConfigValue (zoneT S Q Z l hl) (SeqDom.ef (zoneT S Q Z l hl) ⁻¹' Z)
         (zoneOne S Q Z l hl)) μ ν x : Mat) - 1) ≤ 0 * (a0 (zoneT S Q Z l hl) /
           sp (zoneT S Q Z l hl).L (zoneT S Q Z l hl).k i) ^ 2 := fun i μ ν x _ _ => by
-    rw [hone, LevelsBridge.plaq_oneC, Units.val_one, sub_self, RegularAverages.hs_zero', zero_mul]
+    rw [hone, LevelsBridge.plaq_oneC, Units.val_one, sub_self, CoreLean.SupportCont.hs_zero, zero_mul]
   have hmem := hMem (zoneT S Q Z l hl) hTh _ hcol hRM _ hFG 0 le_rfl (by rw [mul_zero]; exact hcmem.le) hPl
   have hreg0 := hReg (zoneT S Q Z l hl) hTh _ hcol hRM _ hFG 0 le_rfl (by rw [mul_zero]; exact hc8.le) hPl
   rw [mul_zero, mul_zero] at hreg0

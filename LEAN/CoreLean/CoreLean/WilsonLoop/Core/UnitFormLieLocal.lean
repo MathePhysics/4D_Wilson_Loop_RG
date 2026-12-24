@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.CoordSettingStepAt
-import CoreLean.WilsonLoop.GaugeGroup.LieSubspace
+module
+
+public import CoreLean.WilsonLoop.Core.CoordSettingStepAt
+public import CoreLean.WilsonLoop.GaugeGroup.LieSubspace
+
+@[expose] public section
 
 /-!
 # The operators of the unit lattice preserve `𝔤`: locality and the second order

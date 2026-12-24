@@ -1,5 +1,9 @@
-import CoreLean.ParamLocalisationD
-import CoreLean.RemEf
+module
+
+public import CoreLean.ParamLocalisationD
+public import CoreLean.RemEf
+
+@[expose] public section
 
 /-! # The data of the field with parameters from the rows on the torus
 

@@ -1,6 +1,10 @@
-import CoreLean.ActionChainDecay
-import CoreLean.CoverInfinite
-import CoreLean.PolTorusComplex
+module
+
+public import CoreLean.ActionChainDecay
+public import CoreLean.CoverInfinite
+public import CoreLean.PolTorusComplex
+
+@[expose] public section
 
 /-! # The moments of the polarisation of the action
 

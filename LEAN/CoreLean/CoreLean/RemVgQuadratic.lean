@@ -1,5 +1,9 @@
-import CoreLean.RemainderTaylor
-import CoreLean.RemSumLocal
+module
+
+public import CoreLean.RemainderTaylor
+public import CoreLean.RemSumLocal
+
+@[expose] public section
 
 /-! # `𝐕_g(Y)` as a quadratic form
 

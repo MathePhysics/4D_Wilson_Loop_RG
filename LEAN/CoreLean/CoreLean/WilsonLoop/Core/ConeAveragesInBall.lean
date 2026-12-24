@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.ConeAveragesCongr
-import CoreLean.WilsonLoop.Core.LocalAverages
+module
+
+public import CoreLean.WilsonLoop.Core.ConeAveragesCongr
+public import CoreLean.WilsonLoop.Core.LocalAverages
+
+@[expose] public section
 
 /-!
 # The Core's averages are the holomorphic averages on a cone of loops in the ball

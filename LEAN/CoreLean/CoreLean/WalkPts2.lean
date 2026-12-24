@@ -8,7 +8,11 @@ sites lie in the Dirichlet domain of `G'_□` together with their neighbours.
 * `ptsQ2`, `ptsQ_sub_ptsQ2`, `near_of_ptsQ2`, `ptsQ2_scale`, `ptsQ2_T`, `ptsQ2_mem_cubeD`, `ptsQ2_nbr_mem_cubeD`;
 * `ptsB2`, `mem_ptsB2`, `hW_zero_of_not_ptsB2`.
 -/
-import CoreLean.WalkUnitsL2W
+module
+
+public import CoreLean.WalkUnitsL2W
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

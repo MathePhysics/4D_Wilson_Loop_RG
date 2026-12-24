@@ -1,12 +1,16 @@
-import CoreLean.RetainedBlockAverageEstimates
-import CoreLean.UnitLocalFieldProof
-import CoreLean.SFAvgBridge
-import CoreLean.SFComponentsFine
-import CoreLean.RetainedUnitCircCone
-import CoreLean.PropagatorsCorCovarianceCone
-import CoreLean.RelativeAverageKernelsCount
-import CoreLean.SFLocality
-import CoreLean.SFConstraintBound
+module
+
+public import CoreLean.RetainedBlockAverageEstimates
+public import CoreLean.UnitLocalFieldProof
+public import CoreLean.SFAvgBridge
+public import CoreLean.SFComponentsFine
+public import CoreLean.RetainedUnitCircCone
+public import CoreLean.PropagatorsCorCovarianceCone
+public import CoreLean.RelativeAverageKernelsCount
+public import CoreLean.SFLocality
+public import CoreLean.SFConstraintBound
+
+@[expose] public section
 
 /-! # The transports of the block averages at a configuration small on a cube
 

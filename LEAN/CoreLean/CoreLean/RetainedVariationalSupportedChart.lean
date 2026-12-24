@@ -1,5 +1,9 @@
-import CoreLean.RetainedSupportRestrictionProof
-import CoreLean.RetainedVariationalStationarity
+module
+
+public import CoreLean.RetainedSupportRestrictionProof
+public import CoreLean.RetainedVariationalStationarity
+
+@[expose] public section
 
 /-! The physical constraint chart on a support with a two-spacing collar. -/
 

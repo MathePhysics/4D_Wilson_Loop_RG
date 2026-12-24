@@ -9,9 +9,13 @@ so that `G_□(𝐔) = G_□((e^{i truncD B})^u)` (`GsD_local`, with the localit
 * `GsD_frame`, `AdF1_inv_cancel`, `nsq_AdF1_inv`;
 * `cube_vec_ops_U` (the values and the forward differences of `G_□J` at `𝐔`).
 -/
-import CoreLean.WalkUnitsU
-import CoreLean.SFAssemblyGauge
-import CoreLean.SFLocalityOps
+module
+
+public import CoreLean.WalkUnitsU
+public import CoreLean.SFAssemblyGauge
+public import CoreLean.SFLocalityOps
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

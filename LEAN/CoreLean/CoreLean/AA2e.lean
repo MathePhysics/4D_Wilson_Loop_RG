@@ -1,4 +1,8 @@
-import CoreLean.AA2d
+module
+
+public import CoreLean.AA2d
+
+@[expose] public section
 
 /-! # `lem:argument-admissible`(ii), AA2e: the box `□^e` lies in `Y^{♯∼} ∩ Ω_{j−1}`
 

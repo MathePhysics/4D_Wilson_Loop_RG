@@ -1,4 +1,8 @@
-import CoreLean.RetainedWalkUnitsBlockL2
+module
+
+public import CoreLean.RetainedWalkUnitsBlockL2
+
+@[expose] public section
 
 /-! Scalar block estimates for a signed source at the clipped inverse. -/
 namespace CoreLean.WalkLocal

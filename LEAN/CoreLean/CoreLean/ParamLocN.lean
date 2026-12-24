@@ -1,4 +1,8 @@
-import CoreLean.ParamLocM
+module
+
+public import CoreLean.ParamLocM
+
+@[expose] public section
 
 /-!
 # `prop:parameter-field`(iv): helpers for the gradient on a component

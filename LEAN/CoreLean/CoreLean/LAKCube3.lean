@@ -1,4 +1,8 @@
-import CoreLean.LAKCube2
+module
+
+public import CoreLean.LAKCube2
+
+@[expose] public section
 
 /-! # `ζ_□` of corresponding cubes at every site of `X̂`
 
@@ -33,7 +37,7 @@ lemma deep_of_hat (hab : G.S.mM + G.n ≤ G.T.mT + G.T.k) {Y : Finset (Tor (ellT
     ∀ w : Fin 4 → ℤ, (∀ ν, |w ν| ≤ 12 * ((G.S.L ^ (G.S.mM + G.n) : ℕ) : ℤ)) → ofs x w ∈ G.X := by
   obtain ⟨c, hc, -, hxc⟩ := site_cell_of_hat hab hsub hx
   refine near_deep (hR.lat c hc) (hR.deep c hc) ?_
-  have ha := a0_pos' G.T
+  have ha := CoreLean.SequenceAverages.a0_pos G.T
   have hPa : (0 : ℝ) ≤ ((G.S.L ^ (G.S.mM + G.n) : ℕ) : ℝ) * SequenceAverages.a0 G.T := by positivity
   have hm := mem_cell.1 hxc
   have hps : piSide (S := G.T) G.S.mM G.n = ((G.S.L ^ (G.S.mM + G.n) : ℕ) : ℝ) * SequenceAverages.a0 G.T := by
@@ -95,6 +99,8 @@ variable  (Q : PairSetting hG G.S) (hmcS : Q.mc ≤ G.S'.mT)
   (hBl : ∀ d, CubeChart.B Q G.n G.hjk k q d ∈ Gg.lieC)
 
 
+variable [G.DirFixed]
+
 include hmM hvd hdN hdN' h10 h10' hab hab' hMs hMs' h3s hR hsub hU hGc P₀ hP₀ hSame hB hBl in
 /-- **The three forms of the number `𝖼^{Z_τ}_τ` correspond at the bonds of `X̂`**: `𝔥`, `𝐀' = Ad_Θ𝓗` on `□^{∼4}` and
 `δ𝐀 = Ad_Θ(ζ_□𝓗)`, for `𝓗` carried on `X̂` and the gauges `g`, `g'` of the charts, at every bond of `X̂` (the hypothesis `hhA` of
@@ -127,7 +133,9 @@ theorem cubeStep_forms_X (hk : IsGood G.S G.n k) (hk' : IsGood G.S' G.n (imgIdx 
   have h4sub : ∀ y : Site (SequenceAverages.N0 G.T), G.T.ef y ∈ cube4 G.S G.n k → G.T.ef y ∈ cube0 G.S G.n k :=
     fun y hy => RetainedSmallField.cube4_sub_cube0 G.S hmk k hy
   refine ⟨cubeStep_h hmM hvd hdN hdN' h10 h10' hGc hab hR k hsub hkX Q hmcS P₀ hP₀ hSame c c' q q' hU hB hBl hx μ,
-    cubeAp_map _ _ H H' μ (cube4_bond_map hmM hvd hdN hdN' h10 h10' k hd hkX hx μ hx')
+    cubeAp_map _ _ H H' μ (by
+      have := cube4_bond_map hmM hvd hdN hdN' h10 h10' k hd hkX hx μ hx'
+      rwa [G.σ_fix] at this)
       (fun hb => hΘ x (h4sub x hb.1)) (hH x hx μ),
     cubeFieldA_map _ _ _ _ H H' μ (cubeStep_zeta_X hmM hvd hdN hdN' h10 h10' hab hab' hMs hMs' h3s hR k hsub hkX hk hk' hx)
       (fun hz => hΘ x (zeta_ne_cube0 G.S hmk k hk hz)) (hH x hx μ)⟩

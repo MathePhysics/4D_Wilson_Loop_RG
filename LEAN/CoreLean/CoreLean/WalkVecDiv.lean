@@ -10,8 +10,12 @@ holonomy `𝐔(γ')⁻¹𝐔(γ)` of the plaquette.
 * `norm_gpart_le`: `‖(∂h)Tu‖ ≤ 2m‖u‖`; `norm_kappa_le`: `‖κ₁₂u(x)‖ ≤ 4c|a|⁻¹w‖u(x'')‖`;
 * `norm_restPart_le`.
 -/
-import CoreLean.WalkVecDecomp
-import CoreLean.CurrentExpansion
+module
+
+public import CoreLean.WalkVecDecomp
+public import CoreLean.CurrentExpansion
+
+@[expose] public section
 
 open Matrix Complex
 open scoped Matrix.Norms.L2Operator

@@ -1,4 +1,8 @@
-import CoreLean.RAF19
+module
+
+public import CoreLean.RAF19
+
+@[expose] public section
 
 /-! # `prop:action-fluctuation`, RAF20: the order of `𝖶`
 

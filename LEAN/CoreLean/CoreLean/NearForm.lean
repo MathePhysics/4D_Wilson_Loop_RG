@@ -1,6 +1,10 @@
-import CoreLean.NearData
-import CoreLean.CubeLayer
-import CoreLean.LP4j
+module
+
+public import CoreLean.NearData
+public import CoreLean.CubeLayer
+public import CoreLean.LP4j
+
+@[expose] public section
 
 /-! # `prop:near-pairs`, NP3: `□^{∼2}` lies in the top layer of `𝖲_j`, and the condition (ii)
 

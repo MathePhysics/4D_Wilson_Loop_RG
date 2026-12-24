@@ -11,8 +11,12 @@ subject to `|Ad_{W(y, x)}^{±1}Z| ≤ 2√N|Z|` (`lem:block-average-transports`)
 * `Ncon_box`: `|a²(Q'^*𝖺Q'u)(n)| ≤ 4NL⁴a⁻²‖u‖_{2,Q_{8+2L}}` at the points of `Q_8` (the hypothesis on `𝒩` of
   `lem:sf-local` with `C_𝒩 = 4NL⁴`).
 -/
-import CoreLean.SFScalarOp
-import CoreLean.SFLaplace
+module
+
+public import CoreLean.SFScalarOp
+public import CoreLean.SFLaplace
+
+@[expose] public section
 
 open Finset Matrix
 open scoped Matrix.Norms.L2Operator

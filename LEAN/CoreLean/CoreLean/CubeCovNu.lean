@@ -1,4 +1,8 @@
-import CoreLean.CubeCovOne2
+module
+
+public import CoreLean.CubeCovOne2
+
+@[expose] public section
 
 /-! # `prop:cube-gauge`, CG7c-b1: the constraint of the trivial data under a constant transformation
 

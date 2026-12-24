@@ -2,7 +2,11 @@
 `thm:small-field`(vi), the interchanged forms of `‖hG∇^*∇^*K‖₂` for the operator `G`: `‖hG∇∇^*K‖₂`,
 `‖hG∇^*∇K‖₂`, `‖hG∇∇K‖₂`, by the duality of `SFL2DualG` from `Gs_l2_second_bw_of`.
 -/
-import CoreLean.SFL2DualB
+module
+
+public import CoreLean.SFL2DualB
+
+@[expose] public section
 
 open Finset Matrix
 open scoped Matrix.Norms.L2Operator

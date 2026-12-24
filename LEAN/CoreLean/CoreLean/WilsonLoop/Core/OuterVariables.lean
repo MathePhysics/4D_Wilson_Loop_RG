@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.Density
-import CoreLean.WilsonLoop.Core.StepSetting
+module
+
+public import CoreLean.WilsonLoop.Core.Density
+public import CoreLean.WilsonLoop.Core.StepSetting
+
+@[expose] public section
 
 /-!
 # The outer variables of the steps, as fields of a term

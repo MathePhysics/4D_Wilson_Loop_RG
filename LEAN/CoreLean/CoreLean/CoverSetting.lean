@@ -1,4 +1,8 @@
-import CoreLean.CoverPull
+module
+
+public import CoreLean.CoverPull
+
+@[expose] public section
 
 /-! # A covering torus
 

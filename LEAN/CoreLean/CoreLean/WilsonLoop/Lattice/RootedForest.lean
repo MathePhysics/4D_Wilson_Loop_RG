@@ -1,5 +1,9 @@
-import Mathlib.Data.Sym.Sym2
-import CoreLean.WilsonLoop.Lattice.GaugeTransform
+module
+
+public import Mathlib.Data.Sym.Sym2
+public import CoreLean.WilsonLoop.Lattice.GaugeTransform
+
+@[expose] public section
 
 /-!
 # Rooted forests of bonds and the gauges which they fix

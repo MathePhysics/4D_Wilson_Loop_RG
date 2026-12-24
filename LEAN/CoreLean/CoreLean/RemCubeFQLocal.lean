@@ -1,6 +1,10 @@
-import CoreLean.RemVQuadDef
-import CoreLean.RemPhiStepLocal
-import CoreLean.ParamLocalisationC
+module
+
+public import CoreLean.RemVQuadDef
+public import CoreLean.RemPhiStepLocal
+public import CoreLean.ParamLocalisationC
+
+@[expose] public section
 
 /-! # The cube function of a lift is local on `Y(σ')`
 

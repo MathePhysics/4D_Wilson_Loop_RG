@@ -1,6 +1,10 @@
-import CoreLean.LAPairRepCongr
-import CoreLean.LAPairTermsCongr
-import CoreLean.SecondEntry12
+module
+
+public import CoreLean.LAPairTermsCongr
+public import CoreLean.LAPairRepCongr
+public import CoreLean.SecondEntry12
+
+@[expose] public section
 
 /-! # The first three terms at the quadruples of two pairs with one restriction to `Y`
 

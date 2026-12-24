@@ -1,5 +1,9 @@
-import CoreLean.AA4b
-import CoreLean.SA2c
+module
+
+public import CoreLean.AA4b
+public import CoreLean.SA2c
+
+@[expose] public section
 
 /-! # `lem:argument-admissible`(ii), AA4c: the facts on `□̃⁹` for the second entry
 

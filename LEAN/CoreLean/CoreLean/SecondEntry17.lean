@@ -1,4 +1,8 @@
-import CoreLean.SecondEntry16
+module
+
+public import CoreLean.SecondEntry15
+
+@[expose] public section
 
 /-! # `lem:second-entry`, SE17: the block inverse of a proper family
 

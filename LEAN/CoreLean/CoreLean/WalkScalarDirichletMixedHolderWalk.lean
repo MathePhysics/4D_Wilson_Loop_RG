@@ -1,5 +1,9 @@
-import CoreLean.WalkScalarDirichletFirstHolder
-import CoreLean.WalkScalarDirichletMixedSupWalk
+module
+
+public import CoreLean.WalkScalarDirichletFirstHolder
+public import CoreLean.WalkScalarDirichletMixedSupWalk
+
+@[expose] public section
 
 /-! Mixed Hölder estimates for concrete scalar walks of every length. -/
 

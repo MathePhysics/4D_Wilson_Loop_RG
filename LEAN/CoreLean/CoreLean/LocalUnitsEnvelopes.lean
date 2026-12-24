@@ -1,5 +1,9 @@
-import CoreLean.LocalUnitsCubeGeom
-import CoreLean.HolderNorm
+module
+
+public import CoreLean.LocalUnitsCubeGeom
+public import CoreLean.HolderNorm
+
+@[expose] public section
 
 /-! # `lem:local-units`(iii): the envelopes of a source in divergence form
 

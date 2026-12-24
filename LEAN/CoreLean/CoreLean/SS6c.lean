@@ -1,6 +1,10 @@
-import CoreLean.SS6b
-import CoreLean.LP4m
-import CoreLean.P3B26c
+module
+
+public import CoreLean.SS6b
+public import CoreLean.LP4m
+public import CoreLean.P3B26c
+
+@[expose] public section
 
 /-! # `prop:space-stability`(ii), SS6c: holomorphy along the disc
 
@@ -11,7 +15,7 @@ unit disc". A family of configurations whose values are holomorphic in a paramet
 (`current_family_analyticAt`: `J = D^*F`, `F = a⁻²π(imW(U(∂p)))`, `π` linear); the configuration `U(B)` of a chart,
 along the deviations of a holomorphic family of forms, is holomorphic (`moved_param_analyticAt`:
 `chart_moved_analyticAt` after `deviation_param_analyticAt`).
-* `inv_family_analyticAt`, `plaq_family_analyticAt`, `current_family_analyticAt`, `moved_param_analyticAt`. -/
+* `units_inv_analyticAt`, `plaq_family_analyticAt`, `current_family_analyticAt`, `moved_param_analyticAt`. -/
 
 open Set
 open scoped Matrix.Norms.L2Operator
@@ -30,18 +34,10 @@ local notation "GLN" => Matˣ
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
 
-theorem inv_family_analyticAt (f : E → GLN) {z : E} (hf : AnalyticAt ℂ (fun z' => (f z' : Mat)) z) :
-    AnalyticAt ℂ (fun z' => (((f z')⁻¹ : GLN) : Mat)) z := by
-  have hI := analyticAt_inverse (𝕜 := ℂ) (f z)
-  have e : (fun z' => (((f z')⁻¹ : GLN) : Mat)) = fun z' => Ring.inverse ((f z' : GLN) : Mat) := by
-    funext z'; rw [Ring.inverse_unit]
-  rw [e]
-  exact AnalyticAt.comp_of_eq (g := Ring.inverse) hI hf rfl
-
 theorem Ad_family_analyticAt (f : E → GLN) (g : E → Mat) {z : E} (hf : AnalyticAt ℂ (fun z' => (f z' : Mat)) z)
     (hg : AnalyticAt ℂ g z) : AnalyticAt ℂ (fun z' => Ad (f z') (g z')) z := by
   simp only [Ad]
-  exact (hf.mul hg).mul (inv_family_analyticAt f hf)
+  exact (hf.mul hg).mul (CoreLean.RetainedUnit.units_inv_analyticAt f hf)
 
 /-- The projection `π` onto `𝔤^c` is holomorphic (it is `ℂ`-linear on a finite-dimensional space). -/
 theorem piProj_analyticAt (hG : G.LieInput) (X0 : Mat) : AnalyticAt ℂ (piProj hG) X0 := by
@@ -56,8 +52,8 @@ theorem plaq_family_analyticAt (W : E → Config N n) {z : E}
     (h : ∀ μ x, AnalyticAt ℂ (fun z' => (W z' μ x : Mat)) z) (μ ν : Fin 4) (x : Site n) :
     AnalyticAt ℂ (fun z' => (plaq (W z') μ ν x : Mat)) z := by
   simp only [plaq_eq, Units.val_mul]
-  exact (((h μ x).mul (h ν _)).mul (inv_family_analyticAt (fun z' => W z' μ (x + unit n ν)) (h μ _))).mul
-    (inv_family_analyticAt (fun z' => W z' ν x) (h ν x))
+  exact (((h μ x).mul (h ν _)).mul (CoreLean.RetainedUnit.units_inv_analyticAt (fun z' => W z' μ (x + unit n ν)) (h μ _))).mul
+    (CoreLean.RetainedUnit.units_inv_analyticAt (fun z' => W z' ν x) (h ν x))
 
 /-- The linear map `X ↦ a⁻²π(X/(2i))` of the curvature is holomorphic. -/
 theorem curvLin_analyticAt (a : ℂ) (hG : G.LieInput) (X0 : Mat) :
@@ -82,7 +78,7 @@ theorem current_family_analyticAt (a : ℂ) (hG : G.LieInput) (W : E → Config 
     AnalyticAt ℂ (fun z' => current a hG (W z') μ x) z := by
   have hcurv : ∀ ν κ y, AnalyticAt ℂ (fun z' => curv a hG (W z') ν κ y) z := fun ν κ y => by
     have hp := plaq_family_analyticAt W h ν κ y
-    have hpi := inv_family_analyticAt (fun z' => plaq (W z') ν κ y) hp
+    have hpi := CoreLean.RetainedUnit.units_inv_analyticAt (fun z' => plaq (W z') ν κ y) hp
     have hc := (curvLin_analyticAt a hG _).comp (hp.sub hpi)
     have e : (fun z' => curv a hG (W z') ν κ y) =
         (fun X : Mat => (a ^ 2)⁻¹ • piProj hG ((1 / (2 * Complex.I) : ℂ) • X)) ∘
@@ -98,7 +94,7 @@ theorem current_family_analyticAt (a : ℂ) (hG : G.LieInput) (W : E → Config 
       have hv : ∀ z', (W z').val ⟨x, ν, false⟩ = (W z' ν (x - unit n ν))⁻¹ := fun z' => by simp [Config.val]
       simp only [hv]
       exact (analyticAt_const (v := a⁻¹)).smul ((Ad_family_analyticAt (fun z' => (W z' ν (x - unit n ν))⁻¹) _
-        (inv_family_analyticAt (fun z' => W z' ν (x - unit n ν)) (h ν _)) (hcurv ν μ _)).sub (hcurv ν μ x))
+        (CoreLean.RetainedUnit.units_inv_analyticAt (fun z' => W z' ν (x - unit n ν)) (h ν _)) (hcurv ν μ _)).sub (hcurv ν μ x))
     · push Not at hν
       simp only [hν, ne_eq, not_true_eq_false, ↓reduceIte]
       exact analyticAt_const

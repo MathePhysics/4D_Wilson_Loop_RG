@@ -1,6 +1,10 @@
-import CoreLean.RetainedCriticalSupportedReferenceConsequences
-import CoreLean.RetainedCriticalRadii
-import CoreLean.RetainedSupportedBackgroundFixedChart
+module
+
+public import CoreLean.RetainedCriticalSupportedReferenceConsequences
+public import CoreLean.RetainedCriticalRadii
+public import CoreLean.RetainedSupportedBackgroundFixedChart
+
+@[expose] public section
 
 /-! Critical reconstruction at the same physical supported reference and fixed-point witnesses. -/
 

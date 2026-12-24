@@ -1,9 +1,11 @@
-import CoreLean.LACubeBg
-import CoreLean.LAKCube20
-import CoreLean.LACubeGaugeMono
-import CoreLean.LACubeChartConfig
-import CoreLean.LACubeDataRep
-import CoreLean.CubeGaugeProof
+module
+
+public import CoreLean.LACubeGaugeMono
+public import CoreLean.LACubeChartConfig
+public import CoreLean.CubeGaugeProof
+public import CoreLean.LAKCube20
+
+@[expose] public section
 
 /-! # One gauge of a cube for the pairs and for the background
 

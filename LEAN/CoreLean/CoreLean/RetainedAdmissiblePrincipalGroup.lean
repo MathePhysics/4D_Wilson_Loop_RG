@@ -1,5 +1,9 @@
-import CoreLean.RetainedAdmissiblePrincipalLog
-import CoreLean.RelativeAverageG
+module
+
+public import CoreLean.RetainedAdmissiblePrincipalLog
+public import CoreLean.RelativeAverageG
+
+@[expose] public section
 
 /-! Group membership of principal site factors with Lie-valued logarithms. -/
 

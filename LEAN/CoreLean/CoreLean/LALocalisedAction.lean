@@ -1,8 +1,12 @@
-import CoreLean.LAClaimGrid
-import CoreLean.LAClaimLayer
-import CoreLean.LAStepExists
-import CoreLean.LAStepLastPar
-import CoreLean.LAStepBr
+module
+
+public import CoreLean.LAClaimGrid
+public import CoreLean.LAClaimLayer
+public import CoreLean.LAStepExists
+public import CoreLean.LAStepLastPar
+public import CoreLean.LAStepBr
+
+@[expose] public section
 
 /-! # `prop:localised-action`
 
@@ -102,7 +106,7 @@ theorem localised_action (hsimple : SimpleLie hG) (hh : 1 ≤ hS R₀) (hPG : Gr
   have hSize : 2 ≤ RB * R₀.L ^ mB :=
     (show 2 ≤ RB by omega).trans (Nat.le_mul_of_pos_right _ (pow_pos R₀.Lpos _))
   -- the clauses
-  obtain ⟨aV0, aV1, B₃, εs, a₈, haV1, hB₃, hεs, ha₈, H⟩ := bg_claim G hG hGc hconn hN R₀ hR₀ P₀ hP₀ h28 rM hrM mB RB hsimple
+  obtain ⟨aV0, aV1, B₃, εs, a₈, haV1, hB₃, hεs, ha₈, hSD, H⟩ := bg_claim G hG hGc hconn hN R₀ hR₀ P₀ hP₀ h28 rM hrM mB RB hsimple
     hρ₆ hρC hρδ hρt hρs hPol hβ0 hβb hβ1.le hLog hrMG
   have H := H.and (bg_cont_claim G hG hGc hconn hN R₀ hR₀ P₀ hP₀ h28 rM hrM mB RB hsimple hρ₆ hρC hρδ hρt hρs hPol hβ0 hβb
     hβ1.le aV0 aV1 B₃ εs)
@@ -120,7 +124,7 @@ theorem localised_action (hsimple : SimpleLie hG) (hh : 1 ≤ hS R₀) (hPG : Gr
   obtain ⟨Cr, csr, hCr, hcsr, HR⟩ := step_background_rep G hG hGc hconn R₀ P₀ hP₀ hSize hBox
   obtain ⟨a₀, CE, δE, q₀, RW₀, ha₀, hCE, hδE, H⟩ := H
   refine ⟨ρ, a₀, CE, 2 * δE, 1, 1, aV0, aV1, B₃, εs, a₈, max RW₀ (32 * R₀.L + 1), ha₀, hCE, by linarith only [hδE], hρ₆, hρC,
-    hρδ, one_pos, one_pos, hB₃, haV1, hεs, ha₈, fun RW hRW => ?_⟩
+    hρδ, one_pos, one_pos, hB₃, haV1, hεs, ha₈, hSD, fun RW hRW => ?_⟩
   obtain ⟨cu, mlow, hcu, H⟩ := H RW ((le_max_left _ _).trans hRW)
   obtain ⟨F, mw₀, f1, f2, f3, f4, f5, f6, f7, HP⟩ := exists_stepPot G hG hGc hconn hN R₀ hR₀ P₀ hP₀ h28 rM hrM βd hβ0 hβ1
     hβb mB RB RW ((le_max_right _ _).trans hRW) cu hcu mlow
@@ -334,10 +338,10 @@ theorem localised_action (hsimple : SimpleLie hG) (hh : 1 ≤ hS R₀) (hPG : Gr
     have h := h3 (𝒞.withBr _ (hBt 𝒢) (hBl 𝒢)) hE0 Z hZ Y hY q' U A' K ψ p (hT 𝒢 hle hr hrep)
     obtain ⟨p1, p2, p3⟩ := h A (isField_withBr hA)
     refine ⟨p1.ofBr, fun A₁ hA₁ hAA => p2 A₁ (isField_withBr hA₁) hAA, fun w hw _ => p3 w hw, ?_⟩
-    intro 𝒢' 𝒞' hg hβ hBr' τ Z' Y' hZ' hY' hτZ hτY hTc q'' hq A'' hA'' hAA
+    intro 𝒢' 𝒞' hg hβ hBr' τ Z' Y' hσ hZ' hY' hτZ hτY hTc q'' hq A'' hA'' hAA
     obtain ⟨⟨⟨⟨⟨⟨⟨-, h3'⟩, -⟩, -⟩, -⟩, -⟩, -⟩, -⟩ := H 𝒢'
     exact h7 _ (D 𝒢') (𝒞.withBr _ (hBt 𝒢) (hBl 𝒢)) (𝒞'.withBr _ (hBt 𝒢') (hBl 𝒢')) hE0 hg hβ
-      (congrArg (fun x => topBr x csp αt₀) hBr') hZ hZ' hY hY' τ hτZ hτY (termsCorr_withBr (hBl 𝒢) (hBl 𝒢') hTc) hq
+      (congrArg (fun x => topBr x csp αt₀) hBr') hZ hZ' hY hY' τ hτZ hτY (termsCorr_withBr (hBl 𝒢) (hBl 𝒢') hTc) hσ hq
       (hT 𝒢 hle hr hrep) (fun A A₁ hA hA₁ hAA => ((h A hA).2.1 A₁ hA₁ hAA).1)
       (fun U₁ A₁' K₁ ψ₁ p₁ hr₁ A A₁ hA hA₁ hAA =>
         ((h3' (𝒞'.withBr _ (hBt 𝒢') (hBl 𝒢')) hE0 Z' hZ' Y' hY' q'' U₁ A₁' K₁ ψ₁ p₁ hr₁ A hA).2.1 A₁ hA₁ hAA).1)

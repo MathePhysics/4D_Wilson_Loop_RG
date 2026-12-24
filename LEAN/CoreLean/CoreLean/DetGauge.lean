@@ -1,4 +1,8 @@
-import CoreLean.DetHolo
+module
+
+public import CoreLean.DetHolo
+
+@[expose] public section
 
 /-!
 # `lem:determinant-polymers`(ii): `E^d(X)` is gauge invariant
@@ -48,10 +52,6 @@ lemma act_single_b (u : Fine → GLN) (b : SequenceIndex.LBond S) (Z : Mat) :
   · rw [Pi.single_eq_of_ne h, Pi.single_eq_of_ne h]
     simp [Ad]
 
-omit [NeZero N] in
-lemma Ad_g_inv (g : GLN) (X : Mat) : Ad g (Ad g⁻¹ X) = X := by
-  rw [← Ad_mul, mul_inv_cancel, Ad_one]
-
 /-- The adjoint action of an element of `G^c` as a linear automorphism of `𝔤^c`. -/
 def adC {g : GLN} (hg : g ∈ G.complexified) : VC hG ≃ₗ[ℂ] VC hG where
   toFun X := ⟨Ad g X, (GaugeGroup.mem_lieCSubmodule hG).2
@@ -61,7 +61,7 @@ def adC {g : GLN} (hg : g ∈ G.complexified) : VC hG ≃ₗ[ℂ] VC hG where
   map_add' X Y := Subtype.ext (by simp [Ad, mul_add, add_mul])
   map_smul' c X := Subtype.ext (by simp [Ad])
   left_inv X := Subtype.ext (Ad_inv_Ad g X)
-  right_inv X := Subtype.ext (Ad_g_inv g X)
+  right_inv X := Subtype.ext (CoreLean.RetainedUnit.Ad_Ad_inv' g X)
 
 include hG in
 /-- **`l_b(t1_σ)` takes the same value at a quadruple and at its gauge transform.** -/
@@ -90,7 +90,7 @@ theorem fbS_gaugeW (h4L : 4 < S.L) (hMw : (20 + 2 * RW) * S.L * S.L ^ S.mM ≤ S
       hsep hK dk dk dks dks hδ (fun ι y y' => coef_bound hmn h4L hMw hn b σ t hκ hδ hδM ht (ω ι) y y')
       (fun ι h => X_sub_Ysig_W hmn b σ t (ω ι) h hY hW) hΦ u hu hΦu
       (Pi.single (M := fun _ => Mat) b (Ad g⁻¹ Z))
-    rw [act_single_b, Ad_g_inv] at hcov
+    rw [act_single_b, CoreLean.RetainedUnit.Ad_Ad_inv'] at hcov
     unfold Lfun
     rw [hcov]
     rfl

@@ -1,5 +1,9 @@
-import CoreLean.GridU17
-import CoreLean.UnitInverseIV6
+module
+
+public import CoreLean.UnitInverseIV6
+public import CoreLean.GridU17
+
+@[expose] public section
 
 /-! # The factors of the parametrix of `lem:unit-inverse-walks` under grid maps
 
@@ -139,7 +143,7 @@ theorem FAU_transport (hsm : 2 * (RW + 9 + 1) * G.S.L ^ (G.mw + G.n) ≤ Sequenc
     {KΓ : ℕ} {Φ : Quad G.T N} {Φ' : Quad G.T' N} (hq : G.CubeOK Φ.U Φ'.U q) (hg : G.Good q)
     (hKX : enl q KΓ ⊆ G.X) (hKX' : enl (G.cm q) KΓ ⊆ G.τ.map '' G.X)
     (hΦ : WalkFamilies.Admissible G.hD RW 𝔔 (enl q KΓ) Φ)
-    (hE : Φ'.EqOn (G.τ.transportQuad (enl q KΓ) Φ) (G.τ.map '' enl q KΓ))
+    (hE : G.τ.QuadCorr (enl q KΓ) Φ Φ')
     (hs : Summable fun ι : {ι | (ω ι).X ⊆ enl q KΓ} => K ι.1 Φ)
     (hs' : Summable fun ι' : {ι' | (ω' ι').X ⊆ enl (G.cm q) KΓ} => K' ι'.1 Φ') (x : ℝ) (f : LBond G.T → Mat) :
     FAU hG G.hD' K' ω' KΓ Sbs' (SsqU G.hD') x (G.cm q) Φ' (G.transportD f) =
@@ -172,7 +176,7 @@ theorem FAU_transport (hsm : 2 * (RW + 9 + 1) * G.S.L ^ (G.mw + G.n) ≤ Sequenc
       K' (eI ι).1 Φ' (G.transportD g) = G.transportD (K ι.1 Φ g) := fun ι g => by
     have hsub : (ω ι.1).X ⊆ enl q KΓ := ι.2
     refine (he ⟨ι.1, hdom ι⟩).2 Φ Φ' (admissible_mono hΦ hsub) ?_ g
-    exact Quad.EqOn.trans' (hE.mono (Set.image_mono hsub)) (G.τ.transportQuad_eqOn hsub (hsub.trans hKX) Φ)
+    exact hE.mono hsub (hsub.trans hKX)
   -- the series
   have hsum : ∀ g : LBond G.T → Mat, (∑' ι' : {ι' | (ω' ι').X ⊆ enl (G.cm q) KΓ}, K' ι'.1 Φ') (G.transportDl g) =
       G.transportDl ((∑' ι : {ι | (ω ι).X ⊆ enl q KΓ}, K ι.1 Φ) g) := fun g => by
@@ -211,7 +215,7 @@ theorem gamU_transport (hsm : 2 * (RW + 9 + 1) * G.S.L ^ (G.mw + G.n) ≤ Sequen
     (hK : FamTransport G.τ G.hk G.transportD G.transportD 𝔔 (fun ω => ω.X) (fun ω => ω.X) ω K ω' K')
     {KΓ : ℕ} (hKW : KΓ ≤ RW + 9) {Φ : Quad G.T N} {Φ' : Quad G.T' N} (hq : G.CubeOK Φ.U Φ'.U q) (hg : G.Good q)
     (hRX : enl q (RW + 9) ⊆ G.X) (hΦ : WalkFamilies.Admissible G.hD RW 𝔔 (enl q (RW + 9)) Φ)
-    (hE : Φ'.EqOn (G.τ.transportQuad (enl q (RW + 9)) Φ) (G.τ.map '' enl q (RW + 9)))
+    (hE : G.τ.QuadCorr (enl q (RW + 9)) Φ Φ')
     (hΦ' : WalkFamilies.Admissible G.hD' RW 𝔔₂ (enl (G.cm q) (RW + 9)) Φ')
     (hs : Summable fun ι : {ι | (ω ι).X ⊆ enl q KΓ} => K ι.1 Φ)
     (hs' : Summable fun ι' : {ι' | (ω' ι').X ⊆ enl (G.cm q) KΓ} => K' ι'.1 Φ') (x : ℝ) (f : LBond G.T → Mat) :
@@ -221,8 +225,8 @@ theorem gamU_transport (hsm : 2 * (RW + 9 + 1) * G.S.L ^ (G.mw + G.n) ≤ Sequen
   have hKR : enl q KΓ ⊆ enl q (RW + 9) := enl_mono _ hKW
   have hKX' : enl (G.cm q) KΓ ⊆ G.τ.map '' G.X :=
     (enl_mono _ hKW).trans (G.enl_img_big hg hsm hRX)
-  have hEK : Φ'.EqOn (G.τ.transportQuad (enl q KΓ) Φ) (G.τ.map '' enl q KΓ) :=
-    Quad.EqOn.trans' (hE.mono (Set.image_mono hKR)) (G.τ.transportQuad_eqOn hKR (hKR.trans hRX) Φ)
+  have hEK : G.τ.QuadCorr (enl q KΓ) Φ Φ' :=
+    hE.mono hKR (hKR.trans hRX)
   have hF := fun v => G.FAU_transport hG hsm hSbs hK hq hg (hKR.trans hRX) hKX' (admissible_mono hΦ hKR) hEK hs hs' x v
   have hRi : ∀ (A : Set (LBond G.T)) u, restrBonds (N := N) A (restrBonds A u) = restrBonds A u := fun A u =>
     congrArg (fun T => T u) (restr_idem (N := N) A)

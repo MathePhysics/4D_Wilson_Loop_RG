@@ -7,7 +7,11 @@ on the bonds near the domain the two configurations agree, and elsewhere both di
 
 * `GsD_out`, `Dfw_frame_eq`; `cube_vec_grad_U`.
 -/
-import CoreLean.WalkVecLocal
+module
+
+public import CoreLean.WalkVecLocal
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

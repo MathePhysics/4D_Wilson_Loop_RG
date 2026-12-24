@@ -6,7 +6,11 @@ and of the gradient of `G` (`Gs_values_torus`, `Gs_gradient_torus`).
 
 The rate is `δ₁`, the constant of the decay `c = (2^{13}C_loc)^{-1} - E(δ₁, ε_Q(δ₁))`, and `C_𝒩 = 864√8NL⁸`.
 -/
-import CoreLean.SFVectorN
+module
+
+public import CoreLean.SFVectorN
+
+@[expose] public section
 
 open Finset Matrix
 open scoped Matrix.Norms.L2Operator

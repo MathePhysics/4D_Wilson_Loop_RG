@@ -1,4 +1,8 @@
-import CoreLean.RAF20
+module
+
+public import CoreLean.RAF20
+
+@[expose] public section
 
 /-! # `prop:action-fluctuation`, RAF21: `𝖶` is holomorphic and vanishes to the third order
 

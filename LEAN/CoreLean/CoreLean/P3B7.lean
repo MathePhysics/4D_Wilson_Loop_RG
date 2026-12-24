@@ -1,5 +1,9 @@
-import CoreLean.RetainedStraddlingRegularity
-import CoreLean.RegionalPlaqAverages
+module
+
+public import CoreLean.RetainedStraddlingRegularity
+public import CoreLean.RegionalPlaqAverages
+
+@[expose] public section
 
 /-! # `lem:layer-pair`(i), P3B7: the plaquettes of the averages from local plaquette bounds
 
@@ -28,17 +32,6 @@ local notation "GLN" => Matˣ
 local notation "Level[" S "," j "]" => Site (nn (hS S) (SeqDom.mT S) (SeqDom.k S) j)
 local notation "Cfg[" S "]" => Config N (SequenceAverages.N0 S)
 
-theorem base_same_point' (S : SeqDom) (c : Fin 4 → ℤ) {nl : ℕ}
-    (hnl : nl ≤ S.k) {l : ℕ} (hl : l ≤ nl) :
-    levelPoint S l (baseOf (hS S) S.mT S.k c nl l) =
-      levelPoint S nl (baseOf (hS S) S.mT S.k c nl nl) := by
-  refine Nat.decreasingInduction' (motive := fun q =>
-    levelPoint S q (baseOf (hS S) S.mT S.k c nl q) =
-      levelPoint S nl (baseOf (hS S) S.mT S.k c nl nl)) ?_ hl rfl
-  intro q hq _ ih
-  rw [← base_up (hS S) S.mT S.k c nl q hq (hq.trans_le hnl),
-    levelPoint_up S (hq.trans_le hnl), ih]
-
 theorem offset_bound_plaqRegion {h nl : ℕ} {μ ν : Fin 4} {x : Fin 4 → ℤ}
     (hx : RegularAverages.InR h nl μ ν 0 x) (σ : Fin 4) :
     |(x σ : ℝ)| ≤ 3 / 2 * ((Lz h : ℤ) : ℝ) ^ nl := by
@@ -63,7 +56,7 @@ theorem plaq_region_distance (S : SeqDom) {J : ℕ} (hJ : J ≤ S.k) (μ ν : Fi
       3 / 2 * sp S.L S.k J := by
   let base := baseOf (hS S) S.mT S.k c J
   have hBase : levelPoint S 0 (base 0) = levelPoint S J y := by
-    rw [base_same_point' S c hJ (Nat.zero_le _), hc]
+    rw [CoreLean.RetainedStraddlingRegularity.base_same_point S c hJ (Nat.zero_le _), hc]
   have hImg : img (hS S) (base 0) 0 x = ofs (base 0) x := by
     unfold img qt
     simp
@@ -82,13 +75,6 @@ theorem plaq_region_distance (S : SeqDom) {J : ℕ} (hJ : J ≤ S.k) (μ ν : Fi
   rw [abs_mul, abs_of_pos hs₀]
   have H := mul_le_mul_of_nonneg_right hσ hs₀.le
   simpa only [Lattices.sp, pow_zero, one_mul, mul_assoc] using H
-
-theorem fine_ratio_sq' (S : SeqDom) (j : ℕ) :
-    (a0 S / sp S.L S.k j) ^ 2 = (((S.L : ℝ) ^ 2)⁻¹) ^ j := by
-  have hsp : a0 S / sp S.L S.k j = ((S.L : ℝ) ^ j)⁻¹ := by
-    change eta S.L S.k / ((S.L : ℝ) ^ j * eta S.L S.k) = _
-    field_simp [(eta_pos (k := S.k) S.Lpos).ne']
-  rw [hsp, ← inv_pow, ← inv_pow, ← pow_mul, ← pow_mul, Nat.mul_comm j 2]
 
 /-- **The plaquette of the averages from the local plaquette bounds** (see the module documentation). -/
 theorem averaged_plaq_of_local [NeZero N] {G : GaugeGroup N} (S : SeqDom) (U : Cfg[S]) {ε α₀ : ℝ}
@@ -132,7 +118,7 @@ theorem averaged_plaq_of_local [NeZero N] {G : GaugeGroup N} (S : SeqDom) (U : C
   have hScale : α * K ^ J = α₀ * (a0 S / sp S.L S.k d) ^ 2 := by
     have hCancel : (S.L : ℝ) ^ 2 * K = 1 := by
       rw [hK, mul_inv_cancel₀ (pow_ne_zero 2 hLpos.ne')]
-    rw [fine_ratio_sq' S d, ← hK]
+    rw [CoreLean.RetainedStraddlingRegularity.fine_ratio_sq S d, ← hK]
     dsimp only [α]
     calc (S.L : ℝ) ^ 2 * α₀ * K ^ (d + 1 - J) * K ^ J = α₀ * ((S.L : ℝ) ^ 2 * K) * K ^ d := by
           rw [mul_assoc, ← pow_add, Nat.sub_add_cancel hJd, pow_succ]; ring
@@ -146,7 +132,7 @@ theorem averaged_plaq_of_local [NeZero N] {G : GaugeGroup N} (S : SeqDom) (U : C
       hs (((plaq U ν' κ (img h (base 0) 0 x) : GLN) : Mat) - 1) ≤ α * K ^ J := by
     intro ν' κ x _ r₀ r₁ r₂ r₃
     by_cases hνκ : ν' = κ
-    · subst κ; rw [plaq_self, Units.val_one, sub_self, hs_zero']
+    · subst κ; rw [plaq_self, Units.val_one, sub_self, CoreLean.SupportCont.hs_zero]
       positivity
     · rw [hScale]
       apply hPlaquettes ν' κ (img h (base 0) 0 x) hνκ

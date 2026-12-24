@@ -1,8 +1,12 @@
-import CoreLean.ChartLocal
-import CoreLean.RegularAverages
-import CoreLean.WilsonLoop.GaugeGroup
-import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.Analysis.CStarAlgebra.Unitary.Connected
+module
+
+public import CoreLean.ChartLocal
+public import CoreLean.RegularAverages
+public import CoreLean.WilsonLoop.GaugeGroup
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Analysis.CStarAlgebra.Unitary.Connected
+
+@[expose] public section
 
 /-!
 # The logarithm of the gauge group near the identity

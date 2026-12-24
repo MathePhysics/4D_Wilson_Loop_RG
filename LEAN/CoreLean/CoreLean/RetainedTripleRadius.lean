@@ -1,4 +1,8 @@
-import CoreLean.RetainedTripleFixedPointStatement
+module
+
+public import CoreLean.RetainedTripleFixedPointStatement
+
+@[expose] public section
 
 /-! Uniform radius estimates for the supported triple. -/
 

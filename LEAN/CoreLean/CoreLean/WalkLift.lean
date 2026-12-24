@@ -6,7 +6,11 @@ of `□̃ⁿ` lift to the two ends of a bond of the box, when the torus is large
 * `liftZ`: the lift `z_ν = c_ν + vma(x_ν - c_ν)` around an integer point `c`;
 * `proj_liftZ`, `vma_add_of`, `liftZ_add_unit`.
 -/
-import CoreLean.WalkSmallSite
+module
+
+public import CoreLean.WalkSmallSite
+
+@[expose] public section
 
 open Set
 

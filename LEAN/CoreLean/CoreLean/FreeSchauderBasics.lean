@@ -4,7 +4,12 @@ The time integrals behind `prop:free-schauder` of BALABAN_CORE.tex: measurabilit
 elementary integrals `∫_0^∞ e^{-t} t^{-1/2} dt = √π`, `∫_τ^∞ e^{-t} t⁻¹ dt ≤ log τ⁻¹ + 1` (`τ ≤ 1`),
 and `s^{1-β} log s⁻¹ ≤ (e(1-β))⁻¹`.
 -/
-import CoreLean.HeatHigher
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import CoreLean.HeatHigher
+
+@[expose] public section
 
 open MeasureTheory Real Balaban.LatticeGreen Filter Topology Set
 
@@ -78,11 +83,6 @@ lemma aestronglyMeasurable_dif_heatOp {r : (Fin 4 → ℤ) → V} {M : ℝ} (hr 
 
 /-! ### Elementary integrals -/
 
-/-- `∫_0^∞ e^{-t} t^{s-1} dt = Γ(s)` and its integrability, for `s > 0`. -/
-lemma integrableOn_exp_neg_rpow {s : ℝ} (hs : 0 < s) :
-    IntegrableOn (fun t : ℝ => Real.exp (-t) * t ^ (s - 1)) (Ioi 0) :=
-  Real.GammaIntegral_convergent hs
-
 lemma integral_exp_neg_rpow {s : ℝ} (hs : 0 < s) :
     ∫ t in Ioi (0 : ℝ), Real.exp (-t) * t ^ (s - 1) = Real.Gamma s :=
   (Real.Gamma_eq_integral hs).symm
@@ -99,7 +99,7 @@ lemma integral_exp_neg_inv_sqrt :
 
 lemma integrableOn_exp_neg_inv_sqrt :
     IntegrableOn (fun t : ℝ => Real.exp (-t) * (Real.sqrt t)⁻¹) (Ioi 0) := by
-  refine (integrableOn_exp_neg_rpow (s := 1 / 2) (by norm_num)).congr_fun (fun t ht => ?_)
+  refine (Real.GammaIntegral_convergent (s := 1 / 2) (by norm_num)).congr_fun (fun t ht => ?_)
     measurableSet_Ioi
   simp only
   rw [Real.sqrt_eq_rpow, ← Real.rpow_neg (le_of_lt ht)]

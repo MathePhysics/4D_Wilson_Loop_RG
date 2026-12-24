@@ -1,5 +1,9 @@
-import CoreLean.RetainedCriticalSupportedZeroSlice
-import CoreLean.RetainedCriticalSupportedReferenceConsequences
+module
+
+public import CoreLean.RetainedCriticalSupportedZeroSlice
+public import CoreLean.RetainedCriticalSupportedReferenceConsequences
+
+@[expose] public section
 
 /-! The strict zero slice at the actual supported reference packet. -/
 

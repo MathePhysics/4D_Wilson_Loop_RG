@@ -1,5 +1,9 @@
-import CoreLean.RetainedVariationalSupportedCritical
-import CoreLean.RetainedLandauBoxStatement
+module
+
+public import CoreLean.RetainedVariationalSupportedCritical
+public import CoreLean.RetainedLandauBoxStatement
+
+@[expose] public section
 
 /-! The minimal orbit and the regularity of its representatives on covering cubes. -/
 

@@ -1,4 +1,8 @@
-import CoreLean.LAFourthRep
+module
+
+public import CoreLean.LAFourthRep
+
+@[expose] public section
 
 /-! # The second entry of the critical quadruple and the transported function
 

@@ -1,4 +1,8 @@
-import CoreLean.MinSums8
+module
+
+public import CoreLean.MinSums8
+
+@[expose] public section
 
 /-! # `lem:minimal-sums`(ii)
 

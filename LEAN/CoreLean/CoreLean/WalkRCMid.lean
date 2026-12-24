@@ -9,8 +9,12 @@ of `w`, each bounded by `2|w(y')|`, and the bound of `(G'^2 - G'^2_□)g` for `g
 
 * `DqL`, `RC_mid_on`, `RC_mid`.
 -/
-import CoreLean.BlockCalcOn
-import CoreLean.WalkRCFar
+module
+
+public import CoreLean.BlockCalcOn
+public import CoreLean.WalkRCFar
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

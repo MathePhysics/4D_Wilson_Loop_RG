@@ -5,9 +5,13 @@
 
 * `Gp_ker_D`.
 -/
-import CoreLean.WalkKerC
-import CoreLean.WalksKerOp
-import CoreLean.WalkUnitsW
+module
+
+public import CoreLean.WalkKerC
+public import CoreLean.WalksKerOp
+public import CoreLean.WalkUnitsW
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

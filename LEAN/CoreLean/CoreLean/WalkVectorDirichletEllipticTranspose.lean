@@ -1,4 +1,8 @@
-import CoreLean.WalkVectorDirichletEllipticRemainder
+module
+
+public import CoreLean.WalkVectorDirichletEllipticRemainder
+
+@[expose] public section
 
 /-! The transposed elliptic commutator on a retained walk cube. -/
 

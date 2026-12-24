@@ -1,7 +1,11 @@
-import CoreLean.WalkEnds0
-import CoreLean.FF6
-import CoreLean.GWG1
-import CoreLean.BlockInverseIV
+module
+
+public import CoreLean.WalkEnds0
+public import CoreLean.FF6
+public import CoreLean.GWG1
+public import CoreLean.BlockInverseIV
+
+@[expose] public section
 
 /-!
 # The values in `𝔤^c` of the first factors of the walk terms

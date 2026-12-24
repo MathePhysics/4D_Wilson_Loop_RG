@@ -1,5 +1,9 @@
-import CoreLean.RetainedVectorCommutator
-import CoreLean.RetainedVectorCommutatorBoundary
+module
+
+public import CoreLean.RetainedVectorCommutator
+public import CoreLean.RetainedVectorCommutatorBoundary
+
+@[expose] public section
 
 /-! The twenty linear divergence sources of the retained vector commutator. -/
 
@@ -16,23 +20,23 @@ local notation "Forms" => Form1 N (SequenceAverages.N0 S)
 local notation "Scalars" => Form0 N (SequenceAverages.N0 S)
 local notation "Op" => Module.End ℂ Forms
 
-private abbrev VectorDivergenceIndex (μ : Fin 4) :=
+abbrev VectorDivergenceIndex (μ : Fin 4) :=
   (({ν : Fin 4 // ν ≠ μ} × Bool) ⊕ Fin 4) × Bool
 
-private theorem vectorDivergenceIndex_card (μ : Fin 4) :
+theorem vectorDivergenceIndex_card (μ : Fin 4) :
     Fintype.card (VectorDivergenceIndex μ) = 20 := by
   classical
   have h := Fintype.card_subtype_compl (fun ν : Fin 4 => ν = μ)
   simp only [Fintype.card_fin, Fintype.card_subtype_eq] at h
   simp [VectorDivergenceIndex, h]
 
-private structure VectorDivergenceTerm where
+structure VectorDivergenceTerm where
   source : Bool × Fin 4
   output : Bool × Fin 4
   component : Fin 4
   sign : ℂ
 
-private def vectorDivergenceTerm (μ : Fin 4) (k : Fin 20) : VectorDivergenceTerm :=
+def vectorDivergenceTerm (μ : Fin 4) (k : Fin 20) : VectorDivergenceTerm :=
   let t := (Fintype.equivFinOfCardEq (vectorDivergenceIndex_card μ)).symm k
   let spec : VectorDivergenceTerm :=
     match t.1 with

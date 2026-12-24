@@ -1,6 +1,10 @@
-import CoreLean.BlockFormDirichletScalarUnits
-import CoreLean.BlockFormBumpAssembly
-import CoreLean.WalkVFacAssembly
+module
+
+public import CoreLean.BlockFormDirichletScalarUnits
+public import CoreLean.BlockFormBumpAssembly
+public import CoreLean.WalkVFacAssembly
+
+@[expose] public section
 
 /-! Transferring the real block form from the torus to the exact Dirichlet margin. -/
 

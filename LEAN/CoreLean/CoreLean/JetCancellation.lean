@@ -12,10 +12,14 @@ power series of Cauchy).
   `|p₂ + p₃ + p₄| ≤ 41(A + 2Gε₀³ε₁^{-4})/ε₀²`, the core's bound with `Q̄ = A + 2Gε₀³ε₁^{-4}`.
 The bounds of `g` from the hypotheses (a)-(c) of `lem:near-cancellation` are the inputs.
 -/
-import CoreLean.TacticBase
-import Mathlib.Analysis.CStarAlgebra.Classes
-import Mathlib.Analysis.Complex.CauchyIntegral
-import Mathlib.Algebra.Order.Star.Real
+module
+
+public import CoreLean.TacticBase
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.Complex.CauchyIntegral
+public import Mathlib.Algebra.Order.Star.Real
+
+@[expose] public section
 
 open Complex Metric Set Filter
 open scoped NNReal Real

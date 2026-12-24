@@ -1,10 +1,14 @@
-import CoreLean.WilsonLoop.Core.CentralBondLatticeSymm
-import CoreLean.WilsonLoop.Core.LatticeSymmSignedPerm
-import CoreLean.WilsonLoop.Core.MeanBaseChange
-import CoreLean.WilsonLoop.Core.UnitAverageLatticeSymm
-import CoreLean.WilsonLoop.Core.UnitForm
-import CoreLean.WilsonLoop.Core.UnitGaugeFormSymm
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.EquivGerm
+module
+
+public import CoreLean.WilsonLoop.Core.CentralBondLatticeSymm
+public import CoreLean.WilsonLoop.Core.LatticeSymmSignedPerm
+public import CoreLean.WilsonLoop.Core.MeanBaseChange
+public import CoreLean.WilsonLoop.Core.UnitAverageLatticeSymm
+public import CoreLean.WilsonLoop.Core.UnitForm
+public import CoreLean.WilsonLoop.Core.UnitGaugeFormSymm
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.EquivGerm
+
+@[expose] public section
 
 /-!
 # The maps of the unit lattice under the symmetries of the block lattice

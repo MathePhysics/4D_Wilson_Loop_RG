@@ -1,4 +1,8 @@
-import CoreLean.PropagatorsCorGaugeTrivialProjection
+module
+
+public import CoreLean.PropagatorsCorGaugeTrivialProjection
+
+@[expose] public section
 
 /-! The physical scalar pointwise estimates at a gauge-trivial background. -/
 
@@ -65,7 +69,7 @@ theorem scalar_propagator_pointwise_of_gauge_trivial (R : SeqDom) (G : GaugeGrou
     apply le_mul_of_one_le_left hC
     have h := (Real.exp_pos (r * R.L)).le
     linarith
-  refine ⟨m, hmV.trans (le_max_left _ _), c / (R.L : ℝ) ^ 2, r, B₀, div_pos hc (pow_pos (L_pos R) _),
+  refine ⟨m, hmV.trans (le_max_left _ _), c / (R.L : ℝ) ^ 2, r, B₀, div_pos hc (pow_pos (CoreLean.SFBox.SeqDomBox.L_pos' R) _),
     hr, hC.trans hB₀, ?_⟩
   intro S hSL hm hR ΩD hWide u hu A α hα hSmall hAc hA V F
   obtain ⟨hmV, hmG, hmB, hmF, hmS, hmD⟩ :
@@ -87,7 +91,7 @@ theorem scalar_propagator_pointwise_of_gauge_trivial (R : SeqDom) (G : GaugeGrou
   obtain ⟨hX, hXc, hCfg⟩ := gauge_trivial_relative_field G hGc hG hconn D u hu A hα hAc hA
   have hα' : (S.L : ℝ) ^ 2 * α ≤ c := by
     rw [hSL, mul_comm]
-    exact (le_div_iff₀ (pow_pos (L_pos R) _)).mp hSmall
+    exact (le_div_iff₀ (pow_pos (CoreLean.SFBox.SeqDomBox.L_pos' R) _)).mp hSmall
   have hXc' : RegFieldOn S D X c := ⟨fun j x i hx h₀ h₁ =>
       (hX.hA j x i hx h₀ h₁).trans (mul_le_mul_of_nonneg_right hα' (by positivity)),
     fun j x i k hx hx' h₀ h₁ =>

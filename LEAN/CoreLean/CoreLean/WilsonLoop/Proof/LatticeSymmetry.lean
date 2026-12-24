@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.Lattice.GFieldCast
-import CoreLean.WilsonLoop.Proof.Observable
-import Mathlib.Algebra.Group.Action.Pointwise.Finset
+module
+
+public import CoreLean.WilsonLoop.Lattice.GFieldCast
+public import CoreLean.WilsonLoop.Proof.Observable
+public import Mathlib.Algebra.Group.Action.Pointwise.Finset
+
+@[expose] public section
 
 /-!
 # The symmetries of the lattice

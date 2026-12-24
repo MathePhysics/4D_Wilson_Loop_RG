@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Proof.Haar
-import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.ProductPi
+module
+
+public import CoreLean.WilsonLoop.Proof.Haar
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.ProductPi
+
+@[expose] public section
 
 /-!
 # Restricting and gluing gauge fields along a set of bonds

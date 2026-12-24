@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.MomentumSymbolsAPI
-import CoreLean.WilsonLoop.Core.PolarisationFourier
+module
+
+public import CoreLean.WilsonLoop.Core.MomentumSymbolsAPI
+public import CoreLean.WilsonLoop.Core.PolarisationFourier
+
+@[expose] public section
 
 /-!
 # The curvature of the fields on the bonds of the torus, and the closed fields

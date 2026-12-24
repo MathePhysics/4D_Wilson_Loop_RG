@@ -1,6 +1,10 @@
-import CoreLean.WalkDirichletSharedBounds
-import CoreLean.WalkW4
-import CoreLean.UnitWalksStatement
+module
+
+public import CoreLean.WalkDirichletSharedBounds
+public import CoreLean.WalkW4
+public import CoreLean.UnitWalksStatement
+
+@[expose] public section
 
 /-! # The walk sums of `G'` at the configurations of `lem:scalar-walk-expansion`
 

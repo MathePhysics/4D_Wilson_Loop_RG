@@ -1,6 +1,10 @@
-import CoreLean.WalkVectorDirichletWideMixedHolder
-import CoreLean.WalkVectorDirichletWideMixedRemainder
-import CoreLean.WalkVectorDirichletMixedPointwise
+module
+
+public import CoreLean.WalkVectorDirichletWideMixedHolder
+public import CoreLean.WalkVectorDirichletWideMixedRemainder
+public import CoreLean.WalkVectorDirichletMixedPointwise
+
+@[expose] public section
 
 /-! Pointwise mixed first approximations on all output scales. -/
 

@@ -1,4 +1,8 @@
-import CoreLean.GT4
+module
+
+public import CoreLean.GT4
+
+@[expose] public section
 
 /-! # `lem:g-walks`: the block bound of `𝒯⁵_{□,κ} = D_κT₅𝒢_□` from the local inputs
 
@@ -75,7 +79,7 @@ lemma gwT5_vanish (hM3 : 3 ≤ S.mM) {G : GaugeGroup N} (hG : G.LieInput) (κ : 
     obtain ⟨z, hz, hxz⟩ := hxN
     have h5 : x ∈ enl q 5 := nearD_cubeDir_mem hme heM hD hq S (x := x) (x' := x)
       ⟨z, by rwa [scalarCubeDir_univ hM hR hme heM hD hq], hxz⟩ (by rw [dinf_self'']; omega)
-    have h6 := bc_mem_enl6_of_enl5 hD hq h5
+    have h6 := CoreLean.WalkFamilies.bc_enl6 hD hq h5
     rw [hbx] at h6
     exact hy h6
   rw [gwT5_apply hme heM hD hM3 hG κ U hUc hq hWT hKT J, Pi.add_apply,

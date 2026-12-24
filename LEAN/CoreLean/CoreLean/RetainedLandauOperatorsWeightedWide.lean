@@ -1,8 +1,12 @@
-import CoreLean.RetainedLandauOperatorsLayerWide
-import CoreLean.RetainedLandauOperatorsWeightedPair
-import CoreLean.RetainedLandauOperatorsUniformConstants
-import CoreLean.RetainedLandauOperatorsFullContraction
-import CoreLean.RetainedLandauOperatorsCurrentWide
+module
+
+public import CoreLean.RetainedLandauOperatorsLayerWide
+public import CoreLean.RetainedLandauOperatorsWeightedPair
+public import CoreLean.RetainedLandauOperatorsUniformConstants
+public import CoreLean.RetainedLandauOperatorsFullContraction
+public import CoreLean.RetainedLandauOperatorsCurrentWide
+
+@[expose] public section
 
 /-! Common small-current constants and weighted operators on the globally regular wide class. -/
 

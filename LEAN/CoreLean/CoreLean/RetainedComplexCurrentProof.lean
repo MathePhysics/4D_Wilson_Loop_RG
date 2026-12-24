@@ -1,4 +1,8 @@
-import CoreLean.RetainedComplexCurrentPointwise
+module
+
+public import CoreLean.RetainedComplexCurrentPointwise
+
+@[expose] public section
 
 /-! The complex-current lemma with its uniform weighted Lipschitz estimate. -/
 

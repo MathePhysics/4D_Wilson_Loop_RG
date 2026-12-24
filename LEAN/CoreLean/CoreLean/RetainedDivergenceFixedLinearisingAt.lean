@@ -1,5 +1,9 @@
-import CoreLean.RetainedDivergenceLinearisingChart
-import CoreLean.RetainedDivergenceFixedLinearising
+module
+
+public import CoreLean.RetainedDivergenceLinearisingChart
+public import CoreLean.RetainedDivergenceFixedLinearising
+
+@[expose] public section
 
 /-! The first clause of the divergence fixed-point proposition. -/
 

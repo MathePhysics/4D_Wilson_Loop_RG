@@ -1,4 +1,9 @@
-import CoreLean.SecondEntry1
+module
+
+public import CoreLean.PermCov
+public import CoreLean.SecondEntry1
+
+@[expose] public section
 
 /-! # `lem:second-entry`, SE2: proper families and the combinators
 

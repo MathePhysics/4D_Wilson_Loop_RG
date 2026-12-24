@@ -1,4 +1,8 @@
-import CoreLean.NearDataG
+module
+
+public import CoreLean.NearDataG
+
+@[expose] public section
 
 /-! # `lem:near-data-differences`: the four points
 

@@ -1,5 +1,9 @@
-import CoreLean.RemLocalWrap
-import CoreLean.PairTerms6
+module
+
+public import CoreLean.RemLocalWrap
+public import CoreLean.PairTerms6
+
+@[expose] public section
 
 /-! # `prop:localised-action`(iii): the bound of the form `𝒬`
 

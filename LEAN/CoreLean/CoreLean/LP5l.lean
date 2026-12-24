@@ -1,4 +1,8 @@
-import CoreLean.LP5k
+module
+
+public import CoreLean.LP5k
+
+@[expose] public section
 
 /-! # `lem:layer-pair`(v), LP5l: the comparison of two charts
 

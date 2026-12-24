@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Core.LevelOperators
-import CoreLean.WilsonLoop.Core.MultiscaleBridge
+module
+
+public import CoreLean.WilsonLoop.Core.LevelOperators
+public import CoreLean.WilsonLoop.Core.MultiscaleBridge
+
+@[expose] public section
 
 /-!
 # The operators of the levels at the trivial configuration

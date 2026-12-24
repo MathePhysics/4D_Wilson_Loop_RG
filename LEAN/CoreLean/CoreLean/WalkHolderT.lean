@@ -6,7 +6,11 @@ none on the argument): for `y ∈ ptsB` of the first cube and `ζ` supported in 
 * `walks_Gp_H_D`: from `HDFfac_bound` (the first factor, `units_ii_DF_S` with the uniform constants) and the block
   bounds of the factors `E` (`Efac_bound`) by `walk_bound_phi`.
 -/
-import CoreLean.WalkHolderW
+module
+
+public import CoreLean.WalkHolderW
+
+@[expose] public section
 
 open Set
 open scoped Matrix.Norms.L2Operator

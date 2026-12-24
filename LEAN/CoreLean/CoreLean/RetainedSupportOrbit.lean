@@ -1,6 +1,10 @@
-import CoreLean.RetainedSupportOrbitInduction
-import CoreLean.RetainedLandauBoxAxial
-import CoreLean.RetainedSupportedCriticalCurrent
+module
+
+public import CoreLean.RetainedSupportOrbitInduction
+public import CoreLean.RetainedLandauBoxAxial
+public import CoreLean.RetainedSupportedCriticalCurrent
+
+@[expose] public section
 
 /-! The supported minimum and its full gauge orbit from the supported comparison. -/
 

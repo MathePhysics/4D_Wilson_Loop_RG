@@ -1,5 +1,9 @@
-import CoreLean.DetSum
-import CoreLean.GaussDet
+module
+
+public import CoreLean.DetSum
+public import CoreLean.GaussDet
+
+@[expose] public section
 
 /-!
 # `lem:determinant-polymers`(iii): the logarithm of the Gaussian integral as a sum over polymers

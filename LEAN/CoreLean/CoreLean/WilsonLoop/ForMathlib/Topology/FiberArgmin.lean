@@ -1,7 +1,11 @@
-import CoreLean.WilsonLoop.ForMathlib.Basic.Rel
-import Mathlib.Topology.Instances.EReal.Lemmas
-import Mathlib.Topology.Maps.Proper.Basic
-import Mathlib.Topology.Semicontinuity.Basic
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.Basic.Rel
+public import Mathlib.Topology.Instances.EReal.Lemmas
+public import Mathlib.Topology.Maps.Proper.Basic
+public import Mathlib.Topology.Semicontinuity.Basic
+
+@[expose] public section
 
 /-!
 # Minimisation over the fibres of a relation: marginal infimum and minimisers

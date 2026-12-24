@@ -1,5 +1,9 @@
-import CoreLean.NearForm
-import CoreLean.CubicCauchy
+module
+
+public import CoreLean.NearForm
+public import CoreLean.CubicCauchy
+
+@[expose] public section
 
 /-! # `prop:near-pairs`, NP4: the representative with the real part `id`
 
@@ -85,7 +89,7 @@ omit [NeZero N] in
 theorem plaq_one_le (S : SeqDom) (μ ν : Fin 4) (x : Site (SequenceAverages.N0 S)) {α : ℝ} (hα : 0 ≤ α) (j : ℕ) :
     hs ((plaq (fun _ _ => (1 : Matˣ)) μ ν x : Mat) - 1) ≤ α * (a0 S / sp S.L S.k j) ^ 2 := by
   rw [show (fun _ _ => (1 : Matˣ)) = (RelativeAverage.oneC (N := N)) from rfl, LevelsBridge.plaq_oneC, Units.val_one,
-    sub_self, RegularAverages.hs_zero']
+    sub_self, CoreLean.SupportCont.hs_zero]
   positivity
 
 /-- **`a_j‖𝓗‖_∞ ⩽ C_mm‖B‖` on `X ⊂ □^{∼2}`.** -/

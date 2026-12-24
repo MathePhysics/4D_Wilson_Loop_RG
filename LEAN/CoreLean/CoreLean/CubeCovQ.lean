@@ -1,7 +1,11 @@
-import CoreLean.CubeCovNu
-import CoreLean.P3B26a
-import CoreLean.RetainedSupportRestrictionProof
-import CoreLean.RetainedSupportCriticalCovariance
+module
+
+public import CoreLean.CubeCovNu
+public import CoreLean.P3B26a
+public import CoreLean.RetainedSupportRestrictionProof
+public import CoreLean.RetainedSupportCriticalCovariance
+
+@[expose] public section
 
 /-! # `prop:cube-gauge`, CG7c-b2: the cone conditions of the small moved configurations
 

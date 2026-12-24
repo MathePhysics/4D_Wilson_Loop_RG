@@ -1,8 +1,12 @@
-import CoreLean.FixedPointBall
-import CoreLean.PairDirichletQuadraticAnalytic
-import Mathlib.Analysis.Analytic.Inverse
-import Mathlib.Analysis.Calculus.InverseFunctionTheorem.FDeriv
-import Mathlib.Topology.Algebra.Module.FiniteDimension
+module
+
+public import CoreLean.FixedPointBall
+public import CoreLean.PairDirichletQuadraticAnalytic
+public import Mathlib.Analysis.Analytic.Inverse
+public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.FDeriv
+public import Mathlib.Topology.Algebra.Module.FiniteDimension
+
+@[expose] public section
 
 /-! Analytic selection of the unique bounded fixed points. -/
 

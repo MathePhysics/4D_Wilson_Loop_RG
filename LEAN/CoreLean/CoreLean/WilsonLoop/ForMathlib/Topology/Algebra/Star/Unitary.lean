@@ -1,5 +1,9 @@
-import Mathlib.Topology.Algebra.Group.Units
-import Mathlib.Topology.Algebra.Star.Unitary
+module
+
+public import Mathlib.Topology.Algebra.Group.Units
+public import Mathlib.Topology.Algebra.Star.Unitary
+
+@[expose] public section
 
 /-!
 # The unitary elements among the units of a topological star monoid

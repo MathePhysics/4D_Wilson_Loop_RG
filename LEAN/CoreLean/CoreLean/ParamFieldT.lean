@@ -1,4 +1,8 @@
-import CoreLean.ParamFieldS
+module
+
+public import CoreLean.ParamFieldS
+
+@[expose] public section
 
 /-!
 # `prop:parameter-field`(vi): the fixed point and the solution are covariant

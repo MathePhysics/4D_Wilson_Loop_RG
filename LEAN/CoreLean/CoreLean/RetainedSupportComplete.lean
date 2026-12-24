@@ -1,8 +1,12 @@
-import CoreLean.RetainedSupportContinuedBackgroundOfGrid
-import CoreLean.RetainedSupportCutoffs
-import CoreLean.RetainedSupportGaugeCriticalScale
-import CoreLean.RetainedSupportInnerBackgroundOfGrid
-import CoreLean.RetainedSupportMovedClosedChart
+module
+
+public import CoreLean.RetainedSupportContinuedBackgroundOfGrid
+public import CoreLean.RetainedSupportCutoffs
+public import CoreLean.RetainedSupportGaugeCriticalScale
+public import CoreLean.RetainedSupportInnerBackgroundOfGrid
+public import CoreLean.RetainedSupportMovedClosedChart
+
+@[expose] public section
 
 /-! The variational problem on a physical support. -/
 

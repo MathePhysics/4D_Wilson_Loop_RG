@@ -1,10 +1,14 @@
-import CoreLean.RetainedComparison
-import CoreLean.RetainedTripleSet
-import CoreLean.RetainedBackgroundSecondDifferences
-import CoreLean.RetainedBackgroundDerivativeBounds
-import CoreLean.RetainedSupportedTripleOperators
-import CoreLean.RetainedBackgroundResponseLine
-import CoreLean.RetainedSupportedBackgroundSecondDifferences
+module
+
+public import CoreLean.RetainedComparison
+public import CoreLean.RetainedTripleSet
+public import CoreLean.RetainedBackgroundSecondDifferences
+public import CoreLean.RetainedBackgroundDerivativeBounds
+public import CoreLean.RetainedSupportedTripleOperators
+public import CoreLean.RetainedBackgroundResponseLine
+public import CoreLean.RetainedSupportedBackgroundSecondDifferences
+
+@[expose] public section
 
 /-! The complex interior solution for the physical supported comparison problem. -/
 

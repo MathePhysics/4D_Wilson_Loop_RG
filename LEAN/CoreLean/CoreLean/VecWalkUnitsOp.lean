@@ -17,9 +17,13 @@ and a `1`-form supported in a block is one whose components are."
   (`4C_h`, by transposition: the symmetry of `F` and the adjoints of the differences for the pairing, and `op_iv_DDF` with
   `y` and `y'` exchanged).
 -/
-import CoreLean.VecWalkUnits
-import CoreLean.WalkUnitsL2SW2
-import CoreLean.WalkUnits
+module
+
+public import CoreLean.VecWalkUnits
+public import CoreLean.WalkUnitsL2SW2
+public import CoreLean.WalkUnits
+
+@[expose] public section
 
 open Set Finset
 open scoped Matrix.Norms.L2Operator
@@ -53,9 +57,6 @@ def D1L (b : Bool) (U : Config N n) (κ : Fin 4) : Module.End ℂ F1 :=
 
 lemma D1L_apply (b : Bool) (U : Config N n) (κ : Fin 4) (l : F1) : D1L b U κ l = fun μ => Dd b U κ (l μ) := rfl
 
-lemma hs_rsmul (c : ℝ) (Z : Mat) : hs (((c : ℝ) : ℂ) • Z) = |c| * hs Z := by
-  rw [RegularAverages.hs_smul, Complex.norm_real, Real.norm_eq_abs]
-
 lemma restr_supp (A : Set (Site n)) (l : F1) : SuppIn A (restr A l) := by
   intro μ z hz
   simp [restr, hz]
@@ -65,7 +66,7 @@ lemma restr_bdd {Λ : ℝ} (hΛ : 0 ≤ Λ) {l : F1} (hl : BddBy Λ l) (A : Set 
   unfold restr
   split_ifs
   · exact hl μ z
-  · rw [RegularAverages.hs_zero']; exact hΛ
+  · rw [CoreLean.SupportCont.hs_zero]; exact hΛ
 
 lemma HL_supp (h : Site n → ℝ) {A : Set (Site n)} {l : F1} (hl : SuppIn A l) : SuppIn A (HL h l) := by
   intro μ z hz
@@ -113,7 +114,7 @@ lemma split_bound {ι : Type*} (I : Finset ι) (Bk : ι → Set (Site n))
   simpa [nsmul_eq_mul] using this
 
 lemma site_p0 (ν : Fin 4) (x : Site n) : (fun f : F1 => hs (f ν x)) 0 = 0 := by
-  simp only [Pi.zero_apply, RegularAverages.hs_zero']
+  simp only [Pi.zero_apply, CoreLean.SupportCont.hs_zero]
 
 lemma site_padd (ν : Fin 4) (x : Site n) (f g : F1) :
     (fun f : F1 => hs (f ν x)) (f + g) ≤ (fun f : F1 => hs (f ν x)) f + (fun f : F1 => hs (f ν x)) g := by
@@ -169,7 +170,7 @@ theorem op_i_DF (G : Module.End ℂ F1) (b : Bool) (U : Config N n) (κ : Fin 4)
   refine vec_units_i_DF (hD := h (x + sh b κ)) (dh := h (x + sh b κ) - h x) (hh1 _) hm hma hCh ha hB hqΛ
     (hGd _ hs1 hb1) (hGv _ hs1 hb1) ?_ (hs_nonneg _) (hs_nonneg _)
   refine (hs_add_le _ _).trans (le_of_eq ?_)
-  rw [hs_rsmul, hs_rsmul]
+  rw [CoreLean.SmallFieldDecay.hs_rsmul, CoreLean.SmallFieldDecay.hs_rsmul]
 
 /-- **(i), `F𝒟λ`**: `F𝒟λ = hG𝒟(hλ) - hGμ`; the first term by the bound of `G∇^*`, the second by the bound of `G` on the
 restrictions of `μ` (bounded by `2m_h‖λ‖_∞`) to the at most `N_c` blocks which meet its support:
@@ -268,7 +269,7 @@ lemma n2_neg (f : F1) : n2 (-f) = n2 f := by
   congr 1
   refine sum_congr rfl fun p _ => ?_
   simp only [Pi.neg_apply]
-  rw [← hs_sq, ← hs_sq, show -(f p.1 p.2) = ((-1 : ℝ) : ℂ) • f p.1 p.2 by simp, hs_rsmul]
+  rw [← hs_sq, ← hs_sq, show -(f p.1 p.2) = ((-1 : ℝ) : ℂ) • f p.1 p.2 by simp, CoreLean.SmallFieldDecay.hs_rsmul]
   simp
 
 lemma n2_sub (f g : F1) : n2 (f - g) ≤ n2 f + n2 g := by

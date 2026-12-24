@@ -1,4 +1,8 @@
-import CoreLean.ScaleZetaProd
+module
+
+public import CoreLean.ScaleZetaProd
+
+@[expose] public section
 
 /-! # `lem:scale-partition`(iv): paths parallel to the axes
 

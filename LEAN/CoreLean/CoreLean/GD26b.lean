@@ -1,4 +1,8 @@
-import CoreLean.GD26a
+module
+
+public import CoreLean.GD26a
+
+@[expose] public section
 
 /-! # `lem:g-walks`: the constant of one direction is small for large `M_w`
 
@@ -100,7 +104,7 @@ lemma gwDirConst_le (S : SeqDom) (RW : ℕ) {δ BDk BZP BC BW BGG BA BRho BGa BZ
 lemma gwDirK_congr {S T : SeqDom} (h : S.L = T.L) (RW : ℕ) (δ BDk BZP BC BW BGG BA BRho BGa BZR BZR2 BPG BQ1 BB BZU BE BI BT : ℝ) :
     gwDirK S RW δ BDk BZP BC BW BGG BA BRho BGa BZR BZR2 BPG BQ1 BB BZU BE BI BT = gwDirK T RW δ BDk BZP BC BW BGG BA BRho BGa BZR BZR2 BPG BQ1 BB BZU BE BI BT := by
   unfold gwDirK gwDirE
-  rw [c1_congrL h, c1_congrL h, c1_congrL h, h]
+  rw [CoreLean.SFBounds.c1_congr h, CoreLean.SFBounds.c1_congr h, CoreLean.SFBounds.c1_congr h, h]
 
 end WalkFamilies
 end CoreLean

@@ -1,5 +1,9 @@
-import CoreLean.LocalUnitsCubeHolo
-import CoreLean.SBW4
+module
+
+public import CoreLean.LocalUnitsCubeHolo
+public import CoreLean.SBW4
+
+@[expose] public section
 
 /-! # `lem:scalar-block-inverse-walks`: holomorphy of the local block inverse
 

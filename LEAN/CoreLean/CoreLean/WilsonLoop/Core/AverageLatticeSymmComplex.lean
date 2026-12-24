@@ -1,7 +1,11 @@
-import CoreLean.AverageCanonical
-import CoreLean.WilsonLoop.Core.GridSymmetry
-import CoreLean.WilsonLoop.Core.AvgLoopsLtIn
-import CoreLean.WilsonLoop.Core.LogInverseGerm
+module
+
+public import CoreLean.AverageCanonical
+public import CoreLean.WilsonLoop.Core.GridSymmetry
+public import CoreLean.WilsonLoop.Core.AvgLoopsLtIn
+public import CoreLean.WilsonLoop.Core.LogInverseGerm
+
+@[expose] public section
 
 /-!
 # The symmetry of the average at complex configurations: `lem:average`(iv)

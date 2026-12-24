@@ -1,5 +1,9 @@
-import CoreLean.LABox1
-import CoreLean.LACubeH
+module
+
+public import CoreLean.LACubeH
+public import CoreLean.LABox1
+
+@[expose] public section
 
 /-! # The forms `𝓗` of the charts of corresponding boxes
 
@@ -32,7 +36,7 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
 namespace WGrid
 
-variable (G : WGrid) {Gg : GaugeGroup N} {hG : Gg.LieInput} [NeZero N]
+variable (G : WGrid) [G.DirFixed] {Gg : GaugeGroup N} {hG : Gg.LieInput} [NeZero N]
 
 /-- **The forms `𝓗` of the charts of corresponding boxes correspond** (see the module documentation). -/
 theorem zoneH_map (hGc : IsClosed Gg.mats) {j : ℕ}
@@ -99,7 +103,7 @@ theorem zoneH_map (hGc : IsClosed Gg.mats) {j : ℕ}
     scv_restrict_one _ _
   have hV₀ := fun d hd hend => G.layerData_push' hj hj' Q.mc_le hmcS (Z) (Z') hW hΩ hΩX
     hmM hsm hsm' hrad (zoneOne G.S Q Z j hj) hWW (zoneOne G.S' (Q.transport G.S' G.hL hSmM hmcS) Z' j hj')
-    (fun μ x _ => G.zoneOne_map Q _ hj hj' Z Z' μ x) d hd hend
+    (fun μ x _ => G.zoneOne_map Q _ hj hj' Z Z' (G.τ.σ μ) μ x) d hd hend
   have hInner₁ := c.inner
   have hInner₂ := c'.inner
   have hCov₁ := c.cov
@@ -108,9 +112,10 @@ theorem zoneH_map (hGc : IsClosed Gg.mats) {j : ℕ}
   rw [hbase'] at hInner₂ hCov₂
   have key := G.movedForm_transport Q.P hj hj' Q.mc_le hmcS (Z) (Z') Q.m₁_le hΩ hΩX hmM
     hsm hsm' hGc hm₁n hW hWW.symm (zoneΩ G.S Q Z j hj) (zoneΩ G.S' (Q.transport G.S' G.hL hSmM hmcS) Z' j hj')
-    hRM c.hΩ c'.hΩ hΩDX hΩDD R hR1 hbox hRN hRN' hRR hRrad hRb hRs hRs' hNbig hNbig' _ _ hV₀ c.D c.F₀ c'.D c'.F₀
+    hRM c.hΩ c'.hΩ hΩDX hΩDD R hR1 hbox hRN hRN' hRR hRrad hRb hRs hRs' hNbig hNbig' _ _ hV₀ (Or.inl DirFixed.σ_eq) c.D c.F₀ c'.D c'.F₀
     hInner₁ hInner₂ hCov₁ hCov₂ hW hΩW B (lt_min hB hB) hBl
     hBz hx μ
+  rw [G.σ_fix μ] at key
   erw [hWW] at key
   unfold zoneH
   rw [hbase, hbase']

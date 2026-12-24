@@ -5,8 +5,12 @@ vertex `r`, `Σ_gΠ_{e ∈ g}f(e) = Σ_{B ∋ r}(Σ_{g₁ connected on B}Π_{g�
 (sets of pairs `{x, y}`, `x ≠ y`) with the given vertex sets. The graph `g` corresponds to its component `B` of `r`, the
 edges of `g` inside `B`, and the edges of `g` outside `B`.
 -/
-import CoreLean.ClusterTreeGraph
-import Mathlib.Algebra.BigOperators.Ring.Finset
+module
+
+public import CoreLean.ClusterTreeGraph
+public import Mathlib.Algebra.BigOperators.Ring.Finset
+
+@[expose] public section
 
 open Finset
 

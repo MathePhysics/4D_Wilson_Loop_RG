@@ -1,9 +1,13 @@
-import CoreLean.ActionChain
-import CoreLean.ActionKernel
-import CoreLean.ActionDecay
-import CoreLean.ActionReal
-import CoreLean.ActionCoefficients
-import CoreLean.LocalUnitsCubeGeom
+module
+
+public import CoreLean.ActionChain
+public import CoreLean.ActionKernel
+public import CoreLean.ActionDecay
+public import CoreLean.ActionReal
+public import CoreLean.ActionCoefficients
+public import CoreLean.LocalUnitsCubeGeom
+
+@[expose] public section
 
 /-! # The decay of the kernel of the minimal form along the chain of tori
 

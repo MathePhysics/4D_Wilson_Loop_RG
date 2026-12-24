@@ -1,5 +1,9 @@
-import CoreLean.ActionWard
-import CoreLean.PolarisationCoefficients
+module
+
+public import CoreLean.ActionWard
+public import CoreLean.PolarisationCoefficients
+
+@[expose] public section
 
 /-! # The coefficients of the polarisation of the action
 

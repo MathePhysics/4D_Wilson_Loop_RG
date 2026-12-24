@@ -1,7 +1,11 @@
-import CoreLean.WilsonLoop.Core.ConditionedTerm
-import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PiSumSplitInl
-import CoreLean.WilsonLoop.ForMathlib.Probability.ComplexGaussianTilted
-import CoreLean.WilsonLoop.ForMathlib.Probability.StdGaussianPi
+module
+
+public import CoreLean.WilsonLoop.Core.ConditionedTerm
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PiSumSplitInl
+public import CoreLean.WilsonLoop.ForMathlib.Probability.ComplexGaussianTilted
+public import CoreLean.WilsonLoop.ForMathlib.Probability.StdGaussianPi
+
+@[expose] public section
 
 /-!
 # The conditioned integral of a direct sum of operators — `lem:fluctuation-identity`(iii)

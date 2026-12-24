@@ -1,4 +1,8 @@
-import CoreLean.LAFieldNear
+module
+
+public import CoreLean.LAFieldNear
+
+@[expose] public section
 
 /-! # The bounds of a field on a domain at a nearby field, for any configuration
 

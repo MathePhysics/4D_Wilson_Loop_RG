@@ -1,6 +1,10 @@
-import Mathlib.Analysis.Calculus.ContDiff.RestrictScalars
-import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.CauchyEstimates
+module
+
+public import Mathlib.Analysis.Calculus.ContDiff.RestrictScalars
+public import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.CauchyEstimates
+
+@[expose] public section
 
 /-!
 # The iterated derivatives of the restriction of a holomorphic map to the real line

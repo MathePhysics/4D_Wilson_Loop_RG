@@ -1,5 +1,9 @@
-import CoreLean.RetainedTripleLinearisingDerivative
-import CoreLean.RetainedTripleRemainderBounds
+module
+
+public import CoreLean.RetainedTripleLinearisingDerivative
+public import CoreLean.RetainedTripleRemainderBounds
+
+@[expose] public section
 
 /-! Solving the transposed linearising equation in the weighted layer norms. -/
 
@@ -19,7 +23,7 @@ local notation "X[" ΩD "," F "]" => retainedConstraintTranspose ΩD F
 
 local notation "XO[" R "," L "]" => retainedConstraintTransposeOn R L
 
-private def tripleLayerOrderThreeScaleOn (R : Set (LBond S)) [Fintype R] (w : Bp S → ℝ) : (R → Mat) →ₗ[ℂ] (R → Mat) :=
+def tripleLayerOrderThreeScaleOn (R : Set (LBond S)) [Fintype R] (w : Bp S → ℝ) : (R → Mat) →ₗ[ℂ] (R → Mat) :=
   LinearMap.pi fun c => ((w (layerInitialCenter c.val) * c.val.ac^3 : ℝ) : ℂ) • LinearMap.proj c
 
 /-- The weighted physical order-minus-three norm on the retained layer. -/

@@ -1,19 +1,21 @@
-import CoreLean.LAIIFC19
-import CoreLean.LAIIFC18
-import CoreLean.LAIIFC16
-import CoreLean.AverageHoloLogRel
-import CoreLean.LAIIFC1
-import CoreLean.LAFieldQBounds
-import CoreLean.LAFourthGeom
-import CoreLean.LAHatCube
-import CoreLean.LAA2Lift
-import CoreLean.LACritQuadFamily
-import CoreLean.LACritDefs
-import CoreLean.RemRowsSupport
-import CoreLean.RemRowsDecay
-import CoreLean.RemRowsData
-import CoreLean.NearDataGeom
-import CoreLean.LAEnl2Geom
+module
+
+public import CoreLean.LAIIFC16
+public import CoreLean.AverageHoloLogRel
+public import CoreLean.LAFieldQBounds
+public import CoreLean.RemRowsSupport
+public import CoreLean.RemRowsDecay
+public import CoreLean.RemRowsData
+public import CoreLean.NearDataGeom
+public import CoreLean.LAPairKf3
+public import CoreLean.LAFourthGeom
+public import CoreLean.LACritQuadFamily
+public import CoreLean.LAA2ConsTerm
+public import CoreLean.LAIIFC1
+public import CoreLean.LAIIFC19
+public import CoreLean.LAIIFC18
+
+@[expose] public section
 
 /-! # The functions of the constituents of the third kind along a family, at the fields of nearby quadruples
 

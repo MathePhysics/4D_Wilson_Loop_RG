@@ -1,7 +1,11 @@
-import CoreLean.WilsonLoop.Sanity.Measure
-import CoreLean.WilsonLoop.Lattice.GField
-import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Haar
-import CoreLean.WilsonLoop.ForMathlib.Topology.SecondCountable
+module
+
+public import CoreLean.WilsonLoop.Sanity.Measure
+public import CoreLean.WilsonLoop.Lattice.GField
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Haar
+public import CoreLean.WilsonLoop.ForMathlib.Topology.SecondCountable
+
+@[expose] public section
 
 /-!
 # The Haar measure of the gauge group and of the gauge fields

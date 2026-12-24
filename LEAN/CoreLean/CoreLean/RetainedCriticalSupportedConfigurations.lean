@@ -1,4 +1,8 @@
-import CoreLean.RetainedCriticalSupportedNearby
+module
+
+public import CoreLean.RetainedCriticalSupportedNearby
+
+@[expose] public section
 
 /-! The actual two critical reconstructions on a supported Dirichlet domain. -/
 

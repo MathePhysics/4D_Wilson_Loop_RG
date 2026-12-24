@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.Core.AxialMinimiserCovariance
-import CoreLean.WilsonLoop.Core.OperationFactors
-import CoreLean.WilsonLoop.Core.StageLocality
+module
+
+public import CoreLean.WilsonLoop.Core.AxialMinimiserCovariance
+public import CoreLean.WilsonLoop.Core.OperationFactors
+public import CoreLean.WilsonLoop.Core.StageLocality
+
+@[expose] public section
 
 /-!
 # The invariance under the gauge fixings of the stages

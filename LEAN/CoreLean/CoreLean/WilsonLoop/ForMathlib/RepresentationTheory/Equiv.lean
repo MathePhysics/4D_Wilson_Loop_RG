@@ -1,4 +1,8 @@
-import Mathlib.RepresentationTheory.Invariants
+module
+
+public import Mathlib.RepresentationTheory.Invariants
+
+@[expose] public section
 
 /-!
 # Equivalences of representations: invariants and existence

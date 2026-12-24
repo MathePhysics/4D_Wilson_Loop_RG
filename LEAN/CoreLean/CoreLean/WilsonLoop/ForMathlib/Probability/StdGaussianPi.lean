@@ -1,5 +1,9 @@
-import Mathlib.Probability.Distributions.Gaussian.Multivariate
-import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.PiDependsOn
+module
+
+public import Mathlib.Probability.Distributions.Gaussian.Multivariate
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.PiDependsOn
+
+@[expose] public section
 
 /-!
 # The standard Gaussian measure of a product of Euclidean spaces

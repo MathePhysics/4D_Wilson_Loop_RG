@@ -1,4 +1,11 @@
-import CoreLean.GridDetLoc1
+module
+
+public import CoreLean.GridCellsMeet
+public import CoreLean.WalkLocality
+public import CoreLean.PermAvg
+public import CoreLean.GridDetLoc1
+
+@[expose] public section
 
 /-! # The determinant terms under grid maps: the corner values (`cor:determinant-locality`, D3–D4)
 
@@ -159,7 +166,7 @@ theorem lb_cornerW {Gg : GaugeGroup N} (hG : Gg.LieInput) {RW m : ℕ} (hmn : m 
       ω₁.X ⊆ W')
     {Φ : Quad G.T N} {Φ' : Quad G.T' N} (hΦ : WalkFamilies.Admissible G.hD RW 𝔔 W Φ)
     (hΦ' : WalkFamilies.Admissible G.hD' RW 𝔔' W' Φ')
-    (hE : Φ'.EqOn (G.τ.transportQuad G.X Φ) (G.τ.map '' G.X)) :
+    (hE : G.τ.QuadCorr W Φ Φ') :
     lb hG hmn' ω' K' (G.lbMap b hb) (extP hmn' (G.lbMap b hb) (restrP σ' fun _ => 1)) Φ' =
       lb hG hmn ω K b (extP hmn b (restrP σ fun _ => 1)) Φ := by
   obtain ⟨e, he⟩ := hloc
@@ -271,9 +278,9 @@ theorem lb_cornerW {Gg : GaugeGroup N} (hG : Gg.LieInput) {RW m : ℕ} (hmn : m 
     by_cases h0 : cf x.1 = 0
     · rw [h0, zero_smul, zero_smul]
     · have ha := hadm x.1 h0
-      have hEq : Φ'.EqOn (G.τ.transportQuad (ω x.1).X Φ) (G.τ.map '' (ω x.1).X) := by
+      have hEq : G.τ.QuadCorr (ω x.1).X Φ Φ' := by
         have hX : (ω x.1).X ⊆ G.X := (G.X_sub_inner x.2).trans G.inner_sub
-        exact Quad.EqOn.trans' (hE.mono (Set.image_mono hX)) (G.τ.transportQuad_eqOn hX hX Φ)
+        exact hE.mono (X_sub_Ysig_W hmn b σ _ (ω x.1) (by rw [hcf] at h0; exact h0) (hYsig.trans hY_def.subset) hW) hX
       have ha' := ((he x).2 Φ Φ' hEq).1.1 ha
       have hT := ((he x).2 Φ Φ' hEq).2 ha
       rw [G.diag_eq hK hK' hRM hRM' x.2 (e x).2 ha ha' hT b hb Z]
@@ -313,7 +320,7 @@ theorem lb_corner {Gg : GaugeGroup N} (hG : Gg.LieInput) {RW m : ℕ} (hmn : m +
       G.cellMap '' ↑(σ.map ⟨Subtype.val, Subtype.val_injective⟩))
     {Φ : Quad G.T N} {Φ' : Quad G.T' N} (hΦ : WalkFamilies.Admissible G.hD RW 𝔔 G.X Φ)
     (hΦ' : WalkFamilies.Admissible G.hD' RW 𝔔' (G.τ.map '' G.X) Φ')
-    (hE : Φ'.EqOn (G.τ.transportQuad G.X Φ) (G.τ.map '' G.X)) :
+    (hE : G.τ.QuadCorr G.X Φ Φ') :
     lb hG hmn' ω' K' (G.lbMap b hb) (extP hmn' (G.lbMap b hb) (restrP σ' fun _ => 1)) Φ' =
       lb hG hmn ω K b (extP hmn b (restrP σ fun _ => 1)) Φ := by
   have hIm := G.image_cells X hXL hXX hN hN'

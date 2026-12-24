@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.Core.ActivityAnalytic
-import CoreLean.WilsonLoop.Core.ActivitySumBounds
-import CoreLean.WilsonLoop.Core.ParameterCoefficientHolomorphy
+module
+
+public import CoreLean.WilsonLoop.Core.ActivityAnalytic
+public import CoreLean.WilsonLoop.Core.ActivitySumBounds
+public import CoreLean.WilsonLoop.Core.ParameterCoefficientHolomorphy
+
+@[expose] public section
 
 /-!
 # The bound of the activities — `lem:activity-sum`

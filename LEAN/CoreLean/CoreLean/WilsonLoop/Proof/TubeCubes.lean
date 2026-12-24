@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Proof.StoppingIndex
-import CoreLean.WilsonLoop.Proof.Tube
+module
+
+public import CoreLean.WilsonLoop.Proof.StoppingIndex
+public import CoreLean.WilsonLoop.Proof.Tube
+
+@[expose] public section
 
 /-!
 # The cube sizes of two scales

@@ -1,7 +1,11 @@
-import CoreLean.RetainedBackgroundCurrentIdentity
-import CoreLean.CubicGradient
-import CoreLean.RetainedLandauGaugeApriori
-import CoreLean.SchwarzCauchy
+module
+
+public import CoreLean.RetainedBackgroundCurrentIdentity
+public import CoreLean.CubicGradient
+public import CoreLean.RetainedLandauGaugeApriori
+public import CoreLean.SchwarzCauchy
+
+@[expose] public section
 
 /-! The current remainder differentiated on its actual physical stencil. -/
 namespace CoreLean.RetainedVariational
@@ -19,7 +23,7 @@ local notation "Forms" => Form1 N (SequenceAverages.N0 S)
 local notation "Cfg" => Config N (SequenceAverages.N0 S)
 local notation "Fine" => Site (SequenceAverages.N0 S)
 
-private def secondDifference (U : Cfg) (μ : Fin 4) (x : Fine) : Forms →L[ℂ] Mat :=
+def secondDifference (U : Cfg) (μ : Fin 4) (x : Fine) : Forms →L[ℂ] Mat :=
   (show Forms →ₗ[ℂ] Mat from
     { toFun := fun A => Ds2 (aC S) U (D1 (aC S) U A) μ x
       map_add' := by
@@ -97,7 +101,7 @@ theorem retained_background_current_remainder_derivative (hG : G.LieInput)
       apply (le_div_iff₀ (sq_pos_of_pos hs₀)).2
       rw [mul_comm]
       change s^2 * ‖Dfw (aC S) U i (fun z => A j z + t • K j z) y‖ ≤ _
-      rw [Dfw_add'', Dfw_smul'']
+      rw [Dfw_add'', CoreLean.Dfw_smul']
       refine (mul_le_mul_of_nonneg_left (norm_add_le _ _) (sq_nonneg _)).trans ?_
       rw [norm_smul, mul_add, mul_left_comm (s^2) ‖t‖]
       exact (add_le_add (hGradA i j y hy)

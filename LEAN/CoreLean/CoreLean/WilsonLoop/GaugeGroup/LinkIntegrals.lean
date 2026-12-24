@@ -1,7 +1,11 @@
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.CharacterConvolution
-import CoreLean.WilsonLoop.GaugeGroup.SchurOrthogonality
-import CoreLean.WilsonLoop.Sanity.Gauge
+module
+
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.CharacterConvolution
+public import CoreLean.WilsonLoop.GaugeGroup.SchurOrthogonality
+public import CoreLean.WilsonLoop.Sanity.Gauge
+
+@[expose] public section
 
 /-!
 # The Haar integrals of a link variable which occurs twice

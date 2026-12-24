@@ -1,4 +1,8 @@
-import CoreLean.SecondEntry13
+module
+
+public import CoreLean.SecondEntry13
+
+@[expose] public section
 
 /-! # `lem:second-entry`, SE14: the families of `lem:minimiser-walks`
 

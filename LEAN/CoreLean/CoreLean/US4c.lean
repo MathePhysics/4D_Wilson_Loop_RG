@@ -1,4 +1,8 @@
-import CoreLean.US4b
+module
+
+public import CoreLean.US4b
+
+@[expose] public section
 
 /-! # `lem:unit-second-entry`, US4c: the identities of `𝔡` and `𝒫^T`
 

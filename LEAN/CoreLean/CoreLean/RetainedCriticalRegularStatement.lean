@@ -1,4 +1,8 @@
-import CoreLean.RetainedVariationalProblem
+module
+
+public import CoreLean.RetainedVariationalProblem
+
+@[expose] public section
 
 /-! The improvement of the regularity of a critical configuration. -/
 

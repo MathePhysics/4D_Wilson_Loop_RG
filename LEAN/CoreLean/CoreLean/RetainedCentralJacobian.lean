@@ -1,4 +1,8 @@
-import CoreLean.RetainedFluctuationCoordinates
+module
+
+public import CoreLean.RetainedFluctuationCoordinates
+
+@[expose] public section
 
 /-!
 # The central Jacobian of `thm:fluctuation-coordinates`

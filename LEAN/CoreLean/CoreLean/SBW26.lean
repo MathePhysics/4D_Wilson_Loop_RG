@@ -1,5 +1,9 @@
-import CoreLean.SBW25
-import CoreLean.SBW20
+module
+
+public import CoreLean.SBW25
+public import CoreLean.SBW20
+
+@[expose] public section
 
 /-! # `lem:scalar-block-inverse-walks`: the block bound of `𝒵_□` at the configurations small on `□̃⁹`
 

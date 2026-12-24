@@ -1,5 +1,9 @@
-import Mathlib.LinearAlgebra.Contraction
-import Mathlib.LinearAlgebra.Trace
+module
+
+public import Mathlib.LinearAlgebra.Contraction
+public import Mathlib.LinearAlgebra.Trace
+
+@[expose] public section
 
 /-!
 # The trace of the two-sided composition on a space of linear maps

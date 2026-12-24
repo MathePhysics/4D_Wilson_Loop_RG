@@ -1,11 +1,15 @@
-import CoreLean.RetainedDivergenceOperatorsUniform
-import CoreLean.RetainedPairOperatorsDisc
-import CoreLean.RetainedPairOperatorsPropagatorCutoff
-import CoreLean.RetainedPairOperatorsProjection
-import CoreLean.RetainedPairOperatorsReference
-import CoreLean.RetainedAverageWeightedTheorem
-import CoreLean.RetainedLandauDivergenceSetup
-import CoreLean.RetainedLandauOperatorsLayerWide
+module
+
+public import CoreLean.RetainedDivergenceOperatorsUniform
+public import CoreLean.RetainedPairOperatorsDisc
+public import CoreLean.RetainedPairOperatorsPropagatorCutoff
+public import CoreLean.RetainedPairOperatorsProjection
+public import CoreLean.RetainedPairOperatorsReference
+public import CoreLean.RetainedAverageWeightedTheorem
+public import CoreLean.RetainedLandauDivergenceSetup
+public import CoreLean.RetainedLandauOperatorsLayerWide
+
+@[expose] public section
 
 /-! The uniform physical pair chart for divergence-form sources. -/
 
@@ -25,26 +29,6 @@ local notation "Fine" => Site (SequenceAverages.N0 S)
 local notation "Cfg" => Config N (SequenceAverages.N0 S)
 local notation "Forms" => Form1 N (SequenceAverages.N0 S)
 local notation "Torus" => Tor (ellT S.L S.mT)
-
-private theorem divergenceChart_r1_eq (hL : S.L = T.L) (t : ℝ) :
-    S.toContSeq.r1 (1 / 2) t = T.toContSeq.r1 (1 / 2) t := by
-  simp only [Summation.ContSeq.r1, show S.toContSeq.L = S.L from rfl,
-    show T.toContSeq.L = T.L from rfl, hL]
-
-private theorem divergenceChart_c1_eq (hL : S.L = T.L) (b t : ℝ) :
-    S.toContSeq.c1 b t = T.toContSeq.c1 b t := by
-  simp only [Summation.ContSeq.c1, show S.toContSeq.L = S.L from rfl,
-    show T.toContSeq.L = T.L from rfl, hL]
-
-omit [NeZero N] in
-private theorem divergenceChart_probe_mono {V : Config N (SequenceAverages.N0 S)} {C C' : ℝ}
-    (hC : C ≤ C') (h : RetainedPairQuadraticProbe V C) : RetainedPairQuadraticProbe V C' := by
-  refine ⟨h.regularity, fun A i x Z c m hm hA => (h.bound A i x Z c m hm hA).trans ?_⟩
-  split_ifs
-  · have ha := c.ac_pos
-    have ha₀ := a0_pos S
-    gcongr
-  · rfl
 
 private theorem divergenceChart_reference_on_disc (hG : G.LieInput) (ΩD : Set Torus)
     (U : Cfg) (X : Forms) {r CQ Bg κ cz α B₀ Bβ B'₀ B'β : ℝ}
@@ -249,7 +233,7 @@ theorem retained_divergence_operator_uniform_chart (G : GaugeGroup N) (hGc : IsC
     exact_mod_cast (show 4 * (S.L : ℝ) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) from hRM₄)
   have hST : S.L = T.L := hSL.trans hTLL.symm
   have hSepθ : S.toContSeq.r1 (1 / 2) (θ / 2) ≤ RM := by
-    rw [divergenceChart_r1_eq hST]
+    rw [CoreLean.WalkLocal.retainedPair_r1_eq hST]
     exact ((le_max_left _ _).trans (le_max_right _ _)).trans hρ
   have hSepR : S.toContSeq.r1 (1 / 2) (r / 2) ≤ RM :=
     (retained_pair_r1_le_of_le (r := θ / 2) (t := r / 2) (by positivity)
@@ -312,7 +296,7 @@ theorem retained_divergence_operator_uniform_chart (G : GaugeGroup N) (hGc : IsC
     simpa only [norm_one, one_mul] using hαcz.trans (half_le_self hcz.le)
   have hV1 : V 1 = AverageHolo.moveC U (truncD S D X) := by simp [V]
   have hSmall1 : (S.L : ℝ)^S.mM * α₀ + α ≤ abar := by simpa using hSmallOn 1 h1
-  have hProbe := divergenceChart_probe_mono (N := N) (le_max_right 3 CQ₀)
+  have hProbe := CoreLean.WalkLocal.retainedPair_probe_mono (N := N) (le_max_right 3 CQ₀)
     (hQuadratic S hhS (V 1) hn he.le (min_le_right _ _) (hLevelZ 1 h1))
   have hGood := hSetup S hSL hR₁ hm₂ ΩD hFine U α₀ hα₀ hU hReg X hX α hα hα32 hRegX
     (hSmall1.trans (hCap.trans ((min_le_right _ _).trans ((min_le_right _ _).trans (min_le_left _ _)))))
@@ -322,14 +306,14 @@ theorem retained_divergence_operator_uniform_chart (G : GaugeGroup N) (hGc : IsC
   have hAn1 := hAnZ 1 h1
   simp only [one_smul] at hAn1
   have hBgS : retainedGlobalBoundConstant S r B₀ = Bg := by
-    simp only [Bg, retainedGlobalBoundConstant, hST, divergenceChart_c1_eq hST]
+    simp only [Bg, retainedGlobalBoundConstant, hST, CoreLean.SFBounds.c1_congr hST]
   have hAverageGreenZ (z : ℂ) (hz : ‖z‖ * α ≤ cz) :
       RetainedAverageGreenBound S r (GsD S hG (fun _ => True) logM (V z) 1 D (aC_ne S)) Bg := by
     rw [← hBgS]
     exact retained_pair_disc_weighted_green hG (by rw [hBgS]; exact hBg) (hGlobalZ z hz)
   have hCSS : retainedPairSchurConstant S N r CQ = CS := by
     simp only [CS, retainedPairSchurConstant, retainedAverageEntryConstant, retainedAverageWeightLoss,
-      hST, divergenceChart_c1_eq hST]
+      hST, CoreLean.SFBounds.c1_congr hST]
   have hκS : κ = max 1 (Real.sqrt N * retainedAverageEntryConstant (N := N) S r CQ * Bg) := by
     simp only [hκdef, retainedAverageEntryConstant, retainedAverageWeightLoss, hST]
   have hZero (hαz : α = 0) : W = U := by
@@ -358,11 +342,11 @@ theorem retained_divergence_operator_uniform_chart (G : GaugeGroup N) (hGc : IsC
     exact h.value j i x trivial (S.mem_toDomSeq_Ω.1 hx) (S.mem_toDomSeq_Ω.1 hx')
   have hCPS : retainedPairProjectionValueConstant S r B₀ = CP := by
     simp only [CP, retainedPairProjectionValueConstant, retainedGlobalBoundConstant,
-      retainedHolderNeighbourConstant, divergenceChart_c1_eq hST, hST]
+      retainedHolderNeighbourConstant, CoreLean.SFBounds.c1_congr hST, hST]
   have hCTS : Real.sqrt N * retainedPairProjectionLieResponseConstant S r B₀ Bβ B'₀ = CT := by
     simp only [CT, retainedPairProjectionLieResponseConstant, retainedGlobalBoundConstant,
       retainedGlobalMixedHolderConstant, retainedGlobalSourceHolderConstant, retainedHolderNeighbourConstant,
-      divergenceChart_c1_eq hST, hST]
+      CoreLean.SFBounds.c1_congr hST, hST]
   have hProjection (J : Form1 N (SequenceAverages.N0 S)) :
       RetainedPairProjectionBounds hG ⟨fun _ => True, logM, W, J, 1, D⟩ r CP CT := by
     have hp := retained_pair_projection_bounds_at_chart hG ΩD U X J hU hα32
@@ -386,7 +370,7 @@ theorem retained_divergence_operator_uniform_chart (G : GaugeGroup N) (hGc : IsC
     hWplaq, hGood.2.2.2, fun A hA c => hVector A hA c.val, ?_, ?_, ?_, hAn1, ?_, hRef,
     fun J => (hProjection J).value, fun J => (hProjection J).response⟩
   · change θ ≤ min (r / 16) (min (δ / 2) (γb * δ / (24 * κ * S.toContSeq.c1 (1 / 2) (δ / 2))))
-    rw [divergenceChart_c1_eq hST]
+    rw [CoreLean.SFBounds.c1_congr hST]
   · intro β hβ hβ₁
     exact ((hProp β β hβ.le hβ₁ hβ hβ₁.le).2.2.2.2 S hSL hR ΩD hFine U α₀ hα₀ hU hReg
       X hX α hα hRegX hSmall1 hRegime).1

@@ -1,6 +1,10 @@
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Matrix.ComplexificationLieAlgebra
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Algebra.ClosedSubgroup.Exponential
-import CoreLean.WilsonLoop.GaugeGroup.Logarithm
+module
+
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Matrix.ComplexificationLieAlgebra
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Algebra.ClosedSubgroup.Exponential
+public import CoreLean.WilsonLoop.GaugeGroup.Logarithm
+
+@[expose] public section
 
 /-!
 # The Zariski closure of a compact gauge group and its logarithm near `1`

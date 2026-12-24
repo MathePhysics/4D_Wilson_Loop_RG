@@ -1,4 +1,8 @@
-import CoreLean.RAF3
+module
+
+public import CoreLean.RAF3
+
+@[expose] public section
 
 /-! # `prop:action-fluctuation`, RAF4: the data at a level, and the moved field at scale `n`
 

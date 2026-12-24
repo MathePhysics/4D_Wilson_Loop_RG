@@ -1,5 +1,9 @@
-import CoreLean.WilsonLoop.Lattice.ConfigCast
-import Mathlib.Data.ZMod.ValMinAbs
+module
+
+public import CoreLean.WilsonLoop.Lattice.ConfigCast
+public import Mathlib.Data.ZMod.ValMinAbs
+
+@[expose] public section
 
 /-!
 # The transport of sites is an isomorphism of groups

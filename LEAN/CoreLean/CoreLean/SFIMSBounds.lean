@@ -5,7 +5,11 @@ error of the localisation of the constraint form `⟨A^*, Q^*QA⟩` by the parti
 * `box_dinf`: a site `x + te_μ` of the box of a bond `(y, μ)` of `T^{(j)}` lies within `2a_j` of both ends.
 * `box_scale`: the sites of the box of a bond of the layer `Γ_j` have the scales `j - 1`, `j`, `j + 1`.
 -/
-import CoreLean.SFPartition
+module
+
+public import CoreLean.SFPartition
+
+@[expose] public section
 
 open Finset
 
@@ -791,7 +795,7 @@ lemma kP_bound [NeZero N] {δ : ℝ} (H : ScalarHyp (N := N) S (X0 S) 0 (W1 S) 0
   have e : kP S x x' Z = Pop S (X0 S) (W1 S) Set.univ (Pi.single x' Z) x := rfl
   rw [e]
   refine hP.trans (le_of_eq ?_)
-  rw [Finset.sum_eq_single x' (fun b _ hb => by rw [Pi.single_eq_of_ne hb, RegularAverages.hs_zero', mul_zero])
+  rw [Finset.sum_eq_single x' (fun b _ hb => by rw [Pi.single_eq_of_ne hb, CoreLean.SupportCont.hs_zero, mul_zero])
     (fun h => absurd (Finset.mem_univ x') h), Pi.single_eq_same]
   ring
 

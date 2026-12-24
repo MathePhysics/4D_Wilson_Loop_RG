@@ -1,4 +1,8 @@
-import CoreLean.RetainedTwoMovesGauge
+module
+
+public import CoreLean.RetainedTwoMovesGauge
+
+@[expose] public section
 
 /-! # `lem:layer-pair`(i), P3B28a: the principal gauge of a move is holomorphic in the move, and `G`-valued for real moves
 
@@ -9,7 +13,7 @@ transformation in the block and the identification with the pair transformation,
 `‖1_pK'‖ ≤ r/a_p`, an open condition at `K`. The pair transformation is holomorphic and `G`-valued for real arguments
 (`AdmissiblePairAt`, through `retained_admissible_pair_small_fields_of_block_charts`), as in
 `retained_two_moves_principal_gauge_bound`.
-* `blockMask_sub`, `blockMask_norm_le`, `blockMask_norm`, `blockMask_analytic`, `principal_gauge_analytic`. -/
+* `twoMoves_mask_sub`, `blockMask_norm_le`, `twoMoves_mask_norm`, `twoMoves_mask_analytic`, `principal_gauge_analytic`. -/
 
 namespace CoreLean.RetainedVariational
 
@@ -25,13 +29,6 @@ local notation "Fine[" S "]" => Site (SequenceAverages.N0 S)
 local notation "Cfg[" S "]" => Config N (SequenceAverages.N0 S)
 local notation "Forms[" S "]" => Form1 N (SequenceAverages.N0 S)
 
-theorem blockMask_sub (S : SeqDom) (p : BPt S) (K₁ K₂ : Forms[S]) :
-    determiningBlockForm S p K₂ - determiningBlockForm S p K₁ = determiningBlockForm S p (K₂ - K₁) := by
-  classical
-  funext i z
-  simp only [determiningBlockForm, Pi.sub_apply]
-  split_ifs <;> simp
-
 theorem blockMask_norm_le (S : SeqDom) (p : BPt S) (K : Forms[S]) :
     ‖determiningBlockForm S p K‖ ≤ ‖K‖ := by
   classical
@@ -41,30 +38,6 @@ theorem blockMask_norm_le (S : SeqDom) (p : BPt S) (K : Forms[S]) :
   split_ifs
   · exact (norm_le_pi_norm (K i) z).trans (norm_le_pi_norm K i)
   · rw [norm_zero]; exact norm_nonneg K
-
-theorem blockMask_norm (S : SeqDom) (p : BPt S) (K : Forms[S]) {η : ℝ} (hη : 0 ≤ η)
-    (hK : ∀ i x, S.ef x ∈ S.Δy p.val → S.ef (x + unit _ i) ∈ S.Δy p.val →
-      sp S.L S.k p.val.1 * ‖K i x‖ ≤ η) :
-    ‖determiningBlockForm S p K‖ ≤ η / sp S.L S.k p.val.1 := by
-  classical
-  have ha : 0 < sp S.L S.k p.val.1 := Lattices.sp_pos S.Lpos _
-  have he : 0 ≤ η / sp S.L S.k p.val.1 := div_nonneg hη ha.le
-  refine (pi_norm_le_iff_of_nonneg he).2 fun i => (pi_norm_le_iff_of_nonneg he).2 fun x => ?_
-  unfold determiningBlockForm
-  split_ifs with h
-  · exact (le_div_iff₀ ha).2 (by rw [mul_comm]; exact hK i x h.1 h.2)
-  · simpa only [norm_zero] using he
-
-theorem blockMask_analytic (S : SeqDom) (p : BPt S) (A : Forms[S]) :
-    AnalyticAt ℂ (fun B : Forms[S] => ((0 : Forms[S]), determiningBlockForm S p B)) A := by
-  refine analyticAt_const.prod ?_
-  refine analyticAt_pi_iff.2 fun i => analyticAt_pi_iff.2 fun z => ?_
-  classical
-  unfold determiningBlockForm
-  split_ifs
-  · exact ((ContinuousLinearMap.proj (R := ℂ) (φ := fun _ : Fine[S] => Mat) z).comp
-      (ContinuousLinearMap.proj (R := ℂ) (φ := fun _ : Fin 4 => Fine[S] → Mat) i)).analyticAt A
-  · exact analyticAt_const
 
 /-- **The principal gauge of a move is holomorphic in the move, and `G`-valued for real moves** (see the module
 documentation). -/
@@ -115,7 +88,7 @@ theorem principal_gauge_analytic (G : GaugeGroup N) (hGc : IsClosed G.mats) (h :
     split_ifs <;> rfl
   have hAnalytic (A : Forms[S]) (hA : ‖determiningBlockForm S p A‖ ≤ r / a) : AnalyticAt ℂ F A := by
     have hPairA := (hInstance A hA).holomorphic x
-    have hComp := hPairA.comp_of_eq (blockMask_analytic S p A) rfl
+    have hComp := hPairA.comp_of_eq (CoreLean.RetainedVariational.twoMoves_mask_analytic S p A) rfl
     exact hComp.sub analyticAt_const
   have hWu (K' : Forms[S]) (hNorm : ‖determiningBlockForm S p K'‖ ≤ r / a) :
       principalAdmissibleTransformation S .mean U (AverageHolo.moveC U (aC S • K')) x =
@@ -134,7 +107,7 @@ theorem principal_gauge_analytic (G : GaugeGroup N) (hGc : IsClosed G.mats) (h :
     simp only [hIdem, smul_zero, moveC_zero] at hPrincipal
     rw [hLocal, hPrincipal]
   have hK0 : ‖determiningBlockForm S p K‖ ≤ (r / a) / 2 :=
-    (blockMask_norm S p K (div_nonneg hr.le (by norm_num)) hK).trans_eq (by ring)
+    (CoreLean.RetainedVariational.twoMoves_mask_norm S p K (div_nonneg hr.le (by norm_num)) hK).trans_eq (by ring)
   have hK0' : ‖determiningBlockForm S p K‖ ≤ r / a := hK0.trans (by linarith [div_pos hr ha])
   refine ⟨?_, fun hreal => ?_⟩
   · have hEv : (fun K' => F K' + 1) =ᶠ[𝓝 K] fun K' : Forms[S] =>
@@ -144,7 +117,7 @@ theorem principal_gauge_analytic (G : GaugeGroup N) (hGc : IsClosed G.mats) (h :
       have hd : ‖K' - K‖ < (r / a) / 2 := by rwa [Metric.mem_ball, dist_eq_norm] at hK'
       have hN : ‖determiningBlockForm S p K'‖ ≤ r / a := by
         have e : determiningBlockForm S p K' = determiningBlockForm S p K + determiningBlockForm S p (K' - K) := by
-          rw [← blockMask_sub]; abel
+          rw [← CoreLean.RetainedVariational.twoMoves_mask_sub]; abel
         rw [e]
         calc ‖determiningBlockForm S p K + determiningBlockForm S p (K' - K)‖
             ≤ ‖determiningBlockForm S p K‖ + ‖determiningBlockForm S p (K' - K)‖ := norm_add_le _ _

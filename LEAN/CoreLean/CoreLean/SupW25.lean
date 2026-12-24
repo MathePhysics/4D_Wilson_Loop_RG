@@ -1,4 +1,8 @@
-import CoreLean.SupW24
+module
+
+public import CoreLean.SupW24
+
+@[expose] public section
 
 /-! # `lem:sup-walks` at one sequence: the form of the statement for `𝒟G'_ω`
 

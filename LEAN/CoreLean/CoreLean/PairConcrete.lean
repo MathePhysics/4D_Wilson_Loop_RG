@@ -23,7 +23,11 @@ The concrete layer, step C6 (`CONCRETE_LAYER.md`): the operators at a pair of BA
   compressed functions (`Q_H0`, `Q_Gtil`, `Gtil_Qs`) and their identification with the operators of
   `CriticalTheorem` (`H0_eq`, `Gtil_eq`).
 -/
-import CoreLean.SequenceOperators
+module
+
+public import CoreLean.SequenceOperators
+
+@[expose] public section
 
 open LinearMap (BilinForm)
 

@@ -1,4 +1,8 @@
-import CoreLean.CoverZone
+module
+
+public import CoreLean.CoverZone
+
+@[expose] public section
 
 /-! # The pull-back of a regular critical configuration
 

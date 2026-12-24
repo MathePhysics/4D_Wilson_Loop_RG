@@ -1,5 +1,9 @@
-import CoreLean.RetainedCriticalRegularDomain
-import CoreLean.RetainedAxialRepresentative
+module
+
+public import CoreLean.RetainedCriticalRegularDomain
+public import CoreLean.RetainedAxialRepresentative
+
+@[expose] public section
 
 /-! Top mean-transport normalization with the prescribed coarse gauge. -/
 

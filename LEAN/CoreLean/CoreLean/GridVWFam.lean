@@ -1,4 +1,11 @@
-import CoreLean.GridVWTerms
+module
+
+public import CoreLean.GridRC
+public import CoreLean.GridTW
+public import CoreLean.GridVW
+public import CoreLean.GridVWTerms
+
+@[expose] public section
 
 /-! # The transposed walks of `lem:vertex-walks`(ii) under grid maps
 
@@ -82,8 +89,8 @@ theorem W_transport [NeZero N] {U : Config N (SequenceAverages.N0 G.T)}
 lemma unit_agree [NeZero N] {U : Config N (SequenceAverages.N0 G.T)} {U' : Config N (SequenceAverages.N0 G.T')}
     {q : Cube G.T G.hM G.hR} (hq : G.CubeOK U U' q) {z : Site (SequenceAverages.N0 G.T)} (hz : z ∈ enl q 0)
     (f : Site (SequenceAverages.N0 G.T) → Mat) :
-    AgreeOn U U' z (G.τ.map z) 1 ∧ ∀ w : Fin 4 → ℤ, (∀ i, |w i| ≤ 1) →
-      G.τ.transportL G.X f (ofs (G.τ.map z) w) = f (ofs z w) := by
+    AgreeP G.τ.σ U U' z (G.τ.map z) 1 ∧ ∀ w : Fin 4 → ℤ, (∀ i, |w i| ≤ 1) →
+      G.τ.transportL G.X f (ofs (G.τ.map z) (w ∘ G.τ.σ.symm)) = f (ofs z w) := by
   have hzX := G.enl0_X hq hz
   have hb := G.near_box hq hz
   have hN := G.hNB _ hq.2.2.1
@@ -92,7 +99,7 @@ lemma unit_agree [NeZero N] {U : Config N (SequenceAverages.N0 G.T)} {U' : Confi
   have hL1 : (1 : ℤ) ≤ ((G.S.L ^ (G.mw + (q.1 : ℕ)) : ℕ) : ℤ) := by exact_mod_cast Nat.one_le_pow _ _ G.S.Lpos
   have hTz : (SequenceAverages.N0 G.T : ℤ) = (SequenceAverages.N0 (walkSeq G.S G.n G.mw G.hmw G.hC) : ℤ) := rfl
   have hTz' : (SequenceAverages.N0 G.T' : ℤ) = (SequenceAverages.N0 (walkSeq G.S' G.n G.mw G.hmw' G.hC') : ℤ) := rfl
-  refine ⟨G.τ.agreeOn_of_box hzX hb (by push_cast; omega) (by push_cast; omega), fun w hw => ?_⟩
+  refine ⟨G.τ.agreeP_of_box hzX hb (by push_cast; omega) (by push_cast; omega), fun w hw => ?_⟩
   have hs : ∀ i, 2 * |w i| < (SequenceAverages.N0 G.T : ℤ) := fun i => by have := hw i; omega
   have hs' : ∀ i, 2 * |w i| < (SequenceAverages.N0 G.T' : ℤ) := fun i => by have := hw i; omega
   rw [← G.τ.map_ofs hzX (hb w hw).1 hs hs']
@@ -103,12 +110,12 @@ theorem W_Dbw_transport [NeZero N] {U : Config N (SequenceAverages.N0 G.T)}
     {U' : Config N (SequenceAverages.N0 G.T')} (q : Cube G.T G.hM G.hR) (l : List (Cube G.T G.hM G.hR))
     (hc : ∀ c ∈ q :: l, G.CubeOK U U' c) (μ : Fin 4) (f : Site (SequenceAverages.N0 G.T) → Mat) :
     scalarDirichletWalkTLinear G.hM' G.hR' G.hme G.heM' G.hD' U' (G.cm q) (l.map G.cm)
-        (DbwL G.T' U' μ (G.τ.transportL G.X f)) =
+        (DbwL G.T' U' (G.τ.σ μ) (G.τ.transportL G.X f)) =
       G.τ.transportL G.X (scalarDirichletWalkTLinear G.hM G.hR G.hme G.heM G.hD U q l (DbwL G.T U μ f)) := by
   refine G.W_loc_transport q l hc _ _ fun z hz => ?_
   obtain ⟨hU, hf⟩ := G.unit_agree (hc q List.mem_cons_self) hz f
   rw [DbwL_apply, DbwL_apply]
-  exact diffSel_agree hU hf (some (true, μ))
+  exact diffSel_agreeP hU hf (some (true, μ))
 
 /-- **`G'^T_ωΔ_𝐔` under the transports.** -/
 theorem W_Lap_transport [NeZero N] {U : Config N (SequenceAverages.N0 G.T)}
@@ -119,7 +126,7 @@ theorem W_Lap_transport [NeZero N] {U : Config N (SequenceAverages.N0 G.T)}
       G.τ.transportL G.X (scalarDirichletWalkTLinear G.hM G.hR G.hme G.heM G.hD U q l (LapM U f)) := by
   refine G.W_loc_transport q l hc _ _ fun z hz => ?_
   obtain ⟨hU, hf⟩ := G.unit_agree (hc q List.mem_cons_self) hz f
-  exact lap_agree 1 hU hf
+  exact lap_agreeP 1 hU hf
 
 /-- **`eq:walk-locality` for families on the reversed walks** whose terms correspond at the quadruples for which the
 cubes of the walk have `CubeOK`; the index bijection is `eIx`. -/
@@ -138,15 +145,16 @@ theorem famTransport_supGen [NeZero N] {E₁ E₂ E₁' E₂' : Type*} [NormedAd
     have hωX : ∀ c ∈ ι.1.1.1 :: ι.1.1.2, enl c 9 ⊆ (G.ω RW ι.1).X :=
       (walkX_sub_iff (wideDom_univ G.T) _ _ ι.1.2.1 ι.1.2.2 _).1 subset_rfl
     have hU : ∀ c ∈ ι.1.1.1 :: ι.1.1.2, ∀ z ∈ enl c 9, ∀ μ, z + CoreLean.unit _ μ ∈ enl c 9 →
-        Φ'.U μ (G.τ.map z) = Φ.U μ z := fun c hc z hz μ hzμ => by
+        Φ'.U (G.τ.σ μ) (G.τ.map z) = Φ.U μ z := fun c hc z hz μ hzμ => by
       have hz1 := hωX c hc hz
       have hz2 := hωX c hc hzμ
       have hzX := ι.2 hz1
       have hzX' := ι.2 hz2
-      have h1 := hEq.2.1 μ (G.τ.map z) ⟨z, hz1, rfl⟩
+      have h1 := hEq.1.2.1 (G.τ.σ μ) (G.τ.map z) ⟨z, hz1, rfl⟩
         (by rw [← G.τ.map_add_unit G.N3 G.N3' μ hzX hzX']; exact ⟨_, hz2, rfl⟩)
       rw [h1.1, (G.τ.transportQuad_map Φ hz1 hzX).1 μ]
-    exact hK ι Φ Φ' (fun c hc => G.cubeOK_of_region Φ.U Φ'.U c (hgood c hc).1 (hgood c hc).2 (hU c hc)) f
+    exact hK ι Φ Φ' (fun c hc => G.cubeOK_of_region Φ.U Φ'.U c (hgood c hc).1 (hgood c hc).2 (hU c hc)
+        (hEq.2.imp id fun hg z hz => hg z (hωX c hc hz))) f
 
 /-- The transport of the sources is additive. -/
 lemma transportSrc_add (s t : Form2 N (SequenceAverages.N0 G.T) × (Site (SequenceAverages.N0 G.T) → Mat) ×
@@ -175,6 +183,18 @@ def rowOp {S : SeqDom}
     (A3 3).comp ((ContinuousLinearMap.proj 3).comp ((ContinuousLinearMap.fst ℂ _ _).comp
       (ContinuousLinearMap.snd ℂ _ _)))))) +
     A4.comp ((ContinuousLinearMap.snd ℂ _ _).comp (ContinuousLinearMap.snd ℂ _ _))
+
+/-- The row, written with the sum over the directions. -/
+lemma rowOp_apply {S : SeqDom}
+    (A2 : (Site (SequenceAverages.N0 S) → Mat) →L[ℂ] Form2 N (SequenceAverages.N0 S) ×
+      Form0 N (SequenceAverages.N0 S) × Form1 N (SequenceAverages.N0 S))
+    (A3 : Fin 4 → (Site (SequenceAverages.N0 S) → Mat) →L[ℂ] Form2 N (SequenceAverages.N0 S) ×
+      Form0 N (SequenceAverages.N0 S) × Form1 N (SequenceAverages.N0 S))
+    (A4 : (Form2 N (SequenceAverages.N0 S) × Form0 N (SequenceAverages.N0 S) × Form1 N (SequenceAverages.N0 S)) →L[ℂ]
+      Form2 N (SequenceAverages.N0 S) × Form0 N (SequenceAverages.N0 S) × Form1 N (SequenceAverages.N0 S)) (v) :
+    rowOp A2 A3 A4 v = A2 v.1 + ∑ μ, A3 μ (v.2.1 μ) + A4 v.2.2 := by
+  rw [Fin.sum_univ_four, add_assoc (A3 0 _ + A3 1 _), add_assoc (A3 0 _)]
+  rfl
 
 /-- **The column of the one-cube terms**: `u ↦ (X₀u, (X_μu)_μ, 𝒩u)`. -/
 def colOp {S : SeqDom} {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
@@ -206,16 +226,17 @@ lemma rowOp_transport {A2 : (Site (SequenceAverages.N0 G.T) → Mat) →L[ℂ] F
       Form1 N (SequenceAverages.N0 G.T')) →L[ℂ] Form2 N (SequenceAverages.N0 G.T') ×
         Form0 N (SequenceAverages.N0 G.T') × Form1 N (SequenceAverages.N0 G.T')}
     (h2 : ∀ g, A2' (G.τ.transportL G.X g) = G.τ.transportSrc G.X (A2 g))
-    (h3 : ∀ μ g, A3' μ (G.τ.transportL G.X g) = G.τ.transportSrc G.X (A3 μ g))
+    (h3 : ∀ μ g, A3' (G.τ.σ μ) (G.τ.transportL G.X g) = G.τ.transportSrc G.X (A3 μ g))
     (h4 : ∀ s, A4' (G.τ.transportSrc G.X s) = G.τ.transportSrc G.X (A4 s)) (v) :
     rowOp A2' A3' A4' (G.transportV v) = G.τ.transportSrc G.X (rowOp A2 A3 A4 v) := by
-  simp only [rowOp, ContinuousLinearMap.add_apply, ContinuousLinearMap.comp_apply, ContinuousLinearMap.coe_fst',
-    ContinuousLinearMap.coe_snd', ContinuousLinearMap.proj_apply, transportV, G.transportSrc_add]
-  rw [h2, h4]
-  rw [show (G.τ.transportF1 G.X v.2.1) 0 = G.τ.transportL G.X (v.2.1 0) from rfl,
-    show (G.τ.transportF1 G.X v.2.1) 1 = G.τ.transportL G.X (v.2.1 1) from rfl,
-    show (G.τ.transportF1 G.X v.2.1) 2 = G.τ.transportL G.X (v.2.1 2) from rfl,
-    show (G.τ.transportF1 G.X v.2.1) 3 = G.τ.transportL G.X (v.2.1 3) from rfl, h3, h3, h3, h3]
+  rw [rowOp_apply, rowOp_apply]
+  have hs : ∀ F : Fin 4 → Form2 N (SequenceAverages.N0 G.T) × (Site (SequenceAverages.N0 G.T) → Mat) ×
+      Form1 N (SequenceAverages.N0 G.T), G.τ.transportSrc G.X (∑ μ, F μ) = ∑ μ, G.τ.transportSrc G.X (F μ) := fun F => by
+    rw [Fin.sum_univ_four, Fin.sum_univ_four, G.transportSrc_add, G.transportSrc_add, G.transportSrc_add]
+  rw [G.transportSrc_add, G.transportSrc_add, hs]
+  refine congrArg₂ (· + ·) (congrArg₂ (· + ·) (h2 _) ?_) (h4 _)
+  refine (Equiv.sum_comp G.τ.σ _).symm.trans (Finset.sum_congr rfl fun μ _ => ?_)
+  exact (congrArg (A3' (G.τ.σ μ)) (GridMap.transportF1_apply G.τ G.X v.2.1 μ)).trans (h3 μ _)
 
 /-- **The column under the transports**, from the identities of its entries. -/
 lemma colOp_transport {E E' : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [NormedAddCommGroup E']
@@ -227,10 +248,11 @@ lemma colOp_transport {E E' : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] 
     {Xm' : Fin 4 → E' →L[ℂ] (Site (SequenceAverages.N0 G.T') → Mat)}
     {Nn' : E' →L[ℂ] Form2 N (SequenceAverages.N0 G.T') × Form0 N (SequenceAverages.N0 G.T') ×
       Form1 N (SequenceAverages.N0 G.T')}
-    (h0 : ∀ u, X0' (T₁ u) = G.τ.transportL G.X (X0 u)) (hm : ∀ μ u, Xm' μ (T₁ u) = G.τ.transportL G.X (Xm μ u))
+    (h0 : ∀ u, X0' (T₁ u) = G.τ.transportL G.X (X0 u)) (hm : ∀ μ u, Xm' (G.τ.σ μ) (T₁ u) = G.τ.transportL G.X (Xm μ u))
     (hn : ∀ u, Nn' (T₁ u) = G.τ.transportSrc G.X (Nn u)) (u : E) :
     colOp X0' Xm' Nn' (T₁ u) = G.transportV (colOp X0 Xm Nn u) :=
-  Prod.ext (h0 u) (Prod.ext (funext fun μ => hm μ u) (hn u))
+  Prod.ext (h0 u) (Prod.ext (funext (G.τ.σ.forall_congr_right.1 fun μ =>
+    (hm μ u).trans (GridMap.transportF1_apply G.τ G.X (fun μ => Xm μ u) μ).symm)) (hn u))
 
 /-- The transport of the zero source is zero. -/
 lemma transportSrc_zero :
@@ -264,7 +286,7 @@ theorem famTransport_vwRow [NeZero N] (𝔔 : DomFamily (S := G.T) (hM := G.hM) 
     rw [LinearMap.smul_apply, LinearMap.smul_apply, G.aC_eq, G.W_transport ι.1.1.1 ι.1.1.2 hok g, ← map_smul,
       G.embS_transport]
   · show embS G.T' N ((PairConcrete.aC G.T' • scalarDirichletWalkTLinear G.hM' G.hR' G.hme G.heM' G.hD' Φ'.U
-        (G.cm ι.1.1.1) (ι.1.1.2.map G.cm) * DbwL G.T' Φ'.U μ) (G.τ.transportL G.X g)) =
+        (G.cm ι.1.1.1) (ι.1.1.2.map G.cm) * DbwL G.T' Φ'.U (G.τ.σ μ)) (G.τ.transportL G.X g)) =
       G.τ.transportSrc G.X (embS G.T N ((PairConcrete.aC G.T •
         scalarDirichletWalkTLinear G.hM G.hR G.hme G.heM G.hD Φ.U ι.1.1.1 ι.1.1.2 * DbwL G.T Φ.U μ) g))
     rw [Module.End.mul_apply, Module.End.mul_apply, LinearMap.smul_apply, LinearMap.smul_apply, G.aC_eq,
@@ -296,7 +318,7 @@ theorem famTransport_vwCol {GG : GaugeGroup N} (hG : GG.LieInput) :
     · show piL hG G.T' (L0LL G.hD' (G.cm q.1) Φ' (G.τ.transportL G.X u)) =
         G.τ.transportL G.X (piL hG G.T (L0LL G.hD q.1 Φ u))
       rw [G.L0LL_transport hok hg hE u, G.piL_transport hG]
-    · show piL hG G.T' (LmuLL G.hD' (G.cm q.1) Φ' μ (G.τ.transportL G.X u)) =
+    · show piL hG G.T' (LmuLL G.hD' (G.cm q.1) Φ' (G.τ.σ μ) (G.τ.transportL G.X u)) =
         G.τ.transportL G.X (piL hG G.T (LmuLL G.hD q.1 Φ μ u))
       rw [G.LmuLL_transport hok hg hE μ u, G.piL_transport hG]
     · exact G.NpL_transport hG hok hg hE _ u
@@ -318,7 +340,7 @@ theorem famTransport_vwCol3 {GG : GaugeGroup N} (hG : GG.LieInput) :
     · show piL hG G.T' (L0AL G.hD' (G.cm q.1) Φ' (G.τ.transportF1 G.X u)) =
         G.τ.transportL G.X (piL hG G.T (L0AL G.hD q.1 Φ u))
       rw [G.L0AL_transport hok hg hE u, G.piL_transport hG]
-    · show piL hG G.T' (LmuAL G.hD' (G.cm q.1) Φ' μ (G.τ.transportF1 G.X u)) =
+    · show piL hG G.T' (LmuAL G.hD' (G.cm q.1) Φ' (G.τ.σ μ) (G.τ.transportF1 G.X u)) =
         G.τ.transportL G.X (piL hG G.T (LmuAL G.hD q.1 Φ μ u))
       rw [G.LmuAL_transport hok hg hE μ u, G.piL_transport hG]
     · show (0 : Form2 N (SequenceAverages.N0 G.T') × (Site (SequenceAverages.N0 G.T') → Mat) ×

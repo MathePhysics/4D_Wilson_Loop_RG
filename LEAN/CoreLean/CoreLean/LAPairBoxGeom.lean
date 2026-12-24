@@ -1,6 +1,11 @@
-import CoreLean.GridDG30
-import CoreLean.FieldBoundsCongr
-import CoreLean.SA1c
+module
+
+public import CoreLean.FieldBoundsCongr
+public import CoreLean.SA1c
+public import CoreLean.DetPolymers
+public import CoreLean.PermCov
+
+@[expose] public section
 
 /-! # The boxes of the pairs in a union of cubes, and under a grid map
 
@@ -43,7 +48,7 @@ theorem pairBox_sub_iff {h : ℕ} {C : Set (Tor (ellT S.L S.mT))}
   · intro hsub p hp
     exact hsub (mem_pairBox_of' S hO hp)
   · intro H z hz
-    have ha := a0_pos' S
+    have ha := CoreLean.SequenceAverages.a0_pos S
     simp only [pairBox, mem_setOf_eq] at hz
     obtain ⟨t, ht, rfl⟩ := hz
     -- the rounded coordinates lie in the integer box
@@ -127,14 +132,17 @@ theorem pairBox_map_iff {T T' : SeqDom} {n : ℕ} {X₀ : Set (Site (SequenceAve
     (hFX : fineSet T (cubesOf T (((2 * h + 1 : ℕ) : ℝ) * SequenceAverages.a0 T) C) ⊆ X₀)
     (hFF : τ.map '' fineSet T (cubesOf T (((2 * h + 1 : ℕ) : ℝ) * SequenceAverages.a0 T) C) =
       fineSet T' (cubesOf T' (((2 * h + 1 : ℕ) : ℝ) * SequenceAverages.a0 T') C'))
-    {O : Finset (Fin 4 → ℤ)} (hO : O.Nonempty) {x x' : Site (SequenceAverages.N0 T)} (hx : x ∈ X₀) (hx' : x' ∈ X₀)
+    {O O' : Finset (Fin 4 → ℤ)} (hO : O.Nonempty) (hO' : O'.Nonempty)
+    (hOO : ∀ ν, O'.inf' hO' (fun o => o (τ.σ ν)) = O.inf' hO (fun o => o ν) ∧
+      O'.sup' hO' (fun o => o (τ.σ ν)) = O.sup' hO (fun o => o ν))
+    {x x' : Site (SequenceAverages.N0 T)} (hx : x ∈ X₀) (hx' : x' ∈ X₀)
     (hsm : ∀ ν, 2 * |min 0 (x' ν - x ν).valMinAbs + O.inf' hO (fun o => o ν)| < (SequenceAverages.N0 T : ℤ) ∧
       2 * |max 0 (x' ν - x ν).valMinAbs + O.sup' hO (fun o => o ν)| < (SequenceAverages.N0 T : ℤ) ∧
       2 * |min 0 (x' ν - x ν).valMinAbs + O.inf' hO (fun o => o ν)| < (SequenceAverages.N0 T' : ℤ) ∧
       2 * |max 0 (x' ν - x ν).valMinAbs + O.sup' hO (fun o => o ν)| < (SequenceAverages.N0 T' : ℤ)) :
-    pairBox T' O hO (τ.map x) (τ.map x') ⊆ cubesOf T' (((2 * h + 1 : ℕ) : ℝ) * SequenceAverages.a0 T') C' ↔
+    pairBox T' O' hO' (τ.map x) (τ.map x') ⊆ cubesOf T' (((2 * h + 1 : ℕ) : ℝ) * SequenceAverages.a0 T') C' ↔
       pairBox T O hO x x' ⊆ cubesOf T (((2 * h + 1 : ℕ) : ℝ) * SequenceAverages.a0 T) C := by
-  have hd : ∀ ν, (τ.map x' ν - τ.map x ν).valMinAbs = (x' ν - x ν).valMinAbs := fun ν => τ.valMinAbs_sub hx' hx ν
+  have hd : ∀ ν, (τ.map x' (τ.σ ν) - τ.map x (τ.σ ν)).valMinAbs = (x' ν - x ν).valMinAbs := fun ν => τ.valMinAbs_sub hx' hx ν
   -- the offsets of the box are small in both tori
   have hw : ∀ w : Fin 4 → ℤ, (∀ ν, min 0 (x' ν - x ν).valMinAbs + O.inf' hO (fun o => o ν) ≤ w ν ∧
       w ν ≤ max 0 (x' ν - x ν).valMinAbs + O.sup' hO (fun o => o ν)) →
@@ -146,31 +154,49 @@ theorem pairBox_map_iff {T T' : SeqDom} {n : ℕ} {X₀ : Set (Site (SequenceAve
       obtain ⟨b1, b2⟩ := hb ν
       obtain ⟨-, -, s1, s2⟩ := hsm ν
       rw [twoAbs_lt_iff] at s1 s2 ⊢; omega⟩
-  rw [pairBox_sub_iff T' hC' hO (τ.map x) (τ.map x') fun ν => by
-      rw [hd ν]; obtain ⟨-, -, s1, s2⟩ := hsm ν; rw [twoAbs_lt_iff] at s1 s2; omega,
+  rw [pairBox_sub_iff T' hC' hO' (τ.map x) (τ.map x') fun ν' => by
+      obtain ⟨ν, rfl⟩ := τ.σ.surjective ν'
+      rw [hd ν, (hOO ν).1, (hOO ν).2]; obtain ⟨-, -, s1, s2⟩ := hsm ν; rw [twoAbs_lt_iff] at s1 s2; omega,
     pairBox_sub_iff T hC hO x x' fun ν => by
       obtain ⟨s1, s2, -, -⟩ := hsm ν; rw [twoAbs_lt_iff] at s1 s2; omega]
-  simp only [hd]
   constructor
   · intro H p hp
     obtain ⟨hwT, hwT'⟩ := hw _ hp
     have hpe := ofs_vma x p
-    have h1 := H (ofs (τ.map x) fun ν => (p ν - x ν).valMinAbs) fun ν => by
-      rw [vma_ofs_sub _ _ hwT' ν]; exact hp ν
-    have h2 : ofs (τ.map x) (fun ν => (p ν - x ν).valMinAbs) ∈
+    obtain ⟨w, hwdef⟩ : ∃ w : Fin 4 → ℤ, w = fun ν => (p ν - x ν).valMinAbs := ⟨_, rfl⟩
+    have hwT1 : ∀ ν, 2 * |(w ∘ τ.σ.symm) ν| < (SequenceAverages.N0 T' : ℤ) := fun ν => by
+      rw [hwdef]; exact hwT' _
+    have h1 := H (ofs (τ.map x) (w ∘ τ.σ.symm)) fun ν' => by
+      obtain ⟨ν, rfl⟩ := τ.σ.surjective ν'
+      have e : (w ∘ τ.σ.symm) (τ.σ ν) = (p ν - x ν).valMinAbs :=
+        (congrArg w (τ.σ.symm_apply_apply ν)).trans (congrFun hwdef ν)
+      rw [hd ν, (hOO ν).1, (hOO ν).2, vma_ofs_sub _ _ hwT1 (τ.σ ν), e]; exact hp ν
+    rw [← hwdef] at hpe
+    replace hwT : ∀ ν, 2 * |w ν| < (SequenceAverages.N0 T : ℤ) := fun ν => by rw [hwdef]; exact hwT ν
+    replace hwT' : ∀ ν, 2 * |w ν| < (SequenceAverages.N0 T' : ℤ) := fun ν => by rw [hwdef]; exact hwT' ν
+    have h2 : ofs (τ.map x) (w ∘ τ.σ.symm) ∈
         τ.map '' fineSet T (cubesOf T (((2 * h + 1 : ℕ) : ℝ) * SequenceAverages.a0 T) C) := by
       rw [hFF]; exact h1
     rw [τ.ofs_mem_image_iff hFX hx hwT hwT', ← hpe] at h2
     exact h2
   · intro H p' hp'
-    obtain ⟨hwT, hwT'⟩ := hw _ hp'
+    obtain ⟨w', hw'⟩ : ∃ w' : Fin 4 → ℤ, w' = fun ν => (p' ν - τ.map x ν).valMinAbs := ⟨_, rfl⟩
+    have hwσ : (w' ∘ τ.σ) ∘ τ.σ.symm = w' := by
+      rw [Function.comp_assoc, Equiv.self_comp_symm, Function.comp_id]
+    have hp1 : ∀ ν, min 0 (x' ν - x ν).valMinAbs + O.inf' hO (fun o => o ν) ≤ (w' ∘ τ.σ) ν ∧
+        (w' ∘ τ.σ) ν ≤ max 0 (x' ν - x ν).valMinAbs + O.sup' hO (fun o => o ν) := fun ν => by
+      have h := hp' (τ.σ ν)
+      rw [hd ν, (hOO ν).1, (hOO ν).2] at h
+      rw [hw']; exact h
+    obtain ⟨hwT, hwT'⟩ := hw _ hp1
     have hpe := ofs_vma (τ.map x) p'
-    have h1 := H (ofs x fun ν => (p' ν - τ.map x ν).valMinAbs) fun ν => by
-      rw [vma_ofs_sub _ _ hwT ν]; exact hp' ν
-    have h2 : τ.map (ofs x fun ν => (p' ν - τ.map x ν).valMinAbs) ∈
+    rw [← hw'] at hpe
+    have h1 := H (ofs x (w' ∘ τ.σ)) fun ν => by
+      rw [vma_ofs_sub _ _ hwT ν]; exact hp1 ν
+    have h2 : τ.map (ofs x (w' ∘ τ.σ)) ∈
         fineSet T' (cubesOf T' (((2 * h + 1 : ℕ) : ℝ) * SequenceAverages.a0 T') C') := by
       rw [← hFF]; exact ⟨_, h1, rfl⟩
-    rw [τ.map_ofs hx (hFX h1) hwT hwT', ← hpe] at h2
+    rw [τ.map_ofs hx (hFX h1) hwT hwT', hwσ, ← hpe] at h2
     exact h2
 
 end GridMaps

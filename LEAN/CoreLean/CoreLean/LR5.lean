@@ -1,5 +1,9 @@
-import CoreLean.LR4
-import CoreLean.LP4a
+module
+
+public import CoreLean.LR4
+public import CoreLean.LP4a
+
+@[expose] public section
 
 /-! # `lem:restriction`, LR5: the statement
 
@@ -67,7 +71,7 @@ theorem isOfSize_mono {βd : ℝ} {V : Config N (SequenceAverages.N0 S)} {J : Fo
     {γ γ' : ℝ} (h : IsOfSize S hG βd X V j γ J) (hγ : γ ≤ γ') : IsOfSize S hG βd X V j γ' J := by
   obtain ⟨h0, K, ψ, p, hD⟩ := h
   exact ⟨h0.trans hγ, K, ψ, p, ⟨hD.K_mem, hD.ψ_mem, hD.p_mem, hD.eq, hD.K_sup.trans hγ, hD.K_holder.trans hγ,
-    hD.ψ_sup.trans hγ, hD.ψ_holder.trans hγ, hD.p_sup.trans hγ⟩⟩
+    hD.ψ_sup.trans hγ, hD.ψ_holder.trans hγ, hD.p_sup.trans hγ, hD.K_skew⟩⟩
 
 variable (S)
 

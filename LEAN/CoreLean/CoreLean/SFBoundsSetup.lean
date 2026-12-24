@@ -11,8 +11,12 @@ sequence of domains in the units `a₀ = 1` (`a_j = Lʲ`, `w(x) = L^{-2j(x)}`), 
   `‖e^φg‖₂ ≤ 16a_{j'}²max_μ‖g_μ‖_∞`.
 * `value_le_wN` (the step "Values in the layers 0, 1, and 2"): `|v(z)| ≤ a_{j(z)}e^{-φ(z)}‖e^φv‖_w`.
 -/
-import CoreLean.SFLift
-import CoreLean.SFBoxGeom
+module
+
+public import CoreLean.SFLift
+public import CoreLean.SFBoxGeom
+
+@[expose] public section
 
 open Finset Matrix
 open scoped Matrix.Norms.L2Operator
