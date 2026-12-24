@@ -151,7 +151,7 @@ statement about a measure.  The density `ϱ₀` of the order `0` is in
     invariance under the gauge transformations is asked at all rotations (`Set.univ`).
 
   The boundary terms read the sets of the label (`Label.boundaryGeometry`: supports, the pieces
-  in which the boundary field is read, the far parts, the bound of the range).  A component of
+  in which the boundary field is read, the bound of the range).  A component of
   `X^♮ ∩ Ω₁^∼` meets `Ω_j` if it shares a site with it (#114): a component which only touches
   `Ω_j` counts as far, so the independence of the far components is asked on more components
   than under the wider reading, which strengthens the requirement.  The bonds `𝖲_i` of the

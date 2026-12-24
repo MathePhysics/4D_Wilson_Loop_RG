@@ -145,7 +145,7 @@ theorem isBounded_vanishing
     have h := PairOn.translate_mem_trivialOrbit_iff (G := G)
       ((vanishing G : RTermFamily N π).sites_vadd u X) (q := q)
     exact ⟨hq.elim id h.1, hq.elim h.2 id, rfl⟩
-  isometryCovariant X _ h _ q _ hq := by
+  isometryCovariant X _ h _ _ q _ hq := by
     have h := PairOn.transport_mem_trivialOrbit_iff (G := G)
       ((vanishing G : RTermFamily N π).sites_image h X) (q := q)
     exact ⟨hq.elim id h.1, hq.elim h.2 id, rfl⟩
@@ -232,7 +232,7 @@ theorem isBoundaryShape_vanishing {𝒟 : Set (Finset π.Idx)}
     fun x hx ↦ G.carrier.mul_mem (hu x) (ht.2.1 x hx),
     fun i μ x hb ↦ by simp [adForms, AdF1, Ad, ht.2.2 i μ x hb]⟩
   holomorphicAlong _ _ _ _ := holomorphicAlongFamilies_const 0
-  gauge_invariant _ _ _ _ _ _ _ _ _ := rfl
+  gauge_invariant _ _ _ _ _ _ _ _ _ _ := rfl
   rotation_local X _ _ _ q h r r' hr := by
     refine ⟨?_, rfl⟩
     exact and_congr Iff.rfl (and_congr (forall₂_congr fun x hx ↦ by dsimp only; rw [hr x hx])
@@ -242,7 +242,6 @@ theorem isBoundaryShape_vanishing {𝒟 : Set (Finset π.Idx)}
     exact and_congr Iff.rfl (and_congr Iff.rfl (forall_congr' fun i ↦ forall_congr' fun μ ↦
       forall_congr' fun x ↦ forall_congr' fun hb ↦ by dsimp only; rw [hh i μ x hb]))
   boundary_reach _ _ _ _ _ _ _ _ _ _ _ := rfl
-  far_local _ _ _ _ _ _ _ _ _ _ _ _ _ := rfl
   scale_local _ _ _ _ _ _ := ⟨rfl, fun _ _ _ ↦ rfl⟩
 
 variable (G) in

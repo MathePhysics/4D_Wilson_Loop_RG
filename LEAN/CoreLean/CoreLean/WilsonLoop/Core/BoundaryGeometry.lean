@@ -36,8 +36,7 @@ regions) and the bonds `𝖲_i` on which the boundary fields live (`def:boundary
   `T^{(m)}` within the `ℓ^∞`-distance `a_m` of `X`; `CubeSystem.anchorConst`: the number `c_a` of
   the radius `θ^a_m = c_a ρ_{2,m}` of the rotations at the anchors.
 * `CoreLean.WilsonLoop.Label.boundarySupport`: the support `X^♮`;
-  `Label.boundaryFieldReach`: the pieces of it in which the boundary field is read;
-  `Label.farPart`: the union of the connected components of `Y ∩ Ω₁^∼` which do not meet `Ω_j`.
+  `Label.boundaryFieldReach`: the pieces of it in which the boundary field is read.
 * `CoreLean.WilsonLoop.Label.boundaryGeometry`: these sets, the bound `⌊R_j/8⌋ + 4` of the range
   and the lengths `L^{i-1}` of the bonds of the fields of the scale `i`.
 
@@ -225,23 +224,6 @@ theorem subset_boundarySupport_of_mem_boundaryFieldReach {j : ℕ} {hj : j ≤ C
       (Cubes.enlargeIter (w + 3) (C.relicCubes j hj r))) hr)
     exact CubeGrid.unionSites_mono (Cubes.enlargeIter_mono_left (k := 1) (l := w + 3) (by omega) _)
 
-/-- **The part of a set `Y` on which a boundary term at the scale `j` does not depend on the
-fields** (Core, `def:other-terms`(ii): "independent of the fields on the connected components of
-`X^♮ ∩ Ω₁^∼` which do not meet `Ω_j`"): the union of the connected components of the union of the
-cubes of `π₁` in `Y ∩ Ω₁^∼` which share no site with `Ω_j`. -/
-def farPart (j : ℕ) (Y : Finset (Site C.size)) : Finset (Site C.size) :=
-  if h : 1 ≤ C.k then
-    ((Cubes.components ((C.pi 1 h).inner (Y ∩ ℓ.support))).filter fun K ↦
-      Disjoint ((C.pi 1 h).unionSites K) (ℓ.Ω j)).biUnion (C.pi 1 h).unionSites
-  else ∅
-
-/-- The far part of a set shares no site with `Ω_j`. -/
-theorem disjoint_farPart (j : ℕ) (Y : Finset (Site C.size)) : Disjoint (ℓ.farPart j Y) (ℓ.Ω j) := by
-  unfold farPart
-  split_ifs with h
-  · exact (disjoint_biUnion_left _ _ _).2 fun K hK ↦ (mem_filter.1 hK).2
-  · exact disjoint_empty_left _
-
 /-! ### The bonds `𝖲_i` of the boundary fields -/
 
 /-- The set `S_i^{∼2}` (Core, `def:boundary-field`(ii)): `S_i`, a union of cubes of `𝗌_i`,
@@ -281,13 +263,12 @@ theorem boundaryBonds_of_lt {i : ℕ} (h : ord < i) : ℓ.boundaryBonds i = ∅ 
   · rfl
 
 /-- **The sets of the label which its boundary terms at the scale `j` read** (Core,
-`def:other-terms`(ii)): the supports `X^♮`, the pieces in which the boundary field is read, the far
-parts, the bound `⌊R_j/8⌋ + 4` of the range and the lengths `L^{i-1}` of the bonds of `T^{(i-1)}`,
+`def:other-terms`(ii)): the supports `X^♮`, the pieces in which the boundary field is read,
+the bound `⌊R_j/8⌋ + 4` of the range and the lengths `L^{i-1}` of the bonds of `T^{(i-1)}`,
 which carry the fields of the scale `i`. -/
 def boundaryGeometry (j : ℕ) (hj : j ≤ C.k) : BoundaryGeometry (C.pi j hj) where
   support := ℓ.boundarySupport j hj
   fieldReach := ℓ.boundaryFieldReach j hj
-  farPart := ℓ.farPart j
   maxRange := C.R j / 8 + 4
   bondLength i := C.L ^ (i - 1)
 
