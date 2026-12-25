@@ -767,11 +767,12 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @DomainSeq.isBlockUnion_of_isUnion
   -- def:chain-pair(ii): the minimiser in the axial gauge at complex data, of which the
   -- configurations of the chain at a pair are formed; at data with values in `G` it is the
-  -- minimiser, and `U_{n,Λ}` is of this form (cor:chain-gauged)
+  -- minimiser, and `U_{n,Λ}` and `U_1` are of this form (cor:chain-gauged)
   have _ := @DomainSeq.complexAxialMinimiser_base
   have _ := @DomainSeq.complexAxialMinimiser_toLayer
   have _ := @DomainSeq.IsComplexAxialMinimiserDefined.analyticAt.{0}
   have _ := @Label.RChoice.ChainHyp.chainBoxMember_eq_complexAxialMinimiser
+  have _ := @Label.RChoice.ChainHyp.chainOuterMember_eq_complexAxialMinimiser
   -- def:label-data, of which the third configuration of the chain at a pair is formed: the outer
   -- bonds of the localisation in (i), and the data of a stage at a complex reference field in (iii)
   have _ := @ComplexData.toLayer_eq_toLayer_iff

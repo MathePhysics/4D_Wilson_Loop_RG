@@ -23,6 +23,8 @@ the argument by which each configuration of the chain at a pair is the restricti
 * `CoreLean.WilsonLoop.DomainSeq.MinimiserUniquenessHyp.restrict_eq_axialMinimiser`: a field in the
   axial gauge of the larger sequence whose restriction is minimal for the smaller one restricts to
   the minimiser in the axial gauge.
+* `CoreLean.WilsonLoop.DomainSeq.MinimiserUniquenessHyp.restrict_eq_axialMinimiser_of_Ω_subset`:
+  the same for the minimiser in the axial gauge of the larger sequence.
 * `CoreLean.WilsonLoop.MinimalOrbit.axialMinimiser_eq_restrict_extend`,
   `CoreLean.WilsonLoop.DomainSeq.MinimiserUniquenessHyp.restrict_eq_axialMinimiser_of_subset`: for
   one sequence, the minimiser in the axial gauge on a support restricts to that on a smaller one
@@ -79,6 +81,19 @@ theorem MinimiserUniquenessHyp.restrict_eq_axialMinimiser
     restrict W' U = axialMinimiser hr D' W' hG 𝔱 a₀v a₁v V' :=
   H.eq_axialMinimiser 𝔱 hV' hmin
     (hax.restrict_of_Ω_subset hΩ hW H.containsΩOneBonds.Ω_one_subset)
+
+/-- **The minimiser in the axial gauge of a sequence is, where it is minimal for a smaller one, the
+minimiser in the axial gauge of the smaller one** (Core, the proofs of `cor:chain-gauged` and
+`prop:chain-real`): `restrict_eq_axialMinimiser` for a gauge field `U` which is on `W` the minimiser
+in the axial gauge of `{Ω_j}` for regular data `V`, with `thm:minimiser` on both sets. -/
+theorem MinimiserUniquenessHyp.restrict_eq_axialMinimiser_of_Ω_subset
+    (H₁ : D.MinimiserUniquenessHyp hr W hG a₀v a₁v B₃)
+    (H : D'.MinimiserUniquenessHyp hr W' hG a₀v a₁v B₃) (hΩ : ∀ j, D'.Ω j ⊆ D.Ω j)
+    (hV : IsRegularData hr D W V a₁v) (hU : restrict W U = axialMinimiser hr D W hG 𝔱 a₀v a₁v V)
+    (hV' : IsRegularData hr D' W' V' a₁v) (hmin : IsMinimal hr D' W' hG a₀v V' (restrict W' U)) :
+    restrict W' U = axialMinimiser hr D' W' hG 𝔱 a₀v a₁v V' :=
+  H.restrict_eq_axialMinimiser (V := V) (hU ▸ H₁.isAxialGaugeOn_axialMinimiser 𝔱 hV) hΩ
+    H₁.containsΩOneBonds.Ω_one_subset hV' hmin
 
 /-- **The minimiser on a smaller support is the restriction of the minimiser on a larger one**
 (Core, the last remark after `lem:old-tests`, `lem:support`): for `W ⊆ W₁` with the collar of
