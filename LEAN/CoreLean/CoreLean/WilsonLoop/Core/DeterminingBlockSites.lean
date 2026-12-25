@@ -78,6 +78,12 @@ def IsBlockUnion (Y : Finset (Site S.size)) : Prop :=
 
 variable {D}
 
+omit [NeZero R] in
+/-- The intersection of two unions of blocks is a union of blocks. -/
+theorem IsBlockUnion.inter {Y Y' : Finset (Site S.size)} (h : D.IsBlockUnion Y)
+    (h' : D.IsBlockUnion Y') : D.IsBlockUnion (Y ∩ Y') := fun x hx ↦
+  Finset.subset_inter (h x (Finset.mem_inter.1 hx).1) (h' x (Finset.mem_inter.1 hx).2)
+
 /-- **The two notions of a union of blocks agree**: the one of the sequence and the one on
 upstream's lattice. -/
 theorem isBlockUnion_image_cast_iff {Y : Finset (Site S.size)} :

@@ -39,6 +39,8 @@ bonds of the layers of the old sequence, which carry the data `V''` of the term 
 * `CoreLean.WilsonLoop.Label.AreSmallOld.chainNbhd_three_subset_chainReducedRegion`,
   `.chainReducedRegion_subset_treatedBoxRegion`, `.treatedBoxRegion_subset_treatedRegion`: the
   inclusions `𝒲₃ ⊂ 𝒵'' ⊂ Λ_𝒳 ⊂ 𝒵` (`lem:reduced-regions`(i)).
+* `CoreLean.WilsonLoop.Label.AreSmallOld.treatedRegion_sdiff_chainReducedRegion_subset_chainOldΩ`:
+  `𝒵 \ 𝒵'' ⊂ Ω''_n`.
 * `CoreLean.WilsonLoop.Label.AreSmallOld.chainCutData_of_notMem`,
   `CoreLean.WilsonLoop.Label.chainBoxData_of_notMem`,
   `CoreLean.WilsonLoop.Label.newData_self_eq_chainBoxData_self`: the data `𝖵^c` and `𝖵^Λ` differ
@@ -154,15 +156,22 @@ theorem treatedBoxRegion_subset_treatedRegion :
   obtain ⟨X, hX, hxX⟩ := mem_treatedBoxRegion.1 hx
   exact unionSites_subset_treatedRegion hX ((h𝒳 X hX).treatedBox_subset_unionSites hxX)
 
-/-- **The points of `𝒵` outside the boxes lie in `Ω''_n`** (Core, the remark after
-`def:chain-members`): `𝒵 \ Λ_𝒳 ⊂ Ω''_n`, since `Ω''_n ∩ X = X \ Z''_n` and `Z''_n ⊂ Λ_X`. -/
-theorem treatedRegion_sdiff_subset_chainOldΩ :
-    ℓ.treatedRegion 𝒳 \ ℓ.treatedBoxRegion P 𝒳 ⊆ ℓ.chainOldΩ P 𝒳 n := fun x hx ↦ by
-  obtain ⟨hxZ, hxΛ⟩ := mem_sdiff.1 hx
+/-- **The points of `𝒵` outside `𝒵''` lie in `Ω''_n`** (Core, the text after `def:chain-pair`: "in
+`X \ Z''_n` the old sequence has scale `n`"): `Ω''_n ∩ X = X \ Z''_n`. -/
+theorem treatedRegion_sdiff_chainReducedRegion_subset_chainOldΩ :
+    ℓ.treatedRegion 𝒳 \ ℓ.chainReducedRegion P 𝒳 ⊆ ℓ.chainOldΩ P 𝒳 n := fun x hx ↦ by
+  obtain ⟨hxZ, hxZ''⟩ := mem_sdiff.1 hx
   obtain ⟨X, hX, hxX⟩ := mem_treatedRegion.1 hxZ
-  refine (h𝒳.mem_chainOldΩ_iff hX hxX).2
-    ((mem_reducedΩ_iff_of_mem_unionSites (h𝒳 X hX).oldOrder_lt hxX).2 fun hr ↦ hxΛ ?_)
-  exact mem_treatedBoxRegion.2 ⟨X, hX, (h𝒳 X hX).reducedRegion_self_subset_treatedBox hr⟩
+  exact (h𝒳.mem_chainOldΩ_iff hX hxX).2
+    ((mem_reducedΩ_iff_of_mem_unionSites (h𝒳 X hX).oldOrder_lt hxX).2 fun hr ↦
+      hxZ'' (mem_chainReducedRegion.2 ⟨X, hX, hr⟩))
+
+/-- **The points of `𝒵` outside the boxes lie in `Ω''_n`** (Core, the remark after
+`def:chain-members`): `𝒵 \ Λ_𝒳 ⊂ Ω''_n`, since `𝒵'' ⊂ Λ_𝒳`. -/
+theorem treatedRegion_sdiff_subset_chainOldΩ :
+    ℓ.treatedRegion 𝒳 \ ℓ.treatedBoxRegion P 𝒳 ⊆ ℓ.chainOldΩ P 𝒳 n :=
+  (sdiff_subset_sdiff subset_rfl h𝒳.chainReducedRegion_subset_treatedBoxRegion).trans
+    h𝒳.treatedRegion_sdiff_chainReducedRegion_subset_chainOldΩ
 
 end AreSmallOld
 

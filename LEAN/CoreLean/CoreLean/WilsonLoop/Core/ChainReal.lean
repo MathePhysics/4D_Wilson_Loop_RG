@@ -11,13 +11,15 @@ public import CoreLean.WilsonLoop.Core.LinkRestriction
 `prop:chain-real` of the Core (`Continuum Limit Drafts/BALABAN_CORE.tex`): at the pair of the new
 background `U_n`, and with the fields of the identities of the chain, the configurations
 `c₃, c₂, c₁` of `def:chain-pair` are the restrictions of the members `U_{n,Λ}`, `U_1` and
-`U^{(0)}_n`.  This file proves the statement on the first configuration.
+`U^{(0)}_n`.  This file proves the statements on the first and the second configuration.
 
 The proof is that of the Core.  The data of the link are the averages of `U_{n,Λ}`: on the inner
 bonds `𝖵^Λ` (`prop:chain-domains`(ii)), as the averages of `U_n` are its data, and on the outer
 bonds since `U_{n,Λ} = 𝒢(𝓗_n(𝔟_Λ); U_n)` (`cor:chain-gauged`).  The restriction of `U_{n,Λ}` is
 minimal for them (`prop:chain-domains`(i)) and in the axial gauge of the localised sequence, so that
-it is the minimiser which the link forms (`DomainSeq.exists_linkMinimiser_eq`).
+it is the minimiser which the link forms (`DomainSeq.exists_linkMinimiser_eq`).  "The argument is
+repeated with `U_1` and the outer part of the cut sequence": the data on the inner bonds are `𝖵^c`,
+and `U_1 = 𝒢(𝓗_𝒴(𝔟_1); U_{n,Λ})` on the outer ones, with the first configuration for `U_{n,Λ}`.
 
 ## Main definitions
 
@@ -31,6 +33,12 @@ it is the minimiser which the link forms (`DomainSeq.exists_linkMinimiser_eq`).
   sequence for the averages of `U_{n,Λ}`.
 * `CoreLean.WilsonLoop.Label.RChoice.ChainHyp.exists_firstConfig_eq`: `c₃ = U_{n,Λ}` on the bonds of
   `Y₃ ∩ (W⁺ ∪ 𝒵)`.
+* `CoreLean.WilsonLoop.Label.RChoice.ChainHyp.restrict_chainCutField_eq_axialMinimiser`,
+  `ChainHyp.exists_secondConfig_eq`: the same for `U_1`, `c₂ = U_1` on the bonds of
+  `Y₂ ∩ (𝒴 ∩ W⁺)`.
+* `CoreLean.WilsonLoop.Label.RChoice.ChainHyp.pairCutData_eq_averages_chainCutField`,
+  `ChainHyp.gaugedMove_eq_chainCutField`: the data of the second link on the inner bonds, and its
+  gauged move on a domain.
 
 ## Implementation notes
 
@@ -39,16 +47,18 @@ it is the minimiser which the link forms (`DomainSeq.exists_linkMinimiser_eq`).
   `ChainHyp.chainBoxMember_eq_complexAxialMinimiser`; the configurations read it on the support
   only.  The background field `𝓗_n` has the Dirichlet domain `W ∪ 𝒵` of the identity (ii) of the
   chain.
-* **The support** is the part of `Y₃` in `W⁺ ∪ 𝒵`, on which the members are formed; see the notes of
-  `Core/ChainAtPair.lean`.
+* **The supports** are the parts of `Y₃` in `W⁺ ∪ 𝒵` and of `Y₂ ∩ 𝒴` in `W⁺`, on which the members
+  are formed; see the notes of `Core/ChainAtPair.lean`.
+* **`U_1`** is read as `U_{1,2}`, continued by its data (`AreSmallOld.chainCutField`), which is
+  `U_1` on the bonds of `𝒴`.
 * **The averages** of `U_n` are the holomorphic averages, which the pair reads, by the regularity of
   `U_n` with the constant `B₃ε₁` (`exists_fieldAverage_extend_eq_complexAverage`); this is the
   condition `B₃ε₁ ≤ c`.
 
 ## References
 
-* Core, `prop:chain-real`, `def:chain-pair`(iii), `cor:chain-gauged`, `prop:chain-domains`(i), (ii),
-  `lem:axial-representative`, `thm:support`.
+* Core, `prop:chain-real`, `def:chain-pair`(i), (iii), (iv), `cor:chain-gauged`,
+  `prop:chain-domains`(i), (ii), `lem:axial-representative`, `thm:support`.
 -/
 
 @[expose] public section
@@ -96,7 +106,7 @@ namespace RChoice.ChainHyp
 variable [NeZero N] {ρ : ℓ.RChoice} {hρ : ρ.TreatsSmallOld P} {K' : MinimiserConstants G 𝔟.r C.L}
   {Kd : BackgroundFieldNumbers} {K : CriticalExpansionNumbers} {ε₁ α₀ α₁ : ℝ}
   {V W₀ : Data G C.toScales} {VΛ Vn : GField G (C.cellNum n)} {B₃ ε : ℝ}
-  {Y₃ : Finset (Site C.size)}
+  {Y₂ Y₃ : Finset (Site C.size)}
 
 /-- **`U_{n,Λ}` on a domain is the minimiser in the axial gauge for its own averages** (Core, the
 proof of `prop:chain-real`): its restriction is minimal (`isMinimal_restrict_chainBoxField`) and in
@@ -118,6 +128,34 @@ theorem restrict_chainBoxField_eq_axialMinimiser
     (fun i ↦ DomainSeq.localisedSeq_Ω_subset i) (H.isRegularData_box.mono H.ε₁_le_a₁v) ?_
     (hreg.mono hε) (H.isMinimal_restrict_chainBoxField HU HY hcolY hε₀ hε hreg)
   rw [AreSmallOld.restrict_chainBoxField (h𝒳 := hρ), ← HU.measurableAxialMinimiser_eq]
+  rfl
+
+/-- **`U_1` on a domain is the minimiser in the axial gauge for its own averages** (Core, the
+proof of `prop:chain-real`), on `Y₂ ∩ (𝒴 ∩ W⁺)`: as `restrict_chainBoxField_eq_axialMinimiser`, for
+the outer part of the cut sequence, whose domains lie in those of the cut sequence. -/
+theorem restrict_chainCutField_eq_axialMinimiser
+    (H : ρ.ChainHyp 𝔟 hL hρ K' Kd K ε₁ α₀ α₁ V W₀ VΛ Vn)
+    (HU : (hρ.chainCutSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).MinimiserUniquenessHyp 𝔟.hr
+      ℓ.supportPlus 𝔟.hG 𝔟.a₀v 𝔟.a₁v B₃)
+    (HY : (hρ.outerSeqOn 𝔟 hL Y₂).MinimiserUniquenessHyp 𝔟.hr
+      (Y₂ ∩ (ℓ.chainOuterRegion P ρ.treated ∩ ℓ.supportPlus)) 𝔟.hG 𝔟.a₀v 𝔟.a₁v B₃)
+    (hcolY : (hρ.outerSeqOn 𝔟 hL Y₂).HasCollar
+      (Y₂ ∩ (ℓ.chainOuterRegion P ρ.treated ∩ ℓ.supportPlus)))
+    (hε₀ : 0 ≤ ε) (hε : ε ≤ 𝔟.a₁v)
+    (hreg : IsRegularData 𝔟.hr (hρ.outerSeqOn 𝔟 hL Y₂)
+      (Y₂ ∩ (ℓ.chainOuterRegion P ρ.treated ∩ ℓ.supportPlus))
+      (Data.averages 𝔟.hr (hρ.chainCutField 𝔟 hL V W₀)) ε) :
+    restrict (Y₂ ∩ (ℓ.chainOuterRegion P ρ.treated ∩ ℓ.supportPlus))
+        (hρ.chainCutField 𝔟 hL V W₀) =
+      axialMinimiser 𝔟.hr (hρ.outerSeqOn 𝔟 hL Y₂)
+        (Y₂ ∩ (ℓ.chainOuterRegion P ρ.treated ∩ ℓ.supportPlus)) 𝔟.hG 𝔟.𝔱 𝔟.a₀v 𝔟.a₁v
+        (Data.averages 𝔟.hr (hρ.chainCutField 𝔟 hL V W₀)) := by
+  refine HU.restrict_eq_axialMinimiser_of_Ω_subset HY
+    (fun i ↦ (DomainSeq.localisedSeq_Ω_subset i).trans
+      (hρ.chainOuterSeq_Ω_subset_chainCutSeq_Ω hL 𝔟.M₁_le 𝔟.eMc_add_two_le i))
+    (H.isRegularData_cut.mono H.ε₁_le_a₁v) ?_ (hreg.mono hε)
+    (H.isMinimal_restrict_chainCutField HU HY hcolY hε₀ hε hreg)
+  rw [AreSmallOld.restrict_chainCutField (h𝒳 := hρ), ← HU.measurableAxialMinimiser_eq]
   rfl
 
 /-- **The averages of the new background are the data `𝖵^Λ` off the boxes** (Core, the proof of
@@ -145,6 +183,42 @@ theorem averages_eq_chainBoxData_of_notMem
     exact newData_self_eq_chainBoxData_self rfl H.newField_eq fun h ↦
       hbΛ (mem_chainBoxBonds.2 ⟨rfl, h⟩)
   · rw [chainBoxData_of_ne hjn, newData_of_ne hjn]
+
+/-- **At the new background the averages of the pair are the data `𝖵^Λ` off the boxes**
+(Core, the proof of `prop:chain-real`: "at the new background the data at the pair is the data of
+the members"): there is `c > 0`, depending on `G`, `r` and `L`, such that for `B₃ε₁ ≤ c` the
+holomorphic averages of a continuation `U` of `U_n` are the data `𝖵^Λ`, which is `V''`, on the bonds
+of the layers of the new sequence in `W⁺ ∪ 𝒵` with no end in `Λ_𝒳`
+(`averages_eq_chainBoxData_of_notMem`). -/
+theorem exists_complexAverages_eq_chainBoxData {r : ℝ} (hr : G.IsLogRadius r) (L : ℕ) :
+    ∃ c > (0 : ℝ), ∀ {C : CubeSystem}, C.L = L → ∀ {n : ℕ} {ℓ : Label C n} {P : OperationParams}
+      {𝔟 : BoundaryParams C G}, 𝔟.r = r → ∀ {hL : 28 ≤ C.L} {ρ : ℓ.RChoice}
+      {hρ : ρ.TreatsSmallOld P} {K' : MinimiserConstants G 𝔟.r C.L} {Kd : BackgroundFieldNumbers}
+      {K : CriticalExpansionNumbers} {ε₁ α₀ α₁ : ℝ} {V W₀ : Data G C.toScales}
+      {VΛ Vn : GField G (C.cellNum n)} {B₃ : ℝ}
+      (_ : ρ.ChainHyp 𝔟 hL hρ K' Kd K ε₁ α₀ α₁ V W₀ VΛ Vn),
+      (hρ.chainNewSeq hL).MinimiserUniquenessHyp 𝔟.hr (ℓ.chainNewSupport ρ.treated) 𝔟.hG
+        𝔟.a₀v 𝔟.a₁v B₃ →
+      0 ≤ B₃ → B₃ * ε₁ ≤ c → ∀ {U : GField G C.size},
+      restrict (ℓ.chainNewSupport ρ.treated) U = ρ.chainNewMember 𝔟 hL hρ V Vn →
+      ∀ i hi, ∀ b ∈ (hρ.chainNewSeq hL).layerBonds i hi,
+        b ∈ C.bondsWithin i hi (ℓ.chainNewSupport ρ.treated) →
+        b ∉ ℓ.chainBoxBonds P ρ.treated i hi →
+        C.complexAverages U.toConfig i b.1 b.2 =
+          (ℓ.chainBoxData P ρ.treated V VΛ i b.1 b.2 : (Matrix (Fin N) (Fin N) ℂ)ˣ) := by
+  obtain ⟨c, hc, havg⟩ := exists_fieldAverage_extend_eq_complexAverage hr L
+  refine ⟨c, hc, fun {C} hCL {n ℓ P 𝔟} h𝔟 {hL ρ hρ K' Kd K ε₁ α₀ α₁ V W₀ VΛ Vn B₃} H HU hB₃ hεc
+    {U} hU i hi b hb hbW hbΛ ↦ ?_⟩
+  subst h𝔟
+  have hUreg : restrict (ℓ.chainNewSupport ρ.treated) U ∈
+      regularFields (hρ.chainNewSeq hL) (ℓ.chainNewSupport ρ.treated) 𝔟.hG (B₃ * ε₁) := by
+    rw [hU, RChoice.chainNewMember, HU.measurableAxialMinimiser_eq]
+    exact HU.axialMinimiser_mem_regularFields _ H.ε₁_pos.le H.ε₁_le_a₁v H.isRegularData_new
+  have hbW' := Scales.mem_bondsWithin.1 hbW
+  rw [Scales.complexAverages_of_le _ hi, ← H.averages_eq_chainBoxData_of_notMem HU hU hi hb hbW hbΛ,
+    ← havg hCL _ HU.two_mul_L_le 𝔟.hG (mul_nonneg hB₃ H.ε₁_pos.le) hεc hUreg rfl U hi b
+      (Scales.mem_bondsMeeting.2 ((DomainSeq.mem_layerBonds _).1 hb).1)
+      (HU.containsLayerBlocks i hi b hb hbW'.1 hbW'.2), extend_restrict]
 
 /-- **The first configuration of the chain at the new background is `U_{n,Λ}`** (Core,
 `prop:chain-real`, the statement on `c₃`): there is `c > 0`, depending on `G`, `r` and `L`, with the
@@ -184,7 +258,7 @@ theorem exists_firstConfig_eq {r : ℝ} (hr : G.IsLogRadius r) (L : ℕ) :
       ∀ b ∈ bondsIn (Y₃ ∩ ℓ.chainNewSupport ρ.treated),
         hρ.firstConfig 𝔟 hL ℓ.supportPlus Y₃ Z A b.1 b.2 = hρ.chainBoxField 𝔟 hL V VΛ b.1 b.2 := by
   obtain ⟨c₁, hc₁, hlink⟩ := DomainSeq.exists_linkMinimiser_eq hr L
-  obtain ⟨c₂, hc₂, havg⟩ := exists_fieldAverage_extend_eq_complexAverage hr L
+  obtain ⟨c₂, hc₂, havg⟩ := exists_complexAverages_eq_chainBoxData hr L
   refine ⟨min c₁ c₂, lt_min hc₁ hc₂, fun {C} hCL {n ℓ P 𝔟} h𝔟 {hL ρ hρ K' Kd K ε₁ α₀ α₁ V W₀ VΛ
     Vn B₃ ε Y₃} H {PN} hS h𝔱 HW HU HY hcolY hB₃ hε₁c hεc {U} hU {Z} hZ {A} hconf hbox hform b
     hb ↦ ?_⟩
@@ -192,28 +266,18 @@ theorem exists_firstConfig_eq {r : ℝ} (hr : G.IsLogRadius r) (L : ℕ) :
   have hmin := H.restrict_chainBoxField_eq_axialMinimiser HU HY hcolY hZ.nonneg hZ.le
     hZ.isRegularData
   rw [h𝔱] at hmin
-  have hUreg : restrict (ℓ.chainNewSupport ρ.treated) U ∈
-      regularFields (hρ.chainNewSeq hL) (ℓ.chainNewSupport ρ.treated) 𝔟.hG (B₃ * ε₁) := by
-    rw [hU, RChoice.chainNewMember, HU.measurableAxialMinimiser_eq]
-    exact HU.axialMinimiser_mem_regularFields _ H.ε₁_pos.le H.ε₁_le_a₁v H.isRegularData_new
   refine hlink hCL HY hcolY hZ.isRegularCentre hZ.nonneg hZ.le (hεc.trans (min_le_left _ _)) hB₃
     hZ.isRegularData hmin hZ.dataRows_mem hZ.norm_lt (fun i hi b hb hbY hbD ↦ ?_)
     (fun i hi b hb hbY hbD ↦ ?_) b hb
   · -- the inner bonds
     have hbW := Scales.bondsWithin_mono inter_subset_right hbY
-    have hbW' := Scales.mem_bondsWithin.1 hbW
     have hav := H.averages_chainBoxField_of_mem HU hi hbD hbW
     rw [hav, hconf, hbox]
     by_cases hbΛ : b ∈ ℓ.chainBoxBonds P ρ.treated i hi
     · rw [pairBoxData, ComplexData.piecewise_apply_of_mem hi hbΛ, chainBoxData,
         Data.piecewise_apply_of_mem hi hbΛ, ← Data.toComplex_ofLayer, Data.toComplex_apply]
     · rw [pairBoxData, ComplexData.piecewise_apply_of_notMem hi hbΛ,
-        Scales.complexAverages_of_le _ hi,
-        ← H.averages_eq_chainBoxData_of_notMem HU hU hi hbD hbW hbΛ,
-        ← havg hCL _ HU.two_mul_L_le 𝔟.hG (mul_nonneg hB₃ H.ε₁_pos.le)
-          (hε₁c.trans (min_le_right _ _)) hUreg rfl U hi b
-          (Scales.mem_bondsMeeting.2 ((DomainSeq.mem_layerBonds _).1 hbD).1)
-          (HU.containsLayerBlocks i hi b hbD hbW'.1 hbW'.2), extend_restrict]
+        havg hCL rfl H HU hB₃ (hε₁c.trans (min_le_right _ _)) hU i hi b hbD hbW hbΛ]
   · -- the outer bonds: `U_{n,Λ}` is the gauged move
     have hbY' := Scales.mem_bondsWithin.1 hbY
     have hcells := HY.containsLayerBlocks i hi b hb hbY'.1 hbY'.2
@@ -223,6 +287,177 @@ theorem exists_firstConfig_eq {r : ℝ} (hr : G.IsLogRadius r) (L : ℕ) :
     rw [← DomainSeq.complexAxialMinimiser,
       ← H.chainBoxMember_eq_complexAxialMinimiser hS h𝔱 HW HU hU hbS, GField.toConfig_apply]
     exact congrArg _ (extend_of_mem _ _ hbS).symm
+
+/-- **On the inner bonds the data `𝖵^c` at the new background are the averages of `U_1`** (Core, the
+proof of `prop:chain-real`: "at the new background the data at the pair is the data of the members",
+with `prop:chain-domains`(ii)): on the bonds of the layers of the outer part of the cut sequence in
+`𝒴 ∩ W⁺`, for a field `U` whose averages are the data `𝖵^Λ` off the boxes, as those of the new
+background are (`exists_complexAverages_eq_chainBoxData`), and for the reference data `W₀` of
+`U_{1,2}`.  Where `𝖵^c` is not given anew the bond has no end in `Λ_𝒳`, and `𝖵^c = V'' = 𝖵^Λ`
+(`AreSmallOld.notMem_bondsMeeting_treatedBoxRegion_of_chainOuterSeq`). -/
+theorem pairCutData_eq_averages_chainCutField
+    (H : ρ.ChainHyp 𝔟 hL hρ K' Kd K ε₁ α₀ α₁ V W₀ VΛ Vn)
+    (HU : (hρ.chainCutSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).MinimiserUniquenessHyp 𝔟.hr
+      ℓ.supportPlus 𝔟.hG 𝔟.a₀v 𝔟.a₁v B₃) {U : GField G C.size}
+    (hU : ∀ i hi, ∀ b ∈ (hρ.chainNewSeq hL).layerBonds i hi,
+      b ∈ C.bondsWithin i hi (ℓ.chainNewSupport ρ.treated) →
+      b ∉ ℓ.chainBoxBonds P ρ.treated i hi →
+      C.complexAverages U.toConfig i b.1 b.2 =
+        (ℓ.chainBoxData P ρ.treated V VΛ i b.1 b.2 : (Matrix (Fin N) (Fin N) ℂ)ˣ))
+    {i : ℕ} {hi : i ≤ C.k} {b : Fin 4 × Site (C.cellNum i)}
+    (hb : b ∈ (hρ.chainOuterSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).layerBonds i hi)
+    (hbW : b ∈ C.bondsWithin i hi (ℓ.chainOuterRegion P ρ.treated ∩ ℓ.supportPlus)) :
+    ℓ.pairCutData P ρ.treated W₀.toComplex U.toConfig i b.1 b.2 =
+      Data.averages 𝔟.hr (hρ.chainCutField 𝔟 hL V W₀) i b.1 b.2 := by
+  rw [H.averages_chainCutField_of_mem HU hi hb hbW, pairCutData, chainCutData]
+  by_cases h₁ : b ∈ ℓ.chainBoxBonds P ρ.treated i hi
+  · rw [ComplexData.piecewise_apply_of_mem hi h₁, Data.piecewise_apply_of_mem hi h₁,
+      Data.toComplex_apply]
+  rw [ComplexData.piecewise_apply_of_notMem hi h₁, Data.piecewise_apply_of_notMem hi h₁]
+  by_cases h₂ : b ∈ ℓ.chainCutTrivialBonds P ρ.treated i hi
+  · rw [ComplexData.piecewise_apply_of_mem hi h₂, Data.piecewise_apply_of_mem hi h₂]
+    rfl
+  have hΛ := AreSmallOld.notMem_bondsMeeting_treatedBoxRegion_of_chainOuterSeq _ _ hb
+    (Scales.bondsWithin_mono inter_subset_left hbW) h₁ h₂
+  rw [ComplexData.piecewise_apply_of_notMem hi h₂, Data.piecewise_apply_of_notMem hi h₂,
+    hU i hi b (hρ.mem_layerBonds_chainNewSeq_of_chainOuterSeq hL _ _ hb hΛ)
+      (Scales.bondsWithin_mono (inter_subset_right.trans subset_union_left) hbW) h₁,
+    chainBoxData_of_notMem hi hΛ]
+
+/-- **On a domain the gauged move of the second link is `U_1`** (Core, the proof of
+`prop:chain-real`: the gauged move `𝒢(𝐇₂; c₃)` "is there `𝒢(𝓗_𝒴(𝔟_1); U_{n,Λ}) = U_1`, by
+`cor:chain-gauged`"): for a union `Y₃` of cubes of `π_n` and a configuration `c₃` which is `U_{n,Λ}`
+on the bonds of `Y₃ ∩ (W⁺ ∪ 𝒵)`, on the bonds of `Y₃ ∩ (𝒴 ∩ W⁺)`.  The gauged move is local on
+unions of blocks of the outer part (`DomainSeq.gaugedMove_congr`), and `Y₃ ∩ (W⁺ ∪ 𝒵)` is one. -/
+theorem gaugedMove_eq_chainCutField (H : ρ.ChainHyp 𝔟 hL hρ K' Kd K ε₁ α₀ α₁ V W₀ VΛ Vn)
+    {PN : PropagatorNumbers C.L K'.R₂} (hS : HasSupportBackgroundField K' 𝔟.hr 𝔟.hG PN Kd)
+    (h𝔱 : 𝔟.𝔱 = TransportRule.mean C.toScales 𝔟.hr 𝔟.hG)
+    (HUc : (hρ.chainCutSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).MinimiserUniquenessHyp 𝔟.hr
+      ℓ.supportPlus 𝔟.hG 𝔟.a₀v 𝔟.a₁v B₃)
+    (HUn : (hρ.chainNewSeq hL).MinimiserUniquenessHyp 𝔟.hr (ℓ.chainNewSupport ρ.treated) 𝔟.hG
+      𝔟.a₀v 𝔟.a₁v B₃)
+    (HU : (hρ.chainOuterSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).MinimiserUniquenessHyp 𝔟.hr
+      (ℓ.chainOuterRegion P ρ.treated ∩ ℓ.support) 𝔟.hG 𝔟.a₀v 𝔟.a₁v B₃)
+    (hY₃ : (C.pi n ℓ.ord_le).IsUnion Y₃) {c₃ : Config N C.size}
+    (hc₃ : ∀ b ∈ bondsIn (Y₃ ∩ ℓ.chainNewSupport ρ.treated),
+      c₃ b.1 b.2 = hρ.chainBoxField 𝔟 hL V VΛ b.1 b.2)
+    {b : Fin 4 × Site C.size}
+    (hb : b ∈ bondsIn (Y₃ ∩ (ℓ.chainOuterRegion P ρ.treated ∩ ℓ.supportPlus))) :
+    (hρ.chainOuterSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).gaugedMove
+        ((hρ.chainOuterSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).complexAxialForm 𝔟.hG
+          (ℓ.chainOuterRegion P ρ.treated ∩ ℓ.support) (hρ.chainOuterAverages 𝔟 hL V VΛ)
+          (hρ.chainBoxField 𝔟 hL V VΛ) (Kd.Cd * ε₁) Kd.B₆
+          ((ℓ.chainCutData P ρ.treated V W₀).toLayer
+            (hρ.chainOuterSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le))) c₃ b.1 b.2 =
+      (hρ.chainCutField 𝔟 hL V W₀).toConfig b.1 b.2 := by
+  have hblock : (hρ.chainOuterSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).IsBlockUnion
+      (Y₃ ∩ ℓ.chainNewSupport ρ.treated) :=
+    (DomainSeq.isBlockUnion_of_isUnion ℓ.ord_le (hY₃.of_dvd (C.cells_side_dvd_pi _)) fun x _ ↦
+      DomainSeq.sc_le_of_notMem (by
+        rw [AreSmallOld.chainOuterSeq_Ω_succ]; exact notMem_empty _)).inter
+      (DomainSeq.isBlockUnion_of_Ω_one_subset
+        ((hρ.chainOuterSeq_Ω_subset_chainNewSeq_Ω hL _ _ 1).trans
+          HUn.containsΩOneBonds.Ω_one_subset))
+  rw [DomainSeq.gaugedMove_congr hblock (W' := (hρ.chainBoxField 𝔟 hL V VΛ).toConfig) hc₃
+    (fun _ _ ↦ rfl) (bondsIn_mono (inter_subset_inter subset_rfl
+      (inter_subset_right.trans subset_union_left)) hb), ← DomainSeq.complexAxialMinimiser,
+    GField.toConfig_apply]
+  exact (H.chainCutField_eq_complexAxialMinimiser hS h𝔱 HUc HUn HU
+    AreSmallOld.restrict_chainBoxField
+    (bondsIn_mono (inter_subset_right.trans inter_subset_left) hb) fun _ ↦ rfl).symm
+
+/-- **The second configuration of the chain at the new background is `U_1`** (Core,
+`prop:chain-real`, the statement on `c₂`): there is `c > 0`, depending on `G`, `r` and `L`, with the
+following property.  Let the hypotheses of `exists_firstConfig_eq` hold, let `Y₃` be a union of
+cubes of `π_n` which contains `Y₂`, and let the averages of `U_1` on the layers of the outer part of
+the cut sequence localised to `Y₂` be regular with the constant `ε₂`, with `B₃ε₂ ≤ c`.  Then
+`c₂ = U_1` on the bonds of `Y₂ ∩ (𝒴 ∩ W⁺)`, for every regular centre of the second link at which
+the averages of `U_1` lie in the polydisc of the centre.
+
+* **The arguments.**  The hypotheses on `A` are equations: the pair is that of `U`, the box fields
+  are `V^r_Λ`, the reference data of the boxes are the data `W₀` of the member `U_{1,2}`,
+  `𝐇₃ = 𝓗_n(𝔟_Λ)`, and `𝐇₂ = 𝓗_𝒴(𝔟_1)` is the background field with the Dirichlet domain `𝒴 ∩ W`.
+  They hold at the new background, where the objects of `def:box-pair` "are those of the members, by
+  the remark after it".
+* **The domains.**  The Core has `Y₂^∼ ⊂ Y₃`.  Here `Y₂ ⊆ Y₃` is enough: on the cells of an outer
+  bond the gauged move `𝒢(𝐇₂; c₃)` depends on `c₃` on the blocks of the outer part which meet them
+  only (`DomainSeq.gaugedMove_congr`), and `Y₃ ∩ (W⁺ ∪ 𝒵)`, on which `c₃ = U_{n,Λ}`, is a union of
+  blocks.
+* **The support.**  The members are given on their supports, so that the statement is on
+  `Y₂ ∩ (𝒴 ∩ W⁺)`, where the Core writes `Y₂ ∩ 𝒴`. -/
+theorem exists_secondConfig_eq {r : ℝ} (hr : G.IsLogRadius r) (L : ℕ) :
+    ∃ c > (0 : ℝ), ∀ {C : CubeSystem}, C.L = L → ∀ {n : ℕ} {ℓ : Label C n} {P : OperationParams}
+      {𝔟 : BoundaryParams C G}, 𝔟.r = r → ∀ {hL : 28 ≤ C.L} {ρ : ℓ.RChoice}
+      {hρ : ρ.TreatsSmallOld P} {K' : MinimiserConstants G 𝔟.r C.L} {Kd : BackgroundFieldNumbers}
+      {K : CriticalExpansionNumbers} {ε₁ α₀ α₁ : ℝ} {V W₀ : Data G C.toScales}
+      {VΛ Vn : GField G (C.cellNum n)} {B₃ ε₂ ε₃ : ℝ} {Y₂ Y₃ : Finset (Site C.size)}
+      (_ : ρ.ChainHyp 𝔟 hL hρ K' Kd K ε₁ α₀ α₁ V W₀ VΛ Vn) {PN : PropagatorNumbers C.L K'.R₂},
+      HasSupportBackgroundField K' 𝔟.hr 𝔟.hG PN Kd →
+      𝔟.𝔱 = TransportRule.mean C.toScales 𝔟.hr 𝔟.hG →
+      (hρ.chainNewSeq hL).MinimiserUniquenessHyp 𝔟.hr (ℓ.support ∪ ℓ.treatedRegion ρ.treated) 𝔟.hG
+        𝔟.a₀v 𝔟.a₁v B₃ →
+      (hρ.chainNewSeq hL).MinimiserUniquenessHyp 𝔟.hr (ℓ.chainNewSupport ρ.treated) 𝔟.hG
+        𝔟.a₀v 𝔟.a₁v B₃ →
+      (hρ.chainCutSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).MinimiserUniquenessHyp 𝔟.hr
+        ℓ.supportPlus 𝔟.hG 𝔟.a₀v 𝔟.a₁v B₃ →
+      (hρ.chainOuterSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).MinimiserUniquenessHyp 𝔟.hr
+        (ℓ.chainOuterRegion P ρ.treated ∩ ℓ.support) 𝔟.hG 𝔟.a₀v 𝔟.a₁v B₃ →
+      (hρ.newSeqOn 𝔟 hL Y₃).MinimiserUniquenessHyp 𝔟.hr (Y₃ ∩ ℓ.chainNewSupport ρ.treated) 𝔟.hG
+        𝔟.a₀v 𝔟.a₁v B₃ →
+      (hρ.newSeqOn 𝔟 hL Y₃).HasCollar (Y₃ ∩ ℓ.chainNewSupport ρ.treated) →
+      (hρ.outerSeqOn 𝔟 hL Y₂).MinimiserUniquenessHyp 𝔟.hr
+        (Y₂ ∩ (ℓ.chainOuterRegion P ρ.treated ∩ ℓ.supportPlus)) 𝔟.hG 𝔟.a₀v 𝔟.a₁v B₃ →
+      (hρ.outerSeqOn 𝔟 hL Y₂).HasCollar
+        (Y₂ ∩ (ℓ.chainOuterRegion P ρ.treated ∩ ℓ.supportPlus)) →
+      (C.pi n ℓ.ord_le).IsUnion Y₃ → Y₂ ⊆ Y₃ →
+      0 ≤ B₃ → B₃ * ε₁ ≤ c → B₃ * ε₃ ≤ c → B₃ * ε₂ ≤ c →
+      ∀ {U : GField G C.size},
+      restrict (ℓ.chainNewSupport ρ.treated) U = ρ.chainNewMember 𝔟 hL hρ V Vn →
+      ∀ {Z : ℓ.ChainCentre G},
+      (hρ.newSeqOn 𝔟 hL Y₃).IsCentreFor 𝔟.hr 𝔟.hG (Y₃ ∩ ℓ.chainNewSupport ρ.treated) 𝔟.a₀v 𝔟.a₁v
+        (hρ.firstLink 𝔟 hL Z) (hρ.chainBoxField 𝔟 hL V VΛ) ε₃ →
+      (hρ.outerSeqOn 𝔟 hL Y₂).IsCentreFor 𝔟.hr 𝔟.hG
+        (Y₂ ∩ (ℓ.chainOuterRegion P ρ.treated ∩ ℓ.supportPlus)) 𝔟.a₀v 𝔟.a₁v
+        (hρ.secondLink 𝔟 hL Z) (hρ.chainCutField 𝔟 hL V W₀) ε₂ →
+      ∀ {A : ℓ.ChainArguments N}, A.config = U.toConfig → A.boxField = VΛ.toConfig →
+      A.cutReference = W₀.toComplex →
+      A.form₃ = (hρ.chainNewSeq hL).complexAxialForm 𝔟.hG (ℓ.support ∪ ℓ.treatedRegion ρ.treated)
+        (ρ.newData V Vn) U (Kd.Cd * ε₁) Kd.B₆
+        ((ℓ.chainBoxData P ρ.treated V VΛ).toLayer (hρ.chainNewSeq hL)) →
+      A.form₂ = (hρ.chainOuterSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).complexAxialForm 𝔟.hG
+        (ℓ.chainOuterRegion P ρ.treated ∩ ℓ.support) (hρ.chainOuterAverages 𝔟 hL V VΛ)
+        (hρ.chainBoxField 𝔟 hL V VΛ) (Kd.Cd * ε₁) Kd.B₆ ((ℓ.chainCutData P ρ.treated V W₀).toLayer
+          (hρ.chainOuterSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le)) →
+      ∀ b ∈ bondsIn (Y₂ ∩ (ℓ.chainOuterRegion P ρ.treated ∩ ℓ.supportPlus)),
+        hρ.secondConfig 𝔟 hL ℓ.supportPlus Y₂ Y₃ Z A b.1 b.2 =
+          hρ.chainCutField 𝔟 hL V W₀ b.1 b.2 := by
+  obtain ⟨c₁, hc₁, hlink⟩ := DomainSeq.exists_linkMinimiser_eq hr L
+  obtain ⟨c₂, hc₂, hfirst⟩ := exists_firstConfig_eq hr L
+  obtain ⟨c₃, hc₃, havg⟩ := exists_complexAverages_eq_chainBoxData hr L
+  refine ⟨min c₁ (min c₂ c₃), lt_min hc₁ (lt_min hc₂ hc₃), fun {C} hCL {n ℓ P 𝔟} h𝔟 {hL ρ hρ K' Kd K
+    ε₁ α₀ α₁ V W₀ VΛ Vn B₃ ε₂ ε₃ Y₂ Y₃} H {PN} hS h𝔱 HW HU HUc HO HY₃ hcol₃ HY₂ hcol₂ hY₃ hYY hB₃
+    hε₁c hε₃c hε₂c {U} hU {Z} hZ₃ hZ₂ {A} hconf hbox hcut hform₃ hform₂ b hb ↦ ?_⟩
+  simp only [le_min_iff] at hε₁c hε₃c hε₂c
+  -- the first configuration
+  have hc₃ := hfirst hCL h𝔟 H hS h𝔱 HW HU HY₃ hcol₃ hB₃ hε₁c.2.1 hε₃c.2.1 hU hZ₃ hconf hbox hform₃
+  subst h𝔟
+  have hmin := H.restrict_chainCutField_eq_axialMinimiser HUc HY₂ hcol₂ hZ₂.nonneg hZ₂.le
+    hZ₂.isRegularData
+  rw [h𝔱] at hmin
+  refine hlink hCL HY₂ hcol₂ hZ₂.isRegularCentre hZ₂.nonneg hZ₂.le hε₂c.1 hB₃
+    hZ₂.isRegularData hmin hZ₂.dataRows_mem hZ₂.norm_lt (fun i hi b hb hbY hbD ↦ ?_)
+    (fun i hi b hb hbY hbD ↦ ?_) b hb
+  · -- the inner bonds
+    rw [hconf, hcut]
+    exact H.pairCutData_eq_averages_chainCutField HUc (havg hCL rfl H HU hB₃ hε₁c.2.2 hU) hbD
+      (Scales.bondsWithin_mono inter_subset_right hbY)
+  · -- the outer bonds: `U_1` is the gauged move, which is local on the unions of blocks
+    have hbY' := Scales.mem_bondsWithin.1 hbY
+    have hcells := HY₂.containsLayerBlocks i hi b hb hbY'.1 hbY'.2
+    intro b' hb'
+    have hbS := bondsIn_mono (hcells.trans (inter_subset_inter hYY subset_rfl)) hb'
+    rw [hform₂]
+    exact H.gaugedMove_eq_chainCutField hS h𝔱 HUc HU HO hY₃ hc₃ hbS
 
 end RChoice.ChainHyp
 
