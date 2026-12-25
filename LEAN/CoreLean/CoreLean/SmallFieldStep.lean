@@ -143,17 +143,22 @@ theorem step_region {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClosed G.mats)
     exact H X X' 𝒱 hc hγ hϱ hM m hWc hBr hBrQ hR q hq q₁ hq₁ (Or.inl hσ) (Or.inl hσ)
   exact key Z' himg.symm q' hqq
 
-/-- **`thm:small-field-step`, the regular terms of a step** (see the module documentation). The numbers are chosen in the order of
-the core: those which depend on `L`, `G`, and `β_d`; the numbers `R_W`, `M_w`, and `ν` of the walks; `κ ≥ 2^{15}` and `γ`; `B_r`;
-the power `M = L^{m_M}` of `L`, which is large; the numbers `ᾱ₁`, `ᾱ₀`, `E₀`, `c_loc`; and `ε^f`. The functions `𝒱` are the
-potentials of `prop:localised-action`. Every setting with a region in the interior of `𝒪`, with any cut-offs, and with the two
-conditions on `ε^f` is a step (`FluctStep`), and for a step on the torus with data with `ε₁ = 0` and cut-offs `χ₀(g‖A(b)‖)` the
-conclusions of the theorem hold (`StepTheorem`). -/
+/-- **`thm:small-field-step`, the regular terms of a step** (see the module documentation). The numbers `ρ` of the
+reference coefficients (`IsRefCoefficient`) are any numbers for which `prop:polarisation` holds; they exist by
+`Cover.polarisation_covering`. The other numbers are chosen in the order of the core: those which depend on `L`, `G`, and
+`β_d` (and on `ρ`); the numbers `R_W`, `M_w`, and `ν` of the walks; `κ ≥ 2^{15}` and `γ`; `B_r`; the power `M = L^{m_M}`
+of `L`, which is large; the numbers `ᾱ₁`, `ᾱ₀`, `E₀`, `c_loc`; and `ε^f`. The functions `𝒱` are the potentials of
+`prop:localised-action`. Every setting with a region in the interior of `𝒪`, with any cut-offs, and with the two
+conditions on `ε^f` is a step (`FluctStep`), and for a step on the torus with data with `ε₁ = 0` and cut-offs
+`χ₀(g‖A(b)‖)` the conclusions of the theorem hold (`StepTheorem`). -/
 theorem small_field_step (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hsimple : SimpleLie hG) (R₀ : SeqDom)
     (h49 : 49 ≤ R₀.L) (P₀ : DerivedConstants hG R₀.L) (hP₀ : P₀.Good) (hh : 1 ≤ hS R₀)
-    (hPG : GridGood G hG hGc hconn (hS R₀) hh P₀) (βd : ℝ) (hβ0 : 0 < βd) (hβb : βd ≤ P₀.βb) :
-    ∃ (F : ActNums) (cA CA : ℝ) (ρ : RefNumbers) (a₆ b C₁₈ aV0 aV1 B₃ εBF : ℝ) (RW₀ : ℕ),
+    (hPG : GridGood G hG hGc hconn (hS R₀) hh P₀) (ρ : RefNumbers) (hρ₆ : 0 < ρ.a₆) (hρC : 0 < ρ.C₂₀)
+    (hρδ : 0 < ρ.δ₆) (hρt : 0 < ρ.Ct) (hρs : 1 ≤ ρ.Cs)
+    (hPol : Cover.PolarisationProperty G hG R₀ P₀ ρ.a₆ ρ.C₂₀ ρ.δ₆ ρ.Ct)
+    (βd : ℝ) (hβ0 : 0 < βd) (hβb : βd ≤ P₀.βb) :
+    ∃ (F : ActNums) (cA CA : ℝ) (a₆ b C₁₈ aV0 aV1 B₃ εBF : ℝ) (RW₀ : ℕ),
       0 < a₆ ∧ 0 < b ∧ 0 < C₁₈ ∧ 0 < aV1 ∧ 1 ≤ B₃ ∧ 0 < εBF ∧ StepDataExist hG R₀.L aV0 aV1 B₃ εBF ∧
     ∀ RW : ℕ, RW₀ ≤ RW → ∃ mw₀ : ℕ, ∀ mw : ℕ, mw₀ ≤ mw →
     ∃ δ₁ crl cΓ cs γ₀ : ℝ, 0 < δ₁ ∧ 0 < crl ∧ 0 < cΓ ∧ 0 < cs ∧ 0 < γ₀ ∧
@@ -200,13 +205,14 @@ theorem small_field_step (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.
       c ≤ Real.log (1 + rl) / 3 := by
     refine ⟨min g₁ (min g₂ (min g₃ (min g₄ (min g₅ (min g₆ (min g₇ (min g₈ (Real.log (1 + rl) / 3)))))))), by positivity, ?_⟩
     simp only [min_le_iff, le_refl, true_or, or_true, and_self]
-  obtain ⟨F, mF, cA, CA, Cr, rM, ρ, a₆', C₂₀, δ₆, C₁₈, bnp, aV0, aV1, B₃, εBF, RW₀, hact, hFc, hFJ, ha₆', hC₂₀, hδ₆, hC₁₈, hbnp, hB₃,
-    haV1, hεBF, hData, hrM, hrMG, H⟩ := exists_fluctStep G hG hGc hconn hsimple R₀ h49 P₀ hP₀ hh hPG βd hβ0 hβb cJ hcJ
+  obtain ⟨F, mF, cA, CA, Cr, rM, a₆', C₂₀, δ₆, C₁₈, bnp, aV0, aV1, B₃, εBF, RW₀, hact, hFc, hFJ, ha₆', hC₂₀, hδ₆, hC₁₈, hbnp,
+    hB₃, haV1, hεBF, hData, hrM, hrMG, H⟩ := exists_fluctStep G hG hGc hconn hsimple R₀ h49 P₀ hP₀ hh hPG
+    ρ hρ₆ hρC hρδ hρt hρs hPol βd hβ0 hβb cJ hcJ
   obtain ⟨mc, Rc, a₆c, c₀, ac, ha₆c, hc₀, hac, H₄⟩ := H₄ hB₃ hData hrM hrMG
   have hB₃0 : 0 < B₃ := zero_lt_one.trans_le hB₃
   have ha₆ : 0 < min a₆' (min a₆c a₆β) := lt_min ha₆' (lt_min ha₆c ha₆β)
   have hb : 0 < bnp / C₁₈ := div_pos hbnp hC₁₈
-  refine ⟨F, cA, CA, ρ, min a₆' (min a₆c a₆β), bnp / C₁₈, C₁₈, aV0, aV1, B₃, εBF, RW₀, ha₆, hb, hC₁₈, haV1, hB₃, hεBF, hData,
+  refine ⟨F, cA, CA, min a₆' (min a₆c a₆β), bnp / C₁₈, C₁₈, aV0, aV1, B₃, εBF, RW₀, ha₆, hb, hC₁₈, haV1, hB₃, hεBF, hData,
     fun RW hRW => ?_⟩
   obtain ⟨mw₀, H⟩ := H RW hRW
   refine ⟨mw₀, fun mw hmw => ?_⟩
