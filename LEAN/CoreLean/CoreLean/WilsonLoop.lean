@@ -573,6 +573,7 @@ public import CoreLean.WilsonLoop.Core.ExplicitStep
 public import CoreLean.WilsonLoop.Core.ExponentIntegral
 public import CoreLean.WilsonLoop.Core.ExponentParts
 public import CoreLean.WilsonLoop.Core.ExponentSplitting
+public import CoreLean.WilsonLoop.Core.FaceLift
 public import CoreLean.WilsonLoop.Core.FaceSpread
 public import CoreLean.WilsonLoop.Core.FaceStencil
 public import CoreLean.WilsonLoop.Core.FamilyInsertions
