@@ -1,0 +1,537 @@
+module
+
+public import CoreLean.WilsonLoop.Core.ConeAveragesCongr
+public import CoreLean.WilsonLoop.Core.UnitAverageTrivial
+public import CoreLean.RelativeAverageLevels
+public import CoreLean.RetainedUnitPairs
+public import CoreLean.UnitLatticeIVUnit
+
+/-!
+# The lift of a datum on one bond to the face between its blocks
+
+Let `c = (y, y + L e_μ)`, `L = 2h + 1`, be a bond of a block lattice and `V` a configuration of
+the fine lattice.  The construction of `I_c` in `def:chain-fields` (Core) lifts a matrix `Z`
+given at `c` to the form `𝓛⁰Z` which is `L Ad_{V(y, x)}⁻¹ Z` on the bonds `(x, x + e_μ)` of the
+face, those which join the blocks `B(c_-)` and `B(c_+)`, and `0` elsewhere, and corrects it by the
+inverse of `Q(V)𝓛⁰`, an endomorphism of the matrices near the identity: `𝓛 = 𝓛⁰(Q𝓛⁰)⁻¹`.
+
+A form carried by the face has no bond inside a block, so that the linear parts `Λ(V)` of the site
+factors at `c_-` and `c_+` vanish on it; hence `Q(V)` and `Q^{pl}(V)` agree on it
+(`two_linear_parts`), and `Q(V)𝓛Z = Z`.
+
+## Main definitions
+
+* `CoreLean.RelativeAverage.CarriedByFace`: the forms which vanish off the bonds of the face.
+* `CoreLean.RelativeAverage.faceLift₀`, `CoreLean.RelativeAverage.faceMean`,
+  `CoreLean.RelativeAverage.faceLift`: the maps `𝓛⁰`, `Q^{pl}𝓛⁰` and `𝓛`.
+
+## Main statements
+
+* `CoreLean.RelativeAverage.Lam_eq_zero`: `Λ(V)(y)` reads a form on the bonds of the block of `y`
+  only.
+* `CoreLean.RelativeAverage.TsumL_eq_of_carriedByFace`: the line sums of a form carried by the
+  face: each of the `L⁴` lines crosses the face once.
+* `CoreLean.RelativeAverage.Qlin_faceLift`: `Q(V)𝓛Z = Z` where `Q^{pl}(V)𝓛⁰` is invertible.
+* `CoreLean.RelativeAverage.norm_faceMean_UX_sub_le`: `Q^{pl}(V)𝓛⁰` is within `1/2` of the
+  identity for `V = e^{iX}` with `X` small.
+* `CoreLean.RelativeAverage.exists_isUnit_faceMean`: it is invertible for a unitary field with
+  small plaquettes on the two blocks.
+* `CoreLean.RelativeAverage.exists_Qlin_faceLift_eq`: **`Q(V)𝓛Z = Z`** for such a field.
+
+## Implementation notes
+
+* At `V = 1` the lift is the face spread `MultiscaleAverages.spreadStep` of `Core/FaceSpread.lean`,
+  there for all bonds of a block lattice at once.
+* The inverse is `Ring.inverse` of the ring of endomorphisms, `0` where `Q^{pl}(V)𝓛⁰` is not
+  invertible, so that `𝓛` is defined for all fields.
+* Near the trivial field the estimate is upstream's (`RetainedUnit.LQt_lipschitz`); a field with
+  small plaquettes is brought there by the axial gauge of the two blocks (`reduce_box_supp`), under
+  which `Q^{pl}(V)𝓛⁰` is covariant (`faceMean_gauge`).
+
+## References
+
+* Core, `def:chain-fields`, `def:relative-average`, `prop:relative-average`(iii).
+-/
+
+@[expose] public section
+
+open Matrix
+
+open scoped Matrix.Norms.L2Operator
+
+noncomputable section
+
+namespace CoreLean
+
+namespace RelativeAverage
+
+open LatticePaths BlockPaths AxialReference RegularAverages AverageHolo AxialRegular RetainedUnit
+
+variable {N n : ℕ}
+
+local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
+local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
+
+variable [NeZero n] {y : Site n} {μ : Fin 4} {h : ℕ}
+
+/-! ### Forms carried by the face between two blocks -/
+
+/-- **The forms carried by the face** between the blocks of `c = (y, y + (2h + 1)e_μ)`: those which
+vanish off the bonds `(x, x + e_μ)` with `x ∈ B(c_-)` and `x + e_μ ∈ B(c_+)`. -/
+def CarriedByFace (y : Site n) (μ : Fin 4) (h : ℕ) (B : Form1 N n) : Prop :=
+  ∀ ν z, B ν z ≠ 0 → ν = μ ∧ Bm y h z ∧ Bp y h μ (z + unit n μ)
+
+/-- A form carried by the face vanishes on the bonds inside `B(c_-)`. -/
+theorem CarriedByFace.eq_zero_of_bm {B : Form1 N n} (hB : CarriedByFace y μ h B) {ν : Fin 4}
+    {z : Site n} (hz : Bm y h (z + unit n ν)) : B ν z = 0 := by
+  by_contra h0
+  obtain ⟨rfl, -, hp⟩ := hB ν z h0
+  exact disj hz hp
+
+/-- A form carried by the face vanishes on the bonds which start in `B(c_+)`. -/
+theorem CarriedByFace.eq_zero_of_bp {B : Form1 N n} (hB : CarriedByFace y μ h B) {ν : Fin 4}
+    {z : Site n} (hz : Bp y h μ z) : B ν z = 0 := by
+  by_contra h0
+  exact disj (hB ν z h0).2.1 hz
+
+/-- **`Λ(V)(y)` reads a form on the bonds of the block of `y` only** (Core, `eq:site-factor`): the
+transports of `e^{itB}V` from `y` are those of `V` for a form `B` which vanishes there
+(`trans_local`), so that the site factor is `1` along the line `tB`. -/
+theorem Lam_eq_zero (hn : 4 * h + 2 ≤ n) (V : Config N n) {B : Form1 N n}
+    (hB : ∀ ν z, Bm y h z → Bm y h (z + unit n ν) → B ν z = 0) : Lam V y h B = 0 := by
+  set f : Form1 N n → Mat :=
+    fun B ↦ (1 / Complex.I : ℂ) • LogM ((siteFactor V B y h : GLN) : Mat) with hf
+  change fderiv ℂ f 0 B = 0
+  by_cases hd : DifferentiableAt ℂ f 0
+  · have hc : f ∘ (fun t : ℂ ↦ t • B) = fun _ ↦ f 0 := by
+      funext t
+      simp only [hf, Function.comp_apply]
+      rw [siteFactor_local hn (V' := V) (B' := 0) fun ν z hz hz' ↦ ⟨rfl, by simp [hB ν z hz hz']⟩]
+    have hl : HasDerivAt (fun t : ℂ ↦ t • B) B 0 := by
+      simpa using (hasDerivAt_id (0 : ℂ)).smul_const B
+    have h1 := HasFDerivAt.comp_hasDerivAt (0 : ℂ) (f := fun t : ℂ ↦ t • B)
+      (by simpa using hd.hasFDerivAt) hl
+    rw [hc] at h1
+    exact h1.unique (hasDerivAt_const _ _)
+  · rw [fderiv_zero_of_not_differentiableAt hd]
+    rfl
+
+/-- The linear parts of the site factors at both ends of `c` vanish on the forms carried by the
+face. -/
+theorem CarriedByFace.Lam_eq_zero (hn : 4 * h + 2 ≤ n) (V : Config N n) {B : Form1 N n}
+    (hB : CarriedByFace y μ h B) : Lam V y h B = 0 ∧ Lam V (cPlus y μ h) h B = 0 :=
+  ⟨RelativeAverage.Lam_eq_zero hn V fun _ _ _ hz' ↦ hB.eq_zero_of_bm hz',
+    RelativeAverage.Lam_eq_zero hn V fun _ _ hz _ ↦ hB.eq_zero_of_bp (bp_of_bm_plus hn hz)⟩
+
+/-- **`Q = Q^{pl}` on the forms carried by the face** (Core, `prop:relative-average`(iii)). -/
+theorem CarriedByFace.Qlin_eq_Qpl (hn : 4 * h + 2 ≤ n) {V : Config N n} (hg : GoodAt V y h)
+    (hg' : GoodAt V (cPlus y μ h) h) (hl : LoopsGood V y μ h) {B : Form1 N n}
+    (hB : CarriedByFace y μ h B) : Qlin V y μ h B = Qpl V y μ h B := by
+  have h0 := hB.Lam_eq_zero hn V
+  rw [two_linear_parts hg hg' hl, _root_.sub_apply, _root_.smul_apply, _root_.sub_apply,
+    ContinuousLinearMap.comp_apply, h0.1, h0.2, map_zero, sub_zero, smul_zero, sub_zero]
+
+/-! ### The line sums of a form carried by the face -/
+
+/-- The last point of the block `B(c_-)` on the line through `x` in the direction `μ`. -/
+def crossPt (μ : Fin 4) (x : Pts h) : Pts h :=
+  Function.update x μ ⟨2 * h, by omega⟩
+
+theorem offP_crossPt (μ : Fin 4) (x : Pts h) :
+    offP h (crossPt μ x) = offP h x + Pi.single μ ((2 * h - (x μ : ℕ) : ℕ) : ℤ) := by
+  funext σ
+  have hx := (x μ).isLt
+  by_cases hσ : σ = μ
+  · subst hσ
+    simp only [offP, crossPt, Function.update_self, Pi.add_apply, Pi.single_eq_same]
+    omega
+  · simp [offP, crossPt, hσ]
+
+/-- **Each line crosses the face once** (Core, `def:average`): for a form `B` carried by the face,
+`TsumL B` is the mean over the `L⁴` points `x` of the block of the values of `B` at the bond where
+the line `[x, x + L e_μ]` crosses the face. -/
+theorem TsumL_eq_of_carriedByFace (hn : 4 * h + 2 ≤ n) {B : Form1 N n}
+    (hB : CarriedByFace y μ h B) : TsumL y μ h B =
+      (((2 * h + 1 : ℕ) : ℂ) ^ 4)⁻¹ • ∑ x : Pts h, B μ (ofs y (offP h (crossPt μ x))) := by
+  simp only [TsumL, _root_.smul_apply, FunLike.coe_sum, Finset.sum_apply]
+  congr 1
+  refine Finset.sum_congr rfl fun x _ ↦ ?_
+  have hx := (x μ).isLt
+  rw [segZ_nat, BsumL_seg_true, _root_.sum_apply,
+    Finset.sum_eq_single_of_mem (2 * h - (x μ : ℕ)) (Finset.mem_range.2 (by omega))]
+  · rw [evalL_apply, offP_crossPt, ofs_add_single, natCast_zsmul]
+  · intro j hj hne
+    have hj := Finset.mem_range.1 hj
+    rw [evalL_apply, ← natCast_zsmul, ← ofs_add_single]
+    have hin := offP_inM h x
+    rcases lt_or_gt_of_ne hne with hlt | hgt
+    · refine hB.eq_zero_of_bm ?_
+      rw [← one_zsmul (unit n μ), ← ofs_add_single]
+      refine bm_ofs hn fun σ ↦ ?_
+      have := hin σ
+      by_cases hσ : σ = μ
+      · subst hσ
+        simp only [offP, Pi.add_apply, Pi.single_eq_same] at this ⊢
+        omega
+      · simpa [Pi.single_eq_of_ne hσ] using this
+    · refine hB.eq_zero_of_bp (bp_ofs hn fun σ ↦ ⟨fun hσ ↦ ?_, fun hσ ↦ ?_⟩)
+      · simpa [Pi.single_eq_of_ne hσ] using hin σ
+      · subst hσ
+        simp only [offP, Pi.add_apply, Pi.single_eq_same]
+        omega
+
+/-- **`L Q^{pl}(1)` is the line sum on the forms carried by the face** (Core,
+`prop:relative-average`(v)). -/
+theorem CarriedByFace.Qpl_oneC (hn : 4 * h + 2 ≤ n) {B : Form1 N n} (hB : CarriedByFace y μ h B) :
+    ((2 * h + 1 : ℕ) : ℂ) • Qpl (oneC (N := N)) y μ h B = TsumL y μ h B := by
+  have h₁ : siteL (N := N) y h B = 0 := by
+    have h0 := siteL_ofs_eq_zero (N := N) y 0 (S := {z | Bm y h z}) (B := B)
+      (fun v hv ↦ by rw [zero_add]; exact bm_ofs hn hv) fun ρ z _ hz' ↦ hB.eq_zero_of_bm hz'
+    rwa [ofs_zero] at h0
+  have h₂ : siteL (N := N) (cPlus y μ h) h B = 0 :=
+    siteL_ofs_eq_zero y _ (S := {z | Bp y h μ z}) (fun v hv ↦ bp_ofs hn (inP_shift hv))
+      fun ρ z hz _ ↦ hB.eq_zero_of_bp hz
+  rw [Qpl_eq_smul_fderiv, (hasFDerivAt_unitLog_oneC y μ h).fderiv, _root_.smul_apply, smul_smul,
+    mul_inv_cancel₀ (Nat.cast_ne_zero.2 (by omega)), one_smul, _root_.add_apply,
+    _root_.sub_apply, h₁, h₂, sub_zero, zero_add]
+
+/-! ### The lift -/
+
+/-- **The lift `𝓛⁰`** of a datum on the bond `c = (y, y + L e_μ)`, `L = 2h + 1` (Core,
+`def:chain-fields`): `𝓛⁰Z` is `L Ad_{V(y, x)}⁻¹ Z` on the bonds `(x, x + e_μ)` of the face between
+the two blocks of `c`, `x ∈ B(y)`, and `0` elsewhere. -/
+def faceLift₀ (V : Config N n) (y : Site n) (μ : Fin 4) (h : ℕ) : Mat →ₗ[ℂ] Form1 N n :=
+  ∑ x : Pts h with offP h x μ = h, ((2 * h + 1 : ℕ) : ℂ) •
+    (Form1.single (μ, ofs y (offP h x))).toLinearMap ∘ₗ (AdL (trans V y h x)⁻¹).toLinearMap
+
+/-- **`Q^{pl}(V)𝓛⁰`** on one face, an endomorphism of the matrices. -/
+def faceMean (V : Config N n) (y : Site n) (μ : Fin 4) (h : ℕ) : Module.End ℂ Mat :=
+  (Qpl V y μ h).toLinearMap ∘ₗ faceLift₀ V y μ h
+
+/-- **The lift `𝓛 = 𝓛⁰(Q𝓛⁰)⁻¹`** of a datum on the bond `c = (y, y + L e_μ)` (Core,
+`def:chain-fields`), with the inverse `0` where `Q^{pl}(V)𝓛⁰` is not invertible. -/
+def faceLift (V : Config N n) (y : Site n) (μ : Fin 4) (h : ℕ) : Mat →ₗ[ℂ] Form1 N n :=
+  faceLift₀ V y μ h ∘ₗ Ring.inverse (faceMean V y μ h)
+
+omit [NeZero n] in
+/-- The values of `𝓛⁰Z`: at most one term of the sum is not `0` (`faceLift₀_apply_ofs`). -/
+theorem faceLift₀_apply (V : Config N n) (y : Site n) (μ : Fin 4) (h : ℕ) (Z : Mat) (ν : Fin 4)
+    (z : Site n) : faceLift₀ V y μ h Z ν z = ∑ x : Pts h with offP h x μ = h,
+      if (ν, z) = (μ, ofs y (offP h x)) then
+        ((2 * h + 1 : ℕ) : ℂ) • Ad (trans V y h x)⁻¹ Z else 0 := by
+  simp only [faceLift₀, LinearMap.sum_apply, Finset.sum_apply]
+  refine Finset.sum_congr rfl fun x _ ↦ ?_
+  simp only [LinearMap.smul_apply, LinearMap.comp_apply, ContinuousLinearMap.coe_coe, AdL_apply,
+    Pi.smul_apply, Form1.single_apply]
+  split_ifs <;> simp
+
+/-- The points of the block are determined by their sites. -/
+theorem ofs_offP_injective (hn : 4 * h + 2 ≤ n) (y : Site n) :
+    Function.Injective fun x : Pts h ↦ ofs y (offP h x) := fun x x' e ↦ by
+  have e' := ofs_inj_lt y e fun σ ↦ by
+    have h1 := offP_inM h x σ
+    have h2 := offP_inM h x' σ
+    rw [abs_lt]
+    constructor <;> omega
+  funext σ
+  have := congrFun e' σ
+  simp only [offP] at this
+  ext
+  omega
+
+/-- The value of `𝓛⁰Z` at the bonds of the face. -/
+theorem faceLift₀_apply_ofs (hn : 4 * h + 2 ≤ n) (V : Config N n) (y : Site n) (Z : Mat)
+    {x : Pts h} (hx : offP h x μ = h) : faceLift₀ V y μ h Z μ (ofs y (offP h x)) =
+      ((2 * h + 1 : ℕ) : ℂ) • Ad (trans V y h x)⁻¹ Z := by
+  rw [faceLift₀_apply, Finset.sum_eq_single_of_mem x (by simpa using hx)]
+  · simp
+  · intro x' _ hne
+    rw [ite_eq_right]
+    exact fun e ↦ hne (ofs_offP_injective hn y (Prod.mk.inj e).2.symm)
+
+omit [NeZero n] in
+/-- `𝓛⁰Z` vanishes off the bonds `(x, x + e_μ)`, `x` in the last layer of the block. -/
+theorem exists_of_faceLift₀_apply_ne_zero {V : Config N n} {Z : Mat} {ν : Fin 4} {z : Site n}
+    (hz : faceLift₀ V y μ h Z ν z ≠ 0) :
+    ∃ x : Pts h, offP h x μ = h ∧ ν = μ ∧ z = ofs y (offP h x) := by
+  rw [faceLift₀_apply] at hz
+  obtain ⟨x, hx, hne⟩ := Finset.exists_ne_zero_of_sum_ne_zero hz
+  exact ⟨x, by simpa using hx, Prod.mk.inj (by_contra fun e ↦ hne (ite_eq_right e))⟩
+
+/-- `𝓛⁰Z` is carried by the face. -/
+theorem carriedByFace_faceLift₀ (hn : 4 * h + 2 ≤ n) (V : Config N n) (y : Site n) (μ : Fin 4)
+    (Z : Mat) : CarriedByFace y μ h (faceLift₀ V y μ h Z) := fun ν z hz ↦ by
+  obtain ⟨x, hx, rfl, rfl⟩ := exists_of_faceLift₀_apply_ne_zero hz
+  have hin := offP_inM h x
+  refine ⟨rfl, bm_ofs hn hin, ?_⟩
+  rw [← one_zsmul (unit n _), ← ofs_add_single]
+  refine bp_ofs hn fun σ ↦ ⟨fun hσ ↦ ?_, fun hσ ↦ ?_⟩
+  · simpa [Pi.single_eq_of_ne hσ] using hin σ
+  · subst hσ
+    simp only [Pi.add_apply, Pi.single_eq_same]
+    omega
+
+/-- `𝓛Z` is carried by the face. -/
+theorem carriedByFace_faceLift (hn : 4 * h + 2 ≤ n) (V : Config N n) (y : Site n) (μ : Fin 4)
+    (Z : Mat) : CarriedByFace y μ h (faceLift V y μ h Z) :=
+  carriedByFace_faceLift₀ hn V y μ _
+
+/-- The linear parts of the site factors vanish on the lift. -/
+theorem Lam_faceLift {V : Config N n} (hn : 4 * h + 2 ≤ n) (y : Site n) (μ : Fin 4) (Z : Mat) :
+    Lam V y h (faceLift V y μ h Z) = 0 ∧ Lam V (cPlus y μ h) h (faceLift V y μ h Z) = 0 :=
+  (carriedByFace_faceLift hn V y μ Z).Lam_eq_zero hn V
+
+/-- **`Q(V)𝓛Z = Z`** (Core, `def:chain-fields`), where `Q^{pl}(V)𝓛⁰` is invertible. -/
+theorem Qlin_faceLift {V : Config N n} (hn : 4 * h + 2 ≤ n) (hg : GoodAt V y h)
+    (hg' : GoodAt V (cPlus y μ h) h) (hl : LoopsGood V y μ h) (hu : IsUnit (faceMean V y μ h))
+    (Z : Mat) : Qlin V y μ h (faceLift V y μ h Z) = Z := by
+  rw [(carriedByFace_faceLift hn V y μ Z).Qlin_eq_Qpl hn hg hg' hl]
+  change (faceMean V y μ h * Ring.inverse (faceMean V y μ h)) Z = Z
+  rw [Ring.mul_inverse_cancel _ hu, one_apply_eq_self]
+
+/-! ### Locality and covariance -/
+
+/-- `Q^{pl}(V)𝓛⁰` reads `V` on the bonds of the two blocks only. -/
+theorem faceMean_congr (hn : 4 * h + 2 ≤ n) {V V' : Config N n}
+    (hVV : ∀ ν z, BondBc y h μ ν z → V ν z = V' ν z) : faceMean V y μ h = faceMean V' y μ h := by
+  have ht : trans V y h = trans V' y h :=
+    funext (trans_local hn fun ν z hz hz' ↦ hVV ν z ⟨.inl hz, .inl hz'⟩)
+  have hQ : Qpl V y μ h = Qpl V' y μ h := Qt_local hn hVV
+  simp only [faceMean, faceLift₀, ht, hQ]
+
+/-- **`Q^{pl}(V)𝓛⁰` is covariant** under the gauge transformations trivial at `c_-` for which the
+transports are. -/
+theorem faceMean_gauge (hn : 4 * h + 2 ≤ n) {V : Config N n} {u : Site n → GLN} (hu : u y = 1)
+    (ht : ∀ x, trans (V.gauge u) y h x = u y * trans V y h x * (u (ofs y (offP h x)))⁻¹) :
+    faceMean (V.gauge u) y μ h = faceMean V y μ h := by
+  ext1 Z
+  have e : faceLift₀ (V.gauge u) y μ h Z = AdF u (faceLift₀ V y μ h Z) := by
+    funext ν z
+    simp only [AdF, faceLift₀_apply]
+    change _ = AdL (u z) _
+    rw [map_sum]
+    refine Finset.sum_congr rfl fun x _ ↦ ?_
+    split_ifs with hz
+    · rw [(Prod.mk.inj hz).2, map_smul, AdL_apply, ht x, hu, ← Ad_mul]
+      simp
+    · exact (map_zero (AdL (u z))).symm
+  change Qpl (V.gauge u) y μ h _ = Qpl V y μ h _
+  rw [e]
+  refine (Qt_gauge hn V u y μ _).trans ?_
+  rw [hu, Ad_one]
+
+/-! ### Near the trivial field -/
+
+/-- **`Q^{pl}(V)𝓛⁰` near the trivial field**: it is within `1/2` of the identity for `V = e^{iX}`
+with `‖X‖ ≤ (64(256L)²)⁻¹`.  At `V = 1` it is the identity
+(`TsumL_eq_of_carriedByFace`); the transports of `e^{iX}` are within `1/100` of `1`, and
+`L Q^{pl}` is Lipschitz in `X` (`RetainedUnit.LQt_lipschitz`). -/
+theorem norm_faceMean_UX_sub_le (hn : 4 * h + 2 ≤ n) (y : Site n) (μ : Fin 4) {X : Form1 N n}
+    (hX : ‖X‖ ≤ 1 / (64 * (256 * Lr h) ^ 2)) (Z : Mat) :
+    ‖faceMean (UX (N := N) X) y μ h Z - Z‖ ≤ 1 / 2 * ‖Z‖ := by
+  have hL1 : (1 : ℝ) ≤ Lr h := by exact_mod_cast (by omega : 1 ≤ 2 * h + 1)
+  have hL := Lr_pos h
+  have hLh : 4 * (h : ℝ) ≤ 2 * Lr h := by
+    have : Lr h = 2 * h + 1 := by simp [Lr]
+    linarith
+  have hZ := norm_nonneg Z
+  have hX0 := norm_nonneg X
+  have hXL : ‖X‖ * (64 * (256 * Lr h) ^ 2) ≤ 1 := (le_div_iff₀ (by positivity)).1 hX
+  have hXL1 : ‖X‖ * Lr h * 4194304 ≤ 1 := by nlinarith [mul_nonneg hX0 hL.le]
+  -- the transports of `e^{iX}` are near `1`
+  have hW : (W2 X 0 : Config N n) = UX X := RelativeAverage.moveC_zero _
+  have hT : ∀ x : Pts h, ‖Ad (trans (UX (N := N) X) y h x)⁻¹ Z - Z‖ ≤ 1 / 20 * ‖Z‖ := fun x ↦ by
+    have hs : 4 * h * (‖X‖ + ‖(0 : Form1 N n)‖) ≤ 1 / 4096 := by
+      rw [norm_zero, add_zero]
+      nlinarith
+    have h1 := trans_W2_near y h x X 0 hs
+    rw [hW] at h1
+    set T : GLN := trans (UX (N := N) X) y h x
+    have hi := norm_inv_le T (by linarith)
+    have hT1 : ‖(T : Mat)‖ ≤ 101 / 100 := by
+      calc ‖(T : Mat)‖ = ‖((T : Mat) - 1) + 1‖ := by rw [sub_add_cancel]
+        _ ≤ 1 / 100 + 1 := (norm_add_le _ _).trans (add_le_add h1 opNorm_one_le)
+        _ = 101 / 100 := by norm_num
+    have hi1 : ‖((T⁻¹ : GLN) : Mat)‖ ≤ 100 / 99 := by
+      nlinarith [norm_nonneg ((T⁻¹ : GLN) : Mat)]
+    have hi2 : ‖((T⁻¹ : GLN) : Mat) - 1‖ ≤ 1 / 99 := by
+      have e : ((T⁻¹ : GLN) : Mat) - 1 = -(((T⁻¹ : GLN) : Mat) * ((T : Mat) - 1)) := by
+        rw [mul_sub, ← Units.val_mul, inv_mul_cancel, Units.val_one, mul_one, neg_sub]
+      rw [e, norm_neg]
+      calc _ ≤ ‖((T⁻¹ : GLN) : Mat)‖ * ‖(T : Mat) - 1‖ := norm_mul_le _ _
+        _ ≤ 100 / 99 * (1 / 100) := by gcongr
+        _ = 1 / 99 := by norm_num
+    refine (norm_Ad_sub_le _ _).trans ?_
+    rw [inv_inv]
+    calc _ ≤ 2 * (1 / 99) * ‖Z‖ * (101 / 100) := by gcongr
+      _ ≤ 1 / 20 * ‖Z‖ := by nlinarith
+  set B := faceLift₀ (UX (N := N) X) y μ h Z with hBdef
+  have hBf : CarriedByFace y μ h B := carriedByFace_faceLift₀ hn _ y μ Z
+  have hB : ‖B‖ ≤ 2 * Lr h * ‖Z‖ := by
+    refine (pi_norm_le_iff_of_nonneg (by positivity)).2 fun ν ↦
+      (pi_norm_le_iff_of_nonneg (by positivity)).2 fun z ↦ ?_
+    by_cases hz : B ν z = 0
+    · rw [hz, norm_zero]
+      positivity
+    obtain ⟨x, hx, rfl, rfl⟩ := exists_of_faceLift₀_apply_ne_zero hz
+    rw [hBdef, faceLift₀_apply_ofs hn _ y Z hx, norm_smul, Complex.norm_natCast, mul_right_comm,
+      mul_comm _ (Lr h)]
+    refine mul_le_mul_of_nonneg_left ?_ hL.le
+    linarith [norm_le_norm_add_norm_sub' (Ad (trans (UX (N := N) X) y h x)⁻¹ Z) Z, hT x]
+  have h1 := LQt_lipschitz y μ h X (by
+    rw [le_div_iff₀ (by positivity)]; nlinarith) B
+  have h2 : ‖((2 * h + 1 : ℕ) : ℂ) • Qt (oneC (N := N)) y μ h B - ((2 * h + 1 : ℕ) : ℂ) • Z‖ ≤
+      Lr h * (1 / 20 * ‖Z‖) := by
+    have hc : ((2 * h + 1 : ℕ) : ℂ) ≠ 0 := Nat.cast_ne_zero.2 (by omega)
+    have e : ((2 * h + 1 : ℕ) : ℂ) • Z = (((2 * h + 1 : ℕ) : ℂ) ^ 4)⁻¹ •
+        ∑ _x : Pts h, ((2 * h + 1 : ℕ) : ℂ) • Z := by
+      have hk : ((Fintype.card (Pts h) : ℕ) : ℂ) = ((2 * h + 1 : ℕ) : ℂ) ^ 4 := by simp [Pts]
+      rw [Finset.sum_const, Finset.card_univ, ← Nat.cast_smul_eq_nsmul ℂ, smul_smul, hk,
+        inv_mul_cancel₀ (pow_ne_zero _ hc), one_smul]
+    have hx : ∀ x : Pts h, offP h (crossPt μ x) μ = h := fun x ↦ by
+      simp only [offP, crossPt, Function.update_self]
+      omega
+    rw [hBf.Qpl_oneC hn, TsumL_eq_of_carriedByFace hn hBf, e, ← smul_sub, ← Finset.sum_sub_distrib,
+      norm_smul, norm_inv, norm_pow, Complex.norm_natCast, inv_mul_le_iff₀ (by positivity)]
+    refine (norm_sum_le_of_le _ (n := fun _ ↦ Lr h * (1 / 20 * ‖Z‖)) fun x _ ↦ ?_).trans_eq ?_
+    · rw [hBdef, faceLift₀_apply_ofs hn _ y Z (hx x), ← smul_sub, norm_smul, Complex.norm_natCast]
+      exact mul_le_mul_of_nonneg_left (hT _) hL.le
+    · simp [Pts]
+  have h3 : ‖((2 * h + 1 : ℕ) : ℂ) • (faceMean (UX (N := N) X) y μ h Z - Z)‖ ≤
+      Lr h * (1 / 2 * ‖Z‖) := by
+    rw [smul_sub]
+    refine (norm_sub_le_norm_sub_add_norm_sub _ _ _).trans ((add_le_add h1 h2).trans ?_)
+    have h4 : 8 * (256 * Lr h) ^ 2 * ‖X‖ * ‖B‖ ≤ 1 / 8 * (2 * Lr h * ‖Z‖) :=
+      mul_le_mul (by linarith) hB (norm_nonneg _) (by norm_num)
+    nlinarith [mul_nonneg hL.le hZ]
+  rwa [norm_smul, Complex.norm_natCast, mul_le_mul_iff_right₀ hL] at h3
+
+/-- **`Q^{pl}(V)𝓛⁰` is invertible for a field with small plaquettes** (Core, `def:chain-fields`):
+for a unitary field whose plaquettes on the two blocks of the bond are at most `ε`, with `ε`
+depending on `N` and `h` only. -/
+theorem exists_isUnit_faceMean (N h : ℕ) : ∃ ε > 0, ∀ {n : ℕ} [NeZero n] (V : Config N n),
+    V.IsGaugeField → 4 * h + 4 ≤ n → ∀ (y : Site n) (μ : Fin 4),
+      (∀ μ' ν' z, PlaqIn (boxR y (loD h) (hiD h μ μ)) μ' ν' z →
+        hs ((plaq V μ' ν' z : Matrix (Fin N) (Fin N) ℂ) - 1) ≤ ε) →
+      IsUnit (faceMean V y μ h) := by
+  have hL := Lr_pos h
+  have hK := four_le_redK N h
+  have hL1 : (1 : ℝ) ≤ Lr h := by exact_mod_cast (by omega : 1 ≤ 2 * h + 1)
+  have hLh : 4 * (h : ℝ) ≤ 2 * Lr h := by
+    have : Lr h = 2 * h + 1 := by simp [Lr]
+    linarith
+  refine ⟨1 / (redK N h * (64 * (256 * Lr h) ^ 2)), by positivity,
+    fun {n} _ V hV hn y μ hP ↦ ?_⟩
+  classical
+  set ε := 1 / (redK N h * (64 * (256 * Lr h) ^ 2)) with hε
+  have hε0 : 0 ≤ ε := by positivity
+  have hε8 : ε ≤ 1 / (8 * redK N h) := by
+    refine one_div_le_one_div_of_le (by positivity) ?_
+    rw [mul_comm 8]
+    refine mul_le_mul_of_nonneg_left ?_ (by linarith)
+    nlinarith
+  have hn2 : 4 * h + 2 ≤ n := by omega
+  -- the axial gauge of the two blocks
+  obtain ⟨X, hX, -, hag, -, -⟩ := reduce_box_supp hV hn y μ hε0 hε0 le_rfl le_rfl hε8 hP
+    (0 : Form1 N n) fun _ _ _ ↦ by simpa using hε0
+  rw [RelativeAverage.moveC_zero] at hag
+  have hX' : ‖X‖ ≤ 1 / (64 * (256 * Lr h) ^ 2) := by
+    refine hX.trans_eq ?_
+    rw [hε]
+    field_simp
+  have hu := uG_base V hn y
+  have hexp : ∀ x i, ‖expsG V y h x i‖ ≤ 1 / 1024 := fun x i ↦ by
+    have h1 : expsG (V.gauge (uG V y h)) y h x i = expsG V y h x i := by
+      simp only [expsG_gauge, hu, Ad_one]
+    have h2 : expsG (V.gauge (uG V y h)) y h x = expsG (W2 X 0) y h x :=
+      expsG_local hn2 (fun ν z hz hz' ↦ by
+        rw [hag ν z ⟨.inl hz, .inl hz'⟩]
+        exact congrFun (congrFun (RelativeAverage.moveC_zero (UX X)).symm ν) z) x
+    rw [← h1, h2]
+    refine expsG_W2_le' y h x X 0 ?_ i
+    have := (le_div_iff₀ (by positivity)).1 hX'
+    rw [norm_zero, add_zero]
+    nlinarith [mul_nonneg (norm_nonneg X) hL.le, norm_nonneg X]
+  have e : faceMean V y μ h = faceMean (UX X) y μ h := by
+    rw [← faceMean_gauge hn2 hu fun x ↦ trans_gauge V _ y h x (fun Z ↦ ?_) (hexp x)]
+    · exact faceMean_congr hn2 hag
+    · rw [hu, Ad_one]
+      linarith [norm_nonneg Z]
+  rw [e, LinearMap.isUnit_iff_ker_eq_bot, LinearMap.ker_eq_bot']
+  intro Z hZ
+  have h1 := norm_faceMean_UX_sub_le hn2 y μ hX' Z
+  rw [hZ, zero_sub, norm_neg] at h1
+  exact norm_le_zero_iff.1 (by linarith [norm_nonneg Z])
+
+/-- The sites of the box of a bond lie in one of its two blocks. -/
+theorem bm_or_bp_of_mem_boxR (hn : 4 * h + 2 ≤ n) {z : Site n}
+    (hz : z ∈ boxR y (loD h) (hiD h μ μ)) : Bm y h z ∨ Bp y h μ z := by
+  obtain ⟨m, hm, rfl⟩ := hz
+  have hm' : ∀ σ, -(h : ℤ) ≤ m σ ∧ m σ ≤ if σ = μ then 3 * (h : ℤ) + 1 else h := fun σ ↦ by
+    simpa only [loD, hiD, or_self] using hm σ
+  have hμ := hm' μ
+  rw [ite_eq_left rfl] at hμ
+  rcases le_or_gt (m μ) h with h1 | h1
+  · refine .inl (bm_ofs hn fun σ ↦ ?_)
+    by_cases hσ : σ = μ
+    · exact hσ ▸ ⟨hμ.1, h1⟩
+    · simpa only [hσ, ite_false] using hm' σ
+  · refine .inr (bp_ofs hn fun σ ↦ ⟨fun hσ ↦ ?_, fun hσ ↦ hσ ▸ ⟨h1, hμ.2⟩⟩)
+    simpa only [hσ, ite_false] using hm' σ
+
+/-- **`Q(V)𝓛Z = Z` for a field with small plaquettes** (Core, `def:chain-fields`): for a field which
+is unitary, with plaquettes at most `ε`, on the two blocks of the bond, where `ε` depends on `N` and
+`h` only.  Elsewhere the field is arbitrary, as neither side reads it there. -/
+theorem exists_Qlin_faceLift_eq (N h : ℕ) : ∃ ε > 0, ∀ {n : ℕ} [NeZero n] (V : Config N n),
+    4 * h + 4 ≤ n → ∀ (y : Site n) (μ : Fin 4),
+      (∀ ν z, BoxBond y h μ ν z →
+        (V ν z : Matrix (Fin N) (Fin N) ℂ) ∈ unitaryGroup (Fin N) ℂ) →
+      (∀ μ' ν' z, PlaqIn (boxR y (loD h) (hiD h μ μ)) μ' ν' z →
+        hs ((plaq V μ' ν' z : Matrix (Fin N) (Fin N) ℂ) - 1) ≤ ε) →
+      ∀ Z, Qlin V y μ h (faceLift V y μ h Z) = Z := by
+  classical
+  obtain ⟨ε₀, hε₀, h₀⟩ := exists_isUnit_faceMean N h
+  choose c hc hgood using core_good (N := N) h
+  refine ⟨min ε₀ (Finset.univ.inf' Finset.univ_nonempty c),
+    lt_min hε₀ ((Finset.lt_inf'_iff _).2 fun μ _ ↦ hc μ), fun {n} _ V hn y μ hV hP Z ↦ ?_⟩
+  have hn2 : 4 * h + 2 ≤ n := by omega
+  -- the field which is `V` on the bonds of the two blocks and `1` elsewhere
+  obtain ⟨W, hVW, hW1⟩ : ∃ W : Config N n, (∀ ν z, BoxBond y h μ ν z → W ν z = V ν z) ∧
+      ∀ ν z, ¬ BoxBond y h μ ν z → W ν z = 1 :=
+    ⟨fun ν z ↦ if BoxBond y h μ ν z then V ν z else 1, fun _ _ hz ↦ ite_eq_left hz,
+      fun _ _ hz ↦ ite_eq_right hz⟩
+  have hW : W.IsGaugeField := fun ν z ↦ by
+    by_cases hz : BoxBond y h μ ν z
+    · rw [hVW ν z hz]
+      exact hV ν z hz
+    · rw [hW1 ν z hz, Units.val_one]
+      exact one_mem _
+  have hPW : ∀ μ' ν' z, PlaqIn (boxR y (loD h) (hiD h μ μ)) μ' ν' z →
+      hs ((plaq W μ' ν' z : Matrix (Fin N) (Fin N) ℂ) - 1) ≤
+        min ε₀ (Finset.univ.inf' Finset.univ_nonempty c) := fun μ' ν' z hz ↦ by
+    have h0 := bm_or_bp_of_mem_boxR hn2 hz.1
+    have h1 := bm_or_bp_of_mem_boxR hn2 hz.2.1
+    have h2 := bm_or_bp_of_mem_boxR hn2 hz.2.2.1
+    have h3 := bm_or_bp_of_mem_boxR hn2 hz.2.2.2
+    have h3' := h3
+    rw [add_right_comm] at h3'
+    have e : plaq W μ' ν' z = plaq V μ' ν' z := by
+      rw [plaq_eq, plaq_eq, hVW _ _ ⟨h0, h1⟩, hVW _ _ ⟨h1, h3⟩, hVW _ _ ⟨h2, h3'⟩,
+        hVW _ _ ⟨h0, h2⟩]
+    rw [e]
+    exact hP μ' ν' z hz
+  obtain ⟨hg, hg', hl, -⟩ := hgood μ W hW hn y (c μ) 0 (hc μ).le le_rfl le_rfl (hc μ).le
+    (fun μ' ν' z hz ↦ (hPW μ' ν' z hz).trans ((min_le_right _ _).trans
+      (Finset.inf'_le _ (Finset.mem_univ μ)))) 0 fun _ _ _ ↦ by simp
+  rw [RelativeAverage.moveC_zero] at hg hg' hl
+  have hu := h₀ W hW hn y μ fun μ' ν' z hz ↦ (hPW μ' ν' z hz).trans (min_le_left _ _)
+  have hlift : faceLift V y μ h = faceLift W y μ h := by
+    have ht : trans V y h = trans W y h :=
+      funext (trans_local hn2 fun ν z hz hz' ↦ (hVW ν z ⟨.inl hz, .inl hz'⟩).symm)
+    simp only [faceLift, faceMean_congr hn2 fun ν z hz ↦ (hVW ν z hz).symm, faceLift₀, ht]
+  rw [Qlin_congr hn2 (fun ν z hz ↦ (hVW ν z hz).symm) fun _ _ _ ↦ rfl, hlift]
+  exact Qlin_faceLift hn2 hg hg' hl hu Z
+
+end RelativeAverage
+
+end CoreLean
