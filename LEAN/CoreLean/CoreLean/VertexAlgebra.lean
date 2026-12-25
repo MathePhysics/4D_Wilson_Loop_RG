@@ -218,25 +218,21 @@ lemma norm_brk_le' (X Y : Mat) : ‖brk X Y‖ ≤ 2 * ‖X‖ * ‖Y‖ := by
     _ ≤ ‖X‖ * ‖Y‖ + ‖Y‖ * ‖X‖ := add_le_add (norm_mul_le _ _) (norm_mul_le _ _)
     _ = 2 * ‖X‖ * ‖Y‖ := by ring
 
-/-- `‖ηD^*_νf(x)‖ ≤ 2‖f(x - ηe_ν)‖ + ‖f(x)‖` when the transport doubles the norm at most. -/
+omit [NeZero n] in
+/-- `‖ηD^*_νf(x)‖ ≤ 2‖f(x - ηe_ν)‖ + ‖f(x)‖` when the transport doubles the norm at most: the case
+`C = 2` of `norm_mul_norm_Dbw_le_of_norm_Ad_le`. -/
 lemma norm_a_dbw_le (ha : a ≠ 0) (U : Config N n) (ν : Fin 4) (x : Site n) (f : Form0 N n)
     (hV : ∀ Z : Mat, ‖Ad (U.val ⟨x, ν, false⟩) Z‖ ≤ 2 * ‖Z‖) :
-    ‖a‖ * ‖Dbw a U ν f x‖ ≤ 2 * ‖f (x - unit n ν)‖ + ‖f x‖ := by
-  have h := norm_dbw_le a U ν x f hV
-  have hη : 0 < ‖a‖ := norm_pos_iff.mpr ha
-  calc ‖a‖ * ‖Dbw a U ν f x‖ ≤ ‖a‖ * (‖a‖⁻¹ * (2 * ‖f (x - unit n ν)‖ + ‖f x‖)) :=
-        mul_le_mul_of_nonneg_left h hη.le
-    _ = 2 * ‖f (x - unit n ν)‖ + ‖f x‖ := by field_simp
+    ‖a‖ * ‖Dbw a U ν f x‖ ≤ 2 * ‖f (x - unit n ν)‖ + ‖f x‖ :=
+  norm_mul_norm_Dbw_le_of_norm_Ad_le ha hV f
 
-/-- `‖ηD_μf(x)‖ ≤ 2‖f(x + ηe_μ)‖ + ‖f(x)‖` when the transport doubles the norm at most. -/
+omit [NeZero n] in
+/-- `‖ηD_μf(x)‖ ≤ 2‖f(x + ηe_μ)‖ + ‖f(x)‖` when the transport doubles the norm at most: the case
+`C = 2` of `norm_mul_norm_Dfw_le_of_norm_Ad_le`. -/
 lemma norm_a_dfw_le (ha : a ≠ 0) (U : Config N n) (μ : Fin 4) (x : Site n) (f : Form0 N n)
     (hT : ∀ Z : Mat, ‖Ad (U μ x) Z‖ ≤ 2 * ‖Z‖) :
-    ‖a‖ * ‖Dfw a U μ f x‖ ≤ 2 * ‖f (x + unit n μ)‖ + ‖f x‖ := by
-  have hη : 0 < ‖a‖ := norm_pos_iff.mpr ha
-  have e : ‖a‖ * ‖Dfw a U μ f x‖ = ‖Ad (U μ x) (f (x + unit n μ)) - f x‖ := by
-    simp only [Dfw, norm_smul, norm_inv, ← mul_assoc, mul_inv_cancel₀ hη.ne', one_mul]
-  rw [e]
-  exact (norm_sub_le _ _).trans (add_le_add (hT _) le_rfl)
+    ‖a‖ * ‖Dfw a U μ f x‖ ≤ 2 * ‖f (x + unit n μ)‖ + ‖f x‖ :=
+  norm_mul_norm_Dfw_le_of_norm_Ad_le ha hT f
 
 /-- The bound of `m̃` at a bond, in the local quantities: with `‖p‖ ≤ P`, `‖λ‖ ≤ Λ₀`, the differences of `λ` at
 most `Λ₁`, `K` and `ψ` at most `K̄` and `Ψ` at the sites concerned, and transports which double the norm at most,

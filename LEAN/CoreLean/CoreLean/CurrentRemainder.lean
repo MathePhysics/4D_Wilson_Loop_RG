@@ -82,14 +82,13 @@ theorem norm_dbw_diff_le (ha : a ≠ 0) (U : Config N n) (A : Form1 N n) (ν : F
         field_simp
         ring
 
-/-- `‖(D^*_{𝐔,ν}g)(x)‖ ≤ |a|⁻¹(2‖g(x - ae_ν)‖ + ‖g(x)‖)`. -/
+omit [NeZero n] in
+/-- `‖(D^*_{𝐔,ν}g)(x)‖ ≤ |a|⁻¹(2‖g(x - ae_ν)‖ + ‖g(x)‖)`: the case `C = 2` of
+`norm_Dbw_le_of_norm_Ad_le`. -/
 lemma norm_dbw_le (U : Config N n) (ν : Fin 4) (x : Site n) (g : Form0 N n)
     (hV : ∀ Z : Mat, ‖Ad (U.val ⟨x, ν, false⟩) Z‖ ≤ 2 * ‖Z‖) :
-    ‖Dbw a U ν g x‖ ≤ ‖a‖⁻¹ * (2 * ‖g (x - unit n ν)‖ + ‖g x‖) := by
-  simp only [Dbw]
-  rw [norm_smul, norm_inv]
-  exact mul_le_mul_of_nonneg_left ((norm_sub_le _ _).trans (add_le_add (hV _) le_rfl))
-    (inv_nonneg.mpr (norm_nonneg _))
+    ‖Dbw a U ν g x‖ ≤ ‖a‖⁻¹ * (2 * ‖g (x - unit n ν)‖ + ‖g x‖) :=
+  norm_Dbw_le_of_norm_Ad_le hV g
 
 /-- The rule of Leibniz: `‖(D^*_{𝐔,ν}[f, h])(x)‖ ≤ 12m₀m₁`. -/
 theorem norm_dbw_comm_le (ha : a ≠ 0) (U : Config N n) (ν : Fin 4) (x : Site n) (f h : Form0 N n)
