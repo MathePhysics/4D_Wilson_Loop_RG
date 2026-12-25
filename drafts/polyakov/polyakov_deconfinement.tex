@@ -1,0 +1,758 @@
+% !TeX program = pdflatex
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=28mm,headheight=14pt,headsep=16pt]{geometry}
+\usepackage{xcolor}
+\usepackage{microtype}
+\definecolor{link}{RGB}{16,64,91}
+\usepackage[colorlinks=true,linkcolor=link,urlcolor=link,citecolor=link,
+ bookmarksnumbered=true,pdftitle={Long-range order of Polyakov loops in 4D SU(2) gauge theory}]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\numberwithin{equation}{section}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\Ad}{\operatorname{Ad}}
+\newcommand{\su}{\mathrm{SU}(2)}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\E}{\mathbb E}
+\newcommand{\gb}{\bar g}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\av}[1]{\left\langle #1\right\rangle_p}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\baseurl}{https://github.com/MathePhysics/4D_Wilson_Loop_RG/blob/e22d018d8d7766cc4055f491564284408193345a/}
+\newcommand{\Wsrc}[2]{\href{\baseurl Continuum\%20Limit\%20Manuscripts/WILSON_LOOPS_CONTINUUM_LIMIT.tex\#L#1-L#2}{#1--#2}}
+\newcommand{\Isrc}[2]{\href{\baseurl Continuum\%20Limit\%20Manuscripts/INFINITE_VOLUME.tex\#L#1-L#2}{#1--#2}}
+\newcommand{\Ssrc}[2]{\href{\baseurl Continuum\%20Limit\%20Manuscripts/BALABAN_SUPPLEMENT.tex\#L#1-L#2}{#1--#2}}
+\newcommand{\Csrc}[2]{\href{\baseurl Continuum\%20Limit\%20Drafts/BALABAN_CORE.tex\#L#1-L#2}{#1--#2}}
+\setlength{\emergencystretch}{1.5em}
+\setlength{\parindent}{1.25em}
+\clubpenalty=8000
+\widowpenalty=8000
+\displaywidowpenalty=5000
+\raggedbottom
+\pagestyle{myheadings}
+\markboth{}{\small\scshape Long-range order of Polyakov loops in SU(2) gauge theory}
+
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\LARGE\bfseries Long-range order of Polyakov loops\\[4pt]
+in 4D SU(2) gauge theory\par}
+\end{center}
+\begin{abstract}
+We study whether deconfinement in four-dimensional $\su$ lattice gauge theory persists when the ultraviolet cutoff is removed at fixed temperature. Under three assumptions on the renormalisation group construction for tori with equal periods, we prove that the renormalised Polyakov loop two-point function remains bounded away from zero at large spatial separation for sufficiently small fixed target coupling. We first remove the cutoff at fixed spatial volume and then take the volume to infinity. The proof combines a finite-volume inequality for separated lines with a bound on transverse momenta obtained at half the spatial period.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+
+In the deconfined phase, the free energy $F_{q\bar q}$ of a static quark\textendash{}antiquark pair remains finite at arbitrarily large separation. At temperature $T$ the Polyakov loop correlator is proportional to $e^{-F_{q\bar q}/T}$ and therefore stays bounded away from zero.
+
+Borgs and Seiler~\cite{BS} established deconfinement at weak coupling by bounding the contribution of nonzero spatial momenta to the Polyakov loop two-point function. Their infrared bound for the bare correlator depends on the number of time slices $N_t=\beta/a_K$. At fixed temporal circumference $\beta$, $N_t$ diverges as the lattice spacing $a_K$ tends to zero, and the bound deteriorates along the ultraviolet trajectory considered here. We ask whether long-range order persists for renormalised Polyakov loops in this limit.
+
+In finite periodic volume, centre symmetry forces the expectation of a single fundamental loop to vanish. We therefore use the persistence of the two-point function at large separation as our criterion for deconfinement. Let $G_{K,M}(r)$ denote the renormalised correlator at spatial displacement $ar$, where $a>0$ is a fixed reference distance, $Ma$ is the spatial period and $K$ indexes the ultraviolet cutoff. By comparing the correlator at large separation with its value at distance $a$, we avoid the coincident product of renormalised lines.
+
+Write $g=G_{K,M}(e_1)$ and $b=g-G_{K,M}(e_1+e_2)$ for orthogonal coordinate vectors $e_1,e_2$. Spatial transfer gives the finite-volume inequality
+\[
+ G_{K,M}(r)\ge g-6b-12W,\qquad r\ne0 ,
+\]
+where $W$ is a weighted moment of a positive transverse spectral density. Under the three hypotheses of Section~\ref{inputs}, we bound $g-6b$ from below and $W$ from above uniformly in the spatial size after cutoff removal. For every sufficiently small fixed target coupling $\gb>0$, we obtain
+\[
+ \liminf_{|r|\to\infty}\enspace
+ \liminf_{M\to\infty}\enspace
+ \liminf_{K\to\infty} G_{K,M}(r)>0 .
+\]
+The cutoff required for a given accuracy may depend on $M$, so we first let $K\to\infty$ at fixed spatial volume. We then take the infinite-volume limit at fixed $r$ and finally let the separation grow.
+
+The main difficulty is that the weight in $W$ grows linearly with $M$ at zero transverse momentum. The local estimates make the total spectral mass $d=g-G_{K,M}(2e_1)$ small, but do not exclude concentration near zero. We control this concentration by estimating the correlator halfway around the spatial torus. Analyticity in a transverse displacement there gives $W^2\le Cgd$ after cutoff removal, with $C$ independent of $M$. The transverse estimate also controls points between grid sites. For each subsequential limit of the correlator, we prove convergence to the same positive value in every spatial direction.
+
+\section{The Wilson measure and the main result}\label{sec:setting}
+\subsection{Geometry and normalisation}\label{sec:geometry}
+Let $u>0$, let $L\ge3$ be an odd integer and fix nonnegative integers $m_T,q$ with $m_T+q\ge1$. On a periodic four-dimensional lattice we take temporal circumference $\beta$, spatial side $S$ and fine spacing $a_K$ given by
+\[
+ \beta=2uL^{m_T},\qquad a=uL^{-q},\qquad
+ S=Ma,\qquad a_K=uL^{-K}=a/b_K,\qquad b_K=L^{K-q}.
+\]
+We take $K\ge q$ and $M\ge4$ even with $S\ge\beta$. Thus $a$ stays fixed as $K\to\infty$. In units of $a$ the reference grid and the fine grid are
+\[
+ \mathcal R_M=(\mathbb Z/M\mathbb Z)^3,\qquad
+ \mathcal F_{K,M}=(b_K^{-1}\mathbb Z/M\mathbb Z)^3 .
+\]
+On a torus we use representatives of shortest absolute length in each coordinate.
+
+For a rectangular torus $B$ with periods in $a_K\mathbb Z$, write $Z(B)$ and $\E_B$ for the partition function and expectation of the Wilson measure. With link variables $U_\ell\in\su$, plaquette holonomies $U_p$ and Haar probability $dU_\ell$, the measure is proportional to
+\[
+ \exp\!\left(c_K\sum_p\Tr U_p\right)\prod_\ell dU_\ell .
+\]
+We use the same positive coefficient $c_K$ from the bare trajectory $g_0(K,\gb)$ for all shapes at fixed target coupling $\gb$. A scalar factor per plaquette cancels from all partition function comparisons below. We suppress the subscript on $\E$ for the torus $(\beta,S,S,S)$ and denote the torus with all four periods $t$ by $C_t$.
+
+Let $H_x$ be the time holonomy based at spatial site $x$. The fundamental and adjoint normalisations $Z_F(q)$ and $Z_A(q)$ are taken from $C_\beta$ at the same cutoff and coupling. Their dependence on $K$ and $\gb$ is implicit. We use these two constants at every site and on every spatial geometry. Define
+\begin{equation}\label{eq:pair}
+ X_x=\frac{\Tr H_x}{2Z_F(q)},\qquad
+ Y_x=\frac{\Tr_{\Ad}H_x}{3Z_A(q)},\qquad
+ G_{K,M}(x)=\E[X_0X_x].
+\end{equation}
+
+\subsection{Hypotheses on equal-period tori}\label{inputs}
+
+The following assumptions concern only the renormalisation group (RG) construction on cubes. We require them for all sufficiently small $\gb>0$ and all $K\ge K_0(\gb)$. The constants are independent of $K$ and $\gb$ unless indicated otherwise. We write $h=\log\gb^{-2}$.
+
+\paragraph{Line normalisation.}
+We require $Z_F(q)\in\mathbb R\setminus\{0\}$ and $Z_A(q)>0$. No lower bound uniform in $K$ is required.
+
+\paragraph{Pressure.}
+For a constant $C_\Delta$ we assume
+\begin{equation}\label{eq:pressure}
+ 0\le\Delta_K=\log Z(C_\beta)-L^{-4}\log Z(C_{L\beta})\le C_\Delta h .
+\end{equation}
+
+\paragraph{Reflected products of winding lines.}
+The identity $(\Tr H)^2=1+\Tr_{\Ad}H$ for $H\in\su$ suggests the signed observable
+\begin{equation}\label{eq:test}
+ F=X_xX_{x+r}-\tfrac14-\tfrac38(Y_x+Y_{x+r}),
+ \qquad r\in\mathcal S=\{e_1,e_1+e_2,2e_1\}.
+\end{equation}
+To see the choice of coefficients, put $p_x=\Tr H_x/2$ and $\chi_x=\Tr_{\Ad}H_x/3$ on a common gauge field. Since $3\chi_x=4p_x^2-1$, for $y=x+r$ we have
+\[
+ p_xp_y-\tfrac14-\tfrac38(\chi_x+\chi_y)=-\tfrac12(p_x-p_y)^2 .
+\]
+The difference is quadratic in the variation of the holonomy trace. This identity holds for bare characters. Controlling the corresponding cancellation after line renormalisation is the content of the signed estimate below.
+
+Set $c_L=L/(L-1)$. Choose an integer $s\ge1$ so that
+\[
+ m=8L^s,\qquad \lambda=4c_L^4 C_\Delta/m\le1/4,
+\]
+and keep $s$ fixed as $\gb$ decreases. Consider a cell of full temporal extent and spatial widths $\beta/2,\beta/2,\beta/(2L^s)$, with its thin axis perpendicular to $r$. Place the first line a distance $a/L^s$ from each lower spatial face. In units of $a/L^s$ the three widths are $L^{m_T+q+s},L^{m_T+q+s},L^{m_T+q}$, so both lines are interior. Successive reflections in the spatial faces tile $C_\beta$ with $m$ copies. A subscript $v$ denotes the corresponding reflected observable.
+
+For a fixed polynomial $P_s$ with positive coefficients and a constant $C_s\ge1$, assume
+\begin{align}
+ 0\le \E_{C_\beta}\prod_{v=1}^{m} F_v
+ &\le [P_s(h)e^{-h}]^m &&(r\in\mathcal S),\label{eq:signed}\\
+ 0\le \E_{C_\beta}\prod_{v=1}^{m}(X_xX_{x+r})_v
+ &\le C_s &&(r=e_1).\label{eq:unsigned}
+\end{align}
+The signed product controls the error in replacing each pair by its adjoint reference. The unsigned product supplies an upper bound on the pair itself. Appendix~\ref{sec:rg} describes the estimates that would suffice to derive the three hypotheses from the RG manuscripts~\cite{W,I,S,Core}.
+
+\subsection{Statement of the result}
+
+\begin{theorem}\label{thm:main}
+Assume the conditions of Section~\ref{inputs}. For every sufficiently small fixed target coupling $\gb>0$,
+\begin{equation}\label{eq:read}
+ \inf_M\liminf_{K\to\infty}\min_{r\in\mathcal R_M\setminus\{0\}}
+ G_{K,M}(r)\ge\frac{79}{384}.
+\end{equation}
+At each sufficiently large $M$, subsequential limits as $K\to\infty$ exist on the separated reference grid and, by interpolation, on $\norm x_\infty\ge4$. Along a further subsequence as $M\to\infty$, these functions converge to $G_\infty$ pointwise at nonzero integer sites and locally uniformly on $\norm x_\infty\ge4$. Every such limit satisfies
+\begin{equation}\label{eq:main}
+ P=\lim_{\norm x_\infty\to\infty}G_\infty(x)\ge\frac{79}{384},
+ \qquad \frac{79}{97}\le\frac{P}{G_\infty(e_1)}\le1 .
+\end{equation}
+The limit is independent of direction. The ratio tends to one as $\gb\downarrow0$, uniformly in the choices of subsequences.
+\end{theorem}
+
+Dividing by the correlator at separation $a$ cancels the fundamental line factors at every cutoff. The constants in \eqref{eq:main} are sufficient bounds. The hypotheses give no numerical threshold for $\gb$. The value of $P$ may depend on the subsequences.
+
+The proof proceeds by deriving the finite-volume inequality in Section~\ref{sec:transfer} and estimating its local terms in Section~\ref{sec:local}. Section~\ref{sec:moment} controls the spectral moment after cutoff removal. Section~\ref{sec:limits} proves convergence at large distance, first on the reference grid and then at arbitrary physical separations tending to infinity.
+
+\section{A finite-volume infrared inequality}\label{sec:transfer}
+
+We work first at fixed $M$ and $K$, and write $G=G_{K,M}$. The three displacements in \eqref{eq:test} determine
+\begin{equation}\label{eq:losses}
+ g=G(e_1),\qquad b=g-G(e_1+e_2),\qquad d=g-G(2e_1).
+\end{equation}
+Spatial symmetry makes the choice of distinct axes immaterial.
+
+\subsection{Spatial transfer and the transverse spectrum}
+Put $J=M/2$ and choose a longitudinal direction $i$. Write $z$ for a transverse displacement, $p$ for its conjugate momentum, and $k=(k_i,p)$ for a spatial momentum. The angles are multiples of $2\pi/M$. We use the unnormalised forward transform and the inverse average $\av{\cdot}=M^{-2}\sum_p$. In particular,
+\begin{equation}\label{eq:transverse}
+ F_i(n,p)=\sum_z e^{-ip\cdot z}G(ne_i+z),\quad 1\le n<M,
+ \qquad D_i(p)=F_i(1,p)-F_i(2,p).
+\end{equation}
+
+The one-step spatial transfer operator $H$ is positive. To see this, expand the crossing kernel $\exp(c_K\Tr U)$ in powers of the fundamental character. Each power is a tensor product character, so the convolution is of positive type. The product over crossing plaquettes commutes with the gauge projection obtained by integrating the normal links. Multiplying on both sides by the same half-weight of the within-slice action preserves positivity. At fixed cutoff the resulting kernels are Hilbert--Schmidt, and the traces below are finite.
+
+One step of the reference grid corresponds to $T=H^{b_K}$. The Polyakov loop lies within a spatial slice, so its transverse Fourier transform acts there by multiplication. For $V_p=M^{-1}\sum_z e^{-ip\cdot z}X_z$, translation invariance gives
+\[
+ F_i(n,p)=\frac{\Tr(T^{M-n}V_p T^n V_p^*)}{\Tr T^M}.
+\]
+In a spectral basis this is a sum of terms $s^{M-n}t^n$ with nonnegative coefficients and $s,t\ge0$. Each term is convex in $n$ on the separated indices. The sum is symmetric about $J$ by reflection and therefore decreases on $1\le n\le J$. It follows that
+\begin{equation}\label{eq:mass}
+ D_i(p)\ge0,\qquad \av{D_i}=d,\qquad
+ b=\av{(1-\cos p_j)F_i(1,p)}\ge0\quad(j\ne i).
+\end{equation}
+Taking a nonzero component of $r$ as the longitudinal one and inverting the transverse transform gives $|G(r)|\le g$ on $\mathcal R_M\setminus\{0\}$. The transfer representation holds on the fine grid as well, with the corresponding change of scale.
+
+\subsection{Inversion of the spatial Laplacian}
+
+Define $\lambda_i(k)=2-2\cos k_i$ and $\Lambda(k)=\sum_i\lambda_i(k)$. Averaging the inverse Laplacian over the longitudinal momentum gives the weight
+\begin{equation}\label{eq:weight}
+ w(p)=\frac1M\sum_{k_i:(k_i,p)\ne0}\frac1{\Lambda(k_i,p)},
+ \qquad W=\av{w(p)D_i(p)} .
+\end{equation}
+The moment $W$ is independent of $i$ by cubic symmetry. Only the full zero mode is removed. In particular,
+\[
+ w(0)=\frac1{4M}\sum_{j=1}^{M-1}\csc^2(\pi j/M)
+      =\frac{M^2-1}{12M},
+\]
+where the last equality follows by differentiating the logarithm of the sine product twice.
+
+\begin{proposition}\label{lem:infrared}
+For each $r\in\mathcal R_M\setminus\{0\}$,
+\begin{equation}\label{eq:infrared}
+ G(r)\ge g-6b-12W .
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Complete the numerical array by $C(0)=g$, $C(r)=G(r)$ elsewhere. No coincident observable is inserted. On the plane perpendicular to $i$ let $B_i(z)=C(0,z)-C(1,z)$. Then $B_i(0)=0$. For $z\ne0$ take a nonzero transverse coordinate $j$ of shortest length $n$, with remaining axis $l$. Fourier inversion with $j$ longitudinal and reflections give
+\[
+ B_i(z)=M^{-2}\sum_{k_i,k_l}(1-\cos k_i)\cos(k_l z_l) F_j(n,(k_i,k_l)).
+\]
+Replacing the second cosine by one in absolute value and $n$ by $1$ bounds $\abs{B_i(z)}$ by $b\ge0$.
+
+At fixed $i,p$ write $H(n)=F_i(n,p)$ at separated indices and $H(0)=F_i(1,p)$. Its positive cycle Laplacian $A(n)=2H(n)-H(n-1)-H(n+1)$ has $A(0)=0$, $A(\pm1)=D_i(p)$ and all other entries nonpositive. Its positive and negative masses are each $2D_i(p)$. For each $p$ we have replaced the zero-separation plane of $C$ by its first neighbouring plane. Restoring the difference $B_i$ gives, in three-dimensional Fourier variables,
+\[
+ \lambda_i(k)\widehat C(k)=\lambda_i(k)\widehat B_i(p)+\widehat A(k_i).
+\]
+Sum in $i$, divide by $\Lambda$ off zero and take the difference between the origin and $r$. The constant mode cancels.
+
+\emph{Plane terms.} Let $K_i$ be the inverse transform of $\lambda_i/\Lambda$ with zero value at the full zero mode. The slice $K_i(0,z)$ is nonnegative since for each $k_i\ne0$ its transverse kernel comes from $\lambda_i(\lambda_i+\Delta_\perp)^{-1}$, a positive integral of heat kernels. Its total and its origin value are
+\[
+ a_M=1-1/M,\qquad c_M=(1-M^{-3})/3
+\]
+by the transverse zero frequency and symmetry, respectively. Off the plane $K_i-\delta_0$ is harmonic since its Laplacian is $-\Delta_\perp\delta_0$. The hitting distribution of the plane for the periodic walk is a probability kernel, hence the absolute slice sum off the plane is at most $a_M+1-2c_M$. The convolution at zero costs at most $(a_M-c_M)b$ as $B_i(0)=0$, and at $r$ at most $(a_M+1-2c_M)b$ including on the plane. Their sum is $(2-2/M+M^{-3})b\le2b$ per axis.
+
+\emph{Longitudinal terms.} For $p\ne0$ the longitudinal Green kernel of $\Lambda^{-1}$ takes values between zero and $w(p)$ by the heat representation and Fourier inversion. Convolving it with $A$ gives a difference of two quantities in $[0,2w(p)D_i(p)]$. The origin-to-target difference, including the transverse phase, therefore costs at most $4w(p)D_i(p)$.
+
+At $p=0$ the inverse applied to $A$ gives $H$ minus its mean. Symmetrise the spectral profiles under $n\mapsto M-n$. Each nonconstant profile is a positive multiple of $v^n+v^{M-n}$ with $v=e^{-u'}\in(0,1)$. The drop at $j$ is proportional to $\sinh((J-j-1/2)u')$. Since $\sinh x/x$ increases for $x>0$, the drop is at most $(2J-2j-1)/(2J-3)$ times the first drop. Summing gives
+\[
+ 0\le H(1)-H(n)\le\frac{(J-1)^2}{2J-3}D_i(0)\le4w(0)D_i(0).
+\]
+The last inequality reduces to $2J^3-8J+3\ge0$. Averaging in $p$ gives at most $4W$ for the longitudinal term. Together with the plane contribution the loss is at most $2b+4W$ in each of the three directions.
+\end{proof}
+
+\section{Local correlations on thermal tori}\label{sec:local}
+\subsection{Comparison with the adjoint line}\label{sec:sign}
+
+Define $U=(1+3\E Y_0)/4$ on the thermal torus. Translation invariance and \eqref{eq:test} give
+\begin{equation}\label{eq:adjoint}
+ G(r)-U=\E F,\qquad r\in\mathcal S.
+\end{equation}
+The advantage of using $U$ is that its sign follows from reflection in time. Cut the temporal circuit at two opposite sites, and denote the holonomy of one half by $B$. For $f_{ab}=[\pi_{\Ad}(B)]_{ab}$, reflection $\Theta$ in the two boundary slices reverses the other half. Conditional on the boundary links, integration over the two halves gives squared moduli. Thus
+\[
+ \frac13\E\Tr_{\Ad}H_0
+ =\frac13\sum_{a,b}\E[f_{ab}\,\Theta f_{ab}]\ge0 .
+\]
+Since $Z_A(q)>0$, we obtain $\E Y_0\ge0$ and $U\ge1/4$. This is the only step requiring the sign of the adjoint normalisation. The value of $U$ may depend on both cutoff and volume.
+
+\subsection{Reflection and comparison of pressures}\label{sec:replication}
+
+We next compare the expectation in \eqref{eq:adjoint} on a thermal torus with the product of its reflections on $C_\beta$. The argument accommodates spatial periods that are not integer multiples of $\beta$. For physical four-volume $|B|$, put $p(B)=\log Z(B)/|B|$.
+
+\begin{lemma}\label{lem:rep}
+If all sides of $B$ are at least $\beta$, then
+\[
+ 0\le\beta^4[p(C_\beta)-p(B)]\le c_L^4\Delta_K.
+\]
+If $B=(\beta,S_1,S_2,S_3)$ with $S_i\ge\beta$, and $F$ is a real bounded test supported inside a cell of Section~\ref{inputs} at fixed cutoff, then
+\begin{equation}\label{eq:move}
+ |\E_B F|^m\le e^{4c_L^4\Delta_K}\,\E_{C_\beta}\prod_v F_v .
+\end{equation}
+\end{lemma}
+\begin{proof}
+Fix three periods and vary the fourth. In fine steps write $z(t)=\log\Tr H^t$ and $b_\beta=\beta/a_K$. The quantity $z(t)/t$ is the logarithm of the $\ell^t$ norm of the transfer eigenvalues and therefore decreases with $t$. Moreover,
+\[
+ z(t)/t\ge\log\norm H\ge [z(Lb_\beta)-z(b_\beta)]/((L-1)b_\beta).
+\]
+The second inequality follows by bounding $H^{(L-1)b_\beta}$ by its norm. Denote the pressure at physical length $u'$ in the variable direction by $p_{u'}$. For $u'\ge\beta$ these inequalities give
+\[
+ p(C_\beta)-p_{u'}
+ \le c_L[p(C_\beta)-p_{L\beta}]
+   -\frac{p(C_\beta)-p_\beta}{L-1}
+ \le c_L[p(C_\beta)-p_{L\beta}].
+\]
+Iterating over all four directions proves the pressure bound, since $\beta^4[p(C_\beta)-p(C_{L\beta})]=\Delta_K$. This comparison uses the partition function without line insertions.
+
+We now hold the time period fixed. Let $V$ be the transfer kernel of a slab of width $w$ containing the observable $F$. If the total length is $t$ and $k=2l$ satisfies $kw\le t$, then
+\[
+ \left|\frac{\Tr(VH^{t-w})}{\Tr H^t}\right|^k
+ \le \frac{\Tr((V^*V)^l H^{t-kw})}{\Tr H^t}.
+\]
+Cauchy--Schwarz gives the two-copy case. The traces with $2i$ copies are sums of $\xi^i\eta^{t-2iw}$ with weights equal to squared overlaps between eigenbases of $V^*V$ and $H$. Apply H\"older between $i=0$ and $i=l$. A zero exponent means the identity. The adjoint slab is the reflected test.
+
+Write $r_i$ for the number of cells per period $\beta$ along axis $i$, so that $r_1r_2r_3=m$, and $f_i=\lfloor S_i/\beta\rfloor$. Replicate the cell $k_i=f_i r_i$ times in each spatial direction. This leaves an empty interval of length $S_i-f_i\beta$ along axis $i$. We next shorten the three spatial periods to $\beta$ in turn. Denote the successive boxes by $B_0=B,B_1,B_2,B_3=C_\beta$ and the unnormalised occupied integrals by $U_i$. In direction $i$ a period of the array is $A=(V^*V)^{r_i/2}$ including all transverse copies. In physical length notation for the powers,
+\[
+ U_{i-1}=\Tr(A^{f_i}H^{S_i-f_i\beta})
+ \le U_i^{f_i} Z(B_{i-1})^{1-f_i\beta/S_i}
+\]
+by $\Tr A^{f_i}\le(\Tr A)^{f_i}$ and the norm bound on $H$. After normalising, iterating and taking the $(f_1f_2f_3)$-th root, the coefficient of $p(B_i)-p(B_{i-1})$ in the exponent is
+\[
+ \frac{(\prod_{l\le i} f_l)\beta |B_{i-1}|}{S_i\prod_l f_l}
+ =\beta^4\prod_{l>i}\frac{S_l}{f_l\beta}\le4\beta^4 .
+\]
+The increments are nonnegative by monotonicity of the pressure. Summing them and using the pressure bound proves \eqref{eq:move}.
+\end{proof}
+
+\subsection{Simultaneous bounds on the three local pairs}
+
+Taking the $m$-th root in \eqref{eq:move} costs at most $\exp(4c_L^4\Delta_K/m)\le e^{\lambda h}$ by \eqref{eq:pressure}. For the signed observable, \eqref{eq:adjoint} and \eqref{eq:signed} give
+\begin{equation}\label{eq:local}
+ \max_{r\in\mathcal S}|G(r)-U|\le\eps,\qquad
+ \eps=P_s(h)e^{-(1-\lambda)h}.
+\end{equation}
+For the unsigned pair we use \eqref{eq:unsigned}. The same argument applies on the spatial cube and, when $S\ge2\beta$, on the rectangle with sides $2S,S/2,S$. Denote the nearest pair along the short axis of this rectangle by $g_{\rm rect}$. Positivity of the transfer representation yields
+\begin{equation}\label{eq:upper}
+ 0\le g,\ g_{\rm rect}\le B_h,\qquad B_h=C_s e^{\lambda h}.
+\end{equation}
+The rectangle arises when a diagonal transfer is expressed in axial coordinates in Appendix~\ref{sec:analytic}.
+
+Since $g,g-b,g-d$ all lie in $[U-\eps,U+\eps]$, \eqref{eq:mass} implies
+\[
+ g\ge1/4-\eps,\qquad 0\le b,d\le2\eps.
+\]
+Estimating $g-6b$ directly in terms of the common reference retains the coefficient of $\eps$,
+\begin{equation}\label{eq:joint}
+ g-6b=6(g-b)-5g\ge6(U-\eps)-5(U+\eps)\ge\tfrac14-11\eps .
+\end{equation}
+Consequently Proposition~\ref{lem:infrared} gives $G(r)\ge1/4-11\eps-12W$. To make the last term small it will suffice to bound $W^2$ by a constant times $gd$ after cutoff removal, since
+\begin{equation}\label{eq:product}
+ gd\le2B_h\eps=2C_sP_s(h)e^{-(1-2\lambda)h}\longrightarrow0
+ \qquad(\gb\downarrow0).
+\end{equation}
+This is where the choice of $m$ in Section~\ref{inputs} enters. Although $B_h$ can grow with $h$, the decay in the signed estimate compensates for this growth.
+
+\section{Control of the infrared moment}\label{sec:moment}
+
+\subsection{The transverse zero mode}\label{sec:cap}
+
+The mass in \eqref{eq:mass} could in principle be concentrated entirely at $p=0$. In that case $W=w(0)d=(M^2-1)d/(12M)$, which explains why the preceding local estimates are insufficient. A pointwise bound on $D_i$ gives a different dependence on $M$.
+
+\begin{lemma}\label{lem:cap}
+If $0\le D_i(p)\le A_*$ for every transverse momentum, then $W^2\le A_*d$.
+\end{lemma}
+\begin{proof}
+The inequalities $D_i(0)\le A_*$ and $D_i(0)\le M^2d$ bound the transverse zero term by $\min(A_*/M,Md)/12$. For $p=2\pi l/M$ with centred indices and $s'=\norm l_\infty\ge1$, the sine bound gives
+\[
+ w(p)\le\frac M{16}\sum_{j\in\Z}(j^2+s'^2)^{-1}\le\frac{11M}{48s'} .
+\]
+For $s'\ge2$ use $1/s'^2+\pi/s'$. For $s'=1$ keep $0,\pm1$ and integrate the tails from one. The normalised mass of the first $j$ nonzero shells is at most $\min(d,4A_*j(j+1)/M^2)$. Use $1/s'=\sum_{j\ge s'}1/(j(j+1))$ and split at $n=\lfloor M\sqrt{d/(4A_*)}\rfloor$. The nonzero contribution is at most
+\[
+ \frac{11M}{48}\left(\frac{4A_*n}{M^2}+\frac{d}{n+1}\right)\le\frac{11}{12}\sqrt{A_*d}.
+\]
+The cases $A_*d=0$ follow directly by positivity.
+\end{proof}
+
+Fix $\gb$ small enough that $\eps\le1/384$, so $g\ge1/8$. At fixed $M$, the bound $|G_{K,M}(r)|\le g\le B_h$ permits extraction of a convergent subsequence simultaneously for all $r\in\mathcal R_M\setminus\{0\}$. Denote its limit by $G_M$ and the limits of $g,d,W$ by $g_M,d_M,W_M$. Each is determined by this finite array. We shall prove
+\begin{equation}\label{eq:target}
+ \sum_z |h_i(z)|\le Cg_M,\qquad h_i(z)=G_M(e_i+z)-G_M(2e_i+z),
+\end{equation}
+with $C$ independent of $M$ and small $\gb$. The transform of $h_i$ is the limit of $D_i$. Lemma~\ref{lem:cap} will then apply with $A_*=Cg_M$.
+
+\subsection{An exponential moment at half the spatial period}\label{sec:midpoint}
+
+To estimate $h_i$ at a distant transverse point $z$, we choose a largest component of $z$ as a new longitudinal direction $j$. The difference in $h_i$ then acts in a transverse direction. This exchanges the problem of spatial decay for a bound on transverse momenta at longitudinal separation $n=\norm z_\infty$.
+
+For $i\ne j$ let $F_K(n,p)$ denote the transform in the two directions transverse to $j$, now on the fine grid. The coordinate $n$ is still in units of $a$, whereas $p$ is an angle per fine step. Explicitly, with $N=Mb_K$,
+\[
+ F_K(n,p)=\sum_{z\in(\mathbb Z/N\mathbb Z)^2}e^{-ip\cdot z}
+ G_{K,M}(ne_j+z/b_K),\qquad p\in(2\pi/N)(\mathbb Z/N\mathbb Z)^2.
+\]
+When applied to $F_K$, the brackets denote $N^{-2}\sum_p$, so $\av{F_K(1,p)}=g$.
+
+\newpage
+\begin{lemma}\label{lem:moment}
+For a sufficiently large fixed $C_0$, let $M\ge M_0(h)=C_0(1+h)$ and $g\to g_M$ along a cutoff subsequence. For $t_K\in b_K^{-1}\mathbb Z$ with $|t_K|\le1$ and $t_K\to t$, put
+\[
+ Q_K(v,p)=|1-e^{i b_K v p_i}|,\qquad Q_K=Q_K(t_K,p),\qquad \rho=1/512 .
+\]
+For every fixed $\alpha>0$ with $\alpha\ge |t|$,
+\begin{equation}\label{eq:exp}
+ \limsup_K\av{e^{\rho JQ_K/\alpha}F_K(J,p)}\le(8e/3)g_M .
+\end{equation}
+\end{lemma}
+
+Appendix~\ref{sec:analytic} proves the lemma by continuing the correlator analytically in the transverse direction at separation $J=M/2$. Diagonal transfer first gives an estimate which depends on the shape of the torus. Axial transfer then bounds the continuation on a smaller disk by a constant times $g_M$. The factor $J$ in the exponent of \eqref{eq:exp} comes from the radius of this disk.
+
+\subsection{Summation over transverse displacements}
+
+Reflection symmetrises the spectral representation at each fine transverse momentum. Pairing the eigenvalue products $s^{M-n}t^n$ and $s^n t^{M-n}$ and dividing by their sum at $n=1$ gives
+\begin{equation}\label{eq:profile}
+ F_K(n,p)=\int_{[0,1]} R_n(v)\,d\mu_{K,p}(v),\qquad
+ R_n(v)=\frac{v^{n-1}+v^{2J-n-1}}{1+v^{2J-2}} .
+\end{equation}
+Here $v$ is the ratio of the smaller to the larger eigenvalue of $T$, and the positive measure has mass $F_K(1,p)$. We use $0^0=1$ and set $E=-\log v$, allowing $E=+\infty$ at $v=0$.
+
+Take $t_K=1$ and $\alpha=1$ in Lemma~\ref{lem:moment}. For $Q=Q_K$ we claim
+\begin{equation}\label{eq:profiles}
+ Q^2\sum_{n=1}^J nR_n(v)\le
+ \rho^{-2}\big(32+16 e^{\rho JQ}R_J(v)\big).
+\end{equation}
+If $E\ge\rho Q/2$ and $Q>0$, then $1-v\ge\rho Q/4$ and $R_n(v)\le2v^{n-1}$ for $1\le n\le J$. The left side is bounded by $2Q^2/(1-v)^2$. If $E<\rho Q/2$, the mode persists to the midpoint, where $e^{\rho JQ}R_J\ge e^{\rho JQ/2}$. In this case use $R_n\le1$ and $x^2\le16e^{x/2}$ at $x=\rho JQ$. For $Q=0$ the left side vanishes.
+
+Integrate \eqref{eq:profiles} against $\mu_{K,p}$ and average over $p$. Since $Q^2=2(1-\cos b_Kp_i)$, Fourier inversion gives twice the difference under one transverse step of length $a$. Passing to the limit at fixed $M\ge M_0(h)$ and using \eqref{eq:exp} gives, with $C_1=\rho^{-2}(32+128e/3)$,
+\begin{equation}\label{eq:sum}
+ 2\sum_{n=1}^J n\,[G_M(ne_j)-G_M(ne_j+e_i)]\le C_1g_M .
+\end{equation}
+The factor $n$ allows the sum to account for every point on a transverse square of radius $n$.
+
+For $z\ne0$ choose $j$ as above and set $n=\norm z_\infty$. Return to the reference grid and use $F_j$ for the transform of $G_M$ in \eqref{eq:transverse}. Reflection in each transverse coordinate gives
+\[
+ |h_i(z)|\le M^{-2}\sum_p |\cos p_i-\cos(2p_i)| F_j(n,p)
+ \le 3[G_M(ne_j)-G_M(ne_j+e_i)] .
+\]
+Here $|\cos p-\cos 2p|\le3(1-\cos p)$. Cubic symmetry permits either transverse axis. There are at most $8n$ offsets on shell $n$. By \eqref{eq:sum},
+\begin{equation}\label{eq:area}
+ \sum_z |h_i(z)|\le d_M+12 C_1g_M\le Cg_M.
+\end{equation}
+For $M<M_0(h)$ positivity of the transform of $h_i$ gives $\abs{h_i(z)}\le d_M$. Hence $M^2d_M\le 2C_0^2(1+h)^2\eps=o(1)$ as $\gb\downarrow0$. Since $g_M\ge1/8$, one constant in \eqref{eq:area} suffices for all $M$.
+
+In particular, for any transverse square $Q_l$ of side $l\le M$,
+\[
+ 0\le l^{-4}\sum_{x,y\in Q_l}h_i(y-x)\le Cg_M/l^2 .
+\]
+Positivity gives the first inequality, and each offset occurs at most $l^2$ times in the sum. At $l=M$ this bounds the contribution of the transverse zero mode to $W_M$ by $Cg_M/(12M)$.
+
+\subsection{Uniformity after cutoff removal}
+
+By \eqref{eq:area} the transform of $h_i$ is bounded above by $Cg_M$. Lemma~\ref{lem:cap} and \eqref{eq:product} therefore yield
+\[
+ W_M^2\le Cg_Md_M\le2CB_h\eps .
+\]
+At fixed $M$, $W$ is a continuous function of the separated correlations. We may first choose a subsequence realising its upper limit and then extract a convergent subsequence of the full array. Since the right side is independent of this choice, we obtain
+\begin{equation}\label{eq:budget}
+ \sup_M\limsup_{K\to\infty} W_{K,M}
+ \le\omega=\sqrt{2CB_h\eps},\qquad
+ \omega^2\le C'_sP_s(h)e^{-(1-2\lambda)h}.
+\end{equation}
+The choice $\lambda\le1/4$ ensures $\omega\to0$ as $\gb\downarrow0$. The supremum in \eqref{eq:budget} is taken after the cutoff limit. The cutoff required at a given spatial size can depend on $M$.
+
+\section{Successive limits and long-range order}\label{sec:limits}
+
+\subsection{A lower bound on the reference grid}
+
+We now prove Theorem~\ref{thm:main}. Fix $\gb>0$ small enough that the hypotheses hold, $\eps\le1/384$ and $\omega<1/768$. Combining \eqref{eq:infrared}, \eqref{eq:joint} and \eqref{eq:budget} at each $M$ gives
+\begin{align*}
+ \liminf_{K\to\infty}\min_{r\in\mathcal R_M\setminus\{0\}}G_{K,M}(r)
+ &\ge \liminf_K(g-6b)-12\limsup_K W\\
+ &\ge \tfrac14-11\eps-12\omega=:c(\gb)\ge \tfrac{79}{384}.
+\end{align*}
+The bound is independent of $M$, which proves \eqref{eq:read}. At any fixed nonzero integer displacement $r$, take $M>2\norm r_\infty$ so the displacement does not wrap around the torus. With $|r|$ denoting Euclidean length, we obtain
+\[
+ \liminf_{|r|\to\infty}\enspace
+ \liminf_{M\to\infty}\enspace
+ \liminf_{K\to\infty} G_{K,M}(r)\ge c(\gb).
+\]
+No interchange of the volume and cutoff limits is needed.
+
+\subsection{Existence of a direction-independent limit}
+
+At each $M$ choose one cutoff subsequence for the entire separated grid. Along any sequence of increasing spatial sizes we can extract a further subsequence converging at all nonzero integer sites by countability and the bound $B_h$. Put $A_M(n)=G_M(ne_j)$. In the infinite-volume limit $A_\infty(n)$ decreases to $P\ge c(\gb)$, common to the three axes by symmetry. For any fixed transverse integer vector $z$,
+\[
+ 0\le A_M(n)-G_M(ne_j+z)\le
+ \norm z_1^2 [A_M(n)-G_M(ne_j+e_i)].
+\]
+Indeed apply the triangle inequality to $1-e^{ip\cdot z}$ in the $L^2$ norm with nonnegative transverse weights $F_j(n,p)/M^2$. Each unit shift has the same norm by symmetry. Taking the volume limit in finite partial sums of \eqref{eq:sum} and using nonnegativity gives $A_\infty(n)-G_\infty(ne_j+e_i)\to0$. It follows that $G_\infty(le_j+z)\to P$ for each fixed $z$.
+
+For a bound uniform in $z$, invert the nonnegative transform $F_j(n,p)-F_j(l,p)$ for $1\le n\le l\le J$. Pass to infinite volume at fixed $n,l,z$, obtaining
+\[
+ \abs{G_\infty(ne_j+z)-G_\infty(le_j+z)}
+ \le A_\infty(n)-A_\infty(l).
+\]
+Let $l\to\infty$ at fixed $z$. The resulting bound
+$\abs{G_\infty(ne_j+z)-P}\le A_\infty(n)-P$ is independent of $z$. Choose a largest component of the displacement as the longitudinal one.
+
+\subsection{Displacements between grid points}\label{sec:real}
+
+An estimate at integer separations alone would leave open the possibility of oscillations on shorter scales. We therefore return to the fine grid and use the general shifts in Lemma~\ref{lem:moment}. Fix $M\ge M_0(h)$. For $Q=Q_K(t_K,p)$ use the representation \eqref{eq:profile} once more. When $2\le n\le J$, $\alpha>0$, $\alpha\ge|t|$ and $E\ge\rho Q/(2\alpha)$,
+\[
+ Q^2R_n\le 2Q^2\exp[-\rho Q(n-1)/(2\alpha)]
+ \le 32\alpha^2/(\rho^2(n-1)^2).
+\]
+Otherwise $e^{\rho JQ/\alpha}R_J\ge e^{\rho JQ/(2\alpha)}$, giving
+$Q^2R_n\le16\alpha^2 e^{\rho JQ/\alpha}R_J/(\rho^2J^2)$.
+Integrate, apply \eqref{eq:exp}, then take $\alpha\downarrow |t|$ to obtain
+\begin{equation}\label{eq:shift}
+ \limsup_K\av{Q_K^2 F_K(n,p)}\le C_1g_M |t|^2/(n-1)^2 .
+\end{equation}
+This bound also holds for $t=0$, so it applies to shifts that shrink as the cutoff is removed.
+
+For $2\le n\le y\le J$, with $n$ integral and $y$ on the fine mesh, Fourier inversion, monotonicity and Cauchy--Schwarz give
+\[
+ \abs{G_{K,M}(ye_j+z+t_K e_i)-G_{K,M}(ye_j+z)}^2
+ \le g\av{Q_K^2 F_K(n,p)} .
+\]
+The average is over the fine transverse grid. At each fixed $M$, the shift estimate gives a sequence $e_{K,M}\to0$ such that for all these sites and all fine shifts $|v|\le1$,
+\begin{equation}\label{eq:uniform}
+ \abs{G_{K,M}(ye_j+z+v e_i)-G_{K,M}(ye_j+z)}
+ \le \frac{\sqrt{C_1} B_h|v|}{n-1}+e_{K,M}.
+\end{equation}
+Indeed, if the excess were bounded away from zero along a sequence of maximisers, we could extract fixed axes and $n$ together with $v_K\to t$ and $g\to g_M$. Equation \eqref{eq:shift} contradicts the excess even at $t=0$. The estimate is independent of $y$ and $z$.
+
+For longitudinal changes $1<y\le y'\le J$, the absolute difference at any fixed transverse offset is bounded by the axial drop, by positivity of the difference of transverse transforms. Comparing the axial secants from $1$ to $y$ and $y$ to $y'$ bounds this drop by $g(y'-y)/(y-1)$.
+
+For any $x\in\mathcal F_{K,M}$ with $n=\lfloor\norm x_\infty\rfloor\ge4$, round shortest components toward zero to get $r$. Round the largest component first by the secant bound, then the others by \eqref{eq:uniform}. With $D_h=(1+2\sqrt{C_1})B_h$,
+\[
+ |G_{K,M}(x)-G_{K,M}(r)|\le D_h/(n-1)+2e_{K,M}.
+\]
+Consequently, for every integer $R\ge4$,
+\begin{equation}\label{eq:moving}
+ \inf_{M\ge\max(M_0(h),2R)}
+ \liminf_{K\to\infty}
+ \min_{x\in\mathcal F_{K,M},\,\norm x_\infty\ge R}
+ G_{K,M}(x)\ge c(\gb)-D_h/(R-1).
+\end{equation}
+This proves the successive lower bound for real displacements. For fixed $\norm x_\infty>R$ and a sufficiently large box, any fine sites approaching $x$ eventually satisfy the distance constraint. Let $R$ grow last. Equation \eqref{eq:moving} places the volume infimum outside the cutoff limit.
+
+Fix $M\ge M_0(h)$ and consider two sequences of fine sites approaching the same point in the region $\norm x_\infty\ge4$. Their correlations differ by a quantity tending to zero. Choose a largest coordinate of the limit and reflect to shortest absolute lengths, including at the seam. Both longitudinal lengths eventually exceed two. Apply the secant estimate and \eqref{eq:uniform} to the remaining shifts. By compactness this also works for two sequences whose mutual distance vanishes. Multilinear interpolation on grid cells in the region now gives an equicontinuous bounded family. The boundary at four steps lies on every grid.
+
+We can thus extract a uniform limit as $K\to\infty$ at each such $M$, refining the chosen grid subsequence if necessary. The error $e_{K,M}$ has disappeared and the remaining local Lipschitz constants are independent of $M$. Exhaustion by compact sets gives locally uniform subsequential volume limits agreeing with the limits on the reference grid. In each such function the rounding bound is $D_h/(n-1)$, which tends to zero as the physical distance $a\norm x_\infty$ grows. Consequently the limit $P$ on integer sites is also the large-distance limit along arbitrary real displacements.
+
+\subsection{The normalisation-independent ratio}
+
+The value of a renormalised pair depends on the normalisation convention. Dividing by the pair at separation $a$ cancels $Z_F(q)^2$ at every cutoff. To retain the best bound from the local estimate, keep $U$ in both the numerator and the denominator. For distinct reference sites, \eqref{eq:infrared} and \eqref{eq:local} give, once $U-\eps-2W>0$,
+\[
+ \frac{G(r)}g\ge\frac{6(U-\eps-2W)}g-5
+ \ge 1-\frac{12\eps+12W}{U+\eps}.
+\]
+Positivity of the numerator holds eventually at each fixed $M$ by \eqref{eq:budget}. Use $U\ge1/4$ before the successive limits. This yields
+\[
+ 1\ge\frac P{G_\infty(e_1)}\ge
+ 1-\frac{12\eps+12\omega}{1/4+\eps}\ge\frac{79}{97}.
+\]
+This proves Theorem~\ref{thm:main}. The two errors tend to zero uniformly over the possible values of $P$ as $\gb\downarrow0$.
+
+The result concerns the two-point function in the periodic theory. It does not imply uniqueness of the limiting thermal state, construct extremal phases or locate a transition temperature. The temporal circumference remains fixed throughout, so this argument gives no zero-temperature mass gap.
+
+\appendix
+\section{Analyticity at the spatial midpoint}\label{sec:analytic}
+
+We prove Lemma~\ref{lem:moment}. Throughout this appendix $M$ and $\gb$ are fixed, $S\ge2\beta$, $J\ge256$ and $N=Mb_K$. We pass to a subsequence with $g\to g_M$. By \eqref{eq:local} we have $g\ge1/8$ for the couplings under consideration. The only quantitative information about the RG construction needed here is \eqref{eq:pressure} and the bounds on the two geometries in \eqref{eq:upper}.
+
+\subsection{Closing the diagonal transfer}
+The proof requires two transfer directions in the $i,j$ plane. We describe the diagonal construction of~\cite[lines~\Isrc{3679}{3686}]{I}, keeping track of the shift in the final trace because the marked line winds in time and both parities of the initial layer occur.
+Take site layers $x_i+x_j$ in fine units, identify successive rows by translation along $e_j$, and use column $x_i$. The boundary contains tangential links and a shared feature index for each crossing plaquette. Such a plaquette splits into two paths between its middle corners. Its Wilson factor is a real positive Gram kernel of the two paths by the tensor expansion of the exponential. Order the corners along $e_i-e_j$, which the reflection preserves. Split in-layer weights equally. Reflection fixes this boundary, exchanges the paths and sends the preceding row to the next row with column increased by one. At fixed cutoff the features have bounded squared norm, equal to the kernel on the diagonal. Integrating the other links therefore gives Hilbert--Schmidt kernels, also by finite feature truncation and passage in norm.
+
+Let $S_d$ be the one-layer kernel and $U_d$ the unitary acting on functions by composition with the forward shift $R$ of row contents. In these coordinates $S_d(y,Rx)=\overline{S_d(x,y)}$. Translation makes $U_d$ commute with $S_d$, and a time line in column $k$ acts by $U_d^{-k}XU_d^k$ with $X$ real. Consequently
+\[
+ S_d^*=S_d U_d^{-1},\quad T_d=S_dS_d^*=S_d^2U_d^{-1}\ge0,\quad
+ Z(D)=\Tr S_d^N=\Tr(T_d^{N/2}U_d^{N/2})
+\]
+on $D=(\beta,S,S,S)$. Keep the shift in this denominator. An absolute spectral sum needed below is
+\begin{equation}\label{eq:diamond}
+ B_\diamond=\frac{\Tr(T_d^{N/2-b_K}X T_d^{b_K}X)}{Z(D)}
+ \le \frac{Z(D')}{Z(D)}\,g_{\rm rect} .
+\end{equation}
+Indeed the numerator closes with periods $M(e_i-e_j),J(e_i+e_j)$ in units of $a$. Adding twice the second generator to the first gives $2Me_i$. Taking $j$ as the transfer direction now gives height $J$, width $2M$, a closing shift of $J$ in $i$, and a pair separated by $e_i+e_j$. In a common eigenbasis of the positive axial transfer and the translation, the closure and the transverse displacement contribute phases. Dropping both in absolute value leaves the unnormalised nearest pair $Z(D')g_{\rm rect}$ along $j$ on the ordinary rectangle $D'$ of spatial sides $2S,S/2,S$ in the indicated axes. All Wilson scalar factors are retained. The volumes agree, so Lemma~\ref{lem:rep} and \eqref{eq:upper} give
+\begin{equation}\label{eq:shape}
+ \log^+ B_\diamond\le C(1+h) M^3 .
+\end{equation}
+
+\subsection{Analytic continuation in two directions}
+Put $R_0=J/8$. At mesh points of spacing $1/b_K$ set
+\[
+ H_K(u',v)=G_{K,M}\big(v e_i+(J+u'+v)e_j\big),
+ \qquad |u'|,|v|\le R_0.
+\]
+For fixed real mesh value of one variable interpolate the other holomorphically on the strip with real part in $(-2R_0,2R_0)$.
+
+Along $u'$ use the axial transfer in $j$ with real separation $J+u'+v$. Powers interpolate by real logarithms of positive eigenvalues. The moduli sum to at most $g$ by log convexity between the endpoints $1,M-1$. Along $v$ put $\ell=b_K(J+u'+2v)$ and $k=b_Kv$. The two propagation factors between copies of $X$ are
+\[
+ S_d^\ell U_d^{-k},\qquad U_d^k S_d^{N-\ell}.
+\]
+An increment of one column advances two layers, multiplying the first factor by $T_d$ and the second by its inverse on nonzero modes. The phases are therefore fixed even for odd initial $\ell$. In a simultaneous spectral basis interpolate the moduli by complex powers, leaving these phases fixed. Zero eigenvalues contribute nothing at positive lengths. For eigenvalue moduli $s,t$ the absolute factor is $s^{N-\Re\ell}t^{\Re\ell}$. Both endpoint sums at $2b_K,N-2b_K$ equal $Z(D)B_\diamond$ before division. The entire strips stay between the relevant endpoints. Each absolute summand is bounded by the sum of its endpoint values, giving normal convergence there.
+
+At fixed $M,\gb$, Cauchy estimates give equicontinuity on the real mesh. Interpolate bilinearly and extract a uniform limit $H$ on the square. Approximate each real row or column by mesh lines. Normal families on the strip then give the same bounds on the individual analytic slices of $H$. To see the joint extension, use the double Chebyshev expansion in units of $R_0$. The ellipse of parameter 2 lies inside each strip. Shifting the coefficient integral in the variable of larger index gives a bound $4B\,2^{-\max(n,l)}$ where $B$ is a common upper bound for $1,g,B_\diamond$. On the ellipses of parameter $5/4$ the polynomial product costs at most $(5/4)^{n+l}$. Since $(5/4)^2<2$, the series converges absolutely there and agrees with $H$ on the real square. The minor semiaxis $9R_0/40$ exceeds $J/64$. Thus
+\[
+ f(w)=H(-w,w),\quad |w|\le J/64,\qquad
+ \log^+ |f(w)|\le C(1+h)M^3 .
+\]
+On the real mesh in this interval, $f_K(w)=G_{K,M}(Je_j+w e_i)$ converges uniformly to $f(w)$.
+
+Along $i$ the same pair has an axial interpolation bounded by $g$ on $1<\Re w<M-1$. Extract a locally uniform limit there. Every nested mesh point with $1<w<J/64$ occurs in all sufficiently late arrays, with the very same line divisor. Agreement on this dense real set and the identity theorem identify both analytic limits on the overlap. Reflection gives $|f(w)|\le g_M$ on the disk where $|\Re w|>1$.
+
+Set $T_0=J/128$. On the rectangle $|x|\le2$, $|y|\le T_0$, $w=x+iy$, the subharmonic function $\log(|f|/g_M)$ is nonpositive on the vertical sides and bounded above by $C(1+h)M^3$ on the horizontal sides. A harmonic majorant is the latter constant times
+\[
+ \frac{\cos(\pi x/8)\cosh(\pi y/8)}
+ {\cos(\pi/4)\cosh(\pi T_0/8)} .
+\]
+This factor is nonnegative on the vertical edges, at least one on the horizontal edges and at most $2\sqrt2 e^{-\pi T_0/16}$ on $|y|\le T_0/2$. Combining with the axial bound outside the rectangle proves
+\begin{equation}\label{eq:disk}
+ \sup_{|w|\le J/256}|f(w)|\le e g_M\qquad(M\ge M_0(h)=C_0(1+h))
+\end{equation}
+for $C_0$ sufficiently large, also covering the geometric requirements. Only the logarithm of the shape cost in \eqref{eq:shape} enters this argument.
+
+\subsection{From finite differences to the exponential moment}\label{app:moments}
+From any further subsequence extract a midpoint limit $f$ satisfying \eqref{eq:disk}. For integer $k\ge1$ take the $L^{2k}$ norm with weights $F_K(J,p)/(Mb_K)^2$. Fix a large integer $l$ and choose $\delta_K$ on the fine mesh nearest to $t_K/l$. Write $\eta_K=t_K-l\delta_K$. The phase triangle inequality gives
+\[
+ \norm{Q_K}_{2k}\le l\norm{Q_K(\delta_K,\cdot)}_{2k}
+                         +\norm{Q_K(\eta_K,\cdot)}_{2k}.
+\]
+The $2k$-th power of the norm for a shift $v$ equals $\Delta_v^k f_K(0)$, with $\Delta_v f(w)=2f(w)-f(w+v)-f(w-v)$, by fine Fourier inversion. At fixed $k,l$, $\abs{\eta_K}\le l/(2b_K)$, so the remainder difference vanishes by uniform convergence on the real mesh. For $l$ large enough the other stencil lies in the disk and tends to $\Delta_{t/l}^k f(0)$. Taking $l\to\infty$ afterwards and applying \eqref{eq:disk} gives
+\[
+ \limsup_K\av{Q_K^{2k}F_K(J,p)}
+ \le t^{2k}(-1)^k f^{(2k)}(0)
+ \le e g_M(2k)!(256|t|/J)^{2k}.
+\]
+The limiting mass at $k=0$ is at most $g_M$. Use $e^x\le2\cosh x$ for $x\ge0$. At fixed $J,\alpha$ the Taylor tail is uniform since $Q_K\le2$ and the masses are bounded. The geometric sum is at most $\sum_{k\ge0}4^{-k}=4/3$. Every subsequence admits this extraction, which proves \eqref{eq:exp}.
+
+\clearpage
+\section{Sufficient RG estimates on equal-period tori}\label{sec:rg}
+Theorem~\ref{thm:main} assumes the three conditions of Section~\ref{inputs}. We describe here how they would follow from estimates on the RG construction. The uniformity of the short-period restriction, the weak-coupling dependence of the pressure comparison and the extension from two rectangles to an array of winding lines remain to be justified for that construction. None of the arguments in Sections~\ref{sec:transfer} to \ref{sec:limits} relies on the deductions in this appendix.
+
+We use the notation of the Wilson loop manuscript~\cite{W}, the infinite-volume manuscript~\cite{I}, the supplement~\cite{S} and the unmarked construction~\cite{Core}. Line numbers in the citations refer to
+\href{https://github.com/MathePhysics/4D_Wilson_Loop_RG/tree/e22d018d8d7766cc4055f491564284408193345a}{MathePhysics revision \texttt{e22d018}}.
+We take an admissible odd $L$ as in~\cite{W}, with $\Lambda_*\ge2$, the same bare trajectory and both representation constants covered by $c_{\mathcal C}=2$. Take $q\ge q_\sharp(2,\gb)$, possible at weak coupling, and $K>j_{q+s}$, where $j_{q+s}$ is the stopping index of~\cite{W}. We write $M_{\rm W}$ for the RG scale parameter to distinguish it from the number of spatial grid intervals $M$.
+
+\subsection{Reality of the line densities and the adjoint sign}\label{app:sign}
+Covariance for self-conjugate characters and the exponential formula give a real nonzero fundamental divisor~\cite[lines~\Wsrc{4359}{4368}, \Wsrc{3526}{3538}]{W}. For the adjoint divisor, reality alone leaves an ambiguity in the phase of the exponential. On a circuit of length $p$, for instance, a density $i\pi/p$ gives the factor $-1$ on every cover of length $pL^l$ when $L$ is odd. We use a short circuit to fix the phase, then compare successive covers at the same RG step.
+
+At step $j\le K-j_q$ let $n=K-j$, $\bar q(n)=3+\log_L(M_{\rm W}R_{j-1})$, $q'=n-\bar q(n)$. The grid ratios and stopping rule~\cite[lines~\Wsrc{637}{647}, \Wsrc{909}{942}]{W} imply that $n-\bar q(n)$ is nondecreasing, $q'\ge q$ and $j_{q'}\le n$. Thus the prefix of length $\ell=K-j_{q'}$ reaches $j$, even when the last inequality is strict. Choose a sufficiently large fixed integer $H_0$ for the marked margins in~\cite[lines~\Isrc{3426}{3469}]{I}. Use the auxiliary periods $2uL^{H_0-q'+l}$ for $l\ge0$, with a straight circuit winding once on each torus. The exponent of the period may be negative in the original units. In the stopping units it is $H_0+l+j_{q'}-q'\ge1$.
+
+At order $i\le\ell$, one bond of the reference grid has length $A_i=L^{K-i-q'}\ge L^3 M_{\rm W}R_i$, using $A_\ell=L^3M_{\rm W}R_{\ell-1}$ and the grid ratios. The period in these units is $2L^{H_0+l} A_i$. The power-of-$L$ grids divide $A_i$, and the period exceeds $516 M_{\rm W}R_i$ and the lifting margins by choosing $H_0$ once. The pre-step length is exactly $p_jL^l$ with $p_j=2L^{H_0+4}M_{\rm W}R_{j-1}$.
+
+\paragraph{Restriction to shorter periods.}
+The short-period argument in~\cite{I} must retain the same two subtraction coefficients, reference trajectory and replacement depths through each admitted prefix. In particular the reference inverse coupling must retain $K-i$ even when the prefix ends at $\ell$. The comparisons of local families must use the original reference tolerance~\cite[lines~\Csrc{8755}{8779}]{Core}. For the marked numerator we require the retained induction with its flat factorisation on those tori. The covers with exponent at least $m_T$ belong to the original covering family, so the large-square limits defining the ordinary and replacement densities use the same tail. The resulting density $b_{j,v}$ per pre-step traversal must be common to the covers. An absolute upper bound on the final observable would not imply this identity.
+
+For the real adjoint circuit let $V_{i,l}$ be the ratio of marked to empty densities at the identity on the trivial label after $i$ steps, before removing line factors. At order zero this equals one. Reality of the flat densities and the factorisation of their scalar terms~\cite[lines~\Ssrc{5788}{5808}]{S},~\cite[lines~\Wsrc{4373}{4401}]{W} are used to obtain real nonzero $V_{i,l}$. Taking consecutive orders on the same torus cancels previous steps~\cite[lines~\Wsrc{3464}{3478}]{W}, giving
+\[
+ V_{j,l}/V_{j-1,l}=\exp(p_jL^l b_{j,v}+E_l)\in\mathbb R\setminus\{0\}.
+\]
+Write $P'=p_jL^l/L$, $U_j=M_{\rm W}R_j$. The straight circuit has isolation one eighth of its length. From the ordinary and operation remainders~\cite[lines~\Wsrc{3401}{3410}, \Wsrc{3443}{3449}]{W} we need
+\[
+ |E_l|\le C_L\mathfrak a_j (LP')e^{-c_L'P'}
+     +C U_j\bar{\mathfrak e}(g_j)P'e^{-cP'/U_j}
+ \le C_L'\mathfrak a_j+C'U_j^2\bar{\mathfrak e}(g_j).
+\]
+The local amplitude and summability bounds~\cite[lines~\Wsrc{3144}{3155}, \Wsrc{3500}{3522}]{W} must make this uniformly smaller than $\pi/(L+1)$. The coefficient estimates~\cite[lines~\Wsrc{3354}{3360}, \Wsrc{3443}{3449}]{W} must give
+\[
+ p_j|b_{j,v}|\le C_{H_0,L,M_{\rm W}}R_{j-1}
+           (\mathfrak a_j+\bar{\mathfrak e}(g_j))<\pi/2 .
+\]
+Here one needs the local $g_i^2$ times powers of $\log g_i^{-2}$ for $i=j-1,j$ against the logarithmic growth of $R_{j-1}$, and the summable replacement majorant. A bound on $\mathfrak a_j$ solely by a function of $\gb$ would not control arbitrarily early steps.
+
+\paragraph{Elimination of the phase.}
+Assume that the restriction preserves the full density $b_{j,v}$, including the replacement term, and that the two strict bounds above hold. The reality of $V_{j,l}/V_{j-1,l}$ implies
+\[
+ \pi k_l=p_jL^l\Im b_{j,v}+\Im E_l,\qquad k_l\in\mathbb Z .
+\]
+At $l=0$ we have $|k_0|<1$, hence $k_0=0$. Subtracting the equations for two consecutive covers eliminates $b_{j,v}$ and yields
+\[
+ |k_{l+1}-Lk_l|\le\frac{|E_{l+1}|+L|E_l|}{\pi}<1 .
+\]
+Thus $k_{l+1}=Lk_l$ and all $k_l$ vanish. Dividing by $p_j L^l$ and letting $l\to\infty$ at fixed $K,j$ gives $\Im b_{j,v}=0$. Each factor in the adjoint normalisation is then positive. The common density is essential because a change in the density would be multiplied by the length of the circuit.
+
+\subsection{The pressure difference at fixed physical period}\label{app:pressure}
+The pressure comparison in~\cite[lines~\Isrc{3475}{3486}]{I} requires a weak-coupling rate to imply \eqref{eq:pressure} at fixed period. We give sufficient uniform versions of the intermediate estimates. Use the same stopping index $\ell=K-j_q$ on $C_\beta,C_{L\beta}$, regardless of the level used for the marks. Set $x=g_\ell^{-2}$, $h_x=\log x$, $N=2L^{m_T+j_q}$. With grid exponent two and the tube bounds~\cite[lines~\Wsrc{524}{545}, \Wsrc{909}{942}]{W},
+\[
+ j_q=q+O(1+\log h),\quad x=\gb^{-2}+O(1+j_q),\quad
+ h_x=h+o(1),\quad N\asymp h^2 .
+\]
+Indeed testing the stopping inequality at $q+\lceil3\log_L h\rceil+C$ first bounds $j_q$ above. Substitution into the stopping identity gives both bounds on $N$.
+
+The required vacuum and Gaussian comparisons, uniformly in the prefix length, are
+\begin{align*}
+ |E_N-L^{-4}E_{LN}|&\le C\sum_{b\ge0}(NL^b)^4 e^{-cNL^b}
+               +CN^4x^{4-\kappa_0/2}=o(1),\\
+ \tfrac32 h_x-O(\log n)&\le\log Z_n+E_n-n^4B_\ell(x)
+                 \le\tfrac92 h_x+O(\log n),\qquad n=N,LN .
+\end{align*}
+Here $Z_n$ is the original integral on the corresponding cube and $B_\ell$ is common to both. The first line uses $\kappa_0\ge13$ and locality of the constant after restoring identity subtractions~\cite[lines~\Csrc{22552}{22562}]{Core},~\cite[lines~\Isrc{3488}{3493}]{I}. In the reduction to the minimum action~\cite[lines~\Isrc{3495}{3518}]{I}, the positive large-field cost is $O(h_x^9)$ against $-ch_x^{p_\star}$, $p_\star>9$. Recent grid sizes are polynomial in $h_x$, so the smallness condition for the box gauge is met by $O(x^{-1/2}h_x^5)$ times these sizes. Old ages use the geometric tail. The same tests hold for the fixed enlargement $L$.
+
+The second line needs the uniform flat determinant on the constrained slice and the integration bounds of~\cite[lines~\Isrc{3520}{3567}]{I}. In particular removing a nearest momentum per colour in the shifted symbol sum must leave a common volume integral up to $O(\log n)$, including for nearly trivial twists. The fixed-return Gaussian dimension is $9(n^4-1)$, giving $9h_x/2$ beyond the volume term. Restricting the four returns to balls of radius $x^{-1/4}n^{-A}$ for a large fixed $A$ costs $3h_x+O(\log n)$ for the lower bound. Subtract the \emph{lower} estimate on $LN$ times $L^{-4}$ from the \emph{upper} one on $N$. The extensive terms cancel, giving
+\[
+ \Delta_K\le(9/2-3/(2L^4))h+O(\log h).
+\]
+Under these estimates $c_L^4\Delta_K\le5h$ for sufficiently small $\gb$ since $L\ge195$ in~\cite{W}. Thus $s=1$ suffices. Any verified version of \eqref{eq:pressure} permits a larger fixed $s$ instead.
+
+\subsection{Reflected arrays of winding lines}\label{app:marks}
+
+To obtain \eqref{eq:signed}, the cancellation in \eqref{eq:test} must hold for each reflected cell before integration over the remaining field. The pair comparison in~\cite[lines~\Wsrc{4814}{4852}]{W} concerns rectangles. We specify the extension to disjoint winding lines and the accuracy it would require.
+
+Use the common stop $k_*=K-j_Q$ at $Q=q+s$, $D_Q=L^{j_Q-Q}\asymp h^2$, $N_Q=2L^{m_T+Q}D_Q$. All possible lines are separated by at least $D_Q$ in stopping units. The disjoint ensemble definition in~\cite[lines~\Wsrc{104}{113}]{W} includes windings. Fix the construction once for both characters. The level factors on shared steps must agree. The discarded steps have total pre-step length at most $N_Q/(1-1/L)$, so the exponent change in replacing $Z_\chi(Q)$ by $Z_\chi(q)$ is bounded by
+\[
+ C N_Q\left(\bar{\mathfrak a}+S^{\mathbf R}(\gb)\right)
+ \le e^{-h}\mathcal P(h)
+\]
+for a polynomial $\mathcal P$ which may change below. The two amplitude bounds use
+\[
+ \bar{\mathfrak a}=\sup_{j\le K}\mathfrak a_j,\qquad
+ S^{\mathbf R}(\gb)=\sup_K\sum_{j\le K}(M_{\rm W}R_j)^2\bar{\mathfrak e}(g_j).
+\]
+The majorant at~\cite[lines~\Wsrc{3520}{3522}]{W} permits any fixed inverse power of $\gb^{-2}+b'(K-j)$ for the replacement summands at weak coupling. We use~\cite[lines~\Wsrc{3526}{3538}]{W} for the product convention.
+
+Expand $\prod_v F_v$. The sum of absolute numerical coefficients is $2^m$. Use the same unmarked regular subprobability measure in~\cite[lines~\Wsrc{3577}{3595}]{W} for every choice, including the empty choice. By the weighted large-field and term estimates~\cite[lines~\Wsrc{3714}{3727}, \Wsrc{3813}{3838}]{W}, the total error on the remaining labels is at most $C_m\exp(C_m h^9-ch^{p_\star})$, since $N_Q^4(1+h)=O_s(h^9)$.
+
+\paragraph{Deletion at fixed background.}
+Let $T_{\mathcal D}$ denote a divided dressed ensemble on the regular support, absorbing the level change into each line. Write $T_\alpha$ for the corresponding singleton at the same field. The required extension of the pair calculation is
+\begin{equation}\label{eq:deletion}
+ \left|T_{\mathcal D}-\prod_{\alpha\in\mathcal D}T_\alpha\right|
+       \le C_m\mathcal P(h)e^{-ch^2}.
+\end{equation}
+The following estimates would be sufficient for this extension.
+
+\begin{enumerate}
+\item In the scalar exponent the one-line terms stay in their respective singletons. The cross terms~\cite[lines~\Wsrc{3089}{3093}, \Wsrc{3443}{3449}]{W} cost at most
+$C_m\mathcal P(h)\sum_{n\ge0} L^n e^{-cL^nD_Q}$ since the separations increase geometrically at earlier steps.
+\item Retain noncross groups with networks within $D_Q/3$ of their carrier, and reference clusters made of retained groups on a single carrier. By~\cite[lines~\Wsrc{4797}{4810}]{W} these coincide with the retained singleton objects in both directions. The tubes are farther apart than the incompatibility range. Hence the retained families are products, their exclusion exponents add, and their normalised tensor traces multiply at this field.
+\item By the weighted deviation and cross estimates~\cite[lines~\Wsrc{1265}{1279}, \Wsrc{3780}{3807}]{W}, removed group mass is bounded by
+\[
+ A^\times+e^{-\nu D_Q/(3u_\star M_{\rm W})} I_*+ I_{\rm wr}.
+\]
+Here $A^\times,I_*,I_{\rm wr}$ are the cross, insertion and wrapping totals of~\cite{W}. A deviation network leaving its tube has diameter at least $D_Q/3$ in formation units. Its connected domain has diameter at most $u_\star M_{\rm W}\sigma$ there, retaining the operation convention in~\cite[lines~\Ssrc{1331}{1338}]{S}. Cross and wrapping totals are exponentially small in $D_Q$ and $N_Q$, respectively. A discarded nonzero cluster reaches out of a tube or joins carriers through a chain of incompatibilities. For ordinary clusters use the diameter tail in~\cite[lines~\Wsrc{3165}{3168}]{W} summed over at most $2mLN_Q$ pre-step traversals. For clusters containing a new operation group,~\cite[lines~\Wsrc{3450}{3456}]{W} gives a cost per root $C\exp(-ch^{p_\star})$.
+\item If $u_1,u_2$ denote the two discarded masses, the absolute-family bound in~\cite[lines~\Wsrc{4839}{4846}]{W} costs at most $e^{I_*}(e^{u_1+u_2}-1)$ per deletion. Apply it to the ensemble and each singleton and telescope the fixed finite product. Restoring the scalar factors gives \eqref{eq:deletion}.
+\end{enumerate}
+
+\paragraph{Cancellation before integration.}
+Let $p_x$ be half the trace of the time holonomy of the fine minimiser at this field. Retain the leading fine word of~\cite{W}. The scalar remainder and insertion totals~\cite[lines~\Wsrc{3499}{3522}, \Wsrc{3780}{3791}, \Wsrc{3813}{3838}]{W} give
+\[
+ |T_{F,x}-p_x|+\left|T_{A,x}-(4p_x^2-1)/3\right|\le e^{-h}\mathcal P(h).
+\]
+Here the insertion threshold divided by the smaller analytic radius costs at most a power of $h$ and $\bar\rho\le e^{-h}\mathcal P(h)$. The regular background estimate~\cite[lines~\Wsrc{3686}{3702}]{W} bounds each fine plaquette defect by $C\eps_{k_*}L^{-2k_*}$ with $\eps_{k_*}\le e^{-h/2}\mathcal P(h)$. A strip joining the two lines has at most $2L^sD_QN_Q L^{2k_*}$ plaquettes. Transport one holonomy to the other endpoint. Telescoping the plaquette products in the strip and using periodicity of the time circuit gives $|p_x-p_y|\le e^{-h/2}\mathcal P(h)$.
+
+The $\su$ character identity now yields
+\[
+ T_{F,x}T_{F,y}-\tfrac14-\tfrac38(T_{A,x}+T_{A,y})
+ =-\tfrac12(p_x-p_y)^2+O(e^{-h}\mathcal P(h)).
+\]
+After \eqref{eq:deletion}, reassemble these signed factors before taking absolute values. Integrate against the common subprobability measure and add the missing labels. The bound is
+\[
+ [e^{-h}\mathcal P(h)]^m+C_m\mathcal P(h)e^{-ch^2}
+       +C_m e^{C_m h^9-ch^{p_\star}}.
+\]
+Both additive errors are $o(e^{-mh})$ since $m$ is fixed and $p_\star>9$. Increasing $P_s$ proves \eqref{eq:signed}. For \eqref{eq:unsigned}, the same expansion uses bounded singleton words and a single ensemble. Nonnegativity follows from spatial reflection. The factorisation used in \eqref{eq:deletion} is conditional on a fixed background field. Averaging the individual line factors separately would lose the cancellation.
+
+\clearpage
+\section*{Acknowledgement}
+OpenAI Codex assisted in the preparation of this manuscript.
+
+\begin{thebibliography}{9}
+\setlength{\itemsep}{6pt}
+
+\bibitem{BS}
+C.~Borgs and E.~Seiler,
+\href{https://doi.org/10.1016/0550-3213(83)90270-5}{Quark deconfinement at high temperature: A rigorous proof},
+\emph{Nuclear Physics B} \textbf{215} (1983), 125--135.
+
+\bibitem{W}
+MathePhysics,
+\href{\baseurl Continuum\%20Limit\%20Manuscripts/WILSON_LOOPS_CONTINUUM_LIMIT.tex}{\emph{The Continuum Limit of the Correlation Functions of Wilson Loops in Four-Dimensional Lattice Yang--Mills Theory}},
+manuscript, revision \texttt{e22d018}.
+
+\bibitem{I}
+MathePhysics,
+\href{\baseurl Continuum\%20Limit\%20Manuscripts/INFINITE_VOLUME.tex}{\emph{Subsequential Infinite-Volume Limits of the Wilson Loop Functions}},
+manuscript, revision \texttt{e22d018}.
+
+\bibitem{S}
+MathePhysics,
+\href{\baseurl Continuum\%20Limit\%20Manuscripts/BALABAN_SUPPLEMENT.tex}{\emph{The Continuum Limit of the Correlation Functions of Wilson Loops in Four-Dimensional Lattice Yang--Mills Theory: Supplement}},
+manuscript, revision \texttt{e22d018}.
+
+\bibitem{Core}
+MathePhysics,
+\href{\baseurl Continuum\%20Limit\%20Drafts/BALABAN_CORE.tex}{\emph{The Renormalisation Group for Four-Dimensional Lattice Gauge Theories: A Self-Contained Account of the Results Used for the Continuum Limit of Wilson Loops}},
+manuscript, revision \texttt{e22d018}.
+
+\end{thebibliography}
+\end{document}

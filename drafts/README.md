@@ -2,6 +2,10 @@
 
 Snapshot of the saved working notes prepared on 10 November 2026, including the single-loop and multiloop continuum limits, nonvanishing and reflection-positivity notes. Mathematical content is copied unchanged apart from repository link adjustments. The construction and source assumptions are stated in the notes.
 
+## Polyakov loops at fixed temporal circumference
+
+The paper [Long-range order of Polyakov loops in 4D SU(2) gauge theory](polyakov/polyakov_deconfinement.pdf) derives a positive large-distance limit at fixed temporal circumference under three assumptions on equal-period tori. Section 2 states the assumptions and the theorem. Appendix B discusses the estimates needed to verify the assumptions in the RG construction. See the [TeX source](polyakov/polyakov_deconfinement.tex).
+
 ## Rotational invariance of Wilson-loop correlations
 
 The [14 December 2026 continuation](rotation/) develops a 3–4–5 lattice comparison for disjoint labelled polygons. Read the [conditional proof](rotation/wilson_rotation.pdf) with its [audit](rotation/wilson_edition_audit.pdf). The [expanded edition](rotation/wilson_rotation_expanded.pdf) includes the eight technical notes.
