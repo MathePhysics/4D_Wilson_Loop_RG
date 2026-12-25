@@ -149,7 +149,8 @@ reference coefficients (`IsRefCoefficient`) are any numbers for which `prop:pola
 small `c_Γ` can be used. The other numbers are chosen in the order of the core: those which depend on `L`, `G`, and
 `β_d` (and on `ρ` and `c_J`); the numbers `R_W`, `M_w`, and `ν` of the walks; `κ ≥ 2^{15}` and `γ`; `B_r`; the power
 `M = L^{m_M}` of `L`, which is large; the numbers `ᾱ₁`, `ᾱ₀`, `E₀`, `c_loc`; and `ε^f`. The functions `𝒱` are the
-potentials of `prop:localised-action`. The numbers `𝔫` of a step are the ones chosen, its radii `ᾱ₀`, `ᾱ₁` satisfy
+potentials of `prop:localised-action`. The numbers `𝔫` of a step are the ones chosen (its radius
+`r_M` depends on `L` and `G` only, like `c_A`), its radii `ᾱ₀`, `ᾱ₁` satisfy
 `eq:fluctuation-space-radii` (`SpaceRadii`), and the bound of its family is `E₀`. Every setting with a region in the
 interior of `𝒪`, with any cut-offs, and with the two conditions on `ε^f` is a step (`FluctStep`), and for a step on the
 torus with data with `ε₁ = 0` and cut-offs `χ₀(g‖A(b)‖)` the conclusions of the theorem hold (`StepTheorem`). -/
@@ -160,8 +161,8 @@ theorem small_field_step (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.
     (hρδ : 0 < ρ.δ₆) (hρt : 0 < ρ.Ct) (hρs : 1 ≤ ρ.Cs)
     (hPol : Cover.PolarisationProperty G hG R₀ P₀ ρ.a₆ ρ.C₂₀ ρ.δ₆ ρ.Ct)
     (βd : ℝ) (hβ0 : 0 < βd) (hβb : βd ≤ P₀.βb) (cJ : ℝ) (hcJ : 0 < cJ) :
-    ∃ (F : ActNums) (cA CA : ℝ) (a₆ b C₁₈ aV0 aV1 B₃ εBF : ℝ) (RW₀ : ℕ),
-      0 < F.cGam' ∧ F.cGam ≤ cJ ∧ 0 < cA ∧ 0 ≤ CA ∧ 0 < a₆ ∧ 0 < b ∧ 0 < C₁₈ ∧ 0 < aV1 ∧ 1 ≤ B₃ ∧ 0 < εBF ∧
+    ∃ (F : ActNums) (rM cA CA : ℝ) (a₆ b C₁₈ aV0 aV1 B₃ εBF : ℝ) (RW₀ : ℕ),
+      0 < rM ∧ 0 < F.cGam' ∧ F.cGam ≤ cJ ∧ 0 < cA ∧ 0 ≤ CA ∧ 0 < a₆ ∧ 0 < b ∧ 0 < C₁₈ ∧ 0 < aV1 ∧ 1 ≤ B₃ ∧ 0 < εBF ∧
       StepDataExist hG R₀.L aV0 aV1 B₃ εBF ∧
     ∀ RW : ℕ, RW₀ ≤ RW → ∃ mw₀ : ℕ, ∀ mw : ℕ, mw₀ ≤ mw →
     ∃ δ₁ crl cΓ cs γ₀ : ℝ, 0 < δ₁ ∧ 0 < crl ∧ 0 < cΓ ∧ 0 < cs ∧ 0 < γ₀ ∧
@@ -175,7 +176,7 @@ theorem small_field_step (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.
       cloc = cs * min α₀ (min γ cΓ) / ((R₀.L : ℝ) ^ mM) ^ (2 : ℕ) →
     ∃ C₁₀ εf₀ : ℝ, 0 < C₁₀ ∧ 0 < εf₀ ∧ ∀ εf : ℝ, 0 < εf → εf ≤ εf₀ → ∀ k n : ℕ,
     ∃ (𝔫 : FluctNums) (𝒱 : LAPots 𝔫 hG R₀ P₀ ν κ α₀ aV0 aV1 B₃ εBF cloc k n mM ρ α₀ α₁ E₀), 𝔫.γ = γ ∧ 𝔫.εf = εf ∧
-      𝔫.F = F ∧ 𝔫.cA = cA ∧ 𝔫.C₁₀ = C₁₀ ∧ 𝔫.q = q ∧
+      𝔫.F = F ∧ 𝔫.rM = rM ∧ 𝔫.cA = cA ∧ 𝔫.C₁₀ = C₁₀ ∧ 𝔫.q = q ∧
       (∀ {𝒢 : StepGeometry hG R₀ P₀ ν κ α₀ aV0 aV1 B₃ εBF cloc k n mM} {𝒞 : StepCouplings ρ 𝒢 α₀ α₁ E₀}
         (X : FluctStep 𝔫 𝒢 𝒞), X.SpaceRadii Br α₀ α₁ ∧ ∀ {B : ℝ} (hB : 1 ≤ B), X.E₀new B hB = E₀) ∧
       (∀ (𝒢 : StepGeometry hG R₀ P₀ ν κ α₀ aV0 aV1 B₃ εBF cloc k n mM) (𝒞 : StepCouplings ρ 𝒢 α₀ α₁ E₀),
@@ -220,7 +221,7 @@ theorem small_field_step (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.
   have ha₆ : 0 < min a₆' (min a₆c a₆β) := lt_min ha₆' (lt_min ha₆c ha₆β)
   have hb : 0 < bnp / C₁₈ := div_pos hbnp hC₁₈
   have hCA : 0 ≤ CA := (by norm_num : (0 : ℝ) ≤ 2).trans hact.2.2.1
-  refine ⟨F, cA, CA, min a₆' (min a₆c a₆β), bnp / C₁₈, C₁₈, aV0, aV1, B₃, εBF, RW₀, hFc, hFJ.trans j₀,
+  refine ⟨F, rM, cA, CA, min a₆' (min a₆c a₆β), bnp / C₁₈, C₁₈, aV0, aV1, B₃, εBF, RW₀, hrM, hFc, hFJ.trans j₀,
     hact.1, hCA, ha₆, hb, hC₁₈, haV1, hB₃, hεBF, hData,
     fun RW hRW => ?_⟩
   obtain ⟨mw₀, H⟩ := H RW hRW
@@ -303,7 +304,7 @@ theorem small_field_step (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.
   have hhalf : α₀ / 2 ≤ α₀ := by linarith only [hα₀]
   have hEnew : ∀ {𝒢 : StepGeometry hG R₀ P₀ ν κ α₀ aV0 aV1 B₃ εBF cloc k n mM} {𝒞 : StepCouplings ρ 𝒢 α₀ α₁ E₀}
       (X : FluctStep 𝔫 𝒢 𝒞) {B : ℝ} (hB : 1 ≤ B), X.E₀new B hB = E₀ := fun X _ hB => by rw [X.E₀new_eq hB, q1, eE]
-  refine ⟨𝔫, 𝒱, q7, q8, q1, q3, q9, q11, fun X => ⟨hrad X, fun hB => hEnew X hB⟩, hEx, ?_⟩
+  refine ⟨𝔫, 𝒱, q7, q8, q1, q6, q3, q9, q11, fun X => ⟨hrad X, fun hB => hEnew X hB⟩, hEx, ?_⟩
   intro 𝒢 𝒞 X hT hQB hε₁ ⟨χ₀, hχ₀⟩
   subst hQB
   have hΛ : ∀ Z : Set 𝒢.Tr, Z ⊆ 𝒢.Λ := fun Z => by rw [hT.Λ]; exact subset_univ _
