@@ -169,7 +169,6 @@ theorem _root_.CoreLean.RetainedUnit.StepGrid.rows_nn (D : StepGrid 𝒢 𝒢' O
   have h3 : hS 𝒢'.S = hS 𝒢.S := by unfold hS; rw [StepGrid.L_same 𝒢 𝒢']
   exact ⟨by exact_mod_cast h1, by rw [← h3]; exact_mod_cast h2⟩
 
-#count_heartbeats in
 /-- **The fields of a lift and of its image are carried into each other** (see the module documentation). -/
 theorem _root_.CoreLean.RetainedUnit.StepGrid.fieldQ_carried (D : StepGrid 𝒢 𝒢' O O' Z Z') {cΓ : ℝ} (hW : D.WalksCorr cΓ)
     (hZ : 𝒢.ZCond Z) (h27 : 27 ≤ 𝒢.S.R) (h27' : 27 ≤ 𝒢'.S.R) (hγ : 0 ≤ γ) (hcc : F.ccube ≤ 1 / 256) (hκ : 0 < κp) (hC₁₉ : 0 ≤ C₁₉)
@@ -291,8 +290,17 @@ theorem _root_.CoreLean.RetainedUnit.StepGrid.fieldQ_carried (D : StepGrid 𝒢 
   have hT := hW
   unfold StepGrid.WalksCorr at hT
   refine of_forall_eq_one (P := D.W.Carried _ _) fun K' hK' => ?_
+  -- The body of `WalksCorr` carries its proof arguments (`O.hM`, `O.hR`, …) as the auxiliary
+  -- lemmas `WalksCorr._proof_n` into which they were abstracted, while the families below carry
+  -- them directly. The walk families are built from abbreviations, so at reducible or default
+  -- transparency `isDefEq` unfolds them level by level instead of comparing arguments (minutes
+  -- for each family). With no unfolding the two sides are compared by congruence, and the proof
+  -- arguments agree by proof irrelevance.
   exact consFQ_lift_at (G := D.W) (RW := F.RW)
-    (𝔔 := QGamXT (hM := D.W.hM) (hR := D.W.hR) (N := N) G F.ccube F.cE F.RX cΓ F.RW D.W.n cΓ γ F.β) hG wH fH w0 f0 wT fT wH' fH' w0' f0' wT' fT' (by with_reducible exact hT.1) (by with_reducible exact hT.2.1) (by with_reducible exact hT.2.2) hMM D.vdvd
+    (𝔔 := QGamXT (hM := D.W.hM) (hR := D.W.hR) (N := N) G F.ccube F.cE F.RX cΓ F.RW D.W.n cΓ γ
+      F.β) hG
+    wH fH w0 f0 wT fT wH' fH' w0' f0' wT' fT' (by with_unfolding_none exact hT.1)
+    (by with_unfolding_none exact hT.2.1) (by with_unfolding_none exact hT.2.2) hMM D.vdvd
     D.dvd_N0 D.dvd_N0' hmn hmn' (D.cells_near hZ) hsmw ha₅ h4 hκ O.pf O'.pf O.σ.cset O.σ.bset O'.σ.cset O'.σ.bset
     D.bset_corr D.cset_corr hsN hsN' rM g hRn hRn' (17 * hS D.W.S + 4) le_rfl hsD hsD' U₁ v₁ hv hs U' v' hv' hs' hΦ hR.good hR.deepP
     hsmP hsmP' hR.marg11 hrowsY hadm hadm' hadmΓ A C hCY (fun _ => 1)
