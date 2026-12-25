@@ -114,14 +114,11 @@ theorem restrict_chainBoxField_eq_axialMinimiser
     restrict (Y₃ ∩ ℓ.chainNewSupport ρ.treated) (hρ.chainBoxField 𝔟 hL V VΛ) =
       axialMinimiser 𝔟.hr (hρ.newSeqOn 𝔟 hL Y₃) (Y₃ ∩ ℓ.chainNewSupport ρ.treated) 𝔟.hG 𝔟.𝔱 𝔟.a₀v
         𝔟.a₁v (Data.averages 𝔟.hr (hρ.chainBoxField 𝔟 hL V VΛ)) := by
-  refine HY.restrict_eq_axialMinimiser (D := hρ.chainNewSeq hL) (W := ℓ.chainNewSupport ρ.treated)
-    (V := ℓ.chainBoxData P ρ.treated V VΛ) ?_ (fun i ↦ DomainSeq.localisedSeq_Ω_subset i)
-    HU.containsΩOneBonds.Ω_one_subset (hreg.mono hε)
-    (H.isMinimal_restrict_chainBoxField HU HY hcolY hε₀ hε hreg)
-  have hax := HU.isAxialGaugeOn_axialMinimiser 𝔟.𝔱 (H.isRegularData_box.mono H.ε₁_le_a₁v)
-  rw [← HU.measurableAxialMinimiser_eq] at hax
-  rw [AreSmallOld.restrict_chainBoxField (h𝒳 := hρ)]
-  exact hax
+  refine HU.restrict_eq_axialMinimiser_of_Ω_subset HY
+    (fun i ↦ DomainSeq.localisedSeq_Ω_subset i) (H.isRegularData_box.mono H.ε₁_le_a₁v) ?_
+    (hreg.mono hε) (H.isMinimal_restrict_chainBoxField HU HY hcolY hε₀ hε hreg)
+  rw [AreSmallOld.restrict_chainBoxField (h𝒳 := hρ), ← HU.measurableAxialMinimiser_eq]
+  rfl
 
 /-- **The averages of the new background are the data `𝖵^Λ` off the boxes** (Core, the proof of
 `prop:chain-real`: "the averages of `U_n` on the bonds with no end in `Λ_𝒳` are its data, which is
