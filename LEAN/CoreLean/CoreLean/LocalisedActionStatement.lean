@@ -442,19 +442,24 @@ def LAClauses {G : GaugeGroup N} {hG : G.LieInput} {R₀ : SeqDom} {P₀ : Deriv
     mm / 2 ≤ α₀' → 0 < α₁' →
     PairSpaceRep (𝒢.Q.withBr Br hBr) j X α₀' α₁' α₀' (𝒢.bg X) (restrictSupport 𝒢.S (fineSet 𝒢.S X) 𝒢.D.U) 0
 
-/-- **The statement of `prop:localised-action`.** The numbers in the order of the core: those which depend on `L`, `G`,
-and `β_d`, with `a₆`, `C₂₀`, `δ₆` of the conditions `𝗆 ≤ a₆` and `C₂₀e^{−½δ₆M} ≤ 𝗆` (which need not be those of
-`IsRefCoefficient`, the numbers `ρ`); the numbers `ν` of `def:block-size` and `def:layer-condition` with small rates and large `R_W`, `M_w`, and the
-numbers `δ₁`, `c_rl`, `c'_loc`, `c''_loc`, which depend on `R_W` and `M_w` too (in the core these two are fixed numbers which
-depend on `L` and `G`); `q`; then `κ`, `𝗆`, and `C₁₀`; then `M ≥ M(κ, 𝗆)`, the numbers `c'_Γ` and `γ`, and `ε^f(κ, M, 𝗆)`. The functions `Vb`, `Vp`,
-`Vl` are those of the background, of the pairs of (ii), and of the pairs of (vi). `C_ot` is any number: the core's
-condition `C_otc_loc ≤ 𝗆` holds with it. For the constants of `thm:minimiser` the step data exist for all regular data
-(`StepDataExist`), so that the settings of the statement exist. -/
+/-- **The statement of `prop:localised-action`.** It holds for all numbers `ρ` of `IsRefCoefficient` for which
+`prop:polarisation` holds (`Cover.PolarisationProperty`; they exist by `Cover.polarisation_covering`), so that a caller
+can use the numbers `ρ` with which its coefficients `β_j` are reference coefficients. The other numbers in the order of
+the core: those which depend on `L`, `G`, and `β_d` (and on `ρ`), with `a₆`, `C₂₀`, `δ₆` of the conditions `𝗆 ≤ a₆` and
+`C₂₀e^{−½δ₆M} ≤ 𝗆` (which need not be those of `ρ`); the numbers `ν` of `def:block-size` and `def:layer-condition` with
+small rates and large `R_W`, `M_w`, and the numbers `δ₁`, `c_rl`, `c'_loc`, `c''_loc`, which depend on `R_W` and `M_w` too
+(in the core these two are fixed numbers which depend on `L` and `G`); `q`; then `κ`, `𝗆`, and `C₁₀`; then `M ≥ M(κ, 𝗆)`,
+the numbers `c'_Γ` and `γ`, and `ε^f(κ, M, 𝗆)`. The functions `Vb`, `Vp`, `Vl` are those of the background, of the pairs
+of (ii), and of the pairs of (vi). `C_ot` is any number: the core's condition `C_otc_loc ≤ 𝗆` holds with it. For the
+constants of `thm:minimiser` the step data exist for all regular data (`StepDataExist`), so that the settings of the
+statement exist. -/
 def LocalisedActionStatement (G : GaugeGroup N) (hG : G.LieInput) (R₀ : SeqDom) (P₀ : DerivedConstants hG R₀.L)
     (rM : ℝ) : Prop :=
+  ∀ ρ : RefNumbers, 0 < ρ.a₆ → 0 < ρ.C₂₀ → 0 < ρ.δ₆ → 0 < ρ.Ct → 1 ≤ ρ.Cs →
+    Cover.PolarisationProperty G hG R₀ P₀ ρ.a₆ ρ.C₂₀ ρ.δ₆ ρ.Ct →
   ∀ βd : ℝ, 0 < βd → βd ≤ P₀.βb → ∀ Cot : ℝ, 0 < Cot →
-  ∃ (ρ : RefNumbers) (a₆ C₂₀ δ₆ C₁₈ bnp aV0 aV1 B₃ εBF a₈ : ℝ) (RW₀ : ℕ), 0 < a₆ ∧ 0 < C₂₀ ∧ 0 < δ₆ ∧
-    0 < ρ.a₆ ∧ 0 < ρ.C₂₀ ∧ 0 < ρ.δ₆ ∧ 0 < C₁₈ ∧ 0 < bnp ∧ 1 ≤ B₃ ∧ 0 < aV1 ∧ 0 < εBF ∧ 0 < a₈ ∧
+  ∃ (a₆ C₂₀ δ₆ C₁₈ bnp aV0 aV1 B₃ εBF a₈ : ℝ) (RW₀ : ℕ), 0 < a₆ ∧ 0 < C₂₀ ∧ 0 < δ₆ ∧
+    0 < C₁₈ ∧ 0 < bnp ∧ 1 ≤ B₃ ∧ 0 < aV1 ∧ 0 < εBF ∧ 0 < a₈ ∧
     StepDataExist hG R₀.L aV0 aV1 B₃ εBF ∧
   ∀ RW : ℕ, RW₀ ≤ RW → ∃ mw₀ : ℕ, ∀ mw : ℕ, mw₀ ≤ mw →
   ∃ δ₁ crl cΓ₀ cloc' cloc'' : ℝ, 0 < δ₁ ∧ 0 < crl ∧ 0 < cΓ₀ ∧ 0 < cloc' ∧ 0 < cloc'' ∧
