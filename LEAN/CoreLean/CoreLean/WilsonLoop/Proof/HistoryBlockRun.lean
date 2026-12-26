@@ -161,7 +161,8 @@ implicit; for a block, once per operation).  On the union of the regions of a bl
 `MinimiserConstants.eventually_exists_isHistoryBlockIncrement` (ledger #3442, tentative).  The
 comparison of the lemma for a lower bound of the weighted distance is
 `TwoMinimisersComparison.joinPlaquettes_of_le_siteDist`, and that bound, through the layers and
-across the collar of `𝖸`, is `wdist_ge_layers_add_collar` on the torus. -/
+across the collar of `𝖸`, is `wdist_ge_layers_add_collar` on the torus and
+`DomainSeq.layers_add_collar_le_siteDist` between fine sites. -/
 theorem MinimiserConstants.eventually_exists_blockLayerIncrement [ConnectedSpace G.carrier]
     {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput) {L : ℕ} (hL : 28 ≤ L) :
     ∀ᶠ K in orbitRegime L hr hG, ∃ δ₂ : ℝ, 0 < δ₂ ∧ ∀ᶠ eMc in Filter.atTop,
@@ -188,6 +189,7 @@ theorem MinimiserConstants.eventually_exists_blockLayerIncrement [ConnectedSpace
   -- bound through the layers and across the collar of `𝖸`
   have _ := @MinimiserConstants.TwoMinimisersComparison.joinPlaquettes_of_le_siteDist
   have _ := @wdist_ge_layers_add_collar
+  have _ := @DomainSeq.layers_add_collar_le_siteDist
   sorry
 
 end WilsonLoop

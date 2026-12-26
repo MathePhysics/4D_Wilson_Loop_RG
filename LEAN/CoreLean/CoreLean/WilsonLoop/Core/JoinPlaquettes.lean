@@ -19,7 +19,8 @@ from the collar `𝖪` of `𝖸` has a weighted distance of at least
 `C₃₅ = 2 C_p C_c C_s` (`eq:join-plaquettes`).
 
 This file has the two steps of the proof which do not depend on the sequence `{Ω^𝖸_i}`: the
-weighted distance through the layers and across the collar, on the torus, and the comparison
+weighted distance through the layers and across the collar, on the torus and between fine sites,
+and the comparison
 (`lem:two-minimisers`(ii)) for a given lower bound of the distance.
 
 ## Main statements
@@ -29,6 +30,11 @@ weighted distance through the layers and across the collar, on the torus, and th
   `Ω_{i₀+1}` and whose level set `{φ = r}` lies in `Ω_{i₀}`, has a weighted length of at least
   `RM max {|j - i₀| - 1, 0} + (r - r₀)/a_{i₀}` (Core, the proof of `lem:join-plaquettes`, "The
   comparison", with `φ` the distance to the complement of `𝖸`).
+* `Scales.infDist_toTorus_le`: a point of the cell of a fine site `x` is within `|x - y|_∞ a₀` of
+  the cells of a set containing `y`.
+* `DomainSeq.layers_add_collar_le_siteDist`: the same bound for the weighted distance of a sequence
+  between two fine sites, with the collar of a set `𝖸` of fine sites given by `ℓ^∞`-distances to
+  `𝖸ᶜ` in the units `a₀`.
 * `MinimiserConstants.TwoMinimisersComparison.joinPlaquettes_of_le_siteDist`: `eq:join-plaquettes`
   for two critical configurations of one sequence whose data differ on a set of bonds by at most
   `C_s σ`, at a weighted distance of at least `RM m + D/2` from a plaquette.
@@ -69,6 +75,108 @@ theorem wdist_ge_layers_add_collar (D : DomainData p) {R M : ℝ}
 namespace WilsonLoop
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} {L : ℕ}
+
+namespace Scales
+
+open Lattices
+
+variable {S : Scales}
+
+/-- **A point of the cell of a site is within `|x - y|_∞ a₀` of the cells of a set containing
+`y`**: for `w ∈ Δ₀(x)` and `y ∈ A`, the distance from `w` to the closed union of the cells of `A`
+is at most `|x - y|_∞ a₀` (the cell `Δ₀(x)` has the diameter `a₀`, and its closest point to
+`Δ₀(y)` is at the distance `(|x - y|_∞ - 1) a₀`, `exists_mem_Δ_dist_le`). -/
+theorem infDist_toTorus_le {x y : Site S.size} {A : Finset (Site S.size)} (hy : y ∈ A)
+    {w : Tor (ellT S.L S.mT)} (hw : w ∈ Δ S.L S.k S.mT 0 (S.emb x)) :
+    Metric.infDist w (S.toTorus A) ≤ Blocks.dinf x y * eta S.L S.k := by
+  have hη : 0 < eta S.L S.k := eta_pos S.L_pos
+  rcases eq_or_ne x y with rfl | hxy
+  · rw [Metric.infDist_zero_of_mem (mem_toTorus.2 ⟨x, hy, hw⟩)]
+    positivity
+  obtain ⟨p, hp, q, hq, hpq⟩ := exists_mem_Δ_dist_le hxy
+  have hc {u : Tor (ellT S.L S.mT)} (hu : u ∈ Δ S.L S.k S.mT 0 (S.emb x)) :
+      ‖u - S.emb x‖ ≤ eta S.L S.k / 2 := by
+    rwa [Δ, mem_cell, sp_eq_natCast_mul_eta, pow_zero, Nat.cast_one, one_mul] at hu
+  have hwp : dist w p ≤ eta S.L S.k := by
+    rw [dist_eq_norm, show w - p = (w - S.emb x) - (p - S.emb x) by abel]
+    exact (norm_sub_le _ _).trans (by linarith [hc hw, hc hp])
+  calc Metric.infDist w (S.toTorus A) ≤ dist w q :=
+        Metric.infDist_le_dist_of_mem (mem_toTorus.2 ⟨y, hy, hq⟩)
+    _ ≤ dist w p + dist p q := dist_triangle _ _ _
+    _ ≤ eta S.L S.k + ((Blocks.dinf x y : ℝ) - 1) * eta S.L S.k := add_le_add hwp hpq
+    _ = _ := by ring
+
+end Scales
+
+namespace DomainSeq
+
+open Lattices Scales
+
+variable {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R] (D : DomainSeq S e he R)
+
+/-- **The weighted distance of a sequence through the layers and across the collar of a set of
+sites** (Core, the proof of `lem:join-plaquettes`, "The comparison", on the fine lattice): let `𝖸`
+be a set of fine sites with a nonempty complement, `ρ₀ ≤ ρ`, and let the sites at an
+`ℓ^∞`-distance of at most `ρ + 1` from `𝖸ᶜ` (in the units `a₀`, `DistGE`) lie outside `Ω_{i₀+1}`
+and those at a distance of at least `ρ` in `Ω_{i₀}`.  Then the weighted distance from a site `x` at
+a distance of at least `ρ + 1` from `𝖸ᶜ` to a site `z` within the distance `ρ₀` of a site of `𝖸ᶜ`
+is at least `R M max {|j(x) - i₀| - 1, 0} + (ρ - ρ₀) / L^{i₀}`: the part `(ρ - ρ₀) a₀` of the path
+across the collar has the weight at least `a_{i₀}⁻¹` (`wdist_ge_layers_add_collar`, with `φ` the
+distance to the closed cells of `𝖸ᶜ`).  In the Core, `ρ a₀ = D a_{i₀}` and `ρ₀ a₀ = (4 M_c + 1)
+a_{i₀}`, which give `D - 4 M_c - 1`. -/
+theorem layers_add_collar_le_siteDist {Y : Finset (Site S.size)} (hY : Yᶜ.Nonempty) {i₀ ρ ρ₀ : ℕ}
+    (hρ₀ : ρ₀ ≤ ρ) (hlow : DistGE (ρ + 1) Yᶜ (D.Ω (i₀ + 1)))
+    (hlev : ∀ w, DistGE (ρ - 1) Yᶜ {w} → w ∈ D.Ω i₀) {x z : Site S.size}
+    (hx : DistGE ρ Yᶜ {x}) (hz : ∃ y ∉ Y, Blocks.dinf z y ≤ ρ₀) :
+    (R : ℝ) * (S.L : ℝ) ^ e * max (|(D.toDomSeq.sc x : ℝ) - i₀| - 1) 0 +
+      ((ρ : ℝ) - ρ₀) / (S.L : ℝ) ^ i₀ ≤ D.siteDist x z := by
+  set C := D.toSeqDom.toContSeq
+  set T := S.toTorus Yᶜ
+  set η := eta S.L S.k with hη
+  have hη0 : 0 < η := eta_pos S.L_pos
+  have hT : T.Nonempty := let ⟨y, hy⟩ := hY; ⟨S.emb y, emb_mem_toTorus.2 hy⟩
+  -- the domains of the sequence on the torus are the closed unions of the cells of its domains
+  have hΩ (j : ℕ) (w : Tor (ellT S.L S.mT)) : w ∈ C.D.Ω j ↔ w ∈ S.toTorus (D.Ω j) := by
+    change w ∈ D.toSeqDom.toContSeq.Ω j ↔ _
+    rw [D.toSeqDom.toContSeq_Ω]
+    rfl
+  -- a point of the cells of a set of sites at the distance `d` from `𝖸ᶜ` is at the distance `d a₀`
+  have hfar {A : Finset (Site S.size)} {d : ℕ} (h : DistGE d Yᶜ A) {w} (hw : w ∈ S.toTorus A) :
+      d * η ≤ Metric.infDist w T :=
+    (Metric.le_infDist hT).2 fun z hz ↦ by
+      rw [dist_comm]; exact le_dist_of_distGE h hz hw
+  have key := wdist_ge_layers_add_collar C.D (R := C.RM) (M := 1) C.sep
+    (Metric.lipschitz_infDist_pt T) (i₀ := i₀) (j := D.toDomSeq.sc x) (r := ρ * η)
+    (r₀ := ρ₀ * η) (by gcongr) (fun w hw hw' ↦ ?_) (fun w hw ↦ ?_) (z := S.emb z) ?_
+    (D.emb_notMem_toContSeq_Ω x) ?_ ?_
+  · rw [siteDist_eq_toReal_wdist]
+    refine (ENNReal.ofReal_le_iff_le_toReal (wdist_ne_top _ _ _)).1 (le_trans (le_of_eq ?_) key)
+    have ha : C.D.a i₀ = (S.L : ℝ) ^ i₀ * η :=
+      (D.toSeqDom.sp_eq_aa i₀).symm.trans ((sp_eq_natCast_mul_eta _ _ _).trans (by push_cast; rfl))
+    rw [mul_one, D.toContSeq_RM, ha, ← sub_mul, mul_div_mul_right _ _ hη0.ne']
+  · -- the sublevel set misses `Ω_{i₀+1}`
+    have := hfar hlow ((hΩ _ w).1 hw')
+    push_cast at this
+    linarith
+  · -- the level set lies in `Ω_{i₀}`
+    obtain ⟨x', -, hwx'⟩ := mem_toTorus.1 (S.toTorus_univ.symm ▸ Set.mem_univ w :
+      w ∈ S.toTorus Finset.univ)
+    have hx' : x' ∈ D.Ω i₀ := hlev x' fun y hy w' hw' ↦ by
+      rw [Finset.mem_singleton] at hw'
+      subst hw'
+      refine Nat.sub_le_sub_right ?_ 1
+      have h := hw.symm.trans_le (infDist_toTorus_le hy hwx')
+      rw [Blocks.dinf_comm] at h
+      exact_mod_cast le_of_mul_le_mul_right h hη0
+    exact (hΩ _ w).2 (mem_toTorus.2 ⟨x', hx', hwx'⟩)
+  · exact (hΩ _ _).2 (emb_mem_toTorus.2 (D.mem_toDomSeq_Ω.1 (D.toDomSeq.mem_sc x)))
+  · exact hfar hx (emb_mem_toTorus.2 (Finset.mem_singleton_self x))
+  · obtain ⟨y, hy, hzy⟩ := hz
+    refine (Metric.infDist_le_dist_of_mem (emb_mem_toTorus.2 (Finset.mem_compl.2 hy))).trans ?_
+    rw [dist_eq_norm, Scales.norm_emb_sub]
+    gcongr
+
+end DomainSeq
 
 namespace MinimiserConstants
 
