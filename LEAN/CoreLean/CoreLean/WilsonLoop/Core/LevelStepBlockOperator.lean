@@ -55,11 +55,12 @@ inverses are the inverses; the Drazin inverses commute with the blocks
 
 The source writes `(Q G₁ Q^*)⁻¹` with inverses, and applies `S-lem:top-representation` to it on the
 whole torus (Supplement `S-prop:current-terms`(b): "the argument of Lemma `lem:top-representation`
-gives `⟨B', Δ^{(k)}(U, 0) B'⟩ = ⟨B', Δ_k B'⟩ + 𝐆^{(2)}(B')`"), but asserts the invertibility only on
-the blocks `X_𝒪`, `𝒪 ≠ ℤp` (`S-sec:symbols`, "Cosets"), where it uses the identity: the hypotheses
-`S-eq:linear-setting` fail at `U = 1` on the coset `ℤp`.  Here the inverses are the Drazin inverses,
-which are the inverses wherever these exist, and need no invertibility on the whole torus; the
-identity with `Δ_j` is proved on the blocks `𝒪 ≠ ℤp`.
+gives `⟨B', Δ^{(k)}(U, 0) B'⟩ = ⟨B', Δ_k B'⟩ + 𝐆^{(2)}(B')`"), and its `𝓕(U, j)` is the logarithm
+of a determinant on the whole torus; but it establishes the hypotheses `S-eq:linear-setting` of
+the identity only on the blocks `X_𝒪`, `𝒪 ≠ ℤp` (`S-sec:symbols`, "Cosets"): they fail at `U = 1`
+on the coset `ℤp`.  Here the inverses are the Drazin inverses, which are the inverses wherever
+these exist, and need no invertibility on the whole torus; the identity with `Δ_j` is proved on
+the blocks `𝒪 ≠ ℤp`.  On the block `ℤp` at `U(B)` nothing is asserted (see `levelBlockOperator`).
 
 ## Main definitions
 
@@ -128,7 +129,13 @@ where `Δ_𝖺(U)` and `Q̃ Δ_𝖺(U)⁻¹ Q̃ᵀ` are invertible (`LinearMap.d
 as at `U = 1`, where this is `levelBlockOperatorOne` (`levelBlockOperator_one`), and on the blocks
 `𝒪 ≠ ℤp` near `U = 1`.  They are taken on the whole torus, where the invertibility is not known
 (Supplement `S-sec:symbols`, "Cosets": the linear setting fails on the coset `ℤp`), and commute
-with the blocks (`Representation.IsKerIntertwining.blochBlockMap_drazinBlockFormInverse`). -/
+with the blocks (`Representation.IsKerIntertwining.blochBlockMap_drazinBlockFormInverse`).
+
+On the block of the coset `ℤp` at `U(B)`, `B ≠ 0`, nothing is asserted: the Drazin inverses there
+are generalised inverses, discontinuous where the rank changes.  A later use on that block (the
+Supplement's whole-torus determinant `𝓕(U, j)`, `S-prop:current-terms`(b), or its regularity in
+the proof of `S-prop:one-loop-window`) has to prove the invertibility there first.  This is a
+tentative point about the source, which treats that block as regular. -/
 def levelBlockOperator (n m j : ℕ) (U : Config N (P.chainScales n m).size) :
     Module.End ℝ (LieSpace.L2 hG (Fin 4 × Site (P.levelSize n m j))) :=
   LinearMap.drazinBlockFormInverse (P.levelDeltaA n m j U) (seqComp (P.chainLevelStep n m U) j) -
@@ -337,8 +344,10 @@ theorem blochBlockMap_levelBlockOperator_eq_levelBlochForm
 
 end Blocks
 
-/-- **`Δ'_𝖺` of the level is invertible on the whole torus near `U = 1`**, in the units of
-`Δ_𝖺(U)` (`eventually_isUnit_constraintLaplacian`, in the units of the levels
+/-- **`Δ'_𝖺` of the level is invertible on the whole torus near `U = 1`** (Core
+`def:operators`(ii), `thm:landau-operators`(i): `Δ'_𝖺 = DᵀD + 𝖺 Q'ᵀQ'` is invertible at `U = 1` and
+depends continuously on `U`), in the units of `Δ_𝖺(U)` (`eventually_isUnit_constraintLaplacian`,
+in the units of the levels
 `D = L^j D̄₀`, `constraintLaplacian_smul`), along every analytic family through `1`. -/
 theorem eventually_isUnit_constraintLaplacian_chainLevelGaugeAction {n m j : ℕ} {X : Type*}
     [NormedAddCommGroup X] [NormedSpace ℝ X] {V : X → Config N (P.chainScales n m).size}

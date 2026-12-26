@@ -395,9 +395,11 @@ of the unit lattice into the layer `T^{(j)}` is `a_j⁻¹` times an isometry
 gauge-fixing form `𝐆^{(2)}` is read on the unit lattice itself, without a factor.
 
 The first term `⟨B', ((Q G₁ Q^*)⁻¹ - 𝖺) B'⟩` of the form at the current `0` (`stepUnitForm`,
-`stepUnitForm_zero`) is `L^{2j}` times the block operator `(Q̃ Δ_𝖺(U)⁻¹ Q̃ᵀ)⁻¹ - L^{-2j}` of the
-chain on the whole torus (`eventually_compressL2_blockOperatorOf_stepG1_zero_windowConfig`), whose
-block on `O ≠ ℤp` is the level form `Δ_{j,O}`, the operators being a linear gauge setting there
+`stepUnitForm_zero`) is `L^{2j}` times the block operator `(Q̃ Δ_𝖺(U)ᴰ Q̃ᵀ)ᴰ - L^{-2j}` of the
+chain on the whole torus, with Drazin inverses `ᴰ`
+(`eventually_compressL2_blockOperatorOf_stepG1_zero_windowConfig`), whose block on `O ≠ ℤp` is the
+level form `Δ_{j,O}`: there the Drazin inverses are the inverses, the operators being a linear
+gauge setting
 (`eventually_levelBlochForm_eq_blochBlockMap_levelBlockOperator_windowConfig`; the source applies
 the representation on the whole torus, where its hypotheses `S-eq:linear-setting` fail on `ℤp`),
 through the bridges between the
