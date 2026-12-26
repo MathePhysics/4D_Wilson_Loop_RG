@@ -225,7 +225,10 @@ The tube setting, hence the block size `M`, is quantified after `δ` and `C`, as
 (`δ₆` depends on `L` and `G` only, and `M` is chosen with `δ₆ M ≥ 1`).  The tori of the
 presentations are not tied to the covers: the chain is linked to the families only through the
 number of sites per side and the totals, which is all that the coefficients read.  So the statement
-is more general than the source's, whose families are those of the covers. -/
+is more general than the source's, whose families are those of the covers.  Of the source's
+conditions, `32 M a_j ≤ ℓ_{m₀}` is a field of the chain (`RegularTermsChain.thirtyTwo_le`), and
+`κ ≥ κ₁ + 2⁷` is the hypothesis `κ ≥ polarisationKappa` (`polarisationKappa = κ₁ + 2⁷`), which
+`RegularTermsChain.exists_isRefCoefficient` passes to `prop:polarisation`. -/
 theorem exists_familyCoeff_isRefCoeff_cover (hsimple : G.IsSimple) (R₀ : SeqDom)
     (P₀ : DerivedConstants G.lieInput_of_compactSpace R₀.L) (hP₀ : P₀.Good) :
     ∃ δ > (0 : ℝ), ∀ (m₀ : ℕ) {α₀ α₁ E₀ κ : ℝ}, 0 < α₀ → 0 < α₁ → 0 < E₀ →
