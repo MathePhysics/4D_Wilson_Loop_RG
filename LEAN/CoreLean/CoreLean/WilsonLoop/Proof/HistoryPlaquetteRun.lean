@@ -53,9 +53,9 @@ This file states the proposition for the runs of the tubes, as the part (i) is s
   `j < h(n)`, `lem:join-plaquettes`), with the arithmetic of the bound
   (`IsHistoryPlaquetteNumbers.historyInductionBound_le_Kb`,
   `IsHistoryPlaquetteNumbers.mul_δ_le_historyInductionBound`,
-  `IsHistoryPlaquetteNumbers.add_join_le_historyInductionBound`).  It has one gap: the rate of
-  `lem:join-plaquettes` is not related to that of `lem:old-tests` in `eq:join-room` (see its
-  docstring).
+  `IsHistoryPlaquetteNumbers.add_join_le_historyInductionBound`).  The three statements take the
+  rate `O.δ₂` of `lem:old-tests` at most the rate `δ₂` of `thm:background-field`, the Core's single
+  rate (see the docstring of `eventually_exists_isHistoryBlockIncrement`).
 * `MinimiserConstants.eventually_exists_isHistoryStepIncrement`: the increment of a step, from the
   bounds of its layers (`HistoryNumbers.stepIncrement_of_layers`):
   `MinimiserConstants.eventually_exists_stepLayerIncrement` (the lower layers and the first step,
@@ -685,8 +685,9 @@ theorem MinimiserConstants.eventually_exists_isHistoryStepIncrement
 /-- **An operation keeps the bound `eq:history-induction`** (Core, the proof of
 `prop:history-regular`(ii), with `lem:join-plaquettes`, `thm:minimiser`(i) and the part (i)): for a
 compact connected group and `L ≥ 28`, the numbers `K` of `thm:minimiser` beyond some thresholds
-and every block size `M_c = L^{eMc}` which is large in terms of `K`, and every numbers `O` of
-`lem:old-tests`, there is `C₃₅` such that for every `C₃₄ ≥ 0`, all small `c_h > 0` and every
+have a rate `δ₂ > 0` (that of `thm:background-field`) such that for every block size
+`M_c = L^{eMc}` which is large in terms of `K`, and every numbers `O` of `lem:old-tests` with the
+rate `O.δ₂ ≤ δ₂`, there is `C₃₅` such that for every `C₃₄ ≥ 0`, all small `c_h > 0` and every
 numbers `B₈`, `a_∘`, `c₁₀` of the part (i) of the proposition (`IsHistoryRegularConstants`), the
 operations keep the bound along the runs which satisfy the hypotheses of the proposition
 (`IsHistoryBlockIncrement`).
@@ -709,16 +710,15 @@ combines; the arithmetic is `IsHistoryPlaquetteNumbers.historyInductionBound_le_
 `IsHistoryPlaquetteNumbers.add_join_le_historyInductionBound`.  It rests on
 `lem:two-minimisers`(ii), through `lem:join-plaquettes`.
 
-**The rate `δ₂` (gap, tentative deviation).**  The Core has one rate `δ₂`, that of
-`thm:background-field`, in `lem:join-plaquettes`, `lem:old-tests` and `eq:join-room`.  Here the
-third condition of `eq:join-room` (`IsHistoryPlaquetteNumbers.join_room_three`) reads the rate
-`O.δ₂` of the numbers `O` of `lem:old-tests`, any rate at which that lemma holds, while
-`lem:join-plaquettes` gives its increment with the rate `δ₂` of `thm:background-field`
-(`eventually_exists_blockLayerIncrement`), fixed before `M_c`.  The comparison needs
-`O.δ₂ ≤ δ₂`, which the statement does not provide: `C₃₅`, chosen after `O`, cannot absorb
-`e^{¼ (O.δ₂ - δ₂) M R_n}` uniformly in the runs.  The proof leaves this comparison as a `sorry`;
-the statement should take `O.δ₂ ≤ δ₂` for the rate `δ₂` of `thm:background-field` (the numbers of
-`lem:old-tests` hold at all smaller rates, `IsOldTestsConstants.mono`).
+**The rate `δ₂`.**  The Core has one rate `δ₂`, that of `thm:background-field`, in
+`lem:join-plaquettes`, `lem:old-tests` and `eq:join-room`.  Here the numbers `O` of
+`lem:old-tests` carry their own rate `O.δ₂`, which the third condition of `eq:join-room`
+(`IsHistoryPlaquetteNumbers.join_room_three`) reads, while `lem:join-plaquettes` gives its increment
+with the rate `δ₂` of `thm:background-field` (`eventually_exists_blockLayerIncrement`), fixed before
+`M_c`.  The statement therefore asks `O.δ₂ ≤ δ₂`, the Core's single rate read as an inequality:
+`C₃₅`, chosen after `O`, could not absorb `e^{¼ (O.δ₂ - δ₂) M R_n}` uniformly in the runs.  The
+numbers of `lem:old-tests` hold at all smaller rates (`IsOldTestsConstants.mono`), so a caller may
+shrink `O.δ₂`.
 
 The second condition of `eq:join-smallness`, `σ ≤ 4 B₃ a_∘`, reads the Core's threshold `a_∘` of
 `eq:a-star`, the field `LocalisedBackgroundConstants.aCirc`, not `HistoryRegularConstants.aCirc`;
@@ -748,15 +748,17 @@ data with a history along `f.operation` give data `W₀` with a history along `b
 theorem MinimiserConstants.eventually_exists_isHistoryBlockIncrement
     [ConnectedSpace G.carrier] {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput) {L : ℕ}
     (hL : 28 ≤ L) :
-    ∀ᶠ K in orbitRegime L hr hG, ∀ᶠ eMc in Filter.atTop, ∀ O, K.IsOldTestsConstants hr hG eMc O →
-      ∃ C₃₅ : ℝ, ∀ C₃₄ : ℝ, 0 ≤ C₃₄ → ∀ᶠ ch in 𝓝[>] 0, ∀ (hch : 0 < ch)
-        (Hr : HistoryRegularConstants), K.IsHistoryRegularConstants eMc O Hr →
-          K.IsHistoryBlockIncrement eMc O
-            { Hr with ch := ch, C₃₄ := C₃₄, C₃₅ := C₃₅, ch_pos := hch } := by
+    ∀ᶠ K in orbitRegime L hr hG, ∃ δ₂ : ℝ, 0 < δ₂ ∧ ∀ᶠ eMc in Filter.atTop,
+      ∀ O, K.IsOldTestsConstants hr hG eMc O → O.δ₂ ≤ δ₂ →
+        ∃ C₃₅ : ℝ, ∀ C₃₄ : ℝ, 0 ≤ C₃₄ → ∀ᶠ ch in 𝓝[>] 0, ∀ (hch : 0 < ch)
+          (Hr : HistoryRegularConstants), K.IsHistoryRegularConstants eMc O Hr →
+            K.IsHistoryBlockIncrement eMc O
+              { Hr with ch := ch, C₃₄ := C₃₄, C₃₅ := C₃₅, ch_pos := hch } := by
   filter_upwards [eventually_operationLayerBound hr hG (L := L),
     eventually_exists_blockLayerIncrement hr hG hL] with K hup hlow
-  obtain ⟨δ₂, -, hlow⟩ := hlow
-  filter_upwards [hlow] with eMc hlow O hO
+  obtain ⟨δ₂, hδ₂, hlow⟩ := hlow
+  refine ⟨δ₂, hδ₂, ?_⟩
+  filter_upwards [hlow] with eMc hlow O hO hOδ
   obtain ⟨C₃₅, hC₃₅, hlow⟩ := hlow O hO
   refine ⟨C₃₅, fun C₃₄ hC₃₄ ↦ ?_⟩
   filter_upwards [hup eMc O hO, hlow C₃₄ hC₃₄] with ch hup hlow hch Hr hHr
@@ -766,11 +768,7 @@ theorem MinimiserConstants.eventually_exists_isHistoryBlockIncrement
   have hB : 𝔇.c.minimiser.B₃ = K.B₃ :=
     of_sigma_eq (p := fun _ _ K' ↦ K'.B₃ = K.B₃) hK (hr' := hr) rfl 𝔇.c.hr
   have hB₃ : 0 ≤ 𝔇.c.minimiser.B₃ := zero_le_one.trans 𝔇.c.minimiser.one_le_B₃
-  -- The rate `δ₂` of `lem:join-plaquettes` (that of `thm:background-field`) is at least the rate
-  -- `O.δ₂` of `lem:old-tests` in the third condition of `eq:join-room`.  The Core has one `δ₂`;
-  -- here `O.δ₂` is any rate at which `lem:old-tests` holds, and the statement does not relate it
-  -- to `δ₂` (tentative deviation: the statement should take `O.δ₂ ≤ δ₂`).
-  have hδ₂ : 𝔇.O.δ₂ ≤ δ₂ := sorry
+  have hδ₂ : 𝔇.O.δ₂ ≤ δ₂ := hO' ▸ hOδ
   rw [← hB] at hup hlow ⊢
   refine HistoryNumbers.blockIncrement_of_layers hup hlow (fun n hnk _ j hjn ↦ ?_)
     (fun n hnk hact j hjn hj ↦ ?_) fun n hnk _ j hj ↦ ?_
@@ -781,7 +779,9 @@ theorem MinimiserConstants.eventually_exists_isHistoryBlockIncrement
 /-- **The induction of `prop:history-regular`(ii)** (Core, `eq:history-induction`): for a compact
 connected group and `L ≥ 28`, the numbers `K` of `thm:minimiser` beyond some thresholds and every
 block size `M_c = L^{eMc}` which is large in terms of `K`, and every numbers `O` of
-`lem:old-tests`, there are numbers `c_h > 0`, `C₃₄ ≥ 0` and `C₃₅` such that for every numbers
+`lem:old-tests` whose rate is at most the rate `δ₂` of `thm:background-field` (see
+`eventually_exists_isHistoryBlockIncrement`), there are numbers `c_h > 0`, `C₃₄ ≥ 0` and `C₃₅`
+such that for every numbers
 `B₈`, `a_∘`, `c₁₀` with which the part (i) of the proposition holds (`IsHistoryRegularConstants`),
 the bound `eq:history-induction` of the backgrounds holds along the runs which satisfy the
 hypotheses of the proposition (`IsHistoryInductionConstants`).
@@ -793,16 +793,19 @@ It is the induction on the formation of the label
 theorem MinimiserConstants.eventually_exists_isHistoryInductionConstants
     [ConnectedSpace G.carrier] {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput) {L : ℕ}
     (hL : 28 ≤ L) :
-    ∀ᶠ K in orbitRegime L hr hG, ∀ᶠ eMc in Filter.atTop, ∀ O, K.IsOldTestsConstants hr hG eMc O →
-      ∃ (ch C₃₄ C₃₅ : ℝ) (hch : 0 < ch), 0 ≤ C₃₄ ∧
-        ∀ Hr : HistoryRegularConstants, K.IsHistoryRegularConstants eMc O Hr →
-          K.IsHistoryInductionConstants eMc O
-            { Hr with ch := ch, C₃₄ := C₃₄, C₃₅ := C₃₅, ch_pos := hch } := by
+    ∀ᶠ K in orbitRegime L hr hG, ∃ δ₂ : ℝ, 0 < δ₂ ∧ ∀ᶠ eMc in Filter.atTop,
+      ∀ O, K.IsOldTestsConstants hr hG eMc O → O.δ₂ ≤ δ₂ →
+        ∃ (ch C₃₄ C₃₅ : ℝ) (hch : 0 < ch), 0 ≤ C₃₄ ∧
+          ∀ Hr : HistoryRegularConstants, K.IsHistoryRegularConstants eMc O Hr →
+            K.IsHistoryInductionConstants eMc O
+              { Hr with ch := ch, C₃₄ := C₃₄, C₃₅ := C₃₅, ch_pos := hch } := by
   filter_upwards [eventually_exists_isHistoryStepIncrement hr hG hL,
     eventually_exists_isHistoryBlockIncrement hr hG hL] with K hs hb
-  filter_upwards [hs, hb] with eMc hs hb O hO
+  obtain ⟨δ₂, hδ₂, hb⟩ := hb
+  refine ⟨δ₂, hδ₂, ?_⟩
+  filter_upwards [hs, hb] with eMc hs hb O hO hOδ
   obtain ⟨C₃₄, hC₃₄, hs⟩ := hs O hO
-  obtain ⟨C₃₅, hb⟩ := hb O hO
+  obtain ⟨C₃₅, hb⟩ := hb O hO hOδ
   obtain ⟨ch, ⟨hs, hb⟩, hch⟩ :=
     ((hs.and (hb C₃₄ hC₃₄)).and (self_mem_nhdsWithin : Set.Ioi (0 : ℝ) ∈ 𝓝[>] 0)).exists
   exact ⟨ch, C₃₄, C₃₅, hch, hC₃₄, fun Hr hHr ↦
@@ -810,8 +813,10 @@ theorem MinimiserConstants.eventually_exists_isHistoryInductionConstants
 
 /-- **`prop:history-regular`(ii)** (Core, `eq:layer-plaquettes-all`), with the part (i) at the same
 numbers: for a compact connected group and `L ≥ 28`, the numbers `K` of `thm:minimiser` beyond some
-thresholds and every block size `M_c = L^{eMc}` which is large in terms of `K`, there is a bound
-`a_∘ > 0` independent of the numbers `O` of `lem:old-tests`, and for every such `O` there are
+thresholds have a rate `δ₂ > 0` (that of `thm:background-field`) such that for every block size
+`M_c = L^{eMc}` which is large in terms of `K` there is a bound `a_∘ > 0` independent of the numbers
+`O` of `lem:old-tests`, and for every such `O` with the rate `O.δ₂ ≤ δ₂` (the Core's single rate
+`δ₂`, see `eventually_exists_isHistoryBlockIncrement`) there are
 numbers `c_h > 0`, `C₃₄`, `C₃₅`, `B₈` and `c₁₀(a) > 0` for `0 < a ≤ a_∘` with which both parts of
 the proposition hold: the data are regular in the layers (`IsHistoryRegularConstants`, proved in
 `eventually_hasHistoryRegularConstants`), and the plaquettes of their background satisfy
@@ -823,17 +828,19 @@ The part (ii) follows from the induction `eq:history-induction`
 theorem MinimiserConstants.eventually_exists_isHistoryPlaquetteConstants
     [ConnectedSpace G.carrier] {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput) {L : ℕ}
     (hL : 28 ≤ L) :
-    ∀ᶠ K in orbitRegime L hr hG, ∀ᶠ eMc in Filter.atTop,
-      ∃ aCirc : ℝ, 0 < aCirc ∧ ∀ O, K.IsOldTestsConstants hr hG eMc O →
+    ∀ᶠ K in orbitRegime L hr hG, ∃ δ₂ : ℝ, 0 < δ₂ ∧ ∀ᶠ eMc in Filter.atTop,
+      ∃ aCirc : ℝ, 0 < aCirc ∧ ∀ O, K.IsOldTestsConstants hr hG eMc O → O.δ₂ ≤ δ₂ →
         ∃ Hc : HistoryPlaquetteConstants, Hc.aCirc = aCirc ∧
           K.IsHistoryRegularConstants eMc O Hc.toHistoryRegularConstants ∧
             K.IsHistoryPlaquetteConstants eMc O Hc := by
   filter_upwards [eventually_hasHistoryRegularConstants hr hG hL,
     eventually_exists_isHistoryInductionConstants hr hG hL] with K hK hK'
+  obtain ⟨δ₂, hδ₂, hK'⟩ := hK'
+  refine ⟨δ₂, hδ₂, ?_⟩
   filter_upwards [hK, hK'] with eMc ⟨aCirc, haCirc, h⟩ h'
-  refine ⟨aCirc, haCirc, fun O hO ↦ ?_⟩
+  refine ⟨aCirc, haCirc, fun O hO hOδ ↦ ?_⟩
   obtain ⟨Hr, rfl, hHr⟩ := h O hO
-  obtain ⟨ch, C₃₄, C₃₅, hch, hC₃₄, hind⟩ := h' O hO
+  obtain ⟨ch, C₃₄, C₃₅, hch, hC₃₄, hind⟩ := h' O hO hOδ
   exact ⟨_, rfl, hHr, IsHistoryInductionConstants.isHistoryPlaquetteConstants (hind Hr hHr) hC₃₄⟩
 
 end WilsonLoop
