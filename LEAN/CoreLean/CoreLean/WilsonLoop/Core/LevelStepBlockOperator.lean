@@ -70,6 +70,9 @@ the blocks `𝒪 ≠ ℤp`.  On the block `ℤp` at `U(B)` nothing is asserted (
 
 ## Main statements
 
+* `ZeroCouplingSetting.isSymmetric_levelDeltaA`,
+  `ZeroCouplingSetting.isSymmetric_levelBlockOperator`: `Δ_𝖺(U)` and the block operator are
+  symmetric at every configuration.
 * `ZeroCouplingSetting.eventually_compressL2_blockOperatorOf_stepG1_zero_windowConfig`:
   **`(Q G₁(U, 0) Q^*)^♯ - 𝖺 = a₀⁻² levelBlockOperator(U)`** on the bonds of `T^{(j)}`, near `B = 0`
   at the fields of the window.
@@ -143,6 +146,22 @@ def levelBlockOperator (n m j : ℕ) (U : Config N (P.chainScales n m).size) :
 
 theorem levelDeltaA_one (n m j : ℕ) : P.levelDeltaA n m j 1 = P.levelDeltaAOne n m j :=
   rfl
+
+/-- **`Δ_𝖺(U)` is symmetric** at every configuration: `h(U)` is
+(`isSymmetric_gaugeInvariantHessian`), and so is the projection `R(U)`
+(`isSymmetric_landauProjection`). -/
+theorem isSymmetric_levelDeltaA (n m j : ℕ) (U : Config N (P.chainScales n m).size) :
+    (P.levelDeltaA n m j U).IsSymmetric :=
+  isSymmetric_landauOperator (isSymmetric_gaugeInvariantHessian hG _)
+
+/-- **The block operator `(Q̃ Δ_𝖺(U)ᴰ Q̃ᵀ)ᴰ - L^{-2j}` is symmetric** at every configuration:
+`Δ_𝖺(U)` is (`isSymmetric_levelDeltaA`), and so are the operators `(Q Tᴰ Qᵀ)ᴰ` of symmetric `T`
+(`LinearMap.IsSymmetric.drazinBlockFormInverse`); at `U = 1` this is
+`isSymmetric_levelBlockOperatorOne`. -/
+theorem isSymmetric_levelBlockOperator (n m j : ℕ) (U : Config N (P.chainScales n m).size) :
+    (P.levelBlockOperator n m j U).IsSymmetric :=
+  ((P.isSymmetric_levelDeltaA n m j U).drazinBlockFormInverse _).sub
+    (LinearMap.IsSymmetric.id.smul (conj_trivial _))
 
 /-- **`Δ_𝖺(U)` is the Landau operator of the pair of the level** (`PairConcrete.Data`): of the gauge
 invariant Hessian and the gauge action at the configuration of the pair, with the composites of

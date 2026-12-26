@@ -335,14 +335,12 @@ variable (hreg : ∀ᶠ x in 𝓝 0, ∀ i < j,
       (Mpow (P.chainScales n m).blockRadius (P.chainScales n m).mT (P.chainScales n m).k
         (Average.InBall P.r) Average.logU (P.towerConfig n m (V x)) i))
 
-include hreg in
-/-- Near `U = 1`, `G⁻¹` is symmetric. -/
-private theorem eventually_isSymmetric_levelLandauPrecision (hj : j ≤ n + 1) :
-    ∀ᶠ x in 𝓝 0, (P.levelLandauPrecision n m (V x) j).IsSymmetric := by
-  filter_upwards [hreg, eventually_isUnit_constraintLaplacian hV h1 hj] with x hr hΔ
-  exact isSymmetric_landauOperator ((isSymmetric_smul_levelHessian _ j).sub
-    (isSymmetric_hessianDifferenceOperator _ _ _)) (isSymmetricProjection_landauProjection hΔ
-      (surjective_seqComp_chainLevelGaugeAverage hj hr)).isSymmetric
+omit hV h1 in
+/-- `G⁻¹` is symmetric (`isSymmetric_landauOperator`). -/
+private theorem isSymmetric_levelLandauPrecision (U : Config N (P.chainScales n m).size) :
+    (P.levelLandauPrecision n m U j).IsSymmetric :=
+  isSymmetric_landauOperator ((isSymmetric_smul_levelHessian _ j).sub
+    (isSymmetric_hessianDifferenceOperator _ _ _))
 
 variable [ConnectedSpace G.carrier] (hG : ∀ᶠ x in 𝓝 0, LatticeKappa.IsGField G (V x))
 include hG
@@ -418,7 +416,7 @@ private theorem fderiv_and_fderiv_fderiv_blockFormInverse (hj : j ≤ n + 1) :
     (analyticAt_seqComp_chainLevelStep_apply hV h1 hj)
     (analyticAt_perturbation_apply θ ψ₀ hV h1 hj hJ)
     (analyticAt_perturbation_apply θ ψ₀ (V := fun _ ↦ 1) (fun _ _ ↦ analyticAt_const) rfl hj hJ)
-    ?_ ?_ (eventually_isSymmetric_levelLandauPrecision hV h1 hreg hj) ?_ ?_
+    ?_ ?_ (.of_forall fun x ↦ isSymmetric_levelLandauPrecision (V x)) ?_ ?_
     (fderiv_cosetLevelPerturbation θ ψ₀ hV h1 hj) (fun _ ↦ rfl) (by rw [h1]) (by rw [h1]; rfl)
     (eventuallyEq_cosetLevelLandauOperator θ ψ₀ hG) ?_
   · rw [h1]

@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.ExactDecomposition
 public import CoreLean.WilsonLoop.Core.LandauKernelConditions
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.AdjointIsometry
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.AverageInverseSq
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ConstrainedMinimum
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PseudoInverse
@@ -54,6 +55,9 @@ and `R Dᵀ x = 0` gives `x = 0`.
   common kernel.
 * `CoreLean.WilsonLoop.landauProjection_eq_starProjection`: **`R` is the orthogonal projection onto
   `Δ'_𝖺(ker P)`** where `Δ'_𝖺` is invertible and `P` is onto.
+* `CoreLean.WilsonLoop.isSymmetric_landauProjection`,
+  `CoreLean.WilsonLoop.isSymmetric_landauOperator`: `R` is symmetric, with no hypothesis, and so is
+  `Δ_𝖺` where `h` is.
 * `CoreLean.WilsonLoop.apply_landauGaugeParameter`: `P λ_A = 0` (Core, the remark after
   `def:landau-operators`).
 * `CoreLean.WilsonLoop.landauGaugeParameter_apply_of_apply_eq_zero`: `λ_{Dy} = y` for `P y = 0`.
@@ -129,11 +133,7 @@ theorem landauOperator_isometry_comp {Z' : Type*} [NormedAddCommGroup Z'] [Inner
     [FiniteDimensional 𝕜 Z'] (e : Z →ₗᵢ[𝕜] Z') (h : Module.End 𝕜 X) (D : Y →ₗ[𝕜] X)
     (Q : X →ₗ[𝕜] Z) (P : Y →ₗ[𝕜] Ybar) (a b : ℝ) :
     landauOperator h D (e.toLinearMap ∘ₗ Q) P a b = landauOperator h D Q P a b := by
-  have : (e.toLinearMap ∘ₗ Q).adjoint ∘ₗ (e.toLinearMap ∘ₗ Q) = Q.adjoint ∘ₗ Q := by
-    refine LinearMap.ext fun x ↦ ext_inner_left 𝕜 fun y ↦ ?_
-    simp only [LinearMap.comp_apply, LinearMap.adjoint_inner_right]
-    exact e.inner_map_map _ _
-  rw [landauOperator, this, landauOperator]
+  rw [landauOperator, e.adjoint_comp_self_comp Q, landauOperator]
 
 /-- **The setting of the Landau operators** (Core `thm:propagators`(i) at `U = 1`; Supplement
 `S-sec:symbols`, "Cosets"): the identities of the linear setting (`IsLinearGaugeIdentities`), with
@@ -244,6 +244,17 @@ theorem isSymmetricProjection_landauProjection (hΔ : IsUnit (constraintLaplacia
   rw [landauProjection_eq_starProjection hΔ hP]
   exact Submodule.isSymmetricProjection_starProjection _
 
+/-- **`R` is symmetric**, with no hypothesis: `R = 1 - Bᵀ M B` for `B = P G'` and
+`M = (P G'² Pᵀ)⁻¹`, where `G' = Δ'_𝖺⁻¹` and `M` are symmetric as the inverses (`Ring.inverse`) of
+symmetric operators (`LinearMap.IsSymmetric.ringInverse`); where `Δ'_𝖺` is invertible and `P` is
+onto it is moreover a projection (`isSymmetricProjection_landauProjection`). -/
+theorem isSymmetric_landauProjection : (landauProjection D P a).IsSymmetric := by
+  have hΔ := isSymmetric_constraintLaplacian (D := D) (P := P) (a := a)
+  have hB := (hΔ.isPositive_averageInverseSq P).isSymmetric.ringInverse.adjoint_conj
+    (P ∘ₗ Ring.inverse (constraintLaplacian D P a))
+  rw [adjoint_comp, hΔ.ringInverse.adjoint_eq] at hB
+  exact LinearMap.IsSymmetric.id.sub (by simpa only [LinearMap.comp_assoc] using hB)
+
 /-! ### The gauge function `λ_A` -/
 
 /-- `Δ'_𝖺 λ_A = R Dᵀ A`. -/
@@ -274,14 +285,14 @@ theorem landauGaugeParameter_apply_of_apply_eq_zero (hΔ : IsUnit (constraintLap
 
 /-! ### `Δ_𝖺` -/
 
-/-- `Δ_𝖺` is symmetric where `h` and `R` are. -/
-theorem isSymmetric_landauOperator (hh : h.IsSymmetric)
-    (hR : (landauProjection D P a).IsSymmetric) : (landauOperator h D Q P a b).IsSymmetric :=
+/-- `Δ_𝖺` is symmetric where `h` is, as `R` is (`isSymmetric_landauProjection`). -/
+theorem isSymmetric_landauOperator (hh : h.IsSymmetric) :
+    (landauOperator h D Q P a b).IsSymmetric :=
   fun u v ↦ by
     simp only [landauOperator, LinearMap.add_apply, LinearMap.smul_apply, LinearMap.comp_apply,
       inner_add_left, inner_add_right, inner_smul_left, inner_smul_right, conj_ofReal,
       adjoint_inner_left, adjoint_inner_right, hh u v]
-    rw [← adjoint_inner_right D, hR, adjoint_inner_left]
+    rw [← adjoint_inner_right D, isSymmetric_landauProjection, adjoint_inner_left]
 
 /-- **The form of `Δ_𝖺`**: `⟪x, Δ_𝖺 x⟫ = ⟪x, h x⟫ + ‖R Dᵀ x‖² + b ‖Q x‖²` where `R` is a
 symmetric projection. -/
@@ -301,7 +312,7 @@ theorem inner_landauOperator_self (hR : (landauProjection D P a).IsSymmetricProj
 theorem isPositive_landauOperator (hh : h.IsPositive)
     (hR : (landauProjection D P a).IsSymmetricProjection) (hb : 0 ≤ b) :
     (landauOperator h D Q P a b).IsPositive := by
-  refine ⟨isSymmetric_landauOperator hh.isSymmetric hR.isSymmetric, fun x ↦ ?_⟩
+  refine ⟨isSymmetric_landauOperator hh.isSymmetric, fun x ↦ ?_⟩
   rw [← inner_conj_symm, conj_re, inner_landauOperator_self hR, map_add, ofReal_re]
   exact add_nonneg (hh.re_inner_nonneg_right x) (by positivity)
 

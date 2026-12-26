@@ -209,7 +209,6 @@ theorem landauProjection_adjoint_eq_zero_of_mem_range_adjoint (hh : h.IsSymmetri
     (hΔ : IsUnit (constraintLaplacian D P a)) {A : X}
     (hA : landauOperator h D Q P a b A ∈ range Q.adjoint) :
     landauProjection D P a (D.adjoint A) = 0 := by
-  have hR := isSymmetricProjection_landauProjection hΔ hP
   obtain ⟨w, hw⟩ := hA
   rw [landauProjection_eq_starProjection hΔ hP]
   refine (Submodule.starProjection_apply_eq_zero_iff _).2 ?_
@@ -222,7 +221,7 @@ theorem landauProjection_adjoint_eq_zero_of_mem_range_adjoint (hh : h.IsSymmetri
       map_zero, smul_zero, add_zero, hD y hy, zero_add]
     rw [← constraintLaplacian_apply_of_apply_eq_zero (a := a) hy,
       landauProjection_constraintLaplacian hΔ hy]
-  rw [adjoint_inner_right, ← hT, isSymmetric_landauOperator hh hR.isSymmetric, ← hw,
+  rw [adjoint_inner_right, ← hT, isSymmetric_landauOperator hh, ← hw,
     adjoint_inner_right, hQy, inner_zero_left]
 
 end RCLike

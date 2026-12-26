@@ -24,6 +24,9 @@ combinations and transposes (`IsBlochVertexFamilyOn.add`, `IsBlochVertexFamilyOn
 * `reFormL2Operator_add`, `reFormL2Operator_neg`, `reFormL2Operator_sub`,
   `reFormL2Operator_ofReal_smul`, `reFormL2Operator_zero`: `β ↦ M_β` is real linear.
 * `reFormL2Operator_flip`: `M_{βᵀ} = M_βᵀ`.
+* `reFormL2Operator_unitFormSumWith`, `reFormL2Operator_unitFormWith`: the operator of the form
+  `unitFormWith` from those of its terms; `reFormL2Operator_unitFormSumWith_zero`: at the current
+  `0`; `reFormL2Operator_unitFormWith_of_isSymmetric`: where the sum of the terms is symmetric.
 * `UnitFormData.reFormL2Operator_unitFormSum`, `UnitFormData.reFormL2Operator_unitForm`: the
   operator of the form of the unit lattice from those of its terms.
 
@@ -92,6 +95,57 @@ theorem reFormL2Operator_flip (β : LinearMap.BilinForm ℂ (Form1 N n)) :
 
 /-! ### The operator of the form of the unit lattice -/
 
+section With
+
+variable {L m : ℕ} [NeZero (L * m)] (d : UnitFormData N L m)
+  (Bop : Module.End ℂ (SequenceIndex.LBond d.S → Matrix (Fin N) (Fin N) ℂ))
+  (H₁ : (SequenceIndex.LBond d.S → Matrix (Fin N) (Fin N) ℂ) →ₗ[ℂ]
+    Form1 N (SequenceAverages.N0 d.S))
+  (j : Form1 N (SequenceAverages.N0 d.S))
+
+/-- **The operator of the sum `β` of the terms of `Δ`, for operators `Bop`, `H₁` and a current
+`j`** (Core `eq:unit-form`; `unitFormSumWith`): `M_β = M_block - 2 M_current + M_gauge`. -/
+theorem reFormL2Operator_unitFormSumWith :
+    reFormL2Operator hG (unitFormSumWith d Bop H₁ j) =
+      reFormL2Operator hG (unitFormBlockWith d Bop) -
+          (2 : ℝ) • reFormL2Operator hG (unitFormCurrentWith d H₁ j) +
+        reFormL2Operator hG (unitGaugeForm L d.config d.gaugeSites) := by
+  rw [unitFormSumWith, reFormL2Operator_add, reFormL2Operator_sub, ← reFormL2Operator_ofReal_smul]
+  norm_num
+
+/-- **At the current `0` the operator of the sum of the terms has no current term**:
+`M_β = M_block + M_gauge`, the second term of `eq:unit-form` vanishing at `j = 0`. -/
+theorem reFormL2Operator_unitFormSumWith_zero :
+    reFormL2Operator hG (unitFormSumWith d Bop H₁ 0) =
+      reFormL2Operator hG (unitFormBlockWith d Bop) +
+        reFormL2Operator hG (unitGaugeForm L d.config d.gaugeSites) := by
+  have h : unitFormCurrentWith d H₁ 0 = 0 := by
+    ext B B'
+    simp [unitFormCurrentWith_apply]
+  rw [reFormL2Operator_unitFormSumWith, h, reFormL2Operator_zero, smul_zero, sub_zero]
+
+/-- **The operator of the form for operators `Bop`, `H₁` and a current `j`** (Core
+`def:unit-form`(ii); `unitFormWith`): the form is the symmetrisation `½(β + βᵀ)` of the sum `β`
+of its terms, so `M_Δ = ½(M_β + M_βᵀ)` (`reFormL2Operator_flip`). -/
+theorem reFormL2Operator_unitFormWith :
+    reFormL2Operator hG (unitFormWith d Bop H₁ j) =
+      (2 : ℝ)⁻¹ • (reFormL2Operator hG (unitFormSumWith d Bop H₁ j) +
+        (reFormL2Operator hG (unitFormSumWith d Bop H₁ j)).adjoint) := by
+  rw [unitFormWith, ← reFormL2Operator_flip, ← reFormL2Operator_add,
+    ← reFormL2Operator_ofReal_smul]
+  norm_num
+
+/-- **Where the operator of the sum of the terms is symmetric, it is that of the form**:
+`½(M_β + M_βᵀ) = M_β` (`reFormL2Operator_unitFormWith`). -/
+theorem reFormL2Operator_unitFormWith_of_isSymmetric
+    (h : (reFormL2Operator hG (unitFormSumWith d Bop H₁ j)).IsSymmetric) :
+    reFormL2Operator hG (unitFormWith d Bop H₁ j) =
+      reFormL2Operator hG (unitFormSumWith d Bop H₁ j) := by
+  rw [reFormL2Operator_unitFormWith, h.adjoint_eq, ← two_smul ℝ, smul_smul,
+    inv_mul_cancel₀ two_ne_zero, one_smul]
+
+end With
+
 namespace UnitFormData
 
 variable [NeZero N] {L m : ℕ} [NeZero (L * m)] (d : UnitFormData N L m)
@@ -99,24 +153,23 @@ variable [NeZero N] {L m : ℕ} [NeZero (L * m)] (d : UnitFormData N L m)
 /-- **The operator of the sum `β` of the terms of `Δ`** (Core `eq:unit-form`):
 `M_β = M_block - 2 M_current + M_gauge`, the operators of the real parts of the three terms
 `⟨B, ((Q G₁ Q^*)⁻¹ - 𝖺) B'⟩` (`unitFormBlock`), `⟨H₁ h C̃^{(2)}(B, B'), 𝐉⟩` (`unitFormCurrent`)
-and `𝐆^{(2)}` (`unitGaugeForm`). -/
+and `𝐆^{(2)}` (`unitGaugeForm`); `reFormL2Operator_unitFormSumWith` at the operators of the
+pair. -/
 theorem reFormL2Operator_unitFormSum :
     reFormL2Operator hG (unitFormSum hG d) =
       reFormL2Operator hG (unitFormBlock hG d) -
           (2 : ℝ) • reFormL2Operator hG (unitFormCurrent hG d) +
-        reFormL2Operator hG (unitGaugeForm L d.config d.gaugeSites) := by
-  rw [unitFormSum, reFormL2Operator_add, reFormL2Operator_sub, ← reFormL2Operator_ofReal_smul]
-  norm_num
+        reFormL2Operator hG (unitGaugeForm L d.config d.gaugeSites) :=
+  reFormL2Operator_unitFormSumWith hG d _ _ _
 
 /-- **The operator `M_Δ` of the form of the unit lattice** (Core `def:unit-form`(ii)): `Δ` is the
 symmetrisation `½(β + βᵀ)` of the sum `β` of its terms (`unitForm`), so `M_Δ = ½(M_β + M_βᵀ)`
-(`reFormL2Operator_flip`). -/
+(`reFormL2Operator_unitFormWith` at the operators of the pair). -/
 theorem reFormL2Operator_unitForm :
     reFormL2Operator hG (unitForm hG d) =
       (2 : ℝ)⁻¹ • (reFormL2Operator hG (unitFormSum hG d) +
-        (reFormL2Operator hG (unitFormSum hG d)).adjoint) := by
-  rw [unitForm, ← reFormL2Operator_flip, ← reFormL2Operator_add, ← reFormL2Operator_ofReal_smul]
-  norm_num
+        (reFormL2Operator hG (unitFormSum hG d)).adjoint) :=
+  reFormL2Operator_unitFormWith hG d _ _ _
 
 end UnitFormData
 

@@ -1066,6 +1066,7 @@ public import CoreLean.WilsonLoop.Core.LevelStepData
 public import CoreLean.WilsonLoop.Core.LevelStepLie
 public import CoreLean.WilsonLoop.Core.LevelStepTranslation
 public import CoreLean.WilsonLoop.Core.LevelSums
+public import CoreLean.WilsonLoop.Core.LevelTopRepresentation
 public import CoreLean.WilsonLoop.Core.LevelTopSplit
 public import CoreLean.WilsonLoop.Core.LevelTopSplitIntegrand
 public import CoreLean.WilsonLoop.Core.LevelTwoLinearParts
