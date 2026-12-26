@@ -316,9 +316,8 @@ theorem exists_fderiv_fderiv_stepActionChange_one_zero [ConnectedSpace G.carrier
       unitForm hG d x x = unitFormBlock hG d x x +
         d.currentPairing hG (-((2 : ℂ) • unitH d.r S.L d.config d.sets.coarse
           (unitC2Bilin d.r S.L d.config x x))) + unitGaugeForm S.L d.config d.gaugeSites x x := by
-    rw [unitForm_self, unitFormBlock_apply, map_neg, map_smul, UnitFormData.currentPairing_apply,
-      unitC2Bilin_self, smul_eq_mul]
-    ring
+    rw [UnitFormData.unitForm_self_eq_currentPairing, map_neg, map_smul, unitC2Bilin_self,
+      smul_eq_mul, sub_eq_add_neg]
   rw [stepGaussForm, unitRealForm, lieQuadForm_apply, key, Complex.add_re, Complex.add_re,
     UnitFormData.proj_apply, hconf]
   rfl

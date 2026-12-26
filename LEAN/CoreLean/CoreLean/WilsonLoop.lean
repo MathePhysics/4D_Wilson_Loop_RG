@@ -1904,6 +1904,7 @@ public import CoreLean.WilsonLoop.Core.UnitForm
 public import CoreLean.WilsonLoop.Core.UnitFormAnalytic
 public import CoreLean.WilsonLoop.Core.UnitFormBridge
 public import CoreLean.WilsonLoop.Core.UnitFormCovariance
+public import CoreLean.WilsonLoop.Core.UnitFormCurrentPairing
 public import CoreLean.WilsonLoop.Core.UnitFormDataCast
 public import CoreLean.WilsonLoop.Core.UnitFormLie
 public import CoreLean.WilsonLoop.Core.UnitFormLieLayer

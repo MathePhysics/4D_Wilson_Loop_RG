@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.StepActionChange
+public import CoreLean.WilsonLoop.Core.UnitFormCurrentPairing
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.TaylorTwo
 
 /-!
@@ -31,14 +32,11 @@ order of the action at `B' = 0`, the inputs of the proof of `lem:remainder-local
 
 * `DomainSeq.stepMovedAction`: `A(U_n(e^{iB'}V^{(n)}))`, the action of the minimal configuration
   of the old sequence for the moved data.
-* `UnitFormData.currentPairing`: the linear form `B ↦ ⟨H₁ B, 𝐉⟩` of a unit lattice.
 
 ## Main statements
 
 * `DomainSeq.stepActionChange_eq_stepMovedAction`: `E(g; A)` is the moved action at the move
   `B'_W(gA)` of the coordinates (`stepMove`), less `A(U_{n+1})`, plus the gauge fixing.
-* `UnitFormData.unitFormCurrent_apply_eq_currentPairing`: the second term of the form of the unit
-  lattice is `⟨H₁ h C̃^{(2)}(B, B'), 𝐉⟩`.
 * `DomainSeq.exists_action_expMul_moveField_expansion`: **`eq:action-fluctuation`** for
   `A(e^{ia₀𝓗(B')}U_{n+1})` (stated, not proved).
 * `DomainSeq.exists_stepMovedAction_expansion`: the expansion of `A(U_n(e^{iB'}V^{(n)}))`.
@@ -80,36 +78,6 @@ namespace CoreLean.WilsonLoop
 variable {N : ℕ}
 
 open _root_.CoreLean.GaugeGroup
-
-/-! ### The pairing with the current -/
-
-namespace UnitFormData
-
-open SequenceAverages ConcretePairing PairConcrete
-
-variable [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) {L m : ℕ} (d : UnitFormData N L m)
-
-/-- **The pairing `B ↦ ⟨H₁ B, 𝐉⟩`** (Core, `eq:action-fluctuation`, `eq:unit-form`) of a form
-`B` of the unit lattice, read on the bonds of the layers (`d.embed`, `a_n⁻¹ B` on the layer `n`),
-with the operator `H₁ = G₁Q^*(QG₁Q^*)⁻¹` and the current `𝐉` of the pair of the data. -/
-def currentPairing : Form1 N (L * m) →ₗ[ℂ] ℂ :=
-  (pairForm1 (aC d.S)).flip d.J ∘ₗ H1 d.S hG d.pair ∘ₗ d.embed
-
-variable {hG d}
-
-theorem currentPairing_apply (B : Form1 N (L * m)) :
-    d.currentPairing hG B = pairForm1 (aC d.S) (H1 d.S hG d.pair (d.embed B)) d.J :=
-  rfl
-
-variable [NeZero (L * m)] in
-/-- **The second term of the form of the unit lattice is a pairing with the current**:
-`⟨H₁ h C̃^{(2)}(B, B'), 𝐉⟩` (`unitFormCurrent`). -/
-theorem unitFormCurrent_apply_eq_currentPairing (B B' : Form1 N (L * m)) :
-    unitFormCurrent hG d B B' =
-      d.currentPairing hG (unitH d.r L d.config d.sets.coarse (unitC2Bilin d.r L d.config B B')) :=
-  rfl
-
-end UnitFormData
 
 namespace DomainSeq
 
