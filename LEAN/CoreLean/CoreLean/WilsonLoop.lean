@@ -991,6 +991,7 @@ public import CoreLean.WilsonLoop.Core.LevelAverage
 public import CoreLean.WilsonLoop.Core.LevelAverageColumn
 public import CoreLean.WilsonLoop.Core.LevelAverageComposite
 public import CoreLean.WilsonLoop.Core.LevelAverageJet
+public import CoreLean.WilsonLoop.Core.LevelAverageSecondJet
 public import CoreLean.WilsonLoop.Core.LevelAverageTranspose
 public import CoreLean.WilsonLoop.Core.LevelAverageVertexFamilies
 public import CoreLean.WilsonLoop.Core.LevelBlochAnalytic
@@ -1015,6 +1016,7 @@ public import CoreLean.WilsonLoop.Core.LevelBlockOperatorSymbol
 public import CoreLean.WilsonLoop.Core.LevelBlockOperators
 public import CoreLean.WilsonLoop.Core.LevelBlockTermAt
 public import CoreLean.WilsonLoop.Core.LevelBlockTermBounds
+public import CoreLean.WilsonLoop.Core.LevelBlockTermJet
 public import CoreLean.WilsonLoop.Core.LevelBlockTermOne
 public import CoreLean.WilsonLoop.Core.LevelBondProjSymbol
 public import CoreLean.WilsonLoop.Core.LevelCentralMatrixElements
@@ -1037,6 +1039,7 @@ public import CoreLean.WilsonLoop.Core.LevelCurrents
 public import CoreLean.WilsonLoop.Core.LevelCurvatureJet
 public import CoreLean.WilsonLoop.Core.LevelDelta2Bounds
 public import CoreLean.WilsonLoop.Core.LevelDelta2Current
+public import CoreLean.WilsonLoop.Core.LevelDelta2Jet
 public import CoreLean.WilsonLoop.Core.LevelDelta2Vertices
 public import CoreLean.WilsonLoop.Core.LevelDeltaAOnePositive
 public import CoreLean.WilsonLoop.Core.LevelDeltaAOneSymbol
@@ -1143,6 +1146,7 @@ public import CoreLean.WilsonLoop.Core.LevelPairingCurrent
 public import CoreLean.WilsonLoop.Core.LevelPairingStencil
 public import CoreLean.WilsonLoop.Core.LevelPlainSetting
 public import CoreLean.WilsonLoop.Core.LevelPolarisation
+public import CoreLean.WilsonLoop.Core.LevelRegularFactorJet
 public import CoreLean.WilsonLoop.Core.LevelRegularFamily
 public import CoreLean.WilsonLoop.Core.LevelRegularGammaOne
 public import CoreLean.WilsonLoop.Core.LevelRegularGaugeParameterJet
