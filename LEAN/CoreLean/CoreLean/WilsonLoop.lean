@@ -2123,6 +2123,7 @@ public import CoreLean.WilsonLoop.Core.TrivialCoordinates
 public import CoreLean.WilsonLoop.Core.TrivialFieldTests
 public import CoreLean.WilsonLoop.Core.TrivialLandauBase
 public import CoreLean.WilsonLoop.Core.TrivialMoveConditions
+public import CoreLean.WilsonLoop.Core.TrivialStepContinuity
 public import CoreLean.WilsonLoop.Core.TrivialStepTerm
 public import CoreLean.WilsonLoop.Core.TrivialTerm
 public import CoreLean.WilsonLoop.Core.TwoAverages
