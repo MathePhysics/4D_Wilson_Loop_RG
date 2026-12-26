@@ -282,6 +282,45 @@ theorem stepRemainder_nonneg (c : StepRemainderConstants) (ν uStar : ℝ) {d : 
   unfold stepRemainder
   positivity
 
+namespace StepRemainderData
+
+/-- **The numbers of a step before its `𝐑`-operation** ([WL] `eq:step-remainder`,
+`eq:cross-bound`): those of the step with the indicator `𝟏_𝐑` set to `0`.  The terms of `ε_j` and
+of `A^×_j` which carry the factor `𝟏_𝐑(j)` are made by the `𝐑`-operation of the step `j`: the
+remainder `E^{∘,𝐑}_j` and the cross part `E^{𝐑×}_j` of the flat part which the operation
+contributes ([WL] `prop:r-flat-part`), and the cross groups which it makes ([WL] `sec:assembly`,
+"The cross species on the other terms"; Supplement `S-prop:operation-groups`(iv)).  Before the
+operation they are absent. -/
+def withoutOperation (d : StepRemainderData) : StepRemainderData := { d with rIndicator := 0 }
+
+@[simp]
+theorem rIndicator_withoutOperation (d : StepRemainderData) : d.withoutOperation.rIndicator = 0 :=
+  rfl
+
+/-- **The remainder before the operation** is the first line of [WL] `eq:step-remainder`, the
+remainder of the flat part of the step itself. -/
+theorem stepRemainder_withoutOperation (c : StepRemainderConstants) (ν uStar : ℝ)
+    (d : StepRemainderData) :
+    stepRemainder c ν uStar d.withoutOperation =
+      d.amplitude * (c.CEK * (d.perimeterPrev + d.corners) *
+          Real.exp (-(2 * c.cET * d.isolationPrev)) +
+        d.perimeterPrev * (3 * c.CZ * Real.exp (-(c.cZ * d.margin)) +
+          c.Ccr * Real.exp (-(c.νx * d.scale / d.blockSize)))) := by
+  simp [stepRemainder, withoutOperation]
+
+/-- **The operation only adds to the remainder**: the remainder before the operation is at most
+the remainder of the step, for nonnegative numbers of the step. -/
+theorem stepRemainder_withoutOperation_le (c : StepRemainderConstants) (ν uStar : ℝ)
+    {d : StepRemainderData} (hP : 0 ≤ d.perimeter) (hK : 0 ≤ d.corners) (hM : 0 ≤ d.blockSize)
+    (hR : 0 ≤ d.cubeSize) (he : 0 ≤ d.rAmplitude) (h1 : 0 ≤ d.rIndicator) :
+    stepRemainder c ν uStar d.withoutOperation ≤ stepRemainder c ν uStar d := by
+  have := c.CER_nonneg
+  have := c.CERx_nonneg
+  rw [stepRemainder_withoutOperation, stepRemainder, add_assoc]
+  exact le_add_of_nonneg_right (by positivity)
+
+end StepRemainderData
+
 namespace StepRemainderConstants
 
 /-- **The order of the constants by their amplitudes**: `c'` has the same rates `c^T_E`, `c^Z`,

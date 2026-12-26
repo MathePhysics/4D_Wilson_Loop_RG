@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.WilsonLoop.Proof.DressedLoopRun
+public import CoreLean.WilsonLoop.Proof.DressedLoopStep
 public import CoreLean.WilsonLoop.Proof.StoppingRun
 
 /-!

@@ -127,10 +127,10 @@ the step, the run, the ensemble and the torus, and which the statements about th
 the parameters of the steps: the bound `Σ_{j ≤ k} ε_j(𝒞, T)` of the constant `E_const,k`, the
 bounds `C_lt τ̂_j²` of the local terms of the steps `j` at a traversal (`eq:scalar-bounds`), and the
 coefficients of the four terms of the insertion bound `eq:insertion-bound` with the range of the
-collar of its marks, the bounds `A^×_j` of `eq:cross-bound`, the bound `C_c ρ_k` of
-`eq:sup-clause` with the radius `𝖺_k` of the sets `𝒮_k(U)` of the space of the step
-(`eq:step-radius`), and the bounds `2 C_{S'} ρ_k`, with the factors of the cross and of the wrapping
-species, of `eq:production-clause` and `eq:species-production`. -/
+collar of its marks, the bounds `A^×_j` of `eq:cross-bound` with their growth factors, the
+bound `C_c ρ_k` of `eq:sup-clause` with the radius `𝖺_k` of the sets `𝒮_k(U)` of the space of the
+step (`eq:step-radius`), and the bounds `2 C_{S'} ρ_k`, with the factors of the cross and of the
+wrapping species, of `eq:production-clause` and `eq:species-production`. -/
 structure DressedLoopBounds where
   /-- The bound `Σ_{j ≤ k} ε_j(𝒞, T)` of `|E_const,k|` ([WL] `eq:scalar-bounds`,
   `eq:step-remainder`). -/
@@ -154,6 +154,12 @@ structure DressedLoopBounds where
   /-- The bound `A^×_j = P_j(𝒞) [C_cr 𝔞_j e^{-ν_× d_j/M} + 𝟏_𝐑(j) C^𝐑_cr 𝔢̄(g_j)
   e^{-ν d_j/(2 u_⋆ M)}]` of the cross species made at the step `j` ([WL] `eq:cross-bound`). -/
   crossBound : ℕ → ℝ
+  /-- The factor `2^{k-j+1}` by which the masses of the cross species made at the step `j` may
+  have grown by the step `k` ([WL] `eq:cross-bound`): an `𝐑`-operation multiplies them by at most
+  `1 + C_𝐑 𝔢_k ≤ 2` ([WL] `sec:assembly`, "The cross species on the other terms"; Supplement
+  `S-prop:operation-groups`(iv)), once at each of the steps `j, …, k`.  Before the operation of the
+  step `k` it is `2^{k-j}` (`TubeSetting.runBoundsBeforeOperation`). -/
+  crossGrowth : ℕ → ℝ
   /-- The bound `C_c ρ_k` of the supremum form `eq:sup-clause` of the deviation species. -/
   supBound : ℝ
   /-- The radius `𝖺_k = ½ c_𝖿 min(α_{0,k}, α_{1,k})` of the sets `𝒮_k(U)` of the space of the step
@@ -179,6 +185,7 @@ structure DressedLoopBounds.Nonneg (b : DressedLoopBounds) : Prop where
   devCoeff : 0 ≤ b.devCoeff
   wrapBound : 0 ≤ b.wrapBound
   crossBound : ∀ j, 0 ≤ b.crossBound j
+  crossGrowth : ∀ j, 0 ≤ b.crossGrowth j
   supBound : 0 ≤ b.supBound
   productionBound : 0 ≤ b.productionBound
   crossProductionBound : 0 ≤ b.crossProductionBound

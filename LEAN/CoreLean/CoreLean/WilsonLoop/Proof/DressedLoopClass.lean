@@ -391,9 +391,9 @@ for the clauses not yet formalised):
   weights: `Σ_{W ∋ 𝔫} e^{θ(W) + ν σ(W) + ν_e ext(W)} ‖Y_W‖ ≤ b.wrapBound` (`wrappingWeight`), the
   sum converging.  The groups
   of the cross species made at a step `j ≤ k` satisfy `eq:cross-bound`:
-  `Σ_W e^{θ(W) + (15/16) ν σ(W)} ‖Y_W‖ ≤ 2^{k-j+1} A^×_j` (`crossWeight`,
-  `b.crossBound j = A^×_j`), and `≤ A^×_j` on the term without large-field regions, the sum
-  converging;
+  `Σ_W e^{θ(W) + (15/16) ν σ(W)} ‖Y_W‖ ≤ 2^{k-j+1} A^×_j` (`crossWeight`, with the growth
+  factor `b.crossGrowth j`, which the run takes `2^{k-j+1}`, and `b.crossBound j = A^×_j`), and
+  `≤ A^×_j` on the term without large-field regions, the sum converging;
 * (iii) the domains `𝒟_W` are gauge invariant, contain the pairs of the backgrounds of the term at
   the fields of its support and the reference pair, and the insertions are covariant on them
   (`eq:covariance-law`, with the outer variables rotated by the adjoint action);
@@ -456,7 +456,7 @@ structure IsDressed (c : DressedLoopConstants Λ) (b : DressedLoopBounds) (a : �
     Summable ((F.crossGroups j).indicator (F.crossWeight c a hG x))
   tsum_crossWeight_le : ∀ x, t.integrand x ≠ 0 → ∀ j ≤ k,
     ∑' W, (F.crossGroups j).indicator (F.crossWeight c a hG x) W ≤
-      2 ^ (k - j + 1) * b.crossBound j
+      b.crossGrowth j * b.crossBound j
   tsum_crossWeight_le_of_noLargeFields : t.label.NoLargeFields → ∀ x, t.integrand x ≠ 0 →
     ∀ j ≤ k, ∑' W, (F.crossGroups j).indicator (F.crossWeight c a hG x) W ≤ b.crossBound j
   isGaugeInvariant_domain : ∀ W ∈ F.groups, PairOn.IsGaugeInvariant G (F.domain W)
@@ -715,7 +715,8 @@ theorem isDressed_leading (hb : b.Nonneg)
     simpa [wrappingGroups, IsWrappingSpecies, leading] using hb.wrapBound
   summable_crossWeight _ _ _ := by simp [crossGroups, IsCrossSpecies, leading]
   tsum_crossWeight_le _ _ j _ := by
-    simpa [crossGroups, IsCrossSpecies, leading] using hb.crossBound j
+    simpa [crossGroups, IsCrossSpecies, leading] using
+      mul_nonneg (hb.crossGrowth j) (hb.crossBound j)
   tsum_crossWeight_le_of_noLargeFields _ _ _ j _ := by
     simpa [crossGroups, IsCrossSpecies, leading] using hb.crossBound j
   tsum_productionWeight_le _ _ := by simp [leading]

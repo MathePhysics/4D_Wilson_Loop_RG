@@ -23,10 +23,11 @@ the step `k + 1` with the same constants, and `cor:dressed-every-step` follows b
 step `0`, at which the carried loop is the observable `W_𝒞`, the product of the leading words of
 the loops at `V₀`.
 
-The statements here are the **structural part** of `thm:inductive-step` and
-`cor:dressed-every-step`: the form `eq:dressed-loop`, the covariance of the insertions, the
-normalisation (the step factors of the construction, the scalar bounds `eq:scalar-bounds` with the
-remainders `eq:step-remainder`), and the insertion bound `eq:insertion-bound`, for the clauses of
+The statements here and in `Proof/DressedLoopStep.lean` are the **structural part** of
+`thm:inductive-step` and `cor:dressed-every-step`: the form `eq:dressed-loop`, the covariance of
+the insertions, the normalisation (the step factors of the construction, the scalar bounds
+`eq:scalar-bounds` with the remainders `eq:step-remainder`), and the insertion bound
+`eq:insertion-bound`, for the clauses of
 `def:dressed-loop` which are formalised (`Proof/DressedLoop.lean`).
 
 ## Main definitions
@@ -46,6 +47,9 @@ remainders `eq:step-remainder`), and the insertion bound `eq:insertion-bound`, f
   the numbers of the step `j` of the run for an ensemble, and the bounds
   `Σ_{1 ≤ j ≤ n} ε_j(𝒞, T)` and `C_lt τ̂_j²` of `eq:scalar-bounds`, the coefficients of
   `eq:insertion-bound`, the bounds `A^×_j` of `eq:cross-bound` and `C_c ρ_n` of `eq:sup-clause`.
+* `ParameterConstants.TubeSetting.runBoundsBeforeOperation`: the bounds of the step `n` before its
+  `𝐑`-operation (`prop:r-flat-part`, `eq:cross-bound`), with
+  `DressedRunConstants.crossStepBound`, the bound `A^×_j` from the numbers of the step.
 * `Tube.stoppingCouplingInvSq`: `γ_q⁻² = ḡ⁻² + b j_q - C_W` (`eq:stopping-coupling`).
 * `DressedRunConstants.AmplitudeLE`: the order of the constants of the class by their amplitudes.
 * `ParameterConstants.TubeSetting.IsEnsembleDressedAt`: **the ensemble is dressed at the step `n`**
@@ -63,10 +67,10 @@ remainders `eq:step-remainder`), and the insertion bound `eq:insertion-bound`, f
   steps `n ≤ k`.
 * `ParameterConstants.TubeSetting.isDressedAt_zero`, `isEnsembleDressedAt_zero`: **the ensemble is
   dressed at the step `0`** ([WL], the remark after `def:dressed-loop`).
-* `ParameterConstants.TubeSetting.exists_isEnsembleDressedAt_succ`: **[WL] `thm:inductive-step`**,
-  structural part (`sorry`).
-* `ParameterConstants.TubeSetting.exists_isEnsembleDressedAt`: **[WL] `cor:dressed-every-step`**,
-  structural part, from the two above.
+* `ParameterConstants.TubeSetting.isDressedAt_succ_iff`, `isEnsembleDressedAt_succ_iff`: dressed at
+  the step `n + 1` is dressed on the terms of `𝐑 F_{n+1} T ϱ^h_n`, with the factor which the step
+  and the operation carry (`carriedLoop_succ`), and `RGConstruction.ensembleStepFactor_succ`.
+  The inductive step itself is in `Proof/DressedLoopStep.lean`.
 
 ## Implementation notes
 
@@ -196,6 +200,16 @@ theorem RGConstruction.ensembleStepFactor_zero {L : ℕ} (rg : RGConstruction G 
     (gbar : ℝ) {n : ℕ} (E : Ensemble n G) : rg.ensembleStepFactor K q gbar E 0 = 1 := by
   simp [ensembleStepFactor]
 
+/-- **The normalisation of the step `m + 1`** ([WL] `eq:dressed-loop`, `thm:inductive-step`: "the
+normalisation gains the step factors `κ_{m+1}(C_i, χ_i)`"):
+`κ^{(m+1)} = κ^{(m)} Π_i κ_{m+1}(C_i, χ_i)`. -/
+theorem RGConstruction.ensembleStepFactor_succ {L : ℕ} (rg : RGConstruction G L) (K q : ℕ)
+    (gbar : ℝ) {n : ℕ} (E : Ensemble n G) (m : ℕ) :
+    rg.ensembleStepFactor K q gbar E (m + 1) =
+      rg.ensembleStepFactor K q gbar E m *
+        (E.loops.map fun p ↦ rg.stepFactor K q gbar m p.1 p.2).prod := by
+  simp only [ensembleStepFactor, prod_range_succ, List.prod_map_mul]
+
 theorem RGConstruction.ensembleStepFactor_stop {L : ℕ} (rg : RGConstruction G L) (K q : ℕ)
     (gbar : ℝ) {n : ℕ} (E : Ensemble n G) :
     rg.ensembleStepFactor K q gbar E (K - rg.stoppingIndex gbar q) =
@@ -236,7 +250,13 @@ structure DressedRunConstants (Λ A₁ p₀ : ℝ) extends DressedLoopConstants 
   /-- `C_{S'}`, the constant of the wrapping term. -/
   CS' : ℝ
   CS'_nonneg : 0 ≤ CS'
-  /-- `C^𝐑_cr`, the constant of the cross groups which the `𝐑`-operation makes. -/
+  /-- `C^𝐑_cr`, the constant of the cross groups which the `𝐑`-operation makes
+  (`eq:cross-bound`).  The proof chooses it after the constant `C_𝐑` of Supplement
+  `S-prop:operation-groups`(iv), which bounds the production of those groups: `C_𝐑` may depend on
+  the other constants of the class but not on `C^𝐑_cr` (nor on the constants `C^R_E`, `C^{𝐑×}_E`
+  of the remainders of the operation).  [WL] `app:constants` does not list `C^𝐑_cr` among the
+  constants of the class (group (b)), and the Supplement lets `C_𝐑` depend "on the constants of
+  the construction, of the class, and on `Λ_*`". -/
   CRcr : ℝ
   CRcr_nonneg : 0 ≤ CRcr
   /-- `C_c`, the constant of the supremum clause. -/
@@ -275,6 +295,39 @@ instance : Preorder (DressedRunConstants Λ A₁ p₀) where
     h.CS'_le.trans h'.CS'_le, h.CRcr_le.trans h'.CRcr_le, h.Cc_le.trans h'.Cc_le⟩
 
 theorem le_def {c c' : DressedRunConstants Λ A₁ p₀} : c ≤ c' ↔ AmplitudeLE c c' := Iff.rfl
+
+/-- **The bound of the cross species made at a step** ([WL] `eq:cross-bound`), from the numbers
+`d` of the step and the least distance `d_𝒞` of two loops of the ensemble on its lattice
+(`Ensemble.loopDist`, `⊤` for a single loop):
+`A^× = P [C_cr 𝔞 e^{-ν_× a d_𝒞/M} + 𝟏_𝐑 C^𝐑_cr 𝔢̄ e^{-ν a d_𝒞/(2 u_⋆ M)}]`, with the perimeter `P`
+and the scale `a` of the step.  The second term is that of the groups which the `𝐑`-operation of
+the step makes, absent before it (`StepRemainderData.withoutOperation`). -/
+def crossStepBound (c : DressedRunConstants Λ A₁ p₀) (dist : ℕ∞) (d : StepRemainderData) : ℝ :=
+  d.perimeter * (c.remainder.Ccr * d.amplitude *
+      expDecay (c.remainder.νx * d.scale / d.blockSize) dist +
+    d.rIndicator * c.CRcr * d.rAmplitude *
+      expDecay (c.ν * d.scale / (2 * unitConstant Λ * d.blockSize)) dist)
+
+theorem crossStepBound_nonneg (c : DressedRunConstants Λ A₁ p₀) (dist : ℕ∞)
+    {d : StepRemainderData} (hP : 0 ≤ d.perimeter) (ha : 0 ≤ d.amplitude)
+    (he : 0 ≤ d.rAmplitude) (h1 : 0 ≤ d.rIndicator) : 0 ≤ c.crossStepBound dist d := by
+  have := c.remainder.Ccr_nonneg
+  have := c.CRcr_nonneg
+  have := expDecay_nonneg (c.remainder.νx * d.scale / d.blockSize) dist
+  have := expDecay_nonneg (c.ν * d.scale / (2 * unitConstant Λ * d.blockSize)) dist
+  unfold crossStepBound
+  positivity
+
+/-- **The operation only adds to the cross bound** (`StepRemainderData.withoutOperation`). -/
+theorem crossStepBound_withoutOperation_le (c : DressedRunConstants Λ A₁ p₀) (dist : ℕ∞)
+    {d : StepRemainderData} (hP : 0 ≤ d.perimeter) (he : 0 ≤ d.rAmplitude)
+    (h1 : 0 ≤ d.rIndicator) :
+    c.crossStepBound dist d.withoutOperation ≤ c.crossStepBound dist d := by
+  have := c.CRcr_nonneg
+  have := expDecay_nonneg (c.ν * d.scale / (2 * unitConstant Λ * d.blockSize)) dist
+  unfold crossStepBound
+  simp only [StepRemainderData.rIndicator_withoutOperation, zero_mul, add_zero]
+  exact mul_le_mul_of_nonneg_left (le_add_of_nonneg_right (by positivity)) hP
 
 end DressedRunConstants
 
@@ -378,6 +431,25 @@ def IsDressedAt {Λ : ℝ} (c : DressedLoopConstants Λ) (b : DressedLoopBounds)
   ∀ i, IsDressedLoop ((S.historyDensity 𝔇 β x n hn).term i) π γ c b a hG κ₀
     (S.carriedLoop 𝔇 β x W hW n hn i)
 
+/-- **Dressed at the step `n + 1`, term by term on `𝐑 F_{n+1} T ϱ^h_n`** ([WL] `eq:carried-step`,
+`thm:inductive-step`; Supplement `S-prop:ensemble-operation`): the loop carried to the terms of
+`ϱ^h_{n+1}` is a dressed loop if and only if, on every term `(j, r, ρ)` of the density
+`𝐑 F_{n+1} T ϱ^h_n` (`RunData.next`, `historyDensity_succ`), the factor which the operation
+carries from the factor which the step carries from the loop of the step `n`
+(`RunData.nextFactor`: `Density.rCoreMeanFactorOn` of `Density.stepOptFactor`,
+`carriedLoop_succ`) is one.  The bounds `b` and the normalisation `κ₀` are those of the step
+`n + 1`. -/
+theorem isDressedAt_succ_iff {Λ : ℝ} (c : DressedLoopConstants Λ) (b : DressedLoopBounds) (a : ℂ)
+    (hG : G.LieInput) (κ₀ : ℂ) (n : ℕ) (h : n + 1 ≤ S.k) :
+    S.IsDressedAt 𝔇 β x W hW π γ c b a hG κ₀ (n + 1) h ↔
+      ∀ p, IsDressedLoop
+        ((𝔇.next (S.historyForm 𝔇 β x n (Nat.le_of_succ_le h)) h
+          (S.historyMarks 𝔇 β x n (Nat.le_of_succ_le h)) (historyCoeff β x n)).term p) π γ c b a
+        hG κ₀ (𝔇.nextFactor (S.historyForm 𝔇 β x n (Nat.le_of_succ_le h))
+          (S.carriedLoop 𝔇 β x W hW n (Nat.le_of_succ_le h)) h
+          (S.historyMarks 𝔇 β x n (Nat.le_of_succ_le h)) (historyCoeff β x n) p) :=
+  Iff.rfl
+
 variable {W π γ} in
 /-- **Dressed at the step `0`** ([WL], the remark after `def:dressed-loop`: "A dressed loop of the
 step `0` is therefore the product `Π_i f^{(i)}_0` of the leading words at the background of order
@@ -438,7 +510,9 @@ for a single loop, where the exponentials are `0`), and that of the supremum cla
 `C_c ρ_n`, over a space of the step which contains the sets `𝒮_n(U)` of the radius
 `𝖺_n = ½ c_𝖿 min(α_{0,n}, α_{1,n})` (`stepRadius`, `eq:step-radius`); those of the groups made
 at the step `n` (`eq:production-clause`, `eq:species-production`) are `2 C_{S'} ρ_n`,
-`2 C_{S'} ρ_n e^{-ν_× d_n/M}` and `2 C_{S'} ρ_n e^{-c_att N^{(n)}/M}`.  The collar of the marks
+`2 C_{S'} ρ_n e^{-ν_× d_n/M}` and `2 C_{S'} ρ_n e^{-c_att N^{(n)}/M}`.  The masses of the cross
+species made at the step `j` may have grown by `2^{n-j+1}` (`crossGrowth`, `eq:cross-bound`: at most
+a factor `1 + C_𝐑 𝔢_k ≤ 2` at each step).  The collar of the marks
 has `2(⌊R_n/8⌋ + 1)` layers, with the cube size `R_n` of the step, which contains [WL]'s collar of
 `2𝗊_n` layers (`stepRange_le_cubeRange`). -/
 def runBounds {Λ : ℝ} (c : DressedRunConstants Λ PC.A₁ PC.p₀) (x : ℕ → ℝ) {j₀ : ℕ}
@@ -454,12 +528,8 @@ def runBounds {Λ : ℝ} (c : DressedRunConstants Λ PC.A₁ PC.p₀) (x : ℕ �
   wrapBound := ∑ j ∈ Icc 1 n, 2 * c.CS' * (L : ℝ) ^ (n - j) *
     c.params.rho ((S.parameterSystem x).coupling j) *
       Real.exp (-(c.catt * S.cubeSystem.cellNum j / S.cubeSystem.M))
-  crossBound j :=
-    let d := S.stepRemainderData c x E j
-    d.perimeter * (c.remainder.Ccr * d.amplitude *
-        expDecay (c.remainder.νx * d.scale / d.blockSize) E.loopDist +
-      d.rIndicator * c.CRcr * d.rAmplitude *
-        expDecay (c.ν * d.scale / (2 * unitConstant Λ * d.blockSize)) E.loopDist)
+  crossBound j := c.crossStepBound E.loopDist (S.stepRemainderData c x E j)
+  crossGrowth j := 2 ^ (n - j + 1)
   supBound := c.Cc * c.params.rho ((S.parameterSystem x).coupling n)
   stepRadius := stepRadius c.cf ((S.parameterSystem x).α₀ n) ((S.parameterSystem x).α₁ n)
   productionBound := 2 * c.CS' * c.params.rho ((S.parameterSystem x).coupling n)
@@ -467,6 +537,20 @@ def runBounds {Λ : ℝ} (c : DressedRunConstants Λ PC.A₁ PC.p₀) (x : ℕ �
     expDecay (c.remainder.νx * (L : ℝ) ^ (j₀ - n) / S.cubeSystem.M) E.loopDist
   wrapProductionBound := 2 * c.CS' * c.params.rho ((S.parameterSystem x).coupling n) *
     Real.exp (-(c.catt * S.cubeSystem.cellNum n / S.cubeSystem.M))
+
+omit [CompactSpace G.carrier] [NeZero N] in
+theorem perimeter_stepRemainderData_nonneg {Λ : ℝ} (c : DressedRunConstants Λ PC.A₁ PC.p₀)
+    (x : ℕ → ℝ) {j₀ : ℕ} (E : Ensemble (S.cubeSystem.cellNum j₀) G) (j : ℕ) :
+    0 ≤ (S.stepRemainderData c x E j).perimeter := by
+  simp only [stepRemainderData]
+  positivity
+
+omit [CompactSpace G.carrier] [NeZero N] in
+theorem rIndicator_stepRemainderData_nonneg {Λ : ℝ} (c : DressedRunConstants Λ PC.A₁ PC.p₀)
+    (x : ℕ → ℝ) {j₀ : ℕ} (E : Ensemble (S.cubeSystem.cellNum j₀) G) (j : ℕ) :
+    0 ≤ (S.stepRemainderData c x E j).rIndicator := by
+  simp only [stepRemainderData]
+  split_ifs <;> norm_num
 
 omit [CompactSpace G.carrier] [NeZero N] in
 /-- **The numbers of the step `j` of the run are nonnegative** (those which `stepRemainder_nonneg`
@@ -496,17 +580,11 @@ theorem runBounds_nonneg {Λ : ℝ} (c : DressedRunConstants Λ PC.A₁ PC.p₀)
     have := c.CS'_nonneg
     have := c.params.rho_nonneg ((S.parameterSystem x).coupling j)
     positivity
-  crossBound j := by
-    have := c.remainder.Ccr_nonneg
-    have := c.CRcr_nonneg
-    have := c.params.amplitude_nonneg ((S.parameterSystem x).coupling) j
-    have := rAmplitude_nonneg c.remainder.cstar (2 * PC.p₁ - 14 * PC.r)
-      ((S.parameterSystem x).coupling j)
-    have := expDecay_nonneg (c.remainder.νx * (L : ℝ) ^ (j₀ - j) / S.cubeSystem.M) E.loopDist
-    have := expDecay_nonneg (c.ν * (L : ℝ) ^ (j₀ - j) / (2 * unitConstant Λ * S.cubeSystem.M))
-      E.loopDist
-    have : (0 : ℝ) ≤ if PC.IsRStep S.tube.gbar S.K j then 1 else 0 := by split_ifs <;> norm_num
-    simp only [runBounds, stepRemainderData]
+  crossBound j := c.crossStepBound_nonneg _ (S.perimeter_stepRemainderData_nonneg c x E j)
+    (c.params.amplitude_nonneg _ j) (rAmplitude_nonneg _ _ _)
+    (S.rIndicator_stepRemainderData_nonneg c x E j)
+  crossGrowth _ := by
+    simp only [runBounds]
     positivity
   supBound := mul_nonneg c.Cc_nonneg (c.params.rho_nonneg _)
   productionBound := by
@@ -525,6 +603,66 @@ theorem runBounds_nonneg {Λ : ℝ} (c : DressedRunConstants Λ PC.A₁ PC.p₀)
     have := c.params.rho_nonneg ((S.parameterSystem x).coupling n)
     simp only [runBounds]
     positivity
+
+/-! ### The bounds of a step before its operation -/
+
+/-- **The numbers of the step `j` of the run before the `𝐑`-operation of the step `n`**: those of
+`stepRemainderData`, without the terms of the operation at `j = n`
+(`StepRemainderData.withoutOperation`). -/
+def stepRemainderDataBefore {Λ : ℝ} (c : DressedRunConstants Λ PC.A₁ PC.p₀) (x : ℕ → ℝ)
+    {j₀ : ℕ} (E : Ensemble (S.cubeSystem.cellNum j₀) G) (n j : ℕ) : StepRemainderData :=
+  if j = n then (S.stepRemainderData c x E j).withoutOperation else S.stepRemainderData c x E j
+
+/-- **The bounds of the step `n` of the run before its `𝐑`-operation** ([WL] `eq:cross-bound`,
+`eq:step-remainder`, `prop:r-flat-part`; `sec:assembly`, "The cross species on the other terms"):
+those of `runBounds` except that
+* the scalar bound `Σ_{1 ≤ j ≤ n} ε_j(𝒞, T)` has, at `j = n`, only the first line of
+  `eq:step-remainder`: the two lines with `𝟏_𝐑(n)` are the remainder `E^{∘,𝐑}_n` and the cross part
+  `E^{𝐑×}_n` of the flat part which the operation contributes (`prop:r-flat-part`);
+* the bound `A^×_n` of the cross species made at the step `n` has no term `𝟏_𝐑(n) C^𝐑_cr …`, the
+  bound of the cross groups which the operation makes (Supplement `S-prop:operation-groups`(iv));
+* the masses of the cross species made at the step `j` have grown by `2^{n-j}` only: the operation
+  of the step `n` multiplies them by at most `1 + C_𝐑 𝔢_n ≤ 2` (`sec:assembly`).
+On the term without large-field regions the cross bound is `A^×_j` before and after the
+operation.  These are the bounds of the dressed loops of the fresh density `F_n T ϱ^h_{n-1}` at
+the step `n`, on which the operation acts. -/
+def runBoundsBeforeOperation {Λ : ℝ} (c : DressedRunConstants Λ PC.A₁ PC.p₀) (x : ℕ → ℝ)
+    {j₀ : ℕ} (E : Ensemble (S.cubeSystem.cellNum j₀) G) (n : ℕ) : DressedLoopBounds :=
+  { S.runBounds c x E n with
+    constBound := ∑ j ∈ Icc 1 n,
+      stepRemainder c.remainder c.ν (unitConstant Λ) (S.stepRemainderDataBefore c x E n j)
+    crossBound j := c.crossStepBound E.loopDist (S.stepRemainderDataBefore c x E n j)
+    crossGrowth j := 2 ^ (n - j) }
+
+omit [CompactSpace G.carrier] [NeZero N] in
+/-- **The bounds of a step before its operation are nonnegative** at the steps `n ≤ k`. -/
+theorem runBoundsBeforeOperation_nonneg {Λ : ℝ} (c : DressedRunConstants Λ PC.A₁ PC.p₀)
+    (x : ℕ → ℝ) {j₀ : ℕ} (E : Ensemble (S.cubeSystem.cellNum j₀) G) {n : ℕ} (hn : n ≤ S.k) :
+    (S.runBoundsBeforeOperation c x E n).Nonneg :=
+  have hd (j : ℕ) : 0 ≤ (S.stepRemainderDataBefore c x E n j).amplitude ∧
+      0 ≤ (S.stepRemainderDataBefore c x E n j).perimeter ∧
+      0 ≤ (S.stepRemainderDataBefore c x E n j).rAmplitude ∧
+      0 ≤ (S.stepRemainderDataBefore c x E n j).rIndicator := by
+    unfold stepRemainderDataBefore
+    split_ifs
+    · exact ⟨c.params.amplitude_nonneg _ j, S.perimeter_stepRemainderData_nonneg c x E j,
+        rAmplitude_nonneg _ _ _, le_rfl⟩
+    · exact ⟨c.params.amplitude_nonneg _ j, S.perimeter_stepRemainderData_nonneg c x E j,
+        rAmplitude_nonneg _ _ _, S.rIndicator_stepRemainderData_nonneg c x E j⟩
+  { S.runBounds_nonneg c x E hn with
+    constBound := by
+      simp only [runBoundsBeforeOperation]
+      refine Finset.sum_nonneg fun j _ ↦ ?_
+      unfold stepRemainderDataBefore
+      split_ifs
+      · refine stepRemainder_nonneg _ _ _ (c.params.amplitude_nonneg _ j) ?_ ?_ ?_ ?_ ?_
+          (rAmplitude_nonneg _ _ _) le_rfl <;>
+        simp only [StepRemainderData.withoutOperation, stepRemainderData] <;> positivity
+      · exact S.stepRemainder_stepRemainderData_nonneg c x E j
+    crossBound j := c.crossStepBound_nonneg _ (hd j).2.1 (hd j).1 (hd j).2.2.1 (hd j).2.2.2
+    crossGrowth _ := by
+      simp only [runBoundsBeforeOperation]
+      positivity }
 
 /-! ### The radii of the steps of the run -/
 
@@ -594,176 +732,32 @@ theorem isEnsembleDressedAt_zero (rg : RGConstruction G L) (R : PC.ChainRun G tu
   exact S.isDressedAt_zero _ _ _ _ (S.ensembleObservable_eq_leadingWord hq E) _
     (S.runBounds_nonneg c R.x E h) _ hG h
 
-/-- **[WL] `thm:inductive-step`, the inductive step, structural part** (`sorry`): for the constants
-`C` of the construction chosen before `γ` whose exponents satisfy the conditions of stage 0 of [WL]
-`app:constants` (`ConstructionExponents.IsStageZero`), and every `Λ_* ≥ 2` with `L ≥ L₀(Λ_*)`,
-there are a positive nonincreasing bound `γ_♯(c)` on the coupling `γ_q` of the stopping scale and
-constants of the class as a nondecreasing function of `c_𝒞` whose reserve and rates do not depend on
-`c_𝒞` (`DressedRunConstants.AmplitudeLE`), such that for all small `γ` (the constants `C` at `γ`,
-`C.toParameterConstants γ hγ`), for every RG construction, every chain run along a flow on a tube
-setting of these constants, every level `q` of its torus and every ensemble of admissible loops on
-`𝕋_q` with `γ_q ≤ γ_♯(c_𝒞)` (`ḡ` and `q` "as in `thm:main`", [WL] `sec:results`) whose step factors
-are those of the construction recovered from the run, if the ensemble is dressed at a step
-`n < k ≤ K - j_q`, it is dressed at the step `n + 1` with the same constants: the normalisation
-gains the step factors `κ_{n+1}(C_i, χ_i)` of the construction, the scalar bound gains
-`ε_{n+1}(𝒞, T)`, and the insertion bound is that of the step `n + 1`.
-
-[WL] proves it in `sec:inductive-class`, by carrying the dressed loop through the operations of the
-step of the Core (`thm:step-identity`, `thm:step-density`) and of the operation (`thm:r-operation`).
-The Lean inputs proved so far are the expansion of the words at the step
-(`HistoryTests.StepIdentitySetting.word_oldBackground_fibreStep_eq_sum_of_holomorphicAlong`, [WL]
-`lem:word-expansion`) and the carried factor of a step (`carriedLoop_succ`).  The part "and
-`eq:numerator-integral` holds at `k + 1`" is `complexIntegral_numeratorDensity`
-(`Proof/NumeratorIntegral.lean`).  The class is that of `IsDressedLoop`, without the clauses
-which are not yet formalised (see the module docstring for the gate).
-
-**The order of the choices** ([WL] `app:constants`, `sec:cauchy-proof`).  The constants of the class
-and `γ_♯` depend on the constants of the construction and on `Λ_*` only (group (b) of the derived
-constants; "`γ_♯(c)` … depends only on the constants of the construction and on `Λ_*`"), and the
-coupling `γ` is chosen last, "small in terms of everything before it": the requirements of the
-first kind, upper bounds on `ḡ`, are met by `ḡ ≤ γ` (`eq:tube-class`, `Tube.gbar_le_gamma`), so
-that the threshold `γ₀` of [WL] `thm:main` is the eventuality in `γ`.  The constants of the
-construction are here `C` (stages 0 to 6 before `γ`), the setting `P` of the zero coupling, the
-block size `M_c = L^{eMc}`, the numbers `O` of `lem:old-tests` and the numbers `Hc` of
-`prop:history-regular`(ii) (stage 3 and the numbers of the Core), which the run data of the
-construction record (`ZeroCouplingSetting.WLConstruction.hasPreCouplingNumbers`,
-`ZeroCouplingSetting.WLConstruction.hasPlaquetteHistories`).
-
-**The chain runs are those of the construction.**  The chain run carries these numbers with the
-hypotheses of the Core on them (`ParameterConstants.ChainRunSetting`:
-`RunData.HasPreCouplingNumbers`, `TubeSetting.HasRegularHistories`,
-`TubeSetting.IsOperationNumbers`, `TubeSetting.HasPlaquetteHistories`), as the run data of the
-construction do (`RunFamily.IsWLRun`, `ZeroCouplingSetting.WLConstruction.hasPlaquetteHistories`).
-The estimates of the backgrounds which the step uses (the plaquettes, `K_b ≥ B₃`, and the
-criticality, `δ̄_n ≤ a^v_1`) depend on these numbers, so a
-statement over chain runs with free numbers of `thm:minimiser`, `O` and `Hc` is not available.
-
-**The torus and the stopping index.**  As in [WL], `q` is a level of the torus (`sec:results`:
-`m_𝕋 + q ≥ 1`, `TubeSetting.IsLevel`), and the stopping index `j_q` of the construction is that of
-[WL] `def:stopping-index` for the tube (for the construction of the target,
-`RGConstruction.IsWLConstruction.stoppingIndex_eq`).  The torus of the run admits the step `k`
-(`ChainRunSetting.admits`), as [WL] forms the densities on such tori only (`def:construction`);
-for the torus of the run of a level `q` and `k ≤ K - j_q` this follows from these two conditions
-(`TubeSetting.admits_of_add_stoppingIndex_le`, [WL] `lem:infinite-volume`: "`𝕋` admits the steps
-up to `K'`").
-
-**Wiring.**  `ZeroCouplingSetting.ExistsWLConstruction` chooses the constants `C`, the numbers
-`M_c`, `O` and `Hc` of the run data and then the bound `γ_♯` of the level threshold before `γ`, as
-here, so that the construction can take the bound given here for its level threshold
-(`ZeroCouplingSetting.WLConstruction.γsharp`), and this statement applies to its run
-(`ZeroCouplingSetting.WLConstruction.exists_isEnsembleDressedAt_levelChainRunSetting`). -/
-theorem exists_isEnsembleDressedAt_succ [NeZero L] (C : PreCouplingConstants L)
-    (hC : C.toConstructionExponents.IsStageZero) (P : ZeroCouplingSetting G L) (eMc : ℕ)
-    (O : OldTestsConstants) (Hc : HistoryPlaquetteConstants) (Λstar : ℝ) (hΛ : 2 ≤ Λstar)
-    (hL : blockingThreshold Λstar ≤ L) :
-    ∃ (γs : StoppingCouplingBound) (c : ℝ → DressedRunConstants Λstar C.A₁ C.p₀),
-      MonotoneOn c (Set.Ici 0) ∧
-      ∀ᶠ γ in 𝓝[>] (0 : ℝ), ∀ (hγ : C.IsSmallCoupling γ) (rg : RGConstruction G L)
-        (Z : (C.toParameterConstants γ hγ).ChainRunSetting G P eMc O Hc), Z.IsFlow →
-      ∀ (q : ℕ) (hq : Z.setting.IsLevel q),
-      rg.stoppingIndex Z.gbar q =
-        ((C.toParameterConstants γ hγ).stoppingDataOf Z.setting.tube).stoppingIndex Z.gbar q →
-      Z.k ≤ Z.setting.K - rg.stoppingIndex Z.gbar q →
-      ∀ E : Ensemble (Z.setting.cubeSystem.cellNum (Z.setting.K - q)) G, E.Admissible Λstar →
-      γs E.repConst ^ (-2 : ℤ) ≤
-        Z.setting.tube.stoppingCouplingInvSq (rg.stoppingIndex Z.gbar q) →
-      rg.IsChainLoopAt Z.tube Z.K q (Z.setting.cubeSystem.cellNum (Z.setting.K - q)) →
-      (∀ p ∈ E.loops, rg.HasRunRecoveredStepFactorsAt Z.run q p.1 p.2) →
-      ∀ (hG : G.LieInput) (n : ℕ) (h : n + 1 ≤ Z.k),
-        Z.setting.IsEnsembleDressedAt rg Z.run Z.setting_eq (c E.repConst) q hq.le E hG n
-            (Nat.le_of_succ_le h) →
-          Z.setting.IsEnsembleDressedAt rg Z.run Z.setting_eq (c E.repConst) q hq.le E hG (n + 1)
-            h := by
-  -- Inputs: the expansion of the words at the step (`lem:word-expansion`) and the factor which a
-  -- step and an operation carry.
-  have _ :=
-    @HistoryTests.StepIdentitySetting.word_oldBackground_fibreStep_eq_sum_of_holomorphicAlong.{0, 0}
-  have _ := @carriedLoop_succ
-  -- The marks of the run are taken in the collar of `2(⌊R_n/8⌋ + 1)` layers, which contains
-  -- [WL]'s collar of `2𝗊_n` layers (`lem:regions`(iii)).
-  have _ := @stepRange_le_cubeRange
-  -- Clause (ii), first term: `eq:per-insertion` and `eq:tail-clause` at the step `n + 1` give the
-  -- weighted sum of the deviation species (`lem:tail-to-sum`).
-  have _ := @DressedLoopForm.IsDressed.tsum_deviationGroups_le.{0}
-  -- `prop:carried-real`(ii): a carried group at a traversal `𝔫'` of the step `n + 1` has a
-  -- traversal `𝔫 ⊂ 𝔫'` of the step `n` with `t^{(n)}_𝔫(W) ≥ t^{(n+1)}_{𝔫'}(W)`, which carries the
-  -- tail clause from a step to the next.
-  have _ := @TermGroup.exists_stepReachIndex_le.{0}
-  -- Clause (ii): a regular group with one interval is of the deviation or of the wrapping species,
-  -- whose weighted sums give the first and the last term of `eq:insertion-bound`.
-  have _ := @DressedLoopForm.isDeviationSpecies_or_isWrappingSpecies.{0}
-  -- Clause (vii): `eq:sup-clause` bounds the insertions at the backgrounds of the term.
-  have _ := @DressedLoopForm.IsDressed.enorm_insertionAt_le_stepNorm.{0}
-  -- Clause (vii): `eq:production-clause` and `eq:species-production` bound the groups made at a
-  -- step.  [WL] reads them at the step `j ≤ n` at which each carried group was made
-  -- (`prop:carried-real`, `lem:cross-wrapping`(ii)); the hypothesis here is the class at the step
-  -- `n` alone, which binds only the groups made at `n`, so carrying the production bounds of the
-  -- earlier steps to the step `n + 1` (with the history of the run) is a debt.
-  have _ := @DressedLoopForm.IsDressed.tsum_stepNorm_made_le.{0}
-  have _ := @DressedLoopForm.IsDressed.tsum_stepNorm_cross_made_le.{0}
-  have _ := @DressedLoopForm.IsDressed.tsum_stepNorm_wrapping_made_le.{0}
-  -- `lem:space-inclusion`: the supremum over a larger set of pairs bounds `‖Y_W‖_{(k)}`, which
-  -- compares `‖Y_W‖_{(n+1)}` with `‖Y_W‖_{(j)}` (`lem:cross-wrapping`(ii)).
-  have _ := @DressedLoopForm.stepNorm_mono.{0}
-  -- `lem:cross-wrapping`(ii): `x ≥ 2` through `d_k ≥ a_k ≥ 1` in the units of the scale `k`.
-  have _ := @Ensemble.one_le_loopDist
-  -- Clause (vii): the space of the step contains the sets `𝒮_{n+1}(U)` of `eq:space-of-step`
-  -- about the real configurations of the step, on which the estimates of Schwarz of
-  -- `prop:new-deviation` and `prop:one-carried` are made; `lem:space-inclusion`(i) puts
-  -- `𝒮_{n+1}(U)` in `𝒮_j(U)` (`sec:carried-complex`), with the radii compared through
-  -- `eq:tube-two-eight`, for the exponent `q₀ > 0` of stage 0 of `app:constants`.
-  have _ := @DressedLoopForm.IsDressed.enorm_insertion_le_stepNorm_of_mem_stepNbhd.{0}
-  have _ := @stepNbhd_runBounds_subset
-  have _ := hC.q₀_pos
-  -- `sec:carried-complex`: the sets `𝒮_n(U)` are gauge covariant, so are the pairs of the space
-  -- of the step about the real configurations (`lem:complexified-covariance` starts from it), and
-  -- `(b)`: the background with its current is a point of `𝒮_{n+1}(U_{n+1})` for `γ` small, on the
-  -- terms without large-field regions.  On the terms with large-field regions the background pair
-  -- lies in the space of the step by its definition (Core `prop:chain-membership`(i), [WL]
-  -- `sec:old-regions`), not in `𝒮_{n+1}(U_{n+1})`.
-  have _ := @smul_stepNbhd
-  have _ := @CoreTerm.smul_mem_stepNbhdPoints
-  have _ := fun cf cF : ℝ ↦
-    ChainRunSetting.exists_ofCurrent_mem_stepNbhd C hC P eMc O Hc (cf := cf) (cF := cF)
-  have _ := @CoreTerm.ofCurrent_mem_stepNbhdPoints
-  sorry
-
-/-- **[WL] `cor:dressed-every-step`, dressed loops at every step, structural part**: under the
-hypotheses of `exists_isEnsembleDressedAt_succ` (the constants `C` chosen before `γ`, chain runs of
-the construction for `P`, `M_c`, `O` and `Hc`, a level `q` of the torus, and the stopping index of
-[WL] `def:stopping-index`), with its bound `γ_♯` and its constants `c(c_𝒞)`, for all small `γ` the
-ensemble is dressed at every step `n ≤ k`, with the normalisation `Π_i Π_{j ≤ n} κ_j(C_i, χ_i)` of
-the step factors of the construction and the bounds of the run.
-The constants depend on `C`, `P`, `M_c`, `O`, `Hc`, `Λ_*` and `c_𝒞` only, and not on `γ`, the RG
-construction, the tube, the cutoff, the run, the torus, the level, the number of loops or the
-loops.  The proof is [WL]'s: induction on `n`, from the step `0` (`isEnsembleDressedAt_zero`) with
-the inductive step (`exists_isEnsembleDressedAt_succ`). -/
-theorem exists_isEnsembleDressedAt [NeZero L] (C : PreCouplingConstants L)
-    (hC : C.toConstructionExponents.IsStageZero) (P : ZeroCouplingSetting G L) (eMc : ℕ)
-    (O : OldTestsConstants) (Hc : HistoryPlaquetteConstants) (Λstar : ℝ) (hΛ : 2 ≤ Λstar)
-    (hL : blockingThreshold Λstar ≤ L) :
-    ∃ (γs : StoppingCouplingBound) (c : ℝ → DressedRunConstants Λstar C.A₁ C.p₀),
-      MonotoneOn c (Set.Ici 0) ∧
-      ∀ᶠ γ in 𝓝[>] (0 : ℝ), ∀ (hγ : C.IsSmallCoupling γ) (rg : RGConstruction G L)
-        (Z : (C.toParameterConstants γ hγ).ChainRunSetting G P eMc O Hc), Z.IsFlow →
-      ∀ (q : ℕ) (hq : Z.setting.IsLevel q),
-      rg.stoppingIndex Z.gbar q =
-        ((C.toParameterConstants γ hγ).stoppingDataOf Z.setting.tube).stoppingIndex Z.gbar q →
-      Z.k ≤ Z.setting.K - rg.stoppingIndex Z.gbar q →
-      ∀ E : Ensemble (Z.setting.cubeSystem.cellNum (Z.setting.K - q)) G, E.Admissible Λstar →
-      γs E.repConst ^ (-2 : ℤ) ≤
-        Z.setting.tube.stoppingCouplingInvSq (rg.stoppingIndex Z.gbar q) →
-      rg.IsChainLoopAt Z.tube Z.K q (Z.setting.cubeSystem.cellNum (Z.setting.K - q)) →
-      (∀ p ∈ E.loops, rg.HasRunRecoveredStepFactorsAt Z.run q p.1 p.2) →
-      ∀ (hG : G.LieInput) (n : ℕ) (hn : n ≤ Z.k),
-        Z.setting.IsEnsembleDressedAt rg Z.run Z.setting_eq (c E.repConst) q hq.le E hG n hn := by
-  obtain ⟨γs, c, hmono, hc⟩ := exists_isEnsembleDressedAt_succ C hC P eMc O Hc Λstar hΛ hL
-  refine ⟨γs, c, hmono, ?_⟩
-  filter_upwards [hc] with γ hc hγ rg Z hflow q hq hjq hk E hE hγq hloop hκ hG n
-  induction n with
-  | zero => exact Z.setting.isEnsembleDressedAt_zero rg Z.run Z.setting_eq _ q hq.le E hG
-  | succ n ih =>
-    exact fun h ↦ hc hγ rg Z hflow q hq hjq hk E hE hγq hloop hκ hG n h (ih (Nat.le_of_succ_le h))
+/-- **The ensemble is dressed at the step `n + 1`, term by term on `𝐑 F_{n+1} T ϱ^h_n`**
+(`isDressedAt_succ_iff`): on every term of the density `𝐑 F_{n+1} T ϱ^h_n` of the run, the factor
+which the step and the operation carry from the loop of the step `n` is a dressed loop of the
+step `n + 1` with the bounds of the run and the normalisation `κ^{(n+1)} = κ^{(n)} Π_i κ_{n+1}(C_i,
+χ_i)` (`RGConstruction.ensembleStepFactor_succ`). -/
+theorem isEnsembleDressedAt_succ_iff (rg : RGConstruction G L) (R : PC.ChainRun G tube K)
+    (hS : S.tube = tube ∧ S.K = K) {Λ : ℝ} (c : DressedRunConstants Λ PC.A₁ PC.p₀) (q : ℕ)
+    (hq : S.K - q ≤ S.mT + S.k) (E : Ensemble (S.cubeSystem.cellNum (S.K - q)) G)
+    (hG : G.LieInput) (n : ℕ) (h : n + 1 ≤ S.k) :
+    S.IsEnsembleDressedAt rg R hS c q hq E hG (n + 1) h ↔
+      ∀ p, IsDressedLoop (((R.runData ⟨S, hS⟩).next
+          (S.historyForm (R.runData ⟨S, hS⟩) R.β R.x n (Nat.le_of_succ_le h)) h
+          (S.historyMarks (R.runData ⟨S, hS⟩) R.β R.x n (Nat.le_of_succ_le h))
+          (historyCoeff R.β R.x n)).term p)
+        (fun c ↦ E.loops[c].2.toUnitaryRep) (S.loopPath hq E) c.toDressedLoopConstants
+        (S.runBounds c R.x E (n + 1)) (S.cubeSystem.toScales.spacing 0 : ℂ) hG
+        (rg.ensembleStepFactor S.K q S.tube.gbar E n *
+          (E.loops.map fun p ↦ rg.stepFactor S.K q S.tube.gbar n p.1 p.2).prod)
+        ((R.runData ⟨S, hS⟩).nextFactor
+          (S.historyForm (R.runData ⟨S, hS⟩) R.β R.x n (Nat.le_of_succ_le h))
+          (S.carriedLoop (R.runData ⟨S, hS⟩) R.β R.x (S.ensembleObservable hq E)
+            (S.measurable_ensembleObservable hq E) n (Nat.le_of_succ_le h)) h
+          (S.historyMarks (R.runData ⟨S, hS⟩) R.β R.x n (Nat.le_of_succ_le h))
+          (historyCoeff R.β R.x n) p) := by
+  rw [← RGConstruction.ensembleStepFactor_succ]
+  exact S.isDressedAt_succ_iff ..
 
 end ParameterConstants.TubeSetting
 
