@@ -1,7 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.ComponentIntegralChangeOfVariables
-public import CoreLean.WilsonLoop.Core.StepHaarBlock
+public import CoreLean.WilsonLoop.Core.RHaarBlock
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.ChangeOfVariablesJacobian
 public import CoreLean.WilsonLoop.Proof.HistoryRegularRun
 public import CoreLean.WilsonLoop.Proof.OperationNumbers
@@ -98,8 +98,11 @@ theorem exists_haarBlock_stageFineBonds_historyDensity (hR : S.IsRunData 𝔇)
             (((𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
               (historyCoeff β x n)).term i).label.Ω j)))
       (fun k ↦ ⟨k.1, k.2⟩)) := by
+  -- The steps put the Haar measure of `V^{out}_j` into the components which its bonds meet, and the
+  -- operations of the run keep the blocks of the components which they do not treat.
   have _ := @Density.stepOptHaarBlock
   have _ := @CoreTerm.stepVarHaarBond_fst_lt
+  have _ := @Density.rCoreMeanHaarBlockOn
   sorry
 
 /-- **The terms of `F_{n+1} T ϱ^h_n` have integrals over the old fields of their small and old

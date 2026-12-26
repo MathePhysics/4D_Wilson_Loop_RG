@@ -14,7 +14,8 @@ that some of the variables of `μ` are Haar distributed, independently of the ot
 
 Product factors are stable under finite products (`Measure.PiFactor.pi`, with the coordinates of
 all the factors), under reindexing (`Measure.PiFactor.reindex`), under the passage to a part of
-the coordinates, the others joining the rest (`Measure.PiFactor.subtype`), and under
+the coordinates, the others joining the rest (`Measure.PiFactor.subtype`), under the product with
+a further measure, whose variables join the rest (`Measure.PiFactor.prod`), and under
 measure-preserving equivalences (`Measure.PiFactor.comp`).  The measure `ν` itself has the factor
 with one coordinate (`Measure.PiFactor.unit`), and every s-finite measure has the factor without
 coordinates (`Measure.PiFactor.empty`).
@@ -22,8 +23,9 @@ coordinates (`Measure.PiFactor.empty`).
 ## Main definitions
 
 * `MeasureTheory.Measure.PiFactor μ ν κ`: a product factor of `μ` indexed by `κ`, as data.
-* `MeasureTheory.Measure.PiFactor.empty`, `.unit`, `.comp`, `.reindex`, `.subtype`, `.pi`: the
-  constructions above, with instances that their rests are σ-finite when the given rests are.
+* `MeasureTheory.Measure.PiFactor.empty`, `.unit`, `.comp`, `.prod`, `.reindex`, `.subtype`,
+  `.pi`: the constructions above, with instances that their rests are σ-finite when the given
+  rests are.
 
 ## Main statements
 
@@ -179,6 +181,28 @@ instance {α' : Type*} [MeasurableSpace α'] {μ' : Measure α'} (F : PiFactor.{
 theorem comp_equiv_apply {α' : Type*} [MeasurableSpace α'] {μ' : Measure α'}
     (F : PiFactor.{w} μ' ν κ) (e : α ≃ᵐ α') (he : MeasurePreserving e μ μ') (a : α) :
     (F.comp e he).equiv a = F.equiv (e a) :=
+  rfl
+
+/-- **A factor of a product measure** `μ ⊗ μ'` from a factor of `μ`: the variables of `μ'` join the
+rest. -/
+def prod [SigmaFinite ν] {α' : Type*} [MeasurableSpace α'] (F : PiFactor.{w} μ ν κ)
+    (μ' : Measure α') [SFinite μ'] : PiFactor (μ.prod μ') ν κ where
+  Rest := F.Rest × α'
+  restMeasure := F.restMeasure.prod μ'
+  equiv := (F.equiv.prodCongr (.refl α')).trans .prodAssoc
+  measurePreserving_equiv :=
+    have := F.sFinite_measure
+    (measurePreserving_prodAssoc _ _ _).comp (F.measurePreserving_equiv.prod (.id μ'))
+
+instance [SigmaFinite ν] {α' : Type*} [MeasurableSpace α'] (F : PiFactor.{w} μ ν κ)
+    [SigmaFinite F.restMeasure] (μ' : Measure α') [SigmaFinite μ'] :
+    SigmaFinite (F.prod μ').restMeasure :=
+  inferInstanceAs (SigmaFinite (F.restMeasure.prod μ'))
+
+@[simp]
+theorem prod_equiv_apply_fst [SigmaFinite ν] {α' : Type*} [MeasurableSpace α']
+    (F : PiFactor.{w} μ ν κ) (μ' : Measure α') [SFinite μ'] (a : α × α') :
+    ((F.prod μ').equiv a).1 = (F.equiv a.1).1 :=
   rfl
 
 /-- **Reindexing the coordinates of a factor.** -/
