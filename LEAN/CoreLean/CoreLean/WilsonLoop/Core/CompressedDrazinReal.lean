@@ -59,7 +59,10 @@ theorem compressLieC_eq_extend_of_valL2
     RealForm.extendHom_self]
 
 omit [Finite ι] in
-/-- **An operator with an invertible real form is invertible on the compressed functions.** -/
+/-- **An operator with an invertible real form is invertible on the compressed functions**, the
+invertible case of `cdrazin_piFun_valL2`.  This is what a later use of `levelBlockOperator` on the
+block of the coset `ℤp` has to supply: the invertibility of the compressed operator there, from
+that of its real form, after which the compressed Drazin inverse is the compressed inverse. -/
 theorem isUnit_ckern_piFun_of_valL2
     (h : ∀ f, piFun hG ι (T (valL2 hG ι f)) = valL2 hG ι (Tr f)) (hu : IsUnit Tr) :
     IsUnit (ckern (piFun hG ι) T) := by

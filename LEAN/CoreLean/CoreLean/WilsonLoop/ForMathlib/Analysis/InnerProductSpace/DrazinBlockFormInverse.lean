@@ -92,7 +92,11 @@ theorem drazinBlockFormInverse_smul (c : 𝕜) (T : E →ₗ[𝕜] E) (Q : E →
   rw [drazinBlockFormInverse, drazinAverageCovariance_smul, Module.End.drazinInverse_smul, inv_inv,
     drazinBlockFormInverse]
 
-/-! ### Symmetry and positivity -/
+/-! ### Symmetry and positivity
+
+These are API, the Drazin versions of `LinearMap.IsSymmetric.blockFormInverse` and
+`LinearMap.IsPositive.blockFormInverse` (`ConstrainedMinimum.lean`), for the coefficients of the
+quadratic forms of constrained minima on the Bloch blocks; no open statement uses them yet. -/
 
 /-- `Q Tᴰ Q^*` is symmetric if `T` is (`IsSymmetric.drazinInverse`). -/
 theorem IsSymmetric.drazinAverageCovariance (hT : T.IsSymmetric) (Q : E →ₗ[𝕜] F) :
