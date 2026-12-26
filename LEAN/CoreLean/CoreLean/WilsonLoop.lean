@@ -992,6 +992,8 @@ public import CoreLean.WilsonLoop.Core.LevelBlockFormVertices
 public import CoreLean.WilsonLoop.Core.LevelBlockOperatorOne
 public import CoreLean.WilsonLoop.Core.LevelBlockOperatorSymbol
 public import CoreLean.WilsonLoop.Core.LevelBlockOperators
+public import CoreLean.WilsonLoop.Core.LevelBlockTermAt
+public import CoreLean.WilsonLoop.Core.LevelBlockTermOne
 public import CoreLean.WilsonLoop.Core.LevelBondProjSymbol
 public import CoreLean.WilsonLoop.Core.LevelCentralMatrixElements
 public import CoreLean.WilsonLoop.Core.LevelConfigAgreement
@@ -1003,6 +1005,8 @@ public import CoreLean.WilsonLoop.Core.LevelCubeSystem
 public import CoreLean.WilsonLoop.Core.LevelCurrentCovariance
 public import CoreLean.WilsonLoop.Core.LevelCurrentFibreSymbol
 public import CoreLean.WilsonLoop.Core.LevelCurrentTerm
+public import CoreLean.WilsonLoop.Core.LevelCurrentTermBridge
+public import CoreLean.WilsonLoop.Core.LevelCurrentTermOne
 public import CoreLean.WilsonLoop.Core.LevelCurrentTermVertices
 public import CoreLean.WilsonLoop.Core.LevelCurrents
 public import CoreLean.WilsonLoop.Core.LevelDelta2Current
@@ -1028,6 +1032,7 @@ public import CoreLean.WilsonLoop.Core.LevelFunctionDilation
 public import CoreLean.WilsonLoop.Core.LevelFunctionalClosedForm
 public import CoreLean.WilsonLoop.Core.LevelFunctionalIsometry
 public import CoreLean.WilsonLoop.Core.LevelG1Minimiser
+public import CoreLean.WilsonLoop.Core.LevelGammaCurrentOne
 public import CoreLean.WilsonLoop.Core.LevelGammaMatrixElements
 public import CoreLean.WilsonLoop.Core.LevelGammaOneSymbol
 public import CoreLean.WilsonLoop.Core.LevelGaugeAverage
@@ -1100,6 +1105,8 @@ public import CoreLean.WilsonLoop.Core.LevelPairingStencil
 public import CoreLean.WilsonLoop.Core.LevelPlainSetting
 public import CoreLean.WilsonLoop.Core.LevelPolarisation
 public import CoreLean.WilsonLoop.Core.LevelRegularFamily
+public import CoreLean.WilsonLoop.Core.LevelRegularGammaOne
+public import CoreLean.WilsonLoop.Core.LevelRegularStepGamma
 public import CoreLean.WilsonLoop.Core.LevelRegularTerms
 public import CoreLean.WilsonLoop.Core.LevelSecondCorrection
 public import CoreLean.WilsonLoop.Core.LevelSecondCorrectionBridge
@@ -1119,6 +1126,7 @@ public import CoreLean.WilsonLoop.Core.LevelStarProjectionSymbols
 public import CoreLean.WilsonLoop.Core.LevelStepBlockOperator
 public import CoreLean.WilsonLoop.Core.LevelStepData
 public import CoreLean.WilsonLoop.Core.LevelStepLie
+public import CoreLean.WilsonLoop.Core.LevelStepOperatorAt
 public import CoreLean.WilsonLoop.Core.LevelStepOperatorBridge
 public import CoreLean.WilsonLoop.Core.LevelStepOperatorOne
 public import CoreLean.WilsonLoop.Core.LevelStepTranslation
