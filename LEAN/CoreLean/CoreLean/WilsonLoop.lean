@@ -1203,6 +1203,7 @@ public import CoreLean.WilsonLoop.Core.MovedAverageBond
 public import CoreLean.WilsonLoop.Core.MovedAverageDeviation
 public import CoreLean.WilsonLoop.Core.MovedAverageLevels
 public import CoreLean.WilsonLoop.Core.MovedAverageLoops
+public import CoreLean.WilsonLoop.Core.MovedFieldBlocks
 public import CoreLean.WilsonLoop.Core.MovedLevelsLieValued
 public import CoreLean.WilsonLoop.Core.MovedLevelsOnBlocks
 public import CoreLean.WilsonLoop.Core.MovedMinimiserBridge

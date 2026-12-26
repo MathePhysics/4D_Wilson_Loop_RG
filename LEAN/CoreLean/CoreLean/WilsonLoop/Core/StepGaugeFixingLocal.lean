@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.BallCubes
 public import CoreLean.WilsonLoop.Core.CellCentreBall
+public import CoreLean.WilsonLoop.Core.MovedFieldBlocks
 public import CoreLean.WilsonLoop.Core.StepLocalTerms
 
 /-!
@@ -366,8 +367,11 @@ in `M`.
    `M_c ≥ L·M_walk` for constants of the walks with `LocalisationWalkConstants.AdmitsBackground`
    (`exists_admitsBackground`).
 3. *The coordinates.*  The functions `A` on `𝖻^*(𝒪)` and the moved field of the step
-   (`stepMovedField`) as upstream's `Form1` and `moveC σ.Vref (Bprime σ A)`; this bridge is
-   missing.
+   (`stepMovedField`) as upstream's `Form1` and `Psi σ (gX) = moveC σ.Vref (Bprime σ (gX))`: at a
+   setting `σ` of upstream which is a coordinate setting of the data of the step
+   (`IsStepSetting.isUnitFormSetting`), `B'` is upstream's and the moved field is upstream's on the
+   blocks `B(L y)`, `y ∈ Γ_{n+1}`
+   (`DomainSeq.IsStepCoordinateSetting.stepMovedField_cast_apply_eq_Psi`).
 4. *The functions.*  Upstream has the functions of the points, `CoreLean.WalkFamilies.gaugeY` with
    `sum_gaugeY` (`RemLocalFamilies.lean`), with their holomorphy and the bound `3 (2h + 1)⁴`
    (uniform in `M`) at a background admissible on a set containing the ball about `y`
@@ -392,6 +396,8 @@ theorem exists_stepGaugeFixingPointTerms [ConnectedSpace G.carrier] (hG : G.LieI
   have _ := @DomainSeq.mem_unionSites_gaugeFixingCubes_of_dist_lt
   -- Step 2 of the route: the admissible background of the step on the walk sequence.
   have _ := @DomainSeq.IsStepSetting.walkConfig_admissible_stepBackground_reblock
+  -- Step 3 of the route: the moved field of the step is upstream's `Ψ` on the blocks of `Γ_{n+1}`.
+  have _ := @DomainSeq.IsStepCoordinateSetting.stepMovedField_cast_apply_eq_Psi
   sorry
 
 /-- **The gauge fixing as a sum of local functions** (Balaban Core, the proof of
