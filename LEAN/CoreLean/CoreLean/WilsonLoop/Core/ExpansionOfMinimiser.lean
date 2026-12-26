@@ -24,7 +24,10 @@ the background of the term; it uses nothing of the chain.
 * `CoreLean.WilsonLoop.DomainSeq.toLayer_averages_eq_of_mem_fieldsWithData`: the averages of a field
   with the data `V` on `W₁` which is `U₀` off the bonds of `W₁` are `V` on `W₁` and the averages of
   `U₀` elsewhere.
-* `CoreLean.WilsonLoop.HasCriticalExpansion.exists_gauge_eq_of_isMinimal`: the expansion.
+* `CoreLean.WilsonLoop.HasCriticalExpansion.hasExpansionAt_of_isMinimal`: a minimal configuration,
+  carried to the axial gauge of the base, has the expansion of the lemma.
+* `CoreLean.WilsonLoop.HasCriticalExpansion.exists_gauge_eq_of_isMinimal`: the expansion of the
+  minimal configuration.
 
 ## Implementation notes
 
@@ -184,6 +187,82 @@ variable [NeZero N] [NeZero R] [CompactSpace G.carrier] {r : ℝ} {hr : G.IsLogR
   {W₁ : Finset (Site S.size)} {a₀v a₁v B₃ α₀ α₁ : ℝ} {Mc : ℕ} {U₀ : GField G S.size} {V : Data G S}
   {U₁ : SupportField G W₁}
 
+/-- **The expansion of a minimal configuration about a regular base** (Core,
+`lem:critical-expansion` in the proof of `lem:third-link-identity`), under the hypotheses of
+`HasCriticalExpansion.exists_gauge_eq_of_isMinimal`.  Let `F` be the minimal configuration `U₁`,
+continued by the base `U₀` and carried to the axial gauge of `U₀`.  It is `U₀` off the bonds of
+`W₁`, it is in upstream's axial gauge of `U₀`, its averages are at the distance `α₁` from those of
+`U₀`, the expansion fields about `U₀` exist, and `F` has the expansion of the lemma. -/
+theorem HasCriticalExpansion.hasExpansionAt_of_isMinimal (h : HasCriticalExpansion K hr hG P Kc)
+    (hKc : Kc.c₄' ≤ regAvgSmallConst G r L) (hD : D.FitsBlock L K.eM₁ K.R₂)
+    (W : D.Support K.eM₁ heM₁ K.R₂) (hWW : W.sites ⊆ W₁)
+    (h𝒩 : RetainedBaseNeighbourhood D.toSeqDom K.eM₁ P.R₁ (S.toTorus W.sites)
+      (Site.cast D.size_eq_N0 '' (W₁ : Set (Site S.size))))
+    (HU : D.MinimiserHyp hr W₁ hG a₀v a₁v B₃) (hα₀ : 0 < α₀) (hα₁ : 0 ≤ α₁)
+    (hs : Kc.IsSmall L Mc K.M₁ α₀ α₁)
+    (hU₀ : SupportField.restrict W₁ U₀ ∈ regularFields D W₁ hG α₀)
+    (hV : IsRegularData hr D W₁ V a₁v) (hU₁ : IsMinimal hr D W₁ hG a₀v V U₁)
+    (hU₁α : U₁ ∈ regularFields D W₁ hG α₀)
+    (hoff : ∀ b (hb : b ∈ bondsIn W₁), b.2 ∉ D.Ω 1 → b.2 + unit _ b.1 ∉ D.Ω 1 →
+      U₁ ⟨b, hb⟩ = U₀ b.1 b.2)
+    (hdev : ∀ i (hi : i ≤ S.k), ∀ b ∈ D.layerBonds i hi, b ∈ S.bondsWithin i hi W₁ →
+      ‖(((V i b.1 b.2 * (Data.averages hr U₀ i b.1 b.2)⁻¹ : G.carrier) : GLN) : Mat) - 1‖ ≤ α₁)
+    {F : GField G S.size}
+    (hF : F = (U₁.extend U₀).gauge ⇑(D.axialRepOf (TransportRule.mean S hr hG) hr U₀
+      (U₁.extend U₀))) :
+    (∀ b ∉ bondsIn W₁, F b.1 b.2 = U₀ b.1 b.2) ∧
+      InAxialGauge D.toSeqDom .mean (U₀.toConfig.cast D.size_eq_N0)
+        (F.toConfig.cast D.size_eq_N0) ∧
+      (∀ c : LBond D.toSeqDom, ‖(((Data.averages hr F).toLayer D c *
+        ((Data.averages hr U₀).toLayer D c)⁻¹ : GLN) : Mat) - 1‖ ≤ α₁) ∧
+      IsExpansionFamilyOn D.toSeqDom hG (S.toTorus W.sites) ((Data.averages hr U₀).toLayer D)
+        (U₀.toConfig.cast D.size_eq_N0) (2 * α₁) Kc.a₅
+        (expansionFieldOn D.toSeqDom hG (S.toTorus W.sites) ((Data.averages hr U₀).toLayer D)
+          (U₀.toConfig.cast D.size_eq_N0) (2 * α₁) Kc.a₅) ∧
+      HasExpansionAt D.toSeqDom hG (S.toTorus W.sites) ((Data.averages hr U₀).toLayer D)
+        (U₀.toConfig.cast D.size_eq_N0) (F.toConfig.cast D.size_eq_N0) (2 * α₁) Kc.a₅
+        (Kc.B₂ * (Kc.Cpf * α₀ + α₁)) (D.dataRows (Data.averages hr F) (Data.averages hr U₀)) := by
+  have hα₀c : α₀ ≤ regAvgSmallConst G r S.L := by
+    rw [show S.L = L from hD.L_eq]
+    exact hs.α₀_le_regAvgSmallConst hr.pos (hD.L_eq ▸ S.L_pos) hKc
+  have hRM := HU.two_mul_L_le
+  have hWΩ : D.ContainsΩOneBonds W.sites :=
+    W.containsΩOneBonds (by have := P.collar_add_six_le_R₂; omega)
+  have hv := D.axialRepOf_mem_detGauges (𝔱 := TransportRule.mean S hr hG) (hr := hr) U₀
+    (U₁.extend U₀)
+  have hUr : SupportField.restrict W₁ F = U₁.gauge ⇑(D.axialRepOf (TransportRule.mean S hr hG) hr
+      U₀ (U₁.extend U₀)) := by
+    rw [hF, SupportField.restrict_gauge, SupportField.restrict_extend]
+  have hUoff (b) (hb : b ∉ bondsIn W.sites) : F b.1 b.2 = U₀ b.1 b.2 := by
+    obtain ⟨h₀, h₁⟩ := not_or.1 (mt (hWΩ b) hb)
+    exact hF ▸ DomainSeq.gauge_extend_apply_eq hv hoff h₀ h₁
+  have hUoff₁ (b) (hb : b ∉ bondsIn W₁) : F b.1 b.2 = U₀ b.1 b.2 :=
+    hUoff b fun h ↦ hb (bondsIn_mono hWW h)
+  -- it is minimal, so critical, with the data `V`
+  have hmin : IsMinimal hr D W₁ hG a₀v V (SupportField.restrict W₁ F) :=
+    hUr ▸ hU₁.gauge_of_mem_detGauges hRM HU.containsLayerBlocks hv
+  have hUα : SupportField.restrict W₁ F ∈ regularFields D W₁ hG α₀ :=
+    hUr ▸ gauge_mem_regularFields hU₁α _
+  have hcrit : IsCritical hr D W₁ hG α₀ V (SupportField.restrict W₁ F) :=
+    ⟨⟨hUα, hmin.1.2⟩, (HU.minimalOrbit.isCritical_of_isMinimal HU.a₁v_nonneg le_rfl hV hmin).2⟩
+  have hcritW := hcrit.restrict_of_Ω_subset (D' := D) (W := W.sites)
+    (V' := Data.averages hr F) (fun _ ↦ Subset.rfl) hRM hRM HU.hasCollar
+    (W.hasCollar (by have := P.collar_add_six_le_R₂; have := pow_pos S.L_pos K.eM₁; nlinarith)) hWW
+    (restrict_mem_fieldsWithData_averages hr D W.sites F)
+  have hbase {F : GField G S.size} (hF : SupportField.restrict W₁ F ∈ regularFields D W₁ hG α₀) :
+      RetainedBaseFieldBounds hG (Site.cast D.size_eq_N0 '' (W₁ : Set (Site S.size)))
+        (F.toConfig.cast D.size_eq_N0) α₀ :=
+    (retainedBaseFieldBounds_iff_restrict_mem_regularFields hα₀.le F).2 hF
+  have hmean {F : GField G S.size} (hF : SupportField.restrict W₁ F ∈ regularFields D W₁ hG α₀) :=
+    DomainSeq.meanChains_of_restrict_mem_regularFields (hr := hr)
+      HU.containsΩOneBonds.Ω_one_subset hα₀.le hα₀c hF
+  have hax := (DomainSeq.MeanChains.isAxialGaugeOf_iff_inAxialGauge (hG := hG) (hmean hU₀)
+    (hmean hUα)).1 (hF ▸ DomainSeq.isAxialGaugeOf_gauge_axialRepOf _ _)
+  have hdevF := DomainSeq.norm_averages_mul_inv_sub_one_le_of_mem_fieldsWithData hα₁ hRM
+    HU.hasCollar hmin.1.2 hUoff₁ hdev
+  obtain ⟨hfam, -, hexp⟩ := h D hD heM₁ W Mc α₀ α₁ hα₀ hα₁ hs U₀ _ h𝒩 (hbase hU₀)
+  exact ⟨hUoff₁, hax, hdevF, hfam, hexp F (hbase hUα) hUoff hcritW hax fun c _ ↦ hdevF c⟩
+
 /-- **A minimal configuration is a move of a regular base by the expansion field** (Core,
 `lem:critical-expansion`, and the proof of `lem:third-link-identity`).  Let the base `U₀` and the
 minimal configuration `U₁` for the data `V` on `W₁` lie in `𝔘(α₀)`, let them agree at the bonds of
@@ -216,61 +295,27 @@ theorem HasCriticalExpansion.exists_gauge_eq_of_isMinimal (h : HasCriticalExpans
           (Data.averages hr U₀) U₀ (2 * α₁) Kc.a₅
           ((Data.piecewise (fun i hi ↦ S.bondsWithin i hi W₁) V (Data.averages hr U₀)).toLayer
             D))).gauge u) b.1 b.2 := by
-  have hα₀c : α₀ ≤ regAvgSmallConst G r S.L := by
-    rw [show S.L = L from hD.L_eq]
-    exact hs.α₀_le_regAvgSmallConst hr.pos (hD.L_eq ▸ S.L_pos) hKc
-  have hRM := HU.two_mul_L_le
-  have hWΩ : D.ContainsΩOneBonds W.sites :=
-    W.containsΩOneBonds (by have := P.collar_add_six_le_R₂; omega)
-  -- the representative of `U₁` in the axial gauge of `U₀`
+  have hv := D.axialRepOf_mem_detGauges (𝔱 := TransportRule.mean S hr hG) (hr := hr) U₀
+    (U₁.extend U₀)
+  obtain ⟨hUoff, -, -, -, u, A, huG, -, hadm, -, -, -, hA, hUu⟩ :=
+    h.hasExpansionAt_of_isMinimal hKc hD W hWW h𝒩 HU hα₀ hα₁ hs hU₀ hV hU₁ hU₁α hoff hdev rfl
   set v := D.axialRepOf (TransportRule.mean S hr hG) hr U₀ (U₁.extend U₀)
-  have hv : v ∈ D.detGauges G := DomainSeq.axialRepOf_mem_detGauges _ _
-  set U := (U₁.extend U₀).gauge ⇑v with hUdef
-  have hUv : D.IsAxialGaugeOf (TransportRule.mean S hr hG) hr U₀ U :=
-    DomainSeq.isAxialGaugeOf_gauge_axialRepOf _ _
-  have hUr : SupportField.restrict W₁ U = U₁.gauge ⇑v := by
-    rw [hUdef, SupportField.restrict_gauge, SupportField.restrict_extend]
-  have hUoff (b) (hb : b ∉ bondsIn W.sites) : U b.1 b.2 = U₀ b.1 b.2 := by
-    obtain ⟨h₀, h₁⟩ := not_or.1 (mt (hWΩ b) hb)
-    exact DomainSeq.gauge_extend_apply_eq hv hoff h₀ h₁
-  have hUoff₁ (b) (hb : b ∉ bondsIn W₁) : U b.1 b.2 = U₀ b.1 b.2 :=
-    hUoff b fun h ↦ hb (bondsIn_mono hWW h)
-  -- it is minimal, so critical, with the data `V`
-  have hmin : IsMinimal hr D W₁ hG a₀v V (SupportField.restrict W₁ U) :=
-    hUr ▸ hU₁.gauge_of_mem_detGauges hRM HU.containsLayerBlocks hv
-  have hUα : SupportField.restrict W₁ U ∈ regularFields D W₁ hG α₀ :=
-    hUr ▸ gauge_mem_regularFields hU₁α _
-  have hcrit : IsCritical hr D W₁ hG α₀ V (SupportField.restrict W₁ U) :=
-    ⟨⟨hUα, hmin.1.2⟩, (HU.minimalOrbit.isCritical_of_isMinimal HU.a₁v_nonneg le_rfl hV hmin).2⟩
-  have hcritW := hcrit.restrict_of_Ω_subset (D' := D) (W := W.sites)
-    (V' := Data.averages hr U) (fun _ ↦ Subset.rfl) hRM hRM HU.hasCollar
-    (W.hasCollar (by have := P.collar_add_six_le_R₂; have := pow_pos S.L_pos K.eM₁; nlinarith)) hWW
-    (restrict_mem_fieldsWithData_averages hr D W.sites U)
-  have hbase {F : GField G S.size} (hF : SupportField.restrict W₁ F ∈ regularFields D W₁ hG α₀) :
-      RetainedBaseFieldBounds hG (Site.cast D.size_eq_N0 '' (W₁ : Set (Site S.size)))
-        (F.toConfig.cast D.size_eq_N0) α₀ :=
-    (retainedBaseFieldBounds_iff_restrict_mem_regularFields hα₀.le F).2 hF
-  have hmean {F : GField G S.size} (hF : SupportField.restrict W₁ F ∈ regularFields D W₁ hG α₀) :=
-    DomainSeq.meanChains_of_restrict_mem_regularFields (hr := hr)
-      HU.containsΩOneBonds.Ω_one_subset hα₀.le hα₀c hF
-  have hax := (DomainSeq.MeanChains.isAxialGaugeOf_iff_inAxialGauge (hG := hG) (hmean hU₀)
-    (hmean hUα)).1 hUv
-  obtain ⟨-, -, hexp⟩ := h D hD heM₁ W Mc α₀ α₁ hα₀ hα₁ hs U₀ _ h𝒩 (hbase hU₀)
-  obtain ⟨u, A, huG, -, hadm, -, -, -, hA, hUu⟩ := hexp U (hbase hUα) hUoff hcritW hax fun c _ ↦
-    DomainSeq.norm_averages_mul_inv_sub_one_le_of_mem_fieldsWithData hα₁ hRM HU.hasCollar hmin.1.2
-      hUoff₁ hdev c
-  refine ⟨v, fun x ↦ u (x.cast D.size_eq_N0), hv, hUv, fun x ↦ huG _, by simpa using hadm,
-    fun b hb ↦ ?_⟩
+  have hUr : SupportField.restrict W₁ ((U₁.extend U₀).gauge ⇑v) = U₁.gauge ⇑v := by
+    rw [SupportField.restrict_gauge, SupportField.restrict_extend]
+  have hdat : SupportField.restrict W₁ ((U₁.extend U₀).gauge ⇑v) ∈ fieldsWithData hr D W₁ V :=
+    hUr ▸ (hU₁.gauge_of_mem_detGauges HU.two_mul_L_le HU.containsLayerBlocks hv).1.2
+  refine ⟨v, fun x ↦ u (x.cast D.size_eq_N0), hv, DomainSeq.isAxialGaugeOf_gauge_axialRepOf _ _,
+    fun x ↦ huG _, by simpa using hadm, fun b hb ↦ ?_⟩
   have hform : Form1.cast D.size_eq_N0 (D.expansionForm hG W.sites (Data.averages hr U₀) U₀
-      (2 * α₁) Kc.a₅ ((Data.averages hr U).toLayer D)) = A := by
+      (2 * α₁) Kc.a₅ ((Data.averages hr ((U₁.extend U₀).gauge ⇑v)).toLayer D)) = A := by
     rw [DomainSeq.cast_expansionForm, hA]
     rfl
   have hUb : (U₁.gauge ⇑v ⟨b, hb⟩ : GLN) =
-      U.toConfig.cast D.size_eq_N0 b.1 (b.2.cast D.size_eq_N0) := by
+      ((U₁.extend U₀).gauge ⇑v).toConfig.cast D.size_eq_N0 b.1 (b.2.cast D.size_eq_N0) := by
     rw [Config.cast_apply_cast, ← hUr]
     rfl
-  rw [← DomainSeq.toLayer_averages_eq_of_mem_fieldsWithData hRM HU.hasCollar hmin.1.2 hUoff₁, hUb,
-    hUu, ← hform, Config.gauge, Config.gauge, AverageHolo.moveC, AverageHolo.moveC,
+  rw [← DomainSeq.toLayer_averages_eq_of_mem_fieldsWithData HU.two_mul_L_le HU.hasCollar hdat hUoff,
+    hUb, hUu, ← hform, Config.gauge, Config.gauge, AverageHolo.moveC, AverageHolo.moveC,
     Config.cast_apply_cast, Pi.smul_apply, Pi.smul_apply, Pi.smul_apply, Pi.smul_apply,
     Form1.cast_apply_cast, Site.cast_add_unit]
 

@@ -24,11 +24,9 @@ label at the base `U_{1,2}`, which is not critical for this sequence.
   its number `c'₄`.
 * **The support of the operators** is a support of the sequence of the label whose set is `W`
   (`Label.exists_support_toDomainSeq_eq_support` has one).
-* **What the file does not state**: that `w` is the transformation of the gauged move, so that
-  `U^{(0)}_n = 𝒢(𝓗^{(0)}_{1,2}(𝔟^{(0)}_{1,2}); U_{1,2})`.  The gauged move of the sequence of the
-  label reads the averages of `U_{1,2}` on all layers of the label, also near `∂𝒲₂`, where those
-  layers are coarser than those of the cut sequence and the averages are not the data `𝖵^c`; this
-  belongs with `prop:chain-identities`(iii).
+* That `w` is the transformation of the gauged move, so that
+  `U^{(0)}_n = 𝒢(𝓗^{(0)}_{1,2}(𝔟^{(0)}_{1,2}); U_{1,2})`, is
+  `Label.RChoice.ChainHyp.background_eq_gauge_gaugedMove` (`Core/ThirdLinkGauged.lean`).
 * The vanishing of `𝔟^{(0)}_{1,2}` away from the boxes is
   `Label.RChoice.ChainHyp.principalConstraintField_label_eq_zero` (`Core/ThirdLinkBase.lean`).
 
