@@ -2075,6 +2075,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.DependsOn
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Equiv
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.EquivGerm
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Equivariant
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.EquivariantApply
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Even
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Factor
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.InnerApply
@@ -2341,6 +2342,7 @@ public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormPiFun
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormPiMap
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormPiNatural
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormPosDef
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormProd
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormProdSnd
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormRangeProj
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormSchur
@@ -2495,6 +2497,7 @@ public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochComponent
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochFibre
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochFibreEnergy
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochFibreNorm
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochFibrePointwise
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochFibreSubtype
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochFibreWave
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochGaussian
