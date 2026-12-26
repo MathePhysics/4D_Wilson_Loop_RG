@@ -1132,9 +1132,13 @@ public import CoreLean.WilsonLoop.Core.LevelRegularTerms
 public import CoreLean.WilsonLoop.Core.LevelSecondCorrection
 public import CoreLean.WilsonLoop.Core.LevelSecondCorrectionBridge
 public import CoreLean.WilsonLoop.Core.LevelSecondOrder
+public import CoreLean.WilsonLoop.Core.LevelSecondOrderBounds
+public import CoreLean.WilsonLoop.Core.LevelSecondOrderConfig
 public import CoreLean.WilsonLoop.Core.LevelSecondOrderPairing
+public import CoreLean.WilsonLoop.Core.LevelSecondOrderRecursion
 public import CoreLean.WilsonLoop.Core.LevelSecondOrderVertices
 public import CoreLean.WilsonLoop.Core.LevelSiteAverageSymbols
+public import CoreLean.WilsonLoop.Core.LevelSlotBilinear
 public import CoreLean.WilsonLoop.Core.LevelSmallFieldStep
 public import CoreLean.WilsonLoop.Core.LevelSplitBounds
 public import CoreLean.WilsonLoop.Core.LevelSplitFormSymbol
@@ -1610,6 +1614,7 @@ public import CoreLean.WilsonLoop.Core.SequenceOperatorsLie
 public import CoreLean.WilsonLoop.Core.SequenceOperatorsNearOne
 public import CoreLean.WilsonLoop.Core.SequenceOperatorsOneLie
 public import CoreLean.WilsonLoop.Core.SequenceOperatorsStar
+public import CoreLean.WilsonLoop.Core.SequenceSecondOrder
 public import CoreLean.WilsonLoop.Core.SequenceSiteDistance
 public import CoreLean.WilsonLoop.Core.SequenceSiteDistanceLayers
 public import CoreLean.WilsonLoop.Core.SequenceSpacingDistance
@@ -1793,6 +1798,7 @@ public import CoreLean.WilsonLoop.Core.StepSeqLayers
 public import CoreLean.WilsonLoop.Core.StepSetting
 public import CoreLean.WilsonLoop.Core.StepSettingNumbers
 public import CoreLean.WilsonLoop.Core.StepSettingWalks
+public import CoreLean.WilsonLoop.Core.StepSlotReading
 public import CoreLean.WilsonLoop.Core.StepStencil
 public import CoreLean.WilsonLoop.Core.StepSupport
 public import CoreLean.WilsonLoop.Core.StepTermBound
