@@ -120,13 +120,12 @@ variable (P)
 
 variable (G L) in
 /-- **The steps of the averages are real along the background** (Core `prop:relative-average`(i),
-(vii), (viii)): near `x = 0` the averages `M^i(U(x))`, `i ≤ n + 1`, are `e^{iz_i}` with `z_i` in
-the domain of `IsRealStep`, on which the relative average is analytic. -/
+(vii), (viii)): near `x = 0` the averages `M^i(U(x))`, `i ≤ n + 1`, which are `e^{iz_i}`
+(`eventually_chainLevelConfig_eq_expField`), have `z_i` in the domain of `IsRealStep`, on which the
+relative average is analytic. -/
 theorem eventually_forall_isRealStep_chainLevelConfig [ConnectedSpace G.carrier] :
     ∀ᶠ P in regime G L, ∀ n, ∀ᶠ m in atTop, ∀ᶠ x in 𝓝 0, ∀ i ≤ n + 1,
-      P.chainLevelConfig n m (P.chainLandauConfig n m x) i =
-          (expField h𝔤 1 (P.chainLevelLogField n m i x)).toConfig ∧
-        IsRealStep (P.chainScales n m).blockRadius G
+      IsRealStep (P.chainScales n m).blockRadius G
           (P.chainLevelConfig n m (P.chainLandauConfig n m x) i) ∧
         ∀ d y, AnalyticAt ℂ (relLogCoeff (P.chainScales n m).blockRadius
           (UX (refForm (P.chainScales n m).blockRadius
@@ -150,7 +149,7 @@ theorem eventually_forall_isRealStep_chainLevelConfig [ConnectedSpace G.carrier]
   filter_upwards [eventually_all.2 hm, eventually_all.2 hsm] with x hx hxc i hi
   have h1 := hx ⟨i, by omega⟩
   have h2 := hxc ⟨i, by omega⟩
-  refine ⟨h1, ?_, fun d y ↦ ha d _ ((norm_refForm_le _ y _).trans_lt h2)⟩
+  refine ⟨?_, fun d y ↦ ha d _ ((norm_refForm_le _ y _).trans_lt h2)⟩
   rw [h1, toConfig_expField_one_eq_UX]
   exact hreal _ (fun μ x ↦ valForm_mem_lie _ μ x) h2
 
@@ -177,9 +176,9 @@ def secondOrderJetConst (M C b : ℝ) : ℝ :=
 theorem pairingOperator_levelAverageSecondAt_succ_transpose {n j i m : ℕ} (hj : j ≤ n + 1)
     (hij : i + 1 ≤ j)
     {x : Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) → LieSpace h𝔤}
-    (hx : ∀ i ≤ n + 1, P.chainLevelConfig n m (P.chainLandauConfig n m x) i =
-          (expField h𝔤 1 (P.chainLevelLogField n m i x)).toConfig ∧
-        IsRealStep (P.chainScales n m).blockRadius G
+    (he : P.chainLevelConfig n m (P.chainLandauConfig n m x) i =
+      (expField h𝔤 1 (P.chainLevelLogField n m i x)).toConfig)
+    (hx : ∀ i ≤ n + 1, IsRealStep (P.chainScales n m).blockRadius G
           (P.chainLevelConfig n m (P.chainLandauConfig n m x) i) ∧
         ∀ d y, AnalyticAt ℂ (relLogCoeff (P.chainScales n m).blockRadius
           (UX (refForm (P.chainScales n m).blockRadius
@@ -203,8 +202,8 @@ theorem pairingOperator_levelAverageSecondAt_succ_transpose {n j i m : ℕ} (hj 
             (P.chainLevelStep n m (P.chainLandauConfig n m x))
               (Nat.le_of_succ_le hij)).adjoint f))) := by
   have hV : P.HasRealSteps n m (i + 1) (P.towerConfig n m (P.chainLandauConfig n m x)) :=
-    fun i' hi' ↦ (hx i' (by omega)).2.1
-  obtain ⟨he, hr, ha⟩ := hx i (by omega)
+    fun i' hi' ↦ (hx i' (by omega)).1
+  obtain ⟨hr, ha⟩ := hx i (by omega)
   rw [he] at hr
   have hX : (L : ℝ) ^ 2 • (P.chainLevelStep n m (P.chainLandauConfig n m x) i).adjoint
       (WithLp.toLp 2 ((L : ℝ) ^ (2 * (j - (i + 1))) • fieldMapL2 h𝔤 (seqCompFrom
@@ -229,9 +228,7 @@ theorem isOneLoopMixedJet_pairingOperator_levelAverageSecondAt {n j : ℕ} (hj :
     (hP : ∀ i (hi : i ≤ n + 1), IsBoundedFieldMap atTop (fun m ↦ P.towerBondChart n m i hi) 𝔤ᵣ 𝔤ᵣ
       (fun m ↦ (L : ℝ) ^ (n + 1 - i) • fderiv ℝ (P.chainLevelLogField n m i) 0) C)
     (hreal : ∀ᶠ m in atTop, ∀ᶠ x in 𝓝 0, ∀ i ≤ n + 1,
-      P.chainLevelConfig n m (P.chainLandauConfig n m x) i =
-          (expField h𝔤 1 (P.chainLevelLogField n m i x)).toConfig ∧
-        IsRealStep (P.chainScales n m).blockRadius G
+      IsRealStep (P.chainScales n m).blockRadius G
           (P.chainLevelConfig n m (P.chainLandauConfig n m x) i) ∧
         ∀ d y, AnalyticAt ℂ (relLogCoeff (P.chainScales n m).blockRadius
           (UX (refForm (P.chainScales n m).blockRadius
@@ -304,8 +301,10 @@ theorem isOneLoopMixedJet_pairingOperator_levelAverageSecondAt {n j : ℕ} (hj :
     have h2 := h1.add ((ih (by omega)).const_smul ((L : ℝ) ^ 3)⁻¹)
     refine (h2.congr_of_eventuallyEq ?_).mono ?_
     · filter_upwards [hreal] with m hm _
-      filter_upwards [(continuous_fst.tendsto (0 : _ × _)).eventually hm] with p hp
-      exact P.pairingOperator_levelAverageSecondAt_succ_transpose hj hij hp (u m p)
+      filter_upwards [(continuous_fst.tendsto (0 : _ × _)).eventually hm,
+        (continuous_fst.tendsto (0 : _ × _)).eventually
+          (P.eventually_chainLevelConfig_eq_expField n m i (by omega))] with p hp he
+      exact P.pairingOperator_levelAverageSecondAt_succ_transpose hj hij he hp (u m p)
     · rw [abs_of_pos (by positivity), abs_of_pos (by positivity)]
       change ((L : ℝ) ^ (2 * i))⁻¹ * secondOrderJetConst G L M C b + _ ≤ _
       have h3 : ((L : ℝ) ^ 3)⁻¹ * (2 * (L : ℝ) ^ 2 * secondOrderJetConst G L M C b) =

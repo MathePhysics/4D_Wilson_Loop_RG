@@ -29,7 +29,8 @@ The last bound for the parts of a sum of squares does not need the pseudo-invers
   `‖T T⁺ y‖ ≤ ‖y‖`.
 * `LinearMap.norm_apply_le_of_inner_apply_self_eq`: the energy estimate.
 * `ContinuousLinearMap.ringInverse_adjoint_comp_self`: `(T^* T)⁻¹ = T⁺ (T⁺)^*` for an injective
-  `T` (`LinearMap.ringInverse_adjoint_comp_self`).
+  `T` (`LinearMap.ringInverse_adjoint_comp_self`), and
+  `ContinuousLinearMap.comp_ringInverse_adjoint_comp_self`: `T (T^* T)⁻¹ = (T⁺)^*`.
 * `ContinuousLinearMap.comp_pinv_comp_self`, `ContinuousLinearMap.pinv_comp_comp_pinv`,
   `ContinuousLinearMap.adjoint_pinv_comp_adjoint`, `ContinuousLinearMap.adjoint_pinv_comp_self`: the
   identities of Moore and Penrose, `T T⁺ T = T`, `T⁺ T T⁺ = T⁺`, `(T T⁺)^* = T T⁺`,

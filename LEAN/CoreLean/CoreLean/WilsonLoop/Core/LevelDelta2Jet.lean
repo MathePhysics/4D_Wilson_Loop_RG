@@ -159,7 +159,7 @@ theorem exists_eventually_isOneLoopMixedJet_levelDelta2piFreeAt [ConnectedSpace 
   · filter_upwards [hreal n] with m hm _
     filter_upwards [(continuous_fst.tendsto (0 : _ × _)).eventually hm] with p hp
     have hV : P.HasRealSteps n m j (P.backgroundConfig n m p.1) := fun i hi ↦
-      (hp i (by omega)).2.1
+      (hp i (by omega)).1
     refine (hV.levelDelta2piFreeAt_eq hj (P.freeCurrent n m p.2)).trans ?_
     rw [← P.toLp_comp_bondCastEquiv hj]
     rfl

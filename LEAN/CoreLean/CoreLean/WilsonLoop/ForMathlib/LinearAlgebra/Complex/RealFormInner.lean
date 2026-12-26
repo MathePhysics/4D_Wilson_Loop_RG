@@ -162,10 +162,12 @@ theorem norm_toWithInner_incl (x : E) : ‖e.toWithInner (e.incl x)‖ = ‖x‖
     e.inner_toWithInner_incl_incl, real_inner_self_eq_norm_sq]
   exact Complex.ofReal_re _
 
+/-- The real part is bounded by the norm: `‖Re v‖ ≤ ‖v‖`. -/
 theorem norm_reHom_le (v : V) : ‖e.reHom v‖ ≤ ‖e.toWithInner v‖ :=
   le_of_sq_le_sq (by rw [e.norm_toWithInner_sq]; exact le_add_of_nonneg_right (sq_nonneg _))
     (norm_nonneg _)
 
+/-- The imaginary part is bounded by the norm: `‖Im v‖ ≤ ‖v‖`. -/
 theorem norm_imHom_le (v : V) : ‖e.imHom v‖ ≤ ‖e.toWithInner v‖ :=
   le_of_sq_le_sq (by rw [e.norm_toWithInner_sq]; exact le_add_of_nonneg_left (sq_nonneg _))
     (norm_nonneg _)
