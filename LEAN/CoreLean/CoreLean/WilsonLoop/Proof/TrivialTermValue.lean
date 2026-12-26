@@ -76,8 +76,8 @@ that one of them, the term of the trivial term, is itself continuous and positiv
   off which the term is continuous; the terms vanish off `𝒲`
   (`StepIdentitySetting.stepTermIntegrand_of_notMem_regularSet`), so that the trivial field lies in
   the region once the fibres meet the frontiers of the sets `𝒲` in null sets (`one_mem_topReach`).
-  The continuity carried by one step is `CoreTerm.continuousAt_integrand_newStepTerm_univ`
-  (`sorry`).
+  The continuity carried by one step is
+  `CoreTerm.continuousAt_integrand_mulFactor_newStepTerm_univ` (`sorry`).
 
 ## References
 
@@ -187,9 +187,11 @@ functions, so that the identities of Section `sec:inductive-class` hold there"; 
 does not discuss the fluctuations.  The trivial field lies in the interior of the set `𝒲` of each
 step (`StepIdentitySetting.one_mem_regularSet`, with a margin), and by recursion the condition asks
 that the fibre of `W = 1`, where it lies in `𝒲`, meet the complement of `topReach n` in a null set:
-off the frontiers of the sets `𝒲` of the earlier steps, which are closed sets of fields cut out by
-the regularity conditions (level sets of the tests and of the plaquette bounds), and which the
-fibres of a step, images of the fluctuations under a smooth map of full rank, meet in null sets. -/
+off the frontiers of the sets `𝒲` of the earlier steps.  At `Ω = 𝕋` these sets are cut out by
+plaquette bounds only, so their frontiers lie in level sets `|V(∂p) - 1| = ε` of finitely many
+plaquettes; the fibre map `A ↦ V_n(A; W)` is real analytic in the fluctuation, and the plaquette
+deviation along it is analytic and not constant, so that each level set is met in a null set of
+fluctuations. -/
 theorem one_mem_topReach (hR : S.IsRunData 𝔇) (hop : S.IsOperationNumbers 𝔇)
     (hx : S.tube.IsHistory S.K S.k x) (hreg : S.HasRegularHistories 𝔇) {n : ℕ} (hn : n ≤ S.k)
     (hnum : ∀ j < n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j) :
@@ -257,7 +259,7 @@ theorem hasContinuousPositiveTopTerm_historyFresh (hR : S.IsRunData 𝔇)
   have hΛ := Label.noLargeFields_iff_eq_top.2 hi
   have φ₀ : (σ.componentForm i).Fields := fun X ↦
     (Label.isEmpty_largeComponents_of_Z_eq_empty (Label.Z_eq_empty_of_eq_top hi)).elim X
-  unfold RunData.fresh
+  dsimp only [RunData.fresh]
   rw [hσ]
   exact ⟨⟨i, Label.univStepTermIndex hΛ⟩, Density.label_term_mulFactor_step_univ σ _ hΛ,
     ⟨Density.stepOptComponentForm _ (some σ) _⟩, fun W hW ↦

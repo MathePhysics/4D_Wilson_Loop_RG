@@ -45,7 +45,7 @@ small neighbourhood of the trivial field.
   field.
 * `HistoryTests.StepIdentitySetting.mem_fibreReach_univ_iff`: at `Ω_{n+1} = 𝕋` the region is read
   off the block field itself.
-* `CoreTerm.continuousAt_integrand_newStepTerm_univ` (`sorry`),
+* `CoreTerm.continuousAt_integrand_mulFactor_newStepTerm_univ` (`sorry`),
   `Density.continuousAt_integrand_term_mulFactor_step_univ`: the new term of `(𝕋, ∅, 𝕋)`, times the
   factor `F`, is continuous on the region `fibreReach` of a region on which the old term is.
 
@@ -98,10 +98,10 @@ interior and the field `V_n(A; W)` of the step (`stepField`, `eq:step-field`) li
 almost every fluctuation `A` of the domain `g_n ‖A‖_∞ ≤ (π/2) C₁₂ ε_n` of the integral over `A`.
 
 These are the block fields at which the new term is continuous once the old one is continuous on
-`U` (`CoreTerm.continuousAt_integrand_newStepTerm_univ`).  Off the closure of `𝒲` the new term
-vanishes near `W` (`stepTermIntegrand_of_notMem_regularSet`).  In the interior of `𝒲` the factor
-`𝟏_{W ∈ 𝒲}` is `1` near `W`, and the integral over `A` of the old term at `V_n(A; W)` is continuous
-at `W` by dominated convergence, since `V_n(A; W)` is continuous in `W` on `𝒲`
+`U` (`CoreTerm.continuousAt_integrand_mulFactor_newStepTerm_univ`).  Off the closure of `𝒲` the new
+term vanishes near `W` (`stepTermIntegrand_of_notMem_regularSet`).  In the interior of `𝒲` the
+factor `𝟏_{W ∈ 𝒲}` is `1` near `W`, and the integral over `A` of the old term at `V_n(A; W)` is
+continuous at `W` by dominated convergence, since `V_n(A; W)` is continuous in `W` on `𝒲`
 (`continuousOn_stepField`) and the old term is continuous at almost every point of the fibre.  So
 the fields left out are those on the frontier of `𝒲`, a closed set, and those whose fibre meets the
 complement of `U` in a set of positive measure. -/
@@ -113,7 +113,8 @@ def fibreReach (Ω : ℓ.newRegions hk) (U : Set (GField G (C.cellNum n))) :
       ∀ᵐ A ∂(volume.restrict (fluctDomain H.cubeTest.hG T.g (H.stepRadius O n))),
         H.stepField ℓ T.hLR Ω (T.W Ω).sites T.V T.g A w (T.outField Ω Vout) ∈ U}
 
-/-- The block fields whose fluctuations land in a region grow with the region. -/
+/-- **The block fields whose fluctuations land in a region grow with the region** (Core,
+`thm:step-identity`, `lem:step-term`; `fibreReach`). -/
 theorem fibreReach_mono (Ω : ℓ.newRegions hk) {U U' : Set (GField G (C.cellNum n))}
     (h : U ⊆ U') : T.fibreReach Ω U ⊆ T.fibreReach Ω U' :=
   fun _ hV Vout w hw ↦ (hV Vout w hw).imp_right fun h' ↦ ⟨h'.1, h'.2.mono fun _ hA ↦ h hA⟩
@@ -192,9 +193,9 @@ theorem stepTermW_eq_one_of_toBlock_eq_one (hΛ : t.label.NoLargeFields)
     {y : t.stepTermField c f T (Label.univRegion hΛ) ∅ univ}
     (hy : t.stepTermToBlock c f T (Label.univRegion hΛ) ∅ univ y = 1) : stepTermW y = 1 := by
   funext b
-  have := congrFun (congrFun hy b.1.1) b.1.2
-  unfold stepTermToBlock HistoryTests.stepNewField at this
-  rwa [GField.glue_of_mem b.2] at this
+  have h := congrFun (congrFun hy b.1.1) b.1.2
+  simp only [stepTermToBlock, HistoryTests.stepNewField, GField.glue_of_mem b.2] at h
+  exact h
 
 /-- **The new term of `(𝕋, ∅, 𝕋)` is positive at a field over the trivial block field** (Core,
 `lem:step-term`, `def:step-operation`; [WL] `sec:reference-gas`, `eq:flat-value-ratio`): for a
@@ -222,7 +223,7 @@ theorem integrand_newStepTerm_univ_pos (hΛ : t.label.NoLargeFields) (hF : t.Ste
         exact hV)
   have hΦ := f.fibreReducedIntegrand_of_Z_eq_empty c hZ y.1
   rw [integrand_newStepTerm_of_measurable (hF.measurable hT _ _ _)]
-  unfold stepTermIntegrand
+  dsimp only [CoreTerm.stepTermIntegrand]
   rw [stepTermW_eq_one_of_toBlock_eq_one hΛ (hk := hk) hy, hΦ]
   refine (T.componentFibre hT f (stepTermFibre y)).stepTermIntegrand_univ_one_pos_of_complex rfl
     hF.ϑ_le ((t.measurable_reducedIntegrand c).comp (MeasurableEquiv.measurable _))
@@ -261,8 +262,15 @@ integrand on `U`:
   cube data are regular, so that the minimisers are unique up to gauge
   (`continuousOn_comp_axialMinimiser`), and no jump to `⊤` occurs where `χ̄ > 0`;
 * (c) **the factor `F` of a history** (`historyFactor`), which reads the background of the new
-  term, continuous where the minimiser of the step is unique (`thm:minimiser`). -/
-theorem continuousAt_integrand_newStepTerm_univ (hΛ : t.label.NoLargeFields)
+  term, continuous where the minimiser of the step is unique (`thm:minimiser`).
+
+The statement is about the term times the factor `F` (`mulFactor`), as the induction uses it.  The
+proof is expected to split along the cases of `fibreReach`: the new term without the factor is
+continuous at `W` (ingredients (a) and (b)); off the closure of `𝒲` it vanishes near `W`, and the
+product with the factor with it; in the interior of `𝒲` the factor is continuous (ingredient (c)).
+The second case makes the factor alone a poor separate statement: off `𝒲` the background, hence the
+factor, need not be continuous. -/
+theorem continuousAt_integrand_mulFactor_newStepTerm_univ (hΛ : t.label.NoLargeFields)
     (hF : t.StepFactorHyp c T) {U : Set (GField G (C.cellNum n))}
     (hc : ∀ W ∈ U, ContinuousAt (fun V ↦ t.integrand
       ((t.blockEquiv (Label.noLargeFields_iff_Z_eq_empty.1 hΛ) ⟨f⟩).symm V)) W)
@@ -316,8 +324,8 @@ theorem integrand_term_mulFactor_step_univ_pos (σ : ϱ.StepData c hk) (a : ℝ)
 
 /-- **The term of `F T ϱ` of the index `(𝕋, ∅, 𝕋)` of a term without large fields is continuous on
 the region which the fluctuations reach** (Core, `lem:step-term`, `thm:step-density`; [WL]
-`sec:reference-gas`; `CoreTerm.continuousAt_integrand_newStepTerm_univ`), if the old term is
-continuous on `U`. -/
+`sec:reference-gas`; `CoreTerm.continuousAt_integrand_mulFactor_newStepTerm_univ`), if the old term
+is continuous on `U`. -/
 theorem continuousAt_integrand_term_mulFactor_step_univ (σ : ϱ.StepData c hk) (a : ℝ)
     {i : ϱ.Index} (hΛ : (ϱ.term i).label.NoLargeFields)
     (hF : (ϱ.term i).StepFactorHyp c (σ.setting i)) {U : Set (GField G (C.cellNum n))}
@@ -330,7 +338,7 @@ theorem continuousAt_integrand_term_mulFactor_step_univ (σ : ϱ.StepData c hk) 
     ContinuousAt (fun V ↦ (((ϱ.step σ).mulFactor a).term ⟨i, Label.univStepTermIndex hΛ⟩).integrand
       (((((ϱ.step σ).mulFactor a).term ⟨i, Label.univStepTermIndex hΛ⟩).blockEquiv
         (Label.Z_eq_empty_of_eq_top (label_term_mulFactor_step_univ σ a hΛ)) hf).symm V)) W :=
-  CoreTerm.continuousAt_integrand_newStepTerm_univ hΛ hF hc a φ hW hf
+  CoreTerm.continuousAt_integrand_mulFactor_newStepTerm_univ hΛ hF hc a φ hW hf
 
 end Density
 
