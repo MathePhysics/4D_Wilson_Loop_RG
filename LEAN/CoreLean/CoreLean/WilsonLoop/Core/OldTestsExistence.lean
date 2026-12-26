@@ -256,7 +256,7 @@ theorem exists_isTorusBackgroundField_isOldTestsConstants [ConnectedSpace G.carr
       ∀ K : MinimiserConstants G r L, K.IsMinimalOrbit hr hG →
         ∀ᶠ eMc : ℕ in atTop, ∀ᶠ O in OldTestsConstants.atSmall, O.δ₂ ≤ Kd.δ₂ →
           K.IsOldTestsConstants hr hG eMc O := by
-  obtain ⟨Kd, Mc, hδ, hKd, Q, hQδ, hQ⟩ :=
+  obtain ⟨Kd, Mc, hδ, hKd, Q, -, hQδ, hQ⟩ :=
     exists_isTorusBackgroundField_comparesAt L hr hG hβd hβd' hδMax
   exact ⟨Kd, Mc, hδ, hKd, fun K hK ↦ hQδ ▸ hK.eventually_isOldTestsConstants_of_comparesAt (hQ K)⟩
 
