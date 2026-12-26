@@ -39,8 +39,9 @@ with the density `|det f|` (`isChangeOfVariables_linearMap`).
 * `MeasureTheory.Measure.IsChangeOfVariables.lintegral_comp`,
   `MeasureTheory.Measure.IsChangeOfVariables.integral_comp`: the formulas of the change of
   variables; `MeasureTheory.Measure.IsChangeOfVariables.integral_comp_of_measurableEmbedding`,
-  `MeasureTheory.Measure.IsChangeOfVariables.integrable_comp_iff`: the same with no measurability
-  of the integrand, for a map which is a measurable embedding on a set which carries `μ`.
+  `MeasureTheory.Measure.IsChangeOfVariables.integrableOn_comp_iff_of_measurableEmbedding`: the
+  same with no measurability of the integrand, for a map which is a measurable embedding on a set
+  which carries `μ`.
 * `MeasureTheory.Measure.IsChangeOfVariables.comp`: the composition.
 * `MeasureTheory.Measure.IsChangeOfVariables.prod`, `MeasureTheory.Measure.IsChangeOfVariables.pi`:
   products.
@@ -86,6 +87,16 @@ theorem _root_.MeasureTheory.MeasurePreserving.isChangeOfVariables_withDensity
 theorem _root_.MeasureTheory.MeasurePreserving.isChangeOfVariables (h : MeasurePreserving φ μ ν) :
     IsChangeOfVariables φ μ 1 ν :=
   MeasurePreserving.isChangeOfVariables_withDensity (by rwa [withDensity_one])
+
+/-- **The image of a restricted measure, through the subtype**: if `φ` is measurable on the
+measurable set `s`, the image of `μ.restrict s` under `φ` is the image under `s.domRestrict φ` of
+the measure which `μ` induces on `s`. -/
+theorem map_restrict_eq_map_domRestrict_comap {s : Set α}
+    (hs : MeasurableSet s) (hφ : Measurable (s.domRestrict φ)) (μ : Measure α) :
+    (μ.restrict s).map φ = (μ.comap ((↑) : s → α)).map (s.domRestrict φ) := by
+  have hφm : AEMeasurable φ (μ.restrict s) := aemeasurable_restrict_of_measurable_subtype hs hφ
+  rw [← map_comap_subtype_coe hs] at hφm ⊢
+  exact AEMeasurable.map_map_of_aemeasurable hφm measurable_subtype_coe.aemeasurable
 
 namespace IsChangeOfVariables
 
@@ -188,16 +199,6 @@ protected theorem pi {ι : Type*} [Fintype ι] {α β : ι → Type*} [∀ i, Me
   · rw [pi_map_pi fun i ↦ (h i).aemeasurable]
     exact congrArg _ (funext fun i ↦ (h i).map_withDensity)
 
-/-- **The image of a restricted measure, through the subtype**: if `φ` is measurable on the
-measurable set `s`, the image of `μ.restrict s` under `φ` is the image under `s.domRestrict φ` of
-the measure which `μ` induces on `s`. -/
-theorem _root_.MeasureTheory.Measure.map_restrict_eq_map_domRestrict_comap {s : Set α}
-    (hs : MeasurableSet s) (hφ : Measurable (s.domRestrict φ)) (μ : Measure α) :
-    (μ.restrict s).map φ = (μ.comap ((↑) : s → α)).map (s.domRestrict φ) := by
-  have hφm : AEMeasurable φ (μ.restrict s) := aemeasurable_restrict_of_measurable_subtype hs hφ
-  rw [← map_comap_subtype_coe hs] at hφm ⊢
-  exact AEMeasurable.map_map_of_aemeasurable hφm measurable_subtype_coe.aemeasurable
-
 section Embedding
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {s : Set α}
@@ -205,7 +206,8 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {s : Set α}
 /-- **Integrability under a change of variables which is an embedding**: if `φ` carries `d μ` on
 the measurable set `s` to `ν` and is a measurable embedding on `s`, then `g` is integrable for `ν`
 if and only if `d • (g ∘ φ)` is integrable on `s`.  No measurability of `g` is assumed. -/
-theorem integrable_comp_iff (h : IsChangeOfVariables φ (μ.restrict s) d ν) (hs : MeasurableSet s)
+theorem integrableOn_comp_iff_of_measurableEmbedding
+    (h : IsChangeOfVariables φ (μ.restrict s) d ν) (hs : MeasurableSet s)
     (hφ : MeasurableEmbedding (s.domRestrict φ)) (hd : AEMeasurable d (μ.restrict s))
     (hd' : ∀ᵐ x ∂μ.restrict s, d x < ∞) (g : β → E) :
     IntegrableOn (fun x ↦ (d x).toReal • g (φ x)) s μ ↔ Integrable g ν := by
@@ -250,15 +252,15 @@ theorem isChangeOfVariables_of_map_withDensity (hs : MeasurableSet s)
 /-- **Integrability on an image, from an identity of measures**: if `φ` is a measurable embedding
 on the measurable set `s` and the image under `φ` of the measure `d μ` on `s` is `ν` restricted to
 `φ '' s`, then `g` is integrable on `φ '' s` if and only if `x ↦ d x • g (φ x)` is integrable on
-`s` (`IsChangeOfVariables.integrable_comp_iff`). -/
+`s` (`IsChangeOfVariables.integrableOn_comp_iff_of_measurableEmbedding`). -/
 theorem _root_.MeasureTheory.integrableOn_image_iff_integrableOn_smul_of_map_withDensity
     (hs : MeasurableSet s) (hφ : MeasurableEmbedding (s.domRestrict φ))
     (hd : AEMeasurable (fun x ↦ ENNReal.ofReal (d x)) (μ.restrict s)) (hd0 : ∀ x ∈ s, 0 ≤ d x)
     (h : ((μ.restrict s).withDensity fun x ↦ ENNReal.ofReal (d x)).map φ = ν.restrict (φ '' s))
     (g : β → E) :
     IntegrableOn g (φ '' s) ν ↔ IntegrableOn (fun x ↦ d x • g (φ x)) s μ := by
-  rw [IntegrableOn,
-    ← (isChangeOfVariables_of_map_withDensity hs hφ.measurable h).integrable_comp_iff hs hφ hd
+  have hc := isChangeOfVariables_of_map_withDensity hs hφ.measurable h
+  rw [IntegrableOn, ← hc.integrableOn_comp_iff_of_measurableEmbedding hs hφ hd
     (.of_forall fun _ ↦ ENNReal.ofReal_lt_top)]
   exact integrableOn_congr_fun
     (fun x hx ↦ by simp only [ENNReal.toReal_ofReal (hd0 x hx)]) hs
