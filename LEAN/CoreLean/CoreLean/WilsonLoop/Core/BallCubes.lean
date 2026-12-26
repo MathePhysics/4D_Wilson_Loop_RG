@@ -33,6 +33,8 @@ polymer for every `ρ` (the ball is connected), of at most `2⁴` cubes and with
 * `CoreLean.WilsonLoop.CubeGrid.ballCubes_subset_piFinset`, `card_ballCubes_le`,
   `linSize_ballCubes_le`: for `2ρ < s` they lie in a box of side two, so that they are at most
   `2⁴` cubes with `d ≤ 15` (`lem:pair-terms`(i)).
+* `CoreLean.WilsonLoop.CubeGrid.card_filter_subset_le_of_centre_mem`: the points of a finer
+  lattice whose unions of cubes lie in `Y` are at most `#(Y) (S/s)⁴`.
 
 ## Implementation notes
 
@@ -182,6 +184,21 @@ theorem linSize_ballCubes_le (hρ : 2 * ρ < g.side) : g.linSize (g.ballCubes x 
   have := card_ballCubes_le (x := x) hρ
   have : (#(g.ballCubes x ρ) : ℝ) ≤ 16 := by exact_mod_cast this
   linarith
+
+/-! ### The points of a finer lattice with their unions inside a set of cubes -/
+
+/-- **At most `#(Y) (S/s)⁴` points have their unions inside `Y`**: for grids `c`, `G` of sides
+`s ∣ S` and unions `f(y)` of cubes of `G` containing the centres of the cubes `y` of `c`, the
+points `y ∈ P` with `f(y) ⊆ Y` are centres in the union of `Y`, which has `#(Y) (S/s)⁴` of them
+(`card_pointsIn_unionSites`).  In the proof of the Core's `lem:remainder-local` it bounds the
+number of the points `y ∈ Γ_{n+1}` with the same union `Y_y` of the cubes of `π_n` near `y`. -/
+theorem card_filter_subset_le_of_centre_mem {c G : CubeGrid n} (h : c.side ∣ G.side)
+    {P : Finset c.Idx} {f : c.Idx → Finset G.Idx} (hf : ∀ y ∈ P, c.centre y ∈ G.unionSites (f y))
+    (Y : Finset G.Idx) : #{y ∈ P | f y ⊆ Y} ≤ #Y * (G.side / c.side) ^ 4 := by
+  rw [← card_pointsIn_unionSites h]
+  refine card_le_card fun y hy ↦ mem_pointsIn.2 ?_
+  obtain ⟨hyP, hyY⟩ := mem_filter.1 hy
+  exact G.unionSites_mono hyY (hf y hyP)
 
 end CubeGrid
 
