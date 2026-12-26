@@ -1,7 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.FineBondBlochFamily
-public import CoreLean.WilsonLoop.Core.LevelDelta2Current
+public import CoreLean.WilsonLoop.Core.LevelDelta2Vertices
 public import CoreLean.WilsonLoop.Core.LevelDeltaPiVertices
 public import CoreLean.WilsonLoop.Core.LevelLandauVertices
 public import CoreLean.WilsonLoop.Core.LevelLayerCovariance

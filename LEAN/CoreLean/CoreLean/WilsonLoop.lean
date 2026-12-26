@@ -925,6 +925,7 @@ public import CoreLean.WilsonLoop.Core.LevelCurrentCovariance
 public import CoreLean.WilsonLoop.Core.LevelCurrentFibreSymbol
 public import CoreLean.WilsonLoop.Core.LevelCurrents
 public import CoreLean.WilsonLoop.Core.LevelDelta2Current
+public import CoreLean.WilsonLoop.Core.LevelDelta2Vertices
 public import CoreLean.WilsonLoop.Core.LevelDeltaAOnePositive
 public import CoreLean.WilsonLoop.Core.LevelDeltaAOneSymbol
 public import CoreLean.WilsonLoop.Core.LevelDeltaPiVertices

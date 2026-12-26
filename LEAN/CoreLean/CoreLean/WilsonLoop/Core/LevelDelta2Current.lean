@@ -5,7 +5,6 @@ public import CoreLean.WilsonLoop.Core.LandauMinimiserReal
 public import CoreLean.WilsonLoop.Core.LevelDeltaPiVertices
 public import CoreLean.WilsonLoop.Core.LevelLandauInvertible
 public import CoreLean.WilsonLoop.Core.LevelSecondCorrection
-public import CoreLean.WilsonLoop.Core.LevelSecondOrderVertices
 
 /-!
 # The second correction `Δ^{(2)}_π` of a level at the current of the configuration
@@ -31,10 +30,8 @@ of `V`.  The minimiser and the current both vary with the configuration.
 * `ZeroCouplingSetting.compressForm1L2_delta2pi_levelUnitDataAt`: **the real compression of
   `Δ^{(2)}_π`**; `ZeroCouplingSetting.eventually_bareLevelDelta2pi_eventuallyEq`: the bare
   families agree near the zero field, in the regime.
-* `ZeroCouplingSetting.eventually_hasFineBondBlochFamily_bareLevelDelta2`: the vertices of
-  `Δ^{(2)}(V, J(V))`.  **Sorried.**
-* `ZeroCouplingSetting.eventually_hasFineBondBlochFamily_bareLevelDelta2pi`: the vertices of
-  `Δ^{(2)}_π`, from them.
+
+The vertices of `Δ^{(2)}(V, J(V))` and of `Δ^{(2)}_π` are in `Core/LevelDelta2Vertices.lean`.
 
 ## References
 
@@ -197,45 +194,5 @@ theorem eventually_bareLevelDelta2pi_eventuallyEq [ConnectedSpace G.carrier] :
   filter_upwards [h n m j hj, P.eventually_innerLandauInvertible_levelUnitDataAt_expField n m j hj]
     with z hz hK hV hT
   exact P.compressForm1L2_delta2pi_levelUnitDataAt hj hV hT hz.1 hz.2 hK
-
-/-! ### The families -/
-
-/-- **The vertices of `Δ^{(2)}(V, J(V))`** of the old sequence of the level `j` (Core
-`def:landau-operators`(iii); Supplement `S-prop:current-terms`(d), "Regular factors",
-`S-eq:vertex-symbols`).  **Sorried.**  The vertices in a free field `w` in place of `H(V)ᵀ J(V)` are
-known (`levelSecondOrderFamily`), and the field is `w(V) = H(V)ᵀ J(V)`, which vanishes at `V = 1`.
-Its second derivative at the Bloch waves of `-q` and `q` reads the vertices of `H` at the labels
-`q' = q`, so the symbols of the families `Δ_𝖺`, `Δ'_π` and `Q` are needed at every pair of
-labels. -/
-theorem eventually_hasFineBondBlochFamily_bareLevelDelta2 [ConnectedSpace G.carrier] :
-    ∀ᶠ P in regime G L, ∀ n j : ℕ, ∀ hj : j ≤ n,
-      P.HasFineBondBlochFamily n fun m ↦ bareMapFamily h𝔤 (P.levelDelta2At n m j hj) := by
-  -- Planned use: the operators `S(e^{iz}, w)`, which give `Δ^{(2)}`, are a family in `(z, w)`.
-  have _ := @exists_isBlochVertexFamilyAlong_levelSecondOrderFamily.{0, 0}
-  -- At `V = 1` the operator `H` is `levelMinimiserOne`, for the pair and for `levelMinimiserAt`; it
-  -- has a symbol on the whole torus, with which `Δ^{(2)}_H(1, c)` is a family in a free
-  -- current `c`.
-  have _ := @Hpi_levelUnitData_one_valL2
-  have _ := @levelMinimiserAt_one
-  have _ := @exists_hasFibreSymbol_levelMinimiserOne
-  have _ := @exists_isBondBondFamily_levelSecondCorrection_one
-  -- Missing: the field `w = H(V)ᵀ J(V)` as a function of `V`, for which the symbols of `H` are
-  -- needed at every pair of labels.
-  sorry
-
-/-- **The vertices of `Δ^{(2)}_π = 𝒫ᵀ Δ^{(2)} 𝒫`** of the old sequence of the level `j` at the pair
-`(V, J(V))` (Core `def:landau-operators`(iii); Supplement `S-prop:current-terms`(d), "Regular
-factors"), from those of `Δ^{(2)}` and `𝒫`. -/
-theorem eventually_hasFineBondBlochFamily_bareLevelDelta2pi [ConnectedSpace G.carrier] :
-    ∀ᶠ P in regime G L, ∀ n j : ℕ, ∀ hj : j ≤ n,
-      P.HasFineBondBlochFamily n fun m ↦ bareMapFamily h𝔤 fun V ↦
-        compressForm1L2 h𝔤 ((Delta2pi (P.levelSeq n m j hj) h𝔤
-          (P.levelUnitDataAt n m j hj V).pair).restrictScalars ℝ) := by
-  filter_upwards [eventually_bareLevelDelta2pi_eventuallyEq,
-    eventually_hasFineBondBlochFamily_bareLevelDelta2] with P h h₂ n j hj
-  obtain ⟨_, f₂⟩ := h₂ n j hj
-  obtain ⟨_, fP⟩ := P.hasFineBondBlochFamily_bareLevelPcal n j hj
-  refine HasFineBondBlochFamily.congr ⟨_, fP.adjoint.comp (f₂.comp fP)⟩
-    (.of_forall fun m ↦ (h n m j hj).symm)
 
 end CoreLean.WilsonLoop.ZeroCouplingSetting
