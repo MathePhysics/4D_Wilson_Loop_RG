@@ -757,6 +757,8 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @Label.exists_isChainCut
   have _ := @exists_hasLieValuedAverages
   have _ := @Label.RChoice.ChainHyp.retainedSecondProjectedGreen_chainCutSource
+  -- the lift of the data of the source to one face, a right inverse of the average on one bond
+  have _ := @RelativeAverage.exists_Qlin_faceLift_eq
   -- lem:third-link-identity: `U_{1,2}` at the sequence of the label, and the support of the
   -- constraint field `𝔟^{(0)}_{1,2}`
   have _ := @Label.RChoice.ChainHyp.principalConstraintField_label_eq_zero

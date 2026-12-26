@@ -45,6 +45,8 @@ stays on the bonds between the blocks of its bonds.
 
 ## Main statements
 
+* `CoreLean.RelativeAverage.TsumL_eq_of_forall_eq_zero`: each line of a block crosses its last face
+  once, so that the line sum of a form which lives there is a mean over the face.
 * `CoreLean.MultiscaleAverages.ofs_up_eq_ofs_up_iff`: the blocks `Ly + [-h, h]⁴` tile the torus.
 * `CoreLean.MultiscaleAverages.faceSpread_apply_faceSite`,
   `CoreLean.MultiscaleAverages.faceSpread_apply_eq_zero`: the face spread is `L⁻¹ C_μ(y)` on the
@@ -96,6 +98,38 @@ theorem surjective_compressForm1L2_of_rightInverse {T : Form1 N n →ₗ[ℝ] Fo
       hTR _ (valForm1L2_apply_mem f), projForm1L2_valForm1L2]⟩
 
 end GaugeGroup.LieSpace
+
+namespace RelativeAverage
+
+open LatticePaths BlockPaths RegularAverages
+
+/-- **The lines of a block cross its last face once** (Core, `def:average`): if `B` vanishes on the
+bonds of the lines `[x, x + L e_μ]`, `x` in the block `y + [-h, h]⁴`, except where they leave the
+block, then the line sum `TsumL B` is the mean over the `L⁴` points `x` of the values of `B` at the
+bond of the last face on the line through `x`. -/
+theorem TsumL_eq_of_forall_eq_zero {n : ℕ} [NeZero n] {y : Site n} {μ : Fin 4} {h : ℕ}
+    {B : Form1 N n} (hB : ∀ (x : Pts h) (i : ℕ), i < 2 * h + 1 → (x μ : ℕ) + i ≠ 2 * h →
+      B μ (ofs y (offP h x) + i • unit n μ) = 0) :
+    TsumL y μ h B = (((2 * h + 1 : ℕ) : ℂ) ^ 4)⁻¹ •
+      ∑ x : Pts h, B μ (ofs y (Function.update (offP h x) μ h)) := by
+  simp only [TsumL, _root_.smul_apply, FunLike.coe_sum, Finset.sum_apply]
+  congr 1
+  refine Finset.sum_congr rfl fun x _ ↦ ?_
+  have hx := (x μ).isLt
+  rw [segZ_nat, BsumL_seg_true, _root_.sum_apply,
+    Finset.sum_eq_single_of_mem (2 * h - (x μ : ℕ)) (Finset.mem_range.2 (by omega))
+      fun i hi hne ↦
+      (evalL_apply _ _ _).trans (hB x i (Finset.mem_range.1 hi) (by omega)),
+    evalL_apply, ← natCast_zsmul, ← ofs_add_single]
+  congr 2
+  funext σ
+  by_cases hσ : σ = μ
+  · subst hσ
+    simp only [offP, Function.update_self, Pi.add_apply, Pi.single_eq_same]
+    omega
+  · simp [Pi.single_eq_of_ne hσ, Function.update_of_ne hσ]
+
+end RelativeAverage
 
 namespace MultiscaleAverages
 
@@ -289,29 +323,23 @@ theorem sq_smul_Qstep_one_apply (A : Form1 N (nn h m k j)) (μ : Fin 4)
 
 /-- **`L² Q(1)` after the face spread is the identity** (Core `prop:relative-average`(v),
 `prop:momentum-space`(i)): for `j < k`, `L² Q(1)(faceSpread C) = C`.  At the bond `(y', μ)`,
-`L² Q(1) A = L⁻³ Σ_x Σ_{i < L} A_μ(Ly' + x + i e_μ)` (`sq_smul_Qstep_one_apply`); the straight
-path from `Ly' + x` meets one face site, that of the block `B(Ly')` at the transverse offset of
-`x` (`ofs_up_offP_add_nsmul_eq_faceSite_iff`), where `A_μ = L⁻¹ C_μ(y')`
+`L Q(1)` is the line sum; the straight path from `Ly' + x` meets one face site, that of the block
+`B(Ly')` at the transverse offset of `x` (`ofs_up_offP_add_nsmul_eq_faceSite_iff`,
+`RelativeAverage.TsumL_eq_of_forall_eq_zero`), where `A_μ = L⁻¹ C_μ(y')`
 (`faceSpread_apply_faceSite`, `faceSpread_apply_eq_zero`). -/
 theorem Qstep_one_faceSpread (hj : j < k) (C : Form1 N (nn h m k (j + 1))) :
     (((2 * h + 1 : ℕ) : ℂ) ^ 2) • Qstep h m k j 1 (faceSpread h m k j C) = C := by
   funext μ y'
   have hL : ((2 * h + 1 : ℕ) : ℂ) ≠ 0 := Nat.cast_ne_zero.2 (by omega)
-  have hline : ∀ x : Pts h, ∑ i ∈ Finset.range (2 * h + 1), faceSpread h m k j C μ
-      (ofs (up h m k j y') (offP h x) + i • unit _ μ) = ((2 * h + 1 : ℕ) : ℂ)⁻¹ • C μ y' :=
-    fun x ↦ by
-    have hx := (x μ).isLt
-    rw [Finset.sum_eq_single (2 * h - x μ)]
-    · rw [(ofs_up_offP_add_nsmul_eq_faceSite_iff hj μ y' y' x x (by omega)).2
-        ⟨rfl, fun _ _ ↦ rfl, by omega⟩, faceSpread_apply_faceSite hj]
-    · refine fun i hi hne ↦ faceSpread_apply_eq_zero C fun y p e ↦ hne ?_
-      have := ((ofs_up_offP_add_nsmul_eq_faceSite_iff hj μ y' y x p
-        (Finset.mem_range.1 hi)).1 e).2.2
-      omega
-    · exact fun hn ↦ absurd (Finset.mem_range.2 (by omega)) hn
-  rw [sq_smul_Qstep_one_apply]
-  simp only [hline, Finset.sum_const, Finset.card_univ, Fintype.card_pi, Fintype.card_fin,
-    Finset.prod_const, ← Nat.cast_smul_eq_nsmul ℂ, smul_smul]
+  have hQ := congrArg (fun T ↦ T (faceSpread h m k j C)) (Qlin_oneC (N := N) (up h m k j y') μ h)
+  simp only [smul_apply] at hQ
+  rw [Pi.smul_apply, Pi.smul_apply, Qstep_apply, pow_two, mul_smul]
+  change ((2 * h + 1 : ℕ) : ℂ) • ((2 * h + 1 : ℕ) : ℂ) • Qlin oneC (up h m k j y') μ h _ = _
+  rw [hQ, TsumL_eq_of_forall_eq_zero fun x i hi hne ↦ faceSpread_apply_eq_zero C fun y p e ↦
+    hne ((ofs_up_offP_add_nsmul_eq_faceSite_iff hj μ y' y x p hi).1 e).2.2]
+  change _ • _ • ∑ x, faceSpread h m k j C μ (faceSite h m k j μ y' x) = _
+  simp only [faceSpread_apply_faceSite hj, Finset.sum_const, Finset.card_univ, Fintype.card_pi,
+    Fintype.card_fin, Finset.prod_const, ← Nat.cast_smul_eq_nsmul ℂ, smul_smul]
   convert one_smul ℂ (C μ y')
   push_cast at hL ⊢
   field_simp
