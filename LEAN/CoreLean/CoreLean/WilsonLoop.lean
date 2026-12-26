@@ -989,6 +989,7 @@ public import CoreLean.WilsonLoop.Core.LayerValues
 public import CoreLean.WilsonLoop.Core.LevelAverage
 public import CoreLean.WilsonLoop.Core.LevelAverageColumn
 public import CoreLean.WilsonLoop.Core.LevelAverageComposite
+public import CoreLean.WilsonLoop.Core.LevelAverageJet
 public import CoreLean.WilsonLoop.Core.LevelAverageVertexFamilies
 public import CoreLean.WilsonLoop.Core.LevelBlochAnalytic
 public import CoreLean.WilsonLoop.Core.LevelBlochClosedForm
@@ -1006,6 +1007,7 @@ public import CoreLean.WilsonLoop.Core.LevelBlockFinrank
 public import CoreLean.WilsonLoop.Core.LevelBlockFormCosets
 public import CoreLean.WilsonLoop.Core.LevelBlockFormSymbol
 public import CoreLean.WilsonLoop.Core.LevelBlockFormVertices
+public import CoreLean.WilsonLoop.Core.LevelBlockMap
 public import CoreLean.WilsonLoop.Core.LevelBlockOperatorOne
 public import CoreLean.WilsonLoop.Core.LevelBlockOperatorSymbol
 public import CoreLean.WilsonLoop.Core.LevelBlockOperators
@@ -1055,11 +1057,13 @@ public import CoreLean.WilsonLoop.Core.LevelFunctionDilation
 public import CoreLean.WilsonLoop.Core.LevelFunctionalClosedForm
 public import CoreLean.WilsonLoop.Core.LevelFunctionalIsometry
 public import CoreLean.WilsonLoop.Core.LevelG1Minimiser
+public import CoreLean.WilsonLoop.Core.LevelGammaBounds
 public import CoreLean.WilsonLoop.Core.LevelGammaCurrentOne
 public import CoreLean.WilsonLoop.Core.LevelGammaMatrixElements
 public import CoreLean.WilsonLoop.Core.LevelGammaOneSymbol
 public import CoreLean.WilsonLoop.Core.LevelGaugeAverage
 public import CoreLean.WilsonLoop.Core.LevelGaugeAverageComposite
+public import CoreLean.WilsonLoop.Core.LevelGaugeAverageJet
 public import CoreLean.WilsonLoop.Core.LevelGaugeFormStencil
 public import CoreLean.WilsonLoop.Core.LevelGaugeFormSymbol
 public import CoreLean.WilsonLoop.Core.LevelGaugeParameterBridge
@@ -1143,6 +1147,7 @@ public import CoreLean.WilsonLoop.Core.LevelSecondOrderRecursion
 public import CoreLean.WilsonLoop.Core.LevelSecondOrderVertices
 public import CoreLean.WilsonLoop.Core.LevelSiteAverageSymbols
 public import CoreLean.WilsonLoop.Core.LevelSlotBilinear
+public import CoreLean.WilsonLoop.Core.LevelSlotBilinearJet
 public import CoreLean.WilsonLoop.Core.LevelSlotLinear
 public import CoreLean.WilsonLoop.Core.LevelSmallFieldStep
 public import CoreLean.WilsonLoop.Core.LevelSplitBounds
@@ -1359,6 +1364,7 @@ public import CoreLean.WilsonLoop.Core.OneLoopIntegrandSum
 public import CoreLean.WilsonLoop.Core.OneLoopJet
 public import CoreLean.WilsonLoop.Core.OneLoopJetGauge
 public import CoreLean.WilsonLoop.Core.OneLoopJetLandau
+public import CoreLean.WilsonLoop.Core.OneLoopJetSeq
 public import CoreLean.WilsonLoop.Core.OneLoopLipschitz
 public import CoreLean.WilsonLoop.Core.OneLoopMixedJet
 public import CoreLean.WilsonLoop.Core.OneLoopMixedJetZero
@@ -1806,6 +1812,7 @@ public import CoreLean.WilsonLoop.Core.StepSeqLayers
 public import CoreLean.WilsonLoop.Core.StepSetting
 public import CoreLean.WilsonLoop.Core.StepSettingNumbers
 public import CoreLean.WilsonLoop.Core.StepSettingWalks
+public import CoreLean.WilsonLoop.Core.StepSiteStencil
 public import CoreLean.WilsonLoop.Core.StepSlotReading
 public import CoreLean.WilsonLoop.Core.StepStencil
 public import CoreLean.WilsonLoop.Core.StepSupport
