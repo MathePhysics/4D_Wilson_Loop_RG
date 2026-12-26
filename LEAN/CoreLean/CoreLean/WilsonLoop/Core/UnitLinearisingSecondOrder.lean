@@ -85,44 +85,60 @@ private theorem unitH_eq_sum_unitHTerm (cs : Finset (Fin 4 × Site m)) (μ : For
   rw [unitH_apply]
   rfl
 
+/-- `B' = B - Σ_{c ∈ 𝖼'} (L q_c)⁻¹ D̃(B)(c)` at the central bonds (`unitLinearising_apply`,
+`unitH_apply`). -/
+private theorem unitLinearising_eq_sub_sum (cs : Finset (Fin 4 × Site m)) :
+    unitLinearising r L V cs =
+      fun B ↦ B - ∑ c ∈ cs, unitHTerm r L V c (unitD r L V B c.1 c.2) := by
+  funext B
+  rw [unitLinearising_apply, unitH_eq_sum_unitHTerm]
+
+/-- The forms near `0` are in the ball of the fixed point of `def:unit-average-bond`. -/
+private theorem eventually_norm_lt_unitFixedRadius (hr : G.IsLogRadius r) (hL : Odd L) :
+    ∀ᶠ B : Form1 N (L * m) in 𝓝 0, ‖B‖ < unitFixedRadius r L :=
+  continuous_norm.continuousAt.eventually_lt continuousAt_const
+    (by simpa using unitFixedRadius_pos hr.pos hL.pos)
+
 namespace IsCoordinateSetting
 
-variable (hV : IsCoordinateSetting G r S F V) (hr : G.IsLogRadius r) (hL : Odd L) (hm : 3 ≤ m)
+section Two
+
+variable (hV : IsCoordinateSetting G r S F V) (hr : G.IsLogRadius r) (hL : Odd L) (hm : 2 ≤ m)
 include hV hr hL hm
 
 /-- **`D̃(0) = 0` on `𝖼'`** (Core, `prop:unit-linearising`(ii): `‖D̃(B)(c)‖ ≤ C_ul ‖B‖²`). -/
 theorem unitD_zero_apply {c : Fin 4 × Site m} (hc : c ∈ S.coarse) :
     unitD r L V 0 c.1 c.2 = 0 := by
-  simpa using hV.norm_unitD_apply_le hr hL (by omega) (B := 0)
+  simpa using hV.norm_unitD_apply_le hr hL hm (B := 0)
     (by simpa using (unitFixedRadius_pos hr.pos hL.pos).le) hc
 
 /-- **`D̃(·)(c)` is holomorphic at `0`** for `c ∈ 𝖼'` (Core, `lem:unit-average-bond`(iii),
 `analyticAt_unitD_apply_comp`). -/
 theorem analyticAt_unitD_apply_zero {c : Fin 4 × Site m} (hc : c ∈ S.coarse) :
     AnalyticAt ℂ (fun B ↦ unitD r L V B c.1 c.2) 0 := by
-  have hlt : ∀ᶠ B : Form1 N (L * m) in 𝓝 0, ‖B‖ < unitFixedRadius r L :=
-    continuous_norm.continuousAt.eventually_lt continuousAt_const
-      (by simpa using unitFixedRadius_pos hr.pos hL.pos)
-  exact analyticAt_unitD_apply_comp (V := fun _ ↦ V) hr hL (by omega)
+  exact analyticAt_unitD_apply_comp (V := fun _ ↦ V) hr hL hm
     (fun _ _ ↦ analyticAt_const) analyticAt_id (.of_forall fun _ ↦ hV.near c hc)
-    (hlt.mono fun B hB ↦ ((blockNorm_le_norm c B).trans hB.le))
+    ((eventually_norm_lt_unitFixedRadius hr hL).mono fun B hB ↦
+      ((blockNorm_le_norm c B).trans hB.le))
 
 /-- **`B ↦ B'` is holomorphic at `0`** (Core, `prop:unit-linearising`(iii)): `h` reads `D̃` on
 `𝖼'` only (`unitH_apply`), where it is holomorphic (`analyticAt_unitD_apply_zero`). -/
 theorem analyticAt_unitLinearising_zero :
     AnalyticAt ℂ (unitLinearising r L V S.coarse) 0 := by
-  have h : unitLinearising r L V S.coarse =
-      fun B ↦ B - ∑ c ∈ S.coarse, unitHTerm r L V c (unitD r L V B c.1 c.2) := by
-    funext B
-    rw [unitLinearising_apply, unitH_eq_sum_unitHTerm]
-  rw [h]
+  rw [unitLinearising_eq_sub_sum]
   exact analyticAt_id.sub (Finset.analyticAt_fun_sum _ fun c hc ↦
     (unitHTerm r L V c).analyticAt _ |>.comp (hV.analyticAt_unitD_apply_zero hr hL hm hc))
 
-/-- **`B'(0) = 0`** (`unitD_zero_apply`). -/
+/-- **`B'(0) = 0`** (`unitD_zero_apply`; the argument of
+`IsCoordinateSetting.linearisedForm_zero`, read on the forms of the unit lattice). -/
 theorem unitLinearising_zero : unitLinearising r L V S.coarse 0 = 0 := by
   rw [unitLinearising_apply, unitH_congr (μ' := 0) fun c hc ↦
     hV.unitD_zero_apply hr hL hm hc, map_zero, sub_zero]
+
+end Two
+
+variable (hV : IsCoordinateSetting G r S F V) (hr : G.IsLogRadius r) (hL : Odd L) (hm : 3 ≤ m)
+include hV hr hL hm
 
 /-- **`D̃ = C̃ ∘ B'` near `0` on `𝖼'`** (Core, `eq:unit-linearising`;
 `IsCoordinateSetting.unitD_apply_eq_unitC`). -/
@@ -130,10 +146,8 @@ theorem unitD_apply_eventuallyEq {c : Fin 4 × Site m} (hc : c ∈ S.coarse) :
     (fun B ↦ unitD r L V B c.1 c.2) =ᶠ[𝓝 0]
       fun B ↦ unitC r L V (unitLinearising r L V S.coarse B) c.1 c.2 := by
   have : NeZero m := ⟨by omega⟩
-  have hlt : ∀ᶠ B : Form1 N (L * m) in 𝓝 0, ‖B‖ < unitFixedRadius r L :=
-    continuous_norm.continuousAt.eventually_lt continuousAt_const
-      (by simpa using unitFixedRadius_pos hr.pos hL.pos)
-  exact hlt.mono fun B hB ↦ hV.unitD_apply_eq_unitC hr hL hm hB.le hc
+  exact (eventually_norm_lt_unitFixedRadius hr hL).mono fun B hB ↦
+    hV.unitD_apply_eq_unitC hr hL hm hB.le hc
 
 /-- `C̃(·)(c)` is holomorphic at `0` for `c ∈ 𝖼'`
 (`IsNearTrivialWith.analyticOnNhd_unitC_apply`). -/
@@ -150,8 +164,8 @@ theorem hasFDerivAt_unitD_apply_zero {c : Fin 4 × Site m} (hc : c ∈ S.coarse)
     HasFDerivAt (fun B ↦ unitD r L V B c.1 c.2) (0 : Form1 N (L * m) →L[ℂ] Mat) 0 := by
   obtain ⟨u, A, h⟩ := hV.near c hc
   have hC := hasFDerivAt_unitC_apply_zero hr hL (by omega) h
-  rw [← hV.unitLinearising_zero hr hL hm] at hC
-  have hK := (hV.analyticAt_unitLinearising_zero hr hL hm).differentiableAt.hasFDerivAt
+  rw [← hV.unitLinearising_zero hr hL (by omega)] at hC
+  have hK := (hV.analyticAt_unitLinearising_zero hr hL (by omega)).differentiableAt.hasFDerivAt
   simpa using (hC.comp (0 : Form1 N (L * m)) hK).congr_of_eventuallyEq
     (hV.unitD_apply_eventuallyEq hr hL hm hc)
 
@@ -159,11 +173,7 @@ theorem hasFDerivAt_unitD_apply_zero {c : Fin 4 × Site m} (hc : c ∈ S.coarse)
 theorem hasFDerivAt_unitLinearising_zero :
     HasFDerivAt (unitLinearising r L V S.coarse)
       (ContinuousLinearMap.id ℂ (Form1 N (L * m))) 0 := by
-  have h : unitLinearising r L V S.coarse =
-      fun B ↦ B - ∑ c ∈ S.coarse, unitHTerm r L V c (unitD r L V B c.1 c.2) := by
-    funext B
-    rw [unitLinearising_apply, unitH_eq_sum_unitHTerm]
-  rw [h]
+  rw [unitLinearising_eq_sub_sum]
   simpa using (hasFDerivAt_id (0 : Form1 N (L * m))).sub (HasFDerivAt.fun_sum fun c hc ↦
     (unitHTerm r L V c).hasFDerivAt.comp (0 : Form1 N (L * m))
       (hV.hasFDerivAt_unitD_apply_zero hr hL hm hc))
@@ -175,8 +185,8 @@ theorem fderiv_fderiv_unitD_apply_zero {c : Fin 4 × Site m} (hc : c ∈ S.coars
     fderiv ℂ (fderiv ℂ fun B ↦ unitD r L V B c.1 c.2) 0 X Y =
       (2 : ℂ) • unitC2Bilin r L V X Y c.1 c.2 := by
   obtain ⟨u, A, h⟩ := hV.near c hc
-  have hK := hV.analyticAt_unitLinearising_zero hr hL hm
-  have hK₀ := hV.unitLinearising_zero hr hL hm
+  have hK := hV.analyticAt_unitLinearising_zero hr hL (by omega)
+  have hK₀ := hV.unitLinearising_zero hr hL (by omega)
   have hC : ContDiffAt ℂ 2 (fun B ↦ unitC r L V B c.1 c.2) (unitLinearising r L V S.coarse 0) := by
     rw [hK₀]
     exact (hV.analyticAt_unitC_apply_zero hr hL hm hc).contDiffAt
@@ -196,11 +206,12 @@ theorem fderiv_fderiv_unitLinearising_zero (X Y : Form1 N (L * m)) :
       -((2 : ℂ) • unitH r L V S.coarse (unitC2Bilin r L V X Y)) := by
   have h : unitLinearising r L V S.coarse =
       fun B ↦ B + ∑ c ∈ S.coarse, (-unitHTerm r L V c) (unitD r L V B c.1 c.2) := by
+    rw [unitLinearising_eq_sub_sum]
     funext B
-    rw [unitLinearising_apply, unitH_eq_sum_unitHTerm, sub_eq_add_neg, ← Finset.sum_neg_distrib]
+    rw [sub_eq_add_neg, ← Finset.sum_neg_distrib]
     rfl
   have hD : ∀ c ∈ S.coarse, ContDiffAt ℂ 2 (fun B ↦ unitD r L V B c.1 c.2) 0 := fun c hc ↦
-    (hV.analyticAt_unitD_apply_zero hr hL hm hc).contDiffAt
+    (hV.analyticAt_unitD_apply_zero hr hL (by omega) hc).contDiffAt
   have hid : fderiv ℂ (fderiv ℂ fun B : Form1 N (L * m) ↦ B) 0 = 0 := by
     rw [show fderiv ℂ (fun B : Form1 N (L * m) ↦ B) = fun _ ↦ ContinuousLinearMap.id ℂ _ from
       funext fun _ ↦ fderiv_fun_id]
@@ -252,7 +263,7 @@ include hV hr hL hm
 private theorem contDiffAt_unitLinearising_unitProjLieForm :
     ContDiffAt ℂ 2 (unitLinearising r L V S.coarse) (unitProjLieForm (r := r) hG V S 0) := by
   rw [map_zero]
-  exact (hV.analyticAt_unitLinearising_zero hr hL hm).contDiffAt
+  exact (hV.analyticAt_unitLinearising_zero hr hL (by omega)).contDiffAt
 
 /-- **`B̃ ↦ B'_W(B̃)` is of class `C²` at `0`** (`analyticAt_unitLinearising_zero`). -/
 theorem contDiffAt_linearisedForm_zero : ContDiffAt ℝ 2 (linearisedForm hG r L S V) 0 := by
@@ -311,8 +322,8 @@ theorem lieForm_linearisedField_eventuallyEq :
       linearisedForm hG r L S V := by
   have hlt : ∀ᶠ B in 𝓝 (0 : S.starBonds → LieSpace hG),
       ‖unitProjLieForm (r := r) hG V S B‖ < unitFixedRadius r L :=
-    (unitProjLieForm hG V S).continuous.norm.continuousAt.eventually_lt continuousAt_const
-      (by simpa using unitFixedRadius_pos hr.pos hL.pos)
+    ((unitProjLieForm hG V S).continuous.tendsto' 0 0 (map_zero _)).eventually
+      (eventually_norm_lt_unitFixedRadius hr hL)
   exact hlt.mono fun B hB ↦ hS.lieForm_linearisedField hr hL (by omega) hB.le
 
 /-- **The derivative of `B'_W` on `𝖻'` at `0`, extended by zero, is `C`** (Core,

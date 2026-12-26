@@ -87,7 +87,19 @@ The Core's computation: at the background the transports `V^{(n)}(y, x)`, `y ∈
 `1 - Re tr e^{iZ} = ½ tr Z² + O(Z³)`.  Here the transports of the mean rule are the means
 `unitTransport` of `def:group-mean`(ii) near the background
 (`eventually_mean_transport_eq_meanTrans`), and the points `z ≠ y` of the blocks `B¹(y)`,
-`y ∈ Γ_{n+1}` (`Scales.offCentrePoints`), are the pairs `(y, x)` of `eq:unit-gauge-fixing`. -/
+`y ∈ Γ_{n+1}` (`Scales.offCentrePoints`), are the pairs `(y, x)` of `eq:unit-gauge-fixing`.
+
+The conventions of `stepGaugeFixing` and of `unitGaugeForm` agree, for three reasons:
+* the sites: `stepGaugeFixing` sums over the points of `Ω_{n+1}`, `unitGaugeForm` over the layer
+  `n + 1` (`gaugeSites`, `D.layer (n + 1)`), and `Ω_{n+2} = ∅` in a step
+  (`IsStepSetting.Ω_eq_empty`);
+* the centres: the centre of the block of order one of a point `z` is the point `L y`, `y` its
+  parent, cast to `T^{(n)}` (`Scales.blockCentre_eq_cast_scaleSite`), the centre of
+  `unitTransport`;
+* the blocks: the mean transports run over the offsets `Pts((L - 1)/2)`, `unitTransport` over
+  `Pts(L/2)`, equal for odd `L` (`Scales.odd_L`).
+The holomorphy of the transports at the background comes from the margin of the mean domain of the
+step (the exponents at most `ϱ_m/2`), not from the open ball of `HasBlockMeanTransports`. -/
 theorem IsSmallStepData.fderiv_fderiv_stepGaugeFixing_zero
     (h : D.IsSmallStepData hr hG (TransportRule.mean S hr hG) a₀v a₁v B₃ Mc n hn V ε₁)
     (A : D.StepFluct hG n hn) :
