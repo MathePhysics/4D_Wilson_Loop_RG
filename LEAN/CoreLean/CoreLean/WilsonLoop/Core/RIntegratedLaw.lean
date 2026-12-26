@@ -1,11 +1,10 @@
 module
 
 public import CoreLean.WilsonLoop.Core.BoxResampling
+public import CoreLean.WilsonLoop.Core.ComponentIntegralChangeOfVariables
 public import CoreLean.WilsonLoop.Core.RIntegratedFields
 public import CoreLean.WilsonLoop.Core.RLabelVariables
-public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Constructions.PiWithDensity
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.ProdProdProdComm
-public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.WithDensityMap
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PiComp
 
 /-!
@@ -323,57 +322,40 @@ theorem map_restrict_oldPoint (hρ : ρ.TreatsSmallOld P.toOperationParams)
         {x | ∀ X : ρ.first, f.nearFields P ⟨X, ρ.first_subset_largeComponents X.2⟩ x ∈ S X}) := by
   have hE := f.measurePreserving_firstSplit (hL := hL) hρ
   have hA := D.measurePreserving_restrict_lawArgs (hL := hL) (r := r) hρ
-  have hF : Measurable (D.lawOldFields (ρ := ρ)) := measurable_pi_iff.2 fun X ↦
-    (D.firstIntegral X.2).measurable_oldFields.comp (measurable_pi_apply X)
   have hd (X : ρ.first) : Measurable fun q ↦ ((D.firstIntegral X.2).dens q : ℝ≥0∞) :=
     measurable_coe_nnreal_ennreal.comp (D.firstIntegral X.2).measurable_dens
-  let g : (∀ X : ρ.first, (t.label.offBoxBonds P X → G.carrier) ×
-      (D.firstIntegral X.2).Coord) → ℝ≥0∞ := fun q ↦ ∏ X, ((D.firstIntegral X.2).dens (q X) : ℝ≥0∞)
-  have hg : Measurable g :=
+  have hg : Measurable fun q : ∀ X : ρ.first, (t.label.offBoxBonds P X → G.carrier) ×
+      (D.firstIntegral X.2).Coord ↦ ∏ X, ((D.firstIntegral X.2).dens (q X) : ℝ≥0∞) :=
     Finset.measurable_fun_prod _ fun X _ ↦ (hd X).comp (measurable_pi_apply X)
-  let k : (∀ X : ρ.first, (t.label.offBoxBonds P X → G.carrier) × (D.firstIntegral X.2).Coord) ×
-      (ρ.farHaarBonds → G.carrier) × (∀ Y : ℓ⁺.largeComponents, f.Φ Y) → ℝ≥0∞ := fun q ↦ g q.1
-  have hk : Measurable k := hg.comp measurable_fst
   have hSm : MeasurableSet (Set.univ.pi S) :=
     MeasurableSet.univ_pi fun X ↦ (hS X).measurableSet
-  refine ((MeasurableEquiv.refl _).prodCongr
-    (f.firstSplit P hL ρ hρ)).map_measurableEquiv_injective ?_
-  have hset : {x | ∀ X : ρ.first,
-        f.nearFields P ⟨X, ρ.first_subset_largeComponents X.2⟩ x ∈ S X} =
-      f.firstSplit P hL ρ hρ ⁻¹' (Set.univ.pi S ×ˢ Set.univ) := by
-    ext x
-    simp [firstSplit_fst]
-  have hcomp : ((MeasurableEquiv.refl _).prodCongr (f.firstSplit P hL ρ hρ) ∘
-        fun p : f.RSpace P hL ρ × D.RCoord ρ ↦
-          (GField.restrict (ρ.treatedBoxBonds P) (D.rBlock p.1), D.oldPoint p.1 p.2)) =
-      Prod.map id (Prod.map (D.lawOldFields (ρ := ρ)) id) ∘
-        fun p ↦ (GField.restrict (ρ.treatedBoxBonds P) (D.rBlock p.1), D.lawArgs hL p) :=
-    funext fun p ↦ Prod.ext rfl (D.firstSplit_oldPoint hρ p)
-  have hdens : (fun p : f.RSpace P hL ρ × D.RCoord ρ ↦ (D.density (D.rBlock p.1) p.2 : ℝ≥0∞)) =
-      (fun q ↦ k q.2) ∘
-        fun p ↦ (GField.restrict (ρ.treatedBoxBonds P) (D.rBlock p.1), D.lawArgs hL p) :=
-    funext fun p ↦ ENNReal.ofNNReal_finsetProd _ _
-  have hmap (X : ρ.first) := (hS X).map_oldFields
-  have hfin (X : ρ.first) : SigmaFinite ((((Measure.pi fun _ ↦ haar G).prod
-      (D.firstIntegral X.2).ν).withDensity fun q ↦ ((D.firstIntegral X.2).dens q : ℝ≥0∞)).map
-        (D.firstIntegral X.2).oldFields) := by
-    rw [hmap X]
-    infer_instance
-  rw [Measure.map_map (MeasurableEquiv.measurable _) (D.measurable_restrict_oldPoint hL ρ), hcomp,
-    hdens,
-    ← Measure.map_map (measurable_id.prodMap (hF.prodMap measurable_id)) hA.measurable,
-    Measure.map_withDensity_comp _ hA.measurable (f := fun q ↦ k q.2)
-      (hk.comp measurable_snd), hA.map_eq, ← prod_withDensity_right hk,
-    ← Measure.map_prod_map _ _ measurable_id (hF.prodMap measurable_id), Measure.map_id]
-  change _ = Measure.map (Prod.map id (f.firstSplit P hL ρ hρ)) _
-  rw [← Measure.map_prod_map _ _ measurable_id (MeasurableEquiv.measurable _), Measure.map_id, hset,
-    ← Measure.restrict_map (MeasurableEquiv.measurable _) (hSm.prod .univ), hE.map_eq,
-    ← Measure.prod_restrict, Measure.restrict_univ, Measure.restrict_pi_pi,
-    show k = fun q ↦ g q.1 from rfl, ← prod_withDensity_left hg, ← Measure.pi_withDensity hd,
-    ← Measure.map_prod_map _ _ hF measurable_id, Measure.map_id]
-  congr 2
-  exact (Measure.pi_map_pi fun X ↦ (D.firstIntegral X.2).measurable_oldFields.aemeasurable).trans
-    (congrArg Measure.pi (funext hmap))
+  -- The integrals over the components of the first class side by side, with the identity on the
+  -- field on the boxes and on the rest, after the splitting `hA` of the arguments.
+  have hF := Measure.IsChangeOfVariables.pi (fun X ↦ (hS X).isChangeOfVariables) hd
+  have hΦ := ((Measure.IsChangeOfVariables.id _).prod (hF.prod (.id _) hg.aemeasurable
+    aemeasurable_const) aemeasurable_const (by fun_prop)).comp hA.isChangeOfVariables
+      aemeasurable_const (by fun_prop)
+  have h := (hΦ.congr_density (d' := fun p ↦ (D.density (D.rBlock p.1) p.2 : ℝ≥0∞))
+    (.of_forall fun p ↦ ?_)).congr_map
+      (φ' := (MeasurableEquiv.refl _).prodCongr (f.firstSplit P hL ρ hρ) ∘
+        fun p ↦ (GField.restrict (ρ.treatedBoxBonds P) (D.rBlock p.1), D.oldPoint p.1 p.2))
+      (.of_forall fun p ↦ ?_)
+  · refine ((MeasurableEquiv.refl _).prodCongr
+      (f.firstSplit P hL ρ hρ)).map_measurableEquiv_injective ?_
+    have hset : {x | ∀ X : ρ.first,
+          f.nearFields P ⟨X, ρ.first_subset_largeComponents X.2⟩ x ∈ S X} =
+        f.firstSplit P hL ρ hρ ⁻¹' (Set.univ.pi S ×ˢ Set.univ) := by
+      ext x
+      simp [firstSplit_fst]
+    rw [Measure.map_map (MeasurableEquiv.measurable _) (D.measurable_restrict_oldPoint hL ρ),
+      h.map_withDensity]
+    change _ = Measure.map (Prod.map id (f.firstSplit P hL ρ hρ)) _
+    rw [← Measure.map_prod_map _ _ measurable_id (MeasurableEquiv.measurable _), Measure.map_id,
+      hset, ← Measure.restrict_map (MeasurableEquiv.measurable _) (hSm.prod .univ), hE.map_eq,
+      ← Measure.prod_restrict, Measure.restrict_univ, Measure.restrict_pi_pi]
+  · simp only [Pi.mul_apply, Pi.one_apply, Function.comp_apply, one_mul, mul_one]
+    exact (ENNReal.ofNNReal_finsetProd _ _).symm
+  · exact Prod.ext rfl (D.firstSplit_oldPoint hρ p).symm
 
 /-- **The law of the old fields over the fields of the new term** (Core, `thm:r-operation`(v), with
 `eq:stage-jacobian`), for a choice which treats small and old components: if the integral over the
