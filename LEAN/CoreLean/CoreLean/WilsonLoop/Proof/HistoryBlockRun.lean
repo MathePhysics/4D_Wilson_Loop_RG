@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.ChainMembers
 public import CoreLean.WilsonLoop.Core.HistoryBackgroundLayers
+public import CoreLean.WilsonLoop.Core.OperationPlaquetteLayers
 public import CoreLean.WilsonLoop.Core.TwoMinimisersComparison
 public import CoreLean.WilsonLoop.Proof.HistoryRegularRun
 
@@ -152,9 +153,11 @@ applies, in its particular case, to the sequence of the label at the start of th
 operations and to that of the new label, with `i₀ = n`, `D = M R_n ≥ L² M_c` (`M ≥ L² M_c`,
 `DensityConstants.eMc_add_two_le`), the union `𝒵` of the regions of the operations of the block
 and `𝖸` the closure of the complement of `𝒵^{∼-1}`: the plaquettes of the layers `j < h(n) ≤ n - 1`
-have their corners off `𝒵`, which lies in the layer `n` of the new label.  On the union of the
-regions of a block see the note in `MinimiserConstants.eventually_exists_isHistoryBlockIncrement`
-(ledger #3442, tentative). -/
+have their corners off `𝒵`, which lies in the layer `n` of the new label; such a plaquette of
+the new `W⁺` is a plaquette of the old `W⁺` with the same layers, where the bound `β` of the start
+of the block holds (`Label.RChoice.TreatsSmallOld.plaqCorners_rLabel`, a step the Core leaves
+implicit; for a block, once per operation).  On the union of the regions of a block see the note in
+`MinimiserConstants.eventually_exists_isHistoryBlockIncrement` (ledger #3442, tentative). -/
 theorem MinimiserConstants.eventually_exists_blockLayerIncrement [ConnectedSpace G.carrier]
     {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput) {L : ℕ} (hL : 28 ≤ L) :
     ∀ᶠ K in orbitRegime L hr hG, ∃ δ₂ : ℝ, 0 < δ₂ ∧ ∀ᶠ eMc in Filter.atTop,
@@ -172,6 +175,9 @@ theorem MinimiserConstants.eventually_exists_blockLayerIncrement [ConnectedSpace
                     PC.admissibleConstants.cascadeBackgroundThreshold L S.ref n) := by
   -- the sequence of the new label of an operation is a sequence of domains (lem:chain-sequences(i))
   have _ := @Label.AreSmallOld.rLabel_toDomainSeq_eq_chainNewSeq
+  -- the plaquettes of the new `W⁺` with a corner in a layer `j < n - N(n)` (`N(n) ≥ 1`) are
+  -- those of the old `W⁺`, with the same layers, where the old bound holds
+  have _ := @Label.RChoice.TreatsSmallOld.plaqCorners_rLabel
   -- lem:join-plaquettes rests on lem:two-minimisers(ii) (the maintainers' area)
   have _ := @MinimiserConstants.eventually_exists_twoMinimisersComparison
   sorry

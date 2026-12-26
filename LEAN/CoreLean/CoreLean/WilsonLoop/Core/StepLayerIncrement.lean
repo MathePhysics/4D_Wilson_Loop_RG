@@ -29,6 +29,8 @@ layers of the higher indices being farther away than a plaquette reaches, and in
 
 * `Blocks.DomSeq.sc_le_succ_of_mem_plaqCorners`: the scales of two corners of a plaquette differ by
   at most one.
+* `Label.sc_eq_of_forall_mem_Ω_iff`: two labels have the same layer at a site where their domains
+  agree.
 * `Label.sc_mem_plaqCorners_of_step`: the corners of a plaquette whose lowest index of a layer of
   the new label is `j ≤ n` lie in the layers `j` and `j + 1` of the old sequence.
 * `Label.layerBonds_step_self`: the layer `n` of the new sequence is that of the old one without
@@ -153,6 +155,23 @@ theorem sc_le (z : Site C.size) : ℓ.toDomainSeq.toDomSeq.sc z ≤ n := by
   rw [ℓ.Ω_of_lt _ n.lt_succ_self] at hz
   exact notMem_empty _ hz
 
+/-- A site lies in a layer of an index at least `j` of the sequence of a label iff it lies in
+`Ω_j`. -/
+theorem le_sc_iff {j : ℕ} {z : Site C.size} : j ≤ ℓ.toDomainSeq.toDomSeq.sc z ↔ z ∈ ℓ.Ω j := by
+  rw [← Blocks.DomSeq.mem_iff, DomainSeq.mem_toDomSeq_Ω]
+  rfl
+
+/-- **Two labels have the same layer at a site where their domains `Ω_j`, `j ≤ n`, agree**, if
+that layer of the second one is at most `n`, the order of the first. -/
+theorem sc_eq_of_forall_mem_Ω_iff {m : ℕ} {ℓ' : Label C m} {z : Site C.size}
+    (hz : ℓ'.toDomainSeq.toDomSeq.sc z ≤ n) (h : ∀ j ≤ n, z ∈ ℓ'.Ω j ↔ z ∈ ℓ.Ω j) :
+    ℓ.toDomainSeq.toDomSeq.sc z = ℓ'.toDomainSeq.toDomSeq.sc z := by
+  have h₁ := ℓ.le_sc_iff.2 ((h _ hz).1 (ℓ'.le_sc_iff.1 le_rfl))
+  rcases hz.lt_or_eq with hzn | hzn
+  · have h₂ := mt ℓ.le_sc_iff.1 (mt (h _ hzn).2 (mt ℓ'.le_sc_iff.2 (by omega)))
+    omega
+  · exact le_antisymm (hzn ▸ ℓ.sc_le z) h₁
+
 /-- `RM ≥ 1` for the sequence of a label. -/
 theorem one_le_toDomSeq_RM : 1 ≤ ℓ.toDomainSeq.toDomSeq.RM := by
   rw [DomainSeq.toDomSeq_RM]
@@ -164,19 +183,13 @@ variable {hk : n < C.k} (σ : ℓ.StepChoice hk) (hLR : 27 < 8 * C.L * C.R (n + 
 index at least `j` of the new sequence iff it does in the old one (`Ω_j` is kept). -/
 theorem le_sc_step_iff {j : ℕ} (hj : j ≤ n) (z : Site C.size) :
     j ≤ (ℓ.step σ hLR).toDomainSeq.toDomSeq.sc z ↔ j ≤ ℓ.toDomainSeq.toDomSeq.sc z := by
-  rw [← Blocks.DomSeq.mem_iff, ← Blocks.DomSeq.mem_iff, DomainSeq.mem_toDomSeq_Ω,
-    DomainSeq.mem_toDomSeq_Ω]
-  change z ∈ (ℓ.step σ hLR).Ω j ↔ z ∈ ℓ.Ω j
-  rw [ℓ.step_Ω_of_ne σ hLR (by omega)]
+  rw [le_sc_iff, le_sc_iff, ℓ.step_Ω_of_ne σ hLR (by omega)]
 
 /-- **A site of the layer `j ≤ n` of the new sequence lies in the layer `j` of the old one.** -/
 theorem sc_eq_of_sc_step_eq {j : ℕ} (hj : j ≤ n) {z : Site C.size}
-    (h : (ℓ.step σ hLR).toDomainSeq.toDomSeq.sc z = j) : ℓ.toDomainSeq.toDomSeq.sc z = j := by
-  have h₁ := (ℓ.le_sc_step_iff σ hLR hj z).1 h.ge
-  rcases hj.lt_or_eq with hjn | rfl
-  · have h₂ := (ℓ.le_sc_step_iff σ hLR (j := j + 1) hjn z).not.1 (by omega)
-    omega
-  · exact le_antisymm (ℓ.sc_le z) h₁
+    (h : (ℓ.step σ hLR).toDomainSeq.toDomSeq.sc z = j) : ℓ.toDomainSeq.toDomSeq.sc z = j :=
+  (ℓ.sc_eq_of_forall_mem_Ω_iff (h.trans_le hj) fun _ hi ↦ by
+    rw [ℓ.step_Ω_of_ne σ hLR (by omega)]).trans h
 
 /-- **The corners of a plaquette at a step** (Core, the proof of `prop:history-regular`(ii), "a step
 from an order `n ≥ 1`"): if the corners of a plaquette lie in layers of indices at least `j ≤ n` of
