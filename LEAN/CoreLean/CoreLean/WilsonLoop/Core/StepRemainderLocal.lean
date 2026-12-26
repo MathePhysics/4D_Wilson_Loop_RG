@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.LieFormComplex
+public import CoreLean.WilsonLoop.Core.ParameterLocalisation
 public import CoreLean.WilsonLoop.Core.StepActionChangeTaylor
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.TaylorIntegralDependsOn
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.TaylorRemainder
@@ -147,6 +148,9 @@ theorem exists_sum_eq_neg_action_expMul [ConnectedSpace G.carrier] (hG : G.LieIn
                   V)).re +
                 D.stepGaugeFixing hr hG (TransportRule.mean S hr hG) a₀v a₁v n hn V 1 A : ℝ) :
                 ℂ)) := by
+  -- the localisation of the action of the field with parameters (`eq:parameter-localisation`)
+  have _ := @ParamExp.IsLocalAbout.parameter_localisation.{0, 0}
+  have _ := @SimpleGraph.connected_induce_of_componentsMeet.{0}
   sorry
 
 /-- **The remainder of the action and the gauge fixing as a sum of local remainders of order
