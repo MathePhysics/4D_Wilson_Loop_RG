@@ -2339,6 +2339,7 @@ public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormInner
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormMap
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormMapSMul
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormPi
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormPiCompLeft
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormPiFunLeft
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormPiMap
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormPiNatural

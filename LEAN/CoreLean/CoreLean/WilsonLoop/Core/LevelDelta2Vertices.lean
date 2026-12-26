@@ -5,6 +5,7 @@ public import CoreLean.WilsonLoop.Core.LandauMap
 public import CoreLean.WilsonLoop.Core.LevelDelta2Current
 public import CoreLean.WilsonLoop.Core.LevelSecondOrderVertices
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.EquivariantApply
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormPiCompLeft
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormProd
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochFibrePointwise
 
@@ -239,7 +240,7 @@ theorem extendHom_levelDelta2PairInr :
   unfold levelDelta2PairInr
   rw [ContinuousLinearMap.toLinearMap_smul, map_smul, LinearMap.coe_toContinuousLinearMap,
     RealForm.extendHom_comp _ (fieldForm (Fin 4 × Site (P.levelSize n m 0))),
-    RealForm.pi_extendHom_compLeft, RealForm.extendHom_inr, RealForm.pi_extendHom_linearEquiv_comp]
+    RealForm.pi_extendHom_compLeft, RealForm.extendHom_inr, RealForm.extendHom_pi_linearEquiv_comp]
   rfl
 
 /-- **`K = a₀⁻³ ι₂ Rᵀ` has a constant fibre symbol** (Supplement `S-sec:symbols`, "Symbols"):
@@ -291,7 +292,7 @@ theorem isEquivariantNear_levelDelta2PairField
     (Representation.IsIntertwiningMap.isEquivariantNear ⟨fun g f ↦ rfl⟩) ?_
   refine Representation.IsEquivariantNear.comp
     (Representation.IsIntertwiningMap.isEquivariantNear ?_)
-    (hA.apply (P.isEquivariantNear_chainCurrentAt 0))
+    (hA.clm_apply (P.isEquivariantNear_chainCurrentAt 0))
     (hc.clm_apply (P.analyticAt_chainCurrentAt n m).continuousAt)
   refine Representation.IsIntertwiningMap.smul ?_ _
   have hι : (P.towerFieldRep n m 0).IsIntertwiningMap
@@ -478,7 +479,7 @@ theorem exists_hasBlochSymbol₂Along_levelDelta2PairField
         ← RealForm.piLp_extendHom]) fun _ _ ↦ rfl) hj₂
   have hB := hA.isCovariantNear.mono fun m hm ↦ isIntertwiningMap_complexFDeriv₂
     (hA.isComplexification_field m) (hA.isComplexification_right m)
-    ((hm 0).apply (P.isEquivariantNear_chainCurrentAt 0))
+    ((hm 0).clm_apply (P.isEquivariantNear_chainCurrentAt 0))
   refine ⟨_, (hM.compr₂ hB
     (P.hasFibreSymbol_extendHom_levelDelta2PairInr hj).eventually_blochFibre_zero).congr' ?_
     fun _ ↦ rfl⟩

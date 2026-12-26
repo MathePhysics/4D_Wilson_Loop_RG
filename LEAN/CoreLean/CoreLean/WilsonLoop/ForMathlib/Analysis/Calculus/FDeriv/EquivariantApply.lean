@@ -9,7 +9,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Equivarian
 Maps equivariant near a point (`Representation.IsEquivariantNear`) are closed under sums and
 composites, intertwining linear maps are equivariant everywhere, and the values `A(x) J(x)` of a
 family of operators covariant near `x₀` (`Representation.IsCovariantNear`) at a map equivariant
-near `x₀` are equivariant near `x₀` (`Representation.IsCovariantNear.apply`): the projected
+near `x₀` are equivariant near `x₀` (`Representation.IsCovariantNear.clm_apply`): the projected
 current `Π(X) J(X)` and the field `H(V)ᵀ J(V)` of the second correction are of this form.
 
 ## Main statements
@@ -17,7 +17,7 @@ current `Π(X) J(X)` and the field `H(V)ᵀ J(V)` of the second correction are o
 * `Representation.IsIntertwiningMap.isEquivariantNear`: intertwining linear maps are equivariant.
 * `Representation.IsEquivariantNear.add`, `Representation.IsEquivariantNear.comp`: sums and
   composites.
-* `Representation.IsCovariantNear.apply`: `x ↦ A(x) J(x)` is equivariant.
+* `Representation.IsCovariantNear.clm_apply`: `x ↦ A(x) J(x)` is equivariant.
 -/
 
 @[expose] public section
@@ -62,7 +62,7 @@ variable {E V W : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E] [NormedAddC
 /-- **The values of a covariant family at an equivariant map are equivariant**: if
 `A(τ_g x) = σ(g) A(x) ρ(g)⁻¹` and `J(τ_g x) = ρ(g) J(x)` near `x₀`, then
 `A(τ_g x) J(τ_g x) = σ(g) A(x) J(x)` there. -/
-theorem IsCovariantNear.apply {A : E → V →L[𝕜] W} {J : E → V} (hA : τ.IsCovariantNear ρ σ A x₀)
+theorem IsCovariantNear.clm_apply {A : E → V →L[𝕜] W} {J : E → V} (hA : τ.IsCovariantNear ρ σ A x₀)
     (hJ : τ.IsEquivariantNear ρ J x₀) : τ.IsEquivariantNear σ (fun x ↦ A x (J x)) x₀ :=
   fun g ↦ (hA g).mp ((hJ g).mono fun x hJ hA ↦ by
     beta_reduce
