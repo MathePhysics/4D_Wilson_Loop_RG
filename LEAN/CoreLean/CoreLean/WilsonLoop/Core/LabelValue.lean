@@ -259,22 +259,23 @@ variable {G : GaugeGroup N} [CompactSpace G.carrier] {n : ℕ} (t : CoreTerm C G
 
 /-- **A further factor of the integrand keeps the block coordinate** (`DensityTerm.blockEquiv`):
 both coordinates are the map to `V_n`, which the factor does not change, whatever the component
-forms (`DensityTerm.blockEquiv_symm_eq_iff`).  The proof term elaborated inline at a use site, with
-the terms of a step, timed out in `whnf`; stated once here it is immediate. -/
+forms (`DensityTerm.blockEquiv_symm_eq_iff`). -/
+-- Stated once here: the proof term elaborated inline at a use site, with the terms of a step,
+-- timed out in `whnf`.
 theorem blockEquiv_mulIntegrand_symm_apply (g : t.Field → ℂ) (hg : Measurable g)
-    (h : (t.mulIntegrand g hg).label.Z n = ∅) (h' : t.label.Z n = ∅)
-    (hf : Nonempty (t.mulIntegrand g hg).ComponentForm) (hf' : Nonempty t.ComponentForm)
-    (V : GField G (C.cellNum n)) :
-    ((t.mulIntegrand g hg).blockEquiv h hf).symm V = (t.blockEquiv h' hf').symm V :=
-  (DensityTerm.blockEquiv_symm_eq_iff h hf).2 (DensityTerm.toBlock_blockEquiv_symm h' hf' V)
+    (h : t.label.Z n = ∅) (hf : Nonempty (t.mulIntegrand g hg).ComponentForm)
+    (hf' : Nonempty t.ComponentForm) (V : GField G (C.cellNum n)) :
+    ((t.mulIntegrand g hg).blockEquiv h hf).symm V = (t.blockEquiv h hf').symm V :=
+  (DensityTerm.blockEquiv_symm_eq_iff (t := (t.mulIntegrand g hg).toDensityTerm) h hf).2
+    (DensityTerm.toBlock_blockEquiv_symm h hf' V)
 
 /-- **The factor of a history keeps the block coordinate**
 (`blockEquiv_mulIntegrand_symm_apply`). -/
-theorem blockEquiv_mulFactor_symm_apply (a : ℝ) (h : (t.mulFactor a).label.Z n = ∅)
-    (h' : t.label.Z n = ∅) (hf : Nonempty (t.mulFactor a).ComponentForm)
-    (hf' : Nonempty t.ComponentForm) (V : GField G (C.cellNum n)) :
-    ((t.mulFactor a).blockEquiv h hf).symm V = (t.blockEquiv h' hf').symm V :=
-  t.blockEquiv_mulIntegrand_symm_apply _ _ h h' hf hf' V
+theorem blockEquiv_mulFactor_symm_apply (a : ℝ) (h : t.label.Z n = ∅)
+    (hf : Nonempty (t.mulFactor a).ComponentForm) (hf' : Nonempty t.ComponentForm)
+    (V : GField G (C.cellNum n)) :
+    ((t.mulFactor a).blockEquiv h hf).symm V = (t.blockEquiv h hf').symm V :=
+  t.blockEquiv_mulIntegrand_symm_apply _ _ h hf hf' V
 
 end CoreTerm
 
