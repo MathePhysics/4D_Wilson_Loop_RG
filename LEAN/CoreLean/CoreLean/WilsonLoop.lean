@@ -74,6 +74,7 @@ public import CoreLean.WilsonLoop.Core.BackgroundConditioning
 public import CoreLean.WilsonLoop.Core.BackgroundField
 public import CoreLean.WilsonLoop.Core.BackgroundFieldAnalytic
 public import CoreLean.WilsonLoop.Core.BackgroundFieldContinuity
+public import CoreLean.WilsonLoop.Core.BackgroundFieldDecay
 public import CoreLean.WilsonLoop.Core.BackgroundFieldNorm
 public import CoreLean.WilsonLoop.Core.BackgroundFieldNormContinuation
 public import CoreLean.WilsonLoop.Core.BackgroundFieldNumbers
@@ -2099,6 +2100,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.Gradient.LinearIs
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.InverseFunctionTheorem.ApproximatesLinearOn
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.LineDeriv.Basic
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.MeanValue
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.MeanValueSum
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.TaylorIntegral
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.TaylorIntegralDependsOn
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.CauchyEstimates
