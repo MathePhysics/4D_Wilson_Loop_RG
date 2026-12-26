@@ -1175,6 +1175,7 @@ public import CoreLean.WilsonLoop.Core.LevelUniformLandau
 public import CoreLean.WilsonLoop.Core.LevelUnitGaugeAverage
 public import CoreLean.WilsonLoop.Core.LevelUnitLattice
 public import CoreLean.WilsonLoop.Core.LevelUnitLocalBounds
+public import CoreLean.WilsonLoop.Core.LevelUnitOperators
 public import CoreLean.WilsonLoop.Core.LevelUnitSecondOrderVertices
 public import CoreLean.WilsonLoop.Core.LevelUnitSymbols
 public import CoreLean.WilsonLoop.Core.LieCCompression
@@ -1365,6 +1366,7 @@ public import CoreLean.WilsonLoop.Core.OneLoopJet
 public import CoreLean.WilsonLoop.Core.OneLoopJetGauge
 public import CoreLean.WilsonLoop.Core.OneLoopJetLandau
 public import CoreLean.WilsonLoop.Core.OneLoopJetSeq
+public import CoreLean.WilsonLoop.Core.OneLoopLandauUniform
 public import CoreLean.WilsonLoop.Core.OneLoopLipschitz
 public import CoreLean.WilsonLoop.Core.OneLoopMixedJet
 public import CoreLean.WilsonLoop.Core.OneLoopMixedJetZero
@@ -1443,6 +1445,7 @@ public import CoreLean.WilsonLoop.Core.ParameterExpansion
 public import CoreLean.WilsonLoop.Core.ParameterLocalisation
 public import CoreLean.WilsonLoop.Core.ParentGrid
 public import CoreLean.WilsonLoop.Core.PathFlatten
+public import CoreLean.WilsonLoop.Core.PeriodicSymbol
 public import CoreLean.WilsonLoop.Core.PieceClusters
 public import CoreLean.WilsonLoop.Core.PieceDomains
 public import CoreLean.WilsonLoop.Core.PieceExpansion
@@ -2014,6 +2017,7 @@ public import CoreLean.WilsonLoop.Core.TwoMinimisersComparison
 public import CoreLean.WilsonLoop.Core.UniformInfiniteVolumeIntegrand
 public import CoreLean.WilsonLoop.Core.UniformLandau
 public import CoreLean.WilsonLoop.Core.UniformLandauGauge
+public import CoreLean.WilsonLoop.Core.UniformLandauProducts
 public import CoreLean.WilsonLoop.Core.UnitAverage
 public import CoreLean.WilsonLoop.Core.UnitAverageBondBridge
 public import CoreLean.WilsonLoop.Core.UnitAverageBridge
