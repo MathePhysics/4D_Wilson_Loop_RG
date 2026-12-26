@@ -52,14 +52,14 @@ theorem Convex.norm_image_sub_le_of_norm_hasFDerivWithin_le_sum {ι : Type*} {t 
   simpa [g] using norm_image_sub_le_of_norm_deriv_le_segment_01' hD hbound
 
 /-- **The mean value inequality one coordinate at a time**: on a convex set `s` of functions
-`ι → E'` containing `0` and `B`, if `f` has the derivative `f'` and its derivative in the direction
-of the coordinate `i` of `B` is at most `C i`, `‖f' z (Pi.single i (B i))‖ ≤ C i`, then
-`‖f B - f 0‖ ≤ Σ_i C i`. -/
-theorem Convex.norm_image_sub_zero_le_sum_of_single {ι E' : Type*} [Fintype ι] [DecidableEq ι]
-    [NormedAddCommGroup E'] [NormedSpace ℝ E'] [NormedSpace 𝕜 E'] {f : (ι → E') → G}
-    {f' : (ι → E') → (ι → E') →L[𝕜] G} {s : Set (ι → E')} {B : ι → E'} {C : ι → ℝ}
-    (hf : ∀ z ∈ s, HasFDerivWithinAt f (f' z) s z) (hs : Convex ℝ s) (h0 : 0 ∈ s) (hB : B ∈ s)
-    (bound : ∀ z ∈ s, ∀ i, ‖f' z (Pi.single i (B i))‖ ≤ C i) :
-    ‖f B - f 0‖ ≤ ∑ i, C i :=
-  hs.norm_image_sub_le_of_norm_hasFDerivWithin_le_sum hf h0 hB
-    (by rw [sub_zero]; exact Finset.univ_sum_single B) fun z hz i _ ↦ bound z hz i
+`ι → E'` containing `x` and `y`, if `f` has the derivative `f'` and its derivative in the direction
+of the coordinate `i` of `y - x` is at most `C i`, `‖f' z (Pi.single i (y i - x i))‖ ≤ C i`, then
+`‖f y - f x‖ ≤ Σ_i C i`. -/
+theorem Convex.norm_image_sub_le_of_norm_hasFDerivWithin_single_le {ι E' : Type*} [Fintype ι]
+    [DecidableEq ι] [NormedAddCommGroup E'] [NormedSpace ℝ E'] [NormedSpace 𝕜 E']
+    {f : (ι → E') → G} {f' : (ι → E') → (ι → E') →L[𝕜] G} {s : Set (ι → E')} {x y : ι → E'}
+    {C : ι → ℝ} (hf : ∀ z ∈ s, HasFDerivWithinAt f (f' z) s z) (hs : Convex ℝ s) (xs : x ∈ s)
+    (ys : y ∈ s) (bound : ∀ z ∈ s, ∀ i, ‖f' z (Pi.single i (y i - x i))‖ ≤ C i) :
+    ‖f y - f x‖ ≤ ∑ i, C i :=
+  hs.norm_image_sub_le_of_norm_hasFDerivWithin_le_sum hf xs ys (Finset.univ_sum_single (y - x))
+    fun z hz i _ ↦ bound z hz i
