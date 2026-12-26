@@ -5,11 +5,10 @@ public import CoreLean.WilsonLoop.Core.BlochNormalisationTranslation
 public import CoreLean.WilsonLoop.Core.BlochVertexFamilyLinear
 public import CoreLean.WilsonLoop.Core.LevelBlockFormSymbol
 public import CoreLean.WilsonLoop.Core.LevelBlockFormVertices
+public import CoreLean.WilsonLoop.Core.LevelCurrentTermVertices
 public import CoreLean.WilsonLoop.Core.LevelFormOperatorsAnalytic
 public import CoreLean.WilsonLoop.Core.LevelGaugeFormStencil
 public import CoreLean.WilsonLoop.Core.LevelGaugeFormSymbol
-public import CoreLean.WilsonLoop.Core.StencilBlochVertices
-public import CoreLean.WilsonLoop.Core.TowerChartAffine
 public import CoreLean.WilsonLoop.Core.TranslatedDataOperators
 public import CoreLean.WilsonLoop.Core.UnitDataTranslate
 
@@ -79,10 +78,6 @@ bonds):
 * `ZeroCouplingSetting.eventually_isLevelBlochForm_unitFormBlock`, `_unitFormCurrent`,
   `isLevelBlochForm_unitFormGauge`, `eventually_isLevelBlochForm_unitFormSum`, `_unitForm`: the
   three terms, `β` and `Δ`.
-
-## The gaps (sorried)
-
-* The symbols of the vertices of the second term (`unitFormCurrent`).
 
 ## References
 
@@ -517,22 +512,18 @@ theorem eventually_hasLevelFormVertexSymbols_unitFormBlock [ConnectedSpace G.car
     ⟨s.adjoint 𝔤ᵣ 𝔤ᵣ 𝔤ᵣ, hs.adjoint.hasBlochVertexSymbols.add_const (fun _ _ ↦ -1)⟩
 
 /-- **The symbols of the vertices of the second term** (Supplement `S-sec:symbols`, "Symbols",
-`S-eq:vertex-symbols`; Core `eq:unit-form`).
-
-**Sorried.**  The planned proof: the polar form of `C̃^{(2)}`, the map `h` and the current `𝐉` are
-local in the configuration, decimated bond-local stencils read in the affine charts of the tower
-(`towerBondChart_isAffineIntOver`,
-`hasStencilBlochVertexSymbolsAlong_of_isDecimatedBondLocalStencil`), and `H₁` is an operator of
-the old sequence built from the inverse `G₁` as in the first term; the composites follow the
-Leibniz rule (`IsBlochVertexFamilyAlong.comp`). -/
+`S-eq:vertex-symbols`; Core `eq:unit-form`): near the trivial field its operator is
+`levelCurrentTermAt` at `H₁(V)` and `J(V)` (`eventually_levelReFormOperatorAt_unitFormCurrent`), so
+they are those of `eventually_exists_isBlochFibreFamilyAlong_bareLevelCurrentTerm`. -/
 theorem eventually_hasLevelFormVertexSymbols_unitFormCurrent [ConnectedSpace G.carrier] :
     ∀ᶠ P in regime G L,
       P.HasLevelFormVertexSymbols (unitFormCurrent G.lieInput_of_compactSpace) := by
-  have _ := @towerBondChart_isAffineIntOver
-  have _ := @hasStencilBlochVertexSymbolsAlong_of_isDecimatedBondLocalStencil.{0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0}
-  have _ := @IsBlochVertexFamilyAlong.comp.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
-  sorry
+  filter_upwards [eventually_exists_isBlochFibreFamilyAlong_bareLevelCurrentTerm,
+    eventually_levelReFormOperatorAt_unitFormCurrent] with P h he
+  exact .of_eventuallyEq (fun n j m ↦ (he n m j j.is_le).mono fun _ hz ↦
+    congrArg LinearMap.toContinuousLinearMap hz) fun n j ↦
+      let ⟨s, hs⟩ := h n j j.is_le
+      ⟨s, hs.isBlochVertexFamilyAlong.hasBlochVertexSymbols⟩
 
 /-- **The symbols of the vertices of the gauge-fixing term** (Supplement `S-sec:symbols`,
 "Symbols", `S-eq:vertex-symbols`; Core `eq:unit-gauge-fixing`), for every setting: `𝐆^{(2)}` is a

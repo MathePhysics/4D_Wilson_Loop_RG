@@ -1001,6 +1001,8 @@ public import CoreLean.WilsonLoop.Core.LevelCovarianceVertexFamilies
 public import CoreLean.WilsonLoop.Core.LevelCubeSystem
 public import CoreLean.WilsonLoop.Core.LevelCurrentCovariance
 public import CoreLean.WilsonLoop.Core.LevelCurrentFibreSymbol
+public import CoreLean.WilsonLoop.Core.LevelCurrentTerm
+public import CoreLean.WilsonLoop.Core.LevelCurrentTermVertices
 public import CoreLean.WilsonLoop.Core.LevelCurrents
 public import CoreLean.WilsonLoop.Core.LevelDelta2Current
 public import CoreLean.WilsonLoop.Core.LevelDelta2Vertices
@@ -1024,6 +1026,7 @@ public import CoreLean.WilsonLoop.Core.LevelFormOperatorsAnalytic
 public import CoreLean.WilsonLoop.Core.LevelFunctionDilation
 public import CoreLean.WilsonLoop.Core.LevelFunctionalClosedForm
 public import CoreLean.WilsonLoop.Core.LevelFunctionalIsometry
+public import CoreLean.WilsonLoop.Core.LevelG1Minimiser
 public import CoreLean.WilsonLoop.Core.LevelGammaMatrixElements
 public import CoreLean.WilsonLoop.Core.LevelGammaOneSymbol
 public import CoreLean.WilsonLoop.Core.LevelGaugeAverage
