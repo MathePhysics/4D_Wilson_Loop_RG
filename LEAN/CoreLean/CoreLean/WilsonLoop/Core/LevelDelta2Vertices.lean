@@ -6,6 +6,7 @@ public import CoreLean.WilsonLoop.Core.FibreSymbolPointwise
 public import CoreLean.WilsonLoop.Core.LandauMap
 public import CoreLean.WilsonLoop.Core.LevelDelta2Current
 public import CoreLean.WilsonLoop.Core.LevelFineReading
+public import CoreLean.WilsonLoop.Core.LevelMinimiserVertices
 public import CoreLean.WilsonLoop.Core.LevelSecondOrderVertices
 public import CoreLean.WilsonLoop.Core.TowerCurvatureSymbol
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.EquivariantApply
@@ -29,7 +30,8 @@ level.  At `V = e^{iz}` this is the family of the pairs `(z, Rᵀ w(z))` of
   (`HasBlochSymbol₂Along.clm_apply`), which needs the vertices of `A` at every pair of labels.
 
 These come from the vertices of `H(V)` at every pair of labels (Supplement
-`S-prop:current-terms`(d), "Regular factors"), which are stated here and left open.
+`S-prop:current-terms`(d), "Regular factors"), those of a constrained minimiser of `G_π⁻¹`
+(`HasFineBondBlochFibres.exists_isBlochFibreFamilyAlong_constrainedMinimiser`).
 
 The same vertices have symbols at every pair of labels: the field `H(V)ᵀ J(V)` is a map of the
 fields with symbols at every pair of labels
@@ -48,7 +50,7 @@ families are the ones the inverse of the fine Green operator needs (`Core/LevelG
 ## Main statements
 
 * `ZeroCouplingSetting.eventually_exists_isBlochVertexFamilyOn_bareLevelMinimiserAt`: the vertices
-  of `H(V)` at every pair of labels.  **Sorried.**
+  of `H(V)` at every pair of labels.
 * `ZeroCouplingSetting.bareMapFamily_levelDelta2At`: `Δ^{(2)} = S(V, w) + S(V, w)ᵀ` along `Φ`.
 * `ZeroCouplingSetting.exists_hasFibreSymbol_fderiv_levelDelta2PairField`,
   `ZeroCouplingSetting.exists_hasBlochSymbol₂Along_levelDelta2PairField`: the symbols of the first
@@ -108,7 +110,10 @@ invertible at every momentum (`Δ'_π(1) = 0`, as `J(1) = 0`).
 `S-prop:current-terms`(d) lists `H` and `∂H(1)[A₁]` among the regular factors, and
 `S-lem:top-taylor`(ii) gives `H` holomorphic along `U(τ)`, with kernel bounds on the coefficients
 of order `≤ 2`.  The vertices in every Bloch direction and of order `2` asked for here go beyond the
-list in (d) by the same holomorphy argument.  **Sorried.** -/
+list in (d) by the same holomorphy argument.  Here `H` is the constrained minimiser of `G_π⁻¹`,
+whose vertices have symbols at every pair of labels and which is the Landau operator at `V = 1`
+(`eventually_hasFineBondBlochFibres_bareLevelGpiInverse`,
+`HasFineBondBlochFibres.exists_isBlochFibreFamilyAlong_constrainedMinimiser`). -/
 theorem eventually_exists_isBlochVertexFamilyOn_bareLevelMinimiserAt [ConnectedSpace G.carrier] :
     ∀ᶠ P in regime G L, ∀ n j : ℕ, ∀ hj : j ≤ n,
       ∃ s : BlochVertexSymbols (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - 0)))) 𝔤ᶜ
@@ -123,7 +128,9 @@ theorem eventually_exists_isBlochVertexFamilyOn_bareLevelMinimiserAt [ConnectedS
           (fun m ↦ P.towerFieldRep n m 0) (fun m ↦ P.levelFineBondRep n m j)
           (fun m ↦ P.levelBondRep n m (.id _) 0)
           (fun m _ ↦ bareMapFamily h𝔤 (P.levelMinimiserAt n m j hj)) s := by
-  sorry
+  filter_upwards [eventually_hasFineBondBlochFibres_bareLevelGpiInverse] with P h n j hj
+  exact (h n j hj).exists_isBlochFibreFamilyAlong_constrainedMinimiser hj fun m ↦
+    P.levelGpiInverseAt_one n m j hj
 
 /-- The current `J(V)` of the fine lattice at its spacing `a₀`, at `V = e^{iz}`, is `a₀⁻³` times the
 current at the spacing `1` (Core `eq:current`, `current_mul_spacing`). -/

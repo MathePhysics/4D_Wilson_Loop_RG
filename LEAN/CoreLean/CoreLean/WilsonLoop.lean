@@ -436,6 +436,7 @@ public import CoreLean.WilsonLoop.Core.ConstituentPot
 public import CoreLean.WilsonLoop.Core.ConstituentPotHolo
 public import CoreLean.WilsonLoop.Core.ConstituentPotTransform
 public import CoreLean.WilsonLoop.Core.ConstituentPotentials
+public import CoreLean.WilsonLoop.Core.ConstrainedMinimiserVertices
 public import CoreLean.WilsonLoop.Core.ConstraintJacobian
 public import CoreLean.WilsonLoop.Core.ConstraintLocality
 public import CoreLean.WilsonLoop.Core.ConstructionPairKinds
@@ -1067,6 +1068,7 @@ public import CoreLean.WilsonLoop.Core.LevelMinimalOrbit
 public import CoreLean.WilsonLoop.Core.LevelMinimiserData
 public import CoreLean.WilsonLoop.Core.LevelMinimiserMatrixElements
 public import CoreLean.WilsonLoop.Core.LevelMinimiserOne
+public import CoreLean.WilsonLoop.Core.LevelMinimiserVertices
 public import CoreLean.WilsonLoop.Core.LevelNormalisationCovariance
 public import CoreLean.WilsonLoop.Core.LevelNormalisationFibreIntegrand
 public import CoreLean.WilsonLoop.Core.LevelNormalisationStep
