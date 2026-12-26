@@ -524,9 +524,9 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   -- lem:old-region-configuration: the configurations of a term in the old region
   -- (eq:old-region-field), and the action there (eq:old-region-action)
   have _ := @MinimiserConstants.IsMinimalOrbit.exists_oldRegionAction
-  -- at numbers of prop:comparison with the rate of thm:background-field, for all numbers of
-  -- thm:minimiser at once (the Core's single rate δ₂)
-  have _ := @exists_isTorusBackgroundField_comparesAt
+  -- numbers of lem:old-tests and prop:comparison at the rate of thm:background-field, for all
+  -- numbers of thm:minimiser at once (the Core's single rate δ₂; for lem:join-plaquettes)
+  have _ := @exists_isTorusBackgroundField_exists_isOldTestsConstants
   -- the terms which a treated component leaves behind are holomorphic functions of the pair
   -- (`prop:r-local-terms`(ii), and with it the analyticity of the new terms in `thm:r-operation`):
   -- the logarithm of the denominator of a box extends to the averages of the pairs

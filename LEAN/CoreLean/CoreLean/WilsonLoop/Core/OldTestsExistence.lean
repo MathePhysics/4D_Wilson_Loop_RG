@@ -40,7 +40,10 @@ the choice of `c₈` in its proof (`MinimiserConstants.IsC₈Choice`): `10 B₃ 
   of `c₈`.
 * `CoreLean.WilsonLoop.exists_isTorusBackgroundField_isOldTestsConstants`: the numbers of the lemma
   at the rate `δ₂` of numbers of `thm:background-field`, for all numbers `K` of `thm:minimiser` at
-  once; `IsMinimalOrbit.eventually_isOldTestsConstants_of_comparesAt`,
+  once; `exists_isTorusBackgroundField_exists_isOldTestsConstants`: numbers of the lemma with that
+  rate; `exists_forall_isOldTestsConstants`: a rate `δ_c` at or below which all small numbers are
+  numbers of the lemma, for all `K` at once;
+  `IsMinimalOrbit.eventually_isOldTestsConstants_of_comparesAt`,
   `IsMinimalOrbit.eventually_isOldTestsConstants`, `IsMinimalOrbit.exists_isOldTestsConstants`: the
   numbers of the lemma, with this choice.
 
@@ -257,20 +260,57 @@ theorem exists_isTorusBackgroundField_isOldTestsConstants [ConnectedSpace G.carr
     exists_isTorusBackgroundField_comparesAt hG L hr hβd hβd' hδMax
   exact ⟨Kd, Mc, hδ, hKd, fun K hK ↦ hQδ ▸ hK.eventually_isOldTestsConstants_of_comparesAt (hQ K)⟩
 
+variable (L) in
+/-- **The numbers of `lem:old-tests` at the rate of `thm:background-field`, given numbers**
+(Core, `lem:old-tests` with the rate `δ₂` of `thm:background-field`): for a compact connected
+group, `β_d ∈ (0, 1)` and `δ_max > 0`, there are numbers `Kd` of `thm:background-field` with a
+rate `δ₂ ≤ δ_max` and a block size `M'_c` for which the theorem holds on the torus, such that for
+all numbers `K` at which `thm:minimiser` holds and every large block size `M_c = L^{eMc}` there
+are numbers `O` of the lemma (`MinimiserConstants.IsOldTestsConstants`) with the rate `δ₂` of
+`Kd`.  It is `exists_isTorusBackgroundField_isOldTestsConstants` at the numbers
+`OldTestsConstants.exists_δ₂_eq_of_atSmall`. -/
+theorem exists_isTorusBackgroundField_exists_isOldTestsConstants [ConnectedSpace G.carrier]
+    (hr : G.IsLogRadius r) (hG : G.LieInput) {βd δMax : ℝ} (hβd : 0 < βd) (hβd' : βd < 1)
+    (hδMax : 0 < δMax) :
+    ∃ (Kd : BackgroundFieldNumbers) (Mc : ℕ), Kd.δ₂ ≤ δMax ∧
+      Kd.IsTorusBackgroundField hG L ((1 + βd) / 2) Mc ∧
+      ∀ K : MinimiserConstants G r L, K.IsMinimalOrbit hr hG → ∃ eMc₀ : ℕ, ∀ eMc, eMc₀ ≤ eMc →
+        ∃ O : OldTestsConstants, O.δ₂ = Kd.δ₂ ∧ K.IsOldTestsConstants hr hG eMc O := by
+  obtain ⟨Kd, Mc, hδ, hKd, h⟩ :=
+    exists_isTorusBackgroundField_isOldTestsConstants L hr hG hβd hβd' hδMax
+  exact ⟨Kd, Mc, hδ, hKd, fun K hK ↦ eventually_atTop.1 ((h K hK).mono fun _ h ↦
+    OldTestsConstants.exists_δ₂_eq_of_atSmall Kd.δ₂_pos h)⟩
+
+variable (L) in
+/-- **A rate of `lem:old-tests` for all numbers of `thm:minimiser`** (Core, `lem:old-tests`, whose
+rate is that of `prop:comparison`): for a compact connected group there is a rate `δ_c > 0` such
+that for all numbers `K` at which `thm:minimiser` holds and every large block size
+`M_c = L^{eMc}`, all small numbers `O` with a rate at most `δ_c` are numbers of the lemma
+(`MinimiserConstants.IsOldTestsConstants`).  A caller with a rate `δ` of its own takes numbers at
+the rate `min(δ, δ_c)` (`OldTestsConstants.exists_δ₂_eq_of_atSmall`).  The rate `δ_c` is that of
+numbers of `prop:comparison` for all `K` at once (`exists_comparesAt_δ₂_eq`). -/
+theorem exists_forall_isOldTestsConstants [ConnectedSpace G.carrier] (hr : G.IsLogRadius r)
+    (hG : G.LieInput) :
+    ∃ δc > (0 : ℝ), ∀ K : MinimiserConstants G r L, K.IsMinimalOrbit hr hG →
+      ∀ᶠ eMc : ℕ in atTop, ∀ᶠ O in OldTestsConstants.atSmall, O.δ₂ ≤ δc →
+        K.IsOldTestsConstants hr hG eMc O := by
+  obtain ⟨δc, hδc, h⟩ := exists_comparesAt_δ₂_eq (L := L) hG hr
+  obtain ⟨Q, hQδ, hQ⟩ := h δc hδc le_rfl
+  exact ⟨δc, hδc, fun K hK ↦ hQδ ▸ hK.eventually_isOldTestsConstants_of_comparesAt (hQ K)⟩
+
 namespace MinimiserConstants
 
 variable {K : MinimiserConstants G r L} {hr : G.IsLogRadius r} {hG : G.LieInput}
 
 /-- **The numbers of `lem:old-tests` with the Core's choice of `c₈`** (Core): for every large block
 size `M_c = L^{eMc}`, all small numbers `O` are numbers of the lemma
-(`MinimiserConstants.IsOldTestsConstants`): those at the rate of numbers of `thm:background-field`
-(`exists_isTorusBackgroundField_isOldTestsConstants`). -/
+(`MinimiserConstants.IsOldTestsConstants`): those with a rate at most that of numbers of
+`prop:comparison` for all `K` (`exists_forall_isOldTestsConstants`). -/
 theorem IsMinimalOrbit.eventually_isOldTestsConstants [ConnectedSpace G.carrier]
     (hK : K.IsMinimalOrbit hr hG) :
     ∀ᶠ eMc : ℕ in atTop, ∀ᶠ O : OldTestsConstants in atBot, K.IsOldTestsConstants hr hG eMc O := by
-  obtain ⟨Kd, -, -, -, h⟩ := exists_isTorusBackgroundField_isOldTestsConstants L hr hG
-    (βd := 1 / 2) (by norm_num) (by norm_num) one_pos
-  exact (h K hK).mono fun _ h ↦ OldTestsConstants.eventually_atBot_of_atSmall Kd.δ₂_pos h
+  obtain ⟨δc, hδc, h⟩ := exists_forall_isOldTestsConstants L hr hG
+  exact (h K hK).mono fun _ h ↦ OldTestsConstants.eventually_atBot_of_atSmall hδc h
 
 /-- **The numbers of `lem:old-tests` exist, with the Core's choice of `c₈`** (Core, `lem:old-tests`
 and the choice of `c₈` in its proof): for a compact connected group `G` and numbers `K` at which
@@ -279,12 +319,16 @@ the lemma (`MinimiserConstants.IsOldTestsConstants`): the conclusion of the lemm
 is so small that `10 B₃ L² c₈ ≤ a^v_1` and `3 L² c₈ ≤ a_∘`, for the threshold `a_∘` of numbers of
 `lem:localised-background`, below which the localised data of the steps are regular
 (`IsLocalisedBackgroundConstants.mixedDataRegular`).  All small numbers are such numbers
-(`eventually_isOldTestsConstants`). -/
+(`eventually_isOldTestsConstants`), among them numbers at the rate of numbers of
+`thm:background-field` (`exists_isTorusBackgroundField_exists_isOldTestsConstants`). -/
 theorem IsMinimalOrbit.exists_isOldTestsConstants [ConnectedSpace G.carrier]
     (hK : K.IsMinimalOrbit hr hG) :
     ∃ eMc₀ : ℕ, ∀ eMc : ℕ, eMc₀ ≤ eMc →
-      ∃ O : OldTestsConstants, K.IsOldTestsConstants hr hG eMc O :=
-  eventually_atTop.1 (hK.eventually_isOldTestsConstants.mono fun _ h ↦ h.exists)
+      ∃ O : OldTestsConstants, K.IsOldTestsConstants hr hG eMc O := by
+  obtain ⟨_, _, -, -, h⟩ := exists_isTorusBackgroundField_exists_isOldTestsConstants L hr hG
+    (βd := 1 / 2) (by norm_num) (by norm_num) one_pos
+  obtain ⟨eMc₀, h⟩ := h K hK
+  exact ⟨eMc₀, fun eMc he ↦ (h eMc he).imp fun _ ↦ And.right⟩
 
 end MinimiserConstants
 
