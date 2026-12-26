@@ -56,11 +56,15 @@ The proposition itself, the existence of such a field in the setting of a step, 
   `a_j ‖𝓗(B')(x)‖ + a_j² ‖(∇_U 𝓗(B'))(x)‖ ≤ B₆ Σ_{c'} ‖B'(c')‖ e^{-δ d(y, c'_-)}`,
   the form which is stated.  The layers, the blocks and the weighted distance are those of the old
   sequence, whose functions `𝓗` is made of.
-* **What is not stated.**  The expansion `eq:action-fluctuation` of the action in `𝔟` and its last
-  statement (the term `⟨H₁𝔟, J(U_{n+1})⟩` vanishes to the second order in `B` along the
-  coordinates of the fluctuation) need the operators `H₁`, `Δ'_π`, `Δ^{(2)}_π`, `𝒜₁` of the old
-  sequence, which our sequences do not have.  The users of the expansion read it through the
-  remainder of the fluctuation (`DomainSeq.isBigO_stepActionRemainder_one`).
+* **The expansion.**  The expansion `eq:action-fluctuation` of the action in `𝔟`, at the base
+  `U_{n+1}` of the mean rule, is stated for every field of the moves in
+  `Core/ActionFluctuationExpansion.lean` (`DomainSeq.exists_action_expMul_moveField_expansion`),
+  with the operators `H₁`, `(QG₁Q^*)⁻¹` of the model of the old sequence; with the first identity
+  (`IsStepMoveField.action_orderBackground_eq`) it gives the expansion of the moved action
+  (`DomainSeq.exists_stepMovedAction_expansion`).  Its last statement, that `⟨H₁𝔟, J(U_{n+1})⟩`
+  vanishes to the second order along the coordinates of the fluctuation, is not stated: the proof
+  of `lem:remainder-local`(i) reads the part of the first order off the local minimum
+  (`DomainSeq.IsSmallStepData.fderiv_stepActionChange_zero`).
 * **The constants.**  `M_c`, `B₆` and `δ` depend on `L` and `G` only, as in the Core; the radius
   `a₈` of the moves and the bound `ε₀` on the regularity of the data depend also on the numbers of
   `thm:minimiser`.  The Core takes `a₈` from `eq:coordinates-constant`.

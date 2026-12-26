@@ -33,6 +33,8 @@ the part `𝐏_g` of the remainder of the fluctuation (`DomainSeq.stepActionRema
 
 ## Main definitions
 
+* `DomainSeq.stepFineMove`: a function on `𝖻(𝒪)` as a move of the field of the layer `n`, zero
+  off `𝖻(𝒪)`.
 * `DomainSeq.stepMove`: the move `B'(gA)` of the field of the layer `n`, on the bonds of
   `T^{(n)}`.
 * `DomainSeq.stepActionChange`: `E(g; A)`.
@@ -92,6 +94,68 @@ open _root_.CoreLean.GaugeGroup
 
 namespace DomainSeq
 
+/-! ### The moves carried by `𝖻(𝒪)` -/
+
+section FineMove
+
+variable {G : GaugeGroup N} {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ}
+  (D : DomainSeq S e he R) (hG : G.LieInput) (n : ℕ) (hn : n + 1 ≤ S.k)
+
+/-- **A bond of `𝖻'` as a bond of `T^{(n)}`**: the bonds `𝖻'` of the coordinates of the step
+(`fine`) are bonds of the unit lattice `T^{(n+1)}_{L^{-1}}`, of side `L · cellNum (n + 1)`, which
+is `T^{(n)}` (`Scales.L_mul_cellNum_succ`). -/
+def stepFineBond (b : (D.stepCoordinateSets n hn).fine) : Fin 4 × Site (S.cellNum n) :=
+  ((b : Fin 4 × Site (S.L * S.cellNum (n + 1))).1,
+    (b : Fin 4 × Site (S.L * S.cellNum (n + 1))).2.cast (S.L_mul_cellNum_succ (by omega)))
+
+theorem stepFineBond_injective : Function.Injective (D.stepFineBond n hn) := by
+  rintro ⟨⟨μ, x⟩, hx⟩ ⟨⟨ν, y⟩, hy⟩ h
+  simp only [stepFineBond, Prod.mk.injEq, Site.cast_inj] at h
+  obtain ⟨rfl, rfl⟩ := h
+  rfl
+
+/-- A bond of `T^{(n)}` is a bond of `𝖻'` exactly when its cast to `T^{(n+1)}_{L^{-1}}` is in
+`𝖻'`. -/
+theorem exists_stepFineBond_eq_iff (b : Fin 4 × Site (S.cellNum n)) :
+    (∃ c, D.stepFineBond n hn c = b) ↔
+      (b.1, b.2.cast (S.L_mul_cellNum_succ (by omega)).symm) ∈
+        (D.stepCoordinateSets n hn).fine := by
+  constructor
+  · rintro ⟨⟨⟨μ, x⟩, hx⟩, rfl⟩
+    simpa [stepFineBond, Site.cast_cast] using hx
+  · intro h
+    exact ⟨⟨_, h⟩, by simp [stepFineBond, Site.cast_cast]⟩
+
+/-- **A function on `𝖻(𝒪)` as a move of the field of the layer `n`** (Core,
+`prop:action-fluctuation`: "`V_n = e^{iB'}V^{(n)}` on `𝖻(𝒪)` and `V_n = V^{(n)}` on the other bonds
+of `T^{(n)}`"): the function `Y` on the bonds `𝖻'` of the coordinates of the step, extended by `0`
+along `stepFineBond` (`Function.ExtendByZero.linearMap`). -/
+def stepFineMove :
+    ((D.stepCoordinateSets n hn).fine → LieSpace hG) →ₗ[ℝ]
+      (Fin 4 × Site (S.cellNum n) → LieSpace hG) :=
+  Function.ExtendByZero.linearMap ℝ (LieSpace hG) (D.stepFineBond n hn)
+
+@[simp]
+theorem stepFineMove_apply_stepFineBond (Y : (D.stepCoordinateSets n hn).fine → LieSpace hG)
+    (c : (D.stepCoordinateSets n hn).fine) :
+    D.stepFineMove hG n hn Y (D.stepFineBond n hn c) = Y c :=
+  (D.stepFineBond_injective n hn).extend_apply _ _ c
+
+theorem stepFineMove_apply (Y : (D.stepCoordinateSets n hn).fine → LieSpace hG)
+    (b : Fin 4 × Site (S.cellNum n)) :
+    D.stepFineMove hG n hn Y b =
+      if h : (b.1, b.2.cast (S.L_mul_cellNum_succ (by omega)).symm) ∈
+        (D.stepCoordinateSets n hn).fine then Y ⟨_, h⟩ else 0 := by
+  split_ifs with h
+  · obtain ⟨c, rfl⟩ := (D.exists_stepFineBond_eq_iff n hn b).2 h
+    rw [stepFineMove_apply_stepFineBond]
+    congr 1
+    ext : 1
+    simp [stepFineBond, Site.cast_cast]
+  · exact Function.extend_apply' _ _ _ (mt (D.exists_stepFineBond_eq_iff n hn b).1 h)
+
+end FineMove
+
 /-! ### The moves of the field of the layer `n` -/
 
 section Moves
@@ -103,14 +167,10 @@ variable {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} (hr : G.IsLogRadi
 
 /-- **The move `B'(gA)` of the coordinates on the bonds of `T^{(n)}`** (Core,
 `eq:fluctuation-coordinates`): the function `B'_W(gA)` of `thm:fluctuation-coordinates`
-(`linearisedField`) on the bonds `𝖻'` of the step, read on `T^{(n)}` through
-`L · cellNum (n + 1) = cellNum n`, and `0` on the other bonds. -/
+(`linearisedField`) on the bonds `𝖻'` of the step, moved to `T^{(n)}` (`stepFineMove`). -/
 def stepMove (g : ℝ) (A : D.StepFluct hG n hn) : Fin 4 × Site (S.cellNum n) → LieSpace hG :=
-  fun b ↦ if h : (b.1, b.2.cast (S.L_mul_cellNum_succ (by omega)).symm) ∈
-      (D.stepCoordinateSets n hn).fine then
-    linearisedField hG r S.L (D.stepCoordinateSets n hn)
-      (D.stepReference hr hG 𝔱 a₀v a₁v n hn V).toConfig (g • A) ⟨_, h⟩
-  else 0
+  D.stepFineMove hG n hn (linearisedField hG r S.L (D.stepCoordinateSets n hn)
+    (D.stepReference hr hG 𝔱 a₀v a₁v n hn V).toConfig (g • A))
 
 /-- **The moved field is `e^{iB'}V^{(n)}`** (Core, `eq:fluctuation-weight`): the field of the
 coordinates (`stepMovedField`) is `e^{iB'(gA)}` (`GField.expChart`, `B'(gA)` the move
@@ -121,7 +181,7 @@ theorem stepMovedField_eq_expChart_mul (g : ℝ) (A : D.StepFluct hG n hn) :
         evaluationField hr D univ hG 𝔱 a₀v a₁v n hn V := by
   funext μ x
   rw [stepMovedField, GField.cast_apply_eq, Pi.mul_apply, Pi.mul_apply, GField.expChart_apply,
-    stepMove]
+    stepMove, stepFineMove_apply]
   by_cases h : (μ, x.cast (S.L_mul_cellNum_succ (by omega)).symm) ∈
       (D.stepCoordinateSets n hn).fine
   · rw [GField.glue_of_mem h, dite_eq_left h, fluctCoord_apply, stepReference, GField.cast_apply_eq,
@@ -198,9 +258,7 @@ theorem stepMove_zero
     D.stepMove hr hG 𝔱 a₀v a₁v n hn V g 0 = 0 := by
   have h0 := hS.isCoordinateSetting.linearisedForm_zero (hG := hG) hr S.odd_L
     (by have := S.three_le_cellNum_succ hn; omega)
-  funext b
-  simp only [stepMove, smul_zero, linearisedField, h0]
-  split_ifs <;> simp
+  simp only [stepMove, smul_zero, linearisedField_eq_lieRestrict, h0, map_zero]
 
 /-- **The moved field at `A = 0` is `V^{(n)}`** (`stepMove_zero`). -/
 theorem stepMovedField_zero

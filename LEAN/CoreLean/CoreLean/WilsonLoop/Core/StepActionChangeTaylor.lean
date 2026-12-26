@@ -279,7 +279,7 @@ theorem exists_fderiv_fderiv_stepActionChange_one_zero [ConnectedSpace G.carrier
   refine ⟨min ε₁' ε₂, lt_min hε₁' hε₂, fun {S} hSL {e he R} _ {D n} hn {V ε₁} hset hold hε A ↦ ?_⟩
   set 𝔱 := TransportRule.mean S hr hG
   obtain ⟨hΨ, hΨ₁, hΨ₂⟩ := h₁ hSL hn (hset.mono_blockSize (le_max_left _ _)) hold
-    (hε.trans (min_le_left _ _)) 𝔱
+    (hε.trans (min_le_left _ _))
   have h := hsmall hSL hn hset (hSL.trans_le (le_max_right _ _)) hold
     (hε.trans (min_le_right _ _)) 𝔱
   -- `E(1; A) = A(U_n(e^{iB'(A)}V^{(n)})) - A(U_{n+1}) + 𝐆`, with the move `B'(A) = λ A` on `𝖻(𝒪)`

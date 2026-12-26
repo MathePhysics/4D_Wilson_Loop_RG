@@ -18,26 +18,30 @@ action of the minimal configuration `U_n(V_n)` of the old sequence in the constr
 the background `RD^*H₁ = 0`, and `eq:unit-first-term` writes the quadratic term as
 `½ ⟨𝔟, ((QG₁Q^*)⁻¹ - 𝖺) 𝔟⟩`, the first term of the form of the unit lattice (`unitFormBlock`).
 
-This file states the expansion (`exists_stepMovedAction_expansion`, not proved here) and reads
-off the derivatives of the first and the second order of the action at `B' = 0`, the inputs of the
-proof of `lem:remainder-local`(i).
+`prop:action-fluctuation` has two identities: the minimal configuration of the old sequence for
+the moved data has the action of `e^{ia₀𝓗(𝔟)}U_{n+1}`, `𝓗` the field of the moves
+(`IsStepMoveField.action_orderBackground_eq`, with `exists_isStepMoveField`,
+`Core/ActionFluctuation.lean`), and this action has the expansion above.  This file states the
+second identity, for every field of the moves (`exists_action_expMul_moveField_expansion`, not
+proved here), derives from the two the expansion of the moved action
+(`exists_stepMovedAction_expansion`), and reads off the derivatives of the first and the second
+order of the action at `B' = 0`, the inputs of the proof of `lem:remainder-local`(i).
 
 ## Main definitions
 
-* `DomainSeq.stepFineMove`: a function on `𝖻(𝒪)` as a move of the field of the layer `n`, zero off
-  `𝖻(𝒪)`.
 * `DomainSeq.stepMovedAction`: `A(U_n(e^{iB'}V^{(n)}))`, the action of the minimal configuration
   of the old sequence for the moved data.
 * `UnitFormData.currentPairing`: the linear form `B ↦ ⟨H₁ B, 𝐉⟩` of a unit lattice.
 
 ## Main statements
 
-* `DomainSeq.stepMove_eq_stepFineMove`, `DomainSeq.stepActionChange_eq_stepMovedAction`: the move
-  of the coordinates is `B'_W(gA)` on `𝖻(𝒪)`, and `E(g; A)` is the moved action at it, less
-  `A(U_{n+1})`, plus the gauge fixing.
+* `DomainSeq.stepActionChange_eq_stepMovedAction`: `E(g; A)` is the moved action at the move
+  `B'_W(gA)` of the coordinates (`stepMove`), less `A(U_{n+1})`, plus the gauge fixing.
 * `UnitFormData.unitFormCurrent_apply_eq_currentPairing`: the second term of the form of the unit
   lattice is `⟨H₁ h C̃^{(2)}(B, B'), 𝐉⟩`.
-* `DomainSeq.exists_stepMovedAction_expansion`: **`eq:action-fluctuation`** (stated, not proved).
+* `DomainSeq.exists_action_expMul_moveField_expansion`: **`eq:action-fluctuation`** for
+  `A(e^{ia₀𝓗(B')}U_{n+1})` (stated, not proved).
+* `DomainSeq.exists_stepMovedAction_expansion`: the expansion of `A(U_n(e^{iB'}V^{(n)}))`.
 * `DomainSeq.exists_stepMovedAction_taylor`: the moved action is of class `C²` at `0`, with the
   derivative `Re ⟨H₁𝔟, J⟩` and the second derivative `Re ⟨𝔟, ((QG₁Q^*)⁻¹ - 𝖺) 𝔟⟩` on the diagonal.
 
@@ -48,11 +52,13 @@ proof of `lem:remainder-local`(i).
   holomorphic function vanishing to the third order.  The quadratic term is written with
   `eq:unit-first-term` and `RD^*H₁ = 0` at the background (`thm:landau-operators`(iv)), the form
   in which `lem:remainder-local`(i) reads it.  The operators are those of upstream's model of the
-  old sequence at the pair `(U_{n+1}, J(U_{n+1}))` (`DomainSeq.stepBackgroundData`), and the
-  statement holds for every transport rule (the axial gauge of `U_{n+1}`).
+  old sequence at the pair `(U_{n+1}, J(U_{n+1}))` (`DomainSeq.stepBackgroundData`).
+* **The rule.**  The Core fixes the mean rule `𝔱 = m` in `sec:fluctuation-field`, and so do the
+  statements here.
 * **Upstream.**  Upstream proves the expansion at one chart of the old sequence, with its own
   operators (`RetainedUnit.action_fluctuation_step_abc`, `prop:action-fluctuation` (a)–(c)); the
-  bridge from it to the statement here is the proof of `exists_stepMovedAction_expansion`.
+  bridge from it to the statement here is the proof of
+  `exists_action_expMul_moveField_expansion`.
 
 ## References
 
@@ -107,51 +113,12 @@ end UnitFormData
 
 namespace DomainSeq
 
-/-! ### The moves carried by `𝖻(𝒪)` -/
-
-section FineMove
-
-variable {G : GaugeGroup N} {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ}
-  (D : DomainSeq S e he R) (hG : G.LieInput) (n : ℕ) (hn : n + 1 ≤ S.k)
-
-/-- **A function on `𝖻(𝒪)` as a move of the field of the layer `n`** (Core,
-`prop:action-fluctuation`: "`V_n = e^{iB'}V^{(n)}` on `𝖻(𝒪)` and `V_n = V^{(n)}` on the other bonds
-of `T^{(n)}`"): the function `Y` on the bonds `𝖻'` of the coordinates of the step (`fine`), read on
-`T^{(n)}` through `L · cellNum (n + 1) = cellNum n`, and `0` on the other bonds. -/
-def stepFineMove :
-    ((D.stepCoordinateSets n hn).fine → LieSpace hG) →ₗ[ℝ]
-      (Fin 4 × Site (S.cellNum n) → LieSpace hG) where
-  toFun Y b := if h : (b.1, b.2.cast (S.L_mul_cellNum_succ (by omega)).symm) ∈
-      (D.stepCoordinateSets n hn).fine then Y ⟨_, h⟩ else 0
-  map_add' Y Y' := by
-    funext b
-    split_ifs <;> simp_all
-  map_smul' a Y := by
-    funext b
-    split_ifs <;> simp_all
-
-theorem stepFineMove_apply (Y : (D.stepCoordinateSets n hn).fine → LieSpace hG)
-    (b : Fin 4 × Site (S.cellNum n)) :
-    D.stepFineMove hG n hn Y b =
-      if h : (b.1, b.2.cast (S.L_mul_cellNum_succ (by omega)).symm) ∈
-        (D.stepCoordinateSets n hn).fine then Y ⟨_, h⟩ else 0 :=
-  rfl
-
-end FineMove
-
 section MovedAction
 
 variable {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} (hr : G.IsLogRadius r)
   {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} (D : DomainSeq S e he R)
   (hG : G.LieInput) (𝔱 : TransportRule G S) (a₀v a₁v : ℝ) (n : ℕ) (hn : n + 1 ≤ S.k)
   (V : Data G S)
-
-/-- **The move of the coordinates is `B'_W(gA)` on `𝖻(𝒪)`** (`stepMove`, `linearisedField`). -/
-theorem stepMove_eq_stepFineMove (g : ℝ) (A : D.StepFluct hG n hn) :
-    D.stepMove hr hG 𝔱 a₀v a₁v n hn V g A =
-      D.stepFineMove hG n hn (linearisedField hG r S.L (D.stepCoordinateSets n hn)
-        (D.stepReference hr hG 𝔱 a₀v a₁v n hn V).toConfig (g • A)) :=
-  rfl
 
 /-- **The action `A(U_n(e^{iB'}V^{(n)}))` of a move on `𝖻(𝒪)`** (Core, `prop:action-fluctuation`):
 the real part of the action of the minimal configuration of the old sequence `Ω_1 ⊃ ⋯ ⊃ Ω_n`, in
@@ -186,20 +153,70 @@ variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier]
 there is a block size `M_c` such that for the logarithm radius `r_G` and the numbers
 `a^v_0, a^v_1 > 0` and `B₃` of `thm:minimiser` there is a bound `ε₀ > 0` on `ε₁` with the following
 property.  In the setting of a step of the order `n` with `ε₁ ≤ ε₀`, in which `thm:minimiser`
-holds for the old sequence, for every transport rule `𝔱` there is a real analytic function `𝖶` of
-the functions `B'` on `𝖻(𝒪)` with values in `𝔤`, `𝖶(B') = O(‖B'‖³)`, such that for `B'` near `0`
+holds for the old sequence, let `𝓗` be a field of the moves (`IsStepMoveField`) at the background
+`U_{n+1}` of the mean rule, on a polydisc of radius `a₈ > 0`.  Then there is a real analytic
+function `𝖶` of the functions `B'` on `𝖻(𝒪)` with values in `𝔤`, `𝖶(B') = O(‖B'‖³)`, such that
+for `B'` near `0`
 
-`A(U_n(e^{iB'}V^{(n)})) = A(U_{n+1}) + Re ⟨H₁𝔟, J(U_{n+1})⟩ + ½ Re ⟨𝔟, ((QG₁Q^*)⁻¹ - 𝖺) 𝔟⟩ + 𝖶(B')`,
+`A(e^{ia₀𝓗(B')}U_{n+1}) = A(U_{n+1}) + Re ⟨H₁𝔟, J(U_{n+1})⟩ + ½ Re ⟨𝔟, ((QG₁Q^*)⁻¹ - 𝖺) 𝔟⟩ + 𝖶(B')`,
 
 `𝔟 = a_n⁻¹ B'` the constraint field on the bonds of the layers (`UnitFormData.embed`), the operators
-and the pairings being those of the old sequence at the pair `(U_{n+1}, J(U_{n+1}))` of the rule
-(`stepBackgroundData`, `UnitFormData.currentPairing`, `unitFormBlock`).
+and the pairings being those of the old sequence at the pair `(U_{n+1}, J(U_{n+1}))`
+(`stepBackgroundData`, `UnitFormData.currentPairing`, `unitFormBlock`); the action is read through
+its real part.
 
-The Core's `𝖶 = ½ ⟨𝒜₁, Γ𝒜₁⟩ + 𝖵_π(𝒜₁ + H₁𝔟)` is holomorphic in `𝔟` and vanishes to the third
-order; its restriction to the real moves is the `𝖶` here.  By `eq:unit-first-term`,
+This is the second identity of `prop:action-fluctuation`; its first identity,
+`A(U_n(V_n)) = A(e^{ia₀𝓗(B')}U_{n+1})`, is `IsStepMoveField.action_orderBackground_eq`, and the
+field `𝓗` is given by `exists_isStepMoveField`; together they give the expansion of the moved
+action (`exists_stepMovedAction_expansion`).  The Core's `𝖶 = ½ ⟨𝒜₁, Γ𝒜₁⟩ + 𝖵_π(𝒜₁ + H₁𝔟)` is
+holomorphic in `𝔟` and vanishes to the third order; its restriction to the real moves is the `𝖶`
+here.  By `eq:unit-first-term`,
 `⟨H₁𝔟, (Δ(U_{n+1}) - Δ'_π - Δ^{(2)}_π) H₁𝔟⟩ = ⟨𝔟, ((QG₁Q^*)⁻¹ - 𝖺) 𝔟⟩ - ⟨RD^*H₁𝔟, RD^*H₁𝔟⟩`,
-and the last term vanishes at the background.  Upstream's `RetainedUnit.action_fluctuation_step_abc`
-is the expansion at one chart of the old sequence with upstream's operators. -/
+and the last term vanishes at the background.  The left side at real `B'` is the action of the
+minimal configuration of the old sequence for the moved data, which does not depend on the choice
+of `𝓗`.  Upstream's `RetainedUnit.action_fluctuation_step_abc` is the expansion at one chart of the
+old sequence with upstream's operators. -/
+theorem exists_action_expMul_moveField_expansion [ConnectedSpace G.carrier] (hG : G.LieInput)
+    {L : ℕ} (hL : 28 ≤ L) :
+    ∃ Mc : ℕ, ∀ {r : ℝ} (hr : G.IsLogRadius r) (a₀v a₁v B₃ : ℝ), 0 < a₀v → 0 < a₁v →
+      ∃ ε₀ > (0 : ℝ),
+      ∀ {S : Scales}, S.L = L → ∀ {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R]
+        {D : DomainSeq S e he R} {n : ℕ} (hn : n + 1 ≤ S.k) {V : Data G S} {ε₁ : ℝ},
+        D.IsStepSetting hr hG a₀v a₁v B₃ Mc n V ε₁ →
+        MinimalOrbit hr (D.truncate n) univ hG a₀v a₁v B₃ → ε₁ ≤ ε₀ →
+        ∀ {a₈ B₆ δ : ℝ} {𝓗}, 0 < a₈ → D.IsStepMoveField hr hG a₀v a₁v n (by omega) V
+          (stepBackgroundField hr D univ hG (TransportRule.mean S hr hG) a₀v a₁v V) a₈ B₆ δ 𝓗 →
+          ∃ W : ((D.stepCoordinateSets n hn).fine → LieSpace hG) → ℝ,
+            AnalyticAt ℝ W 0 ∧ W =O[𝓝 0] (fun Y ↦ ‖Y‖ ^ 3) ∧
+            ∀ᶠ Y in 𝓝 0,
+              (CoreLean.action (CoreLean.expMul (S.spacing 0 : ℂ)
+                  (𝓗 fun c ↦ LieSpace.toLieC hG (D.stepFineMove hG n hn Y c))
+                  (D.stepBackground hr hG (TransportRule.mean S hr hG) a₀v a₁v V))).re =
+                (CoreLean.action
+                    (D.stepBackground hr hG (TransportRule.mean S hr hG) a₀v a₁v V)).re +
+                  ((D.stepBackgroundData hr hG (TransportRule.mean S hr hG) a₀v a₁v n hn
+                    V).currentPairing hG (lieForm hG _ Y)).re +
+                  (unitFormBlock hG
+                    (D.stepBackgroundData hr hG (TransportRule.mean S hr hG) a₀v a₁v n hn V)
+                    (lieForm hG _ Y) (lieForm hG _ Y)).re / 2 +
+                  W Y := by
+  sorry
+
+/-- **The expansion of the moved action** (Core, `prop:action-fluctuation`,
+`eq:action-fluctuation`): for a connected `G` and `L ≥ 28` there is a block size `M_c` such that
+for the logarithm radius `r_G` and the numbers `a^v_0, a^v_1 > 0` and `B₃` of `thm:minimiser`
+there is a bound `ε₀ > 0` on `ε₁` with the following property.  In the setting of a step of the
+order `n` with `ε₁ ≤ ε₀`, in which `thm:minimiser` holds for the old sequence, for the mean rule
+there is a real analytic function `𝖶` of the functions `B'` on `𝖻(𝒪)` with values in `𝔤`,
+`𝖶(B') = O(‖B'‖³)`, such that for `B'` near `0`
+
+`A(U_n(e^{iB'}V^{(n)})) = A(U_{n+1}) + Re ⟨H₁𝔟, J(U_{n+1})⟩ + ½ Re ⟨𝔟, ((QG₁Q^*)⁻¹ - 𝖺) 𝔟⟩ + 𝖶(B')`.
+
+The two identities of `prop:action-fluctuation`: the minimal configuration of the old sequence for
+the moved data has the action of `e^{ia₀𝓗(B')}U_{n+1}` (`exists_isStepMoveField`,
+`IsStepMoveField.action_orderBackground_eq`), whose expansion is
+`exists_action_expMul_moveField_expansion`.  The Core fixes the mean rule in
+`sec:fluctuation-field`. -/
 theorem exists_stepMovedAction_expansion [ConnectedSpace G.carrier] (hG : G.LieInput) {L : ℕ}
     (hL : 28 ≤ L) :
     ∃ Mc : ℕ, ∀ {r : ℝ} (hr : G.IsLogRadius r) (a₀v a₁v B₃ : ℝ), 0 < a₀v → 0 < a₁v →
@@ -208,23 +225,52 @@ theorem exists_stepMovedAction_expansion [ConnectedSpace G.carrier] (hG : G.LieI
         {D : DomainSeq S e he R} {n : ℕ} (hn : n + 1 ≤ S.k) {V : Data G S} {ε₁ : ℝ},
         D.IsStepSetting hr hG a₀v a₁v B₃ Mc n V ε₁ →
         MinimalOrbit hr (D.truncate n) univ hG a₀v a₁v B₃ → ε₁ ≤ ε₀ →
-        ∀ 𝔱 : TransportRule G S,
           ∃ W : ((D.stepCoordinateSets n hn).fine → LieSpace hG) → ℝ,
             AnalyticAt ℝ W 0 ∧ W =O[𝓝 0] (fun Y ↦ ‖Y‖ ^ 3) ∧
-            ∀ᶠ Y in 𝓝 0, D.stepMovedAction hr hG 𝔱 a₀v a₁v n hn V Y =
-              (CoreLean.action (D.stepBackground hr hG 𝔱 a₀v a₁v V)).re +
-                ((D.stepBackgroundData hr hG 𝔱 a₀v a₁v n hn V).currentPairing hG
-                  (lieForm hG _ Y)).re +
-                (unitFormBlock hG (D.stepBackgroundData hr hG 𝔱 a₀v a₁v n hn V)
-                  (lieForm hG _ Y) (lieForm hG _ Y)).re / 2 +
-                W Y := by
-  sorry
+            ∀ᶠ Y in 𝓝 0,
+              D.stepMovedAction hr hG (TransportRule.mean S hr hG) a₀v a₁v n hn V Y =
+                (CoreLean.action
+                    (D.stepBackground hr hG (TransportRule.mean S hr hG) a₀v a₁v V)).re +
+                  ((D.stepBackgroundData hr hG (TransportRule.mean S hr hG) a₀v a₁v n hn
+                    V).currentPairing hG (lieForm hG _ Y)).re +
+                  (unitFormBlock hG
+                    (D.stepBackgroundData hr hG (TransportRule.mean S hr hG) a₀v a₁v n hn V)
+                    (lieForm hG _ Y) (lieForm hG _ Y)).re / 2 +
+                  W Y := by
+  obtain ⟨M₁, B₆, -, δ, -, h₁⟩ := exists_isStepMoveField hG hL
+  obtain ⟨M₂, h₂⟩ := exists_action_expMul_moveField_expansion hG hL
+  refine ⟨max (max M₁ M₂) L, fun {r} hr a₀v a₁v B₃ ha₀ ha₁ ↦ ?_⟩
+  obtain ⟨a₈, ha₈, ε₁', hε₁', h₁⟩ := h₁ hr a₀v a₁v B₃ ha₀ ha₁
+  obtain ⟨ε₂, hε₂, h₂⟩ := h₂ hr a₀v a₁v B₃ ha₀ ha₁
+  refine ⟨min (min ε₁' ε₂) a₁v, lt_min (lt_min hε₁' hε₂) ha₁,
+    fun {S} hSL {e he R} _ {D n} hn {V ε₁} hset hold hε ↦ ?_⟩
+  have hLMc : S.L ≤ max (max M₁ M₂) L := hSL ▸ le_max_right _ _
+  obtain ⟨𝓗, h𝓗⟩ := h₁ hSL hn (hset.mono_blockSize ((le_max_left _ _).trans (le_max_left _ _)))
+    hold (hε.trans ((min_le_left _ _).trans (min_le_left _ _)))
+    (hset.isMinimal_stepBackgroundField hLMc (hε.trans (min_le_right _ _))
+      (TransportRule.mean S hr hG))
+  obtain ⟨W, hWa, hWO, hexp⟩ := h₂ hSL hn
+    (hset.mono_blockSize ((le_max_right _ _).trans (le_max_left _ _))) hold
+    (hε.trans ((min_le_left _ _).trans (min_le_right _ _))) ha₈ h𝓗
+  refine ⟨W, hWa, hWO, ?_⟩
+  -- the real moves near `0` are in the polydisc of `𝓗`
+  have hball : ∀ᶠ Y in 𝓝 (0 : (D.stepCoordinateSets n hn).fine → LieSpace hG),
+      (fun c ↦ LieSpace.toLieC hG (D.stepFineMove hG n hn Y c)) ∈ Metric.ball 0 a₈ := by
+    have hc : Continuous fun Y : (D.stepCoordinateSets n hn).fine → LieSpace hG ↦
+        fun c ↦ LieSpace.toLieC hG (D.stepFineMove hG n hn Y c) :=
+      continuous_pi fun c ↦ (LieSpace.toLieC hG).continuous.comp
+        ((continuous_apply c).comp (D.stepFineMove hG n hn).continuous_of_finiteDimensional)
+    exact hc.continuousAt.preimage_mem_nhds (Metric.isOpen_ball.mem_nhds (by simpa using ha₈))
+  filter_upwards [hexp, hball] with Y hY hYb
+  rw [stepMovedAction,
+    h𝓗.action_orderBackground_eq (hset.two_mul_L_le hLMc) hold (TransportRule.mean S hr hG) hYb]
+  exact hY
 
 /-- **The derivatives of the moved action at `0`** (Core, `eq:action-fluctuation` read at
 `B' = 0`): for a connected `G` and `L ≥ 28` there is a block size `M_c` such that for the logarithm
 radius `r_G` and the numbers `a^v_0, a^v_1 > 0` and `B₃` of `thm:minimiser` there is a bound
 `ε₀ > 0` on `ε₁` with the following property.  In the setting of a step of the order `n` with
-`ε₁ ≤ ε₀`, in which `thm:minimiser` holds for the old sequence, for every rule the action
+`ε₁ ≤ ε₀`, in which `thm:minimiser` holds for the old sequence, for the mean rule the action
 `B' ↦ A(U_n(e^{iB'}V^{(n)}))` of the moves on `𝖻(𝒪)` is of class `C²` at `0`, its derivative is
 `B' ↦ Re ⟨H₁𝔟, J(U_{n+1})⟩` and its second derivative on the diagonal is
 `B' ↦ Re ⟨𝔟, ((QG₁Q^*)⁻¹ - 𝖺) 𝔟⟩`, `𝔟 = a_n⁻¹ B'` (`exists_stepMovedAction_expansion`,
@@ -237,19 +283,22 @@ theorem exists_stepMovedAction_taylor [ConnectedSpace G.carrier] (hG : G.LieInpu
         {D : DomainSeq S e he R} {n : ℕ} (hn : n + 1 ≤ S.k) {V : Data G S} {ε₁ : ℝ},
         D.IsStepSetting hr hG a₀v a₁v B₃ Mc n V ε₁ →
         MinimalOrbit hr (D.truncate n) univ hG a₀v a₁v B₃ → ε₁ ≤ ε₀ →
-        ∀ 𝔱 : TransportRule G S,
-          ContDiffAt ℝ 2 (D.stepMovedAction hr hG 𝔱 a₀v a₁v n hn V) 0 ∧
-          (∀ Y, fderiv ℝ (D.stepMovedAction hr hG 𝔱 a₀v a₁v n hn V) 0 Y =
-            ((D.stepBackgroundData hr hG 𝔱 a₀v a₁v n hn V).currentPairing hG
-              (lieForm hG _ Y)).re) ∧
-          ∀ Y, fderiv ℝ (fderiv ℝ (D.stepMovedAction hr hG 𝔱 a₀v a₁v n hn V)) 0 Y Y =
-            (unitFormBlock hG (D.stepBackgroundData hr hG 𝔱 a₀v a₁v n hn V)
+          ContDiffAt ℝ 2
+            (D.stepMovedAction hr hG (TransportRule.mean S hr hG) a₀v a₁v n hn V) 0 ∧
+          (∀ Y, fderiv ℝ (D.stepMovedAction hr hG (TransportRule.mean S hr hG) a₀v a₁v n hn V) 0 Y =
+            ((D.stepBackgroundData hr hG (TransportRule.mean S hr hG) a₀v a₁v n hn V).currentPairing
+              hG (lieForm hG _ Y)).re) ∧
+          ∀ Y, fderiv ℝ (fderiv ℝ
+              (D.stepMovedAction hr hG (TransportRule.mean S hr hG) a₀v a₁v n hn V)) 0 Y Y =
+            (unitFormBlock hG
+              (D.stepBackgroundData hr hG (TransportRule.mean S hr hG) a₀v a₁v n hn V)
               (lieForm hG _ Y) (lieForm hG _ Y)).re := by
   obtain ⟨Mc, h⟩ := exists_stepMovedAction_expansion hG hL
   refine ⟨Mc, fun {r} hr a₀v a₁v B₃ ha₀ ha₁ ↦ ?_⟩
   obtain ⟨ε₀, hε₀, h⟩ := h hr a₀v a₁v B₃ ha₀ ha₁
-  refine ⟨ε₀, hε₀, fun {S} hSL {e he R} _ {D n} hn {V ε₁} hset hold hε 𝔱 ↦ ?_⟩
-  obtain ⟨W, hWa, hWO, hexp⟩ := h hSL hn hset hold hε 𝔱
+  refine ⟨ε₀, hε₀, fun {S} hSL {e he R} _ {D n} hn {V ε₁} hset hold hε ↦ ?_⟩
+  obtain ⟨W, hWa, hWO, hexp⟩ := h hSL hn hset hold hε
+  set 𝔱 := TransportRule.mean S hr hG
   set d := D.stepBackgroundData hr hG 𝔱 a₀v a₁v n hn V
   set ℓ : ((D.stepCoordinateSets n hn).fine → LieSpace hG) →L[ℝ] ℝ :=
     LinearMap.toContinuousLinearMap

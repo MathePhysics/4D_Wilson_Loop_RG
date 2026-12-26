@@ -90,11 +90,7 @@ theorem IsStepCoordinateSetting.analyticAt_stepMove
     (S.three_le_cellNum_succ hn) (fun _ _ ↦ analyticAt_const) (.of_forall fun _ ↦ hS) ha₈
     hgA).comp_of_eq (analyticAt_const.prod (analyticAt_id.const_smul (c := g)))
     (x := A) rfl).lieRestrict (hG := hG) (T := (D.stepCoordinateSets n hn).fine))
-  refine analyticAt_pi_iff.2 fun b ↦ ?_
-  unfold stepMove
-  split_ifs with h
-  · exact analyticAt_pi_iff.1 hF ⟨_, h⟩
-  · exact analyticAt_const
+  exact ((D.stepFineMove hG n hn).toContinuousLinearMap.analyticAt _).comp hF
 
 /-- **The moved field `e^{iB'(gA)}V^{(n)}` is an analytic family in the fluctuation** (Core,
 `thm:fluctuation-coordinates`, `eq:fluctuation-coordinates`): at a step whose field `V^{(n)}` is a
