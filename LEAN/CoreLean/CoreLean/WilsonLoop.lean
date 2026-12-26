@@ -1772,6 +1772,7 @@ public import CoreLean.WilsonLoop.Core.StepBoxTests
 public import CoreLean.WilsonLoop.Core.StepCascade
 public import CoreLean.WilsonLoop.Core.StepChangeMeasurability
 public import CoreLean.WilsonLoop.Core.StepChangeOfVariables
+public import CoreLean.WilsonLoop.Core.StepChart
 public import CoreLean.WilsonLoop.Core.StepComparison
 public import CoreLean.WilsonLoop.Core.StepComponentForm
 public import CoreLean.WilsonLoop.Core.StepComponents

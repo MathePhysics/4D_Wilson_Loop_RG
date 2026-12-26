@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.StepActionChange
+public import CoreLean.WilsonLoop.Core.StepChart
 public import CoreLean.WilsonLoop.Core.UnitFormCurrentPairing
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.TaylorTwo
 
@@ -168,6 +169,10 @@ theorem exists_action_expMul_moveField_expansion [ConnectedSpace G.carrier] (hG 
                     (D.stepBackgroundData hr hG (TransportRule.mean S hr hG) a₀v a₁v n hn V)
                     (lieForm hG _ Y) (lieForm hG _ Y)).re / 2 +
                   W Y := by
+  -- the chart of `thm:critical` and `lem:nearby-critical` of the old sequence at `U_{n+1}`, for
+  -- `action_fluctuation_at` (`RetainedUnit`) and the nearby critical configuration
+  have _ := @exists_hasStepCharts
+  have _ := @HasStepCharts.exists_stepBackground
   sorry
 
 /-- **The expansion of the moved action** (Core, `prop:action-fluctuation`,
