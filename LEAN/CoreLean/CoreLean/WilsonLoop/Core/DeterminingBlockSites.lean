@@ -18,7 +18,8 @@ blocks is described on both lattices.
   `DomainSeq.isBlockUnion_image_cast_iff`: the two agree.
 * `CoreLean.WilsonLoop.DomainSeq.isBlockUnion_of_isUnion`: a union of cells of `T^{(j)}` which meets
   only layers of index at most `j` is a union of blocks; `isBlockUnion_of_Ω_one_subset`: so is
-  every set which contains `Ω₁`, in particular a support.
+  every set which contains `Ω₁`, in particular a support; `IsBlockUnion.inter`,
+  `IsBlockUnion.compl`: so are intersections and complements of unions of blocks.
 
 ## References
 
@@ -83,6 +84,23 @@ omit [NeZero R] in
 theorem IsBlockUnion.inter {Y Y' : Finset (Site S.size)} (h : D.IsBlockUnion Y)
     (h' : D.IsBlockUnion Y') : D.IsBlockUnion (Y ∩ Y') := fun x hx ↦
   Finset.subset_inter (h x (Finset.mem_inter.1 hx).1) (h' x (Finset.mem_inter.1 hx).2)
+
+omit [NeZero R] in
+/-- The complement of a union of blocks is a union of blocks. -/
+theorem IsBlockUnion.compl {Y : Finset (Site S.size)} (h : D.IsBlockUnion Y) :
+    D.IsBlockUnion Yᶜ := by
+  intro x hx y hy
+  refine Finset.mem_compl.2 fun hyY ↦ Finset.mem_compl.1 hx (h y hyY ?_)
+  have hxy := CubeGrid.mem_sites.1 hy
+  have hle : D.toDomSeq.sc x ≤ D.toDomSeq.sc y := (D.toDomSeq.mem_iff y _).1 (D.mem_toDomSeq_Ω.2
+    (D.isUnion_cells (D.toDomSeq.sc_le x) x (D.mem_toDomSeq_Ω.1 (D.toDomSeq.mem_sc x)) hy))
+  have hsc : D.toDomSeq.sc y = D.toDomSeq.sc x := by
+    rw [← D.sc_centre_cubeOf hle, hxy, D.sc_centre_cubeOf le_rfl]
+  have key : ∀ i (hi : i ≤ S.k), i = D.toDomSeq.sc x → x ∈ (S.cells i hi).sites
+      ((S.cells i hi).cubeOf y) := by
+    rintro i hi rfl
+    exact CubeGrid.mem_sites.2 hxy.symm
+  exact key _ _ hsc
 
 /-- **The two notions of a union of blocks agree**: the one of the sequence and the one on
 upstream's lattice. -/

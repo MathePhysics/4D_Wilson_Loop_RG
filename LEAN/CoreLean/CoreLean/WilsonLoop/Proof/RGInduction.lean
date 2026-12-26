@@ -832,6 +832,18 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @BoundaryParams.IsOfMinimiser.minimiserHyp_chainNewSeq_union
   have _ := @BoundaryParams.IsOfMinimiser.minimiserHyp_outerSeqOn
   have _ := @BoundaryParams.IsOfMinimiser.minimiserHyp_newSeqOn
+  have _ := @BoundaryParams.IsOfMinimiser.minimiserHyp_labelSeqOn
+  have _ := @BoundaryParams.IsOfMinimiser.minimiserHyp_labelSeqOn_chainNewSupport
+  -- for the third configuration of prop:chain-real: the background of the term is the minimiser on
+  -- the domain, the outer bonds miss `𝒲₃`, the inner ones off the components are those of the chain
+  have _ := @DomainSeq.MinimiserUniquenessHyp.restrict_extend_background_eq_axialMinimiser
+  have _ := @DomainSeq.averages_extend_background_of_mem_layerBonds
+  have _ := @Label.AreSmallOld.bondCells_subset_of_mem_layerBonds_labelSeqOn
+  have _ := @Label.AreSmallOld.isBlockUnion_chainNbhd
+  have _ := @DomainSeq.IsBlockUnion.compl
+  have _ := @Label.IsSmallOld.mem_Ω_of_notMem_bondsWithin_componentInterior
+  have _ := @Label.AreSmallOld.mem_layerBonds_of_label
+  have _ := @Label.AreSmallOld.notMem_bondsMeeting_treatedBoxRegion
   have _ := @Label.RChoice.ChainHyp.averages_chainCutField_of_mem
   have _ := @Label.RChoice.ChainHyp.averages_chainBoxField_of_mem
   have _ := @Label.RChoice.ChainHyp.exists_averages_chainCutField_of_notMem

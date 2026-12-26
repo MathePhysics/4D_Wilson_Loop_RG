@@ -34,7 +34,10 @@ In the namespace `CoreLean.WilsonLoop.BoundaryParams.IsOfMinimiser`:
   the identities of the chain;
 * `minimiserHyp_outerSeqOn`, `minimiserHyp_newSeqOn`: the hypotheses for the members on a domain;
   `prop:chain-domains`(i) takes the uniqueness and the collar of them
-  (`Label.RChoice.ChainHyp.isMinimal_restrict_chainCutField`, `.isMinimal_restrict_chainBoxField`).
+  (`Label.RChoice.ChainHyp.isMinimal_restrict_chainCutField`, `.isMinimal_restrict_chainBoxField`);
+* `minimiserHyp_labelSeqOn`, `minimiserHyp_labelSeqOn_chainNewSupport`: the hypotheses for the
+  sequence of the label localised to `Y₁`, on `Y₁ ∩ W⁺` and on `Y₁ ∩ (W⁺ ∪ 𝒵)`, the support of the
+  third configuration of the chain; `prop:chain-real` takes both.
 
 ## References
 
@@ -179,6 +182,30 @@ theorem minimiserHyp_newSeqOn (hY : (C.pi n ℓ.ord_le).IsUnion Y) :
   rw [← hW]
   exact h.minimiserHyp_localisedSeq_inter hK W 𝔟.eMc_le_eM ℓ.ord_le
     (𝔟.isUnion_grid_of_isUnion_pi hY)
+
+/-- **The hypotheses of `thm:minimiser` hold for the sequence of the label on a domain**, on the
+support `Y ∩ W⁺` (Core, `def:chain-pair`(v)): for a union `Y` of cubes of the side `L M_c`, such as
+a union of cubes of `π_n` or of the grid of the side `(M/L)a_n`, by `M ≥ L² M_c`.  With them the
+collar of `def:support` holds on this set (`DomainSeq.MinimiserHyp.hasCollar`). -/
+theorem minimiserHyp_labelSeqOn {hg : 𝔟.eMc + 1 ≤ C.mT + C.k}
+    (hY : (C.grid (𝔟.eMc + 1) hg).IsUnion Y) :
+    (ℓ.labelSeqOn 𝔟 Y).MinimiserHyp 𝔟.hr (Y ∩ ℓ.supportPlus) 𝔟.hG 𝔟.a₀v 𝔟.a₁v K.B₃ := by
+  obtain ⟨W, hW⟩ := h.exists_support_toDomainSeq_eq_supportPlus ℓ
+  rw [← hW]
+  exact h.minimiserHyp_localisedSeq_inter hK W 𝔟.eMc_le_eM ℓ.ord_le hY
+
+include h𝒳 hL in
+/-- **The hypotheses of `thm:minimiser` hold for the sequence of the label on a domain**, on the
+support `Y ∩ (W⁺ ∪ 𝒵)` of the third configuration of the chain (Core, `def:chain-pair`(v)): the
+support `W⁺ ∪ 𝒵` of the new sequence is one of the label, whose domains lie in those of the new
+sequence. -/
+theorem minimiserHyp_labelSeqOn_chainNewSupport {hg : 𝔟.eMc + 1 ≤ C.mT + C.k}
+    (hY : (C.grid (𝔟.eMc + 1) hg).IsUnion Y) :
+    (ℓ.labelSeqOn 𝔟 Y).MinimiserHyp 𝔟.hr (Y ∩ ℓ.chainNewSupport 𝒳) 𝔟.hG 𝔟.a₀v 𝔟.a₁v K.B₃ := by
+  obtain ⟨W, hW⟩ := h.exists_support_chainNewSeq_eq_chainNewSupport h𝒳 hL
+  rw [← hW]
+  exact h.minimiserHyp_localisedSeq_inter hK (D := ℓ.toDomainSeq) (W.ofΩOneSubset
+    ((h𝒳.Ω_subset_chainOldΩ 1).trans (Label.chainOldΩ_subset_chainNewΩ 1))) 𝔟.eMc_le_eM ℓ.ord_le hY
 
 end BoundaryParams.IsOfMinimiser
 
