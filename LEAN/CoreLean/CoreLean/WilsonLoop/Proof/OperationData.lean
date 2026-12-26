@@ -102,6 +102,13 @@ theorem exists_isConstruction_rOperationData_historyDensity (hR : S.IsRunData �
   have _ := hop.exists_isStageConstant
   have _ := @Label.IsSmallOld.val_stageScaledCoordinate
   have _ := @MinimiserConstants.IsStageNumbers.integral_smul_eq.{0}
+  -- The stage as a change of variables of measures, to be composed over the stages of a
+  -- component (`MeasureTheory.Measure.IsChangeOfVariables.comp`, `isChangeOfVariables_prodMk`):
+  -- where `φ_m χ'_j ≠ 0` the field of the stage lies in the image of its coordinates.
+  have _ := @MinimiserConstants.IsStageNumbers.isChangeOfVariables
+  have _ := @MinimiserConstants.IsStageNumbers.mem_stageImage
+  have _ := @MeasureTheory.Measure.IsChangeOfVariables.comp.{0, 0, 0}
+  have _ := @MeasureTheory.Measure.isChangeOfVariables_prodMk.{0, 0, 0}
   have _ := @DensityTerm.ComponentForm.ROperationData.ofSmallOld
   -- The state of the term is local component by component, so that the data which it reads at the
   -- base values of the first class are those of the old fields.

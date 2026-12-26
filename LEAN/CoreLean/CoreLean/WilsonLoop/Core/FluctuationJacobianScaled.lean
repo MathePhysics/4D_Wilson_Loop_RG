@@ -15,6 +15,7 @@ Jacobian has the factor `g ^ (dim 𝔤 #𝖻'^*)`.  This file states this form o
 
 * `CoreLean.WilsonLoop.integral_smul_eq_integral_fluctCoord_smul`:
   `thm:fluctuation-coordinates`(iii) with `B̃ = g B`.
+* `CoreLean.WilsonLoop.isChangeOfVariables_fluctCoord_smul`: the same as a change of variables.
 
 ## References
 
@@ -69,6 +70,45 @@ theorem integral_smul_eq_integral_fluctCoord_smul {E : Type*} [NormedAddCommGrou
   rw [← integral_smul, Fintype.card_coe]
   simp only [smul_smul]
   rfl
+
+/-- **`thm:fluctuation-coordinates`(iii), `eq:fluctuation-jacobian`, with `B̃ = g B`, as a change of
+variables**, for `g > 0`: `(W, B) ↦ Ψ(W, g B)` carries `g^{𝖽 #𝖻'^*} 𝒥(W, g B) dB dW` on
+`𝒲 × {g ‖B‖_∞ ≤ a_8}` to the product Haar measure on `𝖻'` restricted to the image of `Ψ`,
+`𝖽 = dim 𝔤`.  It is `isChangeOfVariables_fluctCoord` composed with the scaling `B ↦ g B`
+(`MeasureTheory.Measure.isChangeOfVariables_const_smul`), the measure form of
+`integral_smul_eq_integral_fluctCoord_smul`. -/
+theorem isChangeOfVariables_fluctCoord_smul {g : ℝ} (hg : 0 < g) (hL : Odd L) (hm : 3 ≤ m)
+    (hV : IsReferenceFamily hr S F 𝒲 Vref)
+    (ha₈' : (2 + 4 * L ^ 3 * unitConst r L) * a₈ ≤ unitFixedRadius r L) :
+    Measure.IsChangeOfVariables (fun p ↦ fluctCoord hG r L S (Vref p.1) (g • p.2))
+      (((Measure.pi fun _ ↦ haar G).prod volume).restrict
+        (𝒲 ×ˢ {B : S.starBonds → LieSpace hG | ‖lieForm hG S.starBonds (g • B)‖ ≤ a₈}))
+      (fun p ↦ ENNReal.ofReal (g ^ (#S.starBonds * Module.finrank ℝ (LieSpace hG)) *
+        fluctJacobian hG r L S (Vref p.1).toConfig (g • p.2)))
+      ((Measure.pi fun _ ↦ haar G).restrict ((fun p ↦ fluctCoord hG r L S (Vref p.1) p.2) ''
+        𝒲 ×ˢ {B : S.starBonds → LieSpace hG | ‖lieForm hG S.starBonds B‖ ≤ a₈})) := by
+  have : NeZero m := ⟨by omega⟩
+  set 𝔅 := {B : S.starBonds → LieSpace hG | ‖lieForm hG S.starBonds B‖ ≤ a₈}
+  have h𝒲𝔅 : MeasurableSet (𝒲 ×ˢ 𝔅) :=
+    hV.measurableSet.prod (isAdaptedChart_fluctCoord (hG := hG) hL hm hV ha₈').measurableSet_fiber
+  -- the scaling `(W, B) ↦ (W, g B)`
+  have hσ : Measure.IsChangeOfVariables (fun q : (S.coarse → G.carrier) × _ ↦ (q.1, g • q.2))
+      ((Measure.pi fun _ ↦ haar G).prod volume)
+      (fun _ ↦ ENNReal.ofReal |g ^ Module.finrank ℝ (S.starBonds → LieSpace hG)|)
+      (((Measure.pi fun _ ↦ haar G).prod volume).restrict Set.univ) :=
+    Measure.isChangeOfVariables_prodMk (φ := fun _ ↦ (g • ·))
+      ((measurable_const_smul g).comp measurable_snd) measurable_const MeasurableSet.univ
+      (.of_forall fun _ ↦ by
+        simpa only [Set.preimage_univ, Measure.restrict_univ] using
+          Measure.isChangeOfVariables_const_smul (volume : Measure (S.starBonds → LieSpace hG))
+            hg.ne')
+  rw [Measure.restrict_univ] at hσ
+  have h := (isChangeOfVariables_fluctCoord hL hm hV ha₈').comp (hσ.restrict_preimage h𝒲𝔅)
+    aemeasurable_const (aemeasurable_ofReal_fluctJacobian hL hm hV ha₈')
+  refine h.congr_density (.of_forall fun p ↦ ?_)
+  simp only [Pi.mul_apply, Function.comp_apply]
+  rw [ENNReal.ofReal_mul (by positivity), Module.finrank_pi_fintype, Finset.sum_const,
+    Finset.card_univ, Fintype.card_coe, smul_eq_mul, abs_of_pos (by positivity)]
 
 end WilsonLoop
 

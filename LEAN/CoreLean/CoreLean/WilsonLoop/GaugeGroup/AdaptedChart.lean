@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Determinant
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.ChangeOfVariables
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.WithDensityImage
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PiSumSplit
 public import CoreLean.WilsonLoop.GaugeGroup.HaarDensityIntegral
@@ -49,7 +50,8 @@ formula `eq:jacobian` nor `eq:central-change` of the Core, and on the lattice it
   a Borel set (Lusin–Souslin).
 * `IsAdaptedChart.lintegral_eq`: `∫⁻ H dV = ∫⁻_𝒲 ∫⁻_𝔅 H(Ψ(W, B)) 𝒥(W, B) dB dW` for `H ≥ 0`
   vanishing off the image of `Ψ`.
-* `IsAdaptedChart.map_withDensity_chartJacobian`: the same as an identity of measures.
+* `IsAdaptedChart.map_withDensity_chartJacobian`: the same as an identity of measures;
+  `IsAdaptedChart.isChangeOfVariables`: `Ψ` is a change of variables with the density `𝒥`.
 * `IsAdaptedChart.integrableOn_image_iff_integrableOn_chartJacobian_smul`,
   `IsAdaptedChart.integral_image_eq_integral_chartJacobian_smul`: the integrability on the image of
   `Ψ`, and the integral over it, of any function with values in a real normed space, as those of
@@ -572,6 +574,17 @@ theorem map_withDensity_chartJacobian :
         ⟨hWB, mem_image_of_mem (uncurry Ψ) (mk_mem_prod hW hB)⟩), Pi.one_apply, one_mul]
   · rw [Set.indicator_of_notMem (show (W, B) ∉ uncurry Ψ ⁻¹' s from hWB),
       Set.indicator_of_notMem (fun h : Ψ W B ∈ s ∩ _ ↦ hWB h.1), zero_mul]
+
+/-- **The adapted chart is a change of variables** (Core, the proof of
+`thm:fluctuation-coordinates`(iii)): `Ψ` carries `𝒥(W, B) dB dW` on `𝒲 × 𝔅` to the product of the
+Haar measures restricted to the image of `Ψ` (`map_withDensity_chartJacobian`). -/
+theorem isChangeOfVariables :
+    Measure.IsChangeOfVariables (uncurry Ψ)
+      (((Measure.pi fun _ ↦ haar G).prod volume).restrict (𝒲 ×ˢ 𝔅))
+      (fun p ↦ ENNReal.ofReal (chartJacobian hG e Ψ D p.1 p.2))
+      ((Measure.pi fun _ ↦ haar G).restrict (uncurry Ψ '' 𝒲 ×ˢ 𝔅)) :=
+  ⟨(hΨ.continuousOn.aemeasurable (hΨ.measurableSet_base.prod hΨ.measurableSet_fiber)).mono_ac
+    (withDensity_absolutelyContinuous _ _), hΨ.map_withDensity_chartJacobian⟩
 
 section Bochner
 
