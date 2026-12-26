@@ -20,8 +20,8 @@ the averages of the transform of `U^r_0` by `u_0`.
 ## Main statements
 
 * `CoreLean.WilsonLoop.Label.IsSmallOld.exists_boxPairReference_eq_averages`: the values of `V_0[U]`
-  on `𝐁_0`.  The right-hand side is the form in which the test `χ'` reads the reference data
-  (`Label.IsSmallOld.boxFluctuationTest_boxReferenceData_gauge`).
+  on `𝐁_0` and `T^r_0`.  The right-hand side is the form in which the test `χ'` reads the
+  reference data (`Label.IsSmallOld.boxFluctuationTest_boxReferenceData_gauge`).
 
 ## References
 
@@ -53,9 +53,9 @@ variable {ℓ P X 𝔫 R s}
 /-- **At a gauge field the reference field of the box at a pair is the reference field of the box**
 (Core, the remark after `def:box-pair`): there is a gauge transformation `u_0`, equal to `1` off
 `Λ_X`, whose values at the points of `T^{(n)}` are `boxPairGauge`, such that on the bonds of `𝐁_0`
-the map `V_0[U]` is the averages of the transform of `U^r_0` by `u_0`.  The hypothesis `hG` says
-that the gauge transformation of the gauged move of `1` by `𝔸_0` has values in `G`; for a small
-`𝔸_0` with values in `𝔤` it follows from `lem:admissible-explicit`. -/
+and of the tree `T^r_0` the map `V_0[U]` is the averages of the transform of `U^r_0` by `u_0`.  The
+hypothesis `hG` says that the gauge transformation of the gauged move of `1` by `𝔸_0` has values in
+`G`; for a small `𝔸_0` with values in `𝔤` it follows from `lem:admissible-explicit`. -/
 theorem IsSmallOld.exists_boxPairReference_eq_averages (hX : ℓ.IsSmallOld P.toOperationParams X)
     (hL : 28 ≤ C.L) {z : BoxPairCentre C n G} {B₃ : ℝ}
     (H : ℓ.IsBoxPairCentreAt P X 𝔫 R s z B₃)
@@ -68,7 +68,7 @@ theorem IsSmallOld.exists_boxPairReference_eq_averages (hX : ℓ.IsSmallOld P.to
         𝔫.cubeTest.boxPairGauge 𝔫.𝔱 n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
           (ℓ.treatedBox P.toOperationParams X) s (LatticeSymm.ofSignedPerm R) z
             z.outer.toConfig y) ∧
-      ∀ i hi, ∀ b ∈ hX.boxBonds hL i hi,
+      ∀ i hi b, b ∈ ℓ.boxTree P.toOperationParams X R i hi ∨ b ∈ hX.boxBonds hL i hi →
         𝔫.cubeTest.boxPairReference 𝔫.𝔱 n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
             (ℓ.treatedBox P.toOperationParams X) s (LatticeSymm.ofSignedPerm R) z
               z.outer.toConfig i b.1 b.2 =
@@ -77,13 +77,14 @@ theorem IsSmallOld.exists_boxPairReference_eq_averages (hX : ℓ.IsSmallOld P.to
               (Matrix (Fin N) (Fin N) ℂ)ˣ) := by
   obtain ⟨u, hu₁, hu₂, hu₃, hu₄⟩ := H.exists_boxGauge
   refine ⟨fun x ↦ ⟨u x, hu₄ hG x⟩, fun x hx ↦ Subtype.ext (hu₁ x hx), hu₂, fun i hi b hb ↦ ?_⟩
-  obtain ⟨hin, hbX⟩ := hX.le_and_mem_bondsWithin_of_mem (R := R) hL (.inr hb)
+  obtain ⟨hin, hbX⟩ := hX.le_and_mem_bondsWithin_of_mem hL hb
   have hbΛ : b ∈ C.bondsMeeting i hi (ℓ.treatedBox P.toOperationParams X) :=
-    Scales.bondsMeeting_mono sdiff_subset ((hX.mem_boxBonds hL).1 hb).2.1
+    hb.elim (fun h ↦ hX.boxTree_subset_bondsMeeting R i hi h) fun h ↦
+      Scales.bondsMeeting_mono sdiff_subset ((hX.mem_boxBonds hL).1 h).2.1
   have hbΛ' (h : i < n) : b ∈ C.bondsWithin i hi (ℓ.treatedBox P.toOperationParams X) :=
     Scales.mem_bondsWithin.2
-      ⟨hX.centre_mem_treatedBox_of_mem (R := R) hL (.inr hb) h (Sym2.mem_mk_left _ _),
-        hX.centre_mem_treatedBox_of_mem (R := R) hL (.inr hb) h (Sym2.mem_mk_right _ _)⟩
+      ⟨hX.centre_mem_treatedBox_of_mem hL hb h (Sym2.mem_mk_left _ _),
+        hX.centre_mem_treatedBox_of_mem hL hb h (Sym2.mem_mk_right _ _)⟩
   have hU : fieldAverage C.toScales 𝔫.cubeTest.hr i hi
       ((ℓ.boxMinimiserAt P X 𝔫 R s z.outer).extend 1) b.1 b.2 =
         fieldAverage C.toScales 𝔫.cubeTest.hr i hi z.field b.1 b.2 := by
