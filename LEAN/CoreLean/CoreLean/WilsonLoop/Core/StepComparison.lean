@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.WilsonLoop.Core.LabelBackground
+public import CoreLean.WilsonLoop.Core.LabelBackgroundLocality
 public import CoreLean.WilsonLoop.Core.StepSupport
 public import CoreLean.WilsonLoop.Core.SupportRestrictAverages
 
@@ -18,13 +18,11 @@ its averages on the layers of the old sequence.  For `n ≥ 1` the two labels ha
 
 This file states these facts for the sequences of the labels, from the forms of `prop:comparison`(i)
 on supports (`IsCritical.restrict_averages_of_Ω_subset`, upstream's
-`RetainedVariational.retained_comparison_restrict_critical`), and the collar of `W⁺`, which holds
-with no hypothesis on the numbers.
+`RetainedVariational.retained_comparison_restrict_critical`), and the collar of `W⁺`
+(`Label.hasCollar_supportPlus`).
 
 ## Main statements
 
-* `Label.hasCollar_supportPlus`, `Label.containsLayerBlocks_supportPlus`: `W⁺` has the collar of
-  `def:support` for the sequence of its label, and contains the blocks of the bonds of the layers.
 * `Label.supportPlus_step_of_one_le`: a step from an order `n ≥ 1` keeps `W⁺`.
 * `Label.toDomainSeq_Ω_subset_step`: the domains of a label lie in those of a step from it.
 * `Label.isMinimal_background`, `Label.isCritical_background`: the background of a label of an
@@ -53,25 +51,6 @@ variable {N : ℕ} {C : CubeSystem} {G : GaugeGroup N} [CompactSpace G.carrier]
 namespace Label
 
 variable {n : ℕ} (ℓ : Label C n)
-
-/-- **`W⁺` has the collar of `def:support`** for the sequence of its label: it is a support of
-that sequence for the numbers `M₁ = 1`, `R₂ = 2` (`exists_support_toDomainSeq_eq_supportPlus_of_le`,
-`R₂ M₁ a₁ = 2 a₁ ≤ M a₁`), whose collar is that of width `2 a₁`. -/
-theorem hasCollar_supportPlus : ℓ.toDomainSeq.HasCollar ℓ.supportPlus := by
-  have he : C.eM ≠ 0 := by have := C.eM₂_add_two_le; omega
-  obtain ⟨W, hW⟩ := ℓ.exists_support_toDomainSeq_eq_supportPlus_of_le (eM₁ := 0) (R₂ := 2)
-    (Nat.zero_le _) (Nat.zero_le _) (by
-      rw [pow_zero, mul_one, pow_succ]
-      exact Nat.mul_le_mul_right _ ((C.three_le_L.trans' (by norm_num)).trans
-        (Nat.le_self_pow he _)))
-  rw [← hW]
-  exact W.hasCollar (by simp)
-
-/-- **`W⁺` contains the blocks of the bonds of the layers** of the sequence of its label
-(`DomainSeq.HasCollar.containsLayerBlocks`): the hypothesis `ContainsLayerBlocks` of
-`Label.background_eq_axialMinimiser` holds for every label. -/
-theorem containsLayerBlocks_supportPlus : ℓ.toDomainSeq.ContainsLayerBlocks ℓ.supportPlus :=
-  ℓ.hasCollar_supportPlus.containsLayerBlocks C.two_mul_L_le_mul_pow_eM
 
 variable {hk : n < C.k} (σ : ℓ.StepChoice hk) (hLR : 27 < 8 * C.L * C.R (n + 1))
 

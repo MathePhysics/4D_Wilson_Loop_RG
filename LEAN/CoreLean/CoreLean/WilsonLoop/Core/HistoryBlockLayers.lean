@@ -131,7 +131,7 @@ theorem formationLayerPlaquettes_operation_of_not_isActive {n : ℕ} {ℓ : Labe
   obtain ⟨⟨W, hW, hχW, hVW⟩, hρ, -⟩ := (f.hasHistory_operation ρ hLR V).1 hV
   have h𝒳 : ρ.treated = ∅ := hρ.eq_empty_of_not_isActive hn
   rw [Label.rLabel_eq_self_of_treated_eq_empty h𝒳 hLR] at hχ hVW ⊢
-  rw [Label.RChoice.shrunkRegion_eq_empty h𝒳] at hVW
+  rw [Label.RChoice.shrunkRegion_eq_empty_of_treated_eq_empty h𝒳] at hVW
   have hWV : W.EqOnLayers ℓ.toDomainSeq Finset.univ V :=
     ⟨fun j hj b hb _ _ ↦ (hVW j hj b (by rwa [Scales.bondsMeeting_empty, Finset.sdiff_empty])).symm⟩
   rw [← Label.backgroundField_congr_of_univ H.cubeTest H.𝔱 hWV]

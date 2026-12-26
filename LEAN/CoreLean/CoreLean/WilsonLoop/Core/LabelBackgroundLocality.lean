@@ -2,7 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.LabelBackground
 public import CoreLean.WilsonLoop.Core.RegularDataLayers
-public import CoreLean.WilsonLoop.Core.StepComparison
+public import CoreLean.WilsonLoop.Core.SupportPlusNeighbourhood
 
 /-!
 # The background of a label reads the data on the bonds of its layers
@@ -17,6 +17,8 @@ bonds of all the layers of a label have the same background.
 
 ## Main statements
 
+* `Label.hasCollar_supportPlus`, `Label.containsLayerBlocks_supportPlus`: `W⁺` has the collar of
+  `def:support` for the sequence of its label, and contains the blocks of the bonds of the layers.
 * `DomainSeq.mem_layerBonds_zero_cast_iff`: the bonds of the layer `0` as bonds of the fine
   lattice are those with no end in `Ω₁`.
 * `Data.EqOnLayers.background_apply_eq`: data which agree on the bonds of the layers in `W` have
@@ -59,6 +61,34 @@ theorem mem_layerBonds_zero_cast_iff {μ : Fin 4} {x : Site S.size} :
       (iff_of_eq (congrArg (· ∉ D.Ω 1) (S.centre_cells_zero_cast_add_unit x μ))))
 
 end DomainSeq
+
+/-! ### The collar of `W⁺` -/
+
+namespace Label
+
+variable {C : CubeSystem} {n : ℕ}
+
+/-- **`W⁺` has the collar of `def:support`** for the sequence of its label (Core, `def:density`(i),
+`def:support`(ii)): the sites within the distance `2 a₁` of `Ω₁` lie in `W⁺ = Ω₁^{∼2}`
+(`mem_supportPlus_of_dinf_le`, `2 L ≤ 2 M`); at the order `0`, `W⁺` is the torus. -/
+theorem hasCollar_supportPlus (ℓ : Label C n) : ℓ.toDomainSeq.HasCollar ℓ.supportPlus := by
+  intro x y hy hxy
+  rcases Nat.eq_zero_or_pos n with h0 | h1
+  · rw [ℓ.supportPlus_of_ord_eq_zero h0]
+    exact mem_univ x
+  refine ℓ.mem_supportPlus_of_dinf_le (ℓ.Ω_one_subset_support h1 hy) (hxy.trans ?_)
+  have h2 : C.L ^ 1 ≤ C.M := Nat.pow_le_pow_right C.L_pos (by have := C.eM₂_add_two_le; omega)
+  have h3 : 2 ≤ C.L := C.one_lt_L
+  nlinarith
+
+/-- **`W⁺` contains the blocks of the bonds of the layers** of the sequence of its label
+(`DomainSeq.HasCollar.containsLayerBlocks`): the hypothesis `ContainsLayerBlocks` of
+`Label.background_eq_axialMinimiser` holds for every label. -/
+theorem containsLayerBlocks_supportPlus (ℓ : Label C n) :
+    ℓ.toDomainSeq.ContainsLayerBlocks ℓ.supportPlus :=
+  ℓ.hasCollar_supportPlus.containsLayerBlocks C.two_mul_L_le_mul_pow_eM
+
+end Label
 
 /-! ### The datum `V₀` -/
 

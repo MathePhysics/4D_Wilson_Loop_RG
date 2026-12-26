@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.InactiveOperation
 public import CoreLean.WilsonLoop.Core.RIntegratedMean
 
 /-!
@@ -48,16 +49,6 @@ variable {N : ℕ} {C : CubeSystem} {n : ℕ} {G : GaugeGroup N} [CompactSpace G
 theorem Label.orientationWeight_pos (ℓ : Label C n) (S : Finset (Finset (C.pi n ℓ.ord_le).Idx)) :
     0 < ℓ.orientationWeight S :=
   inv_pos.2 (Nat.cast_pos.2 Fintype.card_pos)
-
-/-- A choice which may treat no component treats none. -/
-theorem Label.RChoice.treated_eq_empty {ℓ : Label C n} {ρ : ℓ.RChoice} (hρ : ρ.treatable = ∅) :
-    ρ.treated = ∅ :=
-  subset_empty.1 (hρ ▸ ρ.subset_treatable)
-
-/-- A choice which may treat no component has no component of the first class. -/
-theorem Label.RChoice.first_eq_empty {ℓ : Label C n} {ρ : ℓ.RChoice} (hρ : ρ.treatable = ∅) :
-    ρ.first = ∅ :=
-  subset_empty.1 (treated_eq_empty hρ ▸ ρ.first_subset)
 
 namespace DensityTerm.ComponentForm.ROperationData
 
