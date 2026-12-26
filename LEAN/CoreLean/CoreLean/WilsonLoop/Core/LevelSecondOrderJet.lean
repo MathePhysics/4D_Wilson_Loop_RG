@@ -42,18 +42,6 @@ noncomputable section
 
 namespace CoreLean.WilsonLoop
 
-/-! ### Products with a vector -/
-
-/-- **The operator `X ↦ ⟨W, X⟩ e`**, bilinear in `W` and `X`: `InnerProductSpace.rankOne ℝ e W`. -/
-def innerSMulRight {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] (e : E) :
-    E →L[ℝ] E →L[ℝ] E :=
-  (ContinuousLinearMap.smulRightL ℝ E E).flip e ∘L innerSL ℝ
-
-@[simp]
-theorem innerSMulRight_apply {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-    (e W X : E) : innerSMulRight e W X = ⟪W, X⟫ • e :=
-  rfl
-
 namespace ZeroCouplingSetting
 
 open GaugeGroup LatticePaths MultiscaleAverages RelativeAverage
@@ -128,7 +116,7 @@ theorem pairingOperator_levelUnitSecondOrderAt_eq [NeZero L] (m : ℕ) (hj : j �
         ContinuousLinearMap.adjoint (P.levelFineSlotLinear
           (bondSlotFormula G i.1.1 (AxialReference.rep 0 (L / 2) i.1.2)) n m j hj) ∘L
         (pointwiseMul (P.towerBondChart n m (j + 1) (Nat.succ_le_succ hj))
-          (fun _ ↦ innerSMulRight (stdOrthonormalBasis ℝ _ i.2))
+          (fun _ ↦ InnerProductSpace.rankOne ℝ (stdOrthonormalBasis ℝ _ i.2))
             (fun b ↦ w (Site.bondCastEquiv (P.levelSize_eq_L_mul_cellNum n m j hj)
               (P.levelCentralBond n m j b))) ∘L
           P.levelFineBlockMap (LocalBlockMap.secondOrderSlot N one_pos le_rfl P.odd_L i.1.1
@@ -146,7 +134,7 @@ theorem pairingOperator_levelUnitSecondOrderAt_eq [NeZero L] (m : ℕ) (hj : j �
   refine Finset.sum_congr rfl fun i _ ↦ ?_
   rw [ContinuousLinearMap.comp_apply, ContinuousLinearMap.adjoint_inner_left, PiLp.inner_apply]
   refine ((Site.bondCastEquiv hc).sum_comp _).symm.trans (Finset.sum_congr rfl fun b _ ↦ ?_)
-  rw [ContinuousLinearMap.comp_apply, pointwiseMul_apply_apply, innerSMulRight_apply,
+  rw [ContinuousLinearMap.comp_apply, pointwiseMul_apply_apply, InnerProductSpace.rankOne_apply,
     real_inner_smul_left, mul_comm, levelFineBlockMap_apply,
     ← P.unitCentralBond_eq_bondCastEquiv_levelCentralBond m hj]
   refine congrArg₂ (· * ·) ((real_inner_comm _ _).trans (congrArg (⟪w _, ·⟫) ?_))
@@ -224,7 +212,8 @@ theorem exists_eventually_isOneLoopMixedJet_pairingOperator_levelUnitSecondOrder
     exists_eventually_isOneLoopMixedJet_adjoint_pointwiseMul_levelFineBlockMap (G := G)
       (LocalBlockMap.secondOrderSlot N one_pos le_rfl hL i.1.1 (LocalBlockMap.inR_rep hL i.1.2)
         (LieSpace.val (stdOrthonormalBasis ℝ (LieSpace h𝔤) i.2))) i.1.1
-      (LocalBlockMap.inR_rep hL i.1.2) (innerSMulRight (stdOrthonormalBasis ℝ (LieSpace h𝔤) i.2))
+      (LocalBlockMap.inR_rep hL i.1.2)
+      (InnerProductSpace.rankOne ℝ (stdOrthonormalBasis ℝ (LieSpace h𝔤) i.2))
   refine ⟨∑ i, C i, Finset.sum_nonneg fun i _ ↦ hC0 i, ?_⟩
   filter_upwards [eventually_all.2 hC, eventually_hasLocalLevelMaps_chainLandauConfig]
     with P hP hU n j hj w M₀ hw

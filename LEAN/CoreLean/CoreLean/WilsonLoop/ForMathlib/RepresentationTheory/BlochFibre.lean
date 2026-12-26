@@ -66,6 +66,8 @@ projections, and Schur complements are taken fibrewise".
   of a composite is the composite of the fibres; `(T' T)^(χ) = T'^(ψ + χ) T̂(χ)` for a twisted
   first factor (`Representation.IsTwistedIntertwiningMap.blochFibre_comp`).  The fibre is linear
   in the operator (`Representation.blochFibre_add`, `Representation.blochFibre_smul`).
+* `Representation.blochFibre_eq_zero_of_forall_invariant`: an operator with invariant values has
+  the fibre `0` at `χ ≠ 1`.
 * `Representation.trace_isotypicProj_comp_eq_trace_blochFibre`: `tr(Q_χ T) = tr (Q_χ T)^(χ)`;
   `Representation.IsIntertwiningMap.trace_isotypicProj_comp`: `tr(Q_χ T) = tr T̂(χ)`.
 -/
@@ -365,6 +367,30 @@ theorem IsIntertwiningMap.blochFibre_eq {T : (X → V) →ₗ[k] (Y → W)}
   rfl
 
 end Fibre
+
+section Invariant
+
+variable {k H D D' X Y V W : Type*} [Field k] [AddCommGroup H] [AddAction H X] [AddAction H Y]
+  [AddCommGroup V] [Module k V] [AddCommGroup W] [Module k W] {c : FundamentalChart H D X}
+  {c' : FundamentalChart H D' Y}
+
+/-- **An operator with values in the invariant functions vanishes on the fibres of the characters
+`χ ≠ 1`.** -/
+theorem blochFibre_eq_zero_of_forall_invariant {T : (X → V) →ₗ[k] (Y → W)}
+    (hT : (translation k V H X).IsIntertwiningMap (translation k W H Y) T)
+    (h : ∀ g f, translation k W H Y g (T f) = T f) {χ : AddChar H k} (hχ : χ ≠ 1) :
+    blochFibre c c' χ T = 0 := by
+  obtain ⟨g, hg⟩ : ∃ g, χ g ≠ 1 := by
+    by_contra! h'
+    exact hχ (DFunLike.ext _ _ fun g ↦ (h' g).trans (_root_.one_apply g).symm)
+  refine LinearMap.ext fun v ↦ ?_
+  have h₁ := h (Multiplicative.ofAdd g) (blochWave c χ v)
+  rw [← hT.isIntertwining, blochWave_mem_isotypic c χ v g, map_smul, ← sub_eq_zero] at h₁
+  nth_rewrite 2 [← one_smul k (T _)] at h₁
+  rw [← sub_smul, smul_eq_zero] at h₁
+  rw [blochFibre_apply, h₁.resolve_left (sub_ne_zero.2 hg), map_zero, LinearMap.zero_apply]
+
+end Invariant
 
 section Trace
 

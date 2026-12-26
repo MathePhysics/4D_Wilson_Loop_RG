@@ -217,6 +217,11 @@ theorem comp_pinv_comp_adjoint_pinv (T : E →L[𝕜] F) :
   rw [← comp_assoc, ← adjoint_pinv_comp_adjoint, comp_assoc, ← adjoint_comp, ← adjoint_comp,
     comp_assoc, pinv_comp_comp_pinv]
 
+/-- `T (T^* T)⁻¹ = (T⁺)^*` for an injective `T`. -/
+theorem comp_ringInverse_adjoint_comp_self (hT : Function.Injective T) :
+    T ∘L Ring.inverse (adjoint T ∘L T) = adjoint T.pinv := by
+  rw [ringInverse_adjoint_comp_self hT, comp_pinv_comp_adjoint_pinv]
+
 /-- `T^* (1 - T T⁺) = 0`: the normal equations. -/
 theorem adjoint_comp_id_sub_comp_pinv (T : E →L[𝕜] F) :
     adjoint T ∘L (.id 𝕜 F - T ∘L T.pinv) = 0 := by

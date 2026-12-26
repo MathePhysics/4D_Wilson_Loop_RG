@@ -21,8 +21,9 @@ operators built from the factors, without a new computation for each.
   rules; `.clm_comp` uses bounds of the norms of the two factors at the point.
 * `HasFDerivBound.of_norm_fderiv_le`, `.of_norm_fderiv_le_add`: the bound from one of the values of
   the derivative by those of one or two other families.
-* `HasFDerivBound.pinv`, `.dualConstraint`, `.pinv_comp_adjoint_pinv`, `.constrainedCov`,
-  `.ringInverse_adjoint_comp_self`: the rules for coercive families.
+* `HasFDerivBound.pinv`, `.comp_pinv`, `.comp_adjoint_pinv`, `.dualConstraint`,
+  `.pinv_comp_adjoint_pinv`, `.constrainedCov`, `.ringInverse_adjoint_comp_self`: the rules for
+  coercive families.
 -/
 
 @[expose] public section
@@ -147,6 +148,24 @@ theorem pinv {A : V → E →L[𝕜] G} (hA : HasFDerivBound A K x) {c : ℝ} (h
   hA.of_norm_fderiv_le (by positivity)
     (hA.differentiableAt.pinv (injective_of_forall_mul_norm_le hc hAc))
     (norm_fderiv_pinv_le hc hA.differentiableAt hAc)
+
+omit [FiniteDimensional 𝕜 H] [CompleteSpace H] in
+/-- `‖(J (A⁺)^*)'‖ ≤ 2 c⁻² ‖A'‖` for a coercive `A` and `‖J‖ ≤ 1`: a component of
+`A (A^* A)⁻¹ = (A⁺)^*`. -/
+theorem comp_adjoint_pinv {A : V → E →L[𝕜] G} (hA : HasFDerivBound A K x) {c : ℝ} (hc : 0 < c)
+    (hAc : ∀ y, c * ‖y‖ ≤ ‖A x y‖) {J : G →L[𝕜] H} (hJ : ‖J‖ ≤ 1) :
+    HasFDerivBound (fun y ↦ J ∘L ContinuousLinearMap.adjoint (A y).pinv) (2 * c⁻¹ ^ 2 * K) x :=
+  ((const J x).clm_comp (hA.pinv hc hAc).adjoint hJ (norm_adjoint_pinv_le hc hAc)).mono
+    (le_of_eq (by ring))
+
+/-- `‖(A A⁺)'‖ ≤ 2 c⁻¹ ‖A'‖` for a coercive `A`. -/
+theorem comp_pinv {A : V → E →L[𝕜] G} (hA : HasFDerivBound A K x) {c : ℝ} (hc : 0 < c)
+    (hAc : ∀ y, c * ‖y‖ ≤ ‖A x y‖) :
+    HasFDerivBound (fun y ↦ A y ∘L (A y).pinv) (2 * c⁻¹ * K) x :=
+  hA.of_norm_fderiv_le (by positivity)
+    (hA.differentiableAt.hasFDerivAt.comp_pinv
+      (injective_of_forall_mul_norm_le hc hAc)).differentiableAt
+    (norm_fderiv_comp_pinv_le hc hA.differentiableAt hAc)
 
 /-- `‖((A^* A)⁻¹)'‖ ≤ 4 c⁻³ ‖A'‖` for a coercive `A`. -/
 theorem ringInverse_adjoint_comp_self {A : V → E →L[𝕜] G} (hA : HasFDerivBound A K x) {c : ℝ}

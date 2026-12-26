@@ -13,8 +13,6 @@ after a propagator: `D G'`, `D G' D^*`, `C Δ_𝖺⁻¹` and `R D^* Δ_𝖺⁻¹
 
 ## Main statements
 
-* `HasFDerivBound.comp_adjoint_pinv`, `HasFDerivBound.comp_pinv`: the derivatives of
-  `T (T^* T)⁻¹` and of `T T⁺`.
 * `IsUniformLandau.norm_gradient_comp_propagator_le`,
   `IsUniformLandau.norm_gradient_comp_propagator_comp_adjoint_le`,
   `IsUniformLandau.norm_curvature_comp_propagator_le`,
@@ -32,41 +30,6 @@ after a propagator: `D G'`, `D G' D^*`, `C Δ_𝖺⁻¹` and `R D^* Δ_𝖺⁻¹
 open ContinuousLinearMap
 
 noncomputable section
-
-section Coercive
-
-variable {𝕜 E F G V : Type*} [RCLike 𝕜]
-  [NormedAddCommGroup E] [InnerProductSpace 𝕜 E] [FiniteDimensional 𝕜 E] [CompleteSpace E]
-  [NormedAddCommGroup F] [InnerProductSpace 𝕜 F] [FiniteDimensional 𝕜 F] [CompleteSpace F]
-  [NormedAddCommGroup G] [InnerProductSpace 𝕜 G] {c : ℝ}
-
-/-- `T (T^* T)⁻¹ = (T⁺)^*` for an injective `T`. -/
-theorem ContinuousLinearMap.comp_ringInverse_adjoint_comp_self {T : E →L[𝕜] F}
-    (hT : Function.Injective T) : T ∘L Ring.inverse (adjoint T ∘L T) = adjoint T.pinv := by
-  rw [ringInverse_adjoint_comp_self hT, comp_pinv_comp_adjoint_pinv]
-
-variable [NormedAddCommGroup V] [NormedSpace ℝ V] [NormedSpace ℝ F] [IsScalarTower ℝ 𝕜 F]
-  [NormedSpace ℝ G] [IsScalarTower ℝ 𝕜 G] [NormedSpace ℝ E] [IsScalarTower ℝ 𝕜 E]
-  {T : V → E →L[𝕜] F} {x : V} {K : ℝ}
-
-/-- The derivative of a component of `T (T^* T)⁻¹`. -/
-theorem HasFDerivBound.comp_adjoint_pinv (hT : HasFDerivBound T K x) (hc : 0 < c)
-    (hTc : ∀ y, c * ‖y‖ ≤ ‖T x y‖) {J : F →L[𝕜] G} (hJ : ‖J‖ ≤ 1) :
-    HasFDerivBound (fun t ↦ J ∘L ContinuousLinearMap.adjoint (T t).pinv) (2 * c⁻¹ ^ 2 * K) x :=
-  ((HasFDerivBound.const J x).clm_comp (hT.pinv hc hTc).adjoint hJ
-    (norm_adjoint_pinv_le hc hTc)).mono (le_of_eq (by ring))
-
-/-- `‖(T T⁺)'‖ ≤ 2 c⁻¹ ‖T'‖` for a coercive `T`. -/
-theorem HasFDerivBound.comp_pinv (hT : HasFDerivBound T K x) (hc : 0 < c)
-    (hTc : ∀ y, c * ‖y‖ ≤ ‖T x y‖) : HasFDerivBound (fun t ↦ T t ∘L (T t).pinv) (2 * c⁻¹ * K) x :=
-  .of_forall_norm_le (mul_nonneg (by positivity) hT.nonneg)
-    (hT.differentiableAt.hasFDerivAt.comp_pinv
-      (injective_of_forall_mul_norm_le hc hTc)).differentiableAt fun v ↦ by
-      refine (norm_fderiv_comp_pinv_le hc hT.differentiableAt hTc v).trans ?_
-      rw [mul_assoc _ K]
-      exact mul_le_mul_of_nonneg_left (hT.norm_fderiv_apply_le v) (by positivity)
-
-end Coercive
 
 /-- The norm of the projection of the triple `(W, (Y, Z))` to the middle component. -/
 private theorem norm_adjoint_inlL2_comp_adjoint_inrL2_le {𝕜 W Y Z : Type*} [RCLike 𝕜]

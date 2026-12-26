@@ -40,25 +40,6 @@ open scoped LinearMap.ModuleTopology
 
 attribute [local instance] AddAction.prodSnd
 
-/-- **An operator with values in the invariant fields vanishes on the fibres of the characters
-`χ ≠ 1`.** -/
-theorem blochFibre_eq_zero_of_forall_invariant {k H X X' D D' V W : Type*} [Field k]
-    [AddCommGroup H] [AddAction H X] [AddAction H X'] [AddCommGroup V] [Module k V]
-    [AddCommGroup W] [Module k W] {c : FundamentalChart H D X} {c' : FundamentalChart H D' X'}
-    {T : (X → V) →ₗ[k] (X' → W)}
-    (hT : (translation k V H X).IsIntertwiningMap (translation k W H X') T)
-    (h : ∀ g f, translation k W H X' g (T f) = T f) {χ : AddChar H k} (hχ : χ ≠ 1) :
-    blochFibre c c' χ T = 0 := by
-  obtain ⟨g, hg⟩ : ∃ g, χ g ≠ 1 := by
-    by_contra! h'
-    exact hχ (DFunLike.ext _ _ fun g ↦ (h' g).trans (one_apply g).symm)
-  refine LinearMap.ext fun v ↦ ?_
-  have h₁ := h (Multiplicative.ofAdd g) (blochWave c χ v)
-  rw [← hT.isIntertwining, blochWave_mem_isotypic c χ v g, map_smul, ← sub_eq_zero] at h₁
-  nth_rewrite 2 [← one_smul k (T _)] at h₁
-  rw [← sub_smul, smul_eq_zero] at h₁
-  rw [blochFibre_apply, h₁.resolve_left (sub_ne_zero.2 hg), map_zero, LinearMap.zero_apply]
-
 /-- `(T^*T + S)⁻¹ (1 - T⁺T)` commutes with the unitary representations with which `T` and `S` do. -/
 theorem isIntertwiningMap_regKerInverse {Γ V W : Type*} [Group Γ] [NormedAddCommGroup V]
     [InnerProductSpace ℝ V] [FiniteDimensional ℝ V] [NormedAddCommGroup W] [InnerProductSpace ℝ W]
