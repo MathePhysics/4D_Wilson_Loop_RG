@@ -945,6 +945,7 @@ public import CoreLean.WilsonLoop.Core.LandauOperatorPositive
 public import CoreLean.WilsonLoop.Core.LandauOperatorRealForm
 public import CoreLean.WilsonLoop.Core.LandauOperatorVertices
 public import CoreLean.WilsonLoop.Core.LandauOperatorsAnalytic
+public import CoreLean.WilsonLoop.Core.LandauOperatorsContDiff
 public import CoreLean.WilsonLoop.Core.LandauOperatorsOne
 public import CoreLean.WilsonLoop.Core.LandauOperatorsReal
 public import CoreLean.WilsonLoop.Core.LandauOperatorsStar
@@ -1074,6 +1075,7 @@ public import CoreLean.WilsonLoop.Core.LevelGreenVertices
 public import CoreLean.WilsonLoop.Core.LevelInsertion
 public import CoreLean.WilsonLoop.Core.LevelInsertionDeriv
 public import CoreLean.WilsonLoop.Core.LevelLandauAnalytic
+public import CoreLean.WilsonLoop.Core.LevelLandauBackground
 public import CoreLean.WilsonLoop.Core.LevelLandauConfig
 public import CoreLean.WilsonLoop.Core.LevelLandauConfigAd
 public import CoreLean.WilsonLoop.Core.LevelLandauConfigDilation
@@ -1088,6 +1090,7 @@ public import CoreLean.WilsonLoop.Core.LevelLandauGaugeParameter
 public import CoreLean.WilsonLoop.Core.LevelLandauInvertible
 public import CoreLean.WilsonLoop.Core.LevelLandauLift
 public import CoreLean.WilsonLoop.Core.LevelLandauLiftOrbit
+public import CoreLean.WilsonLoop.Core.LevelLandauMixedJet
 public import CoreLean.WilsonLoop.Core.LevelLandauOperatorBlocks
 public import CoreLean.WilsonLoop.Core.LevelLandauSymbols
 public import CoreLean.WilsonLoop.Core.LevelLandauVertices
@@ -1115,6 +1118,7 @@ public import CoreLean.WilsonLoop.Core.LevelNormalisationFibreIntegrand
 public import CoreLean.WilsonLoop.Core.LevelNormalisationStep
 public import CoreLean.WilsonLoop.Core.LevelNormalisationVertexFamilies
 public import CoreLean.WilsonLoop.Core.LevelNormalisationVertices
+public import CoreLean.WilsonLoop.Core.LevelOneLoopLandau
 public import CoreLean.WilsonLoop.Core.LevelOperatorBounds
 public import CoreLean.WilsonLoop.Core.LevelOperatorCovariance
 public import CoreLean.WilsonLoop.Core.LevelOperators
@@ -1135,6 +1139,7 @@ public import CoreLean.WilsonLoop.Core.LevelPlainSetting
 public import CoreLean.WilsonLoop.Core.LevelPolarisation
 public import CoreLean.WilsonLoop.Core.LevelRegularFamily
 public import CoreLean.WilsonLoop.Core.LevelRegularGammaOne
+public import CoreLean.WilsonLoop.Core.LevelRegularGaugeParameterJet
 public import CoreLean.WilsonLoop.Core.LevelRegularStepGamma
 public import CoreLean.WilsonLoop.Core.LevelRegularTerms
 public import CoreLean.WilsonLoop.Core.LevelSecondCorrection
@@ -1371,6 +1376,7 @@ public import CoreLean.WilsonLoop.Core.OneLoopLipschitz
 public import CoreLean.WilsonLoop.Core.OneLoopMixedJet
 public import CoreLean.WilsonLoop.Core.OneLoopMixedJetZero
 public import CoreLean.WilsonLoop.Core.OneLoopPseudoInverse
+public import CoreLean.WilsonLoop.Core.OneLoopRegularPseudoInverse
 public import CoreLean.WilsonLoop.Core.OneLoopReindex
 public import CoreLean.WilsonLoop.Core.OneLoopSymbol
 public import CoreLean.WilsonLoop.Core.OneLoopSymbolBounds
