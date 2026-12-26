@@ -508,9 +508,9 @@ theorem eventually_hasLevelFormVertexSymbols_unitFormCurrent [ConnectedSpace G.c
 
 /-- **The symbols of the vertices of the gauge-fixing term** (Supplement `S-sec:symbols`,
 "Symbols", `S-eq:vertex-symbols`; Core `eq:unit-gauge-fixing`), for every setting: `𝐆^{(2)}` is a
-sum over the sites `y` of `T^{(j+1)}` of products of the transports `B̃(y, x)` along the paths of
-the blocks, so its operator is a decimated bond-local stencil in the configuration with the
-coefficients of one reference torus, analytic at `0`
+sum over the sites `y` of `T^{(j+1)}` of products of the linear parts `B̃(y, x)` of the transports
+along the paths of the blocks, so its operator is a decimated bond-local stencil in the
+configuration with the coefficients of one reference torus, analytic at `0`
 (`exists_hasBlochVertexSymbolsAlong_unitFormGauge`). -/
 theorem hasLevelFormVertexSymbols_unitFormGauge (P : ZeroCouplingSetting G L) :
     P.HasLevelFormVertexSymbols unitFormGauge := fun n j ↦ by

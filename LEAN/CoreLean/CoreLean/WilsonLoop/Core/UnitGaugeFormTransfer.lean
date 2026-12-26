@@ -105,7 +105,7 @@ theorem abs_valMinAbs_sub_le_of_ofs_scaleSite_eq [NeZero m] (hL : 0 < L) {r ρ :
   have hd : d.natAbs ≤ m / 2 := ZMod.natAbs_valMinAbs_le _
   have hvi := hv i
   have hwi := hw i
-  have hL' := hL
+  have hρ' : (r : ℤ) + 3 * ((L / 2 : ℕ) : ℤ) + 1 ≤ L * ρ := by exact_mod_cast hρ
   -- the offset `L d + v - w` is smaller than the side `L m` of the torus, hence zero
   have hlt : |L * d + v i - w i| < ((L * m : ℕ) : ℤ) := by
     have hd' : |d| ≤ ((m / 2 : ℕ) : ℤ) := by
@@ -116,10 +116,9 @@ theorem abs_valMinAbs_sub_le_of_ofs_scaleSite_eq [NeZero m] (hL : 0 < L) {r ρ :
       exact mul_le_mul_of_nonneg_left hd' (by positivity)
     have hm2 : (L : ℤ) * ((m / 2 : ℕ) : ℤ) + L * ρ < L * m := by
       have : m / 2 + ρ < m := by omega
-      have := Nat.mul_lt_mul_of_pos_left this hL'
+      have := Nat.mul_lt_mul_of_pos_left this hL
       push_cast [Nat.mul_add] at this ⊢
       linarith
-    have hρ' : (r : ℤ) + 3 * ((L / 2 : ℕ) : ℤ) + 1 ≤ L * ρ := by exact_mod_cast hρ
     have hvw : |v i - w i| ≤ (r : ℤ) + 3 * ((L / 2 : ℕ) : ℤ) + 1 := by
       rw [abs_le] at hwi ⊢
       constructor <;> linarith [hvi.1, hvi.2]
@@ -130,32 +129,30 @@ theorem abs_valMinAbs_sub_le_of_ofs_scaleSite_eq [NeZero m] (hL : 0 < L) {r ρ :
   -- so `L d = w - v`, of size at most `r + 3⌊L/2⌋ + 1 ≤ L ρ`
   have hLd : (L : ℤ) * |d| ≤ L * ρ := by
     have e : (L : ℤ) * d = w i - v i := by linarith
-    have hρ' : (r : ℤ) + 3 * ((L / 2 : ℕ) : ℤ) + 1 ≤ L * ρ := by exact_mod_cast hρ
     have h' : |(L : ℤ) * d| ≤ L * ρ := by
       rw [e, abs_le]
       rw [abs_le] at hwi
       constructor <;> linarith [hvi.1, hvi.2]
     rwa [abs_mul, Nat.abs_cast] at h'
-  exact le_of_mul_le_mul_left hLd (by exact_mod_cast hL')
+  exact le_of_mul_le_mul_left hLd (by exact_mod_cast hL)
 
 /-- **The gauge-fixing form is one function of the data on a box** (Core `def:unit-form`(i),
 `eq:unit-gauge-fixing`, `prop:relative-average`(viii); Supplement `S-sec:symbols`, "Symbols"): for
 odd `L`, let the form `B₁` be carried by the box of radius `r` about `L s`, and `B₁'` by that about
 `L s'`, and let the configurations and the forms agree on the boxes of radius
-`R ≥ L ρ + 3⌊L/2⌋ + 1` about `L s` and `L s'` (`GridMaps.AgreeOn`), with `L ρ ≥ r + 3⌊L/2⌋ + 1` and
-more than `2ρ` sites per side on both block lattices.  Then the gauge-fixing forms on all the sites
-(`unitGaugeForm`) take the same value at `(B₁, B)` and at `(B₁', B')`: only the sites within `ρ` of
-`s` and `s'` contribute (`abs_valMinAbs_sub_le_of_ofs_scaleSite_eq`), and at corresponding sites
-the linear parts of the transports agree (`unitTransportLin_apply_eq_of_agree`). -/
+`R ≥ L ρ + 3⌊L/2⌋ + 1` about `L s` and `L s'` (`GridMaps.AgreeOn`, `GridMaps.FAgree`), with
+`L ρ ≥ r + 3⌊L/2⌋ + 1` and more than `2ρ` sites per side on both block lattices.  Then the
+gauge-fixing forms on all the sites (`unitGaugeForm`) take the same value at `(B₁, B)` and at
+`(B₁', B')`: only the sites within `ρ` of `s` and `s'` contribute
+(`abs_valMinAbs_sub_le_of_ofs_scaleSite_eq`), and at corresponding sites the linear parts of the
+transports agree (`unitTransportLin_apply_eq_of_agree`). -/
 theorem unitGaugeForm_univ_eq_of_agree [NeZero m] [NeZero m'] (hL : Odd L) {r ρ R : ℕ}
     (hρ : r + 3 * (L / 2) + 1 ≤ L * ρ) (hR : L * ρ + 3 * (L / 2) + 1 ≤ R) (hρm : 2 * ρ < m)
     (hρm' : 2 * ρ < m') {V : Config N (L * m)} {V' : Config N (L * m')}
     {B₁ B : Form1 N (L * m)} {B₁' B' : Form1 N (L * m')} {s : Site m} {s' : Site m'}
     (hV : AgreeOn V V' (scaleSite L s) (scaleSite L s') R)
-    (hB₁ : ∀ v : Fin 4 → ℤ, (∀ i, |v i| ≤ R) → ∀ ν,
-      B₁' ν (ofs (scaleSite L s') v) = B₁ ν (ofs (scaleSite L s) v))
-    (hB : ∀ v : Fin 4 → ℤ, (∀ i, |v i| ≤ R) → ∀ ν,
-      B' ν (ofs (scaleSite L s') v) = B ν (ofs (scaleSite L s) v))
+    (hB₁ : FAgree B₁ B₁' (scaleSite L s) (scaleSite L s') R)
+    (hB : FAgree B B' (scaleSite L s) (scaleSite L s') R)
     (hs : ∀ ν z, B₁ ν z ≠ 0 → ∃ w : Fin 4 → ℤ, (∀ i, |w i| ≤ r) ∧ z = ofs (scaleSite L s) w)
     (hs' : ∀ ν z, B₁' ν z ≠ 0 → ∃ w : Fin 4 → ℤ, (∀ i, |w i| ≤ r) ∧ z = ofs (scaleSite L s') w) :
     unitGaugeForm L V' Finset.univ B₁' B' = unitGaugeForm L V Finset.univ B₁ B := by
@@ -186,8 +183,7 @@ theorem unitGaugeForm_univ_eq_of_agree [NeZero m] [NeZero m'] (hL : Odd L) {r ρ
     (support hρm hs) (support hρm' hs') fun o ho ↦ Finset.sum_congr rfl fun x _ ↦ ?_
   -- at corresponding sites the data agree on the boxes of the transports
   have hA {E : Form1 N (L * m)} {E' : Form1 N (L * m')}
-      (hE : ∀ v : Fin 4 → ℤ, (∀ i, |v i| ≤ R) → ∀ ν, E' ν (ofs (scaleSite L s') v) =
-        E ν (ofs (scaleSite L s) v)) :
+      (hE : FAgree E E' (scaleSite L s) (scaleSite L s') R) :
       Agree (L / 2) V E (scaleSite L (ofs s o)) V' E' (scaleSite L (ofs s' o)) := by
     intro v hv ν
     have hb : ∀ i, |(L : ℤ) * o i + v i| ≤ R := fun i ↦ by

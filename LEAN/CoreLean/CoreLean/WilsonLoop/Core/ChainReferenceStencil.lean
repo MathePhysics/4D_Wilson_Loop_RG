@@ -31,6 +31,13 @@ The vertices of such an operator at the Bloch waves then have symbols along the 
 * `ZeroCouplingSetting.towerChart_reference_agree`,
   `ZeroCouplingSetting.towerBondChart_reference_agree`: the agreement of the arguments, on the
   sites and on the bonds of a level.
+* `ZeroCouplingSetting.levelBondChart_reference_agree`: the same on the bonds of the fine lattice
+  of a level, read about `L ψ a` (`levelBondChart_equiv_apply_eq_ofs`).
+* `ZeroCouplingSetting.valForm1L2_single_levelBondChart_ofs`,
+  `ZeroCouplingSetting.exists_ofs_of_valForm1L2_single_levelBondChart_ne_zero`: the form `δ_b X`
+  carried by a bond of a level, read about its cell, and its support.
+* `ZeroCouplingSetting.tendsto_levelSize`, `ZeroCouplingSetting.tendsto_levelFineSize`: the sides
+  of the lattices of the chain grow, so a reference torus can be chosen.
 * `ZeroCouplingSetting.hasStencilBlochVertexSymbolsAlong_of_reference`: the symbols of the
   vertices.
 
@@ -46,10 +53,22 @@ open scoped Matrix.Norms.L2Operator LinearMap.ModuleTopology
 
 noncomputable section
 
+namespace CoreLean.GaugeGroup.LieSpace
+
+variable {N : ℕ} {G : GaugeGroup N} (hG : G.LieInput) {n : ℕ}
+
+/-- The form carried by a bond: `δ_b X` has the value `X` at `b` and `0` elsewhere. -/
+theorem valForm1L2_single_apply (b : Fin 4 × Site n) (X : LieSpace hG) (ν : Fin 4) (z : Site n) :
+    valForm1L2 hG n (PiLp.single 2 b X) ν z = if (ν, z) = b then val X else 0 := by
+  rw [valForm1L2_apply, PiLp.ofLp_single, Pi.single_apply]
+  split <;> simp
+
+end CoreLean.GaugeGroup.LieSpace
+
 namespace CoreLean.WilsonLoop.ZeroCouplingSetting
 
 open GaugeGroup GridMaps LatticePaths
-open scoped TowerAction
+open scoped TowerAction LevelAction
 
 attribute [local instance] AddAction.prodSnd
 
@@ -117,6 +136,104 @@ theorem towerBondChart_reference_agree (hj : j ≤ n + 1) {R : ℕ}
     g (μ, ofs (P.towerTranslationHom n m' j 0) v) = f (μ, ofs (P.towerTranslationHom n m j a) v) :=
   P.towerChart_reference_agree hj hR (f := fun x ↦ f (μ, x)) (g := fun x ↦ g (μ, x))
     (fun p t ↦ hg p (μ, t)) hv
+
+/-- The sides of the lattices `T^{(j)}`, `j ≤ n + 1`, of the chain grow. -/
+theorem tendsto_levelSize (n : ℕ) {j : ℕ} (hj : j ≤ n + 1) :
+    Tendsto (fun m ↦ P.levelSize n m j) atTop atTop :=
+  (P.tendsto_chainScales_cellNum n j).congr fun m ↦ Scales.cellNum_eq_nn (P.le_chainScales_k m hj)
+
+/-- The sides `N_j = L N_{j+1}` of the fine lattices of the levels of the chain grow. -/
+theorem tendsto_levelFineSize (n j : ℕ) : Tendsto (fun m ↦ P.levelFineSize n m j) atTop atTop :=
+  (P.tendsto_chainScales_cellNum n (j + 1)).const_mul_atTop' P.odd_L.pos
+
+/-! ### The bonds of a level about the cells -/
+
+/-- **The chart of the bonds of a level in offsets**: the bond `(μ, t)` of the cell `a` is the bond
+in the direction `μ` at the offset `o(t)` from `L ψ a` (`levelBondChart_equiv_apply`). -/
+theorem levelBondChart_equiv_apply_eq_ofs (hj : j ≤ n)
+    (a : Site ((P.chainScales n m).cellNum (n + 1)))
+    (d : Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j)))) :
+    (P.levelBondChart n m j hj).equiv (a, d) =
+      (d.1, ofs (P.levelFineSiteHom n m j a) fun i ↦ blockOffset _ (d.2 i)) := by
+  rw [levelBondChart_equiv_apply]
+  rfl
+
+/-- **Functions on the bonds of a level related in the charts of the cells agree on a box**
+(Supplement `S-sec:symbols`, "Cosets", "Symbols"): if `g` on the bonds of the level `j` of the
+reference torus `𝕋_{m'}` has on the cell `p` the values of `f` on the cell of `𝕋_m` at the signed
+representative of `p` from `a`, then `g` about `L ψ 0` and `f` about `L ψ a` have the same values
+at the offsets bounded by `R` (`towerBondChart_reference_agree`, through
+`levelBondChart_eq_map_towerBondChart`). -/
+theorem levelBondChart_reference_agree (hj : j ≤ n) {R : ℕ}
+    (hR : 2 * (R + L ^ (n + 1 - j)) < (P.chainScales n m').cellNum (n + 1)) {E : Type*}
+    {a : Site ((P.chainScales n m).cellNum (n + 1))}
+    {f : Fin 4 × Site (P.levelFineSize n m j) → E} {g : Fin 4 × Site (P.levelFineSize n m' j) → E}
+    (hg : ∀ p d, g ((P.levelBondChart n m' j hj).equiv (p, d)) =
+      f ((P.levelBondChart n m j hj).equiv (ofs a (ZMod.piValMinAbs p), d)))
+    {z : Fin 4 → ℤ} (hz : ∀ i, |z i| ≤ R) (μ : Fin 4) :
+    g (μ, ofs (P.levelFineSiteHom n m' j 0) z) = f (μ, ofs (P.levelFineSiteHom n m j a) z) := by
+  have hcast (l : ℕ) (x : Site ((P.chainScales n l).cellNum (n + 1))) :
+      (ofs (P.towerTranslationHom n l j x) z).cast (P.levelSize_eq_L_mul_cellNum n l j hj) =
+        ofs (P.levelFineSiteHom n l j x) z := by
+    unfold ofs
+    rw [Site.cast_add, P.cast_towerTranslationHom hj, Site.cast_intCast]
+  have h := P.towerBondChart_reference_agree (hj.trans n.le_succ) hR (a := a)
+    (f := fun b ↦ f (b.1, b.2.cast (P.levelSize_eq_L_mul_cellNum n m j hj)))
+    (g := fun b ↦ g (b.1, b.2.cast (P.levelSize_eq_L_mul_cellNum n m' j hj))) (fun p d ↦ ?_) hz μ
+  · simpa only [hcast] using h
+  · have e := hg p d
+    rw [levelBondChart_eq_map_towerBondChart, levelBondChart_eq_map_towerBondChart] at e
+    exact e
+
+/-- The offsets `o(t)` of the bonds of a cell from `L ψ a` are at most half the side of the cell, so
+less than half the side of the fine lattice. -/
+theorem two_mul_abs_blockOffset_lt_levelFineSize (hj : j ≤ n) (t : Fin (L ^ (n + 1 - j))) :
+    2 * |(blockOffset _ t : ℤ)| < P.levelFineSize n m j := by
+  have h := natAbs_blockOffset_le P.odd_L.pow t
+  have hs : L ^ (n + 1 - j) ≤ P.levelFineSize n m j := by
+    have e := (P.pow_mul_cellNum_eq_levelSize n m j (hj.trans n.le_succ)).trans
+      (P.levelSize_eq_L_mul_cellNum n m j hj)
+    change _ ≤ (P.chainScales n m).L * (P.chainScales n m).cellNum (j + 1)
+    rw [← e]
+    exact Nat.le_mul_of_pos_right _ (Nat.pos_of_ne_zero (NeZero.ne _))
+  have hpos : 0 < L ^ (n + 1 - j) := pow_pos P.odd_L.pos _
+  rw [Int.abs_eq_natAbs]
+  omega
+
+/-- **The form carried by a bond of a level, about its cell** (Supplement `S-sec:symbols`,
+"Symbols"): at the offsets `v` from `L ψ p` smaller than half the side, the form `δ_b X` carried by
+the bond `b = (μ, t)` of the cell `p` is `X` at `(μ, o(t))` and `0` elsewhere. -/
+theorem valForm1L2_single_levelBondChart_ofs (hj : j ≤ n)
+    (p : Site ((P.chainScales n m).cellNum (n + 1))) (d : Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))))
+    (X : LieSpace h𝔤) {v : Fin 4 → ℤ} (hv : ∀ i, 2 * |v i| < P.levelFineSize n m j) (ν : Fin 4) :
+    LieSpace.valForm1L2 h𝔤 _ (PiLp.single 2 ((P.levelBondChart n m j hj).equiv (p, d)) X) ν
+        (ofs (P.levelFineSiteHom n m j p) v) =
+      if (ν, v) = (d.1, fun i ↦ blockOffset _ (d.2 i)) then LieSpace.val X else 0 := by
+  rw [LieSpace.valForm1L2_single_apply, levelBondChart_equiv_apply_eq_ofs]
+  refine if_congr ?_ rfl rfl
+  simp only [Prod.mk.injEq]
+  refine and_congr_right fun _ ↦ ⟨fun h ↦ funext fun i ↦ ?_, fun h ↦ by rw [h]⟩
+  have e := add_left_cancel (congrFun h i)
+  rw [← ZMod.valMinAbs_intCast_of_two_mul_abs_lt (hv i),
+    ← ZMod.valMinAbs_intCast_of_two_mul_abs_lt
+      (P.two_mul_abs_blockOffset_lt_levelFineSize hj (d.2 i))]
+  exact congrArg ZMod.valMinAbs e
+
+/-- **The form carried by a bond of a level lives at the offset of the bond** from `L ψ p`, which
+is at most half the side of a cell. -/
+theorem exists_ofs_of_valForm1L2_single_levelBondChart_ne_zero (hj : j ≤ n)
+    (p : Site ((P.chainScales n m).cellNum (n + 1))) (d : Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))))
+    (X : LieSpace h𝔤) {ν : Fin 4} {z : Site (P.levelFineSize n m j)}
+    (hz : LieSpace.valForm1L2 h𝔤 _
+      (PiLp.single 2 ((P.levelBondChart n m j hj).equiv (p, d)) X) ν z ≠ 0) :
+    ∃ w : Fin 4 → ℤ, (∀ i, |w i| ≤ ((L ^ (n + 1 - j) - 1) / 2 : ℕ)) ∧
+      z = ofs (P.levelFineSiteHom n m j p) w := by
+  rw [LieSpace.valForm1L2_single_apply, levelBondChart_equiv_apply_eq_ofs] at hz
+  split_ifs at hz with h
+  · refine ⟨_, fun i ↦ ?_, (Prod.mk.inj h).2⟩
+    rw [Int.abs_eq_natAbs]
+    exact_mod_cast natAbs_blockOffset_le P.odd_L.pow (d.2 i)
+  · exact absurd rfl hz
 
 section Symbols
 

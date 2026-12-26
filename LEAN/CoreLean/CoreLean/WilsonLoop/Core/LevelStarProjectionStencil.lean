@@ -67,7 +67,7 @@ theorem lieForm_levelBondChart (hj : j ≤ n)
 /-- **The extension of a star field agrees on a whole box** (Core `def:unit-average`(iii)).
 Read the reference cells at their signed integer representatives from the centre `a`.  The
 extensions are related in the charts of the cells (`lieForm_levelBondChart`), so they agree on the
-box (`towerBondChart_reference_agree`). -/
+box (`levelBondChart_reference_agree`). -/
 theorem lieForm_levelStarChart_agree (hj : j ≤ n) {R : ℕ}
     (hR : 2 * (R + L ^ (n + 1 - j)) < (P.chainScales n m').cellNum (n + 1))
     {a : Site ((P.chainScales n m).cellNum (n + 1))}
@@ -77,24 +77,14 @@ theorem lieForm_levelStarChart_agree (hj : j ≤ n) {R : ℕ}
     (z : Fin 4 → ℤ) (hz : ∀ i, |z i| ≤ R) (μ : Fin 4) :
     lieForm G.lieInput_of_compactSpace _ f μ (ofs (P.levelFineSiteHom n m j a) z) =
       lieForm G.lieInput_of_compactSpace _ g μ (ofs (P.levelFineSiteHom n m' j 0) z) := by
-  have hcast (l : ℕ) (x : Site ((P.chainScales n l).cellNum (n + 1))) :
-      (ofs (P.towerTranslationHom n l j x) z).cast (P.levelSize_eq_L_mul_cellNum n l j hj) =
-        ofs (P.levelFineSiteHom n l j x) z := by
-    unfold ofs
-    rw [Site.cast_add, P.cast_towerTranslationHom hj, Site.cast_intCast]
-  have h := P.towerBondChart_reference_agree (hj.trans n.le_succ) hR (a := a)
-    (f := fun b ↦ lieForm G.lieInput_of_compactSpace _ f b.1
-      (b.2.cast (P.levelSize_eq_L_mul_cellNum n m j hj)))
-    (g := fun b ↦ lieForm G.lieInput_of_compactSpace _ g b.1
-      (b.2.cast (P.levelSize_eq_L_mul_cellNum n m' j hj))) (fun p d ↦ ?_) hz μ
-  · simpa only [hcast] using h.symm
-  · have e := P.lieForm_levelBondChart hj f (ofs a (ZMod.piValMinAbs p)) d
-    have e' := P.lieForm_levelBondChart hj g p d
-    rw [levelBondChart_eq_map_towerBondChart] at e e'
-    refine e'.trans (Eq.trans ?_ e.symm)
-    split
-    · rw [hg]
-    · rfl
+  refine (P.levelBondChart_reference_agree hj hR
+    (f := fun b ↦ lieForm G.lieInput_of_compactSpace _ f b.1 b.2)
+    (g := fun b ↦ lieForm G.lieInput_of_compactSpace _ g b.1 b.2) (fun p d ↦ ?_) hz μ).symm
+  refine (P.lieForm_levelBondChart hj g p d).trans
+    (Eq.trans ?_ (P.lieForm_levelBondChart hj f (ofs a (ZMod.piValMinAbs p)) d).symm)
+  split
+  · rw [hg]
+  · rfl
 
 /-- The base point of the frame lies within `s + L` of the centre of a cell of side `s`
 (Core `def:unit-average`(iii), Supplement `S-sec:symbols`, "Cosets"). -/

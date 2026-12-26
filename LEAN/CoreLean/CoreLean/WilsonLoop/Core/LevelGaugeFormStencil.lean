@@ -25,14 +25,13 @@ A row of `M_gauge` at a bond `b` is read through its matrix elements, the real p
 (`unitGaugeForm_univ_eq_of_agree`): on the torus of the chain about the cell of `b`, and on the
 reference torus about its origin, the averaged configurations agree on the box
 (`levelUnitDataAt_config_agree`, `agreeOn_expField_reference`), and so do the forms
-(`levelBondChart_reference_agree`).
+(`levelBondChart_reference_agree`); the form `δ_b X` is read about the cell of `b` by
+`valForm1L2_single_levelBondChart_ofs`.
 
 ## Main statements
 
 * `ofLp_reFormL2Operator_eq_of_re_eq`: the values of the operators of two forms at two bonds agree
   if their matrix elements with the forms carried by these bonds do.
-* `ZeroCouplingSetting.levelBondChart_reference_agree`: functions on the bonds of a level related in
-  the charts of the cells agree on a box.
 * `ZeroCouplingSetting.isDecimatedBondLocalStencil_levelReFormOperatorAt_unitFormGauge`: the
   operator of the gauge-fixing term is a decimated bond-local stencil with the coefficients of a
   reference torus.
@@ -78,14 +77,6 @@ theorem ofLp_reFormL2Operator_eq_of_re_eq {β : LinearMap.BilinForm ℂ (Form1 N
     rw [← PiLp.inner_single_right, ← PiLp.inner_single_right, inner_reFormL2Operator_apply,
       inner_reFormL2Operator_apply, h]
 
-omit [NeZero n] in
-/-- The form carried by a bond: `δ_b X` has the value `X` at `b` and `0` elsewhere. -/
-theorem valForm1L2_single_apply (b : Fin 4 × Site n) (X : LieSpace hG) (ν : Fin 4) (z : Site n) :
-    LieSpace.valForm1L2 hG n (PiLp.single 2 b X) ν z =
-      if (ν, z) = b then LieSpace.val X else 0 := by
-  rw [LieSpace.valForm1L2_apply, PiLp.ofLp_single, Pi.single_apply]
-  split <;> simp
-
 end Rows
 
 namespace ZeroCouplingSetting
@@ -101,43 +92,6 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {L : �
 local notation "h𝔤" => G.lieInput_of_compactSpace
 
 local notation "cellForm" D => RealForm.piLp (fun _ : D ↦ LieSpace.realForm h𝔤) 2
-
-/-- **The chart of the bonds of a level in offsets**: the bond `(μ, t)` of the cell `a` is the bond
-in the direction `μ` at the offset `o(t)` from `L ψ a` (`levelBondChart_equiv_apply`). -/
-theorem levelBondChart_equiv_apply_eq_ofs (hj : j ≤ n)
-    (a : Site ((P.chainScales n m).cellNum (n + 1)))
-    (d : Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j)))) :
-    (P.levelBondChart n m j hj).equiv (a, d) =
-      (d.1, ofs (P.levelFineSiteHom n m j a) fun i ↦ blockOffset _ (d.2 i)) := by
-  rw [levelBondChart_equiv_apply]
-  rfl
-
-/-- **Functions on the bonds of a level related in the charts of the cells agree on a box**
-(Supplement `S-sec:symbols`, "Cosets", "Symbols"): if `g` on the bonds of the level `j` of the
-reference torus `𝕋_{m'}` has on the cell `p` the values of `f` on the cell of `𝕋_m` at the signed
-representative of `p` from `a`, then `g` about `L ψ 0` and `f` about `L ψ a` have the same values
-at the offsets bounded by `R` (`towerBondChart_reference_agree`, through
-`levelBondChart_eq_map_towerBondChart`). -/
-theorem levelBondChart_reference_agree (hj : j ≤ n) {R : ℕ}
-    (hR : 2 * (R + L ^ (n + 1 - j)) < (P.chainScales n m').cellNum (n + 1)) {E : Type*}
-    {a : Site ((P.chainScales n m).cellNum (n + 1))}
-    {f : Fin 4 × Site (P.levelFineSize n m j) → E} {g : Fin 4 × Site (P.levelFineSize n m' j) → E}
-    (hg : ∀ p d, g ((P.levelBondChart n m' j hj).equiv (p, d)) =
-      f ((P.levelBondChart n m j hj).equiv (ofs a (ZMod.piValMinAbs p), d)))
-    {z : Fin 4 → ℤ} (hz : ∀ i, |z i| ≤ R) (μ : Fin 4) :
-    g (μ, ofs (P.levelFineSiteHom n m' j 0) z) = f (μ, ofs (P.levelFineSiteHom n m j a) z) := by
-  have hcast (l : ℕ) (x : Site ((P.chainScales n l).cellNum (n + 1))) :
-      (ofs (P.towerTranslationHom n l j x) z).cast (P.levelSize_eq_L_mul_cellNum n l j hj) =
-        ofs (P.levelFineSiteHom n l j x) z := by
-    unfold ofs
-    rw [Site.cast_add, P.cast_towerTranslationHom hj, Site.cast_intCast]
-  have h := P.towerBondChart_reference_agree (hj.trans n.le_succ) hR (a := a)
-    (f := fun b ↦ f (b.1, b.2.cast (P.levelSize_eq_L_mul_cellNum n m j hj)))
-    (g := fun b ↦ g (b.1, b.2.cast (P.levelSize_eq_L_mul_cellNum n m' j hj))) (fun p d ↦ ?_) hz μ
-  · simpa only [hcast] using h
-  · have e := hg p d
-    rw [levelBondChart_eq_map_towerBondChart, levelBondChart_eq_map_towerBondChart] at e
-    exact e
 
 /-- **The operator of the gauge-fixing term is a decimated bond-local stencil** (Core
 `def:unit-form`(i), `eq:unit-gauge-fixing`, `prop:relative-average`(viii); Supplement
@@ -163,62 +117,29 @@ theorem isDecimatedBondLocalStencil_levelReFormOperatorAt_unitFormGauge (hj : j 
       (referenceStencilCoeff (P.levelBondChart n m' j hj) (P.levelBondChart n m' j hj)
         (bareMapFamily h𝔤 (P.levelReFormOperatorAt unitFormGauge n m' j hj)))
       (bareMapFamily h𝔤 (P.levelReFormOperatorAt unitFormGauge n m j hj)) := by
-  set R := L ^ (n + 1 - j) + 4 * L with hRdef
   have hL := P.odd_L
   have hL1 : 1 ≤ L := hL.pos
   have hpow : L * (L ^ (n - j) + 2) = L ^ (n + 1 - j) + 2 * L := by
     rw [mul_add, ← pow_succ', show n - j + 1 = n + 1 - j by omega]
     ring
-  have hρ : L ^ (n + 1 - j) + 3 * (L / 2) + 1 ≤ L * (L ^ (n - j) + 2) := by
+  have hρ : (L ^ (n + 1 - j) - 1) / 2 + 3 * (L / 2) + 1 ≤ L * (L ^ (n - j) + 2) := by
     rw [hpow]
     omega
-  have hR : L * (L ^ (n - j) + 2) + 3 * (L / 2) + 1 ≤ R := by
+  have hR : L * (L ^ (n - j) + 2) + 3 * (L / 2) + 1 ≤ L ^ (n + 1 - j) + 4 * L := by
     rw [hpow]
     omega
+  set R := L ^ (n + 1 - j) + 4 * L
+  -- the offsets bounded by `R` are smaller than half the side
+  have hbound (l : ℕ) (h2R : 2 * R < P.levelFineSize n l j) {v : Fin 4 → ℤ}
+      (hv : ∀ i, |v i| ≤ R) (i : Fin 4) : 2 * |v i| < P.levelFineSize n l j := by
+    generalize P.levelFineSize n l j = F at h2R ⊢
+    have h2R' : 2 * (R : ℤ) < F := by exact_mod_cast h2R
+    linarith [hv i]
   apply isDecimatedBondLocalStencil_of_reference
   intro b f a d g hg
   have hV := P.levelUnitDataAt_config_agree hj (P.agreeOn_expField_reference hf b a)
   simp only [bareMapFamily, LinearMap.coe_toContinuousLinearMap', levelReFormOperatorAt_def]
   refine ofLp_reFormL2Operator_eq_of_re_eq h𝔤 fun X ↦ congrArg Complex.re ?_
-  -- the offset of the bond `b` from `L ψ a`, within the box
-  set o : Fin 4 → ℤ := fun i ↦ blockOffset _ (d.2 i) with ho_def
-  have ho (i : Fin 4) : |o i| ≤ L ^ (n + 1 - j) := by
-    have h := natAbs_blockOffset_le hL.pow (d.2 i)
-    rw [Int.abs_eq_natAbs]
-    exact_mod_cast h.trans (Nat.div_le_self _ _ |>.trans (Nat.sub_le _ _))
-  have hbound (l : ℕ) (h2R : 2 * R < P.levelFineSize n l j) {v : Fin 4 → ℤ}
-      (hv : ∀ i, |v i| ≤ L ^ (n + 1 - j) + 4 * L) (i : Fin 4) :
-      2 * |v i| < (P.levelFineSize n l j : ℤ) := by
-    obtain ⟨F, hF⟩ : ∃ F, F = P.levelFineSize n l j := ⟨_, rfl⟩
-    rw [← hF] at h2R ⊢
-    have := hv i
-    have h2R' : (2 * (L ^ (n + 1 - j) + 4 * L) : ℤ) < F := by exact_mod_cast h2R
-    linarith
-  have ho' (i : Fin 4) : |o i| ≤ ((L ^ (n + 1 - j) + 4 * L : ℕ) : ℤ) := by
-    have := ho i
-    push_cast
-    linarith [(by positivity : (0 : ℤ) ≤ 4 * L)]
-  -- the form carried by the bond, read about `L ψ p`, on any torus of the chain
-  have hsingle (l : ℕ) (p : Site ((P.chainScales n l).cellNum (n + 1)))
-      (h2R : 2 * R < P.levelFineSize n l j) (v : Fin 4 → ℤ)
-      (hv : ∀ i, |v i| ≤ L ^ (n + 1 - j) + 4 * L) (ν : Fin 4) :
-      LieSpace.valForm1L2 h𝔤 _ (PiLp.single 2 ((P.levelBondChart n l j hj).equiv (p, d)) X) ν
-        (ofs (P.levelFineSiteHom n l j p) v) = if (ν, v) = (d.1, o) then LieSpace.val X else 0 := by
-    rw [valForm1L2_single_apply, levelBondChart_equiv_apply_eq_ofs]
-    refine if_congr ?_ rfl rfl
-    simp only [Prod.mk.injEq]
-    refine and_congr_right fun _ ↦ ⟨fun h ↦ funext fun i ↦ ?_, fun h ↦ h ▸ rfl⟩
-    rw [← vma_ofs_sub _ v (hbound l h2R hv) i,
-      ← vma_ofs_sub _ o (hbound l h2R fun i ↦ by exact_mod_cast ho' i) i, h]
-  have hsupp (l : ℕ) (p : Site ((P.chainScales n l).cellNum (n + 1))) (ν : Fin 4)
-      (z : Site (P.levelFineSize n l j))
-      (hz : LieSpace.valForm1L2 h𝔤 _
-        (PiLp.single 2 ((P.levelBondChart n l j hj).equiv (p, d)) X) ν z ≠ 0) :
-      ∃ w : Fin 4 → ℤ, (∀ i, |w i| ≤ L ^ (n + 1 - j)) ∧ z = ofs (P.levelFineSiteHom n l j p) w := by
-    rw [valForm1L2_single_apply, levelBondChart_equiv_apply_eq_ofs] at hz
-    split_ifs at hz with h
-    · exact ⟨o, ho, (Prod.mk.inj h).2⟩
-    · exact absurd rfl hz
   have hs (l : ℕ) (U : Config N (P.levelSize n l 0)) :
       (P.levelUnitDataAt n l j hj U).gaugeSites = Finset.univ :=
     gaugeSites_torusUnitData ..
@@ -229,8 +150,12 @@ theorem isDecimatedBondLocalStencil_levelReFormOperatorAt_unitFormGauge (hj : j 
   have : NeZero (L * (P.chainScales n m').cellNum (j + 1)) :=
     ⟨Nat.mul_ne_zero hL.pos.ne' (NeZero.ne _)⟩
   refine (unitGaugeForm_univ_eq_of_agree hL (s := P.levelTranslationHom n m j a)
-    (s' := P.levelTranslationHom n m' j 0) hρ hR hmρ hm'ρ hV ?_ ?_ (hsupp m a) (hsupp m' 0)).symm
-  · exact fun v hv ν ↦ (hsingle m' 0 hm' v hv ν).trans (hsingle m a hm v hv ν).symm
+    (s' := P.levelTranslationHom n m' j 0) hρ hR hmρ hm'ρ hV ?_ ?_
+    (fun _ _ hz ↦ P.exists_ofs_of_valForm1L2_single_levelBondChart_ne_zero hj a d X hz)
+    (fun _ _ hz ↦ P.exists_ofs_of_valForm1L2_single_levelBondChart_ne_zero hj 0 d X hz)).symm
+  · exact fun v hv ν ↦
+      (P.valForm1L2_single_levelBondChart_ofs hj 0 d X (hbound m' hm' hv) ν).trans
+        (P.valForm1L2_single_levelBondChart_ofs hj a d X (hbound m hm hv) ν).symm
   · exact fun v hv ν ↦ congrArg LieSpace.val
       (P.levelBondChart_reference_agree hj hc (f := f.ofLp) (g := g.ofLp) hg hv ν)
 
@@ -251,11 +176,9 @@ theorem exists_hasBlochVertexSymbolsAlong_unitFormGauge (hj : j ≤ n) :
       (fun m _ ↦ bareMapFamily h𝔤 (P.levelReFormOperatorAt unitFormGauge n m j hj))
       g₁ g₁' g₁₀ g₂ := by
   have hJ := P.tendsto_chainScales_cellNum n (j + 1)
-  have hF : Tendsto (fun m ↦ P.levelFineSize n m j) atTop atTop :=
-    hJ.const_mul_atTop' P.odd_L.pos
+  have hF := P.tendsto_levelFineSize n j
   have hK := P.tendsto_chainScales_cellNum n (n + 1)
-  have hN : Tendsto (fun m ↦ P.levelSize n m 0) atTop atTop := by
-    simpa only [Scales.cellNum_eq_nn (Nat.zero_le _)] using P.tendsto_chainScales_cellNum n 0
+  have hN := P.tendsto_levelSize n (Nat.zero_le (n + 1))
   have hmF := hF.eventually_gt_atTop (2 * (L ^ (n + 1 - j) + 4 * L))
   have hmJ := hJ.eventually_gt_atTop (2 * (L ^ (n - j) + 2))
   obtain ⟨m', hm', hm'ρ, hc, hf⟩ := (hmF.and <| hmJ.and <|

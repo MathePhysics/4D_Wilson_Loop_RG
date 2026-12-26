@@ -99,8 +99,7 @@ theorem exists_hasBlochVertexSymbolsAlong_lieFormProj :
   have : NeZero L := ⟨P.odd_L.pos.ne'⟩
   let R := L ^ (n + 1 - j) + L + (3 * (L / 2) + 1)
   have hK := P.tendsto_chainScales_cellNum n (n + 1)
-  have hN : Tendsto (fun m ↦ P.levelSize n m 0) atTop atTop := by
-    simpa only [Scales.cellNum_eq_nn (Nat.zero_le _)] using P.tendsto_chainScales_cellNum n 0
+  have hN := P.tendsto_levelSize n (Nat.zero_le (n + 1))
   obtain ⟨m', hc, hf⟩ := ((hK.eventually_gt_atTop (2 * (R + L ^ (n + 1 - j)))).and
     (hN.eventually_gt_atTop (2 * GridMaps.radL ((L - 1) / 2) j R))).exists
   have hS := P.isDecimatedBondLocalStencil_lieFormProj hj le_rfl hc hf
