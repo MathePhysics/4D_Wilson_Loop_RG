@@ -87,9 +87,9 @@ theorem background_mem_regularFields {m : ℕ} (hm : m ≠ 0) (ℓ : Label C m)
       regularFields ℓ.toDomainSeq ℓ.supportPlus H.cubeTest.hG (K.B₃ * max ε 0) ∩
         fieldsWithData H.cubeTest.hr ℓ.toDomainSeq ℓ.supportPlus V := by
   obtain ⟨W, hW⟩ := hS.exists_support_toDomainSeq_eq_supportPlus ℓ
-  have hM := (hS.minimiserHyp hS.eMc_le_eM _ W).toMinimiserUniquenessHyp
+  have hM := (hS.minimiserHyp_supportPlus ℓ).toMinimiserUniquenessHyp
   have hmem := hS.axialMinimiser_mem ℓ.toDomainSeq W H.𝔱 hε (hW ▸ hV)
-  rw [hW] at hM hmem
+  rw [hW] at hmem
   rw [Label.background_of_ord_ne_zero _ _ hm, hM.measurableAxialMinimiser_eq]
   exact hmem
 

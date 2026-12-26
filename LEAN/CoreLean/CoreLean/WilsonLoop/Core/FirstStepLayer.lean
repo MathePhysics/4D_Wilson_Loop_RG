@@ -178,8 +178,7 @@ theorem firstStepLayer {O : OldTestsConstants} {δ : ℕ → ℝ} (h : c.OldTest
   set Wp := (Wp'.ofΩOneSubset (D := ℓ.toDomainSeq) (by rw [hΩ]; exact empty_subset _)).copy Wn
     hWp'.symm
   have Hold := (hS.minimiserHyp hS.eMc_le_eM _ Wp).toMinimiserUniquenessHyp
-  have Hnew := (hS.minimiserHyp hS.eMc_le_eM _ Wp').toMinimiserUniquenessHyp
-  rw [hWp'] at Hnew
+  have Hnew := (hS.minimiserHyp_supportPlus (ℓ.step σ hLR)).toMinimiserUniquenessHyp
   have HW := (hS.minimiserHyp hS.eMc_le_eM _ W).toMinimiserUniquenessHyp
   have hreg := hnew.mono ha₁
   -- the two critical configurations: `V₀` on `W⁺`, and the new background on `W⁺`

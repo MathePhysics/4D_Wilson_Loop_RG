@@ -21,7 +21,8 @@ part (i) of the proposition.  This file draws the bound in the setting of `thm:m
 
 * `HistoryTests.MinimiserSetting.R₂_mul_pow_eM₁_mul_L_le`: `R₂ M₁ a₁ ≤ M a₁` in the setting.
 * `HistoryTests.MinimiserSetting.exists_support_toDomainSeq_eq_supportPlus`: `W⁺` is a support of
-  the sequence of a label at the numbers of `thm:minimiser`.
+  the sequence of a label at the numbers of `thm:minimiser`; `minimiserHyp_supportPlus`: the
+  hypotheses of `thm:minimiser` hold on it.
 * `HistoryTests.MinimiserSetting.plaqDev_backgroundField_step_le`: `lem:old-tests`(ii) on the
   background of the label of a step, in the setting, for numbers `O` of the lemma and every support
   `W ⊇ W⁺` of the new sequence at which the hypotheses of the lemma hold.
@@ -69,6 +70,15 @@ theorem exists_support_toDomainSeq_eq_supportPlus {n : ℕ} (ℓ : Label C n) :
     ((K.eM₁_le_of_mul_le (hS.L_eq ▸ hS.R₂_mul_M₁_le)).trans (hS.eMc_le_eM.trans (Nat.le_succ _)))
     hS.R₂_mul_pow_eM₁_mul_L_le
 
+/-- **The hypotheses of `thm:minimiser` hold on `W⁺` for the sequence of every label** (Core,
+`def:density`(i), `thm:minimiser`, `thm:support`): `W⁺` is a support of the sequence
+(`exists_support_toDomainSeq_eq_supportPlus`), on which `minimiserHyp` applies. -/
+theorem minimiserHyp_supportPlus {n : ℕ} (ℓ : Label C n) :
+    ℓ.toDomainSeq.MinimiserHyp H.cubeTest.hr ℓ.supportPlus H.cubeTest.hG H.cubeTest.a₀v
+      H.cubeTest.a₁v K.B₃ := by
+  obtain ⟨W, hW⟩ := hS.exists_support_toDomainSeq_eq_supportPlus ℓ
+  exact hW ▸ hS.minimiserHyp hS.eMc_le_eM _ W
+
 /-- **`lem:old-tests`(ii) on the background of the label of a step, in the setting of
 `thm:minimiser`** (Core, the second assertion of (ii) with the last remark after the lemma; the
 proof of `prop:history-regular`(ii), "the top layer"): for numbers `O` of `lem:old-tests`
@@ -96,9 +106,7 @@ theorem plaqDev_backgroundField_step_le {O : OldTestsConstants}
       2 * K.B₃ * (H.ε (n + 1)).toReal *
         (C.toScales.spacing 0 / C.toScales.spacing (n + 1)) ^ 2 := by
   have hH := hS.holds hO h𝔱.usesAxialOrMeanTransports
-  obtain ⟨Wp, hWp⟩ := hS.exists_support_toDomainSeq_eq_supportPlus (ℓ.step σ hLR)
-  have HWp := (hS.minimiserHyp hS.eMc_le_eM _ Wp).toMinimiserUniquenessHyp
-  rw [hWp] at HWp
+  have HWp := (hS.minimiserHyp_supportPlus (ℓ.step σ hLR)).toMinimiserUniquenessHyp
   have hnew := hH.oldTestsNewRegular hnum hT.plaquetteTestProduct_ne_zero hreg
   exact hH.toNewBackgroundHolds.plaqDev_backgroundField_step_le W hnum hT hreg hV
     (hS.L_eq ▸ K.two_le_R₂_mul_M₁) hWW (hS.minimiserHyp hS.eMc_le_eM _ W).toMinimiserUniquenessHyp

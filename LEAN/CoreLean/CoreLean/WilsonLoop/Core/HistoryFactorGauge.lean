@@ -7,6 +7,7 @@ public import CoreLean.WilsonLoop.Core.HistoryFactor
 public import CoreLean.WilsonLoop.Core.LabelGaugeGroup
 public import CoreLean.WilsonLoop.Core.StepBackgroundCovariance
 public import CoreLean.WilsonLoop.Core.StepSupport
+public import CoreLean.WilsonLoop.Core.StepTopLayer
 public import CoreLean.WilsonLoop.Core.WeightedActionCongr
 
 /-!
@@ -82,6 +83,21 @@ namespace CoreTerm
 variable [NeZero N] {t : CoreTerm C G n} {c : DensityConstants C G} {𝔱 : TransportRule G C.toScales}
   {f : t.ComponentForm} {a : f.GaugeAction}
 
+/-- **The factor of a history in terms of the data** (Core, `thm:step-density`, `def:density`(i);
+[WL] `eq:history-factor`): for a term of an order `n ≥ 1` whose background is the axial one for a
+rule `𝔱` (`HasAxialBackground`), in the setting of `thm:minimiser`, the factor
+`exp(s A(φ_n, U_n))` is the exponential of the action at the background of the data on `W⁺`. -/
+theorem HasAxialBackground.historyFactor_eq {r : ℝ} {L : ℕ} {K : MinimiserConstants G r L}
+    {hr : G.IsLogRadius r} {hG : G.LieInput} {eMc : ℕ} (hb : t.HasAxialBackground c 𝔱)
+    (hS : c.historyTests.MinimiserSetting K hr hG eMc) (hn : 1 ≤ n) (s : ℝ) (x : t.Field) :
+    t.historyFactor s x = Complex.exp (s * weightedAction (t.action.cutoff n)
+      (stepBackgroundField c.hr t.label.toDomainSeq t.label.supportPlus c.hG 𝔱 c.a₀v c.a₁v
+        (t.data x)).toConfig) := by
+  have hU := hS.minimiserHyp_supportPlus t.label
+  rw [historyFactor, backgroundConfig_eq, CoreTerm.backgroundField_eq,
+    hb.background_eq_axialMinimiser hU.containsLayerBlocks hU.minimalOrbit hn]
+  rfl
+
 /-- **The factor of a history is invariant under the gauge transformations of the label**, at every
 field (Core, `thm:step-density`; [WL] `eq:history-factor`; `lem:problem-covariance`,
 `thm:minimiser`(ii), `lem:action`(ii)): for a term of an order `n ≥ 1` with a separated label, whose
@@ -93,15 +109,9 @@ theorem isInvariant_historyFactor (h : a.StateCovariant) (hb : t.HasAxialBackgro
     (hS : c.historyTests.MinimiserSetting c.minimiser c.hr c.hG c.eMc)
     (hφ : ∀ x ∉ t.label.Λ n, t.action.cutoff n x = 0) (s : ℝ) :
     a.IsInvariant (t.historyFactor s) := fun w x ↦ by
-  obtain ⟨S, hSW⟩ := t.label.exists_support_toDomainSeq_eq_supportPlus c
-  have hU : t.label.toDomainSeq.MinimiserHyp c.hr t.label.supportPlus c.hG c.a₀v c.a₁v
-      c.minimiser.B₃ := hSW ▸ hS.minimiserHyp hS.eMc_le_eM _ S
+  have hU := hS.minimiserHyp_supportPlus t.label
   -- the background as a function of the data
   set U := stepBackgroundField c.hr t.label.toDomainSeq t.label.supportPlus c.hG 𝔱 c.a₀v c.a₁v
-  have hback (x : t.Field) : t.backgroundConfig x = (U (t.data x)).toConfig := by
-    rw [backgroundConfig_eq, backgroundField_eq,
-      hb.background_eq_axialMinimiser hU.containsLayerBlocks hU.minimalOrbit hn]
-    rfl
   have hΩ : t.label.toDomainSeq.Ω (n + 1) = ∅ := t.label.Ω_of_lt _ n.lt_succ_self
   have hdata : U (t.data (a.fieldAct w x)) = U ((t.data x).gauge w.1) :=
     DomainSeq.stepBackgroundField_congr_of_eqOn_dataBonds hΩ (h.data_fieldAct w x)
@@ -132,7 +142,10 @@ theorem isInvariant_historyFactor (h : a.StateCovariant) (hb : t.HasAxialBackgro
         plaq (SupportField.extend _ _).toConfig μ ν z
       rw [axialMinimiser_of_not_isRegularData hreg, axialMinimiser_of_not_isRegularData hreg']
       exact SupportField.plaq_extend_congr _ _ _ hp
-  rw [historyFactor, historyFactor, hback, hback, hdata, key]
+  rw [hb.historyFactor_eq hS hn, hb.historyFactor_eq hS hn]
+  change Complex.exp (s * weightedAction _ (U _).toConfig) =
+    Complex.exp (s * weightedAction _ (U _).toConfig)
+  rw [hdata, key]
 
 end CoreTerm
 

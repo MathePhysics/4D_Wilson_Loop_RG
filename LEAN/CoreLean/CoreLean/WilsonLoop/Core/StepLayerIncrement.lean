@@ -430,11 +430,8 @@ theorem stepLayerIncrement {O : OldTestsConstants} {δ : ℕ → ℝ} (h : c.Old
       fun i hi p hp hpW ↦ hnew i hi p hp (hpW.trans hWW)
   -- `thm:minimiser` on `W⁺` for the two sequences, and on `W`
   obtain ⟨Wp, hWp⟩ := hS.exists_support_toDomainSeq_eq_supportPlus ℓ
-  obtain ⟨Wp', hWp'⟩ := hS.exists_support_toDomainSeq_eq_supportPlus (ℓ.step σ hLR)
-  have Hold := (hS.minimiserHyp hS.eMc_le_eM _ Wp).toMinimiserUniquenessHyp
-  rw [hWp] at Hold
-  have Hnew := (hS.minimiserHyp hS.eMc_le_eM _ Wp').toMinimiserUniquenessHyp
-  rw [hWp'] at Hnew
+  have Hold := (hS.minimiserHyp_supportPlus ℓ).toMinimiserUniquenessHyp
+  have Hnew := (hS.minimiserHyp_supportPlus (ℓ.step σ hLR)).toMinimiserUniquenessHyp
   have HW := (hS.minimiserHyp hS.eMc_le_eM _ W).toMinimiserUniquenessHyp
   have hreg := hnew.mono ha₁
   -- the two critical configurations

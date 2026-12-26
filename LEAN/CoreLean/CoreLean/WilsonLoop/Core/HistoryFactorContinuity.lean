@@ -1,8 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.FreeMinimiserContinuity
-public import CoreLean.WilsonLoop.Core.HistoryFactor
-public import CoreLean.WilsonLoop.Core.StepTopLayer
+public import CoreLean.WilsonLoop.Core.HistoryFactorGauge
 
 /-!
 # The factor of a history is continuous in the data where they are regular
@@ -15,15 +14,14 @@ continuous function of the data where they are regular (`continuousOn_comp_axial
 `thm:minimiser`(ii); the Core uses this in the proof of `lem:step-term`: "continuous functions of
 the data where they are defined").  This file proves it for a family of fields of a term along
 which the data move continuously, and so carries the continuity of the factor to the new terms of a
-step (`CoreTerm.continuousAt_historyFactor_newStepTerm_univ_of_mem_regularSet`).
+step: to the new term of `(𝕋, ∅, 𝕋)` of a term without large fields
+(`CoreTerm.continuousAt_historyFactor_newStepTerm_univ_of_mem_regularSet`).
 
 ## Main statements
 
 * `DomainSeq.MinimiserHyp.continuousOn_comp_extend_axialMinimiser`: a continuous gauge invariant
   function of the minimiser of regular data, continued off `W` by a fixed field, is continuous in
   the data.
-* `HistoryTests.MinimiserSetting.minimiserHyp_supportPlus`: the hypotheses of `thm:minimiser` hold
-  on `W⁺` for the sequence of every label.
 * `CoreTerm.continuousOn_historyFactor_comp`: along a family of fields of a term with an axial
   background whose data move continuously and keep their datum of the order `0`, the factor of a
   history is continuous where the data are regular.
@@ -55,42 +53,23 @@ variable {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R] {D : Doma
 /-- **The gauge invariant functions of the continued minimiser are continuous in the data** (Core,
 `thm:minimiser`(ii); the proof of `lem:step-term`): under the hypotheses of `thm:minimiser` on `W`,
 for data `d x` which depend continuously on `x` at the orders `i ≤ j`, `Ω_{j+1} = ∅`, every
-continuous function `φ` of the gauge fields of the torus which the gauge transformations do not
-change, taken at the minimiser of the data continued off `W` by a fixed field `B`, is continuous on
-the set of the `x` at which the data are regular with the constant `a^v_1`: a transformation of
-`𝒢_𝐁` acts on the continuation as on the field (`ContainsΩOneBonds.extend_gauge`), so that
-`continuousOn_comp_axialMinimiser` applies. -/
+continuous function `φ` of the gauge fields of the torus which the transformations of `𝒢_𝐁` do
+not change, taken at the minimiser of the data continued off `W` by a fixed field `B`, is
+continuous on the set of the `x` at which the data are regular with the constant `a^v_1`: a
+transformation of `𝒢_𝐁` acts on the continuation as on the field
+(`ContainsΩOneBonds.extend_gauge`), so that `continuousOn_comp_axialMinimiser` applies. -/
 theorem DomainSeq.MinimiserHyp.continuousOn_comp_extend_axialMinimiser {X Y : Type*}
     [TopologicalSpace X] [TopologicalSpace Y] (H : D.MinimiserHyp hr W hG a₀v a₁v B₃)
     {d : X → Data G S} {j : ℕ} (hΩ : D.Ω (j + 1) = ∅) (hd : ∀ i ≤ j, Continuous fun x ↦ d x i)
     {φ : GField G S.size → Y} (hφ : Continuous φ)
-    (hinv : ∀ (u : Site S.size → G.carrier) U, φ (U.gauge u) = φ U) (B : GField G S.size) :
+    (hinv : ∀ u ∈ D.detGauges G, ∀ U, φ (U.gauge ⇑u) = φ U) (B : GField G S.size) :
     ContinuousOn (fun x ↦ φ ((axialMinimiser hr D W hG 𝔱 a₀v a₁v (d x)).extend B))
       {x | IsRegularData hr D W (d x) a₁v} :=
   continuousOn_comp_axialMinimiser H hΩ hd (hφ.comp (SupportField.continuous_extend B))
     fun u hu U ↦ by
-      simp only [Function.comp_apply, H.containsΩOneBonds.extend_gauge hu, hinv]
+      simp only [Function.comp_apply, H.containsΩOneBonds.extend_gauge hu, hinv u hu]
 
 end Minimiser
-
-/-! ### The hypotheses of `thm:minimiser` on `W⁺` -/
-
-namespace HistoryTests.MinimiserSetting
-
-variable {C : CubeSystem} {H : HistoryTests C G} {r : ℝ} {L : ℕ} {K : MinimiserConstants G r L}
-  {hr : G.IsLogRadius r} {hG : G.LieInput} {eMc : ℕ} (hS : H.MinimiserSetting K hr hG eMc)
-
-include hS in
-/-- **The hypotheses of `thm:minimiser` hold on `W⁺` for the sequence of every label** (Core,
-`def:density`(i), `thm:minimiser`, `thm:support`): `W⁺` is a support of the sequence
-(`exists_support_toDomainSeq_eq_supportPlus`), on which `minimiserHyp` applies. -/
-theorem minimiserHyp_supportPlus {n : ℕ} (ℓ : Label C n) :
-    ℓ.toDomainSeq.MinimiserHyp H.cubeTest.hr ℓ.supportPlus H.cubeTest.hG H.cubeTest.a₀v
-      H.cubeTest.a₁v K.B₃ := by
-  obtain ⟨W, hW⟩ := hS.exists_support_toDomainSeq_eq_supportPlus ℓ
-  exact hW ▸ hS.minimiserHyp hS.eMc_le_eM _ W
-
-end HistoryTests.MinimiserSetting
 
 /-! ### The factor of a history along a family of fields -/
 
@@ -120,13 +99,13 @@ theorem continuousOn_historyFactor_comp (hb : t.HasAxialBackground c c.historyTe
       Complex.exp (a * weightedAction (t.action.cutoff n)
         ((axialMinimiser c.hr t.label.toDomainSeq t.label.supportPlus c.hG c.historyTests.𝔱 c.a₀v
           c.a₁v (t.data (g x))).extend B).toConfig) := by
-    rw [historyFactor, backgroundConfig_eq, backgroundField_eq,
-      hb.background_eq_axialMinimiser hU.containsLayerBlocks hU.minimalOrbit hn, hB]
+    rw [hb.historyFactor_eq hS hn, ← hB x]
+    rfl
   simp only [hback]
   exact hU.continuousOn_comp_extend_axialMinimiser (t.label.Ω_of_lt _ n.lt_succ_self) hd
     (Complex.continuous_exp.comp (continuous_const.mul
       ((continuous_weightedAction _).comp GField.continuous_toConfig)))
-    (fun u U ↦ congrArg (fun z ↦ Complex.exp (a * z)) (weightedAction_gauge _ _ _)) B
+    (fun _ _ _ ↦ congrArg (fun z ↦ Complex.exp (a * z)) (weightedAction_gauge _ _ _)) B
 
 end CoreTerm
 
