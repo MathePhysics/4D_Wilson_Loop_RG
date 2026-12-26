@@ -127,22 +127,12 @@ theorem apply_piecewise_eq_sum_activityTerm {f : Finset g.Idx → (G.Idx → ℂ
   have ha : AnalyticOnNhd ℂ (f Z₀) (Metric.ball 0 r) :=
     (hf.analyticOnNhd_of_finiteDimensional (CubeGrid.isOpen_activityPolydisc_compl Z₀ r)).mono
       (CubeGrid.ball_subset_activityPolydisc_compl Z₀ r)
-  rw [ParamExp.expansion_coeff_of_ball Z'ᶜ hr (f Z₀) ha 0 (Metric.mem_ball_self (by linarith)),
-    piecewise_same, ← sum_filter_of_ne (p := fun σ ↦ Cubes.ComponentsMeet (Z' ∪ σ) Z')
-      fun σ hσ hne ↦ by_contra fun h ↦ hne (h0 σ (subset_compl_iff_disjoint_right.1
-        (mem_powerset.1 hσ)) h)]
-  refine sum_nbij' (fun σ ↦ Z' ∪ σ) (fun Z ↦ Z \ Z') (fun σ hσ ↦ ?_) (fun Z hZ ↦ ?_)
-    (fun σ hσ ↦ ?_) (fun Z hZ ↦ ?_) fun σ hσ ↦ ?_
-  · rw [mem_filter, mem_powerset] at hσ
-    simpa using (⟨hZ₀, subset_union_left, hσ.2⟩ : IsActivityPair g G (Z' ∪ σ) Z₀)
-  · have hZ : IsActivityPair g G Z Z₀ := by simpa using hZ
-    rw [mem_filter, mem_powerset, union_sdiff_of_subset hZ.activityCentre_subset]
-    exact ⟨fun x hx ↦ mem_compl.2 (mem_sdiff.1 hx).2, hZ.componentsMeet⟩
-  · rw [mem_filter, mem_powerset] at hσ
-    exact union_sdiff_cancel_left (subset_compl_iff_disjoint_right.1 hσ.1).symm
-  · exact union_sdiff_of_subset (by simpa using hZ : IsActivityPair g G Z Z₀).activityCentre_subset
-  · rw [mem_filter, mem_powerset] at hσ
-    rw [activityTerm_def, union_sdiff_cancel_left (subset_compl_iff_disjoint_right.1 hσ.1).symm]
+  rw [ParamExp.apply_compl_piecewise_eq_sum_coeff_sdiff Z' hr ha,
+    ← sum_filter_of_ne (p := fun Z ↦ Cubes.ComponentsMeet Z Z') fun Z hZ hne ↦ by_contra fun h ↦
+      hne (h0 _ sdiff_disjoint (by rwa [union_sdiff_of_subset (mem_filter.1 hZ).2])),
+    filter_filter]
+  refine sum_congr (filter_congr fun Z _ ↦ ?_) fun Z _ ↦ (activityTerm_def g G f Z Z₀).symm
+  exact ⟨fun h ↦ ⟨hZ₀, h.1, h.2⟩, fun h ↦ ⟨h.activityCentre_subset, h.componentsMeet⟩⟩
 
 /-- **`f(Z₀; (1, …, 1)) = Σ_Z 𝖧(Z, Z₀)`** (Core, the proof of `lem:fluctuation-identity`(iv)), for
 a family `f(Z₀; ·)` which depends on the parameters outside the centre `Z'₀` only (the operators

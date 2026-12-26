@@ -46,7 +46,8 @@ gives the API its users need.
   `f_σ` is analytic in the base point, and bounded by `F e^{-(κ₁ - 1)#σ}`.
 * `ParamExp.expansion_coeff_of_ball`, `ParamExp.parameter_expansion_coeff_of_ball`: the expansion
   `f(1_{σ₀}, s) = Σ_{σ ⊆ σ₀} f_σ`, and the lemma as the Core states it, with the Core's
-  coefficients.
+  coefficients; `ParamExp.apply_compl_piecewise_eq_sum_coeff_sdiff`: the expansion about a centre
+  `D`, `f(1_{Dᶜ}, 0) = Σ_{Y ⊇ D} f_{Y \ D}`.
 
 ## Implementation notes
 
@@ -739,6 +740,22 @@ theorem parameter_expansion_coeff_of_ball {κ₁ : ℝ} (hκ : 1 ≤ κ₁) (f :
   have h0 : (0 : ι → ℂ) ∈ ball (0 : ι → ℂ) (Real.exp κ₁) := mem_ball_self (by linarith)
   refine ⟨?_, fun σ => norm_coeff_le_of_ball σ hκ hf hF h0⟩
   simpa using expansion_coeff_of_ball Finset.univ he f hf 0 h0
+
+/-- **The expansion about a centre** (Core, `eq:parameter-expansion` with the parameters of the
+cubes outside a centre `D`, as in `eq:parameter-localisation`, `eq:activity-expansion` and the
+proof of `lem:determinant-polymers`(iii)): for `f` analytic on the open polydisc of a radius
+`r > 1`, `f` at the parameters `1` outside `D` and `0` on `D` is the sum, over the sets `Y ⊇ D`,
+of the coefficients of `Y \ D` at `0`. -/
+theorem apply_compl_piecewise_eq_sum_coeff_sdiff (D : Finset ι) {r : ℝ} (hr : 1 < r)
+    {f : (ι → ℂ) → E} (hf : AnalyticOnNhd ℂ f (ball 0 r)) :
+    f (Dᶜ.piecewise 1 0) = ∑ Y with D ⊆ Y, coeff (Y \ D) f 0 := by
+  rw [expansion_coeff_of_ball Dᶜ hr f hf 0 (mem_ball_self (by linarith)), Finset.piecewise_same]
+  refine Finset.sum_nbij' (fun σ ↦ D ∪ σ) (fun Y ↦ Y \ D) (fun σ _ ↦ by simp)
+    (fun Y _ ↦ by simp) (fun σ hσ ↦ ?_)
+    (fun Y hY ↦ Finset.union_sdiff_of_subset (Finset.mem_filter.1 hY).2) fun σ hσ ↦ ?_ <;>
+    rw [Finset.mem_powerset, Finset.subset_compl_iff_disjoint_left] at hσ
+  · exact Finset.union_sdiff_cancel_left hσ
+  · rw [Finset.union_sdiff_cancel_left hσ]
 
 end Expansion
 

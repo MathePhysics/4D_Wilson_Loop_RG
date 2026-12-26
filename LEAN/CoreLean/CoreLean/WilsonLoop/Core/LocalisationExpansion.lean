@@ -103,7 +103,11 @@ source provides: it is asked at the real points of the box only, not at all comp
 vanishing outside `S`; and `D` is a set of cubes, standing in for the source's "the interior of
 the component meets the set on which the factor depends" (the bonds of an arc, or the dependence
 set `X^+_W` of a member), which for the factors of `[WL]` holds with `D` the cubes whose interiors
-meet that set. -/
+meet that set.
+
+With the parameters of `D` frozen at `1` such a factor is local about the centre `D` in the sense
+of the Balaban Core (`ParamExp.DependsOnTouching.isLocalAbout_piecewise_one`,
+`ParameterLocalisation.lean`). -/
 def DependsOnTouching {F : Type*} (D : Finset ι) (g : (ι → ℂ) → F) : Prop :=
   ∀ S : Finset ι, ∀ p ∈ unitBox S 0, g p = g ((Γ.touchingPart S D).piecewise p 0)
 

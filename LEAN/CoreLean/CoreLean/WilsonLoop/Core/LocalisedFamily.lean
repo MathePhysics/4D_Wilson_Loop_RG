@@ -31,6 +31,8 @@ vertices of a graph `Γ`, each local about a centre `D_k` (`ParamExp.IsLocalAbou
 * `ParamExp.IsLocalisedFamily.analyticOnNhd_localisedTerm`: `F_Y` is holomorphic on `U`.
 * `ParamExp.IsLocalisedFamily.norm_localisedTerm_le`: for `g_k` bounded by `C_k` on the polydisc
   of radius `e^{κ₁}`, `|F_Y(A)| ≤ Σ_{k : D_k ⊆ Y} C_k e^{-(κ₁ - 1)#(Y \ D_k)}`.
+* `ParamExp.IsLocalisedFamily.norm_localisedTerm_le_of_card`: with at most `a` vertices in each
+  centre and at most `c #Y` centres in `Y`, `|F_Y(A)| ≤ c C e^{a κ₁} e^{-(κ₁ - 2) #Y}`.
 * `ParamExp.IsLocalisedFamily.localisedTerm_congr`: `F_Y(A)` reads `g_k(A; ·)` on the boxes of
   the sets `Y \ D_k` only; with the locality of the field with parameters
   (`prop:parameter-field`(iv)) it depends on `A` in `Y` only.
@@ -46,6 +48,26 @@ vertices of a graph `Γ`, each local about a centre `D_k` (`ParamExp.IsLocalAbou
 open Function Finset Metric
 
 noncomputable section
+
+/-- **`y e^{-(κ₁ - 1)(y - a)} ≤ e^{a κ₁} e^{-(κ₁ - 2) y}`** for `a ≥ 0`, from `y e^{-y} ≤ 1`: the
+arithmetic of the bound of the localised terms in the proof of Balaban Core `lem:remainder-local`
+(iii), where the number of centres in `Y` is at most a multiple of `#Y` and each centre has at most
+`a` cubes. -/
+theorem Real.mul_exp_neg_mul_sub_le (y : ℝ) {a κ₁ : ℝ} (ha : 0 ≤ a) :
+    y * Real.exp (-(κ₁ - 1) * (y - a)) ≤ Real.exp (a * κ₁) * Real.exp (-((κ₁ - 2) * y)) := by
+  have hy : y * Real.exp (-y) ≤ 1 :=
+    calc y * Real.exp (-y) ≤ Real.exp y * Real.exp (-y) :=
+          mul_le_mul_of_nonneg_right ((le_add_of_nonneg_right zero_le_one).trans
+            (Real.add_one_le_exp y)) (Real.exp_pos _).le
+      _ = 1 := by rw [← Real.exp_add, add_neg_cancel, Real.exp_zero]
+  calc y * Real.exp (-(κ₁ - 1) * (y - a)) =
+        y * Real.exp (-y) * (Real.exp (a * (κ₁ - 1)) * Real.exp (-((κ₁ - 2) * y))) := by
+        rw [mul_assoc, ← Real.exp_add, ← Real.exp_add]
+        ring_nf
+    _ ≤ 1 * (Real.exp (a * κ₁) * Real.exp (-((κ₁ - 2) * y))) := by
+        gcongr
+        nlinarith
+    _ = _ := one_mul _
 
 namespace CoreLean.ParamExp
 
@@ -95,19 +117,18 @@ theorem sum_localisedTerm (h : IsLocalisedFamily Γ D g U r) (hr : 1 < r) {A : X
 /-- **For connected centres the localised terms of the sets which are not connected vanish**, so
 that `Σ_Y F_Y(A) = Σ_k g_k(A; 1)` is a sum over the connected sets `Y`, the domains of the
 Core: a set which contains a connected centre meeting each of its components is connected
-(`SimpleGraph.connected_induce_of_componentsMeet`). -/
+(`SimpleGraph.ComponentsMeet.connected_induce`). -/
 theorem sum_localisedTerm_connected
     [DecidablePred fun Y : Finset ι ↦ (Γ.induce (Y : Set ι)).Connected]
     (h : IsLocalisedFamily Γ D g U r) (hr : 1 < r)
     (hD : ∀ k, (Γ.induce (D k : Set ι)).Connected) {A : X} (hA : A ∈ U) :
-    ∑ Y ∈ univ.filter fun Y : Finset ι ↦ (Γ.induce (Y : Set ι)).Connected,
-      localisedTerm Γ D g Y A =
+    ∑ Y with (Γ.induce ((Y : Finset ι) : Set ι)).Connected, localisedTerm Γ D g Y A =
       ∑ k, g k A 1 := by
   rw [← h.sum_localisedTerm hr hA]
   refine sum_filter_of_ne fun Y _ hY ↦ ?_
   obtain ⟨k, hk, -⟩ := exists_ne_zero_of_sum_ne_zero hY
   obtain ⟨hkY, hkm⟩ := (mem_filter.1 hk).2
-  exact SimpleGraph.connected_induce_of_componentsMeet (hD k) hkY hkm
+  exact hkm.connected_induce (hD k) hkY
 
 /-- **The localised terms are holomorphic in the field** on an open set `U` (Balaban Core, the
 proof of `lem:remainder-local`: "Holomorphy and locality follow from the construction"), by the
@@ -133,6 +154,35 @@ theorem norm_localisedTerm_le {κ₁ : ℝ} (h : IsLocalisedFamily Γ D g U (Rea
     norm_coeff_le_of_ball _ hκ (h.analyticOnNhd_params k A hA) (hC k) h0).trans
     (sum_le_sum_of_subset_of_nonneg (monotone_filter_right _ fun _ _ ↦ And.left)
       fun k _ _ ↦ mul_nonneg ((norm_nonneg _).trans (hC k 0 h0)) (Real.exp_pos _).le))
+
+/-- **The bound of the localised terms by the size of `Y`** (Balaban Core, the proof of
+`lem:remainder-local`(iii)): if each `g_k(A; ·)` is bounded by `C` on the polydisc of radius
+`e^{κ₁}`, `κ₁ ≥ 1`, every centre has at most `a` vertices and at most `c #Y` centres lie in `Y`,
+then `|F_Y(A)| ≤ c C e^{a κ₁} e^{-(κ₁ - 2) #Y}`.  In the Core the centres `Y_c(□)` have at most `4⁴`
+cubes and each cube of `Y` lies in at most `2⁴` of them. -/
+theorem norm_localisedTerm_le_of_card {κ₁ : ℝ} (h : IsLocalisedFamily Γ D g U (Real.exp κ₁))
+    (hκ : 1 ≤ κ₁) {C : ℝ} (hC0 : 0 ≤ C) {A : X} (hA : A ∈ U)
+    (hC : ∀ k, ∀ p ∈ ball (0 : ι → ℂ) (Real.exp κ₁), ‖g k A p‖ ≤ C) {a c : ℕ}
+    (hcard : ∀ k, #(D k) ≤ a) {Y : Finset ι} (hcount : #{k | D k ⊆ Y} ≤ c * #Y) :
+    ‖localisedTerm Γ D g Y A‖ ≤ c * C * Real.exp (a * κ₁) * Real.exp (-((κ₁ - 2) * #Y)) := by
+  have hterm (k) (_ : k ∈ ({k | D k ⊆ Y} : Finset K)) :
+      C * Real.exp (-(κ₁ - 1) * #(Y \ D k)) ≤ C * Real.exp (-(κ₁ - 1) * (#Y - a)) := by
+    have hc : (#Y : ℝ) ≤ #(Y \ D k) + a := by
+      exact_mod_cast card_le_card_sdiff_add_card.trans (by gcongr; exact hcard k)
+    exact mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 (by nlinarith)) hC0
+  calc ‖localisedTerm Γ D g Y A‖
+      ≤ #{k | D k ⊆ Y} • (C * Real.exp (-(κ₁ - 1) * (#Y - a))) :=
+        (h.norm_localisedTerm_le hκ hA hC Y).trans (sum_le_card_nsmul _ _ _ hterm)
+    _ ≤ (c * #Y) • (C * Real.exp (-(κ₁ - 1) * (#Y - a))) :=
+        nsmul_le_nsmul_left (by positivity) hcount
+    _ = c * C * (#Y * Real.exp (-(κ₁ - 1) * (#Y - a))) := by
+        rw [nsmul_eq_mul]
+        push_cast
+        ring
+    _ ≤ c * C * (Real.exp (a * κ₁) * Real.exp (-((κ₁ - 2) * #Y))) :=
+        mul_le_mul_of_nonneg_left (Real.mul_exp_neg_mul_sub_le _ (Nat.cast_nonneg a))
+          (by positivity)
+    _ = _ := by ring
 
 /-- **The localised term of `Y` reads each `g_k(A; ·)` on the box of `Y \ D_k` only**
 (`ParamExp.coeff_congr_of_eqOn`): two fields of `U` at which the functions of the family agree on

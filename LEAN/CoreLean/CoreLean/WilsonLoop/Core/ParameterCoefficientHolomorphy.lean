@@ -45,7 +45,11 @@ theorem differentiableOn_coeff {U : Set X} {σ : Finset ι} {F : X → (ι → �
 
 /-- **The coefficient is analytic in an outer variable** on an open set `U` on which `f(x; p)` is
 analytic in `x` at every point `p` of the box, `f(x; ·)` being analytic on the box: on the box the
-coefficient is the alternating sum of `f` over the corners (`ParamExp.coeff_eq_boxDiff`). -/
+coefficient is the alternating sum of `f` over the corners (`ParamExp.coeff_eq_boxDiff`).
+
+Upstream's `CoreLean.ParamExp.term_holo` (`ParamTermHolo.lean`) proves the same for its iterated
+integral `term`, by holomorphy under the integral sign, from joint analyticity on a stable open set;
+the corner formula here asks only for separate analyticity, and gives it on any open `U`. -/
 theorem analyticOnNhd_coeff {U : Set X} (hU : IsOpen U) {σ : Finset ι}
     {F : X → (ι → ℂ) → E} {s : ι → ℂ} (hF : ∀ x ∈ U, AnalyticOnNhd ℂ (F x) (unitBox σ s))
     (hd : ∀ p ∈ unitBox σ s, AnalyticOnNhd ℂ (fun x ↦ F x p) U) :

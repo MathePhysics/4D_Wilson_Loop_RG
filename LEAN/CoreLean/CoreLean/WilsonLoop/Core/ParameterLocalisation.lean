@@ -37,7 +37,10 @@ expansion.  It is the counterpart, with a centre, of `ParamExp.DependsOnTouching
 * `ParamExp.IsLocalAbout.parameter_localisation`: the same with the bound
   `|g_{Y₀ \ D}| ≤ F e^{-(κ₁ - 1)#(Y₀ \ D)}` of a function bounded by `F` on the polydisc of radius
   `e^{κ₁}`: Core `eq:parameter-localisation`.  For a connected centre the sets `Y₀` are connected
-  (`SimpleGraph.connected_induce_of_componentsMeet`).
+  (`SimpleGraph.ComponentsMeet.connected_induce`).
+* `ParamExp.DependsOnTouching.isLocalAbout_piecewise_one`: a function local in the sense of `[WL]`
+  (`ParamExp.DependsOnTouching`) is local about its centre once the parameters of the centre are
+  set to `1`.
 
 ## Implementation notes
 
@@ -46,6 +49,11 @@ expansion.  It is the counterpart, with a centre, of `ParamExp.DependsOnTouching
   `Y_c`: the two are equivalent, and this keeps one index type for all centres.
 * As for `ParamExp.DependsOnTouching`, the locality is asked on the real unit box of `σ` only, the
   points at which the coefficient `ParamExp.coeff σ g 0` reads `g`.
+* Upstream's `CoreLean.WalkFamilies.parameter_localisation` (`ParamLocalisationD.lean`) is the
+  instance of `eq:parameter-localisation` for the fields of the walk sequences, with the parameters
+  `ℂ^{σ₀}` of the cubes outside the centre and the hypotheses of that setting; the statement here
+  is the general form, for any function local about a centre of any graph, from which the
+  instances follow.
 * The terms are holomorphic in a further variable on which `g` depends holomorphically
   (`ParamExp.differentiableOn_coeff`), and they read `g` on the box of `Y₀ \ D` only
   (`ParamExp.coeff_congr_of_eqOn`): with the locality `prop:parameter-field`(iv) of the field this
@@ -77,7 +85,9 @@ with `p_T` the point which is `p` on the union `T = Y₀(σ)` of these component
 
 The source's parameters are those of the cubes outside the centre; here they are indexed by all
 cubes and `g` ignores those of `D`, which is equivalent.  As for `ParamExp.DependsOnTouching`, the
-locality is asked at the real points of the box only. -/
+locality is asked at the real points of the box only.  A function `h` local in that sense gives one
+local about `D` with the parameters of `D` frozen at `1`
+(`ParamExp.DependsOnTouching.isLocalAbout_piecewise_one`). -/
 structure IsLocalAbout {F : Type*} (D : Finset ι) (g : (ι → ℂ) → F) : Prop where
   /-- `g` does not read the parameters of the centre. -/
   dependsOn_compl : DependsOn g (↑D)ᶜ
@@ -108,6 +118,36 @@ theorem comp_left (hg : IsLocalAbout Γ D g) {F' : Type*} (f : F → F') :
   ⟨fun _ _ h ↦ congrArg f (hg.dependsOn_compl h),
     fun σ hσ p hp ↦ congrArg f (hg.apply_eq_piecewise σ hσ p hp)⟩
 
+end IsLocalAbout
+
+/-- **A function local in the sense of `[WL]` is local about its centre once the parameters of the
+centre are set to `1`**: if `h` reads only the parameters of the components touching `D`
+(`ParamExp.DependsOnTouching`, `[WL]` `sec:localisation-expansion`), then `p ↦ h(p)` with the
+parameters of `D` frozen at `1` is local about `D` (`ParamExp.IsLocalAbout`, Balaban Core before
+`eq:parameter-localisation`).  This is how the two localisations meet: the Core's centre `Y_c` has
+its parameters fixed at `1` from the start. -/
+theorem DependsOnTouching.isLocalAbout_piecewise_one {F : Type*} {h : (ι → ℂ) → F}
+    (hh : DependsOnTouching Γ D h) : IsLocalAbout Γ D fun p ↦ h (D.piecewise 1 p) := by
+  refine ⟨fun p q hpq ↦ congrArg h <| funext fun i ↦ ?_, fun σ hσ p hp ↦ ?_⟩
+  · by_cases hi : i ∈ D
+    · simp [hi]
+    · simp [hi, hpq i (by simpa using hi)]
+  have hq : D.piecewise (1 : ι → ℂ) p ∈ unitBox (D ∪ σ) 0 := by
+    refine ⟨fun i hi ↦ ?_, fun i hi ↦ ?_⟩
+    · by_cases hiD : i ∈ D
+      · exact ⟨1, by simp, by simp [hiD]⟩
+      · simpa [hiD] using hp.1 i ((mem_union.1 hi).resolve_left hiD)
+    · simp only [mem_union, not_or] at hi
+      simp [hi.1, hp.2 i hi.2]
+  rw [hh _ _ hq]
+  refine congrArg h <| funext fun i ↦ ?_
+  by_cases hiD : i ∈ D
+  · simp [hiD, SimpleGraph.mem_touchingPart_of_mem (mem_union_left _ hiD) hiD]
+  · by_cases hiT : i ∈ Γ.touchingPart (D ∪ σ) D <;> simp [hiD, hiT]
+
+namespace IsLocalAbout
+
+variable {F : Type*} {g : (ι → ℂ) → F}
 variable [Fintype ι] [NormedAddCommGroup F] [NormedSpace ℂ F] [CompleteSpace F]
 
 /-- **The coefficient of a set which meets the centre vanishes**: `g` does not read the
@@ -142,33 +182,18 @@ theorem apply_one_eq_sum_coeff (hg : IsLocalAbout Γ D g) {r : ℝ} (hr : 1 < r)
     (hga : AnalyticOnNhd ℂ g (ball 0 r)) :
     g 1 = ∑ Y with D ⊆ Y ∧ Γ.ComponentsMeet Y D, coeff (Y \ D) g 0 := by
   have h0 : (0 : ι → ℂ) ∈ ball (0 : ι → ℂ) r := mem_ball_self (by linarith)
-  calc g 1 = g (Dᶜ.piecewise 1 0) := hg.dependsOn_compl fun i hi ↦ by simp_all
-    _ = ∑ σ ∈ Dᶜ.powerset, coeff σ g 0 := by
-      rw [expansion_coeff_of_ball Dᶜ hr g hga 0 h0, piecewise_same]
-    _ = ∑ σ ∈ Dᶜ.powerset with Γ.ComponentsMeet (D ∪ σ) D, coeff σ g 0 := by
-      rw [sum_filter]
-      refine sum_congr rfl fun σ hσ ↦ ?_
-      split_ifs with h
-      · rfl
-      · exact hg.coeff_eq_zero (subset_compl_iff_disjoint_right.1 (mem_powerset.1 hσ))
-          (hga.mono (unitBox_subset_ball hr h0)) h
-    _ = _ := by
-      refine sum_nbij' (fun σ ↦ D ∪ σ) (fun Y ↦ Y \ D) (fun σ hσ ↦ ?_) (fun Y hY ↦ ?_)
-        (fun σ hσ ↦ ?_) (fun Y hY ↦ ?_) (fun σ hσ ↦ ?_) <;>
-        simp only [mem_filter, mem_powerset, mem_univ, true_and] at *
-      · exact ⟨subset_union_left, hσ.2⟩
-      · rw [union_sdiff_of_subset hY.1]
-        exact ⟨subset_compl_iff_disjoint_right.2 sdiff_disjoint, hY.2⟩
-      · exact union_sdiff_cancel_left (subset_compl_iff_disjoint_left.1 hσ.1)
-      · exact union_sdiff_of_subset hY.1
-      · rw [union_sdiff_cancel_left (subset_compl_iff_disjoint_left.1 hσ.1)]
+  rw [show g 1 = g (Dᶜ.piecewise 1 0) from hg.dependsOn_compl fun i hi ↦ by simp_all,
+    apply_compl_piecewise_eq_sum_coeff_sdiff D hr hga, ← filter_filter]
+  exact (sum_filter_of_ne fun Y hY hne ↦ by_contra fun h ↦ hne <|
+    hg.coeff_eq_zero sdiff_disjoint (hga.mono (unitBox_subset_ball hr h0))
+      (by rwa [union_sdiff_of_subset (mem_filter.1 hY).2])).symm
 
 /-- **The localisation of a function of the parameters about a centre**, Balaban Core
 `eq:parameter-localisation` as the Core states it: for `κ₁ ≥ 1` and `g` local about `D`, analytic
 and bounded by `F` on the open polydisc `|s(Δ)| < e^{κ₁}`, `g(1) = Σ_{Y₀} g_{Y₀ \ D}`, the sum
 over the sets `Y₀ ⊇ D` every component of which meets `D`, and
 `|g_{Y₀ \ D}| ≤ F e^{-(κ₁ - 1)#(Y₀ \ D)}`.  For a connected centre the sets `Y₀` are connected
-(`SimpleGraph.connected_induce_of_componentsMeet`). -/
+(`SimpleGraph.ComponentsMeet.connected_induce`). -/
 theorem parameter_localisation (hg : IsLocalAbout Γ D g) {κ₁ : ℝ} (hκ : 1 ≤ κ₁)
     (hga : AnalyticOnNhd ℂ g (ball 0 (Real.exp κ₁))) {F : ℝ}
     (hF : ∀ p ∈ ball (0 : ι → ℂ) (Real.exp κ₁), ‖g p‖ ≤ F) :
