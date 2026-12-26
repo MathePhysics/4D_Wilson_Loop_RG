@@ -59,6 +59,7 @@ public import CoreLean.WilsonLoop.Core.AxialAveragesCompare
 public import CoreLean.WilsonLoop.Core.AxialGauge
 public import CoreLean.WilsonLoop.Core.AxialGaugeClosed
 public import CoreLean.WilsonLoop.Core.AxialMinimiser
+public import CoreLean.WilsonLoop.Core.AxialMinimiserBase
 public import CoreLean.WilsonLoop.Core.AxialMinimiserCovariance
 public import CoreLean.WilsonLoop.Core.AxialMinimiserPlaquettes
 public import CoreLean.WilsonLoop.Core.AxialSmallTransports
@@ -563,6 +564,7 @@ public import CoreLean.WilsonLoop.Core.ExpFieldTranslation
 public import CoreLean.WilsonLoop.Core.ExpansionFamily
 public import CoreLean.WilsonLoop.Core.ExpansionFamilyGrid
 public import CoreLean.WilsonLoop.Core.ExpansionFamilyLocality
+public import CoreLean.WilsonLoop.Core.ExpansionMoveSmall
 public import CoreLean.WilsonLoop.Core.ExpansionOfMinimiser
 public import CoreLean.WilsonLoop.Core.ExplicitConditions
 public import CoreLean.WilsonLoop.Core.ExplicitConditionsBridge
@@ -1171,6 +1173,7 @@ public import CoreLean.WilsonLoop.Core.MomentumSigma
 public import CoreLean.WilsonLoop.Core.MomentumSymbolsAPI
 public import CoreLean.WilsonLoop.Core.MoveExcess
 public import CoreLean.WilsonLoop.Core.MoveGaugeBound
+public import CoreLean.WilsonLoop.Core.MoveGaugeUnique
 public import CoreLean.WilsonLoop.Core.MovedAverageBond
 public import CoreLean.WilsonLoop.Core.MovedAverageDeviation
 public import CoreLean.WilsonLoop.Core.MovedAverageLevels
