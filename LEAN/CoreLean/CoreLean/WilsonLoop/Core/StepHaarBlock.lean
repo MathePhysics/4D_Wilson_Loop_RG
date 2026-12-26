@@ -6,8 +6,12 @@ public import CoreLean.WilsonLoop.Core.ComponentLocality
 /-!
 # The Haar distributed bonds of the new terms of a step
 
-The step of a term of the order `n` (Core, `Continuum Limit Drafts/BALABAN_CORE.tex`, the proof of
-`lem:step-term`) puts into the measure `τ_X` of a component `X` of `Z_{n+1}` the measures `τ_Y` of
+The stages of an operation (Core, `Continuum Limit Drafts/BALABAN_CORE.tex`, `def:step-operation`,
+`lem:stage-coordinates`(iii)) integrate the data `V_j` on the bonds of `𝖻(D_j)` against the Haar
+measure, so these data must be Haar distributed variables of the reference measure of the treated
+component (`DensityTerm.ComponentForm.HaarBlock`).  The step of a term of the order `n`, in the
+product form read in the proof of `lem:step-term`, puts into the reference measure `τ_X` of a
+component `X` of `Z_{n+1}` the measures `τ_Y` of
 the components `Y` of `Z_n` in `X`, the Haar measure of `V^{out}_n` on each bond which meets `X`,
 and the Lebesgue measure of `A'^{out}` on the bonds of `𝖡^out` which meet `X`
 (`CoreTerm.stepTermComponentForm`).  So the Haar distributed data of the components `Y` stay Haar
@@ -16,9 +20,9 @@ distributed in `X`, and the data `V^{out}_n` on the bonds which meet `X` join th
 step builds a block of the new term at every component `X` of `Z_{n+1}`, on the bonds of the blocks
 of the components `Y ⊆ X` and on the bonds of `V^{out}_n` which meet `X` (`CoreTerm.stepHaarBlock`).
 
-By induction over the steps these blocks carry the data `V_j` on the bonds of `𝖻(D_j)` into the
-measure of a treated component, which the stages of the operation change into the coordinates
-`(w, B)` (`def:component-measure`, `lem:stage-coordinates`).
+The plan is that, by induction over the steps, these blocks carry the data `V_j` on the bonds of
+`𝖻(D_j)` into the measure of a treated component, which the stages of the operation change into the
+coordinates `(w, B)` (`def:component-measure`, `lem:stage-coordinates`(iii)).
 
 ## Main definitions
 
@@ -38,7 +42,8 @@ measure of a treated component, which the stages of the operation change into th
 
 ## References
 
-* Core, `def:density`(iv), the proof of `lem:step-term`, `def:step-operation`.
+* Core, `def:step-operation`, `lem:stage-coordinates`(iii), `def:component-measure`; the product
+  form read in the proof of `lem:step-term`.
 -/
 
 @[expose] public section
@@ -86,9 +91,10 @@ variable [CompactSpace G.carrier] [NeZero N] {n : ℕ} (t : CoreTerm C G n) (c :
   (κ : t.label.largeComponents → Type) [∀ Y, Fintype (κ Y)]
   (bond : ∀ Y, κ Y → C.toScales.Bond)
 
-/-- **The Haar distributed bonds of a variable of the new term** (Core, the proof of
-`lem:step-term`): those of the block of `Y` for the fields `φ_Y` of a component `Y` of `Z_n`, the
-bond itself for the value of `V^{out}_n` at a bond, and none for the value of `A'^{out}`. -/
+/-- **The Haar distributed bonds of a variable of the new term** (Core, the product form read in
+the proof of `lem:step-term`): those of the block of `Y` for the fields `φ_Y` of a component `Y` of
+`Z_n`, the bond itself for the value of `V^{out}_n` at a bond, and none for the value of
+`A'^{out}`. -/
 def stepVarHaarIndex : t.StepVarIndex Ω R Λ → Type
   | .inl Y => κ Y
   | .inr (.inl _) => PUnit
@@ -112,10 +118,16 @@ variable {t f κ bond}
 factor of the block of `Y` in `τ_Y`, the Haar measure itself, and no factor of the Lebesgue
 measure. -/
 def stepVarHaarFactor (b : ∀ Y, f.HaarBlock Y (κ Y) (bond Y)) :
-    ∀ i, (t.stepVarMeasure c f Ω R Λ i).PiFactor.{0, 0} (haar G) (t.stepVarHaarIndex Ω R Λ κ i)
+    ∀ i, (t.stepVarMeasure c f Ω R Λ i).PiFactor.{0} (haar G) (t.stepVarHaarIndex Ω R Λ κ i)
   | .inl Y => (b Y).factor
   | .inr (.inl _) => .unit (haar G)
   | .inr (.inr _) => .empty _ (haar G)
+
+instance (b : ∀ Y, f.HaarBlock Y (κ Y) (bond Y)) :
+    ∀ i, SigmaFinite (stepVarHaarFactor c Ω R Λ b i).restMeasure
+  | .inl Y => (b Y).sigmaFinite_rest
+  | .inr (.inl _) => inferInstanceAs (SigmaFinite (Measure.dirac PUnit.unit))
+  | .inr (.inr _) => inferInstanceAs (SigmaFinite (t.stepVarMeasure c f Ω R Λ (.inr (.inr _))))
 
 variable {c T Ω R Λ}
 
@@ -135,10 +147,11 @@ variable (hΛ : (Label.StepChoice.ofCascade Ω R Λ).newΛ ⊆ Λ)
   (hT : T.HasReferenceFamilies) (F : t.stepTermField c f T Ω R Λ → ℂ) (hF : Measurable F)
   (w : t.stepTermField c f T Ω R Λ → NNReal) (hw : Measurable w)
 
-/-- **The Haar distributed data of a component of `Z_{n+1}`** (Core, the proof of
-`lem:step-term`): from blocks `b Y` of the components `Y` of `Z_n` on bonds of the scales below
-`n`, the block of the new term at a component `X` of `Z_{n+1}` on the bonds of the blocks of the
-components `Y ⊆ X` and on the bonds of `V^{out}_n` which meet `X`. -/
+/-- **The Haar distributed data of a component of `Z_{n+1}`** (Core, `lem:stage-coordinates`(iii);
+the product form read in the proof of `lem:step-term`): from blocks `b Y` of the components `Y` of
+`Z_n` on bonds of the scales below `n`, the block of the new term at a component `X` of `Z_{n+1}` on
+the bonds of the blocks of the components `Y ⊆ X` and on the bonds of `V^{out}_n` which meet
+`X`. -/
 def stepHaarBlock (b : ∀ Y, f.HaarBlock Y (κ Y) (bond Y)) (hb : ∀ Y k, (bond Y k).1 < n)
     (X : (t.label.step (.ofCascade Ω R Λ) T.hLR).largeComponents) :
     (t.stepTermComponentForm c f T hΛ hT F hF w hw).HaarBlock X
@@ -183,8 +196,9 @@ variable [CompactSpace G.carrier] [NeZero N] {n : ℕ} {ϱ : Density C G n} {c :
   {bond : ∀ Y, κ Y → C.toScales.Bond}
 
 /-- **The Haar distributed data of a component of the region of large fields of a term of
-`T ϱ_n`** (Core, `def:density`(iv), the proof of `lem:step-term`): from blocks of the term of `ϱ_n`
-in the step data on bonds of the scales below `n` (`CoreTerm.stepHaarBlock`). -/
+`T ϱ_n`** (Core, `lem:stage-coordinates`(iii); the product form read in the proof of
+`lem:step-term`): from blocks of the term of `ϱ_n` in the step data on bonds of the scales below `n`
+(`CoreTerm.stepHaarBlock`). -/
 def stepHaarBlock (b : ∀ Y, (σ.componentForm p.1).HaarBlock Y (κ Y) (bond Y))
     (hb : ∀ Y k, (bond Y k).1 < n) (X : ((ϱ.step σ).term p).label.largeComponents) :
     (stepComponentForm σ p).HaarBlock X

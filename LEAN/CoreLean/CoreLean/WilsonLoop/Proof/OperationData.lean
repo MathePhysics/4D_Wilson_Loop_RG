@@ -16,6 +16,8 @@ new terms needs.
 
 ## Main statements
 
+* `ParameterConstants.TubeSetting.exists_haarBlock_stageFineBonds_historyDensity`: the data of the
+  stages are Haar distributed in the reference measure of a treated component (`sorry`, a debt).
 * `ParameterConstants.TubeSetting.exists_isConstruction_rOperationData_historyDensity`: the terms of
   `F_{n+1} T ϱ^h_n` have integrals over the old fields with the properties of the construction
   (`sorry`, a debt), for the component forms which the run carries;
@@ -24,7 +26,8 @@ new terms needs.
 
 ## References
 
-* Core, `thm:r-operation`, `lem:stage-coordinates`, `def:r-operation`, `prop:box-denominator`.
+* Core, `thm:r-operation`, `lem:stage-coordinates`, `def:r-operation`, `def:step-operation`,
+  `def:component-measure`, `prop:box-denominator`.
 -/
 
 @[expose] public section
@@ -52,6 +55,51 @@ theorem nonempty_field_historyDensity :
       Nonempty ((S.historyDensity 𝔇 β x n hn).term i).Field
   | 0, _, _ => ⟨fun _ _ ↦ (1 : G.carrier)⟩
   | _ + 1, _, i => Density.nonempty_field_term_rCoreMeanOn (𝔇.nextData _ _ _ _) _ _ _ _ _ _ i
+
+/-- **The data of the stages are Haar distributed in a treated component** (Core,
+`def:step-operation`, `lem:stage-coordinates`(iii), `def:component-measure`): in a term of
+`F_{n+1} T ϱ^h_n`, with the component form which the run carries (`historyForm`), the reference
+measure `τ_X` of a component `X` on which the operation acts has the data `V_j` of the label on the
+bonds of `𝖻(D_j)` with an end in `Ω_j`, for all the stages `h ≤ j ≤ n` of the operation (`h` its
+old order), as Haar distributed variables, independent of each other and of the other fields of
+`X`.
+
+The stage `m = j - h` integrates the field `V^{(m)}_j` on `𝖻(D_j)` against the Haar measure at
+fixed values of the other fields (`lem:stage-coordinates`(iii)).  On the bonds of `𝖻(D_j)` with an
+end in `Ω_j` this field is the datum `V_j` of the label (`def:successive-sequences`(ii)), the
+variable of `τ_X` which this statement asks.  The other bonds of `𝖻(D_j)` have their ends in `X`
+off `Ω_j`, hence in `D_{j-1}` (`Ω''_{j+1} ∩ X ⊆ Ω''_j`); there `V^{(m)}_j` is the average
+`M(V^{(m-1)}_{j-1})` on `𝖼(D_{j-1})`, a coordinate `W` of the previous stage, whose Haar
+distribution that stage's change of variables gives, and not a variable of `τ_X`.  At the first
+stage `j = h` all the bonds of `𝖻(D_h)` have an end in `Ω_h`, since `X \ Ω_h ⊆ Z''_h ⊆ Z''_{h+1}`
+(`lem:reduced-regions`).
+
+`sorry`, a debt: the steps carry the Haar measure of `V^{out}_j` on the bonds which meet a component
+into its measure (`Density.stepOptHaarBlock`, with the product form read in the proof of
+`lem:step-term`), and the bonds of `𝖻(D_j)` with an end in `Ω_j` have no end in `Ω_{j+1}` and lie
+in `X`; what remains is the induction over the run and the geometry of the bonds of the stages. -/
+theorem exists_haarBlock_stageFineBonds_historyDensity (hR : S.IsRunData 𝔇)
+    (hop : S.IsOperationNumbers 𝔇) (hx : S.tube.IsHistory S.K S.k x)
+    (hreg : S.HasRegularHistories 𝔇) {n : ℕ} (hn : n + 1 ≤ S.k)
+    (hnum : ∀ j ≤ n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j)
+    (i : (𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
+      (historyCoeff β x n)).Index)
+    (X : ((𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
+      (historyCoeff β x n)).term i).label.largeComponents)
+    (hX : X.1 ∈ S.historyOldComponents 𝔇 β x n hn i) :
+    Nonempty ((𝔇.freshForm (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
+        (historyCoeff β x n) i).HaarBlock X
+      (Σ j : Finset.Ico ((𝔇.op (n + 1)).oldOrder (n + 1)) (n + 1),
+        ↥(((𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
+          (historyCoeff β x n)).term i).label.stageFineBonds (𝔇.op (n + 1)).toOperationParams
+            X.1 j (Finset.mem_Ico.1 j.2).2 ∩
+          S.cubeSystem.bondsMeeting j ((Finset.mem_Ico.1 j.2).2.trans_le hn).le
+            (((𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
+              (historyCoeff β x n)).term i).label.Ω j)))
+      (fun k ↦ ⟨k.1, k.2⟩)) := by
+  have _ := @Density.stepOptHaarBlock
+  have _ := @CoreTerm.stepVarHaarBond_fst_lt
+  sorry
 
 /-- **The terms of `F_{n+1} T ϱ^h_n` have integrals over the old fields of their small and old
 components** (Core, `thm:r-operation`(i), (v), `lem:stage-coordinates`): data of the operation of
@@ -114,8 +162,7 @@ theorem exists_isConstruction_rOperationData_historyDensity (hR : S.IsRunData �
   have _ := @DensityTerm.ComponentForm.ComponentIntegral.isChangeOfVariables_iff
   -- The fields of a stage are Haar distributed under the measure of the component, independently
   -- of its other fields: the steps carry the Haar measure of `V^{out}_j` into the component.
-  have _ := @Density.stepOptHaarBlock
-  have _ := @CoreTerm.stepVarHaarBond_fst_lt
+  have _ := S.exists_haarBlock_stageFineBonds_historyDensity 𝔇 β x hR hop hx hreg hn hnum i
   have _ := @DensityTerm.ComponentForm.ROperationData.ofSmallOld
   -- The state of the term is local component by component, so that the data which it reads at the
   -- base values of the first class are those of the old fields.
