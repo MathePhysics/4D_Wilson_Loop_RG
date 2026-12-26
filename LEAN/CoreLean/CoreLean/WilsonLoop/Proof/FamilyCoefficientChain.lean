@@ -200,8 +200,6 @@ theorem CubeSystem.mul_exp_le_refBound (T : CubeSystem) {j : ℕ} (hj : j + 1 �
 
 namespace ParameterConstants.TubeSetting
 
-variable {L : ℕ} {PC : ParameterConstants L}
-
 variable [ConnectedSpace G.carrier]
 
 /-- **Core `cor:infinite-volume-coefficient` for the families of the covers** ([WL]
@@ -290,7 +288,10 @@ constants, given by regular terms with these numbers along the chain of the cove
 
 It is `TubeSetting.exists_familyCoeff_isRefCoeff_cover`, whose condition `(2M)⁻¹ ≤ min{δ, M⁻¹}`
 holds in the regime: `δ` depends on `R₀`, `P₀` only, and `M = L^e ≥ δ⁻¹` there, so that
-`min{δ, M⁻¹} = M⁻¹` (as in `RegularTermsChain.eventually_exists_abs_polarisationBeta_sub_le`). -/
+`min{δ, M⁻¹} = M⁻¹` (as in `RegularTermsChain.eventually_exists_abs_polarisationBeta_sub_le`).
+As there, the tori of the presentations are not tied to the covers: the chain is linked to the
+families only through the number of sites per side and the totals, so that the statement is more
+general than the source's. -/
 theorem eventually_exists_familyCoeff_isRefCoeff_cover (hsimple : G.IsSimple) {R₀ : SeqDom}
     (hR₀ : R₀.L = L) {P₀ : DerivedConstants G.lieInput_of_compactSpace R₀.L} (hP₀ : P₀.Good) :
     ∀ᶠ P in regime G L, ∀ {α₀ α₁ E₀ κ : ℝ}, 0 < α₀ → 0 < α₁ → 0 < E₀ → polarisationKappa ≤ κ →
@@ -311,7 +312,7 @@ theorem eventually_exists_familyCoeff_isRefCoeff_cover (hsimple : G.IsSimple) {R
             ∀ n, (c n).IsRefCoeff K₉ ((S.cover n).cubeSystem.size / 2) hj (E n) Ebound b := by
   obtain ⟨δ, hδ, hcov⟩ :=
     ParameterConstants.TubeSetting.exists_familyCoeff_isRefCoeff_cover hsimple R₀ P₀ hP₀
-  filter_upwards [eventually_min_inv_pow_e G L hδ] with P hmin α₀ α₁ E₀ κ hα₀ hα₁ hE₀ hκ
+  filter_upwards [eventually_min_eq_inv_pow_e G L hδ] with P hmin α₀ α₁ E₀ κ hα₀ hα₁ hE₀ hκ
   obtain ⟨C, hC, hcov⟩ := hcov P.e hα₀ hα₁ hE₀ hκ
   refine ⟨C, hC, fun S hM j hj c E f hf r ↦ ?_⟩
   obtain ⟨b, hrate, href⟩ := hcov S hj c E f hf r

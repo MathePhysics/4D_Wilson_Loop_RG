@@ -24,8 +24,8 @@ points per side of the lattice `T^{(i)}`.
 * `ZeroCouplingSetting.chainRate_le_exp`: the rate is at most `e^{-L^{m+1}/8}`, for every step and
   every level.
 * `ZeroCouplingSetting.tendsto_chainRate`: the rate tends to `0` along the chain.
-* `ZeroCouplingSetting.eventually_min_inv_pow_e`: in the regime `min{δ, M⁻¹} = M⁻¹`, so that the
-  rate `δ₄ = ¼ min{δ, M⁻¹}` of `lem:polarisation-covering` is `(4M)⁻¹`.
+* `ZeroCouplingSetting.eventually_min_eq_inv_pow_e`: in the regime `min{δ, M⁻¹} = M⁻¹`, so that
+  the rate `δ₄ = ¼ min{δ, M⁻¹}` of `lem:polarisation-covering` is `(4M)⁻¹`.
 
 ## References
 
@@ -97,7 +97,7 @@ variable (G L) in
 /-- **In the regime the block size is beyond `δ⁻¹`** (Core `def:block-size`: `M` is chosen with
 `δ₆ M ≥ 1` after the number `δ₆` of `lem:polarisation-covering`): for every `δ > 0`, eventually
 `min{δ, M⁻¹} = M⁻¹` for `M = L^e`, so that `δ₄ = ¼ min{δ, M⁻¹}` is `(4M)⁻¹`. -/
-theorem eventually_min_inv_pow_e {δ : ℝ} (hδ : 0 < δ) :
+theorem eventually_min_eq_inv_pow_e {δ : ℝ} (hδ : 0 < δ) :
     ∀ᶠ P in regime G L, min δ ((L : ℝ) ^ P.e)⁻¹ = ((L : ℝ) ^ P.e)⁻¹ := by
   filter_upwards [eventually_le_pow_e G L ⌈δ⁻¹⌉₊] with P hP
   exact min_eq_right <| inv_le_of_inv_le₀ hδ <| (Nat.le_ceil _).trans (by exact_mod_cast hP)

@@ -177,7 +177,7 @@ theorem RegularTermsChain.eventually_exists_abs_polarisationBeta_sub_le [Connect
     G.lieInput_of_compactSpace (_root_.CoreLean.GaugeGroup.isClosed_mats G) G.isConnected_carrier
     hsimple R₀ P₀ hP₀
   -- `δ₄ = ¼ min{δ, M⁻¹} = (4M)⁻¹`, since `δ` depends on `R₀`, `P₀` only and `M = L^e ≥ δ⁻¹`
-  filter_upwards [ZeroCouplingSetting.eventually_min_inv_pow_e G L hδ]
+  filter_upwards [ZeroCouplingSetting.eventually_min_eq_inv_pow_e G L hδ]
     with P hmin α₀ α₁ E₀ κ hα₀ hα₁ hE₀ hκ
   obtain ⟨C, hC, hcoeff⟩ := hcoeff P.e hα₀ hα₁ hE₀ hκ
   refine ⟨C, hC, fun {n m f} r ↦ ?_⟩
