@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.ComponentIntegralChangeOfVariables
 public import CoreLean.WilsonLoop.Core.StepHaarBlock
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.ChangeOfVariablesJacobian
 public import CoreLean.WilsonLoop.Proof.HistoryRegularRun
 public import CoreLean.WilsonLoop.Proof.OperationNumbers
 
@@ -57,7 +58,7 @@ theorem nonempty_field_historyDensity :
   | _ + 1, _, i => Density.nonempty_field_term_rCoreMeanOn (𝔇.nextData _ _ _ _) _ _ _ _ _ _ i
 
 /-- **The data of the stages are Haar distributed in a treated component** (Core,
-`def:step-operation`, `lem:stage-coordinates`(iii), `def:component-measure`): in a term of
+`lem:stage-coordinates`(iii), `def:component-measure`, `def:step-operation`): in a term of
 `F_{n+1} T ϱ^h_n`, with the component form which the run carries (`historyForm`), the reference
 measure `τ_X` of a component `X` on which the operation acts has the data `V_j` of the label on the
 bonds of `𝖻(D_j)` with an end in `Ω_j`, for all the stages `h ≤ j ≤ n` of the operation (`h` its
@@ -157,6 +158,10 @@ theorem exists_isConstruction_rOperationData_historyDensity (hR : S.IsRunData �
   -- where `φ_m χ'_j ≠ 0` the field of the stage lies in the image of its coordinates.
   have _ := @MinimiserConstants.IsStageNumbers.isChangeOfVariables
   have _ := @MinimiserConstants.IsStageNumbers.mem_stageImage
+  -- The density `J(W, g_j B_j) g_j^{d #D*_j}` of `eq:stage-jacobian` in the coordinates `B_j`: the
+  -- change of variables formula of Mathlib on a set where the map is injective and differentiable.
+  have _ := @MeasureTheory.Measure.isChangeOfVariables_of_hasFDerivWithinAt.{0}
+  have _ := @IsDiffeomorphOn.isChangeOfVariables.{0}
   have _ := @MeasureTheory.Measure.IsChangeOfVariables.comp.{0, 0, 0}
   have _ := @MeasureTheory.Measure.isChangeOfVariables_prodMk.{0, 0, 0}
   have _ := @DensityTerm.ComponentForm.ComponentIntegral.isChangeOfVariables_iff

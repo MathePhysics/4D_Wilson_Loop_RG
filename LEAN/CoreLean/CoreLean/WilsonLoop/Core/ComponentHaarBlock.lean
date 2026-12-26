@@ -51,7 +51,8 @@ The Haar bonds of a term carry the same structure on the whole measure of the te
 * **The data agree with the coordinates at every field**, not almost everywhere: this is so for the
   blocks which the step builds (`Core/StepHaarBlock.lean`), where both are the same variable.
 * **The rest of a block is σ-finite**, as the product of the blocks of a step needs
-  (`MeasureTheory.Measure.PiFactor.pi`).
+  (`MeasureTheory.Measure.PiFactor.pi`): this follows from the σ-finiteness of `τ_X`, the Haar
+  measure being a probability measure (`MeasureTheory.Measure.PiFactor.sigmaFinite_restMeasure`).
 
 ## References
 
@@ -108,8 +109,9 @@ section haarFactor
 
 variable {t : DensityTerm C G n} (f : t.ComponentForm)
 
-/-- **The Haar bonds of a term as a product factor of its measure**: the splitting of a component
-form, with the product of the measures `τ_X` of the components as the rest. -/
+/-- **The Haar bonds of a term as a product factor of its measure** (Core, `def:density`(iv)): the
+splitting of a component form, with the product of the measures `τ_X` of the components as the
+rest. -/
 def haarFactor : t.measure.PiFactor.{0} (haar G) t.haarBonds where
   Rest := (X : t.label.largeComponents) → f.Φ X
   restMeasure := Measure.pi fun X ↦ f.τ X
@@ -128,17 +130,14 @@ variable {t : CoreTerm C G n} (f : t.ComponentForm) (X : t.label.largeComponents
 
 /-- **Haar distributed data on a family of bonds among the fields of a component** `X` of `Z_n`
 (Core, `lem:stage-coordinates`(iii), `def:component-measure`): a product factor of the reference
-measure `τ_X` for the Haar measure, indexed by `κ`, with a σ-finite rest, whose coordinate `k` is,
-at every field `x` of the term, the datum of the label on the bond `bond k`.  So `τ_X` is the
-product of the Haar measures of these data and of a measure on the other fields of `X`. -/
+measure `τ_X` for the Haar measure, indexed by `κ`, whose coordinate `k` is, at every field `x` of
+the term, the datum of the label on the bond `bond k`.  So `τ_X` is the product of the Haar
+measures of these data and of a measure on the other fields of `X`. -/
 structure HaarBlock (κ : Type) [Fintype κ] (bond : κ → C.toScales.Bond) where
   /-- The product factor of `τ_X`. -/
   factor : (f.τ X).PiFactor.{0} (haar G) κ
-  [sigmaFinite_rest : SigmaFinite factor.restMeasure]
   /-- The coordinate `k` of the factor is the datum of the label on the bond `bond k`. -/
   data_eq : ∀ x k, (t.data x).toBond (bond k) = (factor.equiv ((f.split x).2 X)).1 k
-
-attribute [instance] HaarBlock.sigmaFinite_rest
 
 namespace HaarBlock
 
@@ -150,6 +149,7 @@ def empty : f.HaarBlock X PEmpty PEmpty.elim where
   data_eq _ k := k.elim
 
 /-- **A block along an equivalence of the indices.** -/
+@[simps factor]
 def reindex (B : f.HaarBlock X κ bond) {κ' : Type} [Fintype κ'] (e : κ ≃ κ') :
     f.HaarBlock X κ' (bond ∘ e.symm) where
   factor := B.factor.reindex e
@@ -157,6 +157,7 @@ def reindex (B : f.HaarBlock X κ bond) {κ' : Type} [Fintype κ'] (e : κ ≃ �
     rw [Function.comp_apply, B.data_eq, Measure.PiFactor.reindex_equiv_apply_fst]
 
 /-- **A block on a part of its bonds**: the others join the rest of the fields of `X`. -/
+@[simps factor]
 def subtype (B : f.HaarBlock X κ bond) (p : κ → Prop) [DecidablePred p] :
     f.HaarBlock X {k // p k} (fun k ↦ bond k) where
   factor := B.factor.subtype p

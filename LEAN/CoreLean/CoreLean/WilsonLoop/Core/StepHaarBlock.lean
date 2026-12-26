@@ -123,12 +123,6 @@ def stepVarHaarFactor (b : ∀ Y, f.HaarBlock Y (κ Y) (bond Y)) :
   | .inr (.inl _) => .unit (haar G)
   | .inr (.inr _) => .empty _ (haar G)
 
-instance (b : ∀ Y, f.HaarBlock Y (κ Y) (bond Y)) :
-    ∀ i, SigmaFinite (stepVarHaarFactor c Ω R Λ b i).restMeasure
-  | .inl Y => (b Y).sigmaFinite_rest
-  | .inr (.inl _) => inferInstanceAs (SigmaFinite (Measure.dirac PUnit.unit))
-  | .inr (.inr _) => inferInstanceAs (SigmaFinite (t.stepVarMeasure c f Ω R Λ (.inr (.inr _))))
-
 variable {c T Ω R Λ}
 
 /-- **Below the layer `n` the data of the new term are those of the fibre** of `φ`. -/

@@ -25,6 +25,13 @@ coordinates (`Measure.PiFactor.empty`).
 * `MeasureTheory.Measure.PiFactor.empty`, `.unit`, `.comp`, `.reindex`, `.subtype`, `.pi`: the
   constructions above, with instances that their rests are σ-finite when the given rests are.
 
+## Main statements
+
+* `MeasureTheory.Measure.sigmaFinite_of_prod_left`: a factor of a σ-finite product measure is
+  σ-finite if the other factor is finite and not zero.
+* `MeasureTheory.Measure.PiFactor.sigmaFinite_restMeasure`: so the rest of a factor of a σ-finite
+  measure for a probability measure is σ-finite.
+
 ## Implementation notes
 
 The factor is data, not a proposition: the users read the coordinates through the equivalence
@@ -41,11 +48,39 @@ Mathlib candidate (a new file under `Mathlib/MeasureTheory/Constructions/`).
 
 noncomputable section
 
+open scoped ENNReal
+
 namespace MeasureTheory
 
 namespace Measure
 
 universe w u v x
+
+/-- **A factor of a σ-finite product measure is σ-finite**, if the other factor is a finite measure
+which is not zero.  For every set `S` of finite measure of the product the measures of its
+sections are integrable, so that the points at which they exceed `1 / (m + 1)` have finite
+measure, and every point lies in such a set since the sections of a cover cover. -/
+theorem sigmaFinite_of_prod_left {α β : Type*} [MeasurableSpace α] [MeasurableSpace β]
+    {μ : Measure α} {ν : Measure β} [IsFiniteMeasure μ] [NeZero μ] [SFinite ν]
+    [SigmaFinite (μ.prod ν)] : SigmaFinite ν := by
+  let S := (μ.prod ν).toFiniteSpanningSetsIn
+  let g (i : ℕ) (b : β) : ℝ≥0∞ := μ ((fun a ↦ (a, b)) ⁻¹' S.set i)
+  have hg (i : ℕ) : Measurable (g i) := measurable_measure_prodMk_right (S.set_mem i)
+  let T (p : ℕ × ℕ) : Set β := {b | ((p.2 : ℝ≥0∞) + 1)⁻¹ ≤ g p.1 b}
+  refine Measure.sigmaFinite_of_countable (S := Set.range T) (Set.countable_range T) ?_ ?_
+  · rintro _ ⟨⟨i, m⟩, rfl⟩
+    refine (meas_ge_le_lintegral_div (hg i).aemeasurable (by simp) (by simp)).trans_lt ?_
+    rw [← Measure.prod_apply_symm (S.set_mem i)]
+    exact ENNReal.div_lt_top (S.finite i).ne (by simp)
+  · refine Set.eq_univ_of_forall fun b ↦ ?_
+    obtain ⟨i, hi⟩ : ∃ i, g i b ≠ 0 := by
+      by_contra! h
+      have hU : ⋃ i, (fun a ↦ (a, b)) ⁻¹' S.set i = Set.univ := by
+        rw [← Set.preimage_iUnion, S.spanning, Set.preimage_univ]
+      exact NeZero.ne μ (Measure.measure_univ_eq_zero.1 (hU ▸ measure_iUnion_null h))
+    obtain ⟨m, hm⟩ := ENNReal.exists_inv_nat_lt hi
+    refine Set.mem_sUnion.2 ⟨T (i, m), ⟨_, rfl⟩, ?_⟩
+    exact (ENNReal.inv_le_inv.2 le_self_add).trans hm.le
 
 /-- **A product factor of a measure** `μ` on `α`, indexed by a finite type `κ`, for a measure `ν`
 on `β`: a measurable equivalence of `α` with `(κ → β) × R` which carries `μ` to `(∏ ν) ⊗ ρ`, for
@@ -72,11 +107,25 @@ namespace PiFactor
 variable {α : Type u} [MeasurableSpace α] {μ : Measure α} {β : Type v} [MeasurableSpace β]
   {ν : Measure β} {κ : Type x} [Fintype κ]
 
+/-- A measure with a product factor for a σ-finite measure is s-finite. -/
+theorem sFinite_measure [SigmaFinite ν] (F : PiFactor.{w} μ ν κ) : SFinite μ := by
+  rw [← F.measurePreserving_equiv.symm.map_eq]
+  infer_instance
+
 /-- A measure with a product factor for a σ-finite measure, with a σ-finite rest, is σ-finite. -/
 theorem sigmaFinite_measure [SigmaFinite ν] (F : PiFactor.{w} μ ν κ) [SigmaFinite F.restMeasure] :
     SigmaFinite μ := by
   rw [← F.measurePreserving_equiv.symm.map_eq]
   exact F.equiv.symm.sigmaFinite_map
+
+/-- **The rest of a factor of a σ-finite measure for a probability measure is σ-finite**
+(`sigmaFinite_of_prod_left`). -/
+instance sigmaFinite_restMeasure [IsProbabilityMeasure ν] [SigmaFinite μ] (F : PiFactor.{w} μ ν κ) :
+    SigmaFinite F.restMeasure := by
+  have : SigmaFinite ((Measure.pi fun _ : κ ↦ ν).prod F.restMeasure) := by
+    rw [← F.measurePreserving_equiv.map_eq]
+    exact F.equiv.sigmaFinite_map
+  exact sigmaFinite_of_prod_left (μ := Measure.pi fun _ : κ ↦ ν)
 
 /-- **The factor without coordinates**: the rest is everything. -/
 def empty (μ : Measure α) [SFinite μ] (ν : Measure β) : PiFactor.{u} μ ν PEmpty.{x + 1} where
