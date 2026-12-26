@@ -280,23 +280,37 @@ variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} {hr : 
   {𝔱 : TransportRule G S} {a₀v a₁v B₃ : ℝ} {Mc n : ℕ} {hn : n + 1 ≤ S.k} {V : Data G S}
   {ε₁ : ℝ}
 
+omit [NeZero N] in
+/-- **The transports of `V^{(n)}` in the blocks of `Ω_{n+1}` are `id`** (Core, the remark after
+`def:step-setting`: "`V^{(n)}(y, x) = id` for `y ∈ Γ_{n+1}`"): in the setting of a step with
+`L ≤ M_c` and `ε₁ ≤ a^v_1`, `U_{n+1}` is in the axial gauge of the rule
+(`IsStepSetting.isAxialGauge_stepBackgroundField`), so the transport of `M^n(U_{n+1})` to a point
+of `T^{(n)}` whose block of order one has its centre in `Ω_{n+1}` is `id`
+(`IsAxialGauge.transport_fieldAverage_eq_one`). -/
+theorem IsStepSetting.transport_evaluationField_eq_one [NeZero R]
+    (hset : D.IsStepSetting hr hG a₀v a₁v B₃ Mc n V ε₁) (hLMc : S.L ≤ Mc) (hε₁ : ε₁ ≤ a₁v)
+    {z : Site (S.cellNum n)}
+    (hz : (S.cells (n + 1) hn).centre
+      (CubeGrid.parent (S.cells n (by omega)) (S.cells (n + 1) hn) z) ∈ D.Ω (n + 1)) :
+    𝔱.transport n hn (evaluationField hr D univ hG 𝔱 a₀v a₁v n hn V) z = 1 := by
+  have hz' : (S.cells n (by omega)).centre z ∈ D.Ω (n + 1) :=
+    ((D.isUnion_cells hn).centre_mem_iff_centre_parent_mem
+      (S.cells_side_dvd_cells _ hn n.le_succ) z).2 hz
+  rw [evaluationField_eq_fieldAverage,
+    (hset.isAxialGauge_stepBackgroundField hLMc hε₁ 𝔱).transport_fieldAverage_eq_one hn hz']
+
 /-- **The gauge-fixing function vanishes at `V^{(n)}`** (Core, the proof of `lem:remainder-local`,
 "At the background `Σ_y G_y(A) = 𝐆(Γ_{n+1}, e^{iB'}V^{(n)})`, the transports of `V^{(n)}` being
-`id`"): in the setting of a step with `L ≤ M_c` and `ε₁ ≤ a^v_1`, `U_{n+1}` is in the axial gauge
-of the rule (`IsStepSetting.isAxialGauge_stepBackgroundField`), so the transports of `M^n(U_{n+1})`
-to the points of the blocks of `Γ_{n+1}` are `id`
-(`IsAxialGauge.transport_fieldAverage_eq_one`). -/
+`id`"): in the setting of a step with `L ≤ M_c` and `ε₁ ≤ a^v_1`, the transports of
+`M^n(U_{n+1})` to the points of the blocks of `Γ_{n+1}` are `id`
+(`IsStepSetting.transport_evaluationField_eq_one`). -/
 theorem IsStepSetting.gaugeFixingFunction_evaluationField [NeZero R]
     (hset : D.IsStepSetting hr hG a₀v a₁v B₃ Mc n V ε₁) (hLMc : S.L ≤ Mc) (hε₁ : ε₁ ≤ a₁v) :
     𝔱.gaugeFixingFunction n hn ((S.cells (n + 1) hn).pointsIn (D.Ω (n + 1)))
       (evaluationField hr D univ hG 𝔱 a₀v a₁v n hn V) = 0 := by
   refine sum_eq_zero fun z hz ↦ ?_
-  have hz' : (S.cells n (by omega)).centre z ∈ D.Ω (n + 1) :=
-    ((D.isUnion_cells hn).centre_mem_iff_centre_parent_mem
-      (S.cells_side_dvd_cells _ hn n.le_succ) z).2
-      (CubeGrid.mem_pointsIn.1 (Scales.mem_offCentrePoints.1 hz).1)
-  rw [evaluationField_eq_fieldAverage,
-    (hset.isAxialGauge_stepBackgroundField hLMc hε₁ 𝔱).transport_fieldAverage_eq_one hn hz']
+  rw [hset.transport_evaluationField_eq_one hLMc hε₁
+    (CubeGrid.mem_pointsIn.1 (Scales.mem_offCentrePoints.1 hz).1)]
   simp [ntr_one]
 
 /-- **`𝐆(Γ_{n+1}, V^{(n)}) = 0`**: the gauge-fixing function of a step at `A = 0`
