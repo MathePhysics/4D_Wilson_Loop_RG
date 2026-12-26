@@ -633,6 +633,7 @@ public import CoreLean.WilsonLoop.Core.FirstStepLayer
 public import CoreLean.WilsonLoop.Core.FirstStepRegular
 public import CoreLean.WilsonLoop.Core.FittingSequences
 public import CoreLean.WilsonLoop.Core.FixedPointPair
+public import CoreLean.WilsonLoop.Core.FixedPointPairExists
 public import CoreLean.WilsonLoop.Core.FlatNumbers
 public import CoreLean.WilsonLoop.Core.FluctCoordRadius
 public import CoreLean.WilsonLoop.Core.FluctuationActivities
