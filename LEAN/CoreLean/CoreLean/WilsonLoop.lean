@@ -1607,6 +1607,7 @@ public import CoreLean.WilsonLoop.Core.StepGammaAnalytic
 public import CoreLean.WilsonLoop.Core.StepGammaCosets
 public import CoreLean.WilsonLoop.Core.StepGaugeFixing
 public import CoreLean.WilsonLoop.Core.StepGaugeFixingLocal
+public import CoreLean.WilsonLoop.Core.StepGaugeFixingTaylor
 public import CoreLean.WilsonLoop.Core.StepGaussian
 public import CoreLean.WilsonLoop.Core.StepGaussianCoordinates
 public import CoreLean.WilsonLoop.Core.StepGaussianWeight

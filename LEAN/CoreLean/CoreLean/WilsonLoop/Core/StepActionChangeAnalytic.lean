@@ -196,6 +196,29 @@ end Action
 
 variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier]
 
+/-- **The gauge fixing `𝐆(Γ_{n+1}, e^{iB'(gA)}V^{(n)})` is real analytic at `0`** (Core,
+`eq:gauge-fixing-function`, `lem:group-mean`), for a step with small data and the mean rule, for
+every `g`: the moved field is an analytic family
+(`IsStepCoordinateSetting.analyticFamilyAt_stepMovedField`) which is `V^{(n)}` at `0`, in the domain
+of the mean (`IsStepSetting.meanDomain_evaluationField`), and the gauge-fixing function of the mean
+rule is analytic along such families
+(`TransportRule.analyticAt_gaugeFixingFunction_mean`). -/
+theorem IsSmallStepData.analyticAt_stepGaugeFixing {r : ℝ} {hr : G.IsLogRadius r} {S : Scales}
+    {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R] {D : DomainSeq S e he R} {hG : G.LieInput}
+    {a₀v a₁v B₃ : ℝ} {Mc n : ℕ} {hn : n + 1 ≤ S.k} {V : Data G S} {ε₁ : ℝ}
+    (h : D.IsSmallStepData hr hG (TransportRule.mean S hr hG) a₀v a₁v B₃ Mc n hn V ε₁) (g : ℝ) :
+    AnalyticAt ℝ (D.stepGaugeFixing hr hG (TransportRule.mean S hr hG) a₀v a₁v n hn V g) 0 := by
+  have hS := h.isStepCoordinateSetting
+  have hc : ‖lieForm hG (D.stepCoordinateSets n hn).starBonds
+      (g • (0 : D.StepFluct hG n hn))‖ < coordinateRadius r S.L := by
+    simpa using coordinateRadius_pos hr.pos S.L_pos
+  exact TransportRule.analyticAt_gaugeFixingFunction_mean hr hG hn _
+    (hS.analyticFamilyAt_stepMovedField (mul_coordinateRadius_le hr.pos S.L_pos) g hc)
+    (half_lt_self (meanRadiusOf_pos hr.pos)) fun z hz ↦ by
+      rw [stepMovedField_zero hS]
+      exact h.isStepSetting.meanDomain_evaluationField h.L_le h.two_mul_le _
+        (CubeGrid.mem_pointsIn.1 (Scales.mem_offCentrePoints.1 hz).1)
+
 /-- **`E(g; ·)` is real analytic at `0`** (Core, the proof of `lem:remainder-local`(i): "`E_g` is
 real analytic"), for a step with small data (`IsSmallStepData`: in particular
 `2 max(B₃, 0) ε₁ ≤ c₂`, the smallness of `prop:regular-averages`(ii) at which the transports of
@@ -238,14 +261,7 @@ theorem IsSmallStepData.analyticAt_stepActionChange {r : ℝ} {hr : G.IsLogRadiu
   have hact := h𝓗.analyticAt_re_action_expMul hZ (by rw [hZ0]; exact mem_ball_self ha₈)
     (S.spacing 0 : ℂ)
     (stepBackgroundField hr D univ hG (TransportRule.mean S hr hG) a₀v a₁v V).toConfig
-  have hGF : AnalyticAt ℝ
-      (D.stepGaugeFixing hr hG (TransportRule.mean S hr hG) a₀v a₁v n hn V g) 0 :=
-    TransportRule.analyticAt_gaugeFixingFunction_mean hr hG hn _
-      (hS.analyticFamilyAt_stepMovedField hcR g hc) (half_lt_self (meanRadiusOf_pos hr.pos))
-      fun z hz ↦ by
-        rw [stepMovedField_zero hS]
-        exact h.isStepSetting.meanDomain_evaluationField h.L_le h.two_mul_le _
-          (CubeGrid.mem_pointsIn.1 (Scales.mem_offCentrePoints.1 hz).1)
+  have hGF := h.analyticAt_stepGaugeFixing g
   have hconst : AnalyticAt ℝ (fun _ : D.StepFluct hG n hn ↦ (CoreLean.action
       (D.stepBackground hr hG (TransportRule.mean S hr hG) a₀v a₁v V)).re) 0 := analyticAt_const
   refine ((hact.sub hconst).add hGF).congr ?_

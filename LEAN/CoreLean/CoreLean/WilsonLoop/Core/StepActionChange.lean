@@ -29,7 +29,7 @@ the part `𝐏_g` of the remainder of the fluctuation (`DomainSeq.stepActionRema
 * it is real analytic at `0` (`Core/StepActionChangeAnalytic.lean`);
 * its Taylor polynomial of degree two at `0` is `½ ⟨A, C^*Δ^{(n)}C A⟩`
   (`Core/StepActionChangeTaylor.lean`: the part of the first order vanishes, `0` being a local
-  minimum; the part of the second order is stated).
+  minimum; the part of the second order is the form of the unit lattice, by the chain rule).
 
 ## Main definitions
 

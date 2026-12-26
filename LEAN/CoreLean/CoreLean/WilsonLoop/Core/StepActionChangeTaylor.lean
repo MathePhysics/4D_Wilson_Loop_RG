@@ -1,7 +1,10 @@
 module
 
+public import CoreLean.WilsonLoop.Core.ActionFluctuationExpansion
 public import CoreLean.WilsonLoop.Core.StepActionChangeAnalytic
+public import CoreLean.WilsonLoop.Core.StepGaugeFixingTaylor
 public import CoreLean.WilsonLoop.Core.StepOldCompetitor
+public import CoreLean.WilsonLoop.Core.UnitLinearisingSecondOrder
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.TaylorBigO
 
 /-!
@@ -16,9 +19,12 @@ change of the action and the gauge fixing
 sequence for the moved field has the data of the new sequence, so that it competes with `U_{n+1}`
 (the proof of the last statement of `prop:action-fluctuation`, `Core/StepOldCompetitor.lean`), and
 `𝐆 ≥ 0` vanishes at `A = 0`.  Hence `DE(g; 0) = 0`, the part of the first order of the Taylor
-polynomial `T₂E_g` of the proof of `lem:remainder-local`(i).  With its part of the second order
-(stated) and the analyticity of `E(1; ·)` (`Core/StepActionChangeAnalytic.lean`) this gives
-`𝐏_g(1; A) = O(‖A‖³)`.
+polynomial `T₂E_g` of the proof of `lem:remainder-local`(i).  Its part of the second order is the
+form of the unit lattice at `C A`, by the chain rule of the second order from the expansion of the
+action in the move (`eq:action-fluctuation`, `Core/ActionFluctuationExpansion.lean`), the move to
+the second order (`prop:unit-linearising`, `Core/UnitLinearisingSecondOrder.lean`) and the gauge
+fixing to the second order (`Core/StepGaugeFixingTaylor.lean`).  With the analyticity of `E(1; ·)`
+(`Core/StepActionChangeAnalytic.lean`) this gives `𝐏_g(1; A) = O(‖A‖³)`.
 
 ## Main statements
 
@@ -28,7 +34,7 @@ polynomial `T₂E_g` of the proof of `lem:remainder-local`(i).  With its part of
   for every rule and every `g`.
 * `DomainSeq.IsSmallStepData.fderiv_stepActionChange_zero`,
   `DomainSeq.exists_fderiv_stepActionChange_one_zero`: `DE(g; 0) = 0`.
-* `DomainSeq.exists_fderiv_fderiv_stepActionChange_one_zero` (stated, not proved):
+* `DomainSeq.exists_fderiv_fderiv_stepActionChange_one_zero`:
   `D²E(1; 0)(A, A) = ⟨A, C^*Δ^{(n)}C A⟩`.
 * `DomainSeq.exists_taylor_two_stepActionChange`: `T₂E(1; ·)` at `0` is `½ ⟨A, C^*Δ^{(n)}C A⟩`.
 * `DomainSeq.isBigO_stepActionRemainder_one`: `𝐏_g(1; A) = O(‖A‖³)`.
@@ -40,6 +46,12 @@ polynomial `T₂E_g` of the proof of `lem:remainder-local`(i).  With its part of
   `A(U_n(V_n)) - A(U_{n+1})` at `B = 0`) and the expansion `a(e^{iZ}) = ½ tr Z² + O(Z⁴)` of the
   gauge-fixing function.  Here the minimum is drawn directly for `E(g; ·)`, whose two parts are
   each at least their value at `0`; no derivative of the minimiser is needed.
+* **The second order.**  `E(1; A) = Ψ(B'(A)) - A(U_{n+1}) + 𝐆(A)`, with the moved action `Ψ` of
+  the moves `B'` on `𝖻(𝒪)` (`stepMovedAction`) and the move `B'(A)` of the coordinates
+  (`linearisedField`).  By the chain rule `D²(Ψ ∘ B')(0)(A, A) = D²Ψ(0)(C A, C A) +
+  DΨ(0)(-2 h C̃^{(2)}(C A))`: the first term of `eq:unit-form` and the second, the part of the
+  first order of the action at the part of the second order of the move.  The third term is the
+  part of the second order of the gauge fixing.
 
 ## References
 
@@ -237,7 +249,17 @@ expansion of the gauge-fixing function after `def:unit-form`, `def:unit-form`,
 for the logarithm radius `r_G` and the numbers `a^v_0, a^v_1, B₃` of `thm:minimiser` there is a
 bound `ε₀ > 0` on `ε₁` with the following property.  In the setting of a step of the order `n` with
 `ε₁ ≤ ε₀`, in which `thm:minimiser` holds for the old sequence, and for the mean rule,
-`D²E(1; 0)(A, A) = ⟨A, C^*Δ^{(n)}C A⟩` for every real `A`. -/
+`D²E(1; 0)(A, A) = ⟨A, C^*Δ^{(n)}C A⟩` for every real `A`.
+
+`E(1; A) = Ψ(B'(A)) - A(U_{n+1}) + 𝐆(A)` (`stepActionChange_eq_stepMovedAction`).  The moved
+action `Ψ` has the derivative `Re ⟨H₁ ·, J⟩` and the second derivative
+`Re ⟨·, ((QG₁Q^*)⁻¹ - 𝖺) ·⟩` at `0` (`exists_stepMovedAction_taylor`, from
+`eq:action-fluctuation`); the move `B'` has the derivative `C` and the second derivative
+`-2 h C̃^{(2)}(C ·, C ·)` (`IsRealCoordinateSetting.lieForm_fderiv_linearisedField_zero`,
+`IsRealCoordinateSetting.lieForm_fderiv_fderiv_linearisedField_zero`); the gauge fixing has the
+second derivative `Re 𝐆^{(2)}(C ·)` (`IsSmallStepData.fderiv_fderiv_stepGaugeFixing_zero`).  The
+chain rule of the second order (`fderiv_fderiv_comp_apply`) assembles them to the three terms of
+`eq:unit-form` at `C A` (`unitForm_self`). -/
 theorem exists_fderiv_fderiv_stepActionChange_one_zero [ConnectedSpace G.carrier]
     (hG : G.LieInput) {L : ℕ} (hL : 28 ≤ L) :
     ∃ Mc : ℕ, ∀ {r : ℝ} (hr : G.IsLogRadius r) (a₀v a₁v B₃ : ℝ), 0 < a₀v → 0 < a₁v →
@@ -250,7 +272,56 @@ theorem exists_fderiv_fderiv_stepActionChange_one_zero [ConnectedSpace G.carrier
           fderiv ℝ (fderiv ℝ
               (D.stepActionChange hr hG (TransportRule.mean S hr hG) a₀v a₁v n hn V 1)) 0 A A =
             D.stepGaussForm hr hG (TransportRule.mean S hr hG) a₀v a₁v n hn V A := by
-  sorry
+  obtain ⟨M₁, h₁⟩ := exists_stepMovedAction_taylor hG hL
+  refine ⟨max M₁ L, fun {r} hr a₀v a₁v B₃ ha₀ ha₁ ↦ ?_⟩
+  obtain ⟨ε₁', hε₁', h₁⟩ := h₁ hr a₀v a₁v B₃ ha₀ ha₁
+  obtain ⟨ε₂, hε₂, hsmall⟩ := exists_isSmallStepData hG L hr a₀v a₁v B₃ ha₁
+  refine ⟨min ε₁' ε₂, lt_min hε₁' hε₂, fun {S} hSL {e he R} _ {D n} hn {V ε₁} hset hold hε A ↦ ?_⟩
+  set 𝔱 := TransportRule.mean S hr hG
+  obtain ⟨hΨ, hΨ₁, hΨ₂⟩ := h₁ hSL hn (hset.mono_blockSize (le_max_left _ _)) hold
+    (hε.trans (min_le_left _ _)) 𝔱
+  have h := hsmall hSL hn hset (hSL.trans_le (le_max_right _ _)) hold
+    (hε.trans (min_le_right _ _)) 𝔱
+  -- `E(1; A) = A(U_n(e^{iB'(A)}V^{(n)})) - A(U_{n+1}) + 𝐆`, with the move `B'(A) = λ A` on `𝖻(𝒪)`
+  set lam := linearisedField hG r S.L (D.stepCoordinateSets n hn)
+    (D.stepReference hr hG 𝔱 a₀v a₁v n hn V).toConfig
+  set Ψ := D.stepMovedAction hr hG 𝔱 a₀v a₁v n hn V
+  set c := (CoreLean.action (stepBackgroundField hr D univ hG 𝔱 a₀v a₁v V).toConfig).re
+  have hE : D.stepActionChange hr hG 𝔱 a₀v a₁v n hn V 1 =
+      fun A ↦ (Ψ (lam A) - c) + D.stepGaugeFixing hr hG 𝔱 a₀v a₁v n hn V 1 A := by
+    funext A
+    rw [stepActionChange_eq_stepMovedAction, one_smul]
+  have hS := h.isStepCoordinateSetting.isCoordinateSetting
+  have hSr := IsRealCoordinateSetting.of_gField hS
+  have hm := S.three_le_cellNum_succ hn
+  have hlam₀ : lam 0 = 0 := by
+    simp only [lam, linearisedField_eq_lieRestrict, hS.linearisedForm_zero hr S.odd_L (by omega),
+      map_zero]
+  have hlam : ContDiffAt ℝ 2 lam 0 := hS.contDiffAt_linearisedField_zero hr S.odd_L hm
+  have hΨlam : ContDiffAt ℝ 2 Ψ (lam 0) := hlam₀ ▸ hΨ
+  have hF : ContDiffAt ℝ 2 (fun A ↦ Ψ (lam A) - c) 0 := (hΨlam.comp 0 hlam).sub contDiffAt_const
+  have hsub : fderiv ℝ (fun A ↦ Ψ (lam A) - c) = fderiv ℝ (Ψ ∘ lam) :=
+    funext fun _ ↦ fderiv_sub_const c
+  -- `D²E(1; 0)(A, A) = D²Ψ(0)(Dλ A, Dλ A) + DΨ(0)(D²λ(A, A)) + D²𝐆(0)(A, A)`
+  rw [hE, fderiv_fderiv_add hF (h.contDiffAt_stepGaugeFixing 1), add_apply,
+    add_apply, h.fderiv_fderiv_stepGaugeFixing_zero A, hsub,
+    fderiv_fderiv_comp_apply hΨlam hlam, hlam₀, hΨ₂, hΨ₁,
+    hSr.lieForm_fderiv_linearisedField_zero hr S.odd_L hm,
+    hSr.lieForm_fderiv_fderiv_linearisedField_zero hr S.odd_L hm]
+  -- the three terms of `eq:unit-form` at `C A`, the data being those of the background
+  set d := D.stepBackgroundData hr hG 𝔱 a₀v a₁v n hn V
+  have hconf : d.config = (D.stepReference hr hG 𝔱 a₀v a₁v n hn V).toConfig :=
+    D.config_stepData_stepBackground hr hG 𝔱 a₀v a₁v n hn V _
+  have key (x : Form1 N (S.L * S.cellNum (n + 1))) :
+      unitForm hG d x x = unitFormBlock hG d x x +
+        d.currentPairing hG (-((2 : ℂ) • unitH d.r S.L d.config d.sets.coarse
+          (unitC2Bilin d.r S.L d.config x x))) + unitGaugeForm S.L d.config d.gaugeSites x x := by
+    rw [unitForm_self, unitFormBlock_apply, map_neg, map_smul, UnitFormData.currentPairing_apply,
+      unitC2Bilin_self, smul_eq_mul]
+    ring
+  rw [stepGaussForm, unitRealForm, lieQuadForm_apply, key, Complex.add_re, Complex.add_re,
+    UnitFormData.proj_apply, hconf]
+  rfl
 
 /-- **The Taylor polynomial of degree two of `E(1; ·)` at `0` is `½ ⟨A, C^*Δ^{(n)}C A⟩`** (Core, the
 proof of `lem:remainder-local`(i): `T₂E_g = -½ ⟨A, C^*Δ^{(n)}C A⟩`, with `E_g = -g⁻² E(g; ·)`): for
