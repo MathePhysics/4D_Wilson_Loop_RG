@@ -140,7 +140,7 @@ theorem two_mul_gaugeFixingRadius_lt :
 (`Blocks.half_mono`). -/
 theorem gaugeFixingRadius_mono {e' : ℕ} (h : e' ≤ e) :
     S.gaugeFixingRadius e' n ≤ S.gaugeFixingRadius e n :=
-  Blocks.half_mono S.L_pos (by omega)
+  Blocks.half_mono S.L (by omega)
 
 /-- **`Y_y` contains the sites near `y`**: the sites within the `ℓ^∞`-distance `(L^{e+n} - 1)/2`
 of `y` (upstream's `yUnion_ball`). -/
@@ -369,8 +369,9 @@ in `M`.
 3. *The coordinates.*  The functions `A` on `𝖻^*(𝒪)` and the moved field of the step
    (`stepMovedField`) as upstream's `Form1` and `Psi σ (gX) = moveC σ.Vref (Bprime σ (gX))`: at a
    setting `σ` of upstream which is a coordinate setting of the data of the step
-   (`IsStepSetting.isUnitFormSetting`), `B'` is upstream's and the moved field is upstream's on the
-   blocks `B(L y)`, `y ∈ Γ_{n+1}`
+   (`IsStepSetting.isUnitFormSetting`), `B'` is upstream's
+   (`DomainSeq.IsStepCoordinateSetting.cast_Bprime_eq_linearisedForm`) and the moved field is
+   upstream's on the blocks `B(L y)`, `y ∈ Γ_{n+1}`
    (`DomainSeq.IsStepCoordinateSetting.stepMovedField_cast_apply_eq_Psi`).
 4. *The functions.*  Upstream has the functions of the points, `CoreLean.WalkFamilies.gaugeY` with
    `sum_gaugeY` (`RemLocalFamilies.lean`), with their holomorphy and the bound `3 (2h + 1)⁴`
@@ -396,7 +397,9 @@ theorem exists_stepGaugeFixingPointTerms [ConnectedSpace G.carrier] (hG : G.LieI
   have _ := @DomainSeq.mem_unionSites_gaugeFixingCubes_of_dist_lt
   -- Step 2 of the route: the admissible background of the step on the walk sequence.
   have _ := @DomainSeq.IsStepSetting.walkConfig_admissible_stepBackground_reblock
-  -- Step 3 of the route: the moved field of the step is upstream's `Ψ` on the blocks of `Γ_{n+1}`.
+  -- Step 3 of the route: upstream's `B'` of the step is ours, and the moved field of the step is
+  -- upstream's `Ψ` on the blocks of `Γ_{n+1}`.
+  have _ := @DomainSeq.IsStepCoordinateSetting.cast_Bprime_eq_linearisedForm
   have _ := @DomainSeq.IsStepCoordinateSetting.stepMovedField_cast_apply_eq_Psi
   sorry
 

@@ -84,15 +84,15 @@ blocks, and the hypothesis of `lem:unit-average-bond` at `c` reads the configura
 theorem IsCoordinateSetting.congr_config {F : Config N (L * m)}
     (h : IsCoordinateSetting G r S F V)
     (hV : ∀ c ∈ S.coarse, ∀ σ w, blockPair L c.1 c.2 w → blockPair L c.1 c.2 (w + unit _ σ) →
-      V' σ w = V σ w) :
+      V σ w = V' σ w) :
     IsCoordinateSetting G r S F V' where
   fixed_mem := h.fixed_mem
   eq_fixed b hb := by
     obtain ⟨-, c, hc, hbc⟩ := id hb
-    exact (hV c hc b.1 b.2 hbc.1 hbc.2).trans (h.eq_fixed b hb)
+    exact (hV c hc b.1 b.2 hbc.1 hbc.2).symm.trans (h.eq_fixed b hb)
   near c hc := by
     obtain ⟨u, A, H⟩ := h.near c hc
-    exact ⟨u, A, H.congr_config (hV c hc)⟩
+    exact ⟨u, A, H.congr_config fun σ w hw hw' ↦ (hV c hc σ w hw hw').symm⟩
 
 variable (hL : Odd L) (hm : 2 ≤ m) {cs : Finset (Fin 4 × Site m)}
   (hV : ∀ c ∈ cs, ∀ σ w, blockPair L c.1 c.2 w → blockPair L c.1 c.2 (w + unit _ σ) →
@@ -172,7 +172,8 @@ theorem cast_Bprime_eq_linearisedForm_of_eqOn :
   have hm : 2 ≤ m := em ▸ two_le_nn (hS S) S.mT S.k (n + 1)
   have hagree := cast_Vref_apply_eq_of_eqOn e hc hW hn
   have H : σ.CastsTo em e sets (σ.Vref.cast e) := ⟨hc, hb, rfl⟩
-  rw [H.cast_Bprime_eq_linearisedForm hn hr (hV.congr_config hagree) hrM hXB hX hX']
+  rw [H.cast_Bprime_eq_linearisedForm hn hr
+    (hV.congr_config fun c hc σ w hw hw' ↦ (hagree c hc σ w hw hw').symm) hrM hXB hX hX']
   exact linearisedForm_congr_config S.L_odd hm hagree B
 
 /-- **Our moved field is upstream's `Ψ` at every bond at which the reference configurations agree**
@@ -192,7 +193,9 @@ theorem cast_toConfig_glue_fluctCoord_apply_eq_Psi {V : GField G (S.L * m)}
   have hC : ‖unitProj r S.L V.toConfig sets.coarse (lieForm hG sets.starBonds B)‖ ≤
       unitFixedRadius r S.L := by
     rwa [hVW, ← unitProj_congr_config S.L_odd hm hagree,
-      ← H.cast_Cmap_eq_unitProj_lieForm hn hr (hV.congr_config hagree) hXB, Form1.norm_cast]
+      ← H.cast_Cmap_eq_unitProj_lieForm hn hr
+        (hV.congr_config fun c hc σ w hw hw' ↦ (hagree c hc σ w hw hw').symm) hXB,
+      Form1.norm_cast]
   rw [GField.glue_fluctCoord, GField.toConfig_move,
     (IsRealCoordinateSetting.of_gField (hVW ▸ hV)).lieForm_linearisedField hr S.L_odd hm hC, hVW,
     ← cast_Bprime_eq_linearisedForm_of_eqOn hc hb hW hn hr hV hrM hXB hX hX',

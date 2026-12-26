@@ -33,8 +33,12 @@ namespace CoreLean
 namespace Blocks
 
 /-- **The half side `h_j = (L^j - 1)/2` of the cells is monotone in the order `j`.** -/
-theorem half_mono {L : ℕ} (hL : 0 < L) : Monotone (half L) := fun _ _ h ↦
-  Nat.div_le_div_right (Nat.sub_le_sub_right (Nat.pow_le_pow_right hL h) 1)
+theorem half_mono (L : ℕ) : Monotone (half L) := by
+  rcases Nat.eq_zero_or_pos L with rfl | hL
+  · intro i j _
+    simp only [half]
+    rcases i with _ | _ <;> rcases j with _ | _ <;> simp
+  · exact fun _ _ h ↦ Nat.div_le_div_right (Nat.sub_le_sub_right (Nat.pow_le_pow_right hL h) 1)
 
 end Blocks
 
