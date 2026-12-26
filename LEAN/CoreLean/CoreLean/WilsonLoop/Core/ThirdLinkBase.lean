@@ -4,7 +4,7 @@ public import CoreLean.WilsonLoop.Core.ChainDomains
 public import CoreLean.WilsonLoop.Core.ChainHypotheses
 public import CoreLean.WilsonLoop.Core.ConstraintLocality
 public import CoreLean.WilsonLoop.Core.FieldAverageLinear
-public import CoreLean.WilsonLoop.Core.LabelBackground
+public import CoreLean.WilsonLoop.Core.LabelBackgroundLocality
 public import CoreLean.WilsonLoop.Core.PrincipalConstraintLocality
 public import CoreLean.WilsonLoop.Core.RegularFieldsAntitone
 public import CoreLean.WilsonLoop.Core.StageData
@@ -74,41 +74,9 @@ variable {N : ℕ}
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 
-/-! ### The layer `0` -/
-
-namespace DomainSeq
-
-variable {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} {D : DomainSeq S e he R}
-
-/-- The bonds of the layer `0` as bonds of the fine lattice: those with no end in `Ω₁`. -/
-theorem mem_layerBonds_zero_cast_iff {μ : Fin 4} {x : Site S.size} :
-    (μ, x.cast S.cellNum_zero.symm) ∈ D.layerBonds 0 (Nat.zero_le _) ↔
-      x ∉ D.Ω 1 ∧ x + unit _ μ ∉ D.Ω 1 :=
-  (mem_layerBonds_zero D).trans
-    (and_congr (iff_of_eq (congrArg (· ∉ D.Ω 1) (S.centre_cells_zero_cast x)))
-      (iff_of_eq (congrArg (· ∉ D.Ω 1) (S.centre_cells_zero_cast_add_unit x μ))))
-
-end DomainSeq
-
 namespace Label
 
 variable {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {P : OperationParams}
-
-/-- **`W⁺` has the collar of the width `2 a₁` about `Ω₁`** (Core, `def:density`(i)). -/
-theorem hasCollar_supportPlus (ℓ : Label C n) : ℓ.toDomainSeq.HasCollar ℓ.supportPlus := by
-  intro x y hy hxy
-  rcases Nat.eq_zero_or_pos n with h0 | h1
-  · rw [ℓ.supportPlus_of_ord_eq_zero h0]
-    exact mem_univ x
-  refine ℓ.mem_supportPlus_of_dinf_le (ℓ.Ω_one_subset_support h1 hy) (hxy.trans ?_)
-  have h2 : C.L ^ 1 ≤ C.M := Nat.pow_le_pow_right C.L_pos (by have := C.eM₂_add_two_le; omega)
-  have h3 : 2 ≤ C.L := C.one_lt_L
-  nlinarith
-
-/-- `W⁺` contains the blocks of the averages on its layers. -/
-theorem containsLayerBlocks_supportPlus (ℓ : Label C n) :
-    ℓ.toDomainSeq.ContainsLayerBlocks ℓ.supportPlus :=
-  ℓ.hasCollar_supportPlus.containsLayerBlocks C.two_mul_L_le_mul_pow_eM
 
 namespace AreSmallOld
 
