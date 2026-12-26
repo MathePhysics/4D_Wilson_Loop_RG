@@ -744,6 +744,9 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   -- and at numbers for which its transformation is that of the gauged move
   -- (lem:admissible-explicit(iv)), about a base which is neither critical nor in the axial gauge
   have _ := @exists_hasCriticalExpansion_isMoveSmall
+  -- and the field is the function of def:background-field, for the third field of the chain
+  -- (lem:cut-source)
+  have _ := @exists_hasCriticalExpansion_hasExpansionFixedPoint
   have _ := @DomainSeq.gaugedMove_eq_of_admissible
   have _ := @DomainSeq.MinimiserUniquenessHyp.axialMinimiser_apply_eq_gauge_axialRep
   -- def:background-field: at a critical base the background field is the expansion field
