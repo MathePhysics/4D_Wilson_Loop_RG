@@ -7,7 +7,7 @@ public import CoreLean.WilsonLoop.Core.SecondOrderLocality
 /-!
 # The second-order part of the averages of a level
 
-Core `def:landau-operators`(ii): the averages of the old sequence of a level, as functions of a
+Core `def:landau-operators`(iii): the averages of the old sequence of a level, as functions of a
 `1`-form `A` at a configuration `U`, have the second-order part `𝖢^{(2)}(U)(A₁, A₂)`, a bilinear map
 with values on the bonds of the layer.  This file reads it on the `𝔤`-valued `ℓ²` functions of the
 lattices of the chain, and shows that its value at a bond of the cell `a` depends only on the
@@ -44,7 +44,7 @@ namespace CoreLean
 
 open GaugeGroup GaugeGroup.LieSpace Lattices SequenceIndex
 
-/-- **The real compression of `𝖢^{(2)}`** (Core `def:landau-operators`(ii)): the second-order part
+/-- **The real compression of `𝖢^{(2)}`** (Core `def:landau-operators`(iii)): the second-order part
 of the averages at the configuration of the pair, on `𝔤`-valued `1`-forms, projected onto `𝔤`. -/
 def PairConcrete.Data.secondOrderL2 {N : ℕ} [NeZero N] {G : GaugeGroup N} {S : SeqDom}
     (d : PairConcrete.Data S N) (hG : G.LieInput) :
@@ -67,7 +67,7 @@ local notation "h𝔤" => G.lieInput_of_compactSpace
 
 variable (n m j) in
 /-- **The second-order part `𝖢^{(2)}(V)` of the averages of the old sequence of a level** (Core
-`def:landau-operators`(ii)), read on the bonds of the unit lattice of the level, as the average
+`def:landau-operators`(iii)), read on the bonds of the unit lattice of the level, as the average
 `levelLayerAverageAt`. -/
 def levelSecondOrderAt (hj : j ≤ n) (V : Config N (P.levelSize n m 0)) :
     LieSpace.L2 G.lieInput_of_compactSpace (Fin 4 × Site (P.levelSize n m 0)) →ₗ[ℝ]
@@ -78,7 +78,7 @@ def levelSecondOrderAt (hj : j ≤ n) (V : Config N (P.levelSize n m 0)) :
       (P.levelUnitForm1L2 n m j hj).symm).toLinearMap
 
 /-- The second-order part of the averages in terms of upstream's `𝖢^{(2)}` at the configuration `V`,
-through the two encodings of the layer bonds (Core `def:landau-operators`(ii)). -/
+through the two encodings of the layer bonds (Core `def:landau-operators`(iii)). -/
 theorem levelSecondOrderAt_eq (hj : j ≤ n) (V : Config N (P.levelSize n m 0))
     (A₁ A₂ : LieSpace.L2 G.lieInput_of_compactSpace (Fin 4 × Site (P.levelSize n m 0))) :
     P.levelSecondOrderAt n m j hj V A₁ A₂ =
@@ -93,7 +93,7 @@ theorem levelSecondOrderAt_eq (hj : j ≤ n) (V : Config N (P.levelSize n m 0))
   rw [levelSecondOrderAt, hC]
   rfl
 
-/-- **A row of the second-order part of the averages** (Core `def:landau-operators`(ii)): at the
+/-- **A row of the second-order part of the averages** (Core `def:landau-operators`(iii)): at the
 offset `d` of the cell `a` it is `(2 a_j)⁻¹` times the second derivative at `0` of the
 dimensionless form `B^{(j)}` of `a₀ A` at that offset from the centre of the cell. -/
 theorem levelSecondOrderAt_apply (hj : j ≤ n) (U : Config N (P.levelSize n m 0))
@@ -126,7 +126,7 @@ theorem levelSecondOrderAt_apply (hj : j ≤ n) (U : Config N (P.levelSize n m 0
   rw [← ht₂]
   rfl
 
-/-- **Locality of the second-order part of the averages** (Core `def:landau-operators`(ii),
+/-- **Locality of the second-order part of the averages** (Core `def:landau-operators`(iii),
 `prop:relative-average-order`(i)): its value at a bond of the cell `a` is determined by the
 configuration and the two forms on the box of the radius `radL_j (L^{n+1-j})` around the centre of
 the cell, in the same way on all the tori of the chain larger than the box. -/

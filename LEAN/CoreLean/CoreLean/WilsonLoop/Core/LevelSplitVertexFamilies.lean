@@ -128,18 +128,17 @@ theorem eventually_exists_isVertexFamilyAlong_levelTransverseFormFamily
   filter_upwards [eventually_exists_isVertexFamilyAlong_levelGaugeActionFamily,
     eventually_exists_isVertexFamilyAlong_levelAdjointGaugeActionFamily,
     eventually_exists_isVertexFamilyAlong_levelCovarianceFamily,
-    eventually_exists_isVertexFamilyAlong_levelGhostFamily,
-    eventually_analyticAt_chainLandauConfig] with P hD hDa hS hΓ hA n j hj
+    eventually_exists_isVertexFamilyAlong_levelGhostFamily] with P hD hDa hS hΓ n j hj
   obtain ⟨d, -, hvD⟩ := hD n j hj
   obtain ⟨da, -, hvDa⟩ := hDa n j hj
   obtain ⟨s, hs, hvS⟩ := hS n j hj
   obtain ⟨g, hg, hvΓ⟩ := hΓ n j hj
   have hvSi := hvS.ringInverse_of_isUnit
-    (.of_forall fun m _ ↦ (isUnit_chainConfigFamily_zero_iff (hA n m).1).2
+    (.of_forall fun m _ ↦ isUnit_chainConfigFamily_zero_iff.2
       (isUnit_cosetLevelCovariance_one _ _ hj))
     fun p hp ↦ (hs p hp).isUnit
   have hvΓi := hvΓ.ringInverse_of_isUnit
-    (.of_forall fun m _ ↦ (isUnit_chainConfigFamily_zero_iff (hA n m).1).2
+    (.of_forall fun m _ ↦ isUnit_chainConfigFamily_zero_iff.2
       (isUnit_cosetLevelGhostOperator_one _ _ hj)) hg
   have hv := hvSi.sub (hvSi.comp (U' := 𝔤ᶜ) (hvD.comp (U' := 𝔤ᶜ) (hvΓi.comp (U' := 𝔤ᶜ)
     (hvDa.comp (U' := 𝔤ᶜ) hvSi))))
@@ -314,8 +313,7 @@ theorem eventually_exists_isVertexFamilyAlong_levelSplitProjFamily [ConnectedSpa
           (fun m ↦ bondTranslationRep (P.towerTranslationHom n m j) G.lieInput_of_compactSpace)
           (fun m ↦ bondTranslationRep (P.towerTranslationHom n m j) G.lieInput_of_compactSpace)
           (fun m q ↦ P.levelSplitProjFamily n m q j) s := by
-  filter_upwards [eventually_exists_isVertexFamilyAlong_levelRangeProjFamily,
-    eventually_analyticAt_chainLandauConfig] with P hQ hA n j hj
+  filter_upwards [eventually_exists_isVertexFamilyAlong_levelRangeProjFamily] with P hQ n j hj
   obtain ⟨r, -, hvQ⟩ := hQ n j hj
   have hQ₁ (m : ℕ) (q : Site ((P.chainScales n m).cellNum (n + 1))) :=
     isIntertwiningMap_cosetLevelRangeProj_one (P := P) (m := m) (AddMonoidHom.id _)
@@ -328,7 +326,7 @@ theorem eventually_exists_isVertexFamilyAlong_levelSplitProjFamily [ConnectedSpa
   have hv := (hvT.comp (U' := 𝔤ᶜ) (hvQ.one_sub.comp (U' := 𝔤ᶜ) hvT)).add_const
     (fun m q ↦ hQ₁ m q) (P.isTorusSymbolAlong_blochFibre_extendHom_cosetLevelRangeProj_one n j hj)
   simp only [← levelSplitProjFamily_eq_comp] at hv
-  exact ⟨_, rfl, hv.withSymbolAtOne (g₀ := fun _ ↦ 1) (fun m ↦ (hA n m).1) (by
+  exact ⟨_, rfl, hv.withSymbolAtOne (g₀ := fun _ ↦ 1) (by
     simpa only [RealForm.extendHom_self] using
       P.isTorusSymbolAlong_blochFibre_extend_cosetLevelSplitProj_one n j hj)⟩
 
@@ -350,8 +348,7 @@ theorem eventually_exists_isVertexFamilyAlong_levelSplitFormFamily [ConnectedSpa
           (fun m ↦ bondTranslationRep (P.towerTranslationHom n m j) G.lieInput_of_compactSpace)
           (fun m ↦ bondTranslationRep (P.towerTranslationHom n m j) G.lieInput_of_compactSpace)
           (fun m q ↦ P.levelSplitFormFamily n m q j) s := by
-  filter_upwards [eventually_exists_isVertexFamilyAlong_levelTransverseFormFamily,
-    eventually_analyticAt_chainLandauConfig] with P hΔ hA n j hj
+  filter_upwards [eventually_exists_isVertexFamilyAlong_levelTransverseFormFamily] with P hΔ n j hj
   obtain ⟨t, hvΔ⟩ := hΔ n j hj
   obtain ⟨f, hf, hfu⟩ := P.exists_isTorusSymbolAlong_cosetLevelSplitForm_one n j hj
   have hQ₁ (m : ℕ) (q : Site ((P.chainScales n m).cellNum (n + 1))) :=
@@ -365,7 +362,7 @@ theorem eventually_exists_isVertexFamilyAlong_levelSplitFormFamily [ConnectedSpa
   have hv := (hvT.comp (U' := 𝔤ᶜ) (hvΔ.comp (U' := 𝔤ᶜ) hvT)).add_const
     (fun m q ↦ hQ₁ m q) (P.isTorusSymbolAlong_blochFibre_extendHom_cosetLevelRangeProj_one n j hj)
   simp only [← levelSplitFormFamily_eq_comp] at hv
-  exact ⟨_, hfu, hv.withSymbolAtOne (g₀ := f) (fun m ↦ (hA n m).1) (by
+  exact ⟨_, hfu, hv.withSymbolAtOne (g₀ := f) (by
     simpa only [RealForm.extendHom_self] using hf)⟩
 
 end ZeroCouplingSetting

@@ -53,8 +53,9 @@ fine lattice is the translation by `towerCentreHom 0 a` of the configuration rea
 
 At the configuration in the Landau gauge near `0` their users combine these with
 `eventually_levelLandauConfig_adField` (it is covariant under the constant gauge transformations,
-`Core/LevelLandauConfigAd.lean`) and `eventually_stepTransportsGood_levelLandauConfig` (the steps
-of the levels read means, `Core/LevelLandauConfigMeans.lean`).
+`Core/LevelLandauConfigAd.lean`) and
+`ZeroCouplingSetting.eventually_stepTransportsGood_levelLandauConfig` (the steps of the levels read
+means, `Core/LevelLandauConfigMeans.lean`).
 
 ## References
 

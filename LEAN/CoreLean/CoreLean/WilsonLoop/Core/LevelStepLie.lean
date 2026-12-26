@@ -37,13 +37,13 @@ at the configuration `U(B)` in the Landau gauge for `B` near `0`, whose averages
   `L^{2j} Q_j(U)`** when the averaged configurations `M^i(U)`, `i < j`, are such configurations.
 * `CoreLean.WilsonLoop.ZeroCouplingSetting.exists_pos_seqComp_chainLevelStep`: the same at the
   levels of the chain, for a configuration `U` with values in `G`.
-* `CoreLean.WilsonLoop.eventually_tendsto_Mpow_chainLandauConfig`: the averaged configurations of
-  `U(B)` tend to `1` as `B → 0`;
-  `CoreLean.WilsonLoop.eventually_hs_plaq_Mpow_chainLandauConfig_sub_one_le`: so do their
-  plaquettes.
-* `CoreLean.WilsonLoop.eventually_seqComp_chainLevelStep_chainLandauConfig`: **at `U(B)`, for `B`
-  near `0`, `Q̃_{j-1} ⋯ Q̃_0` is the compression of `L^{2j} Q_j(U(B))`**, the hypothesis of
-  `seqComp_levelStep` discharged at the configuration of Step 1 of `S-prop:one-loop-window`.
+* `CoreLean.WilsonLoop.ZeroCouplingSetting.tendsto_Mpow_chainLandauConfig`: the averaged
+  configurations of `U(B)` tend to `1` as `B → 0`;
+  `eventually_hs_plaq_Mpow_chainLandauConfig_sub_one_le`: so do their plaquettes.
+* `CoreLean.WilsonLoop.ZeroCouplingSetting.eventually_seqComp_chainLevelStep_chainLandauConfig`:
+  **at `U(B)`, for `B` near `0`, `Q̃_{j-1} ⋯ Q̃_0` is the compression of `L^{2j} Q_j(U(B))`**, the
+  hypothesis of `seqComp_levelStep` discharged at the configuration of Step 1 of
+  `S-prop:one-loop-window`.
 
 ## Implementation notes
 
@@ -133,6 +133,19 @@ theorem exists_pos_seqComp_levelStep [NeZero N] {G : GaugeGroup N} (hG : G.LieIn
   exact ⟨c, hc, fun m k inN log U j hU ↦ seqComp_levelStep hG h m k inN log U fun i hi ↦
     hQ _ (hU i hi).1 (hU i hi).2.1 (hU i hi).2.2⟩
 
+/-- **The plaquettes of the configurations near `1` are near `1`**: they are continuous functions
+of the configuration, on the finitely many plaquettes of the torus. -/
+theorem eventually_hs_plaq_sub_one_le_nhds_one {n : ℕ} [NeZero n] {c : ℝ} (hc : 0 < c) :
+    ∀ᶠ V in 𝓝 (1 : Config N n), ∀ μ ν z, hs (((plaq V μ ν z : GLN) : Mat) - 1) ≤ c := by
+  have hcont : ∀ μ ν z, Continuous fun V : Config N n ↦
+      hs (((plaq V μ ν z : GLN) : Mat) - 1) := fun μ ν z ↦
+    continuous_hs.comp ((Units.continuous_val.comp (RetainedUnit.continuous_hol _)).sub
+      continuous_const)
+  exact eventually_all.2 fun μ ↦ eventually_all.2 fun ν ↦ eventually_all.2 fun z ↦
+    ((hcont μ ν z).continuousAt.eventually (gt_mem_nhds (by
+      simpa only [plaq_one, Units.val_one, sub_self, CoreLean.SupportCont.hs_zero] using hc))).mono
+        fun _ ↦ le_of_lt
+
 namespace ZeroCouplingSetting
 
 variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {L : ℕ}
@@ -168,27 +181,23 @@ theorem exists_pos_seqComp_chainLevelStep :
       (P.chainScales n m).four_mul_blockRadius_add_four_le_nn (show i < n + 1 by omega),
       hplaq i hi⟩
 
-end ZeroCouplingSetting
-
 /-! ### The averaged configurations of `U(B)` are near `1` -/
 
-variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {L : ℕ}
+variable (P : ZeroCouplingSetting G L) (n m : ℕ)
 
 open SequenceIndex RetainedVariational in
 /-- **The averaged configurations of `U(B)` tend to `1` as `B → 0`** (the paragraph before
 Supplement `S-lem:top-taylor`: `U(τ) = e^{ia₀𝓗_k(τB)}` with `𝓗_k` holomorphic and `𝓗_k(0) = 0`;
-Core `lem:average-domain`(ii)): in the regime, on every torus of the chain for the step `n + 1`
+Core `lem:average-domain`(ii)): on every torus of the chain for the step `n + 1`
 and at every level `i ≤ n + 1`, the averaged configuration `M^i(U(B))` tends to `1` as the real
 field `B` of `T^{(n+1)}` tends to `0`.  The Landau-gauge field of the rows is holomorphic at `0`
 with the value `0` (`backgroundField_zero`), so `M^i` of the configuration of the rows
 `Y` is holomorphic at `Y = 0`, where it is `1` (`MultiscaleAverages.analyticAt_Mpow_inBall_apply`,
 `Mpow_inBall_one`), and the rows of `B` tend to `0` with `B`. -/
-theorem eventually_tendsto_Mpow_chainLandauConfig :
-    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ, ∀ i ≤ n + 1,
-      Tendsto (fun B ↦ Mpow (P.chainScales n m).blockRadius (P.chainScales n m).mT
-        (P.chainScales n m).k (Average.InBall P.r) Average.logU
-          (P.towerConfig n m (P.chainLandauConfig n m B)) i) (𝓝 0) (𝓝 1) := by
-  refine .of_forall fun P n m i hi ↦ ?_
+theorem tendsto_Mpow_chainLandauConfig (i : ℕ) (hi : i ≤ n + 1) :
+    Tendsto (fun B ↦ Mpow (P.chainScales n m).blockRadius (P.chainScales n m).mT
+      (P.chainScales n m).k (Average.InBall P.r) Average.logU
+        (P.towerConfig n m (P.chainLandauConfig n m B)) i) (𝓝 0) (𝓝 1) := by
   set D := P.chainTorus n m
   -- the averaged configuration of the configuration in the Landau gauge of the rows `Y`
   let W : (LBond D.toSeqDom → Mat) → Config N (P.levelSize n m 0) := fun Y ↦
@@ -212,59 +221,45 @@ theorem eventually_tendsto_Mpow_chainLandauConfig :
   have h := (hM σ w).tendsto.comp ht
   rwa [hM1] at h
 
-omit [NeZero N] in
-/-- **The plaquettes of the configurations near `1` are near `1`**: they are continuous functions
-of the configuration, on the finitely many plaquettes of the torus. -/
-theorem eventually_hs_plaq_sub_one_le_nhds_one {n : ℕ} [NeZero n] {c : ℝ} (hc : 0 < c) :
-    ∀ᶠ V in 𝓝 (1 : Config N n), ∀ μ ν z, hs (((plaq V μ ν z : GLN) : Mat) - 1) ≤ c := by
-  have hcont : ∀ μ ν z, Continuous fun V : Config N n ↦
-      hs (((plaq V μ ν z : GLN) : Mat) - 1) := fun μ ν z ↦
-    continuous_hs.comp ((Units.continuous_val.comp (RetainedUnit.continuous_hol _)).sub
-      continuous_const)
-  exact eventually_all.2 fun μ ↦ eventually_all.2 fun ν ↦ eventually_all.2 fun z ↦
-    ((hcont μ ν z).continuousAt.eventually (gt_mem_nhds (by
-      simpa only [plaq_one, Units.val_one, sub_self, CoreLean.SupportCont.hs_zero] using hc))).mono
-        fun _ ↦ le_of_lt
-
 open SequenceIndex RetainedVariational in
 /-- **The plaquettes of the averaged configurations of `U(B)` tend to `1` as `B → 0`** (the
-paragraph before Supplement `S-lem:top-taylor`; Core `lem:average-domain`(ii)): in the regime, on
+paragraph before Supplement `S-lem:top-taylor`; Core `lem:average-domain`(ii)): on
 every torus of the chain for the step `n + 1`, for every level `i ≤ n + 1` and every `c > 0`, the
 plaquettes of the averaged configuration `M^i(U(B))` are within `c` of `1` for the real fields
 `B` of `T^{(n+1)}` near `0`: the averaged configurations tend to `1`
-(`eventually_tendsto_Mpow_chainLandauConfig`) and the plaquettes are continuous in the
+(`tendsto_Mpow_chainLandauConfig`) and the plaquettes are continuous in the
 configuration (`eventually_hs_plaq_sub_one_le_nhds_one`). -/
-theorem eventually_hs_plaq_Mpow_chainLandauConfig_sub_one_le :
-    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ, ∀ i ≤ n + 1, ∀ c > (0 : ℝ),
-      ∀ᶠ B in 𝓝 0, ∀ μ ν z, hs (((plaq (Mpow (P.chainScales n m).blockRadius
-        (P.chainScales n m).mT (P.chainScales n m).k (Average.InBall P.r) Average.logU
-          (P.towerConfig n m (P.chainLandauConfig n m B)) i) μ ν z : GLN) : Mat) - 1) ≤ c := by
-  filter_upwards [eventually_tendsto_Mpow_chainLandauConfig] with P hM n m i hi c hc
-  exact (hM n m i hi).eventually (eventually_hs_plaq_sub_one_le_nhds_one hc)
+theorem eventually_hs_plaq_Mpow_chainLandauConfig_sub_one_le (i : ℕ) (hi : i ≤ n + 1) {c : ℝ}
+    (hc : 0 < c) :
+    ∀ᶠ B in 𝓝 0, ∀ μ ν z, hs (((plaq (Mpow (P.chainScales n m).blockRadius
+      (P.chainScales n m).mT (P.chainScales n m).k (Average.InBall P.r) Average.logU
+        (P.towerConfig n m (P.chainLandauConfig n m B)) i) μ ν z : GLN) : Mat) - 1) ≤ c :=
+  (P.tendsto_Mpow_chainLandauConfig n m i hi).eventually
+    (eventually_hs_plaq_sub_one_le_nhds_one hc)
 
 /-- **The composite of the steps of the levels at `U(B)` is the compression of `L^{2j} Q_j(U(B))`,
 for `B` near `0`** (Core `eq:composite-linear-part`, Supplement `S-sec:symbols`, "The operators", at
-the configuration `U(τ)` of Step 1 of `S-prop:one-loop-window`): in the regime, on every torus of
-the chain, for the real fields `B` of `T^{(n+1)}` near `0`, the
-composite `Q̃_{j-1} ⋯ Q̃_0` of the steps of the levels at `U(B)` is the compression of
-`L^{2j} Q_j(U(B))`, `j ≤ n + 1`: `U(B)` has its values in `G`
+the configuration `U(τ)` of Step 1 of `S-prop:one-loop-window`): on every torus of the
+chain, for the real fields `B` of `T^{(n+1)}` near `0`, the composite `Q̃_{j-1} ⋯ Q̃_0` of
+the steps of the levels at `U(B)` is the compression of `L^{2j} Q_j(U(B))`, `j ≤ n + 1`: `U(B)` has
+its values in `G`
 (`eventually_isGField_levelLandauConfig`) and the plaquettes of its averages are near `1`
 (`eventually_hs_plaq_Mpow_chainLandauConfig_sub_one_le`), so that the steps preserve the
-`𝔤`-valued forms (`ZeroCouplingSetting.exists_pos_seqComp_chainLevelStep`). -/
+`𝔤`-valued forms (`exists_pos_seqComp_chainLevelStep`). -/
 theorem eventually_seqComp_chainLevelStep_chainLandauConfig :
-    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-      ∀ᶠ B in 𝓝 0, ∀ j ≤ n + 1, seqComp (P.chainLevelStep n m (P.chainLandauConfig n m B)) j =
-        LieSpace.compressForm1L2 G.lieInput_of_compactSpace
-          ((((2 * (P.chainScales n m).blockRadius + 1 : ℕ) : ℂ) ^ (2 * j) •
-            Qcomp (P.chainScales n m).blockRadius (P.chainScales n m).mT (P.chainScales n m).k
-              (Average.InBall P.r) Average.logU
-                (P.towerConfig n m (P.chainLandauConfig n m B)) j).restrictScalars ℝ) := by
-  obtain ⟨c, hc, hseq⟩ := ZeroCouplingSetting.exists_pos_seqComp_chainLevelStep (G := G) (L := L)
-  filter_upwards [eventually_hs_plaq_Mpow_chainLandauConfig_sub_one_le] with P hplaq n m
+    ∀ᶠ B in 𝓝 0, ∀ j ≤ n + 1, seqComp (P.chainLevelStep n m (P.chainLandauConfig n m B)) j =
+      LieSpace.compressForm1L2 G.lieInput_of_compactSpace
+        ((((2 * (P.chainScales n m).blockRadius + 1 : ℕ) : ℂ) ^ (2 * j) •
+          Qcomp (P.chainScales n m).blockRadius (P.chainScales n m).mT (P.chainScales n m).k
+            (Average.InBall P.r) Average.logU
+              (P.towerConfig n m (P.chainLandauConfig n m B)) j).restrictScalars ℝ) := by
+  obtain ⟨c, hc, hseq⟩ := exists_pos_seqComp_chainLevelStep (G := G) (L := L)
   filter_upwards [P.eventually_isGField_levelLandauConfig n m n le_rfl,
     eventually_all.2 fun i : Fin (n + 1) ↦
-    hplaq n m i (by omega) c hc] with B hGB hB j hj
+      P.eventually_hs_plaq_Mpow_chainLandauConfig_sub_one_le n m i (by omega) hc] with B hGB hB j hj
   exact hseq P n m _ hGB j hj fun i hi ↦ hB ⟨i, by omega⟩
+
+end ZeroCouplingSetting
 
 end WilsonLoop
 

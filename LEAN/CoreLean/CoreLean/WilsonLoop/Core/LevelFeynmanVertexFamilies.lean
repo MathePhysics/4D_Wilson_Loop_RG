@@ -189,7 +189,7 @@ The proof is the chain rule for the symbols of the vertices
 (`hasVertexSymbolsAlong_chainConfigFamily`,
 `HasBlochVertexSymbolsAlong.hasVertexSymbolsAlong_comp`): near `B = 0` on the large tori,
 `𝐇(U(B)) = G(Φ(B))` for the logarithm `Φ(B)` of `U(B)`
-(`eventually_towerConfig_chainLandauConfig_eq_expField`) and the bond-local stencil
+(`eventually_nhds_towerConfig_chainLandauConfig_eq_expField`) and the bond-local stencil
 `G(z) = 𝐇(e^{iz})` (`Core/HessianBondStencil.lean`), whose vertices at the Bloch waves of the top
 lattice have symbols (`hasStencilBlochVertexSymbolsAlong_bareLevelHessianFamily`), and the Taylor
 coefficients of `Φ` have symbols (`eventually_exists_hasTaylorSymbolsAlong_chainLogField`; the
@@ -202,13 +202,11 @@ theorem eventually_exists_hasVertexSymbolsAlong_chainHessianFamily [ConnectedSpa
         (fun m ↦ cellForm (Fin 4 × Site (P.levelSize n m 0)))
         (fun m ↦ cellForm (Fin 4 × Site (P.levelSize n m 0)))
         (fun m _ ↦ P.chainHessianFamily n m) s₁ s₁' s₂ := by
-  filter_upwards [eventually_exists_hasTaylorSymbolsAlong_chainLogField,
-    eventually_towerConfig_chainLandauConfig_eq_expField, eventually_analyticAt_chainLandauConfig]
-    with P hT hid han n
+  filter_upwards [eventually_exists_hasTaylorSymbolsAlong_chainLogField] with P hT n
   obtain ⟨φ₁, φ₁', φ₂, hT⟩ := hT n
-  exact ⟨_, _, _, P.hasVertexSymbolsAlong_chainConfigFamily hT (hid n) (fun m ↦ (han n m).1)
-    (fun m ↦ (han n m).2)
-    (P.hasStencilBlochVertexSymbolsAlong_bareLevelHessianFamily n 0 (Nat.zero_le _))
+  exact ⟨_, _, _, P.hasVertexSymbolsAlong_chainConfigFamily hT
+    (P.hasStencilBlochVertexSymbolsAlong_bareLevelHessianFamily n 0
+      (Nat.zero_le _)).hasBlochVertexSymbolsAlong
     fun _ ↦ contDiffAt_bareLevelHessianFamily _ _⟩
 
 /-! ### The vertex families -/
@@ -231,19 +229,18 @@ theorem eventually_exists_isVertexFamilyAlong_chainHessianFamily [ConnectedSpace
           (fun m ↦ bondTranslationRep (P.towerTranslationHom n m 0) G.lieInput_of_compactSpace)
           (fun m _ ↦ P.chainHessianFamily n m) s := by
   filter_upwards [eventually_chainLandauConfig_translation,
-    eventually_exists_hasVertexSymbolsAlong_chainHessianFamily,
-    eventually_analyticAt_chainLandauConfig] with P hτ hvert hA n
+    eventually_exists_hasVertexSymbolsAlong_chainHessianFamily] with P hτ hvert n
   obtain ⟨s₁, s₁', s₂, hv⟩ := hvert n
   obtain ⟨S, κ, hS, hκ⟩ := P.exists_hasLimitKernel_levelHessian_one n
   have hf₀ := (hκ.hasFibreSymbol (P.tendsto_chainScales_cellNum n (n + 1)) hS).isTorusSymbolAlong
     (fun ℓ hℓ p ↦ kernelSymbol_add_of_mem_cubicLattice S κ p hℓ)
     (continuous_kernelSymbol S κ).continuousOn
-  exact ⟨⟨kernelSymbol S κ, s₁, s₁', s₂⟩, .of_chainConfigFamily (hτ n) (fun m ↦ (hA n m).1)
+  exact ⟨⟨kernelSymbol S κ, s₁, s₁', s₂⟩, .of_chainConfigFamily (hτ n)
     (fun _ ↦ isComplexification_bondTranslationRep _ _)
     (fun _ ↦ isComplexification_bondTranslationRep _ _)
     (fun _ _ ↦ (isTranslationCovariant_levelHessian G.lieInput_of_compactSpace _).comp_towerConfig
       (AddMonoidHom.id _))
-    (fun m _ ↦ analyticAt_levelHessian_apply _ (P.analyticAt_towerConfig_apply (hA n m).2))
+    (fun m _ ↦ analyticAt_levelHessian_apply _ (P.analyticAt_towerConfig_chainLandauConfig n m))
     (hf₀.congr (fun m _ _ ↦ by rw [RealForm.extendHom_self, towerConfig, Config.cast_one])
       fun _ _ ↦ rfl) hv⟩
 
@@ -268,18 +265,17 @@ theorem eventually_exists_isVertexFamilyAlong_levelRangeProjFamily [ConnectedSpa
           (fun m q ↦ P.levelRangeProjFamily n m q j) s := by
   filter_upwards [eventually_exists_isVertexFamilyAlong_levelGaugeActionFamily,
     eventually_exists_isVertexFamilyAlong_levelAdjointGaugeActionFamily,
-    eventually_exists_isVertexFamilyAlong_levelLaplacianFamily,
-    eventually_analyticAt_chainLandauConfig] with P hD hDa hΓ hA n j hj
+    eventually_exists_isVertexFamilyAlong_levelLaplacianFamily] with P hD hDa hΓ n j hj
   obtain ⟨d, -, hvD⟩ := hD n j hj
   obtain ⟨da, -, hvDa⟩ := hDa n j hj
   obtain ⟨g, hg, hvΓ⟩ := hΓ n j hj
   have hvΓi := hvΓ.ringInverse_of_isUnit
-    (.of_forall fun m _ ↦ (isUnit_chainConfigFamily_zero_iff (hA n m).1).2
+    (.of_forall fun m _ ↦ isUnit_chainConfigFamily_zero_iff.2
       (isUnit_cosetLevelLaplacian_one _ _ hj))
     fun p hp ↦ hg ▸ P.isUnit_levelLaplacianSymbol n j hp
   have hv := hvD.comp (U' := 𝔤ᶜ) (hvΓi.comp (U' := 𝔤ᶜ) hvDa)
   simp only [← levelRangeProjFamily_eq_comp] at hv
-  exact ⟨_, rfl, hv.withSymbolAtOne (g₀ := P.levelRangeProjSymbol n j) (fun m ↦ (hA n m).1) (by
+  exact ⟨_, rfl, hv.withSymbolAtOne (g₀ := P.levelRangeProjSymbol n j) (by
     simpa only [RealForm.extendHom_self] using
       P.isTorusSymbolAlong_blochFibre_extend_cosetLevelRangeProj_one n j hj)⟩
 
@@ -309,8 +305,7 @@ theorem eventually_exists_isVertexFamilyAlong_chainCosetFeynmanFamily [Connected
   filter_upwards [eventually_exists_isVertexFamilyAlong_chainHessianFamily,
     eventually_exists_isVertexFamilyAlong_levelRangeProjFamily,
     eventually_exists_isVertexFamilyAlong_levelGaugeActionFamily,
-    eventually_exists_isVertexFamilyAlong_levelAdjointGaugeActionFamily,
-    eventually_analyticAt_chainLandauConfig] with P hH hR hD hDa hA n
+    eventually_exists_isVertexFamilyAlong_levelAdjointGaugeActionFamily] with P hH hR hD hDa n
   obtain ⟨h, hvH⟩ := hH n
   obtain ⟨r, -, hvR⟩ := hR n 0 (Nat.zero_le _)
   obtain ⟨d, -, hvD⟩ := hD n 0 (Nat.zero_le _)
@@ -319,7 +314,7 @@ theorem eventually_exists_isVertexFamilyAlong_chainCosetFeynmanFamily [Connected
   have hv := ((hvT.comp (U' := 𝔤ᶜ) (hvH.comp (U' := 𝔤ᶜ) hvT)).add
     (hvD.comp (U' := 𝔤ᶜ) hvDa)).add_realBlochProj
   simp only [← chainCosetFeynmanFamily_eq_comp] at hv
-  exact ⟨_, rfl, hv.withSymbolAtOne (g₀ := P.levelFeynmanSymbol n) (fun m ↦ (hA n m).1) (by
+  exact ⟨_, rfl, hv.withSymbolAtOne (g₀ := P.levelFeynmanSymbol n) (by
     simpa only [RealForm.extendHom_self] using
       P.isTorusSymbolAlong_blochFibre_extend_chainCosetFeynmanOperator_one n)⟩
 

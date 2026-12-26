@@ -387,12 +387,11 @@ theorem windowLevelCurrentTerm_comp_adField [ConnectedSpace G.carrier] :
         P.windowLevelCurrentTerm n m q j hj ∘ adField G.lieInput_of_compactSpace _ w =ᶠ[𝓝 0]
           P.windowLevelCurrentTerm n m q j hj := by
   filter_upwards [eventually_levelLandauConfig_adField,
-    eventually_isRealRegime_levelUnitData_levelLandauConfig,
-    eventually_stepTransportsGood_levelLandauConfig] with P hA hR hS n m q j hj w
+    eventually_isRealRegime_levelUnitData_levelLandauConfig] with P hA hR n m q j hj w
   have hk := (kerAverage (LieSpace G.lieInput_of_compactSpace) (P.levelTranslationHom n m j)
     (planeWave q)).continuous.tendsto' 0 0 (map_zero _)
   filter_upwards [hk.eventually (hA n m j hj w), hk.eventually (hR n m j hj),
-    hk.eventually (hS n m j hj)] with B hB hRB hSB
+    hk.eventually (P.eventually_stepTransportsGood_levelLandauConfig n m j hj)] with B hB hRB hSB
   rw [Function.comp_apply, windowLevelCurrentTerm, windowLevelCurrentTerm, kerAverage_adField, hB]
   exact Finset.sum_congr rfl fun O _ ↦ P.levelBlochCurrentTerm_gauge_const _ _ _ hj w hSB O
     (P.levelBlochLogNormalisation_gauge_const hj _ _ w hRB.hasMeanTransports O)

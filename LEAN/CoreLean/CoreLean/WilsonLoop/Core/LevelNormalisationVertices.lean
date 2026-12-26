@@ -460,16 +460,12 @@ theorem eventually_exists_hasVertexSymbolsAlong_levelCentralOperator [ConnectedS
         (fun m ↦ cellForm (P.levelSets n m j j.is_le).coarse)
         (fun m ↦ cellForm (P.levelSets n m j j.is_le).coarse)
         (fun m _ ↦ P.levelCentralOperator n m j) s₁ s₁' s₂ := by
-  filter_upwards [eventually_exists_hasTaylorSymbolsAlong_chainLevelLogField,
-    eventually_chainLevelConfig_eq_expField, eventually_analyticAt_chainLandauConfig]
-    with P hT hid han n j
+  filter_upwards [eventually_exists_hasTaylorSymbolsAlong_chainLevelLogField] with P hT n j
   obtain ⟨φ₁, φ₁', φ₂, hT⟩ := hT n j (j.is_le.trans n.le_succ)
   obtain ⟨g₁, g₁', g₁₀, g₂, hS⟩ :=
     P.exists_hasBlochVertexSymbolsAlong_bareLevelCentralMap n j j.is_le
   simp only [levelCentralOperator_eq_configFamily]
-  exact ⟨_, _, _, P.hasVertexSymbolsAlong_chainLevelConfigFamily _ hT
-    (.of_forall fun m ↦ hid n m j (j.is_le.trans n.le_succ)) (fun m ↦ (han n m).1)
-    (fun m ↦ (han n m).2) hS
+  exact ⟨_, _, _, P.hasVertexSymbolsAlong_chainLevelConfigFamily _ hT hS
     fun m ↦ (P.analyticAt_bareMapFamily_levelCentralMapAt n m j j.is_le).contDiffAt⟩
 
 /-- **The vertices of the form `Γ` of a step have symbols along the chain** (Supplement
@@ -480,7 +476,7 @@ on the cells of `T^{(n+1)}` (`levelStarChart`) which are, on the tori of the cha
 functions of the momenta alone, periodic and continuous off their singular points
 (`HasVertexSymbolsAlong`).  `Γ(U(B))` is the bare form `G(z) = Γ(e^{iz})` at the logarithm
 `z = Φ(B)` of `U(B)` (`levelGammaOperator_eq_configFamily`,
-`eventually_towerConfig_chainLandauConfig_eq_expField`), analytic at `0`
+`eventually_nhds_towerConfig_chainLandauConfig_eq_expField`), analytic at `0`
 (`analyticAt_bareMapFamily_levelGammaAt`), so the chain rule
 (`HasBlochVertexSymbolsAlong.hasVertexSymbolsAlong_comp`) gives the symbols from those of the
 Taylor coefficients of `Φ` (`eventually_exists_hasTaylorSymbolsAlong_chainLogField`) and of the
@@ -493,15 +489,14 @@ theorem eventually_exists_hasVertexSymbolsAlong_levelGammaOperator [ConnectedSpa
         (fun m ↦ cellForm (P.levelSets n m j j.is_le).starBonds)
         (fun m _ ↦ P.levelGammaOperator n m j) s₁ s₁' s₂ := by
   filter_upwards [eventually_exists_hasTaylorSymbolsAlong_chainLogField,
-    eventually_towerConfig_chainLandauConfig_eq_expField, eventually_analyticAt_chainLogField,
-    eventually_chainLogField_zero, eventually_exists_hasBlochVertexSymbolsAlong_bareLevelGamma]
-    with P hT hid han h0 hS n j
+    eventually_exists_hasBlochVertexSymbolsAlong_bareLevelGamma] with P hT hS n j
   obtain ⟨φ₁, φ₁', φ₂, hT⟩ := hT n
   obtain ⟨g₁, g₁', g₁₀, g₂, hS⟩ := hS n j
   refine ⟨_, _, _, hS.hasVertexSymbolsAlong_comp hT ?_ ?_
-    (Eventually.of_forall fun m ↦ (han n m).contDiffAt) (Eventually.of_forall (h0 n))⟩
-  · filter_upwards [hid n] with m hm _
-    filter_upwards [hm] with B hB
+    (Eventually.of_forall fun m ↦ (P.analyticAt_chainLogField n m).contDiffAt)
+    (Eventually.of_forall (P.chainLogField_zero n))⟩
+  · refine .of_forall fun m _ ↦ ?_
+    filter_upwards [P.eventually_nhds_towerConfig_chainLandauConfig_eq_expField n m] with B hB
     rw [levelGammaOperator_eq_configFamily, configFamily, hB]
     rfl
   · exact .of_forall fun m _ ↦ (P.analyticAt_bareMapFamily_levelGammaAt n m j j.is_le).contDiffAt

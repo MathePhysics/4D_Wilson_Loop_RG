@@ -132,10 +132,11 @@ theorem chainLevelConfig_one {n m j : ℕ} (hj : j ≤ n + 1) :
     P.chainLevelConfig n m 1 j = 1 := by
   rw [chainLevelConfig, towerConfig, Config.cast_one, Mpow_inBall_one (P.le_chainScales_k m hj)]
 
-/-- **`Φ_j(0) = 0`**, where `U(0) = 1` (`chainLevelConfig_one`, `configLog_one`). -/
-theorem chainLevelLogField_zero {n m j : ℕ} (hj : j ≤ n + 1) (h1 : P.chainLandauConfig n m 0 = 1) :
+/-- **`Φ_j(0) = 0`**, as `U(0) = 1` (`chainLandauConfig_zero`, `chainLevelConfig_one`,
+`configLog_one`). -/
+theorem chainLevelLogField_zero {n m j : ℕ} (hj : j ≤ n + 1) :
     P.chainLevelLogField n m j 0 = 0 := by
-  rw [chainLevelLogField, h1, P.chainLevelConfig_one hj, configLog_one]
+  rw [chainLevelLogField, P.chainLandauConfig_zero, P.chainLevelConfig_one hj, configLog_one]
 
 /-- **`M^j(U(B))` is real analytic at `0`** where `U(B)` is, with `U(0) = 1` (Core
 `lem:average-domain`(ii); `analyticAt_Mpow_inBall_apply_of_eq_one`). -/
@@ -164,23 +165,22 @@ theorem analyticAt_chainLevelLogField {n m j : ℕ} (hj : j ≤ n + 1)
     (by rw [h1, P.chainLevelConfig_one hj])
 
 /-- **`M^j(U(B)) = e^{iΦ_j(B)}` near `B = 0`** (Supplement `S-prop:top-level` (d), the logarithm
-of `V = M^k(U(τ))`): in the regime, for every step `n + 1`, on every torus of the chain and at every
+of `V = M^k(U(τ))`): for every step `n + 1`, on every torus of the chain and at every
 level `j ≤ n + 1`, near `B = 0` the averaged configuration has its values in
 `G` (`eventually_isGField_chainLandauConfig`, `isGField_Mpow_inBall`) near `1`
-(`eventually_tendsto_Mpow_chainLandauConfig`), where the logarithm inverts the exponential chart
+(`tendsto_Mpow_chainLandauConfig`), where the logarithm inverts the exponential chart
 (`toConfig_expField_configLog`). -/
-theorem eventually_chainLevelConfig_eq_expField :
-    ∀ᶠ P in regime G L, ∀ n m j : ℕ, j ≤ n + 1 → ∀ᶠ B in 𝓝 0,
-      P.chainLevelConfig n m (P.chainLandauConfig n m B) j =
-        (expField G.lieInput_of_compactSpace 1 (P.chainLevelLogField n m j B)).toConfig := by
+theorem eventually_chainLevelConfig_eq_expField (n m j : ℕ) (hj : j ≤ n + 1) :
+    ∀ᶠ B in 𝓝 0, P.chainLevelConfig n m (P.chainLandauConfig n m B) j =
+      (expField G.lieInput_of_compactSpace 1 (P.chainLevelLogField n m j B)).toConfig := by
   obtain ⟨r, hr⟩ := G.exists_isLogRadius
-  filter_upwards [eventually_tendsto_Mpow_chainLandauConfig] with P hM n m j hj
   have hnear : ∀ᶠ B in 𝓝 0, ∀ μ x,
       ‖((P.chainLevelConfig n m (P.chainLandauConfig n m B) j μ x : GLN) : Mat) - 1‖ ≤ r := by
     refine eventually_all.2 fun μ ↦ eventually_all.2 fun x ↦ ?_
     have hc : Continuous fun V : Config N (P.levelSize n m j) ↦ ((V μ x : GLN) : Mat) :=
       Units.continuous_val.comp ((continuous_apply x).comp (continuous_apply μ))
-    have h := (((hc.tendsto 1).comp (hM n m j hj)).sub_const (1 : Mat)).norm
+    have h := (((hc.tendsto 1).comp (P.tendsto_Mpow_chainLandauConfig n m j hj)).sub_const
+      (1 : Mat)).norm
     simp only [Function.comp_def, Pi.one_apply, Units.val_one, sub_self, norm_zero] at h
     exact h.eventually (Iic_mem_nhds hr.pos)
   filter_upwards [P.eventually_isGField_chainLandauConfig n m, hnear] with B hBG hBr
@@ -217,9 +217,9 @@ theorem eventually_isEquivariantNear_chainLevelLogField [ConnectedSpace G.carrie
 /-- **The vertices of a family of the lattice of the level `j` along `M^j(U(B))` have symbols**
 (Supplement `S-sec:symbols`, "Symbols", `S-eq:vertex-symbols`, `S-lem:top-taylor`,
 `S-prop:top-level` (d)): if the Taylor coefficients of `Φ_j` have symbols,
-`M^j(U(B)) = e^{iΦ_j(B)}` near `0` on the large tori, `U(0) = 1` and `U(B)` is real analytic at `0`,
-then for every family `A` of maps of the configurations of `T^{(j)}` whose bare family
-`z ↦ A(e^{iz})` is of class `C²` at `0` and has symbols at the Bloch waves of the top lattice
+then, as `M^j(U(B)) = e^{iΦ_j(B)}` near `0` (`eventually_chainLevelConfig_eq_expField`), for every
+family `A` of maps of the configurations of `T^{(j)}` whose bare family `z ↦ A(e^{iz})` is of
+class `C²` at `0` and has symbols at the Bloch waves of the top lattice
 (`HasBlochVertexSymbolsAlong`), the vertices of `B ↦ A(M^j(U(B))) = A(e^{iΦ_j(B)})` have the
 symbols of the chain rule (`HasBlochVertexSymbolsAlong.hasVertexSymbolsAlong_comp`).  At the level
 `0` this is `hasVertexSymbolsAlong_chainConfigFamily`. -/
@@ -232,10 +232,6 @@ theorem hasVertexSymbolsAlong_chainLevelConfigFamily {n j : ℕ} (hj : j ≤ n +
       (fun m ↦ RealForm.pi fun _ : Fin 4 × Site (P.levelSize n m j) ↦
             LieSpace.realForm G.lieInput_of_compactSpace) (fun m ↦ P.chainLevelLogField n m j)
       φ₁ φ₁' φ₂)
-    (hid : ∀ᶠ m in atTop, ∀ᶠ B in 𝓝 0, P.chainLevelConfig n m (P.chainLandauConfig n m B) j =
-      (expField G.lieInput_of_compactSpace 1 (P.chainLevelLogField n m j B)).toConfig)
-    (h1 : ∀ m, P.chainLandauConfig n m 0 = 1)
-    (han : ∀ m σ w, AnalyticAt ℝ (fun B ↦ ((P.chainLandauConfig n m B σ w : GLN) : Mat)) 0)
     {D D' V' W' : Type*} [AddCommGroup V'] [Module ℂ V'] [AddCommGroup W'] [Module ℂ W']
     [Module.Finite ℂ ((D → V') →ₗ[ℂ] (D' → W'))] {Y Y' V W : ℕ → Type*}
     [∀ m, AddAction (Site ((P.chainScales n m).cellNum (n + 1))) (Y m)]
@@ -264,13 +260,13 @@ theorem hasVertexSymbolsAlong_chainLevelConfigFamily {n j : ℕ} (hj : j ≤ n +
       (fun p' p ν X ↦ g₁ p' p (φ₁ p ν X)) (fun p' p μ X ↦ g₁' p' p (φ₁' p μ X))
       (fun p' p μ ν X ↦ g₂ p' p (φ₁' p μ X) (φ₁ p ν X) + g₁₀ p' (φ₂ p μ ν X)) :=
   hS.hasVertexSymbolsAlong_comp hT
-    (by
-      filter_upwards [hid] with m hm _
-      filter_upwards [hm] with B hB
+    (.of_forall fun m _ ↦ by
+      filter_upwards [P.eventually_chainLevelConfig_eq_expField n m j hj] with B hB
       simp only [configFamily, bareMapFamily, hB])
     (Eventually.of_forall fun m _ ↦ hS₂ m)
-    (Eventually.of_forall fun m ↦ (P.analyticAt_chainLevelLogField hj (h1 m) (han m)).contDiffAt)
-    (Eventually.of_forall fun m ↦ P.chainLevelLogField_zero hj (h1 m))
+    (Eventually.of_forall fun m ↦ (P.analyticAt_chainLevelLogField hj (P.chainLandauConfig_zero n m)
+      (P.analyticAt_chainLandauConfig n m)).contDiffAt)
+    (Eventually.of_forall fun m ↦ P.chainLevelLogField_zero hj)
 
 end ZeroCouplingSetting
 

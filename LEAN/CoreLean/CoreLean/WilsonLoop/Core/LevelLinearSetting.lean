@@ -26,7 +26,8 @@ symmetry of `h` (`Core/LevelOperators.lean`), `P_j P_jᵀ = 1` and `Q_j D = D̄_
 (`Core/LevelGaugeAverage.lean`), at averaged configurations regular at their steps.  The open
 conditions are the source's claims, stated as named theorems; they hold at `U = 1` and pass to
 `U(B)` for `B` near `0`, because the averaged configurations of `U(B)` tend to `1`
-(`eventually_tendsto_Mpow_chainLandauConfig`) and the conditions are open in finite dimension
+(`ZeroCouplingSetting.tendsto_Mpow_chainLandauConfig`) and the conditions are open in finite
+dimension
 (`ForMathlib/Analysis/Normed/Module/OpenConditions.lean`):
 
 * `eventually_isRegularStep_Mpow_chainLandauConfig`: the averaged configurations of `U(B)` are
@@ -111,6 +112,18 @@ theorem isKerIntertwining_chainLevelGaugeAverage {n m : ℕ} {H : Type*} [AddCom
     (Nat.lt_succ_of_le hj) (fun g ↦ P.up_towerTranslationHom hj (θ g))
     fun k ↦ P.translate_Mpow_towerTranslationHom _ _ (hU _ (Multiplicative.toAdd k).2)
       (Nat.le_succ_of_le hj)
+
+/-- **The composite `Q'` of the averages of the `0`-forms at an invariant configuration commutes
+with `T_p`**, `j ≤ n + 1` (`isKerIntertwining_chainLevelGaugeAverage` along the steps). -/
+theorem isKerIntertwining_seqComp_chainLevelGaugeAverage {n m : ℕ} {H : Type*} [AddCommGroup H]
+    {θ : H →+ Site ((P.chainScales n m).cellNum (n + 1))} {ψ₀ : AddChar H ℂ}
+    {U : Config N (P.chainScales n m).size}
+    (hU : ∀ y ∈ ψ₀.ker, P.IsTopTranslationInvariant n m U (θ y)) {j : ℕ} (hj : j ≤ n + 1) :
+    (P.levelSiteRep n m θ 0).IsKerIntertwining (P.levelSiteRep n m θ j) ψ₀
+      (seqComp (P.chainLevelGaugeAverage n m U) j) :=
+  isIntertwiningMap_seqComp (ρ := fun i ↦ (P.levelSiteRep n m θ i).comp
+      ψ₀.ker.subtype.toMultiplicative) fun i hi ↦
+    isKerIntertwining_chainLevelGaugeAverage hU (by omega)
 
 variable (P)
 
@@ -233,11 +246,12 @@ end ZeroCouplingSetting
 `S-lem:top-taylor`: `U(τ) = e^{ia₀𝓗_k(τB)}` with `𝓗_k(0) = 0`): in the regime, on every torus of
 the chain, for the real fields `B` of `T^{(n+1)}` near `0`, every
 averaged configuration `M^j(U(B))`, `j ≤ n`, is regular at its step (`IsRegularStep`).  The
-averaged configurations tend to `1` as `B → 0` (`eventually_tendsto_Mpow_chainLandauConfig`),
-the configurations with values in `G` near `1` are regular at their steps
+averaged configurations tend to `1` as `B → 0`
+(`ZeroCouplingSetting.tendsto_Mpow_chainLandauConfig`), the configurations with values in `G` near
+`1` are regular at their steps
 (`MultiscaleAverages.eventually_isRegularStep_nhds_one`), and the averages of a configuration
 with values in `G` have values in `G` (`isGField_Mpow_inBall`), as `U(B)` has
-(`eventually_isGField_levelLandauConfig`). -/
+(`ZeroCouplingSetting.eventually_isGField_levelLandauConfig`). -/
 theorem eventually_isRegularStep_Mpow_chainLandauConfig :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
       ∀ᶠ B in 𝓝 0, ∀ j ≤ n,
@@ -245,11 +259,12 @@ theorem eventually_isRegularStep_Mpow_chainLandauConfig :
           (Mpow (P.chainScales n m).blockRadius (P.chainScales n m).mT (P.chainScales n m).k
             (Average.InBall P.r) Average.logU
             (P.towerConfig n m (P.chainLandauConfig n m B)) j) := by
-  filter_upwards [eventually_tendsto_Mpow_chainLandauConfig] with P hM n m
+  refine .of_forall fun P n m ↦ ?_
   filter_upwards [P.eventually_isGField_levelLandauConfig n m n le_rfl,
     eventually_all.2 fun j : Fin (n + 1) ↦
-    (hM n m j (by omega)).eventually (eventually_isRegularStep_nhds_one G G.isClosed_mats
-      P.isLogRadius.pos _ _ _ j)] with B hGB hB j hj
+    (P.tendsto_Mpow_chainLandauConfig n m j (by omega)).eventually
+      (eventually_isRegularStep_nhds_one G G.isClosed_mats P.isLogRadius.pos _ _ _ j)]
+    with B hGB hB j hj
   exact hB ⟨j, by omega⟩ (isGField_Mpow_inBall P.isLogRadius (show j ≤ n + 1 by omega)
     ((LatticeKappa.isGField_cast _).2 hGB))
 
@@ -268,7 +283,7 @@ forms (`ker_compressForm01L2_D0L_one_le_invariants`), which are orthogonal to ev
 pair `𝒪 ≠ ℤp` (`Representation.IsUnitary.isOrtho_invariants_blochBlock`).  So every such block
 lies in the orthogonal complement `K` of the kernel of `D̄_j(1)`, a subspace independent of `H`,
 `θ`, `ψ₀` and `O`.  `D̄_j(1)` is injective on `K`, `D̄_j(U(B)) → D̄_j(1)` as `B → 0`
-(`eventually_tendsto_Mpow_chainLandauConfig`, `tendsto_compressForm01L2_D0L_apply`), and
+(`ZeroCouplingSetting.tendsto_Mpow_chainLandauConfig`, `tendsto_compressForm01L2_D0L_apply`), and
 injectivity on a fixed subspace is an open condition
 (`LinearMap.eventually_injOn_orthogonal_ker_of_tendsto`); the neighbourhood is the finite
 intersection over `j ≤ n + 1`. -/
@@ -282,7 +297,7 @@ theorem eventually_injOn_chainLevelGaugeAction_blochBlock_chainLandauConfig
             Set.InjOn (P.chainLevelGaugeAction n m (P.chainLandauConfig n m B) j)
               ((siteTranslationRep ((P.towerTranslationHom n m j).comp θ)
                 G.lieInput_of_compactSpace).blochBlock ψ₀ O) := by
-  filter_upwards [eventually_tendsto_Mpow_chainLandauConfig] with P hM n m
+  refine .of_forall fun P n m ↦ ?_
   -- the coarse gauge action at `U = 1`, the limit of those at `U(B)`
   let D₁ : ∀ j : ℕ, LieSpace.L2 G.lieInput_of_compactSpace (Site (P.levelSize n m j)) →ₗ[ℝ]
       LieSpace.L2 G.lieInput_of_compactSpace (Fin 4 × Site (P.levelSize n m j)) := fun j ↦
@@ -294,7 +309,8 @@ theorem eventually_injOn_chainLevelGaugeAction_blochBlock_chainLandauConfig
         (LinearMap.ker (D₁ j))ᗮ :=
     fun j hj ↦ LinearMap.eventually_injOn_orthogonal_ker_of_tendsto fun f ↦ by
       simp only [D₁, Complex.ofReal_pow, Complex.ofReal_natCast]
-      exact tendsto_compressForm01L2_D0L_apply G.lieInput_of_compactSpace (hM n m j hj) _ f
+      exact tendsto_compressForm01L2_D0L_apply G.lieInput_of_compactSpace
+        (P.tendsto_Mpow_chainLandauConfig n m j hj) _ f
   filter_upwards [eventually_all.2 fun j : Fin (n + 2) ↦ hD j (by omega)]
     with B hB H _ _ θ ψ₀ _ O hO j hj
   refine (hB ⟨j, by omega⟩).mono fun w hw ↦ (Submodule.mem_orthogonal _ _).2 fun u hu ↦ ?_
@@ -338,10 +354,10 @@ theorem eventually_inner_chainGaugeInvariantHessian_pos_chainLandauConfig
                   G.lieInput_of_compactSpace).blochBlock ψ₀ O,
                 ⟪P.chainLevelGaugeAction n m (P.chainLandauConfig n m B) 0 y, x⟫ = 0) → x ≠ 0 →
                 0 < ⟪x, P.chainGaugeInvariantHessian n m (P.chainLandauConfig n m B) x⟫ := by
-  filter_upwards [eventually_tendsto_Mpow_chainLandauConfig,
-    eventually_isKerIntertwining_chainLevelOperators_chainLandauConfig] with P hM hint n m
+  filter_upwards [eventually_isKerIntertwining_chainLevelOperators_chainLandauConfig]
+      with P hint n m
   -- the Hessian and the gauge action of the fine lattice at `U(B)` tend to those at `U = 1`
-  have hV := hM n m 0 (Nat.zero_le _)
+  have hV := P.tendsto_Mpow_chainLandauConfig n m 0 (Nat.zero_le _)
   have hH : ∀ f, Tendsto (fun B ↦ levelHessian G.lieInput_of_compactSpace
       (P.towerConfig n m (P.chainLandauConfig n m B)) f) (𝓝 0)
       (𝓝 (levelHessian G.lieInput_of_compactSpace 1 f)) :=
@@ -373,7 +389,7 @@ regime, on every torus of the chain, for the real fields `B` of
 `T^{(n+1)}` near `0`, the composite `Q_j = Q̃_{j-1} ⋯ Q̃_0` of the steps of the levels at `U(B)` is
 onto, `j ≤ n + 1`.  At `U = 1` it is onto on every torus
 (`ZeroCouplingSetting.surjective_seqComp_chainLevelStep_one`); the steps at
-`U(B)` tend to those at `1` as `B → 0` (`eventually_tendsto_Mpow_chainLandauConfig`,
+`U(B)` tend to those at `1` as `B → 0` (`ZeroCouplingSetting.tendsto_Mpow_chainLandauConfig`,
 `tendsto_compressForm1L2_Qstep_apply`, the trivial configuration being regular at its steps), and
 surjectivity is an open condition (`LinearMap.eventually_surjective_of_tendsto`). -/
 theorem eventually_surjective_seqComp_chainLevelStep_chainLandauConfig
@@ -381,14 +397,15 @@ theorem eventually_surjective_seqComp_chainLevelStep_chainLandauConfig
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
       ∀ᶠ B in 𝓝 0, ∀ j ≤ n + 1,
         Function.Surjective (seqComp (P.chainLevelStep n m (P.chainLandauConfig n m B)) j) := by
-  filter_upwards [eventually_tendsto_Mpow_chainLandauConfig] with P hM n m
+  refine .of_forall fun P n m ↦ ?_
   -- the steps at `U(B)` tend to those at the trivial configuration
   have hk : n + 1 ≤ (P.chainScales n m).k := P.le_chainScales_k m le_rfl
   have hstep : ∀ i ≤ n, ∀ f, Tendsto (fun B ↦ P.chainLevelStep n m (P.chainLandauConfig n m B) i f)
       (𝓝 0) (𝓝 (P.chainLevelStep n m 1 i f)) := fun i hi f ↦ by
     rw [P.chainLevelStep_one m (by omega)]
     exact tendsto_compressForm1L2_Qstep_apply G.lieInput_of_compactSpace (by omega)
-      (hM n m i (by omega)) ((eventually_isRegularStep_nhds_one G G.isClosed_mats
+      (P.tendsto_Mpow_chainLandauConfig n m i (by omega))
+      ((eventually_isRegularStep_nhds_one G G.isClosed_mats
         P.isLogRadius.pos _ _ _ i).self_of_nhds fun _ _ ↦ G.carrier.one_mem) _ f
   have hcomp : ∀ j ≤ n + 1, ∀ f, Tendsto
       (fun B ↦ seqComp (P.chainLevelStep n m (P.chainLandauConfig n m B)) j f) (𝓝 0)
@@ -446,11 +463,7 @@ theorem eventually_isLinearGaugeSetting_chainLandauConfig [ConnectedSpace G.carr
     (f := P.chainLevelStep n m (P.chainLandauConfig n m B))
     (ρ := fun i ↦ (bondTranslationRep ((P.towerTranslationHom n m i).comp θ)
       G.lieInput_of_compactSpace).comp ψ₀.ker.subtype.toMultiplicative) fun i hi ↦ hQ i (by omega)
-  have hPj := isIntertwiningMap_seqComp (j := j)
-    (f := P.chainLevelGaugeAverage n m (P.chainLandauConfig n m B))
-    (ρ := fun i ↦ (siteTranslationRep ((P.towerTranslationHom n m i).comp θ)
-      G.lieInput_of_compactSpace).comp ψ₀.ker.subtype.toMultiplicative) fun i hi ↦
-    ZeroCouplingSetting.isKerIntertwining_chainLevelGaugeAverage hU (by omega)
+  have hPj := ZeroCouplingSetting.isKerIntertwining_seqComp_chainLevelGaugeAverage hU hj
   exact isLinearGaugeSetting_blochBlockMap isUnitary_siteTranslationRep
     isUnitary_siteTranslationRep (hD 0 (Nat.zero_le _)) hQj hPj (hD j hj)
     (isSymmetric_gaugeInvariantHessian _ _)

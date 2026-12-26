@@ -159,8 +159,7 @@ which commute with `T_p`:
 * near `1`, two configurations invariant under `T_p` which are gauge transforms of each other are
   so by a gauge transformation invariant under `T_p`, the mean of the translates of the first
   (`Config.eventually_exists_invariant_gauge_eq`, Core `def:group-mean`, `lem:group-mean`), and
-  both configurations tend to `1` (`eventually_analyticAt_chainLandauConfig`,
-  `eventually_tendsto_levelLandauConfig_apply`);
+  both configurations tend to `1` (`tendsto_chainLandauConfig`, `tendsto_levelLandauConfig`);
 * the coset sums of `𝒥^{(j)}` are invariant under such transformations
   (`levelBlochCurrentTerm_gauge_of_add_centre`), the steps of `V` reading means
   (`eventually_stepTransportsGood_levelLandauConfig`,
@@ -175,11 +174,9 @@ theorem eventuallyEq_windowCurrentTerm_comp_levelLandauLift [ConnectedSpace G.ca
     eventually_kerAverage_levelLandauLift_planeWaveAverage,
     eventually_fieldEquiv_translation_levelLandauLift_planeWaveAverage,
     eventually_levelLandauLift_zero, eventually_analyticAt_levelLandauLift,
-    eventually_analyticAt_chainLandauConfig, eventually_tendsto_levelLandauConfig_apply,
-    eventually_levelLandauConfig_add_centre,
-    eventually_act_levelLandauConfig_eq_self, eventually_stepTransportsGood_levelLandauConfig,
+    eventually_levelLandauConfig_add_centre, eventually_act_levelLandauConfig_eq_self,
     eventually_isRealRegime_levelUnitData_levelLandauConfig]
-    with P hgauge hker hinvL h0 hanL hanU hlim hadd hact hS hR n m q j hj
+    with P hgauge hker hinvL h0 hanL hadd hact hR n m q j hj
   -- the translations `T_p` read on the fine lattice
   set T : AddSubgroup (Site (P.chainScales n m).size) :=
     (planeWave q).ker.map (P.fineTranslationHom n m)
@@ -190,19 +187,17 @@ theorem eventuallyEq_windowCurrentTerm_comp_levelLandauLift [ConnectedSpace G.ca
   -- `V = U^L_{j+1}(B_{j+1}(⟨B⟩_p))` and `U(⟨B⟩_p)` tend to `1`
   have hUV : Tendsto (fun B ↦ (P.levelLandauConfig n m j hj
       (P.levelLandauLift n m j hj (planeWaveAverage _ q B)),
-        P.chainLandauConfig n m (planeWaveAverage _ q B))) (𝓝 0) (𝓝 (1, 1)) := by
-    refine Tendsto.prodMk_nhds (Config.tendsto_nhds_iff.2 fun μ x ↦ ?_)
-      (Config.tendsto_nhds_iff.2 fun μ x ↦ ?_)
-    · simpa [Function.comp_def] using (hlim n m j hj μ x).comp hBL
-    · simpa [Function.comp_def, (hanU n m).1] using
-        ((hanU n m).2 μ x).continuousAt.tendsto.comp hB
+        P.chainLandauConfig n m (planeWaveAverage _ q B))) (𝓝 0) (𝓝 (1, 1)) :=
+    ((P.tendsto_levelLandauConfig n m j hj).comp hBL).prodMk_nhds
+      ((P.tendsto_chainLandauConfig n m).comp hB)
   filter_upwards [hB.eventually (hgauge n m j hj), hker n m q j hj, hinvL n m q j hj,
     hUV.eventually (Config.eventually_exists_invariant_gauge_eq G.lieInput_of_compactSpace
       P.isLogRadius T),
     eventually_isTopTranslationInvariant_chainLandauConfig_planeWaveAverage (hact n m n le_rfl) q,
     hBL.eventually (P.eventually_isGField_levelLandauConfig n m j hj),
     hBL.eventually (hadd n m j hj),
-    hBL.eventually (hS n m j hj), hBL.eventually (hR n m j hj)]
+    hBL.eventually (P.eventually_stepTransportsGood_levelLandauConfig n m j hj),
+    hBL.eventually (hR n m j hj)]
     with B ⟨u, hu⟩ hkerB hinvB hrig hUinv hGV hVadd hSB hRB
   -- both configurations are invariant under `T_p`
   have hVinv : ∀ t ∈ T, ∀ μ x, P.levelLandauConfig n m j hj

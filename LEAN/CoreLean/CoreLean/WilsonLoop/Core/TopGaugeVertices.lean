@@ -138,8 +138,7 @@ theorem eventually_exists_hasUniformBounds_levelGaugeActionFamily [ConnectedSpac
           (fun m _ ↦ P.levelGaugeActionFamily n m (n + 1)) s := by
   filter_upwards [eventually_exists_isVertexFamilyAlong_levelGaugeActionFamily,
     eventually_exists_hasTaylorSymbolsAlong_chainLevelLogField,
-    eventually_chainLevelConfig_eq_expField, eventually_analyticAt_chainLandauConfig,
-    eventually_norm_chainLevelLogField_top_le] with P hD hT hid han hb
+    eventually_norm_chainLevelLogField_top_le] with P hD hT hb
   obtain ⟨B, hB, hb⟩ := hb
   obtain ⟨K, hK, hk⟩ := exists_norm_top_stencil_le (G := G) (L := L)
   let C := π * 2 + K * B + K * B ^ 2
@@ -148,8 +147,8 @@ theorem eventually_exists_hasUniformBounds_levelGaugeActionFamily [ConnectedSpac
   obtain ⟨φ, ψ, χ, ht⟩ := hT n (n + 1) le_rfl
   have hh := hb n φ ψ χ ht.toHasTaylorCellSymbolsAlong
   have h := (P.hasVertexSymbolsAlong_chainLevelConfigFamily le_rfl ht
-    (.of_forall fun m ↦ hid n m (n + 1) le_rfl) (fun m ↦ (han n m).1) (fun m ↦ (han n m).2)
-    (P.hasStencilBlochVertexSymbolsAlong_bareCovariantDerivativeFamily n (n + 1) le_rfl)
+    (P.hasStencilBlochVertexSymbolsAlong_bareCovariantDerivativeFamily n (n + 1)
+      le_rfl).hasBlochVertexSymbolsAlong
     fun _ ↦ (isBondLocalStencil_bareCovariantDerivativeFamily _ _).contDiffAt
       fun r d' d ↦ contDiffAt_covariantDerivativeCoeff _ r d' d).const_smul (scale n)⁻¹
   have e (m : ℕ) : P.levelGaugeActionFamily n m (n + 1) = fun b ↦ (scale n)⁻¹ •

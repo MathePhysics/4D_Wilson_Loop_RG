@@ -20,11 +20,9 @@ with `D_𝒪` injective at `B = 0`.
 
 ## Main statements
 
-* `ZeroCouplingSetting.chainLandauConfig_zero`, `analyticAt_chainLandauConfig` and
-  `eventually_isGField_chainLandauConfig` give the value at zero, analyticity there and
-  membership in `G` near zero for every setting.
-* `eventually_analyticAt_chainLandauConfig`, `eventually_analyticAt_towerConfig_chainLandauConfig`:
-  `U(B)` is real analytic in `B` at `0`, where it is `1`.
+* `ZeroCouplingSetting.towerConfig_chainLandauConfig_zero` and
+  `analyticAt_towerConfig_chainLandauConfig`: `U(B)` read on the tower is `1` at `B = 0` and real
+  analytic there.
 * `eventually_analyticAt_levelBlochFeynmanFunctional_chainLandauConfig`: **the closed form of
   `F_{j,𝒪}(U(B))` is real analytic in `B` at `0`**, along every continuous linear family of fields
   fixed by `T_p`.
@@ -57,48 +55,27 @@ namespace ZeroCouplingSetting
 
 variable (P : ZeroCouplingSetting G L) (n m : ℕ)
 
-/-- **The chosen Landau configuration at zero is trivial** on every torus
-(Core `thm:background-field`(ii), `eq:moved-minimiser`). In the regime this follows from the
-Landau family of the Core. Where no family exists, the chosen field is zero by definition. -/
-theorem chainLandauConfig_zero : P.chainLandauConfig n m 0 = 1 :=
-  P.levelLandauConfig_zero n m n le_rfl
+/-- `U(B)` read on the tower is `1` at `B = 0` (Core `eq:moved-minimiser`). -/
+theorem towerConfig_chainLandauConfig_zero :
+    P.towerConfig n m (P.chainLandauConfig n m 0) = 1 := by
+  rw [P.chainLandauConfig_zero, towerConfig, Config.cast_one]
 
-/-- **The chosen Landau configuration is real analytic at zero** on every torus
-(Core `thm:background-field`(ii), Supplement `S-lem:top-taylor`). The rows of the real
-field depend linearly on it. The field of the Core is holomorphic in those rows in the regime,
-and the zero field chosen where no family exists is holomorphic as well. -/
-theorem analyticAt_chainLandauConfig : Config.AnalyticFamilyAt (P.chainLandauConfig n m) 0 :=
-  P.analyticAt_levelLandauConfig n m n le_rfl
-
-/-- **The chosen Landau configuration takes values in `G` near zero** on every torus
-(Core `thm:background-field`(ii), Supplement `S-lem:top-taylor`). For real rows the field
-takes values in the Lie algebra, also when the chosen field is zero. -/
-theorem eventually_isGField_chainLandauConfig :
-    ∀ᶠ B in 𝓝 0, LatticeKappa.IsGField G (P.chainLandauConfig n m B) :=
-  P.eventually_isGField_levelLandauConfig n m n le_rfl
+/-- `U(B)` read on the tower is real analytic in `B` at `0` (Core `thm:background-field`(ii)): the
+tower reads the configuration through `(P.chainScales n m).size_eq_nn`. -/
+theorem analyticAt_towerConfig_chainLandauConfig :
+    Config.AnalyticFamilyAt (fun B ↦ P.towerConfig n m (P.chainLandauConfig n m B)) 0 :=
+  (P.analyticAt_chainLandauConfig n m).cast _
 
 end ZeroCouplingSetting
 
-/-- The value and analyticity of the configuration in the regime
-(Supplement `S-lem:top-taylor`). -/
+/-- The value and the analyticity of `U(B)` at `0`, stated in the regime (Supplement
+`S-lem:top-taylor`). They hold for every setting:
+`ZeroCouplingSetting.chainLandauConfig_zero`, `ZeroCouplingSetting.analyticAt_chainLandauConfig`. -/
 theorem eventually_analyticAt_chainLandauConfig :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
       P.chainLandauConfig n m 0 = 1 ∧
         ∀ σ w, AnalyticAt ℝ (fun B ↦ ((P.chainLandauConfig n m B σ w : GLN) : Mat)) 0 :=
   .of_forall fun P n m ↦ ⟨P.chainLandauConfig_zero n m, P.analyticAt_chainLandauConfig n m⟩
-
-/-- **`U(B)` read on the tower is real analytic in `B` at `0`, where it is `1`**
-(`eventually_analyticAt_chainLandauConfig`; the tower reads the configuration through
-`(P.chainScales n m).size_eq_nn`). -/
-theorem eventually_analyticAt_towerConfig_chainLandauConfig [ConnectedSpace G.carrier] :
-    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-      P.towerConfig n m (P.chainLandauConfig n m 0) = 1 ∧
-        ∀ σ w, AnalyticAt ℝ
-          (fun B ↦ ((P.towerConfig n m (P.chainLandauConfig n m B) σ w : GLN) : Mat)) 0 := by
-  filter_upwards [eventually_analyticAt_chainLandauConfig] with P hA n m
-  refine ⟨by rw [(hA n m).1, ZeroCouplingSetting.towerConfig, Config.cast_one], fun σ w ↦ ?_⟩
-  simp only [ZeroCouplingSetting.towerConfig, Config.cast_apply]
-  exact (hA n m).2 σ _
 
 /-- **The closed form of the functional of a level on a coset is real analytic at `U(B)`**
 (Supplement `S-prop:one-loop-window`, Step 1, with `S-eq:two-brackets`): in the regime, on every
@@ -130,19 +107,19 @@ theorem eventually_analyticAt_levelBlochFeynmanFunctional_chainLandauConfig
               AnalyticAt ℝ (fun x ↦ P.levelBlochFeynmanFunctional n m
                 (fun j ↦ (P.towerTranslationHom n m j).comp θ) ψ₀
                 (P.chainLandauConfig n m (ℓ x)) j O) 0 := by
-  filter_upwards [eventually_analyticAt_towerConfig_chainLandauConfig,
-    eventually_isLinearGaugeSetting_chainLandauConfig, eventually_act_levelLandauConfig_eq_self,
+  filter_upwards [eventually_isLinearGaugeSetting_chainLandauConfig,
+    eventually_act_levelLandauConfig_eq_self,
     eventually_isKerIntertwining_chainLevelOperators_chainLandauConfig]
-    with P hA hset hinv hint n m F _ _ ℓ H _ _ θ ψ₀ hθ O hO j hj
+    with P hset hinv hint n m F _ _ ℓ H _ _ θ ψ₀ hθ O hO j hj
   have hℓ : Tendsto ℓ (𝓝 0) (𝓝 0) := ℓ.continuous.tendsto' 0 0 (map_zero ℓ)
   -- the configuration `U(ℓ x)` read on the tower: analytic, `1` at `0`
   set U : F → Config N (P.levelSize n m 0) := fun x ↦
     P.towerConfig n m (P.chainLandauConfig n m (ℓ x))
   have hU : ∀ σ w, AnalyticAt ℝ (fun x ↦ ((U x σ w : GLN) : Mat)) 0 := fun σ w ↦
-    ((hA n m).2 σ w).comp_of_eq (ℓ.analyticAt 0) (map_zero ℓ)
+    (P.analyticAt_towerConfig_chainLandauConfig n m σ w).comp_of_eq (ℓ.analyticAt 0) (map_zero ℓ)
   have h1 : U 0 = 1 := by
     simp only [U, map_zero]
-    exact (hA n m).1
+    exact P.towerConfig_chainLandauConfig_zero n m
   have hr := P.isLogRadius.pos
   have hr₁ := P.isLogRadius.lt_one.le
   -- the operators of the levels at `U(ℓ x)` and their blocks

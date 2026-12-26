@@ -125,10 +125,9 @@ theorem eventually_sum_levelBlochCurrentTerm_comp_eventuallyEq_windowCurrentTerm
   filter_upwards [eventually_levelBlochFunctional_chainLandauConfig_eq,
     eventually_levelBlochFunctional_chainLandauConfig_eq,
     eventually_isRealRegime_levelUnitData_chainLandauConfig,
-    eventually_act_levelLandauConfig_eq_self,
-    eventually_analyticAt_chainLandauConfig] with P hFc hFf hR hinv hA n m H _ _ φ θ j
-  have h1 := (hA n m).1
-  have hV := (hA n m).2
+    eventually_act_levelLandauConfig_eq_self] with P hFc hFf hR hinv n m H _ _ φ θ j
+  have h1 := P.chainLandauConfig_zero n m
+  have hV := P.analyticAt_chainLandauConfig n m
   have hj : (j : ℕ) ≤ n + 1 := Nat.le_succ_of_le j.is_le
   have hj' : (j : ℕ) + 1 ≤ n + 1 := Nat.succ_le_succ j.is_le
   set ι := AddMonoidHom.id (Site ((P.chainScales n m).cellNum (n + 1)))

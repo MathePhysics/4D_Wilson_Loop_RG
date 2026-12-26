@@ -95,57 +95,11 @@ variable (hU : ∀ y ∈ ψ₀.ker, P.IsTopTranslationInvariant n m U (θ y))
 include hU
 
 omit [Fintype H] in
-/-- The averages `Q'` of the `0`-forms along the chain commute with `T_p` at a configuration fixed
-by `T_p`. -/
-theorem isKerIntertwining_seqComp_chainLevelGaugeAverage (hj : j ≤ n + 1) :
-    (P.levelSiteRep n m θ 0).IsKerIntertwining (P.levelSiteRep n m θ j) ψ₀
-      (seqComp (P.chainLevelGaugeAverage n m U) j) :=
-  isIntertwiningMap_seqComp (ρ := fun i ↦ (P.levelSiteRep n m θ i).comp
-      ψ₀.ker.subtype.toMultiplicative) fun i hi ↦
-    isKerIntertwining_chainLevelGaugeAverage hU (by omega)
-
-omit [Fintype H] in
 /-- `D_U` in the units of a level commutes with `T_p` at a configuration fixed by `T_p`. -/
 theorem isKerIntertwining_levelUnitGaugeAction :
     (P.levelSiteRep n m θ 0).IsKerIntertwining (P.levelBondRep n m θ 0) ψ₀
       (P.levelUnitGaugeAction n m U j) :=
   IsIntertwiningMap.smul (P.isKerIntertwining_chainLevelGaugeAction hU (Nat.zero_le _)) _
-
-/-- `h̃ = (1 - Π̃)ᵀ 𝐇 (1 - Π̃)` commutes with `T_p` at a configuration fixed by `T_p`. -/
-private theorem isKerIntertwining_compressedHessian :
-    (P.levelBondRep n m θ 0).IsKerIntertwining (P.levelBondRep n m θ 0) ψ₀
-      ((1 - cosetRangeProj lie ((P.towerTranslationHom n m 0).comp θ) ψ₀
-          (P.towerConfig n m U)).adjoint ∘ₗ levelHessian lie (P.towerConfig n m U) ∘ₗ
-        (1 - cosetRangeProj lie ((P.towerTranslationHom n m 0).comp θ) ψ₀
-          (P.towerConfig n m U))) := by
-  have hV := fun y hy ↦ P.translate_towerConfig_towerTranslationHom (hU y hy)
-  have hT := isKerIntertwining_one_sub_cosetRangeProj (φ := (P.towerTranslationHom n m 0).comp θ)
-    lie hV
-  exact IsIntertwiningMap.comp (IsKerIntertwining.adjoint hT isUnitary_bondTranslationRep
-    isUnitary_bondTranslationRep) (IsIntertwiningMap.comp (isKerIntertwining_levelHessian hV) hT)
-
-/-- **On a block `𝒪 ≠ ℤp`, `h̃ = (1 - Π̃)ᵀ 𝐇 (1 - Π̃)` is the gauge invariant part of the Hessian**,
-where the ghost operator of the cosets is invertible: it is the Feynman operator of the cosets
-without `D Dᵀ + Q₀` (`blochBlockMap_cosetFeynmanOperator`). -/
-private theorem blochBlockMap_compressedHessian (hu : IsUnit (P.chainCosetGhostOperator n m θ ψ₀ U))
-    {O : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples ψ₀)} (hO : O ≠ ψ₀.blochPair 0) :
-    blochBlockMap (P.levelBondRep n m θ 0) (P.levelBondRep n m θ 0) ψ₀
-      ((1 - cosetRangeProj lie ((P.towerTranslationHom n m 0).comp θ) ψ₀
-          (P.towerConfig n m U)).adjoint ∘ₗ levelHessian lie (P.towerConfig n m U) ∘ₗ
-        (1 - cosetRangeProj lie ((P.towerTranslationHom n m 0).comp θ) ψ₀
-          (P.towerConfig n m U))) O =
-      blochBlockMap (P.levelBondRep n m θ 0) (P.levelBondRep n m θ 0) ψ₀
-        (P.chainGaugeInvariantHessian n m U) O := by
-  have hV := fun y hy ↦ P.translate_towerConfig_towerTranslationHom (hU y hy)
-  have hD := isKerIntertwining_covariantDerivative (φ₀ := (P.towerTranslationHom n m 0).comp θ)
-    (hG := lie) (a := 1) hV
-  have h := blochBlockMap_cosetFeynmanOperator (φ := (P.towerTranslationHom n m 0).comp θ) lie hV
-    hu hO
-  rw [cosetFeynmanOperator, blochBlockMap_add, blochBlockMap_add,
-    blochBlockMap_realBlochProj_of_ne hO, add_zero,
-    (IsKerIntertwining.adjoint hD isUnitary_siteTranslationRep
-      isUnitary_bondTranslationRep).blochBlockMap_comp, ← adjoint_blochBlockMap] at h
-  exact add_right_cancel h
 
 /-- **The transverse form of the cosets is the form of the level on the blocks `𝒪 ≠ ℤp`**
 (Supplement `S-prop:top-level` (a), `S-eq:schur-level`), at a configuration fixed by `T_p` where the
@@ -171,7 +125,9 @@ theorem isKerIntertwining_cosetLevelLandauOperator (hj : j ≤ n + 1) :
     (P.levelBondRep n m θ 0).IsKerIntertwining (P.levelBondRep n m θ 0) ψ₀
       (P.cosetLevelLandauOperator n m θ ψ₀ U j) :=
   IsKerIntertwining.landauOperator
-    (IsIntertwiningMap.smul (isKerIntertwining_compressedHessian hU) _)
+    (IsIntertwiningMap.smul (isKerIntertwining_compressedHessian
+      (φ := (P.towerTranslationHom n m 0).comp θ) lie fun y hy ↦
+        P.translate_towerConfig_towerTranslationHom (hU y hy)) _)
     (isKerIntertwining_levelUnitGaugeAction hU) (isKerIntertwining_seqComp_chainLevelStep hU hj)
     (isKerIntertwining_seqComp_chainLevelGaugeAverage hU hj) isUnitary_bondTranslationRep
     isUnitary_siteTranslationRep isUnitary_siteTranslationRep isUnitary_bondTranslationRep _ _
@@ -206,8 +162,9 @@ theorem blochBlockMap_blockFormInverse_cosetLevelLandauOperator_sub_one (hj : j 
           (seqComp (P.chainLevelStep n m U) j) - 1) O =
       ((L : ℝ) ^ j) ^ 2 •
         P.levelBlochForm n m (fun j ↦ (P.towerTranslationHom n m j).comp θ) ψ₀ U j O := by
-  have hh := IsIntertwiningMap.smul (isKerIntertwining_compressedHessian (P := P) (θ := θ) hU)
-    (((L : ℝ) ^ j) ^ 2)
+  have hV := fun y hy ↦ P.translate_towerConfig_towerTranslationHom (hU y hy)
+  have hh := IsIntertwiningMap.smul (isKerIntertwining_compressedHessian
+    (φ := (P.towerTranslationHom n m 0).comp θ) lie hV) (((L : ℝ) ^ j) ^ 2)
   have h := blochBlockMap_blockFormInverse_landauOperator hh
     (isKerIntertwining_levelUnitGaugeAction hU) (isKerIntertwining_seqComp_chainLevelStep hU hj)
     (isKerIntertwining_seqComp_chainLevelGaugeAverage hU hj) isUnitary_bondTranslationRep
@@ -215,7 +172,7 @@ theorem blochBlockMap_blockFormInverse_cosetLevelLandauOperator_sub_one (hj : j 
     hT hC O
   have h' := IsLinearGaugeSetting.sq_smul_levelForm_eq_blockFormInverse_sub hset
     (aseq_pos one_pos L j) one_pos (P.L_pow_pos j).ne'
-  rw [blochBlockMap_smul, blochBlockMap_compressedHessian hU hu hO, levelUnitGaugeAction,
+  rw [blochBlockMap_smul, blochBlockMap_compressedHessian _ hV hu hO, levelUnitGaugeAction,
     blochBlockMap_smul] at h
   rw [one_smul] at h'
   rw [blochBlockMap_sub, Module.End.one_eq_id, blochBlockMap_id]

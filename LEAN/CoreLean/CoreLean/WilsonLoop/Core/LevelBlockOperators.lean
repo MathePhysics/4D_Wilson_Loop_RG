@@ -225,7 +225,7 @@ theorem eventually_analyticAt_levelCentralOperator :
 theorem eventually_levelCentralOperator_zero [ConnectedSpace G.carrier] :
     ∀ᶠ P in regime G L, ∀ n m : ℕ,
       ∀ j : Fin (n + 1), P.levelCentralOperator n m j 0 = ((L : ℝ) ^ 3)⁻¹ • 1 := by
-  filter_upwards [eventually_analyticAt_chainLandauConfig] with P hA n m j
+  refine .of_forall fun P n m j ↦ ?_
   -- the configuration `U(0) = 1` is generalised, its type depending on it
   have key : ∀ U, U = 1 → LinearMap.toContinuousLinearMap
       ((P.levelUnitData n m j j.is_le U).centralMap G.lieInput_of_compactSpace) =
@@ -236,7 +236,7 @@ theorem eventually_levelCentralOperator_zero [ConnectedSpace G.carrier] :
       (((P.chainScales n m).three_le_cellNum_succ (Nat.succ_le_succ j.is_le)).trans'
         (by norm_num)), show ((P.chainScales n m).L : ℝ) = L from congrArg _ (P.chainScales_L n m)]
     rfl
-  exact key _ (hA n m).1
+  exact key _ (P.chainLandauConfig_zero n m)
 
 /-- **At `B = 0` the form `Γ` of every level is coercive with a constant uniform in the torus**
 (Core, `thm:unit-lattice`(i) at `U = 1`, the inequality in the proof of Supplement
@@ -248,7 +248,7 @@ theorem exists_mul_sq_le_inner_levelGammaOperator_zero [ConnectedSpace G.carrier
         γ₀ * ‖v‖ ^ 2 ≤ ⟪v, P.levelGammaOperator n m j 0 v⟫ := by
   obtain ⟨γ₀, hγ₀, h⟩ := exists_eventually_mul_sum_norm_sq_le_unitRealForm (G := G) (L := L)
   refine ⟨γ₀, hγ₀, ?_⟩
-  filter_upwards [h, eventually_analyticAt_chainLandauConfig] with P hP hA n m j v
+  filter_upwards [h] with P hP n m j v
   have h0 := (hP n m j j.is_le).self_of_nhds
   rw [P.levelMinimiser_zero m j.is_le] at h0
   -- the configuration `U(0) = 1` is generalised, its type depending on it
@@ -256,7 +256,7 @@ theorem exists_mul_sq_le_inner_levelGammaOperator_zero [ConnectedSpace G.carrier
       ⟪v, (P.levelUnitData n m j j.is_le U).starGamma G.lieInput_of_compactSpace v⟫ := by
     rintro U rfl
     exact UnitFormData.mul_norm_sq_le_inner_starGamma (d := P.levelUnitData n m j j.is_le 1) h0 v
-  exact key _ (hA n m).1
+  exact key _ (P.chainLandauConfig_zero n m)
 
 /-- **Near `B = 0` the form `Γ` of every level is positive**: the data are in the real regime
 (`eventually_isRealRegime_levelUnitData_chainLandauConfig`), where the form is positive

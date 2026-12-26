@@ -16,7 +16,7 @@ the top layer is `a_c⁻¹` times the dimensionless form `B^{(n+1)}` of the sequ
 (`RetainedGauge.scaledRelativeAverage_eq_remMap`), the `(n + 1)`-fold composite of the relative
 averages of one step, which has one stencil for all the tori (`isStencilOf_bseqStencil`).  This
 is the form in which the bilinear symbol of `D²F₁(0)` is read off
-(`hasBlochSymbol₂Along_complexFDeriv₂_of_isDecimatedBondLocalMap`).
+(`hasBlochFibreSymbol₂Along_complexFDeriv₂_of_isDecimatedBondLocalMap`).
 
 ## Main statements
 

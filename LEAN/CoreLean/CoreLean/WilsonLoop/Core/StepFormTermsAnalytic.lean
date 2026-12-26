@@ -53,7 +53,8 @@ natures:
 The second and third terms are analytic for all forms, not only on the blocks, along every
 analytic family of configurations through `1` with values in `G^c`, and so analytic on the cosets
 (`eventually_isCosetAnalyticForm_of_analyticAt`): the Landau configurations `U(ℓ x)` are such a
-family (`eventually_analyticAt_chainLandauConfig_comp`, `eventually_isGField_levelLandauConfig`).
+family (`eventually_analyticAt_chainLandauConfig_comp`,
+`ZeroCouplingSetting.eventually_isGField_levelLandauConfig`).
 
 ## Main definitions
 
@@ -252,7 +253,7 @@ end IsCosetAnalyticForm
 /-- **The Landau configurations along an analytic family of fields through `0` form an analytic
 family through `1`**, in the regime, on every torus of the chain: for a family `f` of fields of
 `T^{(n+1)}` real analytic at `x₀` with `f x₀ = 0`, `U(f x₀) = 1` and the values of `U(f x)` on the
-positive bonds are real analytic at `x₀` (`eventually_analyticAt_chainLandauConfig`).  These are
+positive bonds are real analytic at `x₀` (`analyticAt_chainLandauConfig`).  These are
 the hypotheses of the statements on the data of the levels along families of configurations below,
 and the families `f` of `IsCosetAnalyticForm` are continuous linear maps. -/
 theorem eventually_analyticAt_chainLandauConfig_comp :
@@ -263,8 +264,9 @@ theorem eventually_analyticAt_chainLandauConfig_comp :
         P.chainLandauConfig n m (f x₀) = 1 ∧ ∀ σ w, AnalyticAt ℝ (fun x ↦
           ((P.chainLandauConfig n m (f x) σ w : (Matrix (Fin N) (Fin N) ℂ)ˣ) :
             Matrix (Fin N) (Fin N) ℂ)) x₀ := by
-  filter_upwards [eventually_analyticAt_chainLandauConfig] with P hU n m F _ _ f x₀ hf h0
-  exact ⟨by rw [h0, (hU n m).1], fun σ w ↦ ((hU n m).2 σ w).comp_of_eq hf h0⟩
+  refine .of_forall fun P n m F _ _ f x₀ hf h0 ↦ ?_
+  exact ⟨by rw [h0, P.chainLandauConfig_zero n m], fun σ w ↦
+    (P.analyticAt_chainLandauConfig n m σ w).comp_of_eq hf h0⟩
 
 /-- **A family of forms analytic along the analytic families of configurations through `1` is
 analytic on the cosets**, in the regime: if, on every torus of the chain

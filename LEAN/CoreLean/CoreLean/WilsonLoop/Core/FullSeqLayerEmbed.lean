@@ -21,6 +21,8 @@ the sizes (`LieSpace.castForm1L2`) followed by the isometry of the bonds (`lbond
 
 * `Lattices.SeqDom.IsFull.layerEmbed_apply`: `(layerEmbed B)(c) = a_p⁻¹ B(lbondEquiv c)`, the
   site read on the unit lattice.
+* `Lattices.SeqDom.IsFull.projL2_layerEmbed`: the embedding commutes with the projections onto the
+  `𝔤`-valued functions, up to `a_p⁻¹`.
 * `Lattices.SeqDom.IsFull.projL2_layerEmbed_valForm1L2`: on the `𝔤`-valued `ℓ²` forms the
   embedding is `a_p⁻¹ lbondL2⁻¹ ∘ castForm1L2`.
 
@@ -58,22 +60,26 @@ theorem layerEmbed_apply (B : Form1 N (L * m)) (c : LBond S) :
 variable {G : GaugeGroup N} (hG : G.LieInput) [NeZero (L * m)]
   [NeZero (nn (hS S) S.mT S.k p)]
 
+/-- **On a full sequence of the order `p` the embedding commutes with the projections onto the
+`𝔤`-valued functions**, up to `a_p⁻¹` (Core `def:unit-form`): the projection of the embedding of any
+`1`-form is `a_p⁻¹` times the projection of the form, transported to `T^{(p)}` along the equality of
+the sizes and read on the bonds of the layers. -/
+theorem projL2_layerEmbed (A : Form1 N (L * m)) :
+    projL2 hG (LBond S) (layerEmbed S p e A) =
+      (sp S.L S.k p)⁻¹ • (h.lbondL2 hG).symm (castForm1L2 hG e.symm (projForm1L2 hG _ A)) := by
+  refine PiLp.ext fun c ↦ ?_
+  rw [ofLp_projL2_apply, h.layerEmbed_apply, ← Complex.ofReal_inv, Complex.coe_smul, map_smul]
+  simp only [lbondEquiv_apply, LinearIsometryEquiv.piLpCongrLeft_symm, PiLp.smul_apply,
+    LinearIsometryEquiv.ofLp_piLpCongrLeft_apply, Equiv.symm_symm, castForm1L2_apply,
+    Site.bondCastEquiv_symm, Site.bondCastEquiv_apply, ofLp_projForm1L2_apply]
+
 /-- **On the `𝔤`-valued `ℓ²` forms the embedding of a full sequence of the order `p` is
-`a_p⁻¹ lbondL2⁻¹ ∘ castForm1L2`**: a `𝔤`-valued form of the unit lattice is transported to
-`T^{(p)}` along the equality of the sizes and read on the bonds of the layers, then multiplied by
-`a_p⁻¹` (`layerEmbed_apply`). -/
+`a_p⁻¹ lbondL2⁻¹ ∘ castForm1L2`** (`projL2_layerEmbed`). -/
 theorem projL2_layerEmbed_valForm1L2 :
     projL2 hG (LBond S) ∘ₗ (layerEmbed S p e).restrictScalars ℝ ∘ₗ valForm1L2 hG (L * m) =
       (sp S.L S.k p)⁻¹ • ((h.lbondL2 hG).symm.toLinearEquiv.toLinearMap ∘ₗ
-        (castForm1L2 hG e.symm).toLinearEquiv.toLinearMap) := by
-  refine LinearMap.ext fun f ↦ PiLp.ext fun c ↦ ?_
-  rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.restrictScalars_apply,
-    ofLp_projL2_apply, h.layerEmbed_apply, ← Complex.ofReal_inv, Complex.coe_smul, map_smul,
-    valForm1L2_apply, proj_val, LinearMap.smul_apply, LinearMap.comp_apply]
-  simp only [lbondEquiv_apply, LinearIsometryEquiv.piLpCongrLeft_symm, LinearEquiv.coe_coe,
-    LinearIsometryEquiv.coe_toLinearEquiv, PiLp.smul_apply,
-    LinearIsometryEquiv.ofLp_piLpCongrLeft_apply, Equiv.symm_symm, castForm1L2_apply,
-    Site.bondCastEquiv_symm, Site.bondCastEquiv_apply]
+        (castForm1L2 hG e.symm).toLinearEquiv.toLinearMap) :=
+  LinearMap.ext fun f ↦ (h.projL2_layerEmbed e hG _).trans (by rw [projForm1L2_valForm1L2]; rfl)
 
 end Lattices.SeqDom.IsFull
 

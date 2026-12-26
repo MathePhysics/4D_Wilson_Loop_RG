@@ -149,20 +149,28 @@ local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 
 variable {h m k : ℕ} {r : ℝ} {U : E → Config N (nn h m k 0)}
 
-/-- **The block average `Q'(W)` of the `0`-forms is holomorphic along complex families through
-`1`** (Core `eq:block-average`): the transports are (`RelativeAverage.trans_analyticAt`). -/
-theorem analyticAt_QpStep_apply_of_eq_one {T : Type*} [NormedAddCommGroup T] [NormedSpace ℂ T]
-    {j : ℕ} {W : T → Config N (nn h m k j)} {t₀ : T}
+/-- **The block average is holomorphic along complex families through `1`** (Core
+`eq:block-average`): the transports are (`RelativeAverage.trans_analyticAt`). -/
+theorem analyticAt_blockAvg_of_eq_one {n : ℕ} [NeZero n] {T : Type*} [NormedAddCommGroup T]
+    [NormedSpace ℂ T] {W : T → Config N n} {t₀ : T}
     (hW : ∀ σ w, AnalyticAt ℂ (fun t ↦ ((W t σ w : GLN) : Mat)) t₀) (h1 : W t₀ = 1)
-    (l : Form0 N (nn h m k j)) : AnalyticAt ℂ (fun t ↦ QpStep h m k j (W t) l) t₀ := by
-  refine analyticAt_pi_iff.2 fun y ↦ ?_
-  simp only [QpStep_apply, blockAvg]
+    (lam : Site n → Mat) (y : Site n) {h : ℕ} :
+    AnalyticAt ℂ (fun t ↦ blockAvg (W t) lam y h) t₀ := by
+  simp only [blockAvg]
   refine (Finset.analyticAt_fun_sum _ fun x _ ↦ ?_).fun_const_smul
-  have hg : GoodAt (W t₀) (up h m k j y) h := by
+  have hg : GoodAt (W t₀) y h := by
     rw [h1, ← oneC_eq_one]
     exact goodAt_oneC _ _
   exact SFBounds.Ad_analyticAt (trans_analyticAt W hW _ h x (hg.1 x)
     ((hg.2 x).trans (by norm_num))) analyticAt_const
+
+/-- **The block average `Q'(W)` of the `0`-forms is holomorphic along complex families through
+`1`** (Core `eq:block-average`; `analyticAt_blockAvg_of_eq_one` at every site). -/
+theorem analyticAt_QpStep_apply_of_eq_one {T : Type*} [NormedAddCommGroup T] [NormedSpace ℂ T]
+    {j : ℕ} {W : T → Config N (nn h m k j)} {t₀ : T}
+    (hW : ∀ σ w, AnalyticAt ℂ (fun t ↦ ((W t σ w : GLN) : Mat)) t₀) (h1 : W t₀ = 1)
+    (l : Form0 N (nn h m k j)) : AnalyticAt ℂ (fun t ↦ QpStep h m k j (W t) l) t₀ :=
+  analyticAt_pi_iff.2 fun y ↦ analyticAt_blockAvg_of_eq_one hW h1 l (up h m k j y)
 
 /-- **The coarse gauge average `P̃_j` is real analytic along real families through `1`** (Core
 `eq:block-average`, `lem:average-domain`(ii)), `j < k`. -/

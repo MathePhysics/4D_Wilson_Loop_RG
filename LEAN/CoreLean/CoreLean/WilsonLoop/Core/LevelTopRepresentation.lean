@@ -209,7 +209,7 @@ on every torus of the chain, for every label `q` of `T^{(n+1)}` and the fields `
 window with `B` near `0` (`windowConfig`), the transports of all the blocks of the unit lattice of
 every level `j ≤ n` preserve `𝔤` at the configuration `V^{(j)} = M^j(U(B))` of its data.  The
 configurations have their values in `G` (`eventually_isBlockRegular_levelUnitData_windowConfig`)
-and tend to `1` as `B → 0` (`eventually_tendsto_Mpow_chainLandauConfig`), near which the
+and tend to `1` as `B → 0` (`tendsto_Mpow_chainLandauConfig`), near which the
 transports preserve `𝔤` (`eventually_unitTransportsPreserveLie_nhds_one`). -/
 theorem eventually_unitTransportsPreserveLie_levelUnitData_windowConfig
     [ConnectedSpace G.carrier] :
@@ -217,8 +217,7 @@ theorem eventually_unitTransportsPreserveLie_levelUnitData_windowConfig
         ∀ q : Site ((P.chainScales n m).cellNum (n + 1)), ∀ᶠ B in 𝓝 0, ∀ j (hj : j ≤ n),
           UnitTransportsPreserveLie G (P.chainScales n m).L
             (P.levelUnitData n m j hj (P.windowConfig n m q B)).config univ := by
-  filter_upwards [eventually_isBlockRegular_levelUnitData_windowConfig,
-    eventually_tendsto_Mpow_chainLandauConfig] with P hreg hM n m q
+  filter_upwards [eventually_isBlockRegular_levelUnitData_windowConfig] with P hreg n m q
   have hw := tendsto_planeWaveAverage_nhds_zero (LieSpace G.lieInput_of_compactSpace) q
   have hj (j : Fin (n + 1)) : ∀ᶠ B in 𝓝 0, LatticeKappa.IsGField G
       (P.levelUnitData n m j j.is_le (P.windowConfig n m q B)).config →
@@ -227,7 +226,7 @@ theorem eventually_unitTransportsPreserveLie_levelUnitData_windowConfig
     have ht : Tendsto (fun B ↦ (P.levelUnitData n m j j.is_le (P.windowConfig n m q B)).config)
         (𝓝 0) (𝓝 1) :=
       ((Config.continuous_cast (P.levelSize_eq_L_mul_cellNum n m j j.is_le)).tendsto' 1 1
-        (Config.cast_one _)).comp ((hM n m j (by omega)).comp hw)
+        (Config.cast_one _)).comp ((P.tendsto_Mpow_chainLandauConfig n m j (by omega)).comp hw)
     exact ht.eventually (eventually_unitTransportsPreserveLie_nhds_one G.isClosed_mats _ univ)
   filter_upwards [hreg n m q, eventually_all.2 hj] with B hB hT j hj
   exact hT ⟨j, Nat.lt_succ_of_le hj⟩ (hB j hj).isGField

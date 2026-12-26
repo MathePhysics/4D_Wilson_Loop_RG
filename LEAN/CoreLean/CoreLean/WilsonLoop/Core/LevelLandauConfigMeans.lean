@@ -32,8 +32,8 @@ steps read means at `U_{j+1}(B)` for `B` near `0`.
 * `CoreLean.WilsonLoop.ZeroCouplingSetting.analyticAt_towerConfig_trivialLandauConfig`,
   `towerConfig_trivialLandauConfig_zero`: the configurations in the Landau gauge of the rows, read
   on the tower, are holomorphic in the rows at `0`, where they are `1`.
-* `CoreLean.WilsonLoop.eventually_stepTransportsGood_levelLandauConfig`: **the steps of the levels
-  read means at `U_{j+1}(B)` for `B` near `0`**.
+* `CoreLean.WilsonLoop.ZeroCouplingSetting.eventually_stepTransportsGood_levelLandauConfig`: **the
+  steps of the levels read means at `U_{j+1}(B)` for `B` near `0`**.
 
 ## References
 
@@ -158,30 +158,28 @@ theorem towerConfig_trivialLandauConfig_zero :
       G.lieInput_of_compactSpace 0).cast (P.levelTorus n m j hj).size_eq_N0.symm) = 1 := by
   simp only [towerConfig, trivialLandauConfig_zero, Config.cast_one]
 
-end ZeroCouplingSetting
-
 /-- **The steps of the levels at the configuration in the Landau gauge read means, near `0`**
-(Core `lem:average-domain`(ii), `lem:group-mean`): in the regime, on every torus of the chain, at
+(Core `lem:average-domain`(ii), `lem:group-mean`): on every torus of the chain, at
 every level `j + 1 ≤ n + 1`, the transports which the steps of the levels `i ≤ j` read at
 `U_{j+1}(B)` are means for `B` near `0` (`MultiscaleAverages.StepTransportsGood`).
 
 The Landau-gauge field of the rows is holomorphic at `0` with the value `0`
 (`analyticAt_backgroundField`, `backgroundField_zero`), so the tower reads a holomorphic
-family of the rows through `1` (`ZeroCouplingSetting.analyticAt_towerConfig_trivialLandauConfig`,
+family of the rows through `1` (`analyticAt_towerConfig_trivialLandauConfig`,
 `towerConfig_trivialLandauConfig_zero`), along which the steps read means near `0`
 (`MultiscaleAverages.eventually_stepTransportsGood_of_analyticAt`); the rows of `B` tend to `0`
 with `B`. -/
 theorem eventually_stepTransportsGood_levelLandauConfig :
-    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m j : ℕ, ∀ hj : j ≤ n,
-      ∀ᶠ B in 𝓝 0, StepTransportsGood (Average.InBall P.r) Average.logU
-        (P.towerConfig n m (P.levelLandauConfig n m j hj B)) (j + 1) := by
-  refine .of_forall fun P n m j hj ↦ ?_
+    ∀ᶠ B in 𝓝 0, StepTransportsGood (Average.InBall P.r) Average.logU
+      (P.towerConfig n m (P.levelLandauConfig n m j hj B)) (j + 1) := by
   set D := P.levelTorus n m j hj
   have ht : Tendsto (D.layerRows G.lieInput_of_compactSpace (j + 1)) (𝓝 0) (𝓝 0) :=
     (D.layerRows G.lieInput_of_compactSpace (j + 1)).continuous.tendsto' 0 0 (map_zero _)
   exact ht.eventually (eventually_stepTransportsGood_of_analyticAt P.isLogRadius.pos
     P.isLogRadius.lt_one.le (P.analyticAt_towerConfig_trivialLandauConfig n m j hj)
     (P.towerConfig_trivialLandauConfig_zero n m j hj) (Nat.succ_le_succ hj))
+
+end ZeroCouplingSetting
 
 end WilsonLoop
 

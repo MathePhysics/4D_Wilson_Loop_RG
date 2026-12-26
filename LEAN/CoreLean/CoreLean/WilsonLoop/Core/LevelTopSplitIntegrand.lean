@@ -151,11 +151,10 @@ theorem eventually_hasPlaneWaveFibreSum_sum_levelBlochFeynmanFunctional_split
               (P.chainLandauConfig n m
                 (planeWaveAverage (LieSpace G.lieInput_of_compactSpace) q B)) j O) q
             (P.levelSplitIntegrand n m q j) := by
-  filter_upwards [eventually_analyticAt_chainLandauConfig, eventually_act_levelLandauConfig_eq_self]
-    with P hA hinv n m q j hj
+  filter_upwards [eventually_act_levelLandauConfig_eq_self] with P hinv n m q j hj
   set θ := AddMonoidHom.id (Site ((P.chainScales n m).cellNum (n + 1)))
-  have h1 := (hA n m).1
-  have hV := (hA n m).2
+  have h1 := P.chainLandauConfig_zero n m
+  have hV := P.analyticAt_chainLandauConfig n m
   have hU : ∀ᶠ B in 𝓝 0, ∀ y ∈ (planeWave q).ker, P.IsTopTranslationInvariant n m
       (P.chainLandauConfig n m (planeWaveAverage (LieSpace G.lieInput_of_compactSpace) q B))
       (θ y) :=

@@ -24,8 +24,8 @@ Supplement `S-sec:symbols` ("The operators": the coordinates `e^{iηA}U` of the 
 `S-lem:top-taylor` (i): the configuration `U(B)` in the Landau gauge of the top level of the chain,
 read on the fine lattice of the tower, is `e^{iΦ(B)}` near `B = 0` for the field
 `Φ(B) = (1/i) log U(B)` of `𝔤`-valued `1`-forms (`chainLogField`,
-`eventually_towerConfig_chainLandauConfig_eq_expField`).  The map `Φ` is real analytic at `0` with
-`Φ(0) = 0` (`analyticAt_chainLogField`, `chainLogField_zero`), and equivariant under the
+`eventually_nhds_towerConfig_chainLandauConfig_eq_expField`).  The map `Φ` is real analytic at `0`
+with `Φ(0) = 0` (`analyticAt_chainLogField`, `chainLogField_zero`), and equivariant under the
 translations of the top lattice (`eventually_isEquivariantNear_chainLogField`), so that its Taylor
 coefficients at the plane waves are Bloch waves; their values on a cell have symbols
 (`S-lem:top-taylor` (i), `eventually_exists_hasTaylorCellSymbolsAlong_chainLogField`).  Those of
@@ -55,12 +55,12 @@ waves of the top lattice have symbols (`hasVertexSymbolsAlong_chainConfigFamily`
 * `ZeroCouplingSetting.chainLogField_eq_formCast`: `Φ` is the lift `landauLift`, transported.
 * `ZeroCouplingSetting.chainLevelLogField_zero_eq`: `Φ` is the coordinate `Φ_0` of the level `0`
   (`Core/LevelLogCoordinates.lean`), whose properties at the level `0` follow.
-* `ZeroCouplingSetting.chainLogField_zero`, `ZeroCouplingSetting.analyticAt_chainLogField`, and
-  in the regime `ZeroCouplingSetting.eventually_chainLogField_zero`,
-  `ZeroCouplingSetting.eventually_analyticAt_chainLogField`.
+* `ZeroCouplingSetting.chainLogField_zero`, `ZeroCouplingSetting.analyticAt_chainLogField`: `Φ` is
+  real analytic at `0`, where it vanishes.
 * `ZeroCouplingSetting.chainLogField_eq_logField`: `Φ(B)` is the logarithm `logField` of `U(B)`
   where `U(B)` has its values in `G` near `1`.
-* `ZeroCouplingSetting.eventually_towerConfig_chainLandauConfig_eq_expField`: `U(B) = e^{iΦ(B)}`.
+* `ZeroCouplingSetting.eventually_nhds_towerConfig_chainLandauConfig_eq_expField`:
+  `U(B) = e^{iΦ(B)}` near `B = 0`.
 * `ZeroCouplingSetting.eventually_isEquivariantNear_chainLogField`: `Φ` is equivariant.
 * `ZeroCouplingSetting.eventually_exists_fibreEquation_chainLogField`: the extended derivative
   `DΦ(0)~` solves a fibre equation with an invertible symbol (`S-lem:top-taylor` (i)).
@@ -159,32 +159,29 @@ averaged configuration of the level `0` is the configuration itself. -/
 theorem chainLevelLogField_zero_eq (n m : ℕ) : P.chainLevelLogField n m 0 = P.chainLogField n m :=
   rfl
 
-/-- **`Φ(0) = 0`**, where `U(0) = 1` (`chainLevelLogField_zero`). -/
-theorem chainLogField_zero {n m : ℕ} (h1 : P.chainLandauConfig n m 0 = 1) :
-    P.chainLogField n m 0 = 0 :=
-  P.chainLevelLogField_zero (Nat.zero_le _) h1
+/-- **`Φ(0) = 0`**, as `U(0) = 1` (`chainLevelLogField_zero`). -/
+theorem chainLogField_zero (n m : ℕ) : P.chainLogField n m 0 = 0 :=
+  P.chainLevelLogField_zero (Nat.zero_le _)
 
 /-- **`Φ` is real analytic at `0`** (Core `lem:logarithm`): the values of `U(B)` are real analytic
 at `0`, where they are `1`, and the logarithm is analytic on the ball `‖W - 1‖ < 1`; the level `0`
 of `analyticAt_chainLevelLogField`. -/
-theorem analyticAt_chainLogField {n m : ℕ} (h1 : P.chainLandauConfig n m 0 = 1)
-    (hA : ∀ σ w, AnalyticAt ℝ (fun B ↦ ((P.chainLandauConfig n m B σ w : GLN) : Mat)) 0) :
-    AnalyticAt ℝ (P.chainLogField n m) 0 :=
-  P.analyticAt_chainLevelLogField (Nat.zero_le _) h1 hA
+theorem analyticAt_chainLogField (n m : ℕ) : AnalyticAt ℝ (P.chainLogField n m) 0 :=
+  P.analyticAt_chainLevelLogField (Nat.zero_le _) (P.chainLandauConfig_zero n m)
+    (P.analyticAt_chainLandauConfig n m)
 
-/-- **In the regime, `Φ` is real analytic at `0`** (`analyticAt_chainLogField`): `U(B)` is `1` at
-`0` and real analytic there (`eventually_analyticAt_chainLandauConfig`). -/
+/-- `analyticAt_chainLogField` in the regime.  It serves only the proof below the open statement
+`exists_hasTaylorCellSymbolsAlong_chainLevelLogField` and is to be removed with the hypotheses
+which it discharges there. -/
 theorem eventually_analyticAt_chainLogField [ConnectedSpace G.carrier] :
-    ∀ᶠ P in regime G L, ∀ n m : ℕ, AnalyticAt ℝ (P.chainLogField n m) 0 := by
-  filter_upwards [eventually_analyticAt_chainLandauConfig] with P han n m
-  exact P.analyticAt_chainLogField (han n m).1 (han n m).2
+    ∀ᶠ P in regime G L, ∀ n m : ℕ, AnalyticAt ℝ (P.chainLogField n m) 0 :=
+  .of_forall analyticAt_chainLogField
 
-/-- **In the regime, `Φ(0) = 0`** (`chainLogField_zero`): `U(0) = 1`
-(`eventually_analyticAt_chainLandauConfig`). -/
+/-- `chainLogField_zero` in the regime, kept for the same proof as
+`eventually_analyticAt_chainLogField` and to be removed with it. -/
 theorem eventually_chainLogField_zero [ConnectedSpace G.carrier] :
-    ∀ᶠ P in regime G L, ∀ n m : ℕ, P.chainLogField n m 0 = 0 := by
-  filter_upwards [eventually_analyticAt_chainLandauConfig] with P han n m
-  exact P.chainLogField_zero (han n m).1
+    ∀ᶠ P in regime G L, ∀ n m : ℕ, P.chainLogField n m 0 = 0 :=
+  .of_forall chainLogField_zero
 
 /-- **`Φ(B)` is the logarithm of `U(B)` in the exponential chart** (Core `lem:logarithm`(ii);
 `LieSpace.logChart_eq_proj_smul_logM`): where `U(B)` has its values in `G`, in the ball
@@ -212,17 +209,23 @@ theorem towerConfig_chainLandauConfig_eq_expField {r : ℝ} (hr : G.IsLogRadius 
   rw [P.chainLogField_eq_logField hr hG hB,
     expField_logField _ hr fun μ x ↦ by simpa using hB μ x, GField.toConfig_ofConfig]
 
-/-- **`U(B) = e^{iΦ(B)}` near `B = 0`** (Supplement `S-sec:symbols`: `U(τ) = e^{ia₀A(τ)}`): in the
-regime, for every step `n + 1`, on the tori of the chain for large `m`,
-near `B = 0` the configuration `U(B)` read on the fine
-lattice is the exponential of its logarithmic coordinates: the level `0` of
+/-- **`U(B) = e^{iΦ(B)}` near `B = 0`** (Supplement `S-sec:symbols`: `U(τ) = e^{ia₀A(τ)}`): for
+every step `n + 1`, on every torus of the chain, near `B = 0` the configuration `U(B)` read on the
+fine lattice is the exponential of its logarithmic coordinates: the level `0` of
 `eventually_chainLevelConfig_eq_expField`, where `U(B)` has its values in `G` near `U(0) = 1`. -/
+theorem eventually_nhds_towerConfig_chainLandauConfig_eq_expField (n m : ℕ) :
+    ∀ᶠ B in 𝓝 0, P.towerConfig n m (P.chainLandauConfig n m B) =
+      (expField G.lieInput_of_compactSpace 1 (P.chainLogField n m B)).toConfig :=
+  P.eventually_chainLevelConfig_eq_expField n m 0 (Nat.zero_le _)
+
+/-- `eventually_nhds_towerConfig_chainLandauConfig_eq_expField` in the regime, on the tori of large
+side, kept for the same proof as `eventually_analyticAt_chainLogField` and to be removed with it. -/
 theorem eventually_towerConfig_chainLandauConfig_eq_expField [ConnectedSpace G.carrier] :
     ∀ᶠ P in regime G L, ∀ n, ∀ᶠ m in atTop, ∀ᶠ B in 𝓝 0,
       P.towerConfig n m (P.chainLandauConfig n m B) =
-        (expField G.lieInput_of_compactSpace 1 (P.chainLogField n m B)).toConfig := by
-  filter_upwards [eventually_chainLevelConfig_eq_expField] with P h n
-  exact .of_forall fun m ↦ h n m 0 (Nat.zero_le _)
+        (expField G.lieInput_of_compactSpace 1 (P.chainLogField n m B)).toConfig :=
+  .of_forall fun P n ↦
+    .of_forall (P.eventually_nhds_towerConfig_chainLandauConfig_eq_expField n)
 
 /-! ### The translations -/
 
@@ -330,12 +333,12 @@ theorem eventually_chainLandauGaugeOne_fderiv_chainLogField [ConnectedSpace G.ca
 complex fields of the top lattice to them, whose fibres have symbols `s(p)`, `f(p)` along the
 chain (`HasFibreSymbol`, in the charts `towerBondChart` of the fine lattice and the one-point
 charts of the top lattice), periodic, `s` continuous and invertible at every momentum (the
-momentum `0` included, as the second order needs) and `f` continuous off `p ≡ 0`,
+momentum `0` included, as the second order needs) and `f` continuous,
 such that on the tori of the chain of large side `A_m ∘ DΦ(0)~ = F_m`, `DΦ(0)~` the complex
 extension of the derivative of `Φ` at `0` (`complexFieldDerivMap`).
 
 With the witness `A = id`, `F = DΦ(0)~`, the statement is equivalent to: `DΦ(0)~` has a fibre
-symbol, periodic and continuous off `p ≡ 0`.  Its content is in the choice of `A` and `F`: the
+symbol, periodic and continuous.  Its content is in the choice of `A` and `F`: the
 normal equations of the Landau system at `U = 1` (`Core/LandauSystemOne.lean`).  `X = DΦ(0)B`, read
 on the tower, solves three linear equations: the constraint `Q_{n+1}(1)X = cB`
 (`eventually_chainAverageOne_fderiv_chainLogField`), the criticality `E₂X = 0`
@@ -363,7 +366,7 @@ theorem eventually_exists_fibreEquation_chainLogField [ConnectedSpace G.carrier]
         (∀ p, IsUnit (s p)) ∧
         (∀ ℓ ∈ EuclideanSpace.cubicLattice (Fin 4) Real.pi, ∀ p, s (p + ℓ) = s p) ∧
         (∀ ℓ ∈ EuclideanSpace.cubicLattice (Fin 4) Real.pi, ∀ p, f (p + ℓ) = f p) ∧
-        Continuous s ∧ ContinuousOn f {p | 0 < momentumDist p} ∧
+        Continuous s ∧ Continuous f ∧
         ∀ᶠ m in atTop, A m ∘ₗ complexFieldDerivMap (LieSpace.realForm G.lieInput_of_compactSpace)
           (RealForm.pi fun _ : Fin 4 × Site (P.levelSize n m 0) ↦
             LieSpace.realForm G.lieInput_of_compactSpace) (P.chainLogField n m) = F m := by
@@ -392,8 +395,8 @@ theorem eventually_exists_fibreEquation_chainLogField [ConnectedSpace G.carrier]
       (hq.adjoint _ _ (.of_forall hQi))
       (.of_forall (P.isIntertwiningMap_translation_complexTopFieldCast n))).smul (c : ℂ)
   · simp only [hqper ℓ hℓ]
-  · exact ((((RealForm.continuous_adjoint _ _).comp hqc).linearMap_comp
-      continuous_const).const_smul (c : ℂ)).continuousOn
+  · exact (((RealForm.continuous_adjoint _ _).comp hqc).linearMap_comp
+      continuous_const).const_smul (c : ℂ)
   · filter_upwards [hc, h₂ n, h₃ n] with m hm₁ hm₂ hm₃
     refine (RealForm.pi fun _ ↦ LieSpace.realForm G.lieInput_of_compactSpace).ext_incl fun B ↦ ?_
     have hX : (RealForm.pi fun _ ↦ LieSpace.realForm G.lieInput_of_compactSpace).incl
@@ -434,7 +437,7 @@ theorem eventually_exists_hasTaylorSymbols₁Along_chainLogField [ConnectedSpace
     (RealForm.isComplexification_translation _ _ _) (he n m)
   -- so its fibres have the symbol `s(p)⁻¹ f(p)`
   have hM := HasFibreSymbol.isTorusSymbolAlong_blochFibre_of_comp_eq (Eventually.of_forall hT) hA
-    hF hAT (fun p _ ↦ hs p) hsper hfper hsc.continuousOn hfc
+    hF hAT (fun p _ ↦ hs p) hsper hfper hsc.continuousOn hfc.continuousOn
   exact ⟨_, _, HasTaylorSymbols₁Along.of_isEquivariantNear (fun _ _ _ ↦ rfl) (he n)
     (HasTaylorCellSymbols₁Along.of_isTorusSymbolAlong_blochFibre _ hM)⟩
 
@@ -480,8 +483,8 @@ theorem eventually_exists_cellSymbol₂_chainLogField [ConnectedSpace G.carrier]
                 (star (planeWaveField q (Pi.single μ 1))) (planeWaveField q (Pi.single ν 1)))))
             fun _ p ↦ ℓ (φ₂ p μ ν X) := by
   filter_upwards [eventually_exists_hasTaylorSymbols₁Along_chainLogField,
-    eventually_isEquivariantNear_chainLogField, eventually_chainLandauMap_formCast_landauLift,
-    eventually_analyticAt_chainLogField, eventually_chainLogField_zero] with P h₁ he hFΦ hΦ hΦ₀ n
+    eventually_isEquivariantNear_chainLogField, eventually_chainLandauMap_formCast_landauLift]
+      with P h₁ he hFΦ n
   obtain ⟨φ₁, φ₁', hT₁⟩ := h₁ n
   obtain ⟨f₂, hf₂⟩ := P.exists_hasBlochSymbol₂Along_chainLandauMap n
   -- the symbol `s` of the Gram operator, invertible at `0`
@@ -506,7 +509,8 @@ theorem eventually_exists_cellSymbol₂_chainLogField [ConnectedSpace G.carrier]
         (Fin 4 × Site (P.levelSize n m 0)) (LieSpace.realForm G.lieInput_of_compactSpace))
       (he n m) q μ ν X) hΨ
     (.of_forall fun m ↦ P.contDiffAt_chainLandauMap n m)
-    (.of_forall fun m ↦ (hΦ n m).contDiffAt) (.of_forall (hΦ₀ n))
+    (.of_forall fun m ↦ (P.analyticAt_chainLogField n m).contDiffAt)
+    (.of_forall (P.chainLogField_zero n))
     (P.eventually_blochFibre_zero_extendHom_fderiv_chainLandauMap hs) hf₂
     (by rw [← Module.End.mul_eq_comp, ← Module.End.one_eq_id]
         exact Ring.inverse_mul_cancel _ (hsu 0)) μ ν X ℓ
@@ -579,10 +583,6 @@ theorem hasVertexSymbolsAlong_chainConfigFamily {n : ℕ}
     (hT : HasTaylorSymbolsAlong atTop (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
       (fun m ↦ RealForm.pi fun _ : Fin 4 × Site (P.levelSize n m 0) ↦
             LieSpace.realForm G.lieInput_of_compactSpace) (P.chainLogField n) φ₁ φ₁' φ₂)
-    (hid : ∀ᶠ m in atTop, ∀ᶠ B in 𝓝 0, P.towerConfig n m (P.chainLandauConfig n m B) =
-      (expField G.lieInput_of_compactSpace 1 (P.chainLogField n m B)).toConfig)
-    (h1 : ∀ m, P.chainLandauConfig n m 0 = 1)
-    (han : ∀ m σ w, AnalyticAt ℝ (fun B ↦ ((P.chainLandauConfig n m B σ w : GLN) : Mat)) 0)
     {D D' V' W' : Type*} [AddCommGroup V'] [Module ℂ V'] [AddCommGroup W'] [Module ℂ W']
     [Module.Finite ℂ ((D → V') →ₗ[ℂ] (D' → W'))] {Y Y' V W : ℕ → Type*}
     [∀ m, AddAction (Site ((P.chainScales n m).cellNum (n + 1))) (Y m)]
@@ -610,7 +610,7 @@ theorem hasVertexSymbolsAlong_chainConfigFamily {n : ℕ}
       (fun m _ ↦ configFamily (P.chainLandauConfig n m) fun U ↦ A m (P.towerConfig n m U))
       (fun p' p ν X ↦ g₁ p' p (φ₁ p ν X)) (fun p' p μ X ↦ g₁' p' p (φ₁' p μ X))
       (fun p' p μ ν X ↦ g₂ p' p (φ₁' p μ X) (φ₁ p ν X) + g₁₀ p' (φ₂ p μ ν X)) :=
-  P.hasVertexSymbolsAlong_chainLevelConfigFamily (Nat.zero_le _) hT hid h1 han hS hS₂
+  P.hasVertexSymbolsAlong_chainLevelConfigFamily (Nat.zero_le _) hT hS hS₂
 
 end ZeroCouplingSetting
 

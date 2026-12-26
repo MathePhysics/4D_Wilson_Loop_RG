@@ -28,7 +28,6 @@ The open steps are the general statements of `Core/SequenceOperatorsAtOne.lean`.
 
 ## Main statements
 
-* `ZeroCouplingSetting.eventually_tendsto_chainLandauConfig`: `U(B) → 1` as `B → 0`.
 * `ZeroCouplingSetting.levelUnitData_pair`, `ZeroCouplingSetting.levelUnitData_one_pair`: the
   pair of the level at `U`, and at `U = 1`.
 * `inputsTendsto_pairData_one`: the inputs of the pairs `(V i, J(V i))` of every sequence converge
@@ -108,13 +107,6 @@ theorem inputsTendsto_pairData_one (S : SeqDom) (hG : G.LieInput) {r : ℝ} (hr 
 
 namespace ZeroCouplingSetting
 
-/-- **`U(B)` converges to `1` as `B → 0`**, in the regime, on every torus of the chain: it is `1`
-at `B = 0` and real analytic there (`eventually_analyticAt_chainLandauConfig`). -/
-theorem eventually_tendsto_chainLandauConfig [ConnectedSpace G.carrier] :
-    ∀ᶠ P in regime G L, ∀ n m : ℕ, Tendsto (P.chainLandauConfig n m) (𝓝 0) (𝓝 1) := by
-  filter_upwards [eventually_analyticAt_chainLandauConfig] with P hA n m
-  exact Config.AnalyticFamilyAt.tendsto (hA n m).2 (hA n m).1
-
 variable (P : ZeroCouplingSetting G L)
 
 /-- **The pair of the level at `U`** (`torusUnitData`): the pair of the old sequence of the level
@@ -187,9 +179,9 @@ theorem eventually_landauInvertible_levelUnitData_of_tendsto (n m j : ℕ) (hj :
 /-- **The inverses of Core `def:landau-operators`(iv) exist at the levels at `U(B)`, for `B` near
 `0`** (Supplement `S-prop:current-terms`(a): "at a gauge field `G_1` is symmetric and positive
 definite", Core `thm:landau-operators`(iv); (c): at `(1, 0)` the form is "`G(1)⁻¹`", positive):
-in the regime, on every torus of the chain, at every level
-`i ≤ n`, the compressed `G_1⁻¹ = Δ_𝖺 - Δ'_π - Δ^{(2)}_π` and `Q G_1 Q^*` of the data of the level at
-`U(B)` are invertible (`PairConcrete.Data.LandauInvertible`), for `B` near `0`.
+on every torus of the chain, at every level `i ≤ n`, the compressed
+`G_1⁻¹ = Δ_𝖺 - Δ'_π - Δ^{(2)}_π` and `Q G_1 Q^*` of the data of the level at `U(B)` are
+invertible (`PairConcrete.Data.LandauInvertible`), for `B` near `0`.
 
 At `B = 0` the configuration is `1` and the current `J(1) = 0`, so that `G_1⁻¹` is
 `Δ_𝖺(1) = G(1)⁻¹ = 𝐇(1) + DRD^* + Q^*Q`, positive definite on the torus (the constants carry the
@@ -201,15 +193,13 @@ exist (`innerLandauInvertible_levelUnitData_one`, `landauInvertible_levelUnitDat
 operators are built from `U(B)` and `J(U(B))`, continuous in `B`, by compositions and inverses
 which are units at `B = 0`, so they are continuous at `B = 0` and stay invertible near it
 (`eventually_landauInvertible_levelUnitData_of_tendsto`, along `U(B) → 1`,
-`eventually_tendsto_chainLandauConfig`).  Core `thm:landau-operators` is stated on Dirichlet
+`tendsto_chainLandauConfig`).  Core `thm:landau-operators` is stated on Dirichlet
 domains; on the torus of the chain the argument is the one above. -/
-theorem eventually_landauInvertible_levelUnitData_chainLandauConfig [ConnectedSpace G.carrier] :
-    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-      ∀ i : Fin (n + 1),
-        ∀ᶠ B in 𝓝 0, (P.levelUnitData n m i i.is_le
-          (P.chainLandauConfig n m B)).pair.LandauInvertible G.lieInput_of_compactSpace := by
-  filter_upwards [eventually_tendsto_chainLandauConfig] with P hU n m i
-  exact P.eventually_landauInvertible_levelUnitData_of_tendsto n m i i.is_le (hU n m)
+theorem eventually_landauInvertible_levelUnitData_chainLandauConfig (n m : ℕ) (i : Fin (n + 1)) :
+    ∀ᶠ B in 𝓝 0, (P.levelUnitData n m i i.is_le
+      (P.chainLandauConfig n m B)).pair.LandauInvertible G.lieInput_of_compactSpace :=
+  P.eventually_landauInvertible_levelUnitData_of_tendsto n m i i.is_le
+    (P.tendsto_chainLandauConfig n m)
 
 end ZeroCouplingSetting
 

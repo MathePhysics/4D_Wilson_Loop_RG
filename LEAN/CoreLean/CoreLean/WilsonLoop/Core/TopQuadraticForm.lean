@@ -230,7 +230,7 @@ theorem levelLandauParameter_one_comp_topTransverseMinimiser :
     rw [constraintLaplacian_levelUnitGaugeAction_one]
     exact (P.isUnit_levelDeltaPOne n m _).smul
       (Units.mk0 _ (pow_ne_zero 2 (P.L_pow_pos (n + 1)).ne'))
-  have h := P.levelLandauParameter_comp_levelLandauMinimiser (n := n) (m := m) (U := 1)
+  have h := P.levelLandauParameter_comp_levelLandauMinimiser_eq_zero (n := n) (m := m) (U := 1)
     (fun _ _ ↦ G.carrier.one_mem) le_rfl (fun i hi ↦ by
       rw [P.towerConfig_one]
       exact P.isRegularStep_Mpow_one m (by omega)) hΔ (isUnit_levelLandauPrecision_one le_rfl)

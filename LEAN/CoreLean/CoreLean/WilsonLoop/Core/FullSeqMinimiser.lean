@@ -7,7 +7,7 @@ public import CoreLean.WilsonLoop.Core.FullSeqLandauForm
 /-!
 # The minimiser `H_π` of a full sequence between real fields
 
-Core `def:landau-operators`(iii) defines `H_π = G_π Q^* (Q G_π Q^*)⁻¹` on the functions on the bonds
+Core `def:landau-operators`(ii) defines `H_π = G_π Q^* (Q G_π Q^*)⁻¹` on the functions on the bonds
 of the layers.  Supplement `S-prop:top-level`(c) uses it on the sequence with the single layer
 `T^{(p)}` as the constrained minimiser `H = G Qᵀ (Q G Qᵀ)⁻¹` of inner product spaces.  This file
 gives the two facts which are needed for its holomorphic extension in the background: the bound of
@@ -27,7 +27,7 @@ the Landau gauge.
 
 ## References
 
-* Core `def:landau-operators`(iii), `thm:landau-operators`(iii), `eq:minimiser-kernel`,
+* Core `def:landau-operators`(ii), `thm:landau-operators`(iii), `eq:minimiser-kernel`,
   `eq:summation`.
 * Supplement `S-eq:pbg-propagators`, `S-prop:top-level`(c).
 -/
@@ -44,7 +44,7 @@ open GaugeGroup Lattices PairConcrete SequenceIndex WalkLocal
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N}
 
-/-- **The minimiser `H_π` on the torus at the pair `(U, J(U))`** (Core `def:landau-operators`(iii)):
+/-- **The minimiser `H_π` on the torus at the pair `(U, J(U))`** (Core `def:landau-operators`(ii)):
 `H_π = G_π Q^* (Q G_π Q^*)⁻¹`, `G_π = (Δ_𝖺 - Δ'_π)⁻¹`, for the torus as the Dirichlet domain and
 `𝖺 = 1`; upstream's `dirichletHpi`. -/
 def landauMinimiser (S : SeqDom) (hG : G.LieInput) (U : Config N (SequenceAverages.N0 S)) :
@@ -195,7 +195,7 @@ variable {d : PairConcrete.Data S N} (hd : d.IsRealLandauPair hG)
 include hd
 
 /-- **The minimiser `H_π = G_π Q^* (Q G_π Q^*)⁻¹` of a full sequence on the real fields** (Core
-`def:landau-operators`(iii); Supplement `S-eq:pbg-propagators`): at a real pair of the Landau gauge
+`def:landau-operators`(ii); Supplement `S-eq:pbg-propagators`): at a real pair of the Landau gauge
 it is `L^{2p}` times the constrained minimiser of the operator `K` of the pair under the averages in
 the units of the level `p`. -/
 theorem dirichletHpi_valL2 [CompactSpace G.carrier] [ConnectedSpace G.carrier]

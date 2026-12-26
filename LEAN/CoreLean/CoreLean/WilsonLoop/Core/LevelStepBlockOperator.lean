@@ -207,7 +207,7 @@ the regime, on every torus of the chain, at every level `j ≤ n` and every labe
 `T^{(n+1)}`, for `B` near `0` the configuration `U` of the pair of the level at `U(B)`
 (`windowConfig`) has its values in `G`, the transports of its averages lie in `G`, and the steps
 `Q(M^i(U))` and the block averages `Q'(M^i(U))`, `i < j`, preserve the `𝔤`-valued forms.  `U(B)`
-tends to `1` (`eventually_tendsto_chainLandauConfig`), near which these hold
+tends to `1` (`tendsto_chainLandauConfig`), near which these hold
 (`SequenceOperators.eventually_hasTransportsIn_nhds_one`,
 `MultiscaleAverages.eventually_Qstep_Mpow_mem_lie_nhds_one`,
 `MultiscaleAverages.eventually_QpStep_Mpow_mem_lie_nhds_one`). -/
@@ -223,13 +223,13 @@ theorem eventually_preservesLie_levelUnitData_windowConfig [ConnectedSpace G.car
           BlockAveragesPreserveLie G (hS (P.levelSeq n m j hj)) (P.levelSeq n m j hj).mT
             (P.levelSeq n m j hj).k (Average.InBall P.r) Average.logU
             (P.levelUnitData n m j hj (P.windowConfig n m q B)).pair.U j := by
-  filter_upwards [eventually_tendsto_chainLandauConfig] with P hT n m j hj q
+  refine .of_forall fun P n m j hj q ↦ ?_
   have hw : Tendsto (planeWaveAverage (LieSpace hG) q) (𝓝 0) (𝓝 0) := by
     simpa using (planeWaveAverage (LieSpace hG) q).continuous.tendsto 0
   have ht : Tendsto (fun B ↦ (P.windowConfig n m q B).cast (P.size_eq_N0_levelSeq n m j hj))
       (𝓝 0) (𝓝 1) :=
     ((Config.continuous_cast (P.size_eq_N0_levelSeq n m j hj)).tendsto' 1 1
-      (Config.cast_one _)).comp ((hT n m).comp hw)
+      (Config.cast_one _)).comp ((P.tendsto_chainLandauConfig n m).comp hw)
   have hk := (P.isFull_levelSeq n m j hj).le_k
   filter_upwards [hw.eventually (P.eventually_isGField_chainLandauConfig n m),
     ht.eventually (eventually_hasTransportsIn_nhds_one P.isLogRadius (P.levelSeq n m j hj)),

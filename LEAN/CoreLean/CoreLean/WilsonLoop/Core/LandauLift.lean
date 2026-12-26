@@ -113,19 +113,19 @@ theorem formCast_landauLift_apply (n m : ℕ) {k : ℕ} (h : (P.chainScales n m)
       P.landauLift n m B ((b.1, b.2.cast h.symm) : Fin 4 × Site (P.chainScales n m).size) :=
   rfl
 
-/-- **`B_0(0) = 0`**, in the regime: `U(0) = 1` (`eventually_analyticAt_chainLandauConfig`). -/
+/-- **`B_0(0) = 0`**, in the regime: `U(0) = 1` (`chainLandauConfig_zero`). -/
 theorem eventually_landauLift_zero [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ, P.landauLift n m 0 = 0 := by
-  filter_upwards [eventually_analyticAt_chainLandauConfig] with P hP n m
-  rw [landauLift, (hP n m).1]
+  refine .of_forall fun P n m ↦ ?_
+  rw [landauLift, P.chainLandauConfig_zero n m]
   exact configLog_one _
 
 /-- **`B_0` is real analytic at `0`**, in the regime: `U(B)` is real analytic at `0`, where it is
-`1` (`eventually_analyticAt_chainLandauConfig`, `analyticAt_configLog`). -/
+`1` (`analyticAt_chainLandauConfig`, `analyticAt_configLog`). -/
 theorem eventually_analyticAt_landauLift [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ, AnalyticAt ℝ (P.landauLift n m) 0 := by
-  filter_upwards [eventually_analyticAt_chainLandauConfig] with P hP n m
-  exact analyticAt_configLog _ (hP n m).2 (hP n m).1
+  refine .of_forall fun P n m ↦ ?_
+  exact analyticAt_configLog _ (P.analyticAt_chainLandauConfig n m) (P.chainLandauConfig_zero n m)
 
 /-- **`e^{iB_0(B)} = U(B)` near `0`**, in the regime, on every torus of the chain.
 Near `0`, `U(B)` has its values in `G` (`eventually_isGField_chainLandauConfig`) and

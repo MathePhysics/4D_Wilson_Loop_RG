@@ -18,9 +18,9 @@ the expansion `S-eq:top-expansion`:
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.sub_hessianDifferenceOperator_landauGaugeParameter_apply`:
+* `CoreLean.WilsonLoop.sub_hessianDifferenceOperator_landauGaugeParameter_apply_eq_zero`:
   `(𝐇 - Δ'_π) D y = 0` for `P y = 0`.
-* `CoreLean.WilsonLoop.landauGaugeParameter_comp_constrainedMinimiser`: `λ_H = 0`.
+* `CoreLean.WilsonLoop.landauGaugeParameter_comp_constrainedMinimiser_eq_zero`: `λ_H = 0`.
 * `CoreLean.WilsonLoop.adjoint_comp_hessianDifferenceOperator_comp_eq_zero`: the operator of
   `S-eq:hessian-difference` has no form on fields with the gauge parameter `0`.
 
@@ -44,13 +44,13 @@ variable {X Y Ybar Z : Type*}
   [NormedAddCommGroup Y] [InnerProductSpace ℝ Y] [FiniteDimensional ℝ Y]
   [NormedAddCommGroup Ybar] [InnerProductSpace ℝ Ybar] [FiniteDimensional ℝ Ybar]
   [NormedAddCommGroup Z] [InnerProductSpace ℝ Z] [FiniteDimensional ℝ Z]
-  {h H : Module.End ℝ X} {D : Y →ₗ[ℝ] X} {Q : X →ₗ[ℝ] Z} {P : Y →ₗ[ℝ] Ybar} {Dbar : Ybar →ₗ[ℝ] Z}
+  {h Hess : Module.End ℝ X} {D : Y →ₗ[ℝ] X} {Q : X →ₗ[ℝ] Z} {P : Y →ₗ[ℝ] Ybar} {Dbar : Ybar →ₗ[ℝ] Z}
   {a b : ℝ}
 
 /-- **`λ_H = 0`** for the minimiser `H` of a Landau operator (`LinearMap.constrainedMinimiser`;
 Core `thm:landau-operators`(iv)), for a form `h` which vanishes on the residual gauge
 directions. -/
-theorem landauGaugeParameter_comp_constrainedMinimiser (hh : h.IsSymmetric)
+theorem landauGaugeParameter_comp_constrainedMinimiser_eq_zero (hh : h.IsSymmetric)
     (hD : ∀ y, P y = 0 → h (D y) = 0) (hQD : Q ∘ₗ D = Dbar ∘ₗ P) (hP : Surjective P)
     (hΔ : IsUnit (constraintLaplacian D P a)) (hT : IsUnit (landauOperator h D Q P a b)) :
     landauGaugeParameter D P a ∘ₗ (landauOperator h D Q P a b).constrainedMinimiser Q = 0 := by
@@ -62,9 +62,10 @@ theorem landauGaugeParameter_comp_constrainedMinimiser (hh : h.IsSymmetric)
 /-- **`𝐇 - Δ'_π` vanishes on the residual gauge directions** `D y`, `P y = 0`, at the Ward identity
 `M = 𝐇 D` (Core `def:landau-operators`): it is `(1 - D λ)ᵀ 𝐇 (1 - D λ)`
 (`hessianDifferenceOperator_comp_eq_sub`) and `λ_{Dy} = y`. -/
-theorem sub_hessianDifferenceOperator_landauGaugeParameter_apply (hH : H.IsSymmetric)
+theorem sub_hessianDifferenceOperator_landauGaugeParameter_apply_eq_zero
+    (hH : Hess.IsSymmetric)
     (hΔ : IsUnit (constraintLaplacian D P a)) {y : Y} (hy : P y = 0) :
-    (H - hessianDifferenceOperator D (landauGaugeParameter D P a) (H ∘ₗ D)) (D y) = 0 := by
+    (Hess - hessianDifferenceOperator D (landauGaugeParameter D P a) (Hess ∘ₗ D)) (D y) = 0 := by
   rw [hessianDifferenceOperator_comp_eq_sub hH, sub_sub_cancel]
   simp [landauGaugeParameter_apply_of_apply_eq_zero hΔ hy]
 

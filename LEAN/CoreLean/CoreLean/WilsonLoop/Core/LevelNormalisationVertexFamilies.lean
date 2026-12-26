@@ -107,7 +107,7 @@ chain of large side a function `g₀(p')` of the momentum alone (`HasFibreSymbol
 periodic on the whole torus, `p' ≡ 0` included.
 
 In the regime the configuration in the Landau gauge at `B = 0` is `U(0) = 1`
-(`eventually_analyticAt_chainLandauConfig`), and at `U = 1` the symbol of `Γ(1)` on the star bonds
+(`chainLandauConfig_zero`), and at `U = 1` the symbol of `Γ(1)` on the star bonds
 is the compression of its symbol on all the bonds
 (`exists_hasFibreSymbol_extend_starGamma_levelUnitData_one`). -/
 theorem eventually_exists_hasFibreSymbol_extend_levelGammaOperator_zero
@@ -122,10 +122,10 @@ theorem eventually_exists_hasFibreSymbol_extend_levelGammaOperator_zero
           (fun m ↦ P.levelStarChart n m j j.is_le)
           (fun m ↦ (cellForm (P.levelSets n m j j.is_le).starBonds).extend
             (P.levelGammaOperator n m j 0 : _ →ₗ[ℝ] _)) g₀ := by
-  filter_upwards [eventually_analyticAt_chainLandauConfig] with P hA n j
+  refine .of_forall fun P n j ↦ ?_
   have key : ∀ m, (P.levelGammaOperator n m j 0).toLinearMap =
       (P.levelUnitData n m j j.is_le 1).starGamma G.lieInput_of_compactSpace := fun m ↦ by
-    rw [levelGammaOperator, (hA n m).1]
+    rw [levelGammaOperator, P.chainLandauConfig_zero n m]
     rfl
   simp only [key]
   exact P.exists_hasFibreSymbol_extend_starGamma_levelUnitData_one n j j.is_le

@@ -126,17 +126,16 @@ theorem eventually_exists_isTorusSymbolAlong_levelFibreIntegrand [ConnectedSpace
         IsTorusSymbolAlong atTop (fun m ↦ (P.chainScales n m).cellNum (n + 1)) {-1, 0, 1}
           (fun m q' q ↦ P.levelFibreIntegrand n m q j (planeWave q')) M := by
   filter_upwards [eventually_exists_isVertexFamilyAlong_levelCovarianceFamily,
-    eventually_exists_isVertexFamilyAlong_levelGhostFamily,
-    eventually_analyticAt_chainLandauConfig] with P h₁ h₂ hA n j hj
+    eventually_exists_isVertexFamilyAlong_levelGhostFamily] with P h₁ h₂ n j hj
   obtain ⟨s₁, hs₁, hv₁⟩ := h₁ n j hj
   obtain ⟨s₂, hs₂, hv₂⟩ := h₂ n j hj
   have hU₁ : ∀ᶠ m in atTop, ∀ q, IsUnit (P.levelCovarianceFamily n m q j 0) :=
     .of_forall fun m q ↦ isUnit_configFamily_iff.2 <| by
-      rw [(hA n m).1]
+      rw [P.chainLandauConfig_zero n m]
       exact isUnit_cosetLevelCovariance_one _ _ hj
   have hU₂ : ∀ᶠ m in atTop, ∀ q, IsUnit (P.levelGhostFamily n m q j 0) :=
     .of_forall fun m q ↦ isUnit_configFamily_iff.2 <| by
-      rw [(hA n m).1]
+      rw [P.chainLandauConfig_zero n m]
       exact isUnit_cosetLevelGhostOperator_one _ _ hj
   have i₁ := hv₁.isTorusSymbolAlong_blochFibreIntegrand_ringInverse hU₁
     fun p hp ↦ (hs₁ p hp).isUnit

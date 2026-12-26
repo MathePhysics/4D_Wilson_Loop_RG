@@ -187,19 +187,18 @@ section Zero
 variable {P} {n m : ℕ} {V W : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
   [FiniteDimensional ℝ V] [NormedAddCommGroup W] [NormedSpace ℝ W]
 
-/-- **The family along `U(B)` at `B = 0` is the operator at `U = 1`**, where `U(0) = 1`, as in the
-regime (`eventually_analyticAt_chainLandauConfig`). -/
-theorem chainConfigFamily_zero (h : P.chainLandauConfig n m 0 = 1)
-    (A : Config N (P.chainScales n m).size → V →ₗ[ℝ] W) :
+/-- **The family along `U(B)` at `B = 0` is the operator at `U = 1`**, as `U(0) = 1`
+(`chainLandauConfig_zero`). -/
+theorem chainConfigFamily_zero (A : Config N (P.chainScales n m).size → V →ₗ[ℝ] W) :
     configFamily (P.chainLandauConfig n m) A 0 = LinearMap.toContinuousLinearMap (A 1) := by
-  rw [configFamily, h]
+  rw [configFamily, P.chainLandauConfig_zero]
 
-/-- **The family along `U(B)` is invertible at `B = 0` iff the operator is at `U = 1`**, where
+/-- **The family along `U(B)` is invertible at `B = 0` iff the operator is at `U = 1`**, as
 `U(0) = 1` (`isUnit_configFamily_iff`). -/
-theorem isUnit_chainConfigFamily_zero_iff (h : P.chainLandauConfig n m 0 = 1)
+theorem isUnit_chainConfigFamily_zero_iff
     {A : Config N (P.chainScales n m).size → Module.End ℝ V} :
     IsUnit (configFamily (P.chainLandauConfig n m) A 0) ↔ IsUnit (A 1) := by
-  rw [isUnit_configFamily_iff, h]
+  rw [isUnit_configFamily_iff, P.chainLandauConfig_zero]
 
 end Zero
 
@@ -227,11 +226,11 @@ variable {P} {n : ℕ} {D D' V' W' : Type*} [AddCommGroup V'] [Module ℂ V'] [A
 /-- **The family along `U(B)` of a covariant operator of the configurations is a vertex family**
 (Supplement `S-sec:symbols`, "Symbols"; `S-lem:top-taylor`): on the tori of the chain for the
 step `n + 1`, where `U(B)` carries the translations of the fields to those of the fine
-configurations near `B = 0` (`eventually_chainLandauConfig_translation`) and `U(0) = 1`
-(`eventually_analyticAt_chainLandauConfig`), the families `B ↦ A_m(q)(U(B))` of operators `A_m(q)`
-covariant at every configuration, analytic along `U(B)` at `0`, whose values at `U = 1` have the
-fibre symbol `s.f₀` and whose vertices have the symbols `s.s₁`, `s.s₁'`, `s.s₂`, are a vertex family
-with the symbols `s` (`IsTranslationCovariant.isCovariantNear_configFamily`,
+configurations near `B = 0` (`eventually_chainLandauConfig_translation`), the families
+`B ↦ A_m(q)(U(B))` of operators `A_m(q)` covariant at every configuration, analytic along `U(B)`
+at `0`, whose values at `U = 1` have the fibre symbol `s.f₀` and whose vertices have the symbols
+`s.s₁`, `s.s₁'`, `s.s₂`, are a vertex family with the symbols `s`
+(`IsTranslationCovariant.isCovariantNear_configFamily`,
 `analyticAt_configFamily`, `chainConfigFamily_zero`): the chain's twin of
 `isVertexFamily_bareMapFamily`. -/
 theorem _root_.CoreLean.WilsonLoop.IsVertexFamilyAlong.of_chainConfigFamily
@@ -239,7 +238,6 @@ theorem _root_.CoreLean.WilsonLoop.IsVertexFamilyAlong.of_chainConfigFamily
       ∀ᶠ B in 𝓝 0, P.chainLandauConfig n m (translation ℝ (LieSpace G.lieInput_of_compactSpace) _
           (Fin 4 × Site ((P.chainScales n m).cellNum (n + 1))) g B) =
         translate (P.chainLandauConfig n m B) (-P.fineTranslationHom n m g.toAdd))
-    (h1 : ∀ m, P.chainLandauConfig n m 0 = 1)
     (hρ : ∀ m, (e m).IsComplexification (ρ m)
       (translation ℂ V' (Site ((P.chainScales n m).cellNum (n + 1))) (Y m)))
     (hσ : ∀ m, (e' m).IsComplexification (σ m)
@@ -258,18 +256,17 @@ theorem _root_.CoreLean.WilsonLoop.IsVertexFamilyAlong.of_chainConfigFamily
   isCovariantNear := .of_forall fun m q ↦ (hA m q).isCovariantNear_configFamily (hτ m)
   contDiffAt := .of_forall fun m q ↦ (analyticAt_configFamily (han m q)).contDiffAt
   symbol_zero := hf₀.congr (fun m _ _ ↦ by
-    rw [chainConfigFamily_zero (h1 m), LinearMap.coe_toContinuousLinearMap]) fun _ _ ↦ rfl
+    rw [chainConfigFamily_zero, LinearMap.coe_toContinuousLinearMap]) fun _ _ ↦ rfl
   hasVertexSymbols := hv
 
 omit [∀ m, FiniteDimensional ℝ (W m)] in
 /-- **The symbol at `0` of a vertex family along `U(B)` may be read off the operators at `U = 1`**,
-where `U(0) = 1` (`IsVertexFamilyAlong.withSymbolZero`): the symbol at `0` of a family built by the
+as `U(0) = 1` (`IsVertexFamilyAlong.withSymbolZero`): the symbol at `0` of a family built by the
 rules of the vertex families is a large term, and the symbol of the operator at `U = 1` replaces
 it. -/
 theorem _root_.CoreLean.WilsonLoop.IsVertexFamilyAlong.withSymbolAtOne
     (h : IsVertexFamilyAlong atTop c c' e e' ρ σ
       (fun m q ↦ configFamily (P.chainLandauConfig n m) (A m q)) s)
-    (h1 : ∀ m, P.chainLandauConfig n m 0 = 1)
     {g₀ : EuclideanSpace ℝ (Fin 4) → (D → V') →ₗ[ℂ] (D' → W')}
     (hg₀ : IsTorusSymbolAlong atTop (fun m ↦ (P.chainScales n m).cellNum (n + 1)) {0}
       (fun m q' q ↦ blochFibre (c m) (c' m) (planeWave q') ((e m).extendHom (e' m) (A m q 1)))
@@ -277,7 +274,7 @@ theorem _root_.CoreLean.WilsonLoop.IsVertexFamilyAlong.withSymbolAtOne
     IsVertexFamilyAlong atTop c c' e e' ρ σ
       (fun m q ↦ configFamily (P.chainLandauConfig n m) (A m q)) (s.withSymbolZero g₀) :=
   h.withSymbolZero (hg₀.congr (fun m _ _ ↦ by
-    rw [chainConfigFamily_zero (h1 m), LinearMap.coe_toContinuousLinearMap]) fun _ _ ↦ rfl)
+    rw [chainConfigFamily_zero, LinearMap.coe_toContinuousLinearMap]) fun _ _ ↦ rfl)
 
 end VertexFamily
 

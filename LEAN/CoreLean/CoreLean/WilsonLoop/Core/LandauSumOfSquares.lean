@@ -53,13 +53,15 @@ section Algebra
 
 variable (D : Y →L[𝕜] X) (P : Y →L[𝕜] Yb)
 
-/-- **The dual constraint of the gauge parameters**, `S = G' P^*` with `G' = (D^* D + P^* P)⁻¹`, in
-terms of the pseudo-inverse of the pair `(D, P)`: `S^* S = P G'² P^*`. -/
+/-- **The dual constraint of the gauge parameters** (Core `def:operators`(iii)), `S = G' P^*`
+with `G' = (D^* D + P^* P)⁻¹`, in terms of the pseudo-inverse of the pair `(D, P)`:
+`S^* S = P G'² P^*`. -/
 def gaugeConstraint : Yb →L[𝕜] Y :=
   ((D.prodL2 P).pinv ∘L adjoint (D.prodL2 P).pinv) ∘L adjoint P
 
-/-- **The map `R D^*`** of the Landau gauge term `D R D^*`, `R = 1 - G' P^* (P G'² P^*)⁻¹ P G'`, in
-terms of pseudo-inverses: `D^* - (S⁺)^* P (G' D^*)`, `S = G' P^*`. -/
+/-- **The map `R D^*`** of the Landau gauge term `D R D^*` (Core `def:operators`(iii), (iv)),
+`R = 1 - G' P^* (P G'² P^*)⁻¹ P G'`, in terms of pseudo-inverses:
+`D^* - (S⁺)^* P (G' D^*)`, `S = G' P^*`. -/
 def landauDivergence : X →L[𝕜] Y :=
   adjoint D - adjoint (gaugeConstraint D P).pinv ∘L P ∘L (D.prodL2 P).pinv ∘L inlL2 𝕜 X Yb
 

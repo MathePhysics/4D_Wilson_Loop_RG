@@ -925,6 +925,7 @@ public import CoreLean.WilsonLoop.Core.LandauOperatorPositive
 public import CoreLean.WilsonLoop.Core.LandauOperatorRealForm
 public import CoreLean.WilsonLoop.Core.LandauOperatorVertices
 public import CoreLean.WilsonLoop.Core.LandauOperatorsAnalytic
+public import CoreLean.WilsonLoop.Core.LandauOperatorsOne
 public import CoreLean.WilsonLoop.Core.LandauOperatorsReal
 public import CoreLean.WilsonLoop.Core.LandauOperatorsStar
 public import CoreLean.WilsonLoop.Core.LandauOperatorsTendsto

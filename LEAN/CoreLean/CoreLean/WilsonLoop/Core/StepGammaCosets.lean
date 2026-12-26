@@ -217,12 +217,11 @@ theorem eventually_isBlochPosDef_stepGamma_zero_levelUnitData_chainLandauConfig
                 G.lieInput_of_compactSpace 0) O := by
   filter_upwards
     [eventually_analyticAt_blochBlockMap_stepGamma_zero_levelUnitData_chainLandauConfig,
-      eventually_isBlochPosDef_stepGamma_zero_levelUnitData_one,
-      eventually_analyticAt_chainLandauConfig]
-    with P hA h1 hU n m F _ _ ℓ H _ _ θ ψ₀ hθ O hO j hj
+      eventually_isBlochPosDef_stepGamma_zero_levelUnitData_one]
+    with P hA h1 n m F _ _ ℓ H _ _ θ ψ₀ hθ O hO j hj
   refine IsBlochPosDef.eventually_nhds_of_blochBlockMap ?_ fun w ↦
     (hA n m ℓ θ ψ₀ hθ O hO j hj w).continuousAt
-  rw [map_zero, (hU n m).1]
+  rw [map_zero, P.chainLandauConfig_zero n m]
   exact h1 n m j hj _ ψ₀ O
 
 end ZeroCouplingSetting

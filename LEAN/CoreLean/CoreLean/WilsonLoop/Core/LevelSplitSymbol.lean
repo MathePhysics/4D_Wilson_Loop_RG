@@ -152,9 +152,7 @@ private theorem eventually_nonempty_levelSplitSymbols [ConnectedSpace G.carrier]
       Nonempty (LevelSplitSymbols P n j hj) := by
   filter_upwards [eventually_exists_isVertexFamilyAlong_levelSplitFormFamily,
     eventually_exists_isVertexFamilyAlong_levelSplitProjFamily,
-    eventually_exists_isVertexFamilyAlong_levelLaplacianFamily,
-    eventually_analyticAt_chainLandauConfig]
-    with P h₁ h₂ h₃ hA n j hj
+    eventually_exists_isVertexFamilyAlong_levelLaplacianFamily] with P h₁ h₂ h₃ n j hj
   obtain ⟨s₁, hs₁, hv₁⟩ := h₁ n j hj
   obtain ⟨s₂, hs₂, hv₂⟩ := h₂ n j hj
   obtain ⟨s₃, hs₃, hv₃⟩ := h₃ n j hj
@@ -165,11 +163,11 @@ private theorem eventually_nonempty_levelSplitSymbols [ConnectedSpace G.carrier]
     form_family := hv₁
     proj_family := hv₂
     lap_family := hv₃
-    form_unit := .of_forall fun m _ ↦ (isUnit_chainConfigFamily_zero_iff (hA n m).1).2
+    form_unit := .of_forall fun m _ ↦ isUnit_chainConfigFamily_zero_iff.2
       (isUnit_cosetLevelSplitForm_one _ _ hj)
-    proj_unit := .of_forall fun m _ ↦ (isUnit_chainConfigFamily_zero_iff (hA n m).1).2
+    proj_unit := .of_forall fun m _ ↦ isUnit_chainConfigFamily_zero_iff.2
       (isUnit_cosetLevelSplitProj_one _ _ hj)
-    lap_unit := .of_forall fun m _ ↦ (isUnit_chainConfigFamily_zero_iff (hA n m).1).2
+    lap_unit := .of_forall fun m _ ↦ isUnit_chainConfigFamily_zero_iff.2
       (isUnit_cosetLevelLaplacian_one _ _ hj)
     form_inv := hs₁
     proj_inv := by

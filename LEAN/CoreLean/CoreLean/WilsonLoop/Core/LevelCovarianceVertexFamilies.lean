@@ -106,21 +106,20 @@ theorem eventually_exists_isVertexFamilyAlong_levelCovarianceFamily [ConnectedSp
           (fun m ↦ bondTranslationRep (P.towerTranslationHom n m j) G.lieInput_of_compactSpace)
           (fun m q ↦ P.levelCovarianceFamily n m q j) s := by
   filter_upwards [eventually_exists_isVertexFamilyAlong_levelAverageFamily,
-    eventually_exists_isVertexFamilyAlong_chainCosetFeynmanFamily,
-    eventually_analyticAt_chainLandauConfig] with P hQ hF hA n j hj
+    eventually_exists_isVertexFamilyAlong_chainCosetFeynmanFamily] with P hQ hF n j hj
   obtain ⟨t, -, hvQ⟩ := hQ n j hj
   obtain ⟨u, hu, hvF⟩ := hF n
   obtain ⟨s, hs, hpos⟩ := P.exists_isTorusSymbolAlong_cosetLevelCovariance_one n j hj
   -- the inverse of the Feynman operator of the cosets
   have hvFi := hvF.ringInverse_of_isUnit
-    (.of_forall fun m _ ↦ (isUnit_chainConfigFamily_zero_iff (hA n m).1).2
+    (.of_forall fun m _ ↦ isUnit_chainConfigFamily_zero_iff.2
       (isUnit_chainCosetFeynmanOperator_one _ _))
     fun p hp ↦ hu ▸ P.isUnit_levelFeynmanSymbol n hp
   have hvQt := hvQ.adjoint
   have hv := hvQ.comp (U' := 𝔤ᶜ) (hvFi.comp (U' := 𝔤ᶜ) hvQt)
   simp only [← levelCovarianceFamily_eq_comp] at hv
   exact ⟨_, fun p hp ↦ by rw [VertexSymbols.withSymbolZero_f₀]; exact hpos p hp,
-    hv.withSymbolAtOne (g₀ := s) (fun m ↦ (hA n m).1) (by simpa only [RealForm.extendHom_self])⟩
+    hv.withSymbolAtOne (g₀ := s) (by simpa only [RealForm.extendHom_self])⟩
 
 /-- **The vertices of the covariance of the cosets `S̃_j(U(B))` have symbols along the chain**
 (Supplement `S-eq:two-brackets`, `S-prop:top-level` (b), `S-sec:symbols`, "Symbols"): the vertex
@@ -172,13 +171,12 @@ theorem eventually_exists_isVertexFamilyAlong_levelGhostFamily [ConnectedSpace G
           (fun m q ↦ P.levelGhostFamily n m q j) s := by
   filter_upwards [eventually_exists_isVertexFamilyAlong_levelCovarianceFamily,
     eventually_exists_isVertexFamilyAlong_levelGaugeActionFamily,
-    eventually_exists_isVertexFamilyAlong_levelAdjointGaugeActionFamily,
-    eventually_analyticAt_chainLandauConfig] with P hS hD hDa hA n j hj
+    eventually_exists_isVertexFamilyAlong_levelAdjointGaugeActionFamily] with P hS hD hDa n j hj
   obtain ⟨s, hpos, hvS⟩ := hS n j hj
   obtain ⟨d, hd, hvD⟩ := hD n j hj
   obtain ⟨da, hda, hvDa⟩ := hDa n j hj
   have hvSi := hvS.ringInverse_of_isUnit
-    (.of_forall fun m _ ↦ (isUnit_chainConfigFamily_zero_iff (hA n m).1).2
+    (.of_forall fun m _ ↦ isUnit_chainConfigFamily_zero_iff.2
       (isUnit_cosetLevelCovariance_one _ _ hj))
     fun p hp ↦ (hpos p hp).isUnit
   have hv := (hvDa.comp (U' := 𝔤ᶜ) (hvSi.comp (U' := 𝔤ᶜ) hvD)).add_realBlochProj

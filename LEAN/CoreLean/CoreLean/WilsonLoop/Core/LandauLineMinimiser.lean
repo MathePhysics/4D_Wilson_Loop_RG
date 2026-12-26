@@ -24,7 +24,7 @@ which do not depend on the level, the torus, the field nor the sequence of domai
 ## References
 
 * Supplement `S-lem:top-taylor`(ii).
-* Core `def:landau-operators`(iii), `thm:landau-operators`(i), (iii), `eq:minimiser-kernel`.
+* Core `def:landau-operators`(ii), `thm:landau-operators`(i), (iii), `eq:minimiser-kernel`.
 -/
 
 @[expose] public section

@@ -9,11 +9,13 @@ public import CoreLean.WilsonLoop.Core.SequenceBlockSurjective
 /-!
 # The lower bound of `Δ'_𝖺(1)` of a level
 
-`Δ'_𝖺(1) = D̄_0ᵀD̄_0 + 𝖺_j L^{-2j} P̃ᵀP̃` of the level `j` is bounded below by
-`L^{-2j} / 8` on every torus (`ZeroCouplingSetting.sq_norm_le_inner_levelDeltaPOne`): in the units
-in which `a_j = 1` the bound is a number. It is upstream's Core `lem:sf-coercivity`, the inequality
-of Poincaré on the blocks (`SmallFieldDecay.sf_conjugated` at the trivial field and weight), read on
-the `𝔤`-valued functions.
+`Δ'_𝖺(1) = D̄_0ᵀD̄_0 + 𝖺_j L^{-2j} P̃ᵀP̃` of the level `j` satisfies
+`‖D̄_0 y‖² + L^{-2j} ‖y‖² ≤ 3 ⟨y, Δ'_𝖺(1) y⟩` on every torus and at every order `j ≤ n + 1`
+(`ZeroCouplingSetting.sq_norm_gaugeAction_add_le_inner_levelDeltaPOne`): in the units in which
+`a_j = 1` it is bounded below by a number. This is Core `lem:sf-coercivity`, with its constant, on a
+sequence with one layer. The inequality of Poincaré on the blocks is upstream's
+`SmallFieldCoercivity.sf_coercivity`; here it is read on the matrices, on every sequence
+(`SmallFieldDecay.dsqM_add_wnormM_le`), and then on the `𝔤`-valued functions of a level.
 
 ## Main statements
 
@@ -21,7 +23,11 @@ the `𝔤`-valued functions.
   mean.
 * `ZeroCouplingSetting.inner_levelDeltaPOne_eq_Phi`: the form of `Δ'_𝖺(1)` is upstream's scalar
   form at the trivial field.
-* `ZeroCouplingSetting.sq_norm_le_inner_levelDeltaPOne`: the lower bound.
+* `SmallFieldDecay.dsqM_add_wnormM_le`: `eq:sf-coercivity` for the functions with values in the
+  matrices.
+* `ZeroCouplingSetting.sq_norm_gaugeAction_add_le_inner_levelDeltaPOne`: `eq:sf-coercivity` for a
+  level; `ZeroCouplingSetting.sq_norm_le_inner_levelDeltaPOne`: its consequence without the
+  gradient, with the constant `8`.
 
 ## References
 
@@ -75,6 +81,39 @@ theorem _root_.CoreLean.Lattices.SeqDom.IsFull.compressL2_DeltaP_one_eq_DeltaS [
     h.compressL2_DeltaP_eq hG LatticeKappa.isGField_one (hasTransportsIn_one hlog'),
     h.siteAverageL2_one hG hlog, h.siteAverageL2_one hG hlog', h2]
 
+/-- **The scalar form at the trivial field** (Core `lem:sf-coercivity`, `eq:sf-coercivity`):
+`‖∂λ‖₂² + ‖λ‖_w² ≤ 3 ⟨λ^*, Δ'_𝖺(1) λ⟩` for every `λ` with values in the matrices, on every sequence.
+It is upstream's `SmallFieldCoercivity.sf_coercivity` for the values read as vectors, with the form
+of `SmallFieldDecay.phi_trivial`. -/
+theorem _root_.CoreLean.SmallFieldDecay.dsqM_add_wnormM_le [NeZero N] {n : ℕ} [NeZero n]
+    (S : Blocks.DomSeq n) (lam : Site n → Matrix (Fin N) (Fin N) ℂ) :
+    dsqM lam + wnormM S lam ≤ 3 * (Phi S 1 (fun _ _ ↦ 1) (fun x ↦ (lam x)ᴴ) lam).re := by
+  have hN : (0 : ℝ) < N := Nat.cast_pos.2 (NeZero.pos N)
+  have hΦ := phi_trivial S (fun _ ↦ 0) lam
+  rw [conjL_zero, conjR_zero] at hΦ
+  have h := SmallFieldCoercivity.sf_coercivity S fun x ↦ flat (lam x)
+  have h0 : conjForm0 S (fun _ ↦ 0) (fun x ↦ flat (lam x)) =
+      SmallFieldCoercivity.dsq (fun x ↦ flat (lam x)) +
+        SmallFieldCoercivity.cform S fun x ↦ flat (lam x) := by
+    simp [conjForm0, SmallFieldCoercivity.dsq, SmallFieldCoercivity.cform]
+  rw [← h0, dsq_flat, wnorm_flat] at h
+  refine le_of_mul_le_mul_left ?_ hN
+  refine (mul_add _ _ _).trans_le (h.trans_eq ?_)
+  rw [show (Phi S 1 (fun _ _ ↦ 1) (fun x ↦ (lam x)ᴴ) lam).re = _ from hΦ]
+  field_simp
+
+/-- **The squared norm of the gradient at `U = 1`** of a `𝔤`-valued function, `‖D(1) y‖² = ‖∂y‖₂²`
+in the units in which the spacing is `1`. -/
+theorem sq_norm_covariantDerivative_one {n : ℕ} [NeZero n] (y : LieSpace.L2 hG (Site n)) :
+    ‖covariantDerivative hG 1 (1 : Config N n) y‖ ^ 2 = dsqM (valL2 hG _ y) := by
+  rw [← sum_hs_valL2_sq, Fintype.sum_prod_type_right, dsqM]
+  refine Finset.sum_congr rfl fun x _ ↦ Finset.sum_congr rfl fun μ _ ↦ ?_
+  have h := ofLp_covariantDerivative_apply hG (U := (1 : Config N n))
+    (fun _ _ ↦ G.carrier.one_mem) 1 y μ x
+  rw [Complex.ofReal_one, inv_one, one_smul] at h
+  rw [hs_sq, valL2_apply, h, map_sub, LieSpace.val_adIsometry]
+  simp [Ad]
+
 namespace ZeroCouplingSetting
 
 variable [NeZero N] [CompactSpace G.carrier] {L : ℕ} (P : ZeroCouplingSetting G L)
@@ -117,38 +156,43 @@ theorem inner_levelDeltaPOne_eq_Phi {n m j : ℕ}
     exact congrArg (fun a : ℝ ↦ (a ^ 2)⁻¹ • _) D.a0_toSeqDom
   exact (congrArg (fun T : Module.End ℝ _ ↦ ⟪y, T y⟫_ℝ) h).trans (inner_compressL2_DeltaS _ _ _ y)
 
-/-- **`Δ'_𝖺(1)` is bounded below in the units of the level**: `‖y‖² ≤ 8 L^{2j} ⟨y, Δ'_𝖺(1) y⟩` on
-all the tori (Core `lem:sf-coercivity`). -/
-theorem sq_norm_le_inner_levelDeltaPOne (n m j : ℕ) (hj : j ≤ n + 1)
+/-- **The scalar form of a level at `U = 1`** (Core `lem:sf-coercivity`, `eq:sf-coercivity`), in the
+units of the levels, on all the tori and at all the levels `j ≤ n + 1`:
+`‖D̄_0 y‖² + L^{-2j} ‖y‖² ≤ 3 ⟨y, Δ'_𝖺(1) y⟩`, with the gradient `D̄_0` of the fine lattice and the
+weight `a_j^{-2} = L^{-2j}` of a sequence with one layer. -/
+theorem sq_norm_gaugeAction_add_le_inner_levelDeltaPOne (n m j : ℕ) (hj : j ≤ n + 1)
     (y : LieSpace.L2 hG (Site (P.levelSize n m 0))) :
-    ‖y‖ ^ 2 ≤ 8 * (L : ℝ) ^ (2 * j) * ⟪y, P.levelDeltaPOne n m j y⟫_ℝ := by
-  set S := (P.chainSeq n m j).toDomSeq
-  have hLj : 0 < (L : ℝ) ^ (2 * j) := P.L_pow_pos _
-  have h := sf_conjugated S 1 (fun _ _ ↦ 1) (fun _ ↦ 0) (valL2 hG _ y) 0 0 0 le_rfl (by positivity)
-    le_rfl le_rfl (fun x μ ↦ by simp) (fun y _ x _ ↦ by simp)
-    (fun x μ Z ↦ by simp [Ad, hs, hs2, ntr])
-    (fun y _ x _ Z ↦ by simp [Ad, hs, hs2, ntr])
-    (fun y _ x _ Z ↦ by
-      have hN : 1 ≤ √(N : ℝ) := Real.one_le_sqrt.2 (by exact_mod_cast NeZero.one_le)
-      simp only [Ad, Units.val_one, one_mul, inv_one, mul_one]
-      nlinarith [hs_nonneg Z]) (by simp)
-  have hw : wnormM S (valL2 hG _ y) = ((L : ℝ) ^ (2 * j))⁻¹ * ‖y‖ ^ 2 := by
+    ‖P.chainLevelGaugeAction n m 1 0 y‖ ^ 2 + ((L : ℝ) ^ (2 * j))⁻¹ * ‖y‖ ^ 2 ≤
+      3 * ⟪y, P.levelDeltaPOne n m j y⟫_ℝ := by
+  have h := dsqM_add_wnormM_le (P.chainSeq n m j).toDomSeq (valL2 hG _ y)
+  have hw : wnormM (P.chainSeq n m j).toDomSeq (valL2 hG _ y) =
+      ((L : ℝ) ^ (2 * j))⁻¹ * ‖y‖ ^ 2 := by
     rw [← sum_hs_valL2_sq, Finset.mul_sum, wnormM]
     refine Finset.sum_congr rfl fun x _ ↦ ?_
     rw [(P.isFull_chainSeq hj m).sc_eq, hs_sq]
     rfl
-  have hd :
-      0 ≤ dsqM (valL2 hG (Site (SequenceAverages.N0 (P.chainSeq n m j))) y) :=
-    Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ hs2_nonneg _
   have hy : (fun x ↦ (valL2 hG (Site (SequenceAverages.N0 (P.chainSeq n m j))) y x)ᴴ) =
       valL2 hG _ y := funext fun x ↦ (valL2_apply_mem _ x).1
-  rw [conjL_zero, conjR_zero, hy] at h
-  replace h := h.trans_eq
-    (P.inner_levelDeltaPOne_eq_Phi (P.chainTorus n m) (P.isFull_chainSeq hj m) y).symm
-  rw [hw] at h
-  have h' : ((L : ℝ) ^ (2 * j))⁻¹ * ‖y‖ ^ 2 ≤ 8 * ⟪y, P.levelDeltaPOne n m j y⟫_ℝ := by linarith
-  rw [inv_mul_le_iff₀ hLj] at h'
-  linarith
+  have hd : ‖P.chainLevelGaugeAction n m 1 0 y‖ ^ 2 =
+      dsqM (valL2 hG (Site (SequenceAverages.N0 (P.chainSeq n m j))) y) := by
+    rw [← P.covariantDerivative_oldSeq_one (P.chainTorus n m)]
+    exact sq_norm_covariantDerivative_one _
+  rw [hy, hw] at h
+  exact (congrArg (· + _) hd).trans_le (h.trans_eq (congrArg (3 * ·)
+    (P.inner_levelDeltaPOne_eq_Phi (P.chainTorus n m) (P.isFull_chainSeq hj m) y).symm))
+
+/-- **`Δ'_𝖺(1)` is bounded below in the units of the level**: `‖y‖² ≤ 8 L^{2j} ⟨y, Δ'_𝖺(1) y⟩` on
+all the tori. It is weaker than Core `lem:sf-coercivity`
+(`sq_norm_gaugeAction_add_le_inner_levelDeltaPOne`), which has the constant `3` and the gradient. -/
+theorem sq_norm_le_inner_levelDeltaPOne (n m j : ℕ) (hj : j ≤ n + 1)
+    (y : LieSpace.L2 hG (Site (P.levelSize n m 0))) :
+    ‖y‖ ^ 2 ≤ 8 * (L : ℝ) ^ (2 * j) * ⟪y, P.levelDeltaPOne n m j y⟫_ℝ := by
+  have h := P.sq_norm_gaugeAction_add_le_inner_levelDeltaPOne n m j hj y
+  have hw : 0 ≤ ((L : ℝ) ^ (2 * j))⁻¹ * ‖y‖ ^ 2 :=
+    mul_nonneg (inv_nonneg.2 (P.L_pow_pos _).le) (sq_nonneg _)
+  have h' : ((L : ℝ) ^ (2 * j))⁻¹ * ‖y‖ ^ 2 ≤ 8 * ⟪y, P.levelDeltaPOne n m j y⟫_ℝ := by
+    linarith [sq_nonneg ‖P.chainLevelGaugeAction n m 1 0 y‖]
+  exact ((inv_mul_le_iff₀ (P.L_pow_pos _)).1 h').trans_eq (by ring)
 
 end ZeroCouplingSetting
 

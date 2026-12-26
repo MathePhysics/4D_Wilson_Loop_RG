@@ -111,7 +111,7 @@ abbrev levelAdjointGaugeActionFamily (n m j : ℕ) :
 (b)–(d), `S-eq:top-vertices`; `S-sec:symbols`, "Symbols"): at the level `0` the coarse gauge
 action is the covariant derivative `D_{U(B)}` of the fine lattice (`levelGaugeAction_zero`), and
 near `B = 0` on the large tori `D_{U(B)} = G(Φ(B))` for the logarithm `Φ(B)` of `U(B)`
-(`eventually_towerConfig_chainLandauConfig_eq_expField`) and the bond-local stencil
+(`eventually_nhds_towerConfig_chainLandauConfig_eq_expField`) and the bond-local stencil
 `G(z) = D_{e^{iz}}`, whose vertices at the Bloch waves of the top lattice have symbols
 (`hasStencilBlochVertexSymbolsAlong_bareCovariantDerivativeFamily`); the chain rule
 (`hasVertexSymbolsAlong_chainConfigFamily`) gives the symbols from those of the Taylor coefficients
@@ -124,17 +124,15 @@ theorem eventually_exists_hasVertexSymbolsAlong_levelGaugeActionFamily_zero
         (fun m ↦ cellForm (Site (P.levelSize n m 0)))
         (fun m ↦ cellForm (Fin 4 × Site (P.levelSize n m 0)))
         (fun m _ ↦ P.levelGaugeActionFamily n m 0) s₁ s₁' s₂ := by
-  filter_upwards [eventually_exists_hasTaylorSymbolsAlong_chainLogField,
-    eventually_towerConfig_chainLandauConfig_eq_expField, eventually_analyticAt_chainLandauConfig]
-    with P hT hid han n
+  filter_upwards [eventually_exists_hasTaylorSymbolsAlong_chainLogField] with P hT n
   obtain ⟨φ₁, φ₁', φ₂, hT⟩ := hT n
   have e (m : ℕ) : P.levelGaugeActionFamily n m 0 = configFamily (P.chainLandauConfig n m)
       fun U ↦ covariantDerivative G.lieInput_of_compactSpace 1 (P.towerConfig n m U) :=
     congrArg (configFamily _) (funext fun _ ↦ levelGaugeAction_zero ..)
   simp only [e]
-  exact ⟨_, _, _, P.hasVertexSymbolsAlong_chainConfigFamily hT (hid n) (fun m ↦ (han n m).1)
-    (fun m ↦ (han n m).2)
-    (P.hasStencilBlochVertexSymbolsAlong_bareCovariantDerivativeFamily n 0 (Nat.zero_le _))
+  exact ⟨_, _, _, P.hasVertexSymbolsAlong_chainConfigFamily hT
+    (P.hasStencilBlochVertexSymbolsAlong_bareCovariantDerivativeFamily n 0
+      (Nat.zero_le _)).hasBlochVertexSymbolsAlong
     fun _ ↦ (isBondLocalStencil_bareCovariantDerivativeFamily _ _).contDiffAt
       fun r d' d ↦ contDiffAt_covariantDerivativeCoeff _ r d' d⟩
 
@@ -159,9 +157,7 @@ theorem eventually_exists_hasVertexSymbolsAlong_levelGaugeActionFamily_succ
         (fun m ↦ cellForm (Site (P.levelSize n m (j + 1))))
         (fun m ↦ cellForm (Fin 4 × Site (P.levelSize n m (j + 1))))
         (fun m _ ↦ P.levelGaugeActionFamily n m (j + 1)) s₁ s₁' s₂ := by
-  filter_upwards [eventually_exists_hasTaylorSymbolsAlong_chainLevelLogField,
-    eventually_chainLevelConfig_eq_expField, eventually_analyticAt_chainLandauConfig]
-    with P hT hid han n j hj
+  filter_upwards [eventually_exists_hasTaylorSymbolsAlong_chainLevelLogField] with P hT n j hj
   obtain ⟨φ₁, φ₁', φ₂, hT⟩ := hT n (j + 1) hj
   have e (m : ℕ) : P.levelGaugeActionFamily n m (j + 1) = fun B ↦ ((L : ℝ) ^ (j + 1))⁻¹ •
       configFamily (P.chainLandauConfig n m) (fun U ↦ covariantDerivative
@@ -170,9 +166,8 @@ theorem eventually_exists_hasVertexSymbolsAlong_levelGaugeActionFamily_succ
     simp only [levelGaugeActionFamily, configFamily, chainLevelGaugeAction_eq_smul, map_smul]
   simp only [e]
   exact ⟨_, _, _, (P.hasVertexSymbolsAlong_chainLevelConfigFamily hj hT
-    (.of_forall fun m ↦ hid n m (j + 1) hj)
-    (fun m ↦ (han n m).1) (fun m ↦ (han n m).2)
-    (P.hasStencilBlochVertexSymbolsAlong_bareCovariantDerivativeFamily n (j + 1) hj)
+    (P.hasStencilBlochVertexSymbolsAlong_bareCovariantDerivativeFamily n (j + 1)
+      hj).hasBlochVertexSymbolsAlong
     fun _ ↦ (isBondLocalStencil_bareCovariantDerivativeFamily _ _).contDiffAt
       fun r d' d ↦ contDiffAt_covariantDerivativeCoeff _ r d' d).const_smul _⟩
 
@@ -220,14 +215,14 @@ theorem eventually_exists_isVertexFamilyAlong_levelGaugeActionFamily [ConnectedS
           (fun m ↦ bondTranslationRep (P.towerTranslationHom n m j) G.lieInput_of_compactSpace)
           (fun m _ ↦ P.levelGaugeActionFamily n m j) s := by
   filter_upwards [eventually_chainLandauConfig_translation,
-    eventually_exists_hasVertexSymbolsAlong_levelGaugeActionFamily,
-    eventually_analyticAt_chainLandauConfig] with P hτ hvert hA n j hj
+    eventually_exists_hasVertexSymbolsAlong_levelGaugeActionFamily] with P hτ hvert n j hj
   obtain ⟨s₁, s₁', s₂, hv⟩ := hvert n j hj
   exact ⟨⟨P.levelGaugeSymbol n j, s₁, s₁', s₂⟩, rfl, .of_chainConfigFamily (hτ n)
-    (fun m ↦ (hA n m).1) (fun _ ↦ isComplexification_siteTranslationRep _ _)
+    (fun _ ↦ isComplexification_siteTranslationRep _ _)
     (fun _ ↦ isComplexification_bondTranslationRep _ _)
     (fun _ _ ↦ P.isTranslationCovariant_chainLevelGaugeAction (AddMonoidHom.id _) hj)
-    (fun m _ ↦ analyticAt_chainLevelGaugeAction_apply (hA n m).2 (hA n m).1 hj)
+    (fun m _ ↦ analyticAt_chainLevelGaugeAction_apply (P.analyticAt_chainLandauConfig n m)
+      (P.chainLandauConfig_zero n m) hj)
     ((P.hasFibreSymbol_chainLevelGaugeAction_one n j hj).isTorusSymbolAlong
       (fun ℓ hℓ p ↦ P.levelGaugeSymbol_add_of_mem_cubicLattice n j p hℓ)
       (P.continuous_levelGaugeSymbol n j).continuousOn) hv⟩

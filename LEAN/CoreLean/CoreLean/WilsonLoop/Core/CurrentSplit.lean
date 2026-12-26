@@ -239,16 +239,15 @@ theorem eventually_levelBlochCurrentTerm_eq_levelCurrentLogDet_add [ConnectedSpa
   filter_upwards [eventually_levelBlochCurrentTerm_eq_sub_log_levelBlochOneLoopFactor,
     eventuallyConst_levelStepBlochLogNormalisation_sub_log_levelBlochOneLoopFactor,
     eventually_isBlochPosDef_stepGamma_zero_levelUnitData_windowConfig,
-    eventually_landauInvertible_levelUnitData_chainLandauConfig,
-    eventually_isRealRegime_levelUnitData_chainLandauConfig]
-    with P hT hc hpos hL hR n m j hj q O hO
+    eventually_isRealRegime_levelUnitData_chainLandauConfig] with P hT hc hpos hR n m j hj q O hO
   obtain ⟨c, hc⟩ := eventuallyConst_iff_exists_eventuallyEq.1 (hc n m j hj q O hO)
   refine ⟨c, ?_⟩
   have ht : Tendsto (planeWaveAverage (LieSpace G.lieInput_of_compactSpace) q) (𝓝 0) (𝓝 0) := by
     simpa using (planeWaveAverage (LieSpace G.lieInput_of_compactSpace) q).continuous.tendsto 0
   let i : Fin (n + 1) := ⟨j, Nat.lt_succ_of_le hj⟩
   filter_upwards [ht.eventually (hT n m), hc, hpos n m j hj q O hO,
-    ht.eventually (hL n m i), ht.eventually (hR n m i),
+    ht.eventually (P.eventually_landauInvertible_levelUnitData_chainLandauConfig n m i),
+    ht.eventually (hR n m i),
     ht.eventually (P.eventually_isGField_chainLandauConfig n m)]
     with B hTB hcB hposB hLB hRB hUB
   -- the term of the current is `log Z_𝒪 - log Z_𝒪[h]` on the coset, `U(B)` being fixed by `T_p`
@@ -295,22 +294,22 @@ theorem eventually_windowCurrentTerm_eq_windowCurrentLogDet_add [ConnectedSpace 
 /-- **The configurations of the data of the levels at `U(B)` form an analytic family through
 `1`**: in the regime, at every level `j ≤ n` on every torus of the chain, the configuration
 `U(B)` read on the fine lattice of the level is `1` at `B = 0`, and its values are real analytic
-in `B` at `0` (`eventually_analyticAt_chainLandauConfig`, the average over `T_p` being linear). -/
+in `B` at `0` (`analyticAt_chainLandauConfig`, the average over `T_p` being linear). -/
 theorem eventually_analyticFamilyAt_levelUnitData_windowConfig [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m j : ℕ, ∀ (hj : j ≤ n)
       (q : Site ((P.chainScales n m).cellNum (n + 1))),
         (P.levelUnitData n m j hj (P.windowConfig n m q 0)).U = 1 ∧
           Config.AnalyticFamilyAt (n := SequenceAverages.N0 (P.levelSeq n m j hj))
             (fun B ↦ (P.levelUnitData n m j hj (P.windowConfig n m q B)).U) 0 := by
-  filter_upwards [eventually_analyticAt_chainLandauConfig] with P hU n m j hj q
+  refine .of_forall fun P n m j hj q ↦ ?_
   refine ⟨?_, fun σ w ↦ ?_⟩
   · change (P.windowConfig n m q 0).cast (P.size_eq_N0_levelSeq n m j hj) = 1
-    rw [windowConfig, map_zero, (hU n m).1, Config.cast_one]
+    rw [windowConfig, map_zero, P.chainLandauConfig_zero n m, Config.cast_one]
   · change AnalyticAt ℝ (fun B ↦ ((((P.windowConfig n m q B).cast
       (P.size_eq_N0_levelSeq n m j hj)) σ w : (Matrix (Fin N) (Fin N) ℂ)ˣ) :
         Matrix (Fin N) (Fin N) ℂ)) 0
     simp only [Config.cast_apply]
-    exact ((hU n m).2 σ _).comp_of_eq
+    exact (P.analyticAt_chainLandauConfig n m σ _).comp_of_eq
       ((planeWaveAverage (LieSpace G.lieInput_of_compactSpace) q).analyticAt 0) (map_zero _)
 
 /-- **The current of a level is the projection onto `𝔤` of upstream's current** of the
@@ -326,7 +325,7 @@ theorem levelCurrent_eq_projForm1L2_current (n m j : ℕ) (hj : j ≤ n)
 /-- **`J(U(B))` is real analytic in `B` at `0`** (Supplement `S-prop:current-terms`(c): "Expand
 `J(U_{k+1}(e^{iB})) = j₁(B) + j₂(B) + ⋯`"): in the regime, at every level `j ≤ n` on every torus
 of the chain.  The current is a real analytic function of the entries of the configuration, and
-`U(B)` is real analytic in `B` at `0` (`eventually_analyticAt_chainLandauConfig`). -/
+`U(B)` is real analytic in `B` at `0` (`analyticAt_chainLandauConfig`). -/
 theorem eventually_analyticAt_levelCurrent_windowConfig [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m j : ℕ, ∀ (hj : j ≤ n)
       (q : Site ((P.chainScales n m).cellNum (n + 1))),

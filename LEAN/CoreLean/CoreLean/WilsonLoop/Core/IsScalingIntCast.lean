@@ -9,7 +9,7 @@ A map `ι : (ℤ/m)^4 → (ℤ/n)^4` scales the integer offsets by `k` (`IsScali
 `ι(y + w) = ι(y) + kw` for `w ∈ ℤ⁴`.  If it also fixes the origin, it is determined by its values at
 the integer points: `ι(z mod m) = kz mod n` for `z ∈ ℤ⁴`, and conversely
 (`IsScaling.and_map_zero_iff`).  The second form is that of the decimations of the symbols of
-decimated bond-local maps (`hasBlochSymbol₂Along_complexFDeriv₂_of_isDecimatedBondLocalMap`).
+decimated bond-local maps (`hasBlochFibreSymbol₂Along_complexFDeriv₂_of_isDecimatedBondLocalMap`).
 
 ## Main statements
 

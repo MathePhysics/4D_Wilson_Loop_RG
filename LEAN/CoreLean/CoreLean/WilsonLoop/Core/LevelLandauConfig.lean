@@ -5,6 +5,7 @@ public import CoreLean.WilsonLoop.Core.LandauTrivialFieldTranslation
 public import CoreLean.WilsonLoop.Core.LayerRowsTranslation
 public import CoreLean.WilsonLoop.Core.ZeroCouplingCovariance
 public import CoreLean.WilsonLoop.Lattice.ConfigFamily
+public import CoreLean.WilsonLoop.Lattice.ConfigTopology
 public import CoreLean.WilsonLoop.Lattice.GFieldConfig
 
 /-!
@@ -30,9 +31,11 @@ normalisations.
 
 ## Main statements
 
-* `levelLandauConfig_zero`, `analyticAt_levelLandauConfig` and
-  `eventually_isGField_levelLandauConfig` give the value at zero, real analyticity and
-  membership in `G` near zero on every torus.
+* `ZeroCouplingSetting.levelLandauConfig_zero`, `analyticAt_levelLandauConfig`,
+  `tendsto_levelLandauConfig` and `eventually_isGField_levelLandauConfig` give the value at zero,
+  real analyticity and convergence there and membership in `G` near zero on every torus;
+  `chainLandauConfig_zero`, `analyticAt_chainLandauConfig`, `tendsto_chainLandauConfig` and
+  `eventually_isGField_chainLandauConfig`: the same for `U(B)`.
 * `CoreLean.WilsonLoop.ZeroCouplingSetting.eventually_axialCriticalField_levelMinimiser`:
   `U_{j+1}(e^{iB})` is a regular critical configuration of the data `e^{iB}` in the axial gauge,
   with any given constant, for `B` near `0`.
@@ -118,6 +121,11 @@ theorem analyticAt_levelLandauConfig (n m j : ℕ) (hj : j ≤ n) :
     _).restrictScalars (𝕜 := ℝ)).comp_of_eq
       ((D.layerRows G.lieInput_of_compactSpace (j + 1)).analyticAt 0) (map_zero _)
 
+/-- The configuration tends to `1` as the field tends to `0` (Core `thm:background-field`(ii)). -/
+theorem tendsto_levelLandauConfig (n m j : ℕ) (hj : j ≤ n) :
+    Tendsto (P.levelLandauConfig n m j hj) (𝓝 0) (𝓝 1) :=
+  (P.analyticAt_levelLandauConfig n m j hj).tendsto (P.levelLandauConfig_zero n m j hj)
+
 /-- The configuration takes values in `G` near zero (Core `thm:background-field`(ii),
 `eq:moved-minimiser`), since the field on real rows takes values in the Lie algebra. -/
 theorem eventually_isGField_levelLandauConfig (n m j : ℕ) (hj : j ≤ n) :
@@ -133,6 +141,31 @@ theorem eventually_isGField_levelLandauConfig (n m j : ℕ) (hj : j ≤ n) :
   intro μ x
   exact G.carrier.mul_mem (RelativeAverage.exp_mem_of_lie G (G.smul_mem_lie (hA μ x) _))
     G.carrier.one_mem
+
+/-- **The chosen Landau configuration at zero is trivial** on every torus
+(Core `thm:background-field`(ii), `eq:moved-minimiser`). In the regime this follows from the
+Landau family of the Core. Where no family exists, the chosen field is zero by definition. -/
+theorem chainLandauConfig_zero (n m : ℕ) : P.chainLandauConfig n m 0 = 1 :=
+  P.levelLandauConfig_zero n m n le_rfl
+
+/-- **The chosen Landau configuration is real analytic at zero** on every torus
+(Core `thm:background-field`(ii), Supplement `S-lem:top-taylor`). The rows of the real
+field depend linearly on it. The field of the Core is holomorphic in those rows in the regime,
+and the zero field chosen where no family exists is holomorphic as well. -/
+theorem analyticAt_chainLandauConfig (n m : ℕ) :
+    Config.AnalyticFamilyAt (P.chainLandauConfig n m) 0 :=
+  P.analyticAt_levelLandauConfig n m n le_rfl
+
+/-- **`U(B)` tends to `1` as `B → 0`** on every torus (Core `thm:background-field`(ii)). -/
+theorem tendsto_chainLandauConfig (n m : ℕ) : Tendsto (P.chainLandauConfig n m) (𝓝 0) (𝓝 1) :=
+  P.tendsto_levelLandauConfig n m n le_rfl
+
+/-- **The chosen Landau configuration takes values in `G` near zero** on every torus
+(Core `thm:background-field`(ii), Supplement `S-lem:top-taylor`). For real rows the field
+takes values in the Lie algebra, also when the chosen field is zero. -/
+theorem eventually_isGField_chainLandauConfig (n m : ℕ) :
+    ∀ᶠ B in 𝓝 0, LatticeKappa.IsGField G (P.chainLandauConfig n m B) :=
+  P.eventually_isGField_levelLandauConfig n m n le_rfl
 
 /-- **`U_{j+1}(e^{iB})` is a regular critical configuration of the data `e^{iB}` in the axial
 gauge, with any given constant `α > 0`, for `B` near `0`** (Core `thm:minimiser`(i), (ii),

@@ -94,13 +94,13 @@ private theorem gram_zero {d : gauge} (hd : d.f₀ = P.levelGaugeSymbol n (top n
 private theorem projection_family {d : gauge}
     (h : IsVertexFamilyAlong atTop (chartS P n) (chartB P n) (formS P n) (formB P n)
       (repS P n) (repB P n) (fun m _ ↦ P.levelGaugeActionFamily n m (top n)) d)
-    (hd : d.f₀ = P.levelGaugeSymbol n (top n)) (hA : ∀ m, P.chainLandauConfig n m 0 = 1) :
+    (hd : d.f₀ = P.levelGaugeSymbol n (top n)) :
     IsVertexFamilyAlong atTop (chartB P n) (chartB P n) (formB P n) (formB P n)
       (repB P n) (repB P n) (fun m q ↦ P.levelSplitProjFamily n m q (top n))
       (VertexSymbols.compressedProjection d (d.adjoint rf rf)
         ((gram d).inverse fun q ↦ Ring.inverse ((gram d).f₀ q)) transverse) := by
   have hi := (ghost_family h).ringInverse_of_isUnit
-    (.of_forall fun m _ ↦ (isUnit_chainConfigFamily_zero_iff (hA m)).2
+    (.of_forall fun m _ ↦ isUnit_chainConfigFamily_zero_iff.2
       (isUnit_cosetLevelLaplacian_one _ _ le_rfl))
     (fun q hq ↦ by rw [gram_zero hd]; exact P.isUnit_levelLaplacianSymbol n (top n) hq)
   have hQ := h.comp (U' := 𝔤ᶜ) (hi.comp (U' := 𝔤ᶜ) h.adjoint)
@@ -118,7 +118,7 @@ private theorem projection_family {d : gauge}
   have hv := (hT.comp (U' := 𝔤ᶜ) (hQ.one_sub.comp (U' := 𝔤ᶜ) hT)).add_const
     hQ₁ (P.isTorusSymbolAlong_blochFibre_extendHom_cosetLevelRangeProj_one n (top n) le_rfl)
   simp only [← levelSplitProjFamily_eq_comp] at hv
-  have hw := hv.withSymbolAtOne (g₀ := fun _ ↦ 1) hA (by
+  have hw := hv.withSymbolAtOne (g₀ := fun _ ↦ 1) (by
     simpa only [RealForm.extendHom_self] using
       P.isTorusSymbolAlong_blochFibre_extend_cosetLevelSplitProj_one n (top n) le_rfl)
   unfold VertexSymbols.compressedProjection
@@ -146,8 +146,7 @@ and vertices separately carry factors of `L^(2(n+1))` and its reciprocal. -/
 theorem eventually_hasTopFibreProductBoundAlong_levelLaplacianFamily [ConnectedSpace G.carrier] :
     ∀ᶠ P in regime G L, ∃ R : ℝ, ∀ n : ℕ, HasTopFibreProductBoundAlong atTop
       (chartS P n) (formS P n) (fun m q ↦ P.levelLaplacianFamily n m q (top n)) R := by
-  filter_upwards [eventually_exists_hasUniformBounds_levelGaugeActionFamily,
-    eventually_analyticAt_chainLandauConfig] with P hD hA
+  filter_upwards [eventually_exists_hasUniformBounds_levelGaugeActionFamily] with P hD
   obtain ⟨C, hC, hD⟩ := hD
   obtain ⟨A, ha, hadj⟩ := exists_norm_adjoint_top_le (G := G) (L := L)
   refine ⟨4 * A * C ^ 2 * (π ^ 2 / 4), fun n ↦ ?_⟩
@@ -157,7 +156,7 @@ theorem eventually_hasTopFibreProductBoundAlong_levelLaplacianFamily [ConnectedS
   refine ⟨(scale n) ^ 2 * (π ^ 2 / 4), 4 * (A * ((scale n)⁻¹ * C)) * ((scale n)⁻¹ * C),
     by positivity, by positivity, le_of_eq (by field_simp), ?_⟩
   refine (ghost_family hv).hasTopFibreBoundsAlong
-    (.of_forall fun m _ ↦ (isUnit_chainConfigFamily_zero_iff (hA n m).1).2
+    (.of_forall fun m _ ↦ isUnit_chainConfigFamily_zero_iff.2
       (isUnit_cosetLevelLaplacian_one _ _ le_rfl)) ?_ ?_
     (fun q _ hx ↦ (ht.comp hb).hasTopVertexBoundsAt q hx.1)
   · intro q hq
@@ -173,8 +172,7 @@ variation is bounded uniformly in the level by the two shifted poles
 theorem eventually_hasTopFibreProductBoundAlong_levelSplitProjFamily [ConnectedSpace G.carrier] :
     ∀ᶠ P in regime G L, ∃ R : ℝ, ∀ n : ℕ, HasTopFibreProductBoundAlong atTop
       (chartB P n) (formB P n) (fun m q ↦ P.levelSplitProjFamily n m q (top n)) R := by
-  filter_upwards [eventually_exists_hasUniformBounds_levelGaugeActionFamily,
-    eventually_analyticAt_chainLandauConfig] with P hD hA
+  filter_upwards [eventually_exists_hasUniformBounds_levelGaugeActionFamily] with P hD
   obtain ⟨C, hC, hD⟩ := hD
   obtain ⟨A, ha, hadj⟩ := exists_norm_adjoint_top_le (G := G) (L := L)
   let H := 1 + A * (π ^ 2 / 4)
@@ -186,8 +184,8 @@ theorem eventually_hasTopFibreProductBoundAlong_levelSplitProjFamily [ConnectedS
   refine ⟨B, H * ((scale n)⁻¹ * C) * ((scale n) ^ 2 * (π ^ 2 / 4)) *
     (A * ((scale n)⁻¹ * C)) * H, by unfold B; positivity, by unfold H; positivity,
     le_of_eq (by field_simp), ?_⟩
-  refine (projection_family hv hd (fun m ↦ (hA n m).1)).hasTopFibreBoundsAlong
-    (.of_forall fun m _ ↦ (isUnit_chainConfigFamily_zero_iff (hA n m).1).2
+  refine (projection_family hv hd).hasTopFibreBoundsAlong
+    (.of_forall fun m _ ↦ isUnit_chainConfigFamily_zero_iff.2
       (isUnit_cosetLevelSplitProj_one _ _ le_rfl)) (fun _ _ ↦ isUnit_one) ?_ ?_
   · intro q hq
     change ‖op (Ring.inverse (1 : Module.End ℂ (bonds n → 𝔤ᶜ)))‖ ≤ _

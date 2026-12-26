@@ -141,10 +141,8 @@ theorem ker_chainLevelGaugeAction_one_le_map (hj : j ≤ n + 1) :
 
 /-- **`P_j(1)` is onto**: `P_j P_jᵀ = 1` (`seqComp_chainLevelGaugeAverage_one_comp_adjoint`). -/
 theorem surjective_seqComp_chainLevelGaugeAverage_one (hj : j ≤ n + 1) :
-    Function.Surjective (seqComp (P.chainLevelGaugeAverage n m 1) j) := fun z ↦
-  ⟨(seqComp (P.chainLevelGaugeAverage n m 1) j).adjoint z, by
-    rw [← LinearMap.comp_apply, P.seqComp_chainLevelGaugeAverage_one_comp_adjoint m hj,
-      LinearMap.id_apply]⟩
+    Function.Surjective (seqComp (P.chainLevelGaugeAverage n m 1) j) :=
+  LinearMap.surjective_of_comp_eq_id _ _ (P.seqComp_chainLevelGaugeAverage_one_comp_adjoint m hj)
 
 /-- **A `1`-form killed by `h(1)` and `Dᵀ` whose average `Q_j(1)k` is a gradient of the level `j`
 vanishes**: `k` is constant (`ker_levelHessian_one_inf_ker_adjoint_le_invariants`), so

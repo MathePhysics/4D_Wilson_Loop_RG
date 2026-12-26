@@ -15,8 +15,8 @@ the data transformed by a gauge transformation `g` of the level is a gauge trans
 constant on the cells of the level carries the minimiser of `e^{iB'}` to that of `(e^{iB'})^g`
 (`torusMovedMinimiser_gauge_cubeOf`).  This file proves that, with the facts on the transformed
 data which the covariance of `eventually_levelLandauConfig_logField_gauge` reads: the field
-`log((e^{iB'})^g)` tends to `0` as `(B', g)` tends to `(0, 1)`, it is invariant under the
-translations which fix `B'` and `g`, and `U^L_{j+1}(B)` tends to `1` with `B`.
+`log((e^{iB'})^g)` tends to `0` as `(B', g)` tends to `(0, 1)`, and it is invariant under the
+translations which fix `B'` and `g`.
 
 ## Main statements
 
@@ -27,8 +27,6 @@ translations which fix `B'` and `g`, and `U^L_{j+1}(B)` tends to `1` with `B`.
   `e^{i log((e^{iB'})^g)} = (e^{iB'})^g` near `(0, 1)`.
 * `CoreLean.WilsonLoop.logField_expField_gauge_add`: `log((e^{iB'})^g)` is invariant under the
   translations which fix `B'` and `g`.
-* `CoreLean.WilsonLoop.eventually_tendsto_levelLandauConfig_apply`: `U^L_{j+1}(B) → 1` as
-  `B → 0`, on every bond.
 * `CoreLean.WilsonLoop.eventually_exists_levelLandauConfig_logField_gauge_eq_gauge`:
   `U^L_{j+1}(log((e^{iB'})^g)) = U^L_{j+1}(B')^u` for a gauge transformation `u` with values in
   `G`, for `(B', g)` near `(0, 1)`.
@@ -108,35 +106,6 @@ end TransformedData
 /-! ### The configuration of a level near `0` -/
 
 variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {L : ℕ}
-
-/-- **`U^L_{j+1}(B)` tends to `1` with `B`**, on every bond, in the regime, on every torus of the
-chain and at every level `j + 1 ≤ n + 1`: the Landau-gauge field of the rows is holomorphic at `0`
-with the value `0` (`exists_trivialLandauField_spec`), the configuration `e^{ia₀𝓗}` is holomorphic
-in `𝓗` (`RelativeAverage.moveC_analyticAt`), and the rows of `B` tend to `0` with `B`. -/
-theorem eventually_tendsto_levelLandauConfig_apply [ConnectedSpace G.carrier] :
-    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m j : ℕ, ∀ (hj : j ≤ n) (μ : Fin 4)
-      (z : Site (P.chainScales n m).size),
-      Tendsto (fun B ↦ ((P.levelLandauConfig n m j hj B μ z : GLN) : Mat)) (𝓝 0) (𝓝 1) := by
-  obtain ⟨Mc, _, _, hspec⟩ := exists_trivialLandauField_spec G.lieInput_of_compactSpace
-    G.isClosed_mats G.isConnected_carrier L
-  filter_upwards [ZeroCouplingSetting.eventually_regime_iff.2 ⟨1, one_pos, Mc, fun P _ h ↦ h⟩]
-    with P hMc n m j hj μ z
-  set D := P.levelTorus n m j hj
-  obtain ⟨⟨han, h0, -⟩, -, -⟩ := hspec D.toSeqDom rfl hMc P.twentySeven_le_R
-  have ht : Tendsto (D.layerRows G.lieInput_of_compactSpace (j + 1)) (𝓝 0) (𝓝 0) :=
-    (D.layerRows G.lieInput_of_compactSpace (j + 1)).continuous.tendsto' 0 0 (map_zero _)
-  have hY : ContinuousAt (fun Y ↦ ((trivialLandauConfig D.toSeqDom G.lieInput_of_compactSpace Y μ
-      (z.cast D.size_eq_N0) : GLN) : Mat)) 0 :=
-    ((RelativeAverage.moveC_analyticAt _ _ μ _).comp
-      (han.const_smul (c := PairConcrete.aC D.toSeqDom))).continuousAt
-  have h1 : ((trivialLandauConfig D.toSeqDom G.lieInput_of_compactSpace 0 μ
-      (z.cast D.size_eq_N0) : GLN) : Mat) = 1 := by
-    simp [trivialLandauConfig, h0, AverageHolo.moveC_zero, RelativeAverage.oneC_eq_one]
-  have hY' := hY.tendsto
-  rw [h1] at hY'
-  exact (hY'.comp ht).congr fun B ↦ by
-    simp only [Function.comp_apply, ZeroCouplingSetting.levelLandauConfig, Config.cast_apply_eq]
-    rfl
 
 /-- **The configuration of a level at the field of the transformed data is a gauge transform of
 the configuration at the field** (Core `lem:problem-covariance`, `thm:minimiser`(ii),

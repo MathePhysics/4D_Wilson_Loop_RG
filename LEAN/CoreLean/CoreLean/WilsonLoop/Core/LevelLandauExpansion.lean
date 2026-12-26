@@ -35,7 +35,7 @@ chain on the whole torus, in the units of a level, for families of configuration
 * `ZeroCouplingSetting.cosetLevelHessianDifference_levelUnitCurrent`: `K(U, J(U)) = 𝐇 - h`.
 * `ZeroCouplingSetting.levelLandauPrecision_sub_eq_cosetLevelLandauOperator`:
   `G⁻¹ - K' = h + D R Dᵀ + QᵀQ`.
-* `ZeroCouplingSetting.levelLandauParameter_comp_levelLandauMinimiser`: `λ_H = 0`.
+* `ZeroCouplingSetting.levelLandauParameter_comp_levelLandauMinimiser_eq_zero`: `λ_H = 0`.
 * `ZeroCouplingSetting.fderiv_blockFormInverse_cosetLevelLandauOperator`,
   `fderiv_fderiv_blockFormInverse_cosetLevelLandauOperator`: **`S-eq:top-expansion`**, the first and
   second derivatives at `U = 1` are those of the sum of the four terms of `Core/TopFormTerms.lean`.
@@ -183,16 +183,16 @@ theorem surjective_seqComp_chainLevelGaugeAverage (hj : j ≤ n + 1)
     (hreg : ∀ i < j, IsRegularStep G (Average.InBall P.r) (P.chainScales n m).blockRadius i
       (Mpow (P.chainScales n m).blockRadius (P.chainScales n m).mT (P.chainScales n m).k
         (Average.InBall P.r) Average.logU (P.towerConfig n m U) i)) :
-    Function.Surjective (seqComp (P.chainLevelGaugeAverage n m U) j) := fun z ↦
-  ⟨(seqComp (P.chainLevelGaugeAverage n m U) j).adjoint z, LinearMap.congr_fun
-    (seqComp_levelGaugeAverage_comp_adjoint (P.le_chainScales_k m hj) hreg) z⟩
+    Function.Surjective (seqComp (P.chainLevelGaugeAverage n m U) j) :=
+  LinearMap.surjective_of_comp_eq_id _ _
+    (seqComp_levelGaugeAverage_comp_adjoint (P.le_chainScales_k m hj) hreg)
 
 /-- **`λ_H = 0`**: the minimiser `H` of `S-eq:pbg-propagators` is in the Landau gauge (Core
 `thm:landau-operators`(iv)), at a configuration `U` with values in `G` whose averaged
 configurations below the level `j` are regular at their steps, where the operators of the gauge
 fixing are invertible.  The form `𝐇 - Δ'_π` of `G⁻¹` vanishes on the residual gauge directions
-(`sub_hessianDifferenceOperator_landauGaugeParameter_apply`) and `Q D = D̄ Q'`. -/
-theorem levelLandauParameter_comp_levelLandauMinimiser [ConnectedSpace G.carrier]
+(`sub_hessianDifferenceOperator_landauGaugeParameter_apply_eq_zero`) and `Q D = D̄ Q'`. -/
+theorem levelLandauParameter_comp_levelLandauMinimiser_eq_zero [ConnectedSpace G.carrier]
     (hU : LatticeKappa.IsGField G U) (hj : j ≤ n + 1)
     (hreg : ∀ i < j, IsRegularStep G (Average.InBall P.r) (P.chainScales n m).blockRadius i
       (Mpow (P.chainScales n m).blockRadius (P.chainScales n m).mT (P.chainScales n m).k
@@ -209,12 +209,12 @@ theorem levelLandauParameter_comp_levelLandauMinimiser [ConnectedSpace G.carrier
         ((((L : ℝ) ^ j) ^ 2 • levelHessian lie (P.towerConfig n m U)) ∘ₗ
           P.levelUnitGaugeAction n m U j) := by
     rw [levelLandauCorrection, levelLandauParameter, hessianDefect_levelUnitCurrent hU]
-  refine landauGaugeParameter_comp_constrainedMinimiser
+  refine landauGaugeParameter_comp_constrainedMinimiser_eq_zero
     (Dbar := (L : ℝ) ^ j • P.chainLevelGaugeAction n m U j)
     (hs.sub (isSymmetric_hessianDifferenceOperator _ _ _)) (fun y hy ↦ ?_) ?_
     (surjective_seqComp_chainLevelGaugeAverage hj hreg) hΔ hT
   · rw [hc]
-    with_reducible exact sub_hessianDifferenceOperator_landauGaugeParameter_apply hs hΔ hy
+    with_reducible exact sub_hessianDifferenceOperator_landauGaugeParameter_apply_eq_zero hs hΔ hy
   · rw [levelUnitGaugeAction, comp_smul, smul_comp]
     exact congrArg _ (seqComp_levelStep_comp_levelGaugeAction (P.le_chainScales_k m hj) hreg
       fun _ _ ↦ rfl)
@@ -236,40 +236,6 @@ end Exact
 /-! ### The expansion -/
 
 section Expansion
-
-/-- The two derivatives of `(Q (T - K)⁻¹ Qᵀ)⁻¹ - c` and of its expansion, for maps `f`, `g` which
-are these near zero (`LinearMap.fderiv_blockFormInverse_sub`,
-`LinearMap.fderiv_fderiv_blockFormInverse_sub`).  This is stated on arbitrary spaces, since on those
-of the chain the unification is slow. -/
-private theorem fderiv_and_fderiv_fderiv_eq_of_eventuallyEq {X E F : Type*} [NormedAddCommGroup X]
-    [NormedSpace ℝ X] [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
-    [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]
-    {T K K₀ : X → Module.End ℝ E} {Q : X → E →ₗ[ℝ] F} {H : X → F →ₗ[ℝ] E} {H₀ : F →ₗ[ℝ] E}
-    {C₀ : Module.End ℝ E} {f g : X → F →L[ℝ] F} {c : F →L[ℝ] F}
-    (hT : ∀ v, AnalyticAt ℝ (fun x ↦ T x v) 0) (hQ : ∀ v, AnalyticAt ℝ (fun x ↦ Q x v) 0)
-    (hK : ∀ v, AnalyticAt ℝ (fun x ↦ K x v) 0) (hK₀ : ∀ v, AnalyticAt ℝ (fun x ↦ K₀ x v) 0)
-    (hu : IsUnit (T 0)) (hs : IsUnit ((T 0).averageCovariance (Q 0)))
-    (hsym : ∀ᶠ x in 𝓝 0, (T x).IsSymmetric) (h0 : K 0 = 0) (h0' : K₀ 0 = 0)
-    (h1 : fderiv ℝ (fun x ↦ clm (K₀ x)) 0 = fderiv ℝ (fun x ↦ clm (K x)) 0)
-    (hH : ∀ x, (T x).constrainedMinimiser (Q x) = H x) (hH₀ : H 0 = H₀)
-    (hC₀ : (T 0).constrainedCovariance (Q 0) = C₀)
-    (hf : f =ᶠ[𝓝 0] fun x ↦ clm ((T x - K x).blockFormInverse (Q x)) - c)
-    (hg : g =ᶠ[𝓝 0] fun x ↦ clm ((T x).blockFormInverse (Q x)) -
-      clm (H x).adjoint ∘L clm (K x) ∘L clm (H x) -
-        (clm H₀.adjoint ∘L clm (K₀ x)) ∘L clm C₀ ∘L clm (K₀ x) ∘L clm H₀ - c) :
-    fderiv ℝ f 0 = fderiv ℝ g 0 ∧ fderiv ℝ (fderiv ℝ f) 0 = fderiv ℝ (fderiv ℝ g) 0 := by
-  have hT := (analyticAt_toContinuousLinearMap_iff.2 hT).contDiffAt (n := 2)
-  have hQ := (analyticAt_toContinuousLinearMap_iff.2 hQ).contDiffAt (n := 2)
-  have hK := (analyticAt_toContinuousLinearMap_iff.2 hK).contDiffAt (n := 2)
-  have hK₀ := (analyticAt_toContinuousLinearMap_iff.2 hK₀).contDiffAt (n := 2)
-  have d₁ := LinearMap.fderiv_blockFormInverse_sub (hT.of_le one_le_two) (hQ.of_le one_le_two)
-    (hK.of_le one_le_two) (hK₀.of_le one_le_two) hu hs hsym h0 h0'
-  have d₂ := LinearMap.fderiv_fderiv_blockFormInverse_sub hT hQ hK hK₀ hu hs hsym h0 h0' h1
-  have e (k : X → F →L[ℝ] F) : fderiv ℝ (fun x ↦ k x - c) = fderiv ℝ k :=
-    funext fun _ ↦ fderiv_sub_const c
-  simp only [hH, hH₀, hC₀] at d₁ d₂
-  rw [hf.fderiv.fderiv_eq, hg.fderiv.fderiv_eq, hf.fderiv_eq, hg.fderiv_eq, e, e]
-  exact ⟨d₁, d₂⟩
 
 variable (θ : H →+ Site ((P.chainScales n m).cellNum (n + 1))) (ψ₀ : AddChar H ℂ)
   {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
@@ -311,7 +277,7 @@ private theorem perturbation_zero (U : Config N (P.chainScales n m).size) :
 
 /-- **`K'(U, J(U))` and `K'(1, J(U))` have the same first derivative at `U = 1`** (Supplement
 `S-prop:top-level` (c)): `K'` is linear in the current and `J(1) = 0`. -/
-theorem fderiv_cosetLevelPerturbation (hj : j ≤ n + 1) :
+theorem fderiv_cosetLevelPerturbation_levelUnitCurrent (hj : j ≤ n + 1) :
     fderiv ℝ (fun x ↦ clm (P.cosetLevelPerturbation n m θ ψ₀ j (P.levelUnitCurrent n m (V x) j)))
         0 =
       fderiv ℝ (fun x ↦ clm (P.cosetLevelHessianDifference n m θ ψ₀ (V x) j
@@ -364,7 +330,7 @@ private theorem eventually_levelLandauParameter_comp_levelLandauMinimiser (hj : 
     ∀ᶠ x in 𝓝 0, P.levelLandauParameter n m (V x) j ∘ₗ P.levelLandauMinimiser n m (V x) j = 0 := by
   filter_upwards [hG, hreg, eventually_isUnit_levelLandauPrecision hV h1 hj,
     eventually_isUnit_constraintLaplacian hV h1 hj] with x hx hr hT hΔ
-  exact levelLandauParameter_comp_levelLandauMinimiser hx hj hr hΔ hT
+  exact levelLandauParameter_comp_levelLandauMinimiser_eq_zero hx hj hr hΔ hT
 
 /-- The sum of the four terms is `(Q G Qᵀ)⁻¹ - Hᵀ K' H - H₁ᵀ K'₁ C_G K'₁ H₁ - 1` near `U = 1`. -/
 private theorem eventuallyEq_terms (hj : j ≤ n + 1) :
@@ -408,7 +374,7 @@ private theorem fderiv_and_fderiv_fderiv_blockFormInverse (hj : j ≤ n + 1) :
         P.cosetLevelCurrentTerm n m θ ψ₀ (V x) j + P.cosetLevelQuadraticTerm n m θ ψ₀ (V x) j +
           P.cosetLevelMixedTerm n m θ ψ₀ (V x) j)) 0 := by
   have hJ := analyticAt_levelUnitCurrent (j := j) hV
-  refine fderiv_and_fderiv_fderiv_eq_of_eventuallyEq
+  refine fderiv_and_fderiv_fderiv_eq_blockFormInverse_sub
     (T := fun x ↦ P.levelLandauPrecision n m (V x) j)
     (K₀ := fun x ↦ P.cosetLevelPerturbation n m θ ψ₀ j (P.levelUnitCurrent n m (V x) j))
     (H := fun x ↦ P.levelLandauMinimiser n m (V x) j) (C₀ := P.levelLandauCovariance n m j)
@@ -417,8 +383,8 @@ private theorem fderiv_and_fderiv_fderiv_blockFormInverse (hj : j ≤ n + 1) :
     (analyticAt_perturbation_apply θ ψ₀ hV h1 hj hJ)
     (analyticAt_perturbation_apply θ ψ₀ (V := fun _ ↦ 1) (fun _ _ ↦ analyticAt_const) rfl hj hJ)
     ?_ ?_ (.of_forall fun x ↦ isSymmetric_levelLandauPrecision (V x)) ?_ ?_
-    (fderiv_cosetLevelPerturbation θ ψ₀ hV h1 hj) (fun _ ↦ rfl) (by rw [h1]) (by rw [h1]; rfl)
-    (eventuallyEq_cosetLevelLandauOperator θ ψ₀ hG) ?_
+    (fderiv_cosetLevelPerturbation_levelUnitCurrent θ ψ₀ hV h1 hj) (fun _ ↦ rfl) (by rw [h1])
+    (by rw [h1]; rfl) (eventuallyEq_cosetLevelLandauOperator θ ψ₀ hG) ?_
   · rw [h1]
     exact isUnit_levelLandauPrecision_one hj
   · rw [h1]

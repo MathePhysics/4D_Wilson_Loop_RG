@@ -211,7 +211,7 @@ theorem exists_hasBlochVertexSymbolsAlong_bareChainLevelStep (n j : ℕ) (hj : j
       g₁ g₁' g₁₀ g₂ := by
   -- the decimation `up` multiplies by `2 h + 1` with the block radius `h = (L - 1) / 2` of the
   -- chain, which is `(L - 1) / 2` for every `m` by definition (`blockRadius`, `chainScales_L`)
-  refine ⟨_, _, _, _, hasStencilBlochVertexSymbolsAlong_of_isDecimatedBondLocalStencil
+  refine ⟨_, _, _, _, (hasStencilBlochVertexSymbolsAlong_of_isDecimatedBondLocalStencil
     (L₀ := 2 * ((L - 1) / 2) + 1) (L := 2 * ((L - 1) / 2) + 1)
     (v := stepBoxOffset ((L - 1) / 2)) (κ := Prod.fst)
     (w := fun b ↦ stepBoxOffset ((L - 1) / 2) b.2)
@@ -225,7 +225,7 @@ theorem exists_hasBlochVertexSymbolsAlong_bareChainLevelStep (n j : ℕ) (hj : j
     (fun m ↦ (P.towerChart_isAffineIntChart n m j _).prodSnd_isAffineIntOver _)
     (fun m ↦ (P.towerChart_isAffineIntChart n m (j + 1) _).prodSnd_isAffineIntOver _)
     (fun m ↦ (P.towerChart_isAffineIntChart n m j _).prodSnd_isAffineIntOver _)
-    ?_ ?_ ?_ ?_ _ _ _⟩
+    ?_ ?_ ?_ ?_ _ _ _).hasBlochVertexSymbolsAlong⟩
   · exact .of_forall fun _ z ↦ up_intCast (Nat.lt_succ_of_le hj) z
   · exact .of_forall fun _ z ↦ up_intCast (Nat.lt_succ_of_le hj) z
   · exact fun x μ ν ↦ (analyticAt_bareStepCoeff _ _ x μ ν).contDiffAt
@@ -250,14 +250,11 @@ theorem eventually_exists_hasVertexSymbolsAlong_levelStepFamily [ConnectedSpace 
         (fun m ↦ cellForm (Fin 4 × Site (P.levelSize n m j)))
         (fun m ↦ cellForm (Fin 4 × Site (P.levelSize n m (j + 1))))
         (fun m _ ↦ P.levelStepFamily n m j) s₁ s₁' s₂ := by
-  filter_upwards [eventually_exists_hasTaylorSymbolsAlong_chainLevelLogField,
-    eventually_chainLevelConfig_eq_expField, eventually_analyticAt_chainLandauConfig]
-    with P hT hid han n j hj
+  filter_upwards [eventually_exists_hasTaylorSymbolsAlong_chainLevelLogField] with P hT n j hj
   obtain ⟨φ₁, φ₁', φ₂, hT⟩ := hT n j (hj.trans n.le_succ)
   obtain ⟨g₁, g₁', g₁₀, g₂, hS⟩ := P.exists_hasBlochVertexSymbolsAlong_bareChainLevelStep n j hj
-  exact ⟨_, _, _, P.hasVertexSymbolsAlong_chainLevelConfigFamily (hj.trans n.le_succ) hT
-    (.of_forall fun m ↦ hid n m j (hj.trans n.le_succ)) (fun m ↦ (han n m).1)
-    (fun m ↦ (han n m).2) hS fun _ ↦ (analyticAt_bareMapFamily_levelStepAt _ _).contDiffAt⟩
+  exact ⟨_, _, _, P.hasVertexSymbolsAlong_chainLevelConfigFamily (hj.trans n.le_succ) hT hS
+    fun _ ↦ (analyticAt_bareMapFamily_levelStepAt _ _).contDiffAt⟩
 
 /-! ### The vertex families -/
 
@@ -281,15 +278,15 @@ theorem eventually_exists_isVertexFamilyAlong_levelStepFamily [ConnectedSpace G.
             G.lieInput_of_compactSpace)
           (fun m _ ↦ P.levelStepFamily n m j) s := by
   filter_upwards [eventually_chainLandauConfig_translation,
-    eventually_exists_hasVertexSymbolsAlong_levelStepFamily,
-    eventually_analyticAt_chainLandauConfig] with P hτ hvert hA n j hj
+    eventually_exists_hasVertexSymbolsAlong_levelStepFamily] with P hτ hvert n j hj
   obtain ⟨s₁, s₁', s₂, hv⟩ := hvert n j hj
   obtain ⟨S, κ, -, hq⟩ := P.exists_hasFibreSymbol_chainLevelStep_one n j hj
-  exact ⟨⟨kernelSymbol S κ, s₁, s₁', s₂⟩, .of_chainConfigFamily (hτ n) (fun m ↦ (hA n m).1)
+  exact ⟨⟨kernelSymbol S κ, s₁, s₁', s₂⟩, .of_chainConfigFamily (hτ n)
     (fun _ ↦ isComplexification_bondTranslationRep _ _)
     (fun _ ↦ isComplexification_bondTranslationRep _ _)
     (fun _ _ ↦ P.isTranslationCovariant_chainLevelStep (AddMonoidHom.id _) hj)
-    (fun m _ ↦ analyticAt_chainLevelStep_apply (hA n m).2 (hA n m).1 hj)
+    (fun m _ ↦ analyticAt_chainLevelStep_apply (P.analyticAt_chainLandauConfig n m)
+      (P.chainLandauConfig_zero n m) hj)
     (hq.isTorusSymbolAlong (fun ℓ hℓ p ↦ kernelSymbol_add_of_mem_cubicLattice S κ p hℓ)
       (continuous_kernelSymbol S κ).continuousOn) hv⟩
 
@@ -354,12 +351,11 @@ theorem eventually_exists_isVertexFamilyAlong_levelAverageFamily [ConnectedSpace
           (fun m ↦ bondTranslationRep (P.towerTranslationHom n m 0) G.lieInput_of_compactSpace)
           (fun m ↦ bondTranslationRep (P.towerTranslationHom n m j) G.lieInput_of_compactSpace)
           (fun m _ ↦ P.levelAverageFamily n m j) s := by
-  filter_upwards [eventually_exists_isVertexFamilyAlong_levelStepFamily,
-    eventually_analyticAt_chainLandauConfig] with P hQ hA n j hj
+  filter_upwards [eventually_exists_isVertexFamilyAlong_levelStepFamily] with P hQ n j hj
   obtain ⟨s, hs⟩ := P.exists_isVertexFamilyAlong_levelAverageFamily_of_levelStepFamily n (hQ n) j hj
   obtain ⟨q, hq, hc, hper, hsurj⟩ := P.exists_hasFibreSymbol_seqComp_chainLevelStep_one n j hj
   refine ⟨_, fun p ↦ ?_,
-    hs.withSymbolAtOne (g₀ := q) (fun m ↦ (hA n m).1) (hq.isTorusSymbolAlong hper hc.continuousOn)⟩
+    hs.withSymbolAtOne (g₀ := q) (hq.isTorusSymbolAlong hper hc.continuousOn)⟩
   rw [VertexSymbols.withSymbolZero_f₀]
   exact hsurj p
 

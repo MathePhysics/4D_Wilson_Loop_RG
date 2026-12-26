@@ -1,13 +1,11 @@
 module
 
-public import CoreLean.PairDirichletG1
-public import CoreLean.RetainedUnitLatticeLandau
 public import CoreLean.WilsonLoop.Core.BlockInverseKernelOne
 public import CoreLean.WilsonLoop.Core.ChainSeqOperatorsOne
 public import CoreLean.WilsonLoop.Core.FullSeqInverseForms
+public import CoreLean.WilsonLoop.Core.LandauOperatorsOne
 public import CoreLean.WilsonLoop.Core.LevelDeltaAOnePositive
 public import CoreLean.WilsonLoop.Core.PairConeAverages
-public import CoreLean.WilsonLoop.Core.StepLandauOperators
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.InverseLowerBound
 
 /-!
@@ -110,19 +108,6 @@ variable [CompactSpace G.carrier] {L : ℕ}
 local notation "h𝔤" => G.lieInput_of_compactSpace
 local notation "logM" => fun W : (Matrix (Fin N) (Fin N) ℂ)ˣ ↦ LogM (W : Matrix (Fin N) (Fin N) ℂ)
 
-/-- The conclusion of `thm:landau-operators` at `U = 1` on the torus sequences of all the orders,
-with constants depending on `L` and `G` only. -/
-private theorem exists_eventually_holdsAt_chainSeq_one [ConnectedSpace G.carrier] :
-    ∃ K : LandauOperatorsConstants, ∀ᶠ P in regime G L, ∀ n m j : ℕ,
-      K.HoldsAt h𝔤 (P.chainSeq n m j) 1 0 := by
-  obtain ⟨K, a, ha, Mc, -, hK⟩ := exists_holdsOnRegularFields (G := G) h𝔤 L
-  refine ⟨K, ?_⟩
-  filter_upwards [eventually_le_pow_e G L Mc] with P hP n m j
-  have h := hK.oldSeq (P.chainScales_L n m) (P.chainTorus n m) hP j le_rfl ha.le
-    (1 : GField G _) (one_mem_regularFields le_rfl)
-  rw [mul_zero, GField.toConfig_one, Config.cast_one] at h
-  exact h
-
 /-- At `U = 1` the averages of the chain agree with upstream's holomorphic ones. -/
 private theorem eventually_agreesWithHolomorphic_one :
     ∀ᶠ P in regime G L, ∀ n m j : ℕ,
@@ -210,21 +195,6 @@ private theorem compressL2_blockInvD_chainSeq_one (P : ZeroCouplingSetting G L) 
     (P.compressL2_DeltaP_oldSeq_one _ (P.isFull_chainSeq hj m))
     (P.levelGaugeAverage_oldSeq_one (P.chainTorus n m))
 
-/-- The clauses of `thm:landau-operators` at `U = 1` used here: `G_1` is symmetric and has the
-Green bounds, and the kernel of `(QG_1Q^*)⁻¹` is bounded. -/
-private theorem holdsAt_one_clauses {K : LandauOperatorsConstants} {S : SeqDom}
-    (h : K.HoldsAt h𝔤 S (N := N) 1 0) :
-    let F := dirichletG1 (S := S) h𝔤 Set.univ 1 0
-    (∀ A C, ConcretePairing.pairForm1 (PairConcrete.aC S) (F A) C =
-      ConcretePairing.pairForm1 (PairConcrete.aC S) A (F C)) ∧
-    RetainedLandauGreenBounds (S := S) 1 1 F K.δ 0 1 K.B (K.Bβ 0) (K.Bmix 1 0) (K.Bmix 1 0) ∧
-    RetainedLandauLayerKernelBounds (S := S) h𝔤 Set.univ 1 F K.δ K.B := by
-  rw [LandauOperatorsConstants.HoldsAt, current_one] at h
-  simp only [RetainedLandauOperatorsAt, RetainedUnit.moveC_truncD_zero S Set.univ] at h
-  obtain ⟨⟨hInv, -, hK, -⟩, -, ⟨hGreen, -, hL, -⟩, -⟩ := h
-  exact ⟨fun A C ↦ dirichletG1_symm h𝔤 hInv 0 A C hK,
-    (hGreen 0 1 le_rfl one_pos one_pos le_rfl).2, hL⟩
-
 /-- The block size of the regime is above the thresholds of the sums over the points of the
 layers. -/
 private theorem eventually_threshold_le (δ : ℝ) :
@@ -265,16 +235,17 @@ theorem exists_eventually_sq_norm_le_inner_levelDeltaAOne [ConnectedSpace G.carr
     ∃ C > (0 : ℝ), ∀ᶠ P in regime G L, ∀ n m j : ℕ, j ≤ n + 1 →
       ∀ x : LieSpace.L2 h𝔤 (Fin 4 × Site (P.levelSize n m 0)),
         ‖x‖ ^ 2 ≤ C * (L : ℝ) ^ (2 * j) * ⟪x, P.levelDeltaAOne n m j x⟫ := by
-  obtain ⟨K, hK⟩ := exists_eventually_holdsAt_chainSeq_one (G := G) (L := L)
+  obtain ⟨K, hK⟩ := exists_eventually_holdsAt_one (G := G) h𝔤 L
   let C := (N : ℝ) ^ 2 * (K.B * summationC1 L (1 / 2) K.δ)
   refine ⟨max C 1, lt_max_of_lt_right one_pos, ?_⟩
   filter_upwards [hK, eventually_agreesWithHolomorphic_one, eventually_threshold_le K.δ]
     with P hP ha hR n m j hj x
-  obtain ⟨hsymm, hG, -⟩ := holdsAt_one_clauses (hP n m j)
+  have hLan := (K.holdsAt_one_iff h𝔤 _ 0).1 (hP (P.chainSeq n m j) rfl rfl)
   have h0 := (P.chainScales n m).spacing_pos 0
   have hLj := P.L_pow_pos (2 * j)
-  have h := (P.isFull_chainSeq hj m).inner_compressForm1L2_le (hG := h𝔤) hG K.B_nonneg K.δ_pos
-    hsymm (hR n m j).2 x
+  have h := (P.isFull_chainSeq hj m).inner_compressForm1L2_le (hG := h𝔤)
+    (hLan.greenBounds_dirichletG1 le_rfl one_pos one_pos le_rfl) K.B_nonneg K.δ_pos
+    hLan.pairForm1_dirichletG1_symm (hR n m j).2 x
   rw [P.compressForm1L2_dirichletG1_one hj m (ha n m j)] at h
   have hsp : sp (P.chainSeq n m j).L (P.chainSeq n m j).k j =
       (L : ℝ) ^ j * (P.chainScales n m).spacing 0 := rfl
@@ -301,12 +272,13 @@ theorem exists_eventually_sq_norm_le_inner_averageCovariance_levelDeltaAOne
       ∀ z : LieSpace.L2 h𝔤 (Fin 4 × Site (P.levelSize n m j)), (L : ℝ) ^ (2 * j) * ‖z‖ ^ 2 ≤
         C * ⟪z, (P.levelDeltaAOne n m j).averageCovariance (seqComp (P.chainLevelStep n m 1) j) z⟫
     := by
-  obtain ⟨K, hK⟩ := exists_eventually_holdsAt_chainSeq_one (G := G) (L := L)
+  obtain ⟨K, hK⟩ := exists_eventually_holdsAt_one (G := G) h𝔤 L
   let C := 8 * √N * K.B * summationC1 L (1 / 2) K.δ
   refine ⟨max C 1, lt_max_of_lt_right one_pos, ?_⟩
   filter_upwards [hK, eventually_agreesWithHolomorphic_one, eventually_threshold_le K.δ]
     with P hP ha hR n m j hj z
-  obtain ⟨-, -, hL⟩ := holdsAt_one_clauses (hP n m j)
+  have hL := ((K.holdsAt_one_iff h𝔤 _ 0).1
+    (hP (P.chainSeq n m j) rfl rfl)).layerKernelBounds_dirichletG1
   have hT := P.isPositive_levelDeltaAOne hj (m := m)
   have h := (P.isFull_chainSeq hj m).inner_compressL2_retainedLayerInverseL_le (hG := h𝔤) hL
     K.B_nonneg K.δ_pos (hR n m j).1 (hR n m j).2

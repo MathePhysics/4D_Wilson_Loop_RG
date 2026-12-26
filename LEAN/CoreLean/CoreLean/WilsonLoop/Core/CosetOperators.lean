@@ -43,6 +43,9 @@ At `U = 1` both operators are positive definite: the `0`-forms in the kernel of 
   analytic along analytic families of configurations through `1`.
 * `isKerIntertwining_cosetGhostOperator`, `isKerIntertwining_cosetFeynmanOperator`: they commute
   with the translations `T_p` which fix `U`.
+* `isKerIntertwining_compressedHessian`, `blochBlockMap_compressedHessian`: the compressed Hessian
+  `(1 - Π̃)ᵀ 𝐇 (1 - Π̃)` commutes with them, and on the blocks `𝒪 ≠ ℤp` it is the gauge invariant
+  part of the Hessian.
 * `blochBlockMap_cosetGhostOperator`, `blochBlockMap_cosetFeynmanOperator`: on the blocks
   `𝒪 ≠ ℤp` they are `D_𝒪ᵀ D_𝒪` and the Feynman form `h_𝒪 + D_𝒪 D_𝒪ᵀ`;
   `blochBlockMap_one_sub_cosetRangeProj`, `blochBlockMap_gaugeInvariantHessian`: there `1 - Π̃`
@@ -264,16 +267,25 @@ theorem isKerIntertwining_one_sub_cosetRangeProj
       (1 - cosetRangeProj hG φ ψ₀ V) :=
   IsIntertwiningMap.sub (isIntertwiningMap_id _) (isKerIntertwining_cosetRangeProj hG hV)
 
+/-- **The compressed Hessian `(1 - Π̃)ᵀ 𝐇 (1 - Π̃)`** commutes with the translations `T_p` which
+fix `V`. -/
+theorem isKerIntertwining_compressedHessian
+    (hV : ∀ y ∈ ψ₀.ker, StraightExtension.translate V (φ y) = V) :
+    (bondTranslationRep φ hG).IsKerIntertwining (bondTranslationRep φ hG) ψ₀
+      ((1 - cosetRangeProj hG φ ψ₀ V).adjoint ∘ₗ levelHessian hG V ∘ₗ
+        (1 - cosetRangeProj hG φ ψ₀ V)) :=
+  have hT := isKerIntertwining_one_sub_cosetRangeProj hG hV
+  IsIntertwiningMap.comp
+    (IsKerIntertwining.adjoint hT isUnitary_bondTranslationRep isUnitary_bondTranslationRep)
+    (IsIntertwiningMap.comp (isKerIntertwining_levelHessian (hG := hG) hV) hT)
+
 /-- The Feynman operator of the cosets commutes with the translations `T_p` which fix `V`. -/
 theorem isKerIntertwining_cosetFeynmanOperator
     (hV : ∀ y ∈ ψ₀.ker, StraightExtension.translate V (φ y) = V) :
     (bondTranslationRep φ hG).IsKerIntertwining (bondTranslationRep φ hG) ψ₀
       (cosetFeynmanOperator hG φ ψ₀ V) := by
   have hD := isKerIntertwining_covariantDerivative (hG := hG) (a := 1) hV
-  have hT := isKerIntertwining_one_sub_cosetRangeProj hG hV
-  exact IsIntertwiningMap.add (IsIntertwiningMap.add (IsIntertwiningMap.comp
-    (IsKerIntertwining.adjoint hT isUnitary_bondTranslationRep isUnitary_bondTranslationRep)
-    (IsIntertwiningMap.comp (isKerIntertwining_levelHessian (hG := hG) hV) hT))
+  exact IsIntertwiningMap.add (IsIntertwiningMap.add (isKerIntertwining_compressedHessian hG hV)
     (IsIntertwiningMap.comp hD (IsKerIntertwining.adjoint hD isUnitary_siteTranslationRep
       isUnitary_bondTranslationRep))) ((isIntertwiningMap_realBlochProj _ ψ₀ _).comp_monoidHom _)
 
@@ -344,10 +356,31 @@ theorem blochBlockMap_one_sub_cosetRangeProj
   rw [ContinuousLinearMap.coe_coe, starProjection_orthogonal_val]
   rfl
 
+/-- **On a block `𝒪 ≠ ℤp` the compressed Hessian `(1 - Π̃)ᵀ 𝐇 (1 - Π̃)` is the gauge invariant part
+of the Hessian**, for `V` fixed by `T_p` and the ghost operator of the cosets invertible: there `Π̃`
+is the projection onto the range of `D_𝒪` (`blochBlockMap_one_sub_cosetRangeProj`).  So the
+operators of the cosets, built on the whole torus with `(1 - Π̃)ᵀ 𝐇 (1 - Π̃)`, have on these blocks
+the meaning which the source gives them. -/
+theorem blochBlockMap_compressedHessian
+    (hV : ∀ y ∈ ψ₀.ker, StraightExtension.translate V (φ y) = V)
+    (hu : IsUnit (cosetGhostOperator hG φ ψ₀ V))
+    {O : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples ψ₀)} (hO : O ≠ ψ₀.blochPair 0) :
+    blochBlockMap (bondTranslationRep φ hG) (bondTranslationRep φ hG) ψ₀
+        ((1 - cosetRangeProj hG φ ψ₀ V).adjoint ∘ₗ levelHessian hG V ∘ₗ
+          (1 - cosetRangeProj hG φ ψ₀ V)) O =
+      blochBlockMap (bondTranslationRep φ hG) (bondTranslationRep φ hG) ψ₀
+        (gaugeInvariantHessian hG V) O := by
+  have hT := isKerIntertwining_one_sub_cosetRangeProj hG hV
+  rw [IsKerIntertwining.blochBlockMap_comp
+      (IsIntertwiningMap.comp (isKerIntertwining_levelHessian (hG := hG) hV) hT),
+    hT.blochBlockMap_comp, ← adjoint_blochBlockMap,
+    blochBlockMap_one_sub_cosetRangeProj hG hV hu hO, (starProjection_isSymmetric _).adjoint_eq,
+    blochBlockMap_gaugeInvariantHessian hG hV O]
+  rfl
+
 /-- **On a block `𝒪 ≠ ℤp` the Feynman operator of the cosets is the Feynman form
 `h_𝒪 + D_𝒪 D_𝒪ᵀ`** (Supplement `S-eq:two-brackets`), for `V` fixed by `T_p` and the ghost
-operator of the cosets invertible: there `Π̃` is the projection onto the range of `D_𝒪`
-(`blochBlockMap_one_sub_cosetRangeProj`). -/
+operator of the cosets invertible (`blochBlockMap_compressedHessian`). -/
 theorem blochBlockMap_cosetFeynmanOperator
     (hV : ∀ y ∈ ψ₀.ker, StraightExtension.translate V (φ y) = V)
     (hu : IsUnit (cosetGhostOperator hG φ ψ₀ V))
@@ -358,22 +391,13 @@ theorem blochBlockMap_cosetFeynmanOperator
           (covariantDerivative hG 1 V) O)
         (blochBlockMap (bondTranslationRep φ hG) (bondTranslationRep φ hG) ψ₀
           (gaugeInvariantHessian hG V) O) := by
-  set Dj := blochBlockMap (siteTranslationRep φ hG) (bondTranslationRep φ hG) ψ₀
-    (covariantDerivative hG 1 V) O
   have hD := isKerIntertwining_covariantDerivative (hG := hG) (a := 1) hV
   have hDa : (bondTranslationRep φ hG).IsKerIntertwining (siteTranslationRep φ hG) ψ₀
       (covariantDerivative hG 1 V).adjoint :=
     IsKerIntertwining.adjoint hD isUnitary_siteTranslationRep isUnitary_bondTranslationRep
-  have hΔ := isKerIntertwining_levelHessian (hG := hG) hV
-  have hT := isKerIntertwining_one_sub_cosetRangeProj hG hV
-  have hTO : blochBlockMap (bondTranslationRep φ hG) (bondTranslationRep φ hG) ψ₀
-      (1 - cosetRangeProj hG φ ψ₀ V) O = ((range Dj)ᗮ.starProjection : _ →ₗ[ℝ] _) :=
-    blochBlockMap_one_sub_cosetRangeProj hG hV hu hO
   rw [cosetFeynmanOperator, blochBlockMap_add, blochBlockMap_add,
-    blochBlockMap_realBlochProj_of_ne hO, add_zero,
-    IsKerIntertwining.blochBlockMap_comp (IsIntertwiningMap.comp hΔ hT), hT.blochBlockMap_comp,
-    hDa.blochBlockMap_comp, ← adjoint_blochBlockMap, ← adjoint_blochBlockMap, hTO,
-    (starProjection_isSymmetric _).adjoint_eq, blochBlockMap_gaugeInvariantHessian hG hV O]
+    blochBlockMap_realBlochProj_of_ne hO, add_zero, blochBlockMap_compressedHessian hG hV hu hO,
+    hDa.blochBlockMap_comp, ← adjoint_blochBlockMap]
   rfl
 
 /-! ### Operators of the cosets -/
