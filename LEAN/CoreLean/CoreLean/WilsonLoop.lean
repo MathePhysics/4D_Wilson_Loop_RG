@@ -816,6 +816,7 @@ public import CoreLean.WilsonLoop.Core.LabelCutoff
 public import CoreLean.WilsonLoop.Core.LabelDataAtPair
 public import CoreLean.WilsonLoop.Core.LabelDataAtRealPair
 public import CoreLean.WilsonLoop.Core.LabelDataBackground
+public import CoreLean.WilsonLoop.Core.LabelDataGauge
 public import CoreLean.WilsonLoop.Core.LabelDataLastStage
 public import CoreLean.WilsonLoop.Core.LabelDataNewBackground
 public import CoreLean.WilsonLoop.Core.LabelExtension

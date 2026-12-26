@@ -790,6 +790,8 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   -- the data of the last stage, for the box at a pair, and with them the lemma
   have _ := @Label.IsSmallOld.lastStageData_boxPairReferenceAt
   have _ := @MinimiserConstants.IsStageFieldConstant.exists_labelData_newBackground
+  -- the gauge of the box, reached by a transformation which does not change the factor `Π^Θ_X`
+  have _ := @MinimiserConstants.IsStageFieldConstant.exists_gauge_labelData_newBackground
   -- a link of the chain at a pair (def:chain-pair(iii)-(v)): its value at the centre, and at the
   -- averages of a minimal configuration (the step of prop:chain-real)
   have _ := @DomainSeq.exists_averagesAgree

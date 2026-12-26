@@ -42,7 +42,8 @@ the reference field `V_0[U_n]` of the box at a pair (`def:box-pair`), and with i
   of these points (the remark after `def:box-fluctuation`); it is trivial at the points of
   `W_h^{∼1} = P_{N+1}`.  The Core takes this gauge in the proof of `prop:last-tests` ("we may assume
   that `V^{(N)}` is in the gauge of Definition (iv)") and for the regularity of the configurations
-  of the chain.
+  of the chain.  `exists_gauge_labelData_newBackground` in `Core/LabelDataGauge.lean` reaches it by
+  a gauge transformation of the field of the label which does not change `Π^Θ_X`.
 
 ## References
 
