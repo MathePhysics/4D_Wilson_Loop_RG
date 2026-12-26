@@ -99,8 +99,9 @@ theorem isKerInvariantSiteAd_levelUnitData {n m j : ℕ} (hj : j ≤ n)
     (hu : ∀ t ∈ (planeWave q).ker, ∀ z, u (z + ((P.chainScales n m).cells (n + 1)
         (P.succ_le_chainScales_k m (Fin.last n))).centre t) = u z) :
     (P.levelUnitData n m j hj U).IsKerInvariantSiteAd G.lieInput_of_compactSpace
-        (u := fun z ↦ (u (z.cast (P.size_eq_N0_levelSeq n m j hj).symm) : GLN))
-        (fun _ ↦ Subtype.property _) (P.levelTranslationHom n m j) (planeWave q) := by
+        (u := Site.castGauge (P.size_eq_N0_levelSeq n m j hj) u)
+        (Site.castGauge_mem (P.size_eq_N0_levelSeq n m j hj) u) (P.levelTranslationHom n m j)
+        (planeWave q) := by
   have hv := siteGauge_torusUnitData G.lieInput_of_compactSpace (e := P.e)
     (he := Scales.le_mT_torusChain) (R := P.R) (r := P.r) (hn := Nat.succ_le_succ hj) U
     fun x ↦ (u x : GLN)

@@ -5,7 +5,6 @@ public import CoreLean.WilsonLoop.Core.BlochNormalisationGauge
 public import CoreLean.WilsonLoop.Core.BlochNormalisationTranslation
 public import CoreLean.WilsonLoop.Core.LevelBlochTranslations
 public import CoreLean.WilsonLoop.Core.LevelOperatorCovariance
-public import CoreLean.WilsonLoop.Lattice.GaugeTransformCast
 
 /-!
 # The terms of the current of the chain at translated and gauge transformed configurations
@@ -297,9 +296,9 @@ theorem levelBlochCurrentTerm_gauge {n m : ℕ}
     P.levelBlochCurrentTerm n m φ ψ ψ₀ (U.gauge fun x ↦ (u x : GLN)) j O =
       P.levelBlochCurrentTerm n m φ ψ ψ₀ U j O := by
   have e : P.towerConfig n m (U.gauge fun x ↦ (u x : GLN)) =
-      (P.towerConfig n m U).gauge (Site.castGauge (P.chainScales n m).size_eq_nn u) :=
-    Config.cast_gauge_castGauge _ _ _
-  unfold Site.castGauge at e
+      (P.towerConfig n m U).gauge fun y ↦
+        (u (y.cast (P.chainScales n m).size_eq_nn.symm) : GLN) :=
+    Config.cast_gauge _ _ _
   have hc := isLevelConjugate_gauge G.lieInput_of_compactSpace P.r (P.towerConfig n m U)
     (fun y ↦ u (y.cast (P.chainScales n m).size_eq_nn.symm)) ψ ψ₀
     (P.succ_le_chainScales_k m ⟨j, Nat.lt_succ_of_le hj⟩) hU hu
