@@ -188,10 +188,19 @@ does not discuss the fluctuations.  The trivial field lies in the interior of th
 step (`StepIdentitySetting.one_mem_regularSet`, with a margin), and by recursion the condition asks
 that the fibre of `W = 1`, where it lies in `𝒲`, meet the complement of `topReach n` in a null set:
 off the frontiers of the sets `𝒲` of the earlier steps.  At `Ω = 𝕋` these sets are cut out by
-plaquette bounds only, so their frontiers lie in level sets `|V(∂p) - 1| = ε` of finitely many
-plaquettes; the fibre map `A ↦ V_n(A; W)` is real analytic in the fluctuation, and the plaquette
-deviation along it is analytic and not constant, so that each level set is met in a null set of
-fluctuations. -/
+plaquette bounds only, so their frontiers lie in level sets `|V(∂p) - 1| = ε'` of finitely many
+plaquettes, with `ε' > 0`.  Such a level set is that of the squared deviation
+`|V(∂p) - 1|² = 2N - 2 Re tr V(∂p)`, a real polynomial in the entries of the field; the deviation
+itself is not analytic where `V(∂p) = 1`.  The expected route: the squared deviation is jointly
+real analytic in the fluctuations of all the earlier steps, and it is `0 ≠ ε'²` at zero
+fluctuations (`fibreField_one`), so each of its level sets is a null set; the domains of the
+fluctuations are convex, and Fubini gives null sections, once the membership sets are shown
+measurable.  Analyticity along one fibre alone does not suffice: at the deeper levels the inner
+fibre starts at a background `V^{(n-1)}`, not at `1`, and the deviation along it need not be
+nonconstant.  The joint analyticity needs the background to be analytic in the block field, from
+`thm:minimiser` and an implicit-function argument, which are not in Lean.  A possibly simpler
+route: if the fibres over `W = 1` keep every plaquette below `ε'` (for instance by
+`g ‖A‖ ≤ (π/2) C₁₂ ε_n`), no frontier is reached at all. -/
 theorem one_mem_topReach (hR : S.IsRunData 𝔇) (hop : S.IsOperationNumbers 𝔇)
     (hx : S.tube.IsHistory S.K S.k x) (hreg : S.HasRegularHistories 𝔇) {n : ℕ} (hn : n ≤ S.k)
     (hnum : ∀ j < n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j) :
@@ -238,9 +247,10 @@ The term is the new term of `(Ω_{n+1}, 𝖱, Λ_{n+1}) = (𝕋, ∅, 𝕋)` of 
 (`Label.univStepTermIndex`, `Density.label_term_mulFactor_step_univ`), times the factor `F`
 (`Density.mulFactor`), for the step data of the construction, which exist
 (`exists_isConstruction_historyDensity`).  Its continuity on `topReach (n + 1)` is that carried by
-one step (`Density.continuousAt_integrand_term_mulFactor_step_univ`, `sorry`): `topReach (n + 1)`
-is the region `fibreReach` of `topReach n` for the steps of the run (`mem_topReach_succ`).  Its
-positivity at the trivial field follows from that of the old term and its continuity at `V_n = 1`
+one step (`Density.continuousAt_integrand_term_mulFactor_step_univ`, which rests on the open leaf
+`CoreTerm.continuousAt_integrand_mulFactor_newStepTerm_univ`): `topReach (n + 1)` is the region
+`fibreReach` of `topReach n` for the steps of the run (`mem_topReach_succ`).  Its positivity at the
+trivial field follows from that of the old term and its continuity at `V_n = 1`
 (`Density.integrand_term_mulFactor_step_univ_pos`, with the bounded factor of the step,
 `stepData_factorHyp_historyDensity`). -/
 theorem hasContinuousPositiveTopTerm_historyFresh (hR : S.IsRunData 𝔇)

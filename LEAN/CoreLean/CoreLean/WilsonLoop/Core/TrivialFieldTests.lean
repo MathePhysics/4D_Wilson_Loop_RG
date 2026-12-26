@@ -21,6 +21,8 @@ vanish at `V = 1` and the soft test functions are `1` there.
 * `HistoryTests.MinimiserSetting.test_one`: `f_□(1) = 0`.
 * `HistoryTests.MinimiserSetting.regionTest_one`, `labelTest_one`: `χ_j(X)` and `χ_n(Ω_n)` are `1`
   at the trivial field.
+* `HistoryTests.MinimiserSetting.continuousOn_test`, `continuousAt_test`: `f_□` is continuous on
+  the fields with regular data, and at a field whose data are regular with a constant `< a^v_1`.
 * `HistoryTests.MinimiserSetting.tendsto_test_nhds_one`: `f_□ → 0` at the trivial field.
 * `HistoryTests.MinimiserSetting.eventually_regionTest_eq_one`, `eventually_labelTest_eq_one`:
   `χ_j(X)` and `χ_n(Ω_n)` are `1` near the trivial field.
@@ -106,13 +108,11 @@ include hS
 (`isMinimal_one`), and its plaquettes are trivial. -/
 @[simp]
 theorem test_one (j : ℕ) (hj : j ≤ C.k) (c : (C.s j hj).Idx) : H.cubeTest.test j hj c 1 = 0 := by
-  rw [hS.cubeTest_eq]
-  refine (hS.isMinimalOrbit.cubeTest_eq_of_isMinimal (heMc := hS.eMc_le_mT) hS.L_eq
-    hS.R₂_mul_M₁_le hS.eMc_le_eM₂ (U := 1) ?_ ?_).trans (C.plaqTestValue_one ..)
+  refine (hS.test_eq_of_isMinimal (U := 1) ?_ ?_).trans (C.plaqTestValue_one ..)
   · rw [IsRegularCubeData, cubeData_one]
-    exact (isRegularData_one _ _ _).mono K.a₁v_pos.le
+    exact (isRegularData_one _ _ _).mono (hS.a₁v_eq ▸ K.a₁v_pos.le)
   · rw [cubeData_one]
-    exact isMinimal_one _ _ _ _ K.a₀v_pos.le
+    exact isMinimal_one _ _ _ _ (hS.a₀v_eq ▸ K.a₀v_pos.le)
 
 /-- **`χ_j(X) = 1` at the trivial field** (Core, `eq:density`, `def:soft-test`; [WL]
 `sec:reference-gas`), for `κ_s > 0`. -/
@@ -136,6 +136,25 @@ theorem plaquetteTestProduct_one (hκ : 0 < H.κs) {n : ℕ} (hk : n < C.k)
 
 /-! ### The plaquette tests near the trivial field -/
 
+/-- **The plaquette test of a cube is continuous on the fields with regular data** (Core,
+`def:cube-minimiser`(ii), `eq:plaquette-test`, `thm:minimiser`; the proof of `lem:step-term`), in
+the setting of `thm:minimiser`: `continuousOn_cubeTest` for the problem of the cube
+(`minimiserHyp_cubeSeq`). -/
+theorem continuousOn_test (j : ℕ) (hj : j ≤ C.k) (c : (C.s j hj).Idx) :
+    ContinuousOn (H.cubeTest.test j hj c) {V | IsRegularCubeData C H.cubeTest.hr H.cubeTest.eMc
+      H.cubeTest.M₁ H.cubeTest.heMc j hj c H.cubeTest.a₁v V} :=
+  continuousOn_cubeTest (hS.minimiserHyp_cubeSeq c)
+
+/-- **The plaquette test of a cube is continuous at a field whose data are regular with a constant
+`ε₀ < a^v_1`** (Core, `def:cube-minimiser`(ii), `thm:minimiser`; the proof of `lem:step-term`), in
+the setting of `thm:minimiser`: `continuousAt_cubeTest` for the problem of the cube
+(`minimiserHyp_cubeSeq`). -/
+theorem continuousAt_test {j : ℕ} {hj : j ≤ C.k} (c : (C.s j hj).Idx) {V : GField G (C.cellNum j)}
+    {ε₀ : ℝ} (hV : IsRegularCubeData C H.cubeTest.hr H.cubeTest.eMc H.cubeTest.M₁ H.cubeTest.heMc
+      j hj c ε₀ V) (hε : ε₀ < H.cubeTest.a₁v) :
+    ContinuousAt (H.cubeTest.test j hj c) V :=
+  continuousAt_cubeTest (hS.minimiserHyp_cubeSeq c) hV hε
+
 /-- **`f_□ → 0` at the trivial field** (Core, `def:cube-minimiser`(ii), `eq:plaquette-test`,
 `thm:minimiser`; [WL] `sec:reference-gas`), in the setting of `thm:minimiser`: the plaquette test of
 a cube tends to `f_□(1) = 0` (`test_one`) as the field tends to the trivial field.  The source
@@ -144,18 +163,14 @@ functions"); the limit is what makes the test functions `1` near it
 (`eventually_regionTest_eq_one`).
 
 The data of the cube at the trivial field are regular with the constant `0 < a^v_1`
-(`isRegularData_one`), and the test is continuous at such a field (`continuousAt_cubeTest`), under
-the hypotheses of `thm:minimiser` for the problem of the cube
-(`MinimiserConstants.IsMinimalOrbit.minimiserHyp_cubeSeq`). -/
+(`isRegularData_one`), and the test is continuous at such a field (`continuousAt_test`). -/
 theorem tendsto_test_nhds_one (j : ℕ) (hj : j ≤ C.k) (c : (C.s j hj).Idx) :
     Tendsto (H.cubeTest.test j hj c) (𝓝 1) (𝓝 0) := by
-  have hc : ContinuousAt (H.cubeTest.test j hj c) 1 := by
-    rw [hS.cubeTest_eq]
-    refine continuousAt_cubeTest (hS.isMinimalOrbit.minimiserHyp_cubeSeq (heMc := hS.eMc_le_mT)
-      hS.L_eq hS.R₂_mul_M₁_le hS.eMc_le_eM₂ c) (ε₀ := 0) ?_ K.a₁v_pos
-    rw [cubeData_one]
+  have hreg : IsRegularCubeData C H.cubeTest.hr H.cubeTest.eMc H.cubeTest.M₁ H.cubeTest.heMc j hj
+      c 0 1 := by
+    rw [IsRegularCubeData, cubeData_one]
     exact isRegularData_one _ _ _
-  simpa only [hS.test_one] using hc.tendsto
+  simpa only [hS.test_one] using (hS.continuousAt_test c hreg (hS.a₁v_eq ▸ K.a₁v_pos)).tendsto
 
 /-- **`f_□ ≤ t` near the trivial field**, for every `t > 0` (`tendsto_test_nhds_one`). -/
 theorem eventually_test_le (j : ℕ) (hj : j ≤ C.k) (c : (C.s j hj).Idx) {t : ℝ≥0∞} (ht : 0 < t) :
@@ -189,9 +204,8 @@ theorem eventually_labelTest_eq_one (hκ : 0 < H.κs) {n : ℕ} (hε : 0 < H.ε 
 field `V^{(n)}` of the trivial data is `1` (`evaluationField_one`). -/
 theorem cubeReferenceField_one {𝔱 : TransportRule G C.toScales} (h𝔱 : 𝔱.TransportsOne) {n : ℕ}
     (hk : n < C.k) (c : (C.s (n + 1) hk).Idx) : H.cubeTest.cubeReferenceField 𝔱 n hk c 1 = 1 := by
-  rw [CubeTestParams.cubeReferenceField, cubeData_one, hS.cubeTest_eq]
-  exact (hS.isMinimalOrbit.minimiserHyp_cubeSeq (heMc := hS.eMc_le_mT) hS.L_eq hS.R₂_mul_M₁_le
-    hS.eMc_le_eM₂ c).toMinimiserUniquenessHyp.evaluationField_one h𝔱 n hk
+  rw [CubeTestParams.cubeReferenceField, cubeData_one]
+  exact (hS.minimiserHyp_cubeSeq c).toMinimiserUniquenessHyp.evaluationField_one h𝔱 n hk
 
 /-- **`f'_□(1) = 0`** (Core, `def:step-regions`(iii), `eq:deviation-test`; [WL]
 `sec:reference-gas`). -/

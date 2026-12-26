@@ -34,6 +34,9 @@ tests and the fields `V^{(n)}` are Borel functions of the fields.
 * `HistoryTests.MinimiserSetting.holds`: in the setting, the numbers of `lem:old-tests`
   (`MinimiserConstants.IsOldTestsConstants`) give its conclusion for the tests, if their transport
   rule is `ax` or `m` (`HistoryTests.UsesAxialOrMeanTransports`).
+* `HistoryTests.MinimiserSetting.minimiserHyp_cubeSeq`, `.test_eq_of_isMinimal`: the hypotheses of
+  `thm:minimiser` for the problem of each cube of the tests, and the plaquette test of a cube as the
+  plaquette value of every minimal field where the data are regular.
 * `HistoryTests.MinimiserSetting.isAxialMinimiserDefined_of_test_ne_top`,
   `.test_eq_cubeTestValue_axialMinimiser`: where the plaquette test of a cube is finite, its minimal
   configuration in the axial gauge is defined, and the test is its plaquette value.
@@ -225,9 +228,34 @@ theorem fits {e : ℕ} {he : e ≤ C.mT} {R : ℕ} (hle : eMc ≤ e) (hR : 0 < R
     (D : DomainSeq C.toScales e he R) : K.Fits D :=
   MinimiserConstants.fits_of_le hS.L_eq hS.eMc_le_mT hS.R₂_mul_M₁_le hR hle D
 
+/-- **The hypotheses of `thm:minimiser` hold for the problem of each cube of the tests** (Core,
+`def:cube-minimiser`(ii), `thm:minimiser`), with the numbers of the tests and the constant `B₃` of
+`K`: `IsMinimalOrbit.minimiserHyp_cubeSeq` at the numbers `K` of the setting. -/
+theorem minimiserHyp_cubeSeq {j : ℕ} {hj : j ≤ C.k} (c : (C.s j hj).Idx) :
+    (cubeSeq C H.cubeTest.eMc H.cubeTest.M₁ H.cubeTest.heMc j hj c).MinimiserHyp H.cubeTest.hr
+      (cubeSupport C j hj c 4) H.cubeTest.hG H.cubeTest.a₀v H.cubeTest.a₁v K.B₃ := by
+  rw [hS.cubeTest_eq]
+  exact hS.isMinimalOrbit.minimiserHyp_cubeSeq hS.L_eq hS.R₂_mul_M₁_le hS.eMc_le_eM₂ c
+
+/-- **The plaquette test of a cube is the plaquette value of every minimal field** (Core,
+`def:cube-minimiser`(ii), `eq:plaquette-test`), where the data of the cube are regular:
+`IsMinimalOrbit.cubeTest_eq_of_isMinimal` at the numbers `K` of the setting. -/
+theorem test_eq_of_isMinimal {j : ℕ} {hj : j ≤ C.k} {c : (C.s j hj).Idx}
+    {V : GField G (C.cellNum j)}
+    (hreg : IsRegularCubeData C H.cubeTest.hr H.cubeTest.eMc H.cubeTest.M₁ H.cubeTest.heMc j hj c
+      H.cubeTest.a₁v V)
+    {U : SupportField G (cubeSupport C j hj c 4)}
+    (hU : IsMinimal H.cubeTest.hr (cubeSeq C H.cubeTest.eMc H.cubeTest.M₁ H.cubeTest.heMc j hj c)
+      (cubeSupport C j hj c 4) H.cubeTest.hG H.cubeTest.a₀v (cubeData C H.cubeTest.hr j hj V) U) :
+    H.cubeTest.test j hj c V = cubeTestValue C j hj c U := by
+  revert hreg hU
+  rw [hS.cubeTest_eq]
+  exact fun hreg hU ↦
+    hS.isMinimalOrbit.cubeTest_eq_of_isMinimal hS.L_eq hS.R₂_mul_M₁_le hS.eMc_le_eM₂ hreg hU
+
 /-- **Where the data of a cube are regular, its minimal configuration in the axial gauge is
 defined** (Core, `def:cube-minimiser`(ii)), for every transport rule: `thm:minimiser` with
-`lem:axial-representative` applies (`IsMinimalOrbit.minimiserHyp_cubeSeq`). -/
+`lem:axial-representative` applies (`minimiserHyp_cubeSeq`). -/
 theorem isAxialMinimiserDefined_of_isRegularData (𝔱 : TransportRule G C.toScales) {j : ℕ}
     {hj : j ≤ C.k} {c : (C.s j hj).Idx} {V : Data G C.toScales}
     (hreg : IsRegularData H.cubeTest.hr
@@ -235,13 +263,9 @@ theorem isAxialMinimiserDefined_of_isRegularData (𝔱 : TransportRule G C.toSca
       H.cubeTest.a₁v) :
     IsAxialMinimiserDefined H.cubeTest.hr
       (cubeSeq C H.cubeTest.eMc H.cubeTest.M₁ H.cubeTest.heMc j hj c) (cubeSupport C j hj c 4)
-      H.cubeTest.hG 𝔱 H.cubeTest.a₀v H.cubeTest.a₁v V := by
-  revert hreg
-  rw [hS.cubeTest_eq]
-  intro hreg
-  have hH := hS.isMinimalOrbit.minimiserHyp_cubeSeq (heMc := hS.eMc_le_mT) hS.L_eq
-    hS.R₂_mul_M₁_le hS.eMc_le_eM₂ c
-  exact (isAxialMinimiserDefined_iff_isRegularData hH.toMinimiserUniquenessHyp).2 hreg
+      H.cubeTest.hG 𝔱 H.cubeTest.a₀v H.cubeTest.a₁v V :=
+  (isAxialMinimiserDefined_iff_isRegularData (hS.minimiserHyp_cubeSeq c).toMinimiserUniquenessHyp).2
+    hreg
 
 /-- **Where the plaquette test of a cube is finite, its minimal configuration in the axial gauge is
 defined** (Core, `def:cube-minimiser`(ii)), for every transport rule: the data are regular
@@ -256,31 +280,23 @@ theorem isAxialMinimiserDefined_of_test_ne_top (𝔱 : TransportRule G C.toScale
 
 /-- **The plaquette test of a cube, where it is finite, is the plaquette value of its minimal
 configuration in the axial gauge** (Core, `eq:plaquette-test`):
-`IsMinimalOrbit.cubeTest_eq_of_isMinimal` at `axialMinimiser`. -/
+`test_eq_of_isMinimal` at `axialMinimiser`. -/
 theorem test_eq_cubeTestValue_axialMinimiser (𝔱 : TransportRule G C.toScales) {j : ℕ}
     {hj : j ≤ C.k} {c : (C.s j hj).Idx} {V : GField G (C.cellNum j)}
     (h : H.cubeTest.test j hj c V ≠ ⊤) :
     H.cubeTest.test j hj c V = cubeTestValue C j hj c (axialMinimiser H.cubeTest.hr
       (cubeSeq C H.cubeTest.eMc H.cubeTest.M₁ H.cubeTest.heMc j hj c) (cubeSupport C j hj c 4)
-      H.cubeTest.hG 𝔱 H.cubeTest.a₀v H.cubeTest.a₁v (cubeData C H.cubeTest.hr j hj V)) := by
+      H.cubeTest.hG 𝔱 H.cubeTest.a₀v H.cubeTest.a₁v (cubeData C H.cubeTest.hr j hj V)) :=
   have hdef := hS.isAxialMinimiserDefined_of_test_ne_top 𝔱 h
-  have hmin := (axialMinimiser_spec hdef.1 hdef.2).1
-  have hreg := hdef.1
-  clear hdef h
-  revert hreg hmin
-  rw [hS.cubeTest_eq]
-  intro hmin hreg
-  exact hS.isMinimalOrbit.cubeTest_eq_of_isMinimal hS.L_eq hS.R₂_mul_M₁_le hS.eMc_le_eM₂ hreg hmin
+  hS.test_eq_of_isMinimal hdef.1 (axialMinimiser_spec hdef.1 hdef.2).1
 
 /-- **The minimisers of the cubes of the tests are Borel functions of their data**, the hypothesis
 of `CubeTestParams.measurable_deviationTest` and `HistoryTests.measurable_stepZeta`. -/
 theorem measurable_cubeMinimiser {n : ℕ} (hk : n < C.k) (c : (C.s (n + 1) hk).Idx) :
     Measurable (axialMinimiser H.cubeTest.hr
       (cubeSeq C H.cubeTest.eMc H.cubeTest.M₁ H.cubeTest.heMc (n + 1) hk c)
-      (cubeSupport C (n + 1) hk c 4) H.cubeTest.hG H.𝔱 H.cubeTest.a₀v H.cubeTest.a₁v) := by
-  rw [hS.cubeTest_eq]
-  exact hS.isMinimalOrbit.measurable_axialMinimiser_cubeSeq hS.L_eq
-    hS.R₂_mul_M₁_le hS.eMc_le_eM₂ c H.𝔱
+      (cubeSupport C (n + 1) hk c 4) H.cubeTest.hG H.𝔱 H.cubeTest.a₀v H.cubeTest.a₁v) :=
+  (hS.minimiserHyp_cubeSeq c).measurable_axialMinimiser H.𝔱
 
 /-- **The deviation test `f'_{□'}(V_n)` is a Borel function of the field** (Core,
 `def:step-regions`(iii)). -/

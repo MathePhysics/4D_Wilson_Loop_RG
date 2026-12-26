@@ -23,11 +23,9 @@ a step.
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.IsRegularData.eventually_of_continuousAt`: data along a family, regular at
-  `x₀` with `ε₀ < ε`, are regular with `ε` near `x₀`, if the data on the plaquettes of the layers
-  with plaquettes of the data are continuous at `x₀`.
-* `CoreLean.WilsonLoop.DomainSeq.eventually_isRegularData_truncate_update`: in particular for the
-  data of the truncation after the order `n` with a field of the layer `n` continuous at `x₀`.
+* `CoreLean.WilsonLoop.DomainSeq.eventually_isRegularData_truncate_update`: the data of the
+  truncation after the order `n` with a field of the layer `n` continuous at `x₀`, regular at `x₀`
+  with `ε₀ < ε`, are regular with `ε` near `x₀` (`IsRegularData.eventually_of_continuousAt`).
 * `CoreLean.WilsonLoop.DomainSeq.regularFields_truncate_subset`: `𝔘(α)` of the truncation after the
   order `n` lies in `𝔘(L³α)` of a sequence with `Ω_{n+2} = ∅`.
 * `CoreLean.WilsonLoop.DomainSeq.mem_fieldsWithData_of_mem_truncate_update`: a field with the data
@@ -60,37 +58,6 @@ section Regular
 variable {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} {hr : G.IsLogRadius r} {S : Scales}
   {e : ℕ} {he : e ≤ S.mT} {R : ℕ} {D : DomainSeq S e he R} {W : Finset (Site S.size)}
   {X : Type*} [TopologicalSpace X]
-
-/-- **Data near regular data along a family are regular with a larger constant** (Core,
-`def:regular-data`): if the data `V(x₀)` are regular on `W` with the constant `ε₀ < ε`, and the
-data on the plaquettes of every layer which has plaquettes of the data are continuous in `x` at
-`x₀`, then the data `V(x)` are regular on `W` with the constant `ε` for `x` near `x₀`: the
-condition is a finite conjunction of strict inequalities between functions continuous at `x₀`.
-For the identity family this is `IsRegularData.eventually_nhds`; here the layers without
-plaquettes of the data, whose averages need not be continuous, are not read. -/
-theorem IsRegularData.eventually_of_continuousAt {V : X → Data G S} {x₀ : X} {ε₀ ε : ℝ}
-    (h₀ : IsRegularData hr D W (V x₀) ε₀) (hε : ε₀ < ε)
-    (hc : ∀ j (hj : j ≤ S.k), (D.layerPlaquettes j hj).Nonempty →
-      ContinuousAt (fun x ↦ dataPlaqField hr D (V x) j hj) x₀) :
-    ∀ᶠ x in 𝓝 x₀, IsRegularData hr D W (V x) ε := by
-  have h : ∀ j ∈ Finset.range (S.k + 1), ∀ᶠ x in 𝓝 x₀, ∀ hj : j ≤ S.k,
-      ∀ p ∈ D.layerPlaquettes j hj, DomainSeq.plaqCornerSites j hj p ⊆ W →
-        (plaqDev (dataPlaqField hr D (V x) j hj) p : ℝ) ≤ ε := by
-    intro j hj'
-    have hj : j ≤ S.k := Nat.lt_succ_iff.1 (Finset.mem_range.1 hj')
-    have hp : ∀ p ∈ D.layerPlaquettes j hj, ∀ᶠ x in 𝓝 x₀,
-        DomainSeq.plaqCornerSites j hj p ⊆ W →
-          (plaqDev (dataPlaqField hr D (V x) j hj) p : ℝ) ≤ ε := fun p hp ↦ by
-      by_cases hpW : DomainSeq.plaqCornerSites j hj p ⊆ W
-      · have hcont : ContinuousAt (fun x ↦ (plaqDev (dataPlaqField hr D (V x) j hj) p : ℝ)) x₀ :=
-          (NNReal.continuous_coe.comp (continuous_plaqDev p)).continuousAt.comp
-            (hc j hj ⟨p, hp⟩)
-        exact (hcont.eventually_lt continuousAt_const ((h₀ j hj p hp hpW).trans_lt hε)).mono
-          fun _ h _ ↦ h.le
-      · exact .of_forall fun _ h ↦ absurd h hpW
-    exact ((Filter.eventually_all_finset _).2 hp).mono fun _ h _ ↦ h
-  exact ((Filter.eventually_all_finset _).2 h).mono fun _ hV j hj ↦
-    hV j (Finset.mem_range.2 (Nat.lt_succ_of_le hj)) hj
 
 namespace DomainSeq
 

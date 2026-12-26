@@ -55,6 +55,7 @@ theorem continuousOn_cubeTest
     (H : (cubeSeq C eMc M₁ heMc j hj c).MinimiserHyp hr (cubeSupport C j hj c 4) hG a₀v a₁v B₃) :
     ContinuousOn (cubeTest C hr eMc M₁ heMc j hj c hG a₀v a₁v)
       {V | IsRegularCubeData C hr eMc M₁ heMc j hj c a₁v V} := by
+  -- The test does not depend on the transport rule; the axial one is taken for definiteness.
   let 𝔱 := TransportRule.ax G C.toScales
   refine (continuousOn_comp_axialMinimiser (𝔱 := 𝔱) H (cubeSeq_Ω_succ C eMc M₁ heMc j hj c)
     (fun _ hi ↦ continuous_cubeData_of_le C hr hj hi) (continuous_cubeTestValue C j hj c)

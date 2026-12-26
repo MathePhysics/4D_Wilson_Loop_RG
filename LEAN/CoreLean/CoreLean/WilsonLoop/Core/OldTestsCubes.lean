@@ -112,13 +112,9 @@ theorem axialMinimiser_mem_regularFields_of_plaqSmallOn (𝔱 : TransportRule G 
         (cubeSeq C H.cubeTest.eMc H.cubeTest.M₁ H.cubeTest.heMc j hj c) (cubeSupport C j hj c 4)
         H.cubeTest.hG 𝔱 H.cubeTest.a₀v H.cubeTest.a₁v (cubeData C H.cubeTest.hr j hj V) ∈
       regularFields (cubeSeq C H.cubeTest.eMc H.cubeTest.M₁ H.cubeTest.heMc j hj c)
-        (cubeSupport C j hj c 4) H.cubeTest.hG (K.B₃ * ε) := by
-  have hreg := H.isRegularData_cubeData_of_plaqSmallOn hε hV
-  revert hreg hε₁
-  rw [hS.cubeTest_eq]
-  intro hε₁ hreg
-  exact (hS.isMinimalOrbit.minimiserHyp_cubeSeq (heMc := hS.eMc_le_mT) hS.L_eq
-    hS.R₂_mul_M₁_le hS.eMc_le_eM₂ c).axialMinimiser_mem_regularFields 𝔱 hε hε₁ hreg
+        (cubeSupport C j hj c 4) H.cubeTest.hG (K.B₃ * ε) :=
+  (hS.minimiserHyp_cubeSeq c).axialMinimiser_mem_regularFields 𝔱 hε hε₁
+    (H.isRegularData_cubeData_of_plaqSmallOn hε hV)
 
 end HistoryTests.MinimiserSetting
 

@@ -18,7 +18,9 @@ carries a factor (`CoreTerm.StepFactorHyp`), by
 `HistoryTests.StepIdentitySetting.stepTermIntegrand_univ_one_pos_of_complex`.  The step reads the
 function `Φ` of the old term, its integrand divided by the test function `χ_n(Ω_n)`; near the
 trivial field `χ_n(Ω_n) = 1` (`HistoryTests.MinimiserSetting.eventually_labelTest_eq_one`), so that
-`Φ` is the integrand there.
+`Φ` is the integrand there.  This rests on the continuity of the plaquette tests at the trivial
+field (`HistoryTests.MinimiserSetting.tendsto_test_nhds_one`, proved by `continuousAt_cubeTest`), so
+that the positivity is proved with no `sorry` beyond the hypotheses of `thm:minimiser`.
 
 The continuity of the new term is carried on a region
 (`HistoryTests.StepIdentitySetting.fibreReach`) rather than at the trivial field alone: the step
@@ -194,8 +196,8 @@ theorem stepTermW_eq_one_of_toBlock_eq_one (hΛ : t.label.NoLargeFields)
     (hy : t.stepTermToBlock c f T (Label.univRegion hΛ) ∅ univ y = 1) : stepTermW y = 1 := by
   funext b
   have h := congrFun (congrFun hy b.1.1) b.1.2
-  simp only [stepTermToBlock, HistoryTests.stepNewField, GField.glue_of_mem b.2] at h
-  exact h
+  simpa only [stepTermToBlock, HistoryTests.stepNewField, GField.glue_of_mem b.2, Pi.one_apply]
+    using h
 
 /-- **The new term of `(𝕋, ∅, 𝕋)` is positive at a field over the trivial block field** (Core,
 `lem:step-term`, `def:step-operation`; [WL] `sec:reference-gas`, `eq:flat-value-ratio`): for a
@@ -258,9 +260,10 @@ integrand on `U`:
   tests tend to `0` the rest, bounded, tends to `0` with them;
 * (b) **the new tests** `χ_{n+1}(𝕋)` of the outer factor (Core, `def:step-operation`,
   `thm:minimiser`): products of `χ̄(f_□/ε_{n+1})`, with `f_□` a supremum over the minimal
-  configurations of the data of a cube, `⊤` off the regular cube data; they are continuous where the
-  cube data are regular, so that the minimisers are unique up to gauge
-  (`continuousOn_comp_axialMinimiser`), and no jump to `⊤` occurs where `χ̄ > 0`;
+  configurations of the data of a cube, `⊤` off the regular cube data; `f_□` is continuous at a
+  field whose cube data are regular with a constant `< a^v_1` (`continuousAt_cubeTest`; in the
+  setting of `thm:minimiser`, `MinimiserSetting.continuousAt_test`), and no jump to `⊤` occurs
+  where `χ̄ > 0`;
 * (c) **the factor `F` of a history** (`historyFactor`), which reads the background of the new
   term, continuous where the minimiser of the step is unique (`thm:minimiser`).
 
@@ -286,6 +289,7 @@ theorem continuousAt_integrand_mulFactor_newStepTerm_univ (hΛ : t.label.NoLarge
   have _ := @StepIdentitySetting.stepTermIntegrand_of_notMem_regularSet.{0}
   have _ := @HistoryTests.continuousOn_stepField
   have _ := @continuousOn_comp_axialMinimiser.{0, 0}
+  have _ := @MinimiserSetting.continuousAt_test
   sorry
 
 end CoreTerm
