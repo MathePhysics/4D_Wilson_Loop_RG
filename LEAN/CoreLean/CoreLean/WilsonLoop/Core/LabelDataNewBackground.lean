@@ -118,6 +118,19 @@ theorem boxMinimiserAt_congr_of_outerBonds {V V' : GField G (C.cellNum n)}
       (GField.glue_of_notMem hbΛ).symm
     exact (mem_bondsIn.1 hb).imp CubeGrid.mem_pointsIn.1 CubeGrid.mem_pointsIn.1
 
+/-- **The reference field `V_0[𝐔]` of the box of `X` reads `M^n(𝐔)` on the bonds of `T^{(n)}` in `X`
+with no end in `Λ_X` only** (Core, `def:box-pair`(iv)), on the tree `T^r_0` and on `𝐁_0`. -/
+theorem boxPairReferenceAt_apply_congr {Vn Vn' : Config N (C.cellNum n)}
+    (h : ∀ b ∈ C.outerBonds n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
+      (ℓ.treatedBox P.toOperationParams X), Vn b.1 b.2 = Vn' b.1 b.2)
+    {i : ℕ} {hi : i ≤ C.k} {b : Fin 4 × Site (C.cellNum i)}
+    (hb : b ∈ ℓ.boxTree P.toOperationParams X R i hi ∨ b ∈ hX.boxBonds hL i hi) :
+    ℓ.boxPairReferenceAt P X 𝔫 R s z Vn i b.1 b.2 =
+      ℓ.boxPairReferenceAt P X 𝔫 R s z Vn' i b.1 b.2 :=
+  CubeTestParams.boxPairReference_apply_congr
+    ((CubeGrid.isUnion_unionSites X).of_dvd (C.cells_side_dvd_pi ℓ.ord_le)) h
+    (hX.le_and_mem_bondsWithin_of_mem hL hb).2
+
 variable {B₃ : ℝ} {W : Data G C.toScales} {Vn : Config N (C.cellNum n)}
 
 /-- **The case `m = N` of `lem:label-data-background`** (Core): let `V_0[U_n]` be the reference
@@ -154,15 +167,12 @@ theorem lastStageData_boxPairReferenceAt (H : ℓ.IsBoxPairCentreAt P X 𝔫 R s
   rw [hUr] at hu'
   set W₀ : Data G C.toScales := Data.averages 𝔫.cubeTest.hr
     (((ℓ.boxMinimiserAt P X 𝔫 R s (W n)).extend 1).gauge u) with hW₀
-  have hZ : (C.cells n ℓ.ord_le).IsUnion ((C.pi n ℓ.ord_le).unionSites X) :=
-    (CubeGrid.isUnion_unionSites X).of_dvd (C.cells_side_dvd_pi ℓ.ord_le)
   -- `V_0[U_n]` is the reference data `V_0` on `𝐁_0` and `T^r_0`
   have hV₀ (i : ℕ) (hi : i ≤ C.k) (b : Fin 4 × Site (C.cellNum i))
       (hb : b ∈ ℓ.boxTree P.toOperationParams X R i hi ∨ b ∈ hX.boxBonds hL i hi) :
       ℓ.boxPairReferenceAt P X 𝔫 R s z Vn i b.1 b.2 = W₀ i b.1 b.2 :=
-    (CubeTestParams.boxPairReference_apply_congr hZ
-      (fun c hc ↦ (hVn c hc).trans (congrArg _ (hz c hc)).symm)
-      (hX.le_and_mem_bondsWithin_of_mem hL hb).2).trans (hu' i hi b hb)
+    (hX.boxPairReferenceAt_apply_congr hL
+      (fun c hc ↦ (hVn c hc).trans (congrArg _ (hz c hc)).symm) hb).trans (hu' i hi b hb)
   -- the data are in the gauge of the box
   have hgauge : ℓ.boxGaugedData P.toOperationParams X R W₀ W = W := by
     have h1 : ℓ.IsBoxTreeGauge P.toOperationParams X R W₀ W 1 := ⟨fun _ _ ↦ rfl, fun i hi b hb ↦ by
