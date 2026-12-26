@@ -178,14 +178,18 @@ theorem restrictBonds_eq_piecewise (S' : Finset T) (μ : T → W) :
   ext b
   simp [Finset.piecewise]
 
+omit [DecidableEq T] in
 /-- `1_{S'} μ` agrees with `μ` on `S'`. -/
 theorem restrictBonds_apply_of_mem {S' : Finset T} {b : T} (hb : b ∈ S') (μ : T → W) :
     restrictBonds R W S' μ b = μ b := by
+  classical
   simp [hb]
 
+omit [DecidableEq T] in
 /-- `1_{S'} μ` reads `μ` on `S'` only. -/
 theorem restrictBonds_congr {S' : Finset T} {μ μ' : T → W} (h : ∀ b ∈ S', μ b = μ' b) :
     restrictBonds R W S' μ = restrictBonds R W S' μ' := by
+  classical
   ext b
   by_cases hb : b ∈ S' <;> simp [hb, h]
 
@@ -193,14 +197,16 @@ end RestrictBonds
 
 section RestrictBondsNorm
 
-variable {T : Type*} [Fintype T] [DecidableEq T] {R W : Type*} [Semiring R]
-  [SeminormedAddCommGroup W] [Module R W]
+variable {T : Type*} {R W : Type*} [Semiring R] [SeminormedAddCommGroup W] [Module R W]
 
 /-- **`‖(1_{S'} μ)(b)‖ ≤ ‖μ(b)‖`** at every bond. -/
 theorem norm_restrictBonds_apply_le (S' : Finset T) (μ : T → W) (b : T) :
     ‖restrictBonds R W S' μ b‖ ≤ ‖μ b‖ := by
+  classical
   rw [restrictBonds_apply]
   split_ifs <;> simp
+
+variable [Fintype T]
 
 /-- **`‖1_{S'} μ‖ ≤ ‖μ‖`** in the supremum norm. -/
 theorem norm_restrictBonds_le (S' : Finset T) (μ : T → W) :

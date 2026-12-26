@@ -178,9 +178,9 @@ through `IsStepMoveField.isMinimal`), and the weighted action of each cube is ga
 `HistoryTests.BoundaryChangeStep.IsLocalisationField` of `exists_stepLocalisationField`
 (`Core/LocalisationNumbers.lean`), its value at `s = 1`
 (`StepLocalisationChart.AtBackground.field_one`), its locality (`paramField_congr_reach`), the
-Lipschitz bound of the cube terms (`DirectAction.phiBox_lipschitz`) and upstream's weights of the cubes (`StepCubes.stepZeta`), with
-the parameter localisation of the family (`ParamExp.IsLocalAbout`,
-`ParamExp.DependsOnTouching.isLocalAbout_piecewise_one`).  Upstream's
+Lipschitz bound of the cube terms (`DirectAction.phiBox_lipschitz`) and upstream's weights of the
+cubes (`StepCubes.stepZeta`), with the parameter localisation of the family
+(`ParamExp.IsLocalAbout`, `ParamExp.DependsOnTouching.isLocalAbout_piecewise_one`).  Upstream's
 `CoreLean.WalkFamilies.cube_terms` (`RemCubeTerms.lean`), with `cube_expansion_loc` and
 `cube_expansion`, gives the terms with analyticity at `0` only and no bounds.  The missing piece is
 a bridge from the setting of a step of a domain sequence (`DomainSeq.IsStepSetting`) to the setting
@@ -230,16 +230,16 @@ Core's `C L⁴ r_*² · C M⁴` with `r_* ≤ ρ`.
 
 **The route of the proof.**  Upstream has the functions of the points:
 `CoreLean.WalkFamilies.gaugeY` with `sum_gaugeY` (`RemLocalFamilies.lean`), their holomorphy and
-bound `gaugeY_Y` (`RemGaugeY.lean`) at an admissible background (`background_admissible`, `BGA4.lean`), and the
-unions `yUnion` of the cubes near a point with `card_yUnion_le` (`RemUnions.lean`); here
-`CubeGrid.ballCubes` is the union `Y_y`.  They meet the gauge fixing of a step through
-`gaugeFix_averaged_eq_gaugeFixingFunction` (`GaugeFixingBridge.lean`).  What is missing is a bridge
-from the setting of a step of a domain sequence (`DomainSeq.IsStepSetting`) to upstream's walk
-step `IsWalkStep` with an admissible background for the reblocked sequence `D.toSeqDom`; with it
-the hypothesis `hgood` of upstream's functions follows from the admissibility.  Upstream's
-`CoreLean.WalkFamilies.remainder_local` (`RemLocalWrap.lean`) does not give this statement: it
-concludes the post-`T₂` functions of the walk sequences and assumes the reality of the fluctuation
-remainder (`hreal`). -/
+bound `gaugeY_Y` (`RemGaugeY.lean`) at an admissible background (`background_admissible`,
+`BGA4.lean`), and the unions `yUnion` of the cubes near a point with `card_yUnion_le`
+(`RemUnions.lean`); here `CubeGrid.ballCubes` is the union `Y_y`.  They meet the gauge fixing of
+a step through `gaugeFix_averaged_eq_gaugeFixingFunction` (`GaugeFixingBridge.lean`).  What is
+missing is a bridge from the setting of a step of a domain sequence (`DomainSeq.IsStepSetting`) to
+upstream's walk step `IsWalkStep` with an admissible background for the reblocked sequence
+`D.toSeqDom`; with it the hypothesis `hgood` of upstream's functions follows from the
+admissibility.  Upstream's `CoreLean.WalkFamilies.remainder_local` (`RemLocalWrap.lean`) does not
+give this statement: it concludes the post-`T₂` functions of the walk sequences and assumes the
+reality of the fluctuation remainder (`hreal`). -/
 theorem exists_stepGaugeFixing_eq_sum [ConnectedSpace G.carrier] (hG : G.LieInput) {L : ℕ}
     (hL : 28 ≤ L) :
     ∃ Mc : ℕ, ∀ {r : ℝ} (hr : G.IsLogRadius r) (a₀v a₁v B₃ : ℝ), 0 < a₁v →
