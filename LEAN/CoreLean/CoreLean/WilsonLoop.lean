@@ -368,6 +368,7 @@ public import CoreLean.WilsonLoop.Core.ComponentFactor
 public import CoreLean.WilsonLoop.Core.ComponentField
 public import CoreLean.WilsonLoop.Core.ComponentForm
 public import CoreLean.WilsonLoop.Core.ComponentGaugeAction
+public import CoreLean.WilsonLoop.Core.ComponentHaarBlock
 public import CoreLean.WilsonLoop.Core.ComponentIntegral
 public import CoreLean.WilsonLoop.Core.ComponentIntegralChangeOfVariables
 public import CoreLean.WilsonLoop.Core.ComponentLocality
@@ -1602,6 +1603,7 @@ public import CoreLean.WilsonLoop.Core.StepGaussianWeight
 public import CoreLean.WilsonLoop.Core.StepGluing
 public import CoreLean.WilsonLoop.Core.StepGrid
 public import CoreLean.WilsonLoop.Core.StepGrouping
+public import CoreLean.WilsonLoop.Core.StepHaarBlock
 public import CoreLean.WilsonLoop.Core.StepHessianBridge
 public import CoreLean.WilsonLoop.Core.StepIdentity
 public import CoreLean.WilsonLoop.Core.StepIdentityProof
