@@ -37,7 +37,7 @@ and the comparison
   `𝖸ᶜ` in the units `a₀`.
 * `MinimiserConstants.TwoMinimisersComparison.joinPlaquettes_of_le_siteDist`: `eq:join-plaquettes`
   for two critical configurations of one sequence whose data differ on a set of bonds by at most
-  `C_s σ`, at a weighted distance of at least `RM m + D/2` from a plaquette.
+  `C_s σ`, at a weighted distance of at least `27 M_c m + D/2` from a plaquette.
 
 ## References
 
@@ -189,9 +189,11 @@ fits the numbers `K` (at an operation, the sequence `{Ω^𝖸_i}`), `W` a suppor
 `U₂` configurations on `W` critical in `𝔘_W(a^v_0)` for data `V₁`, `V₂`, with `V₁` regular with
 the constant `ε_⋆`.  Let the data agree on the bonds of the layers in `W` off a set `𝒪` of bonds
 (the set `S₂` of the Core), and let `‖V₁(b) V₂(b)⁻¹ - 1‖ ≤ C_s σ` on `𝒪` (`cor:axial-straight`),
-with `C_s σ ≤ r_G` and `σ ≤ 4 B₃ a_∘` (`eq:join-smallness`).  If the weighted distance from the
-corners of a plaquette `p` of `W` with corners in the layers of indices at least `j` and
-`(a_j/a_0)² |U₁(∂p) - 1| ≤ c_p` to the ends of the bonds of `𝒪` is at least `RM m + D/2`, then
+with `σ ≤ 4 B₃ a_∘` (`eq:join-smallness`) and `8 C_s B₃ a_∘ ≤ r_G` (`eq:a-star`), so that
+`C_s σ ≤ r_G` and `‖B‖ ≤ (π/2) C_s σ ≤ 2 C_s σ`.  If the weighted distance from the centres of the
+blocks of the corners (`SmallFieldBlocks.bc`) of a plaquette `p` of `W` with corners in the layers
+of indices at least `j` and `(a_j/a_0)² |U₁(∂p) - 1| ≤ c_p` to the ends of the bonds of `𝒪` is at
+least `27 M_c m + D/2`, then
 
 `(a_j/a_0)² |U₂(∂p) - 1| ≤ (a_j/a_0)² |U₁(∂p) - 1| + C₃₅ e^{-¼ δ₂ D} L^{-16 m} σ`,
 
@@ -213,31 +215,33 @@ theorem TwoMinimisersComparison.joinPlaquettes_of_le_siteDist
     {σ : ℝ} (hσ : 0 ≤ σ)
     (hdev : ∀ i (hi : i ≤ S.k), ∀ b ∈ D.layerBonds i hi, b ∈ O i →
       bondDeviation (V₁ i) (V₂ i) b ≤ ENNReal.ofReal (Q.Cs * σ))
-    (hr' : Q.Cs * σ ≤ r) (hsmall : σ ≤ 4 * K.B₃ * Q.aCirc) {j : ℕ}
+    (hQr : 8 * Q.Cs * K.B₃ * Q.aCirc ≤ r) (hsmall : σ ≤ 4 * K.B₃ * Q.aCirc) {j : ℕ}
     {x : Site S.size} {μ ν : Fin 4} (hW : plaqCorners x μ ν ⊆ W.sites)
     (hj : ∀ z ∈ plaqCorners x μ ν, j ≤ D.toDomSeq.sc z)
     (hp : ((S.L : ℝ) ^ j) ^ 2 * plaqDev (U₁.extend V₁.background) (x, μ, ν) ≤
       twoMinimisersThreshold N) {m : ℕ} {Dc : ℝ}
     (hd : ∀ z ∈ plaqCorners x μ ν, ∀ i (hi : i ≤ S.k), ∀ b ∈ D.layerBonds i hi, b ∈ O i →
-      ∀ y ∈ bondEnds b, (R : ℝ) * (S.L : ℝ) ^ e * m + Dc / 2 ≤
+      ∀ y ∈ bondEnds b, 27 * (S.L : ℝ) ^ eMc * m + Dc / 2 ≤
         D.siteDist (SmallFieldBlocks.bc D.toDomSeq z) ((S.cells i hi).centre y)) :
     ((S.L : ℝ) ^ j) ^ 2 * plaqDev (U₂.extend V₂.background) (x, μ, ν) ≤
       ((S.L : ℝ) ^ j) ^ 2 * plaqDev (U₁.extend V₁.background) (x, μ, ν) +
         20 * Q.Cc * Q.Cs * Real.exp (-(Q.δ₂ / 4 * Dc)) * ((S.L : ℝ) ^ (16 * m))⁻¹ * σ := by
   have hCs := Q.Cs_pos
   have hCc := Q.Cc_nonneg
+  have hsm : 2 * (Q.Cs * σ) ≤ 8 * Q.Cs * K.B₃ * Q.aCirc := by nlinarith
   have h₂ := h.plaqDev_le_of_bondDeviation W hD heMc hR hU₁ hU₂ hV₁ O hV
-    (mul_nonneg hCs.le hσ) hdev hr' (by nlinarith [K.B₃_nonneg, Q.aCirc_pos]) hW hj hp hd
-  have hexp := S.exp_neg_half_mul_le_inv_pow hR heMc Q.δ₂_pos (hSL ▸ hδ) m
-  have hsplit : Real.exp (-(Q.δ₂ / 2 * ((R : ℝ) * (S.L : ℝ) ^ e * m + Dc / 2))) =
-      Real.exp (-(Q.δ₂ / 2 * ((R : ℝ) * (S.L : ℝ) ^ e * m))) * Real.exp (-(Q.δ₂ / 4 * Dc)) := by
+    (mul_nonneg hCs.le hσ) hdev (by linarith [hr.pos]) hsm hW hj hp hd
+  have hexp := S.exp_neg_half_mul_le_inv_pow (R := 27) le_rfl le_rfl Q.δ₂_pos (hSL ▸ hδ) m
+  push_cast at hexp
+  have hsplit : Real.exp (-(Q.δ₂ / 2 * (27 * (S.L : ℝ) ^ eMc * m + Dc / 2))) =
+      Real.exp (-(Q.δ₂ / 2 * (27 * (S.L : ℝ) ^ eMc * m))) * Real.exp (-(Q.δ₂ / 4 * Dc)) := by
     rw [← Real.exp_add]
     ring_nf
   have hE := Real.exp_pos (-(Q.δ₂ / 4 * Dc))
   calc _ ≤ _ := h₂
     _ = ((S.L : ℝ) ^ j) ^ 2 * plaqDev (U₁.extend V₁.background) (x, μ, ν) +
         20 * Q.Cc * Q.Cs * Real.exp (-(Q.δ₂ / 4 * Dc)) *
-          Real.exp (-(Q.δ₂ / 2 * ((R : ℝ) * (S.L : ℝ) ^ e * m))) * σ := by
+          Real.exp (-(Q.δ₂ / 2 * (27 * (S.L : ℝ) ^ eMc * m))) * σ := by
       rw [hsplit]
       ring
     _ ≤ _ := by

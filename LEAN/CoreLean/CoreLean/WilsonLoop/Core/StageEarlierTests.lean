@@ -242,7 +242,7 @@ theorem MinimiserConstants.eventually_exists_isPreparatoryConstants [ConnectedSp
     ((tendsto_pow_atTop_atTop_of_one_lt (by exact_mod_cast (by omega : 1 < L))).const_mul_atTop
       (by positivity)).eventually_ge_atTop _
   refine ⟨min δ₂ δ' / 2, half_pos hδ, ?_⟩
-  filter_upwards [h, h' Kd, hlog] with eMc ⟨Q₀, hQδ, hQ₀, htwo⟩ h' hlog
+  filter_upwards [h, h' Kd, hlog] with eMc ⟨Q₀, hQδ, _, hQ₀, htwo⟩ h' hlog
   obtain ⟨Q, hQ, -, htwo', havg⟩ := h' Q₀ hQ₀
   rw [hQδ] at hQ
   rw [← hQ] at hlog ⊢

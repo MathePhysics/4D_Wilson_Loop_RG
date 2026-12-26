@@ -497,7 +497,7 @@ theorem MinimiserConstants.eventually_exists_stepLayerIncrement
     ((tendsto_pow_atTop_atTop_of_one_lt (by exact_mod_cast (by omega : 1 < L))).const_mul_atTop
       (by positivity)).eventually_ge_atTop _
   filter_upwards [h₂, hrate] with eMc hQ hrate O hO
-  obtain ⟨Q, hQδ, -, hQ⟩ := hQ
+  obtain ⟨Q, hQδ, -, -, hQ⟩ := hQ
   refine ⟨40 * Q.Cc * O.C₁₂, mul_nonneg (mul_nonneg (by norm_num) Q.Cc_nonneg) O.C₁₂_nonneg, ?_⟩
   -- `c_h` so small that the conditions of `lem:step-plaquettes` hold for `ε_n ≤ δ̄_n ≤ c_h`
   have hroom : 0 < 8 * Q.Cs * K.B₃ * Q.aCirc := by

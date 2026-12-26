@@ -178,7 +178,9 @@ and `lem:localised-background` with them (`IsLocalisedBackgroundConstants`).  As
 threshold `a_∘` and the numbers `C_c`, `C_s` may depend on `M_c` (`eq:a-star` has the entries
 `ε_⋆/L²` and `C_d ε_⋆`, with `ε_⋆` decreasing in `M_c`); the rate `δ₂` of `thm:background-field`
 does not, and is fixed before `M_c`, which `lem:step-plaquettes` needs for its condition
-`32 log L ≤ 27 δ₂ M_c`.
+`32 log L ≤ 27 δ₂ M_c`.  The threshold satisfies `8 C_s B₃ a_∘ ≤ r_G`, the entry `r_G` of
+`eq:a-star`, with which the functions `B` of `lem:join-plaquettes`, `‖B‖ ≤ (π/2) C_s σ` for
+`σ ≤ 4 B₃ a_∘`, lie in the radius of the logarithm.
 
 `sorry`: the maintainers' area (H1): stated here as the interface the history induction uses; to be
 replaced by their theorem.  The Core's proof: by `thm:minimiser`(ii) on the support `W`, `U₁` is in
@@ -192,7 +194,7 @@ theorem eventually_exists_twoMinimisersComparison [ConnectedSpace G.carrier]
     (hr : G.IsLogRadius r) (hG : G.LieInput) :
     ∀ᶠ K in orbitRegime L hr hG, ∃ (Kd : BackgroundFieldNumbers) (δ₂ : ℝ),
       ∀ᶠ eMc in Filter.atTop, ∃ Q : LocalisedBackgroundConstants, Q.δ₂ = δ₂ ∧
-        K.IsLocalisedBackgroundConstants hr hG eMc Q ∧
+        8 * Q.Cs * K.B₃ * Q.aCirc ≤ r ∧ K.IsLocalisedBackgroundConstants hr hG eMc Q ∧
           K.TwoMinimisersComparison hr hG eMc Kd Q := by
   sorry
 

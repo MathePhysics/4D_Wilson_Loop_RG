@@ -1,11 +1,10 @@
 module
 
 public import CoreLean.StepPlaquettesArith
-public import CoreLean.WilsonLoop.Core.BondDeviationNorm
+public import CoreLean.WilsonLoop.Core.DataDeviation
 public import CoreLean.WilsonLoop.Core.SequenceSpacingDistance
 public import CoreLean.WilsonLoop.Core.TreatedCoupling
 public import CoreLean.WilsonLoop.Core.TwoMinimisersComparison
-public import CoreLean.WilsonLoop.GaugeGroup.LogChartAnalytic
 
 /-!
 # The plaquettes of a background along the steps — `lem:step-plaquettes`
@@ -211,13 +210,18 @@ fits the numbers `K`, `W` a support of it, and `U₁`, `U₂` configurations on 
 `𝔘_W(a^v_0)` for data `V₁`, `V₂`, with `V₁` regular with the constant `ε_⋆`.  Let the data agree on
 the bonds of the layers in `W` off a set `𝒪` of bonds, and let `‖V₁(b) V₂(b)⁻¹ - 1‖ ≤ c` on `𝒪`,
 with `c ≤ r_G` and `2 c ≤ 8 C_s B₃ a_∘`.  Then `V₂ = e^{iB} V₁` with `B = (1/i) log(V₂ V₁⁻¹)` on
-`𝒪` and `B = 0` elsewhere, `‖B‖ ≤ (π/2) c ≤ 2 c` (`lem:logarithm`(iii)), and for a plaquette `p` of
-`W` with corners in the layers of indices at least `j`, `(a_j/a_0)² |U₁(∂p) - 1| ≤ c_p`, and a
-number `d` at most the weighted distance from the corners to the ends of the bonds of `𝒪`,
+the bonds of the layers in `W`, `B = 0` off `𝒪`, and `‖B‖ ≤ (π/2) c ≤ 2 c` (`lem:logarithm`(ii),
+`Data.DeviationOnLayersLe.exists_eqOnLayers_expMul_bondDeviation`); and for a plaquette `p` of `W`
+with corners in the layers of indices at least `j`, `(a_j/a_0)² |U₁(∂p) - 1| ≤ c_p`, and a number
+`d` at most the weighted distance from the centres of the blocks of the corners
+(`SmallFieldBlocks.bc`) to the ends of the bonds of `𝒪`,
 
 `(a_j/a_0)² |U₂(∂p) - 1| ≤ (a_j/a_0)² |U₁(∂p) - 1| + 2 C_p C_c e^{-½ δ₂ d} c`
 
-(`eq:two-minimisers` with `S₂ = 𝒪`, `b₁ = 0` and `b₂ = 2 c`; `C_p = 10`). -/
+(`eq:two-minimisers` with `S₂ = 𝒪`, `b₁ = 0` and `b₂ = 2 c`; `C_p = 10`).  The condition `c ≤ r_G`
+is the radius of the logarithm: at a step it holds for small `ε` (`c = C₁₂ ε`,
+`eq:step-plaquettes-data`), and at an operation it follows from `8 C_s B₃ a_∘ ≤ r_G`, an entry of
+`eq:a-star` (`TwoMinimisersComparison.joinPlaquettes_of_le_siteDist`). -/
 theorem TwoMinimisersComparison.plaqDev_le_of_bondDeviation
     (h : K.TwoMinimisersComparison hr hG eMc Kd Q) {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ}
     [NeZero R] {D : DomainSeq S e he R} {heM₁ : K.eM₁ ≤ S.mT + S.k}
@@ -243,34 +247,28 @@ theorem TwoMinimisersComparison.plaqDev_le_of_bondDeviation
     ((S.L : ℝ) ^ j) ^ 2 * plaqDev (U₂.extend V₂.background) (x, μ, ν) ≤
       ((S.L : ℝ) ^ j) ^ 2 * plaqDev (U₁.extend V₁.background) (x, μ, ν) +
         20 * Q.Cc * Real.exp (-(Q.δ₂ / 2 * d)) * c := by
-  -- the deviation `‖V₂(b) V₁(b)⁻¹ - 1‖ ≤ c` on `𝒪`
-  have hdev' : ∀ i (hi : i ≤ S.k), ∀ b ∈ D.layerBonds i hi, b ∈ O i →
-      ‖(((V₂ i b.1 b.2 * (V₁ i b.1 b.2)⁻¹ : G.carrier) : GLN) : Mat) - 1‖ ≤ c :=
-    fun i hi b hb hbO ↦ by
-      have := hdev i hi b hb hbO
-      rwa [bondDeviation_comm, bondDeviation_le_ofReal_iff hc] at this
-  -- the function `B = (1/i) log(V₂ V₁⁻¹)` on `𝒪`, `0` elsewhere
-  classical
-  set B : (i : ℕ) → Fin 4 × Site (S.cellNum i) → LieSpace hG := fun i b ↦
-    if b ∈ O i then LieSpace.logChart hG (V₂ i b.1 b.2 * (V₁ i b.1 b.2)⁻¹) else 0 with hB
-  have hEq : V₂.EqOnLayers D W.sites (Data.expMul hG B V₁) := by
-    refine ⟨fun i hi b hb hb₁ hb₂ ↦ ?_⟩
-    rw [Data.expMul_apply, hB]
+  -- the data deviate by at most `c` on the bonds of the layers in `W`, by `0` off `𝒪`
+  have hdev' : V₂.DeviationOnLayersLe D W.sites V₁ c := fun i hi b hb h₁ h₂ ↦ by
     by_cases hbO : b ∈ O i
-    · simp only [Prod.mk.eta, hbO, ↓reduceIte]
-      rw [LieSpace.expChart_logChart hG hr ((hdev' i hi b hb hbO).trans hr'), inv_mul_cancel_right]
-    · simp only [Prod.mk.eta, hbO, ↓reduceIte, LieSpace.expChart_zero, one_mul]
-      exact hV i hi b hb hbO hb₁ hb₂
+    · rw [bondDeviation_comm]
+      exact hdev i hi b hb hbO
+    · rw [bondDeviation_congr (hV i hi b hb hbO h₁ h₂) rfl, bondDeviation_self]
+      exact zero_le
+  -- `V₂ = e^{iB} V₁` with `B = (1/i) log(V₂ V₁⁻¹)` (`lem:logarithm`(ii))
+  obtain ⟨B, hEq, hBc, hBdev, hB0⟩ :=
+    hdev'.exists_eqOnLayers_expMul_bondDeviation hr hG hc hr'
   have hB₁ : ∀ i (hi : i ≤ S.k), ∀ b ∈ D.layerBonds i hi, b ∉ O i →
       ‖LieSpace.val (B i b)‖ ≤ 0 := fun i hi b hb hbO ↦ by
-    simp [hB, hbO]
+    by_cases hW' : (S.cells i hi).centre b.2 ∈ W.sites ∧
+        (S.cells i hi).centre (b.2 + unit _ b.1) ∈ W.sites
+    · refine (hBdev i b).trans_eq ?_
+      rw [bondDeviation_congr (hV i hi b hb hbO hW'.1 hW'.2) rfl, bondDeviation_self,
+        ENNReal.toReal_zero, mul_zero]
+    · simp [hB0 i hi b hW']
   have hB₂ : ∀ i (hi : i ≤ S.k), ∀ b ∈ D.layerBonds i hi, b ∈ O i →
-      ‖LieSpace.val (B i b)‖ ≤ 2 * c := fun i hi b hb hbO ↦ by
-    have hd := hdev' i hi b hb hbO
-    simp only [hB, hbO, ↓reduceIte]
-    refine (LieSpace.norm_val_logChart_le hG hr (hd.trans hr')).trans ?_
+      ‖LieSpace.val (B i b)‖ ≤ 2 * c := fun i _ b _ _ ↦ by
     have hπ : Real.pi / 2 ≤ 2 := by linarith [Real.pi_le_four]
-    nlinarith [norm_nonneg ((((V₂ i b.1 b.2 * (V₁ i b.1 b.2)⁻¹ : G.carrier) : GLN) : Mat) - 1)]
+    exact (hBc i b).trans (mul_le_mul_of_nonneg_right hπ hc)
   refine (h W hD heMc hR hU₁ hU₂ hV₁ B O 0 (2 * c) le_rfl (by positivity) hEq hB₁ hB₂
     (by linarith) j x μ ν d hW hj hp hd).trans_eq ?_
   ring
