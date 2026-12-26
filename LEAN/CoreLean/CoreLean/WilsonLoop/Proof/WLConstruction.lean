@@ -808,11 +808,12 @@ are `β_{k+1} + β^c_{k+1}` ([WL] `prop:coefficients` for them: continuity on th
 (`PreCouplingConstants.eventually_exists_isWLRun`, for every small `γ` and the constants chosen
 before it by `ZeroCouplingSetting.eventually_exists_fitsStepConstants`, which have to satisfy
 `0 < p₀` and `Mmin b ≤ L ^ m` as well; their numbers `M_c` and `Q.O` on all the tube settings,
-chosen before `γ`, are those of `ExistsWLConstruction`; the numbers `Hc` of
-`prop:history-regular`(ii) are chosen after them, `P` being in `wlRegime` and `M_c` large, and the
-run data have the hypotheses of the part (ii) for small `γ`,
-`PreCouplingConstants.eventually_hasPlaquetteHistories`), and step coefficients with
-which the ratios of the words of the runs factorise ([WL] `thm:flat-part`, `prop:r-flat-part`,
+chosen before `γ`, are those of `ExistsWLConstruction`, with the rate of `Q.O` at most the rate `δ₂`
+of `thm:background-field`, a choice of `Q` which the steps below do not make yet; the numbers `Hc`
+of `prop:history-regular`(ii) are chosen after them, `P` being in `wlRegime` and `M_c` large, and
+the run data have the hypotheses of the part (ii) for small `γ`,
+`PreCouplingConstants.eventually_hasPlaquetteHistories`), and step coefficients with which the
+ratios of the words of the runs factorise ([WL] `thm:flat-part`, `prop:r-flat-part`,
 `lem:coefficients`). -/
 theorem exists_isWLConstruction_of_window (G : GaugeGroup N) [CompactSpace G.carrier]
     [ConnectedSpace G.carrier] (hsimple : G.IsSimple) (Λstar : ℝ) (L : ℕ) [NeZero L]

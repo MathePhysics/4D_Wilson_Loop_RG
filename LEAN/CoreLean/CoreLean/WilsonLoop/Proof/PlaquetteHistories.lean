@@ -8,8 +8,9 @@ public import CoreLean.WilsonLoop.Proof.HistoryPlaquetteRun
 The part (ii) of `prop:history-regular` (Core) bounds the backgrounds of the data with a history
 layer by layer, `A_j(U) ≤ K_b ε̄_j` with `K_b = 3 B₃ + 5 C₃₄ + 5`
 (`MinimiserConstants.eventually_exists_isHistoryPlaquetteConstants`), for the numbers `K` of
-`thm:minimiser` beyond some thresholds, `M_c` large in terms of `K`, and numbers `c_h`, `C₃₄`,
-`C₃₅` chosen after them, under the conditions `eq:join-room` on the numbers of the run.  This file
+`thm:minimiser` beyond some thresholds, `M_c` large in terms of `K`, numbers of `lem:old-tests`
+with a rate at most the rate `δ₂` of `thm:background-field`, and numbers `c_h`, `C₃₄`, `C₃₅`
+chosen after them, under the conditions `eq:join-room` on the numbers of the run.  This file
 states that a run has these hypotheses with given numbers, as `TubeSetting.HasRegularHistories`
 does for the part (i), and shows that the runs of the construction have them for small `γ`, with
 the numbers chosen before `γ` in the order of the Core's quantifiers.
@@ -75,31 +76,44 @@ theorem HasPlaquetteHistories.historyLayerPlaquettes {S : PC.TubeSetting}
 end ParameterConstants.TubeSetting
 
 open MinimiserConstants ParameterConstants.TubeSetting in
-/-- **The runs of the construction have the hypotheses of `prop:history-regular`(ii) for small
-`γ`** (Core `prop:history-regular`(ii); [WL] `app:constants`, stages 3 and 6), in the order of the
-Core's quantifiers: for a compact connected group and `L ≥ 28`, for the numbers `K` of
-`thm:minimiser` beyond some thresholds and every block size `M_c = L^{eMc}` large in terms of `K`,
-there is a bound `a_∘ > 0`, and for all numbers `Q` of the results of the Core on a step (with the
-numbers `Q.O` of `lem:old-tests`) there are numbers `Hc` with the bound `a_∘` with which the part
-(ii) holds (`MinimiserConstants.eventually_exists_isHistoryPlaquetteConstants`), such that for
-constants `C` which fit `Q`, the number `M₀` and `0 < a_⋆ ≤ a_∘` of the operation, all chosen
-before `γ`, for all small `γ` every run of a tube setting of the constants at `γ` with these
-numbers has the hypotheses of the part (ii) with `Hc` (`TubeSetting.HasPlaquetteHistories`;
-`PreCouplingConstants.eventually_isHistoryPlaquetteNumbers` for the conditions on the numbers). -/
+/-- **The runs of the construction have the hypotheses of `prop:history-regular`(ii) for small `γ`**
+(Core `prop:history-regular`(ii); [WL] `app:constants`, stages 3 and 6), in the order of the Core's
+quantifiers: for a compact connected group and `L ≥ 28`, for the numbers `K` of `thm:minimiser`
+beyond some thresholds there is a rate `δ₂ > 0` (in the Core, that of `thm:background-field`) such
+that for every block size `M_c = L^{eMc}` large in terms of `K` there is a bound `a_∘ > 0`, and for
+all numbers `Q` of the results of the Core on a step whose numbers `Q.O` of `lem:old-tests` have the
+rate `Q.O.δ₂ ≤ δ₂` (the Core's single rate `δ₂`, see
+`MinimiserConstants.eventually_exists_isHistoryBlockIncrement`) there are numbers `Hc` with the
+bound `a_∘` with which the part (ii) holds
+(`MinimiserConstants.eventually_exists_isHistoryPlaquetteConstants`), such that for constants `C`
+which fit `Q`, the number `M₀` and `0 < a_⋆ ≤ a_∘` of the operation, all chosen before `γ`, for all
+small `γ` every run of a tube setting of the constants at `γ` with these numbers has the hypotheses
+of the part (ii) with `Hc` (`TubeSetting.HasPlaquetteHistories`;
+`PreCouplingConstants.eventually_isHistoryPlaquetteNumbers` for the conditions on the numbers).
+
+The hypothesis `Q.O.δ₂ ≤ δ₂` is the Core's single rate `δ₂` read as an inequality, not an additional
+assumption: `δ₂` is chosen after `K` and before `M_c` and `Q`, and the numbers of a step can be
+taken below any given rate, so the construction meets it by choosing `Q` with a rate at most `δ₂`
+(`ZeroCouplingSetting.exists_eventually_isStepConstants_δ₂_le`).  The construction does not make
+this choice yet: the rate is to be passed to
+`ZeroCouplingSetting.eventually_exists_fitsStepConstants` in a follow-up. -/
 theorem PreCouplingConstants.eventually_hasPlaquetteHistories [ConnectedSpace G.carrier] {r : ℝ}
     (hr : G.IsLogRadius r) (hG : G.LieInput) {L : ℕ} (hL : 28 ≤ L) :
-    ∀ᶠ K in orbitRegime L hr hG, ∀ᶠ eMc in Filter.atTop, ∃ aCirc : ℝ, 0 < aCirc ∧
-      ∀ Q, K.IsStepConstants hr hG eMc Q → ∃ Hc : HistoryPlaquetteConstants, Hc.aCirc = aCirc ∧
-        ∀ C : PreCouplingConstants L, C.FitsStepConstants eMc Q →
-          ∀ M₀ aStar : ℝ, 0 < aStar → aStar ≤ aCirc →
-            C.EventuallyForallTubeSettings fun _ S ↦ ∀ 𝔇 : RunData S.cubeSystem G,
-              S.IsRunData 𝔇 → 𝔇.HasPreCouplingNumbers K eMc Q.O →
-                𝔇.c.HasOperationNumbers M₀ aStar → S.HasPlaquetteHistories 𝔇 Hc := by
+    ∀ᶠ K in orbitRegime L hr hG, ∃ δ₂ : ℝ, 0 < δ₂ ∧ ∀ᶠ eMc in Filter.atTop, ∃ aCirc : ℝ,
+      0 < aCirc ∧ ∀ Q, K.IsStepConstants hr hG eMc Q → Q.O.δ₂ ≤ δ₂ →
+        ∃ Hc : HistoryPlaquetteConstants, Hc.aCirc = aCirc ∧
+          ∀ C : PreCouplingConstants L, C.FitsStepConstants eMc Q →
+            ∀ M₀ aStar : ℝ, 0 < aStar → aStar ≤ aCirc →
+              C.EventuallyForallTubeSettings fun _ S ↦ ∀ 𝔇 : RunData S.cubeSystem G,
+                S.IsRunData 𝔇 → 𝔇.HasPreCouplingNumbers K eMc Q.O →
+                  𝔇.c.HasOperationNumbers M₀ aStar → S.HasPlaquetteHistories 𝔇 Hc := by
   filter_upwards [MinimiserConstants.eventually_exists_isHistoryPlaquetteConstants hr hG hL]
     with K hK
+  obtain ⟨δ₂, hδ₂, hK⟩ := hK
+  refine ⟨δ₂, hδ₂, ?_⟩
   filter_upwards [hK] with eMc ⟨aCirc, haCirc, h⟩
-  refine ⟨aCirc, haCirc, fun Q hQ ↦ ?_⟩
-  obtain ⟨Hc, rfl, -, hHc⟩ := h Q.O hQ.isOldTestsConstants
+  refine ⟨aCirc, haCirc, fun Q hQ hQδ ↦ ?_⟩
+  obtain ⟨Hc, rfl, -, hHc⟩ := h Q.O hQ.isOldTestsConstants hQδ
   refine ⟨Hc, rfl, fun C hC M₀ aStar ha ha' ↦ ?_⟩
   refine (eventually_isHistoryPlaquetteNumbers hQ hC Hc M₀ ha ha').mono ?_
   intro γ hγ S hS 𝔇 h𝔇 hnum hop

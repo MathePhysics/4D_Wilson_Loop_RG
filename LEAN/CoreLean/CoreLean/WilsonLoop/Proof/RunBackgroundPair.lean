@@ -220,11 +220,12 @@ is `K_b ε̄_j (a₀/a_j)²` in the layer `j` (`prop:history-regular`(ii); witho
 step only (`MinimiserConstants.IsMinimalOrbit.stepTopLayer`).
 
 **The quantifiers are those of the Core.**  The part (ii) holds for the numbers `K` of
-`thm:minimiser` beyond some thresholds, `M_c` large in terms of `K`, and numbers `c_h`, `C₃₄`,
-`C₃₅` chosen after `M_c` and `O`, under the conditions `eq:join-room` on the numbers of the run.
-The chain runs carry these hypotheses with the numbers `Hc`
-(`ChainRunSetting.hasPlaquetteHistories`), and the construction chooses `M_c`, `O` and `Hc` before
-`γ` so that its runs have them (`ZeroCouplingSetting.WLConstruction.hasPlaquetteHistories`,
+`thm:minimiser` beyond some thresholds, a rate `δ₂` chosen after `K` and before `M_c` (in the Core,
+that of `thm:background-field`), `M_c` large in terms of `K`, numbers `O` of `lem:old-tests` with a
+rate at most `δ₂`, and numbers `c_h`, `C₃₄`, `C₃₅` chosen after `M_c` and `O`, under the conditions
+`eq:join-room` on the numbers of the run.  The chain runs carry these hypotheses with the numbers
+`Hc` (`ChainRunSetting.hasPlaquetteHistories`), and the construction chooses `M_c`, `O` and `Hc`
+before `γ` so that its runs have them (`ZeroCouplingSetting.WLConstruction.hasPlaquetteHistories`,
 `PreCouplingConstants.eventually_hasPlaquetteHistories`).  `B` reads `B₃` of `P` and `C₃₄` of `Hc`,
 and is chosen before `γ`; the coupling `γ` is chosen last ([WL] `app:constants`). -/
 theorem exists_plaq_backgroundConfig_le [NeZero L] (C : PreCouplingConstants L)
