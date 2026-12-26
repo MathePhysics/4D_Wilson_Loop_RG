@@ -10,7 +10,9 @@ Real forms `E` of `V` and `F` of `W` give the real form `E × F` of `V × W`, co
 (`RealForm.prod`): `(a + i b) = (a.1 + i b.1, a.2 + i b.2)`.  The complex extensions of the
 inclusions and projections of the product are those of `V × W` (`RealForm.extendHom_inl`, …), and
 the extension of a map of the functions given pointwise by a linear map, `LinearMap.compLeft`, is
-given pointwise by the extension (`RealForm.pi_extendHom_compLeft`).  The pairs `(z, w)` of fields
+given pointwise by the extension (`RealForm.pi_extendHom_compLeft`); a map into the `ℓᵖ`
+functions, read as a map into the functions, has the same extension
+(`RealForm.pi_extendHom_linearEquiv_comp`).  The pairs `(z, w)` of fields
 on which the second-order part of the averages is read are fields with values in such a product.
 
 ## Main definitions
@@ -23,6 +25,7 @@ on which the second-order part of the averages is read are fields with values in
 * `RealForm.extendHom_inl`, `RealForm.extendHom_inr`, `RealForm.extendHom_fst`,
   `RealForm.extendHom_snd`: the extensions of the inclusions and projections.
 * `RealForm.pi_extendHom_compLeft`: the extension of a pointwise map is pointwise.
+* `RealForm.pi_extendHom_linearEquiv_comp`: maps into the `ℓᵖ` functions.
 -/
 
 @[expose] public section
@@ -83,5 +86,24 @@ theorem pi_extendHom_compLeft (g : E →ₗ[ℝ] E') :
   ((pi fun _ : X ↦ e).eq_extendHom_of_incl _ fun a ↦ funext fun x ↦ by simp).symm
 
 end CompLeft
+
+section WithLp
+
+open scoped ENNReal
+
+variable {X E₁ V₁ : Type*} {F : X → Type*} [∀ x, AddCommGroup (F x)] [∀ x, Module ℝ (F x)]
+  {W : X → Type*} [∀ x, AddCommGroup (W x)] [∀ x, Module ℂ (W x)] [AddCommGroup E₁]
+  [Module ℝ E₁] [AddCommGroup V₁] [Module ℂ V₁] (e₁ : RealForm E₁ V₁)
+  (e : ∀ x, RealForm (F x) (W x))
+
+/-- **A map into the `ℓᵖ` functions read as a map into the functions has the same extension**: the
+real forms `pi e` and `piLp e p` have the same complex space (`piLp_extendHom` for the source). -/
+@[simp]
+theorem pi_extendHom_linearEquiv_comp (p : ℝ≥0∞) (T : E₁ →ₗ[ℝ] WithLp p (∀ x, F x)) :
+    e₁.extendHom (pi e) ((WithLp.linearEquiv p ℝ (∀ x, F x)).toLinearMap ∘ₗ T) =
+      e₁.extendHom (piLp e p) T :=
+  (e₁.eq_extendHom_of_incl _ fun a ↦ by rw [extendHom_incl]; rfl).symm
+
+end WithLp
 
 end RealForm
