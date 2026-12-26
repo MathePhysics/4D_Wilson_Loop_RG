@@ -753,6 +753,7 @@ public import CoreLean.WilsonLoop.Core.HessianSymbolQuadraticPart
 public import CoreLean.WilsonLoop.Core.HessianTranslation
 public import CoreLean.WilsonLoop.Core.HessianVertexBlock
 public import CoreLean.WilsonLoop.Core.History
+public import CoreLean.WilsonLoop.Core.HistoryBlockLayers
 public import CoreLean.WilsonLoop.Core.HistoryFactor
 public import CoreLean.WilsonLoop.Core.HistoryFactorGauge
 public import CoreLean.WilsonLoop.Core.HistoryInductionSum

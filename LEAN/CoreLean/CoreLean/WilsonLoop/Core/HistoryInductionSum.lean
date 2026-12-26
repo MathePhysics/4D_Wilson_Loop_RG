@@ -31,6 +31,9 @@ the orders up to a given one, and proves the two bounds.
 * `CoreLean.WilsonLoop.historyStepSum_le`: the sum over the steps is at most `5 ε_j` if
   `ε_n ≤ c (n - j)^{1/2} ε_j` with `1 ≤ c ≤ √2` (`lem:cascade-factor`(i), `1 + β₀ ≤ √2`).
 * `CoreLean.WilsonLoop.historyJoinSum_le`: the sum over the operations is at most `5`.
+* `CoreLean.WilsonLoop.historyJoinSum_succ`: an operation of the order `k` adds its term to the
+  sum over the operations; `CoreLean.WilsonLoop.mul_sqrt_div_le_historyJoinTerm`: the increment
+  of `lem:join-plaquettes` is at most that term.
 * `CoreLean.WilsonLoop.historyStepSum_mono`, `CoreLean.WilsonLoop.historyJoinSum_mono`: the sums
   grow with the last order, which the induction on the formation of a label uses.
 
@@ -118,6 +121,11 @@ theorem historyStepSum_succ (L : ℕ) (ε : ℕ → ℝ) {j n : ℕ} (h : j ≤ 
 @[simp]
 theorem historyStepSum_self (L : ℕ) (ε : ℕ → ℝ) (j : ℕ) : historyStepSum L ε j j = 0 := by
   simp [historyStepSum]
+
+/-- The sum over the steps is nonnegative, for nonnegative thresholds. -/
+theorem historyStepSum_nonneg (L : ℕ) {ε : ℕ → ℝ} (hε : ∀ n, 0 ≤ ε n) (j k : ℕ) :
+    0 ≤ historyStepSum L ε j k :=
+  sum_nonneg fun n _ ↦ mul_nonneg (oldLayerDecay_nonneg L n j) (hε n)
 
 /-! ### The sum over the operations -/
 
@@ -256,6 +264,52 @@ theorem historyJoinSum_nonneg (L : ℕ) (N : ℕ → ℕ) (j k : ℕ) : 0 ≤ hi
 theorem historyJoinSum_mono (L : ℕ) (N : ℕ → ℕ) (j : ℕ) : Monotone (historyJoinSum L N j) :=
   fun _ _ hk ↦ sum_le_sum_of_subset_of_nonneg (filter_subset_filter _ (range_subset_range.2 hk))
     fun _ _ _ ↦ div_nonneg (historyJoinTerm_nonneg _ _) (by positivity)
+
+/-- **An operation of the order `k` adds its term to the sum over the operations** (Core, the
+proof of `prop:history-regular`(ii), `lem:join-plaquettes`): the sum up to `k + 1` is that up to
+`k` and, if `h(k) = k - N(k) > j`, the term `L^{-16 max {h(k)-j-2, 0}} (1 + (h(k)-j)^{1/2}) /
+(2 N(k)²)`. -/
+theorem historyJoinSum_succ (L : ℕ) (N : ℕ → ℕ) (j k : ℕ) :
+    historyJoinSum L N j (k + 1) = historyJoinSum L N j k +
+      if j < k - N k then historyJoinTerm L (k - N k - j) / (2 * (N k : ℝ) ^ 2) else 0 := by
+  rw [historyJoinSum, historyJoinSum, range_add_one, filter_insert]
+  split_ifs
+  · rw [sum_insert (by simp), add_comm]
+  · rw [add_zero]
+
+/-- **The increment of `lem:join-plaquettes` is at most the term of its order** (Core, the proof of
+`prop:history-regular`(ii): "which `lem:cascade-factor`(i) and the third condition of
+`eq:join-room` bound by the term of the order `n`"): for `c ≤ √2` (in the Core `c = 1 + β₀`), a
+depth `N ≥ 1` and `A ≥ 0`,
+
+`A c (s + N)^{1/2} / (4 N^{5/2}) ≤ A (1 + s^{1/2}) / (2 N²)`,
+
+as `c (s + N)^{1/2} ≤ (2 (s + N))^{1/2} ≤ 2 N^{1/2} (1 + s^{1/2})`.  With
+`A = L^{-16 max {s-2, 0}}` the right side is `historyJoinTerm L s / (2 N²)`. -/
+theorem mul_sqrt_div_le_historyJoinTerm {c : ℝ} (hc : c ≤ √2) {s N : ℕ} (hN : 1 ≤ N) {A : ℝ}
+    (hA : 0 ≤ A) :
+    A * (c * √((s + N : ℕ) : ℝ)) / (4 * (N : ℝ) ^ ((5 : ℝ) / 2)) ≤
+      A * (1 + √(s : ℝ)) / (2 * (N : ℝ) ^ 2) := by
+  have hN' : (1 : ℝ) ≤ N := by exact_mod_cast hN
+  have hP : (N : ℝ) ^ ((5 : ℝ) / 2) = (N : ℝ) ^ 2 * √(N : ℝ) := by
+    rw [Real.sqrt_eq_rpow, ← Real.rpow_natCast, ← Real.rpow_add (by linarith)]
+    norm_num
+  -- `c (s + N)^{1/2} ≤ 2 N^{1/2} (1 + s^{1/2})`
+  have hkey : c * √((s + N : ℕ) : ℝ) ≤ 2 * √(N : ℝ) * (1 + √(s : ℝ)) := by
+    have hs0 : 0 ≤ √(s : ℝ) := Real.sqrt_nonneg _
+    refine (mul_le_mul_of_nonneg_right hc (Real.sqrt_nonneg _)).trans ?_
+    rw [← Real.sqrt_mul zero_le_two]
+    refine Real.sqrt_le_iff.2 ⟨by positivity, ?_⟩
+    have h₁ : √(N : ℝ) ^ 2 = N := Real.sq_sqrt (by linarith)
+    have h₂ : √(s : ℝ) ^ 2 = s := Real.sq_sqrt (Nat.cast_nonneg _)
+    push_cast
+    nlinarith [mul_nonneg (mul_nonneg hs0 hs0) (by linarith : (0 : ℝ) ≤ N - 1),
+      mul_nonneg hs0 (by linarith : (0 : ℝ) ≤ N)]
+  have hsN : 0 < √(N : ℝ) := Real.sqrt_pos.2 (by linarith)
+  rw [hP, div_le_div_iff₀ (by positivity) (by positivity)]
+  calc A * (c * √((s + N : ℕ) : ℝ)) * (2 * (N : ℝ) ^ 2)
+      ≤ A * (2 * √(N : ℝ) * (1 + √(s : ℝ))) * (2 * (N : ℝ) ^ 2) := by gcongr
+    _ = A * (1 + √(s : ℝ)) * (4 * ((N : ℝ) ^ 2 * √(N : ℝ))) := by ring
 
 end WilsonLoop
 
