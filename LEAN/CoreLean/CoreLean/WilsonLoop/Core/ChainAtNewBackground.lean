@@ -1,7 +1,6 @@
 module
 
 public import CoreLean.WilsonLoop.Core.ChainLabelData
-public import CoreLean.WilsonLoop.Core.ChainMinimiserSetting
 public import CoreLean.WilsonLoop.Core.ChainRealThird
 
 /-!
@@ -178,41 +177,17 @@ theorem RChoice.ChainHyp.exists_chainConfig_eq {r : ℝ} (hr : G.IsLogRadius r) 
       {PN} hS hE hK hKm hc' hp hM h𝔱 hκ hκ' hP hδ {Y₁ Y₂ Y₃} hY {ε ε₂ ε₃} hε₁c hεc hε₂c hε₃c {Z}
       hZ₃ hZ₂ hZ₁ hF {U} hU {R s z B₃' Θ ZX} hX {A} hA hAX ↦ ?_⟩
   simp only [le_min_iff] at hε₁c hεc hε₂c hε₃c
-  have hB₃ := K'.B₃_nonneg
-  -- `thm:minimiser` on the supports
-  have h𝔟 := H.isOfMinimiser
-  have HW := h𝔟.minimiserHyp_chainNewSeq_union hK' hρ hL
-  have HU := h𝔟.minimiserHyp_chainNewSeq hK' hρ hL
-  have HC := h𝔟.minimiserHyp_chainCutSeq hK' hρ hL
-  have HO := h𝔟.minimiserHyp_chainOuterSeq hK' hρ hL
-  have HY₃ := h𝔟.minimiserHyp_newSeqOn hK' hρ hL hY.isUnion₃
-  have HY₂ := h𝔟.minimiserHyp_outerSeqOn hK' hρ hL hY.isUnion₂
-  have hY₁ : (C.grid (𝔫.toBoundaryParams.eMc + 1) (by
-      have := 𝔫.toBoundaryParams.eMc_add_two_le; have := C.eM_le_mT; omega)).IsUnion Y₁ :=
-    hY.isUnion₁.of_dvd (Scales.grid_side_dvd _ _ (Nat.le_add_right _ _))
-  have HY₁ := h𝔟.minimiserHyp_labelSeqOn_chainNewSupport hK' hρ hL hY₁
-  have HY₁' := h𝔟.minimiserHyp_labelSeqOn hK' (ℓ := ℓ) hY₁
-  have hsec := h₂ hCL h𝔫 H hS h𝔱 HW.toMinimiserUniquenessHyp HU.toMinimiserUniquenessHyp
-    HC.toMinimiserUniquenessHyp HO.toMinimiserUniquenessHyp HY₃.toMinimiserUniquenessHyp
-    HY₃.hasCollar HY₂.toMinimiserUniquenessHyp HY₂.hasCollar hY.isUnion₃ hY.subset₂₃ hB₃
-    hε₁c.1.2 hε₃c.1.2 hε₂c.1.2 hU hZ₃ hZ₂ hA.config_eq hA.boxField_eq hA.cutReference_eq
-    hA.form₃_eq hA.form₂_eq
-  refine ⟨h₁ hCL h𝔫 H hS h𝔱 HW.toMinimiserUniquenessHyp HU.toMinimiserUniquenessHyp
-    HY₃.toMinimiserUniquenessHyp HY₃.hasCollar hB₃ hε₁c.1.1 hε₃c.1.1 hU hZ₃ hA.config_eq
-    hA.boxField_eq hA.form₃_eq, hsec, ?_⟩
-  obtain ⟨W, hW⟩ := h𝔟.exists_support_toDomainSeq_eq_support ℓ
-  obtain ⟨W', hW'⟩ := h𝔟.exists_support_toDomainSeq_eq_supportPlus ℓ
-  refine h₃ hCL h𝔫 H H₀ hα₀ hα₁ hn hK hKm h𝔱 hE W hW
-    (hW' ▸ h𝔟.minimiserHyp hK' 𝔫.toBoundaryParams.eMc_le_eM _ W') HC.toMinimiserUniquenessHyp
-    HU.toMinimiserUniquenessHyp HY₁.toMinimiserUniquenessHyp HY₁.hasCollar
-    HY₁'.toMinimiserUniquenessHyp HY₁'.hasCollar ?_ hY.unionSites_subset hY.subset₁₂ hB₃ hε₁c.2.1
-    hεc.2.1 hU hZ₁ hF hA.config_eq (fun X hXY i hi b hb hbX ↦ ?_) hsec hA.form₁_eq
-  · exact hY.isUnion₁.of_dvd (Scales.grid_side_dvd _ _ (by omega))
-  · -- the data of the label in a component
-    rw [hAX X hXY]
-    exact h₄ hCL h𝔫 H hc' hp hM h𝔱 hκ hκ' hP hδ HU.toMinimiserUniquenessHyp hB₃ hε₁c.2.2 hU
-      (mem_componentsIn.1 hXY).1 (fun i hi b hb hbW ↦ hF i hi b hb
-        (Scales.bondsMeeting_mono (fun x hx ↦ mem_chainNbhd.2 ⟨X, hXY, hx⟩) hbW)) (hX X hXY)
-      i hi b hb hbX
+  have hsec := h₂ hCL h𝔫 H hK' hS h𝔱 hY.isUnion₂ hY.isUnion₃ hY.subset₂₃ hε₁c.1.2 hε₃c.1.2 hε₂c.1.2
+    hU hZ₃ hZ₂ hA.config_eq hA.boxField_eq hA.cutReference_eq hA.form₃_eq hA.form₂_eq
+  refine ⟨h₁ hCL h𝔫 H hK' hS h𝔱 hY.isUnion₃ hε₁c.1.1 hε₃c.1.1 hU hZ₃ hA.config_eq hA.boxField_eq
+    hA.form₃_eq, hsec, h₃ hCL h𝔫 H H₀ hα₀ hα₁ hn hK' hK hKm h𝔱 hE hY.isUnion₁ hY.unionSites_subset
+    hY.subset₁₂ hε₁c.2.1 hεc.2.1 hU hZ₁ hF hA.config_eq (fun X hXY i hi b hb hbX ↦ ?_) hsec
+    hA.form₁_eq⟩
+  -- the data of the label in a component
+  rw [hAX X hXY]
+  exact h₄ hCL h𝔫 H hc' hp hM h𝔱 hκ hκ' hP hδ hε₁c.2.2 hU (mem_componentsIn.1 hXY).1
+    (fun i hi b hb hbW ↦ hF i hi b hb
+      (Scales.bondsMeeting_mono (fun x hx ↦ mem_chainNbhd.2 ⟨X, hXY, hx⟩) hbW)) (hX X hXY)
+    i hi b hb hbX
 
 end CoreLean.WilsonLoop.Label

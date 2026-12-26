@@ -76,7 +76,7 @@ the domains of `D'` lie in those of `D`, let `thm:minimiser` hold for `D` on `W`
 gauge for regular data `V`, continued by the datum.  If its averages are regular on `Y'`, then `F`
 is on `Y'` the minimiser of `D'` in the axial gauge for them.
 
-On `W'` this is `prop:comparison`(i) with `restrict_eq_axialMinimiser_of_Ω_subset`, and the
+On `W'` this is `prop:comparison`(i) with `restrict_eq_axialMinimiser_of_restrict_eq`, and the
 minimiser on `Y'` restricts to that on `W'` (`MinimalOrbit.axialMinimiser_eq_restrict_extend`).  The
 other bonds of `Y'` have no end in the first domain of `D'`, and there both fields are the average
 of `F` of the order `0`. -/
@@ -94,7 +94,7 @@ theorem MinimiserUniquenessHyp.restrict_extend_background_eq_axialMinimiser
   have hreg' := hreg.of_forall_mem_Ω_iff (D' := D') (fun _ _ _ ↦ Iff.rfl) hWY
   -- on `W'` the field is the minimiser of the smaller sequence
   have h₁ : restrict W' F = axialMinimiser hr D' W' hG 𝔱 a₀v a₁v (Data.averages hr F) := by
-    refine H.restrict_eq_axialMinimiser_of_Ω_subset H' hΩ hV (restrict_extend _ _) hreg' ?_
+    refine H.restrict_eq_axialMinimiser_of_restrict_eq H' hΩ hV (restrict_extend _ _) hreg' ?_
     exact H.minimalOrbit.isMinimal_restrict_extend_of_Ω_subset H'.minimalOrbit.criticalOrbit hΩ
       H.two_mul_L_le H'.two_mul_L_le hW hW' hWW H'.containsLayerBlocks H.a₁v_nonneg le_rfl hV hreg'
       (H.isMinimal_axialMinimiser 𝔱 hV) (restrict_mem_fieldsWithData_averages _ _ _ _)

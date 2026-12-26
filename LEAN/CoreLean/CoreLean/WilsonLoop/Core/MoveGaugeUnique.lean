@@ -43,7 +43,7 @@ open Lattices SeqDom SequenceAverages SequenceIndex RetainedAdmissiblePair WalkL
 variable {N : ℕ} [NeZero N]
 
 /-- **An admissible transformation of a small move is the explicit one** (Core,
-`lem:admissible-explicit`(iv)): there is `ρ > 0`, depending on `G` and the block size only, such
+`lem:admissible-explicit`(iv)): there is `ρ > 0`, depending on `G` and on `L = 2h + 1` only, such
 that for two gauge fields `U₀`, `U` with small plaquettes on the determining blocks and a form `A`
 with `a_j |A| ≤ ρ` at the scale `a_j`, an admissible `u` with `U = (e^{ia₀A}U₀)^u` in the axial
 gauge of `U₀` is the principal admissible transformation. -/
@@ -73,16 +73,13 @@ theorem exists_eq_principalAdmissibleTransformation (G : GaugeGroup N) (hGc : Is
   have hchart' := (hPair S hS U 0 0 α hα hαc' hU hpl fun μ x ↦ ⟨h0 μ x, h0 μ x⟩).1.open_charts
   have hdef := hP.defined
   simp only [smul_zero, RelativeAverage.moveC_zero] at hchart hchart' hdef
-  have hgood {n : ℕ} [NeZero n] {V : Config N n} {z : Site n} {k : ℕ}
-      (h : RelativeAverage.GoodAt V z k) : RelativeAverage.MeanTransportChartAt V z k :=
-    fun x i ↦ ⟨h.1 x i, (h.expsG_le x i).trans (by norm_num)⟩
   -- the transports of the four configurations are defined, so that `u` is the explicit one
-  have hu := RetainedGauge.admissibleTransformation_unique_of_covariant S .mean U₀ _ u (hUu ▸ hax)
-    hadm (RetainedGauge.admissibleTransformationCovariant_of_charts S .mean U₀ _ u
-      fun p j hj y hy ↦ by
-        obtain ⟨-, -, -, h₀, h₁, h₂, -⟩ := hchart p j hj
-        exact ⟨hgood (h₀ y hy), hgood (h₁ y hy), hUu ▸ hgood ((hchart' p j hj).2.2.2.1 y hy),
-          hgood (h₂ y hy)⟩)
+  have hu := RetainedGauge.admissibleTransformation_eq_of_landau_representation_on_charts S .mean
+    U₀ U A u hUu hax hadm fun p j hj y hy ↦ by
+      obtain ⟨-, -, -, h₀, h₁, h₂, -⟩ := hchart p j hj
+      exact ⟨SFCov.chart_of_goodAt (h₀ y hy), SFCov.chart_of_goodAt (h₁ y hy),
+        hUu ▸ SFCov.chart_of_goodAt ((hchart' p j hj).2.2.2.1 y hy),
+        SFCov.chart_of_goodAt (h₂ y hy)⟩
   funext x
   have hx := hP.principal x
   simp only [smul_zero, RelativeAverage.moveC_zero] at hx
@@ -141,6 +138,7 @@ theorem exists_gaugedMove_eq_of_admissible (L : ℕ) :
 `G` and `L` only; see `gaugedMove_eq_of_admissible`. -/
 def moveGaugeConst (L : ℕ) : ℝ := (exists_gaugedMove_eq_of_admissible G L).choose
 
+/-- The bound `moveGaugeConst G L` is positive. -/
 theorem moveGaugeConst_pos (L : ℕ) : 0 < moveGaugeConst G L :=
   (exists_gaugedMove_eq_of_admissible G L).choose_spec.1
 

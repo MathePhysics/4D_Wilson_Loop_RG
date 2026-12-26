@@ -128,7 +128,7 @@ structure IsSmallOld.LabelDataHyp (hX : ℓ.IsSmallOld P.toOperationParams X) (h
 `lem:label-data-background` in the proof of `prop:chain-real`): under (H1)-(H3) and `thm:minimiser`
 on `W⁺ ∪ 𝒵`, at a continuation `U` of the new background, the data `𝖵^{(0)}_X[U_n]` are `V₀` on the
 bonds of the layers of the label with both ends in `X^{∼-1}`.  The averages of `U_n` on the bonds
-of `T^{(n)}` in `X` with no end in `Λ_X` are its data (`exists_complexAverages_eq_chainBoxData`),
+of `T^{(n)}` in `X` with no end in `Λ_X` are its data (`exists_hasChainBoxAverages`),
 which is `V''` there, and the outer field of the box is `V_n`, equal to `V''` on these bonds. -/
 theorem RChoice.ChainHyp.exists_labelData_apply_eq {r : ℝ} (hr : G.IsLogRadius r) (L : ℕ) :
     ∃ c > (0 : ℝ), ∀ {C : CubeSystem}, C.L = L → ∀ {n : ℕ} {ℓ : Label C n} {P : ROperationParams}
@@ -136,16 +136,14 @@ theorem RChoice.ChainHyp.exists_labelData_apply_eq {r : ℝ} (hr : G.IsLogRadius
       {hρ : ρ.TreatsSmallOld P.toOperationParams}
       {K' : MinimiserConstants G 𝔫.toBoundaryParams.r C.L} {Kd : BackgroundFieldNumbers}
       {K : CriticalExpansionNumbers} {ε₁ α₀ α₁ c' : ℝ} {V W₀ V₀ F : Data G C.toScales}
-      {VΛ Vn : GField G (C.cellNum n)} {B₃ B₃' : ℝ} {eMc : ℕ}
+      {VΛ Vn : GField G (C.cellNum n)} {B₃' : ℝ} {eMc : ℕ}
       (_ : ρ.ChainHyp 𝔫.toBoundaryParams hL hρ K' Kd K ε₁ α₀ α₁ V W₀ VΛ Vn)
       (_ : K'.IsStageFieldConstant 𝔫.cubeTest.hr 𝔫.cubeTest.hG c')
       (_ : K'.IsLabelPairConstant 𝔫.cubeTest.hr 𝔫.cubeTest.hG c')
       (_ : 𝔫.MinimiserSetting K' 𝔫.cubeTest.hr 𝔫.cubeTest.hG eMc) (_ : 𝔫.UsesMeanTransports),
       0 < 𝔫.κs → 𝔫.κs ≤ 1 / 4 → 2 * P.aStar ≤ c' →
       (∀ j, P.oldOrder n ≤ j → j < n → P.δ' j ≤ c') →
-      (hρ.chainNewSeq hL).MinimiserUniquenessHyp 𝔫.cubeTest.hr (ℓ.chainNewSupport ρ.treated)
-        𝔫.cubeTest.hG 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v B₃ →
-      0 ≤ B₃ → B₃ * ε₁ ≤ c → ∀ {U : GField G C.size},
+      K'.B₃ * ε₁ ≤ c → ∀ {U : GField G C.size},
       restrict (ℓ.chainNewSupport ρ.treated) U =
         ρ.chainNewMember 𝔫.toBoundaryParams hL hρ V Vn →
       ∀ {X : Finset (C.pi n ℓ.ord_le).Idx} (hX : X ∈ ρ.treated) {R : SignedPerm (Fin 4)} {s : ℝ}
@@ -158,9 +156,9 @@ theorem RChoice.ChainHyp.exists_labelData_apply_eq {r : ℝ} (hr : G.IsLogRadius
         b ∈ C.bondsWithin i hi (ℓ.componentInterior X) →
           (hρ X hX).pairLabelData hL 𝔫 Z Z.data.toComplex Z.coord.toForms 0 i b.1 b.2 =
             (V₀ i b.1 b.2 : (Matrix (Fin N) (Fin N) ℂ)ˣ) := by
-  obtain ⟨c, hc, havg⟩ := exists_complexAverages_eq_chainBoxData hr L
-  refine ⟨c, hc, fun {C} hCL {n ℓ P 𝔫} h𝔫 {hL ρ hρ K' Kd K ε₁ α₀ α₁ c' V W₀ V₀ F VΛ Vn B₃ B₃' eMc}
-    H hc' hp hS h𝔱 hκ hκ' hP hδ HU hB₃ hεc {U} hU {X} hX {R s z A Z} hF hD i hi b hb hbX ↦ ?_⟩
+  obtain ⟨c, hc, havg⟩ := exists_hasChainBoxAverages hr L
+  refine ⟨c, hc, fun {C} hCL {n ℓ P 𝔫} h𝔫 {hL ρ hρ K' Kd K ε₁ α₀ α₁ c' V W₀ V₀ F VΛ Vn B₃' eMc}
+    H hc' hp hS h𝔱 hκ hκ' hP hδ hεc {U} hU {X} hX {R s z A Z} hF hD i hi b hb hbX ↦ ?_⟩
   have hin : ∀ b ∈ C.outerBonds n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
       (ℓ.treatedBox P.toOperationParams X),
         b ∈ C.bondsWithin n ℓ.ord_le (ℓ.treatedRegion ρ.treated) ∧
@@ -180,7 +178,7 @@ theorem RChoice.ChainHyp.exists_labelData_apply_eq {r : ℝ} (hr : G.IsLogRadius
     have hbn : b ∈ (hρ.chainNewSeq hL).layerBonds n ℓ.ord_le := by
       rw [DomainSeq.mem_layerBonds]
       simp [AreSmallOld.chainNewSeq_Ω, chainNewΩ, hbZ.1]
-    rw [hD.stageData_eq b hb, havg hCL h𝔫 H HU hB₃ hεc hU n ℓ.ord_le b hbn
+    rw [hD.stageData_eq b hb, havg hCL h𝔫 H hS.isMinimalOrbit hεc hU n ℓ.ord_le b hbn
       (Scales.bondsWithin_mono subset_union_right (hin b hb).1) fun h ↦
         (hin b hb).2 (mem_chainBoxBonds.1 h).2, chainBoxData_of_notMem ℓ.ord_le (hin b hb).2]
   exact hp.pairLabelData_newBackground hc' hS h𝔱 hκ hκ' (hρ X hX) hL hP hδ hD.isBoxPairCentre
@@ -194,22 +192,18 @@ end Component
 variable [NeZero N] {P : OperationParams} {𝔟 : BoundaryParams C G} {hL : 28 ≤ C.L} {ρ : ℓ.RChoice}
   {hρ : ρ.TreatsSmallOld P} {K' : MinimiserConstants G 𝔟.r C.L} {Kd : BackgroundFieldNumbers}
   {K : CriticalExpansionNumbers} {ε₁ α₀ α₁ : ℝ} {V W₀ V₀ : Data G C.toScales}
-  {VΛ Vn : GField G (C.cellNum n)} {B₃ B₃' : ℝ} {Y₁ : Finset (Site C.size)}
+  {VΛ Vn : GField G (C.cellNum n)} {Y₁ : Finset (Site C.size)}
 
 /-- **On the inner bonds the data `𝖵^{(0)}[U_n]` are the data of the label** (Core, the proof of
 `prop:chain-real`): on the bonds of the layers of the label in `Y₁ ∩ (W⁺ ∪ 𝒵)`, for a field `U`
 whose averages are the data `𝖵^Λ` off the boxes, as those of the new background are
-(`exists_complexAverages_eq_chainBoxData`), if the field of the label and the data in the components
+(`exists_hasChainBoxAverages`), if the field of the label and the data in the components
 are `V₀` on their bonds.  Every other bond has its ends in the components in `Ω_n`, so that the
 label and the new sequence have the same layers there, and `𝖵^{(0)} = V'' = 𝖵^Λ`. -/
 theorem RChoice.ThirdLinkHyp.pairLabelData_eq (H₀ : ThirdLinkHyp hρ 𝔟 hL ε₁ α₀ α₁ V W₀ V₀)
     (hY : ∀ X ∈ ρ.treated, ((C.pi n ℓ.ord_le).unionSites X ∩ Y₁).Nonempty →
       (C.pi n ℓ.ord_le).unionSites X ⊆ Y₁) {U : GField G C.size}
-    (hU : ∀ i hi, ∀ b ∈ (hρ.chainNewSeq hL).layerBonds i hi,
-      b ∈ C.bondsWithin i hi (ℓ.chainNewSupport ρ.treated) →
-      b ∉ ℓ.chainBoxBonds P ρ.treated i hi →
-      C.complexAverages U.toConfig i b.1 b.2 =
-        (ℓ.chainBoxData P ρ.treated V VΛ i b.1 b.2 : (Matrix (Fin N) (Fin N) ℂ)ˣ))
+    (hU : hρ.HasChainBoxAverages hL V VΛ U.toConfig)
     {Z : ℓ.ChainCentre G}
     (hF : ∀ i hi, ∀ b ∈ ℓ.toDomainSeq.layerBonds i hi,
       b ∈ C.bondsMeeting i hi (ℓ.chainNbhd P (ℓ.componentsIn ρ.treated Y₁) 1) →
@@ -270,13 +264,10 @@ and a configuration `c₂` which is `U_{1,2}` on the bonds of `Y₁ ∩ (𝒴 �
 theorem RChoice.ChainHyp.gaugedMove_eq_backgroundField
     (H : ρ.ChainHyp 𝔟 hL hρ K' Kd K ε₁ α₀ α₁ V W₀ VΛ Vn)
     (H₀ : ThirdLinkHyp hρ 𝔟 hL ε₁ α₀ α₁ V W₀ V₀) (hα₀ : 0 < α₀) (hα₁ : 0 ≤ α₁) (hn : n ≠ 0)
-    (hK : K.c₄' ≤ regAvgSmallConst G 𝔟.r C.L) (hKm : K.IsMoveSmall G C.L)
+    (hK' : K'.IsMinimalOrbit 𝔟.hr 𝔟.hG) (hK : K.c₄' ≤ regAvgSmallConst G 𝔟.r C.L)
+    (hKm : K.IsMoveSmall G C.L)
     (h𝔱 : 𝔟.𝔱 = TransportRule.mean C.toScales 𝔟.hr 𝔟.hG) {PN : PropagatorNumbers C.L K'.R₂}
-    (hE : HasCriticalExpansion K' 𝔟.hr 𝔟.hG PN K) {heM₁ : K'.eM₁ ≤ C.mT + C.k}
-    (W : ℓ.toDomainSeq.Support K'.eM₁ heM₁ K'.R₂) (hW : W.sites = ℓ.support)
-    (HU : ℓ.toDomainSeq.MinimiserHyp 𝔟.hr ℓ.supportPlus 𝔟.hG 𝔟.a₀v 𝔟.a₁v B₃)
-    (HUc : (hρ.chainCutSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).MinimiserUniquenessHyp 𝔟.hr
-      ℓ.supportPlus 𝔟.hG 𝔟.a₀v 𝔟.a₁v B₃')
+    (hE : HasCriticalExpansion K' 𝔟.hr 𝔟.hG PN K)
     (hY₁ : (C.cells n ℓ.ord_le).IsUnion Y₁) {c₂ : Config N C.size}
     (hc₂ : ∀ b ∈ bondsIn (Y₁ ∩ (ℓ.chainOuterRegion P ρ.treated ∩ ℓ.supportPlus)),
       c₂ b.1 b.2 = hρ.chainCutField 𝔟 hL V W₀ b.1 b.2)
@@ -284,6 +275,10 @@ theorem RChoice.ChainHyp.gaugedMove_eq_backgroundField
     (hb : b ∈ bondsIn (Y₁ ∩ (ℓ.supportPlus ∩ (ℓ.chainNbhd P ρ.treated 3)ᶜ))) :
     ℓ.toDomainSeq.gaugedMove (ℓ.thirdLinkForm 𝔟 V₀ (hρ.chainCutField 𝔟 hL V W₀) (2 * α₁) K.a₅) c₂
         b.1 b.2 = (ℓ.backgroundField 𝔟.toCubeTestParams 𝔟.𝔱 V₀).toConfig b.1 b.2 := by
+  obtain ⟨W, hW⟩ := H.isOfMinimiser.exists_support_toDomainSeq_eq_support ℓ
+  obtain ⟨W', hW'⟩ := H.isOfMinimiser.exists_support_toDomainSeq_eq_supportPlus ℓ
+  have HU := hW' ▸ H.isOfMinimiser.minimiserHyp hK' 𝔟.eMc_le_eM _ W'
+  have HUc := (H.isOfMinimiser.minimiserHyp_chainCutSeq hK' hρ hL).toMinimiserUniquenessHyp
   have hblock : ℓ.toDomainSeq.IsBlockUnion
       (Y₁ ∩ (ℓ.supportPlus ∩ (ℓ.chainNbhd P ρ.treated 3)ᶜ)) :=
     (DomainSeq.isBlockUnion_of_isUnion ℓ.ord_le hY₁ fun x _ ↦ DomainSeq.sc_le_of_notMem
@@ -308,7 +303,7 @@ theorem RChoice.ChainHyp.gaugedMove_eq_backgroundField
 /-- **The third configuration of the chain at the new background is `U^{(0)}_n`** (Core,
 `prop:chain-real`, the statement on `c₁`): there is `c > 0`, depending on `G`, `r` and `L`, with
 the following property.  Let the hypotheses of `lem:third-link-identity` hold
-(`ChainHyp.background_eq_gaugedMove`), let `Y₁ ⊆ Y₂` be a union of cells of `T^{(n)}` which
+(`ChainHyp.background_eq_gaugedMove`), let `Y₁ ⊆ Y₂` be a union of cubes which
 contains the treated components which it meets, let `U` be a continuation of the new background
 `U_n`, and let the averages of `U^{(0)}_n` on the layers of the sequence of the label localised to
 `Y₁` be regular with the constant `ε`, where `B₃ε₁, B₃ε ≤ c`.  Let the pair be that of `U`, let the
@@ -318,9 +313,10 @@ let `𝐇₁ = 𝓗^{(0)}_{1,2}(𝔟^{(0)}_{1,2})`.  Then `c₁ = U^{(0)}_n` on 
 for every regular centre of the third link at which the averages of `U^{(0)}_n` lie in the polydisc
 of the centre.
 
-* **The supports.**  `thm:minimiser` and the collar are taken on `Y₁ ∩ (W⁺ ∪ 𝒵)`, where `c₁` is
-  formed, and on `Y₁ ∩ W⁺`: the background is minimal on `W⁺` only, and the comparison with the
-  localised sequence needs a support inside `W⁺`.  Both hold at the numbers of the theorem
+* **The supports.**  `thm:minimiser` is used on `Y₁ ∩ (W⁺ ∪ 𝒵)`, where `c₁` is formed, and on
+  `Y₁ ∩ W⁺`: the background is minimal on `W⁺` only, and the comparison with the localised sequence
+  needs a support inside `W⁺`.  Both hold at the numbers of the theorem, for a union `Y₁` of cubes
+  of a side which is a multiple of `L M_c a_n`
   (`BoundaryParams.IsOfMinimiser.minimiserHyp_labelSeqOn_chainNewSupport`,
   `.minimiserHyp_labelSeqOn`).
 * **The background** is continued off `W⁺` by its datum of the layer `0` (`Label.backgroundField`),
@@ -330,29 +326,16 @@ theorem RChoice.ChainHyp.exists_thirdConfig_eq {r : ℝ} (hr : G.IsLogRadius r) 
       {𝔟 : BoundaryParams C G}, 𝔟.r = r → ∀ {hL : 28 ≤ C.L} {ρ : ℓ.RChoice}
       {hρ : ρ.TreatsSmallOld P} {K' : MinimiserConstants G 𝔟.r C.L} {Kd : BackgroundFieldNumbers}
       {K : CriticalExpansionNumbers} {ε₁ α₀ α₁ : ℝ} {V W₀ V₀ : Data G C.toScales}
-      {VΛ Vn : GField G (C.cellNum n)} {B₃ ε : ℝ} {Y₁ Y₂ Y₃ : Finset (Site C.size)}
+      {VΛ Vn : GField G (C.cellNum n)} {ε : ℝ} {Y₁ Y₂ Y₃ : Finset (Site C.size)}
       (_ : ρ.ChainHyp 𝔟 hL hρ K' Kd K ε₁ α₀ α₁ V W₀ VΛ Vn)
       (_ : ThirdLinkHyp hρ 𝔟 hL ε₁ α₀ α₁ V W₀ V₀), 0 < α₀ → 0 ≤ α₁ → n ≠ 0 →
-      K.c₄' ≤ regAvgSmallConst G 𝔟.r C.L → K.IsMoveSmall G C.L →
+      K'.IsMinimalOrbit 𝔟.hr 𝔟.hG → K.c₄' ≤ regAvgSmallConst G 𝔟.r C.L → K.IsMoveSmall G C.L →
       𝔟.𝔱 = TransportRule.mean C.toScales 𝔟.hr 𝔟.hG →
       ∀ {PN : PropagatorNumbers C.L K'.R₂}, HasCriticalExpansion K' 𝔟.hr 𝔟.hG PN K →
-      ∀ {heM₁ : K'.eM₁ ≤ C.mT + C.k} (W : ℓ.toDomainSeq.Support K'.eM₁ heM₁ K'.R₂),
-      W.sites = ℓ.support →
-      ℓ.toDomainSeq.MinimiserHyp 𝔟.hr ℓ.supportPlus 𝔟.hG 𝔟.a₀v 𝔟.a₁v B₃ →
-      (hρ.chainCutSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).MinimiserUniquenessHyp 𝔟.hr
-        ℓ.supportPlus 𝔟.hG 𝔟.a₀v 𝔟.a₁v B₃ →
-      (hρ.chainNewSeq hL).MinimiserUniquenessHyp 𝔟.hr (ℓ.chainNewSupport ρ.treated) 𝔟.hG
-        𝔟.a₀v 𝔟.a₁v B₃ →
-      (ℓ.labelSeqOn 𝔟 Y₁).MinimiserUniquenessHyp 𝔟.hr (Y₁ ∩ ℓ.chainNewSupport ρ.treated) 𝔟.hG
-        𝔟.a₀v 𝔟.a₁v B₃ →
-      (ℓ.labelSeqOn 𝔟 Y₁).HasCollar (Y₁ ∩ ℓ.chainNewSupport ρ.treated) →
-      (ℓ.labelSeqOn 𝔟 Y₁).MinimiserUniquenessHyp 𝔟.hr (Y₁ ∩ ℓ.supportPlus) 𝔟.hG
-        𝔟.a₀v 𝔟.a₁v B₃ →
-      (ℓ.labelSeqOn 𝔟 Y₁).HasCollar (Y₁ ∩ ℓ.supportPlus) →
-      (C.cells n ℓ.ord_le).IsUnion Y₁ →
+      ∀ {hg : 𝔟.eMc + 1 + n ≤ C.mT + C.k}, (C.grid (𝔟.eMc + 1 + n) hg).IsUnion Y₁ →
       (∀ X ∈ ρ.treated, ((C.pi n ℓ.ord_le).unionSites X ∩ Y₁).Nonempty →
         (C.pi n ℓ.ord_le).unionSites X ⊆ Y₁) →
-      Y₁ ⊆ Y₂ → 0 ≤ B₃ → B₃ * ε₁ ≤ c → B₃ * ε ≤ c →
+      Y₁ ⊆ Y₂ → K'.B₃ * ε₁ ≤ c → K'.B₃ * ε ≤ c →
       ∀ {U : GField G C.size},
       restrict (ℓ.chainNewSupport ρ.treated) U = ρ.chainNewMember 𝔟 hL hρ V Vn →
       ∀ {Z : ℓ.ChainCentre G},
@@ -372,38 +355,48 @@ theorem RChoice.ChainHyp.exists_thirdConfig_eq {r : ℝ} (hr : G.IsLogRadius r) 
       ∀ b ∈ bondsIn (Y₁ ∩ ℓ.chainNewSupport ρ.treated),
         hρ.thirdConfig 𝔟 hL ℓ.supportPlus Y₁ Y₂ Y₃ Z A b.1 b.2 =
           ℓ.backgroundField 𝔟.toCubeTestParams 𝔟.𝔱 V₀ b.1 b.2 := by
-  obtain ⟨c₁, hc₁, hlink⟩ := DomainSeq.exists_linkMinimiser_eq hr L
-  obtain ⟨c₂, hc₂, havg⟩ := exists_complexAverages_eq_chainBoxData hr L
-  refine ⟨min c₁ c₂, lt_min hc₁ hc₂, fun {C} hCL {n ℓ P 𝔟} h𝔟 {hL ρ hρ K' Kd K ε₁ α₀ α₁ V W₀ V₀ VΛ
-    Vn B₃ ε Y₁ Y₂ Y₃} H H₀ hα₀ hα₁ hn hK hKm h𝔱 {PN} hE {heM₁} W hW HU HUc HUn HY hcolY HY' hcolY'
-    hY₁ hYX hYY hB₃ hε₁c hεc {U} hU {Z} hZ hF {A} hconf hlabel hsec hform b hb ↦ ?_⟩
+  obtain ⟨cl, hcl, hlink⟩ := DomainSeq.exists_linkMinimiser_eq hr L
+  obtain ⟨ca, hca, havg⟩ := exists_hasChainBoxAverages hr L
+  refine ⟨min cl ca, lt_min hcl hca, fun {C} hCL {n ℓ P 𝔟} h𝔟 {hL ρ hρ K' Kd K ε₁ α₀ α₁ V W₀ V₀ VΛ
+    Vn ε Y₁ Y₂ Y₃} H H₀ hα₀ hα₁ hn hK' hK hKm h𝔱 {PN} hE {hg} hY₁ hYX hYY hε₁c hεc {U} hU {Z} hZ hF
+    {A} hconf hlabel hsec hform b hb ↦ ?_⟩
   subst h𝔟
+  -- `thm:minimiser` on the supports
+  have h𝔟 := H.isOfMinimiser
+  have hY : (C.grid (𝔟.eMc + 1) (by omega)).IsUnion Y₁ :=
+    hY₁.of_dvd (Scales.grid_side_dvd _ _ (Nat.le_add_right _ _))
+  obtain ⟨W, hW⟩ := h𝔟.exists_support_toDomainSeq_eq_supportPlus ℓ
+  have HU := hW ▸ h𝔟.minimiserHyp hK' 𝔟.eMc_le_eM _ W
+  have HY := h𝔟.minimiserHyp_labelSeqOn_chainNewSupport hK' hρ hL hY
+  have HY' := h𝔟.minimiserHyp_labelSeqOn hK' (ℓ := ℓ) hY
   -- the background is the minimiser in the axial gauge on `Y₁ ∩ (W⁺ ∪ 𝒵)`
   have hV₀ := H₀.isRegularData.mono H.ε₁_le_a₁v
   have hbg : ℓ.backgroundField 𝔟.toCubeTestParams 𝔟.𝔱 V₀ = (axialMinimiser 𝔟.hr ℓ.toDomainSeq
       ℓ.supportPlus 𝔟.hG 𝔟.𝔱 𝔟.a₀v 𝔟.a₁v V₀).extend V₀.background := by
     rw [backgroundField_eq, background_of_ord_ne_zero _ _ hn, HU.measurableAxialMinimiser_eq]
-  have hmin := HU.restrict_extend_background_eq_axialMinimiser (𝔱 := 𝔟.𝔱) HU.hasCollar HY' hcolY' HY
-    hcolY inter_subset_right (inter_subset_inter subset_rfl subset_union_left)
+  have hmin := HU.restrict_extend_background_eq_axialMinimiser (𝔱 := 𝔟.𝔱) HU.hasCollar
+    HY'.toMinimiserUniquenessHyp HY'.hasCollar HY.toMinimiserUniquenessHyp HY.hasCollar
+    inter_subset_right (inter_subset_inter subset_rfl subset_union_left)
     (fun i ↦ DomainSeq.localisedSeq_Ω_subset i) hV₀ (hbg ▸ hZ.isRegularData.mono hZ.le)
   rw [← hbg, h𝔱] at hmin
-  refine hlink hCL HY hcolY hZ.isRegularCentre hZ.nonneg hZ.le (hεc.trans (min_le_left _ _)) hB₃
-    hZ.isRegularData (h𝔱 ▸ hmin) hZ.dataRows_mem hZ.norm_lt (fun i hi b hb hbY hbD ↦ ?_)
-    (fun i hi b hb hbY hbD ↦ ?_) b hb
+  refine hlink hCL HY.toMinimiserUniquenessHyp HY.hasCollar hZ.isRegularCentre hZ.nonneg hZ.le
+    (hεc.trans (min_le_left _ _)) K'.B₃_nonneg hZ.isRegularData (h𝔱 ▸ hmin) hZ.dataRows_mem
+    hZ.norm_lt (fun i hi b hb hbY hbD ↦ ?_) (fun i hi b hb hbY hbD ↦ ?_) b hb
   · -- the inner bonds
-    rw [H₀.pairLabelData_eq hYX (havg hCL rfl H HUn hB₃ (hε₁c.trans (min_le_right _ _)) hU) hF
+    rw [H₀.pairLabelData_eq hYX (havg hCL rfl H hK' (hε₁c.trans (min_le_right _ _)) hU) hF
       hconf hlabel hbD hbY, hbg, DomainSeq.averages_extend_background_of_mem_layerBonds
         (HU.isMinimal_axialMinimiser 𝔟.𝔱 hV₀).1.2 HU.hasCollar HU.two_mul_L_le hi hbD]
   · -- the outer bonds: the background is the gauged move, which is local on the unions of blocks
     have hbY' := Scales.mem_bondsWithin.1 hbY
     have hcells := HY.containsLayerBlocks i hi b hb hbY'.1 hbY'.2
-    have hY := hcells.trans inter_subset_left
+    have hcY := hcells.trans inter_subset_left
     intro b' hb'
     rw [hform]
-    exact H.gaugedMove_eq_backgroundField H₀ hα₀ hα₁ hn hK hKm h𝔱 hE W hW HU HUc hY₁
+    exact H.gaugedMove_eq_backgroundField H₀ hα₀ hα₁ hn hK' hK hKm h𝔱 hE
+      (hY₁.of_dvd (Scales.grid_side_dvd _ _ (Nat.le_add_left _ _)))
       (fun b hb ↦ hsec b (bondsIn_mono (inter_subset_inter hYY subset_rfl) hb))
-      (bondsIn_mono (subset_inter hY
-        (hρ.bondCells_subset_of_mem_layerBonds_labelSeqOn hL hYX hb hbD hY)) hb')
+      (bondsIn_mono (subset_inter hcY
+        (hρ.bondCells_subset_of_mem_layerBonds_labelSeqOn hL hYX hb hbD hcY)) hb')
 
 end Label
 
