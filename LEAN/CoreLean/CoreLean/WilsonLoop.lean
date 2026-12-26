@@ -137,7 +137,6 @@ public import CoreLean.WilsonLoop.Core.BlochVertexCalculus
 public import CoreLean.WilsonLoop.Core.BlochVertexComap
 public import CoreLean.WilsonLoop.Core.BlochVertexFamily
 public import CoreLean.WilsonLoop.Core.BlochVertexFamilyConst
-public import CoreLean.WilsonLoop.Core.BlochVertexFamilyField
 public import CoreLean.WilsonLoop.Core.BlochVertexFamilyGerm
 public import CoreLean.WilsonLoop.Core.BlochVertexFamilyLinear
 public import CoreLean.WilsonLoop.Core.BlochVertexFibreCalculus
@@ -506,7 +505,6 @@ public import CoreLean.WilsonLoop.Core.CubeTestPlaquettes
 public import CoreLean.WilsonLoop.Core.CubeUnion
 public import CoreLean.WilsonLoop.Core.CubeUnionDetour
 public import CoreLean.WilsonLoop.Core.CubeUnionTwoGrids
-public import CoreLean.WilsonLoop.Core.CurrentAverageSymbol
 public import CoreLean.WilsonLoop.Core.CurrentBilinearSplit
 public import CoreLean.WilsonLoop.Core.CurrentBondLocal
 public import CoreLean.WilsonLoop.Core.CurrentBracketVertices
@@ -1387,6 +1385,7 @@ public import CoreLean.WilsonLoop.Core.OneLoopJetLandau
 public import CoreLean.WilsonLoop.Core.OneLoopJetSeq
 public import CoreLean.WilsonLoop.Core.OneLoopLandauUniform
 public import CoreLean.WilsonLoop.Core.OneLoopLipschitz
+public import CoreLean.WilsonLoop.Core.OneLoopMixedIntegrand
 public import CoreLean.WilsonLoop.Core.OneLoopMixedJet
 public import CoreLean.WilsonLoop.Core.OneLoopMixedJetZero
 public import CoreLean.WilsonLoop.Core.OneLoopMixedPropagator
@@ -2173,8 +2172,13 @@ public import CoreLean.WilsonLoop.Core.WindowLevelLift
 public import CoreLean.WilsonLoop.Core.WindowLevelOmitted
 public import CoreLean.WilsonLoop.Core.WindowLift
 public import CoreLean.WilsonLoop.Core.WindowLimit
+public import CoreLean.WilsonLoop.Core.WindowLoopBounds
 public import CoreLean.WilsonLoop.Core.WindowLoopIntegrand
 public import CoreLean.WilsonLoop.Core.WindowLoopTrace
+public import CoreLean.WilsonLoop.Core.WindowVertexBounds
+public import CoreLean.WilsonLoop.Core.WindowVertexIntegrand
+public import CoreLean.WilsonLoop.Core.WindowVertexJet
+public import CoreLean.WilsonLoop.Core.WindowVertexTrace
 public import CoreLean.WilsonLoop.Core.WordExpansionOrderZero
 public import CoreLean.WilsonLoop.Core.WordExpansionStep
 public import CoreLean.WilsonLoop.Core.WordGauge

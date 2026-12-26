@@ -158,8 +158,8 @@ of the singularities. We enlarge the singular set from `0, -p` to `0, ∓p` by i
 
 The summands come from `windowVertexTrace` and `windowLoopTrace` by reindexing one order
 of the internal lines on each coset (`exists_oneLoopFibreSymbol_windowCurrentTrace`). Their symbol
-estimates are open (`exists_oneLoopFibreSymbol_windowVertexTrace`,
-`exists_oneLoopFibreSymbol_blochFibreIntegrand_windowLoopFamily`). Only the sums of `g` and of
+estimates are `exists_oneLoopFibreSymbol_windowVertexTrace` and
+`exists_oneLoopFibreSymbol_blochFibreIntegrand_windowLoopFamily`. Only the sums of `g` and of
 `levelCurrentFibreIntegrand` are identified. -/
 theorem exists_isTorusSymbolAlong_sum_eq_sum_levelCurrentFibreIntegrand
     [ConnectedSpace G.carrier] (hsimple : G.IsSimple) :
