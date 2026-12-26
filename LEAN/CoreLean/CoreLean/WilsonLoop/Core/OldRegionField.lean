@@ -397,8 +397,9 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {r : �
 /-- **`eq:old-region-field`** (Core, `lem:old-region-configuration`).  For a compact connected
 group, numbers `K` at which `thm:minimiser` holds and numbers `Q` at which `prop:comparison` holds
 at the block size and the width of `K` (`ComparisonConstants.ComparesAt`) there are numbers
-`a₀, a, ρ > 0` and `C ≥ 0`, and a bound `eMc₀` of the exponent of the block size `M_c`, with the
-following property, at the rate `δ = ½ δ₂` for the rate `δ₂` of `Q`.
+`a, ρ > 0` and `C ≥ 0`, and a bound `eMc₀` of the exponent of the block size `M_c`, with the
+following property, with the cutoff `a₀` of `Q` and at the rate `δ = ½ δ₂` for the rate `δ₂` of
+`Q`.
 
 Let `X` be a small and old component of a label, `h` its order, `Y_h = W_h^{∼3}`, `𝒮` the sequence
 of the label localised to `Y_h`, and let the data `D_h` be regular on `Y_h` with the constant
@@ -413,14 +414,14 @@ and in the layer `j ≤ h` of `W_h` one has
 `a_j‖𝓗''‖ + a_j²‖∇𝓗''‖ ≤ λ_j ω_o`, `λ_j = L^{-16 max{h-j-2, 0}}`, `ω_o = C β e^{-δ L M R_{h+1}}`,
 and `|U_{h,1/2}(∂p) - 1| ≤ L² B₃ a_⋆ (a₀/a_j)²` (`Label.HasOldRegionForm`).
 
-`a₀` is the number of `prop:comparison`.  By `2 B₃ a ≤ a₀` the class `𝔘(2 B₃ a_⋆)` lies in `𝔘(a₀)`,
-and by the two bounds after it `eq:old-region-action` applies (`exists_oldRegionAction`).  The
-Core's rate `δ₂` is that of `thm:background-field`; numbers `Q` at that rate exist
-(`exists_isTorusBackgroundField_comparesAt`). -/
+`a₀` is the number of `prop:comparison` (`Q.a₀`).  By `2 B₃ a ≤ a₀` the class `𝔘(2 B₃ a_⋆)` lies
+in `𝔘(a₀)`, and by the two bounds after it `eq:old-region-action` applies
+(`exists_oldRegionAction`).  The Core's rate `δ₂` is that of `thm:background-field`; numbers `Q`
+at that rate exist (`exists_isTorusBackgroundField_comparesAt`). -/
 theorem IsMinimalOrbit.exists_oldRegionField [ConnectedSpace G.carrier]
     (hK : K.IsMinimalOrbit hr hG) {Q : ComparisonConstants}
     (hQ : Q.ComparesAt hG hr L K.eM₁ K.R₂) :
-    ∃ (a₀ a ρ C : ℝ) (eMc₀ : ℕ), 0 < a₀ ∧ 0 < a ∧ a ≤ K.a₁v ∧ 2 * (K.B₃ * a) ≤ a₀ ∧
+    ∃ (a ρ C : ℝ) (eMc₀ : ℕ), 0 < a ∧ a ≤ K.a₁v ∧ 2 * (K.B₃ * a) ≤ Q.a₀ ∧
       Real.sqrt N * ((L : ℝ) ^ 2 * (K.B₃ * a)) ≤ 1 / 512 ∧ 0 < ρ ∧ 0 ≤ C ∧
       2 * (C * ρ) ≤ 1 / 512 ∧
       ∀ ⦃T : CubeSystem⦄ ⦃n : ℕ⦄ ⦃ℓ : Label T n⦄ ⦃P : ROperationParams⦄
@@ -431,7 +432,7 @@ theorem IsMinimalOrbit.exists_oldRegionField [ConnectedSpace G.carrier]
         ∀ ⦃e : ℕ⦄ ⦃he : e ≤ T.mT⦄ ⦃R : ℕ⦄ [NeZero R] ⦃D : DomainSeq T.toScales e he R⦄
           ⦃W₁ : Finset (Site T.size)⦄ ⦃V₁ : Data G T.toScales⦄ ⦃U : SupportField G W₁⦄
           ⦃B : (j : ℕ) → Fin 4 × Site (T.cellNum j) → LieSpace 𝔫.cubeTest.hG⦄ ⦃β : ℝ⦄,
-          ℓ.IsOldRegionConfig P X 𝔫 V D V₁ a₀ U B β → β ≤ ρ →
+          ℓ.IsOldRegionConfig P X 𝔫 V D V₁ Q.a₀ U B β → β ≤ ρ →
           ℓ.HasOldRegionForm P.toOperationParams X (U.extend 1)
             ((ℓ.boxHalfMinimiser P X 𝔫 V).extend 1) ((L : ℝ) ^ 2 * (K.B₃ * P.aStar))
             (C * β * Real.exp (-(Q.δ₂ / 2 * (L * T.M * T.R (P.oldOrder n + 1))))) := by
@@ -474,8 +475,8 @@ theorem IsMinimalOrbit.exists_oldRegionField [ConnectedSpace G.carrier]
       (le_div_iff₀' hC'₀).1 (min_le_right _ _)⟩
   have hBa' : K.B₃ * min (min K.a₁v (t / K.B₃)) c' ≤ t :=
     (le_div_iff₀' hB₃).1 ((min_le_left _ _).trans (min_le_right _ _))
-  refine ⟨Q.a₀, min (min K.a₁v (t / K.B₃)) c', min (min Q.ρ c') (1 / (1024 * (C + 1))), C,
-    eMc₀, Q.a₀_pos, lt_min (lt_min K.a₁v_pos (div_pos ht hB₃)) hc',
+  refine ⟨min (min K.a₁v (t / K.B₃)) c', min (min Q.ρ c') (1 / (1024 * (C + 1))), C,
+    eMc₀, lt_min (lt_min K.a₁v_pos (div_pos ht hB₃)) hc',
     (min_le_left _ _).trans (min_le_left _ _),
     (mul_le_mul_of_nonneg_left hBa' zero_le_two).trans ht₁, le_trans (by gcongr) ht₄,
     lt_min (lt_min Q.ρ_pos hc') (by positivity), hC, ?_, ?_⟩
@@ -599,8 +600,7 @@ properties `Label.IsOldRegionConfig`, is a debt: `def:label-data` is not in Lean
 theorem IsMinimalOrbit.exists_oldRegionAction [ConnectedSpace G.carrier]
     (hK : K.IsMinimalOrbit hr hG) {Q : ComparisonConstants}
     (hQ : Q.ComparesAt hG hr L K.eM₁ K.R₂) :
-    ∃ (a₀ a ρ C : ℝ) (eMc₀ : ℕ), 0 < a₀ ∧ 0 < a ∧ a ≤ K.a₁v ∧ 2 * (K.B₃ * a) ≤ a₀ ∧ 0 < ρ ∧
-      0 ≤ C ∧
+    ∃ (a ρ C : ℝ) (eMc₀ : ℕ), 0 < a ∧ a ≤ K.a₁v ∧ 2 * (K.B₃ * a) ≤ Q.a₀ ∧ 0 < ρ ∧ 0 ≤ C ∧
       ∀ ⦃T : CubeSystem⦄ ⦃n : ℕ⦄ ⦃ℓ : Label T n⦄ ⦃P : ROperationParams⦄
         ⦃X : Finset (T.pi n ℓ.ord_le).Idx⦄ ⦃𝔫 : StageNumbers T G⦄ ⦃eMc : ℕ⦄,
         eMc₀ ≤ eMc → 𝔫.MinimiserSetting K hr hG eMc → 28 ≤ T.L →
@@ -609,16 +609,15 @@ theorem IsMinimalOrbit.exists_oldRegionAction [ConnectedSpace G.carrier]
         ∀ ⦃e : ℕ⦄ ⦃he : e ≤ T.mT⦄ ⦃R : ℕ⦄ [NeZero R] ⦃D : DomainSeq T.toScales e he R⦄
           ⦃W₁ : Finset (Site T.size)⦄ ⦃V₁ : Data G T.toScales⦄ ⦃U : SupportField G W₁⦄
           ⦃B : (j : ℕ) → Fin 4 × Site (T.cellNum j) → LieSpace 𝔫.cubeTest.hG⦄ ⦃β : ℝ⦄,
-          ℓ.IsOldRegionConfig P X 𝔫 V D V₁ a₀ U B β → β ≤ ρ →
+          ℓ.IsOldRegionConfig P X 𝔫 V D V₁ Q.a₀ U B β → β ≤ ρ →
           ℓ.HasOldRegionForm P.toOperationParams X (U.extend 1)
               ((ℓ.boxHalfMinimiser P X 𝔫 V).extend 1) ((L : ℝ) ^ 2 * (K.B₃ * P.aStar))
               (C * β * Real.exp (-(Q.δ₂ / 2 * (L * T.M * T.R (P.oldOrder n + 1))))) ∧
             ℓ.HasOldRegionActionBounds P.toOperationParams X (U.extend 1)
               ((ℓ.boxHalfMinimiser P X 𝔫 V).extend 1) ((L : ℝ) ^ 2 * (K.B₃ * P.aStar))
               (C * β * Real.exp (-(Q.δ₂ / 2 * (L * T.M * T.R (P.oldOrder n + 1))))) := by
-  obtain ⟨a₀, a, ρ, C, eMc₀, ha₀, ha, ha₁, hBa, hNa, hρ, hC, hCρ, h⟩ :=
-    hK.exists_oldRegionField hQ
-  refine ⟨a₀, a, ρ, C, eMc₀, ha₀, ha, ha₁, hBa, hρ, hC, ?_⟩
+  obtain ⟨a, ρ, C, eMc₀, ha, ha₁, hBa, hNa, hρ, hC, hCρ, h⟩ := hK.exists_oldRegionField hQ
+  refine ⟨a, ρ, C, eMc₀, ha, ha₁, hBa, hρ, hC, ?_⟩
   intro T n ℓ P X 𝔫 eMc heMc hS hTL hX haS V hV e he R _ D W₁ V₁ U B β hU hβ
   have hform := h heMc hS hTL hX haS hV hU hβ
   have hβ₀ : 0 ≤ β := (norm_nonneg _).trans (hU.norm_le 0 (0, 0))

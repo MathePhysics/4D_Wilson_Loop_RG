@@ -625,7 +625,11 @@ The lemma holds where `prop:comparison` does
 size `M₁` and the width `R₂` of `K` (`MinimiserConstants.hasRestrictionComparison`).  The Core
 asserts the proposition at the `M₁`, `R₂` of `thm:minimiser`, of which its theorem asks only that
 `M₁` be that of `thm:propagators`, `R₂ ≥ R₁` and `R₂M₁ ≥ ϱ_b`; that they are large enough for the
-proposition is an addition of ours to the theorem (`minimiserFloors`). -/
+proposition is an addition of ours to the theorem (`minimiserFloors`).
+
+This is the statement at the level of the label `lem:localised-background`; the users take the
+form with given numbers of `prop:comparison` (`exists_localisedComparison_of_comparesAt`), which
+carries their rate. -/
 theorem IsMinimalOrbit.exists_localisedComparison [ConnectedSpace G.carrier]
     (hK : K.IsMinimalOrbit hr hG) :
     ∃ (Q : LocalisedBackgroundConstants) (eMc₀ : ℕ), ∀ eMc : ℕ, eMc₀ ≤ eMc →

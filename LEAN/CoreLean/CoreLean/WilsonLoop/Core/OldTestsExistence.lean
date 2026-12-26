@@ -257,7 +257,7 @@ theorem exists_isTorusBackgroundField_isOldTestsConstants [ConnectedSpace G.carr
         ∀ᶠ eMc : ℕ in atTop, ∀ᶠ O in OldTestsConstants.atSmall, O.δ₂ ≤ Kd.δ₂ →
           K.IsOldTestsConstants hr hG eMc O := by
   obtain ⟨Kd, Mc, hδ, hKd, Q, hQδ, hQ⟩ :=
-    exists_isTorusBackgroundField_comparesAt hG L hr hβd hβd' hδMax
+    exists_isTorusBackgroundField_comparesAt L hr hG hβd hβd' hδMax
   exact ⟨Kd, Mc, hδ, hKd, fun K hK ↦ hQδ ▸ hK.eventually_isOldTestsConstants_of_comparesAt (hQ K)⟩
 
 variable (L) in
@@ -294,7 +294,7 @@ theorem exists_forall_isOldTestsConstants [ConnectedSpace G.carrier] (hr : G.IsL
     ∃ δc > (0 : ℝ), ∀ K : MinimiserConstants G r L, K.IsMinimalOrbit hr hG →
       ∀ᶠ eMc : ℕ in atTop, ∀ᶠ O in OldTestsConstants.atSmall, O.δ₂ ≤ δc →
         K.IsOldTestsConstants hr hG eMc O := by
-  obtain ⟨δc, hδc, h⟩ := exists_comparesAt_δ₂_eq (L := L) hG hr
+  obtain ⟨δc, hδc, h⟩ := exists_comparesAt_δ₂_eq L hr hG
   obtain ⟨Q, hQδ, hQ⟩ := h δc hδc le_rfl
   exact ⟨δc, hδc, fun K hK ↦ hQδ ▸ hK.eventually_isOldTestsConstants_of_comparesAt (hQ K)⟩
 
@@ -319,16 +319,13 @@ the lemma (`MinimiserConstants.IsOldTestsConstants`): the conclusion of the lemm
 is so small that `10 B₃ L² c₈ ≤ a^v_1` and `3 L² c₈ ≤ a_∘`, for the threshold `a_∘` of numbers of
 `lem:localised-background`, below which the localised data of the steps are regular
 (`IsLocalisedBackgroundConstants.mixedDataRegular`).  All small numbers are such numbers
-(`eventually_isOldTestsConstants`), among them numbers at the rate of numbers of
+(`eventually_isOldTestsConstants`); there are such numbers at the rate of numbers of
 `thm:background-field` (`exists_isTorusBackgroundField_exists_isOldTestsConstants`). -/
 theorem IsMinimalOrbit.exists_isOldTestsConstants [ConnectedSpace G.carrier]
     (hK : K.IsMinimalOrbit hr hG) :
     ∃ eMc₀ : ℕ, ∀ eMc : ℕ, eMc₀ ≤ eMc →
-      ∃ O : OldTestsConstants, K.IsOldTestsConstants hr hG eMc O := by
-  obtain ⟨_, _, -, -, h⟩ := exists_isTorusBackgroundField_exists_isOldTestsConstants L hr hG
-    (βd := 1 / 2) (by norm_num) (by norm_num) one_pos
-  obtain ⟨eMc₀, h⟩ := h K hK
-  exact ⟨eMc₀, fun eMc he ↦ (h eMc he).imp fun _ ↦ And.right⟩
+      ∃ O : OldTestsConstants, K.IsOldTestsConstants hr hG eMc O :=
+  eventually_atTop.1 (hK.eventually_isOldTestsConstants.mono fun _ h ↦ h.exists)
 
 end MinimiserConstants
 

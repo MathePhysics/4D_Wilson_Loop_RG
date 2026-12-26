@@ -40,11 +40,10 @@ open WilsonLoop (ComparisonConstants)
 namespace WilsonLoop
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ}
-  (hG : G.LieInput) {L : ℕ}
+  {hG : G.LieInput} {L : ℕ}
 
 /-! ### One rate for the background field and the comparison -/
 
-variable {hG} in
 /-- **One rate for `thm:background-field` and `prop:comparison`** (Core, `thm:background-field`,
 "with a smaller `δ₂` if necessary", and the proof of `prop:comparison`, whose rate is that of
 `thm:background-field`(iv)): if the theorem holds on the torus with the numbers `Kd`
@@ -58,12 +57,11 @@ theorem BackgroundFieldNumbers.IsTorusBackgroundField.exists_comparesAt [Connect
     ∃ (δ : ℝ) (hδ : 0 < δ), δ ≤ Kd.δ₂ ∧ (Kd.withδ₂ δ hδ).IsTorusBackgroundField hG L βb Mc ∧
       ∃ Q : ComparisonConstants, Q.δ₂ = δ ∧
         ∀ K : MinimiserConstants G r L, Q.ComparesAt hG hr L K.eM₁ K.R₂ := by
-  obtain ⟨δc, hδc, h⟩ := exists_comparesAt_δ₂_eq (L := L) hG hr
+  obtain ⟨δc, hδc, h⟩ := exists_comparesAt_δ₂_eq L hr hG
   have hδ : 0 < min Kd.δ₂ δc := lt_min Kd.δ₂_pos hδc
   exact ⟨min Kd.δ₂ δc, hδ, min_le_left _ _, hKd.mono_δ₂ hδ (min_le_left _ _),
     h _ hδ (min_le_right _ _)⟩
 
-variable (L) in
 /-- **The background field and the comparison at one rate** (Core, `thm:background-field`(i)–(iv)
 and `prop:comparison`, with the Core's single rate `δ₂`): for a connected group, `β_d ∈ (0, 1)`
 and `δ_max > 0` there are numbers `Kd` of `thm:background-field` with the rate `δ₂ ≤ δ_max` and a
@@ -73,12 +71,13 @@ block size `M_c` for which the theorem holds on the torus (`IsTorusBackgroundFie
 below that of the comparison (`MinimiserConstants.exists_isBackgroundFieldOn` with the bound
 `min(δ_max, δ_c)`) and lowers that of the comparison to it (`exists_comparesAt_δ₂_eq`). -/
 theorem exists_isTorusBackgroundField_comparesAt [ConnectedSpace G.carrier]
-    (hr : G.IsLogRadius r) {βd δMax : ℝ} (hβd : 0 < βd) (hβd' : βd < 1) (hδMax : 0 < δMax) :
+    (L : ℕ) (hr : G.IsLogRadius r) (hG : G.LieInput) {βd δMax : ℝ} (hβd : 0 < βd) (hβd' : βd < 1)
+    (hδMax : 0 < δMax) :
     ∃ (Kd : BackgroundFieldNumbers) (Mc : ℕ), Kd.δ₂ ≤ δMax ∧
       Kd.IsTorusBackgroundField hG L ((1 + βd) / 2) Mc ∧
       ∃ Q : ComparisonConstants, Q.δ₂ = Kd.δ₂ ∧
         ∀ K : MinimiserConstants G r L, Q.ComparesAt hG hr L K.eM₁ K.R₂ := by
-  obtain ⟨δc, hδc, h⟩ := exists_comparesAt_δ₂_eq (L := L) hG hr
+  obtain ⟨δc, hδc, h⟩ := exists_comparesAt_δ₂_eq L hr hG
   obtain ⟨Kd, Mc, hδ, hKd⟩ := MinimiserConstants.exists_isBackgroundFieldOn hG L hβd hβd'
     (lt_min hδMax hδc)
   exact ⟨Kd, Mc, hδ.trans (min_le_left _ _), hKd,

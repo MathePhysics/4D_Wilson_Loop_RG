@@ -143,12 +143,11 @@ end RetainedVariational
 namespace WilsonLoop
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ}
-  {hr : G.IsLogRadius r} (hG : G.LieInput) {L : ℕ}
+  {hr : G.IsLogRadius r} {hG : G.LieInput} {L : ℕ}
 
 variable {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R] {D : DomainSeq S e he R}
   {W : Finset (Site S.size)} {V : GField G S.size} {Q : ComparisonConstants} {ε δ : ℝ}
 
-variable {hG} in
 /-- **The conclusions of `prop:comparison` at a smaller rate** (`IsSupportedComparisonOn.withδ₂`;
 the class, the radius and the constants of the regularity do not change). -/
 theorem IsRestrictionComparison.withδ₂ (h : IsRestrictionComparison hG hr D W V Q ε)
@@ -156,7 +155,6 @@ theorem IsRestrictionComparison.withδ₂ (h : IsRestrictionComparison hG hr D W
   let ⟨hmin, hreg, Ω, φ, w, h⟩ := h
   ⟨hmin, hreg, Ω, φ, w, h.withδ₂ hδ hδ₂⟩
 
-variable {hG} in
 /-- **`prop:comparison` in all its settings at a smaller rate**: the settings read the cutoff `a₀`
 and the threshold `ε_max` only (`IsComparisonSetting.of_constants`). -/
 theorem ComparisonConstants.Compares.withδ₂ {e' : ℕ} {he' : e' ≤ S.mT} {R' : ℕ} [NeZero R']
@@ -167,7 +165,7 @@ theorem ComparisonConstants.Compares.withδ₂ {e' : ℕ} {he' : e' ≤ S.mT} {R
 
 namespace ComparisonConstants.ComparesAt
 
-variable {hG} {m₁ R₂ : ℕ}
+variable {m₁ R₂ : ℕ}
 
 /-- **`prop:comparison` at a smaller rate** (`Compares.withδ₂`). -/
 theorem withδ₂ (h : Q.ComparesAt hG hr L m₁ R₂) (hδ : 0 < δ) (hδ₂ : δ ≤ Q.δ₂) :
@@ -182,7 +180,8 @@ end ComparisonConstants.ComparesAt
 proposition holds at the block size `M₁` and the width `R₂` of all numbers `K` of `thm:minimiser`
 at once.  They are those at the floors of `K` (`hasRestrictionComparison_of_minimiserFloors_le`),
 which do not depend on `K`. -/
-theorem exists_comparesAt_minimiserConstants [ConnectedSpace G.carrier] (hr : G.IsLogRadius r) :
+theorem exists_comparesAt_minimiserConstants [ConnectedSpace G.carrier] (L : ℕ)
+    (hr : G.IsLogRadius r) (hG : G.LieInput) :
     ∃ Q : ComparisonConstants, ∀ K : MinimiserConstants G r L,
       Q.ComparesAt hG hr L K.eM₁ K.R₂ := by
   by_cases hL : 1 < L
@@ -195,10 +194,11 @@ theorem exists_comparesAt_minimiserConstants [ConnectedSpace G.carrier] (hr : G.
 `Q` with the rate `δ` at which the proposition holds at the block size `M₁` and the width `R₂` of
 all numbers `K` of `thm:minimiser` (`exists_comparesAt_minimiserConstants`,
 `ComparesAt.withδ₂`). -/
-theorem exists_comparesAt_δ₂_eq [ConnectedSpace G.carrier] (hr : G.IsLogRadius r) :
+theorem exists_comparesAt_δ₂_eq [ConnectedSpace G.carrier] (L : ℕ) (hr : G.IsLogRadius r)
+    (hG : G.LieInput) :
     ∃ δc > (0 : ℝ), ∀ δ, 0 < δ → δ ≤ δc → ∃ Q : ComparisonConstants, Q.δ₂ = δ ∧
       ∀ K : MinimiserConstants G r L, Q.ComparesAt hG hr L K.eM₁ K.R₂ := by
-  obtain ⟨Q, hQ⟩ := exists_comparesAt_minimiserConstants (L := L) hG hr
+  obtain ⟨Q, hQ⟩ := exists_comparesAt_minimiserConstants L hr hG
   exact ⟨Q.δ₂, Q.δ₂_pos, fun δ hδ hδ₂ ↦ ⟨Q.withδ₂ δ hδ, rfl, fun K ↦ (hQ K).withδ₂ hδ hδ₂⟩⟩
 
 end WilsonLoop

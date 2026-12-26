@@ -77,6 +77,8 @@ conjunction `OldTestsConstants.Holds`, the numbers of the lemma
   inequality holds at all small numbers, whatever the rate (`∀ᶠ O in atSmall, …`);
   `OldTestsConstants.eventually_atBot_of_atSmall`, `exists_δ₂_eq_of_atSmall`: such statements
   with a bound on the rate, at all small numbers of the order and at numbers with a given rate.
+* `CoreLean.WilsonLoop.OldTestsConstants.tendsto_c₈_atSmall`, `tendsto_C₁₂_atSmall`,
+  `tendsto_atSmall_iff`: the filter of small numbers through `c₈` and `C₁₂`.
 
 ## Implementation notes
 
@@ -325,6 +327,21 @@ lemma: it is that of `thm:background-field`.  A statement at all small numbers w
 def atSmall : Filter OldTestsConstants :=
   Filter.comap c₈ (𝓝[>] 0) ⊓ Filter.comap C₁₂ Filter.atTop
 
+/-- At small numbers `c₈` tends to `0` from above. -/
+theorem tendsto_c₈_atSmall : Filter.Tendsto c₈ atSmall (𝓝[>] 0) :=
+  Filter.tendsto_comap.mono_left inf_le_left
+
+/-- At small numbers `C₁₂` tends to infinity. -/
+theorem tendsto_C₁₂_atSmall : Filter.Tendsto C₁₂ atSmall Filter.atTop :=
+  Filter.tendsto_comap.mono_left inf_le_right
+
+/-- **A map tends to the small numbers** if and only if `c₈` tends to `0` from above and `C₁₂` to
+infinity along it. -/
+theorem tendsto_atSmall_iff {α : Type*} {l : Filter α} {f : α → OldTestsConstants} :
+    Filter.Tendsto f l atSmall ↔
+      Filter.Tendsto (c₈ ∘ f) l (𝓝[>] 0) ∧ Filter.Tendsto (C₁₂ ∘ f) l Filter.atTop := by
+  simp [atSmall, Filter.tendsto_inf, Filter.tendsto_comap_iff]
+
 /-- **"`c₈` is taken so small that `a c₈ ≤ b`"**, for `b > 0`: this holds at all small numbers.
 With `eventually_le_C₁₂` it is how the numbers of the lemma are chosen: each of the finitely many
 inequalities which are used holds at all small numbers, and they are combined by
@@ -332,28 +349,25 @@ inequalities which are used holds at all small numbers, and they are combined by
 theorem eventually_mul_c₈_le (a : ℝ) {b : ℝ} (hb : 0 < b) :
     ∀ᶠ O : OldTestsConstants in atSmall, a * O.c₈ ≤ b := by
   have ha : 0 < |a| + 1 := by positivity
-  have h : ∀ᶠ c in 𝓝[>] (0 : ℝ), 0 < c ∧ c ≤ b / (|a| + 1) :=
-    (eventually_mem_nhdsWithin (s := Set.Ioi 0) (a := 0)).and
-      (eventually_nhdsWithin_of_eventually_nhds (eventually_le_nhds (div_pos hb ha)))
-  filter_upwards [Filter.mem_inf_of_left (Filter.preimage_mem_comap h)] with O hO
-  obtain ⟨hO₀, hO⟩ := hO
-  have h := (le_div_iff₀' ha).1 hO
-  nlinarith [le_abs_self a]
+  filter_upwards [tendsto_c₈_atSmall.eventually (eventually_nhdsWithin_of_eventually_nhds
+    (eventually_le_nhds (div_pos hb ha)))] with O hO
+  have := (le_div_iff₀' ha).1 hO
+  nlinarith [le_abs_self a, O.c₈_pos]
 
 /-- **"`C₁₂` is taken so large that `c ≤ C₁₂`"**: this holds at all small numbers. -/
 theorem eventually_le_C₁₂ (c : ℝ) : ∀ᶠ O : OldTestsConstants in atSmall, c ≤ O.C₁₂ :=
-  Filter.mem_inf_of_right (Filter.preimage_mem_comap (Filter.eventually_ge_atTop c))
+  tendsto_C₁₂_atSmall.eventually (Filter.eventually_ge_atTop c)
 
 /-- **All small numbers in the order of the numbers are small numbers**: they have a small `c₈`
 and a large `C₁₂` (and a small rate). -/
 theorem atBot_le_atSmall : atBot ≤ atSmall := by
-  refine le_inf (Filter.tendsto_iff_comap.1 ?_) (Filter.tendsto_iff_comap.1 ?_)
+  refine Filter.tendsto_id'.1 (tendsto_atSmall_iff.2 ⟨?_, ?_⟩)
   · refine tendsto_nhdsWithin_iff.2 ⟨?_, Filter.Eventually.of_forall fun O ↦ O.c₈_pos⟩
     refine Metric.tendsto_nhds.2 fun ε hε ↦ ?_
     filter_upwards [eventually_le_atBot
       { (default : OldTestsConstants) with c₈ := ε / 2, c₈_pos := half_pos hε }] with O hO
     have h₁ : O.c₈ ≤ ε / 2 := hO.1
-    rw [Real.dist_0_eq_abs, abs_of_pos O.c₈_pos]
+    rw [Function.comp_apply, id, Real.dist_0_eq_abs, abs_of_pos O.c₈_pos]
     linarith
   · refine Filter.tendsto_atTop.2 fun c ↦ ?_
     filter_upwards [eventually_le_atBot
@@ -368,8 +382,7 @@ instance : atSmall.NeBot :=
 small if `c₈` and `C₁₂` are. -/
 theorem tendsto_withδ₂_atSmall {δ : ℝ} (hδ : 0 < δ) :
     Filter.Tendsto (fun O : OldTestsConstants ↦ O.withδ₂ δ hδ) atSmall atSmall :=
-  Filter.tendsto_inf.2 ⟨Filter.tendsto_comap_iff.2 (Filter.tendsto_comap.mono_left inf_le_left),
-    Filter.tendsto_comap_iff.2 (Filter.tendsto_comap.mono_left inf_le_right)⟩
+  tendsto_atSmall_iff.2 ⟨tendsto_c₈_atSmall, tendsto_C₁₂_atSmall⟩
 
 /-- The rate `δ₂` is at most a given positive number at all small numbers in the order of the
 numbers. -/
