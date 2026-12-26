@@ -20,9 +20,9 @@ public import CoreLean.WilsonLoop.Core.TowerAverageSymbol
 
 * `isDecimatedBondLocalStencil_bareLevelLayerAverage` gives one stencil for the
   average on all sufficiently large tori of the chain.
-* `exists_isBlochVertexFamilyAlong_smul_bareLevelLayerAverage`: `L^{2j} Q` is a Bloch vertex family
+* `exists_isBlochFibreFamilyAlong_smul_bareLevelLayerAverage`: `L^{2j} Q` is a Bloch vertex family
   in the field on the fine lattice, with a given symbol of the composite of the steps at `0`;
-  `exists_isBlochVertexFamilyAlong_bareLevelLayerAverage`: so is `Q`.
+  `exists_isBlochFibreFamilyAlong_bareLevelLayerAverage`: so is `Q`.
 
 ## Implementation notes
 
@@ -191,7 +191,7 @@ theorem hasFibreSymbol_smul_levelLayerAverageAt_one {n j : ℕ} (hj : j ≤ n)
 `def:operators`(i), Supplement `S-eq:vertex-symbols`), for a given continuous periodic symbol `g` of
 the composite of the steps, which is the symbol at `0`.  For fixed step and level one reference
 torus works for every sufficiently large torus in the chain. -/
-theorem exists_isBlochVertexFamilyAlong_smul_bareLevelLayerAverage (hj : j ≤ n)
+theorem exists_isBlochFibreFamilyAlong_smul_bareLevelLayerAverage (hj : j ≤ n)
     {g : EuclideanSpace ℝ (Fin 4) → (Fin 4 × (Fin 4 → Fin (L ^ (n + 1))) → 𝔤ᶜ) →ₗ[ℂ]
       (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))) → 𝔤ᶜ)}
     (hg : HasFibreSymbol atTop (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
@@ -200,7 +200,7 @@ theorem exists_isBlochVertexFamilyAlong_smul_bareLevelLayerAverage (hj : j ≤ n
         (cellForm (Fin 4 × Site (P.levelSize n m j))) (seqComp (P.chainLevelStep n m 1) j)) g)
     (hc : Continuous g) (hp : MomentumPeriodic g) :
     ∃ s : BlochVertexSymbols _ 𝔤ᶜ _ 𝔤ᶜ _ 𝔤ᶜ, s.f₀ = g ∧
-      IsBlochVertexFamilyAlong atTop (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
+      IsBlochFibreFamilyAlong atTop (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
         (fun m ↦ P.levelBondChart n m j hj) (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
         (fun m ↦ cellForm (Fin 4 × Site (P.levelSize n m 0)))
         (fun m ↦ cellForm (Fin 4 × Site (P.levelFineSize n m j)))
@@ -213,7 +213,7 @@ theorem exists_isBlochVertexFamilyAlong_smul_bareLevelLayerAverage (hj : j ≤ n
   have hlarge := hK.eventually_gt_atTop (2 * (7 * ((L - 1) / 2) + 2))
   obtain ⟨m', hm', hR⟩ := (hlarge.and (hK.eventually_gt_atTop
     (2 * (radL ((L - 1) / 2) j (L ^ (n + 1 - j)) + L ^ (n + 1))))).exists
-  refine P.exists_isBlochVertexFamilyAlong_bareMapFamily_of_reference (m' := m')
+  refine P.exists_isBlochFibreFamilyAlong_bareMapFamily_of_reference (m' := m')
     (hlarge.mono fun m hm ↦ ?_) (fun m ↦ ?_) (P.hasFibreSymbol_smul_levelLayerAverageAt_one hj hg)
       hc hp
   · simp only [bareMapFamily_smul]
@@ -224,10 +224,10 @@ theorem exists_isBlochVertexFamilyAlong_smul_bareLevelLayerAverage (hj : j ≤ n
 
 /-- **The Bloch vertex family of the average of the old sequence** (Core
 `def:operators`(i), Supplement `S-eq:vertex-symbols`), in the original units: `L^{-2j}` times that
-of `exists_isBlochVertexFamilyAlong_smul_bareLevelLayerAverage`. -/
-theorem exists_isBlochVertexFamilyAlong_bareLevelLayerAverage (n j : ℕ) (hj : j ≤ n) :
+of `exists_isBlochFibreFamilyAlong_smul_bareLevelLayerAverage`. -/
+theorem exists_isBlochFibreFamilyAlong_bareLevelLayerAverage (n j : ℕ) (hj : j ≤ n) :
     ∃ s : BlochVertexSymbols _ 𝔤ᶜ _ 𝔤ᶜ _ 𝔤ᶜ,
-      IsBlochVertexFamilyAlong atTop (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
+      IsBlochFibreFamilyAlong atTop (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
         (fun m ↦ P.levelBondChart n m j hj) (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
         (fun m ↦ cellForm (Fin 4 × Site (P.levelSize n m 0)))
         (fun m ↦ cellForm (Fin 4 × Site (P.levelFineSize n m j)))
@@ -237,7 +237,7 @@ theorem exists_isBlochVertexFamilyAlong_bareLevelLayerAverage (n j : ℕ) (hj : 
         (fun m _ ↦ bareMapFamily h𝔤 (P.levelLayerAverageAt n m j hj)) s := by
   obtain ⟨_, hg, hc, hp, -⟩ :=
     P.exists_hasFibreSymbol_seqComp_chainLevelStep_one n j (hj.trans n.le_succ)
-  obtain ⟨_, -, h⟩ := P.exists_isBlochVertexFamilyAlong_smul_bareLevelLayerAverage hj hg hc hp
+  obtain ⟨_, -, h⟩ := P.exists_isBlochFibreFamilyAlong_smul_bareLevelLayerAverage hj hg hc hp
   have h' := h.const_smul ((L : ℝ) ^ (2 * j))⁻¹
   simp only [bareMapFamily_smul, Pi.smul_apply, inv_smul_smul₀ (P.L_pow_pos _).ne'] at h'
   exact ⟨_, h'⟩

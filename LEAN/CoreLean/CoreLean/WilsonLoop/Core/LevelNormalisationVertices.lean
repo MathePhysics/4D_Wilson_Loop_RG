@@ -65,7 +65,7 @@ Bloch waves of the top lattice.
 * `ZeroCouplingSetting.exists_blochVertexSymbols_bareLevelStarProjAt` gives the fibre symbol of
   `C(1)` and the vertex symbols of `z ↦ C(e^{iz})` along the chain of tori.
 * `ZeroCouplingSetting.eventually_exists_isBlochVertexFamilyAlong_bareLevelStarProjAt`: the bare
-  map `z ↦ C(e^{iz})` is a Bloch vertex family (`isBlochVertexFamilyAlong_bareMapFamily`); so is
+  map `z ↦ C(e^{iz})` is a Bloch vertex family (`isBlochVertexFamilyOn_bareMapFamily`); so is
   `z ↦ M_Δ(e^{iz})` (`eventually_isLevelBlochForm_unitForm`, in
   `CoreLean.WilsonLoop.Core.LevelFormBlochFamilies`).
 * `ZeroCouplingSetting.eventually_exists_hasBlochVertexSymbolsAlong_bareLevelGamma`: the vertices
@@ -369,7 +369,7 @@ the translations complexify (`RealForm.isComplexification_translation`,
 `isComplexification_starRep`, `isComplexification_bondTranslationRep`), and the covariance, the
 smoothness and the symbols are `levelStarProjAt_translate`,
 `contDiffAt_bareLevelStarProjAt` and `exists_blochVertexSymbols_bareLevelStarProjAt`;
-the assembly is `isBlochVertexFamilyAlong_bareMapFamily`, shared with the forms of the step. -/
+the assembly is `isBlochVertexFamilyOn_bareMapFamily`, shared with the forms of the step. -/
 theorem eventually_exists_isBlochVertexFamilyAlong_bareLevelStarProjAt [ConnectedSpace G.carrier] :
     ∀ᶠ P in regime G L, ∀ n : ℕ, ∀ j : Fin (n + 1), ∃ s : BlochVertexSymbols _ 𝔤ᶜ _ 𝔤ᶜ _ 𝔤ᶜ,
       IsBlochVertexFamilyAlong atTop (fun m ↦ P.levelStarChart n m j j.is_le)
@@ -385,7 +385,7 @@ theorem eventually_exists_isBlochVertexFamilyAlong_bareLevelStarProjAt [Connecte
         s := by
   filter_upwards [exists_blochVertexSymbols_bareLevelStarProjAt] with P hs n j
   obtain ⟨s, h₀, h⟩ := hs n j
-  exact ⟨s, P.isBlochVertexFamilyAlong_bareMapFamily
+  exact ⟨s, P.isBlochVertexFamilyOn_bareMapFamily
     (fun m ↦ (P.levelSets n m j j.is_le).isComplexification_starRep
       (P.isTranslationInvariant_levelSets n m j j.is_le) (P.levelTranslationHom n m j) _)
     (fun m ↦ isComplexification_bondTranslationRep (P.levelFineSiteHom n m j) _)

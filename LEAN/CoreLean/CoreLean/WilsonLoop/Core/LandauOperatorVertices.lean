@@ -18,8 +18,8 @@ operators `RealForm.constraintLaplacian`, `RealForm.landauProjection` and `RealF
 of the symbols of the four maps (`BlochVertexSymbols.constraintLaplacian_f₀`, …).
 
 The inverses are taken where `Δ'_𝖺` and `PG'²Pᵀ` are invertible at the zero field on the large tori,
-and where the same operators of the symbols are invertible at `p' ≢ 0`.  In a setting of the Landau
-operators they are (`RealForm.IsLandauGaugeSetting.isUnit_constraintLaplacian`,
+and where the same operators of the symbols are invertible on the reading `R {0}`.  In a setting of
+the Landau operators they are (`RealForm.IsLandauGaugeSetting.isUnit_constraintLaplacian`,
 `RealForm.IsLandauGaugeSetting.isUnit_averageInverseSq`).
 
 ## Main definitions
@@ -30,12 +30,12 @@ operators they are (`RealForm.IsLandauGaugeSetting.isUnit_constraintLaplacian`,
 
 ## Main statements
 
-* `IsBlochVertexFamilyAlong.one_sub`, `IsBlochVertexFamilyAlong.ringInverse_of_isUnit`: the rules
+* `IsBlochVertexFamilyOn.one_sub`, `IsBlochVertexFamilyOn.ringInverse_of_isUnit`: the rules
   for `1 - A` and for the inverse with the inverse symbol at `0`.
-* `IsBlochVertexFamilyAlong.constraintLaplacian`,
-  `IsBlochVertexFamilyAlong.ringInverse_constraintLaplacian`,
-  `IsBlochVertexFamilyAlong.averageInverseSq`, `IsBlochVertexFamilyAlong.landauProjection`,
-  `IsBlochVertexFamilyAlong.landauOperator`: **the families of `Δ'_𝖺`, `G'`, `PG'²Pᵀ`, `R` and
+* `IsBlochVertexFamilyOn.constraintLaplacian`,
+  `IsBlochVertexFamilyOn.ringInverse_constraintLaplacian`,
+  `IsBlochVertexFamilyOn.averageInverseSq`, `IsBlochVertexFamilyOn.landauProjection`,
+  `IsBlochVertexFamilyOn.landauOperator`: **the families of `Δ'_𝖺`, `G'`, `PG'²Pᵀ`, `R` and
   `Δ_𝖺`**.
 
 ## References
@@ -56,7 +56,7 @@ attribute [local instance] AddAction.prodSnd
 /-! ### The identity minus a family, and the inverse with the inverse symbol -/
 
 /-- **The symbols of the inverse of a family of operators**, with the inverse symbol at `0`
-(`IsBlochVertexFamilyAlong.ringInverse_of_isUnit`). -/
+(`IsBlochVertexFamilyOn.ringInverse_of_isUnit`). -/
 def BlochVertexSymbols.ringInverse {D Dz V' Z' : Type*} [AddCommGroup V'] [Module ℂ V']
     [AddCommGroup Z'] [Module ℂ Z'] (s : BlochVertexSymbols Dz Z' D V' D V') :
     BlochVertexSymbols Dz Z' D V' D V' :=
@@ -79,16 +79,18 @@ variable {D Dz V' Z' : Type*} [AddCommGroup V'] [Module ℂ V'] [AddCommGroup Z'
   {c : ∀ a, FundamentalChart (Site (K a)) D (Y a)}
   {cz : ∀ a, FundamentalChart (Site (K a)) Dz (Yz a)}
   {e : ∀ a, RealForm (V a) (Y a → V')} {ez : ∀ a, RealForm (Z a) (Yz a → Z')}
+  {R : Finset ℤ → Set (EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4))}
+  {L : ∀ a, Site (K a) → Site (K a) → Prop}
   {ζ : ∀ a, Representation ℝ (Multiplicative (Site (K a))) (Z a)}
   {ρ : ∀ a, Representation ℝ (Multiplicative (Site (K a))) (V a)}
   {A : ∀ a, Site (K a) → Z a → V a →L[ℝ] V a} {s : BlochVertexSymbols Dz Z' D V' D V'}
 
-namespace IsBlochVertexFamilyAlong
+namespace IsBlochVertexFamilyOn
 
 /-- **The rule for `1` minus a family of operators** (`IsBlochVertexFamilyOn.const_sub`): if `A`
 is a Bloch vertex family with the symbols `s`, then `z ↦ 1 - A(z)` has the symbols `const 1 - s`. -/
-theorem one_sub (h : IsBlochVertexFamilyAlong l c c cz e e ez ζ ρ ρ A s) :
-    IsBlochVertexFamilyAlong l c c cz e e ez ζ ρ ρ (fun a q z ↦ 1 - A a q z)
+theorem one_sub (h : IsBlochVertexFamilyOn R L l c c cz e e ez ζ ρ ρ A s) :
+    IsBlochVertexFamilyOn R L l c c cz e e ez ζ ρ ρ (fun a q z ↦ 1 - A a q z)
       (BlochVertexSymbols.const (fun _ ↦ 1) - s) :=
   h.const_sub (C := fun _ _ ↦ 1) (fun a _ ↦ by
       simpa only [ContinuousLinearMap.toLinearMap_one, Module.End.one_eq_id] using
@@ -100,20 +102,20 @@ variable [FiniteDimensional ℂ V'] [Finite D] [∀ a, FiniteDimensional ℝ (V 
 
 /-- **The rule for inverses, with the inverse symbol at `0`** (Supplement `S-sec:symbols`,
 "Symbols": "inverses ... are taken fibrewise"): if `A` is a Bloch vertex family of operators with
-the symbols `s`, eventually invertible at `0`, and `s.f₀(p')` is invertible at `p' ≢ 0`, then
-`z ↦ A(z)⁻¹` is a Bloch vertex family with the symbols `s.ringInverse`
+the symbols `s`, eventually invertible at `0`, and `s.f₀(p')` is invertible on the reading `R {0}`,
+then `z ↦ A(z)⁻¹` is a Bloch vertex family with the symbols `s.ringInverse`
 (`IsVertexFamilyAlong.ringInverse_of_isUnit` for the fields of a finer lattice). -/
-theorem ringInverse_of_isUnit (h : IsBlochVertexFamilyAlong l c c cz e e ez ζ ρ ρ A s)
-    (hA₀ : ∀ᶠ a in l, ∀ q, IsUnit (A a q 0)) (hs : ∀ p, 0 < momentumDist p → IsUnit (s.f₀ p)) :
-    IsBlochVertexFamilyAlong l c c cz e e ez ζ ρ ρ (fun a q z ↦ Ring.inverse (A a q z))
+theorem ringInverse_of_isUnit (hR : IsShiftReading K R L)
+    (h : IsBlochVertexFamilyOn R L l c c cz e e ez ζ ρ ρ A s)
+    (hA₀ : ∀ᶠ a in l, ∀ q, IsUnit (A a q 0)) (hs : ∀ x ∈ R {0}, IsUnit (s.f₀ x.1)) :
+    IsBlochVertexFamilyOn R L l c c cz e e ez ζ ρ ρ (fun a q z ↦ Ring.inverse (A a q z))
       s.ringInverse := by
   have hg₀ :=
-    IsCovariantFamilyAlong.isTorusSymbolAlong_blochFibre_extend_ringInverse_zero
-      h.toIsCovariantFamilyAlong hA₀ hs
+    h.toIsCovariantFamilyOn.isTorusSymbolOn_blochFibre_extend_ringInverse_zero hA₀ hs
   simp only [ContinuousLinearMap.ringInverse_eq_inverse, ← RealForm.extendHom_self] at hg₀ ⊢
-  exact h.inverse (hA₀.mono fun _ h q ↦ (h q).isInvertible) hg₀
+  exact h.inverse hR (hA₀.mono fun _ h q ↦ (h q).isInvertible) hg₀
 
-end IsBlochVertexFamilyAlong
+end IsBlochVertexFamilyOn
 
 end Operators
 
@@ -139,7 +141,7 @@ variable (eY : RealForm F₀ VY) (eX : RealForm E₀ VX) (eYb : RealForm Fb₀ V
   (sP : BlochVertexSymbols Dz Z' DY VY DYb VYb) (r : ℝ) (p : EuclideanSpace ℝ (Fin 4))
 
 /-- **The symbols of `Δ'_𝖺 = DᵀD + a PᵀP`** (Core `def:operators`(ii)) from those of `D` and `P`
-(`IsBlochVertexFamilyAlong.constraintLaplacian`). -/
+(`IsBlochVertexFamilyOn.constraintLaplacian`). -/
 def constraintLaplacian : BlochVertexSymbols Dz Z' DY VY DY VY :=
   (sD.adjoint eZ eY eX).comp sD + (r : ℂ) • (sP.adjoint eZ eY eYb).comp sP
 
@@ -152,7 +154,7 @@ theorem constraintLaplacian_f₀ :
   rfl
 
 /-- **The symbols of `P A⁻¹A⁻¹ Pᵀ`** (Core `def:operators`(iii)) from those of `A` and `P`
-(`IsBlochVertexFamilyAlong.averageInverseSq`). -/
+(`IsBlochVertexFamilyOn.averageInverseSq`). -/
 def averageInverseSq : BlochVertexSymbols Dz Z' DYb VYb DYb VYb :=
   sP.comp (sA.ringInverse.comp (sA.ringInverse.comp (sP.adjoint eZ eY eYb)))
 
@@ -164,7 +166,7 @@ theorem averageInverseSq_f₀ :
   rfl
 
 /-- **The symbols of `R = 1 - G'Pᵀ(PG'²Pᵀ)⁻¹PG'`**, `G' = Δ'_𝖺⁻¹` (Core `def:operators`(iii)),
-from those of `D` and `P` (`IsBlochVertexFamilyAlong.landauProjection`). -/
+from those of `D` and `P` (`IsBlochVertexFamilyOn.landauProjection`). -/
 def landauProjection : BlochVertexSymbols Dz Z' DY VY DY VY :=
   const (fun _ ↦ 1) -
     (constraintLaplacian eZ eY eX eYb sD sP r).ringInverse.comp ((sP.adjoint eZ eY eYb).comp
@@ -189,7 +191,7 @@ variable (eX : RealForm E₀ VX) (eY : RealForm F₀ VY) (eYb : RealForm Fb₀ V
   (r b : ℝ)
 
 /-- **The symbols of `Δ_𝖺 = h + D R Dᵀ + b QᵀQ`** (Core `def:operators`(iv)) from those of `h`,
-`D`, `Q` and `P` (`IsBlochVertexFamilyAlong.landauOperator`). -/
+`D`, `Q` and `P` (`IsBlochVertexFamilyOn.landauOperator`). -/
 def landauOperator : BlochVertexSymbols Dz Z' DX VX DX VX :=
   sh + sD.comp ((landauProjection eZ eY eX eYb sD sP r).comp (sD.adjoint eZ eY eX)) +
     (b : ℂ) • (sQ.adjoint eZ eX eQ).comp sQ
@@ -209,7 +211,7 @@ end BlochVertexSymbols
 
 /-! ### The families of the Landau operators -/
 
-namespace IsBlochVertexFamilyAlong
+namespace IsBlochVertexFamilyOn
 
 variable {DX DY DYb DQ Dz E₀ F₀ Fb₀ Q₀ Z₀ VX VY VYb VQ Z' : Type*}
   [Fintype DX] [Fintype DY] [Fintype DYb] [Fintype DQ]
@@ -234,6 +236,8 @@ variable {DX DY DYb DQ Dz E₀ F₀ Fb₀ Q₀ Z₀ VX VY VYb VQ Z' : Type*}
   {cz : ∀ a, FundamentalChart (Site (K a)) Dz (Yz a)}
   {eZ : RealForm Z₀ Z'} {eX : RealForm E₀ VX} {eY : RealForm F₀ VY} {eYb : RealForm Fb₀ VYb}
   {eQ : RealForm Q₀ VQ}
+  {R : Finset ℤ → Set (EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4))}
+  {L : ∀ a, Site (K a) → Site (K a) → Prop}
   {ζ : ∀ a, Representation ℝ (Multiplicative (Site (K a))) (Yz a → Z₀)}
   {ρX : ∀ a, Representation ℝ (Multiplicative (Site (K a))) (PiLp 2 fun _ : X a ↦ E₀)}
   {ρY : ∀ a, Representation ℝ (Multiplicative (Site (K a))) (PiLp 2 fun _ : Y a ↦ F₀)}
@@ -254,14 +258,14 @@ open scoped LinearMap.ModuleTopology
 
 /-- **The family of `Δ'_𝖺 = DᵀD + a PᵀP`** (Core `def:operators`(ii), Supplement `S-sec:symbols`)
 from those of `D` and `P`. -/
-theorem constraintLaplacian
-    (hD : IsBlochVertexFamilyAlong l cY cX cz (fun a ↦ RealForm.piLp (fun _ : Y a ↦ eY) 2)
+theorem constraintLaplacian (hR : IsShiftReading K R L)
+    (hD : IsBlochVertexFamilyOn R L l cY cX cz (fun a ↦ RealForm.piLp (fun _ : Y a ↦ eY) 2)
       (fun a ↦ RealForm.piLp (fun _ : X a ↦ eX) 2) (fun a ↦ RealForm.pi fun _ : Yz a ↦ eZ) ζ ρY ρX
       (fun a q z ↦ (D a q z).toContinuousLinearMap) sD)
-    (hP : IsBlochVertexFamilyAlong l cY cYb cz (fun a ↦ RealForm.piLp (fun _ : Y a ↦ eY) 2)
+    (hP : IsBlochVertexFamilyOn R L l cY cYb cz (fun a ↦ RealForm.piLp (fun _ : Y a ↦ eY) 2)
       (fun a ↦ RealForm.piLp (fun _ : Yb a ↦ eYb) 2) (fun a ↦ RealForm.pi fun _ : Yz a ↦ eZ) ζ ρY
       ρYb (fun a q z ↦ (P a q z).toContinuousLinearMap) sP) (r : ℝ) :
-    IsBlochVertexFamilyAlong l cY cY cz (fun a ↦ RealForm.piLp (fun _ : Y a ↦ eY) 2)
+    IsBlochVertexFamilyOn R L l cY cY cz (fun a ↦ RealForm.piLp (fun _ : Y a ↦ eY) 2)
       (fun a ↦ RealForm.piLp (fun _ : Y a ↦ eY) 2) (fun a ↦ RealForm.pi fun _ : Yz a ↦ eZ) ζ ρY ρY
       (fun a q z ↦
         LinearMap.toContinuousLinearMap (WilsonLoop.constraintLaplacian (D a q z) (P a q z) r))
@@ -271,43 +275,43 @@ theorem constraintLaplacian
   have := eYb.finiteDimensional_complex
   simp only [WilsonLoop.constraintLaplacian, map_add, map_smul, RCLike.ofReal_real_eq_id, id_eq,
     LinearMap.toContinuousLinearMap_comp, LinearMap.adjoint_toContinuousLinearMap]
-  exact (hD.adjoint.comp hD).add ((hP.adjoint.comp hP).const_smul r)
+  exact ((hD.adjoint hR).comp hR hD).add (((hP.adjoint hR).comp hR hP).const_smul r)
 
 section Inverse
 
-variable
-  (hD : IsBlochVertexFamilyAlong l cY cX cz (fun a ↦ RealForm.piLp (fun _ : Y a ↦ eY) 2)
+variable (hR : IsShiftReading K R L)
+  (hD : IsBlochVertexFamilyOn R L l cY cX cz (fun a ↦ RealForm.piLp (fun _ : Y a ↦ eY) 2)
     (fun a ↦ RealForm.piLp (fun _ : X a ↦ eX) 2) (fun a ↦ RealForm.pi fun _ : Yz a ↦ eZ) ζ ρY ρX
     (fun a q z ↦ (D a q z).toContinuousLinearMap) sD)
-  (hP : IsBlochVertexFamilyAlong l cY cYb cz (fun a ↦ RealForm.piLp (fun _ : Y a ↦ eY) 2)
+  (hP : IsBlochVertexFamilyOn R L l cY cYb cz (fun a ↦ RealForm.piLp (fun _ : Y a ↦ eY) 2)
     (fun a ↦ RealForm.piLp (fun _ : Yb a ↦ eYb) 2) (fun a ↦ RealForm.pi fun _ : Yz a ↦ eZ) ζ ρY
     ρYb (fun a q z ↦ (P a q z).toContinuousLinearMap) sP)
   (hΔ : ∀ᶠ a in l, ∀ q, IsUnit (WilsonLoop.constraintLaplacian (D a q 0) (P a q 0) r))
-  (hΔs : ∀ p, 0 < momentumDist p → IsUnit
+  (hΔs : ∀ x ∈ R {0}, IsUnit
     ((RealForm.piLp (fun _ : DY ↦ eY) 2).constraintLaplacian (RealForm.piLp (fun _ : DX ↦ eX) 2)
-      (RealForm.piLp (fun _ : DYb ↦ eYb) 2) (sD.f₀ p) (sP.f₀ p) r))
+      (RealForm.piLp (fun _ : DYb ↦ eYb) 2) (sD.f₀ x.1) (sP.f₀ x.1) r))
 
-include hD hP hΔ hΔs
+include hR hD hP hΔ hΔs
 
 /-- **The family of `G' = Δ'_𝖺⁻¹`** (Core `def:operators`(ii), Supplement `S-sec:symbols`:
 "inverses ... are taken fibrewise"), where `Δ'_𝖺` is invertible at the zero field on the large tori
-and `Δ'_𝖺` of the symbols is invertible at `p' ≢ 0`. -/
+and `Δ'_𝖺` of the symbols is invertible on the reading `R {0}`. -/
 theorem ringInverse_constraintLaplacian :
-    IsBlochVertexFamilyAlong l cY cY cz (fun a ↦ RealForm.piLp (fun _ : Y a ↦ eY) 2)
+    IsBlochVertexFamilyOn R L l cY cY cz (fun a ↦ RealForm.piLp (fun _ : Y a ↦ eY) 2)
       (fun a ↦ RealForm.piLp (fun _ : Y a ↦ eY) 2) (fun a ↦ RealForm.pi fun _ : Yz a ↦ eZ) ζ ρY ρY
       (fun a q z ↦ LinearMap.toContinuousLinearMap
         (Ring.inverse (WilsonLoop.constraintLaplacian (D a q z) (P a q z) r)))
       (BlochVertexSymbols.constraintLaplacian eZ eY eX eYb sD sP r).ringInverse := by
   have := eY.finiteDimensional_complex
   simpa only [LinearMap.toContinuousLinearMap_ringInverse] using
-    (hD.constraintLaplacian hP r).ringInverse_of_isUnit
+    (hD.constraintLaplacian hR hP r).ringInverse_of_isUnit hR
       (hΔ.mono fun a ha q ↦ (ha q).map (Module.End.toContinuousLinearMap _)) hΔs
 
 /-- **The family of `PG'²Pᵀ`** (`LinearMap.averageInverseSq` of `Δ'_𝖺`; Core `def:operators`(iii),
 Supplement `S-sec:symbols`), under the hypotheses of
-`IsBlochVertexFamilyAlong.ringInverse_constraintLaplacian`. -/
+`IsBlochVertexFamilyOn.ringInverse_constraintLaplacian`. -/
 theorem averageInverseSq :
-    IsBlochVertexFamilyAlong l cYb cYb cz (fun a ↦ RealForm.piLp (fun _ : Yb a ↦ eYb) 2)
+    IsBlochVertexFamilyOn R L l cYb cYb cz (fun a ↦ RealForm.piLp (fun _ : Yb a ↦ eYb) 2)
       (fun a ↦ RealForm.piLp (fun _ : Yb a ↦ eYb) 2) (fun a ↦ RealForm.pi fun _ : Yz a ↦ eZ) ζ
       ρYb ρYb (fun a q z ↦ LinearMap.toContinuousLinearMap (LinearMap.averageInverseSq
         (WilsonLoop.constraintLaplacian (D a q z) (P a q z) r) (P a q z)))
@@ -315,52 +319,52 @@ theorem averageInverseSq :
         (BlochVertexSymbols.constraintLaplacian eZ eY eX eYb sD sP r) sP) := by
   have := eY.finiteDimensional_complex
   have := eYb.finiteDimensional_complex
-  have hG := hD.ringInverse_constraintLaplacian hP hΔ hΔs
+  have hG := hD.ringInverse_constraintLaplacian hR hP hΔ hΔs
   simp only [LinearMap.averageInverseSq, LinearMap.toContinuousLinearMap_comp,
     LinearMap.adjoint_toContinuousLinearMap]
-  exact hP.comp (hG.comp (hG.comp hP.adjoint))
+  exact hP.comp hR (hG.comp hR (hG.comp hR (hP.adjoint hR)))
 
 variable
   (hM : ∀ᶠ a in l, ∀ q, IsUnit (LinearMap.averageInverseSq
     (WilsonLoop.constraintLaplacian (D a q 0) (P a q 0) r) (P a q 0)))
-  (hMs : ∀ p, 0 < momentumDist p → IsUnit
+  (hMs : ∀ x ∈ R {0}, IsUnit
     ((RealForm.piLp (fun _ : DY ↦ eY) 2).averageInverseSq (RealForm.piLp (fun _ : DYb ↦ eYb) 2)
       ((RealForm.piLp (fun _ : DY ↦ eY) 2).constraintLaplacian
-        (RealForm.piLp (fun _ : DX ↦ eX) 2) (RealForm.piLp (fun _ : DYb ↦ eYb) 2) (sD.f₀ p)
-        (sP.f₀ p) r) (sP.f₀ p)))
+        (RealForm.piLp (fun _ : DX ↦ eX) 2) (RealForm.piLp (fun _ : DYb ↦ eYb) 2) (sD.f₀ x.1)
+        (sP.f₀ x.1) r) (sP.f₀ x.1)))
 
 include hM hMs
 
 /-- **The family of `R = 1 - G'Pᵀ(PG'²Pᵀ)⁻¹PG'`** (Core `def:operators`(iii), Supplement
 `S-sec:symbols`: "inverses ... are taken fibrewise"), where `Δ'_𝖺` and `PG'²Pᵀ` are invertible at
-the zero field on the large tori, and those of the symbols at `p' ≢ 0`. -/
+the zero field on the large tori, and those of the symbols on the reading `R {0}`. -/
 theorem landauProjection :
-    IsBlochVertexFamilyAlong l cY cY cz (fun a ↦ RealForm.piLp (fun _ : Y a ↦ eY) 2)
+    IsBlochVertexFamilyOn R L l cY cY cz (fun a ↦ RealForm.piLp (fun _ : Y a ↦ eY) 2)
       (fun a ↦ RealForm.piLp (fun _ : Y a ↦ eY) 2) (fun a ↦ RealForm.pi fun _ : Yz a ↦ eZ) ζ ρY ρY
       (fun a q z ↦ LinearMap.toContinuousLinearMap
         (WilsonLoop.landauProjection (D a q z) (P a q z) r))
       (BlochVertexSymbols.landauProjection eZ eY eX eYb sD sP r) := by
   have := eY.finiteDimensional_complex
   have := eYb.finiteDimensional_complex
-  have hG := hD.ringInverse_constraintLaplacian hP hΔ hΔs
-  have hM' := (hD.averageInverseSq hP hΔ hΔs).ringInverse_of_isUnit
+  have hG := hD.ringInverse_constraintLaplacian hR hP hΔ hΔs
+  have hM' := (hD.averageInverseSq hR hP hΔ hΔs).ringInverse_of_isUnit hR
     (hM.mono fun a ha q ↦ (ha q).map (Module.End.toContinuousLinearMap _)) hMs
   simp only [← LinearMap.toContinuousLinearMap_ringInverse] at hM'
   simp only [WilsonLoop.landauProjection, map_sub, LinearMap.toContinuousLinearMap_comp,
     LinearMap.adjoint_toContinuousLinearMap]
-  exact (hG.comp (hP.adjoint.comp (hM'.comp (hP.comp hG)))).one_sub
+  exact (hG.comp hR ((hP.adjoint hR).comp hR (hM'.comp hR (hP.comp hR hG)))).one_sub
 
 /-- **The family of `Δ_𝖺 = h + D R Dᵀ + b QᵀQ`** (Core `def:operators`(iv), Supplement
 `S-sec:symbols`, `S-eq:vertex-symbols`) from those of `h`, `D`, `Q` and `P`, under the hypotheses of
-`IsBlochVertexFamilyAlong.landauProjection`. -/
+`IsBlochVertexFamilyOn.landauProjection`. -/
 theorem landauOperator
-    (hh : IsBlochVertexFamilyAlong l cX cX cz (fun a ↦ RealForm.piLp (fun _ : X a ↦ eX) 2)
+    (hh : IsBlochVertexFamilyOn R L l cX cX cz (fun a ↦ RealForm.piLp (fun _ : X a ↦ eX) 2)
       (fun a ↦ RealForm.piLp (fun _ : X a ↦ eX) 2) (fun a ↦ RealForm.pi fun _ : Yz a ↦ eZ) ζ ρX ρX
       (fun a q z ↦ LinearMap.toContinuousLinearMap (h a q z)) sh)
-    (hQ : IsBlochVertexFamilyAlong l cX cQ cz (fun a ↦ RealForm.piLp (fun _ : X a ↦ eX) 2)
+    (hQ : IsBlochVertexFamilyOn R L l cX cQ cz (fun a ↦ RealForm.piLp (fun _ : X a ↦ eX) 2)
       (fun a ↦ RealForm.piLp (fun _ : W a ↦ eQ) 2) (fun a ↦ RealForm.pi fun _ : Yz a ↦ eZ) ζ ρX ρQ
       (fun a q z ↦ (Q a q z).toContinuousLinearMap) sQ) (b : ℝ) :
-    IsBlochVertexFamilyAlong l cX cX cz (fun a ↦ RealForm.piLp (fun _ : X a ↦ eX) 2)
+    IsBlochVertexFamilyOn R L l cX cX cz (fun a ↦ RealForm.piLp (fun _ : X a ↦ eX) 2)
       (fun a ↦ RealForm.piLp (fun _ : X a ↦ eX) 2) (fun a ↦ RealForm.pi fun _ : Yz a ↦ eZ) ζ ρX ρX
       (fun a q z ↦ LinearMap.toContinuousLinearMap
         (WilsonLoop.landauOperator (h a q z) (D a q z) (Q a q z) (P a q z) r b))
@@ -370,11 +374,11 @@ theorem landauOperator
   have := eQ.finiteDimensional_complex
   simp only [WilsonLoop.landauOperator, map_add, map_smul, RCLike.ofReal_real_eq_id, id_eq,
     LinearMap.toContinuousLinearMap_comp, LinearMap.adjoint_toContinuousLinearMap]
-  exact (hh.add (hD.comp ((hD.landauProjection hP hΔ hΔs hM hMs).comp hD.adjoint))).add
-    ((hQ.adjoint.comp hQ).const_smul b)
+  exact (hh.add (hD.comp hR ((hD.landauProjection hR hP hΔ hΔs hM hMs).comp hR
+    (hD.adjoint hR)))).add (((hQ.adjoint hR).comp hR hQ).const_smul b)
 
 end Inverse
 
-end IsBlochVertexFamilyAlong
+end IsBlochVertexFamilyOn
 
 end CoreLean.WilsonLoop

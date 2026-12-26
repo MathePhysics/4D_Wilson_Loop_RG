@@ -36,15 +36,8 @@ difference of the hessians `𝐇` and `h`.
   units of the fine lattice.
 * `ZeroCouplingSetting.exists_hasFibreSymbol_ringInverse_levelG1InverseAt_one`: the inverse at the
   trivial field has a continuous periodic fibre symbol.
-* `ZeroCouplingSetting.eventually_exists_isBlochVertexFamilyAlong_bareLevelDA`: **the vertices of
-  `Δ_𝖺`**.
-* `ZeroCouplingSetting.eventually_exists_isBlochVertexFamilyAlong_bareLevelDeltaPi`: **the
-  vertices of the first correction by the current**, from `Core/LevelDeltaPiVertices.lean`.
-* `ZeroCouplingSetting.eventually_exists_isBlochVertexFamilyAlong_bareLevelDelta2pi`: **the
-  vertices of the second correction by the current**, from `Core/LevelDelta2Current.lean`, where
-  the vertices of `Δ^{(2)}` are sorried.
-* `ZeroCouplingSetting.eventually_exists_isBlochVertexFamilyAlong_bareLevelG1Inverse`: the vertices
-  of `G_1⁻¹`, from the three.
+* `ZeroCouplingSetting.eventually_hasFineBondBlochFibres_bareLevelG1Inverse`: **the vertices of
+  `G_1⁻¹`**, from those of the three terms.
 
 ## References
 
@@ -141,14 +134,9 @@ theorem levelG1InverseTermAt_dA (n m j : ℕ) (hj : j ≤ n) (V : Config N (P.le
     P.levelG1InverseTermAt (fun S ↦ DA S h𝔤) n m j hj V =
       LieSpace.compressL2 h𝔤 (((curryF (P.levelSize n m 0)).symm.conj
         (DeltaA (P.levelSeq n m j hj) h𝔤 (Average.InBall P.r) Average.logU V 1 Set.univ
-          (aC_ne _))).restrictScalars ℝ) := by
-  unfold levelG1InverseTermAt
-  simp only [levelUnitDataAt, levelUnitData_pair, pairData, Config.cast_cast]
-  exact (LieSpace.compressForm1L2_piF1_univ_comp h𝔤 _).trans
-    (congrArg (fun U : Config N (P.levelSize n m 0) ↦ LieSpace.compressL2 h𝔤
-      (((curryF (P.levelSize n m 0)).symm.conj (DeltaA (P.levelSeq n m j hj) h𝔤
-        (Average.InBall P.r) Average.logU U 1 Set.univ (aC_ne _))).restrictScalars ℝ))
-      (Config.cast_rfl V))
+          (aC_ne _))).restrictScalars ℝ) :=
+  (P.levelG1InverseTermAt_eq_compressForm1L2 (fun S ↦ DA S h𝔤) n m j hj V).trans
+    (P.compressForm1L2_dA_levelUnitDataAt n m j hj V)
 
 /-- **`Δ_𝖺` at the trivial field** is `a₀⁻²` times the Landau operator `levelDeltaAOne` of the chain
 in the units of the levels (Core `def:operators`(iv)). -/
@@ -202,57 +190,23 @@ theorem exists_hasFibreSymbol_ringInverse_levelG1InverseAt_one (n j : ℕ) (hj :
     P.chainScales_spacing_eq n m 0 0, RealForm.extend_smul, RealForm.extend_ringInverse]
   exact hm q
 
-/-- **The vertices of the Landau operator `Δ_𝖺`** (Core `def:operators`(ii)–(iv), Supplement
-`S-eq:vertex-symbols`), for every setting (`hasFineBondBlochFamily_bareLevelDeltaA`). -/
-theorem eventually_exists_isBlochVertexFamilyAlong_bareLevelDA
-    [ConnectedSpace G.carrier] :
-    ∀ᶠ P in regime G L, ∀ n : ℕ, ∀ j : Fin (n + 1),
-      P.HasFineBondBlochFamily n fun m ↦
-        bareMapFamily h𝔤 (P.levelG1InverseTermAt (fun S ↦ DA S h𝔤) n m j j.is_le) :=
-  .of_forall fun P n j ↦ (P.hasFineBondBlochFamily_bareLevelDeltaA n j j.is_le).congr <|
-    .of_forall fun m ↦ .of_forall fun _ ↦
-      congrArg LinearMap.toContinuousLinearMap (P.levelG1InverseTermAt_dA n m j j.is_le _).symm
-
-/-- **The vertices of the first correction `Δ'_π` by the current** (Core `def:landau-operators`(i),
-`eq:gauge-defect`; Supplement `S-prop:current-terms`(d), "Regular factors"): at the current of the
-same configuration `Δ'_π = Δ(V) - 𝒫^T Δ(V) 𝒫` (Core `thm:landau-operators`(iv)), and the Hessian and
-`𝒫` are Bloch vertex families (`eventually_hasFineBondBlochFamily_bareLevelDeltaPi`). -/
-theorem eventually_exists_isBlochVertexFamilyAlong_bareLevelDeltaPi
-    [ConnectedSpace G.carrier] :
-    ∀ᶠ P in regime G L, ∀ n : ℕ, ∀ j : Fin (n + 1),
-      P.HasFineBondBlochFamily n fun m ↦
-        bareMapFamily h𝔤 (P.levelG1InverseTermAt (fun S ↦ DeltaPi S h𝔤) n m j j.is_le) := by
-  filter_upwards [eventually_hasFineBondBlochFamily_bareLevelDeltaPi] with P h n j
-  exact (h n j j.is_le).congr <| .of_forall fun m ↦ .of_forall fun _ ↦
-    congrArg LinearMap.toContinuousLinearMap
-      (P.levelG1InverseTermAt_eq_compressForm1L2 (fun S ↦ DeltaPi S h𝔤) n m j j.is_le _).symm
-
-/-- **The vertices of the second correction `Δ^{(2)}_π` by the current** (Core
-`def:landau-operators`(ii)–(iii); Supplement `S-prop:current-terms`(d), "Regular factors"): it is
-`𝒫ᵀ Δ^{(2)} 𝒫`, with the correction `Δ^{(2)}(V, J(V))` at the current of the same configuration
-(`eventually_hasFineBondBlochFamily_bareLevelDelta2pi`). -/
-theorem eventually_exists_isBlochVertexFamilyAlong_bareLevelDelta2pi
-    [ConnectedSpace G.carrier] :
-    ∀ᶠ P in regime G L, ∀ n : ℕ, ∀ j : Fin (n + 1),
-      P.HasFineBondBlochFamily n fun m ↦
-        bareMapFamily h𝔤 (P.levelG1InverseTermAt (fun S ↦ Delta2pi S h𝔤) n m j j.is_le) := by
-  filter_upwards [eventually_hasFineBondBlochFamily_bareLevelDelta2pi] with P h n j
-  exact (h n j j.is_le).congr <| .of_forall fun m ↦ .of_forall fun _ ↦
-    congrArg LinearMap.toContinuousLinearMap
-      (P.levelG1InverseTermAt_eq_compressForm1L2 (fun S ↦ Delta2pi S h𝔤) n m j j.is_le _).symm
-
 /-- **The vertices of `G_1⁻¹ = Δ_𝖺 - Δ'_π - Δ^{(2)}_π`** (Core `def:landau-operators`(iv),
-Supplement `S-eq:vertex-symbols`) are the differences of those of the three terms, at the same
-field. -/
-theorem eventually_exists_isBlochVertexFamilyAlong_bareLevelG1Inverse
-    [ConnectedSpace G.carrier] :
-    ∀ᶠ P in regime G L, ∀ n : ℕ, ∀ j : Fin (n + 1),
-      P.HasFineBondBlochFamily n fun m ↦
-        bareMapFamily h𝔤 (P.levelG1InverseAt n m j j.is_le) := by
-  filter_upwards [eventually_exists_isBlochVertexFamilyAlong_bareLevelDA,
-    eventually_exists_isBlochVertexFamilyAlong_bareLevelDeltaPi,
-    eventually_exists_isBlochVertexFamilyAlong_bareLevelDelta2pi] with P hA hB hC n j
-  exact (((hA n j).sub (hB n j)).sub (hC n j)).congr <| .of_forall fun m ↦ .of_forall fun z ↦ by
-    simp only [bareMapFamily, levelG1InverseAt_eq_sub, map_sub]
+Supplement `S-eq:vertex-symbols`, `S-prop:current-terms`(d)), with symbols at every pair of labels:
+they are the differences of those of the three terms, at the same field
+(`hasFineBondBlochFibres_bareLevelDeltaA`, `eventually_hasFineBondBlochFibres_bareLevelDeltaPi`,
+`eventually_hasFineBondBlochFibres_bareLevelDelta2pi`). -/
+theorem eventually_hasFineBondBlochFibres_bareLevelG1Inverse [ConnectedSpace G.carrier] :
+    ∀ᶠ P in regime G L, ∀ n j : ℕ, ∀ hj : j ≤ n,
+      P.HasFineBondBlochFibres n fun m ↦ bareMapFamily h𝔤 (P.levelG1InverseAt n m j hj) := by
+  filter_upwards [eventually_hasFineBondBlochFibres_bareLevelDeltaPi,
+    eventually_hasFineBondBlochFibres_bareLevelDelta2pi] with P hB hC n j hj
+  refine (((P.hasFineBondBlochFibres_bareLevelDeltaA n j hj).sub (hB n j hj)).sub
+    (hC n j hj)).congr <| .of_forall fun m ↦ .of_forall fun z ↦ ?_
+  have hl := P.levelG1InverseTermAt_eq_compressForm1L2 (n := n) (m := m) (j := j) (hj := hj)
+  simp only [bareMapFamily, levelG1InverseAt_eq_sub, map_sub]
+  exact congrArg₂ (· - ·) (congrArg₂ (· - ·)
+    (congrArg LinearMap.toContinuousLinearMap (P.levelG1InverseTermAt_dA n m j hj _).symm)
+    (congrArg LinearMap.toContinuousLinearMap (hl (fun S ↦ DeltaPi S h𝔤) _).symm))
+    (congrArg LinearMap.toContinuousLinearMap (hl (fun S ↦ Delta2pi S h𝔤) _).symm)
 
 end CoreLean.WilsonLoop.ZeroCouplingSetting

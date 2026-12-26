@@ -127,7 +127,7 @@ theorem exists_isBlochVertexFamilyAlong_inverse_bareLayerProduct (n j : ℕ) (hj
 `S-sec:symbols`). The stencil of the composite reads the fine field directly
 on a single reference torus. At zero the symbol is that of the composite
 of the level steps, multiplied by `L^(-2j)`. The construction works for every
-setting (`exists_isBlochVertexFamilyAlong_bareLevelLayerAverage`). -/
+setting (`exists_isBlochFibreFamilyAlong_bareLevelLayerAverage`). -/
 theorem eventually_exists_isBlochVertexFamilyAlong_bareLevelLayerAverage
     [ConnectedSpace G.carrier] :
     ∀ᶠ P in regime G L, ∀ n : ℕ, ∀ j : Fin (n + 1), ∃ s : BlochVertexSymbols _ 𝔤ᶜ _ 𝔤ᶜ _ 𝔤ᶜ,
@@ -140,7 +140,8 @@ theorem eventually_exists_isBlochVertexFamilyAlong_bareLevelLayerAverage
         (fun m ↦ P.levelFineBondRep n m j)
         (fun m _ ↦ bareMapFamily h𝔤 (P.levelLayerAverageAt n m j j.is_le)) s := by
   exact .of_forall fun P n j ↦
-    P.exists_isBlochVertexFamilyAlong_bareLevelLayerAverage n j j.is_le
+    let ⟨s, hs⟩ := P.exists_isBlochFibreFamilyAlong_bareLevelLayerAverage n j j.is_le
+    ⟨s, hs.isBlochVertexFamilyAlong⟩
 
 /-- **The fine Green operator of the old sequence** (Core `def:landau-operators`(iv),
 Supplement `S-eq:step-form`, `S-eq:vertex-symbols`). Invert the difference of
@@ -151,11 +152,12 @@ theorem eventually_exists_isBlochVertexFamilyAlong_bareLevelG1 [ConnectedSpace G
     ∀ᶠ P in regime G L, ∀ n : ℕ, ∀ j : Fin (n + 1),
       P.HasFineBondBlochFamily n fun m ↦
         bareMapFamily h𝔤 (P.levelG1At n m j j.is_le) := by
-  filter_upwards [eventually_exists_isBlochVertexFamilyAlong_bareLevelG1Inverse,
+  filter_upwards [eventually_hasFineBondBlochFibres_bareLevelG1Inverse,
     eventually_retainedLandauRealAt_levelUnitDataAt_expField] with P hA hR n j
   obtain ⟨g, hc, hp, hg⟩ :=
     P.exists_hasFibreSymbol_ringInverse_levelG1InverseAt_one n j j.is_le
-  refine ((hA n j).inverse (fun m ↦ ?_) hc hp ?_).congr (.of_forall fun m ↦ ?_)
+  refine ((hA n j j.is_le).hasFineBondBlochFamily.inverse (isShiftReading_torusSymbolRegularSet _)
+    (fun m ↦ ?_) hc hp ?_).congr (.of_forall fun m ↦ ?_)
   · rw [bareMapFamily_zero]
     exact ((P.isUnit_levelG1InverseAt_one n m j j.is_le).map
       (Module.End.toContinuousLinearMap _)).isInvertible
@@ -186,8 +188,8 @@ theorem eventually_exists_isBlochVertexFamilyAlong_inverse_bareLayerProduct
     eventually_exists_isBlochVertexFamilyAlong_bareLevelG1] with P he hQ hG n j
   obtain ⟨_, hq⟩ := hQ n j
   obtain ⟨_, hg⟩ := hG n j
-  have hprod := ((hq.comp (hg.comp hq.adjoint)).const_smul (((L : ℝ) ^ (j : ℕ)) ^ 4)).const_smul
-    (((P.chainScales n 0).spacing j ^ 2)⁻¹)
+  have hprod := ((hq.comp (IsBlochVertexFamilyAlong.comp hg hq.adjoint)).const_smul
+    (((L : ℝ) ^ (j : ℕ)) ^ 4)).const_smul (((P.chainScales n 0).spacing j ^ 2)⁻¹)
   have hz (m : ℕ) : P.bareLayerProduct n m j j.is_le 0 =
       LinearMap.toContinuousLinearMap (P.levelLayerCovarianceAt n m j j.is_le 1) :=
     (he n m j j.is_le).self_of_nhds.1.trans (bareMapFamily_zero _ _)

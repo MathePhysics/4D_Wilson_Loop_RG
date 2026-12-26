@@ -501,6 +501,7 @@ public import CoreLean.WilsonLoop.Core.CurrentDerivative
 public import CoreLean.WilsonLoop.Core.CurrentDeterminant
 public import CoreLean.WilsonLoop.Core.CurrentDeterminantGauge
 public import CoreLean.WilsonLoop.Core.CurrentFibreTrace
+public import CoreLean.WilsonLoop.Core.CurrentFieldMap
 public import CoreLean.WilsonLoop.Core.CurrentLatticeSymm
 public import CoreLean.WilsonLoop.Core.CurrentLeg
 public import CoreLean.WilsonLoop.Core.CurrentLinearPart

@@ -24,11 +24,11 @@ and `Δ'_π` are, by the rules for composites, transposes and differences.
 
 * `ZeroCouplingSetting.levelPcalAt_eq`: it is `1 - a₀⁻² D G' R Dᵀ`, with the real compressions of
   `G'` and `R` of the level.
-* `ZeroCouplingSetting.hasFineBondBlochFamily_bareLevelPcal`: **the vertices of `𝒫`**, for every
+* `ZeroCouplingSetting.hasFineBondBlochFibres_bareLevelPcal`: **the vertices of `𝒫`**, for every
   setting.
 * `ZeroCouplingSetting.compressForm1L2_deltaPi_levelUnitDataAt`: `Δ'_π` of the level is
   `a₀⁻² (𝐇 - 𝒫ᵀ 𝐇 𝒫)`.
-* `ZeroCouplingSetting.eventually_hasFineBondBlochFamily_bareLevelDeltaPi`: **the vertices of
+* `ZeroCouplingSetting.eventually_hasFineBondBlochFibres_bareLevelDeltaPi`: **the vertices of
   `Δ'_π`**, in the regime.
 
 ## References
@@ -118,14 +118,13 @@ end Level
 
 /-- **The vertices of `𝒫 = 1 - DG'RD^*`** of the old sequence of the level `j` (Core
 `def:landau-operators`, Supplement `S-eq:vertex-symbols`). -/
-theorem hasFineBondBlochFamily_bareLevelPcal (n j : ℕ) (hj : j ≤ n) :
-    P.HasFineBondBlochFamily n fun m ↦ bareMapFamily h𝔤 (P.levelPcalAt n m j hj) := by
-  obtain ⟨_, -, fD⟩ := P.exists_isBlochVertexFamilyAlong_bareCovariantDerivative n
-  obtain ⟨_, fG⟩ := P.exists_isBlochVertexFamilyAlong_bareLevelGp n j hj
-  obtain ⟨_, fR⟩ := P.exists_isBlochVertexFamilyAlong_bareLevelRs n j hj
-  refine HasFineBondBlochFamily.congr ⟨_, IsBlochVertexFamilyAlong.one_sub
-    ((fD.comp (fG.comp (fR.comp fD.adjoint))).const_smul ((P.chainScales n 0).spacing 0 ^ 2)⁻¹)⟩
-      (.of_forall fun m ↦ ?_)
+theorem hasFineBondBlochFibres_bareLevelPcal (n j : ℕ) (hj : j ≤ n) :
+    P.HasFineBondBlochFibres n fun m ↦ bareMapFamily h𝔤 (P.levelPcalAt n m j hj) := by
+  obtain ⟨_, -, fD⟩ := P.exists_isBlochFibreFamilyAlong_bareCovariantDerivative n
+  obtain ⟨_, fG⟩ := P.exists_isBlochFibreFamilyAlong_bareLevelGp n j hj
+  obtain ⟨_, fR⟩ := P.exists_isBlochFibreFamilyAlong_bareLevelRs n j hj
+  refine HasFineBondBlochFamilyOn.congr ⟨_, ((fD.comp (fG.comp (fR.comp fD.adjoint))).const_smul
+    ((P.chainScales n 0).spacing 0 ^ 2)⁻¹).one_sub⟩ (.of_forall fun m ↦ ?_)
   rw [P.chainScales_spacing_eq n 0 m 0]
   refine ((P.bareMapFamily_eventuallyEq_of_hasTransportsIn hj
     (B := fun V ↦ .id - ((P.chainScales n m).spacing 0 ^ 2)⁻¹ • (covariantDerivative h𝔤 1 V ∘ₗ
@@ -141,15 +140,16 @@ theorem hasFineBondBlochFamily_bareLevelPcal (n j : ℕ) (hj : j ≤ n) :
 `def:landau-operators`(i), `eq:gauge-defect`; Supplement `S-prop:current-terms`(d), "Regular
 factors"), in the regime, where the averages are the holomorphic ones near the trivial field: at the
 current of the same configuration it is `a₀⁻² (𝐇 - 𝒫ᵀ 𝐇 𝒫)` (`thm:landau-operators`(iv)). -/
-theorem eventually_hasFineBondBlochFamily_bareLevelDeltaPi [ConnectedSpace G.carrier] :
+theorem eventually_hasFineBondBlochFibres_bareLevelDeltaPi [ConnectedSpace G.carrier] :
     ∀ᶠ P in regime G L, ∀ n j : ℕ, ∀ hj : j ≤ n,
-      P.HasFineBondBlochFamily n fun m ↦ bareMapFamily h𝔤 fun V ↦
+      P.HasFineBondBlochFibres n fun m ↦ bareMapFamily h𝔤 fun V ↦
         compressForm1L2 h𝔤 ((DeltaPi (P.levelSeq n m j hj) h𝔤
           (P.levelUnitDataAt n m j hj V).pair).restrictScalars ℝ) := by
   filter_upwards [eventually_retainedLandauRealAt_levelUnitDataAt_expField] with P h n j hj
   obtain ⟨_, _, _, _, hs⟩ := P.exists_landauVertexFamilies n j hj
-  obtain ⟨_, fP⟩ := P.hasFineBondBlochFamily_bareLevelPcal n j hj
-  refine HasFineBondBlochFamily.congr ⟨_, (hs.hessian.sub (fP.adjoint.comp
+  obtain ⟨_, fP⟩ := P.hasFineBondBlochFibres_bareLevelPcal n j hj
+  have hR := isShiftReading_univ (ι := Fin 4) fun m ↦ (P.chainScales n m).cellNum (n + 1)
+  refine HasFineBondBlochFamilyOn.congr ⟨_, (hs.hessian.sub ((fP.adjoint hR).comp hR
     (hs.hessian.comp fP))).const_smul ((P.chainScales n 0).spacing 0 ^ 2)⁻¹⟩
       (.of_forall fun m ↦ ?_)
   rw [P.chainScales_spacing_eq n 0 m 0]

@@ -24,7 +24,7 @@ public import CoreLean.WilsonLoop.Core.LevelOperatorsChainOne
 * `ZeroCouplingSetting.isDecimatedBondLocalStencil_bareLevelSiteAverage`: `Q'` in the fine field
   is a stencil with the coefficients of a single reference torus (`GridMaps.Qpcomp_agree`,
   `Core/ChainReferenceStencil.lean`).
-* `ZeroCouplingSetting.exists_isBlochVertexFamilyAlong_smul_bareLevelSiteAverage`: `L^{2j} Q'` is a
+* `ZeroCouplingSetting.exists_isBlochFibreFamilyAlong_smul_bareLevelSiteAverage`: `L^{2j} Q'` is a
   Bloch vertex family in the fine field, with a given symbol of the composite of the coarse gauge
   averages at `0`.
 
@@ -158,7 +158,7 @@ theorem isDecimatedBondLocalStencil_bareLevelSiteAverage (hj : j ≤ n)
 /-- **The Bloch vertex family of `L^{2j} Q'`**, the average in the units of the levels (Core
 `def:operators`(i), Supplement `S-eq:vertex-symbols`), for a given continuous periodic symbol `g` of
 the composite of the coarse gauge averages, which is the symbol at `0`. -/
-theorem exists_isBlochVertexFamilyAlong_smul_bareLevelSiteAverage (hj : j ≤ n)
+theorem exists_isBlochFibreFamilyAlong_smul_bareLevelSiteAverage (hj : j ≤ n)
     {g : EuclideanSpace ℝ (Fin 4) → ((Fin 4 → Fin (L ^ (n + 1))) → 𝔤ᶜ) →ₗ[ℂ]
       ((Fin 4 → Fin (L ^ (n + 1 - j))) → 𝔤ᶜ)}
     (hg : HasFibreSymbol atTop (fun m ↦ P.towerChart n m 0 (Nat.zero_le _))
@@ -167,7 +167,7 @@ theorem exists_isBlochVertexFamilyAlong_smul_bareLevelSiteAverage (hj : j ≤ n)
         (cellForm (Site (P.levelSize n m j))) (seqComp (P.chainLevelGaugeAverage n m 1) j)) g)
     (hc : Continuous g) (hp : MomentumPeriodic g) :
     ∃ s : BlochVertexSymbols _ 𝔤ᶜ _ 𝔤ᶜ _ 𝔤ᶜ, s.f₀ = g ∧
-      IsBlochVertexFamilyAlong atTop (fun m ↦ P.towerChart n m 0 (Nat.zero_le _))
+      IsBlochFibreFamilyAlong atTop (fun m ↦ P.towerChart n m 0 (Nat.zero_le _))
         (fun m ↦ P.towerChart n m j (hj.trans n.le_succ))
         (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
         (fun m ↦ cellForm (Site (P.levelSize n m 0)))
@@ -179,7 +179,7 @@ theorem exists_isBlochVertexFamilyAlong_smul_bareLevelSiteAverage (hj : j ≤ n)
   have : NeZero L := ⟨P.odd_L.pos.ne'⟩
   obtain ⟨m', hm'⟩ := ((P.tendsto_chainScales_cellNum n (n + 1)).eventually_gt_atTop
     (2 * (radL ((L - 1) / 2) j (L ^ (n + 1 - j)) + L ^ (n + 1)))).exists
-  refine P.exists_isBlochVertexFamilyAlong_bareMapFamily_of_reference (m' := m')
+  refine P.exists_isBlochFibreFamilyAlong_bareMapFamily_of_reference (m' := m')
     (.of_forall fun m ↦ ?_) (fun m ↦ ?_) ?_ hc hp
   · simp only [bareMapFamily_smul]
     exact (P.isDecimatedBondLocalStencil_bareLevelSiteAverage hj hm').const_smul_reference _ _

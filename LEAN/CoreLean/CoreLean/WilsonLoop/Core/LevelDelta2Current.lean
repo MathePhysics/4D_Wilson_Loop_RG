@@ -26,6 +26,7 @@ of `V`.  The minimiser and the current both vary with the configuration.
 * `ZeroCouplingSetting.levelGpiInverseAt_one`, `ZeroCouplingSetting.levelMinimiserAt_one`: at the
   trivial configuration they are the Landau operator of the level and its minimiser
   `levelMinimiserOne`.
+* `ZeroCouplingSetting.levelUnitDataAt_pair_J`: the current of the pair of a level.
 * `ZeroCouplingSetting.Hpi_levelUnitDataAt_valL2`: `H` of the pair on the `𝔤`-valued functions.
 * `ZeroCouplingSetting.compressForm1L2_delta2pi_levelUnitDataAt`: **the real compression of
   `Δ^{(2)}_π`**; `ZeroCouplingSetting.eventually_bareLevelDelta2pi_eventuallyEq`: the bare
@@ -70,6 +71,33 @@ def levelGpiInverseAt :
   compressForm1L2 h𝔤 ((DA (P.levelSeq n m j hj) h𝔤 (P.levelUnitDataAt n m j hj V).pair -
     DeltaPi (P.levelSeq n m j hj) h𝔤 (P.levelUnitDataAt n m j hj V).pair).restrictScalars ℝ)
 
+/-- **The real compression of `Δ_𝖺` of the pair of a level** (Core `def:operators`(iv)) is that of
+the operator `Δ_𝖺(V)` of the old sequence, the `1`-forms read through the currying. -/
+theorem compressForm1L2_dA_levelUnitDataAt :
+    compressForm1L2 h𝔤 ((DA (P.levelSeq n m j hj) h𝔤
+        (P.levelUnitDataAt n m j hj V).pair).restrictScalars ℝ) =
+      compressL2 h𝔤 (((LinearEquiv.curry ℂ (Matrix (Fin N) (Fin N) ℂ) (Fin 4)
+        (Site (P.levelSize n m 0))).symm.conj (DeltaA (P.levelSeq n m j hj) h𝔤 (Average.InBall P.r)
+          Average.logU V 1 Set.univ (aC_ne _))).restrictScalars ℝ) := by
+  simp only [levelUnitDataAt, levelUnitData_pair, pairData, Config.cast_cast]
+  exact congrArg (fun U : Config N (P.levelSize n m 0) ↦ compressL2 h𝔤
+    (((LinearEquiv.curry ℂ (Matrix (Fin N) (Fin N) ℂ) (Fin 4)
+      (Site (P.levelSize n m 0))).symm.conj (DeltaA (P.levelSeq n m j hj) h𝔤
+        (Average.InBall P.r) Average.logU U 1 Set.univ (aC_ne _))).restrictScalars ℝ))
+    (Config.cast_rfl V)
+
+/-- **`G_π⁻¹ = Δ_𝖺 - Δ'_π`** on the real compressions (Core `def:landau-operators`(ii)). -/
+theorem levelGpiInverseAt_eq_sub :
+    P.levelGpiInverseAt n m j hj V =
+      compressL2 h𝔤 (((LinearEquiv.curry ℂ (Matrix (Fin N) (Fin N) ℂ) (Fin 4)
+        (Site (P.levelSize n m 0))).symm.conj (DeltaA (P.levelSeq n m j hj) h𝔤 (Average.InBall P.r)
+          Average.logU V 1 Set.univ (aC_ne _))).restrictScalars ℝ) -
+        (compressForm1L2 h𝔤 ((DeltaPi (P.levelSeq n m j hj) h𝔤
+          (P.levelUnitDataAt n m j hj V).pair).restrictScalars ℝ) :
+          Module.End ℝ (LieSpace.L2 h𝔤 (Fin 4 × Site (P.levelSize n m 0)))) := by
+  rw [← compressForm1L2_dA_levelUnitDataAt, levelGpiInverseAt, LinearMap.restrictScalars_sub]
+  exact compressForm1L2_sub h𝔤 _ _
+
 /-- **The operator `H = G_π Q^* (Q G_π Q^*)⁻¹` of the level `j`** (Core `def:landau-operators`(ii))
 at the pair `(V, J(V))`, from the fields on the bonds of the level to the fine `1`-forms: the
 minimiser of the form of `Δ_𝖺 - Δ'_π` with a given average. -/
@@ -103,21 +131,35 @@ theorem levelMinimiserAt_one :
 
 end Def
 
+/-- The configurations `exp(iz)`, read on the lattice of the data of a level, tend to `1`. -/
+theorem tendsto_cast_toConfig_expField (n m : ℕ) :
+    Tendsto (fun z ↦ (expField h𝔤 1 z).toConfig.cast (P.chainScales n m).size_eq_nn.symm)
+      (𝓝 0) (𝓝 1) := by
+  refine ((Config.continuous_cast _).comp (GField.continuous_toConfig.comp
+    (continuous_expField h𝔤 1))).tendsto' 0 1 ?_
+  rw [Function.comp_apply, Function.comp_apply, expField_zero, GField.toConfig_one,
+    Config.cast_one]
+
+/-- The current of the pair of a level at `V` is the current `J(V)` at the spacing `a₀`. -/
+theorem levelUnitDataAt_pair_J (n m j : ℕ) (hj : j ≤ n) (V : Config N (P.levelSize n m 0)) :
+    (P.levelUnitDataAt n m j hj V).pair.J =
+      current ((P.chainScales n m).spacing 0 : ℂ) h𝔤 V := by
+  have h : (P.levelUnitDataAt n m j hj V).pair.J =
+      current (aC _) h𝔤 (P.levelUnitDataAt n m j hj V).pair.U :=
+    DomainSeq.stepData_J_current h𝔤 (P.levelTorus n m j hj) P.r (Nat.succ_le_succ hj) _
+  rw [h, P.levelUnitDataAt_pair_U n m j hj V]
+  exact congrArg (fun a : ℝ ↦ current (a : ℂ) h𝔤 V) (P.a0_levelSeq n m j hj)
+
 /-- **The inner inverses of Core `def:landau-operators` exist near the trivial configuration**
 (`PairConcrete.Data.InnerLandauInvertible`) at the pairs `(exp(iz), J(exp(iz)))` of a level, on
 every torus of the chain. -/
 theorem eventually_innerLandauInvertible_levelUnitDataAt_expField (n m j : ℕ) (hj : j ≤ n) :
     ∀ᶠ z in 𝓝 0, (P.levelUnitDataAt n m j hj (expField h𝔤 1 z).toConfig).pair.InnerLandauInvertible
       (S := P.levelSeq n m j hj) h𝔤 := by
-  have ht : Tendsto (fun z ↦ (expField h𝔤 1 z).toConfig.cast (P.chainScales n m).size_eq_nn.symm)
-      (𝓝 0) (𝓝 1) := by
-    refine ((Config.continuous_cast _).comp (GField.continuous_toConfig.comp
-      (continuous_expField h𝔤 1))).tendsto' 0 1 ?_
-    rw [Function.comp_apply, Function.comp_apply, expField_zero, GField.toConfig_one,
-      Config.cast_one]
   have hin := P.innerLandauInvertible_levelUnitData_one n m j hj
   rw [levelUnitData_one_pair] at hin
-  exact (P.inputsTendsto_levelUnitData_pair n m j hj ht).eventually_innerLandauInvertible _ hin
+  exact (P.inputsTendsto_levelUnitData_pair n m j hj
+    (P.tendsto_cast_toConfig_expField n m)).eventually_innerLandauInvertible _ hin
 
 section Level
 
@@ -157,11 +199,8 @@ theorem compressForm1L2_delta2pi_levelUnitDataAt [ConnectedSpace G.carrier]
         P.levelDelta2At n m j hj V ∘ₗ P.levelPcalAt n m j hj V := by
   let d : PairConcrete.Data (P.levelSeq n m j hj) N := (P.levelUnitDataAt n m j hj V).pair
   have hU : d.U = V := P.levelUnitDataAt_pair_U n m j hj V
-  have hJ : d.J = current ((P.chainScales n m).spacing 0 : ℂ) h𝔤 V := by
-    have h : d.J = current (aC _) h𝔤 d.U := DomainSeq.stepData_J_current h𝔤
-      (P.levelTorus n m j hj) P.r (Nat.succ_le_succ hj) _
-    rw [h, hU]
-    exact congrArg (fun a : ℝ ↦ current (a : ℂ) h𝔤 V) (P.a0_levelSeq n m j hj)
+  have hJ : d.J = current ((P.chainScales n m).spacing 0 : ℂ) h𝔤 V :=
+    P.levelUnitDataAt_pair_J n m j hj V
   have hJr μ x : d.J μ x ∈ G.lie := by
     rw [hJ]
     exact current_mem_lie_of_isGField h𝔤 (by simp) hV μ x
