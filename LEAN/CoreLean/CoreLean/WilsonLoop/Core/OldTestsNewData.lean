@@ -65,7 +65,7 @@ of `□''` the plaquette of `V_{n+1}` is at most `2 (1 + κ_s) ε_{n+1} ≤ 2 L�
 
 @[expose] public section
 
-open Filter (atBot atTop eventually_ge_atTop)
+open Filter (atTop eventually_ge_atTop)
 
 open Finset
 
@@ -231,7 +231,7 @@ The bound is `M_c ≥ M₁`, and the numbers are those with `(5/4) c₈ ≤ c₂
 does not use `thm:minimiser` (`K.IsMinimalOrbit`): the numbers `K` enter through the tests only. -/
 theorem eventually_newDataRegular (K : MinimiserConstants G r L) (hr : G.IsLogRadius r)
     (hG : G.LieInput) :
-    ∀ᶠ eMc : ℕ in atTop, ∀ᶠ O : OldTestsConstants in atBot,
+    ∀ᶠ eMc : ℕ in atTop, ∀ᶠ O in OldTestsConstants.atSmall,
       ∀ (C : CubeSystem) (H : HistoryTests C G), H.UsesMinimiserConstants K hr hG eMc →
         O.NewDataRegular H K.eM₁ K.R₂ := by
   have hc₂ := regAvgUniformConst_pos G hr.pos

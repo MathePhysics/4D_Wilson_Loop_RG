@@ -57,7 +57,7 @@ statement.  Let `□''` be a tested cube (`HistoryTests.TestedCube`), `V_{n+1} =
 
 @[expose] public section
 
-open Filter (atBot atTop eventually_ge_atTop)
+open Filter (atTop eventually_ge_atTop)
 
 open Finset
 
@@ -214,7 +214,7 @@ end HistoryTests
 hypotheses of the lemma on the numbers, `2 (1 + κ_s) ε_{n+1} ≤ a` and
 `α_d = 2 (1 + κ_s) ε_{n+1} L⁻² + (9 + K₀) ϑ_n ≤ a`. -/
 theorem OldTestsConstants.eventually_plaq_bounds_le {K₀ : ℝ} (hK₀ : 0 ≤ K₀) {a : ℝ} (ha : 0 < a) :
-    ∀ᶠ O : OldTestsConstants in atBot, ∀ {G : GaugeGroup N} [CompactSpace G.carrier]
+    ∀ᶠ O in OldTestsConstants.atSmall, ∀ {G : GaugeGroup N} [CompactSpace G.carrier]
       {C : CubeSystem} {H : HistoryTests C G} {n : ℕ}, H.OldTestsNumbers O n →
         2 * (1 + H.κs) * (H.ε (n + 1)).toReal ≤ a ∧
           2 * (1 + H.κs) * (H.ε (n + 1)).toReal / (C.L : ℝ) ^ 2 +
@@ -249,7 +249,7 @@ all small numbers `O`, for the tests of every cube system with the numbers `K` a
 `|V_n(∂p') - 1| ≤ α_t + (9 + K₀) ϑ_n` for the plaquettes `p'` of `T^{(n)}` whose blocks lie in
 `□''^∼` for a cube `□''` of `𝗌_{n+1}` in `Ω^{∼2}_{n+1}`, where the tests of the step pass. -/
 theorem IsMinimalOrbit.exists_eventually_plaqDev_le (hK : K.IsMinimalOrbit hr hG) :
-    ∃ K₀ ≥ (3 : ℝ), ∀ᶠ eMc : ℕ in atTop, ∀ᶠ O : OldTestsConstants in atBot,
+    ∃ K₀ ≥ (3 : ℝ), ∀ᶠ eMc : ℕ in atTop, ∀ᶠ O in OldTestsConstants.atSmall,
       ∀ (C : CubeSystem) (H : HistoryTests C G), H.UsesMinimiserConstants K hr hG eMc →
         ∀ (n : ℕ) (hk : n < C.k) (ℓ : Label C n) (σ : ℓ.StepChoice hk)
           (Vn : GField G (C.cellNum n)), H.OldTestsNumbers O n → H.StepTestsPass ℓ σ Vn →
@@ -281,7 +281,7 @@ the tests of every cube system with the numbers `K` and `M_c`, `f_□(V_0) ≤ �
 `|V_0(∂p) - 1|` over the plaquettes in `□^∼ ⊆ □'^∼`, for the tested cube `□' ⊇ □` of `𝗌_1`, and
 `α_t + (9 + K₀) ϑ_0 ≤ ε_0` when `(9 + K₀) c₈ ≤ 4/9` (`OldTestsArith.alpha_d_zero`). -/
 theorem IsMinimalOrbit.eventually_plaquetteTest_zero_le (hK : K.IsMinimalOrbit hr hG) :
-    ∀ᶠ eMc : ℕ in atTop, ∀ᶠ O : OldTestsConstants in atBot,
+    ∀ᶠ eMc : ℕ in atTop, ∀ᶠ O in OldTestsConstants.atSmall,
       ∀ (C : CubeSystem) (H : HistoryTests C G), H.UsesMinimiserConstants K hr hG eMc →
         ∀ (hk : 0 < C.k) (ℓ : Label C 0) (σ : ℓ.StepChoice hk) (V : GField G (C.cellNum 0)),
           H.OldTestsNumbers O 0 → H.StepTestsPass ℓ σ V →

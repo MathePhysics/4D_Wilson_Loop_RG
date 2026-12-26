@@ -25,7 +25,8 @@ Core `lem:old-tests` (`Continuum Limit Drafts/BALABAN_CORE.tex`; its hypotheses 
 This file states each of them as a property of the numbers and the tests, so that they can be
 proved apart.  Each holds at all smaller numbers when it holds at some, so that the parts can be
 combined: numbers at which each part holds are proved to exist in the form "at all small numbers"
-(`∀ᶠ O in atBot, …`, for the order of `OldTestsConstants`).  The conclusion of the lemma is their
+(`∀ᶠ O in OldTestsConstants.atSmall, …`: a small `c₈` and a large `C₁₂`, with a bound on the rate
+where the part reads it).  The conclusion of the lemma is their
 conjunction, `OldTestsConstants.Holds` (`Core/OldTestsHolds.lean`), which extends the five
 structures.
 

@@ -47,7 +47,9 @@ axial gauge of a transport rule `𝔱`, which in (ii) and (iii) is `m`.  Then
 * `CoreLean.WilsonLoop.OldTestsConstants`: the numbers `c₈`, `C₁₂` and the rate `δ₂`;
   `OldTestsConstants.tailBound`: `C₁₂ e^{-¼ δ₂ M₂ R_j}`; `OldTestsConstants.withδ₂`: the
   numbers with another rate; the order of the numbers (`O' ≤ O`: smaller `c₈` and `δ₂`, larger
-  `C₁₂`), at which the hypotheses of the lemma are stronger and its conclusion weaker.
+  `C₁₂`), at which the hypotheses of the lemma are stronger and its conclusion weaker;
+  `OldTestsConstants.atSmall`: the filter of the numbers with a small `c₈` and a large `C₁₂`, at
+  any rate.
 * `CoreLean.WilsonLoop.HistoryTests.OldTestsNumbers`: the hypotheses of the lemma on the numbers
   (with `OldTestsParams`, the hypotheses "for the parameters" which `thm:step-identity` asks).
 * `CoreLean.WilsonLoop.HistoryTests.newDataConstant`: `ε' = 2 L² (1 + κ_s) ε̂`;
@@ -70,9 +72,11 @@ conjunction `OldTestsConstants.Holds`, the numbers of the lemma
   hypotheses: the hypotheses of the lemma are weaker at larger numbers.
 * `CoreLean.WilsonLoop.OldTestsConstants.tailBound_le_of_le`: the factor `C₁₂ e^{-¼ δ₂ M₂ R_j}` is
   larger at smaller numbers.
-* `CoreLean.WilsonLoop.OldTestsConstants.eventually_mul_c₈_le`, `eventually_δ₂_le`,
-  `eventually_le_C₁₂`: "`c₈` is taken so small and `C₁₂` so large that the inequalities which are
-  used hold": each such inequality holds at all small numbers (`∀ᶠ O in atBot, …`).
+* `CoreLean.WilsonLoop.OldTestsConstants.eventually_mul_c₈_le`, `eventually_le_C₁₂`: "`c₈` is
+  taken so small and `C₁₂` so large that the inequalities which are used hold": each such
+  inequality holds at all small numbers, whatever the rate (`∀ᶠ O in atSmall, …`);
+  `OldTestsConstants.eventually_atBot_of_atSmall`, `exists_δ₂_eq_of_atSmall`: such statements
+  with a bound on the rate, at all small numbers of the order and at numbers with a given rate.
 
 ## Implementation notes
 
@@ -120,6 +124,8 @@ conjunction `OldTestsConstants.Holds`, the numbers of the lemma
 @[expose] public section
 
 open Filter (atBot eventually_le_atBot)
+
+open scoped Topology
 
 open Finset
 
@@ -310,30 +316,81 @@ theorem withδ₂_le {δ : ℝ} {hδ : 0 < δ} (hle : δ ≤ O.δ₂) : O.withδ
 
 /-! ### The choice of small numbers -/
 
-/-- **"`c₈` is taken so small that `a c₈ ≤ b`"**, for `b > 0`: this holds at all small numbers.
-With `eventually_δ₂_le` and `eventually_le_C₁₂` it is how the numbers of the lemma are chosen:
-each of the finitely many inequalities which are used holds at all small numbers, and they are
-combined by `filter_upwards`. -/
-theorem eventually_mul_c₈_le (a : ℝ) {b : ℝ} (hb : 0 < b) :
-    ∀ᶠ O : OldTestsConstants in atBot, a * O.c₈ ≤ b := by
-  have ha : 0 < |a| + 1 := by positivity
-  filter_upwards [eventually_le_atBot
-    { (default : OldTestsConstants) with c₈ := b / (|a| + 1), c₈_pos := div_pos hb ha }] with O hO
-  have h := (le_div_iff₀' ha).1 hO.1
-  nlinarith [le_abs_self a, O.c₈_pos]
+/-- **Small numbers at any rate** (Core, the proof of `lem:old-tests`: "`c₈` is taken so small and
+`C₁₂` so large that the inequalities which are used hold"): the filter of the numbers with a small
+`c₈ > 0` and a large `C₁₂`, whatever their rate `δ₂`.  The rate is not chosen in the proof of the
+lemma: it is that of `thm:background-field`.  A statement at all small numbers with a rate at most
+`δ` is written `∀ᶠ O in atSmall, O.δ₂ ≤ δ → …`; at all small numbers in the order of the numbers
+(`atBot`, which also makes the rate small) it follows (`eventually_atBot_of_atSmall`). -/
+def atSmall : Filter OldTestsConstants :=
+  Filter.comap c₈ (𝓝[>] 0) ⊓ Filter.comap C₁₂ Filter.atTop
 
-/-- The rate `δ₂` is at most a given positive number at all small numbers. -/
+/-- **"`c₈` is taken so small that `a c₈ ≤ b`"**, for `b > 0`: this holds at all small numbers.
+With `eventually_le_C₁₂` it is how the numbers of the lemma are chosen: each of the finitely many
+inequalities which are used holds at all small numbers, and they are combined by
+`filter_upwards`. -/
+theorem eventually_mul_c₈_le (a : ℝ) {b : ℝ} (hb : 0 < b) :
+    ∀ᶠ O : OldTestsConstants in atSmall, a * O.c₈ ≤ b := by
+  have ha : 0 < |a| + 1 := by positivity
+  have h : ∀ᶠ c in 𝓝[>] (0 : ℝ), 0 < c ∧ c ≤ b / (|a| + 1) :=
+    (eventually_mem_nhdsWithin (s := Set.Ioi 0) (a := 0)).and
+      (eventually_nhdsWithin_of_eventually_nhds (eventually_le_nhds (div_pos hb ha)))
+  filter_upwards [Filter.mem_inf_of_left (Filter.preimage_mem_comap h)] with O hO
+  obtain ⟨hO₀, hO⟩ := hO
+  have h := (le_div_iff₀' ha).1 hO
+  nlinarith [le_abs_self a]
+
+/-- **"`C₁₂` is taken so large that `c ≤ C₁₂`"**: this holds at all small numbers. -/
+theorem eventually_le_C₁₂ (c : ℝ) : ∀ᶠ O : OldTestsConstants in atSmall, c ≤ O.C₁₂ :=
+  Filter.mem_inf_of_right (Filter.preimage_mem_comap (Filter.eventually_ge_atTop c))
+
+/-- **All small numbers in the order of the numbers are small numbers**: they have a small `c₈`
+and a large `C₁₂` (and a small rate). -/
+theorem atBot_le_atSmall : atBot ≤ atSmall := by
+  refine le_inf (Filter.tendsto_iff_comap.1 ?_) (Filter.tendsto_iff_comap.1 ?_)
+  · refine tendsto_nhdsWithin_iff.2 ⟨?_, Filter.Eventually.of_forall fun O ↦ O.c₈_pos⟩
+    refine Metric.tendsto_nhds.2 fun ε hε ↦ ?_
+    filter_upwards [eventually_le_atBot
+      { (default : OldTestsConstants) with c₈ := ε / 2, c₈_pos := half_pos hε }] with O hO
+    have h₁ : O.c₈ ≤ ε / 2 := hO.1
+    rw [Real.dist_0_eq_abs, abs_of_pos O.c₈_pos]
+    linarith
+  · refine Filter.tendsto_atTop.2 fun c ↦ ?_
+    filter_upwards [eventually_le_atBot
+      { (default : OldTestsConstants) with C₁₂ := max c 0, C₁₂_nonneg := le_max_right _ _ }]
+      with O hO
+    exact (le_max_left _ _).trans hO.2.2
+
+instance : atSmall.NeBot :=
+  Filter.NeBot.mono Filter.atBot_neBot atBot_le_atSmall
+
+/-- **The rate of small numbers can be changed**: the numbers `c₈`, `C₁₂` with the rate `δ` are
+small if `c₈` and `C₁₂` are. -/
+theorem tendsto_withδ₂_atSmall {δ : ℝ} (hδ : 0 < δ) :
+    Filter.Tendsto (fun O : OldTestsConstants ↦ O.withδ₂ δ hδ) atSmall atSmall :=
+  Filter.tendsto_inf.2 ⟨Filter.tendsto_comap_iff.2 (Filter.tendsto_comap.mono_left inf_le_left),
+    Filter.tendsto_comap_iff.2 (Filter.tendsto_comap.mono_left inf_le_right)⟩
+
+/-- The rate `δ₂` is at most a given positive number at all small numbers in the order of the
+numbers. -/
 theorem eventually_δ₂_le {δ : ℝ} (hδ : 0 < δ) : ∀ᶠ O : OldTestsConstants in atBot, O.δ₂ ≤ δ := by
   filter_upwards [eventually_le_atBot
     { (default : OldTestsConstants) with δ₂ := δ, δ₂_pos := hδ }] with O hO
   exact hO.2.1
 
-/-- **"`C₁₂` is taken so large that `c ≤ C₁₂`"**: this holds at all small numbers. -/
-theorem eventually_le_C₁₂ (c : ℝ) : ∀ᶠ O : OldTestsConstants in atBot, c ≤ O.C₁₂ := by
-  filter_upwards [eventually_le_atBot
-    { (default : OldTestsConstants) with C₁₂ := max c 0, C₁₂_nonneg := le_max_right _ _ }]
-    with O hO
-  exact (le_max_left _ _).trans hO.2.2
+/-- **A statement at all small numbers with a rate at most `δ` holds at all small numbers in the
+order of the numbers**, whose rate is small. -/
+theorem eventually_atBot_of_atSmall {p : OldTestsConstants → Prop} {δ : ℝ} (hδ : 0 < δ)
+    (h : ∀ᶠ O in atSmall, O.δ₂ ≤ δ → p O) : ∀ᶠ O in atBot, p O := by
+  filter_upwards [atBot_le_atSmall h, eventually_δ₂_le hδ] with O h hδ₂
+  exact h hδ₂
+
+/-- **A statement at all small numbers with a rate at most `δ` holds at numbers with the rate
+`δ`.** -/
+theorem exists_δ₂_eq_of_atSmall {p : OldTestsConstants → Prop} {δ : ℝ} (hδ : 0 < δ)
+    (h : ∀ᶠ O in atSmall, O.δ₂ ≤ δ → p O) : ∃ O, O.δ₂ = δ ∧ p O := by
+  obtain ⟨O, hO⟩ := ((tendsto_withδ₂_atSmall hδ).eventually h).exists
+  exact ⟨O.withδ₂ δ hδ, rfl, hO le_rfl⟩
 
 /-! ### The factor of the tails at smaller numbers -/
 

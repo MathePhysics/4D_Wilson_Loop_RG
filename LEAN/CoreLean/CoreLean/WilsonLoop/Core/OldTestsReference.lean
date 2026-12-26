@@ -37,7 +37,8 @@ order `n + 1`".  This file carries that proof out, from the lemma
   `lem:old-tests` at numbers `O` with `10 B₃ L² c₈ ≤ a^v_1`, `3 L² c₈ ≤ a_∘`,
   `δ₂(O) ≤ 2 δ₂` and `C₁₂ ≥ 10 K₃ C_c C_s B₃ L²`.
 * `MinimiserConstants.IsMinimalOrbit.eventually_referenceFieldHolds`: part (iii) holds at all small
-  numbers, for every large block size `M_c`.
+  numbers with a rate at most twice that of numbers of `prop:comparison`, for every large block
+  size `M_c`.
 
 ## Implementation notes
 
@@ -64,7 +65,7 @@ order `n + 1`".  This file carries that proof out, from the lemma
 
 @[expose] public section
 
-open Filter (atBot atTop eventually_ge_atTop)
+open Filter (atTop eventually_ge_atTop)
 
 open Finset
 
@@ -360,28 +361,31 @@ theorem IsLocalisedBackgroundConstants.referenceFieldHolds
     _ ≤ O.C₁₂ * Real.exp (-(O.δ₂ * C.M₂ * C.R (n + 1)) / 4) * ε :=
       mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hC (Real.exp_pos _).le) hε₀
 
-/-- **`lem:old-tests`(iii), first claim** (Core): for a compact connected group `G` and numbers
-`K` at which `thm:minimiser` holds, for every large block size `M_c = L^{eMc}`, part (iii) of the
-lemma (`OldTestsConstants.ReferenceFieldHolds`) holds at all small numbers `O` (a small `c₈`, a
-small rate `δ₂`, a large `C₁₂`) for the tests of every cube system with the numbers `K` and `M_c`.
+/-- **`lem:old-tests`(iii), first claim** (Core): for a compact connected group `G`, numbers `K` at
+which `thm:minimiser` holds and numbers `Q` at which `prop:comparison` holds at the block size and
+the width of `K` (`ComparisonConstants.ComparesAt`), for every large block size `M_c = L^{eMc}`,
+part (iii) of the lemma (`OldTestsConstants.ReferenceFieldHolds`) holds at all small numbers `O` (a
+small `c₈`, a large `C₁₂`) with a rate `δ₂ ≤ 2 δ₂(Q)` for the tests of every cube system with the
+numbers `K` and `M_c`.
 
 The numbers are those with `10 B₃ L² c₈ ≤ a^v_1`, `3 L² c₈ ≤ a_∘`, `10 K₃ C_c C_s B₃ L² ≤ C₁₂` and a
-rate at most the rate `δ₂` of numbers of `lem:localised-background`
-(`exists_isLocalisedBackgroundConstants`, `IsLocalisedBackgroundConstants.referenceFieldHolds`);
-the bound on `M_c` is that of these numbers, and `R₂ M₁ ≤ M_c` (`R₂_mul_M₁_le_pow`). -/
+rate at most twice the rate `δ₂` of numbers of `lem:localised-background`, which is that of `Q`
+(`exists_isLocalisedBackgroundConstants_of_comparesAt`,
+`IsLocalisedBackgroundConstants.referenceFieldHolds`); the bound on `M_c` is that of these numbers,
+and `R₂ M₁ ≤ M_c` (`R₂_mul_M₁_le_pow`). -/
 theorem IsMinimalOrbit.eventually_referenceFieldHolds [ConnectedSpace G.carrier]
-    (hK : K.IsMinimalOrbit hr hG) :
-    ∀ᶠ eMc : ℕ in atTop, ∀ᶠ O : OldTestsConstants in atBot,
+    (hK : K.IsMinimalOrbit hr hG) {Q : ComparisonConstants}
+    (hQ : Q.ComparesAt hG hr L K.eM₁ K.R₂) :
+    ∀ᶠ eMc : ℕ in atTop, ∀ᶠ O in OldTestsConstants.atSmall, O.δ₂ ≤ 2 * Q.δ₂ →
       ∀ (C : CubeSystem) (H : HistoryTests C G), H.UsesMinimiserConstants K hr hG eMc →
         O.ReferenceFieldHolds H K.eM₁ K.R₂ := by
-  obtain ⟨Q, e₀, h₀⟩ := hK.exists_isLocalisedBackgroundConstants
+  obtain ⟨Q', e₀, hδ, h₀⟩ := hK.exists_isLocalisedBackgroundConstants_of_comparesAt hQ
   filter_upwards [eventually_ge_atTop e₀, eventually_ge_atTop (K.eM₁ + K.R₂)] with eMc he₀ he
   filter_upwards [OldTestsConstants.eventually_mul_c₈_le (10 * K.B₃ * L ^ 2) K.a₁v_pos,
-    OldTestsConstants.eventually_mul_c₈_le (3 * L ^ 2) Q.aCirc_pos,
-    OldTestsConstants.eventually_δ₂_le Q.δ₂_pos,
-    OldTestsConstants.eventually_le_C₁₂ (10 * Q.K₃ * Q.Cc * Q.Cs * K.B₃ * (L : ℝ) ^ 2)]
-    with O hB hQc hδ₂ hC₁₂ C H hU
-  exact (h₀ eMc he₀).referenceFieldHolds hB hQc (hδ₂.trans (by linarith [Q.δ₂_pos])) hC₁₂ hU
+    OldTestsConstants.eventually_mul_c₈_le (3 * L ^ 2) Q'.aCirc_pos,
+    OldTestsConstants.eventually_le_C₁₂ (10 * Q'.K₃ * Q'.Cc * Q'.Cs * K.B₃ * (L : ℝ) ^ 2)]
+    with O hB hQc hC₁₂ hδ₂ C H hU
+  exact (h₀ eMc he₀).referenceFieldHolds hB hQc (by rwa [hδ]) hC₁₂ hU
     (hU.L_eq ▸ K.R₂_mul_M₁_le_pow he)
 
 end MinimiserConstants

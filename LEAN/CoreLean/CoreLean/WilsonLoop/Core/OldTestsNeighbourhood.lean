@@ -52,7 +52,7 @@ be small; they are, since `U'` is regular.
 
 @[expose] public section
 
-open Filter (atBot atTop eventually_ge_atTop)
+open Filter (atTop eventually_ge_atTop)
 
 open Finset
 
@@ -158,7 +158,7 @@ size `M_c = L^{eMc}`, at all small numbers `O`, for the tests of every cube syst
 theorem MinimiserConstants.IsMinimalOrbit.exists_eventually_bondDeviation_le [NeZero N] {r : ℝ}
     {L : ℕ} {K : MinimiserConstants G r L} {hr : G.IsLogRadius r} {hG : G.LieInput}
     (hK : K.IsMinimalOrbit hr hG) :
-    ∃ K₀ ≥ (3 : ℝ), ∀ᶠ eMc : ℕ in atTop, ∀ᶠ O : OldTestsConstants in atBot,
+    ∃ K₀ ≥ (3 : ℝ), ∀ᶠ eMc : ℕ in atTop, ∀ᶠ O in OldTestsConstants.atSmall,
       ∀ (C : CubeSystem) (H : HistoryTests C G), H.UsesMinimiserConstants K hr hG eMc →
         ∀ (n : ℕ) (hk : n < C.k) (ℓ : Label C n) (σ : ℓ.StepChoice hk)
           (Vn : GField G (C.cellNum n)), H.OldTestsNumbers O n → H.StepTestsPass ℓ σ Vn →

@@ -43,7 +43,7 @@ transports of their averages of the order `n` are `1` for `U'`, and `1` or those
 
 @[expose] public section
 
-open Filter (atBot atTop eventually_ge_atTop)
+open Filter (atTop eventually_ge_atTop)
 
 open Finset
 
@@ -199,7 +199,7 @@ bonds `b` of `T^{(l)}` in `□'^{∼3}`, with `U' = U_{n+1,□'}(V_{n+1})`. -/
 theorem IsMinimalOrbit.exists_eventually_bondDeviation_fieldAverage_stepMinimiser_le
     {r : ℝ} {L : ℕ} {K : MinimiserConstants G r L} {hr : G.IsLogRadius r} {hG : G.LieInput}
     (hK : K.IsMinimalOrbit hr hG) :
-    ∃ K₂ ≥ (0 : ℝ), ∀ᶠ eMc : ℕ in atTop, ∀ᶠ O : OldTestsConstants in atBot,
+    ∃ K₂ ≥ (0 : ℝ), ∀ᶠ eMc : ℕ in atTop, ∀ᶠ O in OldTestsConstants.atSmall,
       ∀ (C : CubeSystem) (H : HistoryTests C G), H.UsesMinimiserConstants K hr hG eMc →
         O.NewDataRegular H K.eM₁ K.R₂ → O.TransportsHold H →
         ∀ (n : ℕ) (hk : n < C.k) (ℓ : Label C n) (σ : ℓ.StepChoice hk)

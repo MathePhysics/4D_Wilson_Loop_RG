@@ -40,7 +40,7 @@ are regular, and by `thm:minimiser`(i) (`eq:old-tests-regular`)
 
 @[expose] public section
 
-open Filter (atBot atTop eventually_ge_atTop)
+open Filter (atTop eventually_ge_atTop)
 
 open Finset
 
@@ -135,7 +135,7 @@ plaquettes of `V_n` in `□'^{∼4}` are at most `α_d = 2 (1 + κ_s) ε_{n+1} L
 cube of `𝗌_{n+1}` of a corner of such a plaquette is a tested cube `□''`
 (`Label.cubeSupport_four_subset_stepTestRegion`), and the corners lie in `□''^∼`. -/
 theorem IsMinimalOrbit.exists_eventually_plaqSmallOn (hK : K.IsMinimalOrbit hr hG) :
-    ∃ K₀ ≥ (3 : ℝ), ∀ᶠ eMc : ℕ in atTop, ∀ᶠ O : OldTestsConstants in atBot,
+    ∃ K₀ ≥ (3 : ℝ), ∀ᶠ eMc : ℕ in atTop, ∀ᶠ O in OldTestsConstants.atSmall,
       ∀ (C : CubeSystem) (H : HistoryTests C G), H.UsesMinimiserConstants K hr hG eMc →
         ∀ (n : ℕ) (hk : n < C.k) (ℓ : Label C n) (σ : ℓ.StepChoice hk)
           (Vn : GField G (C.cellNum n)), H.OldTestsNumbers O n → H.StepTestsPass ℓ σ Vn →
@@ -160,7 +160,7 @@ theorem IsMinimalOrbit.exists_eventually_plaqSmallOn (hK : K.IsMinimalOrbit hr h
 plaquettes of `V_{n+1} = M(V_n)` in `□'^{∼4}` are at most `2 (1 + κ_s) ε_{n+1}`
 (`HistoryTests.TestedCube.plaqDev_stepAverage_le` for the tested cubes which meet `□'^{∼4}`). -/
 theorem IsMinimalOrbit.eventually_plaqSmallOn_stepAverage (hK : K.IsMinimalOrbit hr hG) :
-    ∀ᶠ eMc : ℕ in atTop, ∀ᶠ O : OldTestsConstants in atBot,
+    ∀ᶠ eMc : ℕ in atTop, ∀ᶠ O in OldTestsConstants.atSmall,
       ∀ (C : CubeSystem) (H : HistoryTests C G), H.UsesMinimiserConstants K hr hG eMc →
         ∀ (n : ℕ) (hk : n < C.k) (ℓ : Label C n) (σ : ℓ.StepChoice hk)
           (Vn : GField G (C.cellNum n)), H.OldTestsNumbers O n → H.StepTestsPass ℓ σ Vn →
@@ -186,7 +186,7 @@ tests of the step pass, and for a cube `□'` of `𝗌_{n+1}` in `Ω^∼_{n+1}`,
 transport rule. -/
 theorem IsMinimalOrbit.eventually_axialMinimiser_stepAverage_mem_regularFields
     (hK : K.IsMinimalOrbit hr hG) :
-    ∀ᶠ eMc : ℕ in atTop, ∀ᶠ O : OldTestsConstants in atBot,
+    ∀ᶠ eMc : ℕ in atTop, ∀ᶠ O in OldTestsConstants.atSmall,
       ∀ (C : CubeSystem) (H : HistoryTests C G), H.UsesMinimiserConstants K hr hG eMc →
         ∀ (n : ℕ) (hk : n < C.k) (ℓ : Label C n) (σ : ℓ.StepChoice hk)
           (Vn : GField G (C.cellNum n)), H.OldTestsNumbers O n → H.StepTestsPass ℓ σ Vn →

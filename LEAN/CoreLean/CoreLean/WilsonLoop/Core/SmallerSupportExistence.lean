@@ -39,9 +39,9 @@ every block size `M_c` beyond a bound.
   setting of the lemma is one of `prop:comparison`;
   `….axialMinimiser_mixedData_eq`: part (i), `U_Y` is the move of `U_{n+1}` which the proposition
   gives.
-* `IsMinimalOrbit.exists_localisedComparison_of_hasRestrictionComparison` in the namespace
-  `CoreLean.WilsonLoop.MinimiserConstants`: parts (i), (ii) of the lemma, if
-  `prop:comparison` holds at the block size and the width of the numbers of `thm:minimiser`.
+* `IsMinimalOrbit.exists_localisedComparison_of_comparesAt` in the namespace
+  `CoreLean.WilsonLoop.MinimiserConstants`: parts (i), (ii) of the lemma, at the rate of numbers at
+  which `prop:comparison` holds at the block size and the width of the numbers of `thm:minimiser`.
 * `CoreLean.WilsonLoop.MinimiserConstants.IsMinimalOrbit.exists_localisedComparison`: parts (i),
   (ii) of the lemma, since `prop:comparison` holds at the numbers of `thm:minimiser`
   (`MinimiserConstants.hasRestrictionComparison`).
@@ -50,7 +50,9 @@ every block size `M_c` beyond a bound.
   (`exists_bondDeviation_fieldAverage_move_le`) and the regularity of `U_{n+1}`
   (`thm:minimiser`(i)).
 * `CoreLean.WilsonLoop.MinimiserConstants.IsMinimalOrbit.exists_isLocalisedBackgroundConstants`:
-  there are numbers of the lemma which serve every block size `M_c` beyond a bound.
+  there are numbers of the lemma which serve every block size `M_c` beyond a bound;
+  `IsMinimalOrbit.exists_isLocalisedBackgroundConstants_of_comparesAt`: with the rate of numbers at
+  which `prop:comparison` holds.
 
 ## References
 
@@ -517,10 +519,10 @@ private theorem eventually_mul_le (c : ℝ) {b : ℝ} (hb : 0 < b) :
   exact h.eventually_le_const hb
 
 /-- **`lem:localised-background`(i), (ii) from `prop:comparison`** (Core): for a compact connected
-group and numbers `K` at which `thm:minimiser` holds, if `prop:comparison` holds at the block size
-`M₁` and the width `R₂` of `K` (`HasRestrictionComparison`), there are numbers of the lemma at which
-parts (i), (ii) hold, with the rule `m` of the mean transports, for every block size `M_c` beyond a
-bound (`LocalisedComparison`).
+group and numbers `K` at which `thm:minimiser` holds, if `prop:comparison` holds at numbers `Q`, the
+block size `M₁` and the width `R₂` of `K` (`ComparisonConstants.ComparesAt`), there are numbers of
+the lemma with the rate `δ₂` of `Q` at which parts (i), (ii) hold, with the rule `m` of the mean
+transports, for every block size `M_c` beyond a bound (`LocalisedComparison`).
 
 The Core's proof.  The setting of the lemma is one of the proposition, for small `ε'`
 (`IsLocalisedBackgroundSetting.isComparisonSetting`).  The data of `U_Y` are `𝖣 = e^{iB}𝖵` with
@@ -531,14 +533,13 @@ proposition, and `IsComparisonMove.comparisonFieldSize_le_of_rowDistGE`.
 *(ii)*: `IsComparisonMove.localisedFieldSize_le` and
 `IsComparisonMove.norm_gauge_sub_one_le_of_rowDistGE`.  The condition `R'M_c ≥ ϱ` of the comparison
 is the bound of `M_c`. -/
-theorem IsMinimalOrbit.exists_localisedComparison_of_hasRestrictionComparison
-    [ConnectedSpace G.carrier] (hK : K.IsMinimalOrbit hr hG)
-    (hcmp : HasRestrictionComparison hG hr L K.eM₁ K.R₂) :
-    ∃ (Q : LocalisedBackgroundConstants) (eMc₀ : ℕ), ∀ eMc : ℕ, eMc₀ ≤ eMc →
-      K.LocalisedComparison hr hG eMc Q := by
+theorem IsMinimalOrbit.exists_localisedComparison_of_comparesAt
+    [ConnectedSpace G.carrier] (hK : K.IsMinimalOrbit hr hG) {Q : ComparisonConstants}
+    (hQ : Q.ComparesAt hG hr L K.eM₁ K.R₂) :
+    ∃ (Q' : LocalisedBackgroundConstants) (eMc₀ : ℕ), Q'.δ₂ = Q.δ₂ ∧ ∀ eMc : ℕ, eMc₀ ≤ eMc →
+      K.LocalisedComparison hr hG eMc Q' := by
   have hL := K.one_lt_L
   have hR₂ := K.twentyOne_mul_le_R₂
-  obtain ⟨Q, hQ⟩ := hcmp
   obtain ⟨ϱ, C, hC, hcomp⟩ := hQ.exists_isComparisonMove (by omega)
   obtain ⟨Cs, hCs, cs, hcs, hdev⟩ := exists_mixedData_deviationOnLayersLe hr hG L
   obtain ⟨aR, CR, haR, hCR, hreg⟩ := hK.exists_isRegularData_mixedData
@@ -561,7 +562,7 @@ theorem IsMinimalOrbit.exists_localisedComparison_of_hasRestrictionComparison
     refine ⟨m, hm.trans ?_⟩
     exact_mod_cast (Nat.lt_pow_self hL).le.trans (Nat.le_mul_of_pos_left _ (by omega))
   refine ⟨⟨a, 51 * Real.exp (4 * Q.δ₂) * C / 2, Cs, Q.Ctm, 0, Q.δ₂, ha, by positivity,
-    hCs, Q.Ctm_pos.le, le_rfl, Q.δ₂_pos⟩, eMc₀, fun eMc heMc' ↦ ?_⟩
+    hCs, Q.Ctm_pos.le, le_rfl, Q.δ₂_pos⟩, eMc₀, rfl, fun eMc heMc' ↦ ?_⟩
   intro S e he R _ D heMc D' heM₁ W Y n hn V V' Vn ε 𝔱 h𝔱 hX hε
   subst h𝔱
   obtain rfl : S.L = L := hX.fits.L_eq
@@ -620,7 +621,7 @@ of the lemma hold with the rule `m` of the mean transports (`LocalisedComparison
 not depend on `M_c`, as in the Core.
 
 The lemma holds where `prop:comparison` does
-(`exists_localisedComparison_of_hasRestrictionComparison`), and the proposition holds at the block
+(`exists_localisedComparison_of_comparesAt`), and the proposition holds at the block
 size `M₁` and the width `R₂` of `K` (`MinimiserConstants.hasRestrictionComparison`).  The Core
 asserts the proposition at the `M₁`, `R₂` of `thm:minimiser`, of which its theorem asks only that
 `M₁` be that of `thm:propagators`, `R₂ ≥ R₁` and `R₂M₁ ≥ ϱ_b`; that they are large enough for the
@@ -629,7 +630,9 @@ theorem IsMinimalOrbit.exists_localisedComparison [ConnectedSpace G.carrier]
     (hK : K.IsMinimalOrbit hr hG) :
     ∃ (Q : LocalisedBackgroundConstants) (eMc₀ : ℕ), ∀ eMc : ℕ, eMc₀ ≤ eMc →
       K.LocalisedComparison hr hG eMc Q :=
-  hK.exists_localisedComparison_of_hasRestrictionComparison (K.hasRestrictionComparison hG hr)
+  let ⟨_, hQ⟩ := K.hasRestrictionComparison hG hr
+  let ⟨Q', eMc₀, _, h⟩ := hK.exists_localisedComparison_of_comparesAt hQ
+  ⟨Q', eMc₀, h⟩
 
 /-- **`prop:relative-average-order`(vi) in the setting of `lem:localised-background`** (Core): for
 numbers `K` at which `thm:minimiser` holds there are numbers `C'_3 ≥ 0` and `c > 0` such that, in
@@ -660,28 +663,31 @@ theorem IsMinimalOrbit.exists_movedAverageLe (hK : K.IsMinimalOrbit hr hG) :
   exact plaqDev_extend_le_of_mem_regularFields D hG (mul_nonneg K.B₃_nonneg hX.ε_nonneg) hreg _
     (Nat.le_of_succ_le hn) ((mem_plaquettesIn.1 hp).2.trans (hb.trans hX.Y_subset))
 
-/-- **The numbers of `lem:localised-background`** (Core): for a compact connected group and
-numbers `K` at which `thm:minimiser` holds, there are numbers of the lemma which serve every block
-size `M_c = L^{eMc}` beyond a bound (`IsLocalisedBackgroundConstants`), at which the data of
-`U_Y` are regular (`IsLocalisedBackgroundConstants.mixedDataRegular`) and its parts (i),
-(ii) (`IsLocalisedBackgroundConstants.comparison`) and (iii)
+/-- **The numbers of `lem:localised-background` at the rate of `prop:comparison`** (Core): for a
+compact connected group, numbers `K` at which `thm:minimiser` holds and numbers `Q` at which
+`prop:comparison` holds at the block size and the width of `K`, there are numbers of the lemma with
+the rate `δ₂` of `Q` which serve every block size `M_c = L^{eMc}` beyond a bound
+(`IsLocalisedBackgroundConstants`), at which the data of `U_Y` are regular
+(`IsLocalisedBackgroundConstants.mixedDataRegular`) and its parts (i), (ii)
+(`IsLocalisedBackgroundConstants.comparison`) and (iii)
 (`IsLocalisedBackgroundConstants.bondDeviation_fieldAverage_le`) hold in every setting.  The
-numbers of (i), (ii) (`exists_localisedComparison`) are taken with the threshold `a_∘` lowered
-below that of the regularity of the data of `U_Y` (`exists_mixedDataRegular`), and so that the
-bound `ρ(0)` of the field and `B₃ ε'` are below the threshold of
+numbers of (i), (ii) (`exists_localisedComparison_of_comparesAt`) are taken with the threshold `a_∘`
+lowered below that of the regularity of the data of `U_Y` (`exists_mixedDataRegular`), and so that
+the bound `ρ(0)` of the field and `B₃ ε'` are below the threshold of
 `prop:relative-average-order`(vi) (`exists_movedAverageLe`). -/
-theorem IsMinimalOrbit.exists_isLocalisedBackgroundConstants [ConnectedSpace G.carrier]
-    (hK : K.IsMinimalOrbit hr hG) :
-    ∃ (Q : LocalisedBackgroundConstants) (eMc₀ : ℕ), ∀ eMc : ℕ, eMc₀ ≤ eMc →
+theorem IsMinimalOrbit.exists_isLocalisedBackgroundConstants_of_comparesAt
+    [ConnectedSpace G.carrier] (hK : K.IsMinimalOrbit hr hG) {Qc : ComparisonConstants}
+    (hQc : Qc.ComparesAt hG hr L K.eM₁ K.R₂) :
+    ∃ (Q : LocalisedBackgroundConstants) (eMc₀ : ℕ), Q.δ₂ = Qc.δ₂ ∧ ∀ eMc : ℕ, eMc₀ ≤ eMc →
       K.IsLocalisedBackgroundConstants hr hG eMc Q := by
   obtain ⟨a', ha', hreg⟩ := hK.exists_mixedDataRegular
-  obtain ⟨Q, eMc₀, hQ⟩ := hK.exists_localisedComparison
+  obtain ⟨Q, eMc₀, hδ, hQ⟩ := hK.exists_localisedComparison_of_comparesAt hQc
   obtain ⟨C₃', hC₃', c, hc, hB⟩ := hK.exists_movedAverageLe
   have hB₃ := K.one_le_B₃
   have hm : 0 ≤ 4 * Q.Cc * Q.Cs * K.B₃ := mul_nonneg Q.four_mul_Cc_mul_Cs_nonneg (by linarith)
   set a := min (min Q.aCirc a') (min c (c / (4 * Q.Cc * Q.Cs * K.B₃ + 1))) with ha
   have ha₀ : 0 < a := lt_min (lt_min Q.aCirc_pos ha') (lt_min hc (by positivity))
-  refine ⟨{ Q with aCirc := a, C₃' := C₃', aCirc_pos := ha₀, C₃'_nonneg := hC₃' }, eMc₀,
+  refine ⟨{ Q with aCirc := a, C₃' := C₃', aCirc_pos := ha₀, C₃'_nonneg := hC₃' }, eMc₀, hδ,
     fun eMc he ↦ ⟨(hreg eMc).mono ((min_le_left _ _).trans (min_le_right _ _)),
     (hQ eMc he).mono ((min_le_left _ _).trans (min_le_left _ _)) le_rfl le_rfl le_rfl le_rfl,
     (hB eMc).mono ((min_le_right _ _).trans (min_le_left _ _)) ?_⟩⟩
@@ -689,6 +695,19 @@ theorem IsMinimalOrbit.exists_isLocalisedBackgroundConstants [ConnectedSpace G.c
   rw [le_div_iff₀ (by positivity)] at h₁
   simp only [LocalisedBackgroundConstants.ρ, mul_zero, neg_zero, Real.exp_zero, mul_one]
   nlinarith [mul_nonneg hm ha₀.le]
+
+/-- **The numbers of `lem:localised-background`** (Core): for a compact connected group and
+numbers `K` at which `thm:minimiser` holds, there are numbers of the lemma which serve every block
+size `M_c = L^{eMc}` beyond a bound (`IsLocalisedBackgroundConstants`): those at the rate of numbers
+at which `prop:comparison` holds (`exists_isLocalisedBackgroundConstants_of_comparesAt`,
+`MinimiserConstants.hasRestrictionComparison`). -/
+theorem IsMinimalOrbit.exists_isLocalisedBackgroundConstants [ConnectedSpace G.carrier]
+    (hK : K.IsMinimalOrbit hr hG) :
+    ∃ (Q : LocalisedBackgroundConstants) (eMc₀ : ℕ), ∀ eMc : ℕ, eMc₀ ≤ eMc →
+      K.IsLocalisedBackgroundConstants hr hG eMc Q :=
+  let ⟨_, hQc⟩ := K.hasRestrictionComparison hG hr
+  let ⟨Q, eMc₀, _, h⟩ := hK.exists_isLocalisedBackgroundConstants_of_comparesAt hQc
+  ⟨Q, eMc₀, h⟩
 
 end MinimiserConstants
 

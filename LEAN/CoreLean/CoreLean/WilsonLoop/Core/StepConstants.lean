@@ -132,7 +132,8 @@ theorem IsMinimalOrbit.eventually_exists_isStepConstants [ConnectedSpace G.carri
   filter_upwards [hK.eventually_isOldTestsConstants,
     eventually_ge_atTop (L * (K.R₂ + 1) * K.M₁)] with eMc hO heMc
   -- `C₁₂ ≥ 1`, which the change of the rate for `prop:boundary-change` keeps
-  obtain ⟨O, hO, hC₁₂⟩ := (hO.and (OldTestsConstants.eventually_le_C₁₂ 1)).exists
+  obtain ⟨O, hO, hC₁₂⟩ :=
+    (hO.and (OldTestsConstants.atBot_le_atSmall (OldTestsConstants.eventually_le_C₁₂ 1))).exists
   obtain ⟨δ, hδ, hle, B, hB⟩ := hO.exists_isBoundaryChangeConstants
   exact ⟨⟨O.withδ₂ δ hδ, B, c, one_pos.trans_le hC₁₂, hc⟩, hK,
     heMc.trans (Nat.lt_pow_self K.one_lt_L).le, hO.mono (OldTestsConstants.withδ₂_le hle), hB, href⟩

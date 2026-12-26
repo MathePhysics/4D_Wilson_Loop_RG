@@ -39,7 +39,7 @@ So `U` is on `□^∼` a gauge transform of a small move of `U'`, whose plaquett
 
 @[expose] public section
 
-open Filter (atBot atTop eventually_ge_atTop)
+open Filter (atTop eventually_ge_atTop)
 
 open Finset
 
@@ -207,10 +207,12 @@ variable {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {r : ℝ} {L : �
   {K : MinimiserConstants G r L} {hr : G.IsLogRadius r} {hG : G.LieInput}
 
 /-- **`lem:old-tests`(i), first statement, for `n ≥ 1`** (Core): for a compact connected group `G`
-and numbers `K` at which `thm:minimiser` holds, for every large block size `M_c = L^{eMc}`, at all
-small numbers `O` (a small `c₈`, a small rate `δ₂`, a large `C₁₂`), for the tests of every cube
-system with the numbers `K` and `M_c` and one of the Core's transport rules, `f_□(V_n) ≤ ε_n`,
-`n ≥ 1`, for the cubes `□` of `𝗌_n` in `Ω^∼_{n+1}`, where the tests of the step pass.
+and numbers `K` at which `thm:minimiser` holds, and numbers `Q` at which `prop:comparison` holds at
+the block size and the width of `K` (`ComparisonConstants.ComparesAt`), for every large block size
+`M_c = L^{eMc}`, at all small numbers `O` (a small `c₈`, a large `C₁₂`) with a rate `δ₂` at most
+that of `Q`, for the tests of every cube system with the numbers `K` and `M_c` and one of the Core's
+transport rules, `f_□(V_n) ≤ ε_n`, `n ≥ 1`, for the cubes `□` of `𝗌_n` in `Ω^∼_{n+1}`, where the
+tests of the step pass.
 
 The Core's proof, with `□'` the cube of `𝗌_{n+1}` which contains `□`, a tested cube:
 `exists_eventually_plaqDev_cubeField_le` for `U = U_{n,□}(V_n)` and `U' = U_{n+1,□'}(V_{n+1})`, with
@@ -221,15 +223,15 @@ lower ones (`eq:old-tests-boundary`, `exists_eventually_bondDeviation_fieldAvera
 `160 C_c K₀ c₈ ≤ 1` and `C₁₂ ≥ 160 C_c K₁` (upstream's `OldTestsArith.first_term`,
 `plaquette_bound`). -/
 theorem IsMinimalOrbit.eventually_plaquetteTest_le_of_ne_zero [ConnectedSpace G.carrier]
-    (hK : K.IsMinimalOrbit hr hG) :
-    ∀ᶠ eMc : ℕ in atTop, ∀ᶠ O : OldTestsConstants in atBot,
+    (hK : K.IsMinimalOrbit hr hG) {Q : ComparisonConstants}
+    (hQ : Q.ComparesAt hG hr L K.eM₁ K.R₂) :
+    ∀ᶠ eMc : ℕ in atTop, ∀ᶠ O in OldTestsConstants.atSmall, O.δ₂ ≤ Q.δ₂ →
       ∀ (C : CubeSystem) (H : HistoryTests C G), H.UsesMinimiserConstants K hr hG eMc →
         H.UsesAxialOrMeanTransports →
         ∀ (n : ℕ), n ≠ 0 → ∀ (hk : n < C.k) (ℓ : Label C n) (σ : ℓ.StepChoice hk)
           (Vn : GField G (C.cellNum n)), H.OldTestsNumbers O n → H.StepTestsPass ℓ σ Vn →
           ∀ c ∈ (C.s n hk.le).inner ((C.r (n + 1) hk).unionSites (Cubes.enlarge ↑σ.region)),
             H.cubeTest.plaquetteTest n hk.le c Vn ≤ H.ε n := by
-  obtain ⟨Q, hQ⟩ := K.hasRestrictionComparison hG hr
   obtain ⟨Cc, hCc, a, ha, hcmp⟩ := hK.exists_eventually_plaqDev_cubeField_le hQ
   set δ := Q.δ₂
   have hδ : 0 < δ := Q.δ₂_pos
@@ -244,9 +246,9 @@ theorem IsMinimalOrbit.eventually_plaquetteTest_le_of_ne_zero [ConnectedSpace G.
     OldTestsConstants.eventually_plaq_bounds_le (N := N) hK₀0 (lt_min ha K.a₁v_pos),
     OldTestsConstants.eventually_mul_c₈_le K₀' ha, OldTestsConstants.eventually_mul_c₈_le K₁ ha,
     OldTestsConstants.eventually_mul_c₈_le (160 * Cc * K₀') one_pos,
-    OldTestsConstants.eventually_mul_c₈_le 1 one_pos, OldTestsConstants.eventually_δ₂_le hδ,
+    OldTestsConstants.eventually_mul_c₈_le 1 one_pos,
     OldTestsConstants.eventually_le_C₁₂ (160 * Cc * K₁ * 1)]
-    with O htc hplaq hplaq' htop hlow hsmall hK₀c hK₁c h160 hc₈ hδ₂ hC₁₂ C H hU h𝔱 n hn hk ℓ σ Vn
+    with O htc hplaq hplaq' htop hlow hsmall hK₀c hK₁c h160 hc₈ hC₁₂ hδ₂ C H hU h𝔱 n hn hk ℓ σ Vn
     hnum hT c hc
   have hM₂ : eMc ≤ C.eM₂ := hU.eMc_eq ▸ hnum.eMc_le_eM₂
   have hS := hK.minimiserSetting he hU hM₂

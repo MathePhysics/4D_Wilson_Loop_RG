@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.ComparisonRate
 public import CoreLean.WilsonLoop.Core.OldTestsNewBackground
 public import CoreLean.WilsonLoop.Core.OldTestsPlaquettes
 public import CoreLean.WilsonLoop.Core.OldTestsTransports
@@ -32,22 +33,30 @@ the choice of `c₈` in its proof (`MinimiserConstants.IsC₈Choice`): `10 B₃ 
   (`Core/OldTestsNewData.lean`): the first assertion of (ii).
 * `CoreLean.WilsonLoop.MinimiserConstants.IsMinimalOrbit.eventually_newBackgroundHolds`: the other
   two assertions of (ii) (`Core/OldTestsNewBackground.lean`).
-* `CoreLean.WilsonLoop.MinimiserConstants.IsMinimalOrbit.eventually_oldTestsHolds`,
-  `IsMinimalOrbit.exists_oldTestsHolds`: `lem:old-tests`, from its parts.
+* `CoreLean.WilsonLoop.MinimiserConstants.IsMinimalOrbit.eventually_oldTestsHolds_of_comparesAt`,
+  `IsMinimalOrbit.eventually_oldTestsHolds`, `IsMinimalOrbit.exists_oldTestsHolds`:
+  `lem:old-tests`, from its parts.
 * `CoreLean.WilsonLoop.MinimiserConstants.IsMinimalOrbit.eventually_isC₈Choice`: the Core's choice
   of `c₈`.
-* `CoreLean.WilsonLoop.MinimiserConstants.IsMinimalOrbit.eventually_isOldTestsConstants`,
-  `IsMinimalOrbit.exists_isOldTestsConstants`: the numbers of the lemma, with this choice.
+* `CoreLean.WilsonLoop.exists_isTorusBackgroundField_isOldTestsConstants`: the numbers of the lemma
+  at the rate `δ₂` of numbers of `thm:background-field`, for all numbers `K` of `thm:minimiser` at
+  once; `IsMinimalOrbit.eventually_isOldTestsConstants_of_comparesAt`,
+  `IsMinimalOrbit.eventually_isOldTestsConstants`, `IsMinimalOrbit.exists_isOldTestsConstants`: the
+  numbers of the lemma, with this choice.
 
 ## Implementation notes
 
 * **The form of the parts.**  Each part is stated for every large block size `M_c = L^{eMc}` at all
-  small numbers `O` (a small `c₈`, a small rate `δ₂`, a large `C₁₂`): the Core takes "`c₈` so small
-  and `C₁₂` so large that the inequalities which are used hold".  In Lean this is
-  `∀ᶠ eMc in atTop, ∀ᶠ O in atBot, …`, for the order of `OldTestsConstants`, so that the parts are
-  combined by the calculus of filters.  The lemma and its numbers are stated in this form
-  (`eventually_oldTestsHolds`, `eventually_isOldTestsConstants`), and with the bound on `eMc` and
-  the numbers themselves, as their users take them (`exists_oldTestsHolds`,
+  small numbers `O` (a small `c₈`, a large `C₁₂`): the Core takes "`c₈` so small and `C₁₂` so large
+  that the inequalities which are used hold".  In Lean this is
+  `∀ᶠ eMc in atTop, ∀ᶠ O in OldTestsConstants.atSmall, …`, so that the parts are combined by the
+  calculus of filters.  The rate `δ₂` is not chosen in the proof: the parts which read it hold for
+  every rate at most that of numbers `Q` at which `prop:comparison` holds (`O.δ₂ ≤ Q.δ₂ → …`), and
+  these numbers can be taken at the rate of `thm:background-field`, for all `K` at once
+  (`exists_isTorusBackgroundField_comparesAt`).  This is the Core's single rate.  The lemma and its
+  numbers are also stated at all small numbers in the order of `OldTestsConstants` (`atBot`, a small
+  rate; `eventually_oldTestsHolds`, `eventually_isOldTestsConstants`), and with the bound on `eMc`
+  and the numbers themselves, as their users take them (`exists_oldTestsHolds`,
   `exists_isOldTestsConstants`).
 * **The tested cubes**, which the proofs of (i) and (ii) share, are in
   `Core/OldTestsTestedCube.lean`.
@@ -60,7 +69,7 @@ the choice of `c₈` in its proof (`MinimiserConstants.IsC₈Choice`): `10 B₃ 
 ## References
 
 * Core, `lem:old-tests` with its proofs of (i) and of (ii), (iii), and the choice of `c₈` in them;
-  `lem:localised-background`, `eq:a-star`.
+  `lem:localised-background`, `eq:a-star`, `prop:comparison`, `thm:background-field`.
 -/
 
 @[expose] public section
@@ -71,38 +80,41 @@ namespace CoreLean
 
 namespace WilsonLoop
 
-variable {N : ℕ}
+variable {N : ℕ} {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {r : ℝ} {L : ℕ}
 
 namespace MinimiserConstants
 
-variable {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {r : ℝ} {L : ℕ}
-  {K : MinimiserConstants G r L} {hr : G.IsLogRadius r} {hG : G.LieInput}
+variable {K : MinimiserConstants G r L} {hr : G.IsLogRadius r} {hG : G.LieInput}
 
 /-! ### The parts -/
 
-/-- **`lem:old-tests`(i), first statement** (Core): for a compact connected group `G` and numbers
-`K` at which `thm:minimiser` holds, for every large block size `M_c = L^{eMc}`, at all small
-numbers `O` (a small `c₈`, a small rate `δ₂`, a large `C₁₂`), for the tests of every cube system
-with the numbers `K` and `M_c` and one of the Core's transport rules, `f_□(V_n) ≤ ε_n` for the
-cubes `□` of `𝗌_n` in `Ω^∼_{n+1}`, where the tests of the step pass
-(`OldTestsConstants.PlaquetteTestsHold`): the case `n = 0` (`eventually_plaquetteTest_zero_le`,
-which holds for every rule) and the case `n ≥ 1` (`eventually_plaquetteTest_le_of_ne_zero`). -/
+/-- **`lem:old-tests`(i), first statement** (Core): for a compact connected group `G`, numbers `K`
+at which `thm:minimiser` holds and numbers `Q` at which `prop:comparison` holds at the block size
+and the width of `K` (`ComparisonConstants.ComparesAt`), for every large block size
+`M_c = L^{eMc}`, at all small numbers `O` (a small `c₈`, a large `C₁₂`) with a rate at most that of
+`Q`, for the tests of every cube system with the numbers `K` and `M_c` and one of the Core's
+transport rules, `f_□(V_n) ≤ ε_n` for the cubes `□` of `𝗌_n` in `Ω^∼_{n+1}`, where the tests of the
+step pass (`OldTestsConstants.PlaquetteTestsHold`): the case `n = 0`
+(`eventually_plaquetteTest_zero_le`, which holds for every rule and every rate) and the case
+`n ≥ 1` (`eventually_plaquetteTest_le_of_ne_zero`). -/
 theorem IsMinimalOrbit.eventually_plaquetteTestsHold [ConnectedSpace G.carrier]
-    (hK : K.IsMinimalOrbit hr hG) :
-    ∀ᶠ eMc : ℕ in atTop, ∀ᶠ O : OldTestsConstants in atBot,
+    (hK : K.IsMinimalOrbit hr hG) {Q : ComparisonConstants}
+    (hQ : Q.ComparesAt hG hr L K.eM₁ K.R₂) :
+    ∀ᶠ eMc : ℕ in atTop, ∀ᶠ O in OldTestsConstants.atSmall, O.δ₂ ≤ Q.δ₂ →
       ∀ (C : CubeSystem) (H : HistoryTests C G), H.UsesMinimiserConstants K hr hG eMc →
         H.UsesAxialOrMeanTransports → O.PlaquetteTestsHold H := by
   filter_upwards [hK.eventually_plaquetteTest_zero_le,
-    hK.eventually_plaquetteTest_le_of_ne_zero] with eMc h₀ h₁
-  filter_upwards [h₀, h₁] with O h₀ h₁ C H hU h𝔱
+    hK.eventually_plaquetteTest_le_of_ne_zero hQ] with eMc h₀ h₁
+  filter_upwards [h₀, h₁] with O h₀ h₁ hδ C H hU h𝔱
   refine ⟨fun n hk ℓ σ Vn hnum hT c hc ↦ ?_⟩
   rcases eq_or_ne n 0 with rfl | hn
   · exact h₀ C H hU hk ℓ σ Vn hnum hT c hc
-  · exact h₁ C H hU h𝔱 n hn hk ℓ σ Vn hnum hT c hc
+  · exact h₁ hδ C H hU h𝔱 n hn hk ℓ σ Vn hnum hT c hc
 
-/-- **`lem:old-tests`(ii), second and third assertions** (Core): for a compact connected group `G`
-and numbers `K` at which `thm:minimiser` holds, for every large block size `M_c = L^{eMc}`, at all
-small numbers `O` (a small `c₈`, a small rate `δ₂`, a large `C₁₂`), for the tests of every cube
+/-- **`lem:old-tests`(ii), second and third assertions** (Core): for a compact connected group `G`,
+numbers `K` at which `thm:minimiser` holds and numbers `Q` at which `prop:comparison` holds at the
+block size and the width of `K`, for every large block size `M_c = L^{eMc}`, at all small numbers
+`O` (a small `c₈`, a large `C₁₂`) with a rate at most that of `Q`, for the tests of every cube
 system with the numbers `K` and `M_c`, the minimal configuration `U_{n+1}` of the new data of a step
 has `|U_{n+1}(∂p) - 1| ≤ 2 B₃ ε_{n+1} (a₀/a_{n+1})²` on `Ω_{n+1}`, and
 `‖V_n(b) V^{(n)}(b)⁻¹ - 1‖ ≤ C₁₂ ε_n` on `𝖻(Ω_{n+1})`, where the tests of the step pass and the
@@ -113,24 +125,26 @@ The Core proves them from the first assertion of (ii)
 the transports of (i) (`eventually_transportsHold`): the step is
 `eventually_newBackgroundHolds_of_newDataRegular`, at the numbers at which the three hold. -/
 theorem IsMinimalOrbit.eventually_newBackgroundHolds [ConnectedSpace G.carrier]
-    (hK : K.IsMinimalOrbit hr hG) :
-    ∀ᶠ eMc : ℕ in atTop, ∀ᶠ O : OldTestsConstants in atBot,
+    (hK : K.IsMinimalOrbit hr hG) {Q : ComparisonConstants}
+    (hQ : Q.ComparesAt hG hr L K.eM₁ K.R₂) :
+    ∀ᶠ eMc : ℕ in atTop, ∀ᶠ O in OldTestsConstants.atSmall, O.δ₂ ≤ Q.δ₂ →
       ∀ (C : CubeSystem) (H : HistoryTests C G), H.UsesMinimiserConstants K hr hG eMc →
           O.NewBackgroundHolds H K.eM₁ K.R₂ K.B₃ := by
   filter_upwards [K.eventually_newDataRegular hr hG, hK.eventually_transportsHold,
-    hK.eventually_newBackgroundHolds_of_newDataRegular] with eMc h₁ h₂ h₃
-  filter_upwards [h₁, h₂, h₃] with O h₁ h₂ h₃ C H hU
+    hK.eventually_newBackgroundHolds_of_newDataRegular hQ] with eMc h₁ h₂ h₃
+  filter_upwards [h₁, h₂, h₃] with O h₁ h₂ h₃ hδ C H hU
   -- at the steps in question the rule of the tests is `m`
   exact .of_usesMeanTransports fun h𝔱 ↦
-    h₃ C H hU (h₁ C H hU) (h₂ C H hU h𝔱.usesAxialOrMeanTransports)
+    h₃ hδ C H hU (h₁ C H hU) (h₂ C H hU h𝔱.usesAxialOrMeanTransports)
 
 /-! ### The lemma -/
 
-/-- **`lem:old-tests`, at all small numbers** (Core): for a compact connected group `G` and numbers
-`K` at which `thm:minimiser` holds, for every large block size `M_c = L^{eMc}`, the conclusion of
-the lemma holds at all small numbers `O` (a small `c₈`, a small rate `δ₂`, a large `C₁₂`) for the
-tests of every cube system with the numbers `K` and `M_c` whose transport rule is `ax` or `m`
-(`def:transports`).
+/-- **`lem:old-tests`, at all small numbers with the rate of `prop:comparison`** (Core): for a
+compact connected group `G`, numbers `K` at which `thm:minimiser` holds and numbers `Q` at which
+`prop:comparison` holds at the block size and the width of `K` (`ComparisonConstants.ComparesAt`),
+for every large block size `M_c = L^{eMc}`, the conclusion of the lemma holds at all small numbers
+`O` (a small `c₈`, a large `C₁₂`) with a rate `δ₂` at most that of `Q`, for the tests of every cube
+system with the numbers `K` and `M_c` whose transport rule is `ax` or `m` (`def:transports`).
 
 The conclusion is the conjunction of its parts (`OldTestsConstants.holds_iff`): the two statements
 of (i) (`eventually_plaquetteTestsHold`, `eventually_transportsHold`), the first assertion of (ii)
@@ -138,18 +152,37 @@ of (i) (`eventually_plaquetteTestsHold`, `eventually_transportsHold`), the first
 (`eventually_newBackgroundHolds`, from the first one and the second statement of (i)), and the first
 claim of (iii) (`eventually_referenceFieldHolds`, by `lem:localised-background`(iii) with
 `Y = □'^{∼4}`).  All of them hold at the same small numbers: "`c₈` so small and `C₁₂` so large that
-the inequalities which are used hold". -/
+the inequalities which are used hold"; the rate is not chosen in the proof, only bounded by that of
+`prop:comparison`, which is the rate of `thm:background-field`
+(`exists_isTorusBackgroundField_isOldTestsConstants`). -/
+theorem IsMinimalOrbit.eventually_oldTestsHolds_of_comparesAt [ConnectedSpace G.carrier]
+    (hK : K.IsMinimalOrbit hr hG) {Q : ComparisonConstants}
+    (hQ : Q.ComparesAt hG hr L K.eM₁ K.R₂) :
+    ∀ᶠ eMc : ℕ in atTop, ∀ᶠ O in OldTestsConstants.atSmall, O.δ₂ ≤ Q.δ₂ →
+      ∀ (C : CubeSystem) (H : HistoryTests C G), H.UsesMinimiserConstants K hr hG eMc →
+        H.UsesAxialOrMeanTransports → O.Holds H K.eM₁ K.R₂ K.B₃ := by
+  filter_upwards [hK.eventually_plaquetteTestsHold hQ, hK.eventually_transportsHold,
+    K.eventually_newDataRegular hr hG, hK.eventually_newBackgroundHolds hQ,
+    hK.eventually_referenceFieldHolds hQ] with eMc h₁ h₂ h₃ h₄ h₅
+  filter_upwards [h₁, h₂, h₃, h₄, h₅] with O h₁ h₂ h₃ h₄ h₅ hδ C H hU h𝔱
+  have hδ' : O.δ₂ ≤ 2 * Q.δ₂ := hδ.trans (by linarith [Q.δ₂_pos])
+  exact OldTestsConstants.holds_iff.2 ⟨h₁ hδ C H hU h𝔱, h₂ C H hU h𝔱, h₃ C H hU,
+    h₄ hδ C H hU, h₅ hδ' C H hU⟩
+
+/-- **`lem:old-tests`, at all small numbers** (Core): for a compact connected group `G` and numbers
+`K` at which `thm:minimiser` holds, for every large block size `M_c = L^{eMc}`, the conclusion of
+the lemma holds at all small numbers `O` (a small `c₈`, a small rate `δ₂`, a large `C₁₂`) for the
+tests of every cube system with the numbers `K` and `M_c` whose transport rule is `ax` or `m`
+(`def:transports`): `eventually_oldTestsHolds_of_comparesAt` at numbers of `prop:comparison`
+(`MinimiserConstants.hasRestrictionComparison`). -/
 theorem IsMinimalOrbit.eventually_oldTestsHolds [ConnectedSpace G.carrier]
     (hK : K.IsMinimalOrbit hr hG) :
     ∀ᶠ eMc : ℕ in atTop, ∀ᶠ O : OldTestsConstants in atBot,
       ∀ (C : CubeSystem) (H : HistoryTests C G), H.UsesMinimiserConstants K hr hG eMc →
-        H.UsesAxialOrMeanTransports → O.Holds H K.eM₁ K.R₂ K.B₃ := by
-  filter_upwards [hK.eventually_plaquetteTestsHold, hK.eventually_transportsHold,
-    K.eventually_newDataRegular hr hG, hK.eventually_newBackgroundHolds,
-    hK.eventually_referenceFieldHolds] with eMc h₁ h₂ h₃ h₄ h₅
-  filter_upwards [h₁, h₂, h₃, h₄, h₅] with O h₁ h₂ h₃ h₄ h₅ C H hU h𝔱
-  exact OldTestsConstants.holds_iff.2 ⟨h₁ C H hU h𝔱, h₂ C H hU h𝔱, h₃ C H hU,
-    h₄ C H hU, h₅ C H hU⟩
+        H.UsesAxialOrMeanTransports → O.Holds H K.eM₁ K.R₂ K.B₃ :=
+  let ⟨Q, hQ⟩ := K.hasRestrictionComparison hG hr
+  (hK.eventually_oldTestsHolds_of_comparesAt hQ).mono fun _ h ↦
+    OldTestsConstants.eventually_atBot_of_atSmall Q.δ₂_pos h
 
 /-- **`lem:old-tests`** (Core): for a compact connected group `G` and numbers `K` of
 `thm:minimiser` at which its conclusion holds (`MinimiserConstants.IsMinimalOrbit`), there are, for
@@ -170,29 +203,74 @@ theorem IsMinimalOrbit.exists_oldTestsHolds [ConnectedSpace G.carrier]
 
 /-! ### The numbers with the Core's choice of `c₈` -/
 
-/-- **The Core's choice of `c₈` in the proof of `lem:old-tests`** holds at all small numbers, for
-every large block size `M_c = L^{eMc}` (`MinimiserConstants.IsC₈Choice`): `10 B₃ L² c₈ ≤ a^v_1`, and
-`3 L² c₈ ≤ a_∘` for the threshold `a_∘` of numbers of `lem:localised-background`
-(`exists_isLocalisedBackgroundConstants`). -/
+/-- **The Core's choice of `c₈` in the proof of `lem:old-tests`** holds at all small numbers, at any
+rate, for every large block size `M_c = L^{eMc}` (`MinimiserConstants.IsC₈Choice`):
+`10 B₃ L² c₈ ≤ a^v_1`, and `3 L² c₈ ≤ a_∘` for the threshold `a_∘` of numbers of
+`lem:localised-background` (`exists_isLocalisedBackgroundConstants`). -/
 theorem IsMinimalOrbit.eventually_isC₈Choice [ConnectedSpace G.carrier]
     (hK : K.IsMinimalOrbit hr hG) :
-    ∀ᶠ eMc : ℕ in atTop, ∀ᶠ O : OldTestsConstants in atBot, K.IsC₈Choice hr hG eMc O := by
+    ∀ᶠ eMc : ℕ in atTop, ∀ᶠ O in OldTestsConstants.atSmall, K.IsC₈Choice hr hG eMc O := by
   obtain ⟨Q, e₀, h₀⟩ := hK.exists_isLocalisedBackgroundConstants
   filter_upwards [eventually_ge_atTop e₀] with eMc he₀
   filter_upwards [OldTestsConstants.eventually_mul_c₈_le (10 * K.B₃ * L ^ 2) K.a₁v_pos,
     OldTestsConstants.eventually_mul_c₈_le (3 * L ^ 2) Q.aCirc_pos] with O hB hQc
   exact ⟨hB, Q, h₀ eMc he₀, hQc⟩
 
+/-- **The numbers of `lem:old-tests` with the Core's choice of `c₈`, at the rate of
+`prop:comparison`** (Core): for numbers `Q` at which `prop:comparison` holds at the block size and
+the width of `K`, for every large block size `M_c = L^{eMc}`, all small numbers `O` with a rate at
+most that of `Q` are numbers of the lemma (`MinimiserConstants.IsOldTestsConstants`), by
+`eventually_isC₈Choice` and `eventually_oldTestsHolds_of_comparesAt`. -/
+theorem IsMinimalOrbit.eventually_isOldTestsConstants_of_comparesAt [ConnectedSpace G.carrier]
+    (hK : K.IsMinimalOrbit hr hG) {Q : ComparisonConstants}
+    (hQ : Q.ComparesAt hG hr L K.eM₁ K.R₂) :
+    ∀ᶠ eMc : ℕ in atTop, ∀ᶠ O in OldTestsConstants.atSmall, O.δ₂ ≤ Q.δ₂ →
+      K.IsOldTestsConstants hr hG eMc O := by
+  filter_upwards [hK.eventually_isC₈Choice, hK.eventually_oldTestsHolds_of_comparesAt hQ]
+    with eMc h₁ h₂
+  filter_upwards [h₁, h₂] with O h₁ h₂ hδ
+  exact ⟨h₁, h₂ hδ⟩
+
+end MinimiserConstants
+
+variable (L) in
+/-- **The numbers of `lem:old-tests` at the rate of `thm:background-field`** (Core, `lem:old-tests`,
+whose rate `δ₂` is that of `thm:background-field`, with the Core's choice of `c₈`): for a compact
+connected group, `β_d ∈ (0, 1)` and `δ_max > 0`, there are numbers `Kd` of `thm:background-field`
+with a rate `δ₂ ≤ δ_max` and a block size `M'_c` for which the theorem holds on the torus
+(`BackgroundFieldNumbers.IsTorusBackgroundField`), such that for all numbers `K` at which
+`thm:minimiser` holds, for every large block size `M_c = L^{eMc}`, all small numbers `O` (a small
+`c₈`, a large `C₁₂`) with a rate at most `δ₂` are numbers of the lemma
+(`MinimiserConstants.IsOldTestsConstants`); in particular there are such numbers with the rate `δ₂`
+(`OldTestsConstants.exists_δ₂_eq_of_atSmall`).  The rate does not depend on `K` or `M_c`: it is
+that of numbers of `prop:comparison` for all `K` at once
+(`exists_isTorusBackgroundField_comparesAt`, `eventually_isOldTestsConstants_of_comparesAt`). -/
+theorem exists_isTorusBackgroundField_isOldTestsConstants [ConnectedSpace G.carrier]
+    (hr : G.IsLogRadius r) (hG : G.LieInput) {βd δMax : ℝ} (hβd : 0 < βd) (hβd' : βd < 1)
+    (hδMax : 0 < δMax) :
+    ∃ (Kd : BackgroundFieldNumbers) (Mc : ℕ), Kd.δ₂ ≤ δMax ∧
+      Kd.IsTorusBackgroundField hG L ((1 + βd) / 2) Mc ∧
+      ∀ K : MinimiserConstants G r L, K.IsMinimalOrbit hr hG →
+        ∀ᶠ eMc : ℕ in atTop, ∀ᶠ O in OldTestsConstants.atSmall, O.δ₂ ≤ Kd.δ₂ →
+          K.IsOldTestsConstants hr hG eMc O := by
+  obtain ⟨Kd, Mc, hδ, hKd, Q, hQδ, hQ⟩ :=
+    exists_isTorusBackgroundField_comparesAt hG L hr hβd hβd' hδMax
+  exact ⟨Kd, Mc, hδ, hKd, fun K hK ↦ hQδ ▸ hK.eventually_isOldTestsConstants_of_comparesAt (hQ K)⟩
+
+namespace MinimiserConstants
+
+variable {K : MinimiserConstants G r L} {hr : G.IsLogRadius r} {hG : G.LieInput}
+
 /-- **The numbers of `lem:old-tests` with the Core's choice of `c₈`** (Core): for every large block
 size `M_c = L^{eMc}`, all small numbers `O` are numbers of the lemma
-(`MinimiserConstants.IsOldTestsConstants`), by `eventually_isC₈Choice` and
-`eventually_oldTestsHolds`. -/
+(`MinimiserConstants.IsOldTestsConstants`): those at the rate of numbers of `thm:background-field`
+(`exists_isTorusBackgroundField_isOldTestsConstants`). -/
 theorem IsMinimalOrbit.eventually_isOldTestsConstants [ConnectedSpace G.carrier]
     (hK : K.IsMinimalOrbit hr hG) :
     ∀ᶠ eMc : ℕ in atTop, ∀ᶠ O : OldTestsConstants in atBot, K.IsOldTestsConstants hr hG eMc O := by
-  filter_upwards [hK.eventually_isC₈Choice, hK.eventually_oldTestsHolds] with eMc h₁ h₂
-  filter_upwards [h₁, h₂] with O h₁ h₂
-  exact ⟨h₁, h₂⟩
+  obtain ⟨Kd, -, -, -, h⟩ := exists_isTorusBackgroundField_isOldTestsConstants L hr hG
+    (βd := 1 / 2) (by norm_num) (by norm_num) one_pos
+  exact (h K hK).mono fun _ h ↦ OldTestsConstants.eventually_atBot_of_atSmall Kd.δ₂_pos h
 
 /-- **The numbers of `lem:old-tests` exist, with the Core's choice of `c₈`** (Core, `lem:old-tests`
 and the choice of `c₈` in its proof): for a compact connected group `G` and numbers `K` at which

@@ -27,7 +27,7 @@ restrictions of `U_{n+1}` and `U'` to `Y'`.
 
 @[expose] public section
 
-open Filter (atBot atTop eventually_ge_atTop)
+open Filter (atTop eventually_ge_atTop)
 
 open Finset
 

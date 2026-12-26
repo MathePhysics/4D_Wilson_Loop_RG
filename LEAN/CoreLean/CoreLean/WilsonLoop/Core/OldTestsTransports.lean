@@ -96,7 +96,7 @@ cube system with the numbers `K` and `M_c` whose rule `𝔱` has close transport
 `y ∈ T^{(n+1)} ∩ Ω^∼_{n+1}` and `x ∈ B^1(y)`, where the tests of the step pass. -/
 theorem IsMinimalOrbit.eventually_transportsHold_of_hasCloseTransports
     (hK : K.IsMinimalOrbit hr hG) {t : ℝ} (ht : 0 < t) :
-    ∀ᶠ eMc : ℕ in atTop, ∀ᶠ O : OldTestsConstants in atBot,
+    ∀ᶠ eMc : ℕ in atTop, ∀ᶠ O in OldTestsConstants.atSmall,
       ∀ (C : CubeSystem) (H : HistoryTests C G), H.UsesMinimiserConstants K hr hG eMc →
         H.𝔱.HasCloseTransports t → O.TransportsHold H := by
   filter_upwards [hK.eventually_testedCube] with eMc h
@@ -133,7 +133,7 @@ and `M_c` whose transport rule `𝔱` is `ax` or `m` (`def:transports`;
 `HistoryTests.UsesAxialOrMeanTransports`), `‖V_{n,𝔱}(y, x) - 1‖ < ε_n` for
 `y ∈ T^{(n+1)} ∩ Ω^∼_{n+1}` and `x ∈ B^1(y)`, where the tests of the step pass. -/
 theorem IsMinimalOrbit.eventually_transportsHold (hK : K.IsMinimalOrbit hr hG) :
-    ∀ᶠ eMc : ℕ in atTop, ∀ᶠ O : OldTestsConstants in atBot,
+    ∀ᶠ eMc : ℕ in atTop, ∀ᶠ O in OldTestsConstants.atSmall,
       ∀ (C : CubeSystem) (H : HistoryTests C G), H.UsesMinimiserConstants K hr hG eMc →
         H.UsesAxialOrMeanTransports → O.TransportsHold H := by
   obtain ⟨c, hc, hm⟩ := TransportRule.exists_hasCloseTransports hr hG

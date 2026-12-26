@@ -58,9 +58,10 @@ minimal configurations of the same data lie in one orbit of the gauge transforma
   `prop:comparison`, `lem:localised-background`, `lem:old-tests` and `lem:deviation-test-action`
   read too.  Here it is the field `Kd.δ₂` of the numbers `Kd` (`IsTorusBackgroundField`).  The
   rate `ComparisonConstants.δ₂` of `prop:comparison`, chosen with upstream's comparison theorem, can
-  be taken equal to it (`Core/ComparisonRate.lean`, `exists_isTorusBackgroundField_comparesAt`).
-  Not yet tied to it: the rate `O.δ₂` of the numbers `OldTestsConstants` of `lem:old-tests`, and
-  the rate of `lem:old-region-configuration` (`Core/OldRegionField.lean`).
+  be taken equal to it (`Core/ComparisonRate.lean`, `exists_isTorusBackgroundField_comparesAt`),
+  and the statements which read it take the numbers `Q`: `lem:old-tests` holds at every rate at
+  most `Kd.δ₂` (`exists_isTorusBackgroundField_isOldTestsConstants`), and
+  `lem:old-region-configuration` has the rate `½ Q.δ₂` (`exists_oldRegionField`).
 
 ## References
 

@@ -35,7 +35,7 @@ third assertions of (ii).
 
 @[expose] public section
 
-open Filter (atBot atTop eventually_ge_atTop)
+open Filter (atTop eventually_ge_atTop)
 
 open Finset
 
@@ -55,20 +55,23 @@ variable {N : ℕ} {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {r : �
 namespace MinimiserConstants
 
 /-- **The plaquettes of `U_{n+1}` near a cube of `Ω_{n+1}`** (Core, the proof of
-`lem:old-tests`(ii), "The plaquettes of `U_{n+1}`"): there is a number `C₃ ≥ 0` such that for every
-large block size `M_c = L^{eMc}`, at all small numbers `O` at which the first assertion of (ii) and
-the second statement of (i) hold, for the tests of every cube system with the numbers `K` and `M_c`,
-at every step under the hypotheses of (ii) where the tests of the step pass, and for a cube `□'` of
-`𝗌_{n+1}` in `Ω_{n+1}`, a plaquette `p` of `T^{(0)}` in `□'^∼` and in the domain `Ω_m` of the new
-sequence, `m ≤ n + 1`, has `|U_{n+1}(∂p) - 1| ≤ ((1 + κ_s) ε_{n+1} + C₃ ϑ_n)(a₀/a_m)²`.
+`lem:old-tests`(ii), "The plaquettes of `U_{n+1}`"): for numbers `Q` at which `prop:comparison`
+holds at the block size and the width of `K` (`ComparisonConstants.ComparesAt`) there is a number
+`C₃ ≥ 0` such that for every large block size `M_c = L^{eMc}`, at all small numbers `O` with a rate
+at most that of `Q` at which the first assertion of (ii) and the second statement of (i) hold, for
+the tests of every cube system with the numbers `K` and `M_c`, at every step under the hypotheses
+of (ii) where the tests of the step pass, and for a cube `□'` of `𝗌_{n+1}` in `Ω_{n+1}`, a
+plaquette `p` of `T^{(0)}` in `□'^∼` and in the domain `Ω_m` of the new sequence, `m ≤ n + 1`, has
+`|U_{n+1}(∂p) - 1| ≤ ((1 + κ_s) ε_{n+1} + C₃ ϑ_n)(a₀/a_m)²`.
 
 This is `exists_eventually_plaqDev_stepMinimiser_le` with `γ = (1 + κ_s) ε_{n+1}` by the test of
 `□'`, `β = K₀ ϑ_n` (`exists_eventually_bondDeviation_le`) and `β' = K₂ ε̂`
 (`exists_eventually_bondDeviation_fieldAverage_stepMinimiser_le`), where
 `e^{-¼ δ₂ M₂ R_{n+1}} ε̂ ≤ C₁₂⁻¹ ϑ_n ≤ ϑ_n` by the hypothesis on `ε̂`. -/
 theorem IsMinimalOrbit.exists_eventually_plaqDev_stepMinimiser_le_add [ConnectedSpace G.carrier]
-    (hK : K.IsMinimalOrbit hr hG) :
-    ∃ C₃ ≥ (0 : ℝ), ∀ᶠ eMc : ℕ in atTop, ∀ᶠ O : OldTestsConstants in atBot,
+    (hK : K.IsMinimalOrbit hr hG) {Q : ComparisonConstants}
+    (hQ : Q.ComparesAt hG hr L K.eM₁ K.R₂) :
+    ∃ C₃ ≥ (0 : ℝ), ∀ᶠ eMc : ℕ in atTop, ∀ᶠ O in OldTestsConstants.atSmall, O.δ₂ ≤ Q.δ₂ →
       ∀ (C : CubeSystem) (H : HistoryTests C G), H.UsesMinimiserConstants K hr hG eMc →
         O.NewDataRegular H K.eM₁ K.R₂ → O.TransportsHold H →
         ∀ (n : ℕ) (hk : n < C.k) (ℓ : Label C n) (σ : ℓ.StepChoice hk)
@@ -83,7 +86,6 @@ theorem IsMinimalOrbit.exists_eventually_plaqDev_stepMinimiser_le_add [Connected
             (plaqDev (H.stepMinimiser ℓ σ hLR W.sites V Vn) (x, μ, ν) : ℝ) ≤
               ((1 + H.κs) * (H.ε (n + 1)).toReal + C₃ * (H.ϑ n).toReal) *
                 (C.spacing 0 / C.spacing m) ^ 2 := by
-  obtain ⟨Q, hQ⟩ := K.hasRestrictionComparison hG hr
   obtain ⟨Cc, hCc, a, ha, hcmp⟩ := hK.exists_eventually_plaqDev_stepMinimiser_le hQ
   set δ := Q.δ₂
   have hδ : 0 < δ := Q.δ₂_pos
@@ -96,9 +98,8 @@ theorem IsMinimalOrbit.exists_eventually_plaqDev_stepMinimiser_le_add [Connected
   filter_upwards [htc, hplaq, htop, hlow, OldTestsConstants.eventually_plaq_bounds_le (N := N)
       le_rfl ha, OldTestsConstants.eventually_mul_c₈_le (3 * (L : ℝ) ^ 2) ha,
     OldTestsConstants.eventually_mul_c₈_le K₀ ha, OldTestsConstants.eventually_mul_c₈_le K₂ ha,
-    OldTestsConstants.eventually_mul_c₈_le 1 one_pos, OldTestsConstants.eventually_δ₂_le hδ,
-    OldTestsConstants.eventually_le_C₁₂ 1]
-    with O htc hplaq htop hlow hsmall hε'a hK₀c hK₂c hc₈ hδ₂ hC₁₂ C H hU hdata htr n hk ℓ σ hLR Vn V
+    OldTestsConstants.eventually_mul_c₈_le 1 one_pos, OldTestsConstants.eventually_le_C₁₂ 1]
+    with O htc hplaq htop hlow hsmall hε'a hK₀c hK₂c hc₈ hC₁₂ hδ₂ C H hU hdata htr n hk ℓ σ hLR Vn V
       heM₁ W ε hnum hT hreg q hq m hm x μ ν hx hxΩ
   have hP := hreg.toOldTestsParams
   have hq' : q ∈ (C.s (n + 1) hk).inner ((C.r (n + 1) hk).unionSites (enlarge ↑σ.region)) :=
@@ -143,9 +144,10 @@ theorem IsMinimalOrbit.exists_eventually_plaqDev_stepMinimiser_le_add [Connected
 
 /-- **`lem:old-tests`(ii), second and third assertions, from the first one and the bound of the
 transports** (Core): for a compact connected group `G` and numbers `K` at which `thm:minimiser`
-holds, for every large block size `M_c = L^{eMc}`, at all small numbers `O` (a small `c₈`, a small
-rate `δ₂`, a large `C₁₂`), for the tests of every cube system with the numbers `K` and `M_c`, if the
-first assertion of (ii) and the second statement of (i) hold at `O`, then where the tests of the
+holds, and numbers `Q` at which `prop:comparison` holds at the block size and the width of `K`, for
+every large block size `M_c = L^{eMc}`, at all small numbers `O` (a small `c₈`, a large `C₁₂`) with
+a rate at most that of `Q`, for the tests of every cube system with the numbers `K` and `M_c`, if
+the first assertion of (ii) and the second statement of (i) hold at `O`, then where the tests of the
 step pass and the data of the label are regular, the minimal configuration `U_{n+1}` of the new data
 has `|U_{n+1}(∂p) - 1| ≤ 2 B₃ ε_{n+1} (a₀/a_{n+1})²` on `Ω_{n+1}`, and
 `‖V_n(b) V^{(n)}(b)⁻¹ - 1‖ ≤ C₁₂ ε_n` on `𝖻(Ω_{n+1})` (`OldTestsConstants.NewBackgroundHolds`).
@@ -160,12 +162,13 @@ has `|U_{n+1}(∂p) - 1| ≤ 2 B₃ ε_{n+1} (a₀/a_{n+1})²` on `Ω_{n+1}`, an
   (`HistoryTests.exists_bondDeviation_fieldAverage_stepMinimiser_le`), and `V_n(b)` is within
   `K₀ ϑ_n` of it (`exists_eventually_bondDeviation_le`). -/
 theorem IsMinimalOrbit.eventually_newBackgroundHolds_of_newDataRegular [ConnectedSpace G.carrier]
-    (hK : K.IsMinimalOrbit hr hG) :
-    ∀ᶠ eMc : ℕ in atTop, ∀ᶠ O : OldTestsConstants in atBot,
+    (hK : K.IsMinimalOrbit hr hG) {Q : ComparisonConstants}
+    (hQ : Q.ComparesAt hG hr L K.eM₁ K.R₂) :
+    ∀ᶠ eMc : ℕ in atTop, ∀ᶠ O in OldTestsConstants.atSmall, O.δ₂ ≤ Q.δ₂ →
       ∀ (C : CubeSystem) (H : HistoryTests C G), H.UsesMinimiserConstants K hr hG eMc →
           O.NewDataRegular H K.eM₁ K.R₂ → O.TransportsHold H →
             O.NewBackgroundHolds H K.eM₁ K.R₂ K.B₃ := by
-  obtain ⟨C₃, hC₃, hplaqU⟩ := hK.exists_eventually_plaqDev_stepMinimiser_le_add
+  obtain ⟨C₃, hC₃, hplaqU⟩ := hK.exists_eventually_plaqDev_stepMinimiser_le_add hQ
   obtain ⟨K₀, hK₀, htop⟩ := hK.exists_eventually_bondDeviation_le
   obtain ⟨K₂, hK₂, c, hc, havg⟩ :=
     HistoryTests.exists_bondDeviation_fieldAverage_stepMinimiser_le K hr hG
@@ -178,7 +181,7 @@ theorem IsMinimalOrbit.eventually_newBackgroundHolds_of_newDataRegular [Connecte
     OldTestsConstants.eventually_mul_c₈_le 1 one_pos,
     OldTestsConstants.eventually_mul_c₈_le 3 hc,
     OldTestsConstants.eventually_le_C₁₂ (K₀ + 7 * K₂)]
-    with O htc hplaqU hplaq htop hsmall hε'a hC₃c hc₈ hc₈c hC₁₂ C H hU hdata htr
+    with O htc hplaqU hplaq htop hsmall hε'a hC₃c hc₈ hc₈c hC₁₂ hδ C H hU hdata htr
   -- the bounds of the numbers
   have key (n : ℕ) (hnum : H.OldTestsNumbers O n) :
       C₃ * (H.ϑ n).toReal ≤ 1 / 2 * (H.ε (n + 1)).toReal ∧
@@ -211,7 +214,7 @@ theorem IsMinimalOrbit.eventually_newBackgroundHolds_of_newDataRegular [Connecte
       (p := (y.cast C.cellNum_zero.symm, μ, ν)) hlt.ne (z := y)
       (by rwa [C.plaqCornerSites_zero_cast (Nat.zero_le _)])
     rw [C.plaqCornerSites_zero_cast (Nat.zero_le _)] at hsub
-    refine (hplaqU C H hU hdata htr n hk ℓ σ hLR Vn V heM₁ W ε hnum hT hreg _
+    refine (hplaqU hδ C H hU hdata htr n hk ℓ σ hLR Vn V heM₁ W ε hnum hT hreg _
       (cubeOf_mem_inner_unionSites (C.s_side_dvd_r hk) hyΩ) le_rfl hsub hpΩ).trans
       (mul_le_mul_of_nonneg_right ?_ (by positivity))
     have := (key n hnum).1
@@ -251,7 +254,7 @@ theorem IsMinimalOrbit.eventually_newBackgroundHolds_of_newDataRegular [Connecte
       (α := (1 + H.κs) * (H.ε (n + 1)).toReal + C₃ * (H.ϑ n).toReal)
       (α' := (1 + H.κs) * (H.ε (n + 1)).toReal) (τ := (H.ε n).toReal) (by positivity)
       (by linarith) (by positivity) (by linarith) hε₀.le
-      (fun x ν ρ hx ↦ hplaqU C H hU hdata htr n hk ℓ σ hLR Vn V heM₁ W ε hnum hT hreg q hq
+      (fun x ν ρ hx ↦ hplaqU hδ C H hU hdata htr n hk ℓ σ hLR Vn V heM₁ W ε hnum hT hreg q hq
         n.le_succ hx (hx.trans (hYΩ.trans Label.unionSites_enlarge_region_subset_step_Ω)))
       hqT.plaqDev_stepCubeField_le (fun z hz ↦ ?_) le_rfl b hbq
     · rw [← H.stepEvaluationField_eq, ← H.stepReferenceField_eq_fieldAverage,

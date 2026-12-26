@@ -59,7 +59,7 @@ They are the fields of one structure, `HistoryTests.TestedCube`.
 
 @[expose] public section
 
-open Filter (atBot atTop eventually_ge_atTop)
+open Filter (atTop eventually_ge_atTop)
 
 open Finset
 
@@ -333,7 +333,7 @@ large block size `M_c = L^{eMc}`, at all small numbers `O` (a small `c₈`), for
 cube system with the numbers `K` and `M_c`.  The bound is `R₂ M₁ ≤ M_c`, and the numbers are those
 with `(5/4) c₈ ≤ c₂ᵘ`. -/
 theorem IsMinimalOrbit.eventually_testedCube (hK : K.IsMinimalOrbit hr hG) :
-    ∀ᶠ eMc : ℕ in atTop, ∀ᶠ O : OldTestsConstants in atBot,
+    ∀ᶠ eMc : ℕ in atTop, ∀ᶠ O in OldTestsConstants.atSmall,
       ∀ (C : CubeSystem) (H : HistoryTests C G), H.UsesMinimiserConstants K hr hG eMc →
           ∀ (n : ℕ) (hk : n < C.k) (ℓ : Label C n) (σ : ℓ.StepChoice hk)
             (Vn : GField G (C.cellNum n)), H.OldTestsNumbers O n → H.StepTestsPass ℓ σ Vn →

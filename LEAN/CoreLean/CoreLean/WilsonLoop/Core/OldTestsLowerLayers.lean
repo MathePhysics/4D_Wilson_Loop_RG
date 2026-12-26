@@ -46,7 +46,7 @@ and `V^{(n)}_{□'}`, which deviate by at most `K₀ ϑ_n` at the bonds in `□'
 
 @[expose] public section
 
-open Filter (atBot atTop eventually_ge_atTop)
+open Filter (atTop eventually_ge_atTop)
 
 open Finset
 
@@ -144,7 +144,7 @@ both ends in `□^{∼2}`, with `U = U_{n,□}(V_n)` and `U' = U_{n+1,□'}(V_{n
 theorem MinimiserConstants.IsMinimalOrbit.exists_eventually_bondDeviation_fieldAverage_le
     [NeZero N] {r : ℝ} {L : ℕ} {K : MinimiserConstants G r L} {hr : G.IsLogRadius r}
     {hG : G.LieInput} (hK : K.IsMinimalOrbit hr hG) :
-    ∃ K₁ ≥ (0 : ℝ), ∀ᶠ eMc : ℕ in atTop, ∀ᶠ O : OldTestsConstants in atBot,
+    ∃ K₁ ≥ (0 : ℝ), ∀ᶠ eMc : ℕ in atTop, ∀ᶠ O in OldTestsConstants.atSmall,
       ∀ (C : CubeSystem) (H : HistoryTests C G), H.UsesMinimiserConstants K hr hG eMc →
         H.UsesAxialOrMeanTransports →
         ∀ (n : ℕ) (hk : n < C.k) (ℓ : Label C n) (σ : ℓ.StepChoice hk)
