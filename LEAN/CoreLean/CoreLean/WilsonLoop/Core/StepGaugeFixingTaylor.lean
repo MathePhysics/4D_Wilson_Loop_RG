@@ -34,9 +34,8 @@ unit lattice at `C A` (the remark after `def:unit-form`): with
 
 * **Holomorphy.**  The transports of the blocks are holomorphic in the move at `V^{(n)}` because
   `V^{(n)}` lies in the domain of the mean of the radius `ϱ_m/2 < 2^{-10}`
-  (`IsSmallStepData.meanDomainAt_stepReference`,
-  `RelativeAverage.MeanDomainAt.analyticAt_trans_moveC`), not through
-  `Config.HasBlockMeanTransports`, an open ball which `ϱ_m = 2^{-10}` does not give.
+  (`IsSmallStepData.meanDomainAt_stepReference`, `Config.HasC2BlockTransports.of_meanDomainAt`),
+  not through `Config.HasBlockMeanTransports`, an open ball which `ϱ_m = 2^{-10}` does not give.
 
 ## References
 
@@ -116,6 +115,19 @@ theorem IsStepSetting.layer_succ_eq_pointsIn (hset : D.IsStepSetting hr hG a₀v
   ext y
   simp [DomainSeq.layer, CubeGrid.pointsIn, hset.Ω_eq_empty]
 
+omit [NeZero N] in
+/-- **The centre of the block of a point of the block of `y ∈ Γ_{n+1}` lies in `Ω_{n+1}`**: it is
+the centre of `y` (`Scales.parent_blockPoint`), a point of `Ω_{n+1}`
+(`IsStepSetting.layer_succ_eq_pointsIn`). -/
+theorem IsStepSetting.centre_parent_blockPoint_mem_Ω
+    (hset : D.IsStepSetting hr hG a₀v a₁v B₃ Mc n V ε₁) {y : (S.cells (n + 1) hn).Idx}
+    (hy : y ∈ D.layer (n + 1) hn) (x : blockPts S.L) :
+    (S.cells (n + 1) hn).centre
+        (CubeGrid.parent (S.cells n (by omega)) (S.cells (n + 1) hn) (S.blockPoint hn y x)) ∈
+      D.Ω (n + 1) := by
+  rw [Scales.parent_blockPoint, ← CubeGrid.mem_pointsIn, ← hset.layer_succ_eq_pointsIn]
+  exact hy
+
 /-- **`V^{(n)}` lies in the domain of the mean at the blocks of `Γ_{n+1}`**, read on the unit
 lattice: in a step with small data, for every rule, the configuration `V^{(n)}` of the unit lattice
 lies in the domain of the mean of the radius `ϱ_m/2` at every point `x` of the block of `L y`,
@@ -128,10 +140,8 @@ theorem IsSmallStepData.meanDomainAt_stepReference
       (scaleSite S.L y) (S.L / 2) x (meanRadiusOf r / 2) := by
   rw [← Scales.meanDomain_cast_blockPoint_iff, stepReference, GField.toConfig_cast,
     Config.cast_cast, Config.cast_rfl]
-  refine h.isStepSetting.meanDomain_evaluationField h.L_le h.two_mul_le 𝔱 ?_
-  rw [Scales.parent_blockPoint, ← CubeGrid.mem_pointsIn,
-    ← h.isStepSetting.layer_succ_eq_pointsIn]
-  exact hy
+  exact h.isStepSetting.meanDomain_evaluationField h.L_le h.two_mul_le 𝔱
+    (h.isStepSetting.centre_parent_blockPoint_mem_Ω hy x)
 
 /-- **The transports of `V^{(n)}` at the blocks of `Γ_{n+1}` are `id`**, read on the unit lattice
 (Core, the remark after `def:step-setting`): in a step with small data, for the mean rule,
@@ -144,12 +154,7 @@ theorem IsSmallStepData.unitTransport_stepReference_eq_one
     {y : (S.cells (n + 1) hn).Idx} (hy : y ∈ D.layer (n + 1) hn) (x : blockPts S.L) :
     unitTransport S.L (D.stepReference hr hG (TransportRule.mean S hr hG) a₀v a₁v n hn V).toConfig
       y x = 1 := by
-  have hz : (S.cells (n + 1) hn).centre
-      (CubeGrid.parent (S.cells n (by omega)) (S.cells (n + 1) hn) (S.blockPoint hn y x)) ∈
-        D.Ω (n + 1) := by
-    rw [Scales.parent_blockPoint, ← CubeGrid.mem_pointsIn,
-      ← h.isStepSetting.layer_succ_eq_pointsIn]
-    exact hy
+  have hz := h.isStepSetting.centre_parent_blockPoint_mem_Ω hy x
   have hD := (Scales.meanDomain_cast_blockPoint_iff _ _ y x).2 (h.meanDomainAt_stepReference hy x)
   rw [stepReference, GField.toConfig_cast, Config.cast_cast, Config.cast_rfl] at hD
   have h1 := h.isStepSetting.transport_evaluationField_eq_one h.L_le h.le_a₁v hz
@@ -196,9 +201,8 @@ theorem IsSmallStepData.stepGaugeFixing_eventuallyEq
     refine TransportRule.eventually_mean_transport_eq_meanTrans hr hG hn hF
       (half_lt_self (meanRadiusOf_pos hr.pos)) ?_
     rw [show F 0 = D.stepMovedField hr hG 𝔱 a₀v a₁v n hn V 1 0 from rfl, stepMovedField_zero hS]
-    refine h.isStepSetting.meanDomain_evaluationField h.L_le h.two_mul_le 𝔱 ?_
-    rw [Scales.parent_blockPoint, ← CubeGrid.mem_pointsIn, ← hP]
-    exact hy
+    exact h.isStepSetting.meanDomain_evaluationField h.L_le h.two_mul_le 𝔱
+      (h.isStepSetting.centre_parent_blockPoint_mem_Ω hy x)
   filter_upwards [hall] with A hA
   have hFA : (F A).toConfig = (AverageHolo.moveC V' (lieForm hG (D.stepCoordinateSets n hn).fine
       (linearisedField hG r S.L (D.stepCoordinateSets n hn) V' A))).cast
@@ -284,12 +288,11 @@ theorem IsSmallStepData.fderiv_fderiv_stepGaugeFixing_zero
     rw [← hSr.lieForm_fderiv_linearisedField_zero hr S.odd_L hm]
     exact (LinearMap.toContinuousLinearMap (lieForm hG cs.fine)).fderiv_comp_left_apply
       (hlam.differentiableAt (by norm_num)) A
-  -- the transports of the blocks of `Γ_{n+1}` are holomorphic in the move
-  have hT : ∀ y ∈ d.gaugeSites, ∀ x ∈ blockPtsNonCentre S.L,
-      AnalyticAt ℂ (fun B : Form1 N (S.L * S.cellNum (n + 1)) ↦
-        ((unitTransport S.L (AverageHolo.moveC V' B) y x : GLN) : Mat)) 0 := fun y hy x _ ↦
-    (h.meanDomainAt_stepReference hy x).analyticAt_trans_moveC
+  -- the transports of the blocks of `Γ_{n+1}` are of class `C²` in the move
+  have hT : V'.HasC2BlockTransports S.L d.gaugeSites :=
+    .of_meanDomainAt
       ((half_lt_self (meanRadiusOf_pos hr.pos)).trans_le (meanRadiusOf_le_inv_1024 r))
+      fun y hy x _ ↦ h.meanDomainAt_stepReference hy x
   have hF : ContDiffAt ℂ 2 (unitGaugeFixing S.L V' d.gaugeSites) (β 0) := by
     rw [hβ₀]
     exact contDiffAt_unitGaugeFixing hT

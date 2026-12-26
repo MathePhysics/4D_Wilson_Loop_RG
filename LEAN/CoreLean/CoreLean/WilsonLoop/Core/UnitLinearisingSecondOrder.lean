@@ -101,7 +101,7 @@ private theorem eventually_norm_lt_unitFixedRadius (hr : G.IsLogRadius r) (hL : 
 
 namespace IsCoordinateSetting
 
-section Two
+section TwoLeM
 
 variable (hV : IsCoordinateSetting G r S F V) (hr : G.IsLogRadius r) (hL : Odd L) (hm : 2 ≤ m)
 include hV hr hL hm
@@ -135,7 +135,7 @@ theorem unitLinearising_zero : unitLinearising r L V S.coarse 0 = 0 := by
   rw [unitLinearising_apply, unitH_congr (μ' := 0) fun c hc ↦
     hV.unitD_zero_apply hr hL hm hc, map_zero, sub_zero]
 
-end Two
+end TwoLeM
 
 variable (hV : IsCoordinateSetting G r S F V) (hr : G.IsLogRadius r) (hL : Odd L) (hm : 3 ≤ m)
 include hV hr hL hm

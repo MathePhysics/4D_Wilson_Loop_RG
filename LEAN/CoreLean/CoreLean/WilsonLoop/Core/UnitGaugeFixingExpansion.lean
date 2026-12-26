@@ -19,31 +19,37 @@ and its derivative at `B = 0` vanish, and its second derivative there is the for
 
 ## Main definitions
 
+* `CoreLean.Config.HasC2BlockTransports L V ys`: the transports `B ↦ (e^{iB}V)(y, x)` of the
+  blocks of `ys` are of class `C²` at `B = 0`, the hypothesis of the expansion.
 * `CoreLean.WilsonLoop.unitGaugeFixing L V ys`: `B ↦ Σ_{y ∈ ys} Σ_{x ∈ B¹(y) \ {y}}
   a((e^{iB}V)(y, x) V(y, x)⁻¹)`, upstream's `RelativeAverage.gaugeTerm` at the sites `L y`.
 
 ## Main statements
 
-* `CoreLean.RelativeAverage.aTerm_comp_derivs`: for a holomorphic family `W` of invertible matrices
-  with `W(0) = id`, `p ↦ a(W(p))` vanishes with its derivative at `0`, and its second derivative is
-  `(u, v) ↦ -tr(W'(0)u W'(0)v)`.
+* `CoreLean.RelativeAverage.aTerm_comp_derivs`: for a family `W` of invertible matrices, of class
+  `C²` at `0` with `W(0) = id`, the derivative of `p ↦ a(W(p))` at `0` vanishes (`a(id) = 0`,
+  `RelativeAverage.aTerm_one`), and its second derivative is `(u, v) ↦ -tr(W'(0)u W'(0)v)`.
 * `CoreLean.WilsonLoop.hasFDerivAt_unitTransport_quot_zero`: the derivative of the quotient
   `(e^{iB}V)(y, x) V(y, x)⁻¹` at `B = 0` is `i B̃(y, x)` (`def:unit-form`(i)).
 * `CoreLean.WilsonLoop.unitGaugeFixing_zero`, `fderiv_unitGaugeFixing_zero`,
   `fderiv_fderiv_unitGaugeFixing_zero`: **`𝐆_V(B) = ½ 𝐆^{(2)}(B) + O(B³)`**: the value, the
   derivative and the second derivative of `unitGaugeFixing` at `0`.
-* `CoreLean.RelativeAverage.MeanDomainAt.analyticAt_trans_moveC`,
-  `CoreLean.Config.HasBlockMeanTransports.analyticAt_unitTransport_moveC`: the transports are
-  holomorphic on the domain of the mean of a radius `< 2^{-10}`.
+* `CoreLean.RelativeAverage.MeanDomainAt.analyticAt_trans_comp`,
+  `CoreLean.RelativeAverage.MeanDomainAt.analyticAt_trans_moveC`: the transports of a holomorphic
+  family of configurations are holomorphic on the domain of the mean of a radius `< 2^{-10}`.
+* `CoreLean.Config.HasC2BlockTransports.of_meanDomainAt`,
+  `CoreLean.Config.HasBlockMeanTransports.hasC2BlockTransports`: the two sources of the transports
+  of class `C²` in the move.
 
 ## Implementation notes
 
 * **The function `a` at complex fields** is upstream's `RelativeAverage.aTerm`,
   `a(W) = 1 - tr ½(W + W⁻¹)`, holomorphic; at unitary `W` it is `1 - re tr W`
-  (`ZoneRegular.re_ntr_reW`).  The argument is upstream's for `RemainderLocal.gauge_pair_cubic`
-  (`a(W) = -½ tr((W - id)(id - W⁻¹))`, `RemainderLocal.aTerm_eq_bilin`, and the derivatives of a
-  bilinear expression in two maps vanishing at `0`, `RemainderLocal.bilin_derivs`), for any
-  holomorphic `W`: `gauge_pair_cubic` asks upstream's `GoodAt` at `V`, whose bound `2^{-10}` on
+  (`RetainedSmallField.re_ntr_reW`).  The argument is upstream's for
+  `RemainderLocal.gauge_pair_cubic` (`a(W) = -½ tr((W - id)(id - W⁻¹))`,
+  `RemainderLocal.aTerm_eq_bilin`, and the derivatives of a bilinear expression in two maps
+  vanishing at `0`, `RemainderLocal.bilin_derivs`), for any family `W` of class `C²`:
+  `gauge_pair_cubic` asks upstream's `GoodAt` at `V`, whose bound `2^{-10}` on
   the relative exponents is the boundary case of the domain of the mean of radius `ϱ_m / 2` at
   which the background of a step is known (`IsStepSetting.meanDomain_evaluationField`).
 * The transports are relative to those of `V`; at a field whose transports are `id`, such as the
@@ -75,16 +81,22 @@ open RemainderLocal
 
 variable [NeZero N] {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
 
+/-- **`a(id) = 0`**: the gauge-fixing term vanishes at the identity. -/
+@[simp]
+theorem aTerm_one : aTerm (1 : GLN) = 0 := by
+  rw [aTerm_eq_bilin]
+  simp [ntr]
+
 /-- **`a(W) = 1 - tr re W` to the second order** (Core, the remark after `def:unit-form`:
 `a(e^{iZ}) = ½ tr Z² + O(Z³)`): for a family `W` of invertible matrices, of class `C²` at `0` with
-`W(0) = id`, the function `p ↦ a(W(p))` is of class `C²` at `0`, vanishes there with its
-derivative, and its second derivative is `(u, v) ↦ -tr(W'(0)u W'(0)v)`.  With
+`W(0) = id`, the function `p ↦ a(W(p))` is of class `C²` at `0`, its derivative there vanishes
+(as does its value, `aTerm_one`), and its second derivative is `(u, v) ↦ -tr(W'(0)u W'(0)v)`.  With
 `a(W) = -½ tr((W - id)(id - W⁻¹))` (`RemainderLocal.aTerm_eq_bilin`) this is the second
 derivative of a bilinear expression in two maps which vanish at `0` with the derivative `W'(0)`
 (`RemainderLocal.bilin_derivs`). -/
 theorem aTerm_comp_derivs {W : E → GLN} (hW : ContDiffAt ℂ 2 (fun p ↦ (W p : Mat)) 0)
     (hW0 : W 0 = 1) :
-    ContDiffAt ℂ 2 (fun p ↦ aTerm (W p)) 0 ∧ aTerm (W 0) = 0 ∧
+    ContDiffAt ℂ 2 (fun p ↦ aTerm (W p)) 0 ∧
       fderiv ℂ (fun p ↦ aTerm (W p)) 0 = 0 ∧
       ∀ u v, fderiv ℂ (fderiv ℂ fun p ↦ aTerm (W p)) 0 u v =
         -ntr (fderiv ℂ (fun p ↦ (W p : Mat)) 0 u * fderiv ℂ (fun p ↦ (W p : Mat)) 0 v) := by
@@ -116,8 +128,8 @@ theorem aTerm_comp_derivs {W : E → GLN} (hW : ContDiffAt ℂ 2 (fun p ↦ (W p
     refine ((hIn.comp 0 hTd).const_sub 1).fderiv.trans ?_
     ext w : 1
     simp
-  obtain ⟨h0, h1, h2⟩ := bilin_derivs β hP hQ hP0 hQ0
-  refine ⟨?_, (congrFun ha 0).trans h0, by rw [ha]; exact h1, fun u v ↦ ?_⟩
+  obtain ⟨-, h1, h2⟩ := bilin_derivs β hP hQ hP0 hQ0
+  refine ⟨?_, by rw [ha]; exact h1, fun u v ↦ ?_⟩
   · rw [ha]
     exact (β.contDiff.contDiffAt.comp 0 hP).clm_apply hQ
   · rw [ha, h2, hPd, hQd]
@@ -135,14 +147,23 @@ open AverageHolo
 
 variable {n : ℕ} [NeZero n] {V : Config N n} {y : Site n} {h : ℕ} {x : BlockPaths.Pts h} {ρ : ℝ}
 
-/-- **On the domain of the mean of a radius `ρ < 2^{-10}` the transport is holomorphic in the
-move** (Core, `lem:group-mean`): `B ↦ (e^{iB}V)(y, x)` is holomorphic at `B = 0`
+/-- **On the domain of the mean of a radius `ρ < 2^{-10}` the transport is holomorphic** (Core,
+`lem:group-mean`): for a family `p ↦ V(p)` of configurations holomorphic at `p₀`, with `V(p₀)` in
+the domain of the mean of the radius `ρ` at `(y, x)`, `p ↦ V(p)(y, x)` is holomorphic at `p₀`
 (`RelativeAverage.trans_analyticAt`: the relative exponents are at most `2ρ < 2^{-9}`). -/
+theorem analyticAt_trans_comp {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
+    {V : E → Config N n} {p₀ : E} (hV : ∀ μ z, AnalyticAt ℂ (fun p ↦ ((V p μ z : GLN) : Mat)) p₀)
+    (hD : MeanDomainAt (V p₀) y h x ρ) (hρ : ρ < 1 / 1024) :
+    AnalyticAt ℂ (fun p ↦ ((trans (V p) y h x : GLN) : Mat)) p₀ :=
+  trans_analyticAt V hV y h x (fun i ↦ (hD i).1)
+    ((pi_norm_lt_iff (by norm_num)).2 fun i ↦ ((hD i).2).trans_lt (by linarith))
+
+/-- **On the domain of the mean of a radius `ρ < 2^{-10}` the transport is holomorphic in the
+move** (Core, `lem:group-mean`): `B ↦ (e^{iB}V)(y, x)` is holomorphic at `B = 0`. -/
 theorem analyticAt_trans_moveC (hV : MeanDomainAt V y h x ρ) (hρ : ρ < 1 / 1024) :
-    AnalyticAt ℂ (fun B : Fin 4 → Site n → Mat ↦ ((trans (moveC V B) y h x : GLN) : Mat)) 0 := by
-  rw [← AverageHolo.moveC_zero V] at hV
-  exact trans_analyticAt (fun B ↦ moveC V B) (RelativeAverage.moveC_analyticAt V 0) y h x
-    (fun i ↦ (hV i).1) ((pi_norm_lt_iff (by norm_num)).2 fun i ↦ ((hV i).2).trans_lt (by linarith))
+    AnalyticAt ℂ (fun B : Fin 4 → Site n → Mat ↦ ((trans (moveC V B) y h x : GLN) : Mat)) 0 :=
+  analyticAt_trans_comp (RelativeAverage.moveC_analyticAt V 0)
+    (by rwa [AverageHolo.moveC_zero]) hρ
 
 end RelativeAverage.MeanDomainAt
 
@@ -152,14 +173,34 @@ open RelativeAverage AverageHolo
 
 variable [NeZero N] {m L : ℕ} [NeZero (L * m)]
 
+variable (L) in
+/-- **The transports of the blocks of `ys` are of class `C²` in the move**: for `y ∈ ys` and
+`x ∈ B¹(y) \ {y}`, `B ↦ (e^{iB}V)(y, x)` is of class `C²` at `B = 0`, the hypothesis under which
+the gauge-fixing function of the unit lattice has its expansion to the second order
+(`fderiv_fderiv_unitGaugeFixing_zero`).  It holds on the domain of the mean of a radius `< 2^{-10}`
+(`HasC2BlockTransports.of_meanDomainAt`) and where the means are holomorphic
+(`HasBlockMeanTransports.hasC2BlockTransports`). -/
+def _root_.CoreLean.Config.HasC2BlockTransports (V : Config N (L * m)) (ys : Finset (Site m)) :
+    Prop :=
+  ∀ y ∈ ys, ∀ x ∈ blockPtsNonCentre L,
+    ContDiffAt ℂ 2 (fun B : Form1 N (L * m) ↦ (unitTransport L (moveC V B) y x : Mat)) 0
+
 omit [NeZero N] in
-/-- **The transports of the blocks are holomorphic in the move** where they are holomorphic means
+/-- **On the domain of the mean of a radius `ρ < 2^{-10}` the transports are of class `C²` in the
+move** (`RelativeAverage.MeanDomainAt.analyticAt_trans_moveC`). -/
+theorem _root_.CoreLean.Config.HasC2BlockTransports.of_meanDomainAt {V : Config N (L * m)}
+    {ys : Finset (Site m)} {ρ : ℝ} (hρ : ρ < 1 / 1024)
+    (hV : ∀ y ∈ ys, ∀ x ∈ blockPtsNonCentre L, MeanDomainAt V (scaleSite L y) (L / 2) x ρ) :
+    V.HasC2BlockTransports L ys := fun y hy x hx ↦
+  ((hV y hy x hx).analyticAt_trans_moveC hρ).contDiffAt
+
+omit [NeZero N] in
+/-- **Where the means are holomorphic the transports are of class `C²` in the move**
 (`Config.HasBlockMeanTransports`, upstream's `RelativeAverage.trans_moveC_analyticAt`). -/
-theorem _root_.CoreLean.Config.HasBlockMeanTransports.analyticAt_unitTransport_moveC
-    {V : Config N (L * m)} {ys : Finset (Site m)}
-    (hV : V.HasBlockMeanTransports L ys) {y : Site m} (hy : y ∈ ys) (x : blockPts L) :
-    AnalyticAt ℂ (fun B : Form1 N (L * m) ↦ (unitTransport L (moveC V B) y x : Mat)) 0 :=
-  trans_moveC_analyticAt (by rw [AverageHolo.moveC_zero]; exact hV y hy) x
+theorem _root_.CoreLean.Config.HasBlockMeanTransports.hasC2BlockTransports
+    {V : Config N (L * m)} {ys : Finset (Site m)} (hV : V.HasBlockMeanTransports L ys) :
+    V.HasC2BlockTransports L ys := fun y hy x _ ↦
+  (trans_moveC_analyticAt (by rw [AverageHolo.moveC_zero]; exact hV y hy) x).contDiffAt
 
 /-! ### The quotient of the transports and `B̃(y, x)` -/
 
@@ -215,7 +256,7 @@ theorem aTerm_unitTransport_derivs
   have hW : ContDiffAt ℂ 2 (fun B : Form1 N (L * m) ↦
       ((unitTransport L (moveC V B) y x * (unitTransport L V y x)⁻¹ : GLN) : Mat)) 0 := by
     simpa only [Units.val_mul] using hT.mul contDiffAt_const
-  obtain ⟨hc, -, h1, h2⟩ := aTerm_comp_derivs hW (by rw [AverageHolo.moveC_zero, mul_inv_cancel])
+  obtain ⟨hc, h1, h2⟩ := aTerm_comp_derivs hW (by rw [AverageHolo.moveC_zero, mul_inv_cancel])
   refine ⟨hc, h1, fun B B' ↦ ?_⟩
   rw [h2, (hasFDerivAt_unitTransport_quot_zero (hT.differentiableAt (by norm_num))).fderiv]
   simp only [FunLike.coe_smul, Pi.smul_apply, smul_mul_smul_comm, Complex.I_mul_I,
@@ -257,13 +298,11 @@ omit [NeZero (L * m)] in
 theorem unitGaugeFixing_zero : unitGaugeFixing L V ys 0 = 0 := by
   rw [unitGaugeFixing_apply]
   refine Finset.sum_eq_zero fun y _ ↦ Finset.sum_eq_zero fun x _ ↦ ?_
-  rw [AverageHolo.moveC_zero, mul_inv_cancel, RemainderLocal.aTerm_eq_bilin]
-  simp [ntr]
+  rw [AverageHolo.moveC_zero, mul_inv_cancel, aTerm_one]
 
 /-- The terms of the gauge-fixing function at the pairs `(y, x)`, `y ∈ ys`, where the transports
-are holomorphic (`aTerm_unitTransport_derivs`). -/
-theorem aTerm_unitTransport_derivs_of_mem (hT : ∀ y ∈ ys, ∀ x ∈ blockPtsNonCentre L,
-      AnalyticAt ℂ (fun B : Form1 N (L * m) ↦ (unitTransport L (moveC V B) y x : Mat)) 0)
+are of class `C²` (`aTerm_unitTransport_derivs`). -/
+private theorem aTerm_unitTransport_derivs_of_mem (hT : V.HasC2BlockTransports L ys)
     {p : Site m × blockPts L} (hp : p ∈ ys ×ˢ blockPtsNonCentre L) :
     ContDiffAt ℂ 2 (fun B : Form1 N (L * m) ↦
         aTerm (unitTransport L (moveC V B) p.1 p.2 * (unitTransport L V p.1 p.2)⁻¹)) 0 ∧
@@ -273,21 +312,19 @@ theorem aTerm_unitTransport_derivs_of_mem (hT : ∀ y ∈ ys, ∀ x ∈ blockPts
         aTerm (unitTransport L (moveC V B) p.1 p.2 * (unitTransport L V p.1 p.2)⁻¹)) 0 B B' =
           ntr (unitTransportLin L V p.1 p.2 B * unitTransportLin L V p.1 p.2 B') :=
   aTerm_unitTransport_derivs
-    (hT _ (Finset.mem_product.1 hp).1 _ (Finset.mem_product.1 hp).2).contDiffAt
+    (hT _ (Finset.mem_product.1 hp).1 _ (Finset.mem_product.1 hp).2)
 
-/-- **The gauge-fixing function is of class `C²` at `0`** where the transports of the blocks are
-holomorphic in the move (`aTerm_unitTransport_derivs`). -/
-theorem contDiffAt_unitGaugeFixing (hT : ∀ y ∈ ys, ∀ x ∈ blockPtsNonCentre L,
-      AnalyticAt ℂ (fun B : Form1 N (L * m) ↦ (unitTransport L (moveC V B) y x : Mat)) 0) :
+/-- **The gauge-fixing function is of class `C²` at `0`** where the transports of the blocks are of
+class `C²` in the move (`aTerm_unitTransport_derivs`). -/
+theorem contDiffAt_unitGaugeFixing (hT : V.HasC2BlockTransports L ys) :
     ContDiffAt ℂ 2 (unitGaugeFixing L V ys) 0 := by
   rw [unitGaugeFixing_eq_sum]
   exact ContDiffAt.sum fun p hp ↦ (aTerm_unitTransport_derivs_of_mem hT hp).1
 
 /-- **The derivative of the gauge-fixing function at `0` vanishes** (Core, the remark after
 `def:unit-form`: "the term `-re tr iZ` of the first order vanishing"), where the transports of the
-blocks are holomorphic in the move. -/
-theorem fderiv_unitGaugeFixing_zero (hT : ∀ y ∈ ys, ∀ x ∈ blockPtsNonCentre L,
-      AnalyticAt ℂ (fun B : Form1 N (L * m) ↦ (unitTransport L (moveC V B) y x : Mat)) 0) :
+blocks are of class `C²` in the move. -/
+theorem fderiv_unitGaugeFixing_zero (hT : V.HasC2BlockTransports L ys) :
     fderiv ℂ (unitGaugeFixing L V ys) 0 = 0 := by
   rw [unitGaugeFixing_eq_sum, fderiv_fun_sum fun p hp ↦
     (aTerm_unitTransport_derivs_of_mem hT hp).1.differentiableAt (by norm_num)]
@@ -295,10 +332,9 @@ theorem fderiv_unitGaugeFixing_zero (hT : ∀ y ∈ ys, ∀ x ∈ blockPtsNonCen
 
 /-- **The second derivative of the gauge-fixing function at `0` is `𝐆^{(2)}`** (Core, the remark
 after `def:unit-form`: `𝐆 = ½ 𝐆^{(2)}(B) + O(B³)`, `eq:unit-gauge-fixing`): where the transports
-of the blocks of `ys` are holomorphic in the move, `D²𝐆_V(0)(B, B') = 𝐆^{(2)}(B, B')`, the form
+of the blocks of `ys` are of class `C²` in the move, `D²𝐆_V(0)(B, B') = 𝐆^{(2)}(B, B')`, the form
 `unitGaugeForm`. -/
-theorem fderiv_fderiv_unitGaugeFixing_zero (hT : ∀ y ∈ ys, ∀ x ∈ blockPtsNonCentre L,
-      AnalyticAt ℂ (fun B : Form1 N (L * m) ↦ (unitTransport L (moveC V B) y x : Mat)) 0)
+theorem fderiv_fderiv_unitGaugeFixing_zero (hT : V.HasC2BlockTransports L ys)
     (B B' : Form1 N (L * m)) :
     fderiv ℂ (fderiv ℂ (unitGaugeFixing L V ys)) 0 B B' = unitGaugeForm L V ys B B' := by
   rw [unitGaugeFixing_eq_sum, fderiv_fderiv_sum _ fun p hp ↦

@@ -41,7 +41,7 @@ the points as `blockPts L = Pts (L / 2)`); this file identifies them.
 ## Implementation notes
 
 * The two readings of the points of a block differ in the half-side, `(L - 1)/2` against `L / 2`:
-  equal numbers for the odd `L` of the scales (`Scales.L_div_two_eq`), not the same type.  The
+  equal numbers for the odd `L` of the scales (`Scales.L_div_two`), not the same type.  The
   points are compared through their offsets (`CoreLean.RelativeAverage.trans_congr_offP`).
 
 ## References
@@ -62,23 +62,15 @@ open BlockPaths LatticePaths
 
 variable {N : ℕ}
 
-local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
-
 namespace Scales
 
 variable {S : Scales}
-
-/-- The half-side of the blocks of order one: `L / 2 = (L - 1) / 2` for the odd `L` of the
-scales. -/
-theorem L_div_two_eq (S : Scales) : S.L / 2 = (S.L - 1) / 2 := by
-  obtain ⟨k, hk⟩ := S.odd_L
-  omega
 
 /-- The offsets of a point of a block of the unit lattice are at most `(L - 1) / 2`. -/
 theorem natAbs_offP_le (S : Scales) (x : blockPts S.L) (μ : Fin 4) :
     (offP (S.L / 2) x μ).natAbs ≤ (S.L - 1) / 2 := by
   have := offP_inM (S.L / 2) x μ
-  have := S.L_div_two_eq
+  have : S.L / 2 = (S.L - 1) / 2 := S.L_div_two
   omega
 
 variable {n : ℕ} (hn : n + 1 ≤ S.k)
@@ -130,6 +122,12 @@ theorem blockCentre_blockPoint_ne_iff {y : (S.cells (n + 1) hn).Idx} {x : blockP
       x ∈ blockPtsNonCentre S.L := by
   rw [Ne, blockCentre_blockPoint_eq_iff, mem_blockPtsNonCentre]
 
+/-- The offsets of the point of the block of `blockPoint y x` are those of `x`. -/
+@[simp]
+theorem offP_blockPt_blockPoint (y : (S.cells (n + 1) hn).Idx) (x : blockPts S.L) :
+    offP _ (S.blockPt hn (S.blockPoint hn y x)) = offP (S.L / 2) x := by
+  rw [offP_blockPt, axialOffset_blockPoint]
+
 /-- **The pairs `(y, x)` index the points of `T^{(n)}`**: `blockPoint` is injective. -/
 theorem blockPoint_inj {y y' : (S.cells (n + 1) hn).Idx} {x x' : blockPts S.L} :
     S.blockPoint hn y x = S.blockPoint hn y' x' ↔ y = y' ∧ x = x' := by
@@ -144,7 +142,7 @@ theorem exists_blockPoint_parent_eq (z : Site (S.cellNum n)) :
       S.blockPoint hn (CubeGrid.parent (S.cells n (by omega)) (S.cells (n + 1) hn) z) x = z := by
   obtain ⟨x, hx⟩ := offP_surj (S.L / 2) (v := S.axialOffset hn z) fun μ ↦ by
     have := S.natAbs_axialOffset_le hn z μ
-    rw [L_div_two_eq]
+    have : S.L / 2 = (S.L - 1) / 2 := S.L_div_two
     omega
   refine ⟨x, ?_⟩
   rw [blockPoint, hx, ← blockCentre_eq_centreChild, ofs_axialOffset]
@@ -181,8 +179,8 @@ theorem meanTrans_cast_blockPoint (U : Config N (S.L * S.cellNum (n + 1)))
       unitTransport S.L U y x := by
   rw [meanTrans, blockCentre_blockPoint, centreChild_eq_cast_scaleSite,
     RelativeAverage.trans_cast]
-  exact RelativeAverage.trans_congr_offP _ _ S.L_div_two_eq.symm
-    (by rw [offP_blockPt, axialOffset_blockPoint])
+  exact RelativeAverage.trans_congr_offP _ _ S.L_div_two.symm
+    (offP_blockPt_blockPoint y x)
 
 /-- **The domains of the mean agree** (Core, `def:group-mean`(i)): the configuration `U` of the
 unit lattice, read on `T^{(n)}`, lies in the domain of the mean of radius `ρ` at `blockPoint y x`
@@ -193,8 +191,8 @@ theorem meanDomain_cast_blockPoint_iff (ρ : ℝ) (U : Config N (S.L * S.cellNum
       RelativeAverage.MeanDomainAt U (scaleSite S.L y) (S.L / 2) x ρ := by
   rw [MeanDomain, blockCentre_blockPoint, centreChild_eq_cast_scaleSite,
     RelativeAverage.meanDomainAt_cast_iff]
-  exact RelativeAverage.meanDomainAt_congr_offP _ _ S.L_div_two_eq.symm
-    (by rw [offP_blockPt, axialOffset_blockPoint]) ρ
+  exact RelativeAverage.meanDomainAt_congr_offP _ _ S.L_div_two.symm
+    (offP_blockPt_blockPoint y x) ρ
 
 end Scales
 
