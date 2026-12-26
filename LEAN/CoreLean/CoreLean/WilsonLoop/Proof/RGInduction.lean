@@ -823,6 +823,7 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @Label.RChoice.ChainHyp.exists_secondConfig_eq
   have _ := @Label.RChoice.ChainHyp.exists_labelData_apply_eq
   have _ := @Label.RChoice.ChainHyp.exists_thirdConfig_eq
+  have _ := @Label.RChoice.ChainHyp.exists_chainConfig_eq
   -- the data of the label in the components are those of the recursion of def:label-data
   have _ := @Label.ChainCentre.HasLabelData.exists_arguments
   -- the members of the chain on a domain (prop:chain-domains), the regular data of the links: the
