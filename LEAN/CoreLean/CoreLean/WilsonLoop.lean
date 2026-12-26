@@ -1010,6 +1010,7 @@ public import CoreLean.WilsonLoop.Core.LevelBlockOperatorOne
 public import CoreLean.WilsonLoop.Core.LevelBlockOperatorSymbol
 public import CoreLean.WilsonLoop.Core.LevelBlockOperators
 public import CoreLean.WilsonLoop.Core.LevelBlockTermAt
+public import CoreLean.WilsonLoop.Core.LevelBlockTermBounds
 public import CoreLean.WilsonLoop.Core.LevelBlockTermOne
 public import CoreLean.WilsonLoop.Core.LevelBondProjSymbol
 public import CoreLean.WilsonLoop.Core.LevelCentralMatrixElements
@@ -1023,17 +1024,20 @@ public import CoreLean.WilsonLoop.Core.LevelCurrentCovariance
 public import CoreLean.WilsonLoop.Core.LevelCurrentFibreSymbol
 public import CoreLean.WilsonLoop.Core.LevelCurrentField
 public import CoreLean.WilsonLoop.Core.LevelCurrentTerm
+public import CoreLean.WilsonLoop.Core.LevelCurrentTermBounds
 public import CoreLean.WilsonLoop.Core.LevelCurrentTermBridge
 public import CoreLean.WilsonLoop.Core.LevelCurrentTermOne
 public import CoreLean.WilsonLoop.Core.LevelCurrentTermVertices
 public import CoreLean.WilsonLoop.Core.LevelCurrents
 public import CoreLean.WilsonLoop.Core.LevelCurvatureJet
+public import CoreLean.WilsonLoop.Core.LevelDelta2Bounds
 public import CoreLean.WilsonLoop.Core.LevelDelta2Current
 public import CoreLean.WilsonLoop.Core.LevelDelta2Vertices
 public import CoreLean.WilsonLoop.Core.LevelDeltaAOnePositive
 public import CoreLean.WilsonLoop.Core.LevelDeltaAOneSymbol
 public import CoreLean.WilsonLoop.Core.LevelDeltaPiVertices
 public import CoreLean.WilsonLoop.Core.LevelDist
+public import CoreLean.WilsonLoop.Core.LevelFactorFamilies
 public import CoreLean.WilsonLoop.Core.LevelFaddeevPopov
 public import CoreLean.WilsonLoop.Core.LevelFamilyAssembly
 public import CoreLean.WilsonLoop.Core.LevelFamilyChain
@@ -1139,6 +1143,7 @@ public import CoreLean.WilsonLoop.Core.LevelSecondOrderRecursion
 public import CoreLean.WilsonLoop.Core.LevelSecondOrderVertices
 public import CoreLean.WilsonLoop.Core.LevelSiteAverageSymbols
 public import CoreLean.WilsonLoop.Core.LevelSlotBilinear
+public import CoreLean.WilsonLoop.Core.LevelSlotLinear
 public import CoreLean.WilsonLoop.Core.LevelSmallFieldStep
 public import CoreLean.WilsonLoop.Core.LevelSplitBounds
 public import CoreLean.WilsonLoop.Core.LevelSplitFormSymbol
@@ -1152,6 +1157,7 @@ public import CoreLean.WilsonLoop.Core.LevelStepBlockOperator
 public import CoreLean.WilsonLoop.Core.LevelStepData
 public import CoreLean.WilsonLoop.Core.LevelStepLie
 public import CoreLean.WilsonLoop.Core.LevelStepOperatorAt
+public import CoreLean.WilsonLoop.Core.LevelStepOperatorBounds
 public import CoreLean.WilsonLoop.Core.LevelStepOperatorBridge
 public import CoreLean.WilsonLoop.Core.LevelStepOperatorOne
 public import CoreLean.WilsonLoop.Core.LevelStepTranslation
@@ -1163,6 +1169,7 @@ public import CoreLean.WilsonLoop.Core.LevelTwoLinearParts
 public import CoreLean.WilsonLoop.Core.LevelUniformLandau
 public import CoreLean.WilsonLoop.Core.LevelUnitGaugeAverage
 public import CoreLean.WilsonLoop.Core.LevelUnitLattice
+public import CoreLean.WilsonLoop.Core.LevelUnitLocalBounds
 public import CoreLean.WilsonLoop.Core.LevelUnitSecondOrderVertices
 public import CoreLean.WilsonLoop.Core.LevelUnitSymbols
 public import CoreLean.WilsonLoop.Core.LieCCompression
