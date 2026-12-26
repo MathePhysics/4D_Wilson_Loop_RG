@@ -129,6 +129,7 @@ public import CoreLean.WilsonLoop.Core.BlochNormalisation
 public import CoreLean.WilsonLoop.Core.BlochNormalisationDilation
 public import CoreLean.WilsonLoop.Core.BlochNormalisationGauge
 public import CoreLean.WilsonLoop.Core.BlochNormalisationTranslation
+public import CoreLean.WilsonLoop.Core.BlochPairRegular
 public import CoreLean.WilsonLoop.Core.BlochPairTrace
 public import CoreLean.WilsonLoop.Core.BlochVertexAdjoint
 public import CoreLean.WilsonLoop.Core.BlochVertexCalculus
@@ -211,6 +212,7 @@ public import CoreLean.WilsonLoop.Core.BoundarySupport
 public import CoreLean.WilsonLoop.Core.BoundaryTransport
 public import CoreLean.WilsonLoop.Core.BoundaryTransportField
 public import CoreLean.WilsonLoop.Core.BoundaryTransportLie
+public import CoreLean.WilsonLoop.Core.BoundedMomentumFunction
 public import CoreLean.WilsonLoop.Core.BoxAverages
 public import CoreLean.WilsonLoop.Core.BoxBackground
 public import CoreLean.WilsonLoop.Core.BoxBackgroundCovariance
@@ -294,6 +296,7 @@ public import CoreLean.WilsonLoop.Core.CauchyPotentials
 public import CoreLean.WilsonLoop.Core.CellCentreBall
 public import CoreLean.WilsonLoop.Core.CellCentreDistance
 public import CoreLean.WilsonLoop.Core.CellNorms
+public import CoreLean.WilsonLoop.Core.CellReindex
 public import CoreLean.WilsonLoop.Core.CellsOn
 public import CoreLean.WilsonLoop.Core.CentralBondAverage
 public import CoreLean.WilsonLoop.Core.CentralBondClose
@@ -1330,6 +1333,7 @@ public import CoreLean.WilsonLoop.Core.OneLoopLipschitz
 public import CoreLean.WilsonLoop.Core.OneLoopMixedJet
 public import CoreLean.WilsonLoop.Core.OneLoopMixedJetZero
 public import CoreLean.WilsonLoop.Core.OneLoopPseudoInverse
+public import CoreLean.WilsonLoop.Core.OneLoopReindex
 public import CoreLean.WilsonLoop.Core.OneLoopSymbol
 public import CoreLean.WilsonLoop.Core.OneLoopSymbolBounds
 public import CoreLean.WilsonLoop.Core.OneLoopSymbolContDiff
@@ -1427,6 +1431,7 @@ public import CoreLean.WilsonLoop.Core.PlaquetteCells
 public import CoreLean.WilsonLoop.Core.PlaquetteComparison
 public import CoreLean.WilsonLoop.Core.PlaquetteSites
 public import CoreLean.WilsonLoop.Core.PlaquetteTestAction
+public import CoreLean.WilsonLoop.Core.PointwiseVertices
 public import CoreLean.WilsonLoop.Core.Polarisation
 public import CoreLean.WilsonLoop.Core.PolarisationComp
 public import CoreLean.WilsonLoop.Core.PolarisationConstants
@@ -1647,6 +1652,7 @@ public import CoreLean.WilsonLoop.Core.StarGammaFactor
 public import CoreLean.WilsonLoop.Core.StdGaussianExp
 public import CoreLean.WilsonLoop.Core.StencilBlochBounds
 public import CoreLean.WilsonLoop.Core.StencilBlochVertices
+public import CoreLean.WilsonLoop.Core.StencilOneLoopJet
 public import CoreLean.WilsonLoop.Core.StencilSymbol
 public import CoreLean.WilsonLoop.Core.StepActionChange
 public import CoreLean.WilsonLoop.Core.StepActionChangeAnalytic
@@ -1899,6 +1905,7 @@ public import CoreLean.WilsonLoop.Core.TorusDilation
 public import CoreLean.WilsonLoop.Core.TorusFibreSymbol
 public import CoreLean.WilsonLoop.Core.TorusFluctIntegral
 public import CoreLean.WilsonLoop.Core.TorusFourierCorrelation
+public import CoreLean.WilsonLoop.Core.TorusFourierLimit
 public import CoreLean.WilsonLoop.Core.TorusFunctionalReparam
 public import CoreLean.WilsonLoop.Core.TorusGaugeParameter
 public import CoreLean.WilsonLoop.Core.TorusIsometryCells
