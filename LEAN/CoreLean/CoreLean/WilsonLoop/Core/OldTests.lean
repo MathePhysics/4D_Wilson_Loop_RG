@@ -74,9 +74,11 @@ conjunction `OldTestsConstants.Holds`, the numbers of the lemma
   larger at smaller numbers.
 * `CoreLean.WilsonLoop.OldTestsConstants.eventually_mul_c₈_le`, `eventually_le_C₁₂`: "`c₈` is
   taken so small and `C₁₂` so large that the inequalities which are used hold": each such
-  inequality holds at all small numbers, whatever the rate (`∀ᶠ O in atSmall, …`);
-  `OldTestsConstants.eventually_atBot_of_atSmall`, `exists_δ₂_eq_of_atSmall`: such statements
-  with a bound on the rate, at all small numbers of the order and at numbers with a given rate.
+  inequality holds at all small numbers, whatever the rate (`∀ᶠ O in atSmall, …`).
+* `CoreLean.WilsonLoop.OldTestsConstants.atSmallLE`: the small numbers with a rate at most a given
+  `δ`, at which the parts of the lemma which read the rate hold; `atBot_le_atSmallLE`,
+  `exists_δ₂_eq_of_atSmallLE`: statements at them hold at all small numbers of the order and at
+  numbers with the rate `δ`.
 * `CoreLean.WilsonLoop.OldTestsConstants.tendsto_c₈_atSmall`, `tendsto_C₁₂_atSmall`,
   `tendsto_atSmall_iff`: the filter of small numbers through `c₈` and `C₁₂`.
 
@@ -321,9 +323,7 @@ theorem withδ₂_le {δ : ℝ} {hδ : 0 < δ} (hle : δ ≤ O.δ₂) : O.withδ
 /-- **Small numbers at any rate** (Core, the proof of `lem:old-tests`: "`c₈` is taken so small and
 `C₁₂` so large that the inequalities which are used hold"): the filter of the numbers with a small
 `c₈ > 0` and a large `C₁₂`, whatever their rate `δ₂`.  The rate is not chosen in the proof of the
-lemma: it is that of `thm:background-field`.  A statement at all small numbers with a rate at most
-`δ` is written `∀ᶠ O in atSmall, O.δ₂ ≤ δ → …`; at all small numbers in the order of the numbers
-(`atBot`, which also makes the rate small) it follows (`eventually_atBot_of_atSmall`). -/
+lemma: it is that of `thm:background-field`, and a bound on it is the filter `atSmallLE`. -/
 def atSmall : Filter OldTestsConstants :=
   Filter.comap c₈ (𝓝[>] 0) ⊓ Filter.comap C₁₂ Filter.atTop
 
@@ -391,19 +391,57 @@ theorem eventually_δ₂_le {δ : ℝ} (hδ : 0 < δ) : ∀ᶠ O : OldTestsConst
     { (default : OldTestsConstants) with δ₂ := δ, δ₂_pos := hδ }] with O hO
   exact hO.2.1
 
-/-- **A statement at all small numbers with a rate at most `δ` holds at all small numbers in the
-order of the numbers**, whose rate is small. -/
-theorem eventually_atBot_of_atSmall {p : OldTestsConstants → Prop} {δ : ℝ} (hδ : 0 < δ)
-    (h : ∀ᶠ O in atSmall, O.δ₂ ≤ δ → p O) : ∀ᶠ O in atBot, p O := by
-  filter_upwards [atBot_le_atSmall h, eventually_δ₂_le hδ] with O h hδ₂
-  exact h hδ₂
+/-! ### Small numbers at a bounded rate -/
+
+/-- **Small numbers with a rate at most `δ`** (Core, the proof of `lem:old-tests`, whose rate is
+that of `thm:background-field`): the numbers with a small `c₈ > 0`, a large `C₁₂` and a rate
+`δ₂ ≤ δ`.  The parts of the lemma which read the rate hold at all such numbers, for the rate `δ` of
+numbers of `prop:comparison`; a statement at them is a statement at all small numbers with the
+hypothesis `δ₂ ≤ δ` (`eventually_atSmallLE_iff`). -/
+def atSmallLE (δ : ℝ) : Filter OldTestsConstants :=
+  atSmall ⊓ Filter.principal {O | O.δ₂ ≤ δ}
+
+/-- A statement holds at all small numbers with a rate at most `δ` if and only if it holds at all
+small numbers whose rate is at most `δ`. -/
+theorem eventually_atSmallLE_iff {δ : ℝ} {p : OldTestsConstants → Prop} :
+    (∀ᶠ O in atSmallLE δ, p O) ↔ ∀ᶠ O in atSmall, O.δ₂ ≤ δ → p O :=
+  Filter.eventually_inf_principal
+
+/-- Small numbers with a rate at most `δ` are small numbers. -/
+theorem atSmallLE_le_atSmall {δ : ℝ} : atSmallLE δ ≤ atSmall :=
+  inf_le_left
+
+/-- At small numbers with a rate at most `δ` the rate is at most `δ`. -/
+theorem eventually_δ₂_le_atSmallLE (δ : ℝ) : ∀ᶠ O in atSmallLE δ, O.δ₂ ≤ δ :=
+  Filter.mem_inf_of_right (Filter.mem_principal_self _)
+
+/-- Small numbers with a rate at most `δ` have a rate at most every `δ' ≥ δ`. -/
+@[gcongr]
+theorem atSmallLE_mono {δ δ' : ℝ} (h : δ ≤ δ') : atSmallLE δ ≤ atSmallLE δ' :=
+  inf_le_inf_left _ (Filter.principal_mono.2 fun _ hO ↦ le_trans hO h)
+
+/-- **All small numbers in the order of the numbers have a small `c₈`, a large `C₁₂` and a rate at
+most a given `δ > 0`.** -/
+theorem atBot_le_atSmallLE {δ : ℝ} (hδ : 0 < δ) : atBot ≤ atSmallLE δ :=
+  le_inf atBot_le_atSmall (Filter.le_principal_iff.2 (eventually_δ₂_le hδ))
+
+/-- There are small numbers with a rate at most a given `δ > 0`. -/
+theorem neBot_atSmallLE {δ : ℝ} (hδ : 0 < δ) : (atSmallLE δ).NeBot :=
+  Filter.NeBot.mono Filter.atBot_neBot (atBot_le_atSmallLE hδ)
+
+/-- **The rate of small numbers can be set**: the numbers `c₈`, `C₁₂` with the rate `δ` are small
+numbers with a rate at most `δ' ≥ δ` if `c₈` and `C₁₂` are small. -/
+theorem tendsto_withδ₂_atSmallLE {δ δ' : ℝ} (hδ : 0 < δ) (h : δ ≤ δ') :
+    Filter.Tendsto (fun O : OldTestsConstants ↦ O.withδ₂ δ hδ) atSmall (atSmallLE δ') :=
+  Filter.tendsto_inf.2 ⟨tendsto_withδ₂_atSmall hδ,
+    Filter.tendsto_principal.2 (Filter.Eventually.of_forall fun _ ↦ h)⟩
 
 /-- **A statement at all small numbers with a rate at most `δ` holds at numbers with the rate
 `δ`.** -/
-theorem exists_δ₂_eq_of_atSmall {p : OldTestsConstants → Prop} {δ : ℝ} (hδ : 0 < δ)
-    (h : ∀ᶠ O in atSmall, O.δ₂ ≤ δ → p O) : ∃ O, O.δ₂ = δ ∧ p O := by
-  obtain ⟨O, hO⟩ := ((tendsto_withδ₂_atSmall hδ).eventually h).exists
-  exact ⟨O.withδ₂ δ hδ, rfl, hO le_rfl⟩
+theorem exists_δ₂_eq_of_atSmallLE {p : OldTestsConstants → Prop} {δ : ℝ} (hδ : 0 < δ)
+    (h : ∀ᶠ O in atSmallLE δ, p O) : ∃ O, O.δ₂ = δ ∧ p O :=
+  let ⟨O, hO⟩ := ((tendsto_withδ₂_atSmallLE hδ le_rfl).eventually h).exists
+  ⟨O.withδ₂ δ hδ, rfl, hO⟩
 
 /-! ### The factor of the tails at smaller numbers -/
 

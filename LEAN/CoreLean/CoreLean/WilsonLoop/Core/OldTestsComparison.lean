@@ -225,7 +225,7 @@ lower ones (`eq:old-tests-boundary`, `exists_eventually_bondDeviation_fieldAvera
 theorem IsMinimalOrbit.eventually_plaquetteTest_le_of_ne_zero [ConnectedSpace G.carrier]
     (hK : K.IsMinimalOrbit hr hG) {Q : ComparisonConstants}
     (hQ : Q.ComparesAt hG hr L K.eM₁ K.R₂) :
-    ∀ᶠ eMc : ℕ in atTop, ∀ᶠ O in OldTestsConstants.atSmall, O.δ₂ ≤ Q.δ₂ →
+    ∀ᶠ eMc : ℕ in atTop, ∀ᶠ O in OldTestsConstants.atSmallLE Q.δ₂,
       ∀ (C : CubeSystem) (H : HistoryTests C G), H.UsesMinimiserConstants K hr hG eMc →
         H.UsesAxialOrMeanTransports →
         ∀ (n : ℕ), n ≠ 0 → ∀ (hk : n < C.k) (ℓ : Label C n) (σ : ℓ.StepChoice hk)
@@ -242,6 +242,7 @@ theorem IsMinimalOrbit.eventually_plaquetteTest_le_of_ne_zero [ConnectedSpace G.
   have hK₀'0 : 0 ≤ K₀' := by linarith
   filter_upwards [hK.eventually_testedCube, hcmp, hplaq, hK.eventually_plaqSmallOn_stepAverage,
     htop, hlow, eventually_ge_atTop (K.eM₁ + K.R₂)] with eMc htc hcmp hplaq hplaq' htop hlow he
+  rw [OldTestsConstants.eventually_atSmallLE_iff]
   filter_upwards [htc, hplaq, hplaq', htop, hlow,
     OldTestsConstants.eventually_plaq_bounds_le (N := N) hK₀0 (lt_min ha K.a₁v_pos),
     OldTestsConstants.eventually_mul_c₈_le K₀' ha, OldTestsConstants.eventually_mul_c₈_le K₁ ha,

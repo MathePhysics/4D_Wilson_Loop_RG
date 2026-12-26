@@ -376,11 +376,12 @@ and `R₂ M₁ ≤ M_c` (`R₂_mul_M₁_le_pow`). -/
 theorem IsMinimalOrbit.eventually_referenceFieldHolds [ConnectedSpace G.carrier]
     (hK : K.IsMinimalOrbit hr hG) {Q : ComparisonConstants}
     (hQ : Q.ComparesAt hG hr L K.eM₁ K.R₂) :
-    ∀ᶠ eMc : ℕ in atTop, ∀ᶠ O in OldTestsConstants.atSmall, O.δ₂ ≤ 2 * Q.δ₂ →
+    ∀ᶠ eMc : ℕ in atTop, ∀ᶠ O in OldTestsConstants.atSmallLE (2 * Q.δ₂),
       ∀ (C : CubeSystem) (H : HistoryTests C G), H.UsesMinimiserConstants K hr hG eMc →
         O.ReferenceFieldHolds H K.eM₁ K.R₂ := by
   obtain ⟨Q', e₀, hδ, h₀⟩ := hK.exists_isLocalisedBackgroundConstants_of_comparesAt hQ
   filter_upwards [eventually_ge_atTop e₀, eventually_ge_atTop (K.eM₁ + K.R₂)] with eMc he₀ he
+  rw [OldTestsConstants.eventually_atSmallLE_iff]
   filter_upwards [OldTestsConstants.eventually_mul_c₈_le (10 * K.B₃ * L ^ 2) K.a₁v_pos,
     OldTestsConstants.eventually_mul_c₈_le (3 * L ^ 2) Q'.aCirc_pos,
     OldTestsConstants.eventually_le_C₁₂ (10 * Q'.K₃ * Q'.Cc * Q'.Cs * K.B₃ * (L : ℝ) ^ 2)]

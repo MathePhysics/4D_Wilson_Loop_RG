@@ -71,7 +71,7 @@ This is `exists_eventually_plaqDev_stepMinimiser_le` with `γ = (1 + κ_s) ε_{n
 theorem IsMinimalOrbit.exists_eventually_plaqDev_stepMinimiser_le_add [ConnectedSpace G.carrier]
     (hK : K.IsMinimalOrbit hr hG) {Q : ComparisonConstants}
     (hQ : Q.ComparesAt hG hr L K.eM₁ K.R₂) :
-    ∃ C₃ ≥ (0 : ℝ), ∀ᶠ eMc : ℕ in atTop, ∀ᶠ O in OldTestsConstants.atSmall, O.δ₂ ≤ Q.δ₂ →
+    ∃ C₃ ≥ (0 : ℝ), ∀ᶠ eMc : ℕ in atTop, ∀ᶠ O in OldTestsConstants.atSmallLE Q.δ₂,
       ∀ (C : CubeSystem) (H : HistoryTests C G), H.UsesMinimiserConstants K hr hG eMc →
         O.NewDataRegular H K.eM₁ K.R₂ → O.TransportsHold H →
         ∀ (n : ℕ) (hk : n < C.k) (ℓ : Label C n) (σ : ℓ.StepChoice hk)
@@ -95,6 +95,7 @@ theorem IsMinimalOrbit.exists_eventually_plaqDev_stepMinimiser_le_add [Connected
   refine ⟨Cc * (K₀ + K₂), by positivity, ?_⟩
   filter_upwards [hK.eventually_testedCube, hcmp, hK.eventually_plaqSmallOn_stepAverage, htop, hlow]
     with eMc htc hcmp hplaq htop hlow
+  rw [OldTestsConstants.eventually_atSmallLE_iff]
   filter_upwards [htc, hplaq, htop, hlow, OldTestsConstants.eventually_plaq_bounds_le (N := N)
       le_rfl ha, OldTestsConstants.eventually_mul_c₈_le (3 * (L : ℝ) ^ 2) ha,
     OldTestsConstants.eventually_mul_c₈_le K₀ ha, OldTestsConstants.eventually_mul_c₈_le K₂ ha,
@@ -164,7 +165,7 @@ has `|U_{n+1}(∂p) - 1| ≤ 2 B₃ ε_{n+1} (a₀/a_{n+1})²` on `Ω_{n+1}`, an
 theorem IsMinimalOrbit.eventually_newBackgroundHolds_of_newDataRegular [ConnectedSpace G.carrier]
     (hK : K.IsMinimalOrbit hr hG) {Q : ComparisonConstants}
     (hQ : Q.ComparesAt hG hr L K.eM₁ K.R₂) :
-    ∀ᶠ eMc : ℕ in atTop, ∀ᶠ O in OldTestsConstants.atSmall, O.δ₂ ≤ Q.δ₂ →
+    ∀ᶠ eMc : ℕ in atTop, ∀ᶠ O in OldTestsConstants.atSmallLE Q.δ₂,
       ∀ (C : CubeSystem) (H : HistoryTests C G), H.UsesMinimiserConstants K hr hG eMc →
           O.NewDataRegular H K.eM₁ K.R₂ → O.TransportsHold H →
             O.NewBackgroundHolds H K.eM₁ K.R₂ K.B₃ := by
@@ -175,8 +176,10 @@ theorem IsMinimalOrbit.eventually_newBackgroundHolds_of_newDataRegular [Connecte
   have hK₀0 : 0 ≤ K₀ := by linarith
   filter_upwards [hK.eventually_testedCube, hplaqU, hK.eventually_plaqSmallOn_stepAverage, htop,
     eventually_ge_atTop (K.eM₁ + K.R₂)] with eMc htc hplaqU hplaq htop he
-  filter_upwards [htc, hplaqU, hplaq, htop, OldTestsConstants.eventually_plaq_bounds_le (N := N)
-      le_rfl K.a₁v_pos, OldTestsConstants.eventually_mul_c₈_le (3 * (L : ℝ) ^ 2) K.a₁v_pos,
+  rw [OldTestsConstants.eventually_atSmallLE_iff]
+  filter_upwards [htc, OldTestsConstants.eventually_atSmallLE_iff.1 hplaqU, hplaq, htop,
+    OldTestsConstants.eventually_plaq_bounds_le (N := N) le_rfl K.a₁v_pos,
+    OldTestsConstants.eventually_mul_c₈_le (3 * (L : ℝ) ^ 2) K.a₁v_pos,
     OldTestsConstants.eventually_mul_c₈_le (4 * C₃) one_pos,
     OldTestsConstants.eventually_mul_c₈_le 1 one_pos,
     OldTestsConstants.eventually_mul_c₈_le 3 hc,
