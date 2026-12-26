@@ -31,6 +31,8 @@ the order `0` the value is `1`.
 * `HistoryTests.BoundaryChangeStep.change_eq_id`, `regionOuterFactor_univ`,
   `regionInnerIntegral_univ_pos`: at `Λ_{n+1} = 𝕋` the change of variables is the identity, the
   outer factor is `1` and the inner integral is positive.
+* `Label.stepOutBonds_univ`, `Label.isEmpty_stepOutBonds_univRegion`: at `Ω_{n+1} = 𝕋` no bond
+  of the order `n` lies outside the step.
 * `HistoryTests.StepIdentitySetting.fibreField_one`: the field `eq:step-field` at `A = 0` over
   `W = 1` is trivial.
 * `HistoryTests.StepIdentitySetting.stepTermIntegrand_univ_one_pos`: the step keeps the positivity
@@ -167,6 +169,22 @@ def univRegion (h : ℓ.NoLargeFields) : ℓ.newRegions hk :=
 theorem coe_univRegion (h : ℓ.NoLargeFields) :
     ((univRegion h : ℓ.newRegions hk) : Finset (C.r (n + 1) hk).Idx) = univ :=
   rfl
+
+/-- **At `Ω_{n+1} = 𝕋` there are no bonds of `V^{out}_n`** (Core, `def:step-setting`(ii),
+`thm:step-identity`): every bond of `T^{(n)}` has an end in the region
+(`CubeSystem.mem_stepBonds`). -/
+@[simp]
+theorem stepOutBonds_univ : ℓ.stepOutBonds (hk := hk) univ = ∅ := by
+  refine sdiff_eq_empty_iff_subset.2 fun b _ ↦ CubeSystem.mem_stepBonds.2 (.inl ?_)
+  rw [CubeGrid.unionSites_univ]
+  exact mem_univ _
+
+/-- At the region `Ω_{n+1} = 𝕋` of a label without large fields there are no bonds of `V^{out}_n`
+(`stepOutBonds_univ`), so that the field `V^{out}_n` is a point. -/
+theorem isEmpty_stepOutBonds_univRegion (h : ℓ.NoLargeFields) :
+    IsEmpty (ℓ.stepOutBonds ((univRegion h : ℓ.newRegions hk) : Finset (C.r (n + 1) hk).Idx)) := by
+  rw [coe_univRegion, stepOutBonds_univ]
+  exact Finset.isEmpty_coe_sort.2 rfl
 
 /-- **The index `(Ω_{n+1}, 𝖱, Λ_{n+1}) = (𝕋, ∅, 𝕋)` of the new terms** of a label without large
 fields (Core, `def:step-regions`, `eq:step-term`), the only one with `Λ_{n+1} = 𝕋`

@@ -37,6 +37,8 @@ these notions for the densities of the Core.
   field over `V`, if that is continuous there.
 * `DensityTerm.blockEquiv`: a term with the label of `ℓ₀` (no region of large fields) and a
   component form has its block field as a measure-preserving coordinate of its fields.
+* `CoreTerm.blockEquiv_mulIntegrand_symm_apply`, `CoreTerm.blockEquiv_mulFactor_symm_apply`: a
+  further factor of the integrand, such as the factor of a history, keeps the block coordinate.
 * `Density.hasLabelValue_of_forall`, `Density.hasLabelValue_top`: when every term with the label
   has such a coordinate, the value is the sum of the values at `V` of representatives of their
   integrands continuous at `V`; for the label of `ℓ₀` every term with a component form has one.
@@ -250,6 +252,31 @@ theorem measurePreserving_blockEquiv :
   exact congrArg _ (Subsingleton.elim _ _)
 
 end DensityTerm
+
+namespace CoreTerm
+
+variable {G : GaugeGroup N} [CompactSpace G.carrier] {n : ℕ} (t : CoreTerm C G n)
+
+/-- **A further factor of the integrand keeps the block coordinate** (`DensityTerm.blockEquiv`):
+both coordinates are the map to `V_n`, which the factor does not change, whatever the component
+forms (`DensityTerm.blockEquiv_symm_eq_iff`).  The proof term elaborated inline at a use site, with
+the terms of a step, timed out in `whnf`; stated once here it is immediate. -/
+theorem blockEquiv_mulIntegrand_symm_apply (g : t.Field → ℂ) (hg : Measurable g)
+    (h : (t.mulIntegrand g hg).label.Z n = ∅) (h' : t.label.Z n = ∅)
+    (hf : Nonempty (t.mulIntegrand g hg).ComponentForm) (hf' : Nonempty t.ComponentForm)
+    (V : GField G (C.cellNum n)) :
+    ((t.mulIntegrand g hg).blockEquiv h hf).symm V = (t.blockEquiv h' hf').symm V :=
+  (DensityTerm.blockEquiv_symm_eq_iff h hf).2 (DensityTerm.toBlock_blockEquiv_symm h' hf' V)
+
+/-- **The factor of a history keeps the block coordinate**
+(`blockEquiv_mulIntegrand_symm_apply`). -/
+theorem blockEquiv_mulFactor_symm_apply (a : ℝ) (h : (t.mulFactor a).label.Z n = ∅)
+    (h' : t.label.Z n = ∅) (hf : Nonempty (t.mulFactor a).ComponentForm)
+    (hf' : Nonempty t.ComponentForm) (V : GField G (C.cellNum n)) :
+    ((t.mulFactor a).blockEquiv h hf).symm V = (t.blockEquiv h' hf').symm V :=
+  t.blockEquiv_mulIntegrand_symm_apply _ _ h h' hf hf' V
+
+end CoreTerm
 
 /-! ### The density of a term at a point of its block coordinate -/
 

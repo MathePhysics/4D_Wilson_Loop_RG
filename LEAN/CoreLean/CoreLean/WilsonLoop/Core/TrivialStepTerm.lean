@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.OldTestsCubes
 public import CoreLean.WilsonLoop.Core.StepComponentForm
 public import CoreLean.WilsonLoop.Core.TrivialTerm
 
@@ -50,6 +51,12 @@ small neighbourhood of the trivial field.
   off the block field itself.
 * `HistoryTests.StepIdentitySetting.newDataConstant_lt_a₁v`: the constant `ε'` of the new data lies
   strictly below `a^v_1`.
+* `HistoryTests.StepIdentitySetting.plaqSmallOn_of_restrict_mem_regularSet_univ` (`sorry`): at
+  `Ω_{n+1} = 𝕋`, a block field whose data lie in `𝒲` has plaquettes within `ε'` of `1` near every
+  cube; `continuousAt_test_of_restrict_mem_regularSet_univ`: the plaquette tests of the order
+  `n + 1` are continuous there.
+* `CoreTerm.Z_newStepTerm_univ`: the new term of `(𝕋, ∅, 𝕋)` has no large fields at the order
+  `n + 1`, so that it has a block coordinate.
 * `CoreTerm.integrand_newStepTerm_univ_eventuallyEq_zero`: off the closure of `𝒲` the new term of
   `(𝕋, ∅, 𝕋)` vanishes near the block field.
 * `CoreTerm.continuousAt_integrand_newStepTerm_univ_of_mem_interior` (`sorry`),
@@ -129,17 +136,6 @@ theorem fibreReach_mono (Ω : ℓ.newRegions hk) {U U' : Set (GField G (C.cellNu
     (h : U ⊆ U') : T.fibreReach Ω U ⊆ T.fibreReach Ω U' :=
   fun _ hV Vout w hw ↦ (hV Vout w hw).imp_right fun h' ↦ ⟨h'.1, h'.2.mono fun _ hA ↦ h hA⟩
 
-omit [NeZero N] in
-/-- **At `Ω_{n+1} = 𝕋` there are no bonds of `V^{out}_n`** (Core, `def:step-setting`(ii),
-`thm:step-identity`): every bond of `T^{(n)}` has an end in the region
-(`CubeSystem.mem_stepBonds`). -/
-theorem _root_.CoreLean.WilsonLoop.Label.stepOutBonds_eq_empty {Ω : Finset (C.r (n + 1) hk).Idx}
-    (hΩ : Ω = univ) : ℓ.stepOutBonds Ω = ∅ := by
-  subst hΩ
-  refine sdiff_eq_empty_iff_subset.2 fun b _ ↦ CubeSystem.mem_stepBonds.2 (.inl ?_)
-  rw [CubeGrid.unionSites_univ]
-  exact mem_univ _
-
 /-- **At `Ω_{n+1} = 𝕋` the field `W` is the block field** (Core, `thm:step-identity`): every bond of
 `T^{(n+1)}` is one of `𝖼(Ω_{n+1})`, so that `(W, M(V^{out}_n)) = V` exactly when `W` is the
 restriction of `V`. -/
@@ -187,6 +183,42 @@ theorem newDataConstant_lt_a₁v : H.newDataConstant T.ε < H.cubeTest.a₁v := 
   have h0 := hP.newDataConstant_nonneg T.hyp.numbers
   rw [T.minimiserSetting.a₁v_eq]
   nlinarith [K.one_le_B₃, K.a₁v_pos]
+
+/-- **On the set `𝒲` of the step at `Ω_{n+1} = 𝕋` the plaquettes of the block field are at most
+`ε'`** (Core, `thm:step-identity`: the integral is restricted to new data regular on `W_s` with the
+constant `ε'` of `lem:old-tests`; `def:regular-data`): at `Ω_{n+1} = 𝕋` the layer `n + 1` of the
+new data is the block field `V` on every bond of `T^{(n+1)}`, and the support `W_s` contains
+`Ω^∼_{n+1} = 𝕋`, so that every plaquette of `V`, in particular every plaquette in `□'^{∼4}` of a
+cube `□'` of `𝗌_{n+1}`, is a plaquette of the new data, at most `ε'`.
+
+`sorry`: the plaquettes of the top layer are to be read off `stepNewData` and the layer plaquettes
+of the sequence of the step at `Ω_{n+1} = 𝕋`. -/
+theorem plaqSmallOn_of_restrict_mem_regularSet_univ {Ω : ℓ.newRegions hk}
+    (hΩ : (Ω : Finset (C.r (n + 1) hk).Idx) = univ) {V : GField G (C.cellNum (n + 1))}
+    {Vout : ℓ.stepOutBonds Ω → G.carrier}
+    (hV : GField.restrict (ℓ.stepCoordinateSets T.hLR Ω).coarse V ∈ T.regularSet Ω Vout)
+    (c : (C.s (n + 1) hk).Idx) :
+    C.PlaqSmallOn (n + 1) hk (cubeSupport C (n + 1) hk c 4) (H.newDataConstant T.ε) V := by
+  sorry
+
+/-- **The plaquette tests of the cubes are continuous on the set `𝒲` of the step at
+`Ω_{n+1} = 𝕋`** (Core, `def:cube-minimiser`(ii), `thm:minimiser`, `thm:step-identity`; the proof of
+`lem:step-term`): the data of a cube `□'` of `𝗌_{n+1}` at the block field `V` are regular with the
+constant `ε'` (`plaqSmallOn_of_restrict_mem_regularSet_univ`,
+`isRegularData_cubeData_of_plaqSmallOn`), and `ε' < a^v_1` (`newDataConstant_lt_a₁v`), at which
+the test is continuous (`MinimiserSetting.continuousAt_test`).  So the factors `χ̄(f_□'/ε_{n+1})`
+of the new tests do not jump on `𝒲`. -/
+theorem continuousAt_test_of_restrict_mem_regularSet_univ {Ω : ℓ.newRegions hk}
+    (hΩ : (Ω : Finset (C.r (n + 1) hk).Idx) = univ) {V : GField G (C.cellNum (n + 1))}
+    {Vout : ℓ.stepOutBonds Ω → G.carrier}
+    (hV : GField.restrict (ℓ.stepCoordinateSets T.hLR Ω).coarse V ∈ T.regularSet Ω Vout)
+    (c : (C.s (n + 1) hk).Idx) :
+    ContinuousAt (H.cubeTest.test (n + 1) hk c) V :=
+  T.minimiserSetting.continuousAt_test c
+    (H.isRegularData_cubeData_of_plaqSmallOn
+      ((T.oldTestsParams default).newDataConstant_nonneg T.hyp.numbers)
+      (T.plaqSmallOn_of_restrict_mem_regularSet_univ hΩ hV c))
+    T.newDataConstant_lt_a₁v
 
 end HistoryTests.StepIdentitySetting
 
@@ -278,7 +310,16 @@ theorem label_newStepTerm_univ (hΛ : t.label.NoLargeFields) :
   (Label.step_eq_top_iff _ T.hLR).2
     ⟨Label.noLargeFields_iff_eq_top.1 hΛ, (Label.univStepTermIndex (hk := hk) hΛ).newΛ_choice⟩
 
-/-- **The new term of `(𝕋, ∅, 𝕋)` has a component form** (`newStepTermComponentForm`). -/
+variable (c f T hT t') in
+/-- **The new term of `(𝕋, ∅, 𝕋)` has no large fields** (Core, `def:density`(iv), `eq:step-term`):
+its label is that of `ℓ₀` (`label_newStepTerm_univ`), so that it has a block coordinate
+(`DensityTerm.blockEquiv`). -/
+theorem Z_newStepTerm_univ (hΛ : t.label.NoLargeFields) :
+    (t.newStepTerm c f T hT (Label.univRegion hΛ) ∅ t' univ).label.Z (n + 1) = ∅ :=
+  Label.Z_eq_empty_of_eq_top (label_newStepTerm_univ hΛ)
+
+/-- **The new term of `(𝕋, ∅, 𝕋)` has a component form** (Core, `def:density`(iv), `lem:step-term`;
+`newStepTermComponentForm`), so that its block coordinate (`DensityTerm.blockEquiv`) is defined. -/
 theorem nonempty_componentForm_newStepTerm_univ (hΛ : t.label.NoLargeFields) :
     Nonempty (t.newStepTerm c f T hT (Label.univRegion hΛ) ∅ t' univ).ComponentForm :=
   ⟨t.newStepTermComponentForm c f T
@@ -289,28 +330,26 @@ theorem nonempty_componentForm_newStepTerm_univ (hΛ : t.label.NoLargeFields) :
 field lies off the closure of the set `𝒲` of the step, so do the restrictions of the block fields
 near it, at which the integrand of the new term vanishes
 (`StepIdentitySetting.stepTermIntegrand_of_notMem_regularSet`).  At `Ω_{n+1} = 𝕋` there is no field
-`V^{out}_n` (`Label.stepOutBonds_eq_empty`), and without large fields the fields of the components
+`V^{out}_n` (`Label.stepOutBonds_univ`), and without large fields the fields of the components
 are a point, so that the condition is on `W` alone. -/
 theorem integrand_newStepTerm_univ_eventuallyEq_zero (hΛ : t.label.NoLargeFields)
     (hF : t.StepFactorHyp c T) (φ : f.Fields) {W : GField G (C.cellNum (n + 1))}
     (hW : ∀ Vout, GField.restrict _ W ∉
-      closure ((T.componentFibre hT f φ).regularSet (Label.univRegion hΛ) Vout))
-    (hf : Nonempty (t.newStepTerm c f T hT (Label.univRegion hΛ) ∅ t' univ).ComponentForm) :
+      closure ((T.componentFibre hT f φ).regularSet (Label.univRegion hΛ) Vout)) :
     (fun V ↦ (t.newStepTerm c f T hT (Label.univRegion hΛ) ∅ t' univ).integrand
       (((t.newStepTerm c f T hT (Label.univRegion hΛ) ∅ t' univ).blockEquiv
-        (Label.Z_eq_empty_of_eq_top
-          (label_newStepTerm_univ (c := c) (f := f) (T := T) (hT := hT) (t' := t') hΛ)) hf).symm V))
+        (Z_newStepTerm_univ c f T hT t' hΛ) (nonempty_componentForm_newStepTerm_univ hΛ)).symm V))
       =ᶠ[𝓝 W] 0 := by
   have := Label.isEmpty_largeComponents_of_Z_eq_empty (Label.noLargeFields_iff_Z_eq_empty.1 hΛ)
-  have : IsEmpty (t.label.stepOutBonds (Label.univRegion hΛ : t.label.newRegions hk)) :=
-    Finset.isEmpty_coe_sort.2 (Label.stepOutBonds_eq_empty (Label.coe_univRegion hΛ))
+  have := Label.isEmpty_stepOutBonds_univRegion (hk := hk) hΛ
   have hU : IsOpen (GField.restrict _ ⁻¹'
       (closure ((T.componentFibre hT f φ).regularSet (Label.univRegion hΛ) default))ᶜ) :=
     isClosed_closure.isOpen_compl.preimage (GField.continuous_restrict _)
   filter_upwards [hU.mem_nhds (hW default)] with V hV
   rw [integrand_newStepTerm_of_measurable (hF.measurable hT _ _ _), Pi.zero_apply]
-  have hZ := Label.Z_eq_empty_of_eq_top
-    (label_newStepTerm_univ (c := c) (f := f) (T := T) (hT := hT) (t' := t') hΛ)
+  have hZ := Z_newStepTerm_univ c f T hT t' hΛ
+  have hf := nonempty_componentForm_newStepTerm_univ (c := c) (f := f) (T := T) (hT := hT)
+    (t' := t') hΛ
   have hy := DensityTerm.toBlock_blockEquiv_symm hZ hf V
   generalize ((t.newStepTerm c f T hT (Label.univRegion hΛ) ∅ t' univ).blockEquiv hZ hf).symm V = y
     at hy ⊢
@@ -325,7 +364,8 @@ theorem integrand_newStepTerm_univ_eventuallyEq_zero (hΛ : t.label.NoLargeField
 without large fields is continuous, in its block coordinate, at every field of a set `U`, then the
 new term of `(𝕋, ∅, 𝕋)` is continuous in its block coordinate at every block field whose restriction
 `W` lies in the interior of `𝒲` and whose fluctuations land in `U` almost surely (`fibreReach`),
-under the hypotheses with which the step carries a factor (`StepFactorHyp`).
+under the hypotheses with which the step carries a factor (`StepFactorHyp`).  The Core states no
+continuity of the new term, only its value at the trivial field.
 
 `sorry`.  Near `W` the factor `𝟏_{W ∈ 𝒲}` is `1`, and the new integrand is the integral over the
 fluctuations `A` of a function continuous in `W` at almost every `A` (`fibreReach`;
@@ -336,13 +376,14 @@ Besides the continuity of the old integrand on `U` the argument needs:
   the old tests pass at `V_n(A; W)`, so that `Φ` is the integrand there, and where the new tests
   tend to `0` the rest, bounded, tends to `0` with them;
 * **the new tests** `χ_{n+1}(𝕋)` of the outer factor (Core, `def:step-operation`,
-  `thm:minimiser`): products of `χ̄(f_□/ε_{n+1})`, continuous at a field whose cube data are regular
-  with a constant below `a^v_1` (`continuousAt_cubeTest`; in the setting of `thm:minimiser`,
-  `MinimiserSetting.continuousAt_test`);
-  the fields of `𝒲` have such cube data: at `Ω_{n+1} = 𝕋` the plaquettes of `W` are those of the
-  new data, at most `ε' = 2 L² (1 + κ_s) ε̂`, the cube data are averages of straight extensions of
-  `W` whose plaquettes are trivial or plaquettes of `W`, and `ε' < a^v_1`
-  (`StepIdentitySetting.newDataConstant_lt_a₁v`, from `4 B₃ ε' ≤ a^v_1`). -/
+  `thm:minimiser`): products of `χ̄(f_□/ε_{n+1})`, which do not jump where `χ̄ > 0`, since every
+  `f_□` is continuous on `𝒲`
+  (`StepIdentitySetting.continuousAt_test_of_restrict_mem_regularSet_univ`): at `Ω_{n+1} = 𝕋` the
+  plaquettes of the block field are those of the new data, at most `ε' = 2 L² (1 + κ_s) ε̂`
+  (`StepIdentitySetting.plaqSmallOn_of_restrict_mem_regularSet_univ`), so that the cube data are
+  regular with `ε'`, and the margin is `ε' < a^v_1` (`StepIdentitySetting.newDataConstant_lt_a₁v`,
+  from `4 B₃ ε' ≤ a^v_1` of `def:step-setting`(iii) at the choice of `c₈`,
+  `MinimiserConstants.IsC₈Choice.four_mul_B₃_mul_newDataConstant_le`). -/
 theorem continuousAt_integrand_newStepTerm_univ_of_mem_interior (hΛ : t.label.NoLargeFields)
     (hF : t.StepFactorHyp c T) {U : Set (GField G (C.cellNum n))}
     (hc : ∀ W ∈ U, ContinuousAt (fun V ↦ t.integrand
@@ -350,22 +391,20 @@ theorem continuousAt_integrand_newStepTerm_univ_of_mem_interior (hΛ : t.label.N
     (φ : f.Fields) {W : GField G (C.cellNum (n + 1))}
     (hW : W ∈ (T.componentFibre hT f φ).fibreReach (Label.univRegion hΛ) U)
     (hint : ∀ Vout, GField.restrict _ W ∈
-      interior ((T.componentFibre hT f φ).regularSet (Label.univRegion hΛ) Vout))
-    (hf : Nonempty (t.newStepTerm c f T hT (Label.univRegion hΛ) ∅ t' univ).ComponentForm) :
+      interior ((T.componentFibre hT f φ).regularSet (Label.univRegion hΛ) Vout)) :
     ContinuousAt (fun V ↦ (t.newStepTerm c f T hT (Label.univRegion hΛ) ∅ t' univ).integrand
       (((t.newStepTerm c f T hT (Label.univRegion hΛ) ∅ t' univ).blockEquiv
-        (Label.Z_eq_empty_of_eq_top
-          (label_newStepTerm_univ (c := c) (f := f) (T := T) (hT := hT) (t' := t') hΛ)) hf).symm V))
+        (Z_newStepTerm_univ c f T hT t' hΛ) (nonempty_componentForm_newStepTerm_univ hΛ)).symm V))
       W := by
   have _ := @HistoryTests.continuousOn_stepField
-  have _ := @MinimiserSetting.continuousAt_test
-  have _ := T.newDataConstant_lt_a₁v
+  have _ := @StepIdentitySetting.continuousAt_test_of_restrict_mem_regularSet_univ
   sorry
 
 /-- **In the interior of `𝒲` the factor of a history of the new term is continuous** (Core,
 `thm:step-density`, the factor `F_{n+1}`; [WL] `eq:history-factor`): the factor
 `exp(c A(φ_{n+1}, U_{n+1}))` of the new term of `(𝕋, ∅, 𝕋)` (`historyFactor`) is continuous in its
-block coordinate at every block field whose restriction `W` lies in the interior of `𝒲`.
+block coordinate at every block field whose restriction `W` lies in the interior of `𝒲`.  The Core
+states no continuity of the factor, only its value at the trivial field.
 
 `sorry`.  The background `U_{n+1}` of the new term is the minimiser of the new label at the data
 of the step (`CoreTerm.background_stepTerm`), which are regular near `W`; the action is invariant
@@ -375,26 +414,13 @@ continuous, which is why the factor is asked for in the interior only. -/
 theorem continuousAt_historyFactor_newStepTerm_univ_of_mem_interior (hΛ : t.label.NoLargeFields)
     (a : ℝ) (φ : f.Fields) {W : GField G (C.cellNum (n + 1))}
     (hW : ∀ Vout, GField.restrict _ W ∈
-      interior ((T.componentFibre hT f φ).regularSet (Label.univRegion hΛ) Vout))
-    (hf : Nonempty (t.newStepTerm c f T hT (Label.univRegion hΛ) ∅ t' univ).ComponentForm) :
+      interior ((T.componentFibre hT f φ).regularSet (Label.univRegion hΛ) Vout)) :
     ContinuousAt (fun V ↦ (t.newStepTerm c f T hT (Label.univRegion hΛ) ∅ t' univ).historyFactor a
       (((t.newStepTerm c f T hT (Label.univRegion hΛ) ∅ t' univ).blockEquiv
-        (Label.Z_eq_empty_of_eq_top
-          (label_newStepTerm_univ (c := c) (f := f) (T := T) (hT := hT) (t' := t') hΛ)) hf).symm V))
+        (Z_newStepTerm_univ c f T hT t' hΛ) (nonempty_componentForm_newStepTerm_univ hΛ)).symm V))
       W := by
   have _ := @continuousOn_comp_axialMinimiser.{0, 0}
   sorry
-
-omit [NeZero N] in
-/-- **The block coordinate of a term times the factor of a history is that of the term**
-(`DensityTerm.blockEquiv`, `mulFactor`): both are the map to `V_n`, which the factor does not
-change; the component forms are irrelevant (`DensityTerm.blockEquiv_symm_eq_iff`). -/
-theorem blockEquiv_mulFactor_symm {m : ℕ} (s : CoreTerm C G m) (a : ℝ)
-    (h : (s.mulFactor a).label.Z m = ∅) (h' : s.label.Z m = ∅)
-    (hf : Nonempty (s.mulFactor a).ComponentForm) (hf' : Nonempty s.ComponentForm)
-    (V : GField G (C.cellNum m)) :
-    ((s.mulFactor a).blockEquiv h hf).symm V = (s.blockEquiv h' hf').symm V :=
-  (DensityTerm.blockEquiv_symm_eq_iff h hf).2 (DensityTerm.toBlock_blockEquiv_symm h' hf' V)
 
 /-- **The step carries the continuity of a term without large fields to the region which its
 fluctuations reach** (Core, `lem:step-term`, `def:step-operation`, `thm:step-density`; [WL]
@@ -420,26 +446,24 @@ theorem continuousAt_integrand_mulFactor_newStepTerm_univ (hΛ : t.label.NoLarge
       a).ComponentForm) :
     ContinuousAt (fun V ↦ ((t.newStepTerm c f T hT (Label.univRegion hΛ) ∅ t' univ).mulFactor
       a).integrand ((((t.newStepTerm c f T hT (Label.univRegion hΛ) ∅ t' univ).mulFactor
-        a).blockEquiv (Label.Z_eq_empty_of_eq_top
-          (label_newStepTerm_univ (c := c) (f := f) (T := T) (hT := hT) (t' := t') hΛ)) hf).symm V))
+        a).blockEquiv (Z_newStepTerm_univ c f T hT t' hΛ) hf).symm V))
       W := by
-  have : IsEmpty (t.label.stepOutBonds (Label.univRegion hΛ : t.label.newRegions hk)) :=
-    Finset.isEmpty_coe_sort.2 (Label.stepOutBonds_eq_empty (Label.coe_univRegion hΛ))
+  have := Label.isEmpty_stepOutBonds_univRegion (hk := hk) hΛ
   have hf' := nonempty_componentForm_newStepTerm_univ (c := c) (f := f) (T := T) (hT := hT)
     (t' := t') hΛ
-  have hZ := Label.Z_eq_empty_of_eq_top
-    (label_newStepTerm_univ (c := c) (f := f) (T := T) (hT := hT) (t' := t') hΛ)
-  simp only [blockEquiv_mulFactor_symm _ a _ hZ hf hf', integrand_mulFactor]
+  have hZ := Z_newStepTerm_univ c f T hT t' hΛ
+  simp only [blockEquiv_mulFactor_symm_apply
+    (t.newStepTerm c f T hT (Label.univRegion hΛ) ∅ t' univ) a hZ hZ hf hf', integrand_mulFactor]
   rcases ((T.componentFibre hT f φ).mem_fibreReach_univ_iff (Label.coe_univRegion hΛ)).1 hW
     default with h | h
   · refine (continuousAt_const (y := (0 : ℂ))).congr ?_
     filter_upwards [integrand_newStepTerm_univ_eventuallyEq_zero hΛ hF φ
-      (fun Vout ↦ Subsingleton.elim default Vout ▸ h) hf'] with V hV
+      (fun Vout ↦ Subsingleton.elim default Vout ▸ h)] with V hV
     rw [hV, Pi.zero_apply, zero_mul]
   · exact (continuousAt_integrand_newStepTerm_univ_of_mem_interior hΛ hF hc φ hW
-      (fun Vout ↦ Subsingleton.elim default Vout ▸ h.1) hf').mul
+      (fun Vout ↦ Subsingleton.elim default Vout ▸ h.1)).mul
       (continuousAt_historyFactor_newStepTerm_univ_of_mem_interior hΛ a φ
-        (fun Vout ↦ Subsingleton.elim default Vout ▸ h.1) hf')
+        (fun Vout ↦ Subsingleton.elim default Vout ▸ h.1))
 
 end CoreTerm
 
