@@ -1024,6 +1024,7 @@ public import CoreLean.WilsonLoop.Core.LevelGammaMatrixElements
 public import CoreLean.WilsonLoop.Core.LevelGammaOneSymbol
 public import CoreLean.WilsonLoop.Core.LevelGaugeAverage
 public import CoreLean.WilsonLoop.Core.LevelGaugeAverageComposite
+public import CoreLean.WilsonLoop.Core.LevelGaugeFormStencil
 public import CoreLean.WilsonLoop.Core.LevelGaugeFormSymbol
 public import CoreLean.WilsonLoop.Core.LevelGaugeParameterSymbol
 public import CoreLean.WilsonLoop.Core.LevelGaugeVertexFamilies

@@ -6,6 +6,7 @@ public import CoreLean.WilsonLoop.Core.BlochVertexFamilyLinear
 public import CoreLean.WilsonLoop.Core.LevelBlockFormSymbol
 public import CoreLean.WilsonLoop.Core.LevelBlockFormVertices
 public import CoreLean.WilsonLoop.Core.LevelFormOperatorsAnalytic
+public import CoreLean.WilsonLoop.Core.LevelGaugeFormStencil
 public import CoreLean.WilsonLoop.Core.LevelGaugeFormSymbol
 public import CoreLean.WilsonLoop.Core.StencilBlochVertices
 public import CoreLean.WilsonLoop.Core.TowerChartAffine
@@ -71,12 +72,15 @@ bonds):
 * `ZeroCouplingSetting.isLevelFormContDiff_unitFormBlock`, `_unitFormCurrent`, `_unitFormGauge`.
   The bare operators of all three terms are analytic and hence of class `C²` at `0` for every
   setting on every torus.
+* `ZeroCouplingSetting.hasLevelFormVertexSymbols_unitFormGauge`: the symbols of the vertices of
+  the gauge-fixing term, for every setting (`exists_hasBlochVertexSymbolsAlong_unitFormGauge`).
 * `ZeroCouplingSetting.eventually_isLevelBlochForm_unitFormBlock`, `_unitFormCurrent`,
-  `_unitFormGauge`, `_unitFormSum`, `_unitForm`: the three terms, `β` and `Δ`.
+  `isLevelBlochForm_unitFormGauge`, `eventually_isLevelBlochForm_unitFormSum`, `_unitForm`: the
+  three terms, `β` and `Δ`.
 
 ## The gaps (sorried)
 
-* The symbols of the vertices of the three terms.
+* The symbols of the vertices of the second term (`unitFormCurrent`).
 
 ## References
 
@@ -503,20 +507,15 @@ theorem eventually_hasLevelFormVertexSymbols_unitFormCurrent [ConnectedSpace G.c
   sorry
 
 /-- **The symbols of the vertices of the gauge-fixing term** (Supplement `S-sec:symbols`,
-"Symbols", `S-eq:vertex-symbols`; Core `eq:unit-gauge-fixing`).
-
-**Sorried.**  The planned proof: `𝐆^{(2)}` is a sum over the sites `y` of `T^{(j+1)}` of the
-squares of the transports `B̃(y, x)` along the paths of the blocks, a decimated bond-local stencil
-in the configuration with analytic coefficients, read in the affine charts of the tower
-(`towerBondChart_isAffineIntOver`), so its vertices have the symbols of the stencil
-(`hasStencilBlochVertexSymbolsAlong_of_isDecimatedBondLocalStencil`). -/
-theorem eventually_hasLevelFormVertexSymbols_unitFormGauge [ConnectedSpace G.carrier] :
-    ∀ᶠ P in regime G L,
-      P.HasLevelFormVertexSymbols unitFormGauge := by
-  have _ := @towerBondChart_isAffineIntOver
-  have _ := @hasStencilBlochVertexSymbolsAlong_of_isDecimatedBondLocalStencil.{0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0}
-  sorry
+"Symbols", `S-eq:vertex-symbols`; Core `eq:unit-gauge-fixing`), for every setting: `𝐆^{(2)}` is a
+sum over the sites `y` of `T^{(j+1)}` of products of the transports `B̃(y, x)` along the paths of
+the blocks, so its operator is a decimated bond-local stencil in the configuration with the
+coefficients of one reference torus, analytic at `0`
+(`exists_hasBlochVertexSymbolsAlong_unitFormGauge`). -/
+theorem hasLevelFormVertexSymbols_unitFormGauge (P : ZeroCouplingSetting G L) :
+    P.HasLevelFormVertexSymbols unitFormGauge := fun n j ↦ by
+  obtain ⟨g₁, g₁', g₁₀, g₂, h⟩ := P.exists_hasBlochVertexSymbolsAlong_unitFormGauge j.is_le
+  exact ⟨⟨0, g₁, g₁', g₁₀, g₂⟩, h⟩
 
 /-- **The first term `⟨B, ((Q G₁ Q^*)⁻¹ - 𝖺) B'⟩` of `Δ^{(j)}` gives Bloch vertex families**
 (Core `eq:unit-form`, `thm:unit-lattice`(iii), (iv); Supplement `S-sec:symbols`, "Symbols",
@@ -538,13 +537,13 @@ theorem eventually_isLevelBlochForm_unitFormCurrent [ConnectedSpace G.carrier] :
 
 /-- **The gauge-fixing term `𝐆^{(2)}` of `Δ^{(j)}` gives Bloch vertex families** (Core
 `eq:unit-gauge-fixing`, `thm:unit-lattice`(iii), (iv); Supplement `S-sec:symbols`, "Symbols",
-`S-eq:vertex-symbols`; `IsLevelBlochForm.of_isLiftTranslationCovariantForm`). -/
-theorem eventually_isLevelBlochForm_unitFormGauge [ConnectedSpace G.carrier] :
-    ∀ᶠ P in regime G L,
-      P.IsLevelBlochForm unitFormGauge := by
-  filter_upwards [eventually_hasLevelFormVertexSymbols_unitFormGauge] with P h
-  exact .of_isLiftTranslationCovariantForm isLiftTranslationCovariantForm_unitFormGauge
-    P.isLevelFormContDiff_unitFormGauge P.hasLevelFormFibreSymbol_unitFormGauge h
+`S-eq:vertex-symbols`; `IsLevelBlochForm.of_isLiftTranslationCovariantForm`), for every
+setting. -/
+theorem isLevelBlochForm_unitFormGauge (P : ZeroCouplingSetting G L) :
+    P.IsLevelBlochForm unitFormGauge :=
+  .of_isLiftTranslationCovariantForm isLiftTranslationCovariantForm_unitFormGauge
+    P.isLevelFormContDiff_unitFormGauge P.hasLevelFormFibreSymbol_unitFormGauge
+    P.hasLevelFormVertexSymbols_unitFormGauge
 
 /-- **The sum `β` of the terms of `Δ^{(j)}` gives Bloch vertex families** (Core `eq:unit-form`):
 `β = block - 2 current + 𝐆^{(2)}` (`unitFormSum`), by the rules for differences, real multiples
@@ -552,9 +551,8 @@ and sums. -/
 theorem eventually_isLevelBlochForm_unitFormSum [ConnectedSpace G.carrier] :
     ∀ᶠ P in regime G L, P.IsLevelBlochForm (unitFormSum G.lieInput_of_compactSpace) := by
   filter_upwards [eventually_isLevelBlochForm_unitFormBlock,
-    eventually_isLevelBlochForm_unitFormCurrent, eventually_isLevelBlochForm_unitFormGauge]
-    with P hB hC hg
-  refine ((hB.sub (hC.const_smul 2)).add hg).congr fun d ↦ ?_
+    eventually_isLevelBlochForm_unitFormCurrent] with P hB hC
+  refine ((hB.sub (hC.const_smul 2)).add P.isLevelBlochForm_unitFormGauge).congr fun d ↦ ?_
   rw [unitFormSum, Complex.ofReal_ofNat]
 
 /-- **The form `Δ^{(j)}` gives Bloch vertex families** (Core `def:unit-form`(ii)): `Δ = ½(β + βᵀ)`
