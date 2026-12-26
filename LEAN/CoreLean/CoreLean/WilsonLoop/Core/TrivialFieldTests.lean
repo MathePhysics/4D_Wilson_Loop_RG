@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.WilsonLoop.Core.FreeMinimiserContinuity
+public import CoreLean.WilsonLoop.Core.CubeTestContinuity
 public import CoreLean.WilsonLoop.Core.MinimiserSetting
 
 /-!
@@ -21,7 +21,7 @@ vanish at `V = 1` and the soft test functions are `1` there.
 * `HistoryTests.MinimiserSetting.test_one`: `f_□(1) = 0`.
 * `HistoryTests.MinimiserSetting.regionTest_one`, `labelTest_one`: `χ_j(X)` and `χ_n(Ω_n)` are `1`
   at the trivial field.
-* `HistoryTests.MinimiserSetting.tendsto_test_nhds_one`: `f_□ → 0` at the trivial field (`sorry`).
+* `HistoryTests.MinimiserSetting.tendsto_test_nhds_one`: `f_□ → 0` at the trivial field.
 * `HistoryTests.MinimiserSetting.eventually_regionTest_eq_one`, `eventually_labelTest_eq_one`:
   `χ_j(X)` and `χ_n(Ω_n)` are `1` near the trivial field.
 * `HistoryTests.MinimiserSetting.deviation_one`: `f'_□(1) = 0`, with the reference field of the cube
@@ -143,16 +143,19 @@ states only the value at the trivial field ("the trivial field lies in the suppo
 functions"); the limit is what makes the test functions `1` near it
 (`eventually_regionTest_eq_one`).
 
-`sorry`.  Near the trivial field the data of the cube are regular with the constant `a^v_1`
-(`isRegularData_one`, with room to spare), so that the test is the plaquette value of the minimal
-configuration (`MinimalOrbit.cubeTest_eq_of_isMinimal`), a continuous function of the field
-invariant under the gauge transformations, taken at the minimiser in the axial gauge; such a
-function is continuous on the regular data (`continuousOn_comp_axialMinimiser`). -/
+The data of the cube at the trivial field are regular with the constant `0 < a^v_1`
+(`isRegularData_one`), and the test is continuous at such a field (`continuousAt_cubeTest`), under
+the hypotheses of `thm:minimiser` for the problem of the cube
+(`MinimiserConstants.IsMinimalOrbit.minimiserHyp_cubeSeq`). -/
 theorem tendsto_test_nhds_one (j : ℕ) (hj : j ≤ C.k) (c : (C.s j hj).Idx) :
     Tendsto (H.cubeTest.test j hj c) (𝓝 1) (𝓝 0) := by
-  have _ := @continuousOn_comp_axialMinimiser.{0, 0}
-  have _ := @MinimiserConstants.IsMinimalOrbit.cubeTest_eq_of_isMinimal
-  sorry
+  have hc : ContinuousAt (H.cubeTest.test j hj c) 1 := by
+    rw [hS.cubeTest_eq]
+    refine continuousAt_cubeTest (hS.isMinimalOrbit.minimiserHyp_cubeSeq (heMc := hS.eMc_le_mT)
+      hS.L_eq hS.R₂_mul_M₁_le hS.eMc_le_eM₂ c) (ε₀ := 0) ?_ K.a₁v_pos
+    rw [cubeData_one]
+    exact isRegularData_one _ _ _
+  simpa only [hS.test_one] using hc.tendsto
 
 /-- **`f_□ ≤ t` near the trivial field**, for every `t > 0` (`tendsto_test_nhds_one`). -/
 theorem eventually_test_le (j : ℕ) (hj : j ≤ C.k) (c : (C.s j hj).Idx) {t : ℝ≥0∞} (ht : 0 < t) :
