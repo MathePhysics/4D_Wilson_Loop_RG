@@ -78,11 +78,10 @@ theorem oldLayerDecay_nonneg (L h j : ℕ) : 0 ≤ oldLayerDecay L h j := by
   unfold oldLayerDecay
   positivity
 
-/-- `λ_j` decreases with the order `h`, for `L ≥ 1`. -/
-theorem oldLayerDecay_anti {L : ℕ} (hL : 1 ≤ L) {h h' : ℕ} (hh : h ≤ h') (j : ℕ) :
-    oldLayerDecay L h' j ≤ oldLayerDecay L h j :=
-  inv_anti₀ (pow_pos (by exact_mod_cast hL) _)
-    (pow_le_pow_right₀ (by exact_mod_cast hL) (by omega))
+/-- `λ_j` decreases with the order `h`. -/
+theorem oldLayerDecay_anti (L j : ℕ) : Antitone fun h ↦ oldLayerDecay L h j := fun _ _ hh ↦ by
+  simp only [oldLayerDecay, ← inv_pow]
+  exact pow_le_pow_of_le_one (by positivity) (Nat.cast_inv_le_one L) (by omega)
 
 /-- The number of the points of a layer pays for its decay: `L^{4d} λ_{h-d} ≤ 4 L⁸ 2^{-d}`. -/
 theorem pow_mul_oldLayerDecay_le {L : ℕ} (hL : 2 ≤ L) (h d : ℕ) (hd : d ≤ h) :

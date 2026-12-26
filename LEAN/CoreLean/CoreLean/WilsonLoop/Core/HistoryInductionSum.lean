@@ -32,8 +32,8 @@ the orders up to a given one, and proves the two bounds.
   `ε_n ≤ c (n - j)^{1/2} ε_j` with `1 ≤ c ≤ √2` (`lem:cascade-factor`(i), `1 + β₀ ≤ √2`).
 * `CoreLean.WilsonLoop.historyJoinSum_le`: the sum over the operations is at most `5`.
 * `CoreLean.WilsonLoop.historyJoinSum_succ`: an operation of the order `k` adds its term to the
-  sum over the operations; `CoreLean.WilsonLoop.mul_sqrt_div_le_historyJoinTerm`: the increment
-  of `lem:join-plaquettes` is at most that term.
+  sum over the operations; `CoreLean.WilsonLoop.mul_mul_sqrt_div_le_mul_one_add_sqrt_div`: the
+  increment of `lem:join-plaquettes` is at most that term.
 * `CoreLean.WilsonLoop.historyStepSum_mono`, `CoreLean.WilsonLoop.historyJoinSum_mono`: the sums
   grow with the last order, which the induction on the formation of a label uses.
 
@@ -286,8 +286,8 @@ depth `N ≥ 1` and `A ≥ 0`,
 
 as `c (s + N)^{1/2} ≤ (2 (s + N))^{1/2} ≤ 2 N^{1/2} (1 + s^{1/2})`.  With
 `A = L^{-16 max {s-2, 0}}` the right side is `historyJoinTerm L s / (2 N²)`. -/
-theorem mul_sqrt_div_le_historyJoinTerm {c : ℝ} (hc : c ≤ √2) {s N : ℕ} (hN : 1 ≤ N) {A : ℝ}
-    (hA : 0 ≤ A) :
+theorem mul_mul_sqrt_div_le_mul_one_add_sqrt_div {c : ℝ} (hc : c ≤ √2) {s N : ℕ} (hN : 1 ≤ N)
+    {A : ℝ} (hA : 0 ≤ A) :
     A * (c * √((s + N : ℕ) : ℝ)) / (4 * (N : ℝ) ^ ((5 : ℝ) / 2)) ≤
       A * (1 + √(s : ℝ)) / (2 * (N : ℝ) ^ 2) := by
   have hN' : (1 : ℝ) ≤ N := by exact_mod_cast hN

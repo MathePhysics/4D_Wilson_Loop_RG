@@ -12,13 +12,12 @@ The Core's proof of `prop:history-regular`(ii), "an operation of an order `n`: t
 bounds the background after an operation in the layers `h(n) ≤ l ≤ n` by `thm:minimiser`(i) and in
 the layers `l < h(n)` by `lem:join-plaquettes`.  This file states the two bounds along the runs of
 the tubes (`HistoryNumbers.OperationLayerBound`, `HistoryNumbers.BlockLayerIncrement`), with the
-numbers of the Core, and the monotonicity of `ε̄` (`lem:cascade-factor`(i)) which the bound at the
-start of a block of operations reads.
+numbers of the Core, and the bound `ε̄_j ≤ ε̄_n` along a run (`lem:cascade-factor`(i),
+`AdmissibleConstants.cascadeBackgroundThreshold_le_cascadeBackgroundThreshold`) which the bound at
+the start of a block of operations reads.
 
 ## Main statements
 
-* `AdmissibleConstants.cascadeBackgroundThreshold_le_cascadeBackgroundThreshold`: `ε̄` increases
-  with the reference coupling (`lem:cascade-factor`(i)).
 * `ParameterConstants.TubeSetting.IsHistoryRegularNumbers.cascadeBackgroundThreshold_le`:
   `ε̄_j ≤ ε̄_n` for `j ≤ n` along a run.
 * `MinimiserConstants.eventually_operationLayerBound`: `A_l(U) ≤ B₃ δ̄_n` after an operation of the
@@ -40,27 +39,6 @@ namespace CoreLean
 
 namespace WilsonLoop
 
-/-! ### The monotonicity of `ε̄` -/
-
-namespace AdmissibleConstants
-
-variable (a : AdmissibleConstants) {L : ℕ} {ĝ : ℕ → ℝ} {i l : ℕ}
-
-/-- **`ε̄` increases with the reference coupling** (Core `lem:cascade-factor`(i), `e_i ≤ e_l` for
-the family `ε̄`): for `0 < ĝ_i ≤ ĝ_l < 1` with `ĝ_l ≤ e^{-(p₀ + r_F + 1)}`, `ε̄_i ≤ ε̄_l`, as
-`ε̄ = c ĝ (log ĝ⁻²)^{p₀ + r_F + 1}` (`cascadeBackgroundThreshold_eq_couplingThreshold`); the
-family `δ̄` has `cascadeThreshold_le_cascadeThreshold`. -/
-theorem cascadeBackgroundThreshold_le_cascadeBackgroundThreshold (hL : 1 ≤ L) (hg : 0 < ĝ i)
-    (hil : ĝ i ≤ ĝ l) (hg1 : ĝ l < 1)
-    (hγ : ĝ l ≤ Real.exp (-(a.p₀ + a.cascadeExponent L + 1))) :
-    a.cascadeBackgroundThreshold L ĝ i ≤ a.cascadeBackgroundThreshold L ĝ l := by
-  rw [cascadeBackgroundThreshold_eq_couplingThreshold hg (hil.trans_lt hg1),
-    cascadeBackgroundThreshold_eq_couplingThreshold (hg.trans_le hil) hg1]
-  exact couplingThreshold_le_couplingThreshold
-    (mul_nonneg (zero_le_one.trans (a.one_le_cascadeCoeff hL)) a.A₀_pos.le) hg hil hg1 hγ
-
-end AdmissibleConstants
-
 variable {N : ℕ} {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N]
 
 namespace ParameterConstants.TubeSetting
@@ -75,11 +53,10 @@ theorem IsHistoryRegularNumbers.cascadeBackgroundThreshold_le (h : S.IsHistoryRe
     {j n : ℕ} (hjn : j ≤ n) :
     PC.admissibleConstants.cascadeBackgroundThreshold L S.ref j ≤
       PC.admissibleConstants.cascadeBackgroundThreshold L S.ref n := by
-  refine AdmissibleConstants.cascadeBackgroundThreshold_le_cascadeBackgroundThreshold _
+  refine AdmissibleConstants.cascadeBackgroundThreshold_le_cascadeBackgroundThreshold
     PC.odd_L.pos (S.ref_pos j) (ref_le_ref hjn) (S.ref_lt_one n)
     ((S.tube.ref_le_gamma _).trans (h.γ_le.trans ?_))
-  have hp : PC.admissibleConstants.p₀ = PC.p₀ := rfl
-  rw [hp]
+  rw [ParameterConstants.admissibleConstants_p₀]
 
 end ParameterConstants.TubeSetting
 

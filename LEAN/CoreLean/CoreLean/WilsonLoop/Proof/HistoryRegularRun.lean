@@ -480,8 +480,7 @@ theorem IsHistoryRegularNumbers.δ_le (hR : S.IsRunData 𝔇) (h : S.IsHistoryRe
   rw [hR.δ_eq, hR.δ_eq]
   refine AdmissibleConstants.cascadeThreshold_le_cascadeThreshold PC.odd_L.pos (S.ref_pos j)
     (ref_le_ref hjn) (S.ref_lt_one n) ((S.tube.ref_le_gamma _).trans (h.γ_le.trans ?_))
-  have hp : PC.admissibleConstants.p₀ = PC.p₀ := rfl
-  exact Real.exp_le_exp.2 (by rw [hp]; linarith)
+  exact Real.exp_le_exp.2 (by rw [ParameterConstants.admissibleConstants_p₀]; linarith)
 
 /-- **The data with a history of the run are regular in the layers** (Core
 `prop:history-regular`(i), `HistoryNumbers.HistoryRegular` with the constants `δ̄_j` of the run). -/

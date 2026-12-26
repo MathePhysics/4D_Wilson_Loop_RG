@@ -549,6 +549,18 @@ theorem cascadeThreshold_le_cascadeThreshold {i : ℕ} (hL : 1 ≤ L) (hg : 0 < 
   exact couplingThreshold_le_couplingThreshold
     (mul_nonneg (zero_le_one.trans (a.one_le_cascadeCoeff hL)) a.A₀_pos.le) hg hil hg1 hγ
 
+/-- **`ε̄` increases with the reference coupling** (Core `lem:cascade-factor`(i), `e_i ≤ e_l` for
+the family `ε̄`): for `0 < ĝ_i ≤ ĝ_l < 1` with `ĝ_l ≤ e^{-(p₀ + r_F + 1)}`, `ε̄_i ≤ ε̄_l`, as
+`ε̄ = c ĝ (log ĝ⁻²)^{p₀ + r_F + 1}` (`cascadeBackgroundThreshold_eq_couplingThreshold`); the
+family `δ̄` has `cascadeThreshold_le_cascadeThreshold`. -/
+theorem cascadeBackgroundThreshold_le_cascadeBackgroundThreshold {i : ℕ} (hL : 1 ≤ L) (hg : 0 < ĝ i)
+    (hil : ĝ i ≤ ĝ l) (hg1 : ĝ l < 1)
+    (hγ : ĝ l ≤ Real.exp (-(a.p₀ + a.cascadeExponent L + 1))) :
+    a.cascadeBackgroundThreshold L ĝ i ≤ a.cascadeBackgroundThreshold L ĝ l := by
+  rw [cascadeBackgroundThreshold_eq_couplingThreshold hg (hil.trans_lt hg1),
+    cascadeBackgroundThreshold_eq_couplingThreshold (hg.trans_le hil) hg1]
+  exact couplingThreshold_le_couplingThreshold
+    (mul_nonneg (zero_le_one.trans (a.one_le_cascadeCoeff hL)) a.A₀_pos.le) hg hil hg1 hγ
 
 end AdmissibleConstants
 
