@@ -1,6 +1,8 @@
 module
 
 public import CoreLean.WilsonLoop.Core.OneLoopFibreSymbol
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.Charpoly
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormCell
 
 /-!
 # The factors of the one-loop integrands and their products
@@ -27,6 +29,11 @@ off the singular points `q ≡ 0` and `q ≡ -p`, and a sum of one-loop integran
 * `IsOneLoopTorusSymbol.add`, `.sub`, `.neg`, `.const_smul`, `.clm_comp`, `.finsetSum`, `.mono`,
   `.mono_degree`, and `IsOneLoopTorusSymbol.bilinear`, `.comp`, for products and for composites of
   operators: the degrees add; the same for `IsSingularFactor`.
+* `IsOneLoopTorusSymbol.trace`, `.mean`: the trace of a symbol of operators on a cell, and the mean
+  of finitely many symbols.
+* `IsRegularFactor.isSingularFactor`, `.isOneLoopRegularFactor_add`,
+  `.isOneLoopRegularFactor_external`: a regular factor `s` as a singular factor, and `s(q + p)`,
+  `s(p)` as the regular factors `IsOneLoopRegularFactor` of an integrand.
 * `IsSingularFactor.internal`, `IsSingularFactor.shifted`, `isOneLoopTorusSymbol_external`: a
   singular factor at `q` and at `q + p`, and a regular factor at `p`.
 * `IsOneLoopTorusSymbol.fibreSymbol_fibre_sub`: the summand at the character `χ - ψ_q` is the value
@@ -40,7 +47,7 @@ Supplement `S-sec:symbols` ("Bloch norms"), `S-lem:one-loop-lipschitz`, `S-lem:i
 
 @[expose] public section
 
-open Filter Function MeasureTheory EuclideanSpace
+open Filter Function MeasureTheory EuclideanSpace Module
 open scoped Real Topology
 
 noncomputable section
@@ -58,49 +65,84 @@ off the period lattice, with `‖s(q)‖ ≤ M d(q)^{-a}` and `‖s'(q)‖ ≤ M
 regular factors (`IsRegularFactor`) have the degree `0`, and a bounded derivative
 (`IsRegularFactor.isSingularFactor`). -/
 structure IsSingularFactor (a M : ℝ) (s : EuclideanSpace ℝ ι → F) : Prop where
+  /-- The function is periodic modulo `2π ℤ^ι`. -/
   periodic : MomentumPeriodic s
+  /-- It is differentiable off the period lattice. -/
   differentiableAt : ∀ q, 0 < momentumDist q → DifferentiableAt ℝ s q
+  /-- Its norm is at most `M d(q)^{-a}`. -/
   norm_le : ∀ q, 0 < momentumDist q → ‖s q‖ ≤ M * momentumDist q ^ (-a)
+  /-- A derivative costs one more factor `d(q)⁻¹`. -/
   norm_fderiv_le : ∀ q, 0 < momentumDist q →
     ‖fderiv ℝ s q‖ ≤ M * momentumDist q ^ (-a) * (1 + (momentumDist q)⁻¹)
-
-/-- A differentiable periodic function which is bounded with its derivative is a singular factor of
-the degree `0`. -/
-theorem IsSingularFactor.of_regular {M : ℝ} {s : EuclideanSpace ℝ ι → F} (hp : MomentumPeriodic s)
-    (hd : ∀ q, DifferentiableAt ℝ s q) (hs : ∀ q, ‖s q‖ ≤ M) (hs' : ∀ q, ‖fderiv ℝ s q‖ ≤ M) :
-    IsSingularFactor 0 M s where
-  periodic := hp
-  differentiableAt q _ := hd q
-  norm_le q _ := by simpa using hs q
-  norm_fderiv_le q hq := by
-    have hM : 0 ≤ M := (norm_nonneg _).trans (hs q)
-    simpa using (hs' q).trans
-      (le_mul_of_one_le_right hM (le_add_of_nonneg_right (inv_nonneg.2 hq.le)))
 
 /-- **A regular factor** (Supplement `S-prop:current-terms`(d)): a function `s` of one momentum,
 periodic modulo `2π ℤ^ι` and differentiable everywhere, bounded by `M` together with its
 derivative. -/
 structure IsRegularFactor (M : ℝ) (s : EuclideanSpace ℝ ι → F) : Prop where
+  /-- The function is periodic modulo `2π ℤ^ι`. -/
   periodic : MomentumPeriodic s
+  /-- It is differentiable everywhere. -/
   differentiable : Differentiable ℝ s
+  /-- Its norm is at most `M`. -/
   norm_le : ∀ q, ‖s q‖ ≤ M
+  /-- The norm of its derivative is at most `M`. -/
   norm_fderiv_le : ∀ q, ‖fderiv ℝ s q‖ ≤ M
 
-/-- **A regular factor is a singular factor of the degree `0`** with the same constant. -/
-theorem IsRegularFactor.isSingularFactor {M : ℝ} {s : EuclideanSpace ℝ ι → F}
-    (h : IsRegularFactor M s) : IsSingularFactor 0 M s :=
-  .of_regular h.periodic h.differentiable h.norm_le h.norm_fderiv_le
+namespace IsRegularFactor
 
-theorem IsRegularFactor.mono {M M' : ℝ} {s : EuclideanSpace ℝ ι → F} (h : IsRegularFactor M s)
-    (hM : M ≤ M') : IsRegularFactor M' s :=
+/-- A constant is a regular factor, of the constant `‖x‖`. -/
+theorem const (x : F) : IsRegularFactor ‖x‖ fun _ : EuclideanSpace ℝ ι ↦ x where
+  periodic _ _ _ := rfl
+  differentiable := differentiable_const x
+  norm_le _ := le_rfl
+  norm_fderiv_le _ := by simp
+
+variable {M : ℝ} {s : EuclideanSpace ℝ ι → F} (h : IsRegularFactor M s)
+include h
+
+/-- The constant of a regular factor is nonnegative. -/
+theorem nonneg : 0 ≤ M := (norm_nonneg _).trans (h.norm_le 0)
+
+/-- The constant of a regular factor may be enlarged. -/
+theorem mono {M' : ℝ} (hM : M ≤ M') : IsRegularFactor M' s :=
   { h with
     norm_le := fun q ↦ (h.norm_le q).trans hM
     norm_fderiv_le := fun q ↦ (h.norm_fderiv_le q).trans hM }
 
+/-- **A regular factor is a singular factor of the degree `0`** with the same constant. -/
+theorem isSingularFactor : IsSingularFactor 0 M s where
+  periodic := h.periodic
+  differentiableAt q _ := h.differentiable q
+  norm_le q _ := by simpa using h.norm_le q
+  norm_fderiv_le q hq := by
+    simpa using (h.norm_fderiv_le q).trans
+      (le_mul_of_one_le_right h.nonneg (le_add_of_nonneg_right (inv_nonneg.2 hq.le)))
+
+/-- **A regular factor at the shifted momentum `q + p`** is a regular factor of the one-loop
+integrands (Supplement `S-prop:current-terms`(c)–(e)). -/
+theorem isOneLoopRegularFactor_add : IsOneLoopRegularFactor M fun q p ↦ s (q + p) where
+  aestronglyMeasurable p :=
+    (h.differentiable.continuous.comp (continuous_id.add continuous_const)).aestronglyMeasurable
+  differentiableAt q _ p _ _ := (h.differentiable (q + p)).comp p (differentiableAt_id.const_add q)
+  norm_le q _ p _ _ := h.norm_le (q + p)
+  norm_fderiv_le q _ p _ _ := by
+    rw [fderiv_comp_add_left]
+    exact h.norm_fderiv_le (q + p)
+
+/-- **A regular factor at the external momentum `p`** is a regular factor of the one-loop
+integrands. -/
+theorem isOneLoopRegularFactor_external : IsOneLoopRegularFactor M fun _ p ↦ s p where
+  aestronglyMeasurable _ := aestronglyMeasurable_const
+  differentiableAt _ _ p _ _ := h.differentiable p
+  norm_le _ _ p _ _ := h.norm_le p
+  norm_fderiv_le _ _ p _ _ := h.norm_fderiv_le p
+
+end IsRegularFactor
+
 /-- A constant is a singular factor of the degree `0`. -/
 theorem isSingularFactor_const (x : F) :
     IsSingularFactor 0 ‖x‖ fun _ : EuclideanSpace ℝ ι ↦ x :=
-  .of_regular (fun _ _ _ ↦ rfl) (fun _ ↦ differentiableAt_const x) (fun _ ↦ le_rfl) fun _ ↦ by simp
+  (IsRegularFactor.const x).isSingularFactor
 
 /-! ### The symbols of the two momenta -/
 
@@ -110,11 +152,17 @@ modulo `2π ℤ^ι` in both, continuous where `p ≢ 0`, `q ≢ 0` and `q ≢ -p
 integrands of total degree at most `D` with the constant `M`. -/
 structure IsOneLoopTorusSymbol (D M : ℝ) (f : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι → F) :
     Prop where
+  /-- The function is periodic in the internal momentum. -/
   periodic_left : ∀ ℓ ∈ cubicLattice ι π, ∀ q p, f (q + ℓ) p = f q p
+  /-- The function is periodic in the external momentum. -/
   periodic_right : ∀ ℓ ∈ cubicLattice ι π, ∀ q p, f q (p + ℓ) = f q p
+  /-- It is continuous where `p ≢ 0`, `q ≢ 0` and `q ≢ -p`. -/
   continuousOn : ContinuousOn (uncurry f) (torusSymbolRegularSet {0, 1})
+  /-- It is a sum of one-loop integrands of total degree at most `D`. -/
   bound : IsOneLoopIntegrandSum D M f
 
+/-- At the regular points `(q, p)` of a one-loop symbol both internal momenta `q` and `q + p` are
+off the period lattice. -/
 theorem momentumDist_pos_of_mem_torusSymbolRegularSet_zero_one
     {x : EuclideanSpace ℝ ι × EuclideanSpace ℝ ι} (hx : x ∈ torusSymbolRegularSet {0, 1}) :
     0 < momentumDist x.1 ∧ 0 < momentumDist (x.1 + x.2) := by
@@ -248,9 +296,8 @@ theorem isOneLoopTorusSymbol_external {M : ℝ} {s : EuclideanSpace ℝ ι → F
   periodic_right ℓ hℓ _ p := hp ℓ hℓ p
   continuousOn := (Continuous.comp (continuous_iff_continuousAt.2 fun p ↦ (hd p).continuousAt)
     continuous_snd).continuousOn
-  bound := .of_isOneLoopIntegrand (IsOneLoopRegularFactor.isOneLoopIntegrand
-    ⟨fun _ ↦ aestronglyMeasurable_const, fun _ _ p _ _ ↦ hd p, fun _ _ p _ _ ↦ hs p,
-      fun _ _ p _ _ ↦ hs' p⟩) le_rfl le_rfl (by simp)
+  bound := .of_isOneLoopIntegrand (IsRegularFactor.isOneLoopRegularFactor_external
+    ⟨hp, hd, hs, hs'⟩).isOneLoopIntegrand le_rfl le_rfl (by simp)
 
 namespace IsOneLoopTorusSymbol
 
@@ -417,5 +464,58 @@ theorem fibreSymbol_fibre_sub (h : IsOneLoopTorusSymbol D M f) (l : Filter α) (
 end Fibre
 
 end IsOneLoopTorusSymbol
+
+/-! ### Traces and means -/
+
+section Trace
+
+variable {F V D : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]
+  [AddCommGroup V] [Module ℂ V] [Fintype D] (e : RealForm F V)
+
+/-- The trace of the operators on a cell, as a real linear form on the operators of `ℓ²`. -/
+private def cellTraceCLM :
+    (PiLp 2 (fun _ : D ↦ e.WithInner) →L[ℂ] PiLp 2 fun _ : D ↦ e.WithInner) →L[ℝ] ℂ :=
+  (LinearMap.toContinuousLinearMap
+    (LinearMap.trace ℂ (D → V) ∘ₗ (e.cellL e).symm.toLinearMap)).restrictScalars ℝ
+
+private theorem cellTraceCLM_cellL (T : Module.End ℂ (D → V)) :
+    cellTraceCLM e (e.cellL e T) = LinearMap.trace ℂ (D → V) T := by
+  simp only [cellTraceCLM, ContinuousLinearMap.coe_restrictScalars',
+    LinearMap.coe_toContinuousLinearMap', LinearMap.comp_apply, LinearEquiv.coe_coe,
+    LinearEquiv.symm_apply_apply]
+
+private theorem norm_cellTraceCLM_le :
+    ‖cellTraceCLM (D := D) e‖ ≤ finrank ℂ (D → V) := by
+  refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun T ↦ ?_
+  obtain ⟨T, rfl⟩ := (e.cellL e).surjective T
+  rw [cellTraceCLM_cellL]
+  have : FiniteDimensional ℂ (D → V) := (e.cellEquiv D).symm.finiteDimensional
+  refine LinearMap.norm_trace_le_of_norm_comp_le T (ι := (e.cellEquiv D).toLinearMap)
+    (e.cellEquiv D).injective fun x ↦ ?_
+  simpa using (e.cellL e T).le_opNorm (e.cellEquiv D x)
+
+/-- The trace of a one-loop symbol of operators on a cell, with the dimension as a factor. -/
+theorem IsOneLoopTorusSymbol.trace {ι : Type*} [Fintype ι] [Nonempty ι] {d C : ℝ}
+    {f : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι → Module.End ℂ (D → V)}
+    (hf : IsOneLoopTorusSymbol d C fun q p ↦ e.cellL e (f q p)) :
+    IsOneLoopTorusSymbol d (finrank ℂ (D → V) * C) fun q p ↦
+      LinearMap.trace ℂ (D → V) (f q p) := by
+  have hC := hf.nonneg
+  have h := hf.clm_comp (cellTraceCLM e)
+  simp only [cellTraceCLM_cellL] at h
+  exact h.mono (by gcongr; exact norm_cellTraceCLM_le e)
+
+end Trace
+
+/-- The mean of finitely many one-loop symbols has their constant. -/
+theorem IsOneLoopTorusSymbol.mean {ι : Type*} [Fintype ι] [Nonempty ι] {n : ℕ} {d C : ℝ}
+    (hC : 0 ≤ C) {f : Fin n → EuclideanSpace ℝ ι → EuclideanSpace ℝ ι → ℂ}
+    (hf : ∀ i, IsOneLoopTorusSymbol d C (f i)) :
+    IsOneLoopTorusSymbol d C fun q p ↦ (n : ℂ)⁻¹ * ∑ i, f i q p := by
+  refine ((IsOneLoopTorusSymbol.finsetSum Finset.univ fun i _ ↦ hf i).const_smul
+    (n : ℂ)⁻¹).mono ?_
+  rcases eq_or_ne n 0 with rfl | h
+  · simpa using hC
+  · simp [h]
 
 end CoreLean.WilsonLoop

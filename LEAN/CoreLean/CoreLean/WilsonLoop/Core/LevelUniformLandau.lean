@@ -60,12 +60,6 @@ private theorem unit_lower_bound {D : Type*} [Fintype D]
         exact mul_le_mul_of_nonneg_right hb (sq_nonneg _)
     _ ≤ _ := mul_le_mul_of_nonneg_left (mul_norm_sq_le_re_inner_phaseTwist φ h f) ht
 
-theorem half_le_aseq (P : ZeroCouplingSetting G L) (j : ℕ) : 1 / 2 ≤ aseq 1 L j := by
-  have hL : (2 : ℝ) ≤ L := by exact_mod_cast (Nat.le_succ 2).trans P.three_le_L
-  refine le_trans ?_ (SmallFieldCoercivity.aseq_mem L P.odd_L.pos j).1
-  have h : ((L : ℝ) ^ 2)⁻¹ ≤ (2 ^ 2)⁻¹ := by gcongr
-  linarith
-
 /-- **The data of the Landau operators of all the levels are uniformly bounded** at every momentum,
 in the units of the level and on the periodic parts of the fields: there is a constant `c > 0`,
 depending on `L` and `G` only, for which `IsUniformLandau` holds for the levels `j ≤ n + 1` of all
@@ -121,7 +115,7 @@ theorem exists_eventually_isUniformLandau [ConnectedSpace G.carrier] :
             P.momentumPeriodic_levelGaugeAverageSymbol n j ℓ hℓ q])
         (.of_forall fun m ↦ P.isIntertwiningMap_translation_extend_averageInverseSq hj m)
         (.of_forall fun m f ↦ ?_) p)
-    · have ha : 1 / 2 ≤ aseq 1 L j := P.half_le_aseq j
+    · have ha : 1 / 2 ≤ aseq 1 L j := half_le_aseq P.three_le_L j
       refine (hle (mul_pos two_pos hC₃) ((le_max_right _ _).trans ((le_max_right _ _).trans
         (le_max_right _ _)))).trans ?_
       rw [Real.sq_sqrt (one_half_pos.le.trans ha)]

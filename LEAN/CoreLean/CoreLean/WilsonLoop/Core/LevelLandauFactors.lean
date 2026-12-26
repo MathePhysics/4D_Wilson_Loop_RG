@@ -23,7 +23,7 @@ The source bounds these factors by the decay of the kernels.  Here the bounds ar
 ## Main definitions
 
 * `ZeroCouplingSetting.levelMinimiserSymbol`: the symbol of `H`.  That of `λ` is
-  `ZeroCouplingSetting.levelGaugeParameterSymbol`.
+  `ZeroCouplingSetting.levelLandauGaugeParameterSymbol`.
 * `ZeroCouplingSetting.IsLevelLandauFactors`: the five factors are regular factors with a given
   constant.
 
@@ -45,56 +45,6 @@ open Filter ContinuousLinearMap
 noncomputable section
 
 namespace CoreLean.WilsonLoop
-
-theorem IsUniformLandau.mono {𝕜 X Y W Yb Z V : Type*} [RCLike 𝕜]
-    [NormedAddCommGroup X] [InnerProductSpace 𝕜 X] [CompleteSpace X]
-    [NormedAddCommGroup Y] [InnerProductSpace 𝕜 Y] [CompleteSpace Y]
-    [NormedAddCommGroup W] [InnerProductSpace 𝕜 W] [CompleteSpace W]
-    [NormedAddCommGroup Yb] [InnerProductSpace 𝕜 Yb] [CompleteSpace Yb]
-    [NormedAddCommGroup Z] [InnerProductSpace 𝕜 Z] [CompleteSpace Z]
-    [NormedAddCommGroup V] [NormedSpace ℝ V] [NormedSpace ℝ X]
-    [IsScalarTower ℝ 𝕜 X] [NormedSpace ℝ W]
-    [IsScalarTower ℝ 𝕜 W] [NormedSpace ℝ Yb] [IsScalarTower ℝ 𝕜 Yb] [NormedSpace ℝ Z]
-    [IsScalarTower ℝ 𝕜 Z] {C : V → X →L[𝕜] W} {D : V → Y →L[𝕜] X} {P : V → Y →L[𝕜] Yb}
-    {Q : V → X →L[𝕜] Z} {x : V} {c K K' : ℝ} (h : IsUniformLandau c K C D Q P x) (hK : K ≤ K') :
-    IsUniformLandau c K' C D Q P x :=
-  { h with
-    curvature := h.curvature.mono hK
-    gradient := h.gradient.mono hK
-    average := h.average.mono hK
-    gaugeAverage := h.gaugeAverage.mono hK }
-
-/-- A periodic family which is, up to a real factor, bounded with its derivative on the periodic
-parts of the fields, is a regular factor. -/
-theorem IsRegularFactor.of_smul_phaseTwist {ι ι' V : Type*} [Fintype ι] [Fintype ι']
-    [NormedAddCommGroup V] [InnerProductSpace ℂ V]
-    {φ : ι → StrongDual ℝ (EuclideanSpace ℝ (Fin 4))}
-    {φ' : ι' → StrongDual ℝ (EuclideanSpace ℝ (Fin 4))} (hφ : ∀ d, ‖φ d‖ ≤ 2)
-    (hφ' : ∀ d, ‖φ' d‖ ≤ 2)
-    {T U : EuclideanSpace ℝ (Fin 4) → PiLp 2 (fun _ : ι ↦ V) →L[ℂ] PiLp 2 fun _ : ι' ↦ V}
-    {r M : ℝ} (hp : MomentumPeriodic T) (hU : ∀ p, U p = (r : ℂ) • phaseTwist φ' φ T p)
-    (hn : ∀ p, ‖U p‖ ≤ M) (hd : ∀ p, HasFDerivBound U M p) :
-    IsRegularFactor (5 * M) fun p ↦ (r : ℂ) • T p := by
-  have hU' : phaseTwist φ' φ (fun p ↦ (r : ℂ) • T p) = U := by
-    rw [phaseTwist_const_smul]
-    exact funext fun p ↦ (hU p).symm
-  refine (show (5 : ℝ) = 1 + (2 + 2) by norm_num) ▸ .of_phaseTwist (φ := φ) (φ' := φ')
-    (fun ℓ hℓ q ↦ by rw [hp ℓ hℓ q]) zero_le_two zero_le_two hφ hφ' (fun q ↦ ?_) fun q ↦ ?_
-  · refine le_trans (le_of_eq ?_) (hn q)
-    rw [← hU', norm_phaseTwist]
-  · rw [hU']
-    exact hd q
-
-/-- The case without a factor of `IsRegularFactor.of_smul_phaseTwist`. -/
-theorem IsRegularFactor.of_eq_phaseTwist {ι ι' V : Type*} [Fintype ι] [Fintype ι']
-    [NormedAddCommGroup V] [InnerProductSpace ℂ V]
-    {φ : ι → StrongDual ℝ (EuclideanSpace ℝ (Fin 4))}
-    {φ' : ι' → StrongDual ℝ (EuclideanSpace ℝ (Fin 4))} (hφ : ∀ d, ‖φ d‖ ≤ 2)
-    (hφ' : ∀ d, ‖φ' d‖ ≤ 2)
-    {T U : EuclideanSpace ℝ (Fin 4) → PiLp 2 (fun _ : ι ↦ V) →L[ℂ] PiLp 2 fun _ : ι' ↦ V}
-    {M : ℝ} (hp : MomentumPeriodic T) (hU : ∀ p, U p = phaseTwist φ' φ T p)
-    (hn : ∀ p, ‖U p‖ ≤ M) (hd : ∀ p, HasFDerivBound U M p) : IsRegularFactor (5 * M) T := by
-  simpa using IsRegularFactor.of_smul_phaseTwist hφ hφ' (r := 1) hp (by simpa using hU) hn hd
 
 namespace ZeroCouplingSetting
 
@@ -132,11 +82,11 @@ theorem momentumPeriodic_levelMinimiserSymbol (n j : ℕ) :
 
 variable (n j : ℕ) (p : EuclideanSpace ℝ (Fin 4))
 
-theorem cellL_levelGaugeParameterSymbol :
-    (e₀).cellL e₀ (P.levelGaugeParameterSymbol n j p) =
-      gaugeParameterL ((e₀).cellL e₀ (P.levelGaugeSymbol n 0 p))
+theorem cellL_levelLandauGaugeParameterSymbol :
+    (e₀).cellL e₀ (P.levelLandauGaugeParameterSymbol n j p) =
+      landauGaugeParameterL ((e₀).cellL e₀ (P.levelGaugeSymbol n 0 p))
         ((e₀).cellL e₀ (P.levelGaugeAverageSymbol n j p)) (aseq 1 L j / (L : ℝ) ^ (2 * j)) := by
-  rw [levelGaugeParameterSymbol, gaugeParameterL, levelDeltaPSymbol,
+  rw [levelLandauGaugeParameterSymbol, landauGaugeParameterL, levelDeltaPSymbol,
     ← RealForm.cellL_constraintLaplacian, ← RealForm.cellL_landauProjection, RealForm.adjoint_cellL,
     ← RealForm.cellL_ringInverse, ← RealForm.cellL_comp, ← RealForm.cellL_comp]
   rfl
@@ -150,33 +100,35 @@ theorem cellL_levelMinimiserSymbol :
     ← RealForm.cellL_comp]
 
 /-- **The gauge parameter in the units of the level**, on the periodic parts. -/
-theorem gaugeParameterL_unit :
-    gaugeParameterL (P.unitGradient n j p) (P.unitGaugeAverage n j p) 1 =
+theorem landauGaugeParameterL_unit :
+    landauGaugeParameterL (P.unitGradient n j p) (P.unitGaugeAverage n j p) 1 =
       ((((L : ℝ) ^ j)⁻¹ : ℝ) : ℂ) • phaseTwist (boxPosition _) (fun a ↦ boxPosition _ a.2)
-        (fun p ↦ (e₀).cellL e₀ (P.levelGaugeParameterSymbol n j p)) p := by
+        (fun p ↦ (e₀).cellL e₀ (P.levelLandauGaugeParameterSymbol n j p)) p := by
   have hL : (L : ℝ) ^ j ≠ 0 := pow_ne_zero _ (by exact_mod_cast P.odd_L.pos.ne')
   have ha : 0 < aseq 1 L j := aseq_pos one_pos L j
-  have h := phaseTwist_gaugeParameterL (φ₁ := boxPosition _) (φ₂ := fun a ↦ boxPosition _ a.2)
+  have h := phaseTwist_landauGaugeParameterL (φ₁ := boxPosition _) (φ₂ := fun a ↦ boxPosition _ a.2)
     (φ₃ := boxPosition _) (D := fun p ↦ (e₀).cellL e₀ (P.levelGaugeSymbol n 0 p))
     (P := fun p ↦ (e₀).cellL e₀ (P.levelGaugeAverageSymbol n j p))
     (aseq 1 L j / (L : ℝ) ^ (2 * j))
   rw [unitGradient, unitGaugeAverage]
-  refine (gaugeParameterL_smul_smul (𝕜 := ℂ) (a := aseq 1 L j / (L : ℝ) ^ (2 * j)) _ _
+  refine (landauGaugeParameterL_smul_smul (𝕜 := ℂ) (a := aseq 1 L j / (L : ℝ) ^ (2 * j)) _ _
     (r := (L : ℝ) ^ j) hL (Real.sqrt_pos.2 ha).ne' ?_).trans ?_
   · rw [Real.sq_sqrt ha.le, pow_mul', mul_div_cancel₀ _ (pow_ne_zero 2 hL)]
-  · simp only [P.cellL_levelGaugeParameterSymbol]
+  · simp only [P.cellL_levelLandauGaugeParameterSymbol]
     exact congrArg _ (congrFun h p).symm
 
 /-- **The operator `D λ`** does not depend on the units. -/
-theorem comp_gaugeParameterL_unit :
-    P.unitGradient n j p ∘L gaugeParameterL (P.unitGradient n j p) (P.unitGaugeAverage n j p) 1 =
+theorem comp_landauGaugeParameterL_unit :
+    P.unitGradient n j p ∘L
+        landauGaugeParameterL (P.unitGradient n j p) (P.unitGaugeAverage n j p) 1 =
       phaseTwist (fun a ↦ boxPosition _ a.2) (fun a ↦ boxPosition _ a.2)
-        (fun p ↦ (e₀).cellL e₀ (P.levelGaugeSymbol n 0 p ∘ₗ P.levelGaugeParameterSymbol n j p))
+        (fun p ↦ (e₀).cellL e₀
+          (P.levelGaugeSymbol n 0 p ∘ₗ P.levelLandauGaugeParameterSymbol n j p))
           p := by
   have hL : (((L : ℝ) ^ j : ℝ) : ℂ) ≠ 0 :=
     Complex.ofReal_ne_zero.2 (pow_ne_zero _ (by exact_mod_cast P.odd_L.pos.ne'))
   simp only [RealForm.cellL_comp e₀ e₀]
-  rw [gaugeParameterL_unit, unitGradient, phaseTwist_comp (φ' := boxPosition _), smul_comp,
+  rw [landauGaugeParameterL_unit, unitGradient, phaseTwist_comp (φ' := boxPosition _), smul_comp,
     comp_smul, smul_smul, Complex.ofReal_inv, mul_inv_cancel₀ hL, one_smul]
   rfl
 
@@ -214,13 +166,13 @@ theorem minimiserL_unit :
 /-- **Five operators of the Landau gauge of a level are regular factors** (Supplement
 `S-prop:current-terms`(d)): in the units of the level, the symbols of the gauge parameter `λ`, of
 `D λ`, of the propagator `Δ_𝖺⁻¹`, of the average `Q` and of the minimiser `H` are bounded by `M`
-with their derivatives, at every momentum.  The other regular factors of the source, `G'`, `R`, `Qᵀ`
-and `(Q Δ_𝖺⁻¹ Qᵀ)⁻¹`, are not included. -/
+with their derivatives, at every momentum.  The other factors of the
+Landau gauge in the source's list, `G'`, `R`, `Qᵀ` and `(Q Δ_𝖺⁻¹ Qᵀ)⁻¹`, are not included. -/
 structure IsLevelLandauFactors (M : ℝ) : Prop where
   gaugeParameter : IsRegularFactor M fun p ↦
-    ((((L : ℝ) ^ j)⁻¹ : ℝ) : ℂ) • (e₀).cellL e₀ (P.levelGaugeParameterSymbol n j p)
+    ((((L : ℝ) ^ j)⁻¹ : ℝ) : ℂ) • (e₀).cellL e₀ (P.levelLandauGaugeParameterSymbol n j p)
   comp_gaugeParameter : IsRegularFactor M fun p ↦
-    (e₀).cellL e₀ (P.levelGaugeSymbol n 0 p ∘ₗ P.levelGaugeParameterSymbol n j p)
+    (e₀).cellL e₀ (P.levelGaugeSymbol n 0 p ∘ₗ P.levelLandauGaugeParameterSymbol n j p)
   propagator : IsRegularFactor M fun p ↦
     (((((L : ℝ) ^ j) ^ 2)⁻¹ : ℝ) : ℂ) • (e₀).cellL e₀ (Ring.inverse (P.levelDeltaASymbol n j p))
   average : IsRegularFactor M fun p ↦ (e₀).cellL e₀ (P.levelAverageSymbol n j p)
@@ -234,16 +186,16 @@ theorem exists_eventually_isLevelLandauFactors [ConnectedSpace G.carrier] :
   obtain ⟨c, hc, h⟩ := exists_eventually_isUniformLandau (G := G) (L := L)
   -- the norms and the derivatives of the five factors for the derivative bound `16` of the data
   set b : Fin 9 → ℝ := ![c⁻¹ * (1 + c⁻¹ ^ 3),
-    c⁻¹ * gaugeReductionConst c 16 + 2 * c⁻¹ ^ 2 * (16 + 16) * (1 + c⁻¹ ^ 3), 1 + c⁻¹ ^ 3,
-    gaugeReductionConst c 16 + 2 * c⁻¹ * (16 + 16) * (1 + c⁻¹ ^ 3), c⁻¹ * c⁻¹,
+    c⁻¹ * landauGaugeFactorConst c 16 + 2 * c⁻¹ ^ 2 * (16 + 16) * (1 + c⁻¹ ^ 3), 1 + c⁻¹ ^ 3,
+    landauGaugeFactorConst c 16 + 2 * c⁻¹ * (16 + 16) * (1 + c⁻¹ ^ 3), c⁻¹ * c⁻¹,
     4 * c⁻¹ ^ 3 * uniformLandauConst c 16, 1, 16,
     2 * c⁻¹ ^ 2 * c⁻¹ * uniformLandauConst c 16 +
-      2 * c⁻¹ * c⁻¹ ^ 2 * (2 * c⁻¹ ^ 2 * 1 * uniformLandauConst c 16 + c⁻¹ * 16)] with hb
+      2 * c⁻¹ * c⁻¹ ^ 2 * (2 * c⁻¹ ^ 2 * uniformLandauConst c 16 + c⁻¹ * 16)] with hb
   set M := ∑ i, |b i| with hMdef
   have hM (i : Fin 9) : b i ≤ M := (le_abs_self _).trans
     (Finset.single_le_sum (f := fun i ↦ |b i|) (fun _ _ ↦ abs_nonneg _) (Finset.mem_univ i))
   have hM0 : 0 ≤ M := Finset.sum_nonneg fun _ _ ↦ abs_nonneg _
-  refine ⟨5 * M, by positivity, ?_⟩
+  refine ⟨(1 + (2 + 2)) * M, by positivity, ?_⟩
   filter_upwards [h] with P h n j hj
   have hL : ((L : ℝ) ^ (n + 1 - j))⁻¹ ≤ 1 :=
     inv_le_one_of_one_le₀ (one_le_pow₀ (by exact_mod_cast P.odd_L.pos))
@@ -251,28 +203,32 @@ theorem exists_eventually_isLevelLandauFactors [ConnectedSpace G.carrier] :
   have h2 (n : ℕ) (a : Fin 4 × (Fin 4 → Fin (L ^ n))) : ‖boxPosition (L ^ n) a.2‖ ≤ 2 :=
     norm_boxPosition_le_two _
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
-  · exact .of_smul_phaseTwist (h2 _) norm_boxPosition_le_two
-      (fun ℓ hℓ p ↦ by rw [P.momentumPeriodic_levelGaugeParameterSymbol n j ℓ hℓ p])
-      (P.gaugeParameterL_unit n j) (fun p ↦ (hu p).norm_gaugeParameterL_le.trans (hM 0))
-      fun p ↦ (hu p).gaugeParameterL.mono (hM 1)
-  · refine .of_eq_phaseTwist (h2 _) (h2 _) (fun ℓ hℓ p ↦ by
+  · exact .of_smul_phaseTwist
+      (fun ℓ hℓ p ↦ by rw [P.momentumPeriodic_levelLandauGaugeParameterSymbol n j ℓ hℓ p])
+      zero_le_two zero_le_two (h2 _) norm_boxPosition_le_two (P.landauGaugeParameterL_unit n j)
+      (fun p ↦ (hu p).norm_landauGaugeParameterL_le.trans (hM 0))
+      fun p ↦ (hu p).hasFDerivBound_landauGaugeParameterL.mono (hM 1)
+  · refine .of_eq_phaseTwist (fun ℓ hℓ p ↦ by
       rw [P.levelGaugeSymbol_add_of_mem_cubicLattice n 0 p hℓ,
-        P.momentumPeriodic_levelGaugeParameterSymbol n j ℓ hℓ p])
-      (P.comp_gaugeParameterL_unit n j) (fun p ↦ (hu p).norm_comp_gaugeParameterL_le.trans (hM 2))
-      fun p ↦ (hu p).comp_gaugeParameterL.mono (hM 3)
-  · exact .of_smul_phaseTwist (h2 _) (h2 _)
+        P.momentumPeriodic_levelLandauGaugeParameterSymbol n j ℓ hℓ p])
+      zero_le_two zero_le_two (h2 _) (h2 _) (P.comp_landauGaugeParameterL_unit n j)
+      (fun p ↦ (hu p).norm_comp_landauGaugeParameterL_le.trans (hM 2))
+      fun p ↦ (hu p).hasFDerivBound_comp_landauGaugeParameterL.mono (hM 3)
+  · exact .of_smul_phaseTwist
       (fun ℓ hℓ p ↦ by rw [P.momentumPeriodic_levelDeltaASymbol n j ℓ hℓ p])
-      (P.ringInverse_landauOperatorL_unit n j)
+      zero_le_two zero_le_two (h2 _) (h2 _) (P.ringInverse_landauOperatorL_unit n j)
       (fun p ↦ (hu p).norm_ringInverse_landauOperatorL_le.trans (hM 4))
-      fun p ↦ (hu p).ringInverse_landauOperatorL.mono (hM 5)
-  · exact .of_eq_phaseTwist (h2 _) (h2 _)
+      fun p ↦ (hu p).hasFDerivBound_ringInverse_landauOperatorL.mono (hM 5)
+  · exact .of_eq_phaseTwist
       (fun ℓ hℓ p ↦ by rw [P.momentumPeriodic_levelAverageSymbol n j ℓ hℓ p])
-      (fun _ ↦ rfl) (fun p ↦ (hu p).norm_average_le.trans (hM 6))
+      zero_le_two zero_le_two (h2 _) (h2 _) (fun _ ↦ rfl)
+      (fun p ↦ (hu p).norm_average_le.trans (hM 6))
       fun p ↦ (hu p).average.mono (hM 7)
-  · exact .of_eq_phaseTwist (h2 _) (h2 _)
+  · exact .of_eq_phaseTwist
       (fun ℓ hℓ p ↦ by rw [P.momentumPeriodic_levelMinimiserSymbol n j ℓ hℓ p])
-      (P.minimiserL_unit n j) (fun p ↦ (hu p).norm_minimiserL_le.trans (hM 4))
-      fun p ↦ (hu p).minimiserL.mono (hM 8)
+      zero_le_two zero_le_two (h2 _) (h2 _) (P.minimiserL_unit n j)
+      (fun p ↦ (hu p).norm_minimiserL_le.trans (hM 4))
+      fun p ↦ (hu p).hasFDerivBound_minimiserL.mono (hM 8)
 
 end ZeroCouplingSetting
 

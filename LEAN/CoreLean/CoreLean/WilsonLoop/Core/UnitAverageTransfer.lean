@@ -179,6 +179,16 @@ theorem boxTransport_eq_offsetForm (B : Form1 N n) :
     boxTransport h y y' B = offsetForm h y' fun b ↦ B b.1 (ofs y b.2) :=
   rfl
 
+/-- **Two forms which agree on their boxes have the same transport** to a third torus. -/
+theorem boxTransport_eq_of_agree {n'' : ℕ} {y'' : Site n''} {V : Config N n} {V' : Config N n'}
+    {B : Form1 N n} {B' : Form1 N n'} (h' : Agree h V B y V' B' y') :
+    boxTransport h y y'' B = boxTransport h y' y'' B' := by
+  funext ν x
+  rw [boxTransport_apply, boxTransport_apply]
+  split
+  · exact (h' _ ‹_› ν).2
+  · rfl
+
 /-- The offsets of the box are the representatives of its points on a torus of side at least
 `4h + 2`. -/
 theorem rep_ofs_of_inR (hn : 4 * h + 2 ≤ n) {v : Fin 4 → ℤ} (hv : InR h v) :
@@ -316,12 +326,7 @@ theorem unitQ_apply_eq_of_agree {L m m' : ℕ} [NeZero (L * m)] [NeZero (L * m')
     unitQ r L V B μ y = unitQ r L V' B' μ y' := by
   rw [unitQ_apply_eq_of_forall_inR hL hm hm' μ (fun v hv ν ↦ (h v hv ν).1),
     unitQ_apply_eq_of_forall_inR hL hm' hm' μ (V' := V') (y' := y') (fun _ _ _ ↦ rfl) B']
-  apply congrArg (fun X ↦ unitQ r L V' X μ y')
-  funext ν x
-  rw [boxTransport_apply, boxTransport_apply]
-  split
-  · exact (h _ ‹_› ν).2
-  · rfl
+  exact congrArg (fun X ↦ unitQ r L V' X μ y') (boxTransport_eq_of_agree h)
 
 /-- **`q_c` is one function of the configuration on the box of `c`** (Core
 `lem:unit-average-bond`, `prop:relative-average`(viii)): for odd `L`, on two tori of at least two

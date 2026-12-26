@@ -15,6 +15,8 @@ The vertices of the transverse form of the top level are bounded in Supplement `
 
 * `HasTopFibreVertexBoundsAlong.add`, `HasTopFibreVertexBoundsAlong.const_smul`: the bounds of a
   sum and of a multiple.
+* `HasTopFibreVertexBoundsAlong.congr_fderiv`: the bounds depend only on the first and second
+  derivatives at `0`.
 * `HasTopFibreVertexBoundsAlong.hasTopFibreProductBoundAlong`: with the bound of the propagator
   they are the bounds of the top level.
 
@@ -57,6 +59,21 @@ theorem mono (h : HasTopFibreVertexBoundsAlong l c e A C) (hC : C ≤ C') :
     (ha q hq q' hq').trans (by
       have := zero_le_one.trans (one_le_topVertexWeight (torusMomentum q') (torusMomentum q))
       gcongr)
+
+/-- **The vertex bounds depend only on the first and second derivatives at `0`** (Supplement
+`S-eq:vertex-symbols`): the vertices are values of these derivatives. -/
+theorem congr_fderiv (h : HasTopFibreVertexBoundsAlong l c e A C)
+    (h₁ : ∀ a q, fderiv ℝ (A' a q) 0 = fderiv ℝ (A a q) 0)
+    (h₂ : ∀ a q, fderiv ℝ (fderiv ℝ (A' a q)) 0 = fderiv ℝ (fderiv ℝ (A a q)) 0) :
+    HasTopFibreVertexBoundsAlong l c e A' C := by
+  have e₁ (a q X w) : complexVertex (e a) (e a) (A' a q) X w =
+      complexVertex (e a) (e a) (A a q) X w := by simp only [complexVertex_apply, h₁]
+  have e₂ (a q X w w') : complexVertex₂ (e a) (e a) (A' a q) X w w' =
+      complexVertex₂ (e a) (e a) (A a q) X w w' := by simp only [complexVertex₂_apply, h₂]
+  constructor
+  · simpa only [e₁] using h.vertex
+  · simpa only [e₁] using h.vertex'
+  · simpa only [e₂] using h.vertex₂
 
 /-- **The vertex bounds of a sum of families**, `C²` at `0`: the constants add up. -/
 theorem add (h : HasTopFibreVertexBoundsAlong l c e A C)

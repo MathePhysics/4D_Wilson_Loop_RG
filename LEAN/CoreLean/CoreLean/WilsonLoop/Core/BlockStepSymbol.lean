@@ -19,6 +19,11 @@ The position `t' / s'` of a block in the coarser box is that of its corner in th
 stencil has range `2 L` from the corner; so the derivative in the momentum, on the periodic parts of
 the Bloch fields, is at most `4 / s'`.
 
+**Units.** The step `Q̃(1)` of the averages of the bond fields is `L² Q(1)`, `Q(1)` the average of
+Core `eq:block-average`, and the step `P̃(1)` of the gauge parameters is `L² Q'(1)`. So
+`boxStepSymbol` and `boxGaugeStepSymbol`, the symbols of `L² Q(1)` and `L² Q'(1)`, are those of the
+steps `Q̃_j(1)` and `P̃_j(1)` of `Core/TowerStepSymbol.lean`.
+
 ## Main definitions
 
 * `boxStepSymbol`, `boxGaugeStepSymbol`: the symbols of the steps of the averages of the bond

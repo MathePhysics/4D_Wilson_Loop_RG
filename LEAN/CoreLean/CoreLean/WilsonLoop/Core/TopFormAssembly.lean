@@ -82,6 +82,16 @@ def cosetLevelTransverseCompression {H : Type*} [AddCommGroup H] [Fintype H] (n 
     Module.End ℝ (LieSpace.L2 lie (Fin 4 × Site (P.levelSize n m j))) :=
   (1 - P.cosetLevelRangeProj n m θ ψ₀ 1 j) ∘ₗ A ∘ₗ (1 - P.cosetLevelRangeProj n m θ ψ₀ 1 j)
 
+/-- **The form of the split is the compression of the transverse form, completed by the range
+projection `Q(1)`** (Supplement `S-prop:top-level` (a)): `P_T Δ̃_j P_T + Q(1)`. -/
+theorem cosetLevelSplitForm_eq {H : Type*} [AddCommGroup H] [Fintype H] (n m : ℕ)
+    (θ : H →+ Site ((P.chainScales n m).cellNum (n + 1))) (ψ₀ : AddChar H ℂ)
+    (U : Config N (P.chainScales n m).size) (j : ℕ) :
+    P.cosetLevelSplitForm n m θ ψ₀ U j =
+      P.cosetLevelTransverseCompression n m θ ψ₀ j (P.cosetLevelTransverseForm n m θ ψ₀ U j) +
+        P.cosetLevelRangeProj n m θ ψ₀ 1 j :=
+  rfl
+
 /-- **The family of a term of the transverse form** at the label `q`: `B ↦ P_T A(U(B)) P_T` along
 the configuration `U(B)` in the Landau gauge (`chainLandauConfig`), for the cosets of the plane wave
 of `q`.  The source bounds the terms on transverse fields only: the gauge parameter of the minimiser
@@ -109,6 +119,19 @@ def levelTransverseTermsFamily (n m : ℕ) (q : Site ((P.chainScales n m).cellNu
       (P.cosetLevelQuadraticTerm n m (AddMonoidHom.id _) (planeWave q) · j) B +
     P.levelTransverseTermFamily n m q j
       (P.cosetLevelMixedTerm n m (AddMonoidHom.id _) (planeWave q) · j) B
+
+/-- **The four terms together are the compression of their sum.** -/
+theorem levelTransverseTermsFamily_eq (n m : ℕ)
+    (q : Site ((P.chainScales n m).cellNum (n + 1))) (j : ℕ) :
+    P.levelTransverseTermsFamily n m q j = P.levelTransverseTermFamily n m q j fun U ↦
+      P.levelAnalyticTerm n m U j +
+        P.cosetLevelCurrentTerm n m (AddMonoidHom.id _) (planeWave q) U j +
+        P.cosetLevelQuadraticTerm n m (AddMonoidHom.id _) (planeWave q) U j +
+          P.cosetLevelMixedTerm n m (AddMonoidHom.id _) (planeWave q) U j := by
+  funext B
+  refine ContinuousLinearMap.ext fun z ↦ ?_
+  simp only [levelTransverseTermsFamily, _root_.add_apply, configFamily_apply,
+    cosetLevelTransverseCompression, LinearMap.comp_apply, LinearMap.add_apply, map_add]
 
 end Families
 

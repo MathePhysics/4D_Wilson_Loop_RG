@@ -1,7 +1,6 @@
 module
 
 public import CoreLean.WilsonLoop.Core.OneLoopTorusSymbol
-public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Bound
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PhaseTwist
 
 /-!
@@ -21,7 +20,8 @@ the periodic parts, while the family itself is not bounded uniformly in the spac
 ## Main statements
 
 * `IsSingularFactor.of_phaseTwist`, `IsRegularFactor.of_phaseTwist`: the bounds of a singular and
-  of a regular factor from those on the periodic parts.
+  of a regular factor from those on the periodic parts; `IsRegularFactor.of_smul_phaseTwist`,
+  `IsRegularFactor.of_eq_phaseTwist`: the same for a family given on the periodic parts.
 * `isSingularFactor_pinv`: `B⁺` is a singular factor of the degree `1`.
 * `isSingularFactor_comp_pinv`: the projection `B B⁺` onto the range is one of the degree `0`.
 
@@ -44,20 +44,6 @@ variable {ι : Type*} [Fintype ι] {D D' : Type*} [Fintype D] [Fintype D']
   {φ : D → StrongDual ℝ (EuclideanSpace ℝ ι)} {φ' : D' → StrongDual ℝ (EuclideanSpace ℝ ι)}
   {R R' M K a c : ℝ}
   {s : EuclideanSpace ℝ ι → PiLp 2 (fun _ : D ↦ V) →L[ℂ] PiLp 2 fun _ : D' ↦ W}
-
-/-- **The derivative of a bounded family from that on the periodic parts of the fields**: the
-phases, of the sizes `R` and `R'`, cost `(R' + R) ‖s‖`. -/
-theorem _root_.HasFDerivBound.of_phaseTwist {q : EuclideanSpace ℝ ι} (hR : 0 ≤ R) (hR' : 0 ≤ R')
-    (hφ : ∀ d, ‖φ d‖ ≤ R) (hφ' : ∀ d, ‖φ' d‖ ≤ R') (hn : ‖s q‖ ≤ M)
-    (hd : HasFDerivBound (phaseTwist φ' φ s) M q) : HasFDerivBound s ((1 + (R' + R)) * M) q := by
-  have hs : DifferentiableAt ℝ s q := by
-    have h := hd.differentiableAt.phaseTwist (φ := -φ) (φ' := -φ')
-    rwa [phaseTwist_neg_phaseTwist] at h
-  have hM := hd.nonneg
-  refine ⟨hs, opNorm_le_bound _ (by positivity) fun v ↦ ?_⟩
-  refine (norm_fderiv_apply_le_phaseTwist hR hR' hφ hφ' hs v).trans ?_
-  exact (add_le_add (hd.norm_fderiv_apply_le v)
-    (mul_le_mul_of_nonneg_left hn (by positivity))).trans_eq (by ring)
 
 /-- **The bounds of a singular factor from those on the periodic parts of the fields**
 (`HasFDerivBound.of_phaseTwist`). -/
@@ -85,6 +71,31 @@ theorem IsRegularFactor.of_phaseTwist (hp : MomentumPeriodic s) (hR : 0 ≤ R) (
   have h (q) := HasFDerivBound.of_phaseTwist hR hR' hφ hφ' (hn q) (hd q)
   exact ⟨hp, fun q ↦ (h q).differentiableAt, fun q ↦ (hn q).trans
     (le_mul_of_one_le_left (hd q).nonneg (by linarith)), fun q ↦ (h q).norm_fderiv_le⟩
+
+/-- A periodic family which is, up to a factor, bounded with its derivative on the periodic parts
+of the fields, is a regular factor: `U` is the family on the periodic parts, with the factor. -/
+theorem IsRegularFactor.of_smul_phaseTwist
+    {U : EuclideanSpace ℝ ι → PiLp 2 (fun _ : D ↦ V) →L[ℂ] PiLp 2 fun _ : D' ↦ W} {r : ℂ}
+    (hp : MomentumPeriodic s) (hR : 0 ≤ R) (hR' : 0 ≤ R') (hφ : ∀ d, ‖φ d‖ ≤ R)
+    (hφ' : ∀ d, ‖φ' d‖ ≤ R') (hU : ∀ p, U p = r • phaseTwist φ' φ s p) (hn : ∀ p, ‖U p‖ ≤ M)
+    (hd : ∀ p, HasFDerivBound U M p) :
+    IsRegularFactor ((1 + (R' + R)) * M) fun p ↦ r • s p := by
+  have hU' : phaseTwist φ' φ (fun p ↦ r • s p) = U := by
+    rw [phaseTwist_const_smul]
+    exact funext fun p ↦ (hU p).symm
+  refine .of_phaseTwist (φ := φ) (φ' := φ') (fun ℓ hℓ q ↦ by rw [hp ℓ hℓ q]) hR hR' hφ hφ'
+    (fun q ↦ ?_) fun q ↦ hU'.symm ▸ hd q
+  refine le_trans (le_of_eq ?_) (hn q)
+  rw [← hU', norm_phaseTwist]
+
+/-- The case without a factor of `IsRegularFactor.of_smul_phaseTwist`. -/
+theorem IsRegularFactor.of_eq_phaseTwist
+    {U : EuclideanSpace ℝ ι → PiLp 2 (fun _ : D ↦ V) →L[ℂ] PiLp 2 fun _ : D' ↦ W}
+    (hp : MomentumPeriodic s) (hR : 0 ≤ R) (hR' : 0 ≤ R') (hφ : ∀ d, ‖φ d‖ ≤ R)
+    (hφ' : ∀ d, ‖φ' d‖ ≤ R') (hU : ∀ p, U p = phaseTwist φ' φ s p) (hn : ∀ p, ‖U p‖ ≤ M)
+    (hd : ∀ p, HasFDerivBound U M p) : IsRegularFactor ((1 + (R' + R)) * M) s := by
+  obtain rfl : U = phaseTwist φ' φ s := funext hU
+  exact .of_phaseTwist hp hR hR' hφ hφ' (fun q ↦ norm_phaseTwist.symm.trans_le (hn q)) hd
 
 /-! ### Pseudo-inverses -/
 

@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.OneLoopTadpoleBubble
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.JetBoundsDeriv
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.JetBoundsMatrix
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.FiniteDimension
 
@@ -81,12 +82,9 @@ theorem isBigOJet_oneLoopSymbol_one {s₁ s₁' : P → P → Fin 4 → E → Mo
     isBigO_of_le l fun a ↦ (hle a).trans (le_abs_self _)
   have ht := ((h₂ μ ν X).clm_comp traceCLM).trans_isBigO
     (hw fun a ↦ le_add_of_nonneg_right (norm_nonneg _))
-  have hb := (((h₁' μ X).bilinear
-    ((ContinuousLinearMap.compL ℂ W W W).bilinearRestrictScalars ℝ) (h₁ ν X)).clm_comp
-      traceCLM).trans_isBigO (hw fun a ↦ le_add_of_nonneg_left (norm_nonneg _))
+  have hb := (((h₁' μ X).compL (h₁ ν X)).clm_comp traceCLM).trans_isBigO
+    (hw fun a ↦ le_add_of_nonneg_left (norm_nonneg _))
   refine (ht.sub hb).congr (Eventually.of_forall fun a ↦ Eventually.of_forall fun y ↦ ?_)
-  simp only [traceCLM_apply, ContinuousLinearMap.bilinearRestrictScalars_apply_apply,
-    ContinuousLinearMap.compL_apply, ← LinearMap.toContinuousLinearMap_comp,
-    Module.End.mul_eq_comp]
+  simp only [traceCLM_apply, ← LinearMap.toContinuousLinearMap_comp, Module.End.mul_eq_comp]
 
 end CoreLean.WilsonLoop

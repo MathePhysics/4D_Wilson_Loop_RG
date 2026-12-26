@@ -296,20 +296,20 @@ theorem landauProjection_comp_adjoint_sub_jet : IsOneLoopJet l c₁ c₀ e₀ e�
 
 /-- **The gauge parameter `λ = G' R Dᵀ` to the first order** (Core `def:landau-operators`(i)). -/
 theorem gaugeParameter_jet : IsOneLoopJet l c₁ c₀ e₀ e₀ ρ₁ ρ₀
-    (fun a q B ↦ gaugeParameterL (D a q B) (P a q B) 1) 0 0
+    (fun a q B ↦ landauGaugeParameterL (D a q B) (P a q B) 1) 0 0
       (gaugePropagatorConst M + 6 * gaugePropagatorConst M * gaugeReductionJetConst γ M) :=
   (h.propagator_comp_adjoint_jet.sub
     (h.propagator_jet.comp (h.reduction_jet hK) le_rfl le_rfl (add_zero 0))).congr fun _ _ _ ↦ by
-      rw [gaugeParameterL, comp_sub]
+      rw [landauGaugeParameterL, comp_sub]
       abel
 
 /-- **`D λ` to the first order.** -/
 theorem gradient_comp_gaugeParameter_jet : IsOneLoopJet l c₁ c₁ e₀ e₀ ρ₁ ρ₁
-    (fun a q B ↦ D a q B ∘L gaugeParameterL (D a q B) (P a q B) 1) 0 0
+    (fun a q B ↦ D a q B ∘L landauGaugeParameterL (D a q B) (P a q B) 1) 0 0
       (gaugePropagatorConst M + 6 * gaugePropagatorConst M * gaugeReductionJetConst γ M) :=
   (h.gradient_comp_propagator_comp_adjoint_jet.sub (h.gradient_comp_propagator_jet.comp
     (h.reduction_jet hK) le_rfl le_rfl (add_zero 0))).congr fun _ _ _ ↦ by
-      rw [gaugeParameterL, comp_sub, comp_assoc]
+      rw [landauGaugeParameterL, comp_sub, comp_assoc]
       abel
 
 end IsOneLoopGaugeData

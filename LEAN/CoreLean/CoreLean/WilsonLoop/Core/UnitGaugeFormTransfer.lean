@@ -21,7 +21,6 @@ of one reference torus.
 
 ## Main statements
 
-* `unitTransportLin_apply_eq_of_agree`: `B̃(y, x) = B̃'(y', x)` for data which agree on the boxes.
 * `unitTransportLin_apply_eq_zero_of_forall_inR`: `B̃(y, x) = 0` for a form which vanishes on the
   box of `L y`.
 * `abs_valMinAbs_sub_le_of_ofs_scaleSite_eq`: the sites of the block lattice whose boxes meet a box
@@ -48,25 +47,6 @@ variable {N : ℕ}
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
 variable {L m m' : ℕ} [NeZero (L * m)] [NeZero (L * m')]
-
-/-- **`B̃(y, x)` is one function of the configuration and the form on the box of `L y`** (Core
-`def:unit-form`(i), `prop:relative-average`(viii)): for odd `L`, on two tori of at least two blocks
-per side, if the configurations and the forms agree on the boxes `[-L/2, 3L/2]⁴` from `L y` and
-`L y'` (`RelativeAverage.Agree`), then `B̃(y, x) = B̃'(y', x)`
-(`unitTransportLin_apply_eq_of_forall_inR`). -/
-theorem unitTransportLin_apply_eq_of_agree (hL : Odd L) (hm : 2 ≤ m) (hm' : 2 ≤ m')
-    {V : Config N (L * m)} {V' : Config N (L * m')} {B : Form1 N (L * m)}
-    {B' : Form1 N (L * m')} {y : Site m} {y' : Site m'}
-    (h : Agree (L / 2) V B (scaleSite L y) V' B' (scaleSite L y')) (x : blockPts L) :
-    unitTransportLin L V y x B = unitTransportLin L V' y' x B' := by
-  rw [unitTransportLin_apply_eq_of_forall_inR hL hm hm' (fun v hv ν ↦ (h v hv ν).1) x B,
-    unitTransportLin_apply_eq_of_forall_inR hL hm' hm' (V' := V') (y' := y') (fun _ _ _ ↦ rfl) x B']
-  congr 1
-  funext ν z
-  rw [boxTransport_apply, boxTransport_apply]
-  split
-  · exact (h _ ‹_› ν).2
-  · rfl
 
 omit [NeZero (L * m')] in
 /-- **`B̃(y, x)` vanishes at a form which vanishes on the box of `L y`** (Core `def:unit-form`(i)):

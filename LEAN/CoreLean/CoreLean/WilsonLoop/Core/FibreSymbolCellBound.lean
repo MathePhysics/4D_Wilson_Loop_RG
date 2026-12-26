@@ -1,7 +1,6 @@
 module
 
 public import CoreLean.WilsonLoop.Core.FibreSymbolCoercive
-public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PhaseTwist
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormCell
 
 /-!
@@ -10,11 +9,11 @@ public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormCell
 A lower bound of operators on the tori holds for their symbol at every momentum
 (`HasFibreSymbol.mul_re_sesqExtend_le_re_sesqExtend_apply`, Supplement `S-lem:coercive-step`). Here
 it is read on the Hilbert space `ℓ²(D, V)` of the functions on the cell (`RealForm.cellL`), where a
-change of the phases (`phaseTwist`) keeps it.
+change of the phases keeps it (`mul_norm_sq_le_re_inner_phaseTwist`).
 
 ## Main statements
 
-* `HasFibreSymbol.mul_norm_sq_le_re_inner_cellL`, `mul_norm_sq_le_re_inner_phaseTwist`.
+* `HasFibreSymbol.mul_norm_sq_le_re_inner_cellL`.
 
 ## References
 
@@ -27,16 +26,6 @@ open Filter
 open scoped InnerProductSpace
 
 noncomputable section
-
-/-- **A change of the phases keeps the lower bound of a form.** -/
-theorem mul_norm_sq_le_re_inner_phaseTwist {P V D : Type*} [NormedAddCommGroup P] [NormedSpace ℝ P]
-    [NormedAddCommGroup V] [InnerProductSpace ℂ V] [Fintype D] (φ : D → StrongDual ℝ P)
-    {s : P → PiLp 2 (fun _ : D ↦ V) →L[ℂ] PiLp 2 fun _ : D ↦ V} {p : P} {r : ℝ}
-    (h : ∀ f, r * ‖f‖ ^ 2 ≤ RCLike.re ⟪f, s p f⟫_ℂ) (f : PiLp 2 fun _ : D ↦ V) :
-    r * ‖f‖ ^ 2 ≤ RCLike.re ⟪f, phaseTwist φ φ s p f⟫_ℂ := by
-  rw [phaseTwist_apply, ← LinearIsometryEquiv.inner_map_eq_flip,
-    ← (phaseIsometry V φ p).norm_map f]
-  exact h _
 
 namespace CoreLean.WilsonLoop
 

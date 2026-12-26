@@ -3,6 +3,7 @@ module
 public import Mathlib.Analysis.Calculus.FDeriv.Add
 public import Mathlib.Analysis.Calculus.FDeriv.Mul
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Bound
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.CompCLM
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PseudoInverseIsometry
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.RingInverseSmulConj
@@ -37,11 +38,14 @@ and the functionals `(p', p) ↦ ⟨p', x_d⟩` and `(p', p) ↦ ⟨p' + p, x'_{
 
 ## Main statements
 
-* `phaseTwist_comp`, `phaseTwist_adjoint`, `phaseTwist_ringInverse`, `phaseTwist_pinv`,
-  `norm_phaseTwist`.
+* `phaseTwist_comp`, `phaseTwist_id`, `phaseTwist_adjoint`, `phaseTwist_ringInverse`,
+  `phaseTwist_pinv`, `norm_phaseTwist`, and `phaseTwist_add`, `phaseTwist_sub`,
+  `phaseTwist_const_smul`.
+* `mul_norm_sq_le_re_inner_phaseTwist`: a lower bound of a form is kept.
 * `phaseTwist_single_apply`: the phase `e^{i(φ_d(p) - φ'_{d'}(p))}` of the entry from `d` to `d'`.
 * `norm_fderiv_phaseTwist_apply_le`, `norm_fderiv_apply_le_phaseTwist`: the comparison of the
-  derivatives, in the two directions.
+  derivatives, in the two directions; `HasFDerivBound.of_phaseTwist`: the derivative of a bounded
+  family from that of the changed family.
 -/
 
 @[expose] public section
@@ -224,6 +228,30 @@ theorem phaseTwist_add (t : P → PiLp 2 (fun _ : D ↦ V) →L[ℂ] PiLp 2 fun 
   refine funext fun p ↦ ContinuousLinearMap.ext fun f ↦ ?_
   simp [phaseTwist_apply]
 
+theorem phaseTwist_sub (t : P → PiLp 2 (fun _ : D ↦ V) →L[ℂ] PiLp 2 fun _ : D' ↦ W) :
+    phaseTwist φ' φ (fun p ↦ s p - t p) = fun p ↦ phaseTwist φ' φ s p - phaseTwist φ' φ t p := by
+  refine funext fun p ↦ ContinuousLinearMap.ext fun f ↦ ?_
+  simp [phaseTwist_apply]
+
+theorem phaseTwist_const_smul (c : ℂ) (s : P → PiLp 2 (fun _ : D ↦ V) →L[ℂ] PiLp 2 fun _ : D' ↦ W) :
+    phaseTwist φ' φ (fun p ↦ c • s p) = fun p ↦ c • phaseTwist φ' φ s p := by
+  refine funext fun p ↦ ContinuousLinearMap.ext fun f ↦ ?_
+  simp [phaseTwist_apply]
+
+theorem phaseTwist_id :
+    phaseTwist φ φ (fun _ ↦ .id ℂ (PiLp 2 fun _ : D ↦ V)) = fun _ ↦ .id ℂ _ := by
+  refine funext fun p ↦ ContinuousLinearMap.ext fun f ↦ ?_
+  simp [phaseTwist_apply]
+
+/-- **A change of the phases keeps the lower bound of a form.** -/
+theorem mul_norm_sq_le_re_inner_phaseTwist (φ : D → StrongDual ℝ P)
+    {s : P → PiLp 2 (fun _ : D ↦ V) →L[ℂ] PiLp 2 fun _ : D ↦ V} {r : ℝ}
+    (h : ∀ f, r * ‖f‖ ^ 2 ≤ RCLike.re ⟪f, s p f⟫_ℂ) (f : PiLp 2 fun _ : D ↦ V) :
+    r * ‖f‖ ^ 2 ≤ RCLike.re ⟪f, phaseTwist φ φ s p f⟫_ℂ := by
+  rw [phaseTwist_apply, ← LinearIsometryEquiv.inner_map_eq_flip,
+    ← (phaseIsometry V φ p).norm_map f]
+  exact h _
+
 /-- **The change of the phases respects adjoints.** -/
 theorem phaseTwist_adjoint [CompleteSpace V] [CompleteSpace W] :
     phaseTwist φ φ' (fun p ↦ (s p).adjoint) = fun p ↦ (phaseTwist φ' φ s p).adjoint := by
@@ -295,3 +323,17 @@ theorem norm_fderiv_apply_le_phaseTwist {R R' : ℝ} (hR : 0 ≤ R) (hR' : 0 ≤
   have h := norm_fderiv_phaseTwist_apply_le (φ := -φ) (φ' := -φ') hR hR' (by simpa using hφ)
     (by simpa using hφ') (hs.phaseTwist (φ := φ) (φ' := φ')) v
   rwa [phaseTwist_neg_phaseTwist, norm_phaseTwist] at h
+
+/-- **The derivative of a bounded family from that of the changed family**: the phases, of the sizes
+`R` and `R'`, cost `(R' + R) ‖s‖`. -/
+theorem HasFDerivBound.of_phaseTwist {R R' M : ℝ} (hR : 0 ≤ R) (hR' : 0 ≤ R')
+    (hφ : ∀ d, ‖φ d‖ ≤ R) (hφ' : ∀ d, ‖φ' d‖ ≤ R') (hn : ‖s p‖ ≤ M)
+    (hd : HasFDerivBound (phaseTwist φ' φ s) M p) : HasFDerivBound s ((1 + (R' + R)) * M) p := by
+  have hs : DifferentiableAt ℝ s p := by
+    have h := hd.differentiableAt.phaseTwist (φ := -φ) (φ' := -φ')
+    rwa [phaseTwist_neg_phaseTwist] at h
+  have hM := hd.nonneg
+  refine ⟨hs, ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun v ↦ ?_⟩
+  refine (norm_fderiv_apply_le_phaseTwist hR hR' hφ hφ' hs v).trans ?_
+  exact (add_le_add (hd.norm_fderiv_apply_le v)
+    (mul_le_mul_of_nonneg_left hn (by positivity))).trans_eq (by ring)

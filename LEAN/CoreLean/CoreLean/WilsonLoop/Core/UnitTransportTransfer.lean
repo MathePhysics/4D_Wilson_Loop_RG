@@ -29,7 +29,8 @@ of `y` and `y'`, `B̃(y, x)` is the value at `y'` of the form transported to the
 ## Main statements
 
 * `unitTransportLin_apply_eq_of_forall_inR`: **`B ↦ B̃(y, x)` is one function of the configuration
-  and the form on the box of `L y`**.
+  and the form on the box of `L y`**; `unitTransportLin_apply_eq_of_agree`: its value at two forms
+  which agree on the boxes.
 * `unitTransportLin_one_apply_eq_formula`: at `U = 1`, `B̃(y, x)` is the formula at the values of
   `B` read from `L y`.
 
@@ -82,6 +83,18 @@ theorem unitTransportLin_apply_eq_of_forall_inR (hL : Odd L) (hm : 2 ≤ m) (hm'
   have h := trans_agree hA h0 x
   simp only [ofs_zero] at h
   rw [unitTransport_def, unitTransport_def, unitTransport_def, unitTransport_def, h.1, h.2]
+
+/-- **`B̃(y, x)` is the same for configurations and forms which agree on the boxes of `L y` and
+`L y'`** (Core `def:unit-form`(i), `prop:relative-average`(viii)): the two transports to the second
+box agree (`RelativeAverage.boxTransport_eq_of_agree`). -/
+theorem unitTransportLin_apply_eq_of_agree (hL : Odd L) (hm : 2 ≤ m) (hm' : 2 ≤ m')
+    {V : Config N (L * m)} {V' : Config N (L * m')} {B : Form1 N (L * m)}
+    {B' : Form1 N (L * m')} {y : Site m} {y' : Site m'}
+    (h : Agree (L / 2) V B (scaleSite L y) V' B' (scaleSite L y')) (x : blockPts L) :
+    unitTransportLin L V y x B = unitTransportLin L V' y' x B' := by
+  rw [unitTransportLin_apply_eq_of_forall_inR hL hm hm' (fun v hv ν ↦ (h v hv ν).1),
+    unitTransportLin_apply_eq_of_forall_inR hL hm' hm' (V' := V') (y' := y')
+      (fun _ _ _ ↦ rfl) x B', boxTransport_eq_of_agree h]
 
 variable [NeZero L]
 

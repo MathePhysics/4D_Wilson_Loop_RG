@@ -3,7 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.VertexFamilyIntegrand
 public import CoreLean.WilsonLoop.Core.VertexSymbolsOneLoopBounds
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Matrix.HilbertSchmidt
-public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.Charpoly
 
 /-!
 # The one-loop integrand of a vertex family as a sum of two one-loop symbols
@@ -18,7 +17,7 @@ two parts: the integrand is `ρ(q, p) + ρ'(q - p, p)`, with one-loop symbols `�
 
 ## Main statements
 
-* `IsOneLoopTorusSymbol.matrix_of_apply`: a matrix whose entries are one-loop symbols.
+* `IsOneLoopTorusSymbol.of_forall_apply`: a matrix whose entries are one-loop symbols.
 * `VertexSymbols.HasOneLoopDegree.exists_oneLoopSymbol_eq_add`: **the split of the integrand**.
 * `IsVertexFamilyAlong.exists_oneLoopFibreSymbol_blochFibreIntegrand_eq_add`: the split for the
   fibre summands of a vertex family on the tori, `ρ_χ + ρ'_{χ - ψ_q}` at the character `χ`.
@@ -39,7 +38,7 @@ noncomputable section
 namespace CoreLean.WilsonLoop
 
 /-- **A matrix whose entries are one-loop symbols** is one, in the `L²` operator norm. -/
-theorem IsOneLoopTorusSymbol.matrix_of_apply {ι n : Type*} [Fintype ι] [Fintype n] [DecidableEq n]
+theorem IsOneLoopTorusSymbol.of_forall_apply {ι n : Type*} [Fintype ι] [Fintype n] [DecidableEq n]
     {D M : ℝ} {f : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι → Matrix n n ℂ} [Nonempty ι]
     (h : ∀ i j, IsOneLoopTorusSymbol D M fun q p ↦ f q p i j) :
     IsOneLoopTorusSymbol D (Fintype.card n ^ 3 * M) f := by
@@ -66,57 +65,6 @@ theorem IsOneLoopTorusSymbol.matrix_of_apply {ι n : Type*} [Fintype ι] [Fintyp
   · ring
   · funext q p
     exact Matrix.matrix_eq_sum_single (f q p)
-
-section Trace
-
-variable {F V D : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]
-  [AddCommGroup V] [Module ℂ V] [Fintype D] (e : RealForm F V)
-
-/-- The trace of the operators on a cell, as a real linear form on the operators of `ℓ²`. -/
-private def cellTraceCLM :
-    (PiLp 2 (fun _ : D ↦ e.WithInner) →L[ℂ] PiLp 2 fun _ : D ↦ e.WithInner) →L[ℝ] ℂ :=
-  (LinearMap.toContinuousLinearMap
-    (LinearMap.trace ℂ (D → V) ∘ₗ (e.cellL e).symm.toLinearMap)).restrictScalars ℝ
-
-private theorem cellTraceCLM_cellL (T : Module.End ℂ (D → V)) :
-    cellTraceCLM e (e.cellL e T) = LinearMap.trace ℂ (D → V) T := by
-  simp only [cellTraceCLM, ContinuousLinearMap.coe_restrictScalars',
-    LinearMap.coe_toContinuousLinearMap', LinearMap.comp_apply, LinearEquiv.coe_coe,
-    LinearEquiv.symm_apply_apply]
-
-private theorem norm_cellTraceCLM_le :
-    ‖cellTraceCLM (D := D) e‖ ≤ finrank ℂ (D → V) := by
-  refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun T ↦ ?_
-  obtain ⟨T, rfl⟩ := (e.cellL e).surjective T
-  rw [cellTraceCLM_cellL]
-  have : FiniteDimensional ℂ (D → V) := (e.cellEquiv D).symm.finiteDimensional
-  refine LinearMap.norm_trace_le_of_norm_comp_le T (ι := (e.cellEquiv D).toLinearMap)
-    (e.cellEquiv D).injective fun x ↦ ?_
-  simpa using (e.cellL e T).le_opNorm (e.cellEquiv D x)
-
-/-- The trace of a one-loop symbol of operators on a cell, with the dimension as a factor. -/
-private theorem IsOneLoopTorusSymbol.trace {ι : Type*} [Fintype ι] [Nonempty ι] {d C : ℝ}
-    {f : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι → Module.End ℂ (D → V)}
-    (hf : IsOneLoopTorusSymbol d C fun q p ↦ e.cellL e (f q p)) :
-    IsOneLoopTorusSymbol d (finrank ℂ (D → V) * C) fun q p ↦
-      LinearMap.trace ℂ (D → V) (f q p) := by
-  have hC := hf.nonneg
-  have h := hf.clm_comp (cellTraceCLM e)
-  simp only [cellTraceCLM_cellL] at h
-  exact h.mono (by gcongr; exact norm_cellTraceCLM_le e)
-
-end Trace
-
-/-- The mean of finitely many one-loop symbols has their constant. -/
-private theorem IsOneLoopTorusSymbol.mean {ι : Type*} [Fintype ι] [Nonempty ι] {n : ℕ} {d C : ℝ}
-    (hC : 0 ≤ C) {f : Fin n → EuclideanSpace ℝ ι → EuclideanSpace ℝ ι → ℂ}
-    (hf : ∀ i, IsOneLoopTorusSymbol d C (f i)) :
-    IsOneLoopTorusSymbol d C fun q p ↦ (n : ℂ)⁻¹ * ∑ i, f i q p := by
-  refine ((IsOneLoopTorusSymbol.finsetSum Finset.univ fun i _ ↦ hf i).const_smul
-    (n : ℂ)⁻¹).mono ?_
-  rcases eq_or_ne n 0 with rfl | h
-  · simpa using hC
-  · simp [h]
 
 section Split
 
@@ -166,9 +114,9 @@ theorem VertexSymbols.HasOneLoopDegree.exists_oneLoopSymbol_eq_add {s : VertexSy
   have h64 (x y : ℝ) : (Fintype.card (Fin 4) : ℝ) ^ 3 * (x * y) = 64 * x * y := by
     norm_num [mul_assoc]
   rw [← h64]
-  refine ⟨_, _, .matrix_of_apply (f := fun q p ↦ .of fun μ ν ↦ (finrank ℝ E : ℂ)⁻¹ *
+  refine ⟨_, _, .of_forall_apply (f := fun q p ↦ .of fun μ ν ↦ (finrank ℝ E : ℂ)⁻¹ *
       ∑ i, LinearMap.trace ℂ (D → V) (τ μ ν i q p)) fun μ ν ↦ .mean hC' fun i ↦ .trace e (hτ μ ν i),
-    .matrix_of_apply (f := fun q p ↦ .of fun μ ν ↦ (finrank ℝ E : ℂ)⁻¹ *
+    .of_forall_apply (f := fun q p ↦ .of fun μ ν ↦ (finrank ℝ E : ℂ)⁻¹ *
       ∑ i, LinearMap.trace ℂ (D → V) (τ' μ ν i q p)) fun μ ν ↦ .mean hC' fun i ↦
         .trace e (hτ' μ ν i), fun q p ↦ ?_⟩
   ext μ ν

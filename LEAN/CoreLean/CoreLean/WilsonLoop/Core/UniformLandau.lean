@@ -20,9 +20,10 @@ constants which depend on `c` and `K` only.
 
 ## Main statements
 
-* `IsUniformLandau.ringInverse_constraintLaplacianL`, `.ringInverse_landauOperatorL`,
-  `.ringInverse_averageCovarianceL`, `.minimiserL`: the derivatives of `Δ'_𝖺⁻¹`, `Δ_𝖺⁻¹`,
-  `(Q Δ_𝖺⁻¹ Q^*)⁻¹` and `Δ_𝖺⁻¹ Q^* (Q Δ_𝖺⁻¹ Q^*)⁻¹`.
+* `IsUniformLandau.hasFDerivBound_ringInverse_constraintLaplacianL`,
+  `.hasFDerivBound_ringInverse_landauOperatorL`,
+  `.hasFDerivBound_ringInverse_averageCovarianceL`, `.hasFDerivBound_minimiserL`: the derivatives
+  of `Δ'_𝖺⁻¹`, `Δ_𝖺⁻¹`, `(Q Δ_𝖺⁻¹ Q^*)⁻¹` and `Δ_𝖺⁻¹ Q^* (Q Δ_𝖺⁻¹ Q^*)⁻¹`.
 * `IsUniformLandau.norm_ringInverse_landauOperatorL_le` and its companions: the norms.
 
 ## References
@@ -51,8 +52,8 @@ variable {𝕜 X Y W Yb Z V : Type*} [RCLike 𝕜]
   [IsScalarTower ℝ 𝕜 Z] {C : V → X →L[𝕜] W} {D : V → Y →L[𝕜] X} {P : V → Y →L[𝕜] Yb}
   {Q : V → X →L[𝕜] Z} {x : V} {c K : ℝ}
 
-/-- **The bounds of a family of data of the Landau operators at a point**, in the units in which the
-spacing of the level is `1`. -/
+/-- **The bounds of a family of data of the Landau operators at a point** (Core
+`def:operators`(ii)–(iv)), in the units in which the spacing of the level is `1`. -/
 structure IsUniformLandau (c K : ℝ) (C : V → X →L[𝕜] W) (D : V → Y →L[𝕜] X)
     (Q : V → X →L[𝕜] Z) (P : V → Y →L[𝕜] Yb) (x : V) : Prop where
   pos : 0 < c
@@ -98,6 +99,15 @@ namespace IsUniformLandau
 
 variable (h : IsUniformLandau c K C D Q P x)
 include h
+
+omit [FiniteDimensional 𝕜 X] [FiniteDimensional 𝕜 Y] [FiniteDimensional 𝕜 W]
+  [FiniteDimensional 𝕜 Yb] [FiniteDimensional 𝕜 Z] [NormedSpace ℝ Y] [IsScalarTower ℝ 𝕜 Y] in
+theorem mono {K' : ℝ} (hK : K ≤ K') : IsUniformLandau c K' C D Q P x :=
+  { h with
+    curvature := h.curvature.mono hK
+    gradient := h.gradient.mono hK
+    average := h.average.mono hK
+    gaugeAverage := h.gaugeAverage.mono hK }
 
 omit [FiniteDimensional 𝕜 X] [FiniteDimensional 𝕜 Y] [FiniteDimensional 𝕜 W]
   [FiniteDimensional 𝕜 Yb] [FiniteDimensional 𝕜 Z] [NormedSpace ℝ Y] [IsScalarTower ℝ 𝕜 Y] in
@@ -157,14 +167,14 @@ theorem eventually_landauOperatorL_eq :
 
 omit [FiniteDimensional 𝕜 W] [FiniteDimensional 𝕜 Z] in
 /-- **The derivative of `Δ'_𝖺⁻¹`.** -/
-theorem ringInverse_constraintLaplacianL :
+theorem hasFDerivBound_ringInverse_constraintLaplacianL :
     HasFDerivBound (fun t ↦ Ring.inverse (constraintLaplacianL (D t) (P t) 1))
       (4 * c⁻¹ ^ 3 * (K + K)) x := by
   simp only [constraintLaplacianL_one]
   exact (h.gradient.prodL2 h.gaugeAverage).ringInverse_adjoint_comp_self h.pos h.mul_norm_le_prodL2
 
 /-- **The derivative of `Δ_𝖺⁻¹`.** -/
-theorem ringInverse_landauOperatorL :
+theorem hasFDerivBound_ringInverse_landauOperatorL :
     HasFDerivBound (fun t ↦ Ring.inverse
         (landauOperatorL (adjoint (C t) ∘L C t) (D t) (Q t) (P t) 1 1))
       (4 * c⁻¹ ^ 3 * uniformLandauConst c K) x :=
@@ -174,9 +184,9 @@ theorem ringInverse_landauOperatorL :
 /-- The derivative of the dual constraint of `Q`. -/
 theorem hasFDerivBound_dualConstraint :
     HasFDerivBound (fun t ↦ (landauMap (C t) (D t) (Q t) (P t)).dualConstraint (Q t))
-      (2 * c⁻¹ ^ 2 * 1 * uniformLandauConst c K + c⁻¹ * K) x :=
-  h.hasFDerivBound_landauMap.dualConstraint h.average h.pos h.mul_norm_le_landauMap
-    h.norm_average_le
+      (2 * c⁻¹ ^ 2 * uniformLandauConst c K + c⁻¹ * K) x :=
+  (h.hasFDerivBound_landauMap.dualConstraint h.average h.pos h.mul_norm_le_landauMap
+    h.norm_average_le).mono (by rw [mul_one])
 
 omit [FiniteDimensional 𝕜 W] [FiniteDimensional 𝕜 Z] in
 theorem eventually_injective_landauMap :
@@ -191,21 +201,21 @@ theorem eventually_injective_dualConstraint : ∀ᶠ t in nhds x, Function.Injec
       (injective_of_forall_mul_norm_le h.pos h.mul_norm_le_dualConstraint))
 
 /-- **The derivative of `(Q Δ_𝖺⁻¹ Q^*)⁻¹`.** -/
-theorem ringInverse_averageCovarianceL :
+theorem hasFDerivBound_ringInverse_averageCovarianceL :
     HasFDerivBound (fun t ↦ Ring.inverse (averageCovarianceL
         (landauOperatorL (adjoint (C t) ∘L C t) (D t) (Q t) (P t) 1 1) (Q t)))
-      (4 * c⁻¹ ^ 3 * (2 * c⁻¹ ^ 2 * 1 * uniformLandauConst c K + c⁻¹ * K)) x := by
+      (4 * c⁻¹ ^ 3 * (2 * c⁻¹ ^ 2 * uniformLandauConst c K + c⁻¹ * K)) x := by
   refine (h.hasFDerivBound_dualConstraint.ringInverse_adjoint_comp_self h.pos
     h.mul_norm_le_dualConstraint).congr ?_
   filter_upwards [h.eventually_landauOperatorL_eq, h.eventually_injective_landauMap] with t h₁ h₂
   rw [h₁, averageCovarianceL_adjoint_comp_self h₂]
 
 /-- **The derivative of the minimiser** `Δ_𝖺⁻¹ Q^* (Q Δ_𝖺⁻¹ Q^*)⁻¹`. -/
-theorem minimiserL :
-    HasFDerivBound (fun t ↦ WilsonLoop.minimiserL
+theorem hasFDerivBound_minimiserL :
+    HasFDerivBound (fun t ↦ minimiserL
         (landauOperatorL (adjoint (C t) ∘L C t) (D t) (Q t) (P t) 1 1) (Q t))
       (2 * c⁻¹ ^ 2 * c⁻¹ * uniformLandauConst c K +
-        2 * c⁻¹ * c⁻¹ ^ 2 * (2 * c⁻¹ ^ 2 * 1 * uniformLandauConst c K + c⁻¹ * K)) x := by
+        2 * c⁻¹ * c⁻¹ ^ 2 * (2 * c⁻¹ ^ 2 * uniformLandauConst c K + c⁻¹ * K)) x := by
   refine (h.hasFDerivBound_landauMap.pinv_comp_adjoint_pinv h.hasFDerivBound_dualConstraint h.pos
     h.mul_norm_le_landauMap h.pos h.mul_norm_le_dualConstraint).congr ?_
   filter_upwards [h.eventually_landauOperatorL_eq, h.eventually_injective_landauMap,
@@ -242,7 +252,7 @@ theorem norm_ringInverse_averageCovarianceL_le :
 
 omit [NormedSpace ℝ Y] [IsScalarTower ℝ 𝕜 Y] in
 theorem norm_minimiserL_le :
-    ‖WilsonLoop.minimiserL (landauOperatorL (adjoint (C x) ∘L C x) (D x) (Q x) (P x) 1 1) (Q x)‖ ≤
+    ‖minimiserL (landauOperatorL (adjoint (C x) ∘L C x) (D x) (Q x) (P x) 1 1) (Q x)‖ ≤
       c⁻¹ * c⁻¹ := by
   rw [h.landauOperatorL_eq, minimiserL_adjoint_comp_self
     (injective_of_forall_mul_norm_le h.pos h.mul_norm_le_landauMap)

@@ -12,12 +12,13 @@ those of the operators of a setting of the Landau operators, at every momentum.
 
 ## Main definitions
 
-* `CoreLean.WilsonLoop.ZeroCouplingSetting.levelGaugeParameterSymbol`: the symbol of `λ`.
+* `CoreLean.WilsonLoop.ZeroCouplingSetting.levelLandauGaugeParameterOne`: the operator `λ`.
+* `CoreLean.WilsonLoop.ZeroCouplingSetting.levelLandauGaugeParameterSymbol`: the symbol of `λ`.
 
 ## Main statements
 
-* `continuous_levelGaugeParameterSymbol`, `momentumPeriodic_levelGaugeParameterSymbol`.
-* `hasFibreSymbol_levelGaugeParameter`: it is the symbol of `λ`.
+* `continuous_levelLandauGaugeParameterSymbol`, `momentumPeriodic_levelLandauGaugeParameterSymbol`.
+* `hasFibreSymbol_levelLandauGaugeParameterOne`: it is the symbol of `λ`.
 
 ## References
 
@@ -44,9 +45,19 @@ local notation "𝔤ᶜ" => G.lieCSubmodule G.lieInput_of_compactSpace
 local notation "cellForm " D:max =>
   RealForm.piLp (fun _ : D ↦ LieSpace.realForm G.lieInput_of_compactSpace) 2
 
-/-- **The symbol of the gauge parameter `λ = G' R Dᵀ`** of the level `j` at `U = 1` (Core
-`def:landau-operators`(i)), in the units of the fine lattice. -/
-def levelGaugeParameterSymbol (n j : ℕ) (p : EuclideanSpace ℝ (Fin 4)) :
+/-- **The gauge parameter `λ = G' R Dᵀ` of the Landau gauge** of the level `j` at `U = 1` (Core
+`def:landau-operators`(i)), in the units of the fine lattice (`levelDeltaPOne`, `levelROne`).  It is
+not the gauge parameter `φ = (Dᵀ D)⁻¹ Dᵀ` of Supplement `S-lem:gauge-parameter`. -/
+def levelLandauGaugeParameterOne (n m j : ℕ) :
+    LieSpace.L2 G.lieInput_of_compactSpace (Fin 4 × Site (P.levelSize n m 0)) →ₗ[ℝ]
+      LieSpace.L2 G.lieInput_of_compactSpace (Site (P.levelSize n m 0)) :=
+  Ring.inverse (P.levelDeltaPOne n m j) ∘ₗ P.levelROne n m j ∘ₗ
+    (P.chainLevelGaugeAction n m 1 0).adjoint
+
+/-- **The symbol of the gauge parameter `λ = G' R Dᵀ` of the Landau gauge** of the level `j` at
+`U = 1` (Core `def:landau-operators`(i)), in the units of the fine lattice.  It is not that of the
+gauge parameter `φ` of Supplement `S-lem:gauge-parameter`. -/
+def levelLandauGaugeParameterSymbol (n j : ℕ) (p : EuclideanSpace ℝ (Fin 4)) :
     (Fin 4 × (Fin 4 → Fin (L ^ (n + 1))) → 𝔤ᶜ) →ₗ[ℂ] ((Fin 4 → Fin (L ^ (n + 1))) → 𝔤ᶜ) :=
   Ring.inverse (P.levelDeltaPSymbol n j p) ∘ₗ
     (cellForm (Fin 4 → Fin (L ^ (n + 1)))).landauProjection
@@ -56,9 +67,9 @@ def levelGaugeParameterSymbol (n j : ℕ) (p : EuclideanSpace ℝ (Fin 4)) :
     (cellForm (Fin 4 → Fin (L ^ (n + 1)))).adjoint
       (cellForm (Fin 4 × (Fin 4 → Fin (L ^ (n + 1))))) (P.levelGaugeSymbol n 0 p)
 
-theorem momentumPeriodic_levelGaugeParameterSymbol (n j : ℕ) :
-    MomentumPeriodic (P.levelGaugeParameterSymbol n j) := fun ℓ hℓ p ↦ by
-  simp only [levelGaugeParameterSymbol, P.levelGaugeSymbol_add_of_mem_cubicLattice n 0 p hℓ,
+theorem momentumPeriodic_levelLandauGaugeParameterSymbol (n j : ℕ) :
+    MomentumPeriodic (P.levelLandauGaugeParameterSymbol n j) := fun ℓ hℓ p ↦ by
+  simp only [levelLandauGaugeParameterSymbol, P.levelGaugeSymbol_add_of_mem_cubicLattice n 0 p hℓ,
     P.momentumPeriodic_levelGaugeAverageSymbol n j ℓ hℓ p,
     P.momentumPeriodic_levelDeltaPSymbol n j ℓ hℓ p]
 
@@ -66,7 +77,8 @@ variable {n j : ℕ} (hj : j ≤ n + 1)
 include hj
 
 /-- **The symbol of the gauge parameter is continuous** on the whole torus. -/
-theorem continuous_levelGaugeParameterSymbol : Continuous (P.levelGaugeParameterSymbol n j) := by
+theorem continuous_levelLandauGaugeParameterSymbol :
+    Continuous (P.levelLandauGaugeParameterSymbol n j) := by
   have hD := P.continuous_levelGaugeSymbol n 0
   have hM (p) := (P.isLandauGaugeSetting_levelAverageSymbol hj p).isUnit_averageInverseSq
     (P.aseq_div_L_pow_pos j)
@@ -79,14 +91,13 @@ theorem continuous_levelGaugeParameterSymbol : Continuous (P.levelGaugeParameter
 
 /-- **The symbol of the gauge parameter `λ = G' R Dᵀ`** of the level at `U = 1` (Core
 `def:landau-operators`(i), Supplement `S-sec:symbols`, "Symbols"). -/
-theorem hasFibreSymbol_levelGaugeParameter :
+theorem hasFibreSymbol_levelLandauGaugeParameterOne :
     HasFibreSymbol atTop (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
       (fun m ↦ P.towerChart n m 0 (Nat.zero_le _))
       (fun m ↦ (cellForm (Fin 4 × Site (P.levelSize n m 0))).extendHom
         (cellForm (Site (P.levelSize n m 0)))
-        (Ring.inverse (P.levelDeltaPOne n m j) ∘ₗ P.levelROne n m j ∘ₗ
-          (P.chainLevelGaugeAction n m 1 0).adjoint))
-      (P.levelGaugeParameterSymbol n j) := by
+        (P.levelLandauGaugeParameterOne n m j))
+      (P.levelLandauGaugeParameterSymbol n j) := by
   set e₀ := LieSpace.realForm G.lieInput_of_compactSpace
   have hDi := Eventually.of_forall (f := atTop) fun m ↦
     P.isIntertwiningMap_translation_complexChainLevelGaugeAction_one (n := n) (m := m) (j := 0)
@@ -115,7 +126,7 @@ theorem hasFibreSymbol_levelGaugeParameter :
     ((hRi.and hDai).mono fun _ h ↦ h.1.comp h.2)
   refine h.mono fun m hm q ↦ ?_
   beta_reduce
-  rw [RealForm.extendHom_comp _ (cellForm (Site (P.levelSize n m 0))),
+  rw [levelLandauGaugeParameterOne, RealForm.extendHom_comp _ (cellForm (Site (P.levelSize n m 0))),
     RealForm.extendHom_comp _ (cellForm (Site (P.levelSize n m 0))), RealForm.extendHom_self,
     RealForm.extendHom_self, RealForm.extend_ringInverse, levelROne,
     RealForm.extend_landauProjection (cellForm (Fin 4 × Site (P.levelSize n m 0))) _

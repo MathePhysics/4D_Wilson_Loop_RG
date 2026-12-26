@@ -79,11 +79,16 @@ norm at most `1`,
 * the vertices of second order are sums of a one-loop symbol at `(q, p)` and one at `(q - p, p)`,
   of the total degree `w + 2κ`. -/
 structure HasOneLoopDegree (w κ M : ℝ) (s : VertexSymbols E D V D' V') : Prop where
+  /-- The symbol at `0` is a singular factor of the degree `w`. -/
   zero_order : IsSingularFactor w M fun q ↦ e.cellL e' (s.f₀ q)
+  /-- The vertex of first order from `q` to `q + p` has the total degree `w + κ`. -/
   first_order : ∀ ν (X : E), ‖X‖ ≤ 1 →
     IsOneLoopTorusSymbol (w + κ) M fun q p ↦ e.cellL e' (s.s₁ q p ν X)
+  /-- The vertex of first order from `q + p` back to `q` has the total degree `w + κ`. -/
   first_order' : ∀ μ (X : E), ‖X‖ ≤ 1 →
     IsOneLoopTorusSymbol (w + κ) M fun q p ↦ e.cellL e' (s.s₁' (q + p) p μ X)
+  /-- The vertex of second order is a sum of a one-loop symbol singular at `q`, `q + p` and one
+  singular at `q - p`, `q`, of the total degree `w + 2κ`. -/
   second_order : ∀ μ ν (X : E), ‖X‖ ≤ 1 → ∃ a b,
     IsOneLoopTorusSymbol (w + 2 * κ) M a ∧ IsOneLoopTorusSymbol (w + 2 * κ) M b ∧
       ∀ q p, e.cellL e' (s.s₂ q p μ ν X) = a q p + b (q - p) p

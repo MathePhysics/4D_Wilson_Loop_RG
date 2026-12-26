@@ -169,8 +169,8 @@ theorem landauProjectionL_smul_smul (hr : r ≠ 0) (hc0 : c ≠ 0) (hc : c ^ 2 =
   push_cast
   field_simp
 
-omit [FiniteDimensional 𝕜 Z] in
-omit [FiniteDimensional 𝕜 X] [FiniteDimensional 𝕜 Y] [FiniteDimensional 𝕜 Yb] in
+omit [FiniteDimensional 𝕜 X] [FiniteDimensional 𝕜 Y] [FiniteDimensional 𝕜 Yb]
+  [FiniteDimensional 𝕜 Z] in
 /-- **`Δ_𝖺` in other units**: `r² Δ_𝖺` for `b = r⁻²` is the operator of `r² h`, `r D`, `Q` and
 `c P`, `c² = r² a`, with both coefficients `1`. -/
 theorem landauOperatorL_smul_smul (h : X →L[𝕜] X) (Q : X →L[𝕜] Z) (hr : r ≠ 0) (hc0 : c ≠ 0)
@@ -248,25 +248,6 @@ variable {P V : Type*} [NormedAddCommGroup P] [NormedSpace ℝ P] [NormedAddComm
   [InnerProductSpace ℂ V] [CompleteSpace V] {D₁ D₂ D₃ D₄ : Type*} [Fintype D₁] [Fintype D₂]
   [Fintype D₃] [Fintype D₄] {φ₁ : D₁ → StrongDual ℝ P} {φ₂ : D₂ → StrongDual ℝ P}
   {φ₃ : D₃ → StrongDual ℝ P} {φ₄ : D₄ → StrongDual ℝ P}
-
-omit [CompleteSpace V] in
-theorem _root_.phaseTwist_sub (s t : P → PiLp 2 (fun _ : D₁ ↦ V) →L[ℂ] PiLp 2 fun _ : D₂ ↦ V) :
-    phaseTwist φ₂ φ₁ (fun p ↦ s p - t p) = fun p ↦ phaseTwist φ₂ φ₁ s p - phaseTwist φ₂ φ₁ t p := by
-  refine funext fun p ↦ ContinuousLinearMap.ext fun f ↦ ?_
-  simp [phaseTwist_apply]
-
-omit [CompleteSpace V] in
-theorem _root_.phaseTwist_const_smul (c : ℂ)
-    (s : P → PiLp 2 (fun _ : D₁ ↦ V) →L[ℂ] PiLp 2 fun _ : D₂ ↦ V) :
-    phaseTwist φ₂ φ₁ (fun p ↦ c • s p) = fun p ↦ c • phaseTwist φ₂ φ₁ s p := by
-  refine funext fun p ↦ ContinuousLinearMap.ext fun f ↦ ?_
-  simp [phaseTwist_apply]
-
-omit [CompleteSpace V] in
-theorem _root_.phaseTwist_id :
-    phaseTwist φ₁ φ₁ (fun _ ↦ .id ℂ (PiLp 2 fun _ : D₁ ↦ V)) = fun _ ↦ .id ℂ _ := by
-  refine funext fun p ↦ ContinuousLinearMap.ext fun f ↦ ?_
-  simp [phaseTwist_apply]
 
 variable {D : P → PiLp 2 (fun _ : D₁ ↦ V) →L[ℂ] PiLp 2 fun _ : D₂ ↦ V}
   {h : P → PiLp 2 (fun _ : D₂ ↦ V) →L[ℂ] PiLp 2 fun _ : D₂ ↦ V}

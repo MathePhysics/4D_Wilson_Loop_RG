@@ -70,6 +70,33 @@ theorem differentiable_phaseTwist_boxGradientSymbol (a : ℝ)
 
 end Box
 
+/-! ### The units -/
+
+section Units
+
+open SequenceOperators
+
+variable {L : ℕ}
+
+/-- The coefficients `𝖺_j` of Core `def:operators` at `𝖺 = 1` are at least `1/2`. -/
+theorem half_le_aseq (hL : 3 ≤ L) (j : ℕ) : 1 / 2 ≤ aseq 1 L j := by
+  have hL' : (2 : ℝ) ≤ L := by exact_mod_cast (Nat.le_succ 2).trans hL
+  refine le_trans ?_ (SmallFieldCoercivity.aseq_mem L (Nat.one_le_of_lt hL) j).1
+  have h : ((L : ℝ) ^ 2)⁻¹ ≤ (2 ^ 2)⁻¹ := by gcongr
+  linarith
+
+/-- The unit `√𝖺_j` of the average of the gauge parameters is at most `1`. -/
+theorem sqrt_aseq_le_one (hL : 0 < L) (j : ℕ) : √(aseq 1 L j) ≤ 1 :=
+  Real.sqrt_le_one.2 (SmallFieldCoercivity.aseq_mem L hL j).2
+
+/-- `a^m (a^n)⁻¹ = (a^(n - m))⁻¹` for `m ≤ n`: the spacing of a level over that of the top
+lattice. -/
+private theorem pow_mul_inv_pow_of_le {a : ℝ} (ha : a ≠ 0) {m n : ℕ} (h : m ≤ n) :
+    a ^ m * (a ^ n)⁻¹ = (a ^ (n - m))⁻¹ := by
+  rw [← inv_pow a (n - m), inv_pow_sub₀ ha h, mul_comm]
+
+end Units
+
 namespace ZeroCouplingSetting
 
 open GaugeGroup SequenceOperators
@@ -112,13 +139,6 @@ variable {n j}
 
 /-! ### The derivatives -/
 
-include P in
-theorem pow_mul_inv_pow_eq (hj : j ≤ n + 1) :
-    (L : ℝ) ^ j * ((L : ℝ) ^ (n + 1))⁻¹ = ((L : ℝ) ^ (n + 1 - j))⁻¹ := by
-  have hL : (L : ℝ) ≠ 0 := by exact_mod_cast P.odd_L.pos.ne'
-  rw [← Nat.sub_add_cancel hj, pow_add, Nat.add_sub_cancel]
-  field_simp
-
 theorem hasFDerivBound_unitCurvature (hj : j ≤ n + 1) :
     HasFDerivBound (P.unitCurvature n j) (16 * ((L : ℝ) ^ (n + 1 - j))⁻¹) p := by
   have := P.neZero_pow (n + 1)
@@ -129,8 +149,9 @@ theorem hasFDerivBound_unitCurvature (hj : j ≤ n + 1) :
     .of_forall_norm_le (by positivity) (differentiable_phaseTwist_boxCurvatureSymbol e₀ p)
       fun u ↦ P.norm_fderiv_phaseTwist_curvatureSymbol_le p u n
   refine (h.const_smul ((L ^ j * (√2)⁻¹ : ℝ) : ℂ)).mono ?_
+  have hL : (L : ℝ) ≠ 0 := by exact_mod_cast P.odd_L.pos.ne'
   have h2 : (√2)⁻¹ ≤ 1 := inv_le_one_of_one_le₀ (Real.one_le_sqrt.2 one_le_two)
-  rw [Complex.norm_real, Real.norm_of_nonneg (by positivity), ← P.pow_mul_inv_pow_eq hj,
+  rw [Complex.norm_real, Real.norm_of_nonneg (by positivity), ← pow_mul_inv_pow_of_le hL hj,
     Nat.cast_pow, div_eq_mul_inv]
   have h3 : (0 : ℝ) ≤ (L : ℝ) ^ j * (16 * ((L : ℝ) ^ (n + 1))⁻¹) := by positivity
   nlinarith
@@ -149,23 +170,20 @@ theorem hasFDerivBound_unitGradient (hj : j ≤ n + 1) :
     HasFDerivBound (P.unitGradient n j) (16 * ((L : ℝ) ^ (n + 1 - j))⁻¹) p := by
   have h := (P.hasFDerivBound_levelGaugeSymbol (n := n) p (Nat.zero_le _)).const_smul
     ((L ^ j : ℝ) : ℂ)
+  have hL : (L : ℝ) ≠ 0 := by exact_mod_cast P.odd_L.pos.ne'
   refine HasFDerivBound.mono h ?_
-  rw [Complex.norm_real, Real.norm_of_nonneg (by positivity), ← P.pow_mul_inv_pow_eq hj]
+  rw [Complex.norm_real, Real.norm_of_nonneg (by positivity), ← pow_mul_inv_pow_of_le hL hj]
   have h3 : (0 : ℝ) ≤ (L : ℝ) ^ j * ((L : ℝ) ^ (n + 1))⁻¹ := by positivity
   linarith
 
 theorem hasFDerivBound_unitAverage (hj : j ≤ n + 1) :
     HasFDerivBound (P.unitAverage n j) (16 * ((L : ℝ) ^ (n + 1 - j))⁻¹) p := by
   refine .of_forall_norm_le (by positivity)
-    (P.differentiableAt_and_norm_fderiv_phaseTwist_levelAverageSymbol_le p 0 hj).1 fun u ↦
-      (P.differentiableAt_and_norm_fderiv_phaseTwist_levelAverageSymbol_le p u hj).2.trans ?_
+    (P.differentiableAt_phaseTwist_levelAverageSymbol p hj) fun u ↦
+      (P.norm_fderiv_phaseTwist_levelAverageSymbol_le p u hj).trans ?_
   rw [Nat.cast_pow, div_eq_mul_inv]
   gcongr
   norm_num
-
-include P in
-theorem sqrt_aseq_le_one : √(aseq 1 L j) ≤ 1 :=
-  Real.sqrt_le_one.2 (SmallFieldCoercivity.aseq_mem L P.odd_L.pos j).2
 
 theorem hasFDerivBound_unitGaugeAverage (hj : j ≤ n + 1) :
     HasFDerivBound (P.unitGaugeAverage n j) (16 * ((L : ℝ) ^ (n + 1 - j))⁻¹) p := by
@@ -173,12 +191,12 @@ theorem hasFDerivBound_unitGaugeAverage (hj : j ≤ n + 1) :
       fun p ↦ (e₀).cellL e₀ (P.levelGaugeAverageSymbol n j p))
       (6 / ((L ^ (n + 1 - j) : ℕ) : ℝ)) p :=
     .of_forall_norm_le (by positivity)
-      (P.differentiableAt_and_norm_fderiv_phaseTwist_levelGaugeAverageSymbol_le p 0 hj).1 fun u ↦
-        (P.differentiableAt_and_norm_fderiv_phaseTwist_levelGaugeAverageSymbol_le p u hj).2
+      (P.differentiableAt_phaseTwist_levelGaugeAverageSymbol p hj) fun u ↦
+        P.norm_fderiv_phaseTwist_levelGaugeAverageSymbol_le p u hj
   refine (h.const_smul ((√(aseq 1 L j) : ℝ) : ℂ)).mono ?_
   rw [Complex.norm_real, Real.norm_of_nonneg (Real.sqrt_nonneg _), Nat.cast_pow, div_eq_mul_inv]
   have h3 : (0 : ℝ) ≤ ((L : ℝ) ^ (n + 1 - j))⁻¹ := by positivity
-  nlinarith [P.sqrt_aseq_le_one (j := j), Real.sqrt_nonneg (aseq 1 L j)]
+  nlinarith [sqrt_aseq_le_one P.odd_L.pos j, Real.sqrt_nonneg (aseq 1 L j)]
 
 /-! ### The norms of the averages -/
 
@@ -188,7 +206,7 @@ theorem norm_unitAverage_le (hj : j ≤ n + 1) : ‖P.unitAverage n j p‖ ≤ 1
 theorem norm_unitGaugeAverage_le (hj : j ≤ n + 1) : ‖P.unitGaugeAverage n j p‖ ≤ 1 := by
   rw [unitGaugeAverage, norm_smul, Complex.norm_real, Real.norm_of_nonneg (Real.sqrt_nonneg _),
     norm_phaseTwist]
-  exact (mul_le_mul P.sqrt_aseq_le_one (P.norm_cellL_levelGaugeAverageSymbol_le p hj)
+  exact (mul_le_mul (sqrt_aseq_le_one P.odd_L.pos j) (P.norm_cellL_levelGaugeAverageSymbol_le p hj)
     (norm_nonneg _) zero_le_one).trans_eq (one_mul 1)
 
 /-! ### The operators -/

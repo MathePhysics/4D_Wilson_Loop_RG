@@ -32,8 +32,9 @@ the curvature are bounded in the same way.
   `ZeroCouplingSetting.hasFibreSymbol_seqComp_chainLevelGaugeAverage_one`: the symbols of the
   averages.
 * `ZeroCouplingSetting.norm_cellL_levelAverageSymbol_le`,
-  `ZeroCouplingSetting.differentiableAt_and_norm_fderiv_phaseTwist_levelAverageSymbol_le`, and the
-  same for the gauge parameters: the bounds.
+  `ZeroCouplingSetting.differentiableAt_phaseTwist_levelAverageSymbol`,
+  `ZeroCouplingSetting.norm_fderiv_phaseTwist_levelAverageSymbol_le`, and the same for
+  the gauge parameters: the bounds.
 * `ZeroCouplingSetting.norm_cellL_levelGaugeSymbol_le`,
   `ZeroCouplingSetting.norm_fderiv_phaseTwist_levelGaugeSymbol_le`,
   `ZeroCouplingSetting.norm_cellL_curvatureSymbol_le`,
@@ -406,9 +407,7 @@ theorem norm_cellL_levelGaugeAverageSymbol_le (hj : j ≤ n + 1) :
     (σ := fun i p ↦ P.levelGaugeStepSymbol n i p) fun _ hi ↦
       P.norm_cellL_levelGaugeStepSymbol_le p (Nat.le_of_lt_succ (hi.trans_le hj))
 
-/-- **The derivative of the symbol of the average `Q_j(1)` on the periodic parts of the fields** is
-at most `6 L^{-(n+1-j)}`, uniformly in the number of the levels. -/
-theorem differentiableAt_and_norm_fderiv_phaseTwist_levelAverageSymbol_le (hj : j ≤ n + 1) :
+private theorem differentiableAt_and_norm_fderiv_phaseTwist_levelAverageSymbol_le (hj : j ≤ n + 1) :
     DifferentiableAt ℝ (phaseTwist
         (fun b : Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))) ↦ boxPosition _ b.2)
         (fun a : Fin 4 × (Fin 4 → Fin (L ^ (n + 1))) ↦ boxPosition _ a.2)
@@ -435,9 +434,26 @@ theorem differentiableAt_and_norm_fderiv_phaseTwist_levelAverageSymbol_le (hj : 
   rw [← sum_mul]
   exact mul_le_mul_of_nonneg_right (sum_four_div_pow_le P.three_le_L hj) (norm_nonneg u)
 
-/-- **The derivative of the symbol of the average `P_j(1)` on the periodic parts of the fields** is
-at most `6 L^{-(n+1-j)}`. -/
-theorem differentiableAt_and_norm_fderiv_phaseTwist_levelGaugeAverageSymbol_le (hj : j ≤ n + 1) :
+/-- The symbol of the average `Q_j(1)` on the periodic parts of the fields is differentiable. -/
+theorem differentiableAt_phaseTwist_levelAverageSymbol (hj : j ≤ n + 1) :
+    DifferentiableAt ℝ (phaseTwist
+        (fun b : Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))) ↦ boxPosition _ b.2)
+        (fun a : Fin 4 × (Fin 4 → Fin (L ^ (n + 1))) ↦ boxPosition _ a.2)
+        fun p ↦ (e₀).cellL e₀ (P.levelAverageSymbol n j p)) p :=
+  (P.differentiableAt_and_norm_fderiv_phaseTwist_levelAverageSymbol_le p 0 hj).1
+
+/-- **The derivative of the symbol of the average `Q_j(1)` on the periodic parts of the fields** is
+at most `6 L^{-(n+1-j)}`, uniformly in the number of the levels. -/
+theorem norm_fderiv_phaseTwist_levelAverageSymbol_le (hj : j ≤ n + 1) :
+    ‖fderiv ℝ (phaseTwist
+        (fun b : Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))) ↦ boxPosition _ b.2)
+        (fun a : Fin 4 × (Fin 4 → Fin (L ^ (n + 1))) ↦ boxPosition _ a.2)
+        fun p ↦ (e₀).cellL e₀ (P.levelAverageSymbol n j p)) p u‖ ≤
+      6 / ((L ^ (n + 1 - j) : ℕ) : ℝ) * ‖u‖ :=
+  (P.differentiableAt_and_norm_fderiv_phaseTwist_levelAverageSymbol_le p u hj).2
+
+private theorem differentiableAt_and_norm_fderiv_phaseTwist_levelGaugeAverageSymbol_le
+    (hj : j ≤ n + 1) :
     DifferentiableAt ℝ (phaseTwist (boxPosition (L ^ (n + 1 - j))) (boxPosition (L ^ (n + 1)))
         fun p ↦ (e₀).cellL e₀ (P.levelGaugeAverageSymbol n j p)) p ∧
       ‖fderiv ℝ (phaseTwist (boxPosition (L ^ (n + 1 - j))) (boxPosition (L ^ (n + 1)))
@@ -459,6 +475,20 @@ theorem differentiableAt_and_norm_fderiv_phaseTwist_levelGaugeAverageSymbol_le (
   refine ⟨h.1, h.2.trans ?_⟩
   rw [← sum_mul]
   exact mul_le_mul_of_nonneg_right (sum_four_div_pow_le P.three_le_L hj) (norm_nonneg u)
+
+/-- The symbol of the average `P_j(1)` on the periodic parts of the fields is differentiable. -/
+theorem differentiableAt_phaseTwist_levelGaugeAverageSymbol (hj : j ≤ n + 1) :
+    DifferentiableAt ℝ (phaseTwist (boxPosition (L ^ (n + 1 - j))) (boxPosition (L ^ (n + 1)))
+        fun p ↦ (e₀).cellL e₀ (P.levelGaugeAverageSymbol n j p)) p :=
+  (P.differentiableAt_and_norm_fderiv_phaseTwist_levelGaugeAverageSymbol_le p 0 hj).1
+
+/-- **The derivative of the symbol of the average `P_j(1)` on the periodic parts of the fields** is
+at most `6 L^{-(n+1-j)}`. -/
+theorem norm_fderiv_phaseTwist_levelGaugeAverageSymbol_le (hj : j ≤ n + 1) :
+    ‖fderiv ℝ (phaseTwist (boxPosition (L ^ (n + 1 - j))) (boxPosition (L ^ (n + 1)))
+        fun p ↦ (e₀).cellL e₀ (P.levelGaugeAverageSymbol n j p)) p u‖ ≤
+      6 / ((L ^ (n + 1 - j) : ℕ) : ℝ) * ‖u‖ :=
+  (P.differentiableAt_and_norm_fderiv_phaseTwist_levelGaugeAverageSymbol_le p u hj).2
 
 /-- **The symbol of the gradient `D̄_j(1)` of the level `j`** is at most `4 L^{-j}`. -/
 theorem norm_cellL_levelGaugeSymbol_le (n j : ℕ) :
