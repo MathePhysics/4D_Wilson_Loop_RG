@@ -1086,6 +1086,7 @@ public import CoreLean.WilsonLoop.Core.LocalisationNumbers
 public import CoreLean.WilsonLoop.Core.LocalisationWalkConstants
 public import CoreLean.WilsonLoop.Core.LocalisedBackground
 public import CoreLean.WilsonLoop.Core.LocalisedBackgroundStep
+public import CoreLean.WilsonLoop.Core.LocalisedFamily
 public import CoreLean.WilsonLoop.Core.LocalisedFieldSize
 public import CoreLean.WilsonLoop.Core.LocalisedSequence
 public import CoreLean.WilsonLoop.Core.LocalisedSequenceCollar
@@ -1613,6 +1614,7 @@ public import CoreLean.WilsonLoop.Core.StepJacobianBound
 public import CoreLean.WilsonLoop.Core.StepLabelBackground
 public import CoreLean.WilsonLoop.Core.StepLandauOperators
 public import CoreLean.WilsonLoop.Core.StepLayerIncrement
+public import CoreLean.WilsonLoop.Core.StepLocalTerms
 public import CoreLean.WilsonLoop.Core.StepLocalisationAnalytic
 public import CoreLean.WilsonLoop.Core.StepLocalisationChart
 public import CoreLean.WilsonLoop.Core.StepLocalisationField

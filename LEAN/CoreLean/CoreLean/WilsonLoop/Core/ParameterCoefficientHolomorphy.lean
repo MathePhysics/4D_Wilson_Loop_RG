@@ -14,7 +14,8 @@ parameters `λ` for this reason (Core, `lem:activity-sum`).
 ## Main statements
 
 * `ParamExp.differentiableOn_coeff`: the coefficient is holomorphic in an outer variable, the
-  holomorphic counterpart of `ParamExp.continuous_coeff`.
+  holomorphic counterpart of `ParamExp.continuous_coeff`; `ParamExp.analyticOnNhd_coeff`: it is
+  analytic in an outer variable on an open set on which the function is.
 
 ## References
 
@@ -41,5 +42,18 @@ theorem differentiableOn_coeff {U : Set X} {σ : Finset ι} {F : X → (ι → �
   simp_rw [boxDiff_eq_sum_smul ℂ]
   exact DifferentiableOn.fun_sum fun τ hτ ↦
     (hd _ (piecewise_mem_unitBox (Finset.mem_powerset.1 hτ) s)).const_smul _
+
+/-- **The coefficient is analytic in an outer variable** on an open set `U` on which `f(x; p)` is
+analytic in `x` at every point `p` of the box, `f(x; ·)` being analytic on the box: on the box the
+coefficient is the alternating sum of `f` over the corners (`ParamExp.coeff_eq_boxDiff`). -/
+theorem analyticOnNhd_coeff {U : Set X} (hU : IsOpen U) {σ : Finset ι}
+    {F : X → (ι → ℂ) → E} {s : ι → ℂ} (hF : ∀ x ∈ U, AnalyticOnNhd ℂ (F x) (unitBox σ s))
+    (hd : ∀ p ∈ unitBox σ s, AnalyticOnNhd ℂ (fun x ↦ F x p) U) :
+    AnalyticOnNhd ℂ (fun x ↦ coeff σ (F x) s) U := by
+  refine AnalyticOnNhd.congr (f := fun x ↦ boxDiff σ (F x) s) hU ?_
+    fun x hx ↦ (coeff_eq_boxDiff (hF x hx)).symm
+  simp_rw [boxDiff_eq_sum_smul ℂ]
+  exact Finset.analyticOnNhd_fun_sum _ fun τ hτ ↦
+    (hd _ (piecewise_mem_unitBox (Finset.mem_powerset.1 hτ) s)).const_smul
 
 end CoreLean.ParamExp

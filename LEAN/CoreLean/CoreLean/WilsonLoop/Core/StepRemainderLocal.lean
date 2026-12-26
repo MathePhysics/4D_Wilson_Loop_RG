@@ -1,7 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.LieFormComplex
-public import CoreLean.WilsonLoop.Core.ParameterLocalisation
+public import CoreLean.WilsonLoop.Core.StepLocalTerms
 public import CoreLean.WilsonLoop.Core.StepActionChangeTaylor
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.TaylorIntegralDependsOn
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.TaylorRemainder
@@ -18,7 +18,10 @@ local terms (`lem:remainder-local`(i)–(iii), (v)), and is bounded by the cube 
 
 * `DomainSeq.exists_sum_eq_neg_action_expMul`: the construction of the local functions `F_Y` of
   the action at `e^{ia₀𝓗(B')}U_{n+1}` and of the gauge fixing (the proof of
-  `lem:remainder-local`; stated, not proved).
+  `lem:remainder-local`), from the terms of the cubes and of the gauge fixing
+  (`DomainSeq.exists_stepCubeTerms`, `DomainSeq.exists_stepGaugeFixing_eq_sum`,
+  `Core/StepLocalTerms.lean`, stated, not proved) by `eq:parameter-localisation`
+  (`ParamExp.IsLocalisedFamily`) and the bound of the proof of (iii).
 * `DomainSeq.exists_stepActionRemainder_eq_sum_sub_taylor`: `lem:remainder-local`(i), (ii) and
   the construction of `𝐕_g` in its proof, `𝐏_g(1; A) = Σ_Y (F_Y(A) - T₂F_Y(A))` with functions
   `F_Y` holomorphic on a polydisc, local and bounded: from the former, from
@@ -89,6 +92,24 @@ section Bound
 
 variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier]
 
+/-- The arithmetic of the bound of the cubes in the proof of `lem:remainder-local`(iii): for
+`a ≥ 0`, `y e^{-(κ₁ - 1)(y - a)} ≤ e^{a κ₁} e^{-(κ₁ - 2) y}`, from `y e^{-y} ≤ 1`. -/
+private theorem mul_exp_neg_sub_le (y : ℝ) {a κ₁ : ℝ} (ha : 0 ≤ a) :
+    y * Real.exp (-(κ₁ - 1) * (y - a)) ≤ Real.exp (a * κ₁) * Real.exp (-((κ₁ - 2) * y)) := by
+  have hy : y * Real.exp (-y) ≤ 1 := by
+    calc y * Real.exp (-y) ≤ Real.exp y * Real.exp (-y) :=
+          mul_le_mul_of_nonneg_right ((le_add_of_nonneg_right zero_le_one).trans
+            (Real.add_one_le_exp y)) (Real.exp_pos _).le
+      _ = 1 := by rw [← Real.exp_add, add_neg_cancel, Real.exp_zero]
+  calc y * Real.exp (-(κ₁ - 1) * (y - a)) =
+        y * Real.exp (-y) * (Real.exp (a * (κ₁ - 1)) * Real.exp (-((κ₁ - 2) * y))) := by
+        rw [mul_assoc, ← Real.exp_add, ← Real.exp_add]
+        ring_nf
+    _ ≤ 1 * (Real.exp (a * κ₁) * Real.exp (-((κ₁ - 2) * y))) := by
+        gcongr
+        nlinarith
+    _ = _ := one_mul _
+
 /-- **The local functions `F_Y` of the action and the gauge fixing at the moved background**
 (Core, the construction of `𝐕_g` in the proof of `lem:remainder-local`, with
 `prop:parameter-field`, `eq:parameter-localisation` and the walk expansions): for a connected `G`
@@ -109,6 +130,13 @@ In the Core, `F_Y = -(Σ_{□ : Y_c(□) ⊂ Y} f_{□,Y} + Σ_{y : Y_y = Y} G_y
 parameters of `prop:parameter-field`, localised by `eq:parameter-localisation` to the domains
 `Y_c(□)` (the terms `f_{□,Y}`), and the gauge fixing a sum over the blocks `y` of `Γ_{n+1}` (the
 terms `G_y`).  The bound is the one of the proof of `lem:remainder-local`(iii).
+
+The proof assembles the terms of the cubes (`exists_stepCubeTerms`) and of the gauge fixing
+(`exists_stepGaugeFixing_eq_sum`): `F_Y` is minus the sum of the localised term of `Y` of the
+cubes (`ParamExp.localisedTerm`), read at the field restricted to the bonds in `Y`, and of the term
+of `Y` of the gauge fixing.  The cubes sum to `A(e^{ia₀𝓗}U_{n+1}) - A(U_{n+1})` by
+`eq:parameter-localisation` (`ParamExp.IsLocalisedFamily.sum_localisedTerm_connected`) and
+`eq:cube-partition` (`DirectAction.phiBox_sum`).
 
 The configuration `e^{ia₀𝓗(B')}U_{n+1}` is `CoreLean.expMul`, the move of a configuration by a
 `1`-form with values in `𝔤^c`.  The left side reads `𝓗` at real moves only, where
@@ -148,10 +176,135 @@ theorem exists_sum_eq_neg_action_expMul [ConnectedSpace G.carrier] (hG : G.LieIn
                   V)).re +
                 D.stepGaugeFixing hr hG (TransportRule.mean S hr hG) a₀v a₁v n hn V 1 A : ℝ) :
                 ℂ)) := by
-  -- the localisation of the action of the field with parameters (`eq:parameter-localisation`)
-  have _ := @ParamExp.IsLocalAbout.parameter_localisation.{0, 0}
-  have _ := @SimpleGraph.connected_induce_of_componentsMeet.{0}
-  sorry
+  obtain ⟨M₁, h₁⟩ := exists_stepCubeTerms hG hL
+  obtain ⟨M₃, h₃⟩ := exists_stepGaugeFixing_eq_sum hG hL
+  refine ⟨fun κ₁ ↦ max (M₁ κ₁) M₃, fun {r} hr a₀v a₁v B₃ ha₁ a₈ ha₈ ↦ ?_⟩
+  obtain ⟨c₁, hc₁, C₁, hC₁, h₁⟩ := h₁ hr a₀v a₁v B₃ ha₁ a₈ ha₈
+  obtain ⟨c₃, hc₃, C₃, hC₃, h₃⟩ := h₃ hr a₀v a₁v B₃ ha₁
+  refine ⟨min c₁ c₃, lt_min hc₁ hc₃, 2 ^ 4 * C₁ + C₃, by positivity, fun κ₁ hκ e he ↦ ?_⟩
+  obtain ⟨ε₁₀, hε₁₀, h₁⟩ := h₁ κ₁ hκ e ((le_max_left _ _).trans he)
+  obtain ⟨ε₃₀, hε₃₀, h₃⟩ := h₃ e ((le_max_right _ _).trans he)
+  refine ⟨min ε₁₀ ε₃₀, lt_min hε₁₀ hε₃₀, fun {S} hSL {he'} {R} _ {D} {n} hn {V} {ε₁} hset hmin hε
+    {B₆} {δ} {𝓗} h𝓗 ↦ ?_⟩
+  classical
+  obtain ⟨K, _, ζ, Yc, f, hζ, hconn, hcard, hcount, hfam, hbd, hloc, hreal⟩ :=
+    h₁ hSL hn (hset.mono_blockSize (le_max_left _ _)) hmin (hε.trans (min_le_left _ _)) h𝓗
+  obtain ⟨GY, hGdep, hGan, hGbd, hGsupp, hGsum⟩ :=
+    h₃ hSL hn (hset.mono_blockSize (le_max_right _ _)) (hε.trans (min_le_right _ _))
+  have hρ₁ : min c₁ c₃ * Real.exp (-(128 * κ₁)) ≤ c₁ * Real.exp (-(128 * κ₁)) :=
+    mul_le_mul_of_nonneg_right (min_le_left _ _) (Real.exp_pos _).le
+  have hρ₃ : min c₁ c₃ * Real.exp (-(128 * κ₁)) ≤ c₃ :=
+    (mul_le_of_le_one_right (le_min hc₁.le hc₃.le)
+      (Real.exp_le_one_iff.2 (by linarith))).trans (min_le_right _ _)
+  have hr₁ : 1 < Real.exp κ₁ := Real.one_lt_exp_iff.2 (by linarith)
+  -- the restriction of a field to the bonds in a union of cubes
+  let res (Y : Finset (S.grid (e + n) (by omega)).Idx) :
+      ((D.stepCoordinateSets n hn).starBonds → G.lieCSubmodule hG) →L[ℂ]
+        ((D.stepCoordinateSets n hn).starBonds → G.lieCSubmodule hG) :=
+    ContinuousLinearMap.pi fun b ↦
+      if b ∈ (D.stepFluctGeometry n hn).bondsIn Y then ContinuousLinearMap.proj b else 0
+  have hres_apply (Y A b) : res Y A b =
+      if b ∈ (D.stepFluctGeometry n hn).bondsIn Y then A b else 0 := by
+    simp only [res, ContinuousLinearMap.pi_apply]
+    split_ifs <;> simp
+  have hres_ball (Y) {ρ : ℝ} {A} (hA : A ∈ Metric.ball 0 ρ) : res Y A ∈ Metric.ball 0 ρ := by
+    rw [mem_ball_zero_iff] at hA ⊢
+    refine lt_of_le_of_lt ((pi_norm_le_iff_of_nonneg (norm_nonneg A)).2 fun b ↦ ?_) hA
+    rw [hres_apply]
+    split_ifs
+    exacts [norm_le_pi_norm A b, by simp]
+  refine ⟨fun Y A ↦ -(ParamExp.localisedTerm (wallGraph _) Yc f Y (res Y A) + GY Y A),
+    fun Y A A' h ↦ ?_, fun Y ↦ ?_, fun Y A hA ↦ ?_, fun A hA ↦ ?_⟩
+  · -- the locality
+    have : res Y A = res Y A' := funext fun b ↦ by
+      rw [hres_apply, hres_apply]
+      split_ifs with hb
+      exacts [h b hb, rfl]
+    simp only [this, hGdep Y h]
+  · -- the holomorphy
+    exact (((hfam.analyticOnNhd_localisedTerm Metric.isOpen_ball hr₁ Y).comp
+      ((res Y).analyticOnNhd _) fun A hA ↦ Metric.ball_subset_ball hρ₁ (hres_ball Y hA)).add
+      ((hGan Y).mono (Metric.ball_subset_ball hρ₃))).neg
+  · -- the bound
+    obtain ⟨Y, hYd⟩ := Y
+    have hA₁ := Metric.ball_subset_ball hρ₁ (hres_ball Y hA)
+    have hcube := hfam.norm_localisedTerm_le hκ hA₁ (C := fun _ ↦ C₁ * ((L ^ e : ℕ) : ℝ) ^ 4)
+      (fun k s hs ↦ hbd k _ hA₁ s hs) Y
+    have hterm (k) (_ : k ∈ ({k | Yc k ⊆ Y} : Finset K)) :
+        C₁ * ((L ^ e : ℕ) : ℝ) ^ 4 * Real.exp (-(κ₁ - 1) * #(Y \ Yc k)) ≤
+          C₁ * ((L ^ e : ℕ) : ℝ) ^ 4 * Real.exp (-(κ₁ - 1) * (#Y - 4 ^ 4)) := by
+      have hc : (#Y : ℝ) ≤ #(Y \ Yc k) + 4 ^ 4 := by
+        exact_mod_cast (card_le_card_sdiff_add_card).trans (by gcongr; exact hcard k)
+      refine mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 ?_) (by positivity)
+      nlinarith
+    have hsum := (sum_le_card_nsmul _ _ _ hterm).trans
+      (nsmul_le_nsmul_left (by positivity) (hcount Y))
+    have hY := mul_exp_neg_sub_le (#Y : ℝ)
+      (a := 4 ^ 4) (κ₁ := κ₁) (by positivity)
+    have hgauge : ‖GY ⟨Y, hYd⟩ A‖ ≤ C₃ * Real.exp (256 * κ₁) * ((L ^ e : ℕ) : ℝ) ^ 4 *
+        Real.exp (-((κ₁ - 2) * #Y)) := by
+      by_cases h16 : 2 ^ 4 < #Y
+      · rw [hGsupp ⟨Y, hYd⟩ h16]
+        simp only [Pi.zero_apply, norm_zero]
+        positivity
+      · have h1 : (1 : ℝ) ≤ Real.exp (256 * κ₁) *
+            Real.exp (-((κ₁ - 2) * #Y)) := by
+          rw [← Real.exp_add, Real.one_le_exp_iff]
+          have : (#Y : ℝ) ≤ 2 ^ 4 := by
+            exact_mod_cast not_lt.1 h16
+          nlinarith
+        calc ‖GY ⟨Y, hYd⟩ A‖ ≤ C₃ * ((L ^ e : ℕ) : ℝ) ^ 4 :=
+              hGbd ⟨Y, hYd⟩ A (Metric.ball_subset_ball hρ₃ hA)
+          _ ≤ C₃ * ((L ^ e : ℕ) : ℝ) ^ 4 * (Real.exp (256 * κ₁) *
+              Real.exp (-((κ₁ - 2) * #Y))) :=
+            le_mul_of_one_le_right (by positivity) h1
+          _ = _ := by ring
+    have hcubes : ‖ParamExp.localisedTerm (wallGraph _) Yc f Y (res Y A)‖ ≤
+        2 ^ 4 * C₁ * Real.exp (256 * κ₁) * ((L ^ e : ℕ) : ℝ) ^ 4 *
+          Real.exp (-((κ₁ - 2) * #Y)) := by
+      refine (hcube.trans hsum).trans ?_
+      rw [nsmul_eq_mul, Nat.cast_mul, Nat.cast_pow, Nat.cast_ofNat]
+      have hY' := mul_le_mul_of_nonneg_left hY
+        (by positivity : (0 : ℝ) ≤ 2 ^ 4 * C₁ * ((L ^ e : ℕ) : ℝ) ^ 4)
+      norm_num at hY' ⊢
+      linarith
+    rw [norm_neg]
+    refine (norm_add_le _ _).trans ((add_le_add hcubes hgauge).trans_eq ?_)
+    ring
+  · -- the identity at real fields
+    have hA₁ := Metric.ball_subset_ball hρ₁
+      (show (fun b ↦ LieSpace.toLieC hG (A b)) ∈ Metric.ball 0 (min c₁ c₃ *
+        Real.exp (-(128 * κ₁))) by rwa [mem_ball_zero_iff, norm_toLieC_comp_eq_norm_lieForm])
+    obtain ⟨hmove, hf1⟩ := hreal A (hA.trans_le hρ₁)
+    refine ⟨hmove, ?_⟩
+    obtain ⟨hH, -, -⟩ := h𝓗.isMinimal _ hmove
+    have him (U : Config N S.size) (hU : U.IsGaugeField) : (CoreLean.action U).im = 0 := by
+      simpa using im_weightedAction_eq_zero 1 hU
+    have hU := GField.isGaugeField_toConfig
+      (stepBackgroundField hr D univ hG (TransportRule.mean S hr hG) a₀v a₁v V)
+    have hmoved : (CoreLean.expMul (S.spacing 0 : ℂ)
+        (𝓗 fun c ↦ LieSpace.toLieC hG
+          (D.stepMove hr hG (TransportRule.mean S hr hG) a₀v a₁v n hn V 1 A c))
+        (stepBackgroundField hr D univ hG (TransportRule.mean S hr hG) a₀v a₁v
+          V).toConfig).IsGaugeField := by
+      rw [← GField.toConfig_move_smul _ hH]
+      exact GField.isGaugeField_toConfig _
+    rw [sum_neg_distrib, sum_add_distrib, hGsum A (hA.trans_le hρ₃)]
+    rw [show ∑ Y : Cubes.domains (S.grid (e + n) (by omega)).num,
+        ParamExp.localisedTerm (wallGraph _) Yc f Y (res Y fun b ↦ LieSpace.toLieC hG (A b)) =
+        ∑ Y ∈ Cubes.domains (S.grid (e + n) (by omega)).num,
+          ParamExp.localisedTerm (wallGraph _) Yc f Y fun b ↦ LieSpace.toLieC hG (A b) from
+      (sum_coe_sort _ fun Y ↦ ParamExp.localisedTerm (wallGraph _) Yc f Y
+        (res Y fun b ↦ LieSpace.toLieC hG (A b))).trans
+      (sum_congr rfl fun Y _ ↦ hfam.localisedTerm_congr hr₁ (hres_ball Y hA₁) hA₁
+        fun k hk s hs ↦ hloc k Y hk _ (hres_ball Y hA₁) _ hA₁
+          (fun b hb ↦ by simp only [hres_apply, hb, ↓reduceIte]) s hs)]
+    rw [Cubes.domains, show (∑ Y with Cubes.IsConn Y, ParamExp.localisedTerm (wallGraph _) Yc f Y
+      fun b ↦ LieSpace.toLieC hG (A b)) = _ from hfam.sum_localisedTerm_connected hr₁ hconn hA₁]
+    simp only [hf1]
+    rw [DirectAction.phiBox_sum univ ζ hζ]
+    congr 1
+    apply Complex.ext <;> simp [him _ hU, him _ hmoved, stepBackground]
 
 /-- **The remainder of the action and the gauge fixing as a sum of local remainders of order
 three** (Core, `lem:remainder-local`(i), (ii) and the construction of `𝐕_g` in its proof, at real
