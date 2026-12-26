@@ -1,7 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.ChainMembers
-public import CoreLean.WilsonLoop.Core.HistoryBlockLayers
+public import CoreLean.WilsonLoop.Core.HistoryBackgroundLayers
 public import CoreLean.WilsonLoop.Core.TwoMinimisersComparison
 public import CoreLean.WilsonLoop.Proof.HistoryRegularRun
 
@@ -19,9 +19,10 @@ the start of a block of operations reads.
 ## Main statements
 
 * `ParameterConstants.TubeSetting.IsHistoryRegularNumbers.cascadeBackgroundThreshold_le`:
-  `ε̄_j ≤ ε̄_n` for `j ≤ n` along a run.
+  `ε̄_j ≤ ε̄_n` for `j ≤ n` along a run; `IsHistoryPlaquetteNumbers.δ_le_ch`: `δ̄_n ≤ ε̄_n ≤ c_h`;
+  `IsRunData.δ_pos`: `δ̄_n > 0`.
 * `MinimiserConstants.eventually_operationLayerBound`: `A_l(U) ≤ B₃ δ̄_n` after an operation of the
-  order `n` (`thm:minimiser`(i); `sorry`: statement only).
+  order `n` (`thm:minimiser`(i)).
 * `MinimiserConstants.eventually_exists_blockLayerIncrement`: the increment of the layers
   `l < h(n)` (`lem:join-plaquettes`; `sorry`: statement only).
 
@@ -58,6 +59,19 @@ theorem IsHistoryRegularNumbers.cascadeBackgroundThreshold_le (h : S.IsHistoryRe
     ((S.tube.ref_le_gamma _).trans (h.γ_le.trans ?_))
   rw [ParameterConstants.admissibleConstants_p₀]
 
+/-- **`δ̄_n ≤ ε̄_n ≤ c_h` along a tube** (Core, the proof of `prop:history-regular`:
+`lem:cascade-factor`(i) and the first condition of `eq:join-room`). -/
+theorem IsHistoryPlaquetteNumbers.δ_le_ch {Hc : HistoryPlaquetteConstants} (hR : S.IsRunData 𝔇)
+    (hn : S.IsHistoryPlaquetteNumbers 𝔇 Hc) {n : ℕ} (hk : n ≤ S.k) : 𝔇.δ n ≤ Hc.ch := by
+  rw [hR.δ_eq]
+  exact (AdmissibleConstants.cascadeThreshold_le_cascadeBackgroundThreshold PC.odd_L.pos
+    (S.ref_pos n) (one_le_two.trans (S.two_le_log_ref n))).trans (hn.join_room_one n hk)
+
+/-- `δ̄_n > 0` along a tube. -/
+theorem IsRunData.δ_pos (hR : S.IsRunData 𝔇) (n : ℕ) : 0 < 𝔇.δ n := by
+  rw [hR.δ_eq]
+  exact AdmissibleConstants.cascadeThreshold_pos PC.odd_L.pos (S.ref_pos n) (S.ref_lt_one n)
+
 end ParameterConstants.TubeSetting
 
 /-! ### The two bounds along the runs -/
@@ -71,11 +85,15 @@ for all small `c_h > 0`, every `C₃₄`, `C₃₅` and every numbers of the par
 background after an operation of the order `n` has `A_l(U) ≤ B₃ δ̄_n` in every layer
 (`HistoryNumbers.OperationLayerBound`).
 
-`sorry`: statement only.  The Core's proof: the new data have a history, and are regular in the
-layers with the constants `δ̄_l ≤ δ̄_n` (the part (i), `lem:cascade-factor`(i)), with
-`δ̄_n ≤ ε̄_n ≤ c_h` (`eq:join-room`); for `c_h` small `thm:minimiser`(i) applies on the support `W⁺`
-of the new label, and the background, its minimal configuration in the axial gauge, lies in
-`𝔘_{W⁺}(B₃ δ̄_n)`: `|U(∂p) - 1| ≤ B₃ δ̄_n (a₀/a_i)²` at the plaquettes in `Ω_i`. -/
+The Core's proof, as here: the new data have a history, and are regular in the layers with the
+constants `δ̄_l ≤ δ̄_n` (the part (i), `lem:cascade-factor`(i)), with `δ̄_n ≤ ε̄_n ≤ c_h`
+(`eq:join-room`); for `c_h ≤ a^v_1` `thm:minimiser`(i) applies on the support `W⁺` of the new
+label, and the background, its minimal configuration in the axial gauge, lies in
+`𝔘_{W⁺}(B₃ δ̄_n)`: `|U(∂p) - 1| ≤ B₃ δ̄_n (a₀/a_i)²` at the plaquettes in `Ω_i`
+(`HistoryNumbers.HistoryRegular.operationLayerBound`).  The Core first notes that the sequence of
+the new label is a sequence of domains with the separation `27` (`lem:chain-sequences`(i)); here
+every label carries its sequence (`Label.toDomainSeq`), the operation forming a label
+(`Label.rLabel`). -/
 theorem MinimiserConstants.eventually_operationLayerBound {r : ℝ} (hr : G.IsLogRadius r)
     (hG : G.LieInput) {L : ℕ} :
     ∀ᶠ K in orbitRegime L hr hG, ∀ eMc O, K.IsOldTestsConstants hr hG eMc O →
@@ -84,13 +102,32 @@ theorem MinimiserConstants.eventually_operationLayerBound {r : ℝ} (hr : G.IsLo
           K.ForallRuns eMc O fun S 𝔇 ↦ S.IsHistoryPlaquetteNumbers 𝔇
             { Hr with ch := ch, C₃₄ := C₃₄, C₃₅ := C₃₅, ch_pos := hch } →
               𝔇.c.historyNumbers.OperationLayerBound fun n ↦ K.B₃ * 𝔇.δ n := by
-  -- the sequence of the new label of an operation is a sequence of domains: it is the new
-  -- sequence of the chain (lem:chain-sequences(i))
-  have _ := @Label.AreSmallOld.rLabel_toDomainSeq_eq_chainNewSeq
-  -- the new background of a treated term is the member `U_n` of the chain
-  -- (def:chain-members(iii)), whose regularity prop:chain-regular gives
-  have _ := @Label.RChoice.chainNewMember
-  sorry
+  filter_upwards [eventually_isMinimalOrbit] with K hK eMc O _
+  -- `c_h ≤ a^v_1`, so that `δ̄_n ≤ ε̄_n ≤ c_h` is in the range of `thm:minimiser`(i)
+  filter_upwards [nhdsWithin_le_nhds (eventually_le_nhds K.a₁v_pos)] with ch hcha hch C₃₄ C₃₅ Hr
+    hHr
+  intro PC S 𝔇 hK' he hO hR hn
+  subst he hO
+  -- with no order `n ≥ 1`, there is no operation to bound
+  rcases Nat.eq_zero_or_pos S.k with hk | hk
+  · intro n ℓ _ _ _ hm
+    have h0 : S.cubeSystem.k = 0 := hk
+    have := ℓ.ord_le
+    omega
+  -- the numbers of the run are `K`
+  have hr' : 𝔇.c.r = r := congrArg Sigma.fst hK'
+  have hK𝔇 : 𝔇.c.minimiser.IsMinimalOrbit 𝔇.c.hr 𝔇.c.hG :=
+    of_sigma_eq (p := fun _ hr K ↦ K.IsMinimalOrbit hr hG) hK' hK _
+  have hB : 𝔇.c.minimiser.B₃ = K.B₃ :=
+    of_sigma_eq (p := fun _ _ K' ↦ K'.B₃ = K.B₃) hK' (hr' := hr) rfl 𝔇.c.hr
+  have ha : 𝔇.c.minimiser.a₁v = K.a₁v :=
+    of_sigma_eq (p := fun _ _ K' ↦ K'.a₁v = K.a₁v) hK' (hr' := hr) rfl 𝔇.c.hr
+  have hS := 𝔇.c.minimiserSetting hK𝔇 (hn.oldTestsNumbers 0 hk).eMc_le_eM₂
+  -- `thm:minimiser`(i) for the new data, regular with the constant `δ̄_n` by the part (i)
+  have h := (hHr S 𝔇 hK' rfl rfl hR hn.toIsHistoryRegularNumbers).operationLayerBound hS
+    (fun _ _ _ hj ↦ hn.δ_le hR hj) (fun n _ ↦ (hR.δ_pos n).le)
+    fun n hn' ↦ (hn.δ_le_ch hR hn').trans (hcha.trans_eq (hS.a₁v_eq.trans ha).symm)
+  rwa [hB] at h
 
 /-- **The increment of the lower layers at an operation, along the runs** (Core, the proof of
 `prop:history-regular`(ii), "an operation of an order `n`: the background", with

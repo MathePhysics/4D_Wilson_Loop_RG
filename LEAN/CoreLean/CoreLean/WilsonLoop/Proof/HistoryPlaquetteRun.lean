@@ -152,14 +152,6 @@ theorem IsRunData.two_mul_toReal_ε_le_cascadeBackgroundThreshold (hR : S.IsRunD
   have := (ENNReal.toReal_nonneg : 0 ≤ (𝔇.c.ε j).toReal)
   nlinarith
 
-/-- **`δ̄_n ≤ ε̄_n ≤ c_h` along a tube** (Core, the proof of `prop:history-regular`:
-`lem:cascade-factor`(i) and the first condition of `eq:join-room`). -/
-theorem IsHistoryPlaquetteNumbers.δ_le_ch {Hc : HistoryPlaquetteConstants} (hR : S.IsRunData 𝔇)
-    (hn : S.IsHistoryPlaquetteNumbers 𝔇 Hc) {n : ℕ} (hk : n ≤ S.k) : 𝔇.δ n ≤ Hc.ch := by
-  rw [hR.δ_eq]
-  exact (AdmissibleConstants.cascadeThreshold_le_cascadeBackgroundThreshold PC.odd_L.pos
-    (S.ref_pos n) (one_le_two.trans (S.two_le_log_ref n))).trans (hn.join_room_one n hk)
-
 /-- **The bound `eq:history-induction` of the order `k` is at most `B₃ ε̄_j + (5 C₃₄ + 5) ε_j`**
 (Core, the proof of `prop:history-regular`(ii)): the sum over the steps is at most `5 ε_j`
 (`historyStepSum_le`, by `lem:cascade-factor`(i), `ε_n ≤ (1 + β₀) (n - j)^{1/2} ε_j`, and
