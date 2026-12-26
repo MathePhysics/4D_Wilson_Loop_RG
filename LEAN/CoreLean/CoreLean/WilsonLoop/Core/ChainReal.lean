@@ -11,7 +11,8 @@ public import CoreLean.WilsonLoop.Core.LinkRestriction
 `prop:chain-real` of the Core (`Continuum Limit Drafts/BALABAN_CORE.tex`): at the pair of the new
 background `U_n`, and with the fields of the identities of the chain, the configurations
 `c₃, c₂, c₁` of `def:chain-pair` are the restrictions of the members `U_{n,Λ}`, `U_1` and
-`U^{(0)}_n`.  This file proves the statements on the first and the second configuration.
+`U^{(0)}_n`.  This file proves the statements on the first and the second configuration; the one on
+the third is in `Core/ChainRealThird.lean`.
 
 The proof is that of the Core.  The data of the link are the averages of `U_{n,Λ}`: on the inner
 bonds `𝖵^Λ` (`prop:chain-domains`(ii)), as the averages of `U_n` are its data, and on the outer

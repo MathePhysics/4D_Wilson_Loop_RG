@@ -800,6 +800,7 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   -- the data of the last stage, for the box at a pair, and with them the lemma
   have _ := @Label.IsSmallOld.lastStageData_boxPairReferenceAt
   have _ := @MinimiserConstants.IsStageFieldConstant.exists_labelData_newBackground
+  have _ := @MinimiserConstants.exists_isLabelPairConstant
   -- a link of the chain at a pair (def:chain-pair(iii)-(v)): its value at the centre, and at the
   -- averages of a minimal configuration (the step of prop:chain-real)
   have _ := @DomainSeq.exists_averagesAgree
@@ -816,9 +817,12 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @Label.AreSmallOld.firstConfig_univ
   have _ := @Label.AreSmallOld.secondConfig_univ
   have _ := @Label.AreSmallOld.thirdConfig_univ
-  -- the first two configurations at the new background are the members (prop:chain-real)
+  -- the first two configurations at the new background are the members, and the third is the
+  -- background of the term, with the data of lem:label-data-background (prop:chain-real)
   have _ := @Label.RChoice.ChainHyp.exists_firstConfig_eq
   have _ := @Label.RChoice.ChainHyp.exists_secondConfig_eq
+  have _ := @Label.RChoice.ChainHyp.exists_labelData_apply_eq
+  have _ := @Label.RChoice.ChainHyp.exists_thirdConfig_eq
   -- the data of the label in the components are those of the recursion of def:label-data
   have _ := @Label.ChainCentre.HasLabelData.exists_arguments
   -- the members of the chain on a domain (prop:chain-domains), the regular data of the links: the
@@ -837,16 +841,6 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @BoundaryParams.IsOfMinimiser.minimiserHyp_newSeqOn
   have _ := @BoundaryParams.IsOfMinimiser.minimiserHyp_labelSeqOn
   have _ := @BoundaryParams.IsOfMinimiser.minimiserHyp_labelSeqOn_chainNewSupport
-  -- for the third configuration of prop:chain-real: the background of the term is the minimiser on
-  -- the domain, the outer bonds miss `𝒲₃`, the inner ones off the components are those of the chain
-  have _ := @DomainSeq.MinimiserUniquenessHyp.restrict_extend_background_eq_axialMinimiser
-  have _ := @DomainSeq.averages_extend_background_of_mem_layerBonds
-  have _ := @Label.AreSmallOld.bondCells_subset_of_mem_layerBonds_labelSeqOn
-  have _ := @Label.AreSmallOld.isBlockUnion_chainNbhd
-  have _ := @DomainSeq.IsBlockUnion.compl
-  have _ := @Label.IsSmallOld.mem_Ω_of_notMem_bondsWithin_componentInterior
-  have _ := @Label.AreSmallOld.mem_layerBonds_of_label
-  have _ := @Label.AreSmallOld.notMem_bondsMeeting_treatedBoxRegion
   have _ := @Label.RChoice.ChainHyp.averages_chainCutField_of_mem
   have _ := @Label.RChoice.ChainHyp.averages_chainBoxField_of_mem
   have _ := @Label.RChoice.ChainHyp.exists_averages_chainCutField_of_notMem
