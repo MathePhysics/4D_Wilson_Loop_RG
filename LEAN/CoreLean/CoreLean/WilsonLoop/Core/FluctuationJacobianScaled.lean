@@ -75,7 +75,8 @@ theorem integral_smul_eq_integral_fluctCoord_smul {E : Type*} [NormedAddCommGrou
 variables**, for `g > 0`: `(W, B) ↦ Ψ(W, g B)` carries `g^{𝖽 #𝖻'^*} 𝒥(W, g B) dB dW` on
 `𝒲 × {g ‖B‖_∞ ≤ a_8}` to the product Haar measure on `𝖻'` restricted to the image of `Ψ`,
 `𝖽 = dim 𝔤`.  It is `isChangeOfVariables_fluctCoord` composed with the scaling `B ↦ g B`
-(`MeasureTheory.Measure.isChangeOfVariables_const_smul`), the measure form of
+(`MeasureTheory.Measure.isChangeOfVariables_const_smul`,
+`MeasureTheory.Measure.isChangeOfVariables_skewProduct`), the measure form of
 `integral_smul_eq_integral_fluctCoord_smul`. -/
 theorem isChangeOfVariables_fluctCoord_smul {g : ℝ} (hg : 0 < g) (hL : Odd L) (hm : 3 ≤ m)
     (hV : IsReferenceFamily hr S F 𝒲 Vref)
@@ -95,14 +96,11 @@ theorem isChangeOfVariables_fluctCoord_smul {g : ℝ} (hg : 0 < g) (hL : Odd L) 
   have hσ : Measure.IsChangeOfVariables (fun q : (S.coarse → G.carrier) × _ ↦ (q.1, g • q.2))
       ((Measure.pi fun _ ↦ haar G).prod volume)
       (fun _ ↦ ENNReal.ofReal |g ^ Module.finrank ℝ (S.starBonds → LieSpace hG)|)
-      (((Measure.pi fun _ ↦ haar G).prod volume).restrict Set.univ) :=
-    Measure.isChangeOfVariables_prodMk (φ := fun _ ↦ (g • ·))
-      ((measurable_const_smul g).comp measurable_snd) measurable_const MeasurableSet.univ
-      (.of_forall fun _ ↦ by
-        simpa only [Set.preimage_univ, Measure.restrict_univ] using
-          Measure.isChangeOfVariables_const_smul (volume : Measure (S.starBonds → LieSpace hG))
-            hg.ne')
-  rw [Measure.restrict_univ] at hσ
+      ((Measure.pi fun _ ↦ haar G).prod volume) :=
+    Measure.isChangeOfVariables_skewProduct (φ := fun _ ↦ (g • ·))
+      ((measurable_const_smul g).comp measurable_snd) measurable_const
+      (.of_forall fun _ ↦ Measure.isChangeOfVariables_const_smul
+        (volume : Measure (S.starBonds → LieSpace hG)) hg.ne')
   have h := (isChangeOfVariables_fluctCoord hL hm hV ha₈').comp (hσ.restrict_preimage h𝒲𝔅)
     aemeasurable_const (aemeasurable_ofReal_fluctJacobian hL hm hV ha₈')
   refine h.congr_density (.of_forall fun p ↦ ?_)

@@ -2435,7 +2435,6 @@ public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.PiDependsOn
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.Prod
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.SphereMoments
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.SphereMomentsBilinear
-public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.WithDensityImage
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.MeasurableOrConst
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.MeasurableOrConstNe
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.MeasurableSpace.Constructions

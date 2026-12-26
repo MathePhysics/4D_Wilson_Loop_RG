@@ -2,7 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Determinant
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.ChangeOfVariables
-public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.WithDensityImage
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PiSumSplit
 public import CoreLean.WilsonLoop.GaugeGroup.HaarDensityIntegral
 public import CoreLean.WilsonLoop.GaugeGroup.Polish
