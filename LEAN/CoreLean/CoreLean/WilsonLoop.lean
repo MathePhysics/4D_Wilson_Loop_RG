@@ -2756,6 +2756,7 @@ public import CoreLean.WilsonLoop.Proof.FlatHolonomy
 public import CoreLean.WilsonLoop.Proof.FlowData
 public import CoreLean.WilsonLoop.Proof.FourCorners
 public import CoreLean.WilsonLoop.Proof.Haar
+public import CoreLean.WilsonLoop.Proof.HistoryBlockRun
 public import CoreLean.WilsonLoop.Proof.HistoryDensity
 public import CoreLean.WilsonLoop.Proof.HistoryDensityCongr
 public import CoreLean.WilsonLoop.Proof.HistoryDensityIsDensity

@@ -7,6 +7,7 @@ public import CoreLean.WilsonLoop.Core.HistoryLayerPlaquettes
 public import CoreLean.WilsonLoop.Core.HistoryStepLayers
 public import CoreLean.WilsonLoop.Core.StepTopLayer
 public import CoreLean.WilsonLoop.Core.StepPlaquettes
+public import CoreLean.WilsonLoop.Proof.HistoryBlockRun
 public import CoreLean.WilsonLoop.Proof.HistoryRegularRun
 
 /-!
@@ -44,8 +45,17 @@ This file states the proposition for the runs of the tubes, as the part (i) is s
   increments (`MinimiserConstants.isHistoryInductionConstants_of_increment`, by
   `HistoryNumbers.historyLayerPlaquettes_of_increment`):
   `MinimiserConstants.eventually_exists_isHistoryStepIncrement` and
-  `MinimiserConstants.eventually_exists_isHistoryBlockIncrement` (`lem:join-plaquettes`,
-  `sorry`).
+  `MinimiserConstants.eventually_exists_isHistoryBlockIncrement` (`lem:join-plaquettes`).
+* `MinimiserConstants.eventually_exists_isHistoryBlockIncrement`: the increment of an operation,
+  from the bounds of its layers (`HistoryNumbers.blockIncrement_of_layers`):
+  `MinimiserConstants.eventually_operationLayerBound` (the layers `h(n) ≤ j ≤ n`,
+  `thm:minimiser`(i)) and `MinimiserConstants.eventually_exists_blockLayerIncrement` (the layers
+  `j < h(n)`, `lem:join-plaquettes`), with the arithmetic of the bound
+  (`IsHistoryPlaquetteNumbers.historyInductionBound_le_Kb`,
+  `IsHistoryPlaquetteNumbers.mul_δ_le_historyInductionBound`,
+  `IsHistoryPlaquetteNumbers.add_join_le_historyInductionBound`).  It has one gap: the rate of
+  `lem:join-plaquettes` is not related to that of `lem:old-tests` in `eq:join-room` (see its
+  docstring).
 * `MinimiserConstants.eventually_exists_isHistoryStepIncrement`: the increment of a step, from the
   bounds of its layers (`HistoryNumbers.stepIncrement_of_layers`):
   `MinimiserConstants.eventually_exists_stepLayerIncrement` (the lower layers and the first step,
@@ -171,6 +181,133 @@ theorem IsRunData.historyInductionBound_le (hR : S.IsRunData 𝔇) {B₃ C₃₄
   have h₁ := mul_le_mul_of_nonneg_left hstep hC₃₄
   have h₂ := mul_le_mul_of_nonneg_right hjoin (hε j)
   unfold historyInductionBound
+  linarith
+
+/-! ### The bounds at an operation -/
+
+variable {Hc : HistoryPlaquetteConstants}
+
+/-- **The bound at the start of a block of operations of the order `n` is at most `K_b ε̄_n`**
+(Core, the proof of `prop:history-regular`(ii), "an operation of an order `n`: the background":
+"by the hypothesis of the induction and `lem:cascade-factor`(i), ... `≤ K_b ε̄_n (a₀/a_i)²`"): the
+bound `eq:history-induction` at the layer `j ≤ n` is at most
+`B₃ ε̄_j + (5 C₃₄ + 5) ε_j ≤ K_b ε̄_j ≤ K_b ε̄_n`, for `B₃, C₃₄ ≥ 0`. -/
+theorem IsHistoryPlaquetteNumbers.historyInductionBound_le_Kb (hR : S.IsRunData 𝔇)
+    (hn : S.IsHistoryPlaquetteNumbers 𝔇 Hc) {B₃ : ℝ} (hB₃ : 0 ≤ B₃) (hC₃₄ : 0 ≤ Hc.C₃₄)
+    {m l j n : ℕ} (hm : m ≤ S.k) (hl : l ≤ S.k + 1) (hjn : j ≤ n) :
+    S.historyInductionBound 𝔇 B₃ Hc.C₃₄ m l j ≤
+      Hc.Kb B₃ * PC.admissibleConstants.cascadeBackgroundThreshold L S.ref n := by
+  have h₁ := (S.historyInductionBound_mono 𝔇 (B₃ := B₃) hC₃₄ hm hl j).trans
+    (hR.historyInductionBound_le (B₃ := B₃) hC₃₄ j)
+  have hεj := hR.toReal_ε_le_cascadeBackgroundThreshold j
+  have hε₀ : 0 ≤ (𝔇.c.ε j).toReal := ENNReal.toReal_nonneg
+  have hjn' := hn.cascadeBackgroundThreshold_le hjn
+  have h₂ : 0 ≤ 5 * Hc.C₃₄ + 5 := by linarith
+  rw [HistoryPlaquetteConstants.Kb]
+  nlinarith [mul_le_mul_of_nonneg_left hεj h₂, mul_le_mul_of_nonneg_left hjn' hB₃,
+    mul_le_mul_of_nonneg_left hjn' h₂, mul_nonneg hB₃ (hε₀.trans (hεj.trans hjn'))]
+
+/-- **The new background in the layers `h(n) ≤ j ≤ n`** (Core, the proof of
+`prop:history-regular`(ii), "an operation of an order `n`: the background": "`B₃ δ̄_n ≤ B₃ ε̄_l`,
+by `eq:cascade-factor-bounds`, which is more than `eq:history-induction` asks for"): at an active
+order `n ≤ k`, `B₃ δ̄_n` is at most the bound `eq:history-induction` at the layers
+`n - N(n) ≤ j ≤ n`, for `B₃, C₃₄ ≥ 0`. -/
+theorem IsHistoryPlaquetteNumbers.mul_δ_le_historyInductionBound (hR : S.IsRunData 𝔇)
+    (hn : S.IsHistoryPlaquetteNumbers 𝔇 Hc) {B₃ : ℝ} (hB₃ : 0 ≤ B₃) (hC₃₄ : 0 ≤ Hc.C₃₄)
+    {n j : ℕ} (hnk : n ≤ S.k) (hact : (𝔇.op n).IsActive S.cubeSystem n)
+    (hj : n - (𝔇.op n).depth ≤ j) (hjn : j ≤ n) (m l : ℕ) :
+    B₃ * 𝔇.δ n ≤ S.historyInductionBound 𝔇 B₃ Hc.C₃₄ m l j := by
+  have hδ : 𝔇.δ n ≤ PC.admissibleConstants.cascadeBackgroundThreshold L S.ref j := by
+    rw [hR.δ_eq]
+    exact (hn.cascadeFactorBounds n hnk hact).cascadeThreshold_le j hj hjn
+  have hstep := mul_nonneg hC₃₄
+    (historyStepSum_nonneg L (fun n ↦ ENNReal.toReal_nonneg (a := 𝔇.c.ε n)) j m)
+  have hjoin := mul_nonneg (historyJoinSum_nonneg L (fun n ↦ (𝔇.op n).depth) j l)
+    (ENNReal.toReal_nonneg (a := 𝔇.c.ε j))
+  have := mul_le_mul_of_nonneg_left hδ hB₃
+  unfold historyInductionBound
+  linarith
+
+/-- **The increment of `lem:join-plaquettes` is at most the term of the operation** (Core, the
+proof of `prop:history-regular`(ii), "an operation of an order `n`: the background": "the increase
+is at most `L^{-16 max {h-l-2, 0}} θ_n ε_n` ... So the increase is at most the term of this
+operation in `eq:history-induction`"): at an order `n ≤ k` and a layer `j < h(n) = n - N(n)`,
+
+`C₃₅ (K_b + B₃) e^{-¼ δ₂ M R_n} L^{-16 max {n-j-2, 0}} ε̄_n`
+
+added to the bound at the start of the block of operations of the order `n` is at most the bound
+after it, for `C₃₄, C₃₅ ≥ 0` and a rate `δ₂` at least that of `lem:old-tests` in the third
+condition of `eq:join-room`: `ε_n ≤ (1 + β₀) (n - j)^{1/2} ε_j` (`lem:cascade-factor`(i)) and
+`4 C₃₅ (K_b + B₃) N(n)^{5/2} e^{-¼ δ₂ M R_n} ε̄_n ≤ ε_n`. -/
+theorem IsHistoryPlaquetteNumbers.add_join_le_historyInductionBound (hR : S.IsRunData 𝔇)
+    (hn : S.IsHistoryPlaquetteNumbers 𝔇 Hc) (hC₃₄ : 0 ≤ Hc.C₃₄) (hC₃₅ : 0 ≤ Hc.C₃₅) {δ₂ : ℝ}
+    (hδ₂ : 𝔇.O.δ₂ ≤ δ₂) {n j : ℕ} (hnk : n ≤ S.k) (hj : j < n - (𝔇.op n).depth) :
+    S.historyInductionBound 𝔇 𝔇.c.minimiser.B₃ Hc.C₃₄ n n j +
+        Hc.C₃₅ * (Hc.Kb 𝔇.c.minimiser.B₃ + 𝔇.c.minimiser.B₃) *
+          Real.exp (-(δ₂ * S.cubeSystem.M * S.cubeSystem.R n) / 4) * oldLayerDecay L n j *
+            PC.admissibleConstants.cascadeBackgroundThreshold L S.ref n ≤
+      S.historyInductionBound 𝔇 𝔇.c.minimiser.B₃ Hc.C₃₄ n (n + 1) j := by
+  set B₃ := 𝔇.c.minimiser.B₃
+  set N := (𝔇.op n).depth with hN
+  set s := n - N - j
+  have hN₁ : 1 ≤ N := (𝔇.op n).one_le_depth
+  have hL : 1 ≤ L := PC.odd_L.pos
+  have hε (i : ℕ) : 0 ≤ (𝔇.c.ε i).toReal := ENNReal.toReal_nonneg
+  have hεbar : 0 ≤ PC.admissibleConstants.cascadeBackgroundThreshold L S.ref n :=
+    (hε n).trans (hR.toReal_ε_le_cascadeBackgroundThreshold n)
+  have hX : 0 ≤ Hc.C₃₅ * (Hc.Kb B₃ + B₃) := mul_nonneg hC₃₅ (by
+    have := 𝔇.c.minimiser.one_le_B₃
+    rw [HistoryPlaquetteConstants.Kb]
+    linarith)
+  -- the rate `δ₂` is at least that of `lem:old-tests`
+  have hexp : Real.exp (-(δ₂ * S.cubeSystem.M * S.cubeSystem.R n) / 4) ≤
+      Real.exp (-(𝔇.O.δ₂ * S.cubeSystem.M * S.cubeSystem.R n) / 4) :=
+    Real.exp_le_exp.2 (by gcongr)
+  -- the third condition of `eq:join-room`
+  have hroom := hn.join_room_three n hnk
+  have hP : 0 < ((N : ℕ) : ℝ) ^ ((5 : ℝ) / 2) :=
+    Real.rpow_pos_of_pos (by exact_mod_cast hN₁) _
+  have hθ : Hc.C₃₅ * (Hc.Kb B₃ + B₃) * Real.exp (-(δ₂ * S.cubeSystem.M * S.cubeSystem.R n) / 4) *
+      PC.admissibleConstants.cascadeBackgroundThreshold L S.ref n ≤
+        (𝔇.c.ε n).toReal / (4 * (N : ℝ) ^ ((5 : ℝ) / 2)) := by
+    rw [le_div_iff₀ (by positivity)]
+    calc _ ≤ Hc.C₃₅ * (Hc.Kb B₃ + B₃) *
+          Real.exp (-(𝔇.O.δ₂ * S.cubeSystem.M * S.cubeSystem.R n) / 4) *
+          PC.admissibleConstants.cascadeBackgroundThreshold L S.ref n *
+            (4 * (N : ℝ) ^ ((5 : ℝ) / 2)) := by gcongr
+      _ ≤ _ := le_of_eq_of_le (by ring) hroom
+  -- `lem:cascade-factor`(i): `ε_n ≤ (1 + β₀) (n - j)^{1/2} ε_j`, with `n - j = s + N`
+  have hεn : (𝔇.c.ε n).toReal ≤ (1 + PC.β₀) * √((s + N : ℕ) : ℝ) * (𝔇.c.ε j).toReal := by
+    rw [show s + N = n - j by omega]
+    simp only [hR.toReal_ε]
+    exact S.couplingThreshold_ref_le_mul_sqrt PC.A₀_pos.le PC.p₀_nonneg (by omega) hnk
+  -- `L^{-16 max {n-j-2, 0}} ≤ L^{-16 max {s-2, 0}}`
+  have hdecay : oldLayerDecay L n j ≤ ((L : ℝ) ^ (16 * (s - 2)))⁻¹ :=
+    oldLayerDecay_anti hL (by omega : n - N ≤ n) j
+  have hterm := mul_sqrt_div_le_historyJoinTerm (c := 1 + PC.β₀) (by linarith [PC.β₀_le])
+    (s := s) hN₁ (A := ((L : ℝ) ^ (16 * (s - 2)))⁻¹) (by positivity)
+  have hinc : Hc.C₃₅ * (Hc.Kb B₃ + B₃) *
+      Real.exp (-(δ₂ * S.cubeSystem.M * S.cubeSystem.R n) / 4) * oldLayerDecay L n j *
+        PC.admissibleConstants.cascadeBackgroundThreshold L S.ref n ≤
+      historyJoinTerm L s / (2 * (N : ℝ) ^ 2) * (𝔇.c.ε j).toReal := by
+    calc _ = oldLayerDecay L n j * (Hc.C₃₅ * (Hc.Kb B₃ + B₃) *
+          Real.exp (-(δ₂ * S.cubeSystem.M * S.cubeSystem.R n) / 4) *
+            PC.admissibleConstants.cascadeBackgroundThreshold L S.ref n) := by ring
+      _ ≤ ((L : ℝ) ^ (16 * (s - 2)))⁻¹ *
+          ((1 + PC.β₀) * √((s + N : ℕ) : ℝ) * (𝔇.c.ε j).toReal /
+            (4 * (N : ℝ) ^ ((5 : ℝ) / 2))) :=
+        mul_le_mul hdecay (hθ.trans (div_le_div_of_nonneg_right hεn (by positivity)))
+          (mul_nonneg (mul_nonneg hX (Real.exp_pos _).le) hεbar) (by positivity)
+      _ = ((L : ℝ) ^ (16 * (s - 2)))⁻¹ * ((1 + PC.β₀) * √((s + N : ℕ) : ℝ)) /
+          (4 * (N : ℝ) ^ ((5 : ℝ) / 2)) * (𝔇.c.ε j).toReal := by ring
+      _ ≤ ((L : ℝ) ^ (16 * (s - 2)))⁻¹ * (1 + √(s : ℝ)) / (2 * (N : ℝ) ^ 2) *
+          (𝔇.c.ε j).toReal := mul_le_mul_of_nonneg_right hterm (hε j)
+      _ = historyJoinTerm L s / (2 * (N : ℝ) ^ 2) * (𝔇.c.ε j).toReal := by
+        rw [historyJoinTerm, mul_div_assoc]
+  have hsum := historyJoinSum_succ L (fun n ↦ (𝔇.op n).depth) j n
+  simp only [← hN, hj, ↓reduceIte] at hsum
+  unfold historyInductionBound
+  rw [hsum]
   linarith
 
 end ParameterConstants.TubeSetting
@@ -554,7 +691,7 @@ numbers `B₈`, `a_∘`, `c₁₀` of the part (i) of the proposition (`IsHistor
 operations keep the bound along the runs which satisfy the hypotheses of the proposition
 (`IsHistoryBlockIncrement`).
 
-`sorry`: statement only.  The Core's proof: `C₃₅ = 2 C_p C_c C_s` (`lem:join-plaquettes`), and
+The proof is the Core's: `C₃₅ = 2 C_p C_c C_s` (`lem:join-plaquettes`), and
 `c_h` so small that the conditions of `lem:join-plaquettes` (`eq:join-smallness`) hold with
 `α = K_b ε̄_n`, `σ = (K_b + B₃) ε̄_n`, and `K_b c_h ≤ c_p`.  For an operation of the order `n`, with
 `h = n - N(n)`:
@@ -565,7 +702,23 @@ operations keep the bound along the runs which satisfy the hypotheses of the pro
   `A_l`, `θ_n = C₃₅ (K_b + B₃) e^{-¼ δ₂ M R_n} ε̄_n / ε_n`, which `lem:cascade-factor`(i) and the
   third condition of `eq:join-room` bound by the term of the order `n` of `historyJoinSum`.
 
-It rests on `lem:two-minimisers`(ii), through `lem:join-plaquettes`.
+The two bounds of the layers are `eventually_operationLayerBound` and
+`eventually_exists_blockLayerIncrement` (`sorry`), which `HistoryNumbers.blockIncrement_of_layers`
+combines; the arithmetic is `IsHistoryPlaquetteNumbers.historyInductionBound_le_Kb`,
+`IsHistoryPlaquetteNumbers.mul_δ_le_historyInductionBound` and
+`IsHistoryPlaquetteNumbers.add_join_le_historyInductionBound`.  It rests on
+`lem:two-minimisers`(ii), through `lem:join-plaquettes`.
+
+**The rate `δ₂` (gap, tentative deviation).**  The Core has one rate `δ₂`, that of
+`thm:background-field`, in `lem:join-plaquettes`, `lem:old-tests` and `eq:join-room`.  Here the
+third condition of `eq:join-room` (`IsHistoryPlaquetteNumbers.join_room_three`) reads the rate
+`O.δ₂` of the numbers `O` of `lem:old-tests`, any rate at which that lemma holds, while
+`lem:join-plaquettes` gives its increment with the rate `δ₂` of `thm:background-field`
+(`eventually_exists_blockLayerIncrement`), fixed before `M_c`.  The comparison needs
+`O.δ₂ ≤ δ₂`, which the statement does not provide: `C₃₅`, chosen after `O`, cannot absorb
+`e^{¼ (O.δ₂ - δ₂) M R_n}` uniformly in the runs.  The proof leaves this comparison as a `sorry`;
+the statement should take `O.δ₂ ≤ δ₂` for the rate `δ₂` of `thm:background-field` (the numbers of
+`lem:old-tests` hold at all smaller rates, `IsOldTestsConstants.mono`).
 
 The second condition of `eq:join-smallness`, `σ ≤ 4 B₃ a_∘`, reads the Core's threshold `a_∘` of
 `eq:a-star`, the field `LocalisedBackgroundConstants.aCirc`, not `HistoryRegularConstants.aCirc`;
@@ -587,7 +740,8 @@ block:
 * (c) the bound of the background at the start of the block is `α = K_b ε̄_n`;
 * (d) the new data are regular by the part (i).
 The increment does not depend on `𝒵`, and the operations of the order `n` share the depth `N(n)`,
-so the block adds one term of the order `n`.  The proof will want two lemmas on the formations:
+so the block adds one term of the order `n`.  The proof of `eventually_exists_blockLayerIncrement`
+will want two lemmas on the formations:
 data with a history along `f.operation` give data `W₀` with a history along `blockStart`, with
 `χ_n(W₀) ≠ 0` and agreeing with the new data off the union of the `𝒵ᵢ^{∼-2}`; and the closure of
 `𝒵 \ 𝒵^{∼-1}` lies in `Ω_n`. -/
@@ -599,15 +753,30 @@ theorem MinimiserConstants.eventually_exists_isHistoryBlockIncrement
         (Hr : HistoryRegularConstants), K.IsHistoryRegularConstants eMc O Hr →
           K.IsHistoryBlockIncrement eMc O
             { Hr with ch := ch, C₃₄ := C₃₄, C₃₅ := C₃₅, ch_pos := hch } := by
-  -- the sequence of the new label of an operation is a sequence of domains: it is the new
-  -- sequence of the chain (lem:chain-sequences(i))
-  have _ := @Label.AreSmallOld.rLabel_toDomainSeq_eq_chainNewSeq
-  -- the new background of a treated term is the member `U_n` of the chain
-  -- (def:chain-members(iii)), whose regularity prop:chain-regular gives
-  have _ := @Label.RChoice.chainNewMember
-  -- lem:join-plaquettes rests on lem:two-minimisers(ii) (the maintainers' area)
-  have _ := @MinimiserConstants.eventually_exists_twoMinimisersComparison
-  sorry
+  filter_upwards [eventually_operationLayerBound hr hG (L := L),
+    eventually_exists_blockLayerIncrement hr hG hL] with K hup hlow
+  obtain ⟨δ₂, -, hlow⟩ := hlow
+  filter_upwards [hlow] with eMc hlow O hO
+  obtain ⟨C₃₅, hC₃₅, hlow⟩ := hlow O hO
+  refine ⟨C₃₅, fun C₃₄ hC₃₄ ↦ ?_⟩
+  filter_upwards [hup eMc O hO, hlow C₃₄ hC₃₄] with ch hup hlow hch Hr hHr
+  intro PC S 𝔇 hK he hO' hR hn
+  have hup := hup hch C₃₄ C₃₅ Hr hHr S 𝔇 hK he hO' hR hn
+  have hlow := hlow hch Hr hHr S 𝔇 hK he hO' hR hn
+  have hB : 𝔇.c.minimiser.B₃ = K.B₃ :=
+    of_sigma_eq (p := fun _ _ K' ↦ K'.B₃ = K.B₃) hK (hr' := hr) rfl 𝔇.c.hr
+  have hB₃ : 0 ≤ 𝔇.c.minimiser.B₃ := zero_le_one.trans 𝔇.c.minimiser.one_le_B₃
+  -- The rate `δ₂` of `lem:join-plaquettes` (that of `thm:background-field`) is at least the rate
+  -- `O.δ₂` of `lem:old-tests` in the third condition of `eq:join-room`.  The Core has one `δ₂`;
+  -- here `O.δ₂` is any rate at which `lem:old-tests` holds, and the statement does not relate it
+  -- to `δ₂` (tentative deviation: the statement should take `O.δ₂ ≤ δ₂`).
+  have hδ₂ : 𝔇.O.δ₂ ≤ δ₂ := sorry
+  rw [← hB] at hup hlow ⊢
+  refine HistoryNumbers.blockIncrement_of_layers hup hlow (fun n hnk _ j hjn ↦ ?_)
+    (fun n hnk hact j hjn hj ↦ ?_) fun n hnk _ j hj ↦ ?_
+  · exact hn.historyInductionBound_le_Kb hR hB₃ hC₃₄ hnk (Nat.le_succ_of_le hnk) hjn
+  · exact hn.mul_δ_le_historyInductionBound hR hB₃ hC₃₄ hnk hact hj hjn _ _
+  · exact hn.add_join_le_historyInductionBound hR hC₃₄ hC₃₅ hδ₂ hnk hj
 
 /-- **The induction of `prop:history-regular`(ii)** (Core, `eq:history-induction`): for a compact
 connected group and `L ≥ 28`, the numbers `K` of `thm:minimiser` beyond some thresholds and every
