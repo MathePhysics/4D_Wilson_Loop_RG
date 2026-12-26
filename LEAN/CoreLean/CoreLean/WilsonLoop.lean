@@ -166,6 +166,7 @@ public import CoreLean.WilsonLoop.Core.BlockStepSymbol
 public import CoreLean.WilsonLoop.Core.BlockWeightedAction
 public import CoreLean.WilsonLoop.Core.BlocksPatches
 public import CoreLean.WilsonLoop.Core.BondBlocks
+public import CoreLean.WilsonLoop.Core.BondBracketBounds
 public import CoreLean.WilsonLoop.Core.BondBracketVertices
 public import CoreLean.WilsonLoop.Core.BondCurvature
 public import CoreLean.WilsonLoop.Core.BondCurvatureStokes
@@ -461,6 +462,7 @@ public import CoreLean.WilsonLoop.Core.CosetLevelFunctional
 public import CoreLean.WilsonLoop.Core.CosetLogDetSymmetry
 public import CoreLean.WilsonLoop.Core.CosetOperatorTranslation
 public import CoreLean.WilsonLoop.Core.CosetOperators
+public import CoreLean.WilsonLoop.Core.CovariantCurvature
 public import CoreLean.WilsonLoop.Core.CovariantDerivativeDeriv
 public import CoreLean.WilsonLoop.Core.CovariantDerivativeVertices
 public import CoreLean.WilsonLoop.Core.CovariantDivergenceHessianConstantField
@@ -804,7 +806,9 @@ public import CoreLean.WilsonLoop.Core.HessianDefectL2
 public import CoreLean.WilsonLoop.Core.HessianDefectSymbols
 public import CoreLean.WilsonLoop.Core.HessianDefectVertexFamily
 public import CoreLean.WilsonLoop.Core.HessianDifference
+public import CoreLean.WilsonLoop.Core.HessianDifferenceBounds
 public import CoreLean.WilsonLoop.Core.HessianDifferenceForm
+public import CoreLean.WilsonLoop.Core.HessianDifferenceMixedJet
 public import CoreLean.WilsonLoop.Core.HessianDifferenceOn
 public import CoreLean.WilsonLoop.Core.HessianDifferenceOne
 public import CoreLean.WilsonLoop.Core.HessianDifferenceOperator
@@ -1014,11 +1018,13 @@ public import CoreLean.WilsonLoop.Core.LevelCovarianceVertexFamilies
 public import CoreLean.WilsonLoop.Core.LevelCubeSystem
 public import CoreLean.WilsonLoop.Core.LevelCurrentCovariance
 public import CoreLean.WilsonLoop.Core.LevelCurrentFibreSymbol
+public import CoreLean.WilsonLoop.Core.LevelCurrentField
 public import CoreLean.WilsonLoop.Core.LevelCurrentTerm
 public import CoreLean.WilsonLoop.Core.LevelCurrentTermBridge
 public import CoreLean.WilsonLoop.Core.LevelCurrentTermOne
 public import CoreLean.WilsonLoop.Core.LevelCurrentTermVertices
 public import CoreLean.WilsonLoop.Core.LevelCurrents
+public import CoreLean.WilsonLoop.Core.LevelCurvatureJet
 public import CoreLean.WilsonLoop.Core.LevelDelta2Current
 public import CoreLean.WilsonLoop.Core.LevelDelta2Vertices
 public import CoreLean.WilsonLoop.Core.LevelDeltaAOnePositive
@@ -1052,6 +1058,7 @@ public import CoreLean.WilsonLoop.Core.LevelGaugeFormSymbol
 public import CoreLean.WilsonLoop.Core.LevelGaugeParameterBridge
 public import CoreLean.WilsonLoop.Core.LevelGaugeParameterSymbol
 public import CoreLean.WilsonLoop.Core.LevelGaugeVertexFamilies
+public import CoreLean.WilsonLoop.Core.LevelGradientJet
 public import CoreLean.WilsonLoop.Core.LevelGreenVertices
 public import CoreLean.WilsonLoop.Core.LevelInsertion
 public import CoreLean.WilsonLoop.Core.LevelInsertionDeriv
@@ -1570,6 +1577,7 @@ public import CoreLean.WilsonLoop.Core.SeedData
 public import CoreLean.WilsonLoop.Core.SeedExponentiation
 public import CoreLean.WilsonLoop.Core.SeparatedLabels
 public import CoreLean.WilsonLoop.Core.SeqCompFrom
+public import CoreLean.WilsonLoop.Core.SeqCompFromSymbol
 public import CoreLean.WilsonLoop.Core.SeqCompSymbolBound
 public import CoreLean.WilsonLoop.Core.SeqDomBridge
 public import CoreLean.WilsonLoop.Core.SeqDomComparison

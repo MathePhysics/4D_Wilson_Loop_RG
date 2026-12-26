@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.BlochVertexFamilyField
+public import CoreLean.WilsonLoop.Core.LevelCurrentField
 public import CoreLean.WilsonLoop.Core.WindowLoopIntegrand
 
 /-!
@@ -61,22 +62,6 @@ local notation "𝔤ᶜ" => G.lieCSubmodule h𝔤
 local notation "fieldForm " D => RealForm.pi fun _ : D ↦ LieSpace.realForm h𝔤
 local notation "cellForm " D => RealForm.piLp (fun _ : D ↦ LieSpace.realForm h𝔤) 2
 
-/-- **`B ↦ Q_{n+1}ᵀ B` as a map of fields** (Supplement `S-eq:current-leg`), from the bonds of the
-top lattice to those of the fine lattice: `currentAverageTranspose`, whose values are the currents
-of the level (an `L²` space), with values in the plain functions, which are the fields of the
-vertex families (`toLp_currentAverageField`). -/
-def currentAverageField (n m : ℕ) :
-    (Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) → LieSpace G.lieInput_of_compactSpace)
-      →L[ℝ] (Fin 4 × Site (P.levelSize n m 0) → LieSpace G.lieInput_of_compactSpace) :=
-  LinearMap.toContinuousLinearMap ((WithLp.linearEquiv 2 ℝ _).toLinearMap ∘ₗ
-    ((L : ℝ) ^ (2 * (n + 1)) • ((P.chainAverageOne n m).adjoint ∘ₗ P.topFieldCast n m)))
-
-theorem toLp_currentAverageField (n m : ℕ)
-    (B : Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) →
-      LieSpace G.lieInput_of_compactSpace) :
-    WithLp.toLp 2 (P.currentAverageField n m B) = P.currentAverageTranspose n m B :=
-  rfl
-
 /-- **`Qᵀ` commutes with the translations of the top lattice** (Supplement `S-sec:symbols`,
 "Cosets"). -/
 theorem isIntertwiningMap_currentAverageField (n m : ℕ) :
@@ -84,8 +69,10 @@ theorem isIntertwiningMap_currentAverageField (n m : ℕ) :
         (Site ((P.chainScales n m).cellNum (n + 1)))
         (Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)))).IsIntertwiningMap
       (P.towerFieldRep n m 0) (P.currentAverageField n m).toLinearMap :=
-  ⟨fun g B ↦ (congrArg WithLp.ofLp
-    (P.currentAverageTranspose_translation n m g.toAdd B)).symm⟩
+  ⟨fun g B ↦ by
+    have h := congrArg WithLp.ofLp (P.currentAverageTranspose_translation n m g.toAdd B)
+    rw [← P.toLp_currentAverageField, ← P.toLp_currentAverageField] at h
+    exact h.symm⟩
 
 /-- **The symbol `q(p)` of `Q_{n+1}(1)`** (Supplement `S-sec:symbols`, "Symbols"), from the cells of
 the bonds of the fine lattice to those of the top lattice: the composite of the symbols of the
@@ -138,7 +125,8 @@ theorem hasFibreSymbol_currentAverageField (n : ℕ) :
     refine RealForm.ext_incl (fieldForm _) fun B ↦ ?_
     rw [RealForm.extendHom_incl, LinearMap.smul_apply, LinearMap.comp_apply,
       RealForm.extendHom_incl, RealForm.extendHom_incl, Complex.coe_smul, ← map_smul]
-    rfl
+    exact (congrArg (fieldForm _).incl
+      (congrArg WithLp.ofLp (P.toLp_currentAverageField n m B))).symm
   simp only [e] at h
   exact h
 
