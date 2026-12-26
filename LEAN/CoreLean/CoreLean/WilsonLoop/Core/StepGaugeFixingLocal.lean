@@ -23,8 +23,11 @@ proves `DomainSeq.exists_stepGaugeFixing_eq_sum`.
 
 * `Scales.gaugeFixingCubes S e n he hn y`: the union `Y_y` of the cubes of `π_n` (the grid of side
   `M a_n = L^{e+n} a₀`) near the point `y` of `T^{(n+1)}`; `Scales.gaugeFixingDomain`, the same as
-  a domain.  Upstream's counterpart is `CoreLean.WalkFamilies.yUnion` (`RemUnions.lean`), the cells
-  `StepCubes.ballCells` of the torus of a `SeqDom` which carry the ball.
+  a domain.  Upstream's unions `CoreLean.WalkFamilies.yUnion` (`RemUnions.lean`) carry the same
+  ball with the cells `StepCubes.ballCells`, always `2⁴` of them; they contain the cubes of `Y_y`
+  but are more in general, and the bridge to upstream is through the ball
+  (`DomainSeq.dist_ef_levelPoint_lt_iff`).
+* `Scales.gaugeFixingRadius S e n`: the radius `(L^{e+n} - 1)/2` of the `ℓ^∞`-ball of `Y_y`.
 * `DomainSeq.IsStepGaugeFixingPointTerms`: functions `G_y` of the points of `T^{(n+1)}`, local in
   `Y_y`, holomorphic and bounded on a polydisc, which sum over `Γ_{n+1}` to the gauge fixing.
 * `DomainSeq.stepGaugeFixingDomainTerms`: `G_Y = Σ_{y ∈ Γ_{n+1}, Y_y = Y} G_y`.
@@ -35,6 +38,10 @@ proves `DomainSeq.exists_stepGaugeFixing_eq_sum`.
   `Scales.linSize_gaugeFixingCubes_le`, `Scales.mem_unionSites_gaugeFixingCubes`: `Y_y` is a
   polymer of at most `2⁴` cubes with `d ≤ 15`, and contains the sites within `(L^{e+n} - 1)/2` of
   `y` (upstream's `card_yUnion_le`, `yUnion_ball`).
+* `Scales.dist_emb_lt_iff`, `DomainSeq.dist_ef_levelPoint_lt_iff`,
+  `DomainSeq.mem_unionSites_gaugeFixingCubes_of_dist_lt`: upstream's open ball of the radius
+  `M a_n / 2` about the point of `y` is the `ℓ^∞`-ball of the radius `(L^{e+n} - 1)/2` about its
+  centre, and at a smaller block size it lies in `Y_y`.
 * `Scales.card_filter_gaugeFixingCubes_eq_le`: at most `2⁴ M⁴` points `y` have `Y_y = Y`
   (upstream's `card_yUnion_filter_le'`), from the general count
   `CubeGrid.card_filter_subset_le_of_centre_mem`.
@@ -87,13 +94,19 @@ namespace Scales
 
 variable (S : Scales) (e n : ℕ) (he : e + n ≤ S.mT + S.k) (hn : n + 1 ≤ S.k)
 
+/-- **The radius of the ball of `Y_y`**: `(L^{e+n} - 1)/2`, the sites within it of a site being
+those of the open ball of the radius `M a_n / 2 = L^{e+n} a₀ / 2`, `L` being odd
+(`Scales.dist_emb_lt_iff`). -/
+def gaugeFixingRadius : ℕ := (S.L ^ (e + n) - 1) / 2
+
 /-- **The union `Y_y` of the cubes near a point of `T^{(n+1)}`** (Balaban Core, the proof of
 `lem:remainder-local`, "The gauge fixing and the Jacobian"): the cubes of the grid `π_n` of side
 `M a_n = L^{e+n} a₀` which meet the open ball of radius `M a_n / 2` about the point `y`, that is,
 which contain a site within the `ℓ^∞`-distance `(L^{e+n} - 1) / 2` of `y`.  Upstream's
-counterpart on the torus of a `SeqDom` is `CoreLean.WalkFamilies.yUnion`. -/
+`CoreLean.WalkFamilies.yUnion` carries the same ball with more cells in general (see the module
+docstring). -/
 def gaugeFixingCubes (y : (S.cells (n + 1) hn).Idx) : Finset (S.grid (e + n) he).Idx :=
-  (S.grid (e + n) he).ballCubes ((S.cells (n + 1) hn).centre y) ((S.L ^ (e + n) - 1) / 2)
+  (S.grid (e + n) he).ballCubes ((S.cells (n + 1) hn).centre y) (S.gaugeFixingRadius e n)
 
 /-- `Y_y` is a domain: the cubes which meet a ball form a polymer (`CubeGrid.isConn_ballCubes`). -/
 def gaugeFixingDomain (y : (S.cells (n + 1) hn).Idx) : Cubes.domains (S.grid (e + n) he).num :=
@@ -115,15 +128,19 @@ theorem gaugeFixingDomain_eq_iff {y : (S.cells (n + 1) hn).Idx}
 /-- The diameter `L^{e+n} - 1` of the ball of `Y_y` is less than the side `L^{e+n}` of the cubes
 of `π_n`. -/
 theorem two_mul_gaugeFixingRadius_lt :
-    2 * ((S.L ^ (e + n) - 1) / 2) < (S.grid (e + n) he).side := by
+    2 * S.gaugeFixingRadius e n < (S.grid (e + n) he).side := by
   have := pow_pos S.L_pos (e + n)
   change 2 * ((S.L ^ (e + n) - 1) / 2) < S.L ^ (e + n)
   omega
 
+theorem gaugeFixingRadius_mono {e' : ℕ} (h : e' ≤ e) :
+    S.gaugeFixingRadius e' n ≤ S.gaugeFixingRadius e n :=
+  Nat.div_le_div_right (Nat.sub_le_sub_right (Nat.pow_le_pow_right S.L_pos (by omega)) 1)
+
 /-- **`Y_y` contains the sites near `y`**: the sites within the `ℓ^∞`-distance `(L^{e+n} - 1)/2`
 of `y` (upstream's `yUnion_ball`). -/
 theorem mem_unionSites_gaugeFixingCubes {y : (S.cells (n + 1) hn).Idx} {x : Site S.size}
-    (h : dinf x ((S.cells (n + 1) hn).centre y) ≤ (S.L ^ (e + n) - 1) / 2) :
+    (h : dinf x ((S.cells (n + 1) hn).centre y) ≤ S.gaugeFixingRadius e n) :
     x ∈ (S.grid (e + n) he).unionSites (S.gaugeFixingCubes e n he hn y) :=
   CubeGrid.mem_unionSites_ballCubes h
 
@@ -168,7 +185,63 @@ theorem card_filter_gaugeFixingCubes_eq_le (he1 : 1 ≤ e) (P : Finset (S.cells 
   rw [← pow_add]
   exact Nat.pow_le_pow_right S.L_pos (by omega)
 
+/-! ### The ball of the radius `M a_n / 2` about a point of `T^{(n+1)}` -/
+
+/-- **The open ball of the radius `L^m a₀ / 2` about a site is the closed `ℓ^∞`-ball of the radius
+`(L^m - 1)/2`**: `|x - c|_∞ a₀ < L^m a₀ / 2` iff `|x - c|_∞ ≤ (L^m - 1)/2`, `L^m` being odd. -/
+theorem dist_emb_lt_iff (x c : Site S.size) (m : ℕ) :
+    dist (S.emb x) (S.emb c) < (S.L : ℝ) ^ m * S.spacing 0 / 2 ↔ dinf x c ≤ (S.L ^ m - 1) / 2 := by
+  obtain ⟨t, ht⟩ := S.odd_L.pow (n := m)
+  rw [Scales.dist_emb, lt_div_iff₀ two_pos, mul_comm _ (2 : ℝ), ← mul_assoc,
+    mul_lt_mul_iff_of_pos_right (S.spacing_pos 0), ← Nat.cast_pow, ht]
+  constructor <;> intro h
+  · have : 2 * dinf x c < 2 * t + 1 := by exact_mod_cast h
+    omega
+  · exact_mod_cast (show 2 * dinf x c < 2 * t + 1 by omega)
+
 end Scales
+
+namespace DomainSeq
+
+variable {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R] {n : ℕ}
+
+/-- **Upstream's ball about a point of `T^{(n+1)}` is the `ℓ^∞`-ball of the radius
+`(L^{e+n} - 1)/2` about its centre**: for a sequence of domains with the block size `M = L^e`, a
+fine site `z` is in the open ball of the radius `M a_n / 2` about upstream's point
+`levelPoint (n + 1) y` of `D.toSeqDom` (the ball of upstream's `WalkFamilies.gaugeY_Y` and
+`yUnion_ball`) iff it is within `(L^{e+n} - 1)/2` of the centre of the cell of `y`. -/
+theorem dist_ef_levelPoint_lt_iff (D : DomainSeq S e he R) (hn : n + 1 ≤ S.k)
+    (y : Site (S.cellNum (n + 1))) (z : Site (SequenceAverages.N0 D.toSeqDom)) :
+    dist (D.toSeqDom.ef z) (RetainedGauge.levelPoint D.toSeqDom (n + 1)
+        (y.cast (D.cellNum_eq_nn hn))) <
+      ((D.toSeqDom.L ^ D.toSeqDom.mM : ℕ) : ℝ) * Lattices.sp D.toSeqDom.L D.toSeqDom.k n / 2 ↔
+      dinf (z.cast D.size_eq_N0.symm) ((S.cells (n + 1) hn).centre y) ≤
+        S.gaugeFixingRadius e n := by
+  have hr : ((D.toSeqDom.L ^ D.toSeqDom.mM : ℕ) : ℝ) * Lattices.sp D.toSeqDom.L D.toSeqDom.k n =
+      (S.L : ℝ) ^ (e + n) * S.spacing 0 := by
+    change ((S.L ^ e : ℕ) : ℝ) * Lattices.sp S.L S.k n = _
+    rw [Scales.sp_eq_spacing, S.spacing_eq_pow_mul, Nat.cast_pow, ← mul_assoc, ← pow_add]
+  rw [D.ef_eq_emb, D.levelPoint_cast hn, hr]
+  exact Scales.dist_emb_lt_iff _ _ _
+
+/-- **Upstream's ball at a smaller block size lies in `Y_y`**: for the sequence regarded with the
+block size `L^m`, `m ≤ e` (in particular the walk sequence of `M/L`), the fine sites in the open
+ball of the radius `L^m a_n / 2` about upstream's point of `y` are sites of the union `Y_y` of the
+cubes of `π_n` near `y` (`mem_unionSites_gaugeFixingCubes`). -/
+theorem mem_unionSites_gaugeFixingCubes_of_dist_lt (D : DomainSeq S e he R) (hn : n + 1 ≤ S.k)
+    {m : ℕ} (hm : m ≤ e) (y : Site (S.cellNum (n + 1)))
+    {z : Site (SequenceAverages.N0 (D.reblock m hm).toSeqDom)}
+    (hz : dist ((D.reblock m hm).toSeqDom.ef z) (RetainedGauge.levelPoint (D.reblock m hm).toSeqDom
+        (n + 1) (y.cast ((D.reblock m hm).cellNum_eq_nn hn))) <
+      (((D.reblock m hm).toSeqDom.L ^ (D.reblock m hm).toSeqDom.mM : ℕ) : ℝ) *
+        Lattices.sp (D.reblock m hm).toSeqDom.L (D.reblock m hm).toSeqDom.k n / 2) :
+    z.cast (D.reblock m hm).size_eq_N0.symm ∈
+      (S.grid (e + n) (by omega)).unionSites (S.gaugeFixingCubes e n (by omega) hn y) := by
+  exact Scales.mem_unionSites_gaugeFixingCubes
+    ((((D.reblock m hm).dist_ef_levelPoint_lt_iff hn y z).1 hz).trans
+      (Scales.gaugeFixingRadius_mono hm))
+
+end DomainSeq
 
 namespace DomainSeq
 
@@ -283,21 +356,30 @@ with `|G_y| ≤ C L⁴ ‖B'‖_∞²`; the bound `C` here is the Core's `C L⁴
 in `M`.
 
 **The route of the proof.**
-1. *The unions.*  `Scales.gaugeFixingCubes` is upstream's `CoreLean.WalkFamilies.yUnion`
-   (`RemUnions.lean`) for `D.toSeqDom`: `CubeGrid.ballCubes` is `StepCubes.ballCells`
-   (`RemBallCells.lean`) through the closed unions of the cells of the sites, so that a function
-   local in `yUnion` is local in `Y_y`.  This bridge is the first step.
+1. *The ball.*  Upstream's lemmas on the functions of the points read the open ball of the radius
+   `M a_n / 2` about upstream's point of `y`: `gaugeY_Y` asks admissibility on a set containing
+   it, and the locality `gaugeYW_local` (`RemTermLocal.lean`) is on the enlargement `□̃⁹` of a walk
+   cube, which upstream's `RemUnionCube.lean` puts in that ball.  The ball is the `ℓ^∞`-ball of the
+   radius `(L^{e+n} - 1)/2` about the centre of `y` (`DomainSeq.dist_ef_levelPoint_lt_iff`), and at
+   the block size `M/L` of the walks it lies in `Y_y`
+   (`DomainSeq.mem_unionSites_gaugeFixingCubes_of_dist_lt`).  Upstream's unions `yUnion` are not
+   used: their cells `StepCubes.ballCells` are always the `2⁴` cells centred at `(⌊x/a⌋ + j) a`,
+   `j ∈ {0, 1}⁴`, which contain the cubes of `Y_y` but are more in general (`Y_y` is one cube when
+   `y` is the centre of a cube of `π_n`); the two unions are related by an inclusion only, which
+   does not carry locality in `yUnion` to locality in `Y_y`.
 2. *The setting.*  The setting of a step is upstream's walk step `IsWalkStep` with an admissible
    background, for the sequence `D.toSeqDom` regarded with the block size `M/L`
    (`DomainSeq.IsStepSetting.walkConfig_admissible_stepBackground_reblock`), once
    `M_c ≥ L·M_walk` for constants of the walks with `LocalisationWalkConstants.AdmitsBackground`
    (`exists_admitsBackground`).
-3. *The functions.*  Upstream has the functions of the points, `CoreLean.WalkFamilies.gaugeY` with
+3. *The coordinates.*  The functions `A` on `𝖻^*(𝒪)` and the moved field of the step
+   (`stepMovedField`) as upstream's `Form1` and `moveC σ.Vref (Bprime σ A)`; this bridge is
+   missing.
+4. *The functions.*  Upstream has the functions of the points, `CoreLean.WalkFamilies.gaugeY` with
    `sum_gaugeY` (`RemLocalFamilies.lean`), with their holomorphy and the bound `3 (2h + 1)⁴`
    (uniform in `M`) at a background admissible on a set containing the ball about `y`
-   (`gaugeY_Y`, `RemGaugeY.lean`, sorry-free), with the admissible background of
-   `background_admissible` (`BGA4.lean`).
-4. *The gauge fixing.*  They meet the gauge fixing of a step through
+   (`gaugeY_Y`, `RemGaugeY.lean`, sorry-free), and their locality (`gaugeYW_local`).
+5. *The gauge fixing.*  They meet the gauge fixing of a step through
    `gaugeFix_averaged_eq_gaugeFixingFunction` (`GaugeFixingBridge.lean`).
 
 Upstream's `CoreLean.WalkFamilies.remainder_local` (`RemLocalWrap.lean`) does not give this
@@ -313,6 +395,8 @@ theorem exists_stepGaugeFixingPointTerms [ConnectedSpace G.carrier] (hG : G.LieI
         ∃ Gy : (S.cells (n + 1) hn).Idx →
             ((D.stepCoordinateSets n hn).starBonds → G.lieCSubmodule hG) → ℂ,
           D.IsStepGaugeFixingPointTerms hr hG a₀v a₁v n hn V ρ C Gy := by
+  -- Step 1 of the route: upstream's ball about the point of `y` lies in `Y_y`.
+  have _ := @DomainSeq.mem_unionSites_gaugeFixingCubes_of_dist_lt
   -- Step 2 of the route: the admissible background of the step on the walk sequence.
   have _ := @DomainSeq.IsStepSetting.walkConfig_admissible_stepBackground_reblock
   sorry

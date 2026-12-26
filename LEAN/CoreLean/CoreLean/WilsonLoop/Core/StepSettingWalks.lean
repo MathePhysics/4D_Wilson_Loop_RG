@@ -44,7 +44,8 @@ and its quadruple is admissible on the torus.
   step (`lem:remainder-local`).
 * **The cutoff.**  The hypothesis on the block size is `L·M_walk ≤ M`, independent of `κ₁`; a block
   size of `def:block-size` for the data of the walks satisfies it
-  (`LocalisationWalkConstants.walkBlock_mul_le`).
+  (`LocalisationWalkConstants.walkBlock_mul_le`), and it gives the walk exponent `w ≤ e - 1`
+  (`LocalisationWalkConstants.w_le_sub_one_of_walkBlock_mul_le`).
 
 ## References
 
@@ -131,8 +132,10 @@ omit [CompactSpace G.carrier] in
 /-- **`10 M/L < ℓ_𝕋`** on the sequence regarded with the block size `M/L = L^{e-1}`, for
 `L > 10` and `e ≥ 1` (the strict size condition of `lem:background-admissible`). -/
 theorem ten_mul_pow_lt_reblock (D : DomainSeq S e he R) (hL : 10 < S.L) (he1 : 1 ≤ e) :
-    let A := (D.reblock (e - 1) (Nat.sub_le e 1)).toSeqDom
-    10 * A.L ^ A.mM < A.L ^ A.mT :=
+    10 * (D.reblock (e - 1) (Nat.sub_le e 1)).toSeqDom.L ^
+        (D.reblock (e - 1) (Nat.sub_le e 1)).toSeqDom.mM <
+      (D.reblock (e - 1) (Nat.sub_le e 1)).toSeqDom.L ^
+        (D.reblock (e - 1) (Nat.sub_le e 1)).toSeqDom.mT :=
   SeqDom.ten_mul_pow_lt_pow_mT_of_lt _ hL (by change e - 1 < S.mT; omega)
 
 /-- **The background of a step is regular on every reblocked sequence** (Core `thm:minimiser`(i):

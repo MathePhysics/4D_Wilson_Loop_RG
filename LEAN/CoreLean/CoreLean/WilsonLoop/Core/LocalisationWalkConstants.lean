@@ -12,13 +12,13 @@ public import CoreLean.RetainedBlockSize
 * `LocalisationWalkConstants` collects the constants of the walks and the parameter field.
 * `LocalisationWalkConstants.data` gives the block-size data for the localisation field.
 * `LocalisationWalkConstants.Estimates` collects the bounds used on the walk sequence.
-* `LocalisationWalkConstants.walkBlock` is the least block size at which the walks fit.
+* `LocalisationWalkConstants.walkBlock` is a block size at which the walks fit.
 
 ## Main statements
 
 * `LocalisationWalkConstants.isWalkStep_of_walkBlock_le`: a sequence with block size at least the
-  walk block is a walk step; `LocalisationWalkConstants.isWalkStep` gives the walk setting at the
-  intermediate scale.
+  walk block is a walk step; `LocalisationWalkConstants.intermediate_size`: the block size `M/L`
+  of a block size of `def:block-size` is at least the walk block.
 * `LocalisationWalkConstants.estimates` derives these bounds from the block size.
 
 ## Implementation notes
@@ -117,9 +117,10 @@ def data (eMc : ℕ) : BlockSizeData where
   Mw := (L ^ W.w : ℕ)
   Mc := (L : ℝ) ^ eMc
 
-/-- **The walk block** `max((20 + 2R_W)L, R_sf) M_w` with `R_W = 200L`: the least block size at
-which the walks fit (Core `def:parameter-operators`(i), `def:unit-walks`).  A sequence whose block
-size is at least the walk block is a walk step (`isWalkStep_of_walkBlock_le`). -/
+/-- **The walk block** `max((20 + 2R_W)L, R_sf) M_w` with `R_W = 200L`: a block size at which the
+walks fit, the Core's lower bound `max{(20 + 2R_W)L, R_1} M_w` of `def:parameter-operators`(i) with
+`R_sf` for `R_1` (`def:unit-walks`).  It is sufficient, not the least such size: a sequence whose
+block size is at least the walk block is a walk step (`isWalkStep_of_walkBlock_le`). -/
 def walkBlock : ℕ := max ((20 + 2 * (200 * L)) * L) W.P.size.R_sf * L ^ W.w
 
 theorem walkBlock_pos : 0 < W.walkBlock := by
@@ -155,13 +156,17 @@ theorem isWalkStep_of_walkBlock_le {S : SeqDom} (hL : S.L = L) (hn : n < S.k)
   refine ⟨hL, hn, hΩ, hR, hb.1, ?_, hb.2.trans (Nat.le_mul_of_pos_left _ (by decide))⟩
   exact_mod_cast Nat.one_le_of_lt (pow_pos hp S.mM)
 
-/-- The sequence with block size `M/L` is a walk step. We only need that its
-separation is at least `27`. -/
-theorem isWalkStep {S : SeqDom} (hL : S.L = L) (hn : n < S.k)
-    (hΩ : S.Ω (n + 2) = ∅) (hR : 27 ≤ S.R)
-    (hb : (W.data eMc).IsBlockSize κ (L ^ (S.mM + 1))) :
-    IsWalkStep L W.w 1 W.P.size.R_sf S n :=
-  W.isWalkStep_of_walkBlock_le hL hn hΩ hR (W.intermediate_size hb)
+/-- **The walk exponent is at most `e - 1`** when `L·M_walk ≤ L^e`: then `M_w = L^w ≤ L^{e-1}`. -/
+theorem w_le_sub_one_of_walkBlock_mul_le {e : ℕ} (hb : W.walkBlock * L ≤ L ^ e) : W.w ≤ e - 1 := by
+  have hL1 : 1 < L := lt_of_lt_of_le (by decide) W.hL
+  have hw : L ^ W.w * L ≤ L ^ e := by
+    refine le_trans (Nat.mul_le_mul_right _ ?_) hb
+    rw [walkBlock]
+    exact Nat.le_mul_of_pos_left _ (lt_of_lt_of_le
+      (show 0 < (20 + 2 * (200 * L)) * L by have := W.hL; positivity) (le_max_left _ _))
+  rw [← pow_succ] at hw
+  have := (Nat.pow_le_pow_iff_right hL1).1 hw
+  omega
 
 /-- Geometric and decay estimates for Core `prop:parameter-field` at the original
 block exponent `m` and parameter `κ₁`. On the walk sequence `T` the separation
