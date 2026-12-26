@@ -48,6 +48,8 @@ small neighbourhood of the trivial field.
   field.
 * `HistoryTests.StepIdentitySetting.mem_fibreReach_univ_iff`: at `Ω_{n+1} = 𝕋` the region is read
   off the block field itself.
+* `HistoryTests.StepIdentitySetting.newDataConstant_lt_a₁v`: the constant `ε'` of the new data lies
+  strictly below `a^v_1`.
 * `CoreTerm.integrand_newStepTerm_univ_eventuallyEq_zero`: off the closure of `𝒲` the new term of
   `(𝕋, ∅, 𝕋)` vanishes near the block field.
 * `CoreTerm.continuousAt_integrand_newStepTerm_univ_of_mem_interior` (`sorry`),
@@ -170,6 +172,21 @@ theorem mem_fibreReach_univ_iff {Ω : ℓ.newRegions hk}
   refine ⟨fun h Vout ↦ h Vout _ ((T.stepNewField_eq_iff_of_univ hΩ).2 rfl), fun h Vout w hw ↦ ?_⟩
   obtain rfl := (T.stepNewField_eq_iff_of_univ hΩ).1 hw
   exact h Vout
+
+include T in
+/-- **The constant of the new data lies strictly below `a^v_1`** (Core, `def:step-setting`(iii):
+`4 B₃ ε₁ ≤ a^v_1`; the proofs of `lem:old-tests`(ii), (iii)): in the setting of `thm:step-identity`
+the constant `ε' = 2 L² (1 + κ_s) ε̂` of the regularity of the new data has `4 B₃ ε' ≤ a^v_1`
+(`MinimiserConstants.IsC₈Choice.four_mul_B₃_mul_newDataConstant_le`), with `B₃ ≥ 1` and
+`a^v_1 > 0`, so `ε' ≤ a^v_1 / 4 < a^v_1`.  This is the margin with which the plaquette tests of the
+cubes are continuous on the set `𝒲` of the step (`MinimiserSetting.continuousAt_test`). -/
+theorem newDataConstant_lt_a₁v : H.newDataConstant T.ε < H.cubeTest.a₁v := by
+  have hP := T.oldTestsParams default
+  have h4 := T.isOldTestsConstants.isC₈Choice.four_mul_B₃_mul_newDataConstant_le
+    T.minimiserSetting.L_eq T.hyp.numbers hP
+  have h0 := hP.newDataConstant_nonneg T.hyp.numbers
+  rw [T.minimiserSetting.a₁v_eq]
+  nlinarith [K.one_le_B₃, K.a₁v_pos]
 
 end HistoryTests.StepIdentitySetting
 
@@ -322,8 +339,10 @@ Besides the continuity of the old integrand on `U` the argument needs:
   `thm:minimiser`): products of `χ̄(f_□/ε_{n+1})`, continuous at a field whose cube data are regular
   with a constant below `a^v_1` (`continuousAt_cubeTest`; in the setting of `thm:minimiser`,
   `MinimiserSetting.continuousAt_test`);
-  that the fields of `𝒲` have such cube data is a bound on the constants of the step, `ε_{n+1}`
-  small against `a^v_1`. -/
+  the fields of `𝒲` have such cube data: at `Ω_{n+1} = 𝕋` the plaquettes of `W` are those of the
+  new data, at most `ε' = 2 L² (1 + κ_s) ε̂`, the cube data are averages of straight extensions of
+  `W` whose plaquettes are trivial or plaquettes of `W`, and `ε' < a^v_1`
+  (`StepIdentitySetting.newDataConstant_lt_a₁v`, from `4 B₃ ε' ≤ a^v_1`). -/
 theorem continuousAt_integrand_newStepTerm_univ_of_mem_interior (hΛ : t.label.NoLargeFields)
     (hF : t.StepFactorHyp c T) {U : Set (GField G (C.cellNum n))}
     (hc : ∀ W ∈ U, ContinuousAt (fun V ↦ t.integrand
@@ -340,6 +359,7 @@ theorem continuousAt_integrand_newStepTerm_univ_of_mem_interior (hΛ : t.label.N
       W := by
   have _ := @HistoryTests.continuousOn_stepField
   have _ := @MinimiserSetting.continuousAt_test
+  have _ := T.newDataConstant_lt_a₁v
   sorry
 
 /-- **In the interior of `𝒲` the factor of a history of the new term is continuous** (Core,
