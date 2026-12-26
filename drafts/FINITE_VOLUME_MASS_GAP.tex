@@ -26,7 +26,7 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-We study the transfer spectrum of the Wilson construction on a spatial three-torus at fixed renormalised coupling. We give an argument for convergence of the ordered energies as the ultraviolet cutoff is removed, simplicity of the vacuum, and a strictly positive first excitation energy. The spectrum is determined by partition functions at periods accumulating at the original time period. To compare nearly degenerate states we exchange two copies of the integral on the simply connected cover. For a quotient group an additional difficulty arises because the spatial magnetic flux can distinguish states which agree on small contractible loops. We compare a small rectangle with a pair of winding circles in two transfer directions. The line and corner factors cancel in this comparison. For native Wilson insertions separated in time we obtain a vacuum functional independent of the cutoff subsequence. Our lower bound for the gap deteriorates with the spatial period.
+We study the transfer spectrum of the Wilson construction on a spatial three-torus at fixed renormalised coupling. We give an argument for convergence of the ordered energies as the ultraviolet cutoff is removed, simplicity of the vacuum, and a strictly positive first excitation energy. The ordered spectrum is determined by partition function ratios on time covers of degrees $L^p$. A single comparison exchanging two copies on the simply connected cover bounds the spacing above each sector minimum. For a quotient group an additional difficulty arises because the spatial magnetic flux can distinguish states which agree on small contractible loops. We compare a small rectangle with a pair of winding circles in two transfer directions. The line and corner factors cancel in this comparison. The periodic traces of separated native Wilson words determine their energy blocks up to a common unitary. A connected correlation on long time covers tests which words see the first excitation. Our lower bound for the gap deteriorates with the spatial period.
 \end{abstract}
 \setcounter{tocdepth}{1}
 {\setlength{\parskip}{0pt}\tableofcontents}
@@ -65,7 +65,7 @@ On each common extraction of the magnetic projections every spatial class surviv
 \end{equ}
 \end{theorem}
 
-The periodic expectation at time length $R$ is a thermal trace. The distinction matters for cutoff independence. Convergence of the energies gives no matrix elements of the Wilson insertions. We recover the vacuum functional by controlling the error of closing a fixed word after an empty interval and comparing cutoffs at that fixed period, as in \theo{thm:vacuum}. The dependence of the mass bound on $R$ is given in \prop{prop:volume}. To study the vacuum we use powers of the transfer over that same period. Every cutoff limit below is taken at fixed power. In particular the number of periods used to distinguish two energies can depend on $R$.
+The periodic expectation at time length $R$ is a thermal trace. The distinction matters for cutoff independence. Convergence of the energies gives no matrix elements of the Wilson insertions. We recover the vacuum functional by controlling the error of closing a fixed word after an empty interval and comparing cutoffs at that fixed period, as in \theo{thm:vacuum}. We then use the same periodic data to identify all finite energy blocks in \prop{prop:blocks} and to test which Wilson words detect $m_R$ in \prop{prop:visibility}. The dependence of the mass bound on $R$ is given in \prop{prop:volume}. To study the vacuum we use powers of the transfer over that same period. Every cutoff limit below is taken at fixed power. In particular the number of periods used to distinguish two energies can depend on $R$.
 
 We give the argument as a proof draft. We use the density estimates of~\cite{C,S,W} and the straight integration and marked estimates of~\cite{I}. Their extensions to rectangular covers, constrained lifted links, and charged paths are part of the argument here. The argument for vacuum correlations also uses the marked comparison on a repeated time period. We give source line numbers in the companion manuscripts to specify the estimates used.
 \subsection{Inputs from the Continuum Construction}\label{sec:inputs}
@@ -107,23 +107,23 @@ Taking $\eta=1/2$ gives $b_{i,K}\leq C/(1+i)^2$, hence relative compactness in $
 \end{equ}
 The same argument works for times tending to $t>0$. In particular $P=\one_{\{0\}}(H_R)$ has finite rank $g_R$, and every bounded energy interval contains finitely many levels.
 
-\subsection{Identifying the Spectrum from Shorter Periods}
+\subsection{Identifying the Spectrum from Time Covers}
 
-It would suffice to know all the moments of the singular values. The geometries in the cutoff comparison give a different family of moments, whose exponents accumulate at an interior point of the domain of holomorphy.
+The time covers needed for the marked comparison in \prop{prop:markedrect} already determine the ordered spectrum. We first restore the constants in the unmarked comparison. We then recover the individual weights using only covers of degrees $1,L,L^2,\ldots$.
 
 \begin{proposition}\label{prop:cutoff}
 The lists $(b_{i,K})_{i\geq 0}$ converge in $\ell^1$ along the full cutoff sequence. Consequently each $E_{i,K}$ has a limit in $[0,\infty]$.
 \end{proposition}
 \begin{proof}
-Fix $b\geq 1$ and put $D=R/L^b$, $p=1-2/L^b$, $Y=(pR,R,R,R)$. Both $Y$ and $C_R$ cover $C_D$ by odd integral repetitions, with degrees $d_Y=p d_{C_R}$ and $d_{C_R}=L^{4b}$. For all large $K$ we have
+Put $D=R/L^b$ with $b\geq0$ integral. Let $r>1/2$ with $rL^b$ an odd integer and $Y=(rR,R,R,R)$. Both $Y$ and $C_R$ cover $C_D$ by odd integral repetitions, with degrees $d_Y=r d_{C_R}$ and $d_{C_R}=L^{4b}$. For all large $K$ we have
 \begin{equ}[eq:moments]
-    \sum_i b_{i,K}^{2p}=\frac{Z_K(Y)}{Z_K(C_R)^p}\;.
+    A_K(r)=\sum_i b_{i,K}^{2r}=\frac{Z_K(Y)}{Z_K(C_R)^r}\;.
 \end{equ}
 In taking the logarithm we must retain the relative normalisation of the two geometries.
 
 For an auxiliary integer $q$ we use the stopping index $j_q$ of~\src{W}{909} and stop after $N=K-j_q$ steps. Write $a_i=uL^{i-K}$, $n_i=D/a_i$, and let $E_{K,q}(X)$ denote the trivial-label constant in the convention of~\src{C}{12847}. By \prop{prop:rectangles} below the successive differences of $\log\widehat Z_{K,q}(X)$, where $\widehat Z_{K,q}(X)=e^{E_{K,q}(X)}Z_K(X)$, are absolutely summable at fixed sufficiently large $q$. We show that
 \begin{equ}[eq:constant]
-    \lim_{q\to \infty}\limsup_{K\to \infty}|E_{K,q}(Y)-pE_{K,q}(C_R)|=0\;.
+    \lim_{q\to \infty}\limsup_{K\to \infty}|E_{K,q}(Y)-rE_{K,q}(C_R)|=0\;.
 \end{equ}
 To do so we restore to $E_{K,q}$ the sum $S_{K,q}$ of the identity values of the two regular families and the uncollected operation terms. The restored constant counts sites and bonds with common coefficients by~\cite[ll.~22558, 22907]{C}, since the trivial history has full domains and its operation has no second-class contribution. The initial constant vanishes, so $E_{K,q}+S_{K,q}$ is exactly proportional to the covering degree.
 
@@ -137,8 +137,34 @@ Every other domain has size at least $c n_i/M$ in the block metric of~\cite{C}, 
 \end{equs}
 Here $n_i=L^{N-i}n_N$ and $n_N=2L^{m_T-b+j_q}$. This proves \eref{eq:constant}. For fixed $q$ the limiting oscillation of the log ratio in \eref{eq:moments} is at most twice the inner upper limit in \eref{eq:constant}. Sending $q$ to infinity gives convergence.
 
-For any two cluster points the sums $\sum_i b_i^{2z}$ over positive entries are holomorphic on $\Re z>1/2$ by normal convergence and agree at every $1-2/L^b$. By the identity theorem they agree throughout that half-plane. On the line $z=1+it$ they are the Fourier transforms of the probability measures $\sum_{i\,:\,b_i>0} b_i^2\delta_{-\log b_i^2}$. The mass at $x$ multiplied by $e^x$ is the multiplicity of $e^{-x/2}$. Fourier uniqueness now gives a single ordered list, and relative compactness gives convergence.
+Take $b=0$ and $r=L^p$ for $p=0,1,\ldots$. The positive limits in \eref{eq:moments} give limits $D_r$ of
+\begin{equ}[eq:coverratio]
+    D_{r,K}=\frac{A_K(r)}{A_K(Lr)^{1/L}}
+    =\frac{Z_K(X_r)}{Z_K(X_{Lr})^{1/L}}
+    =\frac{F_K(rR)}{F_K(LrR)^{1/L}}\;.
+\end{equ}
+Both the cube mass and the vacuum normalisation cancel. For every $J\geq1$,
+\begin{equ}
+    \log F_K(rR)=\sum_{j=0}^{J-1}L^{-j}\log D_{rL^j,K}
+                    +L^{-J}\log F_K(rL^J R)\;.
+\end{equ}
+The last term lies between zero and $L^{-J}\log C_R(R)$ by \lem{lem:trace}. Monotonicity also bounds it by $L^{-J}L\log D_{r,K}/(L-1)$. Taking the cutoff limit in each finite sum and then increasing $J$ proves convergence of $F_K(rR)$.
+
+In any cluster limit write $F(t)=\Tr T(t)$ and $y_i=e^{-RE_i}$, padding by zeros if necessary. The trace tails give $F(rR)=\sum_i y_i^r$. For $r>1$,
+\begin{equ}
+    y_k^r\leq F(rR)-\sum_{i<k}y_i^r\leq y_k^{r-1} F(R)\;.
+\end{equ}
+Taking the $r$-th root and sending $r=L^p$ to infinity recovers $y_k$ after the preceding entries, one copy at a time even for repeated levels. Thus $b_k=\sqrt{y_k/F(R)}$ is independent of the extraction. Relative compactness gives the asserted convergence.
 \end{proof}
+
+The shorter periods provide an alternative uniqueness argument. In \eref{eq:moments} take $r=1-2/L^b$ for all large $b$. The functions $\sum_{i:b_i>0}b_i^{2z}$ are holomorphic for $\Re z>1/2$ by normal convergence and agree there by the identity theorem. At $z=1+it$ they give the Fourier transforms of $\sum_{i:b_i>0}b_i^2\delta_{-\log b_i^2}$. An atom at $x$ has mass equal to $e^{-x}$ times the multiplicity of $e^{-x/2}$.
+
+For later use, if the ground rank is $g_R$ and the first distinct positive energy $m_+$ has multiplicity $d_+$, the first two terms of the heat trace in \eref{eq:coverratio} give
+\begin{equ}[eq:coverlead]
+    D_r=g_R^{1-1/L}\left(1+\frac{d_+}{g_R}e^{-rRm_+}
+             +o(e^{-rRm_+})\right)\;.
+\end{equ}
+Trace summability at $R$ controls the remaining levels. Recovery of higher levels by subtraction uses exact limiting data.
 
 
 \section{Excitations Detected by Wilson Squares}\label{sec:squares}
@@ -532,21 +558,52 @@ The upper limit is along the extraction. By \eref{eq:bracket} and the finite tra
 \begin{equ}
     1\leq F_m(l)\leq d_m(l)\leq |\Gamma|^3 F_m(1)\;.
 \end{equ}
-All exponential factors cancel in \eref{eq:exchange}. Iterating $d_m(l)^2\leq (100/81)d_m(2l)$ gives
-\begin{equ}[eq:sectorbound]
-    F_m(l_0)\leq d_m(l_0)\leq (100/81)^{1-2^{-j}}(|\Gamma|^3 F_m(1))^{2^{-j}}
-    \longrightarrow \frac{100}{81}\;.
+We use \eref{eq:exchange} only at $l=l_0$. For a character $\chi$ of $\Gamma^3$ form the kernel $A_{\chi,K}$ on a half-period of length $R/2$ in vacuum units, with the tile restrictions and class $m$ at both ends. Multiply the integrand by the character of the three half labels of \eref{eq:half}. Use the full face Haar space including the auxiliary labels, with no intervening gauge projection. Set
+\begin{equ}
+    M_{\chi,K}=A_{\chi,K}^* A_{\chi,K},\qquad
+    M_K=\bigoplus_{\chi\in\widehat{\Gamma^3}}M_{\chi,K}\;.
 \end{equ}
-The lowest energy in each class is therefore simple. Every higher energy in that class exceeds it by at least $\log(81/19)/(l_0 R)$, since the remaining weights sum to at most $19/81$. By \eref{eq:restricted} the same lower bound holds for the cutoff lower limit of the first energy difference in the restricted transfer. In particular $g_0=1$.
+Pointwise $|A_{\chi,K}f|\leq A_{1,K}|f|$ with $1$ the trivial character, so $\|M_K\|=\|M_{1,K}\|$. For every fixed positive integer $l$, gluing gives
+\begin{equs}[eq:charpowers]
+    \Tr M_{\chi,K}^l&= F_K(lR)\,\E_{K,X_l}
+        [\mathcal E\,\one_{\{m(0)=m\}}\chi(\tau)]\;,\\
+    \Tr M_K^l&=\frac{J_m(l)}{\|T_K\|^{lR/h_K}},\qquad
+    \Tr M_{1,K}^l\longrightarrow Z_l(m)\;.
+\end{equs}
+Indeed $R/2$ is a multiple of the tile side for late cutoffs. Share the face links and ordering labels at each of the $2l$ joins. The tile tests factor and all the spatial labels agree on accepted fields. Reflection and conjugation in the adjoint give the signed strip sums of $z-c^{[0]}$, which add to $\tau$ by \lem{lem:correction}. Summing the characters gives $|\Gamma|^3\one_{\{\tau=0\}}$, exactly the factor required by \eref{eq:liftcount}. The limit for the trivial character follows from \eref{eq:fluxtrace}, since the rejected probability is $o(1)$ and $F_K(lR)$ stays bounded.
 
-There is also an estimate on temporal fluxes. On one further diagonal extraction let $d_{m,\tau}(l)$ be the simultaneous limits of the expressions inside the upper limit defining $d_m(l)$, with $I_{(m,0)}$ replaced by $I_{(m,\tau)}$. These expressions are bounded by \eref{eq:half} and \eref{eq:bracket}. We use only $d_{m,0}(l)\leq d_m(l)$, since the upper limits need not be attained simultaneously. Their average is $F_m(l)$ by \eref{eq:liftcount}. For a character $\chi$ of $\Gamma^3$ form the half-period kernel $A_{\chi,K}$ in vacuum units with the tile restrictions and class $m$ at both ends. Multiply its integrand by the character of the three half labels used in \eref{eq:half}. Use the full face Haar space including labels, with no gauge projection between the open kernels. The kernel is dominated in modulus by the empty kernel. The adjoint both reflects the half and conjugates the character, so gluing gives
+For positive trace-class $C\ne0$ write $D(C)=(\Tr C)^2/\Tr(C^2)$. Put $C=M_K^{l_0}$ and $C_{\rm triv}=M_{1,K}^{l_0}$. By \eref{eq:charpowers} and \eref{eq:exchange},
+\begin{equ}
+    \limsup_K D(C)\leq a=\frac{100}{81}<2\;.
+\end{equ}
+Keeping just the trivial block can only decrease the ratio once it is below two. Divide the weights by $\|C\|$. Let $S,Q$ be the sum and the sum of squares in $C_{\rm triv}$ and $u,v$ the corresponding sums in the other blocks. The retained block contains a largest weight, so $Q\geq1$. Since all weights are in $[0,1]$, $v\leq u$ and $S+u\leq D(C)<2$ eventually. Hence
+\begin{equ}
+    (S+u)^2Q-S^2(Q+v)\geq uS(2-S)\geq0\;.
+\end{equ}
+Thus $D(C_{\rm triv})\leq D(C)$, and the limits of its first two traces give $Z_{l_0}(m)^2/Z_{2l_0}(m)\leq a$.
+
+Subtract the sector minimum. The weights at $l_0 R$ are $1,x_1,x_2,\ldots$ with $s=\sum_{i\geq1}x_i$. The ratio is at least $1+s$, hence $s<1$. Since $\sum_{i\geq1} x_i^2\leq s^2$, we have
+\begin{equ}
+    \frac{(1+s)^2}{1+s^2}\leq a,\qquad
+    s\leq \theta_*=\frac{a-1}{1+\sqrt{1-(a-1)^2}}
+         =\frac{19}{81+10\sqrt{62}}\;.
+\end{equ}
+The left hand side increases on $[0,1]$, and two weights $1,\theta_*$ attain equality in this scalar bound. Thus the minimum is simple and every higher energy in the class exceeds it by at least $\log(1/\theta_*)/(l_0R)$. By \eref{eq:restricted} this also bounds the cutoff lower limit of the first energy difference in the restricted transfer. In particular $g_0=1$.
+
+For the temporal flux estimate apply the same scalar inequality to $C$ itself with upper bound $a+o(1)$. This gives $\Tr C\leq (1+\theta_*+o(1))\|C\|$. For every fixed integer $j\geq1$ we have $\|C\|^j\leq\Tr C_{\rm triv}^j\to Z_{jl_0}(m)$. Taking $j$-th roots and then increasing $j$ gives $\limsup_K\|C\|\leq e^{-l_0R E_m^{\min}}$ by the sector heat trace. Thus without further exchanges,
+\begin{equ}[eq:sectorbound]
+    1\leq F_m(l_0)\leq d_m(l_0)\leq 1+\theta_*\;.
+\end{equ}
+
+On one further diagonal extraction let $d_{m,\tau}(l)$ be the simultaneous limits in the definition of $d_m(l)$ with $I_{(m,0)}$ replaced by $I_{(m,\tau)}$. The expressions are bounded by \eref{eq:half} and \eref{eq:bracket}. We use only $d_{m,0}(l)\leq d_m(l)$. By \eref{eq:liftcount} and \eref{eq:charpowers},
 \begin{equ}
     C_\chi(l)=\frac{1}{|\Gamma|^3}\sum_\tau\chi(\tau)d_{m,\tau}(l)
-       =\lim_K e^{lR E_m^{\min}}\Tr[(A_{\chi,K}^* A_{\chi,K})^l]\geq 0\;.
+       =\lim_K e^{lR E_m^{\min}}\Tr M_{\chi,K}^l\geq0,\qquad
+    C_1(l)=F_m(l)\;.
 \end{equ}
-At $l_0$ the nontrivial Fourier terms together with $F_m(l_0)-1$ sum to $d_{m,0}(l_0)-1\leq 19/81$. For $l\geq l_0$ monotonicity of Schatten norms bounds each sum of powers by the corresponding sum at $l_0$ raised to $l/l_0$. Fourier inversion gives
+At $l_0$ the nontrivial terms together with $F_m(l_0)-1$ sum to $d_{m,0}(l_0)-1\leq\theta_*$. For $l\geq l_0$ monotonicity of the power norms bounds each nontrivial term by its value at $l_0$ raised to $l/l_0$, first at the cutoff and then in the limit. The same holds for the excited weights in $F_m(l)-1$. Adding these bounds and using Fourier inversion gives
 \begin{equ}
-    |d_{m,\tau}(l)-1|\leq (19/81)^{l/l_0}\;.
+    |d_{m,\tau}(l)-1|\leq \theta_*^{\,l/l_0}\;.
 \end{equ}
 This comparison subtracts the minimum in each class separately. We next compare those minima in common vacuum units.
 
@@ -767,7 +824,33 @@ Combining \eref{eq:R4} and \eref{eq:R6} with \eref{eq:T9} bounds the ordered upp
 
 
 \section{Strict Ordering and the Vacuum}\label{sec:strict}
+\subsection{A Test Using One Flux Marginal}
 
+Fix $l$ and let $q=|\Gamma|>1$. Write $Z(x,y,z)=Z_l(m)$ in any order of the spatial coordinates, $F=\sum_m Z_l(m)$ and $p=Z/F$. For a character $\chi$ of $\Gamma$ put $U_\chi(y,z)=\sum_x\chi(x)Z(x,y,z)$. By \eref{eq:order} the transform of $U_\chi$ in $y$ at fixed $z$ is nonnegative. The same holds in $z$ at $y=0$. Fourier inversion and the triangle inequality give
+\begin{equ}
+    |U_\chi(y,z)|\leq U_\chi(0,z)\leq U_\chi(0,0),\qquad
+    F\Re\E_p\chi(x)\leq q^2 U_\chi(0,0)\;.
+\end{equ}
+The real part of inversion on the first axis gives, with $p_x$ the first marginal,
+\begin{equs}[eq:axis]
+    Z(0,0,0)-Z(h,0,0)
+    &=\frac1q\sum_{\chi\in\widehat\Gamma}(1-\Re\chi(h))U_\chi(0,0)\\
+    &\geq\frac{F}{q^2}\left(p_x(0)-\frac{p_x(h)+p_x(-h)}2\right)\;.
+\end{equs}
+For a nonzero sector put a nonzero entry $h$ first. Then $Z(h,y,z)\leq Z(h,0,0)$ by \eref{eq:order} in the other two coordinates.
+
+Suppose $\mathcal C$ is a set of characters with $\bigcap_{\chi\in\mathcal C}\ker\chi=\{0\}$ and $\Re\E_p\chi(x)\geq c_\chi>0$ in each orientation for $\chi\in\mathcal C$. Keep just these terms in the first line of \eref{eq:axis}, where each summand is nonnegative. Put
+\begin{equ}[eq:separation]
+    \delta=\frac1{q^3}\min_{h\ne0}\sum_{\chi\in\mathcal C}
+                   (1-\Re\chi(h))c_\chi\;.
+\end{equ}
+Then $0<\delta\leq 1/q^2$ by separation, $c_\chi\leq1$ and character orthogonality. We have $Z_l(0)-Z_l(m)\geq\delta F\geq\delta(Z_l(0)+Z_l(m))$, whence
+\begin{equ}[eq:fluxratio]
+    Z_l(m)\leq\frac{1-\delta}{1+\delta}Z_l(0)\qquad(m\ne0)\;.
+\end{equ}
+For cyclic $\Gamma$ one faithful character suffices. With all nontrivial characters and a common lower bound $c$ one has $\delta=c/q^2$.
+
+\subsection{A Bound from One Charged Period}
 \begin{proof}[of \theo{thm:main}]
 By \prop{prop:cutoff} and \prop{prop:squares}, the ordered energies have finite limits and there is a first positive level. By \eref{eq:sectorbound} there is precisely one ground vector up to phase in class zero. When $\Gamma$ is trivial this proves simplicity. Suppose now that $|\Gamma|>1$.
 Fix a sufficiently large $j$ so that $\liminf_K\widehat F\geq 1/2$ for every fixed $l$. Substituting \eref{eq:T5} into \eref{eq:T2} gives
@@ -784,42 +867,25 @@ On any common extraction the expectation in \eref{eq:T12} converges by \eref{eq:
 \begin{equ}
     \frac{\sum_m\chi(m_{12})Z_l(m)}{\sum_m Z_l(m)}\;.
 \end{equ}
-Suppose there is a tie. Since $g_m\leq g_0=1$, $g_m$ is the indicator of the set of classes attaining energy zero. On a nonempty slice at fixed $w$ in \eref{eq:order}, the function $v\mapsto g_{(v,w)}$ is one at zero and has nonnegative Fourier transform. It is a convex combination of characters, hence equals one precisely on the intersection of the kernels of the characters of positive weight. Every nonempty two-coordinate slice is thus a subgroup.
-
-By the symmetries of the spatial cube the three axis subgroups agree up to inversion. Call this subgroup $H$. For any triple in the set, zeroing two coordinates stays in the set by the slice property, so each entry belongs to $H$. Conversely the slice at last coordinate zero contains the first two axes of $H^3$, and hence $H^2$. The same holds with any other coordinate fixed at zero. Each slice at last coordinate $w\in H$ therefore contains both axes and so all of $H^2$. Thus the tied set is $H^3$. If $H$ is nontrivial, there is a character of $\Gamma$ nontrivial on $H$. The preceding trace quotient tends to zero as $l$ increases by character orthogonality on $H$. This contradicts \eref{eq:T12}. We conclude that $g_R=1$ and $E_{1,K}\to E_1>0$.
+Choose the constants $c_\chi$ of \eref{eq:T12} for a separating set, using spatial symmetry for the other orientations. Reversing the orientation preserves the real part. These constants are fixed before the choice of period. With $\delta$ from \eref{eq:separation} take the least integer $n\geq1$ such that $\theta_*^n\leq\delta$. Apply the charged comparison only at $l=nl_0$. In sector zero the excited weights at $l_0R$ sum to at most $\theta_*$ by \eref{eq:sectorbound}. Their $n$-th powers sum to at most $\theta_*^n$. Thus
+\begin{equ}
+    Z_{nl_0}(0)\leq 1+\delta,\qquad
+    Z_{nl_0}(m)\leq 1-\delta\quad(m\ne0)
+\end{equ}
+by \eref{eq:fluxratio}. A further ground state would contribute at least one in another sector. More precisely $e^{-nl_0 R E_m^{\min}}\leq Z_{nl_0}(m)$, and therefore
+\begin{equ}[eq:T13]
+    m_R\geq\frac1{l_0R}
+    \min\left\{\log(1/\theta_*),\frac{-\log(1-\delta)}{n}\right\}>0\;.
+\end{equ}
+For trivial $\Gamma$ only the first term applies. The bound on the full gap uses the exchange comparison in class zero alone. The separate comparisons give the assertions about the spacing within each of the other classes.
 
 Finally $T(t)-P$ has norm $e^{-E_1 t}$ by the spectral theorem. Applying it between the two vectors orthogonal to the vacuum gives the asserted bound on correlations. The map sending a positive-time word to $A\Omega$ identifies its reflected inner product with the Hilbert-space inner product by gluing. The closed span of these vectors reduces the heat operators, so it inherits the lower bound on positive energies. Its lowest visible energy could be larger.
 \end{proof}
 
-\subsection{A Bound from Finitely Many Powers}
-
-Here is a quantitative version that avoids needing a rate of convergence to the ground projection in the other classes. Write $J=|\Gamma|^3>1$, $c=\min_{\chi\ne 1} c_\chi$ and choose $0<\epsilon<\min(1/20,c/(4J))$. We have $Z_{l_0}(0)\leq 100/81$. By \eref{eq:order} this also bounds $Z_{l_0}(m)$ for all $m$. In any sector the second and all later individual weights at that power are at most $50/81$. Thus at $l=n l_0$,
-\begin{equ}
-    0\leq Z_l(m)-e^{-n l_0 R E_m^{\min}}
-    \leq (100/81)(50/81)^{n-1}\;.
-\end{equ}
-Take $n_0$ large enough for the right hand side to be below $\epsilon/2$. Put $\alpha=\epsilon/2$, $\beta=\log(2/\epsilon)$ and choose an integer $B_1>\beta/\alpha$. For $0\leq i<J$ the $J$ disjoint intervals
-\begin{equ}
-    {}[\alpha/n_i,\beta/n_i],\qquad n_i=n_0 B_1^i
-\end{equ}
-cannot all contain one of the at most $J-1$ numbers $l_0R E_m^{\min}$ for $m\ne 0$. At an empty interval take $l=n_i l_0$. The weights $Z_l$ are within $\epsilon$ of the indicator of the set $S$ of classes with $l_0R E_m^{\min}<\alpha/n_i$. This includes zero and is invariant under spatial permutations and reflections.
-
-On a two-coordinate slice $f(u)=Z_l(u,w)$ meeting $S$, \eref{eq:order} gives $1-\epsilon\leq f(0)\leq 1+\epsilon$. Its nonnegative Fourier weights give
-\begin{equ}
-    f(0)-f(u-v)\leq 2(f(0)-f(u))+2(f(0)-f(v))
-\end{equ}
-by the squared triangle inequality on characters. If both arguments are in the selected slice, the right hand side is at most $8\epsilon$, so $f(u-v)>\epsilon$ and the slice is a subgroup. The preceding axis and slice argument gives $S=H^3$. For $H\ne 0$ the character sum in \eref{eq:T12} has modulus at most $J\epsilon$ and denominator at least $1-\epsilon$, impossible. Hence $S=\{0\}$. In particular a common lower bound in the complete transfer, including the class-zero excitation, is
-\begin{equ}[eq:T13]
-    m_R\geq
-    \min\left\{\frac{\log(81/19)}{l_0R},
-    \frac{\alpha}{n_0 B_1^{J-1}l_0 R}\right\}>0\;.
-\end{equ}
-The constants here depend on $R$. We have taken the cutoff limit at each of finitely many powers of one transfer operator, always at the original spatial period.
-
 
 \section{Cutoff Stability and Vacuum Correlations}\label{sec:stability}
 
-We have identified the spectrum in ordered coordinates. A matrix element of an insertion between two energy eigenvectors can still depend on the bases chosen in the eigenspaces. Vacuum expectations of words avoid this ambiguity. We recover them from periodic Wilson functions, with an error uniform in the cutoff.
+We have identified the spectrum in ordered coordinates. A matrix element of an insertion between two energy eigenvectors can still depend on the bases chosen in the eigenspaces. Vacuum expectations of words avoid this ambiguity. We recover them from periodic Wilson functions, with an error uniform in the cutoff. Varying the positive empty times then identifies the bounded insertions jointly up to basis changes on the energy spaces.
 
 \subsection{A Uniform Estimate at Late Cutoffs}
 
@@ -836,29 +902,52 @@ These estimates use the actual first gap, with no projection onto a cluster of s
 
 \subsection{Two Periods and an Interval for the First Gap}
 
-We describe a version of the stability estimate in which the error of an unmarked cutoff comparison enters explicitly. For an odd integer $r>1$ put
+For an odd integer $r>1$ use $A_K(r)$ from \eref{eq:moments} and put
 \begin{equ}
-    A_K(r)=\frac{Z_K(X_r)}{Z_K(C_R)^r},\qquad
     V_K(r)=\left(\frac{A_K(r)^3}{A_K(3r)}\right)^{1/2},\qquad
-    U_K(r)=V_K(r)-1\;.
+    z_K(r)=A_K(3r)^{1/(3r)}\;.
 \end{equ}
-The vacuum normalisation cancels, so $V_K(r)^2=F_K(rR)^3/F_K(3rR)$. Since $1\leq F_K(3rR)\leq F_K(rR)$, $F_K(rR)\leq V_K(r)\leq F_K(rR)^{3/2}$. Choose $C\geq 2$ bounding $F_K(R)$ at late cutoffs, and put $B_R=3\sqrt C(C-1)/2$. The mean value theorem and the first excited weight give
+We suppress $K$ in the next calculation, which also holds for the limiting data. In particular $F$ stands for the corresponding vacuum-normalised heat trace. Write $\Delta=E_1$, $x_i=e^{-rRE_i}$, and $s=\sum_{i>0}x_i$. Vacuum normalisation cancels in $V^2=F(rR)^3/F(3rR)$. Since $x_i^3\leq x_i$, $V\geq 1+s$. If $1<V<2$, then $s<1$ and
+\begin{equ}
+    V^2=\frac{(1+s)^3}{1+\sum_{i>0}x_i^3}
+        \geq\frac{(1+s)^3}{1+s^3}=1+\frac{3s}{1-s+s^2}\;.
+\end{equ}
+The last expression increases on $[0,1]$. For $y=V^2-1$ its inversion gives
+\begin{equ}
+    e^{-rR\Delta}\leq s\leq h(V)
+       =\frac{2y}{3+y+\sqrt{(3-y)(3+3y)}}\leq V-1\;.
+\end{equ}
+A two-state spectrum with weights $1,h(V)$ gives equality in the first two bounds, and $1+h(V)\leq V$ follows by applying $1+s\leq V$ to those weights. Thus the lower endpoint for $\Delta$ is optimal given $V$ alone.
+
+To bound $\Delta$ from above put $p_i=e^{-RE_i}/F(R)$, $p=p_0$. Then $A(r)=\sum_i p_i^r$ and $p\leq z<1$ if at least two states contribute. Bounding $p_i^{r-1}$ for $i>0$ by $p_1^{r-1}$ gives the first inequality in
+\begin{equ}
+    e^{-(r-1)R\Delta}
+       \geq \frac{A(r)-p^r}{p^{r-1}(1-p)}
+       \geq \frac{A(r)-z^r}{z^{r-1}(1-z)}
+       =\frac{V^{2/3}-1}{z^{-1}-1}\;.
+\end{equ}
+For the second, the derivative of $(A(r)-t^r)/(t^{r-1}(1-t))$ is $[A(r)t^{-r}(rt-r+1)-1]/(1-t)^2$. This is nonpositive on $(0,1)$ since $A(r)\leq1$ and $t^r\geq rt-r+1$. Consequently for $1<V<2$,
 \begin{equ}[eq:gapbracket]
-    e^{-rR\Delta_K}\leq U_K(r)\leq B_R e^{-(r-1)R\Delta_K}\;.
+    \frac{-\log h(V)}{rR}\leq\Delta\leq
+    \frac1{(r-1)R}\log\frac{z^{-1}-1}{V^{2/3}-1}\;.
 \end{equ}
-The same bounds hold for the limit with $\Delta_K$ replaced by $m_R$.
+The upper bound holds for every $V>1$. If $V\geq2$ use zero as the lower bound. Exact equality $V=1$ means that only the vacuum contributes.
 
 For clarity we give a modulus for this test. Use the fixed-$q$ comparison of \sect{sec:rectangles} with base $D=R$ and let $a_{k,q}(X)$ bound the absolute difference between successive reduced log masses as there. Write $b_{q}(X)$ for the bound on $|E_{K,q}(X)-d_X E_{K,q}(C_R)|$ from the proof of \prop{prop:cutoff}, uniform in late $K$. The same lifting count applies since the multiplicities $r$ and $3r$ are odd. With $r$ fixed we may take $b_q(X)\leq C_X n_N^4 e^{-c n_N/M}$, where $n_N=R/a_N$. For every later cutoff, including the limit, the change of $\log V_K(r)$ has absolute value at most
 \begin{equ}
     \eta_{K,q}(r)=3b_q(X_r)+b_q(X_{3r})
     +\frac{1}{2}\sum_{k\geq K}\bigl(3a_{k,q}(X_r)+a_{k,q}(X_{3r})\bigr)\;.
 \end{equ}
-Indeed the common cube drops out of $2\log V_K(r)$, and restoring the constants at the two endpoints costs the first two terms. We first make these terms small by choosing $q$, then take $K$ large. Put $U_\pm=e^{\pm\eta_{K,q}(r)}V_K(r)-1$. Whenever $U_->0$, every later first energy difference $\Delta$, including $m_R$, satisfies
+Indeed the common cube drops out of $2\log V_K(r)$, and restoring the constants at the two endpoints costs the first two terms. Likewise the change of $\log z_K(r)$ has absolute value at most
 \begin{equ}
-    \max\left(0,\frac{-\log U_+}{rR}\right)
-        \leq \Delta\leq \frac{\log(B_R/U_-)}{(r-1)R}\;.
+    \xi_{K,q}(r)=\frac{2b_q(X_{3r})}{3r}
+      +\sum_{k\geq K}\left(\frac{a_{k,q}(X_{3r})}{3r}+a_{k,q}(C_R)\right)\;.
 \end{equ}
-For exact limiting data the width tends to zero by \eref{eq:gapbracket}. For any chosen accuracy we can first choose $r$ and then make the comparison error sufficiently small at this fixed $r$. This gives no power law in $K$ uniform in $r$.
+Here we retain the base cube in $\log A_K(3r)$. First choose $q$ for the restoration errors and then increase $K$ at fixed $q$.
+
+Put $V_\pm=e^{\pm\eta_{K,q}(r)}V_K(r)$ and $z_-=e^{-\xi_{K,q}(r)}z_K(r)$. For every later gap, including $m_R$, use $V_+$ in the lower bound of \eref{eq:gapbracket} if $1<V_+<2$, and zero if $V_+\geq2$. Use $V_->1$ and $z_-$ in the upper bound. If only the error on $\log V$ is available, $z^{-1}\leq p^{-1}=F(R)$ permits $C-1$ in place of $z_-^{-1}-1$ for any bound $F_K(R)\leq C$ valid at all late cutoffs. For $V_-\leq1$ this test gives no finite upper bound.
+
+For the exact limiting data, $V-1\sim (3/2)d e^{-rRm_R}$ where $d$ is the multiplicity of $m_R$. Also $h(V)\sim V-1$ and $z\to 1/F(R)<1$. Both endpoints therefore tend to $m_R$ as $r$ grows. For any chosen accuracy we can first choose $r$ and then make the comparison errors sufficiently small at this fixed $r$. This gives no power law in $K$ uniform in $r$.
 
 \subsection{The Vacuum Functional}
 
@@ -896,7 +985,92 @@ For positive $s,t$, spectral calculus gives
 Telescoping the word gives the sum of these bounds multiplied by $M_{\mathcal B}$. A finite net of native times now proves local uniformity and also permits lattice times converging to the specified real times. For spatial insertions we choose the interval widths smaller than the minimum separation on the compact set of times under consideration, as in \sect{sec:squares}. The answer is independent of the extra padding by the cutoff gluing identity and \lem{lem:levels}.
 \end{proof}
 
-There is a corresponding uniqueness statement for the space generated by the vacuum. In two extractions the vacuum pairings of words agree when there is a positive empty interval at every join. Within either limiting representation the heat operators are strongly continuous at zero. We can therefore let auxiliary empty intervals decrease to zero in those limiting pairings. This gives identical Gram matrices for all word vectors. Mapping corresponding vectors to each other induces a unitary between the two closed cyclic spans, intertwining the heat operators and the bounded native insertions. The argument concerns the cyclic representation. It makes no assertion of convergence of cutoff products of coincident sharp insertions or of matrix elements on an orthogonal complement invisible to the vacuum.
+There is a corresponding uniqueness statement for the space generated by the vacuum. In two extractions the vacuum pairings of words agree when there is a positive empty interval at every join. Within either limiting representation the heat operators are strongly continuous at zero. We can therefore let auxiliary empty intervals decrease to zero in those limiting pairings. This gives identical Gram matrices for all word vectors. Mapping corresponding vectors to each other induces a unitary between the two closed cyclic spans, intertwining the heat operators and the bounded native insertions.
+
+\subsection{Energy Blocks from Periodic Wilson Words}
+
+The periodic traces contain information beyond the vacuum pairings. In this subsection we use only the common spectrum with trace-class heat operators, the interval bounds and the common periodic limits of separated words.
+
+\begin{proposition}\label{prop:blocks}
+For two transfer extractions there is a single unitary between the full retained spaces intertwining the Hamiltonians and all bounded native interval insertions.
+\end{proposition}
+\begin{proof}
+Write $P_E$ for the projection onto the full eigenspace at a distinct energy $E$. Fix a word $B=A_1T(t_1)A_2\cdots T(t_{k-1})A_k$ of total width $w$ with positive native gaps, allowing adjoints. For every sufficiently large $\beta=L^pR$, \prop{prop:markedrect} and \eref{eq:word} give a common periodic limit $W_\beta(B)$ satisfying
+\begin{equ}
+    F(\beta) W_\beta(B)
+       =\sum_E e^{-(\beta-w)E}\Tr(P_E B)\;.
+\end{equ}
+Take $\beta$ to infinity to recover the coefficient at zero. Having recovered all coefficients below $E$, subtract their terms, multiply by $e^{(\beta-w)E}$ and take the limit. The coefficient at $E'$ is bounded in modulus by $\operatorname{rank}(P_{E'})\|B\|$, so trace summability at one positive time controls the rescaled tail. This determines $\Tr(P_E B)$ also for complex words.
+
+Now vary one interior gap through positive integer multiples of $R$, keeping the other gaps fixed. In the recovered trace its exponential series has coefficients obtained by replacing that heat operator by $P_\lambda$. Each is bounded by $\operatorname{rank}(P_E)\prod_i\|A_i\|$, including when other gaps have already been replaced by projections. The same successive limits determine
+\begin{equ}[eq:blocktraces]
+    \Tr\bigl(P_{\lambda_0}A_1P_{\lambda_1}A_2
+           \cdots P_{\lambda_{k-1}} A_k P_{\lambda_0}\bigr)
+\end{equ}
+for every list of energies. The closing limit was taken separately for each fixed choice of the interior times. All periodic measurements have strictly positive gaps.
+
+Compress to any finite sum of energy spaces. Traces of all products of the compressed insertions, their adjoints and the named energy projections agree by \eref{eq:blocktraces} and the common multiplicities. Sending each matrix expression to the corresponding expression in the other space is well defined, since $\Tr(X^*X)=0$ detects zero. This gives a trace-preserving isomorphism of finite-dimensional unital $*$-algebras. In each simple matrix summand the trace of a minimal projection counts the copies of the defining representation. Matching the summands and these multiplicities gives an implementing unitary. It respects each named energy projection.
+
+After fixing reference bases, matching each individual block is a closed condition in the compact product $\prod_E U(\operatorname{rank}P_E)$. Any finite list of conditions involves only finitely many energies and can be met by the preceding construction. Compactness gives one simultaneous choice. Equality on all blocks suffices by boundedness of the insertions and density of the finite energy sums.
+\end{proof}
+
+For the countable native family we can align cutoff bases within each cluster of indices with a common limiting energy. On any finite collection of blocks the least mismatch to one reference extraction tends to zero. Otherwise a subsequence bounded away from zero would have a further extraction contradicting \prop{prop:blocks}. A diagonal choice aligns all fixed blocks. In these coordinates, for $s,t>0$,
+\begin{equ}
+    \bigl\|T_K^0(s)A_K T_K^0(t)-T(s)A T(t)\bigr\|_1\longrightarrow0\;.
+\end{equ}
+Indeed, on each fixed cluster the heat matrices converge to scalars even after rotation. The discarded rows and columns are bounded in trace norm by the two heat trace tails times the interval bound. The unitary need not be canonical. The argument leaves open the magnetic labelling of energy spaces and convergence of cutoff products of coincident sharp insertions.
+
+\subsection{Which Wilson Words Detect the First Excitation?}
+
+Let $Q=\one_{\{m_R\}}(H_R)$ and $d=\operatorname{rank}Q$. Fix native Wilson words $A_i$ of widths $w_i$ for $1\leq i\leq k$, with positive native gaps inside each word. Take $r=L^p$, $t=rR$ and $\beta=Lt$. For all sufficiently large $r$ form the periodic means and connected correlations
+\begin{equs}[eq:connectedcover]
+    \mu_i&=\frac{\Tr(A_i T(\beta-w_i))}{F(\beta)}\;,\\
+    C_{ij}(r)&=\frac{\Tr(A_i^*T(t)A_jT(\beta-t-w_i-w_j))}{F(\beta)}
+            -\overline{\mu_i}\mu_j\;.
+\end{equs}
+All the limits at fixed $r$ use \prop{prop:markedrect} with the original divisors. The centring uses the same time length $\beta$ as the two-word trace.
+
+\begin{proposition}\label{prop:visibility}
+The matrix $C(r)$ is positive semidefinite. With $D_r$ from \eref{eq:coverratio},
+\begin{equ}[eq:visibility]
+    \lim_{p\to\infty}\frac{C_{ij}(r)}{D_r-1}
+    =\frac{\langle Q A_i\Omega,Q A_j\Omega\rangle}{d}\;.
+\end{equ}
+\end{proposition}
+\begin{proof}
+Before centring, the matrix is the Hilbert--Schmidt Gram matrix of
+\begin{equ}
+    X_i=F(\beta)^{-1/2} T(t/2)A_i T((\beta-t)/2-w_i)\;.
+\end{equ}
+The empty word gives the unit vector $X_0=T(\beta/2)/\sqrt{F(\beta)}$ with $\langle X_0,X_i\rangle_{\HS}=\mu_i$. Projecting off this vector gives $C(r)$.
+
+By \eref{eq:coverlead} and vacuum simplicity, $D_r-1\sim d e^{-m_Rt}$. For $s\geq R$ we have
+\begin{equ}
+    \|T(s)-P\|_1\leq (F(R)-1)e^{-m_R(s-R)}\;.
+\end{equ}
+As $L\geq3$ and the widths are fixed, replacing the return heat operator by $P$, the means by their vacuum values and $F(\beta)$ by one costs $o(e^{-m_Rt})$. The remaining connected matrix element is $\langle A_i\Omega,(T(t)-P)A_j\Omega\rangle$. Now $e^{m_Rt}(T(t)-P)\to Q$ in operator norm by discreteness of the spectrum.
+\end{proof}
+
+A positive limiting diagonal entry in \eref{eq:visibility} detects the full gap in that word. The rank of the limiting matrix counts the independent directions at the first energy reached by the family. A zero matrix for a finite family leaves open what other Wilson words can see.
+
+With Wilson data alone take $\beta=r^2 R$ in \eref{eq:connectedcover} and keep $t=rR$. The return error then decays faster than every fixed exponential in $t$. The vacuum diagonal is $\sum_{E>0}e^{-tE}\|P_E A_i\Omega\|^2$. Consequently
+\begin{equ}
+    \lim_{p\to\infty}-t^{-1}\log C_{ii}(r)
+       =\inf\{E>0:P_E A_i\Omega\ne0\}\;,
+\end{equ}
+with $-\log0=\inf\varnothing=+\infty$. Taking the infimum over words whose vectors span a dense subspace of the vacuum cyclic space gives its first positive energy.
+
+\paragraph{A Bound from the Original Four-Torus}
+For a native list $X$ strictly inside a half-period with admissible reflected double, put $v_X=W_R(\theta X\,X)-|W_R(X)|^2$, where $\theta$ reflects and conjugates the list. Let $A_X$ denote its half-period operator. Gluing as in \eref{eq:interval} gives the exact cutoff identity
+\begin{equ}
+    \|A_{X,K}-W_{K,1}(X)T_K^0(R/2)\|_{\HS}^2=F_K(R)v_{X,K}\;.
+\end{equ}
+Here $v_{X,K}$ uses the cutoff expectations $W_{K,1}$ in place of $W_R$. Keep the excited rows in the vacuum column and pass first to any finite set of rows, then to all rows. This gives $\|(1-P)A_X\Omega\|^2\leq F(R)v_X$. Hence for two such lists and $t\geq0$, \theo{thm:main} yields
+\begin{equ}
+    |\omega(A_X^*T(t) A_Y)-\overline{\omega(A_X)}\omega(A_Y)|
+       \leq F(R)e^{-m_Rt}\sqrt{v_Xv_Y}\;.
+\end{equ}
+Both variances are periodic measurements on the original four-torus. The vacuum-normalised heat trace $F(R)$ is recovered from the unmarked ratios of \sect{sec:pressure}.
 
 \section{Dependence on the Spatial Period}\label{sec:volume}
 
@@ -945,7 +1119,7 @@ The exponent has cutoff upper limit at most $C s^2$ by the pressure comparison j
 \end{equ}
 The second inequality follows from \eref{eq:T12}, since $N,k,k'$ are comparable to $s$ with $b$ fixed.
 
-The number $J$ of spatial classes depends only on the group. With $\epsilon=\min(1/40,c/(8J))$ in \sect{sec:strict} we can take $n_0\leq C(1+|\log\epsilon|)$ and $B_1\leq C(1+|\log\epsilon|)/\epsilon$, whence $\log(n_0 B_1^{J-1})\leq C(1+s^3)$. Combining \eref{eq:T13} with \eref{eq:volumeexchange} proves \eref{eq:volumegap}.
+For nontrivial $\Gamma$ take all nontrivial characters with $c=\min_{\chi\ne1}c_\chi$ in \sect{sec:strict}. Then $\delta=c/|\Gamma|^2$ and $n\leq 1+\log(1/\delta)/\log(1/\theta_*)$. Hence $\log(n/\delta)\leq C(1+s^3)$. Using $-\log(1-\delta)\geq\delta$ in \eref{eq:T13} and applying \eref{eq:volumeexchange} proves \eref{eq:volumegap}. For trivial $\Gamma$ the exchange bound alone suffices.
 \end{proof}
 
 The lower bound in \eref{eq:volumegap} tends to zero. In the exchange argument the prescribed region includes an entire spatial section. Its Haar cost alone grows with the number of links, even at a fixed terminal mesh. In the charged argument the exponent $N^2/4$ in \eref{eq:T12} grows with the number of intervals needed to go around the torus. Neither estimate gives a positive gap uniform in the spatial period.
