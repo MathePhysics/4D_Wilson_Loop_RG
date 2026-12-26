@@ -1187,6 +1187,7 @@ public import CoreLean.WilsonLoop.Core.LinkRestriction
 public import CoreLean.WilsonLoop.Core.LinkedClasses
 public import CoreLean.WilsonLoop.Core.LocDomainGrid
 public import CoreLean.WilsonLoop.Core.LocalAverages
+public import CoreLean.WilsonLoop.Core.LocalBlockMap
 public import CoreLean.WilsonLoop.Core.LocalDensity
 public import CoreLean.WilsonLoop.Core.LocalDeviationTest
 public import CoreLean.WilsonLoop.Core.LocalFactor
@@ -2059,6 +2060,7 @@ public import CoreLean.WilsonLoop.Core.UnitLatticeHolomorphy
 public import CoreLean.WilsonLoop.Core.UnitLatticeKernel
 public import CoreLean.WilsonLoop.Core.UnitLatticePairBound
 public import CoreLean.WilsonLoop.Core.UnitLinearisingSecondOrder
+public import CoreLean.WilsonLoop.Core.UnitLocalOperators
 public import CoreLean.WilsonLoop.Core.UnitMapsAnalytic
 public import CoreLean.WilsonLoop.Core.UnitMapsCovariance
 public import CoreLean.WilsonLoop.Core.UnitMapsLatticeSymm
@@ -2068,6 +2070,8 @@ public import CoreLean.WilsonLoop.Core.UnitProjectionTransfer
 public import CoreLean.WilsonLoop.Core.UnitQcLieContinuity
 public import CoreLean.WilsonLoop.Core.UnitRealFormContinuity
 public import CoreLean.WilsonLoop.Core.UnitSecondOrder
+public import CoreLean.WilsonLoop.Core.UnitSecondOrderLocalMap
+public import CoreLean.WilsonLoop.Core.UnitSecondOrderOne
 public import CoreLean.WilsonLoop.Core.UnitTransportGauge
 public import CoreLean.WilsonLoop.Core.UnitTransportTransfer
 public import CoreLean.WilsonLoop.Core.VacuumActivityBound
