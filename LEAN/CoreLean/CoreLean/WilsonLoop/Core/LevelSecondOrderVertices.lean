@@ -16,7 +16,7 @@ which the pair is read bond by bond by a linear map, for instance in `w` alone a
 ## Main statements
 
 * `ZeroCouplingSetting.analyticAt_levelSecondOrderFamily`.
-* `ZeroCouplingSetting.exists_isBlochVertexFamilyAlong_levelSecondOrderFamily`.
+* `ZeroCouplingSetting.exists_isBlochFibreFamilyAlong_levelSecondOrderFamily`.
 
 ## References
 
@@ -75,14 +75,14 @@ theorem levelSecondOrderFamily_zero (n m j : ℕ) (hj : j ≤ n) :
 `def:landau-operators`(iii), Supplement `S-sec:symbols`, `S-eq:vertex-symbols`): in a field `b` on
 the fine bonds from which the pair `(z, w)` is read bond by bond by a linear map `φ`, the operators
 `S(e^{iz}, w)` are a Bloch vertex family. -/
-theorem exists_isBlochVertexFamilyAlong_levelSecondOrderFamily (n j : ℕ) (hj : j ≤ n)
+theorem exists_isBlochFibreFamilyAlong_levelSecondOrderFamily (n j : ℕ) (hj : j ≤ n)
     {E E' : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
     [AddCommGroup E'] [Module ℂ E'] [FiniteDimensional ℂ E'] (eE : RealForm E E')
     (φ : E →L[ℝ] LieSpace G.lieInput_of_compactSpace × LieSpace G.lieInput_of_compactSpace) :
     ∃ s : BlochVertexSymbols (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - 0)))) E'
         (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - 0)))) 𝔤ᶜ
         (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - 0)))) 𝔤ᶜ,
-      IsBlochVertexFamilyAlong atTop (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
+      IsBlochFibreFamilyAlong atTop (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
         (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
         (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
         (fun m ↦ RealForm.piLp (fun _ : Fin 4 × Site (P.levelSize n m 0) ↦ LieSpace.realForm h𝔤) 2)
@@ -93,7 +93,7 @@ theorem exists_isBlochVertexFamilyAlong_levelSecondOrderFamily (n j : ℕ) (hj :
         (fun m ↦ P.levelBondRep n m (.id _) 0) (fun m ↦ P.levelBondRep n m (.id _) 0)
         (fun m _ b ↦ P.levelSecondOrderFamily n m j hj (φ ∘ b)) s := by
   have hl := P.isLevelLocalBilinear_levelSecondOrderAt n j hj
-  obtain ⟨s, hs⟩ := hl.exists_isBlochVertexFamilyAlong
+  obtain ⟨s, hs⟩ := hl.exists_isBlochFibreFamilyAlong
     (Nat.zero_le _) (fun m ↦ P.analyticAt_levelSecondOrderAt_expField n m j hj) eE φ
   simp only [levelSecondOrderFamily_eq]
   exact ⟨s, hs⟩

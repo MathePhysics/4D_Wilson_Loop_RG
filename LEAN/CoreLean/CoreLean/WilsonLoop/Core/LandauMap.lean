@@ -43,7 +43,7 @@ symbols of `D²F₁(0)` and `D²F₂(0)` (`exists_hasBlochSymbol₂Along_chainCo
 the product of the projection `Π(X)`, whose vertices have fibre symbols
 (`exists_hasBlochVertexFibresAlong_starProjection_ker_chainAverageAt`), and of the bond-local
 current `J`, `J(0) = 0`: its symbol is given by the rule for such products
-(`HasBlochSymbol₂Along.clm_apply`).
+(`HasBlochSymbol₂On.clm_apply`).
 
 ## Main definitions
 
@@ -279,7 +279,7 @@ all the tori (`exists_isStencilOf_chainConstraintMap`: at `1` the relative avera
 bond of the top layer is `a_c⁻¹` times the `(n + 1)`-fold composite of the relative averages of one
 step); the charts of the tower are affine over the charts of the bonds of the levels
 (`towerBondChart_isAffineIntOver`), and the second derivatives of maps with one regular stencil
-have its bilinear symbol (`exists_hasBlochSymbol₂Along_of_isStencilOf`, from the
+have its bilinear symbol (`exists_hasBlochFibreSymbol₂Along_of_isStencilOf`, from the
 values of the second derivatives at the Bloch waves on the large tori,
 `eventually_blochRestrict_complexFDeriv₂_eq_bondMapSymbol₂`). -/
 theorem exists_hasBlochSymbol₂Along_chainConstraintMap (n : ℕ) :
@@ -292,7 +292,10 @@ theorem exists_hasBlochSymbol₂Along_chainConstraintMap (n : ℕ) :
         (fun m ↦ complexFDeriv₂ (fieldForm (Fin 4 × Site (P.levelSize n m 0)))
           (cellForm (Fin 4 × Site (P.levelSize n m (n + 1)))) (P.chainConstraintMap n m)) f₁ := by
   obtain ⟨σ, hσ, hF⟩ := P.exists_isStencilOf_chainConstraintMap n
-  exact P.exists_hasBlochSymbol₂Along_of_isStencilOf n (n + 1) le_rfl (hσ.of_le le_top) hF _ _
+  obtain ⟨f₁, hf₁⟩ := P.exists_hasBlochFibreSymbol₂Along_of_isStencilOf n (n + 1) le_rfl
+    (hσ.of_le le_top) hF
+    (LieSpace.realForm G.lieInput_of_compactSpace) (LieSpace.realForm G.lieInput_of_compactSpace)
+  exact ⟨f₁, hf₁.hasBlochSymbol₂Along⟩
 
 open scoped LinearMap.ModuleTopology in
 /-- **The second derivative of the criticality map has a bilinear symbol at the Bloch waves**
@@ -303,14 +306,14 @@ the values on the cells of `D²F₂(0)~[ψ_{-q}u, ψ_q u']` have the symbol `f�
 
 `F₂(X) = Π(X)J(X)` is the product of the projection `Π(X)` onto the kernel of the average of the
 tower and of the current `J`, `J(0) = 0`, so the rule for products applies
-(`HasBlochSymbol₂Along.clm_apply`), with
+(`HasBlochSymbol₂On.clm_apply`), with
 
 * the fibre at the trivial character of `Π(0) = 1 - Qᵀ(QQᵀ)⁻¹Q`
   (`exists_hasFibreSymbol_chainAverageKerProjOne`);
 * the fibre symbols of the vertices of `Π(X)`, read at the plane wave of `q` for the Bloch wave of
   `-q` (`exists_hasBlochVertexFibresAlong_starProjection_ker_chainAverageAt`);
 * the symbol of `DJ(0) = 𝐇(1)` (`exists_hasLimitKernel_levelHessian_one`) and the bilinear symbol of
-  `D²J(0)`, the current being bond-local (`exists_hasBlochSymbol₂Along_chainCurrentAt`). -/
+  `D²J(0)`, the current being bond-local (`exists_hasBlochFibreSymbol₂Along_chainCurrentAt`). -/
 theorem exists_hasBlochSymbol₂Along_chainCriticalityMap (n : ℕ) :
     ∃ f₂ : EuclideanSpace ℝ (Fin 4) →
         (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - 0))) → 𝔤ᶜ) →ₗ[ℂ]
@@ -320,7 +323,7 @@ theorem exists_hasBlochSymbol₂Along_chainCriticalityMap (n : ℕ) :
         (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
         (fun m ↦ complexFDeriv₂ (fieldForm (Fin 4 × Site (P.levelSize n m 0)))
           (cellForm (Fin 4 × Site (P.levelSize n m 0))) (P.chainCriticalityMap n m)) f₂ := by
-  obtain ⟨j₂, hj₂⟩ := P.exists_hasBlochSymbol₂Along_chainCurrentAt n
+  obtain ⟨j₂, hj₂⟩ := P.exists_hasBlochFibreSymbol₂Along_chainCurrentAt n
   obtain ⟨e, he, -⟩ := P.exists_hasFibreSymbol_chainAverageKerProjOne n
   obtain ⟨_, g₁', _, _, hg⟩ :=
     P.exists_hasBlochVertexFibresAlong_starProjection_ker_chainAverageAt n
@@ -330,7 +333,7 @@ theorem exists_hasBlochSymbol₂Along_chainCriticalityMap (n : ℕ) :
   have hj₁ := hh.isTorusSymbolAlong_external
     (fun ℓ hℓ p ↦ kernelSymbol_add_of_mem_cubicLattice S κ p hℓ)
     (continuous_kernelSymbol S κ).continuousOn
-  refine ⟨_, HasBlochSymbol₂Along.clm_apply (a₀ := e 0) (t := fun p ↦ g₁' p p)
+  refine ⟨_, HasBlochSymbol₂On.clm_apply (a₀ := e 0) (t := fun p ↦ g₁' p p)
     (A := fun m X ↦ (LinearMap.ker (P.chainAverageAt n m X)).starProjection)
     (J := fun m ↦ P.chainCurrentAt n m) (ζ := fun m ↦ P.towerFieldRep n m 0)
     (ρ := fun m ↦ P.levelBondRep n m (.id _) 0)
@@ -343,7 +346,7 @@ theorem exists_hasBlochSymbol₂Along_chainCriticalityMap (n : ℕ) :
     (.of_forall fun m ↦ P.chainCurrentAt_zero n m)
     (.of_forall fun m ↦ P.isEquivariantNear_chainCurrentAt 0) ?_
     (fun u ↦ IsTorusFibreSymbolAlong.isTorusSymbolAlong_diag (hg.vertex' u))
-    (hj₁.congr (fun m _ q ↦ ?_) fun _ _ ↦ rfl) hj₂⟩
+    (hj₁.congr (fun m _ q ↦ ?_) fun _ _ ↦ rfl) hj₂.hasBlochSymbol₂Along⟩
   · simpa only [starProjection_ker_chainAverageAt_zero] using he.eventually_blochFibre_zero
   · rw [(P.hasFDerivAt_chainCurrentAt n m).fderiv, LinearMap.coe_toContinuousLinearMap,
       ← RealForm.piLp_extendHom]
@@ -359,7 +362,7 @@ values `u`, `u'` have the symbol `f(p)[u, u']` (`HasBlochSymbol₂Along`).
 `exists_hasBlochSymbol₂Along_chainCriticalityMap`) and commute with the translations of the top
 lattice, `F₁` and `F₂` being equivariant (`isEquivariantNear_chainConstraintMap`,
 `isEquivariantNear_chainCriticalityMap`, `isIntertwiningMap_complexFDeriv₂`).  So the transposes
-act through their fibres at the trivial character (`HasBlochSymbol₂Along.compr₂`), the adjoints
+act through their fibres at the trivial character (`HasBlochSymbol₂On.compr₂`), the adjoints
 `q(0)^*`, `e₂(0)^*` of the symbols of `E₁` and `E₂` (`HasFibreSymbol.adjoint`), and
 `f(p) = q(0)^* f₁(p) + e₂(0)^* f₂(p)`. -/
 theorem exists_hasBlochSymbol₂Along_chainLandauMap (n : ℕ) :

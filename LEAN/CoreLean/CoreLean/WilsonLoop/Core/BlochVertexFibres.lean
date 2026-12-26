@@ -97,15 +97,12 @@ variable {l c c' cz e e' ez} {G : ∀ a, Site (K a) → Z a → V a →L[ℝ] W 
     (Dz → Z') →ₗ[ℂ] (Dz → Z') →ₗ[ℂ] (D → V') →ₗ[ℂ] (D' → W')}
 
 /-- **Fibre symbols of the vertices are symbols of the vertices**
-(`IsTorusFibreSymbolAlong.isTorusSymbolAlong`), with the singular points of
+(`HasBlochVertexSymbolsOn.mono`), with the singular points of
 `HasBlochVertexSymbolsAlong`. -/
 theorem toHasBlochVertexSymbolsAlong
     (h : HasBlochVertexFibresAlong l c c' cz e e' ez G g₁ g₁' g₁₀ g₂) :
-    HasBlochVertexSymbolsAlong l c c' cz e e' ez G g₁ g₁' g₁₀ g₂ where
-  vertex u := IsTorusFibreSymbolAlong.isTorusSymbolAlong (h.vertex u) _
-  vertex' u := IsTorusFibreSymbolAlong.isTorusSymbolAlong (h.vertex' u) _
-  vertex₀ u := IsTorusFibreSymbolAlong.isTorusSymbolAlong (h.vertex₀ u) _
-  vertex₂ u u' := IsTorusFibreSymbolAlong.isTorusSymbolAlong (h.vertex₂ u u') _
+    HasBlochVertexSymbolsAlong l c c' cz e e' ez G g₁ g₁' g₁₀ g₂ :=
+  h.mono (fun _ ↦ Set.subset_univ _) fun _ _ _ _ ↦ trivial
 
 end HasBlochVertexFibresAlong
 

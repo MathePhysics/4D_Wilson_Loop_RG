@@ -36,11 +36,15 @@ decimated stencil (`exists_hasFibreSymbol_of_apply_eq_formula`).
 
 ## Main definitions
 
-* `ZeroCouplingSetting.levelGaugeFixingMapOne`: the gauge-fixing map of the level `j` at `U = 1`.
+* `ZeroCouplingSetting.levelGaugeFixingMapAt`: the gauge-fixing map of the level `j` at the average
+  of a fine configuration.
+* `ZeroCouplingSetting.levelGaugeFixingMapOne`: the same at `U = 1`.
 
 ## Main statements
 
-* `ZeroCouplingSetting.levelReFormOperatorAt_unitFormGauge_one`: `M_gauge(1) = Aᵀ A` on the level.
+* `ZeroCouplingSetting.levelReFormOperatorAt_unitFormGauge`: `M_gauge(V) = A(V)ᵀ A(V)` on the level
+  where the transports of the average preserve `𝔤`;
+  `ZeroCouplingSetting.levelReFormOperatorAt_unitFormGauge_one`: at `V = 1`.
 * `ZeroCouplingSetting.isIntertwiningMap_levelGaugeFixingMapOne`: `A` commutes with the
   translations of `T^{(n+1)}`.
 * `ZeroCouplingSetting.extendHom_levelGaugeFixingMapOne_apply`: `A(1)` at `(x, y)` is one formula
@@ -106,6 +110,20 @@ def levelGaugePairEquiv (n m j : ℕ) (hj : j ≤ n) :
     (Equiv.prodComm _ _).trans <| (Equiv.refl _).prodCongr <|
       Site.castEquiv (Scales.cellNum_eq_nn (P.le_chainScales_k m (Nat.succ_le_succ hj)))
 
+/-- **The gauge-fixing map of the level `j` at a fine configuration `V`** (Core `def:unit-form`(i),
+`eq:unit-gauge-fixing`): the gauge-fixing map `A` of the unit lattice of the step `j + 1`
+(`unitGaugeFixingMap`) at the average `M^j(V)` of the data of the step, on all the sites of
+`T^{(j+1)}`, its values read on the pairs `(x, y)` of a non-central point of a block and a site of
+the level `j + 1` of the tower (`levelGaugePairEquiv`). -/
+def levelGaugeFixingMapAt (n m j : ℕ) (hj : j ≤ n) (V : Config N (P.levelSize n m 0)) :
+    LieSpace.L2 G.lieInput_of_compactSpace (Fin 4 × Site (P.levelFineSize n m j)) →ₗ[ℝ]
+      LieSpace.L2 G.lieInput_of_compactSpace
+        (↥(blockPtsNonCentre L) × Site (P.levelSize n m (j + 1))) :=
+  (LinearIsometryEquiv.piLpCongrLeft 2 ℝ _
+      (P.levelGaugePairEquiv n m j hj)).toLinearEquiv.toLinearMap ∘ₗ
+    unitGaugeFixingMap G.lieInput_of_compactSpace (P.chainScales n m).L
+      (P.levelUnitDataAt n m j hj V).config Finset.univ
+
 /-- **The gauge-fixing map of the level `j` at `U = 1`** (Core `def:unit-form`(i),
 `eq:unit-gauge-fixing`): the gauge-fixing map `A` of the unit lattice of the step `j + 1` at the
 trivial configuration, on all the sites of `T^{(j+1)}` (`unitGaugeFixingMap`), its values read on
@@ -130,22 +148,41 @@ theorem ofLp_levelGaugeFixingMapOne_apply (n m j : ℕ) (hj : j ≤ n)
         (x : blockPts L) (LieSpace.valForm1L2 G.lieInput_of_compactSpace _ f)) :=
   rfl
 
+/-- At the trivial configuration the average is trivial (`config_levelUnitData_one`). -/
+theorem levelGaugeFixingMapAt_one (n m j : ℕ) (hj : j ≤ n) :
+    P.levelGaugeFixingMapAt n m j hj 1 = P.levelGaugeFixingMapOne n m j hj := by
+  rw [levelGaugeFixingMapAt, levelUnitDataAt, Config.cast_one, P.config_levelUnitData_one n m j hj]
+  rfl
+
+/-- **`M_gauge(V) = A(V)ᵀ A(V)`** (Core `eq:unit-gauge-fixing`) where the transports of the average
+`M^j(V)` preserve `𝔤`: the operator of the real part of the gauge-fixing term of the form of the
+level `j` is the Gram operator of the gauge-fixing map of the level
+(`reFormL2Operator_unitGaugeForm`).  The sites of `𝐆^{(2)}` are all the sites
+(`gaugeSites_torusUnitData`), and the relabelling of the pairs is an isometry. -/
+theorem levelReFormOperatorAt_unitFormGauge (n m j : ℕ) (hj : j ≤ n)
+    {V : Config N (P.levelSize n m 0)}
+    (hV : UnitTransportsPreserveLie G (P.chainScales n m).L (P.levelUnitDataAt n m j hj V).config
+      Finset.univ) :
+    P.levelReFormOperatorAt unitFormGauge n m j hj V =
+      (P.levelGaugeFixingMapAt n m j hj V).adjoint ∘ₗ P.levelGaugeFixingMapAt n m j hj V := by
+  have hs : (P.levelUnitDataAt n m j hj V).gaugeSites = Finset.univ :=
+    gaugeSites_torusUnitData ..
+  rw [levelReFormOperatorAt_def, unitFormGauge, hs, reFormL2Operator_unitGaugeForm _ hV,
+    levelGaugeFixingMapAt]
+  exact (LinearIsometryEquiv.adjoint_comp_self_comp _ _).symm
+
 /-- **`M_gauge(1) = Aᵀ A`** (Core `eq:unit-gauge-fixing` at `U = 1`): the operator of the real part
 of the gauge-fixing term of the form of the level `j` at the trivial configuration is the Gram
-operator of the gauge-fixing map of the level (`reFormL2Operator_unitGaugeForm`): the configuration
-of the data is `1` (`config_levelUnitData_one`), whose transports preserve `𝔤`
-(`unitTransportsPreserveLie_oneC`), and the sites of `𝐆^{(2)}` are all the sites
-(`gaugeSites_torusUnitData`); the relabelling of the pairs is an isometry. -/
+operator of the gauge-fixing map of the level (`levelReFormOperatorAt_unitFormGauge`): the
+configuration of the data is `1` (`config_levelUnitData_one`), whose transports preserve `𝔤`
+(`unitTransportsPreserveLie_oneC`). -/
 theorem levelReFormOperatorAt_unitFormGauge_one (n m j : ℕ) (hj : j ≤ n) :
     P.levelReFormOperatorAt unitFormGauge n m j hj 1 =
       (P.levelGaugeFixingMapOne n m j hj).adjoint ∘ₗ P.levelGaugeFixingMapOne n m j hj := by
-  have hs : (P.levelUnitData n m j hj 1).gaugeSites = Finset.univ := gaugeSites_torusUnitData ..
-  rw [levelReFormOperatorAt_def, levelUnitDataAt, Config.cast_one, unitFormGauge,
-    P.config_levelUnitData_one n m j hj, hs,
-    reFormL2Operator_unitGaugeForm (V := 1) _
-      (unitTransportsPreserveLie_oneC G.lieInput_of_compactSpace),
-    levelGaugeFixingMapOne]
-  exact (LinearIsometryEquiv.adjoint_comp_self_comp _ _).symm
+  rw [← levelGaugeFixingMapAt_one]
+  refine P.levelReFormOperatorAt_unitFormGauge n m j hj ?_
+  rw [levelUnitDataAt, Config.cast_one, P.config_levelUnitData_one n m j hj]
+  exact unitTransportsPreserveLie_oneC G.lieInput_of_compactSpace
 
 attribute [local instance] AddAction.prodSnd in
 /-- **The gauge-fixing map of the level at `U = 1` commutes with the translations of the top

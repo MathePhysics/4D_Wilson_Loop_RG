@@ -103,10 +103,13 @@ theorem exists_hasBlochVertexSymbolsAlong_lieFormProj :
   obtain ⟨m', hc, hf⟩ := ((hK.eventually_gt_atTop (2 * (R + L ^ (n + 1 - j)))).and
     (hN.eventually_gt_atTop (2 * GridMaps.radL ((L - 1) / 2) j R))).exists
   have hS := P.isDecimatedBondLocalStencil_lieFormProj hj le_rfl hc hf
-  exact ⟨_, _, _, _, P.hasStencilBlochVertexSymbolsAlong_of_reference
+  exact ⟨_, _, _, _, (P.hasStencilBlochVertexSymbolsAlong_of_reference
+    (Nat.zero_le _) (LieSpace.realForm G.lieInput_of_compactSpace)
     (fun m ↦ bareMapFamily G.lieInput_of_compactSpace fun U ↦
       lieFormProj G.lieInput_of_compactSpace (P.levelUnitDataAt n m j hj U).proj
         (P.levelSets n m j hj).starBonds) (.of_forall hS)
-    (P.analyticAt_bareMapFamily_lieFormProj n m' j hj _).contDiffAt _ _⟩
+    (contDiffAt_referenceStencilCoeff _ _
+      (P.analyticAt_bareMapFamily_lieFormProj n m' j hj _).contDiffAt) _
+        _).hasBlochVertexSymbolsAlong⟩
 
 end CoreLean.WilsonLoop.ZeroCouplingSetting

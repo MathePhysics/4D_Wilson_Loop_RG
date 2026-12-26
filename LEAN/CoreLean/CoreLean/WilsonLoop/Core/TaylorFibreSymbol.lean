@@ -25,7 +25,7 @@ Bloch wave of `ψ_q` with the values `e_ν ⊗ X` on the one-point cell of the t
 (`star_planeWaveField`).  So the symbol of the fibres of `T` gives the symbols `φ₁`, `φ₁'` of the
 values on the cell of the coefficients of first order
 (`HasTaylorCellSymbols₁Along.of_isTorusSymbolAlong_blochFibre`), read at `p` and `-p`
-(`IsTorusSymbolAlong.comp_neg`).
+(`IsTorusSymbolOn.comp_neg`).
 
 ## Main definitions
 
@@ -35,10 +35,10 @@ values on the cell of the coefficients of first order
 
 ## Main statements
 
-* `torusMomentum_neg_add_mem_cubicLattice`, `IsTorusSymbolAlong.comp_neg`: the momentum of `-q` is
+* `torusMomentum_neg_add_mem_cubicLattice`, `IsTorusSymbolOn.comp_neg`: the momentum of `-q` is
   `-p_q` modulo `2πℤ^ι`, so symbols read at the opposite labels are read at the opposite momenta.
-* `HasFibreSymbol.isTorusSymbolAlong_external`: a fibre symbol, periodic and continuous off
-  `p ≡ 0`, is a symbol in the external momentum.
+* `HasFibreSymbol.isTorusSymbolOn_external`, `HasFibreSymbol.isTorusSymbolAlong_external`: a
+  periodic fibre symbol, continuous on the reading, is a symbol in the external momentum.
 * `IsTorusSymbolAlong.blochFibre_of_comp_eq`,
   `HasFibreSymbol.isTorusSymbolAlong_blochFibre_of_comp_eq`: **the symbol of the solution of a
   fibre equation**.
@@ -68,42 +68,62 @@ theorem torusMomentum_neg_add_mem_cubicLattice {ι : Type*} {N : ℕ} [NeZero N]
     torusMomentum (-q) + torusMomentum q ∈ EuclideanSpace.cubicLattice ι π := by
   simpa [sub_eq_add_neg] using torusMomentum_add_zsmul_sub_mem_cubicLattice 0 q (-1)
 
-namespace IsTorusSymbolAlong
+/-- **A reading of the symbols which is stable under `(p', p) ↦ (-p', -p)`**: the regular set `R` of
+the momenta and the condition `L` on the labels.  Both readings of the symbols are: off the singular
+points of any shifts (`isNegReading_torusSymbolRegularSet`), and everywhere
+(`isNegReading_univ`). -/
+class IsNegReading {ι α : Type*} (K : α → ℕ) (R : Set (EuclideanSpace ℝ ι × EuclideanSpace ℝ ι))
+    (L : ∀ a, (ι → ZMod (K a)) → (ι → ZMod (K a)) → Prop) : Prop where
+  /-- The regular set is stable. -/
+  regular : ∀ x ∈ R, (-x.1, -x.2) ∈ R
+  /-- The condition on the labels is stable. -/
+  labels : ∀ a q' q, L a q' q → L a (-q') (-q)
 
-variable {ι : Type*} [Fintype ι] {α : Type*} {l : Filter α} {K : α → ℕ} [∀ a, NeZero (K a)]
-  {S : Finset ℤ} {E : Type*} [TopologicalSpace E]
-  {g : ∀ a, (ι → ZMod (K a)) → (ι → ZMod (K a)) → E}
-  {M : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι → E}
+instance isNegReading_univ {ι α : Type*} (K : α → ℕ) :
+    IsNegReading K (Set.univ : Set (EuclideanSpace ℝ ι × EuclideanSpace ℝ ι)) fun _ _ _ ↦ True :=
+  ⟨fun _ _ ↦ trivial, fun _ _ _ _ ↦ trivial⟩
 
-/-- **A symbol read at the opposite labels is read at the opposite momenta**: if `M` is a symbol of
-`g`, then `M(-p', -p)` is a symbol of `g_a(-q', -q)`, with the same singular points, the momentum
-of `-q` being `-p_q` modulo `2πℤ^ι` (`torusMomentum_neg_add_mem_cubicLattice`). -/
-theorem comp_neg (h : IsTorusSymbolAlong l K S g M) :
-    IsTorusSymbolAlong l K S (fun a q' q ↦ g a (-q') (-q)) fun p' p ↦ M (-p') (-p) where
-  periodic_left ℓ hℓ p' p := by
-    rw [neg_add, h.periodic_left _ (neg_mem hℓ)]
-  periodic_right ℓ hℓ p' p := by
-    rw [neg_add, h.periodic_right _ (neg_mem hℓ)]
-  continuousOn := by
-    refine h.continuousOn.comp (f := fun x : EuclideanSpace ℝ ι × EuclideanSpace ℝ ι ↦
-      (-x.1, -x.2)) (continuous_fst.neg.prodMk continuous_snd.neg).continuousOn
-      fun x hx ↦ ⟨?_, fun k hk ↦ ?_⟩
+instance isNegReading_torusSymbolRegularSet {ι α : Type*} [Fintype ι] (K : α → ℕ) (S : Finset ℤ) :
+    IsNegReading K (torusSymbolRegularSet S : Set (EuclideanSpace ℝ ι × EuclideanSpace ℝ ι))
+      (TorusSymbolRegularLabels K) where
+  regular x hx := by
+    refine ⟨?_, fun k hk ↦ ?_⟩
     · change 0 < momentumDist (-x.2)
       rw [momentumDist_neg]
       exact hx.1
     · change 0 < momentumDist (-x.1 + k • -x.2)
       rw [smul_neg, ← neg_add, momentumDist_neg]
       exact hx.2 k hk
+  labels _ q' q h := by
+    refine ⟨neg_ne_zero.2 h.1, ?_⟩
+    rw [AddSubgroup.zmultiples_neg, neg_mem_iff]
+    exact h.2
+
+/-- **A symbol read at the opposite labels is read at the opposite momenta**: if `M` is a symbol of
+`g`, then `M(-p', -p)` is a symbol of `g_a(-q', -q)` on the same reading, the momentum of `-q` being
+`-p_q` modulo `2πℤ^ι` (`torusMomentum_neg_add_mem_cubicLattice`). -/
+theorem IsTorusSymbolOn.comp_neg {ι : Type*} [Finite ι] {α : Type*} {l : Filter α} {K : α → ℕ}
+    [∀ a, NeZero (K a)] {E : Type*} [TopologicalSpace E]
+    {R : Set (EuclideanSpace ℝ ι × EuclideanSpace ℝ ι)}
+    {L : ∀ a, (ι → ZMod (K a)) → (ι → ZMod (K a)) → Prop} [hR : IsNegReading K R L]
+    {g : ∀ a, (ι → ZMod (K a)) → (ι → ZMod (K a)) → E}
+    {M : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι → E} (h : IsTorusSymbolOn l K R L g M) :
+    IsTorusSymbolOn l K R L (fun a q' q ↦ g a (-q') (-q)) fun p' p ↦ M (-p') (-p) where
+  periodic_left ℓ hℓ p' p := by
+    rw [neg_add, h.periodic_left _ (neg_mem hℓ)]
+  periodic_right ℓ hℓ p' p := by
+    rw [neg_add, h.periodic_right _ (neg_mem hℓ)]
+  continuousOn := by
+    have := Fintype.ofFinite ι
+    refine h.continuousOn.comp (f := fun x : EuclideanSpace ℝ ι × EuclideanSpace ℝ ι ↦
+      (-x.1, -x.2)) ?_ hR.regular
+    exact (continuous_fst.neg.prodMk continuous_snd.neg).continuousOn
   eventually_apply_torusMomentum := by
-    filter_upwards [h.eventually_apply_torusMomentum] with a hK q q' ⟨hq, hq'⟩
-    have hq'' : -q' ∉ AddSubgroup.zmultiples (-q) := by
-      rwa [AddSubgroup.zmultiples_neg, neg_mem_iff]
-    rw [← hK (-q) (-q') ⟨neg_ne_zero.2 hq, hq''⟩,
+    filter_upwards [h.eventually_apply_torusMomentum] with a hK q q' hq
+    rw [← hK (-q) (-q') (hR.labels a q' q hq),
       ← h.periodic_left _ (torusMomentum_neg_add_mem_cubicLattice q'),
       ← h.periodic_right _ (torusMomentum_neg_add_mem_cubicLattice q)]
     simp
-
-end IsTorusSymbolAlong
 
 /-! ### The fibres of the solution of a linear equation -/
 
@@ -115,22 +135,32 @@ variable {α : Type*} {l : Filter α} {K : α → ℕ} [∀ a, NeZero (K a)]
   {c : ∀ a, FundamentalChart (Site (K a)) D (Y a)}
   {c' : ∀ a, FundamentalChart (Site (K a)) D' (Y' a)}
 
-/-- **A fibre symbol is a symbol in the external momentum**: if the fibres of `T_a` at the plane
-waves have the symbol `s` (`HasFibreSymbol`), periodic and continuous off `p ≡ 0`, then `s(p)` is
-the symbol of the fibres at the plane wave of the external label `q`, regular off `p ≡ 0`.  This
+/-- **A fibre symbol is a symbol in the external momentum**, on a reading: if the fibres of `T_a` at
+the plane waves have the symbol `s` (`HasFibreSymbol`), periodic, and `(p', p) ↦ s(p)` is continuous
+on `R`, then `s(p)` is the symbol of the fibres at the plane wave of the external label `q`.  This
 is the form in which the coefficients of first order of a map of the fields are read
 (`HasTaylorCellSymbolsAlong`); `HasFibreSymbol.isTorusSymbolAlong` reads the internal label. -/
+theorem HasFibreSymbol.isTorusSymbolOn_external [TopologicalSpace ((D → V) →ₗ[ℂ] (D' → W))]
+    {R : Set (EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4))}
+    {L : ∀ a, Site (K a) → Site (K a) → Prop} {T : ∀ a, (Y a → V) →ₗ[ℂ] (Y' a → W)}
+    {s : EuclideanSpace ℝ (Fin 4) → (D → V) →ₗ[ℂ] (D' → W)} (h : HasFibreSymbol l c c' T s)
+    (hper : ∀ ℓ ∈ EuclideanSpace.cubicLattice (Fin 4) π, ∀ p, s (p + ℓ) = s p)
+    (hcont : ContinuousOn (fun x : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4) ↦ s x.2) R) :
+    IsTorusSymbolOn l K R L (fun a _ q ↦ blochFibre (c a) (c' a) (planeWave q) (T a))
+      fun _ p ↦ s p := by
+  refine ⟨fun _ _ _ _ ↦ rfl, fun ℓ hℓ _ p ↦ hper ℓ hℓ p, hcont, ?_⟩
+  filter_upwards [h] with a hK q q' _
+  exact (hK q).symm
+
+/-- `HasFibreSymbol.isTorusSymbolOn_external` for a fibre symbol continuous off `p ≡ 0`. -/
 theorem HasFibreSymbol.isTorusSymbolAlong_external [TopologicalSpace ((D → V) →ₗ[ℂ] (D' → W))]
     {T : ∀ a, (Y a → V) →ₗ[ℂ] (Y' a → W)}
     {s : EuclideanSpace ℝ (Fin 4) → (D → V) →ₗ[ℂ] (D' → W)} (h : HasFibreSymbol l c c' T s)
     (hper : ∀ ℓ ∈ EuclideanSpace.cubicLattice (Fin 4) π, ∀ p, s (p + ℓ) = s p)
     (hcont : ContinuousOn s {p | 0 < momentumDist p}) :
     IsTorusSymbolAlong l K ∅ (fun a _ q ↦ blochFibre (c a) (c' a) (planeWave q) (T a))
-      fun _ p ↦ s p := by
-  refine ⟨fun _ _ _ _ ↦ rfl, fun ℓ hℓ _ p ↦ hper ℓ hℓ p,
-    hcont.comp continuous_snd.continuousOn fun x hx ↦ hx.1, ?_⟩
-  filter_upwards [h] with a hK q q' _
-  exact (hK q).symm
+      fun _ p ↦ s p :=
+  h.isTorusSymbolOn_external hper (hcont.comp continuous_snd.continuousOn fun _ hx ↦ hx.1)
 
 /-- **The symbol of the solution of a fibre equation** (Supplement `S-sec:symbols`, "Symbols":
 "inverses ... are taken fibrewise"): let `T_a` commute with the translations and solve
@@ -292,7 +322,7 @@ complex extensions `DΦ_a(0)~` of the derivatives (`complexFieldDerivMap`) at th
 external labels `q` have the symbol `M(p)` from the one-point cells of the top lattice to the cells
 `cz a`, then the values on the cell of the coefficients of first order at `e_ν ψ_q ⊗ X` and at its
 conjugate have the symbols `M(p)[e_ν ⊗ X]` and `M(-p)[e_μ ⊗ X]` (`planeWaveCell`), the conjugate
-being the plane wave of `-q` (`star_planeWaveField`, `IsTorusSymbolAlong.comp_neg`). -/
+being the plane wave of `-q` (`star_planeWaveField`, `IsTorusSymbolOn.comp_neg`). -/
 theorem HasTaylorCellSymbols₁Along.of_isTorusSymbolAlong_blochFibre (eE : RealForm E V)
     [TopologicalSpace ((Fin 4 × Unit → V) →ₗ[ℂ] (Dz → Z'))]
     [IsModuleTopology ℂ ((Fin 4 × Unit → V) →ₗ[ℂ] (Dz → Z'))]

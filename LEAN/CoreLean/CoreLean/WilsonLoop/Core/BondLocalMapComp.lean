@@ -22,10 +22,10 @@ decimated bond-local map: `G(F(b))` reads `b` at the slots
 
 This is how the relative average of the chain at `1`, the composite of the relative averages of
 one step, is seen to be bond-local, the form in which the bilinear symbols of its second derivative
-are read off (`hasBlochSymbol₂Along_complexFDeriv₂_of_isDecimatedBondLocalMap`).  The slots and
+are read off (`hasBlochFibreSymbol₂Along_complexFDeriv₂_of_isDecimatedBondLocalMap`).  The slots and
 the coefficients are bundled in a stencil (`BondLocalMapStencil`), one for the maps of all the
 tori, closed under composites and pointwise maps; the second derivatives of maps with a regular
-stencil have its bilinear symbol (`BondLocalMapStencil.hasBlochSymbol₂Along_of_isStencilOf`).
+stencil have its bilinear symbol (`BondLocalMapStencil.hasBlochFibreSymbol₂Along_of_isStencilOf`).
 
 ## Main definitions
 
@@ -50,8 +50,8 @@ stencil have its bilinear symbol (`BondLocalMapStencil.hasBlochSymbol₂Along_of
   `.precomp`: composites and pointwise maps of maps with stencils.
 * `BondLocalMapStencil.exists_isDecimatedBondLocalMap`: decimations for a family of maps with one
   stencil.
-* `BondLocalMapStencil.hasBlochSymbol₂Along_of_isStencilOf`: the second derivatives of maps with
-  one regular stencil have its bilinear symbol at the Bloch waves.
+* `BondLocalMapStencil.hasBlochFibreSymbol₂Along_of_isStencilOf`: the second derivatives of maps
+  with one regular stencil have its bilinear symbol at the Bloch waves.
 
 ## References
 
@@ -397,9 +397,9 @@ variable {α : Type*} {l : Filter α} {K N N' : α → ℕ} [∀ a, NeZero (K a)
 `C²` at `0`, decimated by `L` (`IsStencilOf`), and the charts `c'`, `cz` of the translations of
 the coarse tori on the bonds are affine over the charts of the bonds of the tori, then the complex
 second derivatives at `0` have the bilinear symbol `bondMapSymbol₂` of the stencil at the Bloch
-waves of `-q` and `q` (`hasBlochSymbol₂Along_complexFDeriv₂_of_isDecimatedBondLocalMap`, the
+waves of `-q` and `q` (`hasBlochFibreSymbol₂Along_complexFDeriv₂_of_isDecimatedBondLocalMap`, the
 decimations mapping the residue of `z ∈ ℤ⁴` to that of `L z` by `IsScaling.apply_intCast`). -/
-theorem hasBlochSymbol₂Along_of_isStencilOf {σ : BondLocalMapStencil (Fin 4 × Unit) E W₀}
+theorem hasBlochFibreSymbol₂Along_of_isStencilOf {σ : BondLocalMapStencil (Fin 4 × Unit) E W₀}
     (hσ : σ.IsRegular 2) (hK : Tendsto K l atTop) {sz s' L : ℕ} (hN : ∀ a, sz * K a = N a)
     {c' : ∀ a, FundamentalChart (Site (K a)) Dc' (Fin 4 × Site (N' a))}
     {cz : ∀ a, FundamentalChart (Site (K a)) Dz (Fin 4 × Site (N a))}
@@ -411,12 +411,12 @@ theorem hasBlochSymbol₂Along_of_isStencilOf {σ : BondLocalMapStencil (Fin 4 �
       ((AddAction.FundamentalChart.self (Site (N a))).prodSnd (Fin 4)) sz oz πz)
     {F : ∀ a, (Fin 4 × Site (N a) → E) → PiLp 2 (fun _ : Fin 4 × Site (N' a) ↦ W₀)}
     (hF : ∀ᶠ a in l, σ.IsStencilOf L (F a)) (eE : RealForm E E') (e₀' : RealForm W₀ W') :
-    HasBlochSymbol₂Along l cz c'
+    HasBlochFibreSymbol₂Along l cz c'
       (fun a ↦ complexFDeriv₂ (RealForm.pi fun _ : Fin 4 × Site (N a) ↦ eE)
         (RealForm.piLp (fun _ : Fin 4 × Site (N' a) ↦ e₀') 2) (F a))
       (bondMapSymbol₂ eE e₀' π' σ.C (stencilSlots sz oz πz (fun b' μ ↦ L * o' b' μ) σ.κ σ.w)) := by
   obtain ⟨ι, hι⟩ := σ.exists_isDecimatedBondLocalMap L F
-  exact hasBlochSymbol₂Along_complexFDeriv₂_of_isDecimatedBondLocalMap hK hN hc' hcz
+  exact hasBlochFibreSymbol₂Along_complexFDeriv₂_of_isDecimatedBondLocalMap hK hN hc' hcz
     (hF.mono fun a h ↦ (hι a h).1.apply_intCast (hι a h).2.1) hσ.contDiffAt
     (hF.mono fun a h ↦ (hι a h).2.2) eE e₀'
 

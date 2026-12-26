@@ -175,7 +175,7 @@ of `L z`, and let the charts `c'`, `cz` of the translations of the coarse tori o
 the bonds be affine over the fine charts (`FundamentalChart.IsAffineIntOver`).  Then on the large
 tori the fibres of `DF_a(0)~` at the plane waves are `bondMapSymbol₁` at the momentum of the label,
 with the values of the Bloch waves at the slots `(κ_j, L o'(b') + w_j)` (`stencilSlots`).  The
-hypotheses are those of `hasBlochSymbol₂Along_complexFDeriv₂_of_isDecimatedBondLocalMap`, the
+hypotheses are those of `hasBlochFibreSymbol₂Along_complexFDeriv₂_of_isDecimatedBondLocalMap`, the
 second order. -/
 theorem hasFibreSymbol_extendHom_fderiv_of_isDecimatedBondLocalMap (hK : Tendsto K l atTop)
     {sz s' L : ℕ} (hN : ∀ a, sz * K a = N a)
@@ -228,7 +228,7 @@ class `C¹` at `0`, decimated by `L` (`IsStencilOf`), and the charts `c'`, `cz` 
 of the coarse tori on the bonds are affine over the charts of the bonds of the tori, then the
 extended derivatives `DF_a(0)~` have the fibre symbol `bondMapSymbol₁` of the stencil
 (`hasFibreSymbol_extendHom_fderiv_of_isDecimatedBondLocalMap`).  The first order next to
-`hasBlochSymbol₂Along_of_isStencilOf`. -/
+`hasBlochFibreSymbol₂Along_of_isStencilOf`. -/
 theorem hasFibreSymbol_of_isStencilOf {σ : BondLocalMapStencil (Fin 4 × Unit) E W₀}
     (hσ : σ.IsRegular 1) (hK : Tendsto K l atTop) {sz s' L : ℕ} (hN : ∀ a, sz * K a = N a)
     {c' : ∀ a, FundamentalChart (Site (K a)) Dc' (Fin 4 × Site (N' a))}

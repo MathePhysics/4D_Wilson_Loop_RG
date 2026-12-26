@@ -24,8 +24,8 @@ of labels (`HasBlochVertexFibresAlong`) give it there, by restriction to the dia
 
 * `complexFDeriv₂_clm_apply_eq_complexDerivMap`: the second derivative of the product through the
   vertices of `A`.
-* `HasBlochSymbol₂Along.of_compl₂`: the bilinear symbol of `(z, z') ↦ T[z] (S z')`.
-* `HasBlochSymbol₂Along.clm_apply`: **the bilinear symbol of the second derivative of
+* `HasBlochSymbol₂On.of_compl₂`: the bilinear symbol of `(z, z') ↦ T[z] (S z')`.
+* `HasBlochSymbol₂On.clm_apply`: **the bilinear symbol of the second derivative of
   `z ↦ A(z) J(z)`** at a zero of `J`.
 
 ## References
@@ -67,7 +67,7 @@ theorem complexFDeriv₂_clm_apply_eq_complexDerivMap {A : Z → V →L[ℝ] W} 
 
 end Deriv
 
-namespace HasBlochSymbol₂Along
+namespace HasBlochSymbol₂On
 
 variable {D Dz Dw V' W' Z' : Type*} [AddCommGroup V'] [Module ℂ V'] [AddCommGroup W']
   [Module ℂ W'] [AddCommGroup Z'] [Module ℂ Z'] [FiniteDimensional ℂ V']
@@ -80,6 +80,8 @@ variable {D Dz Dw V' W' Z' : Type*} [AddCommGroup V'] [Module ℂ V'] [AddCommGr
   {c : ∀ a, FundamentalChart (Site (K a)) D (Y a)}
   {cz : ∀ a, FundamentalChart (Site (K a)) Dz (Yz a)}
   {cw : ∀ a, FundamentalChart (Site (K a)) Dw (Yw a)}
+  {R : Set (EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4))}
+  {L : ∀ a, Site (K a) → Site (K a) → Prop}
 
 /-- **The bilinear symbol of `(z, z') ↦ T_a[z] (S_a z')`** (Supplement `S-sec:symbols`,
 "Symbols"): if `S_a` commutes with the translations and its fibres have the symbol `s(p)`, and the
@@ -91,13 +93,13 @@ theorem of_compl₂ {T : ∀ a, (Yz a → Z') →ₗ[ℂ] (Y a → V') →ₗ[�
     {S : ∀ a, (Yz a → Z') →ₗ[ℂ] (Y a → V')}
     {t : EuclideanSpace ℝ (Fin 4) → (Dz → Z') →ₗ[ℂ] (D → V') →ₗ[ℂ] (Dw → W')}
     {s : EuclideanSpace ℝ (Fin 4) → (Dz → Z') →ₗ[ℂ] (D → V')}
-    (hT : ∀ u, IsTorusSymbolAlong l K ∅ (fun a _ q ↦ blochFibre (c a) (cw a) (planeWave q)
+    (hT : ∀ u, IsTorusSymbolOn l K R L (fun a _ q ↦ blochFibre (c a) (cw a) (planeWave q)
       (T a (blochWave (cz a) (planeWave (-q)) u))) fun _ p ↦ t p u)
     (hSi : ∀ᶠ a in l, (translation ℂ Z' (Site (K a)) (Yz a)).IsIntertwiningMap
       (translation ℂ V' (Site (K a)) (Y a)) (S a))
-    (hS : IsTorusSymbolAlong l K ∅ (fun a _ q ↦ blochFibre (cz a) (c a) (planeWave q) (S a))
+    (hS : IsTorusSymbolOn l K R L (fun a _ q ↦ blochFibre (cz a) (c a) (planeWave q) (S a))
       fun _ p ↦ s p) :
-    HasBlochSymbol₂Along l cz cw (fun a ↦ (T a).compl₂ (S a)) fun p ↦ (t p).compl₂ (s p) := by
+    HasBlochSymbol₂On l cz cw R L (fun a ↦ (T a).compl₂ (S a)) fun p ↦ (t p).compl₂ (s p) := by
   intro u u' ℓ
   let : TopologicalSpace ((Dz → Z') →ₗ[ℂ] (Dw → W')) := moduleTopology ℂ _
   have : IsModuleTopology ℂ ((Dz → Z') →ₗ[ℂ] (Dw → W')) := ⟨rfl⟩
@@ -128,7 +130,7 @@ character.  Then the second derivative of `A_a J_a` has the symbol
 `(u, u') ↦ a₀ j₂(p)[u, u'] + t(p)[u] j₁(p) u' + t(-p)[u'] j₁(-p) u`
 
 (`complexFDeriv₂_clm_apply_eq_complexDerivMap`, `compr₂`, `of_compl₂`, `flip`). -/
-theorem clm_apply {A : ∀ a, Z a → V a →L[ℝ] W a} {J : ∀ a, Z a → V a}
+theorem clm_apply [IsNegReading K R L] {A : ∀ a, Z a → V a →L[ℝ] W a} {J : ∀ a, Z a → V a}
     (hζ : ∀ a, (ez a).IsComplexification (ζ a) (translation ℂ Z' (Site (K a)) (Yz a)))
     (hρ : ∀ a, (ev a).IsComplexification (ρ a) (translation ℂ V' (Site (K a)) (Y a)))
     (hA : ∀ᶠ a in l, ContDiffAt ℝ 2 (A a) 0) (hJ : ∀ᶠ a in l, ContDiffAt ℝ 2 (J a) 0)
@@ -137,15 +139,15 @@ theorem clm_apply {A : ∀ a, Z a → V a →L[ℝ] W a} {J : ∀ a, Z a → V a
     (hA₀ : ∀ᶠ a in l, blochFibre (c a) (cw a) (planeWave 0)
       ((ev a).extendHom (ew a) (A a 0 : V a →ₗ[ℝ] W a)) = a₀)
     {t : EuclideanSpace ℝ (Fin 4) → (Dz → Z') →ₗ[ℂ] (D → V') →ₗ[ℂ] (Dw → W')}
-    (hA₁ : ∀ u, IsTorusSymbolAlong l K ∅ (fun a _ q ↦ blochFibre (c a) (cw a) (planeWave q)
+    (hA₁ : ∀ u, IsTorusSymbolOn l K R L (fun a _ q ↦ blochFibre (c a) (cw a) (planeWave q)
       (complexDerivMap (ez a) (ev a) (ew a) (A a) (blochWave (cz a) (planeWave (-q)) u)))
       fun _ p ↦ t p u)
     {j₁ : EuclideanSpace ℝ (Fin 4) → (Dz → Z') →ₗ[ℂ] (D → V')}
-    (hJ₁ : IsTorusSymbolAlong l K ∅ (fun a _ q ↦ blochFibre (cz a) (c a) (planeWave q)
+    (hJ₁ : IsTorusSymbolOn l K R L (fun a _ q ↦ blochFibre (cz a) (c a) (planeWave q)
       ((ez a).extendHom (ev a) (fderiv ℝ (J a) 0 : Z a →ₗ[ℝ] V a))) fun _ p ↦ j₁ p)
     {j₂ : EuclideanSpace ℝ (Fin 4) → (Dz → Z') →ₗ[ℂ] (Dz → Z') →ₗ[ℂ] (D → V')}
-    (hJ₂ : HasBlochSymbol₂Along l cz c (fun a ↦ complexFDeriv₂ (ez a) (ev a) (J a)) j₂) :
-    HasBlochSymbol₂Along l cz cw (fun a ↦ complexFDeriv₂ (ez a) (ew a) fun z ↦ A a z (J a z))
+    (hJ₂ : HasBlochSymbol₂On l cz c R L (fun a ↦ complexFDeriv₂ (ez a) (ev a) (J a)) j₂) :
+    HasBlochSymbol₂On l cz cw R L (fun a ↦ complexFDeriv₂ (ez a) (ew a) fun z ↦ A a z (J a z))
       fun p ↦ (j₂ p).compr₂ a₀ + ((t p).compl₂ (j₁ p) + ((t (-p)).compl₂ (j₁ (-p))).flip) := by
   have hJi : ∀ᶠ a in l, (translation ℂ Z' (Site (K a)) (Yz a)).IsIntertwiningMap
       (translation ℂ V' (Site (K a)) (Y a))
@@ -160,6 +162,6 @@ theorem clm_apply {A : ∀ a, Z a → V a →L[ℝ] W a} {J : ∀ a, Z a → V a
 
 end Apply
 
-end HasBlochSymbol₂Along
+end HasBlochSymbol₂On
 
 end CoreLean.WilsonLoop

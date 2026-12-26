@@ -137,7 +137,7 @@ theorem isSiteBondFamily_const_covariantDerivative_one (n : ℕ) :
       (fun m _ ↦ LinearMap.toContinuousLinearMap
         (covariantDerivative h𝔤 1 (1 : Config N (P.levelSize n m 0))))
       (BlochVertexSymbols.const (P.levelGaugeSymbol n 0)) := by
-  refine IsBlochVertexFamilyAlong.const (C := fun m _ ↦ LinearMap.toContinuousLinearMap
+  refine IsBlochVertexFamilyOn.const (C := fun m _ ↦ LinearMap.toContinuousLinearMap
     (covariantDerivative h𝔤 1 (1 : Config N (P.levelSize n m 0)))) ?_ ?_ ?_ (fun m _ ↦ ?_) ?_
   · exact (fun m ↦ RealForm.isComplexification_translation _ _ _)
   · exact (fun m ↦ isComplexification_siteTranslationRep _ _)
@@ -159,7 +159,7 @@ theorem isSiteBondFamily_const_funLeftL2_snd (n : ℕ) :
         (Prod.snd : Fin 4 × Site (P.levelSize n m 0) → Site (P.levelSize n m 0))))
       (BlochVertexSymbols.const fun _ ↦ LinearMap.funLeft ℂ 𝔤ᶜ
         (Prod.snd : Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - 0))) → _)) := by
-  refine IsBlochVertexFamilyAlong.const (C := fun m _ ↦ LinearMap.toContinuousLinearMap (
+  refine IsBlochVertexFamilyOn.const (C := fun m _ ↦ LinearMap.toContinuousLinearMap (
       LieSpace.funLeftL2 h𝔤
         (Prod.snd : Fin 4 × Site (P.levelSize n m 0) → Site (P.levelSize n m 0)))) ?_ ?_ ?_
     (fun m _ ↦ ⟨fun _ _ ↦ by ext ⟨μ, x⟩ : 1; rfl⟩) ?_
@@ -183,7 +183,7 @@ theorem isBondSiteFamily_const_gaugeParameter_one (n : ℕ) :
   have hD (m : ℕ) : (P.levelSiteRep n m (.id _) 0).IsIntertwiningMap
       (P.levelBondRep n m (.id _) 0) (P.chainLevelGaugeAction n m 1 0) :=
     P.isIntertwiningMap_chainLevelGaugeAction_one _ (Nat.zero_le _)
-  refine IsBlochVertexFamilyAlong.const (C := fun m _ ↦ LinearMap.toContinuousLinearMap
+  refine IsBlochVertexFamilyOn.const (C := fun m _ ↦ LinearMap.toContinuousLinearMap
     (gaugeParameter h𝔤 (1 : Config N (P.levelSize n m 0)))) ?_ ?_ ?_ (fun m _ ↦ ?_) ?_
   · exact (fun m ↦ RealForm.isComplexification_translation _ _ _)
   · exact fun m ↦ P.isComplexification_levelBondRep n m (.id _) 0

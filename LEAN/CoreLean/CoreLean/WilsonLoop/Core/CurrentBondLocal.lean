@@ -18,7 +18,7 @@ current `X ↦ π_𝔤 J(e^{iX})` is a bond-local map with one stencil for all t
 the torus of side `3` (`BondLocalMapStencil.isStencilOf_one_ofTorus`), undecimated, analytic at `0`
 and vanishing there (`exists_isStencilOf_current`).  On the tori of the chain this gives the
 bilinear symbol of the second derivative at `0` of the current `J` of the criticality map
-(`exists_hasBlochSymbol₂Along_of_isStencilOf`).
+(`exists_hasBlochFibreSymbol₂Along_of_isStencilOf`).
 
 ## Main statements
 
@@ -26,8 +26,8 @@ bilinear symbol of the second derivative at `0` of the current `J` of the critic
   analytic at `0` and vanishing there.
 * `ZeroCouplingSetting.exists_isStencilOf_chainCurrentAt`: so does the current `J` of the
   criticality map on the tori of the chain.
-* `ZeroCouplingSetting.exists_hasBlochSymbol₂Along_chainCurrentAt`: `D²J(0)` has a bilinear symbol
-  at the Bloch waves of the top lattice.
+* `ZeroCouplingSetting.exists_hasBlochFibreSymbol₂Along_chainCurrentAt`: `D²J(0)` has a bilinear
+  symbol at the Bloch waves of the top lattice.
 
 ## References
 
@@ -127,15 +127,15 @@ theorem exists_isStencilOf_chainCurrentAt (n : ℕ) :
 `S-sec:symbols`, "Symbols"; `S-lem:top-taylor` (i)): for every step `n + 1`, there is `f(p)`,
 bilinear from the values on a cell of the fine lattice to themselves, such that on the tori of the
 chain the values on the cells of `D²J(0)~[ψ_{-q}u, ψ_q u']` have the symbol `f(p)[u, u']`
-(`HasBlochSymbol₂Along`): the current has one regular stencil
+(`HasBlochFibreSymbol₂Along`): the current has one regular stencil
 (`exists_isStencilOf_chainCurrentAt`), and the second derivatives of the maps of the tower with
-one regular stencil have its bilinear symbol (`exists_hasBlochSymbol₂Along_of_isStencilOf`). -/
-theorem exists_hasBlochSymbol₂Along_chainCurrentAt (n : ℕ) :
+one regular stencil have its bilinear symbol (`exists_hasBlochFibreSymbol₂Along_of_isStencilOf`). -/
+theorem exists_hasBlochFibreSymbol₂Along_chainCurrentAt (n : ℕ) :
     ∃ f : EuclideanSpace ℝ (Fin 4) →
         (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - 0))) → 𝔤ᶜ) →ₗ[ℂ]
           (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - 0))) → 𝔤ᶜ) →ₗ[ℂ]
             (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - 0))) → 𝔤ᶜ),
-      HasBlochSymbol₂Along atTop (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
+      HasBlochFibreSymbol₂Along atTop (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
         (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
         (fun m ↦ complexFDeriv₂
           (RealForm.pi fun _ : Fin 4 × Site (P.levelSize n m 0) ↦
@@ -143,7 +143,7 @@ theorem exists_hasBlochSymbol₂Along_chainCurrentAt (n : ℕ) :
           (RealForm.piLp (fun _ : Fin 4 × Site (P.levelSize n m 0) ↦
             LieSpace.realForm G.lieInput_of_compactSpace) 2) (P.chainCurrentAt n m)) f := by
   obtain ⟨σ, hσ, hJ⟩ := P.exists_isStencilOf_chainCurrentAt n
-  exact P.exists_hasBlochSymbol₂Along_of_isStencilOf n 0 (Nat.zero_le _) (hσ.of_le le_top)
+  exact P.exists_hasBlochFibreSymbol₂Along_of_isStencilOf n 0 (Nat.zero_le _) (hσ.of_le le_top)
     (fun m ↦ by simpa only [pow_zero, Nat.cast_one] using hJ m) _ _
 
 end ZeroCouplingSetting

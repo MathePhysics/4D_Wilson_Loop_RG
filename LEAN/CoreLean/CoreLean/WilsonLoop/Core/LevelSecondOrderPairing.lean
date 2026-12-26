@@ -66,6 +66,7 @@ def levelSecondOrderPairing (hj : j ≤ n) (V : Config N (P.levelSize n m 0)) :
       Module.End ℝ (LieSpace.L2 G.lieInput_of_compactSpace (Fin 4 × Site (P.levelSize n m 0))) :=
   (P.levelSecondOrderAt n m j hj V).pairingOperator
 
+@[simp]
 theorem inner_levelSecondOrderPairing (hj : j ≤ n) (V : Config N (P.levelSize n m 0))
     (w : LieSpace.L2 G.lieInput_of_compactSpace (Fin 4 × Site (P.levelFineSize n m j)))
     (A A' : LieSpace.L2 G.lieInput_of_compactSpace (Fin 4 × Site (P.levelSize n m 0))) :
@@ -80,6 +81,28 @@ def levelFineBond (hj : j ≤ n) (c : Fin 4 × Site (P.levelFineSize n m j)) :
   (c.1, upN (P.chainScales n m).blockRadius (P.chainScales n m).mT (P.chainScales n m).k j
     ((Site.bondCastEquiv (P.levelSize_eq_L_mul_cellNum n m j hj)).symm c).2)
 
+/-- The initial site of the bond at the displacement `v` from the centre of a cell of the level is
+at the displacement `L^j v` from the centre of the cell of the fine lattice. -/
+theorem levelFineBond_ofs (hj : j ≤ n) (a : Site ((P.chainScales n m).cellNum (n + 1))) (μ : Fin 4)
+    (v : Fin 4 → ℤ) :
+    P.levelFineBond n m j hj (μ, ofs (P.levelFineSiteHom n m j a) v) =
+      (μ, ofs (P.towerTranslationHom n m 0 a) fun i ↦ ((L ^ j : ℕ) : ℤ) * v i) := by
+  have ht := hj.trans n.le_succ
+  have hL : 2 * (P.chainScales n m).blockRadius + 1 = L := by
+    have := P.odd_L.pos
+    obtain ⟨r, hr⟩ := P.odd_L
+    change 2 * ((L - 1) / 2) + 1 = L
+    omega
+  have hu := upN_ofs (P.chainScales n m).blockRadius (P.chainScales n m).mT (P.chainScales n m).k j
+    (P.le_chainScales_k m ht) (P.towerTranslationHom n m j a) v
+  rw [P.upN_towerTranslationHom ht, hL] at hu
+  rw [← hu]
+  refine Prod.ext rfl (congrArg (upN _ _ _ j) ?_)
+  have h : Site.bondCastEquiv (P.levelSize_eq_L_mul_cellNum n m j hj)
+      (μ, ofs (P.towerTranslationHom n m j a) v) = (μ, ofs (P.levelFineSiteHom n m j a) v) :=
+    Prod.ext rfl ((Site.cast_ofs _ _ _).trans (by rw [P.cast_towerTranslationHom hj]))
+  exact congrArg Prod.snd ((Equiv.symm_apply_eq _).2 h.symm)
+
 /-- In the chart of the cells the initial site of a bond is at `L^j` times its offset from the
 centre of the cell. -/
 theorem levelFineBond_levelBondChart (hj : j ≤ n)
@@ -88,23 +111,26 @@ theorem levelFineBond_levelBondChart (hj : j ≤ n)
     P.levelFineBond n m j hj ((P.levelBondChart n m j hj).equiv (a, d)) =
       (d.1, ofs (P.towerTranslationHom n m 0 a)
         fun i ↦ ((L ^ j : ℕ) : ℤ) * blockOffset (L ^ (n + 1 - j)) (d.2 i)) := by
-  have ht := hj.trans n.le_succ
-  have hL : 2 * (P.chainScales n m).blockRadius + 1 = L := by
-    have := P.odd_L.pos
-    obtain ⟨r, hr⟩ := P.odd_L
-    change 2 * ((L - 1) / 2) + 1 = L
-    omega
-  have hu := upN_ofs (P.chainScales n m).blockRadius (P.chainScales n m).mT (P.chainScales n m).k j
-    (P.le_chainScales_k m ht) (P.towerTranslationHom n m j a)
-    fun i ↦ blockOffset (L ^ (n + 1 - j)) (d.2 i)
-  rw [P.upN_towerTranslationHom ht, hL] at hu
-  rw [← hu, P.levelBondChart_eq_map_towerBondChart n m j hj]
-  refine Prod.ext rfl (congrArg (upN _ _ _ j) ?_)
-  refine (congrArg Prod.snd ((Site.bondCastEquiv
-    (P.levelSize_eq_L_mul_cellNum n m j hj)).symm_apply_apply _)).trans ?_
-  change (P.towerChart n m j ht).equiv (a, d.2) = _
-  simp only [towerChart_equiv_apply, Site.cast_intCast]
-  rfl
+  rw [P.levelBondChart_equiv_apply n m j hj a d]
+  exact P.levelFineBond_ofs hj a d.1 _
+
+/-- The initial sites of the bonds of a cell of the level are at bounded displacements from the
+centre of the cell, the same for all the cells and all the tori. -/
+theorem exists_levelFineBond_offset (n j : ℕ) (hj : j ≤ n) (R : ℕ) :
+    ∃ (μ : Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))) → Fin 4)
+      (o : Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))) → Fin 4 → ℤ),
+      (∀ d ν, |o d ν| ≤ ((R + L ^ (n + 1 - 0) : ℕ) : ℤ)) ∧
+        ∀ m a d, P.levelFineBond n m j hj ((P.levelBondChart n m j hj).equiv (a, d)) =
+          (μ d, ofs (P.towerTranslationHom n m 0 a) (o d)) := by
+  refine ⟨fun d ↦ d.1, fun d ν ↦ ((L ^ j : ℕ) : ℤ) * blockOffset (L ^ (n + 1 - j)) (d.2 ν),
+    fun d ν ↦ ?_, fun m a d ↦ P.levelFineBond_levelBondChart hj a d⟩
+  rw [abs_mul, abs_of_nonneg (Int.natCast_nonneg _), Int.abs_eq_natAbs]
+  have h := natAbs_blockOffset_le P.odd_L.pow (d.2 ν)
+  have hp : L ^ j * L ^ (n + 1 - j) = L ^ (n + 1 - 0) := by
+    rw [← pow_add]; congr 1; omega
+  have : L ^ j * (blockOffset (L ^ (n + 1 - j)) (d.2 ν)).natAbs ≤ L ^ (n + 1 - 0) :=
+    (Nat.mul_le_mul_left _ (by omega)).trans hp.le
+  exact_mod_cast this.trans (Nat.le_add_left _ _)
 
 variable (n m j) in
 /-- **The operators `S(e^{iz}, w)` as a family in a field `(z, w)` on the fine bonds**: the
@@ -137,16 +163,7 @@ theorem isLevelLocalBilinear_levelSecondOrderAt (n j : ℕ) (hj : j ≤ n) :
       simp only [GField.toConfig_apply, expField_apply]
       rw [hz v hv μ]
       rfl) h₁ h₂ d
-  exists_offset := by
-    refine ⟨fun d ↦ d.1, fun d ν ↦ ((L ^ j : ℕ) : ℤ) * blockOffset (L ^ (n + 1 - j)) (d.2 ν),
-      fun d ν ↦ ?_, fun m a d ↦ P.levelFineBond_levelBondChart hj a d⟩
-    rw [abs_mul, abs_of_nonneg (Int.natCast_nonneg _), Int.abs_eq_natAbs]
-    have h := natAbs_blockOffset_le P.odd_L.pow (d.2 ν)
-    have hp : L ^ j * L ^ (n + 1 - j) = L ^ (n + 1 - 0) := by
-      rw [← pow_add]; congr 1; omega
-    have : L ^ j * (blockOffset (L ^ (n + 1 - j)) (d.2 ν)).natAbs ≤ L ^ (n + 1 - 0) :=
-      (Nat.mul_le_mul_left _ (by omega)).trans hp.le
-    exact_mod_cast this.trans (Nat.le_add_left _ _)
+  exists_offset := P.exists_levelFineBond_offset n j hj _
 
 end ZeroCouplingSetting
 

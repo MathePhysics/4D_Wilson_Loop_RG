@@ -40,8 +40,8 @@ waves are linear in their values on the cell, with symbols `g₁(p', p)`, `g₁'
 
 (`HasBlochVertexSymbolsAlong.hasVertexSymbolsAlong_comp`): **the chain rule for the symbols of the
 vertices**.  The symbols are read through the coordinates of the values on the cell, a
-finite-dimensional space (`IsTorusSymbolAlong.linearMap_apply`,
-`IsTorusSymbolAlong.linearMap_apply₂`).
+finite-dimensional space (`IsTorusSymbolOn.linearMap_apply`,
+`IsTorusSymbolOn.linearMap_apply₂`).
 
 ## Main definitions
 
@@ -566,6 +566,25 @@ abbrev HasBlochVertexSymbolsAlong [TopologicalSpace ((D → V') →ₗ[ℂ] (D' 
 
 variable {R L l c c' cz e e' ez}
 
+/-- **The symbols of the vertices on a reading are symbols on every smaller one**, read at fewer
+labels (`IsTorusSymbolOn.mono`). -/
+theorem HasBlochVertexSymbolsOn.mono [TopologicalSpace ((D → V') →ₗ[ℂ] (D' → W'))]
+    {G : ∀ a, Site (K a) → Z a → V a →L[ℝ] W a}
+    {g₁ g₁' : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) →
+      (Dz → Z') →ₗ[ℂ] (D → V') →ₗ[ℂ] (D' → W')}
+    {g₁₀ : EuclideanSpace ℝ (Fin 4) → (Dz → Z') →ₗ[ℂ] (D → V') →ₗ[ℂ] (D' → W')}
+    {g₂ : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) →
+      (Dz → Z') →ₗ[ℂ] (Dz → Z') →ₗ[ℂ] (D → V') →ₗ[ℂ] (D' → W')}
+    (h : HasBlochVertexSymbolsOn R L l c c' cz e e' ez G g₁ g₁' g₁₀ g₂)
+    {R' : Finset ℤ → Set (EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4))}
+    {L' : ∀ a, Site (K a) → Site (K a) → Prop} (hR : ∀ S, R' S ⊆ R S)
+    (hL : ∀ a q' q, L' a q' q → L a q' q) :
+    HasBlochVertexSymbolsOn R' L' l c c' cz e e' ez G g₁ g₁' g₁₀ g₂ where
+  vertex u := (h.vertex u).mono (hR _) hL
+  vertex' u := (h.vertex' u).mono (hR _) hL
+  vertex₀ u := (h.vertex₀ u).mono (hR _) hL
+  vertex₂ u u' := (h.vertex₂ u u').mono (hR _) hL
+
 /-- **The chain rule for the symbols of the vertices** (Supplement `S-sec:symbols`, "Symbols",
 `S-eq:vertex-symbols`, `S-lem:top-taylor`): if, eventually along `l`, the families `A_a(q)` agree
 near `0` with the composites `b ↦ G_a(q)(Φ_a(b))` of families `G_a(q)` of maps of the fields `z`
@@ -578,7 +597,7 @@ Bloch waves and whose Taylor coefficients have symbols, then the vertices of `A`
 the vertices of the composite are those of `G` at the derivatives of `Φ`
 (`complexVertex_comp_complexFieldDeriv`, `complexVertex₂_comp_complexFieldDeriv`), which are Bloch
 waves, and the symbols are linear in their values on the cell
-(`IsTorusSymbolAlong.linearMap_apply`, `IsTorusSymbolAlong.linearMap_apply₂`). -/
+(`IsTorusSymbolOn.linearMap_apply`, `IsTorusSymbolOn.linearMap_apply₂`). -/
 theorem HasBlochVertexSymbolsAlong.hasVertexSymbolsAlong_comp [Finite Dz] [Module.Finite ℂ Z']
     [TopologicalSpace ((D → V') →ₗ[ℂ] (D' → W'))] [IsModuleTopology ℂ ((D → V') →ₗ[ℂ] (D' → W'))]
     {G : ∀ a, Site (K a) → Z a → V a →L[ℝ] W a}
@@ -600,30 +619,30 @@ theorem HasBlochVertexSymbolsAlong.hasVertexSymbolsAlong_comp [Finite Dz] [Modul
       (fun p' p μ X ↦ g₁' p' p (φ₁' p μ X))
       (fun p' p μ ν X ↦ g₂ p' p (φ₁' p μ X) (φ₁ p ν X) + g₁₀ p' (φ₂ p μ ν X)) where
   vertex ν X := by
-    refine (IsTorusSymbolAlong.linearMap_apply
+    refine (IsTorusSymbolOn.linearMap_apply
       (L := fun a q' q ↦ blochFibreWaveₗ (c a) (c' a) (cz a) (planeWave q') (planeWave q)
         (complexDerivMap (ez a) (e a) (e' a) (G a q))) hG.vertex
       fun ℓ ↦ (hΦ.symbol₁ ν X ℓ).mono (Finset.empty_subset _)).congr' ?_ fun _ _ ↦ rfl
-    filter_upwards [hA, hG₂, hΦ₂, hΦ₀, hΦ.mem_isotypic] with a hA hG₂ hΦ₂ hΦ₀ hiso q' q
+    filter_upwards [hA, hG₂, hΦ₂, hΦ₀, hΦ.mem_isotypic] with a hA hG₂ hΦ₂ hΦ₀ hiso q' q _
     rw [blochFibreWaveₗ_apply, blochWave_blochRestrict _ _ (hiso q ν X),
       ← complexVertex_comp_complexFieldDeriv (ez a) (e a) (e' a) (hA q)
         ((hG₂ q).differentiableAt (by norm_num)) (hΦ₂.differentiableAt (by norm_num)) hΦ₀]
   vertex' μ X := by
-    refine (IsTorusSymbolAlong.linearMap_apply
+    refine (IsTorusSymbolOn.linearMap_apply
       (L := fun a q' q ↦ blochFibreWaveₗ (c a) (c' a) (cz a) (planeWave q') (planeWave (-q))
         (complexDerivMap (ez a) (e a) (e' a) (G a q))) hG.vertex'
       fun ℓ ↦ (hΦ.symbol₁' μ X ℓ).mono (Finset.empty_subset _)).congr' ?_ fun _ _ ↦ rfl
-    filter_upwards [hA, hG₂, hΦ₂, hΦ₀, hΦ.mem_isotypic'] with a hA hG₂ hΦ₂ hΦ₀ hiso' q' q
+    filter_upwards [hA, hG₂, hΦ₂, hΦ₀, hΦ.mem_isotypic'] with a hA hG₂ hΦ₂ hΦ₀ hiso' q' q _
     rw [blochFibreWaveₗ_apply, blochWave_blochRestrict _ _ (hiso' q μ X),
       ← complexVertex_comp_complexFieldDeriv (ez a) (e a) (e' a) (hA q)
         ((hG₂ q).differentiableAt (by norm_num)) (hΦ₂.differentiableAt (by norm_num)) hΦ₀]
   vertex₂ μ ν X := by
-    have h₂ := IsTorusSymbolAlong.linearMap_apply₂
+    have h₂ := IsTorusSymbolOn.linearMap_apply₂
       (L := fun a q' q ↦ (blochFibreWaveₗ (c a) (c' a) (cz a) (planeWave q') (planeWave q)) ∘ₗ
         (complexDeriv₂Map (ez a) (e a) (e' a) (G a q)) ∘ₗ blochWave (cz a) (planeWave (-q)))
       hG.vertex₂ (fun ℓ ↦ (hΦ.symbol₁' μ X ℓ).mono (Finset.empty_subset _))
       fun ℓ ↦ (hΦ.symbol₁ ν X ℓ).mono (Finset.empty_subset _)
-    have h₁ := IsTorusSymbolAlong.linearMap_apply
+    have h₁ := IsTorusSymbolOn.linearMap_apply
       (L := fun a q' q ↦ blochFibreWaveₗ (c a) (c' a) (cz a) (planeWave q') (planeWave 0)
         (complexDerivMap (ez a) (e a) (e' a) (G a q)))
       (fun u ↦ IsTorusSymbolAlong.mono (S' := {-1, 0, 1}) (hG.vertex₀ u) (by decide))
@@ -631,7 +650,7 @@ theorem HasBlochVertexSymbolsAlong.hasVertexSymbolsAlong_comp [Finite Dz] [Modul
     have : ContinuousAdd ((D → V') →ₗ[ℂ] (D' → W')) := IsModuleTopology.toContinuousAdd ℂ _
     refine (h₂.add h₁).congr' ?_ fun _ _ ↦ rfl
     filter_upwards [hA, hG₂, hΦ₂, hΦ₀, hΦ.mem_isotypic, hΦ.mem_isotypic', hΦ.mem_isotypic₂]
-      with a hA hG₂ hΦ₂ hΦ₀ hiso hiso' hiso₂ q' q
+      with a hA hG₂ hΦ₂ hΦ₀ hiso hiso' hiso₂ q' q _
     simp only [LinearMap.comp_apply, blochFibreWaveₗ_apply]
     rw [blochWave_blochRestrict _ _ (hiso' q μ X), blochWave_blochRestrict _ _ (hiso q ν X),
       blochWave_blochRestrict _ _ (hiso₂ q μ ν X), ← blochFibre_add,

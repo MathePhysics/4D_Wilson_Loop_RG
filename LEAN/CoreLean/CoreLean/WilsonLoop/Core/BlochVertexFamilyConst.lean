@@ -14,7 +14,8 @@ rules on the one-point cell are in `Core/VertexFamilyConst.lean`.
 
 ## Main statements
 
-* `IsBlochVertexFamilyAlong.zero`, `IsBlochVertexFamilyAlong.const`.
+* `HasBlochVertexSymbolsOn.const`, `IsBlochVertexFamilyOn.zero`, `IsBlochVertexFamilyOn.const`: the
+  constants, on every reading of the symbols.
 
 ## References
 
@@ -46,55 +47,57 @@ variable {D D' Dz V' W' Z' : Type*} [AddCommGroup V'] [Module ℂ V'] [AddCommGr
   {ζ : ∀ a, Representation ℝ (Multiplicative (Site (K a))) (Z a)}
   {ρ : ∀ a, Representation ℝ (Multiplicative (Site (K a))) (V a)}
   {σ : ∀ a, Representation ℝ (Multiplicative (Site (K a))) (W a)}
+  {R : Finset ℤ → Set (EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4))}
+  {L : ∀ a, Site (K a) → Site (K a) → Prop}
 
 /-- **The vertices at the Bloch waves of a family constant in the fields have the symbols `0`**
 (`complexDerivMap_const`, `complexDeriv₂Map_const`). -/
-theorem HasBlochVertexSymbolsAlong.const (C : ∀ a, Site (K a) → V a →L[ℝ] W a) :
-    HasBlochVertexSymbolsAlong l c c' cz e e' ez (fun a q _ ↦ C a q) 0 0 0 0 where
-  vertex _ := (IsTorusSymbolAlong.const _ 0).congr
+theorem HasBlochVertexSymbolsOn.const (C : ∀ a, Site (K a) → V a →L[ℝ] W a) :
+    HasBlochVertexSymbolsOn R L l c c' cz e e' ez (fun a q _ ↦ C a q) 0 0 0 0 where
+  vertex _ := (IsTorusSymbolOn.const _ _ _ _ 0).congr
     (fun _ _ _ ↦ by rw [complexDerivMap_const, LinearMap.zero_apply, blochFibre_zero])
     fun _ _ ↦ rfl
-  vertex' _ := (IsTorusSymbolAlong.const _ 0).congr
+  vertex' _ := (IsTorusSymbolOn.const _ _ _ _ 0).congr
     (fun _ _ _ ↦ by rw [complexDerivMap_const, LinearMap.zero_apply, blochFibre_zero])
     fun _ _ ↦ rfl
-  vertex₀ _ := (IsTorusSymbolAlong.const _ 0).congr
+  vertex₀ _ := (IsTorusSymbolOn.const _ _ _ _ 0).congr
     (fun _ _ _ ↦ by rw [complexDerivMap_const, LinearMap.zero_apply, blochFibre_zero])
     fun _ _ ↦ rfl
-  vertex₂ _ _ := (IsTorusSymbolAlong.const _ 0).congr
+  vertex₂ _ _ := (IsTorusSymbolOn.const _ _ _ _ 0).congr
     (fun _ _ _ ↦ by rw [complexDeriv₂Map_const, LinearMap.zero_apply, LinearMap.zero_apply,
       blochFibre_zero]) fun _ _ ↦ rfl
 
-namespace IsBlochVertexFamilyAlong
+namespace IsBlochVertexFamilyOn
 
 /-- **The zero family is a Bloch vertex family with the symbols `0`.** -/
 theorem zero (hζ : ∀ a, (ez a).IsComplexification (ζ a) (translation ℂ Z' (Site (K a)) (Yz a)))
     (hρ : ∀ a, (e a).IsComplexification (ρ a) (translation ℂ V' (Site (K a)) (Y a)))
     (hσ : ∀ a, (e' a).IsComplexification (σ a) (translation ℂ W' (Site (K a)) (Y' a))) :
-    IsBlochVertexFamilyAlong l c c' cz e e' ez ζ ρ σ (fun _ _ _ ↦ 0) 0 where
+    IsBlochVertexFamilyOn R L l c c' cz e e' ez ζ ρ σ (fun _ _ _ ↦ 0) 0 where
   toIsCovariantFamilyOn := .zero hρ hσ
   isComplexification_field := hζ
-  hasBlochVertexSymbols := HasBlochVertexSymbolsAlong.const fun _ _ ↦ 0
+  hasBlochVertexSymbols := HasBlochVertexSymbolsOn.const fun _ _ ↦ 0
 
 variable [IsModuleTopology ℂ ((D → V') →ₗ[ℂ] (D' → W'))]
 
 /-- **The rule for families constant in the fields**: if the maps `C_a(q)` commute with the
 translations and have the fibre symbol `c₀`, then `z ↦ C_a(q)` is a Bloch vertex family with the
 symbols `const c₀`: the symbol `c₀` at `0` (`IsCovariantFamilyOn.const`), and no vertices
-(`HasBlochVertexSymbolsAlong.const`). -/
+(`HasBlochVertexSymbolsOn.const`). -/
 theorem const (hζ : ∀ a, (ez a).IsComplexification (ζ a) (translation ℂ Z' (Site (K a)) (Yz a)))
     (hρ : ∀ a, (e a).IsComplexification (ρ a) (translation ℂ V' (Site (K a)) (Y a)))
     (hσ : ∀ a, (e' a).IsComplexification (σ a) (translation ℂ W' (Site (K a)) (Y' a)))
     {C : ∀ a, Site (K a) → V a →L[ℝ] W a}
     (hC : ∀ a q, (ρ a).IsIntertwiningMap (σ a) (C a q : V a →ₗ[ℝ] W a))
     {c₀ : EuclideanSpace ℝ (Fin 4) → (D → V') →ₗ[ℂ] (D' → W')}
-    (hc₀ : IsTorusSymbolAlong l K {0} (fun a q' q ↦ blochFibre (c a) (c' a) (planeWave q')
+    (hc₀ : IsTorusSymbolOn l K (R {0}) L (fun a q' q ↦ blochFibre (c a) (c' a) (planeWave q')
       ((e a).extendHom (e' a) (C a q : V a →ₗ[ℝ] W a))) fun p' _ ↦ c₀ p') :
-    IsBlochVertexFamilyAlong l c c' cz e e' ez ζ ρ σ (fun a q _ ↦ C a q)
+    IsBlochVertexFamilyOn R L l c c' cz e e' ez ζ ρ σ (fun a q _ ↦ C a q)
       (BlochVertexSymbols.const c₀) where
   toIsCovariantFamilyOn := .const hρ hσ hC hc₀
   isComplexification_field := hζ
-  hasBlochVertexSymbols := HasBlochVertexSymbolsAlong.const C
+  hasBlochVertexSymbols := HasBlochVertexSymbolsOn.const C
 
-end IsBlochVertexFamilyAlong
+end IsBlochVertexFamilyOn
 
 end CoreLean.WilsonLoop

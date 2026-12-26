@@ -9,9 +9,9 @@ public import CoreLean.WilsonLoop.Core.BlochVertexFamily
 Supplement `S-sec:symbols` ("Symbols"), `S-eq:vertex-symbols`, `S-lem:top-taylor` (i): the operators
 of a step depend on the fields of a lattice through maps `Φ` which are not linear, such as the
 current `J(V)` and the field `H(V)ᵀ J(V)`.  If `z ↦ A(z)` is a Bloch vertex family
-(`IsBlochVertexFamilyAlong`), and `Φ` commutes with the translations near `0`, `Φ(0) = 0`, with the
+(`IsBlochVertexFamilyOn`), and `Φ` commutes with the translations near `0`, `Φ(0) = 0`, with the
 fibre symbol `t(p)` of its derivative at `0` and the bilinear symbol `t₂(p)` of its second
-derivative at the Bloch waves of `-q` and `q` (`HasBlochSymbol₂Along`), then `y ↦ A(Φ(y))` is a
+derivative at the Bloch waves of `-q` and `q` (`HasBlochSymbol₂On`), then `y ↦ A(Φ(y))` is a
 Bloch vertex family.
 
 By the chain rule its vertex of second order is `Ã₂[Φ̃₁ y, Φ̃₁ y'] + Ã₁[Φ̃₂[y, y']]`.  At the Bloch
@@ -27,7 +27,8 @@ its symbol.
 
 * `complexDerivMap_comp_fieldMap`, `complexDeriv₂Map_comp_fieldMap`: the derivatives of
   `y ↦ G(Φ(y))` at the complex fields.
-* `IsBlochVertexFamilyAlong.comp_fieldMap`: **the Bloch vertex family `y ↦ A(Φ(y))`**.
+* `IsBlochVertexFamilyOn.comp_fieldMap`, `IsBlochVertexFamilyAlong.comp_fieldMap`: **the Bloch
+  vertex family `y ↦ A(Φ(y))`**.
 
 ## References
 
@@ -143,15 +144,19 @@ variable {D D' Dz Dz₁ V' W' Z' Z₁' : Type*} [AddCommGroup V'] [Module ℂ V'
   {ρ : ∀ a, Representation ℝ (Multiplicative (Site (K a))) (V a)}
   {σ : ∀ a, Representation ℝ (Multiplicative (Site (K a))) (W a)}
 
-/-- **A Bloch vertex family along a map of the fields** (Supplement `S-sec:symbols`, "Symbols",
-`S-eq:vertex-symbols`, `S-lem:top-taylor` (i)): if `z ↦ A(z)` is a Bloch vertex family with the
-symbols `s`, and the maps `Φ_a` of the fields, `Φ_a(0) = 0`, are eventually equivariant near `0` and
-of class `C²` at `0`, with the fibre symbol `t` of the derivatives, periodic, and continuous at
-`p ≢ 0`, and the bilinear symbol `t₂` of the second derivatives at the Bloch waves of `-q` and `q`,
-then `y ↦ A(Φ(y))` is a Bloch vertex family with the symbols `s.compFieldMap t t₂`. -/
-theorem IsBlochVertexFamilyAlong.comp_fieldMap {A : ∀ a, Site (K a) → Z a → V a →L[ℝ] W a}
-    {s : BlochVertexSymbols Dz Z' D V' D' W'}
-    (h : IsBlochVertexFamilyAlong l c c' cz e e' ez ζ ρ σ A s)
+/-- **A Bloch vertex family along a map of the fields, on a reading** (Supplement `S-sec:symbols`,
+"Symbols", `S-eq:vertex-symbols`, `S-lem:top-taylor` (i)): if `z ↦ A(z)` is a Bloch vertex family
+with the symbols `s`, and the maps `Φ_a` of the fields, `Φ_a(0) = 0`, are eventually equivariant
+near `0` and of class `C²` at `0`, with the fibre symbol `t` of the derivatives, periodic, and
+continuous on the reading of the external momentum, and the bilinear symbol `t₂` of the second
+derivatives at the Bloch waves of `-q` and `q`, then `y ↦ A(Φ(y))` is a Bloch vertex family with the
+symbols `s.compFieldMap t t₂`. -/
+theorem IsBlochVertexFamilyOn.comp_fieldMap
+    {R : Finset ℤ → Set (EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4))}
+    {L : ∀ a, Site (K a) → Site (K a) → Prop} [IsNegReading K (R ∅) L]
+    (hR : IsShiftReading K R L)
+    {A : ∀ a, Site (K a) → Z a → V a →L[ℝ] W a} {s : BlochVertexSymbols Dz Z' D V' D' W'}
+    (h : IsBlochVertexFamilyOn R L l c c' cz e e' ez ζ ρ σ A s)
     (hζ₁ : ∀ a, (ez₁ a).IsComplexification (ζ₁ a) (translation ℂ Z₁' (Site (K a)) (Yz₁ a)))
     {Φ : ∀ a, Z₁ a → Z a} (hΦ₀ : ∀ᶠ a in l, Φ a 0 = 0)
     (hΦ : ∀ᶠ a in l, (ζ₁ a).IsEquivariantNear (ζ a) (Φ a) 0)
@@ -160,10 +165,12 @@ theorem IsBlochVertexFamilyAlong.comp_fieldMap {A : ∀ a, Site (K a) → Z a �
     (ht : HasFibreSymbol l cz₁ cz
       (fun a ↦ (ez₁ a).extendHom (ez a) (fderiv ℝ (Φ a) 0 : Z₁ a →ₗ[ℝ] Z a)) t)
     (hper : ∀ ℓ ∈ EuclideanSpace.cubicLattice (Fin 4) π, ∀ p, t (p + ℓ) = t p)
-    (hcont : ContinuousOn t {p | 0 < momentumDist p})
+    (hcont : ContinuousOn
+      (fun x : EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4) ↦ t x.2) (R ∅))
     {t₂ : EuclideanSpace ℝ (Fin 4) → (Dz₁ → Z₁') →ₗ[ℂ] (Dz₁ → Z₁') →ₗ[ℂ] (Dz → Z')}
-    (ht₂ : HasBlochSymbol₂Along l cz₁ cz (fun a ↦ complexFDeriv₂ (ez₁ a) (ez a) (Φ a)) t₂) :
-    IsBlochVertexFamilyAlong l c c' cz₁ e e' ez₁ ζ₁ ρ σ (fun a q z ↦ A a q (Φ a z))
+    (ht₂ : HasBlochSymbol₂On l cz₁ cz (R ∅) L
+      (fun a ↦ complexFDeriv₂ (ez₁ a) (ez a) (Φ a)) t₂) :
+    IsBlochVertexFamilyOn R L l c c' cz₁ e e' ez₁ ζ₁ ρ σ (fun a q z ↦ A a q (Φ a z))
       (s.compFieldMap t t₂) := by
   have : ContinuousAdd ((D → V') →ₗ[ℂ] (D' → W')) := IsModuleTopology.toContinuousAdd ℂ _
   have hC := h.isComplexification_field
@@ -188,14 +195,15 @@ theorem IsBlochVertexFamilyAlong.comp_fieldMap {A : ∀ a, Site (K a) → Z a �
     rw [planeWave_neg, neg_add_cancel, ← planeWave_zero_eq_zero (n := K a), ← planeWave_neg]
       at hmem
     exact (blochWave_blochRestrict (cz a) _ hmem).symm
-  have hsym := ht.isTorusSymbolAlong_external hper hcont
+  have hsym : IsTorusSymbolOn l K (R ∅) L _ _ := ht.isTorusSymbolOn_external hper hcont
   have hcoord (u : Dz₁ → Z₁') (ℓ : Module.Dual ℂ (Dz → Z')) :
       Continuous fun S : (Dz₁ → Z₁') →ₗ[ℂ] (Dz → Z') ↦ ℓ (S u) :=
     IsModuleTopology.continuous_of_linearMap (ℓ ∘ₗ LinearMap.applyₗ u)
   have h₁ (S : Finset ℤ) (u : Dz₁ → Z₁') (ℓ : Module.Dual ℂ (Dz → Z')) :=
-    (hsym.map (hcoord u ℓ)).mono (Finset.empty_subset S)
+    (hsym.map (hcoord u ℓ)).mono (L' := L) (hR.anti (Finset.empty_subset S)) fun _ _ _ ↦ id
   have h₁' (S : Finset ℤ) (u : Dz₁ → Z₁') (ℓ : Module.Dual ℂ (Dz → Z')) :=
-    (hsym.comp_neg.map (hcoord u ℓ)).mono (Finset.empty_subset S)
+    (hsym.comp_neg.map (hcoord u ℓ)).mono (L' := L) (hR.anti (Finset.empty_subset S))
+      fun _ _ _ ↦ id
   have hd := h.contDiffAt
   have hv := h.hasBlochVertexSymbols
   have hd₁ := hΦd.mono fun a ha ↦ ha.differentiableAt two_ne_zero
@@ -209,19 +217,19 @@ theorem IsBlochVertexFamilyAlong.comp_fieldMap {A : ∀ a, Site (K a) → Z a �
   · exact h.symbol_zero.congr' (by filter_upwards [hΦ₀] with a ha _ _ _ using by rw [ha])
       fun _ _ ↦ rfl
   · intro u
-    refine (IsTorusSymbolAlong.linearMap_apply
+    refine (IsTorusSymbolOn.linearMap_apply
       (L := fun a q' q ↦ blochFibreWaveₗ (c a) (c' a) (cz a) (planeWave q') (planeWave q)
         (complexDerivMap (ez a) (e a) (e' a) (A a q))) hv.vertex (h₁ _ u)).congr' ?_
       fun _ _ ↦ rfl
-    filter_upwards [hd, hd₁, hΦ₀, hwave] with a ha hΦd hΦ₀ hw q' q
+    filter_upwards [hd, hd₁, hΦ₀, hwave] with a ha hΦd hΦ₀ hw q' q _
     rw [blochFibreWaveₗ_apply, complexDerivMap_comp_fieldMap (ez a) (ez₁ a) _ _
       ((ha q).differentiableAt two_ne_zero) hΦd hΦ₀, hw]
   · intro u
-    refine (IsTorusSymbolAlong.linearMap_apply
+    refine (IsTorusSymbolOn.linearMap_apply
       (L := fun a q' q ↦ blochFibreWaveₗ (c a) (c' a) (cz a) (planeWave q') (planeWave (-q))
         (complexDerivMap (ez a) (e a) (e' a) (A a q))) hv.vertex' (h₁' _ u)).congr' ?_
       fun _ _ ↦ rfl
-    filter_upwards [hd, hd₁, hΦ₀, hwave] with a ha hΦd hΦ₀ hw q' q
+    filter_upwards [hd, hd₁, hΦ₀, hwave] with a ha hΦd hΦ₀ hw q' q _
     rw [blochFibreWaveₗ_apply, complexDerivMap_comp_fieldMap (ez a) (ez₁ a) _ _
       ((ha q).differentiableAt two_ne_zero) hΦd hΦ₀, hw]
   · intro u
@@ -230,19 +238,41 @@ theorem IsBlochVertexFamilyAlong.comp_fieldMap {A : ∀ a, Site (K a) → Z a �
     rw [complexDerivMap_comp_fieldMap (ez a) (ez₁ a) _ _
       ((ha q).differentiableAt two_ne_zero) hΦd hΦ₀, hw, hta 0, torusMomentum_zero]
   · intro u u'
-    refine ((IsTorusSymbolAlong.linearMap_apply₂
+    refine ((IsTorusSymbolOn.linearMap_apply₂
       (L := fun a q' q ↦ (blochFibreWaveₗ (c a) (c' a) (cz a) (planeWave q') (planeWave q)) ∘ₗ
         (complexDeriv₂Map (ez a) (e a) (e' a) (A a q)) ∘ₗ blochWave (cz a) (planeWave (-q)))
-      hv.vertex₂ (h₁' _ u) (h₁ _ u')).add (IsTorusSymbolAlong.linearMap_apply
+      hv.vertex₂ (h₁' _ u) (h₁ _ u')).add (IsTorusSymbolOn.linearMap_apply
         (L := fun a q' q ↦ blochFibreWaveₗ (c a) (c' a) (cz a) (planeWave q') (planeWave 0)
           (complexDerivMap (ez a) (e a) (e' a) (A a q)))
-        (fun v ↦ IsTorusSymbolAlong.mono (hv.vertex₀ v) (by simp)) fun ℓ ↦
-          (ht₂ u u' ℓ).mono (Finset.empty_subset _))).congr' ?_ fun _ _ ↦ rfl
-    filter_upwards [hd, hΦd, hΦ₀, hwave, hwave₂] with a ha hΦd hΦ₀ hw hw₂ q' q
+        (fun v ↦ (hv.vertex₀ v).mono (L' := L) (hR.anti (by simp)) fun _ _ _ ↦ id) fun ℓ ↦
+          (ht₂ u u' ℓ).mono (hR.anti (Finset.empty_subset _)) fun _ _ _ ↦ id)).congr' ?_
+        fun _ _ ↦ rfl
+    filter_upwards [hd, hΦd, hΦ₀, hwave, hwave₂] with a ha hΦd hΦ₀ hw hw₂ q' q _
     simp only [LinearMap.comp_apply, blochFibreWaveₗ_apply]
     rw [complexDeriv₂Map_comp_fieldMap (ez a) (ez₁ a) _ _ (ha q) hΦd hΦ₀, hw, hw,
       blochFibre_add]
     exact congrArg (fun v ↦ _ + blochFibre (c a) (c' a) (planeWave q')
       (complexDerivMap (ez a) (e a) (e' a) (A a q) v)) (hw₂ q u u').symm
+
+/-- `IsBlochVertexFamilyOn.comp_fieldMap` off the singular points of the vertices: the fibre symbol
+of the derivatives is continuous at `p ≢ 0`. -/
+theorem IsBlochVertexFamilyAlong.comp_fieldMap {A : ∀ a, Site (K a) → Z a → V a →L[ℝ] W a}
+    {s : BlochVertexSymbols Dz Z' D V' D' W'}
+    (h : IsBlochVertexFamilyAlong l c c' cz e e' ez ζ ρ σ A s)
+    (hζ₁ : ∀ a, (ez₁ a).IsComplexification (ζ₁ a) (translation ℂ Z₁' (Site (K a)) (Yz₁ a)))
+    {Φ : ∀ a, Z₁ a → Z a} (hΦ₀ : ∀ᶠ a in l, Φ a 0 = 0)
+    (hΦ : ∀ᶠ a in l, (ζ₁ a).IsEquivariantNear (ζ a) (Φ a) 0)
+    (hΦd : ∀ᶠ a in l, ContDiffAt ℝ 2 (Φ a) 0)
+    {t : EuclideanSpace ℝ (Fin 4) → (Dz₁ → Z₁') →ₗ[ℂ] (Dz → Z')}
+    (ht : HasFibreSymbol l cz₁ cz
+      (fun a ↦ (ez₁ a).extendHom (ez a) (fderiv ℝ (Φ a) 0 : Z₁ a →ₗ[ℝ] Z a)) t)
+    (hper : ∀ ℓ ∈ EuclideanSpace.cubicLattice (Fin 4) π, ∀ p, t (p + ℓ) = t p)
+    (hcont : ContinuousOn t {p | 0 < momentumDist p})
+    {t₂ : EuclideanSpace ℝ (Fin 4) → (Dz₁ → Z₁') →ₗ[ℂ] (Dz₁ → Z₁') →ₗ[ℂ] (Dz → Z')}
+    (ht₂ : HasBlochSymbol₂Along l cz₁ cz (fun a ↦ complexFDeriv₂ (ez₁ a) (ez a) (Φ a)) t₂) :
+    IsBlochVertexFamilyAlong l c c' cz₁ e e' ez₁ ζ₁ ρ σ (fun a q z ↦ A a q (Φ a z))
+      (s.compFieldMap t t₂) :=
+  IsBlochVertexFamilyOn.comp_fieldMap (isShiftReading_torusSymbolRegularSet K) h hζ₁ hΦ₀ hΦ hΦd ht
+    hper (hcont.comp continuous_snd.continuousOn fun _ hx ↦ hx.1) ht₂
 
 end CoreLean.WilsonLoop

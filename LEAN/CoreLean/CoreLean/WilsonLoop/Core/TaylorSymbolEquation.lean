@@ -32,7 +32,7 @@ cell,
 ## Main definitions
 
 * `complexFDeriv₂ ez ew F`: the complex bilinear extension of the second derivative of `F` at `0`.
-* `HasBlochSymbol₂Along l cz cw B f₂`: a family of complex bilinear maps has the bilinear symbol
+* `HasBlochSymbol₂On l cz cw R L B f₂`: a family of complex bilinear maps has the bilinear symbol
   `f₂` at the Bloch waves of `-q` and `q`.
 
 ## Main statements
@@ -155,24 +155,40 @@ variable {Dz Dw E Z' W' : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Add
 
 variable (l cz cw) in
 /-- **A family of complex bilinear maps has the bilinear symbol `f₂` at the Bloch waves of `-q`
-and `q`** (Supplement `S-sec:symbols`, "Symbols"): the values on the cell of
+and `q`, on a reading** (Supplement `S-sec:symbols`, "Symbols"): the values on the cell of
 `B_a[ψ_{-q} u, ψ_q u']`, for the Bloch waves `ψ_{-q} u`, `ψ_q u'` with the values `u`, `u'` on the
 cell, have the symbol `f₂(p)[u, u']` in the momentum `p` of `q`, read through every coordinate of
-the values on the cell.  For `B_a = F̃₂` (`complexFDeriv₂`) this is the bilinear symbol of the
-second derivative of `F_a` at `0`. -/
-def HasBlochSymbol₂Along (B : ∀ a, (Yz a → Z') →ₗ[ℂ] (Yz a → Z') →ₗ[ℂ] (Yw a → W'))
+the values on the cell, on the regular set `R` and at the labels `L`.  For `B_a = F̃₂`
+(`complexFDeriv₂`) this is the bilinear symbol of the second derivative of `F_a` at `0`. -/
+def HasBlochSymbol₂On (R : Set (EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4)))
+    (L : ∀ a, Site (K a) → Site (K a) → Prop)
+    (B : ∀ a, (Yz a → Z') →ₗ[ℂ] (Yz a → Z') →ₗ[ℂ] (Yw a → W'))
     (f₂ : EuclideanSpace ℝ (Fin 4) → (Dz → Z') →ₗ[ℂ] (Dz → Z') →ₗ[ℂ] (Dw → W')) : Prop :=
-  ∀ u u' (ℓ : Module.Dual ℂ (Dw → W')), IsTorusSymbolAlong l K ∅
+  ∀ u u' (ℓ : Module.Dual ℂ (Dw → W')), IsTorusSymbolOn l K R L
     (fun a _ q ↦ ℓ (blochRestrict ℂ (cw a)
       (B a (blochWave (cz a) (planeWave (-q)) u) (blochWave (cz a) (planeWave q) u'))))
     fun _ p ↦ ℓ (f₂ p u u')
+
+variable (l cz cw) in
+/-- **`HasBlochSymbol₂On` off `p ≡ 0`**, at the labels `q ≠ 0`, `q' ∉ ℤq` of the one-loop
+integrands. -/
+abbrev HasBlochSymbol₂Along (B : ∀ a, (Yz a → Z') →ₗ[ℂ] (Yz a → Z') →ₗ[ℂ] (Yw a → W'))
+    (f₂ : EuclideanSpace ℝ (Fin 4) → (Dz → Z') →ₗ[ℂ] (Dz → Z') →ₗ[ℂ] (Dw → W')) : Prop :=
+  HasBlochSymbol₂On l cz cw (torusSymbolRegularSet ∅) (TorusSymbolRegularLabels K) B f₂
+
+variable (l cz cw) in
+/-- **`HasBlochSymbol₂On` at every pair of labels**, with a continuous symbol: the second
+derivatives of local maps have such symbols. -/
+abbrev HasBlochFibreSymbol₂Along (B : ∀ a, (Yz a → Z') →ₗ[ℂ] (Yz a → Z') →ₗ[ℂ] (Yw a → W'))
+    (f₂ : EuclideanSpace ℝ (Fin 4) → (Dz → Z') →ₗ[ℂ] (Dz → Z') →ₗ[ℂ] (Dw → W')) : Prop :=
+  HasBlochSymbol₂On l cz cw Set.univ (fun _ _ _ ↦ True) B f₂
 
 /-- **The symbol of `F̃₂[Φ̃₁[w], Φ̃₁[w']]`**: if the coefficients of first order of `Φ` at the
 conjugate plane wave and at the plane wave of `q` are Bloch waves of `-q` and `q` whose values on
 the cell have the symbols `φ₁'(p)`, `φ₁(p)` (`HasTaylorSymbols₁Along`), and the second derivative
 of `F` has the bilinear symbol `f₂(p)` at the Bloch waves of `-q` and `q`
 (`HasBlochSymbol₂Along`), then `F̃₂[Φ̃₁[ψ̄_q e_μ X], Φ̃₁[ψ_q e_ν X]]` has the symbol
-`f₂(p)[φ₁'(p)_μ X, φ₁(p)_ν X]` on the cell (`IsTorusSymbolAlong.linearMap_apply₂`, the values on
+`f₂(p)[φ₁'(p)_μ X, φ₁(p)_ν X]` on the cell (`IsTorusSymbolOn.linearMap_apply₂`, the values on
 the cell being a finite-dimensional space). -/
 theorem HasTaylorSymbols₁Along.isTorusSymbolAlong_complexFDeriv₂
     (hΦ : HasTaylorSymbols₁Along l cz ez Φ φ₁ φ₁')
@@ -183,13 +199,13 @@ theorem HasTaylorSymbols₁Along.isTorusSymbolAlong_complexFDeriv₂
         (complexFieldDeriv (ez a) (Φ a) X (star (planeWaveField q (Pi.single μ 1))))
         (complexFieldDeriv (ez a) (Φ a) X (planeWaveField q (Pi.single ν 1))))))
       fun _ p ↦ ℓ (f₂ p (φ₁' p μ X) (φ₁ p ν X)) := by
-  refine (IsTorusSymbolAlong.linearMap_apply₂
+  refine (IsTorusSymbolOn.linearMap_apply₂
     (L := fun a _ q ↦ ((complexFDeriv₂ (ez a) (ew a) (F a)).compl₁₂
       (blochWave (cz a) (planeWave (-q))) (blochWave (cz a) (planeWave q))).compr₂
         (ℓ ∘ₗ blochRestrict ℂ (cw a)))
     (g := fun _ p ↦ (f₂ p).compr₂ ℓ) (fun u u' ↦ hf₂ u u' ℓ) (hΦ.symbol₁' μ X)
       (hΦ.symbol₁ ν X)).congr' ?_ fun _ _ ↦ rfl
-  filter_upwards [hΦ.mem_isotypic, hΦ.mem_isotypic'] with a hiso hiso' q' q
+  filter_upwards [hΦ.mem_isotypic, hΦ.mem_isotypic'] with a hiso hiso' q' q _
   simp only [LinearMap.compr₂_apply, LinearMap.compl₁₂_apply, LinearMap.comp_apply,
     blochWave_blochRestrict _ _ (hiso q ν X), blochWave_blochRestrict _ _ (hiso' q μ X)]
 

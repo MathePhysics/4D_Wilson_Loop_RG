@@ -43,15 +43,19 @@ the operations of the symbols.
 * `IsBlochVertexFamilyOn R L l c c' cz e e' ez ζ ρ σ A s`: `A` is a Bloch vertex family along `l`
   on the reading `R`, `L` of the singular shifts, a covariant family (`IsCovariantFamilyOn`) with
   the symbols `s` of its vertices (`HasBlochVertexSymbolsOn`).
-* `IsBlochVertexFamilyAlong l c c' cz e e' ez ζ ρ σ A s`: the reading off the singular points.
+* `IsBlochVertexFamilyAlong l c c' cz e e' ez ζ ρ σ A s`: the reading off the singular points;
+  `IsBlochFibreFamilyAlong`: the reading everywhere, at every pair of labels.
 
 ## Main statements
 
-* `IsBlochVertexFamilyOn.comp`, `IsBlochVertexFamilyAlong.comp`: the rule for composites.
+* `IsBlochVertexFamilyOn.comp`, `IsBlochVertexFamilyAlong.comp`, `IsBlochFibreFamilyAlong.comp`:
+  the rule for composites.
 * `IsBlochVertexFamilyOn.inverse`, `IsBlochVertexFamilyAlong.inverse`: the rule for inverses.
-* `IsBlochVertexFamilyOn.adjoint`, `IsBlochVertexFamilyAlong.adjoint`: the rule for transposes.
-* `IsBlochVertexFamilyOn.withSymbolZero`, `IsBlochVertexFamilyOn.filter_mono`: the symbol at `0`
-  may be replaced by any other, and the filter by a finer one.
+* `IsBlochVertexFamilyOn.adjoint`, `IsBlochVertexFamilyAlong.adjoint`,
+  `IsBlochFibreFamilyAlong.adjoint`: the rule for transposes.
+* `IsBlochVertexFamilyOn.withSymbolZero`, `IsBlochVertexFamilyOn.filter_mono`,
+  `IsBlochVertexFamilyOn.mono`: the symbol at `0` may be replaced by any other, the filter by a
+  finer one and the reading by a smaller one.
 * `IsBlochVertexFamilyAlong.isVertexFamilyAlong`: on the one-point cell a Bloch vertex family is a
   vertex family; `BlochVertexSymbols.toVertexSymbols_comp`, `…_inverse`, `…_adjoint`,
   `…_withSymbolZero`: compatibly with the operations of the symbols.
@@ -60,9 +64,9 @@ the operations of the symbols.
 
 The symbols are bundled, as for `IsVertexFamilyAlong`: the symbols of a composite written out
 repeat those of its factors.  The rules are proved on every reading of the singular shifts
-(`IsShiftReading`); those off the singular points are their cases at
-`isShiftReading_torusSymbolRegularSet`, kept under their names so that dot calls on
-`IsBlochVertexFamilyAlong` need no reading.
+(`IsShiftReading`); those off the singular points and at every pair of labels are their cases at
+`isShiftReading_torusSymbolRegularSet` and `isShiftReading_univ`, stated so that dot calls on
+`IsBlochVertexFamilyAlong` and `IsBlochFibreFamilyAlong` need no reading.
 
 ## References
 
@@ -261,9 +265,27 @@ abbrev IsBlochVertexFamilyAlong (l : Filter α) (c : ∀ a, FundamentalChart (Si
   IsBlochVertexFamilyOn torusSymbolRegularSet (TorusSymbolRegularLabels K) l c c' cz e e' ez ζ ρ σ
     A s
 
+/-- **A Bloch vertex family with symbols at every pair of labels** (Supplement `S-sec:symbols`,
+"Symbols", `S-eq:vertex-symbols`): `IsBlochVertexFamilyOn` read everywhere, with continuous symbols
+(`HasBlochVertexFibresAlong`).  The local operators are such families, and by the rules so are the
+operators formed from them by composites, transposes and inverses, if the inverted symbols are
+invertible at every momentum, `p' ≡ 0` included.  The continuity at `p' ≡ 0` is for a fixed cell: no
+bound is uniform in the number of the steps. -/
+abbrev IsBlochFibreFamilyAlong (l : Filter α)
+    (c : ∀ a, FundamentalChart (Site (K a)) D (Y a))
+    (c' : ∀ a, FundamentalChart (Site (K a)) D' (Y' a))
+    (cz : ∀ a, FundamentalChart (Site (K a)) Dz (Yz a))
+    (e : ∀ a, RealForm (V a) (Y a → V')) (e' : ∀ a, RealForm (W a) (Y' a → W'))
+    (ez : ∀ a, RealForm (Z a) (Yz a → Z'))
+    (ζ : ∀ a, Representation ℝ (Multiplicative (Site (K a))) (Z a))
+    (ρ : ∀ a, Representation ℝ (Multiplicative (Site (K a))) (V a))
+    (σ : ∀ a, Representation ℝ (Multiplicative (Site (K a))) (W a))
+    (A : ∀ a, Site (K a) → Z a → V a →L[ℝ] W a) (s : BlochVertexSymbols Dz Z' D V' D' W') : Prop :=
+  IsBlochVertexFamilyOn (fun _ ↦ Set.univ) (fun _ _ _ ↦ True) l c c' cz e e' ez ζ ρ σ A s
+
 end Def
 
-/-! ### The symbol at `0` and the filter -/
+/-! ### The symbol at `0`, the filter and the reading -/
 
 section Basic
 
@@ -307,6 +329,18 @@ theorem filter_mono (h : IsBlochVertexFamilyOn R L l c c' cz e e' ez ζ ρ σ A 
   isComplexification_field := h.isComplexification_field
   hasBlochVertexSymbols := h.hasBlochVertexSymbols.filter_mono hl
 
+/-- **A Bloch vertex family on a reading is one on every smaller reading**
+(`IsTorusSymbolOn.mono`, `HasBlochVertexSymbolsOn.mono`). -/
+theorem mono (h : IsBlochVertexFamilyOn R L l c c' cz e e' ez ζ ρ σ A s)
+    {R' : Finset ℤ → Set (EuclideanSpace ℝ (Fin 4) × EuclideanSpace ℝ (Fin 4))}
+    {L' : ∀ a, Site (K a) → Site (K a) → Prop} (hR : ∀ S, R' S ⊆ R S)
+    (hL : ∀ a q' q, L' a q' q → L a q' q) :
+    IsBlochVertexFamilyOn R' L' l c c' cz e e' ez ζ ρ σ A s where
+  toIsCovariantFamilyOn :=
+    { h.toIsCovariantFamilyOn with symbol_zero := h.symbol_zero.mono (hR _) hL }
+  isComplexification_field := h.isComplexification_field
+  hasBlochVertexSymbols := h.hasBlochVertexSymbols.mono hR hL
+
 end IsBlochVertexFamilyOn
 
 /-- **The values at `0` of a Bloch vertex family are a covariant family** off the singular points:
@@ -316,6 +350,13 @@ theorem IsBlochVertexFamilyAlong.toIsCovariantFamilyAlong
     (h : IsBlochVertexFamilyAlong l c c' cz e e' ez ζ ρ σ A s) :
     IsCovariantFamilyAlong l c c' e e' ζ ρ σ A s.f₀ :=
   h.toIsCovariantFamilyOn
+
+/-- **A family with symbols at every pair of labels is a Bloch vertex family**, with the singular
+points of the one-loop integrands (`IsBlochVertexFamilyOn.mono`). -/
+theorem IsBlochFibreFamilyAlong.isBlochVertexFamilyAlong
+    (h : IsBlochFibreFamilyAlong l c c' cz e e' ez ζ ρ σ A s) :
+    IsBlochVertexFamilyAlong l c c' cz e e' ez ζ ρ σ A s :=
+  h.mono (fun _ ↦ Set.subset_univ _) fun _ _ _ _ ↦ trivial
 
 end Basic
 
@@ -379,6 +420,16 @@ theorem IsBlochVertexFamilyAlong.comp {F : ∀ a, Site (K a) → Z a → V a →
     IsBlochVertexFamilyAlong l c c'' cz e e'' ez ζ ρ π (fun a q z ↦ (Γ a q z).comp (F a q z))
       (t.comp s) :=
   IsBlochVertexFamilyOn.comp (isShiftReading_torusSymbolRegularSet K) hΓ hF
+
+/-- **The rule for composites** at every pair of labels (`IsBlochVertexFamilyOn.comp`). -/
+theorem IsBlochFibreFamilyAlong.comp {F : ∀ a, Site (K a) → Z a → V a →L[ℝ] W a}
+    {Γ : ∀ a, Site (K a) → Z a → W a →L[ℝ] U a} {s : BlochVertexSymbols Dz Z' D V' D' W'}
+    {t : BlochVertexSymbols Dz Z' D' W' D'' U'}
+    (hΓ : IsBlochFibreFamilyAlong l c' c'' cz e' e'' ez ζ σ π Γ t)
+    (hF : IsBlochFibreFamilyAlong l c c' cz e e' ez ζ ρ σ F s) :
+    IsBlochFibreFamilyAlong l c c'' cz e e'' ez ζ ρ π (fun a q z ↦ (Γ a q z).comp (F a q z))
+      (t.comp s) :=
+  IsBlochVertexFamilyOn.comp (isShiftReading_univ K) hΓ hF
 
 end Comp
 
@@ -504,6 +555,19 @@ theorem IsBlochVertexFamilyAlong.adjoint
       (fun a ↦ RealForm.piLp (fun _ : Y a ↦ e₀) 2) (fun a ↦ RealForm.pi fun _ : Yz a ↦ eZ)
       ζ σ ρ (fun a q z ↦ ContinuousLinearMap.adjoint (A a q z)) (s.adjoint eZ e₀ e₀') :=
   IsBlochVertexFamilyOn.adjoint (isShiftReading_torusSymbolRegularSet K) h
+
+/-- **The rule for transposes** at every pair of labels (`IsBlochVertexFamilyOn.adjoint`). -/
+theorem IsBlochFibreFamilyAlong.adjoint
+    {A : ∀ a, Site (K a) → (Yz a → Z₀) →
+      (PiLp 2 fun _ : Y a ↦ E₀) →L[ℝ] (PiLp 2 fun _ : Y' a ↦ E₀')}
+    {s : BlochVertexSymbols Dz Z' D V₀ D' W₀}
+    (h : IsBlochFibreFamilyAlong l c c' cz (fun a ↦ RealForm.piLp (fun _ : Y a ↦ e₀) 2)
+      (fun a ↦ RealForm.piLp (fun _ : Y' a ↦ e₀') 2) (fun a ↦ RealForm.pi fun _ : Yz a ↦ eZ)
+      ζ ρ σ A s) :
+    IsBlochFibreFamilyAlong l c' c cz (fun a ↦ RealForm.piLp (fun _ : Y' a ↦ e₀') 2)
+      (fun a ↦ RealForm.piLp (fun _ : Y a ↦ e₀) 2) (fun a ↦ RealForm.pi fun _ : Yz a ↦ eZ)
+      ζ σ ρ (fun a q z ↦ ContinuousLinearMap.adjoint (A a q z)) (s.adjoint eZ e₀ e₀') :=
+  IsBlochVertexFamilyOn.adjoint (isShiftReading_univ K) h
 
 end Adjoint
 

@@ -163,7 +163,7 @@ of the level `j ≤ n + 1`, have one stencil of class `C²` at `0`, decimated by
 `Ψ_m = F_m ∘ Φ_m` near `0` on the large tori, the values on a cell of the Taylor coefficients of
 `Ψ_m` have symbols (`HasTaylorSymbolsAlong.hasTaylorCellSymbolsAlong_comp`,
 `BondLocalMapStencil.hasFibreSymbol_of_isStencilOf`,
-`BondLocalMapStencil.hasBlochSymbol₂Along_of_isStencilOf`). -/
+`BondLocalMapStencil.hasBlochFibreSymbol₂Along_of_isStencilOf`). -/
 theorem exists_hasTaylorCellSymbolsAlong_comp_of_isStencilOf {E E₁ V₁ W₀ W' : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup E₁] [NormedSpace ℝ E₁]
     [AddCommGroup V₁] [Module ℂ V₁] [FiniteDimensional ℂ V₁] [NormedAddCommGroup W₀]
@@ -207,7 +207,8 @@ theorem exists_hasTaylorCellSymbolsAlong_comp_of_isStencilOf {E E₁ V₁ W₀ W
     (continuous_bondMapSymbol₁ _ _ _ _ _ (continuous_stencilSlots _ _ _ _ _ _))
     (momentumPeriodic_bondMapSymbol₁ _ _ _ _ _ fun ℓ hℓ p ↦
       stencilSlots_add_of_mem_cubicLattice _ _ _ _ _ _ p hℓ)
-    (BondLocalMapStencil.hasBlochSymbol₂Along_of_isStencilOf hσ hK hN hc' hcz hF e₁ e₀')
+    (BondLocalMapStencil.hasBlochFibreSymbol₂Along_of_isStencilOf hσ hK hN hc' hcz hF e₁
+      e₀').hasBlochSymbol₂Along
   refine ⟨_, _, _, h.clm_comp (g := fun m ↦ (PiLp.continuousLinearEquiv 2 ℝ
     fun _ : Fin 4 × Site (P.levelSize n m j) ↦ W₀).toContinuousLinearMap) (fun _ _ ↦ rfl) ?_⟩
   filter_upwards [hΨ', hF₂, hΦ₂, hΦ₀] with m hm hFm hΦm hΦ₀m

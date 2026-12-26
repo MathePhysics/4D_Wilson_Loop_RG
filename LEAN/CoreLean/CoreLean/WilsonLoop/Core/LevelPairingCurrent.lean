@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.WilsonLoop.Core.BlochVertexFamilyField
+public import CoreLean.WilsonLoop.Core.BlochFieldMap
 public import CoreLean.WilsonLoop.Core.FibreSymbolAdjoint
 public import CoreLean.WilsonLoop.Core.FineBlochFamilies
 public import CoreLean.WilsonLoop.Core.LevelPairingStencil
@@ -124,7 +124,7 @@ theorem IsLevelLocalBilinear.exists_isBlochVertexFamilyAlong_adjoint
         (fun m ↦ P.levelBondRep n m (.id _) i)
         (fun m _ c ↦ levelPairingFamily (κ m) (S m) (ContinuousLinearMap.inr ℝ (LieSpace h𝔤)
           (LieSpace h𝔤) ∘ fieldMapL2 h𝔤 (H m).adjoint c)) s := by
-  obtain ⟨s, hs⟩ := h.exists_isBlochVertexFamilyAlong hi hS (LieSpace.realForm h𝔤)
+  obtain ⟨s, hs⟩ := h.exists_isBlochFibreFamilyAlong hi hS (LieSpace.realForm h𝔤)
     (ContinuousLinearMap.inr ℝ (LieSpace h𝔤) (LieSpace h𝔤))
   have hH' (m : ℕ) := (isComplexification_bondTranslationRep
     ((P.towerTranslationHom n m i).comp (AddMonoidHom.id _)) h𝔤).isIntertwiningMap_extendHom
@@ -133,7 +133,8 @@ theorem IsLevelLocalBilinear.exists_isBlochVertexFamilyAlong_adjoint
   have hT := HasFibreSymbol.adjoint (l := atTop) (LieSpace.realForm h𝔤) (LieSpace.realForm h𝔤)
     (c := fun m ↦ P.towerBondChart n m i hi)
     (c' := fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _)) ht (.of_forall hH')
-  exact ⟨_, hs.comp_field (cz₁ := fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
+  exact ⟨_, hs.isBlochVertexFamilyAlong.comp_field (isShiftReading_torusSymbolRegularSet _)
+    (cz₁ := fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
     (ez₁ := fun m ↦ fieldForm (Fin 4 × Site (P.levelSize n m 0)))
     (ζ₁ := fun m ↦ P.towerFieldRep n m 0)
     (fun _ ↦ RealForm.isComplexification_translation _ _ _)
@@ -144,7 +145,8 @@ theorem IsLevelLocalBilinear.exists_isBlochVertexFamilyAlong_adjoint
       (P.isUnitary_levelBondRep n m _ 0)).isIntertwining g (WithLp.toLp 2 b))⟩)
     (by simpa only [extendHom_fieldMapL2] using hT)
     (fun ℓ hℓ p ↦ by simp only [hp ℓ hℓ p])
-    ((RealForm.continuous_adjoint _ _).comp_continuousOn hc)⟩
+    ((RealForm.continuous_adjoint _ _).comp_continuousOn
+      (hc.comp continuous_snd.continuousOn fun _ hx ↦ hx.1))⟩
 
 end ZeroCouplingSetting
 

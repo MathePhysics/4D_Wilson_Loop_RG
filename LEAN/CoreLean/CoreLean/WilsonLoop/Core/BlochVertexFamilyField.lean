@@ -175,19 +175,20 @@ theorem IsBlochVertexFamilyAlong.comp_field {A : ∀ a, Site (K a) → Z a → V
     exact ContDiffAt.comp 0 (by simpa using ha q) (T a).contDiff.contDiffAt
   · simpa using h.symbol_zero
   · intro u
-    refine (IsTorusSymbolAlong.linearMap_apply
+    refine (IsTorusSymbolOn.linearMap_apply
       (L := fun a q' q ↦ blochFibreWaveₗ (c a) (c' a) (cz a) (planeWave q') (planeWave q)
         (complexDerivMap (ez a) (e a) (e' a) (A a q))) hv.vertex
       fun ℓ ↦ (h₁ u ℓ).mono (Finset.empty_subset _)).congr' ?_ fun _ _ ↦ rfl
-    filter_upwards [hd] with a ha q' q
+    filter_upwards [hd] with a ha q' q _
     rw [blochFibreWaveₗ_apply, complexDerivMap_comp_clm (ez a) (ez₁ a) _ _
       ((ha q).differentiableAt (by norm_num)), hwave]
   · intro u
-    refine (IsTorusSymbolAlong.linearMap_apply
+    refine (IsTorusSymbolOn.linearMap_apply
       (L := fun a q' q ↦ blochFibreWaveₗ (c a) (c' a) (cz a) (planeWave q') (planeWave (-q))
         (complexDerivMap (ez a) (e a) (e' a) (A a q))) hv.vertex'
-      fun ℓ ↦ (h₁' u ℓ).mono (Finset.empty_subset _)).congr' ?_ fun _ _ ↦ rfl
-    filter_upwards [hd] with a ha q' q
+      fun ℓ ↦ (h₁' u ℓ).mono
+        (torusSymbolRegularSet_anti (Finset.empty_subset _)) fun _ _ _ ↦ id).congr' ?_ fun _ _ ↦ rfl
+    filter_upwards [hd] with a ha q' q _
     rw [blochFibreWaveₗ_apply, complexDerivMap_comp_clm (ez a) (ez₁ a) _ _
       ((ha q).differentiableAt (by norm_num)), hwave]
   · intro u
@@ -196,12 +197,13 @@ theorem IsBlochVertexFamilyAlong.comp_field {A : ∀ a, Site (K a) → Z a → V
     rw [complexDerivMap_comp_clm (ez a) (ez₁ a) _ _ ((ha q).differentiableAt (by norm_num)),
       hwave, hta 0, torusMomentum_zero]
   · intro u u'
-    refine (IsTorusSymbolAlong.linearMap_apply₂
+    refine (IsTorusSymbolOn.linearMap_apply₂
       (L := fun a q' q ↦ (blochFibreWaveₗ (c a) (c' a) (cz a) (planeWave q') (planeWave q)) ∘ₗ
         (complexDeriv₂Map (ez a) (e a) (e' a) (A a q)) ∘ₗ blochWave (cz a) (planeWave (-q)))
-      hv.vertex₂ (fun ℓ ↦ (h₁' u ℓ).mono (Finset.empty_subset _))
+      hv.vertex₂ (fun ℓ ↦ (h₁' u ℓ).mono
+        (torusSymbolRegularSet_anti (Finset.empty_subset _)) fun _ _ _ ↦ id)
       fun ℓ ↦ (h₁ u' ℓ).mono (Finset.empty_subset _)).congr' ?_ fun _ _ ↦ rfl
-    filter_upwards [hd] with a ha q' q
+    filter_upwards [hd] with a ha q' q _
     simp only [LinearMap.comp_apply, blochFibreWaveₗ_apply]
     rw [complexDeriv₂Map_comp_clm (ez a) (ez₁ a) _ _ (ha q), hwave, hwave]
 

@@ -233,8 +233,9 @@ theorem exists_isBlochVertexFamilyAlong_bareMapFamily_of_reference {n m' : ℕ} 
       hm.isCovariantNear (.id _) (P.towerTranslationHom n m 0) 0
     contDiffAt := .of_forall fun m _ ↦ hC m
     symbol_zero := hg.isTorusSymbolAlong_bareMapFamily_zero h𝔤 hc hp
-    hasBlochVertexSymbols := (P.hasStencilBlochVertexSymbolsAlong_of_reference
-      (fun m ↦ bareMapFamily h𝔤 (A m)) hS (hC m') 𝔤ᵣ 𝔤ᵣ).hasBlochVertexSymbolsAlong }⟩
+    hasBlochVertexSymbols := (P.hasStencilBlochVertexSymbolsAlong_of_reference (Nat.zero_le _) 𝔤ᵣ
+      (fun m ↦ bareMapFamily h𝔤 (A m)) hS (contDiffAt_referenceStencilCoeff _ _ (hC m')) 𝔤ᵣ
+        𝔤ᵣ).hasBlochVertexSymbolsAlong }⟩
 
 /-! ### The operators on the fine bonds -/
 

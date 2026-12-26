@@ -32,7 +32,7 @@ on the cell are, on the large tori,
 `C̃²` the complex second derivative of the coefficient at `0` (`complexFDeriv₂`) and `S(p)` the
 values of the Bloch wave of momentum `p` at the slots (`stencilSlots`): a trigonometric polynomial
 in `p`, the same on all the large tori (`bondMapSymbol₂`,
-`hasBlochSymbol₂Along_complexFDeriv₂_of_isDecimatedBondLocalMap`).
+`hasBlochFibreSymbol₂Along_complexFDeriv₂_of_isDecimatedBondLocalMap`).
 
 ## Main definitions
 
@@ -55,8 +55,8 @@ in `p`, the same on all the large tori (`bondMapSymbol₂`,
   at the slots being phases times their values on the cell
   (`FundamentalChart.IsAffineIntOver.slotValues_blochWave_planeWave_neg`,
   `FundamentalChart.IsAffineIntOver.slotValues_blochWave_planeWave`).
-* `hasBlochSymbol₂Along_complexFDeriv₂_of_isDecimatedBondLocalMap`: the second derivatives of a
-  family of bond-local maps have the bilinear symbol `bondMapSymbol₂` (`HasBlochSymbol₂Along`).
+* `hasBlochFibreSymbol₂Along_complexFDeriv₂_of_isDecimatedBondLocalMap`: the second derivatives of a
+  family of bond-local maps have the bilinear symbol `bondMapSymbol₂` (`HasBlochFibreSymbol₂Along`).
 
 ## References
 
@@ -298,9 +298,9 @@ theorem eventually_blochRestrict_complexFDeriv₂_eq_bondMapSymbol₂ (hK : Tend
 `S-sec:symbols`, "Symbols", `S-lem:top-taylor` (i)): under the hypotheses of
 `eventually_blochRestrict_complexFDeriv₂_eq_bondMapSymbol₂`, the complex second derivatives at `0`
 of a family of decimated bond-local maps have the bilinear symbol `bondMapSymbol₂` at the Bloch
-waves of `-q` and `q` (`HasBlochSymbol₂Along`), a continuous periodic trigonometric polynomial
+waves of `-q` and `q` (`HasBlochFibreSymbol₂Along`), a continuous periodic trigonometric polynomial
 (`continuous_bondMapSymbol₂_apply`, `bondMapSymbol₂_add_of_mem_cubicLattice`). -/
-theorem hasBlochSymbol₂Along_complexFDeriv₂_of_isDecimatedBondLocalMap (hK : Tendsto K l atTop)
+theorem hasBlochFibreSymbol₂Along_complexFDeriv₂_of_isDecimatedBondLocalMap (hK : Tendsto K l atTop)
     {sz s' L : ℕ} (hN : ∀ a, sz * K a = N a)
     {c'f : ∀ a, FundamentalChart (Site (N' a)) D' (Y' a)}
     {c' : ∀ a, FundamentalChart (Site (K a)) Dc' (Y' a)}
@@ -317,17 +317,17 @@ theorem hasBlochSymbol₂Along_complexFDeriv₂_of_isDecimatedBondLocalMap (hK :
     {F : ∀ a, (Fin 4 × Site (N a) → E) → PiLp 2 (fun _ : Y' a ↦ W₀)}
     (hF : ∀ᶠ a in l, IsDecimatedBondLocalMap (c'f a) (ι a) κ w C (F a))
     (eE : RealForm E E') (e₀' : RealForm W₀ W') :
-    HasBlochSymbol₂Along l cz c'
+    HasBlochFibreSymbol₂Along l cz c'
       (fun a ↦ complexFDeriv₂ (RealForm.pi fun _ : Fin 4 × Site (N a) ↦ eE)
         (RealForm.piLp (fun _ : Y' a ↦ e₀') 2) (F a))
       (bondMapSymbol₂ eE e₀' π' C (stencilSlots sz oz πz (fun b' μ ↦ L * o' b' μ) κ w)) :=
-  HasBlochSymbol₂Along.of_eventually_eq l cz c'
+  HasBlochSymbol₂On.of_eventually_eq l cz c'
     (eventually_blochRestrict_complexFDeriv₂_eq_bondMapSymbol₂ hK hN hc' hcz hι hC hF eE e₀')
     (fun _ hℓ p ↦ bondMapSymbol₂_add_of_mem_cubicLattice eE e₀' π' C _
       (fun _ hℓ' p ↦ stencilSlots_add_of_mem_cubicLattice _ _ _ _ _ _ p hℓ') hℓ p)
     fun u u' ℓ ↦ (continuous_bondMapSymbol₂_apply eE e₀' π' C _
       (continuous_stencilSlots sz (oz := oz) (πz := πz) (o' := fun b' μ ↦ L * o' b' μ) κ w) u u'
-        ℓ).continuousOn
+        ℓ).comp_continuousOn continuous_snd.continuousOn
 
 end Main
 

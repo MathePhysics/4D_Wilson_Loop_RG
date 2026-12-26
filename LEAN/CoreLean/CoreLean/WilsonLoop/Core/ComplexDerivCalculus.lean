@@ -323,15 +323,10 @@ extension (`RealForm.extendHom_adjoint_continuousLinearMap`). -/
 theorem complexDerivMap_adjoint (G : Z → V →L[ℝ] W) :
     complexDerivMap ez e' e (fun x ↦ ContinuousLinearMap.adjoint (G x)) =
       ez.conjAdjoint e e' (complexDerivMap ez e e' G) := by
-  have hd : fderiv ℝ (fun x ↦ ContinuousLinearMap.adjoint (G x)) 0 =
-      (ContinuousLinearMap.realAdjoint (V := V) (W := W)).toContinuousLinearMap.comp
-        (fderiv ℝ G 0) :=
-    ContinuousLinearMap.realAdjoint.comp_fderiv (f := G)
   refine ez.ext_incl fun x ↦ ?_
   rw [complexDerivMap_incl, RealForm.conjAdjoint_apply, RealForm.conjₛₗ_incl,
-    complexDerivMap_incl, ← RealForm.extendHom_adjoint_continuousLinearMap, hd,
-    ContinuousLinearMap.comp_apply, ContinuousLinearEquiv.coe_coe,
-    ContinuousLinearMap.realAdjoint_apply]
+    complexDerivMap_incl, ← RealForm.extendHom_adjoint_continuousLinearMap,
+    ContinuousLinearMap.fderiv_adjoint_apply]
 
 /-- **The second derivative of the transposes at the complex fields is the adjoint of the second
 derivative at the conjugate fields**: `(Gᵀ)~₂[z, z'] = (G̃₂[z̄, z̄'])^*`
@@ -346,7 +341,7 @@ theorem complexDeriv₂Map_adjoint (G : Z → V →L[ℝ] W) :
     have h₁ : fderiv ℝ (fun x ↦ ContinuousLinearMap.adjoint (G x)) = fun x ↦
         (ContinuousLinearMap.realAdjoint (V := V) (W := W)).toContinuousLinearMap.comp
           (fderiv ℝ G x) :=
-      funext fun x ↦ ContinuousLinearMap.realAdjoint.comp_fderiv (f := G)
+      funext fun x ↦ ContinuousLinearMap.ext (ContinuousLinearMap.fderiv_adjoint_apply G x)
     rw [h₁]
     exact fderiv_continuousLinearEquiv_comp _ _ _
   refine ez.ext_incl fun x ↦ ez.ext_incl fun y ↦ ?_

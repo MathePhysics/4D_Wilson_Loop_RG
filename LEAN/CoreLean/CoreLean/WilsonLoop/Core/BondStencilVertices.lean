@@ -64,6 +64,7 @@ trigonometric polynomials in `(p', p)` with no singular points, the same on ever
   coefficients at `0`.
 * `IsDecimatedBondLocalStencil.contDiffAt`, `IsDecimatedBondLocalStencil.ofLp_fderiv_apply`,
   `IsDecimatedBondLocalStencil.ofLp_fderiv_fderiv_apply`: the same for decimated stencils.
+* `IsDecimatedBondLocalStencil.comp_field`: a decimated stencil in a field read from another field.
 * `IsBondLocalStencil.contDiffAt`: a bond-local stencil with coefficients of class `Cᵏ` at `0` is
   of class `Cᵏ` at `0`.
 * `IsBondLocalStencil.ofLp_fderiv_apply`, `IsBondLocalStencil.ofLp_fderiv_fderiv_apply`: its
@@ -119,6 +120,20 @@ def IsDecimatedBondLocalStencil (c : FundamentalChart (Site n₀) D Y)
   ∀ b f y d', (A b f).ofLp (c'.equiv (y, d')) =
     ∑ r, ∑ d, C r d' d (fun j ↦ b (κ j, ι y + fun i ↦ (w j i : ZMod n)))
       (f.ofLp (c.equiv (ι₀ y + fun i ↦ (v r i : ZMod n₀), d)))
+
+/-- **A decimated stencil in a field read bond by bond from another field** `b ↦ ι ∘ b` is the
+decimated stencil whose coefficients are read at `ι` of the slots. -/
+theorem IsDecimatedBondLocalStencil.comp_field {D D' P J E E₁ V W Y Y' : Type*} [Fintype D]
+    [Fintype P] [NormedAddCommGroup V] [NormedSpace ℝ V] [NormedAddCommGroup W] [NormedSpace ℝ W]
+    {n₀ n n' : ℕ} [AddAction (Site n₀) Y] [AddAction (Site n') Y']
+    {c : AddAction.FundamentalChart (Site n₀) D Y} {c' : AddAction.FundamentalChart (Site n') D' Y'}
+    {ι₀ : Site n' → Site n₀} {ι : Site n' → Site n} {v : P → Fin 4 → ℤ} {κ : J → Fin 4}
+    {w : J → Fin 4 → ℤ} {C : P → D' → D → (J → E) → V →L[ℝ] W}
+    {A : (Fin 4 × Site n → E) → PiLp 2 (fun _ : Y ↦ V) →L[ℝ] PiLp 2 (fun _ : Y' ↦ W)}
+    (h : IsDecimatedBondLocalStencil c c' ι₀ ι v κ w C A) (φ : E₁ → E) :
+    IsDecimatedBondLocalStencil c c' ι₀ ι v κ w (fun r d' d b ↦ C r d' d (φ ∘ b))
+      fun b ↦ A (φ ∘ b) :=
+  fun b f y d' ↦ h (φ ∘ b) f y d'
 
 namespace IsDecimatedBondLocalStencil
 

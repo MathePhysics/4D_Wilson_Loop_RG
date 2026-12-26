@@ -589,7 +589,8 @@ variable {α : Type*} {K : α → ℕ} [∀ a, NeZero (K a)]
 along `l`, with the coefficients `C`, the components `π'` of the target cell, the readings `R` of
 the Bloch waves of the fields at the shifts and `S` of those of the bonds at the slots: the
 vertices have the symbols `stencilBlochSymbol` at the Bloch waves of `q`, `-q` and `0`, and
-`stencilBlochSymbol₂` (`HasBlochVertexSymbolsAlong`, `hasStencilBlochVertexSymbolsAlong_iff`).
+`stencilBlochSymbol₂`, at every pair of labels (`HasBlochVertexFibresAlong`,
+`hasStencilBlochVertexSymbolsAlong_iff`).
 The readings are given once, so that statements read compactly. -/
 def HasStencilBlochVertexSymbolsAlong (l : Filter α)
     (c : ∀ a, AddAction.FundamentalChart (Site (K a)) Dc (Y a))
@@ -601,7 +602,7 @@ def HasStencilBlochVertexSymbolsAlong (l : Filter α)
     (C : P → D' → D → (J → E) → V₀ →L[ℝ] W₀)
     (R : EuclideanSpace ℝ (Fin 4) → (Dc → V') →ₗ[ℂ] (P × D × Dc' → V'))
     (S : EuclideanSpace ℝ (Fin 4) → (Dz → E') →ₗ[ℂ] (Dc' → J → E')) : Prop :=
-  HasBlochVertexSymbolsAlong l c c' cz e e' ez G (stencilBlochSymbol eE e₀ e₀' π' C R S 1)
+  HasBlochVertexFibresAlong l c c' cz e e' ez G (stencilBlochSymbol eE e₀ e₀' π' C R S 1)
     (stencilBlochSymbol eE e₀ e₀' π' C R S (-1))
     (fun p' ↦ stencilBlochSymbol eE e₀ e₀' π' C R S 0 p' 0) (stencilBlochSymbol₂ eE e₀ e₀' π' C R S)
 
@@ -616,14 +617,33 @@ theorem hasStencilBlochVertexSymbolsAlong_iff {l : Filter α}
     {R : EuclideanSpace ℝ (Fin 4) → (Dc → V') →ₗ[ℂ] (P × D × Dc' → V')}
     {S : EuclideanSpace ℝ (Fin 4) → (Dz → E') →ₗ[ℂ] (Dc' → J → E')} :
     HasStencilBlochVertexSymbolsAlong l c c' cz e e' ez G eE e₀ e₀' π' C R S ↔
-      HasBlochVertexSymbolsAlong l c c' cz e e' ez G (stencilBlochSymbol eE e₀ e₀' π' C R S 1)
+      HasBlochVertexFibresAlong l c c' cz e e' ez G (stencilBlochSymbol eE e₀ e₀' π' C R S 1)
         (stencilBlochSymbol eE e₀ e₀' π' C R S (-1))
         (fun p' ↦ stencilBlochSymbol eE e₀ e₀' π' C R S 0 p' 0)
         (stencilBlochSymbol₂ eE e₀ e₀' π' C R S) :=
   Iff.rfl
 
-alias ⟨HasStencilBlochVertexSymbolsAlong.hasBlochVertexSymbolsAlong, _⟩ :=
+alias ⟨HasStencilBlochVertexSymbolsAlong.hasBlochVertexFibresAlong, _⟩ :=
   hasStencilBlochVertexSymbolsAlong_iff
+
+/-- The symbols of a stencil off the singular points of the vertices
+(`HasBlochVertexFibresAlong.toHasBlochVertexSymbolsAlong`). -/
+theorem HasStencilBlochVertexSymbolsAlong.hasBlochVertexSymbolsAlong {l : Filter α}
+    {c : ∀ a, AddAction.FundamentalChart (Site (K a)) Dc (Y a)}
+    {c' : ∀ a, AddAction.FundamentalChart (Site (K a)) Dc' (Y' a)}
+    {cz : ∀ a, AddAction.FundamentalChart (Site (K a)) Dz (Yz a)}
+    {e : ∀ a, RealForm (V a) (Y a → V')} {e' : ∀ a, RealForm (W a) (Y' a → W')}
+    {ez : ∀ a, RealForm (Z a) (Yz a → E')} {G : ∀ a, Site (K a) → Z a → V a →L[ℝ] W a}
+    {eE : RealForm E E'} {e₀ : RealForm V₀ V'} {e₀' : RealForm W₀ W'} {π' : Dc' → D'}
+    {C : P → D' → D → (J → E) → V₀ →L[ℝ] W₀}
+    {R : EuclideanSpace ℝ (Fin 4) → (Dc → V') →ₗ[ℂ] (P × D × Dc' → V')}
+    {S : EuclideanSpace ℝ (Fin 4) → (Dz → E') →ₗ[ℂ] (Dc' → J → E')}
+    (h : HasStencilBlochVertexSymbolsAlong l c c' cz e e' ez G eE e₀ e₀' π' C R S) :
+    HasBlochVertexSymbolsAlong l c c' cz e e' ez G (stencilBlochSymbol eE e₀ e₀' π' C R S 1)
+      (stencilBlochSymbol eE e₀ e₀' π' C R S (-1))
+      (fun p' ↦ stencilBlochSymbol eE e₀ e₀' π' C R S 0 p' 0)
+      (stencilBlochSymbol₂ eE e₀ e₀' π' C R S) :=
+  h.hasBlochVertexFibresAlong.toHasBlochVertexSymbolsAlong
 
 end StencilSymbols
 
@@ -861,7 +881,7 @@ along `l`, the vertices of `G` at the Bloch waves have the symbols `stencilBloch
 `stencilBlochSymbol₂` of the stencil, with the fields read at the decimated offsets `L₀ o'` of
 the target cell (`stencilReading`) and the bonds at the decimated offsets `L o'`
 (`stencilSlots`), continuous trigonometric polynomials, the same on all the large tori
-(`HasBlochVertexSymbolsAlong`): the vertices are the decimated stencils of the vertices of the
+(`HasBlochVertexFibresAlong`): the vertices are the decimated stencils of the vertices of the
 coefficients at the values of the Bloch waves on the slots, at every label and every plane wave
 (`eventually_blochFibre_complexDerivMap_eq_stencilBlochSymbol`,
 `eventually_blochFibre_complexDeriv₂Map_eq_stencilBlochSymbol₂`), with no singular point
@@ -880,7 +900,7 @@ theorem hasStencilBlochVertexSymbolsAlong_of_isDecimatedBondLocalStencil
       (stencilReading s o π (fun b' μ ↦ L₀ * o' b' μ) v)
       (stencilSlots sz oz πz (fun b' μ ↦ L * o' b' μ) κ w) :=
   hasBlochVertexFibresAlong_of_isDecimatedBondLocalStencil hK hN₀ hN hc hc' hcz hι₀ hι hC hG eE e₀
-    e₀' |>.toHasBlochVertexSymbolsAlong
+    e₀'
 
 end Decimated
 
@@ -890,7 +910,7 @@ decimation of `hasStencilBlochVertexSymbolsAlong_of_isDecimatedBondLocalStencil`
 `L₀ = L = 1`): eventually along `l` bond-local stencils, the families `G_a(q)` have at the Bloch
 waves vertices with the symbols `stencilBlochSymbol` (at the Bloch waves of `q`, `-q` and `0`) and
 `stencilBlochSymbol₂` of the readings `stencilReading` and `stencilSlots`, continuous
-trigonometric polynomials, the same on all the large tori (`HasBlochVertexSymbolsAlong`). -/
+trigonometric polynomials, the same on all the large tori (`HasBlochVertexFibresAlong`). -/
 theorem hasStencilBlochVertexSymbolsAlong_of_isBondLocalStencil [∀ a, AddAction (Site (N a)) (Y a)]
     [∀ a, AddAction (Site (N a)) (Y' a)] (hK : Tendsto K l atTop) {s : ℕ}
     (hN : ∀ a, s * K a = N a) {cf : ∀ a, AddAction.FundamentalChart (Site (N a)) D (Y a)}

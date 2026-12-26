@@ -113,20 +113,6 @@ section Field
 
 variable {n m j : ℕ} (hj : j ≤ n)
 
-/-- **The pairing of the second-order part of the averages with a field `w` of the level at `e^{iz}`
-is a value of the family of the pairs** `(z, Rᵀw)`: the field `w` is read on the bonds of the
-level from its extension `Rᵀ w` by zero (`levelFineReading_adjoint_apply`). -/
-theorem toContinuousLinearMap_levelSecondOrderPairing_expField
-    (z : Fin 4 × Site (P.levelSize n m 0) → LieSpace h𝔤)
-    (w : LieSpace.L2 h𝔤 (Fin 4 × Site (P.levelFineSize n m j))) :
-    LinearMap.toContinuousLinearMap
-        (P.levelSecondOrderPairing n m j hj (expField h𝔤 1 z).toConfig w) =
-      P.levelSecondOrderFamily n m j hj
-        fun x ↦ (z x, ((P.levelFineReading n m j hj).adjoint w).ofLp x) := by
-  rw [levelSecondOrderFamily]
-  congr 2
-  exact (P.levelFineReading_adjoint_apply hj w).symm
-
 variable (n m j) in
 /-- **The pair field of `Δ^{(2)}(V, J(V))`** (Core `def:landau-operators`(iii)): at `V = e^{iz}`,
 the pair `(z, Rᵀ w(z))` of the fine field `z` and the field `w(z) = H(V)ᵀ J(V)` on the bonds of the
@@ -147,7 +133,7 @@ theorem bareMapFamily_levelDelta2At (z : Fin 4 × Site (P.levelSize n m 0) → L
         ContinuousLinearMap.adjoint
           (P.levelSecondOrderFamily n m j hj (P.levelDelta2PairField n m j hj z)) := by
   unfold levelDelta2PairField
-  rw [← toContinuousLinearMap_levelSecondOrderPairing_expField, bareMapFamily,
+  rw [← toContinuousLinearMap_levelSecondOrderPairing_expField _ hj, bareMapFamily,
     levelDelta2At, levelSecondCorrection, map_add]
   rfl
 
@@ -408,7 +394,7 @@ rule for products applies (`HasBlochSymbol₂Along.clm_apply`) with
 * the fibre symbols of the vertices of `A`, read at the plane wave of `q` for the Bloch wave of
   `-q`;
 * the symbol of `DJ(0) = 𝐇(1)` (`hasFibreSymbol_levelHessian_one`) and the bilinear symbol of
-  `D²J(0)` (`exists_hasBlochSymbol₂Along_chainCurrentAt`);
+  `D²J(0)` (`exists_hasBlochFibreSymbol₂Along_chainCurrentAt`);
 
 then `K` has the constant fibre `k` (`hasFibreSymbol_extendHom_levelDelta2PairInr`). -/
 theorem exists_hasBlochSymbol₂Along_levelDelta2PairField
@@ -433,7 +419,8 @@ theorem exists_hasBlochSymbol₂Along_levelDelta2PairField
         (fun m ↦ complexFDeriv₂ (fieldForm (Fin 4 × Site (P.levelSize n m 0)))
           (RealForm.pi fun _ : Fin 4 × Site (P.levelSize n m 0) ↦ (𝔤ᵣ).prod 𝔤ᵣ)
           (P.levelDelta2PairField n m j hj)) t₂ := by
-  obtain ⟨j₂, hj₂⟩ := P.exists_hasBlochSymbol₂Along_chainCurrentAt n
+  obtain ⟨j₂, hj₂⟩ := P.exists_hasBlochFibreSymbol₂Along_chainCurrentAt n
+  replace hj₂ := hj₂.hasBlochSymbol₂Along
   obtain ⟨h, -, -, hh⟩ := P.exists_hasFibreSymbol_levelMinimiserOne n j hj
   have hj₁ := (P.hasFibreSymbol_levelHessian_one n).isTorusSymbolAlong_external
     (fun ℓ hℓ p ↦ P.hessianSymbol_add_of_mem_cubicLattice n p hℓ)
@@ -448,7 +435,7 @@ theorem exists_hasBlochSymbol₂Along_levelDelta2PairField
       (cellForm (Fin 4 × Site (P.levelFineSize n m j)))
       (ContinuousLinearMap.adjoint (bareMapFamily h𝔤 (P.levelMinimiserAt n m j hj) 0) : _ →ₗ[ℝ] _))
     (.of_forall fun m ↦ by simp only [bareMapFamily_zero, levelMinimiserAt_one]; rfl)
-  have hM := HasBlochSymbol₂Along.clm_apply
+  have hM := HasBlochSymbol₂On.clm_apply
     (A := fun m z ↦ ContinuousLinearMap.adjoint (bareMapFamily h𝔤 (P.levelMinimiserAt n m j hj) z))
     (J := fun m ↦ P.chainCurrentAt n m) (ζ := fun m ↦ P.towerFieldRep n m 0)
     (ρ := fun m ↦ P.levelBondRep n m (.id _) 0)
@@ -498,8 +485,9 @@ theorem eventually_hasFineBondBlochFamily_bareLevelDelta2 [ConnectedSpace G.carr
   filter_upwards [eventually_exists_isBlochVertexFamilyOn_bareLevelMinimiserAt] with P hH n j hj
   obtain ⟨sH, hsH⟩ := hH n j hj
   have hA := hsH.adjoint (isShiftReading_univ _)
-  obtain ⟨sF, hF⟩ := P.exists_isBlochVertexFamilyAlong_levelSecondOrderFamily n j hj
+  obtain ⟨sF, hF⟩ := P.exists_isBlochFibreFamilyAlong_levelSecondOrderFamily n j hj
     ((𝔤ᵣ).prod 𝔤ᵣ) (ContinuousLinearMap.id ℝ _)
+  replace hF := hF.isBlochVertexFamilyAlong
   have hd := hA.contDiffAt.mono fun m hm ↦ hm 0
   obtain ⟨t, ht, htc, htp⟩ := P.exists_hasFibreSymbol_fderiv_levelDelta2PairField hj
     (hd.mono fun m hm ↦ hm.differentiableAt two_ne_zero)

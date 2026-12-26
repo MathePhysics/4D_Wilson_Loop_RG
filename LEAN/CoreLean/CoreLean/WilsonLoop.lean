@@ -120,6 +120,7 @@ public import CoreLean.WilsonLoop.Core.BilinearBlochSymbol
 public import CoreLean.WilsonLoop.Core.BilinearBlochSymbolApply
 public import CoreLean.WilsonLoop.Core.BlochFibreIntegrand
 public import CoreLean.WilsonLoop.Core.BlochFibreIntegrandFibres
+public import CoreLean.WilsonLoop.Core.BlochFieldMap
 public import CoreLean.WilsonLoop.Core.BlochHessianDefect
 public import CoreLean.WilsonLoop.Core.BlochHessianDifference
 public import CoreLean.WilsonLoop.Core.BlochHessianDifferenceSup
@@ -1116,6 +1117,7 @@ public import CoreLean.WilsonLoop.Core.LevelTwoLinearParts
 public import CoreLean.WilsonLoop.Core.LevelUniformLandau
 public import CoreLean.WilsonLoop.Core.LevelUnitGaugeAverage
 public import CoreLean.WilsonLoop.Core.LevelUnitLattice
+public import CoreLean.WilsonLoop.Core.LevelUnitSecondOrderVertices
 public import CoreLean.WilsonLoop.Core.LevelUnitSymbols
 public import CoreLean.WilsonLoop.Core.LieCCompression
 public import CoreLean.WilsonLoop.Core.LieForm

@@ -113,7 +113,7 @@ variable [Finite Dz] [Module.Finite ℂ Z']
 (`HasTaylorSymbols₁Along`), and the derivatives `DF_a(0)~` have the continuous periodic fibre symbol
 `s`, then the values on a cell of the coefficients of first order of `Ψ` have the symbols
 `s(p) φ₁(p)` and `s(-p) φ₁'(p)`, the conjugate plane wave being that of `-q`
-(`complexFieldDeriv_comp`, `IsTorusSymbolAlong.linearMap_apply`, `IsTorusSymbolAlong.comp_neg`). -/
+(`complexFieldDeriv_comp`, `IsTorusSymbolOn.linearMap_apply`, `IsTorusSymbolAlong.comp_neg`). -/
 theorem HasTaylorSymbols₁Along.hasTaylorCellSymbols₁Along_comp
     (hΦ : HasTaylorSymbols₁Along l cz ez Φ φ₁ φ₁')
     (hΨ : ∀ᶠ a in l, Ψ a =ᶠ[𝓝 0] fun b ↦ F a (Φ a b))
@@ -131,19 +131,19 @@ theorem HasTaylorSymbols₁Along.hasTaylorCellSymbols₁Along_comp
     IsModuleTopology.continuous_of_linearMap (ℓ ∘ₗ LinearMap.applyₗ u)
   constructor
   · intro ν X ℓ
-    refine (IsTorusSymbolAlong.linearMap_apply (L := fun a _ q ↦ ℓ ∘ₗ blochFibre (cz a) (cw a)
+    refine (IsTorusSymbolOn.linearMap_apply (L := fun a _ q ↦ ℓ ∘ₗ blochFibre (cz a) (cw a)
       (planeWave q) ((ez a).extendHom (ew a) (fderiv ℝ (F a) 0 : Z a →ₗ[ℝ] W a)))
       (g := fun _ p ↦ ℓ ∘ₗ s p)
       (fun u ↦ hT.map (hv u ℓ)) (hΦ.symbol₁ ν X)).congr' ?_ fun _ _ ↦ rfl
-    filter_upwards [hΦ.mem_isotypic, hΨ, hF, hΦ₁, hΦ₀] with a hiso hΨa hFa hΦa hΦ₀a q' q
+    filter_upwards [hΦ.mem_isotypic, hΨ, hF, hΦ₁, hΦ₀] with a hiso hΨa hFa hΦa hΦ₀a q' q _
     rw [complexFieldDeriv_comp (ez a) (ew a) hΨa hFa hΦa hΦ₀a, LinearMap.comp_apply,
       blochFibre_apply, blochWave_blochRestrict _ _ (hiso q ν X)]
   · intro μ X ℓ
-    refine (IsTorusSymbolAlong.linearMap_apply (L := fun a _ q ↦ ℓ ∘ₗ blochFibre (cz a) (cw a)
+    refine (IsTorusSymbolOn.linearMap_apply (L := fun a _ q ↦ ℓ ∘ₗ blochFibre (cz a) (cw a)
       (planeWave (-q)) ((ez a).extendHom (ew a) (fderiv ℝ (F a) 0 : Z a →ₗ[ℝ] W a)))
       (g := fun _ p ↦ ℓ ∘ₗ s (-p))
       (fun u ↦ hT.comp_neg.map (hv u ℓ)) (hΦ.symbol₁' μ X)).congr' ?_ fun _ _ ↦ rfl
-    filter_upwards [hΦ.mem_isotypic', hΨ, hF, hΦ₁, hΦ₀] with a hiso hΨa hFa hΦa hΦ₀a q' q
+    filter_upwards [hΦ.mem_isotypic', hΨ, hF, hΦ₁, hΦ₀] with a hiso hΨa hFa hΦa hΦ₀a q' q _
     rw [complexFieldDeriv_comp (ez a) (ew a) hΨa hFa hΦa hΦ₀a, LinearMap.comp_apply,
       blochFibre_apply, blochWave_blochRestrict _ _ (hiso q μ X)]
 

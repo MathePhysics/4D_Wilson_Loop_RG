@@ -232,7 +232,7 @@ theorem exists_hasBlochVertexSymbolsAlong_bareLevelCentralMap (n j : ℕ) (hj : 
       (fun m _ ↦ bareMapFamily G.lieInput_of_compactSpace (P.levelCentralMapAt n m j hj))
       g₁ g₁' g₁₀ g₂ := by
   have : NeZero L := ⟨P.odd_L.pos.ne'⟩
-  refine ⟨_, _, _, _, hasStencilBlochVertexSymbolsAlong_of_isDecimatedBondLocalStencil
+  refine ⟨_, _, _, _, (hasStencilBlochVertexSymbolsAlong_of_isDecimatedBondLocalStencil
     (s := 1) (s' := 1) (L₀ := 1) (L := L ^ (n + 1 - j)) (v := fun _ : Unit ↦ 0)
     (κ := fun x : (Fin 4 × (Fin 4 → Fin (L ^ (n - j)))) × Fin 4 × Site (L * 2) ↦ x.2.1)
     (w := fun x ↦
@@ -244,7 +244,7 @@ theorem exists_hasBlochVertexSymbolsAlong_bareLevelCentralMap (n j : ℕ) (hj : 
     (fun _ ↦ AddAction.FundamentalChart.isAffineIntOver_refl _)
     (fun _ ↦ AddAction.FundamentalChart.isAffineIntOver_refl _)
     (fun m ↦ (P.towerChart_isAffineIntChart n m j _).prodSnd_isAffineIntOver _)
-    ?_ ?_ ?_ ?_ _ _ _⟩
+    ?_ ?_ ?_ ?_ _ _ _).hasBlochVertexSymbolsAlong⟩
   · exact .of_forall fun _ z ↦ by simp
   · exact .of_forall fun _ z ↦ P.towerTranslationHom_intCast (hj.trans n.le_succ) z
   · exact fun t d' d ↦ (analyticAt_unitCentralStencilCoeff P.isLogRadius.pos
