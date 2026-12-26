@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.HistoryFactorContinuity
 public import CoreLean.WilsonLoop.Core.OldTestsCubes
 public import CoreLean.WilsonLoop.Core.StepComponentForm
 public import CoreLean.WilsonLoop.Core.TrivialTerm
@@ -64,9 +65,15 @@ small neighbourhood of the trivial field.
   `n + 1`, so that it has a block coordinate.
 * `CoreTerm.integrand_newStepTerm_univ_eventuallyEq_zero`: off the closure of `𝒲` the new term of
   `(𝕋, ∅, 𝕋)` vanishes near the block field.
-* `CoreTerm.continuousAt_integrand_newStepTerm_univ_of_mem_interior` (`sorry`),
-  `CoreTerm.continuousAt_historyFactor_newStepTerm_univ_of_mem_interior` (`sorry`): in the interior
-  of `𝒲` the new term and the factor `F` of a history are continuous.
+* `Scales.PlaqSmallOn.eventually_nhds`, `Label.isRegularData_top_of_plaqSmallOn`: plaquettes
+  strictly below a bound stay below it nearby, and the data of the label of `ℓ₀` are regular when
+  the plaquettes of the top layer are small.
+* `CoreTerm.data_newStepTerm_univ_blockEquiv_symm_succ`, `CoreTerm.data_newStepTerm_univ_of_le`:
+  the data of the new term of `(𝕋, ∅, 𝕋)` are its block field on the top layer and fixed below.
+* `CoreTerm.continuousAt_integrand_newStepTerm_univ_of_mem_interior` (`sorry`): in the interior of
+  `𝒲` the new term is continuous.
+* `CoreTerm.continuousAt_historyFactor_newStepTerm_univ_of_mem_regularSet`: on `𝒲` the factor `F`
+  of a history of the new term is continuous.
 * `CoreTerm.continuousAt_integrand_mulFactor_newStepTerm_univ`,
   `Density.continuousAt_integrand_term_mulFactor_step_univ`: the new term of `(𝕋, ∅, 𝕋)`, times the
   factor `F`, is continuous on the region `fibreReach` of a region on which the old term is.
@@ -118,7 +125,51 @@ theorem mem_layerPlaquettes_of_eq_univ {j : ℕ} {hj : j ≤ S.k} (h : D.Ω j = 
 
 end DomainSeq
 
+omit [CompactSpace G.carrier] in
+/-- **Plaquettes strictly below a bound stay below it nearby** (Core, `def:regular-fields`(i)): if
+the plaquettes of `V₀` in `Z` are at most `ε₀ < ε`, those of the fields near `V₀` are at most `ε`
+(`ContinuousAt.eventually_plaqDev_le`). -/
+theorem Scales.PlaqSmallOn.eventually_nhds {S : Scales} {j : ℕ} {hj : j ≤ S.k}
+    {Z : Finset (Site S.size)} {ε₀ ε : ℝ} {V₀ : GField G (S.cellNum j)}
+    (h : S.PlaqSmallOn j hj Z ε₀ V₀) (hε : ε₀ < ε) :
+    ∀ᶠ V in 𝓝 V₀, S.PlaqSmallOn j hj Z ε V :=
+  continuousAt_id.eventually_plaqDev_le (finite_toSet _) fun p hp ↦ (h p hp).trans_lt hε
+
 namespace Label
+
+/-- **The data of the label of `ℓ₀` are regular when the plaquettes of the top layer are small**
+(Core, `def:regular-data`): the label `Label.top` of the order `n` has `Ω_j = 𝕋` for `j ≤ n`, so
+its only layer with plaquettes of the data is `Γ_n`, whose plaquettes are all the positive
+plaquettes of `T^{(n)}`, read on the datum `V_n` itself; if they are at most `ε`, the data are
+regular with the constant `ε` on every set `W`. -/
+theorem isRegularData_top_of_plaqSmallOn {n : ℕ} {hn : n ≤ C.k} {r : ℝ} (hr : G.IsLogRadius r)
+    (W : Finset (Site C.size)) {V : Data G C.toScales} {ε : ℝ}
+    (h : C.PlaqSmallOn n hn univ ε (V n)) :
+    IsRegularData hr (top C n hn).toDomainSeq W V ε := by
+  intro j hj p hp _
+  obtain ⟨hlt, ⟨x, hxc, hx⟩, hout⟩ := (DomainSeq.mem_layerPlaquettes _).1 hp
+  have hx' : x ∈ (top C n hn).Ω j := hx
+  have hout' : ∀ y ∈ DomainSeq.plaqCornerSites j hj p, y ∉ (top C n hn).Ω (j + 1) := hout
+  rw [top_Ω] at hx' hout'
+  have hjn : j = n := by
+    by_contra hne
+    rcases Nat.lt_or_gt_of_ne hne with hlt' | hgt
+    · exact hout' x hxc (by simp only [show j + 1 ≤ n by omega, ↓reduceIte]; exact mem_univ x)
+    · simp only [show ¬j ≤ n by omega, ↓reduceIte] at hx'
+      exact notMem_empty x hx'
+  subst hjn
+  have hD : dataPlaqField hr (top C j hn).toDomainSeq V j hj = V j := by
+    cases j with
+    | zero => rfl
+    | succ i =>
+      funext μ y
+      have hc : (C.cells (i + 1) hj).centre y ∈ (top C (i + 1) hn).toDomainSeq.Ω (i + 1) := by
+        change _ ∈ (top C (i + 1) hn).Ω (i + 1)
+        simp only [top_Ω, le_refl, ↓reduceIte]
+        exact mem_univ _
+      simp only [dataPlaqField, hc, true_or, ite_true]
+  rw [hD]
+  exact h p (mem_plaquettesIn.2 ⟨hlt, fun z _ ↦ mem_filter.2 ⟨mem_univ _, mem_univ _⟩⟩)
 
 variable {n : ℕ} {ℓ : Label C n} {hk : n < C.k} (hLR : 27 < 8 * C.L * C.R (n + 1))
   {Ω : ℓ.newRegions hk}
@@ -478,28 +529,94 @@ theorem continuousAt_integrand_newStepTerm_univ_of_mem_interior (hΛ : t.label.N
   have _ := @StepIdentitySetting.continuousAt_test_of_restrict_mem_regularSet_univ
   sorry
 
-/-- **In the interior of `𝒲` the factor of a history of the new term is continuous** (Core,
-`thm:step-density`, the factor `F_{n+1}`; [WL] `eq:history-factor`): the factor
-`exp(c A(φ_{n+1}, U_{n+1}))` of the new term of `(𝕋, ∅, 𝕋)` (`historyFactor`) is continuous in its
-block coordinate at every block field whose restriction `W` lies in the interior of `𝒲`.  The Core
-states no continuity of the factor, only its value at the trivial field.
+variable (c f T hT t') in
+/-- **The top layer of the data of the new term of `(𝕋, ∅, 𝕋)` is its block field** (Core,
+`def:step-operation`, the proof of `thm:step-identity`): the data of the new term carry
+`(W, M(V^{out}_n))` on the layer `n + 1`, which is the block field. -/
+theorem data_newStepTerm_univ_blockEquiv_symm_succ (hΛ : t.label.NoLargeFields)
+    (V : GField G (C.cellNum (n + 1))) :
+    (t.newStepTerm c f T hT (Label.univRegion hΛ) ∅ t' univ).data
+      (((t.newStepTerm c f T hT (Label.univRegion hΛ) ∅ t' univ).blockEquiv
+        (Z_newStepTerm_univ c f T hT t' hΛ)
+        (nonempty_componentForm_newStepTerm_univ c f T hT t' hΛ)).symm V) (n + 1) = V := by
+  have hy := DensityTerm.toBlock_blockEquiv_symm (Z_newStepTerm_univ c f T hT t' hΛ)
+    (nonempty_componentForm_newStepTerm_univ c f T hT t' hΛ) V
+  exact Data.withStep_succ.trans hy
 
-`sorry`.  The background `U_{n+1}` of the new term is the minimiser of the new label at the data
-of the step (`CoreTerm.background_stepTerm`), which are regular near `W`; the action is invariant
-under the gauge transformations, so that it is a continuous function of the data there
-(`continuousOn_comp_axialMinimiser`, `thm:minimiser`).  Off `𝒲` the background need not be
-continuous, which is why the factor is asked for in the interior only. -/
-theorem continuousAt_historyFactor_newStepTerm_univ_of_mem_interior (hΛ : t.label.NoLargeFields)
-    (a : ℝ) (φ : f.Fields) {W : GField G (C.cellNum (n + 1))}
+/-- **The lower layers of the data of the new term of `(𝕋, ∅, 𝕋)` are fixed** (Core,
+`def:step-operation`): without large fields the fibre of the component form is a point, and at
+`Ω_{n+1} = 𝕋` so is the field `V^{out}_n`, so that the data of the new term on the layers `i ≤ n`
+are the same at all its fields. -/
+theorem stepTermData_univ_of_le (hΛ : t.label.NoLargeFields) {i : ℕ} (hi : i ≤ n)
+    (y y' : t.stepTermField c f T (Label.univRegion hΛ) ∅ univ) :
+    t.stepTermData c f T (Label.univRegion hΛ) ∅ univ y i =
+      t.stepTermData c f T (Label.univRegion hΛ) ∅ univ y' i := by
+  have := Label.isEmpty_largeComponents_of_Z_eq_empty (Label.noLargeFields_iff_Z_eq_empty.1 hΛ)
+  have := Label.isEmpty_stepOutBonds_univRegion (hk := hk) hΛ
+  have h1 : stepTermFibre y = stepTermFibre y' := Subsingleton.elim _ _
+  have h2 : stepTermVout y = stepTermVout y' := Subsingleton.elim _ _
+  simp only [stepTermData, stepNewData, Data.withStep_of_ne_succ (show i ≠ n + 1 by omega),
+    stepTermOutField, h1, h2]
+
+variable (c f T hT t') in
+/-- **The lower layers of the data of the new term of `(𝕋, ∅, 𝕋)` are fixed**
+(`stepTermData_univ_of_le`). -/
+theorem data_newStepTerm_univ_of_le (hΛ : t.label.NoLargeFields) {i : ℕ} (hi : i ≤ n)
+    (y y' : (t.newStepTerm c f T hT (Label.univRegion hΛ) ∅ t' univ).Field) :
+    (t.newStepTerm c f T hT (Label.univRegion hΛ) ∅ t' univ).data y i =
+      (t.newStepTerm c f T hT (Label.univRegion hΛ) ∅ t' univ).data y' i :=
+  stepTermData_univ_of_le hΛ hi y y'
+
+/-- **On `𝒲` the factor of a history of the new term is continuous** (Core, `thm:step-density`,
+the factor `F_{n+1}`; [WL] `eq:history-factor`; the proof of `lem:step-term`): the factor
+`exp(c A(φ_{n+1}, U_{n+1}))` of the new term of `(𝕋, ∅, 𝕋)` (`historyFactor`) is continuous in its
+block coordinate at every block field whose restriction `W` lies in `𝒲`.  The Core states no
+continuity of the factor, only its value at the trivial field.
+
+The new label is that of `ℓ₀` (`label_newStepTerm_univ`), whose data are regular as soon as the
+plaquettes of the block field are small (`Label.isRegularData_top_of_plaqSmallOn`).  On `𝒲` they
+are at most `ε' < a^v_1` (`StepIdentitySetting.plaqSmallOn_of_restrict_mem_regularSet_univ`,
+`newDataConstant_lt_a₁v`), so the data are regular with `a^v_1` near `W`
+(`Scales.PlaqSmallOn.eventually_nhds`).  The data move continuously with the block field
+(`data_newStepTerm_univ_blockEquiv_symm_succ`, `data_newStepTerm_univ_of_le`), and the factor is a
+continuous function of regular data (`continuousOn_historyFactor_comp`, from `thm:minimiser`(ii) and
+the gauge invariance of the action). -/
+theorem continuousAt_historyFactor_newStepTerm_univ_of_mem_regularSet
+    (hΛ : t.label.NoLargeFields) (a : ℝ) (φ : f.Fields) {W : GField G (C.cellNum (n + 1))}
     (hW : ∀ Vout, GField.restrict _ W ∈
-      interior ((T.componentFibre hT f φ).regularSet (Label.univRegion hΛ) Vout)) :
+      (T.componentFibre hT f φ).regularSet (Label.univRegion hΛ) Vout) :
     ContinuousAt (fun V ↦ (t.newStepTerm c f T hT (Label.univRegion hΛ) ∅ t' univ).historyFactor a
       (((t.newStepTerm c f T hT (Label.univRegion hΛ) ∅ t' univ).blockEquiv
         (Z_newStepTerm_univ c f T hT t' hΛ)
         (nonempty_componentForm_newStepTerm_univ c f T hT t' hΛ)).symm V))
       W := by
-  have _ := @continuousOn_comp_axialMinimiser.{0, 0}
-  sorry
+  set g := fun V ↦ ((t.newStepTerm c f T hT (Label.univRegion hΛ) ∅ t' univ).blockEquiv
+    (Z_newStepTerm_univ c f T hT t' hΛ)
+    (nonempty_componentForm_newStepTerm_univ c f T hT t' hΛ)).symm V
+  have hd (i : ℕ) (hi : i ≤ n + 1) : Continuous fun V ↦
+      (t.newStepTerm c f T hT (Label.univRegion hΛ) ∅ t' univ).data (g V) i := by
+    rcases Nat.lt_or_eq_of_le hi with hi | rfl
+    · simp only [data_newStepTerm_univ_of_le c f T hT t' hΛ (Nat.lt_succ_iff.1 hi) _ (g W)]
+      exact continuous_const
+    · simp only [g, data_newStepTerm_univ_blockEquiv_symm_succ]
+      exact continuous_id
+  have hB (V : GField G (C.cellNum (n + 1))) :
+      ((t.newStepTerm c f T hT (Label.univRegion hΛ) ∅ t' univ).data (g V)).background =
+        ((t.newStepTerm c f T hT (Label.univRegion hΛ) ∅ t' univ).data (g W)).background := by
+    simp only [Data.background, data_newStepTerm_univ_of_le c f T hT t' hΛ (Nat.zero_le n) (g V)
+      (g W)]
+  have := Label.isEmpty_stepOutBonds_univRegion (hk := hk) hΛ
+  refine (continuousOn_historyFactor_comp
+    (hasAxialBackground_newStepTerm t c f T hT (Label.univRegion hΛ) ∅ t' univ) T.minimiserSetting
+    n.succ_pos hd hB a).continuousAt ?_
+  have hsmall := (T.componentFibre hT f φ).plaqSmallOn_of_restrict_mem_regularSet_univ
+    (Label.coe_univRegion hΛ) (hW default) univ
+  filter_upwards [hsmall.eventually_nhds (T.componentFibre hT f φ).newDataConstant_lt_a₁v]
+    with V hV
+  show IsRegularData _ _ _ _ _
+  rw [label_newStepTerm_univ hΛ]
+  refine Label.isRegularData_top_of_plaqSmallOn _ _ ?_
+  rwa [data_newStepTerm_univ_blockEquiv_symm_succ]
 
 /-- **The step carries the continuity of a term without large fields to the region which its
 fluctuations reach** (Core, `lem:step-term`, `def:step-operation`, `thm:step-density`; [WL]
@@ -513,7 +630,7 @@ continuity on a region is the form in which it is carried from one order to the 
 The two cases of `fibreReach`: off the closure of `𝒲` the new term vanishes near the block field
 (`integrand_newStepTerm_univ_eventuallyEq_zero`), and with it the product with the factor; in the
 interior of `𝒲` the new term (`continuousAt_integrand_newStepTerm_univ_of_mem_interior`) and the
-factor (`continuousAt_historyFactor_newStepTerm_univ_of_mem_interior`) are continuous.  The factor
+factor (`continuousAt_historyFactor_newStepTerm_univ_of_mem_regularSet`) are continuous.  The factor
 alone is not asked for off `𝒲`, where the background need not be continuous. -/
 theorem continuousAt_integrand_mulFactor_newStepTerm_univ (hΛ : t.label.NoLargeFields)
     (hF : t.StepFactorHyp c T) {U : Set (GField G (C.cellNum n))}
@@ -540,8 +657,8 @@ theorem continuousAt_integrand_mulFactor_newStepTerm_univ (hΛ : t.label.NoLarge
     rw [hV, Pi.zero_apply, zero_mul]
   · exact (continuousAt_integrand_newStepTerm_univ_of_mem_interior hΛ hF hc φ hW
       (Unique.forall_iff.2 h.1)).mul
-      (continuousAt_historyFactor_newStepTerm_univ_of_mem_interior hΛ a φ
-        (Unique.forall_iff.2 h.1))
+      (continuousAt_historyFactor_newStepTerm_univ_of_mem_regularSet hΛ a φ
+        (Unique.forall_iff.2 (interior_subset h.1)))
 
 end CoreTerm
 

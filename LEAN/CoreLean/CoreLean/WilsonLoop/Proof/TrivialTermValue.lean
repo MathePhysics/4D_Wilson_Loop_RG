@@ -78,9 +78,9 @@ that one of them, the term of the trivial term, is itself continuous and positiv
   the region once the fibres meet the frontiers of the sets `𝒲` in null sets (`one_mem_topReach`).
   The continuity carried by one step is
   `CoreTerm.continuousAt_integrand_mulFactor_newStepTerm_univ`, which rests on the continuity of
-  the new term and of the factor `F` in the interior of `𝒲`
-  (`CoreTerm.continuousAt_integrand_newStepTerm_univ_of_mem_interior`,
-  `CoreTerm.continuousAt_historyFactor_newStepTerm_univ_of_mem_interior`, `sorry`).
+  the new term in the interior of `𝒲`
+  (`CoreTerm.continuousAt_integrand_newStepTerm_univ_of_mem_interior`, `sorry`) and of the factor
+  `F` on `𝒲` (`CoreTerm.continuousAt_historyFactor_newStepTerm_univ_of_mem_regularSet`).
 
 ## References
 
@@ -250,9 +250,8 @@ The term is the new term of `(Ω_{n+1}, 𝖱, Λ_{n+1}) = (𝕋, ∅, 𝕋)` of 
 (`Label.univStepTermIndex`, `Density.label_term_mulFactor_step_univ`), times the factor `F`
 (`Density.mulFactor`), for the step data of the construction, which exist
 (`exists_isConstruction_historyDensity`).  Its continuity on `topReach (n + 1)` is that carried by
-one step (`Density.continuousAt_integrand_term_mulFactor_step_univ`, which rests on the open leaves
-`CoreTerm.continuousAt_integrand_newStepTerm_univ_of_mem_interior` and
-`CoreTerm.continuousAt_historyFactor_newStepTerm_univ_of_mem_interior`): `topReach (n + 1)` is the
+one step (`Density.continuousAt_integrand_term_mulFactor_step_univ`, which rests on the open leaf
+`CoreTerm.continuousAt_integrand_newStepTerm_univ_of_mem_interior`): `topReach (n + 1)` is the
 region `fibreReach` of `topReach n` for the steps of the run (`mem_topReach_succ`).  Its positivity
 at the trivial field follows from that of the old term and its continuity at `V_n = 1`
 (`Density.integrand_term_mulFactor_step_univ_pos`, with the bounded factor of the step,

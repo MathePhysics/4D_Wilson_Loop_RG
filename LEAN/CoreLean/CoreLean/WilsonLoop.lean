@@ -858,6 +858,7 @@ public import CoreLean.WilsonLoop.Core.History
 public import CoreLean.WilsonLoop.Core.HistoryBackgroundLayers
 public import CoreLean.WilsonLoop.Core.HistoryBlockLayers
 public import CoreLean.WilsonLoop.Core.HistoryFactor
+public import CoreLean.WilsonLoop.Core.HistoryFactorContinuity
 public import CoreLean.WilsonLoop.Core.HistoryFactorGauge
 public import CoreLean.WilsonLoop.Core.HistoryInductionSum
 public import CoreLean.WilsonLoop.Core.HistoryLayerPlaquettes
