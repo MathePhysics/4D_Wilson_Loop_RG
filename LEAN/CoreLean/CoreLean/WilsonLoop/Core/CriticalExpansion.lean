@@ -121,6 +121,26 @@ theorem CriticalExpansionNumbers.IsSmall.α₀_le_regAvgSmallConst {K : Critical
   refine hs.2.1.trans <| (mul_le_mul_of_nonneg_left hK (by positivity)).trans ?_
   exact mul_le_of_le_one_left (regAvgSmallConst_pos G hr hL).le (inv_le_one_of_one_le₀ hL')
 
+/-- **The averages of a regular base** (Core, `eq:base-setting`, `prop:relative-average-order`): the
+data of a gauge field with the bounds of `lem:base-setting` on the neighbourhood `𝒩` of a support
+are its averages. -/
+theorem DomainSeq.layerData_eq_toLayer_averages_of_baseFieldBounds (hr : G.IsLogRadius r)
+    (hG : G.LieInput) {D : DomainSeq S e he R} {W : Finset (Site S.size)}
+    (hΩ : D.toSeqDom.IsWide (S.toTorus W)) (hRM : 2 * S.L ≤ R * S.L ^ e)
+    (hW : SupportCollar D.toSeqDom (D.toSeqDom.ef ⁻¹' S.toTorus W)) {m R₁ : ℕ}
+    {𝒩 : Set (Site (SequenceAverages.N0 D.toSeqDom))}
+    (h𝒩 : RetainedBaseNeighbourhood D.toSeqDom m R₁ (S.toTorus W) 𝒩) {α₀ : ℝ} (hα₀ : 0 ≤ α₀)
+    (hα₀r : α₀ ≤ regAvgSmallConst G r S.L) {U : GField G S.size}
+    (hU : RetainedBaseFieldBounds hG 𝒩 (U.toConfig.cast D.size_eq_N0) α₀) :
+    layerData D.toSeqDom (U.toConfig.cast D.size_eq_N0) = (Data.averages hr U).toLayer D := by
+  have hsub : Site.cast D.size_eq_N0 '' (W : Set (Site S.size)) ⊆ 𝒩 := by
+    rw [← D.ef_preimage_toTorus]
+    exact retained_plaquette_neighbourhood_contains_support _ _ _ _ _ h𝒩
+  exact DomainSeq.layerData_eq_toLayer_averages_of_mem_regularFields hr hG (D := D) hΩ hRM
+    (D.ef_preimage_toTorus W ▸ hW) hα₀ hα₀r <|
+      (retainedBaseFieldBounds_iff_restrict_mem_regularFields hα₀ U).1
+        (RetainedSmallField.retainedBaseFieldBounds_subset (S := D.toSeqDom) hsub hU)
+
 /-- **`lem:critical-expansion` at fixed numbers** (Core): on every sequence of domains `D` for the
 numbers `M₁`, `R₂` of `K` and every support `W` of it (the torus included,
 `DomainSeq.Support.univ`), for all `α₀ > 0`, `α₁ ≥ 0` with `eq:critical-expansion-smallness`, let
@@ -211,21 +231,13 @@ theorem exists_hasCriticalExpansion_of_grid (hr : G.IsLogRadius r) (hG : G.LieIn
   have hRM2 : K.R₂ ≤ R * S.L ^ e := (Nat.le_mul_of_pos_right _ hpow).trans hD.R₂_mul_le
   have hRM : 2 * S.L ≤ R * S.L ^ e := by omega
   obtain ⟨hΩ, hW, hcell⟩ := W.toSeqDom_reblock_conditions hD.eM₁_le (by omega)
-  have hsub : Site.cast D.size_eq_N0 '' (W.sites : Set (Site S.size)) ⊆ 𝒩 := by
-    rw [← D.ef_preimage_toTorus]
-    exact retained_plaquette_neighbourhood_contains_support _ _ _ _ _ h𝒩
-  have hregr {U : GField G S.size}
-      (hb : RetainedBaseFieldBounds hG 𝒩 (U.toConfig.cast D.size_eq_N0) α₀) :
-      SupportField.restrict W.sites U ∈ regularFields D W.sites hG α₀ :=
-    (retainedBaseFieldBounds_iff_restrict_mem_regularFields hα₀.le U).1
-      (RetainedSmallField.retainedBaseFieldBounds_subset (S := D.toSeqDom) hsub hb)
   have hW' : SupportCollar D.toSeqDom (Site.cast D.size_eq_N0 '' (W.sites : Set (Site S.size))) :=
     D.ef_preimage_toTorus W.sites ▸ hW
   have hdat {U : GField G S.size}
       (hb : RetainedBaseFieldBounds hG 𝒩 (U.toConfig.cast D.size_eq_N0) α₀) :
       layerData D.toSeqDom (U.toConfig.cast D.size_eq_N0) = (Data.averages hr U).toLayer D :=
-    DomainSeq.layerData_eq_toLayer_averages_of_mem_regularFields hr hG (D := D) hΩ hRM hW' hα₀.le
-      hα₀2 (hregr hb)
+    DomainSeq.layerData_eq_toLayer_averages_of_baseFieldBounds hr hG (D := D) hΩ hRM hW h𝒩
+      hα₀.le hα₀2 hb
   have hcar (U : GField G S.size) (μ : Fin 4) (x : Site (SequenceAverages.N0 D.toSeqDom)) :
       U.toConfig.cast D.size_eq_N0 μ x ∈ G.carrier := by
     rw [← GField.toConfig_cast]
