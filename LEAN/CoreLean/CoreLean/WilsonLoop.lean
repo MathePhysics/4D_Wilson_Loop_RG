@@ -51,6 +51,7 @@ public import CoreLean.WilsonLoop.Core.AverageOrderMoved
 public import CoreLean.WilsonLoop.Core.AveragePlaquetteEnergy
 public import CoreLean.WilsonLoop.Core.AveragePlaquettes
 public import CoreLean.WilsonLoop.Core.AverageRowContinuity
+public import CoreLean.WilsonLoop.Core.AverageStencil
 public import CoreLean.WilsonLoop.Core.AverageTranslation
 public import CoreLean.WilsonLoop.Core.AveragedData
 public import CoreLean.WilsonLoop.Core.AveragedPlaquettes
@@ -927,6 +928,7 @@ public import CoreLean.WilsonLoop.Core.LandauKernelConditionsRealForm
 public import CoreLean.WilsonLoop.Core.LandauLift
 public import CoreLean.WilsonLoop.Core.LandauLiftKernel
 public import CoreLean.WilsonLoop.Core.LandauLiftMinimiser
+public import CoreLean.WilsonLoop.Core.LandauLiftSymbol
 public import CoreLean.WilsonLoop.Core.LandauLineLayerInverse
 public import CoreLean.WilsonLoop.Core.LandauLineMinimiser
 public import CoreLean.WilsonLoop.Core.LandauLineOperators
@@ -963,6 +965,7 @@ public import CoreLean.WilsonLoop.Core.LastTestsConditions
 public import CoreLean.WilsonLoop.Core.LatticeBubble
 public import CoreLean.WilsonLoop.Core.LatticeBubbleLaplacianFactor
 public import CoreLean.WilsonLoop.Core.LatticeBubbleSignedPerm
+public import CoreLean.WilsonLoop.Core.LatticeStencil
 public import CoreLean.WilsonLoop.Core.LatticeSymmLinearPart
 public import CoreLean.WilsonLoop.Core.LatticeSymmSignedPerm
 public import CoreLean.WilsonLoop.Core.LatticeTransport
@@ -1090,6 +1093,7 @@ public import CoreLean.WilsonLoop.Core.LevelLiftOrbit
 public import CoreLean.WilsonLoop.Core.LevelLiftPolarisation
 public import CoreLean.WilsonLoop.Core.LevelLinearSetting
 public import CoreLean.WilsonLoop.Core.LevelLogCoordinates
+public import CoreLean.WilsonLoop.Core.LevelLogFieldSymbol
 public import CoreLean.WilsonLoop.Core.LevelLogTaylorSymbols
 public import CoreLean.WilsonLoop.Core.LevelLowerBoundsOne
 public import CoreLean.WilsonLoop.Core.LevelMinimalOrbit
