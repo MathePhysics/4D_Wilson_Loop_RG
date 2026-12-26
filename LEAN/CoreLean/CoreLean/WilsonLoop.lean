@@ -2551,6 +2551,7 @@ public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlock
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockAddEquiv
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockConj
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockFinrank
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockGram
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockInverse
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockIsometry
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockKer

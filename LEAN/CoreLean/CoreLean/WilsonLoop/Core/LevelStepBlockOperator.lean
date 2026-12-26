@@ -73,6 +73,8 @@ the blocks `𝒪 ≠ ℤp`.  On the block `ℤp` at `U(B)` nothing is asserted (
 * `ZeroCouplingSetting.isSymmetric_levelDeltaA`,
   `ZeroCouplingSetting.isSymmetric_levelBlockOperator`: `Δ_𝖺(U)` and the block operator are
   symmetric at every configuration.
+* `ZeroCouplingSetting.isKerIntertwining_levelBlockOperator`: the block operator commutes with the
+  translations `T_p` at a configuration fixed by them.
 * `ZeroCouplingSetting.eventually_compressL2_blockOperatorOf_stepG1_zero_windowConfig`:
   **`(Q G₁(U, 0) Q^*)^♯ - 𝖺 = a₀⁻² levelBlockOperator(U)`** on the bonds of `T^{(j)}`, near `B = 0`
   at the fields of the window.
@@ -307,6 +309,19 @@ theorem isKerIntertwining_levelDeltaA (hU : ∀ y ∈ ψ₀.ker, P.IsTopTranslat
     (isKerIntertwining_seqComp_chainLevelStep hU hj)
     (isKerIntertwining_seqComp_chainLevelGaugeAverage hU hj) isUnitary_bondTranslationRep
     isUnitary_siteTranslationRep isUnitary_siteTranslationRep isUnitary_bondTranslationRep _ _
+
+omit [Fintype H] in
+/-- **The block operator commutes with `T_p`** at a configuration fixed by `T_p`: `Δ_𝖺(U)` and `Q̃`
+do (`isKerIntertwining_levelDeltaA`, `isKerIntertwining_seqComp_chainLevelStep`), and so does the
+Drazin block form inverse (`Representation.IsKerIntertwining.drazinBlockFormInverse`). -/
+theorem isKerIntertwining_levelBlockOperator
+    (hU : ∀ y ∈ ψ₀.ker, P.IsTopTranslationInvariant n m U (θ y)) (hj : j ≤ n + 1) :
+    (P.levelBondRep n m θ j).IsKerIntertwining (P.levelBondRep n m θ j) ψ₀
+      (P.levelBlockOperator n m j U) :=
+  IsIntertwiningMap.sub ((isKerIntertwining_levelDeltaA hU hj).drazinBlockFormInverse
+      (isKerIntertwining_seqComp_chainLevelStep hU hj) isUnitary_bondTranslationRep
+      isUnitary_bondTranslationRep)
+    ((isIntertwiningMap_id _).smul _)
 
 /-- **The block of the block operator is the block operator of the blocks**, `((Q̃ Δ_𝖺ᴰ Q̃ᵀ)ᴰ)_O =
 (Q̃_O (Δ_𝖺)_Oᴰ Q̃_Oᵀ)ᴰ`, at a configuration fixed by `T_p`, on every block `O`, with no

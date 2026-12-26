@@ -19,8 +19,10 @@ public import CoreLean.WilsonLoop.Core.LevelUnitGaugeAverage
 public import CoreLean.WilsonLoop.Core.LevelUnitLattice
 public import CoreLean.WilsonLoop.Core.OneLoopFactorComparison
 public import CoreLean.WilsonLoop.Core.LevelTwoLinearParts
+public import CoreLean.WilsonLoop.Core.LevelTopRepresentation
 public import CoreLean.WilsonLoop.Core.PlainCovariance
 public import CoreLean.WilsonLoop.Core.UnitGaugeFixingMap
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockGram
 
 /-!
 # The plain parametrisation of the blocks of the step: the open steps
@@ -58,8 +60,10 @@ of the constraints (`levelBlochStep_sub_levelBlochPlainStep`, in `LevelTwoLinear
 range of `𝒫_O` (`range_levelBlochPlainParametrisation`, in `LevelBlochPlainKernel`); the
 invertibility of `(L q)_O` from the value `L⁻³` of `L q` at `B = 0` and its continuity; the norm of
 the axial gauge fixing from the identity at a fixed field
-(`norm_levelBlochAxialGaugeFixing_levelBlochGaugeAction`, in `LevelBlochPlainSetting`).  The top
-representation (`eventually_levelBlochStepGamma_eq_windowConfig`) is sorried.  From them the file
+(`norm_levelBlochAxialGaugeFixing_levelBlochGaugeAction`, in `LevelBlochPlainSetting`); the top
+representation on the block from the one on the whole torus (`stepGamma_zero_levelUnitData_eq`, in
+`LevelTopRepresentation`) by taking blocks (`levelBlochStepGamma_eq_of_stepGamma_eq`).  From them
+the file
 proves that the plain setting is a linear setting on the block
 (`eventually_isLinearGaugeSetting_levelBlochPlain_windowConfig`) and that `𝒫_O`, `t A_O` are a
 gauge-fixed parametrisation of it
@@ -379,6 +383,70 @@ private theorem smul_adjoint_comp_add_adjoint_comp {E F W : Type*}
     smul_smul, ht, ← LinearMap.comp_smul, ← LinearMap.smul_comp, smul_add, smul_smul,
     inv_mul_cancel₀ hc, one_smul]
 
+variable {P} in
+/-- **The blocks of the top representation** (Supplement `S-lem:top-representation`,
+`S-sec:symbols`, "Cosets"): at a gauge field `U` with values in `G` invariant under the translations
+`T_p` of the kernel of a character `ψ₀` of the top lattice, the identity
+`Γ^{(j)}(U, 0) = 𝒫ᵀ (L^{2j} B̃(U) + Aᵀ A) 𝒫` of the whole torus
+(`stepGamma_zero_levelUnitData_eq`) gives on every block `O`
+
+`Γ^{(j)}(U, 0)_O = 𝒫_Oᵀ (L^{2j} B̃(U)_O + A_Oᵀ A_O) 𝒫_O`:
+
+`𝒫`, `B̃(U)` and `A` commute with `T_p` (`isKerIntertwining_levelPlainParametrisation`,
+`isKerIntertwining_levelBlockOperator`, `isKerIntertwining_levelAxialGaugeFixing`), so the block of
+the composite is the composite of the blocks
+(`Representation.IsKerIntertwining.blochBlockMap_comp`, `Representation.adjoint_blochBlockMap`),
+and the block of `A` takes its values in the residual gauge parameters `ker P'_O`
+(`coe_levelBlochAxialGaugeFixing_apply`), on which `A_O` is read; the inclusion of `ker P'_O`
+being an isometry, the Gram operators agree. -/
+theorem levelBlochStepGamma_eq_of_stepGamma_eq {n m j : ℕ} (hj : j ≤ n)
+    {ψ₀ : AddChar (Site ((P.chainScales n m).cellNum (n + 1))) ℂ}
+    {U : Config N (P.chainScales n m).size} (hUG : LatticeKappa.IsGField G U)
+    (hU : ∀ y ∈ ψ₀.ker, P.IsTopTranslationInvariant n m U y)
+    (hΓ : (P.levelUnitData n m j hj U).stepGamma G.lieInput_of_compactSpace 0 =
+      (P.levelPlainParametrisation n m j hj U).adjoint ∘ₗ
+        ((L : ℝ) ^ (2 * j) • P.levelBlockOperator n m j U +
+          (P.levelAxialGaugeFixing n m j hj U).adjoint ∘ₗ P.levelAxialGaugeFixing n m j hj U) ∘ₗ
+        P.levelPlainParametrisation n m j hj U)
+    (O : Finset (AddChar (Site ((P.chainScales n m).cellNum (n + 1))) ℂ ⧸
+      AddSubgroup.zmultiples ψ₀)) :
+    P.levelBlochStepGamma n m j hj (P.levelTranslationHom n m j) ψ₀ U O =
+      (P.levelBlochPlainParametrisation n m j hj ψ₀ O U).adjoint ∘ₗ
+        ((L : ℝ) ^ (2 * j) •
+            blochBlockMap (bondTranslationRep (P.towerTranslationHom n m j)
+                G.lieInput_of_compactSpace)
+              (bondTranslationRep (P.towerTranslationHom n m j) G.lieInput_of_compactSpace) ψ₀
+              (P.levelBlockOperator n m j U) O +
+          LinearMap.adjoint (F := LinearMap.ker (P.levelBlochRestriction n m j hj ψ₀ O))
+            (P.levelBlochAxialGaugeFixing n m j hj ψ₀ O U) ∘ₗ
+            P.levelBlochAxialGaugeFixing n m j hj ψ₀ O U) ∘ₗ
+        P.levelBlochPlainParametrisation n m j hj ψ₀ O U := by
+  have h𝒫 := isKerIntertwining_levelPlainParametrisation (hj := hj) hUG hU
+  have hA : (bondTranslationRep (P.towerTranslationHom n m j)
+      G.lieInput_of_compactSpace).IsKerIntertwining
+        (siteTranslationRep (P.towerTranslationHom n m j) G.lieInput_of_compactSpace) ψ₀
+        (P.levelAxialGaugeFixing n m j hj U) :=
+    P.isKerIntertwining_levelAxialGaugeFixing n m j hj (θ := AddMonoidHom.id _) hU
+  have hB : (bondTranslationRep (P.towerTranslationHom n m j)
+      G.lieInput_of_compactSpace).IsKerIntertwining
+        (bondTranslationRep (P.towerTranslationHom n m j) G.lieInput_of_compactSpace) ψ₀
+        (P.levelBlockOperator n m j U) :=
+    isKerIntertwining_levelBlockOperator (θ := AddMonoidHom.id _) hU (by omega)
+  -- the block of `A` is `A_O` followed by the inclusion of `ker P'_O`, an isometry
+  have hAO : blochBlockMap (bondTranslationRep (P.towerTranslationHom n m j)
+      G.lieInput_of_compactSpace)
+        (siteTranslationRep (P.towerTranslationHom n m j) G.lieInput_of_compactSpace) ψ₀
+        (P.levelAxialGaugeFixing n m j hj U) O =
+      (LinearMap.ker (P.levelBlochRestriction n m j hj ψ₀ O)).subtypeₗᵢ.toLinearMap ∘ₗ
+        P.levelBlochAxialGaugeFixing n m j hj ψ₀ O U :=
+    LinearMap.ext fun x ↦ (coe_levelBlochAxialGaugeFixing_apply hU x).symm
+  unfold levelBlochStepGamma
+  rw [hΓ]
+  change blochBlockMap (P.levelStarRep n m j hj (P.levelTranslationHom n m j))
+    (P.levelStarRep n m j hj (P.levelTranslationHom n m j)) ψ₀ _ O = _
+  exact h𝒫.blochBlockMap_adjoint_comp_smul_add_adjoint_comp_comp hB hA isUnitary_bondTranslationRep
+    isUnitary_siteTranslationRep _ hAO
+
 /-- **The top representation on the block** (Supplement `S-lem:top-representation`,
 `S-prop:current-terms`(b): "`⟨B', Δ^{(k)}(U, 0) B'⟩ = ⟨B', Δ_k B'⟩ + 𝐆^{(2)}(B')`"; Core
 `def:unit-average`(iii), `eq:unit-gauge-fixing`): in the regime, on every torus of the chain, at
@@ -409,7 +477,10 @@ complex operators of the step and the real ones of the chain
 `T^{(j+1)}` by `gaugeSites_torusUnitData`) is `|A B'|²` where the transports preserve `𝔤`
 (`unitGaugeForm_valForm1L2_self`, `exists_unitTransportsPreserveLie_of_regularField`), which is
 `|A_O B'|²` on the block (`coe_levelBlochAxialGaugeFixing_apply`); the blocks of the composites are
-the composites of the blocks (`PairConcrete.Data.Transport.stepG1_eq`, …). -/
+the composites of the blocks.  In Lean: the identity on the whole torus
+(`eventually_stepGamma_zero_levelUnitData_windowConfig`) taken on the block
+(`levelBlochStepGamma_eq_of_stepGamma_eq`), whose block operator is the level form
+(`eventually_levelBlochForm_eq_blochBlockMap_levelBlockOperator_windowConfig`). -/
 theorem eventually_levelBlochStepGamma_eq_windowConfig [ConnectedSpace G.carrier] :
     ∀ᶠ (P : ZeroCouplingSetting G L) in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
         ∀ j (hj : j ≤ n) (q : Site ((P.chainScales n m).cellNum (n + 1))),
@@ -428,37 +499,14 @@ theorem eventually_levelBlochStepGamma_eq_windowConfig [ConnectedSpace G.carrier
                       (P.windowConfig n m q B)) ∘ₗ
                 P.levelBlochPlainParametrisation n m j hj (planeWave q) O
                   (P.windowConfig n m q B) := by
-  have _ := @coe_levelBlochAxialGaugeFixing_apply
-  have _ := @unitProjLie
-  have _ := @stepUnitForm_zero
-  -- the block operator of the step at the current `0` is `a₀⁻²` times that of the chain
-  have _ := @eventually_compressL2_blockOperatorOf_stepG1_zero_windowConfig
-  -- whose block on `O ≠ ℤp` is `Δ_{j,O}` (`S-lem:top-representation`)
-  have _ := @eventually_levelBlochForm_eq_blochBlockMap_levelBlockOperator_windowConfig
-  -- the form of the block operator on the unit lattice is `a_j²` times its compression
-  have _ := @Lattices.SeqDom.IsFull.inner_reFormL2Operator_compl₁₂_layerEmbed
-  -- the factor `L^{2j} = (a_j / a₀)²`: the block operator of the step is `a₀⁻²` times that of the
-  -- chain, the embedding of the unit lattice `a_j⁻¹` times an isometry, the pairing `a_j⁴`
-  have _ := @compressL2_blockOperator_levelUnitData_one_eq_levelBlockOperatorOne
-  have _ := @projL2_levelUnitData_embed_valForm1L2
-  have _ := @chainScales_spacing_sq
-  -- the complex and the real operators of the step, and their transport to the level
-  have _ := @PairConcrete.Data.gaugeParameter_valForm1L2
-  have _ := @PairConcrete.Data.gaugeProjection_valForm1L2
-  have _ := @PairConcrete.Data.piF1_gaugeInvariantHessian_valForm1L2
-  have _ := @PairConcrete.Data.piF1_hessianDifference_valForm1L2
-  have _ := @eventually_isGField_levelLandauConfig
-  have _ := @gaugeInvariantHessian_levelUnitData
-  have _ := @hessianDifference_cast
-  have _ := @gaugeSites_torusUnitData
-  -- the blocks of the composites are the composites of the blocks
-  have _ := @PairConcrete.Data.Transport.compress_gaugeInvariantHessian_map
-  have _ := @PairConcrete.Data.Transport.stepG1_eq
-  have _ := @PairConcrete.Data.Transport.stepH1_eq
-  -- `𝐆^{(2)} = |A B'|²` where the transports preserve `𝔤`
-  have _ := @unitGaugeForm_valForm1L2_self
-  have _ := @exists_unitTransportsPreserveLie_of_regularField
-  sorry
+  filter_upwards [eventually_stepGamma_zero_levelUnitData_windowConfig,
+    eventually_levelBlochForm_eq_blochBlockMap_levelBlockOperator_windowConfig,
+    eventually_isTopTranslationInvariant_windowConfig] with P hΓ hF hinv n m j hj q O hO
+  filter_upwards [hΓ n m j hj q, hF n m j hj q O hO, hinv n m q,
+    (tendsto_planeWaveAverage_nhds_zero _ q).eventually
+      (P.eventually_isGField_levelLandauConfig n m n le_rfl)] with B hΓB hFB hU hGB
+  rw [hFB]
+  exact levelBlochStepGamma_eq_of_stepGamma_eq hj hGB hU hΓB O
 
 /-- **The top representation on the block, with normalisations** (Supplement
 `S-lem:top-representation`, `S-prop:current-terms`(b)): there are `s > 0` and `t ≠ 0` such that near
