@@ -1137,6 +1137,7 @@ public import CoreLean.WilsonLoop.Core.MeanTransport
 public import CoreLean.WilsonLoop.Core.MeanTransportBridge
 public import CoreLean.WilsonLoop.Core.MeanTransportDilation
 public import CoreLean.WilsonLoop.Core.MeanTransportTests
+public import CoreLean.WilsonLoop.Core.MeanTransportUnit
 public import CoreLean.WilsonLoop.Core.MeanTransportsAverages
 public import CoreLean.WilsonLoop.Core.MeanTransportsGauge
 public import CoreLean.WilsonLoop.Core.MeanTransportsOne
@@ -1913,6 +1914,7 @@ public import CoreLean.WilsonLoop.Core.UnitFormReparam
 public import CoreLean.WilsonLoop.Core.UnitFormTermsTransport
 public import CoreLean.WilsonLoop.Core.UnitFormWith
 public import CoreLean.WilsonLoop.Core.UnitGaugeFixing
+public import CoreLean.WilsonLoop.Core.UnitGaugeFixingExpansion
 public import CoreLean.WilsonLoop.Core.UnitGaugeFixingMap
 public import CoreLean.WilsonLoop.Core.UnitGaugeFixingMapTranslation
 public import CoreLean.WilsonLoop.Core.UnitGaugeFormSymm
