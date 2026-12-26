@@ -22,7 +22,8 @@ terms:
   is local about `Y_c(□)` by `prop:parameter-field`(iv): `exists_stepCubeTerms`.
 * **The blocks** ("The gauge fixing and the Jacobian"): the gauge fixing is the sum of the
   functions `G_y(A)` of the points `y ∈ Γ_{n+1}`, each local in the union `Y_y` of at most `2⁴`
-  cubes; collected by domains: `exists_stepGaugeFixing_eq_sum`.
+  cubes; collected by domains: `DomainSeq.IsStepGaugeFixingTerms`, and
+  `exists_stepGaugeFixing_eq_sum` (`Core/StepGaugeFixingLocal.lean`).
 
 The local functions `F_Y` of `exists_sum_eq_neg_action_expMul` (`Core/StepRemainderLocal.lean`) are
 assembled from these by `eq:parameter-localisation` (`ParamExp.IsLocalisedFamily`).
@@ -37,8 +38,6 @@ assembled from these by `eq:parameter-localisation` (`ParamExp.IsLocalisedFamily
 
 * `DomainSeq.exists_stepCubeTerms`: the cube terms as a family localised about their centres
   (stated, not proved).
-* `DomainSeq.exists_stepGaugeFixing_eq_sum`: the gauge fixing as a sum of local functions of the
-  domains of at most `2⁴` cubes (stated, not proved).
 
 ## References
 
@@ -212,47 +211,6 @@ theorem exists_stepCubeTerms [ConnectedSpace G.carrier] (hG : G.LieInput) {L : �
   have _ := @exists_stepLocalisationField
   have _ := @ParamExp.DependsOnTouching.isLocalAbout_piecewise_one.{0, 0}
   have _ := @actionW_eq_weightedAction
-  sorry
-
-/-- **The gauge fixing as a sum of local functions** (Balaban Core, the proof of
-`lem:remainder-local`, "The gauge fixing and the Jacobian"): for a connected `G` and `L ≥ 28` there
-is a block size `M_c` such that for the logarithm radius `r_G` and the numbers `a^v_0, a^v_1, B₃`
-of `thm:minimiser` there are numbers `ρ > 0` and `C ≥ 0` with the following property, for every
-block size `M = L^e ≥ M_c`, with a bound `ε₀ > 0` on `ε₁`.  In the setting of a step of the order
-`n` with `ε₁ ≤ ε₀`, and for the mean rule, there are functions `G_Y` of the `𝔤^c`-valued functions
-`A` on `𝖻^*(𝒪)`, for the domains `Y ∈ 𝐃_n`, which depend on the values of `A` at the bonds in `Y`
-only, are holomorphic and bounded by `C M⁴` on the polydisc `‖A‖_∞ < ρ`, vanish unless
-`#(Y) ≤ 2⁴`, and for real `A` with `‖A‖_∞ < ρ` sum to the gauge fixing
-`𝐆(Γ_{n+1}, e^{iB'(A)}V^{(n)})` (`stepGaugeFixing`): `DomainSeq.IsStepGaugeFixingTerms`.
-
-In the Core, `G_Y = Σ_{y : Y_y = Y} G_y` with
-`G_y(A) = Σ_{x ∈ B¹(y) \ {y}} a((e^{iB'}V^{(n)})(y, x) V^{(n)}(y, x)^{-1})`, `Y_y` the union of the
-at most `2⁴` cubes of `π_n` which meet the open ball of radius `M a_n / 2` about `y`,
-`|G_y| ≤ C L⁴ ‖B'‖_∞²`, and at most `C M⁴` points `y` with `Y_y = Y`.  The bound `C M⁴` is the
-Core's `C L⁴ r_*² · C M⁴` with `r_* ≤ ρ`.
-
-**The route of the proof.**  Upstream has the functions of the points:
-`CoreLean.WalkFamilies.gaugeY` with `sum_gaugeY` (`RemLocalFamilies.lean`), their holomorphy and
-bound `gaugeY_Y` (`RemGaugeY.lean`) at an admissible background (`background_admissible`,
-`BGA4.lean`), and the unions `yUnion` of the cubes near a point with `card_yUnion_le`
-(`RemUnions.lean`); here `CubeGrid.ballCubes` is the union `Y_y`.  They meet the gauge fixing of
-a step through `gaugeFix_averaged_eq_gaugeFixingFunction` (`GaugeFixingBridge.lean`).  What is
-missing is a bridge from the setting of a step of a domain sequence (`DomainSeq.IsStepSetting`) to
-upstream's walk step `IsWalkStep` with an admissible background for the reblocked sequence
-`D.toSeqDom`; with it the hypothesis `hgood` of upstream's functions follows from the
-admissibility.  Upstream's `CoreLean.WalkFamilies.remainder_local` (`RemLocalWrap.lean`) does not
-give this statement: it concludes the post-`T₂` functions of the walk sequences and assumes the
-reality of the fluctuation remainder (`hreal`). -/
-theorem exists_stepGaugeFixing_eq_sum [ConnectedSpace G.carrier] (hG : G.LieInput) {L : ℕ}
-    (hL : 28 ≤ L) :
-    ∃ Mc : ℕ, ∀ {r : ℝ} (hr : G.IsLogRadius r) (a₀v a₁v B₃ : ℝ), 0 < a₁v →
-      ∃ ρ > (0 : ℝ), ∃ C ≥ (0 : ℝ), ∀ e : ℕ, Mc ≤ L ^ e → ∃ ε₀ > (0 : ℝ),
-      ∀ {S : Scales}, S.L = L → ∀ {he : e ≤ S.mT} {R : ℕ} [NeZero R] {D : DomainSeq S e he R}
-        {n : ℕ} (hn : n + 1 ≤ S.k) {V : Data G S} {ε₁ : ℝ},
-        D.IsStepSetting hr hG a₀v a₁v B₃ Mc n V ε₁ → ε₁ ≤ ε₀ →
-        ∃ GY : Cubes.domains (S.grid (e + n) (by omega)).num →
-            ((D.stepCoordinateSets n hn).starBonds → G.lieCSubmodule hG) → ℂ,
-          D.IsStepGaugeFixingTerms hr hG a₀v a₁v n hn V ρ (C * ((L ^ e : ℕ) : ℝ) ^ 4) GY := by
   sorry
 
 end DomainSeq

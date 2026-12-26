@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.LieFormComplex
+public import CoreLean.WilsonLoop.Core.StepGaugeFixingLocal
 public import CoreLean.WilsonLoop.Core.StepLocalTerms
 public import CoreLean.WilsonLoop.Core.StepActionChangeTaylor
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.TaylorIntegralDependsOn
@@ -19,8 +20,9 @@ local terms (`lem:remainder-local`(i)–(iii), (v)), and is bounded by the cube 
 * `DomainSeq.exists_sum_eq_neg_action_expMul`: the construction of the local functions `F_Y` of
   the action at `e^{ia₀𝓗(B')}U_{n+1}` and of the gauge fixing (the proof of
   `lem:remainder-local`), from the terms of the cubes and of the gauge fixing
-  (`DomainSeq.exists_stepCubeTerms`, `DomainSeq.exists_stepGaugeFixing_eq_sum`,
-  `Core/StepLocalTerms.lean`, stated, not proved) by `eq:parameter-localisation`
+  (`DomainSeq.exists_stepCubeTerms`, `Core/StepLocalTerms.lean`, stated, not proved;
+  `DomainSeq.exists_stepGaugeFixing_eq_sum`, `Core/StepGaugeFixingLocal.lean`, from the functions
+  of the points, stated, not proved) by `eq:parameter-localisation`
   (`ParamExp.IsLocalisedFamily`) and the bound of the proof of (iii).
 * `DomainSeq.exists_stepActionRemainder_eq_sum_sub_taylor`: `lem:remainder-local`(i), (ii) and
   the construction of `𝐕_g` in its proof, `𝐏_g(1; A) = Σ_Y (F_Y(A) - T₂F_Y(A))` with functions
