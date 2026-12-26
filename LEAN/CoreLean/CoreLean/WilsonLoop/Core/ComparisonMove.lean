@@ -2,7 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.AxialMinimiser
 public import CoreLean.WilsonLoop.Core.BackgroundBaseBridge
-public import CoreLean.WilsonLoop.Core.ComparisonRate
+public import CoreLean.WilsonLoop.Core.ComparisonNumbers
 public import CoreLean.WilsonLoop.Core.DeterminingSetBridge
 public import CoreLean.WilsonLoop.Core.LinearAverageOne
 public import CoreLean.WilsonLoop.Core.MeanChainsRegular

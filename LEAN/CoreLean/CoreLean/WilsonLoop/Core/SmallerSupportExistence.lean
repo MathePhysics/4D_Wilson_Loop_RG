@@ -538,7 +538,7 @@ theorem IsMinimalOrbit.exists_localisedComparison_of_hasRestrictionComparison
       K.LocalisedComparison hr hG eMc Q := by
   have hL := K.one_lt_L
   have hR₂ := K.twentyOne_mul_le_R₂
-  obtain ⟨Q, hQ⟩ := (hasRestrictionComparison_iff hG).1 hcmp
+  obtain ⟨Q, hQ⟩ := hcmp
   obtain ⟨ϱ, C, hC, hcomp⟩ := hQ.exists_isComparisonMove (by omega)
   obtain ⟨Cs, hCs, cs, hcs, hdev⟩ := exists_mixedData_deviationOnLayersLe hr hG L
   obtain ⟨aR, CR, haR, hCR, hreg⟩ := hK.exists_isRegularData_mixedData

@@ -144,6 +144,12 @@ theorem WilsonLoop.ComparisonConstants.B₃_nonneg (Q : WilsonLoop.ComparisonCon
     0 ≤ Q.B₃ :=
   zero_le_one.trans Q.one_le_B₃
 
+/-- The numbers `a₀ = ε_max = B₃ = ρ = δ₂ = C_tm = 1` and `ε' = B₆ = ϱ = 0`. -/
+instance : Inhabited WilsonLoop.ComparisonConstants :=
+  ⟨{ a₀ := 1, εMax := 1, B₃ := 1, ρ := 1, ε' := 0, B₆ := 0, δ₂ := 1, Ctm := 1, ϱ := 0,
+     a₀_pos := one_pos, εMax_pos := one_pos, one_le_B₃ := le_rfl, ρ_pos := one_pos,
+     ε'_nonneg := le_rfl, B₆_nonneg := le_rfl, δ₂_pos := one_pos, Ctm_pos := one_pos }⟩
+
 open WilsonLoop (ComparisonConstants)
 
 /-! ### The pair `(𝓗', w)` on a sequence of the torus -/
@@ -400,32 +406,52 @@ def ComparisonConstants.Compares (Q : ComparisonConstants) (hr : G.IsLogRadius r
     IsComparisonSetting hG hr D W₁ D' W V₁ U Q ε →
     IsRestrictionComparison hG hr D' W (U.extend 1) Q ε
 
-/-- **`prop:comparison` holds at the block size `M₁ = L^{m₁}` and the width `R₂`** (Core,
-`prop:comparison`, with `lem:two-moves-comparison`): there are numbers `Q` such that on every
-support `W` for `M₁` and `R₂` of every sequence `D'` which fits them (`HoldsOnSupportsAt`), with
-`R'M' ≥ ϱ`, in every setting of the proposition (`IsComparisonSetting`: a sequence `D` with
-`Ω'_j ⊆ Ω_j`, a set `W₁ ⊇ W` with the collar `2 a₁`, and a field `U` on `W₁`, critical for `D` in
-the class `𝔘_{W₁}(a₀)`, whose averages are regular data on `W` with a constant `ε ≤ ε_max`),
-`U|_W` is a minimal configuration of `D'` for these averages, lies in `𝔘_W(B₃ε)`, and has the
-moves `(𝓗', w)` to the minimal configurations of the data `e^{iB}V'₀`, `‖B‖_∞ ≤ ρ`
-(`IsRestrictionComparison`).
+/-- **`prop:comparison` holds at the numbers `Q`, the block size `M₁ = L^{m₁}` and the width `R₂`**
+(Core, `prop:comparison`, with `lem:two-moves-comparison`): the cutoff `a₀` and the threshold
+`ε_max` are small, and on every support `W` for `M₁` and `R₂` of every sequence `D'` which fits
+them (`HoldsOnSupportsAt`), with `R'M' ≥ ϱ`, in every setting of the proposition
+(`IsComparisonSetting`: a sequence `D` with `Ω'_j ⊆ Ω_j`, a set `W₁ ⊇ W` with the collar `2 a₁`,
+and a field `U` on `W₁`, critical for `D` in the class `𝔘_{W₁}(a₀)`, whose averages are regular data
+on `W` with a constant `ε ≤ ε_max`), `U|_W` is a minimal configuration of `D'` for these averages,
+lies in `𝔘_W(B₃ε)`, and has the moves `(𝓗', w)` to the minimal configurations of the data
+`e^{iB}V'₀`, `‖B‖_∞ ≤ ρ` (`IsRestrictionComparison`, `ComparisonConstants.Compares`).
 
 The field `U` is continued by `1` off `W₁`; the blocks read by the averages at the layers of `D'`
-lie in `W`, except those of the bonds of the order `0`.  The property is inherited by larger `m₁`,
-`R₂` (`HasRestrictionComparison.mono`), and holds for some (`exists_hasRestrictionComparison`). -/
+lie in `W`, except those of the bonds of the order `0`.  Keeping the numbers lets statements read
+them, for instance the rate `Q.δ₂`. -/
+structure ComparisonConstants.ComparesAt (Q : ComparisonConstants) (hr : G.IsLogRadius r)
+    (L m₁ R₂ : ℕ) : Prop where
+  /-- The cutoff `a₀` is at most the radius of the regular averages. -/
+  a₀_le : Q.a₀ ≤ regAvgSmallConst G r L
+  /-- The threshold `ε_max` is at most the radius of the averages. -/
+  εMax_le : Q.εMax ≤ avgDomainConst N r L
+  /-- The conclusions on every support. -/
+  holdsOnSupportsAt : HoldsOnSupportsAt L m₁ R₂ fun {S e' _ R' _} D' W ↦
+    Q.ϱ ≤ ((R' * S.L ^ e' : ℕ) : ℝ) → Q.Compares hG hr D' W
+
+/-- **`prop:comparison` holds at the block size `M₁ = L^{m₁}` and the width `R₂`** (Core,
+`prop:comparison`, with `lem:two-moves-comparison`): it holds there at some numbers `Q`
+(`ComparisonConstants.ComparesAt`).  The property is inherited by larger `m₁`, `R₂`
+(`HasRestrictionComparison.mono`), and holds for some (`exists_hasRestrictionComparison`). -/
 def HasRestrictionComparison (hr : G.IsLogRadius r) (L m₁ R₂ : ℕ) : Prop :=
-  ∃ Q : ComparisonConstants, Q.a₀ ≤ regAvgSmallConst G r L ∧ Q.εMax ≤ avgDomainConst N r L ∧
-    HoldsOnSupportsAt L m₁ R₂ fun {S e' _ R' _} D' W ↦ Q.ϱ ≤ ((R' * S.L ^ e' : ℕ) : ℝ) →
-      Q.Compares hG hr D' W
+  ∃ Q : ComparisonConstants, Q.ComparesAt hG hr L m₁ R₂
+
+variable {hG} in
+/-- **`prop:comparison` at larger numbers** (the first remark after `thm:minimiser`;
+`HoldsOnSupportsAt.mono`), at the same numbers `Q`. -/
+theorem ComparisonConstants.ComparesAt.mono {Q : ComparisonConstants} {hr : G.IsLogRadius r}
+    {L m₁ m₁' R₂ R₂' : ℕ} (h : Q.ComparesAt hG hr L m₁ R₂) (hm : m₁ ≤ m₁') (hR : R₂ ≤ R₂') :
+    Q.ComparesAt hG hr L m₁' R₂' :=
+  ⟨h.a₀_le, h.εMax_le, h.holdsOnSupportsAt.mono (fun _ _ h ↦ h) hm hR⟩
 
 variable {hG} in
 /-- **`prop:comparison` for larger numbers** (the first remark after `thm:minimiser`;
-`HoldsOnSupportsAt.mono`). -/
+`ComparisonConstants.ComparesAt.mono`). -/
 theorem HasRestrictionComparison.mono {hr : G.IsLogRadius r} {L m₁ m₁' R₂ R₂' : ℕ}
     (h : HasRestrictionComparison hG hr L m₁ R₂) (hm : m₁ ≤ m₁') (hR : R₂ ≤ R₂') :
     HasRestrictionComparison hG hr L m₁' R₂' :=
-  let ⟨Q, ha₀, hε, h⟩ := h
-  ⟨Q, ha₀, hε, h.mono (fun _ _ h ↦ h) hm hR⟩
+  let ⟨Q, hQ⟩ := h
+  ⟨Q, hQ.mono hm hR⟩
 
 /-- There are no sequences of domains for an even scale factor (`Scales.odd_L`), so
 `prop:comparison` holds for an even `L` at every block size and width. -/
@@ -433,23 +459,11 @@ theorem HasRestrictionComparison.of_not_odd (hr : G.IsLogRadius r) {L : ℕ} (hL
     (hodd : ¬ Odd L) (m₁ R₂ : ℕ) :
     HasRestrictionComparison hG hr L m₁ R₂ := by
   let Q : ComparisonConstants :=
-    { a₀ := regAvgSmallConst G r L
+    { (default : ComparisonConstants) with
+      a₀ := regAvgSmallConst G r L
       εMax := avgDomainConst N r L
-      B₃ := 1
-      ρ := 1
-      ε' := 0
-      B₆ := 0
-      δ₂ := 1
-      Ctm := 1
-      ϱ := 0
       a₀_pos := regAvgSmallConst_pos G hr.pos hL
-      εMax_pos := avgDomainConst_pos hr.pos hL
-      one_le_B₃ := le_rfl
-      ρ_pos := one_pos
-      ε'_nonneg := le_rfl
-      B₆_nonneg := le_rfl
-      δ₂_pos := one_pos
-      Ctm_pos := one_pos }
+      εMax_pos := avgDomainConst_pos hr.pos hL }
   exact ⟨Q, le_rfl, le_rfl, .of_not_odd hodd⟩
 
 end WilsonLoop

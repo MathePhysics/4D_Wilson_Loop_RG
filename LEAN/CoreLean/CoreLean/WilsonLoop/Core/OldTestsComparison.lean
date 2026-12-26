@@ -229,7 +229,7 @@ theorem IsMinimalOrbit.eventually_plaquetteTest_le_of_ne_zero [ConnectedSpace G.
           (Vn : GField G (C.cellNum n)), H.OldTestsNumbers O n → H.StepTestsPass ℓ σ Vn →
           ∀ c ∈ (C.s n hk.le).inner ((C.r (n + 1) hk).unionSites (Cubes.enlarge ↑σ.region)),
             H.cubeTest.plaquetteTest n hk.le c Vn ≤ H.ε n := by
-  obtain ⟨Q, hQ⟩ := (hasRestrictionComparison_iff hG).1 (K.hasRestrictionComparison hG hr)
+  obtain ⟨Q, hQ⟩ := K.hasRestrictionComparison hG hr
   obtain ⟨Cc, hCc, a, ha, hcmp⟩ := hK.exists_eventually_plaqDev_cubeField_le hQ
   set δ := Q.δ₂
   have hδ : 0 < δ := Q.δ₂_pos

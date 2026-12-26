@@ -338,6 +338,7 @@ public import CoreLean.WilsonLoop.Core.CollectedTerms
 public import CoreLean.WilsonLoop.Core.Collection
 public import CoreLean.WilsonLoop.Core.CollectionDepths
 public import CoreLean.WilsonLoop.Core.ComparisonMove
+public import CoreLean.WilsonLoop.Core.ComparisonNumbers
 public import CoreLean.WilsonLoop.Core.ComparisonRate
 public import CoreLean.WilsonLoop.Core.ComplexAverage
 public import CoreLean.WilsonLoop.Core.ComplexAverageGauge

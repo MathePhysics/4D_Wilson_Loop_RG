@@ -431,7 +431,7 @@ theorem IsMinimalOrbit.exists_oldRegionField [ConnectedSpace G.carrier]
   have hL := K.one_lt_L
   have hL₁ : (1 : ℝ) < L := by exact_mod_cast hL
   have hB₃ := K.B₃_pos
-  obtain ⟨Q, hQ⟩ := (hasRestrictionComparison_iff hG).1 (K.hasRestrictionComparison hG hr)
+  obtain ⟨Q, hQ⟩ := K.hasRestrictionComparison hG hr
   obtain ⟨ϱ, C, hC, hcomp⟩ :=
     hQ.exists_isComparisonMove_and_mem_orbit (by have := K.twentyOne_mul_le_R₂; omega)
   obtain ⟨c, C', hc, hC', hdata⟩ := exists_isRegularData_expMul hr hG L
