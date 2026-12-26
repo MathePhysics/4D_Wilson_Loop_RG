@@ -2148,6 +2148,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Constrai
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ConstrainedPseudoInverse
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.CubicLattice
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.DrazinBlockFormInverse
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.DrazinInverseAdjoint
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.GaugeFixingDeterminant
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.GramDeterminant
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.HilbertSchmidt

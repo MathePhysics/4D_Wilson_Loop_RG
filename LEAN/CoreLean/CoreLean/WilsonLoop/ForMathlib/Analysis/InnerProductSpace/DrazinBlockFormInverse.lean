@@ -1,7 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ConstrainedMinimum
-public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.DrazinInverse
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.DrazinInverseAdjoint
 
 /-!
 # The covariance of an average and its inverse, with Drazin inverses
@@ -21,7 +21,9 @@ of `Ring.inverse`:
 
 They are the operators with `Ring.inverse` wherever those inverses exist
 (`drazinAverageCovariance_of_isUnit`, `drazinBlockFormInverse_of_isUnit`), they scale as those do,
-for every scalar (`drazinAverageCovariance_smul`, `drazinBlockFormInverse_smul`), and their Bloch
+for every scalar (`drazinAverageCovariance_smul`, `drazinBlockFormInverse_smul`), they are symmetric
+or positive with `T` (`IsSymmetric.drazinBlockFormInverse`, `IsPositive.drazinBlockFormInverse`,
+from `IsPositive.drazinInverse`), and their Bloch
 blocks are the operators of the blocks with no invertibility at all
 (`Representation.IsKerIntertwining.blochBlockMap_drazinBlockFormInverse`,
 `RepresentationTheory/AverageCovarianceDrazin.lean`).
@@ -34,6 +36,8 @@ blocks are the operators of the blocks with no invertibility at all
 
 * `LinearMap.drazinAverageCovariance_of_isUnit`, `LinearMap.drazinBlockFormInverse_of_isUnit`.
 * `LinearMap.drazinAverageCovariance_smul`, `LinearMap.drazinBlockFormInverse_smul`.
+* `LinearMap.IsSymmetric.drazinAverageCovariance`, `LinearMap.IsSymmetric.drazinBlockFormInverse`,
+  `LinearMap.IsPositive.drazinAverageCovariance`, `LinearMap.IsPositive.drazinBlockFormInverse`.
 
 ## References
 
@@ -87,5 +91,28 @@ theorem drazinBlockFormInverse_smul (c : 𝕜) (T : E →ₗ[𝕜] E) (Q : E →
     (c • T).drazinBlockFormInverse Q = c • T.drazinBlockFormInverse Q := by
   rw [drazinBlockFormInverse, drazinAverageCovariance_smul, Module.End.drazinInverse_smul, inv_inv,
     drazinBlockFormInverse]
+
+/-! ### Symmetry and positivity -/
+
+/-- `Q Tᴰ Q^*` is symmetric if `T` is (`IsSymmetric.drazinInverse`). -/
+theorem IsSymmetric.drazinAverageCovariance (hT : T.IsSymmetric) (Q : E →ₗ[𝕜] F) :
+    (T.drazinAverageCovariance Q).IsSymmetric :=
+  hT.drazinInverse.conj_adjoint Q
+
+/-- `(Q Tᴰ Q^*)ᴰ` is symmetric if `T` is. -/
+theorem IsSymmetric.drazinBlockFormInverse (hT : T.IsSymmetric) (Q : E →ₗ[𝕜] F) :
+    (T.drazinBlockFormInverse Q).IsSymmetric :=
+  (hT.drazinAverageCovariance Q).drazinInverse
+
+/-- `Q Tᴰ Q^*` is positive if `T` is (`IsPositive.drazinInverse`). -/
+theorem IsPositive.drazinAverageCovariance (hT : T.IsPositive) (Q : E →ₗ[𝕜] F) :
+    (T.drazinAverageCovariance Q).IsPositive :=
+  hT.drazinInverse.conj_adjoint Q
+
+/-- **`(Q Tᴰ Q^*)ᴰ` is positive if `T` is**: the coefficient of the quadratic form of the
+constrained minimum taken with Drazin inverses is positive. -/
+theorem IsPositive.drazinBlockFormInverse (hT : T.IsPositive) (Q : E →ₗ[𝕜] F) :
+    (T.drazinBlockFormInverse Q).IsPositive :=
+  (hT.drazinAverageCovariance Q).drazinInverse
 
 end LinearMap

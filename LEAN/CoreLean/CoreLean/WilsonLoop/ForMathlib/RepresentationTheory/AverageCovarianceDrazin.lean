@@ -23,6 +23,8 @@ So the blocks of the covariance of the average and of its inverse taken with Dra
 ## Main statements
 
 * `Representation.IsIntertwiningMap.drazinInverse`,
+  `Representation.IsIntertwiningMap.drazinAverageCovariance`,
+  `Representation.IsIntertwiningMap.drazinBlockFormInverse`,
   `Representation.IsKerIntertwining.drazinInverse`,
   `Representation.IsKerIntertwining.drazinAverageCovariance`,
   `Representation.IsKerIntertwining.drazinBlockFormInverse`: the operators intertwine.
@@ -43,11 +45,34 @@ namespace Representation
 
 /-- **The Drazin inverse of an intertwining endomorphism is intertwining**: an endomorphism
 commuting with `f` commutes with `fᴰ` (`Commute.drazinInverse_right`). -/
-theorem IsIntertwiningMap.drazinInverse {k G V : Type*} [Field k] [Monoid G] [AddCommGroup V]
-    [Module k V] [FiniteDimensional k V] {ρ : Representation k G V} {f : Module.End k V}
-    (hf : ρ.IsIntertwiningMap ρ f) : ρ.IsIntertwiningMap ρ f.drazinInverse :=
+theorem IsIntertwiningMap.drazinInverse {k G V : Type*} [CommRing k] [Monoid G] [AddCommGroup V]
+    [Module k V] [IsArtinian k V] [IsNoetherian k V] {ρ : Representation k G V}
+    {f : Module.End k V} (hf : ρ.IsIntertwiningMap ρ f) : ρ.IsIntertwiningMap ρ f.drazinInverse :=
   isIntertwiningMap_iff_commute.2 fun g ↦
     ((isIntertwiningMap_iff_commute.1 hf g).symm.drazinInverse_right).symm
+
+section Unitary
+
+variable {𝕜 G V W : Type*} [RCLike 𝕜] [Group G]
+  [NormedAddCommGroup V] [InnerProductSpace 𝕜 V] [FiniteDimensional 𝕜 V]
+  [NormedAddCommGroup W] [InnerProductSpace 𝕜 W] [FiniteDimensional 𝕜 W]
+  {ρ : Representation 𝕜 G V} {σ : Representation 𝕜 G W} {T : V →ₗ[𝕜] V} {Q : V →ₗ[𝕜] W}
+
+/-- **The covariance of the average with the Drazin inverse `Q Tᴰ Q^*` of intertwining maps is
+intertwining**, for unitary representations: the Drazin inverse and the adjoint are
+(`IsIntertwiningMap.drazinInverse`, `IsIntertwiningMap.adjoint`). -/
+theorem IsIntertwiningMap.drazinAverageCovariance (hT : ρ.IsIntertwiningMap ρ T)
+    (hQ : ρ.IsIntertwiningMap σ Q) (hρ : ρ.IsUnitary) (hσ : σ.IsUnitary) :
+    σ.IsIntertwiningMap σ (T.drazinAverageCovariance Q) :=
+  hQ.comp (hT.drazinInverse.comp (hQ.adjoint hρ hσ))
+
+/-- **`(Q Tᴰ Q^*)ᴰ` of intertwining maps is intertwining**, for unitary representations. -/
+theorem IsIntertwiningMap.drazinBlockFormInverse (hT : ρ.IsIntertwiningMap ρ T)
+    (hQ : ρ.IsIntertwiningMap σ Q) (hρ : ρ.IsUnitary) (hσ : σ.IsUnitary) :
+    σ.IsIntertwiningMap σ (T.drazinBlockFormInverse Q) :=
+  (hT.drazinAverageCovariance hQ hρ hσ).drazinInverse
+
+end Unitary
 
 section Bloch
 
@@ -67,13 +92,13 @@ commutes with `T_p`**, for orthogonal representations. -/
 theorem IsKerIntertwining.drazinAverageCovariance (hT : ρ.IsKerIntertwining ρ ψ₀ T)
     (hQ : ρ.IsKerIntertwining σ ψ₀ Q) (hρ : ρ.IsUnitary) (hσ : σ.IsUnitary) :
     σ.IsKerIntertwining σ ψ₀ (T.drazinAverageCovariance Q) :=
-  hQ.comp (hT.drazinInverse.comp (hQ.adjoint hρ hσ))
+  IsIntertwiningMap.drazinAverageCovariance hT hQ (hρ.comp _) (hσ.comp _)
 
 /-- **`(Q Tᴰ Qᵀ)ᴰ` commutes with `T_p`** for maps which do, between orthogonal representations. -/
 theorem IsKerIntertwining.drazinBlockFormInverse (hT : ρ.IsKerIntertwining ρ ψ₀ T)
     (hQ : ρ.IsKerIntertwining σ ψ₀ Q) (hρ : ρ.IsUnitary) (hσ : σ.IsUnitary) :
     σ.IsKerIntertwining σ ψ₀ (T.drazinBlockFormInverse Q) :=
-  (hT.drazinAverageCovariance hQ hρ hσ).drazinInverse
+  IsIntertwiningMap.drazinBlockFormInverse hT hQ (hρ.comp _) (hσ.comp _)
 
 variable [Fintype H]
 

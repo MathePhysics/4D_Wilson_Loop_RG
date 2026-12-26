@@ -28,6 +28,7 @@ variable {E V : Type*} [AddCommGroup E] [Module ℝ E] [FiniteDimensional ℝ E]
 
 /-- **The extension commutes with the Drazin inverse**: `(Sᴰ)~ = (S̃)ᴰ` for every operator `S`
 (`Module.End.map_drazinInverse` for the homomorphism `RealForm.extendAlgHom`). -/
+@[simp]
 theorem extend_drazinInverse (S : Module.End ℝ E) :
     e.extend (Module.End.drazinInverse S) = Module.End.drazinInverse (e.extend S) :=
   (Module.End.map_drazinInverse S e.extendAlgHom).symm
