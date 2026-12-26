@@ -1,6 +1,8 @@
 module
 
 public import CoreLean.WilsonLoop.Core.HistoryLayerPlaquettes
+public import CoreLean.WilsonLoop.Core.InactiveOperation
+public import CoreLean.WilsonLoop.Core.LabelBackgroundLocality
 public import CoreLean.WilsonLoop.Core.TreatedCoupling
 
 /-!
@@ -37,7 +39,7 @@ related as the Core's `eq:history-induction` is (`HistoryNumbers.blockIncrement_
 ## Main statements
 
 * `HistoryNumbers.formationLayerPlaquettes_operation_of_not_isActive`: at an order which is not
-  active, an operation keeps the bound of the background (`sorry`: statement only).
+  active, an operation keeps the bound of the background.
 * `HistoryNumbers.blockIncrement_of_layers`: the bounds of the layers give the increment of the
   operations.
 
@@ -117,18 +119,23 @@ variable {H}
 `def:treated-components`, the last sentence: at an order `n` with `h(n) = 0` or with no start depth
 `N₀`, no component is small and old).  The data with a history along an operation have treated
 components which are small and old (`def:history`(iii), `Label.RChoice.TreatsSmallOld`), so the
-operation treats no component: its new label has the sequence and the support of the old one, and
-its data agree with the old data on the bonds of the layers, with the same background.
-
-`sorry`: statement only.  The proof: a small and old component makes the order active
-(`Label.IsSmallOld.isActive`), so `ρ.treated = ∅` and the region `𝒵` is empty; then the domains
-of the new label are those of the old one (`Label.rLabel_Ω_of_le`), `𝒵^{∼-2} = ∅`, and the data
-`W` of `def:history`(iii) equal `V` on the bonds of the layers. -/
+operation treats no component (`Label.AreSmallOld.eq_empty_of_not_isActive`): its new label is the
+old one (`Label.rLabel_eq_self_of_treated_eq_empty`), `𝒵^{∼-2} = ∅`, and the data `W` of
+`def:history`(iii) equal `V` on the bonds of all the layers, so that they have the same background
+(`Label.backgroundField_congr_of_univ`). -/
 theorem formationLayerPlaquettes_operation_of_not_isActive {n : ℕ} {ℓ : Label C n}
     (f : ℓ.Formation) (ρ : ℓ.RChoice) (hLR : 27 < C.L * C.R n)
     (hn : ¬ (H.op n).IsActive C n) {β : ℕ → ℝ} (h : H.FormationLayerPlaquettes f β) :
     H.FormationLayerPlaquettes (f.operation ρ hLR) β := by
-  sorry
+  intro hm V hV hχ
+  obtain ⟨⟨W, hW, hχW, hVW⟩, hρ, -⟩ := (f.hasHistory_operation ρ hLR V).1 hV
+  have h𝒳 : ρ.treated = ∅ := hρ.eq_empty_of_not_isActive hn
+  rw [Label.rLabel_eq_self_of_treated_eq_empty h𝒳 hLR] at hχ hVW ⊢
+  rw [Label.RChoice.shrunkRegion_eq_empty h𝒳] at hVW
+  have hWV : W.EqOnLayers ℓ.toDomainSeq Finset.univ V :=
+    ⟨fun j hj b hb _ _ ↦ (hVW j hj b (by rwa [Scales.bondsMeeting_empty, Finset.sdiff_empty])).symm⟩
+  rw [← Label.backgroundField_congr_of_univ H.cubeTest H.𝔱 hWV]
+  exact h hm W hW hχW
 
 /-- **The bounds of the layers give the increment of the operations** (Core, the proof of
 `prop:history-regular`(ii), "an operation of an order `n`: the background"): at the active orders
