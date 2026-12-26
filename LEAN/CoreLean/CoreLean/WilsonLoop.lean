@@ -1921,6 +1921,7 @@ public import CoreLean.WilsonLoop.Core.UnitLatticeDecay
 public import CoreLean.WilsonLoop.Core.UnitLatticeHolomorphy
 public import CoreLean.WilsonLoop.Core.UnitLatticeKernel
 public import CoreLean.WilsonLoop.Core.UnitLatticePairBound
+public import CoreLean.WilsonLoop.Core.UnitLinearisingSecondOrder
 public import CoreLean.WilsonLoop.Core.UnitMapsAnalytic
 public import CoreLean.WilsonLoop.Core.UnitMapsCovariance
 public import CoreLean.WilsonLoop.Core.UnitMapsLatticeSymm
@@ -2122,6 +2123,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.PiMap
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Prod
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.PseudoInverse
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.RegularisedPseudoInverse
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.RestrictScalarsSecond
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.RingInverse
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.SecondComp
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.SecondOdd
