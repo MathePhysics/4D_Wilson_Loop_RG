@@ -632,6 +632,7 @@ public import CoreLean.WilsonLoop.Core.FirstStepRegular
 public import CoreLean.WilsonLoop.Core.FittingSequences
 public import CoreLean.WilsonLoop.Core.FlatNumbers
 public import CoreLean.WilsonLoop.Core.FluctCoordRadius
+public import CoreLean.WilsonLoop.Core.FluctIntegralCoupling
 public import CoreLean.WilsonLoop.Core.FluctuationActivities
 public import CoreLean.WilsonLoop.Core.FluctuationChart
 public import CoreLean.WilsonLoop.Core.FluctuationConstants
@@ -2480,6 +2481,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianFormAnalytic
 public import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianFormExp
 public import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianFormMeasurable
 public import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianFormPiLp
+public import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianFormSmul
 public import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianNeg
 public import CoreLean.WilsonLoop.ForMathlib.Probability.Kernel.Composition.MeasureCompProd
 public import CoreLean.WilsonLoop.ForMathlib.Probability.Kernel.OfFun
