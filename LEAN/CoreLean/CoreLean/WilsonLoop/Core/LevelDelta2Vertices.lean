@@ -1,13 +1,15 @@
 module
 
 public import CoreLean.WilsonLoop.Core.BlochVertexFieldMap
+public import CoreLean.WilsonLoop.Core.FibreSymbolPointwise
 public import CoreLean.WilsonLoop.Core.LandauMap
 public import CoreLean.WilsonLoop.Core.LevelDelta2Current
+public import CoreLean.WilsonLoop.Core.LevelFineReading
 public import CoreLean.WilsonLoop.Core.LevelSecondOrderVertices
+public import CoreLean.WilsonLoop.Core.TowerCurvatureSymbol
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.EquivariantApply
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormPiCompLeft
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormProd
-public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochFibrePointwise
 
 /-!
 # The vertices of the second correction `Δ^{(2)}(V, J(V))`
@@ -35,8 +37,6 @@ These come from the vertices of `H(V)` at every pair of labels (Supplement
 
 ## Main statements
 
-* `HasFibreSymbol.congr`, `HasFibreSymbol.compLeft`: symbols of eventually equal families and of
-  pointwise maps.
 * `ZeroCouplingSetting.eventually_exists_isBlochVertexFamilyOn_bareLevelMinimiserAt`: the vertices
   of `H(V)` at every pair of labels.  **Sorried.**
 * `ZeroCouplingSetting.bareMapFamily_levelDelta2At`: `Δ^{(2)} = S(V, w) + S(V, w)ᵀ` along `Φ`.
@@ -50,7 +50,7 @@ These come from the vertices of `H(V)` at every pair of labels (Supplement
 ## References
 
 Core `def:landau-operators`(ii), (iii), `thm:landau-operators`(i).  Supplement `S-sec:symbols`,
-`S-prop:current-terms`(d), `S-eq:vertex-symbols`, `S-lem:top-taylor`(i).
+`S-prop:current-terms`(d), `S-eq:vertex-symbols`, `S-lem:top-taylor`(i), (ii).
 -/
 
 @[expose] public section
@@ -61,34 +61,6 @@ open scoped Topology RealInnerProductSpace LinearMap.ModuleTopology
 noncomputable section
 
 namespace CoreLean.WilsonLoop
-
-section HasFibreSymbol
-
-open Representation AddAction
-
-variable {ι : Type*} {l : Filter ι} {d : ℕ} {K : ι → ℕ} [∀ m, NeZero (K m)]
-  {D D' V W : Type*} [AddCommGroup V] [Module ℂ V] [AddCommGroup W] [Module ℂ W]
-  {X Y : ι → Type*} [∀ m, AddAction (Fin d → ZMod (K m)) (X m)]
-  [∀ m, AddAction (Fin d → ZMod (K m)) (Y m)]
-  {c : ∀ m, FundamentalChart (Fin d → ZMod (K m)) D (X m)}
-  {c' : ∀ m, FundamentalChart (Fin d → ZMod (K m)) D' (Y m)}
-
-/-- **Symbols only see the family eventually**: a family eventually equal to one with the fibre
-symbol `s` has the fibre symbol `s`. -/
-theorem HasFibreSymbol.congr {T T' : ∀ m, (X m → V) →ₗ[ℂ] (Y m → W)}
-    {s : EuclideanSpace ℝ (Fin d) → (D → V) →ₗ[ℂ] (D' → W)} (h : HasFibreSymbol l c c' T s)
-    (hT : ∀ᶠ m in l, T m = T' m) : HasFibreSymbol l c c' T' s := by
-  filter_upwards [h, hT] with m hm hTm q
-  rw [← hTm, hm]
-
-variable (l c) in
-/-- **A pointwise map has the constant symbol of the same pointwise map of the cell**
-(`Representation.blochFibre_compLeft`). -/
-theorem HasFibreSymbol.compLeft (g : V →ₗ[ℂ] W) :
-    HasFibreSymbol l c c (fun m ↦ LinearMap.compLeft g (X m)) fun _ ↦ LinearMap.compLeft g D :=
-  .of_forall fun _ _ ↦ blochFibre_compLeft _ _ _
-
-end HasFibreSymbol
 
 namespace ZeroCouplingSetting
 
@@ -108,14 +80,19 @@ local notation "cellForm " D:max => RealForm.piLp (fun _ : D ↦ 𝔤ᵣ) 2
 local notation "fieldForm " D:max => RealForm.pi fun _ : D ↦ 𝔤ᵣ
 
 /-- **The vertices of `H(V)` at every pair of labels** (Supplement `S-prop:current-terms`(d),
-"Regular factors"; `S-sec:symbols`, "Symbols": "inverses ... are taken fibrewise";
-`S-eq:vertex-symbols`; Core `def:landau-operators`(ii), `thm:landau-operators`(i)): in the regime,
-for every level `j`, the constrained minimiser `H(V)` of the pair `(V, J(V))`, read at
-`V = e^{iz}` (`bareMapFamily`), is a Bloch vertex family on the reading of every pair of labels
+"Regular factors"; `S-lem:top-taylor`(ii); `S-sec:symbols`, "Symbols": "inverses ... are taken
+fibrewise"; `S-eq:vertex-symbols`; Core `def:landau-operators`(ii), `thm:landau-operators`(i)):
+in the regime, for every level `j`, the constrained minimiser `H(V)` of the pair `(V, J(V))`, read
+at `V = e^{iz}` (`bareMapFamily`), is a Bloch vertex family on the reading of every pair of labels
 (`IsBlochVertexFamilyOn` on `Set.univ`): its values at `0` and its vertices at the Bloch waves have
 symbols continuous at every momentum.  `H` is a regular factor of the Supplement: it is built from
 `G_π⁻¹ = Δ_𝖺 - Δ'_π` and the average `Q` by fibrewise inverses whose symbols at `V = 1` are
-invertible at every momentum.  **Sorried.** -/
+invertible at every momentum (`Δ'_π(1) = 0`, as `J(1) = 0`).
+
+`S-prop:current-terms`(d) lists `H` and `∂H(1)[A₁]` among the regular factors, and
+`S-lem:top-taylor`(ii) gives `H` holomorphic along `U(τ)`, with kernel bounds on the coefficients
+of order `≤ 2`.  The vertices in every Bloch direction and of order `2` asked for here go beyond the
+list in (d) by the same holomorphy argument.  **Sorried.** -/
 theorem eventually_exists_isBlochVertexFamilyOn_bareLevelMinimiserAt [ConnectedSpace G.carrier] :
     ∀ᶠ P in regime G L, ∀ n j : ℕ, ∀ hj : j ≤ n,
       ∃ s : BlochVertexSymbols (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - 0)))) 𝔤ᶜ
@@ -152,9 +129,9 @@ theorem toContinuousLinearMap_levelSecondOrderPairing_expField
 
 variable (n m j) in
 /-- **The pair field of `Δ^{(2)}(V, J(V))`** (Core `def:landau-operators`(iii)): at `V = e^{iz}`,
-the fine field `z` and the field `w(z) = Rᵀ H(V)ᵀ J(V)` on the fine bonds: the image of the current
-of `V` under the transpose of the operator `H` of the pair `(V, J(V))`, extended by zero from the
-bonds of the level (`levelFineReading`). -/
+the pair `(z, Rᵀ w(z))` of the fine field `z` and the field `w(z) = H(V)ᵀ J(V)` on the bonds of the
+level, the image of the current of `V` under the transpose of the operator `H` of the pair
+`(V, J(V))`, extended by zero to the fine bonds (`Rᵀ`, the transpose of `levelFineReading`). -/
 def levelDelta2PairField (z : Fin 4 × Site (P.levelSize n m 0) → LieSpace h𝔤) :
     Fin 4 × Site (P.levelSize n m 0) → LieSpace h𝔤 × LieSpace h𝔤 :=
   fun x ↦ (z x, ((P.levelFineReading n m j hj).adjoint
@@ -162,7 +139,7 @@ def levelDelta2PairField (z : Fin 4 × Site (P.levelSize n m 0) → LieSpace h�
       (projForm1L2 h𝔤 _ (current ((P.chainScales n m).spacing 0 : ℂ) h𝔤
         (expField h𝔤 1 z).toConfig)))).ofLp x)
 
-/-- **`Δ^{(2)}(V, J(V)) = S(V, w) + S(V, w)ᵀ`** at `V = e^{iz}` and the pair field `(z, w(z))`
+/-- **`Δ^{(2)}(V, J(V)) = S(V, w) + S(V, w)ᵀ`** at `V = e^{iz}` and the pair field `(z, Rᵀ w(z))`
 (`levelDelta2PairField`). -/
 theorem bareMapFamily_levelDelta2At (z : Fin 4 × Site (P.levelSize n m 0) → LieSpace h𝔤) :
     bareMapFamily h𝔤 (P.levelDelta2At n m j hj) z =
@@ -196,7 +173,12 @@ theorem levelDelta2PairField_eq (z : Fin 4 × Site (P.levelSize n m 0) → LieSp
     rfl
   funext x
   simp only [levelDelta2PairField, hc, map_smul, bareMapFamily, Pi.add_apply]
-  exact Prod.ext (by simp) (by simp; rfl)
+  refine Prod.ext ?_ ?_
+  · simp only [LinearMap.compLeft_apply, LinearMap.coe_inl, Function.comp_apply, Pi.smul_apply,
+      LinearMap.coe_inr, Prod.smul_mk, smul_zero, Prod.mk_add_mk, add_zero]
+  · simp only [PiLp.smul_apply, LinearMap.compLeft_apply, LinearMap.coe_inl, Function.comp_apply,
+      Pi.smul_apply, LinearMap.coe_inr, Prod.smul_mk, smul_zero, Prod.mk_add_mk, zero_add]
+    rfl
 
 variable (n m j) in
 /-- **The second factor of the pair field**, `K w = a₀⁻³ ι₂ Rᵀ w`: a field `w` on the bonds of the
@@ -208,6 +190,31 @@ def levelDelta2PairInr :
   ((P.chainScales n m).spacing 0 ^ 3)⁻¹ • LinearMap.toContinuousLinearMap
     (LinearMap.compLeft (LinearMap.inr ℝ (LieSpace h𝔤) (LieSpace h𝔤)) _ ∘ₗ
       (WithLp.linearEquiv 2 ℝ _).toLinearMap ∘ₗ (P.levelFineReading n m j hj).adjoint)
+
+/-- `K w = a₀⁻³ ι₂ (Rᵀ w)`, pointwise. -/
+@[simp]
+theorem levelDelta2PairInr_apply (w : LieSpace.L2 h𝔤 (Fin 4 × Site (P.levelFineSize n m j))) :
+    P.levelDelta2PairInr n m j hj w = ((P.chainScales n m).spacing 0 ^ 3)⁻¹ •
+      LinearMap.compLeft (LinearMap.inr ℝ (LieSpace h𝔤) (LieSpace h𝔤)) _
+        ((P.levelFineReading n m j hj).adjoint w).ofLp :=
+  rfl
+
+/-- **`K = a₀⁻³ ι₂ Rᵀ` commutes with the translations of the tower**: the extension by zero `Rᵀ`
+does (`isIntertwiningMap_levelFineReading`, the translations being unitary), and so does the
+pointwise inclusion `ι₂` (`Representation.isIntertwiningMap_translation_compLeft`). -/
+theorem isIntertwiningMap_levelDelta2PairInr :
+    (P.levelFineBondRep n m j).IsIntertwiningMap
+      (Representation.translation ℝ (LieSpace h𝔤 × LieSpace h𝔤)
+        (Site ((P.chainScales n m).cellNum (n + 1))) (Fin 4 × Site (P.levelSize n m 0)))
+      (P.levelDelta2PairInr n m j hj : _ →ₗ[ℝ] _) := by
+  have hR := (P.isIntertwiningMap_levelFineReading (m := m) hj).adjoint
+    (P.isUnitary_levelBondRep n m _ 0) isUnitary_bondTranslationRep
+  have hL : (P.levelBondRep n m (.id _) 0).IsIntertwiningMap (P.towerFieldRep n m 0)
+      (WithLp.linearEquiv 2 ℝ (Fin 4 × Site (P.levelSize n m 0) → LieSpace h𝔤)).toLinearMap :=
+    ⟨fun _ _ ↦ rfl⟩
+  unfold levelDelta2PairInr
+  exact ((Representation.isIntertwiningMap_translation_compLeft
+    (LinearMap.inr ℝ (LieSpace h𝔤) (LieSpace h𝔤))).comp (hL.comp hR)).smul _
 
 /-- **The pair field as `ι₁ + K(A · J)`** (`levelDelta2PairField_eq`), with the continuous linear
 maps `ι₁` and `K = a₀⁻³ ι₂ Rᵀ` (`levelDelta2PairInr`) and the family `A(z) = H(e^{iz})ᵀ`. -/
@@ -273,7 +280,8 @@ section Derivatives
 
 /-- **The pair field is equivariant near `0`** under the translations of the tower, if the family
 `A(z) = H(e^{iz})ᵀ` is covariant near `0` and continuous at `0`: the inclusions commute with the
-translations, and so do `Rᵀ` and the current (`isEquivariantNear_chainCurrentAt`). -/
+translations, and so do `K = a₀⁻³ ι₂ Rᵀ` (`isIntertwiningMap_levelDelta2PairInr`) and the current
+(`isEquivariantNear_chainCurrentAt`). -/
 theorem isEquivariantNear_levelDelta2PairField
     (hA : (P.towerFieldRep n m 0).IsCovariantNear (P.levelBondRep n m (.id _) 0)
       (P.levelFineBondRep n m j)
@@ -284,25 +292,12 @@ theorem isEquivariantNear_levelDelta2PairField
       (Representation.translation ℝ (LieSpace h𝔤 × LieSpace h𝔤)
         (Site ((P.chainScales n m).cellNum (n + 1))) (Fin 4 × Site (P.levelSize n m 0)))
       (P.levelDelta2PairField n m j hj) 0 := by
-  have hR := (P.isIntertwiningMap_levelFineReading (m := m) hj).adjoint
-    (P.isUnitary_levelBondRep n m _ 0) isUnitary_bondTranslationRep
   rw [levelDelta2PairField_eq_add]
-  unfold levelDelta2PairInr
-  refine Representation.IsEquivariantNear.add
-    (Representation.IsIntertwiningMap.isEquivariantNear ⟨fun g f ↦ rfl⟩) ?_
-  refine Representation.IsEquivariantNear.comp
-    (Representation.IsIntertwiningMap.isEquivariantNear ?_)
-    (hA.clm_apply (P.isEquivariantNear_chainCurrentAt 0))
-    (hc.clm_apply (P.analyticAt_chainCurrentAt n m).continuousAt)
-  refine Representation.IsIntertwiningMap.smul ?_ _
-  have hι : (P.towerFieldRep n m 0).IsIntertwiningMap
-      (Representation.translation ℝ (LieSpace h𝔤 × LieSpace h𝔤)
-        (Site ((P.chainScales n m).cellNum (n + 1))) (Fin 4 × Site (P.levelSize n m 0)))
-      (LinearMap.compLeft (LinearMap.inr ℝ (LieSpace h𝔤) (LieSpace h𝔤)) _) := ⟨fun g f ↦ rfl⟩
-  have hL : (P.levelBondRep n m (.id _) 0).IsIntertwiningMap (P.towerFieldRep n m 0)
-      (WithLp.linearEquiv 2 ℝ (Fin 4 × Site (P.levelSize n m 0) → LieSpace h𝔤)).toLinearMap :=
-    ⟨fun g f ↦ rfl⟩
-  exact hι.comp (hL.comp hR)
+  exact (Representation.isIntertwiningMap_translation_compLeft
+    (LinearMap.inl ℝ (LieSpace h𝔤) (LieSpace h𝔤))).isEquivariantNear.add
+    ((P.isIntertwiningMap_levelDelta2PairInr hj).isEquivariantNear.comp
+      (hA.clm_apply (P.isEquivariantNear_chainCurrentAt 0))
+      (hc.clm_apply (P.analyticAt_chainCurrentAt n m).continuousAt))
 
 /-- **The pair field is of class `C²` at `0`** if the family `A(z) = H(e^{iz})ᵀ` is. -/
 theorem contDiffAt_levelDelta2PairField
@@ -364,10 +359,10 @@ theorem extendHom_fderiv_levelDelta2PairField
 end Derivatives
 
 /-- **The derivative of the pair field at `0` has a continuous periodic fibre symbol** (Supplement
-`S-sec:symbols`, "Symbols"): `ι₁ + k h(p)^* κ̂(p)`, from the constant symbol `k` of
+`S-sec:symbols`, "Symbols"): `ι₁ + k h(p)^* 𝐡(p)`, from the constant symbol `k` of
 `K = a₀⁻³ ι₂ Rᵀ` (`hasFibreSymbol_extendHom_levelDelta2PairInr`), the symbol `h(p)` of `H(1)`
-(`exists_hasFibreSymbol_levelMinimiserOne`) and the symbol `κ̂(p)` of the Hessian `𝐇(1)`
-(`exists_hasLimitKernel_levelHessian_one`). -/
+(`exists_hasFibreSymbol_levelMinimiserOne`) and the symbol `𝐡(p)` of the Hessian `𝐇(1)`
+(`hasFibreSymbol_levelHessian_one`). -/
 theorem exists_hasFibreSymbol_fderiv_levelDelta2PairField
     (hd : ∀ᶠ m in atTop, DifferentiableAt ℝ
       (fun z ↦ ContinuousLinearMap.adjoint (bareMapFamily h𝔤 (P.levelMinimiserAt n m j hj) z)) 0) :
@@ -380,9 +375,7 @@ theorem exists_hasFibreSymbol_fderiv_levelDelta2PairField
           (fderiv ℝ (P.levelDelta2PairField n m j hj) 0 : _ →ₗ[ℝ] _)) t ∧
       Continuous t ∧ MomentumPeriodic t := by
   obtain ⟨h, hhc, hhp, hh⟩ := P.exists_hasFibreSymbol_levelMinimiserOne n j hj
-  obtain ⟨S, κ, hS, hκ⟩ := P.exists_hasLimitKernel_levelHessian_one n
-  have hJ := hκ.hasFibreSymbol (P.tendsto_chainScales_cellNum n (n + 1)) hS
-  simp only [← RealForm.extendHom_self] at hJ
+  have hJ := P.hasFibreSymbol_levelHessian_one n
   have h₀ (m : ℕ) := isComplexification_bondTranslationRep
     ((P.towerTranslationHom n m 0).comp (AddMonoidHom.id _)) h𝔤
   have h₁ (m : ℕ) := isComplexification_bondTranslationRep (P.levelFineSiteHom n m j) h𝔤
@@ -401,9 +394,9 @@ theorem exists_hasFibreSymbol_fderiv_levelDelta2PairField
   · filter_upwards [hd] with m hm
     rw [P.extendHom_fderiv_levelDelta2PairField hj hm]
   · exact continuous_const.add (continuous_const.linearMap_comp
-      (((RealForm.continuous_adjoint _ _).comp hhc).linearMap_comp (continuous_kernelSymbol S κ)))
+      (((RealForm.continuous_adjoint _ _).comp hhc).linearMap_comp (P.continuous_hessianSymbol n)))
   · intro ℓ hℓ p
-    simp only [hhp ℓ hℓ p, momentumPeriodic_kernelSymbol S κ ℓ hℓ p]
+    simp only [hhp ℓ hℓ p, P.hessianSymbol_add_of_mem_cubicLattice n p hℓ]
 
 open scoped LinearMap.ModuleTopology in
 /-- **The second derivative of the pair field at `0` has a bilinear symbol at the Bloch waves**
@@ -414,7 +407,7 @@ rule for products applies (`HasBlochSymbol₂Along.clm_apply`) with
 * the fibre at the trivial character of `A(0) = H(1)ᵀ` (`exists_hasFibreSymbol_levelMinimiserOne`);
 * the fibre symbols of the vertices of `A`, read at the plane wave of `q` for the Bloch wave of
   `-q`;
-* the symbol of `DJ(0) = 𝐇(1)` (`exists_hasLimitKernel_levelHessian_one`) and the bilinear symbol of
+* the symbol of `DJ(0) = 𝐇(1)` (`hasFibreSymbol_levelHessian_one`) and the bilinear symbol of
   `D²J(0)` (`exists_hasBlochSymbol₂Along_chainCurrentAt`);
 
 then `K` has the constant fibre `k` (`hasFibreSymbol_extendHom_levelDelta2PairInr`). -/
@@ -442,12 +435,9 @@ theorem exists_hasBlochSymbol₂Along_levelDelta2PairField
           (P.levelDelta2PairField n m j hj)) t₂ := by
   obtain ⟨j₂, hj₂⟩ := P.exists_hasBlochSymbol₂Along_chainCurrentAt n
   obtain ⟨h, -, -, hh⟩ := P.exists_hasFibreSymbol_levelMinimiserOne n j hj
-  obtain ⟨S, κ, hS, hκ⟩ := P.exists_hasLimitKernel_levelHessian_one n
-  have hJ := hκ.hasFibreSymbol (P.tendsto_chainScales_cellNum n (n + 1)) hS
-  simp only [← RealForm.extendHom_self] at hJ
-  have hj₁ := hJ.isTorusSymbolAlong_external
-    (fun ℓ hℓ p ↦ kernelSymbol_add_of_mem_cubicLattice S κ p hℓ)
-    (continuous_kernelSymbol S κ).continuousOn
+  have hj₁ := (P.hasFibreSymbol_levelHessian_one n).isTorusSymbolAlong_external
+    (fun ℓ hℓ p ↦ P.hessianSymbol_add_of_mem_cubicLattice n p hℓ)
+    (P.continuous_hessianSymbol n).continuousOn
   have hA₀ := (hh.adjoint _ _ (.of_forall fun m ↦
     (isComplexification_bondTranslationRep (P.levelFineSiteHom n m j)
       h𝔤).isIntertwiningMap_extendHom

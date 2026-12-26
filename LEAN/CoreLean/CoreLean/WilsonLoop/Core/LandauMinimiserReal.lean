@@ -2,7 +2,11 @@ module
 
 public import CoreLean.WilsonLoop.Core.LandauOperatorsTendsto
 public import CoreLean.WilsonLoop.Core.LevelLayerCovariance
-public import CoreLean.WilsonLoop.Core.LevelMinimiserBridge
+public import CoreLean.WilsonLoop.Core.FullSeqBlockFormOne
+public import CoreLean.WilsonLoop.Core.LevelLandauInvertible
+public import CoreLean.WilsonLoop.Core.LevelMinimiserOne
+public import CoreLean.WilsonLoop.Core.LevelOperatorsChainOne
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ConstrainedMinimiserConj
 
 /-!
 # The operator `H` of the Landau gauge on the `𝔤`-valued functions

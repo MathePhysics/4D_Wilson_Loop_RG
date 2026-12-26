@@ -597,6 +597,7 @@ public import CoreLean.WilsonLoop.Core.FibreSymbolCoercive
 public import CoreLean.WilsonLoop.Core.FibreSymbolConstrainedMinimiser
 public import CoreLean.WilsonLoop.Core.FibreSymbolGramInverse
 public import CoreLean.WilsonLoop.Core.FibreSymbolLandau
+public import CoreLean.WilsonLoop.Core.FibreSymbolPointwise
 public import CoreLean.WilsonLoop.Core.FibreSymbolSeqComp
 public import CoreLean.WilsonLoop.Core.FibreSymbolSubtype
 public import CoreLean.WilsonLoop.Core.FibreSymbolUnique
@@ -986,7 +987,6 @@ public import CoreLean.WilsonLoop.Core.LevelLogCoordinates
 public import CoreLean.WilsonLoop.Core.LevelLogTaylorSymbols
 public import CoreLean.WilsonLoop.Core.LevelLowerBoundsOne
 public import CoreLean.WilsonLoop.Core.LevelMinimalOrbit
-public import CoreLean.WilsonLoop.Core.LevelMinimiserBridge
 public import CoreLean.WilsonLoop.Core.LevelMinimiserData
 public import CoreLean.WilsonLoop.Core.LevelMinimiserMatrixElements
 public import CoreLean.WilsonLoop.Core.LevelMinimiserOne
