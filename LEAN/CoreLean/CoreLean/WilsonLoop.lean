@@ -1992,6 +1992,7 @@ public import CoreLean.WilsonLoop.Core.UnitGaugeFixingExpansion
 public import CoreLean.WilsonLoop.Core.UnitGaugeFixingMap
 public import CoreLean.WilsonLoop.Core.UnitGaugeFixingMapTranslation
 public import CoreLean.WilsonLoop.Core.UnitGaugeFormSymm
+public import CoreLean.WilsonLoop.Core.UnitGaugeFormTransfer
 public import CoreLean.WilsonLoop.Core.UnitGaussianNormalisation
 public import CoreLean.WilsonLoop.Core.UnitLattice
 public import CoreLean.WilsonLoop.Core.UnitLatticeConditions
@@ -2275,6 +2276,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PhaseTwi
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PiL2
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PiLpBlockSum
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PiLpColumn
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PiLpSingle
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PositiveInverse
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PositiveOpen
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ProdL2
