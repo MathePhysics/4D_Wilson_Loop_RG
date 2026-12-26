@@ -270,9 +270,9 @@ rate is that of `Kd`.  The factor `A` absorbs the conventions of the norms of th
 the derivative, which differ from upstream's (`RetainedBackgroundDerivativeBounds`) by factors
 depending on `N` only; the Core has `A = 1`.  The statement lets `A` depend on `G`, `r` and `L`
 too (it is chosen after them), which its uses allow.  The connectedness of the group and the block
-size `M ≥ M_c` are the hypotheses of `thm:background-field`; the block size `M₀`, chosen with `A`
-before the numbers `Kd`, `K`, `Q`, leaves room for a threshold of `prop:action-fluctuation`, which
-the Core takes in its standing block size `M ≥ M_*` (`def:block-size`).
+size `M ≥ M_c` are the hypotheses of `thm:background-field`.  The statement also allows a block
+size `M ≥ M₀`, `M₀` chosen with `A` before the numbers `Kd`, `K`, `Q` (the Core's standing block
+size `M ≥ M_*`, `def:block-size`); the proof does not use it (`M₀ = 0`).
 
 The proof here takes `A = 1` and `M₀ = 0`: `prop:action-fluctuation` at the numbers `Kd`
 (`BackgroundFieldNumbers.IsTorusBackgroundField.exists_isStepMoveField`) at the step of `𝒮` with
@@ -327,8 +327,8 @@ theorem exists_deviationBackground_move [ConnectedSpace G.carrier] :
       (hb.trans ((min_le_left _ _).trans (min_le_right _ _))))
     (hset.isMinimal_stepBackgroundField hS.L_le_pow_eMc ha.deviationEps_le_a₁v H.𝔱)
   -- the move `B'` from `V^{(n)}` to `V_n` on `𝖻(𝒪)`, of size at most `(π/4) b_⋆ ≤ b_⋆`
-  set B := GField.logMoveOn hG (C.bondsMeeting n hk.le (deviationDomain hk c)) Vn
-    (H.deviationField hk hr hG K 𝒮 (U'.extend V'.background)) with hBdef
+  set B := GField.logMoveOn hG (C.bondsMeeting n hk.le (deviationDomain hk c))
+    (H.deviationField hk hr hG K 𝒮 (U'.extend V'.background)) Vn with hBdef
   have hBle : ∀ c', ‖GaugeGroup.LieSpace.toLieC hG (B c')‖ ≤ deviationBStar N L K.B₃ a :=
       fun c' ↦ by
     rw [GaugeGroup.LieSpace.norm_toLieC]

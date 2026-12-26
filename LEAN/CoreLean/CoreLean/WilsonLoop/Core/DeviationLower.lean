@@ -48,9 +48,10 @@ at most `C_V ‖B̃‖_∞ β̃² ≤ ¼ γ₀ β̃²` by `lem:remainder-local`,
   (`thm:fluctuation-coordinates`(ii)), and `DomainSeq.IsStepSetting.action_stepOldBackground_eq`
   (`Core/StepOldBackground.lean`).
 * `HistoryTests.DeviationTestSetting.isCritical_truncate_averages`,
-  `HistoryTests.DeviationTestSetting.isRegularData_truncate_averages`: `U` is critical for the old
-  sequence `Σ_1 ⊃ ⋯ ⊃ Σ_n` of `𝒮` and its own averages, which are regular for it
-  (`prop:comparison`(i)).
+  `HistoryTests.DeviationTestSetting.isRegularData_truncate_averages`,
+  `HistoryTests.DeviationTestSetting.isMinimal_truncate_averages`: `U` is critical and minimal for
+  the old sequence `Σ_1 ⊃ ⋯ ⊃ Σ_n` of `𝒮` and its own averages, which are regular for it
+  (`prop:comparison`(i), `thm:minimiser`).
 * `HistoryTests.exists_abs_deviationRemainder_le`: `|Σ_Y ½ ⟨B̃, 𝒬(Y; B̃) B̃⟩| ≤ C_V b_⋆ β̃²`
   (`eq:deviation-expansion` with `lem:remainder-local`,
   `DomainSeq.exists_abs_stepActionRemainder_one_le`).
@@ -430,6 +431,20 @@ theorem isRegularData_truncate_averages (ha : DeviationExplicitConstants K Q a)
       (deviationEps L K.B₃ a) :=
   hS.isRegularData_averages_of_Ω_subset ha (fun j _ ↦ h𝒮.truncate_eq ▸ D.truncate_Ω_subset n j)
     (by simp [DomainSeq.truncate]) (by simp [DomainSeq.truncate])
+
+/-- **`U` is a minimal configuration of the old sequence for its own averages** (Core, the proof
+of `lem:deviation-test-action`, "The action and the gauge fixing"; `prop:comparison`(i),
+`thm:minimiser`(ii)): `U` is critical for `Σ_1 ⊃ ⋯ ⊃ Σ_n` and its averages
+(`isCritical_truncate_averages`), which are regular for it with the constant `ε'' ≤ a^v_1`, and
+`thm:minimiser` holds for the old sequence. -/
+theorem isMinimal_truncate_averages (ha : DeviationExplicitConstants K Q a)
+    (h𝒮 : IsDeviationSeq K D 𝒮 c) :
+    IsMinimal hr (𝒮.truncate n) univ hG K.a₀v (Data.averages hr (U'.extend V'.background))
+      (SupportField.restrict univ (U'.extend V'.background)) := by
+  have hreg := hS.isRegularData_truncate_averages ha h𝒮
+  exact (hS.minimiserSetting.isMinimalOrbit.minimalOrbit_truncate h𝒮.fits n).isMinimal_of_isCritical
+    hS.two_mul_L_le (𝒮.truncate n).containsLayerBlocks_univ hreg.nonneg ha.deviationEps_le_a₁v hreg
+    (hS.isCritical_truncate_averages ha h𝒮)
 
 end DeviationTestSetting
 

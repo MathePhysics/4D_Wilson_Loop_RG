@@ -38,6 +38,10 @@ at a step.
 * `CoreLean.WilsonLoop.DomainSeq.isRegularData_truncate_update`: these data are regular for the
   truncation with the constant `max ε (2α)`, if `V` is regular with `ε` and the plaquettes of `U`
   in `Ω_n` are at most `α (a₀/a_n)²`, `α ≤ c₂`.
+* `CoreLean.WilsonLoop.DomainSeq.IsStepSetting.isCritical_truncate_update`,
+  `isRegularData_truncate_update`, `isMinimal_truncate_update`: in the setting of a step, a minimal
+  configuration of the new sequence is critical and minimal for the old sequence and the data `V_o`
+  with its average on the layer `n`, which are regular.
 * `CoreLean.WilsonLoop.DomainSeq.IsStepSetting.action_orderBackground_update_eq`: at a step,
   `A(U_n(V_o)) = A(U_{n+1})`.
 
@@ -249,6 +253,70 @@ theorem IsStepSetting.two_mul_max_mul_le (hset : D.IsStepSetting hr hG a₀v a�
   · rw [max_eq_right hB]
     linarith
 
+omit [NeZero N] in
+/-- **A minimal configuration of a step lies in `𝔘(max(B₃, 0) ε₁)`** (Core, `thm:minimiser`(i)):
+in the setting of a step with `ε₁ ≤ a^v_1`, a minimal configuration `U` of the sequence for the
+data `V` lies in `𝔘(B₃ ε₁) ⊆ 𝔘(max(B₃, 0) ε₁)` (`MinimalOrbit.mem_regularFields_of_isMinimal`). -/
+theorem IsStepSetting.mem_regularFields_max_of_isMinimal
+    (hset : D.IsStepSetting hr hG a₀v a₁v B₃ Mc n V ε₁) (hε₁ : ε₁ ≤ a₁v) {U : GField G S.size}
+    (hU : IsMinimal hr D univ hG a₀v V (SupportField.restrict univ U)) :
+    SupportField.restrict univ U ∈ regularFields D univ hG (max B₃ 0 * ε₁) :=
+  regularFields_mono (mul_le_mul_of_nonneg_right (le_max_left _ _) hset.nonneg)
+    (hset.minimalOrbit.mem_regularFields_of_isMinimal hset.nonneg hε₁ hset.isRegularData hU)
+
+/-- **A minimal configuration of a step is critical for the old sequence** (Core, the remark after
+`def:step-setting`, "`U_{n+1}` … is critical for the old sequence"): in the setting of a step of
+the order `n` with `2L ≤ RM` and `ε₁ ≤ a^v_1`, a minimal configuration `U` of the new sequence for
+the data `V` is critical in `𝔘(α) ∩ 𝔙(V_o)`, `α = max(B₃, 0) ε₁`, for the old sequence
+`D.truncate n` and the data `V_o` with `M^n(U)` on the layer `n` (`thm:minimiser`(ii),
+`IsCritical.truncate_update`). -/
+theorem IsStepSetting.isCritical_truncate_update
+    (hset : D.IsStepSetting hr hG a₀v a₁v B₃ Mc n V ε₁) (hRM : 2 * S.L ≤ R * S.L ^ e)
+    (hn : n ≤ S.k) (hε₁ : ε₁ ≤ a₁v) {U : GField G S.size}
+    (hU : IsMinimal hr D univ hG a₀v V (SupportField.restrict univ U)) :
+    IsCritical hr (D.truncate n) univ hG (max B₃ 0 * ε₁)
+      (Function.update V n (fieldAverage S hr n hn U)) (SupportField.restrict univ U) :=
+  IsCritical.truncate_update hRM hn <| IsCritical.of_mem_regularFields
+    (hset.minimalOrbit.isCritical_of_isMinimal hset.nonneg hε₁ hset.isRegularData hU)
+    (hset.mem_regularFields_max_of_isMinimal hε₁ hU)
+
+/-- **The data of the old sequence of a step are regular** (Core, the remark after
+`def:step-setting`, "The data of the old sequence … is regular with the constant `2B₃ε₁`"): in
+the setting of a step of the order `n` with `2L ≤ RM`, `ε₁ ≤ a^v_1` and `α = max(B₃, 0) ε₁ ≤ c₂`
+(`regAvgSmallConst`), for a minimal configuration `U` of the new sequence for the data `V`, the
+data `V_o` with `M^n(U)` on the layer `n` are regular for the old sequence `D.truncate n` with the
+constant `max(ε₁, 2α)` (`DomainSeq.isRegularData_truncate_update`). -/
+theorem IsStepSetting.isRegularData_truncate_update
+    (hset : D.IsStepSetting hr hG a₀v a₁v B₃ Mc n V ε₁) (hRM : 2 * S.L ≤ R * S.L ^ e)
+    (hn : n ≤ S.k) (hε₁ : ε₁ ≤ a₁v) (hc : max B₃ 0 * ε₁ ≤ regAvgSmallConst G r S.L)
+    {U : GField G S.size} (hU : IsMinimal hr D univ hG a₀v V (SupportField.restrict univ U)) :
+    IsRegularData hr (D.truncate n) univ (Function.update V n (fieldAverage S hr n hn U))
+      (max ε₁ (2 * (max B₃ 0 * ε₁))) :=
+  D.isRegularData_truncate_update hn hRM hset.isRegularData hU.1.2 hset.max_mul_nonneg hc
+    (DomainSeq.HasSmallPlaquettes.of_restrict_mem_regularFields_univ hG hset.max_mul_nonneg
+      (hset.mem_regularFields_max_of_isMinimal hε₁ hU) hn)
+
+/-- **A minimal configuration of a step is minimal for the old sequence** (Core, the remark after
+`def:step-setting`, "Hence `U_{n+1}` is the minimal configuration of the old sequence for this
+data"): in the setting of a step of the order `n` with `2L ≤ RM` and `ε₁ ≤ a^v_1`, where
+`thm:minimiser` holds for the old sequence `D.truncate n` (`MinimalOrbit`), a minimal
+configuration `U` of the new sequence for the data `V` is minimal in `𝔘(a^v_0) ∩ 𝔙(V_o)` for the
+old sequence, `V_o` the data with `M^n(U)` on the layer `n`, if `α = max(B₃, 0) ε₁` is at most
+`a^v_0` and `c₂`: `U` is critical for the old sequence (`isCritical_truncate_update`), `V_o` are
+regular with `max(ε₁, 2α) ≤ a^v_1` (`isRegularData_truncate_update`, `two_mul_max_mul_le`), and a
+critical configuration is minimal (`MinimalOrbit.isMinimal_of_isCritical`). -/
+theorem IsStepSetting.isMinimal_truncate_update
+    (hset : D.IsStepSetting hr hG a₀v a₁v B₃ Mc n V ε₁) (hRM : 2 * S.L ≤ R * S.L ^ e)
+    (hn : n ≤ S.k) (hold : MinimalOrbit hr (D.truncate n) univ hG a₀v a₁v B₃) (hε₁ : ε₁ ≤ a₁v)
+    (hα : max B₃ 0 * ε₁ ≤ a₀v) (hc : max B₃ 0 * ε₁ ≤ regAvgSmallConst G r S.L)
+    {U : GField G S.size} (hU : IsMinimal hr D univ hG a₀v V (SupportField.restrict univ U)) :
+    IsMinimal hr (D.truncate n) univ hG a₀v (Function.update V n (fieldAverage S hr n hn U))
+      (SupportField.restrict univ U) :=
+  hold.isMinimal_of_isCritical hRM (D.truncate n).containsLayerBlocks_univ
+    (hset.nonneg.trans (le_max_left _ _)) (max_le hε₁ (hset.two_mul_max_mul_le hε₁))
+    (hset.isRegularData_truncate_update hRM hn hε₁ hc hU)
+    ((hset.isCritical_truncate_update hRM hn hε₁ hU).mono hα)
+
 /-- **`A(U_n(V_o)) = A(U_{n+1})`** (Core, the remark after `def:step-setting`, "Hence `U_{n+1}` is
 the minimal configuration of the old sequence for this data"): in the setting of a step with
 `L ≤ M_c`, `ε₁ ≤ a^v_1` and `max(B₃, 0) ε₁ ≤ c₂` (`regAvgSmallConst`, the threshold of
@@ -259,7 +327,7 @@ the minimal configuration `U_{n+1}` of the new sequence in the axial gauge of a 
 
 `U_{n+1}` is critical for the new sequence (`thm:minimiser`(ii)), hence for the old one and `V_o`
 (`IsCritical.truncate_update`); `V_o` are regular with the constant
-`max(ε₁, 2 max(B₃, 0) ε₁) ≤ a^v_1` (`isRegularData_truncate_update`, `U_{n+1} ∈ 𝔘(B₃ ε₁)`); and a
+`max(ε₁, 2 max(B₃, 0) ε₁) ≤ a^v_1` (`IsStepSetting.isRegularData_truncate_update`); and a
 critical configuration has the action of the minimal one
 (`action_orderBackground_eq_of_isCritical`). -/
 theorem IsStepSetting.action_orderBackground_update_eq
@@ -272,12 +340,12 @@ theorem IsStepSetting.action_orderBackground_update_eq
       (CoreLean.action (stepBackgroundField hr D univ hG 𝔱 a₀v a₁v V).toConfig).re := by
   have hRM := hset.two_mul_L_le hLMc
   have hmin := hset.isMinimal_stepBackgroundField hLMc hε₁ 𝔱
-  have hα := hset.max_mul_nonneg
-  have hreg := D.isRegularData_truncate_update hn hRM hset.isRegularData hmin.1.2 hα hc
-    (HasSmallPlaquettes.of_restrict_mem_regularFields_univ hG hα
-      (hset.mem_regularFields_max_stepBackgroundField hLMc 𝔱) hn)
   exact action_orderBackground_eq_of_isCritical hRM hold
-    (max_le hε₁ (hset.two_mul_max_mul_le hε₁)) hreg
+    (max_le hε₁ (hset.two_mul_max_mul_le hε₁))
+    (hset.isRegularData_truncate_update hRM hn hε₁ hc hmin)
+    -- criticality in `𝔘(a^v_0)`, which `action_orderBackground_eq_of_isCritical` takes, not in
+    -- `𝔘(max(B₃, 0) ε₁)` as `isCritical_truncate_update` gives: passing from one to the other
+    -- would need `max(B₃, 0) ε₁ ≤ a^v_0`, which is not a hypothesis here
     ((hset.minimalOrbit.isCritical_of_isMinimal hset.nonneg hε₁ hset.isRegularData
       hmin).truncate_update hRM hn) 𝔱'
 

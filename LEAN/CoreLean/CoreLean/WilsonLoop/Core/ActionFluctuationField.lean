@@ -31,12 +31,10 @@ numbers of `thm:background-field`.
   critical moved configuration `(e^{ia₀𝓗}U)^w` of moved data is our minimal configuration.
 * `CoreLean.RetainedVariational.IsBackgroundFieldOn.isStepMoveField`: upstream's background field
   at the base of a step is a field of moves of the step.
-* `CoreLean.WilsonLoop.DomainSeq.IsStepSetting.isCritical_truncate_update`,
-  `isRegularData_truncate_update`, `isMinimal_truncate_update`: in the setting of a step, a minimal
-  configuration is critical and minimal for the old sequence and the data `V_o` with its average on
-  the layer `n`, which are regular (the remark after `def:step-setting`).
 * `CoreLean.WilsonLoop.DomainSeq.IsStepSetting.isBackgroundBase_truncate`: in the setting of a
-  step, the minimal configuration is a base of upstream's background field of the old sequence.
+  step, the minimal configuration is a base of upstream's background field of the old sequence
+  (from `IsStepSetting.isCritical_truncate_update` and `isRegularData_truncate_update`,
+  `Core/StepOldData.lean`).
 * `CoreLean.WilsonLoop.DomainSeq.exists_isStepMoveField`: **`prop:action-fluctuation`**.
 
 ## Implementation notes
@@ -246,72 +244,7 @@ namespace DomainSeq
 
 section OldSequence
 
-variable {Mc n : ℕ} {V : Data G S} {ε₁ : ℝ}
-
-/-- **A minimal configuration of a step lies in `𝔘(max(B₃, 0) ε₁)`** (Core, `thm:minimiser`(i)):
-in the setting of a step with `ε₁ ≤ a^v_1`, a minimal configuration `U` of the sequence for the
-data `V` lies in `𝔘(B₃ ε₁) ⊆ 𝔘(max(B₃, 0) ε₁)` (`MinimalOrbit.mem_regularFields_of_isMinimal`). -/
-theorem IsStepSetting.mem_regularFields_max_of_isMinimal
-    (hset : D.IsStepSetting hr hG a₀v a₁v B₃ Mc n V ε₁) (hε₁ : ε₁ ≤ a₁v) {U : GField G S.size}
-    (hU : IsMinimal hr D univ hG a₀v V (restrict univ U)) :
-    restrict univ U ∈ regularFields D univ hG (max B₃ 0 * ε₁) :=
-  regularFields_mono (mul_le_mul_of_nonneg_right (le_max_left _ _) hset.nonneg)
-    (hset.minimalOrbit.mem_regularFields_of_isMinimal hset.nonneg hε₁ hset.isRegularData hU)
-
-variable [NeZero N]
-
-/-- **A minimal configuration of a step is critical for the old sequence** (Core, the remark after
-`def:step-setting`, "`U_{n+1}` … is critical for the old sequence"): in the setting of a step of
-the order `n` with `2L ≤ RM` and `ε₁ ≤ a^v_1`, a minimal configuration `U` of the new sequence for
-the data `V` is critical in `𝔘(α) ∩ 𝔙(V_o)`, `α = max(B₃, 0) ε₁`, for the old sequence
-`D.truncate n` and the data `V_o` with `M^n(U)` on the layer `n` (`thm:minimiser`(ii),
-`IsCritical.truncate_update`). -/
-theorem IsStepSetting.isCritical_truncate_update
-    (hset : D.IsStepSetting hr hG a₀v a₁v B₃ Mc n V ε₁) (hRM : 2 * S.L ≤ R * S.L ^ e)
-    (hn : n ≤ S.k) (hε₁ : ε₁ ≤ a₁v) {U : GField G S.size}
-    (hU : IsMinimal hr D univ hG a₀v V (restrict univ U)) :
-    IsCritical hr (D.truncate n) univ hG (max B₃ 0 * ε₁)
-      (Function.update V n (fieldAverage S hr n hn U)) (restrict univ U) :=
-  IsCritical.truncate_update hRM hn <| IsCritical.of_mem_regularFields
-    (hset.minimalOrbit.isCritical_of_isMinimal hset.nonneg hε₁ hset.isRegularData hU)
-    (hset.mem_regularFields_max_of_isMinimal hε₁ hU)
-
-/-- **The data of the old sequence of a step are regular** (Core, the remark after
-`def:step-setting`, "The data of the old sequence … is regular with the constant `2B₃ε₁`"): in
-the setting of a step of the order `n` with `2L ≤ RM`, `ε₁ ≤ a^v_1` and `α = max(B₃, 0) ε₁ ≤ c₂`
-(`regAvgSmallConst`), for a minimal configuration `U` of the new sequence for the data `V`, the
-data `V_o` with `M^n(U)` on the layer `n` are regular for the old sequence `D.truncate n` with the
-constant `max(ε₁, 2α)` (`DomainSeq.isRegularData_truncate_update`). -/
-theorem IsStepSetting.isRegularData_truncate_update
-    (hset : D.IsStepSetting hr hG a₀v a₁v B₃ Mc n V ε₁) (hRM : 2 * S.L ≤ R * S.L ^ e)
-    (hn : n ≤ S.k) (hε₁ : ε₁ ≤ a₁v) (hc : max B₃ 0 * ε₁ ≤ regAvgSmallConst G r S.L)
-    {U : GField G S.size} (hU : IsMinimal hr D univ hG a₀v V (restrict univ U)) :
-    IsRegularData hr (D.truncate n) univ (Function.update V n (fieldAverage S hr n hn U))
-      (max ε₁ (2 * (max B₃ 0 * ε₁))) :=
-  D.isRegularData_truncate_update hn hRM hset.isRegularData hU.1.2 hset.max_mul_nonneg hc
-    (DomainSeq.HasSmallPlaquettes.of_restrict_mem_regularFields_univ hG hset.max_mul_nonneg
-      (hset.mem_regularFields_max_of_isMinimal hε₁ hU) hn)
-
-/-- **A minimal configuration of a step is minimal for the old sequence** (Core, the remark after
-`def:step-setting`, "Hence `U_{n+1}` is the minimal configuration of the old sequence for this
-data"): in the setting of a step of the order `n` with `2L ≤ RM` and `ε₁ ≤ a^v_1`, where
-`thm:minimiser` holds for the old sequence `D.truncate n` (`MinimalOrbit`), a minimal
-configuration `U` of the new sequence for the data `V` is minimal in `𝔘(a^v_0) ∩ 𝔙(V_o)` for the
-old sequence, `V_o` the data with `M^n(U)` on the layer `n`, if `α = max(B₃, 0) ε₁` is at most
-`a^v_0` and `c₂`: `U` is critical for the old sequence (`isCritical_truncate_update`), `V_o` are
-regular with `max(ε₁, 2α) ≤ a^v_1` (`isRegularData_truncate_update`, `two_mul_max_mul_le`), and a
-critical configuration is minimal (`MinimalOrbit.isMinimal_of_isCritical`). -/
-theorem IsStepSetting.isMinimal_truncate_update
-    (hset : D.IsStepSetting hr hG a₀v a₁v B₃ Mc n V ε₁) (hRM : 2 * S.L ≤ R * S.L ^ e)
-    (hn : n ≤ S.k) (hold : MinimalOrbit hr (D.truncate n) univ hG a₀v a₁v B₃) (hε₁ : ε₁ ≤ a₁v)
-    (hα : max B₃ 0 * ε₁ ≤ a₀v) (hc : max B₃ 0 * ε₁ ≤ regAvgSmallConst G r S.L)
-    {U : GField G S.size} (hU : IsMinimal hr D univ hG a₀v V (restrict univ U)) :
-    IsMinimal hr (D.truncate n) univ hG a₀v (Function.update V n (fieldAverage S hr n hn U))
-      (restrict univ U) :=
-  hold.isMinimal_of_isCritical hRM (D.truncate n).containsLayerBlocks_univ
-    (hset.nonneg.trans (le_max_left _ _)) (max_le hε₁ (hset.two_mul_max_mul_le hε₁))
-    (hset.isRegularData_truncate_update hRM hn hε₁ hc hU)
-    ((hset.isCritical_truncate_update hRM hn hε₁ hU).mono hα)
+variable [NeZero N] {Mc n : ℕ} {V : Data G S} {ε₁ : ℝ}
 
 /-- **The base of a step** (Core, the remark after `def:step-setting`, `thm:background-field`): in
 the setting of a step of the order `n` with `ε₁`, where `thm:minimiser` holds for the old sequence
