@@ -13,7 +13,9 @@ label of the order `0`: "the minimal configuration of the sequence of the order 
 
 ## Main statements
 
-* `DomainSeq.eq_restrict_background_of_mem_fieldsWithData`: a sequence with `Ω₁ = ∅` has one layer,
+* `IsRegularData.plaqDev_background_le`: the plaquettes of the datum `V₀` off `Ω₁` are at most the
+  constant of the regularity of the data.
+* `DomainSeq.eq_restrict_background_of_Ω_one_eq_empty`: a sequence with `Ω₁ = ∅` has one layer,
   holding all the bonds, so that its constraint fixes the field on a set: it is the datum `V₀`.
 * `DomainSeq.isCritical_restrict_background_of_Ω_one_eq_empty`: so the datum `V₀` on a set is
   critical for such a sequence, under the hypotheses of `thm:minimiser`.
@@ -40,7 +42,7 @@ variable {N : ℕ} {G : GaugeGroup N}
 
 section Regular
 
-variable [CompactSpace G.carrier] {r : ℝ} (hr : G.IsLogRadius r) {S : Scales} {e : ℕ}
+variable [CompactSpace G.carrier] {r : ℝ} {hr : G.IsLogRadius r} {S : Scales} {e : ℕ}
   {he : e ≤ S.mT} {R : ℕ} {D : DomainSeq S e he R} {W : Finset (Site S.size)} {V : Data G S}
   {ε : ℝ}
 
@@ -66,13 +68,13 @@ end Regular
 
 namespace DomainSeq
 
-variable [CompactSpace G.carrier] {r : ℝ} (hr : G.IsLogRadius r) {S : Scales} {e : ℕ}
+variable [CompactSpace G.carrier] {r : ℝ} {hr : G.IsLogRadius r} {S : Scales} {e : ℕ}
   {he : e ≤ S.mT} {R : ℕ} {D : DomainSeq S e he R} {W : Finset (Site S.size)}
 
 /-- **A sequence with `Ω₁ = ∅` fixes the field by its data** (Core, `def:minimal`, at the order
 `0`): its layer `0` holds all the bonds, on which the average of the order `0` is the field itself,
 so that a field on `W` with the data `V` is the datum `V₀` on `W`. -/
-theorem eq_restrict_background_of_mem_fieldsWithData (hΩ : D.Ω 1 = ∅) {V : Data G S}
+theorem eq_restrict_background_of_Ω_one_eq_empty (hΩ : D.Ω 1 = ∅) {V : Data G S}
     {U : SupportField G W} (hU : U ∈ fieldsWithData hr D W V) :
     U = SupportField.restrict W V.background := by
   funext ⟨⟨μ, x⟩, hb⟩
@@ -95,14 +97,14 @@ theorem eq_restrict_background_of_mem_fieldsWithData (hΩ : D.Ω 1 = ∅) {V : D
 order `0` for the data `V₀` is `V₀` itself"): under the hypotheses of `thm:minimiser` on `W`, for
 data regular with a constant `0 ≤ ε ≤ a^v_1`, the axial minimiser is critical
 (`MinimalOrbit.isCritical_of_isMinimal`), and it is the datum `V₀` on `W`, the only field with the
-data (`eq_restrict_background_of_mem_fieldsWithData`). -/
+data (`eq_restrict_background_of_Ω_one_eq_empty`). -/
 theorem isCritical_restrict_background_of_Ω_one_eq_empty [NeZero N] [NeZero R]
     (hΩ : D.Ω 1 = ∅) {hG : G.LieInput} {a₀v a₁v B₃ ε : ℝ}
     (H : D.MinimiserUniquenessHyp hr W hG a₀v a₁v B₃) (hε₀ : 0 ≤ ε) (hε : ε ≤ a₁v)
     {V : Data G S} (hV : IsRegularData hr D W V ε) :
     IsCritical hr D W hG a₀v V (SupportField.restrict W V.background) := by
   have hmin := H.isMinimal_axialMinimiser (TransportRule.mean S hr hG) (hV.mono hε)
-  rw [← eq_restrict_background_of_mem_fieldsWithData hr hΩ hmin.1.2]
+  rw [← eq_restrict_background_of_Ω_one_eq_empty hΩ hmin.1.2]
   exact H.minimalOrbit.isCritical_of_isMinimal hε₀ hε hV hmin
 
 end DomainSeq
@@ -181,7 +183,7 @@ theorem firstStepLayer {O : OldTestsConstants} {δ : ℕ → ℝ} (h : c.OldTest
   have HW := (hS.minimiserHyp hS.eMc_le_eM _ W).toMinimiserUniquenessHyp
   have hreg := hnew.mono ha₁
   -- the two critical configurations: `V₀` on `W⁺`, and the new background on `W⁺`
-  have hU₁ := ℓ.toDomainSeq.isCritical_restrict_background_of_Ω_one_eq_empty c.hr hΩ Hold hδ₀
+  have hU₁ := ℓ.toDomainSeq.isCritical_restrict_background_of_Ω_one_eq_empty hΩ Hold hδ₀
     (hδε.trans ha₁) hreg₁
   have hU₂ : IsCritical c.hr ℓ.toDomainSeq Wn c.hG c.historyTests.cubeTest.a₀v
       (Data.averages c.hr ((ℓ.step σ hLR).backgroundField c.historyTests.cubeTest
@@ -219,7 +221,7 @@ theorem firstStepLayer {O : OldTestsConstants} {δ : ℕ → ℝ} (h : c.OldTest
   -- the plaquettes of `V₀` on `W⁺` are at most `ε_0 ≤ c_p`
   have hp : (plaqDev (Data.background (Function.update V 0 Vn)) (x, μ, ν) : ℝ) ≤
       (c.ε 0).toReal :=
-    hregε.plaqDev_background_le c.hr hμν hW (by simp [hΩ])
+    hregε.plaqDev_background_le hμν hW (by simp [hΩ])
   have hU₁' : (SupportField.restrict Wp.sites (Data.background (Function.update V 0 Vn))).extend
       (Data.background (Function.update V 0 Vn)) = Data.background (Function.update V 0 Vn) :=
     SupportField.extend_restrict _

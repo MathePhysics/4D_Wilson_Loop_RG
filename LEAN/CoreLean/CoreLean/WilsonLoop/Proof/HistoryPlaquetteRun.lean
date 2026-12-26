@@ -344,8 +344,9 @@ A step from `n ≥ 1` is `DensityConstants.stepLayerIncrement` and the first ste
 `ε_n ≤ δ̄_n ≤ ε̄_n ≤ c_h` (`IsHistoryPlaquetteNumbers.δ_le_ch`): the regularity of the old data with
 `ε_⋆`, the condition `ε_0 ≤ c_p` of the first step and `eq:step-plaquettes-data`'s smallness
 `C₁₂ ε_n ≤ r_G`, `4 C₁₂ ε_n ≤ 8 C_s B₃ a_∘`, with `a_∘ = LocalisedBackgroundConstants.aCirc` of
-`Q` and `C_s ≥ 1`.  The order of the quantifiers is the Core's: `Q`, hence `C₃₄`, depends on
-`M_c` and `O` only, and `c_h` is chosen after them. -/
+`Q` and `C_s ≥ 1`.  The proof takes the Core's `C₃₄ = 40 C_c C₁₂`, which depends on `M_c` and `O`
+only (through `Q` and `C₁₂`), and chooses `c_h` after it; the statement keeps `∃ C₃₄` after `K`,
+`M_c` and `O` (ledger #3167). -/
 theorem MinimiserConstants.eventually_exists_stepLayerIncrement
     [ConnectedSpace G.carrier] {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput) {L : ℕ}
     (hL : 28 ≤ L) :

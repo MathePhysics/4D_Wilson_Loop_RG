@@ -543,7 +543,6 @@ theorem IsMinimalOrbit.exists_localisedComparison_of_hasRestrictionComparison
   obtain ⟨Cs, hCs, cs, hcs, hdev⟩ := exists_mixedData_deviationOnLayersLe hr hG L
   obtain ⟨aR, CR, haR, hCR, hreg⟩ := hK.exists_isRegularData_mixedData
   have hB₃ := K.B₃_pos
-  have hCs₀ : 0 < Cs := one_pos.trans_le hCs
   -- the threshold
   have hsmall : ∀ᶠ a in 𝓝[>] (0 : ℝ), 0 < a ∧ a ≤ aR ∧ K.B₃ * a ≤ Q.a₀ ∧
       L ^ 2 * K.B₃ * a ≤ regAvgSmallConst G r L ∧ 2 * L ^ 2 * K.B₃ * a ≤ Q.εMax ∧

@@ -333,9 +333,10 @@ theorem field_le {i : FinerIdx hj.le} (hi : i ∈ cubeTerms hj.le) (hY : i.hat �
     have hd : ∀ y : Site (SequenceAverages.N0 S), 1 ≤ (TT).L ^ ((TT).toDomSeq).sc y := fun y => Nat.one_le_pow _ _ S.Lpos
     have hd1 := dinf_add_unit x μ
     have h1 : oldScale S n mw hmw' hC x ≤ oldScale S n mw hmw' hC (x + unit _ μ) + 1 :=
-      sc_le_succ_of_dinf_le (S := TT) hRM (hd1.trans (hd x))
+      ((TT).toDomSeq).sc_le_succ_of_dinf_le_pow (L_le_toDomSeq_RM hRM) (hd1.trans (hd x))
     have h2 : oldScale S n mw hmw' hC (x + unit _ μ) ≤ oldScale S n mw hmw' hC x + 1 :=
-      sc_le_succ_of_dinf_le (S := TT) hRM ((Blocks.dinf_comm _ _).trans_le (hd1.trans (hd _)))
+      ((TT).toDomSeq).sc_le_succ_of_dinf_le_pow (L_le_toDomSeq_RM hRM)
+        ((Blocks.dinf_comm _ _).trans_le (hd1.trans (hd _)))
     exact key _ _ (by omega) (by omega) ((hb _).1 ν)
   · have h1 := (hb x).2 μ ν
     rw [hvb x, hscx] at h1

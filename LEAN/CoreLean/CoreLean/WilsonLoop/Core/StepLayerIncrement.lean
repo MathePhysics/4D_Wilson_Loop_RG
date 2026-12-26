@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.DomSeqNearScales
 public import CoreLean.WilsonLoop.Core.OldTestsNewMinimiser
 public import CoreLean.WilsonLoop.Core.StepComparison
 public import CoreLean.WilsonLoop.Core.StepPlaquettes
@@ -26,8 +27,6 @@ layers of the higher indices being farther away than a plaquette reaches, and in
 
 ## Main statements
 
-* `Blocks.DomSeq.sc_le_succ_of_dinf_le`: the scale of a site within `R M a_{j(x)}` of `x` is at
-  most `j(x) + 1`.
 * `Blocks.DomSeq.sc_le_succ_of_mem_plaqCorners`: the scales of two corners of a plaquette differ by
   at most one.
 * `Label.sc_mem_plaqCorners_of_step`: the corners of a plaquette whose lowest index of a layer of
@@ -62,37 +61,15 @@ namespace Blocks.DomSeq
 
 variable {M : ℕ} [NeZero M] (S : DomSeq M)
 
-/-- **The scale of a site near `x` is at most `j(x) + 1`** (Core, `def:sequence`: domains whose
-indices differ by two are separated by `R M a_j`): if `RM ≥ 0` and `y` lies within
-`R M a_{j(x)}` of `x`.  Upstream's `Lattices.SeqDom.sc_le_succ_of_near` is the same statement for
-the sequences `SeqDom`, through `SeqDom.toDomSeq`. -/
-theorem sc_le_succ_of_dinf_le (hRM : 0 ≤ S.RM) {x y : Pt M}
-    (h : (dinf x y : ℝ) ≤ S.RM * (S.L : ℝ) ^ S.sc x) : S.sc y ≤ S.sc x + 1 := by
-  by_contra hc
-  have hf := S.far (x := x) (x' := y) (by omega)
-  have hp : (S.L : ℝ) ^ S.sc x ≤ (S.L : ℝ) ^ (S.sc y - 1) :=
-    pow_le_pow_right₀ (by exact_mod_cast (show 1 ≤ S.L by have := S.three_le_L; omega))
-      (by omega)
-  nlinarith [mul_le_mul_of_nonneg_left hp hRM]
-
-/-- **The scales of two sites at the `ℓ^∞`-distance `1` differ by at most one**, if `RM ≥ 1`
-(`sc_le_succ_of_dinf_le`). -/
-theorem sc_le_succ_of_dinf_le_one (hRM : 1 ≤ S.RM) {x y : Pt M} (h : dinf x y ≤ 1) :
-    S.sc y ≤ S.sc x + 1 := by
-  refine S.sc_le_succ_of_dinf_le (zero_le_one.trans hRM) ?_
-  have hL : (1 : ℝ) ≤ (S.L : ℝ) ^ S.sc x :=
-    one_le_pow₀ (by exact_mod_cast (show 1 ≤ S.L by have := S.three_le_L; omega))
-  have h' : (dinf x y : ℝ) ≤ 1 := by exact_mod_cast h
-  nlinarith
-
 /-- **The scales of two corners of a plaquette differ by at most one**, if `RM ≥ 1`: the corners
-are at the `ℓ^∞`-distance at most `1` (`touch_of_corners`). -/
+are at the `ℓ^∞`-distance at most `1` (`touch_of_corners`), and upstream's `near` bounds the
+scales of two sites at the distance at most `3`. -/
 theorem sc_le_succ_of_mem_plaqCorners (hRM : 1 ≤ S.RM) {x : Site M} {μ ν : Fin 4} (hμν : μ ≠ ν)
     {y z : Site M} (hy : y ∈ WilsonLoop.plaqCorners x μ ν) (hz : z ∈ WilsonLoop.plaqCorners x μ ν) :
     S.sc z ≤ S.sc y + 1 :=
-  S.sc_le_succ_of_dinf_le_one hRM <| dinf_le_iff.2 <| WilsonLoop.Cubes.near_iff.1 <|
+  S.near hRM <| (dinf_le_iff.2 <| WilsonLoop.Cubes.near_iff.1 <|
     WilsonLoop.touch_of_corners hμν (by simpa [WilsonLoop.plaqCorners] using hy)
-      (by simpa [WilsonLoop.plaqCorners] using hz)
+      (by simpa [WilsonLoop.plaqCorners] using hz)).trans (by norm_num)
 
 end Blocks.DomSeq
 
@@ -112,10 +89,22 @@ def bondsMeetingFamily (Ω : Finset (Site S.size)) (i : ℕ) : Set (Fin 4 × Sit
 
 variable {S}
 
+/-- At the orders `i ≤ k` the family is `bondsMeeting`. -/
+theorem bondsMeetingFamily_of_le {Ω : Finset (Site S.size)} {i : ℕ} (hi : i ≤ S.k) :
+    S.bondsMeetingFamily Ω i = S.bondsMeeting i hi Ω := by
+  simp only [bondsMeetingFamily, hi, ↓reduceDIte]
+
+/-- Above the order `k` the family is empty. -/
+@[simp]
+theorem bondsMeetingFamily_of_lt {Ω : Finset (Site S.size)} {i : ℕ} (hi : S.k < i) :
+    S.bondsMeetingFamily Ω i = ∅ := by
+  simp only [bondsMeetingFamily, not_le.2 hi, ↓reduceDIte]
+
+@[simp]
 theorem mem_bondsMeetingFamily {Ω : Finset (Site S.size)} {i : ℕ} (hi : i ≤ S.k)
     {b : Fin 4 × Site (S.cellNum i)} :
     b ∈ S.bondsMeetingFamily Ω i ↔ b ∈ S.bondsMeeting i hi Ω := by
-  simp only [bondsMeetingFamily, hi, ↓reduceDIte, mem_coe]
+  rw [bondsMeetingFamily_of_le hi, mem_coe]
 
 end Scales
 
@@ -269,9 +258,8 @@ variable [CompactSpace G.carrier] {r : ℝ} {P : CubeTestParams C G} {𝔱 : Tra
 sequence, `V'` is the datum `V` of `U_{n+1}`, which is `V^o`"): at a step, if the background of the
 new label has the data `V` (`fieldsWithData`) and `V_n` equals `V` on the layer `n` of the new
 sequence, then at a bond of a layer of the old sequence in the set `W⁺` of the new label with no end
-in
-`Ω_{n+1}` the average of the new background is the datum of `V^o`, the data of the old label which
-equal `V` below `n` and `V_n` on the layer `n`. -/
+in `Ω_{n+1}` the average of the new background is the datum of `V^o`, the data of the old label
+which equal `V` below `n` and `V_n` on the layer `n`. -/
 theorem averages_backgroundField_step_apply {V : Data G C.toScales}
     (hmin : (ℓ.step σ hLR).background P 𝔱 V ∈
       fieldsWithData P.hr (ℓ.step σ hLR).toDomainSeq (ℓ.step σ hLR).supportPlus V)

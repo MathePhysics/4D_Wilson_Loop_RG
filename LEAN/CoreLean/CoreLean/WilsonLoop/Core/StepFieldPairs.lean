@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.StepFieldTransport
 public import CoreLean.LAFieldDecay
+public import CoreLean.WilsonLoop.Core.DomSeqNearScales
 
 /-!
 # The field with parameters over the gauge field of a pair
@@ -11,7 +12,8 @@ the unit `a_n` of the step on a set whose sites may lie in blocks of different s
 differences and the transports of the gauge field `U`, where `𝐔 = e^{ia₀A'}U`.
 
 * `scaleFactor`: `T(s) = L^{2s} ω^{max{0, s-1}}`, with its bounds.
-* `sc_le_succ_of_dinf_le`: the scales of the blocks near a site.
+* `L_le_toDomSeq_RM`: `R M ≥ L`, by which the scales of the blocks near a site differ by at most
+  one (`Blocks.DomSeq.sc_le_succ_of_dinf_le_pow`).
 * `norm_gradU_le_of_yNorm`: the covariant differences of `U` at a site.
 * `norm_gradU_sub_le_near`: the Hölder bound for near sites, in the unit of the block.
 * `PairFieldBounds`: the three bounds `eq:step-field-pairs`.
@@ -104,21 +106,13 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "Fine" => Site (SequenceAverages.N0 S)
 local notation "Forms" => Form1 N (SequenceAverages.N0 S)
 
-/-- **The scales of the blocks near a site**: a site within the distance `a_j` of a site in a block of
-the scale `j` lies in a block of a scale of at least `j - 1` (`eq:separation`). -/
-theorem sc_le_succ_of_dinf_le (hRM : S.L ≤ S.R * S.L ^ S.mM) {x z : Fine}
-    (h : Blocks.dinf z x ≤ S.L ^ S.toDomSeq.sc x) : S.toDomSeq.sc x ≤ S.toDomSeq.sc z + 1 := by
-  by_contra hlt
-  have h1 := S.toDomSeq.far (x := z) (x' := x) (by omega)
-  have h2 : ((S.L : ℝ)) ^ S.toDomSeq.sc x = S.L * (S.L : ℝ) ^ (S.toDomSeq.sc x - 1) := by
-    rw [← pow_succ']; congr 1; omega
-  have h3 : (S.L : ℝ) * (S.L : ℝ) ^ (S.toDomSeq.sc x - 1) ≤
-      S.toDomSeq.RM * (S.L : ℝ) ^ (S.toDomSeq.sc x - 1) := by
-    refine mul_le_mul_of_nonneg_right ?_ (by positivity)
-    rw [toDomSeq_RM]; exact_mod_cast hRM
-  have h4 : (Blocks.dinf z x : ℝ) ≤ (S.L : ℝ) ^ S.toDomSeq.sc x := by exact_mod_cast h
-  have h5 : S.toDomSeq.RM * (S.L : ℝ) ^ (S.toDomSeq.sc x - 1) < Blocks.dinf z x := h1
-  linarith only [h2, h3, h4, h5]
+/-- **`R M ≥ L` for the sequence of the fine lattice of a sequence of domains**, from
+`L ≤ R L^{m_M}`: the hypothesis of `Blocks.DomSeq.sc_le_succ_of_dinf_le_pow`, by which a site
+within the distance `a_j` of a site in a block of the scale `j` lies in a block of a scale of at
+least `j - 1` (`eq:separation`). -/
+theorem L_le_toDomSeq_RM (hRM : S.L ≤ S.R * S.L ^ S.mM) : (S.toDomSeq.L : ℝ) ≤ S.toDomSeq.RM := by
+  simp only [toDomSeq_L, toDomSeq_RM]
+  exact_mod_cast hRM
 
 /-- The Hölder seminorm of a block in the unit of the block is at most the norm `‖·‖_{y,β}`. -/
 theorem sq_mul_yMod_le_yNorm (V : Config N (SequenceAverages.N0 S)) (β : ℝ) (H : Forms) (x : Fine) :
@@ -221,8 +215,9 @@ theorem norm_gradU_sub_le_near (hL : 11 ≤ S.L) (hRM : S.L ≤ S.R * S.L ^ S.mM
   -- the sites near `x` and their scales
   set X' : Set Fine := {z | z ∈ X ∧ Blocks.d1 x z ≤ S.L ^ j} with hX'
   have hscale : ∀ z ∈ X', vectorBlockSpacing S x ≤ S.L * vectorBlockSpacing S z := fun z hz ↦ by
-    have h3 : j ≤ S.toDomSeq.sc z + 1 := sc_le_succ_of_dinf_le hRM (by
-      rw [Blocks.dinf_comm]; exact (Blocks.dinf_le_d1 _ _).trans hz.2)
+    have h3 : j ≤ S.toDomSeq.sc z + 1 :=
+      S.toDomSeq.sc_le_succ_of_dinf_le_pow (L_le_toDomSeq_RM hRM) (by
+        rw [Blocks.dinf_comm]; exact (Blocks.dinf_le_d1 _ _).trans hz.2)
     calc vectorBlockSpacing S x = a0 S * (S.L : ℝ) ^ j := rfl
       _ ≤ a0 S * (S.L : ℝ) ^ (S.toDomSeq.sc z + 1) :=
           mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hL1 h3) hη.le
