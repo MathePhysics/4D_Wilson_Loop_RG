@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.ComponentIntegralChangeOfVariables
 public import CoreLean.WilsonLoop.Proof.HistoryRegularRun
 public import CoreLean.WilsonLoop.Proof.OperationNumbers
 
@@ -109,6 +110,7 @@ theorem exists_isConstruction_rOperationData_historyDensity (hR : S.IsRunData ù
   have _ := @MinimiserConstants.IsStageNumbers.mem_stageImage
   have _ := @MeasureTheory.Measure.IsChangeOfVariables.comp.{0, 0, 0}
   have _ := @MeasureTheory.Measure.isChangeOfVariables_prodMk.{0, 0, 0}
+  have _ := @DensityTerm.ComponentForm.ComponentIntegral.isChangeOfVariables_iff
   have _ := @DensityTerm.ComponentForm.ROperationData.ofSmallOld
   -- The state of the term is local component by component, so that the data which it reads at the
   -- base values of the first class are those of the old fields.
