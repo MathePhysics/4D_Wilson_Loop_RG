@@ -169,9 +169,9 @@ theorem exists_sum_eq_neg_action_expMul [ConnectedSpace G.carrier] (hG : G.LieIn
   refine ⟨min ε₁₀ ε₃₀, lt_min hε₁₀ hε₃₀, fun {S} hSL {he'} {R} _ {D} {n} hn {V} {ε₁} hset hmin hε
     {B₆} {δ} {𝓗} h𝓗 ↦ ?_⟩
   classical
-  obtain ⟨K, _, ζ, Yc, f, hζ, hconn, hcard, hcount, hfam, hbd, hloc, hmove₁, hf₁⟩ :=
+  obtain ⟨K, _, ζ, Yc, f, hT⟩ :=
     h₁ hSL hn (hset.mono_blockSize (le_max_left _ _)) hmin (hε.trans (min_le_left _ _)) h𝓗
-  obtain ⟨GY, hGdep, hGan, hGbd, hGsupp, hGsum⟩ :=
+  obtain ⟨GY, hGF⟩ :=
     h₃ hSL hn (hset.mono_blockSize (le_max_right _ _)) (hε.trans (min_le_right _ _))
   have hρ₁ : min c₁ c₃ * Real.exp (-(128 * κ₁)) ≤ c₁ * Real.exp (-(128 * κ₁)) :=
     mul_le_mul_of_nonneg_right (min_le_left _ _) (Real.exp_pos _).le
@@ -187,20 +187,26 @@ theorem exists_sum_eq_neg_action_expMul [ConnectedSpace G.carrier] (hG : G.LieIn
   refine ⟨fun Y A ↦ -(ParamExp.localisedTerm (wallGraph _) Yc f Y (res Y A) + GY Y A),
     fun Y A A' h ↦ ?_, fun Y ↦ ?_, fun Y A hA ↦ ?_, fun A hA ↦ ?_⟩
   · -- the locality
-    simp only [res, restrictBonds_congr h, hGdep Y h]
+    simp only [res, restrictBonds_congr h, hGF.dependsOn Y h]
   · -- the holomorphy
-    exact (((hfam.analyticOnNhd_localisedTerm Metric.isOpen_ball hr₁ Y).comp
+    exact (((hT.isLocalisedFamily.analyticOnNhd_localisedTerm Metric.isOpen_ball hr₁ Y).comp
       ((res Y).analyticOnNhd _) fun A hA ↦ Metric.ball_subset_ball hρ₁ (hres_ball Y hA)).add
-      ((hGan Y).mono (Metric.ball_subset_ball hρ₃))).neg
+      ((hGF.analyticOnNhd Y).mono (Metric.ball_subset_ball hρ₃))).neg
   · -- the bound
     obtain ⟨Y, hYd⟩ := Y
     have hA₁ := Metric.ball_subset_ball hρ₁ (hres_ball Y hA)
-    have hcubes := hfam.norm_localisedTerm_le_of_card hκ (by positivity) hA₁
-      (C := C₁ * ((L ^ e : ℕ) : ℝ) ^ 4) (fun k s hs ↦ hbd k _ hA₁ s hs) hcard (hcount Y)
+    have hcubes := hT.isLocalisedFamily.norm_localisedTerm_le_of_card hκ (by positivity) hA₁
+      (C := C₁ * ((L ^ e : ℕ) : ℝ) ^ 4) (fun k s hs ↦ hT.norm_le k _ hA₁ s hs) hT.card_le
+      (hT.card_subset_le Y)
+    replace hcubes := hcubes.trans (show _ ≤ 2 ^ 4 * C₁ * ((L ^ e : ℕ) : ℝ) ^ 4 *
+        Real.exp (256 * κ₁) * Real.exp (-((κ₁ - 2) * #Y)) by
+      rw [show ((2 ^ 4 : ℕ) : ℝ) * (C₁ * ((L ^ e : ℕ) : ℝ) ^ 4) =
+        2 ^ 4 * C₁ * ((L ^ e : ℕ) : ℝ) ^ 4 by push_cast; ring]
+      gcongr <;> norm_num)
     have hgauge : ‖GY ⟨Y, hYd⟩ A‖ ≤ C₃ * Real.exp (256 * κ₁) * ((L ^ e : ℕ) : ℝ) ^ 4 *
         Real.exp (-((κ₁ - 2) * #Y)) := by
       by_cases h16 : 2 ^ 4 < #Y
-      · rw [hGsupp ⟨Y, hYd⟩ h16]
+      · rw [hGF.eq_zero_of_card_lt ⟨Y, hYd⟩ h16]
         simp only [Pi.zero_apply, norm_zero]
         positivity
       · have h1 : (1 : ℝ) ≤ Real.exp (256 * κ₁) *
@@ -210,21 +216,20 @@ theorem exists_sum_eq_neg_action_expMul [ConnectedSpace G.carrier] (hG : G.LieIn
             exact_mod_cast not_lt.1 h16
           nlinarith
         calc ‖GY ⟨Y, hYd⟩ A‖ ≤ C₃ * ((L ^ e : ℕ) : ℝ) ^ 4 :=
-              hGbd ⟨Y, hYd⟩ A (Metric.ball_subset_ball hρ₃ hA)
+              hGF.norm_le ⟨Y, hYd⟩ A (Metric.ball_subset_ball hρ₃ hA)
           _ ≤ C₃ * ((L ^ e : ℕ) : ℝ) ^ 4 * (Real.exp (256 * κ₁) *
               Real.exp (-((κ₁ - 2) * #Y))) :=
             le_mul_of_one_le_right (by positivity) h1
           _ = _ := by ring
     rw [norm_neg]
     refine (norm_add_le _ _).trans ((add_le_add hcubes hgauge).trans_eq ?_)
-    push_cast
-    ring_nf
+    ring
   · -- the identity at real fields
     have hA₁ := Metric.ball_subset_ball hρ₁
       (show (fun b ↦ LieSpace.toLieC hG (A b)) ∈ Metric.ball 0 (min c₁ c₃ *
         Real.exp (-(128 * κ₁))) by rwa [mem_ball_zero_iff, norm_toLieC_comp_eq_norm_lieForm])
-    refine ⟨hmove₁ A (hA.trans_le hρ₁), ?_⟩
-    obtain ⟨hH, -, -⟩ := h𝓗.isMinimal _ (hmove₁ A (hA.trans_le hρ₁))
+    refine ⟨hT.move_mem_ball A (hA.trans_le hρ₁), ?_⟩
+    obtain ⟨hH, -, -⟩ := h𝓗.isMinimal _ (hT.move_mem_ball A (hA.trans_le hρ₁))
     have him (U : Config N S.size) (hU : U.IsGaugeField) : (CoreLean.action U).im = 0 := by
       simpa using im_weightedAction_eq_zero 1 hU
     have hU := GField.isGaugeField_toConfig
@@ -236,20 +241,22 @@ theorem exists_sum_eq_neg_action_expMul [ConnectedSpace G.carrier] (hG : G.LieIn
           V).toConfig).IsGaugeField := by
       rw [← GField.toConfig_move_smul _ hH]
       exact GField.isGaugeField_toConfig _
-    rw [sum_neg_distrib, sum_add_distrib, hGsum A (hA.trans_le hρ₃)]
+    rw [sum_neg_distrib, sum_add_distrib, hGF.sum_eq A (hA.trans_le hρ₃)]
     rw [show ∑ Y : Cubes.domains (S.grid (e + n) (by omega)).num,
         ParamExp.localisedTerm (wallGraph _) Yc f Y (res Y fun b ↦ LieSpace.toLieC hG (A b)) =
         ∑ Y ∈ Cubes.domains (S.grid (e + n) (by omega)).num,
           ParamExp.localisedTerm (wallGraph _) Yc f Y fun b ↦ LieSpace.toLieC hG (A b) from
       (sum_coe_sort _ fun Y ↦ ParamExp.localisedTerm (wallGraph _) Yc f Y
         (res Y fun b ↦ LieSpace.toLieC hG (A b))).trans
-      (sum_congr rfl fun Y _ ↦ hfam.localisedTerm_congr hr₁ (hres_ball Y hA₁) hA₁
-        fun k hk s hs ↦ hloc k Y hk _ (hres_ball Y hA₁) _ hA₁
-          (fun b hb ↦ restrictBonds_apply_of_mem hb _) s hs)]
+      (sum_congr rfl fun Y _ ↦
+        hT.isLocalisedFamily.localisedTerm_congr hr₁ (hres_ball Y hA₁) hA₁
+          fun k hk s hs ↦ hT.apply_congr k Y hk _ (hres_ball Y hA₁) _ hA₁
+            (fun b hb ↦ restrictBonds_apply_of_mem hb _) s hs)]
     rw [Cubes.domains, show (∑ Y with Cubes.IsConn Y, ParamExp.localisedTerm (wallGraph _) Yc f Y
-      fun b ↦ LieSpace.toLieC hG (A b)) = _ from hfam.sum_localisedTerm_connected hr₁ hconn hA₁]
-    simp only [hf₁ A (hA.trans_le hρ₁)]
-    rw [DirectAction.phiBox_sum univ ζ hζ]
+      fun b ↦ LieSpace.toLieC hG (A b)) = _ from
+        hT.isLocalisedFamily.sum_localisedTerm_connected hr₁ hT.isConn hA₁]
+    simp only [hT.apply_one A (hA.trans_le hρ₁)]
+    rw [DirectAction.phiBox_sum univ ζ hT.sum_weight]
     congr 1
     apply Complex.ext <;> simp [him _ hU, him _ hmoved, stepBackground]
 

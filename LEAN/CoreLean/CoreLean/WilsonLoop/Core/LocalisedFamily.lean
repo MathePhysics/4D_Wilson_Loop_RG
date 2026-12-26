@@ -32,7 +32,7 @@ vertices of a graph `Γ`, each local about a centre `D_k` (`ParamExp.IsLocalAbou
 * `ParamExp.IsLocalisedFamily.norm_localisedTerm_le`: for `g_k` bounded by `C_k` on the polydisc
   of radius `e^{κ₁}`, `|F_Y(A)| ≤ Σ_{k : D_k ⊆ Y} C_k e^{-(κ₁ - 1)#(Y \ D_k)}`.
 * `ParamExp.IsLocalisedFamily.norm_localisedTerm_le_of_card`: with at most `a` vertices in each
-  centre and at most `c #Y` centres in `Y`, `|F_Y(A)| ≤ c C e^{a κ₁} e^{-(κ₁ - 2) #Y}`.
+  centre and at most `c #Y` centres in `Y`, `|F_Y(A)| ≤ c C e^{a(κ₁ - 1)} e^{-(κ₁ - 2) #Y}`.
 * `ParamExp.IsLocalisedFamily.localisedTerm_congr`: `F_Y(A)` reads `g_k(A; ·)` on the boxes of
   the sets `Y \ D_k` only; with the locality of the field with parameters
   (`prop:parameter-field`(iv)) it depends on `A` in `Y` only.
@@ -49,32 +49,29 @@ open Function Finset Metric
 
 noncomputable section
 
-/-- **`y e^{-(κ₁ - 1)(y - a)} ≤ e^{a κ₁} e^{-(κ₁ - 2) y}`** for `a ≥ 0`, from `y e^{-y} ≤ 1`: the
-arithmetic of the bound of the localised terms in the proof of Balaban Core `lem:remainder-local`
-(iii), where the number of centres in `Y` is at most a multiple of `#Y` and each centre has at most
-`a` cubes. -/
-theorem Real.mul_exp_neg_mul_sub_le (y : ℝ) {a κ₁ : ℝ} (ha : 0 ≤ a) :
-    y * Real.exp (-(κ₁ - 1) * (y - a)) ≤ Real.exp (a * κ₁) * Real.exp (-((κ₁ - 2) * y)) := by
-  have hy : y * Real.exp (-y) ≤ 1 :=
-    calc y * Real.exp (-y) ≤ Real.exp y * Real.exp (-y) :=
-          mul_le_mul_of_nonneg_right ((le_add_of_nonneg_right zero_le_one).trans
-            (Real.add_one_le_exp y)) (Real.exp_pos _).le
-      _ = 1 := by rw [← Real.exp_add, add_neg_cancel, Real.exp_zero]
-  calc y * Real.exp (-(κ₁ - 1) * (y - a)) =
-        y * Real.exp (-y) * (Real.exp (a * (κ₁ - 1)) * Real.exp (-((κ₁ - 2) * y))) := by
-        rw [mul_assoc, ← Real.exp_add, ← Real.exp_add]
-        ring_nf
-    _ ≤ 1 * (Real.exp (a * κ₁) * Real.exp (-((κ₁ - 2) * y))) := by
-        gcongr
-        nlinarith
-    _ = _ := one_mul _
-
 namespace CoreLean.ParamExp
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι] {Γ : SimpleGraph ι} {K : Type*} [Fintype K]
   {X : Type*} [NormedAddCommGroup X] [NormedSpace ℂ X] {E : Type*} [NormedAddCommGroup E]
   [NormedSpace ℂ E] [CompleteSpace E] {D : K → Finset ι} {g : K → X → (ι → ℂ) → E} {U : Set X}
   {r : ℝ}
+
+/-- **`y e^{-(κ₁ - 1)(y - a)} ≤ e^{a(κ₁ - 1)} e^{-(κ₁ - 2) y}`**, from `y e^{-y} ≤ e^{-1} ≤ 1`
+(`Real.mul_exp_neg_le_exp_neg_one`): the arithmetic of the bound of the localised terms in the
+proof of Balaban Core `lem:remainder-local`(iii), where the number of centres in `Y` is at most a
+multiple of `#Y` and each centre has at most `a` cubes. -/
+theorem mul_exp_neg_mul_sub_le (y a κ₁ : ℝ) :
+    y * Real.exp (-(κ₁ - 1) * (y - a)) ≤
+      Real.exp (a * (κ₁ - 1)) * Real.exp (-((κ₁ - 2) * y)) := by
+  have hy : y * Real.exp (-y) ≤ 1 :=
+    (Real.mul_exp_neg_le_exp_neg_one y).trans (Real.exp_le_one_iff.2 (by norm_num))
+  calc y * Real.exp (-(κ₁ - 1) * (y - a)) =
+        y * Real.exp (-y) * (Real.exp (a * (κ₁ - 1)) * Real.exp (-((κ₁ - 2) * y))) := by
+        rw [mul_assoc, ← Real.exp_add, ← Real.exp_add]
+        ring_nf
+    _ ≤ 1 * (Real.exp (a * (κ₁ - 1)) * Real.exp (-((κ₁ - 2) * y))) :=
+        mul_le_mul_of_nonneg_right hy (by positivity)
+    _ = _ := one_mul _
 
 variable (Γ) in
 /-- **A family of functions of a field and of the parameters, localised about their centres**
@@ -158,13 +155,14 @@ theorem norm_localisedTerm_le {κ₁ : ℝ} (h : IsLocalisedFamily Γ D g U (Rea
 /-- **The bound of the localised terms by the size of `Y`** (Balaban Core, the proof of
 `lem:remainder-local`(iii)): if each `g_k(A; ·)` is bounded by `C` on the polydisc of radius
 `e^{κ₁}`, `κ₁ ≥ 1`, every centre has at most `a` vertices and at most `c #Y` centres lie in `Y`,
-then `|F_Y(A)| ≤ c C e^{a κ₁} e^{-(κ₁ - 2) #Y}`.  In the Core the centres `Y_c(□)` have at most `4⁴`
-cubes and each cube of `Y` lies in at most `2⁴` of them. -/
+then `|F_Y(A)| ≤ c C e^{a(κ₁ - 1)} e^{-(κ₁ - 2) #Y}`.  In the Core the centres `Y_c(□)` have at
+most `4⁴` cubes and each cube of `Y` lies in at most `2⁴` of them. -/
 theorem norm_localisedTerm_le_of_card {κ₁ : ℝ} (h : IsLocalisedFamily Γ D g U (Real.exp κ₁))
     (hκ : 1 ≤ κ₁) {C : ℝ} (hC0 : 0 ≤ C) {A : X} (hA : A ∈ U)
     (hC : ∀ k, ∀ p ∈ ball (0 : ι → ℂ) (Real.exp κ₁), ‖g k A p‖ ≤ C) {a c : ℕ}
     (hcard : ∀ k, #(D k) ≤ a) {Y : Finset ι} (hcount : #{k | D k ⊆ Y} ≤ c * #Y) :
-    ‖localisedTerm Γ D g Y A‖ ≤ c * C * Real.exp (a * κ₁) * Real.exp (-((κ₁ - 2) * #Y)) := by
+    ‖localisedTerm Γ D g Y A‖ ≤
+      c * C * Real.exp (a * (κ₁ - 1)) * Real.exp (-((κ₁ - 2) * #Y)) := by
   have hterm (k) (_ : k ∈ ({k | D k ⊆ Y} : Finset K)) :
       C * Real.exp (-(κ₁ - 1) * #(Y \ D k)) ≤ C * Real.exp (-(κ₁ - 1) * (#Y - a)) := by
     have hc : (#Y : ℝ) ≤ #(Y \ D k) + a := by
@@ -179,8 +177,8 @@ theorem norm_localisedTerm_le_of_card {κ₁ : ℝ} (h : IsLocalisedFamily Γ D 
         rw [nsmul_eq_mul]
         push_cast
         ring
-    _ ≤ c * C * (Real.exp (a * κ₁) * Real.exp (-((κ₁ - 2) * #Y))) :=
-        mul_le_mul_of_nonneg_left (Real.mul_exp_neg_mul_sub_le _ (Nat.cast_nonneg a))
+    _ ≤ c * C * (Real.exp (a * (κ₁ - 1)) * Real.exp (-((κ₁ - 2) * #Y))) :=
+        mul_le_mul_of_nonneg_left (mul_exp_neg_mul_sub_le _ _ _)
           (by positivity)
     _ = _ := by ring
 

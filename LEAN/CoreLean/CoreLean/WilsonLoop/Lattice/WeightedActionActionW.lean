@@ -25,7 +25,7 @@ large part of upstream, so the identification lives in this light file rather th
 upstream's `CoreLean.actionW_gauge` under this identification.
 -/
 
-@[expose] public section
+public section
 
 namespace CoreLean.WilsonLoop
 

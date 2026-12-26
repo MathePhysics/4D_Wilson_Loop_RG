@@ -207,8 +207,11 @@ theorem exists_stepCubeTerms [ConnectedSpace G.carrier] (hG : G.LieInput) {L : �
             ((S.grid (e + n) (by omega)).Idx → ℂ) → ℂ),
           D.IsStepCubeTerms hr hG a₀v a₁v n hn V a₈ 𝓗 (ρ * Real.exp (-(128 * κ₁))) κ₁
             (C' * ((L ^ e : ℕ) : ℝ) ^ 4) ζ Yc f := by
-  -- the field of the localisation expansion the proof is to come from
+  -- the field of the localisation expansion, the localisation about the centres and the gauge
+  -- invariance of the cube actions, which the proof is to come from
   have _ := @exists_stepLocalisationField
+  have _ := @ParamExp.DependsOnTouching.isLocalAbout_piecewise_one.{0, 0}
+  have _ := @actionW_eq_weightedAction
   sorry
 
 /-- **The gauge fixing as a sum of local functions** (Balaban Core, the proof of
