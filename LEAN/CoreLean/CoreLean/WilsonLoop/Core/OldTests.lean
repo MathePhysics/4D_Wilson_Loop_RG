@@ -76,9 +76,10 @@ conjunction `OldTestsConstants.Holds`, the numbers of the lemma
   taken so small and `C₁₂` so large that the inequalities which are used hold": each such
   inequality holds at all small numbers, whatever the rate (`∀ᶠ O in atSmall, …`).
 * `CoreLean.WilsonLoop.OldTestsConstants.atSmallLE`: the small numbers with a rate at most a given
-  `δ`, at which the parts of the lemma which read the rate hold; `atBot_le_atSmallLE`,
-  `exists_δ₂_eq_of_atSmallLE`: statements at them hold at all small numbers of the order and at
-  numbers with the rate `δ`.
+  `δ`, at which the parts of the lemma which read the rate hold; `eventually_atSmallLE_iff`: a
+  statement at them is a statement at all small numbers with a rate at most `δ`;
+  `atBot_le_atSmallLE`, `exists_δ₂_eq_of_atSmallLE`: statements at them hold at all small numbers
+  of the order and at numbers with the rate `δ`.
 * `CoreLean.WilsonLoop.OldTestsConstants.tendsto_c₈_atSmall`, `tendsto_C₁₂_atSmall`,
   `tendsto_atSmall_iff`: the filter of small numbers through `c₈` and `C₁₂`.
 
@@ -420,13 +421,17 @@ theorem eventually_δ₂_le_atSmallLE (δ : ℝ) : ∀ᶠ O in atSmallLE δ, O.�
 theorem atSmallLE_mono {δ δ' : ℝ} (h : δ ≤ δ') : atSmallLE δ ≤ atSmallLE δ' :=
   inf_le_inf_left _ (Filter.principal_mono.2 fun _ hO ↦ le_trans hO h)
 
+/-- The filter of small numbers with a rate at most `δ` is monotone in `δ`. -/
+theorem monotone_atSmallLE : Monotone atSmallLE :=
+  fun _ _ ↦ atSmallLE_mono
+
 /-- **All small numbers in the order of the numbers have a small `c₈`, a large `C₁₂` and a rate at
 most a given `δ > 0`.** -/
 theorem atBot_le_atSmallLE {δ : ℝ} (hδ : 0 < δ) : atBot ≤ atSmallLE δ :=
   le_inf atBot_le_atSmall (Filter.le_principal_iff.2 (eventually_δ₂_le hδ))
 
 /-- There are small numbers with a rate at most a given `δ > 0`. -/
-theorem neBot_atSmallLE {δ : ℝ} (hδ : 0 < δ) : (atSmallLE δ).NeBot :=
+theorem atSmallLE_neBot {δ : ℝ} (hδ : 0 < δ) : (atSmallLE δ).NeBot :=
   Filter.NeBot.mono Filter.atBot_neBot (atBot_le_atSmallLE hδ)
 
 /-- **The rate of small numbers can be set**: the numbers `c₈`, `C₁₂` with the rate `δ` are small
