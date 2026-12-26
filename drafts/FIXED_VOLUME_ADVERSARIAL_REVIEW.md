@@ -1,6 +1,8 @@
 # Review of the finite-volume mass gap argument
 
-The [single TeX manuscript](FINITE_VOLUME_MASS_GAP.tex) contains the statements and arguments. This record concerns the 53-page [compiled version](FINITE_VOLUME_MASS_GAP.pdf) with source SHA-256
+This review covers the files at commit [8cef7b68](https://github.com/MathePhysics/4D_Wilson_Loop_RG/commit/8cef7b689f3ec11f4187972bb2c69917176cac7c). Later revisions fall outside its scope.
+
+The [single TeX manuscript](https://github.com/MathePhysics/4D_Wilson_Loop_RG/blob/8cef7b689f3ec11f4187972bb2c69917176cac7c/drafts/FINITE_VOLUME_MASS_GAP.tex) contains the statements and arguments. This record concerns the 53-page [compiled version](https://github.com/MathePhysics/4D_Wilson_Loop_RG/blob/8cef7b689f3ec11f4187972bb2c69917176cac7c/drafts/FINITE_VOLUME_MASS_GAP.pdf) with source SHA-256
 
     27AB7A35A27290251F9F494BF925C3C83F37E7EFFAAF45BB35701FE071DB18F3
 
@@ -24,4 +26,4 @@ The quantitative estimates compare fixed periods before varying them. Equation (
 
 The volume estimate in Proposition 12.1 tends to zero. The proof still uses the connected integration estimates, including those with the tests fixed under complex variations. No independent proof of a positive infinite-volume gap is claimed.
 
-The build used the local preprint class and mathematical packages. The source has an internal bibliography and no external TeX chapters. The [finite algebra checks](check_fixed_volume_flux.py) test the cochain, Fourier, matrix, and slot identities. They do not test uniform analytic estimates.
+The build used the local preprint class and mathematical packages. The source has an internal bibliography and no external TeX chapters. The [finite algebra checks](https://github.com/MathePhysics/4D_Wilson_Loop_RG/blob/8cef7b689f3ec11f4187972bb2c69917176cac7c/drafts/check_fixed_volume_flux.py) test the cochain, Fourier, matrix, and slot identities. They do not test uniform analytic estimates.
