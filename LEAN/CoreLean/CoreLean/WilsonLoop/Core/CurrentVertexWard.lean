@@ -122,14 +122,13 @@ theorem eventually_polarisation_levelCurrentLogDet_bondGradient [ConnectedSpace 
             (P.windowConfig n m q p.1) p.2)
           (bondGradient _ (fun x ↦ l x • X), 0) (0, c) = 0 := by
   filter_upwards [eventually_analyticAt_levelCurrentLogDet_windowConfig,
-    eventually_analyticAt_chainLandauConfig, eventually_levelLandauConfig_logField_gauge]
-    with P hF hU hcov n m j hj q O hO l hl X c
+    eventually_levelLandauConfig_logField_gauge] with P hF hcov n m j hj q O hO l hl X c
   let C := P.invariantLevelCurrents n m j hj q
   let F := fun U (d : C) ↦ P.levelCurrentLogDet n m j hj (P.levelTranslationHom n m j)
     (planeWave q) O U d
   let H := fun p : P.WindowCurrentFields n m j hj q ↦ F (P.windowConfig n m q p.1) p.2
   have hH : ContDiffAt ℝ 2 H 0 := (hF n m j hj q O hO).contDiffAt
-  have hU0 : P.windowConfig n m q 0 = 1 := by simp [windowConfig]
+  have hU0 := P.windowConfig_zero n m q
   have h0 (d : C) : fderiv ℝ H 0 (0, d) = 0 := by
     have he : (fun d ↦ H (0, d)) = F 1 := by funext d; simp only [H, hU0]
     have hd : DifferentiableAt ℝ H (0, 0) := hH.differentiableAt (by norm_num)
@@ -153,7 +152,7 @@ theorem eventually_polarisation_levelCurrentLogDet_bondGradient [ConnectedSpace 
     obtain ⟨u, hu, he⟩ := hp (by simp) (fun t ht y ↦ by simp only [expGauge_apply, hl t ht y])
     have hg' : planeWaveAverage _ q (g p) = g p :=
       fieldMatrixMap_translationAverage_gaugeChart hl X (by simp) p
-    have hu0 := (hU n m).1
+    have hu0 := P.chainLandauConfig_zero n m
     change P.levelLandauConfig n m n le_rfl 0 = 1 at hu0
     simp only [smul_zero, hu0] at he
     have hc : P.windowConfig n m q (g p) =

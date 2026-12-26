@@ -145,8 +145,7 @@ theorem exists_eventually_isOneLoopJet_levelBlockMap [ConnectedSpace G.carrier] 
     Finset.sum_nonneg fun _ _ ↦ by positivity
   refine ⟨slotLinearConst (Φ.oneFormula h𝔤) (3 * (L / 2) + 1) +
     stencilJetConst 𝔤ᵣ 𝔤ᵣ 𝔤ᵣ (Φ.coeff h𝔤) (2 * L) * M, by positivity, ?_⟩
-  filter_upwards [hM, eventually_analyticAt_chainLandauConfig] with P hP han n j hj
-  have h1 (m) := (han n m).1
+  filter_upwards [hM] with P hP n j hj
   have hj' := hj.trans n.le_succ
   have hd := P.isOneLoopJet_smul_sub_of_isDecimatedBondLocalStencil hj
     (v := fun x : Site (L * 2) ↦ AxialReference.rep 0 (L / 2) x) (κ := Prod.fst)
@@ -156,13 +155,12 @@ theorem exists_eventually_isOneLoopJet_levelBlockMap [ConnectedSpace G.carrier] 
     (fun x μ ν ↦ (Φ.analyticAt_coeff h𝔤 x μ ν).contDiffAt)
     (fun m ↦ P.isDecimatedBondLocalStencil_levelBlockMap Φ m hj) (hP n j hj')
     (fun m ↦ P.chainLevelLogField_zero hj') (.of_forall fun m ↦ ⟨_,
-      (P.analyticAt_chainLevelLogField hj' (h1 m) (han n m).2).differentiableAt.hasFDerivAt, rfl⟩)
-  have hd' := P.isOneLoopJet_chainLevelConfig_sub (A := fun m ↦ P.levelBlockMap Φ n m j hj) hj' h1
-    (.of_forall fun m ↦ P.eventually_chainLevelConfig_eq_expField n m j hj') hd
+      (P.analyticAt_chainLevelLogField hj').differentiableAt.hasFDerivAt, rfl⟩)
+  have hd' := P.isOneLoopJet_chainLevelConfig_sub (A := fun m ↦ P.levelBlockMap Φ n m j hj) hj' hd
   refine (((P.isOneLoopLevelBond_levelBlockMap_one Φ hj 0).isOneLoopJet.add hd').congr
     fun m _ B ↦ ?_).mono ?_
   · beta_reduce
-    rw [h1, P.chainLevelConfig_one hj', add_sub_cancel]
+    rw [P.chainLandauConfig_zero, P.chainLevelConfig_one hj', add_sub_cancel]
   · have h1L : (1 : ℝ) ≤ L := by exact_mod_cast P.odd_L.pos
     exact add_le_add_right (mul_le_of_le_one_left (mul_nonneg hs0 hM0)
       (inv_le_one_of_one_le₀ (one_le_pow₀ h1L))) _
@@ -172,10 +170,10 @@ theorem eventually_contDiffAt_levelBlockMap [ConnectedSpace G.carrier] [NeZero L
     ∀ᶠ P in regime G L, ∀ n j (hj : j ≤ n), ∀ᶠ m in atTop, ∀ k : WithTop ℕ∞,
       ContDiffAt ℝ k (fun B ↦ LinearMap.toContinuousLinearMap (P.levelBlockMap Φ n m j hj
           (P.chainLevelConfig n m (P.chainLandauConfig n m B) j))) 0 := by
-  filter_upwards [eventually_analyticAt_chainLandauConfig] with P han n j hj
+  refine .of_forall fun P n j hj ↦ ?_
   have hj' := hj.trans n.le_succ
   refine .of_forall fun m k ↦ ?_
-  have hS := P.analyticAt_chainLevelLogField hj' (han n m).1 (han n m).2
+  have hS := P.analyticAt_chainLevelLogField (m := m) hj'
   have hA : ContDiffAt ℝ k (bareMapFamily h𝔤 (P.levelBlockMap Φ n m j hj)) 0 :=
     (P.isDecimatedBondLocalStencil_levelBlockMap Φ m hj).contDiffAt
       fun x μ ν ↦ (Φ.analyticAt_coeff h𝔤 x μ ν).contDiffAt

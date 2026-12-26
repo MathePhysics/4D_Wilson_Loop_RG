@@ -19,9 +19,11 @@ and have one-loop bounds with the cost `1` of an insertion.
 
 * `ZeroCouplingSetting.isOneLoopBondSite_gaugeParameter_one`,
   `ZeroCouplingSetting.isOneLoopBondBond_comp_gaugeParameter_one`: the factors `φ` and `D φ`.
-* `ZeroCouplingSetting.IsLevelLandauFactors.isOneLoopBondSite_levelGaugeParameterOne`,
-  `ZeroCouplingSetting.IsLevelLandauFactors.isOneLoopBondBond_comp_levelGaugeParameterOne`: the
-  factors `λ` and `D λ`.
+* `ZeroCouplingSetting.levelLandauParameter_one`: `λ` in the units of the level and of the fine
+  lattice.
+* `ZeroCouplingSetting.IsLevelLandauFactors.isOneLoopBondSite_levelLandauGaugeParameterOne`,
+  `ZeroCouplingSetting.IsLevelLandauFactors.isOneLoopBondBond_comp_levelLandauGaugeParameterOne`:
+  the factors `λ` and `D λ`.
 * `ZeroCouplingSetting.isOneLoopBondBond_hessianDifference_one`: the bounds of `K(1, Qᵀ B)`.
 * `ZeroCouplingSetting.IsLevelLandauFactors.isOneLoopBondBond_levelDeltaPiOne`: the bounds of
   `Δ'_π(1, Qᵀ B)`.
@@ -148,17 +150,28 @@ theorem isOneLoopBondBond_comp_gaugeParameter_one (n : ℕ) (κ : ℝ) :
 
 /-! ### The gauge parameter of a level -/
 
+/-- **The gauge parameter `λ = G' R Dᵀ` of the level `j` at `U = 1` in the units of the level** is
+`L^{-j}` times that in the units of the fine lattice: `D ↦ L^j D` and `𝖺_j L^{-2j} ↦ 𝖺_j`
+(`landauGaugeParameter_smul`). -/
+theorem levelLandauParameter_one (n m j : ℕ) :
+    P.levelLandauParameter n m 1 j = ((L : ℝ) ^ j)⁻¹ • P.levelLandauGaugeParameterOne n m j := by
+  have hL : (L : ℝ) ^ j ≠ 0 := (P.L_pow_pos j).ne'
+  have ha : SequenceOperators.aseq 1 L j =
+      ((L : ℝ) ^ j) ^ 2 * (SequenceOperators.aseq 1 L j / (L : ℝ) ^ (2 * j)) := by
+    rw [← pow_mul, mul_comm j 2, mul_div_cancel₀ _ (by rw [pow_mul']; exact pow_ne_zero 2 hL)]
+  rw [levelLandauParameter, levelUnitGaugeAction, ha, landauGaugeParameter_smul hL]
+  rfl
+
 /-- The symbol of the gauge parameter of the level for the fibres at `U = 1`. -/
-theorem isTorusSymbolAlong_levelGaugeParameterOne {n j : ℕ} (hj : j ≤ n) :
+theorem isTorusSymbolAlong_levelLandauGaugeParameterOne {n j : ℕ} (hj : j ≤ n) :
     IsTorusSymbolAlong atTop (fun m ↦ (P.chainScales n m).cellNum (n + 1)) {0}
       (fun m q' _ ↦ blochFibre (P.towerBondChart n m 0 (Nat.zero_le _))
         (P.towerChart n m 0 (Nat.zero_le _)) (planeWave q')
         ((RealForm.piLp (fun _ : Fin 4 × Site (P.levelSize n m 0) ↦ 𝔤ᵣ) 2).extendHom
           (RealForm.piLp (fun _ : Site (P.levelSize n m 0) ↦ 𝔤ᵣ) 2)
-          (LinearMap.toContinuousLinearMap (P.levelGaugeParameterOne n m j)).toLinearMap))
+          (LinearMap.toContinuousLinearMap (P.levelLandauGaugeParameterOne n m j)).toLinearMap))
       fun p' _ ↦ P.levelLandauGaugeParameterSymbol n j p' := by
-  simp only [LinearMap.coe_toContinuousLinearMap, levelGaugeParameterOne,
-    covariantDerivative_one_eq_chainLevelGaugeAction]
+  simp only [LinearMap.coe_toContinuousLinearMap]
   exact HasFibreSymbol.isTorusSymbolAlong_of_continuousOn
     (P.hasFibreSymbol_levelLandauGaugeParameterOne (hj.trans n.le_succ))
     (P.momentumPeriodic_levelLandauGaugeParameterSymbol n j) {0}
@@ -168,13 +181,13 @@ variable {P} {n j : ℕ} {M : ℝ}
 
 /-- **The gauge parameter `λ = G' R Dᵀ` of a level** has the degree `0`, in the units of the level
 and so in those of the top lattice. -/
-theorem IsLevelLandauFactors.isOneLoopBondSite_levelGaugeParameterOne
+theorem IsLevelLandauFactors.isOneLoopBondSite_levelLandauGaugeParameterOne
     (h : P.IsLevelLandauFactors n j M) (hj : j ≤ n) (κ : ℝ) :
     P.IsOneLoopBondSite n (fun m _ ↦ ((L : ℝ) ^ (n + 1))⁻¹ • LinearMap.toContinuousLinearMap
-      (P.levelGaugeParameterOne n m j)) 0 κ M := by
+      (P.levelLandauGaugeParameterOne n m j)) 0 κ M := by
   have hL : (0 : ℝ) < L := by exact_mod_cast P.odd_L.pos
   have h1 : (1 : ℝ) ≤ L := by exact_mod_cast P.odd_L.pos
-  obtain ⟨_, hs⟩ := P.exists_isBondSiteFamily_const_levelGaugeParameterOne n j hj
+  obtain ⟨_, hs⟩ := P.exists_isBondSiteFamily_const_levelLandauGaugeParameterOne n j hj
   have hf : IsSingularFactor 0 (‖((L ^ j : ℝ) : ℂ)‖ * M) fun p ↦
       (𝔤ᵣ).cellL 𝔤ᵣ (P.levelLandauGaugeParameterSymbol n j p) := by
     have h' := h.gaugeParameter.isSingularFactor.const_smul ((L ^ j : ℝ) : ℂ)
@@ -182,21 +195,21 @@ theorem IsLevelLandauFactors.isOneLoopBondSite_levelGaugeParameterOne
       Complex.ofReal_one, one_smul] at h'
     exact h'
   refine ((IsOneLoopVertexFamily.of_isBlochVertexFamilyAlong_const (hs.withSymbolZero
-    (P.isTorusSymbolAlong_levelGaugeParameterOne hj)) hf).const_smul _).mono ?_
+    (P.isTorusSymbolAlong_levelLandauGaugeParameterOne hj)) hf).const_smul _).mono ?_
   rw [abs_of_pos (by positivity), Complex.norm_real, Real.norm_of_nonneg (by positivity),
     ← mul_assoc]
   exact mul_le_of_le_one_left h.gaugeParameter.isSingularFactor.nonneg
     ((inv_mul_le_one₀ (by positivity)).2 (pow_le_pow_right₀ h1 (by omega)))
 
 /-- **The projection `D λ` of a level** has the degree `0`. -/
-theorem IsLevelLandauFactors.isOneLoopBondBond_comp_levelGaugeParameterOne
+theorem IsLevelLandauFactors.isOneLoopBondBond_comp_levelLandauGaugeParameterOne
     (h : P.IsLevelLandauFactors n j M) (hj : j ≤ n) (κ : ℝ) :
     P.IsOneLoopBondBond n (fun m _ ↦ LinearMap.toContinuousLinearMap
       (covariantDerivative h𝔤 1 (1 : Config N (P.levelSize n m 0)) ∘ₗ
-        P.levelGaugeParameterOne n m j)) 0 κ M := by
-  obtain ⟨_, hs⟩ := P.exists_isBondSiteFamily_const_levelGaugeParameterOne n j hj
+        P.levelLandauGaugeParameterOne n m j)) 0 κ M := by
+  obtain ⟨_, hs⟩ := P.exists_isBondSiteFamily_const_levelLandauGaugeParameterOne n j hj
   exact isOneLoopBondBond_covariantDerivative_comp
-    (hs.withSymbolZero (P.isTorusSymbolAlong_levelGaugeParameterOne hj))
+    (hs.withSymbolZero (P.isTorusSymbolAlong_levelLandauGaugeParameterOne hj))
     h.comp_gaugeParameter.isSingularFactor κ
 
 /-! ### The corrections linear in the current -/
@@ -225,8 +238,8 @@ theorem IsLevelLandauFactors.isOneLoopBondBond_levelDeltaPiOne
   have hL : (1 : ℝ) ≤ (L : ℝ) ^ (n + 1) := one_le_pow₀ (by exact_mod_cast P.odd_L.pos)
   simp only [chainScales_spacing_zero]
   exact isOneLoopVertexFamily_hessianDifferenceOperator (by positivity) (inv_le_one_of_one_le₀ hL)
-    le_rfl zero_le_one (h.isOneLoopBondSite_levelGaugeParameterOne hj 0)
-    (h.isOneLoopBondBond_comp_levelGaugeParameterOne hj 0)
+    le_rfl zero_le_one (h.isOneLoopBondSite_levelLandauGaugeParameterOne hj 0)
+    (h.isOneLoopBondBond_comp_levelLandauGaugeParameterOne hj 0)
 
 end ZeroCouplingSetting
 

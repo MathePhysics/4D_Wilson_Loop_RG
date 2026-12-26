@@ -17,7 +17,7 @@ levels (`chainLevelLogField`) have symbols at every level `j ≤ n + 1` of the c
 
 The coordinates of the levels are those of the fine lattice transported by the averages: near
 `0`, `Φ_j = F_j ∘ Φ` with `F_j(z) = (1/i) log M^j(e^{iz})`, where `U(B) = e^{iΦ(B)}`
-(`eventually_towerConfig_chainLandauConfig_eq_expField`).  So the symbols of the Taylor
+(`eventually_nhds_towerConfig_chainLandauConfig_eq_expField`).  So the symbols of the Taylor
 coefficients of `Φ_j` come from those of `Φ = Φ_0`
 (`eventually_exists_hasTaylorSymbolsAlong_chainLogField`, the statement at the fine lattice)
 through the derivatives of `F_j` at `0`
@@ -219,9 +219,10 @@ theorem exists_hasTaylorCellSymbolsAlong_comp_of_isStencilOf {E E₁ V₁ W₀ W
 its coefficient of first order is `B_{k,1} = Q_kH_kB - dΛ_kB`; `S-prop:top-level` (d);
 `S-sec:symbols`, "Symbols"): for a step `n + 1` and a level `j ≤ n + 1`, if the Taylor
 coefficients of the logarithm `Φ` of `U(B)` on the fine lattice have the symbols `φ₁`, `φ₁'`,
-`φ₂` (`HasTaylorSymbolsAlong`), `Φ` is real analytic at `0` with `Φ(0) = 0`, and
-`U(B) = e^{iΦ(B)}` near `0` on the large tori, then the values on a cell of the Taylor coefficients
-of `Φ_j` have symbols (`HasTaylorCellSymbolsAlong`).
+`φ₂` (`HasTaylorSymbolsAlong`), then the values on a cell of the Taylor coefficients of `Φ_j` have
+symbols (`HasTaylorCellSymbolsAlong`): `Φ` is real analytic at `0` with `Φ(0) = 0`
+(`analyticAt_chainLogField`, `chainLogField_zero`), and `U(B) = e^{iΦ(B)}` near `0`
+(`eventually_nhds_towerConfig_chainLandauConfig_eq_expField`).
 
 At `j = 0`, `Φ_0 = Φ` (`chainLevelLogField_zero_eq`) and the symbols are `φ₁`, `φ₁'`, `φ₂`.
 
@@ -239,10 +240,7 @@ theorem exists_hasTaylorCellSymbolsAlong_chainLevelLogField {n j : ℕ} (hj : j 
       Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - 0))) → 𝔤ᶜ}
     (hT : HasTaylorSymbolsAlong atTop (fun m ↦ P.towerBondChart n m 0 (Nat.zero_le _))
       (fun m ↦ RealForm.pi fun _ : Fin 4 × Site (P.levelSize n m 0) ↦
-            LieSpace.realForm G.lieInput_of_compactSpace) (P.chainLogField n) φ₁ φ₁' φ₂)
-    (han : ∀ m, AnalyticAt ℝ (P.chainLogField n m) 0) (h0 : ∀ m, P.chainLogField n m 0 = 0)
-    (hid : ∀ᶠ m in atTop, ∀ᶠ B in 𝓝 0, P.towerConfig n m (P.chainLandauConfig n m B) =
-      (expField G.lieInput_of_compactSpace 1 (P.chainLogField n m B)).toConfig) :
+            LieSpace.realForm G.lieInput_of_compactSpace) (P.chainLogField n) φ₁ φ₁' φ₂) :
     ∃ (ψ₁ ψ₁' : EuclideanSpace ℝ (Fin 4) → Fin 4 → LieSpace G.lieInput_of_compactSpace →
           Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j))) → 𝔤ᶜ)
       (ψ₂ : EuclideanSpace ℝ (Fin 4) → Fin 4 → Fin 4 → LieSpace G.lieInput_of_compactSpace →
@@ -255,15 +253,16 @@ theorem exists_hasTaylorCellSymbolsAlong_chainLevelLogField {n j : ℕ} (hj : j 
   · exact ⟨φ₁, φ₁', φ₂, hT.toHasTaylorCellSymbolsAlong⟩
   · obtain ⟨σ, hσ, hF⟩ := P.exists_isStencilOf_chainAverageLog hj
     refine P.exists_hasTaylorCellSymbolsAlong_comp_of_isStencilOf hj hT
-      (.of_forall fun m ↦ (han m).contDiffAt) (.of_forall h0) (hσ 2) (.of_forall hF)
-      (hid.mono fun m hm ↦ hm.mono fun B hB ↦ ?_)
+      (.of_forall fun m ↦ (P.analyticAt_chainLogField n m).contDiffAt)
+      (.of_forall (P.chainLogField_zero n)) (hσ 2) (.of_forall hF) (.of_forall fun m ↦
+        (P.eventually_nhds_towerConfig_chainLandauConfig_eq_expField n m).mono fun B hB ↦ ?_)
     rw [chainLevelLogField, chainLevelConfig, hB, ofLp_chainAverageLog]
 
 /-- **The values on a cell of the Taylor coefficients of `Φ_j` have symbols** (Supplement
 `S-lem:top-taylor` (i), `S-prop:top-level` (d); `S-sec:symbols`, "Symbols"): in the regime, for
 every step `n + 1` and level `j ≤ n + 1`, from the symbols of the Taylor coefficients of `Φ`
-(`eventually_exists_hasTaylorSymbolsAlong_chainLogField`), its analyticity, `Φ(0) = 0` and
-`U(B) = e^{iΦ(B)}` near `0` (`exists_hasTaylorCellSymbolsAlong_chainLevelLogField`). -/
+(`eventually_exists_hasTaylorSymbolsAlong_chainLogField`,
+`exists_hasTaylorCellSymbolsAlong_chainLevelLogField`). -/
 theorem eventually_exists_hasTaylorCellSymbolsAlong_chainLevelLogField
     [ConnectedSpace G.carrier] :
     ∀ᶠ P in regime G L, ∀ n j : ℕ, ∀ hj : j ≤ n + 1,
@@ -275,11 +274,9 @@ theorem eventually_exists_hasTaylorCellSymbolsAlong_chainLevelLogField
           (fun m ↦ RealForm.pi fun _ : Fin 4 × Site (P.levelSize n m j) ↦
             LieSpace.realForm G.lieInput_of_compactSpace)
           (fun m ↦ P.chainLevelLogField n m j) φ₁ φ₁' φ₂ := by
-  filter_upwards [eventually_exists_hasTaylorSymbolsAlong_chainLogField,
-    eventually_analyticAt_chainLogField, eventually_chainLogField_zero,
-    eventually_towerConfig_chainLandauConfig_eq_expField] with P hT han h0 hid n j hj
+  filter_upwards [eventually_exists_hasTaylorSymbolsAlong_chainLogField] with P hT n j hj
   obtain ⟨φ₁, φ₁', φ₂, hT⟩ := hT n
-  exact P.exists_hasTaylorCellSymbolsAlong_chainLevelLogField hj hT (han n) (h0 n) (hid n)
+  exact P.exists_hasTaylorCellSymbolsAlong_chainLevelLogField hj hT
 
 /-- **The Taylor coefficients of `Φ_j` have symbols** (Supplement `S-lem:top-taylor` (i)): the
 coefficients at the plane waves are Bloch waves, `Φ_j` being equivariant

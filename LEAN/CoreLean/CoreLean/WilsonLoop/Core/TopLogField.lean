@@ -125,8 +125,7 @@ theorem eventually_norm_fderiv_chainLevelLogField_top_le [ConnectedSpace G.carri
     ∀ᶠ P in regime G L, ∃ C : ℝ, 0 ≤ C ∧ ∀ n m : ℕ,
       ‖fderiv ℝ (P.chainLevelLogField n m (n + 1)) 0‖ ≤ C ∧
         ‖fderiv ℝ (fderiv ℝ (P.chainLevelLogField n m (n + 1))) 0‖ ≤ C := by
-  filter_upwards [eventually_hasBoundedHolomorphicExtension_logRel_top,
-    eventually_analyticAt_chainLandauConfig] with P h ha
+  filter_upwards [eventually_hasBoundedHolomorphicExtension_logRel_top] with P h
   obtain ⟨ρ, hρ, h⟩ := h
   let M := ‖LieSpace.projL lie‖
   refine ⟨max (M / ρ) (4 * M / ρ ^ 2), by unfold M; positivity, fun n m ↦ ?_⟩
@@ -142,7 +141,7 @@ theorem eventually_norm_fderiv_chainLevelLogField_top_le [ConnectedSpace G.carri
     exact hasBoundedHolomorphicExtension_configLog lie (h n m B hB) ℓ.val
       (mem_closedBall_zero_iff.mp ℓ.property)
   have hf : ContDiffAt ℝ 2 Φ 0 :=
-    (P.analyticAt_chainLevelLogField le_rfl (ha n m).1 (ha n m).2).contDiffAt
+    (P.analyticAt_chainLevelLogField le_rfl).contDiffAt
   exact ⟨(norm_fderiv_le_of_hasBoundedHolomorphicExtension hφ hρ he).trans (le_max_left _ _),
     (norm_fderiv_fderiv_le_of_hasBoundedHolomorphicExtension hφ hf hρ he).trans
       (le_max_right _ _)⟩
@@ -171,8 +170,7 @@ theorem eventually_norm_chainLevelLogField_top_le [ConnectedSpace G.carrier] :
           LieSpace.realForm lie) (fun m ↦ P.chainLevelLogField n m (n + 1)) φ₁ φ₁' φ₂ →
       ∀ p, 0 < momentumDist p → ∀ μ ν X,
         ‖φ₁ p ν X‖ ≤ C * ‖X‖ ∧ ‖φ₁' p μ X‖ ≤ C * ‖X‖ ∧ ‖φ₂ p μ ν X‖ ≤ C * ‖X‖ ^ 2 := by
-  filter_upwards [eventually_hasPlaneWaveTaylorBounds_chainLevelLogField_top,
-    eventually_analyticAt_chainLandauConfig] with P hb ha
+  filter_upwards [eventually_hasPlaneWaveTaylorBounds_chainLevelLogField_top] with P hb
   obtain ⟨C, hC, hb⟩ := hb
   refine ⟨8 * √N * C, by positivity, fun n φ ψ χ hs p hp μ ν X ↦ ?_⟩
   have hk := P.tendsto_chainScales_cellNum n (n + 1)
@@ -196,7 +194,6 @@ theorem eventually_norm_chainLevelLogField_top_le [ConnectedSpace G.carrier] :
       (by positivity) (ν := μ) (Or.inr rfl) X).trans h1
   · refine .of_forall fun m q _ ↦ ?_
     have h := P.analyticAt_chainLevelLogField (n := n) (m := m) le_rfl
-      (ha n m).1 (ha n m).2
     exact ((hb n m q).norm_complexFieldDeriv₂_le h.contDiffAt (he m)
       (by positivity) μ ν X).trans_eq (by ring)
 

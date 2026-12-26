@@ -131,12 +131,6 @@ private theorem windowStepGamma_currentLine (hu : P.windowConfig n m q 0 = 1)
     P.windowStepGamma n m j hj q (currentLine P n m j hj q c) = P.levelStepGamma n m j hj 1 c := by
   rw [windowStepGamma, currentLine, ContinuousLinearMap.inr_apply, hu]
 
-private theorem eventually_windowConfig_zero [ConnectedSpace G.carrier] :
-    ∀ᶠ (P : ZeroCouplingSetting G L) in regime G L, ∀ n m : ℕ,
-      ∀ q : Site ((P.chainScales n m).cellNum (n + 1)), P.windowConfig n m q 0 = 1 := by
-  filter_upwards [eventually_analyticAt_chainLandauConfig] with P hU n m q
-  rw [windowConfig, map_zero, (hU n m).1]
-
 variable (P n m j) in
 private theorem isUnitary_levelStarRep :
     (P.levelStarRep n m j hj (P.levelTranslationHom n m j)).IsUnitary :=
@@ -162,9 +156,9 @@ theorem eventually_fderiv_blochPairFamily_windowStepGamma [ConnectedSpace G.carr
             ((-(P.levelInsertion₂ n m j hj c c' + P.levelInsertion₂ n m j hj c' c)) ∘ₗ
               (P.levelStarRep n m j hj (P.levelTranslationHom n m j)).realBlochProj
                 (planeWave q) O) := by
-  filter_upwards [eventually_windowConfig_zero, eventually_isKerIntertwining_windowStepGamma,
-    eventually_analyticAt_windowStepGamma] with P hU hk hA n m j hj q O hO c c'
-  have hu := hU n m q
+  filter_upwards [eventually_isKerIntertwining_windowStepGamma,
+    eventually_analyticAt_windowStepGamma] with P hk hA n m j hj q O hO c c'
+  have hu := P.windowConfig_zero n m q
   have hρ := P.isUnitary_levelStarRep n m j hj
   constructor
   · refine fderiv_blochPairFamily_eq hρ (hA n m j hj q O hO) (hk n m j hj q)
@@ -195,12 +189,12 @@ theorem eventually_windowCurrentFibreForm_inr_inr [ConnectedSpace G.carrier] :
             P.levelFibreTrace n m j hj χ
               (P.levelCovariance n m j hj ∘ₗ P.levelInsertion n m j hj c ∘ₗ
                 P.levelCovariance n m j hj ∘ₗ P.levelInsertion n m j hj c')) := by
-  filter_upwards [eventually_windowConfig_zero, eventually_fderiv_blochPairFamily_windowStepGamma,
-    eventually_isKerIntertwining_windowStepGamma] with P hU hd hk n m j hj q χ hχ c c'
+  filter_upwards [eventually_fderiv_blochPairFamily_windowStepGamma,
+    eventually_isKerIntertwining_windowStepGamma] with P hd hk n m j hj q χ hχ c c'
   have hO : (planeWave q).blochPair χ ∈ (planeWave q).nonzeroBlochPairs :=
     AddChar.blochPair_mem_nonzeroBlochPairs_iff.2 hχ
   have hC : P.windowStepGamma n m j hj q 0 = P.levelStepGamma n m j hj 1 0 := by
-    rw [windowStepGamma, Prod.fst_zero, hU, Prod.snd_zero, ZeroMemClass.coe_zero]
+    rw [windowStepGamma, Prod.fst_zero, windowConfig_zero, Prod.snd_zero, ZeroMemClass.coe_zero]
   have hb : (P.levelStarRep n m j hj (P.levelTranslationHom n m j)).IsKerIntertwining
       (P.levelStarRep n m j hj (P.levelTranslationHom n m j)) (planeWave q)
       (P.levelCovariance n m j hj) := by

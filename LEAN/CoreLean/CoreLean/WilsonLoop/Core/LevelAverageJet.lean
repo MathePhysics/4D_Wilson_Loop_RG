@@ -187,10 +187,10 @@ theorem isOneLoopJet_chainLevelStepAt_sub (hj : j ≤ n)
     (fun m ↦ P.isDecimatedBondLocalStencil_bareChainLevelStep m hj) hT hS0 hS
 
 /-- **The change of an operator of a level along the background, from that in the field of the
-level** (Supplement `S-prop:current-terms`(d)): the averaged configuration of the level `j` is
-`M^j(U(B)) = e^{iΦ_j(B)}` near `B = 0`, and the change in `Φ_j`, in the units in which `Φ_j` is
-bounded to the first order, has the constant `M`; then the change along `B` has the constant
-`L^{-(n+1-j)} M`. -/
+level** (Supplement `S-prop:current-terms`(d)): if the change in `Φ_j`, in the units in which
+`Φ_j` is bounded to the first order, has the constant `M`, then the change along `B` has the
+constant `L^{-(n+1-j)} M`, as the averaged configuration of the level `j` is
+`M^j(U(B)) = e^{iΦ_j(B)}` near `B = 0` (`eventually_chainLevelConfig_eq_expField`). -/
 theorem isOneLoopJet_chainLevelConfig_sub {D D' : Type*} [Fintype D] [Fintype D'] {Y Y' : ℕ → Type*}
     [∀ m, Fintype (Y m)] [∀ m, Fintype (Y' m)]
     [∀ m, AddAction (Site ((P.chainScales n m).cellNum (n + 1))) (Y m)]
@@ -203,9 +203,7 @@ theorem isOneLoopJet_chainLevelConfig_sub {D D' : Type*} [Fintype D] [Fintype D'
       (PiLp 2 fun _ : Y' m ↦ LieSpace h𝔤)}
     {A : ∀ m, Config N (P.levelSize n m j) →
       (PiLp 2 fun _ : Y m ↦ LieSpace h𝔤) →ₗ[ℝ] PiLp 2 fun _ : Y' m ↦ LieSpace h𝔤} {M : ℝ}
-    (hj : j ≤ n + 1) (h1 : ∀ m, P.chainLandauConfig n m 0 = 1)
-    (hid : ∀ᶠ m in atTop, ∀ᶠ B in 𝓝 0, P.chainLevelConfig n m (P.chainLandauConfig n m B) j =
-      (expField h𝔤 1 (P.chainLevelLogField n m j B)).toConfig)
+    (hj : j ≤ n + 1)
     (h : IsOneLoopJet atTop c c' 𝔤ᵣ 𝔤ᵣ ρ σ (fun m _ B ↦ (L : ℝ) ^ (n + 1 - j) •
       (bareMapFamily h𝔤 (A m) (P.chainLevelLogField n m j B) - bareMapFamily h𝔤 (A m) 0)) 0 0 M) :
     IsOneLoopJet atTop c c' 𝔤ᵣ 𝔤ᵣ ρ σ (fun m _ B ↦ LinearMap.toContinuousLinearMap
@@ -217,11 +215,10 @@ theorem isOneLoopJet_chainLevelConfig_sub {D D' : Type*} [Fintype D] [Fintype D'
   rw [abs_of_nonneg (by positivity)] at h'
   have he (m) : P.chainLevelConfig n m (P.chainLandauConfig n m 0) j =
       (expField h𝔤 1 (0 : Fin 4 × Site (P.levelSize n m j) → LieSpace h𝔤)).toConfig := by
-    rw [h1, P.chainLevelConfig_one hj, expField_zero]
+    rw [P.chainLandauConfig_zero, P.chainLevelConfig_one hj, expField_zero]
     rfl
-  refine h'.congr_of_eventuallyEq ?_
-  filter_upwards [hid] with m hm _
-  filter_upwards [hm] with B hB
+  refine h'.congr_of_eventuallyEq (.of_forall fun m _ ↦ ?_)
+  filter_upwards [P.eventually_chainLevelConfig_eq_expField n m j hj] with B hB
   rw [smul_smul, inv_mul_cancel₀ hL, one_smul]
   exact congrArg₂ (· - ·) (congrArg (fun V ↦ LinearMap.toContinuousLinearMap (A m V)) hB)
     (congrArg (fun V ↦ LinearMap.toContinuousLinearMap (A m V)) (he m))
@@ -239,15 +236,13 @@ theorem exists_eventually_isOneLoopJet_levelStepFamily_sub [ConnectedSpace G.car
   obtain ⟨M, hM0, hM⟩ :=
     exists_eventually_isBoundedFieldMap_fderiv_chainLevelLogField (G := G) (L := L)
   refine ⟨levelStepJetConst G L * M, mul_nonneg levelStepJetConst_nonneg hM0, ?_⟩
-  filter_upwards [hM, eventually_analyticAt_chainLandauConfig] with P hP han n j hj
-  have h1 (m) := (han n m).1
+  filter_upwards [hM] with P hP n j hj
   refine P.isOneLoopJet_chainLevelConfig_sub (A := fun m ↦ P.chainLevelStepAt n m j)
-    (hj.trans n.le_succ) h1
-    (.of_forall fun m ↦ P.eventually_chainLevelConfig_eq_expField n m j (hj.trans n.le_succ))
+    (hj.trans n.le_succ)
     (P.isOneLoopJet_chainLevelStepAt_sub hj (hP n j (hj.trans n.le_succ))
       (fun m ↦ P.chainLevelLogField_zero (hj.trans n.le_succ)) (.of_forall fun m ↦ ⟨_,
-        (P.analyticAt_chainLevelLogField (hj.trans n.le_succ) (h1 m)
-          (han n m).2).differentiableAt.hasFDerivAt, rfl⟩))
+        (P.analyticAt_chainLevelLogField (hj.trans n.le_succ)).differentiableAt.hasFDerivAt,
+          rfl⟩))
 
 /-- **The averages `Q_j(U(B))` of the levels to the first order in the field of the top lattice**
 (Supplement `S-prop:current-terms`(d)): the constant depends on `L` and `G` only, not on the number
@@ -260,7 +255,7 @@ theorem exists_eventually_isOneLoopJet_levelAverageFamily [ConnectedSpace G.carr
           M := by
   obtain ⟨M, hM0, hM⟩ := exists_eventually_isOneLoopJet_levelStepFamily_sub (G := G) (L := L)
   refine ⟨30 + 36 * 30 ^ 2 * (6 * M), by positivity, ?_⟩
-  filter_upwards [hM, eventually_analyticAt_chainLandauConfig] with P hP han n j hj
+  filter_upwards [hM] with P hP n j hj
   have h := IsOneLoopJet.seqComp (E := LieSpace h𝔤) (E₀ := LieSpace h𝔤) (l := atTop) (j := j)
     (K := fun m ↦ (P.chainScales n m).cellNum (n + 1))
     (D := fun i ↦ Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - i))))
@@ -270,7 +265,7 @@ theorem exists_eventually_isOneLoopJet_levelAverageFamily [ConnectedSpace G.carr
     (f := fun m _ B i ↦ P.chainLevelStep n m (P.chainLandauConfig n m B) i) (R := 30)
     (M := fun i ↦ ((L : ℝ) ^ (n + 1 - i))⁻¹ * M) (fun i hi ↦ hP n i (by omega))
     fun i k hik hk ↦ (P.isOneLoopLevelBond_seqCompFrom_chainLevelStep hik (hk.trans hj) 0).congr
-      fun m _ _ ↦ by rw [(han n m).1]
+      fun m _ _ ↦ by rw [P.chainLandauConfig_zero]
   refine h.mono ?_
   gcongr
   rw [← Finset.sum_mul]

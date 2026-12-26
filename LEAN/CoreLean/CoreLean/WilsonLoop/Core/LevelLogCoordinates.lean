@@ -138,31 +138,29 @@ theorem chainLevelLogField_zero {n m j : ℕ} (hj : j ≤ n + 1) :
     P.chainLevelLogField n m j 0 = 0 := by
   rw [chainLevelLogField, P.chainLandauConfig_zero, P.chainLevelConfig_one hj, configLog_one]
 
-/-- **`M^j(U(B))` is real analytic at `0`** where `U(B)` is, with `U(0) = 1` (Core
-`lem:average-domain`(ii); `analyticAt_Mpow_inBall_apply_of_eq_one`). -/
-theorem analyticAt_chainLevelConfig_apply {n m j : ℕ} (hj : j ≤ n + 1)
-    (h1 : P.chainLandauConfig n m 0 = 1)
-    (hA : ∀ σ w, AnalyticAt ℝ (fun B ↦ ((P.chainLandauConfig n m B σ w : GLN) : Mat)) 0)
-    (κ : Fin 4) (y : Site (P.levelSize n m j)) :
+/-- **`M^j(U(B))` is real analytic at `0`**, as `U(B)` is, with `U(0) = 1` (Core
+`lem:average-domain`(ii); `analyticAt_Mpow_inBall_apply_of_eq_one`, `analyticAt_chainLandauConfig`,
+`chainLandauConfig_zero`). -/
+theorem analyticAt_chainLevelConfig_apply {n m j : ℕ} (hj : j ≤ n + 1) (κ : Fin 4)
+    (y : Site (P.levelSize n m j)) :
     AnalyticAt ℝ (fun B ↦ ((P.chainLevelConfig n m (P.chainLandauConfig n m B) j κ y : GLN) :
       Mat)) 0 :=
   Config.analyticAt_comp_of_forall_analyticAt
     (F := fun V ↦ ((Mpow (P.chainScales n m).blockRadius (P.chainScales n m).mT
       (P.chainScales n m).k (Average.InBall P.r) Average.logU V j κ y : GLN) : Mat))
     (fun _ _ hV hV₀ ↦ analyticAt_Mpow_inBall_apply_of_eq_one P.isLogRadius.pos
-      P.isLogRadius.lt_one.le hV (hV₀.trans (by rw [h1, towerConfig, Config.cast_one]))
+      P.isLogRadius.lt_one.le hV
+      (hV₀.trans (by rw [P.chainLandauConfig_zero, towerConfig, Config.cast_one]))
       (P.le_chainScales_k m hj) κ y)
-    (P.analyticAt_towerConfig_apply hA)
+    (P.analyticAt_towerConfig_apply (P.analyticAt_chainLandauConfig n m))
 
 /-- **`Φ_j` is real analytic at `0`** (Core `lem:logarithm`, `lem:average-domain`(ii)): `M^j(U(B))`
 is real analytic at `0`, where it is `1` (`analyticAt_chainLevelConfig_apply`,
 `analyticAt_configLog`). -/
-theorem analyticAt_chainLevelLogField {n m j : ℕ} (hj : j ≤ n + 1)
-    (h1 : P.chainLandauConfig n m 0 = 1)
-    (hA : ∀ σ w, AnalyticAt ℝ (fun B ↦ ((P.chainLandauConfig n m B σ w : GLN) : Mat)) 0) :
+theorem analyticAt_chainLevelLogField {n m j : ℕ} (hj : j ≤ n + 1) :
     AnalyticAt ℝ (P.chainLevelLogField n m j) 0 :=
-  analyticAt_configLog _ (P.analyticAt_chainLevelConfig_apply hj h1 hA)
-    (by rw [h1, P.chainLevelConfig_one hj])
+  analyticAt_configLog _ (P.analyticAt_chainLevelConfig_apply hj)
+    (by rw [P.chainLandauConfig_zero, P.chainLevelConfig_one hj])
 
 /-- **`M^j(U(B)) = e^{iΦ_j(B)}` near `B = 0`** (Supplement `S-prop:top-level` (d), the logarithm
 of `V = M^k(U(τ))`): for every step `n + 1`, on every torus of the chain and at every
@@ -264,8 +262,7 @@ theorem hasVertexSymbolsAlong_chainLevelConfigFamily {n j : ℕ} (hj : j ≤ n +
       filter_upwards [P.eventually_chainLevelConfig_eq_expField n m j hj] with B hB
       simp only [configFamily, bareMapFamily, hB])
     (Eventually.of_forall fun m _ ↦ hS₂ m)
-    (Eventually.of_forall fun m ↦ (P.analyticAt_chainLevelLogField hj (P.chainLandauConfig_zero n m)
-      (P.analyticAt_chainLandauConfig n m)).contDiffAt)
+    (Eventually.of_forall fun m ↦ (P.analyticAt_chainLevelLogField hj).contDiffAt)
     (Eventually.of_forall fun m ↦ P.chainLevelLogField_zero hj)
 
 end ZeroCouplingSetting

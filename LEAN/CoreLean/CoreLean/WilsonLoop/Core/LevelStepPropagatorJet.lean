@@ -130,7 +130,7 @@ theorem contDiffAt_topRegularGaugeParameter {a : ℝ} (ha : a ≠ 0) :
     (P.analyticAt_unitGradientFamily m).contDiffAt
   rw [funext (P.topRegularGaugeParameter_eq_regPinv a)]
   exact (((hD.adjoint.clm_comp hD).add contDiffAt_const).clm_ringInverse
-    (P.isUnit_topLaplacian_zero (P.chainLandauConfig_zero n m) ha)).clm_comp hD.adjoint
+    (P.isUnit_topLaplacian_zero ha)).clm_comp hD.adjoint
 
 /-- **The bracket with `c(y) - J(U(x))` has a one-loop mixed jet** (Supplement
 `S-prop:current-terms`(d)): an insertion costs nothing. -/

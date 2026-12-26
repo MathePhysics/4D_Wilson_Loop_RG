@@ -87,9 +87,9 @@ theorem eventually_polarisation_eq_windowCurrentBilinear (hsimple : G.IsSimple) 
             P.windowCurrentBilinear n m j hj q (0, P.windowCurrentLeg n m j hj q x)
               (0, P.windowCurrentLeg n m j hj q y) := by
   filter_upwards [eventually_polarisation_windowCurrentLogDet,
-    eventually_analyticAt_levelCurrentLogDet_windowConfig, eventually_analyticAt_chainLandauConfig,
+    eventually_analyticAt_levelCurrentLogDet_windowConfig,
     eventually_analyticAt_levelCurrent_windowConfig, eventually_coe_windowLevelCurrent]
-    with P hp hF hU hJ hcoe n m j hj q x y
+    with P hp hF hJ hcoe n m j hj q x y
   have he : polarisation (P.windowCurrentLogDet n m j hj q) =
       polarisation (fun B ↦ P.windowCurrentVertex n m j hj q B +
         P.windowCurrentLoop n m j hj q B) := by
@@ -99,7 +99,7 @@ theorem eventually_polarisation_eq_windowCurrentBilinear (hsimple : G.IsSimple) 
   let g := P.windowLevelCurrent n m j hj q
   have hg : ContDiffAt ℝ 2 g 0 :=
     ((C.orthogonalProjectionOnto.analyticAt _).comp (hJ n m j hj q)).contDiffAt
-  have hu : P.windowConfig n m q 0 = 1 := by simp [windowConfig]
+  have hu := P.windowConfig_zero n m q
   have hg0 : g 0 = 0 := by simp [g, windowLevelCurrent, hu]
   let H := fun O (p : P.WindowCurrentFields n m j hj q) ↦
     P.levelCurrentLogDet n m j hj (P.levelTranslationHom n m j) (planeWave q) O

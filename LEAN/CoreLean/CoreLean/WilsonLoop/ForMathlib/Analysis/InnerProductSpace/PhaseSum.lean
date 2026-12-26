@@ -24,8 +24,7 @@ size of the range of the operator.
 
 ## Main statements
 
-* `PiLp.norm_blockL_le`: the test of Schur; `PiLp.blockL_eq_kerApply`: the comparison with the
-  operator `kerApply` of a kernel.
+* `PiLp.norm_blockL_le`: the test of Schur.
 * `phaseTwist_phaseSum`: the change of the phases adds the functionals.
 * `hasFDerivAt_phaseSum`, `differentiable_phaseSum`, `fderiv_phaseSum_apply`: the derivative.
 * `norm_phaseSum_le`, `norm_fderiv_phaseSum_apply_le`: the two bounds.
@@ -52,11 +51,6 @@ def blockL (K : D' → D → V →L[ℂ] W) :
 theorem blockL_apply (K : D' → D → V →L[ℂ] W) (f : PiLp 2 fun _ : D ↦ V) (d' : D') :
     blockL K f d' = ∑ d, K d' d (f d) := by
   simp [blockL, _root_.sum_apply]
-
-/-- Between equal sets `blockL K` is the operator `kerApply K` with the kernel `K`. -/
-theorem blockL_eq_kerApply [FiniteDimensional ℂ V] (K : D → D → V →L[ℂ] V) :
-    ⇑(blockL K) = CoreLean.kerApply K :=
-  funext fun f ↦ PiLp.ext fun d ↦ blockL_apply K f d
 
 /-- **The test of Schur**: `‖K‖ ≤ √(AB)` if the norms of the entries sum to at most `A` over every
 row and to at most `B` over every column. -/

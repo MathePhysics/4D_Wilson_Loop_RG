@@ -167,21 +167,7 @@ theorem chainLogField_zero (n m : ℕ) : P.chainLogField n m 0 = 0 :=
 at `0`, where they are `1`, and the logarithm is analytic on the ball `‖W - 1‖ < 1`; the level `0`
 of `analyticAt_chainLevelLogField`. -/
 theorem analyticAt_chainLogField (n m : ℕ) : AnalyticAt ℝ (P.chainLogField n m) 0 :=
-  P.analyticAt_chainLevelLogField (Nat.zero_le _) (P.chainLandauConfig_zero n m)
-    (P.analyticAt_chainLandauConfig n m)
-
-/-- `analyticAt_chainLogField` in the regime.  It serves only the proof below the open statement
-`exists_hasTaylorCellSymbolsAlong_chainLevelLogField` and is to be removed with the hypotheses
-which it discharges there. -/
-theorem eventually_analyticAt_chainLogField [ConnectedSpace G.carrier] :
-    ∀ᶠ P in regime G L, ∀ n m : ℕ, AnalyticAt ℝ (P.chainLogField n m) 0 :=
-  .of_forall analyticAt_chainLogField
-
-/-- `chainLogField_zero` in the regime, kept for the same proof as
-`eventually_analyticAt_chainLogField` and to be removed with it. -/
-theorem eventually_chainLogField_zero [ConnectedSpace G.carrier] :
-    ∀ᶠ P in regime G L, ∀ n m : ℕ, P.chainLogField n m 0 = 0 :=
-  .of_forall chainLogField_zero
+  P.analyticAt_chainLevelLogField (Nat.zero_le _)
 
 /-- **`Φ(B)` is the logarithm of `U(B)` in the exponential chart** (Core `lem:logarithm`(ii);
 `LieSpace.logChart_eq_proj_smul_logM`): where `U(B)` has its values in `G`, in the ball
@@ -217,15 +203,6 @@ theorem eventually_nhds_towerConfig_chainLandauConfig_eq_expField (n m : ℕ) :
     ∀ᶠ B in 𝓝 0, P.towerConfig n m (P.chainLandauConfig n m B) =
       (expField G.lieInput_of_compactSpace 1 (P.chainLogField n m B)).toConfig :=
   P.eventually_chainLevelConfig_eq_expField n m 0 (Nat.zero_le _)
-
-/-- `eventually_nhds_towerConfig_chainLandauConfig_eq_expField` in the regime, on the tori of large
-side, kept for the same proof as `eventually_analyticAt_chainLogField` and to be removed with it. -/
-theorem eventually_towerConfig_chainLandauConfig_eq_expField [ConnectedSpace G.carrier] :
-    ∀ᶠ P in regime G L, ∀ n, ∀ᶠ m in atTop, ∀ᶠ B in 𝓝 0,
-      P.towerConfig n m (P.chainLandauConfig n m B) =
-        (expField G.lieInput_of_compactSpace 1 (P.chainLogField n m B)).toConfig :=
-  .of_forall fun P n ↦
-    .of_forall (P.eventually_nhds_towerConfig_chainLandauConfig_eq_expField n)
 
 /-! ### The translations -/
 

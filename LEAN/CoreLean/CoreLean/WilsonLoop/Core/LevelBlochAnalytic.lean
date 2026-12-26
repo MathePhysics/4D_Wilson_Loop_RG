@@ -68,15 +68,6 @@ theorem analyticAt_towerConfig_chainLandauConfig :
 
 end ZeroCouplingSetting
 
-/-- The value and the analyticity of `U(B)` at `0`, stated in the regime (Supplement
-`S-lem:top-taylor`). They hold for every setting:
-`ZeroCouplingSetting.chainLandauConfig_zero`, `ZeroCouplingSetting.analyticAt_chainLandauConfig`. -/
-theorem eventually_analyticAt_chainLandauConfig :
-    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-      P.chainLandauConfig n m 0 = 1 ∧
-        ∀ σ w, AnalyticAt ℝ (fun B ↦ ((P.chainLandauConfig n m B σ w : GLN) : Mat)) 0 :=
-  .of_forall fun P n m ↦ ⟨P.chainLandauConfig_zero n m, P.analyticAt_chainLandauConfig n m⟩
-
 /-- **The closed form of the functional of a level on a coset is real analytic at `U(B)`**
 (Supplement `S-prop:one-loop-window`, Step 1, with `S-eq:two-brackets`): in the regime, on every
 torus of the chain, along every continuous real linear family

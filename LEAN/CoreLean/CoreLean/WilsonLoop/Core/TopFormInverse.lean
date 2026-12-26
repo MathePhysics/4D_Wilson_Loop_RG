@@ -150,8 +150,7 @@ theorem exists_eventually_norm_blochFibre_ringInverse_levelSplitFormFamily_zero_
     exact hI
   have hk : 0 < min minimalFormLowerConst 17⁻¹ := lt_min minimalFormLowerConst_pos (by norm_num)
   refine ⟨C * ((min minimalFormLowerConst 17⁻¹)⁻¹ * (π ^ 2 / 4)), by positivity, ?_⟩
-  filter_upwards [eventually_mul_inner_hodge_le_inner_cosetLevelSplitForm,
-    eventually_analyticAt_chainLandauConfig] with P hP hA n
+  filter_upwards [eventually_mul_inner_hodge_le_inner_cosetLevelSplitForm] with P hP n
   filter_upwards [P.hasFibreSymbol_smul_levelHessian_add_chainLevelGaugeAction_comp_adjoint_one n
     (n + 1) le_rfl] with m hm q q' hq'
   have hd : 0 < momentumDist (torusMomentum q') := momentumDist_torusMomentum_pos_iff.mpr hq'
@@ -172,7 +171,7 @@ theorem exists_eventually_norm_blochFibre_ringInverse_levelSplitFormFamily_zero_
       (P.cosetLevelSplitForm n m (AddMonoidHom.id _) (planeWave q) 1 (n + 1))) := by
     rw [← RealForm.extendAlgHom_apply]
     exact (isUnit_cosetLevelSplitForm_one _ _ le_rfl).map _
-  rw [coe_ringInverse_configFamily, (hA n m).1, RealForm.extend_ringInverse,
+  rw [coe_ringInverse_configFamily, P.chainLandauConfig_zero, RealForm.extend_ringInverse,
     hT.blochFibre_ringInverse hU]
   refine (hI' n _ (min minimalFormLowerConst 17⁻¹ *
     ((scale n)⁻¹ ^ 2 * Del0 (torusMomentum q').ofLp))

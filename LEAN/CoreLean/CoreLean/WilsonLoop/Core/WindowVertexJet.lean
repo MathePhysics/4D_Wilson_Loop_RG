@@ -103,8 +103,7 @@ theorem exists_eventually_isOneLoopMixedJet_levelRegularStepGamma [ConnectedSpac
   have hC' := isOneLoopMixedJet_levelCurrentTermAt hj
     (H := fun m x ↦ P.levelG1MinimiserAt n m j hj (P.backgroundConfig n m x)) hC
   have hr' := (hr n).mono fun m hm ↦ hm j hj
-  exact isOneLoopMixedJet_levelRegularStepGamma hj (hB n j hj hD) hC' hG' hS'
-    (P.analyticAt_chainLandauConfig n) hr'
+  exact isOneLoopMixedJet_levelRegularStepGamma hj (hB n j hj hD) hC' hG' hS' hr'
 
 /-- The family of the vertex of the window is the operator of the step of the last level. -/
 theorem isWindowVertexJet_iff (P : ZeroCouplingSetting G L) (j : ℕ) (M : ℝ) :

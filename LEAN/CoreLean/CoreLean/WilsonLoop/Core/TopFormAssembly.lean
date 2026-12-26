@@ -154,8 +154,6 @@ theorem contDiffAt_levelTransverseTermFamily {j : ℕ}
 the four terms in the units of the top lattice, the constant of the form in the units of the chain
 is `L^{-2(n+1)} (C₁ + C₂ + C₃ + C₄)`. -/
 theorem hasTopFibreVertexBoundsAlong_levelSplitFormFamily_of_terms
-    (h1 : ∀ m, P.chainLandauConfig n m 0 = 1)
-    (hU : ∀ m, Config.AnalyticFamilyAt (P.chainLandauConfig n m) 0)
     {C₁ C₂ C₃ C₄ : ℝ}
     (hexp : HasTopFibreVertexBoundsAlong atTop (chartB P n) (formB P n)
       (fun m q B ↦ P.levelSplitFormFamily n m q (n + 1) B -
@@ -176,6 +174,8 @@ theorem hasTopFibreVertexBoundsAlong_levelSplitFormFamily_of_terms
       (fun m q ↦ P.levelSplitFormFamily n m q (n + 1))
         ((((L : ℝ) ^ (n + 1)) ^ 2)⁻¹ * (C₁ + C₂ + C₃ + C₄)) := by
   have ha : (0 : ℝ) < ((L : ℝ) ^ (n + 1)) ^ 2 := pow_pos (P.L_pow_pos _) 2
+  have hU := P.analyticAt_chainLandauConfig n
+  have h1 := P.chainLandauConfig_zero n
   have d₁ (m q) : ContDiffAt ℝ 2 (P.levelTransverseTermFamily n m q (n + 1)
       (P.levelAnalyticTerm n m · (n + 1))) 0 :=
     contDiffAt_levelTransverseTermFamily (analyticAt_levelAnalyticTerm_apply (hU m) (h1 m) le_rfl)
@@ -259,14 +259,13 @@ theorem eventually_hasTopFibreVertexBoundsAlong_levelSplitFormFamily_of_terms
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∃ C : ℝ, ∀ n : ℕ,
       HasTopFibreVertexBoundsAlong atTop (chartB P n) (formB P n)
         (fun m q ↦ P.levelSplitFormFamily n m q (n + 1)) ((((L : ℝ) ^ (n + 1)) ^ 2)⁻¹ * C) := by
-  filter_upwards [hexp, h₁, h₂, h₃, h₄, eventually_analyticAt_chainLandauConfig]
-    with P hexp h₁ h₂ h₃ h₄ hU
+  filter_upwards [hexp, h₁, h₂, h₃, h₄] with P hexp h₁ h₂ h₃ h₄
   obtain ⟨C₁, h₁⟩ := h₁
   obtain ⟨C₂, h₂⟩ := h₂
   obtain ⟨C₃, h₃⟩ := h₃
   obtain ⟨C₄, h₄⟩ := h₄
   exact ⟨C₁ + C₂ + C₃ + C₄, fun n ↦ hasTopFibreVertexBoundsAlong_levelSplitFormFamily_of_terms
-    (fun m ↦ (hU n m).1) (fun m ↦ (hU n m).2) (hexp n) (h₁ n) (h₂ n) (h₃ n) (h₄ n)⟩
+    (hexp n) (h₁ n) (h₂ n) (h₃ n) (h₄ n)⟩
 
 end Assembly
 

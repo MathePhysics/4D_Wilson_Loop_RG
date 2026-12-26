@@ -156,10 +156,9 @@ theorem eventually_isUnit_windowStepGamma_zero :
     ∀ᶠ P in regime G L, ∀ n m j : ℕ, ∀ (hj : j ≤ n)
       (q : Site ((P.chainScales n m).cellNum (n + 1))),
         IsUnit (P.windowStepGamma n m j hj q 0) := by
-  filter_upwards [eventually_analyticAt_chainLandauConfig,
-    eventually_stepGamma_zero_levelUnitData_one, eventually_isRealRegime_levelUnitData_one]
-    with P hU hΓ hR n m j hj q
-  have hu : P.windowConfig n m q 0 = 1 := by simp [windowConfig]
+  filter_upwards [eventually_stepGamma_zero_levelUnitData_one,
+    eventually_isRealRegime_levelUnitData_one] with P hΓ hR n m j hj q
+  have hu := P.windowConfig_zero n m q
   change IsUnit (P.levelStepGamma n m j hj (P.windowConfig n m q 0) 0)
   rw [hu, levelStepGamma_zero, hΓ n m j hj]
   exact UnitFormData.isUnit_starGamma (hR n m j hj).posDef

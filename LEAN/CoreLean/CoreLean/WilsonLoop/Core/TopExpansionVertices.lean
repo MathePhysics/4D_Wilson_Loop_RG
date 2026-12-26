@@ -260,18 +260,14 @@ section Remainder
 
 variable {j : ℕ} (q : Site ((P.chainScales n m).cellNum (n + 1)))
 
-variable (hV : Config.AnalyticFamilyAt (P.chainLandauConfig n m) 0)
-  (h1 : P.chainLandauConfig n m 0 = 1)
-include hV h1
-
-private theorem contDiffAt_blockFormInverse
-    (hG : ∀ᶠ B in 𝓝 0, LatticeKappa.IsGField G (P.chainLandauConfig n m B)) (hj : j ≤ n + 1) :
+private theorem contDiffAt_blockFormInverse (hj : j ≤ n + 1) :
     ContDiffAt ℝ 2 (fun B ↦ clm ((P.cosetLevelLandauOperator n m (AddMonoidHom.id _) (planeWave q)
       (P.chainLandauConfig n m B) j).blockFormInverse
         (seqComp (P.chainLevelStep n m (P.chainLandauConfig n m B)) j) - 1)) 0 :=
   (analyticAt_toContinuousLinearMap_iff.2 fun f ↦
-    (analyticAt_blockFormInverse_cosetLevelLandauOperator_apply _ _ hV h1 hG hj f).sub
-      analyticAt_const).contDiffAt
+    (analyticAt_blockFormInverse_cosetLevelLandauOperator_apply _ _
+      (P.analyticAt_chainLandauConfig n m) (P.chainLandauConfig_zero n m)
+      (P.eventually_isGField_chainLandauConfig n m) hj f).sub analyticAt_const).contDiffAt
 
 omit [ConnectedSpace G.carrier] in
 private theorem contDiffAt_terms (hj : j ≤ n + 1) :
@@ -280,8 +276,10 @@ private theorem contDiffAt_terms (hj : j ≤ n + 1) :
       P.cosetLevelQuadraticTerm n m (AddMonoidHom.id _) (planeWave q)
         (P.chainLandauConfig n m B) j +
       P.cosetLevelMixedTerm n m (AddMonoidHom.id _) (planeWave q)
-        (P.chainLandauConfig n m B) j)) 0 :=
-  (analyticAt_toContinuousLinearMap_iff.2 fun f ↦
+        (P.chainLandauConfig n m B) j)) 0 := by
+  have hV := P.analyticAt_chainLandauConfig n m
+  have h1 := P.chainLandauConfig_zero n m
+  exact (analyticAt_toContinuousLinearMap_iff.2 fun f ↦
     (((analyticAt_levelAnalyticTerm_apply hV h1 hj f).add
       (analyticAt_cosetLevelCurrentTerm_apply _ _ hV f)).add
         (analyticAt_cosetLevelQuadraticTerm_apply _ _ hV hj f)).add
@@ -296,19 +294,21 @@ private theorem fderiv_levelSplitFormFamily_sub_terms
       IsRegularStep G (Average.InBall P.r) (P.chainScales n m).blockRadius i
         (Mpow (P.chainScales n m).blockRadius (P.chainScales n m).mT (P.chainScales n m).k
           (Average.InBall P.r) Average.logU
-          (P.towerConfig n m (P.chainLandauConfig n m B)) i))
-    (hG : ∀ᶠ B in 𝓝 0, LatticeKappa.IsGField G (P.chainLandauConfig n m B)) (hj : j ≤ n + 1) :
+          (P.towerConfig n m (P.chainLandauConfig n m B)) i)) (hj : j ≤ n + 1) :
     letI E := fun B ↦ P.levelSplitFormFamily n m q j B -
       (((L : ℝ) ^ j) ^ 2)⁻¹ • P.levelTransverseTermsFamily n m q j B
     letI D := P.levelTransverseTermFamily n m q j
       (formDefect P n m (AddMonoidHom.id _) (planeWave q) j)
     fderiv ℝ E 0 = fderiv ℝ D 0 ∧ fderiv ℝ (fderiv ℝ E) 0 = fderiv ℝ (fderiv ℝ D) 0 := by
+  have hV := P.analyticAt_chainLandauConfig n m
+  have h1 := P.chainLandauConfig_zero n m
+  have hG := P.eventually_isGField_chainLandauConfig n m
   refine fderiv_and_fderiv_fderiv_eq_of_eq_add_compression
     (p := 1 - P.cosetLevelRangeProj n m (AddMonoidHom.id _) (planeWave q) 1 j)
     (p' := P.cosetLevelRangeProj n m (AddMonoidHom.id _) (planeWave q) 1 j)
     (r := (((L : ℝ) ^ j) ^ 2)⁻¹) (fun B z ↦ ?_)
     (contDiffAt_levelTransverseTermFamily (analyticAt_formDefect_apply hV h1 hG hj))
-    (contDiffAt_blockFormInverse q hV h1 hG hj) (contDiffAt_terms q hV h1 hj)
+    (contDiffAt_blockFormInverse q hj) (contDiffAt_terms q hj)
     (fderiv_blockFormInverse_cosetLevelLandauOperator _ _ hV h1 hreg hG hj)
     (fderiv_fderiv_blockFormInverse_cosetLevelLandauOperator _ _ hV h1 hreg hG hj)
   rw [levelTransverseTermsFamily_eq]
@@ -321,17 +321,15 @@ end Remainder
 
 /-- **The expansion of the form of the top level** (Supplement `S-eq:top-expansion`) for one setting
 and one level: on the tested fibres the vertices of first and second order of `P_T Δ̃_{n+1} P_T` are
-`L^{-2(n+1)}` times those of the sum of the four terms.  The hypotheses on the configurations `U(B)`
-in the Landau gauge are, for `B` near `0`,
+`L^{-2(n+1)}` times those of the sum of the four terms.  The configurations `U(B)` in the Landau
+gauge are analytic at `B = 0`, where `U(0) = 1`, with values in `G` near `0`
+(`analyticAt_chainLandauConfig`, `chainLandauConfig_zero`, `eventually_isGField_chainLandauConfig`).
+The hypotheses on them are, for `B` near `0`,
 
-* `h1`, `hV`, `hG`, `hreg`: `U(0) = 1`, `U(B)` is analytic with values in `G`, and its averages
-  below the top level are regular at their steps;
+* `hreg`: the averages of `U(B)` below the top level are regular at their steps;
 * `hinv`, `hset`: at the fields averaged over the translations `T_p` of a label, `U(B)` is fixed by
   `T_p`, and its blocks `𝒪 ≠ ℤp` are settings `S-eq:linear-setting`. -/
 theorem hasTopFibreVertexBoundsAlong_levelSplitFormFamily_sub_terms
-    (h1 : ∀ m, P.chainLandauConfig n m 0 = 1)
-    (hV : ∀ m, Config.AnalyticFamilyAt (P.chainLandauConfig n m) 0)
-    (hG : ∀ m, ∀ᶠ B in 𝓝 0, LatticeKappa.IsGField G (P.chainLandauConfig n m B))
     (hreg : ∀ m, ∀ᶠ B in 𝓝 0, ∀ i < n + 1,
       IsRegularStep G (Average.InBall P.r) (P.chainScales n m).blockRadius i
         (Mpow (P.chainScales n m).blockRadius (P.chainScales n m).mT (P.chainScales n m).k
@@ -349,6 +347,9 @@ theorem hasTopFibreVertexBoundsAlong_levelSplitFormFamily_sub_terms
       (fun m ↦ cellForm (Fin 4 × Site (P.levelSize n m (n + 1))))
       (fun m q B ↦ P.levelSplitFormFamily n m q (n + 1) B -
         (((L : ℝ) ^ (n + 1)) ^ 2)⁻¹ • P.levelTransverseTermsFamily n m q (n + 1) B) 0 := by
+  have hV := P.analyticAt_chainLandauConfig n
+  have h1 := P.chainLandauConfig_zero n
+  have hG := P.eventually_isGField_chainLandauConfig n
   have dD (m q) : ContDiffAt ℝ 2 (P.levelTransverseTermFamily n m q (n + 1)
       (formDefect P n m (AddMonoidHom.id _) (planeWave q) (n + 1))) 0 :=
     contDiffAt_levelTransverseTermFamily (analyticAt_formDefect_apply (hV m) (h1 m) (hG m) le_rfl)
@@ -364,7 +365,7 @@ theorem hasTopFibreVertexBoundsAlong_levelSplitFormFamily_sub_terms
             (θ := AddMonoidHom.id _) (ψ₀ := planeWave q) (hV m) (h1 m) (hG m) le_rfl (hreg m))]
           with B hU hs h
         exact h hU hs
-  have h (m q) := fderiv_levelSplitFormFamily_sub_terms q (hV m) (h1 m) (hreg m) (hG m) le_rfl
+  have h (m q) := fderiv_levelSplitFormFamily_sub_terms q (hreg m) le_rfl
   exact hD.congr_fderiv (fun m q ↦ (h m q).1) fun m q ↦ (h m q).2
 
 end ZeroCouplingSetting

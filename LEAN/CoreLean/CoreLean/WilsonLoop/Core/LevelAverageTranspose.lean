@@ -127,8 +127,6 @@ the part `T` of `u` linear in the current only. -/
 theorem hasBoundedMixedPart_adjoint_chainLevelStep {n i : ℕ} (hi : i ≤ n) {C : ℝ}
     (hP : IsBoundedFieldMap atTop (fun m ↦ P.towerBondChart n m i (hi.trans n.le_succ)) 𝔤ᵣ 𝔤ᵣ
       (fun m ↦ (L : ℝ) ^ (n + 1 - i) • fderiv ℝ (P.chainLevelLogField n m i) 0) C)
-    (hid : ∀ᶠ m in atTop, ∀ᶠ B in 𝓝 0, P.chainLevelConfig n m (P.chainLandauConfig n m B) i =
-      (expField h𝔤 1 (P.chainLevelLogField n m i B)).toConfig)
     {u : ∀ m, (Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) → LieSpace h𝔤) ×
       (Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) → LieSpace h𝔤) →
         Fin 4 × Site (P.levelSize n m (i + 1)) → LieSpace h𝔤}
@@ -147,7 +145,6 @@ theorem hasBoundedMixedPart_adjoint_chainLevelStep {n i : ℕ} (hi : i ≤ n) {C
   have hi' := hi.trans n.le_succ
   have := P.neZero_pow (n + 1 - i)
   have := P.neZero_pow (n + 1 - (i + 1))
-  have h1 (m) := P.chainLandauConfig_zero n m
   -- the step at `1`
   have h0 := hu.comp_adjoint_left (e₂ := 𝔤ᵣ) (R := fun m ↦ P.chainLevelStep n m 1 i)
     (fun m ↦ P.isIntertwiningMap_chainLevelStep_one (.id _) hi)
@@ -162,8 +159,7 @@ theorem hasBoundedMixedPart_adjoint_chainLevelStep {n i : ℕ} (hi : i ≤ n) {C
       ContDiffAt ℝ 2 (P.chainLevelLogField n m i) 0 ∧
         fderiv ℝ (P.chainLevelLogField n m i) 0 = fderiv ℝ (P.chainLevelLogField n m i) 0 :=
     .of_forall fun m ↦ ⟨P.chainLevelLogField_zero hi',
-      (P.analyticAt_chainLevelLogField hi' (h1 m)
-        (P.analyticAt_chainLandauConfig n m)).contDiffAt, rfl⟩
+      (P.analyticAt_chainLevelLogField hi').contDiffAt, rfl⟩
   have h2 := P.hasBoundedMixedPart_sum_adjoint_levelSlotReading hi (ν := Prod.fst)
     (w := fun s : Fin 4 × Site (4 * ((L - 1) / 2) + 2) ↦ stepBoxOffset ((L - 1) / 2) s.2)
     (R := 2 * L) (fun s μ ↦ P.abs_stepBoxOffset_le s.2 μ) (Γ := stepSlotCoeff G ((L - 1) / 2))
@@ -175,8 +171,9 @@ theorem hasBoundedMixedPart_adjoint_chainLevelStep {n i : ℕ} (hi : i ≤ n) {C
     refine h3.mono (le_of_eq ?_)
     rw [abs_of_nonneg (by positivity), abs_of_nonneg (by positivity), stepTransposeConst]
     field_simp
-  · filter_upwards [hid] with m hm
-    filter_upwards [(continuous_fst.tendsto' _ _ rfl).eventually hm] with p hp
+  · refine .of_forall fun m ↦ ?_
+    filter_upwards [(continuous_fst.tendsto' _ _ rfl).eventually
+      (P.eventually_chainLevelConfig_eq_expField n m i hi')] with p hp
     refine congrArg _ ?_
     have h4 : P.chainLevelStepAt n m i 1 = P.chainLevelStep n m 1 i := by
       rw [chainLevelStep_eq_chainLevelStepAt, P.chainLevelConfig_one hi']
@@ -190,9 +187,6 @@ bound of the mixed part increases by at most `|r|` times a constant, uniformly i
 theorem hasBoundedMixedPart_adjoint_seqCompFrom {n j : ℕ} (hj : j ≤ n + 1) {C : ℝ}
     (hP : ∀ i (hi : i ≤ n + 1), IsBoundedFieldMap atTop (fun m ↦ P.towerBondChart n m i hi) 𝔤ᵣ 𝔤ᵣ
       (fun m ↦ (L : ℝ) ^ (n + 1 - i) • fderiv ℝ (P.chainLevelLogField n m i) 0) C)
-    (hid : ∀ i ≤ n + 1, ∀ᶠ m in atTop, ∀ᶠ B in 𝓝 0,
-      P.chainLevelConfig n m (P.chainLandauConfig n m B) i =
-        (expField h𝔤 1 (P.chainLevelLogField n m i B)).toConfig)
     {u : ∀ m, (Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) → LieSpace h𝔤) ×
       (Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) → LieSpace h𝔤) →
         Fin 4 × Site (P.levelSize n m j) → LieSpace h𝔤} {r M₀ : ℝ}
@@ -223,8 +217,8 @@ theorem hasBoundedMixedPart_adjoint_seqCompFrom {n j : ℕ} (hj : j ≤ n + 1) {
     simpa [fieldMapL2] using hu
   | succ d ih =>
     have h1 := ih (i := i + 1) (by omega) (by omega)
-    have h2 := P.hasBoundedMixedPart_adjoint_chainLevelStep (by omega) (hP i (by omega))
-      (hid i (by omega)) h1 ((P.isBoundedFieldMap_levelCurrentField n _).const_smul r)
+    have h2 := P.hasBoundedMixedPart_adjoint_chainLevelStep (by omega) (hP i (by omega)) h1
+      ((P.isBoundedFieldMap_levelCurrentField n _).const_smul r)
     convert h2 using 1
     · funext m p
       rw [seqCompFrom_eq_comp _ (show i + 1 ≤ j by omega), LinearMap.adjoint_comp,

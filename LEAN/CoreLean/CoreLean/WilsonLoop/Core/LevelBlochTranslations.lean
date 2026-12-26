@@ -412,6 +412,12 @@ abbrev windowConfig (n m : ℕ) (q : Site ((P.chainScales n m).cellNum (n + 1)))
     Config N (P.chainScales n m).size :=
   P.chainLandauConfig n m (planeWaveAverage _ q B)
 
+/-- **`U(0) = 1` on the fields of the cosets** (`chainLandauConfig_zero`). -/
+@[simp]
+theorem windowConfig_zero (n m : ℕ) (q : Site ((P.chainScales n m).cellNum (n + 1))) :
+    P.windowConfig n m q 0 = 1 := by
+  rw [windowConfig, map_zero, chainLandauConfig_zero]
+
 end ZeroCouplingSetting
 
 /-! ### The operators of the levels at `U(B)` commute with `T_p` -/

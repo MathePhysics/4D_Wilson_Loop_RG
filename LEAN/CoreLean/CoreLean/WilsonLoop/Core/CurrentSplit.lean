@@ -517,7 +517,7 @@ theorem eventually_polarisation_windowCurrentLogDet [ConnectedSpace G.carrier] :
   filter_upwards [eventually_analyticAt_levelCurrentLogDet_windowConfig,
     eventually_analyticAt_levelCurrent_windowConfig, eventually_coe_windowLevelCurrent]
     with P hF hJ hcoe n m j hj q
-  have hU0 : P.windowConfig n m q 0 = 1 := by simp [windowConfig]
+  have hU0 := P.windowConfig_zero n m q
   -- `B ↦ J(U(B))` as an invariant current: of class `C²` at `0`, where it vanishes
   set C := P.invariantLevelCurrents n m j hj q
   set g := P.windowLevelCurrent n m j hj q with hg_def

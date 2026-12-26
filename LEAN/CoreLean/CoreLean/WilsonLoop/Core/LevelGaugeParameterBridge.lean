@@ -9,7 +9,7 @@ public import CoreLean.WilsonLoop.Core.LevelLandauInvertible
 
 At the trivial configuration the gauge parameter `λ_A = G' R D^* A` of the pair of a level is, on
 the `𝔤`-valued forms, `a₀` times the one in the units of the fine lattice
-(`levelGaugeParameterOne`).  So `Δ'_π(1, c)` of the pair is `a₀` times
+(`levelLandauGaugeParameterOne`).  So `Δ'_π(1, c)` of the pair is `a₀` times
 `levelDeltaPiOne`.
 
 ## Main statements
@@ -37,13 +37,13 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {L : �
 local notation "h𝔤" => G.lieInput_of_compactSpace
 
 /-- **`λ_A = G' R D^* A` of the pair of a level at the trivial configuration** (Core
-`def:landau-operators`(i)) is `a₀` times `levelGaugeParameterOne` on the `𝔤`-valued forms. -/
+`def:landau-operators`(i)) is `a₀` times `levelLandauGaugeParameterOne` on the `𝔤`-valued forms. -/
 theorem lamL_levelUnitData_one_valForm1L2 (hj : j ≤ n)
     (A : LieSpace.L2 G.lieInput_of_compactSpace (Fin 4 × Site (P.levelSize n m 0))) :
     lamL (P.levelSeq n m j hj) h𝔤 (P.levelUnitData n m j hj 1).pair
         (LieSpace.valForm1L2 h𝔤 _ A) =
       aC (P.levelSeq n m j hj) •
-        LieSpace.valL2 h𝔤 _ (P.levelGaugeParameterOne n m j A) := by
+        LieSpace.valL2 h𝔤 _ (P.levelLandauGaugeParameterOne n m j A) := by
   have ha := (a0_pos (P.levelSeq n m j hj)).ne'
   have hU : LatticeKappa.IsGField G (1 : Config N (SequenceAverages.N0 (P.levelSeq n m j hj))) :=
     fun _ _ ↦ one_mem _
@@ -74,11 +74,12 @@ theorem lamL_levelUnitData_one_valForm1L2 (hj : j ≤ n)
   rw [hG, P.compressL2_Rs_levelSeq_one n m j hj]
   refine (congrArg (LieSpace.valL2 h𝔤 _) ?_).trans
     (map_smul (LieSpace.valL2 h𝔤 (Site (P.levelSize n m 0))) (a0 (P.levelSeq n m j hj))
-      (P.levelGaugeParameterOne n m j A))
+      (P.levelLandauGaugeParameterOne n m j A))
   change a0 (P.levelSeq n m j hj) ^ 2 • Ring.inverse (P.levelDeltaPOne n m j)
     (P.levelROne n m j ((a0 (P.levelSeq n m j hj))⁻¹ • (covariantDerivative h𝔤 1
       (1 : Config N (P.levelSize n m 0))).adjoint A)) = _
-  rw [map_smul, map_smul, smul_smul, pow_two, mul_assoc, mul_inv_cancel₀ ha, mul_one]
+  rw [map_smul, map_smul, smul_smul, pow_two, mul_assoc, mul_inv_cancel₀ ha, mul_one,
+    P.covariantDerivative_one_eq_chainLevelGaugeAction, levelLandauGaugeParameterOne_eq]
   rfl
 
 /-- **`Δ'_π(1, c)` of the pair of a level** (Core `def:landau-operators`(i), Supplement
@@ -94,6 +95,6 @@ theorem piF1_deltaPiAt_levelUnitData_one (hj : j ≤ n)
   rw [levelUnitData_one_pair] at hΛ ⊢
   exact PairConcrete.Data.piF1_deltaPiAt_valForm1L2 (S := P.levelSeq n m j hj)
     (d := pairData (P.levelSeq n m j hj) P.r 1 0 1)
-    (Λ := P.levelGaugeParameterOne n m j) h𝔤 rfl (fun _ _ ↦ one_mem _) hΛ c A
+    (Λ := P.levelLandauGaugeParameterOne n m j) h𝔤 rfl (fun _ _ ↦ one_mem _) hΛ c A
 
 end CoreLean.WilsonLoop.ZeroCouplingSetting

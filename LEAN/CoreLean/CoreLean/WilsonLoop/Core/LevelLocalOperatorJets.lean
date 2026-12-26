@@ -114,16 +114,16 @@ structure HasLocalLevelMaps (m : ℕ) (hj : j ≤ n) (U : Config N (P.chainScale
 theorem eventually_hasLocalLevelMaps_chainLandauConfig [ConnectedSpace G.carrier] :
     ∀ᶠ P in regime G L, ∀ n j (hj : j ≤ n), ∀ᶠ m in atTop, ∀ᶠ B in 𝓝 0,
       P.HasLocalLevelMaps m hj (P.chainLandauConfig n m B) := by
-  filter_upwards [eventually_analyticAt_chainLandauConfig] with P han n j hj
+  refine .of_forall fun P n j hj ↦ ?_
   have hj' := hj.trans n.le_succ
   refine .of_forall fun m ↦ ?_
   have hm := P.eventually_chainLevelConfig_eq_expField n m j hj'
-  have h1 := (han n m).1
+  have h1 := P.chainLandauConfig_zero n m
   have hV (σ w) : ContinuousAt (fun B ↦ (((P.chainLevelConfig n m (P.chainLandauConfig n m B)
       j).cast (P.levelSize_eq_L_mul_cellNum n m j hj) σ w : (Matrix (Fin N) (Fin N) ℂ)ˣ) :
         Matrix (Fin N) (Fin N) ℂ)) 0 := by
     simp only [Config.cast_apply_eq]
-    exact (P.analyticAt_chainLevelConfig_apply hj' h1 (han n m).2 σ _).continuousAt
+    exact (P.analyticAt_chainLevelConfig_apply hj' σ _).continuousAt
   have hV1 : (P.chainLevelConfig n m (P.chainLandauConfig n m 0) j).cast
       (P.levelSize_eq_L_mul_cellNum n m j hj) = 1 := by
     rw [h1, P.chainLevelConfig_one hj', Config.cast_one]

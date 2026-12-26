@@ -12,7 +12,8 @@ those of the operators of a setting of the Landau operators, at every momentum.
 
 ## Main definitions
 
-* `CoreLean.WilsonLoop.ZeroCouplingSetting.levelLandauGaugeParameterOne`: the operator `λ`.
+* `CoreLean.WilsonLoop.ZeroCouplingSetting.levelLandauGaugeParameterOne`: the operator `λ`, the
+  gauge parameter `landauGaugeParameter` of the level at `U = 1`.
 * `CoreLean.WilsonLoop.ZeroCouplingSetting.levelLandauGaugeParameterSymbol`: the symbol of `λ`.
 
 ## Main statements
@@ -46,13 +47,20 @@ local notation "cellForm " D:max =>
   RealForm.piLp (fun _ : D ↦ LieSpace.realForm G.lieInput_of_compactSpace) 2
 
 /-- **The gauge parameter `λ = G' R Dᵀ` of the Landau gauge** of the level `j` at `U = 1` (Core
-`def:landau-operators`(i)), in the units of the fine lattice (`levelDeltaPOne`, `levelROne`).  It is
-not the gauge parameter `φ = (Dᵀ D)⁻¹ Dᵀ` of Supplement `S-lem:gauge-parameter`. -/
+`def:landau-operators`(i); `landauGaugeParameter`), in the units of the fine lattice, with the
+constraint coefficient `𝖺_j L^{-2j}`.  It is not the gauge parameter `φ = (Dᵀ D)⁻¹ Dᵀ` of
+Supplement `S-lem:gauge-parameter`. -/
 def levelLandauGaugeParameterOne (n m j : ℕ) :
     LieSpace.L2 G.lieInput_of_compactSpace (Fin 4 × Site (P.levelSize n m 0)) →ₗ[ℝ]
       LieSpace.L2 G.lieInput_of_compactSpace (Site (P.levelSize n m 0)) :=
-  Ring.inverse (P.levelDeltaPOne n m j) ∘ₗ P.levelROne n m j ∘ₗ
-    (P.chainLevelGaugeAction n m 1 0).adjoint
+  landauGaugeParameter (P.chainLevelGaugeAction n m 1 0)
+    (seqComp (P.chainLevelGaugeAverage n m 1) j) (aseq 1 L j / (L : ℝ) ^ (2 * j))
+
+/-- `λ = G' R Dᵀ` with `G' = Δ'_𝖺(1)⁻¹` (`levelDeltaPOne`) and `R(1)` (`levelROne`). -/
+theorem levelLandauGaugeParameterOne_eq (n m j : ℕ) :
+    P.levelLandauGaugeParameterOne n m j = Ring.inverse (P.levelDeltaPOne n m j) ∘ₗ
+      P.levelROne n m j ∘ₗ (P.chainLevelGaugeAction n m 1 0).adjoint :=
+  rfl
 
 /-- **The symbol of the gauge parameter `λ = G' R Dᵀ` of the Landau gauge** of the level `j` at
 `U = 1` (Core `def:landau-operators`(i)), in the units of the fine lattice.  It is not that of the
@@ -126,7 +134,8 @@ theorem hasFibreSymbol_levelLandauGaugeParameterOne :
     ((hRi.and hDai).mono fun _ h ↦ h.1.comp h.2)
   refine h.mono fun m hm q ↦ ?_
   beta_reduce
-  rw [levelLandauGaugeParameterOne, RealForm.extendHom_comp _ (cellForm (Site (P.levelSize n m 0))),
+  rw [levelLandauGaugeParameterOne_eq,
+    RealForm.extendHom_comp _ (cellForm (Site (P.levelSize n m 0))),
     RealForm.extendHom_comp _ (cellForm (Site (P.levelSize n m 0))), RealForm.extendHom_self,
     RealForm.extendHom_self, RealForm.extend_ringInverse, levelROne,
     RealForm.extend_landauProjection (cellForm (Fin 4 × Site (P.levelSize n m 0))) _

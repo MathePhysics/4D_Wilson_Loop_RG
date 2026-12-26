@@ -73,18 +73,15 @@ theorem adjoint_topRegulariser (a : ℝ) :
 
 section Zero
 
-variable (h1 : P.chainLandauConfig n m 0 = 1)
-include h1
-
 theorem unitGradientFamily_zero_eq_covariantDerivative (j : ℕ) :
     P.unitGradientFamily n m j 0 = (L : ℝ) ^ j • LinearMap.toContinuousLinearMap
       (covariantDerivative h𝔤 1 (1 : Config N (P.levelSize n m 0))) := by
-  rw [P.unitGradientFamily_zero _ h1, unitGradientOne,
+  rw [P.unitGradientFamily_zero, unitGradientOne,
     covariantDerivative_one_eq_chainLevelGaugeAction]
 
 theorem unitGradientFamily_zero_comp_topRegulariser (a : ℝ) (j : ℕ) :
     P.unitGradientFamily n m j 0 ∘L P.topRegulariser n m a = 0 := by
-  rw [P.unitGradientFamily_zero_eq_covariantDerivative h1]
+  rw [P.unitGradientFamily_zero_eq_covariantDerivative]
   ext1 f
   simp only [topRegulariser, map_smul, smul_comp, comp_smul, coe_comp, smul_apply,
     Function.comp_apply, LinearMap.coe_toContinuousLinearMap']
@@ -97,7 +94,7 @@ theorem isUnit_topLaplacian_zero {a : ℝ} (ha : a ≠ 0) :
   have h : adjoint (P.unitGradientFamily n m (n + 1) 0) ∘L P.unitGradientFamily n m (n + 1) 0 +
       P.topRegulariser n m a = ((L : ℝ) ^ (n + 1)) ^ 2 • LinearMap.toContinuousLinearMap
         (regularLaplacian h𝔤 a (1 : Config N (P.levelSize n m 0))) := by
-    rw [P.unitGradientFamily_zero_eq_covariantDerivative h1, map_smulₛₗ,
+    rw [P.unitGradientFamily_zero_eq_covariantDerivative, map_smulₛₗ,
       ← LinearMap.adjoint_toContinuousLinearMap, smul_comp, comp_smul, smul_smul,
       topRegulariser, regularLaplacian, map_add, smul_add, sq]
     rfl
@@ -113,17 +110,17 @@ theorem regKerInverse_topRegulariser_mem {a : ℝ} (ha : a ≠ 0)
     ∃ X, regKerInverse (P.topRegulariser n m a) (P.unitGradientFamily n m (n + 1) 0) f =
       LieSpace.constL2 h𝔤 (Site (P.levelSize n m 0)) X := by
   have h := congr($(comp_regKerInverse (P.adjoint_topRegulariser a)
-    (P.unitGradientFamily_zero_comp_topRegulariser h1 a _) (P.isUnit_topLaplacian_zero h1 ha)) f)
+    (P.unitGradientFamily_zero_comp_topRegulariser a _) (P.isUnit_topLaplacian_zero ha)) f)
   rw [coe_comp, Function.comp_apply, zero_apply] at h
   generalize regKerInverse (P.topRegulariser n m a) (P.unitGradientFamily n m (n + 1) 0) f = x at h
-  rw [P.unitGradientFamily_zero_eq_covariantDerivative h1] at h
+  rw [P.unitGradientFamily_zero_eq_covariantDerivative] at h
   exact exists_eq_constL2_of_covariantDerivative_one_eq_zero h𝔤
     ((smul_eq_zero.1 h).resolve_left (P.L_pow_pos _).ne')
 
 theorem pinv_unitGradientFamily_zero (j : ℕ) :
     (P.unitGradientFamily n m j 0).pinv = ((L : ℝ) ^ j)⁻¹ • LinearMap.toContinuousLinearMap
       (gaugeParameter h𝔤 (1 : Config N (P.levelSize n m 0))) := by
-  rw [P.unitGradientFamily_zero_eq_covariantDerivative h1, pinv_smul]
+  rw [P.unitGradientFamily_zero_eq_covariantDerivative, pinv_smul]
   exact congrArg _ (ContinuousLinearMap.coe_injective (coe_pinv _))
 
 theorem unitGradientFamily_zero_comp_pinv (j : ℕ) :
@@ -131,7 +128,7 @@ theorem unitGradientFamily_zero_comp_pinv (j : ℕ) :
       LinearMap.toContinuousLinearMap
         (covariantDerivative h𝔤 1 (1 : Config N (P.levelSize n m 0)) ∘ₗ
           gaugeParameter h𝔤 (1 : Config N (P.levelSize n m 0))) := by
-  rw [P.pinv_unitGradientFamily_zero h1, P.unitGradientFamily_zero_eq_covariantDerivative h1,
+  rw [P.pinv_unitGradientFamily_zero, P.unitGradientFamily_zero_eq_covariantDerivative,
     smul_comp, comp_smul, smul_smul, mul_inv_cancel₀ (P.L_pow_pos _).ne', one_smul]
   rfl
 
@@ -140,7 +137,7 @@ end Zero
 variable (n) in
 /-- The inverse on the constants has the symbol `0`. -/
 theorem isOneLoopVertexFamily_regKerInverse_topRegulariser
-    (h1 : ∀ m, P.chainLandauConfig n m 0 = 1) {a : ℕ → ℝ} (ha : ∀ m, a m ≠ 0) (w κ : ℝ) :
+    {a : ℕ → ℝ} (ha : ∀ m, a m ≠ 0) (w κ : ℝ) :
     IsOneLoopVertexFamily (E := LieSpace h𝔤) atTop (fun m ↦ P.towerChart n m 0 (Nat.zero_le _))
       (fun m ↦ P.towerChart n m 0 (Nat.zero_le _)) 𝔤ᵣ 𝔤ᵣ (fun m ↦ P.levelSiteRep n m (.id _) 0)
       (fun m ↦ P.levelSiteRep n m (.id _) 0) (fun m _ _ ↦ regKerInverse
@@ -151,9 +148,9 @@ theorem isOneLoopVertexFamily_regKerInverse_topRegulariser
   · refine isIntertwiningMap_regKerInverse (P.isUnitary_levelSiteRep n m (.id _) 0)
       (P.isUnitary_levelBondRep n m (.id _) 0) ?_ ?_
     · exact ((isIntertwiningMap_sumConstL2 h𝔤 _).smul _).smul _
-    · rw [P.unitGradientFamily_zero _ (h1 m)]
+    · rw [P.unitGradientFamily_zero]
       exact (P.isIntertwiningMap_chainLevelGaugeAction_one _ (Nat.zero_le _)).smul _
-  · obtain ⟨X, hX⟩ := P.regKerInverse_topRegulariser_mem (h1 m) (ha m) f
+  · obtain ⟨X, hX⟩ := P.regKerInverse_topRegulariser_mem (ha m) f
     rw [hX]
     exact siteTranslationRep_constL2 h𝔤 _ g X
 
@@ -192,22 +189,21 @@ theorem exists_eventually_isOneLoopJet_topRegularGaugeParameter [ConnectedSpace 
   set M₂ := 5 * (1 + 8 * Real.pi)
   refine ⟨max (M₁ + (36 * M₁ ^ 2 * M + 216 * M₁ ^ 2 * M * (1 + M₂)))
     (M₂ + 72 * (1 + M₂) * M * M₁), ?_⟩
-  filter_upwards [h, eventually_analyticAt_chainLandauConfig] with P h han n a ha
-  have h1 (m) := (han n m).1
+  filter_upwards [h] with P h n a ha
   have hφ := (P.isOneLoopBondSite_gaugeParameter_one n 0).congr fun m _ _ ↦
-    (P.pinv_unitGradientFamily_zero (h1 m) (n + 1)).symm
+    (P.pinv_unitGradientFamily_zero (n + 1)).symm
   have hR := (P.isOneLoopBondBond_comp_gaugeParameter_one n 0).congr fun m _ _ ↦
-    (P.unitGradientFamily_zero_comp_pinv (h1 m) (n + 1)).symm
+    (P.unitGradientFamily_zero_comp_pinv (n + 1)).symm
   simp only [P.topRegularGaugeParameter_eq_regPinv]
   exact ⟨((h n).regPinv (fun m ↦ P.isComplexification_levelBondRep n m _ 0)
       (fun m _ ↦ P.adjoint_topRegulariser (a m))
-      (fun m _ ↦ P.unitGradientFamily_zero_comp_topRegulariser (h1 m) (a m) _)
-      (fun m _ ↦ P.isUnit_topLaplacian_zero (h1 m) (ha m)) hφ zero_le_one hR
-      (P.isOneLoopVertexFamily_regKerInverse_topRegulariser n h1 ha 1 0)).mono (le_max_left _ _),
+      (fun m _ ↦ P.unitGradientFamily_zero_comp_topRegulariser (a m) _)
+      (fun m _ ↦ P.isUnit_topLaplacian_zero (ha m)) hφ zero_le_one hR
+      (P.isOneLoopVertexFamily_regKerInverse_topRegulariser n ha 1 0)).mono (le_max_left _ _),
     ((h n).comp_regPinv (fun m ↦ P.isComplexification_levelBondRep n m _ 0)
       (fun m _ ↦ P.adjoint_topRegulariser (a m))
-      (fun m _ ↦ P.unitGradientFamily_zero_comp_topRegulariser (h1 m) (a m) _)
-      (fun m _ ↦ P.isUnit_topLaplacian_zero (h1 m) (ha m)) hφ zero_le_one hR).mono
+      (fun m _ ↦ P.unitGradientFamily_zero_comp_topRegulariser (a m) _)
+      (fun m _ ↦ P.isUnit_topLaplacian_zero (ha m)) hφ zero_le_one hR).mono
         (le_max_right _ _)⟩
 
 end CoreLean.WilsonLoop.ZeroCouplingSetting

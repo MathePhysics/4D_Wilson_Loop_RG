@@ -148,14 +148,6 @@ theorem spacing_zero_pow_mul_inv_spacing (n m j : ℕ) :
 theorem hasBoundedMixedPart_currentLeg (hj : j ≤ n) {C M : ℝ}
     (hP : ∀ i (hi : i ≤ n + 1), IsBoundedFieldMap atTop (fun m ↦ P.towerBondChart n m i hi) 𝔤ᵣ 𝔤ᵣ
       (fun m ↦ (L : ℝ) ^ (n + 1 - i) • fderiv ℝ (P.chainLevelLogField n m i) 0) C)
-    (hid : ∀ i ≤ n + 1, ∀ᶠ m in atTop, ∀ᶠ B in 𝓝 0,
-      P.chainLevelConfig n m (P.chainLandauConfig n m B) i =
-        (expField h𝔤 1 (P.chainLevelLogField n m i B)).toConfig)
-    (hU : ∀ m, ∀ᶠ x in 𝓝 0, seqComp (P.chainLevelStep n m (P.chainLandauConfig n m x)) j =
-      LieSpace.compressForm1L2 h𝔤 ((((2 * (P.chainScales n m).blockRadius + 1 : ℕ) : ℂ) ^ (2 * j) •
-        MultiscaleAverages.Qcomp (P.chainScales n m).blockRadius (P.chainScales n m).mT
-          (P.chainScales n m).k (Average.InBall P.r) Average.logU
-            (P.towerConfig n m (P.chainLandauConfig n m x)) j).restrictScalars ℝ))
     (hM : ‖(𝔤ᵣ).cellL 𝔤ᵣ (P.levelMinimiserSymbol n j 0)‖ ≤ M)
     {H : ∀ m, (Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) → LieSpace h𝔤) →
       LieSpace.L2 h𝔤 (Fin 4 × Site (P.levelFineSize n m j)) →L[ℝ]
@@ -177,7 +169,7 @@ theorem hasBoundedMixedPart_currentLeg (hj : j ≤ n) {C M : ℝ}
   have hM0 : 0 ≤ M := (norm_nonneg _).trans hM
   have ht := hj.trans n.le_succ
   -- the current carried to the fine lattice at the background, minus the current at `1`
-  have h1 := P.hasBoundedMixedPart_adjoint_seqCompFrom ht hP hid (r := 1)
+  have h1 := P.hasBoundedMixedPart_adjoint_seqCompFrom ht hP (r := 1)
     (u := fun m p ↦ P.levelCurrentField n m ht p.2)
     (by simpa only [one_smul] using HasBoundedMixedPart.of_linear _) (Nat.zero_le j)
   have h2 := h1.add ((HasBoundedMixedPart.of_linear (l := atTop) (e := 𝔤ᵣ) (e₁ := 𝔤ᵣ)
@@ -217,12 +209,13 @@ theorem hasBoundedMixedPart_currentLeg (hj : j ≤ n) {C M : ℝ}
   refine (h4.congr_of_eventuallyEq ?_).mono ?_
   · filter_upwards [hQ] with m hm
     filter_upwards [(continuous_fst.tendsto (0 : _ × _)).eventually hm,
-      (continuous_fst.tendsto (0 : _ × _)).eventually (hU m)] with p hp hUp
+      (continuous_fst.tendsto (0 : _ × _)).eventually
+        (P.eventually_seqComp_chainLevelStep_chainLandauConfig n m)] with p hp hUp
     have hS : ((L : ℝ) ^ (2 * j) • seqComp (P.chainLevelStep n m (P.chainLandauConfig n m p.1)) j)
         ∘ₗ (H m p.1).toLinearMap =
           (L : ℝ) ^ (4 * j) • (P.levelUnitForm1L2 n m j hj).toLinearEquiv.toLinearMap := by
       refine LinearMap.ext fun Z ↦ ?_
-      have h := LinearMap.congr_fun (P.smul_levelLayerAverageAt_towerConfig (hj := hj) hUp)
+      have h := LinearMap.congr_fun (P.smul_levelLayerAverageAt_towerConfig (hj := hj) (hUp j ht))
         (H m p.1 Z)
       have hZ : P.levelLayerAverageAt n m j hj (P.towerConfig n m (P.chainLandauConfig n m p.1))
           (H m p.1 Z) = Z := LinearMap.congr_fun hp Z
@@ -326,10 +319,7 @@ theorem exists_eventually_hasBoundedMixedPart_currentLeg [ConnectedSpace G.carri
   obtain ⟨M, hM⟩ := exists_eventually_norm_cellL_levelMinimiserSymbol_le (G := G) (L := L)
   refine ⟨2 * M * (48 * (stepTransposeConst G L * C)), ?_⟩
   filter_upwards [hC, hM] with P hC hM n j hj H hH h0 hQ
-  exact P.hasBoundedMixedPart_currentLeg hj (hC n)
-    (fun i hi ↦ .of_forall fun m ↦ P.eventually_chainLevelConfig_eq_expField n m i hi)
-    (fun m ↦ (P.eventually_seqComp_chainLevelStep_chainLandauConfig n m).mono fun x hx ↦
-      hx j (hj.trans n.le_succ)) (hM n j hj 0) hH h0 hQ
+  exact P.hasBoundedMixedPart_currentLeg hj (hC n) (hM n j hj 0) hH h0 hQ
 
 variable (G L) in
 /-- **The current leg `a₀⁴ a_j⁻¹ H(x)ᵀ c(y)` is a field with a bounded mixed jet** (Supplement

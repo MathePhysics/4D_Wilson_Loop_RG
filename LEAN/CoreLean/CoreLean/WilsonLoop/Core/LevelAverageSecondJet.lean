@@ -133,7 +133,7 @@ theorem eventually_forall_isRealStep_chainLevelConfig [ConnectedSpace G.carrier]
             (WilsonLoop.valForm h𝔤 (P.chainLevelLogField n m i x)) y)) d) 0 := by
   obtain ⟨c, hc, ha, hreal⟩ := exists_pos_forall_isRealStep (G := G) h𝔤 G.isClosed_mats
     ((L - 1) / 2)
-  filter_upwards [eventually_analyticAt_chainLandauConfig] with P han n
+  refine .of_forall fun P n ↦ ?_
   have hid' : ∀ᶠ m in atTop, ∀ i : Fin (n + 2), ∀ᶠ x in 𝓝 0,
       P.chainLevelConfig n m (P.chainLandauConfig n m x) i =
         (expField h𝔤 1 (P.chainLevelLogField n m i x)).toConfig :=
@@ -141,8 +141,7 @@ theorem eventually_forall_isRealStep_chainLevelConfig [ConnectedSpace G.carrier]
   filter_upwards [hid'] with m hm
   have hsm (i : Fin (n + 2)) : ∀ᶠ x in 𝓝 0,
       ‖WilsonLoop.valForm h𝔤 (P.chainLevelLogField n m i x)‖ < c := by
-    have hz := (P.analyticAt_chainLevelLogField (j := i) (by omega) (han n m).1
-      (han n m).2).continuousAt
+    have hz := (P.analyticAt_chainLevelLogField (n := n) (m := m) (j := i) (by omega)).continuousAt
     have hv := (LinearMap.continuous_of_finiteDimensional
       (WilsonLoop.valForm h𝔤 (n := P.levelSize n m i))).norm.continuousAt.comp hz
     refine hv.eventually_lt_const ?_
@@ -255,11 +254,7 @@ theorem isOneLoopMixedJet_pairingOperator_levelAverageSecondAt {n j : ℕ} (hj :
   have hL : (2 : ℝ) ≤ L := by exact_mod_cast (by have := P.three_le_L; omega : 2 ≤ L)
   have hL0 : (0 : ℝ) < L := by linarith
   have hC : 0 ≤ C := (hP 0 (Nat.zero_le _)).nonneg
-  have hid (i) (hi : i ≤ n + 1) : ∀ᶠ m in atTop, ∀ᶠ x in 𝓝 0,
-      P.chainLevelConfig n m (P.chainLandauConfig n m x) i =
-        (expField h𝔤 1 (P.chainLevelLogField n m i x)).toConfig :=
-    hreal.mono fun m hm ↦ hm.mono fun x hx ↦ (hx i hi).1
-  have hb0 := (P.hasBoundedMixedPart_adjoint_seqCompFrom hj hP hid hu le_rfl).nonneg
+  have hb0 := (P.hasBoundedMixedPart_adjoint_seqCompFrom hj hP hu le_rfl).nonneg
   set b := M₀ + 48 * (stepTransposeConst G L * C) * |r| + 8 * |r| with hb
   have hb0' : 0 ≤ b := by positivity
   have hK : 0 ≤ secondOrderJetConst G L M C b := by
@@ -282,7 +277,7 @@ theorem isOneLoopMixedJet_pairingOperator_levelAverageSecondAt {n j : ℕ} (hj :
       positivity
   | succ i ih =>
     have hi : i ≤ n := by omega
-    have hw := P.hasBoundedMixedPart_adjoint_seqCompFrom hj hP hid hu hij
+    have hw := P.hasBoundedMixedPart_adjoint_seqCompFrom hj hP hu hij
     have hw' := (hw.mono (M' := b) (by rw [hb]; linarith [abs_nonneg r])).isBoundedFieldJet
       (((P.isBoundedFieldMap_levelCurrentField n (hij.trans hj)).const_smul r).mono
         (by rw [hb]; linarith))
@@ -303,8 +298,7 @@ theorem isOneLoopMixedJet_pairingOperator_levelAverageSecondAt {n j : ℕ} (hj :
       (Γ := stepΓ) (fun μ A A' ↦ contDiffAt_relLogSecondAt h𝔤 _ μ A A') hw' hS
       (z := fun m ↦ P.chainLevelLogField n m i) (.of_forall fun m ↦
         ⟨P.chainLevelLogField_zero (by omega),
-          (P.analyticAt_chainLevelLogField (by omega) (P.chainLandauConfig_zero n m)
-            (P.analyticAt_chainLandauConfig n m)).contDiffAt, rfl⟩)
+          (P.analyticAt_chainLevelLogField (by omega)).contDiffAt, rfl⟩)
     have h1 := ((hQ' i (by omega)).adjoint.comp (hstep.comp (hQ' i (by omega)) le_rfl le_rfl
       (add_zero 0)) le_rfl le_rfl (add_zero 0)).const_smul ((L : ℝ) ^ (2 * i))⁻¹
     have h2 := h1.add ((ih (by omega)).const_smul ((L : ℝ) ^ 3)⁻¹)

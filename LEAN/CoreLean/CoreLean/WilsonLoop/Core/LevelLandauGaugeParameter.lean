@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.CurrentOperatorVertices
 public import CoreLean.WilsonLoop.Core.LandauOperatorVertices
+public import CoreLean.WilsonLoop.Core.LevelGaugeParameterSymbol
 public import CoreLean.WilsonLoop.Core.LevelLandauVertices
 public import CoreLean.WilsonLoop.Core.LevelMinimiserOne
 public import CoreLean.WilsonLoop.Core.LevelSecondCorrection
@@ -11,21 +12,20 @@ public import CoreLean.WilsonLoop.Core.LevelSecondCorrection
 
 The operators `Δ'_π(1, c)` and `Δ^{(2)}_π(1, c) = 𝒫ᵀ Δ^{(2)}(1, c) 𝒫` of Core
 `def:landau-operators`(i), (iii) in a free current `c` on the fine lattice, for the gauge parameter
-`λ_A = G' R Dᵀ A` of the level at the trivial configuration.  Its symbol is continuous on the whole
-torus, unlike that of `φ = D⁺`, as `G'` contains the constraint.  Both are Bloch vertex families in
-the current.
+`λ_A = G' R Dᵀ A` of the level at the trivial configuration (`levelLandauGaugeParameterOne`).  Its
+symbol is continuous on the whole torus, unlike that of `φ = D⁺`, as `G'` contains the constraint.
+Both are Bloch vertex families in the current.
 
 ## Main definitions
 
-* `ZeroCouplingSetting.levelGaugeParameterOne`: the gauge parameter `λ_A = G' R Dᵀ A`.
 * `ZeroCouplingSetting.levelSliceOne`: the operator `𝒫 = 1 - D G' R Dᵀ`.
 * `ZeroCouplingSetting.levelDeltaPiOne`, `ZeroCouplingSetting.levelDelta2piOne`: `Δ'_π(1, c)` and
   `Δ^{(2)}_π(1, c)`.
 
 ## Main statements
 
-* `ZeroCouplingSetting.exists_isBondSiteFamily_const_levelGaugeParameterOne`: the symbol of the
-  gauge parameter.
+* `ZeroCouplingSetting.exists_isBondSiteFamily_const_levelLandauGaugeParameterOne`: the symbol of
+  the gauge parameter.
 * `ZeroCouplingSetting.exists_isBondBondFamily_levelDeltaPiOne`,
   `ZeroCouplingSetting.exists_isBondBondFamily_levelDelta2piOne`: the vertex families.
 
@@ -56,21 +56,12 @@ local notation "h𝔤" => G.lieInput_of_compactSpace
 local notation "𝔤ᶜ" => G.lieCSubmodule h𝔤
 local notation "cellForm " D => RealForm.piLp (fun _ : D ↦ LieSpace.realForm h𝔤) 2
 
-/-- **The gauge parameter `λ_A = G' R Dᵀ A` of the level `j` at the trivial configuration** (Core
-`def:landau-operators`(i)), in the units of the fine lattice. -/
-def levelGaugeParameterOne (n m j : ℕ) :
-    LieSpace.L2 G.lieInput_of_compactSpace (Fin 4 × Site (P.levelSize n m 0)) →ₗ[ℝ]
-      LieSpace.L2 G.lieInput_of_compactSpace (Site (P.levelSize n m 0)) :=
-  Ring.inverse (P.levelDeltaPOne n m j) ∘ₗ P.levelROne n m j ∘ₗ
-    (covariantDerivative G.lieInput_of_compactSpace 1
-      (1 : Config N (P.levelSize n m 0))).adjoint
-
 /-- **The operator `𝒫 = 1 - D G' R Dᵀ` of the level `j` at the trivial configuration** (Core
 `def:landau-operators`(iii)). -/
 def levelSliceOne (n m j : ℕ) :
     Module.End ℝ (LieSpace.L2 G.lieInput_of_compactSpace (Fin 4 × Site (P.levelSize n m 0))) :=
   1 - covariantDerivative G.lieInput_of_compactSpace 1 (1 : Config N (P.levelSize n m 0)) ∘ₗ
-    P.levelGaugeParameterOne n m j
+    P.levelLandauGaugeParameterOne n m j
 
 /-- **The first correction `Δ'_π(1, c)`** of the level by a free current `c`, linear in `c` (Core
 `def:landau-operators`(i), Supplement `S-eq:g-one-inverse`): the operator of the Hessian difference
@@ -80,7 +71,7 @@ def levelDeltaPiOne (n m j : ℕ) :
     LieSpace.L2 G.lieInput_of_compactSpace (Fin 4 × Site (P.levelSize n m 0)) →ₗ[ℝ]
       Module.End ℝ (LieSpace.L2 G.lieInput_of_compactSpace (Fin 4 × Site (P.levelSize n m 0))) :=
   hessianDifferenceOperator (covariantDerivative G.lieInput_of_compactSpace 1
-      (1 : Config N (P.levelSize n m 0))) (P.levelGaugeParameterOne n m j) ∘ₗ
+      (1 : Config N (P.levelSize n m 0))) (P.levelLandauGaugeParameterOne n m j) ∘ₗ
     hessianDefect G.lieInput_of_compactSpace (1 : Config N (P.levelSize n m 0))
 
 variable (n m j) in
@@ -132,9 +123,9 @@ theorem isBlochVertexFamilyAlong_const_seqComp_chainLevelGaugeAverage_one {n j :
 
 /-- **The gauge parameter of the level as a constant Bloch vertex family** (Supplement
 `S-sec:symbols`, "Symbols"), with a symbol continuous on the whole torus. -/
-theorem exists_isBondSiteFamily_const_levelGaugeParameterOne (n j : ℕ) (hj : j ≤ n) :
+theorem exists_isBondSiteFamily_const_levelLandauGaugeParameterOne (n j : ℕ) (hj : j ≤ n) :
     ∃ t, P.IsBondSiteFamily n
-      (fun m _ ↦ LinearMap.toContinuousLinearMap (P.levelGaugeParameterOne n m j)) t := by
+      (fun m _ ↦ LinearMap.toContinuousLinearMap (P.levelLandauGaugeParameterOne n m j)) t := by
   have ht := hj.trans n.le_succ
   -- the symbols at `U = 1` form a setting of the Landau operators
   obtain ⟨S, κ, -, hh⟩ := P.exists_hasFibreSymbol_chainGaugeInvariantHessian_one n
@@ -157,14 +148,14 @@ theorem exists_isBondSiteFamily_const_levelGaugeParameterOne (n j : ℕ) (hj : j
     (.of_forall fun m _ ↦ isSymmetric_constraintLaplacian.isUnit_averageInverseSq
       (P.isUnit_levelDeltaPOne n m j) (P.isLandauGaugeSetting_one (m := m) ht).surjective_P)
     fun x _ ↦ (hset x.1).isUnit_averageInverseSq (P.aseq_div_L_pow_pos j)
-  simp only [levelGaugeParameterOne, covariantDerivative_one_eq_chainLevelGaugeAction]
+  simp only [levelLandauGaugeParameterOne_eq]
   exact ⟨_, hG.comp hr (hR.comp hr fD.adjoint)⟩
 
 /-- **The operator `𝒫` of the level as a constant Bloch vertex family.** -/
 theorem exists_isBondBondFamily_const_levelSliceOne (n j : ℕ) (hj : j ≤ n) :
     ∃ t, P.IsBondBondFamily n
       (fun m _ ↦ LinearMap.toContinuousLinearMap (P.levelSliceOne n m j)) t := by
-  obtain ⟨_, hΛ⟩ := P.exists_isBondSiteFamily_const_levelGaugeParameterOne n j hj
+  obtain ⟨_, hΛ⟩ := P.exists_isBondSiteFamily_const_levelLandauGaugeParameterOne n j hj
   have hP := ((P.isSiteBondFamily_const_covariantDerivative_one n).comp hΛ).one_sub
   simp only [levelSliceOne, map_sub]
   exact ⟨_, hP⟩
@@ -174,7 +165,7 @@ theorem exists_isBondBondFamily_const_levelSliceOne (n j : ℕ) (hj : j ≤ n) :
 theorem exists_isBondBondFamily_levelDeltaPiOne (n j : ℕ) (hj : j ≤ n) :
     ∃ s, P.IsBondBondFamily n (fun m c ↦ LinearMap.toContinuousLinearMap
       (P.levelDeltaPiOne n m j (WithLp.toLp 2 c))) s :=
-  let ⟨_, h⟩ := P.exists_isBondSiteFamily_const_levelGaugeParameterOne n j hj
+  let ⟨_, h⟩ := P.exists_isBondSiteFamily_const_levelLandauGaugeParameterOne n j hj
   ⟨_, isBondBondFamily_hessianDifferenceOperator_one h⟩
 
 /-- **`Δ^{(2)}_π(1, c)` in a free current is a Bloch vertex family** (Core

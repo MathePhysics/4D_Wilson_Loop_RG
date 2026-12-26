@@ -79,11 +79,10 @@ theorem eventually_hasTopFibreVertexBoundsAlong_levelSplitFormFamily_sub_terms
         (fun m ↦ cellForm (Fin 4 × Site (P.levelSize n m (n + 1))))
         (fun m q B ↦ P.levelSplitFormFamily n m q (n + 1) B -
           (((L : ℝ) ^ (n + 1)) ^ 2)⁻¹ • P.levelTransverseTermsFamily n m q (n + 1) B) 0 := by
-  filter_upwards [eventually_analyticAt_chainLandauConfig, eventually_act_levelLandauConfig_eq_self,
+  filter_upwards [eventually_act_levelLandauConfig_eq_self,
     eventually_isRegularStep_Mpow_chainLandauConfig,
-    eventually_isLinearGaugeSetting_chainLandauConfig] with P hV hinv hreg hset n
-  refine hasTopFibreVertexBoundsAlong_levelSplitFormFamily_sub_terms (fun m ↦ (hV n m).1)
-    (fun m ↦ (hV n m).2) (fun m ↦ P.eventually_isGField_levelLandauConfig n m n le_rfl)
+    eventually_isLinearGaugeSetting_chainLandauConfig] with P hinv hreg hset n
+  refine hasTopFibreVertexBoundsAlong_levelSplitFormFamily_sub_terms
     (fun m ↦ (hreg n m).mono fun B hB i hi ↦ hB i (Nat.lt_succ_iff.1 hi))
     (fun m q ↦ eventually_isTopTranslationInvariant_chainLandauConfig_planeWaveAverage
       (hinv n m n le_rfl) q) fun m q ↦ ?_

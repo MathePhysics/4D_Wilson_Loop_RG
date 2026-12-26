@@ -137,15 +137,13 @@ theorem exists_eventually_isOneLoopJet_chainLevelGaugeAverage_sub [ConnectedSpac
   obtain ⟨M, hM0, hM⟩ :=
     exists_eventually_isBoundedFieldMap_fderiv_chainLevelLogField (G := G) (L := L)
   refine ⟨levelGaugeStepJetConst G L * M, mul_nonneg levelGaugeStepJetConst_nonneg hM0, ?_⟩
-  filter_upwards [hM, eventually_analyticAt_chainLandauConfig] with P hP han n j hj
-  have h1 (m) := (han n m).1
+  filter_upwards [hM] with P hP n j hj
   refine P.isOneLoopJet_chainLevelConfig_sub (A := fun m ↦ P.chainLevelGaugeStepAt n m j)
-    (hj.trans n.le_succ) h1
-    (.of_forall fun m ↦ P.eventually_chainLevelConfig_eq_expField n m j (hj.trans n.le_succ))
+    (hj.trans n.le_succ)
     (P.isOneLoopJet_chainLevelGaugeStepAt_sub hj (hP n j (hj.trans n.le_succ))
       (fun m ↦ P.chainLevelLogField_zero (hj.trans n.le_succ)) (.of_forall fun m ↦ ⟨_,
-        (P.analyticAt_chainLevelLogField (hj.trans n.le_succ) (h1 m)
-          (han n m).2).differentiableAt.hasFDerivAt, rfl⟩))
+        (P.analyticAt_chainLevelLogField (hj.trans n.le_succ)).differentiableAt.hasFDerivAt,
+          rfl⟩))
 
 /-- **The averages of the gauge parameters at `U(B)` to the first order in the field of the top
 lattice** (Supplement `S-prop:current-terms`(d)): the constant depends on `L` and `G` only, not on
@@ -159,7 +157,7 @@ theorem exists_eventually_isOneLoopJet_seqComp_chainLevelGaugeAverage [Connected
   obtain ⟨M, hM0, hM⟩ :=
     exists_eventually_isOneLoopJet_chainLevelGaugeAverage_sub (G := G) (L := L)
   refine ⟨30 + 36 * 30 ^ 2 * (6 * M), by positivity, ?_⟩
-  filter_upwards [hM, eventually_analyticAt_chainLandauConfig] with P hP han n j hj
+  filter_upwards [hM] with P hP n j hj
   have h := IsOneLoopJet.seqComp (E := LieSpace h𝔤) (E₀ := LieSpace h𝔤) (l := atTop) (j := j)
     (K := fun m ↦ (P.chainScales n m).cellNum (n + 1))
     (D := fun i ↦ Fin 4 → Fin (L ^ (n + 1 - i))) (Y := fun m i ↦ Site (P.levelSize n m i))
@@ -168,7 +166,7 @@ theorem exists_eventually_isOneLoopJet_seqComp_chainLevelGaugeAverage [Connected
     (f := fun m _ B i ↦ P.chainLevelGaugeAverage n m (P.chainLandauConfig n m B) i) (R := 30)
     (M := fun i ↦ ((L : ℝ) ^ (n + 1 - i))⁻¹ * M) (fun i hi ↦ hP n i (by omega))
     fun i k hik hk ↦ (P.isOneLoopVertexFamily_seqCompFrom_chainLevelGaugeAverage hik
-      (hk.trans hj) 0).congr fun m _ _ ↦ by rw [(han n m).1]
+      (hk.trans hj) 0).congr fun m _ _ ↦ by rw [P.chainLandauConfig_zero]
   refine h.mono ?_
   gcongr
   rw [← Finset.sum_mul]

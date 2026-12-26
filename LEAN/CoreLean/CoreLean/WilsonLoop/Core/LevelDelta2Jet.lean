@@ -128,13 +128,12 @@ theorem exists_eventually_isOneLoopMixedJet_levelDelta2piFreeAt [ConnectedSpace 
   obtain ⟨Mₚ, hPcal⟩ := exists_eventually_isOneLoopMixedJet_levelPcalAt (G := G) (L := L)
   refine ⟨6 * Mₚ * (6 * (C * (Mₗ + 1)) * Mₚ), ?_⟩
   filter_upwards [hleg, hC, hPcal, eventually_isRealLevelConfig_chainLandauConfig,
-    eventually_analyticAt_chainLandauConfig, eventually_forall_isRealStep_chainLevelConfig G L]
-    with P hleg hC hPcal hr han hreal n j hj
+    eventually_forall_isRealStep_chainLevelConfig G L] with P hleg hC hPcal hr hreal n j hj
   let H (m : ℕ) (x : Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) → LieSpace h𝔤) :=
     LinearMap.toContinuousLinearMap (P.levelMinimiserAt n m j hj (P.backgroundConfig n m x))
   have h1 := hleg n j hj H
-    ((hr n).mono fun m hm ↦ (analyticAt_levelMinimiserAt (han n m).2 (han n m).1
-      (hm j hj)).contDiffAt)
+    ((hr n).mono fun m hm ↦ (analyticAt_levelMinimiserAt (P.analyticAt_chainLandauConfig n m)
+      (P.chainLandauConfig_zero n m) (hm j hj)).contDiffAt)
     (.of_forall fun m ↦ by
       simp only [H, backgroundConfig, P.towerConfig_chainLandauConfig_zero n m]
       rfl)

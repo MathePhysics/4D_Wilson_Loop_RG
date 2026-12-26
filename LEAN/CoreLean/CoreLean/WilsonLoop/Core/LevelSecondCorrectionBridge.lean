@@ -99,7 +99,7 @@ theorem Pcal_levelUnitData_one_valForm1L2 (hj : j ≤ n)
   have h := P.lamL_levelUnitData_one_valForm1L2 (m := m) hj
   rw [levelUnitData_one_pair] at h ⊢
   exact PairConcrete.Data.Pcal_valForm1L2 (S := P.levelSeq n m j hj)
-    (d := pairData (P.levelSeq n m j hj) P.r 1 0 1) (Λ := P.levelGaugeParameterOne n m j) h𝔤
+    (d := pairData (P.levelSeq n m j hj) P.r 1 0 1) (Λ := P.levelLandauGaugeParameterOne n m j) h𝔤
     (fun _ _ ↦ one_mem _) h A
 
 /-- `𝖢^{(2)}(1)` of the old sequence of a level preserves the values in `𝔤` (Core

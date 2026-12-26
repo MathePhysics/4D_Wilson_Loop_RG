@@ -31,9 +31,8 @@ the current written `0`.
 * `WalkLocal.RetainedLandauOperatorsAt.pairForm1_dirichletG1_symm`, `greenBounds_dirichletG1`,
   `layerKernelBounds_dirichletG1`: `G_1` is symmetric, with the bounds of a Green operator, and the
   kernel of `(Q G_1 Q^*)⁻¹` is bounded.
-* `WalkLocal.RetainedLandauOperatorsAt.minimiserKernelBounds_dirichletHpi`,
-  `dirichletHpi_isMinimiser`: the bounds of the kernel of `H`, and `H ν` is the only minimiser of
-  the energy among the forms with the average `ν` in the Landau gauge.
+* `WalkLocal.RetainedLandauOperatorsAt.minimiserKernelBounds_dirichletHpi`: the bounds of the
+  kernel of `H`.
 
 ## References
 
@@ -94,24 +93,6 @@ theorem minimiserKernelBounds_dirichletHpi :
     RetainedLandauMinimiserKernelBounds (G := G) ΩD U U (dirichletHpi hG ΩD U J) δ B Bβ := by
   simp only [RetainedLandauOperatorsAt, RetainedUnit.moveC_truncD_zero] at h
   exact h.2.2.1.2.2.2.1
-
-/-- **`H ν` is the only minimiser of the energy `½⟨A, Δ(U)A⟩`** among the forms `A` with values in
-`𝔤` on the domain, in the Landau gauge, with the average `Q A = ν` (Core
-`thm:landau-operators`(iv)), at a gauge field `U` and its current: `H ν` is such a form, and every
-other one has a larger energy. -/
-theorem dirichletHpi_isMinimiser (hJ : J = current (aC S) hG U) (hU : LatticeKappa.IsGField G U)
-    {ν : retainedLayerBonds S ΩD → Mat} (hν : ∀ c, ν c ∈ G.lie) :
-    let Hν := dirichletHpi hG ΩD U J (extendLayerData S ν)
-    let energy (A : Form1 N (SequenceAverages.N0 S)) :=
-      (1 / 2 : ℝ) * (pairForm1 (aC S) A (hessLin (aC S) hG (aC_ne S) U A)).re
-    let IsAdmissible (A : Form1 N (SequenceAverages.N0 S)) :=
-      piF1 hG (S.ef ⁻¹' ΩD) A = A ∧ (∀ i x, A i x ∈ G.lie) ∧
-        RetainedGauge.InLandauGauge S hG ΩD U A ∧
-        ∀ c : retainedLayerBonds S ΩD, Qseq S (fun _ ↦ True) logM U A c.val = ν c
-    IsAdmissible Hν ∧ ∀ A, IsAdmissible A → A ≠ Hν → energy Hν < energy A := by
-  have h := ((RetainedUnit.landau_at_zero hG S ΩD U J h).2.2.2.2.2.2.2 hJ).2.2.2.2 hU
-  obtain ⟨h₁, h₂, h₃, h₄, h₅⟩ := h.2.2.2.2 ν hν
-  exact ⟨⟨h₁, h₂, h₃, h₄⟩, fun A hA ↦ h₅ A hA.1 hA.2.1 hA.2.2.1 hA.2.2.2⟩
 
 end WalkLocal.RetainedLandauOperatorsAt
 

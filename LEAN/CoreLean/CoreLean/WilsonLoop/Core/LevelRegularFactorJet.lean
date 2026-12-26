@@ -47,7 +47,7 @@ local notation "𝔤ᵣ" => LieSpace.realForm h𝔤
 /-- **Near `(0, 0)` the operator of the step at the background is the symmetric part of
 `C(V)ᵀ B̃(V, c) C(V)`** (Core `def:unit-walks`(iii), Supplement `S-prop:current-terms`(b)). -/
 theorem eventually_levelRegularStepGamma_eq_levelRegularFactorAt [ConnectedSpace G.carrier]
-    {m : ℕ} (hj : j ≤ n) (hU : Config.AnalyticFamilyAt (P.chainLandauConfig n m) 0)
+    {m : ℕ} (hj : j ≤ n)
     (hr : ∀ᶠ x in 𝓝 0, P.IsRealLevelConfig hj (P.backgroundConfig n m x)) :
     ∀ᶠ p : P.TopFieldPair n m in 𝓝 0,
       P.levelRegularStepGamma n m j hj (P.chainLandauConfig n m p.1) (P.freeCurrent n m p.2) =
@@ -63,8 +63,10 @@ theorem eventually_levelRegularStepGamma_eq_levelRegularFactorAt [ConnectedSpace
         rw [Config.cast_apply_eq]
         exact hx.isGField _ _
       rwa [P.cast_towerConfig n m] at h
-  have hK := eventually_landauInvertible_levelUnitDataAt_towerConfig (hj := hj) hU h1
-  have hV := eventually_isRealUnitAverage_levelUnitData hj hU.continuousFamilyAt h1 hG
+  have hK := eventually_landauInvertible_levelUnitDataAt_towerConfig (hj := hj)
+    (P.analyticAt_chainLandauConfig n m) h1
+  have hV := eventually_isRealUnitAverage_levelUnitData hj
+    (P.analyticAt_chainLandauConfig n m).continuousFamilyAt h1 hG
   filter_upwards [eventually_fst hr, eventually_fst hK, eventually_fst hV,
     P.eventually_regInvertible_backgroundConfig n m j hj] with p hr hK hV hR
   convert hr.levelRegularStepGamma_eq (c := P.freeCurrent n m p.2) hK hR hV
@@ -151,7 +153,6 @@ theorem isOneLoopMixedJet_levelRegularFactorAt :
 /-- **The operator `Γ̃^{(j)}(U(x), c(y))` of the step at the background has a one-loop mixed jet**
 (Supplement `S-prop:current-terms`(b), (d)). -/
 theorem isOneLoopMixedJet_levelRegularStepGamma [ConnectedSpace G.carrier]
-    (hU : ∀ m, Config.AnalyticFamilyAt (P.chainLandauConfig n m) 0)
     (hr : ∀ᶠ m in atTop, ∀ᶠ x in 𝓝 0, P.IsRealLevelConfig hj (P.backgroundConfig n m x)) :
     IsOneLoopMixedJet atTop (fun m ↦ P.levelStarChart n m j hj)
       (fun m ↦ P.levelStarChart n m j hj) 𝔤ᵣ 𝔤ᵣ
@@ -166,7 +167,7 @@ theorem isOneLoopMixedJet_levelRegularStepGamma [ConnectedSpace G.carrier]
       (le_of_eq (by rw [abs_of_pos (by positivity)]; ring))
   refine h'.congr_of_eventuallyEq ?_
   filter_upwards [hr] with m hm _
-  filter_upwards [eventually_levelRegularStepGamma_eq_levelRegularFactorAt hj (hU m) hm] with p hp
+  filter_upwards [eventually_levelRegularStepGamma_eq_levelRegularFactorAt hj hm] with p hp
   beta_reduce
   rw [hp, map_smul, map_add, ← LinearMap.adjoint_toContinuousLinearMap]
 

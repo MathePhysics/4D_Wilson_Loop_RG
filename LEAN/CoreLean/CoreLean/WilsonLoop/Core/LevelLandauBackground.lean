@@ -74,13 +74,12 @@ local notation "𝔤ᵣ" => LieSpace.realForm h𝔤
 theorem eventually_isRealLevelConfig_chainLandauConfig [ConnectedSpace G.carrier] :
     ∀ᶠ P in regime G L, ∀ n, ∀ᶠ m in atTop, ∀ (j : ℕ) (hj : j ≤ n), ∀ᶠ B in 𝓝 0,
       P.IsRealLevelConfig hj (P.towerConfig n m (P.chainLandauConfig n m B)) := by
-  filter_upwards [eventually_isRealLevelConfig_expField, eventually_analyticAt_chainLogField,
-    eventually_chainLogField_zero, eventually_towerConfig_chainLandauConfig_eq_expField]
-    with P h hA h0 hid n
-  filter_upwards [hid n] with m hm j hj
+  filter_upwards [eventually_isRealLevelConfig_expField] with P h n
+  refine .of_forall fun m j hj ↦ ?_
   have ht : Tendsto (P.chainLogField n m) (𝓝 0) (𝓝 0) := by
-    simpa [h0 n m] using (hA n m).continuousAt.tendsto
-  filter_upwards [hm, ht.eventually (h n m j hj)] with B hB hr
+    simpa [P.chainLogField_zero n m] using (P.analyticAt_chainLogField n m).continuousAt.tendsto
+  filter_upwards [P.eventually_nhds_towerConfig_chainLandauConfig_eq_expField n m,
+    ht.eventually (h n m j hj)] with B hB hr
   exact hB ▸ hr
 
 /-- The averages `L^{2j} Q'` of a level at the background are the composites of the coarse gauge

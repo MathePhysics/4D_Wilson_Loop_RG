@@ -137,7 +137,7 @@ theorem isOneLoopBondBond_levelSliceOne (h : P.IsLevelLandauFactors n j M) (hj :
     P.IsOneLoopBondBond n (fun m _ ↦ LinearMap.toContinuousLinearMap (P.levelSliceOne n m j)) 0 κ
       (30 + M) := by
   refine ((P.isOneLoopLevelBond_seqComp_chainLevelStep (n := n) (Nat.zero_le _) κ).sub
-    (h.isOneLoopBondBond_comp_levelGaugeParameterOne hj κ)).congr fun m _ _ ↦ ?_
+    (h.isOneLoopBondBond_comp_levelLandauGaugeParameterOne hj κ)).congr fun m _ _ ↦ ?_
   rfl
 
 /-- **The second correction `Δ^{(2)}_π(1, c)` of the step at the current of a field of the top

@@ -111,29 +111,26 @@ theorem adjoint_unitCurvatureFamily_comp_self_add
 
 section Zero
 
-variable {n m} (h1 : P.chainLandauConfig n m 0 = 1)
-include h1
+variable {n m}
 
-omit h1 in
 theorem unitCurvatureFamily_zero : P.unitCurvatureFamily n m j 0 = P.unitCurvatureOne n m j := by
   rw [unitCurvatureFamily, unitCurvatureOne, configFamily,
     P.towerConfig_chainLandauConfig_zero n m, covariantCurvature_one]
 
-omit h1 in
 theorem unitDefectFamily_zero : P.unitDefectFamily n m j 0 = 0 := by
   rw [unitDefectFamily, configFamily, P.towerConfig_chainLandauConfig_zero n m,
     curvatureDefect_one, map_zero, smul_zero]
 
 theorem unitGradientFamily_zero : P.unitGradientFamily n m j 0 = P.unitGradientOne n m j := by
-  rw [unitGradientFamily, unitGradientOne, configFamily, h1]
+  rw [unitGradientFamily, unitGradientOne, configFamily, chainLandauConfig_zero]
 
 theorem unitGaugeAverageFamily_zero :
     P.unitGaugeAverageFamily n m j 0 = P.unitGaugeAverageOne n m j := by
-  rw [unitGaugeAverageFamily, unitGaugeAverageOne, configFamily, h1]
+  rw [unitGaugeAverageFamily, unitGaugeAverageOne, configFamily, chainLandauConfig_zero]
 
 theorem levelAverageFamily_apply_zero :
     P.levelAverageFamily n m j 0 = P.unitAverageOne n m j := by
-  rw [levelAverageFamily, unitAverageOne, configFamily, h1]
+  rw [levelAverageFamily, unitAverageOne, configFamily, chainLandauConfig_zero]
 
 end Zero
 
@@ -163,11 +160,10 @@ theorem exists_eventually_isOneLoopJet_unitCurvatureFamily_sub [ConnectedSpace G
     exists_eventually_isBoundedFieldMap_fderiv_chainLogField (G := G) (L := L)
   have hc := covariantDerivativeJetConst_nonneg (G := G)
   refine ⟨288 * (covariantDerivativeJetConst G * M), by positivity, ?_⟩
-  filter_upwards [hM, eventually_towerConfig_chainLandauConfig_eq_expField,
-    eventually_analyticAt_chainLandauConfig, eventually_analyticAt_chainLogField,
-    eventually_chainLogField_zero] with P hP hid han hA h0 n j hj
-  have h := P.isOneLoopJet_covariantCurvature_sub (r := fun _ ↦ (L : ℝ) ^ (n + 1)) (hP n) (h0 n)
-    (.of_forall fun m ↦ ⟨_, (hA n m).differentiableAt.hasFDerivAt, rfl⟩)
+  filter_upwards [hM] with P hP n j hj
+  have h := P.isOneLoopJet_covariantCurvature_sub (r := fun _ ↦ (L : ℝ) ^ (n + 1)) (hP n)
+    (P.chainLogField_zero n) (.of_forall fun m ↦
+      ⟨_, (P.analyticAt_chainLogField n m).differentiableAt.hasFDerivAt, rfl⟩)
   have hL : 0 < (L : ℝ) ^ (n + 1) := P.L_pow_pos _
   have hs : |(L : ℝ) ^ j * (√2)⁻¹ * ((L : ℝ) ^ (n + 1))⁻¹| ≤ 1 := by
     have h2 : (√2)⁻¹ ≤ 1 := inv_le_one_of_one_le₀ (Real.one_le_sqrt.2 one_le_two)
@@ -176,8 +172,8 @@ theorem exists_eventually_isOneLoopJet_unitCurvatureFamily_sub [ConnectedSpace G
     nlinarith [P.L_pow_pos j]
   refine ((h.const_smul ((L : ℝ) ^ j * (√2)⁻¹ * ((L : ℝ) ^ (n + 1))⁻¹)).congr_of_eventuallyEq
     ?_).mono (mul_le_of_le_one_left (by positivity) hs)
-  filter_upwards [hid n] with m hm _
-  filter_upwards [hm] with B hB
+  refine .of_forall fun m _ ↦ ?_
+  filter_upwards [P.eventually_nhds_towerConfig_chainLandauConfig_eq_expField n m] with B hB
   rw [smul_smul, inv_mul_cancel_right₀ hL.ne', bareMapFamily_zero, bareMapFamily, ← hB, smul_sub,
     P.unitCurvatureFamily_zero, unitCurvatureOne, ← covariantCurvature_one]
   rfl
@@ -192,12 +188,12 @@ theorem exists_eventually_isOneLoopJet_unitDefectFamily [ConnectedSpace G.carrie
   obtain ⟨M, hM0, hM⟩ :=
     exists_eventually_isBoundedFieldMap_curvature_fderiv_chainLogField (G := G) (L := L)
   refine ⟨max 0 (curvatureDefectJetConst G * M), le_max_left _ _, ?_⟩
-  filter_upwards [hM, eventually_towerConfig_chainLandauConfig_eq_expField,
-    eventually_analyticAt_chainLandauConfig, eventually_analyticAt_chainLogField,
-    eventually_chainLogField_zero] with P hP hid han hA h0 n j hj
-  have h := P.isOneLoopJet_curvatureDefect (r := fun _ ↦ (L : ℝ) ^ (2 * (n + 1))) (hP n) (h0 n)
-    (.of_forall fun m ↦ ⟨_, (hA n m).differentiableAt.hasFDerivAt, fun B p ↦ by
-      rw [_root_.smul_apply, Pi.smul_apply, ContinuousLinearMap.comp_apply, bondCurvatureL_apply]⟩)
+  filter_upwards [hM] with P hP n j hj
+  have h := P.isOneLoopJet_curvatureDefect (r := fun _ ↦ (L : ℝ) ^ (2 * (n + 1))) (hP n)
+    (P.chainLogField_zero n) (.of_forall fun m ↦
+      ⟨_, (P.analyticAt_chainLogField n m).differentiableAt.hasFDerivAt, fun B p ↦ by
+        rw [_root_.smul_apply, Pi.smul_apply, ContinuousLinearMap.comp_apply,
+          bondCurvatureL_apply]⟩)
   have hL : 0 < (L : ℝ) ^ (2 * (n + 1)) := P.L_pow_pos _
   have hs : |((L : ℝ) ^ j) ^ 2 * ((L : ℝ) ^ (2 * (n + 1)))⁻¹| ≤ 1 := by
     rw [abs_of_nonneg (by positivity), ← div_eq_mul_inv, div_le_one hL, pow_mul']
@@ -205,8 +201,8 @@ theorem exists_eventually_isOneLoopJet_unitDefectFamily [ConnectedSpace G.carrie
   refine ((h.const_smul (((L : ℝ) ^ j) ^ 2 * ((L : ℝ) ^ (2 * (n + 1)))⁻¹)).congr_of_eventuallyEq
     ?_).mono
       ((mul_le_of_le_one_left h.nonneg hs).trans (le_max_right _ _))
-  filter_upwards [hid n] with m hm _
-  filter_upwards [hm] with B hB
+  refine .of_forall fun m _ ↦ ?_
+  filter_upwards [P.eventually_nhds_towerConfig_chainLandauConfig_eq_expField n m] with B hB
   rw [smul_smul, inv_mul_cancel_right₀ hL.ne', bareFamily, bareMapFamily, ← hB]
   rfl
 
@@ -221,21 +217,20 @@ theorem exists_eventually_isOneLoopJet_unitGradientFamily_sub [ConnectedSpace G.
     exists_eventually_isBoundedFieldMap_fderiv_chainLogField (G := G) (L := L)
   have hc := covariantDerivativeJetConst_nonneg (G := G)
   refine ⟨covariantDerivativeJetConst G * M, by positivity, ?_⟩
-  filter_upwards [hM, eventually_towerConfig_chainLandauConfig_eq_expField,
-    eventually_analyticAt_chainLandauConfig, eventually_analyticAt_chainLogField,
-    eventually_chainLogField_zero] with P hP hid han hA h0 n j hj
-  have h := P.isOneLoopJet_covariantDerivative_sub (r := fun _ ↦ (L : ℝ) ^ (n + 1)) (hP n) (h0 n)
-    (.of_forall fun m ↦ ⟨_, (hA n m).differentiableAt.hasFDerivAt, rfl⟩)
+  filter_upwards [hM] with P hP n j hj
+  have h := P.isOneLoopJet_covariantDerivative_sub (r := fun _ ↦ (L : ℝ) ^ (n + 1)) (hP n)
+    (P.chainLogField_zero n) (.of_forall fun m ↦
+      ⟨_, (P.analyticAt_chainLogField n m).differentiableAt.hasFDerivAt, rfl⟩)
   have hL : 0 < (L : ℝ) ^ (n + 1) := P.L_pow_pos _
   have hs : |(L : ℝ) ^ j * ((L : ℝ) ^ (n + 1))⁻¹| ≤ 1 := by
     rw [abs_of_nonneg (by positivity), ← div_eq_mul_inv, div_le_one hL]
     exact pow_le_pow_succ P hj
   refine ((h.const_smul ((L : ℝ) ^ j * ((L : ℝ) ^ (n + 1))⁻¹)).congr_of_eventuallyEq
     ?_).mono (mul_le_of_le_one_left (by positivity) hs)
-  filter_upwards [hid n] with m hm _
-  filter_upwards [hm] with B hB
+  refine .of_forall fun m _ ↦ ?_
+  filter_upwards [P.eventually_nhds_towerConfig_chainLandauConfig_eq_expField n m] with B hB
   rw [smul_smul, inv_mul_cancel_right₀ hL.ne', bareCovariantDerivativeFamily, bareMapFamily_zero,
-    bareMapFamily, ← hB, smul_sub, P.unitGradientFamily_zero _ (han n m).1, unitGradientOne,
+    bareMapFamily, ← hB, smul_sub, P.unitGradientFamily_zero, unitGradientOne,
     unitGradientFamily, configFamily, chainLevelGaugeAction_zero, chainLevelGaugeAction_zero,
     towerConfig_one]
 
@@ -281,10 +276,8 @@ theorem exists_eventually_isOneLoopLandauData [ConnectedSpace G.carrier] :
   obtain ⟨M₄, hM₄, h₄⟩ := exists_eventually_isOneLoopJet_levelAverageFamily (G := G) (L := L)
   obtain ⟨M₅, hM₅, h₅⟩ := exists_eventually_isOneLoopJet_unitGaugeAverageFamily (G := G) (L := L)
   refine ⟨γ, max (M₁ + M₂ + M₃ + M₄ + M₅) (landauFactorConst c 16), ?_⟩
-  filter_upwards [hU, hge, h₁, h₂, h₃, h₄, h₅, eventually_analyticAt_chainLandauConfig]
-    with P hU hge h₁ h₂ h₃ h₄ h₅ han n j hj
+  filter_upwards [hU, hge, h₁, h₂, h₃, h₄, h₅] with P hU hge h₁ h₂ h₃ h₄ h₅ n j hj
   have hj' := hj.trans n.le_succ
-  have h0 (m) := (han n m).1
   have hL : 16 * ((L : ℝ) ^ (n + 1 - j))⁻¹ ≤ 16 := mul_le_of_le_one_right (by norm_num)
     (inv_le_one_of_one_le₀ (one_le_pow₀ (by exact_mod_cast P.odd_L.pos)))
   exact isOneLoopLandauData_of_isUniformLandau
@@ -299,9 +292,8 @@ theorem exists_eventually_isOneLoopLandauData [ConnectedSpace G.carrier] :
     P.hasPeriodicSymbol_unitCurvatureOne P.hasPeriodicSymbol_unitGradientOne
     (P.hasPeriodicSymbol_unitAverageOne hj') (P.hasPeriodicSymbol_unitGaugeAverageOne hj')
     (fun m _ ↦ P.unitCurvatureFamily_zero j) (fun m _ ↦ P.unitDefectFamily_zero j)
-    (fun m _ ↦ P.unitGradientFamily_zero j (h0 m))
-    (fun m _ ↦ P.levelAverageFamily_apply_zero j (h0 m))
-    (fun m _ ↦ P.unitGaugeAverageFamily_zero j (h0 m)) hγ
+    (fun m _ ↦ P.unitGradientFamily_zero j) (fun m _ ↦ P.levelAverageFamily_apply_zero j)
+    (fun m _ ↦ P.unitGaugeAverageFamily_zero j) hγ
     (fun m ↦ P.isUnit_constraintLaplacianL_unitOne n m j) (fun m ↦ (hge n m j hj').1)
     (fun m ↦ P.isUnit_landauOperatorL_unitOne m hj') (fun m ↦ (hge n m j hj').2)
     ((h₁ n j hj).mono (by linarith)) ((h₂ n j hj).mono (by linarith))
