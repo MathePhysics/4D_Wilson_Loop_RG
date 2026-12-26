@@ -113,7 +113,7 @@ action is the covariant derivative `D_{U(B)}` of the fine lattice (`levelGaugeAc
 near `B = 0` on the large tori `D_{U(B)} = G(Φ(B))` for the logarithm `Φ(B)` of `U(B)`
 (`eventually_nhds_towerConfig_chainLandauConfig_eq_expField`) and the bond-local stencil
 `G(z) = D_{e^{iz}}`, whose vertices at the Bloch waves of the top lattice have symbols
-(`hasStencilBlochVertexSymbolsAlong_bareCovariantDerivativeFamily`); the chain rule
+(`hasStencilBlochVertexFibresAlong_bareCovariantDerivativeFamily`); the chain rule
 (`hasVertexSymbolsAlong_chainConfigFamily`) gives the symbols from those of the Taylor coefficients
 of `Φ` (`eventually_exists_hasTaylorSymbolsAlong_chainLogField`). -/
 theorem eventually_exists_hasVertexSymbolsAlong_levelGaugeActionFamily_zero
@@ -131,7 +131,7 @@ theorem eventually_exists_hasVertexSymbolsAlong_levelGaugeActionFamily_zero
     congrArg (configFamily _) (funext fun _ ↦ levelGaugeAction_zero ..)
   simp only [e]
   exact ⟨_, _, _, P.hasVertexSymbolsAlong_chainConfigFamily hT
-    (P.hasStencilBlochVertexSymbolsAlong_bareCovariantDerivativeFamily n 0
+    (P.hasStencilBlochVertexFibresAlong_bareCovariantDerivativeFamily n 0
       (Nat.zero_le _)).hasBlochVertexSymbolsAlong
     fun _ ↦ (isBondLocalStencil_bareCovariantDerivativeFamily _ _).contDiffAt
       fun r d' d ↦ contDiffAt_covariantDerivativeCoeff _ r d' d⟩
@@ -145,7 +145,7 @@ lattice.  The coarse gauge action is `D̄_{j+1}(U) = L^{-(j+1)} D_{M^{j+1}(U)}(1
 (`eventually_chainLevelConfig_eq_expField`), so that `D̄_{j+1}(U(B)) = L^{-(j+1)} G(Φ_{j+1}(B))`
 for the bond-local stencil `G(z) = D_{e^{iz}}` of `T^{(j+1)}`, whose vertices at the Bloch waves of
 the top lattice have symbols
-(`hasStencilBlochVertexSymbolsAlong_bareCovariantDerivativeFamily`).  The chain rule
+(`hasStencilBlochVertexFibresAlong_bareCovariantDerivativeFamily`).  The chain rule
 (`hasVertexSymbolsAlong_chainLevelConfigFamily`) gives the symbols from those of the Taylor
 coefficients of `Φ_{j+1}` (`eventually_exists_hasTaylorSymbolsAlong_chainLevelLogField`), and the
 constant `L^{-(j+1)}` multiplies them (`HasVertexSymbolsAlong.const_smul`). -/
@@ -166,7 +166,7 @@ theorem eventually_exists_hasVertexSymbolsAlong_levelGaugeActionFamily_succ
     simp only [levelGaugeActionFamily, configFamily, chainLevelGaugeAction_eq_smul, map_smul]
   simp only [e]
   exact ⟨_, _, _, (P.hasVertexSymbolsAlong_chainLevelConfigFamily hj hT
-    (P.hasStencilBlochVertexSymbolsAlong_bareCovariantDerivativeFamily n (j + 1)
+    (P.hasStencilBlochVertexFibresAlong_bareCovariantDerivativeFamily n (j + 1)
       hj).hasBlochVertexSymbolsAlong
     fun _ ↦ (isBondLocalStencil_bareCovariantDerivativeFamily _ _).contDiffAt
       fun r d' d ↦ contDiffAt_covariantDerivativeCoeff _ r d' d).const_smul _⟩

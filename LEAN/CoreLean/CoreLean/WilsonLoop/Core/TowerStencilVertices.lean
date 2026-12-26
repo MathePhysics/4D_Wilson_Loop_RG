@@ -13,7 +13,7 @@ step `n + 1`, the cells of the top lattice `T^{(n+1)}` chart the sites and the b
 `T^{(j)}` of every level `j ≤ n + 1` affinely (`towerChart_isAffineIntChart`), so the families of
 the bare torus of `T^{(j)}` which are bond-local stencils in the field `z` of the bonds have
 symbols of their vertices at the Bloch waves of the top lattice
-(`hasStencilBlochVertexSymbolsAlong_of_isBondLocalStencil`, `HasStencilBlochVertexSymbolsAlong`):
+(`hasStencilBlochVertexFibresAlong_of_isBondLocalStencil`, `HasStencilBlochVertexFibresAlong`):
 the Hessian `z ↦ 𝐇(e^{iz})` (`bareLevelHessianFamily`) and the covariant derivative
 `z ↦ D_{e^{iz}}` (`bareCovariantDerivativeFamily`).  These are the inputs `G` of the chain rule
 for the symbols of the vertices (`HasBlochVertexSymbolsAlong.hasVertexSymbolsAlong_comp`) along
@@ -23,8 +23,8 @@ level `j`.
 
 ## Main statements
 
-* `ZeroCouplingSetting.hasStencilBlochVertexSymbolsAlong_bareLevelHessianFamily`: the Hessian.
-* `ZeroCouplingSetting.hasStencilBlochVertexSymbolsAlong_bareCovariantDerivativeFamily`: the
+* `ZeroCouplingSetting.hasStencilBlochVertexFibresAlong_bareLevelHessianFamily`: the Hessian.
+* `ZeroCouplingSetting.hasStencilBlochVertexFibresAlong_bareCovariantDerivativeFamily`: the
   covariant derivative.
 
 ## References
@@ -78,10 +78,10 @@ have symbols** (Supplement `S-sec:symbols`, "Symbols"): the family `z ↦ 𝐇(e
 lattice `T^{(j)}`, `j ≤ n + 1`, a bond-local stencil (`isBondLocalStencil_bareLevelHessianFamily`),
 read in the charts of the bonds of `T^{(j)}` by the cells of `T^{(n+1)}`, with the offsets
 `o(μ, t) = t - (s-1)/2` (`blockOffset`) of the points of a cell of side `s = L^{n+1-j}`
-(`hasStencilBlochVertexSymbolsAlong_of_isBondLocalStencil`), has the symbols `stencilBlochSymbol`,
+(`hasStencilBlochVertexFibresAlong_of_isBondLocalStencil`), has the symbols `stencilBlochSymbol`,
 `stencilBlochSymbol₂` of the stencil. -/
-theorem hasStencilBlochVertexSymbolsAlong_bareLevelHessianFamily (n j : ℕ) (hj : j ≤ n + 1) :
-    HasStencilBlochVertexSymbolsAlong atTop
+theorem hasStencilBlochVertexFibresAlong_bareLevelHessianFamily (n j : ℕ) (hj : j ≤ n + 1) :
+    HasStencilBlochVertexFibresAlong atTop
       (fun m ↦ P.towerBondChart n m j hj)
       (fun m ↦ P.towerBondChart n m j hj)
       (fun m ↦ P.towerBondChart n m j hj)
@@ -96,7 +96,7 @@ theorem hasStencilBlochVertexSymbolsAlong_bareLevelHessianFamily (n j : ℕ) (hj
         levelHessianShift)
       (stencilSlots (L ^ (n + 1 - j)) (bondOffset n j) (bondComp n j) (bondOffset n j)
         levelHessianSlotDir levelHessianSlotOffset) :=
-  hasStencilBlochVertexSymbolsAlong_of_isBondLocalStencil (P.tendsto_chainScales_cellNum n (n + 1))
+  hasStencilBlochVertexFibresAlong_of_isBondLocalStencil (P.tendsto_chainScales_cellNum n (n + 1))
     (fun m ↦ P.pow_mul_cellNum_eq_levelSize n m j hj)
     (fun m ↦ (P.towerChart_isAffineIntChart n m j hj).prodSnd_isAffineIntOver _)
     (fun m ↦ (P.towerChart_isAffineIntChart n m j hj).prodSnd_isAffineIntOver _)
@@ -110,9 +110,9 @@ of the lattice `T^{(j)}`, `j ≤ n + 1`, at the spacing `1`, a bond-local stenci
 (`isBondLocalStencil_bareCovariantDerivativeFamily`), read in the charts of the sites and of the
 bonds of `T^{(j)}` by the cells of `T^{(n+1)}`, has
 the symbols `stencilBlochSymbol`, `stencilBlochSymbol₂` of the stencil. -/
-theorem hasStencilBlochVertexSymbolsAlong_bareCovariantDerivativeFamily (n j : ℕ)
+theorem hasStencilBlochVertexFibresAlong_bareCovariantDerivativeFamily (n j : ℕ)
     (hj : j ≤ n + 1) :
-    HasStencilBlochVertexSymbolsAlong atTop
+    HasStencilBlochVertexFibresAlong atTop
       (fun m ↦ P.towerChart n m j hj)
       (fun m ↦ P.towerBondChart n m j hj)
       (fun m ↦ P.towerBondChart n m j hj)
@@ -127,7 +127,7 @@ theorem hasStencilBlochVertexSymbolsAlong_bareCovariantDerivativeFamily (n j : �
       (stencilReading (L ^ (n + 1 - j)) (siteOffset n j) (fun _ ↦ ()) (bondOffset n j)
         (unitShift 1))
       (stencilSlots (L ^ (n + 1 - j)) (bondOffset n j) (bondComp n j) (bondOffset n j) id 0) :=
-  hasStencilBlochVertexSymbolsAlong_of_isBondLocalStencil (P.tendsto_chainScales_cellNum n (n + 1))
+  hasStencilBlochVertexFibresAlong_of_isBondLocalStencil (P.tendsto_chainScales_cellNum n (n + 1))
     (fun m ↦ P.pow_mul_cellNum_eq_levelSize n m j hj)
     (fun m ↦ (P.towerChart_isAffineIntChart n m j hj).isAffineIntOver_self)
     (fun m ↦ (P.towerChart_isAffineIntChart n m j hj).prodSnd_isAffineIntOver _)

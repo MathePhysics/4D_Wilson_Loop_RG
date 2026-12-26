@@ -191,7 +191,7 @@ The proof is the chain rule for the symbols of the vertices
 `𝐇(U(B)) = G(Φ(B))` for the logarithm `Φ(B)` of `U(B)`
 (`eventually_nhds_towerConfig_chainLandauConfig_eq_expField`) and the bond-local stencil
 `G(z) = 𝐇(e^{iz})` (`Core/HessianBondStencil.lean`), whose vertices at the Bloch waves of the top
-lattice have symbols (`hasStencilBlochVertexSymbolsAlong_bareLevelHessianFamily`), and the Taylor
+lattice have symbols (`hasStencilBlochVertexFibresAlong_bareLevelHessianFamily`), and the Taylor
 coefficients of `Φ` have symbols (`eventually_exists_hasTaylorSymbolsAlong_chainLogField`; the
 values on a cell are `S-lem:top-taylor` (i)–(ii), sorried in
 `eventually_exists_hasTaylorCellSymbolsAlong_chainLogField`). -/
@@ -205,7 +205,7 @@ theorem eventually_exists_hasVertexSymbolsAlong_chainHessianFamily [ConnectedSpa
   filter_upwards [eventually_exists_hasTaylorSymbolsAlong_chainLogField] with P hT n
   obtain ⟨φ₁, φ₁', φ₂, hT⟩ := hT n
   exact ⟨_, _, _, P.hasVertexSymbolsAlong_chainConfigFamily hT
-    (P.hasStencilBlochVertexSymbolsAlong_bareLevelHessianFamily n 0
+    (P.hasStencilBlochVertexFibresAlong_bareLevelHessianFamily n 0
       (Nat.zero_le _)).hasBlochVertexSymbolsAlong
     fun _ ↦ contDiffAt_bareLevelHessianFamily _ _⟩
 

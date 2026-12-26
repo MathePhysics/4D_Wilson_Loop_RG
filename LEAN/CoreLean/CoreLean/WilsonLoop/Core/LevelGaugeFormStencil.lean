@@ -184,7 +184,7 @@ theorem exists_hasBlochVertexSymbolsAlong_unitFormGauge (hj : j ≤ n) :
   obtain ⟨m', hm', hm'ρ, hc, hf⟩ := (hmF.and <| hmJ.and <|
     (hK.eventually_gt_atTop (2 * (L ^ (n + 1 - j) + 4 * L + L ^ (n + 1 - j)))).and
     (hN.eventually_gt_atTop (2 * GridMaps.radL ((L - 1) / 2) j (L ^ (n + 1 - j) + 4 * L)))).exists
-  exact ⟨_, _, _, _, (P.hasStencilBlochVertexSymbolsAlong_of_reference (Nat.zero_le _)
+  exact ⟨_, _, _, _, (P.hasStencilBlochVertexFibresAlong_of_reference (Nat.zero_le _)
     (LieSpace.realForm h𝔤)
     (fun m ↦ bareMapFamily h𝔤 (P.levelReFormOperatorAt unitFormGauge n m j hj))
     ((hmF.and hmJ).mono fun m hm ↦

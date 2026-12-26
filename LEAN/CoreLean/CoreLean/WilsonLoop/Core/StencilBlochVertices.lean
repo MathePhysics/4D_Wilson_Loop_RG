@@ -17,13 +17,13 @@ translations act on the fine lattice through charts affine in integer coordinate
 `(h, b) ↦ (s h̃ + o(b), π(b))` (`FundamentalChart.IsAffineIntOver`), as the charts of the tower of
 the chain are.  The vertices of `G` at the Bloch waves of the coarse lattice
 (`HasBlochVertexSymbolsAlong`) then have symbols which are trigonometric polynomials, the same on
-all the large tori (`hasStencilBlochVertexSymbolsAlong_of_isBondLocalStencil`).  The same holds for
+all the large tori (`hasStencilBlochVertexFibresAlong_of_isBondLocalStencil`).  The same holds for
 decimated stencils (`IsDecimatedBondLocalStencil`), whose output is read on a coarser torus
 `(ℤ/N')^4` and which read their input fields at the points `ι₀ y` of a torus `(ℤ/N₀)^4` and the
 field `z` at the points `ι y` of `(ℤ/N)^4`, `ι₀` and `ι` being multiplications by integers `L₀`
 and `L` in integer coordinates: the symbols are those of the stencil with the cell offsets `o'` of
 the output chart replaced by `L₀ • o'` in the shifts and by `L • o'` in the slots
-(`hasStencilBlochVertexSymbolsAlong_of_isDecimatedBondLocalStencil`), as for a block average read on
+(`hasStencilBlochVertexFibresAlong_of_isDecimatedBondLocalStencil`), as for a block average read on
 the coarse lattice (`ι₀ = ι`), or for the map of the central bonds, which reads its input on the
 coarse lattice itself (`ι₀ = id`, with a chart affine over itself,
 `FundamentalChart.isAffineIntOver_refl`).
@@ -50,7 +50,7 @@ the slots (`IsDecimatedBondLocalStencil.complexDerivMap_apply`,
   of a stencil.
 * `stencilBlochSymbol`, `stencilBlochSymbol₂`: the symbols of the vertices of a bond-local stencil
   at the Bloch waves, given the readings of the Bloch waves at its shifts and at its slots.
-* `HasStencilBlochVertexSymbolsAlong`: the vertices of a family at the Bloch waves have these
+* `HasStencilBlochVertexFibresAlong`: the vertices of a family at the Bloch waves have these
   symbols, for given readings.
 
 ## Main statements
@@ -73,9 +73,9 @@ the slots (`IsDecimatedBondLocalStencil.complexDerivMap_apply`,
 * `hasBlochVertexFibresAlong_of_isDecimatedBondLocalStencil`: **the vertices of a decimated
   bond-local stencil at the Bloch waves of a coarser lattice have fibre symbols**, at every pair of
   labels.
-* `hasStencilBlochVertexSymbolsAlong_of_isDecimatedBondLocalStencil`: **the vertices of a decimated
+* `hasStencilBlochVertexFibresAlong_of_isDecimatedBondLocalStencil`: **the vertices of a decimated
   bond-local stencil at the Bloch waves of a coarser lattice have symbols**;
-  `hasStencilBlochVertexSymbolsAlong_of_isBondLocalStencil` is the undecimated case.
+  `hasStencilBlochVertexFibresAlong_of_isBondLocalStencil` is the undecimated case.
 
 ## References
 
@@ -401,7 +401,7 @@ variable (π' : Dc' → D') (C : P → D' → D → (J → E) → V₀ →L[ℝ]
 of the bonds at the slots: `u ↦ (X ↦ (b' ↦ Σ_r Σ_d C̃¹_{r π'(b') d}[Z̃_u(b')] X̃(r, d, b')))`, with
 `Z̃_u = S(εp) u` and `X̃ = R(p') X`.  For a stencil read on the cells of a coarse lattice the
 readings are `stencilReading` and `stencilSlots`
-(`hasStencilBlochVertexSymbolsAlong_of_isDecimatedBondLocalStencil`). -/
+(`hasStencilBlochVertexFibresAlong_of_isDecimatedBondLocalStencil`). -/
 def stencilBlochSymbol (ε : ℤ) (p' p : EuclideanSpace ℝ (Fin 4)) :
     (Dz → E') →ₗ[ℂ] (Dc → V') →ₗ[ℂ] (Dc' → W') :=
   (LinearMap.lcomp ℂ (Dc' → W') (R p') ∘ₗ stencilContract eE e₀ e₀' π' C) ∘ₗ S (ε • p)
@@ -590,9 +590,9 @@ along `l`, with the coefficients `C`, the components `π'` of the target cell, t
 the Bloch waves of the fields at the shifts and `S` of those of the bonds at the slots: the
 vertices have the symbols `stencilBlochSymbol` at the Bloch waves of `q`, `-q` and `0`, and
 `stencilBlochSymbol₂`, at every pair of labels (`HasBlochVertexFibresAlong`,
-`hasStencilBlochVertexSymbolsAlong_iff`).
+`hasStencilBlochVertexFibresAlong_iff`).
 The readings are given once, so that statements read compactly. -/
-def HasStencilBlochVertexSymbolsAlong (l : Filter α)
+def HasStencilBlochVertexFibresAlong (l : Filter α)
     (c : ∀ a, AddAction.FundamentalChart (Site (K a)) Dc (Y a))
     (c' : ∀ a, AddAction.FundamentalChart (Site (K a)) Dc' (Y' a))
     (cz : ∀ a, AddAction.FundamentalChart (Site (K a)) Dz (Yz a))
@@ -606,7 +606,7 @@ def HasStencilBlochVertexSymbolsAlong (l : Filter α)
     (stencilBlochSymbol eE e₀ e₀' π' C R S (-1))
     (fun p' ↦ stencilBlochSymbol eE e₀ e₀' π' C R S 0 p' 0) (stencilBlochSymbol₂ eE e₀ e₀' π' C R S)
 
-theorem hasStencilBlochVertexSymbolsAlong_iff {l : Filter α}
+theorem hasStencilBlochVertexFibresAlong_iff {l : Filter α}
     {c : ∀ a, AddAction.FundamentalChart (Site (K a)) Dc (Y a)}
     {c' : ∀ a, AddAction.FundamentalChart (Site (K a)) Dc' (Y' a)}
     {cz : ∀ a, AddAction.FundamentalChart (Site (K a)) Dz (Yz a)}
@@ -616,19 +616,19 @@ theorem hasStencilBlochVertexSymbolsAlong_iff {l : Filter α}
     {C : P → D' → D → (J → E) → V₀ →L[ℝ] W₀}
     {R : EuclideanSpace ℝ (Fin 4) → (Dc → V') →ₗ[ℂ] (P × D × Dc' → V')}
     {S : EuclideanSpace ℝ (Fin 4) → (Dz → E') →ₗ[ℂ] (Dc' → J → E')} :
-    HasStencilBlochVertexSymbolsAlong l c c' cz e e' ez G eE e₀ e₀' π' C R S ↔
+    HasStencilBlochVertexFibresAlong l c c' cz e e' ez G eE e₀ e₀' π' C R S ↔
       HasBlochVertexFibresAlong l c c' cz e e' ez G (stencilBlochSymbol eE e₀ e₀' π' C R S 1)
         (stencilBlochSymbol eE e₀ e₀' π' C R S (-1))
         (fun p' ↦ stencilBlochSymbol eE e₀ e₀' π' C R S 0 p' 0)
         (stencilBlochSymbol₂ eE e₀ e₀' π' C R S) :=
   Iff.rfl
 
-alias ⟨HasStencilBlochVertexSymbolsAlong.hasBlochVertexFibresAlong, _⟩ :=
-  hasStencilBlochVertexSymbolsAlong_iff
+alias ⟨HasStencilBlochVertexFibresAlong.hasBlochVertexFibresAlong, _⟩ :=
+  hasStencilBlochVertexFibresAlong_iff
 
 /-- The symbols of a stencil off the singular points of the vertices
 (`HasBlochVertexFibresAlong.toHasBlochVertexSymbolsAlong`). -/
-theorem HasStencilBlochVertexSymbolsAlong.hasBlochVertexSymbolsAlong {l : Filter α}
+theorem HasStencilBlochVertexFibresAlong.hasBlochVertexSymbolsAlong {l : Filter α}
     {c : ∀ a, AddAction.FundamentalChart (Site (K a)) Dc (Y a)}
     {c' : ∀ a, AddAction.FundamentalChart (Site (K a)) Dc' (Y' a)}
     {cz : ∀ a, AddAction.FundamentalChart (Site (K a)) Dz (Yz a)}
@@ -638,7 +638,7 @@ theorem HasStencilBlochVertexSymbolsAlong.hasBlochVertexSymbolsAlong {l : Filter
     {C : P → D' → D → (J → E) → V₀ →L[ℝ] W₀}
     {R : EuclideanSpace ℝ (Fin 4) → (Dc → V') →ₗ[ℂ] (P × D × Dc' → V')}
     {S : EuclideanSpace ℝ (Fin 4) → (Dz → E') →ₗ[ℂ] (Dc' → J → E')}
-    (h : HasStencilBlochVertexSymbolsAlong l c c' cz e e' ez G eE e₀ e₀' π' C R S) :
+    (h : HasStencilBlochVertexFibresAlong l c c' cz e e' ez G eE e₀ e₀' π' C R S) :
     HasBlochVertexSymbolsAlong l c c' cz e e' ez G (stencilBlochSymbol eE e₀ e₀' π' C R S 1)
       (stencilBlochSymbol eE e₀ e₀' π' C R S (-1))
       (fun p' ↦ stencilBlochSymbol eE e₀ e₀' π' C R S 0 p' 0)
@@ -710,7 +710,7 @@ include hK hN₀ hN hc hc' hcz hι₀ hι
 omit [FiniteDimensional ℂ E'] [FiniteDimensional ℂ V'] [FiniteDimensional ℂ W'] in
 /-- **The fibres of the vertices of first order of a decimated bond-local stencil at the Bloch
 waves** (Supplement `S-sec:symbols`, "Symbols", `S-eq:vertex-symbols`): in the setting of
-`hasStencilBlochVertexSymbolsAlong_of_isDecimatedBondLocalStencil`, eventually along `l`, at every
+`hasStencilBlochVertexFibresAlong_of_isDecimatedBondLocalStencil`, eventually along `l`, at every
 label `q` (`0` included), at the Bloch waves of `εq`, and at every plane wave `q'` (on the lattice
 `ℤq` included), the fibre of the vertex is `stencilBlochSymbol` at the momenta of `q'` and `q`:
 the vertex is the decimated stencil of the vertices of the coefficients at the values of the
@@ -752,7 +752,7 @@ theorem eventually_blochFibre_complexDerivMap_eq_stencilBlochSymbol
 omit [FiniteDimensional ℂ E'] [FiniteDimensional ℂ V'] [FiniteDimensional ℂ W'] in
 /-- **The fibres of the vertices of second order of a decimated bond-local stencil at the Bloch
 waves** (Supplement `S-sec:symbols`, "Symbols", `S-eq:vertex-symbols`): in the setting of
-`hasStencilBlochVertexSymbolsAlong_of_isDecimatedBondLocalStencil`, eventually along `l`, at every
+`hasStencilBlochVertexFibresAlong_of_isDecimatedBondLocalStencil`, eventually along `l`, at every
 label `q` and every plane wave `q'`, the fibre of the vertex of second order at the Bloch waves of
 `-q` and `q` is `stencilBlochSymbol₂` at the momenta of `q'` and `q`
 (`IsDecimatedBondLocalStencil.complexDeriv₂Map_apply`). -/
@@ -792,7 +792,7 @@ theorem eventually_blochFibre_complexDeriv₂Map_eq_stencilBlochSymbol₂
 
 /-- **The vertices of a decimated bond-local stencil at the Bloch waves of a coarser lattice have
 fibre symbols** (Supplement `S-sec:symbols`, "Symbols", `S-eq:vertex-symbols`): in the setting of
-`hasStencilBlochVertexSymbolsAlong_of_isDecimatedBondLocalStencil`, the fibres of the vertices of
+`hasStencilBlochVertexFibresAlong_of_isDecimatedBondLocalStencil`, the fibres of the vertices of
 `G` at the Bloch waves are, at every pair of labels (`q = 0` and `q' ∈ ℤq` included), the values of
 the symbols `stencilBlochSymbol` and `stencilBlochSymbol₂` of the stencil, continuous everywhere
 (`HasBlochVertexFibresAlong`): the vertices are the decimated stencils of the vertices of the
@@ -887,14 +887,14 @@ coefficients at the values of the Bloch waves on the slots, at every label and e
 `eventually_blochFibre_complexDeriv₂Map_eq_stencilBlochSymbol₂`), with no singular point
 (`hasBlochVertexFibresAlong_of_isDecimatedBondLocalStencil`).  Only the base cell of the target is
 read, so its scale `s'` is free. -/
-theorem hasStencilBlochVertexSymbolsAlong_of_isDecimatedBondLocalStencil
+theorem hasStencilBlochVertexFibresAlong_of_isDecimatedBondLocalStencil
     (hC : ∀ r d' d, ContDiffAt ℝ 2 (C r d' d) 0)
     {G : ∀ a, Site (K a) → (Fin 4 × Site (N a) → E) →
       PiLp 2 (fun _ : Y a ↦ V₀) →L[ℝ] PiLp 2 (fun _ : Y' a ↦ W₀)}
     (hG : ∀ᶠ a in l, ∀ q,
       IsDecimatedBondLocalStencil (cf a) (c'f a) (ι₀ a) (ι a) v κ w C (G a q))
     (eE : RealForm E E') (e₀ : RealForm V₀ V') (e₀' : RealForm W₀ W') :
-    HasStencilBlochVertexSymbolsAlong l c c' cz (fun a ↦ RealForm.piLp (fun _ : Y a ↦ e₀) 2)
+    HasStencilBlochVertexFibresAlong l c c' cz (fun a ↦ RealForm.piLp (fun _ : Y a ↦ e₀) 2)
       (fun a ↦ RealForm.piLp (fun _ : Y' a ↦ e₀') 2)
       (fun a ↦ RealForm.pi fun _ : Fin 4 × Site (N a) ↦ eE) G eE e₀ e₀' π' C
       (stencilReading s o π (fun b' μ ↦ L₀ * o' b' μ) v)
@@ -906,12 +906,12 @@ end Decimated
 
 /-- **The vertices of a bond-local stencil at the Bloch waves of a coarser lattice have
 symbols** (Supplement `S-sec:symbols`, "Symbols", `S-eq:vertex-symbols`): the case without
-decimation of `hasStencilBlochVertexSymbolsAlong_of_isDecimatedBondLocalStencil` (`ι₀ = ι = id`,
+decimation of `hasStencilBlochVertexFibresAlong_of_isDecimatedBondLocalStencil` (`ι₀ = ι = id`,
 `L₀ = L = 1`): eventually along `l` bond-local stencils, the families `G_a(q)` have at the Bloch
 waves vertices with the symbols `stencilBlochSymbol` (at the Bloch waves of `q`, `-q` and `0`) and
 `stencilBlochSymbol₂` of the readings `stencilReading` and `stencilSlots`, continuous
 trigonometric polynomials, the same on all the large tori (`HasBlochVertexFibresAlong`). -/
-theorem hasStencilBlochVertexSymbolsAlong_of_isBondLocalStencil [∀ a, AddAction (Site (N a)) (Y a)]
+theorem hasStencilBlochVertexFibresAlong_of_isBondLocalStencil [∀ a, AddAction (Site (N a)) (Y a)]
     [∀ a, AddAction (Site (N a)) (Y' a)] (hK : Tendsto K l atTop) {s : ℕ}
     (hN : ∀ a, s * K a = N a) {cf : ∀ a, AddAction.FundamentalChart (Site (N a)) D (Y a)}
     {c'f : ∀ a, AddAction.FundamentalChart (Site (N a)) D' (Y' a)}
@@ -931,11 +931,11 @@ theorem hasStencilBlochVertexSymbolsAlong_of_isBondLocalStencil [∀ a, AddActio
     (hG : ∀ᶠ a in l, ∀ q, IsBondLocalStencil (cf a) (c'f a) v κ w C (G a q))
     (eE : RealForm E E')
     (e₀ : RealForm V₀ V') (e₀' : RealForm W₀ W') :
-    HasStencilBlochVertexSymbolsAlong l c c' cz (fun a ↦ RealForm.piLp (fun _ : Y a ↦ e₀) 2)
+    HasStencilBlochVertexFibresAlong l c c' cz (fun a ↦ RealForm.piLp (fun _ : Y a ↦ e₀) 2)
       (fun a ↦ RealForm.piLp (fun _ : Y' a ↦ e₀') 2)
       (fun a ↦ RealForm.pi fun _ : Fin 4 × Site (N a) ↦ eE) G eE e₀ e₀' π' C
       (stencilReading s o π o' v) (stencilSlots s oz πz o' κ w) := by
-  have h := hasStencilBlochVertexSymbolsAlong_of_isDecimatedBondLocalStencil (L₀ := 1) (L := 1) hK
+  have h := hasStencilBlochVertexFibresAlong_of_isDecimatedBondLocalStencil (L₀ := 1) (L := 1) hK
     hN hN hc hc' hcz (ι₀ := fun _ ↦ id) (ι := fun _ ↦ id)
     (.of_forall fun _ _ ↦ by simp) (.of_forall fun _ _ ↦ by simp)
     hC hG eE e₀ e₀'

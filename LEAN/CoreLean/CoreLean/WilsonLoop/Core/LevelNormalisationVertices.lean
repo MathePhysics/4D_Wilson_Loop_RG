@@ -219,7 +219,7 @@ in that of the bonds of `T^{(j)}` along the translations `ψ_j = L^{n+1-j} ·` o
 (`isDecimatedBondLocalStencil_unitCentralMap`) with real analytic coefficients
 (`analyticAt_unitCentralStencilCoeff`), so its vertices have the symbols `stencilBlochSymbol`,
 `stencilBlochSymbol₂` of the stencil
-(`hasStencilBlochVertexSymbolsAlong_of_isDecimatedBondLocalStencil`).
+(`hasStencilBlochVertexFibresAlong_of_isDecimatedBondLocalStencil`).
 -/
 theorem exists_hasBlochVertexSymbolsAlong_bareLevelCentralMap (n j : ℕ) (hj : j ≤ n) :
     ∃ g₁ g₁' g₁₀ g₂, HasBlochVertexSymbolsAlong atTop
@@ -232,7 +232,7 @@ theorem exists_hasBlochVertexSymbolsAlong_bareLevelCentralMap (n j : ℕ) (hj : 
       (fun m _ ↦ bareMapFamily G.lieInput_of_compactSpace (P.levelCentralMapAt n m j hj))
       g₁ g₁' g₁₀ g₂ := by
   have : NeZero L := ⟨P.odd_L.pos.ne'⟩
-  refine ⟨_, _, _, _, (hasStencilBlochVertexSymbolsAlong_of_isDecimatedBondLocalStencil
+  refine ⟨_, _, _, _, (hasStencilBlochVertexFibresAlong_of_isDecimatedBondLocalStencil
     (s := 1) (s' := 1) (L₀ := 1) (L := L ^ (n + 1 - j)) (v := fun _ : Unit ↦ 0)
     (κ := fun x : (Fin 4 × (Fin 4 → Fin (L ^ (n - j)))) × Fin 4 × Site (L * 2) ↦ x.2.1)
     (w := fun x ↦

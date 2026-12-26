@@ -549,7 +549,7 @@ and `q`, have symbols linear in the values on the cell:
 
 For the bond-local stencils of the fine lattice (`IsBondLocalStencil`), read in charts of a
 coarser lattice affine in integer coordinates, such as the charts of the tower, the symbols are
-trigonometric polynomials, produced by `hasStencilBlochVertexSymbolsAlong_of_isBondLocalStencil`
+trigonometric polynomials, produced by `hasStencilBlochVertexFibresAlong_of_isBondLocalStencil`
 (`Core/StencilBlochVertices.lean`).
 
 It is `HasBlochVertexSymbolsOn` on the regular pairs of momenta `torusSymbolRegularSet` and the

@@ -147,7 +147,7 @@ theorem eventually_exists_hasUniformBounds_levelGaugeActionFamily [ConnectedSpac
   obtain ⟨φ, ψ, χ, ht⟩ := hT n (n + 1) le_rfl
   have hh := hb n φ ψ χ ht.toHasTaylorCellSymbolsAlong
   have h := (P.hasVertexSymbolsAlong_chainLevelConfigFamily le_rfl ht
-    (P.hasStencilBlochVertexSymbolsAlong_bareCovariantDerivativeFamily n (n + 1)
+    (P.hasStencilBlochVertexFibresAlong_bareCovariantDerivativeFamily n (n + 1)
       le_rfl).hasBlochVertexSymbolsAlong
     fun _ ↦ (isBondLocalStencil_bareCovariantDerivativeFamily _ _).contDiffAt
       fun r d' d ↦ contDiffAt_covariantDerivativeCoeff _ r d' d).const_smul (scale n)⁻¹

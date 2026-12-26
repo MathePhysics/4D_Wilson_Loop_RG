@@ -197,7 +197,7 @@ bond-local stencil (`isDecimatedBondLocalStencil_bareMapFamily_levelStepAt`) wit
 `y ↦ Ly` (`MultiscaleAverages.up_intCast`) and real analytic coefficients
 (`analyticAt_bareStepCoeff`), so its vertices have the symbols `stencilBlochSymbol`,
 `stencilBlochSymbol₂` of the stencil at the decimated offsets
-(`hasStencilBlochVertexSymbolsAlong_of_isDecimatedBondLocalStencil`). -/
+(`hasStencilBlochVertexFibresAlong_of_isDecimatedBondLocalStencil`). -/
 theorem exists_hasBlochVertexSymbolsAlong_bareChainLevelStep (n j : ℕ) (hj : j ≤ n) :
     ∃ g₁ g₁' g₁₀ g₂, HasBlochVertexSymbolsAlong atTop
       (fun m ↦ P.towerBondChart n m j (hj.trans n.le_succ))
@@ -211,7 +211,7 @@ theorem exists_hasBlochVertexSymbolsAlong_bareChainLevelStep (n j : ℕ) (hj : j
       g₁ g₁' g₁₀ g₂ := by
   -- the decimation `up` multiplies by `2 h + 1` with the block radius `h = (L - 1) / 2` of the
   -- chain, which is `(L - 1) / 2` for every `m` by definition (`blockRadius`, `chainScales_L`)
-  refine ⟨_, _, _, _, (hasStencilBlochVertexSymbolsAlong_of_isDecimatedBondLocalStencil
+  refine ⟨_, _, _, _, (hasStencilBlochVertexFibresAlong_of_isDecimatedBondLocalStencil
     (L₀ := 2 * ((L - 1) / 2) + 1) (L := 2 * ((L - 1) / 2) + 1)
     (v := stepBoxOffset ((L - 1) / 2)) (κ := Prod.fst)
     (w := fun b ↦ stepBoxOffset ((L - 1) / 2) b.2)

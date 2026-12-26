@@ -41,7 +41,7 @@ The vertices of such an operator at the Bloch waves then have symbols along the 
 * `ZeroCouplingSetting.exists_towerBondChart_ofs_eq`,
   `ZeroCouplingSetting.single_towerBondChart_reference`: the cell of a bond at a bounded
   displacement, and the forms concentrated at one bond on two tori.
-* `ZeroCouplingSetting.hasStencilBlochVertexSymbolsAlong_of_reference`: the symbols of the
+* `ZeroCouplingSetting.hasStencilBlochVertexFibresAlong_of_reference`: the symbols of the
   vertices, for a field on the bonds of a level.
 
 ## References
@@ -320,7 +320,7 @@ of this stencil: a shift is a translation of `T^{(n+1)}`, so the charts are thei
 and the slots are the bonds of the reference torus at their signed representatives, read at the
 scale `L^{n+1-j}`.  The coefficients are those of `A_{m'}` (`referenceStencilCoeff`,
 `contDiffAt_referenceStencilCoeff`), or of a family from which `A` is read. -/
-theorem hasStencilBlochVertexSymbolsAlong_of_reference (hj : j ≤ n + 1)
+theorem hasStencilBlochVertexFibresAlong_of_reference (hj : j ≤ n + 1)
     {E E' : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
     [AddCommGroup E'] [Module ℂ E'] [FiniteDimensional ℂ E'] (eE : RealForm E E')
     (A : ∀ m, (Fin 4 × Site (P.levelSize n m j) → E) →
@@ -331,14 +331,14 @@ theorem hasStencilBlochVertexSymbolsAlong_of_reference (hj : j ≤ n + 1)
       ZMod.piValMinAbs Prod.fst (fun x ↦ ZMod.piValMinAbs x.2) C (A m))
     (hC : ∀ r d' d, ContDiffAt ℝ 2 (C r d' d) 0)
     (e₀ : RealForm V₀ V') (e₀' : RealForm W₀ W') :
-    HasStencilBlochVertexSymbolsAlong atTop c c' (fun m ↦ P.towerBondChart n m j hj)
+    HasStencilBlochVertexFibresAlong atTop c c' (fun m ↦ P.towerBondChart n m j hj)
       (fun m ↦ RealForm.piLp (fun _ : Y m ↦ e₀) 2) (fun m ↦ RealForm.piLp (fun _ : Y' m ↦ e₀') 2)
       (fun m ↦ RealForm.pi fun _ : Fin 4 × Site (P.levelSize n m j) ↦ eE)
       (fun m _ ↦ A m) eE e₀ e₀' id C
       (stencilReading 1 (fun _ _ ↦ 0) id (fun _ _ ↦ 0) ZMod.piValMinAbs)
       (stencilSlots (L ^ (n + 1 - j)) (fun b i ↦ blockOffset (L ^ (n + 1 - j)) (b.2 i))
         (fun b ↦ (b.1, ())) (fun _ _ ↦ 0) Prod.fst fun x ↦ ZMod.piValMinAbs x.2) :=
-  hasStencilBlochVertexSymbolsAlong_of_isDecimatedBondLocalStencil
+  hasStencilBlochVertexFibresAlong_of_isDecimatedBondLocalStencil
     (s := 1) (s' := 1) (L₀ := 1) (L := L ^ (n + 1 - j))
     (ι₀ := fun _ ↦ id) (ι := fun m ↦ P.towerTranslationHom n m j)
     (P.tendsto_chainScales_cellNum n (n + 1)) (fun _ ↦ one_mul _)

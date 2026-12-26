@@ -174,7 +174,7 @@ theorem isBondBondFamily_halfLieL2 (n : ℕ) :
     fun _ _ ↦ rfl
   isComplexification_field _ := RealForm.isComplexification_translation _ _ _
   hasBlochVertexSymbols :=
-    (hasStencilBlochVertexSymbolsAlong_of_isBondLocalStencil
+    (hasStencilBlochVertexFibresAlong_of_isBondLocalStencil
       (P.tendsto_chainScales_cellNum n (n + 1))
       (fun m ↦ P.pow_mul_cellNum_eq_levelSize n m 0 (Nat.zero_le _))
       (fun m ↦ (P.towerChart_isAffineIntChart n m 0 (Nat.zero_le _)).prodSnd_isAffineIntOver _)

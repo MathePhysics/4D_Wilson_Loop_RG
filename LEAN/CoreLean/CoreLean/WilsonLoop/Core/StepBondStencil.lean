@@ -23,7 +23,7 @@ the box, applied to the form with the value `X` at the bond `(ν, x)` only, proj
 (`analyticAt_bareStepCoeff`, `RelativeAverage.analyticAt_Qlin_apply_of_eq_one`).  Read on the
 chain, its vertices at the Bloch waves of the top lattice therefore have the explicit symbols of
 the stencil at the decimated offsets
-(`hasStencilBlochVertexSymbolsAlong_of_isDecimatedBondLocalStencil`,
+(`hasStencilBlochVertexFibresAlong_of_isDecimatedBondLocalStencil`,
 `MultiscaleAverages.up_intCast`;
 `ZeroCouplingSetting.exists_hasBlochVertexSymbolsAlong_bareChainLevelStep`).
 

@@ -103,7 +103,7 @@ theorem exists_isBlochFibreFamilyAlong_bareCovariantDerivative (n : ℕ) :
       (analyticAt_bareCovariantDerivativeFamily h𝔤 (P.levelSize n m 0)).contDiffAt) ?_
     (P.continuous_levelGaugeSymbol n 0)
     (fun _ hℓ q ↦ P.levelGaugeSymbol_add_of_mem_cubicLattice n 0 q hℓ)
-    (P.hasStencilBlochVertexSymbolsAlong_bareCovariantDerivativeFamily n 0
+    (P.hasStencilBlochVertexFibresAlong_bareCovariantDerivativeFamily n 0
       (Nat.zero_le _)).hasBlochVertexFibresAlong
   convert P.hasFibreSymbol_chainLevelGaugeAction_one n 0 (Nat.zero_le _) using 2 with m
   exact congrArg ((cellForm (Site (P.levelSize n m 0))).extendHom
@@ -134,7 +134,7 @@ theorem exists_isBlochFibreFamilyAlong_bareLevelHessian {n : ℕ}
     (fun m ↦ (isTranslationCovariant_levelHessian h𝔤
       (P.towerTranslationHom n m 0)).isGaugeTranslationCovariant)
     (.of_forall fun m ↦ contDiffAt_bareLevelHessianFamily h𝔤 (P.levelSize n m 0)) ?_ hc hp
-    (P.hasStencilBlochVertexSymbolsAlong_bareLevelHessianFamily n 0
+    (P.hasStencilBlochVertexFibresAlong_bareLevelHessianFamily n 0
       (Nat.zero_le _)).hasBlochVertexFibresAlong
   exact hg.mono fun m hm q ↦ (congrArg (fun A ↦ blochFibre _ _ _
     ((cellForm (Fin 4 × Site (P.levelSize n m 0))).extend A))

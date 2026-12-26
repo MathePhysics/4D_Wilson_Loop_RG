@@ -337,7 +337,7 @@ theorem IsLevelLocalBilinear.exists_isBlochFibreFamilyAlong
       IsDecimatedBondLocalStencil.isCovariantNear (.id _) (P.towerTranslationHom n m i) hm 0
     contDiffAt := .of_forall fun m _ ↦ hφ m
     symbol_zero := ?_
-    hasBlochVertexSymbols := (P.hasStencilBlochVertexSymbolsAlong_of_reference hi eE _ hS'
+    hasBlochVertexSymbols := (P.hasStencilBlochVertexFibresAlong_of_reference hi eE _ hS'
       (contDiffAt_referenceStencilCoeff _ _ (hφ m')) _ _).hasBlochVertexFibresAlong }⟩
   · refine (IsTorusSymbolOn.const _ _ _ _ 0).congr (fun m _ _ ↦ ?_) fun _ _ ↦ rfl
     rw [h0, levelPairingFamily_zero, ContinuousLinearMap.toLinearMap_zero, map_zero,

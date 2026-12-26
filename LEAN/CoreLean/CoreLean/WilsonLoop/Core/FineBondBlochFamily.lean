@@ -209,7 +209,7 @@ the large tori, bond-local stencils with the coefficients of the family on one t
 of class `C²` at `0`, and the `A_m(1)` have the continuous periodic fibre symbol `g`, then they are
 a Bloch vertex family at every pair of labels, with the symbol `g` at `0`.  The stencil gives the
 covariance under the translations (`IsDecimatedBondLocalStencil.isCovariantNear`) and the symbols of
-the vertices (`hasStencilBlochVertexSymbolsAlong_of_reference`). -/
+the vertices (`hasStencilBlochVertexFibresAlong_of_reference`). -/
 theorem exists_isBlochFibreFamilyAlong_bareMapFamily_of_reference {n m' : ℕ} {D D' : Type*}
     [Fintype D] [Finite D'] {Y Y' : ℕ → Type*}
     [∀ m, Fintype (Y m)] [∀ m, DecidableEq (Y m)] [∀ m, Fintype (Y' m)]
@@ -241,7 +241,7 @@ theorem exists_isBlochFibreFamilyAlong_bareMapFamily_of_reference {n m' : ℕ} {
       hm.isCovariantNear (.id _) (P.towerTranslationHom n m 0) 0
     contDiffAt := .of_forall fun m _ ↦ hC m
     symbol_zero := hg.isTorusFibreSymbolAlong_bareMapFamily_zero h𝔤 hc hp
-    hasBlochVertexSymbols := (P.hasStencilBlochVertexSymbolsAlong_of_reference
+    hasBlochVertexSymbols := (P.hasStencilBlochVertexFibresAlong_of_reference
       (Nat.zero_le _) 𝔤ᵣ (fun m ↦ bareMapFamily h𝔤 (A m)) hS
       (contDiffAt_referenceStencilCoeff (c m') (c' m') (hC m')) 𝔤ᵣ 𝔤ᵣ).hasBlochVertexFibresAlong }⟩
 
