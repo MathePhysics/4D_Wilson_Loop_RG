@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.WilsonLoop.Core.ActionFluctuation
+public import CoreLean.WilsonLoop.Core.ActionFluctuationField
 public import CoreLean.WilsonLoop.Core.CurrentLocality
 public import CoreLean.WilsonLoop.Core.DeviationBlockBounds
 public import CoreLean.WilsonLoop.Core.FluctuationJacobianBound
@@ -51,8 +51,7 @@ the part `𝐏_g` of the remainder of the fluctuation (`DomainSeq.stepActionRema
 * `DomainSeq.IsSmallStepData.stepActionChange_zero`: `E(g; 0) = 0` for a step with small data.
 * `DomainSeq.exists_isSmallStepData`: for `ε₁` small the data of a step are small.
 * `DomainSeq.exists_stepActionChange_regime`: for `ε₁` small the data of a step are small, and
-  there is a field of the moves of `prop:action-fluctuation` (through the stated
-  `exists_isStepMoveField`).
+  there is a field of the moves of `prop:action-fluctuation` (`exists_isStepMoveField`).
 * `DomainSeq.exists_stepActionChange_one_zero`: `E(1; 0) = 0`.
 
 ## Implementation notes

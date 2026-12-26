@@ -34,12 +34,12 @@ decay of `thm:background-field`(iv) away from the moved bonds.
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.DomainSeq.exists_isStepMoveField`: **`prop:action-fluctuation`**, with the
-  holomorphy of `thm:background-field`(ii) and the bounds of `thm:background-field`(iv) summed over
-  the moved bonds (stated, not proved).
 * `CoreLean.WilsonLoop.DomainSeq.IsStepMoveField.action_orderBackground_eq`: its first identity,
   `A(U_n(V_n)) = A(e^{ia₀𝓗(B')}U)` for the minimal configuration `U_n(V_n)` in the axial gauge
   (`DomainSeq.orderBackground`).
+
+The proposition itself, the existence of such a field in the setting of a step, is
+`CoreLean.WilsonLoop.DomainSeq.exists_isStepMoveField` (`Core/ActionFluctuationField.lean`).
 
 ## Implementation notes
 
@@ -171,47 +171,8 @@ structure IsStepMoveField (a₀v a₁v : ℝ) (n : ℕ) (hn : n ≤ S.k) (V : Da
 
 end MoveField
 
-variable {G : GaugeGroup N} [CompactSpace G.carrier]
-
-/-- **The action in the fluctuation** (Core, `prop:action-fluctuation`, with
-`thm:background-field`(ii) and (iv)): for a connected group and `L ≥ 28` there are a block size
-`M_c` and numbers `B₆ ≥ 0` and `δ > 0`, depending on `L` and `G` only, such that for the logarithm
-radius `r_G` and the numbers `a^v_0, a^v_1 > 0` and `B₃` of `thm:minimiser` there are a radius
-`a₈ > 0` of the moves and a bound `ε₀ > 0` on `ε₁` with the following property.  In the setting
-of a step of the order `n` (`DomainSeq.IsStepSetting`) with `ε₁ ≤ ε₀`, in which `thm:minimiser`
-holds for the old sequence, for every minimal configuration `U` of the new sequence for the data
-`V` (for instance `U_{n+1}`, `IsStepSetting.isMinimal_stepBackgroundField`), there is a field `𝓗`
-of the moves `B'` of the field `M^n(U)` of the layer `n` with the properties of `IsStepMoveField`
-on the polydisc `‖B'‖_∞ < a₈`: at real `B'`, the minimal configuration of the old sequence for
-the data with the field `e^{iB'}M^n(U)` on the layer `n` is `(e^{ia₀𝓗(B')}U)^w`, and so
-`A(U_n(e^{iB'}V^{(n)})) = A(e^{ia₀𝓗(B')}U)` (`IsStepMoveField.action_orderBackground_eq`).
-
-The Core's proof: `U` is a minimal and critical configuration of the old sequence for the data
-`V_o` with `M^n(U)` on the layer `n`, in `𝔘(B₃ε₁)` (the remark after `def:step-setting`); the moved
-data are regular with `2B₃ε₁ + 8√N a₈ ≤ a^v_1`; `lem:nearby-critical` at the base `U`, with the
-constraint field `𝔟`, `‖𝔟‖_{∞,(-1)} = ‖B'‖_∞ ≤ a₈`, gives the critical configuration
-`(e^{ia₀𝓗(𝔟)}U)^{u_*}` of the moved data in `𝔘(a^v_0)`, which by `thm:minimiser`(ii) lies in the
-orbit of the minimal one.  The holomorphy and the bounds are those of `thm:background-field`(ii),
-(iv) at the base `U` of the old sequence, with the regularity constant `ε₁` raised to `a₈/C_d`.
-
-The statement takes every move of the layer `n`, not only those carried by `𝖻(𝒪)`; the old
-sequence does not read the bonds without an end in `Ω_n`.  It assumes `a^v_0 > 0`, as the numbers
-of `thm:minimiser` are (`MinimiserConstants.a₀v_pos`): at `a^v_0 ≤ 0` the sets `𝔘(a^v_0)` of the
-minimal configurations carry no information. -/
-theorem exists_isStepMoveField [ConnectedSpace G.carrier] (hG : G.LieInput) {L : ℕ}
-    (hL : 28 ≤ L) :
-    ∃ Mc : ℕ, ∃ B₆ ≥ (0 : ℝ), ∃ δ > (0 : ℝ), ∀ {r : ℝ} (hr : G.IsLogRadius r) (a₀v a₁v B₃ : ℝ),
-      0 < a₀v → 0 < a₁v → ∃ a₈ > (0 : ℝ), ∃ ε₀ > (0 : ℝ),
-      ∀ {S : Scales}, S.L = L → ∀ {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R]
-        {D : DomainSeq S e he R} {n : ℕ} (hn : n + 1 ≤ S.k) {V : Data G S} {ε₁ : ℝ},
-        D.IsStepSetting hr hG a₀v a₁v B₃ Mc n V ε₁ →
-        MinimalOrbit hr (D.truncate n) univ hG a₀v a₁v B₃ → ε₁ ≤ ε₀ →
-        ∀ {U : GField G S.size}, IsMinimal hr D univ hG a₀v V (SupportField.restrict univ U) →
-        ∃ 𝓗, D.IsStepMoveField hr hG a₀v a₁v n (by omega) V U a₈ B₆ δ 𝓗 := by
-  sorry
-
-variable {r : ℝ} {hr : G.IsLogRadius r} {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R]
-  {D : DomainSeq S e he R} {hG : G.LieInput}
+variable {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} {hr : G.IsLogRadius r} {S : Scales}
+  {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R] {D : DomainSeq S e he R} {hG : G.LieInput}
 
 /-- **`A(U_n(e^{iB'}V^{(n)})) = A(e^{ia₀𝓗(B')}U)`** (Core, `prop:action-fluctuation`, its first
 identity): for a field `𝓗` of the moves (`IsStepMoveField`) and a real move `B'` in its polydisc,
