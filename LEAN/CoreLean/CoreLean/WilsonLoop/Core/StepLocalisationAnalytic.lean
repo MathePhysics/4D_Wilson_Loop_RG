@@ -1,7 +1,6 @@
 module
 
-public import CoreLean.WilsonLoop.Core.LocalisationAdmissible
-public import CoreLean.WilsonLoop.Core.StepDataBridge
+public import CoreLean.WilsonLoop.Core.StepSettingWalks
 
 /-!
 # The analytic chart on the background of a step
@@ -22,7 +21,8 @@ public import CoreLean.WilsonLoop.Core.StepDataBridge
 
 At positive order the support contains the whole first domain, so the background
 of the step is the minimiser on the torus. Apply
-the admissibility lemma after reblocking the new sequence at `M/L`. This ensures
+the admissibility lemma after reblocking the new sequence at `M/L`
+(`DomainSeq.IsStepSetting.isWalkStep_reblock`). This ensures
 the strict size inequality even on the smallest allowed torus. The parameter grid
 continues to use `M`, by `Label.NoLargeFields.localisationGrid_eq`.
 
@@ -167,19 +167,12 @@ theorem LocalisationWalkConstants.Supplies.exists_chart [ConnectedSpace G.carrie
     ∃ D : StepLocalisationChart S hG κ, D.AtBackground W h.noLargeFields := by
   let A := (ℓ.step σ S.hLR).toDomainSeq.reblock (C.eM - 1) (Nat.sub_le C.eM 1)
   let R := A.toSeqDom
-  have he : C.eM - 1 + 1 = C.eM := by have := C.eM₂_add_two_le; omega
   have hL := h.minimiserSetting.L_eq
   have hblock : (W.data eMc).IsBlockSize κ (L ^ C.eM) := by
     rw [← congrArg (· ^ C.eM) hL]
     exact h.isBlockSize
-  have hs : IsWalkStep L W.w 1 W.P.size.R_sf R n := by
-    refine W.isWalkStep (eMc := eMc) (κ := κ) hL hk ?_ ?_ ?_
-    · change C.toTorus ((ℓ.step σ S.hLR).toDomainSeq.Ω (n + 2)) = ∅
-      rw [h.isStepSetting.Ω_eq_empty, Scales.toTorus_empty]
-    · exact Nat.le_mul_of_pos_right 27 (pow_pos C.L_pos _)
-    · change (W.data eMc).IsBlockSize κ (L ^ (C.eM - 1 + 1))
-      rw [he]
-      exact hblock
+  have hs : IsWalkStep L W.w 1 W.P.size.R_sf R n :=
+    h.isStepSetting.isWalkStep_reblock hL hk (W.walkBlock_mul_le hblock)
   have hw : W.w ≤ C.eM - 1 := hs.mw_le_mM
   let g := h.noLargeFields.localisationGrid σ S.hLR (Nat.sub_le C.eM 1) hw
   have hprod : g.T.R * g.T.L ^ g.T.mM = 27 * L ^ C.eM := by
@@ -187,17 +180,11 @@ theorem LocalisationWalkConstants.Supplies.exists_chart [ConnectedSpace G.carrie
     exact h.noLargeFields.localisationGrid_separation σ S.hLR (Nat.sub_le C.eM 1) hw
   have hRsf : W.P.size.R_sf ≤ g.T.R := hs.le_walkR hw (retained_base_cells hw)
   have hest := W.estimates (T := g.T) hL rfl hRsf hprod h.one_le_κ₁ hblock
-  have h10 : 10 * R.L ^ R.mM < R.L ^ R.mT := by
-    change 10 * C.L ^ (C.eM - 1) < C.L ^ C.mT
-    refine lt_of_lt_of_le ?_ (Nat.pow_le_pow_right C.L_pos C.eM_le_mT)
-    conv_rhs => rw [← he, pow_succ, mul_comm]
-    exact Nat.mul_lt_mul_of_pos_right (by have := W.hL; omega) (pow_pos C.L_pos _)
-  have hM : 12 ≤ g.T.L ^ g.T.mM := by
-    rw [g.L_eq, hL]
-    exact W.twelve_le
-  have hR : 12 * g.T.L ≤ g.T.R := by
-    rw [g.L_eq, hL]
-    exact le_trans (by omega) (W.P.size.R_sf_ge.trans hRsf)
+  have h10 : 10 * R.L ^ R.mM < R.L ^ R.mT :=
+    (ℓ.step σ S.hLR).toDomainSeq.ten_mul_pow_lt_reblock (hL ▸ (by have := W.hL; omega))
+      (by have := C.eM₂_add_two_le; omega)
+  have hM : 12 ≤ g.T.L ^ g.T.mM := W.twelve_le_walkSeq hs hw
+  have hR : 12 * g.T.L ≤ g.T.R := W.twelve_mul_le_walkSeq_R hs hw
   have hD : GridDirichlet g.T hM hR Set.univ := Or.inl rfl
   obtain ⟨hb, γ, hγ, hγ₀, hγc, hγb⟩ := W.regularity_le_and_exists_gamma hc h
   let U := S.background.toConfig.cast g.size_eq

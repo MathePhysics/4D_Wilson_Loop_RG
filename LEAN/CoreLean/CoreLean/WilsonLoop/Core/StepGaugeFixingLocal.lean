@@ -288,8 +288,10 @@ in `M`.
    (`RemBallCells.lean`) through the closed unions of the cells of the sites, so that a function
    local in `yUnion` is local in `Y_y`.  This bridge is the first step.
 2. *The setting.*  The setting of a step is upstream's walk step `IsWalkStep` with an admissible
-   background, for the sequence `D.toSeqDom` regarded with the block size `M/L`; this bridge is
-   missing.
+   background, for the sequence `D.toSeqDom` regarded with the block size `M/L`
+   (`DomainSeq.IsStepSetting.walkConfig_admissible_stepBackground_reblock`), once
+   `M_c ≥ L·M_walk` for constants of the walks with `LocalisationWalkConstants.AdmitsBackground`
+   (`exists_admitsBackground`).
 3. *The functions.*  Upstream has the functions of the points, `CoreLean.WalkFamilies.gaugeY` with
    `sum_gaugeY` (`RemLocalFamilies.lean`), with their holomorphy and the bound `3 (2h + 1)⁴`
    (uniform in `M`) at a background admissible on a set containing the ball about `y`
@@ -311,6 +313,8 @@ theorem exists_stepGaugeFixingPointTerms [ConnectedSpace G.carrier] (hG : G.LieI
         ∃ Gy : (S.cells (n + 1) hn).Idx →
             ((D.stepCoordinateSets n hn).starBonds → G.lieCSubmodule hG) → ℂ,
           D.IsStepGaugeFixingPointTerms hr hG a₀v a₁v n hn V ρ C Gy := by
+  -- Step 2 of the route: the admissible background of the step on the walk sequence.
+  have _ := @DomainSeq.IsStepSetting.walkConfig_admissible_stepBackground_reblock
   sorry
 
 /-- **The gauge fixing as a sum of local functions** (Balaban Core, the proof of

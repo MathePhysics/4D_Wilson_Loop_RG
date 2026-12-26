@@ -153,11 +153,10 @@ theorem StepLocalisationChart.AtBackground.criticalBall
     have hp : 1 < L := by have := W.hL; omega
     exact (Nat.pow_le_pow_iff_right hp).mp
       (le_trans (Nat.le_mul_of_pos_left _ (by positivity)) ht)
-  have h10 : 10 * C.L ^ W.w < C.L ^ C.mT := by
-    have he : W.w + 1 ≤ C.mT := by have := C.eM₂_add_two_le; have := C.eM_le_mT; omega
-    refine lt_of_lt_of_le ?_ (Nat.pow_le_pow_right C.L_pos he)
-    rw [pow_succ, mul_comm _ C.L]
-    exact Nat.mul_lt_mul_of_pos_right (by have := W.hL; omega) (pow_pos C.L_pos _)
+  have h10 : 10 * C.L ^ W.w < C.L ^ C.mT :=
+    ℓ.toDomainSeq.toSeqDom.ten_mul_pow_lt_pow_mT_of_lt
+      (by change 10 < C.L; have := W.hL; omega)
+      (by have := C.eM₂_add_two_le; have := C.eM_le_mT; change W.w < C.mT; omega)
   obtain ⟨hreg, hcrit⟩ := h.old_regular_critical hn hw
   let A := ℓ.toDomainSeq.reblock W.w hw
   have hsep : ρ ≤ ((A.toSeqDom.R * C.L ^ W.w : ℕ) : ℝ) := by

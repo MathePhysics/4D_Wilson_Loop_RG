@@ -1655,6 +1655,7 @@ public import CoreLean.WilsonLoop.Core.StepRunInvariance
 public import CoreLean.WilsonLoop.Core.StepSeqLayers
 public import CoreLean.WilsonLoop.Core.StepSetting
 public import CoreLean.WilsonLoop.Core.StepSettingNumbers
+public import CoreLean.WilsonLoop.Core.StepSettingWalks
 public import CoreLean.WilsonLoop.Core.StepStencil
 public import CoreLean.WilsonLoop.Core.StepSupport
 public import CoreLean.WilsonLoop.Core.StepTermBound

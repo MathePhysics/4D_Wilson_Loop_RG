@@ -12,10 +12,13 @@ public import CoreLean.RetainedBlockSize
 * `LocalisationWalkConstants` collects the constants of the walks and the parameter field.
 * `LocalisationWalkConstants.data` gives the block-size data for the localisation field.
 * `LocalisationWalkConstants.Estimates` collects the bounds used on the walk sequence.
+* `LocalisationWalkConstants.walkBlock` is the least block size at which the walks fit.
 
 ## Main statements
 
-* `LocalisationWalkConstants.isWalkStep` gives the walk setting at the intermediate scale.
+* `LocalisationWalkConstants.isWalkStep_of_walkBlock_le`: a sequence with block size at least the
+  walk block is a walk step; `LocalisationWalkConstants.isWalkStep` gives the walk setting at the
+  intermediate scale.
 * `LocalisationWalkConstants.estimates` derives these bounds from the block size.
 
 ## Implementation notes
@@ -114,31 +117,51 @@ def data (eMc : ℕ) : BlockSizeData where
   Mw := (L ^ W.w : ℕ)
   Mc := (L : ℝ) ^ eMc
 
+/-- **The walk block** `max((20 + 2R_W)L, R_sf) M_w` with `R_W = 200L`: the least block size at
+which the walks fit (Core `def:parameter-operators`(i), `def:unit-walks`).  A sequence whose block
+size is at least the walk block is a walk step (`isWalkStep_of_walkBlock_le`). -/
+def walkBlock : ℕ := max ((20 + 2 * (200 * L)) * L) W.P.size.R_sf * L ^ W.w
+
+theorem walkBlock_pos : 0 < W.walkBlock := by
+  have := W.hL
+  unfold walkBlock
+  positivity
+
 variable {eMc m n : ℕ} {κ : ℝ}
 
-/-- At the intermediate block size `L^m = M/L` both cutoffs for the walks still hold. -/
-theorem intermediate_size (hb : (W.data eMc).IsBlockSize κ (L ^ (m + 1))) :
-    max ((20 + 2 * (200 * L)) * L) W.P.size.R_sf * L ^ W.w ≤ L ^ m := by
-  have hp : 0 < L := lt_of_lt_of_le (by decide) W.hL
-  apply Nat.le_of_mul_le_mul_right _ hp
-  rw [mul_right_comm, ← pow_succ]
+/-- **A block size of `def:block-size` is at least `L` times the walk block**, by the choice of
+`R₁` in the data. -/
+theorem walkBlock_mul_le {M : ℕ} (hb : (W.data eMc).IsBlockSize κ M) : W.walkBlock * L ≤ M := by
   have h := ((W.data eMc).blockSize_condition hb).1
   have ha := (mul_le_mul_of_nonneg_right (le_max_right _ _)
     (show 0 ≤ (W.data eMc).Mw from Nat.cast_nonneg _)).trans h
   dsimp only [data] at ha
+  rw [walkBlock, mul_right_comm]
   exact_mod_cast ha
+
+/-- At the intermediate block size `L^m = M/L` both cutoffs for the walks still hold. -/
+theorem intermediate_size (hb : (W.data eMc).IsBlockSize κ (L ^ (m + 1))) :
+    W.walkBlock ≤ L ^ m :=
+  Nat.le_of_mul_le_mul_right (by rw [← pow_succ]; exact W.walkBlock_mul_le hb)
+    (lt_of_lt_of_le (by decide) W.hL)
+
+/-- **A sequence whose block size is at least the walk block is a walk step**, given its size
+`L`, the order `n < k`, `Ω_{n+2} = ∅` and the separation `R ≥ 27`. -/
+theorem isWalkStep_of_walkBlock_le {S : SeqDom} (hL : S.L = L) (hn : n < S.k)
+    (hΩ : S.Ω (n + 2) = ∅) (hR : 27 ≤ S.R) (hb : W.walkBlock ≤ L ^ S.mM) :
+    IsWalkStep L W.w 1 W.P.size.R_sf S n := by
+  have hp : 0 < L := lt_of_lt_of_le (by decide) W.hL
+  rw [walkBlock, max_mul_of_nonneg _ _ (Nat.zero_le _), max_le_iff] at hb
+  refine ⟨hL, hn, hΩ, hR, hb.1, ?_, hb.2.trans (Nat.le_mul_of_pos_left _ (by decide))⟩
+  exact_mod_cast Nat.one_le_of_lt (pow_pos hp S.mM)
 
 /-- The sequence with block size `M/L` is a walk step. We only need that its
 separation is at least `27`. -/
 theorem isWalkStep {S : SeqDom} (hL : S.L = L) (hn : n < S.k)
     (hΩ : S.Ω (n + 2) = ∅) (hR : 27 ≤ S.R)
     (hb : (W.data eMc).IsBlockSize κ (L ^ (S.mM + 1))) :
-    IsWalkStep L W.w 1 W.P.size.R_sf S n := by
-  have hp : 0 < L := lt_of_lt_of_le (by decide) W.hL
-  have h := W.intermediate_size hb
-  rw [max_mul_of_nonneg _ _ (Nat.zero_le _), max_le_iff] at h
-  refine ⟨hL, hn, hΩ, hR, h.1, ?_, h.2.trans (Nat.le_mul_of_pos_left _ (by decide))⟩
-  exact_mod_cast Nat.one_le_of_lt (pow_pos hp S.mM)
+    IsWalkStep L W.w 1 W.P.size.R_sf S n :=
+  W.isWalkStep_of_walkBlock_le hL hn hΩ hR (W.intermediate_size hb)
 
 /-- Geometric and decay estimates for Core `prop:parameter-field` at the original
 block exponent `m` and parameter `κ₁`. On the walk sequence `T` the separation
