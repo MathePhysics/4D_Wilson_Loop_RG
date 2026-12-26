@@ -167,8 +167,7 @@ theorem IsSmallStepData.isLocalMin_stepActionChange
     (fun _ hb ↦ hset.stepMovedField_apply_of_mem_layerBonds h.L_le h.le_a₁v 𝔱 g A hb)
     (fun b hb ↦ h.stepAverage_stepMovedField g hA.le hb) ht0 hta hregA htb 𝔱 𝔱
   have hGF := D.stepGaugeFixing_nonneg hr hG 𝔱 a₀v a₁v n hn V g A
-  rw [stepActionChange_eq]
-  unfold stepGaugeFixing at hGF
+  rw [stepActionChange_eq_orderBackground]
   linarith
 
 /-- **`DE(g; 0) = 0`** (Core, the proof of `lem:remainder-local`(i)): at a local minimum the
