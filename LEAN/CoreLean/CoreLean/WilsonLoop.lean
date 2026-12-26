@@ -2083,6 +2083,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.JetBound
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.JetBoundsMatrix
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.Line
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.MixedJet
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.RestrictScalars
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.VanishingOrder
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.Weak
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.WeakAt
@@ -2124,7 +2125,6 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.PiMap
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Prod
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.PseudoInverse
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.RegularisedPseudoInverse
-public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.RestrictScalarsSecond
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.RingInverse
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.SecondComp
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.SecondOdd

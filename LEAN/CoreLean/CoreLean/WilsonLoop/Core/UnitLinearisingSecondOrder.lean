@@ -5,7 +5,7 @@ public import CoreLean.WilsonLoop.Core.FluctuationCoordinates
 public import CoreLean.WilsonLoop.Core.UnitAverageEstimates
 public import CoreLean.WilsonLoop.Core.UnitAverageFixedPoint
 public import CoreLean.WilsonLoop.Core.UnitForm
-public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.RestrictScalarsSecond
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.RestrictScalars
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.SecondComp
 
 /-!

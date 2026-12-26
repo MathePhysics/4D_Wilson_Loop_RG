@@ -228,7 +228,7 @@ radius `r_G` and the numbers `a^v_0, a^v_1 > 0` and `B₃` of `thm:minimiser` th
 `B' ↦ A(U_n(e^{iB'}V^{(n)}))` of the moves on `𝖻(𝒪)` is of class `C²` at `0`, its derivative is
 `B' ↦ Re ⟨H₁𝔟, J(U_{n+1})⟩` and its second derivative on the diagonal is
 `B' ↦ Re ⟨𝔟, ((QG₁Q^*)⁻¹ - 𝖺) 𝔟⟩`, `𝔟 = a_n⁻¹ B'` (`exists_stepMovedAction_expansion`,
-`fderiv_eq_and_fderiv_fderiv_eq_of_eventuallyEq_taylor_two`). -/
+`fderiv_eq_of_eventuallyEq_taylor_two`, `fderiv_fderiv_apply_eq_of_eventuallyEq_taylor_two`). -/
 theorem exists_stepMovedAction_taylor [ConnectedSpace G.carrier] (hG : G.LieInput) {L : ℕ}
     (hL : 28 ≤ L) :
     ∃ Mc : ℕ, ∀ {r : ℝ} (hr : G.IsLogRadius r) (a₀v a₁v B₃ : ℝ), 0 < a₀v → 0 < a₁v →
@@ -258,18 +258,20 @@ theorem exists_stepMovedAction_taylor [ConnectedSpace G.carrier] (hG : G.LieInpu
       ((D.stepCoordinateSets n hn).fine → LieSpace hG) →L[ℝ] ℝ :=
     LinearMap.toContinuousBilinearMap
       ((unitFormBlock hG d).re.compl₁₂ (lieForm hG _) (lieForm hG _))
-  obtain ⟨h₁, h₂, h₃⟩ := fderiv_eq_and_fderiv_fderiv_eq_of_eventuallyEq_taylor_two
-    (f := D.stepMovedAction hr hG 𝔱 a₀v a₁v n hn V)
-    (c := (CoreLean.action (D.stepBackground hr hG 𝔱 a₀v a₁v V)).re) ℓ b hWa.contDiffAt hWO
-    (hexp.mono fun Y hY ↦ by
-      rw [hY]
-      simp only [ℓ, b, LinearMap.coe_toContinuousLinearMap', LinearMap.coe_comp,
-        Function.comp_apply, LinearMap.toContinuousBilinearMap_apply, LinearMap.compl₁₂_apply,
-        LinearMap.BilinForm.re_apply, LinearMap.restrictScalars_apply, Complex.reLm_coe,
-        smul_eq_mul]
-      ring)
-  refine ⟨h₁, fun Y ↦ by rw [h₂]; rfl, fun Y ↦ ?_⟩
-  rw [h₃, ← two_smul ℝ (b Y Y), smul_smul, inv_mul_cancel₀ two_ne_zero, one_smul]
+  have hWO' : W =O[𝓝 0] fun Y ↦ ‖Y - 0‖ ^ 3 := by simpa using hWO
+  have hf : D.stepMovedAction hr hG 𝔱 a₀v a₁v n hn V =ᶠ[𝓝 0] fun Y ↦
+      (CoreLean.action (D.stepBackground hr hG 𝔱 a₀v a₁v V)).re + ℓ (Y - 0) +
+        (2 : ℝ)⁻¹ • b (Y - 0) (Y - 0) + W Y := hexp.mono fun Y hY ↦ by
+    rw [hY]
+    simp only [sub_zero, ℓ, b, LinearMap.coe_toContinuousLinearMap', LinearMap.coe_comp,
+      Function.comp_apply, LinearMap.toContinuousBilinearMap_apply, LinearMap.compl₁₂_apply,
+      LinearMap.BilinForm.re_apply, LinearMap.restrictScalars_apply, Complex.reLm_coe,
+      smul_eq_mul]
+    ring
+  refine ⟨contDiffAt_of_eventuallyEq_taylor_two hWa.contDiffAt hf,
+    fun Y ↦ by rw [fderiv_eq_of_eventuallyEq_taylor_two hWO' hf]; rfl, fun Y ↦ ?_⟩
+  rw [fderiv_fderiv_apply_eq_of_eventuallyEq_taylor_two hWa.contDiffAt hWO' hf,
+    ← two_smul ℝ (b Y Y), smul_smul, inv_mul_cancel₀ two_ne_zero, one_smul]
   rfl
 
 end DomainSeq
