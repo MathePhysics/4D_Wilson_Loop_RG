@@ -991,6 +991,7 @@ public import CoreLean.WilsonLoop.Core.LevelAverage
 public import CoreLean.WilsonLoop.Core.LevelAverageColumn
 public import CoreLean.WilsonLoop.Core.LevelAverageComposite
 public import CoreLean.WilsonLoop.Core.LevelAverageJet
+public import CoreLean.WilsonLoop.Core.LevelAverageTranspose
 public import CoreLean.WilsonLoop.Core.LevelAverageVertexFamilies
 public import CoreLean.WilsonLoop.Core.LevelBlochAnalytic
 public import CoreLean.WilsonLoop.Core.LevelBlochClosedForm
@@ -1103,6 +1104,7 @@ public import CoreLean.WilsonLoop.Core.LevelLiftField
 public import CoreLean.WilsonLoop.Core.LevelLiftOrbit
 public import CoreLean.WilsonLoop.Core.LevelLiftPolarisation
 public import CoreLean.WilsonLoop.Core.LevelLinearSetting
+public import CoreLean.WilsonLoop.Core.LevelLocalOperatorJets
 public import CoreLean.WilsonLoop.Core.LevelLogCoordinates
 public import CoreLean.WilsonLoop.Core.LevelLogFieldSymbol
 public import CoreLean.WilsonLoop.Core.LevelLogTaylorSymbols
@@ -1112,6 +1114,7 @@ public import CoreLean.WilsonLoop.Core.LevelMinimiserBridge
 public import CoreLean.WilsonLoop.Core.LevelMinimiserData
 public import CoreLean.WilsonLoop.Core.LevelMinimiserMatrixElements
 public import CoreLean.WilsonLoop.Core.LevelMinimiserOne
+public import CoreLean.WilsonLoop.Core.LevelMinimiserTranspose
 public import CoreLean.WilsonLoop.Core.LevelMinimiserVertices
 public import CoreLean.WilsonLoop.Core.LevelNormalisationCovariance
 public import CoreLean.WilsonLoop.Core.LevelNormalisationFibreIntegrand
@@ -1147,6 +1150,7 @@ public import CoreLean.WilsonLoop.Core.LevelSecondCorrectionBridge
 public import CoreLean.WilsonLoop.Core.LevelSecondOrder
 public import CoreLean.WilsonLoop.Core.LevelSecondOrderBounds
 public import CoreLean.WilsonLoop.Core.LevelSecondOrderConfig
+public import CoreLean.WilsonLoop.Core.LevelSecondOrderJet
 public import CoreLean.WilsonLoop.Core.LevelSecondOrderPairing
 public import CoreLean.WilsonLoop.Core.LevelSecondOrderRecursion
 public import CoreLean.WilsonLoop.Core.LevelSecondOrderVertices
@@ -1154,6 +1158,7 @@ public import CoreLean.WilsonLoop.Core.LevelSiteAverageSymbols
 public import CoreLean.WilsonLoop.Core.LevelSlotBilinear
 public import CoreLean.WilsonLoop.Core.LevelSlotBilinearJet
 public import CoreLean.WilsonLoop.Core.LevelSlotLinear
+public import CoreLean.WilsonLoop.Core.LevelSlotTranspose
 public import CoreLean.WilsonLoop.Core.LevelSmallFieldStep
 public import CoreLean.WilsonLoop.Core.LevelSplitBounds
 public import CoreLean.WilsonLoop.Core.LevelSplitFormSymbol
