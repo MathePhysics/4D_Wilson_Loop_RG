@@ -83,6 +83,20 @@ theorem adjoint_prodL2_comp_inrL2 : adjoint (A.prodL2 B) ∘L inrL2 𝕜 F₁ F�
     rw [comp_apply, adjoint_inner_left, prodL2_apply, inrL2_apply]
     simp [WithLp.prod_inner_apply]
 
+/-- The first component of the pair. -/
+theorem adjoint_inlL2_comp_prodL2 : adjoint (inlL2 𝕜 F₁ F₂) ∘L A.prodL2 B = A := by
+  rw [← adjoint_adjoint (A.prodL2 B), ← adjoint_comp, adjoint_prodL2_comp_inlL2, adjoint_adjoint]
+
+/-- The second component of the pair. -/
+theorem adjoint_inrL2_comp_prodL2 : adjoint (inrL2 𝕜 F₁ F₂) ∘L A.prodL2 B = B := by
+  rw [← adjoint_adjoint (A.prodL2 B), ← adjoint_comp, adjoint_prodL2_comp_inrL2, adjoint_adjoint]
+
+theorem norm_adjoint_inlL2_le : ‖adjoint (inlL2 𝕜 F₁ F₂)‖ ≤ 1 :=
+  (LinearIsometryEquiv.norm_map _ _).trans_le norm_inlL2_le
+
+theorem norm_adjoint_inrL2_le : ‖adjoint (inrL2 𝕜 F₁ F₂)‖ ≤ 1 :=
+  (LinearIsometryEquiv.norm_map _ _).trans_le norm_inrL2_le
+
 /-- **`(A, B)^* (A, B) = A^* A + B^* B`.** -/
 theorem adjoint_prodL2_comp_prodL2 :
     adjoint (A.prodL2 B) ∘L A.prodL2 B = adjoint A ∘L A + adjoint B ∘L B := by

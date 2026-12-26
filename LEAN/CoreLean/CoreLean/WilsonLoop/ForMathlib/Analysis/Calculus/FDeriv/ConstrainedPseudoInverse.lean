@@ -104,17 +104,29 @@ theorem norm_fderiv_constrainedCov_le (v : V) :
   have h₂ := mul_le_mul (norm_fderiv_pinv_le hc hB hBc v) hPB' (norm_nonneg _) (by positivity)
   linarith
 
+omit hc hB hBc [NormedSpace ℝ G] [IsScalarTower ℝ 𝕜 G] in
+/-- Near a point where `S` is coercive, `(S^* S)⁻¹ = S⁺ (S⁺)^*`. -/
+private theorem eventuallyEq_ringInverse_adjoint_comp_self :
+    (fun s ↦ Ring.inverse (adjoint (S s) ∘L S s)) =ᶠ[nhds t]
+      fun s ↦ (S s).pinv ∘L adjoint (S s).pinv := by
+  filter_upwards [hS.continuousAt.eventually_mem (isOpen_injective.mem_nhds
+    (injective_of_forall_mul_norm_le hκ hSc))] with s hs
+  exact ringInverse_adjoint_comp_self hs
+
+omit hc hB hBc in
+/-- The inverse of a coercive form is differentiable. -/
+theorem DifferentiableAt.ringInverse_adjoint_comp_self :
+    DifferentiableAt ℝ (fun s ↦ Ring.inverse (ContinuousLinearMap.adjoint (S s) ∘L S s)) t :=
+  have h := hS.pinv (injective_of_forall_mul_norm_le hκ hSc)
+  (h.clm_comp_restrictScalars h.adjoint).congr_of_eventuallyEq
+    (eventuallyEq_ringInverse_adjoint_comp_self hκ hS hSc)
+
 omit hc hB hBc in
 /-- **The derivative of the inverse of a coercive form**: `‖((S^* S)⁻¹)'‖ ≤ 4 κ⁻³ ‖S'‖`. -/
 theorem norm_fderiv_ringInverse_adjoint_comp_self_le (v : V) :
     ‖fderiv ℝ (fun s ↦ Ring.inverse (adjoint (S s) ∘L S s)) t v‖ ≤
       4 * κ⁻¹ ^ 3 * ‖fderiv ℝ S t v‖ := by
-  have h : (fun s ↦ Ring.inverse (adjoint (S s) ∘L S s)) =ᶠ[nhds t]
-      fun s ↦ (S s).pinv ∘L adjoint (S s).pinv := by
-    filter_upwards [hS.continuousAt.eventually_mem (isOpen_injective.mem_nhds
-      (injective_of_forall_mul_norm_le hκ hSc))] with s hs
-    exact ringInverse_adjoint_comp_self hs
-  rw [h.fderiv_eq]
+  rw [(eventuallyEq_ringInverse_adjoint_comp_self hκ hS hSc).fderiv_eq]
   refine (norm_fderiv_pinv_comp_adjoint_pinv_le hκ hS hSc hκ hS hSc v).trans_eq ?_
   ring
 

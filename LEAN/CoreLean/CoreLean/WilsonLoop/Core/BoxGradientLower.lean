@@ -4,6 +4,7 @@ public import CoreLean.WilsonLoop.Core.BoxCurvatureSymbol
 public import CoreLean.WilsonLoop.Core.LaplacianSymbolSecondDiff
 public import CoreLean.WilsonLoop.Core.LevelUnitSymbols
 public import CoreLean.WilsonLoop.Core.SingularFactorTwist
+public import CoreLean.WilsonLoop.ForMathlib.Topology.MetricSpace.Lipschitz
 
 /-!
 # The lower bound of the symbol of the gradient on a box
@@ -33,12 +34,6 @@ open Finset CoreLean.MomentumSymbols
 open scoped Real
 
 noncomputable section
-
-/-- **A nonexpansive map moves a point by at most `k` steps in `k` iterations.** -/
-theorem LipschitzWith.dist_iterate_le {X : Type*} [PseudoMetricSpace X] {S : X → X}
-    (hS : LipschitzWith 1 S) (x : X) (k : ℕ) : dist x (S^[k] x) ≤ k * dist x (S x) := by
-  refine (dist_le_range_sum_dist (fun i ↦ S^[i] x) k).trans ?_
-  simpa using sum_le_sum fun i (_ : i ∈ range k) ↦ hS.dist_iterate_succ_le_geometric x i
 
 namespace CoreLean.WilsonLoop
 

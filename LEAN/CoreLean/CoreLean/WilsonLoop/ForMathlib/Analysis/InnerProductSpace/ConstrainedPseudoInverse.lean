@@ -31,6 +31,7 @@ no coercivity, so it holds with one constant also where the norm of `C` is not b
 * `ContinuousLinearMap.averageCovariance_adjoint_comp_self`,
   `ContinuousLinearMap.blockFormInverse_adjoint_comp_self`,
   `ContinuousLinearMap.minimiser_eq_pinv_comp_adjoint_pinv`,
+  `ContinuousLinearMap.constrainedMinimiser_adjoint_comp_self`,
   `ContinuousLinearMap.covariance_eq_constrainedCov`: the formulas above.
 * `ContinuousLinearMap.mul_norm_le_norm_dualConstraint`: `S` is coercive if `κ² ≤ Q G Q^*`.
 * `ContinuousLinearMap.norm_pinv_comp_adjoint_pinv_le`,
@@ -95,7 +96,8 @@ theorem blockFormInverse_adjoint_comp_self (hT : Function.Injective T)
     ringInverse_adjoint_comp_self hS]
 
 /-- **The minimiser** `(T^* T)⁻¹ Q^* (Q (T^* T)⁻¹ Q^*)⁻¹ = T⁺ (S⁺)^*` of the form `‖T x‖²` under
-`Q x = z` (over `ℝ` it is `LinearMap.constrainedMinimiser`). -/
+`Q x = z` (over `ℝ` it is `LinearMap.constrainedMinimiser`,
+`constrainedMinimiser_adjoint_comp_self`). -/
 theorem minimiser_eq_pinv_comp_adjoint_pinv (hT : Function.Injective T)
     (hS : Function.Injective (T.dualConstraint Q)) :
     Ring.inverse ((adjoint T ∘L T : E →L[𝕜] E) : E →ₗ[𝕜] E) ∘ₗ LinearMap.adjoint (Q : E →ₗ[𝕜] G) ∘ₗ
@@ -108,6 +110,18 @@ theorem minimiser_eq_pinv_comp_adjoint_pinv (hT : Function.Injective T)
   rw [blockFormInverse_adjoint_comp_self hT hS, ← coe_ringInverse, ringInverse_adjoint_comp_self hT,
     adjoint_toLinearMap, ← h]
   rfl
+
+/-- **The minimiser of the form `‖T x‖²` under `Q x = z`** over `ℝ`
+(`LinearMap.constrainedMinimiser`)
+is `T⁺ (S⁺)^*`, `S` the dual constraint. -/
+theorem constrainedMinimiser_adjoint_comp_self {E F G : Type*} [NormedAddCommGroup E]
+    [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [CompleteSpace E] [NormedAddCommGroup F]
+    [InnerProductSpace ℝ F] [FiniteDimensional ℝ F] [CompleteSpace F] [NormedAddCommGroup G]
+    [InnerProductSpace ℝ G] [FiniteDimensional ℝ G] [CompleteSpace G] {T : E →L[ℝ] F}
+    {Q : E →L[ℝ] G} (hT : Function.Injective T) (hS : Function.Injective (T.dualConstraint Q)) :
+    LinearMap.constrainedMinimiser (adjoint T ∘L T : E →L[ℝ] E) (Q : E →ₗ[ℝ] G) =
+      (T.pinv ∘L adjoint (T.dualConstraint Q).pinv : G →L[ℝ] E) :=
+  minimiser_eq_pinv_comp_adjoint_pinv hT hS
 
 /-- **The covariance of the form `‖T x‖²` on `ker Q`**: with `G = (T^* T)⁻¹`,
 `G - G Q^* (Q G Q^*)⁻¹ Q G = T⁺ (1 - S S⁺) (T⁺)^*`. -/

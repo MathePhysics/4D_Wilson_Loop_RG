@@ -32,7 +32,9 @@ it is the solution `(T^* T)⁻¹ T^*` of the normal equations (`pinv_eq_of_injec
   the orthogonal projection onto `ker T`; `LinearMap.starProjection_ker_eq_of_surjective` for `T`
   onto, and `ContinuousLinearMap.starProjection_ker_eq_of_surjective` as continuous operators,
   with `ContinuousLinearMap.isUnit_self_comp_adjoint`.
-* `LinearMap.pinv_eq_of_injective`: `T⁺ = (T^* T)⁻¹ T^*` for an injective `T`, and
+* `LinearMap.pinv_eq_of_injective`, `LinearMap.pinv_eq_ringInverse_comp_adjoint`:
+  `T⁺ = (T^* T)⁻¹ T^*` for an injective `T`, with the inverse as a linear equivalence and as
+  `Ring.inverse`; then `(T^* T)⁻¹ = T⁺ (T⁺)^*` (`LinearMap.ringInverse_adjoint_comp_self`), and
   `LinearMap.pinv_eq_drazinInverse_comp_adjoint`: `T⁺ = (T^* T)ᴰ T^*` for every `T`, with the
   Drazin inverse (`Module.End.drazinInverse`).
 
@@ -170,6 +172,26 @@ theorem pinv_eq_of_injective (hT : Function.Injective T) :
   rw [comp_apply, LinearEquiv.coe_coe, LinearEquiv.eq_symm_apply,
     LinearEquiv.coe_ofInjectiveEndo, ← comp_apply, comp_assoc,
     adjoint_comp_comp_pinv]
+
+/-- `T⁺ = (T^* T)⁻¹ T^*` for an injective `T`, with the total inverse of the endomorphisms. -/
+theorem pinv_eq_ringInverse_comp_adjoint {T : E →ₗ[𝕜] F} (hT : Function.Injective T) :
+    T.pinv = Ring.inverse (adjoint T ∘ₗ T) ∘ₗ adjoint T := by
+  rw [pinv_eq_of_injective T hT]
+  congr 1
+  rw [← mul_one (LinearEquiv.toLinearMap _),
+    ← Ring.mul_inverse_cancel _ (isUnit_adjoint_comp_self hT), ← mul_assoc,
+    LinearEquiv.ofInjectiveEndo_left_inv, one_mul]
+
+/-- **`(T^* T)⁻¹ = T⁺ (T⁺)^*`** for an injective `T`. -/
+theorem ringInverse_adjoint_comp_self {T : E →ₗ[𝕜] F} (hT : Function.Injective T) :
+    Ring.inverse (adjoint T ∘ₗ T) = T.pinv ∘ₗ adjoint T.pinv := by
+  conv_rhs => enter [1]; rw [pinv_eq_ringInverse_comp_adjoint hT]
+  rw [comp_assoc, ← adjoint_comp, pinv_comp_of_injective T hT, adjoint_id, comp_id]
+
+/-- `(T⁺)^* T^* = T T⁺`, both being the orthogonal projection onto the range. -/
+theorem adjoint_pinv_comp_adjoint : adjoint T.pinv ∘ₗ adjoint T = T ∘ₗ T.pinv := by
+  rw [← adjoint_comp, comp_pinv]
+  exact (range T).starProjection_isSymmetric.adjoint_eq
 
 /-- `T^*` takes its values in `(ker T)ᗮ`. -/
 theorem adjoint_apply_mem_orthogonal_ker (y : F) : adjoint T y ∈ (ker T)ᗮ :=

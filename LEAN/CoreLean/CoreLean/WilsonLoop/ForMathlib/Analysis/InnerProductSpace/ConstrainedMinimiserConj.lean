@@ -14,6 +14,7 @@ argument.
 
 * `LinearMap.constrainedMinimiser_isometry_comp`: `H_{T, e Q} e = H_{T, Q}`.
 * `LinearMap.comp_ringInverse_eq_constrainedMinimiser`: the scalings.
+* `LinearMap.constrainedMinimiser_smul_right`: the minimiser for a multiple of the constraint.
 -/
 
 @[expose] public section
@@ -58,5 +59,17 @@ theorem comp_ringInverse_eq_constrainedMinimiser {T : E →ₗ[ℝ] E} {Q : E �
   simp only [LinearMap.comp_smul, smul_smul]
   rw [mul_inv_cancel₀ (mul_ne_zero hc ha), one_smul]
   rfl
+
+/-- **The constrained minimiser for a multiple of the constraint** is the inverse multiple. -/
+theorem constrainedMinimiser_smul_right {c : ℝ} (hc : c ≠ 0) (T : E →ₗ[ℝ] E) (Q : E →ₗ[ℝ] F) :
+    constrainedMinimiser T (c • Q) = c⁻¹ • constrainedMinimiser T Q := by
+  have h : T.averageCovariance (c • Q) = (c ^ 2) • T.averageCovariance Q := by
+    simp only [averageCovariance, map_smulₛₗ, comp_smul, smul_comp, smul_smul, conj_trivial,
+      pow_two]
+  rw [constrainedMinimiser, constrainedMinimiser, blockFormInverse, h,
+    Ring.inverse_smul (pow_ne_zero 2 hc), map_smulₛₗ, blockFormInverse]
+  simp only [comp_smul, smul_comp, smul_smul, conj_trivial]
+  congr 1
+  field_simp
 
 end LinearMap

@@ -28,7 +28,8 @@ The last bound for the parts of a sum of squares does not need the pseudo-invers
 * `LinearMap.norm_pinv_apply_le`, `LinearMap.norm_apply_pinv_apply_le`: `‖T⁺ y‖ ≤ c⁻¹ ‖y‖` and
   `‖T T⁺ y‖ ≤ ‖y‖`.
 * `LinearMap.norm_apply_le_of_inner_apply_self_eq`: the energy estimate.
-* `LinearMap.ringInverse_adjoint_comp_self`: `(T^* T)⁻¹ = T⁺ (T⁺)^*` for an injective `T`.
+* `ContinuousLinearMap.ringInverse_adjoint_comp_self`: `(T^* T)⁻¹ = T⁺ (T⁺)^*` for an injective
+  `T` (`LinearMap.ringInverse_adjoint_comp_self`).
 * `ContinuousLinearMap.comp_pinv_comp_self`, `ContinuousLinearMap.pinv_comp_comp_pinv`,
   `ContinuousLinearMap.adjoint_pinv_comp_adjoint`, `ContinuousLinearMap.adjoint_pinv_comp_self`: the
   identities of Moore and Penrose, `T T⁺ T = T`, `T⁺ T T⁺ = T⁺`, `(T T⁺)^* = T T⁺`,
@@ -89,35 +90,6 @@ theorem norm_apply_le_of_inner_apply_self_eq {F' : Type*} [NormedAddCommGroup F'
     · exact le_of_mul_le_mul_left ((sq _).symm.trans_le (hC.trans hy)) h0
   refine abs_le_of_sq_le_sq' ?_ (norm_nonneg y) |>.2
   exact hA.trans (hy.trans ((mul_le_mul_of_nonneg_right hCy (norm_nonneg y)).trans (sq _).ge))
-
-section FiniteDimensional
-
-variable [FiniteDimensional 𝕜 E] [FiniteDimensional 𝕜 F] {T : E →ₗ[𝕜] F}
-
-/-- `(T⁺)^* T^* = T T⁺`, both being the orthogonal projection onto the range. -/
-theorem adjoint_pinv_comp_adjoint (T : E →ₗ[𝕜] F) :
-    adjoint T.pinv ∘ₗ adjoint T = T ∘ₗ T.pinv := by
-  rw [← adjoint_comp, comp_pinv]
-  exact (range T).starProjection_isSymmetric.adjoint_eq
-
-/-- **`(T^* T)⁻¹ = T⁺ (T⁺)^*`** for an injective `T`. -/
-theorem ringInverse_adjoint_comp_self (hT : Function.Injective T) :
-    Ring.inverse (adjoint T ∘ₗ T) = T.pinv ∘ₗ adjoint T.pinv := by
-  have hu := isUnit_adjoint_comp_self hT
-  have h : (T.pinv ∘ₗ adjoint T.pinv) * (adjoint T ∘ₗ T) = 1 := by
-    change (T.pinv ∘ₗ adjoint T.pinv) ∘ₗ (adjoint T ∘ₗ T) = LinearMap.id
-    rw [comp_assoc, ← comp_assoc _ (adjoint T), adjoint_pinv_comp_adjoint, ← comp_assoc,
-      ← comp_assoc, pinv_comp_of_injective T hT, id_comp, pinv_comp_of_injective T hT]
-  rw [← mul_one (T.pinv ∘ₗ _), ← Ring.mul_inverse_cancel _ hu, ← mul_assoc, h, one_mul]
-
-/-- `T⁺ = (T^* T)⁻¹ T^*` for an injective `T`, with the total inverse of the endomorphisms
-(`pinv_eq_of_injective`). -/
-theorem pinv_eq_ringInverse_comp_adjoint (hT : Function.Injective T) :
-    T.pinv = Ring.inverse (adjoint T ∘ₗ T) ∘ₗ adjoint T := by
-  rw [ringInverse_adjoint_comp_self hT, comp_assoc, adjoint_pinv_comp_adjoint, ← comp_assoc,
-    pinv_comp_of_injective T hT, id_comp]
-
-end FiniteDimensional
 
 end LinearMap
 
@@ -222,8 +194,9 @@ theorem norm_adjoint_pinv_le (hc : 0 < c) (hT : ∀ x, c * ‖x‖ ≤ ‖T x‖
 /-- `(T⁺)^* T^* = T T⁺`. -/
 theorem adjoint_pinv_comp_adjoint (T : E →L[𝕜] F) :
     adjoint T.pinv ∘L adjoint T = T ∘L T.pinv := by
-  rw [← adjoint_comp, comp_pinv]
-  exact isSelfAdjoint_starProjection T.range
+  refine coe_injective ?_
+  rw [toLinearMap_comp, ← adjoint_toLinearMap, ← adjoint_toLinearMap, coe_pinv]
+  exact LinearMap.adjoint_pinv_comp_adjoint (T : E →ₗ[𝕜] F)
 
 omit [CompleteSpace F] in
 /-- `(T⁺ T)^* = T⁺ T`: the orthogonal projection onto `(ker T)ᗮ`. -/

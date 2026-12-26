@@ -2178,6 +2178,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Bound
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.CompCLM
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.CompLeftInverse
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.CompSeq
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.ConstrainedMinimiser
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.ConstrainedPseudoInverse
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Covariant
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.CovariantSMul
@@ -2277,6 +2278,8 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PhaseTwi
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PiL2
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PiLpBlockSum
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PiLpColumn
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PiLpColumnCard
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PiLpMul
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PiLpSingle
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PositiveInverse
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PositiveOpen
@@ -2694,6 +2697,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Topology.FiberArgmin
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Instances.Matrix.Annihilates
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Instances.Matrix.ContinuousOn
 public import CoreLean.WilsonLoop.ForMathlib.Topology.MetricSpace.Contracting
+public import CoreLean.WilsonLoop.ForMathlib.Topology.MetricSpace.Lipschitz
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Order.LeftRightNhds
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Order.SSupImage
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Polish

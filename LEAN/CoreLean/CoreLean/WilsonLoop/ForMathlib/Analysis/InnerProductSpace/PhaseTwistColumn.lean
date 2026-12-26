@@ -13,6 +13,7 @@ changed family on the `ℓ¹` functions (`PiLp.norm_adjoint_apply_le_columnL`).
 
 ## Main statements
 
+* `phaseTwist_apply_zero`: at `p = 0` the change of the phases does nothing.
 * `adjoint_apply_eq_exp_smul`: the values of the transposed family.
 * `differentiableAt_adjoint_apply_pi`, `norm_adjoint_apply_pi_le`,
   `norm_fderiv_adjoint_apply_pi_le`.
@@ -27,6 +28,19 @@ variable {D D' V W P : Type*} [Fintype D] [Fintype D'] [NormedAddCommGroup V]
   [CompleteSpace W] [NormedAddCommGroup P] [NormedSpace ℝ P] {φ : D → StrongDual ℝ P}
   {s : P → PiLp 2 (fun _ : D ↦ V) →L[ℂ] PiLp 2 fun _ : D' ↦ W}
   {g : PiLp 2 fun _ : D' ↦ W} {p : P} {R M M' : ℝ}
+
+omit [CompleteSpace V] in
+/-- At `p = 0` the phases are `1`. -/
+theorem phaseIsometry_apply_zero (f : PiLp 2 fun _ : D ↦ V) : phaseIsometry V φ 0 f = f := by
+  ext d
+  simp
+
+omit [CompleteSpace V] [CompleteSpace W] in
+/-- At `p = 0` the change of the phases does nothing. -/
+theorem phaseTwist_apply_zero {φ' : D' → StrongDual ℝ P} : phaseTwist φ' φ s 0 = s 0 := by
+  refine ContinuousLinearMap.ext fun f ↦ ?_
+  rw [phaseTwist_apply, phaseIsometry_apply_zero, LinearIsometryEquiv.symm_apply_eq,
+    phaseIsometry_apply_zero]
 
 /-- **The values of the transposed family** are those of the transpose of the changed family, with
 the phases of the points. -/

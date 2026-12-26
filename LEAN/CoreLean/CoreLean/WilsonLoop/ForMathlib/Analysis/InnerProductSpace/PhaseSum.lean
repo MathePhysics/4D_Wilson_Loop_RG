@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.KernelInverse
 public import CoreLean.Schur
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PhaseTwist
 
@@ -18,13 +19,15 @@ size of the range of the operator.
 ## Main definitions
 
 * `PiLp.blockL K`: the operator with the entries `K(d', d)`.
-* `phaseSum θ K`: the family with the entries `Σ_r e^{iθ_{r, d', d}(p)} K_r(d', d)`.
+* `phaseSum θ K`: the family with the entries `Σ_r e^{iθ_{r, d', d}(p)} K_r(d', d)`, and
+  `phaseSumDeriv θ K p`, its derivative.
 
 ## Main statements
 
-* `PiLp.norm_blockL_le`: the test of Schur.
+* `PiLp.norm_blockL_le`: the test of Schur; `PiLp.blockL_eq_kerApply`: the comparison with the
+  operator `kerApply` of a kernel.
 * `phaseTwist_phaseSum`: the change of the phases adds the functionals.
-* `differentiable_phaseSum`, `fderiv_phaseSum_apply`: the derivative.
+* `hasFDerivAt_phaseSum`, `differentiable_phaseSum`, `fderiv_phaseSum_apply`: the derivative.
 * `norm_phaseSum_le`, `norm_fderiv_phaseSum_apply_le`: the two bounds.
 -/
 
@@ -49,6 +52,11 @@ def blockL (K : D' → D → V →L[ℂ] W) :
 theorem blockL_apply (K : D' → D → V →L[ℂ] W) (f : PiLp 2 fun _ : D ↦ V) (d' : D') :
     blockL K f d' = ∑ d, K d' d (f d) := by
   simp [blockL, _root_.sum_apply]
+
+/-- Between equal sets `blockL K` is the operator `kerApply K` with the kernel `K`. -/
+theorem blockL_eq_kerApply [FiniteDimensional ℂ V] (K : D → D → V →L[ℂ] V) :
+    ⇑(blockL K) = CoreLean.kerApply K :=
+  funext fun f ↦ PiLp.ext fun d ↦ blockL_apply K f d
 
 /-- **The test of Schur**: `‖K‖ ≤ √(AB)` if the norms of the entries sum to at most `A` over every
 row and to at most `B` over every column. -/
@@ -104,42 +112,49 @@ theorem phaseTwist_phaseSum [Fintype D'] (φ' : D' → StrongDual ℝ P) (φ : D
   simp
   ring
 
-set_option linter.unusedFintypeInType false in
-/-- **The derivative of a sum of phases**: the entries are multiplied by `iθ_{r, d', d}(v)`. -/
+/-- The operator with the single entry `A` from `d` to `d'`. -/
+def singleEntryL [DecidableEq D'] (d' : D') (d : D) (A : V →L[ℂ] W) :
+    PiLp 2 (fun _ : D ↦ V) →L[ℂ] PiLp 2 fun _ : D' ↦ W :=
+  ((PiLp.continuousLinearEquiv 2 ℂ fun _ : D' ↦ W).symm : (D' → W) →L[ℂ] _) ∘L
+    ContinuousLinearMap.single ℂ (fun _ : D' ↦ W) d' ∘L A ∘L PiLp.proj 2 (fun _ : D ↦ V) d
+
+open scoped Classical in
+/-- **The derivative of a sum of phases** at `p`: the entries are multiplied by `iθ_{r, d', d}(v)`
+(`phaseSumDeriv_apply`). -/
+def phaseSumDeriv [Fintype D'] (θ : R → D' → D → StrongDual ℝ P) (K : R → D' → D → V →L[ℂ] W)
+    (p : P) : P →L[ℝ] (PiLp 2 (fun _ : D ↦ V) →L[ℂ] PiLp 2 fun _ : D' ↦ W) :=
+  ∑ d', ∑ d, ∑ r, (Complex.exp (Complex.I * θ r d' d p) •
+    (Complex.I • Complex.ofRealCLM ∘L θ r d' d)).smulRight (singleEntryL d' d (K r d' d))
+
+theorem phaseSumDeriv_apply [Fintype D'] (v : P) : phaseSumDeriv θ K p v =
+    phaseSum θ (fun r d' d ↦ (Complex.I * θ r d' d v) • K r d' d) p := by
+  classical
+  ext f d'
+  simp [phaseSumDeriv, singleEntryL, phaseSum_apply, Pi.single_apply, _root_.sum_apply,
+    Finset.sum_apply, smul_smul, mul_assoc]
+
+/-- **A sum of phases is differentiable**, with the derivative `phaseSumDeriv`. -/
 theorem hasFDerivAt_phaseSum [Fintype D'] (θ : R → D' → D → StrongDual ℝ P)
     (K : R → D' → D → V →L[ℂ] W) (p : P) :
-    ∃ F : P →L[ℝ] (PiLp 2 (fun _ : D ↦ V) →L[ℂ] PiLp 2 fun _ : D' ↦ W),
-      HasFDerivAt (phaseSum θ K) F p ∧
-        ∀ v, F v = phaseSum θ (fun r d' d ↦ (Complex.I * θ r d' d v) • K r d' d) p := by
+    HasFDerivAt (phaseSum θ K) (phaseSumDeriv θ K p) p := by
   classical
-  let e (d' : D') (d : D) (r : R) : PiLp 2 (fun _ : D ↦ V) →L[ℂ] PiLp 2 fun _ : D' ↦ W :=
-    ((PiLp.continuousLinearEquiv 2 ℂ fun _ : D' ↦ W).symm : (D' → W) →L[ℂ] _) ∘L
-      ContinuousLinearMap.single ℂ (fun _ : D' ↦ W) d' ∘L K r d' d ∘L
-        PiLp.proj 2 (fun _ : D ↦ V) d
-  have h (d' : D') (d : D) (r : R) :
-      HasFDerivAt (𝕜 := ℝ) (fun p ↦ Complex.exp (Complex.I * θ r d' d p) • e d' d r)
-      ((Complex.exp (Complex.I * θ r d' d p) •
-        (Complex.I • Complex.ofRealCLM ∘L θ r d' d)).smulRight (e d' d r)) p :=
-    ((((Complex.ofRealCLM ∘L θ r d' d).hasFDerivAt.const_mul Complex.I).cexp).smul_const _)
-  have hs := HasFDerivAt.fun_sum fun d' (_ : d' ∈ univ) ↦ HasFDerivAt.fun_sum
-    fun d (_ : d ∈ univ) ↦ HasFDerivAt.fun_sum fun r (_ : r ∈ univ) ↦ h d' d r
-  refine ⟨_, hs.congr_of_eventuallyEq (.of_forall fun p ↦ ?_), fun v ↦ ?_⟩
-  · ext f d'
-    simp [e, phaseSum_apply, Pi.single_apply, _root_.sum_apply, Finset.sum_apply]
-  · ext f d'
-    simp [e, phaseSum_apply, Pi.single_apply, _root_.sum_apply, Finset.sum_apply, smul_smul,
-      mul_assoc]
+  refine (HasFDerivAt.fun_sum fun d' _ ↦ HasFDerivAt.fun_sum fun d _ ↦ HasFDerivAt.fun_sum
+    fun r _ ↦ (((Complex.ofRealCLM ∘L θ r d' d).hasFDerivAt.const_mul
+      Complex.I).cexp).smul_const (singleEntryL d' d (K r d' d))).congr_of_eventuallyEq
+        (.of_forall fun p ↦ ?_)
+  ext f d'
+  simp [singleEntryL, phaseSum_apply, Pi.single_apply, _root_.sum_apply, Finset.sum_apply]
 
+-- The norm of `PiLp` uses `[Fintype D']`, which the linter does not see.
 set_option linter.unusedFintypeInType false in
 theorem differentiable_phaseSum [Fintype D'] : Differentiable ℝ (phaseSum θ K) := fun p ↦
-  let ⟨_, h, _⟩ := hasFDerivAt_phaseSum θ K p
-  h.differentiableAt
+  (hasFDerivAt_phaseSum θ K p).differentiableAt
 
+-- As for `differentiable_phaseSum`.
 set_option linter.unusedFintypeInType false in
 theorem fderiv_phaseSum_apply [Fintype D'] (v : P) : fderiv ℝ (phaseSum θ K) p v =
     phaseSum θ (fun r d' d ↦ (Complex.I * θ r d' d v) • K r d' d) p := by
-  obtain ⟨F, h, hF⟩ := hasFDerivAt_phaseSum θ K p
-  rw [h.fderiv, hF]
+  rw [(hasFDerivAt_phaseSum θ K p).fderiv, phaseSumDeriv_apply]
 
 omit [Fintype D] in
 /-- The entries of a sum of phases are bounded by the sums of the norms of the coefficients. -/

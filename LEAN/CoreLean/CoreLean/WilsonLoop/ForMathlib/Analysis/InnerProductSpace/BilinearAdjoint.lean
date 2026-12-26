@@ -12,6 +12,17 @@ linear in `w`: `⟨B.pairingOperator w y, x⟩ = ⟨w, B(x, y)⟩`.
 ## Main definitions
 
 * `LinearMap.pairingOperator`.
+
+## Main statements
+
+* `LinearMap.inner_pairingOperator_left`, `LinearMap.inner_pairingOperator_right`: the operator
+  paired with a vector.
+
+## Implementation notes
+
+For a scalar form on one space the operator is `InnerProductSpace.continuousLinearMapOfBilin`.  Here
+`B` takes values in a space and may be defined on two different spaces, and the operator depends
+linearly on `w`.
 -/
 
 @[expose] public section
@@ -43,5 +54,10 @@ theorem pairingOperator_apply (B : E →ₗ[ℝ] F →ₗ[ℝ] G) (w : G) (y : F
 theorem inner_pairingOperator_left (B : E →ₗ[ℝ] F →ₗ[ℝ] G) (w : G) (y : F) (x : E) :
     ⟪B.pairingOperator w y, x⟫ = ⟪w, B x y⟫ := by
   rw [pairingOperator_apply, LinearMap.adjoint_inner_left, LinearMap.flip_apply]
+
+@[simp]
+theorem inner_pairingOperator_right (B : E →ₗ[ℝ] F →ₗ[ℝ] G) (w : G) (y : F) (x : E) :
+    ⟪x, B.pairingOperator w y⟫ = ⟪w, B x y⟫ := by
+  rw [real_inner_comm, inner_pairingOperator_left]
 
 end LinearMap

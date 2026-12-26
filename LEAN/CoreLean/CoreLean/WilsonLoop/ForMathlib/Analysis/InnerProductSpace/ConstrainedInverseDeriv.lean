@@ -24,6 +24,8 @@ We use `LinearMap.blockFormInverse`, `LinearMap.constrainedMinimiser` and
 * `LinearMap.fderiv_blockFormInverse_sub` and `LinearMap.fderiv_fderiv_blockFormInverse_sub` state
   this for the expansion as one function of the parameter, whose quadratic term may contain any
   perturbation with the same first derivative.
+* `LinearMap.fderiv_and_fderiv_fderiv_eq_blockFormInverse_sub` states both for two maps which are,
+  near zero, the constrained inverse and its expansion up to a constant.
 
 ## Implementation notes
 
@@ -232,6 +234,38 @@ theorem fderiv_fderiv_blockFormInverse_sub
     fderiv_clm_comp (differentiableAt_const _) (hD₁.differentiableAt (by simp)),
     fderiv_clm_comp hK₀' (differentiableAt_const _), h1]
   simp [h0', ContinuousLinearMap.compL_apply, ContinuousLinearMap.comp_assoc, sub_sub]
+
+/-- **Two maps which are the constrained inverse and its expansion near zero have the same first and
+second derivative** (Supplement `S-eq:top-expansion`): `f = (Q (T - K)⁻¹ Qᵀ)⁻¹ - c` and
+`g = (Q T⁻¹ Qᵀ)⁻¹ - Hᵀ K H - H₀ᵀ K₀ C₀ K₀ H₀ - c` near zero, for families with analytic values.  The
+minimiser and the covariance are given by names `H`, `H₀`, `C₀`, so that the statement applies to
+operators which are defined with other names. -/
+theorem fderiv_and_fderiv_fderiv_eq_blockFormInverse_sub {H : X → F →ₗ[ℝ] E} {H₀ : F →ₗ[ℝ] E}
+    {C₀ : E →ₗ[ℝ] E} {f g : X → F →L[ℝ] F} {c : F →L[ℝ] F}
+    (hT : ∀ v, AnalyticAt ℝ (fun x ↦ T x v) 0) (hQ : ∀ v, AnalyticAt ℝ (fun x ↦ Q x v) 0)
+    (hK : ∀ v, AnalyticAt ℝ (fun x ↦ K x v) 0) (hK₀ : ∀ v, AnalyticAt ℝ (fun x ↦ K₀ x v) 0)
+    (hu : IsUnit (T 0)) (hs : IsUnit ((T 0).averageCovariance (Q 0)))
+    (hsym : ∀ᶠ x in 𝓝 0, (T x).IsSymmetric) (h0 : K 0 = 0) (h0' : K₀ 0 = 0)
+    (h1 : fderiv ℝ (fun x ↦ clm (K₀ x)) 0 = fderiv ℝ (fun x ↦ clm (K x)) 0)
+    (hH : ∀ x, (T x).constrainedMinimiser (Q x) = H x) (hH₀ : H 0 = H₀)
+    (hC₀ : (T 0).constrainedCovariance (Q 0) = C₀)
+    (hf : f =ᶠ[𝓝 0] fun x ↦ clm ((T x - K x).blockFormInverse (Q x)) - c)
+    (hg : g =ᶠ[𝓝 0] fun x ↦ clm ((T x).blockFormInverse (Q x)) -
+      clm (H x).adjoint ∘L clm (K x) ∘L clm (H x) -
+        (clm H₀.adjoint ∘L clm (K₀ x)) ∘L clm C₀ ∘L clm (K₀ x) ∘L clm H₀ - c) :
+    fderiv ℝ f 0 = fderiv ℝ g 0 ∧ fderiv ℝ (fderiv ℝ f) 0 = fderiv ℝ (fderiv ℝ g) 0 := by
+  have hT := (analyticAt_toContinuousLinearMap_iff.2 hT).contDiffAt (n := 2)
+  have hQ := (analyticAt_toContinuousLinearMap_iff.2 hQ).contDiffAt (n := 2)
+  have hK := (analyticAt_toContinuousLinearMap_iff.2 hK).contDiffAt (n := 2)
+  have hK₀ := (analyticAt_toContinuousLinearMap_iff.2 hK₀).contDiffAt (n := 2)
+  have d₁ := fderiv_blockFormInverse_sub (hT.of_le one_le_two) (hQ.of_le one_le_two)
+    (hK.of_le one_le_two) (hK₀.of_le one_le_two) hu hs hsym h0 h0'
+  have d₂ := fderiv_fderiv_blockFormInverse_sub hT hQ hK hK₀ hu hs hsym h0 h0' h1
+  have e (k : X → F →L[ℝ] F) : fderiv ℝ (fun x ↦ k x - c) = fderiv ℝ k :=
+    funext fun _ ↦ fderiv_sub_const c
+  simp only [hH, hH₀, hC₀] at d₁ d₂
+  rw [hf.fderiv.fderiv_eq, hg.fderiv.fderiv_eq, hf.fderiv_eq, hg.fderiv_eq, e, e]
+  exact ⟨d₁, d₂⟩
 
 end Expansion
 
