@@ -530,6 +530,7 @@ public import CoreLean.WilsonLoop.Core.DeterminingSetBridge
 public import CoreLean.WilsonLoop.Core.DeviationActionConstants
 public import CoreLean.WilsonLoop.Core.DeviationBlockBounds
 public import CoreLean.WilsonLoop.Core.DeviationLower
+public import CoreLean.WilsonLoop.Core.DeviationMove
 public import CoreLean.WilsonLoop.Core.DeviationOutsideAction
 public import CoreLean.WilsonLoop.Core.DeviationSize
 public import CoreLean.WilsonLoop.Core.DeviationTest

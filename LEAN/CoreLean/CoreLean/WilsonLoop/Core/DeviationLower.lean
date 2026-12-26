@@ -47,6 +47,10 @@ at most `C_V ‖B̃‖_∞ β̃² ≤ ¼ γ₀ β̃²` by `lem:remainder-local`,
   `HistoryTests.exists_stepMovedField_deviationFluct_eq`, `e^{iB'}V^{(n)} = V_n` on `𝖻(𝒪)`
   (`thm:fluctuation-coordinates`(ii)), and `DomainSeq.IsStepSetting.action_stepOldBackground_eq`
   (`Core/StepOldBackground.lean`).
+* `HistoryTests.DeviationTestSetting.isCritical_truncate_averages`,
+  `HistoryTests.DeviationTestSetting.isRegularData_truncate_averages`: `U` is critical for the old
+  sequence `Σ_1 ⊃ ⋯ ⊃ Σ_n` of `𝒮` and its own averages, which are regular for it
+  (`prop:comparison`(i)).
 * `HistoryTests.exists_abs_deviationRemainder_le`: `|Σ_Y ½ ⟨B̃, 𝒬(Y; B̃) B̃⟩| ≤ C_V b_⋆ β̃²`
   (`eq:deviation-expansion` with `lem:remainder-local`,
   `DomainSeq.exists_abs_stepActionRemainder_one_le`).
@@ -375,6 +379,62 @@ theorem exists_stepMovedField_deviationFluct_eq (K : MinimiserConstants G r L) :
         (hcl.trans (ENNReal.ofReal_le_ofReal ?_)))
     linarith
 
+/-! ### The old sequence of the cube -/
+
+section OldSequence
+
+variable {hr hG} {H : HistoryTests C G} {ℓ : Label C n} {K : MinimiserConstants G r L}
+  {eMc : ℕ} {Q : LocalisedBackgroundConstants} {a : ℝ} {P Q' : Finset (C.s (n + 1) hk).Idx}
+  {c : (C.s (n + 1) hk).Idx} {Vn : GField G (C.cellNum n)}
+  {D : DomainSeq C.toScales C.eM C.eM_le_mT 27} {V' : Data G C.toScales}
+  {U' : SupportField G (univ : Finset (Site C.size))}
+  {𝒮 : DomainSeq C.toScales C.eM C.eM_le_mT 27}
+
+/-- **The old sequences of `𝒮` and `Σ` agree** (Core, the proof of `lem:deviation-test-action`:
+`𝒮` is `Σ_1 ⊃ ⋯ ⊃ Σ_n ⊃ 𝒪`): their truncations after the order `n` have the domains `Σ_j`,
+`j ≤ n`. -/
+theorem IsDeviationSeq.truncate_eq (h𝒮 : IsDeviationSeq K D 𝒮 c) : 𝒮.truncate n = D.truncate n := by
+  ext1
+  funext j
+  by_cases hj : j ≤ n
+  · rw [DomainSeq.truncate_Ω_of_le hj, DomainSeq.truncate_Ω_of_le hj, h𝒮.Ω_eq j hj]
+  · rw [DomainSeq.truncate_Ω_of_lt (not_le.1 hj), DomainSeq.truncate_Ω_of_lt (not_le.1 hj)]
+
+namespace DeviationTestSetting
+
+variable (hS : H.DeviationTestSetting ℓ K hr hG eMc Q a P Q' c Vn D V' U')
+include hS
+
+/-- **`U` is critical for the old sequence of `𝒮` and its own averages** (Core, the proof of
+`lem:deviation-test-action`, "The action and the gauge fixing"; `thm:minimiser`(ii),
+`prop:comparison`(i)): `U` is critical for `Σ` and its data, hence for `Σ_1 ⊃ ⋯ ⊃ Σ_n` and its
+own averages (`IsCritical.of_Ω_subset`). -/
+theorem isCritical_truncate_averages (ha : DeviationExplicitConstants K Q a)
+    (h𝒮 : IsDeviationSeq K D 𝒮 c) :
+    IsCritical hr (𝒮.truncate n) univ hG K.a₀v (Data.averages hr (U'.extend V'.background))
+      (SupportField.restrict univ (U'.extend V'.background)) := by
+  have hcritD : IsCritical hr D univ hG K.a₀v V'
+      (SupportField.restrict univ (U'.extend V'.background)) := by
+    rw [SupportField.restrict_extend]
+    exact (hS.minimiserSetting.isMinimalOrbit.minimalOrbit_univ hS.fits).isCritical_of_isMinimal
+      (by linarith [ha.pos]) ha.two_mul_le_a₁v hS.isRegularData hS.isMinimal
+  exact hcritD.of_Ω_subset (fun j ↦ h𝒮.truncate_eq ▸ D.truncate_Ω_subset n j) hS.two_mul_L_le
+    hS.two_mul_L_le ((𝒮.truncate n).restrict_univ_mem_fieldsWithData_averages hr _)
+
+/-- **The averages of `U` are regular for the old sequence of `𝒮`** (Core, the proof of
+`lem:deviation-test-action`), with the constant `ε''` of the setting
+(`isRegularData_averages_of_Ω_subset`). -/
+theorem isRegularData_truncate_averages (ha : DeviationExplicitConstants K Q a)
+    (h𝒮 : IsDeviationSeq K D 𝒮 c) :
+    IsRegularData hr (𝒮.truncate n) univ (Data.averages hr (U'.extend V'.background))
+      (deviationEps L K.B₃ a) :=
+  hS.isRegularData_averages_of_Ω_subset ha (fun j _ ↦ h𝒮.truncate_eq ▸ D.truncate_Ω_subset n j)
+    (by simp [DomainSeq.truncate]) (by simp [DomainSeq.truncate])
+
+end DeviationTestSetting
+
+end OldSequence
+
 /-- **The action of `U` is that of `U_n(e^{iB'}V^{(n)})`** (Core, the proof of
 `lem:deviation-test-action`, "The action and the gauge fixing": "The configuration `U` is a minimal
 configuration of the sequence `Σ_1 ⊃ ⋯ ⊃ Σ_n` for the data with the field `e^{iB'}V^{(n)}` on
@@ -391,9 +451,9 @@ the layer `n` they are `V_n = e^{iB'}V^{(n)}` on `𝖻(𝒪)` (`thm:fluctuation-
 bonds of the layer `n` of `𝒮` (`DeviationTestSetting.deviationField_apply_of_mem_bondsWithin`);
 the minimal configurations of given data have the same action (`thm:minimiser`).
 
-The proof here: `U` is critical for `Σ` and its data (`thm:minimiser`(ii)), hence for the old
-sequence `𝒮.truncate n` and its own averages (`IsCritical.of_Ω_subset`, `prop:comparison`(i)),
-which are regular for it (`DeviationTestSetting.isRegularData_averages_of_Ω_subset`);
+The proof here: `U` is critical for the old sequence `𝒮.truncate n` and its own averages
+(`DeviationTestSetting.isCritical_truncate_averages`, `prop:comparison`(i)), which are regular for
+it (`DeviationTestSetting.isRegularData_truncate_averages`);
 `thm:minimiser` holds for the old sequence (`IsMinimalOrbit.minimalOrbit_truncate`); and the moved
 field is `V_n = M^n(U)` on `𝖻(𝒪)` (`exists_stepMovedField_deviationFluct_eq`), so that
 `DomainSeq.IsStepSetting.action_stepOldBackground_eq` applies at the step of `𝒮`. -/
@@ -419,23 +479,10 @@ theorem exists_action_stepOldBackground_eq (K : MinimiserConstants G r L) :
   · exact ⟨1, one_pos, fun hS ↦ absurd hS.minimiserSetting.isMinimalOrbit hK⟩
   obtain ⟨b₁, hb₁, hmv⟩ := exists_stepMovedField_deviationFluct_eq hr hG K
   refine ⟨b₁, hb₁, fun {C H eMc n ℓ hk Q a P Q' c Vn D V' U' 𝒮} hS h𝒮 ha hb hcl ↦ ?_⟩
-  set U := U'.extend V'.background with hU
-  have hRM := hS.two_mul_L_le
-  -- `U` is critical for `Σ` and its data `V'` (`thm:minimiser`(ii))
-  have hcritD : IsCritical hr D univ hG K.a₀v V' (SupportField.restrict univ U) := by
-    rw [hU, SupportField.restrict_extend]
-    exact (hS.minimiserSetting.isMinimalOrbit.minimalOrbit_univ hS.fits).isCritical_of_isMinimal
-      (by linarith [ha.pos]) ha.two_mul_le_a₁v hS.isRegularData hS.isMinimal
-  -- `prop:comparison`(i): so it is for the old sequence `Σ_1 ⊃ ⋯ ⊃ Σ_n` of `𝒮` and its own averages
-  have hΩ : ∀ j, (𝒮.truncate n).Ω j ⊆ D.Ω j := fun j ↦ by
-    by_cases hj : j ≤ n
-    · simpa [DomainSeq.truncate, hj] using (h𝒮.Ω_eq j hj).le
-    · simp [DomainSeq.truncate, hj]
-  have hcrit := hcritD.of_Ω_subset hΩ hRM hRM
-    ((𝒮.truncate n).restrict_univ_mem_fieldsWithData_averages hr U)
-  -- whose averages are regular for it with the constant `ε''`
-  have hreg := hS.isRegularData_averages_of_Ω_subset ha (𝒮 := 𝒮.truncate n)
-    (fun j _ ↦ hΩ j) (by simp [DomainSeq.truncate]) (by simp [DomainSeq.truncate])
+  -- `U` is critical for the old sequence `Σ_1 ⊃ ⋯ ⊃ Σ_n` of `𝒮` and its own averages, which are
+  -- regular for it with the constant `ε''`
+  have hcrit := hS.isCritical_truncate_averages ha h𝒮
+  have hreg := hS.isRegularData_truncate_averages ha h𝒮
   rw [regionAction_plaquettesIn_univ, weightedAction_one]
   refine (hS.isStepSetting ha h𝒮).action_stepOldBackground_eq hS.L_le_pow_eMc
     ha.deviationEps_le_a₁v (hS.minimiserSetting.isMinimalOrbit.minimalOrbit_truncate h𝒮.fits n)

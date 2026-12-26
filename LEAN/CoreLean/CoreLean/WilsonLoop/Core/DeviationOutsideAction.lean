@@ -4,7 +4,7 @@ public import CoreLean.WilsonLoop.Core.BlockWeightedAction
 public import CoreLean.WilsonLoop.Core.BoxFreeBonds
 public import CoreLean.WilsonLoop.Core.DeviationLower
 public import CoreLean.WilsonLoop.Core.FinerGeometry
-public import CoreLean.WilsonLoop.Core.StepMoveFieldNumbers
+public import CoreLean.WilsonLoop.Core.DeviationMove
 
 /-!
 # The plaquettes outside the neighbourhood of a failed deviation test
@@ -25,7 +25,7 @@ segment from `0` to the coordinates `B'` one bond of `𝖻(𝒪)` at a time,
   block centre for `Σ_1 ⊃ ⋯ ⊃ Σ_n` is within the weighted distance `ρ` of the first end of a bond
   of `B`; `N` is a union of blocks.
 * `CoreLean.WilsonLoop.HistoryTests.exists_deviationBackground_move`: `prop:action-fluctuation`
-  and `thm:background-field`(iv) in the setting of the lemma (`sorry`).
+  and `thm:background-field`(iv) in the setting of the lemma.
 * `CoreLean.WilsonLoop.HistoryTests.DeviationTestSetting.hs_plaq_deviationBackground_le`: the
   plaquettes of `Ũ` based in a cell of the layer `j`, `thm:minimiser`(i).
 * `CoreLean.WilsonLoop.HistoryTests.exists_abs_regionAction_compl_sub_le`: the bound of the
@@ -274,8 +274,14 @@ size `M ≥ M_c` are the hypotheses of `thm:background-field`; the block size `M
 before the numbers `Kd`, `K`, `Q`, leaves room for a threshold of `prop:action-fluctuation`, which
 the Core takes in its standing block size `M ≥ M_*` (`def:block-size`).
 
-This step is to be derived from `prop:action-fluctuation` at the numbers `Kd`
-(`BackgroundFieldNumbers.IsTorusBackgroundField.exists_isStepMoveField`). -/
+The proof here takes `A = 1` and `M₀ = 0`: `prop:action-fluctuation` at the numbers `Kd`
+(`BackgroundFieldNumbers.IsTorusBackgroundField.exists_isStepMoveField`) at the step of `𝒮` with
+the averages of `U` gives the moves `𝓗(𝔟)`; at the move `B'` (`GField.logMoveOn`) the configuration
+`e^{ia₀𝓗(B')}Ũ` is minimal for the data `e^{iB'}V^{(n)}` of the old sequence, which are the
+averages of `U` where the old sequence reads them
+(`DeviationTestSetting.eqOnProblem_oldMovedData`), and `U` is minimal for them too
+(`DeviationTestSetting.isMinimal_truncate_averages`); `thm:minimiser`(ii) puts the two in one
+orbit. -/
 theorem exists_deviationBackground_move [ConnectedSpace G.carrier] :
     ∃ A ≥ (0 : ℝ), ∃ M₀ : ℕ, ∀ (βb : ℝ) (Kd : BackgroundFieldNumbers) (Mc : ℕ),
       Kd.IsTorusBackgroundField hG L βb Mc → ∀ (K : MinimiserConstants G r L)
@@ -300,11 +306,63 @@ theorem exists_deviationBackground_move [ConnectedSpace G.carrier] :
             ∑ b ∈ C.bondsMeeting n hk.le (deviationDomain hk c), Real.exp (-(Kd.δ₂ *
               (D.truncate n).siteDist (bc (D.truncate n).toDomSeq x)
                 ((C.cells n hk.le).centre b.2))) := by
-  -- `prop:action-fluctuation` at the numbers `Kd`, for the sequence `𝒮` of the cube in the
-  -- setting of the step (`DeviationTestSetting.isStepSetting`), gives the field `𝓗` with the
-  -- constant `Kd.B₆` and the rate `Kd.δ₂`; the remaining steps read it at the move `B'`.
-  have _ := @BackgroundFieldNumbers.IsTorusBackgroundField.exists_isStepMoveField
-  sorry
+  refine ⟨1, zero_le_one, 0, fun βb Kd Mc hKd K Q ↦ ?_⟩
+  by_cases hK : K.IsMinimalOrbit hr hG
+  swap
+  · exact ⟨1, one_pos, fun _ _ hS ↦ absurd hS.minimiserSetting.isMinimalOrbit hK⟩
+  -- `prop:action-fluctuation` at the numbers `Kd`: the radius `a₈` and the bound `ε₀`
+  obtain ⟨a₈, ha₈, ε₀, hε₀, hmove⟩ := hKd.exists_isStepMoveField hK
+  refine ⟨min (min (a₈ / 2) ε₀) r, lt_min (lt_min (by positivity) hε₀) hr.pos,
+    fun {C H eMc n ℓ hk a P Q' c Vn D V' U' 𝒮} _ hMc hS h𝒮 ha hb hcl ↦ ?_⟩
+  have hb0 := ha.bStar_nonneg
+  have hba₈ : deviationBStar N L K.B₃ a ≤ a₈ / 2 :=
+    hb.trans ((min_le_left _ _).trans (min_le_left _ _))
+  have hbr : deviationBStar N L K.B₃ a / 2 ≤ r :=
+    (half_le_self hb0).trans (hb.trans (min_le_right _ _))
+  -- the field `𝓗` of the moves of the step of `𝒮` at its minimal configuration `Ũ`
+  have hset := hS.isStepSetting ha h𝒮
+  have hold := hK.minimalOrbit_truncate h𝒮.fits n
+  obtain ⟨𝓗, h𝓗⟩ := hmove h𝒮.fits hMc hk.le hset
+    ((deviationEps_le_deviationBStar (hS.fits.L_eq ▸ C.L_pos) K.one_le_B₃ ha.pos.le).trans
+      (hb.trans ((min_le_left _ _).trans (min_le_right _ _))))
+    (hset.isMinimal_stepBackgroundField hS.L_le_pow_eMc ha.deviationEps_le_a₁v H.𝔱)
+  -- the move `B'` from `V^{(n)}` to `V_n` on `𝖻(𝒪)`, of size at most `(π/4) b_⋆ ≤ b_⋆`
+  set B := GField.logMoveOn hG (C.bondsMeeting n hk.le (deviationDomain hk c)) Vn
+    (H.deviationField hk hr hG K 𝒮 (U'.extend V'.background)) with hBdef
+  have hBle : ∀ c', ‖GaugeGroup.LieSpace.toLieC hG (B c')‖ ≤ deviationBStar N L K.B₃ a :=
+      fun c' ↦ by
+    rw [GaugeGroup.LieSpace.norm_toLieC]
+    refine (GField.norm_val_logMoveOn_le hG hr (by positivity) hbr hcl c').trans ?_
+    nlinarith [Real.pi_lt_four]
+  have hB : (fun c' ↦ GaugeGroup.LieSpace.toLieC hG (B c')) ∈ Metric.ball 0 a₈ := by
+    rw [mem_ball_zero_iff, pi_norm_lt_iff ha₈]
+    exact fun c' ↦ (hBle c').trans_lt (by linarith)
+  -- `U` and `(e^{ia₀𝓗}Ũ)^w` are minimal for the old sequence and the moved data
+  obtain ⟨hH, w, hmin⟩ := h𝓗.isMinimal B hB
+  have hU := (isMinimal_congr (fieldsWithData_congr
+    (hS.eqOnProblem_oldMovedData ha h𝒮 hbr hcl)) _).2 (hS.isMinimal_truncate_averages ha h𝒮)
+  obtain ⟨g, hg⟩ := hold.isMinimal_orbit _ K.a₁v K.a₁v_pos.le le_rfl (h𝓗.isRegularData B hB) _ _
+    hmin hU
+  -- so `U = (e^{ia₀𝓗}Ũ)^{gw}` for the element `g` of `𝒢_𝐁` which moves one to the other
+  have e1 := SupportField.extend_restrict_univ (U'.extend V'.background) 1
+  simp only at hg
+  rw [← hg] at e1
+  obtain ⟨u, hUeq⟩ : ∃ u, U'.extend V'.background =
+      (H.deviationBackground hr hG K 𝒮 (U'.extend V'.background)).spacingMove hH u := by
+    refine ⟨⇑(g : GaugeTransform G.carrier C.size) * w, ?_⟩
+    conv_lhs => rw [← e1]
+    rw [← GField.gauge_spacingMove, Subgroup.smul_def, ← SupportField.restrict_smul,
+      SupportField.extend_restrict_univ, GField.smul_eq_gauge]
+    rfl
+  refine ⟨𝓗 fun c' ↦ GaugeGroup.LieSpace.toLieC hG (B c'), fun x ↦ (u x : GLN), ?_,
+    fun x μ ν ↦ ?_⟩
+  · conv_lhs => rw [hUeq, GField.spacingMove, GField.toConfig_gauge, GField.toConfig_move_smul _ hH]
+  -- the bound of `IsStepMoveField`, the move vanishing off `𝖻(𝒪)`
+  rw [← h𝒮.truncate_eq, one_mul, mul_assoc]
+  refine (h𝓗.norm_le _ hB μ ν x).trans (mul_le_mul_of_nonneg_left ?_ Kd.B₆_nonneg)
+  rw [← Finset.sum_subset (subset_univ _) fun c' _ hc' ↦ by
+    rw [hBdef, GField.logMoveOn_of_notMem hG hc', map_zero, norm_zero, zero_mul], Finset.mul_sum]
+  exact Finset.sum_le_sum fun c' _ ↦ mul_le_mul_of_nonneg_right (hBle c') (Real.exp_pos _).le
 
 /-- **The plaquettes outside `N`** (Core, the proof of `lem:deviation-test-action`): for a
 connected group there is a block size `M₀` (that of `exists_deviationBackground_move`) such that
