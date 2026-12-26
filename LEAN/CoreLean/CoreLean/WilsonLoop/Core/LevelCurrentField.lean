@@ -52,30 +52,6 @@ open _root_.CoreLean.GaugeGroup
 
 attribute [local instance] AddAction.prodSnd
 
-/-- A composite of maps which commute with the translations commutes with them. -/
-theorem isIntertwiningMap_seqCompFrom {R Γ : Type*} [CommSemiring R] [Monoid Γ] {E : ℕ → Type*}
-    [∀ j, AddCommMonoid (E j)] [∀ j, Module R (E j)] {ρ : ∀ j, Representation R Γ (E j)}
-    {f : ∀ j, E j →ₗ[R] E (j + 1)} {i j : ℕ} (hij : i ≤ j)
-    (h : ∀ l < j, (ρ l).IsIntertwiningMap (ρ (l + 1)) (f l)) :
-    (ρ i).IsIntertwiningMap (ρ j) (seqCompFrom f hij) := by
-  induction j, hij using Nat.le_induction with
-  | base => simpa only [seqCompFrom_self] using isIntertwiningMap_id (ρ i)
-  | succ j hij ih =>
-    rw [seqCompFrom_succ f hij]
-    exact (h j j.lt_succ_self).comp (ih fun l hl ↦ h l (hl.trans j.lt_succ_self))
-
-/-- A real map commutes with two representations if its complex extension commutes with their
-complexifications. -/
-theorem _root_.RealForm.IsComplexification.isIntertwiningMap_of_extendHom {Γ E E' V V' : Type*}
-    [Monoid Γ] [AddCommGroup E] [Module ℝ E] [AddCommGroup E'] [Module ℝ E'] [AddCommGroup V]
-    [Module ℂ V] [AddCommGroup V'] [Module ℂ V'] {e : RealForm E V} {e' : RealForm E' V'}
-    {ρ : Representation ℝ Γ E} {ρ' : Representation ℝ Γ E'} {σ : Representation ℂ Γ V}
-    {σ' : Representation ℂ Γ V'} (h : e.IsComplexification ρ σ) (h' : e'.IsComplexification ρ' σ')
-    {f : E →ₗ[ℝ] E'} (hf : σ.IsIntertwiningMap σ' (e.extendHom e' f)) :
-    ρ.IsIntertwiningMap ρ' f :=
-  ⟨fun g x ↦ e'.incl_injective <| by
-    rw [← e.extendHom_incl e', h g x, hf.isIntertwining, e.extendHom_incl e', h' g]⟩
-
 namespace ZeroCouplingSetting
 
 open scoped TowerAction LinearMap.ModuleTopology
@@ -128,9 +104,9 @@ theorem isIntertwiningMap_levelCurrentField (n m : ℕ) {i : ℕ} (hi : i ≤ n 
         (Site ((P.chainScales n m).cellNum (n + 1)))
         (Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)))).IsIntertwiningMap
       (P.towerFieldRep n m i) (P.levelCurrentField n m hi).toLinearMap := by
-  have hT := (RealForm.isComplexification_translation _ _ 𝔤ᵣ).isIntertwiningMap_of_extendHom
-    (isComplexification_bondTranslationRep ((P.towerTranslationHom n m (n + 1)).comp (.id _)) h𝔤)
-    (P.isIntertwiningMap_translation_complexTopFieldCast n m)
+  have hT := ((RealForm.isComplexification_translation _ _ 𝔤ᵣ).isIntertwiningMap_extendHom_iff
+    (isComplexification_bondTranslationRep ((P.towerTranslationHom n m (n + 1)).comp (.id _))
+      h𝔤)).1 (P.isIntertwiningMap_translation_complexTopFieldCast n m)
   have h := (((P.isIntertwiningMap_seqCompFrom_chainLevelStep_one (m := m) hi le_rfl).adjoint
     isUnitary_bondTranslationRep isUnitary_bondTranslationRep).comp hT)
   refine ⟨fun g B ↦ congrArg (WithLp.ofLp (p := 2)) ?_⟩

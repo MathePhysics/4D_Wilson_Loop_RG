@@ -20,7 +20,6 @@ the points of the cell.
 * `pointwiseMul c β z`: the operator.
 * `pointwiseSymbols`: the symbols of its vertices.
 * `IsBoundedFieldSymbol`: the bounds of the images of the Bloch waves on the cell.
-* `RealForm.valueL₂`: a bilinear map of the complexifications as a bounded one.
 
 ## Main statements
 
@@ -53,30 +52,12 @@ variable {E E' E'' V V' V'' : Type*} [NormedAddCommGroup E] [InnerProductSpace �
   [AddCommGroup V''] [Module ℂ V''] (e : RealForm E V) (e' : RealForm E' V')
   (e'' : RealForm E'' V'')
 
-theorem _root_.RealForm.norm_toWithInner_incl (x : E) : ‖e.toWithInner (e.incl x)‖ = ‖x‖ := by
-  rw [← sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _), norm_sq_eq_re_inner (𝕜 := ℂ),
-    e.inner_toWithInner_incl_incl, real_inner_self_eq_norm_sq]
-  exact Complex.ofReal_re _
-
 /-- The values of a plane wave on the cell of the top lattice are bounded by its amplitude. -/
 theorem norm_toWithInner_planeWaveCell_le (ν : Fin 4) (x : E) (d : Fin 4 × Unit) :
     ‖e.toWithInner (planeWaveCell e ν x d)‖ ≤ ‖x‖ := by
   rw [planeWaveCell, map_smul, norm_smul, e.norm_toWithInner_incl]
   refine mul_le_of_le_one_left (norm_nonneg _) ?_
   rcases eq_or_ne d.1 ν with h | h <;> simp [h]
-
-/-- **A bilinear map of the complexifications as a bounded one**, for their inner products. -/
-def _root_.RealForm.valueL₂ [FiniteDimensional ℝ E] [FiniteDimensional ℝ E']
-    (B : V →ₗ[ℂ] V' →ₗ[ℂ] V'') :
-    e.WithInner →L[ℂ] e'.WithInner →L[ℂ] e''.WithInner :=
-  LinearMap.toContinuousLinearMap
-    ((e'.valueL e'').toLinearMap ∘ₗ B ∘ₗ e.toWithInner.symm.toLinearMap)
-
-@[simp]
-theorem _root_.RealForm.valueL₂_apply_apply [FiniteDimensional ℝ E] [FiniteDimensional ℝ E']
-    (B : V →ₗ[ℂ] V' →ₗ[ℂ] V'') (x : e.WithInner) (y : e'.WithInner) :
-    e.valueL₂ e' e'' B x y = e''.toWithInner (B (e.toWithInner.symm x) (e'.toWithInner.symm y)) :=
-  rfl
 
 end Values
 

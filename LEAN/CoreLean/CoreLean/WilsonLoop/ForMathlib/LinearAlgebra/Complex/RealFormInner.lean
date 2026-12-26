@@ -32,7 +32,9 @@ compared in `Complex/RealFormPosDef.lean`.
 
 * `RealForm.inner_toWithInner`, `RealForm.inner_def`: `⟪x, y⟫ = b(y, x)`;
   `RealForm.inner_toWithInner_incl_incl`: on `E` it is the inner product of `E`;
-  `RealForm.norm_toWithInner_sq`: `‖x‖² = ‖Re x‖² + ‖Im x‖²`.
+  `RealForm.norm_toWithInner_sq`: `‖x‖² = ‖Re x‖² + ‖Im x‖²`, so the inclusion of `E` is
+  isometric (`RealForm.norm_toWithInner_incl`) and the parts are bounded by the norm
+  (`RealForm.norm_reHom_le`, `RealForm.norm_imHom_le`).
 * `RealForm.linearMap_adjoint_arrowCongr`, `RealForm.linearMap_adjoint_conj`: `RealForm.adjoint`
   is the adjoint of the inner product spaces.
 * `RealForm.isSymmetric_conj_iff`: the self-adjoint operators are the symmetric ones.
@@ -153,6 +155,20 @@ theorem norm_toWithInner_sq (x : V) :
     ‖e.toWithInner x‖ ^ 2 = ‖e.reHom x‖ ^ 2 + ‖e.imHom x‖ ^ 2 := by
   rw [norm_sq_eq_re_inner (𝕜 := ℂ), inner_toWithInner, sesqExtend_inner_self,
     RCLike.re_to_complex, Complex.ofReal_re]
+
+/-- **The inclusion of `E` is isometric.** -/
+theorem norm_toWithInner_incl (x : E) : ‖e.toWithInner (e.incl x)‖ = ‖x‖ := by
+  rw [← sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _), norm_sq_eq_re_inner (𝕜 := ℂ),
+    e.inner_toWithInner_incl_incl, real_inner_self_eq_norm_sq]
+  exact Complex.ofReal_re _
+
+theorem norm_reHom_le (v : V) : ‖e.reHom v‖ ≤ ‖e.toWithInner v‖ :=
+  le_of_sq_le_sq (by rw [e.norm_toWithInner_sq]; exact le_add_of_nonneg_right (sq_nonneg _))
+    (norm_nonneg _)
+
+theorem norm_imHom_le (v : V) : ‖e.imHom v‖ ≤ ‖e.toWithInner v‖ :=
+  le_of_sq_le_sq (by rw [e.norm_toWithInner_sq]; exact le_add_of_nonneg_left (sq_nonneg _))
+    (norm_nonneg _)
 
 /-- The form of a transported operator is the extended form of the operator. -/
 theorem inner_conj_apply (A : Module.End ℂ V) (v : V) :

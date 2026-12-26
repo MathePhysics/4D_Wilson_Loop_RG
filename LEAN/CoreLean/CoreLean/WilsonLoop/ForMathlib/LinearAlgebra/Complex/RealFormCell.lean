@@ -20,7 +20,8 @@ on a cell; in this norm their bounds do not depend on the number of the points o
 
 * `RealForm.cellEquiv e D`: the identification of `D → V` with `ℓ²(D, V)`.
 * `RealForm.valueL e e'`, `RealForm.cellL e e'`: the linear equivalences of the maps of the values
-  and of the operators on the functions.
+  and of the operators on the functions; `RealForm.valueL₂ e e' e''` for the bilinear maps of the
+  values.
 
 ## Main statements
 
@@ -87,6 +88,18 @@ theorem norm_valueL_smul_id_le [FiniteDimensional ℝ E] (c : ℝ) :
     ‖e.valueL e (c • (LinearMap.id : V →ₗ[ℂ] V))‖ ≤ |c| := by
   rw [← Complex.coe_smul, map_smul, valueL_id, norm_smul, Complex.norm_real, Real.norm_eq_abs]
   exact mul_le_of_le_one_right (abs_nonneg c) ContinuousLinearMap.norm_id_le
+
+/-- **A bilinear map of the complexifications as a bounded one**, for their inner products. -/
+def valueL₂ [FiniteDimensional ℝ E] [FiniteDimensional ℝ E'] (B : V →ₗ[ℂ] V' →ₗ[ℂ] V'') :
+    e.WithInner →L[ℂ] e'.WithInner →L[ℂ] e''.WithInner :=
+  LinearMap.toContinuousLinearMap
+    ((e'.valueL e'').toLinearMap ∘ₗ B ∘ₗ e.toWithInner.symm.toLinearMap)
+
+@[simp]
+theorem valueL₂_apply_apply [FiniteDimensional ℝ E] [FiniteDimensional ℝ E']
+    (B : V →ₗ[ℂ] V' →ₗ[ℂ] V'') (x : e.WithInner) (y : e'.WithInner) :
+    e.valueL₂ e' e'' B x y = e''.toWithInner (B (e.toWithInner.symm x) (e'.toWithInner.symm y)) :=
+  rfl
 
 variable [FiniteDimensional ℝ E] [Fintype D] [Fintype D']
 

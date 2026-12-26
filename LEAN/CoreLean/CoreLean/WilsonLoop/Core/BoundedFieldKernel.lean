@@ -70,16 +70,6 @@ variable {D E E₁ V V₁ : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ
   [AddCommGroup V] [Module ℂ V] [NormedAddCommGroup E₁] [InnerProductSpace ℝ E₁] [AddCommGroup V₁]
   [Module ℂ V₁] {e : RealForm E V} {e₁ : RealForm E₁ V₁}
 
-theorem _root_.RealForm.norm_reHom_le (e : RealForm E V) (v : V) :
-    ‖e.reHom v‖ ≤ ‖e.toWithInner v‖ :=
-  le_of_sq_le_sq (by rw [e.norm_toWithInner_sq]; exact le_add_of_nonneg_right (sq_nonneg _))
-    (norm_nonneg _)
-
-theorem _root_.RealForm.norm_imHom_le (e : RealForm E V) (v : V) :
-    ‖e.imHom v‖ ≤ ‖e.toWithInner v‖ :=
-  le_of_sq_le_sq (by rw [e.norm_toWithInner_sq]; exact le_add_of_nonneg_left (sq_nonneg _))
-    (norm_nonneg _)
-
 variable {K : ℕ} {Y : Type*} {T : (Fin 4 × Site K → E) →L[ℝ] (Y → E₁)}
 
 /-- The complex extension of a map of the fields at a field on one bond. -/

@@ -209,7 +209,8 @@ theorem hasBoundedMixedPart_adjoint_seqCompFrom {n j : ℕ} (hj : j ≤ n + 1) {
     refine h.mono (add_le_add_right ?_ _)
     have h1 : ∑ k ∈ Finset.Ico i j, ((L : ℝ) ^ (n + 1 - k))⁻¹ ≤ 6 :=
       (Finset.sum_le_sum_of_subset_of_nonneg (fun k hk ↦ Finset.mem_range.2
-        (Finset.mem_Ico.1 hk).2) fun _ _ _ ↦ by positivity).trans (sum_inv_pow_le P.three_le_L hj)
+        (Finset.mem_Ico.1 hk).2) fun _ _ _ ↦ by positivity).trans
+          (sum_range_inv_pow_sub_le P.three_le_L hj)
     refine (mul_le_mul_of_nonneg_right h1 (by positivity)).trans_eq (by ring)
   induction hd : j - i generalizing i with
   | zero =>

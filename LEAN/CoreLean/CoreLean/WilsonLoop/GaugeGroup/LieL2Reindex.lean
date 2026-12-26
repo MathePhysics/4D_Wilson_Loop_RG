@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.GaugeGroup.LieL2
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Lp.PiLpFunLeft
 public import Mathlib.Analysis.InnerProductSpace.Adjoint
 
 /-!
@@ -40,8 +41,7 @@ variable {N : ℕ} {G : GaugeGroup N} (hG : G.LieInput) {ι κ : Type*}
 /-- **The pull-back of the `𝔤`-valued `ℓ²` functions along a map** `f : κ → ι`: `g ↦ g ∘ f`.  Along
 `Prod.snd : Fin 4 × Site n → Site n` it reads a `0`-form at the base points of the bonds. -/
 def funLeftL2 (f : κ → ι) : L2 hG ι →ₗ[ℝ] L2 hG κ :=
-  (WithLp.linearEquiv 2 ℝ (κ → LieSpace hG)).symm.toLinearMap ∘ₗ
-    LinearMap.funLeft ℝ (LieSpace hG) f ∘ₗ (WithLp.linearEquiv 2 ℝ (ι → LieSpace hG)).toLinearMap
+  (PiLp.funLeftL ℝ (LieSpace hG) f).toLinearMap
 
 /-- **The extension by zero of the `𝔤`-valued `ℓ²` functions along a map** `f : κ → ι`:
 `g ↦ extend f g 0` (`Function.ExtendByZero.linearMap`).  Along the inclusion of a set of bonds it

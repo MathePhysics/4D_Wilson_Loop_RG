@@ -2421,6 +2421,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Group.Pi
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Lp.PiLp
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Lp.PiLpCongr
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Lp.PiLpCongrLeft
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Lp.PiLpFunLeft
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Lp.SignedPerm
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Lp.SumSq
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Lp.WithLp

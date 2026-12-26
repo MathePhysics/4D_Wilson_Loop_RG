@@ -20,6 +20,7 @@ these operations, if only the mixed second derivative of the result matters.
 * `MixedJetEq.comp_contDiffAt`, `MixedJetEq.prodMk`: the two rules; from them `MixedJetEq.add`,
   `.clm_comp`, `.clm_apply`.
 * `MixedJetEq.comp_fst`: a function of `x` alone and its expansion to the first order.
+* `MixedJetEq.comp_prodMap`: the composition with linear maps of the two variables.
 -/
 
 @[expose] public section
@@ -129,5 +130,27 @@ theorem comp_fst {k : X → F} (hk : ContDiffAt ℝ 2 k 0) :
     (x, 0) (0, y)
   rw [hL, fderiv_const_apply]
   exact h₂.trans (by simp)
+
+/-- **The rule of composition with linear maps of the two variables.** -/
+theorem comp_prodMap {X' Y' : Type*} [NormedAddCommGroup X'] [NormedSpace ℝ X']
+    [NormedAddCommGroup Y'] [NormedSpace ℝ Y'] (h : MixedJetEq f g) (J : X' →L[ℝ] X)
+    (J' : Y' →L[ℝ] Y) :
+    MixedJetEq (fun p : X' × Y' ↦ f (J p.1, J' p.2)) fun p ↦ g (J p.1, J' p.2) := by
+  set L := J.prodMap J'
+  have hL : L 0 = 0 := map_zero L
+  have hf : ContDiffAt ℝ 2 f (L 0) := hL ▸ h.contDiffAt_left
+  have hg : ContDiffAt ℝ 2 g (L 0) := hL ▸ h.contDiffAt_right
+  have hd {k : X × Y → F} (hk : ContDiffAt ℝ 2 k (L 0)) :
+      fderiv ℝ (fun p ↦ k (L p)) 0 = fderiv ℝ k (L 0) ∘L L :=
+    (HasFDerivAt.comp (0 : X' × Y') (hk.differentiableAt two_ne_zero).hasFDerivAt
+      L.hasFDerivAt).fderiv
+  refine ⟨hf.comp (0 : X' × Y') L.contDiff.contDiffAt, hg.comp (0 : X' × Y') L.contDiff.contDiffAt,
+    ?_, ?_, fun x y ↦ ?_⟩
+  · simpa [Prod.mk_zero_zero] using h.apply_zero
+  · exact (hd hf).trans (((congrArg (· ∘L L) (hL ▸ h.fderiv_zero))).trans (hd hg).symm)
+  · refine (L.fderiv_fderiv_comp_right_apply hf _ _).trans
+      (Eq.trans ?_ (L.fderiv_fderiv_comp_right_apply hg _ _).symm)
+    rw [hL]
+    simpa [L] using h.fderiv_fderiv_zero (J x) (J' y)
 
 end MixedJetEq

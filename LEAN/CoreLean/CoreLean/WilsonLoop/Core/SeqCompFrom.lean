@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.ExactDecomposition
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Basic
 
 /-!
 # The composite of a sequence of maps between two levels
@@ -17,6 +18,7 @@ the level `i` to the level `j`, with `Q_j = Q_{i → j} Q_i`.
 
 * `seqCompFrom_comp_seqComp`: `Q_{i → j} Q_i = Q_j`; `seqCompFrom_eq_comp`: the first step apart.
 * `seqCompFrom_add`: it is the composite `seqComp` of the shifted sequence.
+* `isIntertwiningMap_seqCompFrom`: a composite of intertwining maps is intertwining.
 
 ## References
 
@@ -76,5 +78,17 @@ theorem seqCompFrom_eq_comp (h : i + 1 ≤ j) :
     seqCompFrom f (Nat.le_of_succ_le h) = seqCompFrom f h ∘ₗ f i := by
   rw [seqCompFrom_trans f i.le_succ h, seqCompFrom_succ f le_rfl, seqCompFrom_self,
     LinearMap.comp_id]
+
+/-- **A composite of maps which commute with representations commutes with them.** -/
+theorem isIntertwiningMap_seqCompFrom {R Γ : Type*} [CommSemiring R] [Monoid Γ] {E : ℕ → Type*}
+    [∀ j, AddCommMonoid (E j)] [∀ j, Module R (E j)] {ρ : ∀ j, Representation R Γ (E j)}
+    {f : ∀ j, E j →ₗ[R] E (j + 1)} {i j : ℕ} (hij : i ≤ j)
+    (h : ∀ l < j, (ρ l).IsIntertwiningMap (ρ (l + 1)) (f l)) :
+    (ρ i).IsIntertwiningMap (ρ j) (seqCompFrom f hij) := by
+  induction j, hij using Nat.le_induction with
+  | base => simpa only [seqCompFrom_self] using Representation.isIntertwiningMap_id (ρ i)
+  | succ j hij ih =>
+    rw [seqCompFrom_succ f hij]
+    exact (h j j.lt_succ_self).comp (ih fun l hl ↦ h l (hl.trans j.lt_succ_self))
 
 end CoreLean.WilsonLoop

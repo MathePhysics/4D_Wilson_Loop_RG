@@ -47,29 +47,6 @@ open scoped LinearMap.ModuleTopology Topology
 
 attribute [local instance] AddAction.prodSnd
 
-/-- **The rule of composition with linear maps of the two variables.** -/
-theorem _root_.MixedJetEq.comp_prodMap {X X' Y Y' F : Type*} [NormedAddCommGroup X]
-    [NormedSpace ℝ X] [NormedAddCommGroup X'] [NormedSpace ℝ X'] [NormedAddCommGroup Y]
-    [NormedSpace ℝ Y] [NormedAddCommGroup Y'] [NormedSpace ℝ Y'] [NormedAddCommGroup F]
-    [NormedSpace ℝ F] {f g : X × Y → F} (h : MixedJetEq f g) (J : X' →L[ℝ] X) (J' : Y' →L[ℝ] Y) :
-    MixedJetEq (fun p : X' × Y' ↦ f (J p.1, J' p.2)) fun p ↦ g (J p.1, J' p.2) := by
-  set L := J.prodMap J'
-  have hL : L 0 = 0 := map_zero L
-  have hf : ContDiffAt ℝ 2 f (L 0) := hL ▸ h.contDiffAt_left
-  have hg : ContDiffAt ℝ 2 g (L 0) := hL ▸ h.contDiffAt_right
-  have hd {k : X × Y → F} (hk : ContDiffAt ℝ 2 k (L 0)) :
-      fderiv ℝ (fun p ↦ k (L p)) 0 = fderiv ℝ k (L 0) ∘L L :=
-    (HasFDerivAt.comp (0 : X' × Y') (hk.differentiableAt two_ne_zero).hasFDerivAt
-      L.hasFDerivAt).fderiv
-  refine ⟨hf.comp (0 : X' × Y') L.contDiff.contDiffAt, hg.comp (0 : X' × Y') L.contDiff.contDiffAt,
-    ?_, ?_, fun x y ↦ ?_⟩
-  · simpa [Prod.mk_zero_zero] using h.apply_zero
-  · exact (hd hf).trans (((congrArg (· ∘L L) (hL ▸ h.fderiv_zero))).trans (hd hg).symm)
-  · refine (L.fderiv_fderiv_comp_right_apply hf _ _).trans
-      (Eq.trans ?_ (L.fderiv_fderiv_comp_right_apply hg _ _).symm)
-    rw [hL]
-    simpa [L] using h.fderiv_fderiv_zero (J x) (J' y)
-
 /-- **The sum of families with one-loop mixed jets.** -/
 theorem IsOneLoopMixedJet.sum {D D' E E₀ E₀' V₀ V₀' : Type*} [Fintype D] [Fintype D']
     [NormedAddCommGroup E] [InnerProductSpace ℝ E] [NormedAddCommGroup E₀]

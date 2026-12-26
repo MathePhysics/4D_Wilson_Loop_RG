@@ -269,7 +269,7 @@ theorem exists_eventually_isOneLoopJet_levelAverageFamily [ConnectedSpace G.carr
   refine h.mono ?_
   gcongr
   rw [← Finset.sum_mul]
-  exact mul_le_mul_of_nonneg_right (sum_inv_pow_le P.three_le_L hj) hM0
+  exact mul_le_mul_of_nonneg_right (sum_range_inv_pow_sub_le P.three_le_L hj) hM0
 
 end ZeroCouplingSetting
 

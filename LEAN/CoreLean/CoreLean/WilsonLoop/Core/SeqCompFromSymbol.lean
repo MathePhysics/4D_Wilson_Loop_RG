@@ -20,7 +20,7 @@ these bounds: the averages of the bond fields and those of the gauge parameters 
 * `isOneLoopVertexFamily_seqCompFrom`: the composites between two levels, as constant families.
 * `HasFibreSymbol.seqCompFrom`, `MomentumPeriodic.seqCompFrom`, `Continuous.seqCompFrom`,
   `isSingularFactor_seqCompFrom`: the symbols of the composites between two levels.
-* `sum_inv_pow_le`: the sum of the scales of the levels.
+* `sum_range_inv_pow_sub_le`: the sum of the scales of the levels.
 
 ## References
 
@@ -84,7 +84,7 @@ theorem sum_four_div_pow_add_le (hL : 3 ≤ L) {k : ℕ} (hk : i + k ≤ n + 1) 
 
 /-- **The scales `L^{-(n+1-i)}` of the levels below `j ≤ n + 1` are summable**, uniformly in the
 number of the levels. -/
-theorem sum_inv_pow_le (hL : 3 ≤ L) (hj : j ≤ n + 1) :
+theorem sum_range_inv_pow_sub_le (hL : 3 ≤ L) (hj : j ≤ n + 1) :
     ∑ i ∈ Finset.range j, ((L : ℝ) ^ (n + 1 - i))⁻¹ ≤ 6 := by
   refine (Finset.sum_le_sum fun i _ ↦ ?_).trans
     (sum_four_div_pow_add_le (i := 0) hL (by rwa [zero_add]))
