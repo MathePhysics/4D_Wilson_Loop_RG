@@ -899,6 +899,7 @@ public import CoreLean.WilsonLoop.Core.JacobianRatioBridge
 public import CoreLean.WilsonLoop.Core.JacobianTerm
 public import CoreLean.WilsonLoop.Core.JacobianTermBridge
 public import CoreLean.WilsonLoop.Core.JacobianTermHolomorphy
+public import CoreLean.WilsonLoop.Core.JoinPlaquettes
 public import CoreLean.WilsonLoop.Core.KernelSymbol
 public import CoreLean.WilsonLoop.Core.L1Dist
 public import CoreLean.WilsonLoop.Core.Label

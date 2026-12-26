@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.ChainMembers
 public import CoreLean.WilsonLoop.Core.HistoryBackgroundLayers
+public import CoreLean.WilsonLoop.Core.JoinPlaquettes
 public import CoreLean.WilsonLoop.Core.OperationPlaquetteLayers
 public import CoreLean.WilsonLoop.Core.TwoMinimisersComparison
 public import CoreLean.WilsonLoop.Proof.HistoryRegularRun
@@ -157,7 +158,10 @@ have their corners off `𝒵`, which lies in the layer `n` of the new label; suc
 the new `W⁺` is a plaquette of the old `W⁺` with the same layers, where the bound `β` of the start
 of the block holds (`Label.RChoice.TreatsSmallOld.plaqCorners_rLabel`, a step the Core leaves
 implicit; for a block, once per operation).  On the union of the regions of a block see the note in
-`MinimiserConstants.eventually_exists_isHistoryBlockIncrement` (ledger #3442, tentative). -/
+`MinimiserConstants.eventually_exists_isHistoryBlockIncrement` (ledger #3442, tentative).  The
+comparison of the lemma for a lower bound of the weighted distance is
+`TwoMinimisersComparison.joinPlaquettes_of_le_siteDist`, and that bound, through the layers and
+across the collar of `𝖸`, is `wdist_ge_layers_add_collar` on the torus. -/
 theorem MinimiserConstants.eventually_exists_blockLayerIncrement [ConnectedSpace G.carrier]
     {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput) {L : ℕ} (hL : 28 ≤ L) :
     ∀ᶠ K in orbitRegime L hr hG, ∃ δ₂ : ℝ, 0 < δ₂ ∧ ∀ᶠ eMc in Filter.atTop,
@@ -180,6 +184,10 @@ theorem MinimiserConstants.eventually_exists_blockLayerIncrement [ConnectedSpace
   have _ := @Label.RChoice.TreatsSmallOld.plaqCorners_rLabel
   -- lem:join-plaquettes rests on lem:two-minimisers(ii) (the maintainers' area)
   have _ := @MinimiserConstants.eventually_exists_twoMinimisersComparison
+  -- the comparison of lem:join-plaquettes for a lower bound of the weighted distance, and that
+  -- bound through the layers and across the collar of `𝖸`
+  have _ := @MinimiserConstants.TwoMinimisersComparison.joinPlaquettes_of_le_siteDist
+  have _ := @wdist_ge_layers_add_collar
   sorry
 
 end WilsonLoop

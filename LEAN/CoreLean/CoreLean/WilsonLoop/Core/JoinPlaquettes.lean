@@ -1,0 +1,142 @@
+module
+
+public import CoreLean.WilsonLoop.Core.LayerDistance
+public import CoreLean.WilsonLoop.Core.StepPlaquettes
+
+/-!
+# The plaquettes of a background outside a region in which the sequence is changed — the comparison
+
+The Core's `lem:join-plaquettes` bounds the change of the plaquettes of a background outside a
+region `𝒵` in which an operation changes the sequence of domains: away from `𝒵`, the old and the
+new configuration `U`, `Û` are critical for one sequence `{Ω^𝖸_i}`, their data differ only on a
+set `S₂` of bonds near the boundary of `𝖸` (the closure of the complement of `𝒵^{∼-1}`), by at most
+`C_s σ` (`cor:axial-straight`), and a corner of a plaquette `p` of the layers `j` and `j + 1` away
+from the collar `𝖪` of `𝖸` has a weighted distance of at least
+`27 M_c max {|i₀ - j| - 2, 0} + D/2` from the ends of these bonds.  Then
+
+`(a_j/a_0)² |Û(∂p) - 1| ≤ (a_j/a_0)² |U(∂p) - 1| + C₃₅ e^{-¼ δ₂ D} L^{-16 max {|i₀-j|-2, 0}} σ`,
+
+`C₃₅ = 2 C_p C_c C_s` (`eq:join-plaquettes`).
+
+This file has the two steps of the proof which do not depend on the sequence `{Ω^𝖸_i}`: the
+weighted distance through the layers and across the collar, on the torus, and the comparison
+(`lem:two-minimisers`(ii)) for a given lower bound of the distance.
+
+## Main statements
+
+* `wdist_ge_layers_add_collar`: a path from a point of the layer `j` with `φ ≥ r` to a point with
+  `φ ≤ r₀`, for a `1`-Lipschitz function `φ` whose sublevel set `{φ ≤ r}` lies outside
+  `Ω_{i₀+1}` and whose level set `{φ = r}` lies in `Ω_{i₀}`, has a weighted length of at least
+  `RM max {|j - i₀| - 1, 0} + (r - r₀)/a_{i₀}` (Core, the proof of `lem:join-plaquettes`, "The
+  comparison", with `φ` the distance to the complement of `𝖸`).
+* `MinimiserConstants.TwoMinimisersComparison.joinPlaquettes_of_le_siteDist`: `eq:join-plaquettes`
+  for two critical configurations of one sequence whose data differ on a set of bonds by at most
+  `C_s σ`, at a weighted distance of at least `RM m + D/2` from a plaquette.
+
+## References
+
+* Core, `lem:join-plaquettes`, `lem:two-minimisers`, `lem:distance`.
+-/
+
+@[expose] public section
+
+noncomputable section
+
+namespace CoreLean
+
+variable {p : ℝ}
+
+/-- **The weighted distance through the layers and across a collar** (Core, the proof of
+`lem:join-plaquettes`, "The comparison"): let `φ` be a `1`-Lipschitz function on the torus whose
+sublevel set `{φ ≤ r}` lies outside `Ω_{i₀+1}` and whose level set `{φ = r}` lies in `Ω_{i₀}`, in
+the layer `i₀`.  A path from a point `y` of the layer `j` with `φ(y) ≥ r` to a point `z` with
+`φ(z) ≤ r₀` reaches the level `r` a last time, at a point of the layer `i₀`, after a weighted length
+of at least `RM max {|j - i₀| - 1, 0}` (`lem:distance`(ii)), and then runs where `φ < r`, in the
+layers up to `i₀`, over a length of at least `r - r₀` (`wdist_ge_add_div_of_lipschitzWith`).  In the
+Core, `φ` is the `ℓ^∞`-distance to the complement of `𝖸`, `r = D a_{i₀}` and the sublevel set is
+the collar `𝖪` with the complement of `𝖸`. -/
+theorem wdist_ge_layers_add_collar (D : DomainData p) {R M : ℝ}
+    (hsep : ∀ i, 1 ≤ i → i < D.k → ∀ x ∉ D.Ω i, ∀ y ∈ D.Ω (i + 1), R * M * D.a i ≤ dist x y)
+    {φ : Tor p → ℝ} (hφ : LipschitzWith 1 φ) {i₀ j : ℕ} {r r₀ : ℝ}
+    (hr₀ : r₀ ≤ r) (hlow : ∀ w, φ w ≤ r → w ∉ D.Ω (i₀ + 1)) (hlev : ∀ w, φ w = r → w ∈ D.Ω i₀)
+    {y z : Tor p} (hy : y ∈ D.Ω j) (hy' : y ∉ D.Ω (j + 1)) (hyr : r ≤ φ y) (hz : φ z ≤ r₀) :
+    ENNReal.ofReal (R * M * max (|(j : ℝ) - i₀| - 1) 0 + (r - r₀) / D.a i₀) ≤ wdist D y z := by
+  refine wdist_ge_add_div_of_lipschitzWith D hφ hr₀ hyr hz
+    (fun w hw ↦ ?_) fun w hw _ ↦ wdist_ge_layers D hsep hy hy' (hlev w hw) (hlow w hw.le)
+  by_contra h
+  exact hlow w hw.le (D.Ω_anti (Nat.succ_le_of_lt (not_le.1 h)) (D.mem_scale w).1)
+
+namespace WilsonLoop
+
+variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} {L : ℕ}
+
+namespace MinimiserConstants
+
+variable {K : MinimiserConstants G r L} {hr : G.IsLogRadius r} {hG : G.LieInput} {eMc : ℕ}
+  {Kd : BackgroundFieldNumbers} {Q : LocalisedBackgroundConstants}
+
+/-- **`eq:join-plaquettes` from a lower bound of the distance** (Core, `lem:join-plaquettes`, "The
+comparison").  Let `D` be a sequence with a block size `M ≥ M_c` and a separation `R ≥ 27` which
+fits the numbers `K` (at an operation, the sequence `{Ω^𝖸_i}`), `W` a support of it, and `U₁`,
+`U₂` configurations on `W` critical in `𝔘_W(a^v_0)` for data `V₁`, `V₂`, with `V₁` regular with
+the constant `ε_⋆`.  Let the data agree on the bonds of the layers in `W` off a set `𝒪` of bonds
+(the set `S₂` of the Core), and let `‖V₁(b) V₂(b)⁻¹ - 1‖ ≤ C_s σ` on `𝒪` (`cor:axial-straight`),
+with `C_s σ ≤ r_G` and `σ ≤ 4 B₃ a_∘` (`eq:join-smallness`).  If the weighted distance from the
+corners of a plaquette `p` of `W` with corners in the layers of indices at least `j` and
+`(a_j/a_0)² |U₁(∂p) - 1| ≤ c_p` to the ends of the bonds of `𝒪` is at least `RM m + D/2`, then
+
+`(a_j/a_0)² |U₂(∂p) - 1| ≤ (a_j/a_0)² |U₁(∂p) - 1| + C₃₅ e^{-¼ δ₂ D} L^{-16 m} σ`,
+
+`C₃₅ = 2 C_p C_c C_s = 20 C_c C_s`, if `32 log L ≤ 27 δ₂ M_c`
+(`TwoMinimisersComparison.plaqDev_le_of_bondDeviation`).  In the Core,
+`m = max {|i₀ - j| - 2, 0}`. -/
+theorem TwoMinimisersComparison.joinPlaquettes_of_le_siteDist
+    (h : K.TwoMinimisersComparison hr hG eMc Kd Q)
+    (hδ : 32 * Real.log L ≤ 27 * Q.δ₂ * (L : ℝ) ^ eMc) {S : Scales} (hSL : S.L = L) {e : ℕ}
+    {he : e ≤ S.mT} {R : ℕ} [NeZero R] {D : DomainSeq S e he R} {heM₁ : K.eM₁ ≤ S.mT + S.k}
+    (W : D.Support K.eM₁ heM₁ K.R₂) (hD : K.Fits D) (heMc : eMc ≤ e) (hR : 27 ≤ R)
+    {V₁ V₂ : Data G S} {U₁ U₂ : SupportField G W.sites}
+    (hU₁ : IsCritical hr D W.sites hG K.a₀v V₁ U₁) (hU₂ : IsCritical hr D W.sites hG K.a₀v V₂ U₂)
+    (hV₁ : IsRegularData hr D W.sites V₁ (K.εStar Kd eMc))
+    (O : (i : ℕ) → Set (Fin 4 × Site (S.cellNum i)))
+    (hV : ∀ i (hi : i ≤ S.k), ∀ b ∈ D.layerBonds i hi, b ∉ O i →
+      (S.cells i hi).centre b.2 ∈ W.sites → (S.cells i hi).centre (b.2 + unit _ b.1) ∈ W.sites →
+        V₂ i b.1 b.2 = V₁ i b.1 b.2)
+    {σ : ℝ} (hσ : 0 ≤ σ)
+    (hdev : ∀ i (hi : i ≤ S.k), ∀ b ∈ D.layerBonds i hi, b ∈ O i →
+      bondDeviation (V₁ i) (V₂ i) b ≤ ENNReal.ofReal (Q.Cs * σ))
+    (hr' : Q.Cs * σ ≤ r) (hsmall : σ ≤ 4 * K.B₃ * Q.aCirc) {j : ℕ}
+    {x : Site S.size} {μ ν : Fin 4} (hW : plaqCorners x μ ν ⊆ W.sites)
+    (hj : ∀ z ∈ plaqCorners x μ ν, j ≤ D.toDomSeq.sc z)
+    (hp : ((S.L : ℝ) ^ j) ^ 2 * plaqDev (U₁.extend V₁.background) (x, μ, ν) ≤
+      twoMinimisersThreshold N) {m : ℕ} {Dc : ℝ}
+    (hd : ∀ z ∈ plaqCorners x μ ν, ∀ i (hi : i ≤ S.k), ∀ b ∈ D.layerBonds i hi, b ∈ O i →
+      ∀ y ∈ bondEnds b, (R : ℝ) * (S.L : ℝ) ^ e * m + Dc / 2 ≤
+        D.siteDist (SmallFieldBlocks.bc D.toDomSeq z) ((S.cells i hi).centre y)) :
+    ((S.L : ℝ) ^ j) ^ 2 * plaqDev (U₂.extend V₂.background) (x, μ, ν) ≤
+      ((S.L : ℝ) ^ j) ^ 2 * plaqDev (U₁.extend V₁.background) (x, μ, ν) +
+        20 * Q.Cc * Q.Cs * Real.exp (-(Q.δ₂ / 4 * Dc)) * ((S.L : ℝ) ^ (16 * m))⁻¹ * σ := by
+  have hCs := Q.Cs_pos
+  have hCc := Q.Cc_nonneg
+  have h₂ := h.plaqDev_le_of_bondDeviation W hD heMc hR hU₁ hU₂ hV₁ O hV
+    (mul_nonneg hCs.le hσ) hdev hr' (by nlinarith [K.B₃_nonneg, Q.aCirc_pos]) hW hj hp hd
+  have hexp := S.exp_neg_half_mul_le_inv_pow hR heMc Q.δ₂_pos (hSL ▸ hδ) m
+  have hsplit : Real.exp (-(Q.δ₂ / 2 * ((R : ℝ) * (S.L : ℝ) ^ e * m + Dc / 2))) =
+      Real.exp (-(Q.δ₂ / 2 * ((R : ℝ) * (S.L : ℝ) ^ e * m))) * Real.exp (-(Q.δ₂ / 4 * Dc)) := by
+    rw [← Real.exp_add]
+    ring_nf
+  have hE := Real.exp_pos (-(Q.δ₂ / 4 * Dc))
+  calc _ ≤ _ := h₂
+    _ = ((S.L : ℝ) ^ j) ^ 2 * plaqDev (U₁.extend V₁.background) (x, μ, ν) +
+        20 * Q.Cc * Q.Cs * Real.exp (-(Q.δ₂ / 4 * Dc)) *
+          Real.exp (-(Q.δ₂ / 2 * ((R : ℝ) * (S.L : ℝ) ^ e * m))) * σ := by
+      rw [hsplit]
+      ring
+    _ ≤ _ := by
+      gcongr
+
+end MinimiserConstants
+
+end WilsonLoop
+
+end CoreLean
