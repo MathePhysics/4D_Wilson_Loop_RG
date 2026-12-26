@@ -212,6 +212,9 @@ public import CoreLean.WilsonLoop.Core.BoundarySupport
 public import CoreLean.WilsonLoop.Core.BoundaryTransport
 public import CoreLean.WilsonLoop.Core.BoundaryTransportField
 public import CoreLean.WilsonLoop.Core.BoundaryTransportLie
+public import CoreLean.WilsonLoop.Core.BoundedFieldBilinear
+public import CoreLean.WilsonLoop.Core.BoundedFieldComp
+public import CoreLean.WilsonLoop.Core.BoundedFieldKernel
 public import CoreLean.WilsonLoop.Core.BoundedMomentumFunction
 public import CoreLean.WilsonLoop.Core.BoxAverages
 public import CoreLean.WilsonLoop.Core.BoxBackground
