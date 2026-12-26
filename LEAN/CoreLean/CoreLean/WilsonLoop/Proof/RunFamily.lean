@@ -43,7 +43,8 @@ the conditions under which they are the run data of the construction of [WL]
   `E^c_0 γ^{κ₀ - 4} ≤ E₀` (Core `eq:collected-constant`).
 * `ZeroCouplingSetting.eventually_exists_fitsStepConstants`: all the prescriptions of [WL]
   `app:constants` on the constants chosen before `γ` can be met together, in the order of the
-  stages, by constants which fit the numbers of the Core.
+  stages, by constants which fit the numbers of the Core, with the rate of `lem:old-tests` below a
+  given rate.
 * `PreCouplingConstants.eventually_exists_isWLRun`: for all constants chosen before `γ` which fit
   the numbers of the Core, and all prescribed values of the numbers which enter the densities, with
   `a_⋆` at most a bound `a_∘` chosen before them (Core `eq:a-star`), run data of the construction
@@ -350,11 +351,13 @@ end ParameterConstants
 together**, in the order of the stages, for a simple compact connected group (so that
 `A = 2 c ln L > 0`).  At every setting `P` of the construction (`ZeroCouplingSetting.wlRegime`: the
 numbers of `thm:minimiser` beyond thresholds, and the block size `M = L^e` large after them and the
-log radius) there are, in this order,
+log radius) and for every rate `δ > 0`, a function of the log radius and the numbers of
+`thm:minimiser`, there are, in this order,
 
 * a block size `M_c` beyond a bound `f`, numbers `Q` of the results of the Core on a step for the
-  numbers of `P` and `M_c`, and a block size `M₂` beyond a bound `f₂`, such that `M` is beyond a
-  bound `f₃` (stages 2 and 3); each bound is any function of what is chosen before;
+  numbers of `P` and `M_c`, whose numbers `Q.O` of `lem:old-tests` have a rate at most `δ`, and a
+  block size `M₂` beyond a bound `f₂`, such that `M` is beyond a bound `f₃` (stages 2 and 3); each
+  bound is any function of what is chosen before;
 * then for every `C_W ≥ 0`, every bound `ρ₀ > 0` of the ratio `A₁ / A₀`, all lower bounds `a₀`,
   `a₁`, `a_α` of `A₀`, `A₁`, `C^α_0` (stage 6), and every ratio `λ = C^α_1 / C^α_0 ≥ 1` (which
   [WL] fixes at stage 3), constants `C` with these values and the exponents
@@ -362,29 +365,36 @@ log radius) there are, in this order,
   (`ConstructionExponents.IsStageZero`), the decrease `A = 2 c ln L`, `δ' = A / 5` and
   `κ_s = β / 30`, which fit `Q` (`PreCouplingConstants.FitsStepConstants`).
 
+The rate `δ` is that of `thm:background-field`, chosen after the numbers of `thm:minimiser` and
+before `M_c` (`PreCouplingConstants.eventually_hasPlaquetteHistories`): the Core has one rate `δ₂`,
+and the numbers of a step can be taken below it
+(`ZeroCouplingSetting.exists_eventually_isStepConstants_δ₂_le`).
+
 The coupling comes last (`PreCouplingConstants.eventually_exists_isWLRun`).  For `L` even or
 `L < 49` there is no setting `P`. -/
 theorem ZeroCouplingSetting.eventually_exists_fitsStepConstants (G : GaugeGroup N)
     [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hsimple : G.IsSimple) (L : ℕ)
     (f : haveI := hsimple.neZero; (Σ r, MinimiserConstants G r L) → ℕ)
+    (δ : haveI := hsimple.neZero; (Σ r, MinimiserConstants G r L) → ℝ) (hδ : ∀ σ, 0 < δ σ)
     (f₂ : haveI := hsimple.neZero; (Σ r, MinimiserConstants G r L) → ℕ → StepConstants → ℕ)
     (f₃ : haveI := hsimple.neZero; (Σ r, MinimiserConstants G r L) → ℕ → StepConstants → ℕ → ℕ) :
     haveI := hsimple.neZero
     ∀ᶠ P in ZeroCouplingSetting.wlRegime G L, ∃ (eMc eM₂ : ℕ) (Q : StepConstants),
       f ⟨P.r, P.K⟩ ≤ eMc ∧ f₂ ⟨P.r, P.K⟩ eMc Q ≤ eM₂ ∧ f₃ ⟨P.r, P.K⟩ eMc Q eM₂ ≤ P.e ∧
       P.K.IsStepConstants P.isLogRadius G.lieInput_of_compactSpace eMc Q ∧
-      ∀ CW : ℝ, 0 ≤ CW → ∀ ρ₀ : ℝ, 0 < ρ₀ → ∀ a₀ a₁ aα lam : ℝ, 1 ≤ lam →
+      Q.O.δ₂ ≤ δ ⟨P.r, P.K⟩ ∧ ∀ CW : ℝ, 0 ≤ CW → ∀ ρ₀ : ℝ, 0 < ρ₀ → ∀ a₀ a₁ aα lam : ℝ, 1 ≤ lam →
       ∃ C : PreCouplingConstants L, C.toConstructionExponents = .wl ∧
         C.toConstructionExponents.IsStageZero ∧
         C.A = 2 * G.oneLoopCoefficient * Real.log L ∧ C.δ = C.A / 5 ∧ C.m = P.e ∧ C.eM₂ = eM₂ ∧
         C.κs = wlCascadeBeta / 30 ∧ C.CW = CW ∧ a₀ ≤ C.A₀ ∧ a₁ ≤ C.A₁ ∧ C.A₁ ≤ ρ₀ * C.A₀ ∧
         aα ≤ C.Cα₀ ∧ C.Cα₁ = lam * C.Cα₀ ∧ C.FitsStepConstants eMc Q := by
   have := hsimple.neZero
-  obtain ⟨e, Q, hf, h⟩ := ZeroCouplingSetting.exists_eventually_isStepConstants G L f
+  obtain ⟨e, Q, hf, hQδ, h⟩ :=
+    ZeroCouplingSetting.exists_eventually_isStepConstants_δ₂_le G L f δ hδ
   let e₂ (σ : Σ r, MinimiserConstants G r L) := max (e σ) (f₂ σ (e σ) (Q σ))
   filter_upwards [h, ZeroCouplingSetting.eventually_le_blockExp fun σ ↦
     max (e₂ σ + 2) (f₃ σ (e σ) (Q σ) (e₂ σ))] with P ⟨_, hQ⟩ hP
-  refine ⟨_, e₂ ⟨P.r, P.K⟩, _, hf _, le_max_right _ _, (max_le_iff.1 hP).2, hQ, ?_⟩
+  refine ⟨_, e₂ ⟨P.r, P.K⟩, _, hf _, le_max_right _ _, (max_le_iff.1 hP).2, hQ, hQδ _, ?_⟩
   intro CW hCW ρ₀ hρ₀ a₀ a₁ aα lam hlam
   obtain ⟨ρ, hρ, hρ₀', hfit⟩ := PreCouplingConstants.exists_ratio_fitsStepConstants L
     (e ⟨P.r, P.K⟩) (Q ⟨P.r, P.K⟩) hρ₀

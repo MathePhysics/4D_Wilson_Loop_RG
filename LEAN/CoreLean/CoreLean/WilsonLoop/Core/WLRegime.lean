@@ -49,7 +49,8 @@ setting: in every set of it there are settings whose `R₂` exceeds `M`
 * `ZeroCouplingSetting.minimiserThresholds_eq_comap`: the settings with numbers beyond the
   thresholds are the preimage of these numbers; `ZeroCouplingSetting.eventually_of_orbitRegime`:
   what holds eventually in `MinimiserConstants.orbitRegime` holds eventually in `wlRegime`, with a
-  large block size `M_c` in `ZeroCouplingSetting.exists_eventually_of_orbitRegime`.
+  large block size `M_c` in `ZeroCouplingSetting.exists_eventually_of_orbitRegime`, and with a
+  choice of what exists there in `ZeroCouplingSetting.exists_eventually_of_orbitRegime_exists_mem`.
 * `ZeroCouplingSetting.wlRegime_neBot`: there are such settings, for a compact connected group and
   an odd `L ≥ 49`.
 * `ZeroCouplingSetting.eventually_layerCondition`: the layer condition holds in the refinement.
@@ -273,6 +274,39 @@ theorem eventually_of_orbitRegime
     (MinimiserConstants.eventually_orbitRegime_iff.1 (h r hr)).imp fun _ hT K hK _ ↦ hT K hK
   exact h'.mono fun P hP ↦ hP P.isLogRadius P.isMinimalOrbit
 
+/-- **A choice, at the settings of the construction, of what exists eventually at the numbers of
+`thm:minimiser`**: if, for every log radius, eventually in `MinimiserConstants.orbitRegime` there
+is an element of a nonempty set `s` with a property, then there is one function `a` of the log
+radius and the numbers `K`, with values in `s`, which has the property eventually in `wlRegime`.
+This is how the sources choose a number after `K` and before what follows it, such as the rate
+`δ₂` of `thm:background-field` or the block size `M_c`. -/
+theorem exists_eventually_of_orbitRegime_exists_mem {α : Type*} {s : Set α} (hs : s.Nonempty)
+    {Q : ∀ r, G.IsLogRadius r → MinimiserConstants G r L → α → Prop}
+    (h : ∀ r (hr : G.IsLogRadius r), ∀ᶠ K in MinimiserConstants.orbitRegime L hr
+      G.lieInput_of_compactSpace, ∃ a ∈ s, Q r hr K a) :
+    ∃ a : (Σ r, MinimiserConstants G r L) → α, (∀ σ, a σ ∈ s) ∧ ∀ᶠ P in wlRegime G L,
+      Q P.r P.isLogRadius P.K (a ⟨P.r, P.K⟩) := by
+  have key (σ : Σ r, MinimiserConstants G r L) : ∃ a ∈ s, ∀ hr : G.IsLogRadius σ.1,
+      (∃ a ∈ s, Q σ.1 hr σ.2 a) → Q σ.1 hr σ.2 a := by
+    by_cases h : ∃ hr : G.IsLogRadius σ.1, ∃ a ∈ s, Q σ.1 hr σ.2 a
+    · obtain ⟨hr, a, ha, hQ⟩ := h
+      exact ⟨a, ha, fun _ _ ↦ hQ⟩
+    · exact ⟨hs.some, hs.some_mem, fun hr h' ↦ absurd ⟨hr, h'⟩ h⟩
+  choose a ha hQ using key
+  exact ⟨a, ha, (eventually_of_orbitRegime h).mono fun P hP ↦ hQ ⟨P.r, P.K⟩ P.isLogRadius hP⟩
+
+/-- **A choice, at the settings of the construction, of what exists eventually at the numbers of
+`thm:minimiser`**: `exists_eventually_of_orbitRegime_exists_mem` with no condition on the values. -/
+theorem exists_eventually_of_orbitRegime_exists {α : Type*} [Nonempty α]
+    {Q : ∀ r, G.IsLogRadius r → MinimiserConstants G r L → α → Prop}
+    (h : ∀ r (hr : G.IsLogRadius r), ∀ᶠ K in MinimiserConstants.orbitRegime L hr
+      G.lieInput_of_compactSpace, ∃ a, Q r hr K a) :
+    ∃ a : (Σ r, MinimiserConstants G r L) → α, ∀ᶠ P in wlRegime G L,
+      Q P.r P.isLogRadius P.K (a ⟨P.r, P.K⟩) :=
+  let ⟨a, _, ha⟩ := exists_eventually_of_orbitRegime_exists_mem Set.univ_nonempty fun r hr ↦
+    (h r hr).mono fun _ ⟨a, ha⟩ ↦ ⟨a, Set.mem_univ a, ha⟩
+  ⟨a, ha⟩
+
 /-- **What holds eventually at the numbers of `thm:minimiser` and then for every large block size
 `M_c` holds at the settings of the construction**, for every `M_c = L^{eMc}` beyond a function `f`
 of the log radius and the numbers `K`. The block size of a step can be chosen beyond `f`
@@ -282,15 +316,8 @@ theorem exists_eventually_of_orbitRegime
     (h : ∀ r (hr : G.IsLogRadius r), ∀ᶠ K in MinimiserConstants.orbitRegime L hr
       G.lieInput_of_compactSpace, ∀ᶠ eMc in atTop, Q r hr K eMc) :
     ∃ f : (Σ r, MinimiserConstants G r L) → ℕ, ∀ᶠ P in wlRegime G L,
-      ∀ eMc ≥ f ⟨P.r, P.K⟩, Q P.r P.isLogRadius P.K eMc := by
-  have key (σ : Σ r, MinimiserConstants G r L) : ∃ e₀ : ℕ, ∀ hr : G.IsLogRadius σ.1,
-      (∀ᶠ eMc in atTop, Q σ.1 hr σ.2 eMc) → ∀ eMc ≥ e₀, Q σ.1 hr σ.2 eMc := by
-    by_cases h : ∃ hr : G.IsLogRadius σ.1, ∀ᶠ eMc in atTop, Q σ.1 hr σ.2 eMc
-    · obtain ⟨hr, h⟩ := h
-      exact (eventually_atTop.1 h).imp fun _ h _ _ ↦ h
-    · exact ⟨0, fun hr h' ↦ absurd ⟨hr, h'⟩ h⟩
-  choose f hf using key
-  exact ⟨f, (eventually_of_orbitRegime h).mono fun P hP ↦ hf ⟨P.r, P.K⟩ P.isLogRadius hP⟩
+      ∀ eMc ≥ f ⟨P.r, P.K⟩, Q P.r P.isLogRadius P.K eMc :=
+  exists_eventually_of_orbitRegime_exists fun r hr ↦ (h r hr).mono fun _ ↦ eventually_atTop.1
 
 /-- **`eM₁` is eventually large**: `e₀(r_G) ≤ eM₁`, for `M₁ = L^{eM₁}` "increased if necessary"
 (Core `thm:minimiser`, `cor:propagators`). -/

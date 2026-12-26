@@ -809,7 +809,8 @@ are `β_{k+1} + β^c_{k+1}` ([WL] `prop:coefficients` for them: continuity on th
 before it by `ZeroCouplingSetting.eventually_exists_fitsStepConstants`, which have to satisfy
 `0 < p₀` and `Mmin b ≤ L ^ m` as well; their numbers `M_c` and `Q.O` on all the tube settings,
 chosen before `γ`, are those of `ExistsWLConstruction`, with the rate of `Q.O` at most the rate `δ₂`
-of `thm:background-field`, a choice of `Q` which the steps below do not make yet; the numbers `Hc`
+of `thm:background-field`, which is chosen after the numbers of `thm:minimiser` of `P`
+(`ZeroCouplingSetting.exists_eventually_of_orbitRegime_exists_mem`); the numbers `Hc`
 of `prop:history-regular`(ii) are chosen after them, `P` being in `wlRegime` and `M_c` large, and
 the run data have the hypotheses of the part (ii) for small `γ`,
 `PreCouplingConstants.eventually_hasPlaquetteHistories`), and step coefficients with which the
@@ -825,19 +826,43 @@ theorem exists_isWLConstruction_of_window (G : GaugeGroup N) [CompactSpace G.car
       P.ExistsWLConstruction T CW fun _ ↦ True := by
   -- The construction is to be exhibited in this form, with the run data of the construction.
   have _ := @FlowData.isWLConstruction_rgConstructionOfSteps
-  -- The constants are chosen before `γ`, and the run data exist for every small `γ`.
-  have _ := @ZeroCouplingSetting.eventually_exists_fitsStepConstants
+  have := hsimple.neZero
+  have hL₂₈ : 28 ≤ L := by
+    have h := (two_pow_le_blockingThreshold Λstar).trans hL
+    exact_mod_cast (show (28 : ℝ) ≤ L by linarith)
+  -- The rate `δ₂` of `thm:background-field` and a threshold `e₀` of the block size `M_c` are
+  -- chosen after the numbers of `thm:minimiser` of `P`, as functions of them: beyond `e₀`, the
+  -- numbers `Hc` of `prop:history-regular`(ii) exist for the numbers `Q` of a step whose rate is at
+  -- most `δ₂` (`PreCouplingConstants.eventually_hasPlaquetteHistories`).
+  obtain ⟨δe, hδe, hHc⟩ := ZeroCouplingSetting.exists_eventually_of_orbitRegime_exists_mem
+    (s := Set.Ioi (0 : ℝ) ×ˢ Set.univ) (Q := fun r hr K (δe : ℝ × ℕ) ↦ ∀ eMc ≥ δe.2,
+      ∃ aCirc : ℝ, 0 < aCirc ∧ ∀ Q, K.IsStepConstants hr G.lieInput_of_compactSpace eMc Q →
+        Q.O.δ₂ ≤ δe.1 → ∃ Hc : HistoryPlaquetteConstants, Hc.aCirc = aCirc ∧
+          ∀ C : PreCouplingConstants L, C.FitsStepConstants eMc Q →
+            ∀ M₀ aStar : ℝ, 0 < aStar → aStar ≤ aCirc →
+              C.EventuallyForallTubeSettings fun _ S ↦ ∀ 𝔇 : RunData S.cubeSystem G,
+                S.IsRunData 𝔇 → 𝔇.HasPreCouplingNumbers K eMc Q.O →
+                  𝔇.c.HasOperationNumbers M₀ aStar → S.HasPlaquetteHistories 𝔇 Hc)
+    ⟨(1, 0), Set.mk_mem_prod (Set.mem_Ioi.2 one_pos) trivial⟩ fun _ hr ↦
+      (PreCouplingConstants.eventually_hasPlaquetteHistories hr G.lieInput_of_compactSpace
+        hL₂₈).mono fun _ ⟨δ, hδ, hK⟩ ↦
+          let ⟨e, he⟩ := Filter.eventually_atTop.1 hK
+          ⟨(δ, e), Set.mk_mem_prod hδ trivial, he⟩
+  have _ := hHc
+  -- The constants are chosen before `γ`, with `M_c ≥ e₀` and the numbers `Q` of a step below the
+  -- rate `δ₂`, and the run data exist for every small `γ`.
+  have _ := fun (f : (Σ r, MinimiserConstants G r L) → ℕ) f₂ f₃ ↦
+    ZeroCouplingSetting.eventually_exists_fitsStepConstants G hsimple L (fun σ ↦ max (f σ) (δe σ).2)
+      (fun σ ↦ (δe σ).1) (fun σ ↦ (hδe σ).1) f₂ f₃
   have _ := @PreCouplingConstants.eventually_exists_toParameterConstants
   -- The numbers of the box, those of `prop:history-regular` and the thresholds of the densities of
   -- the boxes exist beyond one function of the numbers of `thm:minimiser` of `P`, and the block
   -- size `M_c` of the first of these results is chosen beyond it.
-  have := hsimple.neZero
   have _ := ZeroCouplingSetting.exists_eventually_runConstants G L
   have _ := @PreCouplingConstants.eventually_exists_isWLRun
   -- The numbers `Hc` of `prop:history-regular`(ii) are chosen after `M_c` and `O`, before `γ`, for
   -- `P.K` in the orbit regime and `M_c` large, and the run data have the hypotheses of the part
-  -- (ii) with them for small `γ` (`WLConstruction.hasPlaquetteHistories`).
-  have _ := @PreCouplingConstants.eventually_hasPlaquetteHistories
+  -- (ii) with them for small `γ` (`WLConstruction.hasPlaquetteHistories`), from the choice of `δ₂`.
   -- At the pinned smallness `s = c₉ M^{-10}` of the run data of the construction, the box measures
   -- are Borel: the clause `isBoxWeightMeasurable` of the hypotheses of `lem:r-integrals`
   -- (`TubeSetting.HasRIntegralsSteps`, ledger #675).

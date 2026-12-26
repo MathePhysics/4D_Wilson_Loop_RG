@@ -525,8 +525,14 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   -- (eq:old-region-field), and the action there (eq:old-region-action)
   have _ := @MinimiserConstants.IsMinimalOrbit.exists_oldRegionAction
   -- numbers of lem:old-tests and prop:comparison at the rate of thm:background-field, for all
-  -- numbers of thm:minimiser at once (the Core's single rate δ₂; for lem:join-plaquettes)
+  -- numbers of thm:minimiser at once (the Core's single rate δ₂; for lem:join-plaquettes).  The
+  -- construction meets the Core's single rate as an inequality: it chooses a rate `δ₂` after the
+  -- numbers `K` of `thm:minimiser`, and the numbers `Q` of a step with `Q.O.δ₂ ≤ δ₂`
+  -- (`ZeroCouplingSetting.exists_eventually_isStepConstants_δ₂_le`); `lem:two-minimisers`
+  -- (`MinimiserConstants.eventually_exists_twoMinimisersComparison`) and `lem:old-tests` use the
+  -- rate monotonically, so a smaller rate of the step is no gap.
   have _ := @exists_isTorusBackgroundField_exists_isOldTestsConstants
+  have _ := @ZeroCouplingSetting.exists_eventually_isStepConstants_δ₂_le
   -- the terms which a treated component leaves behind are holomorphic functions of the pair
   -- (`prop:r-local-terms`(ii), and with it the analyticity of the new terms in `thm:r-operation`):
   -- the logarithm of the denominator of a box extends to the averages of the pairs
@@ -666,8 +672,10 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @Label.AreSmallOld.mem_layerBonds_chainOldSeq_of_chainNewSeq_self
   have _ := @Label.AreSmallOld.mem_layerBonds_chainOldSeq_of_chainNewSeq_self_of_notMem
   -- the backgrounds of the labels, of which `U_n` is one, are regular in the layers, which the
-  -- membership of the chain's pairs in their spaces reads (`prop:history-regular`(ii), open; its
-  -- hypotheses on the numbers hold along the runs for small `γ`)
+  -- membership of the chain's pairs in their spaces reads (`prop:history-regular`(ii); its open
+  -- step is `lem:join-plaquettes` over a block of orders, the leaf
+  -- `MinimiserConstants.eventually_exists_blockLayerIncrement`; its hypotheses on the numbers hold
+  -- along the runs for small `γ`)
   have _ := @MinimiserConstants.eventually_exists_isHistoryPlaquetteConstants
   have _ := @PreCouplingConstants.eventually_isHistoryPlaquetteNumbers
   -- prop:chain-identities: the hypotheses (H1)-(H3), under which the members are minimal

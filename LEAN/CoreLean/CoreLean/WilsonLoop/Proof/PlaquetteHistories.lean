@@ -94,9 +94,10 @@ of the part (ii) with `Hc` (`TubeSetting.HasPlaquetteHistories`;
 The hypothesis `Q.O.δ₂ ≤ δ₂` is the Core's single rate `δ₂` read as an inequality, not an additional
 assumption: `δ₂` is chosen after `K` and before `M_c` and `Q`, and the numbers of a step can be
 taken below any given rate, so the construction meets it by choosing `Q` with a rate at most `δ₂`
-(`ZeroCouplingSetting.exists_eventually_isStepConstants_δ₂_le`).  The construction does not make
-this choice yet: the rate is to be passed to
-`ZeroCouplingSetting.eventually_exists_fitsStepConstants` in a follow-up. -/
+(`ZeroCouplingSetting.exists_eventually_isStepConstants_δ₂_le`).  The construction makes this
+choice: it chooses `δ₂` as a function of the numbers `K`
+(`ZeroCouplingSetting.exists_eventually_of_orbitRegime_exists_mem`) and passes it to
+`ZeroCouplingSetting.eventually_exists_fitsStepConstants` (`exists_isWLConstruction_of_window`). -/
 theorem PreCouplingConstants.eventually_hasPlaquetteHistories [ConnectedSpace G.carrier] {r : ℝ}
     (hr : G.IsLogRadius r) (hG : G.LieInput) {L : ℕ} (hL : 28 ≤ L) :
     ∀ᶠ K in orbitRegime L hr hG, ∃ δ₂ : ℝ, 0 < δ₂ ∧ ∀ᶠ eMc in Filter.atTop, ∃ aCirc : ℝ,
