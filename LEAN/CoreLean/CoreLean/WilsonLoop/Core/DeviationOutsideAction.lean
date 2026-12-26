@@ -4,7 +4,7 @@ public import CoreLean.WilsonLoop.Core.BlockWeightedAction
 public import CoreLean.WilsonLoop.Core.BoxFreeBonds
 public import CoreLean.WilsonLoop.Core.DeviationLower
 public import CoreLean.WilsonLoop.Core.FinerGeometry
-public import CoreLean.WilsonLoop.Core.TorusMovedBackground
+public import CoreLean.WilsonLoop.Core.StepMoveFieldNumbers
 
 /-!
 # The plaquettes outside the neighbourhood of a failed deviation test
@@ -274,8 +274,8 @@ size `M ≥ M_c` are the hypotheses of `thm:background-field`; the block size `M
 before the numbers `Kd`, `K`, `Q`, leaves room for a threshold of `prop:action-fluctuation`, which
 the Core takes in its standing block size `M ≥ M_*` (`def:block-size`).
 
-This step is to be derived from `prop:action-fluctuation`, stated as its own theorem, and
-`thm:background-field`(iv) in the form of the hypothesis `IsTorusBackgroundField` on `Kd`. -/
+This step is to be derived from `prop:action-fluctuation` at the numbers `Kd`
+(`BackgroundFieldNumbers.IsTorusBackgroundField.exists_isStepMoveField`). -/
 theorem exists_deviationBackground_move [ConnectedSpace G.carrier] :
     ∃ A ≥ (0 : ℝ), ∃ M₀ : ℕ, ∀ (βb : ℝ) (Kd : BackgroundFieldNumbers) (Mc : ℕ),
       Kd.IsTorusBackgroundField hG L βb Mc → ∀ (K : MinimiserConstants G r L)
@@ -300,6 +300,10 @@ theorem exists_deviationBackground_move [ConnectedSpace G.carrier] :
             ∑ b ∈ C.bondsMeeting n hk.le (deviationDomain hk c), Real.exp (-(Kd.δ₂ *
               (D.truncate n).siteDist (bc (D.truncate n).toDomSeq x)
                 ((C.cells n hk.le).centre b.2))) := by
+  -- `prop:action-fluctuation` at the numbers `Kd`, for the sequence `𝒮` of the cube in the
+  -- setting of the step (`DeviationTestSetting.isStepSetting`), gives the field `𝓗` with the
+  -- constant `Kd.B₆` and the rate `Kd.δ₂`; the remaining steps read it at the move `B'`.
+  have _ := @BackgroundFieldNumbers.IsTorusBackgroundField.exists_isStepMoveField
   sorry
 
 /-- **The plaquettes outside `N`** (Core, the proof of `lem:deviation-test-action`): for a
