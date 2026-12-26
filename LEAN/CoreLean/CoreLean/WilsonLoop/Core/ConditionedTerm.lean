@@ -39,6 +39,9 @@ the real versions of walk families (`Core/StepWalks.lean`), are one instance, an
 
 ## Main statements
 
+* `restrictBonds_apply_of_mem`, `restrictBonds_congr`: `1_{S'} μ` agrees with `μ` on `S'` and reads
+  `μ` there only; `norm_restrictBonds_le`, `restrictBonds_mem_ball`: `‖1_{S'} μ‖ ≤ ‖μ‖` in the
+  supremum norm, so `1_{S'}` maps each ball about `0` into itself.
 * `ConditioningOperators.isEmbedding_prodMk`, `tendsto_iff`, `continuous_gamma`,
   `continuous_invSqrt`, `continuous_gammaZero`: convergence is that of the three operators.
 * `ConditioningOperators.isSymmForm_condForm`, `condForm_apply_self`: `Q` is symmetric, and
@@ -175,7 +178,43 @@ theorem restrictBonds_eq_piecewise (S' : Finset T) (μ : T → W) :
   ext b
   simp [Finset.piecewise]
 
+/-- `1_{S'} μ` agrees with `μ` on `S'`. -/
+theorem restrictBonds_apply_of_mem {S' : Finset T} {b : T} (hb : b ∈ S') (μ : T → W) :
+    restrictBonds R W S' μ b = μ b := by
+  simp [hb]
+
+/-- `1_{S'} μ` reads `μ` on `S'` only. -/
+theorem restrictBonds_congr {S' : Finset T} {μ μ' : T → W} (h : ∀ b ∈ S', μ b = μ' b) :
+    restrictBonds R W S' μ = restrictBonds R W S' μ' := by
+  ext b
+  by_cases hb : b ∈ S' <;> simp [hb, h]
+
 end RestrictBonds
+
+section RestrictBondsNorm
+
+variable {T : Type*} [Fintype T] [DecidableEq T] {R W : Type*} [Semiring R]
+  [SeminormedAddCommGroup W] [Module R W]
+
+/-- **`‖(1_{S'} μ)(b)‖ ≤ ‖μ(b)‖`** at every bond. -/
+theorem norm_restrictBonds_apply_le (S' : Finset T) (μ : T → W) (b : T) :
+    ‖restrictBonds R W S' μ b‖ ≤ ‖μ b‖ := by
+  rw [restrictBonds_apply]
+  split_ifs <;> simp
+
+/-- **`‖1_{S'} μ‖ ≤ ‖μ‖`** in the supremum norm. -/
+theorem norm_restrictBonds_le (S' : Finset T) (μ : T → W) :
+    ‖restrictBonds R W S' μ‖ ≤ ‖μ‖ :=
+  (pi_norm_le_iff_of_nonneg (norm_nonneg μ)).2 fun b ↦
+    (norm_restrictBonds_apply_le S' μ b).trans (norm_le_pi_norm μ b)
+
+/-- `1_{S'}` maps the ball of radius `ρ` about `0` of the supremum norm into itself. -/
+theorem restrictBonds_mem_ball (S' : Finset T) {μ : T → W} {ρ : ℝ}
+    (hμ : μ ∈ Metric.ball 0 ρ) : restrictBonds R W S' μ ∈ Metric.ball 0 ρ := by
+  rw [mem_ball_zero_iff] at hμ ⊢
+  exact (norm_restrictBonds_le S' μ).trans_lt hμ
+
+end RestrictBondsNorm
 
 /-! ### The operators at one point and the conditioned term -/
 

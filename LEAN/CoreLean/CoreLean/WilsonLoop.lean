@@ -2721,6 +2721,7 @@ public import CoreLean.WilsonLoop.Lattice.SpacingHomogeneity
 public import CoreLean.WilsonLoop.Lattice.TrivialGradient
 public import CoreLean.WilsonLoop.Lattice.TrivialPlaquettes
 public import CoreLean.WilsonLoop.Lattice.WeightedAction
+public import CoreLean.WilsonLoop.Lattice.WeightedActionActionW
 public import CoreLean.WilsonLoop.MainTheorem
 public import CoreLean.WilsonLoop.NegativeControl
 public import CoreLean.WilsonLoop.Proof.Adjacency
