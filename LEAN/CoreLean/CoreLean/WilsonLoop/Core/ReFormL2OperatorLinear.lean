@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.StarGammaFactor
+public import CoreLean.WilsonLoop.Core.UnitFormWithZero
 
 /-!
 # The operator of the real part of a form is real linear in the form
@@ -95,7 +96,7 @@ theorem reFormL2Operator_flip (β : LinearMap.BilinForm ℂ (Form1 N n)) :
 
 /-! ### The operator of the form of the unit lattice -/
 
-section With
+section WithOperators
 
 variable {L m : ℕ} [NeZero (L * m)] (d : UnitFormData N L m)
   (Bop : Module.End ℂ (SequenceIndex.LBond d.S → Matrix (Fin N) (Fin N) ℂ))
@@ -119,10 +120,7 @@ theorem reFormL2Operator_unitFormSumWith_zero :
     reFormL2Operator hG (unitFormSumWith d Bop H₁ 0) =
       reFormL2Operator hG (unitFormBlockWith d Bop) +
         reFormL2Operator hG (unitGaugeForm L d.config d.gaugeSites) := by
-  have h : unitFormCurrentWith d H₁ 0 = 0 := by
-    ext B B'
-    simp [unitFormCurrentWith_apply]
-  rw [reFormL2Operator_unitFormSumWith, h, reFormL2Operator_zero, smul_zero, sub_zero]
+  rw [unitFormSumWith_zero, reFormL2Operator_add]
 
 /-- **The operator of the form for operators `Bop`, `H₁` and a current `j`** (Core
 `def:unit-form`(ii); `unitFormWith`): the form is the symmetrisation `½(β + βᵀ)` of the sum `β`
@@ -144,7 +142,7 @@ theorem reFormL2Operator_unitFormWith_of_isSymmetric
   rw [reFormL2Operator_unitFormWith, h.adjoint_eq, ← two_smul ℝ, smul_smul,
     inv_mul_cancel₀ two_ne_zero, one_smul]
 
-end With
+end WithOperators
 
 namespace UnitFormData
 

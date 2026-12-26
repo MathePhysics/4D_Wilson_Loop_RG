@@ -10,6 +10,7 @@ public import CoreLean.WilsonLoop.Core.LevelUnitGaugeAverage
 public import CoreLean.WilsonLoop.Core.MeanDomain
 public import CoreLean.WilsonLoop.Core.ReFormL2OperatorLinear
 public import CoreLean.WilsonLoop.Core.TorusUnitDataLatticeSymm
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ConjIsometry
 public import CoreLean.WilsonLoop.Core.UnitGaugeFixingMap
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.AdjointIsometry
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Ring.UnitsNearOne
@@ -45,14 +46,14 @@ lattice is that of the axial gauge fixing of the level, the reading of the gauge
 (`adjoint_levelAxialGaugeFixing_comp_levelAxialGaugeFixing`).
 
 The transports of the blocks preserve `𝔤` at the configurations with values in `G` near `1`
-(`eventually_unitTransportsPreserveLie_nhds_one`), and the configurations of the data of the levels
-at `U(B)` tend to `1` as `B → 0`
+(`eventually_unitTransportsPreserveLie_nhds_one`, in `UnitGaugeFixingMap`), and the configurations
+of the data of the levels at `U(B)` tend to `1` as `B → 0`
 (`eventually_unitTransportsPreserveLie_levelUnitData_windowConfig`).
 
 ## Main statements
 
-* `eventually_unitTransportsPreserveLie_nhds_one`: the transports of the blocks of a configuration
-  with values in `G` near `1` preserve `𝔤`.
+* `eventually_unitTransportsPreserveLie_levelUnitData_windowConfig`: near `B = 0` the transports
+  of the blocks of the data of the levels at `U(B)` preserve `𝔤`.
 * `ZeroCouplingSetting.reFormL2Operator_stepUnitForm_zero_levelUnitData`: the operator of the
   real part of `Δ^{(k)}(U, 0)` is `U⁻¹ (L^{2j} B̃(U) + Aᵀ A) U`.
 * `ZeroCouplingSetting.stepGamma_zero_levelUnitData_eq`: **the top representation on the whole
@@ -80,63 +81,6 @@ open _root_.CoreLean.GaugeGroup _root_.CoreLean.GaugeGroup.LieSpace RelativeAver
 variable {N : ℕ}
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
-
-/-! ### Transports near the trivial field -/
-
-/-- **The transports of a configuration with values in `G` near `1` preserve `𝔤`** (Core
-`def:unit-form`(i), `eq:unit-gauge-fixing`): for a closed gauge group `G`, every configuration `V`
-of the unit lattice near `1` with values in `G` has transports of the blocks of every set `ys` which
-preserve `𝔤`.  At `V = 1` the quotients `V(Γ_i) V(Γ_0)⁻¹` of the paths of the blocks are `1`; they
-are finitely many continuous functions of `V` (`RelativeAverage.continuous_quotG`), and near `1`
-they lie within the radius of `exists_unitTransportsPreserveLie`. -/
-theorem eventually_unitTransportsPreserveLie_nhds_one [NeZero N] {G : GaugeGroup N}
-    (hGc : IsClosed G.mats) (L : ℕ) {m : ℕ} [NeZero (L * m)] (ys : Finset (Site m)) :
-    ∀ᶠ V in 𝓝 (1 : Config N (L * m)), LatticeKappa.IsGField G V →
-      UnitTransportsPreserveLie G L V ys := by
-  obtain ⟨r, hr, h⟩ := exists_unitTransportsPreserveLie (G := G) hGc
-  have hq (y : Site m) (x : Pts (L / 2)) (i : Fin (nG (L / 2) x)) :
-      ∀ᶠ V in 𝓝 (1 : Config N (L * m)),
-        ‖((quotG V (scaleSite L y) (L / 2) x i : Matˣ) : Mat) - 1‖ < r :=
-    (continuous_quotG _ _ x i).continuousAt.eventually_norm_units_val_sub_one_lt
-      (by simp [quotG, holG]) hr
-  filter_upwards [(eventually_all_finset ys).2 fun y _ ↦
-    (eventually_all_finset (blockPtsNonCentre L)).2 fun x _ ↦ eventually_all.2 (hq y x)]
-    with V hV hGV
-  exact h V ys hGV fun y hy x hx i ↦ hV y hy x hx i
-
-/-! ### Isometries and Gram operators -/
-
-/-- `Cᵀ (e⁻¹ X e) C = (e C)ᵀ X (e C)` for a linear isometric equivalence `e`.  Stated on abstract
-spaces, where `LinearEquiv.conj` unfolds at once. -/
-private theorem adjoint_comp_conj_symm_comp {W E F : Type*} [NormedAddCommGroup W]
-    [InnerProductSpace ℝ W] [FiniteDimensional ℝ W] [NormedAddCommGroup E]
-    [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [NormedAddCommGroup F]
-    [InnerProductSpace ℝ F] [FiniteDimensional ℝ F] (e : E ≃ₗᵢ[ℝ] F) (X : Module.End ℝ F)
-    (C : W →ₗ[ℝ] E) :
-    C.adjoint ∘ₗ e.symm.toLinearEquiv.conj X ∘ₗ C =
-      (e.toLinearEquiv.toLinearMap ∘ₗ C).adjoint ∘ₗ X ∘ₗ e.toLinearEquiv.toLinearMap ∘ₗ C := by
-  rw [LinearMap.adjoint_comp, LinearIsometryEquiv.adjoint_toLinearMap_eq_symm]
-  rfl
-
-/-- `e⁻¹ ((Γ e⁻¹)ᵀ (Γ e⁻¹)) e = Γᵀ Γ` for a linear isometric equivalence `e`.  Stated on abstract
-spaces, where `LinearEquiv.conj` unfolds at once. -/
-private theorem conj_symm_adjoint_comp_symm_comp {E F W : Type*} [NormedAddCommGroup E]
-    [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [NormedAddCommGroup F]
-    [InnerProductSpace ℝ F] [FiniteDimensional ℝ F] [NormedAddCommGroup W]
-    [InnerProductSpace ℝ W] [FiniteDimensional ℝ W] (e : E ≃ₗᵢ[ℝ] F) (Γ : E →ₗ[ℝ] W) :
-    e.symm.toLinearEquiv.conj
-        ((Γ ∘ₗ e.symm.toLinearEquiv.toLinearMap).adjoint ∘ₗ Γ ∘ₗ e.symm.toLinearEquiv.toLinearMap) =
-      Γ.adjoint ∘ₗ Γ := by
-  refine LinearMap.ext fun f ↦ ?_
-  rw [LinearMap.adjoint_comp, LinearIsometryEquiv.adjoint_toLinearMap_eq_symm]
-  simp [LinearEquiv.conj_apply_apply]
-
-/-- A linear isometric equivalence carries symmetric operators to symmetric operators.  Stated on
-abstract spaces, where `LinearEquiv.conj` unfolds at once. -/
-private theorem IsSymmetric.conj_symm {E F : Type*} [NormedAddCommGroup E]
-    [InnerProductSpace ℝ E] [NormedAddCommGroup F] [InnerProductSpace ℝ F] (e : E ≃ₗᵢ[ℝ] F)
-    {X : Module.End ℝ F} (hX : X.IsSymmetric) : (e.symm.toLinearEquiv.conj X).IsSymmetric :=
-  (LinearMap.isSymmetric_linearIsometryEquiv_conj_iff X e.symm).2 hX
 
 namespace ZeroCouplingSetting
 
@@ -210,9 +154,10 @@ theorem reFormL2Operator_stepUnitForm_zero_levelUnitData
     · have hb := P.reFormL2Operator_unitFormBlockWith_levelUnitData n m j hj U hT
       rwa [(P.isSymmetric_levelBlockOperator n m j U).adjoint_eq] at hb
     · rw [hs, reFormL2Operator_unitGaugeForm hG hV, levelGaugeFixingMap,
-        conj_symm_adjoint_comp_symm_comp]
+        LinearIsometryEquiv.symm_conj_adjoint_comp_comp_symm]
   refine (reFormL2Operator_unitFormWith_of_isSymmetric hG _ _ _ _ ?_).trans hsum
-  exact (congrArg LinearMap.IsSymmetric hsum).mpr (IsSymmetric.conj_symm _
+  exact (congrArg LinearMap.IsSymmetric hsum).mpr
+    (((P.levelUnitForm1L2 n m j hj).symm.isSymmetric_conj_iff _).2
     (((P.isSymmetric_levelBlockOperator n m j U).smul (conj_trivial _)).add
       (LinearMap.isSymmetric_adjoint_comp_self _)))
 
@@ -248,7 +193,7 @@ theorem stepGamma_zero_levelUnitData_eq
   rw [UnitFormData.stepGamma, UnitFormData.starGammaOf_eq_adjoint_comp_of_isSymm hG _
       (isSymm_stepUnitForm hG _ 0) hR, reFormL2Operator_stepUnitForm_zero_levelUnitData hV hT,
     adjoint_levelAxialGaugeFixing_comp_levelAxialGaugeFixing]
-  exact adjoint_comp_conj_symm_comp (P.levelUnitForm1L2 n m j hj) _ _
+  exact (P.levelUnitForm1L2 n m j hj).adjoint_comp_symm_conj_comp _ _
 
 end ZeroCouplingSetting
 

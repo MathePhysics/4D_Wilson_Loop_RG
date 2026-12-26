@@ -7,6 +7,7 @@ public import CoreLean.WilsonLoop.Core.LevelCoordinateCharts
 public import CoreLean.WilsonLoop.Core.LevelDeltaAOnePositive
 public import CoreLean.WilsonLoop.Core.LevelFormOperators
 public import CoreLean.WilsonLoop.Core.LevelOperatorsChainOne
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ConjIsometry
 
 /-!
 # The symbol of the first term of the form of a level at `U = 1`
@@ -78,30 +79,6 @@ open scoped LevelAction TowerAction LinearMap.ModuleTopology
 
 variable (P : ZeroCouplingSetting G L)
 
-/-- The change of units of the bonds of a layer: for a linear isometric equivalence `e` and
-`a ≠ 0`, `c a ⟪e⁻¹ x, e⁻¹ (a⁻¹ K) e e⁻¹ y⟫ = c ⟪x, K y⟫`.  Stated on abstract spaces, where
-`LinearEquiv.conj` unfolds at once. -/
-private theorem mul_inner_conj_inv_smul {E F : Type*} [NormedAddCommGroup E]
-    [InnerProductSpace ℝ E] [NormedAddCommGroup F] [InnerProductSpace ℝ F] (e : E ≃ₗᵢ[ℝ] F)
-    (K : Module.End ℝ F) (c : ℝ) {a : ℝ} (ha : a ≠ 0) (x y : F) :
-    c * a * ⟪e.symm x, e.symm.toLinearEquiv.conj (a⁻¹ • K) (e.symm y)⟫ = c * ⟪x, K y⟫ := by
-  simp only [LinearEquiv.conj_apply_apply, LinearIsometryEquiv.coe_toLinearEquiv,
-    LinearIsometryEquiv.toLinearEquiv_symm, LinearEquiv.symm_symm, LinearMap.smul_apply,
-    map_smul, LinearIsometryEquiv.apply_symm_apply, real_inner_smul_right]
-  field_simp
-  exact congrArg _ (e.symm.inner_map_map _ _)
-
-/-- The matrix elements of `c e⁻¹ Kᵀ e` for a linear isometric equivalence `e`:
-`⟪c e⁻¹ Kᵀ e f, f'⟫ = c ⟪e f, K (e f')⟫`.  Stated on abstract spaces, where `LinearEquiv.conj`
-unfolds at once. -/
-private theorem inner_smul_conj_adjoint {E F : Type*} [NormedAddCommGroup E]
-    [InnerProductSpace ℝ E] [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]
-    (e : E ≃ₗᵢ[ℝ] F) (K : Module.End ℝ F) (c : ℝ) (f f' : E) :
-    ⟪(c • e.symm.toLinearEquiv.conj K.adjoint) f, f'⟫ = c * ⟪e f, K (e f')⟫ := by
-  rw [LinearMap.smul_apply, real_inner_smul_left]
-  change c * ⟪e.symm (K.adjoint (e f)), f'⟫ = _
-  rw [← e.inner_map_map, e.apply_symm_apply, LinearMap.adjoint_inner_left]
-
 /-- **The operator of the first term of the form of a level, for an operator `T`** (Core
 `eq:unit-form`, `def:unit-form`(ii)): if `T` acts on the functions on the bonds of the layer of the
 level `j` as `a₀⁻²` times an operator `K` of the `1`-forms of `T^{(j)}`, read on the bonds of the
@@ -130,8 +107,10 @@ theorem reFormL2Operator_unitFormBlockWith_levelUnitData (n m j : ℕ) (hj : j �
   refine ((P.isFull_levelSeq n m j hj).inner_reFormL2Operator_compl₁₂_layerEmbed
     G.lieInput_of_compactSpace (P.levelSize_eq_L_mul_cellNum n m j hj) T f f').trans ?_
   rw [hT, P.sp_levelSeq n m j hj, P.chainScales_spacing_sq n m j]
-  exact (mul_inner_conj_inv_smul _ _ _ (pow_ne_zero 2 ((P.chainScales n m).spacing_pos 0).ne') _
-    _).trans (inner_smul_conj_adjoint (P.levelUnitForm1L2 n m j hj) _ _ f f').symm
+  exact ((mul_assoc _ _ _).trans (congrArg _ (LinearIsometryEquiv.mul_inner_symm_conj_inv_smul _
+    (pow_ne_zero 2 ((P.chainScales n m).spacing_pos 0).ne') _ _ _))).trans
+    ((real_inner_smul_left _ _ _).trans
+      (congrArg _ ((P.levelUnitForm1L2 n m j hj).inner_symm_conj_adjoint_apply _ f f'))).symm
 
 /-- **`M_block(1) = L^{2j} U⁻¹ B̃ U`** (Core `eq:unit-form` at `U = 1`): the operator of the real
 part of the first term `⟨B, ((Q G_1 Q^*)⁻¹ - 𝖺) B'⟩` of the form of the level `j` at the trivial

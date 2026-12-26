@@ -71,9 +71,8 @@ gauge-fixed parametrisation of it
 identities of `LevelBlochPlainSetting` they give the plain parametrisation of the blocks
 (`eventually_exists_hasBlochPlainParametrisation_windowConfig`, in
 `CurrentTermDeterminant`).  The file also holds the blocks `Γ^{(j)}(U, 0)_O`
-(`levelBlochStepGamma`) and `(L q)_O` (`levelBlochCentralMap`), and the facts on the data of the
-levels at a gauge field (`valForm1L2_levelCurrent`, `gaugeInvariantHessian_levelUnitData`), moved
-from `CurrentTermDeterminant`.
+(`levelBlochStepGamma`) and `(L q)_O` (`levelBlochCentralMap`), and the current of the data of the
+levels at a gauge field (`valForm1L2_levelCurrent`), moved from `CurrentTermDeterminant`.
 
 ## Main definitions
 
@@ -115,27 +114,6 @@ theorem valForm1L2_levelCurrent {n m j : ℕ} (hj : j ≤ n) {U : Config N (P.ch
   refine LieSpace.valForm1L2_projForm1L2_of_mem fun μ x ↦ ?_
   rw [levelUnitData_J]
   exact current_mem_lie_of_isGField _ (by simp) ((LatticeKappa.isGField_cast _).2 hU) μ x
-
-variable {P} in
-/-- **The real `h` of the data of a level is the `h` of the chain, transported** (Supplement
-`S-eq:gauge-invariant-hessian`): the fine lattice of the data of the level `j`
-(`SequenceAverages.N0 (levelSeq n m j hj)`) and the lattice `T^{(0)}` of upstream's tower on which
-`chainGaugeInvariantHessian` is built (`levelSize n m 0`) are the fine lattice of the torus, with
-sizes equal only propositionally (`levelSize_zero_eq_N0_levelSeq`), and `h` at the configuration of
-the data is `h(U)` conjugated by the transport of the `𝔤`-valued forms
-(`gaugeInvariantHessian_cast`). -/
-theorem gaugeInvariantHessian_levelUnitData {n m j : ℕ} (hj : j ≤ n)
-    (U : Config N (P.chainScales n m).size) :
-    gaugeInvariantHessian G.lieInput_of_compactSpace (P.levelUnitData n m j hj U).U =
-      (LieSpace.castForm1L2 G.lieInput_of_compactSpace
-          (P.levelSize_zero_eq_N0_levelSeq n m j hj)).toLinearEquiv.conj
-        (P.chainGaugeInvariantHessian n m U) := by
-  rw [levelUnitData_U, chainGaugeInvariantHessian, towerConfig, ← gaugeInvariantHessian_cast,
-    Config.cast_cast]
-  -- the two sides differ only in the size `N0 (levelUnitData …).S = N0 (levelSeq …)`
-  -- (`levelUnitData_S`), which holds by definition
-  rfl
-
 
 /-! ### The blocks of the operators of the step -/
 
@@ -455,32 +433,25 @@ every level `j ≤ n`, every label `q` of `T^{(n+1)}` and every coset `𝒪 ≠ 
 `Γ^{(j)}(U, 0)_O = 𝒫_Oᵀ (L^{2j} Δ_{j,O} + A_Oᵀ A_O) 𝒫_O`.
 
 The factor `L^{2j} = (a_j / a₀)²` converts the units of the level, in which `Δ_j` is the form of
-the chain on the `ℓ²` fields, to those of the unit lattice of the step: the block operator
-`(Q G₁ Q^*)⁻¹ - 𝖺` of the step is `a₀⁻²` times that of the chain
-(`compressL2_blockOperator_levelUnitData_one_eq_levelBlockOperatorOne` at `U = 1`), the embedding
-of the unit lattice into the layer `T^{(j)}` is `a_j⁻¹` times an isometry
-(`projL2_levelUnitData_embed_valForm1L2`), and the pairing of the layer carries `a_j⁴`.  The
-gauge-fixing form `𝐆^{(2)}` is read on the unit lattice itself, without a factor.
+the chain on the `ℓ²` fields, to those of the unit lattice of the step.
 
-The first term `⟨B', ((Q G₁ Q^*)⁻¹ - 𝖺) B'⟩` of the form at the current `0` (`stepUnitForm`,
-`stepUnitForm_zero`) is `L^{2j}` times the block operator `(Q̃ Δ_𝖺(U)ᴰ Q̃ᵀ)ᴰ - L^{-2j}` of the
-chain on the whole torus, with Drazin inverses `ᴰ`
-(`eventually_compressL2_blockOperatorOf_stepG1_zero_windowConfig`), whose block on `O ≠ ℤp` is the
-level form `Δ_{j,O}`: there the Drazin inverses are the inverses, the operators being a linear
-gauge setting
-(`eventually_levelBlochForm_eq_blochBlockMap_levelBlockOperator_windowConfig`; the source applies
-the representation on the whole torus, where its hypotheses `S-eq:linear-setting` fail on `ℤp`),
-through the bridges between the
-complex operators of the step and the real ones of the chain
-(`PairConcrete.Data.gaugeParameter_valForm1L2`, …, `gaugeInvariantHessian_levelUnitData`,
-`hessianDifference_cast`), and the gauge-fixing form `𝐆^{(2)}` (`unitGaugeForm`, all the sites of
-`T^{(j+1)}` by `gaugeSites_torusUnitData`) is `|A B'|²` where the transports preserve `𝔤`
-(`unitGaugeForm_valForm1L2_self`, `exists_unitTransportsPreserveLie_of_regularField`), which is
-`|A_O B'|²` on the block (`coe_levelBlochAxialGaugeFixing_apply`); the blocks of the composites are
-the composites of the blocks.  In Lean: the identity on the whole torus
-(`eventually_stepGamma_zero_levelUnitData_windowConfig`) taken on the block
-(`levelBlochStepGamma_eq_of_stepGamma_eq`), whose block operator is the level form
-(`eventually_levelBlochForm_eq_blochBlockMap_levelBlockOperator_windowConfig`). -/
+The proof has three steps.
+* **The whole torus** (`eventually_stepGamma_zero_levelUnitData_windowConfig`, from
+  `stepGamma_zero_levelUnitData_eq`): near `B = 0` the average of the data of the level is real,
+  its transports preserve `𝔤`, and the block operator `(Q G₁ Q^*)^♯ - 𝖺` of the step is `a₀⁻²`
+  times the block operator `B̃(U) = (Q̃ Δ_𝖺(U)ᴰ Q̃ᵀ)ᴰ - L^{-2j}` of the chain, with Drazin
+  inverses `ᴰ` (`eventually_compressL2_blockOperatorOf_stepG1_zero_windowConfig`); so
+  `Γ^{(j)}(U, 0) = 𝒫ᵀ (L^{2j} B̃(U) + Aᵀ A) 𝒫` on the whole torus.
+* **The blocks** (`levelBlochStepGamma_eq_of_stepGamma_eq`): `𝒫`, `B̃(U)` and `A` commute with
+  the translations `T_p` of the kernel of the plane wave, so the block of the congruence is the
+  congruence of the blocks
+  (`Representation.IsKerIntertwining.blochBlockMap_adjoint_comp_smul_add_adjoint_comp_comp`), with
+  `A_O` read on the residual gauge parameters `ker P'_O` (`coe_levelBlochAxialGaugeFixing_apply`).
+* **The level form** (`eventually_levelBlochForm_eq_blochBlockMap_levelBlockOperator_windowConfig`):
+  on a coset `O ≠ ℤp` the operators are a linear gauge setting, the Drazin inverses are the
+  inverses, and the block of `B̃(U)` is the level form `Δ_{j,O}`.  The source applies the
+  representation on the whole torus, where its hypotheses `S-eq:linear-setting` fail on `ℤp`; the
+  Drazin form holds there with nothing asserted beyond it. -/
 theorem eventually_levelBlochStepGamma_eq_windowConfig [ConnectedSpace G.carrier] :
     ∀ᶠ (P : ZeroCouplingSetting G L) in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
         ∀ j (hj : j ≤ n) (q : Site ((P.chainScales n m).cellNum (n + 1))),

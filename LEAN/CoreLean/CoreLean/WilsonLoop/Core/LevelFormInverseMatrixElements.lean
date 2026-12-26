@@ -4,6 +4,7 @@ public import CoreLean.WilsonLoop.Core.LandauLineLayerInverse
 public import CoreLean.WilsonLoop.Core.LevelBlochAnalytic
 public import CoreLean.WilsonLoop.Core.LevelLandauForm
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.RealCauchyEstimates
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ConjIsometry
 
 /-!
 # The form `(Q G Qᵀ)⁻¹` of the levels extends holomorphically along the lines of the background
@@ -62,15 +63,6 @@ theorem eventually_chainLandauConfig_of_nhds_one (P : ZeroCouplingSetting G L) (
     (P.eventually_isGField_chainLandauConfig n m)
   filter_upwards [hV.eventually h, hVU] with B hB he
   rwa [← he]
-
-/-- The matrix elements of `c⁻¹ e⁻¹ M e`, `e` an isometry, are `c⁻¹` times those of `M`. -/
-private theorem mul_inner_symm_conj_inv_smul {E F : Type*} [NormedAddCommGroup E]
-    [InnerProductSpace ℝ E] [NormedAddCommGroup F] [InnerProductSpace ℝ F] (e : E ≃ₗᵢ[ℝ] F) {c : ℝ}
-    (hc : c ≠ 0) (M : Module.End ℝ F) (u w : F) :
-    c * ⟪e.symm u, e.symm.toLinearEquiv.conj (c⁻¹ • M) (e.symm w)⟫ = ⟪u, M w⟫ := by
-  have h : e.symm.toLinearEquiv.conj (c⁻¹ • M) (e.symm w) = e.symm (c⁻¹ • M w) := by
-    simp [LinearEquiv.conj_apply]
-  rw [h, e.symm.inner_map_map, real_inner_smul_right, mul_inv_cancel_left₀ hc]
 
 variable (G L) in
 /-- The block size of the regime is above the thresholds of the sums over the points of the layers
@@ -155,7 +147,7 @@ theorem exists_hasBoundedHolomorphicMatrixElements_levelFormInverse [ConnectedSp
     refine (congrArg (fun T : Module.End ℝ (LieSpace.L2 h𝔤 (LBond D.toSeqDom)) ↦
       a ^ 2 * ⟪(h.lbondL2 h𝔤).symm u, T ((h.lbondL2 h𝔤).symm w)⟫) hb).trans ?_
     rw [ha, D.sp_toSeqDom j]
-    exact mul_inner_symm_conj_inv_smul (h.lbondL2 h𝔤)
+    exact (h.lbondL2 h𝔤).mul_inner_symm_conj_inv_smul
       (pow_ne_zero 2 ((P.chainScales n m).spacing_pos j).ne') _ u w
 
 /-- **The matrix elements of the analytic term have bounded holomorphic extensions along the lines

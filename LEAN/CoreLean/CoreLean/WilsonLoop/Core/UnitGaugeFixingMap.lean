@@ -4,6 +4,7 @@ public import CoreLean.RetainedUnitPairSum
 public import CoreLean.UnitInverseReal
 public import CoreLean.WilsonLoop.Core.CurrentLinearPart
 public import CoreLean.WilsonLoop.Core.LevelGaugeAverage
+public import CoreLean.WilsonLoop.Core.MeanDomain
 public import CoreLean.WilsonLoop.Core.MeanTransport
 public import CoreLean.WilsonLoop.Core.StarGammaFactor
 public import CoreLean.WilsonLoop.Core.UnitFormBridge
@@ -11,6 +12,7 @@ public import CoreLean.WilsonLoop.Core.UnitFormLie
 public import CoreLean.WilsonLoop.Core.UnitGaugeFixing
 public import CoreLean.WilsonLoop.Core.UnitTransportGauge
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.SumNormSub
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Ring.UnitsNearOne
 
 /-!
 # The gauge-fixing map of the unit lattice: `𝐆^{(2)}(B) = |A B|²`
@@ -64,7 +66,9 @@ axial slice of the source, the `ω` which vanish at the centres, it is `a⁻² �
 * `CoreLean.WilsonLoop.unitTransportsPreserveLie_oneC`: the transports of the trivial field
   preserve `𝔤`.
 * `CoreLean.WilsonLoop.exists_unitTransportsPreserveLie`: so do those of a field with values in
-  `G` whose quotients of the paths of the blocks are near `1` (upstream's `Btil_mem_lie`), and
+  `G` whose quotients of the paths of the blocks are near `1` (upstream's `Btil_mem_lie`), hence
+  at every configuration with values in `G` near `1`
+  (`eventually_unitTransportsPreserveLie_nhds_one`), and
   `exists_unitTransportsPreserveLie_of_regularField`: those of the averaged field `V^{(n)}` of a
   step at the points of `Ω_{n+1}` (upstream's `exists_Btil_mem_of_regularField`).
 * `CoreLean.WilsonLoop.unitGaugeForm_valForm1L2`: **`𝐆^{(2)}(B, B') = ⟨A B, A B'⟩`** where the
@@ -110,7 +114,7 @@ axial slice of the source, the `ω` which vanish at the centres, it is `a⁻² �
 @[expose] public section
 
 open Finset
-open scoped RealInnerProductSpace Matrix.Norms.L2Operator
+open scoped RealInnerProductSpace Matrix.Norms.L2Operator Topology
 
 noncomputable section
 
@@ -161,6 +165,28 @@ theorem exists_unitTransportsPreserveLie [NeZero N] (hGc : IsClosed G.mats) :
       UnitTransportsPreserveLie G L V ys := by
   obtain ⟨r, hr, h⟩ := RetainedUnit.Btil_mem_lie G hGc
   exact ⟨r, hr, fun V ys hV hq y hy x hx B hB ↦ h V hV _ x B hB (hq y hy x hx)⟩
+
+open Filter in
+/-- **The transports of a configuration with values in `G` near `1` preserve `𝔤`** (Core
+`def:unit-form`(i), `eq:unit-gauge-fixing`): for a closed gauge group `G`, every configuration `V`
+of the unit lattice near `1` with values in `G` has transports of the blocks of every set `ys` which
+preserve `𝔤`.  At `V = 1` the quotients `V(Γ_i) V(Γ_0)⁻¹` of the paths of the blocks are `1`; they
+are finitely many continuous functions of `V` (`RelativeAverage.continuous_quotG`), and near `1`
+they lie within the radius of `exists_unitTransportsPreserveLie`. -/
+theorem eventually_unitTransportsPreserveLie_nhds_one [NeZero N] (hGc : IsClosed G.mats) (L : ℕ)
+    {m : ℕ} [NeZero (L * m)] (ys : Finset (Site m)) :
+    ∀ᶠ V in 𝓝 (1 : Config N (L * m)), LatticeKappa.IsGField G V →
+      UnitTransportsPreserveLie G L V ys := by
+  obtain ⟨r, hr, h⟩ := exists_unitTransportsPreserveLie (G := G) hGc
+  have hq (y : Site m) (x : Pts (L / 2)) (i : Fin (nG (L / 2) x)) :
+      ∀ᶠ V in 𝓝 (1 : Config N (L * m)),
+        ‖((quotG V (scaleSite L y) (L / 2) x i : Matˣ) : Mat) - 1‖ < r :=
+    (continuous_quotG _ _ x i).continuousAt.eventually_norm_units_val_sub_one_lt
+      (by simp [quotG, holG]) hr
+  filter_upwards [(eventually_all_finset ys).2 fun y _ ↦
+    (eventually_all_finset (blockPtsNonCentre L)).2 fun x _ ↦ eventually_all.2 (hq y x)]
+    with V hV hGV
+  exact h V ys hGV fun y hy x hx i ↦ hV y hy x hx i
 
 open Lattices MultiscaleAverages SequenceAverages RetainedGauge in
 /-- **The transports of the averaged field of a step preserve `𝔤` at the points of `Ω_{n+1}`**

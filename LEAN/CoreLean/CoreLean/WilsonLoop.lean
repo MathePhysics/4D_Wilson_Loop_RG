@@ -1936,6 +1936,7 @@ public import CoreLean.WilsonLoop.Core.UnitFormLieLocal
 public import CoreLean.WilsonLoop.Core.UnitFormReparam
 public import CoreLean.WilsonLoop.Core.UnitFormTermsTransport
 public import CoreLean.WilsonLoop.Core.UnitFormWith
+public import CoreLean.WilsonLoop.Core.UnitFormWithZero
 public import CoreLean.WilsonLoop.Core.UnitGaugeFixing
 public import CoreLean.WilsonLoop.Core.UnitGaugeFixingExpansion
 public import CoreLean.WilsonLoop.Core.UnitGaugeFixingMap
@@ -2199,6 +2200,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Compress
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.CompressionIsometry
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Congruence
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ConjAdjoint
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ConjIsometry
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ConstrainedCovarianceBound
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ConstrainedInverse
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ConstrainedInverseDeriv

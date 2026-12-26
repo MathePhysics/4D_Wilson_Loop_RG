@@ -37,9 +37,9 @@ the levels at `U(B)` which the source's step (b) adds to it:
 and the plain parametrisation of the blocks of the step
 (`eventually_exists_hasBlochPlainParametrisation_windowConfig`), assembled from the identities of
 `LevelBlochPlainSetting` and the open steps of `LevelBlochPlainParametrisation`.  The blocks
-`Γ^{(j)}(U, 0)_O`, `(L q)_O` (`levelBlochStepGamma`, `levelBlochCentralMap`) and the facts on the
-data of the levels at a gauge field (`valForm1L2_levelCurrent`,
-`gaugeInvariantHessian_levelUnitData`) are in `LevelBlochPlainParametrisation`.
+`Γ^{(j)}(U, 0)_O`, `(L q)_O` (`levelBlochStepGamma`, `levelBlochCentralMap`) and the current of the
+data of the levels at a gauge field (`valForm1L2_levelCurrent`) are in
+`LevelBlochPlainParametrisation`.
 
 ## Main definitions
 
