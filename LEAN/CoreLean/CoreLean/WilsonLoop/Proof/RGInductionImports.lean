@@ -239,12 +239,14 @@ public import CoreLean.WilsonLoop.Core.WilsonTailBox
 public import CoreLean.WilsonLoop.Core.WilsonTailCollar
 public import CoreLean.WilsonLoop.Core.WilsonTailComplex
 public import CoreLean.WilsonLoop.Core.WilsonTailComplexBound
+public import CoreLean.WilsonLoop.Core.WilsonTailComplexBrackets
 public import CoreLean.WilsonLoop.Core.WilsonTailComplexLayers
 public import CoreLean.WilsonLoop.Core.WilsonTailComplexTop
 public import CoreLean.WilsonLoop.Core.WilsonTailCoupling
 public import CoreLean.WilsonLoop.Core.WilsonTailFree
 public import CoreLean.WilsonLoop.Core.WilsonTailInner
 public import CoreLean.WilsonLoop.Core.WilsonTailInnerBonds
+public import CoreLean.WilsonLoop.Core.WilsonTailNear
 public import CoreLean.WilsonLoop.Core.WilsonTailOuter
 public import CoreLean.WilsonLoop.Core.WilsonTailPairData
 public import CoreLean.WilsonLoop.Core.WilsonTailReal

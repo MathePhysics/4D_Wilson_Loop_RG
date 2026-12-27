@@ -1,10 +1,8 @@
 module
 
 public import CoreLean.WilsonLoop.Core.WilsonTailComplexBound
-public import CoreLean.WilsonLoop.Core.WilsonTailComplexLayers
-public import CoreLean.WilsonLoop.Core.WilsonTailComplexTop
+public import CoreLean.WilsonLoop.Core.WilsonTailComplexBrackets
 public import CoreLean.WilsonLoop.Core.WilsonTailCoupling
-public import CoreLean.WilsonLoop.Core.WilsonTailPairData
 
 /-!
 # The tail of the Wilson part at a complex pair — `lem:wilson-tail-complex`
@@ -94,7 +92,8 @@ is defined at both pairs.
   keeps a quarter of the rate, in the place of `lem:two-moves-comparison`.
 * The tests use the mean transports, as in the construction.
 
-`sorry`: open, issue #339; it follows from the five brackets, from
+`sorry`: open, issue #339; it follows from the five brackets
+(`HasSupportMovedMinimiser.exists_norm_wilsonBrackets_centred_le`), from
 `Label.AreSmallOld.HasWilsonPartMoves.norm_wilsonOuterCoupling_sub_le` and from
 `HasSupportMovedMinimiser.exists_hasWilsonPartMoves`. -/
 theorem HasSupportMovedMinimiser.exists_norm_wilsonTail_sub_le [ConnectedSpace G.carrier]
@@ -143,20 +142,15 @@ theorem HasSupportMovedMinimiser.exists_norm_wilsonTail_sub_le [ConnectedSpace G
         wilsonTailComplexBound S.toCubeSystem P n C₀ Q.δ₂ C₂₄ Kc (S.coupling n) β
           (ℓ.wilsonCount P.toOperationParams X
             (ℓ.labelSeqOn 𝔫.toBoundaryParams (ℓ.bodyDomain X 0)).toDomSeq.sc) √(ĝ n) := by
-  -- the difference without the local part, and the five brackets, each at one pair
+  -- the difference without the local part, and the five brackets at one pair
   have _ := @Label.AreSmallOld.wilsonPart_sub_localInner_eq
-  have _ := @HasSupportMovedMinimiser.exists_norm_wilsonInner_centred_sub_le
-  have _ := @HasSupportMovedMinimiser.exists_norm_wilsonFree_centred_sub_le
-  have _ := @HasSupportMovedMinimiser.exists_norm_wilsonBox_centred_sub_le
-  have _ := @HasSupportMovedMinimiser.exists_norm_wilsonOuter_centred_sub_le
-  have _ := @HasSupportMovedMinimiser.exists_norm_wilsonCollar_centred_sub_le
+  have _ := @HasSupportMovedMinimiser.exists_norm_wilsonBrackets_centred_le
   -- the term with the change of the coupling, for the moves of the configurations
   have _ := @Label.AreSmallOld.HasWilsonPartMoves.norm_wilsonOuterCoupling_sub_le
   have _ := @HasSupportMovedMinimiser.exists_hasWilsonPartMoves
-  -- the hypotheses of the brackets: the data at the centres and at the pair
-  have _ := @Label.AreSmallOld.IsWilsonPartCentreAt.wilsonTailDataAgree
+  -- the hypotheses of the brackets: the configurations are minimisers near regular data
   have _ := @MinimiserConstants.IsBoxGeneralConstants.exists_wilsonTailRegular
-  have _ := @Label.AreSmallOld.wilsonTailPairAgree
+  have _ := @Label.AreSmallOld.HasWilsonPartMoves.isWilsonPartNear
   sorry
 
 end CoreLean.WilsonLoop
