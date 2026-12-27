@@ -6,8 +6,6 @@ public import CoreLean.WilsonLoop.Core.LayerBondBridge
 public import CoreLean.WilsonLoop.Core.SequenceSupport
 public import CoreLean.WilsonLoop.Core.SupportedConfigBridge
 
-@[expose] public section
-
 /-!
 # The problem on a support as upstream's supported problem — collars, data fibres, minimality
 
@@ -69,6 +67,8 @@ a support are stated.  This file identifies the two, completing the bridge of
   `lem:average-domain`(i), `lem:average`(ii).
 -/
 
+@[expose] public section
+
 open Set
 
 noncomputable section
@@ -98,7 +98,7 @@ variable {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} {D : DomainSeq S e h
 the sites of `Ω₁` (Core, `def:support`). -/
 theorem supportCollar_iff :
     SupportCollar D.toSeqDom (Site.cast D.size_eq_N0 '' (W : Set (Site S.size))) ↔
-      ∀ x y, y ∈ D.Ω 1 → Blocks.dinf x y ≤ 2 * S.L → x ∈ W := by
+      D.HasCollar W := by
   have he : 0 < eta S.L S.k := eta_pos S.L_pos
   have h2 : 2 * sp D.toSeqDom.L D.toSeqDom.k 1 = ((2 * S.L : ℕ) : ℝ) * eta S.L S.k := by
     rw [sp_eq_natCast_mul_eta, pow_one, Nat.cast_mul, Nat.cast_ofNat, mul_assoc]
@@ -127,7 +127,7 @@ theorem supportCollar_of_distGE {d : ℕ} (hd : 2 * S.L ≤ d) (hW : DistGE d W�
 theorem Support.supportCollar {eM₁ : ℕ} {heM₁ : eM₁ ≤ S.mT + S.k} {R₂ : ℕ}
     (W : D.Support eM₁ heM₁ R₂) (hM : 2 ≤ R₂ * S.L ^ eM₁) :
     SupportCollar D.toSeqDom (Site.cast D.size_eq_N0 '' (W.sites : Set (Site S.size))) :=
-  supportCollar_iff.2 fun _ _ hy hxy ↦ W.mem_of_dinf_le_two_mul hM hy hxy
+  supportCollar_iff.2 (W.hasCollar hM)
 
 /-- **A set with upstream's collar contains the blocks of the bonds of the layers** with both
 ends in it (Core, the remark after `def:support`), for a sequence with `2L ≤ RM`.  Upstream's
@@ -136,7 +136,7 @@ for the rows `SFBounds.Xc` of the retained bonds. -/
 theorem containsLayerBlocks_of_supportCollar (hRM : 2 * S.L ≤ R * S.L ^ e)
     (hW : SupportCollar D.toSeqDom (Site.cast D.size_eq_N0 '' (W : Set (Site S.size)))) :
     D.ContainsLayerBlocks W :=
-  containsLayerBlocks_of_mem_of_dinf_le hRM (supportCollar_iff.1 hW)
+  (supportCollar_iff.1 hW).containsLayerBlocks hRM
 
 end DomainSeq
 

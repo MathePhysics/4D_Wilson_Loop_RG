@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Core.MinimalSequence
 
-@[expose] public section
-
 /-!
 # Supports of sequences of domains — `def:support`
 
@@ -51,6 +49,8 @@ support of its minimal sequences (the remark after `def:minimal-sequence`).
   site `y` of `Ω`.  (A point `z` at a distance of at most `D` from the cell of `y` lies in the cell
   of the site obtained by rounding `z - y` towards `0` in each coordinate.)
 -/
+
+@[expose] public section
 
 open Finset
 
@@ -165,28 +165,31 @@ theorem congr_rfl : W.congr rfl = W :=
 theorem Ω_one_subset : D.Ω 1 ⊆ W.sites := fun y hy ↦
   W.mem_of_dinf_le y y hy (by simp)
 
-/-- A support contains the fine sites within the distance `2 a₁ = 2L a₀` of `Ω₁`, if
+/-- **A support has the collar of the width `2 a₁` about `Ω₁`** (`DomainSeq.HasCollar`), if
 `R₂ M₁ ≥ 2` (the Core has `M₁ ≥ L²`, `def:support`). -/
+theorem hasCollar (hM : 2 ≤ R₂ * S.L ^ eM₁) : D.HasCollar W.sites :=
+  fun x y hy hxy ↦ W.mem_of_dinf_le x y hy (hxy.trans (Nat.mul_le_mul_right _ hM))
+
+@[deprecated "Use `DomainSeq.Support.hasCollar`." (since := "2026-12-23")]
 theorem mem_of_dinf_le_two_mul (hM : 2 ≤ R₂ * S.L ^ eM₁) {x y : Site S.size} (hy : y ∈ D.Ω 1)
     (hxy : Blocks.dinf x y ≤ 2 * S.L) : x ∈ W.sites :=
-  W.mem_of_dinf_le x y hy (hxy.trans (Nat.mul_le_mul_right _ hM))
+  W.hasCollar hM x y hy hxy
 
 /-- **A support contains the blocks of the bonds of the layers with both ends in it** (Core, the
 remark after `def:support`), for a sequence with `2L ≤ RM` and `R₂ M₁ ≥ 2`: the averages read by
 the constraints of `𝔙_W(V)` are determined by the field on `W`. -/
 theorem containsLayerBlocks (hRM : 2 * S.L ≤ R * S.L ^ e) (hM : 2 ≤ R₂ * S.L ^ eM₁) :
     D.ContainsLayerBlocks W.sites :=
-  containsLayerBlocks_of_mem_of_dinf_le hRM fun _ _ hy hxy ↦ W.mem_of_dinf_le_two_mul hM hy hxy
+  (W.hasCollar hM).containsLayerBlocks hRM
 
 /-- **A support contains the blocks of the bonds meeting a domain** (Core, the remark after
 `def:support`), for a sequence with `2L ≤ RM` and `R₂ M₁ ≥ 2`: the blocks `B^i(c₋) ∪ B^i(c₊)` of a
 bond `c` of `T^{(i)}` with an end in `Ω_j`, `1 ≤ j`, `i ≤ j`
-(`DomainSeq.bondCells_subset_of_mem_of_dinf_le`). -/
+(`DomainSeq.HasCollar.bondCells_subset`). -/
 theorem bondCells_subset_sites (hRM : 2 * S.L ≤ R * S.L ^ e) (hM : 2 ≤ R₂ * S.L ^ eM₁) {i j : ℕ}
     (hi : i ≤ S.k) (hj : 1 ≤ j) (hij : i ≤ j) {b : Fin 4 × Site (S.cellNum i)}
     (hb : b ∈ S.bondsMeeting i hi (D.Ω j)) : S.bondCells hi b ⊆ W.sites :=
-  D.bondCells_subset_of_mem_of_dinf_le hRM (fun _ _ hy hxy ↦ W.mem_of_dinf_le_two_mul hM hy hxy)
-    hi hj hij hb
+  (W.hasCollar hM).bondCells_subset hRM hi hj hij hb
 
 /-- **The complement of a support lies at the distance `R₂ M₁ a₁` from `Ω₁`** (`def:support`):
 `|x - y|_∞ - 1 ≥ R₂ M₁ L` for `x ∉ W` and `y ∈ Ω₁`, in units of `a₀`. -/

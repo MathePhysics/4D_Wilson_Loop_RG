@@ -35,14 +35,17 @@ public import CoreLean.WilsonLoop.Core.AverageLatticeSymm
 public import CoreLean.WilsonLoop.Core.AverageLatticeSymmComplex
 public import CoreLean.WilsonLoop.Core.AveragePlaquettes
 public import CoreLean.WilsonLoop.Core.AverageTranslation
+public import CoreLean.WilsonLoop.Core.AveragesRegularData
 public import CoreLean.WilsonLoop.Core.AvgLoopsLtIn
 public import CoreLean.WilsonLoop.Core.AxialGauge
+public import CoreLean.WilsonLoop.Core.AxialGaugeClosed
 public import CoreLean.WilsonLoop.Core.AxialMinimiser
 public import CoreLean.WilsonLoop.Core.AxialMinimiserCovariance
 public import CoreLean.WilsonLoop.Core.AxialSmallness
 public import CoreLean.WilsonLoop.Core.AxialSmallnessBetween
 public import CoreLean.WilsonLoop.Core.AxialSmallnessBetweenOp
 public import CoreLean.WilsonLoop.Core.AxialSmallnessOp
+public import CoreLean.WilsonLoop.Core.AxialStraightAverages
 public import CoreLean.WilsonLoop.Core.AxialTransport
 public import CoreLean.WilsonLoop.Core.AxialTree
 public import CoreLean.WilsonLoop.Core.BackgroundConditioning
@@ -70,6 +73,7 @@ public import CoreLean.WilsonLoop.Core.BlockSeminorm
 public import CoreLean.WilsonLoop.Core.BlockSeminormKinds
 public import CoreLean.WilsonLoop.Core.BlocksPatches
 public import CoreLean.WilsonLoop.Core.BondCurvature
+public import CoreLean.WilsonLoop.Core.BondDeviationNorm
 public import CoreLean.WilsonLoop.Core.BondLoops
 public import CoreLean.WilsonLoop.Core.BondsIn
 public import CoreLean.WilsonLoop.Core.BondsInEmpty
@@ -104,6 +108,7 @@ public import CoreLean.WilsonLoop.Core.CauchyConstituents
 public import CoreLean.WilsonLoop.Core.CauchyPot
 public import CoreLean.WilsonLoop.Core.CauchyPotentials
 public import CoreLean.WilsonLoop.Core.CellCentreDistance
+public import CoreLean.WilsonLoop.Core.CellsOn
 public import CoreLean.WilsonLoop.Core.CentralBondLatticeSymm
 public import CoreLean.WilsonLoop.Core.CentralJacobian
 public import CoreLean.WilsonLoop.Core.ChainPairSetting
@@ -255,6 +260,7 @@ public import CoreLean.WilsonLoop.Core.GaussianNormalisationLatticeSymm
 public import CoreLean.WilsonLoop.Core.GaussianTotal
 public import CoreLean.WilsonLoop.Core.Grid
 public import CoreLean.WilsonLoop.Core.GridCentresTorus
+public import CoreLean.WilsonLoop.Core.GridParentCentre
 public import CoreLean.WilsonLoop.Core.GridSymmetry
 public import CoreLean.WilsonLoop.Core.HessianContinuous
 public import CoreLean.WilsonLoop.Core.HessianDifference
@@ -514,6 +520,7 @@ public import CoreLean.WilsonLoop.Core.RealUnitAverage
 public import CoreLean.WilsonLoop.Core.ReblockInvariance
 public import CoreLean.WilsonLoop.Core.ReducedRegions
 public import CoreLean.WilsonLoop.Core.RegionBoxBonds
+public import CoreLean.WilsonLoop.Core.RegularAveragesUniform
 public import CoreLean.WilsonLoop.Core.RegularDataBridge
 public import CoreLean.WilsonLoop.Core.RegularFieldLandauOperators
 public import CoreLean.WilsonLoop.Core.RegularFields
@@ -536,6 +543,7 @@ public import CoreLean.WilsonLoop.Core.ScaleSite
 public import CoreLean.WilsonLoop.Core.Scales
 public import CoreLean.WilsonLoop.Core.ScalesCellCentres
 public import CoreLean.WilsonLoop.Core.ScalesDilation
+public import CoreLean.WilsonLoop.Core.ScalesPlaquetteFactor
 public import CoreLean.WilsonLoop.Core.SecondDiffClass
 public import CoreLean.WilsonLoop.Core.SecondOrder
 public import CoreLean.WilsonLoop.Core.SecondOrderDilation
@@ -641,6 +649,7 @@ public import CoreLean.WilsonLoop.Core.StepWalksExistence
 public import CoreLean.WilsonLoop.Core.StepWeights
 public import CoreLean.WilsonLoop.Core.StepWordExpansion
 public import CoreLean.WilsonLoop.Core.StraightAverages
+public import CoreLean.WilsonLoop.Core.StraightPlaquettes
 public import CoreLean.WilsonLoop.Core.SuccessiveSequences
 public import CoreLean.WilsonLoop.Core.SupportBridge
 public import CoreLean.WilsonLoop.Core.SupportFieldCast

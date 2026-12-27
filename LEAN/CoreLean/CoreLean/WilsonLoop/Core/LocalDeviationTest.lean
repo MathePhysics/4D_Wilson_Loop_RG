@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.DeviationTest
 public import CoreLean.WilsonLoop.GaugeGroup.LieSpace
 public import CoreLean.WilsonLoop.Proof.PlaquetteTest
 
-@[expose] public section
-
 /-!
 # The local test of the deviation — `def:boundary-field`(v), `eq:local-deviation-test`
 
@@ -30,6 +28,8 @@ Drafts/BALABAN_CORE.tex`) replaces the test `f'_{□'}` of the deviation of `V_n
 ## Main statements
 
 * `CoreLean.WilsonLoop.continuous_fluctuatedField`: `e^{i g A} V` is continuous in `(A, V)`.
+* `CoreLean.WilsonLoop.bondDeviation_eq_ofReal`, `bondDeviation_le_ofReal_iff`: the deviation at
+  a bond as the real number `‖V(b) W(b)⁻¹ - 1‖`.
 * `CoreLean.WilsonLoop.bondDeviation_le_of_apply_eq_expChart_mul`: the deviation of a field
   `V(b) = e^{i g X} W(b)` from `W` at a bond is at most `|g| ‖X‖`.
 * `CoreLean.WilsonLoop.bondDeviation_fluctuatedField_le`: the deviation of `e^{i g A} V` from
@@ -53,6 +53,8 @@ product `softProduct` with the softness `κ_s`, as `χ'_n` in `HistoryTests.zeta
 * Core, `def:boundary-field`(v), `eq:local-deviation-test`, `eq:deviation-test`,
   `def:soft-test`, `prop:boundary-change`(iii).
 -/
+
+@[expose] public section
 
 open scoped ENNReal
 
@@ -101,6 +103,29 @@ theorem continuous_fluctuatedField {m : ℕ} (g : ℝ) :
   have h := continuous_expChartAt₂.comp (hV.prodMk (continuous_fst.const_smul g))
   exact continuous_pi fun μ ↦ continuous_pi fun x ↦ (continuous_apply (μ, x)).comp h
 
+section BondDeviation
+
+open scoped Matrix.Norms.L2Operator
+
+variable {m : ℕ} {V W : GField G m} {b : Fin 4 × Site m}
+
+/-- The deviation at a bond is the real number `‖V(b) W(b)⁻¹ - 1‖`. -/
+theorem bondDeviation_eq_ofReal (V W : GField G m) (b : Fin 4 × Site m) :
+    bondDeviation V W b = ENNReal.ofReal
+      ‖(((V b.1 b.2 * (W b.1 b.2)⁻¹ : G.carrier) : (Matrix (Fin N) (Fin N) ℂ)ˣ) :
+        Matrix (Fin N) (Fin N) ℂ) - 1‖ := by
+  rw [bondDeviation, ← ENNReal.ofReal_coe_nnreal, coe_nnNorm]
+
+/-- **The deviation at a bond is at most `t ≥ 0`** iff the real number `‖V(b) W(b)⁻¹ - 1‖` is
+(`bondDeviation_eq_ofReal`). -/
+theorem bondDeviation_le_ofReal_iff {t : ℝ} (ht : 0 ≤ t) :
+    bondDeviation V W b ≤ ENNReal.ofReal t ↔
+      ‖(((V b.1 b.2 * (W b.1 b.2)⁻¹ : G.carrier) : (Matrix (Fin N) (Fin N) ℂ)ˣ) :
+        Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ t := by
+  rw [bondDeviation_eq_ofReal, ENNReal.ofReal_le_ofReal_iff ht]
+
+end BondDeviation
+
 open scoped Matrix.Norms.L2Operator in
 /-- **The deviation of `e^{i g X} W(b)` from `W(b)`** at a bond: if `V(b) = e^{i g X} W(b)`, then
 `‖V(b) W(b)⁻¹ - 1‖ = ‖e^{i g X} - 1‖ ≤ |g| ‖X‖`. -/
@@ -108,7 +133,7 @@ theorem bondDeviation_le_of_apply_eq_expChart_mul {m : ℕ} {V W : GField G m}
     {b : Fin 4 × Site m} {g : ℝ} {X : LieSpace hG} (h : V b.1 b.2 = expChart (g • X) * W b.1 b.2) :
     bondDeviation V W b ≤ ENNReal.ofReal (|g| * ‖val X‖) := by
   have e : V b.1 b.2 * (W b.1 b.2)⁻¹ = expChart (g • X) := by rw [h, mul_inv_cancel_right]
-  rw [bondDeviation, e, ← ENNReal.ofReal_coe_nnreal, coe_nnNorm]
+  rw [bondDeviation_eq_ofReal, e]
   refine ENNReal.ofReal_le_ofReal ((LieSpace.norm_expChart_sub_one_le _).trans_eq ?_)
   rw [map_smul, norm_smul, Real.norm_eq_abs]
 
