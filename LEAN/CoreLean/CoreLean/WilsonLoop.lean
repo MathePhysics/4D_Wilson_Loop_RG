@@ -240,6 +240,7 @@ public import CoreLean.WilsonLoop.Core.BoundedFieldKernel
 public import CoreLean.WilsonLoop.Core.BoundedFieldProduct
 public import CoreLean.WilsonLoop.Core.BoundedMomentumFunction
 public import CoreLean.WilsonLoop.Core.BoxActionCritical
+public import CoreLean.WilsonLoop.Core.BoxActionCriticalLabel
 public import CoreLean.WilsonLoop.Core.BoxAverages
 public import CoreLean.WilsonLoop.Core.BoxBackground
 public import CoreLean.WilsonLoop.Core.BoxBackgroundCovariance

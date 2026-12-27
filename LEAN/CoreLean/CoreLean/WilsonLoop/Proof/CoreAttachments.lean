@@ -850,7 +850,7 @@ theorem coreAttachments : True := by
   -- the action of the background of the box in the old region
   have _ := @CubeTestParams.BoxLandauProperty.re_plaquetteActionOn_mem_Icc
   -- Claim A of step (5b): the action has no first order at the background of the box
-  have _ := @CubeTestParams.exists_fderiv_action_supportBackgroundDeriv_eq_zero
+  have _ := @HasSupportMovedMinimiser.exists_fderiv_action_boxFieldRows_eq_zero
   trivial
 
 end CoreLean.WilsonLoop
