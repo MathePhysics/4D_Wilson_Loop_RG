@@ -53,9 +53,9 @@ local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 /-- **The field of `lem:critical-expansion` is the function `𝓗(𝔟)`** of `def:background-field`
 (Core): in the setting of the lemma (`HasCriticalExpansion`), with the base `U₀`, its averages `V₀`
 and its current `J`, there are a linearising map `C` and a fixed point `F` of the pair `(U₀, J)` for
-the ball of radius `a` (`IsFixedPointPair`), such that `‖G̃J‖_{∞,*} ≤ a / 4` and, for the rows `B`
-of the polydisc, `‖H₀𝔟_B‖_{∞,*} ≤ a` and `expansionFieldOn` at `B` is `𝓗(𝔟_B; G̃J)`
-(`retainedNestedDirichletSolution`).  By `IsFixedPointPair.solution_eq` this is then so for every
+the ball of radius `a` (`IsFixedPointPair`), such that `expansionFieldOn` is `B ↦ 𝓗(𝔟_B; G̃J)` on
+the polydisc of the rows, with `‖G̃J‖_{∞,*} ≤ a / 4` and `‖H₀𝔟_B‖_{∞,*} ≤ a`
+(`IsFixedPointFamily`).  By `IsFixedPointPair.solution_eq` this is then so for every
 such `C`, `F`. -/
 def HasExpansionFixedPoint {L : ℕ} (K : MinimiserConstants G r L) (hr : G.IsLogRadius r)
     (hG : G.LieInput) (P : PropagatorNumbers L K.R₂) (Kc : CriticalExpansionNumbers) (a : ℝ) :
@@ -65,27 +65,10 @@ def HasExpansionFixedPoint {L : ℕ} (K : MinimiserConstants G r L) (hr : G.IsLo
     ∀ (U₀ : GField G S.size) (𝒩 : Set (Site (SequenceAverages.N0 D.toSeqDom))),
       RetainedBaseNeighbourhood D.toSeqDom K.eM₁ P.R₁ (S.toTorus W) 𝒩 →
       RetainedBaseFieldBounds hG 𝒩 (U₀.toConfig.cast D.size_eq_N0) α₀ →
-      ∃ C F, IsFixedPointPair (S := D.toSeqDom) hG (S.toTorus W) (U₀.toConfig.cast D.size_eq_N0)
-          (current (aC D.toSeqDom) hG (U₀.toConfig.cast D.size_eq_N0)) a C F ∧
-        landauFieldNorm (U₀.toConfig.cast D.size_eq_N0) (fun _ ↦ 1)
-          (retainedSecondProjectedGreen (S := D.toSeqDom) hG (S.toTorus W)
-            (U₀.toConfig.cast D.size_eq_N0)
-            (current (aC D.toSeqDom) hG (U₀.toConfig.cast D.size_eq_N0))
-            (current (aC D.toSeqDom) hG (U₀.toConfig.cast D.size_eq_N0))) ≤ a / 4 ∧
-        ∀ B ∈ rowPolydiscC G (LBond D.toSeqDom) (2 * α₁),
-          landauFieldNorm (U₀.toConfig.cast D.size_eq_N0) (fun _ ↦ 1)
-            (dirichletH0 (S := D.toSeqDom) hG (S.toTorus W) (U₀.toConfig.cast D.size_eq_N0)
-              (retainedBackgroundConstraint ((Data.averages hr U₀).toLayer D) B)) ≤ a ∧
-          expansionFieldOn D.toSeqDom hG (S.toTorus W) ((Data.averages hr U₀).toLayer D)
-              (U₀.toConfig.cast D.size_eq_N0) (2 * α₁) Kc.a₅ B =
-            retainedNestedDirichletSolution (S := D.toSeqDom) hG (S.toTorus W)
-              (U₀.toConfig.cast D.size_eq_N0)
-              (current (aC D.toSeqDom) hG (U₀.toConfig.cast D.size_eq_N0)) C F
-              (retainedBackgroundConstraint ((Data.averages hr U₀).toLayer D) B)
-              (retainedSecondProjectedGreen (S := D.toSeqDom) hG (S.toTorus W)
-                (U₀.toConfig.cast D.size_eq_N0)
-                (current (aC D.toSeqDom) hG (U₀.toConfig.cast D.size_eq_N0))
-                (current (aC D.toSeqDom) hG (U₀.toConfig.cast D.size_eq_N0)))
+      ∃ C F, IsFixedPointFamily D.toSeqDom hG (S.toTorus W) ((Data.averages hr U₀).toLayer D)
+        (U₀.toConfig.cast D.size_eq_N0) (2 * α₁) a C F
+        (expansionFieldOn D.toSeqDom hG (S.toTorus W) ((Data.averages hr U₀).toLayer D)
+          (U₀.toConfig.cast D.size_eq_N0) (2 * α₁) Kc.a₅)
 
 /-- **The fixed point of the expansion from upstream's theorems on one grid** `L^{m₁}`, `R₁` (Core,
 `prop:fixed-points`): the radius `a` depends on the grid only, and for every radius `a₅` of the
@@ -157,9 +140,9 @@ theorem exists_hasExpansionFixedPoint_of_grid (hr : G.IsLogRadius r) (hG : G.Lie
       (hC := retained_base_cells hD.eM₁_le) hfam
   rw [DomainSeq.layerData_eq_toLayer_averages_of_baseFieldBounds hr hG (D := D) hΩ hRM hW h𝒩
     hα₀.le hα₀2 hU₀] at hfam'
-  obtain ⟨C, F, φ, hF, hJ, hφ, hsol⟩ := hfam'
-  exact ⟨C, F, hF, hJ, fun B hB ↦ ⟨(hsol B hB).1,
-    (hφ.holoFamily_eqOn hG huniq hB).trans (hsol B hB).2⟩⟩
+  obtain ⟨C, F, φ, h, hφ⟩ := hfam'
+  exact ⟨C, F, { h with
+    eq_solution := fun B hB ↦ (hφ.holoFamily_eqOn hG huniq hB).trans (h.eq_solution B hB) }⟩
 
 /-- A smaller `c₅` keeps the property `IsMoveSmall` of the numbers. -/
 theorem CriticalExpansionNumbers.IsMoveSmall.of_le {K : CriticalExpansionNumbers} {L : ℕ}

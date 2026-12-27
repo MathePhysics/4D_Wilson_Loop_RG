@@ -14,8 +14,9 @@ at a regular base.  `Core/ExpansionFixedPoint.lean` has it for the sequences of 
 
 ## Main definitions
 
-* `HasFixedPointFamily`: the rows `B ↦ 𝓗(𝔟_B; G̃J)`, formed from a linearising map and a fixed
-  point, are an expansion family.
+* `IsFixedPointFamily`: rows are `B ↦ 𝓗(𝔟_B; G̃J)`, formed from a linearising map and a fixed
+  point.
+* `HasFixedPointFamily`: these rows are an expansion family.
 
 ## Main statements
 
@@ -53,26 +54,35 @@ local notation "Cfg[" S "]" => Config N (SequenceAverages.N0 S)
 local notation "Forms[" S "]" => Form1 N (SequenceAverages.N0 S)
 local notation "Torus[" S "]" => Tor (ellT (SeqDom.L S) (SeqDom.mT S))
 
+/-- **The rows `φ` are the function `𝓗` of the pair `(U₀, J(U₀))`** (Core, `def:background-field`,
+`def:operator-triple`): `C` and `F` are the linearising map and the fixed point of the pair for the
+ball of radius `a`, and `φ(B) = 𝓗(𝔟_B; G̃J)` for the rows `B` of the polydisc `‖B‖_∞ ≤ ρ`, where the
+source `G̃J` and the lifts `H₀𝔟_B` are in the range `a / 4`, `a` of the fixed point.  `V₀` are the
+reference data and `J` is the current of the base `U₀`. -/
+structure IsFixedPointFamily (S : SeqDom) (hG : G.LieInput) (ΩD : Set Torus[S]) (V₀ : LBond S → GLN)
+    (U₀ : Cfg[S]) (ρ a : ℝ) (C : Forms[S] → retainedLayerBonds S ΩD → Mat)
+    (F : Forms[S] → Forms[S] → Forms[S]) (φ : (LBond S → Mat) → Forms[S]) : Prop where
+  /-- `C` and `F` are the linearising map and the fixed point of the pair. -/
+  isFixedPointPair : IsFixedPointPair hG ΩD U₀ (current (aC S) hG U₀) a C F
+  /-- `‖G̃J‖_{∞,*} ≤ a / 4`. -/
+  source_le : landauFieldNorm U₀ (fun _ ↦ 1) (retainedSecondProjectedGreen hG ΩD U₀
+    (current (aC S) hG U₀) (current (aC S) hG U₀)) ≤ a / 4
+  /-- `‖H₀𝔟_B‖_{∞,*} ≤ a`. -/
+  lift_le : ∀ B ∈ rowPolydiscC G (LBond S) ρ,
+    landauFieldNorm U₀ (fun _ ↦ 1) (dirichletH0 hG ΩD U₀ (retainedBackgroundConstraint V₀ B)) ≤ a
+  /-- `φ(B) = 𝓗(𝔟_B; G̃J)`. -/
+  eq_solution : ∀ B ∈ rowPolydiscC G (LBond S) ρ,
+    φ B = retainedNestedDirichletSolution hG ΩD U₀ (current (aC S) hG U₀) C F
+      (retainedBackgroundConstraint V₀ B)
+      (retainedSecondProjectedGreen hG ΩD U₀ (current (aC S) hG U₀) (current (aC S) hG U₀))
+
 /-- **The expansion field is the function `𝓗` of the pair `(U₀, J(U₀))`** (Core,
-`def:background-field`, `def:operator-triple`): with the linearising map and the fixed point of the
-pair for the ball of radius `a`, the rows `B ↦ 𝓗(𝔟_B; G̃J)` of the polydisc `‖B‖_∞ ≤ ρ` are an
-expansion family in the ball of radius `b`, and the source `G̃J` and the lifts `H₀𝔟_B` are in the
-range `a / 4`, `a` of the fixed point.  `V₀` are the reference data and `J` is the current of the
-base `U₀`. -/
+`def:background-field`, `def:operator-triple`): with a linearising map and a fixed point of the
+pair, the rows `B ↦ 𝓗(𝔟_B; G̃J)` (`IsFixedPointFamily`) are an expansion family in the ball of
+radius `b`. -/
 def HasFixedPointFamily (S : SeqDom) (hG : G.LieInput) (ΩD : Set Torus[S]) (V₀ : LBond S → GLN)
     (U₀ : Cfg[S]) (ρ b a : ℝ) : Prop :=
-  ∃ (C : Forms[S] → retainedLayerBonds S ΩD → Mat) (F : Forms[S] → Forms[S] → Forms[S])
-    (φ : (LBond S → Mat) → Forms[S]),
-    IsFixedPointPair hG ΩD U₀ (current (aC S) hG U₀) a C F ∧
-    landauFieldNorm U₀ (fun _ ↦ 1) (retainedSecondProjectedGreen hG ΩD U₀ (current (aC S) hG U₀)
-      (current (aC S) hG U₀)) ≤ a / 4 ∧
-    IsExpansionFamilyOn S hG ΩD V₀ U₀ ρ b φ ∧
-    ∀ B ∈ rowPolydiscC G (LBond S) ρ,
-      landauFieldNorm U₀ (fun _ ↦ 1)
-        (dirichletH0 hG ΩD U₀ (retainedBackgroundConstraint V₀ B)) ≤ a ∧
-      φ B = retainedNestedDirichletSolution hG ΩD U₀ (current (aC S) hG U₀) C F
-        (retainedBackgroundConstraint V₀ B) (retainedSecondProjectedGreen hG ΩD U₀
-          (current (aC S) hG U₀) (current (aC S) hG U₀))
+  ∃ C F φ, IsFixedPointFamily S hG ΩD V₀ U₀ ρ a C F φ ∧ IsExpansionFamilyOn S hG ΩD V₀ U₀ ρ b φ
 
 section Transport
 
@@ -99,7 +109,7 @@ theorem HasFixedPointFamily.congr_base (h : HasFixedPointFamily S hG ΩD V U ρ 
     (hJ : ∀ i x, x ∈ nearD S (S.ef ⁻¹' ΩD) → current (aC S) hG U i x = current (aC S) hG U' i x)
     (hV : ∀ c ∈ retainedLayerBonds S ΩD, V c = V' c) :
     HasFixedPointFamily S hG ΩD V' U' ρ b a := by
-  obtain ⟨C, F, φ, hF, hf, hφ, hsol⟩ := h
+  obtain ⟨C, F, φ, h, hφ⟩ := h
   have hloc := retained_pair_operator_locality hG ΩD U U' _ _
     (retained_landau_wide_domain_conditions ΩD hΩ).1 hm (by exact_mod_cast hRM) hU hJ
   have hH₀ : dirichletH0 hG ΩD U = dirichletH0 hG ΩD U' := hloc.2.2.2.2.2.2.2.2.2.2.1
@@ -118,12 +128,12 @@ theorem HasFixedPointFamily.congr_base (h : HasFixedPointFamily S hG ΩD V U ρ 
       (retainedBackgroundConstraint V' B)]
     exact congrArg (fun X ↦ dirichletH0 hG ΩD U' (retainedLayerExtendL ΩD X))
       (funext fun c ↦ retainedBackgroundConstraint_congr hΩ hRM hV c.property)
-  refine ⟨C, F, φ, hF.congr_base hΩ hm hRM hU hJ hJ, ?_, hφ.congr_base hΩ hm hRM hU hV,
-    fun B hB ↦ ⟨?_, (hsol B hB).2.trans ?_⟩⟩
+  refine ⟨C, F, φ, ⟨h.isFixedPointPair.congr_base hΩ hm hRM hU hJ hJ, ?_, fun B hB ↦ ?_,
+    fun B hB ↦ (h.eq_solution B hB).trans ?_⟩, hφ.congr_base hΩ hm hRM hU hV⟩
   · rw [← hG₀, ← hn (retainedDivergence_projected_green_support hG ΩD U _ _).1]
-    exact hf
+    exact h.source_le
   · rw [← hH]
-    exact (hn (piF1_idem hG _ _)).symm.trans_le (hsol B hB).1
+    exact (hn (piF1_idem hG _ _)).symm.trans_le (h.lift_le B hB)
   · unfold retainedNestedDirichletSolution retainedNestedDirichletTransform retainedLinearisingHpi
     rw [hH, hG₀, hHpi]
 
@@ -132,16 +142,16 @@ theorem HasFixedPointFamily.of_retainedBaseReblock {m : ℕ} {hm : m ≤ S.mM}
     {hC : RetainedBaseCells S m}
     (h : HasFixedPointFamily (retainedBaseReblock S m hm hC) hG ΩD V U ρ b a) :
     HasFixedPointFamily S hG ΩD V U ρ b a := by
-  obtain ⟨C, F, φ, hF, hf, hφ, hsol⟩ := h
-  refine ⟨C, F, φ, hF.of_retainedBaseReblock, ?_,
-    (isExpansionFamilyOn_retainedBaseReblock_iff hm hC).1 hφ, fun B hB ↦ ⟨?_, ?_⟩⟩
+  obtain ⟨C, F, φ, h, hφ⟩ := h
+  refine ⟨C, F, φ, ⟨h.isFixedPointPair.of_retainedBaseReblock, ?_, fun B hB ↦ ?_, fun B hB ↦ ?_⟩,
+    (isExpansionFamilyOn_retainedBaseReblock_iff hm hC).1 hφ⟩
   · rw [← retainedSecondProjectedGreen_retainedBaseReblock hG S hm hC]
-    exact hf
+    exact h.source_le
   · rw [← dirichletH0_retainedBaseReblock hG S hm hC]
-    exact (hsol B hB).1
+    exact h.lift_le B hB
   · rw [← retainedNestedDirichletSolution_retainedBaseReblock hG S hm hC,
       ← retainedSecondProjectedGreen_retainedBaseReblock hG S hm hC]
-    exact (hsol B hB).2
+    exact h.eq_solution B hB
 
 end Transport
 
@@ -193,7 +203,7 @@ theorem RetainedCriticalSupportedBackgroundAt.hasFixedPointFamily
   have hsol (B) (hB : B ∈ rowPolydiscC G (LBond S) ρ) :=
     retainedDivergenceFixedSolution_eq_retainedNestedDirichletSolution hfix hΦ.fixedPoint
       (by linarith) (hH B hB) (hGJ.trans h₄)
-  exact ⟨D, Φ, _, hΦ, hGJ.trans h₄, hfam, fun B hB ↦ ⟨hH B hB, hsol B hB⟩⟩
+  exact ⟨D, Φ, _, ⟨hΦ, hGJ.trans h₄, hH, hsol⟩, hfam⟩
 
 /-- **The fixed point of the expansion at a regular base, on a grid** (Core, `prop:fixed-points`,
 `def:background-field`, `lem:critical-expansion`), for upstream's sequences and the extension of the

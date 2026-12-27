@@ -77,40 +77,12 @@ support `W`. -/
 private theorem RChoice.ChainHyp.exists_expansionField_chainCutField
     (H : ρ.ChainHyp 𝔟 hL hρ K' Kd K ε₁ α₀ α₁ V W₀ VΛ Vn) (hα₀ : 0 < α₀) (hα₁ : 0 ≤ α₁)
     (hE : HasExpansionFixedPoint K' 𝔟.hr 𝔟.hG PN K a) :
-    ∃ C' F, IsFixedPointPair (S := ℓ.toDomainSeq.toSeqDom) 𝔟.hG (C.toTorus ℓ.support)
-        ((hρ.chainCutField 𝔟 hL V W₀).toConfig.cast ℓ.toDomainSeq.size_eq_N0)
-        (current (aC ℓ.toDomainSeq.toSeqDom) 𝔟.hG
-          ((hρ.chainCutField 𝔟 hL V W₀).toConfig.cast ℓ.toDomainSeq.size_eq_N0)) a C' F ∧
-      landauFieldNorm ((hρ.chainCutField 𝔟 hL V W₀).toConfig.cast ℓ.toDomainSeq.size_eq_N0)
-        (fun _ ↦ 1)
-        (retainedSecondProjectedGreen (S := ℓ.toDomainSeq.toSeqDom) 𝔟.hG (C.toTorus ℓ.support)
-          ((hρ.chainCutField 𝔟 hL V W₀).toConfig.cast ℓ.toDomainSeq.size_eq_N0)
-          (current (aC ℓ.toDomainSeq.toSeqDom) 𝔟.hG
-            ((hρ.chainCutField 𝔟 hL V W₀).toConfig.cast ℓ.toDomainSeq.size_eq_N0))
-          (current (aC ℓ.toDomainSeq.toSeqDom) 𝔟.hG
-            ((hρ.chainCutField 𝔟 hL V W₀).toConfig.cast ℓ.toDomainSeq.size_eq_N0))) ≤ a / 4 ∧
-      ∀ B ∈ rowPolydiscC G (LBond ℓ.toDomainSeq.toSeqDom) (2 * α₁),
-        landauFieldNorm ((hρ.chainCutField 𝔟 hL V W₀).toConfig.cast ℓ.toDomainSeq.size_eq_N0)
-          (fun _ ↦ 1)
-          (dirichletH0 (S := ℓ.toDomainSeq.toSeqDom) 𝔟.hG (C.toTorus ℓ.support)
-            ((hρ.chainCutField 𝔟 hL V W₀).toConfig.cast ℓ.toDomainSeq.size_eq_N0)
-            (retainedBackgroundConstraint ((Data.averages 𝔟.hr
-              (hρ.chainCutField 𝔟 hL V W₀)).toLayer ℓ.toDomainSeq) B)) ≤ a ∧
-        expansionFieldOn ℓ.toDomainSeq.toSeqDom 𝔟.hG (C.toTorus ℓ.support)
-            ((Data.averages 𝔟.hr (hρ.chainCutField 𝔟 hL V W₀)).toLayer ℓ.toDomainSeq)
-            ((hρ.chainCutField 𝔟 hL V W₀).toConfig.cast ℓ.toDomainSeq.size_eq_N0) (2 * α₁) K.a₅ B =
-          retainedNestedDirichletSolution (S := ℓ.toDomainSeq.toSeqDom) 𝔟.hG (C.toTorus ℓ.support)
-            ((hρ.chainCutField 𝔟 hL V W₀).toConfig.cast ℓ.toDomainSeq.size_eq_N0)
-            (current (aC ℓ.toDomainSeq.toSeqDom) 𝔟.hG
-              ((hρ.chainCutField 𝔟 hL V W₀).toConfig.cast ℓ.toDomainSeq.size_eq_N0)) C' F
-            (retainedBackgroundConstraint ((Data.averages 𝔟.hr
-              (hρ.chainCutField 𝔟 hL V W₀)).toLayer ℓ.toDomainSeq) B)
-            (retainedSecondProjectedGreen (S := ℓ.toDomainSeq.toSeqDom) 𝔟.hG (C.toTorus ℓ.support)
-              ((hρ.chainCutField 𝔟 hL V W₀).toConfig.cast ℓ.toDomainSeq.size_eq_N0)
-              (current (aC ℓ.toDomainSeq.toSeqDom) 𝔟.hG
-                ((hρ.chainCutField 𝔟 hL V W₀).toConfig.cast ℓ.toDomainSeq.size_eq_N0))
-              (current (aC ℓ.toDomainSeq.toSeqDom) 𝔟.hG
-                ((hρ.chainCutField 𝔟 hL V W₀).toConfig.cast ℓ.toDomainSeq.size_eq_N0))) := by
+    ∃ C' F, IsFixedPointFamily ℓ.toDomainSeq.toSeqDom 𝔟.hG (C.toTorus ℓ.support)
+      ((Data.averages 𝔟.hr (hρ.chainCutField 𝔟 hL V W₀)).toLayer ℓ.toDomainSeq)
+      ((hρ.chainCutField 𝔟 hL V W₀).toConfig.cast ℓ.toDomainSeq.size_eq_N0) (2 * α₁) a C' F
+      (expansionFieldOn ℓ.toDomainSeq.toSeqDom 𝔟.hG (C.toTorus ℓ.support)
+        ((Data.averages 𝔟.hr (hρ.chainCutField 𝔟 hL V W₀)).toLayer ℓ.toDomainSeq)
+        ((hρ.chainCutField 𝔟 hL V W₀).toConfig.cast ℓ.toDomainSeq.size_eq_N0) (2 * α₁) K.a₅) := by
   have h𝔟 := H.isOfMinimiser
   obtain ⟨W, hW⟩ := h𝔟.exists_support_toDomainSeq_eq_support ℓ
   have h := hE ℓ.toDomainSeq (ℓ.fitsBlock_toDomainSeq_of_isOfMinimiser h𝔟) _ W _ α₀ α₁ hα₀ hα₁
@@ -129,7 +101,8 @@ theorem RChoice.ChainHyp.exists_isFixedPointPair_chainCutField
       ((hρ.chainCutField 𝔟 hL V W₀).toConfig.cast ℓ.toDomainSeq.size_eq_N0)
       (current (aC ℓ.toDomainSeq.toSeqDom) 𝔟.hG
         ((hρ.chainCutField 𝔟 hL V W₀).toConfig.cast ℓ.toDomainSeq.size_eq_N0)) a C' F :=
-  (H.exists_expansionField_chainCutField hα₀ hα₁ hE).imp fun _ ↦ .imp fun _ h ↦ h.1
+  (H.exists_expansionField_chainCutField hα₀ hα₁ hE).imp fun _ ↦ .imp fun _ h ↦
+    h.isFixedPointPair
 
 /-- **The identity in the last sentence of `lem:cut-source`** (Core): the field
 `𝓗^{(0)}_{1,2}(𝔟^{(0)}_{1,2})` of `lem:third-link-identity` is `𝓗(𝔟^{(0)}_{1,2}; G̃𝔧)`, the function
@@ -173,7 +146,7 @@ theorem RChoice.ChainHyp.thirdLinkForm_eq_solution_chainLiftSource
           (current (aC ℓ.toDomainSeq.toSeqDom) 𝔟.hG
             ((hρ.chainCutField 𝔟 hL V W₀).toConfig.cast ℓ.toDomainSeq.size_eq_N0))
           (hρ.chainLiftSource 𝔟 hL V W₀ θ θ₁)) := by
-  obtain ⟨C₁, F₁, hF₁, hf, hB⟩ := H.exists_expansionField_chainCutField hα₀ hα₁ hE
+  obtain ⟨C₁, F₁, h₁⟩ := H.exists_expansionField_chainCutField hα₀ hα₁ hE
   set V₁ := Data.averages 𝔟.hr (hρ.chainCutField 𝔟 hL V W₀)
   set V₀' := Data.piecewise (fun i hi ↦ C.bondsWithin i hi ℓ.supportPlus) V₀ V₁
   -- the rows of the data of the label against the averages of `U_{1,2}`
@@ -185,7 +158,8 @@ theorem RChoice.ChainHyp.thirdLinkForm_eq_solution_chainLiftSource
     (fun c ↦ (hdev c).trans (hc₅.trans hKm.c₅_le_logRadius)) fun c ↦
       (DomainSeq.norm_dataRows_le ((hdev c).trans hα₁')).trans
         (mul_le_mul_of_nonneg_left (hdev c) zero_le_two)
-  obtain ⟨hB₁, hB₂⟩ := hB _ (rowPolydisc_subset_rowPolydiscC hrows)
+  have hB₁ := h₁.lift_le _ (rowPolydisc_subset_rowPolydiscC hrows)
+  have hB₂ := h₁.eq_solution _ (rowPolydisc_subset_rowPolydiscC hrows)
   have hμ : retainedBackgroundConstraint (V₁.toLayer ℓ.toDomainSeq)
       (ℓ.toDomainSeq.dataRows V₀' V₁) = principalConstraintField ℓ.toDomainSeq.toSeqDom
         (V₀'.toLayer ℓ.toDomainSeq) (V₁.toLayer ℓ.toDomainSeq) :=
@@ -194,8 +168,8 @@ theorem RChoice.ChainHyp.thirdLinkForm_eq_solution_chainLiftSource
   rw [hμ] at hB₁ hB₂
   rw [thirdLinkForm, DomainSeq.expansionFormOn, DomainSeq.cast_expansionForm,
     ← H.retainedSecondProjectedGreen_chainLiftSource hP hQ hI hI' hα₀.le hα₀c hK hθ]
-  exact hB₂.trans (hF₁.solution_eq hF hB₁
-    (retained_nested_projected_green_supported 𝔟.hG _ _ _ _) hf)
+  exact hB₂.trans (h₁.isFixedPointPair.solution_eq hF hB₁
+    (retained_nested_projected_green_supported 𝔟.hG _ _ _ _) h₁.source_le)
 
 end Label
 
