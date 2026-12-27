@@ -13,7 +13,9 @@ sequence of a set `A`, its layers change near the complement of `A` only, and th
 scales `i < p`.  The Core (`Continuum Limit Drafts/BALABAN_CORE.tex`) calls them the *boundary
 bonds* in `lem:last-tests-supports`(ii): the ends of such a bond lie in the blocks `B^p` of two
 neighbouring points of `T^{(p)}` close to the complement of `A`.  This file proves that part of the
-lemma for two sequences which agree on `Ω_p(A)` and above the order `p`.
+lemma for two sequences which agree on `Ω_p(A)` and above the order `p`.  These boundary bonds
+are distinct from the sets `boundaryBonds` of `BoundaryGeometry` and `LabelBoundaryField` and
+`boundaryBondsIn` of `EffectiveTerms`.
 
 ## Main definitions
 

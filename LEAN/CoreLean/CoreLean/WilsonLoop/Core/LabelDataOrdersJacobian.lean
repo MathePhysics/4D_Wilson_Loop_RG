@@ -243,9 +243,9 @@ variable (hm : P.oldOrder n + m < n)
 include hb hZ hmv han
 
 /-- **Holomorphy of one `𝗓_c` on the outer ball** (Core `cor:label-data-orders`(iii)).
-The input at the real centre is the local conclusion of
-`exists_isNearTrivialWith_of_plaqBoundHS`. The positive gap between the two radii in
-`hb` is independent of the stage. The family hypotheses are supplied by
+At the real centre the plaquettes of `lem:label-data-real`(ii) give `IsRealNearTrivial` by
+`prop:unit-linearising`(iv) (`exists_isNearTrivialWith_of_plaqBoundHS`). The gap between the
+radii in `hb` is independent of the stage. The family hypotheses are supplied by
 `HasSupportMovedMinimiser.exists_labelData_complex_analytic` for fixed component fields. -/
 theorem differentiableOn_pairJacobianTerm
     {c : Fin 4 × Site (C.cellNum (P.oldOrder n + m + 1))}

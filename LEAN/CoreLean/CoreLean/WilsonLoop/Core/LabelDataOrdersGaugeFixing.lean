@@ -54,7 +54,8 @@ def Scales.complexGaugeFixing (S : Scales) {j : ℕ} (hj : j + 1 ≤ S.k)
   ∑ z ∈ S.offCentrePoints j hj P, aTerm (S.meanTrans hj V z)
 
 /-- A radius depending only on the block size for the estimate of `lem:moved-transports`(ii)
-used in Core `cor:label-data-orders`(iii). -/
+used in Core `cor:label-data-orders`(iii). The denominator `2^17 (L + 1)` keeps the exponent
+at most `1/8192`, hence the exponential minus one below `1/2048` (`exp_blockTransportRadius_lt`). -/
 def blockTransportRadius (L : ℕ) : ℝ := 1 / (131072 * (L + 1 : ℝ))
 
 /-- The continuation agrees with Core `def:gauge-fixing` at real fields in the mean chart. -/
@@ -386,8 +387,9 @@ private theorem norm_aTerm_pairLabelData_le {hm : P.oldOrder n + m < n}
 field on the ball of radius `r = r_⋄`, keeping the scaled forms `A_j = g_j B_j` fixed, with
 `δ = δ'_n`. The hypotheses `hd`, `hmv` and `han` are the conclusions of
 `HasSupportMovedMinimiser.exists_labelData_complex_analytic` on this family. At the real centre
-we use the axial transports of the reference field and smallness of the data on internal
-bonds. The bounds on the move `b` and on `δ` make "for small γ" explicit. -/
+the mean rule gives trivial axial transports of the reference field. Smallness on internal
+bonds uses the plaquettes of `lem:label-data-real`(ii) and the axial gauge.
+The bounds on the move `b` and on `δ` make "for small γ" explicit. -/
 theorem norm_pairGaugeFixing_sub_le
     (hm : P.oldOrder n + m < n) {W : E → ComplexData N C.toScales}
     {r ρ δ b B₆ Cgm : ℝ} (hr : 0 < r) (hb : b ≤ blockTransportRadius C.L / 16)

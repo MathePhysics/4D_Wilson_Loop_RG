@@ -314,7 +314,8 @@ theorem IsChartedBackgroundBase.coe_backgroundGauge_apply
 /-- **At small data the gauge transformation is that of the gauged move** (Core,
 `eq:moved-minimiser`, `lem:admissible-explicit`): there is `c > 0`, depending on `G` and `L` only,
 such that this holds at every base `(V₀, U₀)` with `U₀ ∈ 𝔘_W(α)`, `α ≤ c`, and all data `V` whose
-rows against `V₀` lie in the polydisc of the base and are, times `B₆`, at most `c`. -/
+rows against `V₀` lie in the polydisc of the base and are, times `B₆`, at most `c`.
+The polydisc hypothesis only identifies the form `complexAxialForm … ρ B₆` for this base. -/
 theorem exists_coe_backgroundGauge_apply_eq [CompactSpace G.carrier] (hG : G.LieInput) (L : ℕ) :
     ∃ c : ℝ, 0 < c ∧ ∀ {S : Scales}, S.L = L → ∀ {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R]
       (D : DomainSeq S e he R), 2 * S.L ≤ R * S.L ^ e → ∀ (W : Finset (Site S.size)),

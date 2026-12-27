@@ -179,8 +179,9 @@ variable (P n hn Λ) in
 `prop:box-general`(iii)), as a function of the field `F`, a continuation of `U^r_0`: `u₀ = g⁻¹ v`,
 where `v` puts `F` in the axial gauge of the mean transports for the minimal sequence of `Λ`, and
 `g` is the transformation of the gauged move of `1` by the form `𝔸_0` of `F`.  It is the Core's `u₀`
-under the hypotheses of `exists_isBoxGauge`; for a field whose averages in `Λ` are not in the domain
-of `g`, the factor `g` is `1`, a junk value. -/
+under the hypotheses of `exists_isBoxGauge`.  The definition uses the mean rule, and
+`HasSupportMovedMinimiser.exists_isBoxGaugeAt` applies for every stage rule
+`𝔫.𝔱 = TransportRule.ofRetained … t`.  Outside the domain of `g` the factor `g` is `1`. -/
 def boxGauge (F : GField G C.size) : GaugeTransform G.carrier C.size :=
   ((P.freeSeq n hn Λ).backgroundGauge P.hG Λ P.a₀v 1 1 (P.boxAverageData Λ F))⁻¹ *
     (P.freeSeq n hn Λ).axialRep (TransportRule.mean C.toScales P.hr P.hG) P.hr F

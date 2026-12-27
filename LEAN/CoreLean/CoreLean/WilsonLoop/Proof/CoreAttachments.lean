@@ -493,7 +493,7 @@ theorem coreAttachments : True := by
   -- the gauge of the box, reached by a transformation which does not change the factor `Π^Θ_X`
   have _ := @MinimiserConstants.IsStageFieldConstant.exists_gauge_labelData_newBackground
   -- for the numbers of the chain see `ZeroCouplingSetting.exists_eventually_chainRunConstants`;
-  -- lem:critical-expansion has the smallness of lem:admissible-explicit(iv) at them
+  -- lem:critical-expansion has the smallness of lem:admissible-explicit(iv) at these numbers
   have _ := @MinimiserConstants.IsExpansionNumbers.exists_isSmall
   -- lem:label-data-complex, with lem:label-data-real(i) for its real centre: the data and the
   -- configurations of the label at a complex pair near a real one; and their holomorphy

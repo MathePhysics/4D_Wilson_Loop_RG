@@ -176,7 +176,7 @@ coordinates) and every plaquette `p` of `T^{(0)}` in `X^{∼-1}`, with the opera
 The `10` is the number `C_p` of `lem:two-minimisers`(ii) in `TwoMinimisersComparison`; the
 transports of the axial gauge are the rules `ax` or `m`; `7 ≤ R_n` is the Core's `R_n ≥ L`, as `R_n`
 is a power of `L`; the distance is the least `ℓ^∞`-distance `plaqInfDinf` of a corner of `p` from a
-site of `Λ_X`, read as `0` if there is none. -/
+site of `Λ_X`, which is nonempty by `Label.IsSmallOld.treatedBox_nonempty`. -/
 def IsBoxPlaquetteConstants (Q : LocalisedBackgroundConstants) (eMc : ℕ) (aStar c₉ c₁₀ C₁₄ : ℝ) :
     Prop :=
   ∀ (C : CubeSystem), C.L = L → ∀ (heMc : eMc ≤ C.mT), eMc ≤ C.eM₂ →

@@ -12,8 +12,8 @@ public import CoreLean.WilsonLoop.Core.SequenceSiteDistanceBall
 After the last stage of the operation `𝐑` the Core (`Continuum Limit Drafts/BALABAN_CORE.tex`,
 `sec:last-tests`) compares the localised configuration `U^{(N)}_{n,X}` of a small and old component
 `X` with two other minimal configurations: with `U_{h,1/2}` near the old region of large fields, on
-the support `Y_h = W_h^{∼3}`, and with the trivial one outside of a smaller neighbourhood of this
-region, on the support `Y = X ∩ Y'`, `Y'` the complement of `W_h^{∼1}`.  This file defines the
+the support `Y_h = W_h^{∼3}`, and with the background of the box `U^♮_0 = (U^r_0)^{u₀}` away from
+that region, on the support `Y = X ∩ Y'`, `Y'` the complement of `W_h^{∼1}`.  This file defines the
 sequence of domains of the second support, `eq:hole-sequence`, and proves `lem:last-tests-supports`
 on the geometry of the two sequences.  Throughout `Ω^X_i = Ω''_i ∩ Ω_i(X)` are the domains of the
 sequence of `U^{(N)}_{n,X}` (`IsSmallOld.stageLocalSeq` at the stage `N = P.depth`), and `h` is the
@@ -175,6 +175,7 @@ variable {P : ROperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
 section LastStage
 
 include hX in
+/-- The depth of a small and old component is at most its order (Core, `def:treated-components`). -/
 theorem depth_le : P.depth ≤ n := by
   have := hX.isActive.one_le_oldOrder
   unfold OperationParams.oldOrder at this
