@@ -507,6 +507,7 @@ theorem coreAttachments : True := by
   have _ := @Label.IsSmallOld.log_fluctJacobian_eq_realStageStep -- def:left-behind(K6)
   have _ := @Label.IsSmallOld.differentiableOn_logFluctJacobianAt.{0}
   have _ := @Label.IsSmallOld.norm_logFluctJacobianAt_sub_le.{0}  -- cor:label-data-orders(iii)
+  have _ := @Label.IsSmallOld.norm_sum_pairStage_sub_le.{0}  -- cor:label-data-orders(iii)
   -- the gauge of the boxes, in which the data are regular at the fields of `τ_{t,𝒳}` along the runs
   -- (`IsChainRegularTerm`, below), does not change `U_n` and moves the background of the term
   have _ := @Label.RChoice.chainNewMember_gauge
