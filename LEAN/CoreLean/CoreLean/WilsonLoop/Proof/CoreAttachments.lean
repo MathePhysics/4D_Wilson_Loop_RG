@@ -500,7 +500,8 @@ theorem coreAttachments : True := by
   have _ := @HasSupportMovedMinimiser.exists_labelData_complex_of_isRealFields
   have _ := @HasSupportMovedMinimiser.exists_labelData_complex_analytic.{0}
   have _ := @Label.IsSmallOld.isNearRealFields_and_analyticAt
-  have _ := @Label.IsSmallOld.IsMovedStage.norm_plaquetteActionOn_sub_le -- cor:label-data-orders(i)
+  -- cor:label-data-orders(i), with lem:label-data-real(ii) for the plaquettes of the real centre
+  have _ := @HasSupportMovedMinimiser.exists_norm_plaquetteActionOn_lumped_sub_le
   have _ := @Label.IsSmallOld.norm_quadraticTail_sub_zero_le  -- cor:label-data-orders(ii)
   have _ := @Scales.complexGaugeFixing_toConfig
   have _ := @Label.IsSmallOld.norm_pairGaugeFixing_sub_le.{0}  -- cor:label-data-orders(iii)
