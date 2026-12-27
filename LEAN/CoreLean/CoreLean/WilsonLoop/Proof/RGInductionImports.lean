@@ -163,8 +163,11 @@ public import CoreLean.WilsonLoop.Proof.WilsonPartRuns
 /-!
 # The modules cited in the proof of the RG induction of [WL]
 
-`CoreLean.WilsonLoop.exists_isWLConstruction_stoppingTermEstimates_of_window`
-(`Proof/RGInduction.lean`) records in its proof the infrastructure which is built for it.  This file
-imports the modules of that infrastructure and declares nothing.  A new citation there adds the
-import of its module here; the modules which the statement itself needs are imported there.
+The three statements from which
+`CoreLean.WilsonLoop.exists_isWLConstruction_stoppingTermEstimates_of_window` is proved
+(`Proof/RGExistence.lean`, `Proof/RGInduction.lean`) record in their proofs the infrastructure
+which is built for them, and so does `CoreLean.WilsonLoop.coreAttachments`
+(`Proof/CoreAttachments.lean`), which two of them cite.  This file imports the modules of that
+infrastructure and declares nothing.  A new citation there adds the import of its module here; the
+modules which the statements themselves need are imported there.
 -/

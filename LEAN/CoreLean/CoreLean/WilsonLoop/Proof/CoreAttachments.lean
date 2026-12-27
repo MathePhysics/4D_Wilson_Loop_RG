@@ -8,9 +8,13 @@ public import CoreLean.WilsonLoop.Proof.RGInductionImports
 `CoreLean.WilsonLoop.coreAttachments` cites proved results on the terms of the densities, the
 `𝐑`-operation, the components and the chain of configurations (Core,
 `Continuum Limit Drafts/BALABAN_CORE.tex`), for which the step of the proof that uses them is not
-stated yet.  The one remaining statement of the RG induction,
-`CoreLean.WilsonLoop.exists_isWLConstruction_stoppingTermEstimates_of_window`
-(`Proof/RGInduction.lean`), cites this theorem, so that the dependency graph shows them below it.
+stated yet.  Two of the three statements from which
+`CoreLean.WilsonLoop.exists_isWLConstruction_stoppingTermEstimates_of_window` is proved cite this
+theorem, so that the dependency graph shows them below these: the existence of the construction
+with its densities, `CoreLean.WilsonLoop.exists_isWLConstruction_hasDensities_of_window`
+(`Proof/RGExistence.lean`), and the estimates at the stopping step,
+`CoreLean.WilsonLoop.exists_eventually_hasStoppingTermEstimates_of_hasDensities`
+(`Proof/RGInduction.lean`).
 
 A result leaves the list when a cited result or a stated step uses it.  The theorem itself says
 nothing.
@@ -39,11 +43,9 @@ theorem coreAttachments : True := by
   have _ := @ParameterConstants.TubeSetting.complexIntegral_numeratorDensity
   have _ := @CoreTerm.StepTermHyp.complexIntegral_mulIntegrand_eq_sum
   -- def:construction characterised by its defining identities (`RGConstruction.IsWLConstruction`):
-  -- the construction of this statement exists (`exists_isWLConstruction_of_window`, to be
-  -- exhibited through `FlowData.isWLConstruction_rgConstructionOfSteps`), and the proofs of its
-  -- estimates use the identities: the coupling flow, the flow from the bare coupling, the recovery.
-  have _ := @exists_isWLConstruction_of_window
-  have _ := @exists_isWLConstruction
+  -- the construction is to be exhibited through `FlowData.isWLConstruction_rgConstructionOfSteps`,
+  -- and the proofs of the estimates use the identities: the coupling flow, the flow from the bare
+  -- coupling, the recovery.
   have _ := @FlowData.isWLConstruction_rgConstructionOfSteps
   have _ := @RGConstruction.IsWLConstruction.couplingFlow
   have _ := @RGConstruction.IsWLConstruction.exists_eq_rgConstruction

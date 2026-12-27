@@ -48,7 +48,11 @@ whose number is `W_K(𝒞)` (`WLConstruction.stoppingValue`, [WL] `eq:two-integr
   the run are the Core's: the new term of a step takes its action, its fluctuation variable and its
   pending data at the base point (`CoreTerm.stepTerm`), where Core `lem:step-term` adds the outer
   variable and the boundary field.  Until this is repaired, the estimates may fail for the present
-  definitions.
+  definitions.  The statement which asserts them
+  (`exists_eventually_hasStoppingTermEstimates_of_hasDensities`, `Proof/RGInduction.lean`) is for
+  the constructions whose densities are those of the Core
+  (`ZeroCouplingSetting.WLConstruction.HasDensities`), at constants with the conditions of [WL]
+  (`WLConstantConditions`) beyond a threshold (`WLThresholds`).
 * **The torus.**  The estimates are stated for `m_T + q ≥ 1`, the condition of
   `RGConstruction.HasStoppingEstimates`, under which the torus of the theorem admits the steps up to
   `K'` ([WL] `lem:infinite-volume`, `ParameterConstants.admits_levelTubeSetting`) and the run data

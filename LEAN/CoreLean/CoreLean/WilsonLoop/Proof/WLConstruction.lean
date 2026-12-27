@@ -50,8 +50,13 @@ properties.  The predicate is stated relative to
 * `ZeroCouplingSetting.WLConstruction`: a construction of [WL] at a setting, bundled with the data
   of the predicate (the constants `PC`, `β^c`, the run data `𝔇`) and the bound `γ_♯` of its level
   threshold.
-* `ZeroCouplingSetting.ExistsWLConstruction`: with the constants fixed before `γ`, there is a
-  construction of [WL] with a given property at every small `γ > 0`.
+* `ZeroCouplingSetting.WLConstruction.HasConstants`: a construction has given constants at `γ`.
+* `ZeroCouplingSetting.WLConstructionsAt`: with given constants before `γ` and a given bound
+  `γ_♯`, there is a construction of [WL] with a given property at every small `γ > 0`.
+* `ZeroCouplingSetting.ExistsWLConstruction`: with one choice of the constants before `γ`, there
+  is a construction of [WL] with a given property at every small `γ > 0`.
+* `ZeroCouplingSetting.ExistsWLConstructionBelow`: the same for every bound `γ_♯` below a bound,
+  with a condition on the constants.
 
 ## Main statements
 
@@ -76,10 +81,12 @@ properties.  The predicate is stated relative to
 * `RGConstruction.IsWLConstruction.layerCondition`: the construction forces the layer condition
   `L³ (R₂ + 1) M₁ ≤ M` on the setting `P`, so its settings are those of
   `ZeroCouplingSetting.wlRegime`.
-* `exists_isWLConstruction_of_window`, `exists_isWLConstruction`: the construction of [WL] exists
-  at the settings of `ZeroCouplingSetting.wlRegime`, for every constant of the one-loop window, and
-  with the constant of the window of the setting (the first is open; the second follows from it and
-  `exists_abs_sum_zeroCouplingCoeff_sub_le`).
+* `ZeroCouplingSetting.ExistsWLConstructionBelow.and_of_forall`: a property of every construction
+  with given constants and a small bound `γ_♯` holds for the constructions which exist for every
+  small bound.
+
+The existence of the construction (`exists_isWLConstruction_of_window`, `exists_isWLConstruction`)
+is in `Proof/RGExistence.lean`.
 
 The run data of the tubes (`ParameterConstants.RunFamily`) and the conditions on them
 (`ParameterConstants.RunFamily.IsWLRun`, `ParameterConstants.RunFamily.HasTermBounds`) are in
@@ -324,8 +331,10 @@ solution, not its uniqueness; `invSq_zero_mem_flowSolutions`); the coefficients 
 gauge freedom which the step factors do not see (`Proof/RecoveredStepFactor.lean`); the values of
 the data outside the targets, the steps `k ≤ K`, the characters and the loops of the chain, which
 nothing reads.  What is weaker than [WL], each a debt: `β^c` is pinned only by `IsCollectedCoeff`,
-which `β^c ≡ 0` satisfies, and the run data only as far as `IsRunData`, `IsWLRun` and
-`HasTermBounds` go (see the module docstring). -/
+which `β^c ≡ 0` satisfies (with the property `ZeroCouplingSetting.WLConstruction.HasDensities` of
+`Proof/RunDensities.lean`, `β^c` is a coefficient of second families of the steps of the run), and
+the run data only as far as `IsRunData`, `IsWLRun` and `HasTermBounds` go (see the module
+docstring). -/
 structure IsWLConstruction (PC : ParameterConstants L) (T : TermConstants)
     (P : ZeroCouplingSetting G L) (βc : ℕ → ℝ → ℕ → (ℕ → ℝ) → ℝ) (𝔇 : PC.RunFamily G) : Prop where
   /-- The constants of Theorem 1.5 are those of the construction, with a bound `γ_♯` on the
@@ -716,6 +725,84 @@ theorem eq_rgConstruction : w.rg = (w.PC.toParameters w.γsharp).rgConstruction 
 
 end WLConstruction
 
+/-! ### The constants of a construction -/
+
+/-- **A construction of [WL] has the constants `C` at `γ` and the numbers `M_c`, `O`, `Hc`**: the
+data which [WL] fixes before `γ` (`app:constants`, stages 0 to 6 and the numbers of the Core),
+read off a construction: its constants are `C` at the coupling `γ`
+(`PreCouplingConstants.toParameterConstants`), and its run data have the block size
+`M_c = L^{eMc}`, the numbers `O` of `lem:old-tests` and the numbers `Hc` of Core
+`prop:history-regular`(ii).  The statements about every construction of [WL] with given constants
+take this as their hypothesis. -/
+structure WLConstruction.HasConstants {P : ZeroCouplingSetting G L} {T : TermConstants}
+    (w : P.WLConstruction T) (C : PreCouplingConstants L) (eMc : ℕ) (O : OldTestsConstants)
+    (Hc : HistoryPlaquetteConstants) (γ : ℝ) : Prop where
+  /-- The constants of the construction are `C` at the coupling `γ`. -/
+  exists_PC_eq : ∃ hγ : C.IsSmallCoupling γ, w.PC = C.toParameterConstants γ hγ
+  /-- The block size `M_c = L^{eMc}` of the run data. -/
+  eMc_eq : w.eMc = eMc
+  /-- The numbers of `lem:old-tests` of the run data. -/
+  O_eq : w.O = O
+  /-- The numbers of Core `prop:history-regular`(ii) of the run data. -/
+  Hc_eq : w.Hc = Hc
+
+/-- The constants before `γ` of a construction with the constants `C` at `γ` are `C`. -/
+theorem WLConstruction.HasConstants.toPreCouplingConstants_eq {P : ZeroCouplingSetting G L}
+    {T : TermConstants} {w : P.WLConstruction T} {C : PreCouplingConstants L} {eMc : ℕ}
+    {O : OldTestsConstants} {Hc : HistoryPlaquetteConstants} {γ : ℝ}
+    (h : w.HasConstants C eMc O Hc γ) : w.PC.toPreCouplingConstants = C := by
+  obtain ⟨hγ, hw⟩ := h.exists_PC_eq
+  rw [hw]
+  rfl
+
+/-- **Constructions of [WL] at the setting `P` for all small `γ > 0`, with given constants before
+`γ` and a given bound `γ_♯`**: for every small `γ > 0` the coupling conditions hold, and there is a
+construction of [WL] at `P` (`ZeroCouplingSetting.WLConstruction`: coefficients `β^c` of the second
+family, run data `𝔇` of the tubes and an RG construction of [WL] with these data,
+`RGConstruction.IsWLConstruction`) with the constants `C` at `γ`, run data with the numbers `M_c`
+and `O` and the hypotheses of `prop:history-regular`(ii) with `Hc`
+(`WLConstruction.HasConstants`), the bound `γ_♯` on the coupling of the stopping scale, and the
+property `Q`.  The property sees the whole construction, so that it can speak of the densities of
+its run, not only of the RG construction.  The order is that of [WL] `app:constants`: `γ` comes
+after everything else. -/
+def WLConstructionsAt (P : ZeroCouplingSetting G L) (T : TermConstants)
+    (C : PreCouplingConstants L) (eMc : ℕ) (O : OldTestsConstants)
+    (Hc : HistoryPlaquetteConstants) (γs : StoppingCouplingBound)
+    (Q : P.WLConstruction T → Prop) : Prop :=
+  ∀ᶠ γ in 𝓝[>] (0 : ℝ), ∃ w : P.WLConstruction T,
+    w.HasConstants C eMc O Hc γ ∧ w.γsharp = γs ∧ Q w
+
+namespace WLConstructionsAt
+
+variable {P : ZeroCouplingSetting G L} {T : TermConstants} {C : PreCouplingConstants L}
+  {eMc : ℕ} {O : OldTestsConstants} {Hc : HistoryPlaquetteConstants} {γs : StoppingCouplingBound}
+  {Q Q' : P.WLConstruction T → Prop}
+
+/-- **A property of every construction with the given constants and bound, for all small `γ`,
+holds for the constructions which exist for all small `γ`**, together with theirs. -/
+theorem and_of_eventually (h : P.WLConstructionsAt T C eMc O Hc γs Q)
+    (hQ : ∀ᶠ γ in 𝓝[>] (0 : ℝ), ∀ w : P.WLConstruction T,
+      w.HasConstants C eMc O Hc γ → w.γsharp = γs → Q w → Q' w) :
+    P.WLConstructionsAt T C eMc O Hc γs fun w ↦ Q w ∧ Q' w := by
+  filter_upwards [h, hQ] with γ ⟨w, hw, hγs, hQw⟩ hQ'
+  exact ⟨w, hw, hγs, hQw, hQ' w hw hγs hQw⟩
+
+/-- A property of the constructions of [WL] at `P` which follows from `Q` for them. -/
+theorem mono (h : P.WLConstructionsAt T C eMc O Hc γs Q) (hQ : ∀ w, Q w → Q' w) :
+    P.WLConstructionsAt T C eMc O Hc γs Q' :=
+  (h.and_of_eventually (.of_forall fun _ w _ _ hQw ↦ hQ w hQw)).mp
+    (.of_forall fun _ ⟨w, hw, hγs, hQw⟩ ↦ ⟨w, hw, hγs, hQw.2⟩)
+
+/-- The construction at one `γ`. -/
+theorem exists_wlConstruction (h : P.WLConstructionsAt T C eMc O Hc γs Q) :
+    ∃ w : P.WLConstruction T, Q w :=
+  let ⟨_, w, _, _, hQ⟩ := h.exists
+  ⟨w, hQ⟩
+
+end WLConstructionsAt
+
+/-! ### The constructions for one choice of the constants -/
+
 /-- **Constructions of [WL] at the setting `P` for all small `γ > 0`, with one choice of the
 constants before `γ`.** Given the constants `T` of the terms and the window constant `C_W`,
 choose a single `C` with this `C_W` satisfying `ConstructionExponents.IsStageZero`, a block size
@@ -749,10 +836,7 @@ def ExistsWLConstruction (P : ZeroCouplingSetting G L) (T : TermConstants) (CW :
     (Q : P.WLConstruction T → Prop) : Prop :=
   ∃ (C : PreCouplingConstants L) (eMc : ℕ) (O : OldTestsConstants)
     (Hc : HistoryPlaquetteConstants) (γs : StoppingCouplingBound),
-    C.CW = CW ∧ C.toConstructionExponents.IsStageZero ∧
-    ∀ᶠ γ in 𝓝[>] 0, ∃ hγ : C.IsSmallCoupling γ, ∃ w : P.WLConstruction T,
-      w.PC = C.toParameterConstants γ hγ ∧ w.eMc = eMc ∧ w.O = O ∧ w.Hc = Hc ∧ w.γsharp = γs ∧
-        Q w
+    C.CW = CW ∧ C.toConstructionExponents.IsStageZero ∧ P.WLConstructionsAt T C eMc O Hc γs Q
 
 namespace ExistsWLConstruction
 
@@ -761,184 +845,87 @@ variable {P : ZeroCouplingSetting G L} {T : TermConstants} {CW : ℝ}
 
 /-- A property of the constructions of [WL] at `P` which follows from `Q` for them. -/
 theorem mono (h : P.ExistsWLConstruction T CW Q) (hQ : ∀ w, Q w → Q' w) :
-    P.ExistsWLConstruction T CW Q' := by
-  obtain ⟨C, eMc, O, Hc, γs, hCW, hstage, hC⟩ := h
-  refine ⟨C, eMc, O, Hc, γs, hCW, hstage, ?_⟩
-  filter_upwards [hC] with γ ⟨hγ, w, hw, hM, hO, hHc, hγs, hQw⟩
-  exact ⟨hγ, w, hw, hM, hO, hHc, hγs, hQ w hQw⟩
+    P.ExistsWLConstruction T CW Q' :=
+  let ⟨C, eMc, O, Hc, γs, hCW, hstage, hC⟩ := h
+  ⟨C, eMc, O, Hc, γs, hCW, hstage, hC.mono hQ⟩
 
 /-- The construction at one `γ`, forgetting the window constant and stage 0 bounds. -/
 theorem exists_wlConstruction (h : P.ExistsWLConstruction T CW Q) :
     ∃ w : P.WLConstruction T, Q w :=
   let ⟨_, _, _, _, _, _, _, hC⟩ := h
-  let ⟨_, _, w, _, _, _, _, _, hQ⟩ := hC.exists
-  ⟨w, hQ⟩
+  hC.exists_wlConstruction
 
 end ExistsWLConstruction
 
+/-- **Constructions of [WL] at the setting `P` for all small `γ > 0` and every small bound `γ_♯`,
+with one choice of the constants before `γ`, which satisfy `Φ`**: as `ExistsWLConstruction`, with
+a condition `Φ` on the constants `C`, `M_c`, `O`, `Hc` which are chosen, and with a bound `γ_♯⁰`
+in the place of `γ_♯`, such that for *every* bound `γ_♯ ≤ γ_♯⁰` on the coupling of the stopping
+scale and every small `γ > 0` there is a construction of [WL] at `P` with the constants `C` at
+`γ`, the numbers `M_c`, `O`, `Hc`, the bound `γ_♯` and the property `Q`.
+
+[WL] takes for `γ_♯(c)` the least of the requirements on the representations in the proof of
+`thm:main` (`sec:cauchy-proof`), which are upper bounds on the coupling `γ_q` of the stopping
+scale; the level threshold `q_♯` of `eq:level-threshold` is formed with it, and a smaller bound
+gives a larger threshold (`ConstructionConstants.antitone_qsharp_toParameters`), so fewer levels at
+which the step factors are to be the recovered ones
+(`RGConstruction.IsWLConstruction.hasRunRecoveredStepFactorsAt`).  The construction exists for
+every bound below the one which its own requirements give, and the estimates of [WL] hold for
+every bound below theirs; this form lets the two be stated apart and combined
+(`ExistsWLConstructionBelow.and_of_forall`).  The condition `Φ` holds what the existence provides
+of the constants and the estimates assume ([WL] `app:conditions`): it is asserted of the constants
+before the bound `γ_♯` and `γ`. -/
+def ExistsWLConstructionBelow (P : ZeroCouplingSetting G L) (T : TermConstants) (CW : ℝ)
+    (Φ : PreCouplingConstants L → ℕ → OldTestsConstants → HistoryPlaquetteConstants → Prop)
+    (Q : P.WLConstruction T → Prop) : Prop :=
+  ∃ (C : PreCouplingConstants L) (eMc : ℕ) (O : OldTestsConstants)
+    (Hc : HistoryPlaquetteConstants) (γs₀ : StoppingCouplingBound),
+    C.CW = CW ∧ C.toConstructionExponents.IsStageZero ∧ Φ C eMc O Hc ∧
+    ∀ γs ≤ γs₀, P.WLConstructionsAt T C eMc O Hc γs Q
+
+namespace ExistsWLConstructionBelow
+
+variable {P : ZeroCouplingSetting G L} {T : TermConstants} {CW : ℝ}
+  {Φ : PreCouplingConstants L → ℕ → OldTestsConstants → HistoryPlaquetteConstants → Prop}
+  {Q Q' : P.WLConstruction T → Prop}
+
+/-- **A property of every construction with given constants and a small bound `γ_♯` holds for the
+constructions which exist for every small bound.**  If, for all constants `C` with the stage 0
+inequalities and all numbers `M_c`, `O`, `Hc` which satisfy `Φ`, there is a bound `γ_♯¹` such
+that for all small `γ` every construction of [WL] at `P` with these constants at `γ`, a bound
+`γ_♯ ≤ γ_♯¹` and the property `Q` has the property `Q'`, then the constructions with `Q` for every
+small bound have `Q` and `Q'` for every small bound: below the least of the two bounds.  This is
+how the existence of the construction and the estimates of [WL] for every construction combine
+([WL] `app:constants`: `γ_♯` is chosen after the constants and before `γ`). -/
+theorem and_of_forall (h : P.ExistsWLConstructionBelow T CW Φ Q)
+    (hQ : ∀ C : PreCouplingConstants L, C.toConstructionExponents.IsStageZero →
+      ∀ (eMc : ℕ) (O : OldTestsConstants) (Hc : HistoryPlaquetteConstants), Φ C eMc O Hc →
+      ∃ γs₁ : StoppingCouplingBound, ∀ᶠ γ in 𝓝[>] (0 : ℝ), ∀ w : P.WLConstruction T,
+        w.HasConstants C eMc O Hc γ → w.γsharp ≤ γs₁ → Q w → Q' w) :
+    P.ExistsWLConstructionBelow T CW Φ fun w ↦ Q w ∧ Q' w := by
+  obtain ⟨C, eMc, O, Hc, γs₀, hCW, hstage, hΦ, hC⟩ := h
+  obtain ⟨γs₁, hγs₁⟩ := hQ C hstage eMc O Hc hΦ
+  refine ⟨C, eMc, O, Hc, γs₀ ⊓ γs₁, hCW, hstage, hΦ, fun γs hγs ↦ ?_⟩
+  refine (hC γs (hγs.trans inf_le_left)).and_of_eventually ?_
+  filter_upwards [hγs₁] with γ h₁ w hw hwγs hQw
+  exact h₁ w hw (hwγs.trans_le (hγs.trans inf_le_right)) hQw
+
+/-- A property of the constructions of [WL] at `P` which follows from `Q` for them. -/
+theorem mono (h : P.ExistsWLConstructionBelow T CW Φ Q) (hQ : ∀ w, Q w → Q' w) :
+    P.ExistsWLConstructionBelow T CW Φ Q' :=
+  let ⟨C, eMc, O, Hc, γs₀, hCW, hstage, hΦ, hC⟩ := h
+  ⟨C, eMc, O, Hc, γs₀, hCW, hstage, hΦ, fun γs hγs ↦ (hC γs hγs).mono hQ⟩
+
+/-- The constructions for every small bound `γ_♯` give those of `ExistsWLConstruction`, with the
+largest of these bounds. -/
+theorem existsWLConstruction (h : P.ExistsWLConstructionBelow T CW Φ Q) :
+    P.ExistsWLConstruction T CW Q :=
+  let ⟨C, eMc, O, Hc, γs₀, hCW, hstage, _, hC⟩ := h
+  ⟨C, eMc, O, Hc, γs₀, hCW, hstage, hC γs₀ le_rfl⟩
+
+end ExistsWLConstructionBelow
+
 end ZeroCouplingSetting
-
-/-! ### The existence of the construction -/
-
-/-- **The construction of [WL] exists, for every constant of the one-loop window**
-(`def:construction`): for a simple group, every `Λ_* ≥ 2` and every odd `L ≥ L₀(Λ_*)`, at the
-settings `P` of the construction (`ZeroCouplingSetting.wlRegime`: the numbers of `thm:minimiser` of
-`P` beyond thresholds and the block size large after them, [WL] Appendix A) and for every
-`C_W ≥ 0` with which the coefficients at zero coupling of `P` have the one-loop window
-(`thm:one-loop-window`), there is one choice of `C` with this `C_W` and the stage 0 inequalities,
-of `M_c`, `O` and the numbers `Hc` of Core `prop:history-regular`(ii), and of a bound `γ_♯`, for
-all small `γ` ([WL] `app:constants`, stages 0, 3 and 6).
-The constants `T` of the terms are fixed before `C_W` at stage 4. For every small `γ` there are
-coefficients `β^c` of the second family, run data `𝔇` of the tubes and an RG construction of [WL]
-with these data (`RGConstruction.IsWLConstruction`,
-`ZeroCouplingSetting.ExistsWLConstruction` with no further property).
-
-It is implied by the RG leaf `exists_isWLConstruction_stoppingTermEstimates_of_window`, which
-asserts the same construction with its estimates; it is kept as the first half of that statement,
-the existence, whose proof is separate from that of the estimates (the leaf cannot yet be split into
-the two, see `Proof/Construction.lean`, "Why there is one remaining statement and not two").
-
-The settings are those of `wlRegime`, not of `ZeroCouplingSetting.regime`: the construction forces
-the layer condition `L³ (R₂ + 1) M₁ ≤ M` on `P` (`RGConstruction.IsWLConstruction.layerCondition`),
-which fails at some setting of every set of `regime`
-(`ZeroCouplingSetting.frequently_not_layerCondition_regime`).  The proof is to exhibit the
-construction as `FlowData.isWLConstruction_rgConstructionOfSteps`: a `FlowData` whose coefficients
-are `β_{k+1} + β^c_{k+1}` ([WL] `prop:coefficients` for them: continuity on the histories and
-`|β_{k+1} + β^c_{k+1} - b_{k+1}| ≤ δ'`), run data of the construction
-(`PreCouplingConstants.eventually_exists_isWLRun`, for every small `γ` and the constants chosen
-before it by `ZeroCouplingSetting.eventually_exists_fitsStepConstants`, which have to satisfy
-`0 < p₀` and `Mmin b ≤ L ^ m` as well; their numbers `M_c` and `Q.O` on all the tube settings,
-chosen before `γ`, are those of `ExistsWLConstruction`, with the rate of `Q.O` at most the rate `δ₂`
-of `thm:background-field`, which is chosen after the numbers of `thm:minimiser` of `P`
-(`ZeroCouplingSetting.exists_eventually_of_orbitRegime_exists_mem`); the numbers `Hc`
-of `prop:history-regular`(ii) are chosen after them, `P` being in `wlRegime` and `M_c` large, and
-the run data have the hypotheses of the part (ii) for small `γ`,
-`PreCouplingConstants.eventually_hasPlaquetteHistories`), and step coefficients with which the
-ratios of the words of the runs factorise ([WL] `thm:flat-part`, `prop:r-flat-part`,
-`lem:coefficients`). -/
-theorem exists_isWLConstruction_of_window (G : GaugeGroup N) [CompactSpace G.carrier]
-    [ConnectedSpace G.carrier] (hsimple : G.IsSimple) (Λstar : ℝ) (L : ℕ) [NeZero L]
-    (hΛ : 2 ≤ Λstar) (hOdd : Odd L) (hL : blockingThreshold Λstar ≤ L) :
-    haveI := hsimple.neZero
-    ∀ᶠ P in ZeroCouplingSetting.wlRegime G L, ∃ T : TermConstants, ∀ CW : ℝ, 0 ≤ CW →
-      (∀ m n : ℕ, m < n → |∑ j ∈ Finset.Ico m n, zeroCouplingCoeff P j -
-        2 * G.oneLoopCoefficient * Real.log L * ((n : ℝ) - m)| ≤ CW) →
-      P.ExistsWLConstruction T CW fun _ ↦ True := by
-  -- The construction is to be exhibited in this form, with the run data of the construction.
-  have _ := @FlowData.isWLConstruction_rgConstructionOfSteps
-  have := hsimple.neZero
-  have hL₂₈ : 28 ≤ L := by
-    have h := (two_pow_le_blockingThreshold Λstar).trans hL
-    exact_mod_cast (show (28 : ℝ) ≤ L by linarith)
-  -- The rate `δ₂` of `thm:background-field` and a threshold `e₀` of the block size `M_c` are
-  -- chosen after the numbers of `thm:minimiser` of `P`, as functions of them: beyond `e₀`, the
-  -- numbers `Hc` of `prop:history-regular`(ii) exist for the numbers `Q` of a step whose rate is at
-  -- most `δ₂` (`PreCouplingConstants.eventually_hasPlaquetteHistories`).
-  obtain ⟨δe, hδe, hHc⟩ := ZeroCouplingSetting.exists_eventually_of_orbitRegime_exists_mem
-    (s := Set.Ioi (0 : ℝ) ×ˢ Set.univ) (Q := fun r hr K (δe : ℝ × ℕ) ↦ ∀ eMc ≥ δe.2,
-      ∃ aCirc : ℝ, 0 < aCirc ∧ ∀ Q, K.IsStepConstants hr G.lieInput_of_compactSpace eMc Q →
-        Q.O.δ₂ ≤ δe.1 → ∃ Hc : HistoryPlaquetteConstants, Hc.aCirc = aCirc ∧
-          ∀ C : PreCouplingConstants L, C.FitsStepConstants eMc Q →
-            ∀ M₀ aStar : ℝ, 0 < aStar → aStar ≤ aCirc →
-              C.EventuallyForallTubeSettings fun _ S ↦ ∀ 𝔇 : RunData S.cubeSystem G,
-                S.IsRunData 𝔇 → 𝔇.HasPreCouplingNumbers K eMc Q.O →
-                  𝔇.c.HasOperationNumbers M₀ aStar → S.HasPlaquetteHistories 𝔇 Hc)
-    ⟨(1, 0), Set.mk_mem_prod (Set.mem_Ioi.2 one_pos) trivial⟩ fun _ hr ↦
-      (PreCouplingConstants.eventually_hasPlaquetteHistories hr G.lieInput_of_compactSpace
-        hL₂₈).mono fun _ ⟨δ, hδ, hK⟩ ↦
-          let ⟨e, he⟩ := Filter.eventually_atTop.1 hK
-          ⟨(δ, e), Set.mk_mem_prod hδ trivial, he⟩
-  have _ := hHc
-  -- The constants are chosen before `γ`, with `M_c ≥ e₀` and the numbers `Q` of a step below the
-  -- rate `δ₂`, and the run data exist for every small `γ`.
-  have _ := fun (f : (Σ r, MinimiserConstants G r L) → ℕ) f₂ f₃ ↦
-    ZeroCouplingSetting.eventually_exists_fitsStepConstants G hsimple L (fun σ ↦ max (f σ) (δe σ).2)
-      (fun σ ↦ (δe σ).1) (fun σ ↦ (hδe σ).1) f₂ f₃
-  have _ := @PreCouplingConstants.eventually_exists_toParameterConstants
-  -- The numbers of the box, those of `prop:history-regular` and the thresholds of the densities of
-  -- the boxes exist beyond one function of the numbers of `thm:minimiser` of `P`, and the block
-  -- size `M_c` of the first of these results is chosen beyond it.
-  have _ := ZeroCouplingSetting.exists_eventually_runConstants G L
-  have _ := @PreCouplingConstants.eventually_exists_isWLRun
-  -- The numbers `Hc` of `prop:history-regular`(ii) are chosen after `M_c` and `O`, before `γ`, for
-  -- `P.K` in the orbit regime and `M_c` large, and the run data have the hypotheses of the part
-  -- (ii) with them for small `γ` (`WLConstruction.hasPlaquetteHistories`), from the choice of `δ₂`.
-  -- At the pinned smallness `s = c₉ M^{-10}` of the run data of the construction, the box measures
-  -- are Borel: the clause `isBoxWeightMeasurable` of the hypotheses of `lem:r-integrals`
-  -- (`TubeSetting.HasRIntegralsSteps`, ledger #675).
-  have _ := @RunData.HasCoreNumbers.isBoxWeightMeasurable
-  -- The clause `𝒩^r_X ≠ 0` of the same hypotheses is `prop:box-denominator`, here with the density
-  -- `eq:box-density` of the laws of the boxes, for the constants of the construction (ledger #818).
-  have _ := @exists_box_density
-  have _ := @ZeroCouplingSetting.exists_eventually_of_orbitRegime
-  -- The condition `E^c_0 γ^{κ₀ - 4} ≤ E₀` of the constants of the terms holds for small `γ`.
-  have _ := @TermConstants.eventually_Ec_le_E₀
-  -- The coefficients are continuous on the histories (`IsWLConstruction`; `prop:coefficients`(ii),
-  -- Core `prop:coupling-continuity` and `thm:small-field-step`(v)): the activities of a step are
-  -- continuous in the parameter of its data, by `lem:activity-parameters`(ii), at the background
-  -- and at the quadruples of the case (b), and with a mean.
-  have _ := @IsActivitySetting.tendstoUniformlyOn_restrictParamTerm.{0, 0, 0, 0}
-  have _ := @IsActivitySetting.continuousAt_activity_restrictParamTerm.{0, 0, 0, 0}
-  have _ := @IsActivitySetting.continuousAt_activity_activityRestrict_restrictParamTerm.{0, 0, 0, 0}
-  have _ := @IsActivitySetting.continuousAt_activity_paramTerm.{0, 0, 0, 0, 0, 0, 0, 0, 0}
-  -- The terms with any factor of the cut-offs are, too, by the last statement of
-  -- `lem:activity-term`.
-  have _ := @IsActivitySetting.tendstoUniformlyOn_factorParamTerm.{0, 0, 0, 0, 0, 0, 0, 0, 0}
-  -- The first summand of `FlowData.continuousOn_β` in [WL] `prop:coefficients`(ii) is defined
-  -- by `eq:beta-definition`, with `eq:beta-split` as its decomposition. Stage 0 gives `1/2 < p₀`.
-  filter_upwards [(ZeroCouplingSetting.eventually_continuousOn_historyStepBeta hsimple).filter_mono
-    (ZeroCouplingSetting.wlRegime_le_regime G L)] with P hβ
-  have _ := fun (C : PreCouplingConstants L) (hC : C.toConstructionExponents.IsStageZero) ↦
-    hβ C (lt_trans (by norm_num : (1 : ℝ) / 2 < 37 / 2) hC.thirtySeven_div_two_lt_p₀)
-  -- The densities `ϱ^h_n` of the histories are densities (Core `thm:inductive`, [WL]
-  -- `thm:densities`), from the step (`thm:step-density`) and the `𝐑`-operation
-  -- (`thm:r-operation`), both propositions on the constants of the construction, still to be
-  -- proved for the Core's step (ledger #920), for run data in the setting of the
-  -- construction and coefficients `β_{j+1}(h)` which are coefficients of the first families of the
-  -- steps ([WL] `prop:coefficients`); the second coefficients are read off the second families.
-  have _ := @ParameterConstants.TubeSetting.isDensity_historyDensity
-  have _ := @ParameterConstants.TubeSetting.IsRunData.isConstructionSetting
-  have _ := @ParameterConstants.RunFamily.HasTermBounds.isConstructionConstants
-  have _ := @ZeroCouplingSetting.exists_hasFirstFamilyCoefficients_historyStepBeta
-  have _ := @ParameterConstants.TubeSetting.HasFirstFamilyCoefficients.mono
-  -- [WL] `eq:beta-definition` along the covers of a torus: a coefficient of the families of every
-  -- cover is their limit and is unique; for the first family, the limit of the coefficients of the
-  -- step functionals.  Bounds on every cover pass to it: with the families of the second family
-  -- of the steps, the bound `|β^c_{k+1}| ≤ C₉ C_δ E^c_{k+1}` of `IsCollectedCoeff.abs_le`.
-  have _ := @ParameterConstants.TubeSetting.tendsto_familyCoeff_cover
-  have _ := @ParameterConstants.TubeSetting.eq_of_isRefCoeff_cover
-  have _ := @ParameterConstants.TubeSetting.abs_le_of_isRefCoeff_cover_of_isPolarisationConstants
-  have _ := @ParameterConstants.TubeSetting.HasFirstFamilyCoefficients.eq_of_cover
-  -- The coefficients of families of the covers given by regular terms which agree on the small
-  -- domains converge, and the limit is a coefficient of every cover (Core
-  -- `cor:infinite-volume-coefficient`, [WL] `lem:infinite-volume`(iii); in the regime, with no
-  -- condition on the block size); the totals of both families of a step are real up to constants,
-  -- as it asks.
-  have _ := @ZeroCouplingSetting.eventually_exists_familyCoeff_isRefCoeff_cover
-  have _ := @Density.IsStepFamilies.exists_familyTotal_second_eq
-  sorry
-
-/-- **The construction of [WL] exists** (`def:construction`): for a simple group, every
-`Λ_* ≥ 2` and every odd `L ≥ L₀(Λ_*)`, at every setting `P` of the construction
-(`ZeroCouplingSetting.wlRegime`) there are constants `T` of the terms and `PC` of the
-construction, coefficients `β^c` of the second family, run data `𝔇` of the tubes and an RG
-construction which is the construction of [WL] with these data.  The constant `C_W` of `PC` is
-one of the one-loop window of `P` (`IsWLConstruction.oneLoopWindow`), which exists in the regime
-([WL] `thm:one-loop-window`, `exists_abs_sum_zeroCouplingCoeff_sub_le`).  There are such settings
-(`ZeroCouplingSetting.wlRegime_neBot`). -/
-theorem exists_isWLConstruction (G : GaugeGroup N) [CompactSpace G.carrier]
-    [ConnectedSpace G.carrier] (hsimple : G.IsSimple) (Λstar : ℝ) (L : ℕ) [NeZero L]
-    (hΛ : 2 ≤ Λstar) (hOdd : Odd L) (hL : blockingThreshold Λstar ≤ L) :
-    haveI := hsimple.neZero
-    ∀ᶠ P in ZeroCouplingSetting.wlRegime G L,
-      ∃ (T : TermConstants) (PC : ParameterConstants L) (βc : ℕ → ℝ → ℕ → (ℕ → ℝ) → ℝ)
-        (𝔇 : PC.RunFamily G) (rg : RGConstruction G L), rg.IsWLConstruction PC T P βc 𝔇 := by
-  have := hsimple.neZero
-  filter_upwards [(exists_abs_sum_zeroCouplingCoeff_sub_le hsimple).filter_mono
-      (ZeroCouplingSetting.wlRegime_le_regime G L),
-    exists_isWLConstruction_of_window G hsimple Λstar L hΛ hOdd hL] with P ⟨CW, hCW, hwin⟩ ⟨T, h⟩
-  obtain ⟨w, -⟩ := (h CW hCW hwin).exists_wlConstruction
-  exact ⟨T, w.PC, w.βc, w.runFamily, w.rg, w.isWLConstruction⟩
 
 end WilsonLoop
 

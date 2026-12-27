@@ -1,15 +1,16 @@
 module
 
-public import CoreLean.WilsonLoop.Proof.CoreAttachments
+public import CoreLean.WilsonLoop.Proof.RGExistence
 public import CoreLean.WilsonLoop.Proof.StoppingTermEstimates
 public import CoreLean.WilsonLoop.Proof.TwoRunTerms
-public import CoreLean.WilsonLoop.Proof.WLConstruction
 
 /-!
 # The RG induction of [WL]: the construction with its labelled terms at the stopping step
 
-This file holds the part of [WL] §3.2–§11 which is not yet formalised, in the form in which the
-rest of the proof uses it:
+This file holds the estimates of [WL] §5–§11 which are not yet formalised, as two statements about
+every construction of [WL] with the densities of the Core, and proves from them and from the
+existence of such a construction (`Proof/RGExistence.lean`) the form in which the rest of the proof
+uses the part of [WL] §3.2–§11 which is not yet formalised:
 `CoreLean.WilsonLoop.exists_isWLConstruction_stoppingTermEstimates_of_window`, the existence of the
 construction of [WL] (`RGConstruction.IsWLConstruction`, `def:construction`) which has, at every
 torus size and level, the labelled terms of its run at the stopping step with the estimates of
@@ -30,26 +31,89 @@ bound of the term `ℓ₀`, [WL] `eq:trivial-term-from-below`
 `RGConstruction.HasTwoRunTermBounds.hasTwoRunBounds`, which proves `lem:old-component` and the
 physical quotient of the proof of `thm:cauchy` (`TwoRunTerms.toPhysicalQuotient`).
 
-## Implementation notes: what remains in the statement
+## The three statements which remain
 
-The statement is one theorem, not several, for the reason given in `Proof/Construction.lean` ("Why
-there is one remaining statement and not two"): the construction of [WL] is characterised by its
-defining identities (`RGConstruction.IsWLConstruction`), which do not yet determine the
-coefficients `β^c` of the second family nor all the numbers of the run data, and the terms of
-two runs are not tied to the densities, so that the results of [WL] about them can only be
-asserted together of one choice of these data.  The labelled terms at the stopping step are those
-of the run of the construction (`ZeroCouplingSetting.WLConstruction.stoppingTerms`); the objects of
-the form of the loop on `ℓ₀` (`TubeSetting.StoppingTermsData`) are still existential.  The
-statements of [WL] which remain inside it are, in the order of the target proof tree of
-`Proof/Construction.lean`:
+The statement is proved here from three, which are not yet proved:
+
+* `exists_isWLConstruction_hasDensities_of_window` (`Proof/RGExistence.lean`): the construction of
+  [WL] exists, with the densities of the Core
+  (`ZeroCouplingSetting.WLConstruction.HasDensities`), for every small bound `γ_♯`, with constants
+  which satisfy the conditions of [WL] `app:conditions` (`WLConstantConditions`) and are beyond
+  any given threshold (`WLThresholds`): the branch (β) below, with the Core's §12–§17 and the
+  recovery of the step factors of (F);
+* `exists_eventually_hasStoppingTermEstimates_of_hasDensities`: there is a threshold such that
+  every construction of [WL] with the densities of the Core, at constants with these conditions
+  beyond it, has the estimates of [WL] §8 at the stopping step: the branches (D), (F) and (U);
+* `exists_eventually_hasTwoRunTermBounds_of_hasDensities`: there is a threshold such that every
+  such construction has the bounds of [WL] §9–§11 on two runs: the branch (C).
+
+**Why the estimates can be stated of every construction.**  Of the construction, the estimates of
+[WL] §5–§11 use its defining identities (`RGConstruction.IsWLConstruction`: `def:construction`,
+`thm:coupling-flow`, `eq:recover-step`) and its densities: after §4 the coefficients `β^c` and
+the densities enter through `thm:densities` (the positivity and the mass of (i) in
+`sec:two-integrals`, proved for the run; the form (ii) throughout; the values of the regular sums
+(iii) in `prop:large-field-weight`), through `lem:infinite-volume`(i) (the coefficients are the
+same numbers on all tori and are coefficients of the families of each with the reference length
+of half its side: `thm:flat-part`), and through `eq:beta-definition` in the flow of
+`sec:cauchy-proof`.  `HasDensities` states `thm:densities`(ii) and `lem:infinite-volume`(i).  With
+them `β^c`, which `IsWLConstruction` alone leaves free (ledger #2114), is a coefficient of second
+families of the steps on every torus: this determines it up to the freedom of the second family of
+a step (`Density.IsStepFamilies.add_ofPolymer`) within the bounds of its class.  So the
+estimates are stated of every construction with the two properties at constants with the
+conditions of [WL], and no longer share an existential quantifier with the existence.
+
+**The order of the constants.**  [WL] fixes the constants in stages, each constant beyond the
+conditions of its stage, which are in terms of the earlier stages (`app:constants`): the
+estimates impose lower bounds, and the construction is made with constants beyond them.
+`ZeroCouplingSetting.ExistsWLConstruction` chooses the constants before `γ` existentially, and the
+bound `γ_♯` of [WL] `sec:cauchy-proof` is the least of the requirements of the estimates.  So each
+of the two statements of the estimates gives a threshold (`WLThresholds`: lower bounds of the rate
+`κ`, of the block size in terms of `κ`, and of `A₀`, `A₁`, `C^α_0` in terms of the stages 0 to 5,
+with an upper bound of `A₁ / A₀`), and is for all constants `T`, `C` (with the stage 0
+inequalities), `M_c`, `O`, `Hc` and `K` which satisfy the conditions of [WL] `app:conditions`
+which are explicit (`WLConstantConditions`) and are beyond the threshold: there is a bound `γ_♯¹`
+such that for every small `γ > 0`, every construction with these constants at `γ`, a bound
+`γ_♯ ≤ γ_♯¹` and the densities of the Core at `K` has the estimates.  The existence is for every
+threshold and every bound `γ_♯` below one, with constants which satisfy the conditions and are
+beyond the threshold (`ZeroCouplingSetting.ExistsWLConstructionBelow`); it is applied at the
+supremum of the two thresholds (`WLThresholds.admits_sup`), and
+`ZeroCouplingSetting.ExistsWLConstructionBelow.and_of_forall` combines the three.  The thresholds
+are chosen before the setting `P`, as functions of its log radius and its numbers of
+`thm:minimiser`: the block size is a number of `P`, so a threshold of the rate which could depend
+on it would not be met at a given `P`.
+
+**Where the two statements of the estimates assert more than [WL], each a debt.**  [WL] proves
+the estimates for constants chosen in the order and with the conditions of `app:constants` and
+`app:conditions`.  The statements assume the stage 0 inequalities
+(`ConstructionExponents.IsStageZero`), the conditions of `WLConstantConditions`, which holds those
+of the conditions that are explicit in the constants as Lean has them, and a threshold of their
+choice for the lower bounds by numbers not yet defined.  The conditions which are neither (on the
+values of the constants of the terms; they are listed in the docstring of
+`Proof/ConstantConditions.lean`) are not assumed, and the statements are for all constants
+without them.  And `HasDensities` does not yet state all of `thm:densities` (its module
+docstring): the values of the regular sums (iii), which `prop:large-field-weight` uses in the
+estimates at the stopping step, the independence of the regular terms of the torus
+(`thm:densities`(ii), `lem:infinite-volume`(ii)), which the matching of the two runs of §9–§11
+uses, and the parameters of the spaces.  These hold for the run of the construction if [WL] is
+right, so the proofs of the estimates have to derive them from the run, or the property is to be
+completed and they are to be proved with the existence.  The free numbers of the run data are as
+before (`RGConstruction.IsWLConstruction`).
+
+## The statements of [WL] which remain, by branch
+
+The labelled terms at the stopping step are those of the run of the construction
+(`ZeroCouplingSetting.WLConstruction.stoppingTerms`); the objects of the form of the loop on `ℓ₀`
+(`TubeSetting.StoppingTermsData`) are still existential, and the terms of two runs are not tied
+to the densities.  In the order of the target proof tree of `Proof/Construction.lean`:
 
 * (β) `thm:densities`, `prop:construction-admissible`, `lem:infinite-volume`,
   `prop:coefficients`: the coefficients `β^c` and the run data of the construction
-  (`exists_isWLConstruction_of_window`, through `FlowData.isWLConstruction_rgConstructionOfSteps`);
+  (`exists_isWLConstruction_hasDensities_of_window`, through
+  `FlowData.isWLConstruction_rgConstructionOfSteps`);
 * (D) `thm:inductive-step`, `cor:dressed-every-step`, with `eq:numerator-integral`;
 * (F) `lem:coefficients`, `def:step-factor`, `thm:flat-part`, `prop:r-flat-part`,
-  `cor:remainder-sum`: the step factors recovered from the run (`eq:recover-step`) and the bound
-  `B_E(𝒞)`;
+  `cor:remainder-sum`: the step factors recovered from the run (`eq:recover-step`, in the
+  existence) and the bound `B_E(𝒞)`;
 * (U) `thm:stopping-identity`, `eq:two-integrals`, `cor:background-stopping`, `lem:term-bound`,
   `prop:large-field-weight`, `eq:nonvanishing-quantities`: the value `W_K(𝒞)` of the identity of
   the run (proved under the hypothesis `HasRIntegralsSteps` of the run,
@@ -68,11 +132,13 @@ statements of [WL] which remain inside it are, in the order of the target proof 
   `RGConstruction.HasTwoRunTermBounds.hasTwoRunBounds`,
   `RGConstruction.HasTwoRunBounds.cutoffComparison`).
 
-Each becomes a separate theorem once the objects it speaks of are defined; the proof of the
-statement records the proved infrastructure built for them.
+Each becomes a separate theorem once the objects it speaks of are defined; the proofs of the three
+statements record the proved infrastructure built for them.
 -/
 
 @[expose] public section
+
+open scoped Topology
 
 namespace CoreLean
 
@@ -80,72 +146,59 @@ namespace WilsonLoop
 
 variable {N : ℕ}
 
-/-- **The construction of [WL] with its labelled terms at the stopping step and its two runs.**
-For a simple group, every `Λ_* ≥ 2` and every odd `L ≥ L₀(Λ_*)`, at the settings `P` of the
-construction (`ZeroCouplingSetting.wlRegime`) there are constants `T` of the terms
-(`TermConstants`, [WL] Appendix A, stage 4) such that for every `C_W ≥ 0` of the one-loop window of
-the coefficients at zero coupling of `P` one can fix `C` with this `C_W` and the stage 0
-inequalities ([WL] `app:constants`, stages 0 and 6). For every small `γ > 0` there are
-coefficients `β^c`, run data `𝔇` and an RG construction of [WL] with these data
-(`RGConstruction.IsWLConstruction`, `ZeroCouplingSetting.ExistsWLConstruction`) and the estimates
-below. Its existence alone is `exists_isWLConstruction_of_window`.  This is the statement
-`exists_isWLConstruction_stoppingEstimates_of_window` with, in the place of the estimates at the
-stopping step (`RGConstruction.HasStoppingEstimates`), the estimates with the labelled terms
-of the density `ϱ_{K'}` of the run of the construction, in the form of the source
-(`ZeroCouplingSetting.WLConstruction.HasStoppingTermEstimates`): at every torus size and level with
-`m_T + q ≥ 1`, for every ensemble `𝒞` at a level `q ≥ q_♯(c_𝒞, ḡ)` with admissible loops and every
-`K > j_q`, the renormalised expectation `W_K(𝒞)` is the number `∫ N_{K'} / (Z_K ∏ᵢ κ)` of the run
-of the target on the torus of the theorem ([WL] `eq:two-integrals`), which is the convex
-combination `∑_ℓ w_ℓ ⟨Ŵ_ℓ⟩_ℓ` of the expectations of the normalised dressed loops on the labelled
-terms of the run (`ZeroCouplingSetting.WLConstruction.stoppingTerms`, [WL]
-`thm:stopping-identity`), with the bounds of `lem:term-bound` and
-`prop:large-field-weight` and, for loops of small diameter, the bound of the leading words on `ℓ₀`
-(the proof of `prop:nonvanishing`), and the quantities `B_E(𝒞)`, `I_*(𝒞)`, `δ̄_LF` have the bounds
-of `eq:nonvanishing-quantities`; and, in the place of the bounds on two runs
-(`RGConstruction.HasTwoRunBounds`), the matched labelled terms of the two runs `W_K(𝒞)`,
-`W_{K+1}(𝒞)` for `K` large with the bounds of [WL] §9–§11 by the sequence `a_K` of
-`eq:cauchy-sequence` (`RGConstruction.HasTwoRunTermBounds`).
+/-- **A construction of [WL] with the densities of the Core has the estimates at the stopping
+step** ([WL] §5–§8: `thm:inductive-step`, `cor:dressed-every-step`, `cor:remainder-sum`,
+`thm:stopping-identity`, `eq:two-integrals`, `lem:term-bound`, `prop:large-field-weight`, the
+bound of the leading words of `prop:nonvanishing`, `eq:nonvanishing-quantities`).  For a simple
+group, every `Λ_* ≥ 2` and every odd `L ≥ L₀(Λ_*)` there is a threshold `Θ` on the constants
+(`WLThresholds`), a function of the log radius and the numbers of `thm:minimiser`, such that at the
+settings `P` of the construction (`ZeroCouplingSetting.wlRegime`), for all constants `T` of the
+terms, `C` with the stage 0 inequalities, `M_c`, `O`, `Hc` and `K` of the construction which
+satisfy the conditions of [WL] `app:conditions` (`WLConstantConditions`) and are beyond the
+threshold of `P` (`WLThresholds.Admits`), there is a bound `γ_♯¹` such that for
+every small `γ > 0`, every construction of [WL] at `P` with these constants at `γ`
+(`ZeroCouplingSetting.WLConstruction.HasConstants`), with a bound `γ_♯ ≤ γ_♯¹` on the coupling of
+the stopping scale and with the densities of the Core at `K`
+(`ZeroCouplingSetting.WLConstruction.HasDensities`) has the estimates with the labelled terms of
+its run at the stopping step, at every torus size and level
+(`ZeroCouplingSetting.WLConstruction.HasStoppingTermEstimates`): for every ensemble `𝒞` at a level
+`q ≥ q_♯(c_𝒞, ḡ)` with admissible loops and every `K > j_q`, the renormalised expectation
+`W_K(𝒞)` is the number `∫ N_{K'} / (Z_K ∏ᵢ κ)` of the run of the target on the torus of
+Theorem 1.5 ([WL] `eq:two-integrals`), which is the convex combination `∑_ℓ w_ℓ ⟨Ŵ_ℓ⟩_ℓ` of the
+expectations of the normalised dressed loops on the labelled terms of the run ([WL]
+`thm:stopping-identity`), with the bounds of `lem:term-bound` and `prop:large-field-weight` and,
+for loops of small diameter, the bound of the leading words on `ℓ₀`, and the quantities `B_E(𝒞)`,
+`I_*(𝒞)`, `δ̄_LF` have the bounds of `eq:nonvanishing-quantities`.
 
-The statements of [WL] which remain in it, by branch of the target proof tree, are listed in the
-module docstring.
+The order of the constants is that of [WL] `app:constants`: the threshold holds the lower bounds of
+the estimates on the constants which are chosen large (the rate `κ`, the block size, and `A₀`, `A₁`,
+`C^α_0` of stage 6), by numbers which are not yet defined in Lean; all the constants before `γ` are
+given beyond it, and `γ_♯¹` is chosen after them (`sec:cauchy-proof`: `γ_♯(c)` is the least of the
+requirements on the representations).  Why the statement can be made of every construction with the
+two properties, and where it asserts more than [WL], is in the module docstring: the conditions on
+the values of the constants of the terms which are debts of `WLConstantConditions` are not assumed,
+and `HasDensities` does not state the values of the regular sums (`thm:densities`(iii),
+`eq:balaban-theorem-two`), which `prop:large-field-weight` uses: the proof has to derive them from
+the run, until they are a clause of `HasDensities`.
 
-The construction and its estimates share one existential quantifier, over the data which
-`IsWLConstruction` does not yet determine: the coefficients `β^c` of the second family (ledger
-#2114, gated by #113), of which only the causality, the continuity and the bound
-`C₉ C_δ E^c_0 ĝ^{κ₀-4}` are pinned, for constants `T` of the terms chosen before `γ` ([WL]
-`app:constants`) whose `C₉`, `δ₄` and lower bound of `E^c_0` are not formalised; and the free
-numbers of the run data.  [WL] proves the estimates for its construction, not for every choice of
-these data, so the statement for every construction with the property would assert more than the
-source.
-
-The labelled terms at the stopping step are those of the run: their indices, masses, labels
-(Core `def:label`) and normalised dressed loops are those of the densities of the run of the target
+The labelled terms are those of the run: their indices, masses, labels (Core `def:label`) and
+normalised dressed loops are those of the densities of the run of the target
 (`TubeSetting.stoppingTermsOfRun`).  Existential are the objects of the form of the loop on `ℓ₀`
 which are not yet defined (`TubeSetting.StoppingTermsData`: the costs `C_{A,n}` of the attached
-weights, `E_const`, the leading words and the sum over the families).  The terms of two runs are not
-tied to the densities: the young pairs are defined from the labels of run A
-(`TwoRunTerms.IsYoung`), but the labels and the matchings, tied to the labels at the shared scales,
-are data.  For the odd `L ≥ 2^52` of this statement every pair of numbers has a presentation by one
-term in each run (`TwoRunTerms`), so that the two-run half of this statement is equivalent to the
-old conclusion `HasTwoRunBounds` (eventually `|W_K| ≤ C` and `|W_{K+1} - W_K| ≤ 2 C a_K`).
-
-**The stopping half is stated for the Lean run.**  Its value `W_K(𝒞) = ∫ N_{K'} / (Z_K ∏ᵢ κ)` and
-its estimates are about the terms of the run as Lean defines it.  It is the Core's statement once
-the step terms of the run are the Core's: the new term of a step (`CoreTerm.stepTerm`) takes its
-action, its fluctuation variable and its pending data at the base point, where Core `lem:step-term`
-adds the outer variable and the boundary field (the history sets of the terms are proved,
-`CoreTerm.HasHistories`).  Until this is repaired, this statement may fail for the present
-definitions. -/
-theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup N)
+weights, `E_const`, the leading words and the sum over the families). -/
+theorem exists_eventually_hasStoppingTermEstimates_of_hasDensities (G : GaugeGroup N)
     [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hsimple : G.IsSimple)
     (Λstar : ℝ) (L : ℕ) [NeZero L] (hΛ : 2 ≤ Λstar) (hOdd : Odd L)
     (hL : blockingThreshold Λstar ≤ L) :
     haveI := hsimple.neZero
-    ∀ᶠ P in ZeroCouplingSetting.wlRegime G L, ∃ T : TermConstants, ∀ CW : ℝ, 0 ≤ CW →
-      (∀ m n : ℕ, m < n → |∑ j ∈ Finset.Ico m n, zeroCouplingCoeff P j -
-        2 * G.oneLoopCoefficient * Real.log L * ((n : ℝ) - m)| ≤ CW) →
-      P.ExistsWLConstruction T CW fun w ↦
-        w.HasStoppingTermEstimates Λstar ∧ w.rg.HasTwoRunTermBounds Λstar := by
+    ∃ Θ : (Σ r, MinimiserConstants G r L) → WLThresholds,
+      ∀ᶠ P in ZeroCouplingSetting.wlRegime G L, ∀ (T : TermConstants) (C : PreCouplingConstants L),
+      C.toConstructionExponents.IsStageZero → ∀ (eMc : ℕ) (O : OldTestsConstants)
+        (Hc : HistoryPlaquetteConstants) (K : DensityConstructionConstants),
+        WLConstantConditions T C eMc O K → (Θ ⟨P.r, P.K⟩).Admits C eMc O K →
+        ∃ γs : StoppingCouplingBound, ∀ᶠ γ in 𝓝[>] (0 : ℝ), ∀ w : P.WLConstruction T,
+          w.HasConstants C eMc O Hc γ → w.γsharp ≤ γs → w.HasDensities K →
+            w.HasStoppingTermEstimates Λstar := by
   -- Proved infrastructure built for this statement, recorded here so that the dependency graph
   -- shows it until the steps that use it are stated (the items refer to the target proof tree of
   -- `Proof/Construction.lean`).
@@ -182,9 +235,6 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   -- `γ` in `ExistsWLConstruction`) is the one given there.
   have _ := @ConstructionConstants.zpow_γsharp_le_stoppingCouplingInvSq_tube
   have _ := @DressedLoopForm.IsDressed.norm_interaction_le.{0}
-  -- Item 1: the bound of the corner coefficient of a gas, from which `ζ` is formed ([WL]
-  -- `lem:coefficients`(ii)); the line coefficients are recorded below.
-  have _ := @ClusterGas.norm_cornerCoeff_le.{0, 0, 0, 0}
   -- Item 6: the labelled terms of `ϱ_{K'}` form an expansion of a measure into terms, whose
   -- weights sum to one and whose expectation is the convex combination of the term expectations
   -- ([WL] `thm:stopping-identity`).  The labelled terms at the stopping step of the run of a
@@ -223,14 +273,86 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   -- labels of the terms, and `1 ≤ ω_A(X) ≤ e^{C_w P(X)}` follows from `C_{A,n} ≤ C_w L⁴ (M R_n)⁴`
   -- (eq:attached-weight, the end of the proof of lem:term-bound), so that `TermBound` keeps only
   -- the analytic bounds and this condition on the costs.
-  -- (β) prop:construction-admissible: the cubes, thresholds, radii and depth of a tube form an
-  -- admissible system of the Core for every history, the system on which the densities `ϱ^h_n` of
-  -- def:construction (`Density.step`, the `𝐑`-operation, the history densities) are to be built.
-  have _ := @ParameterConstants.TubeSetting.isAdmissible_parameterSystem
-  have _ := @ParameterConstants.TubeSetting.depth_cubeSystem
-  have _ := @Tube.IsHistory.abs_sub_le
   have _ := @StoppingTerms.one_le_attachedWeight
   have _ := @StoppingTerms.TermBound.attachedWeight_le
+  -- the densities `ϱ^h_n` and the numerator `N_n` ([WL] `def:construction`, `sec:two-integrals`),
+  -- for the labelled terms of `StoppingTerms`: the step data exist along the run, the factor
+  -- `F_{n+1}` reads the cut-off function of the new label, `N_{n+1} = 𝐑 F T N_n`
+  -- (`eq:carried-step`) and `∫ N_n = ∫ W_𝒞 ϱ₀` along the flow (`eq:numerator-integral`)
+  have _ := @ParameterConstants.TubeSetting.exists_isConstruction_historyDensity
+  -- The results on the terms of the densities, the `𝐑`-operation, the components and the chain
+  -- (Core `sec:step-density`, `sec:r-operation`) which no stated step uses yet are recorded in
+  -- `Proof/CoreAttachments.lean`.
+  have _ := coreAttachments
+  -- The densities of the run of the target on the torus of the theorem are densities of the Core,
+  -- with the hypotheses of the step, and the coefficients of the flow are those of their families
+  -- (`WLConstruction.HasDensities`), which is how the estimates read [WL] `thm:densities`.
+  have _ :=
+    @ZeroCouplingSetting.WLConstruction.HasDensities.exists_isHistoryDensities_levelTubeSetting
+  have _ := @ZeroCouplingSetting.WLConstruction.flowCoeff_eq_add
+  have _ := @ParameterConstants.TubeSetting.IsHistoryDensities.isConstructionDensity
+  have _ := @ParameterConstants.TubeSetting.IsHistoryDensities.historyCoeff_eq_couplingDefect
+  -- The conditions on the constants ([WL] `app:conditions`): the bounds of the rate `κ` of the
+  -- Core and of `lem:group-weight`, the conditions of the Core on a step, and `b' + C_W ≤ b̄`
+  -- on the tubes.
+  have _ := @WLConstantConditions.max_le_κ
+  have _ := @WLConstantConditions.seedLossRate_add_le
+  have _ := @WLConstantConditions.add_le_ten_ninths_mul
+  have _ := @WLConstantConditions.two_pow_nine_mul_le_κ
+  have _ := @WLConstantConditions.fitsStepConstants
+  have _ := @WLConstantConditions.A_add_δ_add_CW_le
+  have _ := @ZeroCouplingSetting.WLConstruction.HasConstants.toPreCouplingConstants_eq
+  sorry
+
+/-- **A construction of [WL] with the densities of the Core has the bounds on two runs** ([WL]
+§9–§11: `thm:walk-difference`, `lem:matched-decomposition`, `cor:unmatched-old`,
+`thm:lf-comparison`, `prop:stopping-shells`, `eq:coupling-differences`, the matched pairs and the
+bound of the constants of `sec:cauchy-proof`).  For a simple group, every `Λ_* ≥ 2` and every odd
+`L ≥ L₀(Λ_*)` there is a threshold `Θ` on the constants (`WLThresholds`), a function of the log
+radius and the numbers of `thm:minimiser`, such that at the settings `P` of the construction
+(`ZeroCouplingSetting.wlRegime`), for all constants `T` of the terms, `C` with the stage 0
+inequalities, `M_c`, `O`, `Hc` and `K` of the construction which satisfy the conditions of [WL]
+`app:conditions` (`WLConstantConditions`) and are beyond the threshold of `P`
+(`WLThresholds.Admits`), there is a bound `γ_♯¹` such that for every small `γ > 0`, every
+construction of [WL] at `P` with these constants at `γ`
+(`ZeroCouplingSetting.WLConstruction.HasConstants`), with a bound `γ_♯ ≤ γ_♯¹` on the coupling of
+the stopping scale and with the densities of the Core at `K`
+(`ZeroCouplingSetting.WLConstruction.HasDensities`) has the matched labelled terms of the two runs
+`W_K(𝒞)`, `W_{K+1}(𝒞)` for `K` large with the bounds of [WL] §9–§11 by the sequence `a_K` of
+`eq:cauchy-sequence` (`RGConstruction.HasTwoRunTermBounds`).
+
+The order of the constants and the relation to [WL] are as for
+`exists_eventually_hasStoppingTermEstimates_of_hasDensities` (see the module docstring).  Of the
+conditions of `app:conditions` for the comparison of two cutoffs, `e^{-2κ} S' ≤ 1/2` is a field of
+`WLConstantConditions`, `κ ≥ κ_Δ` and the lower bounds on the block size belong to the threshold,
+and (T1) (`eq:t-one`) bounds `ε^f`, which is met by the coupling; the conditions of the Supplement
+which bound `ᾱ₀` in terms of `M` are not yet stated and not assumed.  `HasDensities` does not state
+that the regular terms are independent of the torus (`thm:densities`(ii),
+`lem:infinite-volume`(ii)), which the matching of the two runs uses: the proof has to derive it from
+the run, until it is a clause of `HasDensities`.
+
+The terms of two runs are not tied to the densities: the young pairs are defined from the labels of
+run A (`TwoRunTerms.IsYoung`), but the labels and the matchings, tied to the labels at the shared
+scales, are data.  For the odd `L ≥ 2^52` of this statement every pair of numbers has a
+presentation by one term in each run (`TwoRunTerms`), so that the conclusion is equivalent to
+`RGConstruction.HasTwoRunBounds` (eventually `|W_K| ≤ C` and `|W_{K+1} - W_K| ≤ 2 C a_K`). -/
+theorem exists_eventually_hasTwoRunTermBounds_of_hasDensities (G : GaugeGroup N)
+    [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hsimple : G.IsSimple)
+    (Λstar : ℝ) (L : ℕ) [NeZero L] (hΛ : 2 ≤ Λstar) (hOdd : Odd L)
+    (hL : blockingThreshold Λstar ≤ L) :
+    haveI := hsimple.neZero
+    ∃ Θ : (Σ r, MinimiserConstants G r L) → WLThresholds,
+      ∀ᶠ P in ZeroCouplingSetting.wlRegime G L, ∀ (T : TermConstants) (C : PreCouplingConstants L),
+      C.toConstructionExponents.IsStageZero → ∀ (eMc : ℕ) (O : OldTestsConstants)
+        (Hc : HistoryPlaquetteConstants) (K : DensityConstructionConstants),
+        WLConstantConditions T C eMc O K → (Θ ⟨P.r, P.K⟩).Admits C eMc O K →
+        ∃ γs : StoppingCouplingBound, ∀ᶠ γ in 𝓝[>] (0 : ℝ), ∀ w : P.WLConstruction T,
+          w.HasConstants C eMc O Hc γ → w.γsharp ≤ γs → w.HasDensities K →
+            w.rg.HasTwoRunTermBounds Λstar := by
+  have := hsimple.neZero
+  -- Proved infrastructure built for this statement, recorded here so that the dependency graph
+  -- shows it until the steps that use it are stated (the items refer to the target proof tree of
+  -- `Proof/Construction.lean`).
   -- Item 8: the count of cor:unmatched-old in each run: a component born at the latest at
   -- the scale `j` has history volume at least `K' + 1 - j`, and a term which is not young at the
   -- scale `j` has a component of history volume at least `K' + 2 - j`.  With the matching tied to
@@ -264,75 +386,70 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @matched_label_comparison.{0, 0}
   have _ := @stopping_shells.{0, 0}
   have _ := @summable_stoppingShellRate
-  -- Planned: the step coefficients `c K ḡ j χ` defined from the reference gas of ℓ₀ ([WL]
-  -- eq:line-coefficient, eq:corner-coefficient, def:r-coefficients) as
-  -- `StepCoefficients.ofGases S R`, with the `𝐑`-gases `R` given exactly at the `𝐑`-steps
-  -- (`DepthConstants.IsRStep`, once the depth constants are part of the data), through the line
-  -- and bent-path gases of the step as limits along the tori: lem:coefficients(i) and (ii),
-  -- eq:torus-limit, and the root bound on a torus.
-  have _ := @StepCoefficients.ofGases.{0, 0, 0, 0, 0, 0, 0}
-  -- The line term `κ_v / Π_j` does not depend on the multiple of a period of the line density
-  -- over which it is taken, so the period of `ofGases` matters only through lem:coefficients(i).
-  have _ := @ClusterGas.meanLineCoeff_mul.{0, 0}
-  have _ := @StepCoefficients.norm_stepMass_ofGases_le.{0, 0, 0, 0, 0, 0, 0}
-  have _ := @DepthConstants.IsRStep
-  -- Every coefficient per traversal and per corner is one of step coefficients, so the witness
-  -- may be sought as the RG construction of step coefficients of a `FlowData`.
-  have _ := @FlowData.exists_rgConstructionOfSteps_eq
-  -- (F) eq:recover-step: the step factors of the RG construction are to be characterised as those
-  -- recovered from the conditional words of the run on the flat trivial label
-  -- (`RGConstruction.HasRunRecoveredStepFactorsAt`, the ratios and units pinned to the run); this
-  -- holds for the step coefficients with which the word ratios have the exact factorisation
-  -- (eq:exact-factorisation, thm:flat-part, prop:r-flat-part), and the recovery itself is proved.
-  -- The words are quotients by the positive value N_n[1](1; ℓ₀) (eq:flat-value-ratio).
-  have _ := @FlowData.hasRunRecoveredStepFactorsAt_rgConstructionOfSteps
-  have _ := @ParameterConstants.TubeSetting.exists_hasLabelValue_historyDensity_top_pos
-  -- Items 5 and 6: the normalisation of the RG construction of step coefficients is the product
-  -- of the step factors of def:step-factor (the number divided out in thm:stopping-identity), and
-  -- that product has the coefficients of eq:mass-and-corner, with their bounds
-  -- (prop:normalisation-structure).
-  have _ := @FlowData.hasStepCoefficients_rgConstructionOfSteps
-  have _ := @RGConstruction.HasStepCoefficients.normalisation_eq_prod_exp_logStepFactor
-  have _ := @RGConstruction.HasStepCoefficients.sum_logStepFactor_eq_logKappa
-  have _ := @RGConstruction.HasStepCoefficients.prod_exp_logStepFactor_eq_kappa
-  have _ := @RGConstruction.norm_coefficients_m_le
-  have _ := @RGConstruction.norm_coefficients_z_le
-  have _ := @StepReferenceGases.lineCoefficient_spec.{0, 0, 0, 0}
-  have _ := @StepReferenceGases.cornerCoefficient_spec.{0, 0, 0, 0}
-  -- lem:locality(i) on each torus gives the hypotheses `hIn`, `hOut` of `cornerCoefficient_spec`
-  -- through `agreeOn_limitGas`; the condition of Kotecký and Preiss on each torus gives the root
-  -- bounds through `rootBounded_of_KP`.
-  have _ := @TorusGasSequence.agreeOn_limitGas.{0, 0, 0, 0, 0}
-  have _ := @TorusGasSequence.rootBounded_of_KP.{0, 0, 0}
-  have _ := @TorusGasSequence.summable_and_tsum_rootNorm_torusGas_mul_le.{0, 0, 0}
-  have _ := @TorusGasSequence.TorusConsistent.summable_and_tsum_rootNorm_sub_le.{0, 0, 0}
-  have _ := @Density.toMeasure_rCoreMeanOn_apply_univ
-  have _ := @Label.rPrimeAt_apply_univ
-  -- the gauge transformations at the points of the layers of the box do not change `χ'`
-  -- (`def:box-fluctuation`(iv)): input of `lem:box-tree-values` and `lem:box-test-action`, not yet
-  -- stated
-  have _ := @Label.IsSmallOld.boxFluctuationTest_gauge_reference
-  -- (β) eq:beta-definition: the moment of the step functional on the tori of the chain, from which
-  -- `β_{k+1}` is the limit (`Core/StepBeta.lean`, planned), splits as in eq:beta-split.
-  have _ := @ZeroCouplingSetting.eventually_polarisationBeta_stepFunctional
-  -- Its fluctuation integral is positive (it converges), and the old action read through the
-  -- averages is the total of the old terms (the nesting of minimisers).
-  have _ := @ZeroCouplingSetting.eventually_pos_stepFluctIntegral
-  have _ := @ZeroCouplingSetting.eventually_torusBackground_fieldAverage_mem_orbit
-  -- eq:beta-definition, lem:infinite-volume(iii): the coefficients `β_{k+1}` and their limits.
-  have _ := @ZeroCouplingSetting.eventually_tendsto_stepMoment
-  -- the densities `ϱ^h_n` and the numerator `N_n` ([WL] `def:construction`, `sec:two-integrals`),
-  -- for the labelled terms of `StoppingTerms`: the step data exist along the run, the factor
-  -- `F_{n+1}` reads the cut-off function of the new label, `N_{n+1} = 𝐑 F T N_n`
-  -- (`eq:carried-step`) and `∫ N_n = ∫ W_𝒞 ϱ₀` along the flow (`eq:numerator-integral`)
-  have _ := @ParameterConstants.TubeSetting.exists_isConstruction_historyDensity
-  -- the numbers of the steps of a run can satisfy the Core's hypotheses
-  have _ := @RunData.exists_isStepNumbers
-  -- The results on the terms of the densities, the `𝐑`-operation, the components and the chain
-  -- (Core `sec:step-density`, `sec:r-operation`) which no stated step uses yet are recorded in
-  -- `Proof/CoreAttachments.lean`.
-  have _ := coreAttachments
+  -- The two runs are runs of one construction, whose densities are densities of the Core with the
+  -- same coefficients on both tori (`WLConstruction.HasDensities`; [WL] `lem:infinite-volume`).
+  have _ :=
+    @ZeroCouplingSetting.WLConstruction.HasDensities.exists_isHistoryDensities_levelTubeSetting
+  have _ := @ZeroCouplingSetting.WLConstruction.HasDensities.exists_isHistoryDensities_cover
+  have _ := @ZeroCouplingSetting.WLConstruction.HasDensities.tendsto_familyCoeff_βc
+  -- The recursion of the two runs contracts ([WL] `app:conditions`, stage 3; Supplement
+  -- `lem:two-run-recursion`).
+  have _ := @WLConstantConditions.exp_mul_twoRunDepth_le
+  have _ := @inv_pow_twoRunDepth_le
   sorry
+
+/-- **The construction of [WL] with its labelled terms at the stopping step and its two runs.** For
+a simple group, every `Λ_* ≥ 2` and every odd `L ≥ L₀(Λ_*)`, at the settings `P` of the construction
+(`ZeroCouplingSetting.wlRegime`) there are constants `T` of the terms (`TermConstants`, [WL]
+Appendix A, stage 4) such that for every `C_W ≥ 0` of the one-loop window of the coefficients at
+zero coupling of `P` one can fix `C` with this `C_W` and the stage 0 inequalities ([WL]
+`app:constants`, stages 0 and 6). For every small `γ > 0` there are coefficients `β^c`, run data `𝔇`
+and an RG construction of [WL] with these data (`RGConstruction.IsWLConstruction`,
+`ZeroCouplingSetting.ExistsWLConstruction`) and the estimates below. Its existence alone is
+`exists_isWLConstruction_of_window`.  This is the statement
+`exists_isWLConstruction_stoppingEstimates_of_window` with, in the place of the estimates at the
+stopping step (`RGConstruction.HasStoppingEstimates`), the estimates with the labelled terms of the
+density `ϱ_{K'}` of the run of the construction, in the form of the source
+(`ZeroCouplingSetting.WLConstruction.HasStoppingTermEstimates`,
+`exists_eventually_hasStoppingTermEstimates_of_hasDensities`); and, in the place of the bounds on
+two runs (`RGConstruction.HasTwoRunBounds`), the matched labelled terms of the two runs `W_K(𝒞)`,
+`W_{K+1}(𝒞)` for `K` large with the bounds of [WL] §9–§11 by the sequence `a_K` of
+`eq:cauchy-sequence` (`RGConstruction.HasTwoRunTermBounds`,
+`exists_eventually_hasTwoRunTermBounds_of_hasDensities`).
+
+Proved from the three statements of the module docstring: each family of estimates holds for
+the constants beyond a threshold; the construction exists with the densities of the Core for every
+bound `γ_♯` below a bound `γ_♯⁰`, at constants with the conditions of [WL] beyond the supremum of
+the two thresholds (`exists_isWLConstruction_hasDensities_of_window`, `WLThresholds.admits_sup`),
+and so has the two families of estimates for `γ_♯` below their bounds; the bound `γ_♯` of this
+statement is the least of the three
+(`ZeroCouplingSetting.ExistsWLConstructionBelow.and_of_forall`). -/
+theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup N)
+    [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hsimple : G.IsSimple)
+    (Λstar : ℝ) (L : ℕ) [NeZero L] (hΛ : 2 ≤ Λstar) (hOdd : Odd L)
+    (hL : blockingThreshold Λstar ≤ L) :
+    haveI := hsimple.neZero
+    ∀ᶠ P in ZeroCouplingSetting.wlRegime G L, ∃ T : TermConstants, ∀ CW : ℝ, 0 ≤ CW →
+      (∀ m n : ℕ, m < n → |∑ j ∈ Finset.Ico m n, zeroCouplingCoeff P j -
+        2 * G.oneLoopCoefficient * Real.log L * ((n : ℝ) - m)| ≤ CW) →
+      P.ExistsWLConstruction T CW fun w ↦
+        w.HasStoppingTermEstimates Λstar ∧ w.rg.HasTwoRunTermBounds Λstar := by
+  have := hsimple.neZero
+  -- the thresholds of the two families of estimates; the construction beyond their supremum
+  obtain ⟨Θb, hΘb⟩ :=
+    exists_eventually_hasStoppingTermEstimates_of_hasDensities G hsimple Λstar L hΛ hOdd hL
+  obtain ⟨Θc, hΘc⟩ :=
+    exists_eventually_hasTwoRunTermBounds_of_hasDensities G hsimple Λstar L hΛ hOdd hL
+  filter_upwards [exists_isWLConstruction_hasDensities_of_window G hsimple Λstar L hΛ hOdd hL
+    fun σ ↦ Θb σ ⊔ Θc σ, hΘb, hΘc] with P ⟨T, hex⟩ hstop htwo
+  refine ⟨T, fun CW hCW hwin ↦ ?_⟩
+  obtain ⟨K, hK⟩ := hex CW hCW hwin
+  -- the estimates at the stopping step, then the bounds on two runs, below the least of the bounds
+  have h := (hK.and_of_forall fun C hC eMc O Hc hc ↦
+    hstop T C hC eMc O Hc K hc.1 hc.2.of_sup_left).and_of_forall
+    fun C hC eMc O Hc hc ↦ (htwo T C hC eMc O Hc K hc.1 hc.2.of_sup_right).imp fun _ h ↦
+      h.mono fun _ h w hw hγs hQ ↦ h w hw hγs hQ.1
+  exact h.existsWLConstruction.mono fun _ h ↦ ⟨h.1.2, h.2⟩
 
 end WilsonLoop
 

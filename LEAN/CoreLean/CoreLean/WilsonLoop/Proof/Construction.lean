@@ -13,15 +13,15 @@ public import CoreLean.WilsonLoop.Proof.RGInduction
 /-!
 # The RG construction of [WL] and its results
 
-The statement about the construction which remains to be proved for [WL] Theorem 1.5 and its
-Nonvanishing proposition is
-`CoreLean.WilsonLoop.exists_isWLConstruction_stoppingTermEstimates_of_window`
+The statement about the construction from which [WL] Theorem 1.5 and its Nonvanishing proposition
+are derived is `CoreLean.WilsonLoop.exists_isWLConstruction_stoppingTermEstimates_of_window`
 (`Proof/RGInduction.lean`): the construction of [WL]
 (`CoreLean.WilsonLoop.RGConstruction.IsWLConstruction`, `def:construction`) with the labelled
 terms of its run at the stopping step with the estimates of [WL] §8
 (`CoreLean.WilsonLoop.ZeroCouplingSetting.WLConstruction.HasStoppingTermEstimates`) and the matched
 labelled terms of two runs with the bounds of [WL] §9–§11
-(`CoreLean.WilsonLoop.RGConstruction.HasTwoRunTermBounds`).
+(`CoreLean.WilsonLoop.RGConstruction.HasTwoRunTermBounds`).  It is proved from the three
+statements which remain to be proved (below).
 This file proves from it `CoreLean.WilsonLoop.exists_isWLConstruction_stoppingEstimates_of_window`,
 with the estimates at the stopping step ([WL] §8,
 `CoreLean.WilsonLoop.RGConstruction.HasStoppingEstimates`) and the bounds on two runs from which
@@ -47,29 +47,37 @@ applied.
 `CoreLean.WilsonLoop.boundAndLimit` follows by
 `CoreLean.WilsonLoop.RGConstruction.boundAndLimit_of`.
 
-## Why there is one remaining statement and not two
+## The three statements which remain
 
-The remaining statement has two parts of different kinds: the existence of the construction of
-[WL] (`exists_isWLConstruction_of_window`), and its estimates.  They cannot yet be two independent
-theorems.  `RGConstruction.IsWLConstruction` states the identities by which [WL] defines its
-construction, but it does not yet determine the coefficients `β^c` of the second family nor every
-number of the run data.  Of `β^c` it pins the causality, the continuity and the bound
-`C₉ C_δ E^c_0 ĝ^{κ₀-4}`, for constants of the terms (`TermConstants`) chosen before `γ` whose
-`C₉`, `δ₄` and lower bound of `E^c_0` are not formalised; `β^c ≡ 0` satisfies this (ledger #2114,
-gated by #113).  The labelled terms at the stopping step are those of the run of the construction
-(`ZeroCouplingSetting.WLConstruction.stoppingTerms`), formed with these data, but the terms of two
-runs are not tied to the densities, so that
+The statement has two parts of different kinds: the existence of the construction of [WL], and
+its estimates.  `RGConstruction.IsWLConstruction` states the identities by which [WL] defines its
+construction, but it does not determine the coefficients `β^c` of the second family: of them it
+pins the causality, the continuity and the bound `C₉ C_δ E^c_0 ĝ^{κ₀-4}`, which `β^c ≡ 0`
+satisfies (ledger #2114).  What the estimates of [WL] §5–§11 use of `β^c` and of the run beyond
+these identities is that the densities of the run are those of the Core, with the coefficients of
+the construction ([WL] `thm:densities`, `lem:infinite-volume`(i)); this is the property
+`ZeroCouplingSetting.WLConstruction.HasDensities` (`Proof/RunDensities.lean`), which makes `β^c` a
+coefficient of second families of the steps of the run, and so determines it up to the freedom of
+these families within the bounds of their class.  With it, with the conditions of [WL]
+`app:conditions` which are explicit in the constants (`WLConstantConditions`,
+`Proof/ConstantConditions.lean`) and with thresholds for the lower bounds by numbers which are not
+yet defined (`WLThresholds`, `Proof/ConstantThresholds.lean`), the two parts are stated apart, in
+the order of [WL] `app:constants`:
 
-* the estimates for every construction with the property would assert more than [WL] proves,
-  which is the estimates of its construction, with its own `β^c` and run data;
-* the estimates for a construction chosen by `Classical.choice` from the existence could never be
-  proved.
+* `exists_isWLConstruction_hasDensities_of_window` (`Proof/RGExistence.lean`): the construction of
+  [WL] exists, with the densities of the Core, for every small bound `γ_♯`, at constants with the
+  conditions beyond any given threshold;
+* `exists_eventually_hasStoppingTermEstimates_of_hasDensities` (`Proof/RGInduction.lean`): there
+  is a threshold such that every construction of [WL] with the densities of the Core, at constants
+  with the conditions beyond it, has the estimates of [WL] §8 at the stopping step;
+* `exists_eventually_hasTwoRunTermBounds_of_hasDensities` (`Proof/RGInduction.lean`): there is a
+  threshold such that every such construction has the bounds of [WL] §9–§11 on two runs.
 
-The two parts therefore share the existential quantifier over these data; for the same reason the
-results of §8–§11 about the labelled terms of the construction are asserted together, in
-`exists_isWLConstruction_stoppingTermEstimates_of_window`.  Once the predicate determines `β^c`
-and the run data, the estimates become a statement about every construction with it, and the
-existence a theorem of its own.
+The estimates are not stated for a construction chosen by `Classical.choice` from the existence,
+of which nothing could be proved, but for every construction with the two properties; where this
+asserts more than [WL] proves (the conditions of `app:conditions` which are not yet stated, the
+clauses of `thm:densities` which `HasDensities` does not yet state, the free numbers of the run
+data) is recorded in the module docstring of `Proof/RGInduction.lean`.
 
 ## Implementation notes: the target proof tree
 
