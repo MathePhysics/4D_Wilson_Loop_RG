@@ -181,6 +181,8 @@ public import CoreLean.WilsonLoop.Core.BlockStepSymbol
 public import CoreLean.WilsonLoop.Core.BlockWeightedAction
 public import CoreLean.WilsonLoop.Core.BlocksPatches
 public import CoreLean.WilsonLoop.Core.BodyCentres
+public import CoreLean.WilsonLoop.Core.BodyConfigMove
+public import CoreLean.WilsonLoop.Core.BodyConfigRows
 public import CoreLean.WilsonLoop.Core.BondBlocks
 public import CoreLean.WilsonLoop.Core.BondBracketBounds
 public import CoreLean.WilsonLoop.Core.BondBracketVertices

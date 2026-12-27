@@ -62,7 +62,8 @@ and of the form at most `τ ≤ c`.  Then
 * the averages of `U` are regular with the constant `2L²α` for the new sequence localised to
   `𝖻_X^{∼2}`;
 * `M^n(𝐔) = e^{iB}M^n(U)` on the bonds in `X`, and `M^i(𝐔) = e^{iB}M^i(U)` on the bonds of the
-  layers `i` of this sequence in its support, with `B` in `𝔤^c` and `‖B‖ ≤ Cτ`. -/
+  layers `i` of this sequence in its support, with `B` in `𝔤^c` and `‖B‖ ≤ Cτ`; the latter also on
+  the bonds of the layers of the new sequence in `𝖻_X^{∼2}`. -/
 theorem exists_averages_of_isLayerPairRep {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput)
     (L : ℕ) :
     ∃ c Cτ : ℝ, 0 < c ∧ 0 ≤ Cτ ∧ ∀ {C : CubeSystem}, C.L = L → ∀ {𝔟 : BoundaryParams C G},
@@ -82,9 +83,12 @@ theorem exists_averages_of_isLayerPairRep {r : ℝ} (hr : G.IsLogRadius r) (hG :
           (2 * ((C.L : ℝ) ^ 2 * α)) ∧
       G.IsMoveOn (C.bondsWithin n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X))
         (Data.averages hr (U.extend 1) n).toConfig (Cτ * τ) (C.complexAverages q.toConfig n) ∧
-      ∀ i (hi : i ≤ C.k), G.IsMoveOn
+      (∀ i (hi : i ≤ C.k), G.IsMoveOn
         ((h𝒳.newSeqOn 𝔟 hL (ℓ.bodyDomain X 2)).layerBonds i hi ∩
           C.bondsWithin i hi (ℓ.bodyDomain X 2 ∩ ℓ.chainNewSupport 𝒳))
+        ((Data.averages hr (U.extend 1)).toComplex i) (Cτ * τ) (C.complexAverages q.toConfig i)) ∧
+      ∀ i (hi : i ≤ C.k), G.IsMoveOn
+        ((h𝒳.chainNewSeq hL).layerBonds i hi ∩ C.bondsWithin i hi (ℓ.bodyDomain X 2))
         ((Data.averages hr (U.extend 1)).toComplex i) (Cτ * τ)
           (C.complexAverages q.toConfig i) := by
   obtain ⟨c, Cτ, hc, hCτ, H⟩ := IsLayerPairRep.exists_isMoveOn_averages hr hG L
@@ -106,7 +110,7 @@ theorem exists_averages_of_isLayerPairRep {r : ℝ} (hr : G.IsLogRadius r) (hG :
   have hempty : (h𝒳.chainNewSeq hL).Ω (n + 1) = ∅ := h𝒳.chainNewSeq_Ω_succ
   refine ⟨h.plaqSmallOn_averages hr hXY hXΩ hcells hα hα' hbα,
     h.isRegularData_averages hr HY.two_mul_L_le (fun j ↦ DomainSeq.localisedSeq_Ω_subset j) hempty
-      hWY HY.hasCollar hα hαc.2 hbα, ?_, fun i hi ↦ ?_⟩
+      hWY HY.hasCollar hα hαc.2 hbα, ?_, fun i hi ↦ ?_, fun i hi ↦ ?_⟩
   · refine H rfl HU.two_mul_L_le (fun _ ↦ subset_rfl) hempty h hα hαc.1 hτ hτc.1 hbα hbτ ℓ.ord_le
       (fun b hb ↦ ?_) fun b hb ↦ ?_
     · refine (DomainSeq.mem_layerBonds _).2 ⟨.inl (hXΩ (Scales.mem_bondsWithin.1 hb).1), ?_⟩
@@ -117,6 +121,13 @@ theorem exists_averages_of_isLayerPairRep {r : ℝ} (hr : G.IsLogRadius r) (hG :
       hτc.1 hbα hbτ hi inter_subset_left fun b hb ↦ ?_
     have hb' := Scales.mem_bondsWithin.1 (mem_inter.1 hb).2
     exact (HY.containsLayerBlocks i hi b (mem_inter.1 hb).1 hb'.1 hb'.2).trans hWY
+  · refine H rfl HU.two_mul_L_le (fun _ ↦ subset_rfl) hempty h hα hαc.1 hτ hτc.1 hbα hbτ hi
+      inter_subset_left fun b hb ↦ ?_
+    obtain ⟨hbD, hbY⟩ := mem_inter.1 hb
+    have hb' := Scales.mem_bondsWithin.1 hbY
+    exact (C.bondCells_subset hi (isUnion_cells_bodyDomain.of_dvd
+      (C.cells_side_dvd_cells hi ℓ.ord_le
+      (DomainSeq.le_of_mem_layerBonds hempty hbD))) hb'.1 hb'.2).trans hY
 
 /-! ### The configuration `c^{(0)}_X` -/
 
@@ -177,7 +188,8 @@ let `V` be a gauge field of `T^{(n)}` whose plaquettes in `X` are at most `ε`, 
 the component be real and small, and let the centres be those at `V` and `f`.  If
 `M^n(𝐔) = e^{i𝔠}V` on the bonds in `X` with no end in `Λ_X`, `𝔠` in `𝔤^c`, `‖𝔠‖ ≤ r_⋄ ≤ ε`, and
 `b₀ = K_⋄^{N+1}(1 + C₂₄M⁷)r_⋄ ≤ c_⋄`, then the data of the label are defined at `𝐔` and `f`, and
-`c^{(0)}_X[𝐔]` is a move of the field `c^{(0)}_X` of the centre, of the size `B₆b₀`.
+the data `𝖵^{(0)}_X[𝐔]` are a move of those of the centre of the size `b₀`, and `c^{(0)}_X[𝐔]` is a
+move of the field `c^{(0)}_X` of the centre, of the size `B₆b₀`.
 
 The fields `f` are the same at the pair and at the centre, so that only the averages move. -/
 theorem HasSupportMovedMinimiser.exists_isMovedConfig_labelConfig
@@ -208,6 +220,13 @@ theorem HasSupportMovedMinimiser.exists_isMovedConfig_labelConfig
       (h𝒳 X hX).IsLabelDataDefined hL 𝔫 (𝒵.label X) ((h𝒳 X hX).lastStageData hL 𝔫
         (C.complexAverages U n) (ℓ.boxPairReferenceAt P X 𝔫 (R X) (c₉ * (C.M : ℝ)⁻¹ ^ 10) (𝒵.box X)
           (C.complexAverages U n)) (f X).box (f X).old.toComplex) ((f X).starForms ℓ X) ∧
+      (∀ i (hi : i ≤ C.k), G.IsMoveOn (((h𝒳 X hX).stageLocalSeq hL 𝔫 0).layerBonds i hi)
+        (((h𝒳 X hX).realLabelData hL 𝔫 (𝒵.label X).data (𝒵.label X).coord 0).toComplex i)
+        (Kc ^ (P.depth + 1) * ((1 + C₂₄ * (C.M : ℝ) ^ 7) * rc))
+        ((h𝒳 X hX).pairLabelData hL 𝔫 (𝒵.label X) ((h𝒳 X hX).lastStageData hL 𝔫
+          (C.complexAverages U n) (ℓ.boxPairReferenceAt P X 𝔫 (R X) (c₉ * (C.M : ℝ)⁻¹ ^ 10)
+            (𝒵.box X) (C.complexAverages U n)) (f X).box (f X).old.toComplex)
+              ((f X).starForms ℓ X) 0 i)) ∧
       ((h𝒳 X hX).stageLocalSeq hL 𝔫 0).IsMovedConfig ((𝒵.label X).field 0)
         (Kd.B₆ * (Kc ^ (P.depth + 1) * ((1 + C₂₄ * (C.M : ℝ) ^ 7) * rc)))
         (Cgm * (Kd.B₆ * (Kc ^ (P.depth + 1) * ((1 + C₂₄ * (C.M : ℝ) ^ 7) * rc))))
@@ -230,7 +249,8 @@ theorem HasSupportMovedMinimiser.exists_isMovedConfig_labelConfig
         exact G.lie_subset_lieC (lieForm_apply_mem _ _ _)
       norm_coord_sub_le m hm := by simpa [hZ.coord_eq] using hrc.le }
   rw [Label.IsSmallOld.lastStageDataAt_eq, ← hZ.box_eq] at hdef hmove
-  exact ⟨hdef, (hmove 0 (Nat.zero_le _)).isMovedConfig⟩
+  have h₀ := hmove 0 (Nat.zero_le _)
+  exact ⟨hdef, h₀.isMoveOn, h₀.isMovedConfig⟩
 
 end LabelConfig
 

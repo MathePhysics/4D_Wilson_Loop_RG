@@ -158,6 +158,12 @@ structure HasWilsonMoves (t : ℝ) (U : Config N C.size) : Prop where
   label_defined : (h𝒳 X hX).IsLabelDataDefined hL 𝔫 (𝒵.label X) ((h𝒳 X hX).lastStageData hL 𝔫
     (C.complexAverages U n) (ℓ.boxPairReferenceAt P X 𝔫 (R X) s (𝒵.box X) (C.complexAverages U n))
       (f X).box (f X).old.toComplex) ((f X).starForms ℓ X)
+  /-- The data `𝖵^{(0)}_X[𝐔]` of the label are a move of those of the centre. -/
+  label_data : ∀ i (hi : i ≤ C.k), G.IsMoveOn (((h𝒳 X hX).stageLocalSeq hL 𝔫 0).layerBonds i hi)
+    (((h𝒳 X hX).realLabelData hL 𝔫 (𝒵.label X).data (𝒵.label X).coord 0).toComplex i) t
+    ((h𝒳 X hX).pairLabelData hL 𝔫 (𝒵.label X) ((h𝒳 X hX).lastStageData hL 𝔫
+      (C.complexAverages U n) (ℓ.boxPairReferenceAt P X 𝔫 (R X) s (𝒵.box X) (C.complexAverages U n))
+        (f X).box (f X).old.toComplex) ((f X).starForms ℓ X) 0 i)
   /-- `c^{(0)}_X[𝐔]` is a move of its centre. -/
   label : ∃ H w, ((h𝒳 X hX).stageLocalSeq hL 𝔫 0).IsSmoothLayerMove G univ
     ((𝒵.label X).field 0).toConfig (fun _ ↦ t) H w (h𝒳.labelConfig hL 𝔫 R s hX 𝒵 U f)
@@ -295,7 +301,7 @@ theorem HasSupportMovedMinimiser.exists_hasWilsonMoves
   have hrc₁₂ : rc ≤ c₁₂ := by linarith
   have hB₆rc' : Kd.B₆ * rc ≤ c₁₂ := by linarith
   -- the averages of the pair
-  obtain ⟨hV, hreg, htop, hlay⟩ := HA rfl h𝔟 h𝔫.isMinimalOrbit h𝒳 hL hX hY hq hα (by linarith)
+  obtain ⟨hV, hreg, htop, hlay, -⟩ := HA rfl h𝔟 h𝔫.isMinimalOrbit h𝒳 hL hX hY hq hα (by linarith)
     hsm.form_nonneg (by linarith) hbα hbτ
   have hV' := hV.mono (show 2 * α ≤ ε by linarith)
   have hout := htop.mono (T' := C.outerBonds n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
@@ -343,8 +349,9 @@ theorem HasSupportMovedMinimiser.exists_hasWilsonMoves
     box_defined := h₃.1
     box := hmove hg₃ (by positivity) (mul_le_mul_of_nonneg_left (by linarith) hB₆) h₃.2
     label_defined := h₄.1
+    label_data := fun i hi ↦ (h₄.2.1 i hi).mono subset_rfl (le_mul_of_one_le_left hb₀' hCm)
     label := hmove hg₄ (mul_nonneg hB₆ hb₀')
-      (mul_le_mul_of_nonneg_left (by linarith) hB₆) h₄.2 }
+      (mul_le_mul_of_nonneg_left (by linarith) hB₆) h₄.2.2 }
 
 /-- **The centres of the body at a gauge field exist** (Core, `lem:wilson-configurations`, by
 `lem:label-data-real`(i)): there are `a₀, δ > 0`, and for every `a_⋆ ≤ a₀` numbers `0 < c₁₀'' ≤ c₁₀`
