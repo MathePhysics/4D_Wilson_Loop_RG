@@ -3074,6 +3074,7 @@ public import CoreLean.WilsonLoop.Proof.CouplingFlow
 public import CoreLean.WilsonLoop.Proof.CouplingWindow
 public import CoreLean.WilsonLoop.Proof.Depth
 public import CoreLean.WilsonLoop.Proof.DeviationQuantity
+public import CoreLean.WilsonLoop.Proof.DoublingSum
 public import CoreLean.WilsonLoop.Proof.DressedLoop
 public import CoreLean.WilsonLoop.Proof.DressedLoopBounds
 public import CoreLean.WilsonLoop.Proof.DressedLoopClass
