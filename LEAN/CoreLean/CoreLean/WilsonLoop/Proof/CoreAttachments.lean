@@ -874,6 +874,8 @@ theorem coreAttachments : True := by
   -- Step A of prop:wilson-local-complex: the action along the moves, to the first order in the rows
   have _ := @RetainedVariational.IsSupportedComparisonOn.norm_plaquetteActionOn_sub_le
   have _ := @RetainedVariational.IsSupportedComparisonOn.norm_plaquetteActionOn_sub_fderiv_le
+  -- Step A of prop:wilson-local-complex: the first variation of the plaquettes which meet a region
+  have _ := @RetainedVariational.exists_norm_fderiv_plaquetteActionOn_meetWeight_le
   trivial
 
 end CoreLean.WilsonLoop
