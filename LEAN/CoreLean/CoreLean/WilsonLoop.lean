@@ -288,6 +288,7 @@ public import CoreLean.WilsonLoop.Core.BoxPairHolomorphic
 public import CoreLean.WilsonLoop.Core.BoxPairLabel
 public import CoreLean.WilsonLoop.Core.BoxPairLocality
 public import CoreLean.WilsonLoop.Core.BoxPairMatched
+public import CoreLean.WilsonLoop.Core.BoxPairMatchedNear
 public import CoreLean.WilsonLoop.Core.BoxPairNear
 public import CoreLean.WilsonLoop.Core.BoxPairReal
 public import CoreLean.WilsonLoop.Core.BoxPairReferenceMove
@@ -3060,6 +3061,7 @@ public import CoreLean.WilsonLoop.Lattice.DifferenceBound
 public import CoreLean.WilsonLoop.Lattice.FieldVariation
 public import CoreLean.WilsonLoop.Lattice.FieldVariationGauge
 public import CoreLean.WilsonLoop.Lattice.ForestGaugeMatch
+public import CoreLean.WilsonLoop.Lattice.ForestGaugeMatchMove
 public import CoreLean.WilsonLoop.Lattice.ForestGaugeMove
 public import CoreLean.WilsonLoop.Lattice.ForestGaugeMoveGauge
 public import CoreLean.WilsonLoop.Lattice.Form1CutOff
