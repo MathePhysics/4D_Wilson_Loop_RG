@@ -5,7 +5,6 @@ public import CoreLean.RemRows
 public import CoreLean.WilsonLoop.Core.ActionFluctuation
 public import CoreLean.WilsonLoop.Core.StepActionChange
 public import CoreLean.WilsonLoop.Core.StepChart
-public import CoreLean.WilsonLoop.Core.UnitFormCurrentPairing
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.TaylorBigO
 
 /-!
@@ -20,10 +19,10 @@ action of the moved configuration `e^{ia₀𝓗(B')}U_{n+1}` is expanded at the 
 
 with `𝖶 = ½ ⟨𝒜₁, Γ𝒜₁⟩ + 𝖵_π(𝒜₁ + H₁𝔟)` holomorphic and vanishing to the third order
 (`eq:action-fluctuation`, `eq:fluctuation-potential`).  This file proves the expansion at a chart
-of upstream (`RetainedUnit.ChartFacts`), and states the three identifications which carry it to
-the step: the moved configuration of the chart is the minimal configuration of the moved data,
-and the linear and the quadratic terms are those of the form of the unit lattice at the
-background.
+of upstream (`RetainedUnit.ChartFacts`), and states the identification which carries it to the
+step: the moved configuration of the chart is the minimal configuration of the moved data.  The
+linear and the quadratic terms are those of the form of the unit lattice at the background
+(`Core/ActionFluctuationUnitForms.lean`).
 
 ## Main definitions
 
@@ -47,11 +46,6 @@ the layer `n`), `stepLayerForm_apply_of_notMem`, `stepLayerForm_apply_mem`, `ste
 * `CoreLean.WilsonLoop.DomainSeq.eventually_action_expMul_eq_action_moveC` (stated, not proved):
   the moved configuration of a field of the moves has the action of the moved configuration of the
   chart (`lem:nearby-critical`, `thm:minimiser`(ii)).
-* `CoreLean.WilsonLoop.DomainSeq.exists_linPart_stepChartRows_eq` (stated, not proved): the linear
-  term is the pairing with the current of the unit lattice (`def:unit-form`).
-* `CoreLean.WilsonLoop.DomainSeq.exists_quadPart_stepChartRows_eq` (stated, not proved): the
-  quadratic term is half the first term of the form of the unit lattice (`eq:unit-first-term`,
-  `thm:landau-operators`(iv)).
 
 ## Implementation notes
 
@@ -224,7 +218,7 @@ theorem stepChartRows_apply {m : ℕ} (hm : m ≤ D.toSeqDom.mM)
       else 0 :=
   constraintRowL_apply _ n _ c
 
-/-! ### The three identifications -/
+/-! ### The minimiser -/
 
 variable [CompactSpace G.carrier]
 
@@ -277,67 +271,6 @@ theorem eventually_action_expMul_eq_action_moveC [ConnectedSpace G.carrier] {r :
   sorry
 
 end Rows
-
-variable [CompactSpace G.carrier]
-
-/-- **The linear term is the pairing with the current of the unit lattice** (Core,
-`prop:action-fluctuation`, `def:unit-form`, `eq:unit-form`): for a compact connected `G` and every
-`L` there is a block size `M_c` such that for the numbers of `thm:minimiser` there is a bound
-`ε₀ > 0` with the following property.  In the setting of a step of the order `n` with `ε₁ ≤ ε₀`,
-for every block exponent `m ≤ e` and every function `B'` on the fine bonds `𝖻(𝒪)`,
-
-`⟨H₁𝔟, J(U_{n+1})⟩ = ⟨H₁ embed(B'), 𝐉⟩`,
-
-the left side with upstream's operator `H₁` of the old sequence regarded with the block size
-`L^m` on the Dirichlet domain the torus (`linPart`), at the background `U_{n+1}` of the mean rule
-and the constraint field `𝔟 = a_n⁻¹ B'` (`stepChartRows`), the right side the pairing with the
-current of the data of the step at the background (`UnitFormData.currentPairing`).  The operators
-of the two sides agree (the Core's averages are upstream's holomorphic ones on the cones,
-`PairConcrete.Data.AgreesWithHolomorphic`; the block size does not enter, upstream's
-`RetainedUnit.liftOne_reblock` and `RetainedUnit.current_reblock`), and `𝔟` is `embed(B')` on the
-bonds of the layers (`RetainedUnit.embB_eq_extend`). -/
-theorem exists_linPart_stepChartRows_eq [ConnectedSpace G.carrier] (L : ℕ) :
-    ∃ Mc : ℕ, ∀ {r : ℝ} (hr : G.IsLogRadius r) (a₀v a₁v B₃ : ℝ), 0 < a₀v → 0 < a₁v →
-      ∃ ε₀ > (0 : ℝ), ∀ {S : Scales}, S.L = L → ∀ {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R]
-        {D : DomainSeq S e he R} {n : ℕ} (hn : n + 1 ≤ S.k) {V : Data G S} {ε₁ : ℝ},
-        D.IsStepSetting hr hG a₀v a₁v B₃ Mc n V ε₁ → ε₁ ≤ ε₀ →
-        ∀ {m : ℕ} (hm : m ≤ D.toSeqDom.mM) (Y : (D.stepCoordinateSets n hn).fine → LieSpace hG),
-          linPart (S := oldSeq (reblockOf D.toSeqDom m hm) n) hG
-              ((D.stepBackground hr hG (TransportRule.mean S hr hG) a₀v a₁v V).cast D.size_eq_N0)
-              (D.stepChartRows hG hn hm Y) =
-            (D.stepBackgroundData hr hG (TransportRule.mean S hr hG) a₀v a₁v n hn V).currentPairing
-              hG (lieForm hG _ Y) := by
-  sorry
-
-/-- **The quadratic term is half the first term of the form of the unit lattice** (Core,
-`prop:action-fluctuation`, `eq:unit-first-term`, `thm:landau-operators`(iv)): for a compact
-connected `G` and every `L` there is a block size `M_c` such that for the numbers of
-`thm:minimiser` there is a bound `ε₀ > 0` with the following property.  In the setting of a step
-of the order `n` with `ε₁ ≤ ε₀`, for every block exponent `m ≤ e` and every function `B'` on the
-fine bonds `𝖻(𝒪)`,
-
-`½ ⟨H₁𝔟, (Δ(U_{n+1}) - Δ'_π - Δ^{(2)}_π) H₁𝔟⟩ = ½ ⟨embed(B'), ((QG₁Q^*)⁻¹ - 𝖺) embed(B')⟩`,
-
-the left side with upstream's operators of the old sequence regarded with the block size `L^m` on
-the Dirichlet domain the torus at the background `U_{n+1}` of the mean rule and the constraint
-field `𝔟 = a_n⁻¹ B'` (`quadPart`), the right side half the first term of the form of the unit
-lattice at the data of the step at the background (`unitFormBlock`).  By `eq:unit-first-term` the
-left side is `½ (⟨𝔟, ((QG₁Q^*)⁻¹ - 𝖺) 𝔟⟩ - ⟨RD^*H₁𝔟, RD^*H₁𝔟⟩)`, and `RD^*H₁ = 0` at the
-background (`thm:landau-operators`(iv)): upstream's `RetainedUnit.firstForm_eq_gamma`.  The block
-size does not enter (upstream's `RetainedUnit.gammaOp_reblock`, `RetainedUnit.firstOp_reblock`). -/
-theorem exists_quadPart_stepChartRows_eq [ConnectedSpace G.carrier] (L : ℕ) :
-    ∃ Mc : ℕ, ∀ {r : ℝ} (hr : G.IsLogRadius r) (a₀v a₁v B₃ : ℝ), 0 < a₀v → 0 < a₁v →
-      ∃ ε₀ > (0 : ℝ), ∀ {S : Scales}, S.L = L → ∀ {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R]
-        {D : DomainSeq S e he R} {n : ℕ} (hn : n + 1 ≤ S.k) {V : Data G S} {ε₁ : ℝ},
-        D.IsStepSetting hr hG a₀v a₁v B₃ Mc n V ε₁ → ε₁ ≤ ε₀ →
-        ∀ {m : ℕ} (hm : m ≤ D.toSeqDom.mM) (Y : (D.stepCoordinateSets n hn).fine → LieSpace hG),
-          quadPart (S := oldSeq (reblockOf D.toSeqDom m hm) n) hG
-              ((D.stepBackground hr hG (TransportRule.mean S hr hG) a₀v a₁v V).cast D.size_eq_N0)
-              (D.stepChartRows hG hn hm Y) =
-            unitFormBlock hG
-              (D.stepBackgroundData hr hG (TransportRule.mean S hr hG) a₀v a₁v n hn V)
-              (lieForm hG _ Y) (lieForm hG _ Y) / 2 := by
-  sorry
 
 end WilsonLoop.DomainSeq
 

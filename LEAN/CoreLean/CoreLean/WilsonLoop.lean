@@ -14,6 +14,7 @@ public import CoreLean.WilsonLoop.Core.ActionFluctuation
 public import CoreLean.WilsonLoop.Core.ActionFluctuationChart
 public import CoreLean.WilsonLoop.Core.ActionFluctuationExpansion
 public import CoreLean.WilsonLoop.Core.ActionFluctuationField
+public import CoreLean.WilsonLoop.Core.ActionFluctuationUnitForms
 public import CoreLean.WilsonLoop.Core.ActivityAnalytic
 public import CoreLean.WilsonLoop.Core.ActivityContinuity
 public import CoreLean.WilsonLoop.Core.ActivityFactorisation

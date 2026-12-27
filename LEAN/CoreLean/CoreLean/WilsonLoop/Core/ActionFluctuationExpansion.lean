@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.WilsonLoop.Core.ActionFluctuationChart
+public import CoreLean.WilsonLoop.Core.ActionFluctuationUnitForms
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.TaylorTwo
 
 /-!
@@ -150,7 +150,9 @@ The proof: at the uniform chart `d` of the old sequence at `U_{n+1}`
 conditions of `lem:nearby-critical`, the moved configuration has the action of the moved
 configuration of the chart (`eventually_action_expMul_eq_action_moveC`), which is expanded at the
 chart (`RetainedUnit.ChartFacts.action_moveC_eq`); its linear and quadratic terms are those of the
-unit lattice (`exists_linPart_stepChartRows_eq`, `exists_quadPart_stepChartRows_eq`), and `𝖶` is
+unit lattice (`IsStepSetting.linPart_stepChartRows_eq`, `IsStepSetting.quadPart_stepChartRows_eq`,
+where `2 max(B₃, 0) ε₀` is below the constant `meanTransportConst` of the regular averages), and
+`𝖶` is
 upstream's remainder of the chart at the constraint field `stepChartRows`, which is `O(‖𝔟‖³)`
 (`RetainedUnit.ChartFacts.isBigO_Wfun`). -/
 theorem exists_action_expMul_moveField_expansion [ConnectedSpace G.carrier] (hG : G.LieInput)
@@ -179,27 +181,24 @@ theorem exists_action_expMul_moveField_expansion [ConnectedSpace G.carrier] (hG 
                   W Y := by
   -- the uniform chart, and the identifications of the linear and the quadratic terms
   obtain ⟨K, -, hK⟩ := CriticalChartNumbers.exists_isUniform hG L 0
-  obtain ⟨Mc₁, hlin⟩ := exists_linPart_stepChartRows_eq hG L
-  obtain ⟨Mc₂, hquad⟩ := exists_quadPart_stepChartRows_eq hG L
-  refine ⟨max (K.stepBlockSize L) (max Mc₁ Mc₂), fun {r} hr a₀v a₁v B₃ ha₀ ha₁ ↦ ?_⟩
-  obtain ⟨ε₁', hε₁', hlin⟩ := hlin hr a₀v a₁v B₃ ha₀ ha₁
-  obtain ⟨ε₂', hε₂', hquad⟩ := hquad hr a₀v a₁v B₃ ha₀ ha₁
+  refine ⟨K.stepBlockSize L, fun {r} hr a₀v a₁v B₃ ha₀ ha₁ ↦ ?_⟩
   -- the bound `ε₀`: the conditions of `lem:nearby-critical` at `α = max(B₃, 0) ε₀`, strictly
   have hc₂ : 0 < regAvgSmallConst G r L := regAvgSmallConst_pos G hr.pos (by omega)
+  have hc₃ : 0 < meanTransportConst G r L := meanTransportConst_pos G hr.pos (by omega)
   have small : ∀ᶠ ε : ℝ in 𝓝[>] 0,
       (L : ℝ) * K.B₅ * (K.Cpf * (max B₃ 0 * ε)) < K.c₄ ∧
       (1 + 10 * K.B₅) * (K.Cpf * (max B₃ 0 * ε)) < K.cb ∧
       512 * (K.B₅ + Real.sqrt N * K.Cpf) * (K.Cpf * (max B₃ 0 * ε)) < 1 ∧
       (1 + K.CJ) * (1 + 10 * K.B₅) * (K.Cpf * (max B₃ 0 * ε)) < a₀v ∧
       (1 + K.CJ) * (1 + 10 * K.B₅) * (K.Cpf * (max B₃ 0 * ε)) < regAvgSmallConst G r L ∧
-      max B₃ 0 * ε < K.a ∧ ε < a₁v ∧ ε < ε₁' ∧ ε < ε₂' := by
+      max B₃ 0 * ε < K.a ∧ ε < a₁v ∧ 2 * (max B₃ 0 * ε) < meanTransportConst G r L := by
     apply Eventually.filter_mono nhdsWithin_le_nhds
     simp only [eventually_and]
     repeat' apply And.intro
     all_goals
       apply ContinuousAt.eventually_lt (by fun_prop) continuousAt_const
-      simp [K.c₄_pos, K.cb_pos, ha₀, hc₂, K.a_pos, ha₁, hε₁', hε₂']
-  obtain ⟨ε₀, hε₀, hs₁, hs₂, hs₃, hs₄, hs₅, hsa, hsa₁, hs₁', hs₂'⟩ :=
+      simp [K.c₄_pos, K.cb_pos, ha₀, hc₂, K.a_pos, ha₁, hc₃]
+  obtain ⟨ε₀, hε₀, hs₁, hs₂, hs₃, hs₄, hs₅, hsa, hsa₁, hsT⟩ :=
     (eventually_mem_nhdsWithin.and small).exists
   refine ⟨ε₀, hε₀, fun {S} hSL {e he R} _ {D n} hn {V ε₁} hset hold hε {a₈ B₆ δ 𝓗} ha₈ h𝓗 ↦ ?_⟩
   have hβ : 0 ≤ max B₃ 0 := le_max_right _ _
@@ -210,23 +209,24 @@ theorem exists_action_expMul_moveField_expansion [ConnectedSpace G.carrier] (hG 
   have hB₅ := K.B₅_nonneg
   have hCJ := K.CJ_nonneg
   -- the chart at the background
-  have hset₀ := hset.mono_blockSize (le_max_left _ _)
   have hLMc : S.L ≤ K.stepBlockSize L := hSL ▸ K.le_stepBlockSize L
   have hε₁a : ε₁ ≤ a₁v := hε.trans hsa₁.le
-  obtain ⟨hm, d, hd, hV⟩ := hK.exists_chartAt_stepBackground hSL hset₀ hn hε₁a
+  obtain ⟨hm, d, hd, hV⟩ := hK.exists_chartAt_stepBackground hSL hset hn hε₁a
     (hαε.trans hsa.le) (TransportRule.mean S hr hG)
   -- the minimiser, and the linear and the quadratic terms
-  have hmin := eventually_action_expMul_eq_action_moveC hG D hn hr hset₀ hLMc hε₁a hold ha₈ h𝓗
+  have hmin := eventually_action_expMul_eq_action_moveC hG D hn hr hset hLMc hε₁a hold ha₈ h𝓗
     hm hV K.a₅_pos (by rw [hL]; exact (mul_le_mul_of_nonneg_left hs (by positivity)).trans_lt hs₁)
     ((mul_le_mul_of_nonneg_left hs (by positivity)).trans_lt hs₂)
     ((mul_le_mul_of_nonneg_left hs (mul_nonneg (by norm_num) (add_nonneg hB₅
       (mul_nonneg (Real.sqrt_nonneg _) (zero_le_one.trans K.one_le_Cpf))))).trans_lt hs₃)
     ((mul_le_mul_of_nonneg_left hs (by positivity)).trans_lt hs₄)
     (by rw [hSL]; exact (mul_le_mul_of_nonneg_left hs (by positivity)).trans_lt hs₅)
-  have hl := hlin hSL hn (hset.mono_blockSize ((le_max_left _ _).trans (le_max_right _ _)))
-    (hε.trans hs₁'.le) hm
-  have hq := hquad hSL hn (hset.mono_blockSize ((le_max_right _ _).trans (le_max_right _ _)))
-    (hε.trans hs₂'.le) hm
+  have hsT' : 2 * (max B₃ 0 * ε₁) ≤ meanTransportConst G r S.L := by
+    rw [hSL]; linarith
+  have hl (Y : (D.stepCoordinateSets n hn).fine → LieSpace hG) :=
+    hset.linPart_stepChartRows_eq hLMc hsT' hm Y
+  have hq (Y : (D.stepCoordinateSets n hn).fine → LieSpace hG) :=
+    hset.quadPart_stepChartRows_eq hLMc hsT' hm hd Y
   -- the remainder `𝖶(𝔟)`
   set ρ := (D.stepChartRows hG hn hm).toContinuousLinearMap
   have hρ0 : Tendsto ρ (𝓝 0) (𝓝 0) := ρ.continuous.tendsto' 0 0 (map_zero ρ)
