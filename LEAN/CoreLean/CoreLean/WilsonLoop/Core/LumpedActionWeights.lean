@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.CollarLayers
 public import CoreLean.WilsonLoop.Core.LumpedActionFirstOrder
 public import CoreLean.WilsonLoop.Core.PlaquetteActionOnWeight
 
@@ -146,6 +147,35 @@ theorem IsSmallOld.abs_farWeight_le (hX : ℓ.IsSmallOld P X) (hL : 28 ≤ C.L)
   · rwa [abs_zero]
   · exact hγ _ ((mem_plaquettesIn.1 hp).2 (mem_plaqCorners_self ..))
       (hX.fst_notMem_oldNbhd_of_notMem hL hp h)
+
+/-- The bound of the weight `γχ'_hη`, `|η| ≤ 1`, on the plaquettes of `X` by that of `γ` on
+`X ∖ W_h`. -/
+theorem IsSmallOld.abs_farWeight_mul_le (hX : ℓ.IsSmallOld P X) (hL : 28 ≤ C.L)
+    {γ : Site C.size → ℝ} {w₀ : ℝ} (hw₀ : 0 ≤ w₀)
+    (hγ : ∀ x ∈ (C.pi n ℓ.ord_le).unionSites X, x ∉ ℓ.oldNbhd X (P.oldOrder n) 0 → |γ x| ≤ w₀)
+    {η : Site C.size × Fin 4 × Fin 4 → ℝ}
+    (hη : ∀ p ∈ plaquettesIn ((C.pi n ℓ.ord_le).unionSites X), |η p| ≤ 1)
+    (p : Site C.size × Fin 4 × Fin 4)
+    (hp : p ∈ plaquettesIn ((C.pi n ℓ.ord_le).unionSites X)) :
+    |(ℓ.farWeight P X γ * η) p| ≤ w₀ := by
+  rw [Pi.mul_apply, abs_mul, ← mul_one w₀]
+  exact mul_le_mul (hX.abs_farWeight_le hL hw₀ hγ p hp) (hη p hp) (abs_nonneg _) hw₀
+
+/-- The weight `γχ'_hη` vanishes on the plaquettes with all their corners in `Y_h`. -/
+theorem farWeight_mul_eq_zero (η : Site C.size × Fin 4 × Fin 4 → ℝ)
+    {p : Site C.size × Fin 4 × Fin 4} (h : p ∈ plaquettesIn (ℓ.oldNbhd X (P.oldOrder n) 3)) :
+    (ℓ.farWeight P X γ * η) p = 0 := by
+  rw [Pi.mul_apply, farWeight, ite_eq_left h, zero_mul]
+
+/-- **The base points of the plaquettes of `χ'_hχ_in`** are inner sites of `X` outside `W_h`, whose
+number in the units of their layers is uniformly bounded
+(`Label.IsSmallOld.scaledSiteCount_sdiff_oldNbhd_le`). -/
+theorem IsSmallOld.fst_mem_of_wilsonInnerWeight_ne_zero (hX : ℓ.IsSmallOld P X) (hL : 28 ≤ C.L)
+    {p : Site C.size × Fin 4 × Fin 4} (hp : p ∈ plaquettesIn ((C.pi n ℓ.ord_le).unionSites X))
+    (h₃ : p ∉ plaquettesIn (ℓ.oldNbhd X (P.oldOrder n) 3)) (h : ℓ.wilsonInnerWeight X p ≠ 0) :
+    p.1 ∈ ℓ.wilsonInnerSites X \ ℓ.oldNbhd X (P.oldOrder n) 0 :=
+  mem_sdiff.2 ⟨mem_wilsonInnerSites_of_wilsonInnerWeight_ne_zero h (mem_plaqCorners_self ..),
+    hX.fst_notMem_oldNbhd_of_notMem hL hp h₃⟩
 
 end Label
 
@@ -426,15 +456,22 @@ following property.  Let `Z` be the real centre of the pair at vanishing fields,
 with `K_⋄^{N+1}(1 + C₂₄M⁷)r_⋄ ≤ c_⋄`, and let `‖𝔠‖_∞ ≤ ρ_c < r_⋄`.  With `σ` the side of the cubes
 of `𝗋_{h+1}` and `T = L M R_{h+1}`, for the derivatives at `0`, at the averages `e^{i𝔠}V`:
 
-* (iii) if `|γ| ≤ w₀` on `X ∖ W_h`, that of the action with the weight `γχ'_h` in a direction
+* (iii) if `|γ| ≤ w₀` on `X ∖ W_h`, that of the action with the weight `γχ'_hη` in a direction
   `(B', 0)`, `B'` zero at a distance of more than `½σ` from `W_h^{∼2}`, is at most
-  `C₀w₀𝒩ˢ_X e^{-δT}‖B'‖`;
+  `C₀w₀𝒩ˢe^{-δT}‖B'‖`, with `𝒩ˢ` the number of the sites of `𝒯` in the units of their layers;
 * (iv) if `|γ| ≤ w₀` on `Y_h`, that of the action with the weight `γχ_h` in a direction
   `x = (B', (g_jB_j)_j)`, `B'` zero within less than `½σ` of `W_h^{∼2}`, is at most
   `C₀w₀T⁴(M⁷L^{-2N}ε₀ + C₂₄M⁷ρ_cL^{-N} + e^{-δT})‖x‖`;
-* (v) if `|γ| ≤ w₀` on `X ∖ W_h`, the norm of that of the action with the weight `γχ'_h` is at most
-  `2S/r_⋄`, with the number `S` for `w₀` (`Label.IsSmallOld.lumpedActionBoundOn` for all the sites
-  of `X`).
+* (v) if `|γ| ≤ w₀` on `X ∖ W_h`, the norm of that of the action with the weight `γχ'_hη` is at
+  most `2S/r_⋄`, with the number `S` for `w₀` and the sites of `𝒯`
+  (`Label.IsSmallOld.lumpedActionBoundOn`).
+
+Here `|η| ≤ 1` on the plaquettes of `X`, and `𝒯` contains the base points of those with `η ≠ 0`
+which are not in `Y_h`.  The Core has `η = 1` and counts all the sites of `X`, `𝒯 = X`; their number
+is not bounded in `n` (`Label.IsSmallOld.pow_three_le_scaledSiteCount`).  With `η = χ_in` the set
+`𝒯` of the inner sites of `X` outside `W_h` is admitted
+(`Label.IsSmallOld.fst_mem_of_wilsonInnerWeight_ne_zero`), whose number is bounded; for the
+plaquettes with `χ_in = 0` see `HasSupportMovedMinimiser.exists_norm_lumpedAction_collar_sub_le`.
 
 In the Core `γ = g_n⁻²` in (iii) and (iv), and `γ = e = g''(·)⁻² - g_n⁻²`,
 `w₀ = (N + 1)β_max` in (v) (`Label.IsSmallOld.abs_invCouplingSq_sub_le`). -/
@@ -462,13 +499,18 @@ theorem HasSupportMovedMinimiser.exists_norm_fderiv_lumpedAction_weight_le
       ∀ {ρ : ℝ}, 0 < ρ → ρ < rd → ∀ {𝔠 : ℓ.OuterCoordinates P.toOperationParams X hG}, ‖𝔠‖ ≤ ρ →
       ∀ {γ : Site C.size → ℝ} {w₀ : ℝ}, 0 ≤ w₀ →
       ((∀ x ∈ (C.pi n ℓ.ord_le).unionSites X, x ∉ ℓ.oldNbhd X (P.oldOrder n) 0 → |γ x| ≤ w₀) →
+        ∀ {η : Site C.size × Fin 4 × Fin 4 → ℝ} {T : Finset (Site C.size)},
+        (∀ p ∈ plaquettesIn ((C.pi n ℓ.ord_le).unionSites X), |η p| ≤ 1) →
+        (∀ p ∈ plaquettesIn ((C.pi n ℓ.ord_le).unionSites X),
+          p ∉ plaquettesIn (ℓ.oldNbhd X (P.oldOrder n) 3) → η p ≠ 0 → p.1 ∈ T) →
         ∀ {B' : hX.BoxCoordinates hL hG},
         (∀ i (hi : i ≤ C.k), ∀ b ∈ hX.boxBonds hL i hi, B'.toField i b ≠ 0 →
           ∃ x ∈ ℓ.oldNbhd X (P.oldOrder n) 2, 2 * dinf x ((C.cells i hi).centre b.2) ≤
             C.M * C.R (P.oldOrder n + 1) * C.L ^ (P.oldOrder n + 1)) →
         ‖fderiv ℂ (fun x ↦ hX.lumpedAction hL 𝔫 Z V (ℓ.pairReference P X 𝔫 K Kd R c₉ B₈ ε V)
-            F.toComplex (ℓ.farWeight P.toOperationParams X γ) (𝔠, x)) 0 (B', 0)‖ ≤
-          C₀ * w₀ * (hX.stageLocalSeq hL 𝔫 0).scaledSiteCount ((C.pi n ℓ.ord_le).unionSites X) *
+            F.toComplex (ℓ.farWeight P.toOperationParams X γ * η) (𝔠, x)) 0
+              (B', 0)‖ ≤
+          C₀ * w₀ * (hX.stageLocalSeq hL 𝔫 0).scaledSiteCount T *
             Real.exp (-(δ * (C.L * C.M * C.R (P.oldOrder n + 1)))) * ‖B'‖) ∧
       ((∀ x ∈ ℓ.oldNbhd X (P.oldOrder n) 3, |γ x| ≤ w₀) →
         ∀ {B' : hX.BoxCoordinates hL hG},
@@ -486,10 +528,13 @@ theorem HasSupportMovedMinimiser.exists_norm_fderiv_lumpedAction_weight_le
               C₂₄ * (C.M : ℝ) ^ 7 * ρ * ((C.L : ℝ) ^ P.depth)⁻¹ +
               Real.exp (-(δ * (C.L * C.M * C.R (P.oldOrder n + 1))))) * ‖x‖) ∧
       ((∀ x ∈ (C.pi n ℓ.ord_le).unionSites X, x ∉ ℓ.oldNbhd X (P.oldOrder n) 0 → |γ x| ≤ w₀) →
+        ∀ {η : Site C.size × Fin 4 × Fin 4 → ℝ} {T : Finset (Site C.size)},
+        (∀ p ∈ plaquettesIn ((C.pi n ℓ.ord_le).unionSites X), |η p| ≤ 1) →
+        (∀ p ∈ plaquettesIn ((C.pi n ℓ.ord_le).unionSites X),
+          p ∉ plaquettesIn (ℓ.oldNbhd X (P.oldOrder n) 3) → η p ≠ 0 → p.1 ∈ T) →
         ‖fderiv ℂ (fun x ↦ hX.lumpedAction hL 𝔫 Z V (ℓ.pairReference P X 𝔫 K Kd R c₉ B₈ ε V)
-            F.toComplex (ℓ.farWeight P.toOperationParams X γ) (𝔠, x)) 0‖ ≤
-          2 * hX.lumpedActionBoundOn hL 𝔫 ((C.pi n ℓ.ord_le).unionSites X) Kd.B₆ C₂₄ Kc CX δ ε rd
-            w₀ / rd) := by
+            F.toComplex (ℓ.farWeight P.toOperationParams X γ * η) (𝔠, x)) 0‖ ≤
+          2 * hX.lumpedActionBoundOn hL 𝔫 T Kd.B₆ C₂₄ Kc CX δ ε rd w₀ / rd) := by
   obtain ⟨C₁, δ₁, ϱ₁, hC₁, hδ₁, H₁⟩ := hS.exists_norm_fderiv_lumpedAction_box_le_of_base_mem hK
   obtain ⟨C₂, δ₂, ϱ₂, hC₂, hδ₂, H₂⟩ := hS.exists_norm_fderiv_lumpedAction_oldNbhd_le hK
   refine ⟨max ϱ₁ ϱ₂, ?_⟩
@@ -538,18 +583,21 @@ theorem HasSupportMovedMinimiser.exists_norm_fderiv_lumpedAction_weight_le
       (h : max Kc₁ (max Kc₂ Kc₃) ^ (P.depth + 1) * ((1 + C₂₄ * (C.M : ℝ) ^ 7) * rd) ≤ c') :
       K' ^ (P.depth + 1) * ((1 + C₂₄ * (C.M : ℝ) ^ 7) * rd) ≤ c' := le_trans (by gcongr) h
   have hexp {δ' : ℝ} (h : δ ≤ δ') : Real.exp (-(δ' * T)) ≤ Real.exp (-(δ * T)) := by gcongr
-  have hNs := (hX.stageLocalSeq hL 𝔫 0).scaledSiteCount_nonneg ((C.pi n ℓ.ord_le).unionSites X)
-  have hbase : ∀ p ∈ plaquettesIn ((C.pi n ℓ.ord_le).unionSites X),
-      p.1 ∈ (C.pi n ℓ.ord_le).unionSites X := fun p hp ↦
-    (mem_plaquettesIn.1 hp).2 (mem_plaqCorners_self ..)
   have hM₇ : C₂₄ * (C.M : ℝ) ^ 7 * ε ≤ min c₁ c₂ := by
     rw [mul_assoc, ← le_div_iff₀' hC₂₄₀]
     exact (Label.le_of_labelDataSize_le hZ.pos.le hsM).1
-  refine ⟨fun hγ B' hB' ↦ ?_, fun hγ B' hB' B x hx ↦ ?_, fun hγ ↦ ?_⟩
+  have hmem {η : Site C.size × Fin 4 × Fin 4 → ℝ} {𝒯 : Finset (Site C.size)}
+      (h𝒯 : ∀ p ∈ plaquettesIn ((C.pi n ℓ.ord_le).unionSites X),
+        p ∉ plaquettesIn (ℓ.oldNbhd X (P.oldOrder n) 3) → η p ≠ 0 → p.1 ∈ 𝒯) (p)
+      (hp : p ∈ plaquettesIn ((C.pi n ℓ.ord_le).unionSites X))
+      (h : (ℓ.farWeight P.toOperationParams X γ * η) p ≠ 0) : p.1 ∈ 𝒯 :=
+    h𝒯 p hp (fun h' ↦ h (Label.farWeight_mul_eq_zero γ η h')) (right_ne_zero_of_mul h)
+  refine ⟨fun hγ η 𝒯 hη h𝒯 B' hB' ↦ ?_, fun hγ B' hB' B x hx ↦ ?_, fun hγ η 𝒯 hη h𝒯 ↦ ?_⟩
   · refine (H₁ h𝔫 h𝔱 hZ₃ hrd hrdε (hM₇.trans (min_le_left _ _))
       (hκ hKc₁ (le_max_left _ _) hsm₁) (h𝔠.trans hρrd.le) hB' hw₀
-      (hX.abs_farWeight_le hL hw₀ hγ)
-      (fun p _ h0 h ↦ h0 (ite_eq_left h)) fun p hp _ ↦ hbase p hp).trans ?_
+      (hX.abs_farWeight_mul_le hL hw₀ hγ hη)
+      (fun p _ h0 h ↦ h0 (Label.farWeight_mul_eq_zero γ η h)) (hmem h𝒯)).trans ?_
+    have hNs := (hX.stageLocalSeq hL 𝔫 0).scaledSiteCount_nonneg 𝒯
     rw [← hT]
     gcongr
     linarith [mul_nonneg (mul_nonneg zero_le_two hC₂) hC₄₀.le]
@@ -578,8 +626,9 @@ theorem HasSupportMovedMinimiser.exists_norm_fderiv_lumpedAction_weight_le
       { hF with plaqSmallOn := hF.plaqSmallOn.mono hεε }
       ((Label.labelDataSize_antitone hδl₃).trans hs₃)
       (hκ hKc₃ ((le_max_right _ _).trans (le_max_right _ _)) hsm₃) (h𝔠.trans_lt hρrd) hw₀
-      (hX.abs_farWeight_le hL hw₀ hγ) (fun p hp h ↦ ite_eq_left <| by_contra fun h' ↦
-        h (hX.mem_plaquettesIn_oldFarSites hL hp h')) fun p hp _ ↦ hbase p hp).trans ?_
+      (hX.abs_farWeight_mul_le hL hw₀ hγ hη)
+      (fun p hp h ↦ Label.farWeight_mul_eq_zero γ η <| by_contra fun h' ↦
+        h (hX.mem_plaquettesIn_oldFarSites hL hp h')) (hmem h𝒯)).trans ?_
     exact div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left
       (hX.lumpedActionBoundOn_mono hL 𝔫 _ Kd.B₆_nonneg hC₂₄₀.le (zero_le_one.trans hKc₃)
         ((le_max_right _ _).trans (le_max_right _ _)) (zero_le_one.trans hCX) hδl₃ hZ.pos.le hrd.le

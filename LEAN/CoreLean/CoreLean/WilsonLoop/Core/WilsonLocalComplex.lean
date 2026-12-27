@@ -1,8 +1,8 @@
 module
 
-public import CoreLean.WilsonLoop.Core.CollarStageAction
 public import CoreLean.WilsonLoop.Core.FarFieldFirstOrder
 public import CoreLean.WilsonLoop.Core.FarPlaquetteSlice
+public import CoreLean.WilsonLoop.Core.LumpedActionCollar
 public import CoreLean.WilsonLoop.Core.LumpedActionFirstOrderSum
 public import CoreLean.WilsonLoop.Core.LumpedActionSlice
 public import CoreLean.WilsonLoop.Core.NearOldRegion
@@ -342,12 +342,11 @@ theorem HasSupportMovedMinimiser.exists_norm_localWilsonFamily_sub_le
   -- (B0)
   have _ := @HasSupportMovedMinimiser.exists_norm_lumpedAction_sub_pairBoxConfig_le
   -- (B1): the parts (i) and (iii)-(v) and their sum, and the part (ii)
-  have _ := @HasSupportMovedMinimiser.exists_norm_fderiv_lumpedAction_farWeight_le
+  have _ := @HasSupportMovedMinimiser.exists_norm_fderiv_lumpedAction_farWeight_inner_le
   have _ := @HasSupportMovedMinimiser.exists_norm_fderiv_lumpedAction_one_le
   -- the outer collar, the number of the inner sites in the units of the layers, and the radii
-  have _ := @HasSupportMovedMinimiser.exists_norm_action_collar_sub_le
+  have _ := @HasSupportMovedMinimiser.exists_norm_lumpedAction_collar_sub_le
   have _ := @Label.IsSmallOld.scaledSiteCount_sdiff_oldNbhd_le
-  have _ := @Label.mem_wilsonInnerSites_of_wilsonInnerWeight_ne_zero
   have _ := @AdmissibleConstants.eventually_R_oldOrder_succ_le_mul
   sorry
 
