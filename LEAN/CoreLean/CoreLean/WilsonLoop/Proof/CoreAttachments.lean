@@ -690,6 +690,8 @@ theorem coreAttachments : True := by
   -- the tests of a stage imply the earlier ones (prop:preparatory-tests, prop:preparatory)
   have _ := @MinimiserConstants.eventually_exists_isPreparatoryConstants
   have _ := @MinimiserConstants.IsPreparatoryConstants.exists_earlierTestsPass
+  -- lem:two-minimisers-near, for lem:wilson-tail and prop:lumped-real
+  have _ := @MinimiserConstants.TwoMinimisersComparison.abs_action_sub_le
   trivial
 
 end CoreLean.WilsonLoop
