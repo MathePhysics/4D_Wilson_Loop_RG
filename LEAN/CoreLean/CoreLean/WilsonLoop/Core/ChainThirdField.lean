@@ -9,20 +9,29 @@ public import CoreLean.WilsonLoop.Core.ThirdLinkIdentity
 
 The third field of the chain (Core, `eq:chain-fields`) is `𝓗^{(0)}_𝔧(s₁; 𝔟)`: the function `𝓗` of
 the sequence of the label at the pair `(U_{1,2}, J(U_{1,2}))`, with the source `G̃(s₁)𝔧` of the
-fixed-point map in the place of `G̃(s₁)J`, for the source `𝔧` of `eq:cut-source`.  At the new
-background and at the parameters `s₁ = (1, …, 1)` it is the field
-`𝓗^{(0)}_{1,2}(𝔟^{(0)}_{1,2})` of `lem:third-link-identity`.  This file proves this.
+fixed-point map in the place of `G̃(s₁)J`, for the source `𝔧` of `eq:cut-source`.  The lemma says
+that at the new background and at the parameters `s₁ = (1, …, 1)` it is the field
+`𝓗^{(0)}_{1,2}(𝔟^{(0)}_{1,2})` of `lem:third-link-identity`.  This file proves the identity of the
+two functions, `𝓗^{(0)}_{1,2}(𝔟^{(0)}_{1,2}) = 𝓗(𝔟^{(0)}_{1,2}; G̃𝔧)` at the pair
+`(U_{1,2}, J(U_{1,2}))`.  The third field of `eq:chain-fields` itself, at a general pair, has no
+definition here: see the first of the implementation notes for what is left.
 
 ## Main statements
 
 In the namespace `CoreLean.WilsonLoop.Label.RChoice.ChainHyp`:
 * `exists_isFixedPointPair_chainCutField`: the linearising map and the fixed point at the pair
   exist.
-* `thirdLinkForm_eq_solution_chainLiftSource`: **the last sentence of `lem:cut-source`**, for
-  every such pair of maps.
+* `thirdLinkForm_eq_solution_chainLiftSource`: **the identity in the last sentence of
+  `lem:cut-source`**, for every such pair of maps.
 
 ## Implementation notes
 
+* **What is not stated here.**  The right side is the third field of `eq:chain-fields` at the new
+  background by three facts of the Core.  (a) The pair of the third field, `c_2` on `𝒴` and `U_2`
+  elsewhere on `𝒲₂`, with the second entry `θJ_C + (1 - θ)𝕁_2`, is there `(U_{1,2}, J(U_{1,2}))`
+  (`prop:chain-real`).  (b) The constraint field of the third field, cut to the bonds with both ends
+  in a set `X^{∼-1}`, is there `𝔟^{(0)}_{1,2}` (the remark after `def:chain-fields`).  (c) The
+  transform by `𝗄_2` is trivial there.
 * **The field with a source.**  `retainedNestedDirichletSolution hG Ω U J C F μ f` is `𝓗(μ; f)`,
   formed from the linearising map `C` and the fixed point `F B f` of the map `Φ₀` with the source
   `f` (`IsFixedPointPair`).  It does not depend on the choice of `C` and `F`.
@@ -122,12 +131,16 @@ theorem RChoice.ChainHyp.exists_isFixedPointPair_chainCutField
         ((hρ.chainCutField 𝔟 hL V W₀).toConfig.cast ℓ.toDomainSeq.size_eq_N0)) a C' F :=
   (H.exists_expansionField_chainCutField hα₀ hα₁ hE).imp fun _ ↦ .imp fun _ h ↦ h.1
 
-/-- **The last sentence of `lem:cut-source`** (Core): at the new background and at the parameters
-one the third field of `eq:chain-fields` is the field `𝓗^{(0)}_{1,2}(𝔟^{(0)}_{1,2})` of
-`lem:third-link-identity`.  The third field is the function `𝓗` of the sequence of the label at the
-pair `(U_{1,2}, J(U_{1,2}))`, with the source `G̃𝔧` in the fixed-point map, `𝔧` of `eq:cut-source`.
-It is formed from any linearising map and fixed point of the pair
-(`exists_isFixedPointPair_chainCutField`). -/
+/-- **The identity in the last sentence of `lem:cut-source`** (Core): the field
+`𝓗^{(0)}_{1,2}(𝔟^{(0)}_{1,2})` of `lem:third-link-identity` is `𝓗(𝔟^{(0)}_{1,2}; G̃𝔧)`, the function
+`𝓗` of the sequence of the label at the pair `(U_{1,2}, J(U_{1,2}))`, with the source `G̃𝔧` in the
+fixed-point map, `𝔧` of `eq:cut-source`.  It is formed from any linearising map and fixed point of
+the pair (`exists_isFixedPointPair_chainCutField`).
+
+At the new background and at the parameters one, where the pair of the third field of
+`eq:chain-fields` is `(U_{1,2}, J(U_{1,2}))` by `prop:chain-real`, its constraint field is
+`𝔟^{(0)}_{1,2}` by the remark after `def:chain-fields`, and the transform by `𝗄_2` is trivial, the
+right side is the third field.  These identifications are not stated here. -/
 theorem RChoice.ChainHyp.thirdLinkForm_eq_solution_chainLiftSource
     (H : ρ.ChainHyp 𝔟 hL hρ K' Kd K ε₁ α₀ α₁ V W₀ VΛ Vn)
     (H₀ : ThirdLinkHyp hρ 𝔟 hL ε₁ α₀ α₁ V W₀ V₀) (hα₀ : 0 < α₀) (hα₁ : 0 ≤ α₁)
