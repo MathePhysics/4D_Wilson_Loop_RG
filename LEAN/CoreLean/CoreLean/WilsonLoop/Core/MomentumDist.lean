@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Pow.Integral
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.CubicLattice
 
-@[expose] public section
-
 /-!
 # The distance of a momentum to the lattice `2π ℤ^d` of the periods
 
@@ -21,7 +19,8 @@ distance `d(q)` from `q` to `2π ℤ^d`: a singular factor of degree `s` has nor
 ## Main statements
 
 * `CoreLean.WilsonLoop.momentumDist_of_mem_cube`: `d(q) = |q|` on the Brillouin zone
-  `[-π, π]^ι = EuclideanSpace.cube ι π`.
+  `[-π, π]^ι = EuclideanSpace.cube ι π`, and every momentum has a translate there
+  (`CoreLean.WilsonLoop.exists_add_mem_cube_momentumDist_eq`).
 * `CoreLean.WilsonLoop.momentumDist_add_of_mem`, `CoreLean.WilsonLoop.momentumDist_neg`,
   `CoreLean.WilsonLoop.momentumDist_add_le`: `d` is periodic, even and subadditive;
   `CoreLean.WilsonLoop.lipschitzWith_momentumDist`: it is `1`-Lipschitz,
@@ -56,6 +55,8 @@ distance `d(q)` from `q` to `2π ℤ^d`: a singular factor of degree `s` has nor
   the same".
 -/
 
+@[expose] public section
+
 open Set Metric MeasureTheory EuclideanSpace
 open scoped Real
 
@@ -83,6 +84,14 @@ theorem momentumDist_of_mem_cube {q : EuclideanSpace ℝ ι} (hq : q ∈ cube ι
     momentumDist q = ‖q‖ :=
   infDist_cubicLattice_of_mem_cube hq
 
+/-- **Every momentum has a translate in the Brillouin zone at which `d` is the norm**: there is
+`g ∈ 2π ℤ^ι` with `g + q ∈ [-π, π]^ι`, and then `d(q) = |g + q|`. -/
+theorem exists_add_mem_cube_momentumDist_eq (q : EuclideanSpace ℝ ι) :
+    ∃ g ∈ cubicLattice ι π, g + q ∈ cube ι π ∧ momentumDist q = ‖g + q‖ := by
+  obtain ⟨g, hg, hgq⟩ := exists_add_mem_cubeIco Real.pi_pos q
+  exact ⟨g, hg, cubeIco_subset_cube hgq, by
+    rw [← momentumDist_add_of_mem hg, momentumDist_of_mem_cube (cubeIco_subset_cube hgq)]⟩
+
 /-- `d(q) ≤ |q|`, since `0` is a point of the lattice. -/
 theorem momentumDist_le_norm (q : EuclideanSpace ℝ ι) : momentumDist q ≤ ‖q‖ := by
   simpa [momentumDist] using infDist_le_dist_of_mem (x := q) (zero_mem (cubicLattice ι π))
@@ -91,15 +100,25 @@ theorem momentumDist_le_norm (q : EuclideanSpace ℝ ι) : momentumDist q ≤ �
 theorem momentumDist_zero : momentumDist (0 : EuclideanSpace ℝ ι) = 0 :=
   le_antisymm ((momentumDist_le_norm 0).trans_eq norm_zero) (momentumDist_nonneg 0)
 
+/-- **An isometry which preserves the lattice `2π ℤ^ι` preserves the distance `d` to it**:
+`d(e x) = d(x)` if `e x ∈ 2π ℤ^ι ↔ x ∈ 2π ℤ^ι` for all `x`. -/
+theorem momentumDist_map_of_mem_cubicLattice_iff
+    (e : EuclideanSpace ℝ ι ≃ᵢ EuclideanSpace ℝ ι)
+    (he : ∀ x, e x ∈ cubicLattice ι π ↔ x ∈ cubicLattice ι π) (x : EuclideanSpace ℝ ι) :
+    momentumDist (e x) = momentumDist x := by
+  have himage : e '' (cubicLattice ι π : Set (EuclideanSpace ℝ ι)) = cubicLattice ι π := by
+    ext y
+    refine ⟨fun ⟨z, hz, hzy⟩ ↦ hzy ▸ (he z).2 hz, fun hy ↦ ⟨e.symm y, ?_, e.apply_symm_apply y⟩⟩
+    exact (he _).1 (by simpa using hy)
+  rw [momentumDist, momentumDist]
+  conv_lhs => rw [← himage]
+  exact infDist_image e.isometry
+
 /-- `d` is even: `d(-q) = d(q)`. -/
 @[simp]
-theorem momentumDist_neg (q : EuclideanSpace ℝ ι) : momentumDist (-q) = momentumDist q := by
-  have himage : Neg.neg '' (cubicLattice ι π : Set (EuclideanSpace ℝ ι)) = cubicLattice ι π := by
-    ext x
-    exact ⟨fun ⟨y, hy, hyx⟩ ↦ hyx ▸ neg_mem hy, fun hx ↦ ⟨-x, neg_mem hx, neg_neg x⟩⟩
-  have h := infDist_image (isometry_neg (G := EuclideanSpace ℝ ι)) (x := q)
-    (t := (cubicLattice ι π : Set (EuclideanSpace ℝ ι)))
-  rwa [himage] at h
+theorem momentumDist_neg (q : EuclideanSpace ℝ ι) : momentumDist (-q) = momentumDist q :=
+  momentumDist_map_of_mem_cubicLattice_iff (IsometryEquiv.neg (EuclideanSpace ℝ ι))
+    (fun _ ↦ neg_mem_iff) q
 
 /-- `d` is subadditive: `d(q + p) ≤ d(q) + d(p)`. -/
 theorem momentumDist_add_le (q p : EuclideanSpace ℝ ι) :

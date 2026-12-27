@@ -1,11 +1,8 @@
 module
 
-public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.MeanValue
+public import CoreLean.WilsonLoop.ForMathlib.Algebra.Group.SecondCentralDiff
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.MulAction
-public import Mathlib.Analysis.Calculus.ContDiff.Operations
 public import Mathlib.Analysis.InnerProductSpace.LinearMap
-
-@[expose] public section
 
 /-!
 # The calculus of second differences `DC(m)`
@@ -45,9 +42,8 @@ arbitrary region `S` of pairs, with explicit constants, and their calculus.
 * `secondDiffClassWith_const_step`, `secondDiffClassWith_const`: functions of `ℓ` alone.
 * `secondDiffClassWith_bilin_add`, `secondDiffClassWith_norm_add_sq`: `B(ℓ + ξ, ℓ + ξ)` and
   `|ℓ + ξ|²` are in `DC(2)` on `|ξ| ≤ |ℓ|/2`.
-* `SecondDiffClassWith.of_fderiv`, `SecondDiffClassWith.of_contDiffAt`: the bounds on the
-  differences from bounds on the first two derivatives in the step, on the balls `|v| ≤ |ξ|`
-  (the mean value theorem, "Bounds on N").
+* The classes from bounds on derivatives, and the functions of class `C^n` in the classes, are in
+  `Core/SecondDiffClass/ContDiff.lean`.
 
 ## Implementation notes
 
@@ -58,15 +54,15 @@ and reciprocals).  The three bounds are required at every point of `S`; on a reg
 (`IsSecondDiffRegion`) the bound on `|F|` then holds at `(ℓ, 0)` and the bound on the first
 difference at `(ℓ, -ξ)`, as the product and reciprocal rules use.  The bounds mean the source's
 only where `‖ℓ‖ > 0`, since `zpow` is totalised at `0`.  The constants of the closure lemmas are
-explicit and not optimised: `4 C₁ C₂` for products and `3 C² / c³` for reciprocals.  The bridge
-from derivatives gives the second difference with the constant `1` where the source has `2`
-(`Convex.norm_secondCentralDiff_le_of_lipschitzOnWith`).
+explicit and not optimised: `4 C₁ C₂` for products and `3 C² / c³` for reciprocals.  
 
 ## References
 
 * Balaban supplement (`BALABAN_SUPPLEMENT.tex`), proof of `lem:infrared`: "Bounds on N",
   "A calculus of second differences", `eq:product-difference`.
 -/
+
+@[expose] public section
 
 open Metric fwdDiff
 open scoped RealInnerProductSpace
@@ -562,6 +558,28 @@ theorem secondDiffClassWith_norm_add_sq {H : Type*} [NormedAddCommGroup H]
   convert h using 3 with ℓ ξ
   exact (real_inner_self_eq_norm_sq _).symm
 
+/-- **`1/|ℓ|² ∈ DC(-2)`** with the constant `1` on every region, a function of `ℓ` alone. -/
+theorem secondDiffClassWith_inv_norm_sq (hS : IsSecondDiffRegion S) :
+    SecondDiffClassWith 1 (-2) S fun ℓ (_ : X) ↦ (‖ℓ‖ ^ 2)⁻¹ :=
+  secondDiffClassWith_const_step hS fun ℓ _ _ ↦ by
+    rw [one_mul, norm_inv, norm_pow, norm_norm, zpow_neg, zpow_ofNat]
+
+/-- **`1/|ℓ + ξ|² ∈ DC(-2)`** on every region in `|ξ| ≤ |ℓ|/2` (Balaban supplement, proof of
+`lem:infrared`), with the constant `1200`: `|ℓ + ξ|² ∈ DC(2)` and `|ℓ + ξ|² ≥ |ℓ|²/4`. -/
+theorem secondDiffClassWith_inv_norm_add_sq {H : Type*} [NormedAddCommGroup H]
+    [InnerProductSpace ℝ H] {S : Set (H × H)} (hS : IsSecondDiffRegion S)
+    (hS' : S ⊆ {p | ‖p.2‖ ≤ ‖p.1‖ / 2}) :
+    SecondDiffClassWith 1200 (-2) S fun ℓ ξ ↦ (‖ℓ + ξ‖ ^ 2)⁻¹ := by
+  have h := SecondDiffClassWith.inv hS (secondDiffClassWith_norm_add_sq.mono hS') (c := 1 / 4)
+    (by norm_num) fun ℓ ξ h ↦ by
+      have := norm_sub_le (ℓ + ξ) ξ
+      rw [add_sub_cancel_right] at this
+      have hl : ‖ℓ‖ / 2 ≤ ‖ℓ + ξ‖ := by linarith [show ‖ξ‖ ≤ ‖ℓ‖ / 2 from hS' h]
+      rw [Real.norm_of_nonneg (sq_nonneg _), zpow_ofNat]
+      nlinarith [pow_le_pow_left₀ (by positivity) hl 2]
+  convert h using 1
+  norm_num
+
 end Members
 
 /-! ### The classes without constants -/
@@ -653,63 +671,5 @@ theorem of_le_of_le_norm {m' : ℤ} (hS : IsSecondDiffRegion S) (hF : SecondDiff
 end SecondDiffClass
 
 end Seminormed
-
-/-! ### From bounds on the derivatives -/
-
-namespace SecondDiffClassWith
-
-variable [NormedAddCommGroup X] [NormedSpace ℝ X] [NormedAddCommGroup V] [NormedSpace ℝ V]
-  {C : ℝ} {m : ℤ} {S : Set (E × X)} {F : E → X → V}
-
-/-- **The classes `DC(m)` from bounds on the derivatives in the step** (Balaban supplement, proof
-of `lem:infrared`, "Bounds on N"): if `|F| ≤ C |ℓ|^m` on the region and, on each ball
-`|v| ≤ |ξ|`, `F(ℓ, ·)` is twice differentiable with `|D_ξ F(ℓ, v)| ≤ C |ℓ|^(m-1)` and
-`|D²_ξ F(ℓ, v)| ≤ C |ℓ|^(m-2)`, then `F ∈ DC(m)` with the constant `C`, by the mean value
-theorem (`Convex.norm_image_sub_le_of_norm_fderiv_le`,
-`Convex.norm_secondCentralDiff_le_of_norm_fderiv_fderiv_le`). -/
-theorem of_fderiv (hF : ∀ ⦃ℓ ξ⦄, (ℓ, ξ) ∈ S → ‖F ℓ ξ‖ ≤ C * ‖ℓ‖ ^ m)
-    (hd : ∀ ⦃ℓ ξ⦄, (ℓ, ξ) ∈ S → ∀ v ∈ closedBall (0 : X) ‖ξ‖, DifferentiableAt ℝ (F ℓ) v)
-    (hd' : ∀ ⦃ℓ ξ⦄, (ℓ, ξ) ∈ S → ∀ v ∈ closedBall (0 : X) ‖ξ‖,
-      DifferentiableAt ℝ (fderiv ℝ (F ℓ)) v)
-    (hD : ∀ ⦃ℓ ξ⦄, (ℓ, ξ) ∈ S → ∀ v ∈ closedBall (0 : X) ‖ξ‖,
-      ‖fderiv ℝ (F ℓ) v‖ ≤ C * ‖ℓ‖ ^ (m - 1))
-    (hD' : ∀ ⦃ℓ ξ⦄, (ℓ, ξ) ∈ S → ∀ v ∈ closedBall (0 : X) ‖ξ‖,
-      ‖fderiv ℝ (fderiv ℝ (F ℓ)) v‖ ≤ C * ‖ℓ‖ ^ (m - 2)) :
-    SecondDiffClassWith C m S F := by
-  refine ⟨hF, fun ℓ ξ h ↦ ?_, fun ℓ ξ h ↦ ?_⟩
-  · have := (convex_closedBall (0 : X) ‖ξ‖).norm_image_sub_le_of_norm_fderiv_le (hd h) (hD h)
-      (mem_closedBall_self (norm_nonneg ξ)) (by simp : ξ ∈ closedBall (0 : X) ‖ξ‖)
-    rw [sub_zero] at this
-    linarith
-  · have := (convex_closedBall (0 : X) ‖ξ‖).norm_secondCentralDiff_le_of_norm_fderiv_fderiv_le
-      (hd h) (hd' h) (hD' h) (x := 0) (h := ξ) (by simp) (by simp)
-    linarith
-
-/-- **The classes `DC(m)` from bounds on the derivatives in the step**, for maps `F(ℓ, ·)` of
-class `C²` near each ball `|v| ≤ |ξ|` (Balaban supplement, proof of `lem:infrared`, "Bounds on
-N"); see `of_fderiv`. -/
-theorem of_contDiffAt (hF : ∀ ⦃ℓ ξ⦄, (ℓ, ξ) ∈ S → ‖F ℓ ξ‖ ≤ C * ‖ℓ‖ ^ m)
-    (hc : ∀ ⦃ℓ ξ⦄, (ℓ, ξ) ∈ S → ∀ v ∈ closedBall (0 : X) ‖ξ‖, ContDiffAt ℝ 2 (F ℓ) v)
-    (hD : ∀ ⦃ℓ ξ⦄, (ℓ, ξ) ∈ S → ∀ v ∈ closedBall (0 : X) ‖ξ‖,
-      ‖fderiv ℝ (F ℓ) v‖ ≤ C * ‖ℓ‖ ^ (m - 1))
-    (hD' : ∀ ⦃ℓ ξ⦄, (ℓ, ξ) ∈ S → ∀ v ∈ closedBall (0 : X) ‖ξ‖,
-      ‖fderiv ℝ (fderiv ℝ (F ℓ)) v‖ ≤ C * ‖ℓ‖ ^ (m - 2)) :
-    SecondDiffClassWith C m S F :=
-  of_fderiv hF (fun _ _ h v hv ↦ (hc h v hv).differentiableAt (by norm_num))
-    (fun _ _ h v hv ↦ ((hc h v hv).fderiv_right (m := 1) (by norm_num)).differentiableAt
-      (by norm_num)) hD hD'
-
-/-- **The classes `DC(m)` from bounds on the derivatives in the step**, for maps `F(ℓ, ·)` of
-class `C²`; see `of_contDiffAt`. -/
-theorem of_contDiff (hF : ∀ ⦃ℓ ξ⦄, (ℓ, ξ) ∈ S → ‖F ℓ ξ‖ ≤ C * ‖ℓ‖ ^ m)
-    (hc : ∀ ⦃ℓ ξ⦄, (ℓ, ξ) ∈ S → ContDiff ℝ 2 (F ℓ))
-    (hD : ∀ ⦃ℓ ξ⦄, (ℓ, ξ) ∈ S → ∀ v ∈ closedBall (0 : X) ‖ξ‖,
-      ‖fderiv ℝ (F ℓ) v‖ ≤ C * ‖ℓ‖ ^ (m - 1))
-    (hD' : ∀ ⦃ℓ ξ⦄, (ℓ, ξ) ∈ S → ∀ v ∈ closedBall (0 : X) ‖ξ‖,
-      ‖fderiv ℝ (fderiv ℝ (F ℓ)) v‖ ≤ C * ‖ℓ‖ ^ (m - 2)) :
-    SecondDiffClassWith C m S F :=
-  of_contDiffAt hF (fun _ _ h _ _ ↦ (hc h).contDiffAt) hD hD'
-
-end SecondDiffClassWith
 
 end CoreLean.WilsonLoop

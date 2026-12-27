@@ -2,9 +2,8 @@ module
 
 public import CoreLean.WilsonLoop.Core.MinimalSymbolTaylor
 public import CoreLean.WilsonLoop.Core.MomentumScales
+public import CoreLean.WilsonLoop.Core.MomentumShift
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Matrix.HilbertSchmidt
-
-@[expose] public section
 
 /-!
 # The periodicity and the size of the symbol of the minimal form
@@ -16,7 +15,7 @@ the momentum, and it is of the order `|p|²`, uniformly in the scale `k` and in 
 (step (c) of the proof of `S-prop:current-terms`).
 
 The periodicity comes from that of upstream's symbols: the term of `φ_μ` at the alias
-`p + 2πm` (`phiSummand`) is `2πn`-periodic in `m` (`n = 2r + 1`, `uk_shift_nsmul`,
+`p + 2πm` (`phiTerm`) is `2πn`-periodic in `m` (`n = 2r + 1`, `uk_shift_nsmul`,
 `vs_add_two_pi_mul`, `Del_shift_nsmul`), so the sum over the aliases `m ∈ box r`, a set of
 representatives of `(ℤ/n)⁴`, does not see a shift of `p` by `2πl` (`sum_box_add_of_periodic`).
 The weights `σ_{μν}(p)` are then bounded by `γ'_1` on all of `ℝ⁴`, not only on `[-π, π]⁴ \ {0}`
@@ -26,8 +25,9 @@ The weights `σ_{μν}(p)` are then bounded by `γ'_1` on all of `ℝ⁴`, not o
 
 * `MomentumSymbols.sum_box_add_of_periodic`: a sum over `box r` of a function `(2r + 1)`-periodic
   in each coordinate is invariant under translations.
-* `MomentumSymbols.phi_shift`, `MomentumSymbols.sigma_shift`, `MomentumSymbols.d1sym_shift`,
-  `minimalSymbol_shift`: the `2π`-periodicity of `φ_μ`, `σ_{μν}`, `∂¹` and `Δ̂_k`.
+* `MomentumSymbols.phi_shift`, `MomentumSymbols.sigma_shift`, `minimalSymbol_shift`: the
+  `2π`-periodicity of `φ_μ`, `σ_{μν}` and `Δ̂_k`.  That of `∂¹` and `Δ₀` is in
+  `Core/MomentumShift.lean`.
 * `MomentumSymbols.exists_abs_shift_le_pi`: every momentum has an alias in `[-π, π]⁴`.
 * `MomentumSymbols.sigma_nonneg`, `sigma_le_minimalFormUpperConst`: `0 ≤ σ_{μν}(p) ≤ γ'_1` for
   all `p`.
@@ -39,6 +39,8 @@ The weights `σ_{μν}(p)` are then bounded by `γ'_1` on all of `ℝ⁴`, not o
 * Supplement `S-prop:current-terms` (step (c) of its proof), `S-eq:current-leg`.
 * Core `prop:momentum-space`(iv), `eq:minimal-form`.
 -/
+
+@[expose] public section
 
 open Finset Matrix
 open scoped Matrix.Norms.L2Operator
@@ -89,38 +91,21 @@ theorem Del_shift_nsmul (n : ℕ) (p : Fin 4 → ℝ) (l : Fin 4 → ℤ) :
 /-- **The terms of `φ_μ` are periodic in the alias**: the term at `m + (2r + 1) k` is the term
 at `m`. -/
 theorem phiTerm_add_nsmul (r : ℕ) (μ : Fin 4) (p : Fin 4 → ℝ) (m k : Fin 4 → ℤ) :
-    phiSummand r μ p (m + ((2 * r + 1 : ℕ) : ℤ) • k) = phiSummand r μ p m := by
+    phiTerm r μ (m + ((2 * r + 1 : ℕ) : ℤ) • k) p = phiTerm r μ m p := by
   have hodd : Odd (2 * r + 1) := odd_two_mul_add_one r
   have hv : vs (2 * r + 1) (shift (shift p m) (((2 * r + 1 : ℕ) : ℤ) • k) μ) =
       vs (2 * r + 1) (shift p m μ) := by
     simpa [shift, Pi.smul_apply, smul_eq_mul, Int.cast_mul, Int.cast_natCast] using
       vs_add_two_pi_mul (n := 2 * r + 1) (shift p m μ) (k μ)
-  simp only [phiSummand, shift_add, uk_shift_nsmul hodd, Del_shift_nsmul, hv]
+  simp only [phiTerm, shift_add, uk_shift_nsmul hodd, Del_shift_nsmul, hv]
 
 /-- **`φ_μ` is `2π`-periodic**: `φ_μ(p + 2πl) = φ_μ(p)`. -/
 @[simp]
 theorem phi_shift (r : ℕ) (μ : Fin 4) (p : Fin 4 → ℝ) (l : Fin 4 → ℤ) :
     phi r μ (shift p l) = phi r μ p := by
-  simp only [phi_eq_sum_phiTerm, phiSummand, ← shift_add]
+  simp only [phi_eq_sum_phiTerm, phiTerm, ← shift_add]
   simp_rw [add_comm l]
-  exact sum_box_add_of_periodic r (F := phiSummand r μ p) (phiTerm_add_nsmul r μ p) l
-
-/-- `e^{i(x + 2πm)} = e^{ix}`. -/
-theorem exp_I_mul_shift (p : Fin 4 → ℝ) (l : Fin 4 → ℤ) (μ : Fin 4) :
-    Complex.exp (Complex.I * shift p l μ) = Complex.exp (Complex.I * p μ) := by
-  rw [show Complex.I * (shift p l μ : ℂ) = Complex.I * p μ + l μ * (2 * Real.pi * Complex.I) by
-    simp only [shift]; push_cast; ring, Complex.exp_add, Complex.exp_int_mul_two_pi_mul_I, mul_one]
-
-/-- **`∂¹` is `2π`-periodic**: `∂¹(p + 2πl) = ∂¹(p)`. -/
-@[simp]
-theorem d1sym_shift (p : Fin 4 → ℝ) (l : Fin 4 → ℤ) : d1sym (shift p l) = d1sym p := by
-  funext μ
-  simp only [d1sym, exp_I_mul_shift]
-
-/-- **`Δ₀` is `2π`-periodic**: `Δ₀(p + 2πl) = Δ₀(p)`. -/
-@[simp]
-theorem Del0_shift (p : Fin 4 → ℝ) (l : Fin 4 → ℤ) : Del0 (shift p l) = Del0 p := by
-  simp only [Del0, exp_I_mul_shift]
+  exact sum_box_add_of_periodic r (F := (phiTerm r μ · p)) (phiTerm_add_nsmul r μ p) l
 
 /-- **`σ_{μν}` is `2π`-periodic**: `σ_{μν}(p + 2πl) = σ_{μν}(p)`. -/
 @[simp]
@@ -148,7 +133,7 @@ theorem sigma_nonneg (r : ℕ) (μ ν : Fin 4) (p : Fin 4 → ℝ) : 0 ≤ sigma
   have hD : 0 ≤ Del0 p := by unfold Del0; positivity
   have hφ (κ : Fin 4) : 0 ≤ phi r κ p := by
     rw [phi_eq_sum_phiTerm]
-    exact sum_nonneg fun m _ ↦ phiTerm_nonneg r κ p m
+    exact sum_nonneg fun m _ ↦ phiTerm_nonneg r κ m p
   unfold sigma
   have := hφ μ
   have := hφ ν
