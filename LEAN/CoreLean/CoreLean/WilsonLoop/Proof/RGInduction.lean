@@ -288,12 +288,14 @@ theorem exists_eventually_hasStoppingTermEstimates_of_hasDensities (G : GaugeGro
   have _ := @DressedLoopForm.IsDressed.tsum_cross_le_of_crossBound_le.{0}
   -- eq:family-sum, the first inequality: |∏f + Σ Q w| ≤ ∏_W (1 + e^{θ(W)} ‖Y_W‖)
   have _ := @DressedLoopForm.IsDressed.norm_leadingWord_add_familySum_le_tprod.{0}
-  have _ := @DressedLoopForm.IsDressed.norm_value_le_of_plaqDev_le.{0} -- lem:term-bound, ℓ₀
   -- lem:term-bound: the regular groups of every term are summed over the traversals of the step
-  -- (eq:family-sum, eq:insertion-bound), whose number is at most `Σ_c ⌈|γ_c| / s⌉`
+  -- (eq:family-sum, eq:insertion-bound); on ℓ₀ the sum over the families is at most
+  -- `e^{I_*(𝒞)} - 1` (eq:insertion-total), on a chain run with the bound `K_b ε̄_n` of the
+  -- plaquettes of the background where [WL] has `2 c_σ (1 + 2κ_s) B₃ ε_n`
   have _ := @DressedLoopForm.IsDressed.summable_and_tsum_regular_le.{0}
-  have _ := @card_loopTraversals_le.{0}
-  have _ := @DressedLoopForm.IsDressed.norm_familySum_le_of_plaqDev_le.{0}
+  have _ :=
+    @ParameterConstants.ChainRunSetting.TermField.norm_familySum_le_exp_insertionTotal_sub_one
+  have _ := @DressedLoopForm.IsDressed.norm_value_le_exp_insertionTotal
   -- Item 7: the history volumes and the attached weights of the components are defined from the
   -- labels of the terms, and `1 ≤ ω_A(X) ≤ e^{C_w P(X)}` follows from `C_{A,n} ≤ C_w L⁴ (M R_n)⁴`
   -- (eq:attached-weight, the end of the proof of lem:term-bound), so that `TermBound` keeps only
