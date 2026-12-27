@@ -274,6 +274,7 @@ public import CoreLean.WilsonLoop.Proof.StoppingTermsOfRun
 public import CoreLean.WilsonLoop.Proof.TermDataRuns
 public import CoreLean.WilsonLoop.Proof.TermPolarisation
 public import CoreLean.WilsonLoop.Proof.ThirdLinkRuns
+public import CoreLean.WilsonLoop.Proof.WilsonConfigurationNumbers
 public import CoreLean.WilsonLoop.Proof.WilsonPartRuns
 
 /-!

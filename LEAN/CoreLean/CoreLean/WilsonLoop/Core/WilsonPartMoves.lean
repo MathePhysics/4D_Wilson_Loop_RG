@@ -77,7 +77,8 @@ theorem IsWilsonMoveSmall.mono {C : CubeSystem} {n : ℕ} {P : OperationParams}
 /-- **The smallness of the numbers of `lem:wilson-configurations` with `c₁`** (Core): the constant
 `ε_⋆` of the regular data of `c₁` is at most `c₀`, and the outer bonds of its localisation, where
 the rows are at most `C_dε_⋆`, do not matter near `X`: `C_dε_⋆e^{-δMR_n/16} ≤ b₀`.  In the Core the
-exponential is smaller than every power of the coupling, as `R_n` is a power of its logarithm. -/
+exponential is smaller than every power of the coupling, as `R_n` is a power of its logarithm.  All
+this holds for `γ` small (`AdmissibleConstants.exists_isWilsonPartMoveSmall`). -/
 structure IsWilsonPartMoveSmall (C : CubeSystem) (n : ℕ) (P : OperationParams)
     (c₁₀ c c₀ Kc C₂₄ Cτ δ Cd ε εs rc α τ : ℝ) : Prop
     extends IsWilsonMoveSmall C n P c₁₀ c Kc C₂₄ Cτ ε rc α τ where

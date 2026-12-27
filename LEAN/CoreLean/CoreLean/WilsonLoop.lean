@@ -2455,6 +2455,7 @@ public import CoreLean.WilsonLoop.Core.WilsonPart
 public import CoreLean.WilsonLoop.Core.WilsonPartFields
 public import CoreLean.WilsonLoop.Core.WilsonPartLocality
 public import CoreLean.WilsonLoop.Core.WilsonPartMoves
+public import CoreLean.WilsonLoop.Core.WilsonPartNumbers
 public import CoreLean.WilsonLoop.Core.WilsonPartReal
 public import CoreLean.WilsonLoop.Core.WilsonTail
 public import CoreLean.WilsonLoop.Core.WilsonTailAtBody
@@ -3450,6 +3451,7 @@ public import CoreLean.WilsonLoop.Proof.TubeSmallness
 public import CoreLean.WilsonLoop.Proof.TubeThresholds
 public import CoreLean.WilsonLoop.Proof.TwoRunTerms
 public import CoreLean.WilsonLoop.Proof.WLConstruction
+public import CoreLean.WilsonLoop.Proof.WilsonConfigurationNumbers
 public import CoreLean.WilsonLoop.Proof.WilsonPartRuns
 public import CoreLean.WilsonLoop.Proof.WilsonReflection
 public import CoreLean.WilsonLoop.RGConstruction

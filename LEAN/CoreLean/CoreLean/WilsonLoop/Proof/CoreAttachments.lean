@@ -872,7 +872,7 @@ theorem coreAttachments : True := by
   have _ := @HasComparisonBounds.norm_gauge_sub_one_le_of_rowGrowthLE
   have _ := @DomainSeq.rowGrowthLE_of_le_spacing
   -- lem:wilson-configurations, whose consumer lem:wilson-tail-complex is not stated yet
-  have _ := @HasSupportMovedMinimiser.exists_areWilsonPartMoves
+  have _ := @MinimiserConstants.eventually_exists_wilsonMoveNumbers
   -- the centres of its hypotheses exist
   have _ := @HasSupportMovedMinimiser.exists_isWilsonCentreAt
   have _ := @Label.AreSmallOld.IsWilsonCentreAt.exists_isWilsonPartCentreAt
