@@ -1,7 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.ConnectedSum
-public import CoreLean.WilsonLoop.ForMathlib.Order.Partition.MergeClasses
+public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.MergeClasses
 public import CoreLean.WilsonLoop.Proof.DressedLoopRun
 
 /-!
@@ -251,8 +251,13 @@ theorem exists_isEnsembleDressedNext_recoveredStepFactor [NeZero L] (C : PreCoup
   have _ := @SimpleGraph.tsum_marked_le_mul_exp_of_tree_condition.{0}
   -- `def:groups-of-step`, `prop:regrouping`: the groups of the step `n + 1` on a term of
   -- `eq:pre-grouping` are the merge classes of its constituents (ties, arc sets which share a
-  -- bond, absorption of a member), and the sum over the terms is the sum over the sets of
-  -- pairwise compatible groups, under the convergence which `thm:size-bound` gives.
+  -- bond, absorption of a member), and a sum over the pairwise admissible sets of constituents is
+  -- a sum over the families of compatible groups (`R` the admissibility of two constituents in
+  -- one term, not the compatibility of their domains).  The instantiation still has to pass from
+  -- the sequences of old occurrences to labelled sets (the factor `m! / ∏ m_𝒢!` of
+  -- `eq:old-occurrences`), to make the conditions of validity which are not pairwise (`T ⊆ 𝔐`,
+  -- `s(𝒞)`) a summand vanishing off the valid terms, and to put the choices of a term (gaps,
+  -- carriers) into the data of its constituents; `thm:size-bound` gives the convergence.
   have _ := @Finset.tsum_pairwise_eq_tsum_isCompatibleMergeFamily.{0, 0}
   have _ := @Finset.summable_pairwise_iff_isCompatibleMergeFamily.{0, 0}
   sorry

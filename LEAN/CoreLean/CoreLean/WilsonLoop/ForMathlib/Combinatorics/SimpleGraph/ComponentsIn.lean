@@ -35,7 +35,8 @@ A Mathlib candidate, for `Mathlib/Combinatorics/SimpleGraph/Connectivity/`.
   of `s` are the vertex sets of the connected components of `Γ.induce s`.
 * `SimpleGraph.componentsIn_eq_mergeClasses`: the components are the merge classes
   (`Finset.mergeClasses`) of adjacency across, `SimpleGraph.adjBetween`; so they are connected
-  (`SimpleGraph.connected_induce_of_mem_parts`).
+  (`SimpleGraph.connected_induce_of_mem_parts`), and they grow with the graph and with the set
+  (`SimpleGraph.part_componentsIn_mono`, `SimpleGraph.part_componentsIn_subset_of_subset`).
 
 ## Implementation notes
 
@@ -223,20 +224,6 @@ theorem ReachableIn.part_componentsIn (h : Γ.ReachableIn s a b) :
     exacts [⟨ReachableIn.mem (ReachableIn.symm hau) huv.2.1, huv.2.1, hau⟩,
       ⟨ReachableIn.mem (ReachableIn.symm hau) huv.2.1, huv.2.2, hau.tail huv⟩]
 
-/-- **The components grow with the graph**: the component of `a` in `Γ` lies in its component in
-a larger graph `Γ'`. -/
-theorem part_componentsIn_mono (h : Γ ≤ Γ') (a : α) :
-    (Γ.componentsIn s).part a ⊆ (Γ'.componentsIn s).part a := fun _ hb ↦ by
-  rw [mem_part_componentsIn] at hb ⊢
-  exact ⟨hb.1, hb.2.1, hb.2.2.mono h subset_rfl⟩
-
-/-- **The components grow with the set**: the component of `a` in `s` lies in its component in
-a larger set `t`. -/
-theorem part_componentsIn_subset_of_subset {t : Finset α} (hst : s ⊆ t) (a : α) :
-    (Γ.componentsIn s).part a ⊆ (Γ.componentsIn t).part a := fun _ hb ↦ by
-  rw [mem_part_componentsIn] at hb ⊢
-  exact ⟨hst hb.1, hst hb.2.1, hb.2.2.mono le_rfl (coe_subset.2 hst)⟩
-
 /-- A clique of `Γ` in `s` lies in one component of `s`. -/
 theorem subset_part_componentsIn_of_isClique {t : Finset α} (ht : Γ.IsClique (t : Set α))
     (hts : t ⊆ s) (ha : a ∈ t) : t ⊆ (Γ.componentsIn s).part a := fun b hb ↦ by
@@ -252,12 +239,12 @@ end Components
 
 section Merge
 
-variable {s : Finset α} {C : Finset α}
+variable {s : Finset α}
 
 variable (Γ) in
-/-- **Adjacency across two sets**: a vertex of `A` is adjacent to a vertex of `B`.  It is monotone
-in both sets, and its merge classes in a finite set are the components
-(`SimpleGraph.componentsIn_eq_mergeClasses`). -/
+/-- **Adjacency across two sets**: a vertex of `A` is adjacent to a vertex of `B`, that is, the
+graph `SimpleGraph.between A B Γ` of Mathlib has an edge.  It is monotone in both sets, and its
+merge classes in a finite set are the components (`SimpleGraph.componentsIn_eq_mergeClasses`). -/
 def adjBetween : Set α →o Set α →o Prop where
   toFun A :=
     { toFun B := ∃ a ∈ A, ∃ b ∈ B, Γ.Adj a b
@@ -267,6 +254,10 @@ def adjBetween : Set α →o Set α →o Prop where
 @[simp]
 theorem adjBetween_apply {A B : Set α} : Γ.adjBetween A B ↔ ∃ a ∈ A, ∃ b ∈ B, Γ.Adj a b :=
   Iff.rfl
+
+/-- Adjacency across grows with the graph. -/
+theorem adjBetween_mono (h : Γ ≤ Γ') : Γ.adjBetween ≤ Γ'.adjBetween :=
+  fun _ _ ⟨a, ha, b, hb, hab⟩ ↦ ⟨a, ha, b, hb, h hab⟩
 
 /-- **The least relation closed under adjacency across is reachability inside the set.** -/
 theorem mergeSetoid_adjBetween_iff : s.mergeSetoid Γ.adjBetween a b ↔ Γ.ReachableIn s a b := by
@@ -278,7 +269,7 @@ theorem mergeSetoid_adjBetween_iff : s.mergeSetoid Γ.adjBetween a b ↔ Γ.Reac
   · induction h with
     | refl => exact (s.mergeSetoid _).refl' _
     | tail _ huv ih =>
-      refine (s.mergeSetoid _).trans' ih (Finset.mergeSetoid_of_merge huv.2.1 huv.2.2 ?_)
+      refine (s.mergeSetoid _).trans' ih (Finset.mergeSetoid_of_apply huv.2.1 huv.2.2 ?_)
       exact ⟨_, ⟨huv.2.1, (s.mergeSetoid _).refl' _⟩, _, ⟨huv.2.2, (s.mergeSetoid _).refl' _⟩,
         huv.1⟩
 
@@ -296,7 +287,11 @@ theorem mergeSetoid_adjBetween (s : Finset α) :
     s.mergeSetoid Γ.adjBetween = Γ.reachableInSetoid s :=
   Setoid.ext fun _ _ ↦ mergeSetoid_adjBetween_iff
 
-variable [DecidableEq α]
+end Merge
+
+section MergeClasses
+
+variable [DecidableEq α] {s : Finset α} {C : Finset α}
 
 variable (Γ) in
 /-- **The components are the merge classes of adjacency across.** -/
@@ -305,12 +300,26 @@ theorem componentsIn_eq_mergeClasses (s : Finset α) :
   rw [componentsIn, Finset.mergeClasses, mergeSetoid_adjBetween]
 
 /-- **The components are connected**: they are merge classes
-(`Finset.isMergeConnected_of_mem_parts`). -/
+(`Finset.isMergeConnected_of_mem_parts_mergeClasses`). -/
 theorem connected_induce_of_mem_parts (hC : C ∈ (Γ.componentsIn s).parts) :
     (Γ.induce (C : Set α)).Connected :=
   connected_induce_iff_isMergeConnected.2 <|
-    Finset.isMergeConnected_of_mem_parts (componentsIn_eq_mergeClasses Γ s ▸ hC)
+    Finset.isMergeConnected_of_mem_parts_mergeClasses (componentsIn_eq_mergeClasses Γ s ▸ hC)
 
-end Merge
+/-- **The components grow with the graph**: the component of `a` in `Γ` lies in its component in
+a larger graph `Γ'` (`Finset.part_mergeClasses_mono`). -/
+theorem part_componentsIn_mono (h : Γ ≤ Γ') (a : α) :
+    (Γ.componentsIn s).part a ⊆ (Γ'.componentsIn s).part a := by
+  rw [componentsIn_eq_mergeClasses, componentsIn_eq_mergeClasses]
+  exact Finset.part_mergeClasses_mono (adjBetween_mono h) a
+
+/-- **The components grow with the set**: the component of `a` in `s` lies in its component in
+a larger set `t` (`Finset.part_mergeClasses_subset_of_subset`). -/
+theorem part_componentsIn_subset_of_subset {t : Finset α} (hst : s ⊆ t) (a : α) :
+    (Γ.componentsIn s).part a ⊆ (Γ.componentsIn t).part a := by
+  rw [componentsIn_eq_mergeClasses, componentsIn_eq_mergeClasses]
+  exact Finset.part_mergeClasses_subset_of_subset hst a
+
+end MergeClasses
 
 end SimpleGraph

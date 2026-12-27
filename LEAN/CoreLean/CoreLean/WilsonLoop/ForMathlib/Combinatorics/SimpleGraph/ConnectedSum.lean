@@ -157,8 +157,7 @@ theorem connectedSum_le_exp_sum (hw : ∀ i, 0 ≤ w i) (hp : p ∉ U)
     Γ.connectedSum w U p ≤ Real.exp (∑ C ∈ 𝒞, ∏ i ∈ C, w i) := by
   classical
   have hprod : ∀ C : Finset ι, 0 ≤ ∏ i ∈ C, w i := fun C ↦ prod_nonneg fun i _ ↦ hw i
-  have hinj : Function.Injective fun D : Finset ι ↦ (Γ.componentsIn D).parts :=
-    Subtype.val_injective.comp (componentsInEquiv Γ).injective
+  have hinj := parts_componentsIn_injective Γ
   calc Γ.connectedSum w U p
       = ∑ S ∈ ({D ∈ U.powerset | (Γ.induce ((insert p D : Finset ι) : Set ι)).Connected}).image
           fun D ↦ (Γ.componentsIn D).parts, ∏ C ∈ S, ∏ i ∈ C, w i := by
@@ -365,8 +364,7 @@ theorem markedConnectedSum_le_mul_exp_sum {m : ι → ℝ} (hw : ∀ i, 0 ≤ w 
   set M : Finset ι → ℝ := fun C ↦ ∑ v ∈ C, m v * ∏ i ∈ C.erase v, w i
   have hW : ∀ C, 0 ≤ W C := fun C ↦ prod_nonneg fun i _ ↦ hw i
   have hM : ∀ C, 0 ≤ M C := fun C ↦ sum_nonneg fun v _ ↦ mul_nonneg (hm v) (hW _)
-  have hinj : Function.Injective fun D : Finset ι ↦ (Γ.componentsIn D).parts :=
-    Subtype.val_injective.comp (componentsInEquiv Γ).injective
+  have hinj := parts_componentsIn_injective Γ
   calc Γ.markedConnectedSum w m U p
       = ∑ S ∈ ({D ∈ U.powerset | (Γ.induce ((insert p D : Finset ι) : Set ι)).Connected}).image
           fun D ↦ (Γ.componentsIn D).parts, ∑ C ∈ S, M C * ∏ C' ∈ S.erase C, W C' := by
