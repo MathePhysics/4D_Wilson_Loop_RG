@@ -778,7 +778,8 @@ theorem coreAttachments : True := by
   -- the bound of the plaquettes of `c₁` there, at the terms of a run (prop:history-regular(ii))
   have _ := @ParameterConstants.TubeSetting.layerPlaquettesLE_backgroundField_fresh
   -- the same bound for the new background, (E1), in every gauge
-  have _ := @HistoryNumbers.HistoryLayerPlaquettes.of_chainNewMember
+  have _ := @ParameterConstants.TubeSetting.layerPlaquettesLE_of_chainNewMember_fresh
+  have _ := @DensityTerm.ComponentForm.ROperationData.layerPlaquettesLE_of_chainNewMember
   have _ := @Label.LayerPlaquettesLE.gauge
   have _ := @Label.LayerPlaquettesLE.plaqDev_le
   have _ := @Label.AreSmallOld.WilsonTailRegular.isWilsonTailAt
