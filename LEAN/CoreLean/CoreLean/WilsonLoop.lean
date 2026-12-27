@@ -1626,6 +1626,7 @@ public import CoreLean.WilsonLoop.Core.StageGaugeActionOfLabel
 public import CoreLean.WilsonLoop.Core.StageGaugeGroups
 public import CoreLean.WilsonLoop.Core.StageInvariance
 public import CoreLean.WilsonLoop.Core.StageLocality
+public import CoreLean.WilsonLoop.Core.StageNewBackground
 public import CoreLean.WilsonLoop.Core.StageOuterVariables
 public import CoreLean.WilsonLoop.Core.StageTests
 public import CoreLean.WilsonLoop.Core.StarFormOperator
