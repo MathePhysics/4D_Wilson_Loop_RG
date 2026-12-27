@@ -31,6 +31,7 @@ public import CoreLean.WilsonLoop.Core.ChainAtPair
 public import CoreLean.WilsonLoop.Core.ChainBoxRegularData
 public import CoreLean.WilsonLoop.Core.ChainCentreArgument
 public import CoreLean.WilsonLoop.Core.ChainCentreExists
+public import CoreLean.WilsonLoop.Core.ChainCentreNumbers
 public import CoreLean.WilsonLoop.Core.ChainCentres
 public import CoreLean.WilsonLoop.Core.ChainCutTrivial
 public import CoreLean.WilsonLoop.Core.ChainDomains
@@ -149,6 +150,7 @@ public import CoreLean.WilsonLoop.Core.LumpedActionFirstOrderSum
 public import CoreLean.WilsonLoop.Core.LumpedActionReal
 public import CoreLean.WilsonLoop.Core.LumpedActionWeights
 public import CoreLean.WilsonLoop.Core.MinimiserPairs
+public import CoreLean.WilsonLoop.Core.MinimiserSmallerBound
 public import CoreLean.WilsonLoop.Core.NearOldRegion
 public import CoreLean.WilsonLoop.Core.OldOperationComponents
 public import CoreLean.WilsonLoop.Core.OldOperationMarks

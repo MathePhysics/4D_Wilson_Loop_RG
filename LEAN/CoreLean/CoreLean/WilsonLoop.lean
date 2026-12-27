@@ -374,6 +374,7 @@ public import CoreLean.WilsonLoop.Core.ChainBoxFields
 public import CoreLean.WilsonLoop.Core.ChainBoxRegularData
 public import CoreLean.WilsonLoop.Core.ChainCentreArgument
 public import CoreLean.WilsonLoop.Core.ChainCentreExists
+public import CoreLean.WilsonLoop.Core.ChainCentreNumbers
 public import CoreLean.WilsonLoop.Core.ChainCentres
 public import CoreLean.WilsonLoop.Core.ChainCollars
 public import CoreLean.WilsonLoop.Core.ChainCutRegular
@@ -1496,6 +1497,7 @@ public import CoreLean.WilsonLoop.Core.MinimiserMultiplier
 public import CoreLean.WilsonLoop.Core.MinimiserPairs
 public import CoreLean.WilsonLoop.Core.MinimiserRegime
 public import CoreLean.WilsonLoop.Core.MinimiserSetting
+public import CoreLean.WilsonLoop.Core.MinimiserSmallerBound
 public import CoreLean.WilsonLoop.Core.MinimiserSmallness
 public import CoreLean.WilsonLoop.Core.MinimiserSupport
 public import CoreLean.WilsonLoop.Core.MinimiserTests

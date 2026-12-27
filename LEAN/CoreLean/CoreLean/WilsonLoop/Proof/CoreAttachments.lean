@@ -986,6 +986,13 @@ theorem coreAttachments : True := by
   -- the clauses h = h₀ = v of prop:second-configuration(iv)
   have _ := @Label.secondTransform_of_mem
   have _ := @Label.AreSmallOld.secondReference_of_mem
+  -- the numbers of the centres can be small (thm:minimiser, thm:background-field)
+  have _ := @MinimiserConstants.IsMinimalOrbit.exists_a₀v_le
+  have _ := @Label.AreSmallOld.IsFirstCentre.withRadius
+  have _ := @Label.AreSmallOld.IsSecondCentre.withRadius
+  have _ := @Label.AreSmallOld.IsFirstCentre.hasSmallNumbers
+  have _ := @FlowNumbers.shrink_radius_pos
+  have _ := @FlowNumbers.shrink_radius_le_radius
   trivial
 
 end CoreLean.WilsonLoop

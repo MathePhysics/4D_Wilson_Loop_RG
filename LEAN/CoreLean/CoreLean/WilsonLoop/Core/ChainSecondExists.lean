@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.ChainCentreNumbers
 public import CoreLean.WilsonLoop.Core.ChainFirstOutput
 public import CoreLean.WilsonLoop.Core.ChainSecondCentre
 
@@ -195,14 +196,16 @@ namespace MinimiserConstants
 
 /-- **The second configuration over a base** (Core, `prop:second-configuration`): there is `a > 0`,
 depending on `G`, `r` and `L` only, with the following property.  Let `K` be numbers of
-`thm:minimiser` with `a^v_0 ≤ a`, and take numbers of `prop:free-data`, `prop:box-pair`,
-`lem:collar-flow` and `lem:chain-link` for them.  There are `ϑ₁, ϑ₄, c > 0` and `C'₃, C₂₈ ≥ 1` with
-the following property.
+`thm:minimiser`, and take numbers of `prop:free-data`, `prop:box-pair`, `lem:collar-flow` and
+`lem:chain-link` for them.  There are `ϑ₁, ϑ₄, c > 0` and `C'₃, C₂₈ ≥ 1` with the following
+property.
 
 Let `h ≥ 1` and let `Y₂`, `Y₃` be domains of `𝐃_n` which contain the components which they meet,
 with `Y₂^∼ ⊆ Y₃`.  Let `ε > 0` with `eq:box-general-smallness` and `C₂₄M⁷ε ≤ c₁₄`.  Let `U` be a
 reference field as in `Label.AreSmallOld.IsFirstCentre` and `Label.AreSmallOld.IsSecondCentre` (the
-hypotheses (a) and (b) on it), with a constant `t ≤ ϑ₁`.  Then for all cut-offs `χ₃`, `χ₂` there are
+hypotheses (a) and (b) on it), with a constant `t ≤ ϑ₁`, at centres whose numbers `a^v_0`, `ρ` and
+`B₆ρ` are at most `a` (`Label.ChainCentre.HasSmallNumbers`; the Core has chosen `a^v_0` and the
+radius `ρ` small before, and this is where we use it).  Then for all cut-offs `χ₃`, `χ₂` there are
 the maps `𝔶`, `g` of `lem:collar-flow` and `𝒜`, `E`, `υ` of `lem:chain-link` for the two links, the
 transformations `h₀₃` of the boxes, the gauges `v`, `A₀` of `U` in the boxes, which are the given
 ones up to constants, and the function `θ_∂`, all chosen before the pair, such that for every pair
@@ -234,8 +237,8 @@ of the data of the links; they are not stated here for the parameters of the pai
 theorem exists_isSecondConfig {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) :
     ∃ a > (0 : ℝ), ∀ {K : MinimiserConstants G r L} {eMc : ℕ} {ν : FlowNumbers}
       {Kd : BackgroundFieldNumbers} {c₉ B₈ c₁₀ c₁₄ C₂₄ ϑcol ϑf ϑ Cl Cfl cg : ℝ} {Cβ : ℝ → ℝ},
-      K.IsMinimalOrbit hr hG → K.R₂ * K.M₁ ≤ L ^ eMc → K.a₀v ≤ a → ν.a₀v = K.a₀v →
-      ν.a₁v = K.a₁v → 0 ≤ ν.rate → 0 ≤ ν.bound → 0 ≤ ν.βd → ν.βd ≤ 1 →
+      K.IsMinimalOrbit hr hG → K.R₂ * K.M₁ ≤ L ^ eMc → ν.a₀v = K.a₀v → ν.a₁v = K.a₁v →
+      0 ≤ ν.rate → 0 ≤ ν.bound → 0 ≤ ν.βd → ν.βd ≤ 1 →
       K.IsFreeDataConstants hr hG eMc c₉ B₈ → 0 < c₁₀ → 0 ≤ C₂₄ →
       K.IsBoxPairConstants hr hG Kd eMc c₉ B₈ c₁₀ c₁₄ C₂₄ →
       K.IsCollarFlowConstants hr hG eMc ν ϑcol Cfl cg Cβ →
@@ -260,7 +263,7 @@ theorem exists_isSecondConfig {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput)
           (Zr Zr₂ : MinimiserCentre G C.toScales) (Z : ℓ.ChainCentre G), t ≤ ϑ₁ → 0 ≤ tΛ →
         h𝒳.IsFirstCentre hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) ν Y z Zr Z t →
         h𝒳.IsSecondCentre hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) ν Y₂ z Zr₂ Z t tΛ →
-        Zr.bound * Zr.radius ≤ a → Z.radius ≤ a → Z.bound * Z.radius ≤ a →
+        Z.HasSmallNumbers Zr ν.a₀v a →
         ∀ χ₃ χ₂, (h𝒳.firstSetting 𝔫.toBoundaryParams hL
           ((C.pi n ℓ.ord_le).unionSites Y)).IsBoundaryCutoff 𝔫.cubeTest.M₁ n
             ((C.pi n ℓ.ord_le).unionSites Y) χ₃ →
@@ -317,8 +320,15 @@ theorem exists_isSecondConfig {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput)
   obtain ⟨a₅, ha₅, H₅⟩ := Label.AreSmallOld.exists_isFirstArgument_arguments (G := G) hr L
   obtain ⟨a₆, ha₆, H₆⟩ := Label.AreSmallOld.exists_fieldAverage_eq_complexAverages (G := G) hr L
   refine ⟨min (min a₁ a₂) (min a₃ a₄), by positivity, ?_⟩
-  intro K eMc ν Kd c₉ B₈ c₁₀ c₁₄ C₂₄ ϑcol ϑf ϑ Cl Cfl cg Cβ hK hMc haK hν₀ hν₁ hδ hBd hβ₀ hβ₁ hc
-    hc₁₀ hC₂₄ hbox hfl hl
+  intro K eMc ν Kd c₉ B₈ c₁₀ c₁₄ C₂₄ ϑcol ϑf ϑ Cl Cfl cg Cβ hK hMc hν₀ hν₁ hδ hBd hβ₀ hβ₁ hc hc₁₀
+    hC₂₄ hbox hfl hl
+  -- without `a^v_0 ≤ a` there are no centres with small numbers
+  by_cases haK : K.a₀v ≤ min (min a₁ a₂) (min a₃ a₄)
+  swap
+  · refine ⟨1, one_pos, 1, one_pos, 1, one_pos, 1, le_rfl, 1, le_rfl, ?_⟩
+    intro C 𝔫 _ _ _ _ n ℓ P 𝒳 h𝒳 hL Y Y₂ Wp _ _ _ _ _ _ _ _ _ ε _ _ _ _ R t tΛ z Zr Zr₂ Z _ _ _ _
+      hsm
+    exact absurd (hν₀ ▸ hsm.a₀v_le) haK
   simp only [le_min_iff] at haK
   obtain ⟨ϑ₁, hϑ₁, c, hc₀, C₃, hC₃, K₁, hK₁, H₁⟩ := H₁ hK hMc haK.1.1 hν₀ hν₁ hδ hBd hc hfl hl hc₁₀
     hbox
@@ -332,7 +342,8 @@ theorem exists_isSecondConfig {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput)
     by positivity, c, hc₀, C₃, hC₃,
     max (max K₂ K₃) (24 * K₁), le_max_of_le_left (le_max_of_le_left hK₂), ?_⟩
   intro C 𝔫 h𝔫 hM₂ 𝔱 h𝔱 n ℓ P 𝒳 h𝒳 hL Y Y₂ Wp h1 hn hYc hYc₂ hY hY₂ hYp hYp₂ hYY ε hε h16 h5 h14 R t
-    tΛ z Zr Zr₂ Z ht htΛ hZ hZ₂ hBρ₀ hZρ hBρ χ₃ χ₂ hχ₃ hχ₂
+    tΛ z Zr Zr₂ Z ht htΛ hZ hZ₂ hsm χ₃ χ₂ hχ₃ hχ₂
+  obtain ⟨-, hBρ₀, hZρ, hBρ⟩ := hsm
   simp only [le_min_iff] at ht hBρ₀ hZρ hBρ
   have hCL := h𝔫.L_eq
   have hmT : 2 ≤ C.mT := by
