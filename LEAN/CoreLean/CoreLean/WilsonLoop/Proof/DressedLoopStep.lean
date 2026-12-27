@@ -296,12 +296,11 @@ theorem exists_isEnsembleDressedNext_recoveredStepFactor [NeZero L] (C : PreCoup
   -- `eq:pre-grouping` are the merge classes of its constituents (ties, arc sets which share a
   -- bond, absorption of a member), and a sum over the pairwise admissible sets of constituents is
   -- a sum over the families of compatible groups (`R` the admissibility of two constituents in
-  -- one term, not the compatibility of their domains).  The instantiation still has to split
-  -- the multiplicities of the old occurrences of a term (`hasSum_interaction` below, in place of
-  -- the factor `m! / ∏ m_𝒢!` of the sequences of `eq:old-occurrences`) over its groups, to make
-  -- the conditions of validity which are not pairwise (`T ⊆ 𝔐`, `s(𝒞)`) a summand vanishing off
-  -- the valid terms, and to put the choices of a term (gaps, carriers) into the data of its
-  -- constituents; `thm:size-bound` gives the convergence.
+  -- one term, not the compatibility of their domains).  The instantiation still has to
+  -- distribute the occurrence vertices of a term (`hasSum_interaction_occurrenceVertices` below)
+  -- over its groups, to make the conditions of validity which are not pairwise (`T ⊆ 𝔐`, `s(𝒞)`)
+  -- a summand vanishing off the valid terms, and to put the choices of a term (gaps, carriers)
+  -- into the data of its constituents; `thm:size-bound` gives the convergence.
   have _ := @Finset.tsum_pairwise_eq_tsum_isCompatibleMergeFamily.{0, 0}
   have _ := @Finset.summable_pairwise_iff_isCompatibleMergeFamily.{0, 0}
   -- `lem:coarse-cubes`: the domain of a group made at a step `j ≤ n`, a touch-connected union of
@@ -336,11 +335,16 @@ theorem exists_isEnsembleDressedNext_recoveredStepFactor [NeZero L] (C : PreCoup
   -- convergent sum over the multiplicities `μ` of the old clusters (the clusters of the reference
   -- gas incompatible with a member of `𝔅`) of `Π_Γ (-φ_n(Γ))^{μ(Γ)} / μ(Γ)!`, and the norm of a
   -- term is the product of the activities of its occurrence vertices `(Γ, μ(Γ))`, the graph of
-  -- `μ`.  Still to do: insert it into `eq:pre-grouping`, distributing the occurrences over the
-  -- groups of the step (the multiplicities of a term are the sum of those of its groups, which
-  -- replaces the factor `m! / ∏ m_𝒢!` of the sequences; the copies of one cluster lie in one
-  -- group, by the arc-set rule of `def:groups-of-step`, to be stated as its own lemma).
+  -- `μ`.  Over the graphs, a term is a finite set of occurrence vertices `(Γ, n)` of pairwise
+  -- distinct old clusters (`hasSum_interaction_occurrenceVertices`), a pairwise condition, the
+  -- input form of `Finset.tsum_pairwise_eq_tsum_isCompatibleMergeFamily`: each old cluster carries
+  -- one vertex, which goes whole to one group of the step (the copies of one cluster lie in one
+  -- group by the arc-set rule of `def:groups-of-step`, still to be stated as its own lemma), in
+  -- place of the factor `m! / ∏ m_𝒢!` of the sequences.  Still to do: insert it into
+  -- `eq:pre-grouping`, the vertices of a term next to its other constituents.
   have _ := @DressedLoopForm.IsDressed.hasSum_interaction.{0}
+  have _ := @DressedLoopForm.IsDressed.hasSum_interaction_occurrenceVertices.{0}
+  have _ := @DressedLoopForm.summable_norm_occurrenceVertices.{0}
   have _ := @DressedLoopForm.summable_norm_oldOccurrence.{0}
   have _ := @DressedLoopForm.norm_oldOccurrence_eq_prod_graph.{0}
   -- The clause `summable_clusterNumber` at the step `n + 1`: the condition of Kotecký and Preiss

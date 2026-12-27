@@ -32,6 +32,10 @@ The occurrences of `μ` are the pairs `(Γ, μ(Γ))` of its graph, the occurrenc
   the expansion converges absolutely, and the norm of the term of the multiplicities `μ` is the
   product over the occurrence vertices `(Γ, μ(Γ))` of `|φ_k(Γ)|^{μ(Γ)} / μ(Γ)!` ([WL] `sec:count`,
   the proof of `thm:size-bound`).
+* `DressedLoopForm.hasSum_interaction_occurrenceVertices`,
+  `DressedLoopForm.summable_norm_occurrenceVertices`: the same sum over the finite sets of
+  occurrence vertices `(Γ, n)` of pairwise distinct old clusters, the graphs of the multiplicities,
+  the form in which the vertices are distributed over the groups of the next step.
 * `DressedLoopForm.IsDressed.hasSum_interaction`: in the class, whose clause
   `summable_clusterNumber` gives `Σ_Γ |φ_k(Γ)| < ∞`, `eq:old-occurrences` holds for every family, on
   every term.
@@ -156,6 +160,35 @@ theorem norm_oldOccurrence_eq_prod_graph (μ : Multiset (TermGroup C γ t.label.
   rw [norm_finsupp_prod_pow_div_factorial, ← Finsupp.prod_graph]
   simp only [norm_neg]
 
+/-! ### The old occurrences as occurrence vertices -/
+
+/-- **[WL] `eq:old-occurrences` over the occurrence vertices** (`sec:count`): if
+`Σ_{Γ old} |φ_k(Γ)| < ∞`, the interaction of a family `𝔅` is the sum, over the finite sets `V` of
+occurrence vertices `(Γ, n)`, `n ≥ 1`, of pairwise distinct old clusters (`Finsupp.IsGraph`), of
+`Π_{(Γ, n) ∈ V} (-φ_k(Γ))ⁿ / n!`.  The sets `V` are the graphs of the multiplicities of
+`hasSum_interaction` (`Finsupp.graphEquivOfSubset`): each old cluster of a term carries one vertex,
+with its multiplicity. -/
+theorem hasSum_interaction_occurrenceVertices {𝔅 : Finset (TermGroup C γ t.label.ord_le)}
+    (h : Summable fun Γ : F.oldClusters 𝔅 ↦ ‖F.clusterNumber Γ‖) :
+    HasSum (fun V : {V : Finset (Multiset (TermGroup C γ t.label.ord_le) × ℕ) //
+        Finsupp.IsGraph V ∧ ∀ v ∈ V, v.1 ∈ F.oldClusters 𝔅} ↦
+          ∏ v ∈ V.1, (-F.clusterNumber v.1) ^ v.2 / v.2 !)
+      (F.interaction 𝔅) :=
+  (Finsupp.hasSum_subtype_graph_iff _ fun Γ n ↦ (-F.clusterNumber Γ) ^ n / n !).2
+    (F.hasSum_interaction h)
+
+/-- **The occurrence vertices converge absolutely**: if `Σ_{Γ old} |φ_k(Γ)| < ∞`, the products
+over the finite sets of occurrence vertices of pairwise distinct old clusters of
+`hasSum_interaction_occurrenceVertices` are absolutely summable. -/
+theorem summable_norm_occurrenceVertices {𝔅 : Finset (TermGroup C γ t.label.ord_le)}
+    (h : Summable fun Γ : F.oldClusters 𝔅 ↦ ‖F.clusterNumber Γ‖) :
+    Summable fun V : {V : Finset (Multiset (TermGroup C γ t.label.ord_le) × ℕ) //
+        Finsupp.IsGraph V ∧ ∀ v ∈ V, v.1 ∈ F.oldClusters 𝔅} ↦
+          ‖∏ v ∈ V.1, ((-F.clusterNumber v.1) ^ v.2 / v.2 !)‖ := by
+  simp only [norm_prod, norm_div, norm_pow, norm_neg, RCLike.norm_natCast]
+  refine (Finsupp.summable_subtype_graph_iff _ fun Γ n ↦ ‖F.clusterNumber Γ‖ ^ n / n !).2 ?_
+  simpa only [norm_finsupp_prod_pow_div_factorial, norm_neg] using F.summable_norm_oldOccurrence h
+
 /-! ### The convergence of the old occurrences -/
 
 /-- **The condition of Kotecký and Preiss makes the numbers of the clusters summable** ([WL]
@@ -213,6 +246,18 @@ theorem hasSum_interaction (h : F.IsDressed π c b a hG)
         ↑μ.support ⊆ F.oldClusters 𝔅} ↦ μ.1.prod fun Γ n ↦ (-F.clusterNumber Γ) ^ n / n !)
       (F.interaction 𝔅) :=
   F.hasSum_interaction (h.summable_norm_clusterNumber_oldClusters 𝔅)
+
+/-- **[WL] `eq:old-occurrences` over the occurrence vertices, in the class**: the interaction of
+every family is the absolutely convergent sum over the finite sets of occurrence vertices of
+pairwise distinct old clusters (`DressedLoopForm.hasSum_interaction_occurrenceVertices`), on every
+term of the class. -/
+theorem hasSum_interaction_occurrenceVertices (h : F.IsDressed π c b a hG)
+    (𝔅 : Finset (TermGroup C γ t.label.ord_le)) :
+    HasSum (fun V : {V : Finset (Multiset (TermGroup C γ t.label.ord_le) × ℕ) //
+        Finsupp.IsGraph V ∧ ∀ v ∈ V, v.1 ∈ F.oldClusters 𝔅} ↦
+          ∏ v ∈ V.1, (-F.clusterNumber v.1) ^ v.2 / v.2 !)
+      (F.interaction 𝔅) :=
+  F.hasSum_interaction_occurrenceVertices (h.summable_norm_clusterNumber_oldClusters 𝔅)
 
 end IsDressed
 
