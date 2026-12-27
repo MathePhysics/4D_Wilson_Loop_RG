@@ -705,21 +705,6 @@ theorem coreAttachments : True := by
   -- eq:wilson-base-plaquettes)
   have _ := @HasSupportMovedMinimiser.exists_plaqDev_realLabelConfig_zero_le
   have _ := @Label.DenominatorHyp.plaqDev_boxMinimiserAt_le
-  -- the last stage against the test `χ_{h,1/2}` near the old region (prop:last-tests,
-  -- eq:last-tests-near)
-  have _ := @Label.IsSmallOld.LastStageReference.lastStageNear
-  have _ := @Label.IsSmallOld.LastStageNear.plaqDev_le_three_quarters
-  -- the last stage against the thresholds of the cascade (prop:last-tests, "The thresholds")
-  have _ := @Label.IsBoxTested.plaqDev_boxMinimiserAt_le
-  have _ := @Label.IsSmallOld.LastStageReference.lastStagePlaquettes
-  have _ := @Label.IsSmallOld.LastStagePlaquettes.cascadeFunction_eq_one
-  -- the data of the last stage are regular (prop:last-tests, "The data is regular")
-  have _ := @HasSupportMovedMinimiser.exists_lastStageFields
-  have _ := @Label.IsSmallOld.LastStageFields.exists_isRegularData
-  have _ := @HasSupportMovedMinimiser.exists_lastStage_of_boxFactor_ne_zero
-  -- the gauge of the box does not change `χ^{(N)}_X` (prop:last-tests, "The gauge")
-  have _ := @Label.IsSmallOld.cascadeFunction_boxGaugedData
-  have _ := @Label.IsSmallOld.isRegularData_stageLocalData_boxGaugedData_iff
   trivial
 
 end CoreLean.WilsonLoop

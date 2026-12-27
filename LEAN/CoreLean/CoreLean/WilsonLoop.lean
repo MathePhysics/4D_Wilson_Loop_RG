@@ -966,6 +966,7 @@ public import CoreLean.WilsonLoop.Core.LastStageTested
 public import CoreLean.WilsonLoop.Core.LastStageThresholds
 public import CoreLean.WilsonLoop.Core.LastTests
 public import CoreLean.WilsonLoop.Core.LastTestsConditions
+public import CoreLean.WilsonLoop.Core.LastTestsExists
 public import CoreLean.WilsonLoop.Core.LastTestsSmall
 public import CoreLean.WilsonLoop.Core.LastTestsSupports
 public import CoreLean.WilsonLoop.Core.LatticeBubble

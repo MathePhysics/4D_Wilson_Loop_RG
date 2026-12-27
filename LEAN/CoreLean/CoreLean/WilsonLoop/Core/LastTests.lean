@@ -18,11 +18,8 @@ Core (`Continuum Limit Drafts/BALABAN_CORE.tex`) proves in `prop:last-tests` tha
 ## Main definitions
 
 * `ParameterSystem.IsLastTestsSmall`: the conditions (K1)--(K5) and those of `prop:box-background`.
-* `MinimiserConstants.IsLastTestsConstants`: `prop:last-tests` holds with given constants.
-
-## Main statements
-
-* `MinimiserConstants.eventually_exists_isLastTestsConstants`: `prop:last-tests`, without proof.
+* `MinimiserConstants.IsLastTestsConstants`: `prop:last-tests` holds with given constants.  It is
+  proved in `Core/LastTestsExists.lean` (`eventually_exists_isLastTestsConstants`).
 
 ## Implementation notes
 
@@ -38,12 +35,13 @@ Core (`Continuum Limit Drafts/BALABAN_CORE.tex`) proves in `prop:last-tests` tha
   the axial gauge are within `M⁷ ε_n` only, without the factor `L^{-N}`.
 * **The constants.**  The conditions of the Core contain `C_{14}`, `C'_3`, `C_p`, `C_c`, `C_s`,
   `B_3`, `c'_4`, `c_{10}` and the rates `¼ δ₂`, `δ₂`, `2 δ₂`.  Here they have one large constant
-  `A`, one small constant `c` and one rate `δ`, which are claimed to exist: each condition of
+  `A`, one small constant `c` and one rate `δ`, which exist: each condition of
   `IsLastTestsSmall` implies that of the Core for a large `A` and small `c` and `δ`.
 * **The thresholds of neighbouring scales.**  The Core uses `ε_{i+1} ≤ (1 + β₀) ε_i` in the last
   part of its proof, where the corners of a plaquette lie in two regions of the cascade, and does
   not name it among the conditions.  It is `ε_succ_le` here, with the factor `2`, and holds for
-  admissible systems (`AdmissibleConstants.exists_isLastTestsSmall`).
+  admissible systems (`AdmissibleConstants.exists_isLastTestsSmall`).  The proof here does not use
+  it: a threshold is compared with the number of the corner in the region of the smallest scale.
 
 ## References
 
@@ -52,8 +50,6 @@ Core (`Continuum Limit Drafts/BALABAN_CORE.tex`) proves in `prop:last-tests` tha
 -/
 
 @[expose] public section
-
-open Filter
 
 noncomputable section
 
@@ -115,24 +111,5 @@ def MinimiserConstants.IsLastTestsConstants (K : MinimiserConstants G r L) (hr :
   ∀ (R : SignedPerm (Fin 4)) (W : Data G S.toScales),
     hX.boxFactor hL 𝔫 R (c₉ * (S.M : ℝ)⁻¹ ^ 10) W ≠ 0 → ℓ.IsBoxTested P X 𝔫 (W n) →
     hX.IsStageRegular hL 𝔫 P.depth W ∧ hX.cascadeFunction hL 𝔫 P.depth W = 1
-
-/-- **The tests of the box imply the last tests of the cascade** (Core, `prop:last-tests`): for a
-compact connected group and `L ≥ 28`, the numbers `K` of `thm:minimiser` beyond some thresholds have
-a rate `δ > 0` such that for every large block size `M_c = L^{eMc}` there is a bound `a₀ > 0` of
-`a_⋆` (the Core's `a_∘`), and for all numbers of `prop:free-data` and `prop:box-general` a constant
-`A ≥ 1`, and for every `a_⋆ ≤ a₀` a number `c > 0`, with which the proposition holds
-(`IsLastTestsConstants`).
-
-`sorry`: statement only.  The Core's proof compares `U^{(N)}_{n,X}` near the old region with the
-minimiser `U_{h,1/2}` of the test and elsewhere with the background `U^r_0` of the box, by
-`lem:two-minimisers`, on the supports of `lem:last-tests-supports`. -/
-theorem MinimiserConstants.eventually_exists_isLastTestsConstants [ConnectedSpace G.carrier]
-    (hr : G.IsLogRadius r) (hG : G.LieInput) (hL : 28 ≤ L) :
-    ∀ᶠ K in orbitRegime L hr hG, ∃ δ > (0 : ℝ), ∀ᶠ eMc in atTop, ∃ a₀ > (0 : ℝ),
-      ∀ c₉ B₈ c₁₀ C₁₄ : ℝ, K.IsFreeDataConstants hr hG eMc c₉ B₈ →
-        K.IsBoxGeneralConstants hr hG eMc c₉ B₈ c₁₀ C₁₄ → ∃ A ≥ (1 : ℝ),
-      ∀ aStar : ℝ, 0 < aStar → aStar ≤ a₀ → ∃ c > (0 : ℝ),
-        K.IsLastTestsConstants hr hG eMc c₉ aStar A δ c := by
-  sorry
 
 end CoreLean.WilsonLoop

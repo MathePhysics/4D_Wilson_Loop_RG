@@ -66,9 +66,7 @@ public import CoreLean.WilsonLoop.Core.LabelDataOrdersSum
 public import CoreLean.WilsonLoop.Core.LabelNumbers
 public import CoreLean.WilsonLoop.Core.LandauFamilyGauge
 public import CoreLean.WilsonLoop.Core.LargeFieldFactors
-public import CoreLean.WilsonLoop.Core.LastStageRegular
-public import CoreLean.WilsonLoop.Core.LastStageTested
-public import CoreLean.WilsonLoop.Core.LastStageThresholds
+public import CoreLean.WilsonLoop.Core.LastTestsExists
 public import CoreLean.WilsonLoop.Core.LastTestsSmall
 public import CoreLean.WilsonLoop.Core.LayerGain
 public import CoreLean.WilsonLoop.Core.LayerLiftTrivial

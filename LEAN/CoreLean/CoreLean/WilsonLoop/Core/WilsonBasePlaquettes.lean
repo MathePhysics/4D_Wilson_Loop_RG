@@ -177,31 +177,20 @@ theorem HasSupportMovedMinimiser.exists_lastStageReference_realLabelConfig
             2 * (C₀ * ((C.M : ℝ) ^ 7 * ε)) ≤ Cs * (K.B₃ * P.aStar) := by
   obtain ⟨a₀, δ, C₀, ha₀, hδ, hC₀, H⟩ :=
     hS.exists_isTwoMinimisersSetting_realLabelConfig hL28 hK Pn hMc hc hb hs
-  have hr₀ := hr.pos
+  obtain ⟨a₁, s, ha₁, hs₀, hsmall⟩ := K.exists_forall_isLastStageSmall hs Kd Q eMc
   have hB₃ := K.B₃_pos
   have hB₈ : 0 < B₈ := zero_lt_one.trans_le hc.one_le
   have hCs : 0 < Cs := zero_lt_one.trans_le hs.one_le
-  have hL₀ : 0 < L := by omega
-  have hroom : 0 < 8 * Q.Cs * K.B₃ * Q.aCirc := by
-    have := Q.Cs_pos; have := Q.aCirc_pos; positivity
   have ev (c : ℝ) {b : ℝ} (hb : 0 < b) : ∀ᶠ x in 𝓝[>] (0 : ℝ), c * x ≤ b :=
     nhdsWithin_le_nhds (eventually_const_mul_le_nhds_zero c hb)
-  obtain ⟨a₁, ha₁, h₁, h₂, h₃, h₄, h₅, h₆, h₇⟩ :=
-    ((eventually_mem_nhdsWithin (s := Set.Ioi (0 : ℝ))).and <|
-      (ev (2 * K.B₃) (twoMinimisersThreshold_pos (N := N))).and <|
-      (ev ((L : ℝ) ^ 2 * (2 * K.B₃)) (regAvgSmallConst_pos (G := G) hr₀ hL₀)).and <|
-      (ev (2 * ((L : ℝ) ^ 2 * (2 * K.B₃))) (K.εStar_pos Kd eMc)).and <|
-      (ev 2 K.a₁v_pos).and <| (ev (2 * K.B₃) hs.pos).and <|
-      (ev (8 * (Cs * K.B₃)) hr₀).and
-      (ev (12 * (Cs * K.B₃)) hroom)).exists
   refine ⟨min a₀ a₁, δ, C₀, lt_min ha₀ ha₁, hδ, hC₀, fun a ha haa ↦ ?_⟩
   obtain ⟨haa₀, haa₁⟩ := le_min_iff.1 haa
   obtain ⟨c', cX, hc', hle, hcX, H⟩ := H a ha haa₀
-  obtain ⟨c, hc₀, h₈, h₉⟩ :=
+  obtain ⟨c, hc₀, h₁, h₂, h₃⟩ :=
     ((eventually_mem_nhdsWithin (s := Set.Ioi (0 : ℝ))).and <|
-      (ev (5 * B₈) (by positivity : 0 < 2 * a)).and
-      (ev (10 * C₀) (by positivity : 0 < Cs * (K.B₃ * a)))).exists
-  refine ⟨min c' c, min cX (min (r / 4) (8 * Q.Cs * K.B₃ * Q.aCirc / 6)), lt_min hc' hc₀,
+      (ev (5 * B₈) (by positivity : 0 < 2 * a)).and <|
+      (ev (10 * C₀) (by positivity : 0 < Cs * (K.B₃ * a))).and (ev (5 * C₀) hs₀)).exists
+  refine ⟨min c' c, min cX s, lt_min hc' hc₀,
     (min_le_left _ _).trans hle, by positivity, ?_⟩
   intro C hL 𝔫 h𝔫 h𝔱 n ℓ P X hX hPa ε hε h16 h5 hsize R V V' B' B hreal
   obtain ⟨W, hW, -, Hr, -⟩ := H C hL 𝔫 h𝔫 h𝔱 n ℓ P X hX hPa ε hε
@@ -209,41 +198,18 @@ theorem HasSupportMovedMinimiser.exists_lastStageReference_realLabelConfig
     (hsize.trans (min_le_left _ _)) R V V' B' B hreal
   refine ⟨W, hW, fun δB hδB hδB' hbox ↦ ?_⟩
   have hM : (1 : ℝ) ≤ C.M := by exact_mod_cast (Nat.one_le_iff_ne_zero.2 (pow_pos C.L_pos _).ne')
-  have hsδ := (Label.le_of_labelDataSize_le hε.le hsize).2.1
-  simp only [le_min_iff] at hsδ
-  obtain ⟨-, hsδr, hsδq⟩ := hsδ
+  have hsδ := (Label.le_of_labelDataSize_le hε.le hsize).2.1.trans (min_le_right _ _)
   have hpow {k : ℕ} (hk : k ≤ 16) : (C.M : ℝ) ^ k * ε ≤ 5 * c :=
     ((mul_le_mul_of_nonneg_right (pow_le_pow_right₀ hM hk) hε.le).trans h16).trans
       (by linarith [min_le_right c' c])
-  have hϑ : 2 * (C₀ * ((C.M : ℝ) ^ 7 * ε)) ≤ Cs * (K.B₃ * a) := by
-    linarith [mul_le_mul_of_nonneg_left (hpow (k := 7) (by norm_num)) hC₀]
+  have hϑ := mul_le_mul_of_nonneg_left (hpow (k := 7) (by norm_num)) hC₀
   have hα : K.B₃ * B₈ * (C.M : ℝ) ^ 6 * ε ≤ 2 * K.B₃ * a := by
     have := mul_le_mul_of_nonneg_left (hpow (k := 6) (by norm_num)) hB₈.le
     have := mul_le_mul_of_nonneg_left (this.trans (by linarith : B₈ * (5 * c) ≤ 2 * a)) hB₃.le
     linarith
-  have mono {x b : ℝ} (hx : 0 ≤ x) (h : x * a₁ ≤ b) : x * a ≤ b :=
-    (mul_le_mul_of_nonneg_left haa₁ hx).trans h
-  have h₁ := mono (by positivity) h₁
-  have h₂ := mono (by positivity) h₂
-  have h₃ := mono (by positivity) h₃
-  have h₄ := mono (by positivity) h₄
-  have h₅ := mono (by positivity) h₅
-  have h₆ := mono (by positivity) h₆
-  have h₇ := mono (by positivity) h₇
-  refine ⟨Hr.of_box_le hδB hbox, ?_, hPa ▸ hϑ⟩
-  rw [hPa]
-  exact
-    { isOperationClass :=
-        { nonneg := by positivity
-          le_twoMinimisersThreshold := h₁
-          le_regAvgSmallConst := by linarith
-          le_εStar := by linarith }
-      α_le := hα
-      B₃_mul_le := by linarith
-      a_le := h₄
-      B₃_mul_le_cs := by linarith
-      deviation_le := by linarith
-      room := by linarith }
+  rw [hPa] at Hr ⊢
+  exact ⟨Hr.of_box_le hδB hbox,
+    hsmall ha.le haa₁ hα (hδB'.trans hsδ) (hϑ.trans (by linarith)), by linarith⟩
 
 /-- **The base of the Wilson terms against the background of the box, `eq:wilson-base-plaquettes`**
 (Core, the proof of `prop:wilson-terms`, step (2)), for the general fields of the proposition.  Let

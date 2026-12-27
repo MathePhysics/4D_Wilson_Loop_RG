@@ -5,6 +5,7 @@ public import CoreLean.WilsonLoop.Core.RegularFieldsAntitone
 public import CoreLean.WilsonLoop.Core.StageCellGauge
 public import CoreLean.WilsonLoop.Core.StepWordExpansion
 public import CoreLean.WilsonLoop.Core.TwoMinimisersNear
+public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Order.Mul
 
 /-!
 # The plaquettes of the last stage away from the old region
@@ -56,7 +57,7 @@ In the namespace `CoreLean.WilsonLoop.Label.IsSmallOld`:
 noncomputable section
 
 open Finset
-open scoped Matrix.Norms.L2Operator
+open scoped Matrix.Norms.L2Operator Topology
 
 namespace CoreLean.WilsonLoop
 
@@ -181,6 +182,56 @@ structure MinimiserConstants.IsLastStageSmall {r : ℝ} {L : ℕ} (K : Minimiser
   deviation_le : Cs * (K.B₃ * a) + δ + 2 * ϑ ≤ r
   /-- `b₁ + b₂ ≤ 8 C_s B₃ a_∘`. -/
   room : δ + 2 * (Cs * (K.B₃ * a) + δ + 2 * ϑ) ≤ 8 * Q.Cs * K.B₃ * Q.aCirc
+
+/-- **The smallness conditions hold for small numbers** (Core, `eq:a-star`): there are bounds `a₀`
+of `a_⋆` and `s` of `δ` and `ϑ`, depending on the numbers of the lemmas only, with which
+`IsLastStageSmall` holds for `α' = 2 B₃ a_⋆`, `a = 2 a_⋆` and every `α ≤ α'`. -/
+theorem MinimiserConstants.exists_forall_isLastStageSmall {r : ℝ} {L : ℕ}
+    (K : MinimiserConstants G r L) {hr : G.IsLogRadius r} {hG : G.LieInput} {Cs cs : ℝ}
+    (hs : IsAxialStraightConstants hr hG Cs cs) (Kd : BackgroundFieldNumbers)
+    (Q : LocalisedBackgroundConstants) (eMc : ℕ) :
+    ∃ a₀ s : ℝ, 0 < a₀ ∧ 0 < s ∧ ∀ {a α δ ϑ : ℝ}, 0 ≤ a → a ≤ a₀ → α ≤ 2 * K.B₃ * a →
+      δ ≤ s → ϑ ≤ s → K.IsLastStageSmall Kd Q eMc Cs cs (2 * K.B₃ * a) α (2 * a) δ ϑ := by
+  have hr₀ := hr.pos
+  have hB₃ := K.B₃_pos
+  have hCs : 0 < Cs := zero_lt_one.trans_le hs.one_le
+  have hroom : 0 < 8 * Q.Cs * K.B₃ * Q.aCirc := by
+    have := Q.Cs_pos; have := Q.aCirc_pos; positivity
+  have ev (c : ℝ) {b : ℝ} (hb : 0 < b) : ∀ᶠ x in 𝓝[>] (0 : ℝ), c * x ≤ b :=
+    nhdsWithin_le_nhds (eventually_const_mul_le_nhds_zero c hb)
+  obtain ⟨a₀, ha₀, h₁, h₂, h₃, h₄, h₅, h₆, h₇⟩ :=
+    ((eventually_mem_nhdsWithin (s := Set.Ioi (0 : ℝ))).and <|
+      (ev (2 * K.B₃) (twoMinimisersThreshold_pos (N := N))).and <|
+      (ev ((L : ℝ) ^ 2 * (2 * K.B₃)) (regAvgSmallConst_pos (G := G) hr₀ K.L_pos)).and <|
+      (ev (2 * ((L : ℝ) ^ 2 * (2 * K.B₃))) (K.εStar_pos Kd eMc)).and <|
+      (ev 2 K.a₁v_pos).and <| (ev (2 * K.B₃) hs.pos).and <|
+      (ev (4 * (Cs * K.B₃)) hr₀).and
+      (ev (8 * (Cs * K.B₃)) hroom)).exists
+  refine ⟨a₀, min (r / 8) (8 * Q.Cs * K.B₃ * Q.aCirc / 14), ha₀, by positivity, ?_⟩
+  intro a α δ ϑ ha haa hα hδ hϑ
+  obtain ⟨hδr, hδq⟩ := le_min_iff.1 hδ
+  obtain ⟨hϑr, hϑq⟩ := le_min_iff.1 hϑ
+  have mono {x b : ℝ} (hx : 0 ≤ x) (h : x * a₀ ≤ b) : x * a ≤ b :=
+    (mul_le_mul_of_nonneg_left haa hx).trans h
+  have h₁ := mono (by positivity) h₁
+  have h₂ := mono (by positivity) h₂
+  have h₃ := mono (by positivity) h₃
+  have h₄ := mono (by positivity) h₄
+  have h₅ := mono (by positivity) h₅
+  have h₆ := mono (by positivity) h₆
+  have h₇ := mono (by positivity) h₇
+  exact
+    { isOperationClass :=
+        { nonneg := by positivity
+          le_twoMinimisersThreshold := h₁
+          le_regAvgSmallConst := by linarith
+          le_εStar := by linarith }
+      α_le := hα
+      B₃_mul_le := by linarith
+      a_le := h₄
+      B₃_mul_le_cs := by linarith
+      deviation_le := by linarith
+      room := by linarith }
 
 namespace Label.IsSmallOld.LastStageReference
 
