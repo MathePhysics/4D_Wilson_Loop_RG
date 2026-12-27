@@ -107,17 +107,33 @@ theorem HasCriticalExpansion.mono {L : ℕ} {K : MinimiserConstants G r L} {hr :
 /-- **The numbers of the critical expansion** (Core, `lem:critical-expansion`): at the numbers
 `K` of `thm:minimiser`, `P` of `thm:propagators` and `Kc` the lemma holds, the averages of its
 fields are in their chart, and its transformation is that of the gauged move
-(`CriticalExpansionNumbers.IsMoveSmall`).  Such numbers exist
-(`exists_hasCriticalExpansion_isMoveSmall`). -/
+(`CriticalExpansionNumbers.IsMoveSmall`).  The numbers `a₅`, `c'₄`, `c₅` are positive, without which
+the lemma could be empty.  Such numbers exist (`exists_hasCriticalExpansion_isMoveSmall`). -/
 structure MinimiserConstants.IsExpansionNumbers {L : ℕ} (K : MinimiserConstants G r L)
     (hr : G.IsLogRadius r) (hG : G.LieInput) (P : PropagatorNumbers L K.R₂)
     (Kc : CriticalExpansionNumbers) : Prop where
+  /-- `a₅ > 0`. -/
+  a₅_pos : 0 < Kc.a₅
+  /-- `c'₄ > 0`. -/
+  c₄'_pos : 0 < Kc.c₄'
+  /-- `c₅ > 0`. -/
+  c₅_pos : 0 < Kc.c₅
   /-- `lem:critical-expansion` holds. -/
   hasCriticalExpansion : HasCriticalExpansion K hr hG P Kc
   /-- `c'₄ ≤ c₂` (`prop:relative-average-order`). -/
   c₄'_le : Kc.c₄' ≤ regAvgSmallConst G r L
   /-- The numbers are small enough for the gauged move. -/
   isMoveSmall : Kc.IsMoveSmall G L
+
+/-- **`eq:critical-expansion-smallness` can be met at the numbers of the expansion** (Core), at all
+block sizes `M_c` and `M₁`, for all `α₀` and `α₁` up to a positive number, which depends on the
+numbers `Kc` only (`CriticalExpansionNumbers.exists_isSmall`). -/
+theorem MinimiserConstants.IsExpansionNumbers.exists_isSmall {L : ℕ} {K : MinimiserConstants G r L}
+    {hr : G.IsLogRadius r} {hG : G.LieInput} {P : PropagatorNumbers L K.R₂}
+    {Kc : CriticalExpansionNumbers} (h : K.IsExpansionNumbers hr hG P Kc) (Mc M₁ : ℕ) :
+    ∃ α > 0, ∀ α₀ α₁ : ℝ, α₀ ≤ α → α₁ ≤ α → Kc.IsSmall L Mc M₁ α₀ α₁ :=
+  CriticalExpansionNumbers.exists_isSmall h.a₅_pos h.c₄'_pos h.c₅_pos h.isMoveSmall.Cpf_nonneg
+    h.isMoveSmall.B₂_nonneg K.L_pos Mc M₁
 
 /-- **A critical configuration about a field of a set `𝔘(α₀)`, at numbers for which its
 transformation is that of the gauged move** (Core, `lem:critical-expansion` with

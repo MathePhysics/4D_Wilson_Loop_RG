@@ -786,7 +786,7 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   -- thm:background-field on the supports, lem:critical-expansion with the smallness of
   -- lem:admissible-explicit(iv), and lem:label-data-background hold at them
   have _ := @MinimiserConstants.exists_isChainNumbers
-  have _ := @MinimiserConstants.IsChainNumbers.exists_isSmall
+  have _ := @MinimiserConstants.IsExpansionNumbers.exists_isSmall
   -- a link of the chain at a pair (def:chain-pair(iii)-(v)): its value at the centre, and at the
   -- averages of a minimal configuration (the step of prop:chain-real)
   have _ := @DomainSeq.exists_averagesAgree
@@ -801,6 +801,7 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   -- background of the term, with the data of lem:label-data-background (prop:chain-real); this uses
   -- lem:third-link-identity, cor:chain-gauged and thm:minimiser on the supports of the chain
   have _ := @Label.RChoice.ChainHyp.exists_chainConfig_eq
+  have _ := @MinimiserConstants.IsStageNumbers.isStageSetting
   -- the data of the label in the components are those of the recursion of def:label-data
   have _ := @Label.ChainCentre.HasLabelData.exists_arguments
   -- the members of the chain on a domain (prop:chain-domains), the regular data of the links: the

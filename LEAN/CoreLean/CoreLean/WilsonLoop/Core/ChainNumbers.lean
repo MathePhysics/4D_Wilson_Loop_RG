@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.ExpansionMoveSmall
 public import CoreLean.WilsonLoop.Core.LabelDataNewBackground
+public import CoreLean.WilsonLoop.Core.StageChangeOfVariables
 public import CoreLean.WilsonLoop.Core.SupportMovedMinimiserExists
 
 /-!
@@ -16,14 +17,15 @@ of the numbers; here they are chosen together.
 
 * `CoreLean.WilsonLoop.MinimiserConstants.IsChainNumbers`: the theorems which the chain uses hold at
   the numbers.
+* `CoreLean.WilsonLoop.MinimiserConstants.IsStageSetting`: the numbers of the operation as the chain
+  uses them, a part of the hypotheses `MinimiserConstants.IsStageNumbers` of
+  `lem:stage-coordinates`.
 
 ## Main statements
 
 * `CoreLean.WilsonLoop.MinimiserConstants.eventually_isChainNumbers`: the joint choice, for all
   numbers of `thm:minimiser` beyond thresholds.
 * `CoreLean.WilsonLoop.MinimiserConstants.exists_isChainNumbers`: such numbers exist.
-* `CoreLean.WilsonLoop.MinimiserConstants.IsChainNumbers.exists_isSmall`: at them there are `α₀` and
-  `α₁` as `lem:critical-expansion` asks.
 
 ## Implementation notes
 
@@ -56,15 +58,16 @@ the couplings.
 
 They are upper bounds of numbers which are chosen after `C'_d`.  The number `a_⋆` is bounded from
 above only; what has to be small against it are thresholds of the couplings.
-The conditions of the stages (`MinimiserConstants.IsStageNumbers`), with `2a_⋆ ≤ c₁`, do not contain
+The conditions of the stages (`MinimiserConstants.IsStageSetting`), with `2a_⋆ ≤ c₁`, do not contain
 `C'_d`.
 
-**The signs of the numbers** are a part of `MinimiserConstants.IsChainNumbers`, as the theorems can
-be empty without them.  For `a₅ ≤ 0`, `c'₄ ≤ 0` or `c₅ < 0` no `α₀ > 0`, `α₁ ≥ 0` satisfy
-`eq:critical-expansion-smallness`, and `HasCriticalExpansion` says nothing; for `c ≤ 0` the two
-properties of `c` say nothing about a positive `a_⋆`.  The other numbers have their signs in their
-structures: `a^v_0`, `a^v_1 > 0` and `B₃ ≥ 1` (`MinimiserConstants`), `C_d ≥ 1`, `C'_d ≥ 1 + 4C_d`
-and `B₆ ≥ 0` (`BackgroundFieldNumbers`), `R₁ ≥ 21L` (`PropagatorNumbers`).
+**The signs of the numbers** are a part of `MinimiserConstants.IsChainNumbers` and of its parent
+`MinimiserConstants.IsExpansionNumbers`, as the theorems can be empty without them.  For `a₅ ≤ 0`,
+`c'₄ ≤ 0` or `c₅ < 0` no `α₀ > 0`, `α₁ ≥ 0` satisfy `eq:critical-expansion-smallness`, and
+`HasCriticalExpansion` says nothing; for `c ≤ 0` the two properties of `c` say nothing about a
+positive `a_⋆`.  The other numbers have their signs in their structures: `a^v_0`, `a^v_1 > 0` and
+`B₃ ≥ 1` (`MinimiserConstants`), `C_d ≥ 1`, `C'_d ≥ 1 + 4C_d` and `B₆ ≥ 0`
+(`BackgroundFieldNumbers`), `R₁ ≥ 21L` (`PropagatorNumbers`).
 
 ## References
 
@@ -97,12 +100,6 @@ structure IsChainNumbers (K : MinimiserConstants G r L) (hr : G.IsLogRadius r) (
     (c₀ c : ℝ) : Prop extends K.IsExpansionNumbers hr hG P Kc where
   /-- `thm:background-field` holds on the supports. -/
   hasSupportBackgroundField : HasSupportBackgroundField K hr hG P Kd
-  /-- `a₅ > 0`. -/
-  a₅_pos : 0 < Kc.a₅
-  /-- `c'₄ > 0`. -/
-  c₄'_pos : 0 < Kc.c₄'
-  /-- `c₅ > 0`. -/
-  c₅_pos : 0 < Kc.c₅
   /-- `B₃ a^v_1 ≤ c₀`. -/
   B₃_mul_a₁v_le : K.B₃ * K.a₁v ≤ c₀
   /-- `c > 0`. -/
@@ -112,15 +109,40 @@ structure IsChainNumbers (K : MinimiserConstants G r L) (hr : G.IsLogRadius r) (
   /-- `c` is a number for the data of the label at a real pair. -/
   isLabelPairConstant : K.IsLabelPairConstant hr hG c
 
-/-- **`eq:critical-expansion-smallness` can be met at the numbers of the chain** (Core), at all
-block sizes `M_c` and `M₁`, for all `α₀` and `α₁` up to a positive number, which depends on the
-numbers `Kc` only (`CriticalExpansionNumbers.exists_isSmall`). -/
-theorem IsChainNumbers.exists_isSmall {K : MinimiserConstants G r L} {hr : G.IsLogRadius r}
-    {hG : G.LieInput} {P : PropagatorNumbers L K.R₂} {Kd : BackgroundFieldNumbers}
-    {Kc : CriticalExpansionNumbers} {c₀ c : ℝ} (h : K.IsChainNumbers hr hG P Kd Kc c₀ c)
-    (Mc M₁ : ℕ) : ∃ α > 0, ∀ α₀ α₁ : ℝ, α₀ ≤ α → α₁ ≤ α → Kc.IsSmall L Mc M₁ α₀ α₁ :=
-  CriticalExpansionNumbers.exists_isSmall h.a₅_pos h.c₄'_pos h.c₅_pos h.isMoveSmall.Cpf_nonneg
-    h.isMoveSmall.B₂_nonneg K.L_pos Mc M₁
+/-- **The numbers of the operation `𝐑` of the order `n` as the chain at the new background uses
+them** (Core, `lem:label-data-background`, `lem:stage-coordinates`(ii)), at all stages
+`j = h + m < n`, for a number `c` (`MinimiserConstants.IsStageFieldConstant`): the setting of
+`thm:minimiser` with the mean transports, `0 < κ_s ≤ 1/4`, `2 a_⋆ ≤ c`, and `δ'_j ≤ c` at the
+stages.  These are the hypotheses `MinimiserConstants.IsStageNumbers` of the change of variables of
+`lem:stage-coordinates` without `δ'_j ≤ a_8/(5π)` and `g_j > 0`
+(`MinimiserConstants.IsStageNumbers.isStageSetting`). -/
+structure IsStageSetting (K : MinimiserConstants G r L) (hr : G.IsLogRadius r) (hG : G.LieInput)
+    (eMc : ℕ) (c : ℝ) {C : CubeSystem} (𝔫 : StageNumbers C G) (P : ROperationParams) (n : ℕ) :
+    Prop where
+  /-- The setting of `thm:minimiser`. -/
+  minimiserSetting : 𝔫.MinimiserSetting K hr hG eMc
+  /-- The tests use the mean transports. -/
+  usesMeanTransports : 𝔫.UsesMeanTransports
+  /-- `κ_s > 0`. -/
+  κs_pos : 0 < 𝔫.κs
+  /-- `κ_s ≤ 1/4`. -/
+  κs_le : 𝔫.κs ≤ 1 / 4
+  /-- `2 a_⋆ ≤ c`. -/
+  two_mul_aStar_le : 2 * P.aStar ≤ c
+  /-- `δ'_j ≤ c` at every stage. -/
+  δ'_le : ∀ {m : ℕ}, P.oldOrder n + m < n → P.δ' (P.oldOrder n + m) ≤ c
+
+/-- The numbers of `lem:stage-coordinates` are numbers of the operation for the chain. -/
+theorem IsStageNumbers.isStageSetting {K : MinimiserConstants G r L} {hr : G.IsLogRadius r}
+    {hG : G.LieInput} {eMc : ℕ} {c : ℝ} {C : CubeSystem} {𝔫 : StageNumbers C G}
+    {P : ROperationParams} {n : ℕ} (h : K.IsStageNumbers hr hG eMc c 𝔫 P n) :
+    K.IsStageSetting hr hG eMc c 𝔫 P n where
+  minimiserSetting := h.minimiserSetting
+  usesMeanTransports := h.usesMeanTransports
+  κs_pos := h.κs_pos
+  κs_le := h.κs_le
+  two_mul_aStar_le := h.two_mul_aStar_le
+  δ'_le := h.δ'_le
 
 /-- **The joint choice of the numbers of the chain** (Core, `prop:chain-real`, `sec:constants`), for
 a connected `G` and `L ≥ 3`.  There are a range `R₁`, numbers `Kc` of `lem:critical-expansion`, for
@@ -174,7 +196,7 @@ with other results, use `MinimiserConstants.eventually_isChainNumbers`.
 `thm:minimiser` for the tests then holds for every large block size `M_c`
 (`MinimiserConstants.IsMinimalOrbit.minimiserSetting`), and there are constants `ε₁` and `α₀`, `α₁`
 as (H1) and (H3) ask (`MinimiserConstants.εStar_pos`,
-`MinimiserConstants.IsChainNumbers.exists_isSmall`).
+`MinimiserConstants.IsExpansionNumbers.exists_isSmall`).
 That there are fields with the hypotheses of the chain (`Label.RChoice.ChainHyp`) is not shown. -/
 theorem exists_isChainNumbers [ConnectedSpace G.carrier] (hr : G.IsLogRadius r)
     (hG : G.LieInput) (hL : 3 ≤ L) {c₀ : ℝ} (hc₀ : 0 < c₀) :
