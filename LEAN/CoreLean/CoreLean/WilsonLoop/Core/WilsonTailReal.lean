@@ -95,7 +95,8 @@ theorem body_top (hL : 28 ≤ C.L) (c) (hc : c ∈ ℓ.toDomainSeq.layerBonds n 
   · rfl
 
 /-- **The data of the body and of the component** (Core, `lem:wilson-tail`(1)) agree on the bonds of
-the label in `X`, and at the new bonds those of the component are the straight extension. -/
+the label in `X`, and at the new bonds those of the component are the straight extension.  The
+number `b` is there for the interface of the bracket only: the deviation at the new bonds is `0`. -/
 theorem innerBonds (hX : ℓ.IsSmallOld P X) (hL : 28 ≤ C.L) (b : ℝ) :
     (∀ i (hi : i ≤ C.k),
       ∀ c ∈ (ℓ.labelSeqOn 𝔟 ((C.pi n ℓ.ord_le).unionSites X)).layerBonds i hi,
@@ -394,12 +395,13 @@ theorem IsWilsonTailNumbers.mono {K : MinimiserConstants G r L} {Q : LocalisedBa
 The forms in `def:wilson-part` are given. The real minimisers at parameters one are
 identified on their supports by `IsWilsonTailAt` (`prop:chain-real` at the new background).
 The count uses the layer of the local label in `X` and that of the body elsewhere.
-The constant and the two comparison thresholds precede the lattice and the fields.
+The constant and the two comparison thresholds precede the lattice and the fields, and the
+thresholds also precede the comparison `Q`.
 The depth enters through the third bound of `eq:cascade-factor-bounds` at the order `n` only;
 `exists_norm_wilsonPart_sub_local_le_of_cascadeFactorBounds` takes it from the structure. -/
 theorem exists_norm_wilsonPart_sub_local_le (hr : G.IsLogRadius r) (hG : G.LieInput)
-    (K : MinimiserConstants G r L) (Q : LocalisedBackgroundConstants) :
-    ∃ A : ℝ, 0 ≤ A ∧ ∃ Cs : ℝ, 1 ≤ Cs ∧ ∃ cs : ℝ, 0 < cs ∧
+    (K : MinimiserConstants G r L) :
+    ∃ Cs : ℝ, 1 ≤ Cs ∧ ∃ cs : ℝ, 0 < cs ∧ ∀ Q : LocalisedBackgroundConstants, ∃ A : ℝ, 0 ≤ A ∧
     ∀ {C : CubeSystem} (𝔫 : StageNumbers C G) {eMc : ℕ} {Kd : BackgroundFieldNumbers},
       𝔫.MinimiserSetting K hr hG eMc → K.TwoMinimisersComparison hr hG eMc Kd Q →
     ∀ {P : ROperationParams} {b : ℝ}
@@ -429,14 +431,19 @@ theorem exists_norm_wilsonPart_sub_local_le (hr : G.IsLogRadius r) (hG : G.LieIn
         (P.aStar + b) ^ 2 * Real.exp (-(Q.δ₂ * C.M * C.R n / 8)) +
       6 * (P.depth + 1) * β * ℓ.wilsonCount P.toOperationParams X
         (ℓ.wilsonLayer 𝔫.toBoundaryParams X) * t ^ 2 := by
-  obtain ⟨A₁, ha₁, B₁, hb₁, d₁, hd₁, H₁⟩ := exists_norm_wilsonInner_sub_le hr hG K Q
-  obtain ⟨A₂, ha₂, B₂, -, d₂, hd₂, H₂⟩ := exists_norm_wilsonFree_sub_le hr hG K Q
-  obtain ⟨A₃, ha₃, B₃, -, d₃, hd₃, H₃⟩ := exists_norm_wilsonBox_sub_le hr hG K Q
-  obtain ⟨A₄, ha₄, B₄, -, d₄, hd₄, H₄⟩ := exists_norm_wilsonOuter_sub_le hr hG K Q
-  obtain ⟨A₅, ha₅, B₅, -, d₅, hd₅, H₅⟩ := exists_norm_wilsonCollar_sub_le hr hG K Q
-  refine ⟨A₁ + A₂ + A₃ + A₄ + A₅, by positivity,
-    max B₁ (max B₂ (max B₃ (max B₄ B₅))), hb₁.trans (le_max_left ..),
-    min d₁ (min d₂ (min d₃ (min d₄ d₅))), by positivity, ?_⟩
+  obtain ⟨B₁, hb₁, d₁, hd₁, H₁⟩ := exists_norm_wilsonInner_sub_le hr hG K
+  obtain ⟨B₂, -, d₂, hd₂, H₂⟩ := exists_norm_wilsonFree_sub_le hr hG K
+  obtain ⟨B₃, -, d₃, hd₃, H₃⟩ := exists_norm_wilsonBox_sub_le hr hG K
+  obtain ⟨B₄, -, d₄, hd₄, H₄⟩ := exists_norm_wilsonOuter_sub_le hr hG K
+  obtain ⟨B₅, -, d₅, hd₅, H₅⟩ := exists_norm_wilsonCollar_sub_le hr hG K
+  refine ⟨max B₁ (max B₂ (max B₃ (max B₄ B₅))), hb₁.trans (le_max_left ..),
+    min d₁ (min d₂ (min d₃ (min d₄ d₅))), by positivity, fun Q ↦ ?_⟩
+  obtain ⟨A₁, ha₁, H₁⟩ := H₁ Q
+  obtain ⟨A₂, ha₂, H₂⟩ := H₂ Q
+  obtain ⟨A₃, ha₃, H₃⟩ := H₃ Q
+  obtain ⟨A₄, ha₄, H₄⟩ := H₄ Q
+  obtain ⟨A₅, ha₅, H₅⟩ := H₅ Q
+  refine ⟨A₁ + A₂ + A₃ + A₄ + A₅, by positivity, ?_⟩
   intro C 𝔫 eMc Kd hS hcomp P b hnum hδ n ℓ 𝒳 h𝒳 s T β φ hsep hφ hs hg hβ hdepth hγ
     X R s₀ t 𝒵 f J₁ J₂ J₃ F c₁ c₃ c₀ U₀ Uₙ V₁ V₀ V h
   obtain rfl := hS.L_eq
@@ -492,9 +499,8 @@ constants `a` of `def:admissible`, where the bounds of `lem:cascade-factor`(ii) 
 order `n` for the depth of the operation. For small `γ` they hold at all orders at which a
 component can be small and old (`ParameterSystem.IsAdmissible.cascadeFactorBounds`). -/
 theorem exists_norm_wilsonPart_sub_local_le_of_cascadeFactorBounds (hr : G.IsLogRadius r)
-    (hG : G.LieInput) (K : MinimiserConstants G r L)
-    (Q : LocalisedBackgroundConstants) :
-    ∃ A : ℝ, 0 ≤ A ∧ ∃ Cs : ℝ, 1 ≤ Cs ∧ ∃ cs : ℝ, 0 < cs ∧
+    (hG : G.LieInput) (K : MinimiserConstants G r L) :
+    ∃ Cs : ℝ, 1 ≤ Cs ∧ ∃ cs : ℝ, 0 < cs ∧ ∀ Q : LocalisedBackgroundConstants, ∃ A : ℝ, 0 ≤ A ∧
     ∀ {C : CubeSystem} (𝔫 : StageNumbers C G) {eMc : ℕ} {Kd : BackgroundFieldNumbers},
       𝔫.MinimiserSetting K hr hG eMc → K.TwoMinimisersComparison hr hG eMc Kd Q →
     ∀ {P : ROperationParams} {b : ℝ}
@@ -525,8 +531,10 @@ theorem exists_norm_wilsonPart_sub_local_le_of_cascadeFactorBounds (hr : G.IsLog
         (P.aStar + b) ^ 2 * Real.exp (-(Q.δ₂ * C.M * C.R n / 8)) +
       6 * (P.depth + 1) * β * ℓ.wilsonCount P.toOperationParams X
         (ℓ.wilsonLayer 𝔫.toBoundaryParams X) * t ^ 2 := by
-  obtain ⟨A, hA, Cs, hCs, cs, hcs, H⟩ := exists_norm_wilsonPart_sub_local_le hr hG K Q
-  refine ⟨A, hA, Cs, hCs, cs, hcs, ?_⟩
+  obtain ⟨Cs, hCs, cs, hcs, H⟩ := exists_norm_wilsonPart_sub_local_le hr hG K
+  refine ⟨Cs, hCs, cs, hcs, fun Q ↦ ?_⟩
+  obtain ⟨A, hA, H⟩ := H Q
+  refine ⟨A, hA, ?_⟩
   intro C 𝔫 eMc Kd hS hcomp P b hnum hδ n ℓ 𝒳 h𝒳 s a β κs N₀ φ hsep hφ hs hg hβ hF hγ
   exact H 𝔫 hS hcomp hnum hδ h𝒳 hsep hφ hs hg hβ (hF.sqrt_depth_le n (Nat.sub_le _ _) le_rfl) hγ
 

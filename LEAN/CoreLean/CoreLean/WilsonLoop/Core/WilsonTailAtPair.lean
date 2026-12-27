@@ -100,9 +100,8 @@ open Label
 fields `f` and the centre `𝒵`, the local part is
 `W^loc_X(F; f) = -A(g''(·)⁻²χ_X, c^{(0)}_X[F]) + g_n⁻² A(χ_X, U^r_0[F])`. -/
 theorem MinimiserConstants.exists_norm_wilsonPart_sub_labelConfig_le {r : ℝ} {L : ℕ}
-    (hr : G.IsLogRadius r) (hG : G.LieInput) (K : MinimiserConstants G r L)
-    (Q : LocalisedBackgroundConstants) :
-    ∃ A : ℝ, 0 ≤ A ∧ ∃ Cs : ℝ, 1 ≤ Cs ∧ ∃ cs : ℝ, 0 < cs ∧
+    (hr : G.IsLogRadius r) (hG : G.LieInput) (K : MinimiserConstants G r L) :
+    ∃ Cs : ℝ, 1 ≤ Cs ∧ ∃ cs : ℝ, 0 < cs ∧ ∀ Q : LocalisedBackgroundConstants, ∃ A : ℝ, 0 ≤ A ∧
     ∀ {C : CubeSystem} (𝔫 : StageNumbers C G) {eMc : ℕ} {Kd : BackgroundFieldNumbers},
       𝔫.MinimiserSetting K hr hG eMc → K.TwoMinimisersComparison hr hG eMc Kd Q →
     ∀ {P : ROperationParams} {b : ℝ}
@@ -131,9 +130,11 @@ theorem MinimiserConstants.exists_norm_wilsonPart_sub_labelConfig_le {r : ℝ} {
         (P.aStar + b) ^ 2 * Real.exp (-(Q.δ₂ * C.M * C.R n / 8)) +
       6 * (P.depth + 1) * β * ℓ.wilsonCount P.toOperationParams X
         (ℓ.wilsonLayer 𝔫.toBoundaryParams X) * t ^ 2 := by
-  obtain ⟨A, hA, Cs, hCs, cs, hcs, H⟩ :=
-    exists_norm_wilsonPart_sub_local_le_of_cascadeFactorBounds hr hG K Q
-  refine ⟨A, hA, Cs, hCs, cs, hcs, ?_⟩
+  obtain ⟨Cs, hCs, cs, hcs, H⟩ :=
+    exists_norm_wilsonPart_sub_local_le_of_cascadeFactorBounds hr hG K
+  refine ⟨Cs, hCs, cs, hcs, fun Q ↦ ?_⟩
+  obtain ⟨A, hA, H⟩ := H Q
+  refine ⟨A, hA, ?_⟩
   intro C 𝔫 eMc Kd hS hcomp P b hnum hlog n ℓ 𝒳 h𝒳 s a β κs N₀ φ hsep hφ hs hg hβ hdepth hγ X hX R
     s₀ t 𝒵 F f H₁ H₂ H₃ ⟨c₁, c₃, c₀, U₀, Uₙ, V₁, V₀, V, h, hc₀⟩
   rw [localWilsonPart_congr (hc₀ hX) (EqOnBondsIn.refl _ _)]

@@ -62,9 +62,9 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {r : �
   {Kd : BackgroundFieldNumbers}
 
 /-- **The first bracket of the Wilson tail at complex data** (Core, `lem:wilson-tail-complex`,
-`lem:wilson-tail`(1)): there are `c > 0`, `C ≥ 1`, `ϱ`, which depend on the numbers of
-`thm:minimiser` and `thm:background-field` only, and `A ≥ 0`, `C_s ≥ 1`, `c_s > 0`, which depend
-also on the comparison `Q`, with the following property for `M_c ≥ ϱ` with
+`lem:wilson-tail`(1)): there are `c > 0`, `C ≥ 1`, `ϱ`, `C_s ≥ 1`, `c_s > 0`, which depend on the
+numbers of `thm:minimiser` and `thm:background-field` only, and `A ≥ 0`, which depends also on the
+comparison `Q`, with the following property for `M_c ≥ ϱ` with
 `128 log L ≤ 27 δ₂ M_c`.  Let `V₁` be complex data within `C_dε`, `0 < ε ≤ c`, of regular data
 `V₀₁` for the label on the body, and `V₂` complex data within `C_dε` of regular data `V₀₂` for the
 label localised to `X`.  Let the data at the base satisfy the condition of the Wilson tail with
@@ -79,8 +79,8 @@ with the couplings `g''` of the label.  The hypotheses on the couplings are thos
 theorem HasSupportMovedMinimiser.exists_norm_wilsonInner_centred_sub_le
     [ConnectedSpace G.carrier] (hS : HasSupportMovedMinimiser K hr hG Kd)
     (hK : K.IsMinimalOrbit hr hG) :
-    ∃ c C ϱ : ℝ, 0 < c ∧ 1 ≤ C ∧ ∀ Q : LocalisedBackgroundConstants,
-    ∃ A Cs cs : ℝ, 0 ≤ A ∧ 1 ≤ Cs ∧ 0 < cs ∧
+    ∃ c C ϱ Cs cs : ℝ, 0 < c ∧ 1 ≤ C ∧ 1 ≤ Cs ∧ 0 < cs ∧
+    ∀ Q : LocalisedBackgroundConstants, ∃ A : ℝ, 0 ≤ A ∧
     ∀ {𝒞 : CubeSystem} (𝔟 : BoundaryParams 𝒞 G) {Kd' : BackgroundFieldNumbers},
       K.TwoMinimisersComparison hr hG 𝔟.eMc Kd' Q → ϱ ≤ (L : ℝ) ^ 𝔟.eMc →
     ∀ {ε : ℝ}, 0 < ε → ε ≤ c →
@@ -126,12 +126,14 @@ theorem HasSupportMovedMinimiser.exists_norm_wilsonInner_centred_sub_le
   have hCd := Kd.one_le_Cd
   let C' := max C (16 * Kd.Cd + 1)
   have hCC' : C ≤ C' := le_max_left _ _
-  refine ⟨min c (1 / (4 * Kd.Cd)), C', ϱ, by positivity, hC.trans hCC', fun Q ↦ ?_⟩
-  obtain ⟨A, hA, Cs, hCs, cs, hcs, HA⟩ := exists_norm_wilsonInner_layer_sub_le hr hG K Q
+  obtain ⟨Cs, hCs, cs, hcs, HA⟩ := exists_norm_wilsonInner_layer_sub_le hr hG K
+  refine ⟨min c (1 / (4 * Kd.Cd)), C', ϱ, Cs, cs, by positivity, hC.trans hCC', hCs, hcs,
+    fun Q ↦ ?_⟩
+  obtain ⟨A, hA, HA⟩ := HA Q
   have hδ₂ := Q.δ₂_pos
-  refine ⟨C * (1 + 4 * A * C' ^ 2) * (2 + treatedCouplingConst L), Cs, cs, by
+  refine ⟨C * (1 + 4 * A * C' ^ 2) * (2 + treatedCouplingConst L), by
     unfold treatedCouplingConst
-    positivity, hCs, hcs, ?_⟩
+    positivity, ?_⟩
   intro 𝒞 𝔟 Kd' hcomp hϱ ε hε hεc hnum hδ n ℓ P X 𝒳 h𝒳 hX𝒳 s T β φ hsep hφ hs hβ hdepth hγ T₁ T₂
     V₀₁ V₀₂ Z₁ Z₂ V₁ V₂ aStar b hV₁ hV₂ hb hdata hold hnew j hj
   obtain rfl := hnum.L_eq
@@ -216,8 +218,8 @@ let both pairs agree at the bonds of the label localised to `X` off the second s
 theorem HasSupportMovedMinimiser.exists_norm_wilsonCollar_centred_sub_le
     [ConnectedSpace G.carrier] (hS : HasSupportMovedMinimiser K hr hG Kd)
     (hK : K.IsMinimalOrbit hr hG) :
-    ∃ c C ϱ : ℝ, 0 < c ∧ 1 ≤ C ∧ ∀ Q : LocalisedBackgroundConstants,
-    ∃ A Cs cs : ℝ, 0 ≤ A ∧ 1 ≤ Cs ∧ 0 < cs ∧
+    ∃ c C ϱ Cs cs : ℝ, 0 < c ∧ 1 ≤ C ∧ 1 ≤ Cs ∧ 0 < cs ∧
+    ∀ Q : LocalisedBackgroundConstants, ∃ A : ℝ, 0 ≤ A ∧
     ∀ {𝒞 : CubeSystem} (𝔟 : BoundaryParams 𝒞 G) {Kd' : BackgroundFieldNumbers},
       K.TwoMinimisersComparison hr hG 𝔟.eMc Kd' Q → ϱ ≤ (L : ℝ) ^ 𝔟.eMc →
     ∀ {ε : ℝ}, 0 < ε → ε ≤ c →
@@ -252,10 +254,11 @@ theorem HasSupportMovedMinimiser.exists_norm_wilsonCollar_centred_sub_le
           Real.exp (-(Q.δ₂ * 𝒞.M * 𝒞.R n / 32)) := by
   classical
   obtain ⟨c, C, ϱ, hc, hC, H⟩ := hS.exists_norm_wilsonBracket_sub_le_of_real hK
-  refine ⟨c, C, ϱ, hc, hC, fun Q ↦ ?_⟩
-  obtain ⟨A, hA, Cs, hCs, cs, hcs, HA⟩ := exists_norm_wilsonCollar_layer_sub_le hr hG K Q
+  obtain ⟨Cs, hCs, cs, hcs, HA⟩ := exists_norm_wilsonCollar_layer_sub_le hr hG K
+  refine ⟨c, C, ϱ, Cs, cs, hc, hC, hCs, hcs, fun Q ↦ ?_⟩
+  obtain ⟨A, hA, HA⟩ := HA Q
   have hδ₂ := Q.δ₂_pos
-  refine ⟨C * (1 + 4 * A * C ^ 2) * ((L : ℝ) ^ 8 * 100 ^ 4), Cs, cs, by positivity, hCs, hcs, ?_⟩
+  refine ⟨C * (1 + 4 * A * C ^ 2) * ((L : ℝ) ^ 8 * 100 ^ 4), by positivity, ?_⟩
   intro 𝒞 𝔟 Kd' hcomp hϱ ε hε hεc hnum hδ n ℓ P X hX T₁ T₂ V₀₁ V₀₂ Z₁ Z₂ V₁ V₂ aStar b hV₁ hV₂ hb
     hdata heq g
   obtain rfl := hnum.L_eq

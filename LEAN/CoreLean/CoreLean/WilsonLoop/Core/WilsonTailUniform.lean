@@ -207,11 +207,11 @@ body of `X`,
   A(g_n⁻²𝒩_𝖻 + N g_n⁻²T⁴)(a_⋆ + b)² e^{-δ₂MR_n/8} + 3(N + 1)β_max 𝒩_𝖻 t²`.
 
 This is the bound of the Core with `3` for `6`, as the term `A(eχ_coll, c_X^{(0)})` cancels.  Here
-`𝒩_𝖻 ≤ 3N(100T)⁴` (`Label.IsSmallOld.wilsonCount_bodyDomain_le`).  The constant `A` and the two
-thresholds `C_s`, `c_s` depend on the constants of the minimisers and of their comparison only. -/
+`𝒩_𝖻 ≤ 3N(100T)⁴` (`Label.IsSmallOld.wilsonCount_bodyDomain_le`).  The two thresholds `C_s`,
+`c_s` depend on the constants of the minimisers only, and `A` also on those of their comparison. -/
 theorem exists_norm_wilsonPart_sub_localInner_le (hr : G.IsLogRadius r) (hG : G.LieInput)
-    (K : MinimiserConstants G r L) (Q : LocalisedBackgroundConstants) :
-    ∃ A : ℝ, 0 ≤ A ∧ ∃ Cs : ℝ, 1 ≤ Cs ∧ ∃ cs : ℝ, 0 < cs ∧
+    (K : MinimiserConstants G r L) :
+    ∃ Cs : ℝ, 1 ≤ Cs ∧ ∃ cs : ℝ, 0 < cs ∧ ∀ Q : LocalisedBackgroundConstants, ∃ A : ℝ, 0 ≤ A ∧
     ∀ {C : CubeSystem} (𝔫 : StageNumbers C G) {eMc : ℕ} {Kd : BackgroundFieldNumbers},
       𝔫.MinimiserSetting K hr hG eMc → K.TwoMinimisersComparison hr hG eMc Kd Q →
     ∀ {P : ROperationParams} {b : ℝ}
@@ -241,14 +241,19 @@ theorem exists_norm_wilsonPart_sub_localInner_le (hr : G.IsLogRadius r) (hG : G.
         (P.aStar + b) ^ 2 * Real.exp (-(Q.δ₂ * C.M * C.R n / 8)) +
       3 * (P.depth + 1) * β * ℓ.wilsonCount P.toOperationParams X
         (ℓ.labelSeqOn 𝔫.toBoundaryParams (ℓ.bodyDomain X 0)).toDomSeq.sc * t ^ 2 := by
-  obtain ⟨A₁, ha₁, B₁, hb₁, d₁, hd₁, H₁⟩ := exists_norm_wilsonInner_sub_le hr hG K Q
-  obtain ⟨A₂, ha₂, B₂, -, d₂, hd₂, H₂⟩ := exists_norm_wilsonFree_sub_le hr hG K Q
-  obtain ⟨A₃, ha₃, B₃, -, d₃, hd₃, H₃⟩ := exists_norm_wilsonBox_sub_le hr hG K Q
-  obtain ⟨A₄, ha₄, B₄, -, d₄, hd₄, H₄⟩ := exists_norm_wilsonOuter_sub_le hr hG K Q
-  obtain ⟨A₅, ha₅, B₅, -, d₅, hd₅, H₅⟩ := exists_norm_wilsonCollar_sub_le_pow hr hG K Q
-  refine ⟨A₁ + A₂ + A₃ + A₄ + A₅, by positivity,
-    max B₁ (max B₂ (max B₃ (max B₄ B₅))), hb₁.trans (le_max_left ..),
-    min d₁ (min d₂ (min d₃ (min d₄ d₅))), by positivity, ?_⟩
+  obtain ⟨B₁, hb₁, d₁, hd₁, H₁⟩ := exists_norm_wilsonInner_sub_le hr hG K
+  obtain ⟨B₂, -, d₂, hd₂, H₂⟩ := exists_norm_wilsonFree_sub_le hr hG K
+  obtain ⟨B₃, -, d₃, hd₃, H₃⟩ := exists_norm_wilsonBox_sub_le hr hG K
+  obtain ⟨B₄, -, d₄, hd₄, H₄⟩ := exists_norm_wilsonOuter_sub_le hr hG K
+  obtain ⟨B₅, -, d₅, hd₅, H₅⟩ := exists_norm_wilsonCollar_sub_le_pow hr hG K
+  refine ⟨max B₁ (max B₂ (max B₃ (max B₄ B₅))), hb₁.trans (le_max_left ..),
+    min d₁ (min d₂ (min d₃ (min d₄ d₅))), by positivity, fun Q ↦ ?_⟩
+  obtain ⟨A₁, ha₁, H₁⟩ := H₁ Q
+  obtain ⟨A₂, ha₂, H₂⟩ := H₂ Q
+  obtain ⟨A₃, ha₃, H₃⟩ := H₃ Q
+  obtain ⟨A₄, ha₄, H₄⟩ := H₄ Q
+  obtain ⟨A₅, ha₅, H₅⟩ := H₅ Q
+  refine ⟨A₁ + A₂ + A₃ + A₄ + A₅, by positivity, ?_⟩
   intro C 𝔫 eMc Kd hS hcomp P b hnum hδ n ℓ 𝒳 h𝒳 s T β φ hsep hφ hs hg hβ hdepth hγ
     X R s₀ t 𝒵 f J₁ J₂ J₃ F c₁ c₃ c₀ U₀ Uₙ V₁ V₀ V h
   obtain rfl := hS.L_eq

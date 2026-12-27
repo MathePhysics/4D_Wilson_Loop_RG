@@ -163,8 +163,8 @@ body (`Label.IsSmallOld.mem_layerBonds_of_mem_outerRegion`), and for the configu
 `def:label-data`(i),(iii), `Label.WilsonTailDataAgree.body_top`). No data on the outer bonds of the
 localisation are identified. -/
 theorem MinimiserConstants.exists_norm_wilsonOuter_sub_le [NeZero N] (hr : G.IsLogRadius r)
-    (hG : G.LieInput) {L : ℕ} (K : MinimiserConstants G r L) (Q : LocalisedBackgroundConstants) :
-    ∃ A : ℝ, 0 ≤ A ∧ ∃ Cs : ℝ, 1 ≤ Cs ∧ ∃ cs : ℝ, 0 < cs ∧
+    (hG : G.LieInput) {L : ℕ} (K : MinimiserConstants G r L) :
+    ∃ Cs : ℝ, 1 ≤ Cs ∧ ∃ cs : ℝ, 0 < cs ∧ ∀ Q : LocalisedBackgroundConstants, ∃ A : ℝ, 0 ≤ A ∧
     ∀ {C : CubeSystem} (𝔟 : BoundaryParams C G) {Kd : BackgroundFieldNumbers},
       K.IsMinimalOrbit hr hG → K.TwoMinimisersComparison hr hG 𝔟.eMc Kd Q →
     ∀ {aStar b : ℝ} (hnum : K.IsWilsonTailNumbers Q Kd C 𝔟.eMc 𝔟.M₁ Cs cs aStar b),
@@ -196,8 +196,10 @@ theorem MinimiserConstants.exists_norm_wilsonOuter_sub_le [NeZero N] (hr : G.IsL
         plaquetteAction (ℓ.wilsonOuterWeight X) U'.toConfig)‖ ≤
         A * (g ^ 2)⁻¹ * ℓ.wilsonCount P X j * (aStar + b) ^ 2 *
           Real.exp (-(Q.δ₂ * C.M * C.R n / 8)) := by
-  obtain ⟨A, hA, Cs, hCs, cs, hcs, H⟩ := exists_norm_wilsonTop_sub_le hr hG K Q
-  refine ⟨A, hA, Cs, hCs, cs, hcs, ?_⟩
+  obtain ⟨Cs, hCs, cs, hcs, H⟩ := exists_norm_wilsonTop_sub_le hr hG K
+  refine ⟨Cs, hCs, cs, hcs, fun Q ↦ ?_⟩
+  obtain ⟨A, hA, H⟩ := H Q
+  refine ⟨A, hA, ?_⟩
   intro C 𝔟 Kd hK hcomp a b hnum
     n ℓ P X 𝒳 h𝒳 hX V₁ V heq hdata U U' t t' hU hU' hax hax' j hj g
   rw [inter_eq_left.2 (h𝒳.bodyDomain_subset_chainNewSupport hX (by norm_num : 0 ≤ 3))]

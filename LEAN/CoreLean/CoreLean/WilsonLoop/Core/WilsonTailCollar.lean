@@ -263,11 +263,11 @@ label localised to `X` off the second shrink on `𝗋_n`. In `def:label-data`(i)
 Both minimisers live on `X`, so every tested plaquette has all four corners there.
 For the plaquettes of `χ_coll` based in the layer `l` of the sequence of the box, the path from the
 outer collar to the changed bonds crosses the layers between `l` and `n`, so the bound has the decay
-`e^{-δ₂/2 (MR_n/4 + ½ 27M_c(n - l - 2))}`. The constants depend only on those of the minimisers and
-of their comparison. -/
+`e^{-δ₂/2 (MR_n/4 + ½ 27M_c(n - l - 2))}`. The constants depend only on those of the minimisers,
+and `A` also on those of their comparison. -/
 theorem exists_norm_wilsonCollar_layer_sub_le [NeZero N] (hr : G.IsLogRadius r) (hG : G.LieInput)
-    {L : ℕ} (K : MinimiserConstants G r L) (Q : LocalisedBackgroundConstants) :
-    ∃ A : ℝ, 0 ≤ A ∧ ∃ Cs : ℝ, 1 ≤ Cs ∧ ∃ cs : ℝ, 0 < cs ∧
+    {L : ℕ} (K : MinimiserConstants G r L) :
+    ∃ Cs : ℝ, 1 ≤ Cs ∧ ∃ cs : ℝ, 0 < cs ∧ ∀ Q : LocalisedBackgroundConstants, ∃ A : ℝ, 0 ≤ A ∧
     ∀ {C : CubeSystem} (𝔟 : BoundaryParams C G) {Kd : BackgroundFieldNumbers},
       K.IsMinimalOrbit hr hG → K.TwoMinimisersComparison hr hG 𝔟.eMc Kd Q →
     ∀ {aStar b : ℝ}, K.IsWilsonTailNumbers Q Kd C 𝔟.eMc 𝔟.M₁ Cs cs aStar b →
@@ -312,8 +312,9 @@ theorem exists_norm_wilsonCollar_layer_sub_le [NeZero N] (hr : G.IsLogRadius r) 
             27 * (C.L : ℝ) ^ 𝔟.eMc / 2 * ((n - l - 2 : ℕ) : ℝ)))) := by
   classical
   obtain ⟨Cs, hCs, cs, hcs, H⟩ := exists_abs_action_sub_le_of_restrict hr hG
+  refine ⟨Cs, hCs, cs, hcs, fun Q ↦ ?_⟩
   obtain ⟨A, hA, hbr⟩ := exists_wilsonBracket_le K Q
-  refine ⟨A * (L : ℝ) ^ 4, by positivity, Cs, hCs, cs, hcs, ?_⟩
+  refine ⟨A * (L : ℝ) ^ 4, by positivity, ?_⟩
   intro C 𝔟 Kd hK hcomp a b hnum n ℓ P X hX V V'
     hlabel hdata U U' t t' hU hU' hax hax' j hj l
   obtain rfl := hnum.L_eq
@@ -462,10 +463,10 @@ Both minimisers live on `X`, so every tested plaquette has all four corners ther
 The count allows the layer of either localisation on `X` or any lower index.
 A site of a layer `i` of the sequence of the box has the factor `exp(-¼ δ₂ · 27 M_c (n - i - 2))`:
 the path from the outer collar to the changed bonds crosses the layers between `i` and `n`. The
-constants depend only on those of the minimisers and of their comparison. -/
+constants depend only on those of the minimisers, and `A` also on those of their comparison. -/
 theorem exists_norm_wilsonCollar_sub_le_sum [NeZero N] (hr : G.IsLogRadius r) (hG : G.LieInput)
-    {L : ℕ} (K : MinimiserConstants G r L) (Q : LocalisedBackgroundConstants) :
-    ∃ A : ℝ, 0 ≤ A ∧ ∃ Cs : ℝ, 1 ≤ Cs ∧ ∃ cs : ℝ, 0 < cs ∧
+    {L : ℕ} (K : MinimiserConstants G r L) :
+    ∃ Cs : ℝ, 1 ≤ Cs ∧ ∃ cs : ℝ, 0 < cs ∧ ∀ Q : LocalisedBackgroundConstants, ∃ A : ℝ, 0 ≤ A ∧
     ∀ {C : CubeSystem} (𝔟 : BoundaryParams C G) {Kd : BackgroundFieldNumbers},
       K.IsMinimalOrbit hr hG → K.TwoMinimisersComparison hr hG 𝔟.eMc Kd Q →
     ∀ {aStar b : ℝ}, K.IsWilsonTailNumbers Q Kd C 𝔟.eMc 𝔟.M₁ Cs cs aStar b →
@@ -504,8 +505,10 @@ theorem exists_norm_wilsonCollar_sub_le_sum [NeZero N] (hr : G.IsLogRadius r) (h
               ((C.pi n ℓ.ord_le).unionSites X)).toDomSeq.sc x - 2 : ℕ) : ℝ))))) *
             (aStar + b) ^ 2 * Real.exp (-(Q.δ₂ * C.M * C.R n / 8)) := by
   classical
-  obtain ⟨A, hA, Cs, hCs, cs, hcs, H⟩ := exists_norm_wilsonCollar_layer_sub_le hr hG K Q
-  refine ⟨A, hA, Cs, hCs, cs, hcs, ?_⟩
+  obtain ⟨Cs, hCs, cs, hcs, H⟩ := exists_norm_wilsonCollar_layer_sub_le hr hG K
+  refine ⟨Cs, hCs, cs, hcs, fun Q ↦ ?_⟩
+  obtain ⟨A, hA, H⟩ := H Q
+  refine ⟨A, hA, ?_⟩
   intro C 𝔟 Kd hK hcomp a b hnum n ℓ P X hX V V' hlabel hdata U U' t t' hU hU' hax hax' j hj g
   have hσ (x) : (𝔟.toCubeTestParams.freeSeq n ℓ.ord_le
       ((C.pi n ℓ.ord_le).unionSites X)).toDomSeq.sc x ≤ n :=
@@ -523,8 +526,8 @@ label localised to `X` off the second shrink on `𝗋_n`. In `def:label-data`(i)
 Both minimisers live on `X`, so every tested plaquette has all four corners there.
 The count allows the layer of either localisation on `X` or any lower index. -/
 theorem exists_norm_wilsonCollar_sub_le [NeZero N] (hr : G.IsLogRadius r) (hG : G.LieInput)
-    {L : ℕ} (K : MinimiserConstants G r L) (Q : LocalisedBackgroundConstants) :
-    ∃ A : ℝ, 0 ≤ A ∧ ∃ Cs : ℝ, 1 ≤ Cs ∧ ∃ cs : ℝ, 0 < cs ∧
+    {L : ℕ} (K : MinimiserConstants G r L) :
+    ∃ Cs : ℝ, 1 ≤ Cs ∧ ∃ cs : ℝ, 0 < cs ∧ ∀ Q : LocalisedBackgroundConstants, ∃ A : ℝ, 0 ≤ A ∧
     ∀ {C : CubeSystem} (𝔟 : BoundaryParams C G) {Kd : BackgroundFieldNumbers},
       K.IsMinimalOrbit hr hG → K.TwoMinimisersComparison hr hG 𝔟.eMc Kd Q →
     ∀ {aStar b : ℝ}, K.IsWilsonTailNumbers Q Kd C 𝔟.eMc 𝔟.M₁ Cs cs aStar b →
@@ -560,8 +563,10 @@ theorem exists_norm_wilsonCollar_sub_le [NeZero N] (hr : G.IsLogRadius r) (hG : 
         A * (g ^ 2)⁻¹ * ℓ.wilsonCount P X j * (aStar + b) ^ 2 *
           Real.exp (-(Q.δ₂ * C.M * C.R n / 8)) := by
   classical
-  obtain ⟨A, hA, Cs, hCs, cs, hcs, H⟩ := exists_norm_wilsonCollar_sub_le_sum hr hG K Q
-  refine ⟨A, hA, Cs, hCs, cs, hcs, ?_⟩
+  obtain ⟨Cs, hCs, cs, hcs, H⟩ := exists_norm_wilsonCollar_sub_le_sum hr hG K
+  refine ⟨Cs, hCs, cs, hcs, fun Q ↦ ?_⟩
+  obtain ⟨A, hA, H⟩ := H Q
+  refine ⟨A, hA, ?_⟩
   intro C 𝔟 Kd hK hcomp a b hnum n ℓ P X hX V V' hlabel hdata U U' t t'
     hU hU' hax hax' j hj g
   refine (H 𝔟 hK hcomp hnum hX hlabel hdata hU hU' hax hax' j hj g).trans ?_
@@ -582,8 +587,8 @@ rate beats the growth `L⁴` of the count from one layer to the next.  The condi
 the bracket is at most `A g⁻² (L M R_n)⁴ (a_⋆ + b)² e^{-δ₂ M R_n / 8}`, with a constant which
 depends only on those of the minimisers and of their comparison, not on `n`. -/
 theorem exists_norm_wilsonCollar_sub_le_pow [NeZero N] (hr : G.IsLogRadius r) (hG : G.LieInput)
-    {L : ℕ} (K : MinimiserConstants G r L) (Q : LocalisedBackgroundConstants) :
-    ∃ A : ℝ, 0 ≤ A ∧ ∃ Cs : ℝ, 1 ≤ Cs ∧ ∃ cs : ℝ, 0 < cs ∧
+    {L : ℕ} (K : MinimiserConstants G r L) :
+    ∃ Cs : ℝ, 1 ≤ Cs ∧ ∃ cs : ℝ, 0 < cs ∧ ∀ Q : LocalisedBackgroundConstants, ∃ A : ℝ, 0 ≤ A ∧
     ∀ {C : CubeSystem} (𝔟 : BoundaryParams C G) {Kd : BackgroundFieldNumbers},
       K.IsMinimalOrbit hr hG → K.TwoMinimisersComparison hr hG 𝔟.eMc Kd Q →
     ∀ {aStar b : ℝ}, K.IsWilsonTailNumbers Q Kd C 𝔟.eMc 𝔟.M₁ Cs cs aStar b →
@@ -617,8 +622,10 @@ theorem exists_norm_wilsonCollar_sub_le_pow [NeZero N] (hr : G.IsLogRadius r) (h
         A * (g ^ 2)⁻¹ * (C.L * C.M * C.R n) ^ 4 * (aStar + b) ^ 2 *
           Real.exp (-(Q.δ₂ * C.M * C.R n / 8)) := by
   classical
-  obtain ⟨A, hA, Cs, hCs, cs, hcs, H⟩ := exists_norm_wilsonCollar_sub_le_sum hr hG K Q
-  refine ⟨A * ((L : ℝ) ^ 8 * 100 ^ 4), by positivity, Cs, hCs, cs, hcs, ?_⟩
+  obtain ⟨Cs, hCs, cs, hcs, H⟩ := exists_norm_wilsonCollar_sub_le_sum hr hG K
+  refine ⟨Cs, hCs, cs, hcs, fun Q ↦ ?_⟩
+  obtain ⟨A, hA, H⟩ := H Q
+  refine ⟨A * ((L : ℝ) ^ 8 * 100 ^ 4), by positivity, ?_⟩
   intro C 𝔟 Kd hK hcomp a b hnum hδL n ℓ P X hX V V' hlabel hdata U U' t t' hU hU' hax hax' g
   obtain rfl := hnum.L_eq
   refine (H 𝔟 hK hcomp hnum hX hlabel hdata hU hU' hax hax' _ (fun _ _ ↦ le_rfl) g).trans ?_

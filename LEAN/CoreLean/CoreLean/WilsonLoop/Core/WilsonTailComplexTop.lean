@@ -135,9 +135,9 @@ theorem HasSupportMovedMinimiser.exists_norm_wilsonTop_sub_le_of_real
         linarith
 
 /-- **The third bracket of the Wilson tail at complex data** (Core, `lem:wilson-tail-complex`,
-`lem:wilson-tail`(3)): there are `c > 0`, `C ≥ 1`, `ϱ`, which depend on the numbers of
-`thm:minimiser` and `thm:background-field` only, and `A ≥ 0`, `C_s ≥ 1`, `c_s > 0`, which depend
-also on the comparison `Q`, with the following property for `M_c ≥ ϱ`.  Let `V₁`, `V₂` be complex
+`lem:wilson-tail`(3)): there are `c > 0`, `C ≥ 1`, `ϱ`, `C_s ≥ 1`, `c_s > 0`, which depend on the
+numbers of `thm:minimiser` and `thm:background-field` only, and `A ≥ 0`, which depends also on the
+comparison `Q`, with the following property for `M_c ≥ ϱ`.  Let `V₁`, `V₂` be complex
 data within `C_dε`, `0 < ε ≤ c`, of data `V₀₁`, `V₀₂` which are regular on `X` with the constant
 `ε`, let both pairs of data agree at the bonds with no end in the box `Λ_X`, and let the numbers for
 `a_⋆ = b = Cε` be small (`IsWilsonTailNumbers`).  Then for the minimisers `c₁`, `c₂` about centres
@@ -147,8 +147,8 @@ at `V₀₁`, `V₀₂`
 theorem HasSupportMovedMinimiser.exists_norm_wilsonBox_centred_sub_le
     [ConnectedSpace G.carrier] (hS : HasSupportMovedMinimiser K hr hG Kd)
     (hK : K.IsMinimalOrbit hr hG) :
-    ∃ c C ϱ : ℝ, 0 < c ∧ 1 ≤ C ∧ ∀ Q : LocalisedBackgroundConstants,
-    ∃ A Cs cs : ℝ, 0 ≤ A ∧ 1 ≤ Cs ∧ 0 < cs ∧
+    ∃ c C ϱ Cs cs : ℝ, 0 < c ∧ 1 ≤ C ∧ 1 ≤ Cs ∧ 0 < cs ∧
+    ∀ Q : LocalisedBackgroundConstants, ∃ A : ℝ, 0 ≤ A ∧
     ∀ {eMc : ℕ} {Kd' : BackgroundFieldNumbers}, K.TwoMinimisersComparison hr hG eMc Kd' Q →
       ϱ ≤ (L : ℝ) ^ eMc →
     ∀ {𝒞 : CubeSystem} {he : eMc ≤ 𝒞.mT} {ε : ℝ}, 0 < ε → ε ≤ c →
@@ -178,9 +178,10 @@ theorem HasSupportMovedMinimiser.exists_norm_wilsonBox_centred_sub_le
         A * (g ^ 2)⁻¹ * ℓ.wilsonCount P X j * ε ^ 2 *
           Real.exp (-(Q.δ₂ * 𝒞.M * 𝒞.R n / 32)) := by
   obtain ⟨c, C, ϱ, hc, hC, H⟩ := hS.exists_norm_wilsonTop_sub_le_of_real hK
-  refine ⟨c, C, ϱ, hc, hC, fun Q ↦ ?_⟩
-  obtain ⟨A, hA, Cs, hCs, cs, hcs, HA⟩ := exists_norm_wilsonBox_sub_le hr hG K Q
-  refine ⟨(100 ^ 4 + 1) * C * (1 + 4 * A * C ^ 2), Cs, cs, by positivity, hCs, hcs, ?_⟩
+  obtain ⟨Cs, hCs, cs, hcs, HA⟩ := exists_norm_wilsonBox_sub_le hr hG K
+  refine ⟨c, C, ϱ, Cs, cs, hc, hC, hCs, hcs, fun Q ↦ ?_⟩
+  obtain ⟨A, hA, HA⟩ := HA Q
+  refine ⟨(100 ^ 4 + 1) * C * (1 + 4 * A * C ^ 2), by positivity, ?_⟩
   intro eMc Kd' hcomp hϱ 𝒞 he ε hε hεc hnum n ℓ P X hX T₁ T₂ V₀₁ V₀₂ Z₁ Z₂ V₁ V₂ hV₁ hV₂ hout j hj
     g
   have hM₁ : K.M₁ ≤ 𝒞.L ^ eMc := (Nat.le_mul_of_pos_left _ K.R₂_pos).trans hnum.R₂_mul_M₁_le
@@ -220,8 +221,8 @@ straight continuation. -/
 theorem HasSupportMovedMinimiser.exists_norm_wilsonFree_centred_sub_le
     [ConnectedSpace G.carrier] (hS : HasSupportMovedMinimiser K hr hG Kd)
     (hK : K.IsMinimalOrbit hr hG) :
-    ∃ c C ϱ : ℝ, 0 < c ∧ 1 ≤ C ∧ ∀ Q : LocalisedBackgroundConstants,
-    ∃ A Cs cs : ℝ, 0 ≤ A ∧ 1 ≤ Cs ∧ 0 < cs ∧
+    ∃ c C ϱ Cs cs : ℝ, 0 < c ∧ 1 ≤ C ∧ 1 ≤ Cs ∧ 0 < cs ∧
+    ∀ Q : LocalisedBackgroundConstants, ∃ A : ℝ, 0 ≤ A ∧
     ∀ {𝒞 : CubeSystem} (𝔟 : BoundaryParams 𝒞 G) {Kd' : BackgroundFieldNumbers},
       K.TwoMinimisersComparison hr hG 𝔟.eMc Kd' Q → ϱ ≤ (L : ℝ) ^ 𝔟.eMc →
     ∀ {ε : ℝ}, 0 < ε → ε ≤ c →
@@ -261,9 +262,11 @@ theorem HasSupportMovedMinimiser.exists_norm_wilsonFree_centred_sub_le
   have hCd := Kd.one_le_Cd
   let C' := max C (16 * Kd.Cd + 1)
   have hCC' : C ≤ C' := le_max_left _ _
-  refine ⟨min c (1 / (4 * Kd.Cd)), C', ϱ, by positivity, hC.trans hCC', fun Q ↦ ?_⟩
-  obtain ⟨A, hA, Cs, hCs, cs, hcs, HA⟩ := exists_norm_wilsonFree_sub_le hr hG K Q
-  refine ⟨(100 ^ 4 + 1) * C * (1 + 4 * A * C' ^ 2), Cs, cs, by positivity, hCs, hcs, ?_⟩
+  obtain ⟨Cs, hCs, cs, hcs, HA⟩ := exists_norm_wilsonFree_sub_le hr hG K
+  refine ⟨min c (1 / (4 * Kd.Cd)), C', ϱ, Cs, cs, by positivity, hC.trans hCC', hCs, hcs,
+    fun Q ↦ ?_⟩
+  obtain ⟨A, hA, HA⟩ := HA Q
+  refine ⟨(100 ^ 4 + 1) * C * (1 + 4 * A * C' ^ 2), by positivity, ?_⟩
   intro 𝒞 𝔟 Kd' hcomp hϱ ε hε hεc hnum n ℓ P X 𝒳 h𝒳 hX𝒳 T₁ T₂ V₀₁ V₀₂ Z₁ Z₂ V₁ V₂ aStar b hV₁
     hV₂ hb hdata heq hlow j hj g
   obtain ⟨hεc, hε₁⟩ := le_min_iff.1 hεc
@@ -318,8 +321,8 @@ last domain of the body off the second shrink of `X`.  Then
 theorem HasSupportMovedMinimiser.exists_norm_wilsonOuter_centred_sub_le
     [ConnectedSpace G.carrier] (hS : HasSupportMovedMinimiser K hr hG Kd)
     (hK : K.IsMinimalOrbit hr hG) :
-    ∃ c C ϱ : ℝ, 0 < c ∧ 1 ≤ C ∧ ∀ Q : LocalisedBackgroundConstants,
-    ∃ A Cs cs : ℝ, 0 ≤ A ∧ 1 ≤ Cs ∧ 0 < cs ∧
+    ∃ c C ϱ Cs cs : ℝ, 0 < c ∧ 1 ≤ C ∧ 1 ≤ Cs ∧ 0 < cs ∧
+    ∀ Q : LocalisedBackgroundConstants, ∃ A : ℝ, 0 ≤ A ∧
     ∀ {𝒞 : CubeSystem} (𝔟 : BoundaryParams 𝒞 G) {Kd' : BackgroundFieldNumbers},
       K.TwoMinimisersComparison hr hG 𝔟.eMc Kd' Q → ϱ ≤ (L : ℝ) ^ 𝔟.eMc →
     ∀ {ε : ℝ}, 0 < ε → ε ≤ c →
@@ -349,9 +352,10 @@ theorem HasSupportMovedMinimiser.exists_norm_wilsonOuter_centred_sub_le
         A * (g ^ 2)⁻¹ * ℓ.wilsonCount P X j * ε ^ 2 *
           Real.exp (-(Q.δ₂ * 𝒞.M * 𝒞.R n / 32)) := by
   obtain ⟨c, C, ϱ, hc, hC, H⟩ := hS.exists_norm_wilsonTop_sub_le_of_real hK
-  refine ⟨c, C, ϱ, hc, hC, fun Q ↦ ?_⟩
-  obtain ⟨A, hA, Cs, hCs, cs, hcs, HA⟩ := exists_norm_wilsonOuter_sub_le hr hG K Q
-  refine ⟨(100 ^ 4 + 1) * C * (1 + 4 * A * C ^ 2), Cs, cs, by positivity, hCs, hcs, ?_⟩
+  obtain ⟨Cs, hCs, cs, hcs, HA⟩ := exists_norm_wilsonOuter_sub_le hr hG K
+  refine ⟨c, C, ϱ, Cs, cs, hc, hC, hCs, hcs, fun Q ↦ ?_⟩
+  obtain ⟨A, hA, HA⟩ := HA Q
+  refine ⟨(100 ^ 4 + 1) * C * (1 + 4 * A * C ^ 2), by positivity, ?_⟩
   intro 𝒞 𝔟 Kd' hcomp hϱ ε hε hεc hnum n ℓ P X 𝒳 h𝒳 hX𝒳 T₁ T₂ V₀₁ V₀₂ Z₁ Z₂ V₁ V₂ aStar b hV₁
     hV₂ hb hdata heq j hj g
   have hX := h𝒳 X hX𝒳

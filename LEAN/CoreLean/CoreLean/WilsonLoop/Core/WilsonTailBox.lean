@@ -333,11 +333,12 @@ theorem exists_wilsonBracket_le [NeZero N] {L : ℕ} (K : MinimiserConstants G r
 minimisers on `X` have arbitrary data `V` and `V'` which agree on the bonds of the sequence with no
 end in the box. In `def:box-pair` and `def:wilson-part` they are the straight data of two top fields
 which agree on the outer bonds (`Label.IsSmallOld.cubeData_eq_of_outerBonds`). The shell comparison
-of `IsWilsonTailData` is automatic here where the data agree. The constant `A` depends only on `K`
-and `Q`, before the lattice, shell width, fields and smallness parameters are chosen. -/
+of `IsWilsonTailData` is automatic here where the data agree. The thresholds `C_s`,
+`c_s` depend only on `K`, and `A` only on `K` and `Q`, before the lattice, shell width, fields and
+smallness parameters are chosen. -/
 theorem exists_norm_wilsonBox_sub_le [NeZero N] (hr : G.IsLogRadius r) (hG : G.LieInput)
-    {L : ℕ} (K : MinimiserConstants G r L) (Q : LocalisedBackgroundConstants) :
-    ∃ A : ℝ, 0 ≤ A ∧ ∃ Cs : ℝ, 1 ≤ Cs ∧ ∃ cs : ℝ, 0 < cs ∧
+    {L : ℕ} (K : MinimiserConstants G r L) :
+    ∃ Cs : ℝ, 1 ≤ Cs ∧ ∃ cs : ℝ, 0 < cs ∧ ∀ Q : LocalisedBackgroundConstants, ∃ A : ℝ, 0 ≤ A ∧
     ∀ {eMc : ℕ} {Kd : BackgroundFieldNumbers}, K.IsMinimalOrbit hr hG →
       K.TwoMinimisersComparison hr hG eMc Kd Q →
     ∀ {C : CubeSystem} {he : eMc ≤ C.mT} {aStar b : ℝ},
@@ -373,8 +374,9 @@ theorem exists_norm_wilsonBox_sub_le [NeZero N] (hr : G.IsLogRadius r) (hG : G.L
           Real.exp (-(Q.δ₂ * C.M * C.R n / 8)) := by
   classical
   obtain ⟨Cs, hCs, cs, hcs, H⟩ := exists_abs_action_sub_le_of_restrict hr hG
+  refine ⟨Cs, hCs, cs, hcs, fun Q ↦ ?_⟩
   obtain ⟨A, hA, hbr⟩ := exists_wilsonBracket_le K Q
-  refine ⟨A, hA, Cs, hCs, cs, hcs, ?_⟩
+  refine ⟨A, hA, ?_⟩
   intro eMc Kd hK hcomp C he a b hnum
     n ℓ P X hX V V' hout hdata U U' t t' hU hU' hax hax' j hj g
   obtain rfl := hnum.L_eq

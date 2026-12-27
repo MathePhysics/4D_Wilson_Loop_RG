@@ -248,8 +248,8 @@ data of `V`. The weight `w`, `0 ≤ w ≤ w₀`, is one of plaquettes with `χ_i
 layers between, so the bound has the decay `e^{-δ₂/2 (MR_n/4 + 27M_c(m - l - 2))}`, `m` the old
 order. -/
 theorem exists_norm_wilsonInner_layer_sub_le [NeZero N] (hr : G.IsLogRadius r) (hG : G.LieInput)
-    {L : ℕ} (K : MinimiserConstants G r L) (Q : LocalisedBackgroundConstants) :
-    ∃ A : ℝ, 0 ≤ A ∧ ∃ Cs : ℝ, 1 ≤ Cs ∧ ∃ cs : ℝ, 0 < cs ∧
+    {L : ℕ} (K : MinimiserConstants G r L) :
+    ∃ Cs : ℝ, 1 ≤ Cs ∧ ∃ cs : ℝ, 0 < cs ∧ ∀ Q : LocalisedBackgroundConstants, ∃ A : ℝ, 0 ≤ A ∧
     ∀ {C : CubeSystem} (𝔟 : BoundaryParams C G) {Kd : BackgroundFieldNumbers},
       K.IsMinimalOrbit hr hG → K.TwoMinimisersComparison hr hG 𝔟.eMc Kd Q →
     ∀ {aStar b : ℝ}, K.IsWilsonTailNumbers Q Kd C 𝔟.eMc 𝔟.M₁ Cs cs aStar b →
@@ -290,8 +290,9 @@ theorem exists_norm_wilsonInner_layer_sub_le [NeZero N] (hr : G.IsLogRadius r) (
             27 * (C.L : ℝ) ^ 𝔟.eMc * ((P.oldOrder n - l - 2 : ℕ) : ℝ)))) := by
   classical
   obtain ⟨Cs, hCs, cs, hcs, H⟩ := exists_abs_action_sub_le_of_restrict hr hG
+  refine ⟨Cs, hCs, cs, hcs, fun Q ↦ ?_⟩
   obtain ⟨A, hA, hbr⟩ := exists_wilsonBracket_le K Q
-  refine ⟨A * (L : ℝ) ^ 4, by positivity, Cs, hCs, cs, hcs, ?_⟩
+  refine ⟨A * (L : ℝ) ^ 4, by positivity, ?_⟩
   intro C 𝔟 Kd hK hcomp a b hnum n ℓ P X 𝒳 h𝒳 hmem V V' hold hnew hdata U U' t t' hU hU' hax hax'
     w Y₀ k l w₀ hw₀ hw
   obtain rfl := hnum.L_eq
@@ -373,8 +374,8 @@ data of `V`. For the configurations of `def:wilson-part` this is
 The bound uses `eq:layer-condition`, the depth estimate of `eq:cascade-factor-bounds`
 at `n` and a smallness threshold for `γ` depending only on the decrement bound `β`. -/
 theorem exists_norm_wilsonInner_sub_le [NeZero N] (hr : G.IsLogRadius r) (hG : G.LieInput)
-    {L : ℕ} (K : MinimiserConstants G r L) (Q : LocalisedBackgroundConstants) :
-    ∃ A : ℝ, 0 ≤ A ∧ ∃ Cs : ℝ, 1 ≤ Cs ∧ ∃ cs : ℝ, 0 < cs ∧
+    {L : ℕ} (K : MinimiserConstants G r L) :
+    ∃ Cs : ℝ, 1 ≤ Cs ∧ ∃ cs : ℝ, 0 < cs ∧ ∀ Q : LocalisedBackgroundConstants, ∃ A : ℝ, 0 ≤ A ∧
     ∀ {C : CubeSystem} (𝔟 : BoundaryParams C G) {Kd : BackgroundFieldNumbers},
       K.IsMinimalOrbit hr hG → K.TwoMinimisersComparison hr hG 𝔟.eMc Kd Q →
     ∀ {aStar b : ℝ}, K.IsWilsonTailNumbers Q Kd C 𝔟.eMc 𝔟.M₁ Cs cs aStar b →
@@ -417,10 +418,12 @@ theorem exists_norm_wilsonInner_sub_le [NeZero N] (hr : G.IsLogRadius r) (hG : G
         A * ((s.g n ^ 2)⁻¹ * ℓ.wilsonCount P X j +
           P.depth * (s.g n ^ 2)⁻¹ * (C.L * C.M * C.R (P.oldOrder n + 1) : ℝ) ^ 4) *
           (aStar + b) ^ 2 * Real.exp (-(Q.δ₂ * C.M * C.R n / 8)) := by
-  obtain ⟨A, hA, Cs, hCs, cs, hcs, H⟩ := exists_norm_wilsonInner_layer_sub_le hr hG K Q
+  obtain ⟨Cs, hCs, cs, hcs, H⟩ := exists_norm_wilsonInner_layer_sub_le hr hG K
+  refine ⟨Cs, hCs, cs, hcs, fun Q ↦ ?_⟩
+  obtain ⟨A, hA, H⟩ := H Q
   refine ⟨A * (2 + treatedCouplingConst L), by
     unfold treatedCouplingConst
-    positivity, Cs, hCs, cs, hcs, ?_⟩
+    positivity, ?_⟩
   intro C 𝔟 Kd hK hcomp a b hnum hδ n ℓ P X 𝒳 h𝒳 hmem s T β φ hsep hφ hs hβ hdepth hγ
     V V' hold hnew hdata U U' t t' hU hU' hax hax' j hj
   obtain rfl := hnum.L_eq
