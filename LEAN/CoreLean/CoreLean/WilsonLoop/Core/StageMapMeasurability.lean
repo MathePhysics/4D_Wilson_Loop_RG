@@ -15,6 +15,8 @@ coordinates jointly.  This file proves it.
 
 ## Main statements
 
+* `measurable_fluctCoord_comp`: `Ψ` is Borel along Borel families of points of its domain.
+* `Label.measurableSet_stageCoordinateBall`: the ball of the coordinates of a stage is Borel.
 * `Label.IsSmallOld.measurable_stageReference_uncurry`: `(V, W) ↦ V^ref_W` is Borel.
 * `Label.IsSmallOld.measurableSet_stageFactorSet_uncurry`,
   `Label.IsSmallOld.measurableSet_stageCoordinateDomain_uncurry`: the pairs `(V, W)` with
@@ -56,6 +58,29 @@ variable {N : ℕ}
 
 open GaugeGroup
 
+section FluctCoord
+
+variable {G : GaugeGroup N} {hG : G.LieInput} {m : ℕ} {r : ℝ} {L : ℕ} [NeZero (L * m)]
+  {S : CoordinateSets L m} {a₈ : ℝ} {α : Type*} [MeasurableSpace α] {V : α → GField G (L * m)}
+  {B : α → S.starBonds → LieSpace hG}
+
+/-- **`Ψ(V, B̃)` is Borel along a Borel family of points of the domain of the coordinates** (Core,
+`thm:fluctuation-coordinates`(iii)): `Ψ` is continuous on the domain
+(`continuousOn_fluctCoord_prod`).  A sibling of `measurable_glue_fluctCoord_comp` and
+`measurable_fluctJacobian_comp`, next to which it belongs. -/
+theorem measurable_fluctCoord_comp (hr : G.IsLogRadius r) (hL : Odd L) (hm : 2 ≤ m)
+    (ha₈' : (2 + 4 * L ^ 3 * unitConst r L) * a₈ ≤ unitFixedRadius r L) (hV : Measurable V)
+    (hB : Measurable B) (hVB : ∀ x, (V x, B x) ∈ fluctChartDomain hG r S a₈) :
+    Measurable fun x ↦ fluctCoord hG r L S (V x) (B x) := by
+  -- the composition is unfolded by `dsimp` before it meets the goal, as in
+  -- `measurable_fluctJacobian_comp`
+  have h := (continuousOn_fluctCoord_prod (hG := hG) (S := S) hr hL hm
+    ha₈').domRestrict.measurable.comp ((hV.prodMk hB).subtype_mk (h := hVB))
+  dsimp only [Function.comp_def, Set.domRestrict_apply] at h
+  exact h
+
+end FluctCoord
+
 namespace Label
 
 variable {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {G : GaugeGroup N}
@@ -71,6 +96,13 @@ theorem continuous_stageNewData_uncurry {P : OperationParams} {X : Finset (C.pi 
     (GField.continuous_glue (ℓ.stageCoordinateSets P X j hj).coarse).comp
       (continuous_snd.prodMk ((continuous_apply (j + 1)).comp continuous_fst))
   exact continuous_fst.update _ h
+
+/-- **The ball of the coordinates of a stage is closed**, hence Borel. -/
+theorem measurableSet_stageCoordinateBall [CompactSpace G.carrier] (P : ROperationParams)
+    (X : Finset (C.pi n ℓ.ord_le).Idx) (𝔫 : StageNumbers C G) (m : ℕ)
+    (hm : P.oldOrder n + m < n) : MeasurableSet (ℓ.stageCoordinateBall P X 𝔫 m hm) :=
+  (isClosed_le ((lieForm 𝔫.cubeTest.hG _).continuous_of_finiteDimensional.comp
+    (continuous_const_smul _)).norm continuous_const).measurableSet
 
 namespace IsSmallOld
 
@@ -124,16 +156,8 @@ theorem measurableSet_stageCoordinateDomain_uncurry :
         (((ℓ.stageCoordinateSets P.toOperationParams X (P.oldOrder n + m) hm).coarse →
           G.carrier) × ((ℓ.stageCoordinateSets P.toOperationParams X (P.oldOrder n + m)
             hm).starBonds → LieSpace 𝔫.cubeTest.hG)) ↦ (q.1, q.2.1))
-  have h₂ : MeasurableSet {q : Data G C.toScales ×
-        (((ℓ.stageCoordinateSets P.toOperationParams X (P.oldOrder n + m) hm).coarse →
-          G.carrier) × ((ℓ.stageCoordinateSets P.toOperationParams X (P.oldOrder n + m)
-            hm).starBonds → LieSpace 𝔫.cubeTest.hG)) |
-      ‖lieForm 𝔫.cubeTest.hG _ (𝔫.g (P.oldOrder n + m) • q.2.2)‖ ≤
-        fluctCoordRadius 𝔫.cubeTest.r C.L} :=
-    (isClosed_le ((lieForm 𝔫.cubeTest.hG _).continuous_of_finiteDimensional.comp
-      ((continuous_const_smul _).comp (continuous_snd.comp continuous_snd))).norm
-      continuous_const).measurableSet
-  exact h₁.inter h₂
+  exact h₁.inter ((ℓ.measurableSet_stageCoordinateBall P X 𝔫 m hm).preimage
+    (measurable_snd.comp measurable_snd))
 
 end IsSmallOld
 
@@ -189,17 +213,13 @@ theorem IsStageNumbers.measurable_stageMap_comp (hN : K.IsStageNumbers hr hG eMc
     (hV : Measurable V) (hp : Measurable p)
     (hVp : ∀ x, p x ∈ hX.stageCoordinateDomain hL 𝔫 m hm (V x)) :
     Measurable fun x ↦ hX.stageMap hL 𝔫 m hm (V x) (p x) := by
-  have hκ : Measurable fun x ↦
-      (hX.stageReference hL 𝔫 m hm (V x) (p x).1, 𝔫.g (P.oldOrder n + m) • (p x).2) :=
-    ((hX.measurable_stageReference_uncurry hL 𝔫).comp (hV.prodMk (measurable_fst.comp hp))).prodMk
-      ((measurable_const_smul _).comp (measurable_snd.comp hp))
-  -- the composition is unfolded by `dsimp` before it meets the goal, as in
-  -- `measurable_fluctJacobian_comp`
-  have h := (continuousOn_fluctCoord_prod 𝔫.cubeTest.hr C.odd_L
+  have h := measurable_fluctCoord_comp 𝔫.cubeTest.hr C.odd_L
     (by have := C.three_le_cellNum_succ (hm.trans_le ℓ.ord_le); omega)
-    (mul_fluctCoordRadius_le 𝔫.cubeTest.hr.pos C.L_pos)).domRestrict.measurable.comp
-      (hκ.subtype_mk (h := fun x ↦ hN.mem_fluctChartDomain hc hX hL hm (hVp x)))
-  dsimp only [Function.comp_def, Set.domRestrict_apply] at h
+    (mul_fluctCoordRadius_le 𝔫.cubeTest.hr.pos C.L_pos)
+    ((hX.measurable_stageReference_uncurry hL 𝔫).comp (hV.prodMk (measurable_fst.comp hp)))
+    ((measurable_const_smul (𝔫.g (P.oldOrder n + m))).comp (measurable_snd.comp hp))
+    fun x ↦ hN.mem_fluctChartDomain hc hX hL hm (hVp x)
+  unfold Label.IsSmallOld.stageMap
   exact h
 
 /-- **The density of the coordinates of a stage is Borel along a Borel family of fixed fields and
