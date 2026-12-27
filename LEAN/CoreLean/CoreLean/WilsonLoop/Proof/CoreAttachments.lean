@@ -860,6 +860,10 @@ theorem coreAttachments : True := by
   -- the averages of a form on the bonds which cross a face, and the weight of the correction fields
   have _ := @SequenceOperators.Qseq_eq_zero_of_crosses
   have _ := @SequenceOperators.Qt_faceWeight
+  -- the correction of a linearised average at one bond, and the derivative of the action along it
+  have _ := @SequenceOperators.exists_isFaceCorrection
+  have _ := @SequenceOperators.IsFaceCorrection.average_eq_zero
+  have _ := @SequenceOperators.IsFaceCorrection.norm_fderiv_plaquetteActionOn_le
   trivial
 
 end CoreLean.WilsonLoop
