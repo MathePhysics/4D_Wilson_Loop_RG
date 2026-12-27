@@ -312,6 +312,7 @@ public import CoreLean.WilsonLoop.Core.ChainLink
 public import CoreLean.WilsonLoop.Core.ChainMembers
 public import CoreLean.WilsonLoop.Core.ChainMinimiserSetting
 public import CoreLean.WilsonLoop.Core.ChainNewBase
+public import CoreLean.WilsonLoop.Core.ChainNumbers
 public import CoreLean.WilsonLoop.Core.ChainOldActionAnalytic
 public import CoreLean.WilsonLoop.Core.ChainOldActionMeasurable
 public import CoreLean.WilsonLoop.Core.ChainOuterBase
