@@ -122,29 +122,6 @@ variable {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {P : ROperationParams}
   {X : Finset (C.pi n ℓ.ord_le).Idx} (hX : ℓ.IsSmallOld P.toOperationParams X) (hL : 28 ≤ C.L)
   (𝔫 : StageNumbers C G)
 
-omit [NeZero N] in
-/-- **The recursion leaves the real data at a bond which belongs to no `𝖻(D_j)`** (Core,
-`def:label-data`(iii)): if a bond is in none of the sets `𝖻(D_j)`, `j ≥ h + m`, the datum of the
-stage `m` there is that of the last stage. -/
-theorem realLabelData_apply_of_forall_notMem (W : Data G C.toScales)
-    (B : ℓ.StageCoordinates P.toOperationParams X 𝔫.cubeTest.hG) (m : ℕ) {i : ℕ}
-    {b : Fin 4 × Site (C.cellNum i)}
-    (hb : ∀ m' (hm' : P.oldOrder n + m' < n) (e : i = P.oldOrder n + m'),
-      (b.1, b.2.cast (congrArg C.cellNum e)) ∉
-        ℓ.stageFineBonds P.toOperationParams X (P.oldOrder n + m') hm') :
-    hX.realLabelData hL 𝔫 W B m i b.1 b.2 = W i b.1 b.2 := by
-  by_cases hm : P.oldOrder n + m < n
-  · rw [hX.realLabelData_of_lt hL 𝔫 hm, realStageStep]
-    refine Eq.trans ?_ (realLabelData_apply_of_forall_notMem W B (m + 1) hb)
-    rcases eq_or_ne i (P.oldOrder n + m) with rfl | hij
-    · refine stageFieldData_apply_of_notMem fun hmem ↦ ?_
-      rw [hX.fine_stageCoordinateSets] at hmem
-      exact hb m hm rfl ((mem_map' _).1 hmem)
-    · exact congrFun₂ (stageFieldData_of_ne hij) _ _
-  · rw [hX.realLabelData_of_not_lt hL 𝔫 hm]
-termination_by n - m
-decreasing_by omega
-
 /-- **Off `X` the data of the label are those of its centre** (Core, `def:label-data`(i), (iii)): on
 the bonds of the layers of `𝒮^X_0` which do not lie in `X` both are `1`.  So the data of the stage
 `0` may be read on the bonds in `X` only. -/

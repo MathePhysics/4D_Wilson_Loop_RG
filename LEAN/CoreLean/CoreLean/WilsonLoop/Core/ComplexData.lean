@@ -31,6 +31,7 @@ holomorphic in `V` with no condition on its size.
 * `CoreLean.WilsonLoop.Config.blockAverage_gridExt`,
   `CoreLean.WilsonLoop.Scales.complexAverage_complexStraightExt`: the averages of a straight
   extension are straight extensions.
+* `CoreLean.WilsonLoop.Scales.complexStraightData_self`: `M^n(Q^{s*}_n V) = V`.
 * `CoreLean.WilsonLoop.toComplex_cubeData_apply`: for a gauge field `V` the data
   `complexStraightData` are the data `cubeData` of the Core on the scales `i ≤ n`.
 * `CoreLean.WilsonLoop.Scales.analyticAt_complexStraightData`: they are holomorphic in `V`.
@@ -325,6 +326,19 @@ theorem complexStraightData_apply {j : ℕ} (hj : j ≤ n) (V : Config N (S.cell
   have h := cubeOf_cellsOn hj hn y
   exact (congrFun₂ (complexStraightData_of_le hn hj V) μ y).trans <| if_congr
     (iff_of_eq (congrArg₂ Eq h (cubeOf_cellsOn hj hn (y + unit _ μ)))) rfl (congrArg (V μ) h)
+
+/-- **`M^n(Q^{s*}_n V) = V`** (Core, the remark after `def:cube-minimiser`), for a configuration. -/
+theorem complexStraightData_self (V : Config N (S.cellNum n)) :
+    S.complexStraightData n hn V n = V := by
+  have h (y : Site (S.cellNum n)) : (S.cells n hn).cubeOf ((S.cells n hn).centre y) = y :=
+    (S.cells n hn).cubeOf_centre y
+  have hn₁ := S.two_mul_L_add_two_le hn
+  funext μ y
+  refine (complexStraightData_apply hn le_rfl V μ y).trans
+    ((ite_eq_right fun e ↦ ?_).trans (congrArg (V μ) (h y)))
+  have e' : unit (S.cellNum n) μ = 0 := left_eq_add.1 ((h y).symm.trans (e.trans (h _)))
+  have : Fact (1 < S.cellNum n) := ⟨by nlinarith [S.three_le_L]⟩
+  exact one_ne_zero ((congrFun e' μ).symm.trans (Pi.single_eq_same μ 1)).symm
 
 /-- **The bond of `T^{(n)}` which the data `M^j(Q^{s*}_n V)` read** (Core,
 `lem:chain-transport`(iii)): if the ends of a bond of `T^{(j)}` in a union `Z` of cells of

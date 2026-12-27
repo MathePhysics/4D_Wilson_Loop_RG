@@ -45,10 +45,10 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {r : �
 /-- **The brackets of the Wilson tail at a complex pair** (Core, `lem:wilson-tail-complex`): there
 are `c > 0`, `C₀`, a bound `ϱ` of the block size and the thresholds `C_s`, `c_s`, which depend on
 the numbers of `thm:minimiser` and `lem:support-moved-minimiser` only, and for all numbers `Q` of
-`lem:two-minimisers`(ii) an `A`, with the following property.  Let the configurations of the Wilson
-part at a pair be minimisers near data which are regular with the constant `ε ≤ c`
-(`Label.AreSmallOld.IsWilsonPartNear`), and let the centres be those of the Wilson part at the gauge
-field `U₀`.  Then the five brackets together are at most
+`lem:two-minimisers`(ii) an `A`, which depends on `Q` too, with the following property.  Let the
+configurations of the Wilson part at a pair be minimisers near data which are regular with the
+constant `ε ≤ c` (`Label.AreSmallOld.IsWilsonPartNear`), and let the centres be those of the Wilson
+part at the gauge field `U₀`.  Then the five brackets together are at most
 
 `A (g_n⁻²𝒩_𝖻 + N g_n⁻²(L M R_{h+1})⁴) ε² e^{-δ₂MR_n/32}`.
 
@@ -122,7 +122,7 @@ theorem HasSupportMovedMinimiser.exists_norm_wilsonBrackets_centred_le [Connecte
       (hB' : B' ≤ max B₁ (max B₂ (max B₃ (max B₄ B₅))))
       (hd' : min d₁ (min d₂ (min d₃ (min d₄ d₅))) ≤ d') :
       K.IsWilsonTailNumbers Q Kd' C 𝔫.cubeTest.eMc K.M₁ B' d' (C' * ε) (C' * ε) :=
-    (hnum.mono hB' hd').of_le (by positivity) (by gcongr) (by gcongr)
+    (hnum.mono hB' hd').mono_aStar (by positivity) (by gcongr) (by gcongr)
   -- the data at the centres and at the pair
   have hXs := h𝒳 X hX
   have hA := h𝒵.wilsonTailDataAgree (R X) s₀

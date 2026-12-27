@@ -14,8 +14,6 @@ by their definition: no regularity is needed, and nothing is asked of the centre
 ## Main statements
 
 * `CoreLean.WilsonLoop.Label.AreSmallOld.wilsonTailPairAgree`: the agreements.
-* `CoreLean.WilsonLoop.CubeTestParams.boxPairBackground_apply_of_notMem`: the background of the box
-  at a pair is the outer configuration on the bonds with no end in the box.
 
 ## References
 
@@ -32,17 +30,6 @@ noncomputable section
 namespace CoreLean.WilsonLoop
 
 variable {N : ℕ} {G : GaugeGroup N} [CompactSpace G.carrier]
-
-/-- **The background `V^r_Λ[𝐔]` of the box at a pair is `M^n(𝐔)` on the bonds with no end in the
-box** (Core, `def:box-pair`(i)): the gauge transformation is `1` off the points of the box. -/
-theorem CubeTestParams.boxPairBackground_apply_of_notMem {C : CubeSystem} {P : CubeTestParams C G}
-    {𝔱 : TransportRule G C.toScales} {n : ℕ} {hn : n ≤ C.k} {Z Λ : Finset (Site C.size)} {s : ℝ}
-    {h : LatticeSymm (C.cellNum n)} {z : BoxPairCentre C n G} {W : Config N (C.cellNum n)}
-    {b : Fin 4 × Site (C.cellNum n)} (hb : b ∉ C.bondsMeeting n hn Λ) :
-    P.boxPairBackground 𝔱 n hn Z Λ s h z W b.1 b.2 = W b.1 b.2 := by
-  obtain ⟨h₁, h₂⟩ := Scales.notMem_pointsIn_of_notMem_bondsMeeting hb
-  exact (GaugeTransform.smul_apply_of_mem_trivialOff (forestGauge_mem_trivialOff _) _ h₁ h₂).trans
-    (dite_eq_right hb)
 
 namespace Label.AreSmallOld
 

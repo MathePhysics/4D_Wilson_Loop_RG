@@ -405,9 +405,10 @@ theorem IsWilsonTailNumbers.mono {K : MinimiserConstants G r L} {Q : LocalisedBa
 
 /-- **The thresholds at smaller regularity parameters** (Core, `lem:wilson-tail`): they hold at
 `0 ≤ a' ≤ a` and `b' ≤ b` if they hold at `a` and `b`. -/
-theorem IsWilsonTailNumbers.of_le {K : MinimiserConstants G r L} {Q : LocalisedBackgroundConstants}
-    {Kd : BackgroundFieldNumbers} {eMc M₁ : ℕ} {Cs cs a b a' b' : ℝ}
-    (h : K.IsWilsonTailNumbers Q Kd C eMc M₁ Cs cs a b) (ha₀ : 0 ≤ a') (ha : a' ≤ a) (hb : b' ≤ b) :
+theorem IsWilsonTailNumbers.mono_aStar {K : MinimiserConstants G r L}
+    {Q : LocalisedBackgroundConstants} {Kd : BackgroundFieldNumbers} {eMc M₁ : ℕ}
+    {Cs cs a b a' b' : ℝ} (h : K.IsWilsonTailNumbers Q Kd C eMc M₁ Cs cs a b) (ha₀ : 0 ≤ a')
+    (ha : a' ≤ a) (hb : b' ≤ b) :
     K.IsWilsonTailNumbers Q Kd C eMc M₁ Cs cs a' b' := by
   have hB := K.B₃_nonneg
   have hQ := Q.Cs_nonneg

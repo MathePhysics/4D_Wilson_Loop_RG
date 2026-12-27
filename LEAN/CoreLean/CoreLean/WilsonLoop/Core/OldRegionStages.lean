@@ -35,7 +35,9 @@ on `W_h^{∼3}`, and the recursion of `def:label-data` does not change the data 
   gauge of a sequence which agrees with that of the last stage on `W_h^{∼3}`, whose data there are
   those of `D_h` near `W_h` and near `1` in the layer `h`, has the three properties.
 * `Label.IsSmallOld.stageLocalSeq_agreeIn_depth`: the sequences of the stages agree on `W_h^{∼3}`.
-* `Label.IsSmallOld.realLabelData_apply_of_mem_bondsWithin`: the data of the stages agree there;
+* `Label.IsSmallOld.realLabelData_apply_of_forall_notMem`: the recursion leaves the data at a bond
+  which belongs to no `𝖻(D_j)`;
+  `Label.IsSmallOld.realLabelData_apply_of_mem_bondsWithin`: the data of the stages agree there;
   `Label.IsSmallOld.realLabelData_apply_of_mem_bondsMeeting`: at the bonds of the layers with an end
   in `W_h^{∼1}` they are the field `F` of `def:label-data`(i).
 * `HasSupportMovedMinimiser.exists_isOldRegionConfig_realLabelConfig`: **the last sentence of
@@ -134,6 +136,28 @@ theorem disjoint_oldNbhd_stageDomain {j : ℕ} (hj : P.oldOrder n ≤ j) :
 
 variable [CompactSpace G.carrier]
 
+/-- **The recursion leaves the real data at a bond which belongs to no `𝖻(D_j)`** (Core,
+`def:label-data`(iii)): if a bond is in none of the sets `𝖻(D_j)`, `j ≥ h + m`, the datum of the
+stage `m` there is that of the last stage. -/
+theorem realLabelData_apply_of_forall_notMem (W : Data G C.toScales)
+    (B : ℓ.StageCoordinates P.toOperationParams X 𝔫.cubeTest.hG) (m : ℕ) {i : ℕ}
+    {b : Fin 4 × Site (C.cellNum i)}
+    (hb : ∀ m' (hm' : P.oldOrder n + m' < n) (e : i = P.oldOrder n + m'),
+      (b.1, b.2.cast (congrArg C.cellNum e)) ∉
+        ℓ.stageFineBonds P.toOperationParams X (P.oldOrder n + m') hm') :
+    hX.realLabelData hL 𝔫 W B m i b.1 b.2 = W i b.1 b.2 := by
+  by_cases hm : P.oldOrder n + m < n
+  · rw [hX.realLabelData_of_lt hL 𝔫 hm, realStageStep]
+    refine Eq.trans ?_ (realLabelData_apply_of_forall_notMem W B (m + 1) hb)
+    rcases eq_or_ne i (P.oldOrder n + m) with rfl | hij
+    · refine stageFieldData_apply_of_notMem fun hmem ↦ ?_
+      rw [hX.fine_stageCoordinateSets] at hmem
+      exact hb m hm rfl ((mem_map' _).1 hmem)
+    · exact congrFun₂ (stageFieldData_of_ne hij) _ _
+  · rw [hX.realLabelData_of_not_lt hL 𝔫 hm]
+termination_by n - m
+decreasing_by omega
+
 /-- **The data of every stage are those of the last one within `W_h^{∼3}`** (Core,
 `def:label-data`(iii), the proof of `lem:old-region-configuration`): the step to the stage `m`
 changes the data on `𝖻(D_j)` only, `j = h + m`, and these bonds have an end in `D_j`. -/
@@ -142,20 +166,11 @@ theorem realLabelData_apply_of_mem_bondsWithin (W : Data G C.toScales)
     {b : Fin 4 × Site (C.cellNum i)}
     (hb : b ∈ C.bondsWithin i hi (ℓ.oldNbhd X (P.oldOrder n) 3)) :
     hX.realLabelData hL 𝔫 W B m i b.1 b.2 = W i b.1 b.2 := by
-  by_cases hm : P.oldOrder n + m < n
-  · rw [hX.realLabelData_of_lt hL 𝔫 hm, realStageStep]
-    refine Eq.trans ?_ (realLabelData_apply_of_mem_bondsWithin W B (m + 1) hi hb)
-    rcases eq_or_ne i (P.oldOrder n + m) with rfl | hij
-    · refine stageFieldData_apply_of_notMem fun hmem ↦ ?_
-      rw [hX.fine_stageCoordinateSets] at hmem
-      obtain ⟨h₁, h₂⟩ := Scales.mem_bondsWithin.1 hb
-      have hd := disjoint_left.1 (hX.disjoint_oldNbhd_stageDomain hL (Nat.le_add_right _ m))
-      exact (Scales.mem_bondsMeeting.1 (mem_stageFineBonds.1 ((mem_map' _).1 hmem)).1).elim
-        (hd h₁) (hd h₂)
-    · exact congrFun₂ (stageFieldData_of_ne hij) _ _
-  · rw [hX.realLabelData_of_not_lt hL 𝔫 hm]
-termination_by n - m
-decreasing_by omega
+  refine hX.realLabelData_apply_of_forall_notMem hL 𝔫 W B m fun m' hm' e h ↦ ?_
+  subst e
+  obtain ⟨h₁, h₂⟩ := Scales.mem_bondsWithin.1 hb
+  have hd := disjoint_left.1 (hX.disjoint_oldNbhd_stageDomain hL (Nat.le_add_right _ m'))
+  exact (Scales.mem_bondsMeeting.1 (mem_stageFineBonds.1 h).1).elim (hd h₁) (hd h₂)
 
 variable {hX hL 𝔫} in
 /-- **At the bonds with an end in `W_h^{∼1}` the data of every stage are the field `F`** (Core,

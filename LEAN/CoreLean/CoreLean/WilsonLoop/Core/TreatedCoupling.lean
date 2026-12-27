@@ -135,8 +135,8 @@ private theorem sum_succ_mul_half_pow_le (h : ℕ) :
   norm_num at key
   simpa using sum_le_hasSum (range (h + 1)) (fun d _ ↦ by positivity) key
 
-/-- **The position-dependent coupling reads the couplings up to its order** ([WL]
-`eq:position-coupling`). -/
+/-- **The position-dependent coupling reads the couplings up to its order** (Core,
+`eq:coupling-function`). -/
 theorem invCouplingSq_congr {N n : ℕ} {g g' : ℕ → ℝ} (h : ∀ i ≤ n, g i = g' i)
     (φ : ℕ → Site N → ℝ) (x : Site N) : invCouplingSq g φ n x = invCouplingSq g' φ n x := by
   rw [invCouplingSq_eq, invCouplingSq_eq, h n le_rfl]
