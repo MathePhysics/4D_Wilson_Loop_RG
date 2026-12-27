@@ -202,8 +202,8 @@ variable {P}
 
 open SequenceAverages in
 /-- **At `U(B)`, `B` near `0`, the averages of the old sequence of a level preserve `𝔤`** (Core
-`def:operators`(i), `eq:block-average`, `prop:relative-average`(i), `lem:average-domain`(ii)): in
-the regime, on every torus of the chain, at every level `j ≤ n` and every label `q` of
+`def:operators`(i), `eq:block-average`, `prop:relative-average`(i), `lem:average-domain`(ii)): for
+every setting, on every torus of the chain, at every level `j ≤ n` and every label `q` of
 `T^{(n+1)}`, for `B` near `0` the configuration `U` of the pair of the level at `U(B)`
 (`windowConfig`) has its values in `G`, the transports of its averages lie in `G`, and the steps
 `Q(M^i(U))` and the block averages `Q'(M^i(U))`, `i < j`, preserve the `𝔤`-valued forms.  `U(B)`
@@ -211,9 +211,9 @@ tends to `1` (`tendsto_chainLandauConfig`), near which these hold
 (`SequenceOperators.eventually_hasTransportsIn_nhds_one`,
 `MultiscaleAverages.eventually_Qstep_Mpow_mem_lie_nhds_one`,
 `MultiscaleAverages.eventually_QpStep_Mpow_mem_lie_nhds_one`). -/
-theorem eventually_preservesLie_levelUnitData_windowConfig [ConnectedSpace G.carrier] :
-    ∀ᶠ (P : ZeroCouplingSetting G L) in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-        ∀ j (hj : j ≤ n) (q : Site ((P.chainScales n m).cellNum (n + 1))), ∀ᶠ B in 𝓝 0,
+theorem eventually_preservesLie_levelUnitData_windowConfig [ConnectedSpace G.carrier]
+    (P : ZeroCouplingSetting G L) (n m : ℕ) (j : ℕ) (hj : j ≤ n)
+    (q : Site ((P.chainScales n m).cellNum (n + 1))) : ∀ᶠ B in 𝓝 0,
           LatticeKappa.IsGField G (P.levelUnitData n m j hj (P.windowConfig n m q B)).pair.U ∧
           HasTransportsIn G (P.levelSeq n m j hj) (Average.InBall P.r) Average.logU
             (P.levelUnitData n m j hj (P.windowConfig n m q B)).pair.U ∧
@@ -223,7 +223,6 @@ theorem eventually_preservesLie_levelUnitData_windowConfig [ConnectedSpace G.car
           BlockAveragesPreserveLie G (hS (P.levelSeq n m j hj)) (P.levelSeq n m j hj).mT
             (P.levelSeq n m j hj).k (Average.InBall P.r) Average.logU
             (P.levelUnitData n m j hj (P.windowConfig n m q B)).pair.U j := by
-  refine .of_forall fun P n m j hj q ↦ ?_
   have hw : Tendsto (planeWaveAverage (LieSpace hG) q) (𝓝 0) (𝓝 0) := by
     simpa using (planeWaveAverage (LieSpace hG) q).continuous.tendsto 0
   have ht : Tendsto (fun B ↦ (P.windowConfig n m q B).cast (P.size_eq_N0_levelSeq n m j hj))
@@ -270,8 +269,9 @@ theorem eventually_compressL2_blockOperatorOf_stepG1_zero_windowConfig [Connecte
             ((P.isFull_levelSeq n m j hj).lbondL2 hG).symm.toLinearEquiv.conj
               (((P.chainScales n m).spacing 0 ^ 2)⁻¹ •
                 P.levelBlockOperator n m j (P.windowConfig n m q B)) := by
-  filter_upwards [eventually_preservesLie_levelUnitData_windowConfig] with P hL n m j hj q
-  filter_upwards [hL n m j hj q] with B ⟨hV, hT, hQ, hQp⟩
+  refine .of_forall fun P n m j hj q ↦ ?_
+  filter_upwards [eventually_preservesLie_levelUnitData_windowConfig P n m j hj q]
+    with B ⟨hV, hT, hQ, hQp⟩
   set U := P.windowConfig n m q B
   set d := (P.levelUnitData n m j hj U).pair
   set S := P.levelSeq n m j hj

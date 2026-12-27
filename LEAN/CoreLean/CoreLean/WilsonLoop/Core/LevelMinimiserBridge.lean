@@ -126,7 +126,13 @@ local notation "h𝔤" => G.lieInput_of_compactSpace
 
 /-- **The operator `H` of the pair of a level at the trivial configuration** (Core
 `def:landau-operators`(ii)) is `levelMinimiserOne` on the `𝔤`-valued functions, the bonds of the
-layer read on the unit lattice of the level. -/
+layer read on the unit lattice of the level.
+
+This is the case `V = 1` of `Hpi_levelUnitDataAt_valL2` with `levelMinimiserAt_one`, proved
+directly: the hypotheses of `Hpi_levelUnitDataAt_valL2` at `V = 1` (`AgreesWithHolomorphic`,
+`RetainedLandauRealAt`) are theorems only in the regime
+(`eventually_retainedLandauRealAt_levelUnitData`), whereas this identity holds for every setting,
+as its users at `U = 1` (`Core/LevelSecondCorrectionBridge.lean`) need. -/
 theorem Hpi_levelUnitData_one_valL2 (hj : j ≤ n)
     (B : LieSpace.L2 G.lieInput_of_compactSpace (LBond (P.levelSeq n m j hj))) :
     Hpi (P.levelSeq n m j hj) h𝔤 (P.levelUnitData n m j hj 1).pair (valL2 h𝔤 _ B) =

@@ -118,13 +118,12 @@ theorem HasRealSteps.pairingOperator_levelAverageSecondAt_succ {n m j : ℕ}
 
 variable (P)
 
-variable (G L) in
 /-- **The steps of the averages are real along the background** (Core `prop:relative-average`(i),
-(vii), (viii)): near `x = 0` the averages `M^i(U(x))`, `i ≤ n + 1`, which are `e^{iz_i}`
-(`eventually_chainLevelConfig_eq_expField`), have `z_i` in the domain of `IsRealStep`, on which the
-relative average is analytic. -/
-theorem eventually_forall_isRealStep_chainLevelConfig [ConnectedSpace G.carrier] :
-    ∀ᶠ P in regime G L, ∀ n, ∀ᶠ m in atTop, ∀ᶠ x in 𝓝 0, ∀ i ≤ n + 1,
+(vii), (viii)), for every setting: near `x = 0` the averages `M^i(U(x))`, `i ≤ n + 1`, which are
+`e^{iz_i}` (`eventually_chainLevelConfig_eq_expField`), have `z_i` in the domain of `IsRealStep`, on
+which the relative average is analytic. -/
+theorem eventually_forall_isRealStep_chainLevelConfig [ConnectedSpace G.carrier] (n : ℕ) :
+    ∀ᶠ m in atTop, ∀ᶠ x in 𝓝 0, ∀ i ≤ n + 1,
       IsRealStep (P.chainScales n m).blockRadius G
           (P.chainLevelConfig n m (P.chainLandauConfig n m x) i) ∧
         ∀ d y, AnalyticAt ℂ (relLogCoeff (P.chainScales n m).blockRadius
@@ -132,7 +131,6 @@ theorem eventually_forall_isRealStep_chainLevelConfig [ConnectedSpace G.carrier]
             (WilsonLoop.valForm h𝔤 (P.chainLevelLogField n m i x)) y)) d) 0 := by
   obtain ⟨c, hc, ha, hreal⟩ := exists_pos_forall_isRealStep (G := G) h𝔤 G.isClosed_mats
     ((L - 1) / 2)
-  refine .of_forall fun P n ↦ ?_
   have hid' : ∀ᶠ m in atTop, ∀ i : Fin (n + 2), ∀ᶠ x in 𝓝 0,
       P.chainLevelConfig n m (P.chainLandauConfig n m x) i =
         (expField h𝔤 1 (P.chainLevelLogField n m i x)).toConfig :=
@@ -348,9 +346,9 @@ theorem exists_eventually_isOneLoopMixedJet_pairingOperator_levelAverageSecondAt
   refine ⟨2 * (L : ℝ) ^ 2 * secondOrderJetConst G L M C k, ?_, ?_⟩
   · unfold secondOrderJetConst
     positivity
-  filter_upwards [hC, hM, eventually_forall_isRealStep_chainLevelConfig G L]
-    with P hC hM hreal n j hj u r M₀ hu
-  have h := P.isOneLoopMixedJet_pairingOperator_levelAverageSecondAt hj (hC n) (hreal n) (hM n) hu
+  filter_upwards [hC, hM] with P hC hM n j hj u r M₀ hu
+  have h := P.isOneLoopMixedJet_pairingOperator_levelAverageSecondAt hj (hC n)
+    (P.eventually_forall_isRealStep_chainLevelConfig n) (hM n) hu
     hM0 le_rfl
   simp only [seqCompFrom_self, Nat.sub_self, mul_zero, pow_zero, one_smul, LinearMap.adjoint_id]
     at h

@@ -143,7 +143,12 @@ theorem levelSecondOrderPairing_one_adjoint_eq (hj : j ≤ n)
 /-- **The second correction by a free current is a Bloch vertex family** (Supplement
 `S-prop:current-terms`(d), `S-eq:vertex-symbols`; Core `def:landau-operators`(iii)): the family
 `c ↦ Δ^{(2)}_H(1, c)`, for operators `H` which commute with the translations and have a periodic
-fibre symbol, continuous at `p ≢ 0`. -/
+fibre symbol, continuous at `p ≢ 0`.
+
+It is used at `U = 1` for every setting, with `H` the minimiser of the level identified by
+`Hpi_levelUnitData_one_valL2` (`Core/LevelSecondCorrectionBridge.lean`) rather than by the general
+`Hpi_levelUnitDataAt_valL2` and `levelMinimiserAt_one`, whose hypotheses at `U = 1` are theorems
+only in the regime. -/
 theorem exists_isBondBondFamily_levelSecondCorrection_one (hj : j ≤ n)
     {H : ∀ m, LieSpace.L2 G.lieInput_of_compactSpace (Fin 4 × Site (P.levelFineSize n m j)) →ₗ[ℝ]
       LieSpace.L2 G.lieInput_of_compactSpace (Fin 4 × Site (P.levelSize n m 0))}

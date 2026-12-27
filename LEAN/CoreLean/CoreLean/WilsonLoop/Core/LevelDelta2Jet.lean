@@ -127,8 +127,8 @@ theorem exists_eventually_isOneLoopMixedJet_levelDelta2piFreeAt [ConnectedSpace 
     exists_eventually_isOneLoopMixedJet_pairingOperator_levelAverageSecondAt G L
   obtain ⟨Mₚ, hPcal⟩ := exists_eventually_isOneLoopMixedJet_levelPcalAt (G := G) (L := L)
   refine ⟨6 * Mₚ * (6 * (C * (Mₗ + 1)) * Mₚ), ?_⟩
-  filter_upwards [hleg, hC, hPcal, eventually_isRealLevelConfig_chainLandauConfig,
-    eventually_forall_isRealStep_chainLevelConfig G L] with P hleg hC hPcal hr hreal n j hj
+  filter_upwards [hleg, hC, hPcal, eventually_isRealLevelConfig_chainLandauConfig]
+    with P hleg hC hPcal hr n j hj
   let H (m : ℕ) (x : Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) → LieSpace h𝔤) :=
     LinearMap.toContinuousLinearMap (P.levelMinimiserAt n m j hj (P.backgroundConfig n m x))
   have h1 := hleg n j hj H
@@ -156,7 +156,7 @@ theorem exists_eventually_isOneLoopMixedJet_levelDelta2piFreeAt [ConnectedSpace 
   have h4 := (((hPcal n j hj).adjoint.comp ((h3.add h3.adjoint).comp (hPcal n j hj) le_rfl le_rfl
     (add_zero 0)) le_rfl le_rfl (add_zero 0)).const_smul ((L : ℝ) ^ (2 * (n + 1)) / 2))
   refine (h4.congr_of_eventuallyEq ?_).mono ?_
-  · filter_upwards [hreal n] with m hm _
+  · filter_upwards [P.eventually_forall_isRealStep_chainLevelConfig n] with m hm _
     filter_upwards [(continuous_fst.tendsto (0 : _ × _)).eventually hm] with p hp
     have hV : P.HasRealSteps n m j (P.backgroundConfig n m p.1) := fun i hi ↦
       (hp i (by omega)).1
