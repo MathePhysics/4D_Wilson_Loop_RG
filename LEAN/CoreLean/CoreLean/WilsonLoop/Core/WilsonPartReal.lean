@@ -24,12 +24,16 @@ the actions of the label and of the new background near `X`, with the actions of
   at the new background.
 * `CoreLean.WilsonLoop.Label.RChoice.IsNewBackgroundBodyCentre`: a centre of the body formed at the
   new background, regular for the two minimisers of `def:wilson-part`.
+* `CoreLean.WilsonLoop.Label.RChoice.HasNewBackgroundConfigs`: the values of the configurations of
+  `def:wilson-part` at the new background.
 * `CoreLean.WilsonLoop.Label.RChoice.IsWilsonPartTerm`: the statement at the fields of a term.
 
 ## Main statements
 
 * `CoreLean.WilsonLoop.Label.RChoice.IsNewBackgroundBodyCentre.fullConfig_eq`, `.freeConfig_eq`,
   `.boxConfig_eq`, `.bodyConfig_eq`: the four configurations at the new background.
+* `CoreLean.WilsonLoop.Label.RChoice.HasNewBackgroundConfigs.wilsonPart_eq`: the value of the Wilson
+  part from them.
 * `CoreLean.WilsonLoop.Label.RChoice.exists_isWilsonPartTerm`: the second statement of
   `lem:wilson-part` where `prop:chain-regular` and `prop:chain-real` hold.
 
@@ -271,35 +275,52 @@ theorem bodyConfig_eq
       IsSmallOld.starForms_newBackgroundFields]
     rfl
 
-/-- **The value of the Wilson part at the new background** (Core, `lem:wilson-part`), where `c₁` is
-on the bonds in `𝖻_X` the transform of a gauge field `U₀` and the hypotheses of
-`fullConfig_eq`, `freeConfig_eq` and `boxConfig_eq` hold. -/
-theorem wilsonPart_eq
-    (H : IsNewBackgroundBodyCentre hρ hL 𝔫 R s z Kd ε ε' Va W₀ V₀ VΛ Vn U X 𝒵)
-    (havg : ∀ i (hi : i ≤ C.k),
-      ∀ b ∈ (hρ.newSeqOn 𝔫.toBoundaryParams hL (ℓ.bodyDomain X 2)).layerBonds i hi,
-        b ∈ C.bondsWithin i hi (ℓ.bodyDomain X 2 ∩ ℓ.chainNewSupport ρ.treated) →
-          C.complexAverages U.toConfig i b.1 b.2 =
-            (Data.averages 𝔫.cubeTest.hr U i b.1 b.2 : (Matrix (Fin N) (Fin N) ℂ)ˣ))
-    (hVn : ∀ b ∈ C.bondsWithin n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X),
-      C.complexAverages U.toConfig n b.1 b.2 = (Vn b.1 b.2 : (Matrix (Fin N) (Fin N) ℂ)ˣ))
-    {hX : ℓ.IsSmallOld P.toOperationParams X} {B₃ ϑ εp εb α : ℝ} {Vt : GField G (C.cellNum n)}
-    (HB : hX.IsBoxAt hL 𝔫 (R X) s B₃ ϑ εp εb α (z X) Vt)
-    (hVt : ∀ b ∈ C.outerBonds n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
-      (ℓ.treatedBox P.toOperationParams X), Vn b.1 b.2 = Vt b.1 b.2)
+end IsNewBackgroundBodyCentre
+
+/-- **The configurations of `def:wilson-part` at the new background** (Core, `lem:wilson-part`,
+`prop:chain-real`), for the data `V` of the label, a transformation `v` into the gauge of the boxes,
+the field `V_n` after the operation, a continuation `U` of `U_n`, the fields `f` of the term and the
+forms `H₁`, `H₂`, `H₃` of the links: on the bonds which the actions of the Wilson part read, they
+are the transform of the background `U^{(0)}_n` of the label by `v` at the centres of the blocks,
+`U_n`, the background `U^r_0` of the box and `U_{n,X}(V_n)`. -/
+structure HasNewBackgroundConfigs {ρ : ℓ.RChoice} (hρ : ρ.TreatsSmallOld P.toOperationParams)
+    (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G)
+    (R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)) (s : ℝ) (V : Data G C.toScales)
+    (v : Site C.size → G.carrier) (Vn : GField G (C.cellNum n)) (U : GField G C.size)
+    (X : Finset (C.pi n ℓ.ord_le).Idx) (𝒵 : ℓ.BodyCentre P.toOperationParams G 𝔫.cubeTest.hG)
+    (f : Finset (C.pi n ℓ.ord_le).Idx → ComponentFields C n P.toOperationParams G)
+    (H₁ H₂ H₃ : Form1 N C.size) : Prop where
+  /-- `c₁` is the transform of the background of the label, on the bonds in `𝖻_X`. -/
+  body_eq : EqOnBondsIn (ℓ.bodyDomain X 0) (hρ.bodyConfig hL 𝔫 R s X 𝒵 U.toConfig f H₁ H₂ H₃)
+    ((ℓ.backgroundField 𝔫.cubeTest 𝔫.𝔱 V).gauge (ℓ.toDomainSeq.cellGauge v)).toConfig
+  /-- `c₃^full = U_n`. -/
+  full_eq : hρ.fullConfig hL 𝔫 X 𝒵 U.toConfig = U.toConfig
+  /-- The configuration of the box is `U^r_0`, on the bonds in `X`. -/
+  box_eq : EqOnBondsIn ((C.pi n ℓ.ord_le).unionSites X) (𝒵.boxConfig 𝔫 R s X U.toConfig)
+    ((ℓ.boxMinimiserAt P X 𝔫 (R X) s Vn).extend 1).toConfig
+  /-- The minimiser with free data is `U_{n,X}(V_n)`. -/
+  free_eq : 𝒵.freeConfig 𝔫 X U.toConfig = ((𝔫.cubeTest.freeMinimiser 𝔫.𝔱 n ℓ.ord_le
+    ((C.pi n ℓ.ord_le).unionSites X) Vn).extend 1).toConfig
+
+/-- **The value of the Wilson part at the new background** (Core, `lem:wilson-part`), from the
+values of the configurations of `def:wilson-part`. -/
+theorem HasNewBackgroundConfigs.wilsonPart_eq {ρ : ℓ.RChoice}
+    {hρ : ρ.TreatsSmallOld P.toOperationParams} {hL : 28 ≤ C.L} {𝔫 : StageNumbers C G}
+    {R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)} {s : ℝ} {V : Data G C.toScales}
+    {v : Site C.size → G.carrier} {Vn : GField G (C.cellNum n)} {U : GField G C.size}
+    {X : Finset (C.pi n ℓ.ord_le).Idx} {𝒵 : ℓ.BodyCentre P.toOperationParams G 𝔫.cubeTest.hG}
     {f : Finset (C.pi n ℓ.ord_le).Idx → ComponentFields C n P.toOperationParams G}
-    {H₁ H₂ H₃ : Form1 N C.size} {U₀ : GField G C.size} {u : Site C.size → G.carrier}
-    (hc : EqOnBondsIn (ℓ.bodyDomain X 0) (hρ.bodyConfig hL 𝔫 R s X 𝒵 U.toConfig f H₁ H₂ H₃)
-      (U₀.gauge u).toConfig) (φ : ℕ → Site C.size → ℝ) :
+    {H₁ H₂ H₃ : Form1 N C.size}
+    (H : HasNewBackgroundConfigs hρ hL 𝔫 R s V v Vn U X 𝒵 f H₁ H₂ H₃) (φ : ℕ → Site C.size → ℝ) :
     hρ.wilsonPart hL 𝔫 R s X φ 𝒵 U.toConfig f H₁ H₂ H₃ =
       -weightedAction ((ℓ.componentNbhd X 1 : Set (Site C.size)).indicator
-          (invCouplingSq 𝔫.g φ n)) U₀.toConfig +
+          (invCouplingSq 𝔫.g φ n)) (ℓ.backgroundField 𝔫.cubeTest 𝔫.𝔱 V).toConfig +
         weightedAction ((ℓ.componentNbhd X 1 : Set (Site C.size)).indicator
           fun _ ↦ (𝔫.g n ^ 2)⁻¹) U.toConfig +
         ((𝔫.g n ^ 2)⁻¹ * ℓ.boxWeightAction X 𝔫 (ℓ.boxBackgroundAt P X 𝔫 (R X) s Vn) -
           (𝔫.g n ^ 2)⁻¹ * ℓ.boxWeightAction X 𝔫 Vn : ℝ) := by
   have h₁ := weightedAction_congr_of_bondsIn (w := (ℓ.componentNbhd X 1 : Set _).indicator
-    (invCouplingSq 𝔫.g φ n)) hc fun x hx μ ν hμν ↦
+    (invCouplingSq 𝔫.g φ n)) H.body_eq fun x hx μ ν hμν ↦
       plaqCorners_subset_bodyDomain (Set.mem_of_indicator_ne_zero hx) hμν.ne
   have h₂ : ((𝔫.g n ^ 2)⁻¹ : ℝ) * weightedAction ((ℓ.componentNbhd X 1 : Set _).indicator 1)
       U.toConfig = weightedAction ((ℓ.componentNbhd X 1 : Set _).indicator
@@ -309,14 +330,12 @@ theorem wilsonPart_eq
     funext x
     by_cases hx : x ∈ (ℓ.componentNbhd X 1 : Set (Site C.size)) <;> simp [hx]
   have h₃ := plaquetteAction_congr_of_eqOnBondsIn (ζ := ℓ.boxActionWeight X)
-    (fun _ ↦ boxActionWeight_eq_zero_of_not_subset) (H.boxConfig_eq HB hVn hVt)
-  rw [AreSmallOld.wilsonPart, h₁, H.fullConfig_eq havg, h₂, h₃, H.freeConfig_eq hVn,
-    GField.toConfig_gauge, weightedAction_gauge]
+    (fun _ ↦ boxActionWeight_eq_zero_of_not_subset) H.box_eq
+  rw [AreSmallOld.wilsonPart, h₁, H.full_eq, h₂, h₃, H.free_eq, GField.toConfig_gauge,
+    weightedAction_gauge]
   push_cast
   rw [ofReal_boxWeightAction, ofReal_boxWeightAction, add_sub_assoc]
   rfl
-
-end IsNewBackgroundBodyCentre
 
 /-- **`lem:wilson-part`, the second statement, at the fields of a term** (Core), for the data `V` of
 the label, the block field `Vt`, centres `z` of the boxes, a transformation `v` into the gauge of
@@ -325,7 +344,8 @@ coupling function of the label.
 
 Let `V_n` be a field after the operation, `X` a treated component and `U` a continuation of `U_n`.
 Then there is a centre of the body at the new background (`IsNewBackgroundBodyCentre`), and at it,
-at the fields of the term in `X` and at the forms of `prop:chain-real`, the Wilson part is
+at the fields of the term in `X` and at the forms of `prop:chain-real`, the configurations of
+`def:wilson-part` have their values (`HasNewBackgroundConfigs`), and the Wilson part is
 `-A(g''_n(·)⁻²χ_𝖻, U^{(0)}_n) + A(g_n⁻²χ_𝖻, U_n) + g_n⁻² (A(ζ_X, U^r_0) - A(ζ_X, U_{n,X}(V_n)))`,
 where `U^{(0)}_n` is the background of the label and `U^r_0 = U_{n,X}(V^r_Λ)` that of the box. -/
 def IsWilsonPartTerm {ρ : ℓ.RChoice} (hρ : ρ.TreatsSmallOld P.toOperationParams) (hL : 28 ≤ C.L)
@@ -350,6 +370,7 @@ def IsWilsonPartTerm {ρ : ℓ.RChoice} (hρ : ρ.TreatsSmallOld P.toOperationPa
       ρ.IsNewBackgroundArguments 𝔫.toBoundaryParams hL hρ Kd Kc ε₁ α₁
         ((ℓ.chainOldData P.toOperationParams ρ.treated 𝔫.cubeTest.hr V).gauge v) W₀ (V.gauge v)
         (ρ.boxesBackground 𝔫 R s P Vt) Vn U A →
+      HasNewBackgroundConfigs hρ hL 𝔫 R s V v Vn U X 𝒵 f A.form₁ A.form₂ A.form₃ ∧
       hρ.wilsonPart hL 𝔫 R s X φ 𝒵 U.toConfig f A.form₁ A.form₂ A.form₃ =
         -weightedAction ((ℓ.componentNbhd X 1 : Set (Site C.size)).indicator
             (invCouplingSq 𝔫.g φ n)) (ℓ.backgroundField 𝔫.cubeTest 𝔫.𝔱 V).toConfig +
@@ -388,12 +409,10 @@ theorem exists_isWilsonPartTerm {r : ℝ} (hr : G.IsLogRadius r) (L : ℕ) :
   intro C hCL n ℓ P 𝔫 h𝔫 hL ρ hρ K' Kd Kc eMc ε₁ α₀ α₁ a c' R s B₃ ϑ εp εb α z Vt V W₀ v Θ H PN hN
     hO hK ε ε' hAε hε' Hreal φ Vn hVn X hX U hU
   subst hCL
-  have hv := H.isGaugeOfBoxes.eq_one_of_notMem
   have Hinv := H.chainInvariantHyp Vn hVn
   have hT := hO.minimiserSetting.cubeTest_eq
   obtain rfl : 𝔫.cubeTest.eMc = eMc := ((K'.eq_cubeTestParams_iff).1 hT).2.1
-  rw [← (show 𝔫.toBoundaryParams.M₁ = K'.M₁ from Hinv.isOfMinimiser.M₁_eq)] at hK
-  have Hc := ChainHyp.mk (Hinv.gauge v hv) H.chainCutHyp hK
+  have Hc := H.chainHyp hK hVn
   have hmin := hO.minimiserSetting.isMinimalOrbit
   have h𝔱 := hO.usesMeanTransports.transport_eq
   have hBε : 0 ≤ K'.B₃ * ε₁ := mul_nonneg K'.B₃_nonneg Hc.ε₁_pos.le
@@ -405,17 +424,11 @@ theorem exists_isWilsonPartTerm {r : ℝ} (hr : G.IsLogRadius r) (L : ℕ) :
   have hε₁ : ε₁ ≤ ε' := (le_mul_of_one_le_left Hc.ε₁_pos.le K'.one_le_B₃).trans
     ((le_mul_of_one_le_left hBε (le_max_left _ _)).trans hAε)
   -- `U` is a continuation of the new background of the data in the gauge of the boxes
-  have hU' := hU.trans (chainNewMember_gauge 𝔫.toBoundaryParams hL hρ (fun x hx ↦ hv x fun hx' ↦
-    hx (hρ.treatedBoxRegion_subset_treatedRegion hx')) _ Vn).symm
+  have hU' := hU.trans H.chainNewMember_gauge.symm
   have havg := Havg rfl h𝔫 Hc hmin (hB₃ε.trans (min_le_left _ _)) hU'
     (Y := ℓ.bodyDomain X 2) isUnion_bodyDomain
   have hnew := Hnew rfl h𝔫 Hc hmin (hB₃ε.trans (min_le_right _ _)) hU' hX
-  have hVt (b) (hb : b ∈ C.outerBonds n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
-      (ℓ.treatedBox P.toOperationParams X)) : Vn b.1 b.2 = Vt b.1 b.2 := by
-    rw [H.isInGaugeOfBoxes.field_eq X hX b hb, chainOldData_gauge]
-    exact Hc.newField_eq b (Scales.bondsMeeting_mono (unionSites_subset_treatedRegion hX)
-      (Scales.bondsWithin_subset_bondsMeeting _ (Scales.mem_outerBonds.1 hb).1))
-      (AreSmallOld.notMem_bondsMeeting_treatedBoxRegion hρ hX hb)
+  have hVt := fun b ↦ H.newField_eq_field (b := b) hVn hX
   -- the centres
   have hfull := Hc.isRegularCentre_averages hmin hN.hasSupportMovedMinimiser h𝔱 hε
     (hε'.trans_eq Hinv.isOfMinimiser.a₁v_eq.symm) hU' (Y := ℓ.bodyDomain X 2) isUnion_bodyDomain
@@ -444,11 +457,12 @@ theorem exists_isWilsonPartTerm {r : ℝ} (hr : G.IsLogRadius r) (L : ℕ) :
   have HB := H.isInGaugeOfBoxes.isBoxAt X hX
   have hbody := H𝒵.bodyConfig_eq hX HB hnew hVt (fun b hb ↦ boxesBackground_of_mem hρ hX hb)
     ((H.isNewFieldAtBoxes Vn hVn).reference_eq X hX) hA' hlabel hf
-  refine H𝒵.wilsonPart_eq havg hnew HB hVt (u := ℓ.toDomainSeq.cellGauge v) ?_ φ
+  refine (and_iff_left_of_imp fun HW ↦ HW.wilsonPart_eq φ).2
+    ⟨?_, H𝒵.fullConfig_eq havg, H𝒵.boxConfig_eq HB hnew hVt, H𝒵.freeConfig_eq hnew⟩
   rw [show A.form₁ = A'.form₁ from rfl, show A.form₂ = A'.form₂ from rfl,
     show A.form₃ = A'.form₃ from rfl, hbody]
-  exact (hchain hA' hlabel).thirdConfig_eq.mono (subset_inter subset_rfl
-    ((bodyDomain_mono (Nat.zero_le 3)).trans (hρ.bodyDomain_subset_chainNewSupport hX le_rfl)))
+  exact (hchain hA' hlabel).thirdConfig_eq.mono (subset_inter subset_rfl ((bodyDomain_mono
+    (Nat.zero_le 3)).trans (hρ.bodyDomain_subset_chainNewSupport hX le_rfl)))
 
 end RChoice
 

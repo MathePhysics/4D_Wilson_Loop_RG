@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.LabelDataRealExists
+public import CoreLean.WilsonLoop.Core.OldRegionWeight
 public import CoreLean.WilsonLoop.Core.WilsonTailAtBody
 public import CoreLean.WilsonLoop.Core.WilsonTailAtData
 
@@ -27,7 +28,8 @@ plaquettes of two gauge fields.
 
 * `Label.AreSmallOld.WilsonTailRegular`: the five data are regular with a constant `a`.
 * `Label.AreSmallOld.WilsonTailRegular.isWilsonTailAt`: the hypotheses of `lem:wilson-tail`, with
-  `b = 0`, from the agreement of the data, the minimality and the regularity with `2a_⋆`.
+  `b = 0` and `t = 2L²B₃a_⋆`, from the agreement of the data, the minimality and the regularity with
+  `2a_⋆`.
 * `Label.RChoice.ChainHyp.wilsonTailMinimisers`: at the new background the five configurations are
   minimisers in the axial gauge, if the data are regular with a constant `a ≤ a^v_1`.
 * `Label.AreSmallOld.wilsonTailRegular`: the regularity with `2a_⋆`, from that of the data of the
@@ -124,37 +126,59 @@ theorem AreSmallOld.WilsonTailRegular.mono {a' : ℝ}
 
 /-- **The hypotheses of `lem:wilson-tail` from the agreement, the minimality and the regularity of
 the data** (Core, the proof of `lem:component-hypotheses`(ii)): the five pairs of data are equal on
-the common bonds of the shell, so they satisfy the condition with `b = 0`.  What remains are the
-values of the configurations on their supports and the plaquettes of `c₁` and `c₀` near the
-complement of `X`. -/
-theorem AreSmallOld.WilsonTailRegular.isWilsonTailAt [NeZero N] {aStar t : ℝ}
-    {c₁ c₃ c₀ U₀ Uₙ : GField G C.size} {body full box free : Config N C.size}
-    (h : h𝒳.WilsonTailRegular hL 𝔟 X (2 * aStar) F V₁ V₀ V)
+the common bonds of the shell, so they satisfy the condition with `b = 0`.  The configurations `c₁`
+and `c₀` are minimal for data regular with `2a_⋆`, so by `thm:minimiser`, which holds at the numbers
+of `𝔟`, their plaquettes satisfy the bound with `t = 2L²B₃a_⋆`.  What remains are the values of the
+configurations on their supports.
+
+The Core has `t = 2B₃a_⋆`, and the factor `L²` is ours: a plaquette is measured in the layer of its
+base point, and near the complement of `X`, where the domains of the label localised to `X` shrink,
+it can have a corner in the layer below. -/
+theorem AreSmallOld.WilsonTailRegular.isWilsonTailAt [NeZero N] {K : MinimiserConstants G 𝔟.r C.L}
+    {aStar : ℝ} {c₁ c₃ c₀ U₀ Uₙ : GField G C.size} {body full box free : Config N C.size}
+    (h : h𝒳.WilsonTailRegular hL 𝔟 X (2 * aStar) F V₁ V₀ V) (h𝔟 : 𝔟.IsOfMinimiser K)
+    (hK : K.IsMinimalOrbit 𝔟.hr 𝔟.hG) (ha₀ : 0 ≤ aStar) (ha : 2 * aStar ≤ 𝔟.a₁v)
     (hA : ℓ.WilsonTailDataAgree P X 𝔟 F V₁ V₀ V)
     (hM : h𝒳.WilsonTailMinimisers hL 𝔟 X F c₁ c₃ c₀ U₀ Uₙ V₁ V₀ V) (hX : X ∈ 𝒳)
     (hbody : EqOnBondsIn Y₁ body c₁.toConfig) (hfull : EqOnBondsIn Y₃ full c₃.toConfig)
-    (hbox : EqOnBondsIn W box U₀.toConfig) (hfree : EqOnBondsIn W free Uₙ.toConfig)
-    (hc₁ : ∀ p ∈ plaquettesIn Y₁, p.1 ∉ ℓ.oldNbhd X (P.oldOrder n) 0 →
-      ℓ.wilsonOuterWeight X p ≠ 0 → (plaqDev c₁ p : ℝ) ≤
-        t * (C.spacing 0 / C.spacing ((ℓ.labelSeqOn 𝔟 Y₁).toDomSeq.sc p.1)) ^ 2)
-    (hc₀ : ∀ p ∈ plaquettesIn W, p.1 ∉ ℓ.oldNbhd X (P.oldOrder n) 0 →
-      ℓ.wilsonCollarWeight X p ≠ 0 → (plaqDev c₀ p : ℝ) ≤
-        t * (C.spacing 0 / C.spacing ((ℓ.labelSeqOn 𝔟 W).toDomSeq.sc p.1)) ^ 2) :
-    h𝒳.IsWilsonTailAt hL 𝔟 X aStar 0 t F c₁ c₃ c₀ U₀ Uₙ V₁ V₀ V body full box free where
-  toWilsonTailDataAgree := hA
-  toWilsonTailMinimisers := hM
-  mem := hX
-  body_eq := hbody
-  full_eq := hfull
-  box_eq := hbox
-  free_eq := hfree
-  innerData := hA.inner (h𝒳 X hX) hL h.body h.label
-  freeData := h𝒳.isWilsonTailData_free hX hL h.full h.free
-  boxData := hA.box (h𝒳 X hX) (𝔟.toCubeTestParams.freeSeq_Ω_succ n ℓ.ord_le _) h.box h.free
-  outerData := hA.body h𝒳 hX hL h.full h.body
-  collarData := hA.collar (h𝒳 X hX) h.label h.box
-  body_plaq := hc₁
-  label_plaq := hc₀
+    (hbox : EqOnBondsIn W box U₀.toConfig) (hfree : EqOnBondsIn W free Uₙ.toConfig) :
+    h𝒳.IsWilsonTailAt hL 𝔟 X aStar 0 (2 * (C.L : ℝ) ^ 2 * K.B₃ * aStar) F c₁ c₃ c₀ U₀ Uₙ V₁ V₀ V
+      body full box free := by
+  have hB₃ := K.B₃_nonneg
+  -- a minimal configuration of data regular with `2a_⋆` has plaquettes at most `2L²B₃a_⋆`
+  have key {D : DomainSeq C.toScales 𝔟.eMc 𝔟.heMc 27} {Y : Finset (Site C.size)}
+      (HD : D.MinimiserHyp 𝔟.hr Y 𝔟.hG 𝔟.a₀v 𝔟.a₁v K.B₃) {V' : Data G C.toScales}
+      (hV : IsRegularData 𝔟.hr D Y V' (2 * aStar)) {c : GField G C.size}
+      (hc : IsMinimal 𝔟.hr D Y 𝔟.hG 𝔟.a₀v V' (restrict Y c)) (p) (hp : p ∈ plaquettesIn Y) :
+      (plaqDev c p : ℝ) ≤ 2 * (C.L : ℝ) ^ 2 * K.B₃ * aStar *
+        (C.spacing 0 / C.spacing (D.toDomSeq.sc p.1)) ^ 2 := by
+    have hreg := HD.minimalOrbit.mem_regularFields_of_isMinimal (by positivity) ha hV hc
+    have h := D.plaqDev_extend_le_of_mem_regularFields_sc 𝔟.hG (by positivity) hreg c hp
+    rw [extend_restrict] at h
+    exact h.trans_eq (by ring)
+  have hY₁ : Y₁ ⊆ ℓ.chainNewSupport 𝒳 := h𝒳.bodyDomain_subset_chainNewSupport hX (Nat.zero_le 3)
+  have H₁ := h𝔟.minimiserHyp_labelSeqOn_chainNewSupport hK h𝒳 hL
+    (𝔟.isUnion_grid_of_isUnion_pi (isUnion_bodyDomain (ℓ := ℓ) (X := X) (k := 0)))
+  have H₀ := h𝔟.minimiserHyp_labelSeqOn_chainNewSupport hK h𝒳 hL
+    (𝔟.isUnion_grid_of_isUnion_pi (CubeGrid.isUnion_unionSites X))
+  rw [inter_eq_left.2 (show W ⊆ ℓ.chainNewSupport 𝒳 from
+    (unionSites_subset_treatedRegion hX).trans subset_union_right)] at H₀
+  exact {
+    toWilsonTailDataAgree := hA
+    toWilsonTailMinimisers := hM
+    mem := hX
+    body_eq := hbody
+    full_eq := hfull
+    box_eq := hbox
+    free_eq := hfree
+    innerData := hA.inner (h𝒳 X hX) hL h.body h.label
+    freeData := h𝒳.isWilsonTailData_free hX hL h.full h.free
+    boxData := hA.box (h𝒳 X hX) (𝔟.toCubeTestParams.freeSeq_Ω_succ n ℓ.ord_le _) h.box h.free
+    outerData := hA.body h𝒳 hX hL h.full h.body
+    collarData := hA.collar (h𝒳 X hX) h.label h.box
+    body_plaq := fun p hp _ _ ↦
+      key H₁ h.body hM.body_min p (by rwa [inter_eq_left.2 hY₁])
+    label_plaq := fun p hp _ _ ↦ key H₀ h.label hM.label_min p hp }
 
 /-- **The data of the Wilson tail are regular with the constant `2a_⋆`** (Core, the proof of
 `lem:component-hypotheses`(ii)): let `thm:minimiser` hold at the numbers of `𝔟`, let `X ∈ 𝒳`, let

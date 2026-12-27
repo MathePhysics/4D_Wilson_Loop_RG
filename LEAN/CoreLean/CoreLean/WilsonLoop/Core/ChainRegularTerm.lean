@@ -23,6 +23,7 @@ All are in the namespace `CoreLean.WilsonLoop.Label.RChoice.IsChainRegularTerm`.
 * `thirdLinkHyp`: the hypotheses of the third link, with the trivial bound `2` of (H3).
 * `stageData_gauge_eq`, `field_eq_stageData`: `v` does not change the data `V^{(N)}` of a component
   on its bonds with no end in the box, which are those of the block field there.
+* `newField_eq_field`: a field after the operation is the block field there.
 * `labelDataHyp_field`, `exists_labelDataHyp`: the hypotheses of `lem:label-data-background` at the
   block field of the term, and at a continuation of the new background.
 
@@ -138,6 +139,20 @@ theorem field_eq_stageData {X : Finset (C.pi n ℓ.ord_le).Idx} (hX : X ∈ ρ.t
       (AreSmallOld.notMem_bondsMeeting_treatedBoxRegion hρ hX hb)]
   exact AreSmallOld.chainOldData_of_mem_bondsMeeting hρ hX ℓ.ord_le
     (Scales.bondsWithin_subset_bondsMeeting _ (Scales.mem_outerBonds.1 hb).1)
+
+/-- **A field `V_n` after the operation is `Vt` off the box** (Core, the paragraph before
+`eq:chain-box-field`), on the bonds in a treated component with no end in the box: both are the data
+`V''` there. -/
+theorem newField_eq_field (hVn : ρ.IsOperationField (P := P) 𝔫 R s V Vn)
+    {X : Finset (C.pi n ℓ.ord_le).Idx} (hX : X ∈ ρ.treated) {b : Fin 4 × Site (C.cellNum n)}
+    (hb : b ∈ C.outerBonds n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
+      (ℓ.treatedBox P.toOperationParams X)) : Vn b.1 b.2 = Vt b.1 b.2 := by
+  rw [H.field_eq_stageData hX hb]
+  have hbX := Scales.bondsWithin_subset_bondsMeeting _ (Scales.mem_outerBonds.1 hb).1
+  exact (hVn.eqOffTreatedBoxes b
+    (Scales.bondsMeeting_mono (unionSites_subset_treatedRegion hX) hbX)
+    (AreSmallOld.notMem_bondsMeeting_treatedBoxRegion hρ hX hb)).trans
+      (AreSmallOld.chainOldData_of_mem_bondsMeeting hρ hX ℓ.ord_le hbX)
 
 /-- **The hypotheses of `lem:label-data-background` at the block field of the term** (Core,
 `def:box-fluctuation`(iv)), for the data of the label in the gauge of the boxes. -/
