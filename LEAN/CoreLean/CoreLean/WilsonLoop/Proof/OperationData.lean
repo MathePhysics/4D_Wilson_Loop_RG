@@ -1,10 +1,12 @@
 module
 
 public import CoreLean.WilsonLoop.Core.ComponentIntegralChangeOfVariables
+public import CoreLean.WilsonLoop.Core.StageHaarBonds
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.ChangeOfVariablesJacobian
 public import CoreLean.WilsonLoop.Proof.HistoryRegularRun
 public import CoreLean.WilsonLoop.Proof.OperationNumbers
 public import CoreLean.WilsonLoop.Proof.RunHaarBlocks
+public import CoreLean.WilsonLoop.Proof.RunLabels
 
 /-!
 # The integrals over the old fields along the run of a history — `thm:r-operation`(i), (v)
@@ -18,7 +20,7 @@ new terms needs.
 ## Main statements
 
 * `ParameterConstants.TubeSetting.exists_haarBlock_stageFineBonds_historyDensity`: the data of the
-  stages are Haar distributed in the reference measure of a treated component (`sorry`, a debt).
+  stages are Haar distributed in the reference measure of a treated component.
 * `ParameterConstants.TubeSetting.exists_isConstruction_rOperationData_historyDensity`: the terms of
   `F_{n+1} T ϱ^h_n` have integrals over the old fields with the properties of the construction
   (`sorry`, a debt), for the component forms which the run carries;
@@ -75,16 +77,12 @@ distribution that stage's change of variables gives, and not a variable of `τ_X
 stage `j = h` all the bonds of `𝖻(D_h)` have an end in `Ω_h`, since `X \ Ω_h ⊆ Z''_h ⊆ Z''_{h+1}`
 (`lem:reduced-regions`).
 
-`sorry`, a debt: in the terms of `F T ϱ^h_n` every component has a block on its Haar distributed
-bonds (`Label.componentHaarBonds`; `RunData.hasComponentHaarBlocks_freshForm`,
-`RunData.hasComponentHaarBlocks_runForm`).  What remains is the geometry: a bond of `𝖻(D_j)` with an
-end in `Ω_j` has no end in `Ω_{j+1}` and meets `X`, and it meets no relic region of the scale `j`,
-since the relic regions in `X` have scales at most `h` (`Label.IsSmallOld.relic_scale_le_oldOrder`)
-and `𝖻(D_h)` keeps away from `Z_h ∩ X` (`Label.IsSmallOld.distGE_oldNbhd_reducedRegion_succ`). -/
-theorem exists_haarBlock_stageFineBonds_historyDensity (hR : S.IsRunData 𝔇)
-    (hop : S.IsOperationNumbers 𝔇) (hx : S.tube.IsHistory S.K S.k x)
-    (hreg : S.HasRegularHistories 𝔇) {n : ℕ} (hn : n + 1 ≤ S.k)
-    (hnum : ∀ j ≤ n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j)
+In the terms of `F T ϱ^h_n` every component has a block on its Haar distributed bonds
+(`Label.componentHaarBonds`; `RunData.hasComponentHaarBlocks_freshForm`,
+`RunData.hasComponentHaarBlocks_runForm`), and the bonds of `𝖻(D_j)` with an end in `Ω_j` are among
+them (`Label.IsSmallOld.mem_componentHaarBonds_of_mem_stageFineBonds`), since the relic regions of
+the labels of a run are isolated (`Density.isSpaced_label_stepOpt`). -/
+theorem exists_haarBlock_stageFineBonds_historyDensity {n : ℕ} (hn : n + 1 ≤ S.k)
     (i : (𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
       (historyCoeff β x n)).Index)
     (X : ((𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
@@ -102,9 +100,18 @@ theorem exists_haarBlock_stageFineBonds_historyDensity (hR : S.IsRunData 𝔇)
       (fun k ↦ ⟨k.1, k.2⟩)) := by
   -- The steps put the Haar measure of `V^{out}_j` into the components which its bonds meet, and the
   -- operations of the run keep the blocks of the components which they do not treat.
-  have _ := @RunData.hasComponentHaarBlocks_freshForm
-  have _ := @RunData.hasComponentHaarBlocks_runForm
-  sorry
+  obtain ⟨B⟩ := 𝔇.hasComponentHaarBlocks_freshForm (𝔇.hasComponentHaarBlocks_runForm _ _ n _) hn _
+    i X
+  have hXo := (Label.mem_markedOldComponents.1 hX).1
+  have hℓ := (Density.isSpaced_label_stepOpt (S.isSpaced_label_historyDensity 𝔇 β x n _) _
+    i).isolatedRelics
+  refine ⟨B.comap (fun k ↦ ⟨⟨k.1.1, k.2.1⟩, hXo.mem_componentHaarBonds_of_mem_stageFineBonds hℓ
+    (Finset.mem_Ico.1 k.1.2).2 (Finset.mem_inter.1 k.2.2).1 (Finset.mem_inter.1 k.2.2).2⟩)
+    ?_ fun _ ↦ rfl⟩
+  rintro ⟨⟨j, hj⟩, b, hb⟩ ⟨⟨j', hj'⟩, b', hb'⟩ h
+  obtain ⟨rfl, h⟩ := Sigma.mk.inj_iff.1 (Subtype.mk.inj h)
+  cases eq_of_heq h
+  rfl
 
 /-- **The terms of `F_{n+1} T ϱ^h_n` have integrals over the old fields of their small and old
 components** (Core, `thm:r-operation`(i), (v), `lem:stage-coordinates`): data of the operation of
@@ -171,7 +178,7 @@ theorem exists_isConstruction_rOperationData_historyDensity (hR : S.IsRunData �
   have _ := @DensityTerm.ComponentForm.ComponentIntegral.isChangeOfVariables_iff
   -- The fields of a stage are Haar distributed under the measure of the component, independently
   -- of its other fields: the steps carry the Haar measure of `V^{out}_j` into the component.
-  have _ := S.exists_haarBlock_stageFineBonds_historyDensity 𝔇 β x hR hop hx hreg hn hnum i
+  have _ := S.exists_haarBlock_stageFineBonds_historyDensity 𝔇 β x hn i
   have _ := @DensityTerm.ComponentForm.ROperationData.ofSmallOld
   -- The state of the term is local component by component, so that the data which it reads at the
   -- base values of the first class are those of the old fields.

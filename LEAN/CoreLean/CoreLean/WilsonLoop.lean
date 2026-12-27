@@ -1741,6 +1741,7 @@ public import CoreLean.WilsonLoop.Core.StageEarlierTests
 public import CoreLean.WilsonLoop.Core.StageGaugeAction
 public import CoreLean.WilsonLoop.Core.StageGaugeActionOfLabel
 public import CoreLean.WilsonLoop.Core.StageGaugeGroups
+public import CoreLean.WilsonLoop.Core.StageHaarBonds
 public import CoreLean.WilsonLoop.Core.StageInvariance
 public import CoreLean.WilsonLoop.Core.StageLayer
 public import CoreLean.WilsonLoop.Core.StageLocality
