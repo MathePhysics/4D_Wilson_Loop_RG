@@ -887,6 +887,9 @@ theorem coreAttachments : True := by
   have _ := @Label.IsSmallOld.eq_oldOrder_of_mem_layerBonds_stageLocalSeq_zero
   have _ := @Label.IsSmallOld.card_oldCollarBonds_le
   have _ := @Label.IsSmallOld.exists_distance_sum_exp_le
+  -- prop:wilson-local-complex, Step A at the label: the action in W_h^{~3} at complex data
+  -- which vanish near the old region
+  have _ := @HasSupportMovedMinimiser.exists_norm_plaquetteActionOn_oldNbhd_sub_le
   trivial
 
 end CoreLean.WilsonLoop
