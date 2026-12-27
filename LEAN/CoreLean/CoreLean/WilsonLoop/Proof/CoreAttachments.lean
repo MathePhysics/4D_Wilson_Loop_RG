@@ -496,16 +496,15 @@ theorem coreAttachments : True := by
   -- lem:critical-expansion has the smallness of lem:admissible-explicit(iv) at these numbers
   have _ := @MinimiserConstants.IsExpansionNumbers.exists_isSmall
   -- lem:label-data-complex, with lem:label-data-real(i) for its real centre: the data and the
-  -- configurations of the label at a complex pair near a real one; and their holomorphy
+  -- configurations of the label at a complex pair near a real one
   have _ := @HasSupportMovedMinimiser.exists_labelData_complex_of_isRealFields
-  have _ := @HasSupportMovedMinimiser.exists_labelData_complex_analytic.{0}
   have _ := @Label.IsSmallOld.isNearRealFields_and_analyticAt
   -- cor:label-data-orders(i), with lem:label-data-real(ii) for the plaquettes of the real centre
   have _ := @HasSupportMovedMinimiser.exists_norm_plaquetteActionOn_lumped_sub_le
   have _ := @Label.IsSmallOld.norm_quadraticTail_sub_zero_le  -- cor:label-data-orders(ii)
   have _ := @Scales.complexGaugeFixing_toConfig
-  -- cor:label-data-orders(iii), from the mean axial gauge at the real centre
-  have _ := @Label.IsSmallOld.IsGaugeFixingCentre.of_isAxialGauge
+  -- cor:label-data-orders(iii), both real-centre bounds and the analytic family at each stage
+  have _ := @HasSupportMovedMinimiser.exists_isBoundedAnalyticStageFamily
   have _ := @Label.IsSmallOld.norm_complexGaugeFixing_pairLabelData_sub_le.{0}
   have _ := @Label.IsSmallOld.log_fluctJacobian_eq_realStageStep -- def:left-behind(K6)
   have _ := @Label.IsSmallOld.differentiableOn_logFluctJacobianAt.{0}
@@ -702,13 +701,26 @@ theorem coreAttachments : True := by
   have _ := @MinimiserConstants.eventually_exists_isBoxPairConstants
   -- the four objects of the box at a pair are holomorphic
   have _ := @CubeTestParams.IsBoxPairDefined.analyticAt_boxPairReference.{0}
-  -- [WL] lem:depth(ii) for the depth of the Core on a tube
+  -- Keep the [WL] form of lem:depth(ii) for the depth of the Core on a tube.
   have _ := @ParameterConstants.TubeSetting.pow_depth_cubeSystem_le
   -- the tests of a stage imply the earlier ones (prop:preparatory-tests, prop:preparatory)
   have _ := @MinimiserConstants.eventually_exists_isPreparatoryConstants
   have _ := @MinimiserConstants.IsPreparatoryConstants.exists_earlierTestsPass
   -- lem:two-minimisers-near, for lem:wilson-tail and prop:lumped-real
   have _ := @MinimiserConstants.TwoMinimisersComparison.abs_action_sub_le
+  -- the response on a Dirichlet domain and its boundary cuts (lem:collar-kernels(i), (ii)), for
+  -- lem:collar-flow and lem:chain-link
+  have _ := @HasResponseOperators.of_chart
+  have _ := @responseOperator_eq
+  have _ := @responseRemainder_eq_zero
+  have _ := @remainderProjection_green_eq_zero
+  have _ := @remainderProjection_eq_zero
+  have _ := @responseRemainder_gradient
+  have _ := @responseRemainder_curl_cut
+  have _ := @remainderProjection_divergence_cut
+  have _ := @responseRemainder_hessian_cut
+  have _ := @responseRemainder_two_cut
+  have _ := @remainderProjection_green_cut
   trivial
 
 end CoreLean.WilsonLoop

@@ -97,6 +97,12 @@ def oldFarSites {C : CubeSystem} {n : ℕ} (ℓ : Label C n) (P : OperationParam
         C.M * C.R (P.oldOrder n + 1) * C.L ^ (P.oldOrder n + 1) < 2 * Blocks.dinf x y :=
   Finset.mem_filter
 
+/-- The far part `𝖷_⋆` lies in `X` (Core, `lem:label-data-real`(ii)). -/
+theorem oldFarSites_subset {C : CubeSystem} {n : ℕ} (ℓ : Label C n) (P : OperationParams)
+    (X : Finset (C.pi n ℓ.ord_le).Idx) :
+    ℓ.oldFarSites P X ⊆ (C.pi n ℓ.ord_le).unionSites X :=
+  Finset.filter_subset _ _
+
 section Size
 
 variable {C : CubeSystem} {P : ROperationParams} {n : ℕ} {δ ε c : ℝ}

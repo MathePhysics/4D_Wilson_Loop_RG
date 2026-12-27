@@ -451,8 +451,10 @@ private theorem norm_aTerm_pairLabelData_le {hm : P.oldOrder n + m < n}
     (hX.eqOnBlock_moveC_pairLabelData hL 𝔫 Z W A hz) hg) hax
 
 /-- The two local conclusions needed at the real centre for `cor:label-data-orders`(iii).
-The first follows from the axial gauge of the mean rule. The second uses the plaquettes
-of `lem:label-data-real`(ii) together with that gauge. -/
+`IsGaugeFixingCentre.of_isAxialGauge` proves `meanTrans_eq_one` from the axial gauge and
+the mean chains. `exists_isGaugeFixingCentre_isRealNearTrivial` supplies the internal bond
+bound `norm_sub_one_le` from the plaquettes of `lem:label-data-real`(ii) at the next stage,
+the axial gauge and the size of the stage coordinates. -/
 structure IsGaugeFixingCentre (hX : ℓ.IsSmallOld P X) (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G)
     (Z : ℓ.RealCentre P X 𝔫.cubeTest.hG) (hm : P.oldOrder n + m < n) : Prop where
   /-- The average of the next configuration has trivial mean transports. -/
@@ -494,10 +496,7 @@ theorem norm_complexGaugeFixing_pairLabelData_sub_le
     (hA : ‖A m hm‖ ≤ δ) (hδ : δ ≤ blockTransportRadius C.L / 256)
     (hZ : hX.IsGaugeFixingCentre hL 𝔫 Z hm)
     (hd : ∀ p ∈ ball 0 r, hX.IsLabelDataDefined hL 𝔫 Z (W p) A)
-    (hmv : ∀ p ∈ ball 0 r,
-      G.IsMoveOn ((hX.stageLocalSeq hL 𝔫 m).layerBonds (P.oldOrder n + m) (hm.trans_le ℓ.ord_le).le)
-        ((hX.realLabelData hL 𝔫 Z.data Z.coord m).toComplex (P.oldOrder n + m)) b
-        (hX.pairLabelData hL 𝔫 Z (W p) A m (P.oldOrder n + m)))
+    (hmv : ∀ p ∈ ball 0 r, hX.IsStageDataMove hL 𝔫 Z (W p) A hm b)
     (han : ∀ p ∈ ball 0 r, ∀ d ∈ (hX.stageLocalSeq hL 𝔫 m).layerBonds (P.oldOrder n + m)
       (hm.trans_le ℓ.ord_le).le, AnalyticAt ℂ (fun q ↦
         (hX.pairLabelData hL 𝔫 Z (W q) A m (P.oldOrder n + m) d.1 d.2 : Mat)) p)

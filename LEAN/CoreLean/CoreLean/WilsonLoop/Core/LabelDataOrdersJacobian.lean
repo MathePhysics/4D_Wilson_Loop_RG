@@ -201,10 +201,7 @@ variable (hm : P.oldOrder n + m < n)
     (hZ : ∀ c ∈ ℓ.stageCoarseBonds P X (P.oldOrder n + m) hm,
       IsRealNearTrivial C.L G (((hX.realLabelData hL 𝔫 Z.data Z.coord m).toComplex
         (P.oldOrder n + m)).cast (ℓ.cellNum_eq_of_lt hm)) c (unitNearRadius 𝔫.cubeTest.r C.L))
-    (hmv : ∀ p ∈ ball 0 R,
-      G.IsMoveOn ((hX.stageLocalSeq hL 𝔫 m).layerBonds (P.oldOrder n + m) (hm.trans_le ℓ.ord_le).le)
-        ((hX.realLabelData hL 𝔫 Z.data Z.coord m).toComplex (P.oldOrder n + m)) b
-        (hX.pairLabelData hL 𝔫 Z (W p) A m (P.oldOrder n + m)))
+    (hmv : ∀ p ∈ ball 0 R, hX.IsStageDataMove hL 𝔫 Z (W p) A hm b)
     (han : ∀ p ∈ ball 0 R, ∀ d ∈ (hX.stageLocalSeq hL 𝔫 m).layerBonds (P.oldOrder n + m)
       (hm.trans_le ℓ.ord_le).le, AnalyticAt ℂ (fun q ↦
         (hX.pairLabelData hL 𝔫 Z (W q) A m (P.oldOrder n + m) d.1 d.2 :

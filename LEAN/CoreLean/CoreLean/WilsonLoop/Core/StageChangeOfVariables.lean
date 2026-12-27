@@ -37,6 +37,7 @@ Part (iii) follows from it.
 * `CoreLean.WilsonLoop.MinimiserConstants.IsStageConstant`: `c` is a number for (i) and (ii).
 * `CoreLean.WilsonLoop.MinimiserConstants.IsStageSetting`: the hypotheses of (i) and of
   `eq:preparatory-field` on the numbers of the operation, at all its stages.
+* `CoreLean.WilsonLoop.MinimiserConstants.IsStageSettingAt`: the same hypotheses at one stage.
 * `CoreLean.WilsonLoop.MinimiserConstants.IsStageNumbers`: those of the whole lemma.
 
 ## Main statements
@@ -496,6 +497,31 @@ structure IsStageSetting (eMc : ℕ) (c : ℝ) {C : CubeSystem} (𝔫 : StageNum
   two_mul_aStar_le : 2 * P.aStar ≤ c
   /-- `δ'_j ≤ c` at every stage. -/
   δ'_le : ∀ {m : ℕ}, P.oldOrder n + m < n → P.δ' (P.oldOrder n + m) ≤ c
+
+variable (K hr hG) in
+/-- The hypotheses of `MinimiserConstants.IsStageSetting` at the single scale `j = h + m`
+(Core, proof of `prop:preparatory-tests`, `eq:preparatory-b`). Only the threshold at this
+scale is used to construct the new background. -/
+structure IsStageSettingAt (eMc : ℕ) (c : ℝ) {C : CubeSystem} (𝔫 : StageNumbers C G)
+    (P : ROperationParams) (j : ℕ) : Prop where
+  /-- The setting of `thm:minimiser`. -/
+  minimiserSetting : 𝔫.MinimiserSetting K hr hG eMc
+  /-- The transport rule of `prop:preparatory-tests`. -/
+  usesMeanTransports : 𝔫.UsesMeanTransports
+  /-- The softness is positive. -/
+  κs_pos : 0 < 𝔫.κs
+  /-- The upper bound on the softness. -/
+  κs_le : 𝔫.κs ≤ 1 / 4
+  /-- The operation constant is small. -/
+  two_mul_aStar_le : 2 * P.aStar ≤ c
+  /-- The threshold of this stage is small. -/
+  δ'_le : P.δ' j ≤ c
+
+/-- Restrict the hypotheses of `lem:stage-coordinates` to stage `m`, of scale `j = h + m`. -/
+theorem IsStageSetting.at {eMc n m : ℕ} {C : CubeSystem} {𝔫 : StageNumbers C G}
+    {P : ROperationParams} (h : K.IsStageSetting hr hG eMc c 𝔫 P n)
+    (hm : P.oldOrder n + m < n) : K.IsStageSettingAt hr hG eMc c 𝔫 P (P.oldOrder n + m) :=
+  { h with δ'_le := h.δ'_le hm }
 
 variable (K hr hG) in
 /-- **The hypotheses of `lem:stage-coordinates` on the numbers** of the operation `𝐑` of the order

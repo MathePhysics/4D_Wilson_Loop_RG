@@ -335,7 +335,7 @@ variable {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {r : ℝ} {L : �
   (hS : 𝔫.MinimiserSetting K hr hG eMc) (h𝔱 : 𝔫.UsesMeanTransports) (hκ : 0 < 𝔫.κs)
   (hκ' : 𝔫.κs ≤ 1 / 4) {n : ℕ} {ℓ : Label C n} {P : ROperationParams}
   {X : Finset (C.pi n ℓ.ord_le).Idx} (hX : ℓ.IsSmallOld P.toOperationParams X) (hL : 28 ≤ C.L)
-include hc hS h𝔱 hκ hκ'
+include hc
 
 /-- **The step from `m + 1` to `m` gives the data of `U^{(m)}_{n,X}`** (Core, the proof of
 `lem:label-data-background`), for a number `c` of `eq:preparatory-field`: at data `V = V^{(m)}` at
@@ -344,7 +344,7 @@ the `(m+1)`-th sequence, then the step at `W` and the coordinates `g_jB_j` agree
 `U^{(m)}_{n,X}` on the layers of the `m`-th.  On `𝖻(D_j)` this is `eq:preparatory-field`, with the
 reference field `M^j(U^{(m+1)}_{n,X})`; the other bonds are common to both sequences. -/
 theorem realStageStep_eqOnLayers {m : ℕ} (hm : P.oldOrder n + m < n) (V : Data G C.toScales)
-    (hP : 2 * P.aStar ≤ c) (hδ : P.δ' (P.oldOrder n + m) ≤ c)
+    (hs : K.IsStageSettingAt hr hG eMc c 𝔫 P (P.oldOrder n + m))
     (h₁ : hX.stageFactor hL 𝔫 m hm V ≠ 0) (h₂ : hX.stageDeviationTest hL 𝔫 m hm V ≠ 0)
     {W : Data G C.toScales} (hW : W.EqOnLayers (hX.stageLocalSeq hL 𝔫 (m + 1))
       ((C.pi n ℓ.ord_le).unionSites X) (hX.stageLocalData hL 𝔫 (m + 1)
@@ -354,6 +354,7 @@ theorem realStageStep_eqOnLayers {m : ℕ} (hm : P.oldOrder n + m < n) (V : Data
       (hX.stageLocalData hL 𝔫 m V) := by
   have h3 : 3 ≤ C.cellNum (P.oldOrder n + m + 1) := C.three_le_cellNum_succ (hm.trans_le ℓ.ord_le)
   have : NeZero (C.cellNum (P.oldOrder n + m + 1)) := ⟨by omega⟩
+  have hS := hs.minimiserSetting
   have H := hS.minimiserHyp_stageLocalSeq hX hL (m + 1)
   have hpart := hX.isPartOfStep_stageLocalSeq hL 𝔫 hm
   have hj := (hm.trans_le ℓ.ord_le).le
@@ -376,7 +377,8 @@ theorem realStageStep_eqOnLayers {m : ℕ} (hm : P.oldOrder n + m < n) (V : Data
       (hX.stageScaledCoordinate hL 𝔫 m hm V) =
         GField.restrict _ ((V (P.oldOrder n + m)).cast (ℓ.cellNum_eq_of_lt hm)) := by
     refine Eq.trans (fluctCoord_congr _ _ C.odd_L h3 (fun b hb ↦ ?_) (fun b hb ↦ ?_) _)
-      (hc 𝔫 hS h𝔱 hκ hκ' hX hL hm V hP hδ h₁ h₂)
+      (hc 𝔫 hS hs.usesMeanTransports hs.κs_pos hs.κs_le hX hL hm V
+        hs.two_mul_aStar_le hs.δ'_le h₁ h₂)
     · have hbX := (hpart.bondCells_subset_of_mem_fine H.two_mul_L_le H.hasCollar hb).2
       rw [hX.fine_stageCoordinateSets] at hb
       obtain ⟨b₀, hb₀, rfl⟩ := mem_map.1 hb
@@ -423,7 +425,7 @@ variable (V : Data G C.toScales) (hP : 2 * P.aStar ≤ c)
   (hW : ∀ m, P.oldOrder n + m = n → W.EqOnLayers (hX.stageLocalSeq hL 𝔫 m)
     ((C.pi n ℓ.ord_le).unionSites X)
     (hX.stageLocalData hL 𝔫 m (ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr V m)))
-include hP hδ h₁ h₂ hW
+include hS h𝔱 hκ hκ' hP hδ h₁ h₂ hW
 
 /-- **The data of the label at the new background, from the data of the last stage** (Core,
 `lem:label-data-background`, the induction): for a number `c` of `eq:preparatory-field`, let `V` be
@@ -439,8 +441,14 @@ theorem realLabelData_eqOnLayers {m : ℕ} (hm : P.oldOrder n + m ≤ n) :
   · rw [hX.realLabelData_of_not_lt hL 𝔫 hm.not_lt]
     exact hW m hm
   · rw [hX.realLabelData_of_lt hL 𝔫 hm]
-    refine hc.realStageStep_eqOnLayers hS h𝔱 hκ hκ' hX hL hm _ hP (hδ _ (Nat.le_add_right _ _) hm)
-      (h₁ m hm) (h₂ m hm) ?_
+    have hs : K.IsStageSetting hr hG eMc c 𝔫 P n :=
+      { minimiserSetting := hS
+        usesMeanTransports := h𝔱
+        κs_pos := hκ
+        κs_le := hκ'
+        two_mul_aStar_le := hP
+        δ'_le := fun {_} hi ↦ hδ _ (Nat.le_add_right _ _) hi }
+    refine hc.realStageStep_eqOnLayers hX hL hm _ (hs.at hm) (h₁ m hm) (h₂ m hm) ?_
     rw [← stageData_succ hm]
     exact realLabelData_eqOnLayers (m := m + 1) hm
 termination_by n - m

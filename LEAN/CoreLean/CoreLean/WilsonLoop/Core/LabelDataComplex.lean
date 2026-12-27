@@ -23,6 +23,8 @@ The proof is the downward induction of the Core.  The data of the last stage are
   defined.
 * `CoreLean.WilsonLoop.Label.IsSmallOld.IsMovedStage`: the data and the configuration of a stage
   are moves of those of the centre.
+* `Label.IsSmallOld.IsStageDataMove`: the move on the layer of scale `j = h + m` used in
+  `cor:label-data-orders`(iii).
 
 ## Main statements
 
@@ -128,6 +130,23 @@ structure IsMovedStage (Z : ℓ.RealCentre P X 𝔫.cubeTest.hG) (W : ComplexDat
   /-- `c^{(m)}_X = (e^{ia₀ℋ_m}c^{(m)}_{X,r})^{w_m}`. -/
   isMovedConfig : (hX.stageLocalSeq hL 𝔫 m).IsMovedConfig (Z.field m) (B₆ * b) (Cgm * (B₆ * b))
     (hX.pairLabelConfig hL 𝔫 Z W A m)
+
+/-- The data at a complex pair are a move of size at most `b` of the real data on the layer
+`j = h + m` of `𝒮^X_m` (Core, `lem:label-data-complex`). This is the part of `IsMovedStage`
+used for the gauge fixing and the Jacobian in `cor:label-data-orders`(iii). -/
+def IsStageDataMove (Z : ℓ.RealCentre P X 𝔫.cubeTest.hG) (W : ComplexData N C.toScales)
+    (A : StageForms N C n P) {m : ℕ} (hm : P.oldOrder n + m < n) (b : ℝ) : Prop :=
+  G.IsMoveOn ((hX.stageLocalSeq hL 𝔫 m).layerBonds (P.oldOrder n + m) (hm.trans_le ℓ.ord_le).le)
+    ((hX.realLabelData hL 𝔫 Z.data Z.coord m).toComplex (P.oldOrder n + m)) b
+    (hX.pairLabelData hL 𝔫 Z W A m (P.oldOrder n + m))
+
+variable {hX hL 𝔫} in
+/-- Restrict the move of `lem:label-data-complex` to the layer of the current stage. -/
+theorem IsMovedStage.isStageDataMove {Z : ℓ.RealCentre P X 𝔫.cubeTest.hG}
+    {W : ComplexData N C.toScales} {A : StageForms N C n P} {B₆ Cgm b : ℝ} {m : ℕ}
+    (h : hX.IsMovedStage hL 𝔫 Z W A B₆ Cgm m b) (hm : P.oldOrder n + m < n) :
+    hX.IsStageDataMove hL 𝔫 Z W A hm b :=
+  h.isMoveOn _ (hm.trans_le ℓ.ord_le).le
 
 end IsSmallOld
 

@@ -22,7 +22,6 @@ start from these properties of `Û`.
 * `Label.IsSmallOld.stageNewField`: `Û` as a gauge field.
 * `Label.IsSmallOld.StageNewBackground`: the properties of `Û`, with the bounds `α` of its
   plaquettes and `ν` of the deviation of the data `𝖣`.
-* `MinimiserConstants.IsStageSettingAt`: the hypotheses on the numbers at one stage.
 
 ## Main statements
 
@@ -163,25 +162,6 @@ end Label.IsSmallOld
 
 variable [NeZero N] {r : ℝ} {L : ℕ}
 
-/-- The hypotheses of `MinimiserConstants.IsStageSetting` at the single scale `j = h + m`
-(Core, proof of `prop:preparatory-tests`, `eq:preparatory-b`). Only the threshold at this
-scale is used to construct the new background. -/
-structure MinimiserConstants.IsStageSettingAt (K : MinimiserConstants G r L) (hr : G.IsLogRadius r)
-    (hG : G.LieInput) (eMc : ℕ) (c : ℝ) {C : CubeSystem} (𝔫 : StageNumbers C G)
-    (P : ROperationParams) (j : ℕ) : Prop where
-  /-- The setting of `thm:minimiser`. -/
-  minimiserSetting : 𝔫.MinimiserSetting K hr hG eMc
-  /-- The transport rule of `prop:preparatory-tests`. -/
-  usesMeanTransports : 𝔫.UsesMeanTransports
-  /-- The softness is positive. -/
-  κs_pos : 0 < 𝔫.κs
-  /-- The upper bound on the softness. -/
-  κs_le : 𝔫.κs ≤ 1 / 4
-  /-- The operation constant is small. -/
-  two_mul_aStar_le : 2 * P.aStar ≤ c
-  /-- The threshold of this stage is small. -/
-  δ'_le : P.δ' j ≤ c
-
 /-- **The new background of a stage** (Core, the proof of `prop:preparatory-tests`, "The new
 background", "The function `B`", `eq:preparatory-b`).  For a compact connected group and numbers `K`
 of `thm:minimiser` there are `c > 0` and `A ≥ 1`, which depend on `K` only, with the following
@@ -222,8 +202,8 @@ theorem MinimiserConstants.exists_stageNewBackground [ConnectedSpace G.carrier]
   have hδ₀ := P.δ'_pos (P.oldOrder n + m)
   have hTpos : 0 < T := one_pos.trans_le hT₁
   simp only [le_min_iff, le_div_iff₀ hTpos] at hP hδ
-  obtain ⟨⟨hP₀, hPa, hP₁, hP₂, hPs⟩, -⟩ := hP
-  obtain ⟨⟨hδc₀, hδa, hδ₁, hδ₂, -⟩, hδf⟩ := hδ
+  obtain ⟨⟨-, hPa, hP₁, hP₂, hPs⟩, -⟩ := hP
+  obtain ⟨⟨-, hδa, hδ₁, hδ₂, -⟩, hδf⟩ := hδ
   have hδ' : 5 * Real.pi / 4 * P.δ' (P.oldOrder n + m) ≤ 4 * P.δ' (P.oldOrder n + m) := by
     nlinarith [Real.pi_lt_d2]
   obtain rfl := hS.L_eq
@@ -236,8 +216,8 @@ theorem MinimiserConstants.exists_stageNewBackground [ConnectedSpace G.carrier]
     by_contra h
     exact h₁ (by rw [Label.IsSmallOld.stageFactor, Label.IsSmallOld.stageRegularIndicator,
       ite_eq_right h, mul_zero])
-  have hstep := hfield.realStageStep_eqOnLayers hS h.usesMeanTransports h.κs_pos h.κs_le
-    hX hL hm W hP₀ hδc₀ h₁ h₂
+  have hstep := MinimiserConstants.IsStageFieldConstant.realStageStep_eqOnLayers
+    (hfield.mono ((min_le_left _ _).trans (min_le_left _ _))) hX hL hm W h h₁ h₂
     (W := hX.stageLocalData hL 𝔫 (m + 1) V) ⟨fun _ _ _ _ _ _ ↦ rfl⟩
   -- the numbers
   have hBT : K.B₃ ≤ T := (by nlinarith : K.B₃ ≤ A₂ * (K.B₃ + 4)).trans hT₂

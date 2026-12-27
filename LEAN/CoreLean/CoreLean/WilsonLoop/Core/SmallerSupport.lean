@@ -51,6 +51,9 @@ and support, and proves (iii) from (i), (ii) and `prop:relative-average-order`(v
 
 ## Main statements
 
+* `bondDeviation_fieldAverage_le_of_eq_spacingMove`: the gauge bounds at the two ends add
+  `2 g` to the bound `δ` on the average deviation in `lem:two-averages` and
+  `lem:localised-background`(iii).
 * `MinimiserConstants.IsLocalisedBackgroundConstants.bondDeviation_fieldAverage_le`:
   `lem:localised-background`(iii), `eq:localised-background`, proved from (i), (ii) and
   `prop:relative-average-order`(vi) as in the Core.

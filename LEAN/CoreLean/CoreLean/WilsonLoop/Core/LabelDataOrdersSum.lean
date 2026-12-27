@@ -12,8 +12,8 @@ public import CoreLean.WilsonLoop.Core.LabelDataOrdersJacobian
 ## Main definitions
 
 * `ThresholdData.stageLogThreshold` fixes how small `γ` must be for the two scale comparisons.
-* `Label.IsSmallOld.IsBoundedStageFamily` collects the bounds at the real centre and the
-  hypotheses on the outer field for a single stage.
+* `Label.IsSmallOld.IsBoundedAnalyticStageFamily` collects the real-centre bounds, definedness,
+  the bound on the move and holomorphy for a single stage.
 * `Label.IsSmallOld.pairStageLogJacobian` and `Label.IsSmallOld.pairStageGaugeAction`
   evaluate the two varying terms at the data of one stage.
 
@@ -237,12 +237,15 @@ variable {hX hL 𝔫 Z B} {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
   {W : E → ComplexData N C.toScales} {R ρ : ℝ} {b : ℕ → ℝ}
 
 /-- **One stage at fixed real coordinates** (Core, `cor:label-data-orders`(iii)).
-The two centre bounds use the plaquettes of `lem:label-data-real`(ii), the axial gauge and
-`prop:unit-linearising`(iv). The remaining fields are the conclusions of
-`lem:label-data-complex` used on the outer ball at this stage. -/
-structure IsBoundedStageFamily (hX : ℓ.IsSmallOld P X) (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G)
-    (Z : ℓ.RealCentre P X 𝔫.cubeTest.hG) (B : ℓ.StageCoordinates P X 𝔫.cubeTest.hG)
-    (W : E → ComplexData N C.toScales) (R b : ℝ) (m : Fin P.depth) : Prop where
+`exists_isGaugeFixingCentre_isRealNearTrivial` derives both centre bounds from the plaquettes
+of `lem:label-data-real`(ii) at the next stage and the size of the coordinates. It uses the
+mean axial gauge for `gaugeFixing` and `prop:unit-linearising`(iv) for `nearTrivial`.
+The remaining fields express definedness, the move bound and holomorphy on the outer ball
+from `lem:label-data-complex`. -/
+structure IsBoundedAnalyticStageFamily (hX : ℓ.IsSmallOld P X) (hL : 28 ≤ C.L)
+    (𝔫 : StageNumbers C G) (Z : ℓ.RealCentre P X 𝔫.cubeTest.hG)
+    (B : ℓ.StageCoordinates P X 𝔫.cubeTest.hG) (W : E → ComplexData N C.toScales)
+    (R b : ℝ) (m : Fin P.depth) : Prop where
   /-- Trivial mean transports and the bound on the internal bonds. -/
   gaugeFixing : hX.IsGaugeFixingCentre hL 𝔫 Z (hX.isActive.oldOrder_add_lt m.2)
   /-- The real data on the two blocks of each coarse bond. -/
@@ -254,19 +257,16 @@ structure IsBoundedStageFamily (hX : ℓ.IsSmallOld P X) (hL : 28 ≤ C.L) (𝔫
   defined : ∀ p ∈ ball 0 R, hX.IsLabelDataDefined hL 𝔫 Z (W p) B.toForms
   /-- The move on the layer of the stage has size at most `b`. -/
   isMoveOn : ∀ p ∈ ball 0 R,
-    G.IsMoveOn ((hX.stageLocalSeq hL 𝔫 m).layerBonds (P.oldOrder n + m)
-      ((hX.isActive.oldOrder_add_lt m.2).trans_le ℓ.ord_le).le)
-      ((hX.realLabelData hL 𝔫 Z.data Z.coord m).toComplex (P.oldOrder n + m)) b
-      (hX.pairLabelData hL 𝔫 Z (W p) B.toForms m (P.oldOrder n + m))
+    hX.IsStageDataMove hL 𝔫 Z (W p) B.toForms (hX.isActive.oldOrder_add_lt m.2) b
   /-- Holomorphy on the same layer. -/
   analyticAt : ∀ p ∈ ball 0 R, ∀ d ∈ (hX.stageLocalSeq hL 𝔫 m).layerBonds (P.oldOrder n + m)
     ((hX.isActive.oldOrder_add_lt m.2).trans_le ℓ.ord_le).le,
     AnalyticAt ℂ (fun q ↦ (hX.pairLabelData hL 𝔫 Z (W q) B.toForms m (P.oldOrder n + m)
       d.1 d.2 : Matrix (Fin N) (Fin N) ℂ)) p
 
-namespace IsBoundedStageFamily
+namespace IsBoundedAnalyticStageFamily
 
-variable {m : Fin P.depth} {t : ℝ} (h : hX.IsBoundedStageFamily hL 𝔫 Z B W R t m) {u : E}
+variable {m : Fin P.depth} {t : ℝ} (h : hX.IsBoundedAnalyticStageFamily hL 𝔫 Z B W R t m) {u : E}
 
 include h
 
@@ -291,14 +291,14 @@ theorem norm_pairStageGaugeAction_sub_le {δ : ℝ} (hR : 0 < R)
   norm_complexGaugeFixing_pairLabelData_sub_le _ hR ht hA hδ h.gaugeFixing h.defined
     h.isMoveOn h.analyticAt hu hρ
 
-end IsBoundedStageFamily
+end IsBoundedAnalyticStageFamily
 
 /-- **Core `cor:label-data-orders`(iii), summed over the stages.** The terms in
 `def:left-behind`(K6) which vary with the outer field are the logarithm of the Jacobian
 and the negative gauge action. Here `B` denotes the real scaled coordinates `g_j B_j`.
-We assume the real centre bounds from `lem:label-data-real`(ii) at each stage and make the
-smallness conditions on `γ`, the moves and the cutoffs explicit. The family hypotheses
-come from `HasSupportMovedMinimiser.exists_labelData_complex_analytic`. -/
+At a real pair, `HasSupportMovedMinimiser.exists_isBoundedAnalyticStageFamily` supplies the
+family hypotheses at every stage. We make the smallness conditions on `γ`, the moves and
+the cutoffs explicit. -/
 theorem norm_sum_pairStage_sub_le
     (hs : s.IsAdmissible D C) (hγ : D.stageLogThreshold ≤ logInv D.γ)
     (hk : s.IsDepth D C n N₀ P.depth) (hg : ∀ j, P.oldOrder n ≤ j → j < n → 𝔫.g j = s.g j)
@@ -307,7 +307,7 @@ theorem norm_sum_pairStage_sub_le
       jacobianHoloRadius 𝔫.cubeTest.r C.L)
     (hA : ∀ m hm, ‖B.toForms m hm‖ ≤ s.δ' D (P.oldOrder n + m))
     (hδ : ∀ j, P.oldOrder n ≤ j → j < n → s.δ' D j ≤ blockTransportRadius C.L / 256)
-    (hstage : ∀ m : Fin P.depth, hX.IsBoundedStageFamily hL 𝔫 Z B W R (b m) m)
+    (hstage : ∀ m : Fin P.depth, hX.IsBoundedAnalyticStageFamily hL 𝔫 Z B W R (b m) m)
     {u : E} (hu : ‖u‖ ≤ ρ) (hρ : ρ ≤ R / 4) :
     ‖(∑ m : Fin P.depth, (hX.pairStageLogJacobian hL 𝔫 Z B (W u) m -
         hX.pairStageGaugeAction hL 𝔫 Z B (W u) m)) -
