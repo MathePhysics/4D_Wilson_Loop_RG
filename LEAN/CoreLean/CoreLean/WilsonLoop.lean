@@ -86,6 +86,7 @@ public import CoreLean.WilsonLoop.Core.BackgroundField
 public import CoreLean.WilsonLoop.Core.BackgroundFieldAnalytic
 public import CoreLean.WilsonLoop.Core.BackgroundFieldContinuity
 public import CoreLean.WilsonLoop.Core.BackgroundFieldDecay
+public import CoreLean.WilsonLoop.Core.BackgroundFieldFirstOrder
 public import CoreLean.WilsonLoop.Core.BackgroundFieldNorm
 public import CoreLean.WilsonLoop.Core.BackgroundFieldNormContinuation
 public import CoreLean.WilsonLoop.Core.BackgroundFieldNumbers
@@ -2507,6 +2508,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.RealCauchyEstimate
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.RealCauchyEstimatesPi
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.RealDeriv
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.Schwarz
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.SchwarzLinear
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.SecondOrderExpansion
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.Square
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.TaylorRemainder
