@@ -95,22 +95,23 @@ local notation "𝔖₃" =>
 /-- **What the second link uses of the first one** (Core, the proof of `prop:second-configuration`),
 with the constant `K` of the frame, the constant `τ₀` of the base, the bound `ϑ` of
 `prop:box-pair` and the number `ς`: `eq:first-configuration` with the field `𝔶₃` and the
-transformation `k₃`, the frame of the first configuration, the base for the first link and the
-distance of its transformation from `1`, the averages of `𝐔` in the components and the fields of
-the boxes, which are defined, and in the boxes of the components in `Y₂` the conclusion
-of `prop:box-pair` and the fields `V^r_Λ[𝐔]` and `V₀[𝐔]` of the pair. -/
+transformation `k₃`, the frame of the first configuration in the cubes of `Y₃` which touch no cube
+outside `Y₃`, the base for the first link and the distance of its transformation from `1`, the
+averages of `𝐔` in the components and the fields of the boxes, which are defined, in the boxes of
+the components in `Y₃` the conclusion of `prop:box-pair` and the fields `V^r_Λ[𝐔]` of the pair,
+and in those of the components in `Y₂` the reference data `V₀[𝐔]`. -/
 structure IsFirstOutput (Wp : Finset (Site C.size)) (Cfl Cl e K ϑ τ₀ ς : ℝ)
     (B : FlowBase N C.toScales) (𝔄 : Form1 N C.size) (A : ℓ.ChainArguments N)
     (h₀ : Finset (C.pi n ℓ.ord_le).Idx → GaugeTransform G.carrier (C.cellNum n))
     (y₃ : Form1 N C.size) (k₃ : Site C.size → GLN) : Prop where
   isFirstConfig : h𝒳.IsFirstConfig hL 𝔫 ν Y Z Wp Cfl Cl e B 𝔄 A y₃ k₃
-  isFirstFrame : h𝒳.IsFirstFrame hL 𝔫 ν Y Y₂ Z K τ₀ ς B h₀ y₃ k₃
+  isFirstFrame : h𝒳.IsFirstFrame hL 𝔫 ν Y (Cubes.shrink 1 Y) Z K τ₀ ς B h₀ y₃ k₃
   isFlowBase : (𝔖₃).IsFlowBase 𝔫.cubeTest.hG ν (SupportField.restrict _ Z.base) Zr τ₀ B
   norm_gauge_sub_one_le : ∀ x ∈ (𝔖₃).Y, ‖(B.gauge x : Mat) - 1‖ ≤ K * ς
   areBoxFieldsDefined : ℓ.AreBoxFieldsDefined P 𝒳 𝔫 R s Y z A.config
-  boxPair : ∀ X (hX : X ∈ 𝒳), X ⊆ Y₂ → (h𝒳 X hX).BoxPairProperty hL 𝔫 (R X) s (z X)
+  boxPair : ∀ X (hX : X ∈ 𝒳), X ⊆ Y → (h𝒳 X hX).BoxPairProperty hL 𝔫 (R X) s (z X)
     (C.complexAverages A.config n) ϑ
-  boxField_eq : ∀ X ∈ 𝒳, X ⊆ Y₂ → ∀ b ∈ ℓ.treatedBoxBonds P X, A.boxField b.1 b.2 =
+  boxField_eq : ∀ X ∈ 𝒳, X ⊆ Y → ∀ b ∈ ℓ.treatedBoxBonds P X, A.boxField b.1 b.2 =
     ℓ.boxPairBackgroundAt P X 𝔫 (R X) s (z X) (C.complexAverages A.config n) b.1 b.2
   cutReference_eq : ∀ X ∈ 𝒳, X ⊆ Y₂ → ∀ b ∈ ℓ.treatedBoxBonds P X, A.cutReference n b.1 b.2 =
     ℓ.boxPairReferenceAt P X 𝔫 (R X) s (z X) (C.complexAverages A.config n) n b.1 b.2
@@ -126,9 +127,7 @@ theorem IsSecondFrame.mono {P : OperationParams} {h𝒳 : ℓ.AreSmallOld P 𝒳
     {𝔞 : Form1 N C.size} {t δ t' δ' : ℝ}
     (F : h𝒳.IsSecondFrame 𝔟 hL Y Y₃ W c₃ U VΛ V₀ θ u₀ k₃ v 𝔞 t δ) (ht : t ≤ t') (hδ : δ ≤ δ') :
     h𝒳.IsSecondFrame 𝔟 hL Y Y₃ W c₃ U VΛ V₀ θ u₀ k₃ v 𝔞 t' δ' :=
-  { F with
-    form_le := fun X hX hXY b hb ↦ (F.form_le X hX hXY b hb).imp_right (·.trans ht)
-    close := fun X hX hXY y hy ↦ (F.close X hX hXY y hy).imp_right (·.trans hδ) }
+  { F with isFirstConfigInBox := fun X hX hXY ↦ (F.isFirstConfigInBox X hX hXY).mono ht hδ }
 
 /-- **The frame of the second link and the factor `e`** (Core, the proof of
 `prop:second-configuration`), in terms of the number `ς`: there is `a > 0`, depending on `G`, `r`
@@ -183,9 +182,12 @@ theorem exists_isSecondFrame_of_isFirstOutput {r : ℝ} (hr : G.IsLogRadius r) (
   have hK : K₁ + 3 ≤ (K₁ + 3) ^ 2 * K₅ := by nlinarith [sq_nonneg (K₁ + 3)]
   have hY := hD.second.subset_of_nonempty_inter
   have hY₂ := hD.enlargeSites_subset
-  refine ⟨(H hCL hmT hD hcol ha₀ hBd hsm hF.isFirstConfig hF.isFirstFrame
-    hF.isFlowBase hF.boxPair hF.boxField_eq hF.cutReference_eq hv hθ hK₀.le hς₀ hτ₀ hϑ ht
-      (hsum.trans (by linarith))).mono ?_ ?_, fun x hx ↦ ?_⟩
+  have hYY := hD.second_subset_first
+  have hfr := hF.isFirstFrame.mono_domain hD.subset_shrink
+  have hbox := fun X (hX : X ∈ 𝒳) (hXY : X ⊆ Y₂) ↦ hF.boxPair X hX (hXY.trans hYY)
+  refine ⟨(H hCL hmT hD hcol ha₀ hBd hsm hF.isFirstConfig hfr hF.isFlowBase hbox
+    (fun X hX hXY ↦ hF.boxField_eq X hX (hXY.trans hYY)) hF.cutReference_eq hv hθ hK₀.le hς₀ hτ₀
+      hϑ ht (hsum.trans (by linarith))).mono ?_ ?_, fun x hx ↦ ?_⟩
   · have := mul_le_mul_of_nonneg_right hK hς₀
     linarith
   · have h₃ := mul_le_mul_of_nonneg_left hsum (zero_le_one.trans hK₅)
@@ -193,8 +195,8 @@ theorem exists_isSecondFrame_of_isFirstOutput {r : ℝ} (hr : G.IsLogRadius r) (
     have h₅ : (K₁ + 3) * ((K₁ + 3) * K₅ * (C.M * ς)) = (K₁ + 3) ^ 2 * K₅ * (C.M * ς) := by ring
     nlinarith
   · have hγ := hF.norm_gauge_sub_one_le x (hY₂ ((C.pi n ℓ.ord_le).subset_enlargeSites 1 _ hx))
-    obtain ⟨w, hw, hwn, hwe⟩ := hF.isFirstFrame.exists_secondTransform_eq hY (R := R) (s₀ := s)
-      (z := z) (U := A.config) hF.boxPair hϑ v hx hγ (by linarith)
+    obtain ⟨w, hw, hwn, hwe⟩ := hfr.exists_secondTransform_eq hY (R := R) (s₀ := s)
+      (z := z) (U := A.config) hbox hϑ v hx hγ (by linarith)
     refine ⟨w, hw, hwn.trans ?_, hwe⟩
     have h₃ : (K₁ + 3) ^ 2 ≤ (K₁ + 3) ^ 2 * K₅ := le_mul_of_one_le_right (by positivity) hK₅
     have h₄ := mul_le_mul_of_nonneg_right h₃ hς₀
@@ -383,7 +385,7 @@ theorem exists_isSecondSource {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput)
   have hKς : K * ς ≤ K * (C.M * ς) := mul_le_mul_of_nonneg_left hςM (by linarith)
   have hexp {i : ℕ} {hi : i ≤ C.k} := Hexp hCL hmT 𝔫.one_le_eMc h1 hn hYc hY hY₂ Fr
     (by positivity) (by linarith) (by positivity) (by linarith) (i := i) (hi := hi)
-  have hfr := hF.isFirstFrame
+  have hfr := hF.isFirstFrame.mono_domain hD.subset_shrink
   have h𝔞 (x) (hx : ∀ X ∈ 𝒳, X ⊆ Y₂ → x ∉ ℓ.treatedBox P.toOperationParams X) :=
     secondForm_eq_zero (v := v) (y₃ := y₃) (S₀ := B.form) (A := A₀) hx
   -- (i)

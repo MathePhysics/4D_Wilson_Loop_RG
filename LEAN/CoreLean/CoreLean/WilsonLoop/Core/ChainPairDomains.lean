@@ -21,6 +21,13 @@ The structure `Label.ChainCentre.HasSmallPolydisc` is this condition on the cent
   first configuration.
 * `CoreLean.WilsonLoop.Label.ChainCentre.HasSmallPolydisc`: `a^v_0`, `ρ` and `B₆ρ` are at most `a`.
 
+## Main statements
+
+* `CoreLean.WilsonLoop.CubeGrid.enlargeSites_unionSites_subset_iff`: `X^{∼k} ⊆ Y` iff the cubes of
+  `X` lie in `Y^{∼-k}`.
+* `CoreLean.WilsonLoop.Label.AreConfigDomains.subset_shrink`: the cubes of `Y₂` touch no cube
+  outside `Y₃`.
+
 ## Implementation notes
 
 `Label.IsChainDomains` (`Core/ChainCollars.lean`) is about the four domains `Y₁, Y₂, Y₃, Y` as sets
@@ -38,7 +45,16 @@ connected unions of cubes, and `Y₂` and `Y₃` too contain the components whic
 
 open Finset
 
-namespace CoreLean.WilsonLoop.Label
+namespace CoreLean.WilsonLoop
+
+/-- `X^{∼k} ⊆ Y`, for unions of cubes, says that the cubes of `X` lie in `Y^{∼-k}`. -/
+theorem CubeGrid.enlargeSites_unionSites_subset_iff {n : ℕ} [NeZero n] {g : CubeGrid n} {k : ℕ}
+    {X Y : Finset g.Idx} :
+    g.enlargeSites k (g.unionSites X) ⊆ g.unionSites Y ↔ X ⊆ Cubes.shrink k Y := by
+  rw [CubeGrid.enlargeSites_unionSites, CubeGrid.unionSites_subset_unionSites,
+    Cubes.enlargeIter_subset_iff]
+
+namespace Label
 
 variable {C : CubeSystem} {n : ℕ} {ℓ : Label C n}
 
@@ -63,6 +79,23 @@ structure AreConfigDomains (𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)) (Wp 
     (C.pi n ℓ.ord_le).unionSites Y₃
   subset_union_treatedRegion : (C.pi n ℓ.ord_le).unionSites Y₃ ⊆ Wp ∪ ℓ.treatedRegion 𝒳
 
+namespace AreConfigDomains
+
+variable {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} {Wp : Finset (Site C.size)}
+  {Y₂ Y₃ : Finset (C.pi n ℓ.ord_le).Idx} (h : ℓ.AreConfigDomains 𝒳 Wp Y₂ Y₃)
+
+include h
+
+/-- The cubes of `Y₂` touch no cube outside `Y₃`. -/
+theorem subset_shrink : Y₂ ⊆ Cubes.shrink 1 Y₃ :=
+  CubeGrid.enlargeSites_unionSites_subset_iff.1 h.enlargeSites_subset
+
+/-- `Y₂ ⊆ Y₃`. -/
+theorem second_subset_first : Y₂ ⊆ Y₃ :=
+  h.subset_shrink.trans (Cubes.shrink_subset 1 Y₃)
+
+end AreConfigDomains
+
 /-- **The polydiscs of the centre of the chain are small** (Core, `thm:background-field`(ii),
 `def:chain-pair`(ii)): the number `a^v_0` of `thm:minimiser`, the radius `ρ` of the polydiscs and
 the product `B₆ρ` are at most `a`.  The averages of the minimisers at complex data are then these
@@ -78,4 +111,6 @@ theorem ChainCentre.HasSmallPolydisc.mono {N : ℕ} {G : GaugeGroup N} {Z : ℓ.
     {a₀v a a' : ℝ} (h : Z.HasSmallPolydisc a₀v a) (ha : a ≤ a') : Z.HasSmallPolydisc a₀v a' :=
   ⟨h.a₀v_le.trans ha, h.radius_le.trans ha, h.bound_mul_radius_le.trans ha⟩
 
-end CoreLean.WilsonLoop.Label
+end Label
+
+end CoreLean.WilsonLoop

@@ -383,18 +383,19 @@ theorem exists_isSecondDefined {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput
   obtain ⟨F, -⟩ := H₁ hCL hmT hD hcol ha₀ hBd hsm hF hv hθ hϑ hτ₀ htΛ hϑς hτς htΛς
     hς.1
   have hYY := ((C.pi n ℓ.ord_le).subset_enlargeSites 1 ((C.pi n ℓ.ord_le).unionSites Y₂)).trans hY₂
-  obtain ⟨A', hAe, hA'⟩ := hF.isFirstFrame.exists_form_base hYY
+  obtain ⟨A', hAe, hA'⟩ := (hF.isFirstFrame.mono_domain hD.subset_shrink).exists_form_base hYY
   have hsum : K₁ * (τ₀ + ς) + K * ς + K * (C.M * ς) ≤ (2 * K₁ + 2 * K) * (C.M * ς) := by
     have : K₁ * (τ₀ + ς) ≤ K₁ * (C.M * ς + C.M * ς) := by gcongr; linarith
     linarith
   exact
     { config_eq := hA
       areBoxFieldsDefined := hF.areBoxFieldsDefined
-      isBoxPairDefined := fun X hX hXY ↦ (hF.boxPair X hX hXY).isBoxPairDefined
+      isBoxPairDefined := fun X hX hXY ↦
+        (hF.boxPair X hX (hXY.trans hD.second_subset_first)).isBoxPairDefined
       cutReference_eq := hF.cutReference_eq
       form := fun X hX hXY d hd ↦ by
-        obtain ⟨h₁, h₂⟩ := F.form_le X hX hXY d hd
-        refine ⟨F.gauge_eq X hX hXY d hd, ?_, h₁⟩
+        obtain ⟨h₁, h₂⟩ := F.form_le hX hXY hd
+        refine ⟨F.gauge_eq hX hXY d hd, ?_, h₁⟩
         have := mul_le_mul_of_nonneg_right (C.spacing_monotone n.zero_le)
           (norm_nonneg (ℓ.secondForm P 𝒳 Y₂ v y₃ B.form A₀ d.1 d.2))
         linarith [Real.log_two_gt_d9]

@@ -186,7 +186,7 @@ theorem exists_isFirstOutput (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) 
     nlinarith [mul_nonneg hCl (by positivity : 0 ≤ Cfl + |cg|)]
   intro C 𝔫 h𝔫 hM₂ 𝔱 h𝔱 n ℓ P 𝒳 h𝒳 hL Y Y₂ Wp hn hD ε hε h16 h5 h14 R t z Zr Z ht hZ
     hZr χ hχ
-  obtain ⟨-, hY₃, hY₂, hYp⟩ := hD
+  obtain ⟨-, hY₃, -, hYp⟩ := hD
   have hYc := hY₃.isConn
   have hY := hY₃.subset_of_nonempty_inter
   simp only [le_min_iff] at ht h16 h5
@@ -203,21 +203,20 @@ theorem exists_isFirstOutput (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) 
     LocalisedSetting.unitNormOn_nonneg).trans (hm x₀ hx₀)
   have hM7 : 0 ≤ B₈ * (C.M : ℝ) ^ 7 * ε := by positivity
   have hς₀ : 0 ≤ ς := by linarith
-  have hXY {X} (h : X ⊆ Y₂) : X ⊆ Y := CubeGrid.unionSites_subset_unionSites.1
-    ((CubeGrid.unionSites_mono h).trans (((C.pi n ℓ.ord_le).subset_enlargeSites 1 _).trans hY₂))
   have hA₁ := hA.mono (le_max_left C₃ C₃') (min_le_left _ _)
   have hA₂ := hA.isBoxArgument.mono (le_max_right C₃ C₃')
   refine
     { isFirstConfig := (H τ₀ B 𝔄 A' A hA₁ p hp).2.2
-      isFirstFrame := (hA.isFirstFrame hY hY₂ hCfl hCl hδ hyg hAE
+      isFirstFrame := (hA.isFirstFrame hY
+        (CubeGrid.enlargeSites_unionSites_subset_iff.2 subset_rfl) hCfl hCl hδ hyg hAE
         (H τ₀ B 𝔄 A' A hA₁ 7 (.inl rfl)).2.1
         (by positivity) (by positivity) hm hm₀ (by linarith) hτ₀ (by linarith) (by linarith)
           (by linarith) (by linarith)).mono (le_max_left _ _) hς₀ hτ₀
       isFlowBase := hA.isFlowBase
       norm_gauge_sub_one_le := fun x hx ↦ ?_
       areBoxFieldsDefined := (H τ₀ B 𝔄 A' A hA₁ p hp).1
-      boxPair := fun X hX hXY₂ ↦ ?_
-      boxField_eq := fun X hX hXY₂ ↦ hA.boxField_eq X hX (hXY hXY₂)
+      boxPair := fun X hX hXY ↦ ?_
+      boxField_eq := hA.boxField_eq
       cutReference_eq := hcut }
   · have hmin := hK.minimiserHyp_firstSetting h𝔫 hMc h𝒳 hL Y
     rw [← hν₀, ← hν₁] at hmin
@@ -227,14 +226,14 @@ theorem exists_isFirstOutput (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) 
       hZ.chainStep_eq_one hZ.isReferenceCentre (hZ.isReferenceCentre.bound_eq ▸ hBd) hZr
       hA.isFlowBase (by linarith) x hx).1.trans ?_
     exact mul_le_mul (le_max_right _ _) (by linarith) hτ₀ (by positivity)
-  · rw [hA.isBoxArgument.centre_eq X hX (hXY hXY₂)]
+  · rw [hA.isBoxArgument.centre_eq X hX hXY]
     have hmove := (H₂ C 𝔫 h𝔫 hM₂ n ℓ P 𝒳 h𝒳 hL Y ε hε h16.1.2 h5.1.2 Z.base t ht₀ ht.2.2.2
       (restrict_mem_regularFields_of_subset ((C.pi n ℓ.ord_le).subset_enlargeSites 1 _)
         hZ.isReferenceField.mem_regularFields) A' hA.move_mem A.config (fun b hb ↦
           (hA.config_eq_move b hb).trans (by simp only [expMul, moveC, Pi.smul_apply, smul_smul]))
-      R _ _ z hA₂ X hX (hXY hXY₂)).1
+      R _ _ z hA₂ X hX hXY).1
     exact hbox C hL 𝔫 h𝔫 hM₂ 𝔱 h𝔱 n ℓ P X (h𝒳 X hX) ε hε h16.2 h5.2 h14 _
-      (hA.isBoxArgument.plaq X hX (hXY hXY₂)) (R X) _ (hmove.mono sdiff_subset le_rfl)
+      (hA.isBoxArgument.plaq X hX hXY) (R X) _ (hmove.mono sdiff_subset le_rfl)
 
 end MinimiserConstants
 

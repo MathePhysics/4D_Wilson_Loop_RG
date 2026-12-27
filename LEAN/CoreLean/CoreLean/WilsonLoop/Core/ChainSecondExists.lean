@@ -168,7 +168,7 @@ theorem exists_isLinkCentre_of_isFirstOutput {r : ℝ} (hr : G.IsLogRadius r) (h
   have hYY := ((C.pi n ℓ.ord_le).subset_enlargeSites 1 _).trans hD.enlargeSites_subset
   obtain ⟨F, hw⟩ := H₁ hCL hmT hD hmin.hasCollar ha₀ hBd (hsm.mono (min_le_left _ _)) hF hv hθ
     hϑ hτ₀ htΛ hϑς hτς htΛς hς.1.1
-  obtain ⟨A, hAe, hA⟩ := hF.isFirstFrame.exists_form_base hYY
+  obtain ⟨A, hAe, hA⟩ := (hF.isFirstFrame.mono_domain hD.subset_shrink).exists_form_base hYY
   have hsum : K₁ * (τ₀ + ς) + K * ς + K * (C.M * ς) + K * ς ≤ (2 * K₁ + 3 * K) * (C.M * ς) := by
     have h₁ : K₁ * (τ₀ + ς) ≤ K₁ * (C.M * ς + C.M * ς) := by gcongr; linarith
     have h₂ : K * ς ≤ K * (C.M * ς) := by gcongr
@@ -476,9 +476,9 @@ theorem exists_isSecondConfig {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput)
         have := (le_div_iff₀ (by positivity)).1 hς₆
         have := mul_le_mul_of_nonneg_left hςM (zero_le_one.trans hK₁)
         linarith
-      refine (hF.isFirstFrame.unitNorm_secondForm_le hF.isFlowBase.isBaseRep hv
-        (CubeGrid.unionSites_subset_unionSites.1 (((C.pi n ℓ.ord_le).subset_enlargeSites 1 _).trans
-          hYY)) (by positivity) hτ₀ (by linarith) hX hXY hx).trans ?_
+      refine ((hF.isFirstFrame.mono_domain hD.subset_shrink).unitNorm_secondForm_le
+        hF.isFlowBase.isBaseRep hv hD.second_subset_first (by positivity) hτ₀ (by linarith) hX hXY
+          hx).trans ?_
       refine le_trans ?_ (mul_le_mul_of_nonneg_right (le_max_right _ _) hς₀)
       linarith
   · -- the averages of the reference field are the holomorphic ones

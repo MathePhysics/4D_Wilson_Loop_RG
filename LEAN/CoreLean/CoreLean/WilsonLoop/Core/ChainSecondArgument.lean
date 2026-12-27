@@ -87,7 +87,7 @@ theorem IsSecondFrame.innerForm_mem_lieC (hG : G.LieInput)
     exact hzero
   by_cases hbox : ∃ X ∈ 𝒳, X ⊆ Y ∧ x ∈ ℓ.treatedBox P X
   · obtain ⟨X, hX, hXY, hxX⟩ := hbox
-    refine innerForm_mem hG (F.gauge_mem X hX hXY x hxX) (F.form_le X hX hXY (μ, x)
+    refine innerForm_mem hG (F.gauge_mem hX hXY hxX) (F.form_le hX hXY (b := (μ, x))
       (mem_bondsIn.2 ⟨hxX, (h𝒳.mem_treatedBox_of_dinf_le hL 𝔟.eMc_add_two_le hX hxX hx ?_).1⟩)).1
     have h₀ : 0 < C.L ^ 𝔟.eMc * C.L ^ P.oldOrder n :=
       mul_pos (pow_pos C.L_pos _) (pow_pos C.L_pos _)

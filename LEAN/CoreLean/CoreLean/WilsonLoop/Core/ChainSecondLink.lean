@@ -21,6 +21,7 @@ configuration of the chain have the form `eq:link-data` of `lem:chain-link`, ove
 * `Label.secondTransform`: the transformation `h`, which is `v` on `𝒵''` and `u₀[𝐔] k₃` elsewhere.
 * `Label.secondExponent`: the function `E°`.
 * `Label.secondLinkArgument`: the data of the second configuration for `lem:chain-link`.
+* `Label.IsFirstConfigInBox`: the first configuration in the box of one component.
 * `Label.AreSmallOld.IsSecondFrame`: what the proof uses of the first configuration and of the two
   gauges of the boxes.
 
@@ -137,6 +138,27 @@ namespace AreSmallOld
 
 variable {G : GaugeGroup N} [CompactSpace G.carrier]
 
+/-- **The first configuration in the box of a component** (Core, the proof of
+`prop:second-configuration`, "The gauge of the base in a box" and "The two gauges of a box"), for
+the configuration `W = W₃` before the link, the transformations `u₀ = u₀[𝐔]` and `k₃`, a gauge `v`
+of the box `Λ_X` and a form `𝔞`. -/
+structure _root_.CoreLean.WilsonLoop.Label.IsFirstConfigInBox (ℓ : Label C n) (G : GaugeGroup N)
+    (P : OperationParams) (X : Finset (C.pi n ℓ.ord_le).Idx) (W : Config N C.size)
+    (u₀ k₃ v : Site C.size → GLN) (𝔞 : Form1 N C.size) (t δ : ℝ) : Prop where
+  /-- The gauge `v` has its values in `G`. -/
+  gauge_mem : ∀ x ∈ ℓ.treatedBox P X, v x ∈ G.carrier
+  /-- `W₃^v = e^{ia₀𝔞}` in the box. -/
+  gauge_eq : EqOnBondsIn (ℓ.treatedBox P X) (W.gauge v) (moveC 1 (((C.spacing 0 : ℝ) : ℂ) • 𝔞))
+  /-- `𝔞` has its values in `𝔤^c`, and `a_n ‖𝔞‖ ≤ t`. -/
+  form_le : ∀ b ∈ bondsIn (ℓ.treatedBox P X),
+    𝔞 b.1 b.2 ∈ G.lieC ∧ C.spacing n * ‖𝔞 b.1 b.2‖ ≤ t
+  /-- `eq:box-gauges-close`: `Q = u₀[𝐔]k₃v⁻¹` is near `1` at the points of `T^{(n)}` in the box. -/
+  close : ∀ y ∈ (C.cells n ℓ.ord_le).pointsIn (ℓ.treatedBox P X),
+    u₀ ((C.cells n ℓ.ord_le).centre y) * k₃ ((C.cells n ℓ.ord_le).centre y) *
+        (v ((C.cells n ℓ.ord_le).centre y))⁻¹ ∈ G.complexified ⊔ G.carrier ∧
+      ‖((u₀ ((C.cells n ℓ.ord_le).centre y) * k₃ ((C.cells n ℓ.ord_le).centre y) *
+        (v ((C.cells n ℓ.ord_le).centre y))⁻¹ : GLN) : Mat) - 1‖ ≤ δ
+
 /-- **What the second link uses of the first configuration and of the boxes** (Core, the proof of
 `prop:second-configuration`): the four facts about the first configuration on `Y₂`, "The gauge of
 the base in a box" and "The two gauges of a box", for the first configuration `c₃`, the
@@ -161,20 +183,8 @@ structure IsSecondFrame (h𝒳 : ℓ.AreSmallOld P 𝒳) (𝔟 : BoundaryParams 
       (u₀ ((C.cells n ℓ.ord_le).centre (b.2 + unit _ b.1)))⁻¹
   /-- `u₀[𝐔] = 1` outside the boxes. -/
   frame_eq_one : ∀ x ∈ (C.pi n ℓ.ord_le).unionSites Y, x ∉ ℓ.treatedBoxRegion P 𝒳 → u₀ x = 1
-  /-- The gauge `v` of a box has its values in `G`. -/
-  gauge_mem : ∀ X ∈ 𝒳, X ⊆ Y → ∀ x ∈ ℓ.treatedBox P X, v x ∈ G.carrier
-  /-- `W₃^v = e^{ia₀𝔞}` in a box. -/
-  gauge_eq : ∀ X ∈ 𝒳, X ⊆ Y → EqOnBondsIn (ℓ.treatedBox P X) (W.gauge v)
-    (moveC 1 (((C.spacing 0 : ℝ) : ℂ) • 𝔞))
-  /-- `𝔞` has its values in `𝔤^c`, and `a_n ‖𝔞‖ ≤ t`. -/
-  form_le : ∀ X ∈ 𝒳, X ⊆ Y → ∀ b ∈ bondsIn (ℓ.treatedBox P X),
-    𝔞 b.1 b.2 ∈ G.lieC ∧ C.spacing n * ‖𝔞 b.1 b.2‖ ≤ t
-  /-- `eq:box-gauges-close`: `Q = u₀[𝐔]k₃v⁻¹` is near `1` at the points of `T^{(n)}` in a box. -/
-  close : ∀ X ∈ 𝒳, X ⊆ Y → ∀ y ∈ (C.cells n ℓ.ord_le).pointsIn (ℓ.treatedBox P X),
-    u₀ ((C.cells n ℓ.ord_le).centre y) * k₃ ((C.cells n ℓ.ord_le).centre y) *
-        (v ((C.cells n ℓ.ord_le).centre y))⁻¹ ∈ G.complexified ⊔ G.carrier ∧
-      ‖((u₀ ((C.cells n ℓ.ord_le).centre y) * k₃ ((C.cells n ℓ.ord_le).centre y) *
-        (v ((C.cells n ℓ.ord_le).centre y))⁻¹ : GLN) : Mat) - 1‖ ≤ δ
+  /-- The first configuration in the boxes. -/
+  isFirstConfigInBox : ∀ X ∈ 𝒳, X ⊆ Y → ℓ.IsFirstConfigInBox G P X W u₀ k₃ v 𝔞 t δ
 
 /-! ### The data `𝖵^c[𝐔]` -/
 
@@ -195,6 +205,33 @@ theorem _root_.CoreLean.WilsonLoop.Label.pairCutData_of_mem_chainCutTrivialBonds
 
 end CutData
 
+section InBox
+
+omit [CompactSpace G.carrier]
+
+variable {X Y : Finset (C.pi n ℓ.ord_le).Idx} {W : Config N C.size}
+  {u₀ k₃ v : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ} {𝔞 𝔞' : Form1 N C.size} {t δ t' δ' : ℝ}
+
+/-- The first configuration in a box with larger constants. -/
+theorem _root_.CoreLean.WilsonLoop.Label.IsFirstConfigInBox.mono
+    (h : ℓ.IsFirstConfigInBox G P X W u₀ k₃ v 𝔞 t δ) (ht : t ≤ t') (hδ : δ ≤ δ') :
+    ℓ.IsFirstConfigInBox G P X W u₀ k₃ v 𝔞 t' δ' :=
+  { h with
+    form_le := fun b hb ↦ (h.form_le b hb).imp_right (·.trans ht)
+    close := fun y hy ↦ (h.close y hy).imp_right (·.trans hδ) }
+
+/-- Only the values of the form `𝔞` on the bonds of the box are used. -/
+theorem _root_.CoreLean.WilsonLoop.Label.IsFirstConfigInBox.congr_form
+    (h : ℓ.IsFirstConfigInBox G P X W u₀ k₃ v 𝔞 t δ)
+    (h𝔞 : ∀ b ∈ bondsIn (ℓ.treatedBox P X), 𝔞' b.1 b.2 = 𝔞 b.1 b.2) :
+    ℓ.IsFirstConfigInBox G P X W u₀ k₃ v 𝔞' t δ :=
+  { h with
+    gauge_eq := fun b hb ↦ (h.gauge_eq b hb).trans
+      (by simp only [moveC, Pi.smul_apply, h𝔞 b hb])
+    form_le := fun b hb ↦ h𝔞 b hb ▸ h.form_le b hb }
+
+end InBox
+
 namespace IsSecondFrame
 
 variable {h𝒳 : ℓ.AreSmallOld P 𝒳} {𝔟 : BoundaryParams C G} {hL : 28 ≤ C.L}
@@ -205,6 +242,30 @@ variable {h𝒳 : ℓ.AreSmallOld P 𝒳} {𝔟 : BoundaryParams C G} {hL : 28 �
   {i : ℕ} {hi : i ≤ C.k} {b : Fin 4 × Site (C.cellNum i)}
 
 include F
+
+section InBox
+
+omit [CompactSpace G.carrier]
+
+variable {X : Finset (C.pi n ℓ.ord_le).Idx} (hX : X ∈ 𝒳) (hXY : X ⊆ Y)
+
+include hX hXY
+
+/-- The gauge `v` of a box has its values in `G`. -/
+theorem gauge_mem {x : Site C.size} (hx : x ∈ ℓ.treatedBox P X) : v x ∈ G.carrier :=
+  (F.isFirstConfigInBox X hX hXY).gauge_mem x hx
+
+/-- `W₃^v = e^{ia₀𝔞}` in a box. -/
+theorem gauge_eq : EqOnBondsIn (ℓ.treatedBox P X) (W.gauge v)
+    (moveC 1 (((C.spacing 0 : ℝ) : ℂ) • 𝔞)) :=
+  (F.isFirstConfigInBox X hX hXY).gauge_eq
+
+/-- `𝔞` has its values in `𝔤^c`, and `a_n ‖𝔞‖ ≤ t`, on the bonds of a box. -/
+theorem form_le {b : Fin 4 × Site C.size} (hb : b ∈ bondsIn (ℓ.treatedBox P X)) :
+    𝔞 b.1 b.2 ∈ G.lieC ∧ C.spacing n * ‖𝔞 b.1 b.2‖ ≤ t :=
+  (F.isFirstConfigInBox X hX hXY).form_le b hb
+
+end InBox
 
 omit [CompactSpace G.carrier] in
 /-- **`eq:first-averages`** (Core, the proof of `prop:second-configuration`): the datum of the first
@@ -280,7 +341,7 @@ theorem gauge_expMul_innerForm_eq {X : Finset (C.pi n ℓ.ord_le).Idx} (hX : X �
       ((expMul (C.spacing 0 : ℂ) (innerForm θ v 𝔞) W).gauge v)
       (moveC 1 (((C.spacing 0 : ℝ) : ℂ) • fun μ x ↦ ((1 - θ x : ℝ) : ℂ) • 𝔞 μ x)) :=
   fun d hd ↦ by
-    rw [gauge_expMul_innerForm (𝔞 := 𝔞) ((F.gauge_eq X hX hXY d hd).trans
+    rw [gauge_expMul_innerForm (𝔞 := 𝔞) ((F.gauge_eq hX hXY d hd).trans
       (moveC_one_smul_apply _ _ _ _)), moveC_one_smul_apply]
 
 omit [CompactSpace G.carrier] in
@@ -372,7 +433,7 @@ theorem exists_secondExponent (hG : G.LieInput) (L : ℕ) :
   have hbX' := Scales.mem_bondsWithin.1 hbX
   have hXY : X ⊆ Y := hY X hX ⟨_, mem_inter.2
     ⟨mem_unionSites.1 ((h𝒳 X hX).treatedBox_subset_unionSites hbX'.1), mem_unionSites.1 hbY'.1⟩⟩
-  have hv := F.gauge_mem X hX hXY
+  have hv := (F.isFirstConfigInBox X hX hXY).gauge_mem
   have hbD := mem_layerBonds_chainOuterSeq_of_mem_bondsMeeting h1 hn hYc hY hin hb hbY hbZ
   -- it suffices to know the rows
   have key {η : ℝ} (hη : η ≤ c₁) (hmem : (ℓ.pairCutData P 𝒳 V₀ U).transform
@@ -410,7 +471,7 @@ theorem exists_secondExponent (hG : G.LieInput) (L : ℕ) :
       (Scales.mem_bondsWithin.2
         ⟨C.centre_mem_bondCells_left hi b, C.centre_mem_bondCells_right hi b⟩)
     · rwa [zero_add, Scales.complexAverages_of_le _ hi] at h
-    · obtain ⟨h₁, h₂⟩ := F.form_le X hX hXY d (bondsIn_mono hcells hd)
+    · obtain ⟨h₁, h₂⟩ := F.form_le hX hXY (bondsIn_mono hcells hd)
       refine ⟨(G.lieCSubmodule hG).smul_mem _ h₁, ?_⟩
       rw [norm_smul, Complex.norm_real, Real.norm_of_nonneg (hw _).1]
       have h₃ : C.spacing i = C.spacing i / C.spacing n * C.spacing n :=
@@ -476,8 +537,9 @@ theorem exists_secondExponent (hG : G.LieInput) (L : ℕ) :
     have hbn := notMem_bondsWithin_chainReducedRegion_self hbD
     have hcut := F.pairCutData_eq hY₃ hbD hbO hbY (.inl rfl)
     have hinner := F.complexAverage_expMul_innerForm le_rfl hbn
-    obtain ⟨hQ₁, hQ₂⟩ := F.close X hX hXY b.2 (mem_pointsIn.2 hbX'.1)
-    obtain ⟨hR₁, hR₂⟩ := F.close X hX hXY (b.2 + unit _ b.1) (mem_pointsIn.2 hbX'.2)
+    obtain ⟨hQ₁, hQ₂⟩ := (F.isFirstConfigInBox X hX hXY).close b.2 (mem_pointsIn.2 hbX'.1)
+    obtain ⟨hR₁, hR₂⟩ :=
+      (F.isFirstConfigInBox X hX hXY).close (b.2 + unit _ b.1) (mem_pointsIn.2 hbX'.2)
     suffices h : (ℓ.pairCutData P 𝒳 V₀ U).transform
         (fun x ↦ (ℓ.secondTransform P 𝒳 u₀ k₃ v x)⁻¹) i b.1 b.2 * (C.complexAverage i hi
           (expMul (C.spacing 0 : ℂ) (innerForm θ v 𝔞) W) b.1 b.2)⁻¹ ∈ G.complexified ⊔ G.carrier ∧
@@ -510,7 +572,7 @@ theorem exists_secondExponent (hG : G.LieInput) (L : ℕ) :
       rw [div_self (C.spacing_pos i).ne', mul_one] at hM₂
       have hW := Scales.complexAverage_eq_of_gauge_eq (hn := hi) (b := b) (W := W) (v := v)
         (F := moveC 1 (((C.spacing 0 : ℝ) : ℂ) • fun μ x ↦ ((1 : ℝ) : ℂ) • 𝔞 μ x)) fun d hd ↦ by
-          rw [F.gauge_eq X hX hXY d (bondsIn_mono hcells hd)]
+          rw [F.gauge_eq hX hXY d (bondsIn_mono hcells hd)]
           simp
       set M := C.complexAverage i hi (moveC 1 (((C.spacing 0 : ℝ) : ℂ) •
         fun μ x ↦ ((1 : ℝ) : ℂ) • 𝔞 μ x)) b.1 b.2

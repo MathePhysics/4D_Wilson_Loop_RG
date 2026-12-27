@@ -285,11 +285,11 @@ theorem IsSecondFrame.mul_norm_innerForm_le {𝔟 : BoundaryParams C G}
     (μ : Fin 4) (x : Site C.size) : C.spacing n * ‖innerForm θ v 𝔞 μ x‖ ≤ t := by
   rcases mem_bondsIn_or_innerForm_eq_zero (Y := Y) h𝒳 hL 𝔟.eMc_add_two_le F.isHoleCutoff v (μ, x)
     with ⟨X, hX, hXY, hb⟩ | h
-  · refine le_trans ?_ (F.form_le X hX hXY (μ, x) hb).2
+  · refine le_trans ?_ (F.form_le hX hXY hb).2
     refine mul_le_mul_of_nonneg_left ?_ (C.spacing_pos n).le
     rw [innerForm, norm_neg, norm_smul, Complex.norm_real,
       Real.norm_of_nonneg (F.isHoleCutoff.mem_Icc x).1,
-      G.opNorm_Ad (inv_mem (F.gauge_mem X hX hXY x (mem_bondsIn.1 hb).1))]
+      G.opNorm_Ad (inv_mem (F.gauge_mem hX hXY (mem_bondsIn.1 hb).1))]
     exact mul_le_of_le_one_left (norm_nonneg _) (F.isHoleCutoff.mem_Icc x).2
   · rwa [h 𝔞 h𝔞, norm_zero, mul_zero]
 

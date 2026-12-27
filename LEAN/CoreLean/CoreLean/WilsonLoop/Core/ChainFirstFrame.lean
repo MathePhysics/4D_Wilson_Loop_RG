@@ -131,7 +131,19 @@ structure IsFirstFrame (K τ₀ s : ℝ) (B : FlowBase N C.toScales)
     K * (s + γ) ≤ 1 → ∃ w ∈ G.complexified, ‖(w : Mat) - 1‖ ≤ K * (s + γ) ∧
       k x = w * ℓ.glueTransform 𝒳 (fun X y ↦ (h₀ X y : GLN)) (bc (𝔖₃).D'.toDomSeq x)
 
-variable {h𝒳 hL 𝔫 ν Y Y₂ Z} {R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)} {s : ℝ}
+variable {h𝒳 hL 𝔫 ν Y Y₂ Z}
+
+omit [CompactSpace G.carrier] [NeZero N] in
+/-- The frame of the first configuration in a smaller set of cubes. -/
+theorem IsFirstFrame.mono_domain {Y₂' : Finset (C.pi n ℓ.ord_le).Idx} {K τ₀ s : ℝ}
+    {B : FlowBase N C.toScales}
+    {h₀ : Finset (C.pi n ℓ.ord_le).Idx → GaugeTransform G.carrier (C.cellNum n)}
+    {y : Form1 N C.size} {k : Site C.size → GLN}
+    (h : h𝒳.IsFirstFrame hL 𝔫 ν Y Y₂ Z K τ₀ s B h₀ y k) (hY : Y₂' ⊆ Y₂) :
+    h𝒳.IsFirstFrame hL 𝔫 ν Y Y₂' Z K τ₀ s B h₀ y k :=
+  { h with gauge_eq := fun x hx ↦ h.gauge_eq x (CubeGrid.unionSites_mono hY hx) }
+
+variable {R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)} {s : ℝ}
   {z : Finset (C.pi n ℓ.ord_le).Idx → BoxPairCentre C n G} {Zr : MinimiserCentre G C.toScales}
 
 /-- **The frame of the first configuration** (Core, the proof of `prop:second-configuration`, the
