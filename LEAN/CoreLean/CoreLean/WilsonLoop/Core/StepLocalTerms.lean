@@ -144,20 +144,29 @@ structure IsStepGaugeFixingTerms {r : ℝ} (hr : G.IsLogRadius r) (D : DomainSeq
 omit [NeZero N] in
 /-- **The terms of the cubes from the field of the fluctuation with parameters** (Balaban Core, the
 proof of `lem:remainder-local`, "The action as a sum over the cubes" and "The parameters"): for a
-field `H` and a move `b` with the properties of `IsStepParamField` and a field `𝓗` of the moves at
-`U_{n+1}`, under `thm:minimiser`(i′) for the old sequence, the actions of the cubes `Δ` of `π_n`
-(`DirectAction.phiBox` with the weights `CubeGrid.cubeWeight`) at the field `H(s', b(A))`, with
-the parameters `s'` of the centre set to `1` (`LocalisationField.cubeTerm`), and with the centres
-`Y_c(Δ)` the cubes which touch `Δ`, are terms of the cubes of the step.  The family is localised
-by `LocalisationField.isLocalisedFamily_cubeTerm`, the actions of the cubes read the field on the
-touching cubes (`CubeGrid.readsCubes_phiBox_cubeWeight`), and at `s = 1` the field `H(1, ·)` and
-`𝓗` give the same action of each cube (`IsStepMoveField.phiBox_eq`). -/
+field `H` with the properties of `IsStepParamField` on the ball `‖B'‖_∞ < ε`, at a step whose field
+`V^{(n)}` is a setting of the coordinates for the mean rule, a radius `r_*` of the fluctuations at
+most the radius of the move (`coordMoveRadius`) with `2(1 + 2L³C_ul) r_* ≤ ε, a₈`, and a field `𝓗`
+of the moves at `U_{n+1}`, under `thm:minimiser`(i′) for the old sequence, the actions of the cubes
+`Δ` of `π_n` (`DirectAction.phiBox` with the weights `CubeGrid.cubeWeight`) at the field
+`H(s', B'(A))` of the move `B'(A)` of the fluctuation (`stepMoveC`), with the parameters `s'` of the
+centre set to `1` (`LocalisationField.cubeTerm`), and with the centres `Y_c(Δ)` the cubes which
+touch `Δ`, are terms of the cubes of the step.  The family is localised by
+`LocalisationField.isLocalisedFamily_cubeTerm`, the move being holomorphic and mapping the polydisc
+into the ball of the field (`IsStepCoordinateSetting.analyticOnNhd_stepMoveC`,
+`IsStepCoordinateSetting.norm_stepMoveC_lt`); the actions of the cubes read the field on the
+touching cubes (`CubeGrid.readsCubes_phiBox_cubeWeight`), the field at the move reads the
+fluctuation on the bonds of `Y` (`IsStepParamField.toFun_stepMoveC_congr`); and at `s = 1` and real
+`A`, where the move is `stepMove` (`IsStepCoordinateSetting.stepMoveC_toLieC`), the field `H(1, ·)`
+and `𝓗` give the same action of each cube (`IsStepMoveField.phiBox_eq`). -/
 theorem IsStepParamField.isStepCubeTerms {r : ℝ} {hr : G.IsLogRadius r} {D : DomainSeq S e he R}
-    {hG : G.LieInput} {a₀v a₁v B₃ a₈ rstar κ₁ C B₆ δ : ℝ} {n : ℕ} {hn : n + 1 ≤ S.k}
+    {hG : G.LieInput} {a₀v a₁v B₃ a₈ ε rstar κ₁ C B₆ δ : ℝ} {n : ℕ} {hn : n + 1 ≤ S.k}
     {V : Data G S} {H : LocalisationField G S.size (S.cellNum n) (S.grid (e + n) (by omega)).Idx}
-    {b : ((D.stepCoordinateSets n hn).starBonds → G.lieCSubmodule hG) → Form1 N (S.cellNum n)}
     {𝓗 : (Fin 4 × Site (S.cellNum n) → G.lieCSubmodule hG) → Form1 N S.size}
-    (hHb : D.IsStepParamField hr hG a₀v a₁v hn V a₈ rstar κ₁ C H b)
+    (hH : D.IsStepParamField hr hG a₀v a₁v hn V ε κ₁ C H)
+    (hcs : D.IsStepCoordinateSetting hr hG (TransportRule.mean S hr hG) a₀v a₁v n hn V)
+    (hρ : rstar ≤ coordMoveRadius r S.L) (hε : coordMoveConst r S.L * rstar ≤ ε)
+    (ha₈ : coordMoveConst r S.L * rstar ≤ a₈)
     (h𝓗 : D.IsStepMoveField hr hG a₀v a₁v n (by omega) V
       (stepBackgroundField hr D univ hG (TransportRule.mean S hr hG) a₀v a₁v V) a₈ B₆ δ 𝓗)
     (hold : MinimalOrbit hr (D.truncate n) univ hG a₀v a₁v B₃) (ha₁ : 0 ≤ a₁v) :
@@ -165,32 +174,36 @@ theorem IsStepParamField.isStepCubeTerms {r : ℝ} {hr : G.IsLogRadius r} {D : D
       (S.grid (e + n) (by omega)).cubeWeight (fun c ↦ Cubes.enlarge {c})
       (H.cubeTerm (fun c ↦ Cubes.enlarge {c})
         (fun c ↦ DirectAction.phiBox ((S.grid (e + n) (by omega)).cubeWeight c)
-          (D.stepBackground hr hG (TransportRule.mean S hr hG) a₀v a₁v V) (S.spacing 0)) b) where
+          (D.stepBackground hr hG (TransportRule.mean S hr hG) a₀v a₁v V) (S.spacing 0))
+        (D.stepMoveC hr hG (TransportRule.mean S hr hG) a₀v a₁v n hn V)) where
   sum_weight := CubeGrid.sum_cubeWeight
   isConn := CubeGrid.isConn_enlarge_singleton
   card_le c := (CubeGrid.card_enlarge_singleton_le c).trans (by norm_num)
   card_subset_le Y :=
     (CubeGrid.card_filter_enlarge_subset_le Y).trans (Nat.le_mul_of_pos_left _ (by norm_num))
-  isLocalisedFamily := LocalisationField.isLocalisedFamily_cubeTerm hHb.isLocal
+  isLocalisedFamily := LocalisationField.isLocalisedFamily_cubeTerm hH.isLocal
     (fun c ↦ CubeGrid.readsCubes_phiBox_cubeWeight c _ _) (lt_add_one _)
     (fun _ ↦ (DirectAction.differentiable_phiBox _ _ _).differentiableOn)
-    hHb.analyticOnNhd_move hHb.norm_move_lt hHb.paramRadius_eq.ge
+    (hcs.analyticOnNhd_stepMoveC.mono (Metric.ball_subset_ball hρ))
+    (fun _ hA ↦ (hcs.norm_stepMoveC_lt hρ hε hA).trans_le hH.le_fieldRadius)
+    hH.paramRadius_eq.ge
   norm_le k A hA s hs := by
-    rw [← hHb.paramRadius_eq] at hs
+    rw [← hH.paramRadius_eq] at hs
     have hs' := mem_ball_zero_iff.1 (ParamExp.piecewise_mem_ball (N := Cubes.enlarge {k})
       (ParamExp.one_mem_ball H.one_lt_paramRadius) hs)
     rw [LocalisationField.cubeTerm_apply]
-    simpa using hHb.norm_phiBox_le {k} _
+    simpa using hH.norm_phiBox_stepMoveC_le hcs hρ hε {k}
       (fun x ↦ ⟨CubeGrid.cubeWeight_nonneg _ _, CubeGrid.cubeWeight_le_one _ _⟩)
-      (fun _ hx ↦ CubeGrid.cubeWeight_eq_zero_of_notMem_unionSites hx) _ hs' A hA
+      (fun _ hx ↦ CubeGrid.cubeWeight_eq_zero_of_notMem_unionSites hx) hs' hA
   apply_congr k Y hY A hA A' hA' hAA' s hs :=
-    LocalisationField.cubeTerm_congr (D := fun c ↦ Cubes.enlarge {c}) hY hs fun s' hs' hvan ↦
-      hHb.toFun_congr Y s' hs' hvan A hA A' hA' hAA'
-  move_mem_ball := hHb.move_mem_ball
+    LocalisationField.cubeTerm_congr (D := fun c ↦ Cubes.enlarge {c}) hY hs fun _ hs' hvan ↦
+      hH.toFun_stepMoveC_congr hcs hρ hε Y hs' hvan hA hA' hAA'
+  move_mem_ball _ hA := hcs.toLieC_stepMove_mem_ball hρ ha₈ hA
   apply_one A hA k := by
-    obtain ⟨a, B₆', δ', hH1, hmem⟩ := hHb.exists_isStepMoveField
-    rw [LocalisationField.cubeTerm_one, hHb.move_apply A hA]
-    exact h𝓗.phiBox_eq hH1 hold ha₁ (hHb.move_mem_ball A hA) (hmem A hA) _
+    obtain ⟨B₆', δ', hH1⟩ := hH.exists_isStepMoveField
+    rw [LocalisationField.cubeTerm_one, hcs.stepMoveC_toLieC (hA.le.trans hρ)]
+    exact h𝓗.phiBox_eq hH1 hold ha₁ (hcs.toLieC_stepMove_mem_ball hρ ha₈ hA)
+      (hcs.toLieC_stepMove_mem_ball hρ hε hA) _
 
 end Terms
 
@@ -215,8 +228,9 @@ of `DomainSeq.IsStepCubeTerms` and the bound `C' M⁴`:
   `f_□(A; 1) = Φ_□(𝓗(B'(A)))` (`DirectAction.phiBox`).
 
 **The witness.**  The terms are those of `DomainSeq.IsStepParamField.isStepCubeTerms`, for the
-field with parameters `H` and the move `b` of `DomainSeq.exists_stepParamField`:
-`f_Δ(A; s) = Φ_Δ(H(s', b(A)))`, with `s'` equal to `1` on the centre `Y_c(Δ)` and to `s` off it
+field with parameters `H` of `DomainSeq.exists_stepParamField` and the move `B'(A)` of the
+fluctuation (`DomainSeq.stepMoveC`), which is defined, not a datum:
+`f_Δ(A; s) = Φ_Δ(H(s', B'(A)))`, with `s'` equal to `1` on the centre `Y_c(Δ)` and to `s` off it
 (`LocalisationField.cubeTerm`), the cubes `Δ` of `π_n` with their indicators as weights
 (`CubeGrid.cubeWeight`), and the centres `Y_c(Δ)` the cubes which touch `Δ` (`Cubes.enlarge`).
 The Core centres its terms, `Φ_□(𝓗_n(s; 𝔟(A))|_□) - Φ_□(𝓗_n(s; 0)|_□)`, for the uniform bound
@@ -251,13 +265,42 @@ theorem exists_stepCubeTerms [ConnectedSpace G.carrier] (hG : G.LieInput) {L : �
           D.IsStepCubeTerms hr hG a₀v a₁v n hn V a₈ 𝓗 (ρ * Real.exp (-(128 * κ₁))) κ₁
             (C' * ((L ^ e : ℕ) : ℝ) ^ 4) ζ Yc f := by
   obtain ⟨Mstar, hP⟩ := exists_stepParamField hG hL
-  refine ⟨Mstar, fun {r} hr a₀v a₁v B₃ ha₁ a₈ ha₈ ↦ ?_⟩
-  obtain ⟨ρ, hρ, C', hC', hP⟩ := hP hr a₀v a₁v B₃ ha₁ a₈ ha₈
+  refine ⟨fun κ ↦ max (Mstar κ) L, fun {r} hr a₀v a₁v B₃ ha₁ a₈ ha₈ ↦ ?_⟩
+  obtain ⟨c, hc, C', hC', hP⟩ := hP hr a₀v a₁v B₃ ha₁
+  obtain ⟨β, hβ, hcs⟩ := exists_isStepCoordinateSetting G r L
+  have hK := coordMoveConst_pos hr.pos (show 0 < L by omega)
+  set ρ := min (coordMoveRadius r L) (min (c / coordMoveConst r L) (a₈ / coordMoveConst r L))
+  have hρ : 0 < ρ :=
+    lt_min (coordMoveRadius_pos hr.pos (by omega)) (lt_min (div_pos hc hK) (div_pos ha₈ hK))
   refine ⟨ρ, hρ, C', hC', fun κ₁ hκ e he ↦ ?_⟩
-  obtain ⟨ε₀, hε₀, hP⟩ := hP κ₁ hκ e he
-  refine ⟨ε₀, hε₀, fun {S} hSL {he'} {R} _ {D} {n} hn {V} {ε₁} hset hold hε {B₆} {δ} {𝓗} h𝓗 ↦ ?_⟩
-  obtain ⟨H, b, hHb⟩ := hP hSL hn hset hold hε h𝓗
-  exact ⟨_, inferInstance, _, _, _, hHb.isStepCubeTerms h𝓗 hold ha₁.le⟩
+  obtain ⟨ε₀, hε₀, hP⟩ := hP κ₁ hκ e ((le_max_left _ _).trans he)
+  have hB : 0 < max B₃ 0 + 1 := by positivity
+  refine ⟨min ε₀ (min a₁v (β / (max B₃ 0 + 1))), lt_min hε₀ (lt_min ha₁ (div_pos hβ hB)),
+    fun {S} hSL {he'} {R} _ {D} {n} hn {V} {ε₁} hset hold hε {B₆} {δ} {𝓗} h𝓗 ↦ ?_⟩
+  subst hSL
+  obtain ⟨H, hH⟩ := hP rfl hn (hset.mono_blockSize (le_max_left _ _)) hold
+    (hε.trans (min_le_left _ _))
+  have hεβ : ε₁ * (max B₃ 0 + 1) ≤ β :=
+    (le_div_iff₀ hB).1 (hε.trans ((min_le_right _ _).trans (min_le_right _ _)))
+  have hcs := hcs hr hG rfl hn hset (le_max_right _ _)
+    (hε.trans ((min_le_right _ _).trans (min_le_left _ _)))
+    (by nlinarith [hset.nonneg]) (TransportRule.mean S hr hG)
+  have hexp : Real.exp (-(128 * κ₁)) ≤ 1 := Real.exp_le_one_iff.2 (by linarith)
+  have hρK (a : ℝ) (ha : ρ ≤ a / coordMoveConst r S.L) :
+      coordMoveConst r S.L * (ρ * Real.exp (-(128 * κ₁))) ≤ a := by
+    rw [le_div_iff₀' hK] at ha
+    exact (mul_le_mul_of_nonneg_left (mul_le_of_le_one_right hρ.le hexp) hK.le).trans ha
+  refine ⟨_, inferInstance, _, _, _, hH.isStepCubeTerms hcs
+    ((mul_le_of_le_one_right hρ.le hexp).trans (min_le_left _ _)) ?_
+    (hρK a₈ ((min_le_right _ _).trans (min_le_right _ _))) h𝓗 hold ha₁.le⟩
+  -- `2(1 + 2L³C_ul) ρ e^{-128κ₁} ≤ c e^{-128κ₁} ≤ c e^{-112κ₁}`
+  have hρc : coordMoveConst r S.L * ρ ≤ c := by
+    have h : ρ ≤ c / coordMoveConst r S.L := (min_le_right _ _).trans (min_le_left _ _)
+    rwa [le_div_iff₀' hK] at h
+  calc coordMoveConst r S.L * (ρ * Real.exp (-(128 * κ₁)))
+      = coordMoveConst r S.L * ρ * Real.exp (-(128 * κ₁)) := by ring
+    _ ≤ c * Real.exp (-(112 * κ₁)) :=
+      mul_le_mul hρc (Real.exp_le_exp.2 (by linarith)) (Real.exp_pos _).le hc.le
 
 end DomainSeq
 
