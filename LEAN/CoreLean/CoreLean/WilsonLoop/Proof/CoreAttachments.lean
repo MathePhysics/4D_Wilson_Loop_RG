@@ -208,6 +208,9 @@ theorem coreAttachments : True := by
   have _ := @HistoryTests.exists_mul_sq_le_regionAction_add_gaugeFixingFunction
   have _ := @DomainSeq.exists_d1_le_of_mem_deviationNbhd
   have _ := @exists_pos_deviationActionConstants
+  -- the action along the stages of the operation `𝐑` (`lem:stage-action`), at the data of the
+  -- stages: the input of `lem:stage-test-action` and `prop:operation-failures`
+  have _ := @Label.IsSmallOld.action_le_of_stageData
   -- the factor `e^{-a_Z}` of a component (`def:component-factor`), which the backgrounds of the
   -- later labels do not undercut (`lem:component-factor-monotone`(i)) and which a step does not
   -- increase (`lem:component-factor-monotone`(ii))
