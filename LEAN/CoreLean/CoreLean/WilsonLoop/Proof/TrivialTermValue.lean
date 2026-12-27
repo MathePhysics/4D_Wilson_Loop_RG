@@ -1,7 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.RIntegratedTop
-public import CoreLean.WilsonLoop.Core.TrivialStepContinuity
+public import CoreLean.WilsonLoop.Core.TrivialStepTermContinuity
 public import CoreLean.WilsonLoop.Proof.NumeratorIntegral
 
 /-!

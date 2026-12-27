@@ -22,7 +22,7 @@ trivial field `χ_n(Ω_n) = 1` (`HistoryTests.MinimiserSetting.eventually_labelT
 `Φ` is the integrand there.  This rests on the continuity of the plaquette tests at the trivial
 field (`HistoryTests.MinimiserSetting.tendsto_test_nhds_one`, proved by `continuousAt_cubeTest`), so
 that the positivity is proved with no `sorry` beyond the hypotheses of `thm:minimiser`.  The
-continuity of the new term is in `Core/TrivialStepContinuity.lean`.
+continuity of the new term is in `Core/TrivialStepTermContinuity.lean`.
 
 ## Main statements
 
@@ -31,7 +31,8 @@ continuity of the new term is in `Core/TrivialStepContinuity.lean`.
 * `HistoryTests.StepIdentitySetting.stepNewField_eq_iff_of_univ`: at `Ω_{n+1} = 𝕋` the field `W`
   is the block field.
 * `DensityTerm.ComponentForm.fibreReducedIntegrand_of_Z_eq_empty`: without large fields, the
-  function `Φ` of a fibre is the reduced integrand in the block coordinate.
+  function `Φ` of a fibre is the reduced integrand in the block coordinate;
+  `DensityTerm.ComponentForm.fibreReducedIntegrand_eq_div`: the integrand divided by `χ_n(Ω_n)`.
 * `CoreTerm.integrand_newStepTerm_univ_pos`: the new term of `(𝕋, ∅, 𝕋)` is positive at a field
   over the trivial block field.
 * `CoreTerm.Z_newStepTerm_univ`, `CoreTerm.nonempty_componentForm_newStepTerm_univ`: the new term of
@@ -115,6 +116,17 @@ theorem fibreReducedIntegrand_of_Z_eq_empty (h : t.label.Z n = ∅) (φ : f.Fiel
   have hφ : (f.split ((t.blockEquiv h ⟨f⟩).symm V)).2 = φ := Subsingleton.elim _ _
   have := fibreReducedIntegrand_toBlock (f := f) (c := c) ((t.blockEquiv h ⟨f⟩).symm V)
   rwa [hφ, DensityTerm.toBlock_blockEquiv_symm] at this
+
+/-- **Without large fields `Φ` of a fibre is the integrand divided by `χ_n(Ω_n)`** (Core, the proof
+of `lem:step-term`, "The integrand as a function of `V_n`"): `Φ` is the reduced integrand in the
+block coordinate (`fibreReducedIntegrand_of_Z_eq_empty`), the integrand divided by the test
+function, with the convention `F/0 = 0` (`CoreTerm.reducedIntegrand`). -/
+theorem fibreReducedIntegrand_eq_div (h : t.label.Z n = ∅) (φ : f.Fields)
+    (V : GField G (C.cellNum n)) :
+    f.fibreReducedIntegrand c φ V =
+      t.integrand ((t.blockEquiv h ⟨f⟩).symm V) / (c.historyTests.labelTest t.label V : ℂ) := by
+  rw [fibreReducedIntegrand_of_Z_eq_empty f c h, Function.comp_apply, CoreTerm.reducedIntegrand,
+    CoreTerm.testFunction, DensityTerm.toBlock_blockEquiv_symm]
 
 end DensityTerm.ComponentForm
 

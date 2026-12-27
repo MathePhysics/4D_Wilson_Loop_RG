@@ -234,6 +234,28 @@ theorem existsUnique_stepTermIndex_newΛ_eq_univ (h : ℓ.NoLargeFields) :
     ∃! q : ℓ.StepTermIndex hk, q.newΛ = univ :=
   ⟨univStepTermIndex h, rfl, fun _ hq ↦ (newΛ_eq_univ_iff h).1 hq⟩
 
+/-! ### The volume without outer bonds -/
+
+/-- **Without outer bonds the inner variable is the whole fluctuation** (Core, the proof of
+`lem:step-term`, "The change of variables"): when `𝖡^out` is empty, `A^in ↦ A^in + A'^out` preserves
+the volume and is onto (`measurePreserving_innerOuterEquiv`, the volume on the outer variable being
+the Dirac mass at its only point), so that `∫ g(A^in + A'^out) dA^in = ∫ g(A) dA` for every `g`. -/
+theorem StepChoice.integral_innerOuterFluct_of_isEmpty
+    {G : GaugeGroup N} {hG : G.LieInput} (σ : ℓ.StepChoice hk) {Λ : Finset (C.r (n + 1) hk).Idx}
+    [IsEmpty (σ.outerBonds Λ)] {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (g : (ℓ.stepUnitBonds σ → LieSpace hG) → E) (Aout : σ.outerBonds Λ → LieSpace hG) :
+    ∫ Ain, g (σ.innerOuterFluct hG Λ Ain Aout) = ∫ A, g A := by
+  have hd : (volume : Measure (σ.outerBonds Λ → LieSpace hG)) = Measure.dirac Aout := by
+    rw [volume_pi, Measure.pi_of_empty (x := Aout)]
+  have hemb : MeasurableEmbedding (Prod.mk Aout : (σ.innerBonds Λ → LieSpace hG) → _) :=
+    MeasurableEmbedding.prodMk_left Aout MeasurableEmbedding.id
+  have hmk : MeasurePreserving (Prod.mk Aout : (σ.innerBonds Λ → LieSpace hG) → _) volume
+      volume := ⟨hemb.measurable, by rw [Measure.volume_eq_prod, hd, Measure.dirac_prod]⟩
+  have he := σ.measurePreserving_innerOuterEquiv (hG := hG) (Λ := Λ)
+  rw [← (he.comp hmk).integral_comp
+    ((σ.innerOuterEquiv hG Λ).toHomeomorph.measurableEmbedding.comp hemb)]
+  simp only [Function.comp_apply, Label.StepChoice.innerOuterEquiv_apply]
+
 end Label
 
 /-! ### The part with the trivial label at the order `0` -/
@@ -453,27 +475,6 @@ theorem mem_outerPreDomain_univ (hΩ : σ.region.1 = univ) (hR : σ.R = ∅)
   change S.g * ‖val (0 : LieSpace S.P.hG)‖ < 1 / 64
   rw [map_zero, norm_zero, mul_zero]
   norm_num
-
-omit [CompactSpace G.carrier] in
-/-- **Without outer bonds the inner variable is the whole fluctuation** (Core, the proof of
-`lem:step-term`, "The change of variables"): when `𝖡^out` is empty, `A^in ↦ A^in + A'^out` preserves
-the volume and is onto (`measurePreserving_innerOuterEquiv`, the volume on the outer variable being
-the Dirac mass at its only point), so that `∫ g(A^in + A'^out) dA^in = ∫ g(A) dA` for every `g`. -/
-theorem _root_.CoreLean.WilsonLoop.Label.StepChoice.integral_innerOuterFluct_of_isEmpty
-    {hG : G.LieInput} (σ : ℓ.StepChoice hk) {Λ : Finset (C.r (n + 1) hk).Idx}
-    [IsEmpty (σ.outerBonds Λ)] {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    (g : (ℓ.stepUnitBonds σ → LieSpace hG) → E) (Aout : σ.outerBonds Λ → LieSpace hG) :
-    ∫ Ain, g (σ.innerOuterFluct hG Λ Ain Aout) = ∫ A, g A := by
-  have hd : (volume : Measure (σ.outerBonds Λ → LieSpace hG)) = Measure.dirac Aout := by
-    rw [volume_pi, Measure.pi_of_empty (x := Aout)]
-  have hemb : MeasurableEmbedding (Prod.mk Aout : (σ.innerBonds Λ → LieSpace hG) → _) :=
-    MeasurableEmbedding.prodMk_left Aout MeasurableEmbedding.id
-  have hmk : MeasurePreserving (Prod.mk Aout : (σ.innerBonds Λ → LieSpace hG) → _) volume
-      volume := ⟨hemb.measurable, by rw [Measure.volume_eq_prod, hd, Measure.dirac_prod]⟩
-  have he := σ.measurePreserving_innerOuterEquiv (hG := hG) (Λ := Λ)
-  rw [← (he.comp hmk).integral_comp
-    ((σ.innerOuterEquiv hG Λ).toHomeomorph.measurableEmbedding.comp hemb)]
-  simp only [Function.comp_apply, Label.StepChoice.innerOuterEquiv_apply]
 
 /-- **Without outer bonds the integral over the inner variable is over the whole fluctuation**
 (Core, `def:step-operation`, the proof of `lem:step-term`): when `𝖡^out` is empty,
