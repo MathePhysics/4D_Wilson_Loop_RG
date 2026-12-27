@@ -19,8 +19,8 @@ the averages of the transform of `U^r_0` by `u_0`.
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.Label.exists_boxPairReference_eq_averages`: the values of `V_0[U]` on all the
-  bonds on which it is formed.
+* `CoreLean.WilsonLoop.Label.exists_boxPairReference_eq_averages_of_mem_bondsMeeting`: the values of
+  `V_0[U]` on all the bonds on which it is formed.
 * `CoreLean.WilsonLoop.Label.IsSmallOld.exists_boxPairReference_eq_averages`: those on `𝐁_0` and
   `T^r_0`.  The right-hand side is the form in which the test `χ'` reads the
   reference data (`Label.IsSmallOld.boxFluctuationTest_boxReferenceData_gauge`).
@@ -60,7 +60,7 @@ of `T^{(n)}` with an end in `Λ_X`, the map `V_0[U]` is the averages of the tran
 `u_0`.  The hypothesis `hG` says that the gauge transformation of the gauged move of `1` by `𝔸_0`
 has values in `G`; for a small `𝔸_0` with values in `𝔤` it follows from
 `lem:admissible-explicit`. -/
-theorem exists_boxPairReference_eq_averages {z : BoxPairCentre C n G} {B₃ : ℝ}
+theorem exists_boxPairReference_eq_averages_of_mem_bondsMeeting {z : BoxPairCentre C n G} {B₃ : ℝ}
     (H : ℓ.IsBoxPairCentreAt P X 𝔫 R s z B₃)
     (hG : ∀ x ∈ ℓ.treatedBox P.toOperationParams X,
       (𝔫.cubeTest.freeSeq n ℓ.ord_le (ℓ.treatedBox P.toOperationParams X)).moveGauge
@@ -99,6 +99,10 @@ theorem exists_boxPairReference_eq_averages {z : BoxPairCentre C n G} {B₃ : �
     fieldAverage_gauge, GField.gauge, hU]
   rfl
 
+@[deprecated (since := "2026-12-27")]
+alias exists_boxPairReference_eq_averages :=
+  exists_boxPairReference_eq_averages_of_mem_bondsMeeting
+
 /-- The bonds of `𝐁_0` and of the tree `T^r_0` have an end in `Λ_X`. -/
 theorem IsSmallOld.mem_bondsMeeting_treatedBox_of_mem (hX : ℓ.IsSmallOld P.toOperationParams X)
     (hL : 28 ≤ C.L) {i : ℕ} {hi : i ≤ C.k} {b : Fin 4 × Site (C.cellNum i)}
@@ -115,8 +119,8 @@ theorem IsSmallOld.mem_bondsWithin_treatedBox_of_mem (hX : ℓ.IsSmallOld P.toOp
   Scales.mem_bondsWithin.2 ⟨hX.centre_mem_treatedBox_of_mem hL hb hin (Sym2.mem_mk_left _ _),
     hX.centre_mem_treatedBox_of_mem hL hb hin (Sym2.mem_mk_right _ _)⟩
 
-/-- `exists_boxPairReference_eq_averages` on the bonds of `𝐁_0` and of the tree `T^r_0`, where
-`def:box-fluctuation` reads the reference field. -/
+/-- `exists_boxPairReference_eq_averages_of_mem_bondsMeeting` on the bonds of `𝐁_0` and of the tree
+`T^r_0`, where `def:box-fluctuation` reads the reference field. -/
 theorem IsSmallOld.exists_boxPairReference_eq_averages (hX : ℓ.IsSmallOld P.toOperationParams X)
     (hL : 28 ≤ C.L) {z : BoxPairCentre C n G} {B₃ : ℝ}
     (H : ℓ.IsBoxPairCentreAt P X 𝔫 R s z B₃)
@@ -136,7 +140,7 @@ theorem IsSmallOld.exists_boxPairReference_eq_averages (hX : ℓ.IsSmallOld P.to
           (Data.averages 𝔫.cubeTest.hr
             (((ℓ.boxMinimiserAt P X 𝔫 R s z.outer).extend 1).gauge u) i b.1 b.2 :
               (Matrix (Fin N) (Fin N) ℂ)ˣ) := by
-  obtain ⟨u, hu₁, hu₂, hu₃⟩ := Label.exists_boxPairReference_eq_averages H hG
+  obtain ⟨u, hu₁, hu₂, hu₃⟩ := exists_boxPairReference_eq_averages_of_mem_bondsMeeting H hG
   exact ⟨u, hu₁, hu₂, fun i hi b hb ↦ hu₃ i hi b (hX.le_and_mem_bondsWithin_of_mem hL hb).1
     (hX.mem_bondsMeeting_treatedBox_of_mem hL hb) (hX.mem_bondsWithin_treatedBox_of_mem hL hb)⟩
 

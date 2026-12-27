@@ -152,7 +152,7 @@ theorem IsInGaugeOfBoxes.exists_reference_eq
       (W₀ n b.1 b.2 : GLN) = ℓ.boxPairReferenceAt P X 𝔫 (R X) s (z X) Vt.toConfig n b.1 b.2 := by
   have hW (X) (hX : X ∈ ρ.treated) : ∃ W : GField G (C.cellNum n), ∀ b ∈ ℓ.treatedBoxBonds P X,
       (W b.1 b.2 : GLN) = ℓ.boxPairReferenceAt P X 𝔫 (R X) s (z X) Vt.toConfig n b.1 b.2 := by
-    obtain ⟨u, -, -, hu⟩ := Label.exists_boxPairReference_eq_averages
+    obtain ⟨u, -, -, hu⟩ := Label.exists_boxPairReference_eq_averages_of_mem_bondsMeeting
       (H.isBoxAt X hX).isBoxPairCentreAt fun x _ ↦ (H.isBoxAt X hX).isMoveGaugeReal x
     refine ⟨Data.averages 𝔫.cubeTest.hr
       (((ℓ.boxMinimiserAt P X 𝔫 (R X) s (z X).outer).extend 1).gauge u) n, fun b hb ↦ ?_⟩

@@ -23,8 +23,9 @@ bound of `𝔸_0` (`TransportRule.HasCloseTransports.norm_gauge_centre_sub_one_l
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.exists_norm_boxPairReference_sub_one_le`: the averages of `e^{ia₀𝔸_0}` below
-  the scale `n` are near `1` on all the bonds in `Z''_n`, and not only on those of `𝐁_0`.
+* `CoreLean.WilsonLoop.Label.IsSmallOld.BoxPairProperty.exists_norm_reference_sub_one_le`: the
+  averages of `e^{ia₀𝔸_0}` below the scale `n` are near `1` on all the bonds in `Z''_n`, and not
+  only on those of `𝐁_0`.
 * `CoreLean.WilsonLoop.Label.IsSmallOld.exists_boxPairReference_eq_averages_near`: `u₀` is near `1`
   at the points of `T^{(i)}` in `Z''_n`, `i ≤ n`.
 * `CoreLean.WilsonLoop.Label.IsSmallOld.exists_isRegularData_boxHalfData_of_boxFactor_ne_zero`: the
@@ -55,13 +56,14 @@ local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 
 open Label
 
+variable (G) in
 /-- **The averages of `e^{ia₀𝔸_0}` are near `1`** (Core, `prop:box-pair`(iv), on more bonds): there
 are `c > 0` and `C' ≥ 1`, depending on `G` and `L`, such that where the box at a pair has the bounds
 of `prop:box-pair` with `ϑ ≤ c`, the reference field `V_0[𝐔]` is within `C' ϑ a_i/a_n` of `1` on
 every bond of `T^{(i)}`, `i < n`, with its blocks within `a_n` of `Z''_n`.  The bonds of `𝐁_0` are
 among them, for which this is `BoxPairProperty.norm_reference_sub_one_le_of_lt`. -/
-theorem exists_norm_boxPairReference_sub_one_le (G : GaugeGroup N) [CompactSpace G.carrier]
-    (hG : G.LieInput) (L : ℕ) :
+theorem Label.IsSmallOld.BoxPairProperty.exists_norm_reference_sub_one_le (hG : G.LieInput)
+    (L : ℕ) :
     ∃ c C' : ℝ, 0 < c ∧ 1 ≤ C' ∧ ∀ {C : CubeSystem}, C.L = L → ∀ {n : ℕ} {ℓ : Label C n}
       {P : ROperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
       (hX : ℓ.IsSmallOld P.toOperationParams X) (hL : 28 ≤ C.L) {𝔫 : StageNumbers C G}
@@ -84,6 +86,10 @@ theorem exists_norm_boxPairReference_sub_one_le (G : GaugeGroup N) [CompactSpace
     (hD.isSupportBackgroundBase.complexAxialForm_mem_lieC hD.layerRows_mem)
     ((norm_nonneg _).trans (h.norm_gauge_sub_one_le 0)) hϑ hi hin.le
     fun ν x hx ↦ h.norm_form_le ν x (hb hx)).2
+
+@[deprecated (since := "2026-12-27")]
+alias exists_norm_boxPairReference_sub_one_le :=
+  Label.IsSmallOld.BoxPairProperty.exists_norm_reference_sub_one_le
 
 namespace Label.IsSmallOld
 
@@ -123,14 +129,15 @@ theorem exists_boxPairReference_eq_averages_near {r : ℝ} (hr : G.IsLogRadius r
   rcases Nat.eq_zero_or_pos L with rfl | hL₀
   · exact ⟨1, 1, one_pos, le_rfl, fun {C} hC ↦ absurd hC C.L_pos.ne'⟩
   obtain ⟨c₁, hc₁, hclose⟩ := TransportRule.exists_hasCloseTransports hr hG hL₀
-  obtain ⟨c₂, C₂, hc₂, hC₂, href⟩ := exists_norm_boxPairReference_sub_one_le G hG L
+  obtain ⟨c₂, C₂, hc₂, hC₂, href⟩ := BoxPairProperty.exists_norm_reference_sub_one_le G hG L
   have hK : (0 : ℝ) ≤ 48 * Real.pi * L := by positivity
   refine ⟨min c₂ (c₁ / C₂), (1 + 48 * Real.pi * L) * C₂, by positivity, by nlinarith, ?_⟩
   intro C hCL 𝔫 t ht n ℓ P X hX hL R s B₃ ϑ z H hGz h hϑ
   obtain ⟨hϑ₂, hϑ₁⟩ := le_min_iff.1 hϑ
   rw [le_div_iff₀ (by positivity), mul_comm] at hϑ₁
   have hϑ₀ : 0 ≤ ϑ := (norm_nonneg _).trans (h.norm_gauge_sub_one_le 0)
-  obtain ⟨u, hu, huy, huW⟩ := Label.exists_boxPairReference_eq_averages H fun x _ ↦ hGz x
+  obtain ⟨u, hu, huy, huW⟩ :=
+    exists_boxPairReference_eq_averages_of_mem_bondsMeeting H fun x _ ↦ hGz x
   refine ⟨u, hu, fun i hi b hb ↦ huW i hi b (hX.le_and_mem_bondsWithin_of_mem hL hb).1
     (hX.mem_bondsMeeting_treatedBox_of_mem hL hb) (hX.mem_bondsWithin_treatedBox_of_mem hL hb),
     fun j hj hjn y hxZ ↦ ?_⟩
