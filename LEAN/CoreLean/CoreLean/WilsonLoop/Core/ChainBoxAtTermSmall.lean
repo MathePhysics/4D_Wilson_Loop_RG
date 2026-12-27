@@ -20,7 +20,6 @@ there, for admissible systems with small couplings, and gives the four sets of d
 * `CoreLean.WilsonLoop.HasSupportMovedMinimiser.exists_isInGaugeOfBoxes`: for small couplings the
   data of the label at which `Π^Θ_X` and the tests do not vanish are brought into the gauge of the
   boxes, with the constant `2 a_⋆`.
-
 * `CoreLean.WilsonLoop.HasSupportMovedMinimiser.exists_isInGaugeOfBoxes_rDecompositionTerm`: the
   same at the fields at which the integrand of `τ_{t,𝒳}` does not vanish.
 
