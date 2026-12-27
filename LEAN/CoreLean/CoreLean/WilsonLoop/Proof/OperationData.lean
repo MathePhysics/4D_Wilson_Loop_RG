@@ -1,7 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.ComponentIntegralChangeOfVariables
-public import CoreLean.WilsonLoop.Core.StageHaarBonds
+public import CoreLean.WilsonLoop.Core.StageChainBonds
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.ChangeOfVariablesJacobian
 public import CoreLean.WilsonLoop.Proof.HistoryRegularRun
 public import CoreLean.WilsonLoop.Proof.OperationNumbers
@@ -169,6 +169,13 @@ theorem exists_isConstruction_rOperationData_historyDensity (hR : S.IsRunData �
   -- where `φ_m χ'_j ≠ 0` the field of the stage lies in the image of its coordinates.
   have _ := @MinimiserConstants.IsStageNumbers.isChangeOfVariables
   have _ := @MinimiserConstants.IsStageNumbers.mem_stageImage
+  -- How the stages are chained: the field of the stage `j + 1` is the datum of the label on the
+  -- bonds of `𝖻(D_{j+1})` with an end in `Ω_{j+1}` and the averages of the stage `j` on the others;
+  -- the field of the first stage is the datum of the label; the averages of the last stage off the
+  -- box are the field `V_{n+1}` on the slab.
+  have _ := @Label.IsSmallOld.stageCoarseBonds_inter_stageFineBonds_succ
+  have _ := @Label.IsSmallOld.stageFineBonds_oldOrder_subset
+  have _ := @Label.IsSmallOld.slabBonds_eq
   -- The density `J(W, g_j B_j) g_j^{d #D*_j}` of `eq:stage-jacobian` in the coordinates `B_j`: the
   -- change of variables formula of Mathlib on a set where the map is injective and differentiable.
   have _ := @MeasureTheory.Measure.isChangeOfVariables_of_hasFDerivWithinAt.{0}
