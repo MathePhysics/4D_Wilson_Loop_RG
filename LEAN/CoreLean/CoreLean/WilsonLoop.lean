@@ -962,6 +962,7 @@ public import CoreLean.WilsonLoop.Core.LaplacianSymbolSecondDiff
 public import CoreLean.WilsonLoop.Core.LargeFieldFactors
 public import CoreLean.WilsonLoop.Core.LastStageReference
 public import CoreLean.WilsonLoop.Core.LastStageRegular
+public import CoreLean.WilsonLoop.Core.LastStageTested
 public import CoreLean.WilsonLoop.Core.LastStageThresholds
 public import CoreLean.WilsonLoop.Core.LastTests
 public import CoreLean.WilsonLoop.Core.LastTestsConditions

@@ -716,6 +716,10 @@ theorem coreAttachments : True := by
   -- the data of the last stage are regular (prop:last-tests, "The data is regular")
   have _ := @HasSupportMovedMinimiser.exists_lastStageFields
   have _ := @Label.IsSmallOld.LastStageFields.exists_isRegularData
+  have _ := @HasSupportMovedMinimiser.exists_lastStage_of_boxFactor_ne_zero
+  -- the gauge of the box does not change `χ^{(N)}_X` (prop:last-tests, "The gauge")
+  have _ := @Label.IsSmallOld.cascadeFunction_boxGaugedData
+  have _ := @Label.IsSmallOld.isRegularData_stageLocalData_boxGaugedData_iff
   trivial
 
 end CoreLean.WilsonLoop
