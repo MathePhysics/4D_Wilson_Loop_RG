@@ -143,6 +143,34 @@ theorem IsSmallOld.sum_le_wilsonCount (hX : ℓ.IsSmallOld P X)
 
 end Label
 
+/-- **Reading the data of a restriction** (Core, `lem:wilson-tail`, "The restriction",
+`def:support`(ii)). At a bond of the original layer whose ends lie in the support, the
+averages of any continuation give precisely the prescribed data. -/
+theorem DomainSeq.ContainsLayerBlocks.averages_eqOnLayers_of_restrict_mem
+    {S : Scales} {e R : ℕ} {he : e ≤ S.mT} {D : DomainSeq S e he R}
+    {Y : Finset (Site S.size)} {V : Data G S} {U : GField G S.size}
+    (hY : D.ContainsLayerBlocks Y) (h : restrict Y U ∈ fieldsWithData hr D Y V) :
+    (Data.averages hr U).EqOnLayers D Y V := by
+  refine ⟨fun i hi c hc hx hy ↦ ?_⟩
+  rw [Data.averages_apply_congr_of_restrict_eq (restrict_extend V.background (restrict Y U)).symm
+    hi (hY i hi c hc hx hy), Data.averages_apply_of_le hr _ hi]
+  exact h i hi c hc hx hy
+
+/-- **Restricting an action to its weighted plaquettes** (Core, `lem:wilson-tail`).
+Only plaquettes in increasing direction order and of nonzero weight need be kept. -/
+theorem plaquetteAction_ite_of_mem {m : ℕ} [NeZero m] {Pl : Finset (Site m × Fin 4 × Fin 4)}
+    {w : Site m × Fin 4 × Fin 4 → ℝ} (h : ∀ p, p.2.1 < p.2.2 → w p ≠ 0 → p ∈ Pl)
+    (A : Config N m) :
+    plaquetteAction (fun p ↦ if p ∈ Pl then w p else 0) A = plaquetteAction w A := by
+  unfold plaquetteAction
+  refine sum_congr rfl fun x _ ↦ sum_congr rfl fun μ _ ↦ sum_congr rfl fun ν _ ↦ ?_
+  by_cases hp : μ < ν
+  swap
+  · simp [hp]
+  by_cases hn : w (x, μ, ν) = 0
+  · simp [hn]
+  simp [h (x, μ, ν) hp hn]
+
 namespace MinimiserConstants
 
 open Label
@@ -304,20 +332,12 @@ theorem exists_norm_wilsonBox_sub_le [NeZero N] (hr : G.IsLogRadius r) (hG : G.L
     (d := (C.M : ℝ) * C.R n / 4) (fun p hp z hz i hi c hc hZc hne y hy ↦ ?_)
   · have cut (B : Config N C.size) :
         plaquetteAction (fun p ↦ if p ∈ Pl then w p else 0) B = plaquetteAction w B := by
-      unfold plaquetteAction
-      refine sum_congr rfl fun x _ ↦ sum_congr rfl fun μ _ ↦ sum_congr rfl fun ν _ ↦ ?_
-      by_cases hp : μ < ν
-      swap
-      · simp [hp]
-      by_cases hn : w (x, μ, ν) = 0
-      · simp [hn]
-      have hinner := hw _ hn
-      have hm : (x, μ, ν) ∈ Pl := by
-        refine mem_filter.2 ⟨mem_filter.2 ⟨mem_plaquettesIn.2 ⟨hp, ?_⟩, ?_⟩, hn⟩
-        · exact fun z hz ↦ by_contra fun h ↦ one_ne_zero
-            (hinner.symm.trans (wilsonInnerWeight_eq_zero_of_notMem hz h))
-        · exact fun h ↦ hn (sub_eq_zero.2 (hinner.trans h.symm))
-      simp [hm]
+      refine plaquetteAction_ite_of_mem (fun p hp hn ↦ ?_) B
+      have hinner := hw p hn
+      refine mem_filter.2 ⟨mem_filter.2 ⟨mem_plaquettesIn.2 ⟨hp, ?_⟩, ?_⟩, hn⟩
+      · exact fun z hz ↦ by_contra fun h ↦ one_ne_zero
+          (hinner.symm.trans (wilsonInnerWeight_eq_zero_of_notMem hz h))
+      · exact fun h ↦ hn (sub_eq_zero.2 (hinner.trans h.symm))
     rw [cut, cut, mul_one] at hle
     exact hbr hnum.aStar_nonneg hdata.nonneg (by positivity)
       (hX.sum_le_wilsonCount (filter_subset _ _) hj) g hle
@@ -334,14 +354,11 @@ theorem exists_norm_wilsonBox_sub_le [NeZero N] (hr : G.IsLogRadius r) (hG : G.L
       (mem_layerBonds_or_top_wilsonBoxPlaquettes (ℓ := ℓ) (X := X) hL' hM₂ hM₁ hc).resolve_right
         fun h ↦ (lt_irrefl n h.1)
     obtain ⟨hx, hy'⟩ := Scales.mem_bondsWithin.1 (Scales.bondsWithin_mono hZ hZc)
-    have hblocks := Y.containsLayerBlocks hD.two_mul_L_le hD.two_le_R₂_mul n hi c hco hx hy'
+    have hblocks := Y.containsLayerBlocks hD.two_mul_L_le hD.two_le_R₂_mul
     have key {A : Data G C.toScales} {B : GField G C.size}
         (hm : IsMinimal hr D W hG K.a₀v A (restrict W B)) :
-        Data.averages hr B n c.1 c.2 = A n c.1 c.2 := by
-      rw [Data.averages_apply_congr_of_restrict_eq
-        (restrict_extend A.background (restrict W B)).symm hi hblocks,
-        Data.averages_apply_of_le hr _ hi]
-      exact hm.1.2 n hi c hco hx hy'
+        Data.averages hr B n c.1 c.2 = A n c.1 c.2 :=
+      (hblocks.averages_eqOnLayers_of_restrict_mem hm.1.2).layer n hi c hco hx hy'
     exact hne ((key hU').trans ((heq n hi le_rfl c
       (Scales.mem_bondsWithin_iff_mem_bondsIn.1 hZc)).symm.trans (key hU).symm))
 

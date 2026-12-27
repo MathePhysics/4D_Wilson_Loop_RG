@@ -764,13 +764,14 @@ theorem coreAttachments : True := by
   have _ := @responseRemainder_hessian_cut
   have _ := @responseRemainder_two_cut
   have _ := @RsD_Gp_cut
-  -- lem:wilson-tail at given forms, and the comparison of the box and free minimisers (3).
+  -- lem:wilson-tail at given forms and the action comparisons (2)–(5).
   have _ := @Label.AreSmallOld.wilsonPart_sub_local_eq
   have _ := @Label.IsSmallOld.norm_wilsonCouplingError_le
   have _ := @Label.isWilsonData_one
   have _ := @MinimiserConstants.exists_norm_wilsonBox_sub_le
   have _ := @MinimiserConstants.exists_norm_wilsonFree_sub_le
   have _ := @MinimiserConstants.exists_norm_wilsonOuter_sub_le
+  have _ := @MinimiserConstants.exists_norm_wilsonCollar_sub_le
   -- the tests of the box imply the last tests (prop:last-tests), whose conditions hold at small
   -- couplings (lem:last-tests-conditions)
   have _ := @MinimiserConstants.eventually_exists_isLastTestsConstants

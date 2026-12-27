@@ -258,11 +258,8 @@ theorem exists_norm_wilsonTop_sub_le [NeZero N] (hr : G.IsLogRadius r) (hG : G.L
     hPl (w := w) (w₀ := 1) (fun p h ↦ (hp p h).2.1.symm ▸ zero_le_one)
     (fun p h ↦ (hp p h).2.1.le) (j := fun _ ↦ n) (fun p h z hz ↦ (hd p h z hz).2.1.ge)
     (d := (C.M : ℝ) * C.R n / 4) (fun p h z hz i hi c hc hZc hne y hy ↦ ?_)
-  · have cut (A : Config N C.size) :
-        plaquetteAction (fun p ↦ if p ∈ Pl then w p else 0) A = plaquetteAction w A := by
-      unfold plaquetteAction
-      refine sum_congr rfl fun x _ ↦ sum_congr rfl fun μ _ ↦ sum_congr rfl fun ν _ ↦ ?_
-      by_cases h : μ < ν <;> by_cases hw : w (x, μ, ν) = 0 <;> simp [Pl, h, hw]
+  · have cut := plaquetteAction_ite_of_mem (N := N) (Pl := Pl) (w := w)
+      (fun _ h hw ↦ mem_filter.2 ⟨mem_univ _, h, hw⟩)
     rw [cut, cut, mul_one] at hle
     have hsub : Pl.image Prod.fst ⊆ ℓ.componentNbhd X 1 := by
       intro x hx
@@ -302,11 +299,7 @@ theorem exists_norm_wilsonTop_sub_le [NeZero N] (hr : G.IsLogRadius r) (hG : G.L
         exact ⟨((DomainSeq.mem_layerBonds S).1 hc).1.imp (@hsub _) (@hsub _), by simp⟩
       obtain ⟨hx, hy'⟩ := Scales.mem_bondsWithin.1 (Scales.bondsWithin_mono hZ hZc)
       have hb := Y.containsLayerBlocks (fits E).two_mul_L_le (fits E).two_le_R₂_mul
-        n hi c hco hx hy'
-      rw [Data.averages_apply_congr_of_restrict_eq
-        (restrict_extend A.background (restrict Y.sites B)).symm hi hb,
-        Data.averages_apply_of_le hr _ hi]
-      exact hm.1.2 n hi c hco hx hy'
+      exact (hb.averages_eqOnLayers_of_restrict_mem hm.1.2).layer n hi c hco hx hy'
     exact hne ((key Y' (hΩ n) ht hZW hU').trans ((heq c hZc).trans
       (key Y (minimalSeq_Ω_subset_of_subset htop n) hBt hY hU).symm))
 

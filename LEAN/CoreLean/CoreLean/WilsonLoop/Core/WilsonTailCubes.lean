@@ -201,26 +201,26 @@ theorem _root_.CoreLean.WilsonLoop.minimalSeq_Ω_mono {S : Scales} {eMc M₁ n :
   · rw [minimalSeq_Ω, minimalΩ_of_lt (lt_of_not_ge hi)]
     exact empty_subset _
 
-/-- **The references on the new bonds of (3) come from the top layer** (Core,
-`lem:wilson-tail`). Every layer bond after restriction either belongs to the original layer
-or has both ends in the original top layer. In the second case an end has been removed from
-`Ω_{i+1}` by the cut, hence is near a discarded cube, far from the exterior of `X`. -/
-theorem mem_layerBonds_or_top_wilsonBoxPlaquettes (hL : 28 ≤ C.L) (hM₂ : eMc ≤ C.eM₂)
+/-- **New bonds after removing deep cubes** (Core, `lem:wilson-tail`(3),(5)). If a layer
+bond of the restriction is new, one end has been removed
+from `Ω_{i+1}` by the cut. Both ends are near discarded cubes in the original top layer. -/
+theorem top_of_notMem_layerBonds_of_cut {Z : Finset (Site C.size)} (hZ : Z ⊆ W)
+    (hcut : ∀ u ∈ W \ Z, ∀ y ∉ W, width < dinf u y)
+    (hL : 28 ≤ C.L) (hM₂ : eMc ≤ C.eM₂)
     (hM₁ : M₁ ≤ C.L ^ eMc) {i : ℕ} {hi : i ≤ C.k} {c : Fin 4 × Site (C.cellNum i)}
-    (hc : c ∈ (minimalSeq C.toScales eMc M₁ (ℓ.wilsonRegion X (ℓ.wilsonBoxPlaquettes X))
-      heMc n ℓ.ord_le).layerBonds i hi) :
-    c ∈ (minimalSeq C.toScales eMc M₁ W heMc n ℓ.ord_le).layerBonds i hi ∨
-      i < n ∧ c ∈ C.bondsWithin i hi (minimalDomain C.toScales eMc M₁ W n) := by
-  let Z := ℓ.wilsonRegion X (ℓ.wilsonBoxPlaquettes X)
+    (hc : c ∈ (minimalSeq C.toScales eMc M₁ Z heMc n ℓ.ord_le).layerBonds i hi)
+    (ho : c ∉ (minimalSeq C.toScales eMc M₁ W heMc n ℓ.ord_le).layerBonds i hi) :
+    i < n ∧ c ∈ C.bondsWithin i hi (minimalDomain C.toScales eMc M₁ W n) ∧
+    ∀ v ∈ bondEnds c, ∃ u ∈ W \ Z,
+      dinf u ((C.cells i hi).centre v) ≤ 4 * (C.L ^ eMc * C.L ^ n) + C.L ^ n := by
   let D := minimalSeq C.toScales eMc M₁ W heMc n ℓ.ord_le
   let D' := minimalSeq C.toScales eMc M₁ Z heMc n ℓ.ord_le
-  have hΩ (j) : D'.Ω j ⊆ D.Ω j := minimalSeq_Ω_mono wilsonRegion_subset j
+  have hΩ (j) : D'.Ω j ⊆ D.Ω j := minimalSeq_Ω_mono hZ j
   obtain ⟨hm, hl, hr⟩ := D'.mem_layerBonds.1 hc
-  refine or_iff_not_imp_left.2 fun h ↦ ?_
   have he : ∃ y ∈ bondEnds c, (C.cells i hi).centre y ∈ D.Ω (i + 1) ∧
       (C.cells i hi).centre y ∉ D'.Ω (i + 1) := by
     by_contra! hn
-    exact h (D.mem_layerBonds.2 ⟨hm.imp (hΩ i ·) (hΩ i ·),
+    exact ho (D.mem_layerBonds.2 ⟨hm.imp (hΩ i ·) (hΩ i ·),
       fun h ↦ hl (hn _ (mem_bondEnds.2 (.inl rfl)) h),
       fun h ↦ hr (hn _ (mem_bondEnds.2 (.inr rfl)) h)⟩)
   obtain ⟨y, hy, hy₁, hy₂⟩ := he
@@ -228,14 +228,13 @@ theorem mem_layerBonds_or_top_wilsonBoxPlaquettes (hL : 28 ≤ C.L) (hM₂ : eMc
   rw [minimalSeq_Ω_of_le hin] at hy₁ hy₂
   obtain ⟨u, hu, huy⟩ := exists_dinf_le_of_not_distGE fun h ↦
     hy₂ (subset_minimalDomain_of_distGE_sdiff (singleton_subset_iff.2 hy₁) h (mem_singleton_self _))
-  obtain ⟨huX, huZ⟩ := mem_sdiff.1 hu
   have hnear := huy.trans ((minimalDepth_le_four_mul (S := C.toScales) (by omega) hM₁ _).trans
     (Nat.mul_le_mul_left _ (Nat.pow_le_pow_right C.L_pos hin)))
   have key (v) (hv : v ∈ bondEnds c) :
       (C.cells i hi).centre v ∈ minimalDomain C.toScales eMc M₁ W n := by
     refine mem_minimalDomain_of_distGE (Nat.add_le_add heMc ℓ.ord_le) fun w hw t ht ↦ ?_
     obtain rfl := mem_singleton.1 ht
-    have hw' := le_dinf_of_notMem_wilsonRegion huX huZ (mem_compl.1 hw)
+    have hw' := hcut u hu w (mem_compl.1 hw)
     have hdist := (C.cells i hi).dinf_centre_le_of_mem_bondEnds hy hv
     rw [Scales.cells_side] at hdist
     have hpow := Nat.pow_le_pow_right C.L_pos hin.le
@@ -248,7 +247,28 @@ theorem mem_layerBonds_or_top_wilsonBoxPlaquettes (hL : 28 ≤ C.L) (hM₂ : eMc
     rw [mul_assoc 4] at hnear hdeep
     rw [mul_assoc] at hs
     omega
-  exact ⟨hin, Scales.mem_bondsWithin.2 ⟨key _ (mem_bondEnds.2 (.inl rfl)),
-    key _ (mem_bondEnds.2 (.inr rfl))⟩⟩
+  refine ⟨hin, Scales.mem_bondsWithin.2 ⟨key _ (mem_bondEnds.2 (.inl rfl)),
+    key _ (mem_bondEnds.2 (.inr rfl))⟩, fun v hv ↦ ⟨u, hu, ?_⟩⟩
+  rw [mul_assoc 4] at hnear
+  refine (dinf_triangle _ _ _).trans (Nat.add_le_add hnear ?_)
+  have hdist := (C.cells i hi).dinf_centre_le_of_mem_bondEnds hy hv
+  rw [Scales.cells_side] at hdist
+  exact hdist.trans (Nat.pow_le_pow_right C.L_pos hin.le)
+
+/-- **The references on the new bonds of (3) come from the top layer** (Core,
+`lem:wilson-tail`). Every layer bond after restriction either belongs to the original layer
+or has both ends in the original top layer. In the second case an end has been removed from
+`Ω_{i+1}` by the cut, hence is near a discarded cube, far from the exterior of `X`. -/
+theorem mem_layerBonds_or_top_wilsonBoxPlaquettes (hL : 28 ≤ C.L) (hM₂ : eMc ≤ C.eM₂)
+    (hM₁ : M₁ ≤ C.L ^ eMc) {i : ℕ} {hi : i ≤ C.k} {c : Fin 4 × Site (C.cellNum i)}
+    (hc : c ∈ (minimalSeq C.toScales eMc M₁ (ℓ.wilsonRegion X (ℓ.wilsonBoxPlaquettes X))
+      heMc n ℓ.ord_le).layerBonds i hi) :
+    c ∈ (minimalSeq C.toScales eMc M₁ W heMc n ℓ.ord_le).layerBonds i hi ∨
+      i < n ∧ c ∈ C.bondsWithin i hi (minimalDomain C.toScales eMc M₁ W n) := by
+  refine or_iff_not_imp_left.2 fun ho ↦ ?_
+  have h := top_of_notMem_layerBonds_of_cut (ℓ := ℓ) (X := X) wilsonRegion_subset
+    (fun _ hu _ ↦ le_dinf_of_notMem_wilsonRegion (mem_sdiff.1 hu).1 (mem_sdiff.1 hu).2)
+    hL hM₂ hM₁ hc ho
+  exact ⟨h.1, h.2.1⟩
 
 end CoreLean.WilsonLoop.Label
