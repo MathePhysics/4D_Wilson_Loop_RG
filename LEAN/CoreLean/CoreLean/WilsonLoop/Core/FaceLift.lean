@@ -27,6 +27,8 @@ factors at `c_-` and `c_+` vanish on it; hence `Q(V)` and `Q^{pl}(V)` agree on i
 * `CoreLean.RelativeAverage.CarriedByFace`: the forms which vanish off the bonds of the face.
 * `CoreLean.RelativeAverage.faceLift₀`, `CoreLean.RelativeAverage.faceMean`,
   `CoreLean.RelativeAverage.faceLift`: the maps `𝓛⁰`, `Q^{pl}𝓛⁰` and `𝓛`.
+* `CoreLean.RelativeAverage.IsTransCovariantAt`: the transports of a block are covariant under a
+  gauge transformation, which may be complex.
 
 ## Main statements
 
@@ -38,7 +40,9 @@ factors at `c_-` and `c_+` vanish on it; hence `Q(V)` and `Q^{pl}(V)` agree on i
 * `CoreLean.MultiscaleAverages.spreadStep_single`: at `V = 1` the map `𝓛⁰` is the spread step of
   `Core/FaceSpread.lean` on one bond.
 * `CoreLean.RelativeAverage.Qlin_faceLift`: `Q(V)𝓛Z = Z` where `Q^{pl}(V)𝓛⁰` is invertible.
-* `CoreLean.RelativeAverage.faceLift_gauge`: `𝓛` is covariant under gauge transformations.
+* `CoreLean.RelativeAverage.faceLift_gauge`: `𝓛` is covariant under the gauge transformations for
+  which the transports are; `CoreLean.RelativeAverage.faceLift_gauge_of_meanDomainAt`: in
+  particular under those with unitary values, on the domain of the mean.
 * `CoreLean.RelativeAverage.exists_norm_faceMean_sub_le`: `Q^{pl}(V)𝓛⁰` is within `1/2` of the
   identity for `V = e^{iA'}U` with `U` unitary, with small plaquettes on the two blocks, and `A'`
   a small form of matrices.
@@ -52,7 +56,7 @@ factors at `c_-` and `c_+` vanish on it; hence `Q(V)` and `Q^{pl}(V)` agree on i
   invertible, so that `𝓛` is defined for all fields.
 * Near the trivial field the estimate is upstream's (`RetainedUnit.LQt_lipschitz`); a field with
   small plaquettes is brought there by the axial gauge of the two blocks (`reduce_box_supp`), under
-  which `Q^{pl}(V)𝓛⁰` is covariant (`faceMean_gauge`).
+  which `Q^{pl}(V)𝓛⁰` is covariant (`faceMean_gauge_of_meanDomainAt`).
 * The fields `e^{iA'}U` are those at which `prop:relative-average` forms the averages; `A' = 0` is
   the case of a unitary field.
 
@@ -311,51 +315,92 @@ theorem faceLift_congr (hn : 4 * h + 2 ≤ n) {V V' : Config N n}
 
 section Gauge
 
-variable {V : Config N n} {u : Site n → (Matrix (Fin N) (Fin N) ℂ)ˣ} {ρ : ℝ}
-  (hu : ((u y : (Matrix (Fin N) (Fin N) ℂ)ˣ) : Matrix (Fin N) (Fin N) ℂ) ∈ unitaryGroup (Fin N) ℂ)
-  (hρ : ρ ≤ 1 / 1024) (hV : ∀ x, MeanDomainAt V y h x ρ)
-include hu hρ hV
+/-- **The transports of the block of `y` are covariant** under the gauge transformation `u`:
+`𝐕^u(y, x) = u(y) 𝐕(y, x) u(x)⁻¹` for every point `x` of the block.  The mean transports have this
+where the relative exponents lie in the domain of the mean and `u(y)` is unitary
+(`isTransCovariantAt_of_meanDomainAt`), and for `u(y)` near the unitary matrices at small exponents
+(Core, `prop:relative-average`(ii), `lem:group-mean`; upstream's `trans_gauge`). -/
+def IsTransCovariantAt (V : Config N n) (u : Site n → (Matrix (Fin N) (Fin N) ℂ)ˣ) (y : Site n)
+    (h : ℕ) : Prop :=
+  ∀ x, trans (V.gauge u) y h x = u y * trans V y h x * (u (ofs y (offP h x)))⁻¹
 
-/-- `𝓛⁰` is covariant under gauge transformations, where the transports of the block of `y` lie in
-the domain of the mean (`trans_gauge_of_meanDomainAt`). -/
+/-- The transports are covariant under the gauge transformations which are unitary at `y`, where
+they lie in the domain of the mean (`trans_gauge_of_meanDomainAt`). -/
+theorem isTransCovariantAt_of_meanDomainAt {V : Config N n}
+    {u : Site n → (Matrix (Fin N) (Fin N) ℂ)ˣ} {ρ : ℝ}
+    (hu : ((u y : (Matrix (Fin N) (Fin N) ℂ)ˣ) : Matrix (Fin N) (Fin N) ℂ) ∈
+      unitaryGroup (Fin N) ℂ)
+    (hρ : ρ ≤ 1 / 1024) (hV : ∀ x, MeanDomainAt V y h x ρ) : IsTransCovariantAt V u y h :=
+  fun x ↦ trans_gauge_of_meanDomainAt hu hρ (hV x)
+
+section Covariant
+
+variable {V : Config N n} {u : Site n → (Matrix (Fin N) (Fin N) ℂ)ˣ}
+  (hu : IsTransCovariantAt V u y h)
+include hu
+
+omit [NeZero n] in
+/-- `𝓛⁰` is covariant under the gauge transformations for which the transports of the block are. -/
 theorem faceLift₀_gauge (Z : Mat) :
     faceLift₀ (V.gauge u) y μ h (Ad (u y) Z) = AdF u (faceLift₀ V y μ h Z) := by
   funext ν z
-  simp only [AdF, faceLift₀_apply]
   change _ = AdL (u z) _
+  simp only [faceLift₀_apply]
   rw [map_sum]
   refine Finset.sum_congr rfl fun x _ ↦ ?_
   split_ifs with hz
-  · rw [(Prod.mk.inj hz).2, map_smul, AdL_apply,
-      trans_gauge_of_meanDomainAt hu hρ (hV x), ← Ad_mul, ← Ad_mul,
+  · rw [(Prod.mk.inj hz).2, map_smul, AdL_apply, hu x, ← Ad_mul, ← Ad_mul,
       _root_.mul_inv_rev, _root_.mul_inv_rev, inv_inv, mul_assoc, inv_mul_cancel_right]
   · exact (map_zero (AdL (u z))).symm
 
-/-- **`Q^{pl}(V)𝓛⁰` is covariant** under gauge transformations, in the setting of
-`faceLift₀_gauge`. -/
+/-- **`Q^{pl}(V)𝓛⁰` is covariant** under the gauge transformations for which the transports of the
+block are. -/
 theorem faceMean_gauge (hn : 4 * h + 2 ≤ n) (Z : Mat) :
     faceMean (V.gauge u) y μ h (Ad (u y) Z) = Ad (u y) (faceMean V y μ h Z) := by
   change Qpl (V.gauge u) y μ h _ = Ad (u y) (Qpl V y μ h _)
-  rw [faceLift₀_gauge hu hρ hV]
+  rw [faceLift₀_gauge hu]
   exact Qt_gauge hn V u y μ _
 
-/-- **The lift `𝓛` is covariant** under gauge transformations (Core, `def:chain-fields`: "the
-construction commutes with gauge transformations"), in the setting of `faceLift₀_gauge`. -/
+/-- **The lift `𝓛` is covariant** under the gauge transformations for which the transports of the
+block are (Core, `def:chain-fields`: "the construction commutes with gauge transformations"). -/
 theorem faceLift_gauge (hn : 4 * h + 2 ≤ n) (Z : Mat) :
     faceLift (V.gauge u) y μ h (Ad (u y) Z) = AdF u (faceLift V y μ h Z) := by
   set e : Module.End ℂ Mat := (AdL (u y)).toLinearMap
   have he : IsUnit e := IsUnit.of_mul_eq_one (AdL (u y)⁻¹).toLinearMap
     (LinearMap.ext fun X ↦ by change Ad (u y) (Ad (u y)⁻¹ X) = X; rw [← Ad_mul]; simp)
   have h1 : faceMean (V.gauge u) y μ h * e = e * faceMean V y μ h :=
-    LinearMap.ext fun X ↦ faceMean_gauge hu hρ hV hn X
+    LinearMap.ext fun X ↦ faceMean_gauge hu hn X
   have h2 := congrArg Ring.inverse h1
   rw [Ring.inverse_mul (.inr he), Ring.inverse_mul (.inl he)] at h2
   have h3 : Ring.inverse (faceMean (V.gauge u) y μ h) * e =
       e * Ring.inverse (faceMean V y μ h) := by
     rw [← Ring.mul_inverse_cancel_left e (Ring.inverse (faceMean (V.gauge u) y μ h) * e) he,
       ← mul_assoc (Ring.inverse e), h2, Ring.inverse_mul_cancel_right _ _ he]
-  refine Eq.trans ?_ (faceLift₀_gauge hu hρ hV _)
+  refine Eq.trans ?_ (faceLift₀_gauge hu _)
   exact congrArg _ (congrArg (fun T : Module.End ℂ Mat ↦ T Z) h3)
+
+end Covariant
+
+section MeanDomain
+
+variable {V : Config N n} {u : Site n → (Matrix (Fin N) (Fin N) ℂ)ˣ} {ρ : ℝ}
+  (hu : ((u y : (Matrix (Fin N) (Fin N) ℂ)ˣ) : Matrix (Fin N) (Fin N) ℂ) ∈ unitaryGroup (Fin N) ℂ)
+  (hρ : ρ ≤ 1 / 1024) (hV : ∀ x, MeanDomainAt V y h x ρ)
+include hu hρ hV
+
+/-- `faceMean_gauge` for a gauge transformation which is unitary at `y`, on the domain of the
+mean. -/
+theorem faceMean_gauge_of_meanDomainAt (hn : 4 * h + 2 ≤ n) (Z : Mat) :
+    faceMean (V.gauge u) y μ h (Ad (u y) Z) = Ad (u y) (faceMean V y μ h Z) :=
+  faceMean_gauge (isTransCovariantAt_of_meanDomainAt hu hρ hV) hn Z
+
+/-- `faceLift_gauge` for a gauge transformation which is unitary at `y`, on the domain of the
+mean. -/
+theorem faceLift_gauge_of_meanDomainAt (hn : 4 * h + 2 ≤ n) (Z : Mat) :
+    faceLift (V.gauge u) y μ h (Ad (u y) Z) = AdF u (faceLift V y μ h Z) :=
+  faceLift_gauge (isTransCovariantAt_of_meanDomainAt hu hρ hV) hn Z
+
+end MeanDomain
 
 end Gauge
 
@@ -573,7 +618,7 @@ theorem exists_norm_faceMean_sub_le (N h : ℕ) : ∃ ε > 0, ∀ {n : ℕ} [NeZ
     field_simp
   have hu := uG_base V hn y
   obtain ⟨hg, -, -, -⟩ := hgood μ V hV hn y ε ε hε0 hε0 hεc hεc hP A' hA'
-  have e := faceMean_gauge (μ := μ) (u := uG V y h) (ρ := 1 / 1024)
+  have e := faceMean_gauge_of_meanDomainAt (μ := μ) (u := uG V y h) (ρ := 1 / 1024)
     (by rw [hu, Units.val_one]; exact one_mem _) le_rfl (fun x i ↦ ⟨hg.1 x i,
       (norm_le_pi_norm _ i).trans ((hg.2 x).le.trans (by norm_num))⟩) hn2 Z
   rw [hu, Ad_one, Ad_one, faceMean_congr hn2 hag] at e

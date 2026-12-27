@@ -17,9 +17,8 @@ proves the step `I_c^*J = (H_c^*J₁)(c)` of `lem:cut-source`.
 
 ## Main definitions
 
-* `CoreLean.SequenceOperators.HasLieValuedBondLift hG L a`: `I_c` maps `𝔤ᶜ` to the forms with
-  values in `𝔤ᶜ`, at the configurations `e^{iX}U` with the bounds `eq:base-setting` for `U` and a
-  constant `α ≤ a`, and `X` with values in `𝔤ᶜ` and `L^{j(c)}‖X‖ ≤ a`.
+* `CoreLean.SequenceOperators.HasLieValuedBondLift G L a`: `I_c` maps `𝔤ᶜ` to the forms with
+  values in `𝔤ᶜ`, in the setting of the lift (`IsBondLiftSetting`), for `X` with values in `𝔤ᶜ`.
 * `CoreLean.SequenceOperators.bondLiftAdjoint`: the adjoint `c ↦ I_c^*J`.
 
 ## Main statements
@@ -198,42 +197,35 @@ open MultiscaleAverages SequenceAverages RetainedUnit WalkLocal ConcretePairing 
 
 variable [NeZero N] {G : GaugeGroup N}
 
-/-- **The lift `I_c` maps `𝔤ᶜ` to the forms with values in `𝔤ᶜ`** at a regular configuration, at a
-fixed constant `a` (Core, `def:chain-fields`): for `𝐔 = e^{iX}U` with a `G`-valued `U` with the
-bounds `eq:base-setting` on a set `𝒩` of sites which contains the blocks of `c`, with a constant
-`α ≤ a`, and a form `X` with values in `𝔤ᶜ` and `L^{j(c)}‖X‖ ≤ a` on the bonds in and between the
-blocks of `c`, as in `eq:base-setting-complex`.  At `X = 0` this is the real case. -/
-def HasLieValuedBondLift (hG : G.LieInput) (L : ℕ) (a : ℝ) : Prop :=
-  ∀ (S : SeqDom), S.L = L → 4 * S.L ≤ S.R * S.L ^ S.mM →
-    ∀ (U : Config N (SequenceAverages.N0 S)), (∀ i x, U i x ∈ G.carrier) →
-    ∀ (𝒩 : Set (Site (SequenceAverages.N0 S))) (α : ℝ), 0 ≤ α → α ≤ a →
-      WalkLocal.RetainedBaseFieldBounds hG 𝒩 U α →
-    ∀ (X : Form1 N (SequenceAverages.N0 S)) (c : LBond S),
-      S.ef ⁻¹' S.blocks c.1.1 c.1.2.1 c.1.2.2 ⊆ 𝒩 →
+/-- **The lift `I_c` maps `𝔤ᶜ` to the forms with values in `𝔤ᶜ`** in the setting of the lift, at a
+fixed constant `a` (Core, `def:chain-fields`), for a form `X` with values in `𝔤ᶜ` on the bonds in
+and between the blocks of `c`, as in `eq:base-setting-complex`.  At `X = 0` this is the real case.
+-/
+def HasLieValuedBondLift (G : GaugeGroup N) (L : ℕ) (a : ℝ) : Prop :=
+  ∀ (S : SeqDom), S.L = L → ∀ (U : Config N (SequenceAverages.N0 S))
+    (X : Form1 N (SequenceAverages.N0 S)) (c : LBond S), IsBondLiftSetting G a U X c →
       (∀ i x, S.ef x ∈ S.blocks c.1.1 c.1.2.1 c.1.2.2 →
-        S.ef (x + unit _ i) ∈ S.blocks c.1.1 c.1.2.1 c.1.2.2 →
-          X i x ∈ G.lieC ∧ (S.L : ℝ) ^ c.1.1 * ‖X i x‖ ≤ a) →
+        S.ef (x + unit _ i) ∈ S.blocks c.1.1 c.1.2.1 c.1.2.2 → X i x ∈ G.lieC) →
       ∀ Z ∈ G.lieC, ∀ i x, bondLift S (moveC U X) c Z i x ∈ G.lieC
 
 omit [NeZero N] in
 /-- The property at a constant gives it at the smaller ones. -/
-theorem HasLieValuedBondLift.mono {hG : G.LieInput} {L : ℕ} {a a' : ℝ}
-    (h : HasLieValuedBondLift hG L a) (ha : a' ≤ a) : HasLieValuedBondLift hG L a' :=
-  fun S hSL hRM U hU 𝒩 α hα hαa hb X c hc hX ↦ h S hSL hRM U hU 𝒩 α hα (hαa.trans ha) hb X c hc
-    fun i x hx hx' ↦ (hX i x hx hx').imp_right (·.trans ha)
+theorem HasLieValuedBondLift.mono {L : ℕ} {a a' : ℝ} (h : HasLieValuedBondLift G L a)
+    (ha : a' ≤ a) : HasLieValuedBondLift G L a' :=
+  fun S hSL U X c hc ↦ h S hSL U X c (hc.mono ha)
 
 /-- **The lift `I_c` maps `𝔤ᶜ` to the forms with values in `𝔤ᶜ`**, for `L ≥ 3` and a constant
 `a > 0` which depends on `L` and `G` only.  The group is connected, as in the Core
 (`def:group`), so that `G` lies in its complexification. -/
 theorem exists_hasLieValuedBondLift [CompactSpace G.carrier] [ConnectedSpace G.carrier]
-    (hG : G.LieInput) {L : ℕ} (hL : 3 ≤ L) : ∃ a > 0, HasLieValuedBondLift hG L a := by
+    (hG : G.LieInput) {L : ℕ} (hL : 3 ≤ L) : ∃ a > 0, HasLieValuedBondLift G L a := by
   obtain ⟨h, hh, hLh⟩ : ∃ h, 1 ≤ h ∧ (L - 1) / 2 = h := ⟨_, by omega, rfl⟩
   obtain ⟨ε₁, hε₁, hlift⟩ := exists_faceLift_mem_lieC G hG G.isClosed_mats
     G.carrier_le_complexified h
   obtain ⟨ε, hε, hreg⟩ := exists_Mpow_moveC_eq_on_boxBond_lieC G G.isClosed_mats hh hε₁
   have hL0 : (0 : ℝ) < (L : ℝ) ^ 2 := pow_pos (Nat.cast_pos.2 (by omega)) 2
-  refine ⟨ε / (L : ℝ) ^ 2, div_pos hε hL0,
-    fun S hSL hRM U hU 𝒩 α hα hαa hb X c hc𝒩 hX Z hZ ↦ ?_⟩
+  have ha := div_pos hε hL0
+  refine ⟨ε / (L : ℝ) ^ 2, ha, fun S hSL U X c hc hX Z hZ ↦ ?_⟩
   obtain rfl : hS S = h := by rw [hS, hSL, hLh]
   subst hSL
   have h0 : (0 : Mat) ∈ G.lieC := (GaugeGroup.mem_lieCSubmodule hG).1 (Submodule.zero_mem _)
@@ -242,18 +234,17 @@ theorem exists_hasLieValuedBondLift [CompactSpace G.carrier] [ConnectedSpace G.c
     (fun κ y hy ↦ isFaceBond_of_bondSingle_ne_zero (Z := Z) c hy) fun κ y ↦ ?_
   · have hlk : l < S.k := hl.trans_le c.2.1
     have hn (i : ℕ) (hi : i ≤ l) := four_h_le_nn S (hi.trans_lt hlk)
-    obtain ⟨hp, A', hA'l, hA'⟩ := hreg hlk hn U hU X κ y
-      ((hy.plaqLeOnRegion hRM hα hb hc𝒩 hl).mono
-        (mul_le_mul_of_nonneg_right ((le_div_iff₀ hL0).1 hαa) (by positivity)))
-      ((hy.normLeOnRegion (div_pos hε hL0).le (fun i x hx hx' ↦ (hX i x hx hx').2) hl).mono
+    obtain ⟨hp, A', hA'l, hA'⟩ := hreg hlk hn U hc.mem_carrier X κ y
+      ((hy.plaqLeOnRegion ha.le hc hl).mono (by rw [div_mul_cancel₀ _ hL0.ne']))
+      ((hy.normLeOnRegion ha.le hc hl).mono
         (mul_le_mul_of_nonneg_right (div_le_self hε.le (one_le_pow₀ (Nat.one_le_cast.2
           S.Lpos))) (by positivity)))
-      fun ρ x r0 r1 ↦ (hX ρ _ (hy.ef_img_mem_blocks hlk r0)
-        (by rw [img_zero_add_unit]; exact hy.ef_img_mem_blocks hlk r1)).1
+      fun ρ x r0 r1 ↦ hX ρ _ (hy.ef_img_mem_blocks hlk r0)
+        (by rw [img_zero_add_unit]; exact hy.ef_img_mem_blocks hlk r1)
     rw [faceLift_congr (by have := hn l le_rfl; omega) fun ν z hz ↦ (hA' ν z hz).1]
     exact hlift _ A' (hn l le_rfl) _ κ
-      (fun ν z _ ↦ RetainedRegionalRegularAverages.chartLevels_real G.isClosed_mats _ _ _ U hU l
-        ν z) hp (fun ν z hz ↦ ⟨hA'l ν z, (hA' ν z hz).2⟩) Z hZ
+      (fun ν z _ ↦ RetainedRegionalRegularAverages.chartLevels_real G.isClosed_mats _ _ _ U
+        hc.mem_carrier l ν z) hp (fun ν z hz ↦ ⟨hA'l ν z, (hA' ν z hz).2⟩) Z hZ
   · rw [bondSingle_apply, Pi.single_apply]
     split_ifs with hκ
     · rw [Pi.single_apply]

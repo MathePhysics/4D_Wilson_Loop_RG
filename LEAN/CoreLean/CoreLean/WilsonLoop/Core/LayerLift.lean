@@ -25,9 +25,11 @@ lattice, at the successive averages `U^{(l)}` of a configuration `U`, with the l
   `T^{(0)}`.
 * `CoreLean.SequenceOperators.bondLift`: the lift `I_c`;
   `CoreLean.SequenceOperators.bondLiftSum`: the lifts of all bonds of the layers together.
-* `CoreLean.SequenceOperators.HasBondLift hG L a`: `Q I_c Z = 1_c Z` at the configurations
-  `e^{iX}U` with the bounds `eq:base-setting` for `U` and a constant `α ≤ a`, and `L^{j(c)}‖X‖ ≤ a`,
-  for the bonds `c` which no bond of a coarser layer has in or between its blocks.
+* `CoreLean.SequenceOperators.IsBondLiftSetting G a U X c`: the setting of the lift, `U` with small
+  plaquettes and `X` small on the blocks of `c`, for the configuration `e^{iX}U`.
+* `CoreLean.SequenceOperators.InBlocks S c c'`: the bond `c` lies in or between the blocks of `c'`.
+* `CoreLean.SequenceOperators.HasBondLift G L a`: `Q I_c Z = 1_c Z` in this setting, at `c` and at
+  the bonds `c'` which are not in a coarser layer with `c` in or between their blocks.
 
 ## Main statements
 
@@ -40,8 +42,8 @@ lattice, at the successive averages `U^{(l)}` of a configuration `U`, with the l
 * `CoreLean.SequenceOperators.Qseq_bondLift_of_le`, `CoreLean.SequenceOperators.exists_hasBondLift`:
   **`Q I_c Z = 1_c Z`**.
 * `CoreLean.SequenceOperators.transpose_bondLiftSum_apply_eq`: **`I_c^*Q^*ν = ν(c)`**.
-* `CoreLean.SequenceOperators.Qseq_one_bondLift_ne_zero`: the condition on the coarser bonds is
-  needed.
+* `CoreLean.SequenceOperators.IsBondLiftSetting.of_retainedBaseFieldBounds`: the bounds
+  `eq:base-setting` give the setting of the lift.
 
 ## Implementation notes
 
@@ -50,19 +52,20 @@ lattice, at the successive averages `U^{(l)}` of a configuration `U`, with the l
   the blocks of `c` only.  The averages of such a field on the blocks of the levels below `c` are
   described in `Core/MovedLevelsOnBlocks.lean`.
 * **The coarser bonds.**  The Core states `Q I_c Z = 1_c Z` for every bond `c`.  This is too strong.
-  A bond `c'` of the layer `j + 1` may have an end outside `Ω_{j+1}`, and the block of that end
-  contains bonds `c` of the layer `j`.  The average at `c'` reads the averages at these bonds, so it
-  does not vanish on `I_c Z`: this is so at `U = 1` when `c` and `c'` have the same direction
-  (`Qseq_one_bondLift_ne_zero`).  The identity holds for the bonds `c` which do not lie in or
-  between the blocks of a bond of a coarser layer, and `HasBondLift` assumes this.  The Core uses
-  the lift only for the bonds `c` of the layer `h` at distance at most `17/2 M_c a_h` from `𝒲₂`,
-  where the condition is to be checked.
+  A bond `c'` of the layer `j + 1` at the boundary of `Ω_{j+1}` has an end outside, and the block of
+  that end contains bonds `c` of the layer `j`.  The average at `c'` reads the averages at these
+  bonds.  At `U = 1` it does not vanish on `I_c Z` when `c` and `c'` have the same direction, and
+  such pairs occur in every sequence with a domain which is neither empty nor the whole torus
+  (`exists_Qseq_one_bondLift_ne_zero` in `Core/LayerLiftTrivial.lean`).  So `HasBondLift` excludes
+  the bonds `c'` of a coarser layer with `c` in or between their blocks.  The Core uses the lift
+  only for the bonds `c` of the layer `h` at distance at most `17/2 M_c a_h` from `𝒲₂`, where there
+  are no such `c'`; this is to be checked with the chain.
 * **The finer bonds.**  The averages of the lift on `T^{(i)}`, `i < j(c)`, live on bonds with an end
   in `Ω_{i+1}`, as `c` has an end in `Ω_{j(c)}`, and no bond of the layer `i` has one
   (`IsFaceBond`, `Qseq_apply_of_Qcomp_eq_bondSingle`).
-* **The trivial configuration.**  At `U = 1` the lift of a face is the face spread, and the
-  composition is `MultiscaleAverages.spreadComp` (`Core/FaceSpread.lean`), with which
-  `Core/SequenceBondAverageOnto.lean` proves that `Q(1)` is onto.
+* **The trivial configuration.**  At `U = 1` the lift `I_c` is `SequenceAverages.layerLift`, the
+  composition of the face spreads, with which `Core/SequenceBondAverageOnto.lean` proves that
+  `Q(1)` is onto (`SequenceOperators.bondLift_one` in `Core/LayerLiftTrivial.lean`).
 
 ## References
 
@@ -390,7 +393,8 @@ theorem IsFaceBond.of_bm {c : LBond S} {l : ℕ} (hl : l < c.1.1) {κ : Fin 4}
 
 /-- The fine sites of the block `Δ(y)` of a point of the torus are those of the block of its site.
 -/
-theorem ef_mem_Δy_iff {j : ℕ} {y : Tor (ellT S.L S.mT)} {w : Site (nn (hS S) S.mT S.k j)}
+theorem _root_.CoreLean.Lattices.SeqDom.ef_mem_Δy_iff_mem_blockN {j : ℕ}
+    {y : Tor (ellT S.L S.mT)} {w : Site (nn (hS S) S.mT S.k j)}
     (hy : levelPoint S j w = y) (x : Site (SequenceAverages.N0 S)) :
     S.ef x ∈ S.Δy (j, y) ↔ x ∈ blockN S j w := by
   subst hy
@@ -411,9 +415,9 @@ theorem bondLift_apply_ne_zero {U : Config N (SequenceAverages.N0 S)} {c : LBond
     rw [dist_self]
     exact (half_pos (Lattices.sp_pos S.Lpos 0)).le
   have hc := levelPoint_crd S c.2.1 c.2.2.1
-  refine ⟨h.1, (ef_mem_Δy_iff hc x).2 (h.2.1 (hself _)), ?_⟩
+  refine ⟨h.1, (ef_mem_Δy_iff_mem_blockN hc x).2 (h.2.1 (hself _)), ?_⟩
   rw [← SFBounds.ef_add_unit]
-  refine (ef_mem_Δy_iff ?_ _).2 (h.2.2.1 (hself _))
+  refine (ef_mem_Δy_iff_mem_blockN ?_ _).2 (h.2.2.1 (hself _))
   rw [levelPoint_step S c.2.1, hc, SFBounds.bend_eq_step]
 
 /-- The lift `I_c` vanishes off the bonds `𝖡_c` in and between the blocks of `c`. -/
@@ -454,8 +458,9 @@ theorem bondLiftSum_single [DecidableEq (LBond S)] (U : Config N (SequenceAverag
     rw [Pi.single_eq_of_ne hb, map_zero], Pi.single_eq_same]
 
 /-- The pairing of the functions on the layers with a function with one value. -/
-theorem pairLB_single [NeZero N] [DecidableEq (LBond S)] (μ : LBond S → Mat) (c : LBond S)
-    (Z : Mat) : pairLB S N μ (Pi.single c Z) = ((c.ac ^ 4 : ℝ) : ℂ) * ntr (μ c * Z) := by
+theorem _root_.CoreLean.SequenceIndex.pairLB_single [NeZero N] [DecidableEq (LBond S)]
+    (μ : LBond S → Mat) (c : LBond S) (Z : Mat) :
+    pairLB S N μ (Pi.single c Z) = ((c.ac ^ 4 : ℝ) : ℂ) * ntr (μ c * Z) := by
   rw [WalkFamilies.pairLB_apply', Finset.sum_eq_single_of_mem c (Finset.mem_univ c)
     fun b _ hb ↦ by rw [Pi.single_eq_of_ne hb, mul_zero]; simp [ntr], Pi.single_eq_same]
 
@@ -496,41 +501,95 @@ theorem transpose_bondLiftSum_apply_eq [NeZero N] {U : Config N (SequenceAverage
 
 /-! ### The lift at a regular configuration -/
 
-/-- **`Q I_c Z = 1_c Z`** at a regular configuration, at a fixed constant `a` (Core,
-`def:chain-fields`): for `𝐔 = e^{iX}U` with a `G`-valued `U` with the bounds `eq:base-setting` on a
-set `𝒩` of sites which contains the blocks of `c`, with a constant `α ≤ a`, and a form `X` of
-matrices with `L^{j(c)}‖X‖ ≤ a` on the bonds in and between the blocks of `c`.  The complex
-configurations of `eq:base-setting-complex` have such an `X`, with values in `𝔤ᶜ`, and `X = 0`
-is the real case.  The Core states the identity for every bond `c`, which is too strong: a bond `c'`
-of a coarser layer with `c` in or between its blocks reads the datum (`Qseq_one_bondLift_ne_zero`).
-Such bonds are excluded here. -/
-def HasBondLift {G : GaugeGroup N} (hG : G.LieInput) (L : ℕ) (a : ℝ) : Prop :=
-  ∀ (S : SeqDom), S.L = L → 4 * S.L ≤ S.R * S.L ^ S.mM →
-    ∀ (U : Config N (SequenceAverages.N0 S)), (∀ i x, U i x ∈ G.carrier) →
-    ∀ (𝒩 : Set (Site (SequenceAverages.N0 S))) (α : ℝ), 0 ≤ α → α ≤ a →
-      WalkLocal.RetainedBaseFieldBounds hG 𝒩 U α →
-    ∀ (X : Form1 N (SequenceAverages.N0 S)) (c : LBond S),
-      S.ef ⁻¹' S.blocks c.1.1 c.1.2.1 c.1.2.2 ⊆ 𝒩 →
-      (∀ i x, S.ef x ∈ S.blocks c.1.1 c.1.2.1 c.1.2.2 →
-        S.ef (x + unit _ i) ∈ S.blocks c.1.1 c.1.2.1 c.1.2.2 →
-          (S.L : ℝ) ^ c.1.1 * ‖X i x‖ ≤ a) →
-      (∀ c' : LBond S, c.1.1 < c'.1.1 →
-        ¬(c.1.2.1 ∈ S.blocks c'.1.1 c'.1.2.1 c'.1.2.2 ∧
-          S.bend c.1.1 c.1.2.1 c.1.2.2 ∈ S.blocks c'.1.1 c'.1.2.1 c'.1.2.2)) →
-      ∀ Z, Qseq S (fun _ ↦ True) logM (moveC U X) (bondLift S (moveC U X) c Z) c = Z ∧
-        ∀ c' ≠ c, Qseq S (fun _ ↦ True) logM (moveC U X) (bondLift S (moveC U X) c Z) c' = 0
+variable (S) in
+/-- The bond `c` of the layers lies in or between the blocks of the bond `c'`: its two ends do. -/
+def InBlocks (c c' : LBond S) : Prop :=
+  c.1.2.1 ∈ S.blocks c'.1.1 c'.1.2.1 c'.1.2.2 ∧
+    S.bend c.1.1 c.1.2.1 c.1.2.2 ∈ S.blocks c'.1.1 c'.1.2.1 c'.1.2.2
+
+/-- **The setting of the lift `I_c`** (Core, `def:chain-fields`), with a constant `a`: a `G`-valued
+configuration `U` and a form `X` of matrices, which give the configuration `𝐔 = e^{iX}U`.  On the
+blocks of `c`, a bond of the layer `j`, the plaquettes of `U` are at most `aL^{-2(j-1)}`, and
+`L^j‖X‖ ≤ a`.
+
+* The bounds `eq:base-setting` with a constant `α ≤ a` give the bound of the plaquettes
+  (`IsBondLiftSetting.of_retainedBaseFieldBounds`).  The bound of the current is not needed.
+* The complex configurations of `eq:base-setting-complex` have a small `X` with values in `𝔤ᶜ`.  At
+  a site of the layer `j - 1` in the blocks of `c` that condition bounds `L^{j-1}‖X‖` only, which is
+  weaker by the factor `L`.  The constant `a` depends on `L` and absorbs it.
+* `X = 0` is the real case. -/
+structure IsBondLiftSetting (G : GaugeGroup N) (a : ℝ) (U : Config N (SequenceAverages.N0 S))
+    (X : Form1 N (SequenceAverages.N0 S)) (c : LBond S) : Prop where
+  /-- `U` is a gauge field. -/
+  mem_carrier : ∀ i x, U i x ∈ G.carrier
+  /-- The plaquettes of `U` in the blocks of `c` are small. -/
+  plaqBound : PlaqBoundHS U (S.ef ⁻¹' S.blocks c.1.1 c.1.2.1 c.1.2.2)
+    (a * (a0 S / sp S.L S.k (c.1.1 - 1)) ^ 2)
+  /-- `X` is small on the bonds in and between the blocks of `c`. -/
+  mul_norm_le : ∀ i x, S.ef x ∈ S.blocks c.1.1 c.1.2.1 c.1.2.2 →
+    S.ef (x + unit _ i) ∈ S.blocks c.1.1 c.1.2.1 c.1.2.2 → (S.L : ℝ) ^ c.1.1 * ‖X i x‖ ≤ a
+
+/-- The setting with a constant is one with every larger constant. -/
+theorem IsBondLiftSetting.mono {G : GaugeGroup N} {a a' : ℝ}
+    {U : Config N (SequenceAverages.N0 S)} {X : Form1 N (SequenceAverages.N0 S)} {c : LBond S}
+    (h : IsBondLiftSetting G a U X c) (ha : a ≤ a') : IsBondLiftSetting G a' U X c where
+  mem_carrier := h.mem_carrier
+  plaqBound μ ν x hx := (h.plaqBound μ ν x hx).trans (by gcongr)
+  mul_norm_le i x hx hx' := (h.mul_norm_le i x hx hx').trans ha
+
+/-- **The bounds `eq:base-setting` give the setting of the lift**: for a sequence with `RM ≥ 4L` and
+a gauge field `U` with these bounds, with a constant `α ≤ a`, on a set of sites which contains the
+blocks of `c`.  These blocks lie in `Ω_{j-1}`, `j` the layer of `c`. -/
+theorem IsBondLiftSetting.of_retainedBaseFieldBounds {G : GaugeGroup N} {hG : G.LieInput}
+    (hRM : 4 * S.L ≤ S.R * S.L ^ S.mM) {U : Config N (SequenceAverages.N0 S)}
+    (hU : ∀ i x, U i x ∈ G.carrier) {𝒩 : Set (Site (SequenceAverages.N0 S))} {α a : ℝ}
+    (hαa : α ≤ a) (hb : WalkLocal.RetainedBaseFieldBounds hG 𝒩 U α)
+    {X : Form1 N (SequenceAverages.N0 S)} {c : LBond S}
+    (hc𝒩 : S.ef ⁻¹' S.blocks c.1.1 c.1.2.1 c.1.2.2 ⊆ 𝒩)
+    (hX : ∀ i x, S.ef x ∈ S.blocks c.1.1 c.1.2.1 c.1.2.2 →
+      S.ef (x + unit _ i) ∈ S.blocks c.1.1 c.1.2.1 c.1.2.2 → (S.L : ℝ) ^ c.1.1 * ‖X i x‖ ≤ a) :
+    IsBondLiftSetting G a U X c := by
+  -- the blocks of `c` lie in `Ω_{j-1}`
+  have hQ : ∀ x : Site (SequenceAverages.N0 S), S.ef x ∈ S.blocks c.1.1 c.1.2.1 c.1.2.2 →
+      x ∈ 𝒩 ∩ S.toDomSeq.Ω (c.1.1 - 1) := fun x hx ↦ by
+    refine ⟨hc𝒩 hx, S.mem_toDomSeq_Ω.2 (S.layer_bonds_i_four hRM c.2.1
+      (BlockFormDirichlet.LayerBump.center_mem_layer S c) ?_)⟩
+    have ha := Lattices.sp_pos (k := S.k) S.Lpos c.1.1
+    have hbd := S.dist_bend c.1.1 c.1.2.1 c.1.2.2
+    have hx' : dist (S.ef x) c.1.2.1 ≤ 3 / 2 * sp S.L S.k c.1.1 ∧
+        dist (S.ef x) (S.bend c.1.1 c.1.2.1 c.1.2.2) ≤ 3 / 2 * sp S.L S.k c.1.1 := by
+      rcases hx with hx | hx <;> have hd := S.mem_Δ_dist hx
+      · exact ⟨by linarith, (dist_triangle _ c.1.2.1 _).trans (by linarith)⟩
+      · rw [dist_comm] at hbd
+        exact ⟨(dist_triangle _ (S.bend c.1.1 c.1.2.1 c.1.2.2) _).trans (by linarith),
+          by linarith⟩
+    unfold BlockFormDirichlet.LayerBump.center
+    split_ifs
+    · exact hx'.1.trans (by linarith)
+    · exact hx'.2.trans (by linarith)
+  refine ⟨hU, fun μ ν x hx ↦ ((hb (c.1.1 - 1) ((Nat.sub_le _ _).trans c.2.1)).1 μ ν x
+    ⟨hQ _ hx.1, hQ _ hx.2.1, hQ _ hx.2.2.1, hQ _ hx.2.2.2⟩).trans (by gcongr), hX⟩
+
+/-- **`Q I_c Z = 1_c Z`** in the setting of the lift, at a fixed constant `a` (Core,
+`def:chain-fields`).  The Core states the identity at every bond `c'`, which is too strong: the
+average at a bond `c'` of a coarser layer with `c` in or between its blocks reads the datum
+(`exists_Qseq_one_bondLift_ne_zero`).  Such `c'` are excluded here. -/
+def HasBondLift (G : GaugeGroup N) (L : ℕ) (a : ℝ) : Prop :=
+  ∀ (S : SeqDom), S.L = L → ∀ (U : Config N (SequenceAverages.N0 S))
+    (X : Form1 N (SequenceAverages.N0 S)) (c : LBond S), IsBondLiftSetting G a U X c → ∀ Z,
+      Qseq S (fun _ ↦ True) logM (moveC U X) (bondLift S (moveC U X) c Z) c = Z ∧
+        ∀ c' ≠ c, (c.1.1 < c'.1.1 → ¬InBlocks S c c') →
+          Qseq S (fun _ ↦ True) logM (moveC U X) (bondLift S (moveC U X) c Z) c' = 0
 
 /-- The identity at a constant gives it at the smaller ones. -/
-theorem HasBondLift.mono {G : GaugeGroup N} {hG : G.LieInput} {L : ℕ} {a a' : ℝ}
-    (h : HasBondLift hG L a) (ha : a' ≤ a) : HasBondLift hG L a' :=
-  fun S hSL hRM U hU 𝒩 α hα hαa hb X c hc hX ↦ h S hSL hRM U hU 𝒩 α hα (hαa.trans ha) hb X c hc
-    fun i x hx hx' ↦ (hX i x hx hx').trans ha
+theorem HasBondLift.mono {G : GaugeGroup N} {L : ℕ} {a a' : ℝ} (h : HasBondLift G L a)
+    (ha : a' ≤ a) : HasBondLift G L a' :=
+  fun S hSL U X c hc ↦ h S hSL U X c (hc.mono ha)
 
 /-- The average at a bond `c'` of a layer does not read the lift from a bond `c` of the same or a
 finer layer whose two ends do not both lie in the blocks of `c'`. -/
 theorem Qseq_bondLift_eq_zero [NeZero N] {U : Config N (SequenceAverages.N0 S)} {c c' : LBond S}
-    (hcc' : c.1.1 ≤ c'.1.1) (h : ¬(c.1.2.1 ∈ S.blocks c'.1.1 c'.1.2.1 c'.1.2.2 ∧
-      S.bend c.1.1 c.1.2.1 c.1.2.2 ∈ S.blocks c'.1.1 c'.1.2.1 c'.1.2.2)) (Z : Mat) :
+    (hcc' : c.1.1 ≤ c'.1.1) (h : ¬InBlocks S c c') (Z : Mat) :
     Qseq S (fun _ ↦ True) logM U (bondLift S U c Z) c' = 0 := by
   rw [Qseq_congr_Bc (B := 0) c' fun i x hx ↦ ?_, map_zero, Pi.zero_apply]
   by_contra h0
@@ -555,43 +614,21 @@ theorem IsFaceBond.ef_img_mem_blocks {c : LBond S} {l : ℕ} (hl : l ≤ S.k) {�
       0 x) ∈ S.blocks c.1.1 c.1.2.1 c.1.2.2 := by
   have hc := levelPoint_crd S c.2.1 c.2.2.1
   exact img_mem_of_blocks S hl (Q := S.ef ⁻¹' S.blocks c.1.1 c.1.2.1 c.1.2.2)
-    (hy.2.1.trans fun x hx ↦ .inl ((ef_mem_Δy_iff hc x).2 hx))
-    (hy.2.2.1.trans fun x hx ↦ .inr ((ef_mem_Δy_iff
+    (hy.2.1.trans fun x hx ↦ .inl ((ef_mem_Δy_iff_mem_blockN hc x).2 hx))
+    (hy.2.2.1.trans fun x hx ↦ .inr ((ef_mem_Δy_iff_mem_blockN
       (by rw [levelPoint_step S c.2.1, hc, SFBounds.bend_eq_step]) x).2 hx)) hx
 
-/-- **The plaquettes of a regular configuration in the blocks of the face bonds of `c`**: with the
-bounds `eq:base-setting` at the constant `α` on a set which contains the blocks of `c`, they are at
-most `αL² L^{-2(l+1)}` in the blocks of a face bond of the level `l + 1`. -/
-theorem IsFaceBond.plaqLeOnRegion {G : GaugeGroup N} {hG : G.LieInput}
-    (hRM : 4 * S.L ≤ S.R * S.L ^ S.mM) {U : Config N (SequenceAverages.N0 S)}
-    {𝒩 : Set (Site (SequenceAverages.N0 S))} {α : ℝ} (hα : 0 ≤ α)
-    (hb : WalkLocal.RetainedBaseFieldBounds hG 𝒩 U α) {c : LBond S}
-    (hc𝒩 : S.ef ⁻¹' S.blocks c.1.1 c.1.2.1 c.1.2.2 ⊆ 𝒩) {l : ℕ} (hl : l < c.1.1) {κ : Fin 4}
+/-- **The plaquettes in the blocks of the face bonds of `c`**: in the setting of the lift they are
+at most `aL² L^{-2(l+1)}` in the blocks of a face bond of the level `l + 1`. -/
+theorem IsFaceBond.plaqLeOnRegion {G : GaugeGroup N} {a : ℝ} (ha : 0 ≤ a)
+    {U : Config N (SequenceAverages.N0 S)} {X : Form1 N (SequenceAverages.N0 S)} {c : LBond S}
+    (hc : IsBondLiftSetting G a U X c) {l : ℕ} (hl : l < c.1.1) {κ : Fin 4}
     {y : Site (nn (hS S) S.mT S.k (l + 1))} (hy : IsFaceBond S c (l + 1) κ y) :
     PlaqLeOnRegion (hS S) S.mT S.k (RetainedUnit.cOf (hS S) S.mT S.k y) (l + 1) κ U
-      (α * (S.L : ℝ) ^ 2 * (((2 * hS S + 1 : ℕ) : ℝ) ^ 2)⁻¹ ^ (l + 1)) := by
-  have hlk : l < S.k := hl.trans_le c.2.1
+      (a * (S.L : ℝ) ^ 2 * (((2 * hS S + 1 : ℕ) : ℝ) ^ 2)⁻¹ ^ (l + 1)) := by
   have hL0 : (0 : ℝ) < (S.L : ℝ) ^ 2 := pow_pos (Nat.cast_pos.2 S.Lpos) 2
-  -- the blocks of `c` lie in `Ω_{j-1}`
-  have hQ : ∀ x : Site (SequenceAverages.N0 S), S.ef x ∈ S.blocks c.1.1 c.1.2.1 c.1.2.2 →
-      x ∈ 𝒩 ∩ S.toDomSeq.Ω (c.1.1 - 1) := fun x hx ↦ by
-    refine ⟨hc𝒩 hx, S.mem_toDomSeq_Ω.2 (S.layer_bonds_i_four hRM c.2.1
-      (BlockFormDirichlet.LayerBump.center_mem_layer S c) ?_)⟩
-    have ha := Lattices.sp_pos (k := S.k) S.Lpos c.1.1
-    have hbd := S.dist_bend c.1.1 c.1.2.1 c.1.2.2
-    have hx' : dist (S.ef x) c.1.2.1 ≤ 3 / 2 * sp S.L S.k c.1.1 ∧
-        dist (S.ef x) (S.bend c.1.1 c.1.2.1 c.1.2.2) ≤ 3 / 2 * sp S.L S.k c.1.1 := by
-      rcases hx with hx | hx <;> have hd := S.mem_Δ_dist hx
-      · exact ⟨by linarith, (dist_triangle _ c.1.2.1 _).trans (by linarith)⟩
-      · rw [dist_comm] at hbd
-        exact ⟨(dist_triangle _ (S.bend c.1.1 c.1.2.1 c.1.2.2) _).trans (by linarith),
-          by linarith⟩
-    unfold BlockFormDirichlet.LayerBump.center
-    split_ifs
-    · exact hx'.1.trans (by linarith)
-    · exact hx'.2.trans (by linarith)
-  have hP := (hb (c.1.1 - 1) ((Nat.sub_le _ _).trans c.2.1)).1.plaqLeOnRegion fun hx ↦
-    hQ _ (hy.ef_img_mem_blocks (Nat.succ_le_of_lt hlk) hx)
+  have hP := hc.plaqBound.plaqLeOnRegion fun hx ↦
+    hy.ef_img_mem_blocks (Nat.succ_le_of_lt (hl.trans_le c.2.1)) hx
   refine hP.mono ?_
   have hL1 : (1 : ℝ) ≤ (S.L : ℝ) ^ 2 := one_le_pow₀ (by exact_mod_cast S.Lpos)
   have hη := Lattices.eta_pos (k := S.k) S.Lpos
@@ -600,21 +637,20 @@ theorem IsFaceBond.plaqLeOnRegion {G : GaugeGroup N} {hG : G.LieInput}
     rw [a0, sp, div_mul_cancel_right₀ hη.ne', inv_pow, inv_pow, pow_right_comm]
   rw [hsp, ← L_eq, mul_assoc, pow_succ' _ l, mul_inv_cancel_left₀ hL0.ne']
   exact mul_le_mul_of_nonneg_left (pow_le_pow_of_le_one (by positivity)
-    (inv_le_one_of_one_le₀ hL1) (by omega)) hα
+    (inv_le_one_of_one_le₀ hL1) (by omega)) ha
 
-/-- **A small form in the blocks of the face bonds of `c`**: if `L^{j(c)}‖X‖ ≤ t` on the bonds in
-and between the blocks of `c`, then `‖X‖ ≤ tL^{-(l+1)}` in the blocks of a face bond of the level
-`l + 1 ≤ j(c)`. -/
-theorem IsFaceBond.normLeOnRegion {X : Form1 N (SequenceAverages.N0 S)} {t : ℝ} (ht : 0 ≤ t)
-    {c : LBond S} (hX : ∀ i x, S.ef x ∈ S.blocks c.1.1 c.1.2.1 c.1.2.2 →
-      S.ef (x + unit _ i) ∈ S.blocks c.1.1 c.1.2.1 c.1.2.2 → (S.L : ℝ) ^ c.1.1 * ‖X i x‖ ≤ t)
+/-- **The form in the blocks of the face bonds of `c`**: in the setting of the lift,
+`‖X‖ ≤ aL^{-(l+1)}` in the blocks of a face bond of the level `l + 1 ≤ j(c)`. -/
+theorem IsFaceBond.normLeOnRegion {G : GaugeGroup N} {a : ℝ} (ha : 0 ≤ a)
+    {U : Config N (SequenceAverages.N0 S)} {X : Form1 N (SequenceAverages.N0 S)} {c : LBond S}
+    (hc : IsBondLiftSetting G a U X c)
     {l : ℕ} (hl : l < c.1.1) {κ : Fin 4} {y : Site (nn (hS S) S.mT S.k (l + 1))}
     (hy : IsFaceBond S c (l + 1) κ y) :
     NormLeOnRegion (hS S) S.mT S.k (RetainedUnit.cOf (hS S) S.mT S.k y) (l + 1) κ X
-      (t * (((2 * hS S + 1 : ℕ) : ℝ) ^ (l + 1))⁻¹) := by
+      (a * (((2 * hS S + 1 : ℕ) : ℝ) ^ (l + 1))⁻¹) := by
   have hL : (1 : ℝ) ≤ S.L := by exact_mod_cast S.Lpos
   refine (NormLeOnRegion.of_mul_norm_le (Q := S.ef ⁻¹' S.blocks c.1.1 c.1.2.1 c.1.2.2)
-    (pow_pos (zero_lt_one.trans_le hL) _) hX fun hx ↦
+    (pow_pos (zero_lt_one.trans_le hL) _) hc.mul_norm_le fun hx ↦
       hy.ef_img_mem_blocks (Nat.succ_le_of_lt (hl.trans_le c.2.1)) hx).mono ?_
   rw [← L_eq]
   gcongr
@@ -622,130 +658,30 @@ theorem IsFaceBond.normLeOnRegion {X : Form1 N (SequenceAverages.N0 S)} {t : ℝ
 
 /-- **`Q I_c Z = 1_c Z`** (Core, `def:chain-fields`), for `L ≥ 3` and a constant `a > 0` which
 depends on `L` and `G` only. -/
-theorem exists_hasBondLift [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier]
-    (hG : G.LieInput) {L : ℕ} (hL : 3 ≤ L) : ∃ a > 0, HasBondLift hG L a := by
+theorem exists_hasBondLift [NeZero N] (G : GaugeGroup N) [CompactSpace G.carrier] {L : ℕ}
+    (hL : 3 ≤ L) : ∃ a > 0, HasBondLift G L a := by
   classical
   obtain ⟨h, hh, hLh⟩ : ∃ h, 1 ≤ h ∧ (L - 1) / 2 = h := ⟨_, by omega, rfl⟩
   obtain ⟨ε, hε, hlift⟩ := exists_Qlin_faceLift_Mpow_eq G G.isClosed_mats hh
   have hL0 : (0 : ℝ) < (L : ℝ) ^ 2 := pow_pos (Nat.cast_pos.2 (by omega)) 2
-  refine ⟨ε / (L : ℝ) ^ 2, div_pos hε hL0,
-    fun S hSL hRM U hU 𝒩 α hα hαa hb X c hc𝒩 hX hc' Z ↦ ?_⟩
+  have ha := div_pos hε hL0
+  refine ⟨ε / (L : ℝ) ^ 2, ha, fun S hSL U X c hc Z ↦ ?_⟩
   obtain rfl : hS S = h := by rw [hS, hSL, hLh]
   subst hSL
   have hle : ∀ b : LBond S, b.1.1 ≤ c.1.1 →
       Qseq S (fun _ ↦ True) logM (moveC U X) (bondLift S (moveC U X) c Z) b =
         (Pi.single c Z : LBond S → Mat) b := fun b hbc ↦ by
     refine Qseq_bondLift_of_le (fun l hl κ y hy ↦ ?_) Z hbc
-    refine hlift (hl.trans_le c.2.1) (fun i hi ↦ four_h_le_nn S (by have := c.2.1; omega)) U hU X
-      κ y ((hy.plaqLeOnRegion hRM hα hb hc𝒩 hl).mono ?_)
-      ((hy.normLeOnRegion (div_pos hε hL0).le hX hl).mono ?_)
-    · exact mul_le_mul_of_nonneg_right ((le_div_iff₀ hL0).1 hαa) (by positivity)
+    refine hlift (hl.trans_le c.2.1) (fun i hi ↦ four_h_le_nn S (by have := c.2.1; omega)) U
+      hc.mem_carrier X κ y ((hy.plaqLeOnRegion ha.le hc hl).mono ?_)
+      ((hy.normLeOnRegion ha.le hc hl).mono ?_)
+    · rw [div_mul_cancel₀ _ hL0.ne']
     · exact mul_le_mul_of_nonneg_right (div_le_self hε.le (one_le_pow₀ (Nat.one_le_cast.2
         S.Lpos))) (by positivity)
-  refine ⟨by rw [hle c le_rfl, Pi.single_eq_same], fun c' hne ↦ ?_⟩
+  refine ⟨by rw [hle c le_rfl, Pi.single_eq_same], fun c' hne hc' ↦ ?_⟩
   rcases le_or_gt c'.1.1 c.1.1 with h | h
   · rw [hle c' h, Pi.single_eq_of_ne hne]
-  · exact Qseq_bondLift_eq_zero h.le (hc' c' h) Z
-
-/-! ### The condition on the coarser bonds -/
-
-/-- A point of `T^{(j)}` in the blocks of a bond of `T^{(j+1)}` lies in the box of the bond. -/
-theorem bm_or_bp_of_mem_blocks {j : ℕ} (hj : j < S.k) {y : Site (nn (hS S) S.mT S.k (j + 1))}
-    {μ : Fin 4} {z : Site (nn (hS S) S.mT S.k j)}
-    (hz : levelPoint S j z ∈ S.blocks (j + 1) (levelPoint S (j + 1) y) μ) :
-    Bm (up (hS S) S.mT S.k j y) (hS S) z ∨ Bp (up (hS S) S.mT S.k j y) (hS S) μ z := by
-  obtain ⟨d, hd, hz'⟩ := parent_offset S hj z
-  have hp : Bm (up (hS S) S.mT S.k j (parent S j z)) (hS S) z := by
-    have := bm_ofs (y := up (hS S) S.mT S.k j (parent S j z))
-      (four_mul_add_two_le_nn _ _ _ _ hj) hd
-    rwa [← hz'] at this
-  obtain ⟨_, _, hu⟩ := S.unique_cell (Nat.succ_le_of_lt hj)
-    (SFBounds.T_zero_of_mem S (levelPoint_mem_lattice S hj.le z))
-  have key {y' : Site (nn (hS S) S.mT S.k (j + 1))}
-      (h : levelPoint S j z ∈ S.Δy (j + 1, levelPoint S (j + 1) y')) : parent S j z = y' :=
-    RetainedGauge.levelPoint_injective S (j + 1) ((hu _ ⟨levelPoint_mem_lattice S hj _,
-      parent_cell S hj z⟩).trans (hu _ ⟨levelPoint_mem_lattice S hj _, (S.mem_Δy.1 h).1⟩).symm)
-  rw [bp_up_iff hj]
-  refine hz.imp (fun h ↦ (key h).subst (motive := fun y ↦ Bm (up _ _ _ j y) _ z) hp) fun h ↦ ?_
-  rw [SFBounds.bend_eq_step, ← levelPoint_step S hj] at h
-  exact (key h).subst (motive := fun y ↦ Bm (up _ _ _ j y) _ z) hp
-
-/-- **The average at the trivial configuration does not vanish on a datum at one bond in the blocks
-of a bond of the next level** in the same direction: some of the straight paths of the mean
-transport pass through the bond, and each of them gives the same positive multiple of the datum. -/
-theorem Qstep_one_ne_zero {h m k j : ℕ} {μ : Fin 4} {y : Site (nn h m k (j + 1))}
-    {w : Site (nn h m k j)} (hn : 4 * h + 4 ≤ nn h m k j) (hw : BoxBond (up h m k j y) h μ μ w)
-    {A : Form1 N (nn h m k j)} {Z : Mat} (hZ : Z ≠ 0) (hA : ∀ z, A μ z = if z = w then Z else 0) :
-    Qstep h m k j 1 A μ y ≠ 0 := fun h0 ↦ by
-  have hsum := sq_smul_Qstep_one_apply A μ y
-  rw [Pi.smul_apply, Pi.smul_apply, h0, smul_zero, eq_comm, smul_eq_zero_iff_right
-    (inv_ne_zero (pow_ne_zero _ (Nat.cast_ne_zero.2 (by omega)))), ← Finset.sum_product'] at hsum
-  simp only [hA] at hsum
-  rw [← Finset.sum_filter, Finset.sum_const, ← Nat.cast_smul_eq_nsmul ℂ, smul_eq_zero,
-    or_iff_left hZ, Nat.cast_eq_zero, Finset.card_eq_zero, Finset.filter_eq_empty_iff] at hsum
-  obtain ⟨hv, hv'⟩ := box_bond hn hw
-  set v := rep (up h m k j y) h w with hvdef
-  -- the straight path through `w` starts at the point `x` of the block
-  obtain ⟨x, hx⟩ := offP_surj h (v := Function.update v μ (min (v μ) h)) fun σ ↦ by
-    have h1 := hv σ
-    by_cases hσ : σ = μ
-    · subst hσ
-      simp only [Function.update_self]
-      simp only [loD, hiD] at h1
-      omega
-    · simpa [Function.update_of_ne hσ, loD, hiD, hσ] using h1
-  refine hsum (x := (x, (v μ - min (v μ) h).toNat)) (Finset.mem_product.2
-    ⟨Finset.mem_univ _, Finset.mem_range.2 ?_⟩) ?_
-  · have := (hv' μ).2
-    simp only [hiD, Pi.add_apply, Pi.single_eq_same, or_self, ite_true] at this
-    omega
-  · rw [← natCast_zsmul, ← ofs_add_single, hx, Int.toNat_of_nonneg (by omega)]
-    refine (congrArg (ofs _) (funext fun σ ↦ ?_)).trans (ofs_rep (up h m k j y) h w)
-    by_cases hσ : σ = μ
-    · subst hσ
-      simp [hvdef]
-    · simp [Function.update_of_ne hσ, Pi.single_eq_of_ne hσ, hvdef]
-
-/-- **`Q I_c Z = 1_c Z` fails for a bond `c` in the blocks of a bond `c'` of the next layer** (Core,
-`def:chain-fields`, where it is stated for every bond `c`): at `U = 1` the average at a bond `c'` in
-the direction of `c` does not vanish on `I_c Z`, `Z ≠ 0`.  Such `c'` occur at the boundary of
-`Ω_{j+1}`: one end of `c'` lies outside `Ω_{j+1}`, and the bonds `c` inside the block of that end
-belong to the layer `j` when they have an end in `Ω_j`. -/
-theorem Qseq_one_bondLift_ne_zero {c c' : LBond S} (hj : c'.1.1 = c.1.1 + 1)
-    (hμ : c'.1.2.2 = c.1.2.2) (h1 : c.1.2.1 ∈ S.blocks c'.1.1 c'.1.2.1 c'.1.2.2)
-    (h2 : S.bend c.1.1 c.1.2.1 c.1.2.2 ∈ S.blocks c'.1.1 c'.1.2.1 c'.1.2.2) {Z : Mat}
-    (hZ : Z ≠ 0) : Qseq S (fun _ ↦ True) logM 1 (bondLift S 1 c Z) c' ≠ 0 := by
-  have hlog : LogM ((1 : GLN) : Mat) = 0 := by rw [Units.val_one, LogM_one]
-  obtain ⟨ε, hε, hlift⟩ := exists_Qlin_faceLift_eq N (hS S)
-  have hQ : Qcomp (hS S) S.mT S.k (fun _ ↦ True) logM 1 c.1.1 (bondLift S 1 c Z) =
-      bondSingle S c Z :=
-    (Qcomp_compLift (P := IsFaceBond S c) c.2.1 (fun l hl ↦ four_h_le_nn S (hl.trans_le c.2.1))
-      (fun l hl κ y hy z hz hz' ↦ hy.of_bm hl hz hz')
-      (fun l hl κ y _ ↦ by
-        have h0 := hlift 1 0 (four_h_le_nn S (hl.trans_le c.2.1)) (up (hS S) S.mT S.k l y) κ
-          (fun _ _ _ ↦ by simp) (fun μ' ν' z _ ↦ by
-            rw [plaq_eq]
-            simpa [SupportCont.hs_zero] using hε.le) fun _ _ _ ↦ by simpa using hε.le
-        rw [Mpow_one hlog]
-        rwa [RelativeAverage.moveC_zero] at h0)
-      (fun κ y hy ↦ isFaceBond_of_bondSingle_ne_zero c hy)).1
-  obtain ⟨⟨j', y', μ'⟩, hc'⟩ := c'
-  obtain rfl : j' = c.1.1 + 1 := hj
-  obtain rfl : μ' = c.1.2.2 := hμ
-  have hjk : c.1.1 < S.k := hc'.1
-  have hy' : levelPoint S (c.1.1 + 1) (crd S (c.1.1 + 1) y') = y' :=
-    levelPoint_crd S hc'.1 hc'.2.1
-  have hc := levelPoint_crd S c.2.1 c.2.2.1
-  change Qcomp (hS S) S.mT S.k (fun _ ↦ True) logM 1 (c.1.1 + 1) (bondLift S 1 c Z) c.1.2.2
-    (crd S (c.1.1 + 1) y') ≠ 0
-  rw [Qcomp_succ, LinearMap.comp_apply, hQ, Mpow_one hlog]
-  refine Qstep_one_ne_zero (four_h_le_nn S hjk) (w := crd S c.1.1 c.1.2.1)
-    ⟨bm_or_bp_of_mem_blocks hjk ?_, bm_or_bp_of_mem_blocks hjk ?_⟩ hZ fun z ↦ ?_
-  · rw [hy', hc]
-    exact h1
-  · rw [hy', levelPoint_step S c.2.1, hc, ← SFBounds.bend_eq_step]
-    exact h2
-  · rw [bondSingle_apply, Pi.single_eq_same, Pi.single_apply]
+  · exact Qseq_bondLift_eq_zero h.le (hc' h) Z
 
 end SequenceOperators
 
