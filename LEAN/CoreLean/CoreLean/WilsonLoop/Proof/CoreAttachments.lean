@@ -996,6 +996,9 @@ theorem coreAttachments : True := by
   have _ := @Label.AreSmallOld.notMem_bondsMeeting_treatedBoxRegion_of_mem_boundaryBonds
   have _ := @Label.AreSmallOld.sc_chainOuterSeq_eq_of_mem_boundaryBonds
   have _ := @DomainSeq.gaugedMove_congr_seq
+  -- the data of the second configuration as those of a link (prop:second-configuration)
+  have _ := @Label.AreSmallOld.IsSecondFrame.exists_secondExponent
+  have _ := @Label.AreSmallOld.IsSecondFrame.linkData_eq_transform
   trivial
 
 end CoreLean.WilsonLoop
