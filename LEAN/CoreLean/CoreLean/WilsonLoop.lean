@@ -490,6 +490,8 @@ public import CoreLean.WilsonLoop.Core.PotentialCollection
 public import CoreLean.WilsonLoop.Core.PotentialContinuity
 public import CoreLean.WilsonLoop.Core.PotentialData
 public import CoreLean.WilsonLoop.Core.PrincipalConstraintTranslation
+public import CoreLean.WilsonLoop.Core.QuadraticInfraredSplitting
+public import CoreLean.WilsonLoop.Core.QuadraticInfraredSplittingTaylor
 public import CoreLean.WilsonLoop.Core.RComponent
 public import CoreLean.WilsonLoop.Core.RComponentComm
 public import CoreLean.WilsonLoop.Core.RDecomposition
@@ -982,6 +984,7 @@ public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Group.Prod
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Haar
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.Average
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.CubeLineDeriv
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.FiberIntegral
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.FiberIntegral.InnerProductSpace
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.Lebesgue.Add
