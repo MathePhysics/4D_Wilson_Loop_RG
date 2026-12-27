@@ -923,6 +923,9 @@ theorem coreAttachments : True := by
   have _ := @HasSupportMovedMinimiser.exists_norm_wilsonBox_centred_sub_le
   have _ := @HasSupportMovedMinimiser.exists_norm_wilsonOuter_centred_sub_le
   have _ := @HasSupportMovedMinimiser.exists_norm_wilsonCollar_centred_sub_le
+  -- the hypotheses of `lem:wilson-tail` at its centres: the data agree and are regular
+  have _ := @Label.AreSmallOld.IsWilsonPartCentreAt.wilsonTailDataAgree
+  have _ := @MinimiserConstants.IsBoxGeneralConstants.exists_wilsonTailRegular
   -- two of its steps at a regular centre, where the proposition uses the forms at a base in the
   -- domain: (B2), and the part (B1)(iii)
   have _ := @HasSupportMovedMinimiser.exists_quadraticTail_action_sub_le

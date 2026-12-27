@@ -227,6 +227,7 @@ public import CoreLean.WilsonLoop.Core.WilsonLocalComplexStationary
 public import CoreLean.WilsonLoop.Core.WilsonPartMoves
 public import CoreLean.WilsonLoop.Core.WilsonTail
 public import CoreLean.WilsonLoop.Core.WilsonTailAtBody
+public import CoreLean.WilsonLoop.Core.WilsonTailAtCentre
 public import CoreLean.WilsonLoop.Core.WilsonTailAtData
 public import CoreLean.WilsonLoop.Core.WilsonTailAtMinimisers
 public import CoreLean.WilsonLoop.Core.WilsonTailAtNewBackground
