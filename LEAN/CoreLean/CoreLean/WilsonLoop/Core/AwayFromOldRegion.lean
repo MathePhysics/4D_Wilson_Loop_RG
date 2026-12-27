@@ -34,11 +34,11 @@ In the namespace `CoreLean.WilsonLoop.Label.IsSmallOld`, for `U''` with regular 
 * `averages_lastStage_eq`: its averages on the bonds of its layers.
 * `bondDeviation_averages_one_le`: its averages on the boundary bonds near the old region, by
   `cor:axial-straight`.
+* `isCritical_restrict_lastStage`, `isRegularData_averages_lastStage`: `U''` on `Y`.
 
 In the namespace `CoreLean.WilsonLoop.Label.IsSmallOld.LastStageReference`:
 
-* `isCritical_restrict`, `isRegularData_averages`: `U^♮_0` on `Y`; `isCritical_restrict_lastStage`,
-  `isRegularData_averages_lastStage`: `U''` on `Y`.
+* `isCritical_restrict`, `isRegularData_averages`: `U^♮_0` on `Y`.
 * `averages_lastStage_eq_expChart_mul`, `bondDeviation_averages_le_of_isBoundaryBond`: the averages
   of `U''` against those of `U^♮_0`, on the common bonds of the two sequences and on the boundary
   bonds.
@@ -294,6 +294,50 @@ theorem bondDeviation_averages_one_le (hS : 𝔫.MinimiserSetting K hr hG eMc)
   rw [← ENNReal.ofReal_add (mul_nonneg (zero_le_one.trans hs.one_le)
     (mul_nonneg K.B₃_nonneg ha₀)) hϖ]
 
+/-- **`U''` is critical on `Y` for its averages** (Core, the proof of `prop:last-tests`, "Away from
+the old region"; `prop:comparison`(i)). -/
+theorem isCritical_restrict_lastStage (hS : 𝔫.MinimiserSetting K hr hG eMc) (ha : a ≤ K.a₁v)
+    (hW : IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 P.depth)
+      ((C.pi n ℓ.ord_le).unionSites X) W a)
+    (hF : SupportField.restrict _ F = hX.localMinimiser hL 𝔫 P.depth W) :
+    IsCritical 𝔫.cubeTest.hr (hX.boxHoleSeq hL 𝔫)
+      ((C.pi n ℓ.ord_le).unionSites X ∩ (ℓ.oldNbhd X (P.oldOrder n) 1)ᶜ) 𝔫.cubeTest.hG
+      𝔫.cubeTest.a₀v (Data.averages 𝔫.cubeTest.hr F) (SupportField.restrict _ F) :=
+  have H := hS.minimiserHyp_stageLocalSeq hX hL P.depth
+  have H' := hS.minimiserHyp hS.eMc_eq.ge _ (hS.boxHoleSupport hX hL)
+  IsCritical.restrict_averages_of_Ω_subset (hX.boxHoleSeq_Ω_subset hL 𝔫) H.two_mul_L_le
+    H'.two_mul_L_le H.hasCollar H'.hasCollar inter_subset_left
+    (hF ▸ (isCritical_localMinimiser hS ha hW).1)
+
+/-- **The averages of `U''` are regular on `Y`** with the constant `2 L² B₃ a` (Core, the proof of
+`prop:last-tests`, "Away from the old region"; `lem:two-minimisers`(i)). -/
+theorem isRegularData_averages_lastStage (hS : 𝔫.MinimiserSetting K hr hG eMc) (ha₀ : 0 ≤ a)
+    (ha : a ≤ K.a₁v) (hW : IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 P.depth)
+      ((C.pi n ℓ.ord_le).unionSites X) W a)
+    (hF : SupportField.restrict _ F = hX.localMinimiser hL 𝔫 P.depth W)
+    (hα : (C.L : ℝ) ^ 2 * (K.B₃ * a) ≤ regAvgSmallConst G 𝔫.cubeTest.r C.L) :
+    IsRegularData 𝔫.cubeTest.hr (hX.boxHoleSeq hL 𝔫)
+      ((C.pi n ℓ.ord_le).unionSites X ∩ (ℓ.oldNbhd X (P.oldOrder n) 1)ᶜ)
+      (Data.averages 𝔫.cubeTest.hr F) (2 * ((C.L : ℝ) ^ 2 * (K.B₃ * a))) := by
+  have H' := hS.minimiserHyp hS.eMc_eq.ge _ (hS.boxHoleSupport hX hL)
+  have hU := (localMinimiser_mem_regularFields_inter_fieldsWithData hS hX hL ha₀ ha hW).1
+  have := isRegularData_averages_extend_of_mem_regularFields 𝔫.cubeTest.hr (hX.boxHoleSeq hL 𝔫)
+    H'.two_mul_L_le H'.hasCollar _ (hX.boxHoleSeq_Ω_subset hL 𝔫) inter_subset_left
+    𝔫.cubeTest.hG (mul_nonneg K.B₃_nonneg ha₀) hα (hF ▸ hU) F
+  exact SupportField.extend_restrict (D := (C.pi n ℓ.ord_le).unionSites X) F ▸ this
+
+/-- `U'' ∈ 𝔘_Y(B₃ a)` for the sequence `{Ω^Y_i}` (Core, `eq:operation-class`). -/
+theorem restrict_lastStage_mem_regularFields (hS : 𝔫.MinimiserSetting K hr hG eMc) (ha₀ : 0 ≤ a)
+    (ha : a ≤ K.a₁v) (hW : IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 P.depth)
+      ((C.pi n ℓ.ord_le).unionSites X) W a)
+    (hF : SupportField.restrict _ F = hX.localMinimiser hL 𝔫 P.depth W) :
+    SupportField.restrict
+        ((C.pi n ℓ.ord_le).unionSites X ∩ (ℓ.oldNbhd X (P.oldOrder n) 1)ᶜ) F ∈
+      regularFields (hX.boxHoleSeq hL 𝔫) _ 𝔫.cubeTest.hG (K.B₃ * a) :=
+  DomainSeq.regularFields_subset_of_Ω_subset _ _ (hX.boxHoleSeq_Ω_subset hL 𝔫) _ _ _
+    (restrict_mem_regularFields_of_subset inter_subset_left
+      (hF ▸ (localMinimiser_mem_regularFields_inter_fieldsWithData hS hX hL ha₀ ha hW).1))
+
 end LastStage
 
 /-! ### The field `B'` on `𝐁_0` as a function on all bonds -/
@@ -517,29 +561,7 @@ theorem isCritical_restrict (h : hX.LastStageReference hL 𝔫 α a δ ϑ B' W U
   h.isCritical.restrict_averages_of_Ω_subset (hX.boxHoleSeq_Ω_subset_freeSeq_Ω hL 𝔫)
     H.two_mul_L_le H'.two_mul_L_le H.hasCollar H'.hasCollar inter_subset_left
 
-/-- **`U''` is critical on `Y` for its averages** (Core, the proof of `prop:last-tests`, "Away from
-the old region"; `prop:comparison`(i)). -/
-theorem isCritical_restrict_lastStage (h : hX.LastStageReference hL 𝔫 α a δ ϑ B' W U₀)
-    (hS : 𝔫.MinimiserSetting K hr hG eMc) (ha : a ≤ K.a₁v)
-    (hF : SupportField.restrict _ F = hX.localMinimiser hL 𝔫 P.depth W) :
-    IsCritical 𝔫.cubeTest.hr (hX.boxHoleSeq hL 𝔫)
-      ((C.pi n ℓ.ord_le).unionSites X ∩ (ℓ.oldNbhd X (P.oldOrder n) 1)ᶜ) 𝔫.cubeTest.hG
-      𝔫.cubeTest.a₀v (Data.averages 𝔫.cubeTest.hr F) (SupportField.restrict _ F) :=
-  have H := hS.minimiserHyp_stageLocalSeq hX hL P.depth
-  have H' := hS.minimiserHyp hS.eMc_eq.ge _ (hS.boxHoleSupport hX hL)
-  IsCritical.restrict_averages_of_Ω_subset (hX.boxHoleSeq_Ω_subset hL 𝔫) H.two_mul_L_le
-    H'.two_mul_L_le H.hasCollar H'.hasCollar inter_subset_left
-    (hF ▸ (isCritical_localMinimiser hS ha h.isRegularData).1)
-
 /-! #### (b) Their averages are regular on `Y` -/
-
-/-- **`U''` lies in `𝔘_X(B₃ a)` and has the data `W`** (Core, `eq:operation-class`). -/
-theorem localMinimiser_mem (h : hX.LastStageReference hL 𝔫 α a δ ϑ B' W U₀)
-    (hS : 𝔫.MinimiserSetting K hr hG eMc) (ha : a ≤ K.a₁v) :
-    hX.localMinimiser hL 𝔫 P.depth W ∈
-      regularFields (hX.stageLocalSeq hL 𝔫 P.depth) _ 𝔫.cubeTest.hG (K.B₃ * a) ∩
-        fieldsWithData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 P.depth) _ W :=
-  localMinimiser_mem_regularFields_inter_fieldsWithData hS hX hL h.a_nonneg ha h.isRegularData
 
 /-- **The averages of `U^♮_0` are regular on `Y`** with the constant `2 L² α` (Core, the proof of
 `prop:last-tests`, "Away from the old region"; `lem:two-minimisers`(i)). -/
@@ -552,22 +574,6 @@ theorem isRegularData_averages (h : hX.LastStageReference hL 𝔫 α a δ ϑ B' 
   have H' := hS.minimiserHyp hS.eMc_eq.ge _ (hS.boxHoleSupport hX hL)
   exact h.isRegularData_averages_of_Ω_subset H'.two_mul_L_le H'.hasCollar inter_subset_left
     (hX.boxHoleSeq_Ω_subset_freeSeq_Ω hL 𝔫) hα
-
-/-- **The averages of `U''` are regular on `Y`** with the constant `2 L² B₃ a` (Core, the proof of
-`prop:last-tests`, "Away from the old region"; `lem:two-minimisers`(i)). -/
-theorem isRegularData_averages_lastStage (h : hX.LastStageReference hL 𝔫 α a δ ϑ B' W U₀)
-    (hS : 𝔫.MinimiserSetting K hr hG eMc) (ha : a ≤ K.a₁v)
-    (hF : SupportField.restrict _ F = hX.localMinimiser hL 𝔫 P.depth W)
-    (hα : (C.L : ℝ) ^ 2 * (K.B₃ * a) ≤ regAvgSmallConst G 𝔫.cubeTest.r C.L) :
-    IsRegularData 𝔫.cubeTest.hr (hX.boxHoleSeq hL 𝔫)
-      ((C.pi n ℓ.ord_le).unionSites X ∩ (ℓ.oldNbhd X (P.oldOrder n) 1)ᶜ)
-      (Data.averages 𝔫.cubeTest.hr F) (2 * ((C.L : ℝ) ^ 2 * (K.B₃ * a))) := by
-  have H' := hS.minimiserHyp hS.eMc_eq.ge _ (hS.boxHoleSupport hX hL)
-  have hU := (h.localMinimiser_mem hS ha).1
-  have := isRegularData_averages_extend_of_mem_regularFields 𝔫.cubeTest.hr (hX.boxHoleSeq hL 𝔫)
-    H'.two_mul_L_le H'.hasCollar _ (hX.boxHoleSeq_Ω_subset hL 𝔫) inter_subset_left
-    𝔫.cubeTest.hG (mul_nonneg K.B₃_nonneg h.a_nonneg) hα (hF ▸ hU) F
-  exact SupportField.extend_restrict (D := (C.pi n ℓ.ord_le).unionSites X) F ▸ this
 
 /-! #### (c) The averages of `U''` against those of `U^♮_0` -/
 
@@ -739,7 +745,7 @@ theorem exists_isTwoMinimisersSetting
           B i b = hX.boxLieField hL hG B' i b := by
   obtain ⟨B, hEq, hB, hB'⟩ := h.exists_eqOnLayers_expMul hS h𝔱 hs ha hacs hΔ hF
   have hU₀ := h.isCritical_restrict hS
-  have hU := h.isCritical_restrict_lastStage hS ha hF
+  have hU := isCritical_restrict_lastStage hS ha h.isRegularData hF
   have hreg := (h.isRegularData_averages hS hα).mono hαε
   rw [hS.a₀v_eq] at hU₀ hU
   have hΔ₀ := (norm_nonneg _).trans (hB 0 (0, 0))

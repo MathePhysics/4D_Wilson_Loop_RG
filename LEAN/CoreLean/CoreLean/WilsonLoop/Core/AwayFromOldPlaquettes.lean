@@ -275,17 +275,6 @@ theorem restrict_mem_regularFields (h : hX.LastStageReference hL 𝔫 α a δ ϑ
   DomainSeq.regularFields_subset_of_Ω_subset _ _ (hX.boxHoleSeq_Ω_subset_freeSeq_Ω hL 𝔫) _ _ _
     (restrict_mem_regularFields_of_subset inter_subset_left h.mem_regularFields)
 
-/-- `U'' ∈ 𝔘_Y(B₃ a)` for the sequence `{Ω^Y_i}` (Core, `eq:operation-class`). -/
-theorem restrict_lastStage_mem_regularFields (h : hX.LastStageReference hL 𝔫 α a δ ϑ B' W U₀)
-    (hS : 𝔫.MinimiserSetting K hr hG eMc) (ha : a ≤ K.a₁v)
-    (hF : SupportField.restrict _ F = hX.localMinimiser hL 𝔫 P.depth W) :
-    SupportField.restrict
-        ((C.pi n ℓ.ord_le).unionSites X ∩ (ℓ.oldNbhd X (P.oldOrder n) 1)ᶜ) F ∈
-      regularFields (hX.boxHoleSeq hL 𝔫) _ 𝔫.cubeTest.hG (K.B₃ * a) :=
-  DomainSeq.regularFields_subset_of_Ω_subset _ _ (hX.boxHoleSeq_Ω_subset hL 𝔫) _ _ _
-    (restrict_mem_regularFields_of_subset inter_subset_left
-      (hF ▸ (h.localMinimiser_mem hS ha).1))
-
 /-- **`U''` and `U^♮_0` on `Y` are in the setting of `lem:two-minimisers`(ii), and in `𝔘_Y(α')`**
 (Core, the proof of `prop:last-tests`, "Away from the old region"). -/
 theorem exists_isTwoMinimisersSetting_and_mem (h : hX.LastStageReference hL 𝔫 α a δ ϑ B' W U₀)
@@ -310,7 +299,8 @@ theorem exists_isTwoMinimisersSetting_and_mem (h : hX.LastStageReference hL 𝔫
     (hα.trans (hS.L_eq ▸ hcl.le_regAvgSmallConst.trans_eq (by rw [hS.r_eq])))
     ((mul_le_mul_of_nonneg_left hα zero_le_two).trans (hS.L_eq ▸ hcl.le_εStar)) hsm.deviation_le hF
   exact ⟨B, hB, regularFields_mono hsm.α_le h.restrict_mem_regularFields,
-    regularFields_mono hsm.B₃_mul_le (h.restrict_lastStage_mem_regularFields hS hsm.a_le hF)⟩
+    regularFields_mono hsm.B₃_mul_le (restrict_lastStage_mem_regularFields hS
+      h.a_nonneg hsm.a_le h.isRegularData hF)⟩
 
 /-- **The plaquettes of `U''` and `U^♮_0` away from the old region** (Core, `eq:last-tests-away`
 with the distance `d ≤ ½ L M R_{h+1}` of the plaquettes from the boundary bonds): let `p` be a
