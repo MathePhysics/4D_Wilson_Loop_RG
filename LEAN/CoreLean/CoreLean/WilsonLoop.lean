@@ -595,6 +595,7 @@ public import CoreLean.WilsonLoop.Core.CoverStepTerms
 public import CoreLean.WilsonLoop.Core.CreatedConstants
 public import CoreLean.WilsonLoop.Core.CreatedInvariance
 public import CoreLean.WilsonLoop.Core.CreatedTerms
+public import CoreLean.WilsonLoop.Core.CriticalActionComparison
 public import CoreLean.WilsonLoop.Core.CriticalBall
 public import CoreLean.WilsonLoop.Core.CriticalCovariance
 public import CoreLean.WilsonLoop.Core.CriticalCurrent
