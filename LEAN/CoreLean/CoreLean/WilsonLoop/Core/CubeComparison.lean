@@ -150,23 +150,34 @@ theorem centre_mem_siteNbhd_of_mem_layerBonds_minimalSeq (hL : 11 ≤ S.L) (hM�
 
 end MinimalSeq
 
-/-! ### The distance from `□^∼` to the lower layers -/
+/-! ### The distance from `□^{∼l}` to the lower layers -/
 
-/-- **The weighted distance from `□^∼` to the lower layers of the minimal sequence of `Y = □^{∼4}`**
-(Core, the proof of `lem:cube-comparison`): for `1 ≤ M_c ≤ M₂` and `R_i ≥ 8`, the centre of the
-block of a point `z` of `□^∼` is at the weighted distance `2 M₂ R_i` from every point within
-`4 M_c a_i` of the complement of `Y`, for a sequence of the order `i`.  The point `z` is
-`3 M₂ R_i a_i` away from the complement, and `3 M₂ R_i - 4 M_c - 1 ≥ 2 M₂ R_i`. -/
-theorem CubeSystem.two_mul_le_siteDist_of_mem_cubeSupport_one {C : CubeSystem} {e : ℕ}
+/-- `4 M_c + 2 ≤ M₂ R_i` for `1 ≤ M_c ≤ M₂` and `R_i ≥ 8`: the lower layers of the problem of a cube
+of `𝗌_i` and two blocks more fit into one cube of `𝗆_i`. -/
+theorem CubeSystem.four_mul_pow_add_two_le {C : CubeSystem} {i eMc : ℕ} (hR : 8 ≤ C.R i)
+    (hM₂ : eMc ≤ C.eM₂) : 4 * C.L ^ eMc + 2 ≤ C.M₂ * C.R i := by
+  have hM : C.L ^ eMc ≤ C.M₂ := Nat.pow_le_pow_right C.L_pos hM₂
+  have hM₀ : 1 ≤ C.L ^ eMc := Nat.pow_pos C.L_pos
+  nlinarith
+
+/-- **The weighted distance from `□^{∼l}` to the lower layers of the minimal sequence of
+`Y = □^{∼4}`** (Core, the proofs of `lem:cube-comparison` and `prop:preparatory-tests`(v)): let
+`1 ≤ M_c ≤ M₂`, `R_i ≥ 8` and `l + s + 1 = 4`, and let the point `z` be within `a_i` of `□^{∼l}`.
+Then the centre of the block of `z` is at the weighted distance `s M₂ R_i` from every point within
+`4 M_c a_i` of the complement of `Y`, for a sequence of the order `i`: a point of `□^{∼l}` is
+`(s + 1) M₂ R_i a_i` away from the complement, and `M₂ R_i ≥ 4 M_c + 2`. -/
+theorem CubeSystem.mul_le_siteDist_of_mem_siteNbhd_cubeSupport {C : CubeSystem} {e : ℕ}
     {he : e ≤ C.mT} {R : ℕ} [NeZero R] {D : DomainSeq C.toScales e he R} {i : ℕ} (hi : i ≤ C.k)
     (hΩ : D.Ω (i + 1) = ∅) (hR : 8 ≤ C.R i) {eMc : ℕ} (hM₂ : eMc ≤ C.eM₂) {c : (C.s i hi).Idx}
-    {z y : Site C.size} (hz : z ∈ cubeSupport C i hi c 1)
+    {l s : ℕ} (hls : l + (s + 1) = 4) {z y : Site C.size}
+    (hz : z ∈ siteNbhd (cubeSupport C i hi c l) (C.L ^ i))
     (hy : y ∈ siteNbhd (cubeSupport C i hi c 4)ᶜ (4 * C.L ^ eMc * C.L ^ i)) :
-    2 * ((C.M₂ : ℝ) * C.R i) ≤ D.siteDist (SmallFieldBlocks.bc D.toDomSeq z) y := by
+    s * ((C.M₂ : ℝ) * C.R i) ≤ D.siteDist (SmallFieldBlocks.bc D.toDomSeq z) y := by
   obtain ⟨w, hw, hyw⟩ := mem_siteNbhd.1 hy
-  have h₁ : 3 * (C.M₂ * C.R i * C.L ^ i) ≤ Blocks.dinf z w - 1 := by
+  obtain ⟨z₀, hz₀, hzz₀⟩ := mem_siteNbhd.1 hz
+  have h₁ : (s + 1) * (C.M₂ * C.R i * C.L ^ i) ≤ Blocks.dinf z₀ w - 1 := by
     have h := (C.m i hi).distGE_unionSites_enlargeIter
-      (CubeGrid.refine (C.m i hi) (C.s i hi) {c}) 1 3 z hz w hw
+      (CubeGrid.refine (C.m i hi) (C.s i hi) {c}) l (s + 1) z₀ hz₀ w (by rwa [hls])
     rwa [C.m_side hi] at h
   have hsc : D.toDomSeq.sc z ≤ i := by
     by_contra! h
@@ -175,13 +186,13 @@ theorem CubeSystem.two_mul_le_siteDist_of_mem_cubeSupport_one {C : CubeSystem} {
     (SmallFieldBlocks.dinf_bc_lt D.toDomSeq z).trans_le (Nat.pow_le_pow_right C.L_pos hsc)
   have h₃ := Blocks.dinf_triangle z (SmallFieldBlocks.bc D.toDomSeq z) w
   have h₄ := Blocks.dinf_triangle (SmallFieldBlocks.bc D.toDomSeq z) y w
-  have hM : C.L ^ eMc ≤ C.M₂ := Nat.pow_le_pow_right C.L_pos hM₂
-  have hM₀ : 1 ≤ C.L ^ eMc := Nat.pow_pos C.L_pos
-  have hRM : 4 * C.L ^ eMc + 1 ≤ C.M₂ * C.R i := by nlinarith
-  have hpow := Nat.mul_le_mul_right (C.L ^ i) hRM
-  have h₅ : 2 * (C.M₂ * C.R i) * C.L ^ i ≤ Blocks.dinf (SmallFieldBlocks.bc D.toDomSeq z) y := by
-    rw [add_mul, one_mul] at hpow
-    rw [Nat.mul_assoc 2]
+  have h₆ := Blocks.dinf_triangle z₀ z w
+  have hpow := Nat.mul_le_mul_right (C.L ^ i) (CubeSystem.four_mul_pow_add_two_le hR hM₂)
+  have h₅ : s * (C.M₂ * C.R i) * C.L ^ i ≤ Blocks.dinf (SmallFieldBlocks.bc D.toDomSeq z) y := by
+    rw [Blocks.dinf_comm] at hzz₀
+    rw [add_mul] at hpow
+    rw [add_mul, one_mul] at h₁
+    rw [Nat.mul_assoc s]
     omega
   refine le_trans ?_ (D.dinf_div_pow_le_siteDist hΩ _ y)
   rw [le_div_iff₀ (pow_pos (Nat.cast_pos.2 C.L_pos) _)]
@@ -526,8 +537,9 @@ theorem TwoMinimisersComparison.cubeComparison (h : K.TwoMinimisersComparison hr
     hEq (fun l hl b hb hli ↦ ?_) (fun l hl b hb hli ↦ hBlow l hl hli b hb)
     (by linarith [hsm.le_aCirc]) i x μ ρ (2 * ((C.M₂ : ℝ) * C.R i)) hxY (fun z hz ↦ ?_)
     (hUeq.trans_le (hp.trans hsm.le_twoMinimisersThreshold))
-    (fun z hz l hl b hb hli y hy ↦ CubeSystem.two_mul_le_siteDist_of_mem_cubeSupport_one hi hΩ' hR
-      hM₂ (hx hz) (hnear l hl hli b hb y hy))
+    (fun z hz l hl b hb hli y hy ↦ by
+      simpa using CubeSystem.mul_le_siteDist_of_mem_siteNbhd_cubeSupport hi hΩ' hR hM₂ (s := 2) rfl
+        (subset_siteNbhd _ _ (hx hz)) (hnear l hl hli b hb y hy))
   · refine h₂.trans_eq ?_
     refine congrArg₂ (· + ·) hUeq ?_
     rw [show Q.δ₂ / 2 * (2 * ((C.M₂ : ℝ) * C.R i)) = Q.δ₂ * (C.M₂ * C.R i) by ring]
