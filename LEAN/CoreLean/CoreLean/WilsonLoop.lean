@@ -477,12 +477,12 @@ public import CoreLean.WilsonLoop.Core.ComparisonRegionAction
 public import CoreLean.WilsonLoop.Core.ComplexAverage
 public import CoreLean.WilsonLoop.Core.ComplexAverageGauge
 public import CoreLean.WilsonLoop.Core.ComplexAxialMinimiser
-public import CoreLean.WilsonLoop.Core.ComplexConstraintField
 public import CoreLean.WilsonLoop.Core.ComplexComparison
 public import CoreLean.WilsonLoop.Core.ComplexComparisonAction
 public import CoreLean.WilsonLoop.Core.ComplexComparisonExistence
 public import CoreLean.WilsonLoop.Core.ComplexComparisonPair
 public import CoreLean.WilsonLoop.Core.ComplexComparisonRegion
+public import CoreLean.WilsonLoop.Core.ComplexConstraintField
 public import CoreLean.WilsonLoop.Core.ComplexData
 public import CoreLean.WilsonLoop.Core.ComplexDerivCalculus
 public import CoreLean.WilsonLoop.Core.ComplexDerivFamily
@@ -590,8 +590,8 @@ public import CoreLean.WilsonLoop.Core.CriticalMinimality
 public import CoreLean.WilsonLoop.Core.CriticalOrbitGauge
 public import CoreLean.WilsonLoop.Core.CriticalPathLinear
 public import CoreLean.WilsonLoop.Core.CriticalRegular
-public import CoreLean.WilsonLoop.Core.CubeAction
 public import CoreLean.WilsonLoop.Core.CrossingBonds
+public import CoreLean.WilsonLoop.Core.CubeAction
 public import CoreLean.WilsonLoop.Core.CubeAverages
 public import CoreLean.WilsonLoop.Core.CubeBoxCard
 public import CoreLean.WilsonLoop.Core.CubeCollar
@@ -1887,8 +1887,8 @@ public import CoreLean.WilsonLoop.Core.SignedPermRelativeAverage
 public import CoreLean.WilsonLoop.Core.SignedPermSequenceAverages
 public import CoreLean.WilsonLoop.Core.SingleMark
 public import CoreLean.WilsonLoop.Core.SingularFactorTwist
-public import CoreLean.WilsonLoop.Core.SiteDistanceBoundary
 public import CoreLean.WilsonLoop.Core.SiteCutoff
+public import CoreLean.WilsonLoop.Core.SiteDistanceBoundary
 public import CoreLean.WilsonLoop.Core.SiteGraph
 public import CoreLean.WilsonLoop.Core.SiteNeighbourhood
 public import CoreLean.WilsonLoop.Core.SiteSets
@@ -2793,8 +2793,8 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Log.Base
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Log.IsBigO
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Log.NormAsymptotics
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Log.PolynomialBounds
-public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Log.Summable
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Log.PosLog
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Log.Summable
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Log.ZPowAsymptotics
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.MayerExpansion
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.MeanExp
