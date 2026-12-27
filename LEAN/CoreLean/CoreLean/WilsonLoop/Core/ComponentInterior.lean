@@ -23,6 +23,8 @@ of the third field of the chain (`def:chain-fields`).
 
 * `CoreLean.WilsonLoop.Label.mem_componentInterior`: a site lies in `X^{∼-d}` iff the cubes of
   `𝗋_n` within the index distance `d` of its cube lie in `X`.
+* `CoreLean.WilsonLoop.Label.componentInterior_subset_unionSites_shrink`: `X^{∼-d}` lies in the
+  set which the same operation gives with the cubes of `π_n`.
 * `CoreLean.WilsonLoop.Label.distGE_componentInterior`: `X^{∼-d}` is at the distance `d M R_n a_n`
   from the complement of `X`; `CoreLean.WilsonLoop.Label.distGE_siteNbhd_componentInterior_two`:
   the points within `a_n` of `X^{∼-2}` are at the distance `(R_n - 1) M a_n` from it.
@@ -78,9 +80,24 @@ theorem mem_componentInterior {X : Finset (C.pi n ℓ.ord_le).Idx} {x : Site C.s
   simp only [componentInterior, CubeGrid.shrinkSites, CubeGrid.mem_unionSites, mem_shrink,
     CubeGrid.mem_inner]
 
+/-- `X^{∼-d}` lies in `X`. -/
 theorem componentInterior_subset (X : Finset (C.pi n ℓ.ord_le).Idx) :
     ℓ.componentInterior X d ⊆ (C.pi n ℓ.ord_le).unionSites X :=
   CubeGrid.shrinkSites_subset _ _
+
+/-- **`X^{∼-d}`, formed with the cubes of `𝗋_n`, lies in the set which the same operation gives with
+the cubes of `π_n`** (Core, `def:parameters`(ii)): cubes of `π_n` at the index distance `d` lie in
+cubes of `𝗋_n` at the distance at most `d`. -/
+theorem componentInterior_subset_unionSites_shrink (X : Finset (C.pi n ℓ.ord_le).Idx) :
+    ℓ.componentInterior X d ⊆ (C.pi n ℓ.ord_le).unionSites (shrink d X) := by
+  intro x hx
+  have hdvd := C.pi_side_dvd_r ℓ.ord_le
+  refine CubeGrid.mem_unionSites.2 (mem_shrink.2 fun c hc ↦ ?_)
+  rw [← CubeGrid.inner_unionSites X, CubeGrid.mem_inner]
+  have hnear := CubeGrid.Near.parent hdvd hc
+  rw [CubeGrid.parent_cubeOf hdvd] at hnear
+  exact fun y hy ↦ mem_componentInterior.1 hx _ hnear
+    (CubeGrid.mem_sites.2 (by rw [← CubeGrid.parent_cubeOf hdvd, CubeGrid.mem_sites.1 hy]))
 
 /-- `X^{∼-d'} ⊂ X^{∼-d}` for `d ≤ d'`. -/
 theorem componentInterior_anti (X : Finset (C.pi n ℓ.ord_le).Idx) {d' : ℕ} (h : d ≤ d') :
@@ -89,7 +106,7 @@ theorem componentInterior_anti (X : Finset (C.pi n ℓ.ord_le).Idx) {d' : ℕ} (
 
 /-! ### The distance to the complement -/
 
-/-- **`X^{∼-d}` is at the distance `d M R_n a_n` from the complement of `X`** , as the cubes of
+/-- **`X^{∼-d}` is at the distance `d M R_n a_n` from the complement of `X`**, as the cubes of
 `𝗋_n` have the side `M R_n a_n`. -/
 theorem distGE_componentInterior (X : Finset (C.pi n ℓ.ord_le).Idx) (d : ℕ) :
     DistGE (d * (C.M * C.R n * C.L ^ n)) (ℓ.componentInterior X d)
@@ -161,8 +178,8 @@ theorem unionSites_sdiff_Ω_eq_componentInterior_two :
     (C.pi n ℓ.ord_le).unionSites X \ ℓ.Ω n = ℓ.componentInterior X 2 :=
   hX.unionSites_sdiff_Ω_eq_oldNbhd.trans (hX.shrinkSites_eq_oldNbhd_of_add_eq (by norm_num)).symm
 
-/-- **`X \ Ω_{i+1} = W_i^{∼8} ⊂ X^{∼-2}`** for `h ≤ i < n` (Core,
-`lem:preparatory-geometry`(iv)). -/
+/-- **`X \ Ω_{i+1} ⊂ X^{∼-2}`** for `i < n` (Core, `lem:preparatory-geometry`(iv), where the left
+side is `W_i^{∼8}` for `h ≤ i`). -/
 theorem unionSites_sdiff_Ω_subset_componentInterior_two {i : ℕ} (hin : i < n) :
     (C.pi n ℓ.ord_le).unionSites X \ ℓ.Ω (i + 1) ⊆ ℓ.componentInterior X 2 := by
   rw [← hX.unionSites_sdiff_Ω_eq_componentInterior_two]

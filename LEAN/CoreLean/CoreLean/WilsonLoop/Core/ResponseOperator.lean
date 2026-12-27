@@ -192,6 +192,28 @@ theorem continuedResponseOperator_apply_of_mem (c : Forms) {μ : Fin 4} {x : Fin
   change responseOperator hG ΩD V J (cut c) μ x - cut c μ x + c μ x = _
   rw [Form1.restrictOn_apply_of_mem (P := fun y ↦ S.ef y ∈ ΩD) c hx, sub_add_cancel]
 
+/-- On the bonds of `Y'` the continued response of Core `eq:response-operator` is the response to
+the field itself, as the retained rows of `Q` read only bonds of `Y'`. With `responseOperator_eq` it
+gives `eq:response-identity` for the continued response. -/
+theorem continuedResponseOperator_apply_eq_responseOperator (hRM : 2 * S.L ≤ S.R * S.L ^ S.mM)
+    (hW : WideDom S Dset) (c : Forms) {μ : Fin 4} {x : Fine} (hx : x ∈ bondsOf Dset μ) :
+    𝓡 c μ x = responseOperator hG ΩD V J c μ x := by
+  rw [continuedResponseOperator_apply_of_mem c hx, responseOperator_congr hRM hW fun _ _ hy ↦
+    Form1.restrictOn_apply_of_mem (P := fun y ↦ S.ef y ∈ ΩD) c hy]
+
+/-- On the fields supported in `Y'` with values in `𝔤^c` the continuation in Core
+`eq:response-operator` changes nothing. -/
+theorem continuedResponseOperator_eq_responseOperator {f : Forms} (hf : P₁ f = f) :
+    𝓡 f = responseOperator hG ΩD V J f := by
+  have hc : cut f = f := by
+    funext μ x
+    by_cases hx : x ∈ bondsOf Dset μ
+    · exact Form1.restrictOn_apply_of_mem (P := fun y ↦ S.ef y ∈ ΩD) f hx
+    · exact (Form1.restrictOn_apply_of_notMem (P := fun y ↦ S.ef y ∈ ΩD) f hx).trans
+        (eq_zero_of_piF1_eq_of_not_bondOf hf hx).symm
+  change responseOperator hG ΩD V J (cut f) - cut f + f = _
+  rw [hc, sub_add_cancel]
+
 private theorem piF1_dirichletG1 (f : Forms) : P₁ (F₁ f) = F₁ f :=
   P_cinv (piF1_idem hG _) f
 
@@ -295,7 +317,9 @@ theorem responseOperator_eq (h : HasResponseOperators hG ΩD V J)
   abel
 
 omit [NeZero N] in
-/-- Disjointly supported fields pair to zero for any weight (Core `lem:collar-kernels` (i)). -/
+/-- Fields with disjoint supports pair to zero, for any weight. It is used to read off which part of
+the source the operators of Core `lem:collar-kernels` see (`responseRemainder_eq_zero` and the
+statements after it). -/
 theorem _root_.CoreLean.ConcretePairing.wpair_eq_zero_of_disjoint {ι : Type*} [Fintype ι]
     {w : ι → ℂ} {f g : ι → Mat} (h : ∀ i, f i ≠ 0 → g i = 0) : wpair w f g = 0 := by
   refine Finset.sum_eq_zero fun i _ ↦ ?_

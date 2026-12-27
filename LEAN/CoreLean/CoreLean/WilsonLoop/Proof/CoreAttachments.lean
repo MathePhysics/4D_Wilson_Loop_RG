@@ -573,6 +573,9 @@ theorem coreAttachments : True := by
   -- the third field at the new background is that of lem:third-link-identity (the last sentence of
   -- lem:cut-source), with the source `𝔧` in the fixed point, and the fixed point exists
   have _ := @Label.RChoice.ChainHyp.thirdLinkForm_eq_solution_chainLiftSource
+  -- lem:boundary-field-third will use that the sources of the third field are far from the
+  -- complement of the component
+  have _ := @Label.distGE_siteNbhd_componentInterior_two
   have _ := @Label.RChoice.ChainHyp.exists_isFixedPointPair_chainCutField
   -- the centres of the links of the chain (def:chain-pair(ii), prop:chain-real): data near the
   -- averages of a regular field and their minimal configuration, on a localised sequence
@@ -745,6 +748,8 @@ theorem coreAttachments : True := by
   -- The restriction and continuation of eq:response-operator for lem:collar-response.
   have _ := @responseOperator_piF1
   have _ := @continuedResponseOperator_sub_eq_zero
+  have _ := @continuedResponseOperator_eq_responseOperator
+  have _ := @continuedResponseOperator_apply_eq_responseOperator
   -- The response and its boundary cuts (lem:collar-kernels(i), (ii)) for lem:collar-flow
   -- and lem:chain-link.
   have _ := @HasResponseOperators.of_chart
