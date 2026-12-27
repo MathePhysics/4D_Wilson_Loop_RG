@@ -125,6 +125,19 @@ structure Label.IsBoxArgument {C : CubeSystem} {n : ℕ} (ℓ : Label C n) (P : 
   centre_eq : ∀ X ∈ 𝒳, X ⊆ Y → z X = ℓ.boxPairCentreAt P X 𝔫 (R X) c₉ B₈ ρ B₆ ε
     (fieldAverage C.toScales hr n ℓ.ord_le U)
 
+omit [NeZero N] in
+/-- The outer fields of the centres of the boxes are `M^n(U)`. -/
+theorem Label.IsBoxArgument.outer_eq {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {P : ROperationParams}
+    {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} {𝔫 : StageNumbers C G}
+    {R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)} {hr : G.IsLogRadius r}
+    {c₉ B₈ ρ B₆ C₃ ε : ℝ} {Y : Finset (C.pi n ℓ.ord_le).Idx} {U : GField G C.size}
+    {A : Form1 N C.size} {z : Finset (C.pi n ℓ.ord_le).Idx → BoxPairCentre C n G}
+    (h : ℓ.IsBoxArgument P 𝒳 𝔫 R hr c₉ B₈ ρ B₆ C₃ ε Y U A z)
+    {X : Finset (C.pi n ℓ.ord_le).Idx} (hX : X ∈ 𝒳) (hXY : X ⊆ Y) :
+    (z X).outer = fieldAverage C.toScales hr n ℓ.ord_le U := by
+  rw [h.centre_eq X hX hXY]
+  rfl
+
 /-- **The averages of `𝐔` and the data `𝖥^Λ[𝐔]` in the boxes** (Core, the proof of
 `prop:first-configuration`), with the hypotheses of
 `MinimiserConstants.IsFreeDataConstants.exists_firstFieldRows_le`: in every component `X ⊆ Y` the

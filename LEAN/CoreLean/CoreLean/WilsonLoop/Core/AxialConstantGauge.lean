@@ -17,6 +17,7 @@ last factor" of the proof of `eq:box-first-gauge` (Core,
 
 ## Main statements
 
+* `CoreLean.RetainedVariational.axialOnBlock_one`: the trivial configuration is in the axial gauge.
 * `CoreLean.WilsonLoop.DomainSeq.axialOnBlock_gauge_const`: a field in the axial gauge, transformed
   by a constant.
 * `CoreLean.WilsonLoop.DomainSeq.exists_norm_gauge_mul_inv_sub_one_le`: the bound.
@@ -32,7 +33,16 @@ open scoped Matrix.Norms.L2Operator
 
 noncomputable section
 
-namespace CoreLean.WilsonLoop.DomainSeq
+namespace CoreLean
+
+/-- The trivial configuration is in the axial gauge on every block.  The home of this statement is
+next to upstream's `axialOnBlock_of_inAxialGauge_oneC`; it is here so as not to change that file. -/
+theorem RetainedVariational.axialOnBlock_one {N : ℕ} [NeZero N] (S : Lattices.SeqDom)
+    (p : SequenceIndex.BPt S) :
+    RetainedGaugedBound.AxialOnBlock S p (1 : Config N (SequenceAverages.N0 S)) :=
+  axialOnBlock_of_inAxialGauge_oneC S 1 (RetainedGauge.InAxialGauge.refl S .mean _) p
+
+namespace WilsonLoop.DomainSeq
 
 open Finset Lattices SeqDom SequenceIndex RetainedGauge RetainedVariational AverageHolo
   RetainedGaugedBound
@@ -56,12 +66,6 @@ theorem axialOnBlock_gauge_const {G : GaugeGroup N} [CompactSpace G.carrier] {r 
       exact hF i hi hik x μ κ hx
   have h := (hch.isAxialGauge_iff_axialOnBlock (hG := hG)).1 (hax.gauge fun _ _ _ ↦ rfl) p
   rwa [GField.toConfig_gauge] at h
-
-omit [NeZero R] in
-/-- The trivial configuration is in the axial gauge on every block. -/
-theorem axialOnBlock_one (T : SeqDom) (p : BPt T) :
-    AxialOnBlock T p (1 : Config N (SequenceAverages.N0 T)) :=
-  axialOnBlock_of_inAxialGauge_oneC T 1 (InAxialGauge.refl T .mean _) p
 
 /-- **A gauge in which a field in the axial gauge is small is nearly constant on a block** (Core,
 the proof of `eq:box-first-gauge`): there are `ρ > 0` and `K > 0`, depending on `G` and `L` only,
@@ -111,4 +115,6 @@ theorem exists_norm_gauge_mul_inv_sub_one_le (G : GaugeGroup N) [CompactSpace G.
     simp only [Config.gauge]
     group
 
-end CoreLean.WilsonLoop.DomainSeq
+end WilsonLoop.DomainSeq
+
+end CoreLean

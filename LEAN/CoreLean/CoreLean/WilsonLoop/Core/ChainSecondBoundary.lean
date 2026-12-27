@@ -83,6 +83,7 @@ theorem PairFrame.pairEntry_eq_current {G : GaugeGroup N} {m : ℕ} [NeZero m] {
 /-- **The frame `(W, k)` with `W = e^{ia₀𝔶}W₀` over the base `W₀`** (Core `def:chain-entries`(i)),
 with a second entry `D^*K + Dψ + p` in divergence form.  In the Core the second entry is the current
 of `W` (`PairFrame.pairEntry_eq_current`), with the forms of `lem:first-frame-admissible`(i). -/
+@[simps]
 def FlowBase.pairFrame {S : Scales} (B : FlowBase N S) (y : Form1 N S.size) (k : Site S.size → GLN)
     (J : SecondEntryForms N S.size) : PairFrame N S.size where
   config := expMul (S.spacing 0 : ℂ) y B.config
@@ -205,10 +206,12 @@ the Core `16`.  Then
 * `eq:boundary-field-condition` holds for `𝐇'₂` with a number `b` if
   `C₃₇Me^{112κ₁ - δ₅M}ς₃ ≤ bρ_{0,n}` (`eq:boundary-room-second`).
 
-The reference data in the boxes are those of the components in `Y₃`, and the outer fields of the
-centres of the boxes are `M^n(U)`, as in `exists_isFirstConfigNearBoxes`.  That the forms `J` give
-the current of `W₃` is not used here; it makes the pair of the frame `(c₃, J(c₃))`
-(`PairFrame.pairEntry_eq_current`). -/
+The gauges of `U` in the boxes, with the constant `t_Λ`, are a part of the base for the chain, asked
+in every component in `Y₃` (`def:chain-base`(ii), the hypothesis (b) of
+`prop:second-configuration`).  The reference data in the boxes are those of the components in `Y₃`,
+and the outer fields of the centres of the boxes are `M^n(U)`, as in
+`exists_isFirstConfigNearBoxes`.  That the forms `J` give the current of `W₃` is not used here; it
+makes the pair of the frame `(c₃, J(c₃))` (`PairFrame.pairEntry_eq_current`). -/
 theorem exists_secondField_boundary_firstConfig {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput)
     (L : ℕ) : ∃ a₁ > (0 : ℝ), ∀ {K₁ : ℝ}, 1 ≤ K₁ →
     ∃ c₀ > (0 : ℝ), ∃ K𝔟 ≥ (0 : ℝ), ∀ C₁₉ θ : ℝ, 0 ≤ C₁₉ → ∃ C₃₇ ≥ (0 : ℝ),
