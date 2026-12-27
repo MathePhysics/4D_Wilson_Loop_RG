@@ -803,11 +803,8 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @MinimiserConstants.IsStageFieldConstant.exists_labelData_newBackground
   -- the gauge of the box, reached by a transformation which does not change the factor `Π^Θ_X`
   have _ := @MinimiserConstants.IsStageFieldConstant.exists_gauge_labelData_newBackground
-  -- the numbers of the chain at the new background, chosen together: thm:minimiser,
-  -- thm:background-field on the supports, lem:critical-expansion with the smallness of
-  -- lem:admissible-explicit(iv) and with its field as the function of def:background-field for the
-  -- third field of the chain (lem:cut-source), and lem:label-data-background hold at them
-  have _ := @MinimiserConstants.exists_isChainNumbers
+  -- the numbers of the chain at the new background are chosen together (`IsChainNumbers`, below);
+  -- lem:critical-expansion has the smallness of lem:admissible-explicit(iv) at them
   have _ := @MinimiserConstants.IsExpansionNumbers.exists_isSmall
   -- lem:label-data-complex, with lem:label-data-real(i) for its real centre: the data and the
   -- configurations of the label at a complex pair near a real one; and their holomorphy
@@ -846,14 +843,11 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   -- lem:cut-source), with the source `𝔧` in the fixed point, and the fixed point exists
   have _ := @Label.RChoice.ChainHyp.thirdLinkForm_eq_solution_chainLiftSource
   have _ := @Label.RChoice.ChainHyp.exists_isFixedPointPair_chainCutField
-  -- the numbers of the chain, small enough for one regular centre of its three links
-  have _ := @MinimiserConstants.exists_isChainNumbers_centre
   -- the centres of the links of the chain (def:chain-pair(ii), prop:chain-real): data near the
   -- averages of a regular field and their minimal configuration, on a localised sequence
   have _ := @exists_isCentreFor_localisedSeq
   -- one centre for the first two links at the new background, at numbers with a large `C'_d`
   have _ := @Label.RChoice.ChainHyp.exists_isCentreFor_firstLink_secondLink
-  have _ := @MinimiserConstants.exists_isChainNumbers_le_Cd'
   -- the data of the label at the new background are regular (lem:label-data-real(i)), third link
   have _ := @Label.IsSmallOld.exists_isRegularData_realLabelData
   -- the numbers of the chain, small enough for one regular centre of its three links, and those of
