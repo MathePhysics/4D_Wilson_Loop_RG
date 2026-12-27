@@ -2,7 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.LocalisedSequence
 public import CoreLean.WilsonLoop.Core.MinimalSequenceDepth
-public import CoreLean.WilsonLoop.Core.SiteBoxBoundary
+public import CoreLean.WilsonLoop.Core.SiteGraph
 
 /-!
 # The sequence of `lem:join-plaquettes`: a sequence cut to a set, with the minimal sequence frozen
@@ -33,8 +33,9 @@ block size `M_c` and the separation `27` when the points of `𝖸` near its comp
   `Ω_{i₀}(𝖸)` the domains are those of the given sequence.
 * `CoreLean.WilsonLoop.DomainSeq.mem_joinSeq_Ω_iff_of_distGE`: at the points of `𝖸` deep enough in
   `𝖸` (outside the collar), the domains, hence the layers, are those of the given sequence.
-* `CoreLean.WilsonLoop.DomainSeq.joinCollar_of_forall_notMem`: the hypothesis on the collar follows
-  from that of the Core.
+* `CoreLean.WilsonLoop.DomainSeq.joinCollar_of_forall_notMem`,
+  `CoreLean.WilsonLoop.DomainSeq.joinCollar_of_forall_mem_sdiff`: the hypothesis on the collar
+  follows from that of the Core.
 
 ## Implementation notes
 
@@ -88,8 +89,7 @@ variable {D} {eMc M₁ : ℕ} {Y : Finset (Site S.size)} {i₀ : ℕ}
 /-- **The collar hypothesis from that of the Core** (`lem:join-plaquettes`: "the set `𝖪` of the
 points of `𝖸` at an `ℓ^∞`-distance of at most `D a_{i₀}` from the complement of `𝖸` lies in
 `Ω_{i₀} \ Ω_{i₀+1}`"), for a distance `d ≥ t_{i₀} + 27 M_c a_{i₀}` in the units `a₀`
-(for `M₁ ≤ M_c` and `L ≥ 11`, `d ≥ 31 M_c a_{i₀}` suffices, by
-`CoreLean.WilsonLoop.minimalDepth_le_four_mul`, `Core/ChainDomains.lean`).  The
+(for `M₁ ≤ M_c` and `L ≥ 11`, `d ≥ 31 M_c a_{i₀}` suffices, `joinCollar_of_forall_mem_sdiff`).  The
 points of `𝖸` at a distance of at most `d` from `𝖸ᶜ` are those which are not at the distance
 `d + 1` (`DistGE`). -/
 theorem joinCollar_of_forall_notMem {d : ℕ}
@@ -99,6 +99,20 @@ theorem joinCollar_of_forall_notMem {d : ℕ}
   obtain ⟨hxY, hxΩ⟩ := mem_inter.1 hx
   by_contra hlt
   exact h x hxY (fun hx' ↦ by have := hx' u hu x (mem_singleton_self x); omega) hxΩ
+
+/-- **The collar hypothesis from that of the Core, literally** (`lem:join-plaquettes`): for
+`M₁ ≤ M_c` and `L ≥ 11`, if the points of `𝖸` within `D a_{i₀}` of `𝖸ᶜ`, `D ≥ 31 M_c`, lie in
+`Ω_{i₀} \ Ω_{i₀+1}`, then `JoinCollar` holds: `t_{i₀} + 27 M_c a_{i₀} ≤ 31 M_c a_{i₀}`
+(`minimalDepth_le_four_mul`).  The Core asks `D ≥ 31 M_c + 2`. -/
+theorem joinCollar_of_forall_mem_sdiff (hL : 11 ≤ S.L) (hM₁ : M₁ ≤ S.L ^ eMc) {Dc : ℕ}
+    (hDc : 31 * S.L ^ eMc ≤ Dc)
+    (h : ∀ x ∈ Y, ¬DistGE (Dc * S.L ^ i₀ + 1) Yᶜ {x} → x ∈ D.Ω i₀ \ D.Ω (i₀ + 1)) :
+    D.JoinCollar eMc M₁ Y i₀ := by
+  refine joinCollar_of_forall_notMem (d := Dc * S.L ^ i₀) ?_ fun x hx h' ↦
+    (mem_sdiff.1 (h x hx h')).2
+  have := minimalDepth_le_four_mul hL hM₁ i₀
+  have := Nat.mul_le_mul_right (S.L ^ i₀) hDc
+  nlinarith
 
 /-- The points of `𝖸 ∩ Ω_{i₀+1}` lie in `Ω_{i₀}(𝖸)`: they are deeper in `𝖸` than its depth. -/
 theorem JoinCollar.mem_minimalDomain (hK : D.JoinCollar eMc M₁ Y i₀) (heMc : eMc ≤ S.mT)
@@ -257,12 +271,6 @@ theorem mem_joinSeq_Ω_iff_of_distGE (hi₀k : i₀ ≤ S.k) {x : Site S.size}
     (hx : DistGE (minimalDepth S eMc M₁ i₀) Yᶜ {x}) (i : ℕ) :
     x ∈ (D.joinSeq eMc M₁ Y i₀ heMc heMc_le hR hi₀ hK).Ω i ↔ x ∈ D.Ω i :=
   mem_joinSeq_Ω_iff_of_mem_minimalDomain (mem_minimalDomain_of_distGE (by omega) hx) i
-
-/-- **The points of `Ω^𝖸_{i₀+1}` lie in `𝖸 ∩ Ω_{i₀+1}`**: at the points of the collar the layers of
-`Ω^𝖸` have indices of at most `i₀` (the Core, the proof of `lem:join-plaquettes`). -/
-theorem joinSeq_Ω_succ_subset :
-    (D.joinSeq eMc M₁ Y i₀ heMc heMc_le hR hi₀ hK).Ω (i₀ + 1) ⊆ Y ∩ D.Ω (i₀ + 1) := by
-  rw [joinSeq_Ω_of_lt (Nat.lt_succ_self i₀), inter_comm]
 
 end Join
 

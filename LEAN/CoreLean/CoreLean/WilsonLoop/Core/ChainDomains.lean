@@ -98,17 +98,6 @@ variable {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} {D : DomainSeq S e h
   {Y : Finset (Site S.size)} {heMc : eMc ≤ S.mT} {heMc_le : eMc ≤ e} {hR : 27 ≤ R} {n : ℕ}
   {hn : n ≤ S.k} {j : ℕ} {hj : j ≤ S.k} {b : Fin 4 × Site (S.cellNum j)}
 
-/-- **The depth of `Ω_m(X)` is at most `4 M_c a_m`**, for `M₁ ≤ M_c` and `L ≥ 11`: `(L - 1) t_m` is
-at most `(L + 27) M_c a_m` (`sub_one_mul_minimalDepth_le`). -/
-theorem minimalDepth_le_four_mul (hL : 11 ≤ S.L) (hM₁ : M₁ ≤ S.L ^ eMc) (m : ℕ) :
-    minimalDepth S eMc M₁ m ≤ 4 * S.L ^ eMc * S.L ^ m := by
-  have h := sub_one_mul_minimalDepth_le (S := S) (eMc := eMc) hM₁ m
-  refine Nat.le_of_mul_le_mul_left (h.trans ?_) (show 0 < S.L - 1 by omega)
-  obtain ⟨l, hl⟩ : ∃ l, S.L = l + 11 := ⟨S.L - 11, by omega⟩
-  rw [pow_succ, pow_add, mul_assoc 4, hl, show l + 11 - 1 = l + 10 by omega]
-  generalize (l + 11) ^ eMc * (l + 11) ^ m = p
-  nlinarith [Nat.zero_le (l * p)]
-
 namespace DomainSeq
 
 /-- **A bond of a layer of the localised sequence with both ends in `Ω_n(Y)` is inner** (Core, the

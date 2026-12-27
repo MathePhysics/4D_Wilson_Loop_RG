@@ -32,7 +32,8 @@ and its closed form, which gives the bound `2 (27 + L) M_c a_{m-1}` of the remar
   `subset_minimalSeq_Ω_of_distGE_two_mul` (and `subset_minimalDomain_of_distGE_two_mul`): `Ω_m(X)`
   contains every point of `X` at a distance of at least `2 (27 + L) M_c a_{m-1}` from `Xᶜ` (the
   remark after `def:minimal-sequence`).
-* `CoreLean.WilsonLoop.minimalDepth_le_twenty_mul`: `t_m ≤ 20 M_c a_m` for `M₁ ≤ M_c`.
+* `CoreLean.WilsonLoop.minimalDepth_le_twenty_mul`: `t_m ≤ 20 M_c a_m` for `M₁ ≤ M_c`, and
+  `CoreLean.WilsonLoop.minimalDepth_le_four_mul`: `t_m ≤ 4 M_c a_m` if moreover `L ≥ 11`.
 * `CoreLean.WilsonLoop.distGE_minimalDomain_succ`: the separation `27 M_c a_m` of `Ω_{m+1}(X)` from
   the complement of `Ω_m(X)`, for every `m`.
 
@@ -230,6 +231,17 @@ theorem sub_one_mul_minimalDepth_le (hM₁ : M₁ ≤ S.L ^ eMc) (m : ℕ) :
     calc (S.L - 1) * M₁ ≤ S.L * S.L ^ eMc := Nat.mul_le_mul (Nat.sub_le _ _) hM₁
       _ ≤ 28 * (S.L ^ eMc * S.L) := by rw [mul_comm S.L]; omega
   omega
+
+/-- **The depth of `Ω_m(X)` is at most `4 M_c a_m`**, for `M₁ ≤ M_c` and `L ≥ 11`: `(L - 1) t_m` is
+at most `(L + 27) M_c a_m` (`sub_one_mul_minimalDepth_le`). -/
+theorem minimalDepth_le_four_mul (hL : 11 ≤ S.L) (hM₁ : M₁ ≤ S.L ^ eMc) (m : ℕ) :
+    minimalDepth S eMc M₁ m ≤ 4 * S.L ^ eMc * S.L ^ m := by
+  have h := sub_one_mul_minimalDepth_le (S := S) (eMc := eMc) hM₁ m
+  refine Nat.le_of_mul_le_mul_left (h.trans ?_) (show 0 < S.L - 1 by omega)
+  obtain ⟨l, hl⟩ : ∃ l, S.L = l + 11 := ⟨S.L - 11, by omega⟩
+  rw [pow_succ, pow_add, mul_assoc 4, hl, show l + 11 - 1 = l + 10 by omega]
+  generalize (l + 11) ^ eMc * (l + 11) ^ m = p
+  nlinarith [Nat.zero_le (l * p)]
 
 /-- **The depth of the remark after `def:minimal-sequence`**: for `M₁ ≤ M_c`,
 `t_m ≤ 2 (27 + L) M_c a_{m-1}` (for `m = 0`, `t₀ = 0`).  The condition `M₁ ≤ M_c` follows from
