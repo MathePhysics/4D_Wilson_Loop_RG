@@ -89,14 +89,25 @@ structure IsWilsonMoveSmall (C : CubeSystem) (n : ℕ) (P : OperationParams)
   /-- The averages of the pairs are within `r_⋄` of those of the gauge field. -/
   form_le : Cτ * τ ≤ rc
 
+/-- The smallness of the numbers for larger bounds `c₁₀` and `c`, a smaller number `C_τ`, and a
+number `K_⋄` which gives a smaller size `b₀` (`labelMoveSize_mono`). -/
+theorem IsWilsonMoveSmall.of_le {C : CubeSystem} {n : ℕ} {P : OperationParams}
+    {c₁₀ c₁₀' c c' Kc Kc' C₂₄ Cτ Cτ' ε rc α τ : ℝ}
+    (h : IsWilsonMoveSmall C n P c₁₀ c Kc C₂₄ Cτ ε rc α τ) (hc₁₀ : c₁₀ ≤ c₁₀') (hc : c ≤ c')
+    (hb : labelMoveSize C P Kc' C₂₄ rc ≤ labelMoveSize C P Kc C₂₄ rc) (hCτ : Cτ' ≤ Cτ) :
+    IsWilsonMoveSmall C n P c₁₀' c' Kc' C₂₄ Cτ' ε rc α τ :=
+  { h with
+    pow_mul_le := h.pow_mul_le.trans (by linarith)
+    pow_mul_R_le := h.pow_mul_R_le.trans (by linarith)
+    box_le := h.box_le.trans hc
+    labelMoveSize_le := hb.trans (h.labelMoveSize_le.trans hc)
+    form_le := (mul_le_mul_of_nonneg_right hCτ h.form_nonneg).trans h.form_le }
+
 /-- The smallness of the numbers for a larger bound `c` and a smaller number `C_τ`. -/
 theorem IsWilsonMoveSmall.mono {C : CubeSystem} {n : ℕ} {P : OperationParams}
     {c₁₀ c c' Kc C₂₄ Cτ Cτ' ε rc α τ : ℝ} (h : IsWilsonMoveSmall C n P c₁₀ c Kc C₂₄ Cτ ε rc α τ)
     (hc : c ≤ c') (hCτ : Cτ' ≤ Cτ) : IsWilsonMoveSmall C n P c₁₀ c' Kc C₂₄ Cτ' ε rc α τ :=
-  { h with
-    box_le := h.box_le.trans hc
-    labelMoveSize_le := h.labelMoveSize_le.trans hc
-    form_le := (mul_le_mul_of_nonneg_right hCτ h.form_nonneg).trans h.form_le }
+  h.of_le le_rfl hc le_rfl hCτ
 
 namespace Label.AreSmallOld
 

@@ -83,17 +83,6 @@ theorem DomainSeq.IsCentreAt.exists_centredMinimiser_eq {r : ℝ} {hr : G.IsLogR
     (hZ.data_eq.symm ▸ hZ.restrict_field) hZ.radius_eq hZ.bound_eq).exists_centredMinimiser_eq
       H.toMinimiserUniquenessHyp H.hasCollar hVV' hV' hdef
 
-/-- The smallness of the numbers for larger bounds and for smaller numbers `K_⋄` and `C_τ`. -/
-theorem IsWilsonMoveSmall.of_le {C : CubeSystem} {n : ℕ} {P : OperationParams}
-    {e e' x x' Kc Kc' C₂₄ Cτ Cτ' ε rc α τ : ℝ} (h : IsWilsonMoveSmall C n P e x Kc C₂₄ Cτ ε rc α τ)
-    (he : e ≤ e') (hx : x ≤ x') (hKc' : 0 ≤ Kc') (hKc : Kc' ≤ Kc) (hC₂₄ : 0 ≤ C₂₄)
-    (hCτ : Cτ' ≤ Cτ) : IsWilsonMoveSmall C n P e' x' Kc' C₂₄ Cτ' ε rc α τ :=
-  { h.mono hx hCτ with
-    pow_mul_le := h.pow_mul_le.trans (by linarith)
-    pow_mul_R_le := h.pow_mul_R_le.trans (by linarith)
-    labelMoveSize_le :=
-      (labelMoveSize_mono hKc' hKc hC₂₄ h.rc_pos.le le_rfl).trans (h.labelMoveSize_le.trans hx) }
-
 section Main
 
 open Label
@@ -328,11 +317,11 @@ theorem HasSupportMovedMinimiser.exists_hasWilsonTailAt_of_isBodyDataRegular
   have hdelta := Label.le_of_labelDataSize_le hε.le hsize'.1.1
   obtain ⟨havgY, havgX, V', W, hout, HL⟩ := Hlabel h𝔫 h𝔱 rfl
     (hsm.of_le (min_le_right _ _) ((min_le_left _ _).trans (min_le_right _ _))
-      (zero_le_one.trans hKc₂) (le_max_right _ _) hC₂₄' (le_max_right _ _)) hsize'.1.2 hY h𝒵.label
-    hF hq hbα hbτ hqF
+      (labelMoveSize_mono (zero_le_one.trans hKc₂) (le_max_right _ _) hC₂₄' hsm.rc_pos.le)
+        (le_max_right _ _)) hsize'.1.2 hY h𝒵.label hF hq hbα hbτ hqF
   -- the configurations with free data
-  have hsm₁ := hsm.of_le (min_le_left e₁ e₂) ((min_le_left _ _).trans (min_le_left x₁ x₂)) hKc₀
-    (le_max_left _ _) hC₂₄' (le_max_left _ _)
+  have hsm₁ := hsm.of_le (min_le_left e₁ e₂) ((min_le_left _ _).trans (min_le_left x₁ x₂))
+    (labelMoveSize_mono hKc₀ (le_max_left _ _) hC₂₄' hsm.rc_pos.le) (le_max_left _ _)
   have hdefs := (Hmove h𝔫 h𝔱.usesAxialOrMeanTransports rfl hsm₁ hY
     h𝒵.toIsWilsonCentreAt
     (fun i hi b hb ↦ ⟨(hF.box i hi b hb).1, (hF.box i hi b hb).2.trans hdelta.2.1⟩)
@@ -496,9 +485,11 @@ theorem HasSupportMovedMinimiser.exists_hasWilsonTailAt
   obtain ⟨-, hcR', hCr'⟩ := hε₂c
   rw [le_div_iff₀' hCr₀] at hCr'
   have hsm₁ := hsm.of_le (min_le_left e₁ e₂) ((min_le_left _ _).trans (min_le_left x₁ x₂))
-    (zero_le_one.trans hKc₁) (le_max_left _ _) hC₂₄' (le_max_left _ _)
+    (labelMoveSize_mono (zero_le_one.trans hKc₁) (le_max_left _ _) hC₂₄' hsm.rc_pos.le)
+      (le_max_left _ _)
   have hsm₂ := hsm.of_le (min_le_right e₁ e₂) ((min_le_left _ _).trans (min_le_right x₁ x₂))
-    (zero_le_one.trans hKc₂) (le_max_right _ _) hC₂₄' (le_max_right _ _)
+    (labelMoveSize_mono (zero_le_one.trans hKc₂) (le_max_right _ _) hC₂₄' hsm.rc_pos.le)
+      (le_max_right _ _)
   refine Hreg h𝔫 h𝔱 hPa hsm₁
     ((Label.labelDataSize_antitone (min_le_left δ₁ δ₂)).trans hsize.1.1) hεs hεs' hY h𝒵 hF hq hbα
     hbτ hqF hdef ?_
