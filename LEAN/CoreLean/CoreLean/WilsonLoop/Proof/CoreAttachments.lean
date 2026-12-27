@@ -1028,6 +1028,11 @@ theorem coreAttachments : True := by
   have _ := @WilsonLoop.Label.AreSmallOld.IsFirstConfig.isSecondConfig
   -- the data of the second link at a pair (`prop:second-configuration`)
   have _ := @WilsonLoop.Label.AreSmallOld.exists_isSecondSource
+  -- what the second link uses of the first configuration (`prop:second-configuration`)
+  have _ := @WilsonLoop.MinimiserConstants.exists_isFirstOutput
+  have _ := @WilsonLoop.MinimiserConstants.IsCollarFlowConstants.hasCollarFlow_secondSetting
+  have _ := @WilsonLoop.MinimiserConstants.IsChainLinkConstants.hasChainLink_secondSetting
+  have _ := @WilsonLoop.Label.AreSmallOld.IsFirstCentre.chainStep_secondSetting_eq_one
   trivial
 
 end CoreLean.WilsonLoop
