@@ -30,9 +30,10 @@ parameters live.
 ## Implementation notes
 
 * **Points in common.**  The cubes of the Core are closed.  A closed cube has a point in common with
-  a union of closed cells if and only if two of their sites are at the distance at most one, and
-  with a union of cubes of its grid if and only if it touches one of them or is one of them
-  (`Cubes.enlarge`).
+  a union of closed cells if and only if two of their sites are at the distance at most one.
+* **The operations.**  `X^{∼-2}` is formed with the cubes of `𝗋_n`, of the side `M R_n a_n`, as in
+  `def:cascade` and `lem:boundary-field-third`; `Y⁻ = Y^{∼-1}` with those of `π_n`, as
+  `def:chain-fields` says.
 * **The domains** `Y`, `Y₃`, `Y₂` are sets of cubes of `π_n`, and `Y'⁻ = Y'^{∼-1}` is
   `Cubes.shrink 1`.
 * **The centre of a field lies in the domain of its pair.**  The Core takes the cubes in `Y` for all
@@ -43,7 +44,8 @@ parameters live.
   `Y₂` this is the centre of the Core.
 * **The inclusions assume nothing new.**  Their hypothesis is that of `def:chain-pair`: a domain
   contains every component of `𝒳` with which it shares a cube.  The margin comes from the centre: a
-  cube which touches `X^{∼-2}` lies in `X^{∼-1}`, hence in `Y'^{∼-1}` for `X ⊆ Y'`.
+  cube of `π_n` which touches `X^{∼-2}` touches no cube outside `X`, as `X^{∼-2}` has the distance
+  `2 M R_n a_n` from the complement of `X`; hence it touches none outside `Y'` for `X ⊆ Y'`.
 
 ## References
 
@@ -68,9 +70,11 @@ def chainFieldCentre : Finset (C.pi n ℓ.ord_le).Idx :=
   Y ∩ (C.pi n ℓ.ord_le).meeting (siteNbhd (ℓ.treatedBoxRegion P 𝒳) 1)
 
 /-- **The centre of the third field of the chain** (Core `def:chain-fields`): the cubes of `π_n` in
-the domain `Y` which have a point in common with a set `X^{∼-2}`, `X ∈ 𝒳`. -/
+the domain `Y` which have a point in common with a set `X^{∼-2}`, `X ∈ 𝒳`, the operation being that
+of `𝗋_n`. -/
 def labelFieldCentre : Finset (C.pi n ℓ.ord_le).Idx :=
-  Y ∩ 𝒳.biUnion fun X ↦ Cubes.enlarge (Cubes.shrink 2 X)
+  Y ∩ 𝒳.biUnion fun X ↦ (C.pi n ℓ.ord_le).meeting
+    (siteNbhd ((C.r n ℓ.ord_le).shrinkSites ((C.pi n ℓ.ord_le).unionSites X) 2) 1)
 
 /-- **The parameters of the fields of the chain** (Core `def:chain-fields`): `s₃`, `s₂`, `s₁` vanish
 on the cubes outside `Y⁻`, `Y₃⁻` and `Y₂⁻`, "so that each field is formed from its pair on a set
@@ -88,22 +92,24 @@ structure IsChainParameters (s₃ s₂ s₁ : (C.pi n ℓ.ord_le).Idx → ℂ) :
 
 variable {ℓ P 𝒳 κ Y Y₃ Y₂} {s₃ s₂ s₁ : (C.pi n ℓ.ord_le).Idx → ℂ}
 
-/-- **The cubes of `π_n` with a site of the box `Λ_X` lie in `X^{∼-2}`** (Core,
-`lem:reduced-regions`(ii)): the box has the distance `10 M R_n a_n` from the complement of `X`. -/
-theorem IsSmallOld.cubeOf_mem_shrink {X : Finset (C.pi n ℓ.ord_le).Idx} (hX : ℓ.IsSmallOld P X)
-    {x : Site C.size} (hx : x ∈ ℓ.treatedBox P X) :
-    (C.pi n ℓ.ord_le).cubeOf x ∈ Cubes.shrink 2 X := by
-  refine Cubes.mem_shrink.2 fun c hc ↦ ?_
-  by_contra hcX
-  have h := hX.distGE_oldNbhd_last_compl x (hX.treatedBox_subset_oldNbhd hx)
-    ((C.pi n ℓ.ord_le).centre c) (mem_compl.2 fun h ↦ hcX (by
-      simpa using CubeGrid.mem_unionSites.1 h))
-  have h' := CubeGrid.near_cubeOf_iff_dinf_centre_le.1 hc
-  rw [C.pi_side ℓ.ord_le] at h'
-  have hR : C.M * C.L ^ n ≤ C.M * C.R n * C.L ^ n :=
-    Nat.mul_le_mul_right _ (Nat.le_mul_of_pos_right _ (pow_pos C.L_pos _))
-  have h0 : 0 < C.M * C.L ^ n := Nat.mul_pos (pow_pos C.L_pos _) (pow_pos C.L_pos _)
-  omega
+/-- **`W_j^{∼k} ⊂ X^{∼-2}`** for `h ≤ j < n` and `k ≤ 8` (Core, `lem:reduced-regions`(ii)), with the
+operation of `𝗋_n`, as `W_{n-1}^{∼8} ⊂ X^{∼-2}`. -/
+theorem IsSmallOld.oldNbhd_subset_shrinkSites_two {X : Finset (C.pi n ℓ.ord_le).Idx}
+    (hX : ℓ.IsSmallOld P X) {j k : ℕ} (hj : P.oldOrder n ≤ j) (hjn : j < n) (hk : k ≤ 8) :
+    ℓ.oldNbhd X j k ⊆ (C.r n ℓ.ord_le).shrinkSites ((C.pi n ℓ.ord_le).unionSites X) 2 := by
+  refine Subset.trans ?_ (hX.oldNbhd_subset_shrinkSites_of_add_eq (k := 8) (by norm_num))
+  rcases (Nat.le_sub_one_of_lt hjn).eq_or_lt with h | h
+  · exact h ▸ oldNbhd_mono hk
+  · exact (hX.oldNbhd_subset_oldNbhd hj h (by omega) (by omega)).trans
+      (oldNbhd_mono (Nat.zero_le _))
+
+/-- **The box `Λ_X` lies in `X^{∼-2}`** (Core, `def:chain-fields`: "which contains the boxes"). -/
+theorem IsSmallOld.treatedBox_subset_shrinkSites_two {X : Finset (C.pi n ℓ.ord_le).Idx}
+    (hX : ℓ.IsSmallOld P X) :
+    ℓ.treatedBox P X ⊆ (C.r n ℓ.ord_le).shrinkSites ((C.pi n ℓ.ord_le).unionSites X) 2 := by
+  have h := hX.oldOrder_lt
+  exact hX.treatedBox_subset_oldNbhd.trans
+    (hX.oldNbhd_subset_shrinkSites_two (by omega) (by omega) (Nat.zero_le _))
 
 /-- **The centre of the third field contains that of the first two** (Core `def:chain-fields`: "the
 cubes of `π_n` in `Y` which have a point in common with a set `X^{∼-2}`, which contains the
@@ -114,8 +120,8 @@ theorem AreSmallOld.chainFieldCentre_subset (h𝒳 : ℓ.AreSmallOld P 𝒳) :
     obtain ⟨y, hy, rfl⟩ := CubeGrid.mem_meeting_iff_exists_cubeOf_eq.1 hi
     obtain ⟨x, hx, hyx⟩ := mem_siteNbhd.1 hy
     obtain ⟨X, hX, hxX⟩ := mem_treatedBoxRegion.1 hx
-    exact mem_biUnion.2 ⟨X, hX, Cubes.mem_enlarge.2 ⟨_, (h𝒳 X hX).cubeOf_mem_shrink hxX,
-      CubeGrid.near_cubeOf_of_dinf_le (Blocks.dinf_comm y x ▸ hyx)⟩⟩
+    exact mem_biUnion.2 ⟨X, hX, CubeGrid.mem_meeting_iff_exists_cubeOf_eq.2 ⟨y,
+      mem_siteNbhd.2 ⟨x, (h𝒳 X hX).treatedBox_subset_shrinkSites_two hxX, hyx⟩, rfl⟩⟩
 
 /-- **The centre of a field lies in `Y⁻`**, for a domain `Y` which contains every component of `𝒳`
 with which it shares a cube (Core `def:chain-pair`). -/
@@ -123,10 +129,25 @@ theorem labelFieldCentre_subset_shrink (hY : ∀ X ∈ 𝒳, (X ∩ Y).Nonempty 
     ℓ.labelFieldCentre 𝒳 Y ⊆ Cubes.shrink 1 Y := fun i hi ↦ by
   obtain ⟨hiY, hi⟩ := mem_inter.1 hi
   obtain ⟨X, hX, hiX⟩ := mem_biUnion.1 hi
-  have h : i ∈ Cubes.shrink 1 X := by
-    rw [← Cubes.enlargeIter_one, ← Cubes.shrink_shrink 1 1] at hiX
-    exact Cubes.enlargeIter_shrink_subset 1 _ hiX
-  exact Cubes.shrink_mono (hY X hX ⟨i, mem_inter.2 ⟨Cubes.shrink_subset 1 X h, hiY⟩⟩) 1 h
+  obtain ⟨y, hy, rfl⟩ := CubeGrid.mem_meeting_iff_exists_cubeOf_eq.1 hiX
+  obtain ⟨x, hx, hyx⟩ := mem_siteNbhd.1 hy
+  -- `x` has the distance `2 M R_n a_n` from the complement of `X`, so the cubes which touch the
+  -- cube of `y` lie in `X`
+  have h : (C.pi n ℓ.ord_le).cubeOf y ∈ Cubes.shrink 1 X := Cubes.mem_shrink.2 fun c hc ↦ by
+    by_contra hcX
+    have h₁ := (C.r n ℓ.ord_le).distGE_unionSites_shrink _ 2 x hx ((C.pi n ℓ.ord_le).centre c)
+      (mem_compl.2 fun h ↦ hcX (by
+        simpa using CubeGrid.mem_unionSites.1 ((C.r n ℓ.ord_le).unionSites_inner_subset _ h)))
+    have h₂ := CubeGrid.near_cubeOf_iff_dinf_centre_le.1 hc
+    have h₃ := Blocks.dinf_triangle x y ((C.pi n ℓ.ord_le).centre c)
+    rw [Blocks.dinf_comm x y] at h₃
+    rw [C.pi_side ℓ.ord_le] at h₂
+    rw [C.r_side] at h₁
+    have h₄ : C.M * C.L ^ n ≤ C.M * C.R n * C.L ^ n :=
+      Nat.mul_le_mul_right _ (Nat.le_mul_of_pos_right _ (pow_pos C.L_pos _))
+    have h₅ : 0 < C.M * C.L ^ n := Nat.mul_pos (pow_pos C.L_pos _) (pow_pos C.L_pos _)
+    omega
+  exact Cubes.shrink_mono (hY X hX ⟨_, mem_inter.2 ⟨Cubes.shrink_subset 1 X h, hiY⟩⟩) 1 h
 
 namespace IsChainParameters
 
