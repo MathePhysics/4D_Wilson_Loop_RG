@@ -145,13 +145,10 @@ theorem exists_isSecondFrame_of_isFirstOutput {r : ℝ} (hr : G.IsLogRadius r) (
       {R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)} {s : ℝ} {ν : FlowNumbers}
       {Y Y₂ : Finset (C.pi n ℓ.ord_le).Idx} {z : Finset (C.pi n ℓ.ord_le).Idx → BoxPairCentre C n G}
       {Zr : MinimiserCentre G C.toScales} {Z : ℓ.ChainCentre G} {Wp : Finset (Site C.size)},
-      (C.pi n ℓ.ord_le).unionSites Y ⊆ Wp ∪ ℓ.treatedRegion 𝒳 →
-      (C.pi n ℓ.ord_le).enlargeSites 1 ((C.pi n ℓ.ord_le).unionSites Y₂) ⊆
-        (C.pi n ℓ.ord_le).unionSites Y →
-      (∀ X ∈ 𝒳, (X ∩ Y₂).Nonempty → X ⊆ Y₂) →
+      ℓ.AreConfigDomains 𝒳 Wp Y₂ Y →
       (h𝒳.newSeqOn 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y)).HasCollar
         ((C.pi n ℓ.ord_le).unionSites Y) →
-      0 ≤ ν.a₀v → ν.a₀v ≤ a → 0 ≤ Z.bound → Z.radius ≤ a → Z.bound * Z.radius ≤ a →
+      0 ≤ ν.a₀v → 0 ≤ Z.bound → Z.HasSmallPolydisc ν.a₀v a →
       ∀ {Cfl Cl e ϑ τ₀ β tΛ ς : ℝ} {B : FlowBase N C.toScales} {𝔄 y₃ A₀ : Form1 N C.size}
         {A : ℓ.ChainArguments N} {k₃ v : Site C.size → GLN} {θ : Site C.size → ℝ}
         {h₀ : Finset (C.pi n ℓ.ord_le).Idx → GaugeTransform G.carrier (C.cellNum n)},
@@ -171,7 +168,7 @@ theorem exists_isSecondFrame_of_isFirstOutput {r : ℝ} (hr : G.IsLogRadius r) (
   obtain ⟨c, hc, K₅, hK₅, H⟩ := exists_isSecondFrame (G := G) hr hG L
   refine ⟨c, hc, fun {K₁} hK₁ ↦ ⟨min c (min (c / (K₁ + 3)) (1 / (K₁ * (1 + K₁)))), by positivity,
     4 * (K₁ + 3) ^ 2 * K₅, by nlinarith, ?_⟩⟩
-  intro C hCL hmT n ℓ P 𝒳 h𝒳 hL 𝔫 R s ν Y Y₂ z Zr Z Wp hYp hY₂ hY hcol ha₀ ha hBd hρ hBρ Cfl Cl e ϑ
+  intro C hCL hmT n ℓ P 𝒳 h𝒳 hL 𝔫 R s ν Y Y₂ z Zr Z Wp hD hcol ha₀ hBd hsm Cfl Cl e ϑ
     τ₀ β tΛ ς B 𝔄 y₃ A₀ A k₃ v θ h₀ hF hv hθ hϑ hτ₀ ht hϑς hτς htς hς
   simp only [le_min_iff] at hς
   have hM : (1 : ℝ) ≤ C.M := by exact_mod_cast (Nat.one_le_iff_ne_zero.2 (pow_pos C.L_pos _).ne')
@@ -184,8 +181,10 @@ theorem exists_isSecondFrame_of_isFirstOutput {r : ℝ} (hr : G.IsLogRadius r) (
     calc _ ≤ C.M * (ς + K₁ * ς + ς + ς) := by gcongr
       _ = _ := by ring
   have hK : K₁ + 3 ≤ (K₁ + 3) ^ 2 * K₅ := by nlinarith [sq_nonneg (K₁ + 3)]
-  refine ⟨(H hCL hmT hYp hY₂ hcol ha₀ ha hBd hρ hBρ hF.isFirstConfig hF.isFirstFrame
-    hF.isFlowBase hF.boxPair hF.boxField_eq hF.cutReference_eq hY hv hθ hK₀.le hς₀ hτ₀ hϑ ht
+  have hY := hD.second.subset_of_nonempty_inter
+  have hY₂ := hD.enlargeSites_subset
+  refine ⟨(H hCL hmT hD hcol ha₀ hBd hsm hF.isFirstConfig hF.isFirstFrame
+    hF.isFlowBase hF.boxPair hF.boxField_eq hF.cutReference_eq hv hθ hK₀.le hς₀ hτ₀ hϑ ht
       (hsum.trans (by linarith))).mono ?_ ?_, fun x hx ↦ ?_⟩
   · have := mul_le_mul_of_nonneg_right hK hς₀
     linarith
@@ -316,14 +315,10 @@ theorem exists_isSecondSource {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput)
       {R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)} {s : ℝ} {ν : FlowNumbers}
       {Y Y₂ : Finset (C.pi n ℓ.ord_le).Idx} {z : Finset (C.pi n ℓ.ord_le).Idx → BoxPairCentre C n G}
       {Zr Zr₂ : MinimiserCentre G C.toScales} {Z : ℓ.ChainCentre G} {Wp : Finset (Site C.size)},
-      1 ≤ P.oldOrder n → P.oldOrder n < n → Cubes.IsConn Y₂ →
-      (C.pi n ℓ.ord_le).unionSites Y ⊆ Wp ∪ ℓ.treatedRegion 𝒳 →
-      (C.pi n ℓ.ord_le).enlargeSites 1 ((C.pi n ℓ.ord_le).unionSites Y₂) ⊆
-        (C.pi n ℓ.ord_le).unionSites Y →
-      (∀ X ∈ 𝒳, (X ∩ Y₂).Nonempty → X ⊆ Y₂) →
+      1 ≤ P.oldOrder n → P.oldOrder n < n → ℓ.AreConfigDomains 𝒳 Wp Y₂ Y →
       (h𝒳.newSeqOn 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y)).HasCollar
         ((C.pi n ℓ.ord_le).unionSites Y) →
-      0 ≤ ν.a₀v → ν.a₀v ≤ a → 0 ≤ Z.bound → Z.radius ≤ a → Z.bound * Z.radius ≤ a →
+      0 ≤ ν.a₀v → 0 ≤ Z.bound → Z.HasSmallPolydisc ν.a₀v a →
       0 ≤ ν.rate → 0 ≤ ν.βd → ν.βd ≤ 1 →
       ∀ {Cfl Cl e ϑ τ₀ t tΛ e₃ ς : ℝ} {B : FlowBase N C.toScales} {𝔄 y₃ A₀ : Form1 N C.size}
         {A : ℓ.ChainArguments N} {k₃ v g₂ : Site C.size → GLN} {θ : Site C.size → ℝ}
@@ -363,12 +358,15 @@ theorem exists_isSecondSource {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput)
   refine ⟨min (min c₁ (c₂ / K)) (min (min ρ (ρ / (2 * K₁)))
     (min (1 / (4 * K₁ * (1 + K₁))) (1 / (2048 * (K₁ + 2))))), by positivity,
     2600 * (K₁ + 3) + K₂ * K + K, by nlinarith, ?_⟩
-  intro C hCL hmT n ℓ P 𝒳 h𝒳 hL 𝔫 R s ν Y Y₂ z Zr Zr₂ Z Wp h1 hn hYc hYp hY₂ hY hcol ha₀ ha hBd hZρ
-    hBρ hδ hβ₀ hβ₁ Cfl Cl e ϑ τ₀ t tΛ e₃ ς B 𝔄 y₃ A₀ A k₃ v g₂ θ h₀ hF hv hθ hU hA hϑ he₃ ht hτ₀
+  intro C hCL hmT n ℓ P 𝒳 h𝒳 hL 𝔫 R s ν Y Y₂ z Zr Zr₂ Z Wp h1 hn hD hcol ha₀ hBd hsm
+    hδ hβ₀ hβ₁ Cfl Cl e ϑ τ₀ t tΛ e₃ ς B 𝔄 y₃ A₀ A k₃ v g₂ θ h₀ hF hv hθ hU hA hϑ he₃ ht hτ₀
     htΛ hς
   simp only [le_min_iff] at hς
   obtain ⟨⟨hς₁, hς₂⟩, ⟨hς₃, hς₄⟩, hς₅, hς₆⟩ := hς
   rw [le_div_iff₀ (by positivity)] at hς₂ hς₄ hς₅ hς₆
+  have hYc := hD.second.isConn
+  have hY := hD.second.subset_of_nonempty_inter
+  have hY₂ := hD.enlargeSites_subset
   obtain ⟨m₃, m₂, hm₃, hm₂₀, hm₂, hle⟩ := hA.exists_le
   have hM : (1 : ℝ) ≤ C.M := by exact_mod_cast (Nat.one_le_iff_ne_zero.2 (pow_pos C.L_pos _).ne')
   have hYY : (C.pi n ℓ.ord_le).unionSites Y₂ ⊆ (C.pi n ℓ.ord_le).unionSites Y :=
@@ -380,7 +378,7 @@ theorem exists_isSecondSource {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput)
   have hς₀ : 0 ≤ ς := by linarith
   have hςM : ς ≤ C.M * ς := le_mul_of_one_le_left hς₀ hM
   have hMς : 0 ≤ C.M * ς := hς₀.trans hςM
-  obtain ⟨Fr, htr⟩ := Hframe hCL hmT hYp hY₂ hY hcol ha₀ ha hBd hZρ hBρ hF hv hθ hϑ hτ₀
+  obtain ⟨Fr, htr⟩ := Hframe hCL hmT hD hcol ha₀ hBd hsm hF hv hθ hϑ hτ₀
     htΛ (by linarith) (by linarith) (by linarith) hς₁
   have hKς : K * ς ≤ K * (C.M * ς) := mul_le_mul_of_nonneg_left hςM (by linarith)
   have hexp {i : ℕ} {hi : i ≤ C.k} := Hexp hCL hmT 𝔫.one_le_eMc h1 hn hYc hY hY₂ Fr

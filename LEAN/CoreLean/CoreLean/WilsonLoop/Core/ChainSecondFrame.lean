@@ -192,12 +192,10 @@ theorem exists_isSecondFrame {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput)
       {R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)} {s₀ : ℝ}
       {z : Finset (C.pi n ℓ.ord_le).Idx → BoxPairCentre C n G} {Zr : MinimiserCentre G C.toScales}
       {Wp : Finset (Site C.size)},
-      (C.pi n ℓ.ord_le).unionSites Y ⊆ Wp ∪ ℓ.treatedRegion 𝒳 →
-      (C.pi n ℓ.ord_le).enlargeSites 1 ((C.pi n ℓ.ord_le).unionSites Y₂) ⊆
-        (C.pi n ℓ.ord_le).unionSites Y →
+      ℓ.AreConfigDomains 𝒳 Wp Y₂ Y →
       (h𝒳.newSeqOn 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y)).HasCollar
         ((C.pi n ℓ.ord_le).unionSites Y) →
-      0 ≤ ν.a₀v → ν.a₀v ≤ c → 0 ≤ Z.bound → Z.radius ≤ c → Z.bound * Z.radius ≤ c →
+      0 ≤ ν.a₀v → 0 ≤ Z.bound → Z.HasSmallPolydisc ν.a₀v c →
       ∀ {Cfl Cl e K τ₀ s ϑ β t : ℝ} {B : FlowBase N C.toScales} {𝔄 y₃ A' : Form1 N C.size}
         {A : ℓ.ChainArguments N} {k₃ v : Site C.size → GLN} {θ : Site C.size → ℝ}
         {h₀ : Finset (C.pi n ℓ.ord_le).Idx → GaugeTransform G.carrier (C.cellNum n)},
@@ -211,7 +209,6 @@ theorem exists_isSecondFrame {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput)
         ℓ.boxPairBackgroundAt P X 𝔫 (R X) s₀ (z X) (C.complexAverages A.config n) b.1 b.2) →
       (∀ X ∈ 𝒳, X ⊆ Y₂ → ∀ b ∈ ℓ.treatedBoxBonds P X, A.cutReference n b.1 b.2 =
         ℓ.boxPairReferenceAt P X 𝔫 (R X) s₀ (z X) (C.complexAverages A.config n) n b.1 b.2) →
-      (∀ X ∈ 𝒳, (X ∩ Y₂).Nonempty → X ⊆ Y₂) →
       ℓ.IsSecondBoxes P 𝒳 Y₂ β t Z.base.toConfig h₀ v A' →
       IsHoleCutoff C.toScales 𝔫.toBoundaryParams.eMc (P.oldOrder n)
         (ℓ.chainNbhd P.toOperationParams 𝒳 2) θ →
@@ -226,8 +223,10 @@ theorem exists_isSecondFrame {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput)
     DomainSeq.exists_complexAverages_minimiserAt_eq (G := G) hr hG L
   obtain ⟨c₂, hc₂, K₁, hK₁, hclose⟩ := CubeSystem.exists_boxGauges_close G L
   refine ⟨min c₁ (min (c₂ / 12) (1 / 4096)), by positivity, 12 * K₁ + 4, by linarith, ?_⟩
-  intro C hCL hmT n ℓ P 𝒳 h𝒳 hL 𝔫 ν Y Y₂ Z R s₀ z Zr Wp hYp hY₂ hcol ha₀ hac hBd hρ hBρ Cfl Cl e K
-    τ₀ s ϑ β t B 𝔄 y₃ A' A k₃ v θ h₀ hF hK hB hbox hboxF hcut hY hv hθ hK₀ hs hτ₀ hϑ ht hsmall
+  intro C hCL hmT n ℓ P 𝒳 h𝒳 hL 𝔫 ν Y Y₂ Z R s₀ z Zr Wp hD hcol ha₀ hBd hsm Cfl Cl e K
+    τ₀ s ϑ β t B 𝔄 y₃ A' A k₃ v θ h₀ hF hK hB hbox hboxF hcut hv hθ hK₀ hs hτ₀ hϑ ht hsmall
+  obtain ⟨⟨-, hY⟩, -, hY₂, hYp⟩ := hD
+  obtain ⟨hac, hρ, hBρ⟩ := hsm
   simp only [le_min_iff] at hac hρ hBρ hsmall
   have hM : (1 : ℝ) ≤ C.M := by exact_mod_cast (Nat.one_le_iff_ne_zero.2 (pow_pos C.L_pos _).ne')
   have hKs : 0 ≤ K * s := by positivity

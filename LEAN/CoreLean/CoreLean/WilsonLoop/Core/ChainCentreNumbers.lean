@@ -144,11 +144,8 @@ that they were chosen so.  The choice is possible for `a^v_0`
 numbers `ν`: whoever uses the propositions forms the chain at the smaller constants, with
 `lem:collar-flow` and `lem:chain-link` for them (see the module docstring). -/
 structure ChainCentre.HasSmallNumbers (Z : ℓ.ChainCentre G) (Zr : MinimiserCentre G C.toScales)
-    (a₀v a : ℝ) : Prop where
-  a₀v_le : a₀v ≤ a
+    (a₀v a : ℝ) : Prop extends Z.HasSmallPolydisc a₀v a where
   bound_mul_radius_reference_le : Zr.bound * Zr.radius ≤ a
-  radius_le : Z.radius ≤ a
-  bound_mul_radius_le : Z.bound * Z.radius ≤ a
 
 namespace AreSmallOld
 

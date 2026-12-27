@@ -346,11 +346,7 @@ theorem exists_isLinkCentre_secondLink {r : ℝ} (hr : G.IsLogRadius r) (hG : G.
         {Y Y₂ : Finset (C.pi n ℓ.ord_le).Idx}
         {z : Finset (C.pi n ℓ.ord_le).Idx → BoxPairCentre C n G}
         {Zr : MinimiserCentre G C.toScales} {Z : ℓ.ChainCentre G} {t₀ α₃ : ℝ}
-        {Wp : Finset (Site C.size)}, Cubes.IsConn Y₂ →
-      (∀ X ∈ 𝒳, (X ∩ Y₂).Nonempty → X ⊆ Y₂) →
-      (C.pi n ℓ.ord_le).unionSites Y ⊆ Wp ∪ ℓ.treatedRegion 𝒳 →
-      (C.pi n ℓ.ord_le).enlargeSites 1 ((C.pi n ℓ.ord_le).unionSites Y₂) ⊆
-        (C.pi n ℓ.ord_le).unionSites Y →
+        {Wp : Finset (Site C.size)}, ℓ.AreConfigDomains 𝒳 Wp Y₂ Y →
       0 ≤ t₀ → t₀ ≤ c → h𝒳.IsFirstCentre hL 𝔫 R s₀ ν Y z Zr Z t₀ → 0 ≤ α₃ → α₃ ≤ c →
       SupportField.restrict ((C.pi n ℓ.ord_le).unionSites Y) Z.field₃ ∈ regularFields
         (h𝒳.newSeqOn 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y))
@@ -388,7 +384,7 @@ theorem exists_isLinkCentre_secondLink {r : ℝ} (hr : G.IsLogRadius r) (hG : G.
   have hK₅₁ : 1 ≤ K₅ := by linarith
   refine ⟨min (min c₁ (min c₂ c₃)) (min (1 / (4 * K₅)) (c₄ / (8 * K₅))), by positivity, 16 * K₅,
     by linarith, ?_⟩
-  intro C hCL hmT n ℓ P 𝒳 h𝒳 hL 𝔫 hr' h1 hn R s₀ ν Y Y₂ z Zr Z t₀ α₃ Wp hYc hY hYp hY₂ ht₀ ht₀c hZ
+  intro C hCL hmT n ℓ P 𝒳 h𝒳 hL 𝔫 hr' h1 hn R s₀ ν Y Y₂ z Zr Z t₀ α₃ Wp hD ht₀ ht₀c hZ
     hα₃ hα₃c hZ₃ hZ₂ B y₃ A 𝔞 θ u₀ k₃ v q t δ η ϑf h₀ hWA hA F h𝔞 hv hh hq ht hδ hη hσ hϑ
   subst hr'
   simp only [le_min_iff] at ht₀c hα₃c hσ
@@ -402,6 +398,7 @@ theorem exists_isLinkCentre_secondLink {r : ℝ} (hr : G.IsLogRadius r) (hG : G.
     (Nat.le_self_pow (by have := C.eM₂_add_two_le; omega) _)
   have hMc : 2 * C.L ≤ 27 * C.L ^ 𝔟.eMc := Nat.mul_le_mul (by norm_num)
     (Nat.le_self_pow (Nat.one_le_iff_ne_zero.1 𝔫.one_le_eMc) _)
+  obtain ⟨⟨hYc, hY⟩, -, hY₂, hYp⟩ := hD
   have hYY : (C.pi n ℓ.ord_le).unionSites Y₂ ⊆ (C.pi n ℓ.ord_le).unionSites Y :=
     ((C.pi n ℓ.ord_le).subset_enlargeSites 1 _).trans hY₂
   have hYX := (C.pi n ℓ.ord_le).subset_enlargeSites 1 ((C.pi n ℓ.ord_le).unionSites Y)

@@ -1,0 +1,81 @@
+module
+
+public import CoreLean.WilsonLoop.Core.ChainAtPair
+public import CoreLean.WilsonLoop.Core.EnlargeSites
+
+/-!
+# The domains and the numbers of the chain at a pair
+
+The configurations `c₃`, `c₂` of the chain at a pair (Core, `Continuum Limit
+Drafts/BALABAN_CORE.tex`, `def:chain-pair`) are formed on domains `Y₂ ⊂ Y₃` of `𝐃_n`, each of which
+contains every component of `𝒳` with which it shares a cube, with `Y₂^∼ ⊂ Y₃`.  The two structures
+here are these hypotheses, for the statements about one configuration and about both.
+
+The minimisers of the chain are taken on polydiscs which are small in terms of `G`, `r_G` and `L`.
+The structure `Label.ChainCentre.HasSmallPolydisc` is this condition on the centre of the chain.
+
+## Main definitions
+
+* `CoreLean.WilsonLoop.Label.IsConfigDomain`: the domain of a configuration of the chain.
+* `CoreLean.WilsonLoop.Label.AreConfigDomains`: the domains `Y₂`, `Y₃` of the second and of the
+  first configuration.
+* `CoreLean.WilsonLoop.Label.ChainCentre.HasSmallPolydisc`: `a^v_0`, `ρ` and `B₆ρ` are at most `a`.
+
+## Implementation notes
+
+`Label.IsChainDomains` (`Core/ChainCollars.lean`) is about the four domains `Y₁, Y₂, Y₃, Y` as sets
+of sites, with the layers of cubes between them which the chain at a real field uses.  The
+propositions on the chain at a pair need two properties which it leaves out: the domains are
+connected unions of cubes, and `Y₂` and `Y₃` too contain the components which they meet.
+
+## References
+
+* Core, `def:chain-pair`, `prop:first-configuration`, `prop:second-configuration`,
+  `thm:background-field`(ii).
+-/
+
+@[expose] public section
+
+open Finset
+
+namespace CoreLean.WilsonLoop.Label
+
+variable {C : CubeSystem} {n : ℕ} {ℓ : Label C n}
+
+variable (ℓ) in
+/-- **The domain of a configuration of the chain** (Core, `def:chain-pair`): a connected
+union of cubes of `π_n` which contains every component of `𝒳` with which it shares a cube. -/
+structure IsConfigDomain (𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx))
+    (Y : Finset (C.pi n ℓ.ord_le).Idx) : Prop where
+  isConn : Cubes.IsConn Y
+  subset_of_nonempty_inter : ∀ X ∈ 𝒳, (X ∩ Y).Nonempty → X ⊆ Y
+
+variable (ℓ) in
+/-- **The domains `Y₂`, `Y₃` of the second and of the first configuration** (Core,
+`def:chain-pair`): both are domains as in `IsConfigDomain`, `Y₂^∼ ⊂ Y₃`, and `Y₃` lies
+in the union of the set `Wp` on which the pair is given (see `Core/ChainAtPair.lean`) and of the
+treated components. -/
+structure AreConfigDomains (𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)) (Wp : Finset (Site C.size))
+    (Y₂ Y₃ : Finset (C.pi n ℓ.ord_le).Idx) : Prop where
+  second : ℓ.IsConfigDomain 𝒳 Y₂
+  first : ℓ.IsConfigDomain 𝒳 Y₃
+  enlargeSites_subset : (C.pi n ℓ.ord_le).enlargeSites 1 ((C.pi n ℓ.ord_le).unionSites Y₂) ⊆
+    (C.pi n ℓ.ord_le).unionSites Y₃
+  subset_union_treatedRegion : (C.pi n ℓ.ord_le).unionSites Y₃ ⊆ Wp ∪ ℓ.treatedRegion 𝒳
+
+/-- **The polydiscs of the centre of the chain are small** (Core, `thm:background-field`(ii),
+`def:chain-pair`(ii)): the number `a^v_0` of `thm:minimiser`, the radius `ρ` of the polydiscs and
+the product `B₆ρ` are at most `a`.  The averages of the minimisers at complex data are then these
+data (`DomainSeq.exists_complexAverages_minimiserAt_eq`). -/
+structure ChainCentre.HasSmallPolydisc {N : ℕ} {G : GaugeGroup N} (Z : ℓ.ChainCentre G)
+    (a₀v a : ℝ) : Prop where
+  a₀v_le : a₀v ≤ a
+  radius_le : Z.radius ≤ a
+  bound_mul_radius_le : Z.bound * Z.radius ≤ a
+
+/-- The condition with a larger number `a`. -/
+theorem ChainCentre.HasSmallPolydisc.mono {N : ℕ} {G : GaugeGroup N} {Z : ℓ.ChainCentre G}
+    {a₀v a a' : ℝ} (h : Z.HasSmallPolydisc a₀v a) (ha : a ≤ a') : Z.HasSmallPolydisc a₀v a' :=
+  ⟨h.a₀v_le.trans ha, h.radius_le.trans ha, h.bound_mul_radius_le.trans ha⟩
+
+end CoreLean.WilsonLoop.Label

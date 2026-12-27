@@ -346,14 +346,10 @@ theorem exists_isSecondDefined {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput
         {Y Y₂ : Finset (C.pi n ℓ.ord_le).Idx}
         {z : Finset (C.pi n ℓ.ord_le).Idx → BoxPairCentre C n G}
         {Zr : MinimiserCentre G C.toScales} {Z : ℓ.ChainCentre G} {Wp : Finset (Site C.size)},
-      1 ≤ P.oldOrder n → P.oldOrder n < n → Cubes.IsConn Y₂ →
-      (C.pi n ℓ.ord_le).unionSites Y ⊆ Wp ∪ ℓ.treatedRegion 𝒳 →
-      (C.pi n ℓ.ord_le).enlargeSites 1 ((C.pi n ℓ.ord_le).unionSites Y₂) ⊆
-        (C.pi n ℓ.ord_le).unionSites Y →
-      (∀ X ∈ 𝒳, (X ∩ Y₂).Nonempty → X ⊆ Y₂) →
+      1 ≤ P.oldOrder n → P.oldOrder n < n → ℓ.AreConfigDomains 𝒳 Wp Y₂ Y →
       (h𝒳.newSeqOn 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y)).HasCollar
         ((C.pi n ℓ.ord_le).unionSites Y) →
-      0 ≤ ν.a₀v → ν.a₀v ≤ a → 0 ≤ Z.bound → Z.radius ≤ a → Z.bound * Z.radius ≤ a →
+      0 ≤ ν.a₀v → 0 ≤ Z.bound → Z.HasSmallPolydisc ν.a₀v a →
       ∀ {Cfl Cl e ϑ τ₀ t β tΛ ς : ℝ} {B : FlowBase N C.toScales} {𝔄 y₃ A₀ : Form1 N C.size}
         {A : ℓ.ChainArguments N} {k₃ v : Site C.size → GLN} {θ : Site C.size → ℝ}
         {h₀ : Finset (C.pi n ℓ.ord_le).Idx → GaugeTransform G.carrier (C.cellNum n)},
@@ -371,8 +367,8 @@ theorem exists_isSecondDefined {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput
   refine ⟨a, ha, fun {K₁} hK₁ ↦ ?_⟩
   obtain ⟨c₁, hc₁, K, hK, H₁⟩ := H₁ hK₁
   refine ⟨min c₁ (min c₂ (min (c₂ / (2 * K₁ + 2 * K)) (1 / (2 * K)))), by positivity, ?_⟩
-  intro C hCL hmT n ℓ P 𝒳 h𝒳 hL 𝔫 R s ν Y Y₂ z Zr Z Wp h1 hn hYc hYp hY₂ hY hcol ha₀ ha' hBd hZρ
-    hBρ Cfl Cl e ϑ τ₀ t β tΛ ς B 𝔄 y₃ A₀ A k₃ v θ h₀ hU hF hv hθ hA hϑ ht hτ₀ htΛ hϑς htc hτς htΛς
+  intro C hCL hmT n ℓ P 𝒳 h𝒳 hL 𝔫 R s ν Y Y₂ z Zr Z Wp h1 hn hD hcol ha₀ hBd hsm
+    Cfl Cl e ϑ τ₀ t β tΛ ς B 𝔄 y₃ A₀ A k₃ v θ h₀ hU hF hv hθ hA hϑ ht hτ₀ htΛ hϑς htc hτς htΛς
     hς
   simp only [le_min_iff] at hς htc
   have hς₃ := (le_div_iff₀ (by positivity)).1 hς.2.2.1
@@ -381,7 +377,10 @@ theorem exists_isSecondDefined {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput
   have hς₀ : 0 ≤ ς := hτ₀.trans hτς
   have hςM : ς ≤ C.M * ς := le_mul_of_one_le_left hς₀ hM
   have hKς : K * ς ≤ K * (C.M * ς) := by gcongr
-  obtain ⟨F, -⟩ := H₁ hCL hmT hYp hY₂ hY hcol ha₀ ha' hBd hZρ hBρ hF hv hθ hϑ hτ₀ htΛ hϑς hτς htΛς
+  have hYc := hD.second.isConn
+  have hY := hD.second.subset_of_nonempty_inter
+  have hY₂ := hD.enlargeSites_subset
+  obtain ⟨F, -⟩ := H₁ hCL hmT hD hcol ha₀ hBd hsm hF hv hθ hϑ hτ₀ htΛ hϑς hτς htΛς
     hς.1
   have hYY := ((C.pi n ℓ.ord_le).subset_enlargeSites 1 ((C.pi n ℓ.ord_le).unionSites Y₂)).trans hY₂
   obtain ⟨A', hAe, hA'⟩ := hF.isFirstFrame.exists_form_base hYY

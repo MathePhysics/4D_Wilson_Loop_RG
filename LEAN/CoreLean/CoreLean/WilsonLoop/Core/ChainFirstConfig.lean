@@ -418,7 +418,7 @@ theorem IsFreeDataConstants.exists_isFirstConfig {c₉ B₈ : ℝ}
       ∀ (n : ℕ) (ℓ : Label C n) (P : ROperationParams)
         (𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)) (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳)
         (hL : 28 ≤ C.L) (Y : Finset (C.pi n ℓ.ord_le).Idx) (Wp : Finset (Site C.size)),
-      1 ≤ n → Cubes.IsConn Y → (∀ X ∈ 𝒳, (X ∩ Y).Nonempty → X ⊆ Y) →
+      1 ≤ n → ℓ.IsConfigDomain 𝒳 Y →
       (C.pi n ℓ.ord_le).unionSites Y ⊆ Wp ∪ ℓ.treatedRegion 𝒳 →
       ∀ ε : ℝ, 0 < ε → (C.M : ℝ) ^ 16 * ε ≤ c → (C.M : ℝ) ^ 5 * C.R n * ε ≤ c →
       ∀ (R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)) (ρ B₆ t : ℝ)
@@ -455,7 +455,7 @@ theorem IsFreeDataConstants.exists_isFirstConfig {c₉ B₈ : ℝ}
   refine ⟨min (min ϑ ϑf) (min ϑcol (min c₁ 1)), by
     have := hfl.pos; have := hl.pos; have := hl.pos_f; positivity,
     min c₁ (min c₂ c₃), by positivity, C₃, hC₃, ?_⟩
-  intro C 𝔫 h𝔫 hM₂ n ℓ P 𝒳 h𝒳 hL Y Wp hn hYc hY hYp ε hε h16 h5 R ρ B₆ t z Zr Z ht hZ χ hχ
+  intro C 𝔫 h𝔫 hM₂ n ℓ P 𝒳 h𝒳 hL Y Wp hn ⟨hYc, hY⟩ hYp ε hε h16 h5 R ρ B₆ t z Zr Z ht hZ χ hχ
   simp only [le_min_iff] at ht h16 h5
   have hYd : (C.pi n ℓ.ord_le).unionSites Y ∈ (C.pi n ℓ.ord_le).domainSites := ⟨Y, hYc, rfl⟩
   obtain ⟨y, g, hyg⟩ := hfl.hasCollarFlow_firstSetting h𝔫 h𝒳 hL hn hYd t ht.2.1 _

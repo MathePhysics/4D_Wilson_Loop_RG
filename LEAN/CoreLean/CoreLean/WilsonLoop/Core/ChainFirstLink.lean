@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.Core.BoxPairTransform
 public import CoreLean.WilsonLoop.Core.ChainFirstRowsNear
 public import CoreLean.WilsonLoop.Core.ChainFirstSetting
+public import CoreLean.WilsonLoop.Core.ChainPairDomains
 
 /-!
 # The data of the first configuration are those of a link
