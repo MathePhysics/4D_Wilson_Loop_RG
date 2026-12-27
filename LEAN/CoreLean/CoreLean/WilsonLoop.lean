@@ -869,6 +869,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.SchurDet
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Spectrum
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.SumNormSub
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.SymmetricEigenspaces
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.SymmetricExt
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.LocallyConvex.FiniteDimensional
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Matrix.ComplexificationLieAlgebra
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Matrix.TracePower
