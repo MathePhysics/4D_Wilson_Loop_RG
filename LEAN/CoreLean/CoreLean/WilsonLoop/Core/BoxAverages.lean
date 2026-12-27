@@ -78,8 +78,8 @@ transports `ax` or `m`, with `U_{n,Z}(V) ∈ 𝔘_Z(α)`, `α ≤ c_s`. Then for
 `T^{(i)}` with both ends in `Z` and in the top domain `Ω_n` of its minimal sequence,
 `M^i(U_{n,Z}(V))` deviates from the datum `M^i(Q^{s*}_n V)` by at most `C_s α`. -/
 theorem exists_bondDeviation_fieldAverage_freeMinimiser_le (hr : G.IsLogRadius r)
-    (hG : G.LieInput) (L : ℕ) : ∃ Cs : ℝ, 1 ≤ Cs ∧ ∃ cs : ℝ, 0 < cs ∧
-      ∀ (K : MinimiserConstants G r L) (C : CubeSystem) (eMc : ℕ) (heMc : eMc ≤ C.mT)
+    (hG : G.LieInput) : ∃ Cs : ℝ, 1 ≤ Cs ∧ ∃ cs : ℝ, 0 < cs ∧
+      ∀ (L : ℕ) (K : MinimiserConstants G r L) (C : CubeSystem) (eMc : ℕ) (heMc : eMc ≤ C.mT)
       (t : RetainedGauge.TransportRule) (n : ℕ) (hn : n ≤ C.k) (Z : Finset (Site C.size))
       (V : GField G (C.cellNum n)), (K.cubeTestParams hr hG C eMc heMc).IsFreeDefined
         (TransportRule.ofRetained C.toScales hr hG t) n hn Z V → ∀ (α : ℝ), 0 ≤ α → α ≤ cs →
@@ -95,7 +95,7 @@ theorem exists_bondDeviation_fieldAverage_freeMinimiser_le (hr : G.IsLogRadius r
           ENNReal.ofReal (Cs * α) := by
   obtain ⟨Cs, hCs, cs, hcs, H⟩ :=
     exists_bondDeviation_fieldAverage_straightExt_le_of_mem_constraintSet hr hG
-  refine ⟨Cs, hCs, cs, hcs, fun K C eMc heMc t n hn Z V hd α hα hαc hreg i hi hin b hb ↦ ?_⟩
+  refine ⟨Cs, hCs, cs, hcs, fun _ K C eMc heMc t n hn Z V hd α hα hαc hreg i hi hin b hb ↦ ?_⟩
   obtain ⟨hmin, hax⟩ := CubeTestParams.freeMinimiser_spec hd
   have hΩ : Z ∩ ((K.cubeTestParams hr hG C eMc heMc).freeSeq n hn Z).Ω n ⊆
       Z ∩ (((K.cubeTestParams hr hG C eMc heMc).freeSeq n hn Z).Ω n \
@@ -114,8 +114,8 @@ depending on `G` and `r_G` only, with the following property.  Let `Λ ⊂ Z` be
 `m`, with `U_{n,Z}(V) ∈ 𝔘_Z(α)`, `α ≤ c_s`, and `‖V(b) - 1‖ ≤ δ` on the bonds in `Λ`.  Then the
 averages `M^i(U)`, `i ≤ n`, of every continuation `U` of `U_{n,Z}(V)` differ from `1` by at most
 `C_sα + δ` on the bonds in `Λ`. -/
-theorem exists_norm_fieldAverage_freeMinimiser_sub_one_le (hr : G.IsLogRadius r) (hG : G.LieInput)
-    (L : ℕ) : ∃ Cs : ℝ, 1 ≤ Cs ∧ ∃ cs : ℝ, 0 < cs ∧ ∀ (K : MinimiserConstants G r L)
+theorem exists_norm_fieldAverage_freeMinimiser_sub_one_le (hr : G.IsLogRadius r) (hG : G.LieInput) :
+    ∃ Cs : ℝ, 1 ≤ Cs ∧ ∃ cs : ℝ, 0 < cs ∧ ∀ (L : ℕ) (K : MinimiserConstants G r L)
       (C : CubeSystem), 28 ≤ C.L → ∀ (eMc : ℕ) (heMc : eMc ≤ C.mT), eMc ≤ C.eM₂ →
       K.M₁ ≤ C.L ^ eMc → ∀ (t : RetainedGauge.TransportRule) (n : ℕ) (hn : n ≤ C.k)
       (Z Λ : Finset (Site C.size)), C.IsFreeDataRegion n hn Z Λ → ∀ (V : GField G (C.cellNum n)),
@@ -130,15 +130,15 @@ theorem exists_norm_fieldAverage_freeMinimiser_sub_one_le (hr : G.IsLogRadius r)
       (∀ b ∈ C.bondsWithin n hn Λ, ‖((V b.1 b.2 : GLN) : Mat) - 1‖ ≤ δ) →
       ∀ (i : ℕ) (hi : i ≤ C.k), i ≤ n → ∀ b ∈ C.bondsWithin i hi Λ,
         ‖((fieldAverage C.toScales hr i hi F b.1 b.2 : GLN) : Mat) - 1‖ ≤ Cs * α + δ := by
-  obtain ⟨Cs, hCs, cs, hcs, H⟩ := exists_bondDeviation_fieldAverage_freeMinimiser_le hr hG L
-  refine ⟨Cs, hCs, cs, hcs, fun K C h28 eMc heMc hM₂ hM₁ t n hn Z Λ hR V hd F hF α δ hα hαc hδ
+  obtain ⟨Cs, hCs, cs, hcs, H⟩ := exists_bondDeviation_fieldAverage_freeMinimiser_le hr hG
+  refine ⟨Cs, hCs, cs, hcs, fun L K C h28 eMc heMc hM₂ hM₁ t n hn Z Λ hR V hd F hF α δ hα hαc hδ
     hreg hV i hi hin b hb ↦ ?_⟩
   set P := K.cubeTestParams hr hG C eMc heMc with hP
   have hΛc : (C.cells n hn).IsUnion Λ := hR.isUnion_box.of_dvd (C.cells_side_dvd_pi hn)
   have hΛΩ : Λ ⊆ Z ∩ (P.freeSeq n hn Z).Ω n := fun x hx ↦
     mem_inter.2 ⟨hR.subset hx, hR.siteNbhd_subset_freeSeq_Ω P h28 hM₂ hM₁
       (mem_siteNbhd.2 ⟨x, hx, (Blocks.dinf_self x).trans_le (Nat.zero_le _)⟩)⟩
-  have key := H K C eMc heMc t n hn Z V hd α hα hαc (hF ▸ hreg) i hi hin b
+  have key := H L K C eMc heMc t n hn Z V hd α hα hαc (hF ▸ hreg) i hi hin b
     (Scales.mem_bondsWithin.2 ((Scales.mem_bondsWithin.1 hb).imp (hΛΩ ·) (hΛΩ ·)))
   rw [← hF, cubeData_eq_averages, Data.averages_apply_of_le _ _ hi,
     bondDeviation_le_ofReal_iff_norm_sub_le (by positivity)] at key

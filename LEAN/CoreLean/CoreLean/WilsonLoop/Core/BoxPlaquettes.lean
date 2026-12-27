@@ -234,7 +234,7 @@ theorem TwoMinimisersComparison.exists_isBoxPlaquetteConstants {eMc : ℕ}
       K.IsBoxGeneralConstants hr hG eMc c₉ B₈ c₁₀' C₁₄' ∧
       K.IsBoxPlaquetteConstants hr hG Q eMc aStar c₉ c₁₀' C₁₄' := by
   obtain ⟨Ca, hCa, ca, hca, Hax⟩ :=
-    exists_bondDeviation_fieldAverage_freeMinimiser_le hr hG L
+    exists_bondDeviation_fieldAverage_freeMinimiser_le hr hG
   have hB₈ : 0 < B₈ := zero_lt_one.trans_le hf.one_le
   have hB₃ : 0 < K.B₃ := zero_lt_one.trans_le K.one_le_B₃
   refine ⟨max C₁₄ (200 * Q.Cc * B₈ * Real.exp Q.δ₂), le_max_left _ _, fun aStar ha ↦ ?_⟩
@@ -373,7 +373,7 @@ theorem TwoMinimisersComparison.exists_isBoxPlaquetteConstants {eMc : ℕ}
       rw [mul_assoc Q.δ₂] at hexp
       linarith [mul_pos hκ hε]
     · rw [bondDeviation_comm]
-      exact Hax K C eMc heMc t n ℓ.ord_le XZ _ hdefr α hα₀ (hαc'.trans hαc)
+      exact Hax L K C eMc heMc t n ℓ.ord_le XZ _ hdefr α hα₀ (hαc'.trans hαc)
         (hprop.mem_regularFields σ η) i hi hin.le b (Scales.mem_bondsWithin.2
           ((Scales.mem_bondsWithin.1 hb).imp (hcW ·) (hcW ·)))
 
