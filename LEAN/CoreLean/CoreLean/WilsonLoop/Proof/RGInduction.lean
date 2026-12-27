@@ -658,9 +658,6 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @Label.AreSmallOld.chainInnerMember
   have _ := @Label.AreSmallOld.chainBoxMember
   have _ := @Label.RChoice.chainNewMember
-  have _ := @Label.AreSmallOld.isRegularData_chainCutData
-  have _ := @Label.chainOldData_of_mem_layerBonds
-  have _ := @Label.chainOldData_gauge
   have _ := @AdmissibleConstants.exists_isRegularData_chainOldData
   have _ := @Label.IsSmallOld.exists_isRegularData_boxHalfData_stageData
   have _ := @Label.AreSmallOld.isRegularData_chainBoxData_of_boxBackgroundProperty
@@ -883,11 +880,14 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @Label.AreSmallOld.exists_chainCutMember_eq_spacingMove_one
   have _ := @MinimiserConstants.IsMinimalOrbit.exists_hasTrivialDataBound
   have _ := @ComparisonConstants.eventually_layerCondition
-  -- prop:chain-regular: (H3), U_{1,2} ∈ 𝔘(C a) of the old sequence, and its numbers; (H2) for B_1
+  -- prop:chain-regular: (H3), U_{1,2} ∈ 𝔘(C a) of the old sequence, and its numbers; and (H1)-(H3)
+  -- at the data of a term, whose numbers can be met, with the hypotheses of the third link but `α₁`
   have _ := @Label.AreSmallOld.chainCutMember_mem_regularFields
   have _ := @Label.AreSmallOld.restrict_chainCutMember_mem_regularFields
   have _ := @MinimiserConstants.exists_forall_eventually_isCutConstant
-  have _ := @Label.RChoice.exists_outerField_bounds
+  have _ := @Label.RChoice.exists_chainInvariantHyp_chainOldData
+  have _ := @MinimiserConstants.exists_isChainRegularSmall
+  have _ := @Label.RChoice.thirdLinkHyp_chainOldData
   have _ := @Label.AreSmallOld.isNearBoxFields_of_boxPairProperty
   have _ := @MinimiserConstants.IsBoxPairConstants.boxPairProperty_of_mem_extensions
   -- def:component-measure: the measure of a treated component, the masses of its factors, its
