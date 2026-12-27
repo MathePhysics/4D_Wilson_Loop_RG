@@ -8,7 +8,6 @@ public import CoreLean.WilsonLoop.Core.BoxPairHolomorphic
 public import CoreLean.WilsonLoop.Core.BoxPairLabel
 public import CoreLean.WilsonLoop.Core.BoxPairNear
 public import CoreLean.WilsonLoop.Core.CascadeComponents
-public import CoreLean.WilsonLoop.Core.CascadeRoom
 public import CoreLean.WilsonLoop.Core.ChainAtPair
 public import CoreLean.WilsonLoop.Core.ChainBoxRegularData
 public import CoreLean.WilsonLoop.Core.ChainCentreExists
@@ -97,7 +96,7 @@ public import CoreLean.WilsonLoop.Core.SmallOldLocality
 public import CoreLean.WilsonLoop.Core.SpacePairsNear
 public import CoreLean.WilsonLoop.Core.SpaceStabilityII
 public import CoreLean.WilsonLoop.Core.SpacingsWeightedDistance
-public import CoreLean.WilsonLoop.Core.StageNewBackground
+public import CoreLean.WilsonLoop.Core.StageCascadeStep
 public import CoreLean.WilsonLoop.Core.StepBeta
 public import CoreLean.WilsonLoop.Core.StepConstantLocality
 public import CoreLean.WilsonLoop.Core.StepFluctIntegrable
