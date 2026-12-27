@@ -3042,6 +3042,7 @@ public import CoreLean.WilsonLoop.NegativeControl
 public import CoreLean.WilsonLoop.Proof.Adjacency
 public import CoreLean.WilsonLoop.Proof.Admissible
 public import CoreLean.WilsonLoop.Proof.AxisIntervals
+public import CoreLean.WilsonLoop.Proof.BackgroundStopping
 public import CoreLean.WilsonLoop.Proof.BentPath
 public import CoreLean.WilsonLoop.Proof.BlockAverage
 public import CoreLean.WilsonLoop.Proof.BoxPairNumbers

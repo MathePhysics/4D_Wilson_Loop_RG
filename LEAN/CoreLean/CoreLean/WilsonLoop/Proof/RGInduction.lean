@@ -275,7 +275,7 @@ theorem exists_eventually_hasStoppingTermEstimates_of_hasDensities (G : GaugeGro
   -- Item 9: the character of the holonomy of a nearly flat field ([WL] `lem:flat-holonomy`), the
   -- input of the bound of the leading words on `ℓ₀`, `StoppingTerms.LeadingWordBound`.
   have _ := @LatticeBox.norm_character_hol_sub_one_le
-  have _ := @norm_character_hol_sub_character_hol_averagePow_le_exp -- lem:coarse-loop(ii)
+  have _ := @Ensemble.norm_castObservable_sub_observable_averagePow_le -- cor:background-stopping
   -- Item 7: the history volumes and the attached weights of the components are defined from the
   -- labels of the terms, and `1 ≤ ω_A(X) ≤ e^{C_w P(X)}` follows from `C_{A,n} ≤ C_w L⁴ (M R_n)⁴`
   -- (eq:attached-weight, the end of the proof of lem:term-bound), so that `TermBound` keeps only
