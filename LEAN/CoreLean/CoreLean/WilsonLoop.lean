@@ -1624,6 +1624,7 @@ public import CoreLean.WilsonLoop.Core.StageCovariance
 public import CoreLean.WilsonLoop.Core.StageCubeTests
 public import CoreLean.WilsonLoop.Core.StageCubes
 public import CoreLean.WilsonLoop.Core.StageData
+public import CoreLean.WilsonLoop.Core.StageDataTests
 public import CoreLean.WilsonLoop.Core.StageGaugeAction
 public import CoreLean.WilsonLoop.Core.StageGaugeActionOfLabel
 public import CoreLean.WilsonLoop.Core.StageGaugeGroups
