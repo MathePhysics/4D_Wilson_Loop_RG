@@ -2399,6 +2399,7 @@ public import CoreLean.WilsonLoop.Core.WilsonPartFields
 public import CoreLean.WilsonLoop.Core.WilsonPartLocality
 public import CoreLean.WilsonLoop.Core.WilsonPartReal
 public import CoreLean.WilsonLoop.Core.WilsonTail
+public import CoreLean.WilsonLoop.Core.WilsonTailAtData
 public import CoreLean.WilsonLoop.Core.WilsonTailBox
 public import CoreLean.WilsonLoop.Core.WilsonTailCollar
 public import CoreLean.WilsonLoop.Core.WilsonTailCubes

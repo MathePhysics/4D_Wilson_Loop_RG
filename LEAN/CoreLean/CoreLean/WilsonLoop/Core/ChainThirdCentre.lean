@@ -193,10 +193,30 @@ theorem RChoice.ThirdLinkHyp.restrict_backgroundField_mem_regularFields
 
 /-! ### The data on the inner bonds -/
 
+/-- **Off the components the data of the label are the averages of `U_n`** (Core,
+`def:chain-pair`(i), the proof of `prop:chain-real`), on the bonds of the layers of the label in
+`Y₁ ∩ (W⁺ ∪ 𝒵)` which are in no `X^{∼-1}`, for a continuation `U` of `U_n`: there the averages of
+`U_n` are its data (`averages_eq_chainBoxData_of_notMem`), and the label and the new sequence have
+the same layers. -/
+theorem RChoice.ChainHyp.averages_eq_label_of_notMem_componentInterior
+    (H : ρ.ChainHyp 𝔟 hL hρ K' Kd K ε₁ α₀ α₁ V W₀ VΛ Vn)
+    (H₀ : ThirdLinkHyp hρ 𝔟 hL ε₁ α₀ α₁ V W₀ V₀) (hK : K'.IsMinimalOrbit 𝔟.hr 𝔟.hG)
+    (hYX : ∀ X ∈ ρ.treated, ((C.pi n ℓ.ord_le).unionSites X ∩ Y₁).Nonempty →
+      (C.pi n ℓ.ord_le).unionSites X ⊆ Y₁) {U : GField G C.size}
+    (hU : restrict (ℓ.chainNewSupport ρ.treated) U = ρ.chainNewMember 𝔟 hL hρ V Vn)
+    {i : ℕ} {hi : i ≤ C.k} {b : Fin 4 × Site (C.cellNum i)}
+    (hb : b ∈ ℓ.toDomainSeq.layerBonds i hi)
+    (hbY : b ∈ C.bondsWithin i hi (Y₁ ∩ ℓ.chainNewSupport ρ.treated))
+    (h : ∀ X ∈ ℓ.componentsIn ρ.treated Y₁, b ∉ C.bondsWithin i hi (ℓ.componentInterior X)) :
+    Data.averages 𝔟.hr U i b.1 b.2 = V₀ i b.1 b.2 := by
+  obtain ⟨hold, hnew, hΛ, hplus⟩ := hρ.mem_layerBonds_of_notMem_componentInterior hL hYX hb hbY h
+  rw [Data.averages_apply_of_le _ _ hi, H.averages_eq_chainBoxData_of_notMem hK hU hi hnew
+      (Scales.bondsWithin_mono inter_subset_right hbY) fun h ↦ hΛ (mem_chainBoxBonds.1 h).2,
+    chainBoxData_of_notMem hi hΛ, H₀.data_eq i hi b hb hold hplus]
+
 /-- **On the inner bonds the data of the third link are the data of the label** (Core, the proof of
 `prop:chain-real`), at a centre whose field continues `U_n`, if the field of the label and the data
-in the components are `V₀` on their bonds: the averages of `U_n` are its data on the other bonds
-(`averages_eq_chainBoxData_of_notMem`), where the label and the new sequence have the same layers.
+in the components are `V₀` on their bonds, by `averages_eq_label_of_notMem_componentInterior`.
 It is `ThirdLinkHyp.pairLabelData_eq` for the data with values in `G`. -/
 theorem RChoice.ChainHyp.realLabelData_eq (H : ρ.ChainHyp 𝔟 hL hρ K' Kd K ε₁ α₀ α₁ V W₀ VΛ Vn)
     (H₀ : ThirdLinkHyp hρ 𝔟 hL ε₁ α₀ α₁ V W₀ V₀) (hK : K'.IsMinimalOrbit 𝔟.hr 𝔟.hG)
@@ -211,13 +231,9 @@ theorem RChoice.ChainHyp.realLabelData_eq (H : ρ.ChainHyp 𝔟 hL hρ K' Kd K �
     {i : ℕ} {hi : i ≤ C.k} {b : Fin 4 × Site (C.cellNum i)}
     (hb : b ∈ ℓ.toDomainSeq.layerBonds i hi)
     (hbY : b ∈ C.bondsWithin i hi (Y₁ ∩ ℓ.chainNewSupport ρ.treated)) :
-    Z.realLabelData P ρ.treated 𝔟.hr Y₁ i b.1 b.2 = V₀ i b.1 b.2 := by
-  refine hρ.gluedLabelData_eq (hi := hi) (hF i hi b hb) (fun X hX ↦ hlabel X hX i hi b hb)
-    fun h ↦ ?_
-  obtain ⟨hold, hnew, hΛ, hplus⟩ := hρ.mem_layerBonds_of_notMem_componentInterior hL hYX hb hbY h
-  rw [Data.averages_apply_of_le _ _ hi, H.averages_eq_chainBoxData_of_notMem hK hZ hi hnew
-      (Scales.bondsWithin_mono inter_subset_right hbY) fun h ↦ hΛ (mem_chainBoxBonds.1 h).2,
-    chainBoxData_of_notMem hi hΛ, H₀.data_eq i hi b hb hold hplus]
+    Z.realLabelData P ρ.treated 𝔟.hr Y₁ i b.1 b.2 = V₀ i b.1 b.2 :=
+  hρ.gluedLabelData_eq (hi := hi) (hF i hi b hb) (fun X hX ↦ hlabel X hX i hi b hb)
+    (H.averages_eq_label_of_notMem_componentInterior H₀ hK hYX hZ hb hbY)
 
 /-! ### The data on the outer bonds -/
 

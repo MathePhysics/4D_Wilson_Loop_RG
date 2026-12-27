@@ -769,6 +769,14 @@ theorem coreAttachments : True := by
   have _ := @RsD_Gp_cut
   -- lem:wilson-tail at a real pair, for prop:lumped-real.
   have _ := @MinimiserConstants.exists_norm_wilsonPart_sub_local_le_of_cascadeFactorBounds
+  -- its data at the new background agree on the shell (lem:component-hypotheses(ii)), for the
+  -- instance of its hypotheses there
+  have _ := @Label.RChoice.ChainHyp.exists_wilsonTailDataAgree
+  have _ := @Label.WilsonTailDataAgree.inner
+  have _ := @Label.AreSmallOld.isWilsonTailData_free
+  have _ := @Label.WilsonTailDataAgree.box
+  have _ := @Label.WilsonTailDataAgree.body
+  have _ := @Label.WilsonTailDataAgree.collar
   -- Core prop:wilson-local-complex applies lem:holomorphic-estimates(v) twice in Step B,
   -- to the action difference in (B0) and to the first order in the fields in (B1)(ii).
   have _ := @norm_le_of_real_bonds.{0, 0}
