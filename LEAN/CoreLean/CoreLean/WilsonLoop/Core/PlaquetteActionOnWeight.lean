@@ -3,14 +3,15 @@ module
 public import CoreLean.WilsonLoop.Core.PlaquetteActionOn
 
 /-!
-# The weighted action on a support as a function of the weight
+# The weighted action as a function of the weight
 
-`plaquetteActionOn W ζ U` is linear in the weight `ζ`.
+`plaquetteActionOn W ζ U` and `plaquetteAction ζ U` are linear in the weight `ζ`.
 
 ## Main statements
 
 * `CoreLean.WilsonLoop.plaquetteActionOn_add_weight`, `plaquetteActionOn_sub_weight`,
-  `plaquetteActionOn_smul_weight`.
+  `plaquetteActionOn_smul_weight`, `plaquetteAction_sum`.
+* `CoreLean.WilsonLoop.plaquetteAction_eq_sum_fiber`: the splitting by the layers.
 
 ## References
 
@@ -42,5 +43,26 @@ theorem plaquetteActionOn_sub_weight :
 theorem plaquetteActionOn_smul_weight (g : ℝ) :
     plaquetteActionOn W (g • ζ) U = g * plaquetteActionOn W ζ U := by
   simp only [plaquetteActionOn, Pi.smul_apply, smul_eq_mul, Complex.ofReal_mul, mul_assoc, mul_sum]
+
+omit W ζ ζ' in
+/-- The weighted action of the lattice for a sum of weights. -/
+theorem plaquetteAction_sum {ι : Type*} (s : Finset ι) (w : ι → Site m × Fin 4 × Fin 4 → ℝ) :
+    plaquetteAction (∑ i ∈ s, w i) U = ∑ i ∈ s, plaquetteAction (w i) U := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simpa using plaquetteAction_smul 0 (0 : Site m × Fin 4 × Fin 4 → ℝ) U
+  | insert i s hi ih => rw [sum_insert hi, sum_insert hi, plaquetteAction_add, ih]
+
+omit W ζ ζ' in
+/-- **The weighted action as the sum over the values of a function of the plaquettes**, as the layer
+of the base. -/
+theorem plaquetteAction_eq_sum_fiber (ζ : Site m × Fin 4 × Fin 4 → ℝ)
+    {s : Site m × Fin 4 × Fin 4 → ℕ} {n : ℕ} (hs : ∀ p, s p ≤ n) :
+    plaquetteAction ζ U =
+      ∑ l ∈ range (n + 1), plaquetteAction (fun p ↦ if s p = l then ζ p else 0) U := by
+  rw [← plaquetteAction_sum]
+  congr 1
+  funext p
+  rw [Finset.sum_apply, sum_ite_eq, ite_eq_left (mem_range.2 (Nat.lt_succ_of_le (hs p)))]
 
 end CoreLean.WilsonLoop

@@ -123,12 +123,9 @@ theorem spacing_div_plaqMinLayer_pow_le {p : Site S.size × Fin 4 × Fin 4} (hp 
     {z : Site S.size} (hz : z ∈ plaqCorners p.1 p.2.1 p.2.2) :
     (S.spacing 0 / S.spacing (D.plaqMinLayer p)) ^ 4 ≤
       (S.L : ℝ) ^ 4 * (S.spacing 0 / S.spacing (D.toDomSeq.sc z)) ^ 4 := by
-  have hRM : 1 ≤ D.toDomSeq.RM := by
-    rw [toDomSeq_RM]
-    exact_mod_cast Nat.one_le_iff_ne_zero.2 (Nat.mul_ne_zero (NeZero.ne R) (pow_pos S.L_pos _).ne')
   obtain ⟨y, hy, hpy⟩ := exists_mem_eq_inf' ⟨p.1, mem_plaqCorners_self ..⟩ D.toDomSeq.sc
     (s := plaqCorners p.1 p.2.1 p.2.2)
-  have h := S.spacing_monotone (D.toDomSeq.sc_le_succ_of_mem_plaqCorners hRM hp hy hz)
+  have h := S.spacing_monotone (D.sc_le_succ_of_mem_plaqCorners hp hy hz)
   rw [plaqMinLayer, hpy, ← mul_pow]
   refine pow_le_pow_left₀ (div_nonneg (S.spacing_pos _).le (S.spacing_pos _).le) ?_ 4
   rw [S.spacing_succ] at h

@@ -125,17 +125,24 @@ theorem plaqMinLayer_le_sc {p : Site S.size × Fin 4 × Fin 4} {y : Site S.size}
     (hy : y ∈ plaqCorners p.1 p.2.1 p.2.2) : D.plaqMinLayer p ≤ D.toDomSeq.sc y :=
   inf'_le _ hy
 
+/-- **The layers of two corners of a plaquette differ by at most one**, by separation (Core,
+`eq:separation`). -/
+theorem sc_le_succ_of_mem_plaqCorners [NeZero R] {p : Site S.size × Fin 4 × Fin 4}
+    (hp : p.2.1 ≠ p.2.2) {y z : Site S.size} (hy : y ∈ plaqCorners p.1 p.2.1 p.2.2)
+    (hz : z ∈ plaqCorners p.1 p.2.1 p.2.2) : D.toDomSeq.sc z ≤ D.toDomSeq.sc y + 1 := by
+  have hRM : 1 ≤ D.toDomSeq.RM := by
+    rw [toDomSeq_RM]
+    exact_mod_cast Nat.one_le_iff_ne_zero.2 (Nat.mul_ne_zero (NeZero.ne R) (pow_pos S.L_pos _).ne')
+  exact D.toDomSeq.sc_le_succ_of_mem_plaqCorners hRM hp hy hz
+
 /-- By separation (Core `eq:separation`), a plaquette based in layer `i` has `j(p) ≥ i - 1`.
 Together with `plaqMinLayer_le_sc` at the base, this puts `j(p)` in `{i - 1, i}` as needed
 in `cor:label-data-orders`(i). It is the minimum that matters here, since another corner may
 lie in layer `i + 1`. -/
 theorem sc_le_plaqMinLayer_add_one [NeZero R] {p : Site S.size × Fin 4 × Fin 4}
     (hp : p.2.1 ≠ p.2.2) : D.toDomSeq.sc p.1 ≤ D.plaqMinLayer p + 1 := by
-  have hRM : 1 ≤ D.toDomSeq.RM := by
-    rw [toDomSeq_RM]
-    exact_mod_cast Nat.one_le_iff_ne_zero.2 (Nat.mul_ne_zero (NeZero.ne R) (pow_pos S.L_pos _).ne')
   refine Nat.sub_le_iff_le_add.1 (le_inf' _ _ fun y hy ↦ Nat.sub_le_iff_le_add.2 ?_)
-  exact D.toDomSeq.sc_le_succ_of_mem_plaqCorners hRM hp hy (mem_plaqCorners_self ..)
+  exact D.sc_le_succ_of_mem_plaqCorners hp hy (mem_plaqCorners_self ..)
 
 /-- A plaquette with all corners in the domain `Ω_j` has `j(p) ≥ j` (Core,
 `lem:label-data-real`(ii)). -/

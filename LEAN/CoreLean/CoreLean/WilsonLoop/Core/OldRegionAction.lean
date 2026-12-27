@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.GridCounts
+public import CoreLean.WilsonLoop.Core.PlaquetteActionOnWeight
 public import CoreLean.WilsonLoop.Core.TreatedCoupling
 public import CoreLean.WilsonLoop.Core.WeightedAction
 public import CoreLean.WilsonLoop.Core.WeightedActionGradient
@@ -79,10 +80,10 @@ omit [NeZero N] in
 /-- The weighted action for a sum of weights. -/
 theorem weightedAction_sum {ι : Type*} (s : Finset ι) (w : ι → Site m → ℝ) (U : Config N m) :
     weightedAction (∑ i ∈ s, w i) U = ∑ i ∈ s, weightedAction (w i) U := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simpa using weightedAction_smul 0 (0 : Site m → ℝ) U
-  | insert i s hi ih => rw [sum_insert hi, sum_insert hi, weightedAction_add, ih]
+  simp only [weightedAction, ← plaquetteAction_sum]
+  congr 1
+  funext p
+  simp only [Finset.sum_apply]
 
 /-- **The change of a weighted action under a move** (Core, the proof of
 `lem:old-region-configuration`, "The action": `lem:weighted-action` with the function `1` in the

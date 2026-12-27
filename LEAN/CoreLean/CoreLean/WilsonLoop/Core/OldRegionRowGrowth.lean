@@ -64,15 +64,6 @@ theorem DomainSeq.RowGrowthLE.of_le_siteDist {S : Scales} {e : ℕ} {he : e ≤ 
     change δ * D.siteDist y (D.lbondCentre c) ≤ _ + (δ + ε) * D.siteDist y (D.lbondCentre c)
     linarith
 
-/-- The centre of the block of a site of the layer `j` lies outside the domain of the index
-`j + 1`. -/
-theorem DomainSeq.bc_notMem_Ω_sc_succ {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R]
-    (D : DomainSeq S e he R) (x : Site S.size) :
-    SmallFieldBlocks.bc D.toDomSeq x ∉ D.Ω (D.toDomSeq.sc x + 1) := fun h ↦ by
-  have := (mem_sdiff.1 (D.mem_sdiff_sc (SmallFieldBlocks.bc D.toDomSeq x))).2
-  rw [SmallFieldBlocks.sc_bc] at this
-  exact this h
-
 /-- **The growth of rows which vanish near a site and below a layer** (Core, `lem:distance`(ii), as
 in `prop:wilson-local-complex`, Step B, (B1)(iv)): let `‖b(c)‖ ≤ κ`, and let every bond `c` with
 `b(c) ≠ 0` be at a distance of at least `ρ` and of at least `RM (J - 2 - i)` from the centre of the

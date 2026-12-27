@@ -146,6 +146,15 @@ theorem PathsMeet.le_siteDist (h : D.PathsMeet m x y) {j : ℕ} (hx : x ∉ D.Ω
   have := le_iInf hpath
   rwa [mul_one] at this
 
+omit [NeZero R] in
+/-- The centre of the block of a site of the layer `j` lies outside the domain of the index
+`j + 1`. -/
+theorem bc_notMem_Ω_sc_succ (x : Site S.size) :
+    SmallFieldBlocks.bc D.toDomSeq x ∉ D.Ω (D.toDomSeq.sc x + 1) := fun h ↦ by
+  have := (mem_sdiff.1 (D.mem_sdiff_sc (SmallFieldBlocks.bc D.toDomSeq x))).2
+  rw [SmallFieldBlocks.sc_bc] at this
+  exact this h
+
 /-- **The distance to `S` across the layers** (Core, the proof of `lem:layer-gain`): if every path
 from the centre `y` of the block of a site `x` of the scale `j` to `S` meets a layer with an index
 `i ≥ m`, then `d'(y, S) ≥ RM (m - j - 1)`. -/
@@ -154,10 +163,7 @@ theorem RowPathsMeet.rowDistGE {X : Type*} [Zero X]
     (h : D.RowPathsMeet B m (SmallFieldBlocks.bc D.toDomSeq x)) :
     D.RowDistGE B (((R * S.L ^ e : ℕ) : ℝ) * ((m : ℝ) - D.toDomSeq.sc x - 1))
       (SmallFieldBlocks.bc D.toDomSeq x) := fun j hj b hb hB ↦
-  (h j hj b hb hB).le_siteDist fun hmem ↦ by
-    have := (mem_sdiff.1 (D.mem_sdiff_sc (SmallFieldBlocks.bc D.toDomSeq x))).2
-    rw [SmallFieldBlocks.sc_bc] at this
-    exact this hmem
+  (h j hj b hb hB).le_siteDist (D.bc_notMem_Ω_sc_succ x)
 
 end DomainSeq
 
