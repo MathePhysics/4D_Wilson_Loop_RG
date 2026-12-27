@@ -3,9 +3,8 @@ module
 public import CoreLean.WilsonLoop.Core.CollarStageAction
 public import CoreLean.WilsonLoop.Core.FarFieldFirstOrder
 public import CoreLean.WilsonLoop.Core.FarPlaquetteSlice
-public import CoreLean.WilsonLoop.Core.HolomorphicRealSlice
 public import CoreLean.WilsonLoop.Core.LumpedActionFirstOrderSum
-public import CoreLean.WilsonLoop.Core.LumpedActionRealFirstOrder
+public import CoreLean.WilsonLoop.Core.LumpedActionSlice
 public import CoreLean.WilsonLoop.Core.NearOldRegion
 public import CoreLean.WilsonLoop.Core.OldRegionBoxAction
 public import CoreLean.WilsonLoop.Core.PreparatoryTests
@@ -22,8 +21,8 @@ averages `V` and `e^{i𝔠}V` by at most the number `η_c` (`wilsonComplexBound`
 
 The statement is here, and of its proof the part (B0), the action away from the old region at
 vanishing fields of the component, and the part (B1)(ii), the first order of the whole action in the
-field `B'` of the box.  Open are (B1)(ii) and the combination of the steps.  The other steps are
-proved; the proposition cites them.
+field `B'` of the box.  Open is the combination of the steps.  The steps are proved; the proposition
+cites them.
 
 ## Main definitions
 
@@ -36,7 +35,7 @@ In the namespace `CoreLean.WilsonLoop.HasSupportMovedMinimiser`:
 
 * `exists_norm_localWilsonFamily_sub_le`: the proposition (`sorry`).
 * `exists_norm_lumpedAction_sub_pairBoxConfig_le`: the step (B0).
-* `exists_norm_fderiv_lumpedAction_one_le`: the step (B1)(ii) (`sorry`).
+* `exists_norm_fderiv_lumpedAction_one_le`: the step (B1)(ii).
 
 ## Implementation notes
 
@@ -47,6 +46,11 @@ enter with the power ¾.  So in (B0) the slice is used for the term of one plaqu
 bound on the real slice has the exponential of the weighted distance of this plaquette from the
 bonds where the data differ.  In the outer collar this distance contains the gain of the layers,
 which beats the number of the sites (`Label.IsSmallOld.sum_spacing_pow_mul_exp_boxHoleDist_le`).
+
+In (B1)(ii) the slice is used for the derivative of the whole action.  Its bound on the polydisc is
+`C T⁴N‖B'‖` and does not contain the number of the sites of `X`: the response of each plaquette
+decays with its distance from the bonds of `𝐁_0`, whose number is at most `C T⁴N`
+(`HasSupportMovedMinimiser.exists_norm_fderiv_lumpedAction_box_le_card`).
 
 ## References
 
@@ -195,17 +199,15 @@ the action of `c^{(0)}_X[e^{i𝔠}V; ·]` on all the plaquettes of `X`, at vanis
 direction `(B', 0)`, is at most `C₀T⁴Ne^{-δT}‖B'‖/r_⋄`, `T = LMR_{h+1}`.
 
 Here `‖B'‖` is the sup norm.  The Core's bound on the real slice is for the derivative at one bond
-of `𝐁_0`; the sum over these bonds is in the count `T⁴N`.
-
-`sorry`: open, issue #339. -/
+of `𝐁_0`; the sum over these bonds is in the count `T⁴N`.  The bound
+`HasSupportMovedMinimiser.exists_norm_fderiv_lumpedAction_one_le_of_far` has `a_⋆` in the place of
+`r_⋄ ≤ a_⋆`. -/
 theorem HasSupportMovedMinimiser.exists_norm_fderiv_lumpedAction_one_le
     (hL28 : 28 ≤ L) (hS : HasSupportMovedMinimiser K hr hG Kd) (hK : K.IsMinimalOrbit hr hG) :
     ∃ ϱ : ℝ, ∀ {eMc : ℕ} {c₉ B₈ c₁₀ C₁₄ c₁₀' c₁₄ C₂₄ : ℝ}, L * K.R₂ * K.M₁ ≤ L ^ eMc →
       ϱ ≤ (L : ℝ) ^ eMc → K.IsFreeDataConstants hr hG eMc c₉ B₈ →
       K.IsBoxGeneralConstants hr hG eMc c₉ B₈ c₁₀ C₁₄ → 0 < c₁₀' → 0 < c₁₄ → 1 ≤ C₂₄ →
       K.IsBoxPairConstants hr hG Kd eMc c₉ B₈ c₁₀' c₁₄ C₂₄ →
-      ∀ {Kd' : BackgroundFieldNumbers} {Q : LocalisedBackgroundConstants},
-      K.TwoMinimisersComparison hr hG eMc Kd' Q →
       ∃ Kc C₀ a₀ δ : ℝ, 1 ≤ Kc ∧ 0 ≤ C₀ ∧ 0 < a₀ ∧ 0 < δ ∧ ∀ a : ℝ, 0 < a → a ≤ a₀ →
       ∃ c₁₀'' cX c : ℝ, 0 < c₁₀'' ∧ c₁₀'' ≤ c₁₀ ∧ c₁₀'' ≤ c₁₀' ∧ 0 < cX ∧ 0 < c ∧
       ∀ {C : CubeSystem} {hL : 28 ≤ C.L} {𝔫 : StageNumbers C G},
@@ -225,14 +227,30 @@ theorem HasSupportMovedMinimiser.exists_norm_fderiv_lumpedAction_one_le
       ‖fderiv ℂ (fun x ↦ hX.lumpedAction hL 𝔫 Z V (ℓ.pairReference P X 𝔫 K Kd R c₉ B₈ ε V)
           F.toComplex 1 (𝔠, x)) 0 (B', 0)‖ ≤
         wilsonFarBound C P.toOperationParams n C₀ δ * (‖B'‖ / rd) := by
-  -- the bound at real averages
-  have _ := @HasSupportMovedMinimiser.exists_norm_fderiv_lumpedAction_one_le_real
-  -- the outer collar at complex data; the real slice on the inner plaquettes and their number
-  have _ := @HasSupportMovedMinimiser.exists_norm_action_collar_sub_le
-  have _ := @norm_le_of_real_bonds.{0, 0}
-  have _ := @Label.IsSmallOld.scaledSiteCount_sdiff_oldNbhd_le
-  have _ := @Label.mem_wilsonInnerSites_of_wilsonInnerWeight_ne_zero
-  sorry
+  obtain ⟨δ, ϱ, hδ, H⟩ := hS.exists_norm_fderiv_lumpedAction_one_le_of_far hL28 hK
+  refine ⟨ϱ, ?_⟩
+  intro eMc c₉ B₈ c₁₀ C₁₄ c₁₀' c₁₄ C₂₄ hMc hϱ hc hb hc₁₀' hc₁₄ hC₂₄ hbox
+  obtain ⟨Kc, C₀, a₀, hKc, hC₀, ha₀, H⟩ := H hMc hϱ hc hb hc₁₀' hc₁₄ hC₂₄ hbox
+  refine ⟨Kc, C₀, a₀, δ, hKc, hC₀, ha₀, hδ, fun a ha haa ↦ ?_⟩
+  obtain ⟨c₁₀'', c, he, he', he'', hc', H⟩ := H a ha haa
+  refine ⟨c₁₀'', c, min c a, he, he', he'', hc', lt_min hc' ha, ?_⟩
+  intro C hL 𝔫 h𝔫 h𝔱 n ℓ P X hX hPa R ε rd V F Z hZ hrd hrdε hF hsize hs 𝔠 h𝔠 B' hB'
+  -- the two smallness conditions of the real fields
+  have h₁ : 0 ≤ P.aStar * Real.exp (-(δ * (C.L * C.M * C.R (P.oldOrder n + 1)))) :=
+    mul_nonneg P.aStar_pos.le (Real.exp_pos _).le
+  have h₂ : 0 ≤ ∑ j ∈ Ico (P.oldOrder n) n, P.δ' j := sum_nonneg fun j _ ↦ (P.δ'_pos j).le
+  have h₃ : 0 ≤ (C.M : ℝ) ^ 7 * ε := mul_nonneg (by positivity) hZ.pos.le
+  have h₄ := (P.δ'_pos n).le
+  unfold Label.labelDataSize at hsize
+  -- the radius is at most `a_⋆`
+  have hrda : rd ≤ a := by
+    have h₅ : 0 ≤ C₂₄ * (C.M : ℝ) ^ 7 * rd := by positivity
+    linarith [(le_labelMoveSize hKc (by linarith : 0 ≤ C₂₄) hrd.le).trans
+      (hs.trans (min_le_right _ _))]
+  refine (H h𝔫 h𝔱 hPa hZ hrd hrdε hF (by linarith) (by linarith) (hs.trans (min_le_left _ _)) h𝔠
+    hB').trans ?_
+  unfold wilsonFarBound
+  gcongr
 
 /-! ### The proposition -/
 
@@ -329,6 +347,7 @@ theorem HasSupportMovedMinimiser.exists_norm_localWilsonFamily_sub_le
   -- the outer collar, the number of the inner sites in the units of the layers, and the radii
   have _ := @HasSupportMovedMinimiser.exists_norm_action_collar_sub_le
   have _ := @Label.IsSmallOld.scaledSiteCount_sdiff_oldNbhd_le
+  have _ := @Label.mem_wilsonInnerSites_of_wilsonInnerWeight_ne_zero
   have _ := @AdmissibleConstants.eventually_R_oldOrder_succ_le_mul
   sorry
 
