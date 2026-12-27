@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.GaugeFieldValues
 public import CoreLean.WilsonLoop.Core.GaugeParameterBridge
 public import CoreLean.WilsonLoop.Core.LevelGaugeAverage
 public import CoreLean.WilsonLoop.Core.LieCCompression
@@ -73,10 +74,6 @@ theorem RelativeAverage.blockAvg_map {n : ℕ} [NeZero n] {V : Config N n} {y : 
     rfl
   rw [blockAvg, blockAvg, e, e, map_smul, map_sum]
   exact congrArg _ (Finset.sum_congr rfl fun x _ ↦ (hf _ (hT x) _).symm)
-
-/-- The trivial configuration has its values in `G`. -/
-theorem LatticeKappa.isGField_one {n : ℕ} : LatticeKappa.IsGField G (1 : Config N n) :=
-  fun _ _ ↦ G.carrier.one_mem
 
 namespace SequenceOperators
 

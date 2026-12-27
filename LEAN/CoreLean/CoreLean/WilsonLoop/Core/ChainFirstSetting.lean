@@ -106,9 +106,11 @@ def bondDecay (δ : ℝ) {n : ℕ} (hn : n ≤ S.k) (T : Finset (Fin 4 × Site (
 variable {𝔖} {δ : ℝ} {n : ℕ} {hn : n ≤ S.k} {T : Finset (Fin 4 × Site (S.cellNum n))}
   {x : Site S.size}
 
+/-- The supremum `sup_c e^{-δ d'(x, c_-)}` is not negative. -/
 theorem bondDecay_nonneg : 0 ≤ 𝔖.bondDecay δ hn T x :=
   Real.sSup_nonneg <| by rintro _ ⟨b, -, rfl⟩; exact Real.exp_nonneg _
 
+/-- The supremum `sup_c e^{-δ d'(x, c_-)}` is at least each of its terms. -/
 theorem exp_le_bondDecay {b : Fin 4 × Site (S.cellNum n)} (hb : b ∈ T) :
     Real.exp (-δ * 𝔖.D'.siteDist x ((S.cells n hn).centre b.2)) ≤ 𝔖.bondDecay δ hn T x :=
   le_csSup (T.finite_toSet.image _).bddAbove
@@ -275,12 +277,16 @@ def firstSetting : LocalisedSetting C.eM_le_mT 27 𝔟.heMc 27 :=
   (h𝒳.chainNewSeq hL).localisedSetting 𝔟.eMc 𝔟.M₁ Y₃ 𝔟.heMc 𝔟.eMc_le_eM le_rfl n ℓ.ord_le
     chainNewSeq_Ω_succ (C.pi n ℓ.ord_le) (𝔟.two_mul_le_pi_side hL ℓ.ord_le)
 
+/-- The given sequence of the first link is the new sequence. -/
 theorem firstSetting_D : (h𝒳.firstSetting 𝔟 hL Y₃).D = h𝒳.chainNewSeq hL := rfl
 
+/-- The localised sequence of the first link. -/
 theorem firstSetting_D' : (h𝒳.firstSetting 𝔟 hL Y₃).D' = h𝒳.newSeqOn 𝔟 hL Y₃ := rfl
 
+/-- The domain of the first link is `Y₃`. -/
 theorem firstSetting_Y : (h𝒳.firstSetting 𝔟 hL Y₃).Y = Y₃ := rfl
 
+/-- The region of the first link is `Y₃^∼`. -/
 theorem firstSetting_X :
     (h𝒳.firstSetting 𝔟 hL Y₃).X = (C.pi n ℓ.ord_le).enlargeSites 1 Y₃ := rfl
 

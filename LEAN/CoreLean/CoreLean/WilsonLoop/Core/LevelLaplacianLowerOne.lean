@@ -77,8 +77,8 @@ theorem _root_.CoreLean.Lattices.SeqDom.IsFull.compressL2_DeltaP_one_eq_DeltaS [
   have h2 := levelGaugeAverage_one_congr (hG := hG) (h := hS S) (m := S.mT) (k := S.k)
     (inN := inN) (inN' := fun _ ↦ True) (log := log)
     (log' := fun W ↦ LogM (W : Matrix (Fin N) (Fin N) ℂ)) hlog hlog'
-  rw [h.compressL2_DeltaP_eq hG LatticeKappa.isGField_one (hasTransportsIn_one hlog),
-    h.compressL2_DeltaP_eq hG LatticeKappa.isGField_one (hasTransportsIn_one hlog'),
+  rw [h.compressL2_DeltaP_eq hG LatticeKappa.IsGField.one (hasTransportsIn_one hlog),
+    h.compressL2_DeltaP_eq hG LatticeKappa.IsGField.one (hasTransportsIn_one hlog'),
     h.siteAverageL2_one hG hlog, h.siteAverageL2_one hG hlog', h2]
 
 /-- **The scalar form at the trivial field** (Core `lem:sf-coercivity`, `eq:sf-coercivity`):

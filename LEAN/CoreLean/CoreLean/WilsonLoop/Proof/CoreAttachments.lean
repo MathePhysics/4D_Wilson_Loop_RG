@@ -969,6 +969,10 @@ theorem coreAttachments : True := by
   have _ := @MinimiserConstants.exists_isSecondConfig
   -- the hypotheses of prop:second-configuration at the trivial field
   have _ := @Label.AreSmallOld.exists_isSecondCentre_isSecondArgument_one
+  -- the transformations of the two configurations have values in `G^c`, for a connected `G`
+  -- (prop:first-configuration, prop:second-configuration)
+  have _ := @Label.AreSmallOld.IsFirstConfig.gauge_mem_complexified
+  have _ := @Label.AreSmallOld.IsSecondConfig.gauge_mem_complexified
   trivial
 
 end CoreLean.WilsonLoop

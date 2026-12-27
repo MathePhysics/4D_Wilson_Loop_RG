@@ -176,7 +176,9 @@ variable (ℓ P 𝒳) (𝔫 : StageNumbers C G) (R : Finset (C.pi n ℓ.ord_le).
   (s : ℝ) (z : Finset (C.pi n ℓ.ord_le).Idx → BoxPairCentre C n G)
 
 /-- **The transformation `hd⁻¹` in the boxes, continued by `1`** (Core,
-`prop:first-configuration`), at the configuration `𝐔`. -/
+`prop:first-configuration`), at the configuration `𝐔`.  The statement of the proposition has "the
+transformation `h` of `def:box-pair`(i) in the boxes"; its proof uses `hd⁻¹ = e'h₀`, which takes the
+representative `F^d` to `V^r_Λ[𝐔]`, and so do we. -/
 def boxTransform (U : Config N C.size) : Site C.size → GLN :=
   ℓ.glueTransform 𝒳 fun X x ↦
     ℓ.boxPairTransformAt P X 𝔫 (R X) s (z X) (C.complexAverages U n) x

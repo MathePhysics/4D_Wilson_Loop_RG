@@ -150,9 +150,11 @@ structure FlowNumbers where
   radius : ℝ
   /-- The bound `B₆` of `thm:background-field`(ii). -/
   bound : ℝ
-  /-- The rate `δ_⋆` of `def:minimal-sequence`. -/
+  /-- The rate `δ_⋆` of `def:minimal-sequence`.  It is free here: the consumer has to take the rate
+  of the theory. -/
   rate : ℝ
-  /-- The Hölder exponent `β_d` of `def:regular-pairs`(v). -/
+  /-- The Hölder exponent `β_d` of `def:regular-pairs`(v), which the consumer has to take likewise.
+  -/
   βd : ℝ
 
 /-! ### The norms -/
@@ -405,7 +407,8 @@ structure IsCollarFlowMap (ϑ Cfl cg : ℝ) (Cβ : ℝ → ℝ) (U : SupportFiel
   isCollarFlow : ∀ τ₀ I, 𝔖.IsFlowArgument hG ν ϑ U Z τ₀ I →
     𝔖.IsCollarFlow hG ν Cfl cg Cβ U Z t τ₀ I (y I) (g I)
   /-- `𝔶` and `g` are holomorphic in the parameters on which `W₀`, `𝒜` and `E` depend
-  holomorphically. -/
+  holomorphically.  The form `𝐒₀` and the transformation `g₀` of the base are determined by `W₀`, so
+  that nothing is asked of them. -/
   holomorphic : ∀ (𝓔 : Type) [NormedAddCommGroup 𝓔] [NormedSpace ℂ 𝓔]
     (I : 𝓔 → FlowArgument N S) (p : 𝓔),
     (∀ᶠ q in nhds p, ∃ τ₀, 𝔖.IsFlowArgument hG ν ϑ U Z τ₀ (I q)) → 𝔖.IsHolomorphicAt I p →
@@ -710,7 +713,8 @@ for the base `W₀`, the form `𝒜` and the function `E`. -/
 structure IsChainLink (ϑcol ϑf ϑ Cl : ℝ) (U : SupportField G 𝔖.X) (Z : MinimiserCentre G S)
     (χ : Site S.size → ℝ) (τ₀ s : ℝ) (J : LinkArgument N S) (A : Form1 N S.size)
     (E : LayerValues Mat S) (υ : Site S.size → GLN) : Prop where
-  /-- The data `(W₀, 𝒜, E)` satisfy the hypotheses of `lem:collar-flow`. -/
+  /-- The data `(W₀, 𝒜, E)` satisfy the hypotheses of `lem:collar-flow`.  The Core does not list
+  this among the conclusions of `lem:chain-link`, but applies `lem:collar-flow` to these data. -/
   isFlowArgument : 𝔖.IsFlowArgument hG ν ϑcol U Z τ₀ ⟨J.toFlowBase, A, E⟩
   /-- `e^{ia₀𝒜} = e^{ia₀χ𝐇}e^{ia₀𝒜°}e^{ia₀𝔄}` on every bond. -/
   expU_move : ∀ b ∈ bondsIn 𝔖.X, expU ((Complex.I * (S.spacing 0 : ℂ)) • A b.1 b.2) =

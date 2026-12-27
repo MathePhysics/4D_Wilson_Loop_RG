@@ -217,7 +217,7 @@ theorem exists_isSecondFrame {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput)
         (K₅ * (C.M * (ϑ + K * s + τ₀ + t))) := by
   obtain ⟨c₁, hc₁, hav⟩ :=
     DomainSeq.exists_complexAverages_minimiserAt_eq (G := G) hr hG L
-  obtain ⟨c₂, hc₂, K₁, hK₁, hclose⟩ := CubeSystem.IsFreeDataRegion.exists_boxGauges_close G L
+  obtain ⟨c₂, hc₂, K₁, hK₁, hclose⟩ := CubeSystem.exists_boxGauges_close G L
   refine ⟨min c₁ (min (c₂ / 12) (1 / 4096)), by positivity, 12 * K₁ + 4, by linarith, ?_⟩
   intro C hCL hmT n ℓ P 𝒳 h𝒳 hL 𝔫 ν Y Y₂ Z R s₀ z Zr Wp hYp hY₂ hcol ha₀ hac hBd hρ hBρ Cfl Cl e K
     τ₀ s ϑ β t B 𝔄 y₃ A' A k₃ v θ h₀ hF hK hB hbox hboxF hcut hY hv hθ hK₀ hs hτ₀ hϑ ht hsmall

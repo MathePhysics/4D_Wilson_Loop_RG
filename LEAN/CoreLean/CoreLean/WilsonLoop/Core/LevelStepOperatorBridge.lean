@@ -59,7 +59,7 @@ theorem piF1_dA_levelUnitData_one (hj : j ≤ n)
         (P.levelUnitData n m j hj 1).pair (valForm1L2 h𝔤 _ A)) =
       valForm1L2 h𝔤 _ ((((P.chainScales n m).spacing 0 ^ 2)⁻¹ • P.levelDeltaAOne n m j) A) := by
   have h := (P.isFull_levelSeq n m j hj).piF1_dA_valForm1L2 h𝔤
-    (d := pairData (P.levelSeq n m j hj) P.r 1 0 1) rfl LatticeKappa.isGField_one
+    (d := pairData (P.levelSeq n m j hj) P.r 1 0 1) rfl LatticeKappa.IsGField.one
     (hasTransportsIn_one Average.logU_one) (preservesLie_Qseq_one h𝔤 _ Average.logU_one) A
   rw [levelUnitData_one_pair]
   refine h.trans (congrArg (fun T : Module.End ℝ (LieSpace.L2 h𝔤 (Fin 4 × Site

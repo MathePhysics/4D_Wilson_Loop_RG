@@ -2,6 +2,7 @@ module
 
 public import CoreLean.HolderTelescope
 public import CoreLean.NearDataPsi
+public import CoreLean.WilsonLoop.Core.GaugeFieldValues
 public import CoreLean.WilsonLoop.Core.MovedPairConfig
 public import CoreLean.WilsonLoop.Core.ReferenceField
 
@@ -365,8 +366,6 @@ private theorem gradU_eq_add_efun {μ ν : Fin 4}
   congr 1
   abel
 
-theorem isGField_one : IsGField G (1 : Config N S.size) := fun _ _ ↦ one_mem _
-
 /-- **The norm of the form of a gauge field** `U = e^{ia₀A}` with `U` itself as the background, from
 that with the trivial gauge field (`eq:adjoint-lipschitz`). -/
 theorem unitNorm_le_of_eq_expU (G : GaugeGroup N) (ha : S.spacing 0 ≤ a)
@@ -378,7 +377,7 @@ theorem unitNorm_le_of_eq_expU (G : GaugeGroup N) (ha : S.spacing 0 ≤ a)
   have hb : ∀ i, a ^ 2 * ‖gradU (S.spacing 0 : ℂ) U A i x‖ ≤
       a ^ 2 * ‖fun i ↦ gradU (S.spacing 0 : ℂ) 1 A i x‖ + t := fun ⟨μ, ν⟩ ↦ by
     have k₁ := (mul_norm_le_unitNorm (U := 1) (c := A) (x := x) ha'.le μ).trans h
-    have k₂ := (mul_norm_add_unit_le (isGField_one (G := G)) ha μ ν (c := A) (x := x)).trans h
+    have k₂ := (mul_norm_add_unit_le (IsGField.one (G := G)) ha μ ν (c := A) (x := x)).trans h
     rw [gradU_eq_add_efun (hUA μ)]
     refine (mul_le_mul_of_nonneg_left (norm_add_le _ _) (sq_nonneg a)).trans ?_
     rw [mul_add]
@@ -429,7 +428,7 @@ theorem sq_mul_gradIncrement_le_of_eq_expU (hU : IsGField G U) (ha : S.spacing 0
       64 * t ^ 2 * (S.spacing 0 * d1 x z / a) := by
   have h₀ := S.spacing_pos 0
   have ha' := h₀.trans_le ha
-  have h1 : IsGField G (1 : Config N S.size) := isGField_one
+  have h1 : IsGField G (1 : Config N S.size) := .one
   have hx₀ : d1 x x ≤ d1 x z := by simp [d1, cd_zero]
   have ht₀ : 0 ≤ t := (unitNorm_nonneg ha'.le).trans (h x hx₀)
   have i₁ : 0 ≤ gradIncrement 1 A x z γ := gradIncrement_nonneg

@@ -21,7 +21,7 @@ in a direction, so that a point is reached from the centre of the box in at most
   each bond of the box by at most `κ` times its size differs from its value at a point by at most
   `(1 + κ)^ℓ - 1` times the size of this value, with the sum `ℓ` of the sides.
 * `CoreLean.WilsonLoop.norm_sub_le_of_mul_mul_inv`: the change of `Q` along one bond.
-* `CoreLean.WilsonLoop.CubeSystem.IsFreeDataRegion.exists_boxGauges_close`: the bound
+* `CoreLean.WilsonLoop.CubeSystem.exists_boxGauges_close`: the bound
   `eq:box-gauges-close`.
 
 ## References
@@ -192,7 +192,7 @@ only, with the following property.  On the bonds of the box `Λ` of a region of 
 If `M(ϑ + t) ≤ c` and `Q(y) = u(y)k(y)v(y)⁻¹` is within `δ ≤ 1` of `1` at one point `y₀` of
 `T^{(n)}` in the box (the centre of the component, `eq:second-frame-factor`), then it is within
 `δ + KM(ϑ + t)` of `1` at every point of `T^{(n)}` in the box. -/
-theorem CubeSystem.IsFreeDataRegion.exists_boxGauges_close [NeZero N] (G : GaugeGroup N)
+theorem CubeSystem.exists_boxGauges_close [NeZero N] (G : GaugeGroup N)
     [CompactSpace G.carrier] (L : ℕ) :
     ∃ c > (0 : ℝ), ∃ K ≥ (1 : ℝ), ∀ {C : CubeSystem}, C.L = L → 2 ≤ C.mT → ∀ {n : ℕ} {hn : n ≤ C.k}
       {Z Λ : Finset (Site C.size)}, C.IsFreeDataRegion n hn Z Λ → ∀ {W c₃ : Config N C.size}

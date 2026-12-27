@@ -150,7 +150,7 @@ theorem compressL2_DeltaP_oldSeq_one :
     compressL2 hG ((DeltaP (RetainedUnit.oldSeq D.toSeqDom j) (Average.InBall P.r) Average.logU 1
       1).restrictScalars ℝ) =
       ((P.chainScales n m).spacing 0 ^ 2)⁻¹ • P.levelDeltaPOne n m j := by
-  rw [h.compressL2_DeltaP_eq hG LatticeKappa.isGField_one (hasTransportsIn_one Average.logU_one),
+  rw [h.compressL2_DeltaP_eq hG LatticeKappa.IsGField.one (hasTransportsIn_one Average.logU_one),
     h.siteAverageL2_one hG Average.logU_one, P.covariantDerivative_oldSeq_one D,
     levelGaugeAverage_oldSeq_one, show a0 (RetainedUnit.oldSeq D.toSeqDom j) = _ from D.a0_toSeqDom]
   rfl
@@ -160,7 +160,7 @@ theorem compressL2_DeltaP_oldSeq_one :
 theorem compressL2_Rs_oldSeq_one :
     compressL2 hG ((Rs (RetainedUnit.oldSeq D.toSeqDom j) hG (Average.InBall P.r) Average.logU 1 1
       Set.univ).restrictScalars ℝ) = P.levelROne n m j := by
-  rw [h.compressL2_Rs_eq hG LatticeKappa.isGField_one (hasTransportsIn_one Average.logU_one),
+  rw [h.compressL2_Rs_eq hG LatticeKappa.IsGField.one (hasTransportsIn_one Average.logU_one),
     h.siteAverageL2_one hG Average.logU_one, P.covariantDerivative_oldSeq_one D,
     levelGaugeAverage_oldSeq_one]
   rfl
@@ -174,7 +174,7 @@ theorem compressL2_DeltaA_oldSeq_one :
       (DeltaA (RetainedUnit.oldSeq D.toSeqDom j) hG (Average.InBall P.r) Average.logU 1 1 Set.univ
         (aC_ne _))).restrictScalars ℝ) =
       ((P.chainScales n m).spacing 0 ^ 2)⁻¹ • P.levelDeltaAOne n m j := by
-  rw [h.compressL2_DeltaA_eq hG LatticeKappa.isGField_one (hasTransportsIn_one Average.logU_one)
+  rw [h.compressL2_DeltaA_eq hG LatticeKappa.IsGField.one (hasTransportsIn_one Average.logU_one)
       (preservesLie_Qseq_one hG _ Average.logU_one),
     h.siteAverageL2_one hG Average.logU_one, h.bondAverageL2_one hG Average.logU_one,
     P.covariantDerivative_oldSeq_one D, P.levelHessian_oldSeq_one D, levelStep_oldSeq_one,

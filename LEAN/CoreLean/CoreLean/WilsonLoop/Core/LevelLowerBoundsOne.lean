@@ -88,7 +88,7 @@ theorem Lattices.SeqDom.IsFull.compressL2_blockInvD_one (hG : G.LieInput) {S : S
         (compressL2 hG ((DeltaP S inN log 1 aa).restrictScalars ℝ))
         (seqComp (levelGaugeAverage hG (hS S) S.mT S.k inN log 1) p))⁻¹ʳ := by
   have hU := hasTransportsIn_one (G := G) (S := S) (inN := inN) hlog
-  have hT := preservesLie_DeltaP hG LatticeKappa.isGField_one hU aa
+  have hT := preservesLie_DeltaP hG LatticeKappa.IsGField.one hU aa
   have hQ := preservesLie_Qpseq hG hU
   have hQs := preservesLie_QpseqStar hG hU
   have hGp := hT.cinv_piFun hG

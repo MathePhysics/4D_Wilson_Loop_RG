@@ -140,7 +140,7 @@ theorem preservesLie_DeltaA_one [NeZero N] (hlog : log 1 = 0) (aa : ℝ)
     (ha : ((SequenceAverages.a0 S : ℝ) : ℂ) ≠ 0) :
     PreservesLie G
       ((curryF (SequenceAverages.N0 S)).symm.conj (DeltaA S hG inN log 1 aa Set.univ ha)) := by
-  have h1 := LatticeKappa.isGField_one (G := G) (n := SequenceAverages.N0 S)
+  have h1 := LatticeKappa.IsGField.one (G := G) (n := SequenceAverages.N0 S)
   rw [DeltaA, map_add, map_add]
   exact ((preservesLie_hessLin_one hG _ ha).add hG ((preservesLie_D0L hG h1 _).comp
     ((preservesLie_Rs hG h1 (hasTransportsIn_one hlog) aa).comp (preservesLie_Ds1L hG h1 _)))).add

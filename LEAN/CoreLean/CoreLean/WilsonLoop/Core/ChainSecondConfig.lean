@@ -202,6 +202,15 @@ theorem inter_chainOuterRegion_inter_eq {T Wp : Finset (Site C.size)}
   simp only [mem_inter, mem_sdiff, this] at h ⊢
   tauto
 
+/-- The transformation `k₂` of the second configuration has its values in `G^c` for a connected `G`
+(Core, `prop:second-configuration`). -/
+theorem IsSecondConfig.gauge_mem_complexified [ConnectedSpace G.carrier]
+    {Wp : Finset (Site C.size)} {Cfl Cl e : ℝ} {𝔄 y : Form1 N C.size} {A : ℓ.ChainArguments N}
+    {J : LinkArgument N C.toScales} {k : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ}
+    (h : h𝒳.IsSecondConfig hL 𝔫 ν Y Y₂ Z Wp Cfl Cl e 𝔄 A J y k) {x : Site C.size}
+    (hx : x ∈ (𝔖₂).Y) : k x ∈ G.complexified :=
+  G.sup_complexified_eq ▸ h.gauge_mem x hx
+
 /-- **The second configuration from `lem:collar-flow` and `lem:chain-link`** (Core, the last part of
 the proof of `prop:second-configuration`), in one setting: for the maps `𝔶`, `g` of the first lemma
 and `𝒜`, `E`, `υ` of the second, if the data `J` of the second link satisfy the hypotheses of

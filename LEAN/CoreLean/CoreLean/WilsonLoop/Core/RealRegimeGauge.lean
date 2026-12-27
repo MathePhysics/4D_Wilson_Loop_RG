@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.AvgLoopsLtIn
+public import CoreLean.WilsonLoop.Core.GaugeFieldValues
 public import CoreLean.WilsonLoop.Core.MeanTransportsGauge
 public import CoreLean.WilsonLoop.Core.UnitAverageCovariance
 public import CoreLean.WilsonLoop.Core.UnitFormCovariance
@@ -31,8 +32,6 @@ configuration `U(B)` in the Landau gauge, of which the minimiser is a gauge tran
 
 ## Main statements
 
-* `CoreLean.LatticeKappa.IsGField.gauge_of_mem`: a gauge transform by values in `G` of a gauge field
-  with values in `G` has its values in `G`.
 * `CoreLean.Config.avgLoopsLtAt_gauge`, `CoreLean.Config.avgLoopsLtIn_gauge`: the strict
   condition on the loops of the average is gauge invariant.
 * `CoreLean.WilsonLoop.isRealUnitAverage_gauge_iff`: so is the realness of the average.
@@ -62,13 +61,6 @@ variable {N : ℕ}
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
-
-/-- **A gauge transform of a gauge field with values in `G`, by a gauge transformation with values
-in `G`, has its values in `G`**: `U^u(b) = u(b₋) U(b) u(b₊)⁻¹`. -/
-theorem LatticeKappa.IsGField.gauge_of_mem {G : GaugeGroup N} {n : ℕ} {U : Config N n}
-    (hU : LatticeKappa.IsGField G U) {u : Site n → (Matrix (Fin N) (Fin N) ℂ)ˣ}
-    (hu : ∀ x, u x ∈ G.carrier) : LatticeKappa.IsGField G (U.gauge u) :=
-  Config.gauge_mem hU hu
 
 /-! ### The loops of the average -/
 

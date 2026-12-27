@@ -226,6 +226,7 @@ the cut sequence, localised to `Y₂` (`secondSetting_D'`). -/
 def secondSetting (Y₂ : Finset (Site C.size)) : LocalisedSetting C.eM_le_mT 27 𝔟.heMc 27 :=
   h𝒳.outerSetting 𝔟 hL (h𝒳.chainOldSeq hL) (fun _ ↦ subset_rfl) Y₂
 
+/-- The given sequence of the second link is the old sequence. -/
 theorem secondSetting_D (Y₂ : Finset (Site C.size)) :
     (h𝒳.secondSetting 𝔟 hL Y₂).D = h𝒳.chainOldSeq hL := rfl
 
@@ -234,9 +235,11 @@ theorem secondSetting_D (Y₂ : Finset (Site C.size)) :
 theorem secondSetting_D' (Y₂ : Finset (Site C.size)) :
     (h𝒳.secondSetting 𝔟 hL Y₂).D' = h𝒳.outerSeqOn 𝔟 hL Y₂ := rfl
 
+/-- The domain of the second link is `Y₂ ∖ 𝒲₂`. -/
 theorem secondSetting_Y (Y₂ : Finset (Site C.size)) :
     (h𝒳.secondSetting 𝔟 hL Y₂).Y = Y₂ \ ℓ.chainNbhd P 𝒳 2 := rfl
 
+/-- The region of the second link is `Y₂^∼`. -/
 theorem secondSetting_X (Y₂ : Finset (Site C.size)) :
     (h𝒳.secondSetting 𝔟 hL Y₂).X = (C.pi n ℓ.ord_le).enlargeSites 1 Y₂ := rfl
 
