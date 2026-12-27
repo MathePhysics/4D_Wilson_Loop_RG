@@ -986,6 +986,16 @@ theorem coreAttachments : True := by
   have _ := @DomainSeq.exists_complexAverages_minimiserAt_eq
   -- the gauged move of a transform (lem:gauged-covariance)
   have _ := @DomainSeq.exists_gaugedMove_gauge
+  -- the bonds of the second link and the blocks of a sequence (prop:second-configuration)
+  have _ := @Label.AreSmallOld.notMem_siteNbhd_of_notMem_bondsWithin_chainReducedRegion
+  have _ := @Label.AreSmallOld.exists_bondCells_subset_treatedBox
+  have _ := @Label.AreSmallOld.mem_bondsWithin_chainReducedRegion_of_lt
+  have _ := @Label.AreSmallOld.notMem_bondsWithin_chainReducedRegion_self
+  have _ := @Label.AreSmallOld.mem_layerBonds_newSeqOn_of_chainOuterSeq
+  have _ := @CubeSystem.bondCells_subset_siteNbhd_six
+  have _ := @Label.AreSmallOld.notMem_bondsMeeting_treatedBoxRegion_of_mem_boundaryBonds
+  have _ := @Label.AreSmallOld.sc_chainOuterSeq_eq_of_mem_boundaryBonds
+  have _ := @DomainSeq.gaugedMove_congr_seq
   trivial
 
 end CoreLean.WilsonLoop
