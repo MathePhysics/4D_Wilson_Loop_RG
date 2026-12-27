@@ -494,10 +494,11 @@ end FieldCongr
 /-- **At the new background `𝖥^Λ` is the data `𝖵^Λ` of the chain for another representative of the
 critical orbits of the boxes** (Core `def:chain-fields`: "`d = 1` at the new background.  Thus
 `prop:chain-real` applies to this representative"): let the averages of a gauge field `U` be the
-fields `V` of regular centres of the boxes, in every component `X` on the bonds with no end in `Λ_X`
-and on `𝗀_Λ`.  Then there is a field `V_Λ` which is, on the bonds of the box of `X`, the critical
-small extension which agrees with `V` on `𝗀_Λ`, such that `𝖥^Λ[U]` is the data `𝖵^Λ` for this `V_Λ`
-and the averages of `U` (`Label.chainBoxData`), at every bond at which the averages of `U` are the
+fields `V` of regular centres of the boxes, in every component `X` on the bonds with no end in
+`Λ_X`, and let its holomorphic averages of the order `n` be the averages on the bonds in `X`.  Then
+there is a field `V_Λ` which is, on the bonds of the box of `X`, the critical small extension which
+agrees with the averages of `U` on `𝗀_Λ`, such that `𝖥^Λ[U]` is the data `𝖵^Λ` for this `V_Λ` and
+the averages of `U` (`Label.chainBoxData`), at every bond at which the averages of `U` are the
 holomorphic averages.  The form `𝐇₃` of `Label.RChoice.IsNewBackgroundArguments` is that of the data
 `𝖵^Λ`. -/
 theorem exists_matchedBoxData_eq [NeZero N] (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳) {r : ℝ}
@@ -505,14 +506,15 @@ theorem exists_matchedBoxData_eq [NeZero N] (h𝒳 : ℓ.AreSmallOld P.toOperati
     (H : ∀ X ∈ 𝒳, ∃ B₃, ℓ.IsBoxPairCentreAt P X 𝔫 (R X) s (z X) B₃)
     (hW : ∀ X ∈ 𝒳, ∀ b ∈ C.outerBonds n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
       (ℓ.treatedBox P.toOperationParams X),
-        C.complexAverages U.toConfig n b.1 b.2 = (z X).outer b.1 b.2)
-    (hT : ∀ X ∈ 𝒳, ∀ b ∈ entryLines (LatticeSymm.ofSignedPerm (R X)) (ℓ.treatedBoxPoints P X),
-      C.complexAverages U.toConfig n b.1 b.2 = (z X).outer b.1 b.2) :
+        fieldAverage C.toScales hr n ℓ.ord_le U b.1 b.2 = (z X).outer b.1 b.2)
+    (hav : ∀ X ∈ 𝒳, ∀ b ∈ C.bondsWithin n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X),
+      C.complexAverage n ℓ.ord_le U.toConfig b.1 b.2 =
+        fieldAverage C.toScales hr n ℓ.ord_le U b.1 b.2) :
     ∃ VΛ : GField G (C.cellNum n),
       (∀ X ∈ 𝒳, ∃ V ∈ 𝔫.cubeTest.freeCriticalSet 𝔫.𝔱 n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
           (ℓ.treatedBox P.toOperationParams X) s (z X).outer,
         (∀ b ∈ entryLines (LatticeSymm.ofSignedPerm (R X)) (ℓ.treatedBoxPoints P X),
-          V b.1 b.2 = (z X).outer b.1 b.2) ∧
+          V b.1 b.2 = fieldAverage C.toScales hr n ℓ.ord_le U b.1 b.2) ∧
         ∀ b ∈ ℓ.treatedBoxBonds P X, VΛ b.1 b.2 = V b.1 b.2) ∧
       ∀ (i : ℕ) (hi : i ≤ C.k) (b : Fin 4 × Site (C.cellNum i)),
         C.complexAverage i hi U.toConfig b.1 b.2 = fieldAverage C.toScales hr i hi U b.1 b.2 →
@@ -520,18 +522,27 @@ theorem exists_matchedBoxData_eq [NeZero N] (h𝒳 : ℓ.AreSmallOld P.toOperati
           ℓ.chainBoxData P.toOperationParams 𝒳 (Data.averages hr U) VΛ i b.1 b.2 := by
   classical
   have key (X) (hX : X ∈ 𝒳) :=
-    (H X hX).choose_spec.exists_boxPairMatchedField_eq (hW X hX) (hT X hX)
+    (H X hX).choose_spec.exists_boxPairMatchedField_eq (hW X hX)
   choose! V hV hVe hVw using key
   refine ⟨ℓ.glueBoxes P 𝒳 V 1, fun X hX ↦ ⟨V X, hV X hX, hVe X hX, fun b hb ↦
-    h𝒳.glueBoxes_of_mem hX hb⟩, fun i hi b hav ↦ ?_⟩
-  rw [← pairBoxData_toConfig_apply _ hav, matchedBoxData, pairBoxData, pairBoxData]
+    h𝒳.glueBoxes_of_mem hX hb⟩, fun i hi b hb₀ ↦ ?_⟩
+  rw [← pairBoxData_toConfig_apply _ hb₀, matchedBoxData, pairBoxData, pairBoxData]
   by_cases h : b ∈ ℓ.chainBoxBonds P.toOperationParams 𝒳 i hi
   · obtain ⟨rfl, hb⟩ := mem_chainBoxBonds.1 h
     obtain ⟨X, hX, hbX⟩ := exists_mem_treatedBoxBonds hb
+    have hw := (h𝒳 X hX).treatedBoxBonds_subset_bondsWithin
     rw [ComplexData.piecewise_apply_of_mem hi h, ComplexData.piecewise_apply_of_mem hi h,
       ComplexData.ofLayer, ComplexData.ofLayer, Pi.mulSingle_eq_same, Pi.mulSingle_eq_same,
       h𝒳.glueBoxes_of_mem hX hbX, GField.toConfig, h𝒳.glueBoxes_of_mem hX hbX]
-    exact hVw X hX b ((h𝒳 X hX).treatedBoxBonds_subset_bondsWithin hbX)
+    have hW' {c} (hc : c ∈ C.bondsWithin i hi ((C.pi i hi).unionSites X)) :
+        C.complexAverages U.toConfig i c.1 c.2 =
+          (fieldAverage C.toScales hr i hi U).toConfig c.1 c.2 := by
+      rw [Scales.complexAverages_of_le _ hi]
+      exact hav X hX c hc
+    exact (CubeTestParams.boxPairMatchedField_apply_congr (h𝒳 X hX).isFreeDataRegion
+      (fun c hc ↦ hW' (Scales.mem_outerBonds.1 hc).1)
+      (fun c hc ↦ hW' (hw (Scales.entryLines_pointsIn_subset_bondsMeeting _ _ hc)))
+        (hw hbX)).trans (hVw X hX b (hw hbX))
   · rw [ComplexData.piecewise_apply_of_notMem hi h, ComplexData.piecewise_apply_of_notMem hi h]
 
 end AreSmallOld

@@ -786,7 +786,7 @@ theorem coreAttachments : True := by
   have _ := @Label.AreSmallOld.firstField_congr
   have _ := @Label.AreSmallOld.secondField_congr
   have _ := @Label.AreSmallOld.cutRows_firstFieldRows
-  have _ := @Label.AreSmallOld.exists_matchedBoxData_eq
+  have _ := @Label.RChoice.IsInGaugeOfBoxes.exists_matchedBoxData_eq
   -- the representative of the box at a pair on the entry bonds (def:chain-fields)
   have _ := @CubeTestParams.boxPairMatch_add_unit
   have _ := @CubeTestParams.eq_boxPairMatch

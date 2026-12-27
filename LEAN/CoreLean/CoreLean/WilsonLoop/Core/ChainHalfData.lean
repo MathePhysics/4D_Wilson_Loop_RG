@@ -31,7 +31,7 @@ chain the data are equal to `V_0` on the tree `T^r_0`, so that they are in the g
 * `CoreLean.WilsonLoop.Label.IsSmallOld.isRegularData_boxHalfData_of_boxHalfFactor_ne_zero`: the
   data `D_h` of the data in the gauge of the boxes are regular where the test does not vanish.
 * `CoreLean.WilsonLoop.Label.AreSmallOld.plaqSmallOn_chainBoxData`: the plaquettes of `𝖵^Λ` in a
-  component.
+  component; `plaqSmallOn_chainBoxData_of_plaqSmallOn`: for a field of the box in any gauge.
 * `CoreLean.WilsonLoop.Label.AreSmallOld.isRegularData_chainBoxData_of_boxBackgroundProperty`: the
   regularity of `𝖵^Λ` with this bound inserted.
 
@@ -93,6 +93,28 @@ variable {P : OperationParams} {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)}
   {X : Finset (C.pi n ℓ.ord_le).Idx} {𝔠 : CubeTestParams C G} {𝔱 : TransportRule G C.toScales}
   {R : SignedPerm (Fin 4)} {s : ℝ}
 
+omit [CompactSpace G.carrier] [NeZero N] in
+/-- **The plaquettes of `𝖵^Λ` in a component, for a field of the box in any gauge** (Core, the proof
+of `prop:chain-regular`, "The four sets of data"): let `Vb` be a field with plaquettes at most `ε`
+in the component `X`, equal to `V''` on the bonds in `X` with no end in the box.  If `𝖵^Λ` is `Vb`
+on the bonds of the box, its plaquettes in `X` are at most `ε`. -/
+theorem plaqSmallOn_chainBoxData_of_plaqSmallOn (h𝒳 : ℓ.AreSmallOld P 𝒳) (hX : X ∈ 𝒳)
+    {V : Data G C.toScales} {VΛ Vb : GField G (C.cellNum n)} {ε : ℝ}
+    (hp : C.PlaqSmallOn n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X) ε Vb)
+    (hVb : ∀ b ∈ C.outerBonds n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X) (ℓ.treatedBox P X),
+      Vb b.1 b.2 = V n b.1 b.2)
+    (hVΛ : ∀ b ∈ C.bondsMeeting n ℓ.ord_le (ℓ.treatedBox P X), VΛ b.1 b.2 = Vb b.1 b.2) :
+    C.PlaqSmallOn n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X) ε (ℓ.chainBoxData P 𝒳 V VΛ n) := by
+  refine (Scales.plaqSmallOn_congr fun b hb ↦ ?_).2 hp
+  have hbX := Scales.mem_bondsWithin_iff_mem_bondsIn.2 hb
+  by_cases hbΛ : b ∈ C.bondsMeeting n ℓ.ord_le (ℓ.treatedBox P X)
+  · rw [chainBoxData_self_of_mem (Scales.bondsMeeting_mono
+      (fun x hx ↦ mem_treatedBoxRegion.2 ⟨X, hX, hx⟩) hbΛ)]
+    exact hVΛ b hbΛ
+  · have hb' := Scales.mem_outerBonds.2 ⟨hbX, hbΛ⟩
+    rw [chainBoxData_of_notMem ℓ.ord_le (h𝒳.notMem_bondsMeeting_treatedBoxRegion hX hb')]
+    exact (hVb b hb').symm
+
 omit [NeZero N] in
 /-- **The plaquettes of `𝖵^Λ` in a component** (Core, the proof of `prop:chain-regular`, "The four
 sets of data", with `prop:box-background`(i)): in a component `X` of the operation, `𝖵^Λ` on the
@@ -109,16 +131,10 @@ theorem plaqSmallOn_chainBoxData (h𝒳 : ℓ.AreSmallOld P 𝒳) (hX : X ∈ �
       VΛ b.1 b.2 = 𝔠.boxBackground 𝔱 n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
         (ℓ.treatedBox P X) s (LatticeSymm.ofSignedPerm R) Vo b.1 b.2) :
     C.PlaqSmallOn n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X) εp (ℓ.chainBoxData P 𝒳 V VΛ n) := by
-  refine (Scales.plaqSmallOn_congr fun b hb ↦ ?_).2
-    (H.plaqSmallOn R.perm fun μ ↦ decide (R.sign μ = 1))
-  have hbX := Scales.mem_bondsWithin_iff_mem_bondsIn.2 hb
-  by_cases hbΛ : b ∈ C.bondsMeeting n ℓ.ord_le (ℓ.treatedBox P X)
-  · rw [chainBoxData_self_of_mem (Scales.bondsMeeting_mono
-      (fun x hx ↦ mem_treatedBoxRegion.2 ⟨X, hX, hx⟩) hbΛ)]
-    exact hVΛ b hbΛ
-  · have hb𝒳 := h𝒳.notMem_bondsMeeting_treatedBoxRegion hX (Scales.mem_outerBonds.2 ⟨hbX, hbΛ⟩)
-    rw [chainBoxData_of_notMem ℓ.ord_le hb𝒳, ← hVo b (Scales.mem_outerBonds.2 ⟨hbX, hbΛ⟩)]
-    exact (CubeTestParams.boxBackground_mem_extensions b hbΛ).symm
+  exact h𝒳.plaqSmallOn_chainBoxData_of_plaqSmallOn hX
+    (H.plaqSmallOn R.perm fun μ ↦ decide (R.sign μ = 1)) (fun b hb ↦
+      (CubeTestParams.boxBackground_mem_extensions b (Scales.mem_outerBonds.1 hb).2).trans
+        (hVo b hb)) hVΛ
 
 omit [NeZero N] in
 /-- **The data `𝖵^Λ` are regular, with the box backgrounds** (Core, the proof of

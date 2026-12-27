@@ -33,7 +33,7 @@ the lines of `𝗀_Λ`.
   bonds in `X` with no end in the box.
 * `CubeTestParams.IsBoxPairCentre.boxPairMatch_eq_one`,
   `CubeTestParams.IsBoxPairCentre.exists_boxPairMatchedField_eq`: at the new background `d = 1`, and
-  `F^d` is the critical field of the box which agrees with `V` on `𝗀_Λ`.
+  at a gauge field `F^d` is the critical field of the box which agrees with the averages on `𝗀_Λ`.
 
 ## Implementation notes
 
@@ -43,8 +43,9 @@ the lines of `𝗀_Λ`.
   formed with the family of `prop:free-data`, whose lines have the direction `0` of the lattice for
   every `r`.  This is another representative of the orbit, and `F^d` does not see it: it is the
   element of the orbit which agrees with `P` on `𝗀_Λ` (`eq_boxPairMatch`).  Only the statement
-  `d = 1` is on the coordinates of `prop:free-data`; in the others `F^d` is still the critical field
-  which agrees with `V` on `𝗀_Λ`, which is what `prop:chain-real` needs.
+  `d = 1` is on the coordinates of `prop:free-data`, and asks that the field `V` of the centre is
+  chosen with the values of `P` on `𝗀_Λ`; in the others `F^d` is still the critical field which
+  agrees with `P` on `𝗀_Λ`, which is what `prop:chain-real` needs.
 
 ## References
 
@@ -197,19 +198,18 @@ theorem IsBoxPairCentre.boxPairMatch_eq_one (H : P.IsBoxPairCentre 𝔱 n hn Z �
   refine Units.ext ?_
   simp
 
-/-- **At the new background `F^d` is the critical field of the box which agrees with `V` on `𝗀_Λ`**
-(Core `def:chain-fields`: "`d = 1` at the new background.  Thus `prop:chain-real` applies to this
-representative"; `prop:free-data`(ii)), in the coordinates of every symmetry `h`: the averages `W`
-of the pair are the field `V` of the centre on the bonds in `X` with no end in the box and on
-`𝗀_Λ`.  The latter is the hypothesis `hT`, as in
-`CubeTestParams.IsBoxPairCentre.boxPairMatch_eq_one`: it holds for the `V` of `def:box-pair`. -/
+/-- **At a gauge field `F^d` is the critical field of the box which agrees with the averages on
+`𝗀_Λ`** (Core `def:chain-fields`: "`d = 1` at the new background.  Thus `prop:chain-real` applies to
+this representative"; `prop:free-data`(ii)), in the coordinates of every symmetry `h`: the averages
+of the pair are a gauge field `W`, equal to the field `V` of the centre on the bonds in `X` with no
+end in the box.  On `𝗀_Λ` nothing is asked of `V`: the critical small extensions of `V` do not
+depend on its values in the box. -/
 theorem IsBoxPairCentre.exists_boxPairMatchedField_eq (H : P.IsBoxPairCentre 𝔱 n hn Z Λ s h z B₃)
-    (hW : ∀ b ∈ C.outerBonds n hn Z Λ, W b.1 b.2 = z.outer b.1 b.2)
-    (hT : ∀ b ∈ entryLines h ((C.cells n hn).pointsIn Λ), W b.1 b.2 = z.outer b.1 b.2) :
+    {W : GField G (C.cellNum n)} (hW : ∀ b ∈ C.outerBonds n hn Z Λ, W b.1 b.2 = z.outer b.1 b.2) :
     ∃ Y ∈ P.freeCriticalSet 𝔱 n hn Z Λ s z.outer,
-      (∀ b ∈ entryLines h ((C.cells n hn).pointsIn Λ), Y b.1 b.2 = z.outer b.1 b.2) ∧
+      (∀ b ∈ entryLines h ((C.cells n hn).pointsIn Λ), Y b.1 b.2 = W b.1 b.2) ∧
       ∀ b ∈ C.bondsWithin n hn Z,
-        P.boxPairMatchedField 𝔱 n hn Z Λ s h z W b.1 b.2 = Y b.1 b.2 := by
+        P.boxPairMatchedField 𝔱 n hn Z Λ s h z W.toConfig b.1 b.2 = Y b.1 b.2 := by
   obtain ⟨B, -, hmem, hF⟩ := exists_boxPairField_eq (B' := fun _ ↦ ⟨0, G.zero_mem_lie⟩)
     H.exists_isFreeDataFamily (fun _ ↦ by simpa using H.outerRadius_nonneg)
     (boxPairRows_vary fun _ ↦ by simpa using Real.log_pos one_lt_two)
@@ -217,17 +217,24 @@ theorem IsBoxPairCentre.exists_boxPairMatchedField_eq (H : P.IsBoxPairCentre �
   set Y := GField.vary _ B 1 z.outer
   let T := (H.isFreeDataRegion.nonempty_entryLinesForest h).some
   set d := forestMatch (n := C.cellNum n) (↑((C.cells n hn).pointsIn Λ) : Set (C.cells n hn).Idx)
-    (entryLines h ((C.cells n hn).pointsIn Λ) : Set (Fin 4 × Site (C.cellNum n))) Y z.outer
+    (entryLines h ((C.cells n hn).pointsIn Λ) : Set (Fin 4 × Site (C.cellNum n))) Y W
   refine ⟨d • Y, ?_, fun b hb ↦ forestMatch_smul_apply T (mem_coe.2 hb), fun b hb ↦ ?_⟩
   · obtain ⟨Y', hY'⟩ := H.hasFreeCriticalOrbit
     rw [hY'] at hmem ⊢
     obtain ⟨u, hu, hu'⟩ := Scales.mem_boxOrbit_iff.1 hmem
     exact Scales.mem_boxOrbit_iff.2 ⟨d * u, mul_mem forestMatch_mem_trivialOff hu,
       by rw [mul_smul, hu']⟩
-  · rw [boxPairMatchedField_apply_congr (W' := z.outer.toConfig) H.isFreeDataRegion hW hT hb,
-      boxPairMatchedField, boxPairMatch, hF]
-    exact congrFun₂ ((congrArg (· • Y.toConfig) (forestMatch_map T G.carrier.subtype)).trans
-      (GField.toConfig_smul d Y).symm) b.1 b.2
+  · have hF' : ∀ c ∈ C.bondsWithin n hn Z,
+        P.boxPairField 𝔱 n hn Z Λ s z W.toConfig c.1 c.2 = Y.toConfig c.1 c.2 := fun c hc ↦
+      (boxPairField_apply_congr (W' := z.outer.toConfig)
+        (fun e he ↦ congrArg ((↑) : G.carrier → GLN) (hW e he)) fun _ ↦ hc).trans
+          (congrFun₂ hF _ _)
+    have hd : P.boxPairMatch 𝔱 n hn Z Λ s h z W.toConfig = fun x ↦ (d x : GLN) :=
+      (forestMatch_congr T (fun c hc ↦ hF' c (H.isFreeDataRegion.bondsMeeting_subset_bondsWithin
+        (Scales.entryLines_pointsIn_subset_bondsMeeting _ _ (mem_coe.1 hc)))) fun _ _ ↦ rfl).trans
+          (forestMatch_map T G.carrier.subtype)
+    rw [boxPairMatchedField, GaugeTransform.smul_apply, hd, hF' b hb]
+    rfl
 
 end CubeTestParams
 
