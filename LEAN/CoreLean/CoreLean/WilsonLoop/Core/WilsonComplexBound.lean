@@ -356,7 +356,8 @@ at every order of every admissible system with `ĝ_k ≤ γ₀`, for `ε ≤ A �
 and decrements of at most `b`.
 
 The proposition allows every `ε ≤ r_⋄` and `ρ_c ≤ ¼r_⋄`, and at these the first and the third term
-do not tend to zero.  The Core estimates `η_c` at the sizes of the pairs: "By the depth of
+do not tend to zero, so the Core's clause "`η_c` tends to zero with `γ`" holds only at the sizes
+which are asked here.  The Core estimates `η_c` at these, the sizes of the pairs: "By the depth of
 Definition (admissible), `L^{-N} ≤ ℓ_n^{-(p₀+q₁+7r+1)}`, so that the first term of `η_c` is at most
 `C M^{14} ℓ_n^{p₀+q₁+4r+2} L^{-N} ≤ C M^{14} ℓ_n^{-3r+1}`, `ε_h`, `δ'_j`, and `ρ_c` being `ĝ` times
 powers of the logarithm; the second carries no factor `g_n^{-2}` and is `ĝ_n` times a power of
@@ -366,7 +367,7 @@ of `eq:chain-exponents` which the estimate uses. -/
 theorem AdmissibleConstants.exists_wilsonComplexBound_le (a : AdmissibleConstants)
     (hp₀ : 0 ≤ a.p₀) (hq₀ : 0 ≤ a.q₀) (hq : a.q₀ ≤ a.q₁) {L : ℕ} (hL : 1 < L) (M : ℕ)
     {C₀ δ C₂₄ Kc : ℝ} (hC₀ : 0 ≤ C₀) (hδ : 0 < δ) (hC₂₄ : 0 ≤ C₂₄) (hKc : 1 ≤ Kc) (aStar : ℝ)
-    {A b η : ℝ} (hA : 0 ≤ A) (hη : 0 < η) :
+    {A b η : ℝ} (hη : 0 < η) :
     ∃ γ₀ > (0 : ℝ), ∀ ⦃S : ParameterSystem⦄ ⦃ĝ : ℕ → ℝ⦄, S.IsAdmissible a ĝ → S.L = L → S.M = M →
       ĝ S.k ≤ γ₀ → ∀ P : ROperationParams, P.aStar = aStar → ∀ n ≤ S.k,
       P.oldOrder n < n → P.depth = S.depth a ĝ n →
@@ -400,6 +401,7 @@ theorem AdmissibleConstants.exists_wilsonComplexBound_le (a : AdmissibleConstant
   set x := Real.log (ĝ n ^ (-2 : ℤ))
   have hx₀ := one_pos.trans_le hx
   have ht := hS.ref_pos hn
+  have hA : 0 ≤ A := nonneg_of_mul_nonneg_left (hε.trans hεA) (S.α₀_pos n hn)
   have hN := hN hS hg hSL n hn
   rw [one_mul, Real.rpow_one, ← hdep] at hN
   have hxy := Real.self_le_rpow_of_one_le hx (show 1 ≤ s by linarith)
