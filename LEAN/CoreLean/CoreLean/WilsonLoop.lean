@@ -890,6 +890,7 @@ public import CoreLean.WilsonLoop.Core.LabelDataLastStage
 public import CoreLean.WilsonLoop.Core.LabelDataNewBackground
 public import CoreLean.WilsonLoop.Core.LabelDataOrders
 public import CoreLean.WilsonLoop.Core.LabelDataOrdersAction
+public import CoreLean.WilsonLoop.Core.LabelDataOrdersBlocks
 public import CoreLean.WilsonLoop.Core.LabelDataOrdersGaugeFixing
 public import CoreLean.WilsonLoop.Core.LabelDataOrdersJacobian
 public import CoreLean.WilsonLoop.Core.LabelDataOrdersSum
