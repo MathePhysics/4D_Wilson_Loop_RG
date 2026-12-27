@@ -237,10 +237,11 @@ theorem hasComponentHaarBlocks_rCoreMeanFormOn (h : ∀ i : J, (F i).HasComponen
   · have hW : ((rCoreMeanOn D S hL 𝔫 s c 𝔱).term p).label.componentHaarBonds Y.1 =
         (ϱ.term p.1).label.componentHaarBonds Y.1 :=
       Label.componentHaarBonds_rLabel_of_notMem_treated _ (C.lt_L_mul_R_of_le_L hL n) hY.1 hYt
-    refine ⟨(rCoreMeanHaarBlockOn p hYt (h p.1 ⟨Y.1, hY.1⟩).some
-      fun k ↦ Label.fst_lt_of_mem_componentHaarBonds k.2).comap
-      (fun k ↦ ⟨k.1, (Finset.ext_iff.1 hW k.1).1 k.2⟩)
-      (fun _ _ hk ↦ Subtype.ext (Subtype.mk.inj hk)) fun _ ↦ rfl⟩
+    have B := rCoreMeanHaarBlockOn p hYt (h p.1 ⟨Y.1, hY.1⟩).some
+      fun k ↦ Label.fst_lt_of_mem_componentHaarBonds k.2
+    have B' := B.comap (fun k ↦ ⟨k.1, (Finset.ext_iff.1 hW k.1).1 k.2⟩)
+      (fun _ _ hk ↦ Subtype.ext (Subtype.mk.inj hk)) (bond' := fun k ↦ k.1) fun _ ↦ rfl
+    exact ⟨B'⟩
 
 end Operation
 
