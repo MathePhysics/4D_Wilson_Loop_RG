@@ -31,6 +31,8 @@ a fixed field, in a gauge which is fixed on the bonds `𝗀_Λ` and not on the t
 
 * `CoreLean.WilsonLoop.RootedForest.transform_map`: the transformation of a forest commutes with the
   homomorphisms of the groups of the values.
+* `CoreLean.WilsonLoop.RootedForest.transform_mem`, `CoreLean.WilsonLoop.forestGauge_mem`: it has
+  its values in every subgroup which contains those of the field on the forest.
 * `CoreLean.WilsonLoop.RootedForest.analyticAt_transform`: it is an analytic function of the field.
 * `CoreLean.WilsonLoop.RootedForest.exists_list_transform_moveC`: it is a product of at most `D`
   factors `e^{± iX(b)}`, `b ∈ T`, for heights less than `D`.
@@ -64,6 +66,29 @@ theorem transform_map {K K' : Type*} [Group K] [Group K'] (f : K →* K')
   · rw [GaugeTransform.map_apply, F.transform_apply_of_notMem V hx, map_one]
   · rw [← GaugeTransform.comp_smul]
     exact (congrArg f (F.smul_transform_apply_eq_one V hb)).trans (map_one f)
+
+/-- **The transformation of a forest has its values in every subgroup which contains the values of
+the field on the bonds of the forest**: it is a product of these values and their inverses. -/
+theorem transform_mem {K : Type*} [Group K] {S : Subgroup K}
+    {V : Fin 4 → Site n → K} (hV : ∀ b ∈ T, V b.1 b.2 ∈ S) (x : Site n) :
+    F.transform V x ∈ S := by
+  induction x using F.induction with
+  | notMem x hx => exact F.transform_apply_of_notMem V hx ▸ one_mem S
+  | parent x hx ih =>
+    have hb := hV _ (F.parentEdge_mem x hx)
+    rw [F.transform_apply_of_mem _ hx]
+    unfold EdgeForest.step
+    split_ifs <;> simp only [Equiv.mulRight_symm_apply, Equiv.coe_mulRight]
+    exacts [mul_mem ih hb, mul_mem ih (inv_mem hb)]
+
+/-- The values of `forestGauge` lie in every subgroup which contains those of the field on `T`. -/
+theorem _root_.CoreLean.WilsonLoop.forestGauge_mem {K : Type*} [Group K] {S : Subgroup K}
+    {V : Fin 4 → Site n → K} (hV : ∀ b ∈ T, V b.1 b.2 ∈ S) (x : Site n) :
+    forestGauge A T V x ∈ S := by
+  unfold forestGauge
+  split_ifs with h
+  · exact h.some.transform_mem hV x
+  · exact one_mem S
 
 /-- **The transformation of a forest is an analytic function of the field** (on the bonds of the
 forest): it is a product along the paths of the forest of the values and their inverses. -/

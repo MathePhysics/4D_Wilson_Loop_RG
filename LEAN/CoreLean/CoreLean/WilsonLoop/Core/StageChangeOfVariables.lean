@@ -41,7 +41,7 @@ Part (iii) follows from it.
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.Label.IsSmallOld.norm_lieForm_stageScaledCoordinate_le_mul`,
+* `CoreLean.WilsonLoop.Label.IsSmallOld.norm_lieForm_stageScaledCoordinate_le_δ'`,
   `.norm_lieForm_stageScaledCoordinate_le`: `g_j ‖B_j‖_∞ ≤ (5π/4) δ'_j`,
   `g_j ‖B_j‖_∞ ≤ a_8/4` (`lem:stage-coordinates`(ii)).
 * `CoreLean.WilsonLoop.MinimiserConstants.exists_isStageFieldConstant`: `eq:preparatory-field`
@@ -310,10 +310,10 @@ private theorem norm_sub_one_le (hκ : 0 < 𝔫.κs) (hκ' : 𝔫.κs ≤ 1 / 4)
     ((mul_le_mul_of_nonneg_left hδ (by norm_num)).trans_eq ?_)
   field_simp
 
-/-- **`g_j ‖B_j‖_∞ ≤ (5π/4) δ'_j`** (Core, `lem:stage-coordinates`(ii)): where `χ'_j ≠ 0`, for
-`δ'_j ≤ a_8/(5π)`, `g_j ‖B_j‖_∞ ≤ (π/2) (5/2) δ'_j`, with the radius `a_8` (`fluctCoordRadius`) of
-the coordinates of the fluctuation. -/
-theorem norm_lieForm_stageScaledCoordinate_le_mul (hκ : 0 < 𝔫.κs) (hκ' : 𝔫.κs ≤ 1 / 4)
+/-- **`g_j ‖B_j‖_∞ ≤ (5π/4) δ'_j`** (Core, the proof of `lem:stage-coordinates`(ii)): where
+`χ'_j ≠ 0`, for `δ'_j ≤ a_8/(5π)`, `g_j ‖B_j‖_∞ ≤ (π/2) (5/2) δ'_j`, with the radius `a_8`
+(`fluctCoordRadius`) of the coordinates of the fluctuation. -/
+theorem norm_lieForm_stageScaledCoordinate_le_δ' (hκ : 0 < 𝔫.κs) (hκ' : 𝔫.κs ≤ 1 / 4)
     (hδ : P.δ' (P.oldOrder n + m) ≤ fluctCoordRadius 𝔫.cubeTest.r C.L / (5 * Real.pi))
     (h : hX.stageDeviationTest hL 𝔫 m hm V ≠ 0) :
     ‖lieForm 𝔫.cubeTest.hG _ (hX.stageScaledCoordinate hL 𝔫 m hm V)‖ ≤
@@ -327,14 +327,14 @@ theorem norm_lieForm_stageScaledCoordinate_le_mul (hκ : 0 < 𝔫.κs) (hκ' : �
   refine (mul_le_mul_of_nonneg_left (norm_sub_one_le_of_stageDeviationTest_ne_zero hκ hκ' h hb)
     (by positivity)).trans_eq (by ring)
 
-/-- **`g_j ‖B_j‖_∞ ≤ a_8/4`** (Core, `lem:stage-coordinates`(ii)), where `χ'_j ≠ 0`, for
-`δ'_j ≤ a_8/(5π)` (`norm_lieForm_stageScaledCoordinate_le_mul`). -/
+/-- **`g_j ‖B_j‖_∞ ≤ a_8/4`** (Core, the proof of `lem:stage-coordinates`(ii)), where
+`χ'_j ≠ 0`, for `δ'_j ≤ a_8/(5π)` (`norm_lieForm_stageScaledCoordinate_le_δ'`). -/
 theorem norm_lieForm_stageScaledCoordinate_le (hκ : 0 < 𝔫.κs) (hκ' : 𝔫.κs ≤ 1 / 4)
     (hδ : P.δ' (P.oldOrder n + m) ≤ fluctCoordRadius 𝔫.cubeTest.r C.L / (5 * Real.pi))
     (h : hX.stageDeviationTest hL 𝔫 m hm V ≠ 0) :
     ‖lieForm 𝔫.cubeTest.hG _ (hX.stageScaledCoordinate hL 𝔫 m hm V)‖ ≤
       fluctCoordRadius 𝔫.cubeTest.r C.L / 4 :=
-  (norm_lieForm_stageScaledCoordinate_le_mul hκ hκ' hδ h).trans
+  (norm_lieForm_stageScaledCoordinate_le_δ' hκ hκ' hδ h).trans
     ((mul_le_mul_of_nonneg_left hδ (by positivity)).trans_eq (by field_simp))
 
 /-- **`stageScaledCoordinate` is `g_j B_j`** (Core, `def:preparatory-tests`(v)), with the

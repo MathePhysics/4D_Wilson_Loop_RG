@@ -36,13 +36,15 @@ third, and the data of the label in the components are those of `def:label-data`
   gauge where it gives the hypotheses of the proposition (the proof of `prop:chain-regular`).
 * **The field of the label.**  `F = V₀` on the bonds with an end in `W_h^{∼1}` is the field
   `oldField_eq` of `LabelDataHyp`, in every component.
-* **What is not shown for the gauged fields.**  A gauge transformation carries the data of the label
+* **The fields in the gauge of the boxes.**  A gauge transformation carries the data of the label
   into the gauge of `def:box-fluctuation`(iv) without changing `Π^Θ_X`
-  (`Core/LabelDataGauge.lean`).  That the other hypotheses carry over to the transformed fields is
-  not shown.  It is needed for the bound `α₁` of `Label.RChoice.ThirdLinkHyp`, which is not gauge
-  invariant, for the regular centre of the third link, for `𝐇₁ = 𝓗^{(0)}_{1,2}(𝔟^{(0)}_{1,2})`, and
-  for the background `U_n`, whose covariance it uses.  So the hypotheses are asked for the fields at
-  which the chain is formed.
+  (`Core/LabelDataGauge.lean`).  `Core/ChainRegularGauge.lean` shows which of the other hypotheses
+  carry over to the transformed fields: those on `U_n`, `U_{n,Λ}` and `B_1`
+  (`RChoice.ChainInvariantHyp`), and those of `lem:third-link-identity` but for the bound `α₁`.
+  What is not shown is asked at the transformed fields: the regularity of `𝖵^c` and
+  `U_{1,2} ∈ 𝔘(α₀)` (`RChoice.ChainCutHyp`), the bound `α₁`, which is not gauge invariant, and the
+  regular centres of the second and the third link.  `Core/ChainAtGaugedBackground.lean` applies the
+  proposition there.
 * **The numbers.**  The theorems which the chain uses hold at the numbers
   (`MinimiserConstants.IsChainNumbers`); there are such numbers, chosen together
   (`MinimiserConstants.eventually_isChainNumbers`).  Among their properties is `B₃ a^v_1 ≤ c`, by

@@ -810,11 +810,19 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   -- third field of the chain (lem:cut-source), and lem:label-data-background hold at them
   have _ := @MinimiserConstants.exists_isChainNumbers
   have _ := @MinimiserConstants.IsExpansionNumbers.exists_isSmall
+  -- lem:label-data-complex: the data and the configurations of the label at a complex pair near a
+  -- real centre, which exists wherever the data are regular; and their holomorphy
+  have _ := @Label.IsSmallOld.exists_isRegularCentre
+  have _ := @HasSupportMovedMinimiser.exists_labelData_complex
+  have _ := @Label.IsSmallOld.IsLabelDataDefined.analyticAt.{0}
   -- the gauge of the boxes, reached in all components by a transformation which does not change the
   -- factors `Π^Θ_X` nor `U_n`, and moves the background of the term (prop:chain-regular, proof)
   have _ := @MinimiserConstants.IsStageFieldConstant.exists_gauge_boxes
   have _ := @Label.RChoice.chainNewMember_gauge
   have _ := @Label.backgroundField_gauge
+  -- the hypotheses of the chain on `U_n`, `U_{n,Λ}` and `B_1` do not see this transformation, and
+  -- the others are asked in the gauge of the boxes (prop:chain-regular)
+  have _ := @Label.RChoice.chainInvariantHyp_gauge_iff
   -- lem:label-data-background, which the chain at the new background uses, holds for small numbers
   have _ := @MinimiserConstants.exists_isLabelPairConstant
   -- a link of the chain at a pair (def:chain-pair(iii)-(v)): its value at the centre, and at the
@@ -831,6 +839,9 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   -- background of the term, with the data of lem:label-data-background (prop:chain-real); this uses
   -- lem:third-link-identity, cor:chain-gauged and thm:minimiser on the supports of the chain
   have _ := @Label.RChoice.ChainHyp.exists_chainConfig_eq
+  -- the same with the hypotheses of the chain at the fields in the gauge of the boxes, as far as
+  -- they depend on it, and the conclusion at the fields of the term
+  have _ := @Label.RChoice.exists_chainConfig_gauge_eq
   -- the data of the label in the components are those of the recursion of def:label-data
   have _ := @Label.ChainCentre.HasLabelData.exists_arguments
   -- the members of the chain on a domain (prop:chain-domains), the regular data of the links: the

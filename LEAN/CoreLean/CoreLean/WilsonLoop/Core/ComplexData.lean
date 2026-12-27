@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.ComplexAverage
+public import CoreLean.WilsonLoop.Core.DataRows
 public import CoreLean.WilsonLoop.Core.GridParentCentre
 public import CoreLean.WilsonLoop.Core.StraightRows
 
@@ -19,7 +20,8 @@ holomorphic in `V` with no condition on its size.
 
 * `CoreLean.WilsonLoop.ComplexData`: data with values in `GL_N(ℂ)` on all the lattices `T^{(j)}`;
   `CoreLean.WilsonLoop.Data.toComplex`: gauge data as complex data;
-  `CoreLean.WilsonLoop.ComplexData.toLayer`: their values on the bonds of the layers.
+  `CoreLean.WilsonLoop.ComplexData.toLayer`: their values on the bonds of the layers;
+  `CoreLean.WilsonLoop.ComplexData.bondRows`: `(1/i) log(V V₀⁻¹)`.
 * `CoreLean.WilsonLoop.Config.gridExt`, `CoreLean.WilsonLoop.Scales.complexStraightExt`: the
   straight extension of a configuration relative to a grid, and `Q^{s*}_n V`.
 * `CoreLean.WilsonLoop.Scales.complexStraightData`: the data `M^i(Q^{s*}_n V)`.
@@ -86,6 +88,19 @@ theorem Data.toComplex_injective :
   fun _ _ h ↦ funext fun j ↦ GField.toConfig_injective (congrFun h j)
 
 namespace ComplexData
+
+/-- **The field `(1/i) log(V V₀⁻¹)` of two complex data** at the bonds of the lattices (Core,
+`def:box-fluctuation`(i): `B' = (1/i) log V'`, `V' = V^{(N)} V₀⁻¹`), as a field on the bonds of
+each scale (`bondRows`). -/
+def bondRows (V V₀ : ComplexData N S) (i : ℕ) : Fin 4 × Site (S.cellNum i) → Mat :=
+  WilsonLoop.bondRows (V i) (V₀ i)
+
+/-- At values in `G` the field `bondRows` is the logarithm `bondLog` of the deviation. -/
+theorem bondRows_toComplex {V W : Data G S} {V₀ : ComplexData N S} {i : ℕ}
+    {b : Fin 4 × Site (S.cellNum i)} (h : V₀ i b.1 b.2 = W i b.1 b.2) :
+    bondRows V.toComplex V₀ i b = bondLog (V i) (W i) b := by
+  simp only [bondRows, WilsonLoop.bondRows, layerRows, h]
+  rfl
 
 section Layer
 

@@ -100,6 +100,20 @@ theorem cellGauge_centre_cubeOf {α : Type*} (w : Site S.size → α) {m : ℕ} 
     D.cellGauge w ((S.cells m hm).centre ((S.cells m hm).cubeOf x)) = D.cellGauge w x :=
   congrArg w (D.bc_centre_cubeOf h)
 
+/-- The centre of the block of the determining partition which contains `x` lies in the cell of the
+scale `n` of `x`, if the scale of `x` is at most `n`. -/
+theorem cubeOf_bc_toDomSeq {n : ℕ} (hn : n ≤ S.k) {x : Site S.size} (hx : D.toDomSeq.sc x ≤ n) :
+    (S.cells n hn).cubeOf (SmallFieldBlocks.bc D.toDomSeq x) = (S.cells n hn).cubeOf x := by
+  rw [D.bc_toDomSeq_eq_centre_cubeOf]
+  exact Scales.cubeOf_centre_cubeOf _ _ hx x
+
+/-- The centre of the block of the determining partition which contains `x` lies in a union of cells
+of the scale `n` as `x` does, if the scale of `x` is at most `n`. -/
+theorem bc_toDomSeq_mem_iff {n : ℕ} (hn : n ≤ S.k) {U : Finset (Site S.size)}
+    (hU : (S.cells n hn).IsUnion U) {x : Site S.size} (hx : D.toDomSeq.sc x ≤ n) :
+    SmallFieldBlocks.bc D.toDomSeq x ∈ U ↔ x ∈ U := by
+  rw [hU.mem_iff_centre, cubeOf_bc_toDomSeq hn hx, ← hU.mem_iff_centre]
+
 /-- The scale of a point off `Ω_{i+1}` is at most `i`. -/
 theorem sc_le_of_notMem {i : ℕ} {x : Site S.size} (hx : x ∉ D.Ω (i + 1)) :
     D.toDomSeq.sc x ≤ i :=
@@ -218,13 +232,9 @@ theorem cellGauge_eq_of_notMem (l : ℕ)
   have hU : (C.cells n ℓ.ord_le).IsUnion ((C.pi n ℓ.ord_le).unionSites X \ ℓ.Ω n) :=
     ((CubeGrid.isUnion_unionSites _).of_dvd (C.cells_side_dvd_pi ℓ.ord_le)).sdiff
       (ℓ.toDomainSeq.isUnion_cells ℓ.ord_le)
-  have hcell : (C.cells n ℓ.ord_le).cubeOf (SmallFieldBlocks.bc D.toDomSeq x) =
-      (C.cells n ℓ.ord_le).cubeOf x := by
-    rw [D.bc_toDomSeq_eq_centre_cubeOf]
-    exact Scales.cubeOf_centre_cubeOf _ _ hsc x
-  have hbc : SmallFieldBlocks.bc D.toDomSeq x ∉ (C.pi n ℓ.ord_le).unionSites X \ ℓ.Ω n := by
-    rw [hU.mem_iff_centre, hcell, ← hU.mem_iff_centre]
-    exact hx
+  have hcell := DomainSeq.cubeOf_bc_toDomSeq ℓ.ord_le hsc
+  have hbc : SmallFieldBlocks.bc D.toDomSeq x ∉ (C.pi n ℓ.ord_le).unionSites X \ ℓ.Ω n :=
+    mt (DomainSeq.bc_toDomSeq_mem_iff _ hU hsc).1 hx
   exact (hw _ hbc).symm.trans ((congrArg (fun c ↦ w ((C.cells n ℓ.ord_le).centre c)) hcell).trans
     (hw x hx))
 

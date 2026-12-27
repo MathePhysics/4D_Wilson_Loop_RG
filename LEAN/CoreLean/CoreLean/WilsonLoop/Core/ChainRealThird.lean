@@ -86,7 +86,9 @@ bonds of the layers of the label with both ends in `X^{∼-1}`.  Here `V₀` are
 `V` those of the term, equal to the field `V^{(N)}` of the last stage on the bonds of `T^{(n)}` in
 `X` with no end in `Λ_X` (`def:successive-sequences`(ii); `CoreTerm.HasStageField` for a term), and
 the reference field of the box is `V_0[U_n]`.  The averages of `U_n` on these bonds are its data
-(`exists_hasChainBoxAverages`), which is `V` there. -/
+(`exists_hasChainBoxAverages`), which is `V` there.  The centre `z` of the box is free: any `z` at
+whose reference field the hypotheses `LabelDataHyp` hold will do, as `Z` is formed with the same
+field. -/
 theorem RChoice.ChainHyp.exists_labelData_apply_eq {r : ℝ} (hr : G.IsLogRadius r) (L : ℕ) :
     ∃ c > (0 : ℝ), ∀ {C : CubeSystem}, C.L = L → ∀ {n : ℕ} {ℓ : Label C n} {P : ROperationParams}
       {𝔫 : StageNumbers C G}, 𝔫.cubeTest.r = r → ∀ {hL : 28 ≤ C.L} {ρ : ℓ.RChoice}

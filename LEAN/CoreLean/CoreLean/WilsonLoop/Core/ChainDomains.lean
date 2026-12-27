@@ -399,7 +399,7 @@ theorem isMinimal_restrict_chainBoxField
       (restrict _ (hρ.chainBoxField 𝔟 hL V VΛ)) := by
   exact HU.minimalOrbit.isMinimal_restrict_extend_of_Ω_subset HY.minimalOrbit.criticalOrbit
     (fun i ↦ DomainSeq.localisedSeq_Ω_subset i) HU.two_mul_L_le HY.two_mul_L_le
-    H.hasCollar_chainNewSupport hcolY inter_subset_right HY.containsLayerBlocks
+    (hρ.hasCollar_chainNewSupport hL) hcolY inter_subset_right HY.containsLayerBlocks
     (hε₀.trans (le_max_left _ _)) (max_le hε H.ε₁_le_a₁v)
     (H.isRegularData_box.mono (le_max_right _ _)) (hreg.mono (le_max_left _ _))
     (H.isMinimal_chainBoxMember HU) (restrict_mem_fieldsWithData_averages _ _ _ _)

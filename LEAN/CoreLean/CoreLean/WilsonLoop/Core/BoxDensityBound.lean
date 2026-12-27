@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.BoxFieldLocality
+public import CoreLean.WilsonLoop.Core.OperationFactorsSupport
 public import CoreLean.WilsonLoop.Core.OperationFactorsTerm
 public import CoreLean.WilsonLoop.Core.RTerm
 public import CoreLean.WilsonLoop.Core.StepBoxTests
@@ -176,7 +177,8 @@ theorem boxTestFactorAt_ne_zero_of_operationGaugeFactor_ne_zero {hL : 28 ≤ C.L
   by_cases hX : t.label.IsSmallOld P.toOperationParams X
   · rw [operationGaugeFactor, t.operationFactor_of_isSmallOld P hL 𝔫 _ hX, labelFunction] at h
     have h' := apply_ne_of_measurableOrConst_ne h
-    exact Label.IsSmallOld.boxTestFactor_ne_zero_of_boxFactor_ne_zero (right_ne_zero_of_mul h')
+    exact Label.IsSmallOld.boxTestFactor_ne_zero_of_boxFactor_ne_zero
+      (Label.IsSmallOld.boxFactor_ne_zero_of_operationProduct_ne_zero h')
   · exact absurd (congrFun (t.operationFactor_of_not_isSmallOld P hL 𝔫 _ hX) x) h
 
 variable (t P 𝔫) in

@@ -269,7 +269,7 @@ theorem isMinimal_restrict_chainOuter (H : ρ.ChainHyp 𝔟 hL hρ K' Kd K ε₁
     (hU.trans (SupportField.restrict_extend _ _).symm)]
   exact HUn.minimalOrbit.isMinimal_restrict_extend_of_Ω_subset HU.minimalOrbit.criticalOrbit
     (hρ.chainOuterSeq_Ω_subset_chainNewSeq_Ω hL 𝔟.M₁_le 𝔟.eMc_add_two_le) HUn.two_mul_L_le
-    HU.two_mul_L_le H.hasCollar_chainNewSupport H.hasCollar_chainOuterInter hYW₁
+    HU.two_mul_L_le (hρ.hasCollar_chainNewSupport hL) H.hasCollar_chainOuterInter hYW₁
     HU.containsLayerBlocks H.ε₁_pos.le H.ε₁_le_a₁v H.isRegularData_box
     (H.isRegularData_outer.mono_set (inter_subset_inter subset_rfl ℓ.support_subset_supportPlus))
     (H.isMinimal_chainBoxMember HUn) (hρ.restrict_mem_fieldsWithData_chainOuterAverages 𝔟 hL

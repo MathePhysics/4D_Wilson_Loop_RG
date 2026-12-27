@@ -43,8 +43,8 @@ Here (ii) is formed with the Dirichlet domain `W ∪ 𝒵` (a support of the new
   `def:support` for the new sequence, with no condition on the numbers.
 * `CoreLean.WilsonLoop.Label.AreSmallOld.retainedBaseNeighbourhood_chainNewSeq_chainNewSupport`:
   `W⁺ ∪ 𝒵` is a set `𝒩` for the new sequence with the Dirichlet domain `W ∪ 𝒵`.
-* `CoreLean.WilsonLoop.Label.RChoice.ChainHyp.hasCollar_chainNewUnion`,
-  `ChainHyp.hasCollar_chainNewSupport`: `W ∪ 𝒵` and `W⁺ ∪ 𝒵` have the collar of `def:support`.
+* `CoreLean.WilsonLoop.Label.RChoice.ChainHyp.hasCollar_chainNewUnion`: `W ∪ 𝒵` has the collar of
+  `def:support` for the new sequence.
 * `CoreLean.WilsonLoop.Label.RChoice.ChainHyp.retainedBaseFieldBounds_chainNewSeq_chainNewSupport`:
   the bounds `eq:base-setting` of a continuation of `U_n` on `W⁺ ∪ 𝒵`.
 * `CoreLean.WilsonLoop.Label.RChoice.ChainHyp.isMinimal_restrict_chainNew`,
@@ -80,9 +80,9 @@ namespace AreSmallOld
 variable (h𝒳 : ℓ.AreSmallOld P 𝒳) (hL : 28 ≤ C.L)
 include h𝒳
 
-/-- **`W⁺ ∪ 𝒵` has the collar of `def:support` for the new sequence** (Core, `def:chain-members`),
-with no condition on the numbers: `Ω^n_1 ⊆ Ω_1 ∪ 𝒵`, the sites near `Ω_1` lie in `W⁺`
-(`hasCollar_supportPlus`), and those near `𝒵` in `𝒵` or in `Λ_n ⊆ Ω_1`. -/
+/-- **`W⁺ ∪ 𝒵` has the collar of `def:support` for the new sequence** (Core, `def:chain-members`,
+`def:support`), with no condition on the numbers: `Ω^n_1 ⊆ Ω_1 ∪ 𝒵`, the sites near `Ω_1` lie in
+`W⁺` (`hasCollar_supportPlus`), and those near `𝒵` in `𝒵` or in `Λ_n ⊆ Ω_1`. -/
 theorem hasCollar_chainNewSupport : (h𝒳.chainNewSeq hL).HasCollar (ℓ.chainNewSupport 𝒳) := by
   intro x y hy hxy
   rcases mem_union.1 (h𝒳.chainNewSeq_Ω_one_subset hL hy) with h | h
@@ -208,8 +208,9 @@ theorem hasCollar_chainNewUnion (H : ρ.ChainHyp 𝔟 hL hρ K' Kd K ε₁ α₀
       K'.two_le_R₂_mul_M₁
   rwa [hW] at hc
 
-/-- **`W⁺ ∪ 𝒵` has the collar of `def:support` for the new sequence**: the case of
-the hypotheses of the chain of `Label.AreSmallOld.hasCollar_chainNewSupport`. -/
+/-- **`W⁺ ∪ 𝒵` has the collar of `def:support` for the new sequence**, whatever the hypotheses of
+the chain: use `Label.AreSmallOld.hasCollar_chainNewSupport`. -/
+@[deprecated Label.AreSmallOld.hasCollar_chainNewSupport +typeChanged (since := "2026-12-26")]
 theorem hasCollar_chainNewSupport (_ : ρ.ChainHyp 𝔟 hL hρ K' Kd K ε₁ α₀ α₁ V W₀ VΛ Vn) :
     (hρ.chainNewSeq hL).HasCollar (ℓ.chainNewSupport ρ.treated) :=
   hρ.hasCollar_chainNewSupport hL
@@ -252,8 +253,8 @@ theorem isMinimal_restrict_chainNew (H : ρ.ChainHyp 𝔟 hL hρ K' Kd K ε₁ �
     (V' := (ρ.chainNewMember 𝔟 hL hρ V Vn).extend (ρ.newData V Vn).background)
     (hU.trans (SupportField.restrict_extend _ _).symm)]
   exact HUn.minimalOrbit.isMinimal_restrict_extend HU.minimalOrbit.criticalOrbit HUn.two_mul_L_le
-    H.hasCollar_chainNewSupport H.hasCollar_chainNewUnion hYW HU.containsLayerBlocks H.ε₁_pos.le
-    H.ε₁_le_a₁v H.isRegularData_new (H.isMinimal_chainNewMember HUn)
+    (hρ.hasCollar_chainNewSupport hL) H.hasCollar_chainNewUnion hYW HU.containsLayerBlocks
+    H.ε₁_pos.le H.ε₁_le_a₁v H.isRegularData_new (H.isMinimal_chainNewMember HUn)
 
 /-- **The restriction of `U_{n,Λ}` to `W ∪ 𝒵` is minimal for `𝖵^Λ`** (Core, `lem:support` for the
 new sequence and the supports `W ∪ 𝒵 ⊂ W⁺ ∪ 𝒵`, as in `isMinimal_restrict_chainNew`):
@@ -270,7 +271,7 @@ theorem isMinimal_restrict_chainBoxMember (H : ρ.ChainHyp 𝔟 hL hρ K' Kd K �
       (SupportField.restrict (ℓ.support ∪ ℓ.treatedRegion ρ.treated)
         ((hρ.chainBoxMember 𝔟 hL V VΛ).extend (ℓ.chainBoxData P ρ.treated V VΛ).background)) :=
   HUn.minimalOrbit.isMinimal_restrict_extend HU.minimalOrbit.criticalOrbit HUn.two_mul_L_le
-    H.hasCollar_chainNewSupport H.hasCollar_chainNewUnion
+    (hρ.hasCollar_chainNewSupport hL) H.hasCollar_chainNewUnion
     (union_subset_union_left ℓ.support_subset_supportPlus) HU.containsLayerBlocks H.ε₁_pos.le
     H.ε₁_le_a₁v H.isRegularData_box (H.isMinimal_chainBoxMember HUn)
 
