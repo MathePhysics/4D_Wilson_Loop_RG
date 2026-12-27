@@ -821,6 +821,13 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   -- lem:admissible-explicit(iv), and lem:label-data-background hold at them
   have _ := @MinimiserConstants.exists_isChainNumbers
   have _ := @MinimiserConstants.IsExpansionNumbers.exists_isSmall
+  -- the gauge of the boxes, reached in all components by a transformation which does not change the
+  -- factors `Π^Θ_X` nor `U_n`, and moves the background of the term (prop:chain-regular, proof)
+  have _ := @MinimiserConstants.IsStageFieldConstant.exists_gauge_boxes
+  have _ := @Label.RChoice.chainNewMember_gauge
+  have _ := @Label.backgroundField_gauge
+  -- lem:label-data-background, which the chain at the new background uses, holds for small numbers
+  have _ := @MinimiserConstants.exists_isLabelPairConstant
   -- a link of the chain at a pair (def:chain-pair(iii)-(v)): its value at the centre, and at the
   -- averages of a minimal configuration (the step of prop:chain-real)
   have _ := @DomainSeq.exists_averagesAgree
