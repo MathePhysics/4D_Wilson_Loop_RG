@@ -154,7 +154,8 @@ theorem le_siteDist_bc_boxHoleSeq {x : Site C.size}
     (hy : y ∈ bondEnds b) :
     (C.M * C.R (P.oldOrder n) : ℝ) / 2 ≤ (hX.boxHoleSeq hL 𝔫).siteDist
       (SmallFieldBlocks.bc (hX.boxHoleSeq hL 𝔫).toDomSeq x) ((C.cells i hi).centre y) := by
-  linarith [hX.half_mul_le_siteDist_bc_boxHoleSeq hL 𝔫 hx hb hy, hX.mul_R_oldOrder_le]
+  linarith [hX.half_mul_le_siteDist_bc_boxHoleSeq hL 𝔫 hx hb hy,
+    CubeSystem.M_mul_R_le_L_mul_M_mul_R_succ (hX.oldOrder_lt.trans_le ℓ.ord_le)]
 
 /-- **The layers of a plaquette away from `W_h^{∼1}`** (Core, `lem:last-tests-supports`(iv)): if the
 corners of a plaquette in `X^{∼-1}` with a corner outside `W_h^{∼2}` lie in `Ω^X_j`, `j ≤ n`, then
@@ -351,7 +352,9 @@ theorem abs_plaqDev_sub_le (h : hX.LastStageReference hL 𝔫 α a δ ϑ B' W U�
       10 * Q.Cc * (δ + Real.exp (-(Q.δ₂ / 4 * (C.M * C.R (P.oldOrder n)))) *
         (2 * (Cs * (K.B₃ * a) + δ + 2 * ϑ))) * (C.spacing 0 / C.spacing j) ^ 2 := by
   refine (h.abs_plaqDev_sub_le_of_le hS h𝔱 hK hs hsm hF hp hp₂ hpj
-    (div_le_div_of_nonneg_right hX.mul_R_oldOrder_le zero_le_two)).trans_eq ?_
+    (div_le_div_of_nonneg_right
+      (CubeSystem.M_mul_R_le_L_mul_M_mul_R_succ (hX.oldOrder_lt.trans_le ℓ.ord_le))
+        zero_le_two)).trans_eq ?_
   ring_nf
 
 /-- **The plaquettes of `U''` away from the old region** (Core, the last step of

@@ -165,12 +165,9 @@ theorem HasSupportMovedMinimiser.exists_isOperationTestsConstants
   have hvX : ∀ x ∉ (S.pi n hn).unionSites X, v x = 1 := fun x hx ↦
     hvΛ x fun h ↦ hx (hX.treatedBox_subset_unionSites h)
   have hout' : ∀ b ∈ S.outerBonds n hn ((S.pi n hn).unionSites X)
-      (ℓ.treatedBox P.toOperationParams X), (Ve.toConfig b.1 b.2 : GLN) = Vt.gauge v n b.1 b.2 := by
-    intro b hb
-    have hb' := not_or.1 (mt Scales.mem_bondsMeeting.2 (mem_sdiff.1 hb).2)
-    rw [Data.gauge_apply_of_le _ _ hn]
-    refine congrArg Subtype.val ((hout b hb).trans ?_)
-    exact ((congrArg₂ (fun g g' ↦ g * _ * g'⁻¹) (hvΛ _ hb'.1) (hvΛ _ hb'.2)).trans (by simp)).symm
+      (ℓ.treatedBox P.toOperationParams X), (Ve.toConfig b.1 b.2 : GLN) = Vt.gauge v n b.1 b.2 :=
+    fun b hb ↦ congrArg Subtype.val ((hout b hb).trans
+      (Data.gauge_apply_of_notMem_bondsMeeting hvΛ _ (Scales.mem_outerBonds.1 hb).2).symm)
   have hF : IsRealFields hX hL28 𝔫 (5 * S.ε n) Ve (Vt.gauge v)
       ((Vt.gauge v).toComplex.bondRows (ℓ.boxPairReferenceAt P X 𝔫 R (c₉ * (S.M : ℝ)⁻¹ ^ 10) z
         z.outer.toConfig)) (B.gauge v) :=

@@ -72,7 +72,7 @@ theorem mem_unionSites_enlarge_region_iff
     x ∈ (C.r (j + 1) hk).unionSites (enlarge σ.region.1) ↔
       x ∈ (C.r (j + 1) hk).enlargeSites 1 (ℓ.Ω (j + 1)) := by
   rw [← not_iff_not]
-  refine ⟨fun h' ↦ hX.notMem_enlargeSites_Ω_succ hhj h.ord_le ?_, fun h' h₁ ↦ ?_⟩
+  refine ⟨fun h' ↦ (hX.mem_oldNbhd_seven_iff hhj h.ord_le hx).1 ?_, fun h' h₁ ↦ ?_⟩
   · have hxΩ : x ∈ ℓ.oldNbhd X j 8 := by
       rw [← hX.sdiff_Ω j hhj h.ord_le, mem_sdiff, h.mem_Ω_iff le_rfl hx, step_Ω_succ]
       exact ⟨hx, fun h₁ ↦ h' (unionSites_mono (subset_enlarge _) h₁)⟩
@@ -84,7 +84,7 @@ theorem mem_unionSites_enlarge_region_iff
     rw [h.mem_Ω_iff le_rfl hqX, step_Ω_succ, mem_unionSites, cubeOf_centre] at hqΩ
     exact h' (mem_unionSites.2 (mem_enlarge.2 ⟨q, hqΩ, hxq.symm⟩))
   · obtain ⟨q, hq, hxq⟩ := mem_enlarge.1 (mem_unionSites.1 h₁)
-    have h₇ := hX.mem_oldNbhd_seven hhj h.ord_le hx h'
+    have h₇ := (hX.mem_oldNbhd_seven_iff hhj h.ord_le hx).2 h'
     have h₈ : (C.r (j + 1) hk).centre q ∈ ℓ.oldNbhd X j 8 := by
       rw [mem_oldNbhd_iff h.ord_le] at h₇ ⊢
       rw [cubeOf_centre, enlargeIter_succ]

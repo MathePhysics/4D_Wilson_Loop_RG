@@ -4,6 +4,7 @@ public import CoreLean.WilsonLoop.Core.BoxShellCount
 public import CoreLean.WilsonLoop.Core.ChainCutSource
 public import CoreLean.WilsonLoop.Core.FreeDataRegion
 public import CoreLean.WilsonLoop.Core.NearOldRegion
+public import CoreLean.WilsonLoop.Core.OldRegionDistance
 public import CoreLean.WilsonLoop.Core.SequenceSiteDistanceBall
 public import CoreLean.WilsonLoop.Core.SiteDistanceBoundary
 public import CoreLean.WilsonLoop.Core.StageBoundaryRegion
@@ -87,18 +88,6 @@ variable {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {P : OperationParams}
 
 /-! ### The neighbourhoods of the old region -/
 
-include hX in
-/-- A site within `M R_{h+1} a_{h+1}` of `W_h^{∼k}` lies in `W_h^{∼(k+1)}`. -/
-theorem mem_oldNbhd_succ_of_dinf_le {k : ℕ} {x y : Site C.size}
-    (hx : x ∈ ℓ.oldNbhd X (P.oldOrder n) k)
-    (hxy : Blocks.dinf x y ≤ C.M * C.R (P.oldOrder n + 1) * C.L ^ (P.oldOrder n + 1)) :
-    y ∈ ℓ.oldNbhd X (P.oldOrder n) (k + 1) := by
-  by_contra hy
-  have h := distGE_oldNbhd hX.oldOrder_lt k 1 x hx y (mem_compl.2 hy)
-  have hpos : 0 < C.M * C.R (P.oldOrder n + 1) * C.L ^ (P.oldOrder n + 1) :=
-    Nat.mul_pos (Nat.mul_pos (pow_pos C.L_pos _) (pow_pos C.L_pos _)) (pow_pos C.L_pos _)
-  omega
-
 include hL in
 /-- `28 a_{h+1} ≤ M R_{h+1} a_{h+1}`. -/
 theorem _root_.CoreLean.WilsonLoop.CubeSystem.mul_pow_le_M_mul_R_mul_pow (j : ℕ) :
@@ -175,7 +164,7 @@ theorem bc_stageLocalSeq_zero_mem_oldNbhd {k : ℕ} (hk : k ≤ 8) {x : Site C.s
     (hx : x ∈ ℓ.oldNbhd X (P.oldOrder n) k) :
     SmallFieldBlocks.bc (hX.stageLocalSeq hL 𝔫 0).toDomSeq x ∈
       ℓ.oldNbhd X (P.oldOrder n) (k + 1) := by
-  refine hX.mem_oldNbhd_succ_of_dinf_le hx ?_
+  refine Label.mem_oldNbhd_succ_of_dinf_le hX.oldOrder_lt hx ?_
   have h₁ := SmallFieldBlocks.dinf_bc_lt (S := (hX.stageLocalSeq hL 𝔫 0).toDomSeq) x
   have h₂ : C.L ^ (hX.stageLocalSeq hL 𝔫 0).toDomSeq.sc x ≤ C.L ^ (P.oldOrder n + 1) :=
     Nat.pow_le_pow_right C.L_pos
@@ -225,7 +214,7 @@ theorem eq_oldOrder_of_mem_layerBonds_stageLocalSeq_zero {i : ℕ} {hi : i ≤ C
       obtain h | h := hΩ
       · exact hno h
       · refine hX.notMem_stageLocalSeq_zero_Ω hL 𝔫 le_rfl hh
-          (hX.mem_oldNbhd_succ_of_dinf_le hb₇ ?_) h
+          (Label.mem_oldNbhd_succ_of_dinf_le hh hb₇ ?_) h
         have h₃ := C.mul_pow_le_M_mul_R_mul_pow hL (P.oldOrder n + 1)
         have h₄ := (C.cells _ hi).dinf_centre_add_unit_le b.2 b.1
         exact h₄.trans ((Nat.le_mul_of_pos_left _ (by norm_num)).trans h₃)
@@ -332,10 +321,10 @@ theorem exists_distance_sum_exp_le :
       obtain ⟨x, -, rfl⟩ := mem_image.1 hz
       exact mem_image_of_mem _ (mem_univ x))
     (fun v hv ⟨u, hu, huv⟩ ↦ mem_image_of_mem _ (mem_sdiff.2 ⟨notMem_compl.1 hv, fun hv₀ ↦
-      mem_compl.1 hu (oldNbhd_mono (by norm_num : 1 ≤ 3) (hX.mem_oldNbhd_succ_of_dinf_le hv₀ (by
-        rw [Blocks.dinf_comm]
-        exact huv.trans (Nat.mul_pos (Nat.mul_pos (pow_pos C.L_pos _) (pow_pos C.L_pos _))
-          (pow_pos C.L_pos _)))))⟩))
+      mem_compl.1 hu (oldNbhd_mono (by norm_num : 1 ≤ 3)
+        (Label.mem_oldNbhd_succ_of_dinf_le_two_mul hh hv₀ (by
+          rw [Blocks.dinf_comm]
+          exact huv.trans (Nat.mul_pos two_pos (pow_pos C.L_pos _)))))⟩))
   have hcard : (#Z : ℝ) ≤ (100 * (C.L * C.M * C.R (P.oldOrder n + 1)) : ℝ) ^ 4 := by
     refine (Nat.cast_le.2 (card_le_card (t := ((C.cells _ hk).pointsIn
       (ℓ.oldNbhd X (P.oldOrder n) 3)).image (C.cells _ hk).centre) fun z hz ↦ ?_)).trans

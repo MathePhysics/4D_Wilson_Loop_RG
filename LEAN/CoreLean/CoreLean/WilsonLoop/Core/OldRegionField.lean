@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.Core.BoxDensityCovariance
 public import CoreLean.WilsonLoop.Core.MinimiserComparison
 public import CoreLean.WilsonLoop.Core.OldRegionAction
+public import CoreLean.WilsonLoop.Core.OldRegionDistance
 public import CoreLean.WilsonLoop.Core.OperationLocality
 public import CoreLean.WilsonLoop.Core.PlaquetteComparison
 public import CoreLean.WilsonLoop.Core.RegularDataLayers
@@ -108,12 +109,9 @@ namespace IsSmallOld
 the complement of `W_h^{∼1}`. -/
 theorem mem_oldNbhd_succ_of_dinf_le_one {k : ℕ} {x y : Site C.size}
     (hx : x ∈ ℓ.oldNbhd X (P.oldOrder n) k) (hxy : Blocks.dinf x y ≤ 1) :
-    y ∈ ℓ.oldNbhd X (P.oldOrder n) (k + 1) := by
-  by_contra hy
-  have h := distGE_oldNbhd hX.oldOrder_lt k 1 x hx y (mem_compl.2 hy)
-  have := Nat.one_le_iff_ne_zero.1 ((Nat.one_le_pow (P.oldOrder n + 1) _ C.L_pos).trans
-    (C.pow_le_M_mul_R_mul_pow (P.oldOrder n + 1)))
-  omega
+    y ∈ ℓ.oldNbhd X (P.oldOrder n) (k + 1) :=
+  mem_oldNbhd_succ_of_dinf_le_two_mul hX.oldOrder_lt hx
+    (hxy.trans (Nat.mul_pos two_pos (pow_pos C.L_pos _)))
 
 include hL
 

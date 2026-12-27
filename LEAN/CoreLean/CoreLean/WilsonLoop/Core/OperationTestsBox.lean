@@ -91,12 +91,9 @@ theorem exists_blockGauge_boxFields {r : ℝ} {L : ℕ} {K : MinimiserConstants 
     hX.exists_blockGauge_eq_on_boxTree hL R (ℓ.boxReferenceData P X 𝔫 R s z.outer) W
   -- `W^v` is `W` on the bonds which the box reads
   have hz' : ∀ b ∈ C.outerBonds n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
-      (ℓ.treatedBox P.toOperationParams X), z.outer b.1 b.2 = W.gauge v n b.1 b.2 := by
-    intro b hb
-    have hb' := not_or.1 (mt Scales.mem_bondsMeeting.2 (mem_sdiff.1 hb).2)
-    rw [Data.gauge_apply_of_le _ _ ℓ.ord_le]
-    exact (hz b hb).trans
-      ((congrArg₂ (fun g g' ↦ g * _ * g'⁻¹) (hvΛ _ hb'.1) (hvΛ _ hb'.2)).trans (by simp)).symm
+      (ℓ.treatedBox P.toOperationParams X), z.outer b.1 b.2 = W.gauge v n b.1 b.2 := fun b hb ↦
+    (hz b hb).trans
+      (Data.gauge_apply_of_notMem_bondsMeeting hvΛ _ (Scales.mem_outerBonds.1 hb).2).symm
   have hφ' : hX.boxFactor hL 𝔫 R s (W.gauge v) ≠ 0 :=
     (hX.boxFactor_gauge_of_minimiserSetting hL hS R s W v).trans_ne hφ
   have hV₀ {i : ℕ} {hi : i ≤ C.k} {b} (hb : b ∈ ℓ.boxTree P.toOperationParams X R i hi ∨

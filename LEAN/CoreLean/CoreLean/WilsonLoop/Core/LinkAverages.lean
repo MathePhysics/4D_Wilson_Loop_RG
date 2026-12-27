@@ -69,6 +69,25 @@ theorem bondCells_subset_Ω_of_mem_bondsMeeting (hRM : 2 * S.L ≤ R * S.L ^ e) 
       _ ≤ R * S.L ^ e * S.L ^ l := Nat.mul_le_mul_right _ hRM
   omega
 
+/-- **The blocks of a plaquette of `T^{(l+1)}` with a point in `Ω_{l+1}` lie in `Ω_l`** (Core,
+`lem:layer-bonds`(i)), for a sequence with `2L ≤ RM`: they are within `2La_l` of that point, less
+than the distance `RMa_l` of `Ω_{l+1}` from the complement of `Ω_l` (`eq:separation`).  The case of
+a bond is `bondCells_subset_Ω_of_mem_bondsMeeting`. -/
+theorem plaqCells_subset_Ω_of_mem_Ω_succ (D : DomainSeq S e he R) (hRM : 2 * S.L ≤ R * S.L ^ e)
+    {l : ℕ} (hl : l + 1 ≤ S.k) {p : Site (S.cellNum (l + 1)) × Fin 4 × Fin 4}
+    (hp : p.2.1 ≠ p.2.2) {z : Site S.size} (hz : z ∈ S.plaqCells hl p) (hzΩ : z ∈ D.Ω (l + 1)) :
+    S.plaqCells hl p ⊆ D.Ω l := by
+  intro x hx
+  rcases Nat.eq_zero_or_pos l with rfl | hl0
+  · rw [D.Ω_zero]; exact mem_univ x
+  by_contra hxΩ
+  have hsep := D.sep l hl0 hl x (mem_compl.2 hxΩ) z hzΩ
+  have hdist := Scales.dinf_le_two_mul_of_mem_plaqCells hp hx hz
+  have hle : 2 * S.L ^ (l + 1) ≤ R * S.L ^ e * S.L ^ l :=
+    calc 2 * S.L ^ (l + 1) = 2 * S.L * S.L ^ l := by ring
+      _ ≤ R * S.L ^ e * S.L ^ l := Nat.mul_le_mul_right _ hRM
+  omega
+
 /-- **The blocks of an outer bond lie in the domain of its layer, and in every set with the collar**
 (Core, `def:chain-pair`(iii)–(v), `lem:layer-bonds`(i)), for a sequence of the order `n` with
 `2L ≤ RM`: a bond of the layer `j` of the sequence localised to `Y` which is not a bond of the layer

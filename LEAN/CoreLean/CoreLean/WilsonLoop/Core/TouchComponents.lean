@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.CubeLayers
 public import CoreLean.WilsonLoop.Core.CubeUnion
 public import CoreLean.WilsonLoop.Core.Filling
 public import CoreLean.WilsonLoop.Core.LinkedClasses
@@ -35,6 +36,10 @@ wall.
   contraction of a union commute with the intersection with a touch-closed part, if the result
   lies in `U`.
 * `IsTouchClosed.box_subset`: a box of cubes in `U` which meets `X` lies in `X`.
+* `Cubes.mem_enlargeIter_iff_of_notMem_layer`: two sets of cubes with the same part in a set have
+  the same enlargements there, if the enlargement of the larger one misses the layer around it.
+* `Cubes.IsBox.mem_touchComponents`: a box which is separated from the rest of a union is one of its
+  components.
 * `IsTouchClosed.component_inter`: the wall components of a union `A ⊆ U` in `X` are those of
   `A ∩ X`.
 * `CubeGrid.pairwiseDisjoint_refine_touchComponents`, `CubeGrid.biUnion_refine_touchComponents`: the
@@ -169,6 +174,19 @@ theorem component_inter (h : IsTouchClosed X U) (hA : A ⊆ U) (hc : c ∈ A ∩
 
 end IsTouchClosed
 
+/-- **The enlargements of two sets of cubes with the same part in a set `A`** agree in `A`, if the
+enlargement of the larger one misses the layer of cubes around `A`: a chain of cubes from outside
+`A` into it passes this layer. -/
+theorem mem_enlargeIter_iff_of_notMem_layer {W Z A : Finset (Fin 4 → ZMod m)} {k : ℕ} (hW : W ⊆ Z)
+    (hZ : ∀ q ∈ Z, q ∈ A → q ∈ W) (hA : ∀ c ∈ enlarge A, c ∉ A → c ∉ enlargeIter k Z)
+    {c : Fin 4 → ZMod m} (hc : c ∈ A) : c ∈ enlargeIter k Z ↔ c ∈ enlargeIter k W := by
+  refine ⟨fun h ↦ ?_, fun h ↦ enlargeIter_mono hW k h⟩
+  obtain ⟨q, hq, hqc⟩ := mem_enlargeIter.1 h
+  by_cases hqA : q ∈ A
+  · exact mem_enlargeIter.2 ⟨q, hZ q hq hqA, hqc⟩
+  · obtain ⟨d, hd, hdA, hdq⟩ := hqc.symm.exists_mem_enlarge_notMem hc hqA
+    exact absurd (mem_enlargeIter.2 ⟨q, hq, hdq.symm⟩) (hA d hd hdA)
+
 /-! ### The components -/
 
 /-- **The components of a union `U` of cubes for the chains of touching cubes** (Core,
@@ -202,6 +220,22 @@ theorem disjoint_of_mem_touchComponents (hX : X ∈ touchComponents U) (hY : Y �
   ((touchGraph m).componentsIn U).disjoint hX hY hXY
 
 end Cover
+
+/-- **A nonempty box which is separated from the rest of a union of cubes is a component** of the
+union, for the chains of touching cubes. -/
+theorem IsBox.mem_touchComponents {X U : Finset (Fin 4 → ZMod m)} (hX : IsBox X)
+    (hne : X.Nonempty) (h : IsTouchClosed X U) : X ∈ touchComponents U := by
+  obtain ⟨c, hc⟩ := hne
+  obtain ⟨Y, hY, hcY⟩ := exists_mem_touchComponents (h.subset hc)
+  suffices X = Y from this ▸ hY
+  refine Subset.antisymm ?_ ?_
+  · obtain ⟨a, l, rfl⟩ := hX
+    exact (isTouchClosed_of_mem_touchComponents hY).box_subset h.subset hcY hc
+  · have hpart := SimpleGraph.part_componentsIn_inter (Γ := touchGraph m) (s := U) (t := X)
+      (a := c) ((isTouchClosed_iff_separated.1 h).2.mono le_rfl
+        (coe_subset.2 inter_subset_right) Subset.rfl) (mem_inter.2 ⟨h.subset hc, hc⟩)
+    rw [← ((touchGraph m).componentsIn U).part_eq_of_mem hY hcY, ← hpart]
+    exact (Finpartition.part_subset _ _).trans inter_subset_right
 
 end Cubes
 

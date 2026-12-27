@@ -2,7 +2,9 @@ module
 
 public import CoreLean.WilsonLoop.Core.AwayFromOldRegion
 public import CoreLean.WilsonLoop.Core.FluctuationJacobianAnalytic
+public import CoreLean.WilsonLoop.Core.OldRegionDistance
 public import CoreLean.WilsonLoop.Core.PlaquetteCells
+public import CoreLean.WilsonLoop.Core.PlaquetteCorners
 public import CoreLean.WilsonLoop.Core.StageLayer
 public import CoreLean.WilsonLoop.Core.TwoMinimisersNear
 
@@ -123,18 +125,13 @@ omit [CompactSpace G.carrier] [NeZero N] in
 include hX hL in
 /-- **The points within `2 a_{j+1}` of `D_j` lie in `Ω_{j+1}(X)`**, `h ≤ j < n` (Core,
 `lem:preparatory-geometry`(iv)): `D_j ⊆ W_j^{∼8}`, and `W_j^{∼9} ⊆ Ω_{j+1}(X)`. -/
-theorem mem_minimalDomain_of_dinf_le {j : ℕ} (hhj : P.oldOrder n ≤ j) (hjn : j < n)
+theorem mem_minimalDomain_succ_of_dinf_stageDomain_le {j : ℕ} (hhj : P.oldOrder n ≤ j) (hjn : j < n)
     {x w : Site C.size} (hw : w ∈ ℓ.stageDomain P X j) (hxw : dinf x w ≤ 2 * C.L ^ (j + 1)) :
     x ∈ minimalDomain C.toScales 𝔫.cubeTest.eMc 𝔫.cubeTest.M₁
-      ((C.pi n ℓ.ord_le).unionSites X) (j + 1) := by
-  refine hX.oldNbhd_subset_minimalDomain le_rfl hL 𝔫.M₁_le 𝔫.eMc_add_two_le hhj hjn le_rfl ?_
-  by_contra h
-  have h₁ := distGE_oldNbhd (ℓ := ℓ) (X := X) hjn 8 1 w (hX.stageDomain_subset_oldNbhd j hw) x
-    (mem_compl.2 h)
-  have h₂ := C.two_mul_pow_le_M_mul_R_mul_pow (j + 1) (j + 1)
-  have h₃ := pow_pos C.L_pos (j + 1)
-  rw [dinf_comm] at hxw
-  omega
+      ((C.pi n ℓ.ord_le).unionSites X) (j + 1) :=
+  hX.oldNbhd_subset_minimalDomain le_rfl hL 𝔫.M₁_le 𝔫.eMc_add_two_le hhj hjn le_rfl
+    (mem_oldNbhd_succ_of_dinf_le_two_mul hjn (hX.stageDomain_subset_oldNbhd j hw)
+      ((dinf_comm w x).trans_le hxw))
 
 variable {m : ℕ} (hm : P.oldOrder n + m < n)
   {B : (ℓ.stageCoordinateSets P X (P.oldOrder n + m) hm).starBonds → LieSpace 𝔫.cubeTest.hG}
@@ -214,8 +211,8 @@ theorem dataPlaqField_realStageStep_apply
           x ∈ (hX.stageLocalSeq hL 𝔫 m).Ω (P.oldOrder n + m + 1) := by
         simp only [stageLocalSeq, DomainSeq.localisedSeq_Ω, stageSeq_Ω, minimalΩ_of_le hm]
         rw [stageΩ_of_gt (Nat.lt_succ_self _)]
-        exact mem_inter.2 ⟨hx, hX.mem_minimalDomain_of_dinf_le hL 𝔫 (Nat.le_add_right _ _) hm hw
-          hxw⟩
+        exact mem_inter.2 ⟨hx, hX.mem_minimalDomain_succ_of_dinf_stageDomain_le hL 𝔫
+          (Nat.le_add_right _ _) hm hw hxw⟩
       have hself (x : Site C.size) : dinf x x ≤ 2 * C.L ^ (P.oldOrder n + m + 1) :=
         (dinf_self x).trans_le (Nat.zero_le _)
       rcases Scales.mem_bondsMeeting.1 h with hx | hx <;>
@@ -236,18 +233,6 @@ theorem dataPlaqField_realStageStep_apply
       rw [Scales.mem_bondsMeeting] at hD
       tauto
 
-omit [CompactSpace G.carrier] [NeZero N] hm in
-/-- Every corner of a plaquette is an end of one of its bonds. -/
-theorem _root_.CoreLean.WilsonLoop.exists_mem_bondsIn_plaqCorners {n : ℕ} [NeZero n] {y : Site n}
-    {μ ν : Fin 4} {q : Site n} (hq : q ∈ plaqCorners y μ ν) :
-    ∃ b ∈ bondsIn (plaqCorners y μ ν), q = b.2 ∨ q = b.2 + unit _ b.1 := by
-  simp only [plaqCorners, mem_insert, mem_singleton] at hq
-  rcases hq with rfl | rfl | rfl | rfl
-  · exact ⟨(μ, q), mem_bondsIn.2 (by simp [plaqCorners]), .inl rfl⟩
-  · exact ⟨(μ, y), mem_bondsIn.2 (by simp [plaqCorners]), .inr rfl⟩
-  · exact ⟨(ν, y), mem_bondsIn.2 (by simp [plaqCorners]), .inr rfl⟩
-  · exact ⟨(ν, y + unit _ μ), mem_bondsIn.2 (by simp [plaqCorners]), .inr rfl⟩
-
 omit [CompactSpace G.carrier] [NeZero N] in
 /-- **A plaquette of the layer `j` of `𝒮^X_m` with a corner in `D_j` has no corner in `Ω_{j+1}`**,
 `j = h + m`: its corners lie in `Ω_{j+1}(X)`. -/
@@ -263,7 +248,8 @@ theorem notMem_Ω_of_mem_layerPlaquettes
   refine hno x hx ?_
   simp only [stageLocalSeq, DomainSeq.localisedSeq_Ω, stageSeq_Ω, minimalΩ_of_le hm]
   rw [stageΩ_of_gt (Nat.lt_succ_self _)]
-  refine mem_inter.2 ⟨hxΩ, hX.mem_minimalDomain_of_dinf_le hL 𝔫 (Nat.le_add_right _ _) hm hwD ?_⟩
+  refine mem_inter.2 ⟨hxΩ, hX.mem_minimalDomain_succ_of_dinf_stageDomain_le hL 𝔫
+    (Nat.le_add_right _ _) hm hwD ?_⟩
   exact (Scales.dinf_le_two_mul_of_mem_plaqCells hlt.ne (C.plaqCornerSites_subset_plaqCells _ p hx)
     (C.plaqCornerSites_subset_plaqCells _ p hw)).trans
       (Nat.mul_le_mul_left 2 (Nat.pow_le_pow_right C.L_pos (Nat.le_succ _)))

@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.LabelDataOrdersBlocks
 public import CoreLean.WilsonLoop.Core.LabelDataReal
 public import CoreLean.WilsonLoop.Core.LabelDataStep
 
@@ -10,13 +11,12 @@ The induction downwards in the stage `m` in the proof of `lem:label-data-real` o
 (`Continuum Limit Drafts/BALABAN_CORE.tex`), for arbitrary data of the last stage `m = N` with (i)
 and (ii).  The bound of (ii) grows by `10 C_c A δ_j` in the step from `m + 1` to `m`, `j = h + m`,
 so that it stays below a multiple of the size of the fields at every stage.  The plaquettes near
-`D_j` which the step of (i) reads have their corners in `𝖷_⋆`, and `(a₀/a_{j(p)})² ≤ (a₀/a_j)²`.  So
+`D_j` which the step of (i) reads have their corners in `𝖷_⋆`
+(`Label.IsSmallOld.mem_oldFarSites_of_dinf_le`), and `(a₀/a_{j(p)})² ≤ (a₀/a_j)²`.  So
 the constant of (i) is the same at every stage.
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.Label.IsSmallOld.mem_oldFarSites_of_dinf_le`: the points of `X` near `D_j`
-  lie in `𝖷_⋆`.
 * `CoreLean.WilsonLoop.Label.IsSmallOld.exists_realLabelData_of_lastStage`: the induction.
 * `CoreLean.WilsonLoop.Label.IsSmallOld.exists_abs_plaqDev_realLabelConfig_sub_le`: the plaquettes
   of the configuration of a stage against those of the last stage, anywhere in `X`.
@@ -41,41 +41,6 @@ variable {N : ℕ} {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {C : C
   {ℓ : Label C n} {r : ℝ}
 
 /-! ### The layers of the plaquettes near `D_j` -/
-
-omit [CompactSpace G.carrier] [NeZero N] in
-/-- **The points of `X` within `2 a_j` of `D_j` lie in `𝖷_⋆`**, `h ≤ j < n` (Core, the proof of
-`lem:label-data-real`(i)): `D_j` lies outside `Z''_{j+1}`, which contains `W_h^{∼3}`, and for
-`j > h` the set `W_h^{∼2} ⊆ Z''_j` is far from it in units of `a_j` (`distGE_reducedΩ`). -/
-theorem mem_oldFarSites_of_dinf_le {P : OperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
-    (hX : ℓ.IsSmallOld P X) (hL : 28 ≤ C.L) {j : ℕ} (hhj : P.oldOrder n ≤ j) (hjn : j < n)
-    {x w : Site C.size} (hx : x ∈ (C.pi n ℓ.ord_le).unionSites X)
-    (hw : w ∈ ℓ.stageDomain P X j) (hxw : dinf x w ≤ 2 * C.L ^ j) : x ∈ ℓ.oldFarSites P X := by
-  refine mem_filter.2 ⟨hx, fun y hy ↦ ?_⟩
-  obtain ⟨hwX, hwΩ⟩ := mem_inter.1 hw
-  have hwΩ := (mem_sdiff.1 hwΩ).1
-  have hw' := (mem_reducedΩ_iff_of_mem_unionSites (Nat.lt_succ_of_le hhj) hwX).1 hwΩ
-  have hn := hX.oldOrder_lt
-  have h₁ := distGE_oldNbhd (ℓ := ℓ) (X := X) hn 2 1 y hy w (mem_compl.2 fun h ↦
-    hw' (hX.reducedRegion_mono (Nat.le_succ _) (Nat.succ_le_succ hhj)
-      (hX.reducedRegion_oldOrder_add_one ▸ h)))
-  have h₂ := dinf_triangle y x w
-  rw [dinf_comm y x] at h₂
-  have h₃ := pow_pos C.L_pos j
-  rcases hhj.eq_or_lt with rfl | hj
-  · have h₄ := C.two_mul_pow_le_M_mul_R_mul_pow (P.oldOrder n + 1) (P.oldOrder n + 1)
-    have h₅ : 28 * C.L ^ P.oldOrder n ≤ C.L ^ (P.oldOrder n + 1) := by
-      rw [pow_succ']
-      exact Nat.mul_le_mul_right _ hL
-    omega
-  · have hyj : y ∈ ℓ.reducedRegion P X j :=
-      hX.reducedRegion_mono (Nat.le_succ _) (Nat.succ_le_of_lt hj)
-        (hX.reducedRegion_oldOrder_add_one ▸ oldNbhd_mono (by norm_num) hy)
-    have h₄ := hX.distGE_reducedΩ hL (by omega) (hjn.trans_le ℓ.ord_le) y (mem_compl.2 fun h ↦
-      (mem_reducedΩ_iff_of_mem_unionSites hj (hX.reducedRegion_subset_unionSites j hyj)).1 h hyj)
-        w hwΩ
-    have h₅ : 27 * C.L ^ j ≤ 27 * C.L ^ C.eM * C.L ^ j :=
-      Nat.mul_le_mul_right _ (Nat.le_mul_of_pos_right _ (pow_pos C.L_pos _))
-    omega
 
 omit [CompactSpace G.carrier] [NeZero N] in
 /-- **The plaquettes of the layer of the scale `j` of the regions lie in the domain of the index `j`
@@ -216,7 +181,8 @@ theorem exists_realLabelData_of_lastStage (hr : G.IsLogRadius r) (hG : G.LieInpu
           (Nat.le_add_right _ _) hlt (by omega) hq') hT₀)
       obtain ⟨w, hw, hxw⟩ := hnear x hx
       exact hX.mem_oldFarSites_of_dinf_le hL (Nat.le_add_right _ _) hlt
-        (mem_sdiff.1 (mem_sdiff.1 ((mem_plaquettesIn.1 hq').2 hx)).1).1 hw hxw
+        (mem_sdiff.1 (mem_sdiff.1 ((mem_plaquettesIn.1 hq').2 hx)).1).1 hw
+        (hxw.trans (Nat.mul_le_mul_left 2 (Nat.pow_le_pow_right C.L_pos (Nat.le_succ _))))
     refine ⟨h₁, fun p hp ↦ ?_⟩
     -- (ii)
     have hstep₂ := abs_plaqDev_realStageStep_sub_le hK hS ha haK hα hV h₁ hAδ

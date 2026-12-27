@@ -51,16 +51,17 @@ namespace Label
 
 variable {C : CubeSystem} {n : ℕ} {ℓ : Label C n}
 
-/-! ### The cubes of the annulus `W_j^{∼9} \ W_j^{∼6}` -/
+/-! ### The cubes of the annuli of `W_j` -/
 
-/-- **For a cube `□` of `𝗌_{j+1}` in `W_j^{∼9} \ W_j^{∼6}` the set `□^{∼l}`, `L + l ≤ L²`, lies in
-`W_j^{∼10} \ W_j^{∼5}`** (Core, the proof of `prop:preparatory-tests`(v)): it lies in the cubes of
-`𝗋_{j+1}` which touch that of the centre of `□`. -/
-theorem cubeSupport_subset_oldNbhd_sdiff {X : Finset (C.pi n ℓ.ord_le).Idx} {j : ℕ} (hj : j < n)
+/-- **For a cube `□` of `𝗌_{j+1}` in `W_j^{∼k} \ W_j^{∼(i+1)}` the set `□^{∼l}`, `L + l ≤ L²`, lies
+in `W_j^{∼(k+1)} \ W_j^{∼i}`** (Core, the proofs of `lem:box-tests` and of
+`prop:preparatory-tests`(v)): it lies in the cubes of `𝗋_{j+1}` which touch that of the centre
+of `□`. -/
+theorem cubeSupport_subset_oldNbhd_sdiff {X : Finset (C.pi n ℓ.ord_le).Idx} {j k i : ℕ} (hj : j < n)
     {c : (C.s (j + 1) (hj.trans_le ℓ.ord_le)).Idx}
-    (hc : c ∈ (C.s (j + 1) (hj.trans_le ℓ.ord_le)).inner (ℓ.oldNbhd X j 9 \ ℓ.oldNbhd X j 6))
-    {l : ℕ} (hl : C.L + l ≤ C.L ^ 2) :
-    cubeSupport C (j + 1) (hj.trans_le ℓ.ord_le) c l ⊆ ℓ.oldNbhd X j 10 \ ℓ.oldNbhd X j 5 := by
+    (hc : c ∈ (C.s (j + 1) (hj.trans_le ℓ.ord_le)).inner
+      (ℓ.oldNbhd X j k \ ℓ.oldNbhd X j (i + 1))) {l : ℕ} (hl : C.L + l ≤ C.L ^ 2) :
+    cubeSupport C (j + 1) (hj.trans_le ℓ.ord_le) c l ⊆ ℓ.oldNbhd X j (k + 1) \ ℓ.oldNbhd X j i := by
   obtain ⟨h₁, h₂⟩ := mem_sdiff.1 (CubeGrid.mem_inner.1 hc (CubeGrid.centre_mem_sites c))
   rw [oldNbhd_of_lt hj, CubeGrid.mem_unionSites] at h₁ h₂
   rw [oldNbhd_of_lt hj, oldNbhd_of_lt hj]

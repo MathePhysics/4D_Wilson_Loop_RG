@@ -18,17 +18,13 @@ there.  So the cubes of `W_j^{∼8}` are one component of the complement of `Ω_
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.Cubes.mem_enlargeIter_iff_of_notMem_layer`: two sets of cubes with the same
-  part in a set have the same enlargements there, if the enlargement of the larger one misses the
-  layer of cubes around it.
-* `CoreLean.WilsonLoop.Cubes.IsBox.mem_touchComponents`: a box which is separated from the rest of
-  a union of cubes is one of its components.
 * `CoreLean.WilsonLoop.Label.ExtendsIn.largeCubes_inter_refine`: a label and an earlier label which
   it extends in `X` have the same cubes of `Z_i` there.
 * `CoreLean.WilsonLoop.Label.IsSmallOld.sites_subset_inter_Ω`: the layer `W_j^{∼9} \ W_j^{∼8}` lies
   in `X ∩ Ω_{j+1}`.
 * `CoreLean.WilsonLoop.Label.IsSmallOld.mem_oldCubes_of_mem_meet`: a cube of `W_j^{∼8}` which meets
   a cube of `Z_j` is one of `W_j`.
+* `CoreLean.WilsonLoop.Label.IsSmallOld.mem_oldNbhd_seven_iff`: `W_j^{∼7} = X \ Ω_{j+1}^∼`.
 * `CoreLean.WilsonLoop.Label.IsSmallOld.mem_enlargeIter_Zp_iff`: `Z'^{∼k}_j ∩ W_j^{∼8} = W_j^{∼k}`
   for `k ≤ 8`; hence `D₁_inter`, `D₂_inter`, `D₃_inter`: in `W_j^{∼8}` the cubes outside `D₁`, `D₂`,
   `D₃` are those of `W_j^{∼4}`, `W_j^{∼5}`, `W_j^{∼6}`.
@@ -56,43 +52,6 @@ there.  So the cubes of `W_j^{∼8}` are one component of the complement of `Ω_
 open Finset
 
 namespace CoreLean.WilsonLoop
-
-/-! ### Two lemmas on cubes -/
-
-namespace Cubes
-
-variable {m : ℕ} [NeZero m]
-
-/-- **The enlargements of two sets of cubes with the same part in a set `A`** agree in `A`, if the
-enlargement of the larger one misses the layer of cubes around `A`: a chain of cubes from outside
-`A` into it passes this layer. -/
-theorem mem_enlargeIter_iff_of_notMem_layer {W Z A : Finset (Fin 4 → ZMod m)} {k : ℕ} (hW : W ⊆ Z)
-    (hZ : ∀ q ∈ Z, q ∈ A → q ∈ W) (hA : ∀ c ∈ enlarge A, c ∉ A → c ∉ enlargeIter k Z)
-    {c : Fin 4 → ZMod m} (hc : c ∈ A) : c ∈ enlargeIter k Z ↔ c ∈ enlargeIter k W := by
-  refine ⟨fun h ↦ ?_, fun h ↦ enlargeIter_mono hW k h⟩
-  obtain ⟨q, hq, hqc⟩ := mem_enlargeIter.1 h
-  by_cases hqA : q ∈ A
-  · exact mem_enlargeIter.2 ⟨q, hZ q hq hqA, hqc⟩
-  · obtain ⟨d, hd, hdA, hdq⟩ := hqc.symm.exists_mem_enlarge_notMem hc hqA
-    exact absurd (mem_enlargeIter.2 ⟨q, hq, hdq.symm⟩) (hA d hd hdA)
-
-/-- **A nonempty box which is separated from the rest of a union of cubes is a component** of the
-union, for the chains of touching cubes. -/
-theorem IsBox.mem_touchComponents {X U : Finset (Fin 4 → ZMod m)} (hX : IsBox X)
-    (hne : X.Nonempty) (h : IsTouchClosed X U) : X ∈ touchComponents U := by
-  obtain ⟨c, hc⟩ := hne
-  obtain ⟨Y, hY, hcY⟩ := exists_mem_touchComponents (h.subset hc)
-  suffices X = Y from this ▸ hY
-  refine Subset.antisymm ?_ ?_
-  · obtain ⟨a, l, rfl⟩ := hX
-    exact (isTouchClosed_of_mem_touchComponents hY).box_subset h.subset hcY hc
-  · have hpart := SimpleGraph.part_componentsIn_inter (Γ := touchGraph m) (s := U) (t := X)
-      (a := c) ((isTouchClosed_iff_separated.1 h).2.mono le_rfl
-        (coe_subset.2 inter_subset_right) Subset.rfl) (mem_inter.2 ⟨h.subset hc, hc⟩)
-    rw [← ((touchGraph m).componentsIn U).part_eq_of_mem hY hcY, ← hpart]
-    exact (Finpartition.part_subset _ _).trans inter_subset_right
-
-end Cubes
 
 open Cubes CubeGrid
 
@@ -281,6 +240,30 @@ theorem exists_near_mem_layer {j : ℕ} (hhj : P.oldOrder n ≤ j) (hj : j < n) 
       (t := 10) (by omega) (inShortBox_of_inShortBox_unionSites hS)
       (enlargeIter_mono_left (by norm_num) _ hc) hc'
   exact ⟨q, hq₁₀, hsd ▸ hq, hcq⟩
+
+/-- **`W_j^{∼7} = X \ Ω_{j+1}^∼`** (Core, `eq:old-component`), `h ≤ j < n`: a point of `W_j^{∼7}` is
+not in a cube which touches one of `Ω_{j+1}`, as `Ω_{j+1}` does not meet `W_j^{∼8}`; and every cube
+of `W_j^{∼8} \ W_j^{∼7}` touches one of `W_j^{∼9} \ W_j^{∼8} ⊆ Ω_{j+1}`. -/
+theorem mem_oldNbhd_seven_iff {j : ℕ} (hj : P.oldOrder n ≤ j) (hjn : j < n) {x : Site C.size}
+    (hx : x ∈ (C.pi n ℓ.ord_le).unionSites X) : x ∈ ℓ.oldNbhd X j 7 ↔
+      x ∉ (C.r (j + 1) (hjn.trans_le ℓ.ord_le)).enlargeSites 1 (ℓ.Ω (j + 1)) := by
+  rw [enlargeSites, mem_unionSites]
+  refine ⟨fun h₇ h ↦ ?_, fun h ↦ ?_⟩
+  · obtain ⟨q, hq, hq'⟩ := mem_enlargeIter.1 h
+    obtain ⟨y, hy, rfl⟩ := mem_meeting_iff_exists_cubeOf_eq.1 hq
+    have h₈ : y ∈ ℓ.oldNbhd X j 8 := by
+      rw [mem_oldNbhd_iff hjn] at h₇ ⊢
+      rw [enlargeIter_succ]
+      exact mem_enlarge.2 ⟨_, h₇, hq'.symm⟩
+    exact (mem_sdiff.1 (hX.sdiff_Ω j hj hjn ▸ h₈)).2 hy
+  · have h₈ : x ∈ ℓ.oldNbhd X j 8 := hX.sdiff_Ω j hj hjn ▸ mem_sdiff.2
+      ⟨hx, fun h' ↦ h (mem_unionSites.1 (subset_enlargeSites _ _ _ h'))⟩
+    by_contra h₇
+    rw [mem_oldNbhd_iff hjn] at h₈ h₇
+    obtain ⟨q, hq, hq', hxq⟩ := hX.exists_near_mem_layer hj hjn (s := 7) (d := 1) rfl h₈ h₇
+    exact h (mem_enlargeIter.2 ⟨q, mem_meeting_iff_exists_cubeOf_eq.2 ⟨_,
+      (mem_inter.1 (hX.sites_subset_inter_Ω hj hjn hq hq' (centre_mem_sites q))).2,
+        cubeOf_centre q⟩, hxq.symm⟩)
 
 /-- **No test of the step `j + 1` has failed in `X`** (Core, `lem:preparatory-geometry`(ii),
 `lem:step-weight-components`): the only pair `(𝖯_k, 𝖰_k)` of the component `W_j^{∼8}` is `(∅, ∅)`.

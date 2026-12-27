@@ -4,7 +4,10 @@ public import CoreLean.WilsonLoop.Core.BoxBackgroundExtension
 public import CoreLean.WilsonLoop.Core.ChainOldData
 public import CoreLean.WilsonLoop.Core.LabelDataStep
 public import CoreLean.WilsonLoop.Core.LinkAverages
+public import CoreLean.WilsonLoop.Core.OldRegionDistance
+public import CoreLean.WilsonLoop.Core.PlaquetteCorners
 public import CoreLean.WilsonLoop.Core.PreparatoryTests
+public import CoreLean.WilsonLoop.Core.StepRegionsTreated
 
 /-!
 # The regularity of the data at the steps in a treated component
@@ -77,25 +80,6 @@ noncomputable section
 
 namespace CoreLean.WilsonLoop
 
-/-- **The blocks of a plaquette of `T^{(l+1)}` with a point in `Ω_{l+1}` lie in `Ω_l`** (Core,
-`lem:layer-bonds`(i)), for a sequence with `2L ≤ RM`: they are within `2La_l` of that point, less
-than the distance `RMa_l` of `Ω_{l+1}` from the complement of `Ω_l` (`eq:separation`).  The blocks
-of a bond are in `DomainSeq.bondCells_subset_Ω_of_mem_bondsMeeting`. -/
-theorem DomainSeq.plaqCells_subset_Ω_of_mem_Ω_succ {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ}
-    (D : DomainSeq S e he R) (hRM : 2 * S.L ≤ R * S.L ^ e) {l : ℕ} (hl : l + 1 ≤ S.k)
-    {p : Site (S.cellNum (l + 1)) × Fin 4 × Fin 4} (hp : p.2.1 ≠ p.2.2) {z : Site S.size}
-    (hz : z ∈ S.plaqCells hl p) (hzΩ : z ∈ D.Ω (l + 1)) : S.plaqCells hl p ⊆ D.Ω l := by
-  intro x hx
-  rcases Nat.eq_zero_or_pos l with rfl | hl0
-  · rw [D.Ω_zero]; exact mem_univ x
-  by_contra hxΩ
-  have hsep := D.sep l hl0 hl x (mem_compl.2 hxΩ) z hzΩ
-  have hdist := Scales.dinf_le_two_mul_of_mem_plaqCells hp hx hz
-  have hle : 2 * S.L ^ (l + 1) ≤ R * S.L ^ e * S.L ^ l :=
-    calc 2 * S.L ^ (l + 1) = 2 * S.L * S.L ^ l := by ring
-      _ ≤ R * S.L ^ e * S.L ^ l := Nat.mul_le_mul_right _ hRM
-  omega
-
 /-- **The data of the layers `i ≤ j` are regular on `W` with the constant `ε₁`** (Core,
 `def:step-operation`, the function `𝟏_reg` of the step `j + 1`): the plaquettes of the data of these
 layers with their corners in `W` are at most `ε₁`.  For a sequence with `Ω_{j+1} = ∅` this is
@@ -118,34 +102,8 @@ section Geometry
 
 variable {P : OperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
 
-/-- **The points within `a_{j+1}` of `W_j^{∼k}` lie in `W_j^{∼(k+1)}`**: a layer of cubes of
-`𝗋_{j+1}` is between `W_j^{∼k}` and the complement of `W_j^{∼(k+1)}`. -/
-theorem _root_.CoreLean.WilsonLoop.Label.mem_oldNbhd_succ_of_dinf_le {j k : ℕ} (hj : j < n)
-    {x y : Site C.size} (hx : x ∈ ℓ.oldNbhd X j k) (hxy : dinf x y ≤ C.L ^ (j + 1)) :
-    y ∈ ℓ.oldNbhd X j (k + 1) := by
-  by_contra hy
-  have h := distGE_oldNbhd hj k 1 x hx y (mem_compl.2 hy)
-  have h₁ := C.two_mul_pow_le_M_mul_R_mul_pow (j + 1) (j + 1)
-  have h₂ := pow_pos C.L_pos (j + 1)
-  omega
-
 variable (hX : ℓ.IsSmallOld P X)
 include hX
-
-/-- **`Ω_{j+1}^∼` does not meet `W_j^{∼7}`** (Core, `eq:old-component`), `h ≤ j < n`: `Ω_{j+1}`
-does not meet `W_j^{∼8}`. -/
-theorem notMem_enlargeSites_Ω_succ {j : ℕ} (hj : P.oldOrder n ≤ j) (hjn : j < n) {x : Site C.size}
-    (hx : x ∈ ℓ.oldNbhd X j 7) :
-    x ∉ (C.r (j + 1) (hjn.trans_le ℓ.ord_le)).enlargeSites 1 (ℓ.Ω (j + 1)) := by
-  intro h
-  rw [enlargeSites, mem_unionSites] at h
-  obtain ⟨q, hq, hq'⟩ := mem_enlargeIter.1 h
-  obtain ⟨y, hy, rfl⟩ := mem_meeting_iff_exists_cubeOf_eq.1 hq
-  have h₈ : y ∈ ℓ.oldNbhd X j 8 := by
-    rw [oldNbhd_of_lt hjn, mem_unionSites] at hx ⊢
-    rw [enlargeIter_succ]
-    exact mem_enlarge.2 ⟨_, hx, hq'.symm⟩
-  exact (mem_sdiff.1 (hX.sdiff_Ω j hj hjn ▸ h₈)).2 hy
 
 /-- **The cube of `𝗌_j` of a point of `X ∩ Ω_j ∩ W_j^{∼3}` lies in `X ∩ (Ω_j^{∼4} \ Ω_{j+1}^∼)`**
 (Core, `lem:preparatory-geometry`(iii), (iv)), `h ≤ j < n`: it is one of the cubes of
@@ -158,9 +116,10 @@ theorem cubeOf_mem_inner_of_mem_oldNbhd_three {j : ℕ} (hj : P.oldOrder n ≤ j
         (C.r (j + 1) (hjn.trans_le ℓ.ord_le)).enlargeSites 1 (ℓ.Ω (j + 1)))) := by
   have hk := hjn.trans_le ℓ.ord_le
   have h₃ := (isUnion_oldNbhd hjn 3).of_dvd (C.s_side_dvd_r_of_le j.le_succ hk) z hz₃
-  refine mem_inner.2 fun w hw ↦ mem_inter.2
-    ⟨hX.isUnion_r.of_dvd (C.s_side_dvd_r_of_le hjn.le ℓ.ord_le) z hzX hw,
-      mem_sdiff.2 ⟨?_, hX.notMem_enlargeSites_Ω_succ hj hjn (oldNbhd_mono (by norm_num) (h₃ hw))⟩⟩
+  refine mem_inner.2 fun w hw ↦ ?_
+  have hwX := hX.isUnion_r.of_dvd (C.s_side_dvd_r_of_le hjn.le ℓ.ord_le) z hzX hw
+  refine mem_inter.2 ⟨hwX, mem_sdiff.2 ⟨?_,
+    (hX.mem_oldNbhd_seven_iff hj hjn hwX).1 (oldNbhd_mono (by norm_num) (h₃ hw))⟩⟩
   exact (isUnion_unionSites _).of_dvd (C.s_side_dvd_r hk.le) z (subset_enlargeSites _ _ _ hz) hw
 
 /-- **The corners of a plaquette which is no condition on `F`** (Core, the proof of
@@ -180,14 +139,15 @@ theorem plaqCornerSites_subset_reducedΩ {i : ℕ} (hi : P.oldOrder n ≤ i) (hi
   rcases hi.eq_or_lt with rfl | hi
   · rw [reducedΩ_of_le_oldOrder le_rfl] at hxΩ
     have hx₀ := hX.sdiff_Ω_oldOrder_subset (mem_sdiff.2 ⟨hpX hx, hxΩ⟩)
-    exact hpF fun y hy ↦ mem_oldNbhd_succ_of_dinf_le hX.oldOrder_lt hx₀
+    exact hpF fun y hy ↦ mem_oldNbhd_succ_of_dinf_le_two_mul hX.oldOrder_lt hx₀
       ((DomainSeq.dinf_le_of_mem_plaqCornerSites hlt.ne hx hy).trans
-        (Nat.pow_le_pow_right C.L_pos (Nat.le_succ _)))
+        ((Nat.pow_le_pow_right C.L_pos (Nat.le_succ _)).trans (Nat.le_mul_of_pos_left _ two_pos)))
   · obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_lt hi
     rw [mem_reducedΩ_iff_of_mem_unionSites hi (hpX hx), not_not] at hxΩ
-    have h := mem_oldNbhd_succ_of_dinf_le (by omega)
+    have h := mem_oldNbhd_succ_of_dinf_le_two_mul (by omega)
       (hX.reducedRegion_succ_subset_oldNbhd (Nat.le_add_right _ j) hin hxΩ)
-      (DomainSeq.dinf_le_of_mem_plaqCornerSites hlt.ne hx hz)
+      ((DomainSeq.dinf_le_of_mem_plaqCornerSites hlt.ne hx hz).trans
+        (Nat.le_mul_of_pos_left _ two_pos))
     exact (mem_sdiff.1 (hX.sdiff_Ω _ (Nat.le_add_right _ j) hin ▸
       oldNbhd_mono (by norm_num) h)).2 hzΩ
 

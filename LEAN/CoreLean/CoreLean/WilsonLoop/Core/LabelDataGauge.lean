@@ -230,9 +230,8 @@ theorem exists_gauge_labelData_newBackground (hP : 2 * P.aStar ≤ c)
       (ℓ.treatedBox P.toOperationParams X),
       ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr (V.gauge v) P.depth n b.1 b.2 =
         ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr V P.depth n b.1 b.2 := fun b hb ↦ by
-    have hb' := not_or.1 (mt Scales.mem_bondsMeeting.2 (mem_sdiff.1 hb).2)
-    rw [stageData_gauge, Data.gauge_apply_of_le _ _ ℓ.ord_le]
-    exact (congrArg₂ (fun g g' ↦ g * _ * g'⁻¹) (hvΛ _ hb'.1) (hvΛ _ hb'.2)).trans (by simp)
+    rw [stageData_gauge,
+      Data.gauge_apply_of_notMem_bondsMeeting hvΛ _ (Scales.mem_outerBonds.1 hb).2]
   refine ⟨v, hv, hvΛ, hvW, hΘv, fun Vn hVn ↦ ?_⟩
   have hT : ∀ i (hi : i ≤ C.k), ∀ b ∈ ℓ.boxTree P.toOperationParams X R i hi,
       ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr (V.gauge v) P.depth i b.1 b.2 =

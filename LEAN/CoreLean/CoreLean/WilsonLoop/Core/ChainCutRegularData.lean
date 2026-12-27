@@ -4,6 +4,7 @@ public import CoreLean.WilsonLoop.Core.BoxFactorCovariance
 public import CoreLean.WilsonLoop.Core.CentralBondPlaquettes
 public import CoreLean.WilsonLoop.Core.ChainBoxFields
 public import CoreLean.WilsonLoop.Core.ChainBoxRegularData
+public import CoreLean.WilsonLoop.Core.OldRegionDistance
 public import CoreLean.WilsonLoop.Core.OperationLocality
 
 /-!
@@ -99,14 +100,9 @@ theorem two_mul_pow_lt_dinf_of_notMem_reducedRegion {P : OperationParams}
 theorem mem_oldNbhd_two_of_dinf_le {P : OperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
     (hX : ℓ.IsSmallOld P X) {x y : Site C.size} (hx : x ∈ ℓ.oldNbhd X (P.oldOrder n) 1)
     (hyx : Blocks.dinf y x ≤ 2 * C.L ^ P.oldOrder n) :
-    y ∈ ℓ.oldNbhd X (P.oldOrder n) 2 := by
-  by_contra hy
-  have h := distGE_oldNbhd (ℓ := ℓ) (X := X) hX.oldOrder_lt 1 1 x hx y (mem_compl.2 hy)
-  have h₁ := C.two_mul_pow_le_M_mul_R_mul_pow (P.oldOrder n + 1) (P.oldOrder n + 1)
-  have h₂ : C.L ^ P.oldOrder n < C.L ^ (P.oldOrder n + 1) :=
-    Nat.pow_lt_pow_right C.one_lt_L (Nat.lt_add_one _)
-  rw [Blocks.dinf_comm] at h
-  omega
+    y ∈ ℓ.oldNbhd X (P.oldOrder n) 2 :=
+  mem_oldNbhd_succ_of_dinf_le_two_mul hX.oldOrder_lt hx ((Blocks.dinf_comm x y).trans_le
+    (hyx.trans (Nat.mul_le_mul_left 2 (Nat.pow_le_pow_right C.L_pos (Nat.le_succ _)))))
 
 variable {P : ROperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
 

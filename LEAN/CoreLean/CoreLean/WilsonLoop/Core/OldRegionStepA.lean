@@ -261,7 +261,7 @@ theorem HasSupportMovedMinimiser.exists_norm_plaquetteActionOn_oldNbhd_sub_le
       siteNbhd (ℓ.oldNbhd X (P.oldOrder n) k) m ⊆ ℓ.oldNbhd X (P.oldOrder n) (k + 1) := by
     intro x hx
     obtain ⟨y, hy, hxy⟩ := mem_siteNbhd.1 hx
-    refine hX.mem_oldNbhd_succ_of_dinf_le hy ?_
+    refine Label.mem_oldNbhd_succ_of_dinf_le hX.oldOrder_lt hy ?_
     rw [dinf_comm]
     omega
   have hT (c) (hc : c ∉ hX.oldCollarBonds hL 𝔫) (hbc : b c ≠ 0) :

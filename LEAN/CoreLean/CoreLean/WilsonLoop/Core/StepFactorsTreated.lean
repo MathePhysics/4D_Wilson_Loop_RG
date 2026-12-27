@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.DeviationBlockBounds
 public import CoreLean.WilsonLoop.Core.PreparatoryTests
+public import CoreLean.WilsonLoop.Core.StageDeviation
 public import CoreLean.WilsonLoop.Core.StepFactorsRegular
 public import CoreLean.WilsonLoop.Core.StepFieldLocality
 public import CoreLean.WilsonLoop.Core.StepRegionsTreated
@@ -125,25 +126,6 @@ theorem refine_enlargeIter_sdiff {X : Finset (C.pi n ℓ.ord_le).Idx} {j : ℕ} 
   rw [oldNbhd_of_lt hj, oldNbhd_of_lt hj, ← unionSites_sdiff,
     inner_unionSites_of_dvd (C.s_side_dvd_r _)]
 
-/-- **The set `□^{∼4}` of a cube `□` of `𝗌_{j+1}` in `W_j^{∼k} \ W_j^{∼(l+1)}` lies in
-`W_j^{∼(k+1)} \ W_j^{∼l}`** (Core, the proof of `lem:box-tests`): it lies in the cubes of `𝗋_{j+1}`
-which touch that of `□`. -/
-theorem cubeSupport_subset_oldNbhd_sdiff_of_mem {X : Finset (C.pi n ℓ.ord_le).Idx} {j k l : ℕ}
-    (hj : j < n) {c : (C.s (j + 1) (hj.trans_le ℓ.ord_le)).Idx}
-    (hc : c ∈ (C.s (j + 1) (hj.trans_le ℓ.ord_le)).inner
-      (ℓ.oldNbhd X j k \ ℓ.oldNbhd X j (l + 1))) :
-    cubeSupport C (j + 1) (hj.trans_le ℓ.ord_le) c 4 ⊆ ℓ.oldNbhd X j (k + 1) \ ℓ.oldNbhd X j l := by
-  have hL : C.L + 4 ≤ C.L ^ 2 := by nlinarith [C.three_le_L]
-  obtain ⟨h₁, h₂⟩ := mem_sdiff.1 (mem_inner.1 hc (centre_mem_sites c))
-  rw [oldNbhd_of_lt hj, mem_unionSites] at h₁ h₂
-  rw [oldNbhd_of_lt hj, oldNbhd_of_lt hj]
-  refine subset_sdiff.2 ⟨?_, CubeSystem.disjoint_cubeSupport_unionSites le_rfl _ c ?_ hL⟩
-  · refine (CubeSystem.cubeSupport_subset_unionSites_enlarge_cubeOf le_rfl
-      (hj.trans_le ℓ.ord_le) c hL).trans ?_
-    rw [enlargeIter_succ]
-    exact unionSites_mono (enlarge_mono (singleton_subset_iff.2 h₁))
-  · rwa [← enlargeIter_succ]
-
 variable {P : OperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx} (hX : ℓ.IsSmallOld P X)
 include hX
 
@@ -174,8 +156,9 @@ theorem IsSmallOld.inner_oldNbhd_sdiff_subset {j : ℕ} (hj : P.oldOrder n ≤ j
     refine mem_enlargeIter.2 ⟨q, mem_meeting_iff_exists_cubeOf_eq.2 ⟨_, ?_, cubeOf_centre q⟩,
       hxq.symm⟩
     exact (mem_inter.1 (hX.sites_subset_inter_Ω hj hjn' hq hq' (centre_mem_sites q))).2
-  · exact hX.notMem_enlargeSites_Ω_succ (by omega) hjn (oldNbhd_mono (Nat.zero_le _)
-      (hX.oldNbhd_subset_oldNbhd_succ hj hjn (by norm_num) hx₁))
+  · exact (hX.mem_oldNbhd_seven_iff (by omega) hjn
+      (hX.oldNbhd_subset_unionSites hj hjn' (by norm_num) hx₁)).1 (oldNbhd_mono (Nat.zero_le _)
+        (hX.oldNbhd_subset_oldNbhd_succ hj hjn (by norm_num) hx₁))
 
 /-- **`S_{j+1} ∩ X ⊆ W_j^{∼9} \ W_j^{∼8}`** (Core, `lem:preparatory-geometry`(ii)): a cube of `X`
 in `Ω_{j+1} \ Ω_{j+1}^{∼-1}` touches a cube which is not in `Ω_{j+1}`, which lies in `X`, as the
@@ -200,23 +183,6 @@ theorem IsSmallOld.S_inter_subset_oldNbhd_sdiff {j : ℕ} (hj : P.oldOrder n ≤
   rw [oldNbhd_of_lt hjn, mem_unionSites] at h₈ ⊢
   rw [enlargeIter_succ]
   exact mem_enlarge.2 ⟨_, h₈, hxq.symm⟩
-
-/-- **`X \ Ω_{j+1}^∼ ⊆ W_j^{∼7}`** (Core, `eq:old-component`): every cube of `W_j^{∼8} \ W_j^{∼7}`
-touches one of `W_j^{∼9} \ W_j^{∼8} ⊆ Ω_{j+1}`.  The converse is
-`IsSmallOld.notMem_enlargeSites_Ω_succ`. -/
-theorem IsSmallOld.mem_oldNbhd_seven {j : ℕ} (hj : P.oldOrder n ≤ j) (hjn : j < n) {x : Site C.size}
-    (hx : x ∈ (C.pi n ℓ.ord_le).unionSites X)
-    (hx' : x ∉ (C.r (j + 1) (hjn.trans_le ℓ.ord_le)).enlargeSites 1 (ℓ.Ω (j + 1))) :
-    x ∈ ℓ.oldNbhd X j 7 := by
-  have h₈ : x ∈ ℓ.oldNbhd X j 8 := hX.sdiff_Ω j hj hjn ▸ mem_sdiff.2
-    ⟨hx, fun h ↦ hx' (subset_enlargeSites _ _ _ h)⟩
-  by_contra h₇
-  rw [mem_oldNbhd_iff hjn] at h₈ h₇
-  obtain ⟨q, hq, hq', hxq⟩ := hX.exists_near_mem_layer hj hjn (s := 7) (d := 1) rfl h₈ h₇
-  rw [enlargeSites, mem_unionSites] at hx'
-  exact hx' (mem_enlargeIter.2 ⟨q, mem_meeting_iff_exists_cubeOf_eq.2 ⟨_,
-    (mem_inter.1 (hX.sites_subset_inter_Ω hj hjn hq hq' (centre_mem_sites q))).2, cubeOf_centre q⟩,
-      hxq.symm⟩)
 
 end Geometry
 
@@ -340,8 +306,9 @@ theorem test_newField_eq
       𝔫.cubeTest.test _ (hm.trans_le ℓ.ord_le) c
         (ℓ.stageNext P.toOperationParams X 𝔫.cubeTest.hr _ hm U (P.oldOrder n + m + 1)) := by
   refine 𝔫.cubeTest.test_congr fun b hb ↦ hf.newField_eq b ?_
-  have hsub := (cubeSupport_subset_oldNbhd_sdiff_of_mem hm (l := 3) hc).trans (sdiff_subset_sdiff
-    (hX.oldNbhd_subset_unionSites (Nat.le_add_right _ m) hm (by norm_num)) Subset.rfl)
+  have hsub := (cubeSupport_subset_oldNbhd_sdiff hm hc (l := 4) (by nlinarith [C.three_le_L])).trans
+    (sdiff_subset_sdiff (hX.oldNbhd_subset_unionSites (Nat.le_add_right _ m) hm (by norm_num))
+      Subset.rfl)
   obtain ⟨h₁, h₂⟩ := mem_bondsIn.1 hb
   exact Scales.mem_bondsWithin.2 ⟨hsub (mem_pointsIn.1 h₁), hsub (mem_pointsIn.1 h₂)⟩
 
@@ -452,7 +419,7 @@ theorem EarlierTestsPass.regionTest_eq
         𝔫.cubeTest.test _ (hm.trans_le ℓ.ord_le).le c (U (P.oldOrder n + m)) := by
     refine fun c hc ↦ 𝔫.cubeTest.test_congr fun b hb ↦ hX.field_eq_of_mem_bondsWithin hf ?_
     obtain ⟨h₁, h₂⟩ := mem_inter.1 (hT (mem_inner.1 hc (centre_mem_sites c)))
-    have h₇ := hX.mem_oldNbhd_seven hj hm h₁ (mem_sdiff.1 h₂).2
+    have h₇ := (hX.mem_oldNbhd_seven_iff hj hm h₁).2 (mem_sdiff.1 h₂).2
     have hsub : cubeSupport C _ (hm.trans_le ℓ.ord_le).le c 4 ⊆
         ℓ.oldNbhd X (P.oldOrder n + m) 8 ∩
           (C.r _ (hm.trans_le ℓ.ord_le).le).enlargeSites 1 (ℓ.Ω (P.oldOrder n + m)) := by
