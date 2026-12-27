@@ -817,6 +817,7 @@ public import CoreLean.WilsonLoop.Core.FluctuationConstants
 public import CoreLean.WilsonLoop.Core.FluctuationCoordinateGauge
 public import CoreLean.WilsonLoop.Core.FluctuationCoordinates
 public import CoreLean.WilsonLoop.Core.FluctuationCoordinatesAnalytic
+public import CoreLean.WilsonLoop.Core.FluctuationCoordinatesComplex
 public import CoreLean.WilsonLoop.Core.FluctuationDomain
 public import CoreLean.WilsonLoop.Core.FluctuationFactor
 public import CoreLean.WilsonLoop.Core.FluctuationFamilyChain
@@ -2056,6 +2057,7 @@ public import CoreLean.WilsonLoop.Core.StepMoment
 public import CoreLean.WilsonLoop.Core.StepMomentContinuity
 public import CoreLean.WilsonLoop.Core.StepMomentDilation
 public import CoreLean.WilsonLoop.Core.StepMomentRate
+public import CoreLean.WilsonLoop.Core.StepMoveComplex
 public import CoreLean.WilsonLoop.Core.StepMoveField
 public import CoreLean.WilsonLoop.Core.StepMoveFieldLocality
 public import CoreLean.WilsonLoop.Core.StepMoveFieldNumbers
