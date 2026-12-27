@@ -1,7 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.ComplexAxialMinimiser
-public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Star.UnitaryRange
+public import CoreLean.WilsonLoop.ForMathlib.Algebra.Star.UnitaryRange
 public import CoreLean.WilsonLoop.GaugeGroup.UnitaryComplexified
 
 /-!

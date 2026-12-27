@@ -2,7 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.ComplexAverage
 public import CoreLean.WilsonLoop.Core.MeanTransportNearOne
-public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Star.UnitaryRange
+public import CoreLean.WilsonLoop.ForMathlib.Algebra.Star.UnitaryRange
 public import CoreLean.WilsonLoop.GaugeGroup.UnitaryComplexified
 
 /-!

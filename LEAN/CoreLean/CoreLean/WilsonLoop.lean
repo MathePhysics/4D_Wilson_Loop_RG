@@ -2586,6 +2586,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.Sub.AbsDiff
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.Periodic
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.Ring.CornerInverse
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.Ring.Parity
+public import CoreLean.WilsonLoop.ForMathlib.Algebra.Star.UnitaryRange
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.AverageCovariance
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.Constructions
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.Determinant
@@ -3177,7 +3178,6 @@ public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.QuadraticFo
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Order.Field
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Order.Mul
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Star.Unitary
-public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Star.UnitaryRange
 public import CoreLean.WilsonLoop.ForMathlib.Topology.ClosedGraph
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Constructions
 public import CoreLean.WilsonLoop.ForMathlib.Topology.FiberArgmin
