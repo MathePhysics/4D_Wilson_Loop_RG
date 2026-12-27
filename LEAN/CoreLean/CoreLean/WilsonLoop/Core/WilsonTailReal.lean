@@ -1,8 +1,8 @@
 module
 
 public import CoreLean.WilsonLoop.Core.AdmissibleStepNumbers
-public import CoreLean.WilsonLoop.Core.ChainFieldParameters
 public import CoreLean.WilsonLoop.Core.WilsonPartReal
+public import CoreLean.WilsonLoop.Core.WilsonTailAgree
 public import CoreLean.WilsonLoop.Core.WilsonTailInner
 public import CoreLean.WilsonLoop.Core.WilsonTailOuter
 
@@ -82,17 +82,26 @@ variable {𝔟 : BoundaryParams C G} {F : GField G C.size} {V₁ V₀ : Data G C
   {V : GField G (C.cellNum n)} (h : ℓ.WilsonTailDataAgree P X 𝔟 F V₁ V₀ V)
 include h
 
+/-- **The agreements of data with values in the group are those of their embedding** in the
+matrices (Core, `lem:wilson-tail`): the straight data in the order `n` are the same
+(`toComplex_cubeData_apply`). -/
+theorem toPairAgree : ℓ.WilsonTailPairAgree P X 𝔟 (Data.averages 𝔟.hr F).toComplex V₁.toComplex
+    V₀.toComplex V.toConfig where
+  chain i hi c hc hY :=
+    (congrArg Subtype.val (h.chain i hi c hc hY)).trans (apply_ite Subtype.val _ _ _)
+  label i hi c hc hw ho :=
+    (congrArg Subtype.val (h.label i hi c hc hw ho)).trans (congrFun₂ (toComplex_cubeData_apply 𝔟.hr
+      C ℓ.ord_le (Data.averages 𝔟.hr F n) (DomainSeq.le_of_mem_layerBonds
+        (DomainSeq.localisedSeq_Ω_of_lt n.lt_succ_self) hc)) c.1 c.2)
+  outer c hc := congrArg Subtype.val (h.outer c hc)
+
 /-- **The top data of the body off the second shrink** (Core, `lem:wilson-tail`(4),
 `def:label-data`(i),(iii)): they are those of `F`, in the first shrink since the label data are. -/
 theorem body_top (hL : 28 ≤ C.L) (c) (hc : c ∈ ℓ.toDomainSeq.layerBonds n ℓ.ord_le)
     (hY : c ∈ C.bondsWithin n ℓ.ord_le (ℓ.bodyDomain X 0))
     (ho : c ∉ C.bondsMeeting n ℓ.ord_le (ℓ.componentInterior X 2)) :
-    V₁ n c.1 c.2 = Data.averages 𝔟.hr F n c.1 c.2 := by
-  rw [h.chain n _ c hc hY]
-  split_ifs with hI
-  · rw [h.label n _ c (mem_labelSeqOn_layerBonds_of_componentInterior 𝔟 hL hc hI)
-      (Scales.bondsWithin_mono (componentInterior_subset X) hI) ho, cubeData_self]
-  · rfl
+    V₁ n c.1 c.2 = Data.averages 𝔟.hr F n c.1 c.2 :=
+  Subtype.ext (h.toPairAgree.body_top hL c hc hY ho)
 
 /-- **The data of the body and of the component** (Core, `lem:wilson-tail`(1)) agree on the bonds of
 the label in `X`, and at the new bonds those of the component are the straight extension.  The
@@ -107,10 +116,11 @@ theorem innerBonds (hX : ℓ.IsSmallOld P X) (hL : 28 ≤ C.L) (b : ℝ) :
       c ∈ C.bondsWithin i hi ((C.pi n ℓ.ord_le).unionSites X) →
       c ∉ ℓ.toDomainSeq.layerBonds i hi →
       bondDeviation (V₀ i) (cubeData C 𝔟.hr n ℓ.ord_le (V₁ n) i) c ≤ ENNReal.ofReal b := by
-  obtain ⟨h₁, h₂⟩ := hX.wilsonInner_data 𝔟 hL 𝔟.hr (fun i hi c hc hw ↦
-    h.chain i hi c hc (Scales.bondsWithin_mono unionSites_subset_bodyDomain hw)) h.label
-  refine ⟨h₁, fun i hi c hc hw hn ↦ ?_⟩
-  rw [bondDeviation_congr (h₂ i hi c hc hw hn) rfl, bondDeviation_self]
+  obtain ⟨h₁, h₂⟩ := h.toPairAgree.innerBonds hX hL
+  refine ⟨fun i hi c hc hw hl ↦ Subtype.ext (h₁ i hi c hc hw hl), fun i hi c hc hw hl ↦ ?_⟩
+  rw [bondDeviation_congr (Subtype.ext ((h₂ i hi c hc hw hl).trans (congrFun₂
+    (toComplex_cubeData_apply 𝔟.hr C ℓ.ord_le (V₁ n) (DomainSeq.le_of_mem_layerBonds
+      (DomainSeq.localisedSeq_Ω_of_lt n.lt_succ_self) hc)) c.1 c.2).symm)) rfl, bondDeviation_self]
   exact zero_le
 
 /-- **The data of the component and of the box** (Core, `lem:wilson-tail`(5)) agree on the bonds of
@@ -119,11 +129,10 @@ theorem collarBonds (hX : ℓ.IsSmallOld P X) (i) (hi : i ≤ C.k)
     (c) (hc : c ∈ (ℓ.labelSeqOn 𝔟 ((C.pi n ℓ.ord_le).unionSites X)).layerBonds i hi)
     (hw : c ∈ C.bondsWithin i hi ((C.pi n ℓ.ord_le).unionSites X))
     (ho : c ∉ C.bondsMeeting i hi (ℓ.componentInterior X 2)) :
-    cubeData C 𝔟.hr n ℓ.ord_le V i c.1 c.2 = V₀ i c.1 c.2 := by
-  rw [h.label i hi c hc hw ho]
-  exact hX.cubeData_eq_of_outerBonds 𝔟.hr h.outer (DomainSeq.le_of_mem_layerBonds
-    (DomainSeq.localisedSeq_Ω_of_lt n.lt_succ_self) hc) hw fun h ↦
-      ho (Scales.bondsMeeting_mono hX.treatedBox_subset_componentInterior_two h)
+    cubeData C 𝔟.hr n ℓ.ord_le V i c.1 c.2 = V₀ i c.1 c.2 :=
+  Subtype.ext ((congrFun₂ (toComplex_cubeData_apply 𝔟.hr C ℓ.ord_le V
+    (DomainSeq.le_of_mem_layerBonds (DomainSeq.localisedSeq_Ω_of_lt n.lt_succ_self) hc)) c.1
+      c.2).trans (h.toPairAgree.collarBonds hX i hi c hc hw ho))
 
 /-- **The data of the box and the free data** (Core, `lem:wilson-tail`(3), `def:box-pair`) agree at
 the bonds in `X` with no end in `Λ_X`, for a sequence with `Ω_{n+1} = ∅`. -/
@@ -133,7 +142,10 @@ theorem boxBonds (hX : ℓ.IsSmallOld P X) {e R : ℕ} {he : e ≤ C.mT}
     (ho : c ∉ C.bondsMeeting i hi (ℓ.treatedBox P X)) :
     cubeData C 𝔟.hr n ℓ.ord_le (Data.averages 𝔟.hr F n) i c.1 c.2 =
       cubeData C 𝔟.hr n ℓ.ord_le V i c.1 c.2 :=
-  (hX.cubeData_eq_of_outerBonds 𝔟.hr h.outer (DomainSeq.le_of_mem_layerBonds hS hc) hw ho).symm
+  have hin := DomainSeq.le_of_mem_layerBonds hS hc
+  Subtype.ext ((congrFun₂ (toComplex_cubeData_apply 𝔟.hr C ℓ.ord_le _ hin) c.1 c.2).trans
+    ((h.toPairAgree.boxBonds hX hS i hi c hc hw ho).trans
+      (congrFun₂ (toComplex_cubeData_apply 𝔟.hr C ℓ.ord_le V hin) c.1 c.2).symm))
 
 end WilsonTailDataAgree
 

@@ -109,12 +109,9 @@ theorem Label.IsSmallOld.eq_of_toComplex_eq_lastStageData {C : CubeSystem} {n : 
     (hW : W.toComplex = hX.lastStageData hL 𝔫 V.toConfig V₀ B' F.toComplex) {i : ℕ} {hi : i ≤ C.k}
     {b : Fin 4 × Site (C.cellNum i)} (hb : b ∈ hX.stageDataBonds hL 𝔫 P.depth i hi)
     (hbW : b ∈ C.bondsMeeting i hi (ℓ.oldNbhd X (P.oldOrder n) 1)) :
-    W i b.1 b.2 = F i b.1 b.2 := by
-  have h : (W i b.1 b.2 : GLN) = _ := congrFun₂ (congrFun hW i) b.1 b.2
-  rw [Label.IsSmallOld.lastStageData, ComplexData.piecewise_apply_of_mem hi hb,
-    ComplexData.piecewise_apply_of_notMem hi fun h ↦ ((hX.mem_boxBonds hL).1 h).2.2 hbW,
-    ComplexData.piecewise_apply_of_mem hi hbW] at h
-  exact Subtype.ext h
+    W i b.1 b.2 = F i b.1 b.2 :=
+  Subtype.ext ((congrFun₂ (congrFun hW i) b.1 b.2).trans
+    (hX.lastStageData_apply_of_mem hL 𝔫 hb hbW))
 
 section Main
 
@@ -184,10 +181,8 @@ theorem HasSupportMovedMinimiser.exists_lastStageReference_of_isRealFields (hL28
   have hfields := H B' (P.δ'_pos n).le hF.box W (fun i hi b hb hbB ↦ by
       rw [hdata, Label.IsSmallOld.lastStageData, ComplexData.piecewise_apply_of_mem hi hb,
         ComplexData.piecewise_apply_of_mem hi hbB]
-      exact congrArg _ (href i hi b hbB)) fun i hi b hb hbB hbW ↦ by
-      rw [hdata, Label.IsSmallOld.lastStageData, ComplexData.piecewise_apply_of_mem hi hb,
-        ComplexData.piecewise_apply_of_notMem hi hbB,
-        ComplexData.piecewise_apply_of_notMem hi hbW]
+      exact congrArg _ (href i hi b hbB)) fun i hi b hb hbB hbW ↦
+      (hdata i b).trans (hX.lastStageData_apply_of_notMem hL 𝔫 hb hbB hbW)
   have hα : K.B₃ * B₈ * (C.M : ℝ) ^ 6 * ε ≤ K.B₃ * B₈ * c := by
     rw [mul_assoc]
     exact mul_le_mul_of_nonneg_left h6 (by positivity)

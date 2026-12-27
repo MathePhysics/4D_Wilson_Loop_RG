@@ -27,6 +27,9 @@ data are the parts of data `V` with values in `G`, they are the data of `U^{(N)}
   the layers of `𝐁^{(N)}` with an end in `W_h^{∼1}` are bonds of the layers `i ≤ h` of the label.
 * `CoreLean.WilsonLoop.Label.IsSmallOld.complexStraightData_eq_one_or_of_mem_stageDataBonds`: which
   values of `M^n(𝐔)` the data of the last stage read.
+* `CoreLean.WilsonLoop.Label.IsSmallOld.lastStageData_apply_of_mem`,
+  `lastStageData_apply_of_notMem`: the data are `F` near the old region, and the straight
+  extension of `M^n(𝐔)` off the box.
 * `CoreLean.WilsonLoop.Label.IsSmallOld.lastStageData_congr`: what these data read.
 * `CoreLean.WilsonLoop.Label.IsSmallOld.lastStageData_eq_toComplex`: the case `m = N`.
 * `CoreLean.WilsonLoop.Label.IsSmallOld.lastStageData_bondRows_eq_toComplex`: the same with
@@ -257,6 +260,31 @@ theorem complexStraightData_eq_one_or_of_mem_stageDataBonds {i : ℕ} {hi : i �
   exact .inr ⟨_, mem_sdiff.2 ⟨Scales.mem_bondsWithin.2
     ⟨(mem_sdiff.1 hr.1).1, (mem_sdiff.1 hr.2).1⟩, fun h ↦ (Scales.mem_bondsMeeting.1 h).elim
       (mem_sdiff.1 hr.1).2 (mem_sdiff.1 hr.2).2⟩, fun _ ↦ rfl⟩
+
+omit [CompactSpace G.carrier] in
+/-- **At the bonds with an end in `W_h^{∼1}` the data of the last stage are `F`** (Core,
+`def:label-data`(i)): these bonds are not bonds of `𝐁_0`. -/
+theorem lastStageData_apply_of_mem {Vn : Config N (C.cellNum n)} {V₀ : ComplexData N C.toScales}
+    {B : ∀ i, Fin 4 × Site (C.cellNum i) → Mat} {F : ComplexData N C.toScales} {i : ℕ}
+    {hi : i ≤ C.k} {b : Fin 4 × Site (C.cellNum i)} (hb : b ∈ hX.stageDataBonds hL 𝔫 P.depth i hi)
+    (hW : b ∈ C.bondsMeeting i hi (ℓ.oldNbhd X (P.oldOrder n) 1)) :
+    hX.lastStageData hL 𝔫 Vn V₀ B F i b.1 b.2 = F i b.1 b.2 := by
+  rw [lastStageData, ComplexData.piecewise_apply_of_mem hi hb,
+    ComplexData.piecewise_apply_of_notMem hi fun h ↦ ((hX.mem_boxBonds hL).1 h).2.2 hW,
+    ComplexData.piecewise_apply_of_mem hi hW]
+
+omit [CompactSpace G.carrier] in
+/-- **At the bonds outside `𝐁_0` with no end in `W_h^{∼1}` the data of the last stage are the
+straight extension of `M^n(𝐔)`** (Core, `def:label-data`(i)). -/
+theorem lastStageData_apply_of_notMem {Vn : Config N (C.cellNum n)} {V₀ : ComplexData N C.toScales}
+    {B : ∀ i, Fin 4 × Site (C.cellNum i) → Mat} {F : ComplexData N C.toScales} {i : ℕ}
+    {hi : i ≤ C.k} {b : Fin 4 × Site (C.cellNum i)} (hb : b ∈ hX.stageDataBonds hL 𝔫 P.depth i hi)
+    (hB : b ∉ hX.boxBonds hL i hi)
+    (hW : b ∉ C.bondsMeeting i hi (ℓ.oldNbhd X (P.oldOrder n) 1)) :
+    hX.lastStageData hL 𝔫 Vn V₀ B F i b.1 b.2 =
+      C.complexStraightData n ℓ.ord_le Vn i b.1 b.2 := by
+  rw [lastStageData, ComplexData.piecewise_apply_of_mem hi hb,
+    ComplexData.piecewise_apply_of_notMem hi hB, ComplexData.piecewise_apply_of_notMem hi hW]
 
 omit [CompactSpace G.carrier] in
 /-- **What the data `𝖵^{(N)}_X[𝐔]` of the last stage read** (Core, `def:label-data`(i)): `M^n(𝐔)` on

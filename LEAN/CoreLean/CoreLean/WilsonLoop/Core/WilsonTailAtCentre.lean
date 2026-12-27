@@ -86,6 +86,35 @@ theorem IsSmallOld.mem_bondsWithin_oldNbhd_three_of_mem_bondsMeeting (hX : ℓ.I
   exact Scales.bondsWithin_mono (oldNbhd_mono (by norm_num))
     (bondsMeeting_oldNbhd_subset_bondsWithin hi hih 1 hbW)
 
+omit [CompactSpace G.carrier] in
+/-- **The data of `c₁` on the body of a component** (Core, `def:chain-pair`(i)), for values in any
+type: at a bond of a layer of the label they are the data of the component in the first shrink and
+the averages elsewhere, if the data of the component are the field of the label at its bonds with an
+end in `W_h^{∼1}`. -/
+theorem AreSmallOld.gluedLabelData_bodyDomain {α : Type*} {P : ROperationParams}
+    {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳)
+    (hX : X ∈ 𝒳)
+    (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G) {F A : ∀ i, Fin 4 → Site (C.cellNum i) → α}
+    {VX : Finset (C.pi n ℓ.ord_le).Idx → ∀ i, Fin 4 → Site (C.cellNum i) → α} {i : ℕ}
+    {hi : i ≤ C.k} {b : Fin 4 × Site (C.cellNum i)} (hb : b ∈ ℓ.toDomainSeq.layerBonds i hi)
+    (hF : b ∈ ((h𝒳 X hX).stageLocalSeq hL 𝔫 0).layerBonds i hi →
+      b ∈ C.bondsWithin i hi (ℓ.componentInterior X) →
+      b ∈ C.bondsMeeting i hi (ℓ.oldNbhd X (P.oldOrder n) 1) → VX X i b.1 b.2 = F i b.1 b.2) :
+    ℓ.gluedLabelData P.toOperationParams 𝒳 (ℓ.bodyDomain X 0) F VX A i b.1 b.2 =
+      if b ∈ C.bondsWithin i hi (ℓ.componentInterior X) then VX X i b.1 b.2 else A i b.1 b.2 := by
+  have hcomp := h𝒳.componentsIn_bodyDomain hX (Nat.zero_le 3)
+  refine h𝒳.gluedLabelData_eq (hi := hi) (fun hW ↦ ?_) (fun X' hX' hI ↦ ?_) fun hI ↦ ?_
+  · rw [hcomp, chainNbhd, singleton_biUnion] at hW
+    have hin := DomainSeq.le_of_mem_layerBonds (ℓ.Ω_of_lt _ n.lt_succ_self) hb
+    have hI : b ∈ C.bondsWithin i hi (ℓ.componentInterior X) :=
+      Scales.bondsWithin_mono (componentInterior_anti X one_le_two)
+        ((h𝒳 X hX).bondsMeeting_oldNbhd_one_subset hi hin hW)
+    rw [ite_eq_left hI, hF ((h𝒳 X hX).mem_layerBonds_stageLocalSeq_zero hL 𝔫 hb hI) hI hW]
+  · rw [hcomp, mem_singleton] at hX'
+    subst hX'
+    rw [ite_eq_left hI]
+  · rw [ite_eq_right (hI X (by simp [hcomp]))]
+
 end
 
 namespace AreSmallOld
@@ -115,25 +144,12 @@ theorem IsWilsonPartCentreAt.wilsonTailDataAgree {r : ℝ} {L : ℕ} {K : Minimi
   have hdata := h.label.data_eq
   rw [Label.IsSmallOld.lastStageDataAt_eq] at hdata
   refine ⟨fun i hi c hc hcY ↦ ?_, fun i hi c hc hcX hcI ↦ ?_, fun c hc ↦ ?_⟩
-  · have hin := DomainSeq.le_of_mem_layerBonds (ℓ.Ω_of_lt _ n.lt_succ_self) hc
-    refine (Data.piecewise_apply_of_mem hi hc).trans
-      (h𝒳.gluedLabelData_eq (Y₁ := ℓ.bodyDomain X 0) (hi := hi) (fun hW ↦ ?_) (fun X' hX' hI ↦ ?_)
-        fun hI ↦ ?_)
-    · rw [h𝒳.componentsIn_bodyDomain hX (Nat.zero_le 3), chainNbhd, singleton_biUnion] at hW
-      have hI : c ∈ C.bondsWithin i hi (ℓ.componentInterior X) :=
-        Scales.bondsWithin_mono (componentInterior_anti X one_le_two)
-          ((h𝒳 X hX).bondsMeeting_oldNbhd_one_subset hi hin hW)
-      have hc₀ := (h𝒳 X hX).mem_layerBonds_stageLocalSeq_zero hL 𝔫 hc hI
-      rw [ite_eq_left hI]
-      exact (IsSmallOld.realLabelData_apply_of_mem_bondsMeeting hdata _ hc₀
-        ((h𝒳 X hX).mem_bondsWithin_oldNbhd_three_of_mem_bondsMeeting hL 𝔫 hc₀ hW) hW).symm
-    · rw [h𝒳.componentsIn_bodyDomain hX (Nat.zero_le 3), mem_singleton] at hX'
-      subst hX'
-      rw [ite_eq_left hI]
-      exact congrFun₂ (congrFun h.chain_labelData i) c.1 c.2
-    · rw [ite_eq_right (hI X (by
-        rw [h𝒳.componentsIn_bodyDomain hX (Nat.zero_le 3)]; exact mem_singleton_self X))]
-      exact congrArg (fun U' ↦ Data.averages 𝔫.cubeTest.hr U' i c.1 c.2) h.chain_base
+  · refine (Data.piecewise_apply_of_mem hi hc).trans ((h𝒳.gluedLabelData_bodyDomain hX hL 𝔫 hc
+      fun hc₀ _ hW ↦ (congrFun₂ (congrFun h.chain_labelData i) c.1 c.2).trans
+        (IsSmallOld.realLabelData_apply_of_mem_bondsMeeting hdata _ hc₀
+          ((h𝒳 X hX).mem_bondsWithin_oldNbhd_three_of_mem_bondsMeeting hL 𝔫 hc₀ hW) hW)).trans ?_)
+    refine if_congr Iff.rfl (congrFun₂ (congrFun h.chain_labelData i) c.1 c.2) ?_
+    exact congrArg (fun U' ↦ Data.averages 𝔫.cubeTest.hr U' i c.1 c.2) h.chain_base
   · rw [← (h𝒳 X hX).stageLocalSeq_zero hL 𝔫] at hc
     exact (h𝒳 X hX).realLabelData_eq_cubeData hL 𝔫 hdata (fun _ _ ↦ rfl) _ 0
       (h𝒳 X hX).oldOrder_lt.le hc hcX hcI

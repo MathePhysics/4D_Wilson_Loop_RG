@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.BoxPairLocality
 public import CoreLean.WilsonLoop.Core.FreeMinimiserRegular
 public import CoreLean.WilsonLoop.Core.MinimiserLocality
 public import CoreLean.WilsonLoop.Core.WilsonTailCubes
@@ -13,7 +14,8 @@ public import CoreLean.WilsonLoop.Core.WilsonTailRestriction
 * `Label.IsWilsonTailData` states the regularity and shell comparison for a pair of data.
 * `MinimiserConstants.IsWilsonTailNumbers` collects the scale and smallness bounds.
 * `DomainSeq.exists_isLayerReference_of_top`: the references of two sequences on common top cells.
-* `Label.IsSmallOld.cubeData_eq_of_outerBonds`: the straight data of two fields agree off the box.
+* `Label.IsSmallOld.complexStraightData_eq_of_outerBonds`: the straight data of two fields
+  agree off the box.
 * `MinimiserConstants.exists_norm_wilsonBox_sub_le` bounds the third bracket, with its coupling.
 
 ## Implementation notes
@@ -96,27 +98,25 @@ theorem isWilsonTailData_one (ℓ : Label C n) (X : Finset (C.pi n ℓ.ord_le).I
 local notation "W" => CubeGrid.unionSites (C.pi n ℓ.ord_le) X
 local notation "Z" => wilsonRegion ℓ X (wilsonBoxPlaquettes ℓ X)
 
-variable {P : OperationParams} {V V' : GField G (C.cellNum n)}
+variable {P : OperationParams}
 
-/-- **The straight extensions of two fields agree off the box** (Core, `def:box-pair`,
-`lem:wilson-tail`(3)), if the fields agree on the outer bonds, those in `X` with no end in `Λ_X`: at
-every bond of `T^{(i)}`, `i ≤ n`, in `X` with no end in `Λ_X`. -/
-theorem IsSmallOld.cubeData_eq_of_outerBonds (hX : ℓ.IsSmallOld P X) (hr : G.IsLogRadius r)
+omit [CompactSpace G.carrier] in
+/-- **The straight data of two fields which agree off the box** (Core, `lem:wilson-tail`(3), (5),
+`def:box-pair`): if two fields of `T^{(n)}` agree on the bonds in `X` with no end in `Λ_X`, their
+straight data agree at the bonds of the scales `i ≤ n` in `X` with no end in `Λ_X`. -/
+theorem IsSmallOld.complexStraightData_eq_of_outerBonds (hX : ℓ.IsSmallOld P X)
+    {V V' : Config N (C.cellNum n)}
     (h : ∀ c ∈ C.outerBonds n ℓ.ord_le W (ℓ.treatedBox P X), V c.1 c.2 = V' c.1 c.2) {i : ℕ}
     {hi : i ≤ C.k} (hin : i ≤ n) {c : Fin 4 × Site (C.cellNum i)} (hcX : c ∈ C.bondsWithin i hi W)
     (hc : c ∉ C.bondsMeeting i hi (ℓ.treatedBox P X)) :
-    cubeData C hr n ℓ.ord_le V i c.1 c.2 = cubeData C hr n ℓ.ord_le V' i c.1 c.2 := by
+    C.complexStraightData n ℓ.ord_le V i c.1 c.2 =
+      C.complexStraightData n ℓ.ord_le V' i c.1 c.2 := by
   have hZ : (C.cells n ℓ.ord_le).IsUnion (W \ ℓ.treatedBox P X) :=
     ((CubeGrid.isUnion_unionSites X).sdiff hX.isUnion_treatedBox).of_dvd
       (C.cells_side_dvd_pi ℓ.ord_le)
-  have he : EqOnBondsIn (n := C.cellNum n)
-      ((C.cells n ℓ.ord_le).pointsIn (W \ ℓ.treatedBox P X)) V V' := by
-    intro b hb
-    replace hb := Scales.mem_bondsWithin_iff_mem_bondsIn.2 hb
-    exact h b (Scales.mem_outerBonds.2 ⟨Scales.bondsWithin_mono sdiff_subset hb,
-      disjoint_right.1 (Scales.disjoint_bondsMeeting_bondsWithin disjoint_sdiff) hb⟩)
-  refine Data.eqOnBondsUpTo_iff.1 (he.eqOnBondsUpTo_cubeData hr hZ) i hi hin c
-    (Scales.mem_bondsWithin_iff_mem_bondsIn.1 ?_)
+  refine Scales.complexStraightData_congr (hi := hi) hZ (fun b hb ↦ h b (Scales.mem_outerBonds.2
+    ⟨Scales.bondsWithin_mono sdiff_subset hb,
+      disjoint_right.1 (Scales.disjoint_bondsMeeting_bondsWithin disjoint_sdiff) hb⟩)) hin ?_
   obtain ⟨h₁, h₂⟩ := Scales.mem_bondsWithin.1 hcX
   have hc' := not_or.1 (mt Scales.mem_bondsMeeting.2 hc)
   exact Scales.mem_bondsWithin.2 ⟨mem_sdiff.2 ⟨h₁, hc'.1⟩, mem_sdiff.2 ⟨h₂, hc'.2⟩⟩
@@ -332,7 +332,7 @@ theorem exists_wilsonBracket_le [NeZero N] {L : ℕ} (K : MinimiserConstants G r
 /-- **The third bracket of the Wilson tail** (Core, `lem:wilson-tail`(3)). The axial
 minimisers on `X` have arbitrary data `V` and `V'` which agree on the bonds of the sequence with no
 end in the box. In `def:box-pair` and `def:wilson-part` they are the straight data of two top fields
-which agree on the outer bonds (`Label.IsSmallOld.cubeData_eq_of_outerBonds`). The shell comparison
+which agree on the outer bonds (`Label.WilsonTailDataAgree.boxBonds`). The shell comparison
 of `IsWilsonTailData` is automatic here where the data agree. The thresholds `C_s`,
 `c_s` depend only on `K`, and `A` only on `K` and `Q`, before the lattice, shell width, fields and
 smallness parameters are chosen. -/

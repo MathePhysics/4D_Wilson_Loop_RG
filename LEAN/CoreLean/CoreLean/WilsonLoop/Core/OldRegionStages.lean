@@ -171,13 +171,9 @@ theorem realLabelData_apply_of_mem_bondsMeeting {W F : Data G C.toScales}
     (hbW : b ∈ C.bondsMeeting i hi (ℓ.oldNbhd X (P.oldOrder n) 1)) :
     hX.realLabelData hL 𝔫 W B m i b.1 b.2 = F i b.1 b.2 := by
   rw [hX.realLabelData_apply_of_mem_bondsWithin hL 𝔫 W B m hi hbY]
-  refine Subtype.ext ((congrFun₂ (congrFun hW i) b.1 b.2).trans ?_)
-  rw [Label.IsSmallOld.lastStageData, ComplexData.piecewise_apply_of_mem hi (mem_inter.2
-      ⟨((hX.stageLocalSeq_agreeIn_depth hL 𝔫 m).mem_layerBonds_iff hbY).1 hb,
-        Scales.bondsWithin_mono hX.oldNbhd_oldOrder_three_subset_unionSites hbY⟩),
-    ComplexData.piecewise_apply_of_notMem hi fun h ↦ ((hX.mem_boxBonds hL).1 h).2.2 hbW,
-    ComplexData.piecewise_apply_of_mem hi hbW]
-  rfl
+  exact Subtype.ext ((congrFun₂ (congrFun hW i) b.1 b.2).trans (hX.lastStageData_apply_of_mem hL 𝔫
+    (mem_inter.2 ⟨((hX.stageLocalSeq_agreeIn_depth hL 𝔫 m).mem_layerBonds_iff hbY).1 hb,
+      Scales.bondsWithin_mono hX.oldNbhd_oldOrder_three_subset_unionSites hbY⟩) hbW))
 
 end Label.IsSmallOld
 

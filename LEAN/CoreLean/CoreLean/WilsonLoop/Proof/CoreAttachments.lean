@@ -873,6 +873,8 @@ theorem coreAttachments : True := by
   -- the hypotheses of `lem:wilson-tail` at its centres: the data agree and are regular
   have _ := @Label.AreSmallOld.IsWilsonPartCentreAt.wilsonTailDataAgree
   have _ := @MinimiserConstants.IsBoxGeneralConstants.exists_wilsonTailRegular
+  -- at a complex pair the data agree without a hypothesis
+  have _ := @Label.AreSmallOld.wilsonTailPairAgree
   -- its right side tends to zero with the coupling
   have _ := @AdmissibleConstants.exists_wilsonTailComplexBound_le
   -- two of its steps at a regular centre, where the proposition uses the forms at a base in the

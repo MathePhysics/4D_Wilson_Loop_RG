@@ -176,25 +176,26 @@ theorem IsSmallOld.wilsonInner_bond (hX : ℓ.IsSmallOld P X) (hL : 28 ≤ C.L)
   rw [labelSeqOn, DomainSeq.localisedSeq_Ω_of_lt (Nat.lt_succ_self n), sdiff_empty]
   exact Scales.bondsWithin_mono (hX.unionSites_sdiff_subset_labelSeqOn_Ω 𝔟 hL) hz
 
-/-- **The data of the third link and of the label** (Core, `lem:wilson-tail`(1),
-`def:chain-pair`(i), `def:label-data`(i),(iii)) satisfy the hypotheses of
-`IsSmallOld.wilsonInner_bond`, for a gauge field `F`: `V` is `V'` on the first shrink, including the
-common field on `W_h^{∼1}`, and the averages of `F` elsewhere, and `V'` is the straight extension of
-`M^n(F)` off the second shrink. At the new bonds `V'` is equal to the straight extension of `V_n`.
--/
+omit [CompactSpace G.carrier] in
+/-- **The data of the body and of the component** (Core, `lem:wilson-tail`(1), `def:chain-pair`(i),
+`def:label-data`(i), (iii)), for data `A` in the place of the averages: let `V` be `V'` on the bonds
+of the label in `X^{∼-1}` and `A` on its other bonds in `X`, and let `V'` be the straight extension
+of `A` from the order `n` on the bonds of the localised label with no end in `X^{∼-2}`.  Then `V`
+and `V'` agree on the bonds of the label in `X`, and on the new bonds of the localisation `V'` is
+the straight extension of `V`. -/
 theorem IsSmallOld.wilsonInner_data (hX : ℓ.IsSmallOld P X) (hL : 28 ≤ C.L)
-    (hr : G.IsLogRadius r) {F : GField G C.size} {V V' : Data G C.toScales}
+    {A V V' : ComplexData N C.toScales}
     (hchain : ∀ i (hi : i ≤ C.k), ∀ c ∈ ℓ.toDomainSeq.layerBonds i hi,
       c ∈ C.bondsWithin i hi W → V i c.1 c.2 = if c ∈ C.bondsWithin i hi I₁
-        then V' i c.1 c.2 else Data.averages hr F i c.1 c.2)
+        then V' i c.1 c.2 else A i c.1 c.2)
     (hlabel : ∀ i (hi : i ≤ C.k), ∀ c ∈ (D).layerBonds i hi, c ∈ C.bondsWithin i hi W →
       c ∉ C.bondsMeeting i hi I₂ →
-      V' i c.1 c.2 = cubeData C hr n ℓ.ord_le (Data.averages hr F n) i c.1 c.2) :
+      V' i c.1 c.2 = C.complexStraightData n ℓ.ord_le (A n) i c.1 c.2) :
     (∀ i (hi : i ≤ C.k), ∀ c ∈ (D).layerBonds i hi, c ∈ C.bondsWithin i hi W →
       c ∈ ℓ.toDomainSeq.layerBonds i hi → V i c.1 c.2 = V' i c.1 c.2) ∧
     ∀ i (hi : i ≤ C.k), ∀ c ∈ (D).layerBonds i hi, c ∈ C.bondsWithin i hi W →
       c ∉ ℓ.toDomainSeq.layerBonds i hi →
-      V' i c.1 c.2 = cubeData C hr n ℓ.ord_le (V n) i c.1 c.2 := by
+      V' i c.1 c.2 = C.complexStraightData n ℓ.ord_le (V n) i c.1 c.2 := by
   have ho {i : ℕ} {hi : i ≤ C.k} {c : Fin 4 × Site (C.cellNum i)}
       (hc : c ∈ C.bondsWithin i hi (W \ I₂)) : c ∉ C.bondsMeeting i hi I₂ :=
     disjoint_right.1 (Scales.disjoint_bondsMeeting_bondsWithin disjoint_sdiff) hc
@@ -207,28 +208,23 @@ theorem IsSmallOld.wilsonInner_data (hX : ℓ.IsSmallOld P X) (hL : 28 ≤ C.L)
     obtain rfl : i = n := (DomainSeq.le_of_mem_layerBonds ht hl).eq_or_lt.resolve_right fun hlt ↦
       (ℓ.toDomainSeq.mem_layerBonds.1 hl).2.1 (ℓ.toDomainSeq.Ω_anti hlt
         (hX.unionSites_sdiff_subset_Ω (Scales.mem_bondsWithin.1 hz).1))
-    rw [hlabel _ _ c hc hw (ho hz), cubeData_self]
+    rw [hlabel _ _ c hc hw (ho hz), Scales.complexStraightData_self]
   have hz := ((layerBonds_labelSeqOn_cases 𝔟 hL hc hw).resolve_left fun h' ↦ hl h'.2).2
   have hu : (C.cells n ℓ.ord_le).IsUnion (W \ I₂) :=
     ((hX.isUnion_r.sdiff ((C.r n ℓ.ord_le).isUnion_shrinkSites _ 2)).of_dvd
       (C.pi_side_dvd_r ℓ.ord_le)).of_dvd (C.cells_side_dvd_pi ℓ.ord_le)
-  have he : EqOnBondsIn (n := C.cellNum n) ((C.cells n ℓ.ord_le).pointsIn (W \ I₂))
-      (Data.averages hr F n) (V n) := by
-    intro b hb
-    have hb' := Scales.mem_bondsWithin_iff_mem_bondsIn.2 hb
-    have hbL : b ∈ ℓ.toDomainSeq.layerBonds n ℓ.ord_le := by
-      rw [DomainSeq.mem_layerBonds, ht]
-      exact ⟨.inl (hX.unionSites_sdiff_subset_Ω (Scales.mem_bondsWithin.1 hb').1), by simp⟩
-    have hw' := Scales.bondsWithin_mono sdiff_subset hb'
-    rw [hchain _ _ b hbL hw']
-    split_ifs with h'
-    · rw [hlabel n ℓ.ord_le b (mem_labelSeqOn_layerBonds_of_componentInterior 𝔟 hL hbL h') hw'
-        (ho hb'), cubeData_self]
-    · rfl
   rw [hlabel i hi c hc hw (ho hz)]
-  exact Data.eqOnBondsUpTo_iff.1 (he.eqOnBondsUpTo_cubeData hr hu) i hi
-    (DomainSeq.le_of_mem_layerBonds (DomainSeq.localisedSeq_Ω_of_lt (Nat.lt_succ_self n)) hc) c
-    (Scales.mem_bondsWithin_iff_mem_bondsIn.1 hz)
+  refine Scales.complexStraightData_congr hu (fun b hb ↦ ?_) (DomainSeq.le_of_mem_layerBonds
+    (DomainSeq.localisedSeq_Ω_of_lt (Nat.lt_succ_self n)) hc) hz
+  have hbL : b ∈ ℓ.toDomainSeq.layerBonds n ℓ.ord_le := by
+    rw [DomainSeq.mem_layerBonds, ht]
+    exact ⟨.inl (hX.unionSites_sdiff_subset_Ω (Scales.mem_bondsWithin.1 hb).1), by simp⟩
+  have hw' := Scales.bondsWithin_mono sdiff_subset hb
+  rw [hchain _ _ b hbL hw']
+  split_ifs with h'
+  · rw [hlabel n ℓ.ord_le b (mem_labelSeqOn_layerBonds_of_componentInterior 𝔟 hL hbL h') hw'
+      (ho hb), Scales.complexStraightData_self]
+  · rfl
 
 section Distance
 

@@ -49,6 +49,19 @@ theorem forestGauge_smul_apply_congr {n : ℕ} {K : Type*} [Group K] {A : Set (S
     (forestGauge A T V • V) b.1 b.2 = (forestGauge A T V' • V') b.1 b.2 := by
   rw [GaugeTransform.smul_apply, GaugeTransform.smul_apply, forestGauge_congr h, hb]
 
+/-- **`M^n(Q^{s*}_n V) = V`** (Core, the remark after `def:cube-minimiser`), for a configuration. -/
+theorem Scales.complexStraightData_self {N : ℕ} {S : Scales} {n : ℕ} (hn : n ≤ S.k)
+    (V : Config N (S.cellNum n)) : S.complexStraightData n hn V n = V := by
+  have h (y : Site (S.cellNum n)) : (S.cells n hn).cubeOf ((S.cells n hn).centre y) = y :=
+    (S.cells n hn).cubeOf_centre y
+  have hn₁ := S.two_mul_L_add_two_le hn
+  funext μ y
+  refine (Scales.complexStraightData_apply hn le_rfl V μ y).trans
+    ((ite_eq_right fun e ↦ ?_).trans (congrArg (V μ) (h y)))
+  have e' : unit (S.cellNum n) μ = 0 := left_eq_add.1 ((h y).symm.trans (e.trans (h _)))
+  have : Fact (1 < S.cellNum n) := ⟨by nlinarith [S.three_le_L]⟩
+  exact one_ne_zero ((congrFun e' μ).symm.trans (Pi.single_eq_same μ 1)).symm
+
 /-- **The data `M^i(Q^{s*}_n V)` on a union `Z` of cells of `T^{(n)}`** read `V` on the bonds of
 `T^{(n)}` in `Z` only (Core, `lem:chain-transport`(iii)), at the bonds of the scales `i ≤ n` with
 both ends in `Z`. -/

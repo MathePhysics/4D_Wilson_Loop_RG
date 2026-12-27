@@ -146,6 +146,12 @@ theorem IsSmallOld.oldNbhd_one_subset_componentInterior_two (hX : ℓ.IsSmallOld
   exact ((hX.oldNbhd_subset_oldNbhd le_rfl h₁ (by omega) (by norm_num)).trans
     (oldNbhd_mono (Nat.zero_le 4))).trans hX.treatedBox_subset_componentInterior_two
 
+/-- The bonds of `𝐁_0` have an end in the second shrink. -/
+theorem IsSmallOld.boxBonds_subset_bondsMeeting_componentInterior_two (hX : ℓ.IsSmallOld P X)
+    (hL : 28 ≤ C.L) {i : ℕ} {hi : i ≤ C.k} : hX.boxBonds hL i hi ⊆ C.bondsMeeting i hi I₂ :=
+  fun _ h ↦ Scales.bondsMeeting_mono
+    (sdiff_subset.trans hX.treatedBox_subset_componentInterior_two) ((hX.mem_boxBonds hL).1 h).2.1
+
 /-! ### Data which agree on the shell -/
 
 variable [CompactSpace G.carrier] {r : ℝ} {hr : G.IsLogRadius r} {hG : G.LieInput}
@@ -300,12 +306,9 @@ theorem IsSmallOld.realLabelData_eq_cubeData {P : ROperationParams}
   have hin := DomainSeq.le_of_mem_layerBonds (DomainSeq.localisedSeq_Ω_of_lt n.lt_succ_self) hb
   rw [hX.realLabelData_of_not_lt hL 𝔫 hmn]
   refine Subtype.ext ((congrFun₂ (congrFun hZ i) b.1 b.2).trans ?_)
-  have hbox : b ∉ hX.boxBonds hL i hi := fun h ↦ hbI (Scales.bondsMeeting_mono
-    (sdiff_subset.trans hX.treatedBox_subset_componentInterior_two) ((hX.mem_boxBonds hL).1 h).2.1)
-  rw [lastStageData, ComplexData.piecewise_apply_of_mem hi (mem_inter.2 ⟨hb, hbX⟩),
-    ComplexData.piecewise_apply_of_notMem hi hbox,
-    ComplexData.piecewise_apply_of_notMem hi fun h ↦ hbI (Scales.bondsMeeting_mono
-      hX.oldNbhd_one_subset_componentInterior_two h),
+  rw [hX.lastStageData_apply_of_notMem hL 𝔫 (mem_inter.2 ⟨hb, hbX⟩)
+      (fun h ↦ hbI (hX.boxBonds_subset_bondsMeeting_componentInterior_two hL h))
+      fun h ↦ hbI (Scales.bondsMeeting_mono hX.oldNbhd_one_subset_componentInterior_two h),
     Scales.complexStraightData_congr (isUnion_cells_unionSites ℓ X) hU hin hbX,
     ← toComplex_cubeData_apply 𝔫.cubeTest.hr C _ _ hin]
   rfl
