@@ -2769,6 +2769,7 @@ public import CoreLean.WilsonLoop.Lattice.ResampleProd
 public import CoreLean.WilsonLoop.Lattice.RootedForest
 public import CoreLean.WilsonLoop.Lattice.RootedForestSlice
 public import CoreLean.WilsonLoop.Lattice.ShellTree
+public import CoreLean.WilsonLoop.Lattice.SiteBoundary
 public import CoreLean.WilsonLoop.Lattice.SitePeriodic
 public import CoreLean.WilsonLoop.Lattice.Slice
 public import CoreLean.WilsonLoop.Lattice.SliceGauge

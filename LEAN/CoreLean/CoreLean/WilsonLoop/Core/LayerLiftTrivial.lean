@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.LayerLift
+public import CoreLean.WilsonLoop.Lattice.SiteBoundary
 
 /-!
 # The lift of a datum on a bond at the trivial configuration
@@ -18,7 +19,13 @@ separation `eq:separation` it has no end in `Ω_{j+2}`, so that it is a bond of 
 and the centre of the block of its outer end lies in `Ω_j`.  The bond `c` of `T^{(j)}` from this
 centre in the direction of `c'` is then a bond of the layer `j` in the blocks of `c'`, and the
 average of `I_c Z` at `c'` is not `0`.  The outer part of the cut sequence (Core
-`def:chain-sequences`) is such a sequence: its first domain does not meet `𝒲₂`.
+`def:chain-sequences`(iii)) is such a sequence with `j = 0` when `Ω''_1` has a point outside `𝒲₃`:
+its first domain does not meet `𝒲₂`, and contains the points of `Ω''_1` outside `𝒲₃`
+(`lem:chain-sequences`(ii)).
+
+The argument uses `RM ≥ 4L`.  This is not a condition of `def:sequence`.  It holds for the sequences
+of the construction: those of the chain have the separation `27` and a block size `M_c ≥ L`
+(`BoundaryParams.IsOfMinimiser.one_le_eMc`, from the bound `L R₂ M₁ ≤ M_c` of `def:constants`).
 
 ## Main statements
 
@@ -30,7 +37,8 @@ average of `I_c Z` at `c'` is not `0`.  The outer part of the cut sequence (Core
 * `CoreLean.SequenceOperators.Qseq_one_bondLift_ne_zero`: for such bonds the average of `I_c Z` at
   `c'` is not `0`.
 * `CoreLean.SequenceOperators.exists_Qseq_one_bondLift_ne_zero`: **`Q I_c Z = 1_c Z` fails for some
-  bond `c` in every sequence with a domain which is neither empty nor the whole torus.**
+  bond `c` in every sequence with `RM ≥ 4L` and a domain which is neither empty nor the whole
+  torus.**
 
 ## References
 
@@ -54,31 +62,6 @@ open Lattices SeqDom SequenceIndex LatticePaths BlockPaths AxialReference Retain
   RelativeAverage RegularAverages BlockHolonomies LatticeKappa StraightExtension BoxGeometry
   AxialStraightLattice
 open scoped Matrix.Norms.L2Operator
-
-/-! ### The boundary of a set of sites -/
-
-/-- **A set of sites which is neither empty nor everything has a boundary bond**: a bond with one
-end in the set and one outside. -/
-theorem exists_boundary_bond {n : ℕ} [NeZero n] {A : Set (Site n)} (hA : A.Nonempty)
-    (hA' : Aᶜ.Nonempty) : ∃ y μ,
-      (y ∈ A ∧ y + unit n μ ∉ A) ∨ (y + unit n μ ∈ A ∧ y ∉ A) := by
-  by_contra! H
-  have h1 (y : Site n) (μ : Fin 4) : y ∈ A ↔ y + unit n μ ∈ A := ⟨(H y μ).1, (H y μ).2⟩
-  have h2 (μ : Fin 4) (i : ℕ) (y : Site n) : y ∈ A ↔ y + i • unit n μ ∈ A := by
-    induction i with
-    | zero => simp
-    | succ i ih => rw [ih, h1 _ μ, add_assoc, ← succ_nsmul]
-  have h3 (s : Finset (Fin 4)) (z y : Site n) :
-      y ∈ A ↔ y + ∑ μ ∈ s, (z μ).val • unit n μ ∈ A := by
-    induction s using Finset.cons_induction generalizing y with
-    | empty => simp
-    | cons μ s _ ih => rw [Finset.sum_cons, ← add_assoc, ← ih, ← h2]
-  obtain ⟨⟨a, ha⟩, b, hb⟩ := hA, hA'
-  refine hb ?_
-  have := (h3 Finset.univ (b - a) a).1 ha
-  rwa [show ∑ μ, ((b - a) μ).val • unit n μ = b - a from ?_, add_sub_cancel] at this
-  funext σ
-  simp [Finset.sum_apply, unit, Pi.single_apply, -ZMod.natCast_val, ZMod.natCast_zmod_val]
 
 /-! ### The lifts at the trivial configuration -/
 
@@ -227,9 +210,10 @@ theorem Qseq_one_bondLift_ne_zero {c c' : LBond S} (hj : c'.1.1 = c.1.1 + 1)
   · rw [bondSingle_apply, Pi.single_eq_same, Pi.single_apply]
 
 /-- **Bonds of a layer in the blocks of the bonds of the next layer** (Core `eq:separation`,
-`eq:layers`): if `Ω_{j+1}` is neither empty nor the whole torus, there are bonds `c` of the layer
-`j` and `c'` of the layer `j + 1`, in one direction, with `c` in the blocks of `c'`.  The bond `c'`
-crosses the boundary of `Ω_{j+1}`, and `c` starts at the centre of the block outside. -/
+`eq:layers`) for `RM ≥ 4L`: if `Ω_{j+1}` is neither empty nor the whole torus, there are bonds
+`c` of the layer `j` and `c'` of the layer `j + 1`, in one direction, with `c` in the blocks of
+`c'`.  The bond `c'` crosses the boundary of `Ω_{j+1}`, and `c` starts at the centre of the block
+outside. -/
 theorem exists_inBlocks_of_nonempty_compl (hRM : 4 * S.L ≤ S.R * S.L ^ S.mM) {j : ℕ}
     (hj : j < S.k) (hΩ : (S.Ω (j + 1)).Nonempty) (hΩ' : (S.Ω (j + 1))ᶜ.Nonempty) :
     ∃ c c' : LBond S, c.1.1 = j ∧ c'.1.1 = j + 1 ∧ c'.1.2.2 = c.1.2.2 ∧ InBlocks S c c' := by
@@ -237,8 +221,8 @@ theorem exists_inBlocks_of_nonempty_compl (hRM : 4 * S.L ≤ S.R * S.L ^ S.mM) {
   have hs := Lattices.sp_pos (k := S.k) S.Lpos j
   have hsj : sp S.L S.k (j + 1) = S.L * sp S.L S.k j := SeqDom.sp_succ S.L S.k j
   have hL3 : (3 : ℝ) ≤ S.L := by exact_mod_cast hL
-  -- a bond of `T^{(j+1)}` with one end in `Ω_{j+1}` and one outside
-  obtain ⟨y, μ, hy⟩ := exists_boundary_bond
+  -- a bond of `T^{(j+1)}` from `Ω_{j+1}` to the outside, with the outer end `q`
+  obtain ⟨y, μ, hp, hq⟩ := Site.exists_boundary_bond
     (A := {y : Site (nn (hS S) S.mT S.k (j + 1)) | levelPoint S (j + 1) y ∈ S.Ω (j + 1)})
     (by
       obtain ⟨x, hx⟩ := hΩ
@@ -250,38 +234,29 @@ theorem exists_inBlocks_of_nonempty_compl (hRM : 4 * S.L ≤ S.R * S.L ^ S.mM) {
       obtain ⟨t, ht, hxt⟩ := Δ_cover (L := S.L) (k := S.k) (m := S.mT) S.Lpos (j + 1) x
       refine ⟨crd S (j + 1) t, fun h ↦ hx (S.Δ_subset_Ω hj ht ?_ hxt)⟩
       rwa [Set.mem_ofPred_eq, levelPoint_crd S hj ht] at h)
-  simp only [Set.mem_ofPred_eq] at hy
+  rw [Set.mem_ofPred_eq] at hp hq
   have hstep := levelPoint_step S hj y μ
   rw [← SFBounds.bend_eq_step] at hstep
   have hd := S.dist_bend (j + 1) (levelPoint S (j + 1) y) μ
-  rw [← hstep] at hd
-  -- its inner end `p` and its outer end `q`
-  obtain ⟨p, q, hp, hq, hpq, hends, hblock⟩ : ∃ p q : Site (nn (hS S) S.mT S.k (j + 1)),
-      levelPoint S (j + 1) p ∈ S.Ω (j + 1) ∧ levelPoint S (j + 1) q ∉ S.Ω (j + 1) ∧
-      dist (levelPoint S (j + 1) q) (levelPoint S (j + 1) p) ≤ sp S.L S.k (j + 1) ∧
-      (∀ P : Tor (ellT S.L S.mT) → Prop, P (levelPoint S (j + 1) p) → P (levelPoint S (j + 1) q) →
-        P (levelPoint S (j + 1) y) ∧ P (levelPoint S (j + 1) (y + unit _ μ))) ∧
-      S.Δy (j + 1, levelPoint S (j + 1) q) ⊆ S.blocks (j + 1) (levelPoint S (j + 1) y) μ := by
-    rcases hy with ⟨h1, h2⟩ | ⟨h1, h2⟩
-    · exact ⟨y, _, h1, h2, by rwa [dist_comm], fun P h h' ↦ ⟨h, h'⟩, fun x hx ↦ .inr (by
-        rwa [← hstep])⟩
-    · exact ⟨_, y, h1, h2, hd, fun P h h' ↦ ⟨h', h⟩, fun x hx ↦ .inl hx⟩
+  rw [← hstep, dist_comm] at hd
+  set q := y + unit _ μ
+  have hblock : S.Δy (j + 1, levelPoint S (j + 1) q) ⊆
+      S.blocks (j + 1) (levelPoint S (j + 1) y) μ := fun x hx ↦ .inr (by rwa [← hstep])
   -- it is a bond of the layer `j + 1`
-  have hp2 : levelPoint S (j + 1) p ∉ S.Ω (j + 2) := fun h ↦ by
+  have hp2 : levelPoint S (j + 1) y ∉ S.Ω (j + 2) := fun h ↦ by
     have hjk : j + 2 ≤ S.k := by
       by_contra hjk
       rw [S.Ω_top (j + 2) (by omega)] at h
       exact h
-    refine hq (S.layer_bonds_i_four hRM hjk h (hpq.trans ?_))
+    refine hq (S.layer_bonds_i_four hRM hjk h (hd.trans ?_))
     rw [show sp S.L S.k (j + 2) = S.L * sp S.L S.k (j + 1) from SeqDom.sp_succ S.L S.k (j + 1)]
     nlinarith [Lattices.sp_pos (k := S.k) S.Lpos (j + 1)]
   have hq2 : levelPoint S (j + 1) q ∉ S.Ω (j + 2) := fun h ↦ hq (S.Ω_succ (j + 1) h)
   have hc' : IsLayerBond S (j + 1, levelPoint S (j + 1) y, μ) := by
     refine ⟨hj, levelPoint_mem_lattice S hj y, ?_, ?_⟩
+    · exact .inl hp
     · rw [← levelPoint_step S hj]
-      exact hy.elim (fun h ↦ .inl h.1) fun h ↦ .inr h.1
-    · rw [← levelPoint_step S hj]
-      exact hends (· ∉ S.Ω (j + 2)) hp2 hq2
+      exact ⟨hp2, hq2⟩
   -- the bond of `T^{(j)}` from the centre of the block of the outer end
   have hin (i : ℤ) (hi : |i| ≤ 1) : InM (hS S) (Pi.single μ i) := fun σ ↦ by
     have : 1 ≤ hS S := by simp only [hS]; omega
@@ -308,7 +283,7 @@ theorem exists_inBlocks_of_nonempty_compl (hRM : 4 * S.L ≤ S.R * S.L ^ S.mM) {
   have hc : IsLayerBond S (j, levelPoint S j (up (hS S) S.mT S.k j q), μ) := by
     refine ⟨hj.le, levelPoint_mem_lattice S hj.le _, .inl ?_, h0.2, h1.2⟩
     rw [levelPoint_up S hj]
-    exact S.layer_bonds_i_four hRM hj hp (hpq.trans (by nlinarith))
+    exact S.layer_bonds_i_four hRM hj hp (hd.trans (by nlinarith))
   refine ⟨⟨_, hc⟩, ⟨_, hc'⟩, rfl, rfl, rfl, hblock h0.1, hblock ?_⟩
   rw [SFBounds.bend_eq_step]
   exact h1.1
@@ -316,7 +291,7 @@ theorem exists_inBlocks_of_nonempty_compl (hRM : 4 * S.L ≤ S.R * S.L ^ S.mM) {
 /-- **`Q I_c Z = 1_c Z` fails for some bond `c` in every sequence with a domain `Ω_{j+1}` which is
 neither empty nor the whole torus** (Core, `def:chain-fields`, "The composition `I_c` thus
 satisfies `Q_c I_c Z = 1_c Z`"), at `U = 1`: the average of `I_c Z` is not `0` at a bond of the
-layer `j + 1`.  The separation of the sequences of the Core gives `RM ≥ 4L`. -/
+layer `j + 1`.  The sequences of the construction have `RM ≥ 4L`, since `M_c ≥ L`. -/
 theorem exists_Qseq_one_bondLift_ne_zero (hRM : 4 * S.L ≤ S.R * S.L ^ S.mM) {j : ℕ}
     (hj : j < S.k) (hΩ : (S.Ω (j + 1)).Nonempty) (hΩ' : (S.Ω (j + 1))ᶜ.Nonempty) :
     ∃ c c' : LBond S, c.1.1 = j ∧ c'.1.1 = j + 1 ∧ ∀ Z : Mat, Z ≠ 0 →

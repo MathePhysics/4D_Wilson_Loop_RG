@@ -755,6 +755,8 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @SequenceOperators.exists_hasBondLift
   have _ := @RelativeAverage.norm_inverse_faceMean_le_of_norm_sub_le
   have _ := @RelativeAverage.faceLift_gauge
+  have _ := @RelativeAverage.faceLift_gauge_of_meanDomainAt
+  have _ := @RelativeAverage.isTransCovariantAt_of_norm_Ad_le
   -- at `U = 1` it is the face spread, with bonds at which the averages do not vanish on the lift
   have _ := @MultiscaleAverages.spreadStep_single
   have _ := @SequenceOperators.bondLift_one

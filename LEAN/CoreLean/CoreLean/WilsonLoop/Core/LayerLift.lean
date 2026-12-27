@@ -391,6 +391,7 @@ theorem IsFaceBond.of_bm {c : LBond S} {l : ℕ} (hl : l < c.1.1) {κ : Fin 4}
   rw [min_eq_left (Nat.succ_le_of_lt hl)]
   exact h4.imp (fun h ↦ (key hz).2 (hΩ h)) fun h ↦ (key hz').2 (hΩ h)
 
+variable (S) in
 /-- The fine sites of the block `Δ(y)` of a point of the torus are those of the block of its site.
 -/
 theorem _root_.CoreLean.Lattices.SeqDom.ef_mem_Δy_iff_mem_blockN {j : ℕ}
@@ -415,9 +416,9 @@ theorem bondLift_apply_ne_zero {U : Config N (SequenceAverages.N0 S)} {c : LBond
     rw [dist_self]
     exact (half_pos (Lattices.sp_pos S.Lpos 0)).le
   have hc := levelPoint_crd S c.2.1 c.2.2.1
-  refine ⟨h.1, (ef_mem_Δy_iff_mem_blockN hc x).2 (h.2.1 (hself _)), ?_⟩
+  refine ⟨h.1, (S.ef_mem_Δy_iff_mem_blockN hc x).2 (h.2.1 (hself _)), ?_⟩
   rw [← SFBounds.ef_add_unit]
-  refine (ef_mem_Δy_iff_mem_blockN ?_ _).2 (h.2.2.1 (hself _))
+  refine (S.ef_mem_Δy_iff_mem_blockN ?_ _).2 (h.2.2.1 (hself _))
   rw [levelPoint_step S c.2.1, hc, SFBounds.bend_eq_step]
 
 /-- The lift `I_c` vanishes off the bonds `𝖡_c` in and between the blocks of `c`. -/
@@ -614,8 +615,8 @@ theorem IsFaceBond.ef_img_mem_blocks {c : LBond S} {l : ℕ} (hl : l ≤ S.k) {�
       0 x) ∈ S.blocks c.1.1 c.1.2.1 c.1.2.2 := by
   have hc := levelPoint_crd S c.2.1 c.2.2.1
   exact img_mem_of_blocks S hl (Q := S.ef ⁻¹' S.blocks c.1.1 c.1.2.1 c.1.2.2)
-    (hy.2.1.trans fun x hx ↦ .inl ((ef_mem_Δy_iff_mem_blockN hc x).2 hx))
-    (hy.2.2.1.trans fun x hx ↦ .inr ((ef_mem_Δy_iff_mem_blockN
+    (hy.2.1.trans fun x hx ↦ .inl ((S.ef_mem_Δy_iff_mem_blockN hc x).2 hx))
+    (hy.2.2.1.trans fun x hx ↦ .inr ((S.ef_mem_Δy_iff_mem_blockN
       (by rw [levelPoint_step S c.2.1, hc, SFBounds.bend_eq_step]) x).2 hx)) hx
 
 /-- **The plaquettes in the blocks of the face bonds of `c`**: in the setting of the lift they are
