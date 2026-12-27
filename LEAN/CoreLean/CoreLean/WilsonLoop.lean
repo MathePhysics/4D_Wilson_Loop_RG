@@ -306,8 +306,10 @@ public import CoreLean.WilsonLoop.Core.BoxPairHolomorphic
 public import CoreLean.WilsonLoop.Core.BoxPairLabel
 public import CoreLean.WilsonLoop.Core.BoxPairLocality
 public import CoreLean.WilsonLoop.Core.BoxPairMatched
+public import CoreLean.WilsonLoop.Core.BoxPairMatchedAnalytic
 public import CoreLean.WilsonLoop.Core.BoxPairMatchedNear
 public import CoreLean.WilsonLoop.Core.BoxPairNear
+public import CoreLean.WilsonLoop.Core.BoxPairObjectsReal
 public import CoreLean.WilsonLoop.Core.BoxPairReal
 public import CoreLean.WilsonLoop.Core.BoxPairReferenceMove
 public import CoreLean.WilsonLoop.Core.BoxPairTransform

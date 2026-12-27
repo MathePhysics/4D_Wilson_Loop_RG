@@ -16,17 +16,17 @@ defined at their arguments; for a small and old component and small `A'` this is
 
 ## Main definitions
 
+* `CoreLean.WilsonLoop.CubeTestParams.IsBoxFieldDefined`: the field of (i) is defined at `W`.
 * `CoreLean.WilsonLoop.CubeTestParams.IsBoxPairDefined`: the objects (i)–(iii) are defined at `W`,
   and (iv) on the bonds of the layer `n`.
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.CubeTestParams.IsBoxPairDefined.analyticAt_boxPairRows`,
-  `analyticAt_boxPairField`: the field `B'` and the field `V^r_Λ[𝐔]` before its
-  gauge transformation are holomorphic.
-* `CoreLean.WilsonLoop.CubeTestParams.IsBoxPairDefined.analyticAt_boxPairBackground`,
-  `analyticAt_boxPairConfig`, `analyticAt_boxPairForm`, `analyticAt_boxPairGauge`: so are the
-  objects (i)–(iii).
+* `CoreLean.WilsonLoop.CubeTestParams.IsBoxFieldDefined.analyticAt_boxPairRows`,
+  `analyticAt_boxPairField`, `analyticAt_boxPairBackground`: the field `B'`, the field `V^r_Λ[𝐔]`
+  before its gauge transformation and `V^r_Λ[𝐔]` are holomorphic.
+* `CoreLean.WilsonLoop.CubeTestParams.IsBoxPairDefined.analyticAt_boxPairConfig`,
+  `analyticAt_boxPairForm`, `analyticAt_boxPairGauge`: so are the objects (ii) and (iii).
 * `CoreLean.WilsonLoop.CubeTestParams.IsBoxPairDefined.analyticAt_boxPairReference`: so is
   `V_0[𝐔]` on a bond of the layer `n`, and on a bond of a layer `i < n` at which the average of
   `e^{ia₀𝔸_0[𝐔]}` is defined.
@@ -86,14 +86,10 @@ variable {G : GaugeGroup N} [CompactSpace G.carrier] {C : CubeSystem} (P : CubeT
   (𝔱 : TransportRule G C.toScales) (n : ℕ) (hn : n ≤ C.k) (Z Λ : Finset (Site C.size)) (s : ℝ)
   (h : LatticeSymm (C.cellNum n)) (z : BoxPairCentre C n G) [NeZero N]
 
-/-- **The objects of the box at a pair are defined** at `W = M^n(𝐔)` (Core, `def:box-pair`:
-"Each object is defined when the functions which enter it are defined at their arguments"):
-`V^r_Λ[𝐔]`, `U^r_0[𝐔]`, `𝔸_0[𝐔]` and `u_0[𝐔]`, that is (i)–(iii).  With them `V_0[𝐔]` of (iv) is
-defined on the bonds of the layer `n`.  On a bond of `𝐁_0` of a layer `i < n` it is an average of
-`e^{ia₀𝔸_0[𝐔]}`, which has to be defined there; this condition is not here, as a pair of regions
-does not know `𝐁_0`: it is a hypothesis of `analyticAt_boxPairReference`, and
-belongs to the conclusion of `prop:box-pair`(iv). -/
-structure IsBoxPairDefined (W : Config N (C.cellNum n)) : Prop where
+/-- **The field of the box at a pair is defined** at `W = M^n(𝐔)` (Core, `def:box-pair`(i)): the
+field `F = e^{iB(B')}V`, and with it its representatives `V^r_Λ[𝐔]` and `F^d` (`def:chain-fields`).
+This is the part of `IsBoxPairDefined` which needs no minimiser. -/
+structure IsBoxFieldDefined (W : Config N (C.cellNum n)) : Prop where
   /-- `X` and `Λ_X` are regions of `prop:free-data`. -/
   isFreeDataRegion : C.IsFreeDataRegion n hn Z Λ
   /-- The function `B(B')` of `prop:free-data`(iii) exists at `V`. -/
@@ -106,6 +102,16 @@ structure IsBoxPairDefined (W : Config N (C.cellNum n)) : Prop where
   bondRows_mem : ∀ c : C.outerBonds n hn Z Λ, bondRows W z.outer.toConfig c ∈ G.lieC
   /-- `B'` lies in the open polydisc of the function `B(B')`. -/
   norm_rows_lt : ‖P.boxPairRows n hn Z Λ z W‖ < z.outerRadius
+
+/-- **The objects of the box at a pair are defined** at `W = M^n(𝐔)` (Core, `def:box-pair`:
+"Each object is defined when the functions which enter it are defined at their arguments"):
+`V^r_Λ[𝐔]`, `U^r_0[𝐔]`, `𝔸_0[𝐔]` and `u_0[𝐔]`, that is (i)–(iii).  With them `V_0[𝐔]` of (iv) is
+defined on the bonds of the layer `n`.  On a bond of `𝐁_0` of a layer `i < n` it is an average of
+`e^{ia₀𝔸_0[𝐔]}`, which has to be defined there; this condition is not here, as a pair of regions
+does not know `𝐁_0`: it is a hypothesis of `analyticAt_boxPairReference`, and
+belongs to the conclusion of `prop:box-pair`(iv). -/
+structure IsBoxPairDefined (W : Config N (C.cellNum n)) : Prop
+    extends P.IsBoxFieldDefined 𝔱 n hn Z Λ s z W where
   /-- (ii): the gauged move of `U^r_0` is defined at the data of `V^r_Λ[𝐔]`. -/
   config : (P.freeSeq n hn Z).IsComplexAxialMinimiserDefined P.hG Z P.a₀v
     (cubeData C P.hr n hn (P.boxBackground 𝔱 n hn Z Λ s h z.outer)) z.field z.radius z.bound
@@ -122,12 +128,15 @@ structure IsBoxPairDefined (W : Config N (C.cellNum n)) : Prop where
 
 variable {P 𝔱 n hn Z Λ s h z}
 
-namespace IsBoxPairDefined
+section Field
 
 variable {W : E → Config N (C.cellNum n)} {e₀ : E}
 
+namespace IsBoxFieldDefined
+
+omit [NeZero N] in
 /-- The field `B'` is holomorphic. -/
-theorem analyticAt_boxPairRows (H : P.IsBoxPairDefined 𝔱 n hn Z Λ s h z (W e₀))
+theorem analyticAt_boxPairRows (H : P.IsBoxFieldDefined 𝔱 n hn Z Λ s z (W e₀))
     (hW : ∀ b ∈ C.bondsWithin n hn Z, AnalyticAt ℂ (fun e ↦ (W e b.1 b.2 : Mat)) e₀) :
     AnalyticAt ℂ (fun e ↦ P.boxPairRows n hn Z Λ z (W e)) e₀ := by
   refine analyticAt_pi_iff.2 fun c ↦ ?_
@@ -135,8 +144,9 @@ theorem analyticAt_boxPairRows (H : P.IsBoxPairDefined 𝔱 n hn Z Λ s h z (W e
     (analyticAt_layerRows (V := fun e (b : Fin 4 × Site (C.cellNum n)) ↦ W e b.1 b.2)
       (hW _ (mem_sdiff.1 c.2).1) (H.norm_sub_one_lt c)) rfl
 
+omit [NeZero N] in
 /-- The field before the gauge transformation is holomorphic. -/
-theorem analyticAt_boxPairField (H : P.IsBoxPairDefined 𝔱 n hn Z Λ s h z (W e₀))
+theorem analyticAt_boxPairField (H : P.IsBoxFieldDefined 𝔱 n hn Z Λ s z (W e₀))
     (hW : ∀ b ∈ C.bondsWithin n hn Z, AnalyticAt ℂ (fun e ↦ (W e b.1 b.2 : Mat)) e₀)
     {b : Fin 4 × Site (C.cellNum n)} (hb : b ∈ C.bondsWithin n hn Z) :
     AnalyticAt ℂ (fun e ↦ (P.boxPairField 𝔱 n hn Z Λ s z (W e) b.1 b.2 : Mat)) e₀ := by
@@ -163,8 +173,9 @@ theorem analyticAt_boxPairField (H : P.IsBoxPairDefined 𝔱 n hn Z Λ s h z (W 
     simp only [h₃]
     exact hW b hb
 
+omit [NeZero N] in
 /-- **`V^r_Λ[𝐔]` is holomorphic** (Core, the remark after `def:box-pair`). -/
-theorem analyticAt_boxPairBackground (H : P.IsBoxPairDefined 𝔱 n hn Z Λ s h z (W e₀))
+theorem analyticAt_boxPairBackground (H : P.IsBoxFieldDefined 𝔱 n hn Z Λ s z (W e₀))
     (hW : ∀ b ∈ C.bondsWithin n hn Z, AnalyticAt ℂ (fun e ↦ (W e b.1 b.2 : Mat)) e₀)
     {b : Fin 4 × Site (C.cellNum n)} (hb : b ∈ C.bondsWithin n hn Z) :
     AnalyticAt ℂ (fun e ↦ (P.boxPairBackground 𝔱 n hn Z Λ s h z (W e) b.1 b.2 : Mat)) e₀ := by
@@ -183,6 +194,10 @@ theorem analyticAt_boxPairBackground (H : P.IsBoxPairDefined 𝔱 n hn Z Λ s h 
       v b.2 * _ * (w (b.2 + unit _ b.1))⁻¹) (forestGauge_eq F _) (forestGauge_eq F _)
   simp only [e, Units.val_mul]
   exact ((hg _).fun_mul (hY hb)).fun_mul (inv_analyticAt (hg _))
+
+end IsBoxFieldDefined
+
+namespace IsBoxPairDefined
 
 /-- **`U^r_0[𝐔]` is holomorphic** on the bonds of `X`. -/
 theorem analyticAt_boxPairConfig (H : P.IsBoxPairDefined 𝔱 n hn Z Λ s h z (W e₀))
@@ -262,6 +277,8 @@ theorem analyticAt_boxPairReference (H : P.IsBoxPairDefined 𝔱 n hn Z Λ s h z
       (hA.fun_const_smul.fun_const_smul) rfl).fun_mul analyticAt_const
 
 end IsBoxPairDefined
+
+end Field
 
 end CubeTestParams
 

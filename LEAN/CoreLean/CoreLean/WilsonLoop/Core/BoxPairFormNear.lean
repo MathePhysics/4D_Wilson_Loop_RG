@@ -22,6 +22,8 @@ averages of `e^{ia₀𝔸_0[𝐔]}` of the order `i` carry the factor `a_i/a_n`
   `Λ` are defined.
 * `CoreLean.WilsonLoop.CubeTestParams.exists_boxPairFormProperty`: `𝔸_0[𝐔]` is defined, and the
   bounds of `𝔸_0[𝐔]`, of `u_0[𝐔]` and of the averages of `e^{ia₀𝔸_0[𝐔]}`.
+* `CoreLean.GaugeGroup.IsMoveOn.isBoxFieldDefined`: the field of (i) is defined at a small complex
+  move of the outer field.
 * `CoreLean.WilsonLoop.CubeTestParams.IsBoxPairCentre.isBoxPairDefined`: the objects (i)–(iii) are
   defined at a small complex move of the outer field.
 * `CoreLean.WilsonLoop.MinimiserConstants.IsBoxLandauConstants.exists_boxPairForm_near`:
@@ -324,6 +326,39 @@ theorem exists_boxPairFormProperty (hG : G.LieInput) (L : ℕ) :
 
 end CubeTestParams
 
+omit [NeZero N] in
+/-- **The field of the box is defined at a small move of the outer field** (Core, before
+`def:box-pair`): at `W = e^{iB'}V` on the bonds of `T^{(n)}` in `X` with no end in `Λ_X`, for `B'`
+with values in `𝔤^c` and `‖B'‖_∞ ≤ ε`, `ε` less than the radius of the polydisc of `B(B')`. -/
+theorem _root_.CoreLean.GaugeGroup.IsMoveOn.isBoxFieldDefined {C : CubeSystem}
+    {P : CubeTestParams C G} {𝔱 : TransportRule G C.toScales} {n : ℕ} {hn : n ≤ C.k}
+    {Z Λ : Finset (Site C.size)} {s : ℝ} {z : BoxPairCentre C n G} {W : Config N (C.cellNum n)}
+    {ε : ℝ}
+    (hW : G.IsMoveOn (C.outerBonds n hn Z Λ) z.outer.toConfig ε W)
+    (hR : C.IsFreeDataRegion n hn Z Λ)
+    (hf : ∃ Bf, P.IsFreeDataFamily 𝔱 n hn Z Λ s z.outer z.outer z.outerRadius z.outerBound Bf)
+    (hε₀ : 0 ≤ ε) (hε : ε < z.outerRadius) (hε' : ε ≤ 1 / 4) :
+    P.IsBoxFieldDefined 𝔱 n hn Z Λ s z W := by
+  obtain ⟨B', hB', hW⟩ := hW.exists_form P.hG hε₀
+  replace hW (c : C.outerBonds n hn Z Λ) :
+      W c.1.1 c.1.2 = expU (Complex.I • (B' c : Mat)) * z.outer c.1.1 c.1.2 := hW c
+  have hB (c) : ‖(B' c : Mat)‖ ≤ ε := (norm_le_pi_norm B' c).trans hB'
+  have hB₂ (c) : ‖(B' c : Mat)‖ < Real.log 2 :=
+    (hB c).trans_lt (by linarith [Real.log_two_gt_d9])
+  exact
+    { isFreeDataRegion := hR
+      exists_isFreeDataFamily := hf
+      norm_sub_one_lt := fun c ↦ by
+        rw [hW c, mul_inv_cancel_right]
+        exact (norm_expU_I_smul_sub_one_le_two_mul ((hB c).trans (by linarith))).trans_lt
+          (by linarith [hB c])
+      bondRows_mem := fun c ↦ by
+        rw [bondRows_eq_of_eq_expU_mul (hB₂ c) (hW c)]
+        exact (B' c).2
+      norm_rows_lt := by
+        rw [CubeTestParams.boxPairRows_of_eq_expU hB₂ hW]
+        exact hB'.trans_lt hε }
+
 /-- **The objects (i)–(iii) of the box at a pair are defined** (Core, `def:box-pair`,
 `prop:box-pair`) at a configuration which on the outer bonds is a move `e^{iB'}V` of the outer field
 with `‖B'‖_∞ ≤ ε`, `ε` less than the radius of the function `B(B')` and at most `1/4`, if the
@@ -344,29 +379,11 @@ theorem CubeTestParams.IsBoxPairCentre.isBoxPairDefined {C : CubeSystem} {P : Cu
     (hform : (P.freeSeq n hn Λ).IsComplexAxialMinimiserDefined P.hG Λ P.a₀v 1 1 z.boxRadius z.bound
       ((ComplexData.piecewise (fun i hi ↦ C.bondsWithin i hi Λ)
         (C.complexAverages (P.boxPairConfig 𝔱 n hn Z Λ s h z W)) 1).toLayer _)) :
-    P.IsBoxPairDefined 𝔱 n hn Z Λ s h z W := by
-  obtain ⟨B', hB', hW⟩ := hW.exists_form P.hG hε₀
-  replace hW (c : C.outerBonds n hn Z Λ) :
-      W c.1.1 c.1.2 = expU (Complex.I • (B' c : Mat)) * z.outer c.1.1 c.1.2 := hW c
-  have hB (c) : ‖(B' c : Mat)‖ ≤ ε := (norm_le_pi_norm B' c).trans hB'
-  have hB₂ (c) : ‖(B' c : Mat)‖ < Real.log 2 :=
-    (hB c).trans_lt (by linarith [Real.log_two_gt_d9])
-  exact
-    { isFreeDataRegion := hz.isFreeDataRegion
-      exists_isFreeDataFamily := hz.exists_isFreeDataFamily
-      norm_sub_one_lt := fun c ↦ by
-        rw [hW c, mul_inv_cancel_right]
-        exact (norm_expU_I_smul_sub_one_le_two_mul ((hB c).trans (by linarith))).trans_lt
-          (by linarith [hB c])
-      bondRows_mem := fun c ↦ by
-        rw [bondRows_eq_of_eq_expU_mul (hB₂ c) (hW c)]
-        exact (B' c).2
-      norm_rows_lt := by
-        rw [boxPairRows_of_eq_expU hB₂ hW]
-        exact hB'.trans_lt hε
-      config := hconfig
-      average := haverage
-      form := hform }
+    P.IsBoxPairDefined 𝔱 n hn Z Λ s h z W :=
+  { hW.isBoxFieldDefined hz.isFreeDataRegion hz.exists_isFreeDataFamily hε₀ hε hε' with
+    config := hconfig
+    average := haverage
+    form := hform }
 
 variable {r : ℝ} {L : ℕ} {K : MinimiserConstants G r L} {hr : G.IsLogRadius r} {hG : G.LieInput}
 

@@ -20,7 +20,9 @@ public import CoreLean.WilsonLoop.Core.BoxPairCentreExists
 public import CoreLean.WilsonLoop.Core.BoxPairHolomorphic
 public import CoreLean.WilsonLoop.Core.BoxPairLabel
 public import CoreLean.WilsonLoop.Core.BoxPairMatched
+public import CoreLean.WilsonLoop.Core.BoxPairMatchedAnalytic
 public import CoreLean.WilsonLoop.Core.BoxPairNear
+public import CoreLean.WilsonLoop.Core.BoxPairObjectsReal
 public import CoreLean.WilsonLoop.Core.BoxPlaquettes
 public import CoreLean.WilsonLoop.Core.BoxShellActionGradient
 public import CoreLean.WilsonLoop.Core.CascadeComponents

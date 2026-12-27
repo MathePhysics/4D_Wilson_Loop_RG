@@ -978,6 +978,11 @@ theorem coreAttachments : True := by
   have _ := @Scales.IsAverageDefined.mem_unitaryGroup
   have _ := @DomainSeq.IsComplexAxialMinimiserDefined.complexAxialMinimiser_mem
   have _ := @_root_.CoreLean.GaugeGroup.mem_carrier_of_mem_sup_of_mem_unitaryGroup
+  -- the objects of the box at a pair are real at real averages, and F^d is holomorphic
+  -- (def:box-pair)
+  have _ := @CubeTestParams.IsBoxPairDefined.boxPairReference_mem_unitaryGroup
+  have _ := @CubeTestParams.IsBoxFieldDefined.analyticAt_boxPairTransform.{0}
+  have _ := @CubeTestParams.IsBoxFieldDefined.boxPairTransform_mem
   trivial
 
 end CoreLean.WilsonLoop

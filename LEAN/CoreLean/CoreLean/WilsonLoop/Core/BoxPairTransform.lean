@@ -31,7 +31,7 @@ a forest is `e^{iZ}` with a small `Z` (`RootedForest.exists_forestMatch_moveC_eq
 * Core, `prop:first-configuration` (the proof), `prop:box-pair`(i) (the proof), `def:box-pair`(i).
 -/
 
-public section
+@[expose] public section
 
 open Finset
 

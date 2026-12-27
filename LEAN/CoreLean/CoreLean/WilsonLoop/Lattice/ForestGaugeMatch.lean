@@ -22,6 +22,8 @@ With `P = 1` it is the transformation into the gauge of the forest (`forestGauge
 * `CoreLean.WilsonLoop.forestMatch_map`: it commutes with the homomorphisms of the group.
 * `CoreLean.WilsonLoop.forestGauge_forestMatch_smul`: the transformation of the matched field into
   the gauge of another forest, in which it has the same representative as `V`.
+* `CoreLean.WilsonLoop.forestMatch_mem`, `CoreLean.WilsonLoop.analyticAt_forestMatch`: its values
+  are in every subgroup which contains those of the fields, and it is analytic in the two fields.
 
 ## References
 
@@ -100,5 +102,47 @@ theorem forestGauge_forestMatch_smul (F' : RootedForest A T') :
       forestGauge A T' V * (forestMatch A T V P)⁻¹ := by
   rw [forestGauge_eq F', forestGauge_eq F']
   exact F'.transform_smul forestMatch_mem_trivialOff
+
+/-- **The matching transformation has its values in every subgroup which contains those of the two
+fields on the forest** (`forestGauge_mem`). -/
+theorem forestMatch_mem {S : Subgroup K} (hV : ∀ b ∈ T, V b.1 b.2 ∈ S) (hP : ∀ b ∈ T, P b.1 b.2 ∈ S)
+    (x : Site n) : forestMatch A T V P x ∈ S :=
+  mul_mem (inv_mem (forestGauge_mem hP x)) (forestGauge_mem hV x)
+
+section Analytic
+
+open scoped Matrix.Norms.L2Operator
+
+variable {N : ℕ} {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] {e₀ : E}
+
+local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
+local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
+
+/-- The transformation into the gauge of a forest is an analytic function of the field on the bonds
+of the forest (`RootedForest.analyticAt_transform`). -/
+theorem analyticAt_forestGauge (F : RootedForest A T) {V : E → Config N n}
+    (hV : ∀ b ∈ T, AnalyticAt ℂ (fun e ↦ (V e b.1 b.2 : Mat)) e₀) (x : Site n) :
+    AnalyticAt ℂ (fun e ↦ (forestGauge (K := GLN) A T (V e) x : Mat)) e₀ := by
+  simp only [forestGauge_eq F]
+  exact F.analyticAt_transform hV x
+
+/-- The matching transformation is an analytic function of the two fields on the bonds of the
+forest. -/
+theorem analyticAt_forestMatch (F : RootedForest A T) {V P : E → Config N n}
+    (hV : ∀ b ∈ T, AnalyticAt ℂ (fun e ↦ (V e b.1 b.2 : Mat)) e₀)
+    (hP : ∀ b ∈ T, AnalyticAt ℂ (fun e ↦ (P e b.1 b.2 : Mat)) e₀) (x : Site n) :
+    AnalyticAt ℂ (fun e ↦ (forestMatch (K := GLN) A T (V e) (P e) x : Mat)) e₀ :=
+  (analyticAt_forestGauge F hP x).val_units_inv.fun_mul (analyticAt_forestGauge F hV x)
+
+/-- The transform of an analytic family of fields by an analytic family of gauge transformations is
+analytic at a bond. -/
+theorem _root_.CoreLean.GaugeTransform.analyticAt_smul_apply {g : E → GaugeTransform GLN n}
+    {V : E → Config N n} {b : Fin 4 × Site n} (hg : ∀ x, AnalyticAt ℂ (fun e ↦ (g e x : Mat)) e₀)
+    (hV : AnalyticAt ℂ (fun e ↦ (V e b.1 b.2 : Mat)) e₀) :
+    AnalyticAt ℂ (fun e ↦ ((g e • V e) b.1 b.2 : Mat)) e₀ := by
+  simp only [GaugeTransform.smul_apply, Units.val_mul]
+  exact ((hg _).fun_mul hV).fun_mul (hg _).val_units_inv
+
+end Analytic
 
 end CoreLean.WilsonLoop
