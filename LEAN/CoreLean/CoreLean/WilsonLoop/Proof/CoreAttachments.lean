@@ -977,6 +977,10 @@ theorem coreAttachments : True := by
   -- uniformly in the scale.
   have _ := @MinimiserConstants.exists_norm_wilsonCollar_sub_le_pow
   have _ := @HasSupportMovedMinimiser.exists_norm_action_collar_sub_le
+  -- the counts of the sites of a component in the units of the localised layers are not bounded in
+  -- the order `n` (`lem:wilson-tail`, `cor:label-data-orders`), for which the collar is separate
+  have _ := @Label.IsSmallOld.pow_three_le_wilsonCount
+  have _ := @Label.IsSmallOld.pow_three_le_scaledSiteCount
   -- the plaquettes of `χ_in`, for the count of the inner part in (B1)(ii)
   have _ := @Label.mem_wilsonInnerSites_of_wilsonInnerWeight_ne_zero
   trivial

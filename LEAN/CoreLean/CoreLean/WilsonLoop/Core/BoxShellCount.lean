@@ -271,7 +271,8 @@ every stage, `N_i` the number of the sites of the layer `i` of the sequence loca
 subset `T`.  The set `X^{∼-1} \ W_h^{∼2}`, which contains the support of `ζ`, is one.
 
 For `T = X \ W_h` there is no such bound: next to the complement of `X` the localised sequence has
-all the layers `0, …, n`, whatever the label. -/
+the layer `0`, whatever the label, and the count is at least `(M L^n)³`
+(`Label.IsSmallOld.pow_three_le_scaledSiteCount`, `Core/CollarCount.lean`). -/
 theorem scaledSiteCount_sdiff_oldNbhd_le {T : Finset (Site C.size)}
     (hT : T ⊆ ℓ.wilsonInnerSites X \ ℓ.oldNbhd X (P.oldOrder n) 0) :
     (hX.stageLocalSeq hL 𝔫 m).scaledSiteCount T ≤

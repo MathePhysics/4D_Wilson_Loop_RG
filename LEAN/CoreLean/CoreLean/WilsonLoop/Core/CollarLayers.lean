@@ -8,10 +8,11 @@ public import CoreLean.WilsonLoop.Core.WilsonTail
 # The fine layers next to the outer boundary of a component — `lem:wilson-tail`
 
 A sequence localised to a component `X` has next to the complement of `X` the layers `0, …, n`,
-whatever the label.  The sites there, counted in the units of their layers, are not bounded in `n`:
-already the layer `0` contains the sites within `M₁` of the complement, and these are about
-`(M R_n)³ L^{3n}`.  So an estimate of the action near the outer boundary by the count of the sites
-alone does not suffice for `lem:wilson-tail`(5) and `prop:wilson-local-complex` of the Core
+whatever the label.  The number of the sites there, counted in the units of their layers, is not
+bounded in `n`: already the sites of the layer `0` with a neighbour outside of `X` are at least
+`(M L^n)³` (`Label.IsSmallOld.pow_three_le_sum_spacing`, `Core/CollarCount.lean`).  So an estimate
+of the action near the outer boundary by the count of the sites alone does not suffice for
+`lem:wilson-tail`(5) and `prop:wilson-local-complex` of the Core
 (`Continuum Limit Drafts/BALABAN_CORE.tex`).
 
 The remedy is the weighted distance.  A path from the outer collar of `X`, the sites at a distance

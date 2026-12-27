@@ -49,8 +49,8 @@ vanishes at the plaquettes with `χ_in = 1`, that is with all corners at a dista
 
 `|A(ζ, U^{ax}_X(W₂)) - A(ζ, U^{ax}_X(W₁))| ≤ C₁ w₀ κ (L M R_n)⁴ e^{-δ M R_n}`.
 
-The number of the sites of the collar in the units of their layers, which is not bounded in `n`,
-does not occur. -/
+The number of the sites of the collar in the units of their layers, which is not bounded in `n`
+(`Label.IsSmallOld.pow_three_le_scaledSiteCount`), does not occur. -/
 theorem HasSupportMovedMinimiser.exists_norm_action_collar_sub_le
     [ConnectedSpace G.carrier] (hS : HasSupportMovedMinimiser K hr hG Kd)
     (hK : K.IsMinimalOrbit hr hG) :
