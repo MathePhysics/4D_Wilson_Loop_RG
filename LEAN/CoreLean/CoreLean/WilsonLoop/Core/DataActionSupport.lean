@@ -18,6 +18,8 @@ public import CoreLean.WilsonLoop.GaugeGroup.Connected
   regular real field on a wide domain (`thm:landau-operators`).
 * `exists_supportedAveragesLieC`: at such a field the averages of supported fields take values
   in `𝔤ᶜ`.
+* `exists_operatorAlgebra_onGrid`: these operators, and `lem:constraint-remainder`, at the base of
+  `thm:support` on a fixed grid.
 * `exists_dataActionSlices_of_grid`: on a fixed grid the chart of the moved minimiser has the
   slices of all its inner data lines.
 * `RetainedVariationalProblemOnSupportAt.exists_closedChart_of_grid`: the chart of the moved
@@ -178,6 +180,51 @@ private theorem eventually_mul_le (C : ℝ) {c : ℝ} (hc : 0 < c) : ∀ᶠ α :
     simpa using (continuous_const_mul C).tendsto (0 : ℝ)
   exact ((h.eventually (gt_mem_nhds hc)).mono fun _ h ↦ h.le).filter_mono nhdsWithin_le_nhds
 
+/-- **The operators and the constraint remainder on a fixed grid** (Core `thm:landau-operators`,
+`lem:constraint-remainder`, at the base of `thm:support`). On the grid of the plaquette fields
+theorem, for all large separations and all small plaquette bounds `α`, the theorems for regular real
+fields apply to the extension by `1` of a field which satisfies `eq:base-setting`. -/
+theorem exists_operatorAlgebra_onGrid (hG : G.LieInput) (hGc : IsClosed G.mats)
+    (hconn : IsConnected (G.carrier : Set Matˣ)) {L : ℕ} (hL : 3 ≤ L) :
+    ∃ (m : ℕ) (c₄ c₄' C₂ C₃ C_Q C_Q' : ℝ), 2 ≤ m ∧ 0 < c₄ ∧ 0 ≤ C₃ ∧
+      ∀ (m₁ R₁ : ℕ) (ρ cBox BBox : ℝ), m ≤ m₁ → 0 < cBox →
+        RetainedPlaquetteFieldsTheorem hG L m₁ R₁ ρ cBox BBox →
+      ∃ c : ℝ, 0 < c ∧ ∀ S : SeqDom, S.L = L → S.mM = m₁ → 21 * S.L ≤ S.R →
+        max ρ (6 * (L : ℝ) * R₁ * (L : ℝ) ^ m₁) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) →
+        10 * S.L ^ m₁ < S.L ^ S.mT →
+        ∀ Ω : Set (Tor (ellT S.L S.mT)), S.IsWide Ω → SupportCollar S (S.ef ⁻¹' Ω) →
+        (∃ C ⊆ Lat (ellT S.L S.mT) (sM S 0), Ω = ⋃ x ∈ C, cell (sM S 0) x) →
+        ∀ Z, RetainedBaseNeighbourhood S m₁ R₁ Ω Z →
+        ∀ (U : Config N (SequenceAverages.N0 S)) (α : ℝ), 0 < α → α ≤ c →
+          LatticeKappa.IsGField G U → RetainedBaseFieldBounds hG Z U α →
+          (RetainedCriticalSupportedGreenData hG Ω (retainedBaseGaugeExtension Z U) →
+            RetainedCriticalSupportedOperatorAlgebra hG Ω (retainedBaseGaugeExtension Z U)) ∧
+          RetainedConstraintRemainderAt Ω (retainedBaseGaugeExtension Z U) 1 c₄ c₄' C₂ C₃ C_Q
+            C_Q' := by
+  obtain ⟨m, aOp, hm, haOp, hops⟩ := exists_retainedCriticalSupportedOperatorAlgebra hG hGc hconn hL
+  obtain ⟨aRem, c₄, c₄', C₂, C₃, C_Q, C_K, haRem, hc₄, hC₃, hrem⟩ :=
+    exists_retainedConstraintRemainderAt hG hGc hconn hL
+  refine ⟨m, c₄, c₄', C₂, C₃, C_Q, C_K, hm, hc₄, hC₃, fun m₁ R₁ ρ cBox BBox hm₁ hcBox hfields ↦ ?_⟩
+  let q := retainedPlaquetteCoefficient L R₁ BBox
+  have hq : 0 ≤ q := zero_le_one.trans (le_max_left _ _)
+  obtain ⟨c, hcbox, hcop, hcrem, hc⟩ := ((eventually_mul_le
+      ((20 * (L : ℝ) + 3 * R₁) * (L : ℝ) ^ m₁ * (L : ℝ) ^ 3) hcBox).and
+    ((eventually_mul_le ((L : ℝ) ^ m₁ * q) haOp).and
+      ((eventually_mul_le ((L : ℝ) ^ m₁ * q) haRem).and self_mem_nhdsWithin))).exists
+  refine ⟨c, hc, fun S hSL hSM hSR hSep hLarge Ω hΩ hΩc hgrid Z hZ U α hα hαc hU hB ↦ ?_⟩
+  have hVG : LatticeKappa.IsGField G (retainedBaseGaugeExtension Z U) :=
+    retained_plaquette_extension_gauge S Z U fun i x _ ↦ hU i x
+  have hreg := regWide_of_plaquetteFields hfields hSL hSM hSep hLarge hΩ hΩc hgrid hZ hα
+    ((mul_le_mul_of_nonneg_left hαc (by positivity)).trans hcbox) hU hB
+  have hqα : 0 ≤ q * α := mul_nonneg hq hα.le
+  have hle {a : ℝ} (h : (L : ℝ) ^ m₁ * q * c ≤ a) : (S.L : ℝ) ^ S.mM * (q * α) ≤ a := by
+    rw [hSL, hSM, ← mul_assoc]
+    exact (mul_le_mul_of_nonneg_left hαc (by positivity)).trans h
+  exact ⟨hops S hSL (hSM ▸ hm₁) hSR (hSM ▸ hLarge) Ω hΩ
+    (fun hM hR ↦ retained_base_grid_dirichlet le_rfl (retained_base_cells le_rfl) Ω hgrid hM
+      (by simpa [retainedBaseReblock] using hR)) _ hVG _ hqα hreg (hle hcop),
+    hrem S hSL (hSM ▸ hm.trans hm₁) hSR Ω hΩ _ hVG _ hqα hreg (hle hcrem)⟩
+
 /-- **The slices on a fixed grid** (Core `thm:critical`, `thm:support`). The critical
 configurations of the supported background and those of the moved background are built on the
 same grid. On a smaller plaquette ball both charts exist at the same field, and
@@ -190,24 +237,19 @@ theorem exists_dataActionSlices_of_grid (hG : G.LieInput) (hGc : IsClosed G.mats
       RetainedSupportedMovedBackgroundOnGridWithReconstruction hG L m₁ R₁ βb →
       ∃ Ccf : ℝ, 0 < Ccf ∧ RetainedSupportedMovedBackgroundOnGridWithProperty hG L m₁ R₁ βb
         (DataActionSlices hG Ccf) := by
-  obtain ⟨m, aOp, hm, haOp, hops⟩ := exists_retainedCriticalSupportedOperatorAlgebra hG hGc hconn hL
-  obtain ⟨aRem, c₄, c₄', C₂, C₃, C_Q, C_K, haRem, hc₄, hC₃, hrem⟩ :=
-    exists_retainedConstraintRemainderAt hG hGc hconn hL
+  obtain ⟨m, c₄, c₄', C₂, C₃, C_Q, C_K, hm, hc₄, hC₃, halgebra⟩ :=
+    exists_operatorAlgebra_onGrid hG hGc hconn hL
   refine ⟨m, fun m₁ R₁ ρ cBox BBox βb hm₁ hR₁ hcBox hfields hcritical hmoved ↦ ?_⟩
+  obtain ⟨cAlg, hcAlg, halg⟩ := halgebra m₁ R₁ ρ cBox BBox hm₁ hcBox hfields
   obtain ⟨εCf, rCf, Ccf, hεCf, hrCf, hCcf, hdata⟩ := retained_background_constraint_on G L hL
   obtain ⟨P, ρ', c, BBox', θ, Bd, c₅, κ, κ', a₄, a₅, B₅, t', -, -, hc, -, -, -, -, hBd, hc₅, hκ,
     hκ', ha₄, ha₅, -, -, hbg⟩ := hcritical
   obtain ⟨a, ε₀, r, t, δ, B₆, B₆', ϱ, δMax, ha, hε₀, hr, ht, hδ, hδMax, hB₆, hB₆', hmv⟩ := hmoved
-  let q := retainedPlaquetteCoefficient L R₁ BBox
   let q' := retainedPlaquetteCoefficient L R₁ BBox'
-  obtain ⟨α, hαa, hαc, hαbox, hαop, hαrem, hα₅, hα⟩ := ((eventually_mul_le 1 ha).and
-    ((eventually_mul_le 1 hc).and ((eventually_mul_le
-      ((20 * (L : ℝ) + 3 * R₁) * (L : ℝ) ^ m₁ * (L : ℝ) ^ 3) hcBox).and
-    ((eventually_mul_le ((L : ℝ) ^ m₁ * q) haOp).and
-      ((eventually_mul_le ((L : ℝ) ^ m₁ * q) haRem).and
-        ((eventually_mul_le (((L : ℝ) ^ m₁ + 1) * q') ha₅).and self_mem_nhdsWithin)))))).exists
-  rw [one_mul] at hαa hαc
-  have hq : 0 ≤ q := zero_le_one.trans (le_max_left _ _)
+  obtain ⟨α, hαa, hαc, hαalg, hα₅, hα⟩ := ((eventually_mul_le 1 ha).and
+    ((eventually_mul_le 1 hc).and ((eventually_mul_le 1 hcAlg).and
+      ((eventually_mul_le (((L : ℝ) ^ m₁ + 1) * q') ha₅).and self_mem_nhdsWithin)))).exists
+  rw [one_mul] at hαa hαc hαalg
   refine ⟨Ccf, hCcf, α, min ε₀ εCf, min r rCf, t, δ, B₆, B₆',
     max ϱ (max ρ' (max ρ (6 * (L : ℝ) * R₁ * (L : ℝ) ^ m₁))), δMax, hα, lt_min hε₀ hεCf,
     lt_min hr hrCf, ht, hδ, hδMax, hB₆, hB₆', ?_⟩
@@ -233,21 +275,15 @@ theorem exists_dataActionSlices_of_grid (hG : G.LieInput) (hGc : IsClosed G.mats
   -- the operators and the chart with the fixed-point equations at the same field
   have hVG : LatticeKappa.IsGField G V :=
     retained_plaquette_extension_gauge S Z U fun i x _ ↦ hU i x
-  have hreg := regWide_of_plaquetteFields hfields hSL hSM hs₃ hLarge hΩ hΩc hgrid hZ hα hαbox hU hB
-  have hqα : 0 ≤ q * α := mul_nonneg hq (le_of_lt hα)
   have hm₂ : 2 ≤ S.mM := hSM ▸ hm.trans hm₁
-  have halg := hops S hSL (hSM ▸ hm₁) (by omega) (hSM ▸ hLarge) Ω hΩ
-    (fun hM hR ↦ retained_base_grid_dirichlet le_rfl (retained_base_cells le_rfl) Ω hgrid hM
-      (by simpa [retainedBaseReblock] using hR)) V hVG _ hqα hreg
-    (by rw [hSL, hSM, ← mul_assoc]; exact hαop)
-  have hremV := hrem S hSL hm₂ (by omega) Ω hΩ V hVG _ hqα hreg
-    (by rw [hSL, hSM, ← mul_assoc]; exact hαrem)
+  obtain ⟨halgV, hremV⟩ := halg S hSL hSM (by omega) hs₃ hLarge Ω hΩ hΩc hgrid Z hZ U α hα hαalg
+    hU hB
   have hbgV := hbg S hSL hSM hs₂ hTor hLarge Ω hΩ hΩc hgrid Z hZ U α (le_of_lt hα) hαc
     (fun i x _ ↦ hU i x) hB (by rw [← mul_assoc]; exact hα₅)
   obtain ⟨_, _, _, _, hopV⟩ := hbgV.operators
   obtain ⟨D', F₀', F₁', hfix, hconcl, -⟩ := hbgV.reconstructions
   exact dataActionSlice_of_fixedChart hΩ hΩc hsep
-    (halg (retained_critical_supported_green_data hG Ω V _ hΩ hm₂ hsep
+    (halgV (retained_critical_supported_green_data hG Ω V _ hΩ hm₂ hsep
       (fun μ x hx ↦ (truncD_of_mem hx).symm) hopV))
     (fun i x ↦ AverageHolo.carrier_le_complexified G hGc hconn (hVG i x)) zero_le_one hc₄ hC₃ hremV
     hκ.le (retainedLinearisingRadius_conditions (zero_le_one.trans hBd) hc₅ hκ hκ').1 ha₄ ha₅
