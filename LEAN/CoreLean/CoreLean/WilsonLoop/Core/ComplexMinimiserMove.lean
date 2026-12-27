@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.ComplexMinimiserDefined
+public import CoreLean.WilsonLoop.Core.FormMove
 
 /-!
 # The minimiser at a move of its regular data — `eq:moved-minimiser`, `lem:label-data-complex`
@@ -44,19 +45,18 @@ local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 variable {G : GaugeGroup N} {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ}
 
 /-- **`U = (e^{ia₀ℋ}U₀)^w` with bounds** (Core, `eq:moved-minimiser`, `lem:label-data-complex`): the
-form `ℋ` has values in `𝔤^c`, `a_i‖ℋ‖` and `a_i²‖∇_{U₀}ℋ‖` are at most `t` at the sites of the layer
-`i` of the sequence, and the gauge transformation `w` has values in the complexified group and is
-within `s` of `1`. -/
+form `ℋ` has values in `𝔤^c` (`IsFormMove`, on the whole lattice), `a_i‖ℋ‖` and
+`a_i²‖∇_{U₀}ℋ‖` are at most `t` at the sites of the layer `i` of the sequence, and the gauge
+transformation `w` has values in the complexified group and is within `s` of `1`. -/
 structure IsMovedConfig (D : DomainSeq S e he R) (U₀ : GField G S.size) (t s : ℝ)
     (U : Config N S.size) : Prop where
   /-- The form `ℋ` and the gauge transformation `w`. -/
   exists_form : ∃ (H : Form1 N S.size) (w : Site S.size → GLN),
-    U = (moveC U₀.toConfig (((S.spacing 0 : ℝ) : ℂ) • H)).gauge w ∧
-      (∀ μ x, H μ x ∈ G.lieC) ∧
+    IsFormMove G Finset.univ (S.spacing 0) U₀.toConfig H w U ∧
       (∀ μ x, S.spacing (D.toDomSeq.sc x) * ‖H μ x‖ ≤ t) ∧
       (∀ ν μ x, S.spacing (D.toDomSeq.sc x) ^ 2 *
         ‖Dfw ((S.spacing 0 : ℝ) : ℂ) U₀.toConfig ν (H μ) x‖ ≤ t) ∧
-      ∀ x, w x ∈ G.complexified ∧ ‖(w x : Mat) - 1‖ ≤ s
+      ∀ x, ‖(w x : Mat) - 1‖ ≤ s
 
 /-- **The minimiser at a move of its regular data** (Core, `eq:moved-minimiser`,
 `thm:background-field`(ii), `lem:gauged-bound`; one stage of the proof of `lem:label-data-complex`):
@@ -97,10 +97,12 @@ theorem exists_isMovedConfig_complexAxialMinimiser [NeZero N] [CompactSpace G.ca
       WalkLocal.vectorBlockSpacing D.toSeqDom (x.cast D.size_eq_N0) :=
     D.spacing_le_vectorBlockSpacing (D.toDomSeq.sc_le x) (by
       simpa using D.mem_toDomSeq_Ω.1 ((D.toDomSeq.mem_iff x _).2 le_rfl))
+  have hnear' := (hnear hS hmT D hRM W hW a₀v ρ B₆ V₀ U₀ h α hα hαc.1.1 hU _ hρ _ ht hBη.1.1).1
   refine ⟨hdef hS D hRM W hW a₀v ρ B₆ V₀ U₀ h α hα hαc.1.2 hU _ hone hρ (ht.trans hBη.1.2),
-    ⟨_, _, complexAxialMinimiser_eq_gauge, h.complexAxialForm_mem_lieC hρ, fun μ x ↦ ?_,
-      fun ν μ x ↦ ?_, (hnear hS hmT D hRM W hW a₀v ρ B₆ V₀ U₀ h α hα hαc.1.1 hU _ hρ _ ht
-        hBη.1.1).1⟩⟩
+    ⟨D.complexAxialForm hG W V₀ U₀ ρ B₆ (V.toLayer D), _, ?_, fun μ x ↦ ?_, fun ν μ x ↦ ?_,
+      fun x ↦ (hnear' x).2⟩⟩
+  · rw [complexAxialMinimiser_eq_gauge]
+    exact .self (h.complexAxialForm_mem_lieC hρ) fun x ↦ (hnear' x).1
   · exact h.mul_norm_complexAxialForm_le hρ ht (hsp x) μ
   · exact h.sq_mul_norm_Dfw_complexAxialForm_le hρ ht (S.spacing_pos _).le (hsp x) ν μ
 

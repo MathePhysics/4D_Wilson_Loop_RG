@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.ComparisonBounds
 public import CoreLean.WilsonLoop.Core.ComplexAxialMinimiser
+public import CoreLean.WilsonLoop.Core.FormMove
 public import CoreLean.WilsonLoop.Core.HolomorphicFamily
 public import CoreLean.WilsonLoop.Core.LayerGain
 public import CoreLean.WilsonLoop.GaugeGroup.UnitaryLogarithm
@@ -216,20 +217,13 @@ end DomainSeq
 /-- **The move to a configuration at complex data** (Core, `prop:comparison`(ii), (iii),
 `lem:gauged-bound`), for a sequence `D`, a gauge field `V` on the fine lattice and rows `b` with
 values in `𝔤^c`: a form `H` with values in `𝔤^c` and a gauge transformation `w` with values in
-`G^c` such that the configuration `U'` is `(e^{ia₀H}V)^w` on the bonds in `W`, with the first line
-of `eq:comparison` and the bound of `w - id` (`HasComparisonBounds`).  The second line, for rows
-which grow with the distance, is `HasComparisonBounds.size_le_of_rowGrowthLE`. -/
+`G^c` such that the configuration `U'` is `(e^{ia₀H}V)^w` on the bonds in `W` (`IsFormMove`), with
+the first line of `eq:comparison` and the bound of `w - id` (`HasComparisonBounds`).  The second
+line, for rows which grow with the distance, is `HasComparisonBounds.size_le_of_rowGrowthLE`. -/
 structure IsComplexComparisonMove (D : DomainSeq S e he R) (W : Finset (Site S.size))
     (V : GField G S.size) (δ C C' : ℝ) (b : LBond D.toSeqDom → Mat) (U' : Config N S.size)
     (H : Form1 N S.size) (w : Site S.size → GLN) : Prop
-    extends HasComparisonBounds D V δ C C' b H w where
-  /-- The configuration is the moved field on the bonds in `W`. -/
-  eq_gauge_moveC : ∀ c ∈ bondsIn W, U' c.1 c.2 =
-    (AverageHolo.moveC V.toConfig ((S.spacing 0 : ℂ) • H)).gauge w c.1 c.2
-  /-- The form has values in `𝔤^c`. -/
-  mem_lieC : ∀ μ x, H μ x ∈ G.lieC
-  /-- The gauge transformation has values in `G^c`. -/
-  gauge_mem_complexified : ∀ x, w x ∈ G.complexified
+    extends HasComparisonBounds D V δ C C' b H w, IsFormMove G W (S.spacing 0) V.toConfig H w U'
 
 /-- **Comparison of two minimisers at complex data** (Core, `prop:comparison`(ii), (iii) with the
 remark after `def:chain-pair`): let `V` be a field in the axial gauge whose restriction to `W` is

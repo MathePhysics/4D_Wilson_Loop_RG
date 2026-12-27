@@ -799,6 +799,7 @@ public import CoreLean.WilsonLoop.Core.FluctuationJacobianMeasurability
 public import CoreLean.WilsonLoop.Core.FluctuationJacobianScaled
 public import CoreLean.WilsonLoop.Core.FluctuationLogCoordinate
 public import CoreLean.WilsonLoop.Core.FluctuationPolymers
+public import CoreLean.WilsonLoop.Core.FormMove
 public import CoreLean.WilsonLoop.Core.FormOperatorExtendByZero
 public import CoreLean.WilsonLoop.Core.FormPullback
 public import CoreLean.WilsonLoop.Core.FormPullbackEquiv

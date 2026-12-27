@@ -170,10 +170,10 @@ theorem IsMovedStage.mono {Z : ℓ.RealCentre P X 𝔫.cubeTest.hG} {W : Complex
     hX.IsMovedStage hL 𝔫 Z W A B₆ Cgm m b' where
   isMoveOn i hi := (h.isMoveOn i hi).mono subset_rfl hb
   isMovedConfig := by
-    obtain ⟨H, w, hU, hH, hb₁, hb₂, hw⟩ := h.isMovedConfig.exists_form
+    obtain ⟨H, w, hU, hb₁, hb₂, hw⟩ := h.isMovedConfig.exists_form
     have hB := mul_le_mul_of_nonneg_left hb hB₆
-    exact ⟨H, w, hU, hH, fun μ x ↦ (hb₁ μ x).trans hB, fun ν μ x ↦ (hb₂ ν μ x).trans hB,
-      fun x ↦ ⟨(hw x).1, (hw x).2.trans (mul_le_mul_of_nonneg_left hB hCgm)⟩⟩
+    exact ⟨H, w, hU, fun μ x ↦ (hb₁ μ x).trans hB, fun ν μ x ↦ (hb₂ ν μ x).trans hB,
+      fun x ↦ (hw x).trans (mul_le_mul_of_nonneg_left hB hCgm)⟩
 
 end IsSmallOld
 

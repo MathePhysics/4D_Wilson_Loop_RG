@@ -248,11 +248,13 @@ theorem exists_isMoveOn_complexAverage (hG : G.LieInput) (L : ℕ) :
   intro S hS hmT e he R D hRM W U₀ α hα hαc hU U t s ht hs hts hmc n hn T hT
   subst hS
   rw [le_div_iff₀ (by positivity)] at hαc hts
-  obtain ⟨F, w, rfl, hFm, hFn, -, hw⟩ := hmc.exists_form
+  obtain ⟨F, w, hF, hFn, -, hw⟩ := hmc.exists_form
+  obtain rfl := hF.eq_of_univ
   have hts' : S.L * t + s ≤ (t + s) * S.L := by nlinarith
   have key (b) (hb : b ∈ T) := H rfl hmT D hRM hα ((le_mul_of_one_le_right hα hL).trans hαc) hU
-    (by positivity : 0 ≤ S.L * t) hs (hts'.trans hts) hFm (fun x ↦ (hw x).1) hn (hT b hb).1
-    (hT b hb).2 (D.normLeOnBlocks_of_mem_bondsMeeting hRM hFn hn (hT b hb).1) fun x _ ↦ (hw x).2
+    (by positivity : 0 ≤ S.L * t) hs (hts'.trans hts) hF.mem_lieC hF.gauge_mem_complexified hn
+    (hT b hb).1 (hT b hb).2 (D.normLeOnBlocks_of_mem_bondsMeeting hRM hFn hn (hT b hb).1)
+    fun x _ ↦ hw x
   refine ⟨fun b hb ↦ (key b hb).1, fun b hb ↦ ?_⟩
   obtain ⟨Y, hY, hYn, hYe⟩ := (key b hb).2
   exact ⟨Y, hY, hYn.trans (by nlinarith), hYe⟩

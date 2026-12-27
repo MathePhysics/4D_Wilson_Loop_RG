@@ -100,7 +100,7 @@ regular data of `def:chain-pair`(ii)): there are numbers `δ > 0`, `C ≥ 0`, `C
 with the following property.  Let `D` be a sequence of domains which fits `K`, with `RM ≥ ϱ`, and
 `W` a support of it.  Let the data of the centre `Z` be regular on `W` with a constant
 `0 ≤ ε ≤ c₀`, let its field continue their minimal configuration in the axial gauge, and let its
-radius be `C_d ε` and its bound `B₆`.  Let `V` be data at which the minimiser about `Z` is defined;
+radius be `C_d ε`.  Let `V` be data at which the minimiser about `Z` is defined;
 only the clauses on the rows `b = (1/i) log(V (𝖣^r)⁻¹)` are used.  Then the minimiser is
 `(e^{ia₀H}c^r)^w` on `W`, with the bounds of the first line of `eq:comparison` at the rows `b`.
 
@@ -115,7 +115,7 @@ theorem HasSupportMovedMinimiser.exists_isComplexComparisonMove_centre [Connecte
       ∀ ⦃Z : MinimiserCentre G S⦄, IsRegularData hr D W.sites Z.data ε →
       SupportField.restrict W.sites Z.field =
         axialMinimiser hr D W.sites hG (TransportRule.mean S hr hG) K.a₀v K.a₁v Z.data →
-      Z.radius = Kd.Cd * ε → Z.bound = Kd.B₆ →
+      Z.radius = Kd.Cd * ε →
       ∀ ⦃V : LBond D.toSeqDom → (Matrix (Fin N) (Fin N) ℂ)ˣ⦄,
       D.IsComplexAxialMinimiserDefined hG W.sites K.a₀v Z.data Z.field Z.radius Z.bound V →
       ∃ H w, IsComplexComparisonMove D W.sites ((SupportField.restrict W.sites Z.field).extend 1)
@@ -126,7 +126,7 @@ theorem HasSupportMovedMinimiser.exists_isComplexComparisonMove_centre [Connecte
   have hCd' : 0 < Kd.Cd' := by linarith [Kd.one_add_four_mul_Cd_le]
   have ha₁ := K.a₁v_pos
   refine ⟨δ, C, C', ϱ, min c (K.a₁v / Kd.Cd') / (9 * Kd.Cd), hδ, hC, hC', by positivity, ?_⟩
-  intro S e he R _ D hD hϱ hM hR heM₁ W ε hε hεc Z hZ hfield hrad hbd V hV
+  intro S e he R _ D hD hϱ hM hR heM₁ W ε hε hεc Z hZ hfield hrad V hV
   -- the centre with the radius `C_d a`, `a = 9 C_d ε`
   rw [le_div_iff₀' (by positivity)] at hεc
   obtain ⟨hac, haK⟩ := le_min_iff.1 hεc
@@ -169,7 +169,7 @@ theorem HasSupportMovedMinimiser.exists_isSmoothLayerMove_centre [ConnectedSpace
       ∀ ⦃Z : MinimiserCentre G S⦄, IsRegularData hr D W.sites Z.data ε →
       SupportField.restrict W.sites Z.field =
         axialMinimiser hr D W.sites hG (TransportRule.mean S hr hG) K.a₀v K.a₁v Z.data →
-      Z.radius = Kd.Cd * ε → Z.bound = Kd.B₆ →
+      Z.radius = Kd.Cd * ε →
       ∀ ⦃V : LBond D.toSeqDom → (Matrix (Fin N) (Fin N) ℂ)ˣ⦄,
       D.IsComplexAxialMinimiserDefined hG W.sites K.a₀v Z.data Z.field Z.radius Z.bound V →
       ∀ ⦃β : Site S.size → ℝ⦄, (∀ x ∈ W.sites, 0 ≤ β x) →
@@ -181,9 +181,9 @@ theorem HasSupportMovedMinimiser.exists_isSmoothLayerMove_centre [ConnectedSpace
   have hc₁ := summationC1_nonneg L (1 / 2) (δ / 2)
   refine ⟨δ / 2, (1 + C') * (C * (8 * summationC1 L (1 / 2) (δ / 2))),
     max ϱ (summationR1 L (1 / 2) (δ / 2)), c, half_pos hδ, by positivity, hc, ?_⟩
-  intro S e he R _ D hD hϱ hM hR heM₁ W ε hε hεc Z hZ hfield hrad hbd V hV β hβ hrow
+  intro S e he R _ D hD hϱ hM hR heM₁ W ε hε hεc Z hZ hfield hrad V hV β hβ hrow
   obtain ⟨hϱ₁, hϱ₂⟩ := max_le_iff.1 hϱ
-  obtain ⟨H, w, h⟩ := hmain hD hϱ₁ hM hR W hε hεc hZ hfield hrad hbd hV
+  obtain ⟨H, w, h⟩ := hmain hD hϱ₁ hM hR W hε hεc hZ hfield hrad hV
   refine ⟨H, w, (h.isSmoothLayerMove.mono subset_rfl fun x hx ↦ ?_).congr (fun c hc ↦ ?_)
     fun _ _ ↦ rfl⟩
   · obtain rfl := hD.L_eq

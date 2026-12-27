@@ -193,8 +193,8 @@ theorem IsMovedConfig.norm_plaquetteActionOn_sub_le {V : GField G S.size} {t s :
     ‖plaquetteActionOn W w U - plaquetteActionOn W w V.toConfig‖ ≤
       180 * w₀ * D.scaledSiteCount W * (2 * ((S.L : ℝ) ^ 2 * t)) *
         (Real.sqrt N * ((S.L : ℝ) ^ 2 * tX) + 10 * (2 * ((S.L : ℝ) ^ 2 * t))) := by
-  obtain ⟨H, u, rfl, hform⟩ := hm.exists_form
-  obtain ⟨-, hH, hD, -⟩ := hform
+  obtain ⟨H, u, hform, hH, hD, -⟩ := hm.exists_form
+  obtain rfl := hform.eq_of_univ
   rw [plaquetteActionOn_eq_of_eqOnBondsIn_gauge (u := u) (fun _ _ ↦ rfl)]
   have ht : 0 ≤ t := (mul_nonneg (S.spacing_pos _).le (norm_nonneg _)).trans (hH 0 0)
   have hL : 1 ≤ (S.L : ℝ) := by exact_mod_cast S.L_pos
