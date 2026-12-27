@@ -9,8 +9,8 @@ public import Mathlib.Data.Nat.Choose.Multinomial
 /-!
 # The exponential of a series as a sum over multiplicities
 
-For an absolutely summable family `x : ι → 𝔸` in a complete normed commutative algebra over `ℝ`
-or `ℂ`,
+For an absolutely summable family `x : ι → 𝔸` in a complete normed commutative `ℚ`-algebra (for
+instance over `ℝ` or `ℂ`),
 `exp (∑' i, x i) = ∑_μ ∏_{i ∈ supp μ} x iᵐ⁽ⁱ⁾ / μ(i)!`,
 the sum over the finitely supported multiplicities `μ : ι →₀ ℕ`, absolutely convergent.  This is
 the expansion `exp (Σ_i x_i) = Π_i Σ_{n ≥ 0} x_iⁿ / n!` of an exponential into the occurrences of
@@ -23,7 +23,8 @@ exponential of a cluster expansion (the old occurrences of [WL] `eq:old-occurren
   form, `Σ_{μ ∈ s.finsuppAntidiag n} ∏_i (μ(i)!)⁻¹ • x iᵐ⁽ⁱ⁾ = (n!)⁻¹ • (Σ_{i ∈ s} x i)ⁿ`;
   `Finset.sum_finsuppAntidiag_prod_pow_div_factorial` in a field.
 * `NormedSpace.summable_norm_finsupp_prod_inv_factorial_smul_pow`: the terms are absolutely
-  summable.
+  summable.  The algebra results are stated, as Mathlib's `NormedSpace.exp_sum`, in a complete
+  normed commutative `ℚ`-algebra, with the `ℚ`-scalars `(n!)⁻¹`.
 * `NormedSpace.hasSum_finsupp_prod_inv_factorial_smul_pow`: the exponential formula
   `HasSum (fun μ ↦ μ.prod fun i n ↦ (n!)⁻¹ • x i ^ n) (exp (∑' i, x i))`;
   `NormedSpace.hasSum_subtype_finsupp_prod_inv_factorial_smul_pow`,
@@ -146,14 +147,15 @@ theorem summable_norm_indicator_iff_subtype {E : Type*} [SeminormedAddCommGroup 
 
 namespace NormedSpace
 
-variable [RCLike 𝕂] [NormedCommRing 𝔸] [NormedAlgebra 𝕂 𝔸]
+variable [NormedCommRing 𝔸] [NormedAlgebra ℚ 𝔸]
 
 /-- At nonzero multiplicities, the norm of the term is at most the term of the norms. -/
 theorem norm_finsupp_prod_inv_factorial_smul_pow_le {μ : ι →₀ ℕ} (hμ : μ ≠ 0) (x : ι → 𝔸) :
-    ‖μ.prod fun i k ↦ (k ! : 𝕂)⁻¹ • x i ^ k‖ ≤ μ.prod fun i k ↦ ‖x i‖ ^ k / k ! := by
+    ‖μ.prod fun i k ↦ (k ! : ℚ)⁻¹ • x i ^ k‖ ≤ μ.prod fun i k ↦ ‖x i‖ ^ k / k ! := by
   refine (norm_prod_le' _ (Finsupp.support_nonempty_iff.2 hμ) _).trans
     (prod_le_prod₀ (fun i _ ↦ norm_nonneg _) fun i hi ↦ ?_)
-  rw [norm_smul, norm_inv, RCLike.norm_natCast, inv_mul_eq_div]
+  rw [norm_smul, norm_inv, ← Rat.norm_cast_real, Rat.cast_natCast, RCLike.norm_natCast,
+    inv_mul_eq_div]
   exact div_le_div_of_nonneg_right
     (norm_pow_le' _ (Nat.pos_of_ne_zero (Finsupp.mem_support_iff.1 hi))) (by positivity)
 
@@ -161,7 +163,7 @@ theorem norm_finsupp_prod_inv_factorial_smul_pow_le {μ : ι →₀ ℕ} (hμ : 
 `Σ' i, ‖x i‖ < ∞`, the norms of the terms `∏_i (μ(i)!)⁻¹ • x iᵐ⁽ⁱ⁾` are summable over the
 multiplicities `μ`. -/
 theorem summable_norm_finsupp_prod_inv_factorial_smul_pow {x : ι → 𝔸} (hx : Summable (‖x ·‖)) :
-    Summable fun μ : ι →₀ ℕ ↦ ‖μ.prod fun i k ↦ (k ! : 𝕂)⁻¹ • x i ^ k‖ :=
+    Summable fun μ : ι →₀ ℕ ↦ ‖μ.prod fun i k ↦ (k ! : ℚ)⁻¹ • x i ^ k‖ :=
   Summable.of_norm_bounded_eventually
     (Real.summable_finsupp_prod_pow_div_factorial (fun i ↦ norm_nonneg _) hx)
     ((eventually_cofinite_ne 0).mono fun μ hμ ↦ by
@@ -171,13 +173,13 @@ theorem summable_norm_finsupp_prod_inv_factorial_smul_pow {x : ι → 𝔸} (hx 
 /-- On the multiplicities supported in `S`, the terms of `x` are those of `S.indicator x`. -/
 theorem finsupp_prod_indicator_inv_factorial_smul_pow {S : Set ι} (x : ι → 𝔸)
     {μ : ι →₀ ℕ} (hμ : ↑μ.support ⊆ S) :
-    (μ.prod fun i k ↦ (k ! : 𝕂)⁻¹ • S.indicator x i ^ k) =
-      μ.prod fun i k ↦ (k ! : 𝕂)⁻¹ • x i ^ k :=
+    (μ.prod fun i k ↦ (k ! : ℚ)⁻¹ • S.indicator x i ^ k) =
+      μ.prod fun i k ↦ (k ! : ℚ)⁻¹ • x i ^ k :=
   Finsupp.prod_congr fun i hi ↦ by rw [Set.indicator_of_mem (hμ hi)]
 
 /-- The terms of `S.indicator x` vanish off the multiplicities supported in `S`. -/
 theorem support_finsupp_prod_indicator_inv_factorial_smul_pow_subset (S : Set ι) (x : ι → 𝔸) :
-    Function.support (fun μ : ι →₀ ℕ ↦ μ.prod fun i k ↦ (k ! : 𝕂)⁻¹ • S.indicator x i ^ k) ⊆
+    Function.support (fun μ : ι →₀ ℕ ↦ μ.prod fun i k ↦ (k ! : ℚ)⁻¹ • S.indicator x i ^ k) ⊆
       {μ | ↑μ.support ⊆ S} := by
   intro μ hμ
   by_contra hμS
@@ -191,8 +193,8 @@ absolutely summable.** -/
 theorem summable_norm_subtype_finsupp_prod_inv_factorial_smul_pow {S : Set ι} {x : ι → 𝔸}
     (hx : Summable fun i : S ↦ ‖x i‖) :
     Summable fun μ : {μ : ι →₀ ℕ // ↑μ.support ⊆ S} ↦
-      ‖μ.1.prod fun i k ↦ (k ! : 𝕂)⁻¹ • x i ^ k‖ :=
-  ((summable_norm_finsupp_prod_inv_factorial_smul_pow (𝕂 := 𝕂)
+      ‖μ.1.prod fun i k ↦ (k ! : ℚ)⁻¹ • x i ^ k‖ :=
+  ((summable_norm_finsupp_prod_inv_factorial_smul_pow
     (summable_norm_indicator_iff_subtype.2 hx)).subtype fun μ : ι →₀ ℕ ↦ ↑μ.support ⊆ S).congr
     fun μ ↦ by simp only [Function.comp_apply, finsupp_prod_indicator_inv_factorial_smul_pow x μ.2]
 
@@ -203,13 +205,13 @@ supported in a finite set `s` sum to `exp (Σ_{i ∈ s} x i)`. -/
 theorem tsum_indicator_finsupp_prod_inv_factorial_smul_pow {x : ι → 𝔸} (hx : Summable (‖x ·‖))
     (s : Finset ι) :
     ∑' μ, {μ : ι →₀ ℕ | μ.support ⊆ s}.indicator
-      (fun μ ↦ μ.prod fun i k ↦ (k ! : 𝕂)⁻¹ • x i ^ k) μ = exp (∑ i ∈ s, x i) := by
+      (fun μ ↦ μ.prod fun i k ↦ (k ! : ℚ)⁻¹ • x i ^ k) μ = exp (∑ i ∈ s, x i) := by
   classical
-  set t : (ι →₀ ℕ) → 𝔸 := fun μ ↦ μ.prod fun i k ↦ (k ! : 𝕂)⁻¹ • x i ^ k
+  set t : (ι →₀ ℕ) → 𝔸 := fun μ ↦ μ.prod fun i k ↦ (k ! : ℚ)⁻¹ • x i ^ k
   have hf : Summable ({μ : ι →₀ ℕ | μ.support ⊆ s}.indicator t) :=
     (summable_norm_finsupp_prod_inv_factorial_smul_pow hx).of_norm.indicator _
   have hn : ∀ n, ∑' μ : (fun μ : ι →₀ ℕ ↦ ∑ i ∈ s, μ i) ⁻¹' {n},
-      {μ : ι →₀ ℕ | μ.support ⊆ s}.indicator t μ = (n ! : 𝕂)⁻¹ • (∑ i ∈ s, x i) ^ n := by
+      {μ : ι →₀ ℕ | μ.support ⊆ s}.indicator t μ = (n ! : ℚ)⁻¹ • (∑ i ∈ s, x i) ^ n := by
     intro n
     rw [_root_.tsum_subtype, ← sum_finsuppAntidiag_prod_inv_factorial_smul_pow,
       tsum_eq_sum (s := s.finsuppAntidiag n) fun μ hμ ↦ ?_]
@@ -225,17 +227,16 @@ theorem tsum_indicator_finsupp_prod_inv_factorial_smul_pow {x : ι → 𝔸} (hx
   exact this.unique (exp_series_hasSum_exp' _)
 
 /-- **The exponential formula**: for a family `x` with `Σ' i, ‖x i‖ < ∞` in a complete normed
-commutative algebra over `ℝ` or `ℂ`, the terms `∏_{i ∈ supp μ} (μ(i)!)⁻¹ • x iᵐ⁽ⁱ⁾` of the finitely
+commutative `ℚ`-algebra, the terms `∏_{i ∈ supp μ} (μ(i)!)⁻¹ • x iᵐ⁽ⁱ⁾` of the finitely
 supported multiplicities `μ : ι →₀ ℕ` sum to `exp (Σ' i, x i)`.  The sum converges absolutely
 (`summable_norm_finsupp_prod_inv_factorial_smul_pow`). -/
 theorem hasSum_finsupp_prod_inv_factorial_smul_pow {x : ι → 𝔸} (hx : Summable (‖x ·‖)) :
-    HasSum (fun μ : ι →₀ ℕ ↦ μ.prod fun i k ↦ (k ! : 𝕂)⁻¹ • x i ^ k) (exp (∑' i, x i)) := by
+    HasSum (fun μ : ι →₀ ℕ ↦ μ.prod fun i k ↦ (k ! : ℚ)⁻¹ • x i ^ k) (exp (∑' i, x i)) := by
   classical
-  have ht := summable_norm_finsupp_prod_inv_factorial_smul_pow (𝕂 := 𝕂) hx
+  have ht := summable_norm_finsupp_prod_inv_factorial_smul_pow hx
   convert ht.of_norm.hasSum
   -- let the finite set `s` of `tsum_indicator_finsupp_prod_inv_factorial_smul_pow` exhaust `ι`
-  refine tendsto_nhds_unique
-    (((exp_analytic (𝕂 := 𝕂) _).continuousAt.tendsto).comp hx.of_norm.hasSum) ?_
+  refine tendsto_nhds_unique ((exp_continuous.tendsto _).comp hx.of_norm.hasSum) ?_
   refine (tendsto_tsum_of_dominated_convergence (𝓕 := atTop) ht (fun μ ↦ ?_)
     (.of_forall fun s μ ↦ norm_indicator_le_norm_self _ _)).congr
     (tsum_indicator_finsupp_prod_inv_factorial_smul_pow hx)
@@ -247,11 +248,11 @@ theorem hasSum_finsupp_prod_inv_factorial_smul_pow {x : ι → 𝔸} (hx : Summa
 `exp (Σ'_{i ∈ S} x i)`. -/
 theorem hasSum_subtype_finsupp_prod_inv_factorial_smul_pow {S : Set ι} {x : ι → 𝔸}
     (hx : Summable fun i : S ↦ ‖x i‖) :
-    HasSum (fun μ : {μ : ι →₀ ℕ // ↑μ.support ⊆ S} ↦ μ.1.prod fun i k ↦ (k ! : 𝕂)⁻¹ • x i ^ k)
+    HasSum (fun μ : {μ : ι →₀ ℕ // ↑μ.support ⊆ S} ↦ μ.1.prod fun i k ↦ (k ! : ℚ)⁻¹ • x i ^ k)
       (exp (∑' i : S, x i)) := by
   have h := (hasSum_subtype_iff_of_support_subset
     (support_finsupp_prod_indicator_inv_factorial_smul_pow_subset S x)).2
-    (hasSum_finsupp_prod_inv_factorial_smul_pow (𝕂 := 𝕂)
+    (hasSum_finsupp_prod_inv_factorial_smul_pow
       (summable_norm_indicator_iff_subtype.2 hx))
   rw [← _root_.tsum_subtype] at h
   exact h.congr_fun fun μ ↦ (finsupp_prod_indicator_inv_factorial_smul_pow x μ.2).symm
@@ -264,35 +265,39 @@ namespace NormedSpace
 
 variable [RCLike 𝕂]
 
-/-- **The exponential formula for scalars**: for `x : ι → 𝕂` with `Σ' i, ‖x i‖ < ∞`, `𝕂 = ℝ` or
-`ℂ`, `HasSum (fun μ ↦ ∏_{i ∈ supp μ} x iᵐ⁽ⁱ⁾ / μ(i)!) (exp (Σ' i, x i))`. -/
-theorem hasSum_finsupp_prod_pow_div_factorial {x : ι → 𝕂} (hx : Summable (‖x ·‖)) :
-    HasSum (fun μ : ι →₀ ℕ ↦ μ.prod fun i k ↦ x i ^ k / k !) (exp (∑' i, x i)) := by
-  simpa only [smul_eq_mul, inv_mul_eq_div] using
-    hasSum_finsupp_prod_inv_factorial_smul_pow (𝕂 := 𝕂) hx
-
-/-- **The exponential formula for scalars, over the multiplicities supported in a set** `S` off
-which `x` vanishes. -/
-theorem hasSum_subtype_finsupp_prod_pow_div_factorial {S : Set ι} {x : ι → 𝕂}
-    (hx : Summable fun i : S ↦ ‖x i‖) :
-    HasSum (fun μ : {μ : ι →₀ ℕ // ↑μ.support ⊆ S} ↦ μ.1.prod fun i k ↦ x i ^ k / k !)
-      (exp (∑' i : S, x i)) := by
-  simpa only [smul_eq_mul, inv_mul_eq_div] using
-    hasSum_subtype_finsupp_prod_inv_factorial_smul_pow (𝕂 := 𝕂) hx
+/-- `(k!)⁻¹ • y = y / k!` for the `ℚ`-scalar `(k!)⁻¹`. -/
+theorem inv_factorial_smul_eq_div (k : ℕ) (y : 𝕂) : (k ! : ℚ)⁻¹ • y = y / k ! := by
+  rw [Algebra.smul_def, eq_ratCast, Rat.cast_inv, Rat.cast_natCast, inv_mul_eq_div]
 
 /-- **The terms of the exponential formula are absolutely summable**, for scalars. -/
 theorem summable_norm_finsupp_prod_pow_div_factorial {x : ι → 𝕂} (hx : Summable (‖x ·‖)) :
     Summable fun μ : ι →₀ ℕ ↦ ‖μ.prod (fun i k ↦ x i ^ k / k !)‖ := by
-  simpa only [smul_eq_mul, inv_mul_eq_div] using
-    summable_norm_finsupp_prod_inv_factorial_smul_pow (𝕂 := 𝕂) hx
+  simpa only [inv_factorial_smul_eq_div] using
+    summable_norm_finsupp_prod_inv_factorial_smul_pow hx
 
 /-- **The terms of the exponential formula over the multiplicities supported in a set are
 absolutely summable**, for scalars. -/
 theorem summable_norm_subtype_finsupp_prod_pow_div_factorial {S : Set ι} {x : ι → 𝕂}
     (hx : Summable fun i : S ↦ ‖x i‖) :
     Summable fun μ : {μ : ι →₀ ℕ // ↑μ.support ⊆ S} ↦ ‖μ.1.prod (fun i k ↦ x i ^ k / k !)‖ := by
-  simpa only [smul_eq_mul, inv_mul_eq_div] using
-    summable_norm_subtype_finsupp_prod_inv_factorial_smul_pow (𝕂 := 𝕂) hx
+  simpa only [inv_factorial_smul_eq_div] using
+    summable_norm_subtype_finsupp_prod_inv_factorial_smul_pow hx
+
+/-- **The exponential formula for scalars**: for `x : ι → 𝕂` with `Σ' i, ‖x i‖ < ∞`, `𝕂 = ℝ` or
+`ℂ`,
+`HasSum (fun μ ↦ ∏_{i ∈ supp μ} x iᵐ⁽ⁱ⁾ / μ(i)!) (exp (Σ' i, x i))`. -/
+theorem hasSum_finsupp_prod_pow_div_factorial {x : ι → 𝕂} (hx : Summable (‖x ·‖)) :
+    HasSum (fun μ : ι →₀ ℕ ↦ μ.prod fun i k ↦ x i ^ k / k !) (exp (∑' i, x i)) := by
+  simpa only [inv_factorial_smul_eq_div] using hasSum_finsupp_prod_inv_factorial_smul_pow hx
+
+/-- **The exponential formula for scalars, over the multiplicities supported in a set** `S`, with
+the sum `Σ'_{i ∈ S} x i`. -/
+theorem hasSum_subtype_finsupp_prod_pow_div_factorial {S : Set ι} {x : ι → 𝕂}
+    (hx : Summable fun i : S ↦ ‖x i‖) :
+    HasSum (fun μ : {μ : ι →₀ ℕ // ↑μ.support ⊆ S} ↦ μ.1.prod fun i k ↦ x i ^ k / k !)
+      (exp (∑' i : S, x i)) := by
+  simpa only [inv_factorial_smul_eq_div] using
+    hasSum_subtype_finsupp_prod_inv_factorial_smul_pow hx
 
 end NormedSpace
 
