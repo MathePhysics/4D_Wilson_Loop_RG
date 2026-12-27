@@ -18,6 +18,8 @@ from its choice of the constants (`eq:a-star`, `lem:admissible-explicit`).
 ## Main definitions
 
 * `CoreLean.WilsonLoop.CriticalExpansionNumbers.IsMoveSmall`: the condition on the numbers.
+* `CoreLean.WilsonLoop.MinimiserConstants.IsExpansionNumbers`: `lem:critical-expansion` holds at the
+  numbers, and they have this property and `c'₄ ≤ c₂`.
 
 ## Main statements
 
@@ -101,6 +103,21 @@ theorem HasCriticalExpansion.mono {L : ℕ} {K : MinimiserConstants G r L} {hr :
     HasCriticalExpansion K hr hG P { Kc with c₄' := c₄', c₅ := c₅ } := by
   intro S e he R _ D hD heM₁ W Mc α₀ α₁ hα₀ hα₁ hs
   exact h D hD heM₁ W Mc α₀ α₁ hα₀ hα₁ (hs.mono h₄ h₅)
+
+/-- **The numbers of the critical expansion** (Core, `lem:critical-expansion`): at the numbers
+`K` of `thm:minimiser`, `P` of `thm:propagators` and `Kc` the lemma holds, the averages of its
+fields are in their chart, and its transformation is that of the gauged move
+(`CriticalExpansionNumbers.IsMoveSmall`).  Such numbers exist
+(`exists_hasCriticalExpansion_isMoveSmall`). -/
+structure MinimiserConstants.IsExpansionNumbers {L : ℕ} (K : MinimiserConstants G r L)
+    (hr : G.IsLogRadius r) (hG : G.LieInput) (P : PropagatorNumbers L K.R₂)
+    (Kc : CriticalExpansionNumbers) : Prop where
+  /-- `lem:critical-expansion` holds. -/
+  hasCriticalExpansion : HasCriticalExpansion K hr hG P Kc
+  /-- `c'₄ ≤ c₂` (`prop:relative-average-order`). -/
+  c₄'_le : Kc.c₄' ≤ regAvgSmallConst G r L
+  /-- The numbers are small enough for the gauged move. -/
+  isMoveSmall : Kc.IsMoveSmall G L
 
 /-- **A critical configuration about a field of a set `𝔘(α₀)`, at numbers for which its
 transformation is that of the gauged move** (Core, `lem:critical-expansion` with

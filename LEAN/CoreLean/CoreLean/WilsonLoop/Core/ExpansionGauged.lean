@@ -70,7 +70,7 @@ theorem HasCriticalExpansion.gaugedMove_expansionFormOn_eq (h : HasCriticalExpan
     (hKm : Kc.IsMoveSmall G L)
     (hX : IsExpansionSetting hr hG P Kc W W₁ a₀v a₁v B₃ α₀ α₁ Mc U₀ V U₁) :
     D.gaugedMove (D.expansionFormOn hr hG W.sites W₁ U₀ (2 * α₁) Kc.a₅ V) U₀.toConfig =
-      (D.axialExtend U₀ hr hG U₁).toConfig := by
+      (D.axialExtend hr hG U₀ U₁).toConfig := by
   obtain ⟨u, A, -, -, hadm, -, -, hb, hA, hUu⟩ := h.hasExpansionAt_axialExtend hX
   have hα₀ := hX.α₀_pos.le
   have hα₁ := hX.α₁_nonneg
@@ -79,12 +79,13 @@ theorem HasCriticalExpansion.gaugedMove_expansionFormOn_eq (h : HasCriticalExpan
   have hform := hX.cast_expansionFormOn.trans hA.symm
   -- the rows lie in the real polydisc, so that the field is one of the family
   have hα₁c := hs.α₁_le_c₅ hKm hα₀
-  have hB := D.dataRows_mem_rowPolydisc (V := Data.averages hr (D.axialExtend U₀ hr hG U₁))
+  have hB := D.dataRows_mem_rowPolydisc (V := Data.averages hr (D.axialExtend hr hG U₀ U₁))
     (V₀ := Data.averages hr U₀) G.isLogRadius_logRadius (by positivity : 0 ≤ 2 * α₁)
     (fun c ↦ (hdev c).trans (hα₁c.trans hKm.c₅_le_logRadius)) fun c ↦
       (DomainSeq.norm_dataRows_le ((hdev c).trans (hα₁c.trans hKm.c₅_le_half))).trans
         (by linarith [hdev c])
-  have hpi := ((h.isExpansionFamilyOn hX).complex _ (rowPolydisc_subset_rowPolydiscC hB)).1
+  have hpi := ((h.isExpansionFamilyOn hX.toIsExpansionBase).complex _
+    (rowPolydisc_subset_rowPolydiscC hB)).1
   rw [← hA] at hpi
   have hSL : S.L = L := hX.fitsBlock.L_eq
   have hGF : LatticeKappa.IsGField G (U₀.toConfig.cast D.size_eq_N0) := by

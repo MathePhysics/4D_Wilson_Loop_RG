@@ -72,6 +72,14 @@ def DomainSeq.Support.localisedInter {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R
   (D.localisedSeqSupport (hY.of_dvd (Scales.grid_side_dvd _ _ he₁)) (fun _ ↦ hY) hM₁ hR₂).inter
     (W.ofΩOneSubset (localisedSeq_Ω_subset 1))
 
+/-- The scale `L M_c a_n`, `n ≤ k`, of the grid of `Y₁` in `def:chain-pair` is one of the torus, by
+`M ≥ L² M_c`. -/
+theorem BoundaryParams.eMc_add_one_add_le {N : ℕ} {G : GaugeGroup N} {C : CubeSystem}
+    (𝔟 : BoundaryParams C G) {n : ℕ} (hn : n ≤ C.k) : 𝔟.eMc + 1 + n ≤ C.mT + C.k := by
+  have := 𝔟.eMc_add_two_le
+  have := C.eM_le_mT
+  omega
+
 /-- A union of cubes of `π_n` is one of cubes of the side `L M_c`, by `M ≥ L² M_c`. -/
 theorem BoundaryParams.isUnion_grid_of_isUnion_pi {N : ℕ} {G : GaugeGroup N} {C : CubeSystem}
     (𝔟 : BoundaryParams C G) {n : ℕ} {hn : n ≤ C.k} {Y : Finset (Site C.size)}
@@ -122,6 +130,11 @@ theorem minimiserHyp_chainCutSeq :
   obtain ⟨W, hW⟩ := h.exists_support_toDomainSeq_eq_supportPlus ℓ
   rw [← hW]
   exact h.minimiserHyp hK le_rfl _ (h𝒳.chainCutSupport hL 𝔟.M₁_le 𝔟.eMc_add_two_le W)
+
+/-- The part of these hypotheses which gives the minimiser and its uniqueness. -/
+theorem minimiserUniquenessHyp_chainCutSeq :
+    cutSeq[h𝒳, hL, 𝔟].MinimiserUniquenessHyp 𝔟.hr ℓ.supportPlus 𝔟.hG 𝔟.a₀v 𝔟.a₁v K.B₃ :=
+  (h.minimiserHyp_chainCutSeq hK h𝒳 hL).toMinimiserUniquenessHyp
 
 /-- **The hypotheses of `thm:minimiser` hold for the outer part of the cut sequence on `𝒴 ∩ W`**
 (Core, the remark after `def:chain-members`), the Dirichlet domain of the identity (i) of

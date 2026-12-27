@@ -48,6 +48,8 @@ bonds of the layers of the old sequence, which carry the data `V''` of the term 
 * `CoreLean.WilsonLoop.Label.AreSmallOld.mem_layerBonds_chainOldSeq_of_chainCutSeq`,
   `.mem_layerBonds_chainOldSeq_of_chainNewSeq`, `.mem_layerBonds_chainOldSeq_of_chainNewSeq_self`,
   `.mem_layerBonds_chainOldSeq_of_chainNewSeq_self_of_notMem`: the definition is meaningful.
+* `CoreLean.WilsonLoop.Label.AreSmallOld.mem_layerBonds_chainOldSeq_of_label`: a bond of a layer of
+  the label which does not meet the sets `D_i` is one of the old sequence.
 
 ## Implementation notes
 
@@ -371,6 +373,34 @@ theorem mem_layerBonds_chainOldSeq_of_chainNewSeq_self_of_notMem
     hx.elim id fun hxZ ↦ h𝒳.treatedRegion_sdiff_subset_chainOldΩ (mem_sdiff.2 ⟨hxZ, hxΛ⟩)
   exact ⟨hb.1.imp (fun h ↦ key _ h hΛ.1) fun h ↦ key _ h hΛ.2, notMem_empty _, notMem_empty _⟩
 
+include h𝒳 in
+/-- **`Ω''_{j+1} = Ω_{j+1} ∪ ⋃_X D_j(X)`** (Core, `def:chain-sequences`), with
+the sets `D_j` of `def:successive-sequences`(iv). -/
+theorem mem_chainOldΩ_succ_iff {j : ℕ} {x : Site C.size} :
+    x ∈ ℓ.chainOldΩ P 𝒳 (j + 1) ↔ x ∈ ℓ.Ω (j + 1) ∨ ∃ X ∈ 𝒳, x ∈ ℓ.stageDomain P X j := by
+  constructor
+  · intro hx
+    by_cases hxZ : x ∈ ℓ.treatedRegion 𝒳
+    · obtain ⟨X, hX, hxX⟩ := mem_treatedRegion.1 hxZ
+      rw [h𝒳.mem_chainOldΩ_iff hX hxX, (h𝒳 X hX).reducedΩ_eq_union_stageDomain, mem_union] at hx
+      exact hx.imp_right fun h ↦ ⟨X, hX, h⟩
+    · exact Or.inl ((mem_chainOldΩ_of_notMem_treatedRegion hxZ).1 hx)
+  · rintro (hx | ⟨X, hX, hx⟩)
+    · exact h𝒳.Ω_subset_chainOldΩ _ hx
+    · rw [h𝒳.mem_chainOldΩ_iff hX (mem_inter.1 hx).1, (h𝒳 X hX).reducedΩ_eq_union_stageDomain]
+      exact mem_union_right _ hx
+
+/-- A bond of a layer of the label which does not meet the sets `D_i` is one of the old sequence. -/
+theorem mem_layerBonds_chainOldSeq_of_label {i : ℕ} {hi : i ≤ C.k}
+    {b : Fin 4 × Site (C.cellNum i)} (hb : b ∈ ℓ.toDomainSeq.layerBonds i hi)
+    (hD : ∀ X ∈ 𝒳, b ∉ C.bondsMeeting i hi (ℓ.stageDomain P X i)) :
+    b ∈ (h𝒳.chainOldSeq hL).layerBonds i hi := by
+  rw [DomainSeq.mem_layerBonds] at hb ⊢
+  simp only [Scales.mem_bondsMeeting, not_or] at hD
+  simp only [chainOldSeq_Ω, h𝒳.mem_chainOldΩ_succ_iff, not_or, not_exists, not_and]
+  exact ⟨hb.1.imp (h𝒳.Ω_subset_chainOldΩ i ·) (h𝒳.Ω_subset_chainOldΩ i ·),
+    ⟨hb.2.1, fun X hX ↦ (hD X hX).1⟩, hb.2.2, fun X hX ↦ (hD X hX).2⟩
+
 variable {eMc M₁ : ℕ} (hM₁ : M₁ ≤ C.L ^ eMc) (heMc : eMc + 2 ≤ C.eM)
 
 /-- **A bond of a layer of the cut sequence on which `𝖵^c` is not given anew is a bond of the same
@@ -431,6 +461,33 @@ scoped notation "cutSeq[" h𝒳 ", " hL ", " 𝔟 "]" =>
 scoped notation "outerSeq[" h𝒳 ", " hL ", " 𝔟 "]" =>
   AreSmallOld.chainOuterSeq h𝒳 hL (CubeTestParams.M₁ (BoundaryParams.toCubeTestParams 𝔟))
     (BoundaryParams.M₁_le 𝔟) (BoundaryParams.eMc_add_two_le 𝔟)
+
+section Delab
+
+open Lean PrettyPrinter.Delaborator SubExpr
+
+/-- Delaborates a sequence of the chain at the numbers `M₁`, `M_c` of the same `𝔟` with the terms
+for `h𝒳`, `hL` and `𝔟`. -/
+meta def delabChainSeq (mk : Term → Term → Term → DelabM Term) : Delab :=
+  whenNotPPOption getPPExplicit <| whenPPOption getPPNotation do
+    let e ← getExpr
+    guard <| e.getAppNumArgs = 11
+    let_expr CubeTestParams.M₁ _ _ _ P := e.getArg! 8 | failure
+    let_expr CubeTestParams.eMc _ _ _ P' := e.getArg! 5 | failure
+    let_expr BoundaryParams.toCubeTestParams _ _ _ _ := P | failure
+    guard <| P == P'
+    mk (← withNaryArg 6 delab) (← withNaryArg 7 delab)
+      (← withNaryArg 8 <| withAppArg <| withAppArg delab)
+
+/-- Delaborates the cut sequence at the numbers of `𝔟` as `cutSeq[h𝒳, hL, 𝔟]`. -/
+@[scoped app_delab CoreLean.WilsonLoop.Label.AreSmallOld.chainCutSeq]
+meta def delabChainCutSeq : Delab := delabChainSeq fun h hL b ↦ `(cutSeq[$h, $hL, $b])
+
+/-- Delaborates its outer part as `outerSeq[h𝒳, hL, 𝔟]`. -/
+@[scoped app_delab CoreLean.WilsonLoop.Label.AreSmallOld.chainOuterSeq]
+meta def delabChainOuterSeq : Delab := delabChainSeq fun h hL b ↦ `(outerSeq[$h, $hL, $b])
+
+end Delab
 
 namespace AreSmallOld
 

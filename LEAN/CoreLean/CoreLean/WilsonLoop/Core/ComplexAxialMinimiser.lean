@@ -34,6 +34,9 @@ are of this form.
   the minimiser `axialMinimiser` on the support; so it does not depend on `𝖣^r` there.
 * `CoreLean.WilsonLoop.DomainSeq.complexAxialMinimiser_toLayer_apply_of_notMem_Ω_one`: on a bond
   with no end in `Ω₁` it is the moved configuration.
+* `CoreLean.WilsonLoop.DomainSeq.IsSupportBackgroundBase.moveGauge_complexAxialForm_mem`,
+  `DomainSeq.moveGauge_eq_one_of_notMem_Ω_one`: at data in `G` the transformation of the gauged
+  move has values in `G`, and it is trivial off `Ω₁`.
 * `CoreLean.WilsonLoop.DomainSeq.IsComplexAxialMinimiserDefined.analyticAt`: it is a holomorphic
   function of the data.
 
@@ -237,6 +240,24 @@ theorem complexAxialMinimiser_toLayer [CompactSpace G.carrier] {r : ℝ} {hr : G
   rw [H.axialMinimiser_apply_eq_gauge_axialRep hV (hres.symm ▸ hminU) hF hb, axialRep_eq_one hax₀,
     GaugeTransform.coe_one, GField.gauge_one, SupportField.extend_of_mem U₀ U hb, hUK b hb]
 
+omit [NeZero N] in
+/-- **The transformation of a gauged move is trivial off `Ω₁`** (Core, `eq:gauged-move`): there the
+chains of the axial gauge are empty (`admissibleTransformationWith_eq_one_of_not_mem`). -/
+theorem moveGauge_eq_one_of_notMem_Ω_one {A : Form1 N S.size} {U : Config N S.size}
+    {x : Site S.size} (hx : x ∉ D.Ω 1) : D.moveGauge A U x = 1 :=
+  admissibleTransformationWith_eq_one_of_not_mem _ _ _ _ _
+    (by rwa [ef_mem_toSeqDom_Ω, Site.cast_symm_cast])
+
+/-- **The transformation of the minimiser has values in `G` at data in `G`** (Core,
+`thm:background-field`(iii): "with values in `G` for `B` with values in `𝔤`"): the transformation
+`g` of the gauged move `U^{ax}(V)`, where the rows of `V` lie in the real polydisc. -/
+theorem IsSupportBackgroundBase.moveGauge_complexAxialForm_mem
+    (h : D.IsSupportBackgroundBase hG W a₀v V₀ U₀ ρ B₆)
+    (hB : D.dataRows V V₀ ∈ rowPolydisc G (LBond D.toSeqDom) ρ) (x : Site S.size) :
+    D.moveGauge (D.complexAxialForm hG W V₀ U₀ ρ B₆ (V.toLayer D)) U₀.toConfig x ∈ G.carrier := by
+  rw [moveGauge, cast_complexAxialForm, layerRows_toLayer]
+  exact h.principalAdmissibleTransformation_mem _ h.isLandauFamilyOn_supportBackgroundField _ hB _
+
 /-- **On a bond with no end in `Ω₁` the gauged move is the move** (Core, `def:gauged-move`): there
 the gauge transformation is trivial (`admissibleTransformationWith_eq_one_of_not_mem`), so that
 `U^{ax}(V)` is the moved configuration `e^{ia₀𝓗(𝔟)}U₀` (`DomainSeq.supportMovedConfig`). -/
@@ -244,14 +265,11 @@ theorem complexAxialMinimiser_toLayer_apply_of_notMem_Ω_one {μ : Fin 4} {y : S
     (hy : y ∉ D.Ω 1) (hye : y + unit _ μ ∉ D.Ω 1) :
     D.complexAxialMinimiser hG W V₀ U₀ ρ B₆ (V.toLayer D) μ y =
       D.supportMovedConfig hG W V V₀ U₀ ρ B₆ μ (y.cast D.size_eq_N0) := by
-  set M := D.supportMovedConfig hG W V V₀ U₀ ρ B₆
-  set p := principalAdmissibleTransformation D.toSeqDom .mean (U₀.toConfig.cast D.size_eq_N0) M
-  have h1 : ∀ z : Site S.size, z ∉ D.Ω 1 → p (z.cast D.size_eq_N0) = 1 := fun z hz ↦
-    admissibleTransformationWith_eq_one_of_not_mem _ _ _ _ _
-      (by rwa [ef_mem_toSeqDom_Ω, Site.cast_symm_cast])
-  rw [complexAxialMinimiser, gaugedMove_apply, cast_complexAxialForm, layerRows_toLayer]
-  change M.gauge p μ (y.cast D.size_eq_N0) = _
-  rw [Config.gauge, h1 y hy, ← Site.cast_add_unit, h1 _ hye, one_mul, inv_one, mul_one]
+  rw [complexAxialMinimiser, gaugedMove_eq_gauge, Config.gauge, moveGauge_eq_one_of_notMem_Ω_one hy,
+    moveGauge_eq_one_of_notMem_Ω_one hye, one_mul, inv_one, mul_one, supportMovedConfig,
+    ← layerRows_toLayer, ← cast_complexAxialForm]
+  simp only [AverageHolo.moveC, Config.cast_apply_cast, Pi.smul_apply, Form1.cast_apply_cast, aC,
+    D.a0_toSeqDom]
 
 variable (D) in
 /-- **The minimiser in the axial gauge is defined at the data `V`** (Core, `def:chain-pair`: "the

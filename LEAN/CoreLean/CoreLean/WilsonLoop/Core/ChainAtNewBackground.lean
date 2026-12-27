@@ -64,8 +64,7 @@ connectedness is not used. -/
 structure IsChainDomains (ℓ : Label C n) (𝔟 : BoundaryParams C G)
     (𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)) (Y₁ Y₂ Y₃ : Finset (Site C.size)) : Prop where
   /-- `Y₁` is a union of cubes of the side `L M_c a_n`. -/
-  isUnion₁ : (C.grid (𝔟.eMc + 1 + n) (by
-    have := 𝔟.eMc_add_two_le; have := C.eM_le_mT; have := ℓ.ord_le; omega)).IsUnion Y₁
+  isUnion₁ : (C.grid (𝔟.eMc + 1 + n) (𝔟.eMc_add_one_add_le ℓ.ord_le)).IsUnion Y₁
   /-- `Y₂` is a union of cubes of `π_n`. -/
   isUnion₂ : (C.pi n ℓ.ord_le).IsUnion Y₂
   /-- `Y₃` is a union of cubes of `π_n`. -/
@@ -205,7 +204,8 @@ theorem RChoice.ChainHyp.exists_chainConfig_eq {r : ℝ} (hr : G.IsLogRadius r) 
     · exact (hD X hX).oldField_eq i hi b hb (Scales.mem_bondsMeeting.2 (.inl hx))
     · exact (hD X hX).oldField_eq i hi b hb (Scales.mem_bondsMeeting.2 (.inr hx))
   refine ⟨h₁ hCL h𝔫 H hK' hS h𝔱 hY.isUnion₃ hε₁c.1.1 hε₃c.1.1 hU hZ₃ hA.config_eq hA.boxField_eq
-    hA.form₃_eq, hsec, h₃ hCL h𝔫 H H₀ ⟨hn, hα₀, hα₁, hK', hE, hK⟩ hKm h𝔱 hY.isUnion₁
+    hA.form₃_eq, hsec, h₃ hCL h𝔫 H H₀ { ord_ne_zero := hn, α₀_pos := hα₀, α₁_nonneg := hα₁ } hK'
+    { hasCriticalExpansion := hE, c₄'_le := hK, isMoveSmall := hKm } h𝔱 hY.isUnion₁
     hY.unionSites_subset hY.subset₁₂ hε₁c.2.1 hεc.2.1 hU hZ₁ hF hA.config_eq
     (fun X hXY i hi b hb hbX ↦ ?_) hsec hA.form₁_eq⟩
   -- the data of the label in a component

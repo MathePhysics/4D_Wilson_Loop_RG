@@ -35,8 +35,9 @@ label.  The proof is that of `cor:chain-gauged`, with `lem:critical-expansion` i
   the chains of the label.
 * **The continuation.**  The members are given on `W⁺`.  The statements hold at every continuation
   `U` of `U_{1,2}`, as those of `Core/ChainGauged.lean`.
-* **The numbers.**  `hKm` is the condition `CriticalExpansionNumbers.IsMoveSmall` on the numbers of
-  `lem:critical-expansion`, which hold at such numbers (`exists_hasCriticalExpansion_isMoveSmall`).
+* **The numbers** are those of `lem:critical-expansion` for which its transformation is that of the
+  gauged move (`MinimiserConstants.IsExpansionNumbers`); there are such numbers
+  (`exists_hasCriticalExpansion_isMoveSmall`).
 
 ## References
 
@@ -106,18 +107,19 @@ differ from `1` only near `∂𝒲₂`, at sites of `𝒲₃ \ 𝒲₁`, where t
 finer than those of the label (`AreSmallOld.axialRep_label_apply_eq_one`). -/
 theorem RChoice.ChainHyp.background_eq_gauge_gaugedMove
     (H : ρ.ChainHyp 𝔟 hL hρ K' Kd K ε₁ α₀ α₁ V W₀ VΛ Vn)
-    (H₀ : ThirdLinkHyp hρ 𝔟 hL ε₁ α₀ α₁ V W₀ V₀) (hS : IsThirdLinkSetting n 𝔟 K' PN K α₀ α₁)
-    (hKm : K.IsMoveSmall G C.L) (h𝔱 : 𝔟.𝔱 = TransportRule.mean C.toScales 𝔟.hr 𝔟.hG)
+    (H₀ : ThirdLinkHyp hρ 𝔟 hL ε₁ α₀ α₁ V W₀ V₀) (hS : IsThirdLinkSetting n α₀ α₁)
+    (hK : K'.IsMinimalOrbit 𝔟.hr 𝔟.hG) (hN : K'.IsExpansionNumbers 𝔟.hr 𝔟.hG PN K)
+    (h𝔱 : 𝔟.𝔱 = TransportRule.mean C.toScales 𝔟.hr 𝔟.hG)
     (hU : SupportField.restrict ℓ.supportPlus U = hρ.chainCutMember 𝔟 hL V W₀)
     {b : Fin 4 × Site C.size} (hb : b ∈ bondsIn ℓ.supportPlus) :
     (ℓ.background 𝔟.toCubeTestParams 𝔟.𝔱 V₀ ⟨b, hb⟩ : GLN) =
       ((ℓ.toDomainSeq.gaugedMove (ℓ.thirdLinkForm 𝔟 V₀ U (2 * α₁) K.a₅) U.toConfig).gauge
         fun x ↦ (ℓ.toDomainSeq.axialRep 𝔟.𝔱 𝔟.hr U x : GLN)) b.1 b.2 := by
   obtain ⟨W, hW⟩ := H.isOfMinimiser.exists_support_toDomainSeq_eq_support ℓ
-  have hX := H.isExpansionSetting_background H₀ hS hW hU
+  have hX := H.isExpansionSetting_background (PN := PN) H₀ hS hK hN.c₄'_le hW hU
   rw [background_of_ord_ne_zero _ _ hS.ord_ne_zero, hX.minimiserHyp.measurableAxialMinimiser_eq, h𝔱,
     thirdLinkForm, ← hW]
-  exact hS.hasCriticalExpansion.axialMinimiser_apply_eq_gauge_gaugedMove hKm hX hb
+  exact hN.hasCriticalExpansion.axialMinimiser_apply_eq_gauge_gaugedMove hN.isMoveSmall hX hb
 
 /-- **The background of the term is `DomainSeq.gaugedMove` of `U_{1,2}` away from `∂𝒲₂`** (Core,
 `lem:third-link-identity`, as it is used in the proof of `prop:chain-real`): on the bonds of `W⁺`
@@ -126,8 +128,9 @@ transformation to the axial gauge, which is trivial at the two ends
 (`AreSmallOld.axialRep_label_apply_eq_one`). -/
 theorem RChoice.ChainHyp.background_eq_gaugedMove
     (H : ρ.ChainHyp 𝔟 hL hρ K' Kd K ε₁ α₀ α₁ V W₀ VΛ Vn)
-    (H₀ : ThirdLinkHyp hρ 𝔟 hL ε₁ α₀ α₁ V W₀ V₀) (hS : IsThirdLinkSetting n 𝔟 K' PN K α₀ α₁)
-    (hKm : K.IsMoveSmall G C.L) (h𝔱 : 𝔟.𝔱 = TransportRule.mean C.toScales 𝔟.hr 𝔟.hG)
+    (H₀ : ThirdLinkHyp hρ 𝔟 hL ε₁ α₀ α₁ V W₀ V₀) (hS : IsThirdLinkSetting n α₀ α₁)
+    (hK : K'.IsMinimalOrbit 𝔟.hr 𝔟.hG) (hN : K'.IsExpansionNumbers 𝔟.hr 𝔟.hG PN K)
+    (h𝔱 : 𝔟.𝔱 = TransportRule.mean C.toScales 𝔟.hr 𝔟.hG)
     (hU : SupportField.restrict ℓ.supportPlus U = hρ.chainCutMember 𝔟 hL V W₀)
     {b : Fin 4 × Site C.size} (hb : b ∈ bondsIn ℓ.supportPlus)
     (hb₀ : b.2 ∈ ℓ.chainNbhd P ρ.treated 1 ∨ b.2 ∉ ℓ.chainNbhd P ρ.treated 3)
@@ -135,10 +138,9 @@ theorem RChoice.ChainHyp.background_eq_gaugedMove
       b.2 + unit _ b.1 ∉ ℓ.chainNbhd P ρ.treated 3) :
     (ℓ.background 𝔟.toCubeTestParams 𝔟.𝔱 V₀ ⟨b, hb⟩ : GLN) =
       ℓ.toDomainSeq.gaugedMove (ℓ.thirdLinkForm 𝔟 V₀ U (2 * α₁) K.a₅) U.toConfig b.1 b.2 := by
-  have HUc := (H.isOfMinimiser.minimiserHyp_chainCutSeq hS.isMinimalOrbit hρ
-    hL).toMinimiserUniquenessHyp
+  have HUc := H.isOfMinimiser.minimiserUniquenessHyp_chainCutSeq hK hρ hL
   have hV := H.isRegularData_cut.mono H.ε₁_le_a₁v
-  rw [H.background_eq_gauge_gaugedMove H₀ hS hKm h𝔱 hU hb, Config.gauge,
+  rw [H.background_eq_gauge_gaugedMove H₀ hS hK hN h𝔱 hU hb, Config.gauge,
     AreSmallOld.axialRep_label_apply_eq_one hρ HUc hV hU hb₀,
     AreSmallOld.axialRep_label_apply_eq_one hρ HUc hV hU hb₁]
   simp

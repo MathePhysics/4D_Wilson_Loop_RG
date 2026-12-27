@@ -22,7 +22,8 @@ the background of the term; it uses nothing of the chain.
   the averages of the base.
 * `CoreLean.WilsonLoop.DomainSeq.axialExtend`: a field on a support, continued by a base and carried
   to the axial gauge of the base.
-* `CoreLean.WilsonLoop.IsExpansionSetting`: the hypotheses on the base, the data and the minimal
+* `CoreLean.WilsonLoop.IsExpansionBase`: the hypotheses on the base.
+* `CoreLean.WilsonLoop.IsExpansionSetting`: those on the base, the data and the minimal
   configuration.  What it says of `axialExtend` are the lemmas of this namespace.
 
 ## Main statements
@@ -201,19 +202,21 @@ section AxialExtend
 variable [CompactSpace G.carrier] {r : ℝ} {hr : G.IsLogRadius r} {hG : G.LieInput}
   {U₁ : SupportField G W₁}
 
-variable (D U₀ hr hG U₁) in
 /-- **A field on `W₁`, continued by a base and carried to the axial gauge of the base** (Core,
 `lem:axial-representative`), for the mean transports: the transform of the continuation of `U₁` by
 `U₀` by the transformation of the determining set which gives it the transports of `U₀`. -/
-def axialExtend : GField G S.size :=
+def axialExtend (D : DomainSeq S e he R) (hr : G.IsLogRadius r) (hG : G.LieInput)
+    (U₀ : GField G S.size) (U₁ : SupportField G W₁) : GField G S.size :=
   (U₁.extend U₀).gauge ⇑(D.axialRepOf (TransportRule.mean S hr hG) hr U₀ (U₁.extend U₀))
 
-theorem restrict_axialExtend : SupportField.restrict W₁ (D.axialExtend U₀ hr hG U₁) =
+/-- On `W₁` it is the transform of the field. -/
+theorem restrict_axialExtend : SupportField.restrict W₁ (D.axialExtend hr hG U₀ U₁) =
     U₁.gauge ⇑(D.axialRepOf (TransportRule.mean S hr hG) hr U₀ (U₁.extend U₀)) := by
   rw [axialExtend, SupportField.restrict_gauge, SupportField.restrict_extend]
 
+/-- It is in the axial gauge of the base. -/
 theorem isAxialGaugeOf_axialExtend :
-    D.IsAxialGaugeOf (TransportRule.mean S hr hG) hr U₀ (D.axialExtend U₀ hr hG U₁) :=
+    D.IsAxialGaugeOf (TransportRule.mean S hr hG) hr U₀ (D.axialExtend hr hG U₀ U₁) :=
   isAxialGaugeOf_gauge_axialRepOf _ _
 
 end AxialExtend
@@ -228,24 +231,17 @@ variable [NeZero N] [NeZero R] [CompactSpace G.carrier] {r : ℝ} {hr : G.IsLogR
   {W : D.Support K.eM₁ heM₁ K.R₂} {W₁ : Finset (Site S.size)} {a₀v a₁v B₃ α₀ α₁ : ℝ} {Mc : ℕ}
   {U₀ : GField G S.size} {V : Data G S} {U₁ : SupportField G W₁}
 
-variable (hr hG P Kc W W₁ a₀v a₁v B₃ α₀ α₁ Mc U₀ V U₁) in
-/-- **The setting of the expansion of a minimal configuration about a regular base** (Core,
-`lem:critical-expansion` in the proof of `lem:third-link-identity`): the operators have the support
-`W`, whose neighbourhood lies in `W₁`; the base `U₀` and the minimal configuration `U₁` for the data
-`V` on `W₁` lie in `𝔘(α₀)`; they agree at the bonds of `W₁` which do not meet `Ω₁`; and `V` is at
-the distance `α₁` from the averages of `U₀` on the layers in `W₁`. -/
-structure IsExpansionSetting : Prop where
-  /-- `c'₄ ≤ c₂`, as in `prop:relative-average-order`. -/
-  c₄'_le : Kc.c₄' ≤ regAvgSmallConst G r L
+variable (hG P Kc W W₁ α₀ α₁ Mc U₀) in
+/-- **The setting of the expansion about a regular base** (Core, `lem:critical-expansion` in the
+proof of `lem:third-link-identity`): the operators have the support `W`, whose neighbourhood lies in
+`W₁`, the numbers are small as in `eq:critical-expansion-smallness`, and the base `U₀` lies in
+`𝔘(α₀)` on `W₁`. -/
+structure IsExpansionBase : Prop where
   /-- The blocks of the operators fit those of the sequence. -/
   fitsBlock : D.FitsBlock L K.eM₁ K.R₂
-  /-- The support of the operators lies in that of the fields. -/
-  sites_subset : W.sites ⊆ W₁
   /-- `W₁` contains the neighbourhood of `W` in which the base is read. -/
   neighbourhood : RetainedBaseNeighbourhood D.toSeqDom K.eM₁ P.R₁ (S.toTorus W.sites)
     (Site.cast D.size_eq_N0 '' (W₁ : Set (Site S.size)))
-  /-- `thm:minimiser` on `W₁`. -/
-  minimiserHyp : D.MinimiserHyp hr W₁ hG a₀v a₁v B₃
   /-- `α₀ > 0`. -/
   α₀_pos : 0 < α₀
   /-- `α₁ ≥ 0`. -/
@@ -254,6 +250,20 @@ structure IsExpansionSetting : Prop where
   isSmall : Kc.IsSmall L Mc K.M₁ α₀ α₁
   /-- The base lies in `𝔘(α₀)`. -/
   base_mem : SupportField.restrict W₁ U₀ ∈ regularFields D W₁ hG α₀
+
+variable (hr hG P Kc W W₁ a₀v a₁v B₃ α₀ α₁ Mc U₀ V U₁) in
+/-- **The setting of the expansion of a minimal configuration about a regular base** (Core,
+`lem:critical-expansion` in the proof of `lem:third-link-identity`): the base `U₀` is in the setting
+`IsExpansionBase`; it and the minimal configuration `U₁` for the data `V` on `W₁` lie in `𝔘(α₀)`;
+they agree at the bonds of `W₁` which do not meet `Ω₁`; and `V` is at
+the distance `α₁` from the averages of `U₀` on the layers in `W₁`. -/
+structure IsExpansionSetting : Prop extends IsExpansionBase hG P Kc W W₁ α₀ α₁ Mc U₀ where
+  /-- `c'₄ ≤ c₂`, as in `prop:relative-average-order`. -/
+  c₄'_le : Kc.c₄' ≤ regAvgSmallConst G r L
+  /-- The support of the operators lies in that of the fields. -/
+  sites_subset : W.sites ⊆ W₁
+  /-- `thm:minimiser` on `W₁`. -/
+  minimiserHyp : D.MinimiserHyp hr W₁ hG a₀v a₁v B₃
   /-- The data are regular. -/
   isRegularData : IsRegularData hr D W₁ V a₁v
   /-- `U₁` is a minimal configuration for the data. -/
@@ -261,11 +271,17 @@ structure IsExpansionSetting : Prop where
   /-- `U₁` lies in `𝔘(α₀)`. -/
   mem_regularFields : U₁ ∈ regularFields D W₁ hG α₀
   /-- `U₁` is the base off `Ω₁`. -/
-  apply_eq : ∀ b (hb : b ∈ bondsIn W₁), b.2 ∉ D.Ω 1 → b.2 + unit _ b.1 ∉ D.Ω 1 →
+  apply_eq_of_notMem_Ω_one : ∀ b (hb : b ∈ bondsIn W₁), b.2 ∉ D.Ω 1 → b.2 + unit _ b.1 ∉ D.Ω 1 →
     U₁ ⟨b, hb⟩ = U₀ b.1 b.2
   /-- The data are at the distance `α₁` from the averages of the base. -/
   norm_sub_one_le : ∀ i (hi : i ≤ S.k), ∀ b ∈ D.layerBonds i hi, b ∈ S.bondsWithin i hi W₁ →
     ‖(((V i b.1 b.2 * (Data.averages hr U₀ i b.1 b.2)⁻¹ : G.carrier) : GLN) : Mat) - 1‖ ≤ α₁
+
+/-- The base has upstream's bounds of a field in `𝔘(α₀)` on `W₁`. -/
+theorem IsExpansionBase.retainedBaseFieldBounds
+    (h : IsExpansionBase hG P Kc W W₁ α₀ α₁ Mc U₀) : RetainedBaseFieldBounds hG
+      (Site.cast D.size_eq_N0 '' (W₁ : Set (Site S.size))) (U₀.toConfig.cast D.size_eq_N0) α₀ :=
+  (retainedBaseFieldBounds_iff_restrict_mem_regularFields h.α₀_pos.le U₀).2 h.base_mem
 
 namespace IsExpansionSetting
 
@@ -274,37 +290,40 @@ include h
 
 /-- In the axial gauge of the base the configuration is minimal for the same data. -/
 theorem isMinimal_axialExtend :
-    IsMinimal hr D W₁ hG a₀v V (SupportField.restrict W₁ (D.axialExtend U₀ hr hG U₁)) := by
+    IsMinimal hr D W₁ hG a₀v V (SupportField.restrict W₁ (D.axialExtend hr hG U₀ U₁)) := by
   rw [DomainSeq.restrict_axialExtend]
   exact h.isMinimal.gauge_of_mem_detGauges h.minimiserHyp.two_mul_L_le
     h.minimiserHyp.containsLayerBlocks (D.axialRepOf_mem_detGauges _ _)
 
+/-- In the axial gauge of the base the configuration lies in `𝔘(α₀)`. -/
 theorem axialExtend_mem_regularFields :
-    SupportField.restrict W₁ (D.axialExtend U₀ hr hG U₁) ∈ regularFields D W₁ hG α₀ := by
+    SupportField.restrict W₁ (D.axialExtend hr hG U₀ U₁) ∈ regularFields D W₁ hG α₀ := by
   rw [DomainSeq.restrict_axialExtend]
   exact gauge_mem_regularFields h.mem_regularFields _
 
 /-- It is the base off the bonds of the support of the operators. -/
 theorem axialExtend_apply_eq {b : Fin 4 × Site S.size} (hb : b ∉ bondsIn W.sites) :
-    D.axialExtend U₀ hr hG U₁ b.1 b.2 = U₀ b.1 b.2 := by
+    D.axialExtend hr hG U₀ U₁ b.1 b.2 = U₀ b.1 b.2 := by
   have hWΩ : D.ContainsΩOneBonds W.sites :=
     W.containsΩOneBonds (by have := P.collar_add_six_le_R₂; omega)
   obtain ⟨h₀, h₁⟩ := not_or.1 (mt (hWΩ b) hb)
-  exact DomainSeq.gauge_extend_apply_eq (D.axialRepOf_mem_detGauges _ _) h.apply_eq h₀ h₁
+  exact DomainSeq.gauge_extend_apply_eq (D.axialRepOf_mem_detGauges _ _)
+    h.apply_eq_of_notMem_Ω_one h₀ h₁
 
+/-- It is the base off the bonds of `W₁`. -/
 theorem axialExtend_apply_eq_of_notMem {b : Fin 4 × Site S.size} (hb : b ∉ bondsIn W₁) :
-    D.axialExtend U₀ hr hG U₁ b.1 b.2 = U₀ b.1 b.2 :=
+    D.axialExtend hr hG U₀ U₁ b.1 b.2 = U₀ b.1 b.2 :=
   h.axialExtend_apply_eq fun h' ↦ hb (bondsIn_mono h.sites_subset h')
 
 /-- Its averages are the data on `W₁` and the averages of the base elsewhere. -/
-theorem toLayer_averages_axialExtend : (Data.averages hr (D.axialExtend U₀ hr hG U₁)).toLayer D =
+theorem toLayer_averages_axialExtend : (Data.averages hr (D.axialExtend hr hG U₀ U₁)).toLayer D =
     (Data.piecewise (fun i hi ↦ S.bondsWithin i hi W₁) V (Data.averages hr U₀)).toLayer D :=
   DomainSeq.toLayer_averages_eq_of_mem_fieldsWithData h.minimiserHyp.two_mul_L_le
     h.minimiserHyp.hasCollar h.isMinimal_axialExtend.1.2 fun _ ↦ h.axialExtend_apply_eq_of_notMem
 
 /-- Its averages are at the distance `α₁` from those of the base. -/
 theorem norm_averages_axialExtend_le (c : LBond D.toSeqDom) :
-    ‖(((Data.averages hr (D.axialExtend U₀ hr hG U₁)).toLayer D c *
+    ‖(((Data.averages hr (D.axialExtend hr hG U₀ U₁)).toLayer D c *
       ((Data.averages hr U₀).toLayer D c)⁻¹ : GLN) : Mat) - 1‖ ≤ α₁ :=
   DomainSeq.norm_averages_mul_inv_sub_one_le_of_mem_fieldsWithData h.α₁_nonneg
     h.minimiserHyp.two_mul_L_le h.minimiserHyp.hasCollar h.isMinimal_axialExtend.1.2
@@ -312,7 +331,7 @@ theorem norm_averages_axialExtend_le (c : LBond D.toSeqDom) :
 
 /-- It is in upstream's axial gauge of the base. -/
 theorem inAxialGauge_axialExtend : InAxialGauge D.toSeqDom .mean (U₀.toConfig.cast D.size_eq_N0)
-    ((D.axialExtend U₀ hr hG U₁).toConfig.cast D.size_eq_N0) := by
+    ((D.axialExtend hr hG U₀ U₁).toConfig.cast D.size_eq_N0) := by
   have hα₀c : α₀ ≤ regAvgSmallConst G r S.L := by
     rw [show S.L = L from h.fitsBlock.L_eq]
     exact h.isSmall.α₀_le_regAvgSmallConst hr.pos (h.fitsBlock.L_eq ▸ S.L_pos) h.c₄'_le
@@ -322,15 +341,11 @@ theorem inAxialGauge_axialExtend : InAxialGauge D.toSeqDom .mean (U₀.toConfig.
   exact (DomainSeq.MeanChains.isAxialGaugeOf_iff_inAxialGauge (hG := hG) (hmean h.base_mem)
     (hmean h.axialExtend_mem_regularFields)).1 DomainSeq.isAxialGaugeOf_axialExtend
 
-theorem retainedBaseFieldBounds : RetainedBaseFieldBounds hG
-    (Site.cast D.size_eq_N0 '' (W₁ : Set (Site S.size))) (U₀.toConfig.cast D.size_eq_N0) α₀ :=
-  (retainedBaseFieldBounds_iff_restrict_mem_regularFields h.α₀_pos.le U₀).2 h.base_mem
-
 end IsExpansionSetting
 
 /-- **The expansion fields about the base exist** (Core, `lem:critical-expansion`). -/
 theorem HasCriticalExpansion.isExpansionFamilyOn (h : HasCriticalExpansion K hr hG P Kc)
-    (hX : IsExpansionSetting hr hG P Kc W W₁ a₀v a₁v B₃ α₀ α₁ Mc U₀ V U₁) :
+    (hX : IsExpansionBase hG P Kc W W₁ α₀ α₁ Mc U₀) :
     IsExpansionFamilyOn D.toSeqDom hG (S.toTorus W.sites) ((Data.averages hr U₀).toLayer D)
       (U₀.toConfig.cast D.size_eq_N0) (2 * α₁) Kc.a₅
       (expansionFieldOn D.toSeqDom hG (S.toTorus W.sites) ((Data.averages hr U₀).toLayer D)
@@ -344,13 +359,13 @@ continued by the base and carried to its axial gauge, has the expansion of the l
 theorem HasCriticalExpansion.hasExpansionAt_axialExtend (h : HasCriticalExpansion K hr hG P Kc)
     (hX : IsExpansionSetting hr hG P Kc W W₁ a₀v a₁v B₃ α₀ α₁ Mc U₀ V U₁) :
     HasExpansionAt D.toSeqDom hG (S.toTorus W.sites) ((Data.averages hr U₀).toLayer D)
-      (U₀.toConfig.cast D.size_eq_N0) ((D.axialExtend U₀ hr hG U₁).toConfig.cast D.size_eq_N0)
+      (U₀.toConfig.cast D.size_eq_N0) ((D.axialExtend hr hG U₀ U₁).toConfig.cast D.size_eq_N0)
       (2 * α₁) Kc.a₅ (Kc.B₂ * (Kc.Cpf * α₀ + α₁))
-      (D.dataRows (Data.averages hr (D.axialExtend U₀ hr hG U₁)) (Data.averages hr U₀)) := by
+      (D.dataRows (Data.averages hr (D.axialExtend hr hG U₀ U₁)) (Data.averages hr U₀)) := by
   have HU := hX.minimiserHyp
   have hmin := hX.isMinimal_axialExtend
   have hcrit : IsCritical hr D W₁ hG α₀ V
-      (SupportField.restrict W₁ (D.axialExtend U₀ hr hG U₁)) :=
+      (SupportField.restrict W₁ (D.axialExtend hr hG U₀ U₁)) :=
     ⟨⟨hX.axialExtend_mem_regularFields, hmin.1.2⟩,
       (HU.minimalOrbit.isCritical_of_isMinimal HU.a₁v_nonneg le_rfl hX.isRegularData hmin).2⟩
   refine (h D hX.fitsBlock heM₁ W Mc α₀ α₁ hX.α₀_pos hX.α₁_nonneg hX.isSmall U₀ _ hX.neighbourhood
@@ -370,7 +385,7 @@ theorem IsExpansionSetting.cast_expansionFormOn
     Form1.cast D.size_eq_N0 (D.expansionFormOn hr hG W.sites W₁ U₀ ρ a V) =
       expansionFieldOn D.toSeqDom hG (S.toTorus W.sites) ((Data.averages hr U₀).toLayer D)
         (U₀.toConfig.cast D.size_eq_N0) ρ a
-        (D.dataRows (Data.averages hr (D.axialExtend U₀ hr hG U₁)) (Data.averages hr U₀)) := by
+        (D.dataRows (Data.averages hr (D.axialExtend hr hG U₀ U₁)) (Data.averages hr U₀)) := by
   rw [DomainSeq.expansionFormOn, ← hX.toLayer_averages_axialExtend, DomainSeq.cast_expansionForm]
   rfl
 
@@ -384,7 +399,7 @@ theorem HasCriticalExpansion.exists_axialExtend_eq_gauge (h : HasCriticalExpansi
     ∃ u : GaugeTransform G.carrier S.size,
       RetainedGauge.Admissible D.toSeqDom .mean (U₀.toConfig.cast D.size_eq_N0)
         (fun x ↦ (u (x.cast D.size_eq_N0.symm) : GLN)) ∧
-      (D.axialExtend U₀ hr hG U₁).toConfig = (AverageHolo.moveC U₀.toConfig
+      (D.axialExtend hr hG U₀ U₁).toConfig = (AverageHolo.moveC U₀.toConfig
         (aC D.toSeqDom • D.expansionFormOn hr hG W.sites W₁ U₀ (2 * α₁) Kc.a₅ V)).gauge
           fun x ↦ (u x : GLN) := by
   obtain ⟨u, A, huG, -, hadm, -, -, -, hA, hUu⟩ := h.hasExpansionAt_axialExtend hX

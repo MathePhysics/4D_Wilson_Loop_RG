@@ -1,11 +1,11 @@
 module
 
+public import CoreLean.WilsonLoop.Core.ChainDomains
 public import CoreLean.WilsonLoop.Core.ChainMinimiserSetting
 public import CoreLean.WilsonLoop.Core.StageCovariance
 public import CoreLean.WilsonLoop.Core.BoxTests
 public import CoreLean.WilsonLoop.Core.LabelBackgroundLocality
 public import CoreLean.WilsonLoop.Core.MinimalSequenceCollar
-public import CoreLean.WilsonLoop.Core.ThirdLinkBase
 
 /-!
 # The bonds of the third link of the chain
@@ -19,8 +19,8 @@ meets, as in `def:chain-pair`.
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.Label.bondCells_subset_supportPlus_of_mem_layerBonds_labelSeqOn`,
-  `CoreLean.WilsonLoop.Label.AreSmallOld.bondCells_subset_compl_of_mem_layerBonds_labelSeqOn`:
+* In `CoreLean.WilsonLoop.Label`, `bondCells_subset_supportPlus_of_mem_layerBonds_labelSeqOn` and
+  `AreSmallOld.bondCells_subset_compl_chainNbhd_of_mem_layerBonds_labelSeqOn`:
   the blocks of an outer bond of `Y₁` lie in `W⁺`, and outside `𝒲₃` if they lie in `Y₁`.
 * `CoreLean.WilsonLoop.Label.AreSmallOld.isBlockUnion_chainNbhd`: the sets `𝒲_q`, `q ≤ 8`, are
   unions of blocks of the label, on which a gauged move of the label is local.
@@ -272,7 +272,7 @@ theorem isBlockUnion_chainNbhd {q : ℕ} (hq : q ≤ 8) :
 /-- **The blocks of an outer bond of the third link lie outside `𝒲₃`** (Core, `def:chain-pair`(v),
 the proof of `prop:chain-real`: "the outer bonds of `Y₁`, which do not meet `𝒲₂`"), if they lie in
 `Y₁` and `Y₁` contains the treated components which it meets. -/
-theorem bondCells_subset_compl_of_mem_layerBonds_labelSeqOn (hL : 28 ≤ C.L)
+theorem bondCells_subset_compl_chainNbhd_of_mem_layerBonds_labelSeqOn (hL : 28 ≤ C.L)
     (hY : ∀ X ∈ 𝒳, ((C.pi n ℓ.ord_le).unionSites X ∩ Y₁).Nonempty →
       (C.pi n ℓ.ord_le).unionSites X ⊆ Y₁) {i : ℕ} {hi : i ≤ C.k}
     {b : Fin 4 × Site (C.cellNum i)} (hb : b ∈ (ℓ.labelSeqOn 𝔟 Y₁).layerBonds i hi)

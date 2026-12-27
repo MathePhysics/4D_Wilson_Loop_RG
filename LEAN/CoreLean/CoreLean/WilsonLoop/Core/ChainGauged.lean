@@ -37,7 +37,8 @@ moved configuration.
 
 * `CoreLean.WilsonLoop.Label.RChoice.ChainHyp.chainBoxMember_eq_gauge_moveGauge`,
   `ChainHyp.chainOuterMember_eq_gauge_moveGauge`: the last sentence of `cor:chain-gauged`, `w_2` and
-  `w_1` are the transformations `g` of `eq:gauged-move`.
+  `w_1` are the transformations `g` of `eq:gauged-move`; they have values in `G` and are trivial off
+  the first domain, as `prop:chain-identities` says of `w_2` and `w_1`.
 
 ## References
 
@@ -151,7 +152,7 @@ theorem ChainHyp.chainCutField_eq_complexAxialMinimiser
         (ℓ.chainOuterRegion P ρ.treated ∩ ℓ.support) (hρ.chainOuterAverages 𝔟 hL V VΛ) U
         (Kd.Cd * ε₁) Kd.B₆ ((ℓ.chainCutData P ρ.treated V W₀).toLayer
           outerSeq[hρ, hL, 𝔟]) b.1 b.2 := by
-  have HUc := (H.isOfMinimiser.minimiserHyp_chainCutSeq hK hρ hL).toMinimiserUniquenessHyp
+  have HUc := H.isOfMinimiser.minimiserUniquenessHyp_chainCutSeq hK hρ hL
   have HUn := (H.isOfMinimiser.minimiserHyp_chainNewSeq hK hρ hL).toMinimiserUniquenessHyp
   have HU := (H.isOfMinimiser.minimiserHyp_chainOuterSeq hK hρ hL).toMinimiserUniquenessHyp
   have hbase := H.isSupportBackgroundBase_chainOuter hS HU HUn hU
@@ -211,7 +212,8 @@ theorem ChainHyp.chainOuterMember_eq_complexAxialMinimiser
 /-- **The transformation `w_2` of the chain is that of the gauged move** (Core, the last sentence of
 `cor:chain-gauged`): `U_{n,Λ} = (e^{ia₀𝓗_n(𝔟_Λ)}U)^g` on the bonds of `W⁺ ∪ 𝒵`, the identity (ii) of
 `prop:chain-identities` with `w_2 = g` the transformation of `eq:gauged-move`
-(`DomainSeq.moveGauge`), at every continuation `U` of `U_n` off `W⁺ ∪ 𝒵`. -/
+(`DomainSeq.moveGauge`), at every continuation `U` of `U_n` off `W⁺ ∪ 𝒵`.  The transformation has
+values in `G`, and it is trivial off the first domain of the new sequence. -/
 theorem ChainHyp.chainBoxMember_eq_gauge_moveGauge
     (H : ρ.ChainHyp 𝔟 hL hρ K' Kd K ε₁ α₀ α₁ V W₀ VΛ Vn) {PN : PropagatorNumbers C.L K'.R₂}
     (hK : K'.IsMinimalOrbit 𝔟.hr 𝔟.hG)
@@ -222,18 +224,28 @@ theorem ChainHyp.chainBoxMember_eq_gauge_moveGauge
     {A : Form1 N C.size}
     (hA : A = (hρ.chainNewSeq hL).complexAxialForm 𝔟.hG (ℓ.support ∪ ℓ.treatedRegion ρ.treated)
       (ρ.newData V Vn) U (Kd.Cd * ε₁) Kd.B₆
-      ((ℓ.chainBoxData P ρ.treated V VΛ).toLayer (hρ.chainNewSeq hL)))
-    {b : Fin 4 × Site C.size} (hb : b ∈ bondsIn (ℓ.chainNewSupport ρ.treated)) :
-    (hρ.chainBoxMember 𝔟 hL V VΛ ⟨b, hb⟩ : (Matrix (Fin N) (Fin N) ℂ)ˣ) =
-      (AverageHolo.moveC U.toConfig (((C.spacing 0 : ℝ) : ℂ) • A)).gauge
-        ((hρ.chainNewSeq hL).moveGauge A U.toConfig) b.1 b.2 := by
-  rw [H.chainBoxMember_eq_complexAxialMinimiser hK hS h𝔱 hU hb, hA,
-    DomainSeq.complexAxialMinimiser, DomainSeq.gaugedMove_eq_gauge]
+      ((ℓ.chainBoxData P ρ.treated V VΛ).toLayer (hρ.chainNewSeq hL))) :
+    (∀ x, (hρ.chainNewSeq hL).moveGauge A U.toConfig x ∈ G.carrier) ∧
+      (∀ x ∉ (hρ.chainNewSeq hL).Ω 1, (hρ.chainNewSeq hL).moveGauge A U.toConfig x = 1) ∧
+      ∀ b (hb : b ∈ bondsIn (ℓ.chainNewSupport ρ.treated)),
+        (hρ.chainBoxMember 𝔟 hL V VΛ ⟨b, hb⟩ : (Matrix (Fin N) (Fin N) ℂ)ˣ) =
+          (AverageHolo.moveC U.toConfig (((C.spacing 0 : ℝ) : ℂ) • A)).gauge
+            ((hρ.chainNewSeq hL).moveGauge A U.toConfig) b.1 b.2 := by
+  have HU := (H.isOfMinimiser.minimiserHyp_chainNewSeq_union hK hρ hL).toMinimiserUniquenessHyp
+  have HUn := (H.isOfMinimiser.minimiserHyp_chainNewSeq hK hρ hL).toMinimiserUniquenessHyp
+  refine ⟨fun x ↦ ?_, fun x ↦ DomainSeq.moveGauge_eq_one_of_notMem_Ω_one, fun b hb ↦ ?_⟩
+  · rw [hA]
+    exact (H.isSupportBackgroundBase_chainNew hS HU HUn hU).moveGauge_complexAxialForm_mem
+      (DomainSeq.dataRows_mem_rowPolydisc 𝔟.hr H.Cd_mul_ε₁_nonneg
+        H.norm_toLayer_chainBoxData_newData_sub_one_le H.norm_dataRows_chainBoxData_newData_le) x
+  · rw [H.chainBoxMember_eq_complexAxialMinimiser hK hS h𝔱 hU hb, hA,
+      DomainSeq.complexAxialMinimiser, DomainSeq.gaugedMove_eq_gauge]
 
 /-- **The transformation `w_1` of the chain is that of the gauged move** (Core, the last sentence of
 `cor:chain-gauged`): `U_1 = (e^{ia₀𝓗_𝒴(𝔟_1)}U_{n,Λ})^g` on the bonds of `𝒴`, the identity (i) of
 `prop:chain-identities` with `w_1 = g` the transformation of `eq:gauged-move`
-(`DomainSeq.moveGauge`), with `U_{n,Λ}` continued off `W⁺ ∪ 𝒵` by its data. -/
+(`DomainSeq.moveGauge`), with `U_{n,Λ}` continued off `W⁺ ∪ 𝒵` by its data.  The transformation has
+values in `G`, and it is trivial off the first domain of the outer part. -/
 theorem ChainHyp.chainOuterMember_eq_gauge_moveGauge
     (H : ρ.ChainHyp 𝔟 hL hρ K' Kd K ε₁ α₀ α₁ V W₀ VΛ Vn) {PN : PropagatorNumbers C.L K'.R₂}
     (hK : K'.IsMinimalOrbit 𝔟.hr 𝔟.hG)
@@ -243,15 +255,27 @@ theorem ChainHyp.chainOuterMember_eq_gauge_moveGauge
       (ℓ.chainOuterRegion P ρ.treated ∩ ℓ.support) (hρ.chainOuterAverages 𝔟 hL V VΛ)
       (hρ.chainBoxField 𝔟 hL V VΛ) (Kd.Cd * ε₁) Kd.B₆
       ((ℓ.chainCutData P ρ.treated V W₀).toLayer
-        outerSeq[hρ, hL, 𝔟]))
-    {b : Fin 4 × Site C.size} (hb : b ∈ bondsIn (ℓ.chainOuterRegion P ρ.treated)) :
-    (hρ.chainOuterMember 𝔟 hL V W₀ ⟨b, hb⟩ : (Matrix (Fin N) (Fin N) ℂ)ˣ) =
-      (AverageHolo.moveC (hρ.chainBoxField 𝔟 hL V VΛ).toConfig
-        (((C.spacing 0 : ℝ) : ℂ) • A)).gauge
-        (outerSeq[hρ, hL, 𝔟].moveGauge A
-          (hρ.chainBoxField 𝔟 hL V VΛ).toConfig) b.1 b.2 := by
-  rw [H.chainOuterMember_eq_complexAxialMinimiser hK hS h𝔱 hb, hA,
-    DomainSeq.complexAxialMinimiser, DomainSeq.gaugedMove_eq_gauge]
+        outerSeq[hρ, hL, 𝔟])) :
+    (∀ x, outerSeq[hρ, hL, 𝔟].moveGauge A (hρ.chainBoxField 𝔟 hL V VΛ).toConfig x ∈ G.carrier) ∧
+      (∀ x ∉ outerSeq[hρ, hL, 𝔟].Ω 1,
+        outerSeq[hρ, hL, 𝔟].moveGauge A (hρ.chainBoxField 𝔟 hL V VΛ).toConfig x = 1) ∧
+      ∀ b (hb : b ∈ bondsIn (ℓ.chainOuterRegion P ρ.treated)),
+        (hρ.chainOuterMember 𝔟 hL V W₀ ⟨b, hb⟩ : (Matrix (Fin N) (Fin N) ℂ)ˣ) =
+          (AverageHolo.moveC (hρ.chainBoxField 𝔟 hL V VΛ).toConfig
+            (((C.spacing 0 : ℝ) : ℂ) • A)).gauge
+            (outerSeq[hρ, hL, 𝔟].moveGauge A
+              (hρ.chainBoxField 𝔟 hL V VΛ).toConfig) b.1 b.2 := by
+  have HUn := (H.isOfMinimiser.minimiserHyp_chainNewSeq hK hρ hL).toMinimiserUniquenessHyp
+  have HU := (H.isOfMinimiser.minimiserHyp_chainOuterSeq hK hρ hL).toMinimiserUniquenessHyp
+  refine ⟨fun x ↦ ?_, fun x ↦ DomainSeq.moveGauge_eq_one_of_notMem_Ω_one, fun b hb ↦ ?_⟩
+  · rw [hA]
+    exact (H.isSupportBackgroundBase_chainOuter hS HU HUn
+      AreSmallOld.restrict_chainBoxField).moveGauge_complexAxialForm_mem
+      (DomainSeq.dataRows_mem_rowPolydisc 𝔟.hr H.Cd_mul_ε₁_nonneg
+        H.norm_toLayer_chainCutData_chainOuterAverages_sub_one_le
+        H.norm_dataRows_chainCutData_chainOuterAverages_le) x
+  · rw [H.chainOuterMember_eq_complexAxialMinimiser hK hS h𝔱 hb, hA,
+      DomainSeq.complexAxialMinimiser, DomainSeq.gaugedMove_eq_gauge]
 
 end RChoice
 end Label

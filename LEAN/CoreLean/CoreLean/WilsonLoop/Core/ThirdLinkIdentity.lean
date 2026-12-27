@@ -15,8 +15,7 @@ label at the base `U_{1,2}`, which is not critical for this sequence.
 ## Main definitions
 
 * `Label.thirdLinkForm`: the form `𝓗^{(0)}_{1,2}(𝔟^{(0)}_{1,2})` about a continuation of `U_{1,2}`.
-* `Label.IsThirdLinkSetting`: the order and the numbers of the lemma, with the theorems which it
-  uses.
+* `IsThirdLinkSetting`: the order and the bounds of the data of the lemma.
 
 ## Main statements
 
@@ -27,10 +26,10 @@ label at the base `U_{1,2}`, which is not critical for this sequence.
 
 ## Implementation notes
 
-* **What the lemma has from its context** is the hypothesis `IsThirdLinkSetting`: the order `n ≥ 1`,
-  `thm:minimiser` at the numbers, which gives it for the sequence of the label and the cut sequence,
-  and `lem:critical-expansion` at the numbers, which `exists_hasCriticalExpansion` proves, with the
-  bound on its number `c'₄`.
+* **What the lemma has from its context** are the order `n ≥ 1` with `α₀ > 0`, `α₁ ≥ 0`
+  (`IsThirdLinkSetting`), `thm:minimiser` at the numbers (`MinimiserConstants.IsMinimalOrbit`),
+  which gives it for the sequence of the label and the cut sequence, and `lem:critical-expansion` at
+  the numbers, with the bound on its number `c'₄`; `exists_hasCriticalExpansion` proves both.
 * **The base** is any continuation `U` of `U_{1,2}` off `W⁺`.  The rows of `𝓗` are read at all bonds
   of the layers of the label, and the source gives `𝖵^{(0)}` on `W⁺` only: off these bonds the data
   are the averages of `U` (`DomainSeq.expansionFormOn`), so that the rows of `𝔟^{(0)}_{1,2}` vanish
@@ -57,6 +56,16 @@ noncomputable section
 namespace CoreLean
 
 namespace WilsonLoop
+
+/-- **The order and the bounds of the data of `lem:third-link-identity`**, which the lemma has from
+its context (Core): `n ≥ 1`, `α₀ > 0` and `α₁ ≥ 0`. -/
+structure IsThirdLinkSetting (n : ℕ) (α₀ α₁ : ℝ) : Prop where
+  /-- The order is at least `1`. -/
+  ord_ne_zero : n ≠ 0
+  /-- `α₀ > 0`. -/
+  α₀_pos : 0 < α₀
+  /-- `α₁ ≥ 0`. -/
+  α₁_nonneg : 0 ≤ α₁
 
 open RetainedGauge PairConcrete
 
@@ -92,24 +101,6 @@ def thirdLinkForm (𝔟 : BoundaryParams C G) (V₀ : Data G C.toScales) (U : GF
     (r a : ℝ) : Form1 N C.size :=
   ℓ.toDomainSeq.expansionFormOn 𝔟.hr 𝔟.hG ℓ.support ℓ.supportPlus U r a V₀
 
-/-- **The order and the numbers of `lem:third-link-identity`**, with the theorems which the lemma
-has from its context (Core): `n ≥ 1`, `α₀ > 0`, `α₁ ≥ 0`, `thm:minimiser` at the numbers `K'` and
-`lem:critical-expansion` at the numbers `K`. -/
-structure IsThirdLinkSetting (n : ℕ) (𝔟 : BoundaryParams C G) (K' : MinimiserConstants G 𝔟.r C.L)
-    (PN : PropagatorNumbers C.L K'.R₂) (K : CriticalExpansionNumbers) (α₀ α₁ : ℝ) : Prop where
-  /-- The order is at least `1`. -/
-  ord_ne_zero : n ≠ 0
-  /-- `α₀ > 0`. -/
-  α₀_pos : 0 < α₀
-  /-- `α₁ ≥ 0`. -/
-  α₁_nonneg : 0 ≤ α₁
-  /-- `thm:minimiser` at the numbers. -/
-  isMinimalOrbit : K'.IsMinimalOrbit 𝔟.hr 𝔟.hG
-  /-- `lem:critical-expansion` at the numbers. -/
-  hasCriticalExpansion : HasCriticalExpansion K' 𝔟.hr 𝔟.hG PN K
-  /-- `c'₄ ≤ c₂`, as in `prop:relative-average-order`. -/
-  c₄'_le : K.c₄' ≤ regAvgSmallConst G 𝔟.r C.L
-
 variable {PN : PropagatorNumbers C.L K'.R₂} {heM₁ : K'.eM₁ ≤ C.mT + C.k}
   {W : ℓ.toDomainSeq.Support K'.eM₁ heM₁ K'.R₂} {U : GField G C.size}
 
@@ -119,15 +110,16 @@ variable {PN : PropagatorNumbers C.L K'.R₂} {heM₁ : K'.eM₁ ≤ C.mT + C.k}
 `U_{1,2}`. -/
 theorem RChoice.ChainHyp.isExpansionSetting_background
     (H : ρ.ChainHyp 𝔟 hL hρ K' Kd K ε₁ α₀ α₁ V W₀ VΛ Vn)
-    (H₀ : ThirdLinkHyp hρ 𝔟 hL ε₁ α₀ α₁ V W₀ V₀) (hS : IsThirdLinkSetting n 𝔟 K' PN K α₀ α₁)
+    (H₀ : ThirdLinkHyp hρ 𝔟 hL ε₁ α₀ α₁ V W₀ V₀) (hS : IsThirdLinkSetting n α₀ α₁)
+    (hK : K'.IsMinimalOrbit 𝔟.hr 𝔟.hG) (h₄ : K.c₄' ≤ regAvgSmallConst G 𝔟.r C.L)
     (hW : W.sites = ℓ.support)
     (hU : SupportField.restrict ℓ.supportPlus U = hρ.chainCutMember 𝔟 hL V W₀) :
     IsExpansionSetting 𝔟.hr 𝔟.hG PN K W ℓ.supportPlus 𝔟.a₀v 𝔟.a₁v K'.B₃ α₀ α₁ (C.L ^ 𝔟.eMc) U V₀
       (ℓ.background 𝔟.toCubeTestParams 𝔟.𝔱 V₀) := by
   have h𝔟 := H.isOfMinimiser
   obtain ⟨W', hW'⟩ := h𝔟.exists_support_toDomainSeq_eq_supportPlus ℓ
-  have HU := hW' ▸ h𝔟.minimiserHyp hS.isMinimalOrbit 𝔟.eMc_le_eM _ W'
-  have HUc := (h𝔟.minimiserHyp_chainCutSeq hS.isMinimalOrbit hρ hL).toMinimiserUniquenessHyp
+  have HU := hW' ▸ h𝔟.minimiserHyp hK 𝔟.eMc_le_eM _ W'
+  have HUc := h𝔟.minimiserUniquenessHyp_chainCutSeq hK hρ hL
   have hV := H₀.isRegularData.mono H.ε₁_le_a₁v
   have hmin : IsMinimal 𝔟.hr ℓ.toDomainSeq ℓ.supportPlus 𝔟.hG 𝔟.a₀v V₀
       (ℓ.background 𝔟.toCubeTestParams 𝔟.𝔱 V₀) := by
@@ -137,7 +129,7 @@ theorem RChoice.ChainHyp.isExpansionSetting_background
       SupportField.restrict ℓ.supportPlus (hρ.chainCutField 𝔟 hL V W₀) :=
     hU.trans AreSmallOld.restrict_chainCutField.symm
   exact {
-    c₄'_le := hS.c₄'_le
+    c₄'_le := h₄
     fitsBlock := ℓ.fitsBlock_toDomainSeq_of_isOfMinimiser h𝔟
     sites_subset := hW ▸ ℓ.support_subset_supportPlus
     neighbourhood := ℓ.retainedBaseNeighbourhood_supportPlus le_rfl ℓ.toDomainSeq
@@ -151,7 +143,7 @@ theorem RChoice.ChainHyp.isExpansionSetting_background
     isRegularData := hV
     isMinimal := hmin
     mem_regularFields := H₀.background_mem
-    apply_eq := fun b hb h₀ h₁ ↦
+    apply_eq_of_notMem_Ω_one := fun b hb h₀ h₁ ↦
       (H₀.apply_eq_chainCutField hS.ord_ne_zero HUc H hmin.1.2 hb h₀ h₁).trans
         (congrFun hres ⟨b, hb⟩).symm
     norm_sub_one_le := fun i hi b hb hbW ↦ by
@@ -168,15 +160,17 @@ the term is `(e^{ia₀𝓗^{(0)}_{1,2}(𝔟^{(0)}_{1,2})}U_{1,2})^w` on its supp
 transformation `w`. -/
 theorem RChoice.ChainHyp.exists_background_eq_gauge
     (H : ρ.ChainHyp 𝔟 hL hρ K' Kd K ε₁ α₀ α₁ V W₀ VΛ Vn)
-    (H₀ : ThirdLinkHyp hρ 𝔟 hL ε₁ α₀ α₁ V W₀ V₀) (hS : IsThirdLinkSetting n 𝔟 K' PN K α₀ α₁)
+    (H₀ : ThirdLinkHyp hρ 𝔟 hL ε₁ α₀ α₁ V W₀ V₀) (hS : IsThirdLinkSetting n α₀ α₁)
+    (hK : K'.IsMinimalOrbit 𝔟.hr 𝔟.hG) (hC : HasCriticalExpansion K' 𝔟.hr 𝔟.hG PN K)
+    (h₄ : K.c₄' ≤ regAvgSmallConst G 𝔟.r C.L)
     (hU : SupportField.restrict ℓ.supportPlus U = hρ.chainCutMember 𝔟 hL V W₀) :
     ∃ w : GaugeTransform G.carrier C.size, ∀ b (hb : b ∈ bondsIn ℓ.supportPlus),
       (ℓ.background 𝔟.toCubeTestParams 𝔟.𝔱 V₀ ⟨b, hb⟩ : GLN) =
         ((AverageHolo.moveC U.toConfig (aC ℓ.toDomainSeq.toSeqDom •
           ℓ.thirdLinkForm 𝔟 V₀ U (2 * α₁) K.a₅)).gauge fun x ↦ (w x : GLN)) b.1 b.2 := by
   obtain ⟨W, hW⟩ := H.isOfMinimiser.exists_support_toDomainSeq_eq_support ℓ
-  obtain ⟨u, -, hu⟩ := hS.hasCriticalExpansion.exists_axialExtend_eq_gauge
-    (H.isExpansionSetting_background H₀ hS hW hU)
+  obtain ⟨u, -, hu⟩ := hC.exists_axialExtend_eq_gauge
+    (H.isExpansionSetting_background H₀ hS hK h₄ hW hU)
   rw [hW] at hu
   -- `w = v⁻¹u` for the transformation `v` to the axial gauge of the base
   set v := ℓ.toDomainSeq.axialRepOf (TransportRule.mean C.toScales 𝔟.hr 𝔟.hG) 𝔟.hr U

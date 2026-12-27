@@ -161,7 +161,7 @@ theorem restrict_chainCutField_eq_axialMinimiser
       axialMinimiser 𝔟.hr (hρ.outerSeqOn 𝔟 hL Y₂)
         (Y₂ ∩ (ℓ.chainOuterRegion P ρ.treated ∩ ℓ.supportPlus)) 𝔟.hG 𝔟.𝔱 𝔟.a₀v 𝔟.a₁v
         (Data.averages 𝔟.hr (hρ.chainCutField 𝔟 hL V W₀)) := by
-  have HU := (H.isOfMinimiser.minimiserHyp_chainCutSeq hK hρ hL).toMinimiserUniquenessHyp
+  have HU := H.isOfMinimiser.minimiserUniquenessHyp_chainCutSeq hK hρ hL
   have HY := H.isOfMinimiser.minimiserHyp_outerSeqOn hK hρ hL hY₂
   refine HU.restrict_eq_axialMinimiser_of_restrict_eq HY.toMinimiserUniquenessHyp
     (fun i ↦ (DomainSeq.localisedSeq_Ω_subset i).trans
@@ -230,13 +230,14 @@ theorem exists_hasChainBoxAverages {r : ℝ} (hr : G.IsLogRadius r) (L : ℕ) :
 
 /-- **The first configuration of the chain at the new background is `U_{n,Λ}`** (Core,
 `prop:chain-real`, the statement on `c₃`): there is `c > 0`, depending on `G`, `r` and `L`, with the
-following property.  Let (H1)–(H3) hold and `thm:background-field` on the supports, let `U` be a
-continuation of the new background `U_n`, and let the averages of `U_{n,Λ}` on the layers of the new
-sequence localised to `Y₃` be regular with the constant `ε`, where `B₃ε₁, B₃ε ≤ c`.  Let the pair be
-that of `U`, with the box fields `V^r_Λ` and with `𝐇₃ = 𝓗_n(𝔟_Λ)`, the background field with the
-Dirichlet domain `W ∪ 𝒵`.  Then `c₃ = U_{n,Λ}` on the bonds of `Y₃ ∩ (W⁺ ∪ 𝒵)`, for every regular
-centre of the first link at which the averages of `U_{n,Λ}` lie in the polydisc of the centre: "it
-does not depend on `𝖣^r`". -/
+following property.  Let (H1)–(H3) hold, with `thm:minimiser` at the numbers
+(`MinimiserConstants.IsMinimalOrbit`) and `thm:background-field` on the supports, let `Y₃` be a
+union of cubes of `π_n`, let `U` be a continuation of the new background `U_n`, and let the averages
+of `U_{n,Λ}` on the layers of the new sequence localised to `Y₃` be regular with the constant `ε`,
+where `B₃ε₁, B₃ε ≤ c`.  Let the pair be that of `U`, with the box fields `V^r_Λ` and with
+`𝐇₃ = 𝓗_n(𝔟_Λ)`, the background field with the Dirichlet domain `W ∪ 𝒵`.  Then `c₃ = U_{n,Λ}` on the
+bonds of `Y₃ ∩ (W⁺ ∪ 𝒵)`, for every regular centre of the first link at which the averages of
+`U_{n,Λ}` lie in the polydisc of the centre: "it does not depend on `𝖣^r`". -/
 theorem exists_firstConfig_eq {r : ℝ} (hr : G.IsLogRadius r) (L : ℕ) :
     ∃ c > (0 : ℝ), ∀ {C : CubeSystem}, C.L = L → ∀ {n : ℕ} {ℓ : Label C n} {P : OperationParams}
       {𝔟 : BoundaryParams C G}, 𝔟.r = r → ∀ {hL : 28 ≤ C.L} {ρ : ℓ.RChoice}
@@ -306,7 +307,7 @@ theorem pairCutData_eq_averages_chainCutField
     (hbW : b ∈ C.bondsWithin i hi (ℓ.chainOuterRegion P ρ.treated ∩ ℓ.supportPlus)) :
     ℓ.pairCutData P ρ.treated W₀.toComplex U.toConfig i b.1 b.2 =
       Data.averages 𝔟.hr (hρ.chainCutField 𝔟 hL V W₀) i b.1 b.2 := by
-  have HU := (H.isOfMinimiser.minimiserHyp_chainCutSeq hK hρ hL).toMinimiserUniquenessHyp
+  have HU := H.isOfMinimiser.minimiserUniquenessHyp_chainCutSeq hK hρ hL
   rw [H.averages_chainCutField_of_mem HU hi hb hbW, pairCutData, chainCutData]
   by_cases h₁ : b ∈ ℓ.chainBoxBonds P ρ.treated i hi
   · rw [ComplexData.piecewise_apply_of_mem hi h₁, Data.piecewise_apply_of_mem hi h₁,
@@ -361,11 +362,11 @@ theorem gaugedMove_eq_chainCutField (H : ρ.ChainHyp 𝔟 hL hρ K' Kd K ε₁ �
 
 /-- **The second configuration of the chain at the new background is `U_1`** (Core,
 `prop:chain-real`, the statement on `c₂`): there is `c > 0`, depending on `G`, `r` and `L`, with the
-following property.  Let the hypotheses of `exists_firstConfig_eq` hold, let `Y₃` be a union of
-cubes of `π_n` which contains `Y₂`, and let the averages of `U_1` on the layers of the outer part of
-the cut sequence localised to `Y₂` be regular with the constant `ε₂`, with `B₃ε₂ ≤ c`.  Then
-`c₂ = U_1` on the bonds of `Y₂ ∩ (𝒴 ∩ W⁺)`, for every regular centre of the second link at which
-the averages of `U_1` lie in the polydisc of the centre.
+following property.  Let the hypotheses of `exists_firstConfig_eq` hold, let `Y₂ ⊆ Y₃` be unions of
+cubes of `π_n`, and let the averages of `U_1` on the layers of the outer part of the cut sequence
+localised to `Y₂` be regular with the constant `ε₂`, with `B₃ε₂ ≤ c`.  Then `c₂ = U_1` on the bonds
+of `Y₂ ∩ (𝒴 ∩ W⁺)`, for every regular centre of the second link at which the averages of `U_1` lie
+in the polydisc of the centre.
 
 * **The arguments.**  The hypotheses on `A` are equations: the pair is that of `U`, the box fields
   are `V^r_Λ`, the reference data of the boxes are the data `W₀` of the member `U_{1,2}`,

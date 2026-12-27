@@ -81,33 +81,6 @@ namespace AreSmallOld
 variable {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} (h𝒳 : ℓ.AreSmallOld P 𝒳) (hL : 28 ≤ C.L)
 include h𝒳
 
-/-- **`Ω''_{j+1} = Ω_{j+1} ∪ ⋃_X D_j(X)`** (Core, `def:chain-sequences`), with
-the sets `D_j` of `def:successive-sequences`(iv). -/
-theorem mem_chainOldΩ_succ_iff {j : ℕ} {x : Site C.size} :
-    x ∈ ℓ.chainOldΩ P 𝒳 (j + 1) ↔ x ∈ ℓ.Ω (j + 1) ∨ ∃ X ∈ 𝒳, x ∈ ℓ.stageDomain P X j := by
-  constructor
-  · intro hx
-    by_cases hxZ : x ∈ ℓ.treatedRegion 𝒳
-    · obtain ⟨X, hX, hxX⟩ := mem_treatedRegion.1 hxZ
-      rw [h𝒳.mem_chainOldΩ_iff hX hxX, (h𝒳 X hX).reducedΩ_eq_union_stageDomain, mem_union] at hx
-      exact hx.imp_right fun h ↦ ⟨X, hX, h⟩
-    · exact Or.inl ((mem_chainOldΩ_of_notMem_treatedRegion hxZ).1 hx)
-  · rintro (hx | ⟨X, hX, hx⟩)
-    · exact h𝒳.Ω_subset_chainOldΩ _ hx
-    · rw [h𝒳.mem_chainOldΩ_iff hX (mem_inter.1 hx).1, (h𝒳 X hX).reducedΩ_eq_union_stageDomain]
-      exact mem_union_right _ hx
-
-/-- A bond of a layer of the label which does not meet the sets `D_i` is one of the old sequence. -/
-theorem mem_layerBonds_chainOldSeq_of_label {i : ℕ} {hi : i ≤ C.k}
-    {b : Fin 4 × Site (C.cellNum i)} (hb : b ∈ ℓ.toDomainSeq.layerBonds i hi)
-    (hD : ∀ X ∈ 𝒳, b ∉ C.bondsMeeting i hi (ℓ.stageDomain P X i)) :
-    b ∈ (h𝒳.chainOldSeq hL).layerBonds i hi := by
-  rw [DomainSeq.mem_layerBonds] at hb ⊢
-  simp only [Scales.mem_bondsMeeting, not_or] at hD
-  simp only [chainOldSeq_Ω, h𝒳.mem_chainOldΩ_succ_iff, not_or, not_exists, not_and]
-  exact ⟨hb.1.imp (h𝒳.Ω_subset_chainOldΩ i ·) (h𝒳.Ω_subset_chainOldΩ i ·),
-    ⟨hb.2.1, fun X hX ↦ (hD X hX).1⟩, hb.2.2, fun X hX ↦ (hD X hX).2⟩
-
 /-- A bond of the old sequence with no end in `𝒲₃` is one of the cut sequence. -/
 theorem mem_layerBonds_chainCutSeq_iff_of_notMem {eMc M₁ : ℕ} (hM₁ : M₁ ≤ C.L ^ eMc)
     (heMc : eMc + 2 ≤ C.eM) {i : ℕ} {hi : i ≤ C.k} {b : Fin 4 × Site (C.cellNum i)}

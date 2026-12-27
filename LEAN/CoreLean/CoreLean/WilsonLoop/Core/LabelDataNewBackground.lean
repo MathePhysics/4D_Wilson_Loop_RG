@@ -329,6 +329,15 @@ structure MinimiserConstants.IsLabelPairConstant (c : ℝ) : Prop where
       hX.pairLabelData hL 𝔫 Z Z.data.toComplex Z.coord.toForms m =
         (hX.realLabelData hL 𝔫 Z.data Z.coord m).toComplex
 
+/-- A smaller number is a number for the data of the label at a real pair as well. -/
+theorem MinimiserConstants.IsLabelPairConstant.mono {K : MinimiserConstants G r L}
+    {hr : G.IsLogRadius r} {hG : G.LieInput} {c c' : ℝ} (h : K.IsLabelPairConstant hr hG c)
+    (hc : c' ≤ c) : K.IsLabelPairConstant hr hG c' where
+  le_radius := hc.trans h.le_radius
+  pairLabelData_eq 𝔫 hS _ _ _ _ hX hL _ hZ hreg hB :=
+    h.pairLabelData_eq 𝔫 hS hX hL hZ (fun m hm ↦ (hreg m hm).mono hc)
+      fun m hm ↦ (hB m hm).trans (by linarith)
+
 variable (K : MinimiserConstants G r L) (hr : G.IsLogRadius r) (hG : G.LieInput) in
 /-- **There is a number for the data of the label at the new background** (Core,
 `lem:label-data-background`), for a connected `G`: it has the property of `eq:preparatory-field` and

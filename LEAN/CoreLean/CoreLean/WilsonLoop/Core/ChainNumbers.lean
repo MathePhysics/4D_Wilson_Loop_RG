@@ -83,15 +83,6 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {r : �
 
 namespace MinimiserConstants
 
-/-- A smaller number is a number for the data of the label at a real pair as well. -/
-theorem IsLabelPairConstant.mono {K : MinimiserConstants G r L} {hr : G.IsLogRadius r}
-    {hG : G.LieInput} {c c' : ℝ} (h : K.IsLabelPairConstant hr hG c) (hc : c' ≤ c) :
-    K.IsLabelPairConstant hr hG c' where
-  le_radius := hc.trans h.le_radius
-  pairLabelData_eq 𝔫 hS _ _ _ _ hX hL _ hZ hreg hB :=
-    h.pairLabelData_eq 𝔫 hS hX hL hZ (fun m hm ↦ (hreg m hm).mono hc)
-      fun m hm ↦ (hB m hm).trans (by linarith)
-
 /-- **The numbers of the chain at the new background** (Core, `prop:chain-real`): at the numbers `K`
 of `thm:minimiser`, `P` of `thm:propagators`, `Kd` of `thm:background-field` and `Kc` of
 `lem:critical-expansion` the theorems which the chain uses hold.  Here `c₀` is a bound of
@@ -103,7 +94,7 @@ tests (`HistoryTests.MinimiserSetting`) and not repeated.  Such numbers exist
 (`MinimiserConstants.eventually_isChainNumbers`). -/
 structure IsChainNumbers (K : MinimiserConstants G r L) (hr : G.IsLogRadius r) (hG : G.LieInput)
     (P : PropagatorNumbers L K.R₂) (Kd : BackgroundFieldNumbers) (Kc : CriticalExpansionNumbers)
-    (c₀ c : ℝ) : Prop where
+    (c₀ c : ℝ) : Prop extends K.IsExpansionNumbers hr hG P Kc where
   /-- `thm:background-field` holds on the supports. -/
   hasSupportBackgroundField : HasSupportBackgroundField K hr hG P Kd
   /-- `a₅ > 0`. -/
@@ -112,12 +103,6 @@ structure IsChainNumbers (K : MinimiserConstants G r L) (hr : G.IsLogRadius r) (
   c₄'_pos : 0 < Kc.c₄'
   /-- `c₅ > 0`. -/
   c₅_pos : 0 < Kc.c₅
-  /-- `lem:critical-expansion` holds. -/
-  hasCriticalExpansion : HasCriticalExpansion K hr hG P Kc
-  /-- `c'₄ ≤ c₂` (`prop:relative-average-order`). -/
-  c₄'_le : Kc.c₄' ≤ regAvgSmallConst G r L
-  /-- The numbers of the expansion are small enough for the gauged move. -/
-  isMoveSmall : Kc.IsMoveSmall G L
   /-- `B₃ a^v_1 ≤ c₀`. -/
   B₃_mul_a₁v_le : K.B₃ * K.a₁v ≤ c₀
   /-- `c > 0`. -/
