@@ -30,6 +30,7 @@ dependency on our folder besides it and `Lattice/ConfigCastGroup.lean` (for
 * `CoreLean.Bond.cast_rfl`, `CoreLean.Bond.cast_cast`, `CoreLean.Bond.cast_comp_cast`,
   `CoreLean.Bond.map_cast_rfl`: the transport along `rfl` is the identity, and transports
   compose.
+-/
 
 @[expose] public section
 
