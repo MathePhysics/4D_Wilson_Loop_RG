@@ -724,7 +724,7 @@ theorem coreAttachments : True := by
   have _ := @RsD_divergence_cut
   have _ := @responseRemainder_hessian_cut
   have _ := @responseRemainder_two_cut
-  have _ := @remainderProjection_green_cut
+  have _ := @RsD_Gp_cut
   -- lem:wilson-tail at given forms, and the comparison of the box and free minimisers (3).
   have _ := @Label.AreSmallOld.wilsonPart_sub_local_eq
   have _ := @Label.IsSmallOld.norm_wilsonCouplingError_le
@@ -750,7 +750,6 @@ theorem coreAttachments : True := by
   have _ := @DomainSeq.cubeSourceField_eq
   have _ := @Label.IsChainParameters.fieldCubes₂_subset
   have _ := @LocalisationWalkConstants.SuppliesFamilies.exists_reblock
-  have _ := @RsD_Gp_cut
   trivial
 
 end CoreLean.WilsonLoop
