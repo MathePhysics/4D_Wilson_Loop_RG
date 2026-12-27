@@ -32,6 +32,7 @@ public import CoreLean.WilsonLoop.Core.ChainFieldParameters
 public import CoreLean.WilsonLoop.Core.ChainFieldsNonempty
 public import CoreLean.WilsonLoop.Core.ChainFieldsTrivial
 public import CoreLean.WilsonLoop.Core.ChainFirstFields
+public import CoreLean.WilsonLoop.Core.ChainFirstTrivial
 public import CoreLean.WilsonLoop.Core.ChainGauged
 public import CoreLean.WilsonLoop.Core.ChainHypotheses
 public import CoreLean.WilsonLoop.Core.ChainIdentities

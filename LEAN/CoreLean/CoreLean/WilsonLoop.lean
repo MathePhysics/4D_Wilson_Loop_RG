@@ -383,6 +383,7 @@ public import CoreLean.WilsonLoop.Core.ChainFirstFields
 public import CoreLean.WilsonLoop.Core.ChainFirstLink
 public import CoreLean.WilsonLoop.Core.ChainFirstRowsNear
 public import CoreLean.WilsonLoop.Core.ChainFirstSetting
+public import CoreLean.WilsonLoop.Core.ChainFirstTrivial
 public import CoreLean.WilsonLoop.Core.ChainGaugeParameter
 public import CoreLean.WilsonLoop.Core.ChainGauged
 public import CoreLean.WilsonLoop.Core.ChainHalfData

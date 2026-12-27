@@ -957,6 +957,13 @@ theorem coreAttachments : True := by
   -- the third field near the boundary of its domain (lem:boundary-field-third)
   have _ := @Label.AreSmallOld.exists_unit_thirdField_le
   have _ := @Label.AreSmallOld.thirdField_boundary_hypotheses_one
+  -- the statements on a link of a chain (lem:collar-flow, lem:chain-link)
+  have _ := @MinimiserConstants.CollarFlow
+  have _ := @MinimiserConstants.ChainLink
+  have _ := @DomainSeq.exists_isBoundaryCutoff
+  -- the first configuration of the chain over a base (prop:first-configuration)
+  have _ := @MinimiserConstants.IsFreeDataConstants.exists_isFirstConfig
+  have _ := @Label.AreSmallOld.exists_isFirstCentre_isFirstArgument_one
   trivial
 
 end CoreLean.WilsonLoop
