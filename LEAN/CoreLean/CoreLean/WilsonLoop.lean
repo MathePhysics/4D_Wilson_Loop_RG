@@ -306,6 +306,7 @@ public import CoreLean.WilsonLoop.Core.ChainAtMomentum
 public import CoreLean.WilsonLoop.Core.ChainAtNewBackground
 public import CoreLean.WilsonLoop.Core.ChainAtPair
 public import CoreLean.WilsonLoop.Core.ChainAverageStencil
+public import CoreLean.WilsonLoop.Core.ChainBoxAtTerm
 public import CoreLean.WilsonLoop.Core.ChainBoxFields
 public import CoreLean.WilsonLoop.Core.ChainBoxRegularData
 public import CoreLean.WilsonLoop.Core.ChainCentreExists
