@@ -16,6 +16,7 @@ statement for a label and its products, and the proof, are in `Core/ChainOldData
 
 ## Main results
 
+* `CoreTerm.isRegularData_data_of_rDecompositionTerm`: the data of the label at these fields.
 * `CoreTerm.isRegularData_chainOldData_of_rDecompositionTerm`: `lem:term-data` for a term whose
   integrand is carried by its history set and whose data are regular with a constant `≤ 2 a_⋆`.
 * `AdmissibleConstants.exists_cascadeThreshold_le`: the bounds `δ̄_n` of `prop:history-regular` are
@@ -56,6 +57,18 @@ variable {C : CubeSystem} {n : ℕ} {t : CoreTerm C G n} {P : ROperationParams}
 
 variable [NeZero N] {c : DensityConstants C G}
 
+/-- The data of the label are regular, with the constant of the data of `t`, at the fields at which
+the integrand of the term `τ_{t,𝒳}` does not vanish. -/
+theorem isRegularData_data_of_rDecompositionTerm (ht : t.HasHistorySupport c) {δ : ℝ}
+    (hV : t.DataRegular c δ) (hL : 28 ≤ C.L) {g : ℕ → ℝ}
+    {r : Finset (C.pi n t.label.ord_le).Idx → SignedPerm (Fin 4)} {s : ℝ}
+    {S 𝒳 : Finset (Finset (C.pi n t.label.ord_le).Idx)} {x : t.Field}
+    (hx : (t.rDecompositionTerm P hL (c.stageNumbers g) r s S 𝒳).integrand x ≠ 0) :
+    IsRegularData c.hr t.label.toDomainSeq t.label.supportPlus (t.data x) δ := by
+  rw [integrand_rDecompositionTerm] at hx
+  obtain ⟨hhist, hχ⟩ := ht x (left_ne_zero_of_mul hx)
+  exact hV x hhist hχ
+
 /-- **`lem:term-data`** (Core): at the fields of the term `τ_{t,𝒳}` at which its integrand does not
 vanish, the data `V''` is regular with the constant `2 a_⋆` for the old sequence, on the support
 `W⁺` of the background of the term.  The integrand of `t` is carried by its history set and the
@@ -70,11 +83,11 @@ theorem isRegularData_chainOldData_of_rDecompositionTerm (ht : t.HasHistorySuppo
     (hx : (t.rDecompositionTerm P hL (c.stageNumbers g) r s S 𝒳).integrand x ≠ 0) :
     IsRegularData c.hr (h𝒳.chainOldSeq hL) t.label.supportPlus
       (t.label.chainOldData P.toOperationParams 𝒳 c.hr (t.data x)) (2 * P.aStar) := by
+  have hreg := isRegularData_data_of_rDecompositionTerm ht hV hL hx
   rw [integrand_rDecompositionTerm] at hx
-  obtain ⟨hhist, hχ⟩ := ht x (left_ne_zero_of_mul hx)
   have hw := Complex.ofReal_ne_zero.1 (right_ne_zero_of_mul hx)
   exact h𝒳.isRegularData_chainOldData_of_operationGaugeProduct_ne_zero hL
-    (𝔫 := c.stageNumbers g) (hV x hhist hχ) hδ fun X hX ↦
+    (𝔫 := c.stageNumbers g) hreg hδ fun X hX ↦
       operationGaugeProduct_ne_zero_of_operationGaugeFactor_ne_zero (h𝒳 X hX)
         (t.operationGaugeFactor_ne_zero_of_rDecompositionWeight_ne_zero P hL _ hX hw)
 

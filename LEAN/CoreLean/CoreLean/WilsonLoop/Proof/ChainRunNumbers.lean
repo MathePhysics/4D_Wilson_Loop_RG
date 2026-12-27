@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.ChainCutRegular
 public import CoreLean.WilsonLoop.Core.ChainNumbers
 public import CoreLean.WilsonLoop.Proof.RunFamily
 
@@ -70,9 +71,12 @@ the settings `P` of the construction
 
 * there are numbers of the chain at the numbers `P.K` of `thm:minimiser`, with `C'_d ≥ t`
   (`t = 15 N` in the use);
-* for every block size `M_c` beyond one function of `r_G` and `P.K` there are the numbers of the
-  box, those of `prop:history-regular`, and the thresholds of the densities of the boxes, which
-  `PreCouplingConstants.eventually_exists_isWLRun` asks. -/
+* there are numbers `C_u` and `a₂ > 0` of `U_{1,2}` at `P.K`
+  (`MinimiserConstants.IsCutConstant`), the same for every block size `M_c` beyond one function of
+  `r_G` and `P.K`;
+* for every such `M_c` there are the numbers of the box, those of `prop:history-regular`, and the
+  thresholds of the densities of the boxes, which `PreCouplingConstants.eventually_exists_isWLRun`
+  asks. -/
 theorem ZeroCouplingSetting.exists_eventually_chainRunConstants (G : GaugeGroup N)
     [CompactSpace G.carrier] [ConnectedSpace G.carrier] (L : ℕ) {c₀ A : ℝ → ℝ}
     (hc₀ : ∀ r, 0 < c₀ r) (hA : ∀ r, 0 < A r) (t : ℝ) :
@@ -81,12 +85,25 @@ theorem ZeroCouplingSetting.exists_eventually_chainRunConstants (G : GaugeGroup 
         (Kc : CriticalExpansionNumbers) (c a : ℝ),
         P.K.IsChainCentreNumbers P.isLogRadius G.lieInput_of_compactSpace PN Kd Kc (c₀ P.r) (A P.r)
           c a ∧ t ≤ Kd.Cd') ∧
+      (∃ Cu a₂ : ℝ, 0 < a₂ ∧ ∀ eMc ≥ f ⟨P.r, P.K⟩,
+        P.K.IsCutConstant P.isLogRadius G.lieInput_of_compactSpace Cu a₂ eMc) ∧
       ∀ eMc ≥ f ⟨P.r, P.K⟩,
         Nonempty (P.K.BoxConstants P.isLogRadius G.lieInput_of_compactSpace eMc) ∧
           P.K.HasHistoryRegularConstants P.isLogRadius G.lieInput_of_compactSpace eMc ∧
             P.K.HasBoxDensityThresholds P.isLogRadius G.lieInput_of_compactSpace eMc := by
   obtain ⟨f, hf⟩ := exists_eventually_runConstants G L
-  refine ⟨f, .and ?_ hf⟩
+  obtain ⟨f', hf'⟩ := exists_eventually_of_orbitRegime_exists (G := G) (L := L)
+    (Q := fun r hr K (q : (ℝ × ℝ) × ℕ) ↦ 0 < q.1.2 ∧ ∀ eMc ≥ q.2,
+      K.IsCutConstant hr G.lieInput_of_compactSpace q.1.1 q.1.2 eMc) fun r hr ↦ by
+    obtain ⟨Q, hQ⟩ := MinimiserConstants.exists_forall_eventually_isCutConstant L hr
+      G.lieInput_of_compactSpace
+    refine MinimiserConstants.eventually_isMinimalOrbit.mono fun K hK ↦ ?_
+    obtain ⟨Cs, -, a₂, ha₂, -, h⟩ := hQ K hK
+    obtain ⟨e, he⟩ := eventually_atTop.1 h
+    exact ⟨((K.cutFactor Q Cs, a₂), e), ha₂, he⟩
+  refine ⟨fun σ ↦ max (f σ) (f' σ).2, .and ?_ (.and (hf'.mono fun P ⟨h₁, h₂⟩ ↦
+    ⟨_, _, h₁, fun eMc h ↦ h₂ eMc (le_of_max_le_right h)⟩)
+      (hf.mono fun P h eMc he ↦ h eMc (le_of_max_le_left he)))⟩
   by_cases hL : 3 ≤ L
   · exact eventually_of_orbitRegime (Q := fun r hr K ↦ ∃ (PN : PropagatorNumbers L K.R₂)
       (Kd : BackgroundFieldNumbers) (Kc : CriticalExpansionNumbers) (c a : ℝ),

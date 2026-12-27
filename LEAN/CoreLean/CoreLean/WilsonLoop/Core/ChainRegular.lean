@@ -27,8 +27,8 @@ hypotheses which remain are the inequalities between the numbers, the data in th
 ## Main statements
 
 * `CoreLean.WilsonLoop.MinimiserConstants.exists_isChainRegularSmall`: these inequalities can hold
-  together, with `a_⋆` small against the numbers of `thm:minimiser`, and then the errors of the
-  boxes and `α₁` small against `a_⋆`.
+  together, with `a_⋆` and `α₁` small against the numbers of `thm:minimiser`, and the errors of the
+  boxes small against `a_⋆`.
 * `CoreLean.WilsonLoop.Label.RChoice.exists_chainHyp_chainOldData`: (H1)–(H3) for data in the gauge
   of the boxes.
 * `CoreLean.WilsonLoop.Label.RChoice.exists_chainInvariantHyp_chainOldData`: for the data of the
@@ -118,13 +118,14 @@ variable {r : ℝ} {L : ℕ} {K : MinimiserConstants G r L} {Kd : BackgroundFiel
 /-- **The inequalities of `prop:chain-regular` can hold together** (Core, `sec:constants`,
 `eq:a-star`, `eq:chain-constants`, `eq:chain-regular-smallness`), in the order in which the numbers
 are chosen.  At given numbers `K`, `Kd`, `Kc` and a given block size `M_c` there is a factor `C₀`,
-so that for every small `a_⋆` one can take `ε₁ = α₀ = C₀a_⋆`; and for every such `a_⋆` they hold for
-all small `ϑ`, `η`, `t` and `α₁`, which are multiples of `ε_n` and small with the couplings.  So
-`a_⋆` is bounded from above only, except against numbers which are chosen after it. -/
+and a bound `b₁` of `α₁` which does not depend on `a_⋆`, so that for every small `a_⋆` one can take
+`ε₁ = α₀ = C₀a_⋆`; and for every such `a_⋆` they hold for all `ϑ`, `η`, `t ≥ 0` with
+`η + 8ϑ + 4t ≤ a_⋆`, which are multiples of `ε_n` and small with the couplings.  So `a_⋆` is bounded
+from above only, except against numbers which are chosen after it. -/
 theorem exists_isChainRegularSmall (hr : G.IsLogRadius r) (hKc : Kc.IsPos) (Cs Cu : ℝ) {cs a₂ : ℝ}
     (hcs : 0 < cs) (ha₂ : 0 < a₂) :
-    ∃ C₀ > 0, ∃ a₁ > 0, ∀ aStar, 0 < aStar → aStar ≤ a₁ → ∃ e > 0, ∀ ϑ η t α₁ : ℝ,
-      0 ≤ ϑ → ϑ ≤ e → 0 ≤ η → η ≤ e → 0 ≤ t → t ≤ e → α₁ ≤ e →
+    ∃ C₀ > 0, ∃ a₁ > 0, ∃ b₁ > 0, ∀ {aStar ϑ η t α₁ : ℝ}, 0 < aStar → aStar ≤ a₁ → 0 ≤ ϑ → 0 ≤ η →
+      0 ≤ t → η + 8 * ϑ + 4 * t ≤ aStar → α₁ ≤ b₁ →
         K.IsChainRegularSmall Kd Kc eMc Cs cs Cu a₂ aStar ϑ η t (C₀ * aStar) (C₀ * aStar) α₁ := by
   have hL : (0 : ℝ) < L := Nat.cast_pos.2 K.L_pos
   have hB₃ : 0 < K.B₃ := zero_lt_one.trans_le K.one_le_B₃
@@ -139,9 +140,8 @@ theorem exists_isChainRegularSmall (hr : G.IsLogRadius r) (hKc : Kc.IsPos) (Cs C
         le_max_left _ _, le_max_right _ _⟩
   refine ⟨C₀, hC₀, min (min (K.a₁v / 2) (a₂ / 2)) (min (min (cs / K.B₃)
     (regAvgSmallConst G r L / (2 * (L : ℝ) ^ 2 * K.B₃))) (min (K.εStar Kd eMc / C₀) (α / C₀))),
-      by positivity, fun aStar ha ha' ↦ ⟨min (aStar / 13) α, by positivity, ?_⟩⟩
-  intro ϑ η t α₁ hϑ hϑe hη hηe ht hte hα₁
-  simp only [le_min_iff] at ha' hϑe hηe hte hα₁
+      by positivity, α, hα, fun {aStar ϑ η t α₁} ha ha' hϑ hη ht hsum hα₁ ↦ ?_⟩
+  simp only [le_min_iff] at ha'
   obtain ⟨⟨h₃, h₄⟩, ⟨h₅, h₆⟩, h₇, h₈⟩ := ha'
   rw [le_div_iff₀' (by positivity)] at h₅ h₆ h₇ h₈
   exact {
@@ -157,11 +157,11 @@ theorem exists_isChainRegularSmall (hr : G.IsLogRadius r) (hKc : Kc.IsPos) (Cs C
     mul_le_α₀ := by
       rw [← mul_assoc]
       exact mul_le_mul_of_nonneg_right h₂ ha.le
-    isSmall := hsmall _ _ h₈ hα₁.2
+    isSmall := hsmall _ _ h₈ hα₁
     ϑ_nonneg := hϑ
     η_nonneg := hη
     t_nonneg := ht
-    add_le_aStar := by linarith }
+    add_le_aStar := hsum }
 
 end MinimiserConstants
 

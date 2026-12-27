@@ -38,7 +38,8 @@ the box.
 ## Main statements
 
 * `CoreLean.WilsonLoop.Label.IsSmallOld.boxMinimiserAt_congr_of_outerBonds`: the background `U^r_0`
-  of the box reads the field on the bonds in `X` with no end in `Λ_X` only.
+  of the box reads the field on the bonds in `X` with no end in `Λ_X` only;
+  `boxBackgroundAt_congr_of_outerBonds`: so does `V^r_Λ`.
 * `CoreLean.WilsonLoop.Label.IsSmallOld.norm_bondRows_boxPairReferenceAt_lt`: `B'` is defined and
   `‖B'‖ < δ'_n` in the gauge of the box.
 * `CoreLean.WilsonLoop.MinimiserConstants.exists_isLabelPairConstant`: the numbers exist, together
@@ -93,6 +94,23 @@ abbrev Label.boxPairReferenceAt [NeZero N] {G : GaugeGroup N} [CompactSpace G.ca
   𝔫.cubeTest.boxPairReference 𝔫.𝔱 n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
     (ℓ.treatedBox P.toOperationParams X) s (LatticeSymm.ofSignedPerm R) z Vn
 
+/-- A field which is `V` on the bonds in `X` with no end in `Λ_X` agrees on the bonds in `X` with a
+field which is `V` on all the bonds with no end in `Λ_X`. -/
+theorem Label.exists_mem_extensions_eqOnBondsIn {G : GaugeGroup N} {C : CubeSystem} {n : ℕ}
+    {ℓ : Label C n} {P : ROperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
+    {V V' : GField G (C.cellNum n)}
+    (h : ∀ b ∈ C.outerBonds n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
+      (ℓ.treatedBox P.toOperationParams X), V' b.1 b.2 = V b.1 b.2) :
+    ∃ W ∈ GField.extensions (ℓ.treatedBoxBonds P X) V, EqOnBondsIn (n := C.cellNum n)
+      ((C.cells n ℓ.ord_le).pointsIn ((C.pi n ℓ.ord_le).unionSites X)) V' W := by
+  refine ⟨_, GField.glue_mem_extensions (C.bondsMeeting n ℓ.ord_le
+    (ℓ.treatedBox P.toOperationParams X)) (GField.restrict _ V') V, fun b hb ↦ ?_⟩
+  by_cases hbΛ : b ∈ C.bondsMeeting n ℓ.ord_le (ℓ.treatedBox P.toOperationParams X)
+  · exact (GField.glue_of_mem (v := GField.restrict _ V') hbΛ).symm
+  · refine (h b (mem_sdiff.2 ⟨Scales.mem_bondsWithin.2 ?_, hbΛ⟩)).trans
+      (GField.glue_of_notMem hbΛ).symm
+    exact (mem_bondsIn.1 hb).imp CubeGrid.mem_pointsIn.1 CubeGrid.mem_pointsIn.1
+
 namespace Label.IsSmallOld
 
 variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {C : CubeSystem} {n : ℕ}
@@ -109,17 +127,27 @@ theorem boxMinimiserAt_congr_of_outerBonds {V V' : GField G (C.cellNum n)}
     (h : ∀ b ∈ C.outerBonds n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
       (ℓ.treatedBox P.toOperationParams X), V' b.1 b.2 = V b.1 b.2) :
     ℓ.boxMinimiserAt P X 𝔫 R s V' = ℓ.boxMinimiserAt P X 𝔫 R s V := by
-  -- the field `V` with the values of `V'` on the bonds with an end in `Λ_X`
-  have h₁ := GField.glue_mem_extensions (C.bondsMeeting n ℓ.ord_le
-    (ℓ.treatedBox P.toOperationParams X)) (GField.restrict _ V') V
-  refine Eq.trans ?_ (CubeTestParams.boxMinimiser_eq_of_mem_extensions hV.1 h₁)
-  refine (hX.isFreeLocal 𝔫.cubeTest 𝔫.𝔱).boxMinimiser_congr
-    hX.treatedBoxBonds_subset_bondsWithin fun b hb ↦ ?_
-  by_cases hbΛ : b ∈ C.bondsMeeting n ℓ.ord_le (ℓ.treatedBox P.toOperationParams X)
-  · exact (GField.glue_of_mem (v := GField.restrict _ V') hbΛ).symm
-  · refine (h b (mem_sdiff.2 ⟨Scales.mem_bondsWithin.2 ?_, hbΛ⟩)).trans
-      (GField.glue_of_notMem hbΛ).symm
-    exact (mem_bondsIn.1 hb).imp CubeGrid.mem_pointsIn.1 CubeGrid.mem_pointsIn.1
+  obtain ⟨W, hW, hV'⟩ := exists_mem_extensions_eqOnBondsIn h
+  exact ((hX.isFreeLocal 𝔫.cubeTest 𝔫.𝔱).boxMinimiser_congr
+    hX.treatedBoxBonds_subset_bondsWithin hV').trans
+      (CubeTestParams.boxMinimiser_eq_of_mem_extensions hV.1 hW)
+
+include hX in
+omit [NeZero N] in
+/-- **The background `V^r_Λ` of the box reads the field on the bonds in `X` with no end in `Λ_X`
+only** (Core, `def:box-background`(iii)), on the bonds with an end in `Λ_X` and where it is
+defined. -/
+theorem boxBackgroundAt_congr_of_outerBonds {V V' : GField G (C.cellNum n)}
+    (hV : 𝔫.cubeTest.HasBoxBackground 𝔫.𝔱 n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
+      (ℓ.treatedBox P.toOperationParams X) s (LatticeSymm.ofSignedPerm R) V)
+    (h : ∀ b ∈ C.outerBonds n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
+      (ℓ.treatedBox P.toOperationParams X), V' b.1 b.2 = V b.1 b.2)
+    {b : Fin 4 × Site (C.cellNum n)} (hb : b ∈ ℓ.treatedBoxBonds P X) :
+    ℓ.boxBackgroundAt P X 𝔫 R s V' b.1 b.2 = ℓ.boxBackgroundAt P X 𝔫 R s V b.1 b.2 := by
+  obtain ⟨W, hW, hV'⟩ := exists_mem_extensions_eqOnBondsIn h
+  exact ((hX.isFreeLocal 𝔫.cubeTest 𝔫.𝔱).boxBackground_congr
+    hX.treatedBoxBonds_subset_bondsWithin hV' hb).trans
+      (congrFun₂ (CubeTestParams.boxBackground_eq_of_mem_extensions hV hW) b.1 b.2)
 
 /-- **The reference field `V_0[𝐔]` of the box of `X` reads `M^n(𝐔)` on the bonds of `T^{(n)}` in `X`
 with no end in `Λ_X` only** (Core, `def:box-pair`(iv)), on the tree `T^r_0` and on `𝐁_0`. -/

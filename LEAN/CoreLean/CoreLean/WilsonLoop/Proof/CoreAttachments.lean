@@ -502,10 +502,8 @@ theorem coreAttachments : True := by
   have _ := @Label.IsSmallOld.isNearRealFields_and_analyticAt
   have _ := @Label.IsSmallOld.IsMovedStage.norm_plaquetteActionOn_sub_le -- cor:label-data-orders(i)
   have _ := @Label.IsSmallOld.norm_quadraticTail_sub_zero_le  -- cor:label-data-orders(ii)
-  -- the gauge of the boxes, reached in all components by a transformation which does not change the
-  -- factors `Π^Θ_X` nor `U_n`, and moves the background of the term; the four sets of data are
-  -- regular in it, at the fields of `τ_{t,𝒳}` along the runs (prop:chain-regular, proof)
-  have _ := @PreCouplingConstants.exists_eventually_isInGaugeOfBoxes
+  -- the gauge of the boxes, in which the data are regular at the fields of `τ_{t,𝒳}` along the runs
+  -- (`IsChainRegularTerm`, below), does not change `U_n` and moves the background of the term
   have _ := @Label.RChoice.chainNewMember_gauge
   have _ := @Label.backgroundField_gauge
   -- the hypotheses of the chain on `U_n`, `U_{n,Λ}` and `B_1` do not see this transformation
@@ -546,7 +544,6 @@ theorem coreAttachments : True := by
   -- the numbers of the chain, small enough for one regular centre of its three links, and those of
   -- the run at the same numbers of thm:minimiser, and the run data with both (eq:chain-constants)
   have _ := @ZeroCouplingSetting.exists_eventually_chainRunConstants
-  have _ := @PreCouplingConstants.eventually_exists_isWLRun_hasChainNumbers
   -- the data of the label in the components are those of the recursion of def:label-data
   have _ := @Label.ChainCentre.HasLabelData.exists_arguments
   -- the members of the chain on a domain (prop:chain-domains): minimal for their averages, the data
@@ -576,14 +573,12 @@ theorem coreAttachments : True := by
   have _ := @Label.AreSmallOld.exists_chainCutMember_eq_spacingMove_one
   have _ := @MinimiserConstants.IsMinimalOrbit.exists_hasTrivialDataBound
   have _ := @ComparisonConstants.eventually_layerCondition
-  -- prop:chain-regular: (H3), U_{1,2} ∈ 𝔘(C a) of the old sequence, and its numbers; and (H1)-(H3)
-  -- at the data of a term, whose numbers can be met, with the hypotheses of the third link but `α₁`
+  -- prop:chain-regular: (H3), U_{1,2} ∈ 𝔘(C a) of the old sequence; the run data of the
+  -- construction with the proposition at all their terms and the numbers of the chain; and the
+  -- hypotheses of the third link but `α₁`
   have _ := @Label.AreSmallOld.chainCutMember_mem_regularFields
   have _ := @Label.AreSmallOld.restrict_chainCutMember_mem_regularFields
-  have _ := @MinimiserConstants.exists_forall_eventually_isCutConstant
-  have _ := @Label.RChoice.IsInGaugeOfBoxes.isNearBoxFields
-  have _ := @Label.RChoice.exists_chainInvariantHyp_chainOldData
-  have _ := @MinimiserConstants.exists_isChainRegularSmall
+  have _ := @PreCouplingConstants.eventually_exists_isWLRun_hasChainRegularTerms
   have _ := @Label.RChoice.thirdLinkHyp_chainOldData
   -- def:component-measure: the measure of a treated component, the masses of its factors, its
   -- support, the integral over the disjoint union of the signed permutations, the integrals over
