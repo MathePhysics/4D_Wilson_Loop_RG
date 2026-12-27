@@ -15,6 +15,8 @@ distance of the weight from `c'`.  This file proves the estimate for any weight 
 
 ## Main statements
 
+* `CoreLean.WilsonLoop.fderiv_plaquetteActionOn_expMul`: the derivative of a weighted action is the
+  sum over the plaquettes.
 * `CoreLean.WilsonLoop.norm_fderiv_actionTerm_expMul_le`: the derivative of the term of one
   plaquette in the fluctuation.
 * `RetainedBackgroundDerivativeBounds.norm_fderiv_plaquetteActionOn_le` in
@@ -74,6 +76,18 @@ theorem analyticAt_plaquetteActionOn_expMul (W : Finset (Site n))
     AnalyticAt ℂ (fun X ↦ plaquetteActionOn W ζ (expMul a X U)) A :=
   Finset.analyticAt_fun_sum _ fun p _ ↦
     analyticAt_const.mul (analyticAt_actionTerm_expMul a U A p.2.1 p.2.2 p.1)
+
+omit [NeZero N] in
+/-- The derivative of a weighted action in the fluctuation is the sum of those of the terms of the
+plaquettes. -/
+theorem fderiv_plaquetteActionOn_expMul (W : Finset (Site n)) (ζ : Site n × Fin 4 × Fin 4 → ℝ)
+    (a : ℂ) (U : Config N n) (A K : Form1 N n) :
+    fderiv ℂ (fun X ↦ plaquetteActionOn W ζ (expMul a X U)) A K = ∑ p ∈ plaquettesIn W,
+      (ζ p : ℂ) • fderiv ℂ (fun X ↦ actionTerm (expMul a X U) p.2.1 p.2.2 p.1) A K := by
+  have h := HasFDerivAt.fun_sum (u := plaquettesIn W) fun p _ ↦
+    (analyticAt_actionTerm_expMul a U A p.2.1 p.2.2 p.1).differentiableAt.hasFDerivAt.const_mul
+      (ζ p : ℂ)
+  simpa [plaquetteActionOn] using congrArg (· K) h.fderiv
 
 /-- **The derivative of the term of a plaquette in the fluctuation** (Core `prop:box-denominator`,
 "The exponent"): for `|U(∂p) - 1| ≤ α (η/a)²` and a fluctuation `A` of the size `ρ` in the units of
@@ -275,16 +289,7 @@ theorem RetainedBackgroundDerivativeBounds.norm_fderiv_plaquetteActionOn_le
           Real.exp (-(1 / 2 * δ₂ * S.dF q (bc S.toDomSeq x)))) * m) * Q *
             (a0 S / vectorBlockSpacing S x) ^ 4 := by gcongr
       _ = g x := by ring
-  have hfd : fderiv ℂ (fun X ↦ plaquetteActionOn W w (expMul (aC S) X U)) A K =
-      ∑ p ∈ plaquettesIn W, (w p : ℂ) •
-        fderiv ℂ (fun X ↦ actionTerm (expMul (aC S) X U) p.2.1 p.2.2 p.1) A K := by
-    have hdiff (p : Fine × Fin 4 × Fin 4) : DifferentiableAt ℂ
-        (fun X ↦ actionTerm (expMul (aC S) X U) p.2.1 p.2.2 p.1) A :=
-      (analyticAt_actionTerm_expMul (aC S) U A p.2.1 p.2.2 p.1).differentiableAt
-    have h := HasFDerivAt.fun_sum (u := plaquettesIn W) fun p _ ↦
-      (hdiff p).hasFDerivAt.const_mul (w p : ℂ)
-    simpa [plaquetteActionOn] using congrArg (· K) h.fderiv
-  rw [hfd]
+  rw [fderiv_plaquetteActionOn_expMul]
   calc
     _ ≤ ∑ p ∈ plaquettesIn W, g p.1 := (norm_sum_le _ _).trans (Finset.sum_le_sum hterm)
     _ ≤ ∑ p : Fine × Fin 4 × Fin 4, g p.1 :=
