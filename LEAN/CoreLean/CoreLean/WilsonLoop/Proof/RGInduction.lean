@@ -744,6 +744,18 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @Label.RChoice.ChainHyp.exists_restrict_chainCutMember_eq_of_restrict_eq
   have _ := @Label.RChoice.ChainHyp.exists_chainBoxMember_eq_of_hasSupportBackgroundField
   have _ := @Label.RChoice.ChainHyp.exists_chainBoxMember_eq
+  -- lem:critical-expansion: a critical configuration about a base which is regular and not
+  -- critical, for the identity of the third link, whose base `U_{1,2}` is not critical for the
+  -- sequence of the label (lem:third-link-identity)
+  have _ := @exists_hasCriticalExpansion
+  -- and at numbers for which its transformation is that of the gauged move
+  -- (lem:admissible-explicit(iv)), about a base which is neither critical nor in the axial gauge
+  have _ := @exists_hasCriticalExpansion_isMoveSmall
+  -- and the field is the function of def:background-field, for the third field of the chain
+  -- (lem:cut-source)
+  have _ := @exists_hasCriticalExpansion_hasExpansionFixedPoint
+  have _ := @DomainSeq.gaugedMove_eq_of_admissible
+  have _ := @DomainSeq.MinimiserUniquenessHyp.axialMinimiser_apply_eq_gauge_axialRep
   -- def:background-field: at a critical base the background field is the expansion field
   have _ := @RetainedVariational.backgroundFieldOn_eqOn_expansionFieldOn
   -- lem:cut-source in the chain (with lem:average-chain-rule), with functions of def:chain-fields;

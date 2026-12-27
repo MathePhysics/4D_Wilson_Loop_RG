@@ -40,6 +40,8 @@ public import CoreLean.WilsonLoop.Core.DomainEvaluationPairs
 public import CoreLean.WilsonLoop.Core.EvalPairBridge
 public import CoreLean.WilsonLoop.Core.EvaluationFamilies
 public import CoreLean.WilsonLoop.Core.EvaluationRoots
+public import CoreLean.WilsonLoop.Core.ExpansionFixedPoint
+public import CoreLean.WilsonLoop.Core.ExpansionMoveSmall
 public import CoreLean.WilsonLoop.Core.ExplicitLayerBounds
 public import CoreLean.WilsonLoop.Core.FaceLift
 public import CoreLean.WilsonLoop.Core.FluctuationFactor

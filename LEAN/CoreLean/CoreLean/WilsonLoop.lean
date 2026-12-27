@@ -572,6 +572,8 @@ public import CoreLean.WilsonLoop.Core.ExpFieldTranslation
 public import CoreLean.WilsonLoop.Core.ExpansionFamily
 public import CoreLean.WilsonLoop.Core.ExpansionFamilyGrid
 public import CoreLean.WilsonLoop.Core.ExpansionFamilyLocality
+public import CoreLean.WilsonLoop.Core.ExpansionFixedPoint
+public import CoreLean.WilsonLoop.Core.ExpansionFixedPointGrid
 public import CoreLean.WilsonLoop.Core.ExpansionGauged
 public import CoreLean.WilsonLoop.Core.ExpansionMoveSmall
 public import CoreLean.WilsonLoop.Core.ExpansionOfMinimiser
