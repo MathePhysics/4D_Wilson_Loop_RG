@@ -1502,6 +1502,7 @@ public import CoreLean.WilsonLoop.Core.RealRegimeGauge
 public import CoreLean.WilsonLoop.Core.RealUnitAverage
 public import CoreLean.WilsonLoop.Core.ReblockBlockInverse
 public import CoreLean.WilsonLoop.Core.ReblockInvariance
+public import CoreLean.WilsonLoop.Core.ReblockedFamilies
 public import CoreLean.WilsonLoop.Core.ReducedRegions
 public import CoreLean.WilsonLoop.Core.ReferenceBondStencil
 public import CoreLean.WilsonLoop.Core.ReferenceField
