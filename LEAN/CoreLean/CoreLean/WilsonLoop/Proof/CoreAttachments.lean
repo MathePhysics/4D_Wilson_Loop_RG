@@ -504,7 +504,8 @@ theorem coreAttachments : True := by
   have _ := @HasSupportMovedMinimiser.exists_norm_plaquetteActionOn_lumped_sub_le
   have _ := @Label.IsSmallOld.norm_quadraticTail_sub_zero_le  -- cor:label-data-orders(ii)
   have _ := @Scales.complexGaugeFixing_toConfig
-  -- cor:label-data-orders(iii), from the mean axial gauge at the real centre
+  -- cor:label-data-orders(iii), the move on layer j = h + m and the mean axial gauge at the centre
+  have _ := @Label.IsSmallOld.IsMovedStage.isStageDataMove
   have _ := @Label.IsSmallOld.IsGaugeFixingCentre.of_isAxialGauge
   have _ := @Label.IsSmallOld.norm_complexGaugeFixing_pairLabelData_sub_le.{0}
   have _ := @Label.IsSmallOld.log_fluctJacobian_eq_realStageStep -- def:left-behind(K6)

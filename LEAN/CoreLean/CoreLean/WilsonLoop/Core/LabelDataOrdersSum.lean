@@ -254,10 +254,7 @@ structure IsBoundedStageFamily (hX : ℓ.IsSmallOld P X) (hL : 28 ≤ C.L) (𝔫
   defined : ∀ p ∈ ball 0 R, hX.IsLabelDataDefined hL 𝔫 Z (W p) B.toForms
   /-- The move on the layer of the stage has size at most `b`. -/
   isMoveOn : ∀ p ∈ ball 0 R,
-    G.IsMoveOn ((hX.stageLocalSeq hL 𝔫 m).layerBonds (P.oldOrder n + m)
-      ((hX.isActive.oldOrder_add_lt m.2).trans_le ℓ.ord_le).le)
-      ((hX.realLabelData hL 𝔫 Z.data Z.coord m).toComplex (P.oldOrder n + m)) b
-      (hX.pairLabelData hL 𝔫 Z (W p) B.toForms m (P.oldOrder n + m))
+    hX.IsStageDataMove hL 𝔫 Z (W p) B.toForms (hX.isActive.oldOrder_add_lt m.2) b
   /-- Holomorphy on the same layer. -/
   analyticAt : ∀ p ∈ ball 0 R, ∀ d ∈ (hX.stageLocalSeq hL 𝔫 m).layerBonds (P.oldOrder n + m)
     ((hX.isActive.oldOrder_add_lt m.2).trans_le ℓ.ord_le).le,
