@@ -8,14 +8,19 @@ public import CoreLean.WilsonLoop.Core.LocalisationWalkConstants
 
 ## Main definitions
 
-* `ParameterFieldData.Expands` records the three operator expansions at the background.
-* `LocalisationWalkConstants.Supplies` gives families with these expansions and the analytic
-  conclusions of Core `prop:parameter-field`.
+* `ParameterFamilies.ExpandsAt` records the three operator expansions at a quadruple, and
+  `ParameterFieldData.Expands` at the background.
+* `LocalisationWalkConstants.IsSupplied`: families with the numbers of the localisation field and
+  these expansions.
+* `LocalisationWalkConstants.SuppliesFamilies` gives such families on every sequence of domains with
+  the block size of the walks, and `LocalisationWalkConstants.Supplies` on the walk sequence of a
+  step, with an admissible quadruple.
 
 ## Main statements
 
-* `exists_localisationWalkConstants_supplies` gives a cutoff for the walk exponent such that at
-  every exponent `w` above it there are numbers of the field. The expansions identify the
+* `exists_localisationWalkConstants_suppliesFamilies` gives a cutoff for the walk exponent such that
+  at every exponent `w` above it there are numbers of the field, and
+  `exists_localisationWalkConstants_supplies` the same for a step. The expansions identify the
   operators at parameters one in the proof of Core `lem:remainder-local`.
 
 ## References
@@ -43,11 +48,10 @@ local notation "Ω" => (Set.univ : Set (Tor (ellT T.L T.mT)))
 local notation "DD" => T.ef ⁻¹' Ω
 local notation "lg" => fun A : Matˣ ↦ LogM (A : Mat)
 
-/-- The operators expanded by the three families at the background quadruple
-(Core `prop:parameter-field`(i)). Keep the inverse in the expansion of `H₀`
+/-- The operators expanded by the three families at a quadruple `Φ` (Core
+`prop:parameter-field`(i)). Keep the inverse in the expansion of `H₀`
 for the identification at parameters one (`paramField_one_eq_critical`). -/
-def ParameterFieldData.Expands (E : ParameterFieldData T hG m n κ) : Prop :=
-  let Φ := Quad.move (S := T) E.U E.v
+def ParameterFamilies.ExpandsAt (E : ParameterFamilies T hG m n κ) (Φ : Quad T N) : Prop :=
   let Gv := SFBounds.GsD T hG (fun _ => True) lg Φ.U 1 DD (PairConcrete.aC_ne T)
   IsWalkExpansion E.KH Φ (LinearMap.toContinuousLinearMap (hpiD hG DD Φ)) ∧
   hpiD hG DD Φ = dirichletHpi hG Ω Φ.U Φ.J ∧
@@ -59,9 +63,62 @@ def ParameterFieldData.Expands (E : ParameterFieldData T hG m n κ) : Prop :=
     (LinearMap.toContinuousLinearMap (fSource Φ.U))) ∧
   gtD hG DD Φ = retainedSecondProjectedGreen hG Ω Φ.U Φ.J
 
+/-- The operators expanded by the three families at the background quadruple
+(Core `prop:parameter-field`(i)). -/
+def ParameterFieldData.Expands (E : ParameterFieldData T hG m n κ) : Prop :=
+  E.toParameterFamilies.ExpandsAt (Quad.move (S := T) E.U E.v)
+
+/-- `10 M_w < L^{m_𝕋}` for the walk sequence of a step. -/
+theorem IsWalkStep.ten_mul_pow_lt_pow_mT {mw Rw : ℕ} {ϱ : ℝ} {S : SeqDom}
+    (h : IsWalkStep L mw ϱ Rw S n) (hL : 28 ≤ L) : 10 * S.L ^ mw < S.L ^ S.mT := by
+  rw [h.L_eq]
+  refine lt_of_lt_of_le ?_ (h.walkBlock_le.trans (Nat.pow_le_pow_right (by omega) S.mM_le))
+  exact Nat.mul_lt_mul_of_pos_right (by nlinarith only [hL]) (pow_pos (by omega) mw)
+
+namespace LocalisationWalkConstants
+
+/-- **Families with the numbers of the localisation field** (Core `prop:parameter-field`), with the
+radius `γ` of the second entry: they expand the three operators at every quadruple which is
+admissible on the torus for their local domains, and whose configuration is one of `thm:walks`. -/
+structure IsSupplied (W : LocalisationWalkConstants L) (γ : ℝ)
+    (E : ParameterFamilies T hG m n κ) : Prop where
+  /-- `R_W = 200L`. -/
+  RW_eq : E.RW = 200 * L
+  /-- `R_X = 50L`. -/
+  RX_eq : E.RX = 50 * L
+  /-- The Hölder exponent is `1/2`. -/
+  β_eq : E.β = 1 / 2
+  /-- The rate of the field estimates. -/
+  θ_eq : E.θ = W.δ / 4
+  /-- The smallness constant of the cube domains. -/
+  ccube_eq : E.ccube = W.ccube
+  /-- The smallness constant of the local domains. -/
+  cE_eq : E.cE = W.cE
+  /-- The size of the second entry. -/
+  γ_eq : E.γ = γ
+  /-- The constraint radius. -/
+  c₁₂_eq : E.c₁₂ = W.c₁₂
+  /-- The field bound. -/
+  C₁₉_eq : E.C₁₉ = W.C₁₉
+  /-- The expansions of the operators. -/
+  expandsAt : ∀ Φ : Quad T N, WalkFamilies.Admissible E.hD E.RW
+      (QXT (hM := E.hM) (hR := E.hR) G E.ccube E.cE E.RX E.γ E.β) Set.univ Φ →
+    WalkConfig G T Set.univ W.aw Φ.U → (∀ μ ν x, Φ.K ν μ x = -Φ.K μ ν x) →
+    (∀ x, Φ.ψ x ∈ G.lieC) → E.ExpandsAt Φ
+
+/-- **The families of Core `prop:parameter-field` on a sequence of domains**: for a sequence `T`
+with the block size `M_w` of the walks and `Ω_{n+1} = ∅`, whose separation and torus are large
+enough for the walks, for the parameters of the cubes of side `L^m a_n`. -/
+def SuppliesFamilies (W : LocalisationWalkConstants L) (hG : G.LieInput) : Prop :=
+  ∀ {T : SeqDom} {n m : ℕ} {κ γ : ℝ}, T.L = L → T.mM = W.w → T.Ω (n + 1) = ∅ →
+    27 * ((20 + 2 * (200 * L)) * L) ≤ T.R → 10 * T.L ^ T.mM < T.L ^ T.mT →
+    W.Estimates T m κ → m + n ≤ T.mT + T.k → 0 ≤ κ →
+    0 < γ → γ ≤ W.γ₀ → γ * Real.exp (112 * κ) ≤ W.c₁₂ →
+    ∃ E : ParameterFamilies T hG m n κ, W.IsSupplied γ E
+
 /-- On a configuration of Core `thm:walks` with admissible quadruple `(U,0,0,J)`,
 supply the families of Core `prop:parameter-field` for the empty centre. -/
-def LocalisationWalkConstants.Supplies (W : LocalisationWalkConstants L) (hG : G.LieInput) : Prop :=
+def Supplies (W : LocalisationWalkConstants L) (hG : G.LieInput) : Prop :=
   ∀ {S : SeqDom} {n m : ℕ} {κ γ : ℝ}, IsWalkStep L W.w 1 W.P.size.R_sf S n →
     ∀ hw : W.w ≤ S.mM,
     let T := walkSeq S n W.w hw (retained_base_cells hw)
@@ -76,6 +133,102 @@ def LocalisationWalkConstants.Supplies (W : LocalisationWalkConstants L) (hG : G
     ∃ E : ParameterFieldData T hG m n κ, E.θ = W.δ / 4 ∧ E.c₁₂ = W.c₁₂ ∧
       E.C₁₉ = W.C₁₉ ∧ Quad.move E.U E.v = (Quad.ofPair U J : Quad T N) ∧ E.Expands
 
+/-- **The step version follows from the version for a sequence**: the walk sequence of a step has
+the block size of the walks, and its separation and torus are large enough. -/
+theorem SuppliesFamilies.supplies {W : LocalisationWalkConstants L} (hf : W.SuppliesFamilies hG) :
+    W.Supplies hG := by
+  intro S n m κ γ hS hw T hest hmn hκ hγ hγ' hsmall hM hR hD U J hJ hU hadm
+  have hSL : T.L = L := hS.L_eq
+  obtain ⟨E, hE⟩ := hf (T := T) (n := n) hSL rfl (ite_eq_right (Nat.not_succ_le_self n))
+    (hS.walkBlock_le_walkR hw (retained_base_cells hw))
+    (hS.ten_mul_pow_lt_pow_mT W.hL) hest hmn hκ hγ hγ' hsmall
+  let v := ((0 : Form1 N (SequenceAverages.N0 T)), (0 : Form2 N (SequenceAverages.N0 T)),
+    (0 : Form0 N (SequenceAverages.N0 T)), J)
+  have hv : Quad.move (S := T) U v = Quad.ofPair U J := by
+    simp only [Quad.move, v, smul_zero, RelativeAverage.moveC_zero, Quad.ofPair]
+  have hz := (G.lieCSubmodule hG).zero_mem
+  have hadm' : WalkFamilies.Admissible E.hD E.RW
+      (QXT (hM := E.hM) (hR := E.hR) G E.ccube E.cE E.RX E.γ E.β) Set.univ (Quad.ofPair U J) := by
+    rw [hE.RW_eq, hE.RX_eq, hE.β_eq, hE.ccube_eq, hE.cE_eq, hE.γ_eq]
+    exact hadm
+  have hskew (μ ν : Fin 4) (x : Site (SequenceAverages.N0 T)) :
+      (0 : Mat) = -(0 : Mat) := neg_zero.symm
+  let E' : ParameterFieldData T hG m n κ := {
+    toParameterFamilies := E, U, v
+    lie := ⟨fun _ _ ↦ hz, fun _ _ _ ↦ hz, fun _ ↦ hz, hJ⟩
+    skew := hskew
+    adm := hv.symm ▸ hadm' }
+  refine ⟨E', hE.θ_eq, hE.c₁₂_eq, hE.C₁₉_eq, hv, ?_⟩
+  change E.ExpandsAt (Quad.move (S := T) U v)
+  rw [hv]
+  exact hE.expandsAt _ hadm' hU hskew fun _ ↦ hz
+
+end LocalisationWalkConstants
+
+/-- **The families and numbers of the operators with parameters on a sequence of domains** (Core
+`def:parameter-operators`, `prop:parameter-field`).  The block size `M_w = L^w` of the walks is any
+one above a cutoff which depends on `L` and `G` only, and the numbers depend on `w`; all are chosen
+before the sequence, its block size, and the parameter `κ`. -/
+theorem exists_localisationWalkConstants_suppliesFamilies [CompactSpace G.carrier]
+    [ConnectedSpace G.carrier] (hG : G.LieInput) (R₀ : SeqDom) (hL : 28 ≤ R₀.L) :
+    ∃ w₀ : ℕ, ∀ w, w₀ ≤ w →
+    ∃ W : LocalisationWalkConstants R₀.L, W.w = w ∧ W.SuppliesFamilies hG := by
+  obtain ⟨P, -⟩ := retained_propagator_corollary_at_reference R₀ G G.isClosed_mats hG
+    G.isConnected_carrier zero_lt_one
+  have hRW : 2 ≤ 200 * R₀.L := by omega
+  obtain ⟨m₀, e₀, mw, aw, cc, cE, γb, δ, haw, hcc, hcE, hE, hγb, hδ, hfield⟩ :=
+    parameter_field hG G.isClosed_mats G.isConnected_carrier R₀ hL (1 / 2)
+      (by norm_num) (by norm_num) _ hRW
+  set e := max (max e₀ 2) (m₀ + 2) with he
+  refine ⟨max (max mw (e + 1)) (max P.size.m₁ 1), fun w hcut ↦ ?_⟩
+  have h12 : 12 ≤ R₀.L ^ w := (show 12 ≤ R₀.L by omega).trans (Nat.le_self_pow (by omega) _)
+  obtain ⟨B, γ₀, c, C, a₃, a₅, hB, hγ₀, hc, hC, hf⟩ := hfield w
+  let W : LocalisationWalkConstants R₀.L := {
+    hL, P, w, m₁_le := by omega, twelve_le := h12, δ, δ_pos := hδ, aw, aw_pos := haw
+    ccube := cc, cE, cE_pos := hcE, cE_le := hE, γ₀, γ₀_pos := hγ₀
+    c₁₂ := c, C₁₉ := C, c₁₂_pos := hc, C₁₉_nonneg := hC }
+  refine ⟨W, rfl, ?_⟩
+  intro T n m κ γ hTL hTw hΩ hsep h10 hest hmn hκ hγ hγ' hsmall
+  replace hTw : T.mM = w := hTw
+  have hLR : (20 + 2 * (200 * R₀.L)) * T.L ≤ T.R := by
+    rw [hTL]
+    exact (Nat.le_mul_of_pos_left _ (by norm_num)).trans hsep
+  have h21 : 21 * T.L ≤ T.R := (Nat.mul_le_mul_right _ (by omega)).trans hLR
+  have hM : 12 ≤ T.L ^ T.mM := by rwa [hTL, hTw]
+  have hR : 12 * T.L ≤ T.R := (Nat.mul_le_mul_right _ (by norm_num)).trans h21
+  have hmT : 2 ≤ T.mT := by
+    have := (Nat.pow_lt_pow_iff_right (a := T.L) (by omega)).1
+      ((Nat.le_mul_of_pos_left _ (by norm_num)).trans_lt h10)
+    omega
+  have hD : GridDirichlet T hM hR Set.univ := Or.inl rfl
+  obtain ⟨bH, b₀, bT, hH, h₀, hT, hpf⟩ := hf.2 γ hγ hγ' T hTL hTw hM hR (e := e) (m' := m₀)
+    (by omega) (by omega) h10 (by omega) le_rfl (by omega) (by omega)
+    (by
+      rw [hTL]
+      calc 21 * R₀.L ≤ R₀.L ^ 2 := by rw [pow_two]; exact Nat.mul_le_mul_right _ (by omega)
+        _ ≤ R₀.L ^ (e - m₀) := Nat.pow_le_pow_right (by omega) (by omega))
+    (nn_ge_of T T.three_le_L hmT) (by exact_mod_cast Nat.mul_le_mul_right (T.L ^ T.mM) h21)
+    (by rwa [hTL]) (50 * R₀.L) (by omega) (by omega) hD
+  obtain ⟨Q, hgeo, hQ⟩ := hest.geometry
+  have hY := fun Yc ↦ hpf Q hgeo hQ m n Yc κ hest.walkBlock hΩ hmn hκ hest.large hest.log
+    hest.summable hsmall
+  obtain ⟨-, -, -, -, -, hexpH, hidH⟩ := hH
+  obtain ⟨-, -, -, -, -, -, hexp₀⟩ := h₀
+  obtain ⟨hfam, -, -, -, -, hexpT, hidT⟩ := hT
+  let E : ParameterFamilies T hG m n κ := {
+    hM, hR, hD, RW := 200 * R₀.L, RX := 50 * R₀.L, β := 1/2, B, δ, θ := δ/4
+    ccube := cc, cE, γ, a₃ := a₃ κ, a₅ := a₅ κ, c₁₂ := c, C₁₉ := C
+    IH := _, I₀ := _, IT := _, ωH := _, KH := _, ω₀ := _, K₀ := _, ωT := _, KT := _
+    pf := fun Yc ↦ (hY Yc).1, mono := fun Yc ↦ (hY Yc).2.2, bT, famT := hfam, le_top := hmn
+    hL := by omega
+    hβ := by norm_num
+    hθ := by positivity
+    hC, hr := hest.field }
+  refine ⟨E, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, fun Φ hadm hU hskew hψ ↦ ?_⟩
+  have hg := And.intro hadm (And.intro hU (And.intro hskew hψ))
+  obtain ⟨Inv, -, -, hi, hi'⟩ := hexp₀ _ hg
+  exact ⟨hexpH _ hg, hidH _ hg, ⟨Inv, hi, hi'⟩, hexpT _ hg, hidT _ hg⟩
+
 /-- **The families and numbers of the localisation expansion** (Core
 `def:parameter-operators`, `prop:parameter-field`). Choose the walk block size above
 the cutoffs for the propagator, the walks and the background before choosing the
@@ -84,65 +237,9 @@ theorem exists_localisationWalkConstants_supplies [CompactSpace G.carrier]
     [ConnectedSpace G.carrier] (hG : G.LieInput) (R₀ : SeqDom) (hL : 28 ≤ R₀.L) :
     ∃ w₀ : ℕ, ∀ w, w₀ ≤ w →
     ∃ W : LocalisationWalkConstants R₀.L, W.w = w ∧ W.Supplies hG := by
-  obtain ⟨P, -⟩ := retained_propagator_corollary_at_reference R₀ G G.isClosed_mats hG
-    G.isConnected_carrier zero_lt_one
-  have hRW : 2 ≤ 200 * R₀.L := by omega
-  obtain ⟨m₀, e₀, mw, aw, cc, cE, γb, δ, haw, hcc, hcE, hE, hγb, hδ, hfield⟩ :=
-    parameter_field hG G.isClosed_mats G.isConnected_carrier R₀ hL (1 / 2)
-      (by norm_num) (by norm_num) _ hRW
-  obtain ⟨mw₀, hwalk⟩ := IsWalkStep.exists_walkSetting R₀ m₀ e₀ mw 1
-  refine ⟨max mw₀ (max P.size.m₁ 1), fun w hcut ↦ ?_⟩
-  have h12 : 12 ≤ R₀.L ^ w := by
-    have h1 : 1 ≤ w := by omega
-    exact (show 12 ≤ R₀.L by omega).trans
-      (by simpa only [pow_one] using Nat.pow_le_pow_right R₀.Lpos h1)
-  obtain ⟨B, γ₀, c, C, a₃, a₅, hB, hγ₀, hc, hC, hf⟩ := hfield w
-  let W : LocalisationWalkConstants R₀.L := {
-    hL, P, w, m₁_le := by omega, twelve_le := h12, δ, δ_pos := hδ, aw, aw_pos := haw
-    ccube := cc, cE, cE_pos := hcE, cE_le := hE, γ₀, γ₀_pos := hγ₀
-    c₁₂ := c, C₁₉ := C, c₁₂_pos := hc, C₁₉_nonneg := hC }
-  refine ⟨W, rfl, ?_⟩
-  intro S n m κ γ hS hw T hest hmn hκ hγ hγ' hsmall hM hR hD U J hJ hU hadm
-  obtain ⟨e, m', hme, heM, hSL, h10, he, hm₀, he₀, hmw, h21, hnn, hRM, -⟩ :=
-    hwalk (mw := w) (by omega) hS hw (retained_base_cells hw)
-  have hRX : 32 * T.L ≤ 50 * R₀.L := by rw [show T.L = R₀.L from hSL]; omega
-  have hsep : 27 * ((20 + 2 * (200 * R₀.L)) * T.L) ≤ T.R := by
-    rw [show T.L = R₀.L from hSL]
-    exact hS.walkBlock_le_walkR hw (retained_base_cells hw)
-  obtain ⟨bH, b₀, bT, hH, h₀, hT, hpf⟩ := hf.2 γ hγ hγ' T hSL rfl hM hR hme heM h10 he hm₀
-    he₀ hmw h21 hnn hRM hsep (50 * R₀.L) hRX (by omega) hD
-  obtain ⟨Q, hgeo, hQ⟩ := hest.geometry
-  have hΩ : T.Ω (n + 1) = ∅ := ite_eq_right (Nat.not_succ_le_self n)
-  obtain ⟨pf, -, mono⟩ := hpf Q hgeo hQ m n ∅ κ hest.walkBlock hΩ hmn hκ hest.large
-    hest.log hest.summable hsmall
-  let v := ((0 : Form1 N (SequenceAverages.N0 T)), (0 : Form2 N (SequenceAverages.N0 T)),
-    (0 : Form0 N (SequenceAverages.N0 T)), J)
-  have hv : Quad.move (S := T) U v = Quad.ofPair U J := by
-    simp only [Quad.move, v, smul_zero, RelativeAverage.moveC_zero, Quad.ofPair]
-  have hz := (G.lieCSubmodule hG).zero_mem
-  let E : ParameterFieldData T hG m n κ := {
-    hM, hR, hD, RW := 200 * R₀.L, RX := 50 * R₀.L, β := 1/2, B, δ, θ := δ/4
-    ccube := cc, cE, γ, a₃ := a₃ κ, a₅ := a₅ κ, c₁₂ := c, C₁₉ := C
-    IH := _, I₀ := _, IT := _, ωH := _, KH := _, ω₀ := _, K₀ := _, ωT := _, KT := _
-    pf, mono, U, v, lie := ⟨fun _ _ ↦ hz, fun _ _ _ ↦ hz, fun _ ↦ hz, hJ⟩
-    skew := fun _ _ _ ↦ (neg_zero : -(0 : Mat) = 0).symm
-    adm := hv.symm ▸ hadm
-    hL := by rw [show T.L = R₀.L from hSL]; omega
-    hβ := by norm_num
-    hθ := by positivity
-    hC, hr := hest.field }
-  refine ⟨E, rfl, rfl, rfl, hv, ?_⟩
-  unfold ParameterFieldData.Expands
-  dsimp only [E]
-  rw [hv]
-  have hskew : ∀ μ ν x, (Quad.ofPair (S := T) U J).K ν μ x = -(Quad.ofPair U J).K μ ν x :=
-    fun _ _ _ ↦ (neg_zero : -(0 : Mat) = 0).symm
-  have hψ : ∀ x, (Quad.ofPair (S := T) U J).ψ x ∈ G.lieC := fun _ ↦ hz
-  have hg := And.intro hadm (And.intro hU (And.intro hskew hψ))
-  obtain ⟨-, -, -, -, -, hexpH, hidH⟩ := hH
-  obtain ⟨-, -, -, -, -, -, hexp₀⟩ := h₀
-  obtain ⟨-, -, -, -, -, hexpT, hidT⟩ := hT
-  obtain ⟨Inv, -, -, hi, hi'⟩ := hexp₀ _ hg
-  exact ⟨hexpH _ hg, hidH _ hg, ⟨Inv, hi, hi'⟩, hexpT _ hg, hidT _ hg⟩
+  obtain ⟨w₀, h⟩ := exists_localisationWalkConstants_suppliesFamilies hG R₀ hL
+  refine ⟨w₀, fun w hw ↦ ?_⟩
+  obtain ⟨W, hWw, hW⟩ := h w hw
+  exact ⟨W, hWw, hW.supplies⟩
 
 end CoreLean.WilsonLoop

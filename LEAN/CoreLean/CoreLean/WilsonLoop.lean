@@ -277,6 +277,7 @@ public import CoreLean.WilsonLoop.Core.BoxPairFormNear
 public import CoreLean.WilsonLoop.Core.BoxPairHolomorphic
 public import CoreLean.WilsonLoop.Core.BoxPairLabel
 public import CoreLean.WilsonLoop.Core.BoxPairLocality
+public import CoreLean.WilsonLoop.Core.BoxPairMatched
 public import CoreLean.WilsonLoop.Core.BoxPairNear
 public import CoreLean.WilsonLoop.Core.BoxPairReal
 public import CoreLean.WilsonLoop.Core.BoxPairReferenceMove
@@ -342,6 +343,7 @@ public import CoreLean.WilsonLoop.Core.ChainCutSource
 public import CoreLean.WilsonLoop.Core.ChainCutTrivial
 public import CoreLean.WilsonLoop.Core.ChainDomains
 public import CoreLean.WilsonLoop.Core.ChainEntries
+public import CoreLean.WilsonLoop.Core.ChainFieldParameters
 public import CoreLean.WilsonLoop.Core.ChainGaugeParameter
 public import CoreLean.WilsonLoop.Core.ChainGauged
 public import CoreLean.WilsonLoop.Core.ChainHalfData
@@ -617,6 +619,7 @@ public import CoreLean.WilsonLoop.Core.EffectiveActionBound
 public import CoreLean.WilsonLoop.Core.EffectiveTerms
 public import CoreLean.WilsonLoop.Core.EnlargeSites
 public import CoreLean.WilsonLoop.Core.EnlargeSitesDistance
+public import CoreLean.WilsonLoop.Core.EntryLines
 public import CoreLean.WilsonLoop.Core.EqOnBondsIn
 public import CoreLean.WilsonLoop.Core.EvalPairAgree
 public import CoreLean.WilsonLoop.Core.EvalPairBridge
@@ -1495,6 +1498,10 @@ public import CoreLean.WilsonLoop.Core.ParameterCoefficientMultilinear
 public import CoreLean.WilsonLoop.Core.ParameterCoefficientProd
 public import CoreLean.WilsonLoop.Core.ParameterCoefficientSchwarz
 public import CoreLean.WilsonLoop.Core.ParameterExpansion
+public import CoreLean.WilsonLoop.Core.ParameterFamilies
+public import CoreLean.WilsonLoop.Core.ParameterFamilyFields
+public import CoreLean.WilsonLoop.Core.ParameterFamilyFrames
+public import CoreLean.WilsonLoop.Core.ParameterFieldOnCubes
 public import CoreLean.WilsonLoop.Core.ParameterLocalisation
 public import CoreLean.WilsonLoop.Core.ParentGrid
 public import CoreLean.WilsonLoop.Core.PathFlatten
@@ -1594,6 +1601,7 @@ public import CoreLean.WilsonLoop.Core.RealRegimeGauge
 public import CoreLean.WilsonLoop.Core.RealUnitAverage
 public import CoreLean.WilsonLoop.Core.ReblockBlockInverse
 public import CoreLean.WilsonLoop.Core.ReblockInvariance
+public import CoreLean.WilsonLoop.Core.ReblockedFamilies
 public import CoreLean.WilsonLoop.Core.ReducedRegions
 public import CoreLean.WilsonLoop.Core.ReferenceBondStencil
 public import CoreLean.WilsonLoop.Core.ReferenceField
@@ -2970,6 +2978,7 @@ public import CoreLean.WilsonLoop.Lattice.CurrentLie
 public import CoreLean.WilsonLoop.Lattice.DifferenceBound
 public import CoreLean.WilsonLoop.Lattice.FieldVariation
 public import CoreLean.WilsonLoop.Lattice.FieldVariationGauge
+public import CoreLean.WilsonLoop.Lattice.ForestGaugeMatch
 public import CoreLean.WilsonLoop.Lattice.ForestGaugeMove
 public import CoreLean.WilsonLoop.Lattice.ForestGaugeMoveGauge
 public import CoreLean.WilsonLoop.Lattice.Form1CutOff

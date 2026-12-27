@@ -186,6 +186,16 @@ structure Estimates (T : SeqDom) (m : ℕ) (κ : ℝ) : Prop where
   geometry : ∃ Q : RetainedPropagatorCorollaryParameters T.L,
     RetainedTripleSetGeometry (S := T) Set.univ Q (W.δ / 4) 1 (W.δ / 4) ∧ Q.size.m₁ ≤ T.mM
 
+/-- **The estimates at a larger exponent `m'` of the cubes of the parameters**: only the bound which
+absorbs `κ` has to be asked again.  The separation product is one of the sequence, so this serves a
+sequence whose block size is less than the side of the cubes, as the outer part of the cut sequence
+in Core `def:chain-fields`. -/
+theorem Estimates.of_le {T : SeqDom} {m' : ℕ} {κ' : ℝ} (h : W.Estimates T m κ) (hm : m ≤ m')
+    (hκ : 2 ^ 14 * κ' ≤ W.δ * (T.L : ℝ) ^ m') : W.Estimates T m' κ' :=
+  { h with
+    walkBlock := h.walkBlock.trans (Nat.pow_le_pow_right T.Lpos hm)
+    large := hκ }
+
 /-- The conditions for the field with parameters at arbitrary `κ ≥ 1` follow from
 Core `eq:block-size`. No upper bound on `κ` independent of the block size is needed. -/
 theorem estimates {T : SeqDom} (hL : T.L = L) (hw : T.mM = W.w)
