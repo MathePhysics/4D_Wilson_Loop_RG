@@ -77,9 +77,37 @@ noncomputable section
 
 namespace CoreLean.WilsonLoop
 
+/-- **`√t = e^{-x/4}`** for `x = log t⁻²`. -/
+theorem sqrt_eq_exp_log_zpow {t : ℝ} (ht : 0 < t) :
+    √t = Real.exp (-(1 / 4) * Real.log (t ^ (-2 : ℤ))) := by
+  rw [Real.log_zpow, Real.sqrt_eq_rpow, Real.rpow_def_of_pos ht]
+  push_cast
+  ring_nf
+
 namespace AdmissibleConstants
 
 variable (a : AdmissibleConstants) {L : ℕ}
+
+/-- **The size `b₀` is at most `K_⋄(1 + C₂₄M⁷) e^{-x/8}`**, `x = log ĝ_n⁻²`, for `γ` small (Core,
+`lem:label-data-complex`, `def:admissible`), at every order `n` of every admissible system, with
+`r_⋄ = ĝ_n^{1/2}` and the depth of `def:admissible`: the factor `K_⋄^{N+1}` is smaller than every
+negative power of the coupling. -/
+theorem eventually_labelMoveSize_le (hL : 1 < L) {Kc C₂₄ : ℝ}
+    (hKc : 1 ≤ Kc) (hC₂₄ : 0 ≤ C₂₄) :
+    ∀ᶠ γ in 𝓝[>] (0 : ℝ), ∀ ⦃S : ParameterSystem⦄ ⦃ĝ : ℕ → ℝ⦄, S.IsAdmissible a ĝ →
+      ĝ S.k ≤ γ → S.L = L → ∀ n ≤ S.k, ∀ P : OperationParams, P.depth = S.depth a ĝ n →
+        labelMoveSize S.toCubeSystem P Kc C₂₄ √(ĝ n) ≤ Kc * (1 + C₂₄ * (S.M : ℝ) ^ 7) *
+          Real.exp (-(1 / 8) * Real.log (ĝ n ^ (-2 : ℤ))) := by
+  filter_upwards [a.eventually_mul_depth_le_rpow hL (8 * Real.log Kc) one_pos]
+    with γ hN S ĝ hS hg hSL n hn P hdep
+  have hN := hN hS hg hSL n hn
+  have hKN : Kc ^ P.depth * √(ĝ n) ≤ Real.exp (-(1 / 8) * Real.log (ĝ n ^ (-2 : ℤ))) := by
+    rw [Real.rpow_one, ← hdep] at hN
+    rw [← Real.exp_log (zero_lt_one.trans_le hKc), ← Real.exp_nat_mul,
+      sqrt_eq_exp_log_zpow (hS.ref_pos hn), ← Real.exp_add]
+    exact Real.exp_le_exp.2 (by linarith)
+  exact le_of_eq_of_le (by rw [labelMoveSize]; ring)
+    (mul_le_mul_of_nonneg_left hKN (by positivity : 0 ≤ Kc * (1 + C₂₄ * (S.M : ℝ) ^ 7)))
 
 /-- **The numbers of `lem:wilson-configurations` for `γ` small** (Core): for the constants `a` of an
 admissible system, the blocking factor `L`, the block size `M`, and numbers `c₁₀, c, δ > 0`,
@@ -103,9 +131,8 @@ theorem exists_isWilsonPartMoveSmall (hL : 1 < L) (M : ℕ) {c₁₀ c Kc C₂�
     rw [mul_zero] at h
     exact h.eventually (ge_mem_nhds hd)
   have hr := a.two_le_r
-  have hlogK := Real.log_nonneg hKc
-  obtain ⟨γ₀, hγ₀, hN, hx, htail⟩ := (eventually_mem_nhdsWithin.and
-    ((a.eventually_mul_depth_le_rpow hL (8 * Real.log Kc) one_pos).and
+  obtain ⟨γ₀, hγ₀, hm, hx, htail⟩ := (eventually_mem_nhdsWithin.and
+    ((a.eventually_labelMoveSize_le hL hKc hC₂₄).and
       ((a.eventually_forall_log_ref ((eventually_ge_atTop (1 : ℝ)).and
         (((hexp ((M : ℝ) ^ 16) 0 (by norm_num : (0 : ℝ) < 1 / 4) (by positivity : 0 < 5 * c₁₀)).and
           (hexp ((M : ℝ) ^ 5 * L) a.r (by norm_num : (0 : ℝ) < 1 / 4)
@@ -118,7 +145,7 @@ theorem exists_isWilsonPartMoveSmall (hL : 1 < L) (M : ℕ) {c₁₀ c Kc C₂�
         (by positivity : 0 < δ / 16) (one_lt_two.trans_le hr)))))).exists
   refine ⟨γ₀, hγ₀, fun S ĝ hS hSL hSM hg P n hn hdep εs α τ hεs hεs₀ hα hαA hτ hτA ↦ ?_⟩
   obtain ⟨hx₁, ⟨h₁, h₂⟩, ⟨h₃, h₄⟩, h₅, h₆⟩ := hx hS hg n hn
-  have hN := hN hS hg hSL n hn
+  have hm := hm hS hg hSL n hn P hdep
   have htail := htail hS hg n hn
   have ht := hS.ref_pos hn
   have hR := hS.R_le_mul_log_rpow hn (Real.one_le_rpow hx₁ (by linarith))
@@ -128,8 +155,7 @@ theorem exists_isWilsonPartMoveSmall (hL : 1 < L) (M : ℕ) {c₁₀ c Kc C₂�
   have hlog : Real.log (ĝ n) = -(x / 2) := by rw [hxdef, Real.log_zpow]; push_cast; ring
   have ht' : ĝ n = Real.exp (-(1 / 4) * x) * Real.exp (-(1 / 4) * x) := by
     rw [← Real.exp_add, ← Real.exp_log ht, hlog]; ring_nf
-  have hs : √(ĝ n) = Real.exp (-(1 / 4) * x) := by
-    rw [ht', Real.sqrt_mul_self (Real.exp_pos _).le]
+  have hs : √(ĝ n) = Real.exp (-(1 / 4) * x) := sqrt_eq_exp_log_zpow ht
   set s := Real.exp (-(1 / 4) * x) with hsdef
   have hs₀ : 0 < s := Real.exp_pos _
   have hs₁ : s ≤ 1 := Real.exp_le_one_iff.2 (by linarith)
@@ -140,13 +166,9 @@ theorem exists_isWilsonPartMoveSmall (hL : 1 < L) (M : ℕ) {c₁₀ c Kc C₂�
     rw [couplingThreshold, ← hxdef, ht']; ring
   rw [hthr] at hαA hτA
   -- the size `b₀`
-  have hKN : Kc ^ P.depth * s ≤ Real.exp (-(1 / 8) * x) := by
-    rw [Real.rpow_one, ← hdep] at hN
-    rw [← Real.exp_log (zero_lt_one.trans_le hKc), ← Real.exp_nat_mul, hsdef, ← Real.exp_add]
-    exact Real.exp_le_exp.2 (by linarith)
   have hb : labelMoveSize S.toCubeSystem P Kc C₂₄ s ≤ c := by
-    refine le_trans (le_of_eq_of_le (by rw [labelMoveSize, hSM]; ring)
-      (mul_le_mul_of_nonneg_left hKN (by positivity : 0 ≤ Kc * (1 + C₂₄ * (M : ℝ) ^ 7)))) h₄
+    rw [hs, hSM] at hm
+    exact hm.trans h₄
   rw [hs]
   exact {
     rc_pos := hs₀
