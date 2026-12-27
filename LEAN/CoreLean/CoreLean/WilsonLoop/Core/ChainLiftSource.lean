@@ -282,7 +282,8 @@ variable {ρ : ℓ.RChoice} {hρ : ρ.TreatsSmallOld P} {K' : MinimiserConstants
   {Kd : BackgroundFieldNumbers} {K : CriticalExpansionNumbers} {ε₁ α₀ α₁ : ℝ}
   {V W₀ : Data G C.toScales} {VΛ Vn : GField G (C.cellNum n)}
 
-/-- **`I_c^*J = (H_c^*J₁)(c)` at the contributing bonds** (Core, the proof of `lem:cut-source`). -/
+/-- **`I_c^*J = (H_c^*J₁)(c)` on the bonds of `def:chain-fields`** (Core, the proof of
+`lem:cut-source`). -/
 theorem RChoice.ChainHyp.bondLiftAdjoint_eq
     (H : ρ.ChainHyp 𝔟 hL hρ K' Kd K ε₁ α₀ α₁ V W₀ VΛ Vn)
     {PN : PropagatorNumbers C.L K'.R₂} {c₀ : ℝ}
@@ -314,10 +315,8 @@ theorem RChoice.ChainHyp.bondLiftAdjoint_eq
   have HU := (h𝔟.minimiserHyp_chainOuterSeq hKo hρ hL).toMinimiserUniquenessHyp
   have hR₂ : 5 < K'.R₂ := by have := PN.collar_add_six_le_R₂; omega
   have he : 1 ≤ 𝔟.eMc := h𝔟.one_le_eMc hL hR₂
-  obtain ⟨X, hX, -⟩ : ∃ X ∈ ρ.treated, True := by
-    obtain ⟨w, hw, -⟩ := mem_siteNbhd.1 hc.2.2
-    obtain ⟨X, hX, -⟩ := mem_chainNbhd.1 hw
-    exact ⟨X, hX, trivial⟩
+  obtain ⟨w, hw, -⟩ := mem_siteNbhd.1 hc.2.2
+  obtain ⟨X, hX, -⟩ := mem_chainNbhd.1 hw
   have hpos : 0 < c.scale := by
     rw [hc.1]
     exact (hρ X hX).isActive.one_le_oldOrder

@@ -11,8 +11,8 @@ public import CoreLean.WilsonLoop.Core.SitesWithBlocksIn
 /-!
 # The lift of a datum on a bond of the layers
 
-Core `def:chain-fields` lifts a datum `Z` on a bond `c` of a layer successively down to the fine
-lattice, at the successive averages `U^{(l)}` of a configuration `U`, with the lift
+Core `def:chain-fields` lifts a datum `Z` on a contributing bond `c` of layer `h` down to the
+fine lattice, at the successive averages `U^{(l)}` of a configuration `U`, with the lift
 `𝓛 = 𝓛⁰(Q^{pl}𝓛⁰)⁻¹` of each subdivision (`Core/FaceLift.lean`).  The composition `I_c` satisfies
 `Q I_c Z = 1_c Z`, and so `I_c^*Q^*ν = ν(c)`: with it the source at the cut
 (`eq:cut-source`) recovers `ν` from the current `Q^*ν` on the bonds in and between the blocks of
@@ -51,15 +51,15 @@ lattice, at the successive averages `U^{(l)}` of a configuration `U`, with the l
   `eq:base-setting-complex`.  So `U` is replaced by `e^{iX}U` with a form `X` of matrices, small on
   the blocks of `c` only.  The averages of such a field on the blocks of the levels below `c` are
   described in `Core/MovedLevelsOnBlocks.lean`.
-* **The coarser bonds.**  The Core states `Q I_c Z = 1_c Z` for every bond `c`.  This is too strong.
-  A bond `c'` of the layer `j + 1` at the boundary of `Ω_{j+1}` has an end outside, and the block of
-  that end contains bonds `c` of the layer `j`.  The average at `c'` reads the averages at these
-  bonds.  At `U = 1` it does not vanish on `I_c Z` when `c` and `c'` have the same direction, and
-  such pairs occur in every sequence with a domain which is neither empty nor the whole torus
-  (`exists_Qseq_one_bondLift_ne_zero` in `Core/LayerLiftTrivial.lean`).  So `HasBondLift` excludes
-  the bonds `c'` of a coarser layer with `c` in or between their blocks.  The Core uses the lift
-  only for the bonds `c` of the layer `h` at distances from `9/2 M_c a_h` to `17/2 M_c a_h` of `𝒲₂`,
-  and for these there are no such `c'` (`Core/ChainLiftSource.lean`).
+* **The coarser bonds.**  Core `def:chain-fields` takes the bonds `c` of layer `h` with
+  `(9/2) M_c a_h ≤ dist(c₋, 𝒲₂) ≤ (17/2) M_c a_h`.  Their blocks lie in the strip between
+  `4 M_c a_h` and `9 M_c a_h` from `𝒲₂`.  The blocks of coarser bonds miss the strip
+  (`Core/ChainLiftSource.lean`), so the coarser averages vanish.  The finer averages also
+  vanish on the bonds of their layers, as explained below.  Thus `Q I_c Z = 1_c Z` for these `c`.
+  For general `c`, `HasBondLift` excludes coarser bonds `c'` with `c` in or between their blocks.
+  Indeed, at `U = 1` the average of `I_c Z` at such a bond of the next layer in the direction
+  of `c` is nonzero for `Z ≠ 0`.  For `RM ≥ 4L` such pairs occur at the boundary of a nonempty
+  proper domain (`exists_Qseq_one_bondLift_ne_zero` in `Core/LayerLiftTrivial.lean`).
 * **The finer bonds.**  The averages of the lift on `T^{(i)}`, `i < j(c)`, live on bonds with an end
   in `Ω_{i+1}`, as `c` has an end in `Ω_{j(c)}`, and no bond of the layer `i` has one
   (`IsFaceBond`, `Qseq_apply_of_Qcomp_eq_bondSingle`).
@@ -572,9 +572,9 @@ theorem IsBondLiftSetting.of_retainedBaseFieldBounds {G : GaugeGroup N} {hG : G.
     ⟨hQ _ hx.1, hQ _ hx.2.1, hQ _ hx.2.2.1, hQ _ hx.2.2.2⟩).trans (by gcongr), hX⟩
 
 /-- **`Q I_c Z = 1_c Z`** in the setting of the lift, at a fixed constant `a` (Core,
-`def:chain-fields`).  The Core states the identity at every bond `c'`, which is too strong: the
-average at a bond `c'` of a coarser layer with `c` in or between its blocks reads the datum
-(`exists_Qseq_one_bondLift_ne_zero`).  Such `c'` are excluded here. -/
+`def:chain-fields`).  For general `c` we exclude coarser bonds `c'` with `c` in or between their
+blocks (`exists_Qseq_one_bondLift_ne_zero`).  For the contributing bonds of the Core there are
+no such `c'` (`Label.AreSmallOld.notMem_blocks_of_mem_liftBonds`). -/
 def HasBondLift (G : GaugeGroup N) (L : ℕ) (a : ℝ) : Prop :=
   ∀ (S : SeqDom), S.L = L → ∀ (U : Config N (SequenceAverages.N0 S))
     (X : Form1 N (SequenceAverages.N0 S)) (c : LBond S), IsBondLiftSetting G a U X c → ∀ Z,
