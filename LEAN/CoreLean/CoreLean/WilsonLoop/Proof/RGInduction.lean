@@ -330,9 +330,11 @@ conditions of `app:conditions` for the comparison of two cutoffs, `e^{-2κ} S' �
 `WLConstantConditions`, `κ ≥ κ_Δ` and the lower bounds on the block size belong to the threshold,
 and so does `C₂₀ e^{-δ₆ M / 2} ≤ θ_Δ 𝗆` of the Supplement (`lem:scale-constituents`), as a lower
 bound of the radii `𝗆 = min {ᾱ₀, ᾱ₁}` in terms of the block size; (T1) (`eq:t-one`) bounds `ε^f`,
-which is met by the coupling.  The condition `C_ct M ᾱ₀ ≤ θ_Δ / 4` there is on a number of the
-proof of Core `prop:localised-action` and enters through the values of the radii, which are not
-yet stated (a debt of `WLConstantConditions`).  `HasDensities` does not state
+which is met by the coupling.  The condition `C_ct M ᾱ₀ ≤ θ_Δ / 4` there is an upper bound of
+the radius `ᾱ₀` of the terms in terms of the block size (the radius of the cubes of Core
+`eq:localised-radii` is `2 ᾱ₀` at the pairs of the new terms, Core `thm:small-field-step`), by
+numbers which are not defined in Lean; it is not yet stated and not assumed (a debt of
+`WLConstantConditions`).  `HasDensities` does not state
 that the regular terms are independent of the torus (`thm:densities`(ii),
 `lem:infinite-volume`(ii)), which the matching of the two runs uses: the proof has to derive it from
 the run, until it is a clause of `HasDensities`.

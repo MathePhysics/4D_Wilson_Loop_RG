@@ -271,7 +271,8 @@ structure RunNumbers where
   collection : CollectionRadii
   /-- The number `c_θ` of the radii of rotation of the boundary and relic terms. -/
   cθ : ℝ
-  /-- The number `c_h` of the radii of the boundary fields of the boundary and relic terms. -/
+  /-- The number `c_h` of the radii of the boundary fields of the boundary and relic terms (Core
+  `thm:step-density`; not the number `c_h` of Core `prop:history-regular`). -/
   ch : ℝ
   /-- The factor `K_m`. -/
   Km : ℝ≥0∞

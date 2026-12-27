@@ -83,22 +83,29 @@ thresholds (`WLThresholds`, `Proof/ConstantThresholds.lean`).
   * Stage 4: the values `E₀`, `ᾱ₀`, `ᾱ₁` of Core `thm:small-field-step`, reduced as in [WL]
     `app:conditions` (stage 4).  The condition `C_ct M ᾱ₀ ≤ θ_Δ / 4` of the Supplement
     (`lem:scale-constituents`), which [WL] imposes at stage 3 with the conditions on the block
-    size, belongs here: its `ᾱ₀` is the radius of the representatives on the cubes in the proof of
-    Core `prop:localised-action` (`eq:localised-radii`), at most a multiple of the number
-    `M² c_sp` of that proof, so it is a condition on the number `c'_loc` there, which enters the
-    values of the radii of the terms (through `γ^f(M)`) and is not a bound on a constant of the
-    Lean structures.  Also the lower bound of `E^c_0` (Core `eq:collected-constant`), the value
-    `C_* M⁶ C₉` of the number of the coefficients (Core `def:reference-coefficient`; only its sign
-    is stated), and the smallness of the numbers `c_θ`, `c_h` of the common radii of the boundary
-    and relic terms (Core, the proof of `thm:step-density`: "chosen once after `B₀`, `M`, `κ`, and
-    `A₀` so small that the bounds of the step on the rotations and the boundary fields hold"; only
-    their signs are stated).
+    size, belongs here.  It strengthens the last condition of Core `eq:localised-radii`, on the
+    radius of the representatives on the cubes in the proof of Core `prop:localised-action`,
+    which is `2 α'₀` at the pairs of the space of the new terms, and Core `thm:small-field-step`
+    takes `α'₀ = ᾱ₀`.  So it is an upper bound `ᾱ₀ ≤ θ_Δ / (8 C_ct M)` of the radius `ᾱ₀` of the
+    terms in terms of the block size, by numbers `C_ct`, `θ_Δ` which are not defined in Lean; the
+    Core meets it through the number `c'_loc` of that proof, which enters the values of the radii
+    (through `γ^f(M)`), and at the background the same condition is on the bound `ε₁` of stage 5.
+    It is not assumed.  Also the lower bound of `E^c_0` (Core `eq:collected-constant`) and the
+    value `C_* M⁶ C₉` of the number of the coefficients (Core `def:reference-coefficient`; only
+    its sign is stated).
   * Stage 5: the bounds `ε₁` and `ε^f` are not constants of the Lean structures; their conditions
     (among them [WL] `eq:t-one`) are conditions on the coupling.
   * After the constants of the Core: `f_𝔈 ≤ 8 B_♯` ([WL] `eq:core-pairs-constants`); `B_♯` is not
     among the constants.
   * No condition on the numbers `Hc` of Core `prop:history-regular`(ii) is stated, so the
     predicate does not take them.
+* **The numbers `c_θ`, `c_h` of the common radii.**  Only their signs are fields.  The Core
+  chooses them small (the proof of `thm:step-density`: "chosen once after `B₀`, `M`, `κ`, and `A₀`
+  so small that the bounds of the step on the rotations and the boundary fields hold"); the
+  smallness is needed to prove the step on a density only, which is a part of the existence of
+  the construction, and a density has its radii `θ_i`, `𝔡_i` in `(0, 1]` by definition
+  (`BoundaryRadii.IsValid`).  So the estimates are stated for all `c_θ, c_h > 0`.  This `c_h` is
+  not the number `c_h` of Core `prop:history-regular`.
 * **The order of the choices.**  The predicate is stated on constants already chosen, so it does
   not depend on the order in which a statement quantifies them.
 
@@ -283,7 +290,8 @@ structure WLConstantConditions {L : ℕ} (T : TermConstants) (C : PreCouplingCon
   proof, the constants chosen after the block sizes). -/
   cθ_pos : 0 < K.cθ
   /-- `c_h > 0`, the number of the radii of the boundary fields `𝔡_i = c_h g_{i-1}² / ε_{i-1}` of
-  the boundary and relic terms (Core `thm:step-density`). -/
+  the boundary and relic terms (Core `thm:step-density`; not the number `c_h` of Core
+  `prop:history-regular`). -/
   ch_pos : 0 < K.ch
 
 namespace WLConstantConditions

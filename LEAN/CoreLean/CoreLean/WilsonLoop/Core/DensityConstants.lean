@@ -145,7 +145,8 @@ structure DensityConstants where
   relic terms (Core, `thm:step-density`, `def:density`(v)). -/
   cθ : ℝ
   /-- The number `c_h` of the radii of the boundary fields `𝔡_i = c_h g_{i-1}² / ε_{i-1}` of the
-  boundary and relic terms (Core, `thm:step-density`, `def:density`(v)). -/
+  boundary and relic terms (Core, `thm:step-density`, `def:density`(v); not the number `c_h` of
+  Core `prop:history-regular`). -/
   ch : ℝ
   /-- The radii `ρ`, the number `θ` and the numbers `ρ̄` of the collection (Core,
   `def:collection`). -/
@@ -242,10 +243,12 @@ of the system of parameters. -/
 def fieldRadius (g : ℕ → ℝ) (i : ℕ) : ℝ :=
   c.ch * g (i - 1) ^ 2 / (c.ε (i - 1)).toReal
 
+/-- `θ_{i+1} = c_θ g_i / ε_i`. -/
 theorem rotationRadius_succ (g : ℕ → ℝ) (i : ℕ) :
     c.rotationRadius g (i + 1) = c.cθ * g i / (c.ε i).toReal :=
   rfl
 
+/-- `𝔡_{i+1} = c_h g_i² / ε_i`. -/
 theorem fieldRadius_succ (g : ℕ → ℝ) (i : ℕ) :
     c.fieldRadius g (i + 1) = c.ch * g i ^ 2 / (c.ε i).toReal :=
   rfl

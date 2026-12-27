@@ -166,7 +166,7 @@ structure DensityConstructionConstants where
   `thm:step-density`. -/
   cθ : ℝ
   /-- The number `c_h` of the radii of the boundary fields `𝔡_i = c_h g_{i−1}² / ε_{i−1}` of
-  `thm:step-density`. -/
+  `thm:step-density` (not the number `c_h` of `prop:history-regular`). -/
   ch : ℝ
 
 variable {N : ℕ} {C : CubeSystem} {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N]
@@ -756,7 +756,12 @@ the constants `𝔇.c` for the couplings of the system (`CoreTerm.IsDensityTerm.
 (`IsConstructionSetting.rotationRadius_succ`, `.fieldRadius_succ`).  The radii of the scales
 `i ≤ n` are the same for the two densities, as they read the couplings and the thresholds below
 `n` only, which `D` and `D₀` share (`DensityConstants.rotationRadius_congr`); so the new terms
-keep the old radii and add `θ_{n+1}`, `𝔡_{n+1}`.
+keep the old radii and add `θ_{n+1}`, `𝔡_{n+1}`.  The conclusion asks that the new radii
+`θ_{n+1} = c_θ g_n / ε_n` and `𝔡_{n+1} = c_h g_n² / ε_n` lie in `(0, 1]`
+(`BoundaryRadii.IsValid`, a part of `BoundaryFamily.IsBoundaryShape`), so the proposition fails,
+whatever the step term, unless `c_θ` and `c_h` are positive and small: the Core fixes them small
+in the construction (the proof of `thm:step-density`), and this smallness is an obligation of the
+constants `K` with which the construction is shown to exist.
 
 **The weight has no locality** (`CoreTerm.weight`, ledger): the densities `ϱ_n` over which the
 proposition ranges may have weights which read the inner field `V_n`, and for those the new term
