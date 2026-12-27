@@ -2,7 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.RootedConnectedSum
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.MergeClasses
-public import CoreLean.WilsonLoop.Proof.CubeSets
+public import CoreLean.WilsonLoop.Proof.RootedSums
 public import CoreLean.WilsonLoop.Proof.DressedLoopRun
 
 /-!
@@ -275,6 +275,11 @@ theorem exists_isEnsembleDressedNext_recoveredStepFactor [NeZero L] (C : PreCoup
   have _ := @TermGroup.reach_le_size.{0}
   have _ := @TermGroup.cubeSize_le.{0}
   have _ := @TermGroup.exists_traversal_near_of_mem_cubeSet.{0}
+  -- `prop:rooted-sums`(i)–(ii): the member vertices at a cube of `π_{n+1}`, from the old sum
+  -- `𝖤_n` (`eq:old-sum`) and the production clause.
+  have _ := @DressedLoopForm.IsDressed.tsum_stepNorm_cubeSet_le.{0}
+  have _ := @DressedLoopForm.IsDressed.tsum_productionSize_cubeSet_le.{0}
+  have _ := @DressedLoopForm.IsDressed.tsum_memberWeight_cubeSet_le.{0}
   sorry
 
 /-- **[WL] `thm:inductive-step`, the inductive step, structural part**: for the constants
