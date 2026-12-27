@@ -135,7 +135,8 @@ variable {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {P : ROperationParams}
 /-- **The data of `c₁` have values in `G` and are regular with the constant `a`** (Core, the proof
 of `lem:component-hypotheses`(ii), `def:chain-pair`(v)), on the bonds which `c₁` reads.  On the
 outer bonds of the localisation these data are the averages of the gauged move of the second
-configuration, and on the inner bonds those of the label. -/
+configuration, and on the inner bonds those of the label.  At a real pair this follows from
+`prop:second-configuration`, through `IsBodyDataNear`. -/
 def IsBodyDataRegular (a : ℝ) : Prop :=
   ∃ V₁ : Data G C.toScales,
     (∀ i hi, ∀ b ∈ (ℓ.labelSeqOn 𝔫.toBoundaryParams (ℓ.bodyDomain X 0)).layerBonds i hi,

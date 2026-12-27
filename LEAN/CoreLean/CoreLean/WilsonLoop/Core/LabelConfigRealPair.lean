@@ -90,7 +90,7 @@ variable {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {P : ROperationParams}
 
 /-- The data `𝖵^{(N)}_X[𝐔]` of the last stage, with the centres and the fields of the body
 (Core, `def:label-data`(i)). -/
-abbrev lastData (U : Config N C.size) : ComplexData N C.toScales :=
+abbrev lastStageDataAt (U : Config N C.size) : ComplexData N C.toScales :=
   (h𝒳 X hX).lastStageData hL 𝔫 (C.complexAverages U n)
     (ℓ.boxPairReferenceAt P X 𝔫 (R X) s (𝒵.box X) (C.complexAverages U n)) (f X).box
       (f X).old.toComplex
@@ -111,9 +111,9 @@ structure IsRealLabelAt (U : Config N C.size) (a : ℝ) (V' : GField G (C.cellNu
   plaqSmallOn : C.PlaqSmallOn n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X) a
     (ℓ.boxBackgroundAt P X 𝔫 (R X) s V')
   /-- The data of the last stage have values in `G`. -/
-  data_eq : W.toComplex = h𝒳.lastData hL 𝔫 R s hX 𝒵 f U
+  data_eq : W.toComplex = h𝒳.lastStageDataAt hL 𝔫 R s hX 𝒵 f U
   /-- `𝖵^{(0)}_X[𝐔]` are the real data of the label. -/
-  labelData_eq : (h𝒳 X hX).pairLabelData hL 𝔫 (𝒵.label X) (h𝒳.lastData hL 𝔫 R s hX 𝒵 f U)
+  labelData_eq : (h𝒳 X hX).pairLabelData hL 𝔫 (𝒵.label X) (h𝒳.lastStageDataAt hL 𝔫 R s hX 𝒵 f U)
     ((f X).starForms ℓ X) 0 =
       ((h𝒳 X hX).realLabelData hL 𝔫 W (𝒵.label X).coord 0).toComplex
   /-- `c^{(0)}_X[𝐔]` is the minimal configuration for these data. -/
@@ -239,7 +239,7 @@ theorem HasSupportMovedMinimiser.exists_isRealLabelAt
     ((Label.labelDataSize_mul_le (by norm_num)).trans (by linarith)) (R X) V' (f X).old (f X).box _
     { hF with plaqSmallOn := hplaq }
   have hdata : W.toComplex =
-      h𝒳.lastData hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) hX 𝒵 f U := by
+      h𝒳.lastStageDataAt hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) hX 𝒵 f U := by
     rw [hW]
     refine (h𝒳 X hX).lastStageData_congr hL 𝔫 (fun b hb ↦ ?_) (fun i hi b hb ↦ ?_)
       (fun _ _ _ _ ↦ rfl) fun _ _ _ _ _ ↦ rfl
@@ -272,7 +272,7 @@ theorem HasSupportMovedMinimiser.exists_isRealLabelAt
   have hlast : (h𝒳 X hX).lastStageDataAt hL 𝔫 K Kd c₉ B₈ ε (R X) V (C.complexAverages U n)
       (f X).box (f X).old.toComplex = W.toComplex := by
     rw [hdata]
-    unfold Label.AreSmallOld.lastData
+    unfold Label.AreSmallOld.lastStageDataAt
     rw [hcentre]
     rfl
   have key := Hrec h𝔫 h𝔱 (by positivity : 0 ≤ 2 * a) hac₃ (hPa ▸ h𝒵.isRegularCentre) (V := W)

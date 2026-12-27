@@ -24,11 +24,12 @@ gauge field `U` with small plaquettes and small forms, and for the centres of th
 * For `c₁` two facts are hypotheses.  It is defined at the pair (`IsBodyConfigDefined`), and its
   data are regular data with values in `G` (`IsBodyDataRegular`).  The second one follows if outside
   the component these data are near regular data (`IsBodyDataNear`), in the Core the averages of the
-  second configuration of the chain (`Core/BodyDataRegular.lean`).
+  second configuration of the chain (`Core/BodyDataRegular.lean`).  The first fact is a part of
+  `prop:membership-operation` in the Core, and the second follows from `prop:second-configuration`.
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.HasSupportMovedMinimiser.exists_centredMinimiser_eq`: the minimiser about the
+* `CoreLean.WilsonLoop.DomainSeq.IsCentreAt.exists_centredMinimiser_eq`: the minimiser about the
   centre at regular data, at other regular data with values in `G`.
 * `CoreLean.WilsonLoop.HasSupportMovedMinimiser.exists_isRealLabelAt_of_isLayerPairRep`: the box and
   the label are real at such a pair.
@@ -63,7 +64,7 @@ the axial minimiser** (Core, the remark after `def:chain-pair`, `lem:support-mov
 data `V₀` regular on `W` with the constant `ε`, `C'_dε ≤ a^v_1`, and let `V` have on the bonds of
 the layers in `W` the values of data `V'` with values in `G`, regular on `W`.  If the minimiser
 about `Z` is defined at `V`, it is a gauge field, and on `W` the axial minimiser for `V'`. -/
-theorem HasSupportMovedMinimiser.exists_centredMinimiser_eq {r : ℝ} {hr : G.IsLogRadius r}
+theorem DomainSeq.IsCentreAt.exists_centredMinimiser_eq {r : ℝ} {hr : G.IsLogRadius r}
     {hG : G.LieInput} {L : ℕ} {K : MinimiserConstants G r L} {Kd : BackgroundFieldNumbers}
     (hS : HasSupportMovedMinimiser K hr hG Kd) (hK : K.IsMinimalOrbit hr hG) {S : Scales} {e : ℕ}
     {he : e ≤ S.mT} {R : ℕ} [NeZero R] {D : DomainSeq S e he R} (hD : D.FitsBlock L K.eM₁ K.R₂)
@@ -349,10 +350,11 @@ theorem HasSupportMovedMinimiser.exists_hasWilsonTailAt_of_isBodyDataRegular
   rw [h𝔫.a₀v_eq, h𝔫.a₁v_eq] at hcentre
   have hdef₀ := hdefs.free_defined
   rw [h𝔫.a₀v_eq] at hdef₀
-  obtain ⟨Uₙ, hUₙ, hUₙ'⟩ := hS.exists_centredMinimiser_eq hK (h𝔫.fits le_rfl (by norm_num) _) hMc
-    le_rfl (𝔫.cubeTest.freeSeqSupport (heM₁ := h𝔫.eM₁_le) K.R₂_pos h𝔫.cubeTest_M₁_pos
-      h𝔫.R₂_mul_M₁_le h𝔫.eMc_le_eM₂ (CubeGrid.isUnion_unionSites X)) hε.le hεd
-    (𝔫.cubeTest.isRegularData_cubeData_freeSeq (hV.mono (by linarith)) hε.le hcells) hcentre
+  obtain ⟨Uₙ, hUₙ, hUₙ'⟩ := hcentre.exists_centredMinimiser_eq hS hK
+    (h𝔫.fits le_rfl (by norm_num) _) hMc le_rfl (𝔫.cubeTest.freeSeqSupport
+      (heM₁ := h𝔫.eM₁_le) K.R₂_pos h𝔫.cubeTest_M₁_pos h𝔫.R₂_mul_M₁_le h𝔫.eMc_le_eM₂
+        (CubeGrid.isUnion_unionSites X)) hε.le hεd
+    (𝔫.cubeTest.isRegularData_cubeData_freeSeq (hV.mono (by linarith)) hε.le hcells)
     (V' := cubeData C 𝔫.cubeTest.hr n ℓ.ord_le (Data.averages 𝔫.cubeTest.hr F n))
     (fun i hi b hb hbX ↦ by
       have hin := CubeTestParams.le_of_mem_layerBonds_freeSeq hb
@@ -380,10 +382,10 @@ theorem HasSupportMovedMinimiser.exists_hasWilsonTailAt_of_isBodyDataRegular
     rw [h𝔫.a₀v_eq] at hdef₀
     rw [AreSmallOld.fullConfig]
     rw [← hW₃] at hcentre hdef₀ hreg hfull hdom ⊢
-    exact hS.exists_centredMinimiser_eq hK (h𝔫.fits le_rfl (by norm_num) _) hMc le_rfl
+    exact hcentre.exists_centredMinimiser_eq hS hK (h𝔫.fits le_rfl (by norm_num) _) hMc le_rfl
       (W₃.localisedInter (𝔫.toBoundaryParams.isUnion_grid_of_isUnion_pi isUnion_bodyDomain)
         (h𝔟.eM₁_le_eMc.trans (Nat.le_succ _)) h𝔫.cubeTest_M₁_pos h𝔟.R₂_mul_M₁_le) hε.le hεd
-      (hreg.mono hαε) hcentre (fun i hi b hb hbY ↦ hdom hi hb hbY) (hfull.mono hαa) hdef₀
+      (hreg.mono hαε) (fun i hi b hb hbY ↦ hdom hi hb hbY) (hfull.mono hαa) hdef₀
   -- the configuration `c₁`
   have hY₁ := 𝔫.toBoundaryParams.isUnion_grid_of_isUnion_pi (isUnion_bodyDomain (ℓ := ℓ) (X := X)
     (k := 0))
@@ -401,8 +403,8 @@ theorem HasSupportMovedMinimiser.exists_hasWilsonTailAt_of_isBodyDataRegular
     rw [h𝔫.a₀v_eq, h𝔫.a₁v_eq] at hcentre
     rw [AreSmallOld.bodyConfig_eq_centredMinimiser]
     rw [← hW₁] at hcentre hreg₁ hdef hV₁ hV₁reg ⊢
-    exact hS.exists_centredMinimiser_eq hK (h𝔫.fits le_rfl (by norm_num) _) hMc le_rfl W₁ hεs
-      hεs' hreg₁ hcentre hV₁ (hV₁reg.mono hac₃) hdef
+    exact hcentre.exists_centredMinimiser_eq hS hK (h𝔫.fits le_rfl (by norm_num) _) hMc le_rfl W₁
+      hεs hεs' hreg₁ hV₁ (hV₁reg.mono hac₃) hdef
   -- the agreement of the data, their regularity and the minimality
   have hagree : ℓ.WilsonTailDataAgree P.toOperationParams X 𝔫.toBoundaryParams F V₁
       ((h𝒳 X hX).realLabelData hL 𝔫 W (𝒵.label X).coord 0)
