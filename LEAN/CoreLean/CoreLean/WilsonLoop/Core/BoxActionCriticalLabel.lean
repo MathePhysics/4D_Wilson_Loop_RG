@@ -136,7 +136,8 @@ and the fields, with the following property.  Let `X` be small and old, let `ε`
 
 * `U^♮_0 ∈ 𝔘_X(α)`, for the sequence `{Ω^X_i}` of the last stage;
 * `U^♮_0` is with its averages `V^♮` a base of the background field of `{Ω^X_i}` on `X`, with the
-  radius `C_d a` and the bound `B₆`;
+  radius `C_d a` and the bound `B₆`, at which the gauged move of the base is analytic
+  (`DomainSeq.IsComplexAxialMinimiserDefined`);
 * for every `B'` on `𝐁_0` with values in `𝔤`, `d/dt A_X(e^{ia₀tK^♮}U^♮_0)|_{t=0} = 0`, where
   `K^♮` is the part of the first order at this base for the rows of `B'`. -/
 theorem HasSupportMovedMinimiser.exists_fderiv_action_boxFieldRows_eq_zero
@@ -159,9 +160,10 @@ theorem HasSupportMovedMinimiser.exists_fderiv_action_boxFieldRows_eq_zero
           regularFields (hX.stageLocalSeq hL 𝔫 P.depth) ((C.pi n ℓ.ord_le).unionSites X)
             𝔫.cubeTest.hG (K.B₃ * B₈ * (C.M : ℝ) ^ 6 * ε) ∧
         ∀ a : ℝ, 2 * ((C.L : ℝ) ^ 2 * (K.B₃ * B₈ * (C.M : ℝ) ^ 6 * ε)) ≤ a → Kd.Cd' * a ≤ K.a₁v →
-          (hX.stageLocalSeq hL 𝔫 P.depth).IsSupportBackgroundBase 𝔫.cubeTest.hG
+          (hX.stageLocalSeq hL 𝔫 P.depth).IsComplexAxialMinimiserDefined 𝔫.cubeTest.hG
               ((C.pi n ℓ.ord_le).unionSites X) 𝔫.cubeTest.a₀v
-              (Data.averages 𝔫.cubeTest.hr (F.gauge u)) (F.gauge u) (Kd.Cd * a) Kd.B₆ ∧
+              (Data.averages 𝔫.cubeTest.hr (F.gauge u)) (F.gauge u) (Kd.Cd * a) Kd.B₆
+              ((Data.averages 𝔫.cubeTest.hr (F.gauge u)).toLayer _) ∧
             ∀ B' : ∀ i, Fin 4 × Site (C.cellNum i) → Mat,
               (∀ i (hi : i ≤ C.k), ∀ b ∈ hX.boxBonds hL i hi, B' i b ∈ G.lie) →
               fderiv ℂ (fun A ↦ plaquetteActionOn ((C.pi n ℓ.ord_le).unionSites X) 1
@@ -267,25 +269,28 @@ theorem HasSupportMovedMinimiser.exists_fderiv_action_boxFieldRows_eq_zero
         H'.two_mul_L_le H.hasCollar H'.hasCollar Subset.rfl)
   have hbase := hS.isSupportBackgroundBase_of_isMinimal hMc h𝔫 h𝔫.eMc_eq.ge le_rfl
     (h𝔫.stageSupport hX hL P.depth) ha₂.le haK hav hmin
-  refine ⟨hbase, fun B' hB' ↦ ?_⟩
   have hinv (c : LBond (hX.stageLocalSeq hL 𝔫 P.depth).toSeqDom) :
       (Data.averages 𝔫.cubeTest.hr (F.gauge u)).toLayer _ c *
         ((Data.averages 𝔫.cubeTest.hr (F.gauge u)).toLayer _ c)⁻¹ = 1 := mul_inv_cancel _
+  have hdefd := hdef h𝔫.L_eq _ H'.two_mul_L_le _ H'.hasCollar _ _ _ _ _ hbase α hα₀.le hαc₂ hregu' _
+    (fun c ↦ by
+      rw [hinv, Units.val_one, sub_self, norm_zero]
+      exact one_pos)
+    (by
+      rw [layerRows_self]
+      exact zero_mem_rowPolydiscC (by positivity))
+    (by
+      rw [layerRows_self, norm_zero, mul_zero]
+      exact hc₂.le)
+  refine ⟨hdefd, fun B' hB' ↦ ?_⟩
   rw [← hX.lieRows_boxLieField hL 𝔫 (hG := 𝔫.cubeTest.hG) hB']
   refine hA h𝔫.L_eq h𝔫.r_eq hL (h𝔫.eMc_eq ▸ h𝔫.eMc_le_eM₂) h𝔫.M₁_le hR hdiff
     (Label.isCriticalOn_boxBackgroundAt hback) hαc₁ (by rw [h𝔫.a₀v_eq]; linarith) hregF
     H'.two_mul_L_le H'.hasCollar H'.a₀v_nonneg (h𝔫.r_eq ▸ H'.a₀v_le) (by positivity)
-    (hdef h𝔫.L_eq _ H'.two_mul_L_le _ H'.hasCollar _ _ _ _ _ hbase α hα₀.le hαc₂ hregu' _
-      (fun c ↦ ?_) ?_ ?_) hu ?_ fun i hi b hb hbX hbΛ ↦
-        ⟨hX.mem_layerBonds_stageLocalSeq hL 𝔫 hb hbX hbΛ, hX.boxLieField_of_notMem hL (hi := hi)
-          fun h ↦ hbΛ (Scales.bondsMeeting_mono sdiff_subset ((hX.mem_boxBonds hL).1 h).2.1)⟩
-  · rw [hinv, Units.val_one, sub_self, norm_zero]
-    exact one_pos
-  · rw [layerRows_self]
-    exact zero_mem_rowPolydiscC (by positivity)
-  · rw [layerRows_self, norm_zero, mul_zero]
-    exact hc₂.le
-  · rw [SupportField.restrict_gauge, hF]
-    rfl
+    hdefd hu ?_ fun i hi b hb hbX hbΛ ↦
+      ⟨hX.mem_layerBonds_stageLocalSeq hL 𝔫 hb hbX hbΛ, hX.boxLieField_of_notMem hL (hi := hi)
+        fun h ↦ hbΛ (Scales.bondsMeeting_mono sdiff_subset ((hX.mem_boxBonds hL).1 h).2.1)⟩
+  rw [SupportField.restrict_gauge, hF]
+  rfl
 
 end CoreLean.WilsonLoop

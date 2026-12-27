@@ -26,6 +26,9 @@ along `V(t)` as `V` is critical.  This is the argument of Claim A in the proof o
 
 ## Main statements
 
+* `CoreLean.WilsonLoop.SupportField.tendsto_restrict_of_isBigO`: a curve of gauge fields which moves
+  the bonds of a support by `O(t)` tends there to its value at `0`.
+
 In the namespace `CoreLean.WilsonLoop.CubeTestParams.IsFreeActionDifferentiableAt`:
 
 * `hasDerivAt_freeAction_of_isCriticalOn`: the least action is stationary at a critical point along
@@ -63,6 +66,25 @@ variable {N : ℕ} {G : GaugeGroup N} [CompactSpace G.carrier] {C : CubeSystem}
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
+
+omit [CompactSpace G.carrier] in
+/-- **A curve of gauge fields which moves the bonds of `W` by `O(t)` is continuous there** at
+`t = 0` (Core, the proof of `prop:wilson-terms`, Claim A). -/
+theorem SupportField.tendsto_restrict_of_isBigO {m : ℕ} [NeZero m] {W : Finset (Site m)}
+    {F : ℝ → GField G m}
+    (hF : ∀ b ∈ bondsIn W, (fun t ↦ ((F t b.1 b.2 * (F 0 b.1 b.2)⁻¹ : G.carrier) : GLN) -
+      (1 : Mat)) =O[𝓝 0] fun t ↦ t) :
+    Tendsto (fun t ↦ restrict W (F t)) (𝓝 0) (𝓝 (restrict W (F 0))) := by
+  refine tendsto_pi_nhds.2 fun b ↦ tendsto_subtype_rng.2
+    (Matrix.isEmbedding_units_val.tendsto_nhds_iff.2 ?_)
+  have := (((hF b.1 b.2).trans_tendsto tendsto_id).add_const (1 : Mat)).mul_const
+    ((F 0 b.1.1 b.1.2 : GLN) : Mat)
+  refine (this.congr fun t ↦ ?_).trans_eq ?_
+  · simp only [Subgroup.coe_mul, Subgroup.coe_inv, Units.val_mul, sub_add_cancel,
+      Units.inv_mul_cancel_right]
+    rfl
+  · rw [zero_add, one_mul]
+    rfl
 
 namespace CubeTestParams
 
@@ -286,16 +308,7 @@ theorem exists_hasDerivAt_action_eq_zero [NeZero N] {r : ℝ} (hr : G.IsLogRadiu
   refine h.hasDerivAt_action_eq_zero hV hα' hreg hZ
     (hR.isUnion_box.of_dvd (C.cells_side_dvd_pi hn)) hR.bondsMeeting_subset_bondsWithin hΛΩ hF₀ ?_
     hfix (fun b hb ↦ ?_) ha
-  · refine tendsto_pi_nhds.2 fun b ↦ tendsto_subtype_rng.2
-      (Matrix.isEmbedding_units_val.tendsto_nhds_iff.2 ?_)
-    have := (((hF b.1 b.2).trans_tendsto tendsto_id).add_const (1 : Mat)).mul_const
-      ((F 0 b.1.1 b.1.2 : GLN) : Mat)
-    refine (this.congr fun t ↦ ?_).trans_eq ?_
-    · simp only [Subgroup.coe_mul, Subgroup.coe_inv, Units.val_mul, sub_add_cancel,
-        Units.inv_mul_cancel_right]
-      rfl
-    · rw [zero_add, one_mul]
-      rfl
+  · exact tendsto_restrict_of_isBigO hF
   · obtain ⟨h₁, h₂⟩ := Scales.mem_bondsWithin.1
       (hR.bondsMeeting_subset_inter_freeSeq_Ω P hL hMc hM₁ hb)
     have hΩ : (C.cells n hn).IsUnion (Z ∩ (P.freeSeq n hn Z).Ω n) :=

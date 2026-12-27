@@ -18,6 +18,11 @@ a second sequence `D`, for rows `B` which vanish on the bonds of the layers with
 
 ## Main statements
 
+* `CoreLean.WilsonLoop.DomainSeq.IsSupportBackgroundBase.eventually_exists_field`: for real `B` and
+  small real `t`, `U(t)` is on `W` a gauge field, minimal for the data `e^{itB}V₀`.
+* `CoreLean.WilsonLoop.DomainSeq.IsComplexAxialMinimiserDefined.exists_curve`: these fields as one
+  curve through `U₀`, along which every action with a weight of the plaquettes has the derivative
+  which `K` gives.
 * `CoreLean.WilsonLoop.CubeTestParams.exists_fderiv_action_supportBackgroundDeriv_eq_zero`.
 
 ## Implementation notes
@@ -63,6 +68,21 @@ theorem layerRows_retainedBackgroundMovedData {V : LBond D.toSeqDom → GLN}
   funext fun c ↦ layerRows_eq_of_eq_expU_mul ((norm_le_pi_norm B c).trans_lt hB) rfl
 
 omit [CompactSpace G.carrier] in
+/-- **The action of the moved minimiser** (Core, `eq:moved-minimiser`), with any weight `w` of the
+plaquettes: a gauge field with the values of `(e^{ia₀𝓗(𝔟)}U₀)^w` on the bonds of `W` has the action
+of `e^{ia₀𝓗(𝔟)}U₀`. -/
+theorem plaquetteActionOn_eq_complexAxialForm {V : LBond D.toSeqDom → GLN} {F : GField G S.size}
+    (hF : ∀ b ∈ bondsIn W, (F b.1 b.2 : GLN) =
+      D.complexAxialMinimiser hG W V₀ U₀ ρ B₆ V b.1 b.2)
+    (w : Site S.size × Fin 4 × Fin 4 → ℝ) :
+    plaquetteActionOn W w F.toConfig = plaquetteActionOn W w (expMul ((S.spacing 0 : ℝ) : ℂ)
+      (D.complexAxialForm hG W V₀ U₀ ρ B₆ V) U₀.toConfig) := by
+  refine plaquetteActionOn_eq_of_eqOnBondsIn_gauge
+    (u := D.moveGauge (D.complexAxialForm hG W V₀ U₀ ρ B₆ V) U₀.toConfig) fun b hb ↦ ?_
+  rw [RetainedSmallField.SignedPerm.expMul_eq_moveC, ← DomainSeq.complexAxialMinimiser_eq_gauge]
+  exact hF b hb
+
+omit [CompactSpace G.carrier] in
 /-- **The action of the moved minimiser** (Core, `eq:moved-minimiser`): a gauge field on `W` with
 the values of `(e^{ia₀𝓗(𝔟)}U₀)^w` has the action of `e^{ia₀𝓗(𝔟)}U₀`. -/
 theorem ofReal_action_eq_complexAxialForm
@@ -71,11 +91,7 @@ theorem ofReal_action_eq_complexAxialForm
     (U.action : ℂ) = plaquetteActionOn W 1 (expMul ((S.spacing 0 : ℝ) : ℂ)
       (D.complexAxialForm hG W V₀ U₀ ρ B₆ V) U₀.toConfig) := by
   rw [ofReal_action_eq_plaquetteActionOn]
-  refine plaquetteActionOn_eq_of_eqOnBondsIn_gauge
-    (u := D.moveGauge (D.complexAxialForm hG W V₀ U₀ ρ B₆ V) U₀.toConfig) fun b hb ↦ ?_
-  rw [RetainedSmallField.SignedPerm.expMul_eq_moveC,
-    ← DomainSeq.complexAxialMinimiser_eq_gauge, ← hU b hb]
-  exact congrArg Subtype.val (extend_of_mem 1 U hb)
+  exact plaquetteActionOn_eq_complexAxialForm (fun b hb ↦ by rw [extend_of_mem 1 U hb, hU b hb]) 1
 
 namespace IsSupportBackgroundBase
 
@@ -100,8 +116,8 @@ theorem hasFDerivAt_complexAxialForm (h : D.IsSupportBackgroundBase hG W a₀v V
 
 /-- **The minimal configurations along `e^{itB}V₀`** (Core, `thm:background-field`(iii),
 `prop:wilson-terms`, step (5b)): for small real `t` the configuration `(e^{ia₀𝓗(tB)}U₀)^{w_t}` of
-`eq:moved-minimiser` has its values in `G` on the bonds of `W`, and its averages on the bonds of the
-layers in `W` are the data `e^{itB}V₀`. -/
+`eq:moved-minimiser` has its values in `G` on the bonds of `W`, and is minimal there for the data
+`e^{itB}V₀`, which are its averages on the bonds of the layers in `W`. -/
 theorem eventually_exists_field {r : ℝ} (hr : G.IsLogRadius r) (hRM : 2 * S.L ≤ R * S.L ^ e)
     (ha₀ : 0 ≤ a₀v) (hc : a₀v ≤ regAvgSmallConst G r S.L) (hW : D.HasCollar W)
     (h : D.IsSupportBackgroundBase hG W a₀v V₀ U₀ ρ B₆) (hρ : 0 < ρ)
@@ -109,6 +125,7 @@ theorem eventually_exists_field {r : ℝ} (hr : G.IsLogRadius r) (hRM : 2 * S.L 
     ∀ᶠ t : ℝ in 𝓝 0, ∃ F : GField G S.size,
       (∀ b ∈ bondsIn W, (F b.1 b.2 : GLN) = D.complexAxialMinimiser hG W V₀ U₀ ρ B₆
         (retainedBackgroundMovedData (V₀.toLayer D) ((t : ℂ) • D.lieRows hG B)) b.1 b.2) ∧
+      IsMinimal hr D W hG a₀v (Data.expMul hG (t • B) V₀) (restrict W F) ∧
       ∀ i (hi : i ≤ S.k), ∀ b ∈ D.layerBonds i hi, b ∈ S.bondsWithin i hi W →
         fieldAverage S hr i hi F b.1 b.2 = Data.expMul hG (t • B) V₀ i b.1 b.2 := by
   set β := D.lieRows hG B with hβ
@@ -132,11 +149,102 @@ theorem eventually_exists_field {r : ℝ} (hr : G.IsLogRadius r) (hRM : 2 * S.L 
     have hc := (norm_le_pi_norm ((t : ℂ) • β) c).trans ht₁.le
     rw [hV, retainedBackgroundMovedData, mul_inv_cancel_right]
     linarith [norm_expU_I_smul_sub_one_le_two_mul (hc.trans (by norm_num))]
-  refine ⟨U.extend (Data.expMul hG (t • B) V₀).background, fun b hb ↦ ?_, fun i hi b hb hbW ↦ ?_⟩
+  refine ⟨U.extend (Data.expMul hG (t • B) V₀).background, fun b hb ↦ ?_, ?_,
+    fun i hi b hb hbW ↦ ?_⟩
   · rw [extend_of_mem _ U hb, hUval b hb, hV]
+  · rwa [restrict_extend]
   · exact hU.1.2 i hi b hb (Scales.mem_bondsWithin.1 hbW).1 (Scales.mem_bondsWithin.1 hbW).2
 
 end IsSupportBackgroundBase
+
+/-- **The curve of the minimal configurations through a base** (Core, `thm:background-field`(ii),
+(iii), `prop:wilson-terms`, step (5b)): for a field `B` with values in `𝔤` there are gauge fields
+`F(t)`, for small real `t` minimal on `W` for the data `e^{itB}V₀`, their averages on the layers,
+with `F(0) = U₀` on `W`, which move the bonds of `W` by `O(t)`.  For every weight `w` of the
+plaquettes the action `A_W(w, F(t))` has the derivative
+`d/dt A_W(w, e^{ia₀tK}U₀)|_{t=0}` at `t = 0`, for the part `K` of the first order
+in `B` of the background field (`supportBackgroundDeriv`), and this number is real. -/
+theorem IsComplexAxialMinimiserDefined.exists_curve {r : ℝ} (hr : G.IsLogRadius r)
+    (hRM : 2 * S.L ≤ R * S.L ^ e) (ha₀ : 0 ≤ a₀v) (hc : a₀v ≤ regAvgSmallConst G r S.L)
+    (hW : D.HasCollar W)
+    (h : D.IsComplexAxialMinimiserDefined hG W a₀v V₀ U₀ ρ B₆ (V₀.toLayer D)) (hρ : 0 < ρ)
+    (B : (j : ℕ) → Fin 4 × Site (S.cellNum j) → LieSpace hG) :
+    ∃ F : ℝ → GField G S.size, restrict W (F 0) = restrict W U₀ ∧
+      (∀ᶠ t : ℝ in 𝓝 0, IsMinimal hr D W hG a₀v (Data.expMul hG (t • B) V₀) (restrict W (F t)) ∧
+        ∀ i (hi : i ≤ S.k), ∀ b ∈ D.layerBonds i hi, b ∈ S.bondsWithin i hi W →
+          fieldAverage S hr i hi (F t) b.1 b.2 = Data.expMul hG (t • B) V₀ i b.1 b.2) ∧
+      (∀ b ∈ bondsIn W, (fun t ↦ ((F t b.1 b.2 * (F 0 b.1 b.2)⁻¹ : G.carrier) : GLN) -
+        (1 : Mat)) =O[𝓝 0] fun t ↦ t) ∧
+      ∀ w : Site S.size × Fin 4 × Fin 4 → ℝ, ∃ a : ℝ,
+        fderiv ℂ (fun X ↦ plaquetteActionOn W w (expMul ((S.spacing 0 : ℝ) : ℂ) X U₀.toConfig)) 0
+          (D.supportBackgroundDeriv hG W V₀ U₀ ρ B₆ (D.lieRows hG B)) = a ∧
+        HasDerivAt (fun t ↦ (plaquetteActionOn W w (F t).toConfig).re) a 0 := by
+  have hbase := h.isSupportBackgroundBase
+  set β := D.lieRows hG B with hβ
+  set 𝒱 : ℂ → LBond D.toSeqDom → GLN := fun z ↦ retainedBackgroundMovedData (V₀.toLayer D) (z • β)
+    with h𝒱
+  have h𝒱₀ : 𝒱 0 = V₀.toLayer D := by
+    funext c
+    simp [h𝒱, retainedBackgroundMovedData]
+  obtain ⟨F, hF⟩ := Filter.skolem.1 (hbase.eventually_exists_field hr hRM ha₀ hc hW hρ B)
+  refine ⟨F, funext fun b ↦ ?_, hF.mono fun _ h ↦ h.2, fun b hb ↦ ?_, fun w ↦ ?_⟩
+  · have := hF.self_of_nhds.1 b.1 b.2
+    rw [Complex.ofReal_zero] at this
+    change _ = D.complexAxialMinimiser hG W V₀ U₀ ρ B₆ (𝒱 0) _ _ at this
+    rw [h𝒱₀, DomainSeq.complexAxialMinimiser_base hbase] at this
+    exact Subtype.ext this
+  · -- the curve moves by `O(t)`
+    have han : DifferentiableAt ℂ (fun z ↦
+        (D.complexAxialMinimiser hG W V₀ U₀ ρ B₆ (𝒱 z) b.1 b.2 : Mat)) 0 := by
+      refine (DomainSeq.IsComplexAxialMinimiserDefined.analyticAt (V := 𝒱) (h𝒱₀ ▸ h)
+        hW.Ω_one_subset (fun c ↦ ?_) hb).differentiableAt
+      exact (analyticAt_expU (f := fun z : ℂ ↦ (z • β) c)
+        (analyticAt_id.smul analyticAt_const) Complex.I).mul analyticAt_const
+    set f : ℂ → Mat := fun z ↦ (D.complexAxialMinimiser hG W V₀ U₀ ρ B₆ (𝒱 z) b.1 b.2 : Mat) *
+      (((F 0 b.1 b.2)⁻¹ : G.carrier) : GLN) with hf
+    have hfF {t : ℝ} (ht : (F t b.1 b.2 : GLN) =
+        D.complexAxialMinimiser hG W V₀ U₀ ρ B₆ (𝒱 t) b.1 b.2) :
+        f t = ((F t b.1 b.2 * (F 0 b.1 b.2)⁻¹ : G.carrier) : GLN) := by
+      simp only [hf, ← ht, ← Units.val_mul, ← Subgroup.coe_mul]
+    have hf₀ : f ((0 : ℝ) : ℂ) = 1 := by
+      rw [hfF (hF.self_of_nhds.1 b hb), mul_inv_cancel]
+      rfl
+    have hdf : DifferentiableAt ℂ f ((0 : ℝ) : ℂ) := by
+      rw [Complex.ofReal_zero]
+      exact han.mul_const _
+    have hO := ((hdf.restrictScalars ℝ).comp (0 : ℝ)
+      Complex.ofRealCLM.differentiableAt).isBigO_sub
+    refine (hO.congr' ?_ (.of_forall fun t ↦ sub_zero t))
+    filter_upwards [hF] with t ht
+    rw [Function.comp_apply, Function.comp_apply, hf₀, hfF (ht.1 b hb)]
+  · set T := fderiv ℂ (fun X ↦ plaquetteActionOn W w
+      (expMul ((S.spacing 0 : ℝ) : ℂ) X U₀.toConfig)) 0
+      (D.supportBackgroundDeriv hG W V₀ U₀ ρ B₆ β) with hT
+    have hreal (U : GField G S.size) :
+        ((plaquetteActionOn W w U.toConfig).re : ℂ) = plaquetteActionOn W w U.toConfig := by
+      refine Complex.ext (Complex.ofReal_re _) ?_
+      rw [Complex.ofReal_im, plaquetteActionOn_eq_plaquetteAction_ite,
+        im_plaquetteAction_eq_zero _ (GField.isGaugeField_toConfig _)]
+    have hder : HasDerivAt (fun t : ℝ ↦ plaquetteActionOn W w (F t).toConfig) T 0 := by
+      have h₀ : D.complexAxialForm hG W V₀ U₀ ρ B₆ (𝒱 0) = 0 := by
+        rw [h𝒱₀, DomainSeq.complexAxialForm_base hbase]
+      have h₁ := (analyticAt_plaquetteActionOn_expMul W w ((S.spacing 0 : ℝ) : ℂ) U₀.toConfig
+        (0 : Form1 N S.size)).differentiableAt.hasFDerivAt
+      rw [← h₀] at h₁
+      obtain ⟨K, hK, hKd⟩ := hbase.hasFDerivAt_complexAxialForm hρ
+      have hz : HasDerivAt (fun z : ℂ ↦ z • β) β 0 := by
+        simpa using (hasDerivAt_id (0 : ℂ)).smul_const β
+      have h₂ := h₁.comp_hasDerivAt (0 : ℂ)
+        (HasFDerivAt.comp_hasDerivAt (0 : ℂ) (by rwa [zero_smul]) hz)
+      rw [hK] at h₂
+      rw [h₀, ← Complex.ofReal_zero] at h₂
+      refine h₂.comp_ofReal.congr_of_eventuallyEq ?_
+      filter_upwards [hF] with t ht
+      exact plaquetteActionOn_eq_complexAxialForm ht.1 w
+    have hre : HasDerivAt (fun t : ℝ ↦ (plaquetteActionOn W w (F t).toConfig).re) T.re 0 :=
+      Complex.reCLM.hasFDerivAt.comp_hasDerivAt (0 : ℝ) hder
+    exact ⟨T.re, hder.unique (hre.ofReal_comp.congr_of_eventuallyEq
+      (.of_forall fun t ↦ (hreal (F t)).symm)), hre⟩
 
 end DomainSeq
 
@@ -174,82 +282,29 @@ theorem exists_fderiv_action_supportBackgroundDeriv_eq_zero {r : ℝ} (hr : G.Is
   obtain ⟨c, hc, hstat⟩ := exists_hasDerivAt_action_eq_zero hr L
   refine ⟨c, hc, fun {C} hCL {P} hPr hL hMc hM₁ {𝔱 n hn Z Λ} hR {V} hΦ hV
     {α'} hα'c hα' hreg {e he R} _ {D} hRM hW {V₀ U₀ a₀v ρ B₆} ha₀ ha₀c hρ h {u} hu hU₀ {B} hB ↦ ?_⟩
-  have hbase := h.isSupportBackgroundBase
   subst hPr
-  set β := D.lieRows P.hG B with hβ
-  set 𝒱 : ℂ → LBond D.toSeqDom → GLN := fun z ↦ retainedBackgroundMovedData (V₀.toLayer D) (z • β)
-    with h𝒱
-  have h𝒱₀ : 𝒱 0 = V₀.toLayer D := by
-    funext c
-    simp [h𝒱, retainedBackgroundMovedData]
-  -- the curve `F(t)` of the minimal configurations, and its transform by `u⁻¹`
-  obtain ⟨F, hF⟩ := Filter.skolem.1
-    (hbase.eventually_exists_field P.hr hRM ha₀ ha₀c hW hρ B)
-  have hF₀ : restrict Z (F 0) = restrict Z U₀ := funext fun b ↦ by
-    have := hF.self_of_nhds.1 b.1 b.2
-    rw [Complex.ofReal_zero] at this
-    change _ = D.complexAxialMinimiser P.hG Z V₀ U₀ ρ B₆ (𝒱 0) _ _ at this
-    rw [h𝒱₀, DomainSeq.complexAxialMinimiser_base hbase] at this
-    exact Subtype.ext this
-  -- the action along the curve
-  have hact : ∀ᶠ t : ℝ in 𝓝 0, ((restrict Z ((F t).gauge u⁻¹)).action : ℂ) =
-      plaquetteActionOn Z 1 (expMul ((C.spacing 0 : ℝ) : ℂ)
-        (D.complexAxialForm P.hG Z V₀ U₀ ρ B₆ (𝒱 t)) U₀.toConfig) := by
-    filter_upwards [hF] with t ht
-    rw [restrict_gauge, SupportField.action_gauge]
-    exact DomainSeq.ofReal_action_eq_complexAxialForm fun b hb ↦ ht.1 b hb
-  set T := fderiv ℂ (fun X ↦ plaquetteActionOn Z 1
-    (expMul ((C.spacing 0 : ℝ) : ℂ) X U₀.toConfig)) 0
-    (D.supportBackgroundDeriv P.hG Z V₀ U₀ ρ B₆ β) with hT
-  have hder : HasDerivAt (fun t : ℝ ↦ ((restrict Z ((F t).gauge u⁻¹)).action : ℂ)) T 0 := by
-    have h₀ : D.complexAxialForm P.hG Z V₀ U₀ ρ B₆ (𝒱 0) = 0 := by
-      rw [h𝒱₀, DomainSeq.complexAxialForm_base hbase]
-    have h₁ := ((analyticAt_plaquetteActionOn_expMul Z 1 ((C.spacing 0 : ℝ) : ℂ) U₀.toConfig
-      (0 : Form1 N C.size)).differentiableAt.hasFDerivAt)
-    rw [← h₀] at h₁
-    obtain ⟨K, hK, hKd⟩ := hbase.hasFDerivAt_complexAxialForm hρ
-    have hz : HasDerivAt (fun z : ℂ ↦ z • β) β 0 := by
-      simpa using (hasDerivAt_id (0 : ℂ)).smul_const β
-    have h₂ := h₁.comp_hasDerivAt (0 : ℂ)
-      (HasFDerivAt.comp_hasDerivAt (0 : ℂ) (by rwa [zero_smul]) hz)
-    rw [hK] at h₂
-    rw [h₀, ← Complex.ofReal_zero] at h₂
-    exact h₂.comp_ofReal.congr_of_eventuallyEq hact
-  have hre : HasDerivAt (fun t : ℝ ↦ (restrict Z ((F t).gauge u⁻¹)).action) T.re 0 :=
-    Complex.reCLM.hasFDerivAt.comp_hasDerivAt (0 : ℝ) hder
-  have hTre : T = T.re := hder.unique hre.ofReal_comp
-  rw [hTre, Complex.ofReal_eq_zero]
+  obtain ⟨F, hF₀, hF, hO, hact⟩ := h.exists_curve P.hr hRM ha₀ ha₀c hW hρ B
+  obtain ⟨a, ha, hder⟩ := hact 1
+  rw [ha, Complex.ofReal_eq_zero]
   refine hstat hCL rfl hL hMc hM₁ hR hΦ hV hα'c hα' hreg (F := fun t ↦ (F t).gauge u⁻¹)
-    ?_ (fun b hb ↦ ?_) ?_ hre
+    ?_ (fun b hb ↦ ?_) ?_ (hder.congr_of_eventuallyEq (.of_forall fun t ↦ ?_))
   · rw [restrict_gauge, hF₀, hU₀, SupportField.gauge_gauge, inv_mul_cancel, SupportField.gauge_one]
-  · -- the curve moves by `O(t)`
-    have han : DifferentiableAt ℂ (fun z ↦
-        (D.complexAxialMinimiser P.hG Z V₀ U₀ ρ B₆ (𝒱 z) b.1 b.2 : Mat)) 0 := by
-      refine (DomainSeq.IsComplexAxialMinimiserDefined.analyticAt (V := 𝒱) (h𝒱₀ ▸ h)
-        hW.Ω_one_subset (fun c ↦ ?_) hb).differentiableAt
-      exact (analyticAt_expU (f := fun z : ℂ ↦ (z • β) c)
-        (analyticAt_id.smul analyticAt_const) Complex.I).mul analyticAt_const
-    set f : ℂ → Mat := fun z ↦ ((u⁻¹ b.2 : GLN) : Mat) *
-      (D.complexAxialMinimiser P.hG Z V₀ U₀ ρ B₆ (𝒱 z) b.1 b.2 : Mat) *
-        (((u⁻¹ (b.2 + unit _ b.1))⁻¹ * ((F 0).gauge u⁻¹ b.1 b.2)⁻¹ : G.carrier) : GLN) with hf
-    have hfF {t : ℝ} (ht : (F t b.1 b.2 : GLN) =
-        D.complexAxialMinimiser P.hG Z V₀ U₀ ρ B₆ (𝒱 t) b.1 b.2) :
-        f t = (((F t).gauge u⁻¹ b.1 b.2 * ((F 0).gauge u⁻¹ b.1 b.2)⁻¹ : G.carrier) : GLN) := by
-      simp only [hf, ← ht, ← Units.val_mul, ← Subgroup.coe_mul]
-      exact congrArg (fun g : G.carrier ↦ ((g : GLN) : Mat)) (by
-        simp only [GField.gauge]
-        group)
-    have hf₀ : f ((0 : ℝ) : ℂ) = 1 := by
-      rw [hfF (hF.self_of_nhds.1 b hb), mul_inv_cancel]
-      rfl
-    have hdf : DifferentiableAt ℂ f ((0 : ℝ) : ℂ) := by
-      rw [Complex.ofReal_zero]
-      exact (han.const_mul _).mul_const _
-    have hO := ((hdf.restrictScalars ℝ).comp (0 : ℝ)
-      Complex.ofRealCLM.differentiableAt).isBigO_sub
-    refine (hO.congr' ?_ (.of_forall fun t ↦ sub_zero t))
-    filter_upwards [hF] with t ht
-    rw [Function.comp_apply, Function.comp_apply, hf₀, hfF (ht.1 b hb)]
+  · -- the transform by `u⁻¹` conjugates the motion of a bond by a constant
+    set v := u⁻¹ b.2
+    have hO' : (fun t ↦ ((v : GLN) : Mat) * (((F t b.1 b.2 * (F 0 b.1 b.2)⁻¹ : G.carrier) : GLN) -
+        (1 : Mat)) * (((v⁻¹ : G.carrier) : GLN) : Mat)) =O[𝓝 0] fun t : ℝ ↦ t := by
+      refine .trans (.of_bound (‖((v : GLN) : Mat)‖ * ‖(((v⁻¹ : G.carrier) : GLN) : Mat)‖)
+        (.of_forall fun t ↦ ?_)) (hO b hb)
+      refine (norm_mul_le _ _).trans ((mul_le_mul_of_nonneg_right (norm_mul_le _ _)
+        (norm_nonneg _)).trans_eq (by ring))
+    refine hO'.congr_left fun t ↦ ?_
+    have hv : ((v : GLN) : Mat) * (((v⁻¹ : G.carrier) : GLN) : Mat) = 1 := by
+      rw [Subgroup.coe_inv, Units.mul_inv]
+    rw [mul_sub, sub_mul, mul_one, hv, ← Units.val_mul, ← Units.val_mul, ← Subgroup.coe_mul,
+      ← Subgroup.coe_mul]
+    congr 3
+    simp only [GField.gauge, v]
+    group
   · filter_upwards [hF] with t ht i hi b hb hbZ hbΛ
     obtain ⟨hbD, hB₀⟩ := hB i hi b hb hbZ hbΛ
     have key {s : ℝ} (hs : ∀ i (hi : i ≤ C.k), ∀ b ∈ D.layerBonds i hi, b ∈ C.bondsWithin i hi Z →
@@ -262,6 +317,11 @@ theorem exists_fderiv_action_supportBackgroundDeriv_eq_zero {r : ℝ} (hr : G.Is
         hB₀, smul_zero, expChart_zero, inv_one, one_mul, inv_inv]
       exact mul_eq_left.2 (hu _ hbΛ.2)
     rw [key ht.2, key hF.self_of_nhds.2]
+  · beta_reduce
+    rw [restrict_gauge, SupportField.action_gauge, ← re_plaquetteActionOn_one]
+    exact congrArg Complex.re (plaquetteActionOn_eq_of_eqOnBondsIn_gauge (u := 1) fun b hb ↦ by
+      rw [Config.gauge_one]
+      exact congrArg Subtype.val (extend_of_mem 1 (restrict Z (F t)) hb))
 
 end CubeTestParams
 
