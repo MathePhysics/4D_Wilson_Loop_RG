@@ -9,6 +9,7 @@ public import CoreLean.WilsonLoop.Core.NearOldRegion
 public import CoreLean.WilsonLoop.Core.OldRegionBoxAction
 public import CoreLean.WilsonLoop.Core.PreparatoryTests
 public import CoreLean.WilsonLoop.Core.WilsonComplexBound
+public import CoreLean.WilsonLoop.Core.WilsonComplexSplit
 public import CoreLean.WilsonLoop.Core.WilsonTail
 
 /-!
@@ -331,6 +332,9 @@ theorem HasSupportMovedMinimiser.exists_norm_localWilsonFamily_sub_le
   -- the configurations at the real point
   have _ := @HasSupportMovedMinimiser.exists_realLabelData
   have _ := @HasSupportMovedMinimiser.exists_lastStageData_pairReference_eq
+  -- the parts of the local Wilson part, and the splitting of `B'` at the distance `½σ`
+  have _ := @Label.IsSmallOld.norm_localWilsonPartInner_sub_le
+  have _ := @Label.IsSmallOld.BoxCoordinates.exists_add_eq
   -- Step A: the actions of the label and of the box in `W_h^{∼3}`, with the coupling function
   have _ := @HasSupportMovedMinimiser.exists_norm_action_labelConfigFamily_sub_le
   have _ := @HasSupportMovedMinimiser.exists_norm_action_pairBoxConfig_sub_le
