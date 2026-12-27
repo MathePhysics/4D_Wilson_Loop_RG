@@ -126,6 +126,28 @@ private theorem IsSmallOld.unionSites_sdiff_subset_Ω (hX : ℓ.IsSmallOld P X) 
   exact fun x hx ↦ by_contra fun ho ↦ (mem_sdiff.1 hx).2
     (h (mem_sdiff.2 ⟨(mem_sdiff.1 hx).1, ho⟩))
 
+omit [CompactSpace G.carrier] in
+/-- **The bonds of the label localised to `X` are bonds of the body** (Core, `lem:wilson-tail`(1)),
+if they are bonds of the label. -/
+theorem mem_layerBonds_labelSeqOn_bodyDomain {i : ℕ} {hi : i ≤ C.k}
+    {c : Fin 4 × Site (C.cellNum i)} (hc : c ∈ (D).layerBonds i hi)
+    (h : c ∈ ℓ.toDomainSeq.layerBonds i hi) : c ∈ (B).layerBonds i hi := by
+  have hsub : (D).Ω i ⊆ (B).Ω i :=
+    inter_subset_inter Subset.rfl (minimalSeq_Ω_mono unionSites_subset_bodyDomain i)
+  obtain ⟨-, hl, hr⟩ := ℓ.toDomainSeq.mem_layerBonds.1 h
+  exact (B).mem_layerBonds.2 ⟨((D).mem_layerBonds.1 hc).1.imp (@hsub _) (@hsub _),
+    fun h ↦ hl (DomainSeq.localisedSeq_Ω_subset _ h),
+    fun h ↦ hr (DomainSeq.localisedSeq_Ω_subset _ h)⟩
+
+omit [CompactSpace G.carrier] in
+/-- **The shell of `X` lies in the last domain of the body** (Core, `lem:wilson-tail`(1)):
+`X ∖ X^{∼-2} ⊆ Ω_n(𝖻_X)`. -/
+theorem IsSmallOld.unionSites_sdiff_subset_labelSeqOn_Ω (hX : ℓ.IsSmallOld P X) (hL : 28 ≤ C.L) :
+    W \ I₂ ⊆ (B).Ω n := by
+  rw [labelSeqOn, DomainSeq.localisedSeq_Ω_of_le le_rfl]
+  exact subset_inter hX.unionSites_sdiff_subset_Ω (sdiff_subset.trans
+    (unionSites_subset_body_minimalDomain (ℓ := ℓ) (X := X) 𝔟 hL))
+
 /-- **References and agreement on the layers in `X`** (Core, `lem:wilson-tail`(1)), for arbitrary
 data `V` of the body and `V'` of the component.  They agree on the bonds of the label, and at the
 new bonds of the localisation to `X` the data `V'` are within `b` of the straight extension of the
@@ -145,23 +167,14 @@ theorem IsSmallOld.wilsonInner_bond (hX : ℓ.IsSmallOld P X) (hL : 28 ≤ C.L)
       (B).IsLayerReference hr V hi c (cubeData C hr n ℓ.ord_le (V n) i) ∧
       bondDeviation (V' i) (cubeData C hr n ℓ.ord_le (V n) i) c ≤ ENNReal.ofReal b) := by
   by_cases h : c ∈ ℓ.toDomainSeq.layerBonds i hi
-  · refine .inl ⟨?_, hold i hi c hc hw h⟩
-    have hsub : (D).Ω i ⊆ (B).Ω i :=
-      inter_subset_inter Subset.rfl (minimalSeq_Ω_mono unionSites_subset_bodyDomain i)
-    obtain ⟨-, hl, hr⟩ := ℓ.toDomainSeq.mem_layerBonds.1 h
-    exact (B).mem_layerBonds.2 ⟨((D).mem_layerBonds.1 hc).1.imp (@hsub _) (@hsub _),
-      fun h ↦ hl (DomainSeq.localisedSeq_Ω_subset _ h),
-      fun h ↦ hr (DomainSeq.localisedSeq_Ω_subset _ h)⟩
+  · exact .inl ⟨mem_layerBonds_labelSeqOn_bodyDomain 𝔟 hc h, hold i hi c hc hw h⟩
   have hz := ((layerBonds_labelSeqOn_cases 𝔟 hL hc hw).resolve_left fun h' ↦ h h'.2).2
   refine .inr ⟨h, Scales.bondsWithin_mono hX.unionSites_sdiff_subset_Ω hz, ?_,
     hnew i hi c hc hw h⟩
   apply DomainSeq.IsLayerReference.straight ℓ.ord_le
     (DomainSeq.le_of_mem_layerBonds (DomainSeq.localisedSeq_Ω_of_lt (Nat.lt_succ_self n)) hc)
   rw [labelSeqOn, DomainSeq.localisedSeq_Ω_of_lt (Nat.lt_succ_self n), sdiff_empty]
-  refine Scales.bondsWithin_mono ?_ hz
-  rw [DomainSeq.localisedSeq_Ω_of_le le_rfl]
-  exact subset_inter hX.unionSites_sdiff_subset_Ω (sdiff_subset.trans
-    (unionSites_subset_body_minimalDomain (ℓ := ℓ) (X := X) 𝔟 hL))
+  exact Scales.bondsWithin_mono (hX.unionSites_sdiff_subset_labelSeqOn_Ω 𝔟 hL) hz
 
 /-- **The data of the third link and of the label** (Core, `lem:wilson-tail`(1),
 `def:chain-pair`(i), `def:label-data`(i),(iii)) satisfy the hypotheses of
