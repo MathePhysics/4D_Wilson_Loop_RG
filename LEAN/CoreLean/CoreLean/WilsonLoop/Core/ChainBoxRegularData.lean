@@ -36,7 +36,16 @@ open Finset
 
 noncomputable section
 
-namespace CoreLean.WilsonLoop.Label
+namespace CoreLean.WilsonLoop
+
+/-- `2 a_i ≤ M R_j a_i`: a layer of cubes of `𝗋_j` is thicker than the blocks of a plaquette. -/
+theorem CubeSystem.two_mul_pow_le_M_mul_R_mul_pow (C : CubeSystem) (i j : ℕ) :
+    2 * C.L ^ i ≤ C.M * C.R j * C.L ^ i :=
+  Nat.mul_le_mul_right _ (C.one_lt_L.trans_le
+    ((Nat.le_self_pow (by have := C.eM₂_add_two_le; omega) _).trans
+      (Nat.le_mul_of_pos_right _ (pow_pos C.L_pos _))))
+
+namespace Label
 
 variable {N : ℕ} {G : GaugeGroup N} {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {P : OperationParams}
 
@@ -156,10 +165,7 @@ theorem isRegularData_chainBoxData
     have h₁ := Scales.dinf_le_two_mul_of_mem_plaqCells hlt.ne
       (C.plaqCornerSites_subset_plaqCells hj p hx) hy
     have h₂ := Nat.pow_le_pow_right C.L_pos hjn
-    have h₃ : 2 * C.L ^ n ≤ C.M * C.R n * C.L ^ n := by
-      have hM : 2 ≤ C.M := (show 2 ≤ C.L by omega).trans
-        (Nat.le_self_pow (by have := C.eM₂_add_two_le; omega) _)
-      exact Nat.mul_le_mul_right _ (hM.trans (Nat.le_mul_of_pos_right _ (pow_pos C.L_pos _)))
+    have h₃ := C.two_mul_pow_le_M_mul_R_mul_pow n n
     have h₄ := pow_pos C.L_pos n
     omega
   · obtain ⟨h₁, h₂⟩ := Scales.mem_bondsWithin.1 hb
@@ -168,4 +174,6 @@ theorem isRegularData_chainBoxData
 
 end AreSmallOld
 
-end CoreLean.WilsonLoop.Label
+end Label
+
+end CoreLean.WilsonLoop
