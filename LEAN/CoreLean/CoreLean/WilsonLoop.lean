@@ -723,6 +723,7 @@ public import CoreLean.WilsonLoop.Core.FibreSymbolSeqComp
 public import CoreLean.WilsonLoop.Core.FibreSymbolSubtype
 public import CoreLean.WilsonLoop.Core.FibreSymbolUnique
 public import CoreLean.WilsonLoop.Core.FieldAverageAnalytic
+public import CoreLean.WilsonLoop.Core.FieldAverageCurve
 public import CoreLean.WilsonLoop.Core.FieldAverageDomain
 public import CoreLean.WilsonLoop.Core.FieldAverageLinear
 public import CoreLean.WilsonLoop.Core.FieldAverageLocality
@@ -781,6 +782,7 @@ public import CoreLean.WilsonLoop.Core.FormPullback
 public import CoreLean.WilsonLoop.Core.FormPullbackEquiv
 public import CoreLean.WilsonLoop.Core.FormPullbackL2
 public import CoreLean.WilsonLoop.Core.FormationFamilies
+public import CoreLean.WilsonLoop.Core.FreeActionStationary
 public import CoreLean.WilsonLoop.Core.FreeData
 public import CoreLean.WilsonLoop.Core.FreeDataAction
 public import CoreLean.WilsonLoop.Core.FreeDataActionOnBonds
