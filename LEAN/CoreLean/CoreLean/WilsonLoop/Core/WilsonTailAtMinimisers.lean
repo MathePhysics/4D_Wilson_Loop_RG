@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.LabelDataRealExists
+public import CoreLean.WilsonLoop.Core.WilsonTailAtBody
 public import CoreLean.WilsonLoop.Core.WilsonTailAtData
 
 /-!
@@ -9,14 +10,16 @@ public import CoreLean.WilsonLoop.Core.WilsonTailAtData
 `lem:wilson-tail` of the Core (`Continuum Limit Drafts/BALABAN_CORE.tex`) compares five minimisers
 near a small and old component `X`: `c₁`, `c₃^full`, `c^{(0)}_X`, `U^r_0` and `U_{n,X}`.  It asks
 that each is minimal and in the axial gauge for its data, and that the data are regular with the
-constant `2a_⋆`.  This file proves the first at the new background, and the second for four of the
-five data.
+constant `2a_⋆`.  This file proves both at the new background, the second from bounds of the
+plaquettes of two gauge fields.
 
 * The regularity of the data gives the minimality: `thm:minimiser` holds on each support, and each
   configuration is the minimiser in the axial gauge for its data.
 * The averages of a gauge field with plaquettes at most `ρ₀(a₀/a_j)²` on the layers are regular with
   `2L²ρ₀` (`lem:two-minimisers`(i)); so are the straight extensions of `M^n(F)` on `X`, a subset of
   the last layer.  The condition on the numbers is `L²ρ₀ ≤ a_⋆`.
+* The data of the body are the averages of `c₁`, and regular if the plaquettes of `c₁` have the same
+  bound (`Core/WilsonTailAtBody.lean`).
 * The data of the label are regular by `lem:label-data-real`(i), and those of the box by the bound
   of the plaquettes of `V^r_Λ` in `prop:box-general`(i).
 
@@ -28,7 +31,7 @@ five data.
 * `Label.RChoice.ChainHyp.wilsonTailMinimisers`: at the new background the five configurations are
   minimisers in the axial gauge, if the data are regular with a constant `a ≤ a^v_1`.
 * `Label.AreSmallOld.wilsonTailRegular`: the regularity with `2a_⋆`, from that of the data of the
-  body and of the label and the bounds of the plaquettes.
+  label and the bounds of the plaquettes.
 * `HasSupportMovedMinimiser.exists_isRegularData_labelSeqOn`: that of the label.
 
 ## Implementation notes
@@ -39,9 +42,8 @@ five data.
   had from (H1).  The Core uses the bound (E1) of the gauge field of a pair, `ρ_{0,j}(a₀/a_j)²`,
   with `ρ_{0,j} ≤ ρ_{0,n}` for the lower layers; `ρ₀` stands for `ρ_{0,n}`, which is small with the
   coupling at a fixed `a_⋆`.
-* **The data of the body.**  Their regularity with `2a_⋆` is a hypothesis of
-  `Label.AreSmallOld.wilsonTailRegular`.  For the minimality `a^v_1` is enough, and the centre of
-  the third link gives that (`DomainSeq.IsCentreFor`).
+* **The minimality** needs only the regularity with `a^v_1`, which the centre of the third link
+  gives for the data of the body (`DomainSeq.IsCentreFor`).
 
 ## References
 
@@ -155,36 +157,33 @@ theorem AreSmallOld.WilsonTailRegular.isWilsonTailAt [NeZero N] {aStar t : ℝ}
   label_plaq := hc₀
 
 /-- **The data of the Wilson tail are regular with the constant `2a_⋆`** (Core, the proof of
-`lem:component-hypotheses`(ii)): let `thm:minimiser` hold at the numbers of `𝔟`, let `X ∈ 𝒳`, and
-let the data of the body and of the label be regular with `2a_⋆`.  If the plaquettes of `F` are at
+`lem:component-hypotheses`(ii)): let `thm:minimiser` hold at the numbers of `𝔟`, let `X ∈ 𝒳`, let
+the data agree (`Label.WilsonTailDataAgree`), those of the body being the averages of a gauge field
+`c₁`, and let the data `V₀` of the label be regular with `2a_⋆`.  If the plaquettes of `F` are at
 most `ρ₀(a₀/a_j)²` on the layers of the new sequence localised to `Y₃` (`hF`, the bound (E1) of a
-pair), and those of the field `V` of the box at most `ε_p` in `X`, with `L²ρ₀ ≤ a_⋆` and
-`ε_p ≤ 2a_⋆ ≤ a^v_1`, then all five data are regular with `2a_⋆`.
+pair), those of `c₁` at most `ρ₀(a₀/a_j)²` in `W⁺ ∩ Ω_j` (`hc₁`, `prop:history-regular`(ii)), and
+those of the field `V` of the box at most `ε_p` in `X`, with `L²ρ₀ ≤ a_⋆` and `ε_p ≤ 2a_⋆ ≤ a^v_1`,
+then all five data are regular with `2a_⋆`.
 
 The condition of the Core on `ρ₀` has no factor `L²`: `prop:regular-averages`(ii) gives the constant
 `2ρ₀`, and `isRegularData_averages`, for plaquettes across two layers too, `2L²ρ₀`.  Both hold for
 small couplings.  The bound `ε_p` is that of `prop:box-general`(i)
 (`CubeTestParams.BoxBackgroundProperty.plaqSmallOn`). -/
 theorem AreSmallOld.wilsonTailRegular [NeZero N] {K : MinimiserConstants G 𝔟.r C.L}
-    (h𝔟 : 𝔟.IsOfMinimiser K) (hK : K.IsMinimalOrbit 𝔟.hr 𝔟.hG) (hX : X ∈ 𝒳) {aStar ρ₀ εp : ℝ}
-    (hbody : IsRegularData 𝔟.hr (ℓ.labelSeqOn 𝔟 Y₁) (Y₁ ∩ ℓ.chainNewSupport 𝒳) V₁ (2 * aStar))
+    (h𝔟 : 𝔟.IsOfMinimiser K) (hK : K.IsMinimalOrbit 𝔟.hr 𝔟.hG) (hX : X ∈ 𝒳)
+    {c₁ : GField G C.size} {aStar ρ₀ εp : ℝ}
+    (hA : ℓ.WilsonTailDataAgree P X 𝔟 F (Data.averages 𝔟.hr c₁) V₀ V)
     (hlabel : IsRegularData 𝔟.hr (ℓ.labelSeqOn 𝔟 W) W V₀ (2 * aStar)) (hρ₀ : 0 ≤ ρ₀)
     (hF : ∀ j ≤ C.k, ∀ x ν κ, plaqCorners x ν κ ⊆ (Y₃ ∩ ℓ.chainNewSupport 𝒳) ∩ (E).Ω j →
       (plaqDev F (x, ν, κ) : ℝ) ≤ ρ₀ * (C.spacing 0 / C.spacing j) ^ 2)
+    (hc₁ : ∀ j ≤ C.k, ∀ x ν κ, plaqCorners x ν κ ⊆ ℓ.supportPlus ∩ ℓ.Ω j →
+      (plaqDev c₁ (x, ν, κ) : ℝ) ≤ ρ₀ * (C.spacing 0 / C.spacing j) ^ 2)
     (hρa : (C.L : ℝ) ^ 2 * ρ₀ ≤ aStar) (ha : 2 * aStar ≤ 𝔟.a₁v)
     (hV : C.PlaqSmallOn n ℓ.ord_le (W) εp V) (hεp : εp ≤ 2 * aStar) :
-    h𝒳.WilsonTailRegular hL 𝔟 X (2 * aStar) F V₁ V₀ V := by
-  have HY := h𝔟.minimiserHyp_newSeqOn hK h𝒳 hL (Y := Y₃) isUnion_bodyDomain
+    h𝒳.WilsonTailRegular hL 𝔟 X (2 * aStar) F (Data.averages 𝔟.hr c₁) V₀ V := by
   have ha₀ : 0 ≤ aStar := le_trans (by positivity) hρa
-  have hc : (C.L : ℝ) ^ 2 * ρ₀ ≤ regAvgSmallConst G 𝔟.r C.L := by
-    refine le_trans ?_ HY.a₀v_le
-    have h₁ := K.two_mul_B₃_mul_a₁v_le
-    rw [h𝔟.a₀v_eq]
-    rw [h𝔟.a₁v_eq] at ha
-    nlinarith [K.one_le_B₃, K.a₁v_pos]
-  have hfull : IsRegularData 𝔟.hr E (Y₃ ∩ ℓ.chainNewSupport 𝒳) (Data.averages 𝔟.hr F)
-      (2 * aStar) :=
-    (isRegularData_averages 𝔟.hr E HY.two_mul_L_le HY.hasCollar hρ₀ hc hF).mono (by linarith)
+  have hfull := h𝔟.isRegularData_averages (h𝔟.minimiserHyp_newSeqOn hK h𝒳 hL (Y := Y₃)
+    isUnion_bodyDomain) hρ₀ hF hρa ha
   have hW : (C.cells n ℓ.ord_le).IsUnion W :=
     (CubeGrid.isUnion_unionSites X).of_dvd (C.cells_side_dvd_pi ℓ.ord_le)
   have hfree : C.PlaqSmallOn n ℓ.ord_le (W) (2 * aStar) (Data.averages 𝔟.hr F n) :=
@@ -192,9 +191,15 @@ theorem AreSmallOld.wilsonTailRegular [NeZero N] {K : MinimiserConstants G 𝔟.
       (DomainSeq.localisedSeq_Ω_of_lt n.lt_succ_self)
       (subset_inter unionSites_subset_bodyDomain
         ((unionSites_subset_treatedRegion hX).trans subset_union_right))
-  exact ⟨hbody, hfull, hlabel,
-    CubeTestParams.isRegularData_cubeData_freeSeq _ (hV.mono hεp) (by positivity) hW,
-    CubeTestParams.isRegularData_cubeData_freeSeq _ hfree (by positivity) hW⟩
+  have hI : ℓ.componentInterior X ⊆ Y₁ :=
+    (componentInterior_subset X).trans unionSites_subset_bodyDomain
+  exact {
+    body := h𝒳.isRegularData_averages_bodyDomain h𝔟 hK hX hlabel (fun i hi b hb hbX ↦
+      (hA.chain i hi b hb (Scales.bondsWithin_mono hI hbX)).trans (ite_eq_left hbX)) hρ₀ hc₁ hρa ha
+    full := hfull
+    label := hlabel
+    box := CubeTestParams.isRegularData_cubeData_freeSeq _ (hV.mono hεp) (by positivity) hW
+    free := CubeTestParams.isRegularData_cubeData_freeSeq _ hfree (by positivity) hW }
 
 end Regular
 

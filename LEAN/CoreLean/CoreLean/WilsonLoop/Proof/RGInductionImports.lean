@@ -180,6 +180,7 @@ public import CoreLean.WilsonLoop.Core.WilsonLocalComplexOrders
 public import CoreLean.WilsonLoop.Core.WilsonLocalComplexReal
 public import CoreLean.WilsonLoop.Core.WilsonLocalComplexStationary
 public import CoreLean.WilsonLoop.Core.WilsonTail
+public import CoreLean.WilsonLoop.Core.WilsonTailAtBody
 public import CoreLean.WilsonLoop.Core.WilsonTailAtData
 public import CoreLean.WilsonLoop.Core.WilsonTailAtMinimisers
 public import CoreLean.WilsonLoop.Core.WilsonTailBox

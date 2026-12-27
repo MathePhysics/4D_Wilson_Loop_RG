@@ -772,11 +772,6 @@ theorem coreAttachments : True := by
   -- its data at the new background agree on the shell (lem:component-hypotheses(ii)), for the
   -- instance of its hypotheses there
   have _ := @Label.RChoice.ChainHyp.exists_wilsonTailDataAgree
-  have _ := @Label.WilsonTailDataAgree.inner
-  have _ := @Label.AreSmallOld.isWilsonTailData_free
-  have _ := @Label.WilsonTailDataAgree.box
-  have _ := @Label.WilsonTailDataAgree.body
-  have _ := @Label.WilsonTailDataAgree.collar
   -- lem:component-hypotheses(ii): the five configurations are minimisers for regular data
   have _ := @Label.RChoice.ChainHyp.wilsonTailMinimisers
   have _ := @Label.AreSmallOld.wilsonTailRegular
