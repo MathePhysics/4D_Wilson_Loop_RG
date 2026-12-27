@@ -767,7 +767,9 @@ theorem coreAttachments : True := by
   have _ := @responseRemainder_hessian_cut
   have _ := @responseRemainder_two_cut
   have _ := @RsD_Gp_cut
-  -- lem:wilson-tail at a real pair, for prop:lumped-real.
+  -- lem:wilson-tail at a real pair, for the local part with the inner coupling and with a bound
+  -- uniform in `n`, for prop:lumped-real; and for the local part with the coupling of the label
+  have _ := @MinimiserConstants.exists_norm_wilsonPart_sub_local_le_of_cascadeFactorBounds
   have _ := @MinimiserConstants.exists_norm_wilsonPart_sub_labelConfig_le
   -- its hypotheses hold at the new background of the terms of the runs, for small couplings
   -- (lem:component-hypotheses(ii)), with the value of the Wilson part (lem:wilson-part), and all
@@ -899,9 +901,6 @@ theorem coreAttachments : True := by
   -- the order `n` (`lem:wilson-tail`, `cor:label-data-orders`), for which the collar is separate
   have _ := @Label.IsSmallOld.pow_three_le_wilsonCount
   have _ := @Label.IsSmallOld.exists_forall_lt_scaledSiteCount
-  -- lem:wilson-tail for the local part with the inner coupling, with a bound uniform in `n`, for
-  -- prop:lumped-real
-  have _ := @MinimiserConstants.exists_norm_wilsonPart_sub_localInner_le
   have _ := @Label.IsSmallOld.wilsonCount_bodyDomain_le
   -- the averages and the minimiser in the axial gauge at unitary data (def:average,
   -- thm:background-field)

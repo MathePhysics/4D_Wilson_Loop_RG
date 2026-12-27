@@ -1,7 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.WilsonConfigurationsAtPair
-public import CoreLean.WilsonLoop.Core.WilsonTailReal
+public import CoreLean.WilsonLoop.Core.WilsonTailUniform
 
 /-!
 # The hypotheses of the Wilson tail at a real pair
@@ -20,7 +20,7 @@ condition on the pair, the fields, the forms and the centre only.  It is the con
 ## Main statements
 
 * `MinimiserConstants.exists_norm_wilsonPart_sub_labelConfig_le`: the bound of `lem:wilson-tail`
-  at the configurations of the pair.
+  at the configurations of the pair, uniformly in the order.
 
 ## Implementation notes
 
@@ -80,12 +80,12 @@ def AreSmallOld.HasWilsonTailAt {P : ROperationParams} {𝒳 : Finset (Finset (C
 omit [NeZero N] in
 /-- **The local Wilson part reads its two configurations on the bonds in `X`** (Core,
 `lem:wilson-tail`, `def:support`(iii)). -/
-theorem localWilsonPart_congr {X : Finset (C.pi n ℓ.ord_le).Idx} {g : ℕ → ℝ}
+theorem localWilsonPartInner_congr {X : Finset (C.pi n ℓ.ord_le).Idx} {g : ℕ → ℝ}
     {φ : ℕ → Site C.size → ℝ} {c c' U U' : Config N C.size}
     (hc : EqOnBondsIn ((C.pi n ℓ.ord_le).unionSites X) c c')
     (hU : EqOnBondsIn ((C.pi n ℓ.ord_le).unionSites X) U U') :
-    ℓ.localWilsonPart X g φ c U = ℓ.localWilsonPart X g φ c' U' := by
-  rw [localWilsonPart, localWilsonPart,
+    ℓ.localWilsonPartInner X g φ c U = ℓ.localWilsonPartInner X g φ c' U' := by
+  rw [localWilsonPartInner, localWilsonPartInner,
     plaquetteActionOn_eq_of_eqOnBondsIn_gauge (V := c') (u := 1) (by rwa [Config.gauge_one]),
     plaquetteActionOn_eq_of_eqOnBondsIn_gauge (U := U) (V := U') (u := 1)
       (by rwa [Config.gauge_one])]
@@ -95,10 +95,10 @@ end Label
 open Label
 
 /-- **`lem:wilson-tail` at the configurations of a real pair** (Core): the statement of
-`exists_norm_wilsonPart_sub_local_le_of_cascadeFactorBounds` where the hypotheses hold in the form
-`HasWilsonTailAt`.  No minimiser and no data are given: with the gauge field `F` of the pair, the
-fields `f` and the centre `𝒵`, the local part is
-`W^loc_X(F; f) = -A(g''(·)⁻²χ_X, c^{(0)}_X[F]) + g_n⁻² A(χ_X, U^r_0[F])`. -/
+`exists_norm_wilsonPart_sub_localInner_le` where the hypotheses hold in the form `HasWilsonTailAt`.
+No minimiser and no data are given: the local part `Label.localWilsonPartInner` is formed with
+`c^{(0)}_X[F]` and `U^r_0[F]`, for the gauge field `F` of the pair, the fields `f` and the centre
+`𝒵`. -/
 theorem MinimiserConstants.exists_norm_wilsonPart_sub_labelConfig_le {r : ℝ} {L : ℕ}
     (hr : G.IsLogRadius r) (hG : G.LieInput) (K : MinimiserConstants G r L) :
     ∃ Cs : ℝ, 1 ≤ Cs ∧ ∃ cs : ℝ, 0 < cs ∧ ∀ Q : LocalisedBackgroundConstants, ∃ A : ℝ, 0 ≤ A ∧
@@ -109,12 +109,11 @@ theorem MinimiserConstants.exists_norm_wilsonPart_sub_labelConfig_le {r : ℝ} {
       32 * Real.log C.L ≤ 27 * Q.δ₂ * (C.L : ℝ) ^ eMc →
     ∀ {n : ℕ} {ℓ : Label C n} {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)}
       (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳)
-      {s : StepNumbers} {a : AdmissibleConstants} {β κs : ℝ} {N₀ : ℕ}
-      {φ : ℕ → Site C.size → ℝ},
-      ℓ.Separated → ℓ.AreCutoffs φ → s.IsAdmissible a.thresholdData C → 𝔫.g = s.g →
+      {s : StepNumbers} {T : ThresholdData} {β : ℝ} {φ : ℕ → Site C.size → ℝ},
+      ℓ.Separated → ℓ.AreCutoffs φ → s.IsAdmissible T C → 𝔫.g = s.g →
       (∀ i, P.oldOrder n ≤ i → i ≤ n → |(s.g (i - 1) ^ 2)⁻¹ - (s.g i ^ 2)⁻¹| ≤ β) →
-      a.CascadeFactorBounds C.L s.ĝ κs P.depth N₀ n →
-      a.γ ≤ Real.exp (-(9 * β)) →
+      (1 + T.β₀) * Real.sqrt P.depth ≤ Real.log (s.ĝ n ^ (-2 : ℤ)) →
+      T.γ ≤ Real.exp (-(9 * β)) →
     ∀ {X : Finset (C.pi n ℓ.ord_le).Idx} (hX : X ∈ 𝒳)
       {R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)}
       {s₀ t : ℝ} {𝒵 : ℓ.BodyCentre P.toOperationParams G 𝔫.cubeTest.hG} {F : GField G C.size}
@@ -122,22 +121,21 @@ theorem MinimiserConstants.exists_norm_wilsonPart_sub_labelConfig_le {r : ℝ} {
       {H₁ H₂ H₃ : Form1 N C.size},
       h𝒳.HasWilsonTailAt hnum.le_L 𝔫 R s₀ X 𝒵 F f H₁ H₂ H₃ b t →
       ‖h𝒳.wilsonPart hnum.le_L 𝔫 R s₀ X φ 𝒵 F.toConfig f H₁ H₂ H₃ -
-        ℓ.localWilsonPart X 𝔫.g φ (h𝒳.labelConfig hnum.le_L 𝔫 R s₀ hX 𝒵 F.toConfig f)
+        ℓ.localWilsonPartInner X 𝔫.g φ (h𝒳.labelConfig hnum.le_L 𝔫 R s₀ hX 𝒵 F.toConfig f)
           (𝒵.boxConfig 𝔫 R s₀ X F.toConfig)‖ ≤
       A * ((𝔫.g n ^ 2)⁻¹ * ℓ.wilsonCount P.toOperationParams X
-          (ℓ.wilsonLayer 𝔫.toBoundaryParams X) +
+          (ℓ.labelSeqOn 𝔫.toBoundaryParams (ℓ.bodyDomain X 0)).toDomSeq.sc +
         P.depth * (𝔫.g n ^ 2)⁻¹ * (C.L * C.M * C.R (P.oldOrder n + 1) : ℝ) ^ 4) *
         (P.aStar + b) ^ 2 * Real.exp (-(Q.δ₂ * C.M * C.R n / 8)) +
-      6 * (P.depth + 1) * β * ℓ.wilsonCount P.toOperationParams X
-        (ℓ.wilsonLayer 𝔫.toBoundaryParams X) * t ^ 2 := by
-  obtain ⟨Cs, hCs, cs, hcs, H⟩ :=
-    exists_norm_wilsonPart_sub_local_le_of_cascadeFactorBounds hr hG K
+      3 * (P.depth + 1) * β * ℓ.wilsonCount P.toOperationParams X
+        (ℓ.labelSeqOn 𝔫.toBoundaryParams (ℓ.bodyDomain X 0)).toDomSeq.sc * t ^ 2 := by
+  obtain ⟨Cs, hCs, cs, hcs, H⟩ := exists_norm_wilsonPart_sub_localInner_le hr hG K
   refine ⟨Cs, hCs, cs, hcs, fun Q ↦ ?_⟩
   obtain ⟨A, hA, H⟩ := H Q
   refine ⟨A, hA, ?_⟩
-  intro C 𝔫 eMc Kd hS hcomp P b hnum hlog n ℓ 𝒳 h𝒳 s a β κs N₀ φ hsep hφ hs hg hβ hdepth hγ X hX R
+  intro C 𝔫 eMc Kd hS hcomp P b hnum hlog n ℓ 𝒳 h𝒳 s T β φ hsep hφ hs hg hβ hdepth hγ X hX R
     s₀ t 𝒵 F f H₁ H₂ H₃ ⟨c₁, c₃, c₀, U₀, Uₙ, V₁, V₀, V, h, hc₀⟩
-  rw [localWilsonPart_congr (hc₀ hX) (EqOnBondsIn.refl _ _)]
+  rw [localWilsonPartInner_congr (hc₀ hX) (EqOnBondsIn.refl _ _)]
   exact H 𝔫 hS hcomp hnum hlog h𝒳 hsep hφ hs hg hβ hdepth hγ h
 
 end CoreLean.WilsonLoop
