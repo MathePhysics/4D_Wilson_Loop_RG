@@ -376,6 +376,7 @@ public import CoreLean.WilsonLoop.Core.CentredMinimiserMove
 public import CoreLean.WilsonLoop.Core.CentredMinimiserPairBound
 public import CoreLean.WilsonLoop.Core.CentredMinimiserPolydisc
 public import CoreLean.WilsonLoop.Core.CentredMinimiserReal
+public import CoreLean.WilsonLoop.Core.CentredMinimiserRegular
 public import CoreLean.WilsonLoop.Core.CentredMinimiserSlice
 public import CoreLean.WilsonLoop.Core.ChainAtGaugedBackground
 public import CoreLean.WilsonLoop.Core.ChainAtMomentum
@@ -1432,6 +1433,7 @@ public import CoreLean.WilsonLoop.Core.LinfDiam
 public import CoreLean.WilsonLoop.Core.LinfDist
 public import CoreLean.WilsonLoop.Core.LinkAverages
 public import CoreLean.WilsonLoop.Core.LinkExtension
+public import CoreLean.WilsonLoop.Core.LinkRealAverages
 public import CoreLean.WilsonLoop.Core.LinkRestriction
 public import CoreLean.WilsonLoop.Core.LinkedClasses
 public import CoreLean.WilsonLoop.Core.LocDomainGrid

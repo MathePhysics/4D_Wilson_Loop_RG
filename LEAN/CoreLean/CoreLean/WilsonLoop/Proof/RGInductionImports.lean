@@ -28,6 +28,7 @@ public import CoreLean.WilsonLoop.Core.BoxPlaquettes
 public import CoreLean.WilsonLoop.Core.BoxShellActionGradient
 public import CoreLean.WilsonLoop.Core.CascadeComponents
 public import CoreLean.WilsonLoop.Core.CentreComparison
+public import CoreLean.WilsonLoop.Core.CentredMinimiserRegular
 public import CoreLean.WilsonLoop.Core.ChainAtPair
 public import CoreLean.WilsonLoop.Core.ChainBoxRegularData
 public import CoreLean.WilsonLoop.Core.ChainCentreArgument
@@ -147,6 +148,7 @@ public import CoreLean.WilsonLoop.Core.LastTestsSmall
 public import CoreLean.WilsonLoop.Core.LastTestsSupports
 public import CoreLean.WilsonLoop.Core.LayerGain
 public import CoreLean.WilsonLoop.Core.LayerLiftTrivial
+public import CoreLean.WilsonLoop.Core.LinkRealAverages
 public import CoreLean.WilsonLoop.Core.LinkRestriction
 public import CoreLean.WilsonLoop.Core.LowerCells
 public import CoreLean.WilsonLoop.Core.LowerScaleDomains

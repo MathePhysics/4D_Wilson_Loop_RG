@@ -1,0 +1,99 @@
+module
+
+public import CoreLean.WilsonLoop.Core.CentredMinimiserReal
+public import CoreLean.WilsonLoop.Core.CentredMinimiserMove
+public import CoreLean.WilsonLoop.Core.ComplexMinimiserAverages
+public import CoreLean.WilsonLoop.Core.PairLayerAverages
+
+/-!
+# A minimiser with small plaquettes is regular
+
+Let the minimiser `U^{ax}(𝖣)` about a regular centre, at complex data `𝖣`, agree on its support with
+a gauge field `F` whose plaquettes are small.  Its averages are its data, so these have values in
+`G`, and they are regular since the plaquettes of `F` are small.  Hence `F` is the minimal
+configuration for regular data, and it lies in `𝔘_W(B₃ε)` with the constant `ε` of the plaquettes.
+In the Core (`Continuum Limit Drafts/BALABAN_CORE.tex`) this is the step from the bound of the
+plaquettes of the second configuration at real data, in the proof of `lem:component-hypotheses`(ii),
+to the regularity of its data and of itself.
+
+## Main statements
+
+* `CoreLean.WilsonLoop.DomainSeq.IsRegularCentre.exists_regular_of_centredMinimiser_eq`.
+
+## References
+
+* Core, `thm:minimiser`(i), `prop:regular-averages`(ii), `def:chain-pair`(ii), the proofs of
+  `prop:second-configuration` and `lem:component-hypotheses`(ii).
+-/
+
+@[expose] public section
+
+open Finset
+
+open scoped Matrix.Norms.L2Operator
+
+noncomputable section
+
+namespace CoreLean.WilsonLoop.DomainSeq
+
+variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier]
+
+/-- **A minimiser with small plaquettes is regular, and so are its data** (Core, the proof of
+`lem:component-hypotheses`(ii); `prop:regular-averages`(ii), `thm:minimiser`(i)): there is `c > 0`,
+depending on `G`, `r_G` and `L` only, with the following property.  Let `Z` be a regular centre on
+`W` with `a^v_0 ≤ c` and a small polydisc, `ρ ≤ c` and `B₆ρ ≤ c`, and let the minimiser about `Z` be
+defined at the complex data `V`.  If on `W` it is a gauge field `F` with
+`|F(∂p) - 1| ≤ α (a₀/a_i)²` for the plaquettes `p` in `W ∩ Ω_i`, where `L²α ≤ c` and
+`2L²α ≤ a^v_1`, then
+
+* the averages of `F` are regular data on `W` with the constant `2L²α`;
+* `V` has their values on the bonds of the layers in `W`;
+* `F ∈ 𝔘_W(2L²B₃α)`. -/
+theorem IsRegularCentre.exists_regular_of_centredMinimiser_eq {r : ℝ} (hr : G.IsLogRadius r)
+    (hG : G.LieInput) (L : ℕ) :
+    ∃ c : ℝ, 0 < c ∧ ∀ {C : CubeSystem}, C.L = L → 2 ≤ C.mT → ∀ {e : ℕ} {he : e ≤ C.mT} {R : ℕ}
+      [NeZero R] {D : DomainSeq C.toScales e he R} {W : Finset (Site C.size)} {a₀v a₁v B₃ : ℝ},
+      D.MinimiserUniquenessHyp hr W hG a₀v a₁v B₃ → D.HasCollar W → a₀v ≤ c →
+      ∀ {n : ℕ}, D.Ω (n + 1) = ∅ → ∀ {Z : MinimiserCentre G C.toScales},
+      D.IsRegularCentre hr hG W a₀v a₁v Z → 0 ≤ Z.bound → Z.radius ≤ c → Z.bound * Z.radius ≤ c →
+      ∀ {V : ComplexData N C.toScales}, D.IsCentredMinimiserDefined hG W a₀v Z V →
+      ∀ {F : GField G C.size}, EqOnBondsIn W (D.centredMinimiser hG W Z V) F.toConfig →
+      ∀ {α : ℝ}, 0 ≤ α → (C.L : ℝ) ^ 2 * α ≤ c → 2 * ((C.L : ℝ) ^ 2 * α) ≤ a₁v →
+      (∀ i ≤ n, ∀ p ∈ plaquettesIn (W ∩ D.Ω i),
+        (plaqDev F p : ℝ) ≤ α * (C.spacing 0 / C.spacing i) ^ 2) →
+      IsRegularData hr D W (Data.averages hr F) (2 * ((C.L : ℝ) ^ 2 * α)) ∧
+        (∀ i hi, ∀ b ∈ D.layerBonds i hi, b ∈ C.bondsWithin i hi W →
+          V i b.1 b.2 = Data.averages hr F i b.1 b.2) ∧
+        SupportField.restrict W F ∈ regularFields D W hG (B₃ * (2 * ((C.L : ℝ) ^ 2 * α))) := by
+  rcases Nat.eq_zero_or_pos L with rfl | hL
+  · exact ⟨1, one_pos, fun {C} hC ↦ absurd C.L_pos (by omega)⟩
+  obtain ⟨c₁, hc₁, hav⟩ := exists_complexAverages_minimiserAt_eq (G := G) hr hG L
+  obtain ⟨c₂, hc₂, hreal⟩ := exists_complexAverages_eq_averages_of_mem_Ω (G := G) hr L
+  refine ⟨min (min c₁ c₂) (regAvgSmallConst G r L),
+    lt_min (lt_min hc₁ hc₂) (regAvgSmallConst_pos G hr.pos hL), ?_⟩
+  intro C hCL hmT e he R _ D W a₀v a₁v B₃ H hW ha₀ n hn Z hZ hB₆ hρ hBρ V hdef F hF α hα hαc hαa hp
+  subst hCL
+  simp only [le_min_iff] at ha₀ hρ hBρ hαc
+  have hcells := H.containsLayerBlocks
+  -- the averages of `F` are regular
+  have hreg : IsRegularData hr D W (Data.averages hr F) (2 * ((C.L : ℝ) ^ 2 * α)) :=
+    isRegularData_averages_of_mem_Ω hr H.two_mul_L_le (fun _ ↦ subset_rfl) hn subset_rfl hW hα
+      hαc.2 hp
+  -- and they are the data
+  have hV (i) (hi : i ≤ C.k) (b) (hb : b ∈ D.layerBonds i hi) (hbW : b ∈ C.bondsWithin i hi W) :
+      V i b.1 b.2 = Data.averages hr F i b.1 b.2 := by
+    have hb' := Scales.mem_bondsWithin.1 hbW
+    have hbc := hcells i hi b hb hb'.1 hb'.2
+    rw [← hreal rfl H.two_mul_L_le (fun _ ↦ subset_rfl) hn hα (by linarith [hαc.1.2]) hp i hi b hb
+      hbc, ← hav rfl hmT D H.two_mul_L_le W hW a₀v Z H.a₀v_nonneg ha₀.1.1 hB₆ hρ.1.1 hBρ.1.1 V hdef
+      i hi b hb hbc, Scales.complexAverages_of_le _ hi, Scales.complexAverages_of_le _ hi]
+    exact Scales.complexAverage_congr fun d hd ↦ hF d (bondsIn_mono hbc hd)
+  refine ⟨hreg, hV, ?_⟩
+  -- so `F` is the minimal configuration for its averages
+  obtain ⟨c, hc, hc'⟩ := hZ.exists_centredMinimiser_eq H hW hV (hreg.mono hαa) hdef
+  have hFc : SupportField.restrict W F = SupportField.restrict W c := funext fun d ↦ Subtype.ext
+    ((hF d d.2).symm.trans (congrFun₂ hc _ _))
+  rw [hFc, hc']
+  exact H.axialMinimiser_mem_regularFields _ (by positivity) hαa hreg
+
+end CoreLean.WilsonLoop.DomainSeq
