@@ -7,14 +7,15 @@ public import CoreLean.WilsonLoop.Core.DomainSites
 public import CoreLean.WilsonLoop.Core.ReferenceFieldLemmas
 
 /-!
-# The minimiser along a change of the data: the statement
+# The minimiser along a change of the data, and a link of a chain: the statements
 
-Core (`Continuum Limit Drafts/BALABAN_CORE.tex`), `sec:chain-estimates`: `lem:collar-flow`
-compares the minimiser of a localised sequence at the data `e^{iE}M^i(e^{ia₀𝒜}W₀)` with the
-configuration `W₀`.  It rests on `lem:complex-minimisers`, whose formalisation belongs to another
-part of the project.  This file has its **statement** as a named proposition, with the constants
-named, and the notions which it needs.  It is a hypothesis of the propositions on the
-configurations of the chain (`prop:first-configuration`, `prop:second-configuration`).
+Core (`Continuum Limit Drafts/BALABAN_CORE.tex`), `sec:chain-estimates`: `lem:collar-flow` and
+`lem:chain-link` compare the minimiser of a localised sequence at the data `e^{iE}M^i(e^{ia₀𝒜}W₀)`,
+or at the data of a link of a chain, with the configuration `W₀`.  Both rest on
+`lem:complex-minimisers`, whose formalisation belongs to another part of the project.  This file has
+their **statements** as named propositions, with the constants named, and the notions which they
+need.  They are hypotheses of the propositions on the configurations of the chain
+(`prop:first-configuration`, `prop:second-configuration`).
 
 ## Main definitions
 
@@ -29,9 +30,13 @@ configurations of the chain (`prop:first-configuration`, `prop:second-configurat
 * `LocalisedSetting.IsCollarFlow`, `IsCollarFlowMap`, `HasCollarFlow`: the conclusions of the lemma
   for one field `𝔶` and transformation `g`; for `𝔶` and `g` as functions of the data; and the lemma
   in one setting.
-* `LocalisedSetting.IsRefinement`: the refinements of the given sequence, (G1) and (G2).
+* `LocalisedSetting.IsRefinement`, `LocalisedSetting.IsHoleRefinement`: the refinements of the given
+  sequence, (G1) and (G2), and the example on `Y° ∖ 𝒲`.
 * **`MinimiserConstants.IsCollarFlowConstants`, `MinimiserConstants.CollarFlow`:
   `lem:collar-flow`.**
+* `LinkArgument`, `LocalisedSetting.IsLinkArgument`, `linkData`: the data of a link of a chain;
+  `LocalisedSetting.IsChainLink`, `IsChainLinkMap`, `HasChainLink`: the conclusions for a link.
+* **`MinimiserConstants.IsChainLinkConstants`, `MinimiserConstants.ChainLink`: `lem:chain-link`.**
 
 ## Implementation notes
 
@@ -41,8 +46,14 @@ configurations of the chain (`prop:first-configuration`, `prop:second-configurat
   (`IsReferenceCentre`), as those of `HasSupportBackgroundField`.  The radius of the polydisc is at
   least a fixed number.  Equalities of configurations are on the bonds of `Y'`.
 * **`𝔶` and `g` are functions of `(W₀, 𝐒₀, g₀, 𝒜, E)`**, so that the holomorphy is a statement on
-  the composition with a holomorphic family.
+  the composition with a holomorphic family, and `lem:chain-link` can refer to them.  There they
+  enter through `U_{Y'}(𝖣₁)^g = e^{ia₀𝔶}W₀` only, which is what the identity `eq:link` needs.
 * **Suprema on blocks** are written with an arbitrary upper bound `m` in their place.
+* **The function `χ` of `lem:chain-link`.**  The Core asks that it is `1` on the sites of `Y°^∼`
+  within `2a_n` of the boundary layer and `0` outside `S_∂ ⊆ Y°^+`.  These two exclude each other at
+  the sites of `Y°^∼` at the distance `2a₀` from `Y°`.  Here it vanishes at the sites which are
+  farther than `6M_c a_n` from the complement of `Y°`; on `Y°^+` this is the condition of the Core
+  (`IsBoundaryCutoff`).
 * **Points of `𝐁'`.**  A function on `𝐁'` is a function on the sites read at the points
   `bc x`, the point of `𝐁'` in whose block `x` lies.  The first and the second end of a bond `b` of
   a layer are the centres of the cells `b.2` and `b.2 + e_μ`.
@@ -51,7 +62,7 @@ configurations of the chain (`prop:first-configuration`, `prop:second-configurat
 
 * Core `sec:chain-estimates`, `eq:localised-minimiser`, `lem:collar-flow`, `eq:flow-sources`,
   `eq:flow`, `eq:flow-holder-sources`, `eq:flow-closeness`, the paragraph of (G1) and (G2),
-  `eq:boundary-norm`.
+  `lem:minimiser-function`(iv), `eq:boundary-norm`, `lem:chain-link`.
 -/
 
 @[expose] public section
@@ -506,6 +517,32 @@ structure LocalisedSetting.IsRefinement (𝔖 : LocalisedSetting he R he' R') (M
   /-- (G2). -/
   X_eq : 𝔖.X = g.enlargeSites 1 Y₀
 
+/-- **The refinement on `Y° ∖ 𝒲`** (Core, the example after (G2)): the sequence
+`Ω'_i = Ω_i ∩ Ω_i(Y°) ∩ Ω_{min{i,h}}(𝒲^c)` on `Y' = Y° ∖ 𝒲`, for a domain `Y°` of `𝐃_n`, where `g`
+is `π_n`, of side `M a_n`, `1 ≤ h < n`, and `𝒲` is a union of cubes of a grid of side `σ_𝒲`, at
+least `L M a_h` and at most `M a_n`. -/
+structure LocalisedSetting.IsHoleRefinement (𝔖 : LocalisedSetting he R he' R') (M₁ n : ℕ)
+    (g : CubeGrid S.size) (Y₀ : Finset (Site S.size)) (h : ℕ) (W : Finset (Site S.size)) :
+    Prop where
+  one_le : 1 ≤ h
+  lt : h < n
+  /-- The given sequence is `{Ω_i}_{i ≤ n}`. -/
+  Ω_succ : 𝔖.D.Ω (n + 1) = ∅
+  mem_domainSites : Y₀ ∈ g.domainSites
+  X_eq : 𝔖.X = g.enlargeSites 1 Y₀
+  Y_eq : 𝔖.Y = Y₀ \ W
+  Ω_eq : ∀ i, 𝔖.D'.Ω i = 𝔖.D.Ω i ∩ minimalΩ S e' M₁ Y₀ n i ∩ minimalΩ S e' M₁ Wᶜ h (min i h)
+  /-- The conditions on the cubes of `𝒲` and on the layers of the given sequence near `𝒲`. -/
+  exists_grid : ∃ gW : CubeGrid S.size, S.L ^ e' * S.L ^ h ∣ gW.side ∧
+    S.L * g.side * S.L ^ h ≤ gW.side * S.L ^ n ∧ gW.side ≤ g.side ∧
+    (∃ Q : Finset gW.Idx, gW.unionSites Q = W ∧ ∀ q ∈ Q,
+      gW.unionSites {q} ⊆ Y₀ ∧ DistGE g.side (gW.unionSites {q}) Y₀ᶜ ∨
+        DistGE g.side (gW.unionSites {q}) Y₀) ∧
+    ∀ x ∈ 𝔖.Y, x ∈ siteNbhd W gW.side → x ∈ 𝔖.D.Ω h \ 𝔖.D.Ω (h + 1)
+  /-- `Ω_{i+1}` is at a distance greater than `(4 + 27L^{i-h})M_c a_h` from `𝒲`. -/
+  distGE : ∀ i, h ≤ i → i < n →
+    DistGE ((4 + 27 * S.L ^ (i - h)) * S.L ^ e' * S.L ^ h + 1) (𝔖.D.Ω (i + 1)) W
+
 end Refinements
 
 /-! ### `lem:collar-flow` -/
@@ -563,5 +600,261 @@ def MinimiserConstants.CollarFlow (eMc : ℕ) (ν : FlowNumbers) : Prop :=
   ∃ (ϑ Cfl cg : ℝ) (Cβ : ℝ → ℝ), K.IsCollarFlowConstants hr hG eMc ν ϑ Cfl cg Cβ
 
 end CollarFlow
+
+/-! ### The data of a link -/
+
+/-- **Complex data transformed by a function on the sites**: `h(c_-)𝖥(c)h(c_+)⁻¹` on the bonds `c`
+of `T^{(i)}`, `i ≤ k` (Core, `eq:link-data`), with the values of `h` at the centres of the cells of
+the two ends. -/
+def ComplexData.transform {S : Scales} (h : Site S.size → GLN) (F : ComplexData N S) :
+    ComplexData N S := fun i μ y ↦
+  if hi : i ≤ S.k then
+    h ((S.cells i hi).centre y) * F i μ y * (h ((S.cells i hi).centre (y + unit _ μ)))⁻¹
+  else F i μ y
+
+/-- **The data of `lem:chain-link`** (Core): a base, the `1`-forms `𝔄`, `𝒜°` and `𝐇`, and the
+function `E°` on the bonds of the layers. -/
+@[ext]
+structure LinkArgument (N : ℕ) (S : Scales) extends FlowBase N S where
+  /-- The form `𝔄`, with `𝐔 = e^{ia₀𝔄}W₀`. -/
+  fluctuation : Form1 N S.size
+  /-- The form `𝒜°`. -/
+  inner : Form1 N S.size
+  /-- The form `𝐇`. -/
+  outer : Form1 N S.size
+  /-- The function `E°`. -/
+  exponent : LayerValues (Matrix (Fin N) (Fin N) ℂ) S
+
+/-- The configuration `𝐔 = e^{ia₀𝔄}W₀` before the link (Core, `lem:chain-link`). -/
+def LinkArgument.before {S : Scales} (J : LinkArgument N S) : Config N S.size :=
+  expMul (S.spacing 0 : ℂ) J.fluctuation J.config
+
+namespace LocalisedSetting
+
+section Link
+
+variable {S : Scales} {e e' : ℕ} {he : e ≤ S.mT} {he' : e' ≤ S.mT} {R R' : ℕ}
+  (𝔖 : LocalisedSetting he R he' R') (M₁ n : ℕ) (Y₀ : Finset (Site S.size))
+
+/-- **The set `S_∂`** (Core, before `eq:boundary-norm`), for the domain `Y°`: the sites of `Y°^+` at
+a distance of at most `6M_c a_n` from the complement of `Y°`. -/
+def boundarySites : Finset (Site S.size) :=
+  (𝔖.X ∩ siteNbhd Y₀ 1) ∩ siteNbhd Y₀ᶜ (6 * S.L ^ e' * S.L ^ n)
+
+/-- **The boundary bonds** (Core, `lem:chain-link`): the bonds of a layer of the localised sequence
+which are not bonds of the same layer of the given sequence and have an end in `S_∂`. -/
+def boundaryBonds (i : ℕ) (hi : i ≤ S.k) : Finset (Fin 4 × Site (S.cellNum i)) :=
+  (𝔖.D'.layerBonds i hi \ 𝔖.D.layerBonds i hi) ∩ S.bondsMeeting i hi (𝔖.boundarySites n Y₀)
+
+/-- **The cut-off `χ` of `lem:chain-link`** (Core): it has its values in `[0, 1]`, equals one within
+the distance `2a_n` of the boundary layer `Y° ∖ Ω_n(Y°)`, vanishes at the sites farther than
+`6M_c a_n` from the complement of `Y°`, and `a_n‖∂χ‖_∞ ≤ 1`. -/
+structure IsBoundaryCutoff (χ : Site S.size → ℝ) : Prop where
+  mem_Icc : ∀ x ∈ 𝔖.X, χ x ∈ Set.Icc 0 1
+  eq_one : ∀ x ∈ 𝔖.X, x ∈ siteNbhd (Y₀ \ minimalΩ S e' M₁ Y₀ n n) (2 * S.L ^ n) → χ x = 1
+  eq_zero : ∀ x ∈ 𝔖.X, x ∉ siteNbhd Y₀ᶜ (6 * S.L ^ e' * S.L ^ n) → χ x = 0
+  le_one : ∀ b ∈ bondsIn 𝔖.X, (S.L : ℝ) ^ n * |χ (b.2 + unit _ b.1) - χ b.2| ≤ 1
+
+/-- **The data `𝖥` of a link** (Core, `eq:link-data`): the averages of the gauged move `𝒢(𝐇; 𝐔)` of
+the given sequence on the boundary bonds, and `e^{iE°(c)}M^i(e^{ia₀𝒜°}𝐔)(c)` on the others. -/
+def linkData [NeZero R] (J : LinkArgument N S) : ComplexData N S :=
+  ComplexData.piecewise (𝔖.boundaryBonds n Y₀) (S.complexAverages (𝔖.D.gaugedMove J.outer J.before))
+    fun i μ y ↦ expU (Complex.I • J.exponent i μ y) *
+      S.complexAverages (expMul (S.spacing 0 : ℂ) J.inner J.before) i μ y
+
+variable [NeZero N] [NeZero R] [NeZero R'] {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ}
+  (hr : G.IsLogRadius r) (hG : G.LieInput) (ν : FlowNumbers)
+
+/-- **The hypotheses of `lem:chain-link` on its data** (Core): the base satisfies the hypothesis of
+`lem:collar-flow`, `𝒜°` vanishes on the bonds with an end in `S_∂`, `E°` vanishes on every bond that
+is not a bond of the same layer of the given sequence, and
+`sup (n_𝔄 + n_{𝒜°} + n^∂_𝐇) + ‖E°‖_∞ ≤ s`. -/
+structure IsLinkArgument (U : SupportField G 𝔖.X) (Z : MinimiserCentre G S) (τ₀ s : ℝ)
+    (J : LinkArgument N S) : Prop where
+  isFlowBase : 𝔖.IsFlowBase hG ν U Z τ₀ J.toFlowBase
+  fluctuation_mem : ∀ b ∈ bondsIn 𝔖.X, J.fluctuation b.1 b.2 ∈ G.lieC
+  inner_mem : ∀ b ∈ bondsIn 𝔖.X, J.inner b.1 b.2 ∈ G.lieC
+  outer_mem : ∀ b ∈ bondsIn 𝔖.X, J.outer b.1 b.2 ∈ G.lieC
+  exponent_mem : ∀ i hi, ∀ b ∈ 𝔖.D'.layerBonds i hi, b ∈ S.bondsWithin i hi 𝔖.Y →
+    J.exponent i b.1 b.2 ∈ G.lieC
+  inner_eq_zero : ∀ b ∈ bondsIn 𝔖.X, (b.2 ∈ 𝔖.boundarySites n Y₀ ∨
+    b.2 + unit _ b.1 ∈ 𝔖.boundarySites n Y₀) → J.inner b.1 b.2 = 0
+  exponent_eq_zero : ∀ i hi, ∀ b ∈ 𝔖.D'.layerBonds i hi, b ∈ S.bondsWithin i hi 𝔖.Y →
+    b ∉ 𝔖.D.layerBonds i hi → J.exponent i b.1 b.2 = 0
+  exists_le : ∃ s₁ s₂ : ℝ, s₁ + s₂ ≤ s ∧
+    (∀ x ∈ 𝔖.Y, 𝔖.weightedUnitNorm ν.rate (U.extend 1).toConfig J.fluctuation x +
+      𝔖.weightedUnitNorm ν.rate (U.extend 1).toConfig J.inner x +
+        𝔖.unitNormOn (𝔖.boundarySites n Y₀) ν.rate (U.extend 1).toConfig J.outer x ≤ s₁) ∧
+    0 ≤ s₂ ∧ ∀ i hi, ∀ b ∈ 𝔖.D'.layerBonds i hi, b ∈ S.bondsWithin i hi 𝔖.Y →
+      ‖J.exponent i b.1 b.2‖ ≤ s₂
+
+/-- **The regular data of a link** (Core, `lem:chain-link` and `lem:minimiser-function`(iv)): a
+centre whose data are `h₀𝖥^rh₀⁻¹`, with values of `h₀` in `G` and data `𝖥^r` within `ϑ_f` of the
+averages `𝖵_U` of the reference field. -/
+structure IsLinkCentre (ϑf : ℝ) (U : SupportField G 𝔖.X) (h₀ : Site S.size → GLN)
+    (Z : MinimiserCentre G S) : Prop extends
+    𝔖.D'.IsRegularCentre hr hG 𝔖.Y ν.a₀v ν.a₁v Z where
+  gauge_mem : ∀ x ∈ 𝔖.Y, h₀ (bc 𝔖.D'.toDomSeq x) ∈ G.carrier
+  exists_data : ∃ F : Data G S,
+    (∀ i hi, G.IsMoveOn (𝔖.D'.layerBonds i hi ∩ S.bondsWithin i hi 𝔖.Y)
+      ((Data.averages hr (U.extend 1)).toComplex i) ϑf (F.toComplex i)) ∧
+    ∀ i hi, ∀ b ∈ 𝔖.D'.layerBonds i hi, b ∈ S.bondsWithin i hi 𝔖.Y →
+      Z.data.toComplex i b.1 b.2 = F.toComplex.transform h₀ i b.1 b.2
+  radius_le : ν.radius ≤ Z.radius
+  bound_eq : Z.bound = ν.bound
+
+/-- **The conclusions of `lem:chain-link` for a form `𝒜`, a function `E` and a function `υ`** (Core,
+`eq:link`, `eq:link-bounds`), at the data `J`, for the cut-off `χ`.  In `eq:link` the field `𝔶` and
+the transformation `g` are any with `U_{Y'}(𝖣₁)^g = e^{ia₀𝔶}W₀`, as those of `lem:collar-flow` are
+for the base `W₀`, the form `𝒜` and the function `E`. -/
+structure IsChainLink (ϑcol ϑf ϑ Cl : ℝ) (U : SupportField G 𝔖.X) (Z : MinimiserCentre G S)
+    (χ : Site S.size → ℝ) (τ₀ s : ℝ) (J : LinkArgument N S) (A : Form1 N S.size)
+    (E : LayerValues Mat S) (υ : Site S.size → GLN) : Prop where
+  /-- The data `(W₀, 𝒜, E)` satisfy the hypotheses of `lem:collar-flow`. -/
+  isFlowArgument : 𝔖.IsFlowArgument hG ν ϑcol U Z τ₀ ⟨J.toFlowBase, A, E⟩
+  /-- `e^{ia₀𝒜} = e^{ia₀χ𝐇}e^{ia₀𝒜°}e^{ia₀𝔄}` on every bond. -/
+  expU_move : ∀ b ∈ bondsIn 𝔖.X, expU ((Complex.I * (S.spacing 0 : ℂ)) • A b.1 b.2) =
+    expU ((Complex.I * (S.spacing 0 : ℂ)) • (χ b.2 : ℂ) • J.outer b.1 b.2) *
+      expU ((Complex.I * (S.spacing 0 : ℂ)) • J.inner b.1 b.2) *
+        expU ((Complex.I * (S.spacing 0 : ℂ)) • J.fluctuation b.1 b.2)
+  /-- The first bound of `eq:link-bounds`. -/
+  weightedUnitNorm_le : ∀ x ∈ 𝔖.Y, 𝔖.weightedUnitNorm ν.rate (U.extend 1).toConfig A x ≤
+    2 * (𝔖.weightedUnitNorm ν.rate (U.extend 1).toConfig J.fluctuation x +
+      𝔖.weightedUnitNorm ν.rate (U.extend 1).toConfig J.inner x) +
+        Cl * 𝔖.unitNormOn (𝔖.boundarySites n Y₀) ν.rate (U.extend 1).toConfig J.outer x
+  /-- The second bound of `eq:link-bounds`. -/
+  dataNorm_le : ∀ x ∈ 𝔖.Y, 𝔖.dataNorm ν.rate E x ≤ 2 * 𝔖.dataNorm ν.rate J.exponent x +
+    Cl * 𝔖.unitNormOn (𝔖.boundarySites n Y₀) ν.rate (U.extend 1).toConfig J.outer x
+  /-- `E = E°` on the bonds which have no end in `S_∂`. -/
+  exponent_eq : ∀ i hi, ∀ b ∈ 𝔖.D'.layerBonds i hi, b ∈ S.bondsWithin i hi 𝔖.Y →
+    b ∉ S.bondsMeeting i hi (𝔖.boundarySites n Y₀) → E i b.1 b.2 = J.exponent i b.1 b.2
+  factor_mem : ∀ x ∈ 𝔖.Y, υ (bc 𝔖.D'.toDomSeq x) ∈ G.complexified
+  /-- `υ = 1` at the points of `𝐁'` which are not ends of boundary bonds. -/
+  factor_eq_one : ∀ x ∈ 𝔖.Y, (∀ i hi, ∀ b ∈ 𝔖.boundaryBonds n Y₀ i hi,
+      (S.cells i hi).centre b.2 ≠ bc 𝔖.D'.toDomSeq x ∧
+        (S.cells i hi).centre (b.2 + unit _ b.1) ≠ bc 𝔖.D'.toDomSeq x) →
+    υ (bc 𝔖.D'.toDomSeq x) = 1
+  /-- The third bound of `eq:link-bounds`, on the block of the given sequence which contains the
+  point of `𝐁'`. -/
+  norm_factor_sub_one_le : ∀ x ∈ 𝔖.Y, ∀ m : ℝ,
+    (∀ z ∈ 𝔖.X, bc 𝔖.D.toDomSeq z = bc 𝔖.D.toDomSeq (bc 𝔖.D'.toDomSeq x) →
+      unitNorm (U.extend 1).toConfig J.outer (𝔖.D.spacingAt z) z +
+        unitNorm (U.extend 1).toConfig J.fluctuation (𝔖.D.spacingAt z) z +
+          unitNorm (U.extend 1).toConfig J.form (𝔖.D.spacingAt z) z ≤ m) →
+    ‖(υ (bc 𝔖.D'.toDomSeq x) : Mat) - 1‖ ≤ Cl * m
+  /-- `U^{ax}_{Y'}(𝖣)` is defined, and `eq:link`. -/
+  link : ∀ (h₀ w : Site S.size → GLN) (Z' : MinimiserCentre G S) (V : ComplexData N S) (s₃ : ℝ),
+    𝔖.IsLinkCentre hr hG ν ϑf U h₀ Z' →
+    (∀ x ∈ 𝔖.Y, w (bc 𝔖.D'.toDomSeq x) ∈ G.complexified ∧
+      ‖(w (bc 𝔖.D'.toDomSeq x) : Mat) - 1‖ ≤ s₃) → s + s₃ ≤ ϑ →
+    (∀ i hi, ∀ b ∈ 𝔖.D'.layerBonds i hi, b ∈ S.bondsWithin i hi 𝔖.Y →
+      V i b.1 b.2 = (𝔖.linkData n Y₀ J).transform (fun y ↦ w y * h₀ y) i b.1 b.2) →
+    𝔖.D'.IsMinimiserAtDefined hG 𝔖.Y ν.a₀v Z' V ∧
+    ∀ (y : Form1 N S.size) (g : Site S.size → GLN),
+      EqOnBondsIn 𝔖.Y
+        ((𝔖.D'.minimiserAt hG 𝔖.Y Z (FlowArgument.data ⟨J.toFlowBase, A, E⟩)).gauge g)
+        (expMul (S.spacing 0 : ℂ) y J.config) →
+      EqOnBondsIn 𝔖.Y (𝔖.D'.minimiserAt hG 𝔖.Y Z' V)
+        ((expMul (S.spacing 0 : ℂ) y J.config).gauge fun x ↦
+          w (bc 𝔖.D'.toDomSeq x) * h₀ (bc 𝔖.D'.toDomSeq x) * υ (bc 𝔖.D'.toDomSeq x) * (g x)⁻¹)
+
+/-- **A family of data of a link is holomorphic at a parameter** (Core, `lem:chain-link`): `W₀`,
+`𝔄`, `𝒜°`, `𝐇` and `E°`, on the bonds where they are read. -/
+structure IsHolomorphicLinkAt {𝓔 : Type} [NormedAddCommGroup 𝓔] [NormedSpace ℂ 𝓔]
+    (J : 𝓔 → LinkArgument N S) (p : 𝓔) : Prop where
+  config : ∀ b ∈ bondsIn 𝔖.X, AnalyticAt ℂ (fun q ↦ ((J q).config b.1 b.2 : Mat)) p
+  fluctuation : ∀ b ∈ bondsIn 𝔖.X, AnalyticAt ℂ (fun q ↦ (J q).fluctuation b.1 b.2) p
+  inner : ∀ b ∈ bondsIn 𝔖.X, AnalyticAt ℂ (fun q ↦ (J q).inner b.1 b.2) p
+  outer : ∀ b ∈ bondsIn 𝔖.X, AnalyticAt ℂ (fun q ↦ (J q).outer b.1 b.2) p
+  exponent : ∀ i hi, ∀ b ∈ 𝔖.D'.layerBonds i hi, b ∈ S.bondsWithin i hi 𝔖.Y →
+    AnalyticAt ℂ (fun q ↦ (J q).exponent i b.1 b.2) p
+
+/-- **The objects `𝒜`, `E` and `υ` of `lem:chain-link` as functions of the data** (Core), with all
+its conclusions: `IsChainLink` at every admissible argument, the holomorphy, and the values in `𝔤`
+and `G`.  The transformation `k = h̄ῡg⁻¹` and the field `𝔶` inherit the last two from them and from
+`IsCollarFlowMap`. -/
+structure IsChainLinkMap (ϑcol ϑf ϑ Cl : ℝ) (U : SupportField G 𝔖.X) (Z : MinimiserCentre G S)
+    (χ : Site S.size → ℝ) (A : LinkArgument N S → Form1 N S.size)
+    (E : LinkArgument N S → LayerValues Mat S) (υ : LinkArgument N S → Site S.size → GLN) :
+    Prop where
+  isChainLink : ∀ τ₀ ≤ ϑ, ∀ s ≤ ϑ, ∀ J, 𝔖.IsLinkArgument n Y₀ hG ν U Z τ₀ s J →
+    𝔖.IsChainLink n Y₀ hr hG ν ϑcol ϑf ϑ Cl U Z χ τ₀ s J (A J) (E J) (υ J)
+  /-- The objects are holomorphic in the parameters on which the data depend holomorphically. -/
+  holomorphic : ∀ (𝓔 : Type) [NormedAddCommGroup 𝓔] [NormedSpace ℂ 𝓔]
+    (J : 𝓔 → LinkArgument N S) (p : 𝓔),
+    (∀ᶠ q in nhds p, ∃ τ₀ ≤ ϑ, 𝔖.IsLinkArgument n Y₀ hG ν U Z τ₀ ϑ (J q)) →
+    𝔖.IsHolomorphicLinkAt J p →
+    (∀ b ∈ bondsIn 𝔖.X, AnalyticAt ℂ (fun q ↦ A (J q) b.1 b.2) p) ∧
+      (∀ i hi, ∀ b ∈ 𝔖.D'.layerBonds i hi, b ∈ S.bondsWithin i hi 𝔖.Y →
+        AnalyticAt ℂ (fun q ↦ E (J q) i b.1 b.2) p) ∧
+      ∀ x ∈ 𝔖.Y, AnalyticAt ℂ (fun q ↦ (υ (J q) (bc 𝔖.D'.toDomSeq x) : Mat)) p
+  /-- For a gauge field `W₀` and forms with values in `𝔤`, the values of `𝒜` and `E` are in `𝔤` and
+  those of `υ` in `G`. -/
+  real : ∀ τ₀ ≤ ϑ, ∀ s ≤ ϑ, ∀ J, 𝔖.IsLinkArgument n Y₀ hG ν U Z τ₀ s J →
+    (∀ b ∈ bondsIn 𝔖.X, J.config b.1 b.2 ∈ G.carrier) →
+    (∀ b ∈ bondsIn 𝔖.X, J.fluctuation b.1 b.2 ∈ G.lie ∧ J.inner b.1 b.2 ∈ G.lie ∧
+      J.outer b.1 b.2 ∈ G.lie) →
+    (∀ i hi, ∀ b ∈ 𝔖.D'.layerBonds i hi, b ∈ S.bondsWithin i hi 𝔖.Y →
+      J.exponent i b.1 b.2 ∈ G.lie) →
+    (∀ b ∈ bondsIn 𝔖.X, A J b.1 b.2 ∈ G.lie) ∧
+      (∀ i hi, ∀ b ∈ 𝔖.D'.layerBonds i hi, b ∈ S.bondsWithin i hi 𝔖.Y →
+        E J i b.1 b.2 ∈ G.lie) ∧
+      ∀ x ∈ 𝔖.Y, υ J (bc 𝔖.D'.toDomSeq x) ∈ G.carrier
+
+/-- **`lem:chain-link` in one setting** (Core), with the domain `Y°` and the numbers `ϑ_col`, `ϑ_f`,
+`ϑ_l` and `C_l`: for every reference field `U` with a constant `t ≤ ϑ_l` which is in the axial gauge
+of the given sequence, at every centre of `U` and for every cut-off. -/
+def HasChainLink (ϑcol ϑf ϑ Cl : ℝ) : Prop :=
+  ∀ t ≤ ϑ, ∀ U : SupportField G 𝔖.X, IsReferenceField 𝔖 hG t U →
+    (∀ x ∈ 𝔖.X, ∀ m < 𝔖.D.toDomSeq.sc x,
+      (TransportRule.mean S hr hG).chainStep hr (U.extend 1) m x = 1) →
+    ∀ Z : MinimiserCentre G S, 𝔖.IsReferenceCentre hr hG ν U Z →
+    ∀ χ, 𝔖.IsBoundaryCutoff M₁ n Y₀ χ →
+    ∃ A E υ, 𝔖.IsChainLinkMap n Y₀ hr hG ν ϑcol ϑf ϑ Cl U Z χ A E υ
+
+end Link
+
+end LocalisedSetting
+
+/-! ### `lem:chain-link` -/
+
+section ChainLink
+
+variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} {L : ℕ}
+  (K : MinimiserConstants G r L) (hr : G.IsLogRadius r) (hG : G.LieInput)
+
+/-- **The numbers `ϑ_l` and `C_l` of `lem:chain-link`** (Core, a link of a chain), with the number
+`ϑ_col` of `lem:collar-flow` and the number `ϑ_f` of `lem:minimiser-function`, for the transport
+rule `m`, the numbers `K` of `thm:minimiser`, the block size `M_c = L^{eMc}` of the localised
+sequences, and the numbers `ν`.  The localised sequence is that of a domain `Y°` of `𝐃_n`
+(`localised`), or the refinement on `Y° ∖ 𝒲` of the example after (G2) (`hole`), with a support as
+in `def:support`; and `M ≥ 12M_c`. -/
+structure MinimiserConstants.IsChainLinkConstants (eMc : ℕ) (ν : FlowNumbers) (ϑcol ϑf ϑ Cl : ℝ) :
+    Prop where
+  pos : 0 < ϑ
+  pos_f : 0 < ϑf
+  nonneg : 0 ≤ Cl
+  localised : ∀ {S : Scales}, S.L = L → ∀ {e R : ℕ} [NeZero R] {he : e ≤ S.mT}
+    (D : DomainSeq S e he R) (heMc : eMc ≤ S.mT) (heMc_le : eMc ≤ e) (hR : 27 ≤ R) (n : ℕ)
+    (hn : n ≤ S.k), 1 ≤ n → ∀ (hD : D.Ω (n + 1) = ∅) (eM : ℕ) (heM : eM + n ≤ S.mT + S.k),
+    eMc + 2 ≤ eM → 12 * S.L ^ eMc ≤ S.L ^ eM →
+    ∀ (hg : 2 * S.L ^ n ≤ (S.grid (eM + n) heM).side),
+    ∀ Y₀ ∈ (S.grid (eM + n) heM).domainSites,
+    (D.localisedSetting eMc K.M₁ Y₀ heMc heMc_le hR n hn hD (S.grid (eM + n) heM) hg).HasChainLink
+      K.M₁ n Y₀ hr hG ν ϑcol ϑf ϑ Cl
+  hole : ∀ {S : Scales}, S.L = L → ∀ {e R : ℕ} [NeZero R] {he : e ≤ S.mT} {heMc : eMc ≤ S.mT}
+    (𝔖 : LocalisedSetting he R heMc 27), eMc ≤ e → 27 ≤ R → ∀ n ≤ S.k, 1 ≤ n →
+    ∀ (eM : ℕ) (heM : eM + n ≤ S.mT + S.k), eMc + 2 ≤ eM → 12 * S.L ^ eMc ≤ S.L ^ eM → ∀ Y₀ h W,
+    𝔖.IsHoleRefinement K.M₁ n (S.grid (eM + n) heM) Y₀ h W →
+    (∃ heM₁, 𝔖.IsSupport K.eM₁ heM₁ K.R₂) →
+    𝔖.HasChainLink K.M₁ n Y₀ hr hG ν ϑcol ϑf ϑ Cl
+
+/-- **`lem:chain-link`** (Core, a link of a chain), as a proposition: for the number `ϑ_col` of
+`lem:collar-flow` there are `ϑ_f > 0`, `ϑ_l > 0` and `C_l` with the conclusions of the lemma, which
+depend on the numbers `K`, `eMc` and `ν` only. -/
+def MinimiserConstants.ChainLink (eMc : ℕ) (ν : FlowNumbers) (ϑcol : ℝ) : Prop :=
+  ∃ ϑf ϑ Cl : ℝ, K.IsChainLinkConstants hr hG eMc ν ϑcol ϑf ϑ Cl
+
+end ChainLink
 
 end CoreLean.WilsonLoop
