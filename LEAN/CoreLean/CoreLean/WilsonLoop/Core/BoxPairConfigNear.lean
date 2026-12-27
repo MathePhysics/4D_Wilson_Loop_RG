@@ -21,6 +21,7 @@ bonds in `Λ_X` are near those of `U^r_0`, which are near `1`.
 
 ## Main statements
 
+* `CoreLean.GaugeGroup.IsMoveOn.complexStraightData`: the straight extension data of a move.
 * `CoreLean.WilsonLoop.CubeTestParams.isMoveOn_boxPairData`: the data of `U^r_0[𝐔]` are
   `e^{iB}` times those of `U^r_0`.
 * `CoreLean.WilsonLoop.CubeTestParams.layerRows_boxPairData_mem_rowPolydiscC`: the rows of the data
@@ -51,6 +52,38 @@ variable {N : ℕ} {G : GaugeGroup N} [CompactSpace G.carrier]
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 
+omit [CompactSpace G.carrier] in
+/-- **The straight extension data of a move** (Core, `lem:chain-transport`(iii)): if
+`W = e^{iB}V` on the bonds of `T^{(n)}` in a union `Z` of cells, with `B` in `𝔤^c` and `‖B‖ ≤ η`,
+then `M^j(Q^{s*}_n W)`, `j ≤ n`, is on the bonds in `Z` the same kind of move of `M^j(Q^{s*}_n V)`:
+at a bond of `T^{(j)}` its form is a value of `B` or `0`. -/
+theorem _root_.CoreLean.GaugeGroup.IsMoveOn.complexStraightData {S : Scales} {n : ℕ} {hn : n ≤ S.k}
+    {Z : Finset (Site S.size)} {V W : Config N (S.cellNum n)} {η : ℝ}
+    (hW : G.IsMoveOn (S.bondsWithin n hn Z) V η W) (hG : G.LieInput) (hη : 0 ≤ η)
+    (hZ : (S.cells n hn).IsUnion Z) {j : ℕ} (hj : j ≤ n) :
+    G.IsMoveOn (S.bondsWithin j (hj.trans hn) Z) (S.complexStraightData n hn V j) η
+      (S.complexStraightData n hn W j) := by
+  intro b hb
+  rw [Scales.complexStraightData_apply hn hj, Scales.complexStraightData_apply hn hj]
+  split_ifs with hc
+  · exact ⟨0, (G.lieCSubmodule hG).zero_mem, norm_zero.trans_le hη, by simp⟩
+  · exact hW (b.1, _) (Scales.mem_bondsWithin_of_cubeOf_ne hn hZ hj hb hc)
+
+omit [CompactSpace G.carrier] in
+/-- **Data which are a move on some of the bonds, and the base elsewhere** (Core,
+`def:chain-pair`(ii)). -/
+theorem _root_.CoreLean.GaugeGroup.IsMoveOn.piecewise {S : Scales}
+    {s : ∀ i, i ≤ S.k → Finset (Fin 4 × Site (S.cellNum i))} {V₀ V : ComplexData N S} {η : ℝ}
+    {i : ℕ} {hi : i ≤ S.k} {T : Finset (Fin 4 × Site (S.cellNum i))}
+    (h : G.IsMoveOn (T ∩ s i hi) (V₀ i) η (V i)) (hG : G.LieInput) (hη : 0 ≤ η) :
+    G.IsMoveOn T (V₀ i) η (ComplexData.piecewise s V V₀ i) := by
+  intro b hb
+  by_cases hbs : b ∈ s i hi
+  · rw [ComplexData.piecewise_apply_of_mem hi hbs]
+    exact h b (mem_inter.2 ⟨hb, hbs⟩)
+  · rw [ComplexData.piecewise_apply_of_notMem hi hbs]
+    exact ⟨0, (G.lieCSubmodule hG).zero_mem, norm_zero.trans_le hη, by simp⟩
+
 namespace CubeTestParams
 
 variable {C : CubeSystem} {P : CubeTestParams C G} {𝔱 : TransportRule G C.toScales} {n : ℕ}
@@ -70,16 +103,11 @@ theorem isMoveOn_boxPairData (hZ : (C.cells n hn).IsUnion Z)
       (ComplexData.piecewise (fun i hi ↦ C.bondsWithin i hi Z)
         (C.complexStraightData n hn (P.boxPairBackground 𝔱 n hn Z Λ s h z W))
           (cubeData C P.hr n hn (P.boxBackground 𝔱 n hn Z Λ s h z.outer)).toComplex j) := by
-  intro b hb
+  refine GaugeGroup.IsMoveOn.piecewise (hi := hj) (fun b hb ↦ ?_) P.hG hη₀
+  obtain ⟨hb, hbZ⟩ := mem_inter.1 hb
   have hjn : j ≤ n := le_of_mem_layerBonds_freeSeq hb
-  by_cases hbZ : b ∈ C.bondsWithin j hj Z
-  · rw [ComplexData.piecewise_apply_of_mem hj hbZ, toComplex_cubeData_apply P.hr C hn _ hjn,
-      Scales.complexStraightData_apply hn hjn, Scales.complexStraightData_apply hn hjn]
-    split_ifs with hc
-    · exact ⟨0, (G.lieCSubmodule P.hG).zero_mem, norm_zero.trans_le hη₀, by simp⟩
-    · exact hW (b.1, _) (Scales.mem_bondsWithin_of_cubeOf_ne hn hZ hjn hbZ hc)
-  · rw [ComplexData.piecewise_apply_of_notMem hj hbZ]
-    exact ⟨0, (G.lieCSubmodule P.hG).zero_mem, norm_zero.trans_le hη₀, by simp⟩
+  rw [toComplex_cubeData_apply P.hr C hn _ hjn]
+  exact hW.complexStraightData P.hG hη₀ hZ hjn b hbZ
 
 /-- **The rows of the data of `U^r_0[𝐔]`** (Core, the proof of `prop:box-pair`(ii), by
 `lem:chain-transport`(iii)): if the background `V^r_Λ[𝐔]` is `e^{iB_r}V^r_Λ` on the bonds in `Z`,

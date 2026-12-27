@@ -864,6 +864,14 @@ theorem coreAttachments : True := by
   have _ := @HasSupportMovedMinimiser.exists_isSmoothLayerMove_centre
   have _ := @DomainSeq.IsMovedConfig.exists_isSmoothLayerMove
   have _ := @DomainSeq.IsLayerMove.exists_relative
+  -- the averages of a pair against those of the gauge field of its base, by (E3), and the
+  -- configurations `U_{n,X}(M^n(𝐔))`, `c₃^full` and `U^r_0[𝐔]` against their centres
+  have _ := @IsLayerPairRep.exists_isMoveOn_averages
+  have _ := @IsLayerPairRep.isRegularData_averages
+  have _ := @IsLayerPairRep.plaqSmallOn_averages
+  have _ := @HasSupportMovedMinimiser.exists_isMovedConfig_freeConfig
+  have _ := @HasSupportMovedMinimiser.exists_isMovedConfig_fullConfig
+  have _ := @HasSupportMovedMinimiser.exists_isMovedConfig_boxConfig
   -- the configurations of the stages at zero coordinates are the minimiser of the last stage
   have _ := @HasSupportMovedMinimiser.exists_pairLabelConfig_zero_eq
   -- the data of the stages at the averages `e^{i𝔠}V` against those at `V`
