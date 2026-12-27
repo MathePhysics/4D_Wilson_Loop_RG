@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.ActionFluctuationChart
 public import CoreLean.WilsonLoop.Core.ActionFluctuationField
+public import CoreLean.WilsonLoop.Core.LayerBondRows
 public import CoreLean.WilsonLoop.Core.StepDataBridge
 public import CoreLean.WilsonLoop.Core.StepOldBackground
 
@@ -162,12 +163,6 @@ theorem action_spacingMove_of_eq (U : GField G S.size) {T : SeqDom} (hT : T = D.
   funext y
   simp only [Site.cast_symm_cast]
 
-omit [NeZero N] [CompactSpace G.carrier] [NeZero R] in
-/-- The truncation of a reblocked sequence is the reblocked truncation. -/
-theorem truncate_reblock (D : DomainSeq S e he R) (n : ℕ) {m : ℕ} (hm : m ≤ e) :
-    (D.reblock m hm).truncate n = (D.truncate n).reblock m hm :=
-  rfl
-
 omit [NeZero N] [CompactSpace G.carrier] in
 /-- **Upstream's old sequence of the reblocked sequence** (Core, `def:step-setting`): the old
 sequence `oldSeq (reblockOf D.toSeqDom m hm) n` of upstream is the sequence of the truncation of `D`
@@ -234,35 +229,18 @@ theorem IsStepSetting.movedData_stepLayerForm_apply
     rfl
   refine (RetainedUnit.movedData_apply _ n _ _ _).trans (Eq.trans ?_ hR.symm)
   congr 1
-  · clear hR
-    generalize (D.truncate n).reblock m hm = D'' at hq' ⊢
-    obtain ⟨j, y, μ⟩ := q'
-    change (if j = n then _ else 1) = expU (Complex.I • LieSpace.val
-      (Pi.single (M := fun i ↦ Fin 4 × Site (S.cellNum i) → LieSpace hG) n
-        (D.stepFineMove hG n hn Y) j (μ, D''.lbondSite ⟨(j, y, μ), hq'⟩)))
+  · obtain ⟨j, y, μ⟩ := q'
     by_cases hj : j = n
     · subst hj
-      simp only [↓reduceIte, Pi.single_eq_same, stepLayerForm_eq_cast_stepFineMove]
-      erw [Form1.cast_apply_eq]
-      rfl
-    · simp [hj]
+      simp only [LBond.scale, ↓reduceIte, lieRows_single_apply_mk,
+        stepLayerForm_eq_cast_stepFineMove]
+      exact congrArg (fun A ↦ expU (Complex.I • A)) (Form1.cast_apply_eq _ _ _ _)
+    · simp [LBond.scale, hj, lieRows_single_apply_of_ne _ _ _ (c := ⟨(j, y, μ), hq'⟩) hj]
   · exact congrFun hbase ⟨q', hq'⟩
 
 end WilsonLoop.DomainSeq
 
 /-! ### The minimiser -/
-
-/-- **The class of the critical configurations of `lem:nearby-critical` contains the base class**:
-for `C_pf ≥ 1`, `B₅, C_J ≥ 0` and `α ≥ 0`, `α ≤ (1 + C_J)(1 + 10B₅) C_pf α`, so a bound `c` on the
-latter bounds `α`. -/
-theorem WilsonLoop.le_of_nearbyRegularConst_lt {α Cpf B₅ CJ c : ℝ} (hα : 0 ≤ α) (hCpf : 1 ≤ Cpf)
-    (hB₅ : 0 ≤ B₅) (hCJ : 0 ≤ CJ) (h : (1 + CJ) * (1 + 10 * B₅) * (Cpf * α) < c) : α ≤ c := by
-  have h₁ : 1 ≤ (1 + CJ) * (1 + 10 * B₅) :=
-    one_le_mul_of_one_le_of_one_le (by linarith) (by linarith)
-  calc α ≤ Cpf * α := le_mul_of_one_le_left hα hCpf
-    _ ≤ (1 + CJ) * (1 + 10 * B₅) * (Cpf * α) :=
-      le_mul_of_one_le_left (mul_nonneg (zero_le_one.trans hCpf) hα) h₁
-    _ ≤ c := h.le
 
 namespace WilsonLoop.DomainSeq
 
@@ -300,9 +278,11 @@ has the action of the minimal configuration `U_n(e^{iB'}V^{(n)})` of the old seq
 minimal configurations of the old sequence itself, so the factor `L³` of upstream's
 `RetainedUnit.step_min_at`, which carries the regularity to the new sequence, does not enter.
 
-The constants of the chart are those of the Core: `a₅ > 0` (`NearbyClause` assumes
-`n_b(𝔟) ≤ a₅`, vacuous for `a₅ < 0`), `C_pf ≥ 1` and `B₅, C_J ≥ 0` (as in upstream's
-`step_min_at`). -/
+The signs of the constants of the chart are those of the Core: `a₅ > 0` (`NearbyClause` assumes
+`n_b(𝔟) ≤ a₅`, vacuous for `a₅ < 0`), `C_pf ≥ 1` (the proof of `lem:nearby-critical` uses
+`α₀ ≤ C_pf α₀ ≤ s`) and `B₅, C_J ≥ 0` (the norms bounded by `B₅s` and `C_J(1 + 10B₅)s` there);
+they are the fields `a₅_pos`, `one_le_Cpf`, `B₅_nonneg` and `CJ_nonneg` of
+`CriticalChartNumbers`. -/
 theorem eventually_action_expMul_eq_action_moveC [ConnectedSpace G.carrier] {r : ℝ}
     (hr : G.IsLogRadius r) {a₀v a₁v B₃ ε₁ : ℝ} {Mc : ℕ} {V : Data G S}
     (hset : D.IsStepSetting hr hG a₀v a₁v B₃ Mc n V ε₁) (hLMc : S.L ≤ Mc) (hε₁ : ε₁ ≤ a₁v)
@@ -386,7 +366,7 @@ theorem eventually_action_expMul_eq_action_moveC [ConnectedSpace G.carrier] {r :
   have hk : n ≤ (reblockOf D.toSeqDom m hm).k := show n ≤ D.toSeqDom.k by rw [toSeqDom_k]; omega
   have hBlog : ∀ μ x, ‖D.stepLayerForm hG hn Y μ x‖ < Real.log 2 :=
     fun μ x ↦ (hYb μ x).trans_lt hb₀log
-  have hc' := hcond _ (nearbyCriticalLayerNorm_nonneg _ _)
+  obtain ⟨hna₅, hn₁, hn₂, hn₃, hγ0, hγa, hγc⟩ := hcond _ (nearbyCriticalLayerNorm_nonneg _ _)
     (layerNorm_moved (reblockOf D.toSeqDom m hm) hk
       ((D.stepBackground hr hG (TransportRule.mean S hr hG) a₀v a₁v V).cast D.size_eq_N0)
       (D.stepLayerForm hG hn Y) hBlog hb₀.le hYb)
@@ -396,19 +376,18 @@ theorem eventually_action_expMul_eq_action_moveC [ConnectedSpace G.carrier] {r :
     (eq_of_heq (SequenceIndex.LBond.val_rec_heq hT c))
   obtain ⟨he, -, hconc⟩ := hV _
     (fun c ↦ (congrArg (· ∈ G.carrier) (hdata c)).mpr (Data.toLayer_mem _ _ _))
-    (constraintDefined_moved _ _ _ hBlog) hc'.1 hc'.2.1 hc'.2.2.1 hc'.2.2.2.1
+    (constraintDefined_moved _ _ _ hBlog) hna₅ hn₁ hn₂ hn₃
   obtain ⟨-, hlie, -, hu, -, hcrit, hfib, hreg⟩ := hconc
   -- the moved configuration of the chart is critical for the moved data of the old sequence
   have hRM' : 2 * S.L ≤ R * S.L ^ (e - m) * S.L ^ m := by
     rw [reblock_mul_pow S (e := e) hm R]; exact hRM
   have hcr := isCritical_spacingMove_of_eq (D := (D.truncate n).reblock m hm) (hr := hr) hRM' hG
-    hc'.2.2.2.2.1 hc'.2.2.2.2.2.2
-    (stepBackgroundField hr D Finset.univ hG (TransportRule.mean S hr hG) a₀v a₁v V) hT
+    hγ0 hγc (stepBackgroundField hr D Finset.univ hG (TransportRule.mean S hr hG) a₀v a₁v V) hT
     D.size_eq_N0 hdata hlie hu hfib hreg hcrit
   -- the two configurations have the action of the minimal configuration of the old sequence
   refine (h𝓗.action_orderBackground_eq hRM hold (TransportRule.mean S hr hG) hB).symm.trans ?_
   rw [action_orderBackground_eq_of_isCritical hRM hold le_rfl (h𝓗.isRegularData _ hB)
-    (hcr.mono hc'.2.2.2.2.2.1) _, action_spacingMove_of_eq _ hT D.size_eq_N0 hlie]
+    (hcr.mono hγa) _, action_spacingMove_of_eq _ hT D.size_eq_N0 hlie]
   -- the constraint field of the moved data is `𝔟` (`row_moved`)
   beta_reduce
   congr 4

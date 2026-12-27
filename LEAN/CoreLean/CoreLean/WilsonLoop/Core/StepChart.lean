@@ -39,6 +39,8 @@ the symmetry of `Δ^{(2)}`, the criticality of the base) and the conclusion of
 
 ## Main statements
 
+* `CoreLean.WilsonLoop.le_of_nearbyRegularConst_lt`: the constant `(1 + C_J)(1 + 10B₅) C_pf α` of
+  the critical configurations of `lem:nearby-critical` bounds `α`.
 * `CoreLean.WilsonLoop.CriticalChartNumbers.exists_isUniform`: the numbers exist, with the block
   exponent above any given bound, and depend on `L`, `G` and that bound only (Core,
   `thm:critical`, `lem:nearby-critical`).
@@ -129,6 +131,19 @@ structure CriticalChartNumbers where
   c₄_pos : 0 < c₄
   cb_pos : 0 < cb
   CJ_nonneg : 0 ≤ CJ
+
+/-- **The class of the critical configurations of `lem:nearby-critical` contains the base class**
+(Core, proof of `lem:nearby-critical`, "The plaquettes": `α₀ ≤ C_pf α₀ ≤ s`): for `C_pf ≥ 1`,
+`B₅, C_J ≥ 0` (`one_le_Cpf`, `B₅_nonneg`, `CJ_nonneg`) and `α ≥ 0`,
+`α ≤ (1 + C_J)(1 + 10B₅) C_pf α`, so a bound `c` on the latter bounds `α`. -/
+theorem le_of_nearbyRegularConst_lt {α Cpf B₅ CJ c : ℝ} (hα : 0 ≤ α) (hCpf : 1 ≤ Cpf)
+    (hB₅ : 0 ≤ B₅) (hCJ : 0 ≤ CJ) (h : (1 + CJ) * (1 + 10 * B₅) * (Cpf * α) < c) : α ≤ c := by
+  have h₁ : 1 ≤ (1 + CJ) * (1 + 10 * B₅) :=
+    one_le_mul_of_one_le_of_one_le (by linarith) (by linarith)
+  calc α ≤ Cpf * α := le_mul_of_one_le_left hα hCpf
+    _ ≤ (1 + CJ) * (1 + 10 * B₅) * (Cpf * α) :=
+      le_mul_of_one_le_left (mul_nonneg (zero_le_one.trans hCpf) hα) h₁
+    _ ≤ c := h.le
 
 namespace CriticalChartNumbers
 
