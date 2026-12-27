@@ -31,8 +31,9 @@ The Haar bonds of a term carry the same structure on the whole measure of the te
 
 * `CoreLean.WilsonLoop.DensityTerm.ComponentForm.HaarBlock`: Haar distributed data on a family of
   bonds among the fields of a component.
-* `HaarBlock.empty`, `HaarBlock.reindex`, `HaarBlock.subtype`: the block without bonds, along an
-  equivalence of the indices, and on a part of the bonds.
+* `HaarBlock.empty`, `HaarBlock.reindex`, `HaarBlock.subtype`, `HaarBlock.comap`: the block
+  without bonds, along an equivalence of the indices, on a part of the bonds, and along an injective
+  map of the indices.
 * `CoreLean.WilsonLoop.DensityTerm.ComponentForm.haarFactor`: the Haar bonds of a term as a product
   factor of its measure.
 
@@ -162,6 +163,22 @@ def subtype (B : f.HaarBlock X κ bond) (p : κ → Prop) [DecidablePred p] :
     f.HaarBlock X {k // p k} (fun k ↦ bond k) where
   factor := B.factor.subtype p
   data_eq x k := B.data_eq x k
+
+open Classical in
+/-- **A block along an injective map of the indices** `e : κ' → κ`: the coordinates outside the
+range of `e` join the rest of the fields of `X` (`subtype`), and the others are indexed by `κ'`
+(`reindex`).  The bonds are given as `bond'`, equal to `bond ∘ e`. -/
+def comap (B : f.HaarBlock X κ bond) {κ' : Type} [Fintype κ'] (e : κ' → κ)
+    (he : Function.Injective e) {bond' : κ' → C.toScales.Bond} (h : ∀ k, bond (e k) = bond' k) :
+    f.HaarBlock X κ' bond' where
+  factor := (B.factor.subtype fun k ↦ ∃ k', e k' = k).reindex
+    (Equiv.ofBijective (fun k ↦ (⟨e k, k, rfl⟩ : {k // ∃ k', e k' = k}))
+      ⟨fun _ _ hk ↦ he (congrArg Subtype.val hk),
+        fun k ↦ ⟨k.2.choose, Subtype.ext k.2.choose_spec⟩⟩).symm
+  data_eq x k := by
+    rw [← h, B.data_eq, Measure.PiFactor.reindex_equiv_apply_fst, Equiv.symm_symm,
+      Measure.PiFactor.subtype_equiv_apply_fst]
+    rfl
 
 end HaarBlock
 

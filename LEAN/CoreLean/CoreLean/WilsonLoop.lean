@@ -425,6 +425,8 @@ public import CoreLean.WilsonLoop.Core.ComponentField
 public import CoreLean.WilsonLoop.Core.ComponentForm
 public import CoreLean.WilsonLoop.Core.ComponentGaugeAction
 public import CoreLean.WilsonLoop.Core.ComponentHaarBlock
+public import CoreLean.WilsonLoop.Core.ComponentHaarBlocks
+public import CoreLean.WilsonLoop.Core.ComponentHaarBonds
 public import CoreLean.WilsonLoop.Core.ComponentIntegral
 public import CoreLean.WilsonLoop.Core.ComponentIntegralChangeOfVariables
 public import CoreLean.WilsonLoop.Core.ComponentLocality
@@ -3084,6 +3086,7 @@ public import CoreLean.WilsonLoop.Proof.RunData
 public import CoreLean.WilsonLoop.Proof.RunDataExist
 public import CoreLean.WilsonLoop.Proof.RunFamily
 public import CoreLean.WilsonLoop.Proof.RunGaugeAction
+public import CoreLean.WilsonLoop.Proof.RunHaarBlocks
 public import CoreLean.WilsonLoop.Proof.RunLabels
 public import CoreLean.WilsonLoop.Proof.RunMarks
 public import CoreLean.WilsonLoop.Proof.RunNumbers

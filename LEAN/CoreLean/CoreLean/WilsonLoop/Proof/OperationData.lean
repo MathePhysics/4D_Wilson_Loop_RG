@@ -1,10 +1,10 @@
 module
 
 public import CoreLean.WilsonLoop.Core.ComponentIntegralChangeOfVariables
-public import CoreLean.WilsonLoop.Core.RHaarBlock
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.ChangeOfVariablesJacobian
 public import CoreLean.WilsonLoop.Proof.HistoryRegularRun
 public import CoreLean.WilsonLoop.Proof.OperationNumbers
+public import CoreLean.WilsonLoop.Proof.RunHaarBlocks
 
 /-!
 # The integrals over the old fields along the run of a history — `thm:r-operation`(i), (v)
@@ -75,10 +75,12 @@ distribution that stage's change of variables gives, and not a variable of `τ_X
 stage `j = h` all the bonds of `𝖻(D_h)` have an end in `Ω_h`, since `X \ Ω_h ⊆ Z''_h ⊆ Z''_{h+1}`
 (`lem:reduced-regions`).
 
-`sorry`, a debt: the steps carry the Haar measure of `V^{out}_j` on the bonds which meet a component
-into its measure (`Density.stepOptHaarBlock`, with the product form read in the proof of
-`lem:step-term`), and the bonds of `𝖻(D_j)` with an end in `Ω_j` have no end in `Ω_{j+1}` and lie
-in `X`; what remains is the induction over the run and the geometry of the bonds of the stages. -/
+`sorry`, a debt: in the terms of `F T ϱ^h_n` every component has a block on its Haar distributed
+bonds (`Label.componentHaarBonds`; `RunData.hasComponentHaarBlocks_freshForm`,
+`RunData.hasComponentHaarBlocks_runForm`).  What remains is the geometry: a bond of `𝖻(D_j)` with an
+end in `Ω_j` has no end in `Ω_{j+1}` and meets `X`, and it meets no relic region of the scale `j`,
+since the relic regions in `X` have scales at most `h` (`Label.IsSmallOld.relic_scale_le_oldOrder`)
+and `𝖻(D_h)` keeps away from `Z_h ∩ X` (`Label.IsSmallOld.distGE_oldNbhd_reducedRegion_succ`). -/
 theorem exists_haarBlock_stageFineBonds_historyDensity (hR : S.IsRunData 𝔇)
     (hop : S.IsOperationNumbers 𝔇) (hx : S.tube.IsHistory S.K S.k x)
     (hreg : S.HasRegularHistories 𝔇) {n : ℕ} (hn : n + 1 ≤ S.k)
@@ -100,9 +102,8 @@ theorem exists_haarBlock_stageFineBonds_historyDensity (hR : S.IsRunData 𝔇)
       (fun k ↦ ⟨k.1, k.2⟩)) := by
   -- The steps put the Haar measure of `V^{out}_j` into the components which its bonds meet, and the
   -- operations of the run keep the blocks of the components which they do not treat.
-  have _ := @Density.stepOptHaarBlock
-  have _ := @CoreTerm.stepVarHaarBond_fst_lt
-  have _ := @Density.rCoreMeanHaarBlockOn
+  have _ := @RunData.hasComponentHaarBlocks_freshForm
+  have _ := @RunData.hasComponentHaarBlocks_runForm
   sorry
 
 /-- **The terms of `F_{n+1} T ϱ^h_n` have integrals over the old fields of their small and old
