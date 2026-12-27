@@ -23,6 +23,7 @@ public import CoreLean.WilsonLoop.Core.BoxGaugeCovariance
 public import CoreLean.WilsonLoop.Core.BoxGaugeAt
 public import CoreLean.WilsonLoop.Core.BoxGaugeCovariance
 public import CoreLean.WilsonLoop.Core.BoxGaugeCube
+public import CoreLean.WilsonLoop.Core.BoxGaugeRegular
 public import CoreLean.WilsonLoop.Core.BoxGeneralLandau
 public import CoreLean.WilsonLoop.Core.BoxPairCentreExists
 public import CoreLean.WilsonLoop.Core.BoxPairHolomorphic

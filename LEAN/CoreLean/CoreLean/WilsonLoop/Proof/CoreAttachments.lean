@@ -812,12 +812,8 @@ theorem coreAttachments : True := by
   -- lem:local-reference(i) and the gauge of the box (prop:first-configuration,
   -- prop:second-configuration)
   have _ := @Label.RChoice.exists_isFirstCentre_isSecondCentre
-  -- the cube of an index around a box, and the gauge of a cube of the covering space on the torus
-  -- (the proof of lem:box-gauge)
-  have _ := @DomainSeq.exists_index_siteNbhd
-  have _ := @RetainedGauge.CoverGridBox.exists_cube_of_corner
-  have _ := @Scales.exists_mem_siteNbhd_of_mem_coverBox
-  have _ := @IsCoverGauge.isBoxFrame
+  -- the gauge of a minimal configuration on a box, and of every regular one (lem:box-gauge)
+  have _ := @exists_boxGauge_of_isMinimal
   -- they hold at the fields of the new term, which satisfy the tests which are asked of the field
   -- after the operation, and the new background has the bound (E1) of its plaquettes there
   -- (prop:history-regular(ii))
