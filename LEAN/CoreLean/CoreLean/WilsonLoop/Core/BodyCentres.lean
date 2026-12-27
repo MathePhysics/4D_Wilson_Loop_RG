@@ -215,6 +215,25 @@ theorem plaqSmallOn_newField (H : ρ.ChainHyp 𝔟 hL hρ K' Kd K ε₁ α₀ α
   rw [newData_self_of_mem (Scales.mem_bondsMeeting.2
     (Or.inl (unionSites_subset_treatedRegion hX hb')))]
 
+omit [NeZero N] in
+/-- The bonds in a treated component are layer bonds of the new sequence, of the last order. -/
+theorem _root_.CoreLean.WilsonLoop.Label.AreSmallOld.mem_layerBonds_chainNewSeq
+    {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} (h𝒳 : ℓ.AreSmallOld P 𝒳) (hL : 28 ≤ C.L)
+    {X : Finset (C.pi n ℓ.ord_le).Idx} (hX : X ∈ 𝒳) {b : Fin 4 × Site (C.cellNum n)}
+    (hb : b ∈ C.bondsWithin n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)) :
+    b ∈ (h𝒳.chainNewSeq hL).layerBonds n ℓ.ord_le :=
+  (DomainSeq.mem_layerBonds _).2 ⟨.inl (h𝒳.unionSites_subset_chainNewSeq_Ω hL hX
+    (Scales.mem_bondsWithin.1 hb).1), by simp [AreSmallOld.chainNewSeq_Ω_succ]⟩
+
+omit [NeZero N] [CompactSpace G.carrier] in
+/-- The new data are `V_n` on the bonds in a treated component. -/
+theorem newData_self_of_mem_bondsWithin {ρ : ℓ.RChoice} {X : Finset (C.pi n ℓ.ord_le).Idx}
+    (hX : X ∈ ρ.treated) {b : Fin 4 × Site (C.cellNum n)}
+    (hb : b ∈ C.bondsWithin n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)) (V : Data G C.toScales)
+    (Vn : GField G (C.cellNum n)) : ρ.newData V Vn n b.1 b.2 = Vn b.1 b.2 :=
+  newData_self_of_mem (Scales.mem_bondsMeeting.2
+    (.inl (unionSites_subset_treatedRegion hX (Scales.mem_bondsWithin.1 hb).1)))
+
 /-- **`M^n(U_n) = V_n` in a treated component** (Core, the proof of `lem:wilson-part`): there is
 `c > 0`, depending on `G`, `r` and `L`, such that for `B₃ε₁ ≤ c` the averages of the order `n` of a
 continuation `U` of `U_n` on the bonds in a treated component are `V_n`. -/
@@ -234,12 +253,9 @@ theorem exists_complexAverages_eq_newField {r : ℝ} (hr : G.IsLogRadius r) (L :
   obtain ⟨c, hc, havg⟩ := exists_complexAverages_eq_newData hr L
   refine ⟨c, hc, fun {C} hCL {n ℓ P 𝔟} h𝔟 {hL ρ hρ K' Kd K ε₁ α₀ α₁ V W₀ VΛ Vn} H hK hεc {U}
     hU {X} hX b hb ↦ ?_⟩
-  have hbX := Scales.mem_bondsWithin.1 hb
-  have hbZ := unionSites_subset_treatedRegion (ℓ := ℓ) hX hbX.1
-  rw [havg hCL h𝔟 H hK hεc hU n ℓ.ord_le b ((DomainSeq.mem_layerBonds _).2 ⟨.inl
-    (hρ.unionSites_subset_chainNewSeq_Ω hL hX hbX.1), by simp [AreSmallOld.chainNewSeq_Ω_succ]⟩)
+  rw [havg hCL h𝔟 H hK hεc hU n ℓ.ord_le b (hρ.mem_layerBonds_chainNewSeq hL hX hb)
     (Scales.bondsWithin_mono ((unionSites_subset_treatedRegion hX).trans subset_union_right) hb),
-    newData_self_of_mem (Scales.mem_bondsMeeting.2 (.inl hbZ))]
+    newData_self_of_mem_bondsWithin hX hb]
 
 /-- **The averages of the new background on the layers of the localised new sequence are the
 holomorphic averages** (Core, `def:chain-pair`(ii), `lem:average-domain`(ii)): there is `c > 0`,

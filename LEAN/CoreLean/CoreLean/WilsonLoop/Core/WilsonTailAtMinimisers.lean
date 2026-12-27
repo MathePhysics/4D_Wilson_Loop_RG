@@ -131,9 +131,11 @@ and `c₀` are minimal for data regular with `2a_⋆`, so by `thm:minimiser`, wh
 of `𝔟`, their plaquettes satisfy the bound with `t = 2L²B₃a_⋆`.  What remains are the values of the
 configurations on their supports.
 
-The Core has `t = 2B₃a_⋆`, and the factor `L²` is ours: a plaquette is measured in the layer of its
-base point, and near the complement of `X`, where the domains of the label localised to `X` shrink,
-it can have a corner in the layer below. -/
+The Core has `t = 2B₃a_⋆`, which seems to be a gap there: its derivation gives the factor `L²`.  By
+`def:regular-fields`(i) and `def:bonds`(v), `thm:minimiser`(i) bounds a plaquette in the layer `j`
+only when all its corners lie in `Ω_j`, while the proof of `lem:wilson-tail` charges a plaquette to
+the layer of its base point.  Near the complement of `X`, where the domains of the label localised
+to `X` shrink, a corner can lie in the layer below.  This changes constants only. -/
 theorem AreSmallOld.WilsonTailRegular.isWilsonTailAt [NeZero N] {K : MinimiserConstants G 𝔟.r C.L}
     {aStar : ℝ} {c₁ c₃ c₀ U₀ Uₙ : GField G C.size} {body full box free : Config N C.size}
     (h : h𝒳.WilsonTailRegular hL 𝔟 X (2 * aStar) F V₁ V₀ V) (h𝔟 : 𝔟.IsOfMinimiser K)

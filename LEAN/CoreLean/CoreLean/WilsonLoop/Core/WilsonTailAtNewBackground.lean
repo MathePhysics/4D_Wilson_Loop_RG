@@ -98,14 +98,10 @@ theorem ChainHyp.averages_eq_newField {𝔟 : BoundaryParams C G}
     (hX : X ∈ ρ.treated) {b : Fin 4 × Site (C.cellNum n)}
     (hb : b ∈ C.bondsWithin n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)) :
     Data.averages 𝔟.hr U n b.1 b.2 = Vn b.1 b.2 := by
-  have hbX := Scales.mem_bondsWithin.1 hb
-  have hin : b ∈ (hρ.chainNewSeq hL).layerBonds n ℓ.ord_le :=
-    (DomainSeq.mem_layerBonds _).2 ⟨.inl (hρ.unionSites_subset_chainNewSeq_Ω hL hX hbX.1),
-      by simp [AreSmallOld.chainNewSeq_Ω_succ]⟩
-  rw [Data.averages_apply_of_le _ _ ℓ.ord_le, H.averages_eq_newData hK hU ℓ.ord_le hin
+  rw [Data.averages_apply_of_le _ _ ℓ.ord_le, H.averages_eq_newData hK hU ℓ.ord_le
+    (hρ.mem_layerBonds_chainNewSeq hL hX hb)
     (Scales.bondsWithin_mono ((unionSites_subset_treatedRegion hX).trans subset_union_right) hb),
-    newData_self_of_mem (Scales.mem_bondsMeeting.2
-      (.inl (unionSites_subset_treatedRegion hX hbX.1)))]
+    newData_self_of_mem_bondsWithin hX hb]
 
 /-- **The hypotheses of `lem:wilson-tail` at the new background** (Core,
 `lem:component-hypotheses`(ii), at the real pair `(0, U_n)`): there is `c > 0`, depending on `G`,
