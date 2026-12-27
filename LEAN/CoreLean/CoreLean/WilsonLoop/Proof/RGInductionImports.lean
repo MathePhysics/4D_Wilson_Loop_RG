@@ -88,6 +88,9 @@ public import CoreLean.WilsonLoop.Core.OldRegionField
 public import CoreLean.WilsonLoop.Core.OneLoopWindow
 public import CoreLean.WilsonLoop.Core.OperationGluing
 public import CoreLean.WilsonLoop.Core.OperationIndex
+public import CoreLean.WilsonLoop.Core.OperationTests
+public import CoreLean.WilsonLoop.Core.OperationTestsBox
+public import CoreLean.WilsonLoop.Core.OperationTestsSmall
 public import CoreLean.WilsonLoop.Core.OuterExpansion
 public import CoreLean.WilsonLoop.Core.PairData
 public import CoreLean.WilsonLoop.Core.PieceClusters
