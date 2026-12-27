@@ -801,10 +801,10 @@ theorem coreAttachments : True := by
   -- field of the base, if the data of `c₁` outside the component are near those of a regular
   -- configuration (lem:component-hypotheses(ii))
   have _ := @HasSupportMovedMinimiser.exists_hasWilsonTailAt
-  -- the data of `c₁` are near regular data at a real pair: the averages of a gauged move, and those
-  -- of the field which a minimiser about a regular centre is (lem:component-hypotheses(ii))
-  have _ := @DomainSeq.exists_complexAverage_gaugedMove_real
-  have _ := @DomainSeq.IsRegularCentre.exists_regular_of_centredMinimiser_eq
+  -- the data of `c₁` are near regular data at a real pair where the second configuration is a gauge
+  -- field with small plaquettes (lem:component-hypotheses(ii))
+  have _ := @Label.AreSmallOld.exists_isBodyDataNear
+  have _ := @IsBaseRep.hs_plaq_expMul_sub_one_le
   -- they hold at the fields of the new term, which satisfy the tests which are asked of the field
   -- after the operation, and the new background has the bound (E1) of its plaquettes there
   -- (prop:history-regular(ii))
