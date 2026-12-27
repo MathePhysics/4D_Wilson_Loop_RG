@@ -768,14 +768,16 @@ theorem coreAttachments : True := by
   have _ := @responseRemainder_two_cut
   have _ := @RsD_Gp_cut
   -- lem:wilson-tail at a real pair, for prop:lumped-real.
-  have _ := @MinimiserConstants.exists_norm_wilsonPart_sub_local_le_of_cascadeFactorBounds
+  have _ := @MinimiserConstants.exists_norm_wilsonPart_sub_labelConfig_le
   -- its hypotheses hold at the new background of the terms of the runs, for small couplings
   -- (lem:component-hypotheses(ii)), with the value of the Wilson part (lem:wilson-part), and all
   -- the constants can be chosen together (sec:constants)
   have _ := @ZeroCouplingSetting.eventually_exists_hasWilsonTailRuns
-  -- the fields of the new term satisfy the tests which it asks of the field after the operation,
-  -- and the new background has the bound (E1) of its plaquettes there (prop:history-regular(ii))
-  have _ := @DensityTerm.ComponentForm.ROperationData.isTestedOperationField_smul
+  -- they hold at the fields of the new term, which satisfy the tests which are asked of the field
+  -- after the operation, and the new background has the bound (E1) of its plaquettes there
+  -- (prop:history-regular(ii))
+  have _ :=
+    @ParameterConstants.TubeSetting.HasWilsonPartTerms.exists_hasWilsonTailsAt_smul
   have _ := @DensityTerm.ComponentForm.ROperationData.layerPlaquettesLE_of_chainNewMember
   -- the regularity of the data of the label at the real pairs, by lem:label-data-real(i)
   have _ := @HasSupportMovedMinimiser.exists_isRegularData_labelSeqOn

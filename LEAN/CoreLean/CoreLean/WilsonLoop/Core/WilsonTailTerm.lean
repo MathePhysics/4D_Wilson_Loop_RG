@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.ChainBoxAtTermSmall
 public import CoreLean.WilsonLoop.Core.OperationFieldAtTerm
+public import CoreLean.WilsonLoop.Core.WilsonTailAtPair
 public import CoreLean.WilsonLoop.Core.WilsonTailAtNewBackground
 
 /-!
@@ -19,13 +20,17 @@ satisfy them.
 * `Label.RChoice.IsTestedOperationField`: a field after the operation at which the tests of the
   operation and those of the components of the first class pass.
 * `Label.RChoice.IsWilsonTailTerm`: the hypotheses of `lem:wilson-tail` hold at the new background,
-  at the fields of a term.
+  at the fields of a term, for given centres.
+* `Label.RChoice.HasWilsonTailsAt`: in every treated component there is a centre at which the
+  configurations have their values and the hypotheses hold, at a field `V_n` after the operation.
 
 ## Main statements
 
 * `CoreTerm.labelTest_newData_ne_zero`: `χ_n(Ω'_n) ≠ 0` at the new data.
 * `DensityTerm.ComponentForm.ROperationData.isTestedOperationField_smul`: the field `u • V_n` of the
   new term is a tested field after the operation, where the factors of its integrand do not vanish.
+* `Label.RChoice.IsWilsonPartTerm.hasWilsonTailsAt`: `lem:wilson-part` gives the centres, so the
+  hypotheses of `lem:wilson-tail` hold at them.
 
 ## References
 
@@ -160,6 +165,63 @@ def IsWilsonTailTerm (c : DensityConstants C G) {ρ : ℓ.RChoice}
     (ℓ.boxBackgroundAt (c.op n) X 𝔫 (R X) s Vn)
     (hρ.bodyConfig hL 𝔫 R s X 𝒵 U.toConfig f H₁ H₂ H₃) (hρ.fullConfig hL 𝔫 X 𝒵 U.toConfig)
     (𝒵.boxConfig 𝔫 R s X U.toConfig) (𝒵.freeConfig 𝔫 X U.toConfig)
+
+/-- **`lem:wilson-part` and the hypotheses of `lem:wilson-tail` at the new background, in one
+statement** (Core, `lem:component-hypotheses`(ii)), for the data `V` of the label, the block field
+`Vt`, centres `z` of the boxes, a transformation `v` into the gauge of the boxes, reference data
+`W₀`, and a field `V_n` after the operation.
+
+Let `X` be a treated component and `U` a continuation of the new background `U_n`.  Then there is a
+centre `𝒵` of the body, formed at `U_n` (`IsNewBackgroundBodyCentre`), such that at the fields `f`
+of the term in `X` and the forms of `prop:chain-real` (`IsNewBackgroundArguments`)
+
+* the configurations of `def:wilson-part` have their values, and with them the Wilson part for all
+  cutoffs (`HasNewBackgroundConfigs`, `HasNewBackgroundConfigs.wilsonPart_eq`);
+* the hypotheses of `lem:wilson-tail` hold at the gauge field `U`, with `b = 0` and
+  `t = 2L²B₃a_⋆` (`AreSmallOld.HasWilsonTailAt`). -/
+def HasWilsonTailsAt {P : ROperationParams} {ρ : ℓ.RChoice}
+    (hρ : ρ.TreatsSmallOld P.toOperationParams) (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G)
+    (R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)) (s : ℝ)
+    (z : Finset (C.pi n ℓ.ord_le).Idx → BoxPairCentre C n G) (Vt : GField G (C.cellNum n))
+    (V : Data G C.toScales) (Kd : BackgroundFieldNumbers) (Kc : CriticalExpansionNumbers)
+    (B₃ ε₁ α₁ ε ε' : ℝ) (v : Site C.size → G.carrier) (W₀ : Data G C.toScales)
+    (Vn : GField G (C.cellNum n)) : Prop :=
+  ∀ {X : Finset (C.pi n ℓ.ord_le).Idx} (hX : X ∈ ρ.treated),
+  ∀ {U : GField G C.size}, restrict (ℓ.chainNewSupport ρ.treated) U =
+    ρ.chainNewMember 𝔫.toBoundaryParams hL hρ
+      (ℓ.chainOldData P.toOperationParams ρ.treated 𝔫.cubeTest.hr V) Vn →
+  ∃ 𝒵 : ℓ.BodyCentre P.toOperationParams G 𝔫.cubeTest.hG,
+    IsNewBackgroundBodyCentre hρ hL 𝔫 R s z Kd ε ε'
+      ((ℓ.chainOldData P.toOperationParams ρ.treated 𝔫.cubeTest.hr V).gauge v) W₀ (V.gauge v)
+      (ρ.boxesBackground 𝔫 R s P Vt) Vn U X 𝒵 ∧
+    ∀ {f : Finset (C.pi n ℓ.ord_le).Idx → ComponentFields C n P.toOperationParams G}
+      {A : ℓ.ChainArguments N},
+      (hρ X hX).FieldsAgree hL (f X)
+        ((hρ X hX).newBackgroundFields hL 𝔫 (R X) s (z X) (V.gauge v) U) →
+      ρ.IsNewBackgroundArguments 𝔫.toBoundaryParams hL hρ Kd Kc ε₁ α₁
+        ((ℓ.chainOldData P.toOperationParams ρ.treated 𝔫.cubeTest.hr V).gauge v) W₀ (V.gauge v)
+        (ρ.boxesBackground 𝔫 R s P Vt) Vn U A →
+      HasNewBackgroundConfigs hρ hL 𝔫 R s V v Vn U X 𝒵 f A.form₁ A.form₂ A.form₃ ∧
+      hρ.HasWilsonTailAt hL 𝔫 R s X 𝒵 U f A.form₁ A.form₂ A.form₃ 0
+        (2 * (C.L : ℝ) ^ 2 * B₃ * P.aStar)
+
+/-- **`lem:wilson-part` gives the centres at which the hypotheses of `lem:wilson-tail` hold** (Core,
+`lem:component-hypotheses`(ii)), at a field after the operation at which its tests pass. -/
+theorem IsWilsonPartTerm.hasWilsonTailsAt {c : DensityConstants C G} {ρ : ℓ.RChoice}
+    {hρ : ρ.TreatsSmallOld (c.op n).toOperationParams} {hL : 28 ≤ C.L} {𝔫 : StageNumbers C G}
+    {R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)} {s : ℝ}
+    {z : Finset (C.pi n ℓ.ord_le).Idx → BoxPairCentre C n G} {Vt : GField G (C.cellNum n)}
+    {V : Data G C.toScales} {φ : ℕ → Site C.size → ℝ} {Kd : BackgroundFieldNumbers}
+    {Kc : CriticalExpansionNumbers} {B₃ ε₁ α₁ ε ε' : ℝ} {v : Site C.size → G.carrier}
+    {W₀ : Data G C.toScales} (H : IsWilsonPartTerm hρ hL 𝔫 R s z Vt V φ Kd Kc ε₁ α₁ ε ε' v W₀)
+    (H' : IsWilsonTailTerm c hρ hL 𝔫 R s z Vt V Kd B₃ v W₀) {Vn : GField G (C.cellNum n)}
+    (hVn : ρ.IsTestedOperationField c 𝔫 R s V Vn) :
+    HasWilsonTailsAt hρ hL 𝔫 R s z Vt V Kd Kc B₃ ε₁ α₁ ε ε' v W₀ Vn := by
+  intro X hX U hU
+  obtain ⟨𝒵, h𝒵, h⟩ := H hVn.toIsOperationField hX hU
+  refine ⟨𝒵, h𝒵, fun hf hA ↦ ?_⟩
+  obtain ⟨hcfg, -⟩ := h hf hA
+  exact ⟨hcfg, _, _, _, _, _, _, _, _, H' hVn hX hU h𝒵 hcfg, hcfg.label_eq⟩
 
 end Label.RChoice
 

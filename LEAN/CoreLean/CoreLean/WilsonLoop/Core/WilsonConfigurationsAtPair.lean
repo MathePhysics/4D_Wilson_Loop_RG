@@ -153,6 +153,18 @@ theorem labelConfig_eq_pairMinimiser {H₁ H₂ H₃ : Form1 N C.size} :
       ((h𝒳.pairArguments hL 𝔫 R s 𝒵 U f H₁ H₂ H₃).labelData X) := by
   simp only [labelConfig, IsSmallOld.pairLabelConfig, pairArguments, dite_eq_left hX]
 
+variable {h𝒳 hL 𝔫 R s 𝒵 U f} in
+/-- **The configuration `c^{(0)}_X[𝐔]` reads the pair in `X` and the fields of the term in `X`**
+(Core, `def:label-data`). -/
+theorem labelConfig_congr {U' : Config N C.size}
+    {f' : Finset (C.pi n ℓ.ord_le).Idx → ComponentFields C n P.toOperationParams G}
+    (hU : EqOnBondsIn ((C.pi n ℓ.ord_le).unionSites X) U U')
+    (hf : (h𝒳 X hX).FieldsAgree hL (f X) (f' X)) :
+    h𝒳.labelConfig hL 𝔫 R s hX 𝒵 U f = h𝒳.labelConfig hL 𝔫 R s hX 𝒵 U' f' := by
+  rw [h𝒳.labelConfig_eq_pairMinimiser (H₁ := 0) (H₂ := 0) (H₃ := 0),
+    h𝒳.labelConfig_eq_pairMinimiser (H₁ := 0) (H₂ := 0) (H₃ := 0),
+    h𝒳.labelData_pairArguments_congr hX hU hf]
+
 /-- **The centres of the box and of the data of the label in `X`, at a field `V`** (Core,
 `lem:label-data-complex`, `lem:wilson-configurations`): `V` stands for the averages `M^n(U)` of the
 gauge field of the base.  The centre of the box is that of `V` and `ε` (`Label.boxPairCentreAt`),

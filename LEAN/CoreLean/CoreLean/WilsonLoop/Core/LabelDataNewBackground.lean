@@ -48,6 +48,8 @@ the box.
   lemma.
 * `CoreLean.WilsonLoop.MinimiserConstants.IsStageFieldConstant.recoversStages`: the lemma for the
   data of a centre of the recursion.
+* `CoreLean.WilsonLoop.MinimiserConstants.IsLabelPairConstant.pairLabelConfig_newBackground`: the
+  configurations `c^{(m)}_X[U_n]` at the pair are those with values in `G`.
 * `CoreLean.WilsonLoop.MinimiserConstants.IsLabelPairConstant.pairLabelData_newBackground`: its last
   statement for `𝖵^{(0)}_X[U_n]`.
 
@@ -450,13 +452,57 @@ theorem IsStageFieldConstant.recoversStages (hc : K.IsStageFieldConstant hr hG c
       exact hO.δ'_le hjn) hVn H
   rwa [Data.toComplex_injective (hZ.data_eq.trans hW.symm)]
 
+/-- **At the centre of the new background the recursion of `def:label-data` for complex data is the
+one with values in `G`** (Core, `lem:label-data-background`), at every stage: the data are regular
+with the constant `2a_⋆` at the stages, as `φ_m ≠ 0`, and the coordinates are at most `4 δ'_j`, as
+`χ'_j ≠ 0`. -/
+theorem IsLabelPairConstant.pairLabelData_eq_of_recoversStages (hp : K.IsLabelPairConstant hr hG c)
+    (hS : 𝔫.MinimiserSetting K hr hG eMc) (hκ : 0 < 𝔫.κs) (hκ' : 𝔫.κs ≤ 1 / 4)
+    (hP : 2 * P.aStar ≤ c) (hδ : ∀ j, P.oldOrder n ≤ j → j < n → P.δ' j ≤ c)
+    (hΘ : hX.operationGaugeProduct hL 𝔫 R s V A ≠ 0)
+    {Z : ℓ.RealCentre P.toOperationParams X 𝔫.cubeTest.hG}
+    (hZ : hX.IsLabelDataCentre hL 𝔫 V F Vn V₀ Z) (hstage : hX.RecoversStages hL 𝔫 V Z.data)
+    (m : ℕ) : hX.pairLabelData hL 𝔫 Z Z.data.toComplex Z.coord.toForms m =
+      (hX.realLabelData hL 𝔫 Z.data Z.coord m).toComplex := by
+  have hδ' (m : ℕ) (hm : P.oldOrder n + m < n) : P.δ' (P.oldOrder n + m) ≤ c :=
+    hδ _ (Nat.le_add_right _ _) hm
+  refine hp.pairLabelData_eq 𝔫 hS hX hL hZ.isBackgroundCentre (fun m hm ↦ ?_) (fun m hm ↦ ?_) m
+  · have H' := hS.minimiserHyp_stageLocalSeq hX hL (m + 1)
+    rw [hZ.coord_eq, (hstage.data_eqOnLayers (m + 1) hm).isRegularData_iff H'.two_mul_L_le
+      H'.hasCollar]
+    exact (isRegularData_stageData_succ_of_stageFactor_ne_zero
+      (stageFactor_ne_zero_of_operationProduct_ne_zero hΘ hm)).mono hP
+  · rw [hZ.coord_eq]
+    refine (norm_lieForm_labelCoordinates_le hκ hκ' V hm ?_
+      (stageDeviationTest_ne_zero_of_operationGaugeProduct_ne_zero hΘ hm)).trans
+        (mul_le_mul_of_nonneg_left (hδ' m hm) (by norm_num))
+    obtain rfl := hS.L_eq
+    obtain rfl := hS.r_eq
+    exact (hδ' m hm).trans hp.le_radius
+
+/-- **The configurations `c^{(m)}_X[U_n]` of the label at the pair of the new background** (Core,
+`def:label-data`(ii), `lem:label-data-background`) are the fields of the centre, which continue the
+configurations with values in `G` (`IsBackgroundCentre.restrict_field`). -/
+theorem IsLabelPairConstant.pairLabelConfig_newBackground (hp : K.IsLabelPairConstant hr hG c)
+    (hc : K.IsStageFieldConstant hr hG c) (hO : K.IsStageSetting hr hG eMc c 𝔫 P n)
+    (hVn : ∀ b ∈ C.outerBonds n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
+      (ℓ.treatedBox P.toOperationParams X),
+        Vn b.1 b.2 = ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr V P.depth n b.1 b.2)
+    (H : hX.LabelDataHyp hL 𝔫 R s V F A V₀)
+    {Z : ℓ.RealCentre P.toOperationParams X 𝔫.cubeTest.hG}
+    (hZ : hX.IsLabelDataCentre hL 𝔫 V F Vn V₀ Z) {m : ℕ} (hm : P.oldOrder n + m ≤ n) :
+    hX.pairLabelConfig hL 𝔫 Z Z.data.toComplex Z.coord.toForms m = (Z.field m).toConfig := by
+  rw [pairLabelConfig, hp.pairLabelData_eq_of_recoversStages hX hL hO.minimiserSetting hO.κs_pos
+    hO.κs_le hO.two_mul_aStar_le (fun j hj hjn ↦ by
+      obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le hj
+      exact hO.δ'_le hjn) H.operationGaugeProduct_ne_zero hZ (hc.recoversStages hX hL hO hVn H hZ)]
+  exact hZ.isBackgroundCentre.pairMinimiser_toComplex hm
+
 /-- **The data of the label at the pair of the new background** (Core, `lem:label-data-background`,
 the last statement), for the data `𝖵^{(0)}_X[U_n]` of `def:label-data` at the pair, which is real
 and its own centre (`IsLabelDataCentre`), under the hypotheses of
-`IsStageFieldConstant.exists_labelData_newBackground`.
-
-The data are regular with the constant `2a_⋆` at the stages, as `φ_m ≠ 0`, and the coordinates are
-at most `4 δ'_j`, as `χ'_j ≠ 0`.  So the recursion is the one with values in `G`. -/
+`IsStageFieldConstant.exists_labelData_newBackground`: the recursion is the one with values in `G`
+(`pairLabelData_eq_of_recoversStages`). -/
 theorem IsLabelPairConstant.pairLabelData_newBackground (hp : K.IsLabelPairConstant hr hG c)
     (hc : K.IsStageFieldConstant hr hG c) (hS : 𝔫.MinimiserSetting K hr hG eMc)
     (h𝔱 : 𝔫.UsesMeanTransports) (hκ : 0 < 𝔫.κs) (hκ' : 𝔫.κs ≤ 1 / 4) (hP : 2 * P.aStar ≤ c)
@@ -475,25 +521,8 @@ theorem IsLabelPairConstant.pairLabelData_newBackground (hp : K.IsLabelPairConst
   obtain ⟨W', hW', hstage⟩ :=
     hc.exists_labelData_newBackground hX hL hS h𝔱 hκ hκ' hP hδ hVn H
   obtain rfl : Z.data = W' := Data.toComplex_injective (hZ.data_eq.trans hW'.symm)
-  have hΘ := H.operationGaugeProduct_ne_zero
-  have hδ' (m : ℕ) (hm : P.oldOrder n + m < n) : P.δ' (P.oldOrder n + m) ≤ c :=
-    hδ _ (Nat.le_add_right _ _) hm
-  have key := hp.pairLabelData_eq 𝔫 hS hX hL hZ.isBackgroundCentre (fun m hm ↦ ?_)
-    (fun m hm ↦ ?_) 0
-  · rw [key, Data.toComplex_apply, hZ.coord_eq, hstage.data_zero_eq i hi b hb hbX]
-  · -- the data of the stages are regular with the constant `2 a_⋆`
-    have H' := hS.minimiserHyp_stageLocalSeq hX hL (m + 1)
-    rw [hZ.coord_eq, (hstage.data_eqOnLayers (m + 1) hm).isRegularData_iff H'.two_mul_L_le
-      H'.hasCollar]
-    exact (isRegularData_stageData_succ_of_stageFactor_ne_zero
-      (stageFactor_ne_zero_of_operationProduct_ne_zero hΘ hm)).mono hP
-  · rw [hZ.coord_eq]
-    refine (norm_lieForm_labelCoordinates_le hκ hκ' V hm ?_
-      (stageDeviationTest_ne_zero_of_operationGaugeProduct_ne_zero hΘ hm)).trans
-        (mul_le_mul_of_nonneg_left (hδ' m hm) (by norm_num))
-    obtain rfl := hS.L_eq
-    obtain rfl := hS.r_eq
-    exact (hδ' m hm).trans hp.le_radius
+  rw [hp.pairLabelData_eq_of_recoversStages hX hL hS hκ hκ' hP hδ H.operationGaugeProduct_ne_zero hZ
+    hstage 0, Data.toComplex_apply, hZ.coord_eq, hstage.data_zero_eq i hi b hb hbX]
 
 end MinimiserConstants
 

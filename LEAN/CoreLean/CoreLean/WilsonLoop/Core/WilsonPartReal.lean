@@ -7,6 +7,7 @@ public import CoreLean.WilsonLoop.Core.ChainRealTerm
 public import CoreLean.WilsonLoop.Core.EnlargeSitesDistance
 public import CoreLean.WilsonLoop.Core.StepWordExpansion
 public import CoreLean.WilsonLoop.Core.WeightedActionCongr
+public import CoreLean.WilsonLoop.Core.WilsonConfigurationsAtPair
 
 /-!
 # The Wilson part at the new background
@@ -275,6 +276,34 @@ theorem bodyConfig_eq
       IsSmallOld.starForms_newBackgroundFields]
     rfl
 
+/-- **The configuration `c^{(0)}_X[U_n]` of the label at the new background** (Core,
+`def:label-data`(ii), `lem:label-data-background`), at fields of the term which are those of
+`prop:chain-real`: on the bonds in `X` it is the configuration of the recursion with values in `G`,
+at the data and the coordinates of the centre.  `hpair` is the statement of
+`IsLabelPairConstant.pairLabelConfig_newBackground` at the first stage. -/
+theorem labelConfig_eq
+    (H : IsNewBackgroundBodyCentre hρ hL 𝔫 R s z Kd ε ε' Va W₀ V₀ VΛ Vn U X 𝒵) (hX : X ∈ ρ.treated)
+    (hpair : (hρ X hX).pairLabelConfig hL 𝔫 (𝒵.label X) (𝒵.label X).data.toComplex
+      (𝒵.label X).coord.toForms 0 = ((𝒵.label X).field 0).toConfig)
+    {f : Finset (C.pi n ℓ.ord_le).Idx → ComponentFields C n P.toOperationParams G}
+    (hf : (hρ X hX).FieldsAgree hL (f X)
+      ((hρ X hX).newBackgroundFields hL 𝔫 (R X) s (z X) V₀ U)) :
+    EqOnBondsIn ((C.pi n ℓ.ord_le).unionSites X) (hρ.labelConfig hL 𝔫 R s hX 𝒵 U.toConfig f)
+      (((hρ X hX).realLabelConfig hL 𝔫 (𝒵.label X).data (𝒵.label X).coord 0).extend
+        1).toConfig := by
+  have hc := H.chain.isLabelDataCentre X
+    (by rw [hρ.componentsIn_bodyDomain hX (Nat.zero_le 3)]; exact mem_singleton_self X)
+  rw [hρ.labelConfig_congr hX (EqOnBondsIn.refl _ _)
+    (f' := fun _ ↦ (hρ X hX).newBackgroundFields hL 𝔫 (R X) s (z X) V₀ U) hf]
+  have h : hρ.labelConfig hL 𝔫 R s hX 𝒵 U.toConfig
+      (fun _ ↦ (hρ X hX).newBackgroundFields hL 𝔫 (R X) s (z X) V₀ U) =
+        ((𝒵.label X).field 0).toConfig := by
+    rw [← hpair, hc.data_eq, hc.coord_eq, AreSmallOld.labelConfig, H.box_eq,
+      IsSmallOld.starForms_newBackgroundFields]
+    rfl
+  rw [h, ← hc.isBackgroundCentre.restrict_field 0 (P.oldOrder_le n)]
+  exact (eqOnBondsIn_toConfig_extend_restrict _ _ _).symm
+
 end IsNewBackgroundBodyCentre
 
 /-- **The configurations of `def:wilson-part` at the new background** (Core, `lem:wilson-part`,
@@ -282,7 +311,8 @@ end IsNewBackgroundBodyCentre
 the field `V_n` after the operation, a continuation `U` of `U_n`, the fields `f` of the term and the
 forms `H₁`, `H₂`, `H₃` of the links: on the bonds which the actions of the Wilson part read, they
 are the transform of the background `U^{(0)}_n` of the label by `v` at the centres of the blocks,
-`U_n`, the background `U^r_0` of the box and `U_{n,X}(V_n)`. -/
+`U_n`, the background `U^r_0` of the box and `U_{n,X}(V_n)`; and the configuration `c^{(0)}_X` of
+`def:label-data` is the one with values in `G`. -/
 structure HasNewBackgroundConfigs {ρ : ℓ.RChoice} (hρ : ρ.TreatsSmallOld P.toOperationParams)
     (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G)
     (R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)) (s : ℝ) (V : Data G C.toScales)
@@ -301,6 +331,11 @@ structure HasNewBackgroundConfigs {ρ : ℓ.RChoice} (hρ : ρ.TreatsSmallOld P.
   /-- The minimiser with free data is `U_{n,X}(V_n)`. -/
   free_eq : 𝒵.freeConfig 𝔫 X U.toConfig = ((𝔫.cubeTest.freeMinimiser 𝔫.𝔱 n ℓ.ord_le
     ((C.pi n ℓ.ord_le).unionSites X) Vn).extend 1).toConfig
+  /-- The configuration `c^{(0)}_X` of `def:label-data`, which the local Wilson part of
+  `lem:wilson-tail` reads, is that of the recursion with values in `G`, on the bonds in `X`. -/
+  label_eq : ∀ hX : X ∈ ρ.treated, EqOnBondsIn ((C.pi n ℓ.ord_le).unionSites X)
+    (hρ.labelConfig hL 𝔫 R s hX 𝒵 U.toConfig f)
+    (((hρ X hX).realLabelConfig hL 𝔫 (𝒵.label X).data (𝒵.label X).coord 0).extend 1).toConfig
 
 /-- **The value of the Wilson part at the new background** (Core, `lem:wilson-part`), from the
 values of the configurations of `def:wilson-part`. -/
@@ -405,7 +440,9 @@ theorem exists_isWilsonPartTerm {r : ℝ} (hr : G.IsLogRadius r) (L : ℕ) :
       ∀ φ : ℕ → Site C.size → ℝ, IsWilsonPartTerm hρ hL 𝔫 R s z Vt V φ Kd Kc ε₁ α₁ ε ε' v W₀ := by
   obtain ⟨c₁, hc₁, Havg⟩ := ChainHyp.exists_complexAverages_eq_averages hr L
   obtain ⟨c₂, hc₂, Hnew⟩ := ChainHyp.exists_complexAverages_eq_newField hr L
-  refine ⟨min c₁ c₂, max 1 (2 * (L : ℝ) ^ 2), lt_min hc₁ hc₂, le_max_left _ _, ?_⟩
+  obtain ⟨c₃, hc₃, Hlabel⟩ := IsChainRegularTerm.exists_labelDataHyp (G := G) hr L
+  refine ⟨min (min c₁ c₂) c₃, max 1 (2 * (L : ℝ) ^ 2), lt_min (lt_min hc₁ hc₂) hc₃,
+    le_max_left _ _, ?_⟩
   intro C hCL n ℓ P 𝔫 h𝔫 hL ρ hρ K' Kd Kc eMc ε₁ α₀ α₁ a c' R s B₃ ϑ εp εb α z Vt V W₀ v Θ H PN hN
     hO hK ε ε' hAε hε' Hreal φ Vn hVn X hX U hU
   subst hCL
@@ -417,7 +454,8 @@ theorem exists_isWilsonPartTerm {r : ℝ} (hr : G.IsLogRadius r) (L : ℕ) :
   have h𝔱 := hO.usesMeanTransports.transport_eq
   have hBε : 0 ≤ K'.B₃ * ε₁ := mul_nonneg K'.B₃_nonneg Hc.ε₁_pos.le
   have hB₃ε : K'.B₃ * ε₁ ≤ min c₁ c₂ := (mul_le_mul_of_nonneg_left
-    (Hc.ε₁_le_a₁v.trans_eq Hinv.isOfMinimiser.a₁v_eq) K'.B₃_nonneg).trans hN.B₃_mul_a₁v_le
+    (Hc.ε₁_le_a₁v.trans_eq Hinv.isOfMinimiser.a₁v_eq) K'.B₃_nonneg).trans
+      (hN.B₃_mul_a₁v_le.trans (min_le_left _ _))
   have hε : 2 * ((C.L : ℝ) ^ 2 * (K'.B₃ * ε₁)) ≤ ε' := by
     rw [← mul_assoc]
     exact (mul_le_mul_of_nonneg_right (le_max_right _ _) hBε).trans hAε
@@ -455,10 +493,18 @@ theorem exists_isWilsonPartTerm {r : ℝ} (hr : G.IsLogRadius r) (L : ℕ) :
       (fun X hX ↦ hρ X (mem_componentsIn.1 hX).1) hL 𝔫 ZX (fun X ↦ (ZX X).data.toComplex)
         (fun X ↦ (ZX X).coord.toForms) := fun X' hX' ↦ dite_eq_left (mem_componentsIn.1 hX').1
   have HB := H.isInGaugeOfBoxes.isBoxAt X hX
+  -- the data of the label at the centre
+  obtain ⟨hlast, hdata⟩ := Hlabel rfl h𝔫 H hmin (hN.B₃_mul_a₁v_le.trans (min_le_right _ _)) hK hVn
+    hU hX
+  have hdata := hdata (F := V) fun _ _ _ _ _ ↦ rfl
+  have hcentre := hZ.isLabelDataCentre X
+    (by rw [hρ.componentsIn_bodyDomain hX (Nat.zero_le 3)]; exact mem_singleton_self X)
   have hbody := H𝒵.bodyConfig_eq hX HB hnew hVt (fun b hb ↦ boxesBackground_of_mem hρ hX hb)
     ((H.isNewFieldAtBoxes Vn hVn).reference_eq X hX) hA' hlabel hf
   refine (and_iff_left_of_imp fun HW ↦ HW.wilsonPart_eq φ).2
-    ⟨?_, H𝒵.fullConfig_eq havg, H𝒵.boxConfig_eq HB hnew hVt, H𝒵.freeConfig_eq hnew⟩
+    ⟨?_, H𝒵.fullConfig_eq havg, H𝒵.boxConfig_eq HB hnew hVt, H𝒵.freeConfig_eq hnew,
+      fun _ ↦ H𝒵.labelConfig_eq hX (hN.isLabelPairConstant.pairLabelConfig_newBackground _ _
+        hN.isStageFieldConstant hO hlast hdata hcentre (P.oldOrder_le n)) hf⟩
   rw [show A.form₁ = A'.form₁ from rfl, show A.form₂ = A'.form₂ from rfl,
     show A.form₃ = A'.form₃ from rfl, hbody]
   exact (hchain hA' hlabel).thirdConfig_eq.mono (subset_inter subset_rfl ((bodyDomain_mono
