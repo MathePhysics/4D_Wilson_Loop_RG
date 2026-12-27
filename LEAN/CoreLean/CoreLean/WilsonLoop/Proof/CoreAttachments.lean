@@ -836,6 +836,10 @@ theorem coreAttachments : True := by
   -- the steps of the proof of prop:wilson-terms: the expansion of the action of a moved plaquette
   have _ := @norm_plaquetteActionOn_expMul_sub_le
   have _ := @norm_fderiv_actionTerm_expMul_le_of_small
+  -- the count of the plaquettes of the weight by the layers
+  have _ := @DomainSeq.plaqCorners_subset_Ω_plaqMinLayer
+  have _ := @Label.IsSmallOld.sum_boxShellActionWeight_mul_le
+  have _ := @Label.IsSmallOld.boxActionWeight_eq_add
   trivial
 
 end CoreLean.WilsonLoop

@@ -303,6 +303,7 @@ public import CoreLean.WilsonLoop.Core.BoxRemainderExtension
 public import CoreLean.WilsonLoop.Core.BoxRemainderLocality
 public import CoreLean.WilsonLoop.Core.BoxResampling
 public import CoreLean.WilsonLoop.Core.BoxSecondOrder
+public import CoreLean.WilsonLoop.Core.BoxShellCount
 public import CoreLean.WilsonLoop.Core.BoxShellWeight
 public import CoreLean.WilsonLoop.Core.BoxSlice
 public import CoreLean.WilsonLoop.Core.BoxStageInvariance
