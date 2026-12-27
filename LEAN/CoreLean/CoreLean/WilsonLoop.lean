@@ -13,7 +13,6 @@ public import CoreLean.WilsonLoop.Core.ActivityAnalytic
 public import CoreLean.WilsonLoop.Core.ActivityFactorisation
 public import CoreLean.WilsonLoop.Core.ActivityMarks
 public import CoreLean.WilsonLoop.Core.ActivityPairUnion
-public import CoreLean.WilsonLoop.Core.AdmissibleParams
 public import CoreLean.WilsonLoop.Core.ActivityParity
 public import CoreLean.WilsonLoop.Core.ActivityProduct
 public import CoreLean.WilsonLoop.Core.ActivityRestrict
@@ -25,6 +24,7 @@ public import CoreLean.WilsonLoop.Core.ActivitySumGeometry
 public import CoreLean.WilsonLoop.Core.ActivityTerm
 public import CoreLean.WilsonLoop.Core.ActivityVanishing
 public import CoreLean.WilsonLoop.Core.AdEquivariant
+public import CoreLean.WilsonLoop.Core.AdmissibleParams
 public import CoreLean.WilsonLoop.Core.AliasField
 public import CoreLean.WilsonLoop.Core.AliasMinimiser
 public import CoreLean.WilsonLoop.Core.AngularCoefficient
@@ -105,8 +105,8 @@ public import CoreLean.WilsonLoop.Core.CentralJacobian
 public import CoreLean.WilsonLoop.Core.ChainPairSetting
 public import CoreLean.WilsonLoop.Core.ChainTorusSides
 public import CoreLean.WilsonLoop.Core.ChangeTerms
-public import CoreLean.WilsonLoop.Core.Collection
 public import CoreLean.WilsonLoop.Core.CollectedTerms
+public import CoreLean.WilsonLoop.Core.Collection
 public import CoreLean.WilsonLoop.Core.CollectionDepths
 public import CoreLean.WilsonLoop.Core.ComplexGaussian
 public import CoreLean.WilsonLoop.Core.ComponentForm
@@ -497,6 +497,7 @@ public import CoreLean.WilsonLoop.Core.RangedConstituents
 public import CoreLean.WilsonLoop.Core.RangedField
 public import CoreLean.WilsonLoop.Core.RangedFieldBounds
 public import CoreLean.WilsonLoop.Core.RangedFieldFar
+public import CoreLean.WilsonLoop.Core.RangedFieldGrid
 public import CoreLean.WilsonLoop.Core.RangedFieldOne
 public import CoreLean.WilsonLoop.Core.ReachCauchy
 public import CoreLean.WilsonLoop.Core.ReachPotentials
@@ -1077,6 +1078,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.Real
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.ContinuousLinearMap.Invertible
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.Determinant
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.ExtendByZero
+public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.FiniteDimensionalTendsto
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.ModuleTopology
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.Multilinear.Comp
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.Multilinear.DomDomCongr
