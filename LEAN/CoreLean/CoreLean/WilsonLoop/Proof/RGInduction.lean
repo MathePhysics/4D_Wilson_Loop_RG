@@ -846,15 +846,12 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   -- lem:cut-source), with the source `𝔧` in the fixed point, and the fixed point exists
   have _ := @Label.RChoice.ChainHyp.thirdLinkForm_eq_solution_chainLiftSource
   have _ := @Label.RChoice.ChainHyp.exists_isFixedPointPair_chainCutField
-  -- the centres of the links of the chain (def:chain-pair(ii), prop:chain-real): data near the
-  -- averages of a regular field and their minimal configuration, on a localised sequence
-  have _ := @exists_isCentreFor_localisedSeq
-  -- one centre for the first two links at the new background, at numbers with a large `C'_d`
-  have _ := @Label.RChoice.ChainHyp.exists_isCentreFor_firstLink_secondLink
+  -- the centres of the links of the chain at the new background (def:chain-pair(ii), (v),
+  -- prop:chain-real): the third link, by the centre of the first two and the regular data of the
+  -- label in the components, at numbers with a large `C'_d` and the others small after it
+  have _ := @Label.RChoice.ChainHyp.exists_isCentreFor_thirdLink
   have _ := @MinimiserConstants.exists_isChainNumbers_le_Cd'
-  -- the data of the label at the new background are regular (lem:label-data-real(i)), for the
-  -- centre of the third link
-  have _ := @Label.IsSmallOld.exists_isRegularData_realLabelData
+  have _ := @MinimiserConstants.IsChainNumbers.exists_le
   -- the data of the label in the components are those of the recursion of def:label-data
   have _ := @Label.ChainCentre.HasLabelData.exists_arguments
   -- the members of the chain on a domain (prop:chain-domains), the regular data of the links: the

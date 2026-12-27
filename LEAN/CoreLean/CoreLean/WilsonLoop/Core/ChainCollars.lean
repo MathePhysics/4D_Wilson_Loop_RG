@@ -21,6 +21,8 @@ outer bonds of a link are taken where the next configuration is given.
 
 * `CoreLean.WilsonLoop.CubeSystem.mem_minimalDomain_of_enlargeSites_subset`: the sites near `Y` lie
   in the domains of the minimal sequence of a set which contains `Y^∼`.
+* `CoreLean.WilsonLoop.Label.HasChainCollars.mem_minimalDomain`: the sites near `Y₁` lie in those of
+  `Y₂`, for either grid of `Y₁`.
 * `CoreLean.WilsonLoop.Label.AreSmallOld.enlargeSites_inter_chainOuterRegion_subset`: the sites near
   `Y₂ ∩ (𝒴 ∩ W⁺)` lie in `W⁺`.
 
@@ -46,32 +48,41 @@ theorem eM_sub_one_add_le (C : CubeSystem) (hn : n ≤ C.k) : C.eM - 1 + n ≤ C
   have := C.eM_le_mT
   omega
 
+/-- **The sites near a point `y` lie in the domains of the minimal sequence of `Y'`, if the
+complement of `Y'` is far from `y`** (Core, `def:minimal-sequence`), for the orders `m ≤ n`, the
+sites within `2a_n` of `y` and a distance of more than `(4M_c + 2)a_n`: the depth of `Ω_n(Y')` is
+at most `4M_c a_n` (`minimalDepth_le_four_mul`). -/
+theorem mem_minimalDomain_of_le_dinf (hL : 11 ≤ C.L) {eMc M₁ : ℕ} (hM₁ : M₁ ≤ C.L ^ eMc)
+    (heMc : eMc + 2 ≤ C.eM) (hn : n ≤ C.k) {Y' : Finset (Site C.size)} {x y : Site C.size}
+    (hy : ∀ z ∉ Y', (4 * C.L ^ eMc + 2) * C.L ^ n < dinf z y) (hxy : dinf x y ≤ 2 * C.L ^ n) {m : ℕ}
+    (hm : m ≤ n) : x ∈ minimalDomain C.toScales eMc M₁ Y' m := by
+  have := C.eM_le_mT
+  refine minimalDomain_anti hm (mem_minimalDomain_of_distGE (by omega) fun z hz w hw ↦ ?_)
+  obtain rfl := mem_singleton.1 hw
+  have hzy := hy z (mem_compl.1 hz)
+  have hd := minimalDepth_le_four_mul (S := C.toScales) hL hM₁ n
+  have htri := dinf_triangle z w y
+  rw [add_mul] at hzy
+  omega
+
 /-- **The sites near `Y` lie in the domains of the minimal sequence of `Y'`, if `Y^∼ ⊂ Y'`** (Core,
 `def:minimal-sequence`, `def:chain-pair`), with the cubes of `π_n`, for the orders `m ≤ n` and the
-sites within `2a_n` of `Y`: these are at a distance of at least `(M - 2)a_n` from the complement of
-`Y'`, and the depth of `Ω_n(Y')` is at most `4M_c a_n` (`minimalDepth_le_four_mul`),
-`M ≥ L²M_c`. -/
+sites within `2a_n` of `Y`: `Y` is at a distance of more than `M a_n` from the complement of `Y'`,
+and `M ≥ L²M_c` (`mem_minimalDomain_of_le_dinf`). -/
 theorem mem_minimalDomain_of_enlargeSites_subset (hL : 11 ≤ C.L) {eMc M₁ : ℕ}
     (hM₁ : M₁ ≤ C.L ^ eMc) (heMc : eMc + 2 ≤ C.eM) {hn : n ≤ C.k} {Y Y' : Finset (Site C.size)}
     (hY : (C.pi n hn).enlargeSites 1 Y ⊆ Y') {x y : Site C.size} (hy : y ∈ Y)
     (hxy : dinf x y ≤ 2 * C.L ^ n) {m : ℕ} (hm : m ≤ n) :
     x ∈ minimalDomain C.toScales eMc M₁ Y' m := by
-  have := C.eM_le_mT
-  refine minimalDomain_anti hm (mem_minimalDomain_of_distGE (by omega) fun z hz w hw ↦ ?_)
-  obtain rfl := mem_singleton.1 hw
+  refine mem_minimalDomain_of_le_dinf hL hM₁ heMc hn (fun z hz ↦ ?_) hxy hm
   have hzy : C.M * C.L ^ n < dinf z y := by
     by_contra! h
-    exact mem_compl.1 hz (hY ((C.pi n hn).siteNbhd_subset_enlargeSites 1 Y
+    exact hz (hY ((C.pi n hn).siteNbhd_subset_enlargeSites 1 Y
       (mem_siteNbhd.2 ⟨y, hy, by rwa [mul_one, C.pi_side]⟩)))
-  have hd := minimalDepth_le_four_mul (S := C.toScales) hL hM₁ n
-  have htri := dinf_triangle z w y
-  have hM : (4 * C.L ^ eMc + 2) * C.L ^ n ≤ C.M * C.L ^ n := by
-    refine Nat.mul_le_mul_right _ (le_trans ?_ (Nat.pow_le_pow_right C.L_pos heMc))
-    have : 1 ≤ C.L ^ eMc := Nat.one_le_pow _ _ C.L_pos
-    rw [pow_add]
-    nlinarith [Nat.mul_le_mul hL hL]
-  rw [add_mul] at hM
-  omega
+  refine (Nat.mul_le_mul_right _ (le_trans ?_ (Nat.pow_le_pow_right C.L_pos heMc))).trans_lt hzy
+  have : 1 ≤ C.L ^ eMc := Nat.one_le_pow _ _ C.L_pos
+  rw [pow_add]
+  nlinarith [Nat.mul_le_mul hL hL]
 
 end CubeSystem
 
@@ -103,6 +114,39 @@ structure HasChainCollars (ℓ : Label C n) (𝔟 : BoundaryParams C G)
   second : (C.pi n ℓ.ord_le).enlargeSites 1 Y₂ ⊆ Y₃
   /-- `Y_3^∼ ⊂ Y`. -/
   third : (C.pi n ℓ.ord_le).enlargeSites 1 Y₃ ⊆ Y
+
+/-- **The sites near `Y₁` lie in the domains of the minimal sequence of `Y₂`** (Core,
+`def:chain-pair`), for the orders `m ≤ n` and the sites within `2a_n` of `Y₁`: by the layer of cubes
+of `π_n`, or by the distance `(7M_c + 3)a_n` for the finer grid. -/
+theorem HasChainCollars.mem_minimalDomain {ℓ : Label C n} {𝔟 : BoundaryParams C G}
+    {Y₁ Y₂ Y₃ Y : Finset (Site C.size)} (h : ℓ.HasChainCollars 𝔟 Y₁ Y₂ Y₃ Y) (hL : 11 ≤ C.L)
+    {x y : Site C.size} (hy : y ∈ Y₁) (hxy : dinf x y ≤ 2 * C.L ^ n) {m : ℕ} (hm : m ≤ n) :
+    x ∈ minimalDomain C.toScales 𝔟.eMc 𝔟.M₁ Y₂ m := by
+  rcases h.first with ⟨-, h₁⟩ | ⟨-, -, h₁⟩
+  · exact CubeSystem.mem_minimalDomain_of_enlargeSites_subset hL 𝔟.M₁_le 𝔟.eMc_add_two_le h₁ hy
+      hxy hm
+  · refine CubeSystem.mem_minimalDomain_of_le_dinf hL 𝔟.M₁_le 𝔟.eMc_add_two_le ℓ.ord_le
+      (fun z hz ↦ ?_) hxy hm
+    rw [dinf_comm]
+    have h := h₁ y (CubeGrid.subset_enlargeSites _ 1 _ hy) z (mem_compl.2 hz)
+    have h' := Nat.mul_le_mul_right (C.L ^ n)
+      (by omega : 4 * C.L ^ 𝔟.eMc + 2 ≤ 7 * C.L ^ 𝔟.eMc + 3)
+    have : 0 < (7 * C.L ^ 𝔟.eMc + 3) * C.L ^ n := by have := C.L_pos; positivity
+    omega
+
+/-- **The cubes of the side `M_c` which touch `Y₁` lie in `Y`** (Core, `def:chain-pair`), for either
+grid of `Y₁`, whose side is a multiple of `M_c`. -/
+theorem HasChainCollars.enlargeSites_subset {ℓ : Label C n} {𝔟 : BoundaryParams C G}
+    {Y₁ Y₂ Y₃ Y : Finset (Site C.size)} (h : ℓ.HasChainCollars 𝔟 Y₁ Y₂ Y₃ Y)
+    {hm : 𝔟.eMc ≤ C.mT + C.k} : (C.grid 𝔟.eMc hm).enlargeSites 1 Y₁ ⊆ Y := by
+  have := 𝔟.eMc_add_two_le
+  refine subset_trans ?_ ((CubeGrid.subset_enlargeSites _ 1 _).trans
+    (h.second.trans ((CubeGrid.subset_enlargeSites _ 1 _).trans h.third)))
+  rcases h.first with ⟨-, h₁⟩ | ⟨-, h₁, -⟩
+  · exact (CubeGrid.enlargeSites_subset_of_dvd (Scales.grid_side_dvd _ _ (by omega)) le_rfl _).trans
+      h₁
+  · exact (CubeGrid.enlargeSites_subset_of_dvd (Scales.grid_side_dvd _ _ (by omega)) le_rfl _).trans
+      h₁
 
 /-- **The sites near `Y₂ ∩ (𝒴 ∩ W⁺)` lie in `W⁺`** (Core, `def:chain-pair`, `eq:chain-regions`), if
 `Y₂^∼ ⊂ W⁺ ∪ 𝒵`: those in the cubes of the side `M_c` which touch the set.  Such a site in `𝒵`

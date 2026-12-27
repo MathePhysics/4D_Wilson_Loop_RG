@@ -26,6 +26,8 @@ of the numbers; here they are chosen together.
   `C'_d` above any given bound (`MinimiserConstants.exists_isChainNumbers_le_Cd'`).
 * `CoreLean.WilsonLoop.MinimiserConstants.thirty_mul_B₃_mul_le_a₀v`: with `15 N ≤ C'_d`, a constant
   `ε` of regular data with `C'_dε ≤ a^v_1` satisfies `30 N B₃ε ≤ a^v_0`.
+* `CoreLean.WilsonLoop.MinimiserConstants.IsChainNumbers.exists_le`: the numbers chosen last can be
+  so small that the links have centres of one radius `C_dε`.
 
 ## Implementation notes
 
@@ -211,6 +213,53 @@ theorem thirty_mul_B₃_mul_le_a₀v (K : MinimiserConstants G r L) {Kd : Backgr
       gcongr
       exact (mul_le_mul_of_nonneg_right hCd' hε).trans h
     _ ≤ K.a₀v := K.two_mul_B₃_mul_a₁v_le
+
+/-- **The numbers can be small enough for the centres of the links** (Core, `sec:constants`,
+`eq:a-star`, `eq:critical-expansion-smallness`): at numbers of the chain, and for every `A > 0`,
+there is a positive `c₁ ≤ c`, which is a number of the chain as well, such that for `ε₁`, `α₀`,
+`α₁`, `2a_⋆` and `δ'` of at most `c₁` there is an `ε` as `exists_isCentreFor_thirdLink` asks:
+`A ((B₃ + B₆C_d(1 + B₆)²)ε₁ + α₀ + B₂(C_pf α₀ + α₁) + 2B₃a_⋆ + 4δ') ≤ ε` and `C'_dε ≤ a^v_1`.  One
+can take `ε = a^v_1/C'_d`.
+
+So `C'_d` comes before `c₁`, and the five numbers after it.  The conditions `2a_⋆ ≤ c₁` and
+`δ' ≤ c₁` are those of `MinimiserConstants.IsStageSetting`: `a_⋆` is bounded from above only, and
+the `δ'` of a run are at most any given number for small couplings. -/
+theorem IsChainNumbers.exists_le {K : MinimiserConstants G r L} {hr : G.IsLogRadius r}
+    {hG : G.LieInput} {P : PropagatorNumbers L K.R₂} {Kd : BackgroundFieldNumbers}
+    {Kc : CriticalExpansionNumbers} {c₀ c A : ℝ} (h : K.IsChainNumbers hr hG P Kd Kc c₀ c)
+    (hA : 0 < A) :
+    ∃ c₁ > 0, c₁ ≤ c ∧ K.IsChainNumbers hr hG P Kd Kc c₀ c₁ ∧ ∀ {ε₁ α₀ α₁ aStar δ : ℝ},
+      ε₁ ≤ c₁ → α₀ ≤ c₁ → α₁ ≤ c₁ → 2 * aStar ≤ c₁ → δ ≤ c₁ →
+      ∃ ε, A * ((K.B₃ + Kd.B₆ * Kd.Cd * (1 + Kd.B₆) ^ 2) * ε₁ + α₀ + Kc.B₂ * (Kc.Cpf * α₀ + α₁) +
+        (K.B₃ * (2 * aStar) + 4 * δ)) ≤ ε ∧ Kd.Cd' * ε ≤ K.a₁v := by
+  have hB₆ := Kd.B₆_nonneg
+  have hB₃ := K.B₃_nonneg
+  have hB₂ := h.isPos.B₂_nonneg
+  have hCpf := h.isPos.Cpf_nonneg
+  have hCd := zero_le_one.trans Kd.one_le_Cd
+  have hCd' : 0 < Kd.Cd' := zero_lt_one.trans_le Kd.one_le_Cd'
+  have ha := K.a₁v_pos
+  -- the sum of the coefficients
+  obtain ⟨q, hq⟩ : ∃ q, q = K.B₃ + Kd.B₆ * Kd.Cd * (1 + Kd.B₆) ^ 2 := ⟨_, rfl⟩
+  have hq₀ : 0 ≤ q := by rw [hq]; positivity
+  obtain ⟨Q, hQ⟩ : ∃ Q, Q = q + 1 + Kc.B₂ * (Kc.Cpf + 1) + (K.B₃ + 4) := ⟨_, rfl⟩
+  have hQ₀ : 0 < Q := by rw [hQ]; positivity
+  have hc₁ : 0 < min c (K.a₁v / Kd.Cd' / (A * Q)) := lt_min h.c_pos (by positivity)
+  refine ⟨_, hc₁, min_le_left _ _, { h with
+    c_pos := hc₁
+    isStageFieldConstant := IsStageFieldConstant.mono h.isStageFieldConstant (min_le_left _ _)
+    isLabelPairConstant := IsLabelPairConstant.mono h.isLabelPairConstant (min_le_left _ _) }, ?_⟩
+  have hle := min_le_right c (K.a₁v / Kd.Cd' / (A * Q))
+  generalize min c (K.a₁v / Kd.Cd' / (A * Q)) = c₁ at hle
+  intro ε₁ α₀ α₁ aStar δ h₁ h₂ h₃ h₄ h₅
+  refine ⟨K.a₁v / Kd.Cd', ?_, (mul_div_cancel₀ _ hCd'.ne').le⟩
+  rw [le_div_iff₀ (by positivity), mul_comm] at hle
+  refine le_trans ?_ hle
+  rw [← hq, mul_assoc]
+  refine mul_le_mul_of_nonneg_left ?_ hA.le
+  calc q * ε₁ + α₀ + Kc.B₂ * (Kc.Cpf * α₀ + α₁) + (K.B₃ * (2 * aStar) + 4 * δ)
+      ≤ q * c₁ + c₁ + Kc.B₂ * (Kc.Cpf * c₁ + c₁) + (K.B₃ * c₁ + 4 * c₁) := by gcongr
+    _ = Q * c₁ := by rw [hQ]; ring
 
 end MinimiserConstants
 
