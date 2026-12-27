@@ -823,8 +823,6 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   -- the hypotheses of the chain on `U_n`, `U_{n,Λ}` and `B_1` do not see this transformation, and
   -- the others are asked in the gauge of the boxes (prop:chain-regular)
   have _ := @Label.RChoice.chainInvariantHyp_gauge_iff
-  have _ := @Label.RChoice.ChainInvariantHyp.chainHyp
-  have _ := @Label.RChoice.ThirdLinkHyp.gauge
   -- lem:label-data-background, which the chain at the new background uses, holds for small numbers
   have _ := @MinimiserConstants.exists_isLabelPairConstant
   -- a link of the chain at a pair (def:chain-pair(iii)-(v)): its value at the centre, and at the
@@ -841,6 +839,9 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   -- background of the term, with the data of lem:label-data-background (prop:chain-real); this uses
   -- lem:third-link-identity, cor:chain-gauged and thm:minimiser on the supports of the chain
   have _ := @Label.RChoice.ChainHyp.exists_chainConfig_eq
+  -- the same with the hypotheses of the chain at the fields in the gauge of the boxes, as far as
+  -- they depend on it, and the conclusion at the fields of the term
+  have _ := @Label.RChoice.exists_chainConfig_gauge_eq
   -- the data of the label in the components are those of the recursion of def:label-data
   have _ := @Label.ChainCentre.HasLabelData.exists_arguments
   -- the members of the chain on a domain (prop:chain-domains), the regular data of the links: the

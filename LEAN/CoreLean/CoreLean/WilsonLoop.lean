@@ -300,6 +300,7 @@ public import CoreLean.WilsonLoop.Core.CentralBondLatticeSymm
 public import CoreLean.WilsonLoop.Core.CentralBondPlaquettes
 public import CoreLean.WilsonLoop.Core.CentralFactorAnalytic
 public import CoreLean.WilsonLoop.Core.CentralJacobian
+public import CoreLean.WilsonLoop.Core.ChainAtGaugedBackground
 public import CoreLean.WilsonLoop.Core.ChainAtMomentum
 public import CoreLean.WilsonLoop.Core.ChainAtNewBackground
 public import CoreLean.WilsonLoop.Core.ChainAtPair
