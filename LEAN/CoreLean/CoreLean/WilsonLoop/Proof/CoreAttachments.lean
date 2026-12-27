@@ -982,6 +982,8 @@ theorem coreAttachments : True := by
   have _ := @sq_mul_gradIncrement_innerForm_le
   -- the two gauges of a box (eq:box-gauges-close)
   have _ := @CubeSystem.IsFreeDataRegion.exists_boxGauges_close
+  -- the averages of a minimiser at complex data (prop:second-configuration)
+  have _ := @DomainSeq.exists_complexAverages_minimiserAt_eq
   trivial
 
 end CoreLean.WilsonLoop

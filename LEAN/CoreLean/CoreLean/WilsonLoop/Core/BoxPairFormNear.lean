@@ -196,9 +196,10 @@ theorem exists_isBoxPairConfigDefined (hG : G.LieInput) (L : ℕ) :
       (isMoveOn_boxPairData hZu hη₀ hW) c).trans_lt hη₂') hrows' (hBt.trans ht₁),
         fun i hi hin b hb ↦ ?_⟩
   have hc := hR.bondCells_subset hi hin hb
-  exact H₂ hL hmT _ h2L Z hcol _ _ _ _ _ hz.isBase α hα hα₂ hU _ hrows' (hBt.trans ht₂) i hi b
-    (hc.trans hR.subset) (hc.trans (hΛΩ.trans ((P.freeSeq n hn Z).Ω_anti hin)))
-      (hz.complexAverage_field i hi hin b hb ▸ Subtype.prop _)
+  exact (H₂ hL hmT _ h2L Z hcol _ _ _ _ _ hz.isBase α hα hα₂ hU _ hrows' (hBt.trans ht₂) i hi b
+    (Scales.mem_bondsMeeting.2 (.inl ((hc.trans (hΛΩ.trans ((P.freeSeq n hn Z).Ω_anti hin)))
+      (C.centre_mem_bondCells_left hi b)))) (hc.trans hR.subset)).imp_right
+        fun H ↦ H (hz.complexAverage_field i hi hin b hb ▸ Subtype.prop _)
 
 variable {C : CubeSystem} (P : CubeTestParams C G) (𝔱 : TransportRule G C.toScales) (n : ℕ)
   (hn : n ≤ C.k) (Z Λ : Finset (Site C.size)) (s : ℝ) (h : LatticeSymm (C.cellNum n))
