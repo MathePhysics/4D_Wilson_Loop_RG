@@ -708,19 +708,23 @@ theorem coreAttachments : True := by
   have _ := @MinimiserConstants.IsPreparatoryConstants.exists_earlierTestsPass
   -- lem:two-minimisers-near, for lem:wilson-tail and prop:lumped-real
   have _ := @MinimiserConstants.TwoMinimisersComparison.abs_action_sub_le
-  -- the response on a Dirichlet domain and its boundary cuts (lem:collar-kernels(i), (ii)), for
-  -- lem:collar-flow and lem:chain-link
+  -- The restriction and continuation of eq:response-operator for lem:collar-response.
+  have _ := @responseOperator_piF1
+  have _ := @continuedResponseOperator_sub_eq_zero
+  -- The response and its boundary cuts (lem:collar-kernels(i), (ii)) for lem:collar-flow
+  -- and lem:chain-link.
   have _ := @HasResponseOperators.of_chart
   have _ := @responseOperator_eq
   have _ := @responseRemainder_eq_zero
-  have _ := @remainderProjection_green_eq_zero
-  have _ := @remainderProjection_eq_zero
+  have _ := @RsD_Gp_eq_zero
+  have _ := @RsD_eq_zero
   have _ := @responseRemainder_gradient
+  have _ := @responseRemainder_gradient_of_current
   have _ := @responseRemainder_curl_cut
-  have _ := @remainderProjection_divergence_cut
+  have _ := @RsD_divergence_cut
   have _ := @responseRemainder_hessian_cut
   have _ := @responseRemainder_two_cut
-  have _ := @remainderProjection_green_cut
+  have _ := @RsD_Gp_cut
   trivial
 
 end CoreLean.WilsonLoop

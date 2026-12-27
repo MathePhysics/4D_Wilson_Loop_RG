@@ -13,19 +13,34 @@ public import CoreLean.WilsonLoop.Core.SupportInnerDomain
 
 ## Main definitions
 
-* `responseOperator` is `𝓡 = H₁Q` on the domain and `responseRemainder` is `𝒞 = G₁ - H₁QG₁`.
-* `HasResponseOperators` collects the inputs at a general pair. At a base the Core obtains
-  them using `lem:reference-setting` and the Landau operator theorem.
+* `responseOperator` is `𝓡 = H₁Q` on the domain. `continuedResponseOperator` restricts the
+  input to the domain and continues the response by the original field off the domain.
+* `responseRemainder` is `𝒞 = G₁ - H₁QG₁`. `HasResponseOperators` collects the inputs at a pair.
 * `innerCut0`, `innerCut1` and `innerCut2` multiply by the three indicators `𝟏₁`.
 
 ## Main statements
 
+* `responseOperator_piF1` removes the restriction in the response to a `𝔤^c`-valued field.
+  `continuedResponseOperator_sub_eq_zero` shows that the change vanishes off the bonds
+  with an end in `Ω₁`.
 * `responseOperator_eq` expands the response. The vanishing statements for `𝒞`, `RG'` and `R`
-  describe which part of the source each reads. Only `responseRemainder_gradient` uses the
-  gauge identities at the current.
+  describe which part of the source each reads. `responseRemainder_gradient_of_current`
+  deduces `𝒞DR = DG'R` from the current clauses of the Landau operator theorem.
 * The five boundary identities replace the input by its restriction near `Ω₁`.
 
+The existence clause of `lem:collar-kernels` remains open here. At a base `W` with
+`t, τ ≤ ϑ_k` one needs `HasResponseOperators` and the gauge identities at `(W, J(W))`.
+The Core uses `lem:reference-setting` (i) to apply the propagator and Landau operator theorems.
+
 ## Implementation notes
+
+The proof of `eq:response-identity` for abstract additive maps in `CoreLean.CollarKernels`
+requires an inverse on the whole space. Here `G₁` inverts the Dirichlet operator only on
+the range of `P₁`. Likewise the layer inverse acts on the retained, projected rows.
+
+The restriction argument uses `2L ≤ RM` for `lem:layer-bonds` (ii). This holds for the
+localised sequence with separation `27` and block size `M_c ≥ L`. The continuation
+and its exterior identity use no separation bound.
 
 We identify `𝒞` with the compressed `Gtop`. By symmetry it suffices to prove the support
 statements on outputs, using that averages at scale zero are the identity. Forms on the
@@ -61,6 +76,13 @@ def responseOperator (hG : G.LieInput) (ΩD : Set (Tor (ellT S.L S.mT))) (V : Cf
     Module.End ℂ Forms :=
   dirichletH1 hG ΩD V J ∘ₗ Qseq S (fun _ ↦ True) logM V
 
+/-- Core `eq:response-operator` with continuation. For the restriction `p` to bonds of `Y'`,
+extended by zero, this is `H₁Qp + (I - p)` on the ambient lattice. -/
+def continuedResponseOperator (hG : G.LieInput) (ΩD : Set (Tor (ellT S.L S.mT))) (V : Cfg)
+    (J : Forms) : Module.End ℂ Forms :=
+  (responseOperator hG ΩD V J - LinearMap.id) ∘ₗ
+    (Form1.restrictOn (fun x ↦ S.ef x ∈ ΩD)).toLinearMap + LinearMap.id
+
 /-- Core `eq:response-remainder`. The fluctuation covariance of `def:fluctuation-propagator`
 subtracts a further gauge term. -/
 def responseRemainder (hG : G.LieInput) (ΩD : Set (Tor (ellT S.L S.mT))) (V : Cfg) (J : Forms) :
@@ -93,6 +115,8 @@ local notation "Rr" => RsD S hG (fun _ ↦ True) logM V 1 (S.ef ⁻¹' ΩD)
 local notation "G'" => Gp S hG (fun _ ↦ True) logM V 1 (S.ef ⁻¹' ΩD)
 local notation "F₁" => dirichletG1 hG ΩD V J
 local notation "𝒞" => responseRemainder hG ΩD V J
+local notation "𝓡" => continuedResponseOperator hG ΩD V J
+local notation "cut" => Form1.restrictOn (fun x ↦ S.ef x ∈ ΩD)
 
 /-- Extract the inputs for `lem:collar-kernels` from the chart of a background and the
 pair operators there (`prop:divergence-operators`, `prop:pair-operators`). -/
@@ -106,6 +130,106 @@ theorem HasResponseOperators.of_chart {L : ℕ} {P : RetainedPropagatorCorollary
   green := hp.1.2.2.1
   layer := (isUnit_kerLin_retainedLayerGreenKernel_iff hG ΩD _ _).mp hp.2.1.2.2.1.unit
   average := hc.vectorAverage
+
+/-! ### Restriction and continuation in Core `eq:response-operator` -/
+
+open BlockFormDirichlet.LayerBump
+
+/-- The two blocks of a positive-scale layer bond lie in the wide domain. At scale one
+use the distance to an end in `Ω₁`, at higher scales use Core `lem:layer-bonds` (ii). -/
+private theorem Xc_subset_of_pos {D : Set Fine} (hRM : 2 * S.L ≤ S.R * S.L ^ S.mM)
+    (hW : WideDom S D) {j : ℕ} {y : Fine} {μ : Fin 4} (hq : (j, y, μ) ∈ QB S) (hj : 0 < j)
+    {x : Fine} (hx : x ∈ Xc S j y μ) : x ∈ D := by
+  classical
+  by_cases h : j = 1
+  · subst j
+    obtain ⟨hl, hr⟩ := dinf_Xc S hx
+    rw [pow_one] at hl hr
+    rcases (Finset.mem_filter.mp hq).2.2.2.1 with he | he
+    · exact hW x y he (by omega)
+    · apply hW x (ynext S 1 y μ) _ (by omega)
+      rw [ef_ynext]
+      exact he
+  · have hs := Xc_scale S (by exact_mod_cast hRM) hq hx
+    exact (hW.hwide x (S.mem_toDomSeq_Ω.mp ((S.toDomSeq.mem_iff x 1).mpr (by omega)))).1
+
+/-- Core `eq:response-operator`. A retained row of `Q` reads only bonds of the wide domain. -/
+theorem Qseq_congr_of_mem_retainedLayerBonds (hRM : 2 * S.L ≤ S.R * S.L ^ S.mM)
+    (hW : WideDom S Dset) {f g : Forms} (he : ∀ μ, ∀ x ∈ bondsOf Dset μ, f μ x = g μ x)
+    {b : LBond S} (hb : b ∈ retainedLayerBonds S ΩD) : Qv f b = Qv g b := by
+  rcases Nat.eq_zero_or_pos b.scale with h₀ | hp
+  · rw [Qseq_scale_zero _ _ _ _ _ _ h₀, Qseq_scale_zero _ _ _ _ _ _ h₀]
+    exact he _ _ ((mem_retainedLayerBonds_iff_of_scale_eq_zero h₀).mp hb)
+  rw [qseq_rowIndex, qseq_rowIndex]
+  refine Qat_congrB_active S (fun _ hl ↦ RetainedInteriorAveragesStep.level_size S hl)
+    V f g (rowIndex_mem S b) fun e he' ↦ ?_
+  obtain ⟨ha, hz⟩ := (Finset.mem_filter.mp he').2
+  exact he _ _ ⟨Xc_subset_of_pos hRM hW (rowIndex_mem S b) hp ha,
+    Xc_subset_of_pos hRM hW (rowIndex_mem S b) hp hz⟩
+
+/-- In Core `eq:response-operator`, agreement on the bonds of `Y'` suffices for equal responses. -/
+theorem responseOperator_congr (hRM : 2 * S.L ≤ S.R * S.L ^ S.mM) (hW : WideDom S Dset)
+    {f g : Forms} (he : ∀ μ, ∀ x ∈ bondsOf Dset μ, f μ x = g μ x) :
+    responseOperator hG ΩD V J f = responseOperator hG ΩD V J g := by
+  have hQ : retainedLayerRestrictL ΩD (Qv f) = retainedLayerRestrictL ΩD (Qv g) :=
+    funext fun b ↦ Qseq_congr_of_mem_retainedLayerBonds hRM hW he b.property
+  rw [responseOperator, LinearMap.comp_apply, LinearMap.comp_apply,
+    ← dirichletH1_extend_restrict hG V J (Qv f), hQ, dirichletH1_extend_restrict]
+
+/-- Core `eq:response-operator`. For a `𝔤^c`-valued form the compression `P₁` in the input
+can be dropped, since it preserves the values on all bonds read by the retained rows. -/
+theorem responseOperator_piF1 (hRM : 2 * S.L ≤ S.R * S.L ^ S.mM) (hW : WideDom S Dset)
+    {c : Forms} (hc : ∀ μ x, c μ x ∈ G.lieC) :
+    responseOperator hG ΩD V J (P₁ c) = responseOperator hG ΩD V J c := by
+  refine responseOperator_congr hRM hW fun μ x hx ↦ ?_
+  rw [SFBounds.piF1_apply_mem S hG c hx.1 hx.2, RelativeAverage.piProj_self hG (hc μ x)]
+
+/-- On the bonds of `Y'` the continuation in Core `eq:response-operator` is the response
+to the restricted field. -/
+@[simp]
+theorem continuedResponseOperator_apply_of_mem (c : Forms) {μ : Fin 4} {x : Fine}
+    (hx : x ∈ bondsOf Dset μ) : 𝓡 c μ x = responseOperator hG ΩD V J (cut c) μ x := by
+  change responseOperator hG ΩD V J (cut c) μ x - cut c μ x + c μ x = _
+  rw [Form1.restrictOn_apply_of_mem (P := fun y ↦ S.ef y ∈ ΩD) c hx, sub_add_cancel]
+
+private theorem piF1_dirichletG1 (f : Forms) : P₁ (F₁ f) = F₁ f :=
+  P_cinv (piF1_idem hG _) f
+
+/-- Off the bonds of `Y'` the continuation in Core `eq:response-operator` is the input. -/
+@[simp]
+theorem continuedResponseOperator_apply_of_notMem (c : Forms) {μ : Fin 4} {x : Fine}
+    (hx : x ∉ bondsOf Dset μ) : 𝓡 c μ x = c μ x := by
+  have hp : P₁ (responseOperator hG ΩD V J (cut c)) = responseOperator hG ΩD V J (cut c) :=
+    piF1_dirichletG1 (J := J) (ΩD := ΩD) (V := V) (hG := hG)
+      (Qs (retainedLayerInverseL hG ΩD V F₁ (Qv (cut c))))
+  change responseOperator hG ΩD V J (cut c) μ x - cut c μ x + c μ x = _
+  rw [eq_zero_of_piF1_eq_of_not_bondOf hp hx,
+    Form1.restrictOn_apply_of_notMem (P := fun y ↦ S.ef y ∈ ΩD) c hx, sub_zero, zero_add]
+
+/-- The remark after Core `eq:response-operator`. On every bond with no end in `Ω₁`,
+the continued response agrees with the input, by `QH₁ = I` on the scale-zero row. -/
+theorem continuedResponseOperator_apply_of_exterior (h : HasResponseOperators hG ΩD V J)
+    {c : Forms} {μ : Fin 4} {x : Fine} (hc : c μ x ∈ G.lieC)
+    (hx : (μ, x) ∉ supportInteriorBonds S) : 𝓡 c μ x = c μ x := by
+  by_cases hd : x ∈ bondsOf Dset μ
+  · have hb : supportZeroBond S μ x hx ∈ retainedLayerBonds S ΩD := by
+      change S.ef x ∈ ΩD ∧ S.bend 0 (S.ef x) μ ∈ ΩD
+      rw [← ef_add_unit]
+      exact hd
+    have hl := (isUnit_kerLin_retainedLayerGreenKernel_iff hG ΩD V _).mpr h.layer
+    have he := dirichletH1_averages h.green hl h.average (Qv (cut c)) ⟨_, hb⟩
+    rw [continuedResponseOperator_apply_of_mem c hd]
+    simpa only [responseOperator, LinearMap.comp_apply, support_Qseq_exterior,
+      Form1.restrictOn_apply_of_mem (P := fun y ↦ S.ef y ∈ ΩD) c hd,
+      RelativeAverage.piProj_self hG hc] using he
+  · exact continuedResponseOperator_apply_of_notMem c hd
+
+/-- The change in Core `eq:response-operator` vanishes off the bonds with an end in `Ω₁`,
+including on the added bonds of the enlarged domain. -/
+theorem continuedResponseOperator_sub_eq_zero (h : HasResponseOperators hG ΩD V J)
+    {c : Forms} (hc : ∀ μ x, c μ x ∈ G.lieC) {μ : Fin 4} {x : Fine}
+    (hx : (μ, x) ∉ supportInteriorBonds S) : (𝓡 c - c) μ x = 0 :=
+  sub_eq_zero.mpr (continuedResponseOperator_apply_of_exterior h (hc μ x) hx)
 
 /-- Core `eq:response-remainder` as a compressed Green operator on the retained rows. -/
 theorem responseRemainder_eq_Gtop : 𝒞 = Gtop ΠL F₁ Qv Qs := by
@@ -130,9 +254,8 @@ theorem Qseq_responseRemainder (h : HasResponseOperators hG ΩD V J)
     (hRM : 2 * S.L ≤ S.R * S.L ^ S.mM) (hW : WideDom S (S.ef ⁻¹' ΩD)) (f : Forms) :
     Qv (𝒞 f) = 0 := by
   have hP : P₁ (𝒞 f) = 𝒞 f := by
-    have hp (A : Forms) : P₁ (F₁ A) = F₁ A := P_cinv (piF1_idem hG _) A
     rw [responseRemainder_eq_Gtop, Gtop, Hop]
-    simp only [LinearMap.sub_apply, LinearMap.comp_apply, map_sub, hp]
+    simp only [LinearMap.sub_apply, LinearMap.comp_apply, map_sub, piF1_dirichletG1]
   have hz : ΠL (Qv (𝒞 f)) = 0 := by
     rw [responseRemainder_eq_Gtop]
     exact Q_Gtop (piFunOn_idem _) h.layer f
@@ -172,8 +295,9 @@ theorem responseOperator_eq (h : HasResponseOperators hG ΩD V J)
   abel
 
 omit [NeZero N] in
-private theorem wpair_eq_zero_of_disjoint {ι : Type*} [Fintype ι] {w : ι → ℂ}
-    {f g : ι → Mat} (h : ∀ i, f i ≠ 0 → g i = 0) : wpair w f g = 0 := by
+/-- Disjointly supported fields pair to zero for any weight (Core `lem:collar-kernels` (i)). -/
+theorem _root_.CoreLean.ConcretePairing.wpair_eq_zero_of_disjoint {ι : Type*} [Fintype ι]
+    {w : ι → ℂ} {f g : ι → Mat} (h : ∀ i, f i ≠ 0 → g i = 0) : wpair w f g = 0 := by
   refine Finset.sum_eq_zero fun i _ ↦ ?_
   by_cases hi : f i = 0
   · simp [hi, ntr]
@@ -202,6 +326,10 @@ def innerCutPlaquettes (S : SeqDom) (μ ν : Fin 4) : Set (Site (SequenceAverage
   {x | S.ef x ∈ S.Ω 1 ∨ S.ef (x + unit _ μ) ∈ S.Ω 1 ∨ S.ef (x + unit _ ν) ∈ S.Ω 1 ∨
     S.ef (x + unit _ μ + unit _ ν) ∈ S.Ω 1}
 
+section
+
+variable (S)
+
 /-- Core `eq:response-cut`, multiplication by `𝟏₁` on sites. -/
 def innerCut0 (φ : Scalars) : Scalars := (innerCutSites S).indicator φ
 
@@ -212,21 +340,23 @@ def innerCut1 (f : Forms) : Forms := fun μ ↦
 /-- Core `eq:response-cut`, multiplication by `𝟏₁` on plaquettes. -/
 def innerCut2 (F : Two) : Two := fun μ ν ↦ (innerCutPlaquettes S μ ν).indicator (F μ ν)
 
+end
+
 omit [NeZero N] in
 @[simp]
 theorem innerCut0_apply_of_mem (φ : Scalars) {x : Fine} (hx : x ∈ innerCutSites S) :
-    innerCut0 φ x = φ x := Set.indicator_of_mem hx φ
+    innerCut0 S φ x = φ x := Set.indicator_of_mem hx φ
 
 omit [NeZero N] in
 @[simp]
 theorem innerCut1_apply_of_mem (f : Forms) {μ : Fin 4} {x : Fine}
-    (hx : (μ, x) ∈ supportInteriorBonds S) : innerCut1 f μ x = f μ x :=
+    (hx : (μ, x) ∈ supportInteriorBonds S) : innerCut1 S f μ x = f μ x :=
   Set.indicator_of_mem (s := {z | (μ, z) ∈ supportInteriorBonds S}) hx (f μ)
 
 omit [NeZero N] in
 @[simp]
 theorem innerCut2_apply_of_mem (F : Two) {μ ν : Fin 4} {x : Fine}
-    (hx : x ∈ innerCutPlaquettes S μ ν) : innerCut2 F μ ν x = F μ ν x :=
+    (hx : x ∈ innerCutPlaquettes S μ ν) : innerCut2 S F μ ν x = F μ ν x :=
   Set.indicator_of_mem hx (F μ ν)
 
 /-! ### The scalar operators -/
@@ -235,7 +365,7 @@ local notation "d₀" => retainedFunctionalData ΩD V 0
 
 /-- Core `lem:collar-kernels` (i), the transpose of the assertion on `RG'`. The compressed
 equation `π_B Q'G'R = 0` suffices, since the block of an exterior site is a singleton. -/
-theorem green_remainderProjection_apply_eq_zero (h : HasResponseOperators hG ΩD V J)
+theorem Gp_RsD_apply_eq_zero (h : HasResponseOperators hG ΩD V J)
     (ψ : Scalars) {x : Fine} (hx : S.ef x ∉ S.Ω 1) : G' (Rr ψ) x = 0 := by
   have hs := Nat.eq_zero_of_not_pos (mt (S.toDomSeq.mem_iff x 1).mpr hx)
   have hd := mem_detB_of_sc_eq_zero S.toDomSeq hs
@@ -259,7 +389,7 @@ theorem green_remainderProjection_apply_eq_zero (h : HasResponseOperators hG ΩD
     exact hp.symm
 
 /-- Core `lem:collar-kernels` (i). Only sites of `Ω₁` contribute to `RG'φ`. -/
-theorem remainderProjection_green_eq_zero (h : HasResponseOperators hG ΩD V J)
+theorem RsD_Gp_eq_zero (h : HasResponseOperators hG ΩD V J)
     {φ : Scalars} (hφ : ∀ x, S.ef x ∈ S.Ω 1 → φ x = 0) : Rr (G' φ) = 0 := by
   apply (pairForm0_nondegenerate (a0_pos S)).1
   intro ψ
@@ -267,7 +397,7 @@ theorem remainderProjection_green_eq_zero (h : HasResponseOperators hG ΩD V J)
   refine (SequenceSymmetry.Gp_symm S hG d₀ h.invertible.1 φ (Rr ψ)).trans ?_
   change pairForm0 (aC S) φ (G' (Rr ψ)) = 0
   exact wpair_eq_zero_of_disjoint fun x hx ↦
-    green_remainderProjection_apply_eq_zero h ψ (mt (hφ x) hx)
+    Gp_RsD_apply_eq_zero h ψ (mt (hφ x) hx)
 
 /-- The scalar constraint of `def:operators` reads just the site itself at scale zero. -/
 private theorem constraintOp0_eq_zero_of_scale_zero {v : Scalars} {x : Fine}
@@ -284,18 +414,18 @@ private theorem constraintOp0_eq_zero_of_scale_zero {v : Scalars} {x : Fine}
 
 /-- Core `lem:collar-kernels` (i). Applying the scalar precision to `G'Rψ` enlarges the
 support by at most one lattice step. -/
-theorem remainderProjection_apply_eq_zero (h : HasResponseOperators hG ΩD V J)
+theorem RsD_apply_eq_zero (h : HasResponseOperators hG ΩD V J)
     (ψ : Scalars) {x : Fine} (hx : x ∉ innerCutSites S) : Rr ψ x = 0 := by
   classical
   simp only [innerCutSites, Set.mem_ofPred_eq] at hx
   push Not at hx
   obtain ⟨hx, hn⟩ := hx
   let v := G' (Rr ψ)
-  have hv : v x = 0 := green_remainderProjection_apply_eq_zero h ψ hx
+  have hv : v x = 0 := Gp_RsD_apply_eq_zero h ψ hx
   have hl : Lap (aC S) V v x = 0 := by
     refine Finset.sum_eq_zero fun μ _ ↦ ?_
-    have hp : v (x + unit _ μ) = 0 := green_remainderProjection_apply_eq_zero h ψ (hn μ).1
-    have hm : v (x - unit _ μ) = 0 := green_remainderProjection_apply_eq_zero h ψ (hn μ).2
+    have hp : v (x + unit _ μ) = 0 := Gp_RsD_apply_eq_zero h ψ (hn μ).1
+    have hm : v (x - unit _ μ) = 0 := Gp_RsD_apply_eq_zero h ψ (hn μ).2
     simp [Dbw, Dfw, sub_add_cancel, hv, hp, hm, Ad]
   have hi : P₀ (DeltaP S (fun _ ↦ True) logM V 1 v) = Rr ψ :=
     (P_T_cinv (piF0_idem hG _) h.invertible.1 (Rr ψ)).trans
@@ -306,25 +436,25 @@ theorem remainderProjection_apply_eq_zero (h : HasResponseOperators hG ΩD V J)
   simp [hl, constraintOp0_eq_zero_of_scale_zero hx hv, piProj]
 
 /-- Core `lem:collar-kernels` (i). Only sites of `Ω₁` and their neighbours contribute to `Rφ`. -/
-theorem remainderProjection_eq_zero (h : HasResponseOperators hG ΩD V J)
+theorem RsD_eq_zero (h : HasResponseOperators hG ΩD V J)
     {φ : Scalars} (hφ : ∀ x ∈ innerCutSites S, φ x = 0) : Rr φ = 0 := by
   apply (pairForm0_nondegenerate (a0_pos S)).1
   intro ψ
   refine (RsD_symm S hG d₀ h.invertible.1 h.invertible.2.1 φ ψ).trans ?_
   change pairForm0 (aC S) φ (Rr ψ) = 0
-  exact wpair_eq_zero_of_disjoint fun x hx ↦ remainderProjection_apply_eq_zero h ψ (mt (hφ x) hx)
+  exact wpair_eq_zero_of_disjoint fun x hx ↦ RsD_apply_eq_zero h ψ (mt (hφ x) hx)
 
-/-- Core `lem:collar-kernels` (i), `𝒞DR = DG'R`. At `J = J(V)`,
-`retained_landau_current_clauses` supplies the two identities used here
-(`eq:gauge-fixing-identities`, `thm:landau-operators` (iv)). -/
+/-- Core `lem:collar-kernels` (i), `𝒞DR = DG'R`, from the two retained identities
+`G₁DR = DG'R` and `QG₁DR = 0` (`eq:gauge-fixing-identities`, `thm:landau-operators` (iv)). -/
 theorem responseRemainder_gradient (h : HasResponseOperators hG ΩD V J)
     (hW : WideDom S Dset)
-    (hg : RetainedLandauGaugeIdentities hG ΩD V F₁ (dirichletH1 hG ΩD V J))
+    (hD : F₁ ∘ₗ retainedLandauD hG ΩD V ∘ₗ Rr = retainedLandauD hG ΩD V ∘ₗ G' ∘ₗ Rr)
+    (hQ : retainedLandauQ hG ΩD V ∘ₗ F₁ ∘ₗ retainedLandauD hG ΩD V ∘ₗ Rr = 0)
     (φ : Scalars) : 𝒞 (D0 (aC S) V (Rr φ)) = D0 (aC S) V (G' (Rr φ)) := by
   -- The supported and ambient gradients agree on the output of G'R.
   let D := retainedLandauD hG ΩD V
   let u := G' (Rr φ)
-  have hD : D u = D0 (aC S) V u := by
+  have hDu : D u = D0 (aC S) V u := by
     have hu : P₀ u = u := (Gp_supp S hG V 1 Dset _ _ _).1
     have hv := QLieC.piF0_mem hG Dset u
     rw [hu] at hv
@@ -333,9 +463,9 @@ theorem responseRemainder_gradient (h : HasResponseOperators hG ΩD V J)
     refine piF1_eq_self_of_forall_notMem (D0L_apply_mem_lieC hG h.mem_complexified hv)
       fun i x hx ↦ ?_
     have hn := retained_nested_outside_scale_zero ΩD hW i x hx
-    have h₀ : u x = 0 := green_remainderProjection_apply_eq_zero h φ fun e ↦ hn (.inl e)
+    have h₀ : u x = 0 := Gp_RsD_apply_eq_zero h φ fun e ↦ hn (.inl e)
     have h₁ : u (x + unit _ i) = 0 :=
-      green_remainderProjection_apply_eq_zero h φ fun e ↦ hn (.inr e)
+      Gp_RsD_apply_eq_zero h φ fun e ↦ hn (.inr e)
     change Dfw (aC S) V i u x = 0
     simp [Dfw, h₀, h₁, Ad]
   -- On the input side it is G₁ that absorbs the projection.
@@ -343,17 +473,16 @@ theorem responseRemainder_gradient (h : HasResponseOperators hG ΩD V J)
     change F₁ (P₁ (D0L (aC S) V (P₀ (Rr φ)))) = _
     rw [retainedFluctuation_RsD_supported]
     exact cinv_P (piF1_idem hG _) _
-  have hg₁ : F₁ (D (Rr φ)) = D u := LinearMap.congr_fun hg.1 φ
+  have hg₁ : F₁ (D (Rr φ)) = D u := LinearMap.congr_fun hD φ
   -- The layer inverse reads only the retained, projected averages.
-  have hz : retainedLandauQ hG ΩD V (F₁ (D (Rr φ))) = 0 := LinearMap.congr_fun hg.2.2.1 φ
+  have hz : retainedLandauQ hG ΩD V (F₁ (D (Rr φ))) = 0 := LinearMap.congr_fun hQ φ
   have hproj : ΠL (Qv (F₁ (D (Rr φ)))) = 0 := by
     funext c
     by_cases hc : c ∈ retainedLayerBonds S ΩD
     · have he := congrFun hz c
       simp only [retainedLandauQ, LinearMap.comp_apply, retainedLayerExtendL_eq,
         extendLayerData, dite_eq_left hc] at he
-      have hp (A : Forms) : P₁ (F₁ A) = F₁ A := P_cinv (piF1_idem hG _) A
-      rw [piFunOn_apply_of_mem _ hc, ← hp (D (Rr φ))]
+      rw [piFunOn_apply_of_mem _ hc, ← piF1_dirichletG1 (D (Rr φ))]
       exact he
     · exact piFunOn_apply_of_notMem _ hc
   have hinv := cinv_P (piFunOn_idem (hG := hG) (retainedLayerBonds S ΩD))
@@ -361,7 +490,22 @@ theorem responseRemainder_gradient (h : HasResponseOperators hG ΩD V J)
   rw [hproj, map_zero] at hinv
   rw [responseRemainder_eq_Gtop, Gtop, Hop]
   simp only [LinearMap.sub_apply, LinearMap.comp_apply, ← hi, ← hinv, map_zero, sub_zero]
-  exact hg₁.trans hD
+  exact hg₁.trans hDu
+
+/-- Core `lem:collar-kernels` (i) from the gauge identities for the supported Green operator. -/
+theorem responseRemainder_gradient_of_gaugeIdentities (h : HasResponseOperators hG ΩD V J)
+    (hW : WideDom S Dset)
+    (hg : RetainedLandauGaugeIdentities hG ΩD V F₁ (dirichletH1 hG ΩD V J))
+    (φ : Scalars) : 𝒞 (D0 (aC S) V (Rr φ)) = D0 (aC S) V (G' (Rr φ)) :=
+  responseRemainder_gradient h hW hg.1 hg.2.2.1 φ
+
+/-- At the current, the fourth conjunct of `RetainedLandauCurrentClauses` supplies the gauge
+identities for `G₁` used in Core `lem:collar-kernels` (i), by `thm:landau-operators` (iv). -/
+theorem responseRemainder_gradient_of_current (h : HasResponseOperators hG ΩD V J)
+    (hW : WideDom S Dset) (hc : RetainedLandauCurrentClauses hG ΩD V J)
+    (hJ : J = current (aC S) hG V) (φ : Scalars) :
+    𝒞 (D0 (aC S) V (Rr φ)) = D0 (aC S) V (G' (Rr φ)) :=
+  responseRemainder_gradient_of_gaugeIdentities h hW (hc hJ).2.2.2.1 φ
 
 /-! ### The boundary identities -/
 
@@ -419,7 +563,7 @@ theorem responseRemainder_curl_cut (h : HasResponseOperators hG ΩD V J)
     (hRM : 2 * S.L ≤ S.R * S.L ^ S.mM) (hW : WideDom S Dset)
     {f : Forms} (hf : ∀ μ x, f μ x ∈ G.lieC) :
     𝒞 (Ds2 (aC S) V (D1 (aC S) V (P₁ f))) =
-      𝒞 (Ds2 (aC S) V (innerCut2 (D1 (aC S) V f))) := by
+      𝒞 (Ds2 (aC S) V (innerCut2 S (D1 (aC S) V f))) := by
   refine responseRemainder_Ds2_congr h hRM hW fun i j x hx ↦ ?_
   obtain ⟨ha, hb, hc, hd⟩ := piF1_plaquette (hG := hG) hW hf hx
   rw [innerCut2_apply_of_mem _ hx]
@@ -429,7 +573,7 @@ theorem responseRemainder_curl_cut (h : HasResponseOperators hG ΩD V J)
 theorem responseRemainder_hessian_cut (h : HasResponseOperators hG ΩD V J)
     (hRM : 2 * S.L ≤ S.R * S.L ^ S.mM) (hW : WideDom S Dset)
     {f : Forms} (hf : ∀ μ x, f μ x ∈ G.lieC) :
-    𝒞 (hessOp' (aC S) hG V (P₁ f)) = 𝒞 (innerCut1 (hessOp' (aC S) hG V f)) := by
+    𝒞 (hessOp' (aC S) hG V (P₁ f)) = 𝒞 (innerCut1 S (hessOp' (aC S) hG V f)) := by
   rw [← sub_eq_zero, ← map_sub]
   refine responseRemainder_eq_zero h hRM hW fun μ x hx ↦ sub_eq_zero.mpr ?_
   rw [innerCut1_apply_of_mem _ hx]
@@ -439,7 +583,7 @@ theorem responseRemainder_hessian_cut (h : HasResponseOperators hG ΩD V J)
 /-- Core `lem:collar-kernels` (ii), moving the plaquette cut past `D^*` under `𝒞`. -/
 theorem responseRemainder_two_cut (h : HasResponseOperators hG ΩD V J)
     (hRM : 2 * S.L ≤ S.R * S.L ^ S.mM) (hW : WideDom S Dset) (F : Two) :
-    𝒞 (Ds2 (aC S) V (innerCut2 F)) = 𝒞 (innerCut1 (Ds2 (aC S) V F)) := by
+    𝒞 (Ds2 (aC S) V (innerCut2 S F)) = 𝒞 (innerCut1 S (Ds2 (aC S) V F)) := by
   refine (responseRemainder_Ds2_congr h hRM hW (F' := F)
     fun _ _ _ hx ↦ innerCut2_apply_of_mem F hx).trans ?_
   rw [← sub_eq_zero, ← map_sub]
@@ -454,11 +598,11 @@ private theorem Ds1_congr_at {f g : Forms} {x : Fine}
   rw [Dbw, Dbw, (he μ).1, (he μ).2]
 
 /-- The divergence identity in Core `eq:response-cut`. -/
-theorem remainderProjection_divergence_cut (h : HasResponseOperators hG ΩD V J)
+theorem RsD_divergence_cut (h : HasResponseOperators hG ΩD V J)
     (hW : WideDom S Dset) {f : Forms} (hf : ∀ μ x, f μ x ∈ G.lieC) :
-    Rr (Ds1 (aC S) V (P₁ f)) = Rr (innerCut0 (Ds1 (aC S) V f)) := by
+    Rr (Ds1 (aC S) V (P₁ f)) = Rr (innerCut0 S (Ds1 (aC S) V f)) := by
   rw [← sub_eq_zero, ← map_sub]
-  refine remainderProjection_eq_zero h fun x hx ↦ sub_eq_zero.mpr ?_
+  refine RsD_eq_zero h fun x hx ↦ sub_eq_zero.mpr ?_
   rw [innerCut0_apply_of_mem _ hx]
   obtain ⟨z, hz, he⟩ : ∃ z, S.ef z ∈ S.Ω 1 ∧ Blocks.dinf x z ≤ 1 := by
     rcases hx with h | ⟨μ, h | h⟩
@@ -471,11 +615,11 @@ theorem remainderProjection_divergence_cut (h : HasResponseOperators hG ΩD V J)
   omega
 
 /-- Core `lem:collar-kernels` (ii), moving the bond cut past `D^*` under `RG'`. -/
-theorem remainderProjection_green_cut (h : HasResponseOperators hG ΩD V J) (ν : Forms) :
-    Rr (G' (Ds1 (aC S) V (innerCut1 ν))) =
+theorem RsD_Gp_cut (h : HasResponseOperators hG ΩD V J) (ν : Forms) :
+    Rr (G' (Ds1 (aC S) V (innerCut1 S ν))) =
       Rr (G' ((S.ef ⁻¹' S.Ω 1).indicator (Ds1 (aC S) V ν))) := by
   rw [← sub_eq_zero, ← map_sub, ← map_sub]
-  refine remainderProjection_green_eq_zero h fun x hx ↦ sub_eq_zero.mpr ?_
+  refine RsD_Gp_eq_zero h fun x hx ↦ sub_eq_zero.mpr ?_
   rw [Set.indicator_of_mem (show x ∈ S.ef ⁻¹' S.Ω 1 from hx)]
   refine Ds1_congr_at fun μ ↦ ⟨innerCut1_apply_of_mem ν (.inl hx), innerCut1_apply_of_mem ν ?_⟩
   exact .inr (by rw [sub_add_cancel]; exact hx)
