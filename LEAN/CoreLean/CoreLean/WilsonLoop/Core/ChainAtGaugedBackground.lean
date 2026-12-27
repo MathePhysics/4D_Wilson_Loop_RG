@@ -121,7 +121,7 @@ theorem RChoice.exists_chainConfig_gauge_eq {r : ℝ} (hr : G.IsLogRadius r) (L 
   refine ⟨c, A, hc, hA, fun {C} hCL {n ℓ P 𝔫} h𝔫 {hL ρ hρ K' Kd K ε₁ α₀ α₁ α₁' c' V W₀ V₀ VΛ Vn eMc
     v} hv H H₀ Hc hα hK hα₀ hα₁ hn {PN} hN hCd hO {Y₁ Y₂ Y₃ Y} hY hYW {ε} hAε hε {U} hU
     {R s z Θ F} hV hD ↦ ?_⟩
-  have H' := (H.gauge hv).chainHyp Hc hK
+  have H' := ChainHyp.mk (H.gauge v hv) Hc hK
   have hε₁ := H'.ε₁_le_a₁v
   obtain ⟨W, hW⟩ := H.isOfMinimiser.exists_support_toDomainSeq_eq_supportPlus ℓ
   have HU := (hW ▸ H.isOfMinimiser.minimiserHyp hO.minimiserSetting.isMinimalOrbit

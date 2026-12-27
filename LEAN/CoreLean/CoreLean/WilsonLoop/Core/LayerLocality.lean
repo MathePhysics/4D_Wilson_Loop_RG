@@ -28,6 +28,8 @@ not matter.
   `CoreLean.WilsonLoop.DomainSeq.HasCollar.containsPlaquetteBlocks`: a union of cells of
   `T^{(n)}` with `Ω_{n+1} = ∅` does, and so does a set which contains the neighbourhood of `Ω₁` of
   the width `2 a₁`.
+* `CoreLean.WilsonLoop.DomainSeq.HasCollar.mem_bondsWithin`: such a set contains both ends of every
+  bond of a layer of positive order.
 * `CoreLean.WilsonLoop.Data.EqOnLayers.eqOnBondsIn_dataPlaqField_of_containsPlaquetteBlocks`: data
   which agree at the bonds of the layers with both ends in such a `W` have the same data on the
   plaquettes of the layers in `W`.
@@ -100,6 +102,18 @@ theorem HasCollar.containsPlaquetteBlocks (hW : D.HasCollar W) (hRM : 2 * S.L �
   fun _ hi _ _ hq ht₁ ht₂ _ _ _ hx ↦ (Scales.mem_bondCells.1 hx).elim
     (fun hx' ↦ hW.mem_of_touch hRM hi hq (hx' ▸ ht₁))
     fun hx' ↦ hW.mem_of_touch hRM hi hq (hx' ▸ ht₂)
+
+/-- **The bonds of the layers of positive order lie in a set with the collar** (Core, the remark
+after `def:support`), for a sequence with `2L ≤ RM`: both ends of a bond of `Γ_i`, `i ≥ 1`, lie in
+its blocks (`HasCollar.bondCells_subset`).  So a bond of a layer with an end outside the set is a
+bond of `T^{(0)}`. -/
+theorem HasCollar.mem_bondsWithin (hW : D.HasCollar W) (hRM : 2 * S.L ≤ R * S.L ^ e) {i : ℕ}
+    {hi : i ≤ S.k} (hi0 : 1 ≤ i) {b : Fin 4 × Site (S.cellNum i)} (hb : b ∈ D.layerBonds i hi) :
+    b ∈ S.bondsWithin i hi W :=
+  have h := hW.bondCells_subset hRM hi hi0 le_rfl
+    (Scales.mem_bondsMeeting.2 (D.mem_layerBonds.1 hb).1)
+  Scales.mem_bondsWithin.2
+    ⟨h (S.centre_mem_bondCells_left hi b), h (S.centre_mem_bondCells_right hi b)⟩
 
 @[deprecated "Use `DomainSeq.HasCollar.containsPlaquetteBlocks`." (since := "2026-12-24")]
 theorem containsPlaquetteBlocks_of_mem_of_dinf_le (hRM : 2 * S.L ≤ R * S.L ^ e)

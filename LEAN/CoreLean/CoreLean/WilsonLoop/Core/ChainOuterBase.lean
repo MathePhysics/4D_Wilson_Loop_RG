@@ -271,7 +271,8 @@ theorem isMinimal_restrict_chainOuter (H : ρ.ChainHyp 𝔟 hL hρ K' Kd K ε₁
     (hρ.chainOuterSeq_Ω_subset_chainNewSeq_Ω hL 𝔟.M₁_le 𝔟.eMc_add_two_le) HUn.two_mul_L_le
     HU.two_mul_L_le (hρ.hasCollar_chainNewSupport hL) H.hasCollar_chainOuterInter hYW₁
     HU.containsLayerBlocks H.ε₁_pos.le H.ε₁_le_a₁v H.isRegularData_box
-    (H.isRegularData_outer.mono_set (inter_subset_inter subset_rfl ℓ.support_subset_supportPlus))
+    (H.isRegularData_chainOuterAverages.mono_set
+      (inter_subset_inter subset_rfl ℓ.support_subset_supportPlus))
     (H.isMinimal_chainBoxMember HUn) (hρ.restrict_mem_fieldsWithData_chainOuterAverages 𝔟 hL
       (inter_subset_inter subset_rfl ℓ.support_subset_supportPlus) HU.containsLayerBlocks)
 
@@ -358,7 +359,7 @@ theorem isSupportBackgroundBase_chainOuter
   have hreg : IsRegularData 𝔟.hr (hρ.chainOuterSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le) Y.sites
       (hρ.chainOuterAverages 𝔟 hL V VΛ) ε₁ := by
     rw [hYs]
-    exact H.isRegularData_outer.mono_set
+    exact H.isRegularData_chainOuterAverages.mono_set
       (inter_subset_inter subset_rfl ℓ.support_subset_supportPlus)
   have hmin : IsMinimal 𝔟.hr (hρ.chainOuterSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le) Y.sites 𝔟.hG
       K'.a₀v (hρ.chainOuterAverages 𝔟 hL V VΛ) (SupportField.restrict Y.sites U) := by

@@ -19,8 +19,6 @@ bonds of all the layers of a label have the same background.
 
 * `Label.hasCollar_supportPlus`, `Label.containsLayerBlocks_supportPlus`: `W⁺` has the collar of
   `def:support` for the sequence of its label, and contains the blocks of the bonds of the layers.
-* `DomainSeq.HasCollar.mem_bondsWithin`: the bonds of the layers of positive order lie in a set with
-  the collar.
 * `DomainSeq.mem_layerBonds_zero_cast_iff`: the bonds of the layer `0` as bonds of the fine
   lattice are those with no end in `Ω₁`.
 * `Data.EqOnLayers.background_apply_eq`: data which agree on the bonds of the layers in `W` have
@@ -61,18 +59,6 @@ theorem mem_layerBonds_zero_cast_iff {μ : Fin 4} {x : Site S.size} :
   (mem_layerBonds_zero D).trans
     (and_congr (iff_of_eq (congrArg (· ∉ D.Ω 1) (S.centre_cells_zero_cast x)))
       (iff_of_eq (congrArg (· ∉ D.Ω 1) (S.centre_cells_zero_cast_add_unit x μ))))
-
-/-- **The bonds of the layers of positive order lie in a set with the collar** (Core, the remark
-after `def:support`), for a sequence with `2L ≤ RM`: both ends of a bond of `Γ_i`, `i ≥ 1`, lie in
-its blocks (`HasCollar.bondCells_subset`).  So a bond of a layer with an end outside the set is a
-bond of `T^{(0)}`. -/
-theorem HasCollar.mem_bondsWithin {W : Finset (Site S.size)} (hW : D.HasCollar W)
-    (hRM : 2 * S.L ≤ R * S.L ^ e) {i : ℕ} {hi : i ≤ S.k} (hi0 : 1 ≤ i)
-    {b : Fin 4 × Site (S.cellNum i)} (hb : b ∈ D.layerBonds i hi) : b ∈ S.bondsWithin i hi W :=
-  have h := hW.bondCells_subset hRM hi hi0 le_rfl
-    (Scales.mem_bondsMeeting.2 (D.mem_layerBonds.1 hb).1)
-  Scales.mem_bondsWithin.2
-    ⟨h (S.centre_mem_bondCells_left hi b), h (S.centre_mem_bondCells_right hi b)⟩
 
 end DomainSeq
 

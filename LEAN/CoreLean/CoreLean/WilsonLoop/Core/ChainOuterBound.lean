@@ -27,7 +27,7 @@ boxes (`Label.IsNearBoxFields`).
   boxes the averages of `U_{n,Λ}` are near `1`, by `cor:axial-straight`.
 * `CoreLean.WilsonLoop.Label.AreSmallOld.exists_norm_bondLog_chainCutData_averages_le`:
   `‖B_1‖ ≤ 5C_s B₃a` if `𝖵^Λ` is regular with the constant `2a`.
-* `CoreLean.WilsonLoop.Label.RChoice.exists_chainRegular_outerField`: the two fields of
+* `CoreLean.WilsonLoop.Label.RChoice.exists_outerField_bounds`: the two fields of
   `RChoice.ChainInvariantHyp` on `B_1`.
 
 ## Implementation notes
@@ -297,10 +297,10 @@ theorem AreSmallOld.exists_norm_bondLog_chainCutData_averages_le {r : ℝ} (hr :
 /-- **The two hypotheses of the chain on `B_1`** (Core, `prop:chain-regular`, (H2)): with the
 numbers and hypotheses of `AreSmallOld.exists_norm_bondLog_chainCutData_averages_le`, for the
 treated components of an operation, and with `5C_s B₃a ≤ C_d ε₁`.  They are the fields
-`chainRegular_bondDeviation_outer_lt_one` and `chainRegular_norm_outerField_le` of
+`bondDeviation_outer_lt_one_of_mem_bondsWithin` and `norm_outerField_le_of_mem_bondsWithin` of
 `RChoice.ChainInvariantHyp`.  The last condition holds for the number
 `ε₁ = max{4L², 5C_s}B₃a_⋆` of `eq:chain-constants`, as `C_d ≥ 1`. -/
-theorem RChoice.exists_chainRegular_outerField {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput) :
+theorem RChoice.exists_outerField_bounds {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput) :
     ∃ Cs : ℝ, 1 ≤ Cs ∧ ∃ cs : ℝ, 0 < cs ∧ ∀ {C : CubeSystem} {n : ℕ} {ℓ : Label C n}
       {P : OperationParams} {ρ : ℓ.RChoice} (hρ : ρ.TreatsSmallOld P)
       {𝔟 : BoundaryParams C G}, 𝔟.r = r → ∀ (hL : 28 ≤ C.L) {K : MinimiserConstants G 𝔟.r C.L},
@@ -324,6 +324,9 @@ theorem RChoice.exists_chainRegular_outerField {r : ℝ} (hr : G.IsLogRadius r) 
   intro C n ℓ P ρ hρ 𝔟 hbr hL K hb hK t ht Kd V W₀ VΛ a ε₁ ha ha₁ hacs hε hV hN
   exact ⟨fun j hj b hbl hbY ↦ (H hρ hbr hL hb hK ht ha ha₁ hacs hV hN j hj b hbl hbY).1,
     fun j hj b hbl hbY ↦ (H hρ hbr hL hb hK ht ha ha₁ hacs hV hN j hj b hbl hbY).2.trans hε⟩
+
+@[deprecated (since := "2026-12-26")]
+alias RChoice.exists_chainRegular_outerField := RChoice.exists_outerField_bounds
 
 end Label
 
