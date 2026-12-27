@@ -782,6 +782,19 @@ theorem coreAttachments : True := by
   have _ := @MinimiserConstants.eventually_exists_isStepFactorsConstants
   -- the representative `F^d` of the box, for the data `𝖥^Λ` of the first field (def:chain-fields)
   have _ := @CubeTestParams.IsBoxPairCentre.exists_boxPairMatchedField_eq
+  -- the first two fields of the chain with parameters (def:chain-fields)
+  have _ := @Label.AreSmallOld.firstField_congr
+  have _ := @Label.AreSmallOld.secondField_congr
+  have _ := @Label.AreSmallOld.cutRows_firstFieldRows
+  have _ := @Label.AreSmallOld.exists_matchedBoxData_eq
+  -- the representative of the box at a pair on the entry bonds (def:chain-fields)
+  have _ := @CubeTestParams.boxPairMatch_add_unit
+  have _ := @CubeTestParams.eq_boxPairMatch
+  have _ := @CubeTestParams.forestGauge_boxPairMatchedField_smul
+  have _ := @CubeTestParams.IsBoxPairCentre.boxPairMatch_eq_one
+  have _ := @CubeTestParams.boxPairMatchedField_apply_of_mem_entryLines
+  have _ := @CubeTestParams.boxPairMatchedField_apply_of_notMem_bondsMeeting
+  have _ := @CubeTestParams.boxPairMatch_apply_of_notMem
   trivial
 
 end CoreLean.WilsonLoop

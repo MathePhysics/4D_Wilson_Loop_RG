@@ -110,6 +110,21 @@ theorem gluedLabelData_congr_oldField {α : Type*} {Y₁ : Finset (Site C.size)}
   · exact h hb.2
   all_goals rfl
 
+/-- **The data `𝖵^c[𝐔]` at a bond** read the reference data of the boxes at this bond, if it has an
+end in a box, and otherwise the averages at this bond (Core, `def:chain-pair`(i)). -/
+theorem pairCutData_apply_congr {W₀ W₀' : ComplexData N C.toScales} {U U' : Config N C.size} {i : ℕ}
+    (hi : i ≤ C.k) {b : Fin 4 × Site (C.cellNum i)}
+    (hW : b ∈ ℓ.chainBoxBonds P 𝒳 i hi → W₀ i b.1 b.2 = W₀' i b.1 b.2)
+    (hU : b ∉ ℓ.chainBoxBonds P 𝒳 i hi →
+      C.complexAverages U i b.1 b.2 = C.complexAverages U' i b.1 b.2) :
+    ℓ.pairCutData P 𝒳 W₀ U i b.1 b.2 = ℓ.pairCutData P 𝒳 W₀' U' i b.1 b.2 := by
+  by_cases h : b ∈ ℓ.chainBoxBonds P 𝒳 i hi
+  · rw [pairCutData, pairCutData, ComplexData.piecewise_apply_of_mem hi h,
+      ComplexData.piecewise_apply_of_mem hi h, hW h]
+  · rw [pairCutData, pairCutData, ComplexData.piecewise_apply_of_notMem hi h,
+      ComplexData.piecewise_apply_of_notMem hi h]
+    exact ComplexData.piecewise_apply_congr hi fun _ ↦ hU h
+
 namespace AreSmallOld
 
 variable {h𝒳 : ℓ.AreSmallOld P 𝒳} {G : GaugeGroup N} [CompactSpace G.carrier]
@@ -153,15 +168,10 @@ theorem secondConfig_congr (hY : (C.cells n ℓ.ord_le).IsUnion Y₂)
     (DomainSeq.localisedSeq_Ω_of_lt n.lt_succ_self) hY inter_subset_left
     (fun i hi hin b hb _ ↦ ?_) hH fun _ _ ↦ rfl
   have hbY := Scales.bondsWithin_mono inter_subset_left hb
-  by_cases hbΛ : b ∈ ℓ.chainBoxBonds P 𝒳 i hi
-  · rw [pairCutData, pairCutData, ComplexData.piecewise_apply_of_mem hi hbΛ,
-      ComplexData.piecewise_apply_of_mem hi hbΛ]
-    obtain ⟨rfl, hbΛ⟩ := mem_chainBoxBonds.1 hbΛ
-    exact hΛ b hbY hbΛ
-  · rw [pairCutData, pairCutData, ComplexData.piecewise_apply_of_notMem hi hbΛ,
-      ComplexData.piecewise_apply_of_notMem hi hbΛ]
-    exact ComplexData.piecewise_apply_congr hi fun _ ↦
-      Scales.complexAverages_congr hY hU hin hbY
+  refine pairCutData_apply_congr hi (fun h ↦ ?_) fun _ ↦
+    Scales.complexAverages_congr hY hU hin hbY
+  obtain ⟨rfl, hbΛ⟩ := mem_chainBoxBonds.1 h
+  exact hΛ b hbY hbΛ
 
 /-- **The third configuration of the chain reads the pair on `Y₁`** (Core, `def:chain-pair`(v)), a
 union of cells of `T^{(n)}`, for equal second configurations: besides the configuration and the form
