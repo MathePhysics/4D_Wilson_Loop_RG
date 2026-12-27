@@ -1090,6 +1090,7 @@ public import CoreLean.WilsonLoop.Core.LinearSizeBounds
 public import CoreLean.WilsonLoop.Core.LinearSizeCard
 public import CoreLean.WilsonLoop.Core.LinearSizeDiameter
 public import CoreLean.WilsonLoop.Core.LinearisedFormBridge
+public import CoreLean.WilsonLoop.Core.LinearisedMoveReference
 public import CoreLean.WilsonLoop.Core.LinfDist
 public import CoreLean.WilsonLoop.Core.LinkExtension
 public import CoreLean.WilsonLoop.Core.LinkRestriction
