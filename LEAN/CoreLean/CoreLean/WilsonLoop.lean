@@ -190,6 +190,7 @@ public import CoreLean.WilsonLoop.Core.BondsIn
 public import CoreLean.WilsonLoop.Core.BondsInEmpty
 public import CoreLean.WilsonLoop.Core.BoundaryBondDerivative
 public import CoreLean.WilsonLoop.Core.BoundaryBondDiffeo
+public import CoreLean.WilsonLoop.Core.BoundaryBonds
 public import CoreLean.WilsonLoop.Core.BoundaryChange
 public import CoreLean.WilsonLoop.Core.BoundaryChangeDomain
 public import CoreLean.WilsonLoop.Core.BoundaryChangeExistence
@@ -1566,6 +1567,7 @@ public import CoreLean.WilsonLoop.Core.SequenceOperatorsNearOne
 public import CoreLean.WilsonLoop.Core.SequenceOperatorsOneLie
 public import CoreLean.WilsonLoop.Core.SequenceOperatorsStar
 public import CoreLean.WilsonLoop.Core.SequenceSiteDistance
+public import CoreLean.WilsonLoop.Core.SequenceSiteDistanceBall
 public import CoreLean.WilsonLoop.Core.SequenceSiteDistanceLayers
 public import CoreLean.WilsonLoop.Core.SequenceSpacingDistance
 public import CoreLean.WilsonLoop.Core.SequenceSupport
