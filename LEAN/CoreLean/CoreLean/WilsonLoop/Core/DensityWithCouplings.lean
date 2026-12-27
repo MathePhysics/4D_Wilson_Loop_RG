@@ -27,7 +27,9 @@ new scale; this file provides the operations on the shared data which express th
 * `Density.isDensity_of_isEmpty`: a density without terms is a density as soon as its families
   are in their classes.
 * `CoreTerm.IsDensityTerm.of_exponent_eq`: the shared data enter `IsDensityTerm` through the
-  exponent only; `CoreTerm.exponent_congr_of_ord_zero`: at the order `0` only through `g₀`.
+  exponent and the couplings (the common radii of the boundary and relic terms) only;
+  `CoreTerm.IsDensityTerm.of_exponent_eq_of_ord_zero`: at the order `0` through the exponent only;
+  `CoreTerm.exponent_congr_of_ord_zero`: at the order `0` only through `g₀`.
 * `CoreTerm.exponent_congr`, `Density.IsDensity.withCouplings_of_eqUpTo`: the exponent of a term
   of the order `n`, and the density predicate, read the shared data up to the scale `n` only.
 
@@ -234,11 +236,28 @@ namespace CoreTerm
 variable [CompactSpace G.carrier] [NeZero N] {n : ℕ} {t : CoreTerm C G n}
   {c : DensityConstants C G} {D D' : DensityCouplings N C} {S : DensitySpaces N C}
 
-/-- **A term of a density is a term for other shared data with the same exponent**: the shared
-data enter `IsDensityTerm` through the exponent only. -/
+/-- **A term of a density is a term for other shared data with the same exponent and the same
+couplings**: the shared data enter `IsDensityTerm` through the exponent and, through the common
+radii of the boundary and relic terms (`DensityConstants.boundaryRadii`), the couplings only. -/
 theorem IsDensityTerm.of_exponent_eq (h : t.IsDensityTerm c D S)
-    (hexp : t.exponent c D = t.exponent c D') : t.IsDensityTerm c D' S :=
-  { h with integrand_eq := hexp ▸ h.integrand_eq }
+    (hexp : t.exponent c D = t.exponent c D') (hg : D.coupling = D'.coupling) :
+    t.IsDensityTerm c D' S :=
+  { h with
+    integrand_eq := hexp ▸ h.integrand_eq
+    boundary := hg ▸ h.boundary
+    relic := hg ▸ h.relic }
+
+/-- **A term of a density of the order `0` is a term for other shared data with the same
+exponent**: it has no boundary terms, and no relic terms, so the couplings enter through the
+exponent only. -/
+theorem IsDensityTerm.of_exponent_eq_of_ord_zero {t : CoreTerm C G 0}
+    (h : t.IsDensityTerm c D S) (hexp : t.exponent c D = t.exponent c D') :
+    t.IsDensityTerm c D' S :=
+  { h with
+    integrand_eq := hexp ▸ h.integrand_eq
+    boundary := fun j ↦ j.elim0
+    relic := fun r hr ↦ absurd ((t.label.relic_scale r hr).1.trans (t.label.relic_scale r hr).2)
+      (by norm_num) }
 
 /-- **The exponent of a term of the order `n` reads the shared data up to the scale `n` only**
 (`TermAction.eval_congr`). -/
@@ -268,7 +287,7 @@ theorem IsDensity.withCouplings_of_eqUpTo (h : ϱ.IsDensity c S) (hD : ϱ.coupli
     (ϱ.withCouplings D).IsDensity c S :=
   have hr := h.isRegularUpTo.of_eqUpTo hD
   ⟨hr.regular, hr.regularC, hr.real,
-    fun i ↦ (h.term i).of_exponent_eq (CoreTerm.exponent_congr _ hD)⟩
+    fun i ↦ (h.term i).of_exponent_eq (CoreTerm.exponent_congr _ hD) hD.coupling_eq⟩
 
 end Density
 

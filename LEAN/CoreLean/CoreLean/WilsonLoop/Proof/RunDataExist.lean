@@ -67,16 +67,17 @@ variable {N : ℕ} {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N]
 
 /-- **Constants of densities with given numbers `K` of `thm:minimiser`**, a block size
 `M_c = L^{eMc}` with `L² M_c ≤ M` and `M_c ≥ L (R₂ + 1) M₁`, the mean transports, a rate `κ`, radii
-of the collection, data of the operation of every order and a number `s` of the box backgrounds
-(Core `def:density`, `eq:block-size`, `eq:layer-condition`, `eq:deviation-test`,
-`def:collection`).  The bounds and the radii of the families of terms have the value `1`, and a user
-sets them by `DensityConstants.withTermBounds`; the thresholds, the radii `α_{0,j}`, `α_{1,j}`, the
-softness, and the depth and the thresholds of the operation are placeholders, which
+of the collection, numbers `c_θ`, `c_h` of the common radii of the boundary and relic terms, data
+of the operation of every order and a number `s` of the box backgrounds (Core `def:density`,
+`eq:block-size`, `eq:layer-condition`, `eq:deviation-test`, `def:collection`,
+`thm:step-density`).  The bounds and the radii of the families of terms have the value `1`, and a
+user sets them by `DensityConstants.withTermBounds`; the thresholds, the radii `α_{0,j}`,
+`α_{1,j}`, the softness, and the depth and the thresholds of the operation are placeholders, which
 `ParameterConstants.TubeSetting.runData` replaces by the parameters of the tube. -/
-@[simps r minimiser eMc 𝔱 κ collection op boxSmallness]
+@[simps r minimiser eMc 𝔱 κ collection cθ ch op boxSmallness]
 def DensityConstants.ofMinimiser {C : CubeSystem} {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput)
     (K : MinimiserConstants G r C.L) (eMc : ℕ) (he : eMc + 2 ≤ C.eM)
-    (hK : C.L * (K.R₂ + 1) * K.M₁ ≤ C.L ^ eMc) (κ : ℝ) (ρ : CollectionRadii)
+    (hK : C.L * (K.R₂ + 1) * K.M₁ ≤ C.L ^ eMc) (κ : ℝ) (ρ : CollectionRadii) (cθ ch : ℝ)
     (op : ℕ → ROperationParams) (s : ℝ) : DensityConstants C G where
   r := r
   hr := hr
@@ -99,6 +100,8 @@ def DensityConstants.ofMinimiser {C : CubeSystem} {r : ℝ} (hr : G.IsLogRadius 
   α₁ _ := 1
   ϱ _ := 1
   B₀ := 1
+  cθ := cθ
+  ch := ch
   collection := ρ
   op := op
   boxSmallness := s
@@ -107,8 +110,8 @@ def DensityConstants.ofMinimiser {C : CubeSystem} {r : ℝ} (hr : G.IsLogRadius 
 theorem DensityConstants.hasPreCouplingNumbers_ofMinimiser {C : CubeSystem} {r : ℝ}
     (hr : G.IsLogRadius r) (hG : G.LieInput) (K : MinimiserConstants G r C.L) (eMc : ℕ)
     (he : eMc + 2 ≤ C.eM) (hK : C.L * (K.R₂ + 1) * K.M₁ ≤ C.L ^ eMc) (κ : ℝ)
-    (ρ : CollectionRadii) (op : ℕ → ROperationParams) (s : ℝ) :
-    (ofMinimiser hr hG K eMc he hK κ ρ op s).HasPreCouplingNumbers K eMc :=
+    (ρ : CollectionRadii) (cθ ch : ℝ) (op : ℕ → ROperationParams) (s : ℝ) :
+    (ofMinimiser hr hG K eMc he hK κ ρ cθ ch op s).HasPreCouplingNumbers K eMc :=
   ⟨rfl, rfl, rfl⟩
 
 /-- **The run data of a tube have the numbers of the constants they are formed from.** -/

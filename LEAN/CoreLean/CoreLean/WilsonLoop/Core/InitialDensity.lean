@@ -242,7 +242,7 @@ theorem isDensity_initial_withCouplings (g : ℕ → ℝ) (c : DensityConstants 
   regular _ _ h1 h0 := absurd (h1.trans h0) (by norm_num)
   regularC _ _ h1 h0 := absurd (h1.trans h0) (by norm_num)
   real := DensityCouplings.isRealOnReal_zero _ _
-  term _ := (isDensityTerm_initialTerm g c S).of_exponent_eq
+  term _ := (isDensityTerm_initialTerm g c S).of_exponent_eq_of_ord_zero
     (CoreTerm.exponent_congr_of_ord_zero _ hD.symm)
 
 /-- **`ϱ₀` is a density of the order `0`**, with its own shared data, for every choice of numbers

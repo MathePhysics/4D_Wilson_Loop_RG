@@ -245,15 +245,16 @@ def ROperationParams.witness (width : ℕ) (hw : 3 ≤ width) {aStar : ℝ} (ha 
 /-- **The numbers of a run which the conditions on the smallness of `γ` in the existence of the run
 data do not read** (`PreCouplingConstants.eventually_exists_isWLRun`): the rate `κ`
 ([WL] `app:constants`, stage 3), the radii `ρ`, `ρ̄` and the number `θ` of the collection (Core
-`def:collection`, `def:evaluation-pairs`), the factor `K_m` of the second threshold of a step (Core
-`def:step-regions`(vi)), and the width of the operation of every order (Core
+`def:collection`, `def:evaluation-pairs`), the numbers `c_θ`, `c_h` of the common radii of the
+boundary and relic terms (Core `thm:step-density`), the factor `K_m` of the second threshold of a
+step (Core `def:step-regions`(vi)), and the width of the operation of every order (Core
 `def:treated-components`(v)).
 
 They enter the densities, so the existence statements on the runs take them as arguments, for every
 tube setting and after `γ`: the radii `ρ_i` are functions of the tube, and so is the width of the
 order `n`, which the Core takes from the locality of the fresh density of this order (the remark
-before `prop:step-locality`), whereas `κ` and `K_m` are chosen before `γ`, which is a special
-case.
+before `prop:step-locality`), whereas `κ`, `c_θ`, `c_h` and `K_m` are chosen before `γ`, which is
+a special case.
 
 A result whose threshold for `γ` depends on one of these numbers has to bound the number before `γ`
 in its own statement.  Known so far:
@@ -268,6 +269,10 @@ structure RunNumbers where
   κ : ℝ
   /-- The radii of the collection. -/
   collection : CollectionRadii
+  /-- The number `c_θ` of the radii of rotation of the boundary and relic terms. -/
+  cθ : ℝ
+  /-- The number `c_h` of the radii of the boundary fields of the boundary and relic terms. -/
+  ch : ℝ
   /-- The factor `K_m`. -/
   Km : ℝ≥0∞
   one_le_Km : 1 ≤ Km
@@ -285,6 +290,10 @@ structure HasRunNumbers (R : RunNumbers) : Prop where
   κ_eq : 𝔇.c.κ = R.κ
   /-- The radii of the collection are those of `R`. -/
   collection_eq : 𝔇.c.collection = R.collection
+  /-- The number `c_θ` of the radii of rotation is that of `R`. -/
+  cθ_eq : 𝔇.c.cθ = R.cθ
+  /-- The number `c_h` of the radii of the boundary fields is that of `R`. -/
+  ch_eq : 𝔇.c.ch = R.ch
   /-- The factor of the second threshold is `K_m`. -/
   Km_eq : 𝔇.Km = R.Km
   /-- The operation of every order has the width of `R`. -/

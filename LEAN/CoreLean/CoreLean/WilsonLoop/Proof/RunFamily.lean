@@ -75,7 +75,7 @@ variable {N : ℕ}
 /-- **The constants of densities with the bounds and the radii of the families of terms of `T`** at
 the reference couplings `ĝ_j` ([WL] `app:constants`, stage 4; Core `thm:collected-step`,
 `def:other-terms`): `E₀`, `ᾱ₀`, `ᾱ₁`, `B₀`, `E^c_j = E^c_0 ĝ_j^{κ₀ - 4}` and `ϱ_j = ĝ_j^{κ₀}`. -/
-@[simps E₀ ᾱ₀ ᾱ₁ B₀ Ec ϱ r minimiser eMc κs ε ϑ 𝔱 κ α₀ α₁ collection op boxSmallness]
+@[simps E₀ ᾱ₀ ᾱ₁ B₀ Ec ϱ r minimiser eMc κs ε ϑ 𝔱 κ α₀ α₁ cθ ch collection op boxSmallness]
 def DensityConstants.withTermBounds {C : CubeSystem} {G : GaugeGroup N} [NeZero N]
     [CompactSpace G.carrier] (c : DensityConstants C G) (T : TermConstants) (ĝ : ℕ → ℝ) :
     DensityConstants C G :=
@@ -527,7 +527,7 @@ theorem PreCouplingConstants.eventually_exists_isWLRun {G : GaugeGroup N} [NeZer
     (DensityConstants.ofMinimiser (C := S.cubeSystem) P.isLogRadius G.lieInput_of_compactSpace
       P.K eMc
       ((Nat.add_le_add_right hC.eMc_le 2).trans C.eM₂_add_two_le)
-      hQ.L_mul_R₂_add_one_mul_M₁_le (R S).κ (R S).collection
+      hQ.L_mul_R₂_add_one_mul_M₁_le (R S).κ (R S).collection (R S).cθ (R S).ch
       (fun j ↦ .witness ((R S).width j) ((R S).three_le_width j) ha) 1).withTermBounds T S.ref
   have hc₀ S : (c₀ S).HasPreCouplingNumbers P.K eMc := ⟨rfl, rfl, rfl⟩
   have hrun S := (h S).1.1 (c₀ S) (hc₀ S) (R S).one_le_Km
@@ -547,7 +547,7 @@ theorem PreCouplingConstants.eventually_exists_isWLRun {G : GaugeGroup N} [NeZer
           ((𝔇₀.runData S).hasCoreNumbers_withCoreNumbers b) rfl⟩
   exact ⟨𝔇, hwl,
     (ParameterConstants.RunFamily.HasTermBounds.of_runData fun _ ↦ rfl).withCoreNumbers _,
-    fun S ↦ ⟨hnum S, ⟨rfl, rfl, rfl, fun _ ↦ rfl⟩, hnumop S, rfl⟩⟩
+    fun S ↦ ⟨hnum S, ⟨rfl, rfl, rfl, rfl, rfl, fun _ ↦ rfl⟩, hnumop S, rfl⟩⟩
 
 end WilsonLoop
 

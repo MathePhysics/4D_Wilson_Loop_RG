@@ -585,6 +585,7 @@ public import CoreLean.WilsonLoop.Core.DeltaPiCurrent
 public import CoreLean.WilsonLoop.Core.Density
 public import CoreLean.WilsonLoop.Core.DensityAxialBackground
 public import CoreLean.WilsonLoop.Core.DensityComplexIntegral
+public import CoreLean.WilsonLoop.Core.DensityConstants
 public import CoreLean.WilsonLoop.Core.DensityCouplingsScale
 public import CoreLean.WilsonLoop.Core.DensityExpansion
 public import CoreLean.WilsonLoop.Core.DensityExponentBound

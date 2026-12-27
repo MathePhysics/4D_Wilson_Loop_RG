@@ -211,14 +211,16 @@ theorem IsRunData.isConstructionSetting {K : DensityConstructionConstants} (hR :
 end ParameterConstants.TubeSetting
 
 /-- **Run data of a family with the bounds of the constants of the terms of `K` have the constants
-of the construction `K`** at the reference couplings of every tube setting, if they have its rate
-and its numbers `θ`, `ρ̄` of the collection. -/
+of the construction `K`** at the reference couplings of every tube setting, if they have its rate,
+its numbers `θ`, `ρ̄` of the collection and its numbers `c_θ`, `c_h` of the common radii of the
+boundary and relic terms. -/
 theorem ParameterConstants.RunFamily.HasTermBounds.isConstructionConstants {L : ℕ}
     {PC : ParameterConstants L} {𝔇 : PC.RunFamily G} {K : DensityConstructionConstants}
     (h : 𝔇.HasTermBounds K.terms) (S : PC.TubeSetting) (hκ : (𝔇.runData S).c.κ = K.κ)
     (hθ : (𝔇.runData S).c.collection.θ = K.θ)
     (hρ : ((𝔇.runData S).c.collection.ρbar₀, (𝔇.runData S).c.collection.ρbar₁,
-      (𝔇.runData S).c.collection.ρbar₂) = K.ρbar) :
+      (𝔇.runData S).c.collection.ρbar₂) = K.ρbar)
+    (hcθ : (𝔇.runData S).c.cθ = K.cθ) (hch : (𝔇.runData S).c.ch = K.ch) :
     (𝔇.runData S).c.IsConstructionConstants K S.ref where
   κ_eq := hκ
   E₀_eq := h.E₀_eq S
@@ -229,6 +231,8 @@ theorem ParameterConstants.RunFamily.HasTermBounds.isConstructionConstants {L : 
   Ec_eq j _ := h.Ec_eq S j
   θ_eq := hθ
   ρbar_eq := hρ
+  cθ_eq := hcθ
+  ch_eq := hch
 
 /-! ### The densities of a history -/
 

@@ -87,9 +87,12 @@ thresholds (`WLThresholds`, `Proof/ConstantThresholds.lean`).
     Core `prop:localised-action` (`eq:localised-radii`), at most a multiple of the number
     `M² c_sp` of that proof, so it is a condition on the number `c'_loc` there, which enters the
     values of the radii of the terms (through `γ^f(M)`) and is not a bound on a constant of the
-    Lean structures.  Also the lower bound of `E^c_0` (Core `eq:collected-constant`) and the value
+    Lean structures.  Also the lower bound of `E^c_0` (Core `eq:collected-constant`), the value
     `C_* M⁶ C₉` of the number of the coefficients (Core `def:reference-coefficient`; only its sign
-    is stated).
+    is stated), and the smallness of the numbers `c_θ`, `c_h` of the common radii of the boundary
+    and relic terms (Core, the proof of `thm:step-density`: "chosen once after `B₀`, `M`, `κ`, and
+    `A₀` so small that the bounds of the step on the rotations and the boundary fields hold"; only
+    their signs are stated).
   * Stage 5: the bounds `ε₁` and `ε^f` are not constants of the Lean structures; their conditions
     (among them [WL] `eq:t-one`) are conditions on the coupling.
   * After the constants of the Core: `f_𝔈 ≤ 8 B_♯` ([WL] `eq:core-pairs-constants`); `B_♯` is not
@@ -106,7 +109,8 @@ thresholds (`WLThresholds`, `Proof/ConstantThresholds.lean`).
 * Core `sec:constants`, `thm:polymer-logarithm`, `prop:seed-exponentiation`,
   `prop:localised-action`, `thm:small-field-step`, `cor:assigned-terms`,
   `lem:lower-scale-domains`, `prop:polarisation`, `def:evaluation-pairs`, `def:collection`,
-  `def:reference-coefficient`, `def:parameters`, `lem:old-tests`, `lem:step-term`.
+  `def:reference-coefficient`, `def:parameters`, `lem:old-tests`, `lem:step-term`,
+  `thm:step-density`.
 * Supplement `sec:age-weights`, `lem:scale-constituents`, `lem:two-run-recursion`,
   `prop:two-run-step`, `prop:two-run-potentials`, `eq:band-constants`.
 -/
@@ -228,7 +232,8 @@ Core `sec:constants`), as far as they can be stated: for the constants `T` of th
 the constants `C` chosen before `γ` (stages 0, 3 and 6), the block size `M_c = L^{eMc}` (stage 3),
 the numbers `O` of Core `lem:old-tests`, and the constants `K` of the densities (the rate `κ` and
 the numbers `θ`, `ρ̄` of the collection of stage 3, the number `C_* M⁶ C₉` of the coefficients with
-a reference length, and the bound `b̄` of stage 6).
+a reference length, the numbers `c_θ`, `c_h` of the common radii of the boundary and relic terms,
+and the bound `b̄` of stage 6).
 
 The conditions of `app:conditions` which are not fields are listed in the module docstring, each
 with its label: they are stated elsewhere, or are a debt. -/
@@ -273,6 +278,13 @@ structure WLConstantConditions {L : ℕ} (T : TermConstants) (C : PreCouplingCon
   /-- Stage 6: `C^α_0 ≤ C^α_1`, so that the ratio `λ_r = C^α_1 / C^α_0` of the radii is at least
   `1` ([WL] `app:conditions`, stage 6). -/
   Cα₀_le_Cα₁ : C.Cα₀ ≤ C.Cα₁
+  /-- `c_θ > 0`, the number of the radii of rotation `θ_i = c_θ g_{i-1} / ε_{i-1}` of the boundary
+  and relic terms (Core `thm:step-density`: "with `c_θ, c_h > 0` fixed in the construction"; its
+  proof, the constants chosen after the block sizes). -/
+  cθ_pos : 0 < K.cθ
+  /-- `c_h > 0`, the number of the radii of the boundary fields `𝔡_i = c_h g_{i-1}² / ε_{i-1}` of
+  the boundary and relic terms (Core `thm:step-density`). -/
+  ch_pos : 0 < K.ch
 
 namespace WLConstantConditions
 

@@ -4,6 +4,7 @@ public import CoreLean.WilsonLoop.Core.BoundaryGeometry
 public import CoreLean.WilsonLoop.Core.Collection
 public import CoreLean.WilsonLoop.Core.ComponentForm
 public import CoreLean.WilsonLoop.Core.CubeTest
+public import CoreLean.WilsonLoop.Core.DensityConstants
 public import CoreLean.WilsonLoop.Core.DensityExpansion
 public import CoreLean.WilsonLoop.Core.DomainSum
 public import CoreLean.WilsonLoop.Core.EffectiveAction
@@ -42,9 +43,9 @@ statement about a measure.  The density `ϱ₀` of the order `0` is in
   …); `CoreTerm.bFamily`, `CoreTerm.relicTerm`: its boundary families and relic terms.
 * `CoreLean.WilsonLoop.Density`: a countable family of terms and the data shared by them
   (`DensityCouplings`); `Density.toDensityExpansion`.
-* `CoreLean.WilsonLoop.DensityConstants`, `CoreLean.WilsonLoop.DensitySpaces`: the numbers of
-  `def:density`, of the minimisers and of the test functions, and the spaces of pairs and classes
-  of families on which the terms are defined.
+* `CoreLean.WilsonLoop.DensitySpaces`: the spaces of pairs and classes of families on which the
+  terms are defined.  The numbers of `def:density`, of the minimisers and of the test functions
+  (`CoreLean.WilsonLoop.DensityConstants`) are in `Core/DensityConstants.lean`.
 * `CoreTerm.testFunction` (`χ_n(Ω_n)`, concrete), `CoreTerm.exponent`.
 * `CoreTerm.HasHistories`: at the fields of the history set the data have a history.
 * `CoreTerm.IsDensityTerm`, `Density.IsDensity`: Core `def:density`.
@@ -500,162 +501,6 @@ end Density
 
 variable [CompactSpace G.carrier] [NeZero N]
 
-/-- **The numbers of a density** (Core, `def:density`, `def:parameters`, `def:soft-test`,
-`thm:minimiser`) (the fine spacing is that of the lattices, `a₀ = C.spacing 0`): a log radius
-`r_G` of the gauge group (`hr`, Core
-`lem:logarithm`(ii)) and the closure of `𝔤` under sums and `i[·, ·]` (`hG`, Core
-`lem:lie-algebra`); the numbers `M₁ = L^{eM₁}`, `R₂`, `a^v_0`, `a^v_1`, `B₃` of `thm:minimiser`
-(`MinimiserConstants`), at which the backgrounds are minimal and the plaquette tests are formed;
-the exponent of the block size `M_c = L^{eMc}` of the minimal sequences of the cubes, with
-`eMc ≤ m_𝕋` (`heMc`); the softness `κ_s` and the thresholds `ε_j` of the test functions, the
-numbers `ϑ_j` and the transport rule `𝔱` of the deviation tests of the histories; and the
-constants of the families of terms: the rate `κ`, the bound `E₀` and the radii `ᾱ₀`, `ᾱ₁` of the
-regular terms, the bounds `E^c_j` of the regular terms on the pairs of the constructions, the
-radii `α_{0,j}`, `α_{1,j}` of the system of parameters, the bounds `ϱ_j` of the `𝐑`-terms and the
-bound `B₀` of the boundary terms; and the radii `ρ`, the number `θ` and the numbers `ρ̄` of
-`def:collection`, which fix the depths `D_j` of the collection (`CollectionRadii`).  The numbers
-`ρ̄`, `ᾱ^c_0`, `ᾱ^c_1` enter also through the sets `𝔓_j` of `DensitySpaces`.
-
-As in the Core ("here they are independent data, and the relations which the theorems need are
-stated where they are used", after `def:parameters`), the relations among the numbers are not
-recorded here: neither the bounds on `ᾱ₀`, `ᾱ₁` nor any positivity (`κ_s ∈ (0, 1]`, `ε_j > 0`),
-besides the relations which `MinimiserConstants` carries and two standing conditions of the Core
-on the block sizes, which fix the objects of the density: `M ≥ L² M_c` (`eq:block-size`) and
-`M_c ≥ L (R₂ + 1) M₁` (the first condition of `eq:layer-condition`).  Under them the boundary fields
-`h_i` of a term (`IsDensityTerm.boundaryField_eq`) are formed with sequences localised to sets
-which reach the boundaries of the new domains (`Label.distGE_step_Ω_sdiff_boundarySeq`), as the
-Core's are. -/
-structure DensityConstants where
-  /-- The log radius `r_G` of the gauge group. -/
-  r : ℝ
-  /-- `r_G` is a log radius of the group (Core, `lem:logarithm`(ii)). -/
-  hr : G.IsLogRadius r
-  /-- `𝔤` is closed under sums and `i[·, ·]` (Core, `lem:lie-algebra`). -/
-  hG : G.LieInput
-  /-- The numbers of `thm:minimiser`. -/
-  minimiser : MinimiserConstants G r C.L
-  /-- The exponent of the block size `M_c = L^{eMc}` of the minimal sequences of the cubes. -/
-  eMc : ℕ
-  /-- `eMc ≤ m_𝕋`, the bound on the block exponent of a sequence of domains. -/
-  heMc : eMc ≤ C.mT
-  /-- `M ≥ L² M_c` for the block size `M = L^{eM}` of the labels (Core, `eq:block-size`), so that
-  the sequences of a label localised to a set are sequences of domains with the block size `M_c`
-  (`def:localised-sequence`, the boundary fields of `def:boundary-field`). -/
-  eMc_add_two_le : eMc + 2 ≤ C.eM
-  /-- `M_c ≥ L (R₂ + 1) M₁` (Core, the first condition of `eq:layer-condition`, which defines `M_c`
-  as the least power of `L` with it and the other conditions there). -/
-  L_mul_R₂_add_one_mul_M₁_le : C.L * (minimiser.R₂ + 1) * minimiser.M₁ ≤ C.L ^ eMc
-  /-- The softness `κ_s` of the test functions. -/
-  κs : ℝ
-  /-- The thresholds `ε_j` of the plaquette tests. -/
-  ε : ℕ → ℝ≥0∞
-  /-- The numbers `ϑ_j`: `2 ϑ_j` is the threshold of the deviation tests of the step `j + 1`
-  (Core, `def:step-regions`(iii)). -/
-  ϑ : ℕ → ℝ≥0∞
-  /-- The transport rule of the axial gauge in which the minimisers of the deviation tests are
-  taken (Core, `eq:deviation-test`; the Core takes the mean transports, ledger #117). -/
-  𝔱 : TransportRule G C.toScales
-  /-- The rate `κ`. -/
-  κ : ℝ
-  /-- The bound `E₀` of the regular terms. -/
-  E₀ : ℝ
-  /-- The radius `ᾱ₀` of the regular terms. -/
-  ᾱ₀ : ℝ
-  /-- The radius `ᾱ₁` of the regular terms. -/
-  ᾱ₁ : ℝ
-  /-- The bounds `E^c_j` of the regular terms on the pairs of the constructions. -/
-  Ec : ℕ → ℝ
-  /-- The radii `α_{0,j}` of the system of parameters. -/
-  α₀ : ℕ → ℝ
-  /-- The radii `α_{1,j}` of the system of parameters. -/
-  α₁ : ℕ → ℝ
-  /-- The bounds `ϱ_j` of the `𝐑`-terms. -/
-  ϱ : ℕ → ℝ
-  /-- The bound `B₀` of the boundary terms. -/
-  B₀ : ℝ
-  /-- The radii `ρ`, the number `θ` and the numbers `ρ̄` of the collection (Core,
-  `def:collection`). -/
-  collection : CollectionRadii
-  /-- The data of the operation `𝐑` of each order (Core, the beginning of `sec:treated-regions`),
-  whose boxes and number `M₀` the histories read at the relic regions (`def:history`(iii)(c)). -/
-  op : ℕ → ROperationParams
-  /-- The number `s` of the critical sets of the backgrounds `V^r_Λ` of the boxes (Core,
-  `def:box-background`(iii); the Core's `c₉ M^{-10}`, `prop:box-general`). -/
-  boxSmallness : ℝ
-
-namespace DensityConstants
-
-variable {C G} (c : DensityConstants C G)
-
-/-- The number `a^v_0` of `thm:minimiser`: the backgrounds are minimal in `𝔘(a^v_0)`. -/
-abbrev a₀v : ℝ := c.minimiser.a₀v
-
-/-- The number `a^v_1` of `thm:minimiser`. -/
-abbrev a₁v : ℝ := c.minimiser.a₁v
-
-/-- `M_c ≥ L R₂ M₁`, from `M_c ≥ L (R₂ + 1) M₁` (`eq:layer-condition`). -/
-theorem L_mul_R₂_mul_M₁_le : C.L * c.minimiser.R₂ * c.minimiser.M₁ ≤ C.L ^ c.eMc :=
-  (Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ (Nat.le_succ _))).trans
-    c.L_mul_R₂_add_one_mul_M₁_le
-
-/-- `M_c ≥ R₂ M₁`, from `M_c ≥ L (R₂ + 1) M₁` (`eq:layer-condition`). -/
-theorem R₂_mul_M₁_le : c.minimiser.R₂ * c.minimiser.M₁ ≤ C.L ^ c.eMc :=
-  (Nat.mul_le_mul_right _ (Nat.le_mul_of_pos_left _ C.L_pos)).trans c.L_mul_R₂_mul_M₁_le
-
-/-- `M₁ ≤ M_c`, from `M_c ≥ L (R₂ + 1) M₁` (`eq:layer-condition`). -/
-theorem M₁_le : c.minimiser.M₁ ≤ C.L ^ c.eMc :=
-  (Nat.le_mul_of_pos_left _ (Nat.mul_pos C.L_pos c.minimiser.R₂_pos)).trans c.L_mul_R₂_mul_M₁_le
-
-/-- The numbers of the plaquette tests of a density: those of `thm:minimiser` and the block size
-`M_c` of the minimal sequences of the cubes. -/
-@[simps]
-def cubeTest : CubeTestParams C G where
-  r := c.r
-  hr := c.hr
-  hG := c.hG
-  eMc := c.eMc
-  heMc := c.heMc
-  M₁ := c.minimiser.M₁
-  a₀v := c.a₀v
-  a₁v := c.a₁v
-
-/-- The numbers of the plaquette tests of a density are those of its numbers of
-`thm:minimiser`. -/
-theorem cubeTest_eq_cubeTestParams :
-    c.cubeTest = c.minimiser.cubeTestParams c.hr c.hG C c.eMc c.heMc :=
-  rfl
-
-/-- The numbers of the boundary fields of the terms (`def:boundary-field`, `def:other-terms`(ii)):
-those of the plaquette tests, the transport rule `𝔱`, and the conditions `M ≥ L² M_c` and
-`M₁ ≤ M_c` (`eMc_add_two_le`, `M₁_le`). -/
-@[simps toCubeTestParams 𝔱]
-def boundaryParams : BoundaryParams C G where
-  toCubeTestParams := c.cubeTest
-  𝔱 := c.𝔱
-  eMc_add_two_le := c.eMc_add_two_le
-  M₁_le := c.M₁_le
-
-/-- The numbers and functions of the tests which the histories of the terms record (Core,
-`def:history`). -/
-@[simps]
-def historyTests : HistoryTests C G where
-  cubeTest := c.cubeTest
-  κs := c.κs
-  ε := c.ε
-  ϑ := c.ϑ
-  𝔱 := c.𝔱
-
-/-- The numbers of all the tests which the histories of the terms record (Core, `def:history`):
-those of the steps (`historyTests`), the data of the operations and the number `s` of the
-backgrounds of the boxes, which the relic regions read (`def:history`(iii)(c)). -/
-@[simps toHistoryTests op boxSmallness]
-def historyNumbers : HistoryNumbers C G where
-  toHistoryTests := c.historyTests
-  op := c.op
-  boxSmallness := c.boxSmallness
-
-end DensityConstants
-
 variable {C G} in
 /-- The spaces `𝔘^c_j(X; ᾱ₀, ᾱ₁)` of the regular terms on the unions of cubes of `π_j`. -/
 def DensitySpaces.regularPairs (S : DensitySpaces N C) (c : DensityConstants C G) (j : ℕ)
@@ -738,6 +583,10 @@ terms of the density, the numbers `c` and the spaces `S`:
   (`def:other-terms`), the boundary and relic terms reading the pairs on `X^♮ ∩ W` only
   (`def:label`): their domains restrict into the spaces on `X^♮ ∩ W`, and their values depend on
   the restriction only;
+* (v) all the boundary and relic terms have the common radii of rotation and of the boundary
+  fields of the constants, `θ_i = c_θ g_{i-1} / ε_{i-1}` and `𝔡_i = c_h g_{i-1}² / ε_{i-1}` with
+  the couplings `g_j` of the shared data (`DensityConstants.boundaryRadii`; the radii of
+  `thm:step-density`, the only ones the Core uses), each with its margin;
 * (v) at every field of the term the background lies in the domains of the terms;
 * the families and relic terms take real values at real arguments (ledger #80), and the
   fluctuation and boundary fields are real on the history set.
@@ -819,20 +668,23 @@ structure IsDensityTerm (D : DensityCouplings N C) (S : DensitySpaces N C) : Pro
   rTerm : ∀ j : Fin n, (t.rFamily j).IsBounded G
     (fun X ↦ S.pairs (j + 1) ((t.rFamily j).sites X) (c.α₀ (j + 1)) (c.α₁ (j + 1)))
     (C.r (j + 1) (t.label.succ_le_k j)) (c.ϱ (j + 1)) c.κ
-  /-- (iii) The families of boundary terms, with some radii of rotation and of the boundary
-  fields and a margin, inside the spaces of the pairs on `X^♮ ∩ W`. -/
-  boundary : ∀ j : Fin n, ∃ ρ : BoundaryRadii,
+  /-- (iii), (v) The families of boundary terms, with the common radii of rotation and of the
+  boundary fields for the couplings of the shared data (`DensityConstants.boundaryRadii`) and a
+  margin of their own, inside the spaces of the pairs on `X^♮ ∩ W`. -/
+  boundary : ∀ j : Fin n, ∃ margin : ℝ,
     (t.bFamily j).IsBounded G (t.label.boundaryDomains j)
       (fun X ↦ S.layerPairsIn (j + 1) t.label.Ω c.α₀ c.α₁ t.label.support
-        ((t.bFamily j).support X)) t.label.Ω ρ
+        ((t.bFamily j).support X)) t.label.Ω (c.boundaryRadii D.coupling margin)
       (t.label.boundaryGeometry (j + 1) (t.label.succ_le_k j)) t.formation.boundaryBonds Set.univ
       c.B₀ c.κ
-  /-- (iii) The relic terms, inside the spaces of the pairs on `□^♮ ∩ W`. -/
-  relic : ∀ r (hr : r ∈ t.label.relics), ∃ ρ : BoundaryRadii,
+  /-- (iii), (v) The relic terms, with the common radii and the margin `7/8`, inside the spaces
+  of the pairs on `□^♮ ∩ W`. -/
+  relic : ∀ r (hr : r ∈ t.label.relics),
     (t.relicTerm r hr).term.IsRelicTerm G (t.relicTerm r hr).cube
       (fun X ↦ S.layerPairsIn r.1 t.label.Ω c.α₀ c.α₁ t.label.support
         ((t.relicTerm r hr).term.support X))
-      t.label.Ω ρ (t.label.boundaryGeometry r.1 (t.label.relic_scale_le_k hr))
+      t.label.Ω (c.boundaryRadii D.coupling (7 / 8))
+      (t.label.boundaryGeometry r.1 (t.label.relic_scale_le_k hr))
       t.formation.boundaryBonds
       (S.relicFamiliesIn r.1 t.label.support
         ((t.relicTerm r hr).term.support {(t.relicTerm r hr).cube}))
