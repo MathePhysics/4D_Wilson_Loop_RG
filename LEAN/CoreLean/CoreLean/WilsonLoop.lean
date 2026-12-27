@@ -1472,6 +1472,7 @@ public import CoreLean.WilsonLoop.Core.OldFamilyCoefficient
 public import CoreLean.WilsonLoop.Core.OldOperationComponents
 public import CoreLean.WilsonLoop.Core.OldOperationMarks
 public import CoreLean.WilsonLoop.Core.OldRegionAction
+public import CoreLean.WilsonLoop.Core.OldRegionBoxAction
 public import CoreLean.WilsonLoop.Core.OldRegionCollar
 public import CoreLean.WilsonLoop.Core.OldRegionFactor
 public import CoreLean.WilsonLoop.Core.OldRegionField

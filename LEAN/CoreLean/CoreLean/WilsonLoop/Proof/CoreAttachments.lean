@@ -897,6 +897,8 @@ theorem coreAttachments : True := by
   have _ := @HasSupportMovedMinimiser.exists_isFirstStageMove
   -- prop:wilson-local-complex, Step A: the action in W_h^{~3} at e^{ic}V and at V
   have _ := @HasSupportMovedMinimiser.exists_norm_action_labelConfigFamily_sub_le
+  -- prop:wilson-local-complex, Step A: the action of the background of the box in W_h^{~3}
+  have _ := @HasSupportMovedMinimiser.exists_norm_action_pairBoxConfig_sub_le
   trivial
 
 end CoreLean.WilsonLoop

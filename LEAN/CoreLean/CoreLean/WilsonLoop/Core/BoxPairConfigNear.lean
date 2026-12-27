@@ -16,6 +16,8 @@ bonds in `Λ_X` are near those of `U^r_0`, which are near `1`.
 ## Main definitions
 
 * `CoreLean.WilsonLoop.CubeTestParams.BoxPairConfigProperty`: the conclusion of `prop:box-pair`(ii).
+* `CoreLean.WilsonLoop.CubeTestParams.exists_boxPairConfig_eq_gauge_moveC`: `U^r_0[𝐔]` as a move of
+  `U^r_0`, with bounds of the first order in the move of the data.
 
 ## Main statements
 
@@ -130,6 +132,66 @@ theorem BoxPairConfigProperty.mono {W : Config N (C.cellNum n)} {ϑ ϑ' : ℝ}
   norm_complexAverage_sub_one_le i hi hin b hb :=
     (H.norm_complexAverage_sub_one_le i hi hin b hb).trans hϑ
 
+/-- **The configuration `U^r_0[𝐔]` as a move of `U^r_0`** (Core, the proof of `prop:box-pair`(ii)):
+there are numbers `c > 0` and `C' ≥ 1`, depending on `G` and `L` only, with the following property.
+Let `z` be the centre of a box at a pair, and `U^r_0 ∈ 𝔘_Z(α)` with `α ≤ c`.  If
+`V^r_Λ[𝐔] = e^{iB_r}V^r_Λ` on the bonds in `Z` with `B_r` in `𝔤^c`, `‖B_r‖ ≤ η < log 2`, `η` at most
+the radius of the background field and `B₆ η ≤ t ≤ c`, then `U^r_0[𝐔] = (e^{ia₀𝓗}U^r_0)^g`, where
+`a_n|𝓗|` and `a_n²|∇𝓗|` are at most `t` and `‖g - 1‖` is at most `C' t` in `Λ`, and the averages of
+`U^r_0[𝐔]` and of `U^r_0` in `Λ` differ by at most `C' t`.  All the bounds are of the first order in
+`B_r`. -/
+theorem exists_boxPairConfig_eq_gauge_moveC (hG : G.LieInput) (L : ℕ) :
+    ∃ c C' : ℝ, 0 < c ∧ 1 ≤ C' ∧ ∀ (C : CubeSystem), C.L = L → ∀ (P : CubeTestParams C G)
+      (𝔱 : TransportRule G C.toScales) (n : ℕ) (hn : n ≤ C.k) (Z Λ : Finset (Site C.size)) (s : ℝ)
+      (h : LatticeSymm (C.cellNum n)) (z : BoxPairCentre C n G) (B₃ : ℝ),
+      P.IsBoxPairCentre 𝔱 n hn Z Λ s h z B₃ → (P.freeSeq n hn Z).HasCollar Z →
+      ∀ α : ℝ, 0 ≤ α → α ≤ c →
+      SupportField.restrict Z z.field ∈ regularFields (P.freeSeq n hn Z) Z P.hG α →
+      ∀ (W : Config N (C.cellNum n)) (η t : ℝ), 0 ≤ η → η < Real.log 2 → η ≤ z.radius →
+      G.IsMoveOn (C.bondsWithin n hn Z) (P.boxBackground 𝔱 n hn Z Λ s h z.outer).toConfig η
+        (P.boxPairBackground 𝔱 n hn Z Λ s h z W) →
+      0 ≤ z.bound → z.bound * η ≤ t → t ≤ c →
+      (∃ (H : Form1 N C.size) (g : Site C.size → GLN), (∀ μ x, H μ x ∈ G.lieC) ∧
+        (∀ x, g x ∈ G.complexified) ∧
+        P.boxPairConfig 𝔱 n hn Z Λ s h z W =
+          (moveC z.field.toConfig (((C.spacing 0 : ℝ) : ℂ) • H)).gauge g ∧
+        (∀ μ, ∀ x ∈ Λ, C.spacing n * ‖H μ x‖ ≤ t) ∧
+        (∀ ν μ, ∀ x ∈ Λ, C.spacing n ^ 2 *
+          ‖Dfw ((C.spacing 0 : ℝ) : ℂ) z.field.toConfig ν (H μ) x‖ ≤ t) ∧
+        ∀ x ∈ Λ, ‖(g x : Mat) - 1‖ ≤ C' * t) ∧
+      ∀ (i : ℕ) (hi : i ≤ C.k), i ≤ n → ∀ b ∈ C.bondsWithin i hi Λ,
+        ‖((C.complexAverage i hi (P.boxPairConfig 𝔱 n hn Z Λ s h z W) b.1 b.2 : GLN) : Mat) -
+          (fieldAverage C.toScales P.hr i hi z.field b.1 b.2 : GLN)‖ ≤ C' * t := by
+  obtain ⟨c, C', hc, hC', H⟩ := DomainSeq.exists_complexAxialMinimiser_near hG L
+  refine ⟨c, C', hc, hC', ?_⟩
+  intro C hL P 𝔱 n hn Z Λ s h z B₃ hz hcol α hα hαc hU W η t hη₀ hη₂ hηr hW hB₆ ht htc
+  have hR := hz.isFreeDataRegion
+  have hmT : 2 ≤ C.mT := by have := C.eM₂_add_two_le; have := C.eM_le_mT; omega
+  have hΛΩ : Λ ⊆ (P.freeSeq n hn Z).Ω n := (subset_siteNbhd _ _).trans
+    (hR.siteNbhd_subset_freeSeq_Ω P hz.twentyEight_le_L hz.eMc_le hz.M₁_le)
+  have hrows := layerRows_boxPairData_mem_rowPolydiscC (𝔱 := 𝔱) (h := h) (z := z)
+    (hR.isUnion.of_dvd (C.cells_side_dvd_r hn)) hη₀ hη₂ hW
+  have hrows' : _ ∈ rowPolydiscC G (LBond (P.freeSeq n hn Z).toSeqDom) z.radius :=
+    ⟨hrows.1, hrows.2.trans hηr⟩
+  have hBt := (mul_le_mul_of_nonneg_left hrows.2 hB₆).trans ht
+  obtain ⟨hg, hav⟩ := H hL hmT (P.freeSeq n hn Z) hz.toIsLandauSetting.uniqueness.two_mul_L_le Z
+    hcol _ _ _ _ _ hz.isBase α hα hαc hU _ hrows' t hBt htc
+  have hsp {x} (hx : x ∈ Λ) : C.spacing n ≤ vectorBlockSpacing (P.freeSeq n hn Z).toSeqDom
+      (x.cast (P.freeSeq n hn Z).size_eq_N0) :=
+    (P.freeSeq n hn Z).spacing_le_vectorBlockSpacing hn (by simpa using hΛΩ hx)
+  refine ⟨⟨_, _, hz.isBase.complexAxialForm_mem_lieC hrows', fun x ↦ (hg x).1,
+    DomainSeq.complexAxialMinimiser_eq_gauge,
+    fun μ x hx ↦ hz.isBase.mul_norm_complexAxialForm_le hrows' hBt (hsp hx) μ,
+    fun ν μ x hx ↦ hz.isBase.sq_mul_norm_Dfw_complexAxialForm_le hrows' hBt (C.spacing_pos n).le
+      (hsp hx) ν μ, fun x _ ↦ (hg x).2⟩, fun i hi hin b hb ↦ ?_⟩
+  have hc := hR.bondCells_subset hi hin hb
+  have hfa := hz.complexAverage_field i hi hin b hb
+  have h₁ := hav i hi b (hc.trans hR.subset)
+    (hc.trans (hΛΩ.trans ((P.freeSeq n hn Z).Ω_anti hin))) (by
+      rw [hfa]
+      exact (CStarRing.norm_of_mem_unitary (G.unitary _ (Subtype.prop _))).le)
+  rwa [hfa] at h₁
+
 /-- **`prop:box-pair`(ii) for a pair of regions of `prop:free-data`** (Core): there are numbers
 `c > 0` and `C' ≥ 1`, depending on `G` and `L` only, with the following property.  Let `z` be the
 centre of a box at a pair, `U^r_0 ∈ 𝔘_Z(α)` with `α ≤ c`, and let the averages of `U^r_0` on the
@@ -150,40 +212,17 @@ theorem exists_boxPairConfigProperty (hG : G.LieInput) (L : ℕ) :
         (P.boxPairBackground 𝔱 n hn Z Λ s h z W) →
       0 ≤ z.bound → z.bound * η ≤ t → t ≤ c →
       P.BoxPairConfigProperty 𝔱 n hn Z Λ s h z W (C' * t + δ) := by
-  obtain ⟨c, C', hc, hC', H⟩ := DomainSeq.exists_complexAxialMinimiser_near hG L
+  obtain ⟨c, C', hc, hC', H⟩ := exists_boxPairConfig_eq_gauge_moveC hG L
   refine ⟨c, C', hc, hC', ?_⟩
   intro C hL P 𝔱 n hn Z Λ s h z B₃ hz hcol α hα hαc hU δ hδ₀ hδ W η t hη₀ hη₂ hηr hW hB₆ ht htc
-  have hR := hz.isFreeDataRegion
-  have hmT : 2 ≤ C.mT := by have := C.eM₂_add_two_le; have := C.eM_le_mT; omega
-  have hΛΩ : Λ ⊆ (P.freeSeq n hn Z).Ω n := (subset_siteNbhd _ _).trans
-    (hR.siteNbhd_subset_freeSeq_Ω P hz.twentyEight_le_L hz.eMc_le hz.M₁_le)
-  have hrows := layerRows_boxPairData_mem_rowPolydiscC (𝔱 := 𝔱) (h := h) (z := z)
-    (hR.isUnion.of_dvd (C.cells_side_dvd_r hn)) hη₀ hη₂ hW
-  have hrows' : _ ∈ rowPolydiscC G (LBond (P.freeSeq n hn Z).toSeqDom) z.radius :=
-    ⟨hrows.1, hrows.2.trans hηr⟩
-  have hBt := (mul_le_mul_of_nonneg_left hrows.2 hB₆).trans ht
-  obtain ⟨hg, hav⟩ := H hL hmT (P.freeSeq n hn Z) hz.toIsLandauSetting.uniqueness.two_mul_L_le Z
-    hcol _ _ _ _ _ hz.isBase α hα hαc hU _ hrows' t hBt htc
+  obtain ⟨⟨A, g, hA, hg, he, h₁, h₂, h₃⟩, hav⟩ :=
+    H C hL P 𝔱 n hn Z Λ s h z B₃ hz hcol α hα hαc hU W η t hη₀ hη₂ hηr hW hB₆ ht htc
   have ht₀ : 0 ≤ t := (mul_nonneg hB₆ hη₀).trans ht
   have hle : t ≤ C' * t + δ := by nlinarith
-  have hsp {x} (hx : x ∈ Λ) : C.spacing n ≤ vectorBlockSpacing (P.freeSeq n hn Z).toSeqDom
-      (x.cast (P.freeSeq n hn Z).size_eq_N0) :=
-    (P.freeSeq n hn Z).spacing_le_vectorBlockSpacing hn (by simpa using hΛΩ hx)
-  refine ⟨⟨_, _, hz.isBase.complexAxialForm_mem_lieC hrows', fun x ↦ (hg x).1,
-    DomainSeq.complexAxialMinimiser_eq_gauge, fun μ x hx ↦ ?_, fun ν μ x hx ↦ ?_, fun x hx ↦ ?_⟩,
-      fun i hi hin b hb ↦ ?_⟩
-  · exact (hz.isBase.mul_norm_complexAxialForm_le hrows' hBt (hsp hx) μ).trans hle
-  · exact (hz.isBase.sq_mul_norm_Dfw_complexAxialForm_le hrows' hBt (C.spacing_pos n).le (hsp hx)
-      ν μ).trans hle
-  · exact (hg x).2.trans (le_add_of_nonneg_right hδ₀)
-  · have hc := hR.bondCells_subset hi hin hb
-    have hfa := hz.complexAverage_field i hi hin b hb
-    have h₁ := hav i hi b (hc.trans hR.subset)
-      (hc.trans (hΛΩ.trans ((P.freeSeq n hn Z).Ω_anti hin))) (by
-        rw [hfa]
-        exact (CStarRing.norm_of_mem_unitary (G.unitary _ (Subtype.prop _))).le)
-    rw [hfa] at h₁
-    exact (norm_sub_le_norm_sub_add_norm_sub _ _ _).trans (add_le_add h₁ (hδ i hi hin b hb))
+  exact ⟨⟨A, g, hA, hg, he, fun μ x hx ↦ (h₁ μ x hx).trans hle,
+    fun ν μ x hx ↦ (h₂ ν μ x hx).trans hle, fun x hx ↦ (h₃ x hx).trans (by linarith)⟩,
+    fun i hi hin b hb ↦ (norm_sub_le_norm_sub_add_norm_sub _ _ _).trans
+      (add_le_add (hav i hi hin b hb) (hδ i hi hin b hb))⟩
 
 end CubeTestParams
 
