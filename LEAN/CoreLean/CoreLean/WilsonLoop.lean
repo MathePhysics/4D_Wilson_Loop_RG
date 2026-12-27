@@ -2852,6 +2852,7 @@ public import CoreLean.WilsonLoop.Proof.Construction
 public import CoreLean.WilsonLoop.Proof.ConstructionConstants
 public import CoreLean.WilsonLoop.Proof.ConstructionSystem
 public import CoreLean.WilsonLoop.Proof.ConvexBound
+public import CoreLean.WilsonLoop.Proof.CoreAttachments
 public import CoreLean.WilsonLoop.Proof.CornerCount
 public import CoreLean.WilsonLoop.Proof.CornerIsolation
 public import CoreLean.WilsonLoop.Proof.Corners
