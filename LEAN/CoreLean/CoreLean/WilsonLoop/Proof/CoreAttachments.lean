@@ -533,7 +533,6 @@ theorem coreAttachments : True := by
   have _ := @Label.IsSmallOld.isNearRealFields_and_analyticAt
   -- cor:label-data-orders(i), with lem:label-data-real(ii) for the plaquettes of the real centre
   have _ := @HasSupportMovedMinimiser.exists_norm_plaquetteActionOn_lumped_sub_le
-  have _ := @Label.IsSmallOld.norm_quadraticTail_sub_zero_le  -- cor:label-data-orders(ii)
   have _ := @Scales.complexGaugeFixing_toConfig
   -- cor:label-data-orders(iii) at a real pair, for the sum over the stages
   have _ := @HasSupportMovedMinimiser.exists_norm_sum_pairStage_sub_le
@@ -717,15 +716,13 @@ theorem coreAttachments : True := by
   -- the box of a small and old component at a pair (`def:box-pair`), at a gauge field
   have _ := @CubeTestParams.isFreeDataFamily_freeDataFamily
   have _ := @CubeTestParams.IsFreeDataFamily.eq
-  -- the background of the box in the Landau gauge (prop:box-general(iii)): for the
-  -- numbers of the box, and the values in G of the gauge transformation of the move
-  have _ := @HasSupportMovedMinimiser.exists_isBoxLandauConstants
+  -- the background of the box in the Landau gauge (prop:box-general(iii)): the values in G of the
+  -- gauge transformation of the move
   have _ := @CubeTestParams.IsLandauSetting.moveGauge_boxForm_mem
   have _ := @CubeTestParams.boxPairBackground_of_rows_eq
   have _ := @CubeTestParams.IsBoxPairCentre.boxPairConfig_eq
   have _ := @Label.IsSmallOld.exists_boxPairReference_eq_averages
   -- prop:last-tests, not yet stated: waits for the reference field of def:box-fluctuation with u₀
-  have _ := @HasSupportMovedMinimiser.exists_isBoxGaugeAt
   have _ := @CubeTestParams.gauge_gauge_boxGauge
   have _ := @Label.IsSmallOld.boxFactor_gauge
   have _ := @MinimiserConstants.TwoMinimisersComparison.exists_isBoxPlaquetteConstants
@@ -874,6 +871,8 @@ theorem coreAttachments : True := by
   have _ := @AdmissibleConstants.exists_wilsonTailComplexBound_le
   -- two of its steps at a regular centre, where the proposition uses the forms at a base in the
   -- domain: (B2), and the part (B1)(iii)
+  -- two steps of prop:wilson-local-complex at a regular centre, where its proof uses the forms at a
+  -- base in the domain: (B2), and the part (B1)(iii)
   have _ := @HasSupportMovedMinimiser.exists_quadraticTail_action_sub_le
   have _ := @HasSupportMovedMinimiser.exists_norm_fderiv_lumpedAction_box_le
   -- the second field near the boundary of its domain (lem:boundary-field-second)

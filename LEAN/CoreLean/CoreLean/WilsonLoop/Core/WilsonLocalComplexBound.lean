@@ -1,39 +1,62 @@
 module
 
-public import CoreLean.WilsonLoop.Core.LumpedActionCollar
-public import CoreLean.WilsonLoop.Core.LumpedActionFirstOrderSum
-public import CoreLean.WilsonLoop.Core.PreparatoryTests
+public import CoreLean.WilsonLoop.Core.AdmissibleStepNumbers
 public import CoreLean.WilsonLoop.Core.WilsonComplexFarRegion
 public import CoreLean.WilsonLoop.Core.WilsonComplexOldRegion
-public import CoreLean.WilsonLoop.Core.WilsonComplexSplit
-public import CoreLean.WilsonLoop.Core.WilsonLocalComplex
 
 /-!
 # The local Wilson part at a complex pair, the estimate — `prop:wilson-local-complex`
 
-The integral of a treated component is read at complex pairs, whose averages are `e^{i𝔠}V` with a
-real field `V` and a small complex `𝔠`.  The local Wilson part of the component changes between the
-averages `V` and `e^{i𝔠}V` by at most the number `η_c` (`wilsonComplexBound`) of the Core
-(`Continuum Limit Drafts/BALABAN_CORE.tex`).
-
-The steps of the proof are proved, and the proposition cites them.  Open is their combination.
+The proof of `prop:wilson-local-complex` (Core, `Continuum Limit Drafts/BALABAN_CORE.tex`) from its
+steps: the change of the local Wilson part of a treated component between the averages `V` and
+`e^{i𝔠}V` is at most the number `η_c` (`wilsonComplexBound`), which is as in the Core.
 
 ## Main statements
 
 * `CoreLean.WilsonLoop.HasSupportMovedMinimiser.exists_norm_localWilsonFamily_sub_le`: the
-  proposition (`sorry`).
+  proposition.
+
+## Implementation notes
+
+**Which term of the proof goes into which summand of `η_c`**, and the condition which it uses.
+Here `T = LMR_{h+1}`, `e = g''(·)⁻² - g_n⁻²`, `b₀ = K_⋄^{N+1}(1 + C₂₄M⁷)r_⋄`, `ϑ_c = C₂₄M⁷ρ_c`, and
+`χ_in` is the indicator of the inner plaquettes.  The summands are, in the order of the Core, that
+of the plaquettes in `W_h^{∼3}`, that of the decrements, that of the second order, and `ω'`.  The
+conditions are the fields of `IsWilsonComplexSmall`, and they hold for small `γ`
+(`AdmissibleConstants.exists_isWilsonComplexSmall`).
+
+| Term | Summand | Condition |
+| --- | --- | --- |
+| Step A, the label, constant weight `g_n⁻²` | first, last | `ω_⋄ρ_c ≤ ϑ_cL^{-N}` (`move_δ'_le`) |
+| Step A, the label, `e` outside `W_h` | first | `(N + 1)β ≤ g_n⁻²ε_h` (`decrement_le`) |
+| Step A, the label, `e` in the layers of `W_h` | last | `lem:treated-coupling`(ii) |
+| Step A, the box | first | none |
+| (B0) at vanishing fields | last | none |
+| (B0), the change of `e` | second | `t_X ≤ 4b₀` (`size_le_mul`) |
+| (B1)(i) | zero | stationarity |
+| (B1)(ii), (iii) | last | `δ'_n ≤ ½r_⋄` (`δ'_le_half`) |
+| (B1)(iv) | first, last | `δ'_j ≤ δ'_n` (`δ'_le`) |
+| (B1)(v) | second | `δ'_n ≤ ½r_⋄`, `t_X ≤ 4b₀` |
+| (B2) | third | `δ'_j ≤ δ'_n ≤ ½r_⋄`, `t_X ≤ 4b₀` |
+| the outer collar, weight `g_n⁻²(1 - χ_in)` | last | `R_{h+1} ≤ LR_n` (`R_le`), `b₀ ≤ 1` |
+
+**The band next to `W_h^{∼1}`.**  The function `f_{h,1/2}` does not test the plaquettes with a
+corner in `W_h^{∼1}`, so the first claim of the printed Step 0 is not available there
+(MathePhysics/4D_Wilson_Loop_RG#67).  These plaquettes are in `W_h^{∼3}`, and they occur only in
+Step A.  There they are treated by the stationarity of the real configuration, and not by the first
+claim of Step 0: the first order of the action near `W_h^{∼1}` is minus that on the tested
+plaquettes (`HasSupportMovedMinimiser.exists_norm_action_labelConfigFamily_sub_le`).
 
 ## References
 
 * Core, `prop:wilson-local-complex`, `lem:label-data-real`, `lem:label-data-complex`,
-  `cor:label-data-orders`, `lem:wilson-tail`, `lem:treated-coupling`.
+  `cor:label-data-orders`, `lem:wilson-tail`, `lem:treated-coupling`, `def:admissible`.
 -/
 
 @[expose] public section
 
-open Finset Metric
-
-open scoped Matrix.Norms.L2Operator ENNReal
+open Finset
+open scoped Matrix.Norms.L2Operator
 
 noncomputable section
 
@@ -42,7 +65,41 @@ namespace CoreLean.WilsonLoop
 open AverageHolo Blocks _root_.CoreLean.GaugeGroup
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} {L : ℕ}
-  [ConnectedSpace G.carrier] {hr : G.IsLogRadius r} {hG : G.LieInput}
+
+/-- The change of `W^loc_X` between the averages `V` and `e^{i𝔠}V` is a term with a bound of the
+form of `η_c`: the sum of the Steps A and B (Core, `prop:wilson-local-complex`). -/
+theorem HasSupportMovedMinimiser.isWilsonComplexTerm_localWilsonFamily [ConnectedSpace G.carrier]
+    {hr : G.IsLogRadius r} {hG : G.LieInput} {K : MinimiserConstants G r L}
+    {Kd : BackgroundFieldNumbers} (hL28 : 28 ≤ L) (hS : HasSupportMovedMinimiser K hr hG Kd)
+    (hK : K.IsMinimalOrbit hr hG) :
+    ∃ ϱ : ℝ, ∀ {eMc : ℕ} {c₉ B₈ c₁₀ C₁₄ c₁₀' c₁₄ C₂₄ : ℝ}, L * K.R₂ * K.M₁ ≤ L ^ eMc →
+      ϱ ≤ (L : ℝ) ^ eMc → K.IsFreeDataConstants hr hG eMc c₉ B₈ →
+      K.IsBoxGeneralConstants hr hG eMc c₉ B₈ c₁₀ C₁₄ → 0 < c₁₀' → 0 < c₁₄ → 1 ≤ C₂₄ →
+      K.IsBoxPairConstants hr hG Kd eMc c₉ B₈ c₁₀' c₁₄ C₂₄ →
+      ∀ {Kd' : BackgroundFieldNumbers} {Q : LocalisedBackgroundConstants},
+      K.TwoMinimisersComparison hr hG eMc Kd' Q →
+      IsWilsonComplexTerm C₂₄ fun p : WilsonComplexPoint hr hG K Kd eMc c₉ B₈ ↦
+        ‖p.hX.localWilsonFamily p.hL p.𝔫 K Kd p.R c₉ B₈ p.rd p.φ p.Z p.V p.F (p.𝔠, p.x) -
+          p.hX.localWilsonFamily p.hL p.𝔫 K Kd p.R c₉ B₈ p.rd p.φ p.Z p.V p.F (0, p.x)‖ := by
+  obtain ⟨ϱ₁, h₁⟩ := hS.isWilsonComplexTerm_label hL28 hK
+  obtain ⟨ϱ₂, h₂⟩ := hS.isWilsonComplexTerm_fderiv hL28 hK
+  obtain ⟨ϱ₃, h₃⟩ := hS.isWilsonComplexTerm_far hL28 hK
+  obtain ⟨ϱ₄, h₄⟩ := hS.isWilsonComplexTerm_collar hK (by omega)
+  refine ⟨max (max ϱ₁ ϱ₂) (max ϱ₃ ϱ₄), ?_⟩
+  intro eMc c₉ B₈ c₁₀ C₁₄ c₁₀' c₁₄ C₂₄ hMc hϱ hc hb hc₁₀' hc₁₄ hC₂₄ hbox Kd' Q hQ
+  simp only [max_le_iff] at hϱ
+  obtain ⟨⟨hϱ₁, hϱ₂⟩, hϱ₃, hϱ₄⟩ := hϱ
+  exact (((((h₁ hMc hϱ₁ hc hb hc₁₀' hc₁₄ hC₂₄ hbox hQ).add
+    (hS.isWilsonComplexTerm_box hL28 hK hMc hc hb hc₁₀' hc₁₄ hC₂₄ hbox)).add
+    (hS.isWilsonComplexTerm_quadraticTail hK hMc hc hb hc₁₀' hc₁₄ hC₂₄ hbox hQ)).add
+    (h₂ hMc hϱ₂ hc hb hc₁₀' hc₁₄ hC₂₄ hbox hQ)).add
+    ((h₃ hMc hϱ₃ hc hb hc₁₀' hc₁₄ hC₂₄ hbox).add
+      (hS.isWilsonComplexTerm_decrement hK hMc hc hb hc₁₀' hc₁₄ hC₂₄ hbox hQ))).add
+    (h₄ hMc hϱ₄ hc₁₀' hc₁₄ hC₂₄ hbox) |>.mono fun p ↦
+      p.hX.norm_localWilsonPartInner_sub_le p.hL p.𝔫 p.Z p.V p.reference p.F.toComplex p.𝔫.g p.φ
+        p.boxConfig p.𝔠 p.x
+
+variable [ConnectedSpace G.carrier] {hr : G.IsLogRadius r} {hG : G.LieInput}
   {K : MinimiserConstants G r L} {Kd : BackgroundFieldNumbers}
 
 /-- **The local Wilson part at a complex pair** (Core, `prop:wilson-local-complex`):
@@ -55,6 +112,14 @@ The order of the constants: the numbers `K`, `Kd` of `thm:minimiser` and
 the rate `c` of `ω'` (`δ`) and the bound `a₀` of `a_⋆`, which therefore depend on `L` and `G` only;
 then `a_⋆`, the constants `a` of `def:admissible`, `M` and the bound `b = b̄` of the decrements;
 and last `γ₀`.  "For `γ` small" is `ĝ_k ≤ γ₀`.
+
+**The limit of `η_c`.**  The inequality holds for all `0 < ε ≤ r_⋄` and `0 < ρ_c ≤ ¼r_⋄`, and the
+`ε` and `ρ_c` in `η_c` are those of the statement.  That `η_c` tends to zero with `γ` is proved at
+the sizes of the pairs only, `ε ≤ Aα_{0,n}` and `ρ_c ≤ Aα_{1,n}`
+(`AdmissibleConstants.exists_wilsonComplexBound_le`).  It is not claimed at `ε = r_⋄`: there the
+summand `g_n⁻²(LMR_{h+1})⁴δ'_nϑL^{-N}` is of the order `ĝ_n^{-1/2}`, up to powers of the logarithm
+(MathePhysics/4D_Wilson_Loop_RG#67).  So a consumer which takes the limit has to put the sizes of
+the pairs for `ε` and `ρ_c`.
 
 The hypotheses are the setting of the Core: the system is admissible, the depth and the thresholds
 `δ'_j` are those of `def:admissible`; `X` is small and old; the plaquettes of `V` in `X` are at most
@@ -77,11 +142,7 @@ point are defined.
   is not available for the plaquettes with a corner in `W_h^{∼1}`, where `f_{h,1/2}` does not test
   (MathePhysics/4D_Wilson_Loop_RG#67).  The proof uses that the real configuration is stationary:
   the first order of the action near `W_h^{∼1}` is minus that on the tested plaquettes
-  (`HasSupportMovedMinimiser.exists_norm_action_labelConfigFamily_sub_le`).
-
-`sorry`: open, issue #339; it follows from the theorems on the Steps A, (B1), (B2) and from
-`HasSupportMovedMinimiser.exists_norm_lumpedAction_sub_pairBoxConfig_le` and
-`HasSupportMovedMinimiser.exists_norm_fderiv_lumpedAction_one_le`. -/
+  (`HasSupportMovedMinimiser.exists_norm_action_labelConfigFamily_sub_le`). -/
 theorem HasSupportMovedMinimiser.exists_norm_localWilsonFamily_sub_le
     (hL28 : 28 ≤ L) (hS : HasSupportMovedMinimiser K hr hG Kd) (hK : K.IsMinimalOrbit hr hG) :
     ∃ ϱ : ℝ, ∀ {eMc : ℕ} {c₉ B₈ c₁₀ C₁₄ c₁₀' c₁₄ C₂₄ : ℝ}, L * K.R₂ * K.M₁ ≤ L ^ eMc →
@@ -119,48 +180,75 @@ theorem HasSupportMovedMinimiser.exists_norm_localWilsonFamily_sub_le
           hX.localWilsonFamily hL 𝔫 K Kd R c₉ B₈ √(ĝ n) φ Z V F (0, x)‖ ≤
         wilsonComplexBound S.toCubeSystem P n C₀ δ C₂₄ Kc S.κs (S.coupling n) (S.ε (P.oldOrder n))
           β ε √(ĝ n) ρ := by
-  -- the configurations at the real point
-  have _ := @HasSupportMovedMinimiser.exists_realLabelData
-  have _ := @HasSupportMovedMinimiser.exists_lastStageData_pairReference_eq
-  -- the parts of the local Wilson part, and the splitting of `B'` at the distance `½σ`
-  have _ := @Label.IsSmallOld.norm_localWilsonPartInner_sub_le
-  have _ := @Label.IsSmallOld.BoxCoordinates.exists_add_eq
-  -- Step A: the actions of the label and of the box in `W_h^{∼3}`, with the coupling function
-  have _ := @HasSupportMovedMinimiser.exists_norm_action_labelConfigFamily_sub_le
-  have _ := @HasSupportMovedMinimiser.exists_norm_action_pairBoxConfig_sub_le
-  have _ := @Label.boxHalfTest_le_half_of_softChi_ne_zero
-  have _ := @Label.IsSmallOld.abs_invCouplingSq_sub_le
-  have _ := @Label.IsSmallOld.sum_card_oldLayerPoints_mul_le
-  -- (B2)
-  have _ := @HasSupportMovedMinimiser.exists_quadraticTail_action_sub_le_of_base_mem
-  -- (B0)
-  have _ := @HasSupportMovedMinimiser.exists_norm_lumpedAction_sub_pairBoxConfig_le
-  -- (B1): the parts (i) and (iii)-(v) and their sum, and the part (ii)
-  have _ := @HasSupportMovedMinimiser.exists_norm_fderiv_lumpedAction_farWeight_inner_le
-  have _ := @HasSupportMovedMinimiser.exists_norm_fderiv_lumpedAction_one_le
-  -- the outer collar, the number of the inner sites in the units of the layers
-  have _ := @HasSupportMovedMinimiser.exists_norm_lumpedAction_collar_sub_le
-  have _ := @Label.IsSmallOld.scaledSiteCount_sdiff_oldNbhd_le
-  -- the conditions for small `γ`, and the terms of the steps in the bound `η_c`
-  have _ := @AdmissibleConstants.exists_isWilsonComplexSmall
-  have _ := @IsWilsonComplexSmall.labelAction_le
-  have _ := @IsWilsonComplexSmall.boxAction_le
-  have _ := @IsWilsonComplexSmall.wilsonFarBound_le
-  have _ := @IsWilsonComplexSmall.lumpedActionBoundOn_le
-  have _ := @IsWilsonComplexSmall.decrement_le_bound
-  have _ := @IsWilsonComplexSmall.quadratic_le
-  have _ := @IsWilsonComplexSmall.collar_le
-  have _ := @mul_wilsonComplexBound_one_le
-  -- the terms of the Steps A and B in this form, and their sum
-  have _ := @HasSupportMovedMinimiser.isWilsonComplexTerm_label
-  have _ := @HasSupportMovedMinimiser.isWilsonComplexTerm_box
-  have _ := @HasSupportMovedMinimiser.isWilsonComplexTerm_quadraticTail
-  have _ := @HasSupportMovedMinimiser.isWilsonComplexTerm_fderiv
-  have _ := @HasSupportMovedMinimiser.isWilsonComplexTerm_far
-  have _ := @HasSupportMovedMinimiser.isWilsonComplexTerm_decrement
-  have _ := @HasSupportMovedMinimiser.isWilsonComplexTerm_collar
-  have _ := @IsWilsonComplexTerm.add
-  have _ := @IsWilsonComplexTerm.mono
-  sorry
+  obtain ⟨ϱ, hterm⟩ := hS.isWilsonComplexTerm_localWilsonFamily hL28 hK
+  refine ⟨ϱ, ?_⟩
+  intro eMc c₉ B₈ c₁₀ C₁₄ c₁₀' c₁₄ C₂₄ hMc hϱ hc hb hc₁₀' hc₁₄ hC₂₄ hbox Kd' Q hQ
+  obtain ⟨Kc, C₀, δ₁, a₁, hKc, hC₀, hδ₁, ha₁, H⟩ :=
+    hterm hMc hϱ hc hb hc₁₀' hc₁₄ hC₂₄ hbox hQ
+  obtain ⟨a₂, δ₂, ha₂, hδ₂, hreal⟩ := hS.exists_isRegularData_realLabelData hK hMc hc hb hQ
+  have hC₂₄₀ : 0 ≤ C₂₄ := zero_le_one.trans hC₂₄
+  refine ⟨Kc, max C₀ 1, min δ₁ δ₂, min a₁ a₂, hKc, hC₀.trans (le_max_left _ _), lt_min hδ₁ hδ₂,
+    lt_min ha₁ ha₂, fun aStar haS haS₀ a M b ↦ ?_⟩
+  obtain ⟨haS₁, haS₂⟩ := le_min_iff.1 haS₀
+  obtain ⟨c₀, hc₀, H⟩ := H Kc le_rfl _ (min_le_left δ₁ δ₂) aStar haS haS₁
+  obtain ⟨c₁, cX, hc₁, -, hcX, hreal⟩ := hreal aStar haS haS₂
+  obtain ⟨γ₀, hγ₀, hsmall⟩ := a.exists_isWilsonComplexSmall (L := L) (by omega) M
+    (lt_min hδ₁ hδ₂) hC₂₄₀ hKc (lt_min hc₀ (lt_min hc₁ hcX)) aStar b
+  refine ⟨γ₀, hγ₀, ?_⟩
+  intro S ĝ hS' hSM hg hL 𝔫 h𝔫 h𝔱 n ℓ P X hX hnum hPa hN hδ' hsep φ hφ β hβ hdec ε hε hεrd V F x B
+    hF hxB hχ R
+  have hsm := hsmall hS' h𝔫.L_eq hSM hg P hPa n ℓ.ord_le hX.oldOrder_lt hN hδ' β hβ
+  have hrd : 0 < √(ĝ n) := hε.trans_le hεrd
+  -- the data at the real point
+  have hdata {ε' : ℝ} (hε' : ε' ≤ √(ĝ n))
+      {B' : ∀ i, Fin 4 × Site (S.cellNum i) → Matrix (Fin N) (Fin N) ℂ}
+      {B₀ : ℓ.StageCoordinates P.toOperationParams X 𝔫.cubeTest.hG}
+      (hF' : hX.IsRealFields hL 𝔫 ε' V F B' B₀) :=
+    hreal S.toCubeSystem hL 𝔫 h𝔫 h𝔱 n ℓ P X hX hPa √(ĝ n) hrd
+      (hsm.pow_sixteen.trans (by linarith [(min_le_right c₀ _).trans (min_le_left c₁ cX)]))
+      (hsm.pow_five.trans (by linarith [(min_le_right c₀ _).trans (min_le_left c₁ cX)]))
+      ((Label.labelDataSize_antitone (min_le_right _ _)).trans
+        (hsm.size_le.trans ((min_le_right _ _).trans (min_le_right _ _)))) R V F B' B₀
+      { hF' with plaqSmallOn := hF'.plaqSmallOn.mono hε' }
+  refine ⟨?_, ?_⟩
+  · obtain ⟨W₀, hW₀, hreg₀⟩ := hdata hεrd hF.zero
+    obtain ⟨W, hW, -⟩ := hdata hεrd hF
+    obtain ⟨Z, rfl, hZc, hZ⟩ := hX.exists_isRegularCentre hL 𝔫 Kd hreg₀
+    exact ⟨Z, W, hW₀, hZc, hPa ▸ hZ, hW, hxB⟩
+  · intro Z W hpt 𝔠 ρ hρ hρrd h𝔠
+    have hκ := hnum.κs_eq
+    have hgn := hnum.g_eq n le_rfl
+    have hφ' : invCouplingSq 𝔫.g φ n = invCouplingSq S.coupling φ n :=
+      invCouplingSq_congr φ hnum.g_eq
+    have hh : P.oldOrder n ≤ n := hX.oldOrder_lt.le
+    have hdec' (i) (hi : P.oldOrder n ≤ i) (hin : i ≤ n) :
+        |(𝔫.g (i - 1) ^ 2)⁻¹ - (𝔫.g i ^ 2)⁻¹| ≤ β := by
+      rw [hnum.g_eq _ ((Nat.sub_le _ _).trans hin), hnum.g_eq _ hin]
+      exact hdec i hi hin
+    let p : WilsonComplexPoint hr hG K Kd eMc c₉ B₈ :=
+      { hL, 𝔫, setting := h𝔫, usesMean := h𝔱, P, hX, R, V, F, Z, x, B, W, 𝔠, φ
+        εh := S.ε (P.oldOrder n), β, ε, rd := √(ĝ n), ρ
+        κs_nonneg := hκ ▸ S.κs_pos.le
+        κs_le_one := hκ ▸ S.κs_le_one
+        εh_nonneg := (S.ε_pos _ (hh.trans ℓ.ord_le)).le
+        β_nonneg := (abs_nonneg _).trans (hdec n hh le_rfl)
+        ε_pos := hε, ε_le := hεrd, ρ_pos := hρ, ρ_le := hρrd, norm_𝔠_le := h𝔠
+        isRealFields := hF
+        isRealPoint := hPa ▸ hpt
+        boxHalfTest_le := Label.boxHalfTest_le_half_of_softChi_ne_zero
+          (hκ ▸ S.κs_pos) (S.ε_pos _ (hh.trans ℓ.ord_le)) (hnum.ε_eq _ hh) hχ
+        invCouplingSq_nonneg := hsep.invCouplingSq_nonneg hφ _
+        abs_invCouplingSq_sub_le := fun z hz hzW ↦ hX.abs_invCouplingSq_sub_le hsep hφ hdec' hz hzW
+        invCouplingSq_le := fun j hj z hz ↦ by
+          obtain ⟨-, hzj, hzj'⟩ := Label.mem_oldLayer.1 hz
+          rw [hφ', hgn]
+          exact Label.invCouplingSq_le_oldCouplingBound hsep hφ hS'.stepNumbers P.one_le_depth
+            hX.isActive.depth_lt.le hj hzj hzj' }
+    have hp : p.IsSmall C₂₄ Kc (min δ₁ δ₂) aStar (min c₀ (min c₁ cX)) := ⟨hPa, hgn ▸ hsm⟩
+    refine (H _ (min_le_left _ _) p hp).trans ?_
+    rw [← hκ, ← hgn]
+    refine (mul_le_mul_of_nonneg_right (le_max_left C₀ 1) ?_).trans
+      (mul_wilsonComplexBound_one_le (le_max_right _ _) hC₂₄₀ hε.le hρ.le)
+    exact p.bound_nonneg hC₂₄₀ (zero_le_one.trans hKc)
 
 end CoreLean.WilsonLoop

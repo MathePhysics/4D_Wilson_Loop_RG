@@ -27,6 +27,7 @@ integral over `X` uses (Core, `sec:component-integral`).
 * `invCouplingSq_congr`: the coupling function of the order `n` depends on `g_0, …, g_n` only.
 * `invCouplingSq_eq_of_forall_eq_zero`, `Label.AreCutoffs.invCouplingSq_eq_of_notMem_Ω`: off
   `Ω_{m+1}` the coupling function of the order `n` is that of the order `m ≤ n`.
+* `invCouplingSq_congr`: the coupling function of the order `n` depends on `g_i`, `i ≤ n`, only.
 * `Label.Separated.invCouplingSq_nonneg`: the coupling function is nonnegative.
 * `Label.invCouplingSq_eq_of_mem_layer`, `Label.invCouplingSq_mem_uIcc_of_mem_layer`,
   `Label.invCouplingSq_le_oldCouplingBound`: `lem:treated-coupling`(i).
@@ -154,6 +155,19 @@ theorem invCouplingSq_eq_of_forall_eq_zero {N m n : ℕ} {g : ℕ → ℝ} {φ :
   | succ n hmn ih =>
     rw [invCouplingSq_succ, ih fun i hi hin ↦ h i hi (hin.trans n.le_succ),
       h (n + 1) (Nat.lt_succ_of_le hmn) le_rfl, mul_zero, sub_zero]
+
+/-- The position-dependent coupling at the order `n` depends on the couplings `g_i`, `i ≤ n`,
+only. -/
+theorem invCouplingSq_congr {m : ℕ} {g g' : ℕ → ℝ} (φ : ℕ → Site m → ℝ) {n : ℕ}
+    (h : ∀ i ≤ n, g i = g' i) : invCouplingSq g φ n = invCouplingSq g' φ n := by
+  induction n with
+  | zero =>
+    funext x
+    rw [invCouplingSq_zero, invCouplingSq_zero, h 0 le_rfl]
+  | succ n ih =>
+    funext x
+    rw [invCouplingSq_succ, invCouplingSq_succ, ih fun i hi ↦ h i (hi.trans n.le_succ),
+      h n n.le_succ, h (n + 1) le_rfl]
 
 namespace Label
 
