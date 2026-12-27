@@ -58,8 +58,8 @@ lattice, at the successive averages `U^{(l)}` of a configuration `U`, with the l
   such pairs occur in every sequence with a domain which is neither empty nor the whole torus
   (`exists_Qseq_one_bondLift_ne_zero` in `Core/LayerLiftTrivial.lean`).  So `HasBondLift` excludes
   the bonds `c'` of a coarser layer with `c` in or between their blocks.  The Core uses the lift
-  only for the bonds `c` of the layer `h` at distance at most `17/2 M_c a_h` from `𝒲₂`, where there
-  are no such `c'`; this is to be checked with the chain.
+  only for the bonds `c` of the layer `h` at distances from `9/2 M_c a_h` to `17/2 M_c a_h` of `𝒲₂`,
+  and for these there are no such `c'` (`Core/ChainLiftSource.lean`).
 * **The finer bonds.**  The averages of the lift on `T^{(i)}`, `i < j(c)`, live on bonds with an end
   in `Ω_{i+1}`, as `c` has an end in `Ω_{j(c)}`, and no bond of the layer `i` has one
   (`IsFaceBond`, `Qseq_apply_of_Qcomp_eq_bondSingle`).

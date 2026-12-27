@@ -53,16 +53,18 @@ of `def:chain-fields`.
 * **`Q_c` and `H_c`.**  The Core forms them at `(U_1, J_1)` and `G̃` at `U_{1,2}`.  Here `Q_c` is
   formed at any continuation of `U_1` to the torus.  The proof is at one configuration `U_{1,2}`; it
   gives the Core's identity because the two operators `Q_c` agree where `θ ≠ 1`
-  (`Label.AreSmallOld.chainCutSource_eq`).  `H_c` is formed at `U_{1,2}`: the identity uses
-  only `H_c^*Q_c^* = I`.
+  (`Label.AreSmallOld.chainCutSource_eq`).  `H_c` is formed at `U_{1,2}`.  That this is the `H_c`
+  of the Core, at `U_1`, is not stated: the proof uses only `H_c^*Q_c^* = I` at one configuration.
 * **The operators exist** by `HasPairData`, at the numbers of the chain and a constant `c ≥ α₀`, the
   constant of (H3).  `U_{1,2}` is not critical for the sequence of the label.
 * **`J₁` annihilates the kernel of `Q_c`** because `U_1` is critical on `𝒴 ∩ W` for the forms with
   values in `𝔤`.  The operators act on forms with values in `𝔤ᶜ`; the real and imaginary parts of
   the kernel lie in it since `Q_c` preserves the forms with values in `𝔤`, which upstream proves
   for small plaquettes only (`HasLieValuedAverages`, `exists_hasLieValuedAverages`).
+* The source of the Core has the data `I_c^*J` with the lift `I_c` of `def:chain-fields` in the
+  place of `H_c^*J₁`; the two agree at `U_{1,2}` (`Core/ChainLiftSource.lean`).
 * The last sentence of `lem:cut-source`, on the third field of `eq:chain-fields`, is not stated
-  here.  It needs the lift `I_c` of `def:chain-fields` and the fixed-point map of the third field.
+  here.
 
 ## References
 
@@ -148,6 +150,17 @@ theorem HasPairData.of_sites_eq {G : GaugeGroup N} [NeZero N] {hG : G.LieInput}
   exact hP D hD heM₁ W U 𝒩 α₀ hα₀ hα₀c h𝒩 hU
 
 /-! ### The bonds of the layers as bonds between sites -/
+
+/-- `M_c ≥ L`: the numbers of the minimal sequences have `L R₂ M₁ ≤ M_c` (Core, `def:constants`). -/
+theorem BoundaryParams.IsOfMinimiser.one_le_eMc [NeZero N] {G : GaugeGroup N}
+    [CompactSpace G.carrier] {C : CubeSystem} {𝔟 : BoundaryParams C G}
+    {K : MinimiserConstants G 𝔟.r C.L} (h : 𝔟.IsOfMinimiser K) (hL : 28 ≤ C.L) (hR₂ : 5 < K.R₂) :
+    1 ≤ 𝔟.eMc := by
+  have hMc := h.L_mul_R₂_mul_M₁_le
+  by_contra! h0
+  rw [Nat.lt_one_iff.1 h0, pow_zero] at hMc
+  have := Nat.mul_le_mul (Nat.mul_le_mul hL hR₂.le) K.M₁_pos
+  omega
 
 namespace DomainSeq
 
@@ -288,6 +301,45 @@ theorem distGE_chainNbhd_chainOldΩ_of_lt {j : ℕ} (hj : P.oldOrder n < j) :
   · rw [chainOldΩ_of_gt (by have := ℓ.ord_le; omega)]
     exact distGE_empty_right _ _
 
+/-- **The bonds of the layers above the order `h` are far from `𝒲₂`** (Core, `eq:separation`): the
+blocks of a bond of a layer `j > h` of the outer part lie beyond `9M_c a_h` of `𝒲₂`. -/
+theorem notMem_siteNbhd_of_mem_bondCells_of_oldOrder_lt {j : ℕ} {hj : j ≤ C.k}
+    {b : Fin 4 × Site (C.cellNum j)}
+    (hb : b ∈ (h𝒳.chainOuterSeq hL M₁ hM₁ heMc).layerBonds j hj) (hjh : P.oldOrder n < j)
+    {x : Site C.size} (hx : x ∈ C.bondCells hj b) :
+    x ∉ siteNbhd (ℓ.chainNbhd P 𝒳 2) (9 * (C.L ^ eMc * C.L ^ P.oldOrder n)) := by
+  intro hx'
+  obtain ⟨w, hw, hxw⟩ := mem_siteNbhd.1 hx'
+  have hL₀ := C.L_pos
+  obtain ⟨y, hy, hyΩ⟩ : ∃ y, (y = b.2 ∨ y = b.2 + unit _ b.1) ∧
+      (C.cells j hj).centre y ∈ ℓ.chainOldΩ P 𝒳 j := by
+    have hsub := (h𝒳.chainOuterSeq_Ω_subset_chainCutSeq_Ω hL hM₁ heMc j).trans
+      (chainCutΩ_subset_chainOldΩ j)
+    exact ((DomainSeq.mem_layerBonds _).1 hb).1.elim (fun h ↦ ⟨_, Or.inl rfl, hsub h⟩)
+      fun h ↦ ⟨_, Or.inr rfl, hsub h⟩
+  have h₁ := h𝒳.distGE_chainNbhd_chainOldΩ_of_lt hL hjh w hw _ hyΩ
+  have h₂ := Blocks.dinf_triangle w x ((C.cells j hj).centre y)
+  rw [Blocks.dinf_comm w x] at h₂
+  have h₃ := (C.dinf_centre_le_of_mem_bondCells hx hy).trans (by omega : _ ≤ 2 * C.L ^ j)
+  obtain ⟨i, rfl⟩ : ∃ i, j = i + 1 := ⟨j - 1, by omega⟩
+  rw [Nat.add_sub_cancel] at h₁
+  have h₄ : C.L ^ P.oldOrder n ≤ C.L ^ i := Nat.pow_le_pow_right hL₀ (by omega)
+  have h₅ : C.L ^ eMc * C.L ^ 2 ≤ C.M := by
+    rw [← pow_add]
+    exact Nat.pow_le_pow_right hL₀ heMc
+  have h₆ : C.L ^ eMc * C.L ^ 2 * C.L ^ i ≤ C.M * C.L ^ i := Nat.mul_le_mul_right _ h₅
+  have h₇ : 0 < C.L ^ eMc * C.L ^ i := by positivity
+  have h₈ : C.L ^ eMc * C.L ^ P.oldOrder n ≤ C.L ^ eMc * C.L ^ i := Nat.mul_le_mul_left _ h₄
+  have h₉ : C.L ^ (i + 1) ≤ C.L * (C.L ^ eMc * C.L ^ i) := by
+    rw [pow_succ, mul_comm]
+    exact Nat.mul_le_mul_left _ (Nat.le_mul_of_pos_left _ (by positivity))
+  have h₁₀ : 28 * (C.L * (C.L ^ eMc * C.L ^ i)) ≤ C.L ^ eMc * C.L ^ 2 * C.L ^ i := by
+    calc 28 * (C.L * (C.L ^ eMc * C.L ^ i)) ≤ C.L * (C.L * (C.L ^ eMc * C.L ^ i)) :=
+          Nat.mul_le_mul_right _ hL
+      _ = _ := by ring
+  have h₁₁ : C.L ^ eMc * C.L ^ i ≤ C.L * (C.L ^ eMc * C.L ^ i) := Nat.le_mul_of_pos_left _ hL₀
+  omega
+
 /-- **The blocks of a bond with a point beyond `(m + 1)M_c a_h` of `𝒲₂` are beyond `m M_c a_h`**,
 `m ≤ 6`, for a bond of a layer of the outer part (Core, `def:chain-fields`, for `m = 6` and the
 first end of the bond). -/
@@ -318,35 +370,8 @@ theorem notMem_siteNbhd_of_mem_bondCells (he : 1 ≤ eMc) {j : ℕ} {hj : j ≤ 
     rw [add_mul, one_mul]
     omega
   · -- the layers above `h` are far from `𝒲₂`
-    obtain ⟨y, hy, hyΩ⟩ : ∃ y, (y = b.2 ∨ y = b.2 + unit _ b.1) ∧
-        (C.cells j hj).centre y ∈ ℓ.chainOldΩ P 𝒳 j := by
-      have hsub := (h𝒳.chainOuterSeq_Ω_subset_chainCutSeq_Ω hL hM₁ heMc j).trans
-        (chainCutΩ_subset_chainOldΩ j)
-      exact ((DomainSeq.mem_layerBonds _).1 hb).1.elim (fun h ↦ ⟨_, Or.inl rfl, hsub h⟩)
-        fun h ↦ ⟨_, Or.inr rfl, hsub h⟩
-    have h₁ := h𝒳.distGE_chainNbhd_chainOldΩ_of_lt hL hjh w hw _ hyΩ
-    have h₂ := Blocks.dinf_triangle w x ((C.cells j hj).centre y)
-    rw [Blocks.dinf_comm w x] at h₂
-    have h₃ := hblock hx hy
-    have h₀ := Nat.mul_le_mul_right (C.L ^ eMc * C.L ^ P.oldOrder n) hm
-    obtain ⟨i, rfl⟩ : ∃ i, j = i + 1 := ⟨j - 1, by omega⟩
-    rw [Nat.add_sub_cancel] at h₁
-    have h₄ : C.L ^ P.oldOrder n ≤ C.L ^ i := Nat.pow_le_pow_right hL₀ (by omega)
-    have h₅ : C.L ^ eMc * C.L ^ 2 ≤ C.M := by
-      rw [← pow_add]
-      exact Nat.pow_le_pow_right hL₀ heMc
-    have h₆ : C.L ^ eMc * C.L ^ 2 * C.L ^ i ≤ C.M * C.L ^ i := Nat.mul_le_mul_right _ h₅
-    have h₇ : 0 < C.L ^ eMc * C.L ^ i := by positivity
-    have h₈ : C.L ^ eMc * C.L ^ P.oldOrder n ≤ C.L ^ eMc * C.L ^ i := Nat.mul_le_mul_left _ h₄
-    have h₉ : 2 * C.L ^ (i + 1) ≤ C.L * (C.L ^ eMc * C.L ^ i) := by
-      rw [pow_succ]
-      nlinarith [Nat.mul_le_mul_right (C.L ^ i * C.L) hMc]
-    have h₁₀ : 28 * (C.L * (C.L ^ eMc * C.L ^ i)) ≤ C.L ^ eMc * C.L ^ 2 * C.L ^ i := by
-      calc 28 * (C.L * (C.L ^ eMc * C.L ^ i)) ≤ C.L * (C.L * (C.L ^ eMc * C.L ^ i)) :=
-            Nat.mul_le_mul_right _ hL
-        _ = _ := by ring
-    have h₁₁ : C.L ^ eMc * C.L ^ i ≤ C.L * (C.L ^ eMc * C.L ^ i) := Nat.le_mul_of_pos_left _ hL₀
-    omega
+    exact h𝒳.notMem_siteNbhd_of_mem_bondCells_of_oldOrder_lt hL hM₁ heMc hb hjh hx
+      (siteNbhd_mono subset_rfl (Nat.mul_le_mul_right _ (by omega)) hx')
 
 end AreSmallOld
 
@@ -508,6 +533,17 @@ theorem pairForm1_supportCurrent_chainOuterRegion {c : ℝ}
       fun x hx ↦ ?_) hb
     exact ℓ.support_subset_supportPlus (hW ▸ (Finset.mem_inter.1 hx).2)
 
+/-- **The support `𝒴 ∩ W` of the outer part is wide** (upstream's condition on a Dirichlet domain):
+it is a support of the outer part of the cut sequence, for the numbers of `thm:minimiser`. -/
+theorem isWide_chainOuterInter (hR₂ : 5 < K'.R₂) :
+    SeqDom.IsWide outerSeq[hρ, hL, 𝔟].toSeqDom
+      (C.toTorus (ℓ.chainOuterRegion P ρ.treated ∩ ℓ.support)) := by
+  have h𝔟 := H.isOfMinimiser
+  obtain ⟨W, hW⟩ := h𝔟.exists_support_toDomainSeq_eq_support ℓ
+  rw [← hW]
+  exact (hρ.chainOuterInterSupport hL 𝔟.M₁_le 𝔟.eMc_add_two_le (h𝔟.M₁_eq ▸ K'.M₁_pos)
+    h𝔟.eM₁_le_eM h𝔟.R₂_mul_M₁_le W).isWide hR₂
+
 /-- **`lem:cut-source`, `eq:cut-source-identity`** (Core): under the hypotheses of the chain, the
 operator `G̃` of `eq:second-operators` of the sequence of the label at the pair
 `(U_{1,2}, J(U_{1,2}))` satisfies `G̃J(U_{1,2}) = G̃(θJ(U_{1,2}) + (1 - θ)Q_c^*θ₁H_c^*J₁)`, for
@@ -516,8 +552,8 @@ of `U_1` to the torus (`chainCutSource`).  The operators exist at the constant `
 of (H3) if `α₀ ≤ c` (`HasPairData`, `exists_hasPairData`), and `thm:minimiser` holds for the members
 of the chain (`BoundaryParams.IsOfMinimiser.minimiserHyp_chainCutSeq`, `…_chainOuterSeq`).
 
-The last sentence of `lem:cut-source`, that the third field of `eq:chain-fields` is at the new
-background the field of `lem:third-link-identity`, is open: it needs the lift `I_c`. -/
+The source of the Core, with the lift `I_c`, is this one at `U_{1,2}`
+(`RChoice.ChainHyp.retainedSecondProjectedGreen_chainLiftSource`). -/
 theorem retainedSecondProjectedGreen_chainCutSource {PN : PropagatorNumbers C.L K'.R₂} {c : ℝ}
     (hP : HasPairData 𝔟.hG C.L K'.eM₁ K'.R₂ PN.R₁ c) (hQ : HasLieValuedAverages 𝔟.hG C.L c)
     (hα₀ : 0 ≤ α₀) (hα₀c : α₀ ≤ c)
@@ -540,25 +576,16 @@ theorem retainedSecondProjectedGreen_chainCutSource {PN : PropagatorNumbers C.L 
           ((hρ.chainCutField 𝔟 hL V W₀).toConfig.cast ℓ.toDomainSeq.size_eq_N0))
         (hρ.chainCutSource 𝔟 hL V W₀ U₁ θ θ₁) := by
   have h𝔟 := H.isOfMinimiser
-  have hMc := h𝔟.L_mul_R₂_mul_M₁_le
   have hR₂ : 5 < K'.R₂ := by have := PN.collar_add_six_le_R₂; omega
-  have he : 1 ≤ 𝔟.eMc := by
-    by_contra! h0
-    rw [Nat.lt_one_iff.1 h0, pow_zero] at hMc
-    have := Nat.mul_le_mul (Nat.mul_le_mul hL hR₂.le) K'.M₁_pos
-    omega
+  have he := h𝔟.one_le_eMc hL hR₂
   rw [hρ.chainCutSource_eq he hθ hU₁]
   obtain ⟨W, hW⟩ := h𝔟.exists_support_toDomainSeq_eq_support ℓ
-  set Y := hρ.chainOuterInterSupport hL 𝔟.M₁_le 𝔟.eMc_add_two_le (h𝔟.M₁_eq ▸ K'.M₁_pos)
-    h𝔟.eM₁_le_eM h𝔟.R₂_mul_M₁_le W
-  have hYs : Y.sites = ℓ.chainOuterRegion P ρ.treated ∩ ℓ.support :=
-    congrArg (ℓ.chainOuterRegion P ρ.treated ∩ ·) hW
   have hfit := K'.fits_of_le rfl 𝔟.heMc h𝔟.R₂_mul_M₁_le (by norm_num) 𝔟.eMc_le_eM ℓ.toDomainSeq
   refine DomainSeq.retainedSecondProjectedGreen_cutSource (D := ℓ.toDomainSeq)
     (D' := outerSeq[hρ, hL, 𝔟])
     (H.retainedNestedDirichletPairData_label hP hα₀ hα₀c) (hW ▸ W.isWide hR₂)
     (by have := hfit.four_mul_L_le; omega)
-    (H.retainedNestedDirichletPairData_chainOuterSeq hP hα₀ hα₀c) (hYs ▸ Y.isWide hR₂)
+    (H.retainedNestedDirichletPairData_chainOuterSeq hP hα₀ hα₀c) (H.isWide_chainOuterInter hR₂)
     HU.two_mul_L_le (fun A hA hQA ↦ H.pairForm1_supportCurrent_chainOuterRegion hQ hR₂ hα₀ hα₀c
       HUc HU (fun i x ↦ hA ▸ QLieC.piF1_mem _ _ _ _ _) hQA) (fun i x hx hx1 ↦ ?_)
     fun c hc ↦ ?_
