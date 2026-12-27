@@ -50,6 +50,8 @@ In the namespace `CoreLean.WilsonLoop.BoundaryParams.IsOfMinimiser`:
 
 open Finset
 
+open scoped CoreLean.WilsonLoop.Label
+
 noncomputable section
 
 namespace CoreLean.WilsonLoop
@@ -115,7 +117,7 @@ variable {n : ℕ} {ℓ : Label C n} {P : OperationParams}
 /-- **The hypotheses of `thm:minimiser` hold for the cut sequence on `W⁺`** (Core,
 `def:chain-members`(i) and the remark after it). -/
 theorem minimiserHyp_chainCutSeq :
-    (h𝒳.chainCutSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).MinimiserHyp 𝔟.hr ℓ.supportPlus 𝔟.hG 𝔟.a₀v
+    cutSeq[h𝒳, hL, 𝔟].MinimiserHyp 𝔟.hr ℓ.supportPlus 𝔟.hG 𝔟.a₀v
       𝔟.a₁v K.B₃ := by
   obtain ⟨W, hW⟩ := h.exists_support_toDomainSeq_eq_supportPlus ℓ
   rw [← hW]
@@ -125,7 +127,7 @@ theorem minimiserHyp_chainCutSeq :
 (Core, the remark after `def:chain-members`), the Dirichlet domain of the identity (i) of
 `prop:chain-identities`. -/
 theorem minimiserHyp_chainOuterSeq :
-    (h𝒳.chainOuterSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).MinimiserHyp 𝔟.hr
+    outerSeq[h𝒳, hL, 𝔟].MinimiserHyp 𝔟.hr
       (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.support) 𝔟.hG 𝔟.a₀v 𝔟.a₁v K.B₃ := by
   obtain ⟨W, hW⟩ := h.exists_support_toDomainSeq_eq_support ℓ
   rw [← hW]

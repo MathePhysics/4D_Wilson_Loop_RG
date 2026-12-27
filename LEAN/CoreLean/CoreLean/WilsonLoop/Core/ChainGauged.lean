@@ -147,10 +147,10 @@ theorem ChainHyp.chainCutField_eq_complexAxialMinimiser
     (hUb : b ∉ bondsIn (ℓ.chainOuterRegion P ρ.treated ∩ ℓ.support) →
       U b.1 b.2 = hρ.chainBoxField 𝔟 hL V VΛ b.1 b.2) :
     (hρ.chainCutField 𝔟 hL V W₀ b.1 b.2 : (Matrix (Fin N) (Fin N) ℂ)ˣ) =
-      (hρ.chainOuterSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).complexAxialMinimiser 𝔟.hG
+      outerSeq[hρ, hL, 𝔟].complexAxialMinimiser 𝔟.hG
         (ℓ.chainOuterRegion P ρ.treated ∩ ℓ.support) (hρ.chainOuterAverages 𝔟 hL V VΛ) U
         (Kd.Cd * ε₁) Kd.B₆ ((ℓ.chainCutData P ρ.treated V W₀).toLayer
-          (hρ.chainOuterSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le)) b.1 b.2 := by
+          outerSeq[hρ, hL, 𝔟]) b.1 b.2 := by
   have HUc := (H.isOfMinimiser.minimiserHyp_chainCutSeq hK hρ hL).toMinimiserUniquenessHyp
   have HUn := (H.isOfMinimiser.minimiserHyp_chainNewSeq hK hρ hL).toMinimiserUniquenessHyp
   have HU := (H.isOfMinimiser.minimiserHyp_chainOuterSeq hK hρ hL).toMinimiserUniquenessHyp
@@ -198,11 +198,11 @@ theorem ChainHyp.chainOuterMember_eq_complexAxialMinimiser
     (h𝔱 : 𝔟.𝔱 = TransportRule.mean C.toScales 𝔟.hr 𝔟.hG)
     {b : Fin 4 × Site C.size} (hb : b ∈ bondsIn (ℓ.chainOuterRegion P ρ.treated)) :
     (hρ.chainOuterMember 𝔟 hL V W₀ ⟨b, hb⟩ : (Matrix (Fin N) (Fin N) ℂ)ˣ) =
-      (hρ.chainOuterSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).complexAxialMinimiser 𝔟.hG
+      outerSeq[hρ, hL, 𝔟].complexAxialMinimiser 𝔟.hG
         (ℓ.chainOuterRegion P ρ.treated ∩ ℓ.support) (hρ.chainOuterAverages 𝔟 hL V VΛ)
         (hρ.chainBoxField 𝔟 hL V VΛ) (Kd.Cd * ε₁) Kd.B₆
         ((ℓ.chainCutData P ρ.treated V W₀).toLayer
-          (hρ.chainOuterSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le)) b.1 b.2 :=
+          outerSeq[hρ, hL, 𝔟]) b.1 b.2 :=
   H.chainCutField_eq_complexAxialMinimiser hK hS h𝔱 AreSmallOld.restrict_chainBoxField hb
     fun _ ↦ rfl
 
@@ -239,16 +239,16 @@ theorem ChainHyp.chainOuterMember_eq_gauge_moveGauge
     (hK : K'.IsMinimalOrbit 𝔟.hr 𝔟.hG)
     (hS : HasSupportBackgroundField K' 𝔟.hr 𝔟.hG PN Kd)
     (h𝔱 : 𝔟.𝔱 = TransportRule.mean C.toScales 𝔟.hr 𝔟.hG) {A : Form1 N C.size}
-    (hA : A = (hρ.chainOuterSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).complexAxialForm 𝔟.hG
+    (hA : A = outerSeq[hρ, hL, 𝔟].complexAxialForm 𝔟.hG
       (ℓ.chainOuterRegion P ρ.treated ∩ ℓ.support) (hρ.chainOuterAverages 𝔟 hL V VΛ)
       (hρ.chainBoxField 𝔟 hL V VΛ) (Kd.Cd * ε₁) Kd.B₆
       ((ℓ.chainCutData P ρ.treated V W₀).toLayer
-        (hρ.chainOuterSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le)))
+        outerSeq[hρ, hL, 𝔟]))
     {b : Fin 4 × Site C.size} (hb : b ∈ bondsIn (ℓ.chainOuterRegion P ρ.treated)) :
     (hρ.chainOuterMember 𝔟 hL V W₀ ⟨b, hb⟩ : (Matrix (Fin N) (Fin N) ℂ)ˣ) =
       (AverageHolo.moveC (hρ.chainBoxField 𝔟 hL V VΛ).toConfig
         (((C.spacing 0 : ℝ) : ℂ) • A)).gauge
-        ((hρ.chainOuterSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).moveGauge A
+        (outerSeq[hρ, hL, 𝔟].moveGauge A
           (hρ.chainBoxField 𝔟 hL V VΛ).toConfig) b.1 b.2 := by
   rw [H.chainOuterMember_eq_complexAxialMinimiser hK hS h𝔱 hb, hA,
     DomainSeq.complexAxialMinimiser, DomainSeq.gaugedMove_eq_gauge]

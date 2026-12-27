@@ -302,7 +302,7 @@ theorem pairCutData_eq_averages_chainCutField
     (hK : K'.IsMinimalOrbit 𝔟.hr 𝔟.hG) {U : GField G C.size}
     (hU : hρ.HasChainBoxAverages hL V VΛ U.toConfig)
     {i : ℕ} {hi : i ≤ C.k} {b : Fin 4 × Site (C.cellNum i)}
-    (hb : b ∈ (hρ.chainOuterSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).layerBonds i hi)
+    (hb : b ∈ outerSeq[hρ, hL, 𝔟].layerBonds i hi)
     (hbW : b ∈ C.bondsWithin i hi (ℓ.chainOuterRegion P ρ.treated ∩ ℓ.supportPlus)) :
     ℓ.pairCutData P ρ.treated W₀.toComplex U.toConfig i b.1 b.2 =
       Data.averages 𝔟.hr (hρ.chainCutField 𝔟 hL V W₀) i b.1 b.2 := by
@@ -336,15 +336,15 @@ theorem gaugedMove_eq_chainCutField (H : ρ.ChainHyp 𝔟 hL hρ K' Kd K ε₁ �
       c₃ b.1 b.2 = hρ.chainBoxField 𝔟 hL V VΛ b.1 b.2)
     {b : Fin 4 × Site C.size}
     (hb : b ∈ bondsIn (Y₃ ∩ (ℓ.chainOuterRegion P ρ.treated ∩ ℓ.supportPlus))) :
-    (hρ.chainOuterSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).gaugedMove
-        ((hρ.chainOuterSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).complexAxialForm 𝔟.hG
+    outerSeq[hρ, hL, 𝔟].gaugedMove
+        (outerSeq[hρ, hL, 𝔟].complexAxialForm 𝔟.hG
           (ℓ.chainOuterRegion P ρ.treated ∩ ℓ.support) (hρ.chainOuterAverages 𝔟 hL V VΛ)
           (hρ.chainBoxField 𝔟 hL V VΛ) (Kd.Cd * ε₁) Kd.B₆
           ((ℓ.chainCutData P ρ.treated V W₀).toLayer
-            (hρ.chainOuterSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le))) c₃ b.1 b.2 =
+            outerSeq[hρ, hL, 𝔟])) c₃ b.1 b.2 =
       (hρ.chainCutField 𝔟 hL V W₀).toConfig b.1 b.2 := by
   have HUn := (H.isOfMinimiser.minimiserHyp_chainNewSeq hK hρ hL).toMinimiserUniquenessHyp
-  have hblock : (hρ.chainOuterSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).IsBlockUnion
+  have hblock : outerSeq[hρ, hL, 𝔟].IsBlockUnion
       (Y₃ ∩ ℓ.chainNewSupport ρ.treated) :=
     (DomainSeq.isBlockUnion_of_isUnion ℓ.ord_le (hY₃.of_dvd (C.cells_side_dvd_pi _)) fun x _ ↦
       DomainSeq.sc_le_of_notMem (by
@@ -402,10 +402,10 @@ theorem exists_secondConfig_eq {r : ℝ} (hr : G.IsLogRadius r) (L : ℕ) :
       A.form₃ = (hρ.chainNewSeq hL).complexAxialForm 𝔟.hG (ℓ.support ∪ ℓ.treatedRegion ρ.treated)
         (ρ.newData V Vn) U (Kd.Cd * ε₁) Kd.B₆
         ((ℓ.chainBoxData P ρ.treated V VΛ).toLayer (hρ.chainNewSeq hL)) →
-      A.form₂ = (hρ.chainOuterSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).complexAxialForm 𝔟.hG
+      A.form₂ = outerSeq[hρ, hL, 𝔟].complexAxialForm 𝔟.hG
         (ℓ.chainOuterRegion P ρ.treated ∩ ℓ.support) (hρ.chainOuterAverages 𝔟 hL V VΛ)
         (hρ.chainBoxField 𝔟 hL V VΛ) (Kd.Cd * ε₁) Kd.B₆ ((ℓ.chainCutData P ρ.treated V W₀).toLayer
-          (hρ.chainOuterSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le)) →
+          outerSeq[hρ, hL, 𝔟]) →
       ∀ b ∈ bondsIn (Y₂ ∩ (ℓ.chainOuterRegion P ρ.treated ∩ ℓ.supportPlus)),
         hρ.secondConfig 𝔟 hL ℓ.supportPlus Y₂ Y₃ Z A b.1 b.2 =
           hρ.chainCutField 𝔟 hL V W₀ b.1 b.2 := by
