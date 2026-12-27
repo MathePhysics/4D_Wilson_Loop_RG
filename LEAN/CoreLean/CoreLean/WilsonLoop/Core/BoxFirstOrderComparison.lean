@@ -304,8 +304,7 @@ theorem HasSupportMovedMinimiser.exists_norm_fderiv_boxShellAction_sub_le
   -- the constant of the second order, and the smallness of `ε`
   set C₁ := 262162 * b ^ 2 + 4 * b * K.B₃ with hC₁
   have hC₁₀ : 0 ≤ C₁ := by positivity
-  have ev (c : ℝ) {x : ℝ} (hx : 0 < x) : ∀ᶠ y in 𝓝[>] (0 : ℝ), c * y ≤ x :=
-    nhdsWithin_le_nhds (eventually_const_mul_le_nhds_zero c hx)
+  have ev (c : ℝ) {x : ℝ} (hx : 0 < x) := eventually_const_mul_le_nhdsGT_zero c hx
   obtain ⟨ε₀, hε₀, h₁, h₂, h₃, h₄, h₅, h₆, h₇, h₈⟩ :=
     ((eventually_mem_nhdsWithin (s := Set.Ioi (0 : ℝ))).and <|
       (ev 1 hc₁).and <| (ev (Cr / 2) ha₀).and <| (ev (Cs * (K.B₃ * Cr) / 2) hs₀).and <|

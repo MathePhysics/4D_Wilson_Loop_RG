@@ -12,8 +12,9 @@ public import CoreLean.WilsonLoop.Core.WilsonBasePlaquettes
 The last sentence of `lem:old-region-configuration` of the Core (`Continuum Limit
 Drafts/BALABAN_CORE.tex`): under the hypotheses of `lem:label-data-real` every configuration
 `c^{(m)}_X` of the label (`def:label-data`) has the three properties of the lemma
-(`Label.IsOldRegionConfig`), so that in the old region it is `e^{ia₀𝓗''}U_{h,1/2}` up to a gauge
-transformation, and its weighted actions there are close to those of `U_{h,1/2}`.
+(`Label.IsOldRegionConfig`, the axial gauge, and `B = 0` at the bonds with an end in `W_h^{∼1}`),
+so that in the old region it is `e^{ia₀𝓗''}U_{h,1/2}` up to a gauge transformation, and its weighted
+actions there are close to those of `U_{h,1/2}`.
 
 The proof has two parts.  The first concerns one critical configuration `U` in the axial gauge of
 any sequence of domains which agrees on `Y_h = W_h^{∼3}` with the sequence of the last stage: its
@@ -196,7 +197,8 @@ stage, `W₁ ⊇ Y_h` a set with the collar of `D`, and `U ∈ 𝔘_{W₁}(α)`,
 its data `V₁` and in the axial gauge.  Let `V₁` agree with `V` on the bonds of the layers within
 `Y_h` with an end in `W_h^{∼1}`, and be within `ϖ` of `1` on the bonds of `T^{(h)}` with their
 blocks in `W_h^{∼3} \ W_h^{∼1}`.  Then `U` has the three properties of the lemma for the data `D_h`
-formed with `V`, with `‖B‖ ≤ 2 (C_s α + ϖ)`, if `C_s α + ϖ ≤ r_G`.
+formed with `V`, with `‖B‖ ≤ 2 (C_s α + ϖ)`, if `C_s α + ϖ ≤ r_G`: those of `IsOldRegionConfig`, the
+axial gauge, which is a hypothesis, and `B = 0` at the bonds with either end in `W_h^{∼1}`.
 
 On a bond of a layer of `𝒮` within `Y_h` which is not a boundary bond the average of `U` is the
 datum `V₁`; this is `D_h` if the bond has an end in `W_h^{∼1}`, and within `ϖ` of `D_h = 1`
@@ -224,7 +226,9 @@ theorem exists_isOldRegionConfig_of_agreeIn (hr : G.IsLogRadius r) (hG : G.LieIn
         C.bondCells hh b ⊆ ℓ.oldNbhd X (P.oldOrder n) 3 \ ℓ.oldNbhd X (P.oldOrder n) 1 →
           ‖((V₁ (P.oldOrder n) b.1 b.2 : GLN) : Mat) - 1‖ ≤ ϖ) →
       Cs * α + ϖ ≤ r →
-      ∃ B, ℓ.IsOldRegionConfig P X 𝔫 V D V₁ a₀ U B (2 * (Cs * α + ϖ)) := by
+      ∃ B, ℓ.IsOldRegionConfig P X 𝔫 V D V₁ a₀ U B (2 * (Cs * α + ϖ)) ∧
+        ∀ j (hj : j ≤ C.k), ∀ b ∈ (ℓ.boxHalfSeq P X 𝔫).layerBonds j hj,
+          b ∈ C.bondsMeeting j hj (ℓ.oldNbhd X (P.oldOrder n) 1) → B j b = 0 := by
   obtain ⟨Cs, hCs, cs, hcs, H⟩ :=
     exists_bondDeviation_fieldAverage_straightExt_le_of_mem_constraintSet hr hG
   refine ⟨Cs, hCs, cs, hcs, ?_⟩
@@ -312,14 +316,25 @@ theorem exists_isOldRegionConfig_of_agreeIn (hr : G.IsLogRadius r) (hG : G.LieIn
         ((add_le_add e₁ e₂).trans_eq (ENNReal.ofReal_add hCα hϖ).symm)
   obtain ⟨B, hEq, hB, hBd, -⟩ := hdev.exists_eqOnLayers_expMul_bondDeviation 𝔫.cubeTest.hr
     𝔫.cubeTest.hG (add_nonneg hCα hϖ) hsm
+  have hB₀ : ∀ j (hj : j ≤ C.k), ∀ b ∈ (ℓ.boxHalfSeq P X 𝔫).layerBonds j hj,
+      b ∈ C.bondsMeeting j hj (ℓ.oldNbhd X (P.oldOrder n) 1) → B j b = 0 := by
+    intro j hj b hb hbW
+    have hjh : j ≤ P.oldOrder n := not_lt.1 fun h ↦
+      DomainSeq.notMem_layerBonds_of_lt (Label.boxHalfSeq_Ω_succ_oldOrder ..) hj h b hb
+    have h₀ := hBd j b
+    rw [hnear hb (Scales.bondsWithin_mono (Label.oldNbhd_mono (by norm_num))
+      (Label.bondsMeeting_oldNbhd_subset_bondsWithin hj (by omega) 1 hbW)) hbW,
+      ENNReal.toReal_zero, mul_zero] at h₀
+    exact LieSpace.val_injective ((norm_le_zero_iff.1 h₀).trans (map_zero _).symm)
   refine ⟨B, { two_mul_L_le := hRM
                Ω_subset := fun j x hx ↦ ?_
                hasCollar := hcol
                oldNbhd_subset := hW₁
                isCritical := hcrit
                norm_le := fun j b ↦ (hB j b).trans ?_
-               eq_zero := fun j hj b hb hbW ↦ ?_
-               averages_eqOnLayers := hEq }⟩
+               eq_zero := fun j hj b hb hbW ↦
+                 hB₀ j hj b hb (Scales.mem_bondsMeeting.2 (.inl hbW))
+               averages_eqOnLayers := hEq }, hB₀⟩
   · obtain _ | j := j
     · rw [DomainSeq.Ω_zero]
       exact mem_univ x
@@ -328,14 +343,6 @@ theorem exists_isOldRegionConfig_of_agreeIn (hr : G.IsLogRadius r) (hG : G.LieIn
     exact (mem_inter.1 ((hD _).ge (mem_inter.2
       ⟨hX.boxHalfSeq_Ω_subset hL 𝔫 _ hx, hx₃⟩))).1
   · nlinarith [Real.pi_le_four, add_nonneg hCα hϖ]
-  · have hjh : j ≤ P.oldOrder n := not_lt.1 fun h ↦
-      DomainSeq.notMem_layerBonds_of_lt (Label.boxHalfSeq_Ω_succ_oldOrder ..) hj h b hb
-    have hbW' := Scales.mem_bondsMeeting.2 (.inl hbW)
-    have h₀ := hBd j b
-    rw [hnear hb (Scales.bondsWithin_mono (Label.oldNbhd_mono (by norm_num))
-      (Label.bondsMeeting_oldNbhd_subset_bondsWithin hj (by omega) 1 hbW')) hbW',
-      ENNReal.toReal_zero, mul_zero] at h₀
-    exact LieSpace.val_injective ((norm_le_zero_iff.1 h₀).trans (map_zero _).symm)
 
 /-! ### The configurations of the label -/
 
@@ -352,10 +359,16 @@ variable {hr : G.IsLogRadius r} {hG : G.LieInput} {L : ℕ} {K : MinimiserConsta
 `lem:old-region-configuration`, the last sentence): under the hypotheses of `lem:label-data-real`
 (`HasSupportMovedMinimiser.exists_isRegularData_realLabelData`), for the data `W = 𝖵^{(N)}_X` of the
 last stage formed with the fields `V`, `F`, `B'` and `B`, every configuration `c^{(m)}_X`,
-`h + m ≤ n`, is critical on `X ⊇ Y_h` in the class `𝔘(2 B₃ a_⋆)` for its sequence, and its averages
-on the layers of the sequence of the box are `e^{iB_m}D_h`, with `D_h` formed with `F`, `B_m = 0`
-at the bonds with the first end in `W_h^{∼1}` and
-`‖B_m‖ ≤ 2 (2 C_s B₃ a_⋆ + δ'_n + C₀ M⁷ ε)`; the constant `C_s` depends on `G` and `r_G` only. -/
+`h + m ≤ n`,
+
+* is critical on `X ⊇ Y_h` in the class `𝔘(2 B₃ a_⋆)` for its sequence;
+* is in the axial gauge of its sequence for its data;
+* has on the layers of the sequence of the box the averages `e^{iB_m}D_h`, with `D_h` formed with
+  `F`, `B_m = 0` at the bonds with an end in `W_h^{∼1}` and
+  `‖B_m‖ ≤ 2 (2 C_s B₃ a_⋆ + δ'_n + C₀ M⁷ ε)`; the constant `C_s` depends on `G` and `r_G` only.
+
+The first and the third are `Label.IsOldRegionConfig`, which asks `B = 0` for the first end only, as
+its uses need no more. -/
 theorem HasSupportMovedMinimiser.exists_isOldRegionConfig_realLabelConfig
     (hL28 : 28 ≤ L) (hK : K.IsMinimalOrbit hr hG) (hS : HasSupportMovedMinimiser K hr hG Kd) :
     ∃ Cs : ℝ, 1 ≤ Cs ∧ ∀ ⦃eMc : ℕ⦄ ⦃c₉ B₈ c₁₀ C₁₄ : ℝ⦄ ⦃Kd' : BackgroundFieldNumbers⦄
@@ -379,8 +392,12 @@ theorem HasSupportMovedMinimiser.exists_isOldRegionConfig_realLabelConfig
               F.toComplex ∧
         ∀ m, P.oldOrder n + m ≤ n →
           ∃ Bm, ℓ.IsOldRegionConfig P X 𝔫 F (hX.stageLocalSeq hL 𝔫 m)
-            (hX.realLabelData hL 𝔫 W B m) (2 * (K.B₃ * P.aStar)) (hX.realLabelConfig hL 𝔫 W B m) Bm
-            (Label.oldRegionDeviation C P n K.B₃ Cs C₀ ε) := by
+              (hX.realLabelData hL 𝔫 W B m) (2 * (K.B₃ * P.aStar)) (hX.realLabelConfig hL 𝔫 W B m)
+              Bm (Label.oldRegionDeviation C P n K.B₃ Cs C₀ ε) ∧
+            (hX.stageLocalSeq hL 𝔫 m).IsAxialGaugeOn ((C.pi n ℓ.ord_le).unionSites X) 𝔫.𝔱
+              𝔫.cubeTest.hr (hX.realLabelData hL 𝔫 W B m) (hX.realLabelConfig hL 𝔫 W B m) ∧
+            ∀ j (hj : j ≤ C.k), ∀ b ∈ (ℓ.boxHalfSeq P X 𝔫).layerBonds j hj,
+              b ∈ C.bondsMeeting j hj (ℓ.oldNbhd X (P.oldOrder n) 1) → Bm j b = 0 := by
   obtain ⟨Cs, hCs, cs, hcs, Hconf⟩ := exists_isOldRegionConfig_of_agreeIn hr hG
   obtain ⟨Cs', cs', hs⟩ := exists_isAxialStraightConstants hr hG
   refine ⟨Cs, hCs, fun eMc c₉ B₈ c₁₀ C₁₄ Kd' Q hMc hc hb hQ ↦ ?_⟩
@@ -420,15 +437,20 @@ theorem HasSupportMovedMinimiser.exists_isOldRegionConfig_realLabelConfig
   obtain ⟨hcrit, hax⟩ := Label.IsSmallOld.isCritical_localMinimiser h𝔫 ha' (hreg m hm)
   rw [hα] at hmem
   have h3X := hX.oldNbhd_oldOrder_three_subset_unionSites
-  refine Hconf hL h𝔫.r_eq h𝔱 hX Hm.two_mul_L_le Hm.hasCollar h3X
+  have hdat (hh : P.oldOrder n ≤ C.k) (b : Fin 4 × Site (C.cellNum (P.oldOrder n)))
+      (hbA : C.bondCells hh b ⊆ ℓ.oldNbhd X (P.oldOrder n) 3 \ ℓ.oldNbhd X (P.oldOrder n) 1) :
+      ‖((hX.realLabelData hL 𝔫 W B m (P.oldOrder n) b.1 b.2 : GLN) : Mat) - 1‖ ≤
+        P.δ' n + C₀ * ((C.M : ℝ) ^ 7 * ε) := by
+    rw [hX.realLabelData_apply_of_mem_bondsWithin hL 𝔫 W B m hh (Scales.mem_bondsWithin.2
+      ⟨(mem_sdiff.1 (hbA (C.centre_mem_bondCells_left hh b))).1,
+        (mem_sdiff.1 (hbA (C.centre_mem_bondCells_right hh b))).1⟩)]
+    exact href.norm_data_sub_one_le hbA
+  obtain ⟨Bm, hBm, hBm₀⟩ := Hconf hL h𝔫.r_eq h𝔱 hX Hm.two_mul_L_le Hm.hasCollar h3X
     (hX.stageLocalSeq_agreeIn_depth hL 𝔫 m) (hcrit.of_mem_regularFields hmem.1) hmem.1
     (by positivity) (by linarith) hax (fun i hi b hb hbY hbW ↦
       Label.IsSmallOld.realLabelData_apply_of_mem_bondsMeeting hW B hb hbY hbW) hϖ
-    (fun hh b hbA ↦ ?_) (by linarith)
-  rw [hX.realLabelData_apply_of_mem_bondsWithin hL 𝔫 W B m hh (Scales.mem_bondsWithin.2
-    ⟨(mem_sdiff.1 (hbA (C.centre_mem_bondCells_left hh b))).1,
-      (mem_sdiff.1 (hbA (C.centre_mem_bondCells_right hh b))).1⟩)]
-  exact href.norm_data_sub_one_le hbA
+    hdat (by linarith)
+  exact ⟨Bm, hBm, hax, hBm₀⟩
 
 /-- **The configurations of the label in the old region** (Core, `lem:old-region-configuration`):
 `eq:old-region-field` and `eq:old-region-action` for the configurations `c^{(m)}_X` of
@@ -488,7 +510,7 @@ theorem HasSupportMovedMinimiser.exists_oldRegionAction_realLabelConfig [Connect
   obtain ⟨hs7, hsn, -⟩ := Label.le_of_labelDataSize_le hε.le hsρ
   obtain ⟨W, hW, hconf⟩ := H C hL 𝔫 h𝔫 h𝔱 n ℓ P X hX hPa ε hε h16 h5 hsX R V F B' B hreal
   refine ⟨W, hW, fun m hm ↦ ?_⟩
-  obtain ⟨Bm, hBm⟩ := hconf m hm
+  obtain ⟨Bm, hBm, -⟩ := hconf m hm
   have hB₃a : K.B₃ * P.aStar ≤ K.B₃ * a' :=
     mul_le_mul_of_nonneg_left (hPa.trans_le haa') hB₃.le
   refine Hact heMc h𝔫 hL hX (hPa.trans_le haa') ⟨hreal.isRegularData, hreal.isRegularData.mono

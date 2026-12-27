@@ -106,7 +106,8 @@ point of the plaquette `p`. -/
 def regionAction (w : Site n → ℝ) (Q : Finset (Site n × Fin 4 × Fin 4)) (U : Config N n) : ℝ :=
   (plaquetteAction (fun p ↦ if p ∈ Q then w p.1 else 0) U).re
 
-variable {w w' : Site n → ℝ} {Q Q' : Finset (Site n × Fin 4 × Fin 4)} {U : Config N n}
+variable {w w' : Site n → ℝ} {Q Q' : Finset (Site n × Fin 4 × Fin 4)}
+  {U V : Config N n}
 
 @[simp]
 theorem regionAction_empty (w : Site n → ℝ) (U : Config N n) : regionAction w ∅ U = 0 := by
@@ -143,6 +144,13 @@ theorem regionAction_eq_add_sdiff (h : Q' ⊆ Q) :
     regionAction w Q U = regionAction w Q' U + regionAction w (Q \ Q') U := by
   rw [← regionAction_union disjoint_sdiff, union_sdiff_of_subset h]
 
+/-- **A larger set of plaquettes has a larger action** (Core, `lem:action`(i)), for a coupling
+function which is nonnegative at the base points of the added plaquettes. -/
+theorem regionAction_le_of_subset [NeZero N] (h : Q' ⊆ Q) (hw : ∀ p ∈ Q \ Q', 0 ≤ w p.1)
+    (hU : U.IsGaugeField) : regionAction w Q' U ≤ regionAction w Q U := by
+  rw [regionAction_eq_add_sdiff h]
+  exact le_add_of_nonneg_right (regionAction_nonneg hw hU)
+
 /-- **The action of a union of pairwise disjoint sets of plaquettes is the sum of their
 actions.** -/
 theorem regionAction_biUnion {ι : Type*} (s : Finset ι)
@@ -164,6 +172,12 @@ theorem regionAction_plaquettesIn (w : Site n → ℝ) (W : Finset (Site n)) (U 
   refine congrArg Complex.re (sum_congr rfl fun x _ ↦ sum_congr rfl fun μ _ ↦
     sum_congr rfl fun ν _ ↦ ?_)
   by_cases hμν : μ < ν <;> simp [hμν, mem_plaquettesIn]
+
+/-- The action of the plaquettes in `W` reads the configuration on the bonds of `W` only. -/
+theorem regionAction_plaquettesIn_congr {W : Finset (Site n)} (h : EqOnBondsIn W U V) :
+    regionAction w (plaquettesIn W) U = regionAction w (plaquettesIn W) V := by
+  rw [regionAction_plaquettesIn, regionAction_plaquettesIn,
+    plaquetteActionOn_eq_of_eqOnBondsIn_gauge (V := V) (u := 1) (by simpa using h)]
 
 /-- **The action of all the plaquettes** is the real part of the weighted action. -/
 theorem regionAction_plaquettesIn_univ (w : Site n → ℝ) (U : Config N n) :

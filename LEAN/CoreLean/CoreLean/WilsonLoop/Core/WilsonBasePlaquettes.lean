@@ -274,8 +274,8 @@ theorem HasSupportMovedMinimiser.exists_lastStageReference_realLabelConfig
     (hS : HasSupportMovedMinimiser K hr hG Kd)
     (hMc : L * K.R₂ * K.M₁ ≤ L ^ eMc) (hc : K.IsFreeDataConstants hr hG eMc c₉ B₈)
     (hb : K.IsBoxGeneralConstants hr hG eMc c₉ B₈ c₁₀ C₁₄) {Cs cs : ℝ}
-    (hs : IsAxialStraightConstants hr hG Cs cs) {Q : LocalisedBackgroundConstants}
-    (hQ : K.TwoMinimisersComparison hr hG eMc Kd Q) :
+    (hs : IsAxialStraightConstants hr hG Cs cs) {Kd' : BackgroundFieldNumbers}
+    {Q : LocalisedBackgroundConstants} (hQ : K.TwoMinimisersComparison hr hG eMc Kd' Q) :
     ∃ a₀ δ C₀ : ℝ, 0 < a₀ ∧ 0 < δ ∧ 0 ≤ C₀ ∧ ∀ a : ℝ, 0 < a → a ≤ a₀ →
       ∃ c₁₀' cX : ℝ, 0 < c₁₀' ∧ c₁₀' ≤ c₁₀ ∧ 0 < cX ∧
       ∀ (C : CubeSystem) (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G),
@@ -296,18 +296,17 @@ theorem HasSupportMovedMinimiser.exists_lastStageReference_realLabelConfig
           hX.LastStageReference hL 𝔫 (K.B₃ * B₈ * (C.M : ℝ) ^ 6 * ε) (2 * P.aStar) δB
               (C₀ * ((C.M : ℝ) ^ 7 * ((C.L : ℝ) ^ P.depth)⁻¹ * ε)) B' W
               (ℓ.boxReferenceField P X 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) V) ∧
-            K.IsLastStageSmall Kd Q eMc Cs cs (2 * K.B₃ * P.aStar)
+            K.IsLastStageSmall Kd' Q eMc Cs cs (2 * K.B₃ * P.aStar)
               (K.B₃ * B₈ * (C.M : ℝ) ^ 6 * ε) (2 * P.aStar) δB
               (C₀ * ((C.M : ℝ) ^ 7 * ((C.L : ℝ) ^ P.depth)⁻¹ * ε)) ∧
             2 * (C₀ * ((C.M : ℝ) ^ 7 * ((C.L : ℝ) ^ P.depth)⁻¹ * ε)) ≤ Cs * (K.B₃ * P.aStar) := by
   obtain ⟨a₀, δ, C₀, ha₀, hδ, hC₀, H⟩ :=
     hS.exists_isTwoMinimisersSetting_realLabelConfig hL28 hK hMc hc hb hs hQ
-  obtain ⟨a₁, s, ha₁, hs₀, hsmall⟩ := K.exists_forall_isLastStageSmall hs Kd Q eMc
+  obtain ⟨a₁, s, ha₁, hs₀, hsmall⟩ := K.exists_forall_isLastStageSmall hs Kd' Q eMc
   have hB₃ := K.B₃_pos
   have hB₈ : 0 < B₈ := zero_lt_one.trans_le hc.one_le
   have hCs : 0 < Cs := zero_lt_one.trans_le hs.one_le
-  have ev (c : ℝ) {b : ℝ} (hb : 0 < b) : ∀ᶠ x in 𝓝[>] (0 : ℝ), c * x ≤ b :=
-    nhdsWithin_le_nhds (eventually_const_mul_le_nhds_zero c hb)
+  have ev (c : ℝ) {b : ℝ} (hb : 0 < b) := eventually_const_mul_le_nhdsGT_zero c hb
   refine ⟨min a₀ a₁, δ, C₀, lt_min ha₀ ha₁, hδ, hC₀, fun a ha haa ↦ ?_⟩
   obtain ⟨haa₀, haa₁⟩ := le_min_iff.1 haa
   obtain ⟨c', cX, hc', hle, hcX, H⟩ := H a ha haa₀
@@ -358,8 +357,8 @@ theorem HasSupportMovedMinimiser.exists_plaqDev_realLabelConfig_zero_le
     (hS : HasSupportMovedMinimiser K hr hG Kd)
     (hMc : L * K.R₂ * K.M₁ ≤ L ^ eMc) (hc : K.IsFreeDataConstants hr hG eMc c₉ B₈)
     (hb : K.IsBoxGeneralConstants hr hG eMc c₉ B₈ c₁₀ C₁₄) {Cs cs : ℝ}
-    (hs : IsAxialStraightConstants hr hG Cs cs) {Q : LocalisedBackgroundConstants}
-    (hQ : K.TwoMinimisersComparison hr hG eMc Kd Q) :
+    (hs : IsAxialStraightConstants hr hG Cs cs) {Kd' : BackgroundFieldNumbers}
+    {Q : LocalisedBackgroundConstants} (hQ : K.TwoMinimisersComparison hr hG eMc Kd' Q) :
     ∃ a₀ δ : ℝ, 0 < a₀ ∧ 0 < δ ∧ ∀ a : ℝ, 0 < a → a ≤ a₀ →
       ∃ c₁₀' cX : ℝ, 0 < c₁₀' ∧ c₁₀' ≤ c₁₀ ∧ 0 < cX ∧
       ∀ (C : CubeSystem) (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G),

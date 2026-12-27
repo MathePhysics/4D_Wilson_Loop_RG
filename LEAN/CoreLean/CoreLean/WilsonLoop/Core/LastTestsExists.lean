@@ -167,8 +167,7 @@ theorem MinimiserConstants.TwoMinimisersComparison.exists_isLastTestsConstants (
   obtain ⟨c₂, -, hb', hbp⟩ := hplaq a ha
   have hc₂ := hb'.pos
   -- the number `c`
-  have ev (x : ℝ) {b : ℝ} (hb : 0 < b) : ∀ᶠ c in 𝓝[>] (0 : ℝ), x * c ≤ b :=
-    nhdsWithin_le_nhds (eventually_const_mul_le_nhds_zero x hb)
+  have ev (x : ℝ) {b : ℝ} (hb : 0 < b) := eventually_const_mul_le_nhdsGT_zero x hb
   obtain ⟨c, hc, h₁, h₂, h₃, h₄⟩ :=
     ((eventually_mem_nhdsWithin (s := Set.Ioi (0 : ℝ))).and <| (ev 1 hc₁).and <| (ev 1 hc₂).and <|
       (ev (5 * B₈) (by positivity : 0 < 2 * a)).and (ev (2 * (1 + C₀)) hs₀)).exists

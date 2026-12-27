@@ -303,8 +303,7 @@ theorem HasSupportMovedMinimiser.exists_lastStage_of_boxFactor_ne_zero (hL28 : 2
   have hB₈ : 0 < B₈ := zero_lt_one.trans_le hc.one_le
   have hA₀ : 0 < A := zero_lt_one.trans_le hA
   refine ⟨5 * C₁, by positivity, fun a ha ↦ ?_⟩
-  have ev (c : ℝ) {b : ℝ} (hb : 0 < b) : ∀ᶠ x in 𝓝[>] (0 : ℝ), c * x ≤ b :=
-    nhdsWithin_le_nhds (eventually_const_mul_le_nhds_zero c hb)
+  have ev (c : ℝ) {b : ℝ} (hb : 0 < b) := eventually_const_mul_le_nhdsGT_zero c hb
   obtain ⟨c, hc₀, h₁, h₂, h₃, h₄, h₅, h₆⟩ :=
     ((eventually_mem_nhdsWithin (s := Set.Ioi (0 : ℝ))).and <| (ev 1 hc₁).and <|
       (ev 1 hr.pos).and <| (ev (5 * (K.B₃ * B₈)) hc₂).and <| (ev 1 hc₂).and <|

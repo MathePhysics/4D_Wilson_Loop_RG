@@ -32,6 +32,8 @@ of `prop:preparatory-tests` at the stage `m` (`Label.IsSmallOld.EarlierTestsPass
 
 * `CoreLean.WilsonLoop.Label.IsStepFieldIn`: the fields of the step in terms of the data of the
   stage.
+* `CoreLean.WilsonLoop.Label.DeviationFactorsEq`: `prop:boundary-change`(iii) for the deviation
+  factors of `ζ(Ω^c_{j+1})` in `X`.
 * `CoreLean.WilsonLoop.Label.stepGaugePoints`: the points of the gauge fixing of the step in `X`.
 * `CoreLean.WilsonLoop.Label.exceptedTest`: the factors of the excepted cubes.
 
@@ -41,8 +43,9 @@ of `prop:preparatory-tests` at the stage `m` (`Label.IsSmallOld.EarlierTestsPass
   `softProduct_deviation_eq_one`, `gaugeFixingWeight_eq`, `regionTest_eq`,
   `softProduct_cubeDeviation_S_eq_one`: the equations of the table.
 * `CoreLean.WilsonLoop.CubeTestParams.deviationTest_eq_cubeDeviation`,
-  `CoreLean.WilsonLoop.Label.isStepFieldIn_stageStepField`: a sufficient condition for the reading
-  of the deviations in `IsStepFieldIn`, and the field `𝖵_j` as an example.
+  `CoreLean.WilsonLoop.Label.deviationFactorsEq_stageStepField`: a sufficient condition for
+  `DeviationFactorsEq`, and the field `𝖵_j` as an example;
+  `CoreLean.WilsonLoop.Label.isStepFieldIn_stageStepField`: `𝖵_j` is a field of the step.
 
 ## Implementation notes
 
@@ -219,22 +222,37 @@ theorem exceptedTest_of_ne_zero {P : OperationParams} {X : Finset (C.pi n ℓ.or
     ℓ.exceptedTest P X 𝔫 hm T V = 1 := by
   simp [exceptedTest, hm₀, softProduct]
 
+open Classical in
+/-- At `m = 0` it is the product over the cubes `□` of `𝗌_h` in `T` with
+`□^{∼4} ∩ W_h^{∼1} ≠ ∅`. -/
+theorem exceptedTest_zero {P : OperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
+    {𝔫 : StageNumbers C G} (hm : P.oldOrder n + 0 ≤ n) (T : Finset (Site C.size))
+    (V : GField G (C.cellNum (P.oldOrder n + 0))) :
+    ℓ.exceptedTest P X 𝔫 hm T V =
+      softProduct 𝔫.κs (𝔫.ε (P.oldOrder n + 0)) (fun c ↦ 𝔫.cubeTest.test _ (hm.trans ℓ.ord_le) c V)
+        (((C.s (P.oldOrder n + 0) (hm.trans ℓ.ord_le)).inner T).filter fun c ↦
+          ¬ Disjoint (cubeSupport C _ (hm.trans ℓ.ord_le) c 4) (ℓ.oldNbhd X (P.oldOrder n) 1)) := by
+  simp only [exceptedTest, true_and]
+
+theorem exceptedTest_mem_Icc {P : OperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
+    {𝔫 : StageNumbers C G} {m : ℕ} (hm : P.oldOrder n + m ≤ n) (T : Finset (Site C.size))
+    (V : GField G (C.cellNum (P.oldOrder n + m))) :
+    ℓ.exceptedTest P X 𝔫 hm T V ∈ Set.Icc (0 : ℝ) 1 :=
+  softProduct_mem_Icc ..
+
 /-- **The fields of the step `j + 1` in `X`** (Core, `def:step-operation`), `j = h + m`, in terms of
-the data `U = V^{(m)}` and the outer variable `A = A'_j` of the stage: `V` is the field `V_j` of the
-step and `W` the field `V_{j+1}`.
+the data `U = V^{(m)}` of the stage: `V` is the field `V_j` of the step and `W` the field `V_{j+1}`.
 
 * On the bonds of `T^{(j)}` in `X` with no end in `Ω_{j+1}` the field `V` is `V^{out}_j`, the datum
   of the stage.  The factors of the step read it near `Ω_j` only, so this is asked in `Ω_j^{∼1}`,
   with the operation of `𝗋_j`.
 * The field `W` is `V_{j+1}` on the bonds with an end in `Ω_{j+1}` and `M(V^{out}_j)` on the others
   (`HistoryTests.stepNewField`), the datum `V^{(m+1)}_{j+1}` of the next stage off `W_j^{∼3}`.
-* The deviation factors of `ζ(Ω^c_{j+1})` "can be evaluated" at the field `𝖵_j` which is
-  `e^{ig_jA'_j}V_𝖸` on the bonds with an end in `Ω_{j+1}` (`Label.stageStepField`), by
-  `prop:boundary-change`(iii); `def:step-operation` prescribes this: "`ζ` is evaluated by
-  `prop:boundary-change`(iii)". -/
+
+Both are definitions of the two fields.  How the deviation factors of `ζ` read the field `V` is
+`Label.DeviationFactorsEq`. -/
 structure IsStepFieldIn (ℓ : Label C n) (P : OperationParams) (X : Finset (C.pi n ℓ.ord_le).Idx)
     (𝔫 : StageNumbers C G) {j : ℕ} (hj : j < n) (U : Data G C.toScales)
-    (A : Fin 4 × Site (C.cellNum j) → LieSpace 𝔫.cubeTest.hG)
     (V : GField G (C.cellNum j)) (W : GField G (C.cellNum (j + 1))) : Prop where
   field_eq : ∀ b ∈ C.bondsWithin j (hj.trans_le ℓ.ord_le).le ((C.pi n ℓ.ord_le).unionSites X ∩
       (C.r j (hj.trans_le ℓ.ord_le).le).enlargeSites 1 (ℓ.Ω j)),
@@ -242,7 +260,21 @@ structure IsStepFieldIn (ℓ : Label C n) (P : OperationParams) (X : Finset (C.p
   newField_eq : ∀ b ∈ C.bondsWithin (j + 1) (hj.trans_le ℓ.ord_le)
     ((C.pi n ℓ.ord_le).unionSites X \ ℓ.oldNbhd X j 3),
       W b.1 b.2 = ℓ.stageNext P X 𝔫.cubeTest.hr j hj U (j + 1) b.1 b.2
-  softChi_deviation_eq : ∀ c ∈ (C.s (j + 1) (hj.trans_le ℓ.ord_le)).inner
+
+/-- **The deviation factors of `ζ(Ω^c_{j+1})` in `X` are read at the field `𝖵_j`** (Core,
+`prop:boundary-change`(iii)), `j = h + m`, for the data `U = V^{(m)}` and the outer variable
+`A = A'_j` of the stage.  By `prop:boundary-change`(iii) the deviation factors of `ζ` at the field
+`V = V_j` of the step "can be evaluated" at the field `𝖵_j` which is `e^{ig_jA'_j}V_𝖸` on the bonds
+with an end in `Ω_{j+1}` (`Label.stageStepField`), with the reference field of the next datum
+`V^{(m+1)}_{j+1}`; `def:step-operation` prescribes this: "`ζ` is evaluated by
+`prop:boundary-change`(iii)".
+
+This is a claim on the fields of the step, a hypothesis of `lem:step-factors-component` here.  It
+holds for `V = 𝖵_j` (`Label.deviationFactorsEq_stageStepField`). -/
+def DeviationFactorsEq (ℓ : Label C n) (P : OperationParams) (X : Finset (C.pi n ℓ.ord_le).Idx)
+    (𝔫 : StageNumbers C G) {j : ℕ} (hj : j < n) (U : Data G C.toScales)
+    (A : Fin 4 × Site (C.cellNum j) → LieSpace 𝔫.cubeTest.hG) (V : GField G (C.cellNum j)) : Prop :=
+  ∀ c ∈ (C.s (j + 1) (hj.trans_le ℓ.ord_le)).inner
       (ℓ.oldNbhd X j 8 \ ℓ.oldNbhd X j 6),
     softChi 𝔫.κs (𝔫.deviation j (hj.trans_le ℓ.ord_le) c V / (2 * 𝔫.ϑ j)) =
       softChi 𝔫.κs (cubeDeviation j (hj.trans_le ℓ.ord_le) c (ℓ.stageStepField X 𝔫 j hj A U)
@@ -250,10 +282,19 @@ structure IsStepFieldIn (ℓ : Label C n) (P : OperationParams) (X : Finset (C.p
           (ℓ.stageNext P X 𝔫.cubeTest.hr j hj U (j + 1))) / (2 * 𝔫.ϑ j))
 
 /-- **The field `𝖵_j` itself is a field of the step** (Core, `prop:preparatory-tests`(v)): it and
-the next datum `V^{(m+1)}_{j+1}` satisfy `IsStepFieldIn`, if near the cubes of the deviation tests
-the average of `𝖵_j` is `V^{(m+1)}_{j+1}` and the plaquette tests of these cubes are finite
-there. -/
+the next datum `V^{(m+1)}_{j+1}` satisfy `IsStepFieldIn`. -/
 theorem isStepFieldIn_stageStepField {P : OperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
+    {𝔫 : StageNumbers C G} {j : ℕ} {hj : j < n} {U : Data G C.toScales}
+    {A : Fin 4 × Site (C.cellNum j) → LieSpace 𝔫.cubeTest.hG} :
+    ℓ.IsStepFieldIn P X 𝔫 hj U (ℓ.stageStepField X 𝔫 j hj A U)
+      (ℓ.stageNext P X 𝔫.cubeTest.hr j hj U (j + 1)) where
+  field_eq _ _ hb := ite_eq_right hb
+  newField_eq _ _ := rfl
+
+/-- **`prop:boundary-change`(iii) at the field `𝖵_j` itself** (Core, `prop:preparatory-tests`(v)):
+its deviation factors are read at `𝖵_j`, if near the cubes of the deviation tests the average of
+`𝖵_j` is `V^{(m+1)}_{j+1}` and the plaquette tests of these cubes are finite there. -/
+theorem deviationFactorsEq_stageStepField {P : OperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
     {𝔫 : StageNumbers C G} {j : ℕ} {hj : j < n} {U : Data G C.toScales}
     {A : Fin 4 × Site (C.cellNum j) → LieSpace 𝔫.cubeTest.hG}
     (hM : ∀ c ∈ (C.s (j + 1) (hj.trans_le ℓ.ord_le)).inner (ℓ.oldNbhd X j 8 \ ℓ.oldNbhd X j 6),
@@ -265,11 +306,8 @@ theorem isStepFieldIn_stageStepField {P : OperationParams} {X : Finset (C.pi n �
     (ht : ∀ c ∈ (C.s (j + 1) (hj.trans_le ℓ.ord_le)).inner (ℓ.oldNbhd X j 8 \ ℓ.oldNbhd X j 6),
       𝔫.cubeTest.test (j + 1) (hj.trans_le ℓ.ord_le) c
         (ℓ.stageNext P X 𝔫.cubeTest.hr j hj U (j + 1)) ≠ ⊤) :
-    ℓ.IsStepFieldIn P X 𝔫 hj U A (ℓ.stageStepField X 𝔫 j hj A U)
-      (ℓ.stageNext P X 𝔫.cubeTest.hr j hj U (j + 1)) where
-  field_eq _ _ hb := ite_eq_right hb
-  newField_eq _ _ := rfl
-  softChi_deviation_eq c hc := congrArg (fun x ↦ softChi 𝔫.κs (x / (2 * 𝔫.ϑ j)))
+    ℓ.DeviationFactorsEq P X 𝔫 hj U A (ℓ.stageStepField X 𝔫 j hj A U) :=
+  fun c hc ↦ congrArg (fun x ↦ softChi 𝔫.κs (x / (2 * 𝔫.ϑ j)))
     (𝔫.cubeTest.deviationTest_eq_cubeDeviation 𝔫.𝔱 (hM c hc) (ht c hc) fun _ _ ↦ rfl)
 
 namespace IsSmallOld
@@ -284,7 +322,7 @@ include hX
 /-- The field `V_j` of the step is the datum of the stage on the bonds of `T^{(j)}` in
 `Ω_j^{∼1} ∩ W_j^{∼8}`, as `W_j^{∼8} = X \ Ω_{j+1}`. -/
 theorem field_eq_of_mem_bondsWithin
-    (hf : ℓ.IsStepFieldIn P.toOperationParams X 𝔫 hm U A V W)
+    (hf : ℓ.IsStepFieldIn P.toOperationParams X 𝔫 hm U V W)
     {b : Fin 4 × Site (C.cellNum (P.oldOrder n + m))}
     (hb : b ∈ C.bondsWithin _ (hm.trans_le ℓ.ord_le).le (ℓ.oldNbhd X (P.oldOrder n + m) 8 ∩
       (C.r _ (hm.trans_le ℓ.ord_le).le).enlargeSites 1 (ℓ.Ω (P.oldOrder n + m)))) :
@@ -298,7 +336,7 @@ theorem field_eq_of_mem_bondsWithin
 /-- **The plaquette tests of the step at the new field are those of the next stage** (Core, the
 proof of `lem:box-tests`), for the cubes in `W_j^{∼8} \ W_j^{∼4}`. -/
 theorem test_newField_eq
-    (hf : ℓ.IsStepFieldIn P.toOperationParams X 𝔫 hm U A V W)
+    (hf : ℓ.IsStepFieldIn P.toOperationParams X 𝔫 hm U V W)
     {c : (C.s (P.oldOrder n + m + 1) (hm.trans_le ℓ.ord_le)).Idx}
     (hc : c ∈ (C.s (P.oldOrder n + m + 1) (hm.trans_le ℓ.ord_le)).inner
       (ℓ.oldNbhd X (P.oldOrder n + m) 8 \ ℓ.oldNbhd X (P.oldOrder n + m) 4)) :
@@ -318,7 +356,7 @@ variable {hX}
 for `j + 1 < n`, by `prop:preparatory-tests`(iii). -/
 theorem EarlierTestsPass.softProduct_test_eq_one
     (h : hX.EarlierTestsPass hL 𝔫 δbar m hm U A) (hκ : 0 < 𝔫.κs)
-    (hf : ℓ.IsStepFieldIn P.toOperationParams X 𝔫 hm U A V W) (hm' : P.oldOrder n + m + 1 < n) :
+    (hf : ℓ.IsStepFieldIn P.toOperationParams X 𝔫 hm U V W) (hm' : P.oldOrder n + m + 1 < n) :
     softProduct 𝔫.κs (𝔫.ε (P.oldOrder n + m + 1))
       (fun c ↦ 𝔫.cubeTest.test _ (hm.trans_le ℓ.ord_le) c W)
         ((C.s (P.oldOrder n + m + 1) (hm.trans_le ℓ.ord_le)).inner
@@ -332,12 +370,12 @@ theorem EarlierTestsPass.softProduct_test_eq_one
 `lem:step-factors-component`), by `prop:preparatory-tests`(v). -/
 theorem EarlierTestsPass.softProduct_deviation_eq_one
     (h : hX.EarlierTestsPass hL 𝔫 δbar m hm U A) (hκ : 0 < 𝔫.κs)
-    (hf : ℓ.IsStepFieldIn P.toOperationParams X 𝔫 hm U A V W) :
+    (hd : ℓ.DeviationFactorsEq P.toOperationParams X 𝔫 hm U A V) :
     softProduct 𝔫.κs (2 * 𝔫.ϑ (P.oldOrder n + m))
       (fun c ↦ 𝔫.deviation _ (hm.trans_le ℓ.ord_le) c V)
         ((C.s (P.oldOrder n + m + 1) (hm.trans_le ℓ.ord_le)).inner
           (ℓ.oldNbhd X (P.oldOrder n + m) 8 \ ℓ.oldNbhd X (P.oldOrder n + m) 6)) = 1 :=
-  (prod_congr rfl fun c hc ↦ hf.softChi_deviation_eq c hc).trans <|
+  (prod_congr rfl fun c hc ↦ hd c hc).trans <|
     softProduct_eq_one hκ fun c hc ↦ h.cubeDeviation_le c
       (inner_mono (sdiff_subset_sdiff (oldNbhd_mono (by norm_num)) Subset.rfl) hc)
 
@@ -362,7 +400,7 @@ theorem EarlierTestsPass.softProduct_cubeDeviation_S_eq_one
 function `χ_Ax` is one. -/
 theorem EarlierTestsPass.gaugeFixingWeight_eq
     (h : hX.EarlierTestsPass hL 𝔫 δbar m hm U A)
-    (hf : ℓ.IsStepFieldIn P.toOperationParams X 𝔫 hm U A V W) (g : ℝ) :
+    (hf : ℓ.IsStepFieldIn P.toOperationParams X 𝔫 hm U V W) (g : ℝ) :
     𝔫.𝔱.gaugeFixingWeight _ (hm.trans_le ℓ.ord_le) g (𝔫.ε (P.oldOrder n + m)).toReal
         (ℓ.stepGaugePoints X hm) V =
       (gaugeNormalisation G g (𝔫.ε (P.oldOrder n + m)).toReal ^
@@ -403,7 +441,7 @@ theorem EarlierTestsPass.gaugeFixingWeight_eq
 for `j = h` those of the cubes `□` with `□^{∼4} ∩ W_h^{∼1} ≠ ∅`. -/
 theorem EarlierTestsPass.regionTest_eq
     (h : hX.EarlierTestsPass hL 𝔫 δbar m hm U A) (hκ : 0 < 𝔫.κs)
-    (hf : ℓ.IsStepFieldIn P.toOperationParams X 𝔫 hm U A V W) {T : Finset (Site C.size)}
+    (hf : ℓ.IsStepFieldIn P.toOperationParams X 𝔫 hm U V W) {T : Finset (Site C.size)}
     (hT : T ⊆ (C.pi n ℓ.ord_le).unionSites X ∩ (ℓ.Ω (P.oldOrder n + m) \
       (C.r (P.oldOrder n + m + 1) (hm.trans_le ℓ.ord_le)).enlargeSites 1
         (ℓ.Ω (P.oldOrder n + m + 1)))) :

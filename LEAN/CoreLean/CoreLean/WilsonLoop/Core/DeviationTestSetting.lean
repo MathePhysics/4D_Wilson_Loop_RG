@@ -234,6 +234,18 @@ theorem regionAction_plaquettesBasedIn_eq {n : ℕ} [NeZero n] (X : Finset (Site
     · simp [plaquettesBasedIn, hp, hx]
   · simp [plaquettesBasedIn, hp]
 
+/-- **The action of the plaquettes in `Z` is at most `A(w χ_W, U)`** for `Z ⊆ W` and a weight
+`w ≥ 0`: a plaquette in `Z` is based in `W`. -/
+theorem regionAction_plaquettesIn_le_weightedAction [NeZero N] {n : ℕ} [NeZero n] {w : Site n → ℝ}
+    {U : Config N n} {Z W : Finset (Site n)} (h : Z ⊆ W) (hw : ∀ x, 0 ≤ w x)
+    (hU : U.IsGaugeField) :
+    regionAction w (plaquettesIn Z) U ≤ (weightedAction ((W : Set (Site n)).indicator w) U).re := by
+  rw [← regionAction_plaquettesBasedIn_eq]
+  refine regionAction_le_of_subset (fun p hp ↦ ?_) (fun p _ ↦ hw p.1) hU
+  obtain ⟨hp₁, hp₂⟩ := mem_plaquettesIn.1 hp
+  exact mem_filter.2 ⟨mem_plaquettesIn.2 ⟨hp₁, subset_univ _⟩,
+    h (hp₂ (mem_plaqCorners_self p.1 p.2.1 p.2.2))⟩
+
 /-! ### The setting of the lemma -/
 
 namespace TransportRule

@@ -75,39 +75,6 @@ open GaugeGroup
 
 variable {N : ℕ}
 
-/-! ### The action of a set of plaquettes -/
-
-section RegionAction
-
-variable {n : ℕ} [NeZero n] {w : Site n → ℝ} {Q Q' : Finset (Site n × Fin 4 × Fin 4)}
-  {U V : Config N n}
-
-/-- **A larger set of plaquettes has a larger action** (Core, `lem:action`(i)), for a weight which
-is nonnegative at the base points of the larger set. -/
-theorem regionAction_le_of_subset [NeZero N] (h : Q' ⊆ Q) (hw : ∀ p ∈ Q, 0 ≤ w p.1)
-    (hU : U.IsGaugeField) : regionAction w Q' U ≤ regionAction w Q U := by
-  rw [regionAction_eq_add_sdiff h]
-  exact le_add_of_nonneg_right (regionAction_nonneg (fun p hp ↦ hw p (mem_sdiff.1 hp).1) hU)
-
-/-- The action of the plaquettes in `W` reads the configuration on the bonds of `W` only. -/
-theorem regionAction_plaquettesIn_congr {W : Finset (Site n)} (h : EqOnBondsIn W U V) :
-    regionAction w (plaquettesIn W) U = regionAction w (plaquettesIn W) V := by
-  rw [regionAction_plaquettesIn, regionAction_plaquettesIn,
-    plaquetteActionOn_eq_of_eqOnBondsIn_gauge (V := V) (u := 1) (by simpa using h)]
-
-/-- **The action of the plaquettes in `Z` is at most `A(w χ_W, U)`** for `Z ⊆ W` and a weight
-`w ≥ 0`: a plaquette in `Z` is based in `W`. -/
-theorem regionAction_plaquettesIn_le_weightedAction [NeZero N] {Z W : Finset (Site n)} (h : Z ⊆ W)
-    (hw : ∀ x, 0 ≤ w x) (hU : U.IsGaugeField) :
-    regionAction w (plaquettesIn Z) U ≤ (weightedAction ((W : Set (Site n)).indicator w) U).re := by
-  rw [← regionAction_plaquettesBasedIn_eq]
-  refine regionAction_le_of_subset (fun p hp ↦ ?_) (fun p _ ↦ hw p.1) hU
-  obtain ⟨hp₁, hp₂⟩ := mem_plaquettesIn.1 hp
-  exact mem_filter.2 ⟨mem_plaquettesIn.2 ⟨hp₁, subset_univ _⟩,
-    h (hp₂ (mem_plaqCorners_self p.1 p.2.1 p.2.2))⟩
-
-end RegionAction
-
 namespace Label
 
 /-! ### The numbers `ω_o` and `ω'` -/

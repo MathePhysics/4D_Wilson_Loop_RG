@@ -40,7 +40,9 @@ one equation for `ζ χ_j`, one for `χ'^{loc}_j`, and the equivalence for `𝟏
   are not needed here.
 * **The factors of the outer variable** `𝟏_{Λ_{j+1}}` and `χ^{(j)}` and the weight of `A'_j` are
   functions of `A'_j` by their type (`outerVariableWeight`), and have no equation here.
-* **The fields of the step** are related to the data of the stages by `Label.IsStepFieldIn`.
+* **The fields of the step** are related to the data of the stages by `Label.IsStepFieldIn`, and
+  the reading of the deviation factors of `ζ` is `prop:boundary-change`(iii), the hypothesis
+  `Label.DeviationFactorsEq`.
 
 ## References
 
@@ -84,19 +86,15 @@ structure StepFactorsReduce (T : ℕ → ℝ) (V : Data G C.toScales)
     ∀ (Vj : GField G (C.cellNum (P.oldOrder n + m)))
       (W : GField G (C.cellNum (P.oldOrder n + m + 1))),
       ℓ.IsStepFieldIn P.toOperationParams X 𝔫 hm
-        (ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr V m) (A' (P.oldOrder n + m)) Vj W →
-    ∀ g : ℝ, 𝔫.stepZeta ℓ' hk g σ.region Vj W * 𝔫.regionTest _ hk.le
-        (ℓ'.densityTestRegion \
-          (C.r (P.oldOrder n + m + 1) hk).unionSites (enlarge σ.region.1)) Vj =
+        (ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr V m) Vj W →
+      ℓ.DeviationFactorsEq P.toOperationParams X 𝔫 hm
+        (ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr V m) (A' (P.oldOrder n + m)) Vj →
+    ∀ g : ℝ, 𝔫.stepZeta ℓ' hk g σ.region Vj W * 𝔫.regionTest _ hk.le σ.testRegion Vj =
       (∏ 𝒞 ∈ (touchComponents σ.region.1ᶜ).erase (enlargeIter 8 (ℓ.oldCubes X hm)),
           ∑ p ∈ ℓ'.piecePairs hk 𝒞, 𝔫.zetaPiece ℓ' hk g 𝒞 p.1 p.2 Vj W) *
-        𝔫.regionTest _ hk.le ((ℓ'.densityTestRegion \
-          (C.r (P.oldOrder n + m + 1) hk).unionSites (enlarge σ.region.1)) \
-            (C.pi n ℓ.ord_le).unionSites X) Vj *
+        𝔫.regionTest _ hk.le (σ.testRegion \ (C.pi n ℓ.ord_le).unionSites X) Vj *
         ℓ.stepRemainder P.toOperationParams X 𝔫 hm g
-          ((ℓ'.densityTestRegion \
-            (C.r (P.oldOrder n + m + 1) hk).unionSites (enlarge σ.region.1)) ∩
-              (C.pi n ℓ.ord_le).unionSites X)
+          (σ.testRegion ∩ (C.pi n ℓ.ord_le).unionSites X)
           (ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr V m)
   /-- The factors of `χ'^{loc}_j(S_{j+1})` in `X` equal one. -/
   softProduct_cubeDeviation_S_eq_one : ∀ (m : ℕ) (hm : P.oldOrder n + m < n),
@@ -116,8 +114,7 @@ structure StepFactorsReduce (T : ℕ → ℝ) (V : Data G C.toScales)
     (σ : ℓ'.StepChoice hk) (hLR : 27 < 8 * C.L * C.R (P.oldOrder n + 1)),
     ℓ.ExtendsIn (ℓ'.step σ hLR) ((C.pi n ℓ.ord_le).unionSites X) →
     ℓ.exceptedTest P.toOperationParams X 𝔫 (m := 0) (P.oldOrder_le n)
-      ((ℓ'.densityTestRegion \ (C.r (P.oldOrder n + 1) hk).unionSites (enlarge σ.region.1)) ∩
-        (C.pi n ℓ.ord_le).unionSites X) (V (P.oldOrder n)) ≠ 0 →
+      (σ.testRegion ∩ (C.pi n ℓ.ord_le).unionSites X) (V (P.oldOrder n)) ≠ 0 →
     ∀ m, P.oldOrder n + m < n →
       (IsRegularDataUpTo 𝔫.cubeTest.hr ℓ.toDomainSeq (P.oldOrder n + m)
           ((C.pi n ℓ.ord_le).unionSites X) V (𝔫.newDataConstant (T (P.oldOrder n + m))) ↔
@@ -138,8 +135,8 @@ theorem IsSmallOld.OperationFactorsEqOne.stepFactorsReduce
     (hR : ∀ i < n, 7 ≤ C.R i) (hT : ∀ i j, i ≤ j → j < n → T i ≤ T j)
     (hεT : ∀ i j, i ≤ j → j < n → (𝔫.ε i).toReal ≤ T j) :
     ℓ.StepFactorsReduce P X 𝔫 T V A' where
-  stepZeta_mul_regionTest_eq m hm _ _ _ _ hE _ _ hf g :=
-    (h.earlierTestsPass m hm).stepZeta_mul_regionTest_eq hE hκ hf g
+  stepZeta_mul_regionTest_eq m hm _ _ _ _ hE _ _ hf hd g :=
+    (h.earlierTestsPass m hm).stepZeta_mul_regionTest_eq hE hκ hf hd g
   softProduct_cubeDeviation_S_eq_one m hm :=
     (h.earlierTestsPass m hm).softProduct_cubeDeviation_S_eq_one hκ
   isRegularDataUpTo_iff _ _ _ _ hE hV m hm :=

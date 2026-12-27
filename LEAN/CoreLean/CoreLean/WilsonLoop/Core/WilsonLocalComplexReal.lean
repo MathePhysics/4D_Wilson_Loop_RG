@@ -153,8 +153,7 @@ theorem HasSupportMovedMinimiser.exists_plaqDev_realLabelConfig_le (hL28 : 28 �
     have := Q.Cs_pos; have := Q.aCirc_pos; positivity
   have ha₁v := K.a₁v_pos
   have hL₀ : (0 : ℝ) < L := by exact_mod_cast (by omega : 0 < L)
-  have ev (c : ℝ) {b : ℝ} (hb : 0 < b) : ∀ᶠ x in 𝓝[>] (0 : ℝ), c * x ≤ b :=
-    nhdsWithin_le_nhds (eventually_const_mul_le_nhds_zero c hb)
+  have ev (c : ℝ) {b : ℝ} (hb : 0 < b) := eventually_const_mul_le_nhdsGT_zero c hb
   set D := 1 + C₁ + Cs * K.B₃ with hD
   refine ⟨min (min a₁ a₂) (min (K.a₁v / 2) (c₃ / (2 * K.B₃))), min δ₁ (Q.δ₂ / (4 * L)),
     K.B₃ * B₈ + 60 * Q.Cc * D + 10 * Q.Cc * A + 1, by positivity, by positivity,

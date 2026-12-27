@@ -253,8 +253,7 @@ theorem TwoMinimisersComparison.exists_isBoxPlaquetteConstants {eMc : ℕ}
       4 * (Ca * (5 * K.B₃ * B₈ * c)) ≤ Q.Cs * aStar := by
     have hroom : 0 < 8 * Q.Cs * K.B₃ * Q.aCirc := by
       have := Q.Cs_pos; have := Q.aCirc_pos; positivity
-    have ev (a : ℝ) {b : ℝ} (hb : 0 < b) : ∀ᶠ c in 𝓝[>] (0 : ℝ), a * c ≤ b :=
-      nhdsWithin_le_nhds (eventually_const_mul_le_nhds_zero a hb)
+    have ev (a : ℝ) {b : ℝ} (hb : 0 < b) := eventually_const_mul_le_nhdsGT_zero a hb
     obtain ⟨c, h₀, h₁, h₂, h₃, h₄, h₅, h₆, h₇, h₈, h₉, h₁₀⟩ :=
       ((eventually_mem_nhdsWithin (s := Set.Ioi (0 : ℝ))).and <| (ev 1 hb.pos).and <|
         (ev (5 * B₈) hf.pos).and <| (ev 5 (K.εStar_pos Kd eMc)).and <|

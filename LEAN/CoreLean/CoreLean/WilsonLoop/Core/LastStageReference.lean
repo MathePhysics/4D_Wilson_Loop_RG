@@ -26,6 +26,11 @@ the averages of `U^♮_0`, off the box both data are those of the outer field, a
 * `CoreLean.WilsonLoop.HasSupportMovedMinimiser.exists_lastStageFields`: the properties of `U^♮_0`,
   with the numbers of `prop:box-pair`.
 
+That the data `W` are regular as well, so that `U^♮_0` is a reference field in the sense of
+`Label.IsSmallOld.LastStageReference`, is
+`HasSupportMovedMinimiser.exists_lastStageReference_of_isRealFields` in
+`Core/LabelDataRealExists.lean`.
+
 ## References
 
 * Core, `prop:last-tests` ("Away from the old region"), `prop:box-general`, `prop:box-pair`,

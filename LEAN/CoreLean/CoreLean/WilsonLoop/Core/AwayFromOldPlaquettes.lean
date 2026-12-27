@@ -212,8 +212,7 @@ theorem MinimiserConstants.exists_forall_isLastStageSmall {r : ℝ} {L : ℕ}
   have hCs : 0 < Cs := zero_lt_one.trans_le hs.one_le
   have hroom : 0 < 8 * Q.Cs * K.B₃ * Q.aCirc := by
     have := Q.Cs_pos; have := Q.aCirc_pos; positivity
-  have ev (c : ℝ) {b : ℝ} (hb : 0 < b) : ∀ᶠ x in 𝓝[>] (0 : ℝ), c * x ≤ b :=
-    nhdsWithin_le_nhds (eventually_const_mul_le_nhds_zero c hb)
+  have ev (c : ℝ) {b : ℝ} (hb : 0 < b) := eventually_const_mul_le_nhdsGT_zero c hb
   obtain ⟨a₀, ha₀, h₁, h₂, h₃, h₄, h₅, h₆, h₇⟩ :=
     ((eventually_mem_nhdsWithin (s := Set.Ioi (0 : ℝ))).and <|
       (ev (2 * K.B₃) (twoMinimisersThreshold_pos (N := N))).and <|

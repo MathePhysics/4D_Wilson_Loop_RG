@@ -51,6 +51,13 @@ namespace CoreLean.WilsonLoop
 
 open Cubes CubeGrid GaugeGroup GaugeGroup.LieSpace
 
+/-- **The set of the test function `χ_j` of the step `j + 1`** (Core, `def:step-operation`,
+`thm:step-identity`): `Ω_j \ Ω^∼_{j+1}`, without the sets `Y^{∼-6}` of the relic regions of the
+order `j`, whose cubes `χ_j` leaves out (`Label.densityTestRegion`). -/
+def Label.StepChoice.testRegion {C : CubeSystem} {j : ℕ} {ℓ : Label C j} {hk : j < C.k}
+    (σ : ℓ.StepChoice hk) : Finset (Site C.size) :=
+  ℓ.densityTestRegion \ (C.r (j + 1) hk).unionSites (enlarge σ.region.1)
+
 namespace Label.IsSmallOld
 
 variable {N : ℕ} {G : GaugeGroup N} {C : CubeSystem} {n : ℕ} {ℓ : Label C n}
@@ -95,11 +102,10 @@ theorem mem_unionSites_enlarge_region_iff
 
 /-- The set of the test function `χ_j` of the step in `X` lies in `Ω_j \ Ω_{j+1}^∼` (Core,
 `def:step-operation`). -/
-theorem densityTestRegion_sdiff_inter_subset
+theorem testRegion_inter_subset
     (h : ℓ.ExtendsIn (ℓ'.step σ hLR) ((C.pi n ℓ.ord_le).unionSites X))
     (hhj : P.oldOrder n ≤ j) :
-    (ℓ'.densityTestRegion \ (C.r (j + 1) hk).unionSites (enlarge σ.region.1)) ∩
-        (C.pi n ℓ.ord_le).unionSites X ⊆
+    σ.testRegion ∩ (C.pi n ℓ.ord_le).unionSites X ⊆
       (C.pi n ℓ.ord_le).unionSites X ∩
         (ℓ.Ω j \ (C.r (j + 1) hk).enlargeSites 1 (ℓ.Ω (j + 1))) := by
   intro x hx
@@ -113,14 +119,13 @@ theorem densityTestRegion_sdiff_inter_subset
 /-- **Outside `W_h^{∼1}` the test function `χ_h` of the step `h + 1` has all the cubes of
 `Ω_h \ Ω_{h+1}^∼`** (Core, `def:density`): the sets `Y^{∼-6}` of the relic regions of the order `h`,
 whose cubes it leaves out, lie in `Z_h ∩ X ⊆ W_h`. -/
-theorem subset_densityTestRegion_sdiff_inter {ℓ' : Label C (P.oldOrder n)} {hk : P.oldOrder n < C.k}
+theorem subset_testRegion_inter {ℓ' : Label C (P.oldOrder n)} {hk : P.oldOrder n < C.k}
     {σ : ℓ'.StepChoice hk} {hLR : 27 < 8 * C.L * C.R (P.oldOrder n + 1)}
     (h : ℓ.ExtendsIn (ℓ'.step σ hLR) ((C.pi n ℓ.ord_le).unionSites X)) :
     ((C.pi n ℓ.ord_le).unionSites X ∩ (ℓ.Ω (P.oldOrder n) \
         (C.r (P.oldOrder n + 1) hk).enlargeSites 1 (ℓ.Ω (P.oldOrder n + 1)))) \
           ℓ.oldNbhd X (P.oldOrder n) 1 ⊆
-      (ℓ'.densityTestRegion \ (C.r (P.oldOrder n + 1) hk).unionSites (enlarge σ.region.1)) ∩
-        (C.pi n ℓ.ord_le).unionSites X := by
+      σ.testRegion ∩ (C.pi n ℓ.ord_le).unionSites X := by
   have h' := h.trans (extendsIn_step σ hLR)
   intro x hx
   obtain ⟨hx, hxW⟩ := mem_sdiff.1 hx
@@ -206,6 +211,29 @@ def stepRemainder (ℓ : Label C n) (P : OperationParams) (X : Finset (C.pi n �
         (ℓ.stepGaugePoints X hm) (U (P.oldOrder n + m)))) *
     ℓ.exceptedTest P X 𝔫 hm.le T (U (P.oldOrder n + m))
 
+/-- For `j + 1 < n` the weight of the gauge fixing and the tests of the excepted cubes remain. -/
+theorem stepRemainder_of_lt {P : OperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
+    {𝔫 : StageNumbers C G} {m : ℕ} (hm : P.oldOrder n + m + 1 < n) (g : ℝ)
+    (T : Finset (Site C.size)) (U : Data G C.toScales) :
+    ℓ.stepRemainder P X 𝔫 (Nat.lt_of_succ_lt hm) g T U =
+      (gaugeNormalisation G g (𝔫.ε (P.oldOrder n + m)).toReal ^
+          ((C.L ^ 4 - 1) * #(ℓ.stepGaugePoints X (Nat.lt_of_succ_lt hm))))⁻¹ *
+        Real.exp (-(1 / g ^ 2) *
+          𝔫.𝔱.gaugeFixingFunction _ ((Nat.lt_of_succ_lt hm).trans_le ℓ.ord_le)
+            (ℓ.stepGaugePoints X (Nat.lt_of_succ_lt hm)) (U (P.oldOrder n + m))) *
+      ℓ.exceptedTest P X 𝔫 (Nat.lt_of_succ_lt hm).le T (U (P.oldOrder n + m)) := by
+  rw [stepRemainder, ite_eq_left hm, one_mul]
+
+/-- What remains is nonnegative, as the factors of the step are. -/
+theorem stepRemainder_nonneg {P : OperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
+    {𝔫 : StageNumbers C G} {m : ℕ} (hm : P.oldOrder n + m < n) (g : ℝ) (T : Finset (Site C.size))
+    (U : Data G C.toScales) : 0 ≤ ℓ.stepRemainder P X 𝔫 hm g T U := by
+  refine mul_nonneg (mul_nonneg ?_ (mul_nonneg
+    (inv_nonneg.2 (pow_nonneg (gaugeNormalisation_nonneg _ g _) _)) (Real.exp_nonneg _)))
+      (exceptedTest_mem_Icc ..).1
+  split_ifs
+  exacts [zero_le_one, (softProduct_mem_Icc ..).1]
+
 /-- For `0 < m` and `j + 1 < n` the weight of the gauge fixing alone remains. -/
 theorem stepRemainder_eq_of_ne_zero_of_lt {P : OperationParams}
     {X : Finset (C.pi n ℓ.ord_le).Idx} {𝔫 : StageNumbers C G} {m : ℕ} (hm₀ : m ≠ 0)
@@ -216,7 +244,7 @@ theorem stepRemainder_eq_of_ne_zero_of_lt {P : OperationParams}
         Real.exp (-(1 / g ^ 2) *
           𝔫.𝔱.gaugeFixingFunction _ ((Nat.lt_of_succ_lt hm).trans_le ℓ.ord_le)
             (ℓ.stepGaugePoints X (Nat.lt_of_succ_lt hm)) (U (P.oldOrder n + m))) := by
-  rw [stepRemainder, exceptedTest_of_ne_zero hm₀, ite_eq_left hm, one_mul, mul_one]
+  rw [stepRemainder_of_lt hm, exceptedTest_of_ne_zero hm₀, mul_one]
 
 namespace IsSmallOld
 
@@ -235,18 +263,14 @@ product of their factors outside `X` and of `stepRemainder`. -/
 theorem EarlierTestsPass.stepZeta_mul_regionTest_eq
     {hm : P.oldOrder n + m < n} (h : hX.EarlierTestsPass hL 𝔫 δbar m hm U A)
     (hE : ℓ.ExtendsIn (ℓ'.step σ hLR) ((C.pi n ℓ.ord_le).unionSites X)) (hκ : 0 < 𝔫.κs)
-    (hf : ℓ.IsStepFieldIn P.toOperationParams X 𝔫 hm U A V W) (g : ℝ) :
-    𝔫.stepZeta ℓ' hk g σ.region V W * 𝔫.regionTest _ hk.le
-        (ℓ'.densityTestRegion \ (C.r (P.oldOrder n + m + 1) hk).unionSites (enlarge σ.region.1)) V =
+    (hf : ℓ.IsStepFieldIn P.toOperationParams X 𝔫 hm U V W)
+    (hd : ℓ.DeviationFactorsEq P.toOperationParams X 𝔫 hm U A V) (g : ℝ) :
+    𝔫.stepZeta ℓ' hk g σ.region V W * 𝔫.regionTest _ hk.le σ.testRegion V =
       (∏ 𝒞 ∈ (touchComponents σ.region.1ᶜ).erase (enlargeIter 8 (ℓ.oldCubes X hm)),
           ∑ p ∈ ℓ'.piecePairs hk 𝒞, 𝔫.zetaPiece ℓ' hk g 𝒞 p.1 p.2 V W) *
-        𝔫.regionTest _ hk.le ((ℓ'.densityTestRegion \
-          (C.r (P.oldOrder n + m + 1) hk).unionSites (enlarge σ.region.1)) \
-            (C.pi n ℓ.ord_le).unionSites X) V *
+        𝔫.regionTest _ hk.le (σ.testRegion \ (C.pi n ℓ.ord_le).unionSites X) V *
         ℓ.stepRemainder P.toOperationParams X 𝔫 hm g
-          ((ℓ'.densityTestRegion \
-            (C.r (P.oldOrder n + m + 1) hk).unionSites (enlarge σ.region.1)) ∩
-              (C.pi n ℓ.ord_le).unionSites X) U := by
+          (σ.testRegion ∩ (C.pi n ℓ.ord_le).unionSites X) U := by
   have hj := Nat.le_add_right (P.oldOrder n) m
   have hXs : (C.s (P.oldOrder n + m) hk.le).IsUnion ((C.pi n ℓ.ord_le).unionSites X) := by
     rw [hX.unionSites_eq_oldNbhd]
@@ -264,7 +288,7 @@ theorem EarlierTestsPass.stepZeta_mul_regionTest_eq
               ((C.L ^ 4 - 1) * #(ℓ.stepGaugePoints X hm)))⁻¹ *
             Real.exp (-(1 / g ^ 2) * 𝔫.𝔱.gaugeFixingFunction _ (hm.trans_le ℓ.ord_le)
               (ℓ.stepGaugePoints X hm) (U (P.oldOrder n + m)))) := by
-    rw [hX.sum_zetaPiece_eq_mul hE hj, h.softProduct_deviation_eq_one hκ hf, mul_one,
+    rw [hX.sum_zetaPiece_eq_mul hE hj, h.softProduct_deviation_eq_one hκ hd, mul_one,
       h.gaugeFixingWeight_eq hf]
     congr 1
     split_ifs with hm'
@@ -274,7 +298,7 @@ theorem EarlierTestsPass.stepZeta_mul_regionTest_eq
   rw [𝔫.stepZeta_eq_prod_touchComponents g σ.region.2,
     ← mul_prod_erase _ _ (hX.enlargeIter_oldCubes_mem_touchComponents hE hj), hζ,
     ← 𝔫.regionTest_inter_mul_regionTest_sdiff hXs,
-    h.regionTest_eq hκ hf (hX.densityTestRegion_sdiff_inter_subset hE hj), stepRemainder]
+    h.regionTest_eq hκ hf (hX.testRegion_inter_subset hE hj), stepRemainder]
   ring
 
 /-- **The excepted cubes pass their tests where their factors do not vanish** (Core, the remark
@@ -289,11 +313,10 @@ theorem oldCubeTestsPass_of_exceptedTest_ne_zero {ℓ' : Label C (P.oldOrder n)}
     (hε₀ : 𝔫.ε (P.oldOrder n) ≠ 0) (hε : 𝔫.ε (P.oldOrder n) ≠ ⊤)
     {V : GField G (C.cellNum (P.oldOrder n))}
     (hV : ℓ.exceptedTest P.toOperationParams X 𝔫 (m := 0) (P.oldOrder_le n)
-      ((ℓ'.densityTestRegion \ (C.r (P.oldOrder n + 1) hk).unionSites (enlarge σ.region.1)) ∩
-        (C.pi n ℓ.ord_le).unionSites X) V ≠ 0) :
+      (σ.testRegion ∩ (C.pi n ℓ.ord_le).unionSites X) V ≠ 0) :
     hX.OldCubeTestsPass 𝔫 V := fun c hc hd ↦
   ((softProduct_ne_zero_iff hκ hε₀ hε).1 hV c (mem_filter.2
-    ⟨inner_mono (hX.subset_densityTestRegion_sdiff_inter hE) hc, rfl, hd⟩)).le
+    ⟨inner_mono (hX.subset_testRegion_inter hE) hc, rfl, hd⟩)).le
 
 end IsSmallOld
 

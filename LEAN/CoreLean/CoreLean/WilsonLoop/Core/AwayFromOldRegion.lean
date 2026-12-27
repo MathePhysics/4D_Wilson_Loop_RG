@@ -28,9 +28,13 @@ elsewhere.  So the two are in the setting of `lem:two-minimisers`(ii).
 
 ## Main statements
 
-In the namespace `CoreLean.WilsonLoop.Label.IsSmallOld`, for `U''` with regular data alone:
+In the namespace `CoreLean.WilsonLoop.Label.IsSmallOld`:
 
-* `isCritical_localMinimiser`: `U''` is critical on `X`, in the axial gauge.
+* `isCritical_localMinimiser`: for regular data, the local minimal configuration of every stage is
+  critical on `X`, in the axial gauge; that of the last stage is `U''`.
+
+There, for `U''` with regular data alone:
+
 * `averages_lastStage_eq`: its averages on the bonds of its layers.
 * `bondDeviation_averages_one_le`: its averages on the boundary bonds near the old region, by
   `cor:axial-straight`.

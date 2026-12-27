@@ -357,7 +357,9 @@ the sequence `𝒮` of the label localised to `Y_h = W_h^{∼3}` (`Label.boxHalf
 * the averages of `U` on the layers of `𝒮` are `e^{iB}D_h`, and `B = 0` at the bonds with the first
   end in `W_h^{∼1}`.
 
-That `U` is in the axial gauge, the Core's second property, is not asked. -/
+The Core also has `U` in the axial gauge, its second property, and `B = 0` at the bonds with either
+end in `W_h^{∼1}`.  These are not asked, as the conclusions do not need them; the configurations of
+the label have them (`HasSupportMovedMinimiser.exists_isOldRegionConfig_realLabelConfig`). -/
 structure IsOldRegionConfig [CompactSpace G.carrier] [NeZero N] (ℓ : Label C n)
     (P : ROperationParams) (X : Finset (C.pi n ℓ.ord_le).Idx) (𝔫 : StageNumbers C G)
     (V : Data G C.toScales) {e : ℕ} {he : e ≤ C.mT} {R : ℕ} [NeZero R]

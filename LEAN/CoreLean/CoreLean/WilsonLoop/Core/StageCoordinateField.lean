@@ -140,8 +140,10 @@ theorem IsStageCoordinate.stageCoordinateTest_eq_one (h : hX.IsStageCoordinate h
 /-! ### The gauge transformations -/
 
 omit [CompactSpace G.carrier] in
-/-- A gauge transform on the lattice of an equal size. -/
-private theorem cast_gauge_eq {n₁ n₂ : ℕ} (e : n₁ = n₂) (V : GField G n₁)
+/-- **The transport of a gauge transform** along an equality of sizes is the gauge transform of the
+transport, with the gauge transformation at the site transported back; unlike `GField.cast_gauge` it
+needs no `NeZero`. -/
+theorem _root_.CoreLean.WilsonLoop.GField.cast_gauge_eq {n₁ n₂ : ℕ} (e : n₁ = n₂) (V : GField G n₁)
     (u : Site n₁ → G.carrier) :
     (V.gauge u).cast e = (V.cast e).gauge fun y ↦ u (y.cast e.symm) := by
   subst e
@@ -211,8 +213,8 @@ theorem IsStageCoordinate.gauge [NeZero N] {B : ℓ.StageCoordinates P.toOperati
     hX.IsStageCoordinate hL 𝔫 m hm (V.gauge v) (B.gauge v m hm) := by
   rw [IsStageCoordinate, stageReferenceField_gauge H hm
       (hX.apply_centre_cubeOf_eq_of_cellGauge_eq hL hv hvX) hreg,
-    hX.cellGauge_stageLocalSeq_eq hL 𝔫 hv, cast_gauge_eq,
-    Data.gauge_apply_of_le _ _ (hm.trans_le ℓ.ord_le).le, cast_gauge_eq]
+    hX.cellGauge_stageLocalSeq_eq hL 𝔫 hv, GField.cast_gauge_eq,
+    Data.gauge_apply_of_le _ _ (hm.trans_le ℓ.ord_le).le, GField.cast_gauge_eq]
   funext b
   refine (fluctCoord_gauge _ (fun y ↦ v ((C.cells (P.oldOrder n + m)
     (hm.trans_le ℓ.ord_le).le).centre (y.cast (ℓ.cellNum_eq_of_lt hm).symm))) (B m hm) b).trans ?_

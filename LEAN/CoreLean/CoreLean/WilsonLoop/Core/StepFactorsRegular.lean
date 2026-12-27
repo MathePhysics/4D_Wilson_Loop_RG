@@ -35,7 +35,8 @@ Let `p` be a plaquette of the data of the layer `i` of the label with its corner
 
 ## Main definitions
 
-* `CoreLean.WilsonLoop.IsRegularDataUpTo`: the data of the layers `i ≤ j` are regular.
+* `CoreLean.WilsonLoop.IsRegularDataUpTo`: the data of the layers `i ≤ j` are regular
+  (`isRegularDataUpTo_iff_isRegularData`: these are the regular data if `Ω_{j+1} = ∅`).
 * `CoreLean.WilsonLoop.Label.IsSmallOld.OldCubeTestsPass`: the excepted cubes of `𝗌_h` pass their
   tests, up to the softness.
 
@@ -83,12 +84,46 @@ namespace CoreLean.WilsonLoop
 /-- **The data of the layers `i ≤ j` are regular on `W` with the constant `ε₁`** (Core,
 `def:step-operation`, the function `𝟏_reg` of the step `j + 1`): the plaquettes of the data of these
 layers with their corners in `W` are at most `ε₁`.  For a sequence with `Ω_{j+1} = ∅` this is
-`IsRegularData`; for the sequence of a later label it leaves out the layers above `j`. -/
+`IsRegularData` (`isRegularDataUpTo_iff_isRegularData`); for the sequence of a
+later label it leaves out the layers above `j`. -/
 def IsRegularDataUpTo {N : ℕ} {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} {S : Scales}
     {e : ℕ} {he : e ≤ S.mT} {R : ℕ} (hr : G.IsLogRadius r) (D : DomainSeq S e he R) (j : ℕ)
     (W : Finset (Site S.size)) (V : Data G S) (ε₁ : ℝ) : Prop :=
   ∀ i (hi : i ≤ S.k), i ≤ j → ∀ p ∈ D.layerPlaquettes i hi, DomainSeq.plaqCornerSites i hi p ⊆ W →
     (plaqDev (dataPlaqField hr D V i hi) p : ℝ) ≤ ε₁
+
+section IsRegularDataUpTo
+
+variable {N : ℕ} {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} {S : Scales} {e : ℕ}
+  {he : e ≤ S.mT} {R : ℕ} {hr : G.IsLogRadius r} {D : DomainSeq S e he R} {i j : ℕ}
+  {W W' : Finset (Site S.size)} {V : Data G S} {ε₁ ε₂ : ℝ}
+
+/-- Regular data are regular up to every layer. -/
+theorem IsRegularData.isRegularDataUpTo (h : IsRegularData hr D W V ε₁) (j : ℕ) :
+    IsRegularDataUpTo hr D j W V ε₁ :=
+  fun i hi _ ↦ h i hi
+
+/-- The condition is weaker for fewer layers, a smaller set and a larger constant. -/
+theorem IsRegularDataUpTo.mono (h : IsRegularDataUpTo hr D j W V ε₁) (hij : i ≤ j) (hW : W' ⊆ W)
+    (hε : ε₁ ≤ ε₂) : IsRegularDataUpTo hr D i W' V ε₂ :=
+  fun l hl hli p hp hpW ↦ (h l hl (hli.trans hij) p hp (hpW.trans hW)).trans hε
+
+/-- **Data regular up to the layer `j` are regular if there is no layer above `j`** (Core,
+`def:regular-data`): `Ω_{j+1} = ∅`. -/
+theorem isRegularDataUpTo_iff_isRegularData (hj : D.Ω (j + 1) = ∅) :
+    IsRegularDataUpTo hr D j W V ε₁ ↔ IsRegularData hr D W V ε₁ := by
+  refine ⟨fun h i hi p hp hpW ↦ ?_, fun h ↦ h.isRegularDataUpTo j⟩
+  rcases le_or_gt i j with hij | hij
+  · exact h i hi hij p hp hpW
+  · obtain ⟨-, ⟨x, -, hx⟩, -⟩ := (DomainSeq.mem_layerPlaquettes _).1 hp
+    exact absurd (hj ▸ D.Ω_anti hij hx) (notMem_empty x)
+
+/-- For `j ≥ k` all layers are layers up to `j`. -/
+theorem isRegularDataUpTo_iff_isRegularData_of_le (hj : S.k ≤ j) :
+    IsRegularDataUpTo hr D j W V ε₁ ↔ IsRegularData hr D W V ε₁ :=
+  forall₂_congr fun _ hi ↦ forall_prop_of_true (hi.trans hj)
+
+end IsRegularDataUpTo
 
 namespace Label.IsSmallOld
 
@@ -375,9 +410,8 @@ theorem isRegularDataUpTo_unionSites_iff (hP : 𝔫.cubeTest.ParameterBounds) (h
         ((C.pi n ℓ.ord_le).unionSites X) V (𝔫.newDataConstant (δ (P.oldOrder n + m))) ↔
       IsRegularDataUpTo 𝔫.cubeTest.hr ℓ.toDomainSeq (P.oldOrder n + m)
         (ℓ.oldNbhd X (P.oldOrder n) 1) V (𝔫.newDataConstant (δ (P.oldOrder n + m))) := by
-  refine ⟨fun H i hi hij p hp hpF ↦ H i hi hij p hp (hpF.trans
-    (hX.oldNbhd_subset_unionSites le_rfl hX.oldOrder_lt (by norm_num))),
-    fun H i hi hij p hp hpX ↦ ?_⟩
+  refine ⟨fun H ↦ H.mono le_rfl (hX.oldNbhd_subset_unionSites le_rfl hX.oldOrder_lt (by norm_num))
+    le_rfl, fun H i hi hij p hp hpX ↦ ?_⟩
   by_cases hpF : DomainSeq.plaqCornerSites i hi p ⊆ ℓ.oldNbhd X (P.oldOrder n) 1
   · exact H i hi hij p hp hpF
   obtain ⟨m', rfl⟩ : ∃ m', i = P.oldOrder n + m' := by

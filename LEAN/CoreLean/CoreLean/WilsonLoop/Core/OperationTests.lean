@@ -116,7 +116,10 @@ structure OperationFactorsEqOne [NeZero N] (T : ℕ → ℝ) (R : SignedPerm (Fi
   /-- `χ'_j = 1`. -/
   stageDeviationTest_eq_one : ∀ m hm, hX.stageDeviationTest hL 𝔫 m hm
     (ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr V m) = 1
-  /-- `χ'^{(j)} = 1`, where the function of the stage reads its coordinates from `V^{(m)}`. -/
+  /-- `χ'^{(j)} = 1`, where the function of the stage reads its coordinates from `V^{(m)}`.  In
+  `def:component-measure` the factor is the indicator of `‖B_j‖ < δ'_j` for the variable `B_j` of
+  the integral.  Both readings equal one at the fields of the lemma, where `B_j` are the coordinates
+  of `V^{(m)}_j` and satisfy this bound (`OperationTestsHold`). -/
   stageCoordinateTest_eq_one : ∀ m hm, hX.stageCoordinateTest hL 𝔫 m hm
     (ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr V m) = 1
   /-- The characteristic function `χ_Ax(𝖯_j, V^{(m)}_j)` of `𝗀_j` equals one. -/
